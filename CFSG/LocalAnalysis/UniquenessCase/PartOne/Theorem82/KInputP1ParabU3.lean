@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG.AGLEmbedding CFSG.QuasithinUnique CFSG.Blueprint CFSG.Open
 open CFSG.UnitaryThreeRecognition.Model CFSG.BenderSuzuki.MatrixGroups
 open scoped commutatorElement
 
-theorem isCoatom_of_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {N : Subgroup G} (hN : IsCoatom (N.map e.toMonoidHom)) : IsCoatom N := by
-  refine ⟨fun htop => hN.1 ?_, fun J hJ => ?_⟩
-  · rw [htop, Subgroup.map_top_of_surjective _ e.surjective]
-  · have hlt : N.map e.toMonoidHom < J.map e.toMonoidHom :=
-      lt_of_le_of_ne (Subgroup.map_mono hJ.le) fun h =>
-        hJ.ne (Subgroup.map_injective e.injective h)
-    have := hN.2 _ hlt
-    rw [← Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at this
-    exact Subgroup.map_injective e.injective this
-
 theorem isCoatom_and_solvable_normalizer_psu {X : Type} [Group X] [Finite X] {f : ℕ}
     (hX : LieModel X .PSU 3 2 f) (T : Sylow 2 X) :
     IsCoatom (Subgroup.normalizer ((T : Subgroup X) : Set X)) ∧
@@ -30,12 +21,12 @@ theorem isCoatom_and_solvable_normalizer_psu {X : Type} [Group X] [Finite X] {f 
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (hX.statedClassicalModel_of_ne_zero (by norm_num))
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
   have hN : (Subgroup.normalizer ((T : Subgroup X) : Set X)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J)) := by
     rw [Subgroup.map_equiv_normalizer_eq, he', hS]
   have hst := UnitaryModel.normalizer_rootGroup_eq_stabilizer J hJ hK hfix hq
-  refine ⟨isCoatom_of_map_mulEquiv e' (by
+  refine ⟨isCoatom_of_map_equiv e' (by
     rw [hN]; exact UnitaryModel.isCoatom_normalizer_rootGroup J hJ hK hfix hq), ?_⟩
   have hsolv : Group.IsSolvable ↥(Subgroup.normalizer
       (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J))) := by

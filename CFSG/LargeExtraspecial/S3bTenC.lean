@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S3bTenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -22,7 +24,7 @@ theorem ne_top_of_forall_q_eq_zero {W : Submodule (ZMod 2) S.Qt} (hW : ∀ w ∈
   apply hv
   refine S.q_nondegenerate.1 v fun w => ?_
   rw [polarBilin_apply_apply]
-  exact polar_eq_zero_of_forall_eq_zero hW (htop ▸ Submodule.mem_top) (htop ▸ Submodule.mem_top)
+  exact polar_eq_zero_of_mem hW (htop ▸ Submodule.mem_top) (htop ▸ Submodule.mem_top)
 
 theorem isReducible_of_commute {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z)
@@ -63,7 +65,7 @@ theorem isReducible_of_commute {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     rw [hT, S.Qa_conjBy]
     exact S.z_mem_Qa hbQ hbz
   have he : S.z ∉ closure ({b, T.z} : Set G) := by
-    rw [hTz, mem_closure_pair_iff hbb haa hab.symm]
+    rw [hTz, mem_closure_pair_of_invol hbb haa hab.symm]
     rintro (h1 | h1 | h1 | h1)
     · exact S.z_ne_one h1
     · exact hbz h1.symm

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDefs
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddCtrlBasic
 import CFSG.GH74.Generic.S1.KL3Red
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Lift
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

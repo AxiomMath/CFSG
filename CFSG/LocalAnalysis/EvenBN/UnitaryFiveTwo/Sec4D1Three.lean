@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4D1Two
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckS
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -125,7 +126,7 @@ theorem mem_A₁V₂_of_crossed_mem
     rw [e', mul_assoc g w g, ← hgw, ← mul_assoc, hgg, one_mul]
     exact mul_mem hw hw'
   have hAW := (h.crossed_mem_W_iff_of_mem_D₁ (mul_mem (inv_mem hvD) hx)).1 hk
-  have := mul_mem (mem_sup_right hv : v ∈ d.A₁ ⊔ d.V₂)
+  have := mul_mem (Subgroup.mem_sup_right hv : v ∈ d.A₁ ⊔ d.V₂)
     ((sup_le le_sup_left (h.W_le_V₂.trans le_sup_right) : d.AW ≤ d.A₁ ⊔ d.V₂) hAW)
   rwa [mul_inv_cancel_left] at this
 
@@ -146,7 +147,7 @@ theorem sec4_11_4
         Set G) * (d.Y : Set G) := by
       rw [← hset]
       exact hxNY
-    refine h.mem_A₁V₂_of_crossed_mem hxD (mem_sup_left (h.mem_Z₂_of_mem_F_of_mem_AW ?_
+    refine h.mem_A₁V₂_of_crossed_mem hxD (Subgroup.mem_sup_left (h.mem_Z₂_of_mem_F_of_mem_AW ?_
       (h.conj_t_mul_t_mem_AW (D₁_le_XW hxD))))
     have hnF := normalizer_S_le_normalizer_F (Subgroup.mem_inf.1 hn).1
     have hyF : y * d.t * y⁻¹ * d.t ∈ d.F := by
@@ -161,7 +162,7 @@ theorem sec4_11_4
     obtain ⟨hxN, hxD⟩ := Subgroup.mem_inf.1 hx
     refine h.mem_A₁V₂_of_crossed_mem hxD ?_
     have hk := h.conj_t_mul_t_mem_AW (D₁_le_XW hxD)
-    have hm : x * d.t * x⁻¹ ∈ d.X₃WT := (mem_normalizer_iff.1 hxN _).1 (mem_sup_right
+    have hm : x * d.t * x⁻¹ ∈ d.X₃WT := (mem_normalizer_iff.1 hxN _).1 (Subgroup.mem_sup_right
       (mem_zpowers _))
     have hX₃W : d.X₃ ⊔ d.W ≤ d.Z₂ ⊔ d.W := sup_le_sup_right
       (by rw [Z₂_eq_sup]; exact le_sup_left) _
@@ -170,10 +171,10 @@ theorem sec4_11_4
         refine sup_le (fun b hb => ?_) fun w hw => ?_
         · change d.t * b * d.t⁻¹ ∈ d.X₃ ⊔ d.W
           rw [← h.t_comm_of_mem_L (d.pull_le_L _ hb), mul_inv_cancel_right]
-          exact mem_sup_left hb
+          exact Subgroup.mem_sup_left hb
         · change d.t * w * d.t⁻¹ ∈ d.X₃ ⊔ d.W
           rw [h.t_inv]
-          exact mem_sup_right (h.t_conj_mem_W hw)
+          exact Subgroup.mem_sup_right (h.t_conj_mem_W hw)
       intro k hk
       have := hle hk
       change d.t * k * d.t⁻¹ ∈ d.X₃ ⊔ d.W at this
@@ -198,15 +199,15 @@ theorem sec4_11_4
           have hc := commutator_mem_ZX₄sub_of_A₁ hα hβ
           rw [show d.ι α * d.ι β * (d.ι α)⁻¹ = d.ι β * d.ι (β⁻¹ * α * β * α⁻¹) by
             simp only [map_mul, map_inv]; group]
-          exact mul_mem (mem_sup_left (mem_sup_left hb))
-            (mem_sup_left (mem_sup_right (h.ZX₄_le_W ⟨_, hc, rfl⟩)))
+          exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hb))
+            (Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.ZX₄_le_W ⟨_, hc, rfl⟩)))
         · change a * w * a⁻¹ ∈ d.X₃WT
           rw [h.A₁_comm_W ha hw, mul_inv_cancel_right]
-          exact mem_sup_left (mem_sup_right hw)
+          exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hw)
         · rw [zpowers_le]
           change a * d.t * a⁻¹ ∈ d.X₃WT
           rw [h.t_comm_of_mem_L (d.pull_le_L _ ha), mul_inv_cancel_right]
-          exact mem_sup_right (mem_zpowers _)
+          exact Subgroup.mem_sup_right (mem_zpowers _)
       exact hle hk
     · have hvY := h.V₂_le_Y hv
       have hle : d.X₃WT ≤ d.X₃WT.comap (MulAut.conj v).toMonoidHom := by
@@ -215,10 +216,10 @@ theorem sec4_11_4
           have hbY : b ∈ d.Y := h.F_le_Y (d.pull_mono (le_sup_right.trans le_sup_left :
             X₃sub ≤ Fsub) hb)
           rw [h.Y_comm hvY hbY, mul_inv_cancel_right]
-          exact mem_sup_left (mem_sup_left hb)
+          exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hb)
         · change v * w * v⁻¹ ∈ d.X₃WT
           rw [h.Y_comm hvY (d.W_le_Y hw), mul_inv_cancel_right]
-          exact mem_sup_left (mem_sup_right hw)
+          exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hw)
         · rw [zpowers_le]
           change v * d.t * v⁻¹ ∈ d.X₃WT
           have hz := h.crossed_mem_Z₂_of_mem_V₂ hv
@@ -226,8 +227,8 @@ theorem sec4_11_4
             rw [inv_eq_of_mul_eq_one_right (h.Y_sq hvY), mul_assoc _ d.t d.t, h.t_mul_t,
               mul_one]]
           rw [Z₂_eq_sup] at hz
-          refine mul_mem (mem_sup_left ((sup_le_sup_left h.ZX₄_le_W _) hz))
-            (mem_sup_right (mem_zpowers _))
+          refine mul_mem (Subgroup.mem_sup_left ((sup_le_sup_left h.ZX₄_le_W _) hz))
+            (Subgroup.mem_sup_right (mem_zpowers _))
       exact hle hk
 
 end Data.Hyp

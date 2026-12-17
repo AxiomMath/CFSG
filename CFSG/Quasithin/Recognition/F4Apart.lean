@@ -205,7 +205,7 @@ theorem cycSeq_adj_start (hΓ : Γ.Connected) (hc : ∀ a b, Γ.Adj a b → c a 
   obtain ⟨h1, h2⟩ := geod_first_last_ne hΓ hU hm' hp hq h0 hmm hne
   have hz := cycSeq_adj p q hm' h0 hmm
   have hnb := cycSeq_nb p q hm (noBack_of_dist_eq hΓ p hp) (noBack_of_dist_eq hΓ q hq) h0 hmm h1 h2
-  have hper := cycSeq_per' p q
+  have hper := CFSG.Quasithin.GPath.cycSeq_per p q
   obtain ⟨-, hadjonly⟩ := periodic_distinct_adj hΓ hc hU (cycSeq p q) hz hnb hper
   obtain ⟨i, rfl⟩ := hw
   have hlt := Nat.mod_lt i (show 0 < 2 * m by omega)
@@ -693,3 +693,34 @@ theorem Facts46.no_polygon {n : ℕ} (hn2 : 2 ≤ n) (hn : n < m) (S : Set c.Γ)
 end RankTwoAmalgam.Completion
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin in
+open CFSG.Quasithin.RankTwoAmalgam in
+open CFSG.Quasithin.RankTwoAmalgam.Completion in
+public theorem burnsideF4b_nbrs_finite {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] [Finite α.G1]
+    [Finite α.G2] {c : α.Completion Y} (hc : c.IsFaithful) (u : c.Γ) :
+    (CosetGeom.nbrs u).Finite := by
+  obtain ⟨g, hg⟩ := exists_smul_eq_baseVert c u
+  have hcard : Nat.card (CosetGeom.nbrs u) =
+      Nat.card (CosetGeom.nbrs (c.baseVert (CosetGeom.vtype u))) :=
+    calc Nat.card (CosetGeom.nbrs u)
+        = Nat.card (CosetGeom.nbrs (g • c.baseVert (CosetGeom.vtype u))) := by rw [hg]
+      _ = _ := card_nbrs_smul g _
+  refine Set.finite_of_ncard_pos ?_
+  rw [← Nat.card_coe_set_eq, hcard]
+  generalize CosetGeom.vtype u = b
+  cases b
+  · have h1 : Nat.card (CosetGeom.nbrs c.xv) = α.α1.range.index := nbrs_xv_card hc
+    show 0 < Nat.card (CosetGeom.nbrs c.xv)
+    rw [h1]
+    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
+  · have h1 : Nat.card (CosetGeom.nbrs c.lv) = α.α2.range.index := nbrs_lv_card hc
+    show 0 < Nat.card (CosetGeom.nbrs c.lv)
+    rw [h1]
+    exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
+
+end CFSG.ASVolI

@@ -6,6 +6,8 @@ public import CFSG.RankThree.S4Free.StellmacherSzModule
 import CFSG.Quasithin.Background.AutOnIndex
 import CFSG.RankThree.S4Free.StellmacherSzSylow
 import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -263,11 +265,6 @@ theorem card_seriesPow (P : Subgroup (Sz n)) (k i : ℕ) :
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_fun, Nat.card_eq_fintype_card (α := Fin k), Fintype.card_fin]
 
-theorem card_eq_card_ker_inf_mul_card_map {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (A : Subgroup G) : Nat.card A = Nat.card (f.ker ⊓ A : Subgroup G) * Nat.card (A.map f) := by
-  rw [card_map_eq_relIndex, mul_comm]
-  exact (Subgroup.relIndex_mul_card f.ker A).symm
-
 structure Setting28Sz {H : Type u} [Group H] {k : ℕ} (ψ : H →* Sz n)
     (c : ψ.ker →* Multiplicative (Fin k → Fin 4 → F n)) (S W : Subgroup H)
     (P : Sylow 2 (Sz n)) : Prop where
@@ -392,7 +389,7 @@ theorem map_mem_of_centralizes (D : Setting28Sz ψ c S W P)
       card_series D.one_le_n P (i := 1) (by norm_num)] at h1
     have := two_le_q (n := n)
     nlinarith
-  obtain ⟨v₀, hv₀2, hv₀1⟩ := IsConcreteLE.not_le_iff_exists.mp hlt
+  obtain ⟨v₀, hv₀2, hv₀1⟩ := not_le_iff_exists_mem_notMem.mp hlt
   set j₀ : Fin k := ⟨0, D.one_le_k⟩
   obtain ⟨y, hyW, hy⟩ := D.exists_mem_of_mem_series_two (Pi.single j₀ v₀) fun j => by
     by_cases hj : j = j₀
@@ -473,7 +470,7 @@ theorem exists_mem_not_centralizer (D : Setting28Sz ψ c S W P) :
     rw [inf_eq_left.mpr hle, D.card_P] at h1
     have := two_le_q (n := n)
     nlinarith
-  obtain ⟨p, hp, hpC⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨p, hp, hpC⟩ := not_le_iff_exists_mem_notMem.mp hne
   rw [← D.map_S] at hp
   obtain ⟨s, hs, rfl⟩ := hp
   exact ⟨s, hs, D.map_S ▸ ⟨s, hs, rfl⟩, hpC⟩

@@ -12,8 +12,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 
@@ -54,17 +53,12 @@ theorem e6d_chainVec_five (c : List ℤ) (δ : Fin 5 → (Fin Tag.E6.rank → �
   rw [Fin.sum_univ_five]
   rfl
 
-theorem e6d_chainVec_list (c0 c1 c2 c3 c4 : ℤ) (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) :
-    tcChainVec [c0, c1, c2, c3, c4] δ = c0 • δ 0 + c1 • δ 1 + c2 • δ 2 + c3 • δ 3 + c4 • δ 4 := by
-  rw [e6d_chainVec_five]
-  rfl
-
 theorem e6d_iform_chainVec (c : List ℤ) (δ : Fin 5 → (Fin Tag.E6.rank → ℤ))
     (x : Fin Tag.E6.rank → ℤ) :
     iform (tcChainVec c δ) x = c.getD 0 0 * iform (δ 0) x + c.getD 1 0 * iform (δ 1) x +
       c.getD 2 0 * iform (δ 2) x + c.getD 3 0 * iform (δ 3) x + c.getD 4 0 * iform (δ 4) x := by
   rw [e6d_chainVec_five]
-  simp only [iform_add_left_E6, iform_smul_left_E6]
+  simp only [iform_add_left_E6, TablePThreeKG.tableZCube_iform_smul_left]
 
 theorem e6d_std30_fneg : ∀ c ∈ std30, c.getD 2 0 = -1 → c ∈ stdFneg := by
   decide
@@ -72,7 +66,7 @@ theorem e6d_std30_fneg : ∀ c ∈ std30, c.getD 2 0 = -1 → c ∈ stdFneg := b
 theorem e6d_two_mem (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) : δ 2 ∈ tcChainSet δ := by
   show ∃ c ∈ std30, δ 2 = tcChainVec c δ
   refine ⟨intv 2 3, by decide, ?_⟩
-  rw [show intv 2 3 = [0, 0, 1, 0, 0] by decide, e6d_chainVec_list]
+  rw [show intv 2 3 = [0, 0, 1, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
   simp
 
 theorem e6d_mem_X1 (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) :
@@ -81,22 +75,22 @@ theorem e6d_mem_X1 (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) :
   simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
   · refine ⟨intv 0 1, by decide, ?_⟩
-    rw [show intv 0 1 = [1, 0, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show intv 0 1 = [1, 0, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨intv 1 2, by decide, ?_⟩
-    rw [show intv 1 2 = [0, 1, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show intv 1 2 = [0, 1, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨intv 0 2, by decide, ?_⟩
-    rw [show intv 0 2 = [1, 1, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show intv 0 2 = [1, 1, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 0 1), by decide, ?_⟩
-    rw [show tcNegS (intv 0 1) = [-1, 0, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 0 1) = [-1, 0, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 1 2), by decide, ?_⟩
-    rw [show tcNegS (intv 1 2) = [0, -1, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 1 2) = [0, -1, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 0 2), by decide, ?_⟩
-    rw [show tcNegS (intv 0 2) = [-1, -1, 0, 0, 0] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 0 2) = [-1, -1, 0, 0, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp only [zero_smul, neg_smul, one_smul, add_zero]
     abel
 
@@ -106,22 +100,22 @@ theorem e6d_mem_X2 (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) :
   simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
   · refine ⟨intv 3 4, by decide, ?_⟩
-    rw [show intv 3 4 = [0, 0, 0, 1, 0] by decide, e6d_chainVec_list]
+    rw [show intv 3 4 = [0, 0, 0, 1, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨intv 4 5, by decide, ?_⟩
-    rw [show intv 4 5 = [0, 0, 0, 0, 1] by decide, e6d_chainVec_list]
+    rw [show intv 4 5 = [0, 0, 0, 0, 1] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨intv 3 5, by decide, ?_⟩
-    rw [show intv 3 5 = [0, 0, 0, 1, 1] by decide, e6d_chainVec_list]
+    rw [show intv 3 5 = [0, 0, 0, 1, 1] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 3 4), by decide, ?_⟩
-    rw [show tcNegS (intv 3 4) = [0, 0, 0, -1, 0] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 3 4) = [0, 0, 0, -1, 0] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 4 5), by decide, ?_⟩
-    rw [show tcNegS (intv 4 5) = [0, 0, 0, 0, -1] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 4 5) = [0, 0, 0, 0, -1] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp
   · refine ⟨tcNegS (intv 3 5), by decide, ?_⟩
-    rw [show tcNegS (intv 3 5) = [0, 0, 0, -1, -1] by decide, e6d_chainVec_list]
+    rw [show tcNegS (intv 3 5) = [0, 0, 0, -1, -1] by decide, CFSG.StandardType.TableCRes.chainVec_five]
     simp only [zero_smul, neg_smul, one_smul, zero_add, add_zero]
     abel
 
@@ -166,7 +160,7 @@ theorem line_dichotomy {p : ℕ}
   obtain ⟨f1, f2, f3, f4⟩ := fr.orth₂
   have horth : ∀ i j : Fin 6, i.val / 2 ≠ j.val / 2 → iform (m i) (m j) = 0 :=
     e6d_orth_blocks (fun x y => iform x y = 0)
-      (fun x y (h : iform x y = 0) => (iform_comm_E6 y x).trans h) m
+      (fun x y (h : iform x y = 0) => (TablePThreeKG.lib_iform_comm y x).trans h) m
       o1 o2 e1 e2 o3 o4 e3 e4 f1 f2 f3 f4
   have mA : α₁ ∈ tcA2Set α₁ β₁ ∪ tcA2Set α₂ β₂ := Set.mem_union_left _ (e6d_mem_left _ _)
   have mB : β₁ ∈ tcA2Set α₁ β₁ ∪ tcA2Set α₂ β₂ := Set.mem_union_left _ (e6d_mem_right _ _)

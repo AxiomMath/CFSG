@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowA1112
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowAlt
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E9
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -78,7 +82,7 @@ theorem a8_facts : a8a ^ 3 = 1 ∧ a8b ^ 3 = 1 ∧ a8a * a8b = a8b * a8a ∧ a8a
 
 theorem a8_e9 : CFSG.Assembly.IsElemAbelian 3 a8E ∧ Nat.card a8E = 9 := by
   obtain ⟨ha3, hb3, hab, ha1, hb1, hba, hbai⟩ := a8_facts
-  exact e9_of_commute ha3 ha1 hb3 hab (not_mem_zpowers_of_ne ha3 hb1 hba hbai)
+  exact e9_of_commute ha3 ha1 hb3 hab (Sporadic.Recognition.LyonsSims.notMem_zpowers ha3 hb1 hba hbai)
 
 theorem mem_a8E {x : alternatingGroup (Fin 8)} (hx : x ∈ a8E) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ x = a8a ^ i * a8b ^ j := by
@@ -146,7 +150,7 @@ theorem a8_move (s : alternatingGroup (Fin 8)) (hs : s ∈ a8E) (hs1 : s ≠ 1) 
       n ∉ Subgroup.normalizer
         ((Subgroup.zpowers t : Subgroup (alternatingGroup (Fin 8))) :
           Set (alternatingGroup (Fin 8))) := fun n t ht h1 h2 h3 =>
-    not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht h1 h2 h3)
+    not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht h1 h2 h3)
   interval_cases i <;> interval_cases j
   · exact absurd (by decide) hs1
   · exact ⟨a8n1, a8n_mem_normalizer.1, key _ _ (by decide) (by decide) (by decide) (by decide)⟩
@@ -157,10 +161,6 @@ theorem a8_move (s : alternatingGroup (Fin 8)) (hs : s ∈ a8E) (hs1 : s ≠ 1) 
   · exact ⟨a8n1, a8n_mem_normalizer.1, key _ _ (by decide) (by decide) (by decide) (by decide)⟩
   · exact ⟨a8n2, a8n_mem_normalizer.2, key _ _ (by decide) (by decide) (by decide) (by decide)⟩
   · exact ⟨a8n2, a8n_mem_normalizer.2, key _ _ (by decide) (by decide) (by decide) (by decide)⟩
-
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 theorem e9Move_alt8 : E9Move (alternatingGroup (Fin 8)) := by
   have h3 : (Nat.card (alternatingGroup (Fin 8))).factorization 3 = 2 := by
@@ -206,10 +206,10 @@ theorem center_eq_bot_of_alt8
     exact dvd_pow_self 3 hn0
   have hN : Nat.card (L ⧸ Subgroup.center L) = 20160 := (Nat.card_congr e.toEquiv).trans card_alt8
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (n := 6) (by norm_num)]
+    rw [card_altGroup (m := 6) (by norm_num)]
     decide
   have hA7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (n := 7) (by norm_num)]
+    rw [card_altGroup (m := 7) (by norm_num)]
     decide
   rcases diag_item43_holds L hS hL h3 with
     hI | hSix | hSeven | hG2 | hU43 | hM22' | hJ3' | hMcL' | hON'
@@ -236,7 +236,7 @@ theorem center_eq_bot_of_alt8
     have := hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.McL.card_McL)
     norm_num at this
   · obtain ⟨φ⟩ := hON'
-    have := hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.ON.card_ON)
+    have := hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq)
     norm_num at this
 
 end Center

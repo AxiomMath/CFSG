@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Proof1417
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,7 +52,7 @@ theorem le_sup_inf_normalizer {O V R : Subgroup G} (hOV : O ≤ V)
     V ≤ O ⊔ (V ⊓ Subgroup.normalizer (R : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro v hv
-  have hRv := Sec6.fusionIsSylowIn_map_conj hR (hVO hv)
+  have hRv := LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hR (hVO hv)
   obtain ⟨P₁, hP₁⟩ := CFSG.Goldschmidt.G310.exists_sylow_of_fusionIsSylowIn hR
   obtain ⟨P₂, hP₂⟩ := CFSG.Goldschmidt.G310.exists_sylow_of_fusionIsSylowIn hRv
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥O) P₁ P₂
@@ -61,38 +65,11 @@ theorem le_sup_inf_normalizer {O V R : Subgroup G} (hOV : O ≤ V)
   have hn : (g : G)⁻¹ * v ∈ Subgroup.normalizer (R : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change R.map (MulAut.conj ((g : G)⁻¹ * v)).toMonoidHom = R
-    rw [← map_conj_map_conj, ← hconj, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [← map_conj_map_conj, ← hconj, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hgV : (g : G) ∈ V := hOV g.2
   rw [show v = (g : G) * ((g : G)⁻¹ * v) by group]
   exact mul_mem (Subgroup.mem_sup_left g.2)
     (Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨V.mul_mem (V.inv_mem hgV) hv, hn⟩))
-
-omit [Finite G] in
-theorem exists_pow_two_mem {S O : Subgroup G} (hS : IsPGroup 2 S)
-    (hSO : S ≤ Subgroup.normalizer (O : Set G)) {k : G} (hk : k ∈ S ⊔ O) :
-    ∃ n : ℕ, k ^ 2 ^ n ∈ O := by
-  have hk' : k ∈ (S : Set G) * (O : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right S O hSO]
-    exact hk
-  obtain ⟨s, hs, o, ho, rfl⟩ := hk'
-  have key : ∀ m : ℕ, ∃ o' ∈ O, (s * o) ^ m = s ^ m * o' := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ m ih =>
-      obtain ⟨o', ho', he⟩ := ih
-      have h1 : s⁻¹ * o' * s ∈ O := by
-        have := (Subgroup.mem_normalizer_iff.mp (hSO (inv_mem hs)) o').mp ho'
-        simpa using this
-      refine ⟨s⁻¹ * o' * s * o, mul_mem h1 ho, ?_⟩
-      rw [pow_succ, he, pow_succ]
-      group
-  obtain ⟨n, hn⟩ := hS ⟨s, hs⟩
-  have hsn : s ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  obtain ⟨o', ho', he⟩ := key (2 ^ n)
-  refine ⟨n, ?_⟩
-  rw [he, hsn, one_mul]
-  exact ho'
 
 omit [Finite G] in
 theorem not_isSolvable_of_le_sup {O Y L : Subgroup G}
@@ -147,18 +124,10 @@ theorem map_conj_mem_scriptQPiStar {A V U : Subgroup G}
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
   refine maximal_map_conj (W := xA A) (fun W hW y hy => ?_) hU hx
   refine ⟨⟨rank3II_14_4_5 (isNaturalFamily_lB A) (hXA hy) hW.1.1, ?_⟩, ?_⟩
-  · rw [← Late.map_conj_eq_of_mem_normalizer (hXV hy)]
+  · rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXV hy)]
     exact Subgroup.map_mono hW.1.2
   · intro q hq
     exact hW.2 q (by rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq)
-
-theorem not_three_dvd_of_two {U : Subgroup G} (hU : IsPGroup 2 U) : ¬ 3 ∣ Nat.card U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hU.exists_card_eq
-  rw [hk]
-  intro h3
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 theorem eq_k_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14) {A L : Subgroup G} {c : G}
     (hR : Sec15R G A c L) {c' : G} (hc' : Subgroup.zpowers c' ∈ gammaA A (lB A))
@@ -213,13 +182,13 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := le_normalizer_sSup fun Q hQ => hQ.1.1.2.2
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hAK.trans (normalizer_le_normalizer_pPrimeCoreOf 3 K)
-  have hO3 : ¬ 3 ∣ Nat.card O := not_three_dvd_pCoreOf K
+  have hO3 : ¬ 3 ∣ Nat.card O := Sec17.PropU.not_three_dvd_card_pPrimeCoreOf K
   have hO3' : IsPiSubgroup (piCompl 3) O := (isPiSubgroup_piCompl_iff Nat.prime_three O).mpr hO3
   have hOK : O ≤ K := pPrimeCoreOf_le 3 K
   have hOH : O ≤ H := hOK.trans hKH
   have hXH : xA A ≤ H :=
     (pPrimeCoreOf_le 3 _).trans ((Subgroup.centralizer_le
-      (Set.singleton_subset_iff.mpr hc'A)).trans (centralizer_singleton_le_normalizer_zpowers c'))
+      (Set.singleton_subset_iff.mpr hc'A)).trans (ggCentralizer_le_normalizer_zpowers c'))
   have hAC : A ≤ Subgroup.centralizer (A : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hA27.1.1
   have hsupO : ∀ V : Subgroup G, V ≤ K → A ≤ Subgroup.normalizer (V : Set G) →
@@ -228,7 +197,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
         A ≤ Subgroup.normalizer ((V ⊔ O : Subgroup G) : Set G) := by
     intro V hVK hAV hV3
     refine ⟨sup_le hVK hOK, sup_le (hVK.trans hKO) Subgroup.le_normalizer, ?_,
-      le_normalizer_sup hAV hAO⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAV hAO⟩
     exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mp
       (isPiSubgroup_piCompl_sup hV3 hO3' (hVK.trans hKO))
   have hsyl : ∀ S ∈ scriptQPiStar A (lB A) H (piOf 2), ∀ M : Subgroup G, S ≤ M → M ≤ H →
@@ -239,7 +208,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
     obtain ⟨S', hS', hSS', hAS'⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
       Nat.prime_three Nat.prime_two hA3 hM3 hAM hSM hS2 hS.prop.1.1.1.2.2
     have hS'q : S' ∈ scriptQPi A (lB A) H (piOf 2) :=
-      ⟨⟨hQmem S' (hS'.1.trans hMH) (not_three_dvd_of_two hS'.2.1) hAS', hS'.1.trans hMH⟩,
+      ⟨⟨hQmem S' (hS'.1.trans hMH) (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS'.2.1) hAS', hS'.1.trans hMH⟩,
         (isPiSubgroup_piOf_iff Nat.prime_two S').mpr hS'.2.1⟩
     have := hS.eq_of_le hS'q hSS'
     exact this ▸ hS'
@@ -263,7 +232,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
     have : y = 1 := Subtype.ext hy1
     rw [this, orderOf_one] at hy
     omega
-  have hRq : R ∈ scriptQ A (lB A) := hQmem R (hRO.trans hOH) (not_three_dvd_of_two hR2) hAR
+  have hRq : R ∈ scriptQ A (lB A) := hQmem R (hRO.trans hOH) (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hR2) hAR
   set N := K ⊓ Subgroup.normalizer (R : Set G) with hNdef
   set Y := delta A (lB A) N with hYdef
   have hYN : Y ≤ N := delta_le N
@@ -280,7 +249,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
     omega
   have hYY : Y ∈ scriptY A := by
     refine ⟨fun hY => ?_, hAY⟩
-    apply centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hc'1
+    apply AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hc'1
     exact eq_top_iff.mpr (hY ▸ hYK.trans P.k_le_centralizer)
   have hO2 : CFSG.Open.pCoreOf 2 Y ≠ ⊥ := by
     intro hb
@@ -299,7 +268,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
       (inf_le_inf_right _ hWK)⟩
     exact hQmem _ (inf_le_left.trans (hWK.trans hKH))
       (fun h3 => hW3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      (le_normalizer_inf hAW hAN)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAW hAN)
   have hKOY : K ≤ O ⊔ Y := by
     refine sSup_le fun V hV => ?_
     have hVK : V ≤ K := le_delta hV.1 hV.2
@@ -323,7 +292,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
     set WN := W ⊓ Subgroup.normalizer (R : Set G) with hWN
     have hWN3 : ¬ 3 ∣ Nat.card WN := fun h3 => hW3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     obtain ⟨S₁, hS₁, -, hAS₁⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
-      Nat.prime_three Nat.prime_two hA3 hWN3 (le_normalizer_inf hAW hAN)
+      Nat.prime_three Nat.prime_two hA3 hWN3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAW hAN)
       (bot_le : (⊥ : Subgroup G) ≤ WN) IsPGroup.of_bot
       (fun a _ => Subgroup.mem_normalizer_iff.mpr fun x => by simp)
     have hcov : WN ≤ S₁ ⊔ O :=
@@ -332,7 +301,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
     have hW1 : W ≤ S₁ ⊔ O := hFr.trans (sup_le le_sup_right hcov)
     have hS₁Y : S₁ ≤ Y := hS₁.1.trans hNY
     have hS₁q : S₁ ∈ scriptQ A (lB A) :=
-      hQmem S₁ (hS₁Y.trans (hYK.trans hKH)) (not_three_dvd_of_two hS₁.2.1) hAS₁
+      hQmem S₁ (hS₁Y.trans (hYK.trans hKH)) (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS₁.2.1) hAS₁
     obtain ⟨SY, hS₁SY, hSYmax⟩ := Finite.exists_le_maximal
       (p := (· ∈ scriptQPi A (lB A) Y (piOf 2))) (a := S₁)
       ⟨⟨hS₁q, hS₁Y⟩, (isPiSubgroup_piOf_iff Nat.prime_two S₁).mpr hS₁.2.1⟩
@@ -352,7 +321,7 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
   obtain ⟨x, hx, hxT⟩ := hYtr SY hSYm TY hTYm
   have hxX : x ∈ xA A := (Subgroup.mem_inf.mp hx).1
   have hxO : x ∈ Subgroup.normalizer (O : Set G) := hYO (Subgroup.mem_inf.mp hx).2
-  have hOx := Late.map_conj_eq_of_mem_normalizer hxO
+  have hOx := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxO
   have hTO : T ⊔ O = S.map (MulAut.conj x).toMonoidHom ⊔ O := by
     rw [← hTYO, hxT]
     calc SY.map (MulAut.conj x).toMonoidHom ⊔ O = (SY ⊔ O).map (MulAut.conj x).toMonoidHom := by
@@ -371,21 +340,10 @@ theorem not_two_dvd_pCore_of_gamma (h142 : Item142AllS14) (hbot : Item145BotS14)
   have hMq : T ⊔ O ∈ scriptQ A (lB A) := hQmem _ (hMK.trans hKH) hM3 hAM
   have hyX : y ∈ xA A :=
     le_pPrimeCoreOf_centralizer hbot'
-      (mem_scriptQ_of_le hMq inf_le_left (le_normalizer_inf hAM (hAC.trans Subgroup.le_normalizer)))
+      (mem_scriptQ_of_le hMq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAM (hAC.trans Subgroup.le_normalizer)))
       inf_le_right hy
   refine ⟨y * x, ⟨mul_mem hyX hxX, hXH (mul_mem hyX hxX)⟩, ?_⟩
   rw [hyT, map_conj_map_conj]
-
-theorem commutator_mem_theta_of_mem {L : Subgroup G} {x : G}
-    (hx : x ∈ Sec4.thetaQuotCentralizer L) {l : G} (hl : l ∈ L) :
-    x * l * x⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-  obtain ⟨hxN, h1⟩ := Proof142Res.mem_thetaQuotCentralizer_iff'.mp hx
-  have h2 := congrArg (fun f : MulAut (↥L ⧸ aschbacherSolvableCore 3 ↥L) =>
-    f (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨l, hl⟩)) h1
-  simp only [MulAut.one_apply, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk] at h2
-  rw [QuotientGroup.eq_iff_div_mem] at h2
-  refine ⟨_, h2, ?_⟩
-  simp [div_eq_mul_inv]
 
 theorem not_two_dvd_centralizer_of_gamma (hspor : SporadicModels131) (h142 : Item142AllS14)
     (hbot : Item145BotS14) {A L : Subgroup G} {c : G} (hR : Sec15R G A c L)
@@ -452,7 +410,7 @@ theorem not_two_dvd_centralizer_of_gamma (hspor : SporadicModels131) (h142 : Ite
     obtain ⟨hlN, hl1⟩ := Proof142Res.mem_thetaQuotCentralizer_iff'.mp hlC
     rw [Proof142Res.thetaQuotMulAut_of_mem hl] at hl1
     have hl2 : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L') (⟨l, hl⟩ : ↥L') = 1 :=
-      Sec17.Proof17Res7.conj_injective_of_center hZ (hl1.trans (map_one _).symm)
+      conj_injective_of_center_bot hZ (hl1.trans (map_one _).symm)
     have hlθ : l ∈ θ := ⟨⟨l, hl⟩, (QuotientGroup.eq_one_iff _).mp hl2, rfl⟩
     exact mul_mem (P.theta_le hlθ) ho
   have hθN₁ : θ ≤ N₁ :=
@@ -468,11 +426,11 @@ theorem not_two_dvd_centralizer_of_gamma (hspor : SporadicModels131) (h142 : Ite
     intro x hx a ha
     rw [hAc] at ha
     have hcom : ∀ z ∈ A ⊓ L', z * c' = c' * z := fun z hz => hD.commute hz.1 hc'A
-    obtain ⟨i, d, hd, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers hcom ha
+    obtain ⟨i, d, hd, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers hcom ha
     have hxc : Commute x (c' ^ i) :=
       Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hx.1) i
     have hdx : d * x * d⁻¹ * x⁻¹ ∈ θ := by
-      have h1 := commutator_mem_theta_of_mem hx.2 (inv_mem hd.2)
+      have h1 := Sec11.SimsR1.commutator_mem_theta_of_mem_thetaQuotCentralizer hx.2 (inv_mem hd.2)
       have h2 : d * x * d⁻¹ * x⁻¹ = d * (x * d⁻¹ * x⁻¹ * d⁻¹⁻¹) * d⁻¹ := by group
       rw [h2]
       exact (Subgroup.mem_normalizer_iff.mp (hAθ hd.1) _).mp h1
@@ -491,7 +449,7 @@ theorem not_two_dvd_centralizer_of_gamma (hspor : SporadicModels131) (h142 : Ite
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, ht, pow_one])
   have htθ : Subgroup.zpowers (t : G) ≤ Subgroup.normalizer (θ : Set G) :=
     Subgroup.zpowers_le.mpr (hN₁θ t.2)
-  have hθ3 := (Sec6.theta_solvable_and_not_dvd L').2
+  have hθ3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L').2
   have hU3 : ¬ 3 ∣ Nat.card U :=
     (isPiSubgroup_piCompl_iff Nat.prime_three U).mp
       (isPiSubgroup_piCompl_sup (isPiSubgroup_piCompl_three_of_piOf_two
@@ -525,9 +483,9 @@ theorem not_two_dvd_centralizer_of_gamma (hspor : SporadicModels131) (h142 : Ite
     omega
   have hSN₁ : S ≤ N₁ := hS.1.trans hUN₁
   have hSH : S ≤ H :=
-    (hSN₁.trans inf_le_left).trans (centralizer_singleton_le_normalizer_zpowers c')
+    (hSN₁.trans inf_le_left).trans (ggCentralizer_le_normalizer_zpowers c')
   obtain ⟨Q, hQ, hSQ⟩ := exists_le_mem_maxInvariantPiSubgroups
-    ⟨hSH, (isPiSubgroup_piCompl_iff Nat.prime_three S).mpr (not_three_dvd_of_two hS.2.1), hAS⟩
+    ⟨hSH, (isPiSubgroup_piCompl_iff Nat.prime_three S).mpr (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS.2.1), hAS⟩
   have hSq : S ∈ scriptQ A (lB A) := mem_scriptQ_of_le (h142' Q hQ).1.1 hSQ hAS
   have hSK : S ≤ K := le_delta hSq hSH
   have hSO : S ≤ O := (le_inf hSK (hSN₁.trans inf_le_right)).trans hCK

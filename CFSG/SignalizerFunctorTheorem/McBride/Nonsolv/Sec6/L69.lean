@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Conj
@@ -49,7 +48,7 @@ theorem lemma_6_9_d
   intro a ha hanot L hL hLa
   refine hanot ?_
   rw [h.bN_eq_inf_normalizer hBA hB hL]
-  exact Subgroup.mem_inf.mpr ⟨ha, L69.map_conj_eq_self_iff.mp hLa⟩
+  exact Subgroup.mem_inf.mpr ⟨ha, map_conjHom_eq_iff_mem_normalizer.mp hLa⟩
 
 theorem lemma_6_9_e
     (h : Counterexample p A θ) {E F : Subgroup G}

@@ -353,3 +353,17 @@ theorem exists_hom_cEdgeStab'
     (cEdge_hnorm hs0 hs1)
 
 end CFSG.Monster.B.GSide
+
+end
+
+namespace CFSG.Monster.B.GSide
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem commute_clabelS_iff_mem
+    (v : CVert) (s : Shat) : Commute s (clabelS v) ↔ s ∈ vStab v := by
+  rw [mem_vStab, ← commute_clabel_iff]
+  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
+
+end CFSG.Monster.B.GSide

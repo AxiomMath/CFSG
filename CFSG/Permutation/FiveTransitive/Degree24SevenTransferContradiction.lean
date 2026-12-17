@@ -244,7 +244,7 @@ theorem five_point_stabilizer_card_ne_two_thousand_sixteen_and_ne_one_million_ei
         rw [R₀.card_eq_multiplicity, hQcard]
         rw [show 288 = 2 ^ 5 * 3 ^ 2 by norm_num,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 2 by norm_num).factorization_pow,
           (show Nat.Prime 3 by norm_num).factorization_pow]
         norm_num
@@ -294,9 +294,9 @@ theorem five_point_stabilizer_card_ne_two_thousand_sixteen_and_ne_one_million_ei
         rw [show 155520 =
               2 ^ 7 * (3 ^ 5 * 5 ^ 1) by norm_num,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply,
+          add_apply,
           (show Nat.Prime 2 by norm_num).factorization_pow,
           (show Nat.Prime 3 by norm_num).factorization_pow,
           (show Nat.Prime 5 by norm_num).factorization_pow]

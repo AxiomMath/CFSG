@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -73,13 +74,6 @@ theorem natCard_rootsOfUnity_three_dvd : Nat.card (rootsOfUnity 3 Ω) ∣ 3 := b
   apply Subtype.ext
   rw [SubmonoidClass.coe_pow, OneMemClass.coe_one]
   exact (mem_rootsOfUnity 3 _).mp g.2
-
-theorem card_map_mul_card_ker {G H : Type*} [Group G] [Group H] (φ : G →* H) (S : Subgroup G)
-    (hS : φ.ker ≤ S) : Nat.card (S.map φ) * Nat.card φ.ker = Nat.card S := by
-  have h1 := Subgroup.card_mul_index (φ.domRestrict S).ker
-  rw [Subgroup.index_ker, MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS).toEquiv] at h1
-  rw [← h1, mul_comm]
 
 theorem pow_eq_self_of_three_dvd {q : ℕ} (hq : 1 ≤ q) (h3 : 3 ∣ q - 1) {c : Ω} (hc : c ^ 3 = 1) :
     c ^ q = c := by
@@ -370,7 +364,7 @@ theorem exchanged_sl3_central_product_frobenius_full_fixed_layer (hℓ : ℓ.Pri
   have hd0 : 0 < Nat.gcd 3 (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hcenCard : Nat.card (Subgroup.center ρ.range) =
       Nat.gcd 3 (q ^ 2 - 1) / Nat.gcd 3 (q - 1) := by
-    have h := card_map_mul_card_ker ρ.rangeRestrict (Subgroup.center SL(3, F)) hker'
+    have h := RankThreeEvenClassification.Helpers.card_map_mul_card_kernel_of_kernel_le ρ.rangeRestrict (Subgroup.center SL(3, F)) hker'
     rw [MonoidHom.ker_rangeRestrict, ← hcen, hkerCard, hcenSL] at h
     exact (Nat.div_eq_of_eq_mul_left hd0 h.symm).symm
   have hrep : ∀ x ∈ fixSubgroup θ, ∃ X Y : SL(3, Ω), ∃ c : Ω, ν (X, Y) = x ∧ c ^ 3 = 1 ∧

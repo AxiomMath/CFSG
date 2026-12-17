@@ -56,7 +56,7 @@ theorem not_weaklyClosed_bar_Z0 (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7H
         ≤ conjSubgroup xH ((bar M Q (LB M Q B)).subgroupOf (bar M Q (H0 M Z))) :=
           Subgroup.map_mono hVL
       _ = (bar M Q (LB M Q B)).subgroupOf (bar M Q (H0 M Z)) := by
-          rw [conjSubgroup_eq_self_iff]
+          rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
           exact hLbar_norm
   have hLBnorm : LB M Q B ≤ NormH0 M Z Z0 := by
     intro y hy
@@ -94,7 +94,7 @@ theorem not_weaklyClosed_bar_Z0 (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7H
         exact (Subgroup.mem_centralizer_iff.mp hz.2 q hq).symm⟩
   have hQN : Q ≤ NormH0 M Z Z0 := fun q hq =>
     Subgroup.mem_inf.mpr ⟨hQH hq, Z0.le_normalizer (hQZ0 hq)⟩
-  exact (mk_mem_bar_iff_sec4 hQN xM).mp hxbarNorm
+  exact (mk_mem_bar_iff hQN xM).mp hxbarNorm
 
 theorem exists_isHMember (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t)
     {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q)
@@ -113,7 +113,7 @@ theorem exists_isHMember (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n
   have hCNN : hc.CN t ≤ Subgroup.normalizer (LB M Q B : Set G) := by
     intro y hy
     have h := hc.CN_normalizes_conj_LB h35 hs.toSec5.mem (h := 1) (Subgroup.one_mem _) hy
-    rwa [conjSubgroup_one_sec4] at h
+    rwa [endgC_conj_one] at h
   have hCNL : bar M Q (hc.CN t) ≤ bar M Q (NormH0L M Z (LB M Q B)) :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono M (fun y hy =>
       Subgroup.mem_inf.mpr ⟨hCNH0 hy, hCNN hy⟩))
@@ -167,7 +167,7 @@ theorem exists_isHMember (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n
         exact hbar
       rw [hLbot, Subgroup.card_bot] at hcard
       omega
-    have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (p := 2)
+    have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (p := 2)
       hLnormal hLp
     intro hbot
     have hLbot : L.subgroupOf Hw = ⊥ := by
@@ -203,7 +203,7 @@ theorem exists_isHMember (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n
           exact (Subgroup.mem_centralizer_iff.mp hz.2 q hq).symm⟩
     have hQN : Q ≤ NormH0 M Z Z0 := fun q hq =>
       Subgroup.mem_inf.mpr ⟨hQH hq, Z0.le_normalizer (hQZ0 hq)⟩
-    exact (mk_mem_bar_iff_sec4 hQN xM).mp hxbarNorm
+    exact (mk_mem_bar_iff hQN xM).mp hxbarNorm
   exact ⟨Hw, hO2, hPc, hnotle⟩
 
 end CFSG.RankThree.GF2n.Stroth80

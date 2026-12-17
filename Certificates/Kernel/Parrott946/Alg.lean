@@ -80,3 +80,25 @@ theorem beta_mul_u_mul_beta : beta * u * beta = u := by decide +kernel
 end CertificateChecks.Parrott946.Alg
 
 end
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem u_conj_sigma1_mul_sigma2_inv :
+    u * (sigma1 * sigma2⁻¹) * u⁻¹ = (sigma1 * sigma2⁻¹)⁻¹ := by
+  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right CertificateChecks.Parrott946.Alg.u_sq
+  have hu2 : u * sigma2 * u⁻¹ = sigma1 := by
+    calc u * sigma2 * u⁻¹ = u * (u * sigma1 * u⁻¹) * u⁻¹ := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_u]
+      _ = sigma1 := by
+        rw [hu]
+        rw [show u * (u * sigma1 * u) * u = (u * u) * sigma1 * (u * u) by
+          simp only [mul_assoc]]
+        rw [CertificateChecks.Parrott946.Alg.u_sq]
+        simp
+  calc u * (sigma1 * sigma2⁻¹) * u⁻¹
+      = (u * sigma1 * u⁻¹) * (u * sigma2⁻¹ * u⁻¹) := by group
+    _ = sigma2 * (u * sigma2 * u⁻¹)⁻¹ := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_u]; group
+    _ = sigma2 * sigma1⁻¹ := by rw [hu2]
+    _ = (sigma1 * sigma2⁻¹)⁻¹ := by
+        rw [mul_inv_rev, inv_inv]
+
+end CFSG.RankThree.GF2n.Parrott

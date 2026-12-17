@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S206p
 import CFSG.LocalAnalysis.UniquenessCase.UC22S206l
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,21 +13,11 @@ open CFSG.Quasithin.H13.A7Blk (ptCore ptHom)
 
 variable {G : Type} [Group G]
 
-theorem uc22s206q_conj_center {W : Type*} [Group W] {z : W} (hz : z ∈ Subgroup.center W)
-    (w : W) : z * w * z⁻¹ = w := by
-  rw [← Subgroup.mem_center_iff.mp hz w, mul_inv_cancel_right]
-
-theorem uc22s206q_conj_mul {W : Type*} [Group W] {z : W} (hz : z ∈ Subgroup.center W)
-    (x w : W) : x * (z * w) * x⁻¹ = z * (x * w * x⁻¹) := by
-  calc x * (z * w) * x⁻¹ = x * z * w * x⁻¹ := by group
-    _ = z * x * w * x⁻¹ := by rw [Subgroup.mem_center_iff.mp hz x]
-    _ = z * (x * w * x⁻¹) := by group
-
 theorem uc22s206q_conj_mul_mul {W : Type*} [Group W] {z₁ z₂ : W}
     (hz₁ : z₁ ∈ Subgroup.center W) (hz₂ : z₂ ∈ Subgroup.center W) (w y : W) :
     z₁ * w * (z₂ * y) * (z₁ * w)⁻¹ = z₂ * (w * y * w⁻¹) := by
   calc z₁ * w * (z₂ * y) * (z₁ * w)⁻¹ = z₁ * (w * (z₂ * y) * w⁻¹) * z₁⁻¹ := by group
-    _ = w * (z₂ * y) * w⁻¹ := uc22s206q_conj_center hz₁ _
+    _ = w * (z₂ * y) * w⁻¹ := center_conj_eq hz₁ _
     _ = z₂ * (w * y * w⁻¹) := uc22s206q_conj_mul hz₂ w y
 
 theorem uc22s206q_order_three {W : Type*} [Group W] {x g : W}
@@ -107,7 +98,7 @@ theorem uc22s206q_E9 {S : Type*} [Group S] {a b h : S} (hab : a * b = b * a) (ha
     IsElemAbelian 3 (zpowers a ⊔ zpowers b) ∧
       Nat.card ↥(zpowers a ⊔ zpowers b) = 3 ^ (1 + 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine uc22s206p_elemAbelian_sup (isElemAbelian_zpowers ha3) (isElemAbelian_zpowers hb3)
+  refine uc22s206p_elemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3)
     (fun x hx y hy => ?_) (uc22s206p_disjoint ha hb hb3) ?_ ?_
   · obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
@@ -132,8 +123,8 @@ theorem uc22s206q_E27 {W S : Type*} [Group W] [Group S] (π : W →* S) {x y z :
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hwz
     refine uc22s206q_zpow_eq_one π hy3 hy1 ?_
     rw [← map_zpow, ← hk, map_zpow, hπz, one_zpow]
-  obtain ⟨hB, hBcard⟩ := uc22s206p_elemAbelian_sup (isElemAbelian_zpowers hy3)
-    (isElemAbelian_zpowers hz3)
+  obtain ⟨hB, hBcard⟩ := uc22s206p_elemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3)
     (fun a _ b hb => Subgroup.mem_center_iff.mp ((zpowers_le.mpr hz) hb) a) hd₁
     (hcard hy3 (hne hy1)) (hcard hz3 hz1)
   have hle : zpowers y ⊔ zpowers z ≤ (zpowers (π y)).comap π :=
@@ -152,7 +143,7 @@ theorem uc22s206q_E27 {W S : Type*} [Group W] [Group S] (π : W →* S) {x y z :
       (zpowers_le.mpr (Subgroup.center_le_centralizer _ hz))
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hw
     exact Commute.zpow_left hxy m
-  exact uc22s206p_elemAbelian_sup (isElemAbelian_zpowers hx3) hB
+  exact uc22s206p_elemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hB
     (fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hC hb) a ha) hd₂
     (hcard hx3 (hne hx1)) hBcard
 

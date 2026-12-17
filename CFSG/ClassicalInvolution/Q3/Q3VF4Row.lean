@@ -2,8 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VF4Main
 public import CFSG.ClassicalInvolution.Q3.Q3VCollFast
-public import CFSG.ClassicalInvolution.Q3.Q3VCollCert
-public import CFSG.ClassicalInvolution.Q3.Q3TWCollCert
+public import Certificates.Certificate270002
+public import Certificates.Certificate270003
+public import Certificates.Certificate270004
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 set_option linter.unusedSectionVars false
 
@@ -14,8 +16,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3V
 open CFSG.LieType CFSG.LieType.Universal CFSG.Timmesfeld CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair blk spBlock)
-open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
-  iSup_subgroupOf_eq_top)
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair)
 open CFSG.ClassicalInvolution.Q3.Q3Z CFSG.ClassicalInvolution.Q3.Q3TW
 open scoped MatrixGroups
 
@@ -82,7 +83,7 @@ theorem weakCT3_f4_subgroup_of_frame {G : Type} [Group G] (U : Fin 4 → Subgrou
       ∀ k, (CurtisTits.rankOne (Steinberg.Adjoint.f4Datum (GaloisField 3 1)).rootGroup k).map Ψ =
         U k := by
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk⟩ := weakCT3_f4_of_frame
-    (fun k => (U k).subgroupOf (⨆ j, U j)) (iSup_subgroupOf_eq_top U)
+    (fun k => (U k).subgroupOf (⨆ j, U j)) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy)) fr.restrict
   refine ⟨(⨆ j, U j).subtype.comp Ψ', ?_, ?_, hqs, hlie, ?_⟩
   · intro x hx
@@ -146,7 +147,7 @@ theorem weakCT3F4Hyp_of_check (h6 : V6CollapseCheckFast) (h3 : B3CollapseCheck) 
 
 theorem weakCT3F4Hyp_proved :
     WeakCT3F4Hyp :=
-  weakCT3F4Hyp_of_collapse v6Collapse_proved b3Collapse_proved
+  weakCT3F4Hyp_of_collapse Certificates.certificate270002 Certificates.certificate270003
 
 end Recognition
 

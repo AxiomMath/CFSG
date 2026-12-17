@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBlock
+import CFSG.Mathlib.Algebra.Module.Submodule.Map
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -316,8 +318,8 @@ theorem HermOddData.exists_irreducible_anisotropic (hB : B.IsSymm) (hd : HermOdd
           rw [hy₂def, ← mul_apply_eq_comp, ← map_mul,
             show b * (α * a) = α * (a * b) by ring, ← hab, map_mul, mul_apply_eq_comp, hμy,
             map_zero]
-        have hy₁Z : y₁ ∈ Z := aeval_apply_mem hZ _ hyZ
-        have hy₂Z : y₂ ∈ Z := aeval_apply_mem hZ _ hyZ
+        have hy₁Z : y₁ ∈ Z := aeval_mem_of_stable hZ _ hyZ
+        have hy₂Z : y₂ ∈ Z := aeval_mem_of_stable hZ _ hyZ
         have horth₁ : B y₁ y₂ = 0 := hd.orthogonal_ker hB hp hcop' hy₁a hy₂b
         have horth₂ : B y₂ y₁ = 0 := hd.orthogonal_ker hB hp hcop'.symm hy₂b hy₁a
         have hsplit : B y y = B y₁ y₁ + B y₂ y₂ := by
@@ -420,7 +422,7 @@ theorem HermOddData.exists_small_nondeg [FiniteDimensional K V] (hB : B.IsSymm)
         _ = 0 := by
           refine hzperp _ ?_
           rw [← map_pow]
-          exact aeval_apply_mem hUinv _ hxU
+          exact aeval_mem_of_stable hUinv _ hxU
     exact hx hxx
   · calc Module.finrank K U ≤ d := by
           simpa [Set.finrank] using finrank_range_le_card (R := K) gf

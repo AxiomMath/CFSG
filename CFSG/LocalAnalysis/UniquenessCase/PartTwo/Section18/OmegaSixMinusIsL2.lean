@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22m
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.PCoreOmegaMinus
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07
 
 public section
 
@@ -20,9 +21,6 @@ open CFSG.LieType.Universal.Spin (quadMinus)
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-
-private theorem hinf_eq_derInf_T2J7 {G : Type} [Group G] (H : Subgroup G) :
-    Hinf H = F07.DerInf H := rfl
 
 private theorem conj_Eom_T2J7 {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (g : Gom Q) (u w : V) :
@@ -139,10 +137,10 @@ private theorem exists_ne_one_inf_derInf_Lom_T2J7
   have hLperf : ⁅leviSub P, leviSub P⁆ = leviSub P := leviSub_commutator_eq_T2J7 hirr
   have hLD : leviSub P ≤ D := by
     have h := uc22p21c_le_Hinf (leviSub_le_pointStabilizer P) hLperf
-    rwa [hinf_eq_derInf_T2J7 S] at h
+    rwa [UC22.hinf_eq_derInf S] at h
   have hSD : S ≤ Subgroup.normalizer (D : Set (Gom Q6)) := by
     have h := uc22p22m_le_normalizer_Hinf S
-    rwa [hinf_eq_derInf_T2J7 S] at h
+    rwa [UC22.hinf_eq_derInf S] at h
   have : Nontrivial (Gom (Q6.restrict P.perp)) := nontrivial_gom_restrict_perp hirr hP
   obtain ⟨l, hl, a, ha, hla⟩ := exists_mem_leviSub_app_ne P
   have hQ : (polarBilin Q6).Nondegenerate :=
@@ -176,9 +174,9 @@ theorem pCoreOf_derInf_pointStabilizer_std_ne_bot (hirr : ∀ s : F, s ^ 2 + b *
   have hUp : IsPGroup 2 U := isPGroup_Lom P.e
   have hSD : S ≤ Subgroup.normalizer (D : Set (Gom Q6)) := by
     have h := uc22p22m_le_normalizer_Hinf S
-    rwa [hinf_eq_derInf_T2J7 S] at h
+    rwa [UC22.hinf_eq_derInf S] at h
   have hle : D ⊓ U ≤ pCoreOf 2 D :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf inf_le_left
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_left
       (fun x hx y hy => ⟨D.mul_mem (D.mul_mem hx hy.1) (D.inv_mem hx),
         hnormU x (hDS hx) y hy.2⟩)
       (hUp.to_le inf_le_right)

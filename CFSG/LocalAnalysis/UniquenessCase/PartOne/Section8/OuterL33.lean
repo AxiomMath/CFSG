@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.L33
 public import CFSG.GH74.E2.K0Simple
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompSpor
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -28,7 +29,7 @@ theorem not_three_dvd_card_outer_of_shapeL33
     ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer K) := by
   have : IsSimpleGroup K := (CFSG.GH74.E2.ShapeL33.facts h).1
   refine CFSG.Quasithin.H13.S126C.not_three_dvd_card_outer_of_le ?_ ?_
-  · exact CFSG.GH74.E2.center_eq_bot_of_simple_of_not_prime
+  · exact center_eq_bot_of_isSimpleGroup_of_not_prime
       (CFSG.GH74.E2.ShapeL33.facts h).2.2
   · exact card_mulAut_le_of_shapeL33 h
 

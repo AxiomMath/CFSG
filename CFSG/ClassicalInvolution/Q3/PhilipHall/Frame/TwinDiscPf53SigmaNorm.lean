@@ -61,7 +61,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscCX9Y
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHEnd
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZB3
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZC7
-public import CFSG.ClassicalInvolution.Balance.WeakFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf12Rep
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuPerp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf2Conj
@@ -105,7 +104,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21N04
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Res
 public import CFSG.ClassicalInvolution.Q3.Q3T8B01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26Top
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3T73C
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverH
@@ -128,7 +126,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -139,6 +136,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate55111
+public import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 
@@ -177,7 +175,7 @@ theorem conjSub_mem_dComp_of_comm {G : Type} [Group G] [Finite G] {Ω : Set (Sub
         rwa [hga] at this
       exact T7A.mem_dComp_of_mem_omegaNbr
         (Q3.Q3CL.T3.twin_mem_omegaNbr hΩ hA (hΩ.conjInvariant g A hA) hgA ha hzg)
-  have h1 := T7A.dComp_conj hΩ.conjInvariant hM g
+  have h1 := Thompson.mem_dComp_conjSub hΩ.conjInvariant hM g
   rwa [T7A.dComp_eq_of_mem hA hAg] at h1
 
 theorem conjSub_mem_dComp_of_centralizer_z (s : Setting n R S t₀ K K' z u J t W) {g : Y}

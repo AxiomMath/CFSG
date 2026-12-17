@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.Harris.R1.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,12 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.Quasithin.Background.Harris.R1.GramAbel
 
 open CFSG.Quasithin.SzR1
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
 
 section LinAlg
 
@@ -88,7 +84,7 @@ theorem zz_zero (z : P) : zz z 0 = 1 := by simp [zz]
 theorem zz_one (z : P) : zz z 1 = z := by simp [zz]
 
 theorem zz_add {z : P} (hz : z * z = 1) (a b : ZMod 2) : zz z (a + b) = zz z a * zz z b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · simp [zz_zero]
   · simp [zz_zero, zz_one]
   · simp [zz_zero, zz_one]
@@ -99,10 +95,10 @@ theorem zz_mul_self {z : P} (hz : z * z = 1) (a : ZMod 2) : zz z a * zz z a = 1 
   rw [← zz_add hz, CharTwo.add_self_eq_zero, zz_zero]
 
 theorem zz_eq_one_iff {z : P} (hz : z ≠ 1) (a : ZMod 2) : zz z a = 1 ↔ a = 0 := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [zz_zero]
   · rw [zz_one]
-    exact ⟨fun h => absurd h hz, fun h => absurd h zmod_one_ne_zero⟩
+    exact ⟨fun h => absurd h hz, fun h => absurd h q_one_ne⟩
 
 theorem zz_inj {z : P} (hz2 : z * z = 1) (hz : z ≠ 1) {a b : ZMod 2} (h : zz z a = zz z b) :
     a = b := by
@@ -112,7 +108,7 @@ theorem zz_inj {z : P} (hz2 : z * z = 1) (hz : z ≠ 1) {a b : ZMod 2} (h : zz z
 
 theorem zz_comm {z : P} (hc : ∀ g, g * z = z * g) (g : P) (a : ZMod 2) :
     g * zz z a = zz z a * g := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [zz_zero]
   · rw [zz_one]
     exact hc g
@@ -164,11 +160,6 @@ theorem supp_add_single {x : ι → ZMod 2} {j : ι} (hj : x j = 0) :
     simp [hj]
   · simp [hi]
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem add_self_pi (x : ι → ZMod 2) : x + x = 0 := by
-  ext i
-  simp [CharTwo.add_self_eq_zero]
-
 omit [Fintype ι] in
 theorem exists_gprod_insert (h : GramRel z w) {s : Finset ι} {j : ι} (hj : j ∉ s) :
     ∃ a : ZMod 2, gprod w (insert j s).toList = zz z a * (w j * gprod w s.toList) := by
@@ -185,7 +176,7 @@ theorem w_mul_psi_of_eq_zero (h : GramRel z w) {x : ι → ZMod 2} {j : ι} (hj 
 
 theorem w_mul_psi (h : GramRel z w) (x : ι → ZMod 2) (j : ι) :
     ∃ a : ZMod 2, w j * psi w x = zz z a * psi w (x + Pi.single j 1) := by
-  rcases zmod_two_cases (x j) with hj | hj
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x j) with hj | hj
   · exact w_mul_psi_of_eq_zero h hj
   · obtain ⟨x', hx'⟩ : ∃ x', x' = x + Pi.single j (1 : ZMod 2) := ⟨_, rfl⟩
     have hj' : x' j = 0 := by
@@ -236,7 +227,7 @@ theorem sum_single_supp (y : ι → ZMod 2) :
   ext j
   rw [Finset.sum_apply]
   simp only [Pi.single_apply, Finset.sum_ite_eq, mem_supp]
-  rcases zmod_two_cases (y j) with hj | hj <;> simp [hj]
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (y j) with hj | hj <;> simp [hj]
 
 theorem psi_mul_psi (h : GramRel z w) (x y : ι → ZMod 2) :
     ∃ a : ZMod 2, psi w x * psi w y = zz z a * psi w (x + y) := by
@@ -248,7 +239,7 @@ omit [DecidableEq ι] in
 theorem sum_eq_card_supp (x : ι → ZMod 2) : ∑ i, x i = ((supp x).card : ZMod 2) := by
   have h1 : ∀ i, x i = if x i = 1 then 1 else 0 := by
     intro i
-    rcases zmod_two_cases (x i) with h | h <;> simp [h]
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x i) with h | h <;> simp [h]
   calc ∑ i, x i = ∑ i, (if x i = 1 then (1 : ZMod 2) else 0) :=
         Finset.sum_congr rfl (fun i _ => h1 i)
     _ = _ := by
@@ -267,7 +258,7 @@ theorem countP_supp (x : ι → ZMod 2) (j : ι) :
   rw [Finset.length_toList] at h1
   have h4 : (((supp x).toList.count j : ℕ) : ZMod 2) = x j := by
     rw [h2]
-    rcases zmod_two_cases (x j) with hj | hj <;> simp [hj]
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x j) with hj | hj <;> simp [hj]
   have h5 : ((((supp x).toList.countP fun i => decide (i ≠ j) : ℕ)) : ZMod 2) + x j =
       ∑ i, x i := by
     rw [← h4, sum_eq_card_supp, ← Nat.cast_add, h1]
@@ -309,7 +300,7 @@ theorem sum_supp_eq (x y : ι → ZMod 2) :
   simp only [supp]
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rcases zmod_two_cases (x i) with hi | hi <;> simp [hi]
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (x i) with hi | hi <;> simp [hi]
 
 theorem psi_mul_psi_comm (h : GramRel z w) (x y : ι → ZMod 2) :
     psi w x * psi w y = zz z (gramForm ι x y) * (psi w y * psi w x) := by
@@ -413,7 +404,7 @@ theorem card_le_of_abelian [Finite P] (h : GramRel z w) (hz : z ≠ 1) {m : ℕ}
       zero_mem' := hzero
       smul_mem' := by
         intro c x hx
-        rcases zmod_two_cases c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · simpa using hzero
         · simpa using hx }
   have hiso : ∀ u ∈ U, ∀ v ∈ U, gramForm ι u v = 0 := by

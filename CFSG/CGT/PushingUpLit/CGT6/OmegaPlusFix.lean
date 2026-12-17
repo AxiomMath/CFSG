@@ -17,10 +17,6 @@ theorem card_sup_eq_mul_of_inf_eq_bot (A B : Subgroup V) (h : A ⊓ B = ⊥) :
   CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer A B
     (by rw [CommGroup.normalizer_eq_top]; exact le_top) (disjoint_iff.mpr h)
 
-theorem card_fixV_conj (x t : MulAut V) :
-    Nat.card ↥(fixV (Subgroup.zpowers (x * t * x⁻¹))) = Nat.card ↥(fixV (Subgroup.zpowers t)) :=
-  CFSG.Quasithin.card_fixV_zpowers_conj x t
-
 theorem card_fixV_lt [Finite V] {U W : Subgroup V} (hsup : W ⊔ U = ⊤) (hinf : W ⊓ U = ⊥)
     {t k : MulAut V} (htU : ∀ u ∈ U, t u = u) (htW : ∀ w ∈ W, t w ∈ W)
     (hkW : ∀ w ∈ W, k w = w) (hkU : ∀ u ∈ U, k u ∈ U) (hk : ∃ u ∈ U, k u ≠ u) :
@@ -52,32 +48,32 @@ theorem card_fixV_lt [Finite V] {U W : Subgroup V} (hsup : W ⊔ U = ⊤) (hinf 
     constructor
     · intro hv
       obtain ⟨w, hw, u, hu, rfl⟩ := hdec v
-      have ht : t (w * u) = w * u := Quasithin.mem_fixV_zpowers_iff.mp hv
+      have ht : t (w * u) = w * u := Quasithin.mem_fixV_zpowers_iff_apply.mp hv
       rw [map_mul, htU u hu] at ht
       have : t w = w := mul_right_cancel ht
-      exact Subgroup.mem_sup.mpr ⟨w, ⟨Quasithin.mem_fixV_zpowers_iff.mpr this, hw⟩, u, hu, rfl⟩
+      exact Subgroup.mem_sup.mpr ⟨w, ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr this, hw⟩, u, hu, rfl⟩
     · intro hv
       obtain ⟨f, hf, u, hu, rfl⟩ := Subgroup.mem_sup.mp hv
-      apply Quasithin.mem_fixV_zpowers_iff.mpr
-      rw [map_mul, htU u hu, Quasithin.mem_fixV_zpowers_iff.mp hf.1]
+      apply Quasithin.mem_fixV_zpowers_iff_apply.mpr
+      rw [map_mul, htU u hu, Quasithin.mem_fixV_zpowers_iff_apply.mp hf.1]
   have h1 : fixV (Subgroup.zpowers (t * k)) = F ⊔ Uk := by
     ext v
     constructor
     · intro hv
       obtain ⟨w, hw, u, hu, rfl⟩ := hdec v
-      have ht : (t * k) (w * u) = w * u := Quasithin.mem_fixV_zpowers_iff.mp hv
+      have ht : (t * k) (w * u) = w * u := Quasithin.mem_fixV_zpowers_iff_apply.mp hv
       have e : (t * k) (w * u) = t w * k u := by
         simp only [MulAut.mul_apply, map_mul, hkW w hw, htU _ (hkU u hu)]
       rw [e] at ht
       obtain ⟨hwt, hku⟩ := huniq (htW w hw) hw (hkU u hu) hu ht
-      exact Subgroup.mem_sup.mpr ⟨w, ⟨Quasithin.mem_fixV_zpowers_iff.mpr hwt, hw⟩, u,
-        ⟨Quasithin.mem_fixV_zpowers_iff.mpr hku, hu⟩, rfl⟩
+      exact Subgroup.mem_sup.mpr ⟨w, ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hwt, hw⟩, u,
+        ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hku, hu⟩, rfl⟩
     · intro hv
       obtain ⟨f, hf, u, hu, rfl⟩ := Subgroup.mem_sup.mp hv
-      apply Quasithin.mem_fixV_zpowers_iff.mpr
+      apply Quasithin.mem_fixV_zpowers_iff_apply.mpr
       have e : (t * k) (f * u) = t f * k u := by
         simp only [MulAut.mul_apply, map_mul, hkW f hf.2, htU _ (hkU u hu.2)]
-      rw [e, Quasithin.mem_fixV_zpowers_iff.mp hf.1, Quasithin.mem_fixV_zpowers_iff.mp hu.1]
+      rw [e, Quasithin.mem_fixV_zpowers_iff_apply.mp hf.1, Quasithin.mem_fixV_zpowers_iff_apply.mp hu.1]
   have hFU : F ⊓ U = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -93,7 +89,7 @@ theorem card_fixV_lt [Finite V] {U W : Subgroup V} (hsup : W ⊔ U = ⊤) (hinf 
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne inf_le_right fun h => ?_)
     obtain ⟨u, hu, hku⟩ := hk
     have : u ∈ Uk := by rw [h]; exact hu
-    exact hku (Quasithin.mem_fixV_zpowers_iff.mp this.1)
+    exact hku (Quasithin.mem_fixV_zpowers_iff_apply.mp this.1)
   exact Nat.mul_lt_mul_of_pos_left hUk Nat.card_pos
 
 theorem commutator_kStab_eq_one [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
@@ -136,7 +132,7 @@ theorem commutator_kStab_eq_one [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       by_contra hcon
       push Not at hcon
       exact hk1 (hP.faith _ hkY fun u hu => hcon u hu))
-  rw [← hxtx, card_fixV_conj] at hlt
+  rw [← hxtx, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj] at hlt
   exact lt_irrefl _ hlt
 
 end CFSG.CGT.PushingUpLit.CGT6.OmegaPlus

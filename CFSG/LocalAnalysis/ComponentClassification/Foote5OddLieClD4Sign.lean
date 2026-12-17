@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClD4Sit
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Sign
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,7 +18,7 @@ open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.D4
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat signMat_mul_self
-  commute_signMat_iff mul_conj_mul_inv commute_compInd_compl)
+  commute_signMat_iff commute_compInd_compl)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] [Finite K] {w : Fin (2 * 4) → K} (hw : ∀ i, w i ≠ 0)
@@ -40,7 +43,7 @@ theorem ClO.d4_klein_false (hK : ringChar K ≠ 2)
     rintro _ (rfl | rfl)
     · exact sign_mem_subStab_span hw hs₁ fun i hi => hv i (by simp at hi ⊢; tauto)
     · exact sign_mem_subStab_span hw hs₂ fun i hi => hv i (by simp at hi ⊢; tauto)
-  have htri := h.geom y (ClSp.odd_orderOf_of_mem h.odd h.mem) h.move
+  have htri := h.geom y (ABGTheoremB.odd_orderOf_of_mem h.odd h.mem) h.move
   obtain ⟨W, hW, hHW⟩ := htri.exists_ts_of_pt (fix_pair hw hy₁ hy₂) hHL
   exact not_klein_invariant hK hw hW hab hbc hac
     (signMat_mulVec_mem hw hs₁ (hHW (subset_closure (Or.inl rfl))))
@@ -151,7 +154,7 @@ theorem ClO.d4_sign_false_three (hK : ringChar K ≠ 2) (h3 : Nat.card K = 3)
   obtain ⟨y', h', hy'e⟩ := h.exists_commute hee hen
   have hfix : y' e = e := by
     apply h'.inj
-    rw [← mul_conj_mul_inv, ← hy'e, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hy'e, mul_inv_cancel_right]
   have hMc : 3 ≤ ({a, b} : Finset (Fin (2 * 4)))ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem (by simp [hab]),
       Finset.card_singleton]
@@ -161,7 +164,7 @@ theorem ClO.d4_sign_false_three (hK : ringChar K ≠ 2) (h3 : Nat.card K = 3)
   have hHL : H ≤ subStab (oQ (diagGL hw)) L.val := by
     rw [hH, closure_le, hL, Set.singleton_subset_iff]
     exact sign_mem_subStab_span hw hs₁ hv
-  have htri := h'.geom y' (ClSp.odd_orderOf_of_mem h'.odd h'.mem) h'.move
+  have htri := h'.geom y' (ABGTheoremB.odd_orderOf_of_mem h'.odd h'.mem) h'.move
   obtain ⟨W, hW, hHW⟩ := htri.exists_ts_of_pt
     (fix_closure (by rintro _ rfl; exact hfix)) hHL
   refine not_aniso_invariant hK hw hW hab (fun x y hxy => ?_)

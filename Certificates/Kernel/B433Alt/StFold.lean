@@ -30,12 +30,10 @@ open CFSG.KC.B4A
 section
 variable (LP RD RW PW RJ : Nat → Nat)
 
-theorem sN_eq (v : Nat) (k : Nat → Nat) : sN v k = k v := by cases v <;> rfl
-
 theorem foldRange_succ (a k S : Nat) :
     foldRange LP RD RW PW RJ a (k + 1) S =
       foldRange LP RD RW PW RJ (a + 1) k (foldStep LP RD RW PW RJ a S) :=
-  sN_eq _ _
+  CFSG.KC.B4A.sN_eq _ _
 
 theorem foldRange_add (a n m S : Nat) :
     foldRange LP RD RW PW RJ a (n + m) S =

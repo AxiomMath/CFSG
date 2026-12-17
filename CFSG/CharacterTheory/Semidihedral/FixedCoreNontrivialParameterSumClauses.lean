@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumBasic
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialDGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -158,12 +159,12 @@ theorem U_le_centralizer : torusU G t s₀ d ≤ Subgroup.centralizer {s₀ * d}
 omit h in
 theorem odd_card_U : Odd (Nat.card (torusU G t s₀ d)) := by
   rw [torusU, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact odd_card_pPrimeCore
+  exact GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
 
 omit [Field F'] [Finite F'] h in
 theorem odd_card_W : Odd (Nat.card (torusW G t s₀)) := by
   rw [torusW, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact odd_card_pPrimeCore
+  exact GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
 
 omit [Field F'] [Finite F'] h in
 theorem odd_orderOf_of_mem_W {w : G} (hw : w ∈ torusW G t s₀) : Odd (orderOf w) := by
@@ -178,14 +179,14 @@ theorem odd_orderOf_of_mem_U {u : G} (hu : u ∈ torusU G t s₀ d) : Odd (order
 omit [Field F'] [Finite F'] h in
 theorem odd_card_B : Odd (Nat.card ((N t).map (C t).subtype)) := by
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact odd_card_pPrimeCore
+  exact GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
 
 theorem eq_one_of_mem_W_of_commute {w : G} (hw : w ∈ torusW G t s₀)
     (hc : w * (s₀ * d) = s₀ * d * w) : w = 1 := by
   have hinv := h.inv_of_not_mem_K _ h.v_mem_H h.v_not_mem_K w hw
   have h1 : s₀ * d * w * (s₀ * d)⁻¹ = w := by rw [← hc]; group
   rw [h1] at hinv
-  apply eq_one_of_mul_self_eq_one_of_odd (odd_orderOf_of_mem_W hw)
+  apply eq_one_of_odd_of_mul_self (odd_orderOf_of_mem_W hw)
   calc w * w = w * w⁻¹ := by rw [← hinv]
     _ = 1 := mul_inv_cancel w
 
@@ -387,7 +388,7 @@ theorem mem_torusU_of_odd {y : G} (hy : y ∈ torusX G t s₀ d) (hodd : Odd (or
       orderOf_map_dvd _ _
     rw [Subgroup.orderOf_mk] at h1
     exact hodd.of_dvd_nat h1
-  have hmem := Subgroup.mem_subgroupOf.mp (mem_of_index_two_of_odd hidx hodd')
+  have hmem := Subgroup.mem_subgroupOf.mp (ABGTheoremB.mem_of_index_eq_two_of_odd hidx hodd')
   obtain ⟨a, ha⟩ := hmem
   have hay : (a : torusH G t s₀) = ⟨y, hyH⟩ := h.eq_of_torusPsi_eq (hUhv a a.2) hyv ha
   have : y = ((a : torusH G t s₀) : G) := by rw [hay]

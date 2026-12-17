@@ -6,6 +6,8 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalFourierParityCharacters
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -22,7 +24,7 @@ theorem eq_one_of_pow_eq_one_of_sub_one_mem (m : Ideal BlocksAlgInt) (hm : m.IsM
   by_contra hne
   have hzInt : IsIntegral ℤ ζ :=
     IsIntegral.of_pow hr.pos (by rw [hζ]; exact isIntegral_one)
-  have hzR := CFSG.PSL2Table.integral_mem_localRing m hm hzInt
+  have hzR := BlockSectionOrthogonality.Helpers.integral_mem_localRing m hm hzInt
   have hterm : ∀ i : ℕ, ζ ^ i - 1 ∈ BlocksLocalMaxIdeal m := by
     intro i
     rw [← geom_sum_mul, mul_comm]
@@ -101,7 +103,7 @@ theorem odd_card_carrier_of_sylow_le {G : Type} [Group G] [Finite G] (S : Sylow 
     (hc : (S : Subgroup G) ≤ Subgroup.centralizer ({c} : Set G)) :
     Odd (Nat.card (ConjClasses.mk c).carrier) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := CFSG.PSL2Table.card_carrier_mul_card_centralizer c
+  have h1 := card_conjClass_carrier_mul_card_centralizer c
   have h2 := (Subgroup.centralizer ({c} : Set G)).card_mul_index
   have hpos : 0 < Nat.card (Subgroup.centralizer ({c} : Set G)) := Nat.card_pos
   have heq : Nat.card (ConjClasses.mk c).carrier = (Subgroup.centralizer ({c} : Set G)).index := by
@@ -170,7 +172,7 @@ theorem two_le_basisDegree_of_principal {G : Type} [Group G] [Fintype G] (n : �
       (classCoefficients_central ideal hm (ConjClasses.mk c))
     have hVcl : BlocksIsClassFunction V.character :=
       blocksVChar_isClassFunction (AddSubgroup.subset_closure
-        (CFSG.BlockBasics.basis_character_mem_irr basis ψ))
+        (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis ψ))
     have h1cl : BlocksIsClassFunction (fun _ : G => (1 : ℂ)) := fun _ _ => rfl
     rw [CFSG.PSL2Table.centralChar_classCoefficients hVcl c,
       CFSG.PSL2Table.centralChar_classCoefficients h1cl c,

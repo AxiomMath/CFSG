@@ -33,11 +33,6 @@ theorem hY : expand yWord = CFSG.KAct.XT46W.YW := by decide +kernel
 theorem letters : T46W.lettersK CFSG.KAct.XT46W.R CFSG.KAct.XT46W.XW [30, 33, 16, 12, 9, 39, 39]
     CFSG.KAct.XT46W.YW [41, 46, 21, 23, 36] = true := by quickRfl
 
-theorem bridge : bridgeCheck = true := by
-  rw [bridge_eq, hR, hX, hY]
-  exact T46W.pointK_sound CFSG.KD.Misc.Unitary.hU CFSG.KD.Misc.T46.pts CFSG.KD.Misc.T46.genAll
-    letters fun x hx => Act.allR_spec CFSG.KAct.XT46W.all x (Nat.zero_le x) (by omega)
-
 end CertificateChecks.KernelMiscCoset.C10015
 
 end

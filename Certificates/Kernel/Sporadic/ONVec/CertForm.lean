@@ -12,6 +12,7 @@ public import CFSG.Sporadic.Fi23.WideSpec
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PackFld
 import Mathlib.Tactic.NormNum
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -110,7 +111,7 @@ theorem form_ok : formOK (rowsOf 154 CFSG.ONSchreier.Data.formPayload)
   rw [form_eq, invV_eq]
   unfold formOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨⟨⟨by rw [hT]; exact eqM_self (rowsV_size _), rowsV_size _⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨by rw [hT]; exact F3L.eqM_self (rowsV_size _), rowsV_size _⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · unfold wfM
     rw [Array.all_eq_true]
     intro i hi
@@ -120,11 +121,11 @@ theorem form_ok : formOK (rowsOf 154 CFSG.ONSchreier.Data.formPayload)
     rw [e]
     exact CFSG.KS.ONLin.wf_vOf (xi_canon i hi')
   · rw [xm_eq]
-    exact eqM_self idM_size
+    exact F3L.eqM_self idM_size
   · rw [formA_eq]
-    exact eqM_self (rowsV_size _)
+    exact F3L.eqM_self (rowsV_size _)
   · rw [formB_eq]
-    exact eqM_self (rowsV_size _)
+    exact F3L.eqM_self (rowsV_size _)
 
 theorem toV_wOfK {X : Nat} (h : canon X = true) : (wOfK X).toV = vOf X := by
   obtain ⟨-, hp, hm⟩ := canon_bits h
@@ -139,7 +140,7 @@ theorem toVM_eq : toVM (spanRows (vorbit (digitsW CFSG.ONSchreier.Data.rootDigit
   refine arr_ext' (by unfold toVM; rw [Array.size_map, hSR.1]) (rowsV_size _) fun t ht => ?_
   rw [rowsV_get ht]
   unfold toVM
-  rw [getElem!_map' (by rw [hSR.1]; exact ht), spanRows_get ht]
+  rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hSR.1]; exact ht), spanRows_get ht]
   exact toV_wOfK (skl_canon t ht)
 
 theorem gram_eq : gram (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits))

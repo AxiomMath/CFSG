@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.OddTranspCoreTwo
 import CFSG.Goldschmidt75.OddCore
 import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 import CFSG.Timmesfeld.CorollaryBBasic
+import CFSG.Mathlib.Data.Set.Defs
 
 public section
 
@@ -84,17 +85,6 @@ theorem exists_orderOf_mul_eq_three_of_not_mem_center (hP : Pair Y {x | IsConj t
       _ = x := by rw [← h1]; group
   rw [htx]
   exact hxZ
-
-private theorem mem_one_two_three_of_dvd {k j : ℕ} (hkj : k ∣ j)
-    (hj : j ∈ ({1, 2, 3} : Set ℕ)) : k ∈ ({1, 2, 3} : Set ℕ) := by
-  rcases hj with rfl | rfl | rfl
-  · exact Or.inl (Nat.dvd_one.mp hkj)
-  · rcases (Nat.dvd_prime Nat.prime_two).mp hkj with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · rcases (Nat.dvd_prime Nat.prime_three).mp hkj with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inr rfl)
 
 section Quotient
 

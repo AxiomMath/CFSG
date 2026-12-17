@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.OrthReflect
 import CFSG.LieType.Universal.SpinOmega.Reflections
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

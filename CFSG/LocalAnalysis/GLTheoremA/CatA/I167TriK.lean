@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsSympA6
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsOrth
 import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyAll
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
 
 public section
 
@@ -33,7 +34,7 @@ theorem false_of_triality_K {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQu
     (hcat : Type167Grp 3 (PSimple 3 Jb)) : False := by
   have hmark : HasLabel K (fun _ : GLALabel => True) :=
     CFSG.StandardType.ChevTwo.ys08_holds K hq hchev
-  obtain ⟨labK, -, hlabK⟩ := K144.exists_label_of_hasLabel hmark
+  obtain ⟨labK, -, hlabK⟩ := K1419.exists_label_of_marking_aux hmark
   have hcen : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := center_centerQuot_eq_bot hq
   have hlabS : HasLabel (K ⧸ Subgroup.center K) (fun l : GLALabel => l = labK) :=
     hasLabel_centerQuot hlabK

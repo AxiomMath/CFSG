@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Statements
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,48 +13,10 @@ namespace CFSG.GF2Type.Smith1979W3.Cert690
 
 open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.O62
 
-theorem exists_code (g : V₀ ≃ₗ[ZMod 2] V₀) :
-    ∃ m < 2 ^ 36, Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) m := by
-  have hcard : Fintype.card (Fin (2 ^ 36)) =
-      Fintype.card (Matrix (Fin 6) (Fin 6) (ZMod 2)) := by
-    rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, Matrix.card_matrix]
-    simp
-  have hinj : Function.Injective (fun m : Fin (2 ^ 36) => Code.mat (m : ℕ)) := by
-    intro a b hab
-    exact Fin.ext (Code.eq_of_mat_eq a.isLt b.isLt hab)
-  obtain ⟨m, hm⟩ := Function.Injective.surjective_of_finite (Fintype.equivOfCardEq hcard) hinj
-    (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀))
-  exact ⟨m, m.isLt, hm.symm⟩
-
-theorem vec_injective_of_lt {a b : ℕ} (ha : a < 64) (hb : b < 64)
-    (h : Code.vec a = Code.vec b) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  by_cases hk : k < 6
-  · exact Code.testBit_eq_of_bitZ_eq (congrFun h ⟨k, hk⟩)
-  · have ha' : a < 2 ^ k := by
-      calc a < 64 := ha
-        _ = 2 ^ 6 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hb' : b < 2 ^ k := by
-      calc b < 64 := hb
-        _ = 2 ^ 6 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [Nat.testBit_eq_false_of_lt ha', Nat.testBit_eq_false_of_lt hb']
-
 theorem exists_vec (v : V₀) : ∃ n < 64, Code.vec n = v := by
   have h : ∀ u : V₀, ∃ n : Fin 64, Code.vec (n : ℕ) = u := by decide +kernel
   obtain ⟨n, hn⟩ := h v
   exact ⟨n, n.isLt, hn⟩
-
-theorem apply_vec_of_hasCode {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ}
-    (hg : Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) m) (n : ℕ) :
-    g (Code.vec n) = Code.vec (Code.act m n) := by
-  calc g (Code.vec n) =
-        (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀)).mulVec (Code.vec n) :=
-        (LinearMap.toMatrix'_mulVec _ _).symm
-    _ = (Code.mat m).mulVec (Code.vec n) := by rw [hg]
-    _ = Code.vec (Code.act m n) := (Code.vec_act m n).symm
 
 theorem exists_equiv_of_mul_eq_one {a b : ℕ} (h : Code.mul a b = Code.one) :
     ∃ g : V₀ ≃ₗ[ZMod 2] V₀, Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) a := by
@@ -60,11 +24,11 @@ theorem exists_equiv_of_mul_eq_one {a b : ℕ} (h : Code.mul a b = Code.one) :
     rw [← Code.mat_mul, h, Code.mat_one]
   let f : V₀ →ₗ[ZMod 2] V₀ := Matrix.toLin' (Code.mat a)
   let g0 : V₀ →ₗ[ZMod 2] V₀ := Matrix.toLin' (Code.mat b)
-  have hf : LinearMap.toMatrix' f = Code.mat a := LinearMap.toMatrix'_toLin' _
+  have hf : LinearMap.toMatrix' f = Code.mat a := Matrix.toMatrix'_mulVecLin _
   have hfg : f ∘ₗ g0 = LinearMap.id := by
     rw [show f ∘ₗ g0 = Matrix.toLin' (Code.mat a * Code.mat b) from by
-      rw [Matrix.toLin'_mul]]
-    rw [hmat, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl]
+    rw [hmat, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   have hsurj : Function.Surjective f := fun y => ⟨g0 y, by
     have h := congrArg (fun φ : V₀ →ₗ[ZMod 2] V₀ => φ y) hfg
     simpa using h⟩
@@ -74,25 +38,16 @@ theorem exists_equiv_of_mul_eq_one {a b : ℕ} (h : Code.mul a b = Code.one) :
     V₀ ≃ₗ[ZMod 2] V₀) : V₀ →ₗ[ZMod 2] V₀) = Code.mat a
   exact hf
 
-theorem code_mul_assoc (a b c : ℕ) :
-    Code.mul (Code.mul a b) c = Code.mul a (Code.mul b c) := by
-  apply Code.eq_of_mat_eq (Code.mul_lt _ _) (Code.mul_lt _ _)
-  rw [Code.mat_mul, Code.mat_mul, Code.mat_mul, Code.mat_mul, Matrix.mul_assoc]
-
-theorem code_mul_one_of_lt {a : ℕ} (ha : a < 2 ^ 36) : Code.mul a Code.one = a := by
-  apply Code.eq_of_mat_eq (Code.mul_lt a Code.one) ha
-  rw [Code.mat_mul, Code.mat_one, mul_one]
-
 theorem code_mul_foldl (c p : ℕ) (l : List ℕ) :
     Code.mul c (l.foldl Code.mul p) = l.foldl Code.mul (Code.mul c p) := by
   induction l generalizing p with
   | nil => rfl
   | cons m l ih =>
-    rw [List.foldl_cons, List.foldl_cons, ih (Code.mul p m), code_mul_assoc]
+    rw [List.foldl_cons, List.foldl_cons, ih (Code.mul p m), KC.Misc.O62.cmul_assoc]
 
 theorem code_mul_foldl_one_of_lt {c : ℕ} (hc : c < 2 ^ 36) (l : List ℕ) :
     Code.mul c (l.foldl Code.mul Code.one) = l.foldl Code.mul c := by
-  rw [code_mul_foldl, code_mul_one_of_lt hc]
+  rw [code_mul_foldl, KC.Misc.O62.cmul_one hc]
 
 theorem getElem!_eq_getElem_of_lt {α : Type*} [Inhabited α] {l : List α} {i : ℕ}
     (h : i < l.length) : l[i]! = l[i] := by
@@ -105,11 +60,6 @@ theorem getElem!_eq_getElem_of_lt {α : Type*} [Inhabited α] {l : List α} {i :
       have h' : i < l.length := by simpa using h
       simpa using ih h'
 
-theorem getElem!_mem_of_lt {gens : List ℕ} {i : ℕ} (h : i < gens.length) :
-    gens[i]! ∈ gens := by
-  rw [getElem!_eq_getElem_of_lt h]
-  exact List.getElem_mem h
-
 theorem foldl_map_mem {gens E : List ℕ}
     (closed : ∀ c ∈ E, ∀ g ∈ gens, Code.mul c g ∈ E) {c : ℕ} (hc : c ∈ E) :
     ∀ (w : List ℕ), (∀ i ∈ w, i < gens.length) →
@@ -118,7 +68,7 @@ theorem foldl_map_mem {gens E : List ℕ}
   | i :: w, hw => by
     rw [List.map_cons, List.foldl_cons]
     exact foldl_map_mem closed
-      (closed c hc (gens[i]!) (getElem!_mem_of_lt (hw i (by simp))))
+      (closed c hc (gens[i]!) (list_getElem!_mem (hw i (by simp))))
       w (fun j hj => hw j (by simp [hj]))
 
 theorem hasCode_foldl_mul {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ}
@@ -156,7 +106,7 @@ theorem EnumCert.exists_mem {gens E : List ℕ} (h : EnumCert gens E) {c : ℕ} 
   have hex : ∀ i, i < gens.length → ∃ g : V₀ ≃ₗ[ZMod 2] V₀,
       Code.HasCode (g : V₀ →ₗ[ZMod 2] V₀) gens[i]! := by
     intro i hi
-    obtain ⟨hcode, _, hmul⟩ := h.gen_inv gens[i]! (getElem!_mem_of_lt hi)
+    obtain ⟨hcode, _, hmul⟩ := h.gen_inv gens[i]! (list_getElem!_mem hi)
     exact exists_equiv_of_mul_eq_one hmul
   let genOf : ℕ → V₀ ≃ₗ[ZMod 2] V₀ := fun i =>
     if hi : i < gens.length then Classical.choose (hex i hi) else 1
@@ -180,7 +130,7 @@ theorem EnumCert.exists_mem {gens E : List ℕ} (h : EnumCert gens E) {c : ℕ} 
   · refine foldl_mul_mem_subgroup (H := codeSubgroup gens) (Subgroup.one_mem _) ?_
     intro g hg
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hg
-    exact Subgroup.subset_closure ⟨gens[i]!, getElem!_mem_of_lt (hw i hi),
+    exact Subgroup.subset_closure ⟨gens[i]!, list_getElem!_mem (hw i hi),
       hgenOf i (hw i hi)⟩
   · rw [hcw]
     exact hasCode_foldl_mul Code.hasCode_one (hforall w hw)
@@ -314,33 +264,11 @@ theorem codeSubgroup_map_wordC_le_omega {minus : Bool} (ws : List (List ℕ))
   rw [show g = wordProd w from hgm.eq_of_equiv (hasCode_wordProd w)]
   exact (wordProd_mem_omegaGroup_iff (hl w hw)).mpr (he w hw)
 
-private theorem finrank_V₀ : Module.finrank (ZMod 2) V₀ = 6 := Module.finrank_fin_fun (ZMod 2)
-
-private theorem card_V₀ : Nat.card V₀ = 64 := natCard_eq_sixtyFour (V := V₀) finrank_V₀
-
-private theorem ncard_zero_qPlus : {v : V₀ | qPlus v = 0}.ncard = 36 := by
-  have hc : {v : V₀ | qPlus v = 0} = {v : V₀ | qPlus v = 1}ᶜ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (qPlus v) with h | h <;> simp [h]
-  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qPlus v = 1}
-  rw [ncard_qPlus, ← hc, card_V₀] at h1
-  omega
-
-private theorem ncard_zero_qMinus : {v : V₀ | qMinus v = 0}.ncard = 28 := by
-  have hc : {v : V₀ | qMinus v = 0} = {v : V₀ | qMinus v = 1}ᶜ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (qMinus v) with h | h <;> simp [h]
-  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qMinus v = 1}
-  rw [ncard_qMinus, ← hc, card_V₀] at h1
-  omega
-
 private theorem card_orthogonalGroup_of_ncard_zero {Q : QuadraticForm (ZMod 2) V₀}
     (hQ : Q.polarBilin.Nondegenerate) (h : {v : V₀ | Q v = 0}.ncard = 36) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 40320 := by
   have h1 := S12DW.card_orthogonalGroup_mul_ncard_eq (V := V₀) (Q := Q) hQ (m := 3)
-    (by rw [finrank_V₀])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   rw [h] at h1
   have h2 : 2 ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (2 ^ (2 * j) - 1) = 1451520 := by decide
   rw [h2] at h1
@@ -350,7 +278,7 @@ private theorem card_orthogonalGroup_of_ncard_zero' {Q : QuadraticForm (ZMod 2) 
     (hQ : Q.polarBilin.Nondegenerate) (h : {v : V₀ | Q v = 0}.ncard = 28) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 51840 := by
   have h1 := S12DW.card_orthogonalGroup_mul_ncard_eq (V := V₀) (Q := Q) hQ (m := 3)
-    (by rw [finrank_V₀])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   rw [h] at h1
   have h2 : 2 ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (2 ^ (2 * j) - 1) = 1451520 := by decide
   rw [h2] at h1
@@ -460,3 +388,13 @@ theorem KPGL0_le_Ω₀ : KPGL0 ≤ Ω₀ false := by
 end CFSG.GF2Type.Smith1979W3.Cert690
 
 end
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.O62
+
+public theorem Code.act_one_of_lt {m : ℕ} (hm : m < 64) : Code.act Code.one m = m := by
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) hm
+  rw [Code.vec_act, Code.mat_one, Matrix.one_mulVec]
+
+end CFSG.GF2Type.Smith1979W3.Cert690

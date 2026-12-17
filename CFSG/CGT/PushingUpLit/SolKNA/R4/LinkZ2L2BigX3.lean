@@ -50,19 +50,6 @@ theorem centBConcl_of_model {r : ℕ} (hCent : Z2BigModelCent r) (hr : 4 ≤ r) 
     exact (hCent hr X p f hm Q e).2 (Subgroup.zpowers β) hH2 hHfix |>.2.2 β
       (Subgroup.mem_zpowers β) hββ hβ1
 
-private theorem mulAut_congr_conj_cent {A B : Type} [Group A] [Group B] (φ : A ≃* B) (m : A) :
-    MulAut.congr φ (MulAut.conj m) = MulAut.conj (φ m) := by
-  ext x
-  change φ (m * φ.symm x * m⁻¹) = φ m * x * (φ m)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-private theorem quatInvolution_equivMapOfInjective_cent {r : ℕ} {A B : Type} [Group A] [Group B]
-    (φ : A ≃* B) (Q : Subgroup A) (e : ↥Q ≃* QuaternionGroup (2 ^ (r - 2))) :
-    quatInvolution r ((Q.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e) =
-      φ (quatInvolution r e) := by
-  simp only [quatInvolution, MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
-  exact Subgroup.coe_equivMapOfInjective_apply Q φ.toMonoidHom φ.injective (e.symm _)
-
 theorem centAConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     (hB : CentAConcl r B) : CentAConcl r A := by
   intro Q e x hxQ hx2
@@ -83,7 +70,7 @@ theorem centAConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃*
     rw [h, map_one]
   · right
     have hquat : quatInvolution r e' = φ (quatInvolution r e) :=
-      quatInvolution_equivMapOfInjective_cent φ Q e
+      quatInvolution_equivMapOfInjective φ Q e
     apply φ.injective
     rw [h, hquat]
 
@@ -109,9 +96,9 @@ theorem centBConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃*
     exact h
   · right
     have hquat : quatInvolution r e' = φ (quatInvolution r e) :=
-      quatInvolution_equivMapOfInjective_cent φ Q e
+      quatInvolution_equivMapOfInjective φ Q e
     apply (MulAut.congr φ).injective
-    rw [mulAut_congr_conj_cent φ (quatInvolution r e), ← hquat]
+    rw [congr_conj' φ (quatInvolution r e), ← hquat]
     exact h
 
 end Concl

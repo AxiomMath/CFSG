@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H18
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +30,7 @@ theorem single_mem_stdE {M : ℕ} {j : Fin n} (hj : (j : ℕ) < M) :
   simp [hij]
 
 theorem add_add_cancel_vec (a b : Fin n → ZMod 2) : a + b + a = b := by
-  rw [add_comm a b, add_assoc, add_self_vec, add_zero]
+  rw [add_comm a b, add_assoc, inv_add_self_fin, add_zero]
 
 theorem stdE_mono {M M' : ℕ} (h : M ≤ M') : stdE n M ≤ stdE n M' :=
   fun _ hv i hi => hv i (h.trans hi)
@@ -81,7 +83,7 @@ theorem eq_stdE_of_invariant {W : AddSubgroup (Fin n → ZMod 2)}
     have := hMW hwW i₀
     by_contra hne
     exact hwi₀ (this (by omega))
-  have hw1 : w i₀ = 1 := zmod2_eq_one_of_ne_zero hwi₀
+  have hw1 : w i₀ = 1 := zmod_two_eq_one hwi₀
   have hdown : ∀ t : ℕ, t < M - 1 → ∀ j : Fin n, (j : ℕ) = M - 2 - t →
       Pi.single j (1 : ZMod 2) ∈ W := by
     intro t
@@ -107,13 +109,13 @@ theorem eq_stdE_of_invariant {W : AddSubgroup (Fin n → ZMod 2)}
       rw [Pi.add_apply, Pi.single_apply]
       by_cases h : i = i₀
       · simp only [h, ite_true, hw1]
-        exact zmod2_add_self 1
+        exact two_add_self 1
       · simp only [h, ite_false, add_zero]
         refine hMW hwW i ?_
         have : (i : ℕ) ≠ i₀ := fun h' => h (Fin.ext h')
         omega
     have := W.add_mem hwW (hlowE hdiff)
-    rwa [← add_assoc, add_self_vec, zero_add] at this
+    rwa [← add_assoc, inv_add_self_fin, zero_add] at this
   refine stdE_le_of_single fun j hj => ?_
   by_cases hj' : (j : ℕ) < M - 1
   · exact hlow j hj'

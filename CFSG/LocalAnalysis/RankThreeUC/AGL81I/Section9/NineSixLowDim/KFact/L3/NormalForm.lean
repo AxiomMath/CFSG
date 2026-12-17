@@ -5,6 +5,9 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,45 +25,21 @@ private theorem exists_scalar_of_mem_center {g : GL (Fin 3) F}
   obtain ⟨u, rfl⟩ := hg
   exact ⟨u, rfl⟩
 
-private theorem scalar_mem_center (u : Fˣ) : sc u ∈ Subgroup.center (GL (Fin 3) F) := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨u, rfl⟩
-
-private theorem scalar_injective : Function.Injective (sc : Fˣ → GL (Fin 3) F) := by
-  intro u w h
-  have := congrArg (fun x : GL (Fin 3) F => (x : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  exact Units.ext (by simpa [Matrix.GeneralLinearGroup.coe_scalar] using this)
-
-private theorem det_scalar (u : Fˣ) : Matrix.GeneralLinearGroup.det (sc u) = u ^ 3 := by
-  ext
-  simp [pow_three]
-
 private theorem commutator_scalar {g h : GL (Fin 3) F}
     (hc : g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center (GL (Fin 3) F)) :
     ∃ ω : Fˣ, g * h * g⁻¹ * h⁻¹ = sc ω ∧ ω ^ 3 = 1 := by
   obtain ⟨ω, hω⟩ := exists_scalar_of_mem_center hc
   refine ⟨ω, hω, ?_⟩
   have hdet := congrArg Matrix.GeneralLinearGroup.det hω
-  rw [det_scalar, map_mul, map_mul, map_mul, map_inv, map_inv,
+  rw [det_scalar_three, map_mul, map_mul, map_mul, map_inv, map_inv,
     mul_right_comm (Matrix.GeneralLinearGroup.det g)] at hdet
   simpa using hdet.symm
-
-private theorem conj_pow_eq {G : Type*} [Group G] {x y c : G} (hc : c ∈ Subgroup.center G)
-    (h : x * y * x⁻¹ = c * y) (k : ℕ) : x ^ k * y * (x ^ k)⁻¹ = c ^ k * y := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hck := Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hc k) x
-    calc x ^ (k + 1) * y * (x ^ (k + 1))⁻¹ = x * (x ^ k * y * (x ^ k)⁻¹) * x⁻¹ := by group
-      _ = x * c ^ k * y * x⁻¹ := by rw [ih]; group
-      _ = c ^ k * (x * y * x⁻¹) := by rw [hck]; group
-      _ = c ^ (k + 1) * y := by rw [h, pow_succ]; group
 
 private theorem mul_pow_three_of_comm {G : Type*} [Group G] {x y c : G}
     (hc : c ∈ Subgroup.center G) (h : x * y * x⁻¹ = c * y) (hc3 : c ^ 3 = 1) :
     (x * y) ^ 3 = y ^ 3 * x ^ 3 := by
-  have h2 := conj_pow_eq hc h 2
-  have h3 := conj_pow_eq hc h 3
+  have h2 := conj_pow_eq_of_central hc h 2
+  have h3 := conj_pow_eq_of_central hc h 3
   have hcy := Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hc 2) y
   calc (x * y) ^ 3 = (x * y * x⁻¹) * (x ^ 2 * y * (x ^ 2)⁻¹) * (x ^ 3 * y * (x ^ 3)⁻¹) * x ^ 3 := by
         simp only [pow_succ, pow_zero, one_mul]; group
@@ -177,7 +156,7 @@ private theorem isUnit_colMat {a b : GL (Fin 3) F} {ω : Fˣ} (hω : ω ≠ 1) (
   rw [← Matrix.linearIndependent_col_iff_isUnit]
   refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' (a : Matrix (Fin 3) (Fin 3) F))
     _ (omega_pow_injective hω hω3) _ fun j => ⟨?_, ?_⟩
-  · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+  · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact mulVec_pow_eigen (mul_eq_smul_of_commutator hab) hav j
   · intro h
     apply hv0
@@ -288,10 +267,10 @@ private theorem eq_three_of_noncomm {p : ℕ} (hp : p.Prime) {A : Subgroup (GL (
   obtain ⟨ω, hω, hω3⟩ := commutator_scalar hc
   have hω1 := ne_one_of_commutator hω hgh
   have hωp : ω ^ p = 1 := by
-    have h1 := conj_pow_eq hc (show g * h * g⁻¹ = (g * h * g⁻¹ * h⁻¹) * h by group) p
+    have h1 := conj_pow_eq_of_central hc (show g * h * g⁻¹ = (g * h * g⁻¹ * h⁻¹) * h by group) p
     rw [← Subgroup.mem_center_iff.mp (hA.pow_mem g hg) h, mul_inv_cancel_right, hω,
       ← map_pow] at h1
-    apply scalar_injective
+    apply RankThree.PartTwo.Sec4.scalar_injective_three
     rw [map_one]
     exact (mul_right_cancel (h1.symm.trans (one_mul h).symm))
   have hord3 : orderOf ω = 3 := by
@@ -310,8 +289,8 @@ private theorem exists_eigen_pair [Finite F] {A : Subgroup (GL (Fin 3) F)}
   have hζ1 := ne_one_of_commutator hζ hgh
   obtain ⟨x, hx, y, hy, hxy, κ, hx3⟩ := exists_cube_elt hA hg hh hgh
   obtain ⟨β, v, hv0, hxv⟩ := exists_eigen_of_pow_three hζ1 hζ3 hx3
-  have hcen := Subgroup.mem_center_iff.mp (scalar_mem_center (F := F) β⁻¹) y
-  refine ⟨sc β⁻¹ * x, A.mul_mem (hA.center_le (scalar_mem_center _)) hx, y, hy, ?_, v, hv0, ?_⟩
+  have hcen := Subgroup.mem_center_iff.mp (Quasithin.R3c.scalar_mem_center (K := F) β⁻¹) y
+  refine ⟨sc β⁻¹ * x, A.mul_mem (hA.center_le (Quasithin.R3c.scalar_mem_center _)) hx, y, hy, ?_, v, hv0, ?_⟩
   · intro heq
     apply hxy
     apply mul_left_cancel (a := sc β⁻¹)
@@ -348,7 +327,7 @@ theorem exists_conj_cycMat_one {F : Type} [Field F] {A : Subgroup (GL (Fin 3) F)
     ∃ P : GL (Fin 3) F, diagOmega ω ∈ A.map (MulAut.conj P).toMonoidHom ∧
       cycMat 1 ∈ A.map (MulAut.conj P).toMonoidHom := by
   refine ⟨diagThree ![1, ν, ν ^ 2], Subgroup.mem_map.mpr ⟨diagOmega ω, ha, ?_⟩,
-    Subgroup.mem_map.mpr ⟨sc ν⁻¹ * cycMat (ν ^ 3), A.mul_mem (hZ (scalar_mem_center _)) hb, ?_⟩⟩
+    Subgroup.mem_map.mpr ⟨sc ν⁻¹ * cycMat (ν ^ 3), A.mul_mem (hZ (Quasithin.R3c.scalar_mem_center _)) hb, ?_⟩⟩
   · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [mul_inv_eq_iff_eq_mul]
     ext i j

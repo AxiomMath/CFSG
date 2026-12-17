@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -81,7 +84,7 @@ theorem col_eq_single_of_mem_stabilizer_ch615 [Finite K] (hK : Nat.card K = 2) (
     have := (mem_flagSpace.mp hxe) i (hle i hi)
     simpa [mulVec_single_one] using this
   have hzz : (x : Matrix (Fin k) (Fin k) K) z z = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hK ((x : Matrix (Fin k) (Fin k) K) z z) with h0 | h1
+    rcases eq_zero_or_eq_one_of_natCard_two hK ((x : Matrix (Fin k) (Fin k) K) z z) with h0 | h1
     · exfalso
       have hdet := x.2
       rw [Matrix.det_eq_zero_of_column_eq_zero z fun i => by
@@ -120,7 +123,7 @@ theorem row_eq_single_of_mem_stabilizer_ch615 [Finite K] (hK : Nat.card K = 2) (
     have := (mem_flagSpace.mp hxe) w (by simp [hw])
     simpa [mulVec_single_one] using this
   have hww : (x : Matrix (Fin k) (Fin k) K) w w = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hK ((x : Matrix (Fin k) (Fin k) K) w w) with h0 | h1
+    rcases eq_zero_or_eq_one_of_natCard_two hK ((x : Matrix (Fin k) (Fin k) K) w w) with h0 | h1
     · exfalso
       have hdet := x.2
       rw [Matrix.det_eq_zero_of_row_eq_zero w fun j => by
@@ -154,7 +157,7 @@ theorem natFix_ch615 [Finite K] (hK : Nat.card K = 2) {I : Set ℕ} (h1 : 1 ∈ 
     omega
   have hvj : ∀ j : Fin k, j ≠ z → v j = 0 := by
     intro j hj
-    have h1' := hv _ (transvection_mem_unitriangular (hne j hj) 1)
+    have h1' := hv _ (QuasithinUnique.K1.transvection_mem_unitriangular (hne j hj) 1)
     rw [SpecialLinearGroup.transvection_coe, add_mulVec, one_mulVec, single_mulVec_eq] at h1'
     have h2 := congrFun h1' z
     simpa using h2
@@ -192,7 +195,7 @@ theorem dualFix_ch615 [Finite K] (hK : Nat.card K = 2) {I : Set ℕ} (h1 : k - 1
     omega
   have hvj : ∀ j : Fin k, j ≠ w → v j = 0 := by
     intro j hj
-    have h1' := hv' _ (transvection_mem_unitriangular (hne j hj) 1)
+    have h1' := hv' _ (QuasithinUnique.K1.transvection_mem_unitriangular (hne j hj) 1)
     rw [SpecialLinearGroup.transvection_coe, vecMul_add, vecMul_one] at h1'
     have h2 := congrFun h1' w
     simpa [vecMul, dotProduct, Matrix.single_apply, (hne j hj).ne] using h2
@@ -237,22 +240,6 @@ theorem det_eq_one_of_cube_ch615 {A : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : A * 
   generalize A.det = d
   revert d
   decide
-
-theorem eq_of_mem_zpowers_three_ch615 {Γ : Type*} [Group Γ] {x y : Γ} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x * x := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hj : x ^ j = x ^ (j % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv j 3]
-    rw [_root_.zpow_add, _root_.zpow_mul, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) from rfl,
-      _root_.zpow_natCast, hx, _root_.one_zpow, mul_one]
-  rw [hj]
-  have h0 := Int.emod_nonneg j (by norm_num : (3 : ℤ) ≠ 0)
-  have h3 := Int.emod_lt_of_pos j (by norm_num : (0 : ℤ) < 3)
-  generalize j % 3 = r at h0 h3 ⊢
-  interval_cases r
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (zpow_two x))
 
 @[expose] def slOfCube_ch615 (m : Matrix (Fin 5) (Fin 5) (ZMod 2)) (h : m * m * m = 1) :
     SpecialLinearGroup (Fin 5) (ZMod 2) :=
@@ -317,7 +304,7 @@ theorem exists_e9_ch615 {I : Set ℕ} (h : (1 ∉ I ∧ 3 ∉ I) ∨ (2 ∉ I �
     refine ⟨slOfCube_pow_three_ch615 mx hx, slOfCube_pow_three_ch615 my hy,
       Subtype.ext hc, fun h1 => hx1 ?_, fun hmem => ?_⟩
     · exact congrArg Subtype.val h1
-    · rcases eq_of_mem_zpowers_three_ch615 (slOfCube_pow_three_ch615 mx hx) hmem with
+    · rcases mem_zpowers_cases (slOfCube_pow_three_ch615 mx hx) hmem with
         h1 | h1 | h1
       · exact hne.1 (congrArg Subtype.val h1)
       · exact hne.2.1 (congrArg Subtype.val h1)

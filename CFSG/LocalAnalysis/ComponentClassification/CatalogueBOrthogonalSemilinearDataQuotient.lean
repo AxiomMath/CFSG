@@ -158,3 +158,32 @@ theorem mem_matrixProjectiveImage_iff (Q : QuadraticForm K (Fin d → K))
       ∃ g : similarityPairs Q, matrixProjectiveConjugation Q g = alpha := Iff.rfl
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottKGGOmPlus
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+
+public theorem matrixProjectiveConjugationHom_apply_eq_of_commute (g : similarityPairs Q)
+    (X : matrixDerived Q)
+    (h : ∀ v, coordinateSemilinearMap g.val (matrixLinearIso (X : GL (Fin d) K) v) =
+      matrixLinearIso (X : GL (Fin d) K) (coordinateSemilinearMap g.val v)) :
+    matrixProjectiveConjugationHom Q g (matrixProjectiveProjection Q X) =
+      matrixProjectiveProjection Q X := by
+  change matrixProjectiveConjugation Q g (matrixProjectiveProjection Q X) = _
+  rw [matrixProjectiveConjugation_mk]
+  congr 1
+  apply Subtype.ext
+  change matrixConjugation g.val (X : GL (Fin d) K) = X
+  apply matrixLinearIso.injective
+  apply LinearEquiv.ext
+  intro v
+  change matrixLinearEquiv (matrixConjugation g.val (X : GL (Fin d) K)) v = _
+  rw [matrixConjugation_vector]
+  have hv := h ((coordinateSemilinearMap g.val).symm v)
+  rw [AddEquiv.apply_symm_apply] at hv
+  exact hv
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottKGGOmPlus

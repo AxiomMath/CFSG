@@ -35,7 +35,7 @@ theorem chkFix_spec {r : ℕ} (hr : r = 1 ∨ r = 3) :
     (∀ s ∈ fixWords r, (∀ ℓ ∈ s, ℓ ∈ letters) ∧ s.foldr act r = r) ∧
       ∀ d < 2048, (∀ s ∈ fixWords r, s.foldr act d < 2048) ∧
         ((∀ s ∈ fixWords r, s.foldr act d = d) → d = 0 ∨ d = r) := by
-  have h := Certificates.certificate25140
+  have h := chkFix_true
   unfold chkFix at h
   rw [Bool.and_eq_true] at h
   rcases hr with rfl | rfl

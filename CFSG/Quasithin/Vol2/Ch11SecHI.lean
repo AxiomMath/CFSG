@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHKB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -28,9 +30,6 @@ theorem mem_autOn_conjSubgroup {X W : Subgroup G} {h : G} (hW : h ∈ Subgroup.n
       simpa [mul_assoc] using Subgroup.mem_subgroupOf.mp hz
     · rw [map_mul, map_mul, hze, map_inv]
       group
-
-theorem autOn_mono {H₁ H₂ W : Subgroup G} (h : H₁ ≤ H₂) : autOn H₁ W ≤ autOn H₂ W :=
-  Subgroup.map_mono fun _ hx => h hx
 
 theorem mem_of_pow_two_pow_mem [Finite G] {S : Subgroup G} {x : G} {e : ℕ}
     (hx : x ^ 2 ^ e ∈ S) (hodd : Odd (orderOf x)) : x ∈ S := by
@@ -64,14 +63,6 @@ theorem not_isPGroup_SL2 {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 2 ≤ n
   have : 16 ≤ (2 ^ n) ^ 2 := by nlinarith
   omega
 
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer]
-  have hsup : conjSubgroup (A ⊔ B) x = conjSubgroup A x ⊔ conjSubgroup B x :=
-    Subgroup.map_sup A B _
-  rw [hsup, conjSubgroup_eq_iff_mem_normalizer.mpr hA, conjSubgroup_eq_iff_mem_normalizer.mpr hB]
-
 variable [Finite G]
 
 namespace Data
@@ -101,7 +92,7 @@ theorem pCoreOf_le_normalizer_Vh :
 
 theorem pCoreOf_le_normalizer_I : pCoreOf 2 H ≤
     Subgroup.normalizer ((fsuV T I ⊔ conjSubgroup (fsuV T I) h : Subgroup G) : Set G) :=
-  fun _ hx => mem_normalizer_sup (d.pCoreOf_le_normalizer_V hx) (d.pCoreOf_le_normalizer_Vh hx)
+  fun _ hx => mem_normalizer_sup_of_mem (d.pCoreOf_le_normalizer_V hx) (d.pCoreOf_le_normalizer_Vh hx)
 
 theorem Vh_le_H : conjSubgroup (fsuV T I) h ≤ H := by
   intro x hx
@@ -117,7 +108,7 @@ theorem not_le_centralizer : ¬ fsuV T I ≤ Subgroup.centralizer (VZ T H : Set 
 theorem vhStar_ne : autOn (conjSubgroup (fsuV T I) h) (VZ T H) ≠ autOn (fsuV T I) (VZ T H) := by
   intro heq
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := d.kStar
-  have hHN := SecC.le_normalizer_VZ T H
+  have hHN := le_normalizer_VZ T H
   let Nst : Subgroup G := ((Subgroup.normalizer (autOn (fsuV T I) (VZ T H) :
     Set (MulAut ↥(VZ T H)))).comap (conjAct (VZ T H))).map
       (Subgroup.normalizer (VZ T H : Set G)).subtype
@@ -169,7 +160,7 @@ theorem vhStar_ne : autOn (conjSubgroup (fsuV T I) h) (VZ T H) ≠ autOn (fsuV T
       have hvs : conjAct (VZ T H) ⟨v, hHN (d.c.V_le_H hv)⟩ ∈ autOn (fsuV T I) (VZ T H) :=
         ⟨_, Subgroup.mem_subgroupOf.mpr hv, rfl⟩
       have hdisj := Subgroup.subgroupOf_eq_bot.mp hb
-      exact (conjAct_eq_one_iff _ _).mp (Subgroup.disjoint_def.mp hdisj hvs (d.sylow.1 hvs))
+      exact (U3.GC137.conjAct_eq_one_iff_gc _ _).mp (Subgroup.disjoint_def.mp hdisj hvs (d.sylow.1 hvs))
     · apply not_isPGroup_SL2 d.c.two_le hF
       have h2 : IsPGroup 2 ↥(autOn (oTwoUpper H) (VZ T H)) := by
         intro σ
@@ -184,7 +175,7 @@ theorem vhStar_ne : autOn (conjSubgroup (fsuV T I) h) (VZ T H) ≠ autOn (fsuV T
 
 theorem vhStar_sylow : QuasithinUnique.IsSylowTwoOf (autOn (conjSubgroup (fsuV T I) h) (VZ T H))
     (autOn (oTwoUpper H) (VZ T H)) := by
-  have hHN := SecC.le_normalizer_VZ T H
+  have hHN := le_normalizer_VZ T H
   have heq : autOn (conjSubgroup (fsuV T I) h) (VZ T H) =
       conjSubgroup (autOn (fsuV T I) (VZ T H)) (conjAct (VZ T H) ⟨h, hHN d.c.hH⟩) := by
     ext σ
@@ -206,13 +197,13 @@ theorem vhStar_sylow : QuasithinUnique.IsSylowTwoOf (autOn (conjSubgroup (fsuV T
 
 theorem K_le_I (i : Inp32) : oTwoUpper H ≤ fsuV T I ⊔ conjSubgroup (fsuV T I) h := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := d.kStar
-  have hHN := SecC.le_normalizer_VZ T H
+  have hHN := le_normalizer_VZ T H
   have hsup := sup_eq_of_sylow i.hKF5 d.c.two_le hF e d.sylow d.vhStar_sylow
     (Ne.symm d.vhStar_ne)
   have hKs : autOn (oTwoUpper H) (VZ T H) ≤
       autOn (fsuV T I ⊔ conjSubgroup (fsuV T I) h) (VZ T H) := by
     rw [← hsup]
-    exact sup_le (autOn_mono le_sup_left) (autOn_mono le_sup_right)
+    exact sup_le (SBc17.autOn_mono_left le_sup_left) (SBc17.autOn_mono_left le_sup_right)
   have hIH : fsuV T I ⊔ conjSubgroup (fsuV T I) h ≤ H := sup_le d.c.V_le_H d.Vh_le_H
   have hKIO : ∀ k ∈ oTwoUpper H,
       k ∈ (fsuV T I ⊔ conjSubgroup (fsuV T I) h) ⊔ pCoreOf 2 H := by
@@ -221,7 +212,7 @@ theorem K_le_I (i : Inp32) : oTwoUpper H ≤ fsuV T I ⊔ conjSubgroup (fsuV T I
     obtain ⟨z, hz, hze⟩ := hKs ⟨⟨k, hkN⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩
     have h1 : conjAct (VZ T H) (z⁻¹ * ⟨k, hkN⟩) = 1 := by
       rw [map_mul, map_inv, hze, inv_mul_cancel]
-    have hc := (conjAct_eq_one_iff _ _).mp h1
+    have hc := (U3.GC137.conjAct_eq_one_iff_gc _ _).mp h1
     have hzI := Subgroup.mem_subgroupOf.mp hz
     have ho : (z : G)⁻¹ * k ∈ pCoreOf 2 H :=
       d.c.centralizer_VZ_le i.h1135 i.h1136 ⟨H.mul_mem (H.inv_mem (hIH hzI)) (oTwoUpper_le H hk),

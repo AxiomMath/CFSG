@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM12
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,10 +17,6 @@ variable {F : Type} [Field F]
 
 theorem form_neg_left' (u v : Fin 2 ⊕ Fin 2 → F) : form (-u) v = -form u v := by
   rw [show -u = (-1 : F) • u by simp, form_smul_left]
-  ring
-
-theorem form_neg_right' (u v : Fin 2 ⊕ Fin 2 → F) : form u (-v) = -form u v := by
-  rw [show -v = (-1 : F) • v by simp, form_smul_right]
   ring
 
 theorem form_self' (u : Fin 2 ⊕ Fin 2 → F) : form u u = 0 := form_self u
@@ -58,7 +55,7 @@ theorem exists_form_gm_ne (h2 : (2 : F) ≠ 0) (hN : gm M * gm M = (-mu M) • 1
   have hz : ∀ x y, form x (gm M *ᵥ y) = 0 := by
     intro x y
     have h := hcon (x + y)
-    rw [Matrix.mulVec_add, form_add_left, form_add_right, form_add_right, hcon x, hcon y] at h
+    rw [Matrix.mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon x, hcon y] at h
     have hs := form_gm_symm_of_minus hN x y
     have : (2 : F) * form x (gm M *ᵥ y) = 0 := by linear_combination h - hs
     exact (mul_eq_zero.1 this).resolve_left h2
@@ -83,7 +80,7 @@ theorem form_gm_comb (hN : gm M * gm M = (-mu M) • 1) (x : Fin 2 ⊕ Fin 2 →
     form (α • x + β • (gm M *ᵥ x)) (gm M *ᵥ (α • x + β • (gm M *ᵥ x))) =
       (α * α + mu M * (β * β)) * form x (gm M *ᵥ x) := by
   rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, gm_gm_mulVec_of_minus hN]
-  simp only [form_add_left, form_add_right, form_smul_left, form_smul_right, form_neg_right',
+  simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, RankThree.PartOne.CTP.form_neg_right,
     form_self']
   rw [form_antisymm (gm M *ᵥ x) x]
   ring
@@ -94,7 +91,7 @@ theorem exists_form_gm_eq_one [Finite F] (h2 : (2 : F) ≠ 0) (hN : gm M * gm M 
   classical
   let : Fintype F := Fintype.ofFinite F
   have hodd : Fintype.card F % 2 = 1 :=
-    FiniteField.odd_card_of_char_ne_two (C25W.Sp.ringChar_ne_two_of_two_ne_zero h2)
+    FiniteField.odd_card_of_char_ne_two (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)
   obtain ⟨α, β, hαβ⟩ := exists_sq_add_mul_sq hodd (Units.ne_zero (multiplier 2 F M))
     (form x (gm M *ᵥ x))⁻¹
   refine ⟨α, β, ?_⟩

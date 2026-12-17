@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Balance.PStarUtil
 public import CFSG.GH74.GLS.Balance.SolvAPIDefs
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_odd_subgroup_of_two_prime {x : X} {V : Subgroup X} (A : SolvAPI x
   set mkO : ↥C →* ↥C ⧸ Ō := QuotientGroup.mk' Ō with hmkO
   let v' : ↥C := ⟨v, hVC hv⟩
   set V₁c : Subgroup ↥C := (zpowers (mkO v')).comap mkO with hV₁c
-  have hŌodd : Odd (Nat.card Ō) := TwoThin.odd_card_pPrimeCore _
+  have hŌodd : Odd (Nat.card Ō) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hmem : ∀ g : ↥C, g ∈ V₁c ↔ ∃ i : ℤ, mkO g = mkO v' ^ i := by
     intro g
     rw [hV₁c, Subgroup.mem_comap, Subgroup.mem_zpowers_iff]
@@ -154,7 +156,7 @@ theorem step2_decomp (hB : BenderBalance) {x : X} {V : Subgroup X} (hx : orderOf
   have hconj : ∀ g : X, g ∈ normalizer (N : Set X) → (∀ u ∈ V₁, g * u = u * g) →
       ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := by
     intro g hgN hgV y hy
-    obtain ⟨n, hn, u, hu, rfl⟩ := (mem_sup_of_le_normalizer hV₁N).mp hy
+    obtain ⟨n, hn, u, hu, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hV₁N).mp hy
     have e : g * (n * u) * g⁻¹ = (g * n * g⁻¹) * u := by
       have := hgV u hu
       calc g * (n * u) * g⁻¹ = (g * n) * (u * g⁻¹) := by group
@@ -182,7 +184,7 @@ theorem step2_decomp (hB : BenderBalance) {x : X} {V : Subgroup X} (hx : orderOf
       simpa [mul_assoc] using this
   have hMnorm : ∀ m ∈ V ⊓ Y, m ∈ normalizer (V₁ : Set X) := by
     rintro m ⟨hmV, hmY⟩
-    obtain ⟨n, hn, u, hu, rfl⟩ := (mem_sup_of_le_normalizer hV₁N).mp hmY
+    obtain ⟨n, hn, u, hu, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hV₁N).mp hmY
     have hnV : n ∈ V := by
       have := V.mul_mem hmV (V.inv_mem (hV₁V hu))
       simpa using this

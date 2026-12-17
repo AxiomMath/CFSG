@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL5Out
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -9,31 +15,13 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup Matrix CFSG CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-open CFSG.LieType.HighestRoot (three_eq_zero card_eq_24 eight_le_card_of_normal
-  mem_center_iff_of_mulEquiv slEquivSL23 closure_orderOf_three_eq_top
-  exists_mul_of_mem_sup_of_commute conj_mul_commutator)
+open CFSG.LieType.HighestRoot (card_eq_24 eight_le_card_of_normal mem_center_iff_of_mulEquiv
+  slEquivSL23 closure_orderOf_three_eq_top conj_mul_commutator)
 open scoped MatrixGroups
 
 section Field
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem kaL5B3T_two_ne_zero (hK : Nat.card F = 3) : (2 : F) ≠ 0 := by
-  intro h2
-  have h3 := three_eq_zero hK
-  have : (1 : F) = 0 := by linear_combination h3 - h2
-  exact one_ne_zero this
-
-theorem kaL5B3T_ringChar_ne_two (hK : Nat.card F = 3) : ringChar F ≠ 2 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).2 (by rw [h])
-  exact kaL5B3T_two_ne_zero hK (by exact_mod_cast h')
-
-theorem kaL5B3T_sq_eq_one (hK : Nat.card F = 3) {a : F} (ha : a ≠ 0) : a * a = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa [sq] using h
 
 end Field
 
@@ -73,12 +61,12 @@ theorem kaL5B3T_exists_frame (hK : ringChar F ≠ 2) {B : GL (Fin 5) F} (hB : B 
   have hDd : (D : Matrix (Fin 5) (Fin 5) F) = kaL5B3TMat F := by
     rw [hD, kaL5B3TMat]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, h3, map_smul, Module.Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, h3, map_smul, Module.Basis.repr_self,
+      smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   refine ⟨P, ?_⟩
   have hDe : D = kaL5B3TGL F := Units.ext hDd
   rw [← hDe, ← hPD]
@@ -108,13 +96,6 @@ theorem coe_kaL5B3THom (p : SL(3, F) × SL(2, F)) :
     ((kaL5B3THom F p : SL(5, F)) : Matrix (Fin 5) (Fin 5) F) =
       diagBlock (p.1 : Matrix (Fin 3) (Fin 3) F) (p.2 : Matrix (Fin 2) (Fin 2) F) :=
   rfl
-
-theorem kaL5B3T_diagBlock_inj {X X' : Matrix (Fin 3) (Fin 3) F} {Y Y' : Matrix (Fin 2) (Fin 2) F}
-    (h : diagBlock X Y = diagBlock X' Y') : X = X' ∧ Y = Y' := by
-  have h1 : fromBlocks X 0 0 Y = fromBlocks X' 0 0 Y' :=
-    (Matrix.reindex finSumFinEquiv finSumFinEquiv).injective h
-  have h2 := Matrix.fromBlocks_inj.1 h1
-  exact ⟨h2.1, h2.2.2.2⟩
 
 theorem kaL5B3THom_injective : Function.Injective (kaL5B3THom F) := by
   intro p q h
@@ -259,15 +240,15 @@ variable {F : Type} [Field F] [Finite F]
 theorem kaL5B3T_sq_mem (hK : Nat.card F = 3) {g : SL(5, F)}
     (hg : g ∈ kaSlCent5 (kaL5B3TGL F)) :
     ∃ p : SL(3, F) × SL(2, F), g * g = kaL5B3THom F p := by
-  obtain ⟨A, D, hAD⟩ := kaL5B3T_exists_blk (kaL5B3T_two_ne_zero hK) (kaL5B3T_mem_cent.1 hg)
+  obtain ⟨A, D, hAD⟩ := kaL5B3T_exists_blk (two_ne_zero_of_card_three hK) (kaL5B3T_mem_cent.1 hg)
   have hdet : A.det * D.det = 1 := by
     rw [← kaL5B3T_det_diagBlock, ← hAD]
     exact g.2
   refine ⟨(⟨A * A, ?_⟩, ⟨D * D, ?_⟩), ?_⟩
   · rw [Matrix.det_mul]
-    exact kaL5B3T_sq_eq_one hK (left_ne_zero_of_mul_eq_one hdet)
+    exact mul_self_eq_one hK (left_ne_zero_of_mul_eq_one hdet)
   · rw [Matrix.det_mul]
-    exact kaL5B3T_sq_eq_one hK (right_ne_zero_of_mul_eq_one hdet)
+    exact mul_self_eq_one hK (right_ne_zero_of_mul_eq_one hdet)
   · apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, hAD, coe_kaL5B3THom]
     exact diagBlock_mul _ _ _ _
@@ -293,7 +274,7 @@ theorem kaL5B3T_closure_odd_sl2 (hK : Nat.card F = 3) :
 theorem kaL5B3T_closure_odd_sl3 :
     Subgroup.closure {y : SL(3, F) | Odd (orderOf y)} = ⊤ := by
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   exact ka_perfect_closure_odd hperf.commutator_eq_top
 
 omit [Finite F] in
@@ -342,7 +323,7 @@ theorem kaL5B3T_proj_injective (hK : Nat.card F = 3) : Function.Injective (proj 
   obtain ⟨c, hc, hgc⟩ := mem_scalars.1 hg
   have hc5 : (c : F) ^ 5 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  have hc2 : (c : F) * c = 1 := kaL5B3T_sq_eq_one hK c.ne_zero
+  have hc2 : (c : F) * c = 1 := mul_self_eq_one hK c.ne_zero
   have hc1 : (c : F) = 1 := by
     linear_combination hc5 - (c : F) * ((c : F) * c + 1) * hc2
   rw [Subgroup.mem_bot]
@@ -360,18 +341,12 @@ theorem kaL5B3T_inr_injective (hK : Nat.card F = 3) : Function.Injective (kaL5B3
   have h1 := kaL5B3THom_injective (kaL5B3T_proj_injective hK h)
   exact (Prod.mk.inj h1).2
 
-theorem kaL5B3T_sq_eq_one_of_mem_center (hK : Nat.card F = 3) {J : Type*} [Group J]
-    (e : J ≃* SL(2, F)) {z : J} (hz : z ∈ Subgroup.center J) : z * z = 1 := by
-  rw [mem_center_iff_of_mulEquiv hK e] at hz
-  apply (e.trans (slEquivSL23 hK)).injective
-  rcases hz with h | h <;> simp [map_mul, h]
-
 theorem kaL5B3T_normal_odd_eq_bot (hK : Nat.card F = 3) {J : Type*} [Group J]
     (e : J ≃* SL(2, F)) (N : Subgroup J) [N.Normal] (hodd : Odd (Nat.card N)) : N = ⊥ := by
   by_cases hNZ : N ≤ Subgroup.center J
   · rw [eq_bot_iff]
     intro z hz
-    have hsq := kaL5B3T_sq_eq_one_of_mem_center hK e (hNZ hz)
+    have hsq := kaL4B2T_sq_eq_one_of_mem_center hK e (hNZ hz)
     exact ka_odd_mem_of_sq_mem (R := ⊥) (by rw [hsq]; exact one_mem _)
       (hodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard N hz))
   · exfalso
@@ -418,7 +393,7 @@ theorem kaL5B3T_center_sl3 (hK : Nat.card F = 3) {s : SL(3, F)}
     rintro rfl
     rw [zero_pow (by norm_num)] at hr
     exact zero_ne_one hr
-  have hr2 : r * r = 1 := kaL5B3T_sq_eq_one hK hr0
+  have hr2 : r * r = 1 := mul_self_eq_one hK hr0
   have hr1 : r = 1 := by linear_combination hr - r * hr2
   apply Subtype.ext
   rw [← hrs, hr1, map_one]
@@ -427,7 +402,7 @@ theorem kaL5B3T_center_sl3 (hK : Nat.card F = 3) {s : SL(3, F)}
 omit [Finite F] in
 theorem kaL5B3T_quasisimple : CFSG.IsQuasisimple SL(3, F) := by
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega)
       (Or.inl (by norm_num))
@@ -471,7 +446,7 @@ theorem kaL5B3T_eq_bot_of_hom (hK : Nat.card F = 3) {Y : Type} [Group Y] [Finite
     exact hcomm s t
   rw [eq_bot_iff]
   intro x hx
-  obtain ⟨j, hj, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm' (hXle hx)
+  obtain ⟨j, hj, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' (hXle hx)
   have hjc : ∀ a ∈ f.range, a * j = j * a := by
     intro a ha
     have h1 : a * (j * l) * a⁻¹ * (j * l)⁻¹ ∈ X :=
@@ -505,13 +480,8 @@ section Class
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem kaL5B3T_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaL5B3T_main (hK : Nat.card F = 3) : KAAll (conjAut 5 F (kaL5B3TGL F)) := by
-  have hodd : ringChar F ≠ 2 := kaL5B3T_ringChar_ne_two hK
+  have hodd : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK
   refine ka_all_of_oddcore (ka_conj_inj_pl5 hodd) (kaL5B3TL F) kaL5B3T_L_le_fix
     (kaL5B3T_gen hK) ?_ ?_ (ka_outCyc_pl5_three hK)
     (ka_outCentral_pl5 hodd (kaL5B3TGL F) kaL5B3TGL_mul_self)
@@ -525,12 +495,12 @@ end Class
 
 theorem kaL5B3Three_thm : KAL5B3Three := by
   intro F _ _ hK B hB h3
-  obtain ⟨P, rfl⟩ := kaL5B3T_exists_frame (kaL5B3T_ringChar_ne_two hK) hB h3
+  obtain ⟨P, rfl⟩ := kaL5B3T_exists_frame (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK) hB h3
   have h := KAAll.of_mulEquiv (conjAut 5 F P : projectiveSL 5 F ≃* projectiveSL 5 F)
     (kaL5B3T_main hK)
   have e : MulAut.congr (conjAut 5 F P : projectiveSL 5 F ≃* projectiveSL 5 F)
       (conjAut 5 F (kaL5B3TGL F)) = conjAut 5 F (P * kaL5B3TGL F * P⁻¹) := by
-    rw [kaL5B3T_congr_eq_mul, map_mul, map_mul, map_inv]
+    rw [congr_self_eq, map_mul, map_mul, map_inv]
   rwa [e] at h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

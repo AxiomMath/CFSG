@@ -205,8 +205,8 @@ theorem top_le_fixJoin_of_check (h : UnitaryFieldData 2 3 F) (ι : Q8 →+* F)
     intro A B ga gb hga hgb hc
     refine ⟨⁅ga, gb⁆, hc, ?_⟩
     rw [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul,
-      Units.val_mul, Units.val_mul, Units.val_mul, CFSG.LieType.SeitzGeneration.val_inv_eq_star h,
-      CFSG.LieType.SeitzGeneration.val_inv_eq_star h, hga, hgb, comm, toMat_mul, toMat_mul,
+      Units.val_mul, Units.val_mul, Units.val_mul, GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h,
+      GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h, hga, hgb, comm, toMat_mul, toMat_mul,
       toMat_mul, toMat_mstar h ι, toMat_mstar h ι]
   have hgen : ∀ G ∈ D.gens, IsMatIn Q (toMat ι G) := by
     intro G hG

@@ -16,12 +16,6 @@ open scoped Pointwise
 
 theorem hn693 : (693 : ℕ) < 2 ^ 32 := by norm_num
 
-theorem perm_apply_inv_self {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x :=
-  Equiv.apply_symm_apply f x
-
-theorem perm_inv_apply_self {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x :=
-  Equiv.symm_apply_apply f x
-
 theorem closure_le_of_mem {H : Subgroup (Equiv.Perm (Fin 693))} {gs : List (Equiv.Perm (Fin 693))}
     (h : ∀ g ∈ gs, g ∈ H) : Subgroup.closure {g | g ∈ gs} ≤ H :=
   (Subgroup.closure_le _).2 fun g hg => h g hg
@@ -104,9 +98,6 @@ theorem stabilizer_eq_of_le {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω]
         exact Nat.mul_le_mul_right _ h
       omega
   exact le_antisymm (Subgroup.relIndex_eq_one.1 hR1) hH
-
-theorem card_T46_eq :
-    Nat.card T46 = 9196830720 := card_T46
 
 open CFSG.ComponentClassification.PSL3Four in
 def betaF (i : Fin 42) : Fin 693 := ⟨beta[i.val]! % 693, Nat.mod_lt _ (by norm_num)⟩

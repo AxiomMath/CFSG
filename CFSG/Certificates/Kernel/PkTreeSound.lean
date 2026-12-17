@@ -2,26 +2,13 @@ module
 
 public import Certificates.Data.Kernel.PkTree
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.PkTree
 
 open CFSG.KC.Loop
-
-theorem pkAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem pkIf_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem pkIf_false {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
 
 theorem pkAllBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
@@ -33,10 +20,10 @@ theorem pkAllBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = t
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl hlm
-      obtain ⟨h1, h2⟩ := pkAnd_true hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl hlm
-      · exact pkIf_true h1 (Nat.blt_eq.mpr hlm)
+      · exact bIf_of h1 (Nat.blt_eq.mpr hlm)
   have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
       Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
         bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
@@ -47,7 +34,7 @@ theorem pkAllBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = t
     | zero => intro _ hh hhh; omega
     | succ n ih =>
       intro hn hh hhh l hl hlm
-      obtain ⟨h1, h2⟩ := pkAnd_true hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hhh with hhh | rfl
       · exact ih h2 hh hhh l hl hlm
       · exact inner _ 64 h1 l hl hlm
@@ -115,26 +102,26 @@ theorem pkTree_sound {N hi w wg D G : Nat} {inSet isRoot gok : Nat → Bool}
   induction n with
   | zero =>
     intro x hx hs hd
-    have h1 := pkIf_true (hall x hx) hs
-    have := (pkAnd_true h1).1
+    have h1 := bIf_of (hall x hx) hs
+    have := (KS.SporSch.Pf.band_t h1).1
     simp [Nat.blt_eq] at this
     omega
   | succ n ih =>
     intro x hx hs hd
-    have h1 := pkIf_true (hall x hx) hs
+    have h1 := bIf_of (hall x hx) hs
     unfold pkRecOK at h1
-    obtain ⟨h0, h2⟩ := pkAnd_true h1
+    obtain ⟨h0, h2⟩ := KS.SporSch.Pf.band_t h1
     cases hb : Nat.beq (pkGet D w x) 1
-    · have h3 := pkIf_false h2 hb
-      obtain ⟨hg, h4⟩ := pkAnd_true h3
+    · have h3 := bIf_f h2 hb
+      obtain ⟨hg, h4⟩ := KS.SporSch.Pf.band_t h3
       unfold pkParOK at h4
-      obtain ⟨hp, h5⟩ := pkAnd_true h4
-      obtain ⟨hps, h6⟩ := pkAnd_true h5
-      obtain ⟨hp0, hpd⟩ := pkAnd_true h6
+      obtain ⟨hp, h5⟩ := KS.SporSch.Pf.band_t h4
+      obtain ⟨hps, h6⟩ := KS.SporSch.Pf.band_t h5
+      obtain ⟨hp0, hpd⟩ := KS.SporSch.Pf.band_t h6
       have hpd' := Nat.blt_eq.mp hpd
       obtain ⟨r, hr, hrp⟩ := ih _ (Nat.blt_eq.mp hp) hps (by omega)
       exact ⟨r, hr, Relation.ReflTransGen.tail hrp ⟨_, hg, rfl, hx, hs⟩⟩
-    · exact ⟨x, pkIf_true h2 hb, Relation.ReflTransGen.refl⟩
+    · exact ⟨x, bIf_of h2 hb, Relation.ReflTransGen.refl⟩
 
 end CFSG.KC.PkTree
 

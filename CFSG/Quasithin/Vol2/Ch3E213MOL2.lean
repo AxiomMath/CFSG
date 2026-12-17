@@ -3,32 +3,15 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOL1
 public import CFSG.Quasithin.Vol2.Ch3E213MOS10
 public import CFSG.Quasithin.Vol2.Ch3E213MOLFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M.OL
 
 open CFSG.Open CFSG.GH74.GLS.IVK CFSG.GH74.GLS B6
-
-theorem center_eq_bot_of_simple {K : Type} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center K := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
-theorem conj_injective_of_center {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h := congrArg (fun φ : MulAut K => φ y) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc y * x = x * y * x⁻¹ * x := by rw [h]
-    _ = x * y := by group
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -45,13 +28,13 @@ theorem false_of_asHyp (hA : KFactL3U3OuterInv)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hX.normal
   have := hX.simple
-  have hinjK := conj_injective_of_center (center_eq_bot_of_simple hX.nonab)
+  have hinjK := conj_inj_of_center_bot (center_eq_bot_of_nonabelian hX.nonab)
   obtain ⟨z, hz, hzS, hQ, hinv⟩ := hA ↥K p hp hp5 hK (toSylow2 hX.isSylow_inf)
   rw [toSylow2_coe] at hzS
   have hzX : E2P.zOf (T ⊓ K) = Subgroup.zpowers (z : X) := by
     rw [← map_zOf_subgroupOf inf_le_right, hzS, MonoidHom.map_zpowers]
     rfl
-  have hιinj := OS.conjNormal_injective hX.cent
+  have hιinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hX.cent
   have hKinn : K.map (MulAut.conjNormal : X →* MulAut ↥K) = innAut ↥K := OS.map_conjNormal_eq
   have hD : (M.map (MulAut.conjNormal : X →* MulAut ↥K)) ⊓ innAut ↥K =
       (Subgroup.centralizer ({z} : Set ↥K)).map MulAut.conj := by

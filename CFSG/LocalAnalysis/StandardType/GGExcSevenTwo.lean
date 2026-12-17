@@ -52,10 +52,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGExcSevenTwoTorus
@@ -74,26 +72,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.StandardType.LangRat
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LieType.AlgebraicGroups CFSG.RankThree.PartOne.KE
-
-private theorem langSeven2_exists_mem_componentRoots {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨⟨γ, hγ⟩, rfl⟩ := Quotient.exists_rep i
-  exact ⟨γ, hγ, rfl⟩
-
-private theorem langSeven2_forall_pow_eq_one_of_rootDiagUnit
-    {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    {a : Fin τ.rank → Lˣ} (h : rootDiagUnit τ a ^ p = 1) : ∀ i, a i ^ p = 1 := by
-  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-  have h1 : rootDiagUnit τ (a ^ p) = 1 := by rw [← key p, h]
-  have h2 : a ^ p = 1 := rootDiagUnit_injective (by rw [h1, rootDiagUnit_one])
-  intro i
-  have := congrFun h2 i
-  simpa using this
 
 private theorem langSeven2_exists_primitiveRoot_seven {L : Type} [Field L] [IsAlgClosed L]
     [CharP L 2] : ∃ ζ : Lˣ, orderOf ζ = 7 := by
@@ -159,7 +137,7 @@ private theorem langSeven2_core
   have hndR : ¬ 7 ∣ Nat.card ↥(rationalComponent S.ρ S.Γ (rootCharHom a') i) := by
     rw [← hXmap, Subgroup.card_map_of_injective hι]
     exact hnd
-  obtain ⟨γ, hγcomp⟩ := langSeven2_exists_mem_componentRoots i
+  obtain ⟨γ, hγcomp⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots i
   have hγr : IsRoot τ γ := isRoot_of_mem_componentRoots hγcomp
   have hγrat : γ ∈ rationalRoots S.ρ (rootCharHom a') i := ⟨0, γ, hγcomp, rfl⟩
   obtain ⟨b', hb'fix, hb'7, hb'ne⟩ := hFC γ hγr

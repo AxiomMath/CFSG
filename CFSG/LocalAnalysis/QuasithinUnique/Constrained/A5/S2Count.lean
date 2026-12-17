@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCOffender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Fin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,21 +51,13 @@ theorem unique3 {X Y Z : Subgroup G} (h1 : X ⊓ Y = ⊥) (h2 : Z ⊓ (X ⊔ Y) 
   subst hxeq
   exact ⟨rfl, mul_left_cancel hxy_eq, rfl⟩
 
-theorem card_sup_le_of_commute {X Y : Subgroup G} (h : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) :
-    Nat.card ↥(X ⊔ Y) ≤ Nat.card X * Nat.card Y := by
-  have h1 := B2F.card_sup_mul_card_inf_of_commute h
-  have hpos : 0 < Nat.card ↥(X ⊓ Y) := Nat.card_pos
-  calc Nat.card ↥(X ⊔ Y) = Nat.card ↥(X ⊔ Y) * 1 := (mul_one _).symm
-    _ ≤ Nat.card ↥(X ⊔ Y) * Nat.card ↥(X ⊓ Y) := Nat.mul_le_mul_left _ hpos
-    _ = Nat.card X * Nat.card Y := h1
-
 theorem exact_offender {L' A : Subgroup G} (P : A5Pi L') (hE : P.im (baum S) = Estd)
     (hU : IsElemAbelian 2 (blockU L')) (hUS : blockU L' ≤ S)
     (hAN : A ≤ Subgroup.normalizer (L' : Set G)) (hAR : A ≤ baum S)
     (hA : IsMaxElemAbelian S A) :
     Nat.card (P.im A) * Nat.card ↥(blockU L' ⊓ Subgroup.centralizer (A : Set G)) = 16 := by
   have hUN : blockU L' ≤ Subgroup.normalizer (L' : Set G) :=
-    (C1GN.blockU_le_self L').trans Subgroup.le_normalizer
+    (HardMathSupport.Curtis.Proving.blockU_le_L L').trans Subgroup.le_normalizer
   have hA' : IsMaxElemAbelian (S ⊓ Subgroup.normalizer (L' : Set G)) A :=
     ⟨le_inf hA.1 hAN, hA.2.1, fun B hB hBe => hA.2.2 B (hB.trans inf_le_left) hBe⟩
   have hff := P.toPiData.ff_ineq hU (le_inf hUS hUN) inf_le_right hA'
@@ -77,13 +73,13 @@ include h
 
 omit [Finite G] h in
 theorem blockU₂ : blockU (cj t L) = cj t (blockU L) :=
-  Lin2.blockU_map_equiv (MulAut.conj t) L
+  blockU_map_equiv (MulAut.conj t) L
 
 omit [Finite G] h in
-theorem U₁_le_L : blockU L ≤ L := C1GN.blockU_le_self L
+theorem U₁_le_L : blockU L ≤ L := HardMathSupport.Curtis.Proving.blockU_le_L L
 
 omit [Finite G] h in
-theorem U₂_le_L₂ : blockU (cj t L) ≤ cj t L := C1GN.blockU_le_self _
+theorem U₂_le_L₂ : blockU (cj t L) ≤ cj t L := HardMathSupport.Curtis.Proving.blockU_le_L _
 
 theorem comm_U : ∀ u ∈ blockU L, ∀ v ∈ blockU (cj t L), u * v = v * u := fun u hu v hv =>
   h.comm_elem u (U₁_le_L hu) v (U₂_le_L₂ hv)
@@ -93,7 +89,7 @@ theorem blockU0_eq : blockU0 S L = blockU L ⊔ blockU (cj t L) := by
   · refine iSup_le fun s => ?_
     show cj (s : G) (blockU L) ≤ _
     have e : cj (s : G) (blockU L) = blockU (cj (s : G) L) :=
-      (Lin2.blockU_map_equiv (MulAut.conj (s : G)) L).symm
+      (blockU_map_equiv (MulAut.conj (s : G)) L).symm
     rcases h.conj_cases s.2 with h1 | h1
     · rw [e, h1]; exact le_sup_left
     · rw [e, h1]; exact le_sup_right
@@ -115,8 +111,8 @@ theorem D₀_inf : baumD S L ⊓ (blockU L ⊔ blockU (cj t L)) = ⊥ := by
   have hdc : ∀ x ∈ conjJoin S L, x * d = d * x := fun x hx =>
     Subgroup.mem_centralizer_iff.1 hd.2 x hx
   have hU₂N : blockU (cj t L) ≤ Subgroup.normalizer (blockU L : Set G) :=
-    C5.le_normalizer_of_commute fun u hu v hv => (h.comm_U v hv u hu).symm
-  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hU₂N).1 hd12
+    shift_le_normalizer_of_comm fun u hu v hv => (h.comm_U v hv u hu).symm
+  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hU₂N).1 hd12
   have hL₀₁ : u₁ ∈ conjJoin S L := h.L_le_L₀ (U₁_le_L hu₁)
   have hL₀₂ : u₂ ∈ conjJoin S L := h.L₂_le_L₀ (U₂_le_L₂ hu₂)
   have hu₁Z : u₁ ∈ blockZ L := by
@@ -157,11 +153,11 @@ theorem D₀_comm {a b : G} (ha : a ∈ baumD S L) (hb : b ∈ blockU L ⊔ bloc
 theorem card_Q (P₁ : A5Pi L) (P₂ : A5Pi (cj t L)) :
     Nat.card ↥(baumD S L ⊔ (blockU L ⊔ blockU (cj t L))) = Nat.card ↥(baumD S L) * 256 := by
   have hU12 : Nat.card ↥(blockU L ⊔ blockU (cj t L)) = 256 := by
-    have h1 := B2F.card_sup_mul_card_inf_of_commute h.comm_U
+    have h1 := card_sup_mul_card_inf_of_comm h.comm_U
     rw [h.U₁_inf_U₂, Subgroup.card_bot, mul_one, P₁.toPiData.card_blockU,
       P₂.toPiData.card_blockU] at h1
     omega
-  have h2 := B2F.card_sup_mul_card_inf_of_commute (fun a ha b hb => h.D₀_comm ha hb)
+  have h2 := card_sup_mul_card_inf_of_comm (fun a ha b hb => h.D₀_comm ha hb)
   rw [h.D₀_inf, Subgroup.card_bot, mul_one, hU12] at h2
   exact h2
 
@@ -198,21 +194,21 @@ theorem A_le_sup_Q (P₁ : A5Pi L) (P₂ : A5Pi (cj t L))
   have hcQ := h.card_Q P₁ P₂
   rw [← hQeq] at hcQ
   have hU₂N : blockU (cj t L) ≤ Subgroup.normalizer (blockU L : Set G) :=
-    C5.le_normalizer_of_commute fun u hu v hv => (h.comm_U v hv u hu).symm
+    shift_le_normalizer_of_comm fun u hu v hv => (h.comm_U v hv u hu).symm
   have hU12N : blockU L ⊔ blockU (cj t L) ≤ Subgroup.normalizer (baumD S L : Set G) :=
-    C5.le_normalizer_of_commute fun u hu a ha => (h.D₀_comm ha hu).symm
+    shift_le_normalizer_of_comm fun u hu a ha => (h.D₀_comm ha hu).symm
   have hRN₀ : baum S ≤ Subgroup.normalizer (conjJoin S L : Set G) := by
     rw [h.join]
-    exact fun a ha => C1.mem_normalizer_sup (hRN₁ ha) (hRN₂ ha)
+    exact fun a ha => mem_normalizer_sup' (hRN₁ ha) (hRN₂ ha)
   have hAbel : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hA.2.1 ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hb
   have hinfQ : A ⊓ pCoreOf 2 H ≤
       ((blockU L ⊓ Subgroup.centralizer (A : Set G)) ⊔
         (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G))) ⊔ baumD S L := by
     rintro q ⟨hqA, hqQ⟩
     rw [hQeq] at hqQ
-    obtain ⟨d, hd, w, hw, hqdw⟩ := (Lin2.mem_sup_iff_of_le_normalizer hU12N).1 hqQ
-    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hU₂N).1 hw
+    obtain ⟨d, hd, w, hw, hqdw⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hU12N).1 hqQ
+    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hU₂N).1 hw
     have hq : q = u₁ * u₂ * d := by
       rw [hqdw]
       exact h.D₀_comm hd (Subgroup.mul_mem_sup hu₁ hu₂)
@@ -261,17 +257,17 @@ theorem A_le_sup_Q (P₁ : A5Pi L) (P₂ : A5Pi (cj t L))
         (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G))) ≤
         Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) *
           Nat.card ↥(blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G)) :=
-      card_sup_le_of_commute fun a ha b hb => h.comm_U a ha.1 b hb.1
+      OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun a ha b hb => h.comm_U a ha.1 b hb.1
     have hCC : (blockU L ⊓ Subgroup.centralizer (A : Set G)) ⊔
         (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G)) ≤ blockU L ⊔ blockU (cj t L) :=
       sup_le_sup inf_le_left inf_le_left
-    have h2 := card_sup_le_of_commute (X := (blockU L ⊓ Subgroup.centralizer (A : Set G)) ⊔
-        (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G))) (Y := baumD S L)
+    have h2 := OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm (A := (blockU L ⊓ Subgroup.centralizer (A : Set G)) ⊔
+        (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G))) (B := baumD S L)
       fun a ha b hb => (h.D₀_comm hb (hCC ha)).symm
     exact h2.trans (Nat.mul_le_mul_right _ h1)
   have hcomm12 : ∀ a ∈ A ⊓ s2Q1 S L, ∀ b ∈ A ⊓ s2Q1 S (cj t L), a * b = b * a :=
     fun a ha b hb => hAbel a ha.1 b hb.1
-  have h12 := B2F.card_sup_mul_card_inf_of_commute hcomm12
+  have h12 := card_sup_mul_card_inf_of_comm hcomm12
   have hsub : (A ⊓ s2Q1 S L) ⊓ (A ⊓ s2Q1 S (cj t L)) ≤
       ((blockU L ⊓ Subgroup.centralizer (A : Set G)) ⊔
         (blockU (cj t L) ⊓ Subgroup.centralizer (A : Set G))) ⊔ baumD S L :=

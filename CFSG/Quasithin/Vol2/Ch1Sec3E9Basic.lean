@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem eq_pCoreOf_sup_normalizer (hQT : pCoreOf 2 X ≤ T) (hX : IsXi T X) (hp2
   refine le_antisymm (fun t ht => ?_) (sup_le hQT inf_le_left)
   obtain ⟨g, hgX, hg⟩ := exists_conj_of_isSylowIn hP (isSylowIn_map_conj hP (hX.2.1 ht))
   rw [← hX.pCoreOf_sup_eq hp2 hpX hP] at hgX
-  obtain ⟨q, hq, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer hP.le_normalizer_pCoreOf_two).1 hgX
+  obtain ⟨q, hq, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hP.le_normalizer_pCoreOf_two).1 hgX
   have hn : q⁻¹ * t ∈ T ⊓ Subgroup.normalizer (P : Set G) := by
     refine ⟨T.mul_mem (T.inv_mem (hQT hq)) ht, Subgroup.mem_normalizer_iff.2 fun z => ?_⟩
     constructor
@@ -82,25 +84,11 @@ theorem eq_commutator_frattiniIn (hQT : pCoreOf 2 X ≤ T) (hT2 : IsPGroup 2 T) 
 theorem eq_commutator_normalizer (hQT : pCoreOf 2 X ≤ T) (hT2 : IsPGroup 2 T) (hX : IsXi T X)
     (hp2 : p ≠ 2) (hpX : p ∣ Nat.card X) (hP : IsSylowIn p P X) :
     P = ⁅P, T ⊓ Subgroup.normalizer (P : Set G)⁆ := by
-  refine le_antisymm ?_ (commutator_le_left_of_le_normalizer inf_le_right)
+  refine le_antisymm ?_ (comm_le_of_le_normalizer inf_le_right)
   conv_lhs => rw [eq_commutator_frattiniIn hQT hT2 hX hp2 hpX hP]
   exact Subgroup.commutator_mono le_rfl (Subgroup.map_subtype_le _)
 
 end Xi
-
-theorem le_of_isSylowTwoOf {S V H : Subgroup G} (hS : QuasithinUnique.IsSylowTwoOf S H)
-    (hSV : S ≤ V) (hVH : V ≤ H) (hV : IsPGroup 2 V) : V ≤ S := by
-  have hmul := Subgroup.relIndex_mul_relIndex S V H hSV hVH
-  have hSH : ¬ 2 ∣ S.relIndex H := hS.2.2
-  have hodd : ¬ 2 ∣ S.relIndex V := fun h => hSH (hmul ▸ Dvd.dvd.mul_right h _)
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hV
-  have hdvd : S.relIndex V ∣ 2 ^ k := hk ▸ Subgroup.relIndex_dvd_card S V
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hj0 : j = 0 := by
-    by_contra h
-    exact hodd (hj ▸ dvd_pow_self 2 h)
-  rw [hj0, pow_zero, Subgroup.relIndex_eq_one] at hj
-  exact hj
 
 theorem pCoreOf_le_of_isSylowTwoOf {H : Subgroup G} (hT : QuasithinUnique.IsSylowTwoOf T H)
     (hXH : X ≤ H) (hTX : T ≤ Subgroup.normalizer (X : Set G)) : pCoreOf 2 X ≤ T := by
@@ -110,7 +98,7 @@ theorem pCoreOf_le_of_isSylowTwoOf {H : Subgroup G} (hT : QuasithinUnique.IsSylo
   have h1 : IsPGroup 2 (T ⊔ pCoreOf 2 X : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hT.2.1 (pCoreOf_isPGroup 2 X) hN
   have h2 : T ⊔ pCoreOf 2 X ≤ H := sup_le hT.1 ((pCoreOf_le 2 X).trans hXH)
-  exact le_trans le_sup_right (le_of_isSylowTwoOf hT le_sup_left h2 h1)
+  exact le_trans le_sup_right (H13.NQCore.le_of_sylowTwo hT le_sup_left h2 h1)
 
 theorem isSylowIn_of_card_nine (hX9 : (pCoreOf 2 X).relIndex X = 9) (hPX : P ≤ X)
     (hP3 : IsPGroup 3 P) (hP9 : Nat.card P = 9) : IsSylowIn 3 P X := by

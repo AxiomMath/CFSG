@@ -5,6 +5,8 @@ public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.Schreier.RuCentralizer
 public import CFSG.Sporadic.Schreier.RuLGroup
 public import CFSG.Sporadic.Schreier.RuTreeElt
+import Certificates.Kernel.SporSch.Ru.LFacts
+import Certificates.Kernel.SporSch.Ru.LWit
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ theorem ruL_card_of_count
     {p : Array ℕ → Bool} {P : Equiv.Perm (Fin 4060) → Prop}
     (hp : ∀ t g, Rep 4060 t g → (p t = true ↔ P g)) :
     Nat.card {g : ruL // P g} = count2 4060 ruLevL p := by
-  have h := ruL_check.1
+  have h := CertificateChecks.KernelSporSch.RuLW.facts.1
   have key : Nat.card {g : ruChainL.originalSubgroup // P g} = count2 4060 ruLevL p :=
     chain_card_of_count2 (ruChain_arrays h) (by norm_num : 0 < 4) h rfl hp
   rw [ruChainL_sub] at key
@@ -34,18 +36,15 @@ theorem ruCommTest_iff {l t : Array ℕ} {L T : Equiv.Perm (Fin 4060)} (hl : Rep
     rw [beq_iff_eq, ht.apply hi, hl (T _), hl.apply hi, ht (L _)]
     exact congrArg Fin.val (congrArg (fun f : Equiv.Perm (Fin 4060) => f ⟨i, hi⟩) h)
 
-theorem ruL_check' :
-    ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivations = true := ruL_check.1
-
 theorem ruL_arrays :
     ChainArrays ruChainL ((ruField4060 5).extract 0 3) (ruField4060 5)
       (ruBaseArr 4060 ruLChainBase) (ruWordsArr 3 6 ruLChainDerivations) :=
-  ruChain_arrays ruL_check'
+  ruChain_arrays CertificateChecks.KernelSporSch.RuL.chain
 
 theorem ruL_lev_sizes :
     (ChainArrays.lev 4060 (ruField4060 5) (ruBaseArr 4060 ruLChainBase) 0).pts.size = 1820 ∧
       (ChainArrays.lev 4060 (ruField4060 5) (ruBaseArr 4060 ruLChainBase) 1).pts.size = 64 := by
-  have e := (chain_rawOrbitSizes_eq ruL_arrays).symm.trans ruL_check.2.1
+  have e := (chain_rawOrbitSizes_eq ruL_arrays).symm.trans CertificateChecks.KernelSporSch.RuLW.facts.2.1
   have hb : ruChainL.baseCount = 2 := rfl
   rw [hb] at e
   simp only [List.range_succ, List.range_zero, List.nil_append, List.cons_append,
@@ -60,7 +59,7 @@ theorem rep_ruZL {i : ℕ} (hi : i < 3) :
     Rep 4060 (ruZLA i) (ruZL i) := by
   have ha : (ruZLPos.getD i (0, 0)).1 < 1820 := by interval_cases i <;> decide
   have hb : (ruZLPos.getD i (0, 0)).2 < 64 := by interval_cases i <;> decide
-  exact chain_rep_prod2A ruL_arrays ruL_check' (by decide) (ruL_lev_sizes.1 ▸ ha)
+  exact chain_rep_prod2A ruL_arrays CertificateChecks.KernelSporSch.RuL.chain (by decide) (ruL_lev_sizes.1 ▸ ha)
     (ruL_lev_sizes.2 ▸ hb)
 
 abbrev ruLOrbFixP (t : Equiv.Perm (Fin 4060)) : ℕ := Nat.card {g : ruL // t (g.1 0) = g.1 0}
@@ -74,7 +73,7 @@ theorem ruLInv_eq
     ruLInv t = ruLInvP T := by
   have hf : ∀ {x : Array ℕ} {X : Equiv.Perm (Fin 4060)}, Rep 4060 x X →
       ruFixCnt x = (fixSet X).ncard := fun hx => by
-    rw [ruFixCnt, ← ncard_finSet (pointList_fixedList _), finSet_fixedList hx]
+    rw [ruFixCnt, ← EvenSmallLie.UnitarySix.ncard_finSet (pointList_fixedList _), finSet_fixedList hx]
   have hc : ruLOrbFix t = ruLOrbFixP T := by
     rw [ruLOrbFix, ruLOrbFixP, ruL_card_of_count (P := fun g => T (g 0) = g 0)
       (p := fun l => t[l[0]!]! == l[0]!) fun l g hl => by

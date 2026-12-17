@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2017ClsInn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2017ClsExcRat
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusLinearTransport
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterIn
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -95,7 +96,7 @@ private theorem untw_not_a8 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7
       (Or.inl le_rfl) hmon hperf β h hhL hβ hp1 hh1
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L
     (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1
   obtain ⟨i, hq, hJR⟩ := components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap
     h1 hTame hJc
@@ -134,7 +135,7 @@ private theorem twE6_not_a8 {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hK
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK2 (by decide)
   have hTame :=
-    langSetup_hTame_of_prime S Nat.prime_three hpL (fun h' => absurd h' (by decide)) hT hap h1
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h' => absurd h' (by decide)) hT hap h1
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨i, hqi, hJR⟩ :=
     components_of_langSetup S Nat.prime_three ι hinj hrange (twistedE6InndiagConj K σ g)

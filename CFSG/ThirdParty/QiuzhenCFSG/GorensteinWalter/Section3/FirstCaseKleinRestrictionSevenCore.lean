@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.InvertedPCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 import Mathlib.Tactic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -20,19 +21,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 universe u
 
-private theorem probe_U_coprime
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G) (c : CentralizerSetup G) :
-    Nat.Coprime 2 (Nat.card c.U) := by
-  have h26 := theorem_2_6 hmin c
-  rw [h26.1]
-  change Nat.Coprime 2 (Nat.card (oddCoreOf c.Hhat))
-  rw [show Nat.card (oddCoreOf c.Hhat) = Nat.card (pPrimeCore 2 c.Hhat) by
-    simpa [oddCoreOf] using
-      (Subgroup.card_map_of_injective (K := pPrimeCore 2 c.Hhat)
-        c.Hhat.subtype_injective)]
-  exact pPrimeCore_coprime_card (p := 2) (G := c.Hhat)
-
 private theorem probe_B_involution_mem_V
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -42,7 +30,7 @@ private theorem probe_B_involution_mem_V
     (hzI : IsInvolution z) :
     z ∈ twoCoreOf c.Hhat := by
   let V : Subgroup G := twoCoreOf c.Hhat
-  have hVK : IsKleinFour V := by simpa [V] using firstCase_klein_V_klein c hklein
+  have hVK : IsKleinFour V := by simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVcent : V ≤ Subgroup.centralizer (c.U : Set G) := by
     have h26 := theorem_2_6 hmin c
     simpa [V, h26.1] using twoCoreOf_centralizes_oddCoreOf c.Hhat
@@ -76,7 +64,7 @@ private theorem probe_B_involution_mem_V
   have huordU : orderOf u ∣ Nat.card c.U :=
     Subgroup.orderOf_dvd_natCard c.U hu
   have hcop : Nat.Coprime 2 (orderOf u) :=
-    Nat.Coprime.of_dvd_right huordU (probe_U_coprime hmin c)
+    Nat.Coprime.of_dvd_right huordU (firstCase_klein_U_coprime_two hmin c)
   have huord1 : orderOf u = 1 := hcop.symm.eq_one_of_dvd huord
   have hu1 : u = 1 := orderOf_eq_one_iff.mp huord1
   rw [← hvuz, hu1]
@@ -218,27 +206,6 @@ private theorem probe_FU_centralizes_X_of_inverted
   intro x hx
   exact (Subgroup.mem_centralizer_iff.mp (hcomm (hXleComm hx)) f hf).symm
 
-private theorem probe_dihedral_three_no_order_six
-    (z : DihedralGroup 3) : orderOf z ≠ 6 := by
-  rcases dihedralGroup_cases z with ⟨i, rfl⟩ | ⟨i, rfl⟩
-  · have hpow : (DihedralGroup.r i : DihedralGroup 3)^3 = 1 := by
-      rw [DihedralGroup.r_pow]
-      have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
-      change DihedralGroup.r (i * (3 : ZMod 3)) = 1
-      rw [h3, mul_zero, DihedralGroup.r_zero]
-    have hdvd : orderOf (DihedralGroup.r i : DihedralGroup 3) ∣ 3 :=
-      orderOf_dvd_of_pow_eq_one hpow
-    intro h
-    rw [h] at hdvd
-    norm_num at hdvd
-  · have hsq : (DihedralGroup.sr i : DihedralGroup 3)^2 = 1 := by
-      simp [pow_two]
-    have hdvd : orderOf (DihedralGroup.sr i : DihedralGroup 3) ∣ 2 :=
-      orderOf_dvd_of_pow_eq_one hsq
-    intro h
-    rw [h] at hdvd
-    norm_num at hdvd
-
 private theorem probe_no_order_six_quotient
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -353,29 +320,6 @@ private theorem probe_no_order_six_quotient
     rw [MulEquiv.orderOf_eq]
     exact hzorder6)
 
-private theorem probe_X_inf_B_bot
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hfirst : FirstCase c)
-    (hklein : IsKleinFour (pCore 2 c.Hhat))
-    {y : G} (hy : IsInvolution y) (hyH : y ∉ c.Hhat)
-    {X : Subgroup G} (_hXle : X ≤ c.Hhat)
-    (hXinv : ∀ x : G, x ∈ X → x ∈ invertedElements c.Hhat y) :
-    X ⊓ (twoCoreOf c.Hhat ⊔ c.U) = ⊥ := by
-  let B : Subgroup G := twoCoreOf c.Hhat ⊔ c.U
-  have hBcard : Nat.card {z : G // z ∈ invertedElements B y} = 1 := by
-    simpa [B] using firstCase_klein_restrictionFive hmin c hfirst hklein y hy hyH
-  apply le_bot_iff.mp
-  intro z hz
-  have hI : z ∈ invertedElements B y := ⟨hz.2, (hXinv z hz.1).2⟩
-  have hone : (1 : G) ∈ invertedElements B y := ⟨B.one_mem, by simp⟩
-  obtain ⟨z0, hz0⟩ := Nat.card_eq_one_iff_exists.mp hBcard
-  have hzEq : (⟨z, hI⟩ : {w : G // w ∈ invertedElements B y}) = z0 := hz0 _
-  have h1Eq : (⟨1, hone⟩ : {w : G // w ∈ invertedElements B y}) = z0 := hz0 _
-  have hz1 : z = 1 := congrArg Subtype.val (hzEq.trans h1Eq.symm)
-  exact Subgroup.mem_bot.mpr hz1
-
 public theorem firstCase_klein_restrictionSeven_core
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -411,13 +355,13 @@ public theorem firstCase_klein_restrictionSeven_core
   have hVne : V ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card V = 1 := by rw [hbot]; simp
-    have hVK := firstCase_klein_V_klein c hklein
+    have hVK := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
     have hfour : Nat.card V = 4 := hVK.card_four
     rw [hcard] at hfour
     norm_num at hfour
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have htV : c.t ∈ V := centralizerStructure_t_mem_twoCore c (theorem_2_6 hmin c)
   have htC : c.t ∈ (c.S : Subgroup G) ⊓
       Subgroup.centralizer (c.U : Set G) :=
@@ -427,7 +371,7 @@ public theorem firstCase_klein_restrictionSeven_core
     intro s0 hs0V hs0I hs0Cent
     have hs0C : s0 ∈ (c.S : Subgroup G) ⊓
         Subgroup.centralizer (c.U : Set G) := ⟨hVleS hs0V, hVcent hs0V⟩
-    obtain ⟨a, haH, has⟩ := theorem26_involutions_in_C_conjugate
+    obtain ⟨a, haH, has⟩ := branch_one_involutions_in_C_conjugate
       hmin c hNormU hs0I c.t_involution hs0C htC
     let Xa : Subgroup G := conjugateSubgroup X a
     have hXaH : Xa ≤ c.H := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenOrth2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -49,12 +51,9 @@ theorem ker_specialLinearCover_eq_center (h2 : (2 : E) ≠ 0) :
   (QuotientGroup.quotientKerEquivOfSurjective _ (specialLinearCover_surjective δ h2)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq (ker_specialLinearCover_eq_center δ h2))
 
-omit [Finite E] [Fact (¬ IsSquare δ)] in
-theorem card_extension : Nat.card (extension δ) = Nat.card E ^ 2 := extension_card δ
-
 theorem isSimpleGroup_specialImage (h2 : (2 : E) ≠ 0) : IsSimpleGroup (specialImage δ h2) := by
   have h4 : 4 ≤ Nat.card (extension δ) := by
-    rw [card_extension]
+    rw [CatFactsL4U4.OIO.card_extension]
     have := Finite.one_lt_card (α := E)
     nlinarith
   have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
@@ -70,7 +69,7 @@ theorem card_specialImage (h2 : (2 : E) ≠ 0) :
     rw [h, Nat.cast_ofNat] at this
     exact (algebraMap E (extension δ)).injective (by rw [map_ofNat, this, map_zero])
   have hq := (center (SL(2, extension δ))).card_eq_card_quotient_mul_card_subgroup
-  rw [C.card_center_SL_two h2', LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq
+  rw [card_center_SL_two h2', LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq
     (by norm_num)] at hq
   rw [Nat.card_congr (specialImageEquiv δ h2).toEquiv]
   change Nat.card (SL(2, extension δ) ⧸ center (SL(2, extension δ))) * 2 = _
@@ -78,20 +77,6 @@ theorem card_specialImage (h2 : (2 : E) ≠ 0) :
   norm_num
 
 end Hermitian
-
-theorem eq_of_mul_sq_sub_one_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
-    (h : x * (x ^ 2 - 1) = y * (y ^ 2 - 1)) : x = y := by
-  have key : ∀ a b : ℕ, 1 ≤ a → a < b → a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-    intro a b ha hab
-    have h1 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-    have h2 : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-    have h3 : a ^ 2 - 1 < b ^ 2 - 1 := by omega
-    calc a * (a ^ 2 - 1) ≤ b * (a ^ 2 - 1) := Nat.mul_le_mul_right _ hab.le
-      _ < b * (b ^ 2 - 1) := Nat.mul_lt_mul_of_pos_left h3 (by omega)
-  rcases lt_trichotomy x y with hxy | hxy | hxy
-  · exact absurd h (key x y hx hxy).ne
-  · exact hxy
-  · exact absurd h (key y x hy hxy).ne'
 
 theorem even_of_two_mul_eq {m x : ℕ} (hx : Odd x) (h : m * 2 = x * (x ^ 2 - 1)) : Even m := by
   obtain ⟨k, rfl⟩ := hx
@@ -121,7 +106,7 @@ theorem card_of_orth2_nonsplit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
     Nat.card K ^ 4 = Q := by
   have hc0 : c ≠ 0 := fun h => hc ⟨0, by rw [h, mul_zero]⟩
   obtain ⟨hEf, hE⟩ := finite_ringChar_EAlg hK hc0
-  have hoddE := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two (EAlg c) hE
+  have hoddE := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic (EAlg c) hE
   have hcardE : Nat.card (EAlg c) = Nat.card K ^ 2 := card_EAlg hc0
   set Rw : GL (Fin 4) (EAlg c) := diagGL hw with hRwdef
   have hRw : (Rw : Matrix (Fin 4) (Fin 4) (EAlg c))ᵀ = Rw := diagGL_transpose hw
@@ -209,8 +194,8 @@ theorem card_of_orth2_nonsplit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
   have hcardP : Nat.card ((M.subgroupOf H).map (projH H)) = Nat.card N :=
     (Nat.card_congr eP.toEquiv).symm
   have hEven : Even (Nat.card N) := even_of_two_mul_eq (by
-    rw [card_extension, hcardE]
-    exact Odd.pow (Odd.pow (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK))) hNc
+    rw [CatFactsL4U4.OIO.card_extension, hcardE]
+    exact Odd.pow (Odd.pow (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK))) hNc
   have hO : Nat.card (pPrimeCore 2 ((M.subgroupOf H).map (projH H))) = 1 := by
     have : IsSimpleGroup ((M.subgroupOf H).map (projH H)) := eP.symm.isSimpleGroup
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -231,9 +216,9 @@ theorem card_of_orth2_nonsplit (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
     exact (even_iff_two_dvd.1 this).mul_left _
   have hEQ : Nat.card (extension (δ : EAlg c)) = Q := by
     refine eq_of_mul_sq_sub_one_eq ?_ hQ.pos ?_
-    · rw [card_extension, hcardE]
+    · rw [CatFactsL4U4.OIO.card_extension, hcardE]
       exact Nat.one_le_pow _ _ (Nat.one_le_pow _ _ Nat.card_pos)
     · rw [← hNc, hcard, hQe]
-  rw [← hEQ, card_extension, hcardE, ← pow_mul]
+  rw [← hEQ, CatFactsL4U4.OIO.card_extension, hcardE, ← pow_mul]
 
 end CFSG.ComponentClassification.GSThmB.X10Orth

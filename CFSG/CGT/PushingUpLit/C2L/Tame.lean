@@ -23,20 +23,6 @@ namespace Tame
 
 variable [Finite G]
 
-theorem oTwoIn_le_sylow {N S : Subgroup G} (hS : IsSylowOf 2 S N) : oTwoIn N ≤ S := by
-  obtain ⟨h, hh, hhK⟩ := exists_mem_conj_mem_of_isSylowOf hS (oTwoIn_le N) (isPGroup_oTwoIn N)
-  intro y hy
-  have h1 : h * y * h⁻¹ ∈ oTwoIn N :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_oTwoIn N hh) y).1 hy
-  have h2 := hhK _ h1
-  simpa [mul_assoc] using h2
-
-theorem inf_lt_left {P Q : Subgroup G} (hP : IsSylowOf 2 P ⊤) (hQ : IsSylowOf 2 Q ⊤)
-    (hne : P ≠ Q) : P ⊓ Q < P := by
-  refine lt_of_le_of_ne inf_le_left fun h => hne ?_
-  have hPQ : P ≤ Q := by rw [← h]; exact inf_le_right
-  exact (hP.eq_of_le hPQ le_top hQ.isPGroup).symm
-
 theorem chain_aux (H : Subgroup G) :
     ∀ P Q : Subgroup G, IsSylowOf 2 P ⊤ → IsSylowOf 2 Q ⊤ → P ⊓ Q = H → H ≠ ⊥ →
       Relation.ReflTransGen (TameLink H) P Q := by
@@ -45,9 +31,9 @@ theorem chain_aux (H : Subgroup G) :
   intro P Q hP hQ hPQH hH
   by_cases hPQ : P = Q
   · rw [hPQ]
-  have hHP : H < P := hPQH ▸ inf_lt_left hP hQ hPQ
+  have hHP : H < P := hPQH ▸ inf_lt_left_of_ne hP hQ hPQ
   have hHQ : H < Q := by
-    have := inf_lt_left hQ hP (Ne.symm hPQ)
+    have := inf_lt_left_of_ne hQ hP (Ne.symm hPQ)
     rwa [inf_comm, hPQH] at this
   have hP2 : IsPGroup 2 P := hP.isPGroup
   have hQ2 : IsPGroup 2 Q := hQ.isPGroup
@@ -63,8 +49,8 @@ theorem chain_aux (H : Subgroup G) :
       (fun _ _ hAB => hAB.mono hlt.le) S S' (ih (S ⊓ S') hlt S S' hS hS' rfl hne)
   have hPN : H < P ⊓ N := Tame.lt_inf_normalizer_of_lt hP2 hHP
   have hQN : H < Q ⊓ N := Tame.lt_inf_normalizer_of_lt hQ2 hHQ
-  obtain ⟨A, hA, hPNA⟩ := exists_isSylowOf_ge (inf_le_right : P ⊓ N ≤ N) hP2.to_inf_left
-  obtain ⟨B, hB, hQNB⟩ := exists_isSylowOf_ge (inf_le_right : Q ⊓ N ≤ N) hQ2.to_inf_left
+  obtain ⟨A, hA, hPNA⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (inf_le_right : P ⊓ N ≤ N) hP2.to_inf_left
+  obtain ⟨B, hB, hQNB⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (inf_le_right : Q ⊓ N ≤ N) hQ2.to_inf_left
   obtain ⟨R, hR, hRA⟩ := Tame.exists_sylow_inf_eq hA
   obtain ⟨S, hS, hSB⟩ := Tame.exists_sylow_inf_eq hB
   have hAR : A ≤ R := by rw [← hRA]; exact inf_le_left
@@ -98,7 +84,7 @@ theorem chain_aux (H : Subgroup G) :
       have hnc : ¬ TwoClosed N := fun hTC => hAB ((twoClosed_iff_forall_eq.1 hTC) A B hA hB)
       have hO : oTwoIn N = H := by
         refine le_antisymm ?_ (le_oTwoIn_of_normal Subgroup.le_normalizer le_rfl hH2)
-        have h1 := le_inf ((oTwoIn_le_sylow hA).trans hAR) ((oTwoIn_le_sylow hB).trans hBS)
+        have h1 := le_inf ((A78One.oTwoIn_le_of_isSylowOf hA).trans hAR) ((A78One.oTwoIn_le_of_isSylowOf hB).trans hBS)
         rwa [hRSH] at h1
       refine Relation.ReflTransGen.single ⟨hR, hS, hRneS, hHRS, htame, ?_⟩
       rw [hRSH]

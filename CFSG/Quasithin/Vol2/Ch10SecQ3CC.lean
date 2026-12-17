@@ -13,11 +13,6 @@ open SecA
 
 variable {F : Type} [Field F]
 
-theorem unipSL_mul_unipSL (a b : F) : unipSL a * unipSL b = unipSL (a + b) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_unipSL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem map_unipSL (σ : F ≃+* F) (b : F) :
     Matrix.SpecialLinearGroup.map σ.toRingHom (unipSL b) = unipSL (σ b) := by
   ext i j

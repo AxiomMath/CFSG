@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -175,7 +178,7 @@ theorem T2Four.u_w₂ (h : T2Four z u K₁ K₂ H w₁ w₂) : u * w₂ * u⁻¹
 theorem T2Four.H_inf_K (h : T2Four z u K₁ K₂ H w₁ w₂) {x : G} (hx : x ∈ H)
     (hxK : x ∈ K₁ ⊔ K₂) :
     ∃ x₁ ∈ H, x₁ ∈ K₁ ∧ ∃ x₂ ∈ H, x₂ ∈ K₂ ∧ x = x₁ * x₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.K_comm x).1 hxK
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' h.K_comm x).1 hxK
   have huC := h.u_mem_C
   have hxu : (a * b) * u = u * (a * b) := h.H_comm _ hx u h.u_mem_H
   have ha' : u * a * u⁻¹ ∈ K₁ := h.C_norm₁ u huC a ha
@@ -192,7 +195,7 @@ theorem T2Four.H_inf_K (h : T2Four z u K₁ K₂ H w₁ w₂) {x : G} (hx : x �
         _ = b * (u * b * u⁻¹)⁻¹ := by group
     rw [h1]
     exact K₂.mul_mem hb (K₂.inv_mem hb')
-  rcases t2C_zpowers_cases h.zz (h.K_inter hmem) with h1 | h1
+  rcases zpowers_cases h.zz (h.K_inter hmem) with h1 | h1
   ·
     have h2 : u * a * u⁻¹ = a := by
       have := congrArg (a * ·) h1

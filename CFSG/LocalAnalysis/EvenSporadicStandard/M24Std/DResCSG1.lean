@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHLevelCA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Sym6Sign
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CSideOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,13 +17,6 @@ open Subgroup CFSG.Open
 open scoped commutatorElement
 
 section Abstract
-
-theorem alt6_commutator_sub :
-    ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ = alternatingGroup (Fin 6) := by
-  have h : ⁅(⊤ : Subgroup (alternatingGroup (Fin 6))), ⊤⁆ = ⊤ := alt6_commutator
-  have h2 := congrArg (Subgroup.map (alternatingGroup (Fin 6)).subtype) h
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h2
-  exact h2
 
 theorem perfect_comap_alt6 {K : Type} [Group K] (φ : K →* Equiv.Perm (Fin 6))
     (hφ : Function.Surjective φ) (hk : Nat.card φ.ker = 3) {a b : K}
@@ -35,7 +31,7 @@ theorem perfect_comap_alt6 {K : Type} [Group K] (φ : K →* Equiv.Perm (Fin 6))
       alt6_commutator_sub]
   have hZ : φ.ker ≤ ⁅Q, Q⁆ := by
     have hmem : ⁅a, b⁆ ∈ ⁅Q, Q⁆ := Subgroup.commutator_mem_commutator ha hb
-    have := DResH.LevelC.zpowers_eq_of_card_three hk hab hab1
+    have := zpowers_eq_of_card_eq_three hk hab hab1
     rw [← this]
     exact (zpowers_le).2 hmem
   intro q hq
@@ -244,7 +240,7 @@ theorem cyhyp_of_setup
   · intro m hmZ hm1 c hc hmc
     have hψwZ : ψ w' ∈ Zk φ := mem_Zk.2 ⟨ψ.rangeRestrict w', by rw [hφ]; exact hσw, rfl⟩
     have hfpfA : ∀ y ∈ A, (m : G) * y * (m : G)⁻¹ = y → y = 1 := by
-      rcases DResH.LevelC.eq_one_or_eq_or_eq_inv_of_card_three hY.card_Zk hψwZ hψw hmZ with
+      rcases eq_one_or_eq_or_eq_inv_of_mem_of_card_three hY.card_Zk hψwZ hψw hmZ with
         h1 | h1 | h1
       · exact absurd h1 hm1
       · have hker : w'⁻¹ * m ∈ ψ.ker := by

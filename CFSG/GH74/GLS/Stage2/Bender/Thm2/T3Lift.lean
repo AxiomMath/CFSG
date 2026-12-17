@@ -140,7 +140,7 @@ theorem exists_conj_mem_zpowers_of_card {G : Type} [Group G] [Finite G] {ℓ m :
     have : Nat.card G ≠ 0 := Nat.card_pos.ne'
     simp [hcard] at this
   have hfac : (Nat.card G).factorization ℓ = 1 := by
-    rw [hcard, Nat.factorization_mul hm0 hℓ.ne_zero, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul hm0 hℓ.ne_zero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm, hℓ.factorization_self]
   let Sa : Sylow ℓ G :=
     Sylow.ofCard (Subgroup.zpowers a) (by rw [Nat.card_zpowers, ha, hfac, pow_one])

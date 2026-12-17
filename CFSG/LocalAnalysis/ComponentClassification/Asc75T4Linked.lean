@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Conj
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -25,8 +26,8 @@ theorem linked_rightConjugate_iff {A B : Subgroup G} {g : G} :
     Linked (rightConjugate A g) (rightConjugate B g) ↔ Linked A B := by
   unfold Linked
   rw [twoPrimeLayerIn_rightConjugate, twoPrimeLayerIn_rightConjugate,
-    ← AschbacherTheorem3.rightConjugate_normalizer,
-    ← AschbacherTheorem3.rightConjugate_normalizer]
+    ← AS81.rightConjugate_normalizer,
+    ← AS81.rightConjugate_normalizer]
   exact and_congr (map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective)
     (map_le_map_iff_of_injective (MulAut.conj g⁻¹).injective)
 
@@ -63,22 +64,13 @@ theorem commutator_mem_oddCoreIn_of_linked {Q : Subgroup G} (htight : TightlyEmb
     rw [mem_inf, mem_inf, hxA y, hxB y]
   exact hle ⟨h1, h2⟩
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {t : G} {k : ℕ} (htk : t ^ (2 ^ k) = 1) :
-    IsPGroup 2 (zpowers t) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, htk, one_zpow]
-
 theorem coversLayer_zpowers_of_linked {Q : Subgroup G} (htight : TightlyEmbedded Q) {a b : G}
     (hne : rightConjugate Q a ≠ rightConjugate Q b)
     (hL : Linked (rightConjugate Q a) (rightConjugate Q b)) {t : G}
     (ht : t ∈ twoPrimeLayerIn (rightConjugate Q b)) {k : ℕ} (htk : t ^ (2 ^ k) = 1) :
     CoversLayer (zpowers t) (rightConjugate Q a) := by
   have hz : zpowers t ≤ twoPrimeLayerIn (rightConjugate Q b) := (zpowers_le).mpr ht
-  exact coversLayer_of_commutator (isPGroup_zpowers_of_pow_eq_one htk) (hz.trans hL.2)
+  exact coversLayer_of_commutator (HSFLit.Sec8.isPGroup_zpowers_of_pow htk) (hz.trans hL.2)
     fun x hx k hk => commutator_mem_oddCoreIn_of_linked htight hne hL x (hz hx) k hk
 
 omit [Finite G] in
@@ -99,7 +91,7 @@ theorem centralizer_zpowers_ne_top {Q : Subgroup G} (htight : TightlyEmbedded Q)
   intro htop
   apply hNQ
   have hle : centralizer ({t} : Set G) ≤ normalizer (rightConjugate Q b : Set G) :=
-    centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q htight b) htQ ht
+    StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q htight b) htQ ht
   have hCt : centralizer ({t} : Set G) = ⊤ := by
     rw [eq_top_iff]
     intro x _
@@ -109,7 +101,7 @@ theorem centralizer_zpowers_ne_top {Q : Subgroup G} (htight : TightlyEmbedded Q)
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
     exact (mem_centralizer_iff.mp hx) t (mem_zpowers t)
-  rw [hCt, top_le_iff, ← AschbacherTheorem3.rightConjugate_normalizer,
+  rw [hCt, top_le_iff, ← AS81.rightConjugate_normalizer,
     rightConjugate_eq_top_iff] at hle
   exact hle
 

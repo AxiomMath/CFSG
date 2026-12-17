@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35Triv
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieChar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieOdd
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Models.Blueprint
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -18,7 +24,7 @@ theorem nonempty_centralQuot_of_quasisimple (h : Config G p w v L K) {B : Type} 
     [Finite B] (hB : IsQuasisimple B) (f : ↥L →* B) (hf : Function.Surjective f) :
     Nonempty ((↥L ⧸ pPrimeCore 2 ↥L) ⧸ center (↥L ⧸ pPrimeCore 2 ↥L) ≃* B ⧸ center B) := by
   have hS : IsSimpleGroup (B ⧸ center B) := hB.2.1
-  have hZ : center (B ⧸ center B) = ⊥ := CatLeaf.center_eq_bot_of_simple hB.2.2
+  have hZ : center (B ⧸ center B) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hB.2.2
   have hO : pPrimeCore 2 (B ⧸ center B) = ⊥ := by
     rcases hS.eq_bot_or_eq_top_of_normal (pPrimeCore 2 (B ⧸ center B)) with hb | ht
     · exact hb
@@ -47,7 +53,7 @@ theorem hat_lieModel_of_oddLie
           center ↥((hatOf K L).subgroupOf (fixedPoints (quotAut h.tau)))) .PSL 2 p k := by
   have hq := h.quasisimple_quot
   have : IsSimpleGroup ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) := hq.2.1
-  have hadm := N36.admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   have hsq : quotAut h.tau * quotAut h.tau = 1 := by
     ext y
     exact h.quotAut_tau_sq y
@@ -67,7 +73,7 @@ theorem hat_lieModel_of_oddLie
   obtain ⟨e⟩ := h.nonempty_centralQuot_of_quasisimple hqL g hg
   obtain ⟨k, hk, hs5, hLsl⟩ := h.slTwo
   obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts h.prime h.ne_two hk hs5 hLsl
-  exact ⟨k, hk, hs5, GSThmB.OddQuot.lieModel_of_equiv e hQm⟩
+  exact ⟨k, hk, hs5, Blueprint.LieModel.of_mulEquiv e hQm⟩
 
 theorem char_eq_of_oddLie
     (hGLS : CatLeaf.GLS3OddLieAutComponentsInput)
@@ -76,7 +82,7 @@ theorem char_eq_of_oddLie
     r = p := by
   have hq := h.quasisimple_quot
   have : IsSimpleGroup ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) := hq.2.1
-  have hadm := N36.admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   have hsq : quotAut h.tau * quotAut h.tau = 1 := by
     ext y
     exact h.quotAut_tau_sq y
@@ -91,14 +97,14 @@ theorem char_eq_of_oddLie
     have h8 : Blueprint.LieModel ↥((hatOf K L).subgroupOf (fixedPoints (quotAut h.tau))) .PSL 2 2
         3 := h8'
     have : IsSimpleGroup ↥((hatOf K L).subgroupOf (fixedPoints (quotAut h.tau))) :=
-      isSimpleGroup_of_lieModel_psl2 h8
-    have hZ := CatLeaf.center_eq_bot_of_simple (nonabelian_of_lieModel_psl2 h8)
+      Blueprint.LieModel.isSimpleGroup_psl_two h8
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_lieModel_psl2 h8)
     have h504 : Nat.card ↥((hatOf K L).subgroupOf (fixedPoints (quotAut h.tau))) = 504 := by
       rw [GH74.card_of_lieModel_PSL (by norm_num) h8]
       decide
     have hcq := GSThmB.card_of_lieModel_psl_two h.ne_two hLm
     rw [hZ, Nat.card_congr (QuotientGroup.quotientBot).toEquiv, h504] at hcq
-    have h2 := RestrictedStd.Spor.two_mul_ordA_one
+    have h2 := CatFactsL4U4.two_mul_ordA_one
       ((h.prime.eq_two_or_odd'.resolve_left h.ne_two).pow : Odd (p ^ k))
     rw [← hcq] at h2
     by_cases h7 : 7 ≤ p ^ k
@@ -114,7 +120,7 @@ theorem card_fusionZStar (_h : Config G p w v L K) :
     exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
   rw [card_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _) hker,
     QuotientGroup.ker_mk',
-    fusionZStar_eq_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
+    N36.fusionZStar_eq_center (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
 
 theorem factorization_fusionZStar (h : Config G p w v L K) :
     (Nat.card ↥(Open.fusionZStar ↥K)).factorization 2 =
@@ -150,7 +156,7 @@ theorem partialCover_of_oddLie
         ordProj[2] (Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eZ⟩ := h.nonempty_bar_equiv
-  have hrp := h.char_eq_of_oddLie hGLS hr2 (GSThmB.OddQuot.lieModel_of_equiv eZ hL)
+  have hrp := h.char_eq_of_oddLie hGLS hr2 (Blueprint.LieModel.of_mulEquiv eZ hL)
   rw [hrp] at hL
   obtain ⟨n', k', hn', -, hm, hne⟩ := h.exists_partialCover hL
   refine ⟨n', k', ?_, hm, hne⟩
@@ -160,7 +166,7 @@ theorem partialCover_of_oddLie
   rcases hm with hm | hm
   ·
     apply hne
-    have hm' := GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm
+    have hm' := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
     have hcardM := GH74.Generic.card_hopfMultiplier_of_griess hGA hm'
     rw [← Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv] at hcardM
     have hexc : Odd ((Blueprint.Multiplier.exceptionalOrders .PSL 2 p k').1 *
@@ -192,7 +198,7 @@ theorem partialCover_of_oddLie
     have hzdvd : Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) ∣
         Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) := by
       rw [Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
-      exact Center47.card_center_dvd_card_griessHopfMultiplier h.quasisimple_quot
+      exact OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf h.quasisimple_quot
     have hle : (Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K))).factorization 2 ≤ 1 := by
       rw [← hfM]
       exact (Nat.factorization_le_iff_dvd hz0 hM0).mpr hzdvd 2
@@ -203,7 +209,7 @@ theorem partialCover_of_oddLie
     congr 1
     omega
   ·
-    exact absurd (N36.admissible_of_lieModel' hm).2.2.1 (by norm_num)
+    exact absurd (Blueprint.LieModel.admissible hm).2.2.1 (by norm_num)
 
 end Config
 

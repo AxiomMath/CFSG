@@ -171,14 +171,6 @@ private theorem eq_or_eq_of_two {V : Type} {Γ : SimpleGraph V} {Δ : Set V} {sm
     | exact absurd (h1.trans h2.symm) hab | exact Or.inl (h3.trans h1.symm)
     | exact Or.inr (h3.trans h2.symm)
 
-private theorem exists_ne_nbr {V : Type} {Γ : SimpleGraph V} {Δ : Set V} {sm : V → Prop}
-    (h : Fan86.Tutte.SubdivCubic Γ Δ sm) {e a : V} (he : e ∈ Δ) (hesm : ¬ sm e) (ha : a ∈ Δ)
-    (hea : Γ.Adj e a) : ∃ b, b ∈ Δ ∧ Γ.Adj e b ∧ b ≠ a := by
-  obtain ⟨y₁, y₂, hne, hy⟩ := h.two e he hesm
-  rcases (hy a).1 ⟨ha, hea⟩ with rfl | rfl
-  · exact ⟨y₂, ((hy y₂).2 (Or.inr rfl)).1, ((hy y₂).2 (Or.inr rfl)).2, hne.symm⟩
-  · exact ⟨y₁, ((hy y₁).2 (Or.inl rfl)).1, ((hy y₁).2 (Or.inl rfl)).2, hne⟩
-
 private theorem ncard_nbrs_eq_three {X : Subgroup G} {δ y : CosetGeom G₀ G₁ G₂}
     (hT : TorusGraph X δ) (hy : y ∈ torusComp X δ) (hyv : vtype y = true) :
     (nbrs y).ncard = 3 := by
@@ -214,7 +206,7 @@ theorem le_ballStab_of_two_stars (hG : G₀ = G₁ ⊔ G₂) {X W : Subgroup G}
   have hXB : X ≤ normalizer (ballStab 1 y₁ : Set G) :=
     (hXy₁.trans (CosetGeom.ballStab_le_stab 1 y₁)).trans (CosetGeom.le_normalizer_ballStab 1 y₁)
   have hXW₁ : X ≤ normalizer ((W ⊓ ballStab 1 y₁ : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hXW hXB
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXW hXB
   intro g hgW
   have hcomm : ∀ x ∈ X, g * x * g⁻¹ * x⁻¹ ∈ W ⊓ ballStab 1 y₁ := by
     intro x hx
@@ -321,7 +313,7 @@ theorem not_inf_le_ballStab_of_center {T : Subgroup G} (hyp : AmalgamHyp G₀ G�
   have hdB1 : k₃⁻¹ * k₂⁻¹ * (a * b * a⁻¹ * b⁻¹) ∈ ballStab 1 μ₁ :=
     hA (mem_inf.mpr ⟨mem_inf.mpr ⟨hdδ, pCoreOf_inf_ballStab_le hμ₂ (mem_inf.mpr ⟨hdδ, hdB2⟩)⟩,
       mem_inf.mpr ⟨hdδ, pCoreOf_inf_ballStab_le hμ₃ (mem_inf.mpr ⟨hdδ, hdB3⟩)⟩⟩)
-  obtain ⟨t, htQ, htB⟩ := IsConcreteLE.not_le_iff_exists.mp hQ
+  obtain ⟨t, htQ, htB⟩ := not_le_iff_exists_mem_notMem.mp hQ
   have htδ : t ∈ stab δ := pCoreOf_stab_le_stab hyp hμ₁ htQ
   have htμ₁ : t ∈ stab μ₁ := pCoreOf_le 2 _ htQ
   obtain ⟨t₀, rfl⟩ : ∃ t₀ : ↥G₀, (t₀ : G) = t := ⟨⟨t, CosetGeom.stab_le δ htδ⟩, rfl⟩
@@ -445,8 +437,8 @@ theorem mem_ballStab_iff_conj_of_torus {T : Subgroup G} (hyp : AmalgamHyp G₀ G
     refine le_ballStab_of_two_stars hG hXodd hT hδΔ hδv hμ₁ hμ₂ hμ₃ h₁₂ h₁₃ h₂₃ hp₁ hp₂ hp₃
       hμp₁ hμp₂ hμp₃ hp₁δ hp₂δ hp₃δ ?_ ?_ ?_ ?_ ?_ ?_
     · exact (pCoreOf_isPGroup 2 (stab δ)).to_le fun x hx => hx.1.1.1.1.1
-    · exact F7.le_normalizer_inf (F7.le_normalizer_inf (F7.le_normalizer_inf
-        (F7.le_normalizer_inf (F7.le_normalizer_inf (hXδ.trans (le_normalizer_pCoreOf 2 _))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXδ.trans (le_normalizer_pCoreOf 2 _))
           ((hXμ hμ₁).trans (le_normalizer_pCoreOf 2 _)))
           ((hXμ hμ₂).trans (le_normalizer_pCoreOf 2 _)))
           ((hXμ hμ₃).trans (le_normalizer_pCoreOf 2 _))) (hXp hμ₂ hμp₂ hp₂))
@@ -524,7 +516,7 @@ theorem false_of_pCoreOf_inf_center {T : Subgroup G} (hyp : AmalgamHyp G₀ G₁
     apply hgg'
     have hfix : (g⁻¹ * g') • p₁ = p₁ := by rw [mul_smul, ← he, inv_smul_smul]
     exact hfixp (g⁻¹ * g') (mul_mem (inv_mem hg) hg') hfix
-  obtain ⟨h, hhA, hhB⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨h, hhA, hhB⟩ := not_le_iff_exists_mem_notMem.mp
     (not_inf_le_ballStab_of_center hyp hδ3 hμ₁ hμ₂ hμ₃ h₂₁ h₃₁ h₂₃ hQ hR1 hR2₃₂ hR2₂₃ hR3 hR4)
   have hh : h ∈ pCoreOf 2 (stab δ) := (mem_inf.mp (mem_inf.mp hhA).1).1
   have hh₂ : h ∈ pCoreOf 2 (stab μ₂) := (mem_inf.mp (mem_inf.mp hhA).1).2

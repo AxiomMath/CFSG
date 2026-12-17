@@ -12,7 +12,6 @@ public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.A1cTransferVariants
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
 public import CFSG.Quasithin.EmptyFaithful.S152UGen2
@@ -80,14 +79,14 @@ theorem mem_normalizer_of_case_iii {Mc K L : Subgroup G} {t q : G} (hL : L ∈ c
     H13.LocDbl.map_conj_mem_cComp hL (Subgroup.le_normalizer htMc)
   have hLq : conjSub q L ∈ cComp Mc :=
     H13.LocDbl.map_conj_mem_cComp hL (Subgroup.le_normalizer hqMc)
-  have hKq : conjSub q K = K := A38.map_conj_eq_iff.mpr (hKn hqMc)
+  have hKq : conjSub q K = K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hKn hqMc)
   have hLK : L ≤ K := hKc ▸ le_sup_left
   have hle : conjSub q L ≤ L ⊔ conjSub t L :=
     calc conjSub q L ≤ conjSub q K := Subgroup.map_mono hLK
       _ = K := hKq
       _ = L ⊔ conjSub t L := hKc
   rcases cComp_eq_of_le_sup hLq hL hLt hle with h | h
-  · exact A38.map_conj_eq_iff.mp h
+  · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h
   · exfalso
     have hLMc : L ≤ Mc := le_of_mem_cComp hL
     have hPn : ∀ g ∈ Mc, ∀ x ∈ pCoreOf 2 Mc, g * x * g⁻¹ ∈ pCoreOf 2 Mc := fun g hg x hx =>

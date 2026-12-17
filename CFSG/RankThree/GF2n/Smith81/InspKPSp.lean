@@ -27,17 +27,16 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -171,8 +170,8 @@ theorem k2PSp_holds : K2PSpStatement2 := by
   have hC : Nat.card (Subgroup.centralizer ({d} : Set Y)) =
       Nat.card (wRadical K (1 : Fin (m + 3)) 2) *
         (Nat.card (StatedSp 1 K) * Nat.card (StatedSp (m + 1) K)) := by
-    rw [hd', KFact.card_centralizer_mulEquiv e, hconjt,
-      KFact.card_centralizer_mulEquiv (MulAut.conj (w * g)) t,
+    rw [hd', card_centralizer_equiv e, hconjt,
+      card_centralizer_equiv (MulAut.conj (w * g)) t,
       KFact.card_centralizer_twoCentralElt]
   have hQ2 : IsPGroup 2 (wRadical K (1 : Fin (m + 3)) 2) := isPGroup_wRadical one_ne_two_fin
   have hQle : Nat.card (wRadical K (1 : Fin (m + 3)) 2) ≤ (2 ^ f) ^ (4 * (m + 3) - 5) := by

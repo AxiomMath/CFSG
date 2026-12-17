@@ -250,9 +250,6 @@ theorem hn_control : ∀ (H : Type) [Group H] (y : ℕ → H),
       rw [hNORD, show CFSG.KC.HNA.N5A.tOrd = 5 from rfl]
       ring
 
-theorem hn_gens : TauCeti.Sporadic.hnPresentation.generatorCount = 5 := by
-  exact TauCeti.Sporadic.hnPresentation_generatorCount
-
 noncomputable def hnX (c : ℕ) : TauCeti.Sporadic.hnPresentation.Group :=
   if c = 8 then KB.tcGen TauCeti.Sporadic.hnPresentation 3
   else if c % 2 = 0 then KB.tcGen TauCeti.Sporadic.hnPresentation (if c / 2 = 3 then 4 else c / 2)
@@ -302,7 +299,7 @@ theorem hn : Finite TauCeti.SporadicName.HN.Group ∧
   have htop : Subgroup.closure (hnX '' {c | c < CFSG.KD.HNA.NL}) = ⊤ := by
     rw [eq_top_iff, ← KB.closure_tcGen TauCeti.Sporadic.hnPresentation, Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
-    rw [hn_gens] at hg
+    rw [TauCeti.Sporadic.hnPresentation_generatorCount] at hg
     have hmem : ∀ c < 9, hnX c ∈ Subgroup.closure (hnX '' {c | c < CFSG.KD.HNA.NL}) :=
       fun c hc => Subgroup.subset_closure ⟨c, hc, rfl⟩
     have hg5 : g < 5 := hg

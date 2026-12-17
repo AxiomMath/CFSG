@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsCore
 public import CFSG.Monster.B.TwoA.Census.NatCert
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Sort.Lemmas
 
 public section
 
@@ -43,7 +45,7 @@ theorem natCertOK_gBfs {act : ℕ → ℕ → ℕ} {ngen : ℕ} {valid : ℕ →
   rw [natBfs_eq]
   simp only [natCertOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range]
-  refine ⟨⟨⟨hpos, h0⟩, fun i hi => ?_⟩, pairwise_lt_mergeSort ?_⟩
+  refine ⟨⟨⟨hpos, h0⟩, fun i hi => ?_⟩, KS.SporSch.VOrb.TowerLib.mergeSort_lt ?_⟩
   · simp only [natPointOK, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq,
       List.all_eq_true, List.mem_range]
     refine ⟨⟨⟨hv _ (hmem i hi), (hr i hi).1⟩, fun k hk => (hr i hi).2 k hk⟩, ?_⟩

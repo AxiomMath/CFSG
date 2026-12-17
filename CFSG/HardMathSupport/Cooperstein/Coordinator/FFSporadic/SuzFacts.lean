@@ -1,9 +1,10 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.SmallAut
-public import Certificates.Certificate129060
-public import Certificates.Certificate129061
-public import Certificates.Certificate129062
+import Certificates.Kernel.Sporadic.OddCore.S129060F
+import Certificates.Kernel.Sporadic.OddCore.S129061F
+import Certificates.Kernel.Sporadic.OddCore.S129062F
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.SuzCheck
 
 public section
 
@@ -19,7 +20,7 @@ theorem suzGen_facts
     {i : ℕ} (hi : i < 4) :
     ∃ g ∈ suzM, ∃ h ∈ suzM, suzM ≤ Subgroup.closure
       {suzInv i, g * suzInv i * g⁻¹, h * suzInv i * h⁻¹} :=
-  Certificates.certificate129061 i hi
+  CertificateChecks.KernelSpor.S129061.gen_facts i hi
 
 theorem suzGen_involution
     {τ : Equiv.Perm (Fin 1782)} (hτ : τ ∈ suzT) (h2 : orderOf τ = 2) :
@@ -103,17 +104,11 @@ theorem suzAut_gen :
       refine Subgroup.subset_closure ⟨c, hc, ?_⟩
       rw [map_mul, map_mul, map_inv, hΘ]
 
-theorem suzAG_facts_perm :
-    ∃ (A : Subgroup (Equiv.Perm (Fin 1782))) (g : Equiv.Perm (Fin 1782)), A ≤ suzM ∧ g ∈ suzM ∧
-      Nat.card A = 243 ∧ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ (∀ a ∈ A, a ^ 3 = 1) ∧
-      (∀ a ∈ A, g * a * g⁻¹ ∈ A) ∧ g ^ 11 = 1 ∧ ∃ a ∈ A, g * a * g⁻¹ ≠ a :=
-  Certificates.certificate129060
-
 theorem suzAG_facts :
     ∃ (A : Subgroup ↥suzM) (g : ↥suzM), (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧
       (∀ a ∈ A, a ^ 3 = 1) ∧ Nat.card A = 243 ∧ (∀ a ∈ A, g * a * g⁻¹ ∈ A) ∧ g ^ 11 = 1 ∧
       ∃ a ∈ A, g * a * g⁻¹ ≠ a := by
-  obtain ⟨A₀, g₀, hAM, hgM, hcard, hcomm, hpow, hnorm, hg11, a₀, ha₀, hne⟩ := suzAG_facts_perm
+  obtain ⟨A₀, g₀, hAM, hgM, hcard, hcomm, hpow, hnorm, hg11, a₀, ha₀, hne⟩ := CertificateChecks.KernelSpor.S129060.ag_facts
   refine ⟨A₀.subgroupOf suzM, ⟨g₀, hgM⟩, fun a ha b hb => ?_, fun a ha => ?_, ?_,
     fun a ha => ?_, Subtype.ext ?_, ⟨⟨a₀, hAM ha₀⟩, ha₀, fun h => hne (congrArg Subtype.val h)⟩⟩
   · exact Subtype.ext (hcomm _ ha _ hb)
@@ -191,11 +186,11 @@ theorem suzRank_S
     {B : Subgroup (Equiv.Perm (Fin 1782))} (hBS : B ≤ invSylow)
     (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hsq : ∀ x ∈ B, x * x = 1) :
     Nat.card B ≤ 2 ^ 6 := by
-  have h := Certificates.certificate129062
+  have h := CertificateChecks.KernelSpor.S129062.rank_true
   unfold suzRankCheck at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨hsz, h⟩ := h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have hmem : ∀ x ∈ invSylow, x * x = 1 → x ≠ 1 →
       ∃ i < (suzInvTabs ()).size, TabRep (suzInvTabs ())[i]! x := by
     intro x hx hx2 hx1
@@ -213,7 +208,7 @@ theorem suzRank_S
     rw [Bool.and_eq_true] at this
     simpa using this.1
   · have := h i (hsz ▸ hi)
-    rw [Bool.and_eq_true, allBelow_eq_true] at this
+    rw [Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at this
     have h2 := this.2 j (hsz ▸ hj)
     simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h2
     rcases h2 with (h2 | h2) | h2

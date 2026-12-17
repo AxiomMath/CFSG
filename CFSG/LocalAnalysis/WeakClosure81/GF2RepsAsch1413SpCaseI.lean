@@ -25,7 +25,7 @@ theorem asch1413_sp4_caseI {Q : Type} [Group Q] [Finite Q] {V : Type} [CommGroup
     (hA : Nat.card A = 4) (hAe : IsElemAbelian 2 A) (hq : IsQuadraticOn ρ A)
     {z : Q} (hzA : z ∈ A) (hzL : z ∈ L) (hzD : IsConj (u1 K) (e ⟨z, hzL⟩)) : False := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have h5 : 5 ≤ Nat.card K := by omega
   have hLsub : CFSG.ComponentClassification.GeneralizedFitting.subgroup Q = L := hF

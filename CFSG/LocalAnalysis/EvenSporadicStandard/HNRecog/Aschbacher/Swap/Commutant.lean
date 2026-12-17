@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Swap.Orthogonal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Swap.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Swap
 open Module CFSG.EvenSporadicStandard.HNRecog.Fpf
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-private lemma neg_eq_self_zmod_two (v : V) : -v = v := by
-  rw [← neg_one_smul (ZMod 2) v, show (-1 : ZMod 2) = 1 by decide, one_smul]
-
-omit [Finite V] in
-private lemma add_self_eq_zero_zmod_two (v : V) : v + v = 0 := by
-  have h : (2 : ZMod 2) • v = 0 := by rw [show (2 : ZMod 2) = 0 by decide, zero_smul]
-  simpa [two_smul] using h
-
-omit [Finite V] in
-private lemma sub_sub_self_sub_self (a b : V) : (a - b) - (b - a) = 0 := by
-  rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add_rev, neg_neg]
-  simp only [neg_eq_self_zmod_two]
-  exact add_self_eq_zero_zmod_two _
 
 theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : StdHyp σ)
     (B : LinearMap.BilinForm (ZMod 2) V) (hB : B.Nondegenerate)

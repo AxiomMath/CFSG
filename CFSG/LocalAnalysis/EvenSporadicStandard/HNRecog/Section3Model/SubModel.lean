@@ -15,28 +15,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Config
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
 
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3 Subgroup
-
-theorem natCard_of_isShapeTwoTwoTimesTwoFourA5 {X : Type*} [Group X]
-    (h : IsShapeTwoTwoTimesTwoFourA5 X) : Nat.card X = 3840 := by
-  obtain ⟨Y, _, ⟨N, hN, ⟨e⟩, ⟨f⟩⟩, ⟨g⟩⟩ := h
-  have hA5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num [Nat.factorial]
-  have hE : ∀ n : ℕ, Nat.card (Elem2 n) = 2 ^ n := fun n => by
-    rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  have hN16 : Nat.card ↥N = 16 := by
-    rw [Nat.card_congr e.toEquiv, hE]
-    norm_num
-  have hY : Nat.card Y = 960 := by
-    rw [← Subgroup.card_mul_index N, hN16, Subgroup.index_eq_card, Nat.card_congr f.toEquiv, hA5]
-  rw [Nat.card_congr g.toEquiv, Nat.card_prod, hY, hE]
-  norm_num
 
 theorem exists_mulEquiv_derivedOf_Gx {H H' : Type} [Group H] [Group H'] (e : H ≃* H') (c : H) :
     ∃ f : ↥(derivedOf (Gx c)) ≃* ↥(derivedOf (Gx (e c))),
@@ -70,7 +55,7 @@ section Cert
 
 theorem conj_pA_eq' (g : ↥P1408) : g * pA * g⁻¹ = pA := by
   have h : g * pA = pA * g := by
-    have := Subgroup.mem_center_iff.mp pA_mem_center' g
+    have := Subgroup.mem_center_iff.mp pA_mem_center g
     exact this
   rw [h, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -122,10 +107,10 @@ theorem exists_labelled_iso {H : Type} [Group H] {E : Subgroup H} (h : TwoHS.IsF
   have hΨa : Ψ₀ a = pA := by
     obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥(center ↥P1408))).mp hcentre
     have h1 := hy ⟨Ψ₀ a, hΨa_mem⟩ (fun h1 => hΨa_ne (congrArg Subtype.val h1))
-    have h2 := hy ⟨pA, pA_mem_center'⟩ (fun h1 => hpA_ne (congrArg Subtype.val h1))
+    have h2 := hy ⟨pA, pA_mem_center⟩ (fun h1 => hpA_ne (congrArg Subtype.val h1))
     exact congrArg Subtype.val (h1.trans h2.symm)
   have hΨb : IsConj pB (Ψ₀ b) := by
-    refine isConj_pB_of_natCard hP (by rw [MulEquiv.orderOf_eq, hf.orderOf_b]) ?_
+    refine isConj_pB_of_card_centralizer hP (by rw [MulEquiv.orderOf_eq, hf.orderOf_b]) ?_
     rw [show Nat.card ↥(centralizer ({Ψ₀ b} : Set ↥P1408)) = Nat.card ↥(Gx b) from
       natCard_Gx_map Ψ₀ b]
     exact hf.cent_b.card_eq
@@ -133,11 +118,11 @@ theorem exists_labelled_iso {H : Type} [Group H] {E : Subgroup H} (h : TwoHS.IsF
     refine isConj_pZ₁_of_natCard hP (by rw [MulEquiv.orderOf_eq, hf.orderOf_z₁]) ?_
     rw [show Nat.card ↥(centralizer ({Ψ₀ z₁} : Set ↥P1408)) = Nat.card ↥(Gx z₁) from
       natCard_Gx_map Ψ₀ z₁]
-    exact natCard_of_isShapeTwoTwoTimesTwoFourA5 hf.cent_z₁
+    exact Section3.card_of_isShapeTwoTwoTimesTwoFourA5 hf.cent_z₁
   obtain ⟨g, hg⟩ := isConj_iff.mp hΨb.symm
   refine ⟨Ψ₀.trans (MulAut.conj g), ?_, ?_, ?_⟩
   · simp only [MulEquiv.trans_apply, MulAut.conj_apply, hΨa]
-    rw [← (pA_mem_center'.comm g).eq]
+    rw [← (pA_mem_center.comm g).eq]
     group
   · simpa using hg
   · simp only [MulEquiv.trans_apply, MulAut.conj_apply]
@@ -163,7 +148,7 @@ theorem isConj_pZ_of_A8Dict {H : Type} [Group H] (hP : Nat.card ↥P1408 = 17740
   have hu2 : f (φ t) * f (φ t) = 1 := by rw [← map_mul, ← map_mul, ht2, map_one, map_one]
   have hu1 : f (φ t) ≠ 1 := fun h1 => ht1 (φ.injective (f.injective (by rw [h1, map_one, map_one])))
   have hc : Nat.card ↥(Subgroup.centralizer ({f (φ t)} : Set ↥(derivedOf (Gx pB)))) = 192 := by
-    rw [show f (φ t) = (φ.trans f) t from rfl, card_centralizer_eq_of_mulEquiv (φ.trans f) t]
+    rw [show f (φ t) = (φ.trans f) t from rfl, card_centralizer_equiv (φ.trans f) t]
     exact card_centralizer_A8_two_four ht
   have h1 := model_A8Label hP (f (φ t)) hu2 hu1 hc
   rw [hfx (φ t)] at h1

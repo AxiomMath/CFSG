@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Red
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,24 +30,6 @@ theorem mem_of_sq_mem_of_pow_odd {G : Type*} [Group G] {A : Subgroup G} {g : G} 
       _ = (g ^ 2) ^ (k + 1) := pow_mul g 2 (k + 1)
   rw [hgk]
   exact A.pow_mem h2 _
-
-theorem exists_fixed_of_involutive_odd {S : Type*} [Finite S] {f : S → S}
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card S)) : ∃ y, f y = y := by
-  classical
-  have : Fintype S := Fintype.ofFinite S
-  let g : Function.End S := f
-  have hg : g ^ 2 ^ 1 = 1 := by
-    funext y
-    show f (f y) = y
-    exact hf y
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) hg
-  by_contra hno
-  have h0 : Fintype.card (Function.fixedPoints g) = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun z => hno ⟨z.1, z.2⟩⟩
-  rw [h0, ← Nat.card_eq_fintype_card] at hmod
-  have h2 : 2 ∣ Nat.card S := (Nat.modEq_zero_iff_dvd).mp hmod
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
 theorem eq_one_of_central_sq {N : Type*} [Group N] {J : Subgroup N} {x : N} (hx : x ∈ J)
     (hc : ∀ c ∈ J, x * c = c * x) (hxx : x * x = 1)
@@ -75,14 +59,6 @@ theorem actCenterQuot_of_mem {N : Type*} [Group N] (J : Subgroup N) {x : N} (hx 
   rw [onCenterQuotient_apply_mk]
   simp only [MulAut.conj_apply, ← map_mul, ← map_inv]
   congr 1
-
-theorem range_conj_normal {Y : Type*} [Group Y] :
-    ((MulAut.conj : Y →* MulAut Y).range).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨g, rfl⟩ φ
-  refine ⟨φ g, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
 
 end Prelim
 
@@ -255,7 +231,7 @@ theorem eq_one_of_ker_sq {N : Type*} [Group N] {J : Subgroup N} [Group.IsPerfect
     set P : Subgroup (MulAut (↥J ⧸ Subgroup.center ↥J)) :=
       (MulAut.conj : (↥J ⧸ Subgroup.center ↥J) →* MulAut (↥J ⧸ Subgroup.center ↥J)).range
       with hP
-    have hPn : P.Normal := range_conj_normal
+    have hPn : P.Normal := mulAut_conj_range_normal
     set a := actCenterQuot J ⟨v, hvn⟩ with ha
     set b := actCenterQuot J ⟨x, hxn⟩ with hb
     set c := actCenterQuot J ⟨z, hzn⟩ with hc
@@ -416,7 +392,7 @@ theorem lift_commute {N : Type} [Group N] [Finite N] {J : Subgroup N} (hJ : IsCo
       rw [hzi]
       calc zH * (zH * y.1 * zH) * zH = (zH * zH) * y.1 * (zH * zH) := by group
         _ = y.1 := by rw [hzH2]; simp
-    obtain ⟨y, hy⟩ := LiftCommute.exists_fixed_of_involutive_odd hσ hSodd
+    obtain ⟨y, hy⟩ := exists_fixed_of_involutive hσ hSodd
     have hyc : zH * y.1 = y.1 * zH := by
       have h1 : zH * y.1 * zH⁻¹ = y.1 := congrArg (fun t : S => (t.1 : ↥Hs)) hy
       exact mul_inv_eq_iff_eq_mul.mp h1

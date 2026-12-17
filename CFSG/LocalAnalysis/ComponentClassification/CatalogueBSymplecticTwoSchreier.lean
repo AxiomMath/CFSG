@@ -10,17 +10,6 @@ namespace CFSG.ComponentClassification.CatalogueBSymplecticTwo
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial SymplecticHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem commutator_le_of_index_le_two {A : Type*} [Group A] [Finite A] {N : Subgroup A}
-    [N.Normal] (h : N.index ≤ 2) : commutator A ≤ N := by
-  have hpos : N.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (show N.index = 1 ∨ N.index = 2 by omega) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact le_top
-  · rw [← Subgroup.Normal.quotient_commutative_iff_commutator_le]
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic (A ⧸ N) := isCyclic_of_prime_card h2
-    infer_instance
-
 theorem finite_mulAut (K : Type) [Field K] [Finite K] :
     Finite (MulAut (StatedProj (StatedSp 2 K))) :=
   Finite.of_injective (fun σ : MulAut (StatedProj (StatedSp 2 K)) =>
@@ -34,7 +23,7 @@ theorem symplectic_two_schreier (K : Type) [Field K] [Finite K] :
   have h2 := (standard_outer_quotient (K := K) (r := 2) (by omega)).2.2.2.2.2
   have h1 : Subgroup.derivedSeries (MulAut (StatedProj (StatedSp 2 K))) 1 ≤ spSemilinearAutGroup 2 K := by
     rw [Subgroup.derivedSeries_one]
-    exact commutator_le_of_index_le_two hEi
+    exact OddTranspositions.PartThree.commutator_le_of_index_le_two hEi
   have h3 : Subgroup.derivedSeries (MulAut (StatedProj (StatedSp 2 K))) 3 ≤
       (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut (StatedProj (StatedSp 2 K))).range := by
     have h2' : Subgroup.derivedSeries (MulAut (StatedProj (StatedSp 2 K))) 2 ≤

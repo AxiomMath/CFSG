@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorBasic
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddOrthogonal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -73,54 +74,8 @@ variable {G : Type*} [Group G]
 
 theorem isComponentOf_of_normal_le {Y N M : Subgroup G} (hY : CFSG.Assembly.IsComponentOf Y N)
     (hNM : N ≤ M) (hN : (N.subgroupOf M).Normal) : CFSG.Assembly.IsComponentOf Y M :=
-  ⟨hY.1.trans hNM, LocalAnalysis.ComponentInitial.assembly_isSubnormal_trans hY.2.1
+  ⟨hY.1.trans hNM, Assembly.IsSubnormal.trans hY.2.1
     (CFSG.Assembly.IsSubnormal.step hNM hN (CFSG.Assembly.IsSubnormal.refl M)), hY.2.2⟩
-
-theorem mem_normalizer_commutator {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    g ∈ normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  have hmap : H.map (MulAut.conj g).toMonoidHom = H := by
-    ext x
-    rw [mem_normalizer_iff] at hg
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (hg y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-      have h := (hg (g⁻¹ * x * g)).mpr
-      have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-      rw [e] at h
-      exact h hx
-  have hcomm : ⁅H, H⁆.map (MulAut.conj g).toMonoidHom = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, hmap]
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hcomm]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hcomm] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      have h2 : g * z * g⁻¹ = g * y * g⁻¹ := hzy
-      simpa using h2
-    rwa [← this]
-
-theorem map_mem_normalizer {H' : Type*} [Group H'] (f : G →* H') {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) : f g ∈ normalizer ((K.map f : Subgroup H') : Set H') := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro y
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨g * k * g⁻¹, (hg k).mp hk, by simp⟩
-  · rintro ⟨k, hk, hky⟩
-    refine ⟨g⁻¹ * k * g, ?_, ?_⟩
-    · have h := (hg (g⁻¹ * k * g)).mpr
-      have e : g * (g⁻¹ * k * g) * g⁻¹ = k := by group
-      rw [e] at h
-      exact h hk
-    · rw [map_mul, map_mul, map_inv, hky]
-      group
 
 end Helpers
 
@@ -185,7 +140,7 @@ theorem orth_lift [Finite K] (g : similarityPairs Q) (hσ : g.val.right ^ 2 = 1)
   have hYc1 : CFSG.Assembly.IsComponentOf Y
       (orthogonalOmega Q ⊓ commutant (coordinateSemilinearMap g.val)) := by
     rw [← map_derivedLinear_fixed]
-    exact SymmetricLocal.isComponentOf_map_of_injective J hJi hYm
+    exact StandardType.E6ThreeModel.isComponentOf_map_of_injective J hJi hYm
   have hle : orthogonalOmega Q ⊓ commutant (coordinateSemilinearMap g.val) ≤
       TauCeti.QuadraticMap.orthogonalGroup Q ⊓ commutant (coordinateSemilinearMap g.val) :=
     inf_le_inf_right _ (Subgroup.commutator_le_self _)
@@ -240,7 +195,7 @@ theorem orth_lift [Finite K] (g : similarityPairs Q) (hσ : g.val.right ^ 2 = 1)
       have hc0 : c ≠ 0 := by
         rintro rfl
         have h0 := LinearMap.congr_fun hM (Pi.single ⟨0, hd⟩ 1)
-        rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+        rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.map_eq_zero_iff] at h0
         simpa using congrFun h0 ⟨0, hd⟩
       refine ⟨Units.mk0 c hc0, ?_⟩
@@ -250,7 +205,7 @@ theorem orth_lift [Finite K] (g : similarityPairs Q) (hσ : g.val.right ^ 2 = 1)
         matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) (Units.mk0 c hc0)) v from rfl,
         LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
       have := LinearMap.congr_fun hM v
-      rw [LinearEquiv.coe_coe] at this
+      rw [LinearEquiv.coe_toLinearMap] at this
       exact (this.trans (by simp)).symm
     have htP1 : π tm ≠ 1 := by
       intro h
@@ -287,7 +242,7 @@ theorem orth_lift [Finite K] (g : similarityPairs Q) (hσ : g.val.right ^ 2 = 1)
       intro z
       rw [mem_comap, mem_comap, map_mul, map_mul, map_inv]
       exact hN (π z)
-    exact map_mem_normalizer J (mem_normalizer_commutator hN')
+    exact UnbalancedLayer.map_mem_normalizer J (mem_normalizer_commutator_self hN')
 
 end Lift
 

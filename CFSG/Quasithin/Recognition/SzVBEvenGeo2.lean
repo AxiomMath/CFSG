@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBEvenCrit
 public import CFSG.Quasithin.Recognition.SzVBEvenType0
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -115,24 +116,6 @@ private theorem le_normalizer_iSup_Vv_nbrs (hC : GeoCtx G₀ G₁ G₂ T V z) :
   intro g hg
   exact F7.mem_normalizer_of_conj_le (key g hg) (key g⁻¹ (G₁.inv_mem hg))
 
-private theorem mem_or_mul_inv_mem_of_relIndex_le_two {Q Y : Subgroup G}
-    (h : Q.relIndex Y ≤ 2) {v y : G} (hv : v ∈ Y) (hvQ : v ∉ Q) (hy : y ∈ Y) :
-    y ∈ Q ∨ y * v⁻¹ ∈ Q := by
-  have hpos : 0 < Q.relIndex Y :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card (H := Q) (K := Y)) Nat.card_pos
-  have hdvd : Q.relIndex Y ∣ 2 := by
-    rcases (show Q.relIndex Y = 1 ∨ Q.relIndex Y = 2 by omega) with h1 | h2
-    · rw [h1]
-      exact one_dvd _
-    · rw [h2]
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_dvd_two_iff.mp hdvd
-  have hva : v * a ∈ Q := (ha v hv).resolve_right hvQ
-  rcases ha y hy with hya | hyQ
-  · right
-    have e : y * a * (v * a)⁻¹ = y * v⁻¹ := by group
-    simpa only [e] using Q.mul_mem hya (Q.inv_mem hva)
-  · exact Or.inl hyQ
-
 section Geo2
 
 variable (hC : GeoCtx G₀ G₁ G₂ T V z) (hev : Even (critDist G₀ G₁ G₂ V))
@@ -203,7 +186,7 @@ theorem exists_nbr_not_le_pCoreOf_u :
   have hVQ : ¬ V ≤ pCoreOf 2 (stab (p b)) := by
     rw [← ballStab_one_eq_pCoreOf hC (p b)]
     exact hcrit
-  obtain ⟨v₀, hv₀V, hv₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hVQ
+  obtain ⟨v₀, hv₀V, hv₀Q⟩ := not_le_iff_exists_mem_notMem.mp hVQ
   have hVstab : V ≤ stab (p b) := by
     have h := Vv_le_stab_of_dist_le hC (x := γ₀ G₀ G₁ G₂) (y := p b) vtype_γ₀ hd0b.le
     rwa [hVγ₀] at h
@@ -254,7 +237,7 @@ theorem exists_nbr_not_le_pCoreOf_u :
     exact conjClosure_le fun h hh v hv =>
       G₂.mul_mem (G₂.mul_mem hh (hC.klein.V_le hv)) (G₂.inv_mem hh)
   have hWp : IsPGroup 2 (Vv V (γ₁ G₀ G₁ G₂)) :=
-    F7.isPGroup_of_isElemAbelian (isElemAbelian_Vv_of_vtype hC hvt1 hb)
+    G92.isPGroup_two_of_elem (isElemAbelian_Vv_of_vtype hC hvt1 hb)
   have hWo : Vv V (γ₁ G₀ G₁ G₂) ≤ pCoreOf 2 G₀ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hWG₂.trans h₂) hG₀W hWp
   rw [hC.hyp.o2_trivial] at hWo

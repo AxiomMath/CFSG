@@ -53,25 +53,10 @@ theorem xbar_mem_lFamily (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X �
     modO2Image L X ∈
       lFamily (((T ⊓ L).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) := by
   have hLsyl : IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
   have hX' : X ∈ lFamily (T ⊓ L) :=
     cComp_mem_of_le (show X ∈ cComp (X ⊔ T) from hX) le_sup_left (sup_le_sup_left inf_le_left X)
   exact modO2Image_mem_lFamily hLsyl hXL hX'
-
-omit [Finite G] in
-theorem le_sup_of_xbar_le {X₁ X₂ : Subgroup G} (hX₁ : X₁ ≤ L)
-    (hle : modO2Image L X₁ ≤ modO2Image L X₂) : X₁ ≤ X₂ ⊔ pCoreOf 2 L := by
-  intro x hx
-  obtain ⟨y, hy, hyx⟩ := hle ⟨⟨x, hX₁ hx⟩, hx, rfl⟩
-  have h1 : y⁻¹ * ⟨x, hX₁ hx⟩ ∈ CFSG.pCore 2 ↥L := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
-    exact hyx
-  have h2 : ((y⁻¹ * ⟨x, hX₁ hx⟩ : ↥L) : G) ∈ pCoreOf 2 L :=
-    (C1Pack.coe_mem_pCoreOf_iff L _).mpr h1
-  have e : x = (y : G) * ((y⁻¹ * ⟨x, hX₁ hx⟩ : ↥L) : G) := by simp
-  rw [e]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hy))
-    (Subgroup.mem_sup_right h2)
 
 theorem perfectCore_sup_eq (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFamily T)
     (hXL : X ≤ L) : perfectCore (X ⊔ pCoreOf 2 L) = X := by

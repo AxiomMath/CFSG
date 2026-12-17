@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigSpB
 public import CFSG.Assembly.Dichotomy
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -117,7 +119,7 @@ theorem involutionGraph_preconnected_of_quot (hK : K ∈ kStarComponents N) {S :
     obtain ⟨F, -, hF, hxF⟩ := exists_isKleinFour_mem hrank (mem_top _) (ρ t₁).2
     obtain ⟨x', hx'F, hx'z⟩ := exists_not_mem_zpowers_of_isKleinFour hF hxF
     have hx'1 : x' ≠ 1 := fun h => hx'z (h ▸ one_mem _)
-    have hx'2 : orderOf x' = 2 := orderOf_eq_two_of_isKleinFour hF hx'F hx'1
+    have hx'2 : orderOf x' = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hx'F hx'1
     obtain ⟨t', ht'⟩ := hlift ⟨x', hx'2⟩
     have hA : ∀ t : {y : ↥Y // orderOf y = 2}, ρ t = ρ t₁ →
         (CFSG.Assembly.involutionGraph (coreQuot K)).Adj (ρ t) (ρ t') := by
@@ -177,8 +179,8 @@ theorem involutionGraph_preconnected_of_quot (hK : K ∈ kStarComponents N) {S :
 theorem even_card_coreQuot {K' V B : Subgroup G} (hP : SigPair N K K' V B) :
     Even (Nat.card (coreQuot K')) := by
   obtain ⟨-, -, -, hV, hVK', -⟩ := hP
-  obtain ⟨v, hv, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
-  have hv2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_isKleinFour hV
+  have hv2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have h := Sig.orderOf_mk_eq_two (K := K') (y := ⟨v, hVK' hv⟩)
     (by rw [Subgroup.orderOf_mk]; exact hv2)
   have hdvd := orderOf_dvd_natCard (QuotientGroup.mk' (pPrimeCore 2 ↥K') (⟨v, hVK' hv⟩ : ↥K'))

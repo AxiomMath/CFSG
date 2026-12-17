@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthMinusTorus
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Arith
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem minusLeviBlock_inl_of_504 {f : ℕ} (hK : Nat.card K = 2 ^ f) (l : Fin s
     Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range) = 504 at h504
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq)
+    (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq)
   rw [card_range_toGL_quotient_center (by omega)] at h504
   obtain ⟨h1, h8⟩ := (ordA_eq_504_iff hK).1 h504
   exact ⟨by omega, h8⟩
@@ -70,7 +71,7 @@ theorem minus_card_eq_eight_and_four_le (hd : OrthCuts r d)
       Nat.card (↥(orthLeviBlock K r d b c j₂) ⧸
         Subgroup.center ↥(orthLeviBlock K r d b c j₂)) = 504) :
     Nat.card K = 8 ∧ 4 ≤ r := by
-  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (K := K)
+  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (F := K)
   rcases j₁ with l | u
   · rcases j₂ with l' | u'
     · obtain ⟨e₁, e₈⟩ := minusLeviBlock_inl_of_504 hK l h₁.1 h₁.2

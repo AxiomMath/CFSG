@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Coexi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3CoexistTail
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.RowBC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
 
 public section
 
@@ -29,12 +30,12 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
 theorem fi23Claim612E_of_star (h : Fi23Claim612EStarHered) : Fi23Claim612EHered :=
   fun H _ _ hH N L K t u hN hidx hkp hcov hglob hfi hT _ hS =>
     h H hH N L K t u hN hidx hkp hcov hglob (fiInBase_iff.1 hfi).1 hT
-      (maximal_of_stdBare (Hyp.inL_of_solStd hglob.standardL) hglob.standardL.stdBare) hS
+      (maximal_of_stdBare (SolStd.inL hglob.standardL) hglob.standardL.stdBare) hS
 
 theorem fi23ClaimMax_of_star (h : Fi23Claim612EStarHered) : Fi23ClaimMaxHered :=
   fun H _ _ hH N L K t u hN hidx hkp hcov hglob hfi hT _ _ hS =>
     h H hH N L K t u hN hidx hkp hcov hglob hfi hT
-      (maximal_of_stdBare (Hyp.inL_of_solStd hglob.standardL) hglob.standardL.stdBare) hS
+      (maximal_of_stdBare (SolStd.inL hglob.standardL) hglob.standardL.stdBare) hS
 
 section Certificates
 

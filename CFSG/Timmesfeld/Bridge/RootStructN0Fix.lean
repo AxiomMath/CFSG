@@ -2,6 +2,11 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Torus
 public import CFSG.Timmesfeld.Bridge.RootStructWTIFrattini
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -111,7 +116,7 @@ theorem existsUnique_conj_mem_rootSet_of_line (h : Hyp G D) (hc : RootClosure D)
   have hgA : (rootGroup D d).map (MulAut.conj g).toMonoidHom = rootGroup D d := by
     rw [← rootGroup_conj hclass, rootGroup_eq_of_mem hgd]
   have hgLm : (rootGroup D d ⊔ rootGroup D a).map (MulAut.conj g).toMonoidHom =
-      rootGroup D d ⊔ rootGroup D a := map_conj_eq_of_forall hgL
+      rootGroup D d ⊔ rootGroup D a := map_conj_eq_of_forall_conj hgL
   have hfix : ∀ {t : G}, t ∈ D → g * t * g⁻¹ ∈ rootSet D t →
       (rootGroup D t).map (MulAut.conj g).toMonoidHom = rootGroup D t := fun ht hgt => by
     rw [← rootGroup_conj hclass, rootGroup_eq_of_mem hgt]
@@ -169,11 +174,11 @@ theorem existsUnique_conj_mem_rootSet_of_line (h : Hyp G D) (hc : RootClosure D)
       have hminv : (rootGroup D t').map (MulAut.conj m⁻¹).toMonoidHom = rootGroup D t := by
         rw [← hmt₀]
         exact map_conj_inv_map_conj_eq m _
-      rw [show m⁻¹ * (g * m * g⁻¹) = m⁻¹ * g * m * g⁻¹ by group, map_conj_mul_eq_map_map,
-        hginv, map_conj_mul_eq_map_map, hmt₀, map_conj_mul_eq_map_map, hgt'₀, hminv]
+      rw [show m⁻¹ * (g * m * g⁻¹) = m⁻¹ * g * m * g⁻¹ by group, LieType.Chevalley.map_conj_mul,
+        hginv, LieType.Chevalley.map_conj_mul, hmt₀, LieType.Chevalley.map_conj_mul, hgt'₀, hminv]
     have hztT : m⁻¹ * (g * m * g⁻¹) * t * (m⁻¹ * (g * m * g⁻¹))⁻¹ ∈ rootSet D t := by
       refine mem_rootSet_of_mem_rootGroup hclass ht (conj_mem_of_isClass hclass _ ht) ?_
-      exact conj_mem_of_map_conj_eq hzt₀ (rootSet_subset_rootGroup D t (mem_rootSet_self ht))
+      exact LargeExtraspecial.S11.conj_mem_of_map_eq hzt₀ (rootSet_subset_rootGroup D t (mem_rootSet_self ht))
     have hzA : m⁻¹ * (g * m * g⁻¹) ∈ rootGroup D d :=
       mem_rootGroup_of_conj_mem_rootSet h hc hs hconn hAll hd ha hda hdaD haT he hde hdeD heL
         hzN ht htL htT hztT
@@ -196,7 +201,7 @@ theorem existsUnique_conj_mem_rootSet_of_line (h : Hyp G D) (hc : RootClosure D)
         show m * (m * β.1) = β.1
         rw [← mul_assoc, hm2, one_mul]
     have hgdA : ∀ β ∈ rootGroup D d, g * β * g⁻¹ ∈ rootGroup D d := fun β hβ =>
-      conj_mem_of_map_conj_eq hgA hβ
+      LargeExtraspecial.S11.conj_mem_of_map_eq hgA hβ
     obtain ⟨w, hwS, hw⟩ := exists_fixed_of_prime (S := S) (f := fun v => g * v * g⁻¹)
       (p := orderOf g)
       (fun v hv => by
@@ -208,7 +213,7 @@ theorem existsUnique_conj_mem_rootSet_of_line (h : Hyp G D) (hc : RootClosure D)
         rw [e']
         exact Subgroup.mul_mem _ hzA (hgdA _ hv))
       (fun v _ => by
-        rw [conj_iterate, pow_orderOf_eq_one, one_mul, inv_one, mul_one])
+        rw [iterate_conj, pow_orderOf_eq_one, one_mul, inv_one, mul_one])
       (by rwa [hScard])
     have hwA : m * w ∈ rootGroup D d := hwS
     have hwN : w ∈ rootGroup D d ⊔ rootGroup D e := by

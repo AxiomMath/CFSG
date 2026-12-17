@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem pCoreOf_eq_self_of_isPGroup {K : Subgroup G} (hK : IsPGroup 2 ↥K) :
-    pCoreOf 2 K = K := by
-  show (pCore 2 ↥K).map K.subtype = K
-  apply le_antisymm (Subgroup.map_subtype_le _)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥K) ≤ pCore 2 ↥K :=
-    le_sSup ⟨Subgroup.normal_top, hK.of_equiv Subgroup.topEquiv.symm⟩
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
-
 private theorem commutator_mem_of_sq_mem {s : Setting3 G L} {e : Setting3.Ext s}
     (_hH : F33Hyp s e) {K : Subgroup G} (hKle : K ≤ e4Y s)
     (hKnorm : ∀ k ∈ e4Y s, ∀ q ∈ K, k * q * k⁻¹ ∈ K)
@@ -123,6 +113,6 @@ theorem y56_C4_eq (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     have hcomm : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
     rw [hcomm]
     exact (e4Y c.s).mul_mem ha hb'
-  rw [pCoreOf_eq_self_of_isPGroup ((y56_Y_isPGroup c hH).to_le hKle)]
+  rw [ASVolI.burnsideF4gG2TwoInv_pCoreOf_eq_self ((y56_Y_isPGroup c hH).to_le hKle)]
 
 end CFSG.OddStandard.HigherRank.YamadaG23

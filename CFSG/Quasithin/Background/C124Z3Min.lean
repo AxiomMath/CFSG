@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C124Z3Basic
 public import CFSG.Quasithin.Background.C126A5Core2
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 set_option linter.unusedSectionVars false
 
@@ -76,12 +77,12 @@ theorem isSolvable_Y : Group.IsSolvable ↥Y := by
     isSolvable_of_isPGroup_two ((pCoreOf_isPGroup 2 X).to_le inf_le_right)
   have h3 : Group.IsSolvable ↥(Subgroup.zpowers x) := inferInstance
   rw [s.Y_eq_sup hxY hx3]
-  exact A3.isSolvable_sup_of_le_normalizer hN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
 
 theorem isSolvable_P₁ : Group.IsSolvable ↥(Y ⊔ R₁ X R) := by
   have h1 := s.isSolvable_Y
   have h2 := isSolvable_of_isPGroup_two s.R₁_pGroup
-  exact A3.isSolvable_sup_of_le_normalizer s.R₁_le_normalizer
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer s.R₁_le_normalizer
 
 theorem charTwo_P₁ : CharTwo (Y ⊔ R₁ X R) :=
   charTwo_of_pCore_le s.charTwo (s.Q_le_R₁.trans le_sup_right) s.P₁_le
@@ -89,7 +90,7 @@ theorem charTwo_P₁ : CharTwo (Y ⊔ R₁ X R) :=
 theorem twoResidual_P₁ : twoResidual (Y ⊔ R₁ X R) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left s.P₁_le_normalizer
     (isTwoQuotient_of_sup_eq s.R₁_pGroup s.P₁_le_normalizer (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₁ X R)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ R₁ X R)
   rwa [s.Y_res] at this
 
 theorem pRank_le_two_P₁ :

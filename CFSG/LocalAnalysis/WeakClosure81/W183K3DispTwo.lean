@@ -62,7 +62,7 @@ theorem w183k3_disp_two
   have hneΓ : (Ctx188.packFamilyU D V H i M).Nonempty :=
     ⟨M.img (vInH V H g), ⟨g, hgam, rfl⟩⟩
   have hall' : ∀ A ∈ Ctx188.packFamilyU D V H i M, 2 ≤ mRank A :=
-    fun A hA => w183k3_two_le_mRank_of_mem x M hbig hA
+    fun A hA => w183fourbig_two_le_mRank_of_mem x M hbig hA
   obtain ⟨ED, hED⟩ := x.br2ED M
   unfold Shape54 at hsh
   rw [hOK] at hsh

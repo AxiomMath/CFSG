@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.Torus5
 public import CFSG.GH74.GLS.LU.Local.Torus4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,21 +13,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.GH74.GLS CFSG.GH
 open scoped Pointwise MatrixGroups
 
 namespace CFSG.GH74.GLS.LU.Local
-
-theorem exists_conj_le_sylow_sub {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
-    {H : Subgroup G} (hPH : (P : Subgroup G) ≤ H) {Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup p Q) :
-    ∃ c ∈ H, ∀ q ∈ Q, c * q * c⁻¹ ∈ (P : Subgroup G) := by
-  classical
-  have hp : IsPGroup p (Q.subgroupOf H) := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQH).symm
-  obtain ⟨T, hT⟩ := hp.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H T (P.subtype hPH)
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have hqT : (⟨q, hQH hq⟩ : H) ∈ (T : Subgroup H) := hT (Subgroup.mem_subgroupOf.mpr hq)
-  have hmem : MulAut.conj c (⟨q, hQH hq⟩ : H) ∈ ((c • T : Sylow p H) : Subgroup H) := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hqT
-  rw [hc, Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hmem
-  simpa using hmem
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Sylow 2 G} {K₁ K₂ : Subgroup G} {t u : G}
   {p f : ℕ} {ε : ℤ}
@@ -40,7 +28,7 @@ theorem cyclic_of_embed {q : ℕ} (hc : LUComps G q z K₁ K₂) [IsCyclic ↥(A
   obtain ⟨F, hF, hFin, hFq, -⟩ := id hsl
   obtain ⟨e⟩ := exists_mulEquiv_SL2 hsl F hFq
   have hodd : Odd (Nat.card F) := by rw [hFq]; exact hq
-  have hh2 := two_ne_zero_of_odd_card hodd
+  have hh2 := two_ne_zero_of_odd_card' hodd
   subst hy
   have hab := cent_abelian hc hK ha hk hnc
   let ψ : Γ →* SL(2, F) := e.symm.toMonoidHom.comp (φ.codRestrict K hφK)
@@ -89,12 +77,12 @@ theorem cyclic_two_subgroup (X : LUCtx G p f z S K₁ K₂ t u ε) {x : G} {r : 
   obtain ⟨c, hcC, hcS⟩ := exists_conj_le_sylow_sub S hs.S_le_Cz hQC hQp
   obtain ⟨a, ha, k, hk, hxak, -⟩ := hx.dec
   have hca : c * a * c⁻¹ ∈ A0 z :=
-    (mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf hcC) a).mp ha
+    (mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcC) a).mp ha
   have hcx_dec : c * x * c⁻¹ = (c * a * c⁻¹) * (c * k * c⁻¹) := by rw [hxak]; group
   have hφS : ∀ γ, c * φ γ * c⁻¹ ∈ (S : Subgroup G) := fun γ => hcS _ ⟨γ, rfl⟩
   let φ' : Γ →* G := (MulAut.conj c).toMonoidHom.comp φ
   have hφ' : Function.Injective φ' := (MulAut.conj c).injective.comp hφ
-  have hφ'x : ∀ γ, φ' γ * (c * x * c⁻¹) = (c * x * c⁻¹) * φ' γ := fun γ => conj_comm_conj (hφx γ)
+  have hφ'x : ∀ γ, φ' γ * (c * x * c⁻¹) = (c * x * c⁻¹) * φ' γ := fun γ => RankThree.PartTwo.Sec21.FF81.conj_commute (hφx γ)
   have key : ∀ Kj : Subgroup G, (Kj = K₁ ∨ Kj = K₂) → (∀ y ∈ K₂, c * y * c⁻¹ ∈ Kj) →
       (∀ γ, c * φ γ * c⁻¹ ∈ Kj) → IsCyclic Γ := by
     intro Kj hKj hfwd hmem
@@ -110,11 +98,11 @@ theorem cyclic_two_subgroup (X : LUCtx G p f z S K₁ K₂ t u ε) {x : G} {r : 
     have h3 := mul_right_cancel h2
     exact mul_left_cancel h3
   rcases hc.perm hcC with ⟨e1, e2⟩ | ⟨e1, e2⟩
-  · refine key K₂ (Or.inr rfl) (fun y hy => LUComps.mem_of_map e2 hy) (fun γ => ?_)
+  · refine key K₂ (Or.inr rfl) (fun y hy => mem_of_map e2 hy) (fun γ => ?_)
     have hq'K : ∀ k' ∈ K₁, (c * φ γ * c⁻¹) * k' = k' * (c * φ γ * c⁻¹) := fun k' hk' =>
       conj_comm_of (hφK γ _ (mem_of_map_inv e1 hk'))
     exact cs₁ hc hs (hφS γ) hq'K
-  · refine key K₁ (Or.inl rfl) (fun y hy => LUComps.mem_of_map e2 hy) (fun γ => ?_)
+  · refine key K₁ (Or.inl rfl) (fun y hy => mem_of_map e2 hy) (fun γ => ?_)
     have hq'K : ∀ k' ∈ K₂, (c * φ γ * c⁻¹) * k' = k' * (c * φ γ * c⁻¹) := fun k' hk' =>
       conj_comm_of (hφK γ _ (mem_of_map_inv e1 hk'))
     exact cs₂ hc hs (hφS γ) hq'K

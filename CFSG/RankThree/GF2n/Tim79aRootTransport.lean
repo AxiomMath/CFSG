@@ -20,7 +20,7 @@ private theorem pCoreOf_map_of_bijective (Φ : S →* K) (hΦ : Function.Bijecti
   have he : (MulEquiv.ofBijective Φ hΦ).toMonoidHom = Φ := MonoidHom.ext fun _ => rfl
   rwa [he] at h
 
-private theorem pCoreOf_normalizer_map_of_bijective (Φ : S →* K) (hΦ : Function.Bijective Φ)
+public theorem pCoreOf_normalizer_map_of_bijective (Φ : S →* K) (hΦ : Function.Bijective Φ)
     (T : Subgroup S) :
     pCoreOf 2 (Subgroup.normalizer ((T.map Φ : Subgroup K) : Set K)) =
       (pCoreOf 2 (Subgroup.normalizer (T : Set S))).map Φ := by
@@ -92,7 +92,7 @@ theorem rootS1Model_map_of_bijective (Φ : S →* K) (hΦ : Function.Bijective �
     (h : RootS1Model S T) : RootS1Model K (T.map Φ) := by
   intro g hg a ha ha1
   obtain ⟨g', rfl⟩ := hΦ.2 g
-  rw [ModelRank.conjSub_map] at hg ha
+  rw [CaseH.conjSub_map] at hg ha
   obtain ⟨a', ha', rfl⟩ := ha
   have hS := h g' (fun hc => hg (by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitSmall
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2KFactsF
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.BenderTransv
 public import CFSG.RankThree.GF2n.QTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -106,7 +108,7 @@ private theorem w16l_centralInSylow_of_card_two {X : Type} [Group X] [Finite X]
         have hone : p⁻¹ * (p * s * p⁻¹) * p = 1 := by rw [h]; group
         exact hs1 (hconj.symm.trans hone)
       have heq : p * s * p⁻¹ = s :=
-        CFSG.RankThree.GF2n.eq_of_mem_of_card_eq_two hB2 hmem hs hne hs1
+        eq_of_card_two hB2 hmem hs hne hs1
       have hps : p * s = s * p := by
         calc p * s = (p * s * p⁻¹) * p := by group
           _ = s * p := by rw [heq]
@@ -122,7 +124,7 @@ theorem w16l_hat_shape {X : Type} [Group X] [Finite X] {B P : Subgroup X} {n : �
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZo : Odd (Nat.card (Subgroup.center X)) :=
-    odd_card_center_of_pCore_eq_bot hc.pCore_eq_bot
+    GroupTheory.odd_card_center_of_pCore hc.pCore_eq_bot
   have hn1 : 1 ≤ n := by
     by_contra h
     have hn0 : n = 0 := by omega
@@ -245,7 +247,7 @@ theorem w16l_hat_shape {X : Type} [Group X] [Finite X] {B P : Subgroup X} {n : �
             refine (w16l_false_of_borel_sp (m := 2) (n := n') hngt hB2 hc.pCore_eq_bot
               hc.le hc.isPGroup hc.index_odd hc.normalizer_le ?_).elim
             intro t ht ht1
-            rw [CFSG.RankThree.GF2n.eq_of_mem_of_card_eq_two hB2 ht hs ht1 hs1]
+            rw [eq_of_card_two hB2 ht hs ht1 hs1]
             exact htr
           · have hn'eq : n' = 1 := by omega
             have hSp2 : IsSpGp (X ⧸ Subgroup.center X) 2 1 := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Algebra.Ring.GeomSum
 
 public section
 

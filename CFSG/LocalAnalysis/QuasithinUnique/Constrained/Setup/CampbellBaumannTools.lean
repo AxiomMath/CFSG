@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -11,22 +13,6 @@ open Subgroup CFSG CFSG.Quasithin CFSG.Quasithin.BlueprintB2
 
 section Iso
 
-theorem pRank_set_subset {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p r : ℕ)
-    (h : ∃ A : Subgroup X, IsElementaryAbelian p A ∧ Nat.card A = p ^ r) :
-    ∃ A : Subgroup Y, IsElementaryAbelian p A ∧ Nat.card A = p ^ r := by
-  obtain ⟨A, hA, hc⟩ := h
-  exact ⟨A.map e.toMonoidHom, isElementaryAbelian_map hA e.toMonoidHom,
-    by rw [Subgroup.card_map_of_injective e.injective, hc]⟩
-
-theorem pRank_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :
-    pRank p X = pRank p Y := CFSG.pRank_congr_of_mulEquiv e p
-
-theorem mem_elemThompsonFamily_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ)
-    {A : Subgroup X} (hA : A ∈ elemThompsonFamily X p) :
-    A.map e.toMonoidHom ∈ elemThompsonFamily Y p :=
-  ⟨isElementaryAbelian_map hA.1 e.toMonoidHom, by
-    rw [Subgroup.card_map_of_injective e.injective, hA.2, pRank_eq_of_mulEquiv e p]⟩
-
 theorem elemThompsonCenterTorsion_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
     [Finite Y] (e : X ≃* Y) (p : ℕ) [Fact p.Prime] :
     (elemThompsonCenterTorsion X p).map e.toMonoidHom = elemThompsonCenterTorsion Y p := by
@@ -35,11 +21,11 @@ theorem elemThompsonCenterTorsion_map_mulEquiv {X Y : Type*} [Group X] [Group Y]
   rw [Subgroup.mem_map_equiv, Subgroup.mem_sInf, Subgroup.mem_sInf]
   constructor
   · intro h B hB
-    obtain ⟨b, hb, hby⟩ := h _ (mem_elemThompsonFamily_map e.symm p hB)
+    obtain ⟨b, hb, hby⟩ := h _ (mem_elemThompsonFamily_map_mulEquiv e.symm p hB)
     have : b = y := e.symm.injective hby
     rwa [← this]
   · intro h A hA
-    obtain ⟨a, ha, hay⟩ := h _ (mem_elemThompsonFamily_map e p hA)
+    obtain ⟨a, ha, hay⟩ := h _ (mem_elemThompsonFamily_map_mulEquiv e p hA)
     have : e.symm y = a := by rw [← hay]; exact e.symm_apply_apply a
     rwa [this]
 
@@ -104,13 +90,6 @@ theorem centralizer_iSup_eq_iInf {ι : Type*} (X : ι → Subgroup G) :
 
 variable [Finite G]
 
-theorem relIndex_ne_zero_of_finite (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h, zero_mul] at h1
-  have : 0 < Nat.card K := Nat.card_pos
-  omega
-
 theorem saturation_index (N : Subgroup G) {n : ℕ} (X : Fin n → Subgroup G) (L : Subgroup G)
     (hL : L ≤ ⨆ i, X i)
     (hge : ∏ i, (N ⊓ Subgroup.centralizer (X i : Set G)).relIndex N ≤
@@ -129,7 +108,7 @@ theorem saturation_index (N : Subgroup G) {n : ℕ} (X : Fin n → Subgroup G) (
     have := relIndex_iInf_le_prod N (fun i => Subgroup.centralizer (X i : Set G)) Finset.univ
     simpa using this
   simp only [Subgroup.inf_relIndex_left] at hge ⊢
-  have hnz : (Subgroup.centralizer (I : Set G)).relIndex N ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hnz : (Subgroup.centralizer (I : Set G)).relIndex N ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hdvd : (Subgroup.centralizer (L : Set G)).relIndex N ∣
       (Subgroup.centralizer (I : Set G)).relIndex N := Subgroup.relIndex_dvd_of_le_left N hCI
   have hle1 : (Subgroup.centralizer (L : Set G)).relIndex N ≤
@@ -145,7 +124,7 @@ theorem saturation_index (N : Subgroup G) {n : ℕ} (X : Fin n → Subgroup G) (
     (N ⊓ Subgroup.centralizer (L : Set G)) N hHK inf_le_left
   simp only [Subgroup.inf_relIndex_left] at hmul
   rw [← heq1] at hmul
-  have hpos : (Subgroup.centralizer (L : Set G)).relIndex N ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hpos : (Subgroup.centralizer (L : Set G)).relIndex N ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have h1 : (N ⊓ Subgroup.centralizer (I : Set G)).relIndex
       (N ⊓ Subgroup.centralizer (L : Set G)) = 1 := by
     have : (N ⊓ Subgroup.centralizer (I : Set G)).relIndex
@@ -181,7 +160,7 @@ theorem relIndex_inf_le_of_le {V W : Subgroup G} (hVW : V ≤ W) (H : Subgroup G
   have h2 : (W ⊓ H).relIndex W = H.relIndex W := by
     rw [inf_comm]; exact Subgroup.inf_relIndex_right H W
   rw [h1, h2]
-  exact Subgroup.relIndex_le_of_le_right hVW (relIndex_ne_zero_of_finite _ _)
+  exact Subgroup.relIndex_le_of_le_right hVW (relIndex_ne_zero_of_finite' _ _)
 
 end Index
 

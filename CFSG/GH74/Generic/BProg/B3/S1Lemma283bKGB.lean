@@ -199,7 +199,7 @@ theorem s1_lemma283b_of_pair_table (hT : KG531Table) (hB : KG531BPair)
     ghList_of_quasisimple hc.hyp.simple hc.hyp.nonab hc.hyp.kgh ha hMc.1
   have hMO : pPrimeCore 2 ↥(PumpCalc.bar a J) = ⊥ := by
     have h := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal 2 hMc.2
-    rw [CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot] at h
+    rw [Uniqueness.pPrimeCore_quotient_pPrimeCore] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ (PumpCalc.bar a J).subtype_injective).1
       (le_bot_iff.1 h)
   have htM : barMk ↥(centralizer ({a} : Set G)) ⟨x * a, hxaY⟩ ∈ PumpCalc.bar a J :=

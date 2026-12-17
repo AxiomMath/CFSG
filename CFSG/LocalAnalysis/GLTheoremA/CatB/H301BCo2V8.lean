@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co2I301.Spec
-public import Certificates.Certificate101707
+import Certificates.Kernel.Co2I301.RowProof
+public import Certificates.Data.Co2RowChk
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -68,10 +70,6 @@ theorem conjEnd_qVec_cols {g : locC} {arr cols : Array ℕ}
       Subtype.ext (Subtype.ext (eq_of_eqA hrep (rep_compA hp rep_z) h))
     rw [he, qπ_mul, qπ_zQc, add_zero]
 
-private theorem getD_zero_eq (cols : Array ℕ) (i : ℕ) : cols[i]?.getD 0 = cols[i]! := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?]
-  rfl
-
 @[expose] def v8ColsMat (cols : Array ℕ) : Matrix (Fin 8) (Fin 8) (ZMod 2) :=
   Matrix.of fun j k => toVecD 8 (cols[(k : ℕ)]?.getD 0) j
 
@@ -104,7 +102,7 @@ theorem conjEnd_vecMulN_of_check {g : locC} {arr cols : Array ℕ}
   intro l
   have h := allLt_spec hall l.2
   rw [Bool.and_eq_true] at h
-  rw [getD_zero_eq]
+  rw [getD_eq_get!]
   exact conjEnd_qVec_cols hg (rep_inv_of_isInvA hg hinv) l.2 h.2
 
 theorem conjEnd_vecMulN_of_conjColsOK {g : locC} {arr cols : Array ℕ}
@@ -127,7 +125,7 @@ theorem v8_irreducible (c₁ c₂ c₃ : locC)
     (hW₂ : ∀ w ∈ W, conjEnd (Q := locQ.subgroupOf locC) c₂ w ∈ W)
     (hW₃ : ∀ w ∈ W, conjEnd (Q := locQ.subgroupOf locC) c₃ w ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
-  have h := Certificates.certificate101707
+  have h := CertificateChecks.KernelCo2I301.row_check
   simp only [co2RowCheck, v8Check, Bool.and_eq_true] at h
   obtain ⟨-, ⟨⟨⟨hA, hB⟩, hC⟩, hD⟩⟩ := h
   have e₁ := conjEnd_vecMulN_of_conjColsOK (g := c₁) h₁ hA

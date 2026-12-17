@@ -35,7 +35,7 @@ theorem le_pPrimeCoreOf_centralizer (hbot : ∃ B, IsHyperplane A B ∧ LB B = �
     (pPrimeCoreOf_le 3 _).trans (centralizer_le_normalizer_pPrimeCoreOf hB.1)
   have hK : OB ⊓ Subgroup.centralizer (A : Set G) ≤ OA := by
     refine le_pPrimeCoreOf inf_le_right ?_ ?_
-    · exact CFSG.RankThree.PartTwo.Late.le_normalizer_inf
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
         (centralizer_le_normalizer_pPrimeCoreOf hB.1) Subgroup.le_normalizer
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 3 _)
@@ -61,7 +61,7 @@ theorem pPrimeCoreOf_centralizer_inf_mem_scriptQ (hA : IsMulCommutative A) {Y : 
     have h3 := h.trans (Subgroup.card_dvd_of_le inf_le_left)
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
       (coprime_card_pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))) h3
-  · exact CFSG.RankThree.PartTwo.Late.le_normalizer_inf
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (hAC.trans (le_normalizer_pPrimeCoreOf 3 _)) hY
   · exact inf_le_left.trans (inf_le_left.trans (le_sup_right.trans le_sup_left))
 
@@ -110,7 +110,7 @@ theorem rank3II_14_5 (hA : CFSG.RankThree.PartTwo.Late.IsE27 A) (hnat : IsNatura
     have h0 : ⁅Q, A⁆ ∈ scriptQZero A LB := ⟨mem_scriptQ_of_le hQ.1 hcommQ hAcomm, hidem.symm⟩
     have hQA : Q ⊓ Subgroup.centralizer (A : Set G) ∈ scriptQ A LB :=
       mem_scriptQ_of_le hQ.1 inf_le_left
-        (CFSG.RankThree.PartTwo.Late.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer))
     rw [hfac]
     exact sup_le_sup (le_deltaZero h0 (hcommQ.trans hQ.2))
       (le_inf (le_pPrimeCoreOf_centralizer hbot hQA inf_le_right) (inf_le_left.trans hQ.2))

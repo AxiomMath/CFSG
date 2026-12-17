@@ -32,7 +32,7 @@ theorem root_eq : rootRows3D () = unpackR 24 RR := by
 theorem kT' : KD.T.length = 3 ∧ ∀ i < 3, eqK (getL 0 KD.T i) (trK 24 (powWK RR i)) = true := by
   have h := kT
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs1 : colsOf (powList (rootRows3D ()) 3) = (KD.T.map (unpackR 24)).toArray := by
   obtain ⟨hl, hall⟩ := kT'
@@ -50,7 +50,7 @@ theorem kNF {i : Nat} (hi : i < 8) : memK XB (base.getD i 0) = true ∧
     (KD.CNs.getD i []).length = 9 ∧ (KD.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 

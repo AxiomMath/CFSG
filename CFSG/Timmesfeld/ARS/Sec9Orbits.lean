@@ -183,11 +183,11 @@ theorem exists_mem_orbit_mem_lambdaSet {Δa Δb : Set (Subgroup G)} (hΔa : Δa 
       apply hBO
       rw [hWP] at hWO
       have := conjSub_mem_orbit hWO (hgb (hDYb (Subgroup.inv_mem _ hg')))
-      rwa [← hPg', Plane.conjSub_conjSub_inv] at this
+      rwa [← hPg', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     ·
       refine hno _ (conjSub_mem_orbit hWO (hgb (hDYb (Subgroup.inv_mem _ hg')))) ?_
       have := conjSub_mem_lambdaSet hR hWl g'⁻¹
-      rwa [← hPg', Plane.conjSub_conjSub_inv] at this
+      rwa [← hPg', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   refine not_forall_commuting h hA hAne hA₀ hmax hΔa hX fun E' hE' => ?_
   obtain ⟨k, hk, hkE⟩ := exists_conjSub_eq h hΔa hE hE'
   have h1 := (hcomm (conjSub X k⁻¹) ⟨k⁻¹, hga (Subgroup.inv_mem _ hk), rfl⟩).conjSub k

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 public import CFSG.GroupActions.SubgroupStabilizerOuterBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 
 public section
@@ -10,17 +11,7 @@ namespace CFSG.StandardType.B36
 
 open CFSG CFSG.Assembly CFSG.StandardType
 
-private theorem ltqRt_map_eq {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X)}
-    {J : Subgroup X} (hnorm : ∀ a ∈ A, ∀ j ∈ J, a j ∈ J) {a : MulAut X} (ha : a ∈ A) :
-    J.map a.toMonoidHom = J := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact hnorm a ha y hy
-  · rw [Subgroup.card_map_of_injective a.injective]
-
-private theorem ltqRt_ab_le_stab {X : Type} [Group X] [Finite X] {Ab : Subgroup (MulAut X)}
+public theorem ltqRt_ab_le_stab {X : Type} [Group X] [Finite X] {Ab : Subgroup (MulAut X)}
     {J : Subgroup X} (hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J) :
     Ab ≤ CFSG.GroupActions.subgroupStabAut J := by
   intro a ha

@@ -8,12 +8,10 @@ public import CFSG.RankThree.PartTwo.KFacts.KP4
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BM22Sg
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Quasithin.H13.NQCatT3Perm
-public import Certificates.Certificate148010
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Transport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.RankThree.PartTwo.Sec11.Data
@@ -35,11 +33,23 @@ public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
+import Certificates.Kernel.R148Dc.M22CFacts
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.ON.Certificate
 
 public section
 
@@ -48,7 +58,7 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148B.M22
 open Equiv Subgroup CFSG.Blueprint CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.KFacts.KP4 CFSG.QuasithinUnique.Ch1.SporLat CFSG.QuasithinUnique.K1.SporadicPerm
 open CFSG.RankThree.Asc83Table.M22 (x y X Y E GI GJ)
 open CFSG.RankThree.LocalRank (aschbacherSolvableCore solvable_prime_complement_core_characterization)
-open CFSG.Sporadic.Mathieu (m22a m22b m22_eq card_M22 fam_m22_simplicity closure_pair_eq_top)
+open CFSG.Sporadic.Mathieu (m22a m22b m22_eq card_M22 fam_m22_simplicity)
 open scoped commutatorElement
 
 theorem V_eq_commutator (i : Fin 4) : V i = ⁅V i, P0⁆ := by
@@ -169,7 +179,7 @@ theorem sigGenConcl_core {K Q : Subgroup G22} (hh : SigGenHyp P0 K Q (zpowers X)
     unfold SigGenConcl
     exact hKeq.le.trans (sup_le (hsig _ (hKeq ▸ (le_sup_left : V (pairFst k) ≤ A k)))
       (hsig _ (hKeq ▸ (le_sup_right : V (pairSnd k) ≤ A k))))
-  rcases Certificates.certificate148010 _ hSN with hNt | hNA | hNA | hNN | hdvd
+  rcases KD.R148Dc.M22C.m22c_facts _ hSN with hNt | hNA | hNA | hNN | hdvd
   ·
     have : K.Normal := Subgroup.normalizer_eq_top_iff.mp hNt
     have : IsSimpleGroup G22 := fam_m22_simplicity.2.2
@@ -242,7 +252,7 @@ theorem sigGenConcl_P0 {K Q D : Subgroup G22} (hh : SigGenHyp P0 K Q D) : SigGen
     apply hne'
     simp only [Prod.mk.injEq, Fin.ext_iff, Fin.val_zero] at h
     exact h
-  obtain ⟨k, l, hkl⟩ := conj_x_facts _ _ hne
+  obtain ⟨k, l, hkl⟩ := KFacts.KP4.cert13951_1 _ _ hne
   set n : G22 := GI ^ (k : ℕ) * GJ ^ (l : ℕ) with hn
   have hnN : n ∈ normalizer (P0 : Set G22) :=
     mul_mem (pow_mem GI_mem_normalizer _) (pow_mem GJ_mem_normalizer _)
@@ -310,12 +320,12 @@ theorem rankTwo_m22 : RankTwo148 G22 := by
 
 theorem inspIn148_m22 :
     InspIn148 NativeSporadic.M22 := by
-  refine ⟨CFSG.Sporadic.Schreier.m22_center_eq_bot', fun α hα => ?_, threeSolvIn_m22,
+  refine ⟨Quasithin.H13.J4.center_M22, fun α hα => ?_, threeSolvIn_m22,
     rankTwo_m22, sigGenIn_m22⟩
   have hodd : Odd (orderOf α) :=
     Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hα)
   obtain ⟨g, rfl⟩ := CFSG.Quasithin.H13.NQCat.T3.oddInner_of_card_le
-    CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card α hodd
+    Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card α hodd
   exact ⟨g, rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148B.M22

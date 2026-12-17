@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.Background.G2
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -55,37 +59,6 @@ theorem orderOf_dvd_six (a : Equiv.Perm (Fin 3)) : orderOf a ∣ 6 := by
   have := orderOf_dvd_card (G := Equiv.Perm (Fin 3)) (x := a)
   simpa [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial] using this
 
-theorem perm3_odd {a : Equiv.Perm (Fin 3)} (h : Odd (orderOf a)) : a ^ 3 = 1 := by
-  have h1 := orderOf_dvd_six a
-  have h3 : orderOf a ∣ 3 := by
-    have hle : orderOf a ≤ 6 := Nat.le_of_dvd (by norm_num) h1
-    have hpos : 0 < orderOf a := orderOf_pos a
-    interval_cases hn : orderOf a
-    · simp
-    · exact absurd h (by decide)
-    · simp
-    · exact absurd h1 (by decide)
-    · exact absurd h1 (by decide)
-    · exact absurd h (by decide)
-  exact orderOf_dvd_iff_pow_eq_one.mp h3
-
-theorem perm3_two {a : Equiv.Perm (Fin 3)} {k : ℕ} (h : a ^ 2 ^ k = 1) : a ^ 2 = 1 := by
-  have h1 := orderOf_dvd_six a
-  have h2 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h3 : orderOf a ∣ 2 := by
-    have hle : orderOf a ≤ 6 := Nat.le_of_dvd (by norm_num) h1
-    have hpos : 0 < orderOf a := orderOf_pos a
-    have h3k : ¬ 3 ∣ 2 ^ k := fun h3 =>
-      absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
-    interval_cases hn : orderOf a
-    · simp
-    · simp
-    · exact absurd (hn ▸ h2) h3k
-    · exact absurd h1 (by decide)
-    · exact absurd h1 (by decide)
-    · exact absurd ((show 3 ∣ 6 from by norm_num).trans (hn ▸ h2)) h3k
-  exact orderOf_dvd_iff_pow_eq_one.mp h3
-
 end S3
 
 section Psi
@@ -129,28 +102,6 @@ end Psi
 section Commutator
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_commutator_left' {X A : Subgroup G} :
-    X ≤ Subgroup.normalizer ((⁅X, A⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun y hy c hc => ?_
-  have hle : ⁅X, A⁆ ≤ (⁅X, A⁆).comap (MulAut.conj y).toMonoidHom := by
-    refine Subgroup.commutator_le.mpr fun x hx a ha => ?_
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj y).toMonoidHom ⁅x, a⁆ = ⁅y * x, a⁆ * ⁅y, a⁆⁻¹ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (X.mul_mem hy hx) ha)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hy ha))
-  exact hle hc
-
-theorem commutator_le_left_of_le_normalizer {Y A : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (Y : Set G)) : ⁅Y, A⁆ ≤ Y := by
-  refine Subgroup.commutator_le.mpr fun y hy a ha => ?_
-  have h1 : a * y⁻¹ * a⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (h ha) y⁻¹).mp (Y.inv_mem hy)
-  have : ⁅y, a⁆ = y * (a * y⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact Y.mul_mem hy h1
 
 theorem eq_of_forall_mul_two_element [Finite G] {Y C : Subgroup G} (hCY : C ≤ Y)
     (hN : Y ≤ Subgroup.normalizer (C : Set G)) (hY : oTwoUpper Y = Y)
@@ -201,7 +152,7 @@ theorem pCoreOf_y_le (h : Hyp1421 G T M) : pCoreOf 2 (yOfL22 T M) ≤ T := by
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (yOfL22_le T M))
       (F7.le_normalizer_pCoreOf_of_le_normalizer (le_normalizer_yOfL22 T M))
       (pCoreOf_isPGroup 2 _)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo h.sylow (T_le_M h)))
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo h.sylow (T_le_M h)))
 
 theorem s2_le_T (h : Hyp1421 G T M) : s2Of T H (yOfL22 T M) ≤ T :=
   sup_le (pCoreOf_y_le h) inf_le_left
@@ -211,7 +162,7 @@ theorem T_le_normalizer_s2 (h : Hyp1421 G T M) (hTH : T ≤ H) :
   have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) := hTH.trans (le_normalizer_oTwoUpper H)
   have hTTK : T ≤ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hTK hx⟩
-  exact F1.le_normalizer_sup (F7.le_normalizer_pCoreOf_of_le_normalizer (T_le_normalizer_y h)) hTTK
+  exact A1a.le_normalizer_sup (F7.le_normalizer_pCoreOf_of_le_normalizer (T_le_normalizer_y h)) hTTK
 
 theorem isSylowTwoOf_s2 (h : Hyp1421 G T M) (hTH : T ≤ H) :
     IsSylowTwoOf (s2Of T H (yOfL22 T M)) (oTwoUpper H ⊔ s2Of T H (yOfL22 T M)) := by
@@ -278,7 +229,7 @@ theorem psi_y_pow_three (e : OTwoQuot (yOfL22 T M ⊔ T) ≃* Equiv.Perm (Fin 3)
     rintro x ⟨hxY, hxodd⟩
     refine ⟨⟨x, Subgroup.mem_sup_left hxY⟩, ?_, rfl⟩
     show psi e ⟨x, Subgroup.mem_sup_left hxY⟩ ^ 3 = 1
-    apply perm3_odd
+    apply perm_three_pow_three_eq_one_of_odd
     have h1 := orderOf_map_dvd (psi e) (⟨x, Subgroup.mem_sup_left hxY⟩ : ↥(yOfL22 T M ⊔ T))
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat hxodd h1
@@ -314,7 +265,7 @@ theorem y_normalizes_or_commutator (h : Hyp1421 G T M) (F : Facts1422 T M) {S2 :
       obtain ⟨k, hk⟩ := h.sylow.1 ⟨s0, hS2T hs0⟩
       have hk' : (⟨s0, hTP (hS2T hs0)⟩ : ↥(Y ⊔ T)) ^ 2 ^ k = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hk)
-      refine perm3_two (k := k) ?_
+      refine perm3_sq_of_two_pow (k := k) ?_
       rw [hb, ← map_pow, hk', map_one]
     have hinv := perm3_inv ha3 hb2 hne
     have ha1 : a ≠ 1 := fun h1 => hne (by rw [h1, one_mul, mul_one])
@@ -360,7 +311,7 @@ theorem y_normalizes_or_commutator (h : Hyp1421 G T M) (F : Facts1422 T M) {S2 :
       obtain ⟨m, hm⟩ := pCoreOf_isPGroup 2 Y ⟨c⁻¹ * y, hoO⟩
       refine ⟨c, hcC, c⁻¹ * y, hoY, ⟨m, ?_⟩, by group⟩
       simpa using congrArg Subtype.val hm
-    exact eq_of_forall_mul_two_element hCY le_normalizer_commutator_left'
+    exact eq_of_forall_mul_two_element hCY commutator_le_normalizer_commutator
       (oTwoUpper_yOfL22 T M) hrep
 
 end Dichotomy
@@ -375,7 +326,7 @@ theorem inH_yT (h : Hyp1421 G T M) : InH T (yOfL22 T M ⊔ T) := by
   have hle : VZ T M ≤ pCoreOf 2 (yOfL22 T M ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (hVT.trans le_sup_right)
       (sup_le ((yOfL22_le T M).trans hVred.2.1) ((T_le_M h).trans hVred.2.1))
-      (isPGroup_of_isElemAbelian hVred.2.2.1)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVred.2.2.1)
   intro hbot
   exact VZ_ne_bot h.toQTFE14.omegaOneCenter_ne_bot (le_bot_iff.mp (hbot ▸ hle))
 
@@ -417,7 +368,7 @@ theorem lemma_14_2_14 {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
     (yOfL22 T M ⊔ T) H (s2Of T H (yOfL22 T M)) (inH_yT hyp) hStar.1
     ⟨H ⊓ M, (hyp.minParabolic hStar).uniqueMax⟩ hS2ne hS2T (isSylowTwoOf_s2 hyp hTH) hNS2
   have hR02 : IsPGroup 2 R0 := hyp.sylow.1.to_le (hR0S.trans hS2T)
-  obtain ⟨M1, hM1, hM1le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M1, hM1, hM1le⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (R0 : Set G)) ⟨R0, hR0, hR02, rfl⟩
   have hM1M : M1 = M :=
     F.unique.2 M1 ⟨hM1, le_sup_left.trans (hR0N.trans hM1le)⟩

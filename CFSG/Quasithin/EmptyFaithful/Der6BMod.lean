@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.EmptyFaithful.T1531O4Line
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -73,12 +75,12 @@ theorem card_le_two_of_fix_line [Finite W] (h : OfourStruct X L₁ L₂ t) {E : 
     have h1 := hfix z hzY _ hxy
     rw [map_mul] at h1
     have hxm : x ∈ commV L₁ := hx
-    obtain ⟨e1, -⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf (hs₁ x hxm) hxm (hs₂ y hyU) hyU h1
+    obtain ⟨e1, -⟩ := eq_of_mul_eq_mul h.inf (hs₁ x hxm) hxm (hs₂ y hyU) hyU h1
     exact e1
   · obtain ⟨x, hxU, hxy⟩ := T1531O4.exists_partner₁ h hE y
     have h1 := hfix z hzY _ hxy
     rw [map_mul] at h1
-    obtain ⟨-, e2⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf (hs₁ x hxU) hxU (hs₂ y hy) hy h1
+    obtain ⟨-, e2⟩ := eq_of_mul_eq_mul h.inf (hs₁ x hxU) hxU (hs₂ y hy) hy h1
     exact e2
 
 theorem card_fixV_le_four_of_totSing [Finite W] (h : OfourStruct X L₁ L₂ t) {Y : Subgroup (MulAut W)}
@@ -91,9 +93,6 @@ theorem card_fixV_le_four_of_totSing [Finite W] (h : OfourStruct X L₁ L₂ t) 
     rw [hb, Subgroup.mem_bot] at this
     exact this))
   exact h.card_fixV_le_four_of_swap (hY x.2) hxN x.2
-
-theorem mem_fixV_zpowers {x : MulAut W} {w : W} : w ∈ fixV (Subgroup.zpowers x) ↔ x w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 variable [Finite W]
 
@@ -153,7 +152,7 @@ theorem swap_mem (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (hxX : x ∈ X) 
 theorem four_le_card_fixV_swap (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (hxX : x ∈ X)
     (hxN : x ∉ L₁ ⊔ L₂) (hx2 : x * x = 1) : 4 ≤ Nat.card ↥(fixV (Subgroup.zpowers x)) := by
   have hmem : ∀ u : ↥(commV L₂), x u * u ∈ fixV (Subgroup.zpowers x) := fun u => by
-    rw [mem_fixV_zpowers, map_mul]
+    rw [mem_fixV_zpowers_iff_apply, map_mul]
     have h1 : x (x u) = u := by
       rw [← MulAut.mul_apply, hx2]
       rfl
@@ -162,7 +161,7 @@ theorem four_le_card_fixV_swap (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (h
       (fun u : ↥(commV L₂) => (⟨x u * u, hmem u⟩ : ↥(fixV (Subgroup.zpowers x)))) := by
     intro u u' hu
     have h1 : x u * u = x u' * u' := congrArg Subtype.val hu
-    obtain ⟨-, h2⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf (swap_mem h hxX hxN u.2)
+    obtain ⟨-, h2⟩ := eq_of_mul_eq_mul h.inf (swap_mem h hxX hxN u.2)
       (swap_mem h hxX hxN u'.2) u.2 u'.2 h1
     exact Subtype.ext h2
   have := Nat.card_le_card_of_injective _ hinj
@@ -233,13 +232,13 @@ theorem exists_fix_sup (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAut W)
         exact hyY
     have hfixc : fixV (Subgroup.zpowers (s₁ * s₂)) ≤ fixV (T' ⊓ (L₁ ⊔ L₂)) := by
       intro w hw
-      have hcw : (s₁ * s₂) w = w := mem_fixV_zpowers.1 hw
+      have hcw : (s₁ * s₂) w = w := mem_fixV_zpowers_iff_apply.1 hw
       obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := h.exists_decomp_W w
       have h1 : (s₁ * s₂) (u₁ * u₂) = (s₁ u₁) * (s₂ u₂) := by
         rw [MulAut.mul_apply, map_mul, map_mul, h.L₂_fix₁ hF.sylow.s₂_mem_L hu₁,
           h.L₁_fix₂ hF.sylow.s₁_mem_L (commV_stable L₂ hF.sylow.s₂_mem_L hu₂)]
       rw [h1] at hcw
-      obtain ⟨e1, e2⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf (commV_stable L₁ hF.sylow.s₁_mem_L hu₁)
+      obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul h.inf (commV_stable L₁ hF.sylow.s₁_mem_L hu₁)
         hu₁ (commV_stable L₂ hF.sylow.s₂_mem_L hu₂) hu₂ hcw
       have hs₁w : s₁ (u₁ * u₂) = u₁ * u₂ := by
         rw [map_mul, e1, h.L₁_fix₂ hF.sylow.s₁_mem_L hu₂]
@@ -256,9 +255,9 @@ theorem exists_fix_sup (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAut W)
       hP (s₁ * s₂) hcY hF.mul_ne w
         (mem_fixV.1 hw _ (Subgroup.mul_mem _ hF.sylow.s₁_mem_S hF.sylow.s₂_mem_S))
     have hF₂N : fixV (Subgroup.zpowers x₀) ≤ N := fun w hw =>
-      hP x₀ hx₀Y hx₀1 w (mem_fixV_zpowers.1 hw)
+      hP x₀ hx₀Y hx₀1 w (mem_fixV_zpowers_iff_apply.1 hw)
     refine ⟨fixV (T' ⊓ (L₁ ⊔ L₂)) ⊔ fixV (Subgroup.zpowers x₀), sup_le hF₁N hF₂N, ?_⟩
-    have hprod := B2F.card_sup_mul_card_inf_of_commute
+    have hprod := card_sup_mul_card_inf_of_comm
       (A := fixV (T' ⊓ (L₁ ⊔ L₂))) (B := fixV (Subgroup.zpowers x₀)) fun a _ b _ => mul_comm a b
     have h4 : 4 ≤ Nat.card ↥(fixV (Subgroup.zpowers x₀)) :=
       four_le_card_fixV_swap h hx₀X hx₀N hx₀2
@@ -266,7 +265,7 @@ theorem exists_fix_sup (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAut W)
       have hsub : ((fixV (T' ⊓ (L₁ ⊔ L₂)) ⊓ fixV (Subgroup.zpowers x₀) : Subgroup W) : Set W) ⊆
           {1, a₁ * a₂} := by
         rintro w ⟨hw1, hw2⟩
-        have hw2' : x₀ w = w := mem_fixV_zpowers.1 hw2
+        have hw2' : x₀ w = w := mem_fixV_zpowers_iff_apply.1 hw2
         rcases (hF.sylow.fixS w).1 (fun x hx => mem_fixV.1 hw1 x hx) with rfl | rfl | rfl | rfl
         · exact Or.inl rfl
         · exfalso
@@ -288,10 +287,10 @@ theorem exists_fix_sup (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAut W)
       refine le_inf ?_ ?_
       · refine le_trans ?_ hfixc
         intro w hw
-        rw [mem_fixV_zpowers]
+        rw [mem_fixV_zpowers_iff_apply]
         exact mem_fixV.1 hw _ hcY
       · intro w hw
-        rw [mem_fixV_zpowers]
+        rw [mem_fixV_zpowers_iff_apply]
         exact mem_fixV.1 hw _ hx₀Y
     have hUY : Nat.card ↥((fixV (T' ⊓ (L₁ ⊔ L₂)) ⊔ fixV (Subgroup.zpowers x₀)) ⊓ fixV Y) ≤
         Nat.card ↥(fixV (T' ⊓ (L₁ ⊔ L₂)) ⊓ fixV (Subgroup.zpowers x₀)) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBld
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldStd
 public import CFSG.Monster.B.TwoA.Amalgam.Flag4
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -46,14 +47,14 @@ theorem qForm_minusEquiv_symm (v : OV) : qForm (minusEquiv.symm v) = oQ v := by
 
 theorem ofOFlag_mem (a : PFlag OData) : ofOFlag a ∈ singularFlags qForm 3 := by
   refine ⟨fun k => ?_, fun k k' hkk' => ?_, fun k v hv => ?_⟩
-  · rcases E6.StdF4.fin3_cases k with rfl | rfl | rfl
+  · rcases fin3_cases k with rfl | rfl | rfl
     · exact (LinearEquiv.finrank_map_eq _ _).trans a.finrank₁
     · exact (LinearEquiv.finrank_map_eq _ _).trans a.finrank₂
     · exact (LinearEquiv.finrank_map_eq _ _).trans a.finrank₃
   · have h12 := Submodule.map_mono (f := (minusEquiv.symm : OV →ₗ[ZMod 2] V8)) a.le₁₂
     have h23 := Submodule.map_mono (f := (minusEquiv.symm : OV →ₗ[ZMod 2] V8)) a.le₂₃
-    rcases E6.StdF4.fin3_cases k with rfl | rfl | rfl <;>
-      rcases E6.StdF4.fin3_cases k' with rfl | rfl | rfl
+    rcases fin3_cases k with rfl | rfl | rfl <;>
+      rcases fin3_cases k' with rfl | rfl | rfl
     all_goals first
       | exact le_rfl
       | exact absurd hkk' (by decide)
@@ -63,18 +64,18 @@ theorem ofOFlag_mem (a : PFlag OData) : ofOFlag a ∈ singularFlags qForm 3 := b
   · have hle : ofOFlag a k ≤ a.V₃.map (minusEquiv.symm : OV →ₗ[ZMod 2] V8) := by
       have h12 := Submodule.map_mono (f := (minusEquiv.symm : OV →ₗ[ZMod 2] V8)) a.le₁₂
       have h23 := Submodule.map_mono (f := (minusEquiv.symm : OV →ₗ[ZMod 2] V8)) a.le₂₃
-      rcases E6.StdF4.fin3_cases k with rfl | rfl | rfl
+      rcases fin3_cases k with rfl | rfl | rfl
       · exact h12.trans h23
       · exact h23
       · exact le_rfl
     obtain ⟨w, hw, rfl⟩ := hle hv
-    rw [LinearEquiv.coe_coe, qForm_minusEquiv_symm]
+    rw [LinearEquiv.coe_toLinearMap, qForm_minusEquiv_symm]
     exact a.isTI w hw
 
 theorem map_minusEquiv_map_symm (U : Submodule (ZMod 2) OV) :
     (U.map (minusEquiv.symm : OV →ₗ[ZMod 2] V8)).map (minusEquiv : V8 →ₗ[ZMod 2] OV) = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.apply_symm_apply]
@@ -149,7 +150,7 @@ theorem orthModel_eq_iff_obj
     orthModel g = orthModel h ↔ ∀ k : Fin 3, orthObj g k = orthObj h k := by
   constructor
   · intro e k
-    rcases E6.StdF4.fin3_cases k with rfl | rfl | rfl
+    rcases fin3_cases k with rfl | rfl | rfl
     · exact map_minusEquiv_inj.mp (congrArg PFlag.V₁ e)
     · exact map_minusEquiv_inj.mp (congrArg PFlag.V₂ e)
     · exact map_minusEquiv_inj.mp (congrArg PFlag.V₃ e)
@@ -174,22 +175,22 @@ theorem isFlagModel_orthModel :
     simp only [orthObj_eq_iff]
     constructor
     · intro hk k hk3
-      rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+      rcases fin4_cases k with rfl | rfl | rfl | rfl
       · exact hk 0
       · exact hk 1
       · exact hk 2
       · exact absurd rfl hk3
     · intro hk k
-      exact hk _ (by rcases E6.StdF4.fin3_cases k with rfl | rfl | rfl <;> decide)
+      exact hk _ (by rcases fin3_cases k with rfl | rfl | rfl <;> decide)
   · rw [mem_Qam_iff_of_mem_Pc (g * h⁻¹).2]
     have key : ∀ k : Fin 3, ((g * h⁻¹ : Pc 3) : Dfull) ∈ Pc k.castSucc ↔
         orthObj g k = orthObj h k := fun k => (orthObj_eq_iff k g h).symm
-    rcases E6.StdF4.fin4_cases j with rfl | rfl | rfl | rfl
+    rcases fin4_cases j with rfl | rfl | rfl | rfl
     · rw [polarChamber_adj_p]
       simp only [orthModel_V₂, orthModel_V₃, map_minusEquiv_inj]
       constructor
       · rintro ⟨h1, h2⟩ k hk3 hk0
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact absurd rfl hk0
         · exact (key 1).mpr h1
         · exact (key 2).mpr h2
@@ -200,7 +201,7 @@ theorem isFlagModel_orthModel :
       simp only [orthModel_V₁, orthModel_V₃, map_minusEquiv_inj]
       constructor
       · rintro ⟨h1, h2⟩ k hk3 hk1
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact (key 0).mpr h1
         · exact absurd rfl hk1
         · exact (key 2).mpr h2
@@ -211,7 +212,7 @@ theorem isFlagModel_orthModel :
       simp only [orthModel_V₁, orthModel_V₂, map_minusEquiv_inj]
       constructor
       · rintro ⟨h1, h2⟩ k hk3 hk2
-        rcases E6.StdF4.fin4_cases k with rfl | rfl | rfl | rfl
+        rcases fin4_cases k with rfl | rfl | rfl | rfl
         · exact (key 0).mpr h1
         · exact (key 1).mpr h2
         · exact absurd rfl hk2

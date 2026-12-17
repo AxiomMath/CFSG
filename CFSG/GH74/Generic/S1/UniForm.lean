@@ -6,6 +6,8 @@ public import CFSG.GH74.L5U5.Models
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,28 +33,6 @@ theorem map_bar_bar (h : UnitaryFieldData p f F) {m n : Type} (M : Matrix m n F)
   ext i j
   simp [h.bar_bar]
 
-theorem eq_of_inv_mul_mem_center {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (a b : G →* H) (hab : ∀ g, (a g)⁻¹ * b g ∈ Subgroup.center H) : a = b := by
-  let χ : G →* Subgroup.center H :=
-    { toFun := fun g => ⟨(a g)⁻¹ * b g, hab g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun g g' => by
-        apply Subtype.ext
-        have hc := Subgroup.mem_center_iff.1 (hab g)
-        have hc' : (a g')⁻¹ * ((a g)⁻¹ * b g) = ((a g)⁻¹ * b g) * (a g')⁻¹ := hc ((a g')⁻¹)
-        change (a (g * g'))⁻¹ * b (g * g') = (a g)⁻¹ * b g * ((a g')⁻¹ * b g')
-        rw [map_mul, map_mul, _root_.mul_inv_rev]
-        calc (a g')⁻¹ * (a g)⁻¹ * (b g * b g') = ((a g')⁻¹ * ((a g)⁻¹ * b g)) * b g' := by
-              simp only [mul_assoc]
-          _ = ((a g)⁻¹ * b g) * (a g')⁻¹ * b g' := by rw [hc']
-          _ = (a g)⁻¹ * b g * ((a g')⁻¹ * b g') := by simp only [mul_assoc] }
-  have hker : _root_.commutator G ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
-  have htop : _root_.commutator G = ⊤ := Group.IsPerfect.commutator_eq_top
-  refine MonoidHom.ext fun g => ?_
-  have hg : g ∈ χ.ker := hker (htop ▸ Subgroup.mem_top g)
-  have h1 : (a g)⁻¹ * b g = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hg)
-  exact inv_mul_eq_one.1 h1
-
 abbrev HI : Type := HypIndex 2 0
 
 abbrev IsTr (h : UnitaryFieldData p f F) (R : Matrix (Fin 4) HI F) : Prop :=
@@ -71,14 +51,11 @@ theorem mul_tInv {h : UnitaryFieldData p f F} {R : Matrix (Fin 4) HI F} (hR : Is
 theorem tInv_def (h : UnitaryFieldData p f F) (R : Matrix (Fin 4) HI F) :
     tInv h R = hypGram 2 0 F * (R.map h.bar)ᵀ := rfl
 
-theorem hypGram_map_bar (h : UnitaryFieldData p f F) :
-    (hypGram 2 0 F).map h.bar = hypGram 2 0 F := hypGram_map (h.bar : F →+* F)
-
 theorem tInv_unitary {h : UnitaryFieldData p f F} {R : Matrix (Fin 4) HI F} (hR : IsTr h R) :
     ((tInv h R).map h.bar)ᵀ * hypGram 2 0 F * tInv h R = 1 := by
   have hJJ : hypGram 2 0 F * hypGram 2 0 F = 1 := hypGram_mul_self
   have h1 : ((tInv h R).map h.bar)ᵀ = R * hypGram 2 0 F := by
-    rw [tInv_def, Matrix.map_mul, hypGram_map_bar, ← Matrix.transpose_map, map_bar_bar,
+    rw [tInv_def, Matrix.map_mul, GLS.Stage2.Signalizer.Odd87.hypGram_map_bar, ← Matrix.transpose_map, map_bar_bar,
       Matrix.transpose_mul, Matrix.transpose_transpose, hypGram_transpose]
   rw [h1, Matrix.mul_assoc R, hJJ, Matrix.mul_one]
   exact mul_tInv hR
@@ -129,7 +106,7 @@ theorem tInv_unitary_map {h : UnitaryFieldData p f F} {R : Matrix (Fin 4) HI F} 
   · have hmap : (tInv h R).map σ = (tInv h R).map h.bar := Matrix.ext fun i j => hσ _
     rw [hmap]
     have h2 := congrArg (fun M => M.map h.bar) (tInv_unitary hR)
-    simp only [Matrix.map_mul, Matrix.transpose_map, map_bar_bar, hypGram_map_bar] at h2
+    simp only [Matrix.map_mul, Matrix.transpose_map, map_bar_bar, GLS.Stage2.Signalizer.Odd87.hypGram_map_bar] at h2
     rw [map_bar_bar]
     simpa [map_one_σ] using h2
 
@@ -215,7 +192,7 @@ theorem aut_form_uni (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
   let e : hypSU h 2 0 ≃* ↥(StatedSU 4 (p ^ f) F) := hypTransport h hR
   have hZhyp : hypScalars h 2 0 = Subgroup.center (hypSU h 2 0) := by
     ext z
-    rw [mem_hypScalars_iff_transport hR z, ← mem_center_iff_of_mulEquiv e z]
+    rw [mem_hypScalars_iff_transport hR z, ← mem_center_iff_equiv e z]
     change e z ∈ unitaryScalars h 4 ↔ e z ∈ _
     rw [hZ]
   let α' : MulAut (hypSU h 2 0) := MulAut.congr e.symm α

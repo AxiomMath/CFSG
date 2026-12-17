@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseA2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2Higman
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -152,45 +153,6 @@ private theorem caseA_Q2_normal_u3H'
   rw [u3H, ← F.hsup2]
   exact str86_l2sup_le_normalizer_q2 (L1 := L1) (L2 := L2) (S := S)
 
-private theorem caseA_R_lt_Q2
-    (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) :
-    str83CaseAR L1 L2 S < Q2 L1 L2 S := by
-  refine lt_of_le_of_ne inf_le_right ?_
-  intro h
-  have h1 : (str83CaseAR L1 L2 S).relIndex (Q2 L1 L2 S) = 1 := by
-    rw [h]
-    exact Subgroup.relIndex_eq_one.mpr le_rfl
-  rw [str83_caseA_R_relIndex_Q2 F D] at h1
-  have hq1 : 1 < 2 ^ (2 * a + 1) := Nat.one_lt_two_pow (by omega)
-  have hq2 : 1 < (2 ^ (2 * a + 1)) ^ 2 := one_lt_pow₀ hq1 (by norm_num)
-  omega
-
-private theorem caseA_relIndex_centralizer_le'
-    (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) {t : G}
-    (htV : t ∈ Z1 L1 L2 S) :
-    (Subgroup.centralizer (Subgroup.zpowers t)).relIndex (Q2 L1 L2 S) ≤
-      (2 ^ (2 * a + 1)) ^ 2 := by
-  have hRleC : str83CaseAR L1 L2 S ≤
-      Q2 L1 L2 S ⊓ Subgroup.centralizer ({t} : Set G) := by
-    intro x hx
-    have hx' : x ∈ Q1 L1 L2 S ⊓ Q2 L1 L2 S := by
-      rwa [str83CaseAR] at hx
-    refine ⟨hx'.2, ?_⟩
-    change x ∈ Subgroup.centralizer ({t} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    exact (Subgroup.mem_centralizer_iff.mp (F.hQ1centV hx'.1)) t htV
-  have hEq : (Subgroup.centralizer (Subgroup.zpowers t)).relIndex (Q2 L1 L2 S) =
-      (Q2 L1 L2 S ⊓ Subgroup.centralizer ({t} : Set G)).relIndex (Q2 L1 L2 S) := by
-    rw [← Subgroup.inf_relIndex_right (Subgroup.centralizer (Subgroup.zpowers t))
-      (Q2 L1 L2 S)]
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, inf_comm]
-  rw [hEq]
-  exact (Subgroup.relIndex_le_of_le_left hRleC (D15Proof.relIndex_ne_zero _ _)).trans
-    (le_of_eq (str83_caseA_R_relIndex_Q2 F D))
-
 private theorem caseA_between_eq_of_zero
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) :
     ∀ {N : Subgroup G} {n : ℕ},
@@ -240,27 +202,6 @@ private theorem caseA_exists_two_steps
   | noncentral hstep2 hnc2 hs1 =>
       obtain ⟨hstep1, hnc1⟩ := caseA_exists_one_step F D hs1
       exact ⟨_, hstep1, hnc1, hstep2, hnc2⟩
-
-private theorem caseA_suzukiU_not_isMulCommutative
-    {K : Type} [Field K] [Finite K] {a : ℕ} (ha : 1 ≤ a)
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ¬ IsMulCommutative (suzukiU a K) := by
-  intro hcomm
-  have hbot : commutator ↥(suzukiU a K) = ⊥ :=
-    (commutator_eq_bot_iff (↥(suzukiU a K))).mpr hcomm
-  have hz0 : suzukiSElt a K 0 (1 : K) ∈ suzukiZ0 a K :=
-    (mem_suzukiZ0_iff hK).mpr ⟨1, rfl⟩
-  have hU : suzukiSElt a K 0 (1 : K) ∈ suzukiU a K :=
-    suzukiZ0_le_suzukiU hz0
-  have hmem : (⟨suzukiSElt a K 0 (1 : K), hU⟩ : suzukiU a K) ∈
-      (suzukiZ0 a K).subgroupOf (suzukiU a K) :=
-    Subgroup.mem_subgroupOf.mpr hz0
-  rw [← commutator_suzukiU hK ha, hbot] at hmem
-  have h1 : (⟨suzukiSElt a K 0 (1 : K), hU⟩ : suzukiU a K) = 1 :=
-    Subgroup.mem_bot.mp hmem
-  have hcoe : suzukiSElt a K 0 (1 : K) = suzukiSElt a K 0 (0 : K) := by
-    simpa [suzukiSElt_zero_zero hK] using congrArg Subtype.val h1
-  exact one_ne_zero ((suzukiSElt_inj.mp hcoe).2)
 
 private theorem caseA_szSbar_equiv_quotient
     [(Q1 L1 L2 S).subgroupOf S |>.Normal]
@@ -340,7 +281,7 @@ private theorem caseA_Q2R_equiv_SQ1
   have : (Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hQ2NQ1
   have hQ2NR : Q2 L1 L2 S ≤ Subgroup.normalizer (str83CaseAR L1 L2 S : Set G) :=
-    Subgroup.le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
+    section13_le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
   have : (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hQ2NR
   have hQ2Q1NQ1 : Q2 L1 L2 S ⊔ Q1 L1 L2 S ≤
@@ -384,7 +325,7 @@ private theorem caseA_false_of_commutator_le_R
   have hQ2NQ1 : Q2 L1 L2 S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     F.hQ2S.trans hSNQ1
   have hQ2NR : Q2 L1 L2 S ≤ Subgroup.normalizer (str83CaseAR L1 L2 S : Set G) :=
-    Subgroup.le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
+    section13_le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
   have : (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hQ2NR
   have : (Q1 L1 L2 S).subgroupOf S |>.Normal :=
@@ -399,21 +340,21 @@ private theorem caseA_false_of_commutator_le_R
     exact hcomm (Subgroup.commutator_mem_commutator x.2 y.2)
   obtain ⟨eQR⟩ := caseA_Q2R_equiv_SQ1 F
   have hScomm : IsMulCommutative (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eQR hQcomm
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQR hQcomm
   obtain ⟨eS⟩ := caseA_szSbar_equiv_quotient F
   have hszcomm : IsMulCommutative (szSbar L1 L2 S) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eS.symm hScomm
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eS.symm hScomm
   obtain ⟨X0, e, -, -, -, hSmap, -⟩ := exists_equiv_z1_sylow
     (K := GaloisField 2 (2 * a + 1)) (GaloisField.card 2 (2 * a + 1) (by omega))
     F.hF F.hB F.ha F.hSz F.hL2 F.hII F.hJ
   let eSU : szSbar L1 L2 S ≃* suzukiU a (GaloisField 2 (2 * a + 1)) :=
     (e.subgroupMap (szSbar L1 L2 S)).trans (MulEquiv.subgroupCongr hSmap)
   have hUcomm : IsMulCommutative (suzukiU a (GaloisField 2 (2 * a + 1))) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eSU hszcomm
-  exact caseA_suzukiU_not_isMulCommutative F.ha
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eSU hszcomm
+  exact suzukiU_not_isMulCommutative F.ha
     (GaloisField.card 2 (2 * a + 1) (by omega)) hUcomm
 
-private theorem caseA_single_factor_false
+public theorem caseA_single_factor_false
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F)
     (hstep : IsChiefStep (u3H L1 L2 S) (Q2 L1 L2 S) (str83CaseAR0 L1 L2 S D.w)
       (Q2 L1 L2 S)) : False := by
@@ -423,7 +364,7 @@ private theorem caseA_single_factor_false
   have hQ2p : IsPGroup 2 (Q2 L1 L2 S) := pCoreOf_isPGroup 2 (P2 L1 L2 S)
   have hR0ne : str83CaseAR0 L1 L2 S D.w ≠ Q2 L1 L2 S := by
     intro h
-    have hlt : str83CaseAR L1 L2 S < Q2 L1 L2 S := caseA_R_lt_Q2 F D
+    have hlt : str83CaseAR L1 L2 S < Q2 L1 L2 S := caseA_lt_R_Q2 F D
     exact (not_le_of_gt hlt) ((le_of_eq h.symm).trans inf_le_left)
   have hch : ∀ J : Subgroup G, u3H L1 L2 S ≤ Subgroup.normalizer (J : Set G) →
       str83CaseAR0 L1 L2 S D.w ≤ J → J ≤ Q2 L1 L2 S →
@@ -466,7 +407,7 @@ private theorem caseA_two_factor_false
     (F112W.isNormalIn_of_le_normalizer le_rfl (caseA_Q2_normal_u3H' F))
   have hM6 := l2_pow_sq_le_relIndex_centralizer (H := u3H L1 L2 S) (U := Q2 L1 L2 S)
     (m := 2 * a + 1) (c := cQ) (by omega) hL2H hQ2p hQH hserQ htH ht2 htO
-  have hbound := caseA_relIndex_centralizer_le' F D htV
+  have hbound := caseA_relIndex_centralizer_le F D htV
   have hcQ_le : cQ ≤ 2 := (Nat.pow_le_pow_iff_right (Nat.one_lt_two_pow (by omega))).mp
     (hM6.trans hbound)
   have hR0Q : str83CaseAR0 L1 L2 S D.w ≤ Q2 L1 L2 S := inf_le_left.trans inf_le_right
@@ -525,7 +466,7 @@ theorem str83_caseA_false
   have hR0normal : IsNormalIn (u3H L1 L2 S) (Q2 L1 L2 S) (str83CaseAR0 L1 L2 S D.w) :=
     F112W.isNormalIn_of_le_normalizer hR0Q (str83_caseA_R0_normal F D)
   have hR0ltQ : str83CaseAR0 L1 L2 S D.w < Q2 L1 L2 S :=
-    lt_of_le_of_lt inf_le_left (caseA_R_lt_Q2 F D)
+    lt_of_le_of_lt inf_le_left (caseA_lt_R_Q2 F D)
   obtain ⟨c, hser⟩ := F112W.exists_isChiefSeriesBetween (H := u3H L1 L2 S)
     (U := Q2 L1 L2 S) hR0normal (Q2 L1 L2 S) hQ2normal hR0Q
   have hc_le : c ≤ 2 := str83_caseA_chiefSeries_count_le_two F D hser

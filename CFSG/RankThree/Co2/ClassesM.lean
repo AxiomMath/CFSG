@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Co2.CrBridge
+import Certificates.Kernel.Co2Cls.ClassFacts
 
 public noncomputable section
 
@@ -43,15 +44,15 @@ theorem card_centralizer_rep (h : ClassFacts) {i : ℕ} (hi : i < 10) :
 end CM
 
 theorem rep_mul_self {i : ℕ} (hi : i < 10) : rep i * rep i = 1 :=
-  CM.rep_mul_self classFacts_cert hi
+  CM.rep_mul_self CertificateChecks.KernelSpor.Co2Cls.Facts8102.classFacts hi
 
 theorem rep_ne_one {i : ℕ} (hi : i < 10) : rep i ≠ 1 :=
-  CM.rep_ne_one classFacts_cert hi
+  CM.rep_ne_one CertificateChecks.KernelSpor.Co2Cls.Facts8102.classFacts hi
 
 theorem card_centralizer_rep {i : ℕ}
     (hi : i < 10) :
     Nat.card (Subgroup.centralizer ({rep i} : Set Cr)) * classSizes[i]! = 743178240 :=
-  CM.card_centralizer_rep classFacts_cert hi
+  CM.card_centralizer_rep CertificateChecks.KernelSpor.Co2Cls.Facts8102.classFacts hi
 
 end CFSG.RankThree.Co2
 

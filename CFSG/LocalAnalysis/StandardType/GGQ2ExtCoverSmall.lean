@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
 public import CFSG.LocalAnalysis.StandardType.GGTBJConfigFacts
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

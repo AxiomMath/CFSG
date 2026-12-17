@@ -8,15 +8,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.Fischer CFSG.Assembly.LowTwoRank
 
-theorem isElementaryAbelian_of_subgroup {p : ℕ} {G : Type*} [Group G] [IsElementaryAbelian p G]
-    (K : Subgroup G) : IsElementaryAbelian p K := by
-  refine { toIsMulCommutative := ?_, exponent_dvd_p := ?_ }
-  · exact ⟨⟨fun a b => Subtype.ext ((IsMulCommutative.is_comm (M := G)).comm a.1 b.1)⟩⟩
-  · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext ?_
-    have := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-      (IsElementaryAbelian.exponent_dvd_p p G) x.1
-    simpa using this
-
 theorem exists_elementary_two_five {X : Type*} [Group X] (U9 : Subgroup X)
     (hU9 : IsElementaryAbelian 2 U9) (hc : Nat.card U9 = 2 ^ 9) :
     ∃ U : Subgroup X, IsElementaryAbelian 2 U ∧ Nat.card U = 2 ^ 5 := by
@@ -27,7 +18,7 @@ theorem exists_elementary_two_five {X : Type*} [Group X] (U9 : Subgroup X)
     exact Nat.pow_dvd_pow 2 (by norm_num)
   obtain ⟨K', hK'⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
   have := hU9
-  have : IsElementaryAbelian 2 K' := isElementaryAbelian_of_subgroup K'
+  have : IsElementaryAbelian 2 K' := CTP.isElementaryAbelian_of_subgroup K'
   refine ⟨K'.map U9.subtype, IsElementaryAbelian.map U9.subtype, ?_⟩
   rw [Subgroup.card_map_of_injective U9.subtype_injective, hK']
 

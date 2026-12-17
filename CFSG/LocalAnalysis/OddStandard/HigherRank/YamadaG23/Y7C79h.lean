@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79s
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -73,7 +75,7 @@ theorem y7c_cent_card (h : Gl3Pair M L1 L2) (hJ : J ≤ L1 ⊔ L2) (hJM : centIn
     y7c_cent_ge_eight h.symm (by rw [inf_comm]; exact hinf) hU1
   have hprod : Nat.card ↥(centIn M L1 ⊔ centIn M L2) =
       Nat.card ↥(centIn M L1) * Nat.card ↥(centIn M L2) :=
-    y7c_card_sup_of_commute (y7c_cent_comm h) hinf
+    card_sup_eq_mul (y7c_cent_comm h) hinf
   have hleM : centIn M L1 ⊔ centIn M L2 ≤ M := sup_le inf_le_left inf_le_left
   have hprod_le : Nat.card ↥(centIn M L1) * Nat.card ↥(centIn M L2) ≤ 64 := by
     have hcard := Subgroup.card_le_of_le hleM
@@ -102,7 +104,7 @@ theorem y7c_cent_sup (h : Gl3Pair M L1 L2) (hJ : J ≤ L1 ⊔ L2) (hJM : centIn 
   refine Subgroup.eq_of_le_of_card_ge hleM ?_
   have hprod : Nat.card ↥(centIn M L1 ⊔ centIn M L2) =
       Nat.card ↥(centIn M L1) * Nat.card ↥(centIn M L2) :=
-    y7c_card_sup_of_commute (y7c_cent_comm h) (y7c_cent_inf hJ hJM)
+    card_sup_eq_mul (y7c_cent_comm h) (y7c_cent_inf hJ hJM)
   rw [hprod, h1, h2, h.card]
   norm_num
 

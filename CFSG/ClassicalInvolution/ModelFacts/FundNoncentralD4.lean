@@ -67,13 +67,13 @@ theorem map_sl2Upper {F : Type} [Field F] (ι : F →+* K) (c : F) :
     Matrix.SpecialLinearGroup.map ι (sl2Upper c) = sl2Upper (ι c) :=
   Subtype.ext (by
     ext p q
-    fin_cases p <;> fin_cases q <;> simp [WeakCT.coe_sl2Upper])
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper'])
 
 theorem map_sl2Lower {F : Type} [Field F] (ι : F →+* K) (c : F) :
     Matrix.SpecialLinearGroup.map ι (sl2Lower c) = sl2Lower (ι c) :=
   Subtype.ext (by
     ext p q
-    fin_cases p <;> fin_cases q <;> simp [WeakCT.coe_sl2Lower])
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower'])
 
 theorem map_wS_one {F : Type} [Field F] (ι : F →+* K) :
     Matrix.SpecialLinearGroup.map ι (wS (1 : Fˣ)) = wS (1 : Kˣ) := by

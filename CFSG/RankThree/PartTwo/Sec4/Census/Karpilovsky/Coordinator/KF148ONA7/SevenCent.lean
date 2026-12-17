@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Native.ONSevenCentralizers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,48 +13,6 @@ open CFSG.ONSchreier CFSG.RankThree.Native
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_map_equiv {H : Type*} [Group H] (e : G ≃* H) (a : G) :
-    Nat.card (Subgroup.centralizer ({e a} : Set H)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) := by
-  have h : Subgroup.centralizer ({e a} : Set H) =
-      (Subgroup.centralizer ({a} : Set G)).map e.toMonoidHom := by
-    ext y
-    simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-    constructor
-    · intro hy
-      refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply, hy]
-    · rintro ⟨z, hz, rfl⟩
-      exact hz.map e.toMonoidHom
-  rw [h, Subgroup.card_map_of_injective e.injective]
-
-theorem card_centralizer_conj (g a : G) :
-    Nat.card (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) :=
-  card_centralizer_map_equiv (MulAut.conj g) a
-
-theorem card_centralizer_subgroup_eq (K : Subgroup G) (x : K) :
-    Nat.card (Subgroup.centralizer ({x} : Set K)) =
-      Nat.card (Subgroup.centralizer ({(x : G)} : Set G) ⊓ K : Subgroup G) := by
-  have h : (Subgroup.centralizer ({x} : Set K)).map K.subtype =
-      Subgroup.centralizer ({(x : G)} : Set G) ⊓ K := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨hz.map K.subtype, z.2⟩
-    · rintro ⟨hy, hyK⟩
-      exact ⟨⟨y, hyK⟩, Subtype.ext (by simpa only [Subgroup.coe_mul] using hy.eq), rfl⟩
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
-
-theorem centralizer_singleton_eq_of_zpowers_eq {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure, h,
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem zpowers_pow_eq_of_coprime [Finite G] {w : G} {e : ℕ} (h : Nat.Coprime (orderOf w) e) :
     Subgroup.zpowers (w ^ e) = Subgroup.zpowers w := by
@@ -93,7 +53,7 @@ theorem card_centralizer_seven_Pv {u : Pv} (hu : orderOf u = 7) :
   obtain ⟨g, hg⟩ := exists_conj_mem_onSevenQ (k := 1) (by rw [pow_one, ← hu, pow_orderOf_eq_one])
   set v : Pv := g * u * g⁻¹ with hvdef
   have hCuv : Nat.card (Subgroup.centralizer ({u} : Set Pv)) =
-      Nat.card (Subgroup.centralizer ({v} : Set Pv)) := (card_centralizer_conj g u).symm
+      Nat.card (Subgroup.centralizer ({v} : Set Pv)) := (natCard_centralizer_conj g u).symm
   have hvo : orderOf (v : Equiv.Perm (Fin N)) = 7 := by
     rw [Subgroup.orderOf_coe, hvdef]
     have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective u
@@ -138,13 +98,13 @@ theorem card_centralizer_seven_Pv {u : Pv} (hu : orderOf u = 7) :
   have hzw : Subgroup.zpowers (v : Equiv.Perm (Fin N)) = Subgroup.zpowers w := by
     have hj' : Subgroup.zpowers (onSevenLine j) = Subgroup.zpowers (v : Equiv.Perm (Fin N)) := hj
     rw [← hj', ← hteq, zpowers_pow_eq_of_coprime hcop]
-  have hCvw := centralizer_singleton_eq_of_zpowers_eq hzw
+  have hCvw := centralizer_eq_of_zpowers_eq hzw
   have hCρ : Nat.card (Subgroup.centralizer ({ρ} : Set Pv)) = Nat.card (onSevenC r) := by
     rw [card_centralizer_subgroup_eq, hC r]
   have hvτρ : Nat.card (Subgroup.centralizer ({v} : Set Pv)) =
       Nat.card (Subgroup.centralizer ({τ * ρ * τ⁻¹} : Set Pv)) := by
     rw [card_centralizer_subgroup_eq, card_centralizer_subgroup_eq, hwτρ, hCvw]
-  rw [hCuv, hvτρ, card_centralizer_conj, hCρ]
+  rw [hCuv, hvτρ, natCard_centralizer_conj, hCρ]
   by_cases hr : r.val < 3
   · left
     have h1 := (hlow ⟨r.val, hr⟩).1

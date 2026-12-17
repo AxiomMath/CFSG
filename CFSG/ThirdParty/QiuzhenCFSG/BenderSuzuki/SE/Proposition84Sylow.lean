@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Interfaces
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.theorem_5_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -143,47 +147,6 @@ public theorem normal_subgroupOf_map_of_characteristic_of_normal
     rw [hfixed]
     exact hp
   · simp [e, nn, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-/-- If a normal complement is centralized by its complementary subgroup,
-then the complementary subgroup is normal as well. -/
-public theorem normal_of_complement_centralizes
-    {G : Type u} [Group G]
-    {K P : Subgroup G} [K.Normal]
-    (hcomp : K.IsComplement' P)
-    (hcent : P ≤ Subgroup.centralizer (K : Set G)) :
-    P.Normal := by
-  have hK_le_normP : K ≤ Subgroup.normalizer (P : Set G) := by
-    intro k hk
-    rw [Subgroup.mem_normalizer_iff]
-    intro p
-    constructor
-    · intro hp
-      have hpcent := Subgroup.mem_centralizer_iff.mp (hcent hp) k hk
-      have hconj : k * p * k⁻¹ = p := by
-        calc
-          k * p * k⁻¹ = (p * k) * k⁻¹ := by rw [hpcent]
-          _ = p := by simp [mul_assoc]
-      simpa [hconj] using hp
-    · intro hconj
-      let s : G := k * p * k⁻¹
-      have hscent := Subgroup.mem_centralizer_iff.mp (hcent hconj) k hk
-      have hback : k⁻¹ * s * k = s := by
-        calc
-          k⁻¹ * s * k = k⁻¹ * (s * k) := by rw [mul_assoc]
-          _ = k⁻¹ * (k * s) := by rw [← hscent]
-          _ = s := by simp
-      have hp_eq : p = s := by
-        calc
-          p = k⁻¹ * (k * p * k⁻¹) * k := by simp [mul_assoc]
-          _ = k⁻¹ * s * k := by rfl
-          _ = s := hback
-      rw [hp_eq]
-      exact hconj
-  have htop_le : (⊤ : Subgroup G) ≤
-      Subgroup.normalizer (P : Set G) := by
-    rw [← hcomp.sup_eq_top]
-    exact sup_le hK_le_normP Subgroup.le_normalizer
-  exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp htop_le)
 
 /-- Lift a normal Sylow `2`-subgroup through a central odd-order kernel.
 The lifted Sylow is normal, has the prescribed quotient image, and the
@@ -387,99 +350,6 @@ public theorem sylow_lift_of_central_odd_core
 
 /-! ## Sylow transfer through a normalizer factor -/
 
-private theorem natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G] (A B : Subgroup G)
-    (hnorm : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro x
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm]
-      exact x.property
-    rcases hx with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-/-- Low-layer form of the normalizer criterion used by the Section 9
-Sylow transfer. -/
-private theorem exists_sylow_map_eq_of_normalizer_le_low
-    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {M : Subgroup G} (P : Sylow p M)
-    (hN : Subgroup.normalizer
-      (((P : Subgroup M).map M.subtype : Subgroup G) : Set G) ≤ M) :
-    ∃ P0 : Sylow p G,
-      (P0 : Subgroup G) = (P : Subgroup M).map M.subtype := by
-  classical
-  let P0sub : Subgroup G := (P : Subgroup M).map M.subtype
-  have hP0p : IsPGroup p P0sub :=
-    IsPGroup.map P.isPGroup M.subtype
-  refine ⟨⟨P0sub, hP0p, ?_⟩, rfl⟩
-  intro Q hQp hP0Q
-  have hQ_le_P0 : Q ≤ P0sub := by
-    let K : Subgroup Q := P0sub.subgroupOf Q
-    have : Fact (IsPGroup p Q) := ⟨hQp⟩
-    have hQnil : Group.IsNilpotent Q :=
-      IsPGroup.isNilpotent (p := p) (G := Q) hQp
-    have hnc : NormalizerCondition Q := by
-      let : Group.IsNilpotent Q := hQnil
-      exact Group.normalizerCondition_of_isNilpotent (G := Q)
-    have hnormalizerK_le : Subgroup.normalizer (K : Set Q) ≤ K := by
-      intro x hxnormalizer
-      have hxnormalizerP0 :
-          (x : G) ∈ Subgroup.normalizer (P0sub : Set G) := by
-        refine Subgroup.mem_normalizer_fintype ?_
-        intro y hyP0
-        have hyQ : y ∈ Q := hP0Q hyP0
-        have hyK : (⟨y, hyQ⟩ : Q) ∈ K := hyP0
-        have hconjK :
-            x * (⟨y, hyQ⟩ : Q) * x⁻¹ ∈ K :=
-          (Subgroup.mem_normalizer_iff.mp hxnormalizer
-            (⟨y, hyQ⟩ : Q)).1 hyK
-        exact hconjK
-      have hxM : (x : G) ∈ M := hN hxnormalizerP0
-      let R : Subgroup M := (Q ⊓ M).subgroupOf M
-      have hRp : IsPGroup p R := by
-        have hInfp : IsPGroup p (Q ⊓ M : Subgroup G) :=
-          hQp.to_inf_left
-        have e : R ≃* (Q ⊓ M : Subgroup G) :=
-          Subgroup.subgroupOfEquivOfLe
-            (H := Q ⊓ M) (K := M) inf_le_right
-        exact hInfp.of_equiv e.symm
-      have hP_le_R : (P : Subgroup M) ≤ R := by
-        intro y hyP
-        have hyP0 : (y : G) ∈ P0sub :=
-          Subgroup.mem_map_of_mem M.subtype hyP
-        exact ⟨hP0Q hyP0, y.property⟩
-      have hR_eq : R = (P : Subgroup M) :=
-        P.maximal_isPGroup.eq_of_ge hRp hP_le_R
-      have hxR : (⟨(x : G), hxM⟩ : M) ∈ R :=
-        ⟨x.property, hxM⟩
-      have hxP : (⟨(x : G), hxM⟩ : M) ∈ (P : Subgroup M) := by
-        simpa [hR_eq] using hxR
-      have hxP0 : (x : G) ∈ P0sub :=
-        Subgroup.mem_map_of_mem M.subtype hxP
-      exact hxP0
-    have hnormalizerK_eq : Subgroup.normalizer (K : Set Q) = K :=
-      le_antisymm hnormalizerK_le Subgroup.le_normalizer
-    have hKtop : K = ⊤ :=
-      normalizerCondition_iff_only_full_group_self_normalizing.mp
-        hnc K hnormalizerK_eq
-    intro x hxQ
-    have hxK : (⟨x, hxQ⟩ : Q) ∈ K := by simp [hKtop]
-    exact hxK
-  exact hQ_le_P0
-
 private theorem exists_sylow_map_eq_of_le_of_sylow_map_eq
     {G : Type u} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime]
@@ -571,7 +441,7 @@ private theorem sylow_sup_of_sylow_right_of_two_left
     calc
       Nat.card Ysup = Nat.card Y := by
         simpa [Ysup] using
-          natCard_subgroupOf_eq Y (S ⊔ H) hYsup
+          rankThree_card_subgroupOf_eq Y (S ⊔ H) hYsup
       _ = Nat.card (P : Subgroup H) := hcardY
   obtain ⟨n, hn⟩ := hS2.exists_card_eq
   have hcopS : Nat.Coprime p (Nat.card S) := by
@@ -580,7 +450,7 @@ private theorem sylow_sup_of_sylow_right_of_two_left
       Nat.prime_two).2 hpne2).pow_right n
   have hcardSup : Nat.card (S ⊔ H : Subgroup G) =
       Nat.card S * Nat.card H :=
-    natCard_sup_eq_mul_of_disjoint_of_le_normalizer S H hnorm hdisj
+    lemma101_natCard_sup_eq_mul S H hnorm hdisj
   have hindex : Ysup.index = Nat.card S * P.index := by
     apply Nat.mul_left_cancel
       (Nat.card_pos : 0 < Nat.card (P : Subgroup H))
@@ -712,7 +582,7 @@ private theorem exists_sylow_of_sylow_normalizerIn
       rfl
     rw [hfEq]
     exact hPNCmap
-  obtain ⟨Q, hQ⟩ := exists_sylow_map_eq_of_normalizer_le_low PNorm (by
+  obtain ⟨Q, hQ⟩ := exists_sylow_eq_map_of_normalizer_le PNorm (by
     rw [hPNormMap])
   refine ⟨Q, ?_⟩
   calc

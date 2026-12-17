@@ -3,31 +3,14 @@ module
 public import Certificates.Data.Kernel.Cert690.CensusS
 public import CFSG.Certificates.Kernel.Cert690.TreeSound
 import CFSG.Certificates.Kernel.Cert690.MulSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.C690S
 
 open CFSG.KC.C690 CFSG.KC.Enum
-
-theorem boolRec_eqS (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> simp
-
-theorem beq_eqS (a b : Nat) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
-
-theorem blt_eqS (a b : Nat) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
-
-theorem ble_eqS (a b : Nat) : Nat.ble a b = decide (a ≤ b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.ble_eq, decide_eq_true_iff])
-
-theorem nIf_eqS (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem strictN_eqS (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 theorem nthS_eq {α : Type} (d : α) (l : List α) (n : Nat) : nthS d l n = l.getD n d := by
   induction l generalizing n with
@@ -48,14 +31,14 @@ theorem allS_eq_true {α : Type} (f : α → Bool) (l : List α) :
   | nil => exact iff_of_true rfl (fun _ h => absurd h List.not_mem_nil)
   | cons x l ih =>
     change Bool.rec (motive := fun _ => Bool) false (allS f l) (f x) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [C690.gcBA, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem memS_eq_true (x : Nat) (l : List Nat) : memS x l = true ↔ x ∈ l := by
   induction l with
   | nil => exact iff_of_false Bool.false_ne_true List.not_mem_nil
   | cons y l ih =>
     change Bool.rec (motive := fun _ => Bool) (memS x l) true (Nat.beq x y) = true ↔ _
-    rw [boolRec_eqS, beq_eqS]
+    rw [boolRec_eqS, cen_beq]
     by_cases h : x = y <;> simp [h, ih]
 
 theorem zipS_eq_true {α β : Type} (f : α → β → Bool) (l₁ : List α) (l₂ : List β) :
@@ -70,18 +53,18 @@ theorem zipS_eq_true {α β : Type} (f : α → β → Bool) (l₁ : List α) (l
     | nil => exact iff_of_false Bool.false_ne_true (fun h => by cases h)
     | cons y l₂ =>
       change Bool.rec (motive := fun _ => Bool) false (zipS f l₁ l₂) (f x y) = true ↔ _
-      rw [bAnd_eq, Bool.and_eq_true, ih, List.forall₂_cons]
+      rw [C690.gcBA, Bool.and_eq_true, ih, List.forall₂_cons]
 
 theorem letS_eq (gens : List Nat) (ng r q : Nat) :
     letS gens ng r q = if q < ng then gens.getD q 0 else r := by
   unfold letS
-  rw [nIf_eqS, nthS_eq, blt_eqS]
+  rw [nIf_eq, nthS_eq, blt_eq_decide]
   simp
 
 theorem lettersS_eq_true (n : Nat) (w : List Nat) : lettersS n w = true ↔ ∀ q ∈ w, q < n := by
   unfold lettersS
   rw [allS_eq_true]
-  simp only [blt_eqS, decide_eq_true_eq]
+  simp only [blt_eq_decide, decide_eq_true_eq]
 
 @[expose] def gensS (B : SBase) (g : Nat) : List Nat := B.fg.getD g []
 
@@ -216,7 +199,7 @@ theorem cBuild_consS (wv : List Nat) (pq : Nat × Nat) (cpar : List (Nat × Nat)
       (c ||| (mulF (fS c pq.1) (wv.getD pq.2 0) <<< (36 * i))) := by
   change strictN (Nat.lor c (Nat.shiftLeft (mulF (fS c pq.1) (nthS (nat_lit 0) wv pq.2))
     (Nat.mul (nat_lit 36) i))) (cBuild wv cpar (Nat.succ i)) = _
-  rw [strictN_eqS, nthS_eq]
+  rw [KS.QMdlK.strictN_q, nthS_eq]
   rfl
 
 theorem cBuild_packS (wv : List Nat) (cpar : List (Nat × Nat)) : ∀ (C : List Nat) (c : Nat),
@@ -268,7 +251,7 @@ theorem coverU_bitsS (spk cpk u pz nS : Nat) (hpz : ∀ n, pz.testBit n = true �
     change Nat.testBit (strictN (Nat.lor s (Bool.rec (motive := fun _ => Nat) pz
       (Nat.shiftLeft (nat_lit 1) ρ) (Nat.beq (fS spk ρ) (mulF u (fS cpk k)))))
       (coverU spk cpk u pz ρs (Nat.succ k))) n = true at h
-    rw [strictN_eqS, nIf_eqS, beq_eqS] at h
+    rw [KS.QMdlK.strictN_q, nIf_eq, cen_beq] at h
     rcases ih _ _ _ h with h | h | h
     · change (s ||| _).testBit n = true at h
       rw [Nat.testBit_or, Bool.or_eq_true] at h
@@ -311,7 +294,7 @@ theorem coverT_bitsS (spk cpk pz nS : Nat) (hpz : ∀ n, pz.testBit n = true →
     | cons ρs R =>
       change Nat.testBit (strictN (coverU spk cpk (fS spk t.1) pz ρs (nat_lit 0) s)
         (coverT spk cpk pz T R)) n = true at h
-      rw [strictN_eqS] at h
+      rw [KS.QMdlK.strictN_q] at h
       rcases ih R _ n h with h | h | ⟨t', ht', k, hk⟩
       · rcases coverU_bitsS spk cpk _ pz nS hpz ρs _ _ _ h with h | h | ⟨k, hk⟩
         · exact Or.inl h
@@ -335,7 +318,7 @@ theorem orbS_invS (sing reps gens qs : List Nat) (ng : Nat) (hng : ng = gens.len
   | nil =>
     intro D seen _ hD hDs hDc _ h
     change Nat.beq D.length sing.length = true at h
-    rw [beq_eqS, decide_eq_true_eq] at h
+    rw [cen_beq, decide_eq_true_eq] at h
     intro q hq
     have hperm := (hD.subperm hDs).perm_of_length_le (by omega)
     exact hDc q (hperm.mem_iff.mpr hq)
@@ -348,7 +331,7 @@ theorem orbS_invS (sing reps gens qs : List Nat) (ng : Nat) (hng : ng = gens.len
           Nat.beq (actS (nthS (nat_lit 0) gens (Nat.sub j (nat_lit 1))) (nthS (nat_lit 0) qs a)) q)),
       orbS sing reps gens qs ng sing.length l (Nat.succ D.length)
         (Nat.lor seen (Nat.shiftLeft (nat_lit 1) q))))) = true at h
-    rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+    rw [C690.gcBA, C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
       memS_eq_true] at h
     obtain ⟨hqs, hfresh, hpar, hrest⟩ := h
     have hnot : q ∉ D := by
@@ -364,17 +347,17 @@ theorem orbS_invS (sing reps gens qs : List Nat) (ng : Nat) (hng : ng = gens.len
     have hch : ChS reps gens q := by
       by_cases hj : j = 0
       · have e0 : Nat.beq j (nat_lit 0) = true := by
-          rw [beq_eqS]
+          rw [cen_beq]
           exact decide_eq_true hj
         rw [e0] at hpar
         dsimp only at hpar
         exact ⟨q, (memS_eq_true _ _).mp hpar, [], fun _ h => absurd h List.not_mem_nil, rfl⟩
       · have e0 : Nat.beq j (nat_lit 0) = false := by
-          rw [beq_eqS]
+          rw [cen_beq]
           exact decide_eq_false hj
         rw [e0] at hpar
         dsimp only at hpar
-        rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, blt_eqS, ble_eqS, beq_eqS,
+        rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, blt_eq_decide, ble_dec, cen_beq,
           decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq, nthS_eq, nthS_eq] at hpar
         obtain ⟨⟨ha, hjn⟩, hact⟩ := hpar
         have hqa : qs.getD a 0 = D[a] := by
@@ -427,7 +410,7 @@ theorem coverT_sound (nS spk : Nat) (wv : List Nat) (cpar : List (Nat × Nat))
     rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq,
       Nat.testBit_one_eq_true_iff_self_eq_zero] at hn
     omega
-  rw [beq_eqS, decide_eq_true_eq] at h
+  rw [cen_beq, decide_eq_true_eq] at h
   have hb : (coverT spk (cBuild wv cpar 1 oneF) (Nat.shiftLeft 1 nS) T ranks 0).testBit ρ =
       true := by
     rw [h]
@@ -457,7 +440,7 @@ theorem cparS_sound (nw : Nat) (cpar : List (Nat × Nat)) (i : Nat)
   | cons pq cpar ih =>
     change Bool.rec (motive := fun _ => Bool) false (cparS nw cpar (Nat.succ i))
       (Bool.rec (motive := fun _ => Bool) false (Nat.blt pq.2 nw) (Nat.ble pq.1 i)) = true at h
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, ble_eqS, blt_eqS,
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, ble_dec, blt_eq_decide,
       decide_eq_true_eq, decide_eq_true_eq] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     intro j hj
@@ -471,7 +454,7 @@ theorem coverS_sound {nS spk : Nat} {gens : List Nat} {wg : List (List Nat)}
     {cpar : List (Nat × Nat)} {T : List (Nat × Nat)} {ranks : List (List Nat)}
     (h : coverS nS spk gens wg cpar T ranks = true) : CoverFacts nS spk gens wg cpar T := by
   unfold coverS at h
-  simp only [bAnd_eq, Bool.and_eq_true, strictB_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, C690.gcSB] at h
   obtain ⟨hl, hp, ht, hc⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro w hw q hq
@@ -484,7 +467,7 @@ theorem coverS_sound {nS spk : Nat} {gens : List Nat} {wg : List (List Nat)}
     exact this
   · intro t ht'
     have := (allS_eq_true _ _).mp ht t ht'
-    simp only [Bool.and_eq_true, blt_eqS, beq_eqS, decide_eq_true_eq] at this
+    simp only [Bool.and_eq_true, blt_eq_decide, cen_beq, decide_eq_true_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
   · exact coverT_sound nS spk _ cpar T ranks hc
 
@@ -495,7 +478,7 @@ theorem norS_iff (lg lc : List Nat) (y yi : Nat) : norS lg lc y yi = true ↔ No
 
 theorem notOneS_iff (p : Nat) : notOneS p = true ↔ p ≠ oneF := by
   unfold notOneS
-  rw [boolRec_eqS, beq_eqS]
+  rw [boolRec_eqS, cen_beq]
   by_cases h : p = oneF <;> simp [h]
 
 theorem badK_iff (b : Nat) (lg lc : List Nat) (x xi a : Nat) :
@@ -505,21 +488,21 @@ theorem badK_iff (b : Nat) (lg lc : List Nat) (x xi a : Nat) :
   have hc : allS (fun y => Nat.beq (mulF x y) (mulF y x)) lg = true ↔
       ∀ y ∈ lg, mulF x y = mulF y x := by
     rw [allS_eq_true]
-    simp only [beq_eqS, decide_eq_true_eq]
+    simp only [cen_beq, decide_eq_true_eq]
   have hp := notOneS_iff (pow128 x)
   unfold badK
-  rw [strictB_eq]
+  rw [C690.gcSB]
   generalize norS lg lc x xi = n at hn ⊢
   generalize allS (fun y => Nat.beq (mulF x y) (mulF y x)) lg = m at hc ⊢
   generalize notOneS (pow128 x) = q at hp ⊢
   rw [← hn, ← hc, ← hp]
   beta_reduce
-  by_cases h : a = b <;> cases n <;> cases m <;> cases q <;> simp [h, beq_eqS]
+  by_cases h : a = b <;> cases n <;> cases m <;> cases q <;> simp [h, cen_beq]
 
 theorem badS_iff (b : Nat) (lg lc : List Nat) (x xi : Nat) :
     badS b lg lc x xi = true ↔ BadS b lg lc x xi := by
   unfold badS
-  rw [strictB_eq, badK_iff]
+  rw [C690.gcSB, badK_iff]
   exact Iff.rfl
 
 theorem closeW_iff (L : Nat → Nat) (na n ni : Nat) (ws : List (List Nat)) (tg : List Nat) :
@@ -527,14 +510,14 @@ theorem closeW_iff (L : Nat → Nat) (na n ni : Nat) (ws : List (List Nat)) (tg 
       wvS L w oneF = mulF (mulF n x) ni) ws tg := by
   unfold closeW
   rw [zipS_eq_true]
-  simp only [bAnd_eq, Bool.and_eq_true, lettersS_eq_true, beq_eqS, decide_eq_true_eq]
+  simp only [C690.gcBA, Bool.and_eq_true, lettersS_eq_true, cen_beq, decide_eq_true_eq]
 
 theorem closK_sound {lg lc : List Nat} {L : Nat → Nat} {na : Nat} {ws : List (List Nat)}
     {tg : List Nat} {n ni p : Nat} (H : closK lg lc L na ws tg n ni p = true) :
     p = oneF ∧ NorS lg lc n ni ∧ List.Forall₂ (fun w x => (∀ q ∈ w, q < na) ∧
       wvS L w oneF = mulF (mulF n x) ni) ws tg := by
   unfold closK at H
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, beq_eqS, decide_eq_true_eq,
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, cen_beq, decide_eq_true_eq,
     norS_iff, closeW_iff] at H
   exact H
 
@@ -554,14 +537,14 @@ theorem recS_sound {b nS spk nF g ci : Nat} {lg lc fc : List Nat} {fg : List (Li
     have e0 : Nat.beq 0 0 = true := rfl
     rw [e0] at H
     dsimp only at H
-    simp only [bAnd_eq, Bool.and_eq_true, strictB_eq, lettersS_eq_true, badS_iff] at H
+    simp only [C690.gcBA, Bool.and_eq_true, C690.gcSB, lettersS_eq_true, badS_iff] at H
     exact Or.inl ⟨hT, H.1, H.2⟩
   · rw [hT] at H
     have e0 : Nat.beq 1 0 = false := rfl
     have e1 : Nat.beq 1 1 = true := rfl
     rw [e0, e1] at H
     dsimp only at H
-    simp only [bAnd_eq, Bool.and_eq_true, strictB_eq, blt_eqS, beq_eqS, decide_eq_true_eq] at H
+    simp only [C690.gcBA, Bool.and_eq_true, C690.gcSB, blt_eq_decide, cen_beq, decide_eq_true_eq] at H
     obtain ⟨⟨h1, h2⟩, h3, ⟨h4, h5⟩, H⟩ := H
     obtain ⟨h6, h7, h8⟩ := closK_sound H
     exact Or.inr (Or.inl ⟨hT, h1, h2, h3, h4, h5, h6, h7, h8⟩)
@@ -574,13 +557,13 @@ theorem recS_sound {b nS spk nF g ci : Nat} {lg lc fc : List Nat} {fg : List (Li
     exact Or.inr (Or.inr ⟨hT, Nat.eq_of_beq_eq_true H⟩)
   · exfalso
     have e0 : Nat.beq (h.getD 0 9) 0 = false := by
-      rw [beq_eqS]
+      rw [cen_beq]
       exact decide_eq_false (by omega)
     have e1 : Nat.beq (h.getD 0 9) 1 = false := by
-      rw [beq_eqS]
+      rw [cen_beq]
       exact decide_eq_false (by omega)
     have e2 : Nat.beq (h.getD 0 9) 2 = false := by
-      rw [beq_eqS]
+      rw [cen_beq]
       exact decide_eq_false (by omega)
     rw [e0, e1, e2] at H
     dsimp only at H
@@ -597,20 +580,20 @@ theorem recsT_sound {b nS spk nF g ci : Nat} {lg lc fc : List Nat} {fg : List (L
   unfold recsT at H
   rw [zipS_eq_true] at H
   refine H.imp fun u e he => ?_
-  simp only [strictB_eq] at he
+  simp only [C690.gcSB] at he
   exact recS_sound B hb hnS hspk hnF hfc hfg he
 
 theorem bothS_iff (gens tg : List Nat) (wa wb : List (List Nat)) :
     bothS gens tg wa wb = true ↔ BothS gens tg wa wb := by
   unfold bothS BothS
-  simp only [bAnd_eq, Bool.and_eq_true, zipS_eq_true, lettersS_eq_true, lenS_eq, beq_eqS,
+  simp only [C690.gcBA, Bool.and_eq_true, zipS_eq_true, lettersS_eq_true, lenS_eq, cen_beq,
     decide_eq_true_eq]
 
 theorem clsS_sound {B : SBase} {gens h : List Nat} {wa wb : List (List Nat)}
     (H : clsS B.pglOK B.og B.omg B.kpg B.pglc gens h wa wb = true) : ClsOK B gens h wa wb := by
   unfold clsS at H
-  simp only [nthS_eq, lenS_eq, bAnd_eq] at H
-  simp only [boolRec_eqS, beq_eqS, blt_eqS, ble_eqS, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+  simp only [nthS_eq, lenS_eq, C690.gcBA] at H
+  simp only [boolRec_eqS, cen_beq, blt_eq_decide, ble_dec, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, memS_eq_true, allS_eq_true, bothS_iff] at H
   unfold ClsOK
   rcases H with ⟨t1, ⟨h0, h64⟩, h5, hB, hv, hW⟩ | ⟨-, ⟨t2, hb2⟩ | ⟨-, ⟨t3, hb3⟩ |
@@ -628,13 +611,13 @@ theorem checkF_sound {B : SBase} {g : Nat} {ginv : List Nat} {wg : List (List Na
     (h : checkF B g ginv wg cpar T orb reps ranks recs cls = true) :
     CheckFFacts B g ginv wg cpar T reps recs cls := by
   unfold checkF at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hg, hinv, hcov, hreps, horb, hrecs, hcls⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [blt_eqS, decide_eq_true_eq] at hg
+  · rw [blt_eq_decide, decide_eq_true_eq] at hg
     exact hg
   · rw [zipS_eq_true] at hinv
-    simp only [beq_eqS, decide_eq_true_eq] at hinv
+    simp only [cen_beq, decide_eq_true_eq] at hinv
     rw [nthS_eq] at hinv
     exact hinv
   · rw [nthS_eq] at hcov

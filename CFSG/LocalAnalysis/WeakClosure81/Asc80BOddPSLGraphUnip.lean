@@ -95,7 +95,7 @@ private lemma exists_sq_zero_commute_of_symm_neg {k : Type*} [Field k] [Finite k
     exact Matrix.IsSymm.dotProduct_mulVec_comm hΦsym
   have hBnd : B.Nondegenerate :=
     Matrix.nondegenerate_toBilin'_iff.mpr
-      (Matrix.nondegenerate_of_det_ne_zero hΦ.ne_zero)
+      (Matrix.Nondegenerate.of_det_ne_zero hΦ.ne_zero)
   have hmul : ∀ x : Fin n → k, A *ᵥ (A *ᵥ x) = μ • x := by
     intro x
     rw [Matrix.mulVec_mulVec, hA2, Matrix.smul_mulVec, Matrix.one_mulVec]

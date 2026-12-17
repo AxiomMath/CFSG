@@ -24,15 +24,6 @@ open Matrix (ProjGenLinGroup)
 
 variable {G : Type} [Group G] [Finite G] {A L K : Subgroup G} {c d : G}
 
-theorem le_inSubgroup_perfectResidual {P X : Subgroup G} (hP : Group.IsPerfect P) (hPX : P ≤ X) :
-    P ≤ inSubgroup perfectResidual X := by
-  have hP' : Group.IsPerfect (P.subgroupOf X) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
-  have hle := (perfect_residual_transport (MonoidHom.id X)).2.2 (P.subgroupOf X) hP'
-  intro p hp
-  exact ⟨⟨p, hPX hp⟩, hle (Subgroup.mem_subgroupOf.mpr hp), rfl⟩
-
 theorem inf_le_of_mem_B (h48 : Sec4.Item4_8) (H : Base A c L d K)
     (heq : A ⊓ Sec4.thetaQuotCentralizer K = Subgroup.zpowers c ⊔ Subgroup.zpowers d)
     {a : G} (haB : a ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d) (ha1 : a ≠ 1)
@@ -54,7 +45,7 @@ theorem inf_le_of_mem_B (h48 : Sec4.Item4_8) (H : Base A c L d K)
     Nat.prime_three hda ⟨1, by rw [pow_one]; exact orderOf_eq_prime ha3 ha1⟩ H.mem_K haN htriv
   have : IsSimpleGroup G := H.data.isSimpleGroup
   have hCtop : Subgroup.centralizer ({a} : Set G) ≠ ⊤ :=
-    PartOne.EmbeddingFixedResidual.centralizer_ne_top_of_simple H.data.nonabelian ha1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple H.data.nonabelian ha1
   have hS4 : SectionFourHyp (Subgroup.centralizer ({a} : Set G)) :=
     H.data.toTheoremFourHyp.sectionFourHyp hCtop
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
@@ -91,7 +82,7 @@ theorem inf_le_of_mem_B (h48 : Sec4.Item4_8) (H : Base A c L d K)
       (Subgroup.mem_centralizer_singleton_iff.mp (hle haB)).symm
   have hALX : A ⊓ L ≤ XG := by
     intro x hx
-    have h1 := le_inSubgroup_perfectResidual
+    have h1 := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
       (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hJ₀
       (inf_le_residual H hx)
     rw [← hP'eq] at h1

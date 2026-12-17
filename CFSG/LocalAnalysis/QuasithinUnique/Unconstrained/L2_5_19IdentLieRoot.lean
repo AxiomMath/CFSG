@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieFix
 public import CFSG.LieType.Chevalley.RootLocalComponentFree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem rootWeightDatum_involution_centralizer_component_free
     omega
   obtain ⟨-, hfree⟩ := D.defining_characteristic_root_local_groups_component_free 2
     (Subgroup.zpowers y) hQp hQ (Subgroup.centralizer ({y} : Set ↥D.group))
-    (Or.inr (centralizer_zpowers_eq y).symm)
+    (Or.inr (centralizer_zpowers_om y).symm)
   exact hfree B
 
 end CFSG.QuasithinUnique.Id2519

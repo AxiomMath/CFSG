@@ -83,12 +83,6 @@ theorem walter_models_native_of_lemma65_base
     (hbase : Ree.T2.BaseExists) : WalterNativeModels :=
   walter_models_native_of_base (W67.lemma_6_2_of W67.prop_4_1 W67.prop_5_6) h65 hbase
 
-theorem statedClassicalModel_psl_two_of_mulEquiv {G : Type} [Group G] (p f : ℕ) [Fact p.Prime]
-    (h4 : 4 ≤ p ^ f) (e : G ≃* PSL(2, GaloisField p f)) : StatedClassicalModel G .PSL 2 p f := by
-  obtain ⟨-, hc | ⟨hn, -⟩⟩ := lieModel_psl_two_of_mulEquiv p f h4 e
-  · exact hc
-  · exact absurd hn (by decide)
-
 theorem walter_modelsForm_of
     (hT : W67.Theorem) (hR : W67.ReeIdentNative) :
     WalterModelsForm := by
@@ -99,9 +93,9 @@ theorem walter_modelsForm_of
     · have h4 : 4 ≤ 2 ^ f := by
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-      exact Or.inl ⟨f, hf, statedClassicalModel_psl_two_of_mulEquiv 2 f h4 e⟩
+      exact Or.inl ⟨f, hf, GH74.GLS.IVK.Lifted.statedClassicalModel_psl_two_lifted 2 f h4 e⟩
     · refine Or.inr (Or.inl ⟨p, f, hp.out, ?_, hf, h5, h8,
-        statedClassicalModel_psl_two_of_mulEquiv p f (by omega) e⟩)
+        GH74.GLS.IVK.Lifted.statedClassicalModel_psl_two_lifted p f (by omega) e⟩)
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hpodd) even_two
   · obtain ⟨hR'⟩ := hR'

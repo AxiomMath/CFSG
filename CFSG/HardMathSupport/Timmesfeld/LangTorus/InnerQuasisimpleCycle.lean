@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.NoncommPiCoprod
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -361,34 +363,6 @@ theorem mem_Z_of_norm_eq_one {y : P.S 0} (h : P.norm y = 1) : (y : G) ∈ P.Z :=
 theorem norm_mem_Afix {y : P.S 0} (hy : iterHom F s (y : G) = y) : P.norm y ∈ P.Afix :=
   ⟨P.norm_mem_A y, P.F_norm hy⟩
 
-theorem commutatorElement_central_mul_left {ζ a w : G} (hζa : Commute ζ a) (hζw : Commute ζ w) :
-    ⁅ζ * a, w⁆ = ⁅a, w⁆ := by
-  have hcw : Commute ζ (a * w * a⁻¹) := (hζa.mul_right hζw).mul_right hζa.inv_right
-  calc ⁅ζ * a, w⁆ = (ζ * (a * w * a⁻¹) * ζ⁻¹) * w⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, w⁆ := by rw [hcw.mul_inv_cancel]; simp [commutatorElement_def]
-
-theorem commutatorElement_central_mul_right {ζ a b : G} (hζa : Commute ζ a) (hζb : Commute ζ b) :
-    ⁅a, ζ * b⁆ = ⁅a, b⁆ := by
-  have hc : Commute ζ ⁅a, b⁆ := by
-    simp only [commutatorElement_def]
-    exact ((hζa.mul_right hζb).mul_right hζa.inv_right).mul_right hζb.inv_right
-  calc ⁅a, ζ * b⁆ = ζ * (a * b * a⁻¹ * b⁻¹) * ζ⁻¹ := by
-        have : a * ζ = ζ * a := hζa.symm.eq
-        simp only [commutatorElement_def]
-        calc a * (ζ * b) * a⁻¹ * (ζ * b)⁻¹ = (a * ζ) * b * a⁻¹ * b⁻¹ * ζ⁻¹ := by group
-          _ = ζ * a * b * a⁻¹ * b⁻¹ * ζ⁻¹ := by rw [this]
-          _ = _ := by group
-    _ = ⁅a, b⁆ := by
-        have := hc.mul_inv_cancel
-        simpa [commutatorElement_def] using this
-
-theorem commutatorElement_central_mul {ζ ζ' a b : G} (hζa : Commute ζ a) (hζb : Commute ζ b)
-    (hζζ : Commute ζ ζ') (hζ'a : Commute ζ' a) (hζ'b : Commute ζ' b) :
-    ⁅ζ * a, ζ' * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_central_mul_left hζa (hζζ.mul_right hζb),
-    commutatorElement_central_mul_right hζ'a hζ'b]
-
 theorem commutator_fixed {x x' : G} (hx : x ∈ P.Afix) (hx' : x' ∈ P.Afix) :
     ∃ y y' : P.S 0, (y : G) ∈ P.Y ∧ (y' : G) ∈ P.Y ∧ ⁅x, x'⁆ = P.norm ⁅y, y'⁆ := by
   obtain ⟨y, hy, ζ, hζZ, hζA, rfl⟩ := P.exists_eq_zeta_norm hx.1 hx.2
@@ -425,3 +399,47 @@ theorem normImage_le_Afix {H : Subgroup G} (hH : ∀ y ∈ H, y ∈ P.S 0 → it
 end CycFamily
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem iterHom_eq_self_of_fixed {G : Type*} [Group G] {F : G →* G} {y : G} (hy : F y = y)
+    (n : ℕ) : iterHom F n y = y := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [iterHom_succ, ih, hy]
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141f
+
+public theorem cycFamily_norm_eq_self_of_eq_one {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
+    (P : CFSG.HardMathSupport.Timmesfeld.LangTorus.CycFamily F s) (hs : s = 1) (y : P.S 0) : P.norm y = y := by
+  classical
+  subst hs
+  have h1 : P.diag y = Pi.mulSingle 0 (P.diag y 0) := by
+    funext k
+    obtain rfl : k = 0 := Subsingleton.elim k 0
+    rw [Pi.mulSingle_eq_same]
+  show P.mu (P.diag y) = y
+  rw [h1, P.mu_mulSingle]
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141f
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem norm_eq_pow_of_fixed {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
+    (P : CycFamily F s) (y : P.S 0) (hy : F (y : G) = y) : P.norm y = (y : G) ^ s := by
+  classical
+  unfold CycFamily.norm CycFamily.mu
+  rw [MonoidHom.comp_apply, Subgroup.noncommPiCoprod_apply]
+  refine (Finset.noncommProd_eq_pow_card _ _ _ (y : G) ?_).trans ?_
+  · intro k _
+    simp [CycFamily.coe_diag_apply, iterHom_eq_self_of_fixed hy]
+  · simp [ZMod.card]
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Exc

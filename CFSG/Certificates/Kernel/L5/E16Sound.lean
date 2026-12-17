@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.L5.Fast
 public import CFSG.GH74.GLS.C3.Layer2.L5C3Inputs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import Certificates.Data.Kernel.L5.HFQ
 
 public section
 
@@ -14,18 +16,12 @@ open CFSG.KC.L5E16 CFSG.Certificates.Kernel.PkCV CFSG.Certificates CFSG.KC.Enum 
   CFSG.KS.PF CFSG.KS.PinvS CFSG.Certificates.Kernel.PkEnum
   CFSG.GH74.GLS.C3.Layer2.L5 CFSG.GH74.GLS.C3.Layer2.Model
 
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
 theorem memK_iff (x : Nat) : ∀ L : List Nat, memK x L = true ↔ x ∈ L
   | [] => by simp [memK]
   | a :: L => by
     have ih := memK_iff x L
     change Bool.rec (motive := fun _ => Bool) (memK x L) true (Nat.beq a x) = true ↔ _
-    rw [bIf_eq, List.mem_cons]
+    rw [Raw.Orb.bIf_eq, List.mem_cons]
     cases h : Nat.beq a x
     · have hne : a ≠ x := Nat.ne_of_beq_eq_false h
       simp only [Bool.false_eq_true, ↓reduceIte, ih]
@@ -42,7 +38,7 @@ theorem allL_iff (f : Nat → Bool) : ∀ L : List Nat, allL L f = true ↔ ∀ 
   | a :: L => by
     have ih := allL_iff f L
     change Bool.rec (motive := fun _ => Bool) false (allL L f) (f a) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem cntK_eq (one t : Nat) : ∀ S : List Nat, cntK one S t = (S.filter (cmI one t)).length
   | [] => rfl
@@ -58,10 +54,6 @@ theorem code_injective : Function.Injective code := fun x y h => by
   have e : cOf x = cOf y := Subtype.ext h
   rw [← ev_cOf x, ← ev_cOf y, e]
 
-theorem wC16 : wC 16 = 5 := by
-  unfold wC
-  rw [(Nat.log2_eq_iff (n := 17) (k := 4) (by norm_num)).2 ⟨by norm_num, by norm_num⟩]
-
 theorem cOf_mul (x y : Equiv.Perm (Fin 16)) : cOf (x * y) = cOf x * cOf y :=
   ev_injective (by rw [ev_mul, ev_cOf, ev_cOf, ev_cOf])
 
@@ -69,13 +61,13 @@ theorem code_mul (x y : Equiv.Perm (Fin 16)) : code (x * y) = mul16 (code x) (co
   unfold code
   rw [cOf_mul]
   change pcomp 16 (wC 16) (mask (wC 16)) (cOf x).1 (cOf y).1 = _
-  rw [wC16]
+  rw [L5Q.wC16q]
   rfl
 
 theorem cmI_code (one : Nat) (hone : code 1 = one) (t u : Equiv.Perm (Fin 16)) :
     cmI one (code t) (code u) = decide (u ≠ 1 ∧ u * u = 1 ∧ t * u = u * t) := by
   unfold cmI invB
-  rw [bAnd_eq, bAnd_eq, ← hone, ← code_mul, ← code_mul, ← code_mul]
+  rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, ← hone, ← code_mul, ← code_mul, ← code_mul]
   have e : ∀ a b : Equiv.Perm (Fin 16), Nat.beq (code a) (code b) = decide (a = b) := by
     intro a b
     cases h : decide (a = b)
@@ -96,7 +88,7 @@ theorem code_mem_of_closedK {S G : List Nat} {one : Nat} (gens : List (Equiv.Per
     (k : Nat) (hone : code 1 = one) (hG : gens.map code = G) (h : closedK one S G = true) :
     ∀ x ∈ closureList gens k, code x ∈ S := by
   unfold closedK at h
-  rw [bAnd_eq, Bool.and_eq_true, memK_iff, allL_iff] at h
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, memK_iff, allL_iff] at h
   obtain ⟨h1, hc⟩ := h
   have step : ∀ a, code a ∈ S → ∀ g ∈ gens, code (a * g) ∈ S := by
     intro a ha g hg
@@ -140,7 +132,7 @@ theorem e16Chk_of_sub {S RC : List Nat} {one : Nat} {L R : List (Equiv.Perm (Fin
     have hinv : invB one (code t) = true := by
       have := cmI_code one hone t t
       unfold cmI at this
-      rw [bAnd_eq, decide_eq_true ⟨h1, h2, rfl⟩, Bool.and_eq_true] at this
+      rw [Raw.Orb.bAnd_eq, decide_eq_true ⟨h1, h2, rfl⟩, Bool.and_eq_true] at this
       exact this.1
     have hR' : memK (code t) RC = false := by
       cases e : memK (code t) RC

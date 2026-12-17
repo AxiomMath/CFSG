@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CFrameRep
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CMatLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ private lemma toLinAlgEquiv_equivFun (fr : NFrame Q (Fin n) c)
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma equivFun_self_eq_single {e : Module.Basis (Fin n) (ZMod 3) V} (i : Fin n) :
     e.equivFun (e i) = Pi.single i (1 : ZMod 3) := by
-  rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+  rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.coe_single]
 
 private lemma sum_sq_eq_dotProduct (v : Fin n → ZMod 3) :
     (∑ i, (v i) ^ 2) = v ⬝ᵥ v := by
@@ -157,7 +158,7 @@ theorem a6cFrameRep_sim (fr : NFrame Q (Fin n) c) (hc : c ≠ 0) (γ : simGroup 
         _ = (2 * c) • ((lam : ZMod 3) • 1) := by
             rw [smul_smul, smul_smul, mul_comm (lam : ZMod 3) (2 * c)]
     exact (IsUnit.smul_left_cancel (isUnit_iff_ne_zero.mpr hcancel)).mp h'
-  rcases aux_unit_eq_one_or_neg_one lam with hcase | hcase
+  rcases units_three lam with hcase | hcase
   · have hMM1 : Mᵀ * M = 1 := by
       rw [hcase] at hMM
       simpa using hMM

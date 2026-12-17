@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3Frame
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -19,11 +20,6 @@ open CFSG.PGLModel (projSU)
 section Psu
 
 variable {n : ℕ} {K : Type} [Field K]
-
-private theorem res1U3Cent_pow_mod_three (heven : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := heven
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 private theorem res1U3Cent_two_lt_pow (hn : 0 < n) (heven : Even n) : 2 < 2 ^ n := by
   have hn2 : 2 ≤ n := by
@@ -42,7 +38,7 @@ private theorem res1U3Cent_frame (h : UnitaryFieldData 2 n K) (heven : Even n)
         ∃ δ : Fin 3 → K,
           ((W : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * g = g * diagonal δ := by
   have hπi : Function.Injective (unitaryProj h 3) :=
-    KFacts.unitaryProj_three_injective h (res1U3Cent_pow_mod_three heven)
+    KFacts.unitaryProj_three_injective h (two_pow_mod_three_even heven)
   set Xm : Matrix (Fin 3) (Fin 3) K := ((X : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hXm
   have hXmem := (mem_unitarySU_iff h).mp X.2
   have hX3 : Xm ^ 3 = 1 := by
@@ -166,7 +162,7 @@ theorem res1U3_psu_isCyclic_of_inv (h : UnitaryFieldData 2 n K) (heven : Even n)
     {x : unitaryPSU h 3} (hx : orderOf x = 3) {β : MulAut (unitaryPSU h 3)}
     (hβ2 : β * β = 1) (hβx : β x = x) (H : Subgroup (unitaryPSU h 3))
     (hH : ∀ w ∈ H, w * x = x * w ∧ β w = w⁻¹) : IsCyclic ↥H := by
-  have hq3 : 2 ^ n % 3 = 1 := res1U3Cent_pow_mod_three heven
+  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
   have hq2 : 2 < 2 ^ n := res1U3Cent_two_lt_pow h.one_le heven
   have hπi : Function.Injective (unitaryProj h 3) := KFacts.unitaryProj_three_injective h hq3
   have hfin := h.finite

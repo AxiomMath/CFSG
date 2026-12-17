@@ -5,6 +5,11 @@ public import Certificates.Data.CFSGNative.SectionRank.F2
 public import CFSG.RankThree.PartTwo.Census.Sporadic.RankFourCert
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Co1BMulSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
+import CFSG.Shared.Certificates.Kernel.F2WordSound_2
+import CFSG.Shared.Certificates.Kernel.LocalCompCubSound
 
 public section
 
@@ -13,14 +18,6 @@ namespace CFSG.KC.OpsF2K
 open CFSG.KC.M1F2 CFSG.SectionRank.Native CFSG.RankThree.PartTwo.Census
 open CFSG.KC.Co1F2 (unpackR bind_sound)
 open CFSG.KC.F2W (mulRows_unpackR vecMulN_unpackR vmF_lt)
-
-private theorem stepK_eq_cub (d : Nat) : stepK d = CFSG.KC.LocalComp.Cub.stepK d := by
-  funext R op
-  cases op <;> rfl
-
-private theorem expOK_eq_cub : expOK = CFSG.KC.LocalComp.Cub.expOK := by
-  funext op
-  cases op <;> rfl
 
 private theorem runK_eq_cub (d A B n : Nat) (prog : List Op) :
     runK d A B n prog =
@@ -66,13 +63,6 @@ private theorem map_regs {d n : Nat} {Rl : List Nat} {Ra : Array (Array Nat)}
   refine List.map_congr_left fun r hr => ?_
   exact hreg r (of_decide_eq_true (List.all_eq_true.1 hout r hr))
 
-private theorem unpackR_mulF (d X Y : Nat) :
-    unpackR d (mulF d X Y) = (ops2 d).mul (unpackR d X) (unpackR d Y) :=
-  (mulRows_unpackR d X Y).symm
-
-private theorem unpackR_idF_eq_one (d : Nat) : unpackR d (idF d) = (ops2 d).one :=
-  CFSG.KC.LocalComp.Cub.unpackR_idF d
-
 private theorem unpackR_powK {d X e : Nat} (he : e < 2 ^ 16) :
     unpackR d (powK d X e) = (ops2 d).pow (unpackR d X) e :=
   CFSG.KC.LocalComp.Cub.unpackR_powF16 he
@@ -82,26 +72,19 @@ private theorem unpackR_commMK {d r X Y : Nat} (hr : r - 1 < 2 ^ 16) :
   unfold commMK Ops.commM
   rw [unpackR_mulF, unpackR_mulF, unpackR_mulF, unpackR_powK hr, unpackR_powK hr]
 
-private theorem eq_of_beq {d X Y : Nat} (h : Nat.beq X Y = true) :
-    (ops2 d).eq (unpackR d X) (unpackR d Y) = true :=
-  CFSG.KC.LocalComp.Cub.ops2_eq_unpackR h
-
 private theorem commOK_of_commK {d X Y : Nat} (h : commK d X Y = true) :
     (ops2 d).commOK (unpackR d X) (unpackR d Y) = true := by
   unfold commK at h
   unfold Ops.commOK
   rw [← unpackR_mulF, ← unpackR_mulF]
-  exact eq_of_beq h
+  exact Ops2.eq_unpack h
 
 private theorem conjOK_of_conjK {d H X W : Nat} (h : conjK d H X W = true) :
     (ops2 d).conjOK (unpackR d H) (unpackR d X) (unpackR d W) = true := by
   unfold conjK at h
   unfold Ops.conjOK
   rw [← unpackR_mulF, ← unpackR_mulF]
-  exact eq_of_beq h
-
-private theorem vmul_unpackR (d X v : Nat) : (ops2 d).vmul v (unpackR d X) = vmF d X v :=
-  vecMulN_unpackR d X v
+  exact Ops2.eq_unpack h
 
 private theorem unit_eq (d k : Nat) : (ops2 d).unit k = CFSG.KLie.CT.pw2 k := rfl
 
@@ -133,14 +116,10 @@ private theorem appBase_unpackR (d b : Nat) : ∀ (xs : List Nat) (n v : Nat),
     rw [app_unpackR]
     exact appBase_unpackR d b xs (n / b) (appK d X (n % b) v)
 
-private theorem appK_lt (d X : Nat) : ∀ n v : Nat, v < 2 ^ d → appK d X n v < 2 ^ d
-  | 0, _, hv => hv
-  | n + 1, v, _ => appK_lt d X n (vmF d X v) (vmF_lt d X v)
-
 private theorem appBaseK_lt (d b : Nat) : ∀ (xs : List Nat) (n v : Nat), v < 2 ^ d →
     appBaseK d b xs n v < 2 ^ d
   | [], _, _, hv => hv
-  | X :: xs, n, v, hv => appBaseK_lt d b xs (n / b) (appK d X (n % b) v) (appK_lt d X _ v hv)
+  | X :: xs, n, v, hv => appBaseK_lt d b xs (n / b) (appK d X (n % b) v) (appK_ltF d X _ v hv)
 
 private theorem appDigits_eq_appBase {M V : Type} (O : Ops M V) :
     ∀ (xs : List M) (n : Nat) (v : V), O.appDigits xs n v = O.appBase 3 xs n v
@@ -149,11 +128,6 @@ private theorem appDigits_eq_appBase {M V : Type} (O : Ops M V) :
     change O.appDigits xs (n / 3) (O.app X (n % 3) v) =
       O.appBase 3 xs (n / 3) (O.app X (n % 3) v)
     exact appDigits_eq_appBase O xs _ _
-
-private theorem any_mono {α : Type} {l : List α} {p q : α → Bool}
-    (hpq : ∀ a ∈ l, p a = true → q a = true) (h : l.any p = true) : l.any q = true := by
-  obtain ⟨a, ha, hp⟩ := List.any_eq_true.1 h
-  exact List.any_eq_true.2 ⟨a, ha, hpq a ha hp⟩
 
 private theorem vne_appBase {d b k : Nat} (hk : k < d) (xs : List Nat) (n : Nat)
     (h : (!Nat.beq (appBaseK d b xs n (CFSG.KLie.CT.pw2 k)) (CFSG.KLie.CT.pw2 k)) = true) :
@@ -186,8 +160,8 @@ private theorem commsModOK_of_K {d T : Nat} : ∀ xs : List Nat, commsModK d T x
     simp only [Function.comp_apply, Ops.commModOK, Bool.or_eq_true]
     simp only [← unpackR_mulF]
     rcases hY with hY | hY
-    · exact Or.inl (eq_of_beq hY)
-    · exact Or.inr (eq_of_beq hY)
+    · exact Or.inl (Ops2.eq_unpack hY)
+    · exact Or.inr (Ops2.eq_unpack hY)
 
 private theorem secOK_of_K {d T : Nat} {xs tests : List Nat}
     (htests : ∀ k ∈ tests, k < d)
@@ -205,17 +179,17 @@ private theorem secOK_of_K {d T : Nat} {xs tests : List Nat}
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, commsModOK_of_K xs hcomm⟩, ?_⟩
   · rw [← unpackR_mulF, ← unpackR_idF_eq_one]
-    exact eq_of_beq hTT
+    exact Ops2.eq_unpack hTT
   · rw [List.all_map]
     refine List.all_eq_true.2 fun X hX => ?_
     have h := List.all_eq_true.1 hxs X hX
     simp only [Bool.and_eq_true, Bool.or_eq_true] at h
     simp only [Function.comp_apply, Ops.inN, Bool.and_eq_true, Bool.or_eq_true]
     simp only [← unpackR_mulF, ← unpackR_idF_eq_one]
-    refine ⟨eq_of_beq h.1, ?_⟩
+    refine ⟨Ops2.eq_unpack h.1, ?_⟩
     rcases h.2 with h2 | h2
-    · exact Or.inl (eq_of_beq h2)
-    · exact Or.inr (eq_of_beq h2)
+    · exact Or.inl (Ops2.eq_unpack h2)
+    · exact Or.inr (Ops2.eq_unpack h2)
   · unfold Ops.kerModOK
     rw [List.length_map]
     refine List.all_eq_true.2 fun n hn => ?_
@@ -272,7 +246,7 @@ private theorem elemOK_of_K {d : Nat} {xs tests : List Nat}
     refine List.all_eq_true.2 fun X hX => ?_
     simp only [Function.comp_apply, Ops.cubeOK]
     simp only [← unpackR_mulF, ← unpackR_idF_eq_one]
-    exact eq_of_beq (List.all_eq_true.1 hcube X hX)
+    exact Ops2.eq_unpack (List.all_eq_true.1 hcube X hX)
   · unfold Ops.kerOK
     rw [List.length_map]
     refine List.all_eq_true.2 fun n hn => ?_
@@ -300,7 +274,7 @@ theorem w4Check_of_K {d A B : Nat} {csA csB : List Char} {D : W4Data}
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hn, hprog, hout, hinv, elemOK_of_K htk hcube hcomms hker, ?_, ?_, ?_⟩
   · rw [← unpackR_mulF, ← unpackR_idF_eq_one]
-    exact eq_of_beq hTT
+    exact Ops2.eq_unpack hTT
   · refine any_mono (fun k hk hp => ?_) hmove
     rw [unit_eq, vmul_unpackR]
     exact vne_of_beq (vmF_lt d _ _) (pw2_lt (htk k hk)) hp
@@ -322,7 +296,7 @@ private theorem normOK_of_K {d n : Nat} {N : Cub2NormData} {Rl : List Nat}
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hrh, hoh, ?_, ?_, ?_⟩
   · rw [← unpackR_powK (hb N.oh (by simp)), ← unpackR_idF_eq_one]
-    exact eq_of_beq hH
+    exact Ops2.eq_unpack hH
   · rw [← unpackR_powK (hb N.a (by simp)), ← unpackR_powK (hb N.b (by simp)),
       ← unpackR_powK (hb N.k (by simp)), ← unpackR_mulF, ← unpackR_mulF]
     exact conjOK_of_conjK hcX
@@ -350,15 +324,15 @@ theorem cub2Check_of_K {d A B : Nat} {csA csB : List Char} {D : Cub2Data}
   refine ⟨hn, hprog, hrx, hry, hr0, ?_, ?_, ?_, ?_, ?_, normOK_of_K hreg hN1,
     normOK_of_K hreg hN2⟩
   · rw [← unpackR_powK hr16', ← unpackR_idF_eq_one]
-    exact eq_of_beq hXr
+    exact Ops2.eq_unpack hXr
   · rw [← unpackR_powK hr16', ← unpackR_idF_eq_one]
-    exact eq_of_beq hYr
+    exact Ops2.eq_unpack hYr
   · rw [unit_eq, vmul_unpackR]
     exact vne_of_beq (vmF_lt d _ _) (pw2_lt ht) hZt
   · rw [← unpackR_mulF, ← unpackR_mulF]
-    exact eq_of_beq hZX
+    exact Ops2.eq_unpack hZX
   · rw [← unpackR_mulF, ← unpackR_mulF]
-    exact eq_of_beq hZY
+    exact Ops2.eq_unpack hZY
 
 end CFSG.KC.OpsF2K
 

@@ -2,21 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2Nat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin Subgroup
-
-private lemma s16c11_v1_inv_mul_mem_iff {A : Type*} [CommGroup A] {K : Subgroup A} {a b : A} :
-    a⁻¹ * b ∈ K ↔ a * b⁻¹ ∈ K := by
-  have h : a * b⁻¹ = (a⁻¹ * b)⁻¹ := by
-    rw [mul_inv_rev]
-    simp only [inv_inv]
-    exact mul_comm a b⁻¹
-  rw [h]
-  exact K.inv_mem_iff.symm
 
 private lemma s16c11_v1_polarQ_comm {J : Type} [CommGroup J] (Q : J → ZMod 2) (x y : J) :
     polarQ Q x y = polarQ Q y x := by
@@ -27,11 +21,6 @@ private lemma s16c11_v1_quad_mul {J : Type} [CommGroup J] (Q : J → ZMod 2) (x 
     Q (x * y) = Q x + Q y + polarQ Q x y := by
   simp only [polarQ]
   ring
-
-private lemma s16c11_v1_zmod_two_eq_one {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
 
 theorem s16c11_v1_rf3_of_cover_quad {J : Type} [CommGroup J] [Finite J] {D : FFModel}
     (hD : D.Faithful) (hw : S16C11ModelRF3 D) {H : Subgroup (MulAut J)}
@@ -76,8 +65,8 @@ theorem s16c11_v1_rf3_of_cover_quad {J : Type} [CommGroup J] [Finite J] {D : FFM
           exact hu₀
         · have hz1 : (z₀ : J) ≠ 1 := fun h => hz₀ (Subtype.ext h)
           have hQz : Q (z₀ : J) = 1 :=
-            s16c11_v1_zmod_two_eq_one (hQnz _ z₀.2 hz1)
-          have hQu : Q (u₀ : J) = 1 := s16c11_v1_zmod_two_eq_one hQ0
+            zmod_two_eq_one (hQnz _ z₀.2 hz1)
+          have hQu : Q (u₀ : J) = 1 := zmod_two_eq_one hQ0
           have hpolar : polarQ Q (u₀ : J) (z₀ : J) = 0 := by
             rw [s16c11_v1_polarQ_comm]
             exact (hQrad (z₀ : J)).2 z₀.2 (u₀ : J)
@@ -116,7 +105,7 @@ theorem s16c11_v1_rf3_of_cover_quad {J : Type} [CommGroup J] [Finite J] {D : FFM
         · exact absurd (Subgroup.mem_bot.mp (hf ▸ hzt)) hzt1
         · exact hq
       have hQzt : Q (((π t : ↥H) : MulAut J) (u : J) * (u : J)⁻¹) = 1 :=
-        s16c11_v1_zmod_two_eq_one (hQnz _ hzt hzt1)
+        zmod_two_eq_one (hQnz _ hzt hzt1)
       have hinv : Q (((π t : ↥H) : MulAut J) (u : J)) = Q (u : J) :=
         hQinv ((π t : ↥H) : MulAut J) (π t).2 (u : J)
       have hpolar : polarQ Q (u : J) (((π t : ↥H) : MulAut J) (u : J) * (u : J)⁻¹) = 0 := by

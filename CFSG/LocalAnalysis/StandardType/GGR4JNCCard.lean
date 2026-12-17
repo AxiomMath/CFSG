@@ -3,53 +3,15 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGR4JMeetKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGR4JNCDefs
 public import CFSG.LocalAnalysis.StandardType.GGR4JMeetCard
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.StandardType.GGNbrTableForms_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly TableB
-
-private theorem ncd_one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  by_contra hn
-  have hn0 : n = 0 := by omega
-  subst hn0
-  have h2 : 2 ≤ Nat.card K := by
-    have h1 : 1 < Nat.card K := Finite.one_lt_card
-    omega
-  rw [h] at h2
-  norm_num at h2
-
-private theorem ncd_one_le_of_hasLabel_A {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.A, 5, f⟩ R) : 1 ≤ f := by
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  exact ncd_one_le_of_card hKcard
-
-private theorem ncd_one_le_of_hasLabel_twA {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.twA, 5, f⟩ R) : 1 ≤ f := by
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  have h2 : 1 ≤ 2 * f := by
-    apply ncd_one_le_of_card (K := K) (n := 2 * f)
-    rw [← pow_mul] at hKcard
-    rw [Nat.mul_comm f 2] at hKcard
-    exact hKcard
-  omega
-
-private theorem ncd_one_le_of_hasLabel_twD {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.twD, 4, f⟩ R) : 1 ≤ f := by
-  unfold GGHasLabel at h
-  rw [show CFSG.StandardType.LargeEvenRawDatum ⟨.twD, 4, f⟩ =
-      LargeEvenRecipeOmegaMinus 3 (2 ^ f) from rfl] at h
-  unfold LargeEvenRecipeOmegaMinus at h
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  exact ncd_one_le_of_card hKcard
 
 private theorem ncd_core {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     {R : Type} [Group R] {I : Set (MulAut R)}
@@ -62,7 +24,7 @@ private theorem ncd_core {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     (hE : 3 ^ 3 ≤ Nat.card (Bs ⊓ J : Subgroup G)) :
     48 ≤ Nat.card (ggAutomizer J Bs) := by
   obtain ⟨-, -, hself, -, hcard_aut⟩ := ggLemma47c hBsEA hSC hZ hInn
-  have hBXea : IsElemAbelian 3 (Bs ⊓ J) := isElemAbelian_mono hBsEA inf_le_left
+  have hBXea : IsElemAbelian 3 (Bs ⊓ J) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBsEA inf_le_left
   let A : Subgroup (MulAut ↥J) :=
     Subgroup.map (MulAut.conj : ↥J →* MulAut ↥J) ((Bs ⊓ J).subgroupOf J)
   have hAker : (MulAut.conj.comp ((Bs ⊓ J).subgroupOf J).subtype).ker = ⊥ := by

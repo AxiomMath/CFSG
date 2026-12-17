@@ -76,7 +76,7 @@ theorem map_reindex_mulVecLin (M : Matrix (Fin (2 * r)) (Fin (2 * r)) K)
     submatrix_mulVec_equiv]
   have hv : (reindexLinearEquiv r K v) ∘ (sumFinEquiv r).symm = v := funext fun j => by
     rw [Function.comp_apply, reindexLinearEquiv_apply, Equiv.apply_symm_apply]
-  rw [LinearEquiv.coe_coe, hv]
+  rw [LinearEquiv.coe_toLinearMap, hv]
   rfl
 
 @[expose] def reindexGL (A : GL (Fin (2 * r)) K) : GL (Fin r ⊕ Fin r) K :=
@@ -134,7 +134,7 @@ theorem transpose_formJ_mul_eq_of_forall {A : Matrix (Fin r ⊕ Fin r) (Fin r �
   apply Matrix.toBilin'.injective
   rw [← Matrix.toBilin'_comp, map_smul]
   refine LinearMap.ext₂ fun u v => ?_
-  rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+  rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
   exact h u v
 

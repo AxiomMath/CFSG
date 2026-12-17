@@ -7,6 +7,9 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 public section
 
@@ -180,10 +183,6 @@ theorem fixDual_dot (hA : A ≤ Rgrp m) {w : Fin (m + 2) → ZMod 2} (hw : w ∈
     exact h
   exact add_left_cancel h2
 
-theorem zmod2_eq_one_of_ne_zero {z : ZMod 2} (h : z ≠ 0) : z = 1 := by
-  revert z
-  decide
-
 theorem fixNat_last_eq_zero (hA : A ≤ Rgrp m) {a : GL (Fin (m + 2)) (ZMod 2)} (ha : a ∈ A)
     (hy : yr a ≠ 0) {v : Fin (m + 2) → ZMod 2} (hv : v ∈ fixNat A) : v (Fin.last (m + 1)) = 0 := by
   obtain ⟨i, hi⟩ : ∃ i, yr a i ≠ 0 := by
@@ -191,7 +190,7 @@ theorem fixNat_last_eq_zero (hA : A ≤ Rgrp m) {a : GL (Fin (m + 2)) (ZMod 2)} 
     push Not at hcon
     exact hy (funext hcon)
   have := fixNat_mid hA hv ha i
-  rwa [zmod2_eq_one_of_ne_zero hi, one_mul] at this
+  rwa [zmod_two_eq_one hi, one_mul] at this
 
 theorem fixDual_zero_eq_zero (hA : A ≤ Rgrp m) {a : GL (Fin (m + 2)) (ZMod 2)} (ha : a ∈ A)
     (hx : xr a ≠ 0) {w : Fin (m + 2) → ZMod 2} (hw : w ∈ fixDual A) : w 0 = 0 := by
@@ -200,7 +199,7 @@ theorem fixDual_zero_eq_zero (hA : A ≤ Rgrp m) {a : GL (Fin (m + 2)) (ZMod 2)}
     push Not at hcon
     exact hx (funext hcon)
   have := fixDual_x hA hw ha j
-  rwa [zmod2_eq_one_of_ne_zero hj, one_mul] at this
+  rwa [zmod_two_eq_one hj, one_mul] at this
 
 end Offender
 
@@ -336,7 +335,7 @@ theorem offender_case_II (hA : A ≤ Rgrp m) (hy : ∀ a ∈ A, yr a = 0) (hA1 :
       have hd := fixDual_dot hA hw a₀.2
       rw [hy _ a₀.2] at hd
       simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero] at hd
-      rwa [zmod2_eq_one_of_ne_zero hc, one_mul] at hd
+      rwa [zmod_two_eq_one hc, one_mul] at hd
     · exact fixDual_zero_eq_zero hA a₀.2 hx hw
   have hD : 2 * Nat.card (fixDual A) ≤ 2 ^ (m + 2) := by
     have := card_mul_card_le_two_pow (S := ZMod 2) (fun ε => mkVec ε (0 : Fin m → ZMod 2) 0) ?_
@@ -373,7 +372,7 @@ theorem offender_case_III (hA : A ≤ Rgrp m) (hx : ∀ a ∈ A, xr a = 0) (hA1 
       have hd := fixNat_dot hA hv a₀.2
       rw [hx _ a₀.2] at hd
       simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, zero_add] at hd
-      rwa [zmod2_eq_one_of_ne_zero hc, one_mul] at hd
+      rwa [zmod_two_eq_one hc, one_mul] at hd
     · exact fixNat_last_eq_zero hA a₀.2 hy hv
   have hN : 2 * Nat.card (fixNat A) ≤ 2 ^ (m + 2) := by
     have := card_mul_card_le_two_pow (S := ZMod 2) (fun ε => mkVec 0 (0 : Fin m → ZMod 2) ε) ?_

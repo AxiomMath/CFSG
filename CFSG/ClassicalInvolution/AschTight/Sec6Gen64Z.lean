@@ -55,10 +55,10 @@ theorem l6_4ThreeGenAll : L6_4ThreeGenAll := by
     d.centralizer_UV_le hA, fun W hW2 hUVW hWc => d.inf_eq_UV hA hW2 hUVW hWc⟩
   intro Rstar hRs hRsN
   refine ⟨d.Rstar_le_Y hRs hRsN, ⟨(r * t)⁻¹ * v * (r * t)⁻¹⁻¹, ?_, ?_, ?_⟩, ?_⟩
-  · rw [← AscL62.conjSub_zpowers_eq, d.Rstar_inf_eq hRs hRsN]
-  · rw [← AscL62.conjSub_zpowers_eq]
+  · rw [← ExactLayer.conjSub_zpowers, d.Rstar_inf_eq hRs hRsN]
+  · rw [← ExactLayer.conjSub_zpowers]
     exact d.Ustar_mem_USet
-  · rw [← AscL62.conjSub_zpowers_eq]
+  · rw [← ExactLayer.conjSub_zpowers]
     exact d.UV_eq
   · intro r' hr' hru' rs hrs hrsj
     have d' : Cfg64D Ω K J z j u v R T N₀K N₀J r' t := ⟨c, hK0, hJ0, hr', hru', ht, htv⟩

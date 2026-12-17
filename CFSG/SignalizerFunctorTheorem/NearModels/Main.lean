@@ -5,6 +5,10 @@ public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki
 public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary
 import CFSG.CharacterTheory.Burnside
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -25,31 +29,10 @@ namespace CFSG.SignalizerFunctorTheorem.NearModels
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' x y := Subtype.ext (map_mul e (x : X) y)
 
-theorem orderOf_mulAutCongr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X) :
-    orderOf (MulAut.congr e f) = orderOf f :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective f
-
-theorem isSolvable_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    [Group.IsSolvable Y] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
-theorem isSolvable_of_natCard {G : Type*} [Group G] [Finite G] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem isSolvable_psl2_zmod_two :
     Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 2)) := by
   have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) :=
     isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three
-      (by norm_num) (by rw [Nat.card_eq_fintype_card]; decide)
-  exact inferInstanceAs (Group.IsSolvable (_ ⧸ _))
-
-theorem isSolvable_psl2_zmod_three :
-    Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 3)) := by
-  have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
-    isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [Nat.card_eq_fintype_card]; decide)
   exact inferInstanceAs (Group.IsSolvable (_ ⧸ _))
 
@@ -75,20 +58,20 @@ theorem nearSimpleModel_fixedSubgroup_solvable
   rcases hX with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, rfl, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · have := isSolvable_psl2_zmod_two
     obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 2 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
-    exact isSolvable_of_mulEquiv ((fixedSubgroupCongr e f).trans φ)
-  · have := isSolvable_psl2_zmod_three
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
+    exact isSolvable_of_mulEquiv' ((fixedSubgroupCongr e f).trans φ)
+  · have := Quasithin.Vol2.Ch10.SecD.isSolvable_psl2_three
     obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 3 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
-    exact isSolvable_of_mulEquiv ((fixedSubgroupCongr e f).trans φ)
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
+    exact isSolvable_of_mulEquiv' ((fixedSubgroupCongr e f).trans φ)
   · have := isSolvable_sz_zero
     obtain ⟨φ⟩ := sz_fixedSubgroup_mulEquiv n hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
-    exact isSolvable_of_mulEquiv ((fixedSubgroupCongr e f).trans φ)
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
+    exact isSolvable_of_mulEquiv' ((fixedSubgroupCongr e f).trans φ)
   · have := isSolvable_psu3_two_one
     obtain ⟨φ⟩ := psu3_fixedSubgroup_mulEquiv hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
-    exact isSolvable_of_mulEquiv ((fixedSubgroupCongr e f).trans φ)
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
+    exact isSolvable_of_mulEquiv' ((fixedSubgroupCongr e f).trans φ)
 
 theorem card_pSubgroup_dvd_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ}
     (h : ∀ Q : Subgroup (MulAut Y), IsPGroup p Q → Nat.card Q ∣ p)

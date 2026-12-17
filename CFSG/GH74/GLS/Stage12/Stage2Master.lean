@@ -42,16 +42,11 @@ variable (L : Stage2Leaves)
 
 include L
 
-omit L in
-theorem p34
-    : Leaf_Prop34 :=
-  P34.leaf_prop34_proved
-
 theorem thm1_primePower
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     :
     Thm1.Thm1PrimePower :=
-  Thm1.thm1_primePower p34 ivk33 Thm1.bender12_thm Thm1.bender13_thm Thm1.bender14_thm
+  Thm1.thm1_primePower CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved ivk33 CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender12_thm CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender13_thm CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender14_thm
     (Thm1.L64.lemma6_4_of_odd87 hGA)
     (Thm1.cf67NonAltJ1_thm hGA Thm1.LyOut.lyAllInner_thm Thm1.LyCore.lyCentralizerCore_thm Thm1.LyMult.lyMultTrivial_thm) L.thm1
 
@@ -71,9 +66,9 @@ theorem thm2False
       (Signalizer.Odd87.prop4_7S_proved (Signalizer.Odd87.prop4_2_of_odd87 hGA) h31 hND h29))
     (Signalizer.Ivk8.prop_5_1w'_of_m Signalizer.sdWr_rank2 (Signalizer.lemma5_2_of_halves Signalizer.lemma5_2One_thm
       (Signalizer.lemma5_2Two_thm (fun _ _ _ _ _ _ h => h.detail.l4_two)
-        (fun J _ _ _ hn hG => GHSch.ghSchreier_thm J hn hG))) Signalizer.L53.lemma5_3_thm L.sig55) Signalizer.L48.lemma4_8w_thm p34
+        (fun J _ _ _ hn hG => GHSch.ghSchreier_thm J hn hG))) Signalizer.L53.lemma5_3_thm L.sig55) Signalizer.L48.lemma4_8w_thm CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved
     (Thm2.lemma9_15_of_tail3_proved
-      (Signalizer.Odd87.prop_4_3E (Signalizer.Odd87.prop4_2_of_odd87 hGA) h31) p34
+      (Signalizer.Odd87.prop_4_3E (Signalizer.Odd87.prop4_2_of_odd87 hGA) h31) CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved
       (Thm2.P911.prop9_11core_final (Signalizer.Odd87.prop_4_3E (Signalizer.Odd87.prop4_2_of_odd87 hGA) h31)
         Thm1.LyOut.lyAllInner_thm))
     L.oddThree
@@ -90,8 +85,8 @@ theorem exEven
 omit L in
 theorem thm4 (hcov : Thm4.PSp4_oddCover)
     : Thm4.Ch4Thm4 :=
-  Thm4.thm4_of_19_2_to_19_4 p34 (L26.leaf_lemma26_of_g2_m12 L26.lemma26K_g2 L26.lemma26K_m12) (Thm4.L192.lemma19_2_thm (Thm4.prop17_1 p34 hcov))
-    (Thm4.lemma19_3_thm (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.prop18_13_thm hcov) (Thm4.prop17_1 p34 hcov)) (Thm4.lemma19_4_thm (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.prop18_13_thm hcov) (Thm4.prop17_1 p34 hcov)) hcov
+  Thm4.thm4_of_19_2_to_19_4 CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved (L26.leaf_lemma26_of_g2_m12 L26.lemma26K_g2 L26.lemma26K_m12) (Thm4.L192.lemma19_2_thm (Thm4.prop17_1 CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved hcov))
+    (Thm4.lemma19_3_thm (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.prop18_13_thm hcov) (Thm4.prop17_1 CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved hcov)) (Thm4.lemma19_4_thm (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.prop18_13_thm hcov) (Thm4.prop17_1 CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved hcov)) hcov
 
 theorem oddCoreOverC
     (hcov : Thm4.PSp4_oddCover)
@@ -110,15 +105,15 @@ theorem evenOverC
   have h31 : Signalizer.Odd87.Lemma31Narrow :=
     Signalizer.Odd87.leaf_lemma31Narrow_of h29 (Signalizer.Odd87.lemma29NonSolv_of h29)
       (Signalizer.Odd87.invSec_of_secX (Signalizer.Odd87.secX_proved hfld hSch)) hfld hSch
-  Thm4.EvenOver.evenOverC_proved p34 (L.oddCoreOverC hcov) (L.exEven hGA)
+  Thm4.EvenOver.evenOverC_proved CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved (L.oddCoreOverC hcov) (L.exEven hGA)
     (Signalizer.Odd87.prop_4_3E (Signalizer.Odd87.prop4_2_of_odd87 hGA) h31)
 
 theorem main
     (hcov : Thm4.PSp4_oddCover)
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     : Stage2Main := by
-  have h6 := Thm6.thm6 (L.exEven hGA) (Stage2Leaves.thm4 hcov) p34 L.thm6
-  have hsix := Thm4.stage2_sixA p34 (L.oddCoreOverC hcov) (L.evenOverC hcov hGA)
+  have h6 := Thm6.thm6 (L.exEven hGA) (Stage2Leaves.thm4 hcov) CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved L.thm6
+  have hsix := Thm4.stage2_sixA CFSG.GH74.GLS.Stage2.Local.P34.leaf_prop34_proved (L.oddCoreOverC hcov) (L.evenOverC hcov hGA)
   intro G _ _ z k S hctx
   refine ⟨fun h => h6.1 G z k S hctx h, ?_, ?_⟩
   · intro ε q L₁ L₂ hk h1

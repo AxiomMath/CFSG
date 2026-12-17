@@ -128,23 +128,6 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (S
   {K K' W : Subgroup G} {S : Sylow 2 G} {R R' : Subgroup G} {z t u₁ u₂ a : G}
 
 omit [Finite G] in
-theorem le_centralizer_of_isUniqueInvolution {L : Subgroup G} {x : G}
-    (hI : IsUniqueInvolution L x) : L ≤ Subgroup.centralizer ({x} : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hmem : k * x * k⁻¹ ∈ L := L.mul_mem (L.mul_mem hk hI.mem) (L.inv_mem hk)
-  have hsq : k * x * k⁻¹ * (k * x * k⁻¹) = 1 := by
-    calc k * x * k⁻¹ * (k * x * k⁻¹) = k * (x * x) * k⁻¹ := by group
-      _ = 1 := by rw [hI.sq]; group
-  rcases hI.unique _ hmem hsq with h | h
-  · exfalso
-    apply hI.ne_one
-    calc x = k⁻¹ * (k * x * k⁻¹) * k := by group
-      _ = 1 := by rw [h]; group
-  · calc k * x = k * x * k⁻¹ * k := by group
-      _ = x * k := by rw [h]
-
-omit [Finite G] in
 theorem exactCore_mul_eq {L : Subgroup G} (hL : L ≤ Subgroup.centralizer ({z} : Set G)) (a : G) :
     exactCore (a * z) L = exactCore a L := by
   rw [exactCore_def, exactCore_def]
@@ -173,11 +156,11 @@ theorem exactCore_mul_eq {L : Subgroup G} (hL : L ≤ Subgroup.centralizer ({z} 
 
 theorem Ctx.exactCore_az (C : Ctx p f Ω K K' W S R R' z t u₁ u₂ a) :
     exactCore (a * z) K = exactCore a K :=
-  exactCore_mul_eq (le_centralizer_of_isUniqueInvolution C.hyp.std.setting.hz) a
+  exactCore_mul_eq (Q3.PhilipHall.Frame.le_centralizer_of_unique C.hyp.std.setting.hz) a
 
 theorem Ctx.exactCore_az' (C : Ctx p f Ω K K' W S R R' z t u₁ u₂ a) :
     exactCore (a * z) K' = exactCore a K' :=
-  exactCore_mul_eq (le_centralizer_of_isUniqueInvolution
+  exactCore_mul_eq (Q3.PhilipHall.Frame.le_centralizer_of_unique
     (isUniqueInvolution_of_mem_twinSet C.hyp.std.setting.hz C.hyp.std.setting.hK')) a
 
 end Ctx

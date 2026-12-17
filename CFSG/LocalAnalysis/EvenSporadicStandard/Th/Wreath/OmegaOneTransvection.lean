@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SL7V8Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerDQuot
 public import CFSG.LinearAlgebra.TransvectionFixedExtension
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SecondLayerV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.NormalCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -161,7 +164,7 @@ theorem ThCyc.card_omega1_inf_centralizer_of_transvection (H : ThCyc G L R t)
     have h1 : (γ : G) ∈ normalizer ((W5 A t : Subgroup G) : Set G) :=
       H.mem_normalizer_W5_of_mem_normInL W W2 hD (hnormInL γ)
     exact normalizer_le_normalizer_omega1_of_comm hD.comm
-      (SylowEnd.le_normalizer_of_conj_mem hD.norm h1)
+      (le_normalizer_of_conj hD.norm h1)
   let pi : ↥(L ⊓ normalizer (A : Set G)) →* (Additive ↥A ≃ₗ[ZMod 2] Additive ↥A) :=
     MonoidHom.mk' (fun γ => mulAutToLin ↥A (conjMulAut A γ.2.2)) (fun γ δ => by
       have h1 : conjMulAut A ((γ * δ).2.2) = conjMulAut A γ.2.2 * conjMulAut A δ.2.2 :=
@@ -283,7 +286,7 @@ theorem ThCyc.card_omega1_inf_centralizer_of_transvection (H : ThCyc G L R t)
         change (MulAut.conj n') x ∈ A
         rw [MulAut.conj_apply, hn'A x hx]
         exact hfA x hx
-      refine mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
+      refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle ?_)
       rw [Subgroup.card_map_of_injective (MulAut.conj n').injective]
     refine ⟨⟨n', hn'L, hn'N⟩, ?_⟩
     apply LinearEquiv.ext

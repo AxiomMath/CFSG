@@ -7,6 +7,8 @@ public import Certificates.Data.CFSGNative.FischerOddCore.Checks
 import CFSG.Certificates.Kernel.Co2R3KSnd.OrbReplay
 import CFSG.Certificates.Kernel.Co2R3KSnd.Rec
 import CFSG.Certificates.Kernel.Fi22Snd.Colour
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -24,9 +26,9 @@ theorem memK_eq_contains (l : List Nat) (v : Nat) : memK l v = l.contains v := b
     rw [ih, List.contains_cons]
     cases hb : Nat.beq a v
     · have hne : (v == a) = false :=
-        beq_eq_false_iff_ne.2 fun e => by rw [e, beq_true rfl] at hb; cases hb
+        beq_eq_false_iff_ne.2 fun e => by rw [e, Certificates.TwDce.beq_t rfl] at hb; cases hb
       rw [hne, Bool.false_or]
-    · have he : (v == a) = true := beq_iff_eq.2 (beq_t hb).symm
+    · have he : (v == a) = true := beq_iff_eq.2 (Nat.eq_of_beq_eq_true hb).symm
       rw [he, Bool.true_or]
 
 theorem bitK_eq {n d x : Nat} {R M S : Nat → Nat} (hrow : rowOK n d R M S x = true) (q : Nat) :
@@ -66,7 +68,7 @@ theorem commonCount_of_ccK {d a b c : Nat} {R M S : Nat → Nat}
     commonCount (rowsArr 2300 d R)[a]! (rowsArr 2300 d R)[b]! = c := by
   unfold ccK at h
   simp only [Orb.strictB_eq] at h
-  rw [← beq_t h, cntK_card, CFSG.KC.Fi22Snd.rowsArr_get ha, CFSG.KC.Fi22Snd.rowsArr_get hb]
+  rw [← Nat.eq_of_beq_eq_true h, cntK_card, CFSG.KC.Fi22Snd.rowsArr_get ha, CFSG.KC.Fi22Snd.rowsArr_get hb]
   unfold commonCount
   rw [card_fin_eq 2300 (fun v => v ∈ decodeRow d (R a) ∧ v ∈ decodeRow d (R b))]
   exact congrArg Finset.card (Finset.filter_congr fun w _ => by
@@ -93,20 +95,20 @@ theorem colourLabelOK_of_clabK {n d k T L : Nat} {nbr : Array (List Nat)} {t : A
   have hc : ∀ v, cgetN n (colourK n S T pre k) v = (colourT n nbr t pre k)[v]! := by
     intro v
     unfold cgetN
-    rw [nIf_eq]
+    rw [SlpM.chk_nIf]
     by_cases hv : v < n
     · rw [ite_eq_left (blt_true hv)]
       exact CFSG.KC.Fi22Snd.cget_colourK hn hnbr hrow hsym ht hpre v
-    · rw [ite_eq_right (fun h' => hv (blt_t h')),
+    · rw [ite_eq_right (fun h' => hv (KS.Co2LE.blt_lt' h')),
         getElem!_neg _ _ (by rw [colourT_size]; omega)]
       rfl
   unfold clabK at h
   rw [Orb.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
   unfold colourLabelOK
   rw [Bool.and_eq_true, allLt_iff, allLt_iff]
   refine ⟨fun x hx => ?_, fun i hi => ?_⟩
-  · have e := beq_t (allN_iff.1 h1 x hx)
+  · have e := Nat.eq_of_beq_eq_true (allN_iff.1 h1 x hx)
     rw [hc, hc] at e
     rw [unpack12_get L hx, e]
     exact beq_self_eq_true _
@@ -119,8 +121,8 @@ theorem colourLabelOK_of_clabK {n d k T L : Nat} {nbr : Array (List Nat)} {t : A
     · have hne : (colourT n nbr t pre k)[roots.getD i 0]! ≠
           (colourT n nbr t pre k)[roots.getD j 0]! := by
         intro hAB
-        have e2 := e.2 (beq_false hij)
-        rw [hc, hc, hAB, beq_true rfl] at e2
+        have e2 := e.2 (SlpM.chk_beq_false hij)
+        rw [hc, hc, hAB, Certificates.TwDce.beq_t rfl] at e2
         exact absurd e2 (by decide)
       rw [beq_eq_false_iff_ne.2 hij, Bool.false_or, bne_iff_ne]
       exact hne

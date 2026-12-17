@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCTFieldTwist
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCTField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,8 +61,8 @@ theorem commute_scLevi_one {j : Fin (Tag.rank .E6)} (hj : j = 4 ∨ j = 5) :
       ∀ y ∈ CFSG.LieType.CurtisTits.levi (e6Datum K).rootGroup {j}, Commute x y := by
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine F4Pilot.forall_commute_sup_left (F4Pilot.forall_commute_sup_right ?_ ?_)
-    (F4Pilot.forall_commute_sup_right ?_ ?_)
+  refine F4Pilot.forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_scRootGroup_one hj (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_scRootGroup_one hj (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_scRootGroup_one hj (Or.inr rfl) (Or.inl rfl) hx hy
@@ -111,7 +112,7 @@ theorem adLevi_one_inf_eq_bot [CharP K 2] {j : Fin (Tag.rank .E6)} (hj : j = 4 �
   have hx1 : e6Data_valid.xm K (Pi.single 1 1) 1 ∈
       CFSG.LieType.CurtisTits.levi (e6Datum K).rootGroup {1} := by
     rw [CFSG.LieType.CurtisTits.levi_singleton]
-    exact mem_sup_left (e6Data_valid.xm_mem_rootGroup K _ 1)
+    exact Subgroup.mem_sup_left (e6Data_valid.xm_mem_rootGroup K _ 1)
   have hconj := e6Data_valid.hm_conj_xm K (isRoot_single .E6 1) 1 s 1
   rw [toWeight_pair_check.1, (hax _ hx1).eq, mul_inv_cancel_right] at hconj
   have hs := e6Data_valid.xm_injective K (isRoot_single .E6 1) hconj
@@ -123,13 +124,6 @@ theorem adLevi_one_inf_eq_bot [CharP K 2] {j : Fin (Tag.rank .E6)} (hj : j = 4 �
   rw [hs1, e6Data_valid.hm_one, map_one, mem_bot]
 
 end AdPair
-
-theorem exists_mul_eq_of_mem_sup_of_commute_E6 {M : Type*} [Group M] {A B : Subgroup M}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : M} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← F4Pilot.range_noncommCoprod_subtype hcomm] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
 
 theorem subset_nodes_high_of_one_not_mem {J : Finset (Fin (Tag.rank .E6))}
     (h1 : (1 : Fin (Tag.rank .E6)) ∉ J) : J ⊆ E6Neighbour.high.nodes :=
@@ -434,12 +428,12 @@ theorem fix_fieldFamilyE6 (J : {J : Finset (Fin (adjDatumE6 K).rank) // J.card �
       rw [← F4Pilot.levi_pair, ← hJ]
       exact hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      exists_mul_eq_of_mem_sup_of_commute_E6 (commute_adLevi_one (K := fixSubfield σ) hj) hx'
+      exists_mul_eq_of_mem_sup_of_commute (commute_adLevi_one (K := fixSubfield σ) hj) hx'
     obtain ⟨a', ha'⟩ := exists_levi_adjDatumE6_baseChangeGL (K := K) (fixSubfield σ).subtype ha
     obtain ⟨b', hb'⟩ := exists_levi_adjDatumE6_baseChangeGL (K := K) (fixSubfield σ).subtype hb
     have hyab : (⟨y, hy⟩ : ↥(CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {1} ⊔
         CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {j})) =
-        ⟨a', mem_sup_left a'.2⟩ * ⟨b', mem_sup_right b'.2⟩ := by
+        ⟨a', Subgroup.mem_sup_left a'.2⟩ * ⟨b', Subgroup.mem_sup_right b'.2⟩ := by
       refine Subtype.ext (Subtype.ext ?_)
       change ((y : adjointGroup .E6 K) : ModGL .E6 K) =
         ((a' : adjointGroup .E6 K) : ModGL .E6 K) * ((b' : adjointGroup .E6 K) : ModGL .E6 K)

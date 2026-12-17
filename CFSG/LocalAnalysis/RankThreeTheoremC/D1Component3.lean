@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactSections3
 import CFSG.LocalAnalysis.AGLEmbedding.NoXBlockBridgeK
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1Cases3
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -182,7 +183,7 @@ theorem exists_sylow_ne_bot_map_eq_inf_of_component3 {p : ℕ} {X : Type} [Group
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, htRK, ht, -⟩ :=
     CFSG.AGLEmbedding.exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot R hK
@@ -257,7 +258,7 @@ theorem d1NoXBlock3_of_inputsK (h1 : CFSG.CGT.PushingUpLit.AschbacherTheoremOneK
     (CFSG.AGLEmbedding.NoXBlock.assembly_isCharTwoType_of_open hS.charTwo)
     ⟨CFSG.AGLEmbedding.NoXBlock.inClassX_of_inClassXBlock hY, M,
       CFSG.AGLEmbedding.NoXBlock.isMaximalTwoLocal_of_glb hM, hYM,
-      CFSG.AGLEmbedding.NoXBlock.isSubnormal_subgroupOf_of_open hsub⟩
+      ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsub⟩
   omega
 
 theorem false_of_extremal_of_theoremD1 (hD1 : TheoremD1 G) (hS : Setting G) {p : ℕ}

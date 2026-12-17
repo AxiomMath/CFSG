@@ -37,10 +37,6 @@ theorem nonemptyK_spec : ∀ {W : List (List Nat)}, nonemptyK W = true → ∀ w
     · exact List.cons_ne_nil _ _
     · exact nonemptyK_spec h v hv
 
-theorem splitOn_comma (cs : List Char) :
-    (String.ofList cs).splitOn "," = (cs.splitOn ',').map String.ofList :=
-  splitOn_one "," ',' rfl rfl (by decide) rfl (by decide) cs
-
 theorem wordC_ok (w : List Nat) : OkC ['-', ','] (wordC w) :=
   intercalate_ok (sep_ok (by simp)) fun l hl => by
     obtain ⟨c, -, rfl⟩ := List.mem_map.1 hl
@@ -48,7 +44,7 @@ theorem wordC_ok (w : List Nat) : OkC ['-', ','] (wordC w) :=
 
 theorem read_wordC {w : List Nat} (hw : w ≠ []) :
     ((String.ofList (wordC w)).splitOn ",").map (fun z => z.toInt?.getD 0) = w.map decZ := by
-  rw [splitOn_comma, wordC, List.splitOn_intercalate ',' ?_ (by simpa using hw), List.map_map,
+  rw [Co1P.splitOn_comma, wordC, List.splitOn_intercalate ',' ?_ (by simpa using hw), List.map_map,
     List.map_map]
   · refine List.map_congr_left fun c _ => ?_
     simp only [Function.comp_apply, intC_toInt, Option.getD_some]

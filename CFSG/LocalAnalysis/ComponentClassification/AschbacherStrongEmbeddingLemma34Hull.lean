@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingSplit
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34OddCore
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Product
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -30,26 +31,6 @@ theorem mem_sylow_of_mem_center [Finite G] {c : G} (hc : c ∈ Subgroup.center G
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
   exact hp.le_sylow_of_normal T (Subgroup.mem_zpowers c)
-
-omit [Finite G] in
-theorem commutatorElement_mul_left_of_commute {a x y : G} (hax : Commute a x)
-    (hay : Commute a y) : ⁅a * x, y⁆ = ⁅x, y⁆ := by
-  have hc : Commute a (x * y * x⁻¹) := (hax.mul_right hay).mul_right hax.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * x * y * (a * x)⁻¹ * y⁻¹ = a * (x * y * x⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * a * a⁻¹ * y⁻¹ := by rw [hc.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-omit [Finite G] in
-theorem commutatorElement_mul_right_of_commute {b x y : G} (hbx : Commute b x)
-    (hby : Commute b y) : ⁅x, b * y⁆ = ⁅x, y⁆ := by
-  have hc : Commute b (x * y * x⁻¹ * y⁻¹) :=
-    ((hbx.mul_right hby).mul_right hbx.inv_right).mul_right hby.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (b * y) * x⁻¹ * (b * y)⁻¹ = b * (x * y * x⁻¹ * y⁻¹) * b⁻¹ := by
-        rw [show x * (b * y) = b * x * y by rw [← mul_assoc, ← hbx.eq]]
-        group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [hc.eq, mul_inv_cancel_right]
 
 section Hull
 
@@ -122,9 +103,9 @@ theorem commutator_hull_odd_index (hz : orderOf z = 2) (huL : u ∈ involutionPo
     obtain ⟨l, hl⟩ := exists_zpow_mul_mem_of_mem_hull hucen hy
     have hyL : u ^ l * y ∈ L := L.mul_mem (L.zpow_mem huL l) hy
     have heq : ⁅x, y⁆ = ⁅u ^ k * x, u ^ l * y⁆ := by
-      rw [commutatorElement_mul_left_of_commute ((hucen x hx).zpow_left k)
+      rw [comm_mul_left ((hucen x hx).zpow_left k)
           ((hucen _ hyL).zpow_left k),
-        commutatorElement_mul_right_of_commute ((hucen x hx).zpow_left l)
+        OddStandard.SmallF3.HarrisU33.S4A.commutator_mul_right_of_commute ((hucen x hx).zpow_left l)
           ((hucen y hy).zpow_left l)]
     rw [heq, commutatorElement_def]
     exact M.mul_mem (M.mul_mem (M.mul_mem hk hl) (M.inv_mem hk)) (M.inv_mem hl)
@@ -344,7 +325,7 @@ theorem exists_bender
   · omega
   have hLn : (involutionPointHull z₀).Normal := minimalLocalFailure_hull_normal z₀
   have hcoreL : CFSG.oddCore (involutionPointHull z₀) = ⊥ :=
-    oddCore_eq_bot_of_normal' hO (involutionPointHull z₀)
+    oddCore_eq_bot_of_normal hO (involutionPointHull z₀)
   let q := QuotientGroup.mk' (CFSG.oddCore (involutionPointHull z₀))
   have hinj : Function.Injective q := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
@@ -429,7 +410,7 @@ theorem exists_bender
     exact (mul_left_cancel this).symm
   refine ⟨⁅involutionPointHull z₀, involutionPointHull z₀⁆, hKn,
     fusionIsBenderGroup_of_stronglyEmbedded
-      (oddCore_eq_bot_of_normal' hO ⁅involutionPointHull z₀, involutionPointHull z₀⁆) hgen
+      (oddCore_eq_bot_of_normal hO ⁅involutionPointHull z₀, involutionPointHull z₀⁆) hgen
     hse hk₁2 hk₂2 hk12 hk12ne, hse, ?_⟩
   refine ⟨commutingPairSubgroup k₁ k₂ hk₁k₁ hk₂k₂ hk12, ?_, fun x => ?_⟩
   · rw [commutingPairSubgroup_card hk₁1 hk₂1 hk12ne]

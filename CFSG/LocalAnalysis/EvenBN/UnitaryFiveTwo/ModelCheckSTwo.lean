@@ -39,12 +39,7 @@ theorem Esub_le_normalizer_Ssub : Esub ≤ normalizer (Ssub : Set SU52) :=
   Esub_le_DiagSub.trans DiagSub_le_normalizer_Ssub
 
 theorem e₂SU_mem_normalizer_Ssub : e₂SU ∈ normalizer (Ssub : Set SU52) :=
-  Esub_le_normalizer_Ssub (mem_sup_right (mem_zpowers _))
-
-theorem mat_npow (g : SU52) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul, ih]
+  Esub_le_normalizer_Ssub (Subgroup.mem_sup_right (mem_zpowers _))
 
 @[expose] def eTorDiag (i j : Fin 3) : Fin 5 → F4 := fun k =>
   (![1, F4.ω, F4.ω, F4.ω, 1] : Fin 5 → F4) k ^ (i : ℕ) *
@@ -57,7 +52,7 @@ theorem mat_eTor (i j : Fin 3) :
   rfl
 
 theorem eTor_mem_Esub (i j : Fin 3) : e₁SU ^ (i : ℕ) * e₂SU ^ (j : ℕ) ∈ Esub :=
-  mul_mem (mem_sup_left (npow_mem_zpowers _ _)) (mem_sup_right (npow_mem_zpowers _ _))
+  mul_mem (Subgroup.mem_sup_left (npow_mem_zpowers _ _)) (Subgroup.mem_sup_right (npow_mem_zpowers _ _))
 
 theorem eTorDiag_ne_zero : ∀ i j k, eTorDiag i j k ≠ 0 := by
   unfold eTorDiag
@@ -123,7 +118,7 @@ theorem exists_mul_of_mem_normalizer_Ssub {n : SU52} (hn : n ∈ normalizer (Ssu
 theorem normalizer_Ssub : normalizer (Ssub : Set SU52) = Ssub ⊔ Esub := by
   refine le_antisymm (fun n hn => ?_) (sup_le le_normalizer Esub_le_normalizer_Ssub)
   obtain ⟨i, j, hu, -⟩ := exists_mul_of_mem_normalizer_Ssub hn
-  have := mul_mem (mem_sup_right (eTor_mem_Esub i j)) (mem_sup_left hu)
+  have := mul_mem (Subgroup.mem_sup_right (eTor_mem_Esub i j)) (Subgroup.mem_sup_left hu)
   rwa [mul_inv_cancel_left] at this
 
 theorem normalizer_Ssub_conj_mem_commutator {n x : SU52}
@@ -237,7 +232,7 @@ theorem mem_Fsub_of_conj_e₂ {x : SU52} (hx : x ∈ X₄sub ⊔ Fsub)
 
 theorem mem_ZX₄sub_of_conj_e₂ {x : SU52} (hx : x ∈ X₄sub)
     (h : x⁻¹ * (e₂SU * x * e₂SU⁻¹) ∈ ZX₄sub) : x ∈ ZX₄sub := by
-  have hF := mem_Fsub_of_conj_e₂ (mem_sup_left hx) (mem_sup_right h)
+  have hF := mem_Fsub_of_conj_e₂ (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right h)
   obtain ⟨a, b, hm⟩ := mem_X₄sub.1 hx
   have h20 := (mem_Fsub.1 hF).2.2.2
   rw [hm] at h20
@@ -251,7 +246,7 @@ theorem eq_Fsub_or_eq_of_conj_e₂ {R : Subgroup SU52} (hFR : Fsub ≤ R) (hR : 
   · exact Or.inl (le_antisymm hRF hFR)
   right
   refine le_antisymm hR fun y hy => ?_
-  obtain ⟨r, hrR, hrF⟩ := IsConcreteLE.not_le_iff_exists.1 hRF
+  obtain ⟨r, hrR, hrF⟩ := not_le_iff_exists_mem_notMem.1 hRF
   have hr := hR hrR
   have hr20 : mat r 2 0 ≠ 0 := fun h0 => hrF (by
     obtain ⟨hrS, h21, h10⟩ := mem_X₄sub_sup_Fsub_iff_mat.1 hr
@@ -303,7 +298,7 @@ theorem eTor_mem_zpowers_of_two_eq {i j : Fin 3} (h : eTorDiag i j 2 = eTorDiag 
 theorem mem_Ssub_sup_zpowers_of_conj_mem {s : SU52} (hs : s ∈ normalizer (Ssub : Set SU52))
     (h : ∀ x ∈ X₄sub ⊔ Fsub, x⁻¹ * (s * x * s⁻¹) ∈ Fsub) :
     s ∈ Ssub ⊔ zpowers (e₁SU ^ 2 * e₂SU) := by
-  have hx : x₄SU 1 F4.ω one_omega_rel ∈ X₄sub ⊔ Fsub := mem_sup_left (x₄SU_mem _ _ _)
+  have hx : x₄SU 1 F4.ω one_omega_rel ∈ X₄sub ⊔ Fsub := Subgroup.mem_sup_left (x₄SU_mem _ _ _)
   have e := (inv_mul_mem_Fsub_iff_of_mem hx (normalizer_Ssub_conj_mem_X₄sub_sup_Fsub hs hx)).1
     (h _ hx)
   rw [mat_conj_two_zero_of_mem_normalizer hs hx, mat_x₄SU] at e
@@ -313,7 +308,7 @@ theorem mem_Ssub_sup_zpowers_of_conj_mem {s : SU52} (hs : s ∈ normalizer (Ssub
     linear_combination (-mat s 0 0) * e - mat s 2 2 * h00
   obtain ⟨i, j, hu, hd⟩ := exists_mul_of_mem_normalizer_Ssub hs
   have hij : eTorDiag i j 2 = eTorDiag i j 0 := by rw [← hd, ← hd, h22]
-  have := mul_mem (mem_sup_right (eTor_mem_zpowers_of_two_eq hij)) (mem_sup_left hu)
+  have := mul_mem (Subgroup.mem_sup_right (eTor_mem_zpowers_of_two_eq hij)) (Subgroup.mem_sup_left hu)
   rwa [mul_inv_cancel_left] at this
 
 theorem conj_mem_of_mem_Ssub_sup_zpowers {s : SU52}
@@ -346,7 +341,7 @@ theorem conj_mem_of_mem_Ssub_sup_zpowers {s : SU52}
     have := mat_eTor 2 1
     rwa [show ((2 : Fin 3) : ℕ) = 2 from rfl, show ((1 : Fin 3) : ℕ) = 1 from rfl, pow_one] at this
   have hN : e₁SU ^ 2 * e₂SU ∈ normalizer (Ssub : Set SU52) := Esub_le_normalizer_Ssub
-    (mul_mem (pow_mem (mem_sup_left (mem_zpowers _)) 2) (mem_sup_right (mem_zpowers _)))
+    (mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers _)) 2) (Subgroup.mem_sup_right (mem_zpowers _)))
   have ht : e₁SU ^ 2 * e₂SU ∈ T := ⟨hN, fun x hx => by
     refine (inv_mul_mem_Fsub_iff_of_mem hx (normalizer_Ssub_conj_mem_X₄sub_sup_Fsub hN hx)).2 ?_
     rw [mat_conj_diag (eTorDiag_ne_zero 2 1) hm]
@@ -372,10 +367,10 @@ theorem not_conj_fld_trivial {s : SU52} (hs : ∀ x ∈ Ssub, s * fld x * s⁻¹
   have key : ∀ (a b : F4) (hab : a * bar a = b + bar b),
       a = mat s 2 2 * mat s⁻¹ 0 0 * bar a := by
     intro a b hab
-    have hx : x₄SU a b hab ∈ X₄sub ⊔ Fsub := mem_sup_left (x₄SU_mem _ _ _)
+    have hx : x₄SU a b hab ∈ X₄sub ⊔ Fsub := Subgroup.mem_sup_left (x₄SU_mem _ _ _)
     have hfx : fld (x₄SU a b hab) ∈ X₄sub ⊔ Fsub := by
       rw [fld_x₄SU]
-      exact mem_sup_left (x₄SU_mem _ _ _)
+      exact Subgroup.mem_sup_left (x₄SU_mem _ _ _)
     have e := (inv_mul_mem_Fsub_iff_of_mem hx
       (normalizer_Ssub_conj_mem_X₄sub_sup_Fsub hn hfx)).1 (h _ hx)
     rw [mat_conj_two_zero_of_mem_normalizer hn hfx, fld_x₄SU] at e
@@ -422,7 +417,7 @@ theorem exists_eq_conj_of_mem_of_isPGroup {Q : Subgroup (MulAut SU52)} (hQ : IsP
       exact orderOf_dvd_of_pow_eq_one hk')
     have hsup := (IsPGroup.of_card card_Ssub).to_sup_of_normal_left' hZ (zpowers_le.2 hnN)
     rw [← eq_Ssub_of_isPGroup hsup le_sup_left]
-    exact mem_sup_right (mem_zpowers n)
+    exact Subgroup.mem_sup_right (mem_zpowers n)
   obtain ⟨n, rfl | rfl⟩ := exists_eq_conj_or_eq_conj_mul_fld α
   · exact ⟨n, inner n hα, rfl⟩
   exfalso
@@ -439,7 +434,7 @@ theorem exists_eq_conj_of_mem_of_isPGroup {Q : Subgroup (MulAut SU52)} (hQ : IsP
     rw [← hγ]
     exact mul_mem (he _ hα) (inv_mem hα))
   have he₁N : e₁SU ∈ normalizer (Ssub : Set SU52) :=
-    Esub_le_normalizer_Ssub (mem_sup_left (mem_zpowers _))
+    Esub_le_normalizer_Ssub (Subgroup.mem_sup_left (mem_zpowers _))
   have l1 := lower_of_mem_normalizer_Ssub he₁N
   have l2 := lower_of_mem_normalizer_Ssub hnN
   have l3 := lower_of_mem_normalizer_Ssub (mul_mem he₁N hnN)

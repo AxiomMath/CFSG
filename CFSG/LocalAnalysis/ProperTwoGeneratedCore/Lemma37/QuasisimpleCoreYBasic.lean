@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXOneComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -127,12 +128,6 @@ theorem card_quotient_lt (hL : OneComponent Y e v L) (hc : BaseConfig Y e) :
     _ = Nat.card L := hL'.symm
     _ ≤ Nat.card X := Subgroup.card_le_card_group L
 
-omit [Finite X] in
-theorem mem_center_of_mem_centralizer {l : L}
-    (hl : (l : X) ∈ Subgroup.centralizer (L : Set X)) : l ∈ Subgroup.center L :=
-  Subgroup.mem_center_iff.mpr fun g => Subtype.ext
-    (Subgroup.mem_centralizer_iff.mp hl g g.2)
-
 theorem eq_one_or_eq_of_card_two (hL : OneComponent Y e v L) (hc : BaseConfig Y e)
     (hZ : Nat.card (Subgroup.center L) = 2) {c : L} (hcZ : c ∈ Subgroup.center L) :
     c = 1 ∨ (c : X) = e := by
@@ -153,7 +148,7 @@ theorem not_mem_of_card_two (hL : OneComponent Y e v L) (hc : BaseConfig Y e) (h
   intro hvL
   have hord := hc.orderOf_eq_four hv
   rcases hL.eq_one_or_eq_of_card_two hc hZ
-      (mem_center_of_mem_centralizer (l := ⟨v, hvL⟩) hL.mem_centralizer) with h | h
+      (mem_center_of_mem_centralizer_twistedA (l := ⟨v, hvL⟩) hL.mem_centralizer) with h | h
   · rw [show v = 1 from congrArg Subtype.val h, orderOf_one] at hord
     exact absurd hord (by decide)
   · have h2 := hc.order

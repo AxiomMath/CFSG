@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR0Action
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.AbelianSylowCentre
 public import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.RankThree.PartTwo.Sec13.F135LastParts
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt
 
 public section
 
@@ -15,11 +19,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
-
-theorem r0_isPGroup_three {G : Type*} [Group G] {A : Subgroup G} (hA : ∀ x ∈ A, x ^ 3 = 1) :
-    IsPGroup 3 A := by
-  intro x
-  exact ⟨1, by simpa using Subtype.ext (hA x x.2)⟩
 
 theorem r0_le_normalizer_zpowers_of_le_centralizer {G : Type*} [Group G] {A : Subgroup G} {c : G}
     (hA : A ≤ Subgroup.centralizer ({c} : Set G)) :
@@ -64,7 +63,7 @@ theorem exists_abelian_sylow {G : Type} [Group G] [Finite G] {A : Subgroup G} {c
       Subgroup.normalizer ((Q : Subgroup G) : Set G) ≤ Subgroup.normalizer (A : Set G) := by
   have hc3 : orderOf c = 3 := hD.orderOf_eq
   have hAexp : ∀ x ∈ A, x ^ 3 = 1 := hD.isElemAbelian.2
-  have hA3 : IsPGroup 3 A := r0_isPGroup_three hAexp
+  have hA3 : IsPGroup 3 A := isPGroup_of_pow hAexp
   set M : Subgroup G := Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
     Subgroup.normalizer (L : Set G) with hMdef
   have hAM : A ≤ M := le_inf (r0_le_normalizer_zpowers_of_le_centralizer hD.A_le_centralizer)
@@ -77,7 +76,7 @@ theorem exists_abelian_sylow {G : Type} [Group G] [Finite G] {A : Subgroup G} {c
     le_centralizer_of_isPGroup_three hc3 hQ3 (hQM.trans inf_le_left)
   have hΘ : Q ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := inf_theta_eq_bot hQ3
   have hker : A ⊓ Sec4.thetaQuotCentralizer L = Subgroup.zpowers c :=
-    inf_thetaQuotCentralizer_eq hD
+    Item134Arg128Fail.inf_thetaQuotCentralizer_eq hD
   have hAker : Nat.card (A ⊓ Sec4.thetaQuotCentralizer L : Subgroup G) ≤ 3 := by
     rw [hker]
     exact hD.card_zpowers.le
@@ -251,6 +250,6 @@ theorem r0_holds : R0 := by
            t_mem_W := Subgroup.pow_mem _ htA m
            t_norm_L := Subgroup.pow_mem _ htL m
            t_two := ⟨n, hn⟩
-           t_inv := pow_conj_inv_of_odd htc hm }⟩
+           t_inv := pow_odd_inverts htc hm }⟩
 
 end CFSG.RankThree.PartTwo.Sec13.F135Last

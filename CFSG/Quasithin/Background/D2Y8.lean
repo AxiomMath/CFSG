@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Y7
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem kerMod_cube_mem (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) {z k : MulAut
   have hkζc : Commute k ζ := commute_zpowers_of_commute hkz hζ
   have hζ3 : ζ ^ 3 = 1 := by
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hζ
-    exact zpow_cube_eq_one hz3 m
+    exact zpow_pow_three hz3 m
   have key : ∀ n : ℕ, k ^ n * r * (k ^ n)⁻¹ = ζ ^ n * r := by
     intro n
     induction n with

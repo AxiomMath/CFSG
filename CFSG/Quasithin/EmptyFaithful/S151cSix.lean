@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cFDec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -110,7 +112,7 @@ theorem block_not_shape_six (h : Setting151c X Tb Xc) {r : ℚ}
     have h2 : x ^ 2 = 1 := hA'2.2 x hx.2
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; group
-  have hcard := card_sup_of_normalizes hnorm hinf
+  have hcard := inv_card_sup hnorm hinf
   rw [← hXeq, hF27, hA'4] at hcard
   have hA'mem : A' ∈ QhatStar (autSub L (commV L)) := by
     rw [hsyl]
@@ -139,7 +141,7 @@ theorem block_not_shape_six (h : Setting151c X Tb Xc) {r : ℚ}
       rwa [hLnorm x hx] at this
     have hUinv : ∀ x ∈ X, ∀ u ∈ commV L, x u ∈ commV L := fun x hx u hu => hLn.commV_invariant hx hu
     have hUS := h.uStar hUinv
-    have hXs : X ≤ stabSub (commV L) := le_stabSub_of_invariant hUinv
+    have hXs : X ≤ stabSub (commV L) := le_stabSub_of_forall hUinv
     have hfd : FDec (autSub L (commV L)) Pi :=
       { mem := fun i => ⟨by rw [hFp]; exact d.le_P i, by simpa using d.card_eq i,
           by simpa using d.rk_eq i⟩

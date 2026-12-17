@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerQKFC1U33
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Proved
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3LinTwoIrr
 import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem irreducible_or_psl28_of_gls3ConclusionPlus {X : Type} [Group X] [Finite 
   subst hp3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hPK : ¬ 3 ∣ K.index → (P : Subgroup X) ≤ K :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i1810_le_of_not_dvd_index P.isPGroup
+    i1810_le_of_not_dvd_index P.isPGroup
   obtain ⟨-, -, h⟩ := h
   rcases h with ⟨q, hq3, hI, hidx, -, -, hEl, hcard⟩ | ⟨q, hq3, hI, hidx, -⟩ | ⟨m, hI, -⟩ |
       ⟨hI, hidx, -, h9, hΓ, ⟨e⟩, h27, -⟩ | ⟨-, hidx, hEl, -, hΓ, J, -, hJ, hJirr⟩ |

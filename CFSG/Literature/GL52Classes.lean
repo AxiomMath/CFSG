@@ -2,6 +2,8 @@ module
 
 public import CFSG.Literature.GL52Local
 public import CFSG.Literature.GL52LocalS
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Misc.GL52.ClsLemmas
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.Literature.GL52
 
 open CFSG CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native
-
-theorem fixCount_conj (g x : G) : fixCount (g * x * g⁻¹) = fixCount x := by
-  unfold fixCount
-  refine Finset.card_bij (fun i _ => glPerm g⁻¹ i) (fun i hi => ?_) (fun i _ j _ h => ?_)
-    (fun j hj => ⟨glPerm g j, ?_, ?_⟩)
-  · simp only [Finset.mem_filter, Finset.mem_univ, true_and, map_mul, map_inv,
-      Equiv.Perm.mul_apply] at hi ⊢
-    have := congrArg (glPerm g).symm hi
-    simpa [Equiv.Perm.inv_def] using this
-  · exact (glPerm g⁻¹).injective h
-  · simp only [Finset.mem_filter, Finset.mem_univ, true_and, map_mul, map_inv,
-      Equiv.Perm.mul_apply] at hj ⊢
-    simp [hj]
-  · simp
 
 theorem card_split (P Q : G → Prop) :
     Nat.card {x : G // P x} = Nat.card {x : G // P x ∧ Q x} + Nat.card {x : G // P x ∧ ¬ Q x} := by
@@ -41,7 +29,7 @@ theorem empty_of_card_zero {P : G → Prop} (h : Nat.card {x : G // P x} = 0) (x
 theorem card_class (x : G) (n : ℕ) (hn : Nat.card (Subgroup.centralizer {x}) = n) (m : ℕ)
     (hm : m * n = 9999360) : Nat.card {y : G // IsConj x y} = m := by
   have h := card_isConj_mul_card_centralizer x
-  rw [hn, card_G_eq, ← hm] at h
+  rw [hn, CertificateChecks.KernelMisc.GL52K.card_G, ← hm] at h
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · rw [h0] at hm; omega
@@ -72,14 +60,14 @@ theorem order_three_fixCount
 theorem isConj_tau1
     {x : G} (hx : orderOf x = 3) (hf : fixCount x = 1) : IsConj glTau1 x :=
   isConj_of_card_le glTau1 (fun y => orderOf y = 3 ∧ fixCount y = 1) ⟨orderOf_tau1, fixCount_tau1⟩
-    (fun g y hy => ⟨(orderOf_conj g y).trans hy.1, (fixCount_conj g y).trans hy.2⟩)
+    (fun g y hy => ⟨(orderOf_conj g y).trans hy.1, (CertificateChecks.KernelMisc.GL52K.fixCount_conj g y).trans hy.2⟩)
     (by rw [card_class glTau1 180 card_centralizer_tau1 55552 (by norm_num),
       card_order_three_fix 1 (Or.inl rfl)]; simp) x ⟨hx, hf⟩
 
 theorem isConj_tau2
     {x : G} (hx : orderOf x = 3) (hf : fixCount x = 7) : IsConj glTau2 x :=
   isConj_of_card_le glTau2 (fun y => orderOf y = 3 ∧ fixCount y = 7) ⟨orderOf_tau2, fixCount_tau2⟩
-    (fun g y hy => ⟨(orderOf_conj g y).trans hy.1, (fixCount_conj g y).trans hy.2⟩)
+    (fun g y hy => ⟨(orderOf_conj g y).trans hy.1, (CertificateChecks.KernelMisc.GL52K.fixCount_conj g y).trans hy.2⟩)
     (by rw [card_class glTau2 504 card_centralizer_tau2 19840 (by norm_num),
       card_order_three_fix 7 (Or.inr rfl)]; simp) x ⟨hx, hf⟩
 

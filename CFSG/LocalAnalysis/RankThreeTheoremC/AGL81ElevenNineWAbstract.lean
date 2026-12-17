@@ -169,7 +169,7 @@ theorem leviInnAtW_of_levi_dataP {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     rw [hx]
     exact hl
   set x₀ : ↥Q := ⟨x, hxQ⟩ with hx₀
-  have hn := ParabCensus.le_normalizer_of_commutator_le hS hc
+  have hn := le_normalizer_of_commutator_self hS hc
   have hgN : ∀ j, ∀ s ∈ S j, β x₀ j * s * (β x₀ j)⁻¹ ∈ S j := by
     intro j s hs
     have hsp : Pi.mulSingle j s ∈ Subgroup.pi Set.univ S :=

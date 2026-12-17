@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm33
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_fusionZStar_of_normal (hQ : Group.IsPerfect Q)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set π := QuotientGroup.mk' (pPrimeCore 2 Q) with hπ
   have hNm : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective _)
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hNm with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hq hNm with h | h
   · exfalso
     apply hNt
     have hsup : N ⊔ pPrimeCore 2 Q = ⊤ := by
@@ -58,7 +59,7 @@ theorem le_fusionZStar_of_normal (hQ : Group.IsPerfect Q)
     have : Nontrivial (Q ⧸ N) :=
       Finite.one_lt_card_iff_nontrivial.mp (lt_of_le_of_ne Nat.card_pos (Ne.symm h1))
     exact Group.IsPerfect.not_isSolvable (G := Q ⧸ N) hsolv
-  · rw [Sol78.fusionZStar_eq_comap]
+  · rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact map_le_iff_le_comap.mp h
 
 end General
@@ -113,7 +114,7 @@ theorem index_fusionZStar_eq_index_center {K : Subgroup (Y ⧸ pPrimeCore 2 Y)} 
       exact MonoidHom.mem_ker.mpr (Subtype.ext h2)
   have hZ : Open.fusionZStar ↥L = (center ↥K).comap f := by
     ext x
-    rw [Sol78.fusionZStar_eq_comap, mem_comap, mem_comap, mem_center_iff, mem_center_iff]
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_comap, mem_center_iff, mem_center_iff]
     constructor
     · intro h k
       obtain ⟨y, rfl⟩ := hf k
@@ -190,7 +191,7 @@ theorem le_twoLayerIn_inf_centralizer {X J : Subgroup G} {s : G} (hsX : s ∈ X)
     have hZE : Z ≤ E := inf_le_left
     have hZn : (Z.subgroupOf E).Normal := by
       rw [normal_subgroupOf_iff_le_normalizer hZE]
-      refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
       obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
       refine mem_inf.mpr ⟨mul_mem (mul_mem hc hxE) (inv_mem hc), ?_⟩
       rw [mem_centralizer_iff]

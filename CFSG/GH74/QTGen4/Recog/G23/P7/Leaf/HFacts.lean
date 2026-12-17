@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.G23.P7.HModel
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HFactsModel
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HFactsMap
+import Certificates.Kernel.HcReplay.FactsGlue
 
 public section
 
@@ -25,7 +26,7 @@ theorem leafHFacts :
     have h1 : φ ⟨e i.castSucc, hL.mem_castSucc i⟩ = gA i := by
       apply Subtype.ext
       rw [hφ i]
-      exact hf_f5_eq i
+      exact KC.HcPack.f5Eq i
     show ((φ.symm (gA i) : H) : G) = e i.castSucc
     rw [← h1, MulEquiv.symm_apply_apply]
   have hrange : ι.range = H := by

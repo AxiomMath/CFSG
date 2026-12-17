@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15P0
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,18 +11,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (E : Subgroup G) :
-    normalizer (E : Set G) ≤ normalizer (centralizer (E : Set G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · exact conj_mem_centralizer hn
-  · intro hc
-    have := conj_mem_centralizer (inv_mem hn) hc
-    simpa [mul_assoc] using this
 
 theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(pointsIn R E))}
     (hD : PointsData R E H) (hT : TranslationData R E T)
@@ -100,7 +89,7 @@ theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(po
   have hP₀eq : P₀ = ⁅X, P₀⁆ ⊔ C := by
     refine le_antisymm (fun q hq => ?_) (sup_le hcommP hCP₀)
     by_cases hqR : rightConjugate R q = R
-    · exact mem_sup_right (hP₀s q hq hqR)
+    · exact Subgroup.mem_sup_right (hP₀s q hq hqR)
     obtain ⟨y, hy, hyQ⟩ := hcomm_pts _ (rightConjugate_mem_pointsIn hRpt (hP₀N hq)) hqR
     have hqy : q * y⁻¹ ∈ C := hP₀s _ (P₀.mul_mem hq (P₀.inv_mem (hcommP hy))) (by
       rw [← rightConjugate_mul, ← hyQ, rightConjugate_mul, mul_inv_cancel, rightConjugate_one])
@@ -108,7 +97,7 @@ theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(po
     rw [this, sup_comm]
     exact mul_mem_sup hqy hy
   have hON : normalizer (E : Set G) ≤ normalizer (O : Set G) :=
-    (normalizer_le_normalizer_centralizer E).trans (AS76b.normalizer_le_normalizer_oddCoreIn C)
+    (normalizer_le_normalizer_CE E).trans (AS76b.normalizer_le_normalizer_oddCoreIn C)
   have hOX' : ⁅O, X⁆ = ⊥ := by
     rw [commutator_eq_bot_iff_le_centralizer]
     exact hOX
@@ -126,10 +115,10 @@ theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(po
     rw [le_centralizer_iff]
     refine sup_le (commutator_eq_bot_iff_le_centralizer.mp h3) ?_
     rw [← le_centralizer_iff]
-    exact AS76b.oddCoreIn_le C
+    exact Asc76X.oddCoreIn_le C
   have hEC : E ≤ C := fun x hx => mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   have hWP₀ : W ≤ P₀ := sup_le hcommP (hEC.trans hCP₀)
-  have hOP₀ : O ≤ P₀ := (AS76b.oddCoreIn_le C).trans hCP₀
+  have hOP₀ : O ≤ P₀ := (Asc76X.oddCoreIn_le C).trans hCP₀
   have hWO : O ⊔ W = P₀ := by
     refine le_antisymm (sup_le hOP₀ hWP₀) ?_
     calc P₀ = ⁅X, P₀⁆ ⊔ C := hP₀eq
@@ -146,7 +135,7 @@ theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(po
     rw [← h, h16', hCcard]
     ring
   have hWN : W ≤ normalizer (O : Set G) := hWP₀.trans (hP₀N.trans hON)
-  have hsupW := card_sup_mul_card_inf hWN
+  have hsupW := card_sup_mul_card_inf_ch62 hWN
   rw [hWO, hP₀card] at hsupW
   have hOpos : 0 < Nat.card O := Nat.card_pos
   have hWcard : Nat.card W = 2 ^ 10 * Nat.card (O ⊓ W : Subgroup G) := by
@@ -160,15 +149,15 @@ theorem step15ii_of_data {R E H X : Subgroup G} {T : Subgroup (Equiv.Perm ↥(po
   have hPcard : Nat.card P = 2 ^ 10 := by
     have hm0 : Nat.card (O ⊓ W : Subgroup G) ≠ 0 := Nat.card_pos.ne'
     have hfac : (2 ^ 10 * Nat.card (O ⊓ W : Subgroup G)).factorization 2 = 10 := by
-      rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply, Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+      rw [Nat.factorization_mul (by positivity) hm0, add_apply, Nat.factorization_pow,
+        smul_apply, Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd hOWodd.not_two_dvd_nat]
       rfl
     rw [hP.card_eq, hWcard, hfac]
   have hPW : P ≤ W := hP.le
   have hP2 : IsPGroup 2 P := hP.isPGroup
   have hOP : O ⊓ P = ⊥ := AS76b.oddCoreIn_inf_eq_bot hP2
-  have hsupP := card_sup_mul_card_inf (hPW.trans hWN)
+  have hsupP := card_sup_mul_card_inf_ch62 (hPW.trans hWN)
   rw [hOP, card_bot, mul_one, hPcard] at hsupP
   have hOPeq : O ⊔ P = P₀ := Subgroup.eq_of_le_of_card_ge (sup_le hOP₀ (hPW.trans hWP₀))
     (by rw [hsupP, hP₀card, mul_comm])

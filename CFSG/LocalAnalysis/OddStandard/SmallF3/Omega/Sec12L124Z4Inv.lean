@@ -11,7 +11,6 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.GH74.Defs
 public import CFSG.Goldschmidt.BasicG
@@ -50,10 +49,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -67,7 +64,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -84,6 +80,9 @@ public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Statements
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -132,7 +131,7 @@ private theorem sec124_f_sq_eq (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB
     sec124_z4_mem_of_sq hZ hBV F.bdata.2.1 hB2 (x * x'⁻¹) hd hd2
   have hf1 : sec12f t (x * x'⁻¹) = 1 := (sec121_f_eq_one_iff_V F hE hd).mpr hdB
   have hmul : sec12f t (x * x'⁻¹) = sec12f t x * (sec12f t x')⁻¹ := by
-    rw [sec12E_f_mul F (hVP hx) (hVP hx'inv), sec121_f_inv F (hVP hx')]
+    rw [sec12E_f_mul F (hVP hx) (hVP hx'inv), sec12E_f_inv F (hVP hx')]
   exact mul_inv_eq_one.mp (hmul ▸ hf1)
 
 private theorem sec124_delta (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L))
@@ -178,10 +177,10 @@ private theorem sec124_delta_add (F : Sec12Frame t L S) (hE : IsSylow2Of E (secC
     rw [sec12E_f_mul F (hVP hx) (hVP hx'), hδprop n hn x hx hxsq, hδprop m hm x' hx' hx'sq]
     exact (hperm.1 (δ n) (δ m) (hδeven n hn) (hδeven m hm)).symm
   have h2 : sec12f t (x * x') = φ (δ (n + m)) :=
-    hδprop (n + m) (isEvenVec_add_vec hn hm) (x * x') hxx'V hsq
+    hδprop (n + m) (sec1011_isEvenVec_add hn hm) (x * x') hxx'V hsq
   have hφeq : φ (δ (n + m)) = φ (δ n + δ m) := by rw [← h2, h1]
-  exact hperm.2.1 (δ (n + m)) (δ n + δ m) (hδeven (n + m) (isEvenVec_add_vec hn hm))
-    (isEvenVec_add_vec (hδeven n hn) (hδeven m hm)) hφeq
+  exact hperm.2.1 (δ (n + m)) (δ n + δ m) (hδeven (n + m) (sec1011_isEvenVec_add hn hm))
+    (sec1011_isEvenVec_add (hδeven n hn) (hδeven m hm)) hφeq
 
 private theorem sec124_delta_comm (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L))
     (hZ : IsZ4Pow4 (secV t S L E)) {φ : (Fin 5 → ZMod 2) → G}
@@ -200,12 +199,12 @@ private theorem sec124_delta_comm (F : Sec12Frame t L S) (hE : IsSylow2Of E (sec
     have h1 : (y * x * y⁻¹) * (y * x * y⁻¹) = y * (x * x) * y⁻¹ := by group
     rw [h1, hxsq, hyact n hn]
   have hleft : sec12f t (y * x * y⁻¹) = φ (δ (permVec σ n)) :=
-    hδprop (permVec σ n) (isEvenVec_permVec σ hn) (y * x * y⁻¹) hnx hsq
+    hδprop (permVec σ n) (permVec_even σ hn) (y * x * y⁻¹) hnx hsq
   have hright : sec12f t (y * x * y⁻¹) = φ (permVec σ (δ n)) := by
     rw [sec12E_f_conj hyt x, hδprop n hn x hx hxsq, hyact (δ n) (hδeven n hn)]
   have hφeq : φ (δ (permVec σ n)) = φ (permVec σ (δ n)) := hleft.symm.trans hright
   exact hperm.2.1 (δ (permVec σ n)) (permVec σ (δ n))
-    (hδeven (permVec σ n) (isEvenVec_permVec σ hn)) (isEvenVec_permVec σ (hδeven n hn)) hφeq
+    (hδeven (permVec σ n) (permVec_even σ hn)) (permVec_even σ (hδeven n hn)) hφeq
 
 private theorem sec124_delta_id (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L))
     (hZ : IsZ4Pow4 (secV t S L E)) {φ : (Fin 5 → ZMod 2) → G}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylCompDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggFixCompCyclic_ggGamma_x (hL : GGLBalanceInput) {p : ℕ}
     isComponentOf_inf_centralizer_of_stdSub hS hDJ.1 hnb.2.1
   have hKZ : IsSubnormal (K ⊓ Subgroup.centralizer ({x} : Set G))
       (Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hKc.2.1 _
+    IsSubnormal.inf hKc.2.1 _
   have hZc : Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G) =
       Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) := inf_comm _ _
   have hJZ' : IsComponentOf J
@@ -55,14 +56,14 @@ theorem ggFixCompCyclic_ggGamma_x (hL : GGLBalanceInput) {p : ℕ}
       (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)) :=
     not_le_lBalancePrimeCore_of_dvd hpJ
   have hXx : CFSG.Open.lBalanceIsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hx1)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hx1)
   have hbal : CFSG.Open.lBalancePLayer p
         (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)) ≤
       CFSG.Open.lBalancePLayer p (Subgroup.centralizer ({x} : Set G)) :=
     lBalancePLayer_inf_centralizer_le_of_input hL hp hXx hyX hyp
   have hLy : IsSubnormal (L ⊓ Subgroup.centralizer ({y} : Set G))
       (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)) :=
-    LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hLx.2.1 _
+    IsSubnormal.inf hLx.2.1 _
   have hLD : L ⊓ Subgroup.centralizer (D : Set G) = L ⊓ Subgroup.centralizer ({y} : Set G) := by
     have hCD : Subgroup.centralizer (D : Set G) =
         Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) := by
@@ -86,7 +87,7 @@ theorem ggFixCompCyclic_ggGamma_x (hL : GGLBalanceInput) {p : ℕ}
     intro J₂ hJ₂ hne hpJ₂
     have h1 : IsComponentOf (J₂.map K.subtype) (K ⊓ Subgroup.centralizer ({x} : Set G)) := by
       rw [← hfix]
-      exact isComponentOf_map_of_injective K.subtype K.subtype_injective hJ₂
+      exact E6ThreeModel.isComponentOf_map_of_injective K.subtype K.subtype_injective hJ₂
     have hJ₂Z : IsComponentOf (J₂.map K.subtype)
         (Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G)) :=
       isComponentOf_of_isSubnormal_of_isComponentOf h1 hKZ

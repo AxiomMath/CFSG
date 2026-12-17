@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveTable
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem swap_mul_swap_mem_imgG (S : SymSetting G T V 5 φ ψ T') (hker : kerG G 
     have c2 := imgG_T_conj hσ h2
     rw [hY] at c1 c2
     exact Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_univ _,
-      (mem_zpowers_sup_pair hu hv huv).1 c1, (mem_zpowers_sup_pair hu hv huv).1 c2⟩)
+      (mem_V_iff hu hv huv).1 c1, (mem_V_iff hu hv huv).1 c2⟩)
   have hDcard : 8 ≤ Nat.card ↥D := Nat.le_of_dvd Nat.card_pos (eight_dvd_card_imgG S hker)
   have hFcard : (F : Set (Equiv.Perm (Fin 5))).ncard ≤ (D : Set (Equiv.Perm (Fin 5))).ncard := by
     rw [Set.ncard_coe_finset, ← Nat.card_coe_set_eq]

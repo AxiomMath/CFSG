@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.Sec4Defs
 public import CFSG.Holt.H78.DataSylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,14 +14,6 @@ open scoped Pointwise commutatorElement
 section Elementary
 
 variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
-
-private theorem three_le_card_of_mem {Γ : Set Ω} [Finite Γ] {a b c : Ω} (ha : a ∈ Γ)
-    (hb : b ∈ Γ) (hc : c ∈ Γ) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ Nat.card Γ := by
-  rw [Nat.card_coe_set_eq]
-  have h3 : ({a, b, c} : Set Ω).ncard = 3 := Set.ncard_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
-  rw [← h3]
-  exact Set.ncard_le_ncard (Set.insert_subset ha (Set.insert_subset hb
-    (Set.singleton_subset_iff.mpr hc))) (Set.toFinite Γ)
 
 theorem mem_longInvSwap_of_mem_stabilizer_pair {α β : Ω} (hαβ : α ≠ β) {x : G}
     (hx : x ∈ longInv G Ω) (hxαβ : x ∈ stabilizer G ({α, β} : Set Ω)) :
@@ -120,7 +113,7 @@ theorem exists_mem_longInvSwap_centralizer_eqOn (hS : Sec4Setting G Ω) {α β :
     have hγα : γ ≠ α := fun h => hγ (Or.inl h)
     have hγβ : γ ≠ β := fun h => hγ (Or.inr h)
     have h3 : 3 ≤ Nat.card ↥(({α, β} : Set Ω) ∪ Λ) :=
-      three_le_card_of_mem (Or.inl (Or.inl rfl)) (Or.inl (Or.inr rfl)) (Or.inr hγΛ) hαβ
+      three_le_card_of_mem' (Or.inl (Or.inl rfl)) (Or.inl (Or.inr rfl)) (Or.inr hγΛ) hαβ
         (Ne.symm hγα) (Ne.symm hγβ)
     have hVΓ : V ≤ fixingSubgroup G (({α, β} : Set Ω) ∪ Λ) := by
       intro v hv
@@ -591,7 +584,7 @@ theorem three_le_card_fixSet_of_isTypeL (hG : IsStarGroup G Ω) {α : Ω} {v : G
     (hv : IsTypeL G Ω α v) : 3 ≤ Nat.card (fixSet Ω (Subgroup.zpowers v)) := by
   have h2 := hv.orderOf_eq_two
   have hvα := hv.smul_eq
-  rw [three_le_card_fixSet_iff hG.odd_card (isPGroup_zpowers_of_orderOf_eq_two h2)]
+  rw [three_le_card_fixSet_iff hG.odd_card (isPGroup_zpowers_of_orderOf_two h2)]
   by_contra h
   have := Finite.card_le_one_iff_subsingleton.mp (not_lt.mp h)
   obtain ⟨-, -, -, -, -, -, -, hvJ⟩ := hv
@@ -603,7 +596,7 @@ theorem three_le_card_fixSet_of_isTypeL (hG : IsStarGroup G Ω) {α : Ω} {v : G
 omit [Finite G] in
 theorem Sec4Setting.star_typeLSection (hS : Sec4Setting G Ω) {α : Ω} {v : G}
     (hv : IsTypeL G Ω α v) : IsStarGroup (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) :=
-  hS.star_centralizerImage (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+  hS.star_centralizerImage (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
     (three_le_card_fixSet_of_isTypeL hS.star hv)
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
@@ -618,15 +611,37 @@ theorem Sec4Setting.holtTheorem1Below_typeLSection (hS : Sec4Setting G Ω) {α :
     (hv : IsTypeL G Ω α v) :
     HoltTheorem1Below (Nat.card (typeLSection G Ω v))
       (Nat.card (fixSet Ω (Subgroup.zpowers v)) + 1) :=
-  hS.holtTheorem1Below_centralizerImage (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+  hS.holtTheorem1Below_centralizerImage (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
     (zpowers_ne_bot_of_isTypeL hv) (three_le_card_fixSet_of_isTypeL hS.star hv)
 
 theorem Sec4Setting.holtData_typeLSection (hS : Sec4Setting G Ω) {α : Ω} {v : G}
     (hv : IsTypeL G Ω α v) :
     HoltStructure (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) :=
-  hS.holtData_centralizerImage (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+  hS.holtData_centralizerImage (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
     (zpowers_ne_bot_of_isTypeL hv) (three_le_card_fixSet_of_isTypeL hS.star hv)
 
 end Known
 
 end CFSG.Holt.H78
+
+end
+
+namespace CFSG.Holt.H78.CaseAD
+open MulAction
+open CFSG.Holt
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω] [FaithfulSMul G Ω]
+
+omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
+public theorem coe_mul_pow_smul {V : Subgroup G} {c c' : G}
+    (hc : c ∈ Subgroup.centralizer (V : Set G)) (hc' : c' ∈ Subgroup.centralizer (V : Set G))
+    (m : ℕ) (ω : fixSet Ω V) :
+    (((centralizerImageElt (Ω := Ω) hc' * centralizerImageElt (Ω := Ω) hc) ^ m • ω :
+      fixSet Ω V) : Ω) = (c' * c) ^ m • (ω : Ω) := by
+  induction m generalizing ω with
+  | zero => rw [pow_zero, pow_zero, one_smul, one_smul]
+  | succ m ih =>
+    rw [pow_succ, pow_succ, mul_smul, mul_smul, ih, mul_smul, mul_smul]
+    rfl
+
+end CFSG.Holt.H78.CaseAD

@@ -16,10 +16,10 @@ theorem not_three_dvd_card_outer_of_isSpor_Ru
     ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
   have hX : Nat.card (Outer X) = Nat.card (Outer (Carrier .Ru)) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e
+    RankThree.PartOne.card_outer_eq_of_mulEquiv e
   have hRu : Nat.card (Outer (Carrier .Ru)) =
       Nat.card (Outer CFSG.Sporadic.RuSchreier.ruP) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv
+    RankThree.PartOne.card_outer_eq_of_mulEquiv
       CFSG.Sporadic.RuSchreier.ruEquivP
   have hP : Nat.card (Outer CFSG.Sporadic.RuSchreier.ruP) = 1 :=
     CFSG.Sporadic.RuSchreier.card_outer_ruP

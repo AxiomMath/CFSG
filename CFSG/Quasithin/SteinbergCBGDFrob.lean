@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -83,12 +84,6 @@ theorem exists_fixF_of_finset (hK : ∀ x : K, ∃ n, 1 ≤ n ∧ x ∈ fixF σ 
     · exact fixF_le_of_dvd (dvd_mul_left n m) (hS x hx)
 
 variable {p : ℕ}
-
-theorem pow_apply_eq (hσ : ∀ x, σ x = x ^ p) (n : ℕ) (x : K) : (σ ^ n) x = x ^ p ^ n := by
-  induction n generalizing x with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, RingAut.mul_apply, hσ, ih, ← pow_mul, pow_succ, mul_comm]
 
 theorem mem_fixF_iff (hσ : ∀ x, σ x = x ^ p) {n : ℕ} {x : K} :
     x ∈ fixF σ n ↔ x ^ p ^ n = x := by

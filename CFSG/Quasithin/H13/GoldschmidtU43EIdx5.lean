@@ -54,7 +54,7 @@ theorem oddCore_normal_subgroup {K : Type} [Group K] [Finite K] (hO : CFSG.oddCo
   have hoddJ : Odd (Nat.card (CFSG.oddCore ↥J)) := by
     rw [CFSG.BrauerSuzuki.Helpers.odd_natCard_iff_no_involution]
     intro x hx
-    have := CFSG.Adapters.odd_orderOf_of_mem_oddCore x.2
+    have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore x.2
     rw [Subgroup.orderOf_coe, hx] at this
     exact absurd this (by decide)
   set L : Subgroup K := (CFSG.oddCore ↥J).map J.subtype with hL

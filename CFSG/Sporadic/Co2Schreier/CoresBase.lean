@@ -6,12 +6,10 @@ public import CFSG.Sporadic.Co2Schreier.ChainCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Arrays
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.ChainCheckBase
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Cert.CheckInputs
-public import CFSG.Sporadic.Co2Schreier.CoreCheckBase
 
 @[expose] public noncomputable section
 

@@ -23,7 +23,7 @@ theorem l62_false_of_moved (hQ : KFactThreeComponentsQRank) {X : Type} [Group X]
     {S : Sylow 3 X} {x z : X} (h : L62Data X S x z) {S' : Sylow 3 (Bar X)} {x' z' : Bar X}
     (hB : L62Bar (Bar X) S' x' z') {L : Subgroup (Bar X)} (hL : IsComponentOf L ⊤)
     (hmoved : ¬ (S' : Subgroup (Bar X)) ≤ normalizer (L : Set (Bar X))) : False := by
-  obtain ⟨g, hgS, hgL⟩ := IsConcreteLE.not_le_iff_exists.mp hmoved
+  obtain ⟨g, hgS, hgL⟩ := not_le_iff_exists_mem_notMem.mp hmoved
   have hg3 : ∃ n : ℕ, g ^ 3 ^ n = 1 := by
     obtain ⟨n, hn⟩ := S'.isPGroup (⟨g, hgS⟩ : (S' : Subgroup (Bar X)))
     exact ⟨n, congrArg Subtype.val hn⟩

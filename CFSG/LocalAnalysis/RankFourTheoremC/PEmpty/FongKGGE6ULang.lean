@@ -201,7 +201,7 @@ theorem ulang_ideal {δ : F ≃+* F} (hδ2 : δ * δ = 1) (hδ1 : δ ≠ 1) :
       refine ⟨1, (UJ F ∅).one_mem, ?_⟩
       rw [hg1, map_one]
       group
-    · obtain ⟨α, hα, hmin⟩ := Set.exists_min_image J height hfin (Set.nonempty_iff_ne_empty.mpr hJe)
+    · obtain ⟨α, hα, hmin⟩ := Set.exists_min_image J height hfin (Set.ne_empty_iff_nonempty.mp hJe)
       have hJ' : IsIdealE6 (J \ {α}) := isIdealE6_erase_min hJ hmin
       have hfin' : (J \ {α}).Finite := hfin.subset Set.sdiff_subset
       have hlt : (J \ {α}).ncard < n := hn ▸ Set.ncard_sdiff_singleton_lt_of_mem hα hfin

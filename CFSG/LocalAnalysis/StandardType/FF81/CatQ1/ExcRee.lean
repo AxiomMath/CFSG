@@ -44,7 +44,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -56,12 +55,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -98,14 +94,14 @@ theorem outerThreeBig_reeG2
   have hrel : ReeTitsRelationModel K .G2 reeG2Perm reeG2Long 3 (2 * a + 1) a :=
     ⟨GaloisField 3 (2 * a + 1), inferInstance, inferInstance, hK, ⟨e.trans φ.symm⟩⟩
   obtain ⟨F, _, _, _, hF, ⟨e₁⟩⟩ := (reeTitsRelationModel_iff .G2 K (2 * a + 1) a).1 hrel
-  obtain ⟨e₂⟩ := CFSG.HardMathSupport.Lang.Coordinator.nonempty_derivedCentralQuotient_reeGamma_G2
+  obtain ⟨e₂⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma
     (K := F) ha hF
   let θ := e₁.trans e₂
   refine Or.inl ?_
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr θ u]
   refine twentySeven_dvd_fixedSubgroup_smallRee a ha F hF Nat.prime_three (by norm_num) _
     (by rw [← map_pow, hu3, map_one]) fun hin => ?_
-  obtain ⟨k, hk⟩ := (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ u).1 hin
+  obtain ⟨k, hk⟩ := (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ u).1 hin
   exact hout k hk.symm
 
 theorem outerThreeBig_reeF4
@@ -147,7 +143,7 @@ theorem outerThreeBig_reeF4
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e' u]
   refine twentySeven_dvd_fixedSubgroup_largeRee ha hF Nat.prime_three (by norm_num) _
     (by rw [← map_pow, hu3, map_one]) fun hin => ?_
-  obtain ⟨k, hk⟩ := (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e' u).1 hin
+  obtain ⟨k, hk⟩ := (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' u).1 hin
   exact hout k hk.symm
 
 end CFSG.StandardType.FF81.CatQ1

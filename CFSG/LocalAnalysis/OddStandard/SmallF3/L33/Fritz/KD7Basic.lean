@@ -12,20 +12,6 @@ open CFSG Subgroup Equiv
 
 namespace KD7
 
-theorem aff8_sq_ne_one : ∀ c : ZMod 8, aff8 1 (2 * c) ^ 2 ≠ 1 → 2 * c = 2 ∨ 2 * c = 6 := by
-  decide
-
-theorem aff8_neg_sq : ∀ c : ZMod 8, aff8 (-1) (2 * c) ^ 2 = 1 := by decide
-
-theorem aff8_sq_z8 : ∀ b : ZMod 8, (b = 2 ∨ b = 6) → aff8 1 b ^ 2 = z8 := by decide
-
-theorem d8_refl : ∀ b e : ZMod 8, (b = 2 ∨ b = 6) → dbit8 e = 0 →
-    d8 * aff8 (-1) e * d8⁻¹ = aff8 1 b * aff8 (-1) e ∨
-      d8 * aff8 (-1) e * d8⁻¹ = (aff8 1 b)⁻¹ * aff8 (-1) e := by
-  decide
-
-theorem d8_inv : d8⁻¹ = d8 := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD}
 
@@ -50,36 +36,15 @@ theorem k_not_mem_L : C.k ∉ L := by
 
 omit [Finite X] in
 theorem ψX_d_inv : SD.ψX A C.d⁻¹ = d8 := by
-  rw [SD.ψX_inv C.d_mem, SDKD.ψX_d C, d8_inv]
+  rw [SD.ψX_inv C.d_mem, SDKD.ψX_d C, KD7.d8_inv]
 
 variable (S : KDBase A C)
 
-theorem x_mem_T : S.x ∈ A.T := S.x_mem.1
-
-theorem y_mem_T : S.y ∈ A.T := S.y_mem.1
-
-theorem z_mem_R : S.z ∈ A.R := pow_mem S.x_mem 2
-
 theorem z_mem_L : S.z ∈ L := (z_mem_R S).2.1
-
-theorem z_mem_T : S.z ∈ A.T := (z_mem_R S).1
-
-theorem x_pow_four : S.x ^ 4 = 1 := by rw [← S.orderOf_x]; exact pow_orderOf_eq_one _
-
-theorem z_sq : S.z ^ 2 = 1 := by
-  show (S.x ^ 2) ^ 2 = 1
-  rw [← pow_mul]
-  exact (x_pow_four S)
 
 theorem zz : S.z * S.z = 1 := by rw [← pow_two, z_sq]
 
 theorem z_inv : S.z⁻¹ = S.z := inv_eq_of_mul_eq_one_right (zz S)
-
-theorem z_ne_one : S.z ≠ 1 := by
-  intro h
-  have : orderOf S.x ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  rw [S.orderOf_x] at this
-  norm_num at this
 
 theorem x_ne_inv : S.x ≠ S.x⁻¹ := by
   intro h
@@ -96,20 +61,20 @@ theorem ψX_x : ∃ b : ZMod 8, (b = 2 ∨ b = 6) ∧ SD.ψX A S.x = aff8 1 b :=
     intro h1
     exact (z_ne_one S) (SD.eq_one_of_ψX (z_mem_R S) h1)
   rcases hu with rfl | rfl
-  · exact ⟨2 * c, aff8_sq_ne_one c hsq, h.symm⟩
-  · exact absurd (aff8_neg_sq c) hsq
+  · exact ⟨2 * c, KD7.aff8_sq_ne_one c hsq, h.symm⟩
+  · exact absurd (KD7.aff8_neg_sq c) hsq
 
 theorem ψX_z : SD.ψX A S.z = z8 := by
   obtain ⟨b, hb, h⟩ := (ψX_x S)
   show SD.ψX A (S.x ^ 2) = z8
-  rw [SD.ψX_pow S.x_mem.1, h, aff8_sq_z8 b hb]
+  rw [SD.ψX_pow S.x_mem.1, h, KD7.aff8_sq_z8 b hb]
 
 theorem z_comm_T {g : X} (hg : g ∈ A.T) : g * S.z = S.z * g := by
   have hgz : g * S.z * g⁻¹ ∈ A.R := SD.conj_mem_R_of_mem_T hg (z_mem_R S)
   have hψ : SD.ψX A (g * S.z * g⁻¹) = SD.ψX A S.z := by
-    rw [SD.ψX_conj hg (z_mem_T S), (ψX_z S)]
-    obtain ⟨u, b, hub⟩ := SDKD.ψX_mem_H8 (A := A) hg
-    rw [← hub, SD.z8_comm_aff8', mul_inv_cancel_right]
+    rw [SD.ψX_conj hg (KD46.z_mem_T S), (ψX_z S)]
+    obtain ⟨u, b, hub⟩ := SD.ψX_mem_H8' (A := A) hg
+    rw [← hub, ComponentClassification.HSFLit.z8_comm_aff8, mul_inv_cancel_right]
   have := SD.eq_of_ψX_eq hgz (z_mem_R S) hψ
   calc g * S.z = g * S.z * g⁻¹ * g := by group
     _ = S.z * g := by rw [this]
@@ -142,11 +107,11 @@ theorem IsRefl.ne_one {r : X} (h : IsRefl S r) : r ≠ 1 := by
 theorem IsRefl.ne_z {r : X} (h : IsRefl S r) : r ≠ S.z := by
   rintro rfl
   apply (x_ne_inv S)
-  rw [← h.inv, ← z_comm_T S (x_mem_T S), mul_inv_cancel_right]
+  rw [← h.inv, ← z_comm_T S (KD46.x_mem_T S), mul_inv_cancel_right]
 
 theorem IsRefl.ψX {r : X} (h : IsRefl S r) :
     ∃ e : ZMod 8, dbit8 e = 0 ∧ SD.ψX A r = aff8 (-1) e := by
-  refine SDKD.refl_of_mem_R8 (SD.ψX_mem_R8 h.mem) ?_ ?_ ?_
+  refine L2KD.refl_of_mem_R8 (SD.ψX_mem_R8 h.mem) ?_ ?_ ?_
   · rw [← SD.ψX_pow h.mem.1, h.sq, SD.ψX_one]
   · exact fun h1 => h.ne_one (SD.eq_one_of_ψX h.mem h1)
   · intro h1
@@ -161,10 +126,10 @@ theorem conj_refl_of_ψ {g : X} (hg : g ∈ A.T) (hψ : SD.ψX A g = d8) {r : X}
   have h1 : SD.ψX A (g * r * g⁻¹) = d8 * aff8 (-1) e * d8⁻¹ := by
     rw [SD.ψX_conj hg h.mem.1, hψ, hr]
   have h2 : SD.ψX A (S.x * r) = aff8 1 b * aff8 (-1) e := by
-    rw [SD.ψX_mul (x_mem_T S) h.mem.1, hx, hr]
+    rw [SD.ψX_mul (KD46.x_mem_T S) h.mem.1, hx, hr]
   have h3 : SD.ψX A (S.x⁻¹ * r) = (aff8 1 b)⁻¹ * aff8 (-1) e := by
-    rw [SD.ψX_mul (inv_mem (x_mem_T S)) h.mem.1, SD.ψX_inv (x_mem_T S), hx, hr]
-  rcases d8_refl b e hb he with h4 | h4
+    rw [SD.ψX_mul (inv_mem (KD46.x_mem_T S)) h.mem.1, SD.ψX_inv (KD46.x_mem_T S), hx, hr]
+  rcases KD7.d8_refl b e hb he with h4 | h4
   · left
     exact SD.eq_of_ψX_eq hgr (mul_mem S.x_mem h.mem) (by rw [h1, h2, h4])
   · right
@@ -174,13 +139,13 @@ variable (S)
 
 theorem conj_k_of_ψ {g : X} (hg : g ∈ A.T) (hψ : SD.ψX A g = d8) :
     g * C.k * g⁻¹ = S.z * C.k ∨ g * C.k * g⁻¹ = S.z * C.k * t := by
-  have hzk : S.z * C.k ∈ A.T := mul_mem (z_mem_T S) C.k_mem
+  have hzk : S.z * C.k ∈ A.T := mul_mem (KD46.z_mem_T S) C.k_mem
   have hgk : g * C.k * g⁻¹ ∈ A.T := mul_mem (mul_mem hg C.k_mem) (inv_mem hg)
   have hm : (S.z * C.k)⁻¹ * (g * C.k * g⁻¹) ∈ A.T := mul_mem (inv_mem hzk) hgk
   have hK : (S.z * C.k)⁻¹ * (g * C.k * g⁻¹) ∈ A.K := by
     rw [← SD.ψX_eq_one_iff hm, SD.ψX_mul (inv_mem hzk) hgk, SD.ψX_inv hzk,
-      SD.ψX_mul (z_mem_T S) C.k_mem, SD.ψX_conj hg C.k_mem, (ψX_z S), SDKD.ψX_k C, hψ,
-      SDKD.d8_k8, inv_mul_cancel]
+      SD.ψX_mul (KD46.z_mem_T S) C.k_mem, SD.ψX_conj hg C.k_mem, (ψX_z S), SDKD.ψX_k C, hψ,
+      L2KD.d8_k8, inv_mul_cancel]
   rcases SDKD.eq_one_or_eq_t_of_mem_K C hK with h | h
   · left
     calc g * C.k * g⁻¹ = S.z * C.k * ((S.z * C.k)⁻¹ * (g * C.k * g⁻¹)) := by group
@@ -196,14 +161,14 @@ theorem t_mul_not_mem_L {a : X} (ha : a = C.k ∨ a = S.z * C.k) : t * a ∉ L :
   have haT : a ∈ A.T := by
     rcases ha with rfl | rfl
     · exact C.k_mem
-    · exact mul_mem (z_mem_T S) C.k_mem
+    · exact mul_mem (KD46.z_mem_T S) C.k_mem
   intro h
   have := SD.ψX_mem_S16 (A := A) (mul_mem A.t_mem_T haT) h
   rw [SD.ψX_mul A.t_mem_T haT, SD.ψX_t, one_mul] at this
   rcases ha with rfl | rfl
   · rw [SDKD.ψX_k C] at this
     exact SD.k8_not_mem_S16 this
-  · rw [SD.ψX_mul (z_mem_T S) C.k_mem, (ψX_z S), SDKD.ψX_k C] at this
+  · rw [SD.ψX_mul (KD46.z_mem_T S) C.k_mem, (ψX_z S), SDKD.ψX_k C] at this
     exact SD.z8_mul_k8_not_mem_S16 this
 
 end KD7

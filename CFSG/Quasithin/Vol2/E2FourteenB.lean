@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.E2FourteenA
 public import CFSG.Quasithin.Background.G2SixCore
 public import CFSG.Quasithin.Background.G13Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,7 +23,7 @@ variable {F : Type*} [Field F]
 
 theorem mul_e12_eq_of_lower_left_eq_zero {A : SL(2, F)} (hA : A.1 1 0 = 0) (c : F) :
     A * e12 c = e12 (A.1 0 0 * A.1 0 0 * c) * A := by
-  have hdet := det_eq_one' A
+  have hdet := entries_det A
   rw [hA, mul_zero, sub_zero] at hdet
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -57,7 +61,7 @@ variable [CharP F 2]
 theorem upper_left_ne_one {A : SL(2, F)} (hA : A.1 1 0 = 0) (h1 : A ≠ 1)
     (hodd : Odd (orderOf A)) : A.1 0 0 ≠ 1 := by
   intro ha
-  have hdet := det_eq_one' A
+  have hdet := entries_det A
   rw [hA, ha, mul_zero, sub_zero, one_mul] at hdet
   have hAe : A = e12 (A.1 0 1) := by
     ext i j
@@ -75,7 +79,7 @@ theorem upper_left_ne_one {A : SL(2, F)} (hA : A.1 1 0 = 0) (h1 : A ≠ 1)
 omit [CharP F 2] in
 theorem eq_zero_of_smul_eq {A : SL(2, F)} (hA : A.1 1 0 = 0) (ha : A.1 0 0 ≠ 1)
     {w : Fin 2 → F} (hw : A • w = w) : w = 0 := by
-  have hdet := det_eq_one' A
+  have hdet := entries_det A
   rw [hA, mul_zero, sub_zero] at hdet
   have hd : A.1 1 1 ≠ 1 := fun h => ha (by rw [h, mul_one] at hdet; exact hdet)
   have hw' : A • (![w 0, w 1] : Fin 2 → F) = ![w 0, w 1] := by
@@ -84,7 +88,7 @@ theorem eq_zero_of_smul_eq {A : SL(2, F)} (hA : A.1 1 0 = 0) (ha : A.1 0 0 ≠ 1
       fin_cases i <;> rfl
     rw [e]
     exact hw
-  rw [smul_vec, hA, zero_mul, zero_add] at hw'
+  rw [sl2_smul_vec, hA, zero_mul, zero_add] at hw'
   have h0 := congrFun hw' 0
   have h1 := congrFun hw' 1
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
@@ -457,7 +461,7 @@ theorem ASInputs.e2_14_three_nine
     have hyo : Odd (orderOf y) := by
       have h4 : Odd (Nat.card X) := by
         rw [hXc]
-        exact Ch3E213M.odd_two_pow_sub_one (by omega)
+        exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
       exact Odd.of_dvd_nat h4 (Subgroup.orderOf_dvd_natCard X hyX)
     have hyJ : y ∉ kerIn (M ⊓ I) I := by
       intro hyK
@@ -466,7 +470,7 @@ theorem ASInputs.e2_14_three_nine
       have hn' : y ^ 2 ^ n = 1 := by
         have := congrArg Subtype.val hn
         simpa using this
-      exact hy1 (E2.eq_one_of_two_pow_of_odd hn' hyo)
+      exact hy1 (eq_one_of_two_pow_of_odd hn' hyo)
     obtain ⟨hfP, hfV⟩ := hfix y (hXM hyX) hyJ hyo
     refine ⟨y, hyX, fun x hx hxy => hfP x (hPeq ▸ hx) hxy, fun v hv hvy => ?_⟩
     have hvJ := hfV v hv hvy

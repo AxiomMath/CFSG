@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Late.Uniqueness
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 

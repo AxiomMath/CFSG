@@ -16,11 +16,11 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem op2_conjBy_ge (g : G) (H : Subgroup G) : conjBy g (Op 2 H) ≤ Op 2 (conjBy g H) := by
-  refine op2_of_normal (conjBy_le_iff.2 (op2_le H)) ?_ ((op2_isPGroup H).map (MulAut.conj g).toMonoidHom)
-  refine normal_subgroupOf_of ?_ (conjBy_le_iff.2 (op2_le H))
+  refine op2_of_normal (conjBy_le_iff.2 (S3.S36_op2_le H)) ?_ ((S3.S36_op2_isPGroup H).map (MulAut.conj g).toMonoidHom)
+  refine normal_subgroupOf_of ?_ (conjBy_le_iff.2 (S3.S36_op2_le H))
   intro h hh
   rw [mem_nor_conjBy]
-  exact le_nor_op2 H (mem_conjBy_iff.1 hh)
+  exact le_nor_op2 H (StandardType.GGFF.mem_conjBy.1 hh)
 
 omit [Finite G] in
 theorem op2_conjBy (g : G) (H : Subgroup G) : Op 2 (conjBy g H) = conjBy g (Op 2 H) := by
@@ -31,21 +31,18 @@ theorem op2_conjBy (g : G) (H : Subgroup G) : Op 2 (conjBy g H) = conjBy g (Op 2
   rwa [conjBy_conjBy_inv] at h2
 
 omit [Finite G] in
-theorem cen_conjBy (g x : G) : Cen (g * x * g⁻¹) = conjBy g (Cen x) := conjBy_cen.symm
-
-omit [Finite G] in
 theorem cen_le_nor_conj {S : Subgroup G} {g : G} (hg : g ∈ Nor S) (x : G) :
     Cen (g * x * g⁻¹) ≤ Nor S ↔ Cen x ≤ Nor S := by
   constructor
   · intro h w hw
     have h1 : g * w * g⁻¹ ∈ Cen (g * x * g⁻¹) := by
-      rw [cen_conjBy]
+      rw [S3.Cen_conjBy]
       exact ⟨w, hw, by simp [MulAut.conj_apply]⟩
     have h2 := mul_mem (mul_mem (inv_mem hg) (h h1)) hg
     simpa [mul_assoc] using h2
   · intro h w hw
     have h1 : g⁻¹ * w * g ∈ Cen x := by
-      rw [cen_conjBy, mem_conjBy_iff] at hw
+      rw [S3.Cen_conjBy, StandardType.GGFF.mem_conjBy] at hw
       exact hw
     have h2 := mul_mem (mul_mem hg (h h1)) (inv_mem hg)
     simpa [mul_assoc] using h2

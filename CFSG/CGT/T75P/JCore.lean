@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.JLemmaQuot
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

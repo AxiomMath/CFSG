@@ -18,9 +18,9 @@ theorem isComponentOf_map_conj_of_mem_normalizer [Finite G] {J X : Subgroup G}
   refine ⟨?_, ?_, ?_⟩
   · rw [← hX]
     exact Subgroup.map_mono hJ.1
-  · have h := CFSG.ComponentClassification.Components.chain_map (MulAut.conj g).toMonoidHom hJ.2.1
+  · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (MulAut.conj g).toMonoidHom hJ.2.1
     rwa [hX] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (J.equivMapOfInjective _ (MulAut.conj g).injective).symm hJ.2.2
 
 theorem index_center_map_conj [Finite G] (J : Subgroup G) (g : G) :

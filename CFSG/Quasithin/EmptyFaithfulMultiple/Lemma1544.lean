@@ -5,6 +5,7 @@ import CFSG.Quasithin.Background.A1a
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNormal
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,22 +17,7 @@ section Construction
 
 variable {G : Type*} [Group G]
 
-private theorem mem_of_pow_mem_of_pow_mem_of_coprime {Q : Subgroup G} {x : G} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m ∈ Q) (hn : x ^ n ∈ Q) : x ∈ Q := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr hmn
-  have h1 : x ^ ((m : ℤ) * a + (n : ℤ) * b) = (x ^ m) ^ a * (x ^ n) ^ b := by
-    rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  have h2 : (m : ℤ) * a + (n : ℤ) * b = 1 := by linarith
-  rw [h2, zpow_one] at h1
-  rw [h1]
-  exact Q.mul_mem (Q.zpow_mem hm a) (Q.zpow_mem hn b)
-
 variable [Finite G]
-
-omit [Finite G] in
-private theorem isSylowTwoOf_of_quasithinIsSylowTwo {T K : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hTK : T ≤ K) : IsSylowTwoOf T K :=
-  ⟨hTK, hT.1, fun h2 => hT.2 (h2.trans (Subgroup.relIndex_dvd_index_of_le hTK))⟩
 
 omit [Finite G] in
 private theorem exists_normal_elemAbelian_mod_pCore {H : Type*} [Group H] [Finite H]
@@ -124,7 +110,7 @@ private theorem exists_irreducible_section {H N T : Subgroup G} {p : ℕ} (hp : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 H
   have hodd : ∀ x ∈ N, ∀ k : ℕ, x ^ 2 ^ k ∈ Q → x ∈ Q := fun x hx k hk =>
-    mem_of_pow_mem_of_pow_mem_of_coprime
+    mem_of_pow_mem_of_pow_mem
       (Nat.Coprime.pow_left k ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))) hk
       (hpow x hx)
   obtain ⟨X, -, hXmin⟩ := Finite.exists_le_minimal
@@ -297,7 +283,7 @@ variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
 private theorem exists_inM_of_inH {Y : Subgroup G} (hY : InH T Y) :
     ∃ M : Subgroup G, InM T M ∧ Y ≤ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨M, hM, hNM⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M, hM, hNM⟩ := H13.U3.exists_maxTwoLocal_le
     (⟨pCoreOf 2 Y, hY.2, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (pCoreOf 2 Y : Set G)))
   have hYM : Y ≤ M := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y).trans hNM

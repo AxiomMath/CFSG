@@ -70,12 +70,12 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   carrier := {x | ∀ e ∈ S, (ρ x).toAdd e = e}
   mul_mem' {x y} hx hy e he := by
     show (ρ (x * y)).toAdd e = e
-    rw [act_mul_apply, hy e he, hx e he]
+    rw [toAdd_mul_apply, hy e he, hx e he]
   one_mem' e _ := act_one_apply e
   inv_mem' {x} hx e he := by
     show (ρ x⁻¹).toAdd e = e
     conv_lhs => rw [← hx e he]
-    rw [← act_mul_apply, inv_mul_cancel]
+    rw [← toAdd_mul_apply, inv_mul_cancel]
     exact act_one_apply e
 
 omit [Finite G] [Finite K] in
@@ -108,7 +108,7 @@ theorem mem_bar_conjSubgroup_iff {g : G} (hgM : g ∈ M) {S : Subgroup G} (hQS :
   rw [show (QuotientGroup.mk m : Mbar M Q) = QuotientGroup.mk' (Q.subgroupOf M) m from rfl,
     show (QuotientGroup.mk ((⟨g, hgM⟩ : ↥M)⁻¹ * m * ⟨g, hgM⟩) : Mbar M Q) =
       QuotientGroup.mk' (Q.subgroupOf M) ((⟨g, hgM⟩ : ↥M)⁻¹ * m * ⟨g, hgM⟩) from rfl,
-    mk_mem_bar_iff_sec4 hQS', mk_mem_bar_iff_sec4 hQS, mem_conjSubgroup]
+    mk_mem_bar_iff hQS', mk_mem_bar_iff hQS, mem_conjSubgroup]
   rfl
 
 section Coord

@@ -79,13 +79,13 @@ theorem ggNSDet_exists_fixed_pair_ne_one
   classical
   obtain ⟨b0, hb0⟩ := ggNSDet_exists_ne_one h hK hd hδ hC hBs
   obtain ⟨ε, hεapply, hεrefl⟩ := ggNSDiag_automizer_perm h hd
-  obtain ⟨a, b, hab, hr_eq⟩ := ggMUR1_refl_eq_swap h.prime h.odd h.bstar.2.1 ε hεrefl hrA hr
-  obtain ⟨c, d, hcd, hs_eq⟩ := ggMUR1_refl_eq_swap h.prime h.odd h.bstar.2.1 ε hεrefl hsA hs
+  obtain ⟨a, b, hab, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap h.prime h.odd h.bstar.2.1 ε hεrefl hrA hr
+  obtain ⟨c, d, hcd, hs_eq⟩ := ggPhanNSAPairAux_refl_eq_swap h.prime h.odd h.bstar.2.1 ε hεrefl hsA hs
   obtain ⟨m, hma, hmb, hmc, hmd⟩ :=
     CFSG.RankThree.PartOne.WeylIso.exists_fin_ne (n := 5) (by omega) a b c d
   let d0 : Fin 6 → Kˣ := ggNSPosPA_liftUnits hd b0
   let g0 : GL (Fin 6) K := ggNSPosPA_lift hd b0
-  have hg0_diag : g0 = TauCeti.diagGL d0 := by
+  have hg0_diag : g0 = Matrix.GeneralLinearGroup.diagonal d0 := by
     dsimp only [g0, d0]
     exact (ggNSPosPA_diagGL_liftUnits hd b0).symm
   have hg0_induces : GGInducesUnitary (p := 2) (f := 1) ψ (b0 : G) g0 := by
@@ -122,7 +122,7 @@ theorem ggNSDet_exists_fixed_pair_ne_one
   have hprod_d0 : ∏ i : Fin 6, ((d0 i : Kˣ) : K) = ((δ b0 : Kˣ) : K) := by
     have hval : ((Matrix.GeneralLinearGroup.det g0 : Kˣ) : K) =
         ∏ i : Fin 6, ((d0 i : Kˣ) : K) := by
-      rw [Matrix.GeneralLinearGroup.val_det_apply, hg0_diag, TauCeti.diagGL_coe,
+      rw [Matrix.GeneralLinearGroup.val_det_apply, hg0_diag, Matrix.GeneralLinearGroup.coe_diagonal_apply,
         Matrix.det_diagonal]
     rw [← hval, hdetg0]
   have hprod_dvec : ∏ i : Fin 6, dvec i = 1 := by
@@ -141,14 +141,14 @@ theorem ggNSDet_exists_fixed_pair_ne_one
       Matrix (Fin 6) (Fin 6) K) = Matrix.diagonal evec := by
     dsimp only [D, g0, dvec]
     rw [Units.val_mul, ggNSPosPB2_diagSU_coe, ← ggNSPosPA_diagGL_liftUnits hd b0,
-      TauCeti.diagGL_coe, Matrix.diagonal_mul_diagonal]
+      Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_mul_diagonal]
     congr 1
     funext i
     rw [mul_assoc, inv_mul_cancel₀ (Units.ne_zero (d0 i)), mul_one]
   have hbcorr_induces : GGInducesUnitary (p := 2) (f := 1) ψ (bcorr : G)
       ((D : GL (Fin 6) K) * g0) := by
     dsimp only [bcorr]
-    exact ggNSPosPA7_induces_mul (ggNSPosPA_induces_self D) hg0_induces
+    exact ggNSPosPE_induces_mul (ggNSPosPA_induces_self D) hg0_induces
   have hdetD : Matrix.GeneralLinearGroup.det (D : GL (Fin 6) K) = 1 := by
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.val_det_apply, ggNSPosPB2_diagSU_coe,

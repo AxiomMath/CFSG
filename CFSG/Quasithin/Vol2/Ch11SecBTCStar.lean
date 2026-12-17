@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBHBMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem solvableRadical_quotient_eq_bot_of_le {A : Type*} [Group A] [Finite A] (
       exact this
     have h2 : (p : A) ∈ N := (QuotientGroup.eq_one_iff (p : A)).mp h1
     exact ⟨⟨p, h2⟩, rfl⟩
-  have hPN : P ≤ N := (A3.le_solvableRadical hPnormal hPs).trans hRN
+  have hPN : P ≤ N := (Timmesfeld.Bridge.le_solvableRadical' hPnormal hPs).trans hRN
   have h3 : R' = P.map Φ :=
     (Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) R').symm
   have h4 : P.map Φ ≤ ⊥ := by
@@ -58,31 +61,6 @@ theorem isComponent_star {H X L : Subgroup G} (hXH : X ≤ H)
     (QuotientGroup.mk'_surjective _) (by rw [hker]; exact hJs') (subgroupOf_mem_cComp hL)
   exact isComponent_of_mem_cComp_top
     (solvableRadical_quotient_eq_bot_of_le _ hJs' hR) h3
-
-omit [Finite G] in
-theorem star_cjSub {H X L : Subgroup G} {s : G} (hs : s ∈ H) :
-    E2.star X H (cjSub s L) = (E2.star X H L).map
-      (MulAut.conj (QuotientGroup.mk' ((kerIn X H).subgroupOf H) ⟨s, hs⟩)).toMonoidHom := by
-  set π := QuotientGroup.mk' ((kerIn X H).subgroupOf H) with hπ
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    have hy' : s⁻¹ * (y : G) * s ∈ L := mem_cjSub.mp (Subgroup.mem_subgroupOf.mp hy)
-    have hz : s⁻¹ * (y : G) * s ∈ H := H.mul_mem (H.mul_mem (H.inv_mem hs) y.2) hs
-    have hmem : π ⟨_, hz⟩ ∈ E2.star X H L := ⟨⟨_, hz⟩, Subgroup.mem_subgroupOf.mpr hy', rfl⟩
-    refine ⟨π ⟨_, hz⟩, hmem, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_mul, ← map_inv]
-    congr 1
-    apply Subtype.ext
-    simp [mul_assoc]
-  · rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    have hy' : (y : G) ∈ L := Subgroup.mem_subgroupOf.mp hy
-    have hz : s * (y : G) * s⁻¹ ∈ H := H.mul_mem (H.mul_mem hs y.2) (H.inv_mem hs)
-    have hz' : s * (y : G) * s⁻¹ ∈ cjSub s L := by
-      rw [mem_cjSub]
-      simpa [mul_assoc] using hy'
-    refine ⟨⟨_, hz⟩, Subgroup.mem_subgroupOf.mpr hz', ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_inv]
-    congr 1
 
 omit [Finite G] in
 theorem le_sup_of_star_le {H X L₁ L₂ : Subgroup G} (hL₁ : L₁ ≤ H)
@@ -125,7 +103,7 @@ theorem le_normalizer_sup_of_star {H X L K : Subgroup G} (hXH : X ≤ H)
     exact fun x hx => mem_normalizer_sup_of_mem (Subgroup.le_normalizer hx) (hHJ (hKH hx))
   have hle : ∀ x ∈ L, (K ⊔ kerIn X H).map (MulAut.conj x).toMonoidHom ≤ K ⊔ kerIn X H := by
     intro x hx
-    rw [Subgroup.map_sup, map_conj_eq_self_of_mem_normalizer (hHJ (hLH hx))]
+    rw [Subgroup.map_sup, map_conj_eq_self (hHJ (hLH hx))]
     refine sup_le ?_ le_sup_right
     rintro _ ⟨k, hk, rfl⟩
     have hxs : QuotientGroup.mk' ((kerIn X H).subgroupOf H) ⟨x, hLH hx⟩ ∈ E2.star X H L :=

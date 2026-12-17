@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17g
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -73,7 +74,7 @@ theorem inv_eq_xI {c : P45} (hc : c ∈ T0g) (h2 : c * c = 1) (h1 : c ≠ 1) :
     have h2' := (xI_spec hk).1
     rw [← (hidx j hj).2.1] at h1'
     rw [← (hidx k hk).2.1, ← ejk] at h2'
-    exact prep_eq h1' h2'
+    exact Suz27216.suzPrep_eq h1' h2'
   have heq : (Finset.range 43).image idx = F :=
     Finset.eq_of_subset_of_card_le himg (by rw [hF, Finset.card_image_of_injOn hinj,
       Finset.card_range])
@@ -129,7 +130,7 @@ theorem andRows_bit {j : ℕ} (hj : j < 43) : ∀ {js : List ℕ},
 theorem mask_bit_of_cent {js : List ℕ} {m : ℕ} (hc : centOK js m = true) {j : ℕ} (hj : j < 43)
     (h : ∀ a ∈ js, bitB (lane 43 D17.CMT a) j = true) : bitB m j = true := by
   unfold centOK at hc
-  rw [strictB_eq'] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   have e := Nat.eq_of_beq_eq_true hc
   have hb := andRows_bit hj h
   change (andRows js).testBit j = true at hb

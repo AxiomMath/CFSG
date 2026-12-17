@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -178,32 +179,6 @@ theorem exists_normalizing_conj {G : Type*} [Group G] [Finite G] (R P : Subgroup
     simpa [mul_assoc] using this
   simpa [mul_assoc] using h5
 
-theorem nonempty_mulEquiv_prod_of_commute {G : Type*} [Group G] (S T : Subgroup G)
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) (hdisj : S ⊓ T = ⊥) :
-    Nonempty (↥(S ⊔ T) ≃* ↥S × ↥T) := by
-  let f : ↥S × ↥T →* G := MonoidHom.noncommCoprod S.subtype T.subtype
-    (fun s t => (hcomm s s.2 t t.2))
-  have hfapp : ∀ s : S, ∀ t : T, f (s, t) = (s : G) * t := fun s t => rfl
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨s, t⟩ h
-    have h' : (s : G) * t = 1 := by rw [← hfapp]; exact h
-    have hs : (s : G) = (t : G)⁻¹ := eq_inv_of_mul_eq_one_left h'
-    have hs1 : (s : G) ∈ S ⊓ T := ⟨s.2, by rw [hs]; exact T.inv_mem t.2⟩
-    rw [hdisj, Subgroup.mem_bot] at hs1
-    have ht1 : (t : G) = 1 := by
-      rw [hs1, one_mul] at h'
-      exact h'
-    exact Prod.ext (Subtype.ext hs1) (Subtype.ext ht1)
-  have hrange : f.range = S ⊔ T := by
-    apply le_antisymm
-    · rintro _ ⟨⟨s, t⟩, rfl⟩
-      rw [hfapp]
-      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left s.2) (Subgroup.mem_sup_right t.2)
-    · refine sup_le (fun s hs => ⟨(⟨s, hs⟩, 1), by simp [hfapp]⟩)
-        (fun t ht => ⟨(1, ⟨t, ht⟩), by simp [hfapp]⟩)
-  exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm⟩
-
 theorem nonempty_mulEquiv_zmod_three {G : Type*} [Group G] (C : Subgroup G)
     (h3 : Nat.card C = 3) : Nonempty (↥C ≃* Multiplicative (ZMod 3)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -217,20 +192,6 @@ theorem nonempty_mulEquiv_zmod_three {G : Type*} [Group G] (C : Subgroup G)
   map_mul' f g := by
     ext x
     simp [Equiv.permCongr_apply]
-
-theorem card_sup_le_of_le_normalizer {G : Type*} [Group G] [Finite G] (S T : Subgroup G)
-    (h : S ≤ normalizer (T : Set G)) : Nat.card ↥(S ⊔ T) ≤ Nat.card S * Nat.card T := by
-  have hco := Subgroup.coe_mul_of_left_le_normalizer_right S T h
-  let f : ↥S × ↥T → ↥(S ⊔ T) := fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem _
-    (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    have : g ∈ (↑(S ⊔ T) : Set G) := hg
-    rw [hco] at this
-    obtain ⟨s, hs, t, ht, rfl⟩ := this
-    exact ⟨(⟨s, hs⟩, ⟨t, ht⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at this
 
 theorem bijective_of_perm_three {G X : Type*} [Group G] [Finite G] [Fintype X]
     [DecidableEq X] (hX : Fintype.card X = 3) (E : Subgroup G) (x y : G) (hxE : x ∈ E)

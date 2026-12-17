@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOp
 import CFSG.RankThree.PartOne.KF.BloomCyclic
 import CFSG.Mathlib.GroupTheory.SylowConj
 import CFSG.GroupTheory.ConjTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -135,7 +137,7 @@ private lemma injective_of_mem_adjoin_of_prime_order {p d : ℕ} [Fact p.Prime] 
   have hbot : W = ⊥ := (Submodule.finrank_eq_zero).mp hzero
   have hvW : v ∈ W := by
     show (Matrix.toLin' a) v = 0
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hv
   rw [hbot] at hvW
   simpa using hvW
@@ -381,7 +383,7 @@ theorem false_of_conj_pow_of_card_eq_cube {G : Type*} [Group G] [Finite G] {p d 
     (hd : ¬ d ∣ (p ^ 2 - 1) * (p ^ 2 - p)) (hk : b * a * b⁻¹ = a ^ k)
     (hkp : ∀ j < 3, ¬ k ≡ p ^ j [MOD d]) : False := by
   have hVcard : Nat.card ↥V = p ^ 3 := by simpa using hV
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥V) (p := p)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := ↥V) (p := p)
     (n := 3) (fun x y => Subtype.ext (hVab x x.2 y y.2)) (fun x => Subtype.ext (hVp x x.2)) hVcard
   let f : Subgroup.normalizer (V : Set G) →* GL (Fin 3) (ZMod p) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp V.normalizerMonoidHom
@@ -494,7 +496,7 @@ private lemma conj_pow_core (h : SporOvergroupData L p d Y)
     have hne : Subgroup.zpowers a' ≠ ⊥ := by
       simpa [Subgroup.zpowers_eq_bot] using ha'_ne
     have hmem : b' ∈ Subgroup.normalizer ((Subgroup.zpowers a') : Set L) := by
-      rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff]
+      rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
       rw [hb'_eq]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers a') k
     exact hnorm (Subgroup.zpowers a') hle hne hmem

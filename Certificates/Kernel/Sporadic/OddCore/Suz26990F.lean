@@ -20,6 +20,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Sporadic.ON.Gen
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -40,22 +41,20 @@ attribute [local irreducible] idTab idA
 
 abbrev Cn (p : Nat) : Prop := canonK 1782 11 (mask 11) (1782 * 11) p = true
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem hsz : szOK 1782 11 = true := by decide
 
 theorem cE : Cn e := canon_pidn hsz
 
 theorem hidA : idA 1782 = unpack 1782 11 e := by
-  rw [← CFSG.KC.PermTool.idTab_eq]
-  exact idTab_unpack' hsz
+  rw [← CFSG.KC.SuzCentreK.idTab_eq_idA]
+  exact PEnum.idTab_unpack hsz
 
 theorem cpc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) := CFSG.KC.BfsPin.canonK_pcomp hp hq
 
 theorem compA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compA 1782 (unpack 1782 11 p) (unpack 1782 11 q) = unpack 1782 11 (pc p q) := by
-  rw [← CFSG.KC.PermTool.comp_eq]
-  exact comp_unpack' hp hq
+  rw [← CFSG.KC.SuzCentreK.comp_eq_compA]
+  exact CFSG.KD.LQT.HO.comp_unp hp hq
 
 theorem eqA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     eqA 1782 (unpack 1782 11 p) (unpack 1782 11 q) = Nat.beq p q :=
@@ -64,8 +63,8 @@ theorem eqA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
 theorem ok_spec {p : Nat} (h : ok p = true) :
     Cn p ∧ Cn (pinv p) ∧ permOK 1782 11 (mask 11) (1782 * 11) p (pinv p) = true := by
   unfold ok at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, h3⟩
 
 theorem inv_u {a : Array Nat} {P : Nat} (ha : a = unpack 1782 11 P)
@@ -114,14 +113,14 @@ theorem letters : lettersK 3 suzWordA = true ∧ lettersK 3 suzWordB = true ∧
     lettersK 2 suzWordE2 = true ∧ lettersK 2 suzWordE3 = true ∧ lettersK 2 suzWordU1 = true ∧
     lettersK 2 suzWordV1 = true ∧ lettersK 2 suzWordU2 = true ∧ lettersK 2 suzWordV2 = true := by
   have h := kL
-  simp only [andB_iff] at h
+  simp only [CFSG.KC.SortTree.andB_true_iff] at h
   exact h
 
 theorem inv_parts : (Cn PA ∧ Cn (pinv PA) ∧ permOK 1782 11 (mask 11) (1782 * 11) PA (pinv PA) = true) ∧
     (Cn PB ∧ Cn (pinv PB) ∧ permOK 1782 11 (mask 11) (1782 * 11) PB (pinv PB) = true) := by
   have h := kInv
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, -⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, -⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨ok_spec h1, ok_spec h2⟩
 
 theorem pa_eq : suzArrA = unpack 1782 11 PA := by
@@ -170,17 +169,17 @@ theorem all_parts :
       permOK 1782 11 (mask 11) (1782 * 11) (W3 suzWordD) (pinv (W3 suzWordD)) = true) ∧
     Cn (WK suzWordE1) ∧ Cn (WK suzWordE2) ∧ Cn (WK suzWordE3) ∧ Cn (SuzTP 0) := by
   have h := kInv
-  obtain ⟨-, h⟩ := andB_iff.1 h
-  obtain ⟨-, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h⟩ := andB_iff.1 h
-  obtain ⟨h8, h⟩ := andB_iff.1 h
-  obtain ⟨h9, h⟩ := andB_iff.1 h
-  obtain ⟨h10, h⟩ := andB_iff.1 h
-  obtain ⟨h11, h12⟩ := andB_iff.1 h
+  obtain ⟨-, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨-, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h8, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h9, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h10, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h11, h12⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨ok_spec h3, ok_spec h4, ok_spec h5, ok_spec h6, ok_spec h7, ok_spec h8, h9, h10, h11, h12⟩
 
 theorem lettersC : suzPinLetters = true := by
@@ -191,7 +190,7 @@ theorem lettersC : suzPinLetters = true := by
 theorem e8 : suzE8Check = true := by
   obtain ⟨-, -, -, -, -, -, ca, cb, cc, -⟩ := all_parts
   have h := kE8
-  rw [strictB_app, strictB_app, strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   unfold suzE8Check
   dsimp only
   rw [wk_eq letters.2.2.2.2.1, wk_eq letters.2.2.2.2.2.1, wk_eq letters.2.2.2.2.2.2.1, hidA]
@@ -200,19 +199,19 @@ theorem e8 : suzE8Check = true := by
   generalize WK suzWordE3 = c at cc h ⊢
   have ce := cE
   generalize e = z at ce h ⊢
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h⟩ := andB_iff.1 h
-  obtain ⟨h8, h⟩ := andB_iff.1 h
-  obtain ⟨h9, h⟩ := andB_iff.1 h
-  obtain ⟨h10, h⟩ := andB_iff.1 h
-  obtain ⟨h11, h⟩ := andB_iff.1 h
-  obtain ⟨h12, h13⟩ := andB_iff.1 h
-  rw [notB_iff] at h7 h8 h9 h10 h11 h12 h13
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h8, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h9, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h10, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h11, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h12, h13⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  rw [CFSG.KC.U45.notB45] at h7 h8 h9 h10 h11 h12 h13
   rw [compA_u ca ca, compA_u cb cb, compA_u cc cc, compA_u ca cb, compA_u cb ca, compA_u ca cc,
     compA_u cc ca, compA_u cb cc, compA_u cc cb, eqA_u (cpc ca ca) ce, eqA_u (cpc cb cb) ce,
     eqA_u (cpc cc cc) ce, eqA_u (cpc ca cb) (cpc cb ca), eqA_u (cpc ca cc) (cpc cc ca),
@@ -239,7 +238,7 @@ theorem comm_u {u v t : Array Nat} {U V T : Nat} (hu : u = unpack 1782 11 U)
 theorem perf : suzPerfCheck = true := by
   obtain ⟨pu1, pv1, pu2, pv2, -⟩ := all_parts
   have h := kPerf
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   unfold suzPerfCheck
   rw [comm_u (wk_eq letters.2.2.2.2.2.2.2.1) (wk_eq letters.2.2.2.2.2.2.2.2.1) pa_eq pu1 pv1
       inv_parts.1.1 h1,
@@ -247,15 +246,13 @@ theorem perf : suzPerfCheck = true := by
       inv_parts.2.1 h2]
   rfl
 
-theorem t0_eq : tArr 0 = unpack 1782 11 (SuzTP 0) := (rep_facts (i := 0) (by decide)).1
-
 theorem commC : suzCommCheck = true := by
   obtain ⟨-, -, -, -, pC, pD, -, -, -, cT⟩ := all_parts
   have cC := pC.1
   have cD := pD.1
   have h := kComm
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   have eC := w3_eq letters.2.2.1
   have eD := w3_eq letters.2.2.2.1
   unfold suzCommCheck
@@ -269,10 +266,10 @@ theorem commC : suzCommCheck = true := by
 theorem hd_parts : PK.cnt = 20160 ∧ PK.k = 2 ∧ penumHdK e PK.cnt 20160 PK.T PK.PL = true ∧
     PK.G 0 = PA ∧ PK.G 1 = PB := by
   have h := kHd
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h5⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h5⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3, Nat.eq_of_beq_eq_true h4,
     Nat.eq_of_beq_eq_true h5⟩
 
@@ -297,11 +294,6 @@ theorem encK : enumBFS 1782 suzArrAB 20160 = penumRec 1782 11 PK.cnt PK.T PK.PL 
 theorem kc : suzKCheck = true := by
   unfold suzKCheck enumOf
   rw [encK.1, encK.2, penumRec_eq, Array.size_ofFn, hd_parts.1]
-  rfl
-
-theorem check26990 : suzPinCheck = true := by
-  unfold suzPinCheck
-  rw [lettersC, e8, perf, commC, kc]
   rfl
 
 end CertificateChecks.KernelSpor.S26990

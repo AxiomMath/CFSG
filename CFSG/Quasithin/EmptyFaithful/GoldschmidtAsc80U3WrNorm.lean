@@ -68,7 +68,7 @@ theorem exists_wreathed_normalizer_u [Finite F] (hp4 : p % 4 = 3) (hF : Nat.card
     have hui : ((u : Fˣ) : F) = i := rfl
     rw [hui] at e00 e11
     have h2i : (2 : F) * i = 0 := by linear_combination e00 - e11
-    exact hi0 ((mul_eq_zero.mp h2i).resolve_left (two_ne_zero_u hp2 hF))
+    exact hi0 ((mul_eq_zero.mp h2i).resolve_left (A312U3.two_ne_zero_of_card_sq hp2 hF))
   · intro hN
     have hw : piU p F (flipU hF) ∈ Subgroup.normalizer (Subgroup.centralizer
         ((⁅U, U⁆ : Subgroup (PSU3F p F)) : Set (PSU3F p F)) : Set (PSU3F p F)) := by

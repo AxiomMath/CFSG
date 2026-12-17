@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.CertSzZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,38 +11,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 open scoped Pointwise
 
 namespace F112T
-
-theorem exists_normal_five {X : Type} [Group X] [Finite X] (hcard : Nat.card X = 20) :
-    ∃ N : Subgroup X, N.Normal ∧ Nat.card N = 5 := by
-  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h5 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 5 X) := inferInstance
-  have hPcard : Nat.card (P : Subgroup X) = 5 := by
-    rw [P.card_eq_multiplicity, hcard]
-    have : (20 : ℕ).factorization 5 = 1 := by
-      have h20 : (20 : ℕ) = 5 * 4 := by norm_num
-      rw [h20, Nat.factorization_mul (by norm_num) (by norm_num)]
-      have h4 : (4 : ℕ).factorization 5 = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-      simp [h4, Nat.Prime.factorization_self Nat.prime_five]
-    rw [this]
-    norm_num
-  have hidx : (P : Subgroup X).index = 4 := by
-    have := (P : Subgroup X).card_mul_index
-    rw [hPcard, hcard] at this
-    omega
-  have hn5 : Nat.card (Sylow 5 X) = 1 := by
-    have h1 := card_sylow_modEq_one 5 X
-    have h2 := P.card_dvd_index
-    rw [hidx] at h2
-    have hle : Nat.card (Sylow 5 X) ≤ 4 := Nat.le_of_dvd (by norm_num) h2
-    have hpos : 0 < Nat.card (Sylow 5 X) := Nat.card_pos
-    unfold Nat.ModEq at h1
-    interval_cases h : Nat.card (Sylow 5 X) <;> simp_all
-  have hsub : Subsingleton (Sylow 5 X) := by
-    have : Nat.card (Sylow 5 X) ≤ 1 := hn5.le
-    exact (Finite.card_le_one_iff_subsingleton).mp (by simpa [Nat.card_eq_fintype_card] using this)
-  exact ⟨P, Sylow.normal_of_subsingleton P, hPcard⟩
 
 theorem cent_or_inv_of_order_five {X : Type} [Group X] {N : Subgroup X} [N.Normal] (hN : Nat.card N = 5)
     (a : X) (ha : a * a = 1) :
@@ -238,9 +207,9 @@ theorem ElemAbSmall.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
   rwa [← Nat.card_congr (Subgroup.equivMapOfInjective E e.toMonoidHom e.injective).toEquiv] at h1
 
 theorem ElemAbSmall.of_sz {X : Type*} [Group X] (e : X ≃* ↥(Sz 0)) : ElemAbSmall X := by
-  have hfin : Finite ↥(Sz 0) := Nat.finite_of_card_ne_zero (by rw [card_sz_zero_eq_twenty]; norm_num)
+  have hfin : Finite ↥(Sz 0) := Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.card_sz_zero]; norm_num)
   exact ElemAbSmall.of_mulEquiv e (fun E hE =>
-    card_le_two_of_order_twenty card_sz_zero_eq_twenty pCore_two_sz_zero_eq_bot E hE)
+    card_le_two_of_order_twenty CFSG.Quasithin.card_sz_zero pCore_two_sz_zero_eq_bot E hE)
 
 end F112T
 

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecCB51Sum
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Facts
 public import CFSG.Quasithin.Background.InternalSecIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,20 +28,6 @@ variable {G : Type} [Group G]
     IsXSectionIso₂ L W₁ ⊥ W₂ ⊥
 
 namespace B51
-
-theorem isMulCommutative_of_le {U W : Subgroup G} [IsMulCommutative ↥W] (hUW : U ≤ W) :
-    IsMulCommutative ↥U :=
-  IsMulCommutative.of_comm fun a b => Subtype.ext (show (a : G) * b = b * a from
-    congrArg Subtype.val (mul_comm (⟨a, hUW a.2⟩ : ↥W) ⟨b, hUW b.2⟩))
-
-theorem inf_subgroupOf_self (Z U : Subgroup G) : (Z ⊓ U).subgroupOf U = Z.subgroupOf U := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
-
-theorem inf_subgroupOf_eq (A B W : Subgroup G) :
-    A.subgroupOf W ⊓ B.subgroupOf W = (A ⊓ B).subgroupOf W :=
-  (Subgroup.comap_inf A B W.subtype).symm
 
 theorem kind_cases [Finite G] {T L I : Subgroup G} {n : ℕ} {Y W : Subgroup G}
     (h1102 : Stmt11_0_2) (h : BridgeHyp T L I n Y W) :
@@ -99,14 +87,14 @@ theorem natural_of_case1i (h1102 : Stmt11_0_2) (hKF : KindModuleFacts)
   have hn : 2 ≤ n := h.hyp.one_lt
   have hLW := h.le_normW
   have hUW : ⁅W, L⁆ ≤ W := by
-    rw [← map_commV_autOn hLW]
+    rw [← NQRigid.commV_autOn_map hLW]
     exact Subgroup.map_subtype_le _
   have hLU : L ≤ Subgroup.normalizer ((⁅W, L⁆ : Subgroup G) : Set G) :=
-    le_sup_right.trans (A3.sup_le_normalizer_commutator W L)
-  have : IsMulCommutative ↥⁅W, L⁆ := isMulCommutative_of_le hUW
+    le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized W L)
+  have : IsMulCommutative ↥⁅W, L⁆ := isMulCommutative_of_le' hUW
   have hW2 : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using h.isElemAbelian.2 w w.2)
   have hB := hi.2.1
-  rw [commV_autOn hLW, fixV_autOn hLW, inf_subgroupOf_eq] at hB
+  rw [commV_autOn_eq1527d hLW, SecA.fixV_autOn_eq_subgroupOf hLW, subgroupOf_inf_subgroupOf] at hB
   rcases kind_cases h1102 h with ⟨hk, F, _, _, hF, he⟩ | ⟨hk, F, _, _, hF, he⟩ |
       ⟨hk, F, _, _, hF, he⟩
   · refine ⟨this, Or.inl ⟨hk, ?_⟩⟩
@@ -128,7 +116,7 @@ theorem sumTwoNatural_of_case1ii (h1102 : Stmt11_0_2) (hKF : KindModuleFacts)
   have hn : 2 ≤ n := h.hyp.one_lt
   have hLW := h.le_normW
   have hUW : ⁅W, L⁆ ≤ W := by
-    rw [← map_commV_autOn hLW]
+    rw [← NQRigid.commV_autOn_map hLW]
     exact Subgroup.map_subtype_le _
   have hW2 : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using h.isElemAbelian.2 w w.2)
   obtain ⟨-, n', K, _, _, hK, I', π, hind, hsup, hreal, -, -⟩ := hii
@@ -154,14 +142,14 @@ theorem sumTwoNatural_of_case1ii (h1102 : Stmt11_0_2) (hKF : KindModuleFacts)
     have hI₂ : W₂.subgroupOf W = I' 1 :=
       Subgroup.comap_map_eq_self_of_injective W.subtype_injective _
     have hU : W₁ ⊔ W₂ = ⁅W, L⁆ := by
-      rw [hW₁, hW₂, ← Subgroup.map_sup, h01, map_commV_autOn hLW]
-    have hLW₁ : L ≤ Subgroup.normalizer (W₁ : Set G) := le_normalizer_map_of_inv hLW (hinv 0)
-    have hLW₂ : L ≤ Subgroup.normalizer (W₂ : Set G) := le_normalizer_map_of_inv hLW (hinv 1)
+      rw [hW₁, hW₂, ← Subgroup.map_sup, h01, NQRigid.commV_autOn_map hLW]
+    have hLW₁ : L ≤ Subgroup.normalizer (W₁ : Set G) := H13.le_normalizer_map_of_invariant hLW (hinv 0)
+    have hLW₂ : L ≤ Subgroup.normalizer (W₂ : Set G) := H13.le_normalizer_map_of_invariant hLW (hinv 1)
     have hnat : ∀ i : Fin 2, BinaryNaturalSL (autOn L W) (I' i) ⊥ 3 n := fun i =>
       hKF.1 F n hn hF ↥W hW2 _ _ _ ⟨e⟩
         (Or.inr (Or.inl ⟨n', K, inferInstance, inferInstance, hK, π, hreal i⟩))
-    have hc₁ : IsMulCommutative ↥W₁ := isMulCommutative_of_le hW₁W
-    have hc₂ : IsMulCommutative ↥W₂ := isMulCommutative_of_le hW₂W
+    have hc₁ : IsMulCommutative ↥W₁ := isMulCommutative_of_le' hW₁W
+    have hc₂ : IsMulCommutative ↥W₂ := isMulCommutative_of_le' hW₂W
     have hnat₁ : BinaryNaturalSL (V := ↥W₁) (autOn L W₁) ⊤ ⊥ 3 n := by
       have h3 : BinaryNaturalSL (autOn L W) (W₁.subgroupOf W) ((⊥ : Subgroup G).subgroupOf W)
           3 n := by
@@ -191,7 +179,7 @@ theorem sumTwoNatural_of_case1ii (h1102 : Stmt11_0_2) (hKF : KindModuleFacts)
     rw [eq_bot_iff]
     intro x hx
     have hx' : (⟨x, hUW hx.1⟩ : ↥W) ∈ fixV (autOn L W) ⊓ commV (autOn L W) := by
-      rw [fixV_autOn hLW, commV_autOn hLW]
+      rw [SecA.fixV_autOn_eq_subgroupOf hLW, commV_autOn_eq1527d hLW]
       exact ⟨hx.2, hx.1⟩
     rw [hfix, Subgroup.mem_bot] at hx'
     rw [Subgroup.mem_bot]

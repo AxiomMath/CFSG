@@ -3,6 +3,7 @@ module
 public import Certificates.Data.A7T3
 public import Certificates.Kernel.A7T3.Chk7157
 public import CFSG.Certificates.Kernel.Misc.A7NatSound
+import CFSG.Init.Core
 
 public section
 
@@ -37,8 +38,8 @@ theorem permT0_of {σ : Perm (Fin 7)} (hp : A7T3.permT0 σ) :
 
 theorem cond_of (σ : Perm (Fin 7)) (h : condK (A7T3.T0l.map code) (code σ) = true) :
     A7T3.cond σ := by
-  simp only [condK, permT0K, letB_eq, code_mul h7, code_one, impB_iff, andB_iff, orB_iff,
-    beq_iff, code_eq_iff h7, allL_map, anyL_map] at h
+  simp only [condK, permT0K, CFSG.KC.Misc.E6Std.letB_eq', code_mul h7, code_one, impB_iff, andB_iff, orB_iff,
+    CFSG.beq_eq_true, code_eq_iff h7, allL_map, anyL_map] at h
   intro _ h9
   have e9 : σ ^ 9 = σ * (σ * σ) * (σ * (σ * σ) * (σ * (σ * σ))) := by
     rw [← pow_three, ← pow_three, ← pow_mul]

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.B5Statement
 import CFSG.Foundations.KCoreClosure
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -14,48 +18,7 @@ open scoped commutatorElement
 
 namespace B5
 
-theorem comm_mul_right_of_commute {Ω : Type*} [Group Ω] {k z y : Ω} (h : z * y = y * z) :
-    ⁅k * z, y⁆ = ⁅k, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have : k * z * y * (k * z)⁻¹ * y⁻¹ = k * (z * y) * z⁻¹ * k⁻¹ * y⁻¹ := by group
-  rw [this, h]
-  group
 
-theorem comm_mul_left_of_commute {Ω : Type*} [Group Ω] {x k' z' : Ω} (h : z' * x = x * z') :
-    ⁅x, k' * z'⁆ = ⁅x, k'⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h' : z' * x⁻¹ = x⁻¹ * z' := (show Commute z' x from h).inv_right.eq
-  have : x * (k' * z') * x⁻¹ * (k' * z')⁻¹ = x * k' * (z' * x⁻¹) * z'⁻¹ * k'⁻¹ := by group
-  rw [this, h']
-  group
-
-theorem comm_mul_central {Ω : Type*} [Group Ω] {k k' z z' : Ω} (h1 : z * k' = k' * z)
-    (h2 : z * z' = z' * z) (h3 : z' * k = k * z') :
-    ⁅k * z, k' * z'⁆ = ⁅k, k'⁆ := by
-  have hz : z * (k' * z') = (k' * z') * z := by
-    calc z * (k' * z') = (z * k') * z' := by rw [mul_assoc]
-      _ = (k' * z) * z' := by rw [h1]
-      _ = k' * (z * z') := by rw [mul_assoc]
-      _ = k' * (z' * z) := by rw [h2]
-      _ = (k' * z') * z := by rw [mul_assoc]
-  rw [comm_mul_right_of_commute hz, comm_mul_left_of_commute h3]
-
-
-
-theorem elemAbelian_le_of_two_quotient {G : Type} [Group G] (L : Subgroup G) [L.Normal]
-    (h2 : IsPGroup 2 (G ⧸ L)) {p : ℕ} (hp2 : p ≠ 2) (hp : p.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian p E) : E ≤ L := by
-  intro x hx
-  obtain ⟨n, hn⟩ := h2 (QuotientGroup.mk x)
-  have h1 : (QuotientGroup.mk x : G ⧸ L) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, hE.2 x hx, QuotientGroup.mk_one]
-  have hcop : Nat.Coprime (2 ^ n) p :=
-    Nat.Coprime.pow_left n ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
-  have h3 : orderOf (QuotientGroup.mk x : G ⧸ L) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h4 : orderOf (QuotientGroup.mk x : G ⧸ L) ∣ p := orderOf_dvd_of_pow_eq_one h1
-  have h5 : orderOf (QuotientGroup.mk x : G ⧸ L) = 1 := Nat.eq_one_of_dvd_coprimes hcop h3 h4
-  have h6 : (QuotientGroup.mk x : G ⧸ L) = 1 := orderOf_eq_one_iff.1 h5
-  exact (QuotientGroup.eq_one_iff x).1 h6
 
 theorem sqt_of_two_quotient {X : Type} [Group X] [Finite X] (L : Subgroup X) [L.Normal]
     (h2 : IsPGroup 2 (X ⧸ L)) (hL : CFSG.Open.SQTKTauCeti.StronglyQuasithin ↥L) :
@@ -126,7 +89,7 @@ theorem normal_L : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L := by
   have hdec : ∀ x ∈ quasithinGenFitting G, ∃ l ∈ L, ∃ z ∈ Z, x = l * z := by
     intro x hx
     rw [hF] at hx
-    exact (B19Aux.mem_sup_iff_of_le_normalizer hZn).1 hx
+    exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZn).1 hx
   intro g hg l hl
   have hFn : ∀ x ∈ L, g * x * g⁻¹ ∈ quasithinGenFitting G := by
     intro x hx
@@ -140,11 +103,11 @@ theorem normal_L : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L := by
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
       obtain ⟨a, ha, b, hb, rfl⟩ := hy
-      obtain ⟨l₁, hl₁, z₁, hz₁, he₁⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZn).1 (hconj a ha)
-      obtain ⟨l₂, hl₂, z₂, hz₂, he₂⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZn).1 (hconj b hb)
+      obtain ⟨l₁, hl₁, z₁, hz₁, he₁⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZn).1 (hconj a ha)
+      obtain ⟨l₂, hl₂, z₂, hz₂, he₂⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZn).1 (hconj b hb)
       have hcc : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
         simp only [commutatorElement_def]; group
-      rw [hcc, he₁, he₂, comm_mul_central (central_comm G z₁ hz₁ l₂ (hLG hl₂))
+      rw [hcc, he₁, he₂, commutatorElement_mul_mul_eq (central_comm G z₁ hz₁ l₂ (hLG hl₂))
         (central_comm G z₁ hz₁ z₂ (hZG hz₂)) (central_comm G z₂ hz₂ l₁ (hLG hl₁))]
       exact Subgroup.commutator_mem_commutator hl₁ hl₂ |> fun h => by
         simpa [hperf] using h
@@ -170,7 +133,7 @@ theorem central_le_normalizer : centerOf G ≤ Subgroup.normalizer (L : Set (Mul
 theorem mem_fstar_iff {x : MulAut V} :
     x ∈ quasithinGenFitting G ↔ ∃ l ∈ L, ∃ z ∈ centerOf G, x = l * z := by
   rw [fstar_eq h]
-  exact B19Aux.mem_sup_iff_of_le_normalizer (central_le_normalizer h)
+  exact SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (central_le_normalizer h)
 
 theorem two_inf_centralizer_eq_bot {Y : Subgroup (MulAut V)} (hYG : Y ≤ G) (hY2 : IsPGroup 2 Y) :
     Y ⊓ Subgroup.centralizer (L : Set (MulAut V)) = ⊥ := by
@@ -300,17 +263,17 @@ include h hTG hT2
 omit hT2 in
 theorem sup_normal_L : ∀ m ∈ L ⊔ T, ∀ l ∈ L, m * l * m⁻¹ ∈ L := by
   intro m hm l hl
-  obtain ⟨l', hl', t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer (hTn_of h hTG)).1 hm
+  obtain ⟨l', hl', t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hTn_of h hTG)).1 hm
   have e : l' * t * l * (l' * t)⁻¹ = l' * (t * l * t⁻¹) * l'⁻¹ := by group
   rw [e]
   exact L.mul_mem (L.mul_mem hl' (normal_L h t (hTG ht) l hl)) (L.inv_mem hl')
 
 theorem sup_two_pow_mem : ∀ m ∈ L ⊔ T, ∃ k : ℕ, m ^ 2 ^ k ∈ L := by
   intro m hm
-  obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer (hTn_of h hTG)).1 hm
+  obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hTn_of h hTG)).1 hm
   obtain ⟨j, hj⟩ := hT2 ⟨t, ht⟩
   have htj : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨x', hx', hx⟩ := A4.exists_pow_mul_eq hl (hTn_of h hTG ht) (2 ^ j)
+  obtain ⟨x', hx', hx⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (hTn_of h hTG ht) (2 ^ j)
   rw [htj, mul_one] at hx
   exact ⟨j, hx ▸ hx'⟩
 
@@ -345,7 +308,7 @@ theorem genFitting_sup_le : quasithinGenFitting (L ⊔ T) ≤ L := by
         (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hLN)).mp hnil
       have hperf : Group.IsPerfect ↥L := hq.1
       have hnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-        (B1Red.isQuasisimple_to_open hq)
+        (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       exact Group.IsPerfect.not_isNilpotent ↥L hnilL
     · refine (normal_le_of_not_ge h hLM hLn hCL hNM ?_ hLN).1
       intro m hm n hn
@@ -377,7 +340,7 @@ omit hT2 in
 theorem le_genFitting_sup : L ≤ quasithinGenFitting (L ⊔ T) := by
   have hq := quasi_L h
   have hcomp : CFSG.Open.IsComponentOf L (L ⊔ T) := by
-    refine ⟨le_sup_left, ?_, B1Red.isQuasisimple_to_open hq⟩
+    refine ⟨le_sup_left, ?_, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
     have hnorm : (L.subgroupOf (L ⊔ T)).Normal := sub_normal_inst h hTG
     exact CFSG.Open.IsSubnormal.step le_sup_left hnorm (CFSG.Open.IsSubnormal.refl _)
   exact le_sup_of_le_right (le_sSup hcomp)
@@ -397,12 +360,12 @@ theorem pCoreOf_sup_eq_bot : pCoreOf 2 (L ⊔ T) = ⊥ := by
   have hR2 : IsPGroup 2 ↥R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hRM : R ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hRn : ∀ m ∈ M, ∀ r ∈ R, m * r * m⁻¹ ∈ R := fun m hm r hr =>
-    B1Red.conj_mem_pCoreOf_prime 2 hm hr
+    LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 hm hr
   have hRL : R ⊓ L = ⊥ := by
     set N := R ⊓ L with hN
     have hN2 : IsPGroup 2 ↥N := hR2.to_le inf_le_left
     have hnorm : L ≤ Subgroup.normalizer (N : Set (MulAut V)) :=
-      le_normalizer_of_conj fun l hl n hn => ⟨hRn l (Subgroup.mem_sup_left hl) n hn.1,
+      LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun l hl n hn => ⟨hRn l (Subgroup.mem_sup_left hl) n hn.1,
         L.mul_mem (L.mul_mem hl hn.2) (L.inv_mem hl)⟩
     have h1 : N ≤ pCoreOf 2 L :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm hN2

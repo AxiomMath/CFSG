@@ -143,7 +143,7 @@ theorem pow_three_eq_one_of_rootChar {L : Type} [Field L] (b : Fin Tag.E6.rank �
       rootChar b (a0 • r0 + a1 • r1 + a2 • r2 + a3 • r3 + a4 • gamma1 +
         a5 • gamma2) = 1 := by
     intro a0 a1 a2 a3 a4 a5
-    simp only [rootChar_add, rootChar_zsmul]
+    simp only [rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     simp [hr0, hr1, hr2, hr3, h1, h2]
   have key : ∀ i : Fin Tag.E6.rank, b i ^ 3 = 1 := by
     intro i
@@ -353,7 +353,7 @@ theorem isQuasisimple_jgeom_of_rootPair {Fr : Ω →+* Ω} {Hh : Subgroup (ModGL
       A, rfl⟩
   exact TwE6FixedComponent.isQuasisimple_jgeom_of_torusFrame hn hk hFr hHF hy₀
     (rootSL2 .E6 Ω γ) (CFSG.RankThree.Chevalley.rootSL2_injective_of_field γ) hιK
-    (fun i => corootPair γ (Pi.single i 1)) (rootSL2_HSL_eq hγ) hℓ₁ hKT heK heF he1 he3 hgK hgF
+    (fun i => corootPair γ (Pi.single i 1)) (LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hγ) hℓ₁ hKT heK heF he1 he3 hgK hgF
     hg2 hinv heT (fun A => CFSG.RankThree.Chevalley.rootDiagUnit_conj_rootSL2 be hγ A)
 
 theorem rootDiagUnit_commute_rootSL2_iff {L : Type} [Field L] (b : Fin Tag.E6.rank → Lˣ)
@@ -830,7 +830,7 @@ theorem isQuasisimple_jgeom_or_centralizes_fixedA2 {Fr : Ω →+* Ω}
       (ℓ₁ := Sum.inr ⟨ℓ, mem_rootFinset.mp hℓ⟩) hℓ1 hγH
       (fun z hz => sup_le_sup_left hmono _ (hfam'' z hz)) heK heF he1 he3 hgK hgF hg2 hinv heT
   have hneg : ∀ γ, rootChar bτ (-γ) = 1 → rootChar bτ γ = 1 := fun γ h => by
-    rwa [CFSG.RankThree.Chevalley.rootChar_neg', inv_eq_one] at h
+    rwa [ClassicalInvolution.G2D4Models.rootChar_neg_inv, inv_eq_one] at h
   by_cases h1 : s₁ = 1
   ·
     have h2 : s₂ ≠ 1 := fun h2 => hs ⟨h1, h2⟩

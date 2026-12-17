@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,7 +76,7 @@ theorem corner_ne_zero (hlm : l ≠ m) (ht : (t : Matrix (Fin 3) (Fin 3) K) = di
     {x : StatedSU 3 q K} (hx : x ∈ suCentralizer q t) :
     ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 2 2 ≠ 0 := by
   intro h0
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2
   rw [det_eq_of_entries_eq_zero (entries_eq_zero_of_mem_suCentralizer hlm ht hx), h0,
     mul_zero] at hdet
   exact zero_ne_one hdet
@@ -146,7 +147,7 @@ theorem mem_leviSU3_of_corner_eq_one (h : UnitaryFieldData p f K) (hlm : l ≠ m
     (h22 : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 2 2 = 1) :
     x ∈ leviSU3 (K := K) (p ^ f) := by
   obtain ⟨h02, h12, h20, h21⟩ := entries_eq_zero_of_mem_suCentralizer hlm ht hx
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2
   have hu := ((mem_unitarySU_iff h).mp x.2).2
   generalize hX : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = X at h02 h12 h20 h21 h22 hdet hu
   rw [det_eq_of_entries_eq_zero ⟨h02, h12, h20, h21⟩, h22, mul_one] at hdet
@@ -260,7 +261,7 @@ theorem psuConj_fixed_iff {A : unitaryIsom3 h}
       rw [Units.val_one]
       refine eq_one_of_mul_diag_eq (m := m) (X := ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))
         hl ?_ fun i j => ?_
-      · rw [CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU g.2]
+      · rw [GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated g.2]
         exact one_ne_zero
       · have := congrFun (congrFun h4 i) j
         rwa [Matrix.mul_diagonal, Matrix.mul_diagonal, Matrix.diagonal_mul] at this

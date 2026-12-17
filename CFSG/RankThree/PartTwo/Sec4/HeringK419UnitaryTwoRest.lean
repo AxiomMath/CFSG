@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryCfg
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofLieP
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
+import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -28,7 +31,7 @@ theorem chevTwo_projSp_two (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {n : ℕ} (hn 
   · exfalso
     obtain rfl : n = 1 := by omega
     refine c.false_of_two_pow_nine (M := 720) ?_ (by norm_num)
-    rw [Nat.card_congr φ.toEquiv, Sec21.Item223CensusProof.card_projSp_two_two]
+    rw [Nat.card_congr φ.toEquiv, PGLModel.card_projSp_two_two]
   · set F := GaloisField 2 n with hF
     have hF4 : Nat.card F = 2 ^ n := GaloisField.card 2 n (by omega)
     have hs : IsSimpleGroup (projSp 2 F) := by

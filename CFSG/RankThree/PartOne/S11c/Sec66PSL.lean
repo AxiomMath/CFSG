@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.KC.LinearPrimeSubfieldFixedGroup
 public import CFSG.RankThree.PartOne.KC.LinearNonsplitSubfieldFixedGroup
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

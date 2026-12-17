@@ -34,7 +34,7 @@ theorem aCandidate_le_of_benderType {H : Type} [Group H]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (fstarTop H) with h | h
     · exfalso
       obtain ⟨a, b, hab⟩ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.nontrivial_of_isQuasisimple
+        CGT.Foote82.nontrivial_of_isQuasisimple_inh
           ((CFSG.Quasithin.A3.isQuasisimple_iff_open).1 c.hLq)
       apply hab
       have key : ∀ x : H, x ∈ fstarTop H → x = 1 := by
@@ -101,7 +101,7 @@ theorem bParam_le_of_benderType {W : Type} [CommGroup W]
   refine CFSG.LocalAnalysis.UniquenessCase.PartTwo.bParam_le_of_isComponentOf hW
     Inputs1719.w4Lem7_7_holds (𝒦 := CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y)
     (fun K hK => (CFSG.LocalAnalysis.WeakClosure81.conjSet_facts hL rfl hK).1) ?_ ?_
-  · have h := CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj L Y
+  · have h := Thm14_5.iSup_conjSet_eq L Y
     rw [hX, ← h]
   · rintro K ⟨g, hg, rfl⟩ k ⟨c⟩
     exact aCandidate_le_of_benderType
@@ -162,7 +162,7 @@ theorem case2_of_hyps {W : Type}
   have hmn : E3.mParam Y ≤ n + 2 := by omega
   refine ⟨hmn, ?_⟩
   have hHX : (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = X := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.iSup_conjSet_eq_biSup_conj, hX]
+    rw [Thm14_5.iSup_conjSet_eq, hX]
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
     rw [hHX]
     exact hfix

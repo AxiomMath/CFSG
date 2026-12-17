@@ -60,7 +60,6 @@ public import Certificates.Certificate3952
 import CFSG.ClassicalInvolution.Asc77.WP3ChainVGen3
 import CFSG.ClassicalInvolution.Asc77.WP3S28WTag
 import CFSG.ClassicalInvolution.MilestoneAssemblyCore
-import CFSG.Sporadic.Bridge.M11CheckInputs
 import Certificates.Certificate110
 import Certificates.Certificate8046
 import Certificates.Certificate8049

@@ -90,12 +90,6 @@ theorem mem_of_mem_normalizer_of_isCoatom {C : Type*} [Group C] [IsSimpleGroup C
   · exact hP0 h
   · exact hP.1 h
 
-theorem mem_normalizer_of_conj_mem_autStab {C : Type} [Group C] {P : Subgroup C} {g : C}
-    (hg : MulAut.conj g ∈ autStab P) : g ∈ Subgroup.normalizer (P : Set C) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simpa [MulAut.conj_apply] using hg x
-
 section Aut
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
@@ -112,7 +106,7 @@ theorem mem_Pst0_of_conj_mem_autStab {g : Cm σ} (hg : MulAut.conj g ∈ autStab
     have : R ≤ Subgroup.normalizer (R : Set (Cm σ)) := Subgroup.le_normalizer
     rwa [← hR] at this
   have hne : Pst0 σ ≠ ⊥ := fun h => hR1 (le_bot_iff.mp (h ▸ hRP))
-  exact mem_of_mem_normalizer_of_isCoatom hS.coatom₀ hne (mem_normalizer_of_conj_mem_autStab hg)
+  exact mem_of_mem_normalizer_of_isCoatom hS.coatom₀ hne (Lift.mem_normalizer_of_autStab hg)
 
 include hf hK hσq in
 theorem mem_Pst1_of_conj_mem_autStab {g : Cm σ} (hg : MulAut.conj g ∈ autStab (Pst1 σ)) :
@@ -124,7 +118,7 @@ theorem mem_Pst1_of_conj_mem_autStab {g : Cm σ} (hg : MulAut.conj g ∈ autStab
     have : R ≤ Subgroup.normalizer (R : Set (Cm σ)) := Subgroup.le_normalizer
     rwa [← hR] at this
   have hne : Pst1 σ ≠ ⊥ := fun h => hR1 (le_bot_iff.mp (h ▸ hRP))
-  exact mem_of_mem_normalizer_of_isCoatom hS.coatom₁ hne (mem_normalizer_of_conj_mem_autStab hg)
+  exact mem_of_mem_normalizer_of_isCoatom hS.coatom₁ hne (Lift.mem_normalizer_of_autStab hg)
 
 include hf hK hσq in
 theorem exists_conj_fieldActor_of_stab {φ : MulAut (Cm σ)} (h0 : φ ∈ autStab (Pst0 σ))
@@ -157,3 +151,22 @@ theorem aut_tC {φ : MulAut (Cm σ)} (h0 : φ ∈ autStab (Pst0 σ)) (h1 : φ �
 end Aut
 
 end CFSG.Quasithin.H13.F431.D4q.Loc
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin.H13.F431.D4q.Struct
+open CFSG.Quasithin.H13.F431.D4q.Loc
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
+
+include hσ in
+public theorem burnsideF4gD4Inv_cover : ∀ x : Cm σ, x ≠ 1 → x * x = 1 →
+    IsConj (zC σ) x ∨ IsConj (tC σ hσ) x := by
+  intro x hx1 hx2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact cls_d4 σ hσ x (orderOf_eq_prime (by rw [sq]; exact hx2) hx1)
+
+end CFSG.ASVolI

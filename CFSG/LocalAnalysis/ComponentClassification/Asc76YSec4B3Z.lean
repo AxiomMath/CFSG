@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4B3Gen
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -8,12 +10,6 @@ namespace CFSG.ComponentClassification.Asc76.Sec4
 
 open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.AS76b
-
-theorem mul_mul_self_of_commute {X : Type*} [Group X] {a b : X} (hab : a * b = b * a) :
-    (a * b) * (a * b) = (a * a) * (b * b) := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {S : Subgroup G}
 
@@ -299,7 +295,7 @@ theorem omegaOne_of_two (hΩ : Assumption41 Ω) (hS : IsSylowOf 2 S ⊤) {T₀ V
     ∃ x u : G, (x = 1 ∨ x = z₀) ∧ (u = 1 ∨ u = z) ∧ w = x * u := by
   have hW := fun {a c : G} (ha : a ∈ sec4W Ω S) (hc : c ∈ sec4W Ω S) => sec4W_comm hΩ hS ha hc
   obtain ⟨x, hx, u, hu, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp (hgen hw)
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp (hgen hw)
   rw [mul_mul_self_of_commute (hW (hV₀W hx) (hUW hu))] at hww
   have hxx : x * x = 1 := by
     have h1 : x * x = (u * u)⁻¹ := eq_inv_of_mul_eq_one_left hww
@@ -319,9 +315,9 @@ theorem omegaOne_of_three (hΩ : Assumption41 Ω) (hS : IsSylowOf 2 S ⊤)
   have hW := fun {a c : G} (ha : a ∈ sec4W Ω S) (hc : c ∈ sec4W Ω S) => sec4W_comm hΩ hS ha hc
   have h01 : V₀ ⊔ U ≤ sec4W Ω S := sup_le hV₀W hUW
   obtain ⟨y, hy, v, hv, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (h01 ha) (hVbW hb)).mp (hgen hw)
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (h01 ha) (hVbW hb)).mp (hgen hw)
   obtain ⟨x, hx, u, hu, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp hy
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp hy
   rw [mul_mul_self_of_commute (hW (h01 hy) (hVbW hv)),
     mul_mul_self_of_commute (hW (hV₀W hx) (hUW hu))] at hww
   obtain ⟨h1, h2, h3⟩ := hind _ (mul_mem hx hx) _ (mul_mem hu hu) _ (mul_mem hv hv) hww
@@ -343,11 +339,11 @@ theorem omegaOne_of_four (hΩ : Assumption41 Ω) (hS : IsSylowOf 2 S ⊤)
   have h01 : V₀ ⊔ U ≤ sec4W Ω S := sup_le hV₀W hUW
   have h012 : V₀ ⊔ U ⊔ Vb ≤ sec4W Ω S := sup_le h01 hVbW
   obtain ⟨y', hy', y, hy, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (h012 ha) (hVcW hb)).mp (hgen hw)
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (h012 ha) (hVcW hb)).mp (hgen hw)
   obtain ⟨y'', hy'', v, hv, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (h01 ha) (hVbW hb)).mp hy'
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (h01 ha) (hVbW hb)).mp hy'
   obtain ⟨x, hx, u, hu, rfl⟩ :=
-    (mem_sup_iff_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp hy''
+    (mem_sup_iff_mul_of_commute fun a ha b hb => hW (hV₀W ha) (hUW hb)).mp hy''
   rw [mul_mul_self_of_commute (hW (h012 hy') (hVcW hy)),
     mul_mul_self_of_commute (hW (h01 hy'') (hVbW hv)),
     mul_mul_self_of_commute (hW (hV₀W hx) (hUW hu))] at hww

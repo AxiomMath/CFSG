@@ -108,7 +108,7 @@ theorem burnsideF4m_A42_U5 {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} {Y :
       have e : (M₁.subgroupOf Gp).map Gp.subtype = Gp ⊓ M₁ := by
         rw [Subgroup.subgroupOf_map_subtype, inf_comm]
       rw [← e, burnsideF4d_oPPrime_map _ Gp.subtype_injective,
-        burnsideF4j_ctr_map _ Gp.subtype_injective]
+        burnsideF4jb_ctr_map _ Gp.subtype_injective]
     rw [hmap] at hxZ
     obtain ⟨w, hw, rfl⟩ := hxZ
     refine ⟨w, hw, fun h => hyp.z_inv.1 ?_⟩
@@ -202,8 +202,8 @@ theorem burnsideF4m_A42_U5 {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} {Y :
       have hGM : Gp ⊓ M₂ = (P'.map ψ.toMonoidHom).map Gp.subtype := by
         rw [← h2, Subgroup.subgroupOf_map_subtype, inf_comm]
       show ((ψ t₀ : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-      rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-        CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ ψ.injective]
+      rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+        burnsideB46_pCoreOf_map _ ψ.injective]
       exact ⟨ψ t₀, ⟨t₀, htQ, rfl⟩, rfl⟩
     ·
       have hmem : ∀ x : ↥Gp, x ≠ 1 → x * x = 1 →

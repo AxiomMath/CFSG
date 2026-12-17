@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5W1618l
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,14 +29,14 @@ theorem rankOneAt_plus
   have hKHK : K ≤ S.HK K := le_sup_left.trans le_sup_left
   have hNH := S.HK_le_normalizer_plus h1222 h517 hF hK hT
   have hTvHK : IsSylowTwoOf (autOn S.Tv (S.WK K)) (autOn (S.HK K) (S.WK K)) :=
-    Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
+    AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK h1222 h517 hK.1) hHKW
   have hQsyl : IsSylowTwoOf (autOn S.Tv (S.WK K) ⊓ S.plus K) (S.plus K) :=
     A4.isSylowTwoOf_inf_normal hTvHK (A4.autOn_mono hKHK) hNH
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
   have hsimp : IsSimpleGroup ↥(S.plus K) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo hF4.ge) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 hF4.ge) e
   have h60 : Nat.card ↥(S.plus K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 2) (by rw [hF4]; norm_num)]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 2) (by rw [hF4]; norm_num)]
     norm_num
   obtain ⟨e₅⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := ↥(S.plus K)) h60
   have hR5 : IsRankOneSylow ↥(S.plus K) :=
@@ -105,7 +106,7 @@ theorem exists_minParabolic_of_sl2_four
       Subgroup.normalizer ((S.plus K : Subgroup (MulAut ↥(S.WK K))) : Set (MulAut ↥(S.WK K))) :=
     (A4.autOn_mono (S.Tv_le_HK K)).trans hNH
   have hR1 := S.rankOneAt_plus h1222 h517 hF hK hT hF4 e
-  have hsup : autOn (K ⊔ S.Tv) (S.WK K) = S.plus K ⊔ autOn S.Tv (S.WK K) := autOn_sup hKW hTW
+  have hsup : autOn (K ⊔ S.Tv) (S.WK K) = S.plus K ⊔ autOn S.Tv (S.WK K) := S127.Mod.autOn_sup hKW hTW
   have hM := isUniqueMaxOver_borelOf_sup hR1 hTvN
   have hnn := not_le_normalizer_of_rankOneAt hR1
   rw [← hsup] at hM hnn

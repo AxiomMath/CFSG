@@ -39,7 +39,7 @@ theorem pRank_add_one_le_pRank_of_centralizes {X : Type*} [Group X] [Finite X] {
   have hsum := CFSG.AGLEmbedding.pRank_add_le_pRank_sup_of_coprime hp hcomm hAB
   have hz : CFSG.Open.pRank p (Subgroup.zpowers x) = 1 := by
     have hzE : IsElemAbelian p (Subgroup.zpowers x) :=
-      isElemAbelian_zpowers (by rw [← hxord]; exact pow_orderOf_eq_one x)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxord]; exact pow_orderOf_eq_one x)
     have hcard := CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian hp hzE
     rw [Nat.card_zpowers, hxord] at hcard
     have hcard' : p ^ 1 = p ^ CFSG.Open.pRank p (Subgroup.zpowers x) := by

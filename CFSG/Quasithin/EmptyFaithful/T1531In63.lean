@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Stage4
 public import CFSG.Quasithin.Background.E3Nlow
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.E3OffenderB
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -33,33 +35,13 @@ theorem isSolvable_of_card_six {L : Type*} [Group L] [Finite L] (h : Nat.card L 
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, hidx])
   exact Group.isSolvable_of_subgroup_quotient (Subgroup.zpowers x)
 
-theorem isSolvable_sup_of_commute {Γ : Type*} [Group Γ] {A B : Subgroup Γ}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) [Group.IsSolvable A] [Group.IsSolvable B] :
-    Group.IsSolvable ↥(A ⊔ B) := by
-  let f : ↥A × ↥B →* ↥(A ⊔ B) :=
-    { toFun := fun p => ⟨p.1 * p.2,
-        Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun p q => Subtype.ext (by
-        have h1 : (q.1 : Γ) * p.2 = p.2 * q.1 := hc q.1 q.1.2 p.2 p.2.2
-        show ((p.1 : Γ) * q.1) * ((p.2 : Γ) * q.2) = ((p.1 : Γ) * p.2) * ((q.1 : Γ) * q.2)
-        calc ((p.1 : Γ) * q.1) * ((p.2 : Γ) * q.2) = (p.1 : Γ) * ((q.1 : Γ) * p.2) * q.2 := by
-              simp only [mul_assoc]
-          _ = (p.1 : Γ) * (p.2 * q.1) * q.2 := by rw [h1]
-          _ = ((p.1 : Γ) * p.2) * ((q.1 : Γ) * q.2) := by simp only [mul_assoc]) }
-  have hsurj : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨a, ha, b, hb, e⟩ := S1417.exists_mul_of_mem_sup_of_commute hc hy
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext e⟩
-  exact Group.isSolvable_of_surjective hsurj
-
 theorem isSolvable_of_ofourStruct {W : Type*} [CommGroup W] [Finite W]
     {X L₁ L₂ : Subgroup (MulAut W)} {t : MulAut W} (h : OfourStruct X L₁ L₂ t) :
     Group.IsSolvable ↥X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : Group.IsSolvable ↥L₁ := isSolvable_of_card_six h.card_L₁
   have h2 : Group.IsSolvable ↥L₂ := isSolvable_of_card_six h.card_L₂
-  have h3 : Group.IsSolvable ↥(L₁ ⊔ L₂) := isSolvable_sup_of_commute h.comm
+  have h3 : Group.IsSolvable ↥(L₁ ⊔ L₂) := q3_isSolvable_sup_of_commute h.comm
   have hN : ((L₁ ⊔ L₂).subgroupOf X).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer h.normalizer_sup
   have h4 : Group.IsSolvable ↥((L₁ ⊔ L₂).subgroupOf X) :=
@@ -102,7 +84,7 @@ theorem pCore_autI_eq_bot_153 (h : Hyp153 G T Mc M) :
     exact (Subgroup.mem_normalizer_iff.mp (hXn hmX) _).mp hdP
   have hDn : M ≤ Subgroup.normalizer
       ((preI hV M hMN (pCoreOf 2 (autI hV M)) : Subgroup G) : Set G) := fun m hm =>
-    B6.mem_normalizer_of_forall_mem (key m hm)
+    r5e_mem_normalizer_of_conj (key m hm)
       (fun x hx => by simpa using key m⁻¹ (M.inv_mem hm) x hx)
   have hD2 : ∀ d ∈ preI hV M hMN (pCoreOf 2 (autI hV M)),
       ∃ k : ℕ, d ^ (2 ^ k) ∈ Subgroup.centralizer (VZ T M : Set G) := by
@@ -138,7 +120,7 @@ theorem w1_le_centralizer (h : Hyp153 G T Mc M) (r62 : Res15362 T Mc M)
   have hAM : A ≤ M := hAT.trans h.T_le
   have hAN : A ≤ Subgroup.normalizer (VZ T M : Set G) := hAM.trans h.le_normalizer
   have hAb : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAVg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAVg (E3.isElemAbelian_conjSubgroup hV g)
   have hbar1 : autI hV A ≠ ⊥ := fun hb => hAC ((autI_eq_bot_iff hV hAN).1 hb)
   have hnot : autI hV A ∉ E3.aSet 2 (autI hV M) := by
     rw [aSet_two_autI_153 h]
@@ -234,7 +216,7 @@ theorem n_gt_one_of_w_gt_one (h : Hyp153 G T Mc M) (hr : (3 : ℕ∞) ≤ E3.rPa
     ⟨isSylowIn_top_T h, hVT, h.T_le.trans h.le_normalizer⟩
   have hVR : VZ T M ≤ T ⊓ Subgroup.centralizer (VZ T M : Set G) :=
     le_inf hVT fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      B2F.isElemAbelian_comm hV hw hv
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv
   have hR1 : T ⊓ Subgroup.centralizer (VZ T M : Set G) ≠ ⊥ := fun e =>
     VZ_ne_bot_153 h (le_bot_iff.mp (e ▸ hVR))
   have hHv : M = Subgroup.normalizer (VZ T M : Set G) := h.isHv_of_inM' h.inM

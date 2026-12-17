@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143VTh
 public import CFSG.Quasithin.Background.P4InspOrthBasic
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -38,7 +40,7 @@ theorem qtilde_isPlusType (hd : Module.finrank (ZMod 2) D.V = 4)
           invFun := fun y => ⟨Multiplicative.ofAdd y.1, y.2⟩
           left_inv := fun x => rfl
           right_inv := fun y => rfl }
-    rw [h1, h2, natCard_eq_two_pow_finrank, hrk]
+    rw [h1, h2, ONan.natCard_space, hrk]
     norm_num
   · rintro w ⟨y, hy, rfl⟩
     show qtilde h hZU D ((theta h hZU D).symm y) = 0

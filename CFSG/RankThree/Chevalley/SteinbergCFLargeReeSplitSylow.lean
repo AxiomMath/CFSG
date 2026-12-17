@@ -53,7 +53,7 @@ theorem factorization_card_reeGamma_eq {a : ℕ} {K : Type} [Field K] [Finite K]
     rw [← hR, h]
     exact dvd_zero p
   have hq10 : (q - 1) ^ 2 ≠ 0 := pow_ne_zero 2 (by omega)
-  rw [hsplit, Nat.factorization_mul hq10 hR0, Finsupp.add_apply,
+  rw [hsplit, Nat.factorization_mul hq10 hR0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_cofactor hp hp3 (by omega) hpq), add_zero]
 
 theorem large_Ree_split_torus_contains_Sylow_prime_subgroups (a : ℕ) (K : Type) [Field K]

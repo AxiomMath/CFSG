@@ -93,7 +93,7 @@ theorem class_spin_td5_3
         g₀ y = ε • y := by
   classical
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hirr := minusCoeffs_irr 3 1
   have hQ : (quadMinus 5 (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).Nondegenerate :=

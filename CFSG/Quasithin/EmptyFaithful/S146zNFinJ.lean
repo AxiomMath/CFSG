@@ -10,7 +10,7 @@ namespace CFSG.Quasithin.A6Fin
 open Equiv Equiv.Perm
 
 theorem cycleType_swap_fin {a b : Fin 6} (h : a ≠ b) : (swap a b).cycleType = {2} := by
-  rw [(isCycle_swap h).cycleType, card_support_swap h]
+  rw [(isCycle_swap h).cycleType, card_supportFinset_swap h]
 
 theorem cycleType_triple_swap :
     (swap (0 : Fin 6) 1 * swap 2 3 * swap 4 5).cycleType = {2, 2, 2} := by

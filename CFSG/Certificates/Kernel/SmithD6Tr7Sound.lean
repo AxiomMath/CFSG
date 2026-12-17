@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SmithD6.Tr7K
 public import CFSG.Certificates.Kernel.SmithD6IdSound
 public import CFSG.Certificates.Kernel.PkTreeSound
 public import CFSG.GF2Type.SmithTypeE.E7.TrCode
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -164,31 +167,16 @@ theorem tr7RepCols_apply {j x : ℕ} (h : tr7ChainOK (tr7RepLines j) x = true) (
 
 end Lines
 
-theorem xor_mod_two' (a b : ℕ) : (a ^^^ b) % 2 = (a % 2 + b % 2) % 2 := by
-  have h := Nat.testBit_xor a b 0
-  simp only [Nat.testBit_zero] at h
-  rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;>
-    rcases Nat.mod_two_eq_zero_or_one (a ^^^ b) with hc | hc <;> simp_all
-
-theorem xor_div_two' (a b : ℕ) : (a ^^^ b) / 2 = a / 2 ^^^ b / 2 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_div_two, Nat.testBit_xor]
-
 theorem tr7XorSel_zero : ∀ bs : List ℕ, tr7XorSel bs 0 = 0
   | [] => rfl
   | b :: bs => by rw [tr7XorSel_cons, tr7XorSel_zero bs]; simp
-
-theorem xor_xor_xor_comm (a b c d : ℕ) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b, Nat.xor_comm b c, Nat.xor_assoc c, ← Nat.xor_assoc]
 
 theorem tr7XorSel_xor : ∀ (bs : List ℕ) (a b : ℕ),
     tr7XorSel bs (a ^^^ b) = tr7XorSel bs a ^^^ tr7XorSel bs b
   | [], _, _ => by simp only [tr7XorSel_nil, Nat.xor_self]
   | x :: bs, a, b => by
-    rw [tr7XorSel_cons, tr7XorSel_cons, tr7XorSel_cons, xor_div_two', tr7XorSel_xor bs,
-      xor_xor_xor_comm, xor_mod_two']
+    rw [tr7XorSel_cons, tr7XorSel_cons, tr7XorSel_cons, div_two_xor, tr7XorSel_xor bs,
+      xor_xor_xor, CertificateChecks.KernelAP.ParFoldL.xor_mod_two]
     congr 1
     rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
       rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb]

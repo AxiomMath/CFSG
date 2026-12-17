@@ -6,6 +6,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_7
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_10
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -23,28 +30,6 @@ open scoped Pointwise commutatorElement
 /-!
 # Peterfalvi, Part II, Chapter II, Claim (11)
 -/
-
-private lemma claim_11_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type*} [Group G] (H : Subgroup G) (K : Subgroup H)
-    [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (K.map H.subtype : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, g.property⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
 
 /-- A local Sylow subgroup is already ambient Sylow when every ambient
 normalizer element remains in the local group. -/
@@ -78,7 +63,7 @@ public theorem claim_11_sylow_of_subgroupOf_sylow_of_normalizer_le
           Group.normalizerCondition_of_isNilpotent (G := Q)
         have hlt : PQ < Subgroup.normalizer (PQ : Set Q) :=
           hnc PQ hPQ_lt_top
-        obtain ⟨xQ, hxNorm, hxNotPQ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+        obtain ⟨xQ, hxNorm, hxNotPQ⟩ := _root_.exists_mem_notMem_of_lt hlt
         have hxNormG : (xQ : G) ∈ Subgroup.normalizer (P : Set G) := by
           rw [Subgroup.mem_normalizer_iff]
           intro y
@@ -122,34 +107,6 @@ public theorem claim_11_sylow_of_subgroupOf_sylow_of_normalizer_le
         exact hxNotPQ hxP⟩ }
   exact ⟨PG, rfl⟩
 
-private theorem claim_11_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnorm : B ≤ Subgroup.normalizer (A : Set G)) (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro x
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm]
-      exact x.property
-    rcases hx with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem claim_11_rightConjugateElem_mul
-    {G : Type*} [Group G] (x y c : G) :
-    rightConjugateElem (x * y) c =
-      rightConjugateElem x c * rightConjugateElem y c := by
-  simp [rightConjugateElem, mul_assoc]
-
 private theorem claim_11_rightConjugateElem_mem_T_of_CQ
     {G : Type*} [Group G] (Q T P : Subgroup G)
     (hCQnorm :
@@ -184,7 +141,7 @@ private theorem claim_11_rightConjugateElem_mul_T_P_of_CQ
     (hcCQ : c ∈ Q ⊓ Subgroup.centralizer (P : Set G)) :
     rightConjugateElem (x * y) c =
       rightConjugateElem x c * y := by
-  rw [claim_11_rightConjugateElem_mul]
+  rw [PFchapter1section1.rightConjugateElem_mul]
   rw [claim_11_rightConjugateElem_of_mem_P_of_CQ Q P hyP hcCQ]
 
 private theorem claim_11_rightConjugate_closure_singleton
@@ -206,29 +163,6 @@ private theorem claim_11_rightConjugate_closure_mul_T_P_of_CQ
   rw [claim_11_rightConjugateElem_mul_T_P_of_CQ Q T P hxT hyP hcCQ]
 
 
-private theorem claim_11_rightConjugateElem_eq_one_iff
-    {G : Type*} [Group G] (x c : G) :
-    rightConjugateElem x c = 1 ↔ x = 1 := by
-  constructor
-  · intro h
-    have h' := congrArg (fun y : G => c * y * c⁻¹) h
-    simpa [rightConjugateElem, mul_assoc] using h'
-  · intro h
-    simp [rightConjugateElem, h]
-
-private theorem claim_11_exists_nontrivial_mem_of_subgroup_ne_bot
-    {G : Type*} [Group G] (A : Subgroup G) (hA : A ≠ ⊥) :
-    ∃ x : G, x ∈ A ∧ x ≠ 1 := by
-  by_contra hnone
-  apply hA
-  apply le_antisymm
-  · intro x hxA
-    have hx1 : x = 1 := by
-      by_contra hxne
-      exact hnone ⟨x, hxA, hxne⟩
-    simp [hx1]
-  · exact bot_le
-
 private theorem claim_11_subgroup_ne_bot_of_prime_card
     {G : Type*} [Group G] (A : Subgroup G) {p : ℕ}
     (hp : Nat.Prime p) (hAcard : Nat.card A = p) :
@@ -243,7 +177,7 @@ private theorem claim_11_exists_nontrivial_mem_of_prime_card
     (hp : Nat.Prime p) (hAcard : Nat.card A = p) :
     ∃ x : G, x ∈ A ∧ x ≠ 1 := by
   exact
-    claim_11_exists_nontrivial_mem_of_subgroup_ne_bot A
+    claim_1_exists_nontrivial_mem_of_subgroup_ne_bot A
       (claim_11_subgroup_ne_bot_of_prime_card A hp hAcard)
 
 private theorem claim_11_P_le_normalizer_T_of_central
@@ -296,45 +230,6 @@ private theorem claim_11_mem_R_decompose_TP
     ⟨(tTP : G), htT, (uTP : G), huP,
       by simpa [xTP] using congrArg Subtype.val htu⟩
 
-private theorem claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G) {p : ℕ}
-    (hp : Nat.Prime p) (hAcard : Nat.card A = p)
-    {x : G} (hxA : x ∈ A) (hxne : x ≠ 1) :
-    A = Subgroup.closure ({x} : Set G) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hAcard' : Nat.card A = p := by
-    simpa using hAcard
-  apply le_antisymm
-  · intro y hyA
-    let xA : A := ⟨x, hxA⟩
-    let yA : A := ⟨y, hyA⟩
-    have hxA_ne : xA ≠ 1 := by
-      intro h
-      exact hxne (congrArg Subtype.val h)
-    have hy_zpow : yA ∈ Subgroup.zpowers xA :=
-      mem_zpowers_of_prime_card (G := A) hAcard' hxA_ne
-    rcases Subgroup.mem_zpowers_iff.mp hy_zpow with ⟨n, hn⟩
-    have hy_eq : x ^ n = y := by
-      simpa [xA, yA] using congrArg Subtype.val hn
-    have hx_closure : x ∈ Subgroup.closure ({x} : Set G) :=
-      Subgroup.subset_closure (by simp)
-    simpa [← hy_eq] using
-      (Subgroup.closure ({x} : Set G)).zpow_mem hx_closure n
-  · rw [← Subgroup.zpowers_eq_closure]
-    exact Subgroup.zpowers_le.mpr hxA
-
-private theorem claim_11_prime_card_subgroups_eq_of_common_nontrivial
-    {G : Type*} [Group G] [Finite G] (A B : Subgroup G) {p : ℕ}
-    (hp : Nat.Prime p) (hAcard : Nat.card A = p)
-    (hBcard : Nat.card B = p)
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) (hxne : x ≠ 1) :
-    A = B := by
-  calc
-    A = Subgroup.closure ({x} : Set G) :=
-      claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one A hp hAcard hxA hxne
-    _ = B :=
-      (claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one B hp hBcard hxB hxne).symm
-
 private theorem claim_11_T_factor_ne_one
     {G : Type*} [Group G] [Finite G] (P T A : Subgroup G) {p : ℕ}
     (hp : Nat.Prime p) (hPcard : Nat.card P = p)
@@ -352,7 +247,7 @@ private theorem claim_11_T_factor_ne_one
     exact haT (by simp [ha1])
   exact
     hAneP
-      (claim_11_prime_card_subgroups_eq_of_common_nontrivial
+      (claim14_prime_card_subgroups_eq_of_common_nontrivial
         A P hp hAcard hPcard haA haP hane)
 
 private theorem claim_11_order_p_subgroup_graph_generator_exists
@@ -420,7 +315,7 @@ private theorem claim_11_order_p_subgroup_graph_generator_exists
       simpa [hxy_y] using hxyA
     exact
       hAneP
-        (claim_11_prime_card_subgroups_eq_of_common_nontrivial
+        (claim14_prime_card_subgroups_eq_of_common_nontrivial
           A P hp hAcard hPcard hyA hyP hyne)
   have hxyne : x * y ≠ 1 := by
     intro hxy1
@@ -438,7 +333,7 @@ private theorem claim_11_order_p_subgroup_graph_generator_exists
     exact hxne hx_one
   exact
     ⟨x, hxT, hxne,
-      claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one A hp hAcard hxyA hxyne⟩
+      claim14_prime_card_subgroup_eq_closure_of_mem_ne_one A hp hAcard hxyA hxyne⟩
 
 private theorem claim_11_order_p_subgroup_graph_generator_unique
     {G : Type*} [Group G] [Finite G]
@@ -463,7 +358,7 @@ private theorem claim_11_order_p_subgroup_graph_generator_unique
     · simp [ha_one]
     · have hA_eq :
           A = Subgroup.closure ({a} : Set G) :=
-        claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one
+        claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
           A hp hAcard ha.1 ha_one
       have hclosure_le_T : Subgroup.closure ({a} : Set G) ≤ T := by
         refine (Subgroup.closure_le (K := T)).2 ?_
@@ -601,7 +496,7 @@ theorem claim_11_order_p_subgroups_regular
       claim_11_rightConjugateElem_mem_T_of_CQ Q T P hCQnorm hxT hdCQ
     have hdxne : rightConjugateElem x d ≠ 1 := by
       intro hdx
-      exact hxne ((claim_11_rightConjugateElem_eq_one_iff x d).mp hdx)
+      exact hxne ((PFchapter1section3.lemma_3_rightConjugateElem_eq_one_iff x d).mp hdx)
     have hd_graph :
         B = Subgroup.closure ({rightConjugateElem x d * y} : Set G) := by
       calc
@@ -950,83 +845,6 @@ private def claim_11_additiveHom
   map_mul' a b := by
     simpa using hadd (Multiplicative.toAdd a) (Multiplicative.toAdd b)
 
-/-- Checked quotient-map equivalence on a subgroup disjoint from the quotient
-kernel, retaining its pointwise quotient computation. -/
-private theorem claim_11_quotientMap_subgroup_equiv_of_disjoint
-    {X : Type*} [Group X] (N Q : Subgroup X) [N.Normal]
-    (hdis : Disjoint Q N) :
-    ∃ e : Q ≃* Q.map (QuotientGroup.mk' N),
-      ∀ q : Q, (e q : X ⧸ N) = QuotientGroup.mk' N q := by
-  let pi : X →* X ⧸ N := QuotientGroup.mk' N
-  let f : Q →* Q.map pi :=
-    (pi.domRestrict Q).codRestrict (Q.map pi) (fun q => ⟨q, q.2, rfl⟩)
-  have hf_injective : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hpi : pi (x : X) = pi (y : X) := by
-      have hxy' := congrArg Subtype.val hxy
-      change pi (x : X) = pi (y : X) at hxy'
-      exact hxy'
-    have hdivN : (x : X) / (y : X) ∈ N :=
-      QuotientGroup.eq_iff_div_mem.mp hpi
-    have hdivQ : (x : X) / (y : X) ∈ Q := Q.div_mem x.2 y.2
-    have hdivBot : (x : X) / (y : X) ∈ (⊥ : Subgroup X) :=
-      (Subgroup.disjoint_def.mp hdis) hdivQ hdivN
-    exact div_eq_one.mp (Subgroup.mem_bot.mp hdivBot)
-  have hf_surjective : Function.Surjective f := by
-    intro z
-    rcases z.2 with ⟨g, hgQ, hg⟩
-    refine ⟨⟨g, hgQ⟩, ?_⟩
-    apply Subtype.ext
-    change pi g = (z : X ⧸ N)
-    exact hg
-  let e : Q ≃* Q.map pi := MulEquiv.ofBijective f ⟨hf_injective, hf_surjective⟩
-  refine ⟨e, ?_⟩
-  intro q
-  change pi (q : X) = (QuotientGroup.mk' N) (q : X)
-  rfl
-
-/-- Checked Proposition-One unit-coordinate equivalence, retaining the exact
-underlying quotient coordinate. -/
-private theorem claim_11_proposition_one_units_equiv
-    {X F : Type*} [Group X] [PFAppendixII.RightNearField F]
-    (D Q : Subgroup X)
-    (addLift : F → X) (unitLift : Fˣ → X)
-    (hcoordinates : Function.Bijective
-      (fun z : F × Fˣ × D => addLift z.1 * unitLift z.2.1 * (z.2.2 : X)))
-    (haddZero : addLift 0 = 1)
-    (hunitOne : unitLift 1 = 1)
-    (hunitMul : ∀ x y : Fˣ, unitLift (x * y) = unitLift x * unitLift y)
-    (hunitRange : ∀ q : X, q ∈ Q ↔ ∃ x : Fˣ, unitLift x = q) :
-    ∃ e : Fˣ ≃* Q, ∀ x : Fˣ, (e x : X) = unitLift x := by
-  let unitHom : Fˣ →* X :=
-    { toFun := unitLift
-      map_one' := hunitOne
-      map_mul' := hunitMul }
-  have hunit_mem (x : Fˣ) : unitHom x ∈ Q :=
-    (hunitRange (unitHom x)).2 ⟨x, rfl⟩
-  let unitHomQ : Fˣ →* Q := unitHom.codRestrict Q hunit_mem
-  have hunit_injective : Function.Injective unitHomQ := by
-    intro x y hxy
-    have hxyX : unitLift x = unitLift y := by
-      simpa [unitHomQ, unitHom] using congrArg Subtype.val hxy
-    let tx : F × Fˣ × D := (0, x, 1)
-    let ty : F × Fˣ × D := (0, y, 1)
-    have htriple : tx = ty := hcoordinates.1 (by
-      simpa [tx, ty, haddZero] using hxyX)
-    exact congrArg (fun z : F × Fˣ × D => z.2.1) htriple
-  have hunit_surjective : Function.Surjective unitHomQ := by
-    intro q
-    rcases (hunitRange (q : X)).1 q.property with ⟨x, hx⟩
-    refine ⟨x, ?_⟩
-    apply Subtype.ext
-    simpa [unitHomQ, unitHom] using hx
-  let e : Fˣ ≃* Q :=
-    MulEquiv.ofBijective unitHomQ ⟨hunit_injective, hunit_surjective⟩
-  refine ⟨e, ?_⟩
-  intro x
-  rfl
-
 /-- Coordinate uniqueness forces an additive coordinate to vanish when the
 same element has no additive factor. -/
 private theorem claim_11_additive_coordinate_eq_zero_of_eq_unit_mul
@@ -1346,7 +1164,7 @@ public theorem claim_11
   have hQcard :
       Nat.card Q = Nat.card (nearFieldStar Q P) ^ p := by
     simpa [nearFieldStar] using
-      claim_4 H D Q K V W Q0 S Q1 P t s p hch
+      claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
   have hpQ : p ∣ Nat.card Q + 1 :=
     chapter2_claim11_p_dvd_Q_card_succ
       H D Q K V W Q0 S Q1 P t s p hch
@@ -1485,7 +1303,7 @@ public theorem claim_11
     claim_11_quotientMap_subgroup_equiv_of_disjoint
       core QP hQP_core_disjoint
   obtain ⟨unitToQbar, hunitToQbar⟩ :=
-    claim_11_proposition_one_units_equiv
+    chapter2_claim10_proposition_one_units_equiv
       (DP.map (QuotientGroup.mk' core))
       (QP.map (QuotientGroup.mk' core)) addLift unitLift
         hcoordinates haddZero hunitOne hunitMul hunitRange
@@ -2082,10 +1900,10 @@ public theorem claim_11
       exact (commutatorElement_eq_one_iff_commute.mp hone).eq
     have hcomm_eq_P : ⁅R, R⁆ = P := by
       obtain ⟨z, hzComm, hzNe⟩ :=
-        claim_11_exists_nontrivial_mem_of_subgroup_ne_bot ⁅R, R⁆ hcomm_ne_bot
+        claim_1_exists_nontrivial_mem_of_subgroup_ne_bot ⁅R, R⁆ hcomm_ne_bot
       have hzP : z ∈ P := hcomm_le_P hzComm
       have hPclosure : P = Subgroup.closure ({z} : Set G) :=
-        claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one
+        claim14_prime_card_subgroup_eq_closure_of_mem_ne_one
           P hch.B1.p_prime hch.B1.P_card hzP hzNe
       apply le_antisymm hcomm_le_P
       rw [hPclosure]
@@ -2095,7 +1913,7 @@ public theorem claim_11
     have hnormR_le_normP :
         Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (P : Set G) := by
       have hnorm :=
-        claim_11_normalizer_le_normalizer_map_subtype_of_characteristic
+        normalizer_le_normalizer_map_characteristic
           R (_root_.commutator R)
       rw [Subgroup.map_subtype_commutator, hcomm_eq_P] at hnorm
       exact hnorm
@@ -2148,7 +1966,7 @@ public theorem claim_11
       have hnormZR :
           Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (ZR : Set G) := by
         simpa [ZR] using
-          (claim_11_normalizer_le_normalizer_map_subtype_of_characteristic
+          (normalizer_le_normalizer_map_characteristic
             R (Subgroup.center R))
       have hR_le_ZR : R ≤ ZR := by
         intro y hyR
@@ -2320,7 +2138,7 @@ public theorem claim_11
       have hXcard : Nat.card X = 3 ^ 4 := by
         calc
           Nat.card X = Nat.card R * Nat.card Sigma :=
-            claim_11_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+            lemma101_natCard_sup_eq_mul
               R Sigma hSigma_norm_R hR_disj_Sigma
           _ = 3 ^ (m + 1) * 3 := by
             rw [hRcardPow, hp3]
@@ -2481,7 +2299,7 @@ public theorem claim_11
       have hnormX_le_normP :
           Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (P : Set G) := by
         have hnorm :=
-          claim_11_normalizer_le_normalizer_map_subtype_of_characteristic
+          normalizer_le_normalizer_map_characteristic
             X (Subgroup.center X)
         simpa [ZX, hcenterX_eq_P] using hnorm
       have hnormX_le_C : Subgroup.normalizer (X : Set G) ≤ C := by
@@ -3067,7 +2885,7 @@ public theorem claim_11
     have hXcard : Nat.card (R ⊔ Sigma : Subgroup G) = 3 ^ 4 := by
       calc
         Nat.card (R ⊔ Sigma : Subgroup G) = Nat.card R * Nat.card Sigma :=
-          claim_11_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+          lemma101_natCard_sup_eq_mul
             R Sigma hSigma_norm_R hR_disj_Sigma
         _ = 3 ^ (m + 1) * 3 := by
           rw [hRcardPow, hp3]

@@ -55,7 +55,7 @@ theorem isIntDirect_of_d321Two (hB : D321Base M Mp T L V t) (h2 : D321Two L)
       ≤ (commV L ⊔ fixV Mp) ⊓ ((commV L).map t.toMonoidHom ⊔ fixV Mp) :=
         inf_le_inf le_sup_left le_sup_left
     _ ≤ fixV Mp := hsum.2
-    _ ≤ fixV L := SmithD321.fixV_anti hB.L_le_Mp
+    _ ≤ fixV L := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hB.L_le_Mp
 
 theorem commV_eq_fixV_of_d321Two (hB : D321Base M Mp T L V t) (h2 : D321Two L)
     (hle : commV L ≤ fixV (conjAutSub t L)) : commV L = fixV (conjAutSub t L) := by
@@ -65,7 +65,7 @@ theorem commV_eq_fixV_of_d321Two (hB : D321Base M Mp T L V t) (h2 : D321Two L)
     exact Subgroup.mem_top w
   obtain ⟨u, hu, _, ⟨u₀, hu₀, rfl⟩, rfl⟩ := Subgroup.mem_sup.1 hw'
   have h1 : t.toMonoidHom u₀ ∈ (fixV L).map t.toMonoidHom := by
-    rw [map_fixV_conjAutSub]
+    rw [map_fixV_conj]
     have := (fixV (conjAutSub t L)).mul_mem ((fixV (conjAutSub t L)).inv_mem (hle hu)) hw
     simpa using this
   obtain ⟨y, hy, hyu⟩ := h1

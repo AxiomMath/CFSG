@@ -17,14 +17,6 @@ theorem certificate_strong_toList (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n
     (certificate hn gens words base hbase).strong.toList = buildStrong gens words := by
   simp [certificate]
 
-private theorem buildStrong_prefix (S : List (Equiv.Perm (Fin n))) (ws : List (List Int)) :
-    ∃ T, buildStrong S ws = S ++ T := by
-  induction ws generalizing S with
-  | nil => exact ⟨[], by simp [buildStrong]⟩
-  | cons w ws ih =>
-    obtain ⟨T, hT⟩ := ih (S ++ [tab (evalCodes S w)])
-    exact ⟨tab (evalCodes S w) :: T, by simp [buildStrong, hT]⟩
-
 private theorem buildStrong_getD (S : List (Equiv.Perm (Fin n))) (ws : List (List Int)) :
     ∀ i < ws.length,
       (buildStrong S ws).getD (S.length + i) 1 =

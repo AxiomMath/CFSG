@@ -5,6 +5,8 @@ public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusRootPair
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -36,11 +38,11 @@ theorem transport_derived {G₀ M : Type*} [Group G₀] [Group M] {ι : G₀ →
       (Subgroup.equivMapOfInjective D ψ hψ).symm
   refine ⟨hR, fun hq => ?_, fun hc => ?_, Nat.card_congr (Subgroup.centerCongr eX).toEquiv⟩
   · have hq' := CFSG.LocalCores.isQuasisimple_of_mulEquiv eR.symm hq
-    exact ⟨hq', CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq'⟩
+    exact ⟨hq', WholeGroup.layer_eq_top_of_isQuasisimple hq'⟩
   · apply Subgroup.map_injective hι
-    rw [map_inf_centralizer_of_injective hι, hXD, ← Subgroup.coe_map, hR,
-      map_map_center_subtype_of_injective hι, hXD, ← map_map_center_subtype_of_injective hψ,
-      ← hc, map_inf_centralizer_of_injective hψ, Subgroup.coe_map]
+    rw [tbkls5b_map_inf_centralizer hι, hXD, ← Subgroup.coe_map, hR,
+      map_center_map_subtype hι, hXD, ← map_center_map_subtype hψ,
+      ← hc, tbkls5b_map_inf_centralizer hψ, Subgroup.coe_map]
 
 theorem exists_intermediateField_finrank (K : Type) [Field K] [Finite K] {r : ℕ} [Fact r.Prime]
     [CharP K r] (Ω : Type) [Field Ω] [Algebra K Ω] [IsAlgClosed Ω] (d : ℕ) [NeZero d] :

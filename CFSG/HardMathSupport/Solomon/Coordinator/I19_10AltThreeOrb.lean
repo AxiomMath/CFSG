@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,28 +80,6 @@ private theorem i1910a3_exists_exp {p : ℕ} (hp : p.Prime) [Finite Ω] (A : Sub
   simp only [he] at h2
   rw [Finset.prod_pow_eq_pow_sum] at h2
   exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h2
-
-private theorem i1910a3_mul_le_pow {p : ℕ} (hp : 2 ≤ p) (e : ℕ) : p * e ≤ p ^ e := by
-  rcases e with _ | k
-  · simp
-  · have h1 : k < 2 ^ k := Nat.lt_two_pow_self
-    have h2 : 2 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp k
-    rw [pow_succ, mul_comm (p ^ k) p]
-    exact Nat.mul_le_mul_left p (by omega)
-
-private theorem i1910a3_sq_mul_le_two_pow {p : ℕ} (hp : 3 ≤ p) {e : ℕ} (he : 2 ≤ e) :
-    p ^ 2 * e ≤ 2 * p ^ e := by
-  obtain ⟨k, rfl⟩ : ∃ k, e = k + 2 := ⟨e - 2, by omega⟩
-  have key : ∀ k : ℕ, k + 2 ≤ 2 * 3 ^ k := by
-    intro k
-    induction k with
-    | zero => norm_num
-    | succ n ih => rw [pow_succ]; omega
-  have h1 := key k
-  have h2 : 3 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp k
-  rw [pow_add]
-  calc p ^ 2 * (k + 2) ≤ p ^ 2 * (2 * p ^ k) := Nat.mul_le_mul_left _ (h1.trans (by omega))
-    _ = 2 * (p ^ k * p ^ 2) := by ring
 
 theorem i1910a3_card_le_of_fixedSet
     {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
@@ -188,7 +167,7 @@ theorem i1910a3_card_le_of_fixedSet
     rw [hcardfib]
   have hTe0 : p * ∑ q ∈ T, e q ≤ F.card := by
     have h1 : ∑ q ∈ T, p * e q ≤ ∑ q ∈ T, Nat.card {x // i1910a3_omk A x = q} :=
-      Finset.sum_le_sum fun q _ => by rw [he q]; exact i1910a3_mul_le_pow (by omega) _
+      Finset.sum_le_sum fun q _ => by rw [he q]; exact mul_le_pow_of_two_le (by omega) _
     rw [hsumT, ← Finset.mul_sum] at h1
     exact h1
   have hTc : ∀ q ∈ Tᶜ, 2 ≤ e q := by
@@ -210,7 +189,7 @@ theorem i1910a3_card_le_of_fixedSet
     rw [Finset.sum_add_sum_compl T (fun q => Nat.card {x // i1910a3_omk A x = q}), htot]
   have hGsum : ∑ q ∈ Tᶜ, p ^ 2 * e q ≤ 2 * (Fintype.card Ω - F.card) :=
     calc _ ≤ ∑ q ∈ Tᶜ, 2 * Nat.card {x // i1910a3_omk A x = q} :=
-          Finset.sum_le_sum fun q hq => by rw [he q]; exact i1910a3_sq_mul_le_two_pow hp3 (hTc q hq)
+          Finset.sum_le_sum fun q hq => by rw [he q]; exact sq_mul_le_two_pow hp3 (hTc q hq)
       _ = 2 * ∑ q ∈ Tᶜ, Nat.card {x // i1910a3_omk A x = q} := by rw [Finset.mul_sum]
       _ = _ := by rw [hsumT] at hsplitN; congr 1; omega
   have hsplit : ∑ q ∈ T, e q + ∑ q ∈ Tᶜ, e q = ∑ q, e q := Finset.sum_add_sum_compl T e

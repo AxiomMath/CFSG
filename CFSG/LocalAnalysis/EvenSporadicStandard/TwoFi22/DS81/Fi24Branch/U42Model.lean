@@ -14,10 +14,6 @@ theorem isSimpleGroup_of_statedPSU42 {U : Type} [Group U]
     (h : StatedClassicalModel U .PSU 4 2 1) : IsSimpleGroup U :=
   (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity U 4 2 1 h).2
 
-theorem card_of_statedPSU42 {U : Type} [Group U] (h : StatedClassicalModel U .PSU 4 2 1) :
-    Nat.card U = 25920 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two h
-
 theorem exists_mul_ne_of_statedPSU42 {U : Type} [Group U]
     (h : StatedClassicalModel U .PSU 4 2 1) : ∃ a b : U, a * b ≠ b * a := by
   by_contra hcomm
@@ -25,7 +21,7 @@ theorem exists_mul_ne_of_statedPSU42 {U : Type} [Group U]
   have := isSimpleGroup_of_statedPSU42 h
   have : IsMulCommutative U := ⟨⟨hcomm⟩⟩
   have hprime := (Group.is_simple_iff_prime_card (α := U)).1 inferInstance
-  rw [card_of_statedPSU42 h] at hprime
+  rw [StatedAPI.card_of_statedClassicalModel_psu_four_two h] at hprime
   exact absurd hprime (by norm_num)
 
 theorem not_isSolvable_of_statedPSU42 {X : Type} [Group X]

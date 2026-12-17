@@ -4,6 +4,7 @@ public import Certificates.Data.CFSGNative.Bridge.SuzGPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzU43
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -11,32 +12,6 @@ namespace CFSG.HardMathSupport.Dickson.I271
 
 open CFSG.Open CFSG.Sporadic.Bridge TauCeti
 open scoped commutatorElement
-
-private theorem suz_presentation_eq :
-    SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
-
-theorem commutator_eq_top_of_quot_aux {T : Type} [Group T] (Z : Subgroup T) [Z.Normal]
-    (hZK : Z ≤ commutator T) (h : commutator (T ⧸ Z) = ⊤) : commutator T = ⊤ := by
-  have hπs : Function.Surjective (QuotientGroup.mk' Z) := QuotientGroup.mk'_surjective Z
-  have hπker : (QuotientGroup.mk' Z).ker = Z := QuotientGroup.ker_mk' Z
-  have htop : (⊤ : Subgroup T).map (QuotientGroup.mk' Z) = ⊤ := by
-    rw [← MonoidHom.range_eq_map]
-    exact MonoidHom.range_eq_top.2 hπs
-  have hmapc : (commutator T).map (QuotientGroup.mk' Z) = commutator (T ⧸ Z) := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator, htop]
-  rw [eq_top_iff]
-  intro t _
-  have ht : QuotientGroup.mk' Z t ∈ (commutator T).map (QuotientGroup.mk' Z) := by
-    rw [hmapc, h]
-    exact Subgroup.mem_top _
-  obtain ⟨k, hk, hkt⟩ := Subgroup.mem_map.1 ht
-  have hkz : k⁻¹ * t ∈ Z := by
-    rw [← hπker]
-    change QuotientGroup.mk' Z (k⁻¹ * t) = 1
-    rw [map_mul, map_inv, hkt, inv_mul_cancel]
-  have : t = k * (k⁻¹ * t) := by group
-  rw [this]
-  exact (commutator T).mul_mem hk (hZK hkz)
 
 
 theorem suz_central_quot_gen (P : GroupPresentation) (hP : P = Sporadic.suzPresentation)
@@ -70,7 +45,7 @@ theorem suz_central_quot_gen (P : GroupPresentation) (hP : P = Sporadic.suzPrese
     presHom Sporadic.suzPresentation (fun i => π (g i)) hrelQ
   have hΦ0 : Φ (presGen Sporadic.suzPresentation 0) = π (g 0) :=
     presHom_presGen Sporadic.suzPresentation (fun i => π (g i)) hrelQ (i := 0) (by
-      rw [Suz.generatorCount_eq]; norm_num)
+      rw [TauCeti.Sporadic.suzPresentation_generatorCount]; norm_num)
   have hinj : Function.Injective Φ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Φ.ker with h | h
@@ -143,7 +118,7 @@ theorem suz_central_ext_gen (P : GroupPresentation) (hP : P = Sporadic.suzPresen
   have hZn : Z.Normal := Subgroup.normal_of_le_center hZ
   obtain ⟨hcen, -, hcomm, hsimple, he⟩ :=
     suz_central_quot_gen P hP hb Z g hZ hrel hnc hcard
-  have hperf : commutator T = ⊤ := commutator_eq_top_of_quot_aux Z hZK hcomm
+  have hperf : commutator T = ⊤ := dsa_commutator_eq_top_of_quotient Z hZK hcomm
   have hsimple' : IsSimpleGroup (T ⧸ Subgroup.center T) :=
     @MulEquiv.isSimpleGroup _ _ _ _ hsimple (QuotientGroup.quotientMulEquivOfEq hcen)
   exact ⟨⟨hperf, hsimple'⟩, hcen, he⟩
@@ -157,7 +132,7 @@ theorem suz_central_ext
     (hcard : Nat.card T ≤ Nat.card Z * 448345497600) :
     CFSG.Open.IsQuasisimple T ∧ Subgroup.center T = Z ∧
       Nonempty ((T ⧸ Subgroup.center T) ≃* SporadicName.Suz.Group) :=
-  suz_central_ext_gen SporadicName.Suz.presentation suz_presentation_eq hb Z g hZ hrel hnc hZK hcard
+  suz_central_ext_gen SporadicName.Suz.presentation SporadicName.presentation_Suz hb Z g hZ hrel hnc hZK hcard
 
 theorem suz_central_quot
     (hb : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* SporadicName.Suz.Group))
@@ -168,13 +143,13 @@ theorem suz_central_quot
     Subgroup.center T = Z ∧ Nat.card (T ⧸ Z) = 448345497600 ∧
       Nonempty ((T ⧸ Subgroup.center T) ≃* SporadicName.Suz.Group) := by
   obtain ⟨h1, h2, -, -, h5⟩ :=
-    suz_central_quot_gen SporadicName.Suz.presentation suz_presentation_eq hb Z g hZ hrel hnc hcard
+    suz_central_quot_gen SporadicName.Suz.presentation SporadicName.presentation_Suz hb Z g hZ hrel hnc hcard
   exact ⟨h1, h2, h5⟩
 
 theorem suz_relatorLetters_eq :
     SporadicName.Suz.presentation.relatorLetters =
       CFSG.Sporadic.Bridge.SuzGPL.Native.rels () := by
-  rw [suz_presentation_eq, TauCeti.Sporadic.suzPresentation_relatorLetters]
+  rw [SporadicName.presentation_Suz, TauCeti.Sporadic.suzPresentation_relatorLetters]
   rfl
 
 end CFSG.HardMathSupport.Dickson.I271

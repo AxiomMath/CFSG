@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDFactX
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts211b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_comm_of_mem_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = 
     exact congrArg Multiplicative.toAdd h1
   have hσv : σ ⟨v, hv⟩ = ⟨v, hv⟩ := by
     apply Subtype.ext
-    rw [hσdef, conjAct_apply_coe]
+    rw [hσdef, Ch4.G2Ru.conjAct_apply_coe]
     change x * v * x⁻¹ = v
     rw [hxv, mul_inv_cancel_right]
   have hfix : CFSG.Quasithin.L3.act γ (β' ⟨v, hv⟩) = β' ⟨v, hv⟩ := by
@@ -68,7 +70,7 @@ theorem exists_comm_of_mem_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = 
   have hγ3 : γ ^ 3 = 1 := by
     apply D.rho_injective
     rw [map_pow, hγ, map_one, hσdef, ← map_pow]
-    refine (conjAct_eq_one_iff _).mpr ?_
+    refine (a6br_conjAct_eq_one_iff _).mpr ?_
     have e : ((⟨x, hxN⟩ ^ 3 : Subgroup.normalizer (fsuUL T L I : Set G)) : G) = 1 := by
       rw [Subgroup.coe_pow]
       exact hx3
@@ -78,12 +80,12 @@ theorem exists_comm_of_mem_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = 
     intro h1
     apply hxC
     have : σ = 1 := by rw [← hγ, h1, map_one]
-    exact (conjAct_eq_one_iff ⟨x, hxN⟩).mp this
+    exact (a6br_conjAct_eq_one_iff ⟨x, hxN⟩).mp this
   obtain ⟨u, hu⟩ := L3.eq_fix_add_comm γ _ hc0 hfix hγ3 hγ1 (β' ⟨a, ha⟩)
   obtain ⟨⟨b, hbtop⟩, hb'⟩ := D.β_surj (Multiplicative.ofAdd u)
   have hbu : β' b = u := congrArg Multiplicative.toAdd hb'
   have hcoe : ((σ b * b⁻¹ : ↥(fsuUL T L I)) : G) = x * (b : G) * x⁻¹ * (b : G)⁻¹ := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, hσdef, conjAct_apply_coe]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, hσdef, Ch4.G2Ru.conjAct_apply_coe]
   refine ⟨b, b.2, ?_⟩
   rcases hu with hu | hu
   · left
@@ -136,7 +138,7 @@ theorem factVXE_of
       ⁅fsuVM T L I, Xz T L (v₁ * v₂)⁆ ⊔ Subgroup.closure {v₁, v₂} := by
     intro a ha
     have hat : t * a * t⁻¹ ∈ fsuUL T L I := by
-      rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff] at ha
+      rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at ha
       exact ha
     have hyX : t⁻¹ * x * t ∈ Xz T L (v₁ * v₂) := by
       have := (Subgroup.mem_normalizer_iff.mp (hTX (T.inv_mem ht)) x).mp hxX

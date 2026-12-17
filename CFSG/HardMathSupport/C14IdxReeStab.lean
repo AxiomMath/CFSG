@@ -104,7 +104,7 @@ private theorem reeQ_mem_normalizer
     obtain ⟨s, hs⟩ := exists_rootDiagUnit_preimage_entrywiseFrobGL a₀ t
     let m : adjointGroup ReeTag.F4.tag L :=
       ⟨rootDiagUnit ReeTag.F4.tag s,
-        torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup s)⟩
+        LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup s)⟩
     have hmM : m ∈ famM a :=
       Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left (rootDiagUnit_mem_torusGroup s))
     have hmem : (F' (F' m) : ModGL ReeTag.F4.tag L) ∈ familyGroup a :=
@@ -172,7 +172,7 @@ private theorem reeQ_inv_conj_mem_diagKer
     obtain ⟨s, hs⟩ := exists_rootDiagUnit_preimage_entrywiseFrobGL a₀ t
     let m : adjointGroup ReeTag.F4.tag L :=
       ⟨rootDiagUnit ReeTag.F4.tag s,
-        torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup s)⟩
+        LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup s)⟩
     have hmM : m ∈ famM a :=
       Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left (rootDiagUnit_mem_torusGroup s))
     simpa [m, hs] using reeQ_inv_conj_commute a hF hFM hg hmM
@@ -228,7 +228,7 @@ private theorem famZ_le_adjointGroup
     famZ a ≤ adjointGroup ReeTag.F4.tag L := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨lam, c, hlam, rfl⟩
-  exact torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (cochar lam c))
+  exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (cochar lam c))
 
 private theorem famZ_mapsTo
     {L : Type} [Field L] [IsAlgClosed L] [CharP L ReeTag.F4.prime]

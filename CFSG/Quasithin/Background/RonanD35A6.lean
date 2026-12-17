@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanD35
 public import CFSG.Quasithin.Background.G64SymSec
 public import CFSG.Quasithin.EmptyFaithful.F918C10
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -81,11 +82,6 @@ theorem a6_sum_single : ∀ i j : Fin 6,
 
 @[expose] def a6P : Subgroup a6Q := Subgroup.closure {a6E 0 1, a6E 2 3}
 
-theorem a6_allOnes_mem : G6.allOnes 6 ∈ G6.coreMod 6 := by
-  rw [G6.mem_coreMod, Fin.sum_univ_six]
-  simp only [G6.allOnes, toAdd_ofAdd]
-  decide
-
 theorem a6_allOnes_sq : G6.allOnes 6 ^ 2 = 1 := by decide +kernel
 
 theorem a6_mk_eq_iff {x y : ↥(G6.coreMod 6)} :
@@ -96,10 +92,10 @@ theorem a6_mk_eq_iff {x y : ↥(G6.coreMod 6)} :
   rw [Subgroup.mem_inf]
   constructor
   · rintro ⟨h, -⟩
-    exact G64.eq_one_or_eq_of_mem_zpowers' a6_allOnes_sq h
+    exact mem_zpowers_of_sq a6_allOnes_sq h
   · rintro (h | h) <;> rw [h]
     · exact ⟨one_mem _, one_mem _⟩
-    · exact ⟨Subgroup.mem_zpowers _, a6_allOnes_mem⟩
+    · exact ⟨Subgroup.mem_zpowers _, H13.VolI.allOnes_six_mem⟩
 
 @[expose] def a6r : Fin 4 → ↥(G6.coreMod 6) := ![1, a6ev 0 1, a6ev 2 3, a6ev 0 1 * a6ev 2 3]
 
@@ -195,7 +191,7 @@ theorem isFFModule_of_altDn6 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
     (a6ev 0 4) (a6ev 2 4) (by decide +kernel) (by decide +kernel)
   have h₂ := a6_mem_fixSub hW hLs hZ β hβs hβk hβe (g := a6g₂) (by decide +kernel)
     (a6ev 0 2) (a6ev 0 4) (by decide +kernel) (by decide +kernel)
-  refine isFFModule_of_realizesVia (G64.altDn_faithful (n := 6) (by norm_num)) hLs hπ β hβs a6A₀
+  refine isFFModule_of_realizesVia (H13.altDn_faithful_of_five_le (n := 6) (by norm_num)) hLs hπ β hβs a6A₀
     a6A₀_comm a6A₀_sq a6A₀_ne_bot a6P (a6_index_le.trans a6A₀_card.ge) ?_
   intro v hv a ha
   exact mem_fixSub.mp (a6A₀_le h₁ h₂ ha) v ⟨v.2, hv⟩

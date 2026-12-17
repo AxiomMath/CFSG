@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd8Abs
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -15,13 +19,10 @@ section ConjAct
 
 variable {Γ : Type} [Group Γ] {X : Subgroup Γ}
 
-theorem conjAct_coe (s : Subgroup.normalizer (X : Set Γ)) (x : X) :
-    ((conjAct X s x : X) : Γ) = (s : Γ) * x * (s : Γ)⁻¹ := conj_coe_apply X s x
-
 theorem conjAct_symm_coe (s : Subgroup.normalizer (X : Set Γ)) (x : X) :
     ((((conjAct X s)⁻¹ x : X)) : Γ) = (s : Γ)⁻¹ * x * (s : Γ) := by
   have h : conjAct X s⁻¹ = (conjAct X s)⁻¹ := map_inv _ _
-  rw [← h, conj_coe_apply]
+  rw [← h, H13.M22F.conjAct_apply_m22f]
   simp
 
 theorem map_conjAct_subgroupOf_eq_iff {P : Subgroup Γ} (hPX : P ≤ X) {s : Γ}
@@ -66,31 +67,9 @@ section SubgroupOf
 
 variable {Γ : Type} [Group Γ] {H : Subgroup Γ}
 
-theorem mem_normalizer_subgroupOf_iff {U : Subgroup Γ} (hUH : U ≤ H) (x : H) :
-    x ∈ Subgroup.normalizer ((U.subgroupOf H : Subgroup H) : Set H) ↔
-      (x : Γ) ∈ Subgroup.normalizer (U : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff'', Subgroup.mem_normalizer_iff'']
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have hgH : g ∈ H := hUH hg
-      have := (h ⟨g, hgH⟩).1 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-    · intro hg
-      have hgH : g ∈ H := by
-        have : (x : Γ) * ((x : Γ)⁻¹ * g * x) * (x : Γ)⁻¹ ∈ H :=
-          H.mul_mem (H.mul_mem x.2 (hUH hg)) (H.inv_mem x.2)
-        simpa [mul_assoc] using this
-      have := (h ⟨g, hgH⟩).2 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-  · intro h y
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact h (y : Γ)
-
 theorem isSylowTwoOf_iff_subgroupOf {T : Subgroup Γ} (hTH : T ≤ H) :
     IsSylowTwoOf T H ↔ IsSylowTwoOf (T.subgroupOf H) ⊤ := by
-  have h := SBd3T.isSylowTwoOf_map_iff H.subtype H.subtype_injective (T.subgroupOf H) ⊤
+  have h := A38c5.isSylowTwoOf_map_iff H.subtype H.subtype_injective (T.subgroupOf H) ⊤
   rw [Subgroup.map_subgroupOf_eq_of_le hTH, Subgroup.map_top, Subgroup.range_subtype] at h
   exact h
 
@@ -146,7 +125,7 @@ theorem isMinParabolicOf_map_iff (P' : Subgroup H) :
     · intro hP'
       apply hnn
       rintro _ ⟨p', hp', rfl⟩
-      exact (mem_normalizer_subgroupOf_iff hTH p').1 (hP' hp')
+      exact (kg7One_mem_normalizer_iff hTH p').1 (hP' hp')
   · rintro ⟨T', hT', ⟨⟨-, hTP, hcard⟩, hnn⟩⟩
     have hTH : T'.map H.subtype ≤ H := by rintro _ ⟨x, -, rfl⟩; exact x.2
     refine ⟨T'.map H.subtype, ?_, ⟨⟨?_, ?_, ?_⟩, ?_⟩⟩
@@ -164,7 +143,7 @@ theorem isMinParabolicOf_map_iff (P' : Subgroup H) :
       intro p hp'
       have h1 : (T'.map H.subtype).subgroupOf H = T' :=
         Subgroup.comap_map_eq_self_of_injective hinj T'
-      have := (mem_normalizer_subgroupOf_iff hTH p).2 (hP ⟨p, hp', rfl⟩)
+      have := (kg7One_mem_normalizer_iff hTH p).2 (hP ⟨p, hp', rfl⟩)
       rwa [h1] at this
 
 theorem le_of_isMinParabolicOf {P : Subgroup Γ} (h : IsMinParabolicOf H P) : P ≤ H := by
@@ -203,27 +182,19 @@ theorem isSylowTwoOf_inf_X (d : Insp28Data X J S₀ K) : IsSylowTwoOf (S₀ ⊓ 
   obtain ⟨n, hn, s, hs, rfl⟩ := mem_sup_of_le_normalizer (N := X) (H := S₀) hS₀N hh
   exact ⟨n, hn, s, hs, rfl⟩
 
-theorem oPrimeResidualOf_subgroupOf (hKX : K ≤ X) :
-    oPrimeResidualOf 3 (K.subgroupOf X) = (oPrimeResidualOf 3 K).subgroupOf X := by
-  apply Subgroup.map_injective X.subtype_injective
-  have h1 : (oPrimeResidualOf 3 K) ≤ X := by
-    refine (Subgroup.closure_le _).2 fun x hx => hKX hx.1
-  rw [SBd3T.map_oPrimeResidualOf X.subtype 3 Nat.prime_three, Subgroup.map_subgroupOf_eq_of_le hKX,
-    Subgroup.map_subgroupOf_eq_of_le h1]
-
 theorem ovgData_of_insp28Data (d : Insp28Data X J S₀ K) :
     OvgData ↥X (autOn S₀ X) ((S₀ ⊓ X).subgroupOf X) (K.subgroupOf X) := by
   have hS₀N : S₀ ≤ Subgroup.normalizer (X : Set Γ) := d.syl.1.trans d.J_norm
   have hα : ∀ α ∈ autOn S₀ X, ∃ s : Γ, ∃ hs : s ∈ Subgroup.normalizer (X : Set Γ),
       s ∈ S₀ ∧ conjAct X ⟨s, hs⟩ = α := fun α hα => by
-    obtain ⟨s, hs, hsS, h⟩ := mem_autOn_iff_exists.1 hα
+    obtain ⟨s, hs, hsS, h⟩ := FLc.mem_autOn_iff.1 hα
     exact ⟨s, hs, hsS, h⟩
   refine ⟨d.quasi, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (isSylowTwoOf_iff_subgroupOf inf_le_right).1 (isSylowTwoOf_inf_X d)
   · intro α hα'
     obtain ⟨s, hs, hsS, rfl⟩ := hα α hα'
     exact (map_conjAct_subgroupOf_eq_iff inf_le_right hs).2
-      (mem_normalizer_inf' (Subgroup.le_normalizer hsS) (hS₀N hsS))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsS) (hS₀N hsS))
   · intro y hy
     exact Subgroup.mem_subgroupOf.2 (d.U_le (Subgroup.mem_subgroupOf.1 hy))
   · intro h
@@ -247,7 +218,7 @@ theorem ovgData_of_insp28Data (d : Insp28Data X J S₀ K) :
       rw [← hK₂sub, h, Subgroup.subgroupOf_self]
     have hnorm : S₀ ≤ Subgroup.normalizer ((K''.map X.subtype : Subgroup Γ) : Set Γ) := by
       intro s hs
-      have h1 := hinv (conjAct X ⟨s, hS₀N hs⟩) (mem_autOn_iff_exists.2 ⟨s, hS₀N hs, hs, rfl⟩)
+      have h1 := hinv (conjAct X ⟨s, hS₀N hs⟩) (FLc.mem_autOn_iff.2 ⟨s, hS₀N hs, hs, rfl⟩)
       rw [← hK₂sub] at h1
       exact (map_conjAct_subgroupOf_eq_iff hK₂X (hS₀N hs)).1 h1
     have h2 := d.K_max _ hKK₂ hK₂X hK₂ne hnorm
@@ -257,7 +228,7 @@ theorem ovgData_of_insp28Data (d : Insp28Data X J S₀ K) :
     exact d.three_dvd
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe d.K_le).toEquiv]
     exact d.not_nine
-  · rw [oPrimeResidualOf_subgroupOf d.K_le]
+  · rw [SBd3XS.oPrimeResidualOf_subgroupOf d.K_le]
     have h1 : (oPrimeResidualOf 3 K) ≤ X := (Subgroup.closure_le _).2 fun x hx => d.K_le hx.1
     have := d.Y_solv
     exact Group.isSolvable_of_isSolvable_injective
@@ -286,10 +257,10 @@ theorem insp28Concl_of_modelConcl (d : Insp28Data X J S₀ K)
       have hxX := d.K_le hx
       have h1 : (⟨x, hxX⟩ : X) ∈ K.subgroupOf X := hx
       rw [hK] at h1
-      exact ⟨hxX, (mem_normalizer_subgroupOf_iff inf_le_right ⟨x, hxX⟩).1 h1⟩
+      exact ⟨hxX, (kg7One_mem_normalizer_iff inf_le_right ⟨x, hxX⟩).1 h1⟩
     · rintro ⟨hxX, hxN⟩
       have h1 : (⟨x, hxX⟩ : X) ∈ Subgroup.normalizer (((S₀ ⊓ X).subgroupOf X : Subgroup X) : Set X) :=
-        (mem_normalizer_subgroupOf_iff inf_le_right ⟨x, hxX⟩).2 hxN
+        (kg7One_mem_normalizer_iff inf_le_right ⟨x, hxX⟩).2 hxN
       rw [← hK] at h1
       exact h1
   · right; left
@@ -300,11 +271,11 @@ theorem insp28Concl_of_modelConcl (d : Insp28Data X J S₀ K)
     have hN' : Subgroup.normalizer (((S₀ ⊓ X).subgroupOf X : Subgroup X) : Set X) ≤
         P.subgroupOf X := by
       intro y hy
-      have h1 := (mem_normalizer_subgroupOf_iff inf_le_right y).1 hy
+      have h1 := (kg7One_mem_normalizer_iff inf_le_right y).1 hy
       exact Subgroup.mem_subgroupOf.2 (hN ⟨y.2, h1⟩)
     intro s hs
     have h1 := hP _ hPm' hN' (conjAct X ⟨s, hS₀N hs⟩)
-      (mem_autOn_iff_exists.2 ⟨s, hS₀N hs, hs, rfl⟩)
+      (FLc.mem_autOn_iff.2 ⟨s, hS₀N hs, hs, rfl⟩)
     exact (map_conjAct_subgroupOf_eq_iff hPX (hS₀N hs)).1 h1
   · right; right
     exact ⟨h8 α hα h8' hnon, (isMinParabolicOf_subgroupOf_iff d.K_le).2 hmin⟩

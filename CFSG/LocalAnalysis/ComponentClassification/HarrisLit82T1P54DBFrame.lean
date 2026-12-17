@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -65,7 +67,7 @@ theorem conclZ_of_frame [Finite K] {i j k : Fin m} (hij : i ≠ j) (hki : k ≠ 
     Subgroup.mem_map.mpr ⟨⟨a, ha.1⟩,
       mem_center_iff.mpr fun g => Subtype.ext (mem_center_iff.mp ha.2 g), rfl⟩
   rw [hZ₁] at h1
-  rcases eq_one_or_eq_of_mem_zpowers hu2 h1 with h2 | h2
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hu2 h1 with h2 | h2
   · rw [h2]
     exact one_mem _
   · exact absurd (h2 ▸ ha.2) huZ

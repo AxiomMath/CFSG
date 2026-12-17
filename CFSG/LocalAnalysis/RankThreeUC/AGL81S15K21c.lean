@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -20,10 +23,10 @@ open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
 theorem not_isConj_c1_c12 : ¬ IsConj (c1 7) (c1 7 * c2 7) := by
   intro h
   obtain ⟨g, hg⟩ := isConj_iff.mp h
-  have h1 := Equiv.Perm.card_support_conj (σ := g) (τ := c1 7)
+  have h1 := Equiv.Perm.card_supportFinset_conj (σ := g) (τ := c1 7)
   rw [hg] at h1
-  have h6 : (c1 7 * c2 7).support.card = 6 := by decide
-  have h3 : (c1 7).support.card = 3 := by decide
+  have h6 : (c1 7 * c2 7).supportFinset.card = 6 := by decide
+  have h3 : (c1 7).supportFinset.card = 3 := by decide
   omega
 
 theorem orderOf_c1 : orderOf (c1 7) = 3 :=
@@ -382,17 +385,6 @@ theorem Fam.main (hF : Fam F) (hk : k = 2 ∨ k = 3) (E : Subgroup (MulAut J))
     exact ⟨x, hxE, y, hyE, hord x hxE hx1, hord y hyE hy1,
       fun h => hF.sigma_ne_one_of_isConj h hxs hys⟩
 
-theorem center_eq_bot_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  have := hS
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact ((Subgroup.mem_center_iff.mp ha) b).symm
-
 @[expose] def piFactor (S : Type) [Group S] (k : ℕ) (i : Fin k) : Subgroup (Fin k → S) :=
   (MonoidHom.mulSingle (fun _ : Fin k => S) i).range
 
@@ -433,7 +425,7 @@ theorem piFam {S : Type} [Group S] (hS : IsSimpleGroup S) (hnab : ∃ a b : S, a
       intro s
       have h1 := congrFun (hj i (Pi.mulSingle i s) ⟨s, rfl⟩) i
       simpa using h1
-    rw [center_eq_bot_of_simple hS hnab] at hz
+    rw [center_eq_bot_of_simple' hS hnab] at hz
     exact hz
   aut i := by
     rw [← Nat.card_congr (MulAut.congr (piFactorEquiv S k i)).toEquiv]
@@ -445,7 +437,7 @@ theorem lThreeTwo_facts {S : Type} [Group S]
   obtain ⟨e⟩ := CFSG.AGLEmbeddingD2.McLaughlin.OddIndex.nonempty_mulEquiv_GL_of_isLThreeTwo h
   refine ⟨CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_simple h, ?_, ?_⟩
   · obtain ⟨a, b, hab⟩ :=
-      CFSG.ProperTwoGeneratedCore.CosetNormalizerSinger.exists_mul_ne_mul_GL_three_zmod_two
+      exists_mul_ne_mul_GL_three_two
     refine ⟨e.symm a, e.symm b, fun h' => hab ?_⟩
     have h1 := congrArg e h'
     simpa using h1

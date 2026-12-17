@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7TwoBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7TwoCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Classes
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,32 +42,16 @@ structure ZxData7 (F Δ : List (Fin Tag.E7.rank → ℤ))
   chain : List.IsChain (fun σ σ' => (∃ ω ∈ ws, ω.foldr (reflect .E7) σ = σ') ∨
     ∃ p ∈ links, p.2.2.1 = σ ∧ p.2.2.2 = σ') F
 
-theorem symmetrizedCartan_e7 : Tag.E7.symmetrizedCartan = Tag.E7.cartan :=
-  Matrix.one_mul _
-
-theorem zipWith_ofFn_e7 {n : ℕ} (f : ℤ → ℤ → ℤ) (a b : Fin n → ℤ) :
-    List.zipWith f (List.ofFn a) (List.ofFn b) = List.ofFn fun i => f (a i) (b i) :=
-  List.ext_getElem (by simp) fun i h₁ h₂ => by simp
-
-theorem rootSpan_le_of_subset_e7
-    {τ : Tag} {R : Type} [CommRing R] {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan τ R S ≤ rootSpan τ R T :=
-  biSup_mono h
-
 theorem iform_eq_e7Dot (γ δ : Fin Tag.E7.rank → ℤ) : iform γ δ = e7Dot γ δ := by
-  rw [e7Dot, e7CartanList, zipWith_ofFn_e7, List.sum_ofFn, iform, symmetrizedCartan_e7]
+  rw [e7Dot, e7CartanList, zipWith_ofFn_e8, List.sum_ofFn, iform, ClassicalInvolution.ModelFacts.e7_symmetrizedCartan]
   simp only [Finset.mul_sum, mul_assoc]
-
-theorem getD_ofFn_e7 (v : Fin Tag.E7.rank → ℤ) (k : Fin Tag.E7.rank) :
-    (List.ofFn v).getD k 0 = v k := by
-  simp
 
 theorem ofFn_reflect_e7 (i : Fin Tag.E7.rank) (v : Fin Tag.E7.rank → ℤ) :
     List.ofFn (reflect .E7 i v) = e7ReflectL i (List.ofFn v) := by
   rw [e7ReflectL]
   congr 1
   funext k
-  simp only [getD_ofFn_e7, reflect, Pi.sub_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
+  simp only [HardMathSupport.Meierfrankenfeld.E7Curtis.getD_ofFn7, reflect, Pi.sub_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
   split_ifs <;> simp
 
 theorem ofFn_foldr_reflect_e7 (ω : List (Fin Tag.E7.rank)) (σ : Fin Tag.E7.rank → ℤ) :
@@ -323,20 +309,6 @@ theorem eq_one_or_eq_of_mem_zx_e7
   · exact Or.inl (Subtype.ext (by rw [hwF, h0]; rfl))
   · exact Or.inr (Subtype.ext (by rw [hwF, h0]; rfl))
 
-theorem card_zx_le_two_of_forall_e7 {C : Type*} [Group C] {x : C}
-    (h : ∀ w ∈ Exc.zx x, w = 1 ∨ w = x) : Nat.card (Exc.zx x) ≤ 2 := by
-  have hsub : ((Exc.zx x : Subgroup C) : Set C) ⊆ {1, x} := fun w hw => h w hw
-  calc Nat.card (Exc.zx x) = ((Exc.zx x : Subgroup C) : Set C).ncard :=
-        Nat.card_coe_set_eq _
-    _ ≤ ({1, x} : Set C).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
-
-theorem mul_comm_of_mem_closure_odd_e7 {G : Type*} [Group G] {t x : G}
-    (hx : x ∈ closure {c : G | c * t = t * c ∧ Odd (orderOf c)}) : x * t = t * x := by
-  have hle : closure {c : G | c * t = t * c ∧ Odd (orderOf c)} ≤ centralizer {t} :=
-    (closure_le _).2 fun c hc => mem_centralizer_singleton_iff.2 hc.1
-  exact mem_centralizer_singleton_iff.1 (hle hx)
-
 theorem card_zx_le_two_e7_x
     [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nat.card (Exc.zx (e7FramePt K [highRoot .E7])) ≤ 2 := by
@@ -344,46 +316,46 @@ theorem card_zx_le_two_e7_x
   have ht : ((e7FramePt K [highRoot .E7] : adjointGroup .E7 K) : ModGL .E7 K) =
       pinnedX .E7 K (highRoot .E7) 1 := by
     simp [e7FramePt]
-  refine card_zx_le_two_of_forall_e7 fun w hw => eq_one_or_eq_of_mem_zx_e7 hK
-    (ZxData7.of_check e7ZxX_check : ZxData7 [highRoot .E7] _ _ _ _) le_rfl
+  refine E8.card_zx_le_two_of_forall fun w hw => eq_one_or_eq_of_mem_zx_e7 hK
+    (ZxData7.of_check CertificateChecks.Batch15072.e7ZxX_check_0 : ZxData7 [highRoot .E7] _ _ _ _) le_rfl
     (simpleDiffTail_one .E7) (fun x hx => ?_) hw
   rw [heightSeries_one] at hx
-  exact mul_comm_of_mem_closure_odd_e7 (posUnipotent_le_closure_odd_E_two hτ hK ht hx)
+  exact mul_comm_of_mem_closure_odd_e8 (posUnipotent_le_closure_odd_E_two hτ hK ht hx)
 
 theorem card_zx_le_two_e7_y
     [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nat.card (Exc.zx (e7FramePt K oddDerivE7YFrame)) ≤ 2 :=
-  card_zx_le_two_of_forall_e7 fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
-    (ZxData7.of_check e7ZxY_check : ZxData7 oddDerivE7YFrame _ _ _ _) (by norm_num)
+  E8.card_zx_le_two_of_forall fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
+    (ZxData7.of_check CertificateChecks.Batch15072.e7ZxY_check_0 : ZxData7 oddDerivE7YFrame _ _ _ _) (by norm_num)
     simpleDiffTail_E7_5
-    (fun x hx => mul_comm_of_mem_closure_odd_e7 (heightSeries_le_closure_odd_E7_y
+    (fun x hx => mul_comm_of_mem_closure_odd_e8 (heightSeries_le_closure_odd_E7_y
       (t := e7FramePt K oddDerivE7YFrame) rfl x hx)) hw
 
 theorem card_zx_le_two_e7_z
     [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nat.card (Exc.zx (e7FramePt K oddDerivE7ZFrame)) ≤ 2 :=
-  card_zx_le_two_of_forall_e7 fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
-    (ZxData7.of_check e7ZxZ_check : ZxData7 oddDerivE7ZFrame _ _ _ _) (by norm_num)
+  E8.card_zx_le_two_of_forall fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
+    (ZxData7.of_check CertificateChecks.Batch15072.e7ZxZ_check_0 : ZxData7 oddDerivE7ZFrame _ _ _ _) (by norm_num)
     simpleDiffTail_E7_7
-    (fun x hx => mul_comm_of_mem_closure_odd_e7 (heightSeries_le_closure_odd_E7_z
+    (fun x hx => mul_comm_of_mem_closure_odd_e8 (heightSeries_le_closure_odd_E7_z
       (t := e7FramePt K oddDerivE7ZFrame) rfl x hx)) hw
 
 theorem card_zx_le_two_e7_u
     [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nat.card (Exc.zx (e7FramePt K oddDerivE7UFrame)) ≤ 2 :=
-  card_zx_le_two_of_forall_e7 fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
-    (ZxData7.of_check e7ZxU_check : ZxData7 oddDerivE7UFrame _ _ _ _) (by norm_num)
+  E8.card_zx_le_two_of_forall fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
+    (ZxData7.of_check CertificateChecks.Batch15072.e7ZxU_check_0 : ZxData7 oddDerivE7UFrame _ _ _ _) (by norm_num)
     simpleDiffTail_E7_10
-    (fun x hx => mul_comm_of_mem_closure_odd_e7 (heightSeries_le_closure_odd_E7_u
+    (fun x hx => mul_comm_of_mem_closure_odd_e8 (heightSeries_le_closure_odd_E7_u
       (t := e7FramePt K oddDerivE7UFrame) rfl x hx)) hw
 
 theorem card_zx_le_two_e7_v
     [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nat.card (Exc.zx (e7FramePt K oddDerivE7VFrame)) ≤ 2 :=
-  card_zx_le_two_of_forall_e7 fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
-    (ZxData7.of_check e7ZxV_check : ZxData7 oddDerivE7VFrame _ _ _ _) (by norm_num)
+  E8.card_zx_le_two_of_forall fun _ hw => eq_one_or_eq_of_mem_zx_e7 hK
+    (ZxData7.of_check CertificateChecks.Batch15072.e7ZxV_check_0 : ZxData7 oddDerivE7VFrame _ _ _ _) (by norm_num)
     simpleDiffTail_E7_10
-    (fun x hx => mul_comm_of_mem_closure_odd_e7 (heightSeries_le_closure_odd_E7_v
+    (fun x hx => mul_comm_of_mem_closure_odd_e8 (heightSeries_le_closure_odd_E7_v
       (t := e7FramePt K oddDerivE7VFrame) rfl x hx)) hw
 
 theorem card_zx_e7Reps_two

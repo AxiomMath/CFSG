@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13825c
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -436,9 +437,6 @@ theorem powL_add (hM : ∀ x : M, x * x = 1) {n : ℕ} (x : Fin n → M) (l l' :
     powL x (l + l') = powL x l * powL x l' := by
   simp only [powL, Pi.add_apply, ite_add_one hM, Finset.prod_mul_distrib]
 
-theorem zmod2_eq_of_add : ∀ a b : ZMod 2, a + b = 0 → a = b := by
-  decide
-
 theorem index_ge [Finite M] (hM : ∀ x : M, x * x = 1) {C : Subgroup M} {n : ℕ} (x : Fin n → M)
     (hx : ∀ l : Fin n → ZMod 2, l ≠ 0 → powL x l ∉ C) : 2 ^ n ≤ C.index := by
   classical
@@ -450,7 +448,7 @@ theorem index_ge [Finite M] (hM : ∀ x : M, x * x = 1) {C : Subgroup M} {n : �
     by_contra hne
     refine hx (l + l') (fun h0 => hne ?_) h'
     funext i
-    exact zmod2_eq_of_add _ _ (congrFun h0 i)
+    exact zmod_two_eq_of_add _ _ (congrFun h0 i)
   have h1 := Nat.card_le_card_of_injective _ hinj
   rw [Nat.card_eq_fintype_card (α := Fin n → ZMod 2), Fintype.card_fun, ZMod.card,
     Fintype.card_fin] at h1

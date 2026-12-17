@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -31,9 +32,9 @@ theorem exists_conj_of_pair [Finite G] {p : ℕ} [hp : Fact p.Prime] {x y z : G}
     (hconj : ∀ i j : ℕ, i < p → j < p → i + j ≠ 0 → ∃ m : G, m * (x ^ i * y ^ j) = z * m)
     (s : G) (hs : orderOf s = p) : ∃ c : G, c * s * c⁻¹ = z := by
   have hQfull := card_closure_pair hcomm hx hy hx1 hpow hfac
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, hi, j, hj, hw⟩ := exists_pow_mul_pow_of_mem hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hij : i + j ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega

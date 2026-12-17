@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBParts
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3EThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public noncomputable section
 
@@ -24,13 +29,13 @@ theorem sec52sinv_I_le_normalizer_L₁ (hB : d.CaseBHyp) : d.I ≤ normalizer (d
   have hB₆ : d.I ≤ normalizer (d.B₆ : Set G) := fun i hi => by
     have h1 := hd.I_le_normalizer_B₁ hi
     have hB₃ : i ∈ normalizer (d.B₃ : Set G) :=
-      Common.mem_normalizer_sup (mem_normalizer_zpowers_t h1.2)
+      BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_zpowers_t h1.2)
         (hd.normalizer_B₁_inf_le_normalizer_A₃ h1)
     exact d.normalizer_le_normalizer_B₆
-      (Common.mem_normalizer_sup (hd.I_le_normalizer_F hB.gms hi) hB₃)
+      (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hd.I_le_normalizer_F hB.gms hi) hB₃)
   intro i hi
   exact d.normalizer_D_le_normalizer_L₁ (mem_normalizer_D (hB₆ hi)
-    (mem_normalizer_of_mem_centralizer' (d.I_le_centralizer_I₁ hi)))
+    (mem_normalizer_of_mem_centralizer (d.I_le_centralizer_I₁ hi)))
 
 namespace CaseBData
 
@@ -58,14 +63,14 @@ theorem sec52sinv_I_le_normalizer_X (hB : d.CaseBHyp) (c : d.CaseBData) :
   have hjt : j * d.t = d.t * j := mem_centralizer_singleton_iff.1 (hd.I_le hj).1
   rcases CFSG.SeitzReduction.F4Pilot.map_conj_eq_or_eq_of_perfect c.Y_le_centralizer_X hXp hXb
     hXd hYd hjM with h1 | h1
-  · exact CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 h1
+  · exact mem_normalizer_iff_map.2 h1
   ·
     have hY : c.Y.map (MulAut.conj j).toMonoidHom = c.X := by
-      rw [← c.map_conj_t_X hd, CFSG.SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom, hjt,
-        ← CFSG.SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom, h1, c.map_conj_t_Y hd]
+      rw [← c.map_conj_t_X hd, Subgroup.map_conj_map_conj, hjt,
+        ← Subgroup.map_conj_map_conj, h1, c.map_conj_t_Y hd]
     have hj2 : j * j ∈ normalizer (c.X : Set G) := by
-      rw [CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom,
-        ← CFSG.SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom, h1, hY]
+      rw [mem_normalizer_iff_map,
+        ← Subgroup.map_conj_map_conj, h1, hY]
     have hodd : Odd (orderOf j) :=
       Odd.of_dvd_nat d.odd_card_I (Subgroup.orderOf_dvd_natCard d.I hj)
     obtain ⟨m, hm⟩ := hodd
@@ -120,7 +125,7 @@ theorem sec52sinv_mem_W₂_sup_V_iff (hB : d.CaseBHyp) (c : d.CaseBData)
   constructor
   · intro hx
     refine ⟨sup_le inf_le_left (sec52sinv_V_le_E hB) hx, fun e he => ?_⟩
-    obtain ⟨w, hw, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_commute hVcomm hx
+    obtain ⟨w, hw, v, hv, rfl⟩ := y_mem_sup_of_commute hVcomm hx
     have hve : v * e = e * v := (sec52sinv_V_comm hB hv he).symm
     have hcomm : ⁅w * v, e⁆ = ⁅w, e⁆ := by
       rw [commutatorElement_def, commutatorElement_def]
@@ -137,16 +142,16 @@ theorem sec52sinv_mem_W₂_sup_V_iff (hB : d.CaseBHyp) (c : d.CaseBData)
     have hcommW : ∀ a ∈ c.W₂, ∀ b ∈ c.W₂t, a * b = b * a := fun a ha b hb =>
       c.commute_of_mem_Kc_of_mem_Kt hB ha.2 (hW₂t_le hb)
     rw [h12.E_eq] at hxE
-    obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommW hxE
+    obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := y_mem_sup_of_commute hcommW hxE
     have he₂K : e₂ ∈ c.Kt := hW₂t_le he₂
     have he₂E : e₂ ∈ d.E := by
       rw [h12.E_eq]
-      exact mem_sup_right he₂
+      exact Subgroup.mem_sup_right he₂
     have hcomm₂ : ∀ e' ∈ c.W₂t, e₂ * e' = e' * e₂ := by
       intro e' he'
       have he'E : e' ∈ d.E := by
         rw [h12.E_eq]
-        exact mem_sup_right he'
+        exact Subgroup.mem_sup_right he'
       have hu : e₁ * (e₂ * e' * e₂⁻¹) = (e₂ * e' * e₂⁻¹) * e₁ :=
         c.commute_of_mem_Kc_of_mem_Kt hB he₁.2
           (mul_mem (mul_mem he₂K (hW₂t_le he')) (inv_mem he₂K))
@@ -177,7 +182,7 @@ theorem sec52sinv_mem_W₂_sup_V_iff (hB : d.CaseBHyp) (c : d.CaseBData)
       rw [← hd.centerIn_E hB.gms]
       exact ⟨he₂E, mem_centralizer_iff.2 fun y hy =>
         mem_centralizer_singleton_iff.1 (hE_le hy)⟩
-    exact mul_mem (mem_sup_left he₁) (mem_sup_right he₂V)
+    exact mul_mem (Subgroup.mem_sup_left he₁) (Subgroup.mem_sup_right he₂V)
 
 theorem sec52sinv_comm_V_of_mem_L₂ (hB : d.CaseBHyp) {g v : G} (hg : g ∈ d.L₂) (hv : v ∈ d.V) :
     g * v * g⁻¹ = v := by
@@ -211,12 +216,12 @@ theorem sec52sinv_map_W₂_sup_V (hB : d.CaseBHyp) (c : d.CaseBData)
     exact sec52sinv_s_mem_W₂_sup_V hB c h12 hx
   refine le_antisymm hle ?_
   have := Subgroup.map_mono (f := (MulAut.conj d.s).toMonoidHom) hle
-  rwa [CFSG.SeitzReduction.F4Pilot.map_conj_map_conj_toMonoidHom, d.s_mul_s,
-    CFSG.SeitzReduction.F4Pilot.map_conj_one_toMonoidHom] at this
+  rwa [Subgroup.map_conj_map_conj, d.s_mul_s,
+    map_conj_one'] at this
 
 theorem sec52sinv_J_le_normalizer_W₂ (hB : d.CaseBHyp) (c : d.CaseBData) :
     d.I ⊓ d.N₂ ≤ normalizer (c.W₂ : Set G) := fun _ hj =>
-  Common.mem_normalizer_inf (d.N₂_le_normalizer_E hj.2) (sec52sinv_I_le_normalizer_Kc hB c hj.1)
+  mem_normalizer_inf_of_mem (d.N₂_le_normalizer_E hj.2) (sec52sinv_I_le_normalizer_Kc hB c hj.1)
 
 theorem sec52sinv_commutator_mem_W₂ (hB : d.CaseBHyp) (c : d.CaseBData) {w j : G}
     (hw : w ∈ c.W₂) (hj : j ∈ d.I ⊓ d.N₂) : ⁅w, j⁆ ∈ c.W₂ := by
@@ -229,7 +234,7 @@ theorem sec52sinv_commutator_sup_le (hB : d.CaseBHyp) (c : d.CaseBData) :
   refine commutator_le.2 fun x hx j hj => ?_
   have hVcomm : ∀ a ∈ c.W₂, ∀ b ∈ d.V, a * b = b * a := fun a ha b hb =>
     sec52sinv_V_comm hB hb ha.1
-  obtain ⟨w, hw, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_commute hVcomm hx
+  obtain ⟨w, hw, v, hv, rfl⟩ := y_mem_sup_of_commute hVcomm hx
   have hjv : j * v * j⁻¹ = v := sec52sinv_comm_V_of_mem_L₂ hB (d.N₂_le_L₂ hj.2) hv
   have hvj : v * j = j * v := by
     calc v * j = (j * v * j⁻¹) * j := by rw [hjv]
@@ -308,12 +313,12 @@ theorem sec52_sInv (hB : d.CaseBHyp) (c : d.CaseBData) (_h11 : CaseBData.Sec52Sy
     (h12 : CaseBData.Sec52Factors hB c) :
     c.W₂.map (MulAut.conj d.s).toMonoidHom = c.W₂ := by
   have hsJ : d.s ∈ normalizer ((d.I ⊓ d.N₂ : Subgroup G) : Set G) :=
-    Common.mem_normalizer_inf
-      (CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2
+    mem_normalizer_inf_of_mem
+      (mem_normalizer_iff_map.2
         d.sec2_1_five.2.1)
       (le_normalizer d.s_mem_N₂)
   have hJs : (d.I ⊓ d.N₂).map (MulAut.conj d.s).toMonoidHom = d.I ⊓ d.N₂ :=
-    map_conj_eq_of_mem_normalizer hsJ
+    map_conj_eq_of_mem_normalizer' hsJ
   calc c.W₂.map (MulAut.conj d.s).toMonoidHom
       = (⁅c.W₂ ⊔ d.V, d.I ⊓ d.N₂⁆).map (MulAut.conj d.s).toMonoidHom := by
         rw [sec52sinv_commutator_sup_eq hB c h12]

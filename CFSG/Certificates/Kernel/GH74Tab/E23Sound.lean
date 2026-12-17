@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.GH74Tab.E1Sound
 public import Certificates.Data.Kernel.GH74Tab.E23
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -28,11 +30,6 @@ theorem filter_map_val {f : Fin 64 → Bool} {p : Nat → Bool} (h : ∀ i : Fin
   rw [← map_val_finRange, List.filter_map]
   congr 1
   exact List.filter_congr fun i _ => h i
-
-theorem getD_eq_get {α : Type} (l : List α) (d : α) {k : Nat} (h : k < l.length) :
-    l.getD k d = l[k] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 theorem getD_map' {α β : Type} (f : α → β) (l : List α) (k : Nat) (d : α) :
     (l.map f).getD k (f d) = f (l.getD k d) := by
@@ -391,7 +388,7 @@ theorem e3P_of (A : Nat) {wa wc : Nat} (h0 : e1K0 D = true) (hw : wOK7 wa wc = t
     exact hBl
   have hBk : ∀ k : Fin 4, B.get k = L'[k.val]'(by rw [hlen]; exact k.2) := by
     intro k
-    rw [hBdef, bVec3_get, ← hL', getD_eq_get _ _ (by rw [hlen]; exact k.2)]
+    rw [hBdef, bVec3_get, ← hL', getD_lt _ _ (by rw [hlen]; exact k.2)]
   have hBval : ∀ k : Fin 4, (B.get k).val = (bLK D A).getD k.val D.one := by
     intro k
     rw [hBdef, bVec3_get, ← getD_map' Fin.val, ← hL', hLm, one_eq D ht, val_f64 hd1]

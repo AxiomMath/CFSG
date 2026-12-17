@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivW
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivBad
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivWeyl
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,7 +49,7 @@ theorem mem_normalizer_of_mem_normalizer_inf {y : G} (hyA : y ∈ A)
   have hyR : y ∈ normalizer (R : Set G) := Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) y hyA).symm)
   rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-  exact mem_normalizer_sup hy hyR
+  exact mem_normalizer_sup_of_mem hy hyR
 
 omit h11 hE16 in
 theorem pow_three_mem_centralizer_sec2P {y : G} (hy3 : y * y * y ∈ (center ↥A).map A.subtype) :
@@ -56,7 +61,7 @@ theorem pow_three_mem_centralizer_sec2P {y : G} (hy3 : y * y * y ∈ (center ↥
   have hzE : (z : G) ∈ centralizer (E : Set G) := by
     rw [mem_centralizer_iff]
     intro e he
-    obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_E hF.E_le he
+    obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_E hF.E_le he
     have hza : a * z = z * a := congrArg Subtype.val (mem_center_iff.mp hz ⟨a, ha.2⟩)
     have hzr : r * z = z * r := (mem_centralizer_iff.mp (hRA hr) z z.2).symm
     calc a * r * z = a * (r * z) := by group
@@ -67,7 +72,7 @@ theorem pow_three_mem_centralizer_sec2P {y : G} (hy3 : y * y * y ∈ (center ↥
     exact hodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hz)
   obtain ⟨hCEO, -, -⟩ := centralizer_eq_sup_oddCoreIn hF hL hodd
   set O := AS76b.oddCoreIn (centralizer (E : Set G))
-  have hOC : O ≤ centralizer (E : Set G) := AS76b.oddCoreIn_le _
+  have hOC : O ≤ centralizer (E : Set G) := Asc76X.oddCoreIn_le _
   have hON : O ≤ normalizer (E : Set G) := hOC.trans (Subgroup.centralizer_le_normalizer _)
   have hzO : (z : G) ∈ O := by
     have hz' : (z : G) ∈ ((E ⊔ O : Subgroup G) : Set G) := by rw [← hCEO]; exact hzE
@@ -86,11 +91,11 @@ theorem pow_three_mem_centralizer_sec2P {y : G} (hy3 : y * y * y ∈ (center ↥
       exact O.inv_mem (O.pow_mem ho _)
     have he1 : e = 1 := by
       have h2 : e ∈ O ⊓ E := ⟨heO, he⟩
-      rwa [AS76b.oddCoreIn_inf_eq_bot (isPGroup_two_of_isElemAbelian hF.elemE), mem_bot] at h2
+      rwa [AS76b.oddCoreIn_inf_eq_bot (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE), mem_bot] at h2
     rw [← he', he1, one_mul]
     exact ho
   have hNO : normalizer (E : Set G) ≤ normalizer (O : Set G) := fun n hn =>
-    AS76b.normalizer_le_normalizer_oddCoreIn _ (normalizer_le_normalizer_centralizer E hn)
+    AS76b.normalizer_le_normalizer_oddCoreIn _ (normalizer_le_normalizer_CE E hn)
   have hOP : O ⊓ sec2P E = ⊥ := AS76b.oddCoreIn_inf_eq_bot (Sec2.isPGroup_sec2P E)
   have hNP : normalizer (E : Set G) ≤ normalizer (sec2P E : Set G) :=
     Sec2.normalizer_le_normalizer_sec2P E
@@ -134,7 +139,7 @@ theorem card_sec2W {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set G))
     Nat.card (sec2W A E y) = 256 := by
   obtain ⟨-, -, hWP, hWE, hWEP, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
   obtain ⟨hEP, hPidx, -⟩ := isElemQuot_sec2P h11 hE16 hF hL hodd
-  have hprod := card_sup_mul_card_inf_of_le_normalizer_left (X := sec2W A E y) (N := E)
+  have hprod := nfCard_sup_mul_card_inf (A := sec2W A E y) (B := E)
     (hWP.trans (Sec2.sec2P_le E))
   have hP : Nat.card (sec2P E) = 16 * 64 := by
     have h := relIndex_mul_card E (sec2P E)
@@ -191,7 +196,7 @@ theorem inf_rightConjugate_eq_bot (hT : ¬ E ⊓ A ≤ conjClosure (F ⊓ A) (se
       rightConjugate (conjClosure (F ⊓ A) (sec2P E) ⊓ sec2P E) a = ⊥ := by
   obtain ⟨hD, T₀, hT₀⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT₀ hCE (isPGroup_two_of_isElemAbelian hF.elemE)
+  have hPR := sec2P_inf_normalizer_eq hD hT₀ hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   have hSP := sec2S_inf_sec2P h11 hE16 hF hL hodd
   have hTS := conjClosure_le_sec2S h11 hE16 hF hL hodd
   have hTE := conjClosure_inf_eq h11 hE16 hF hL hodd hT
@@ -205,8 +210,8 @@ theorem inf_rightConjugate_eq_bot (hT : ¬ E ⊓ A ≤ conjClosure (F ⊓ A) (se
   obtain ⟨hx₁, hx₀⟩ := mem_inf.mp hx
   have hx₂ := (mem_rightConjugate_iff _ _ _).mp hx₀
   have hxR : x ∈ centralizer (R : Set G) := mem_centralizer_iff.mpr fun r hr => by
-    have hk₁ := (mem_centralizerMod.mp (hC x hx₁)).2.2 r (mem_sup_left hr)
-    have hk₂ := (mem_centralizerMod.mp (hC _ hx₂)).2.2 r (mem_sup_left hr)
+    have hk₁ := (mem_centralizerMod.mp (hC x hx₁)).2.2 r (Subgroup.mem_sup_left hr)
+    have hk₂ := (mem_centralizerMod.mp (hC _ hx₂)).2.2 r (Subgroup.mem_sup_left hr)
     have har : a * r * a⁻¹ = r := by
       rw [mem_centralizer_iff.mp (hRA hr) a haA, mul_inv_cancel_right]
     have hk : a * (r⁻¹ * x⁻¹ * r * x) * a⁻¹ =
@@ -266,7 +271,7 @@ theorem exists_isElemAbelian_sec2W (hT : ¬ E ⊓ A ≤ conjClosure (F ⊓ A) (s
       calc w * x = (x * w * x⁻¹ * w⁻¹)⁻¹ * (x * w) := by group
         _ = x * w := by rw [h1, inv_one, one_mul]
   have hsup : W₁ ⊔ W₂ = sec2W A E y := by
-    have hprod := card_sup_mul_card_inf_of_le_normalizer_left (X := W₁) (N := W₂)
+    have hprod := nfCard_sup_mul_card_inf (A := W₁) (B := W₂)
       (hW₁P.trans hPW₂)
     rw [h₁₂, card_bot, hc₁, hc₂, mul_one] at hprod
     refine eq_of_le_of_card_ge (sup_le h₁ h₂) ?_

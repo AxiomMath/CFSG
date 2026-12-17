@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,7 +96,7 @@ theorem ggPow_not_mem_normalizer {p : ℕ} [hp : Fact p.Prime] {K : Subgroup G} 
   have hf1 : f ≠ 1 := fun h1 => hfK (h1 ▸ Subgroup.one_mem _)
   have hord : orderOf f = p := orderOf_eq_prime hfp hf1
   have hfi1 : f ^ i ≠ 1 := pow_ne_one_of_lt_orderOf (by omega) (hord ▸ hip)
-  have hmem := mem_zpowers_of_orderOf_prime (hord ▸ hp.out) (Subgroup.npow_mem_zpowers f i) hfi1
+  have hmem := mem_zpowers_of_prime (hord ▸ hp.out) (Subgroup.npow_mem_zpowers f i) hfi1
   exact hfK ((Subgroup.zpowers_le.mpr hfi) hmem)
 
 theorem ggInv_mul_mem_normalizer_of_conjSub_eq {K : Subgroup G} {g h : G}
@@ -192,7 +196,7 @@ theorem ggLemmaThreeThirteen_top [hp : Fact p.Prime] (h : GGControlsStrongFusion
       by_cases h1 : (g ^ j)⁻¹ * e ^ i = 1
       · have hgj : g ^ j = e ^ i := inv_mul_eq_one.mp h1
         have hgj1 : g ^ j ≠ 1 := pow_ne_one_of_lt_orderOf (by omega) (by omega)
-        have hgmem := mem_zpowers_of_orderOf_prime (hgord ▸ hp.out)
+        have hgmem := mem_zpowers_of_prime (hgord ▸ hp.out)
           (Subgroup.npow_mem_zpowers g j) hgj1
         rw [hgj] at hgmem
         exact hge ((Subgroup.zpowers_le.mpr (Subgroup.npow_mem_zpowers e i)) hgmem)
@@ -273,12 +277,6 @@ theorem GGControlsStrongFusionIn.subgroupOf {X H E : Subgroup G}
     exact Subgroup.mem_subgroupOf.mpr
       (h.mem_of_conj_mem (Subgroup.mem_subgroupOf.mp he) he1' g.2 hg')
 
-theorem ggMem_normalizer_of_subgroupOf {X K : Subgroup G} (hKX : K ≤ X) {g : X}
-    (hg : g ∈ Subgroup.normalizer (K.subgroupOf X : Set X)) :
-    (g : G) ∈ Subgroup.normalizer (K : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hKX] at hg
-  exact Subgroup.mem_subgroupOf.mp hg
-
 theorem ggLe_map_pPrimeCore {p : ℕ} {X K : Subgroup G} (hKX : K ≤ X)
     (h : K.subgroupOf X ≤ CFSG.pPrimeCore p ↥X) :
     K ≤ (CFSG.pPrimeCore p ↥X).map X.subtype := by
@@ -302,10 +300,10 @@ theorem ggLemmaThreeThirteenPInput_holds : GGLemmaThreeThirteenPInput := by
     exact hKO (ggLe_map_pPrimeCore hKX (ggLe_pPrimeCore_of_isSubnormal hK'.2 hnd))
   have hKH' : ¬ K.subgroupOf X ≤ H.subgroupOf X := fun hle =>
     hKH (CFSG.LocalCores.le_of_subgroupOf_le hKX hle)
-  have hN := ggLemmaThreeThirteen_top hfus.subgroupOf (ggIsElemAbelian_subgroupOf hE X)
+  have hN := ggLemmaThreeThirteen_top hfus.subgroupOf (Open.IsElemAbelian.subgroupOf hE X)
     hEcard' hK' hKp' hKH'
   intro e he
-  exact ggMem_normalizer_of_subgroupOf hKX
+  exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hKX
     (hN (Subgroup.mem_subgroupOf.mpr he : (⟨e, hEX he⟩ : X) ∈ E.subgroupOf X))
 
 end CFSG.StandardType

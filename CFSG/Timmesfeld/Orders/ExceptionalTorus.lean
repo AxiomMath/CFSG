@@ -108,14 +108,14 @@ theorem torusCoordHom_eq_one_iff (t : Fin τ.rank → Kˣ) :
     refine Units.ext ?_
     have h := torusCoordHom_apply_rootVec_single (R := K) t j
     rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-      rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h
     have h' := congrArg (fun v : RootModule τ K =>
       v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
     rw [zpowMatrix_apply, Pi.one_apply, Units.val_one, ← h']
   · intro ht
     have hk : ∀ k, ∏ i, t i ^ τ.cartan i k = 1 := fun k => congrFun ht k
-    refine Subtype.ext (Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_))
+    refine Subtype.ext (Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun α hα => ?_))
     · rw [OneMemClass.coe_one, Units.val_one, one_apply_eq_self, coe_torusCoordHom,
         list_ofFn_torusElt, list_prod_torusElt_hVec]
     · rw [OneMemClass.coe_one, Units.val_one, one_apply_eq_self, coe_torusCoordHom,

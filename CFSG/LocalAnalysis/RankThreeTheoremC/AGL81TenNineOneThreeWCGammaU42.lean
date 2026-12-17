@@ -21,7 +21,7 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 theorem mulC_cA_cA : mulC cA cA = oneC := by decide
 
 theorem aV_sq : elt cA * elt cA = 1 := by
-  have r := rep_elt (genB_isoB genB_cA')
+  have r := rep_elt (genB_isoB CFSG.AGLEmbedding.KFactProofs.Sp62Local.genB_cA)
   exact (r.mul r).eq (by rw [mulC_cA_cA]; exact Rep.one)
 
 
@@ -104,12 +104,12 @@ theorem kFactTenNineWCGammaU42 :
       have h := hc₀ (elt cSg) hσT
       exact beq_iff_eq.2 ((hrep.comm_iff (rep_elt (genB_isoB genB_cSg))).1 h.symm)
     have hZt : inZ t = true := by
-      have h := forall_of_allCheck Certificates.certificate5169 t ht
+      have h := forall_of_allCheck CertificateChecks.KernelSp62L.check5169 t ht
       simpa [hcomm] using h
     have ha₀z := mem_zpowers_z0 hrep hZt
     set y : H6 := elt cA * z0 * (elt cA)⁻¹ with hy
     have hyrep : Rep y (mulC (mulC (mulC (mulC cW0 cW0) cW1) cW2) cW2) :=
-      conjC_cA_cZ ▸ rep_conj_elt genB_cA' rep_z0
+      conjC_cA_cZ ▸ rep_conj_elt CFSG.AGLEmbedding.KFactProofs.Sp62Local.genB_cA rep_z0
     have hyT : y ∈ T0 := by
       have r0 := rep_elt (genB_isoB (c := cW0) (by decide))
       have r1 := rep_elt (genB_isoB (c := cW1) (by decide))

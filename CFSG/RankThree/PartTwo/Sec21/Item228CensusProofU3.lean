@@ -192,14 +192,14 @@ theorem card_le_three_of_isElemAbelian_noScalar {K : Type} [Field K] (h3 : (3 : 
         (Matrix.toLin' ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) =
           Matrix.diagonal fun i => c i a := by
       ext i j
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, (hbc a j).1, map_smul, b.repr_self,
-        Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, (hbc a j).1, map_smul, b.repr_self,
+        smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij
         simp
-      · simp [hij, Ne.symm hij]
+      · simp [hij]
     have h1 := hdet a a.2
-    rw [← LinearMap.det_toLin', ← LinearMap.det_toMatrix b, hmat, Matrix.det_diagonal,
+    rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← LinearMap.det_toMatrix b, hmat, Matrix.det_diagonal,
       Fin.prod_univ_three] at h1
     exact h1
   have hsc : ∀ (a : E) (t : K), (∀ i, c i a = t) → a = 1 := by
@@ -207,11 +207,11 @@ theorem card_le_three_of_isElemAbelian_noScalar {K : Type} [Field K] (h3 : (3 : 
     have hlin : Matrix.toLin' ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
         t • LinearMap.id := by
       refine b.ext fun i => ?_
-      rw [Matrix.toLin'_apply, (hbc a i).1, ht i]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, (hbc a i).1, ht i]
       rfl
     have hmat : ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = t • 1 := by
       apply Matrix.toLin'.injective
-      rw [hlin, map_smul, Matrix.toLin'_one]
+      rw [hlin, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     exact Subtype.ext (hscalar a a.2 t hmat)
   have hinv : ∀ i (a : E), c i a⁻¹ = (c i a)⁻¹ := fun i a => by
     have h1 := hmul i a⁻¹ a
@@ -306,7 +306,7 @@ theorem pRank_three_statedSU_le_one {p f : ℕ} {K : Type} [Field K] (h : Unitar
   have h3 : (3 : K) ≠ 0 := by
     intro h0
     have : Fintype K := Fintype.ofFinite K
-    have hc := FiniteField.cast_card_eq_zero K
+    have hc := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, ← Nat.div_add_mod (Nat.card K) 3, hK3] at hc
     push_cast at hc
     rw [h0, zero_mul, zero_add] at hc

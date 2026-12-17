@@ -410,7 +410,7 @@ public theorem lemma115_B_subgroup_properties
     lemma115_closure_peterfalviKSet_eq_set_of_disjoint
       ht hCnorm hCodd hdisj
   have hBcomm : IsMulCommutative B :=
-    lemma115_peterfalviKernel_commutative_of_eq_set hBset
+    isMulCommutative_of_coe_eq_peterfalviKSet hBset
   have hBleC : B ≤ C := by
     rw [Subgroup.closure_le]
     intro x hx

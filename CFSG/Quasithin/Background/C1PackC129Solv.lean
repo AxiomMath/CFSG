@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C1GNC129
 public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Background.C118NoOuter
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -23,7 +25,7 @@ theorem natCard_pCore_quotient_eq_three_of_isShort2 {L : Subgroup G} (hL : IsSho
   rcases hL.2.2.2.1 with hq | h3
   · exfalso
     have := hsolv
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq inferInstance
   · exact h3
 
 omit [Finite G] in
@@ -145,7 +147,7 @@ theorem asc129_of_isSolvable {C₁ C₂ : Subgroup G → Subgroup G} (hC : IsGNC
       ∀ h ∈ H, ∃ m ∈ M, ∃ x : Fin r → G, (∀ i, x i ∈ Lb i) ∧ h = m * (List.ofFn x).prod := by
   by_cases hT0 : T = ⊥
   ·
-    have hO : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    have hO : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
     rw [hT0, le_bot_iff] at hO
     refine ⟨0, Fin.elim0, Nat.zero_le _, fun i => i.elim0, fun h hh => ?_⟩
     have hmem : h ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
@@ -172,8 +174,8 @@ theorem asc129_of_isSolvable {C₁ C₂ : Subgroup G → Subgroup G} (hC : IsGNC
     have hA3 : IsAltType (L i) 3 := isAltType_three_of_isChiBlock_of_isSolvable hchi hsolv
     have hsub : IsSubnormal (L i) H := IsBlock2.isSubnormal hchi.1
     have hWM : pCoreOf 2 (L i) ≤ M :=
-      (A4.pCoreOf_le_of_subnormal 2 hsub).trans ((B6.pCoreOf_two_le_of_isSylowTwoOf hT).trans hTM)
-    have hcard := C2Six.natCard_pCore_quotient_of_isAltType_three hA3
+      (A4.pCoreOf_le_of_subnormal 2 hsub).trans ((pCoreOf_le_of_isSylowTwoOf hT).trans hTM)
+    have hcard := H13.Sec77.card_quot_of_isAltType_three hA3
     refine ⟨⟨hchi.1, Or.inr (Or.inl hA3)⟩, ?_, hJ⟩
     simp only [IsBorelOfBlock, hcard, ↓reduceIte]
     exact inf_le_pCoreOf_of_a3Block hchi.1.1 hA3 hWM hLM
@@ -192,3 +194,91 @@ theorem asc129StatementSolv (G : Type) [Group G] [Finite G] :
   exact C1Pack.asc129_of_isSolvable hC hsq hX hT hcgs hMH hsolv
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mk_pow_three_eq_one {H B : Subgroup G} (hB : IsBlock2 (oTwoFIn H) B)
+    (h3 : IsAltType B 3) {y : G} (hy : y ∈ B) :
+    (QuotientGroup.mk' (CFSG.pCore 2 ↥H) (⟨y, C2Six.oTwoFIn_le (hB.2.1 hy)⟩ : ↥H)) ^ 3 = 1 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hBH : B ≤ H := hB.2.1.trans C2Six.oTwoFIn_le
+  have hYn : ((oTwoFIn H).subgroupOf H).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer C2Six.oTwoFIn_le).mpr
+      C2Six.le_normalizer_oTwoFIn
+  have hsub : IsSubnormal B H := IsSubnormal.trans (IsBlock2.isSubnormal hB)
+    (A3.subnormal_of_normal C2Six.oTwoFIn_le hYn)
+  have hc := H13.Sec77.card_quot_of_isAltType_three h3
+  have hn : (CFSG.pCore 2 ↥B).Normal := CFSG.pCore_normal
+  have h1 : (QuotientGroup.mk' (CFSG.pCore 2 ↥B) (⟨y, hy⟩ : ↥B)) ^ 3 = 1 := by
+    rw [← hc]
+    exact pow_card_eq_one'
+  rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
+  have h2 : y ^ 3 ∈ pCoreOf 2 B := by
+    exact ⟨_, h1, rfl⟩
+  have h3' := A4.pCoreOf_le_of_subnormal 2 hsub h2
+  rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  obtain ⟨z, hz, hzy⟩ := h3'
+  have : z = (⟨y, hBH hy⟩ : ↥H) ^ 3 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hzy)
+  rw [← this]
+  exact hz
+
+end CFSG.Quasithin.Vol2.Ch10.SecB
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSolvable_oTwoFIn_sup {H R : Subgroup G} (hRH : R ≤ H) (hR : IsPGroup 2 R) :
+    Group.IsSolvable ↥(oTwoFIn H ⊔ R) := by
+  have hN : R ≤ Subgroup.normalizer (oTwoFIn H : Set G) := hRH.trans C2Six.le_normalizer_oTwoFIn
+  have : Group.IsSolvable ↥(oTwoFIn H) := isSolvable_oTwoFIn H
+  have hRn : Group.IsNilpotent ↥R := hR.isNilpotent
+  have : Group.IsSolvable ↥R := inferInstance
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+public theorem charTwo_oTwoFIn {H : Subgroup G} (hO : A37.oddCoreOf H = ⊥) : CharTwo (oTwoFIn H) := by
+  set Y := oTwoFIn H with hYdef
+  have hYH : Y ≤ H := C2Six.oTwoFIn_le
+  have hYn : (Y.subgroupOf H).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hYH).mpr C2Six.le_normalizer_oTwoFIn
+  have hOY : A37.oddCoreOf Y = ⊥ :=
+    le_bot_iff.mp (hO ▸ A37.oddCoreOf_le_of_subnormal (A3.subnormal_of_normal hYH hYn))
+  have hO' : CFSG.oddCore ↥Y = ⊥ :=
+    (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp hOY
+  have hsol : Group.IsSolvable ↥Y := isSolvable_oTwoFIn H
+  have hE : CFSG.layer ↥Y = ⊥ := by
+    refine sSup_eq_bot.mpr fun J hJ => ?_
+    by_contra hJ1
+    obtain ⟨hq, -⟩ := hJ
+    obtain ⟨-, hs, a, b, hab⟩ := hq
+    have : Group.IsSolvable ↥J := inferInstance
+    have h2 : Group.IsSolvable (↥J ⧸ Subgroup.center ↥J) := inferInstance
+    exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr h2) a b)
+  have hF : CFSG.generalizedFitting ↥Y ≤ CFSG.pCore 2 ↥Y := by
+    rw [CFSG.generalizedFitting, hE, sup_bot_eq]
+    refine (Vol2Native.fittingSubgroup_le_pCore_sup_oddCore ↥Y).trans ?_
+    rw [hO', sup_bot_eq]
+  intro x hx
+  obtain ⟨hxY, hxC⟩ := hx
+  have h1 : (⟨x, hxY⟩ : ↥Y) ∈ Subgroup.centralizer (CFSG.generalizedFitting ↥Y : Set ↥Y) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro y hy
+    have hy' : (y : G) ∈ pCoreOf 2 Y := ⟨y, by exact hF hy, rfl⟩
+    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC _ hy')
+  have h2 := hF (CFSG.centralizer_generalizedFitting_le ↥Y h1)
+  exact ⟨_, by exact h2, rfl⟩
+
+end CFSG.Quasithin.Vol2.Ch10.SecB

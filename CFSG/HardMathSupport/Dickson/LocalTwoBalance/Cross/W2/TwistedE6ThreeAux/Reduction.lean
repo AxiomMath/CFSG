@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TwistedE6ThreeAux.Plane
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem innerPlaneBalance_twistedE6_three_R3 {ℓ f : ℕ} (hℓ : ℓ.Prime) (K
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (twistedE6RootGroup K σ) := E.comap
     (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : twistedE6RootGroup K σ →*

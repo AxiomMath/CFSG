@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyPieces
 public import CFSG.ClassicalInvolution.RouteD.GapsR2
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinPartner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -89,7 +90,7 @@ theorem false_of_all_a1 [Finite G] [IsSimpleGroup G] (hnab : ∃ x y : G, x * y 
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle (Subgroup.mem_top g))
-  rw [center_eq_bot hnab, Subgroup.mem_bot] at hzc
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hzc
   have h2 := h.cls.orderOf_eq_two
   rw [hzc, orderOf_one] at h2
   omega

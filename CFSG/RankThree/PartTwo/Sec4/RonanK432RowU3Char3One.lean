@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowU3Char3List
 public import CFSG.RankThree.PartTwo.Sec4.Item49Small
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +27,7 @@ theorem real3_of_sylow_witness {S : Type} [Group S] [Finite S] (n : ℕ) (Q : Su
   intro g hg
   by_cases h1 : g = 1
   · exact ⟨1, by simp [h1]⟩
-  · obtain ⟨h, hh⟩ := CFSG.AGLEmbeddingD2.Wilson.ThetaSpor.exists_conj_mem_of_orderOf_prime_sylow
+  · obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime
       3 n Q hQ hS (orderOf_eq_prime hg h1)
     obtain ⟨t, ht⟩ := hw _ hh
     refine ⟨h * t * h⁻¹, ?_⟩

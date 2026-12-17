@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerTwist
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerCover
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayer
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem twistedE6Layer : TwistedE6Layer p f := by
   set K0 := GaloisField p (2 * f) with hK0
   set k := AlgebraicClosure K0 with hk
   have hChark : CharP k p := charP_of_injective_algebraMap (algebraMap K0 k).injective p
-  have halg := CFSG.LieType.AlgebraicGroups.isAlgebraic_zmod_of_isAlgClosure p K0 k
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K0 k
   obtain ⟨L, hLR, hLq, hLC, hLP, hLcard⟩ := exists_twisted_layer (k := k) hp2 halg hf hq
   set Φ := CFSG.ClassicalInvolution.ModelFacts.twistedE6Phi p f k with hΦ
   set Rθ : Subgroup (CFSG.LieType.Steinberg.Exceptional.twistedE6Group p f) :=

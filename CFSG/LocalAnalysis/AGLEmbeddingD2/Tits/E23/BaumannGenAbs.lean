@@ -30,10 +30,6 @@ theorem commute_of_mem_iSup {𝒮 : Set (Subgroup (MulAut V))} {E₀ : Subgroup 
   have := Subgroup.mem_centralizer_iff.1 (hle hu) e (Set.mem_singleton e)
   exact this.symm
 
-theorem fix_of_mem_iSup {𝒮 : Set (Subgroup (MulAut V))} {w : V}
-    (hw : ∀ E ∈ 𝒮, w ∈ fixV E) {u : MulAut V} (hu : u ∈ ⨆ E ∈ 𝒮, E) : u w = w :=
-  mem_fixV_iSup hw u hu
-
 theorem conjSub_eq_of_commute {u : MulAut V} {R : Subgroup (MulAut V)}
     (hu : ∀ r ∈ R, u * r = r * u) : conjSub u R = R := by
   ext x
@@ -182,7 +178,7 @@ theorem exists_gen_of_good (hgood : ∀ E ∈ ℰ, ∃ y, GoodEl E (T ⊓ E) y) 
       commute_of_mem_iSup (𝒮 := {E' | E' ∈ ℰ ∧ E' ≠ E}) (E₀ := E)
         (fun E' hE' x hx e he => hF.comm E' hE'.1 E hE hE'.2 x hx e he) hu he
     have hfixu : ∀ w ∈ commV E, u w = w := fun w hw =>
-      fix_of_mem_iSup (𝒮 := {E' | E' ∈ ℰ ∧ E' ≠ E})
+      CGT.PushingUpLit.BHS7.fix_of_le_iSup (S := {E' | E' ∈ ℰ ∧ E' ≠ E})
         (fun E' hE' => hF.commV_le E hE E' hE'.1 (Ne.symm hE'.2) hw) hu
     have hconj : conjSub z (T ⊓ E) = conjSub y (T ⊓ E) := by
       rw [hzu, conjSub_mul, conjSub_eq_of_commute (fun r hr => hcomm r (inf_le_right (a := T) hr))]
@@ -197,7 +193,7 @@ theorem exists_gen_of_good (hgood : ∀ E ∈ ℰ, ∃ y, GoodEl E (T ⊓ E) y) 
       have hbc : b ∈ fixV (conjSub z X) := by
         rw [mem_fixV_conjSub]
         have hb1 : y⁻¹ b ∈ fixV (T ⊓ E) := mem_fixV_conjSub.1 hb.2
-        have hb2 : y⁻¹ b ∈ commV E := mem_commV_of_mem (E.inv_mem hy.mem) hb.1
+        have hb2 : y⁻¹ b ∈ commV E := Quasithin.commV_apply_mem_of_mem (E.inv_mem hy.mem) hb.1
         have hb3 : y⁻¹ b ∈ fixV X := mem_fixV_X h hV hF hsyl hXT hTX hX₀ hXgen hE hb2 hb1
         have hz' : z⁻¹ b = y⁻¹ b := by
           have h0 := hfixu _ hb2

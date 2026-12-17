@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec9Cases
 public import CFSG.Timmesfeld.ARS.Sec8LeviAction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -266,7 +267,7 @@ theorem notMem_lambdaSet_of_notMem (h3 : OrbitCollinear R A A₀ Blk) {Δ : Set 
     intro X Y hX hBX hY hs
     obtain ⟨h1, h2⟩ := mem_lambdaSet_commutator hR hiso (hRΔ hX) (hRΔ hY) hs
     have hW : ⁅X, Y⁆ ∈ Δ :=
-      mem_of_le_gen h hA hAne hA₀ hΔ hs.1 (QD.commutator_le_of_le (le_gen hX) (le_gen hY))
+      mem_of_le_gen h hA hAne hA₀ hΔ hs.1 (commutator_le_of_le1424 (le_gen hX) (le_gen hY))
     exact hstar hW (hstar hX hBX hW (mem_lambdaSet_comm hs.1 h1)) hY h2
   obtain ⟨E₁, hE₁, hBE₁⟩ := exists_mem_lambdaSet h hA hAne hmax hA₀ hΔ hB
   obtain ⟨k, hk, hEk⟩ := exists_conjSub_eq h hΔ hE hE₁
@@ -306,7 +307,7 @@ theorem not_special_of_notMem (h3 : OrbitCollinear R A A₀ Blk) {Δ : Set (Subg
   have hXR : X ∈ R := (mem_leviSet_of_mem_leviComps h hA hAne hA₀ hΔ hX).1.1
   have hYR : Y ∈ R := (mem_leviSet_of_mem_leviComps h hA hAne hA₀ hΔ hY).1.1
   have hW : ⁅X, Y⁆ ∈ Δ :=
-    mem_of_le_gen h hA hAne hA₀ hΔ hs.1 (QD.commutator_le_of_le (le_gen hX) (le_gen hY))
+    mem_of_le_gen h hA hAne hA₀ hΔ hs.1 (commutator_le_of_le1424 (le_gen hX) (le_gen hY))
   exact notMem_lambdaSet_of_notMem h hA hAne hmax hA₀ hBlk hcl h3 hΔ hout hX hW
     (mem_lambdaSet_comm hs.1 (mem_lambdaSet_commutator h.root h.noIsolated hXR hYR hs).1)
 

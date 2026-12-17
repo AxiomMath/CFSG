@@ -36,3 +36,13 @@ structure Sigma3Rel {G : Type*} [Group G] (ρ x : G) : Prop where
   conj : x * ρ * x⁻¹ = ρ⁻¹
 
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+public lemma dI2a_z4pow2_pow_four (x : Outside.Z4pow 2) : x ^ 4 = 1 := by
+  revert x
+  decide +kernel
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B

@@ -35,3 +35,20 @@ theorem print55_of_split (h2 : Print55ClassTwo) (h3 : Print55ClassThree) : T2K.P
   · exact h3 G L M T n hs hE hc
 
 end CFSG.CGT.PushingUpLit.T2KSW
+
+end
+
+namespace CFSG.CGT.PushingUpLit.C2L.Gomi47
+open CFSG
+open CFSG.CGT.PushingUpLit
+open CFSG.CGT.PushingUpLit.T2KSW
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem classLETwo_map_conj {S : Subgroup G} (h : ClassLETwo S) (g : G) :
+    ClassLETwo (S.map (MulAut.conj g).toMonoidHom) := by
+  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
+  rw [← map_commutatorElement, ← map_commutatorElement, h a ha b hb c hc, map_one]
+
+end CFSG.CGT.PushingUpLit.C2L.Gomi47

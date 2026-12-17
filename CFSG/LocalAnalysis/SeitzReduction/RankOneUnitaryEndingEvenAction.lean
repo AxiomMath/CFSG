@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizerOdd
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSylowAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -151,7 +154,7 @@ theorem exists_isometry_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Fin
     intro g
     by_cases hg : g ∈ Y₁
     · obtain ⟨a, ha, b, hb, hab⟩ :=
-        exists_mul_eq_of_mem_sup_of_commute hcomm (hU ▸ (mem_inf.mp (hyM₁ g hg)).1)
+        mem_sup_of_comm hcomm (hU ▸ (mem_inf.mp (hyM₁ g hg)).1)
       exact ⟨a, fun _ => ⟨ha, by rw [← hab, inv_mul_cancel_left]; exact hb⟩⟩
     · exact ⟨1, fun h => absurd h hg⟩
   choose α hα using hdec
@@ -183,7 +186,7 @@ theorem exists_isometry_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Fin
         _ = α g * (β g * α g') * β g' := by rw [hyg g, hyg g']; group
         _ = α g * (α g' * β g) * β g' := by rw [hb]
         _ = (α g * α g') * (β g * β g') := by group
-    exact (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf (hαY _ (mul_mem hg hg'))
+    exact (eq_of_mul_eq_mul hinf (hαY _ (mul_mem hg hg'))
       (mul_mem (hαY g hg) (hαY g' hg')) (hβY _ (mul_mem hg hg'))
       (mul_mem (hβY g hg) (hβY g' hg')) e).1
   have hαα : ∀ g ∈ Y₁, u₁ (α (α g)) = u₁ g := by

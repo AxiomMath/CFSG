@@ -154,14 +154,11 @@ theorem ne_of_deg {γ μ : V6} (hγ0 : γ 1 = 0) (hμ1 : μ 1 = 1) : γ ≠ μ �
     rw [h] at hγ0
     simp [hμ1] at hγ0
 
-theorem simplyLaced_E6 : Tag.E6 = .D4 ∨ Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 :=
-  Or.inr (Or.inl rfl)
-
 theorem aE_unit {γ μ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1 = 0)
     (hμ : μ ∈ rootFinset Tag.E6) (hμ1 : μ 1 = 1) (h : μ + γ ∈ rootFinset Tag.E6) :
     aE γ μ = 1 ∨ aE γ μ = -1 := by
   obtain ⟨hne, hne'⟩ := ne_of_deg hγ0 hμ1
-  obtain ⟨hε, -⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6
+  obtain ⟨hε, -⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced
     (mem_rootFinset.1 hγ) (mem_rootFinset.1 hμ) hne hne').1
       (mem_rootFinset.1 (by rwa [add_comm] at h))
   rw [aE, ite_eq_left h]
@@ -195,7 +192,7 @@ theorem commute_theta {γ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1 = 
       simpa using this
     rw [this] at hγ
     exact absurd hγ (by decide +kernel)
-  exact ((simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6 (mem_rootFinset.1 hγ)
+  exact ((simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced (mem_rootFinset.1 hγ)
     (isRoot_highRoot Tag.E6) hne hne').2 hnot F _ (mem_rootSubgroup.2 ⟨t, rfl⟩) _
       (mem_rootSubgroup.2 ⟨c, rfl⟩)).eq
 
@@ -215,7 +212,7 @@ theorem conj_gen_deg1 {γ μ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1
   by_cases h : μ + γ ∈ rootFinset Tag.E6
   · have hr : IsRoot Tag.E6 (γ + μ) := mem_rootFinset.1 (by rwa [add_comm] at h)
     have hD : μ + γ ∈ Deg1 Tag.E6 := mem_Deg1_E6.2 ⟨h, by simp [hγ0, hμ1]⟩
-    obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6 hγr
+    obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced hγr
       (mem_rootFinset.1 hμr) hne hne').1 hr
     have hf := hform F t c
     rw [commutatorElement_def] at hf
@@ -234,7 +231,7 @@ theorem conj_gen_deg1 {γ μ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1
     rw [smul_eq_mul]
     ring
   · have hnot : ¬ IsRoot Tag.E6 (γ + μ) := fun hr => h (by rw [add_comm]; exact mem_rootFinset.2 hr)
-    have hcomm := ((simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6 hγr
+    have hcomm := ((simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced hγr
       (mem_rootFinset.1 hμr) hne hne').2 hnot F _ (mem_rootSubgroup.2 ⟨t, rfl⟩) _
         (mem_rootSubgroup.2 ⟨c, rfl⟩)).eq
     rw [hcomm, mul_assoc, mul_inv_cancel, mul_one, aE, ite_eq_right h]
@@ -248,7 +245,7 @@ theorem conj_deg0 {γ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1 = 0) (
       heisCoord Tag.E6 F (pinnedX Tag.E6 F γ t * q * (pinnedX Tag.E6 F γ t)⁻¹) =
         heisCoord Tag.E6 F q + t • opT γ (heisCoord Tag.E6 F q) := by
   set x := pinnedX Tag.E6 F γ t
-  refine Qθ_induction (P := fun q => x * q * x⁻¹ ∈ Qθ Tag.E6 F ∧
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun q => x * q * x⁻¹ ∈ Qθ Tag.E6 F ∧
       heisCoord Tag.E6 F (x * q * x⁻¹) = heisCoord Tag.E6 F q + t • opT γ (heisCoord Tag.E6 F q))
     ?_ ?_ ?_ ?_ ?_
   · rw [mul_one, mul_inv_cancel, heisCoord_one, map_zero, smul_zero, add_zero]
@@ -271,7 +268,7 @@ theorem conj_deg0 {γ : V6} (hγ : γ ∈ rootFinset Tag.E6) (hγ0 : γ 1 = 0) (
         pinnedX Tag.E6 F (highRoot Tag.E6) c := by
       rw [hc, mul_assoc, mul_inv_cancel, mul_one]
     rw [e, (heisCoord_spec Tag.E6 F).pinnedX_highRoot, map_zero, smul_zero, add_zero]
-    exact ⟨pinnedX_highRoot_mem_Qθ c, rfl⟩
+    exact ⟨IrredF4Aux.Aux5.Xθ_mem c, rfl⟩
 
 theorem highRoot_sub_facts : ∀ β ∈ rootFinset Tag.E6, β 1 = 1 →
     highRoot Tag.E6 - β ∈ rootFinset Tag.E6 ∧ highRoot Tag.E6 - β ≠ β := by
@@ -289,7 +286,7 @@ theorem NC_unit {β : V6} (hβ : β ∈ Deg1 Tag.E6) : NC β = 1 ∨ NC β = -1 
     rw [Pi.sub_apply, Pi.neg_apply, hβ1, hθ1] at h2
     omega
   have hsum : highRoot Tag.E6 - β + β = highRoot Tag.E6 := sub_add_cancel _ _
-  exact ((simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6 (mem_rootFinset.1 hr)
+  exact ((simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced (mem_rootFinset.1 hr)
     (mem_rootFinset.1 hβr) hne hne').1 (by rw [hsum]; exact isRoot_highRoot _)).1
 
 theorem NC_ne_zero {β : V6} (hβ : β ∈ Deg1 Tag.E6) : (NC β : F) ≠ 0 := by
@@ -309,10 +306,10 @@ theorem conj_Deg1 {β : V6} (hβ : β ∈ Deg1 Tag.E6) {q : ModGL Tag.E6 F} (hq 
     rw [Pi.sub_apply, Pi.neg_apply, hβ1, hθ1] at h2
     omega
   have hsum : highRoot Tag.E6 - β + β = highRoot Tag.E6 := sub_add_cancel _ _
-  obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6
+  obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced
     (mem_rootFinset.1 hr) (mem_rootFinset.1 hβr) hne hne').1
       (by rw [hsum]; exact isRoot_highRoot _)
-  have h := comm_Qθ_pinnedX_of (F := F) hβ hsum (NC β : F) c (fun s => by
+  have h := IrE8.HeisAux1.comm_Qθ_pinnedX_of (F := F) hβ hsum (NC β : F) c (fun s => by
     have := hform F s c
     rw [commutatorElement_def, hsum] at this
     exact this) hq
@@ -329,10 +326,10 @@ theorem lin_of_commute {q : ModGL Tag.E6 F} (hq : q ∈ Qθ Tag.E6 F) (c₀ a b 
   rw [← a2_eq] at e2
   set θ := highRoot Tag.E6
   have hθ : q * pinnedX Tag.E6 F θ c₀ * q⁻¹ = pinnedX Tag.E6 F θ c₀ := by
-    rw [← Qθ_comm_highRoot hq c₀, mul_assoc, mul_inv_cancel, mul_one]
+    rw [← IrredF4Aux.Aux5.Xθ_comm hq c₀, mul_assoc, mul_inv_cancel, mul_one]
   have hθa : pinnedX Tag.E6 F a2 a * pinnedX Tag.E6 F θ ((NC b2 : F) * b * heisCoord Tag.E6 F q a2) =
       pinnedX Tag.E6 F θ ((NC b2 : F) * b * heisCoord Tag.E6 F q a2) * pinnedX Tag.E6 F a2 a :=
-    (Qθ_comm_highRoot (pinnedX_mem_Qθ_of_Deg1 a2_mem_Deg1 a) _).symm
+    (IrredF4Aux.Aux5.Xθ_comm (pinnedX_mem_Qθ_of_Deg1 a2_mem_Deg1 a) _).symm
   have key : q * (pinnedX Tag.E6 F θ c₀ * pinnedX Tag.E6 F a2 a * pinnedX Tag.E6 F b2 b) * q⁻¹ =
       pinnedX Tag.E6 F θ ((NC a2 : F) * a * heisCoord Tag.E6 F q b2 +
         (NC b2 : F) * b * heisCoord Tag.E6 F q a2) *

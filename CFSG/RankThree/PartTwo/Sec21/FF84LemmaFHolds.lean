@@ -84,7 +84,7 @@ theorem exists_normal_elemAbelian_of_pGroup {Γ : Type} [Group Γ] [Finite Γ] (
 theorem lemmaF_holds : LemmaF := by
   intro G _ _ J Z X N _ y hZJ hZ2 hsimple hcard hyJ hord hX2 hNX hNnorm hJX hJN hfpf
   by_contra hXN
-  rw [_root_.IsConcreteLE.le_iff] at hXN
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hXN
   push Not at hXN
   obtain ⟨x0, hx0X, hx0N⟩ := hXN
   set W : Subgroup G := Nor X ⊓ Nor N with hW

@@ -38,25 +38,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Adapters.SpecialLinearPerfect
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace G11
-
-theorem g119_isPerfect_generalLinearGroup_zmod2 {n : ℕ} (hn : 3 ≤ n) :
-    Group.IsPerfect (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
-  refine Group.IsPerfect.ofSurjective
-    (f := (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin n) (ZMod 2) →* _)) ?_
-  intro g
-  have hg : g ∈ MonoidHom.range
-      (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin n) (ZMod 2) →* _) := by
-    rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker]
-    exact Subsingleton.elim _ _
-  exact hg
 
 theorem g119_eq_top_of_normal_sup_zpowers {G : Type*} [Group G] [Group.IsPerfect G]
     (N : Subgroup G) [N.Normal] (a : G) (h : N ⊔ Subgroup.zpowers a = ⊤) : N = ⊤ := by

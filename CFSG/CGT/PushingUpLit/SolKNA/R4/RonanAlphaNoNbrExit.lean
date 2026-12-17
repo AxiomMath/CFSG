@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26L2Z
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocGlue
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22RestAut
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Gen
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -144,18 +145,6 @@ theorem fix_of_mod_center {Q : Type} [Group Q] {L : Subgroup Q} (hL : ⁅L, L⁆
   have := mul_eq_one_iff_eq_inv.mp h2
   exact (inv_injective this).symm
 
-theorem commutator_self_eq_of_perfect {Q : Type} [Group Q] {L : Subgroup Q}
-    (hL : Group.IsPerfect ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆) = ⊤ := by
-    have := hL.commutator_eq_top
-    rwa [_root_.commutator_def] at this
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥L) (⊤ : Subgroup ↥L) L.subtype
-  rw [h1] at h2
-  have h3 : (⊤ : Subgroup ↥L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h3] at h2
-  exact h2.symm
-
 @[expose] def ExitLU {Q : Type} [Group Q] [Finite Q] (R : Subgroup Q) (S : Sylow 2 ↥R) (z : Q) :
     Prop :=
   ∃ L₀ : Subgroup Q, L₀.Normal ∧ IsSimpleGroup ↥L₀ ∧
@@ -208,7 +197,7 @@ theorem exitLU_of_ident (hr : 4 ≤ r) {Q : Type} [Group Q] [Finite Q] {R : Subg
     set_option linter.style.haveILetI false in
     have := hLq.2.1
     exact eL.isSimpleGroup
-  have hLperf : ⁅L, L⁆ = L := commutator_self_eq_of_perfect hLq.1
+  have hLperf : ⁅L, L⁆ = L := commutator_eq_self_of_perfect hLq.1
   have hcomm : SocleComm2 ↥(socleOf L) := by
     rcases hLU with h3 | h3
     · exact (socleFactsR_l3 h3).comm2
@@ -217,8 +206,8 @@ theorem exitLU_of_ident (hr : 4 ≤ r) {Q : Type} [Group Q] [Finite Q] {R : Subg
   · obtain ⟨⟨p, f, hp, hp2, hlm⟩, -⟩ := hmodel
     refine ⟨p, f, hp, hp2, ?_⟩
     rcases hlm with hlm | hlm
-    · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv (e.trans eL.symm) hlm)
-    · exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv (e.trans eL.symm) hlm)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv (e.trans eL.symm) hlm)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv (e.trans eL.symm) hlm)
   ·
     intro β hβ hβS
     have hinv : ∀ x, β (β x) = x := fun x => by

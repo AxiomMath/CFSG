@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9CaseA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Abs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -206,7 +207,7 @@ theorem step1b (h : Cfg1K G z S P Q Q FA) (hQinv : ∀ q ∈ Q, q * q = 1 → q 
   have hws : s₀ * s₀ = w := by
     rw [hs₀, hw, ← hpsq]; group
   have hwR : w ∈ P ⊔ Q := by
-    rw [← hws]; exact B.sq_mem_of_relIndex_le_two h.idx hs₀S
+    rw [← hws]; exact mul_self_mem_of_relIndex_le_two h.idx hs₀S
   have hzw : IsConj z w := isConj_iff.2 ⟨g, rfl⟩
   obtain ⟨hw2, hw1⟩ := hsqconj hzw
   have hwz : w ≠ z := by
@@ -223,7 +224,7 @@ theorem step1b (h : Cfg1K G z S P Q Q FA) (hQinv : ∀ q ∈ Q, q * q = 1 → q 
     intro hc
     apply hwX
     rw [hwe]
-    exact mul_mem (mem_sup_left hp') (mem_sup_right ⟨hq', Subgroup.mem_centralizer_singleton_iff.2 hc⟩)
+    exact mul_mem (Subgroup.mem_sup_left hp') (Subgroup.mem_sup_right ⟨hq', Subgroup.mem_centralizer_singleton_iff.2 hc⟩)
   have hq'u : q' * u₂ * q'⁻¹ = u₂ * z := by
     rcases hnorm₂ q' (h.Q_le hq') with e | e
     · exfalso

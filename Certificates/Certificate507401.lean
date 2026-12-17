@@ -4,6 +4,7 @@ public import Certificates.Data.E4Sp6TwinLay
 import CFSG.Certificates.Kernel.PermCent.Sp6BSound
 import Certificates.Kernel.PermCent.K507401
 public import Certificates.Data.Kernel.PermCent.CV
+import CFSG.Shared.Certificates.Kernel.PermCent.CVSound
 
 public section
 

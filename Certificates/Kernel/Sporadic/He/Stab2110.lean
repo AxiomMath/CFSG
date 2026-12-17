@@ -62,12 +62,12 @@ theorem idx_lt : ∀ j ∈ heStabIdx, j < 9 := by
 theorem facts : (∀ j ∈ heStabIdx, (heStrong j)[0]! = 0) ∧
     (∀ y < 8330, y = 0 ∨ ∃ j ∈ heStabIdx, (heStrong j)[y]! ≠ y) := by
   refine ⟨fun j hj => ?_, fun y hy => ?_⟩
-  · rw [heStrong_eq (idx_lt j hj), unpack_get (by decide)]
+  · rw [heStrong_eq (idx_lt j hj), SporSch.unpack_getT (by decide)]
     exact fixP j hj
   · rcases moveP y hy with h | ⟨j, hj, h⟩
     · exact Or.inl h
     · refine Or.inr ⟨j, hj, ?_⟩
-      rw [heStrong_eq (idx_lt j hj), unpack_get hy]
+      rw [heStrong_eq (idx_lt j hj), SporSch.unpack_getT hy]
       exact h
 
 end CertificateChecks.KernelSpor.HeText

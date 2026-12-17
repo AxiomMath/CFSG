@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4F
 public import CFSG.Quasithin.Vol2.Ch11SecSFactsCartan
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4E
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,9 +16,9 @@ open Matrix CFSG.Quasithin CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl CFSG.QuasithinUnique.Setup.X7a
   CFSG.QuasithinUnique.Vol2Native.A312L CFSG.ClassicalInvolution.ModelFacts.OddCover C11P9A
 open CFSG.Open (pCoreOf)
-open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card four_le_card exists_isCoord linModelNat
+open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card exists_isCoord linModelNat
   exists_sylow_eq_conj_Usp psiSp psiSp_injective exists_eq_pre_of_isFlagW_sp eq_std_of_stable_sp
-  map_stabilizer_eq perfectCore_map flag_one_eq flag_two_eq spLine spPlane gmapSp)
+  map_stabilizer_eq flag_one_eq flag_two_eq spLine spPlane gmapSp)
 
 theorem factCartanSp4_holds : FactCartanSp4 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U₁ U₂ hU₁ hU₂ D hD
@@ -39,11 +40,11 @@ theorem factCartanSp4_holds : FactCartanSp4 := by
   have hψ : Function.Injective ψ := psiSp_injective hf (g * x)
   have hΓ₁ : gammaW H (hf.pre (gmapSp (g * x) (spLine K)).toAddSubgroup) =
       (perfectCore (Q2 K 0)).map ψ := by
-    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spLine K), perfectCore_map _ hψ, ← flag_one_eq]
+    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spLine K), H13.F431.perfectCore_map_of_injective _ hψ, ← flag_one_eq]
     rfl
   have hΓ₂ : gammaW H (hf.pre (gmapSp (g * x) (spPlane K)).toAddSubgroup) =
       (perfectCore (Q2 K 1)).map ψ := by
-    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spPlane K), perfectCore_map _ hψ, ← flag_two_eq]
+    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spPlane K), H13.F431.perfectCore_map_of_injective _ hψ, ← flag_two_eq]
     rfl
   set Γ₁ := gammaW H (hf.pre (gmapSp (g * x) (spLine K)).toAddSubgroup) with hΓ₁def
   set Γ₂ := gammaW H (hf.pre (gmapSp (g * x) (spPlane K)).toAddSubgroup) with hΓ₂def

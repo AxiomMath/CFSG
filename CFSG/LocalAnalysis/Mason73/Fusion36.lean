@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.Mason73.Fusion35b
 public import CFSG.LocalAnalysis.Mason73.Model36
 public import CFSG.LocalAnalysis.Mason73.Transfer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -313,7 +314,7 @@ theorem exists_conj_zT_x1T_of_piT_s23 (hn : 3 ≤ n) {ι : L4Model n →* G}
   obtain ⟨c, hc, hc4⟩ := exists_pow_four_eq_zT_of_piT_s23 hn (Or.inl hπ)
   obtain ⟨d, hd⟩ := hk c hc
   have hed : e = d ^ 4 :=
-    hι (by rw [map_pow, hd, he, ← hc4, map_pow, GHarris.conj_pow_inv])
+    hι (by rw [map_pow, hd, he, ← hc4, map_pow, conj_pow_inv])
   have heA : e ∈ A n := hed ▸ pow_four_mem_A d
   have hz2 : zT (n := n) (by omega) * zT (by omega) = 1 := by
     rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, orderOf_zT (by omega)]
@@ -487,7 +488,7 @@ theorem conj_of_conj_zT_of_piT_s23 (hn : 3 ≤ n) {ι : L4Model n →* G}
     rw [← hvdef]
     have hvl : v ∈ centralizer {l} := hvdef ▸ tT_conj_mem_centralizer_of_piT_s23 (by omega) hl2 hπ
     have hvπ : piT v = s01 := hvdef ▸ piT_tT_conj_of_piT_s23 (by omega) hπ
-    have hv2 : v * v = 1 := hvdef ▸ conj_mul_self hl2
+    have hv2 : v * v = 1 := hvdef ▸ conj_mul_self_eq_one hl2
     obtain ⟨fv, hfv⟩ := hk v hvl
     obtain ⟨fw, hfwA, hfw⟩ := hBA _ (wT_mem_centralizer_inf_V23 (by omega) hπ)
     have hfvA : fv ∉ A n := by
@@ -525,7 +526,7 @@ theorem conj_zT_of_piT_zP_of_conj (hn : 3 ≤ n) {ι : L4Model n →* G}
   obtain ⟨v, hvdef⟩ : ∃ v, v = tT (n := n) (by omega) * l * (tT (by omega))⁻¹ := ⟨_, rfl⟩
   have hvl : v ∈ centralizer {l} := hvdef ▸ tT_conj_mem_centralizer_of_piT_s23 (by omega) hl2 hπ
   have hvπ : piT v = s01 := hvdef ▸ piT_tT_conj_of_piT_s23 (by omega) hπ
-  have hv2 : v * v = 1 := hvdef ▸ conj_mul_self hl2
+  have hv2 : v * v = 1 := hvdef ▸ conj_mul_self_eq_one hl2
   have hlv := mem_centralizer_singleton_iff.1 hvl
   have hμ₀2 : l * v * (l * v) = 1 := by
     calc l * v * (l * v) = l * (v * l) * v := by group

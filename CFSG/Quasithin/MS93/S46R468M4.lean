@@ -32,7 +32,7 @@ theorem exists_other_pt (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hW2 := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ hψ).1
   have hlt : p < fixN (natImage ψ (Qv (puAmalgam c.pu.le) β)) :=
     lt_of_le_of_ne hpW fun he => by rw [← he, hp1] at hW2; omega
-  obtain ⟨w, hwW, hwp⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwW, hwp⟩ := exists_mem_notMem_of_lt hlt
   have hw0 : w ≠ 0 := fun h => hwp (h ▸ p.zero_mem)
   obtain ⟨R, hR, hRU, hRc⟩ := exists_isPtOn_span h464 h465 c hx hxβ hψs hψ hwW hw0
   refine ⟨R, hR, fun he => hwp ?_⟩

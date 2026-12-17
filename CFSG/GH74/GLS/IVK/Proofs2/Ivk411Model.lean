@@ -15,9 +15,6 @@ open scoped commutatorElement
 
 variable {F : Type} [Field F]
 
-theorem yP_mem_C0 (M : ModelData F) : yP M ∈ C0 M :=
-  ⟨M.yK, mem_Dsub.2 rfl, rfl⟩
-
 theorem bs_le_Cg [Finite F] {M : ModelData F} (hG : GoodModel M) : BSsub M ≤ Cg M := by
   intro c hc
   rw [Subgroup.mem_centralizer_singleton_iff]

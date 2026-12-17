@@ -15,7 +15,7 @@ import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Cases
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
-import CFSG.ClassicalInvolution.Balance.WeakFrame
+import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 
@@ -214,7 +214,7 @@ theorem u_mem_trivialOnQuot
   obtain ⟨i, hi, n, hn, hwin⟩ := exactCore_cover L.hJt hc2 L.hJ.2 w hw
   have hiJ : i ∈ L.J := exactCore_le_left z L.J hi
   have hiC : i ∈ Subgroup.centralizer ({z} : Set G) := exactCore_le_centralizer z L.J hi
-  have hconjE : L.u * z * L.u⁻¹ = z := conj_eq_of_mem_centralizer_singleton L.hu
+  have hconjE : L.u * z * L.u⁻¹ = z := t_conj_of_mem_C L.hu
   have hJfix : conjSub L.u L.J = L.J := mem_normalizer_iff_conjSub_eq.mp huN
   have hEfix : conjSub L.u (exactCore z L.J) = exactCore z L.J := by
     have := exactCore_conjSub L.u z L.J
@@ -294,13 +294,6 @@ theorem u_mem_B : L.u ∈ Subgroup.closure ({z, L.u, L.t} : Set G) := L.toCore.u
 theorem t_mem_B : L.t ∈ Subgroup.closure ({z, L.u, L.t} : Set G) := L.toCore.t_mem_B
 
 theorem t_mem_exactLayer : L.t ∈ exactLayer Ω z := L.toCore.t_mem_exactLayer
-
-theorem le_exactLayer_of_isClassicalMember {N : Subgroup G} (hNΩ : N ∈ Ω)
-    (hN : IsClassicalMember p f N z) : N ≤ exactLayer Ω z := by
-  have hKtq : N ∈ tqMembers Ω z :=
-    ⟨hNΩ, mem_trivialOnQuot_of_le_centralizer (le_centralizer_of_isClassicalMember hN)⟩
-  have h := exactCore_le_exactLayer hKtq
-  rwa [exactCore_eq_self hN.perfect (le_centralizer_of_isClassicalMember hN)] at h
 
 theorem u_mem_exactLayer : L.u ∈ exactLayer Ω z := L.toCore.u_mem_exactLayer
 

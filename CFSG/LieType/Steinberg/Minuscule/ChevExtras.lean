@@ -7,6 +7,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem list_eq_singleton_of_isRoot (hpd : (τ.cartan.map (Int.cast : ℤ → �
     (hr : IsRoot τ (α + β)) : O.list α β = [(1, 1)] := by
   have hα' : IsRoot τ α := by rw [hΦ] at hα; exact hα
   have hβ' : IsRoot τ β := by rw [hΦ] at hβ; exact hβ
-  refine MinData.Valid.eq_singleton_of_nodup (O.nodup α β) fun p => ?_
+  refine eq_singleton_of_nodup (O.nodup α β) fun p => ?_
   rw [O.mem_iff α hα β hβ hne, mem_expPairs_iff hpd Φ hΦ hα' hβ' hne]
   exact and_iff_right hr
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -236,44 +237,6 @@ private lemma plh_torV₁_map_of_mem_torE₁ {b : V ≃ₗ[k] V} (hb : b ∈ tor
   have hcomm : b * t = t * b :=
     ((Subgroup.mem_centralizer_iff.mp hb.2) t (by simp)).symm
   exact plh_torV₁_map_of_commute hcomm v hv
-
-theorem plh_mem_sup_iff_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-      · exact ⟨1, A.one_mem, y, hy, by simp⟩
-    | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-    | mul y z hy hz ihy ihz =>
-      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-      obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-      refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-      rw [mul_assoc a₁ a₂ (b₁ * b₂), ← mul_assoc a₂ b₁ b₂, hc a₂ ha₂ b₁ hb₁]
-      group
-    | inv y hy ihy =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-      exact ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb,
-        by rw [mul_inv_rev, hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem plh_conj_mem_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) {n : G} (hn : n ∈ A) :
-    g * n * g⁻¹ ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (plh_mem_sup_iff_of_commute hc).1 hg
-  have hbn : b * n = n * b := (hc n hn b hb).symm
-  have heq : a * b * n * (a * b)⁻¹ = a * n * a⁻¹ := by
-    rw [mul_inv_rev]
-    calc a * b * n * (b⁻¹ * a⁻¹) = a * (b * n) * b⁻¹ * a⁻¹ := by group
-      _ = a * (n * b) * b⁻¹ * a⁻¹ := by rw [hbn]
-      _ = a * n * a⁻¹ := by group
-  rw [heq]
-  exact A.mul_mem (A.mul_mem ha hn) (A.inv_mem ha)
 
 omit [FiniteDimensional k V] in
 theorem torE₀_commute_torE₁ (ht : t ∈ orthogonalGroup Q) (ht3 : t ^ 3 = 1) (h3 : (3 : k) ≠ 0)

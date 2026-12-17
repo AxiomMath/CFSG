@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Co1M.OrbitMem
 import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 public import CFSG.Monster.B.Short.TransitivityBase
 public import CFSG.Monster.VisCert.FrameOrbit
+import CFSG.Init.Core
 
 public section
 
@@ -22,7 +23,7 @@ theorem xorK_actGo (rows : Array ℕ) (v : ℕ) (f : ℕ → ℕ) :
   | 0, _ => rfl
   | n + 1, h => by
     rw [CFSG.KC.U6Orb.xorK_succ, xorK_actGo rows v f n (fun t ht => h t (by omega)), Native.actGo,
-      actGo_acc rows v n, CFSG.KC.U6Orb.bit_eq, h n (by omega)]
+      actGo_acc rows v n, CFSG.KC.F2Mat.bit_eq_testBit, h n (by omega)]
     cases v.testBit n
     · simp
     · simp only [↓reduceIte, Nat.zero_xor]
@@ -34,14 +35,14 @@ theorem actF_eq {g : ℕ} (hg : g < 15) (v : ℕ) : actF g v = gimg g v := by
   have h2 := (allN_iff _ _).1 (h g hg)
   unfold actF gimg Native.actRows
   refine xorK_actGo _ v _ 24 fun t ht => ?_
-  exact beq_iff.1 (h2 t ht)
+  exact CFSG.beq_eq_true.1 (h2 t ht)
 
 theorem tree_ok : treeOK actF 15 (fun _ => true) 12288 recS 98280 24 4 17 2048 48 = true := by
   have hs : ∀ k < 8, slice (6 * k) 6 = true := by
     intro k hk
     interval_cases k
     exacts [t0, t1, t2, t3, t4, t5, t6, t7]
-  rw [treeOK, andB_true_iff, ble_iff, allN_iff]
+  rw [treeOK, andB_true_iff, CFSG.ble_gl, allN_iff]
   refine ⟨by norm_num, fun c hc => ?_⟩
   have := (allN_iff _ _).1 (hs (c / 6) (by omega)) (c % 6) (Nat.mod_lt _ (by norm_num))
   change chunk (6 * (c / 6) + c % 6) = true at this

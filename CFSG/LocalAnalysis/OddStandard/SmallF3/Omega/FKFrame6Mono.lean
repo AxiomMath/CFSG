@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFMonoOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,20 +14,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private theorem fk_fr_prod_mul_self
-    (a : (ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3))) : a * a = 1 := by
-  obtain ⟨u, b⟩ := a
-  refine Prod.ext ?_ ?_
-  · show u * u = 1
-    rcases aux_units_zmod3 u with h | h <;> rw [h] <;> decide
-  · show b * b = 1
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_mul, toAdd_one]
-    have h : (2 : ℕ) • Multiplicative.toAdd b = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 (Multiplicative.toAdd b),
-        CharP.cast_eq_zero (ZMod 2) 2, zero_smul]
-    simpa [two_nsmul] using h
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma fk_fr_Q_sub (fr : NFrame Q (Fin 6) (-1)) {a b : Fin 6} (hab : a ≠ b) :
@@ -164,7 +151,7 @@ private theorem fk_fr_detSpinor_permOrth (hQ : Q.Nondegenerate) (fr : NFrame Q (
         · exact h
       rw [ih, hs', ite_eq_right (by decide : (-1 : ℤˣ) ≠ 1),
         ite_eq_left (by decide : (-1 : ℤˣ) * (-1) = 1)]
-      exact fk_fr_prod_mul_self _
+      exact mul_self_eq_one_prod _
 
 theorem fk_fr_sign_of_mem_omega (hQ : Q.Nondegenerate) {c : ZMod 3} (hc : c = 1 ∨ c = -1)
     (fr : NFrame Q (Fin 6) c) (σ : Equiv.Perm (Fin 6)) (K : Finset (Fin 6))
@@ -183,7 +170,7 @@ theorem fk_fr_sign_of_mem_omega (hQ : Q.Nondegenerate) {c : ZMod 3} (hc : c = 1 
       simpa using this
     have hs_ne : Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) ≠ 1 := by
       intro hh
-      exact aux_squareClass_neg_one_ne_zero (Multiplicative.ofAdd.injective hh)
+      exact sqNegOne_ne_zero (Multiplicative.ofAdd.injective hh)
     have h3 : (Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ))) ^ K.card =
         Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) := by
       rw [← ofAdd_nsmul, ← squareClass_pow, h1]

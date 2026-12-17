@@ -22,7 +22,7 @@ theorem s16c1G43_relIndex_cent {D : Data G} {V L : Subgroup G} {hV : IsElemAbeli
     le_stabTil hS.setting.hyp151.hyp125.pairFacts.le_normalizer
       hS.setting.hyp151.hyp125.pairFacts.le_normalizer₀
   have hBst : B ≤ stabTil (⊥ : Subgroup G) V := hBM.trans hMstab
-  have hcard := s16c1G44_relIndex_inf_preBarSub_eq_card_barSub
+  have hcard := s16c1_relIndex_inf_preBarSub_eq_card_barSub
     (V₀ := ⊥) (V := V) (hV := hV) hBM hBst
   have hset : B ⊓ preBarSub D.M (⊥ : Subgroup G) V hV ⊥ = B ⊓ centralizer (V : Set G) := by
     ext b
@@ -30,12 +30,12 @@ theorem s16c1G43_relIndex_cent {D : Data G} {V L : Subgroup G} {hV : IsElemAbeli
     constructor
     · rintro ⟨hbB, hpre⟩
       obtain ⟨-, h, hact⟩ := (mem_preBarSub D.M ⊥ V hV ⊥).1 hpre
-      exact ⟨hbB, (s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨b, h⟩).1
+      exact ⟨hbB, (TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨b, h⟩).1
         (Subgroup.mem_bot.1 hact)⟩
     · rintro ⟨hbB, hcent⟩
       refine ⟨hbB, (mem_preBarSub D.M ⊥ V hV ⊥).2 ⟨hBM hbB, hBst hbB, ?_⟩⟩
       exact Subgroup.mem_bot.2
-        ((s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨b, hBst hbB⟩).2 hcent)
+        ((TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨b, hBst hbB⟩).2 hcent)
   rw [← hset, hcard, hB16]
 
 omit [Finite G] in
@@ -76,7 +76,7 @@ theorem s16c1G43_lift (hkitE : OmegaKitE16) {D : Data G} {V L : Subgroup G}
   obtain ⟨zh, hzh⟩ := mkTil_surjective (⊥ : Subgroup G) V hV zt
   let z : G := zh.val
   let P : Subgroup G := preTil (⊥ : Subgroup G) V hV Ptil
-  have hzinj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) := mkTil_bot_injective hV
+  have hzinj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) := s16c167_mkTil_bot_injective hV
   have hzne : z ≠ 1 := by
     intro h1
     apply hztne
@@ -108,7 +108,7 @@ theorem s16c1G43_lift (hkitE : OmegaKitE16) {D : Data G} {V L : Subgroup G}
       obtain ⟨x, rfl⟩ := mkTil_surjective (⊥ : Subgroup G) V hV w
       refine ⟨x, ?_, rfl⟩
       have hbcent : (b : G) ∉ centralizer (V : Set G) := fun hc =>
-        hene ((s16c7_actTil_eq_one_iff_mem_centralizer V hV b).2 hc)
+        hene ((TwelveTwentyThree.actTil_bot_eq_one_iff V hV b).2 hc)
       have hbact : (b : G) * x.val * (b : G)⁻¹ = x.val :=
         (s16c1G43_actTil_val_eq_iff b.2 x.val_mem x).1 hew
       exact ⟨x.val_mem, (b : G), hbB, hbcent, hbact⟩
@@ -120,7 +120,7 @@ theorem s16c1G43_lift (hkitE : OmegaKitE16) {D : Data G} {V L : Subgroup G}
       refine ⟨actTil (⊥ : Subgroup G) V hV ⟨b, hb'⟩,
         actTil_mem_barSub (⊥ : Subgroup G) V hV hbB hb', ?_, ?_⟩
       · intro he1
-        exact hbcent ((s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨b, hb'⟩).1 he1)
+        exact hbcent ((TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨b, hb'⟩).1 he1)
       · exact (s16c1G43_actTil_val_eq_iff hb' hxV x).2 hbact
   refine ⟨z, P, zh.val_mem, hzne, preTil_le (⊥ : Subgroup G) V hV Ptil, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have hPsub : intSub V hV P = Ptil.comap (mkTil (⊥ : Subgroup G) V hV) := by
@@ -175,7 +175,7 @@ theorem s16c1G43_lift (hkitE : OmegaKitE16) {D : Data G} {V L : Subgroup G}
   · intro b hbB hbcent v hvV hdisj
     have hb' : b ∈ stabTil (⊥ : Subgroup G) V := hBst hbB
     have hene : actTil (⊥ : Subgroup G) V hV ⟨b, hb'⟩ ≠ 1 := fun he1 =>
-      hbcent ((s16c7_actTil_eq_one_iff_mem_centralizer V hV ⟨b, hb'⟩).1 he1)
+      hbcent ((TwelveTwentyThree.actTil_bot_eq_one_iff V hV ⟨b, hb'⟩).1 he1)
     let x_v : IntMod V hV := IntMod.mk hV ⟨v, hvV⟩
     rw [mem_preTil_iff_of_mem (⊥ : Subgroup G) V hV Ptil hvV]
     refine hE3 (actTil (⊥ : Subgroup G) V hV ⟨b, hb'⟩)

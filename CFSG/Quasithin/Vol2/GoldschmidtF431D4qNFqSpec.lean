@@ -81,14 +81,6 @@ theorem Zg_central_U {u z : ModGL TwistTag.D4.tag K}
     mul_assoc]
 
 include hσ in
-theorem Qg_conj_U {u x : ModGL TwistTag.D4.tag K}
-    (hu : u ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) (hx : x ∈ d4Vr K σ) :
-    u * x * u⁻¹ ∈ d4Vr K σ := by
-  have hN := graphFixedSimpleComplement_subgroupOf_normal (t := TwistTag.D4) (K := K)
-    (σ := σ.toRingHom) ⟨0, by decide⟩
-  exact hN.conj_mem ⟨x, graphFixedSimpleComplement_le _ hx⟩ hx ⟨u, hu⟩
-
-include hσ in
 theorem commutator_U_mem_Qg {s t : ModGL TwistTag.D4.tag K}
     (hs : s ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom)
     (ht : t ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) : ⁅s, t⁆ ∈ d4Vr K σ := by

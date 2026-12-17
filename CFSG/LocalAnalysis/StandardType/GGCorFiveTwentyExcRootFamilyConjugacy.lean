@@ -61,7 +61,7 @@ theorem rootFamilyMap_smul_simple (hτ : ∀ i, τ.symmetrizer i i = 1)
     (hroot : ∀ i, IsRoot τ (γ i)) (i : Fin τ.rank) (x : Fin τ.rank → ℤ) :
     rootFamilyMap γ (simple τ i • x) = rootReflection (γ i) • rootFamilyMap γ x := by
   have hii : iform (γ i) (γ i) = 2 :=
-    CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ (hroot i)
+    TableBExcTwo.iform_self_eq_two_of_isRoot hτ (hroot i)
   have hc : corootPair (γ i) (rootFamilyMap γ x) = ∑ j, τ.cartan i j * x j := by
     have h2 : iform (γ i) (rootFamilyMap γ x) = ∑ j, τ.cartan i j * x j := by
       rw [← rootFamilyMap_single γ i, iform_rootFamilyMap hτ hγ, iform_single_left, hτ i,

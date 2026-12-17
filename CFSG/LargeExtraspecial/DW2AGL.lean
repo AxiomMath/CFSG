@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AXbar
 public import CFSG.LargeExtraspecial.DW2ACocycle
 public import CFSG.LargeExtraspecial.DW2AEnd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +54,7 @@ theorem Abar_apply_cl {h : G} (hyQ : h * S.z * h⁻¹ ∈ S.QG) (hyz : h * S.z *
   · rw [zero_smul, eq_comm, sub_eq_zero] at hμ
     exact hμ
   · exfalso
-    rw [one_smul, eq_comm, sub_eq_iff_eq_add, add_self_zmod2] at hμ
+    rw [one_smul, eq_comm, sub_eq_iff_eq_add, f2_add_self] at hμ
     exact (cl_ne_zero_iff hyQ).mpr hyz ((LinearEquiv.map_eq_zero_iff _).mp hμ)
 
 theorem exists_mem_Abar_eq_transvection {h : G} (hyQ : h * S.z * h⁻¹ ∈ S.QG)
@@ -173,7 +174,7 @@ theorem false_of_axisD_eq_span_of_nondeg [IsSimpleGroup G] (hn : 2 ≤ S.width)
       abel
     rw [this, show v + ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) w + w) + (t : S.Qt ≃ₗ[ZMod 2] S.Qt) w =
       v + w + ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) w + (t : S.Qt ≃ₗ[ZMod 2] S.Qt) w) by abel,
-      add_self_zmod2, add_zero]
+      f2_add_self, add_zero]
   have hTW0 : fixD S ⊓ W = ⊥ := by
     obtain ⟨c₂, hc₂W, hc₂⟩ : ∃ c₂ ∈ W, c₂ ∉ ZMod 2 ∙ S.cl (g₀ * S.z * g₀⁻¹) := by
       by_contra hc
@@ -207,7 +208,7 @@ theorem false_of_axisD_eq_span_of_nondeg [IsSimpleGroup G] (hn : 2 ≤ S.width)
   have hle : perp S W ≤ fixD S ⊔ W := by
     intro v hv
     obtain ⟨w, hw, hvw⟩ := hcob v hv
-    have : v = (v + w) + w := by rw [add_assoc, add_self_zmod2, add_zero]
+    have : v = (v + w) + w := by rw [add_assoc, f2_add_self, add_zero]
     rw [this]
     exact add_mem (Submodule.mem_sup_left hvw) (Submodule.mem_sup_right hw)
   exact false_of_sup_ge_of_nondeg hn hP hg₀Q hg₀ hW hWW hW0 hlt isMbarInvariant_fixD hTle hTW0

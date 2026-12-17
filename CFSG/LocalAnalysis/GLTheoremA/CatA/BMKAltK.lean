@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMKSporDefs
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteB
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteM
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporHeSeven
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -68,7 +69,7 @@ theorem i1415SevenSporSK_holds
     : I1415SevenSporSK := by
   intro S _ _ s he hB hM β hβ hβ1 J hJ hA
   exact (altRow7_of_K CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds s hB hM) S he β hβ hβ1 J hJ hA
 
@@ -76,7 +77,7 @@ theorem i1422SporSK_holds
     : I1422SporSK := by
   intro S _ _ s he hB hM β hβ hβ1 J hJ hA
   exact (altRow8_of_K CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds s hB hM) S he β hβ hβ1 J hJ hA
 

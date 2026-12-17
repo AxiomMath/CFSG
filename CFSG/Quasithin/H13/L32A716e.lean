@@ -24,19 +24,19 @@ theorem mem_fixV_of_comm (hW2 : ∀ w : W, w * w = 1) {c t q : MulAut W} (hc3 : 
     refine ⟨h4, fun x hx => ?_⟩
     rw [hrange] at hx ⊢
     obtain ⟨w', rfl⟩ := hx
-    exact ⟨c w', by rw [trHom_apply, trHom_apply, map_mul, comm_apply htc]⟩
+    exact ⟨c w', by rw [trHom_apply, trHom_apply, map_mul, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm htc]⟩
   have hqP : ∀ x ∈ commV (Subgroup.zpowers t), q x ∈ commV (Subgroup.zpowers t) := by
     intro x hx
     rw [hrange] at hx ⊢
     obtain ⟨w', rfl⟩ := hx
-    exact ⟨q w', by rw [trHom_apply, trHom_apply, map_mul, comm_apply hqt]⟩
+    exact ⟨q w', by rw [trHom_apply, trHom_apply, map_mul, CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hqt]⟩
   have hfix := fix_of_stable hc3 hfpf hqc hP hqP hm hqm
   have hmem : w * t w ∈ commV (Subgroup.zpowers t) := by
     rw [hrange]
     exact ⟨w, rfl⟩
   have h1 := hfix _ hmem
   rw [fixV_zpowers_eq_ker hW2, MonoidHom.mem_ker, trHom_apply, map_mul, map_inv,
-    ← comm_apply hqt]
+    ← CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hqt]
   calc q w * w⁻¹ * (q (t w) * (t w)⁻¹) = q (w * t w) * (w * t w)⁻¹ := by
         rw [map_mul, mul_inv]
         ac_rfl

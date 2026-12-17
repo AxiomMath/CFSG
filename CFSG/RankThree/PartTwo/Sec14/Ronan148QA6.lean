@@ -8,6 +8,14 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofTools
 import CFSG.RankThree.PartTwo.Sec14.Ronan148DRank
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -51,12 +59,12 @@ theorem pPrimeCoreOf_inf_sup_le {b : G} {X Y : Subgroup G} (hX : X ∈ thetaComp
   have hCbN : Cb ≤ Subgroup.normalizer (N : Set G) := le_normalizer_pPrimeCoreOf 3 Cb
   have hCbE : Cb ≤ Subgroup.normalizer ((N ⊔ E : Subgroup G) : Set G) := by
     intro g hg
-    refine Desc143X.mem_normalizer_sup (hCbN hg) ?_
-    refine Ronan148D.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_sup_of_mem (hCbN hg) ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hle : E.map (MulAut.conj g).toMonoidHom ≤ E := by
       rw [Subgroup.map_le_iff_le_comap]
       refine sSup_le fun K hK y hy => ?_
-      exact le_sSup (Sec6.map_conj_mem_thetaComponentsAt hg hK) ⟨y, hy, rfl⟩
+      exact le_sSup (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hK) ⟨y, hy, rfl⟩
     exact hle ⟨x, hx, rfl⟩
   have hEX : E ≤ Subgroup.normalizer ((N ⊔ X : Subgroup G) : Set G) := by
     refine sSup_le fun K hK y hy => ?_
@@ -69,7 +77,7 @@ theorem pPrimeCoreOf_inf_sup_le {b : G} {X Y : Subgroup G} (hX : X ∈ thetaComp
       · rw [Subgroup.mem_comap]
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hCbN hyC) n).mp hn)
       · rw [Subgroup.mem_comap]
-        have hcomm : ⁅y, x⁆ ∈ N := (inSubgroup_theta_le_pPrimeCoreOf Cb)
+        have hcomm : ⁅y, x⁆ ∈ N := (Ronan148B.PS.inSubgroup_theta_le Cb)
           (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hX hKX
             (Subgroup.commutator_mem_commutator hy hx))
         have e : (MulAut.conj y).toMonoidHom x = ⁅y, x⁆ * x := by
@@ -77,7 +85,7 @@ theorem pPrimeCoreOf_inf_sup_le {b : G} {X Y : Subgroup G} (hX : X ∈ thetaComp
           group
         rw [e]
         exact mul_mem (Subgroup.mem_sup_left hcomm) (Subgroup.mem_sup_right hx)
-    exact Ronan148D.mem_normalizer_of_conj_mem fun z hz => h1 hz
+    exact mem_normalizer_of_forall_conj_mem fun z hz => h1 hz
   have hNE : N ⊔ E ≤ Subgroup.normalizer ((N ⊔ X : Subgroup G) : Set G) :=
     sup_le (le_sup_left.trans Subgroup.le_normalizer) hEX
   have hMM' : M ≤ M' := inf_le_inf_left _ (sup_le_sup_left (le_sSup hX) _)
@@ -116,14 +124,14 @@ theorem le_pPrimeCoreOf_of_coprimeQ {Y Cb N J R Q : Subgroup G} {u : G} (hu3 : u
     Subgroup.inf_normalizer_le_normalizer_inf ⟨huM, hCbN huCb⟩
   have hMCb : M ≤ Cb := inf_le_left.trans inf_le_right
   have hMK : M ≤ Subgroup.normalizer (K₀ : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (hMCb.trans hCbN)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hMCb.trans hCbN)
   have hK3 : ¬ 3 ∣ Nat.card K₀ := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3
       (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hZN : Subgroup.zpowers u ≤ Subgroup.normalizer (N : Set G) :=
     Subgroup.zpowers_le.mpr (hCbN huCb)
   have hJZ : J ≤ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers148]
+    rw [centralizer_zpowers']
     exact hJu
   have hc := commutator_sup_le148 hZN (hJCb.trans hCbN) hJZ
   have hMu : ∀ m ∈ M, ⁅m, u⁆ ∈ K₀ := by
@@ -176,12 +184,12 @@ theorem le_pPrimeCoreOf_of_coprimeQ {Y Cb N J R Q : Subgroup G} {u : G} (hu3 : u
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => ?_
     have h3' := h3.trans (Subgroup.card_dvd_of_le inf_le_right)
     rw [← hUN, Subgroup.card_map_of_injective Cb.subtype_injective] at h3'
-    refine Item148HJ.not_dvd_card_comap (QuotientGroup.mk' N₀) hU3 ?_ h3'
+    refine not_dvd_card_comap (QuotientGroup.mk' N₀) hU3 ?_ h3'
     rw [QuotientGroup.ker_mk', hN₀, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNCb).toEquiv]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3
   have hQM : Q ≤ M := le_inf hQ hQNJ
   exact ((le_inf hQM ((le_inf hQR hQM).trans le_sup_left)).trans
-    (le_pPrimeCoreOf inf_le_left (Late.le_normalizer_inf Subgroup.le_normalizer hMnorm)
+    (le_pPrimeCoreOf inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hMnorm)
       hW3)).trans hOM
 
 open Item148PtRes in
@@ -210,7 +218,7 @@ theorem false_of_tripleCover_A6Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := hXCb.trans hCbN
   have hθXN : θX ≤ N := by
     rw [hθX, Sec6.theta_eq_inf_of_mem_thetaComponentsAt hX]
-    exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+    exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
   have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hX
   obtain ⟨hZ, ⟨e⟩⟩ := hT
   have hNX : N ⊓ X ≤ θX := inf_le_theta_of_quasisimple hXN hN3 hq hZ
@@ -316,7 +324,7 @@ theorem false_of_tripleCover_A6Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
     have : Group.IsPerfect (↥X ⧸ aschbacherSolvableCore 3 ↥X) := hq.1
     have hQ3 : ¬ 3 ∣ Nat.card Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQ.1.1.2.1
     intro q hq'
-    obtain ⟨n, hn, y, hy, rfl⟩ := exists_mul_of_mem_sup hXN (hQX hq')
+    obtain ⟨n, hn, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN (hQX hq')
     have hqu : u * (n * y) * u⁻¹ = n * y := by
       have h1 := Subgroup.mem_centralizer_iff.mp ((hQY hq').2) u huB
       calc u * (n * y) * u⁻¹ = n * y * u * u⁻¹ := by rw [h1]
@@ -343,7 +351,7 @@ theorem false_of_tripleCover_A6Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
         exact orderOf_dvd_natCard _
       exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
         fun h3 => hQ3 (h3.trans h1))
-    obtain ⟨n', hn', hpow⟩ := exists_pow_eq_mul hXN hn hy k
+    obtain ⟨n', hn', hpow⟩ := mul_pow_mem_of_normalizing hXN hn hy k
     have hyk : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) (⟨y, hy⟩ : ↥X) ^ k = 1 := by
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       have h1 : y ^ k = n'⁻¹ := by

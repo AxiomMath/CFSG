@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQCoreFourGroup
 public import CFSG.Quasithin.H13.NQRigidBridge
 public import CFSG.LieType.SteinbergBRUnitaryThreePerfect
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -11,27 +14,6 @@ namespace CFSG.Quasithin.H13.NQCore
 
 open Subgroup
 open scoped commutatorElement
-
-theorem isSolvable_of_card_dvd_two_three {H : Type*} [Group H] [Finite H] {a b : ℕ}
-    (h : Nat.card H ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable H := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-  have : Fintype H := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
-
-theorem isSolvable_mulAut_of_card_le_four {V : Type*} [Group V] [Finite V]
-    (hV : Nat.card V ≤ 4) : Group.IsSolvable (MulAut V) := by
-  have hinj : Function.Injective (MulAut.toPerm V) := fun a b h =>
-    MulEquiv.ext fun x => congrArg (fun f : Equiv.Perm V => f x) h
-  have : Finite (MulAut V) := Finite.of_injective _ hinj
-  refine isSolvable_of_card_dvd_two_three (a := 3) (b := 1) ?_
-  have h1 : Nat.card (MulAut V) ∣ Nat.card (Equiv.Perm V) := by
-    rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-    exact Subgroup.card_subgroup_dvd_card _
-  rw [Nat.card_perm] at h1
-  exact h1.trans ((Nat.factorial_dvd_factorial hV).trans (by decide))
 
 theorem nq_original_TI_hyperplane_conjugates_centralize_internal_module
     {G : Type} [Group G] [Finite G] {T L M : Subgroup G}
@@ -66,14 +48,14 @@ theorem nq_original_TI_hyperplane_conjugates_centralize_internal_module
       rw [hk]
       calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
         _ = 4 := by norm_num
-    have hsolv : Group.IsSolvable (MulAut ↥U) := isSolvable_mulAut_of_card_le_four hle
+    have hsolv : Group.IsSolvable (MulAut ↥U) := ComponentClassification.AS81.Qbar.isSolvable_mulAut_of_card_le_four hle
     let φ : ↥L →* MulAut ↥U := U.normalizerMonoidHom.comp (Subgroup.inclusion (hLM.trans hMN))
     have hLperf : ⁅L, L⁆ = L := perfect_of_mem_cComp h.maximal_local.1.2.1
     have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hLperf
     have hφperf : ⁅φ.range, φ.range⁆ = φ.range := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
         Group.IsPerfect.commutator_eq_top]
-    have hφ : φ.range = ⊥ := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hφperf
+    have hφ : φ.range = ⊥ := eq_bot_of_perfect_of_isSolvable hφperf
     apply hU1
     rw [← hUL, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro u hu
@@ -190,7 +172,7 @@ theorem nq_original_TI_hyperplane_conjugates_centralize_internal_module
   set D₀ : Subgroup G := D₁.map (A ⊓ normalizer (U : Set G)).subtype with hD₀
   have hD₀B : D₀ ≤ A ⊓ normalizer (U : Set G) := map_subtype_le _
   have hD₀M : D₀ ≤ M := fun x hx => hTM ((hB₀ (hBB₀ ▸ hD₀B hx)).2)
-  have hD₀e : CFSG.IsElementaryAbelian 2 D₀ := SteinbergBM.isElementaryAbelian_two_of
+  have hD₀e : CFSG.IsElementaryAbelian 2 D₀ := IsElementaryAbelian.two_of_forall_mul_self
     (fun x hx y hy => hAc x (hD₀B hx).1 y (hD₀B hy).1) (fun x hx => hA2 x (hD₀B hx).1)
   have hD₀4 : Nat.card D₀ = 4 := by
     rw [hD₀, card_map_of_injective (subtype_injective _), hD₁]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.HuppertProduct.CubeIdentity
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -144,7 +145,7 @@ theorem exists_cube_split_mem (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     intro heq
     rw [heq] at hlt
     exact lt_irrefl _ hlt
-  obtain ⟨b, hbker, hbZ⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hZker hne)
+  obtain ⟨b, hbker, hbZ⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hZker hne)
   have hbZ' : b.1 ∉ Z := fun hb' => hbZ (by simpa [Subgroup.mem_subgroupOf] using hb')
   rw [MonoidHom.mem_ker] at hbker
   have hψ : ψ b ∈ cubes := by

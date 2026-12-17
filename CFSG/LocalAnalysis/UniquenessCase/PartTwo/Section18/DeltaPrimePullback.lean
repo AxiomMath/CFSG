@@ -15,6 +15,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveSylow
 public import CFSG.Quasithin.Vol2.Ch4Sec3Setup
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -125,14 +127,14 @@ theorem inFSq_X1_of_extension_clause {X T P₁ J₁ X₁ : Subgroup G} {P : Subg
   set N₀ : Subgroup G := CFSG.Open.pCoreOf 2 X with hN₀def
   have hN₀2 : IsPGroup 2 N₀ := by
     rw [hN₀def]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_isPGroup_pCoreOf X
+    exact H13.I1277.pcore_isPGroup X
   have hN₀J₁ : N₀ ≤ J₁ := by
     rw [hJ₁]
     exact CFSG.le_pElementSubgroup_of_isPGroup Nat.prime_two hN₀2 hN₀P₁
   have hN₀X₁ : N₀ ≤ X₁ := hN₀J₁.trans hJX₁
   have hJ₁P₁ : J₁ ≤ P₁ := by
     rw [hJ₁]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+    exact s13_Thirteen2_pElementSubgroup_le 2 P₁
   have hTJ₁ : T ≤ Subgroup.normalizer (J₁ : Set G) := by
     intro t ht
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -404,7 +406,7 @@ theorem u5_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
   set P₁ : Subgroup G := UC22.barPreimage X P with hP₁def
   set J₁ : Subgroup G := Opp 2 P₁ with hJ₁def
   set X₁ : Subgroup G := D.T ⊔ J₁ with hX₁def
-  have hP₁X : P₁ ≤ X := uc22p21c_barPreimage_le X P
+  have hP₁X : P₁ ≤ X := s13_barPreimage_le X P
   have hbP : UC22.barImage X P₁ = P :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_barPreimage X P
   have hN₀P₁ : CFSG.Open.pCoreOf 2 X ≤ P₁ := UC22.pCoreOf_le_barPreimage X P
@@ -417,7 +419,7 @@ theorem u5_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
     hTX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) X)
   have hJ₁P₁ : J₁ ≤ P₁ := by
     rw [hJ₁def]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+    exact s13_Thirteen2_pElementSubgroup_le 2 P₁
   have hJX₁ : J₁ ≤ X₁ := hX₁def ▸ le_sup_right
   have hTX₁ : D.T ≤ X₁ := hX₁def ▸ le_sup_left
   have hX₁M : X₁ ≤ D.M := hX₁def ▸ sup_le D.sylowM.le (hJ₁P₁.trans (hP₁X.trans h.X_le_M))
@@ -434,14 +436,14 @@ theorem u5_noncyclic {D : Data G} {p : ℕ}
     (hU3 : IsU3 (Bar2 (Opp 2 P)) 2) (hp5 : p = 5) :
     ∃ A : Subgroup G, A ≤ X₁ ∧ IsPGroup p A ∧ ¬ IsCyclic A ∧ p ∣ Nat.card X₁ := by
   classical
-  have hP₁X : P₁ ≤ X := hP₁ ▸ uc22p21c_barPreimage_le X P
+  have hP₁X : P₁ ≤ X := hP₁ ▸ s13_barPreimage_le X P
   have hbP : UC22.barImage X P₁ = P := hP₁ ▸
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_barPreimage X P
   have hN₀P₁ : CFSG.Open.pCoreOf 2 X ≤ P₁ :=
     hP₁ ▸ UC22.pCoreOf_le_barPreimage X P
   have hJ₁P₁ : J₁ ≤ P₁ := by
     rw [hJ₁]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+    exact s13_Thirteen2_pElementSubgroup_le 2 P₁
   have : Fact p.Prime := ⟨hp⟩
   have hbr5 : CFSG.pRank 5 ↥(⊤ : Subgroup (Bar2 (Opp 2 P))) =
       CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 (Opp 2 P))) :=
@@ -506,11 +508,11 @@ theorem u5_noncyclic {D : Data G} {p : ℕ}
   have hN₀J₁ : CFSG.Open.pCoreOf 2 X ≤ J₁ := by
     rw [hJ₁]
     exact CFSG.le_pElementSubgroup_of_isPGroup Nat.prime_two
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_isPGroup_pCoreOf X) hN₀P₁
+      (H13.I1277.pcore_isPGroup X) hN₀P₁
   have hker₂dvd : ¬ p ∣ Nat.card ψ₂.ker := by
     rw [hker₂]
     have hJ2' : IsPGroup 2 ((CFSG.Open.pCoreOf 2 X).subgroupOf J₁) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_isPGroup_pCoreOf X).of_equiv
+      (H13.I1277.pcore_isPGroup X).of_equiv
         (Subgroup.subgroupOfEquivOfLe hN₀J₁).symm
     exact CFSG.GroupTheory.not_dvd_card_of_isPGroup hJ2' hp hp2
   obtain ⟨E₁, hE₁el, hE₁map, hE₁card⟩ :=
@@ -653,10 +655,10 @@ theorem u4_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
   set X₁ : Subgroup G := D.T ⊔ J₁ with hX₁def
   set N : Subgroup G := UC22.barPreimage X (Sbar ⊔ Y₀) with hNdef
   set H : Subgroup G := D.T ⊔ N with hHdef
-  have hP₁X : P₁ ≤ X := uc22p21c_barPreimage_le X P
+  have hP₁X : P₁ ≤ X := s13_barPreimage_le X P
   have hbP : UC22.barImage X P₁ = P :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_barPreimage X P
-  have hNX : N ≤ X := uc22p21c_barPreimage_le X (Sbar ⊔ Y₀)
+  have hNX : N ≤ X := s13_barPreimage_le X (Sbar ⊔ Y₀)
   have hbN : UC22.barImage X N = Sbar ⊔ Y₀ :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_barImage_barPreimage X (Sbar ⊔ Y₀)
   have hY₀bN : Y₀ ≤ UC22.barImage X N := by
@@ -666,7 +668,7 @@ theorem u4_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
   have hN₀J₁ : CFSG.Open.pCoreOf 2 X ≤ J₁ := by
     rw [hJ₁def]
     exact CFSG.le_pElementSubgroup_of_isPGroup Nat.prime_two
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_isPGroup_pCoreOf X) hN₀P₁
+      (H13.I1277.pcore_isPGroup X) hN₀P₁
   have hN₀N : CFSG.Open.pCoreOf 2 X ≤ N := UC22.pCoreOf_le_barPreimage X (Sbar ⊔ Y₀)
   have hTP : D.T ≤ Subgroup.normalizer (P₁ : Set G) := by
     intro t ht
@@ -682,7 +684,7 @@ theorem u4_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
     hTX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) X)
   have hJ₁P₁ : J₁ ≤ P₁ := by
     rw [hJ₁def]
-    exact CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+    exact s13_Thirteen2_pElementSubgroup_le 2 P₁
   have hJX₁ : J₁ ≤ X₁ := hX₁def ▸ le_sup_right
   have hTX₁ : D.T ≤ X₁ := hX₁def ▸ le_sup_left
   have hX₁M : X₁ ≤ D.M := hX₁def ▸ sup_le D.sylowM.le (hJ₁P₁.trans (hP₁X.trans h.X_le_M))
@@ -723,16 +725,16 @@ theorem u4_X1_data {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}
     (IsPGroup.disjoint_of_ne 2 p (Ne.symm h.p_ne_two) Sbar Y₀
       hSbarSyl.isPGroup hY₀p).eq_bot
   have hcardSY : Nat.card ↥(Sbar ⊔ Y₀) = Nat.card Sbar * p := by
-    have h1 := CFSG.Quasithin.H13.Ch4.card_sup_mul_card_inf_of_le_normalizer
-      (L := Sbar) (X := Y₀) hY₀N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
+      (A := Sbar) (B := Y₀) hY₀N
     rw [hdisj, hY₀card] at h1
     simpa using h1
   have hcardN : Nat.card ↥N = p * Nat.card ↥(D.T ⊓ X) := by
     rw [hNdef, UC22.uc22p22u_card_barPreimage X (Sbar ⊔ Y₀), hcardSY, hcardTX]
     ring
   have hcardH : Nat.card ↥H = p * Nat.card ↥D.T := by
-    have h1 := CFSG.Quasithin.H13.Ch4.card_sup_mul_card_inf_of_le_normalizer
-      (L := N) (X := D.T) hTN
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
+      (A := N) (B := D.T) hTN
     rw [show N ⊓ D.T = D.T ⊓ X from by rw [inf_comm]; exact hTN_eq, hcardN] at h1
     have h2 : Nat.card ↥(D.T ⊔ N) * Nat.card ↥(D.T ⊓ X) =
         p * Nat.card ↥D.T * Nat.card ↥(D.T ⊓ X) := by
@@ -903,7 +905,7 @@ theorem u4_noncyclic {p : ℕ}
   have hkerp : ¬ p ∣ Nat.card (bar2RestrictMap hJNX).ker := by
     rw [hker]
     have h2 : IsPGroup 2 ((CFSG.Open.pCoreOf 2 X).subgroupOf (J₁ ⊔ N)) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_isPGroup_pCoreOf X).of_equiv
+      (H13.I1277.pcore_isPGroup X).of_equiv
         (Subgroup.subgroupOfEquivOfLe (le_sup_of_le_left hN₀J₁)).symm
     exact CFSG.GroupTheory.not_dvd_card_of_isPGroup h2 hp hp2
   have : Fact p.Prime := ⟨hp⟩
@@ -944,8 +946,8 @@ theorem r18_7b_U4
   obtain ⟨P, Y₀, P₁, J₁, X₁, N, H, hP₁, hJ₁, hX₁, hH, hNX, hY₀N, hF₁, hTX₁, hX₁M,
     hTH, hHM, hcardH, hp₁, hdvdH, hN₀J₁, -, -, -, -, ⟨E₀, hE₀le, hE₀el, hE₀card⟩⟩ :=
     u4_X1_data (D := D) h hK hKL2 hn hU4 hpq
-  have hP₁X : P₁ ≤ X := hP₁ ▸ uc22p21c_barPreimage_le X P
-  have hJ₁P₁ : J₁ ≤ P₁ := hJ₁ ▸ CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+  have hP₁X : P₁ ≤ X := hP₁ ▸ s13_barPreimage_le X P
+  have hJ₁P₁ : J₁ ≤ P₁ := hJ₁ ▸ s13_Thirteen2_pElementSubgroup_le 2 P₁
   have hT2 : IsPGroup 2 D.T :=
     (WeakClosure81.isSylowOf_two_iff_isSylowIn.mp D.sylowG).2.1
   have hFH : InFSq n H := u4_H_inFSq h.p_prime h.p_ne_two hn hTH hT2 hcardH

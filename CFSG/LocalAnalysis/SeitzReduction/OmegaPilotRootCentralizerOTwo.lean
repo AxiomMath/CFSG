@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
 import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -203,7 +204,7 @@ theorem rootLeviBar_normal_isPGroup_eq_bot_of (hi : IsHypCoord Q a a') (hj : IsH
     have := hN'norm (s : matrixProjectiveDerived (Q))
       (stabPairsBar_le_rootLeviBar hi hj s.2) x (mem_subgroupOf.mp hx)
     simpa using this)⟩
-  rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal hQS.1 hN''n.isSubnormal with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQS.1 hN''n.isSubnormal with htop | hcen
   · exfalso
     have h2S : IsPGroup 2 (stabPairsBar Q a a' b b') := fun s => by
       have hs : s ∈ N'' := htop ▸ mem_top s
@@ -245,13 +246,6 @@ end OTwo
 section Main
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-theorem exists_pair_ne_fin (hn : 3 ≤ n) (k : Fin n) : ∃ i j : Fin n, i ≠ j ∧ i ≠ k ∧ j ≠ k := by
-  by_cases h0 : k.val = 0
-  · refine ⟨⟨1, by omega⟩, ⟨2, by omega⟩, ?_, ?_, ?_⟩ <;> simp [Fin.ext_iff, h0]
-  · by_cases h1 : k.val = 1
-    · refine ⟨⟨0, by omega⟩, ⟨2, by omega⟩, ?_, ?_, ?_⟩ <;> simp [Fin.ext_iff, h1]
-    · refine ⟨⟨0, by omega⟩, ⟨1, by omega⟩, ?_, ?_, ?_⟩ <;> simp [Fin.ext_iff] <;> omega
 
 theorem centralizer_longRoot_decomp (hq : 4 ≤ Nat.card K) (hn : 5 ≤ n) (k : Fin n) :
     ∃ (z : matrixProjectiveDerived (coordinateQuadPlus n K))

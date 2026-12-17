@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx16
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx65
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx67
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem imgBar_conjugate {K : Subgroup G} (hKC : K ≤ Cz z) {x : G} (hxC : x �
   rw [mem_imgBar hKC']
   constructor
   · rintro ⟨k, hk, rfl⟩
-    have hk' : x * k * x⁻¹ ∈ K := mem_conjugate_iff.1 hk
+    have hk' : x * k * x⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hk
     refine ⟨piC z ⟨x * k * x⁻¹, hKC hk'⟩, piC_mem_imgBar hKC hk', ?_⟩
     have hX : (⟨k, hKC' hk⟩ : ↥(Cz z)) =
         (⟨x, hxC⟩ : ↥(Cz z))⁻¹ * ⟨x * k * x⁻¹, hKC hk'⟩ * ⟨x, hxC⟩ :=
@@ -35,7 +36,7 @@ theorem imgBar_conjugate {K : Subgroup G} (hKC : K ≤ Cz z) {x : G} (hxC : x �
   · rintro ⟨y', hy', rfl⟩
     obtain ⟨k, hk, rfl⟩ := (mem_imgBar hKC).1 hy'
     have hkc : x⁻¹ * k * x ∈ conjugate K x := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : x * (x⁻¹ * k * x) * x⁻¹ = k := by group
       rw [e]; exact hk
     refine ⟨x⁻¹ * k * x, hkc, ?_⟩
@@ -45,35 +46,6 @@ theorem imgBar_conjugate {K : Subgroup G} (hKC : K ≤ Cz z) {x : G} (hxC : x �
     rw [MulAut.conj_apply, hX]
     simp only [map_mul, map_inv, inv_inv]
 
-
-theorem mod8_of_two_val {r : ℕ} (hodd : Odd r) (hv : (r ^ 2 - 1).factorization 2 = 3) :
-    r % 8 = 3 ∨ r % 8 = 5 := by
-  have hr0 : 1 < r := by
-    rcases hodd with ⟨k, hk⟩
-    by_contra hcon
-    have : r = 1 := by omega
-    subst this
-    simp at hv
-  have hpos : r ^ 2 - 1 ≠ 0 := by
-    have : 4 ≤ r ^ 2 := by nlinarith
-    omega
-  have h8 : 2 ^ 3 ∣ r ^ 2 - 1 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hpos).2 (by omega)
-  have h16 : ¬ 2 ^ 4 ∣ r ^ 2 - 1 := by
-    rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hpos]; omega
-  have hsq : r ^ 2 % 16 = 9 := by
-    have h1 : r ^ 2 - 1 ≡ 0 [MOD 8] := (Nat.modEq_zero_iff_dvd).2 (by simpa using h8)
-    have h2 : ¬ (r ^ 2 - 1) % 16 = 0 := fun h => h16 (by
-      have := Nat.dvd_of_mod_eq_zero h
-      simpa using this)
-    have : 1 ≤ r ^ 2 := by nlinarith
-    unfold Nat.ModEq at h1
-    omega
-  have hmod : r % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  have : (r % 16) ^ 2 % 16 = 9 := by rw [← Nat.pow_mod]; exact hsq
-  have ho : r % 2 = 1 := by
-    rcases hodd with ⟨k, hk⟩; omega
-  interval_cases h : r % 16 <;> simp_all <;> omega
 
 
 namespace Fused8
@@ -125,7 +97,7 @@ theorem exists_data_F (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reci
   obtain ⟨x, hxS, hxn⟩ : ∃ x ∈ S, x ∉ S1 S K₁ := by
     by_contra hcon
     have hall : ∀ x ∈ S, x ∈ S1 S K₁ := fun x hx => by_contra fun hn => hcon ⟨x, hx, hn⟩
-    exact hSne (le_antisymm hall S1_le_S)
+    exact hSne (le_antisymm hall Cfg7.S1_le_S)
   obtain ⟨hK2, -⟩ := hf.swap_of_not_mem hII hxS hxn
   have hxC : x ∈ Cz z := (hf.m4 hII).S_syl.1 hxS
   have hK₁C : K₁ ≤ Cz z := (hf.m4 hII).K₁_le

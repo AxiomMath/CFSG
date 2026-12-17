@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.QuatSylow
 public import CFSG.Milestones.LR_Brauer_Suzuki_central_involution
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -24,7 +25,7 @@ theorem rankOne_sylow_dihedral {K : Type} [Group K] [Finite K] (hK : IsQuasisimp
       _ ≤ 2 ^ (r - 2) := pow_le_pow_right₀ (by norm_num) h1
   let c : QuaternionGroup m := QuaternionGroup.a (m : ZMod (2 * m))
   have hc_ord : orderOf c = 2 :=
-    orderOf_eq_prime (CFSG.Semidihedral.QuaternionAutomorphismLifting.centralHalf_sq m)
+    orderOf_eq_prime (centralHalf_sq m)
       (CFSG.Semidihedral.QuaternionAutomorphismLifting.centralHalf_ne_one m (by omega))
   let t₀ : ↥(T : Subgroup K) := eT.symm c
   have ht₀_ord : orderOf t₀ = 2 := by
@@ -37,7 +38,7 @@ theorem rankOne_sylow_dihedral {K : Type} [Group K] [Finite K] (hK : IsQuasisimp
     rw [Subgroup.orderOf_coe]
     exact ht₀_ord
   have ht_mem : t ∈ (T : Subgroup K) := t₀.2
-  have hbs := CFSG.Milestones.brauer_suzuki_central_involution r hr3 T ⟨eT⟩ t ht_mem ht_ord
+  have hbs := Adapters.brauer_suzuki r hr3 T ⟨eT⟩ t ht_mem ht_ord
   let eO : K ⧸ oddCore K ≃* K :=
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   have hesymm : eO.symm t = QuotientGroup.mk t := by
@@ -70,7 +71,7 @@ theorem rankOne_sylow_dihedral {K : Type} [Group K] [Finite K] (hK : IsQuasisimp
     infer_instance
   have hZK_pgroup : IsPGroup 2 ZK := by
     have hO2 : pPrimeCore 2 K = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two K]; exact hO
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two K]; exact hO
     exact CFSG.ComponentClassification.Sol78.center_isPGroup_two hO2
   have hZK_le_T : ZK ≤ (T : Subgroup K) := IsPGroup.le_sylow_of_normal hZK_pgroup T
   have ht₀_mem : t₀ ∈ ZK.subgroupOf (T : Subgroup K) := by

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Chain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ChainMain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63ArrowAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +35,7 @@ theorem sec64_arrow_alt [Finite G] (hF : Asc82AutFacts) (hHyp : Asc82Hyp62 G) {x
     · exact Or.inr (Or.inl ⟨hYq, h⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨hYq, h⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨hYq, h⟩))
-  have hxN : x ∈ normalizer (Y : Set G) := sec63_mem_normalizer_of_comm hcomm
+  have hxN : x ∈ normalizer (Y : Set G) := z_mem_normalizer_of_comm hcomm
   have hXin : IsComponentIn X (Y ⊓ centralizer ({x} : Set G)) :=
     hXc.mono (le_inf hXY hXc.le) inf_le_right
   have hH : IsOm6P Y → Hyp62At Y := fun hP => hHyp Y ⟨y, hy, hYc⟩ hP.2
@@ -41,16 +44,6 @@ theorem sec64_arrow_alt [Finite G] (hF : Asc82AutFacts) (hHyp : Asc82Hyp62 G) {x
   · exact Or.inr (Or.inl ⟨h.1, h.2.1.2, h.2.2⟩)
   · exact Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1.2, h.2.2⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨h.1, h.2.1.2, h.2.2⟩))
-
-private theorem sec64_cyclic_comm {U : Subgroup G} (hU : IsCyclic ↥U) {a b : G} (ha : a ∈ U)
-    (hb : b ∈ U) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hU.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h : (⟨a, ha⟩ : ↥U) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-    rw [← hi, ← hj]
-    exact zpow_mul_comm g i j
-  exact congrArg Subtype.val h
 
 theorem sec64_isCyclic_U [Finite G] (h33 : Asc82Lemma33) {t : G} {L : Subgroup G}
     (hS : Sec3SettingLB G t L) {y : G} {Y T : Subgroup G}
@@ -68,7 +61,7 @@ theorem sec64_isCyclic_U [Finite G] (h33 : Asc82Lemma33) {t : G} {L : Subgroup G
     ext r
     simp only [Subgroup.mem_inf]
     refine ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, ?_⟩, h.2⟩⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (sec64_cyclic_comm hUcyc hyU h).symm
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isCyclic hUcyc hyU h).symm
   rw [hUeq]
   exact hUcyc
 
@@ -99,7 +92,7 @@ theorem sec64_datum [Finite G] (h63 : Asc82Lemma63) (hsh : Asc82Shapes) (hP : As
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subgroup.mem_centralizer_iff.mp hxc a ha
-      have hbot := commutator_zpowers_eq_bot_of_le_centralizer hYx
+      have hbot := commutator_zpowers_eq_bot_of_le hYx
       rw [hcomm] at hbot
       exact hYcomp.ne_bot hbot
     have hshape : IsL29 X ∨ IsL3Eps3 X ∨ IsOmega5 X := by
@@ -138,7 +131,7 @@ theorem sec64_datum [Finite G] (h63 : Asc82Lemma63) (hsh : Asc82Shapes) (hP : As
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subgroup.mem_centralizer_iff.mp hxc a ha
-      have hbot := commutator_zpowers_eq_bot_of_le_centralizer hYx
+      have hbot := commutator_zpowers_eq_bot_of_le hYx
       rw [hcomm] at hbot
       exact hYcomp.ne_bot hbot
     refine Or.inr ⟨x, y, Y, hx, hy, hxy, hxCX, hYcomp, hXZle.trans hZYle, hxNY, hYC, hYF,

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLangWSLGamma
 import CFSG.CharacterTheory.SteinbergBYFieldFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -22,8 +24,8 @@ theorem step_pinnedX_of_charTwo_of_frobRootMap
   obtain ⟨ε₁, hε₁, h₁⟩ := hπ γ hγ
   have hπγ : IsRoot τ (π γ) := (hπroot γ).2 hγ
   obtain ⟨ε₂, hε₂, h₂⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hπγ
-  have e₁ := eq_one_of_mul_self_eq_one_of_charTwo hε₁
-  have e₂ := eq_one_of_mul_self_eq_one_of_charTwo hε₂
+  have e₁ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₁
+  have e₂ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₂
   have hs : ∀ c, D.step (pinnedX τ L γ c) = pinnedX τ L (w • π γ) (Fr c) := fun c => by
     have h0 : D.step (pinnedX τ L γ c) = D.n * D.Φ (pinnedX τ L γ c) * D.n⁻¹ := by
       simp [LangDatum.step, MulAut.conj_apply]
@@ -71,7 +73,7 @@ theorem exists_rootSL2_sym3_mem_Γ
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hρα : S.ρ α = α ∨ S.ρ α = -α) :
     ∃ A : SL2 L, rootSL2 τ L α A ∈ S.Γ ∧ A * A = 1 ∧ (WSL * A) ^ 3 = 1 ∧ WSL * A ≠ 1 := by
   have hq' : S.D.q = 2 ^ 1 := hq.trans (pow_one 2).symm
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq'
+  have : CharP L 2 := orbitTwo_charP_two S hq'
   have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
   suffices H : ∃ A : SL2 L, S.D.step (rootSL2 τ L α A) = rootSL2 τ L α A ∧ A * A = 1 ∧
       (WSL * A) ^ 3 = 1 ∧ WSL * A ≠ 1 by
@@ -137,3 +139,37 @@ theorem exists_rootSL2_sym3_mem_Γ
         exact one_ne_zero (by linear_combination hω : (1 : L) = 0)
 
 end CFSG.StandardType.LangRat
+
+end
+
+namespace CFSG.StandardType.E6Two
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.RankThree.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+open scoped MatrixGroups commutatorElement
+
+public theorem step_rootSL2_of_charTwo
+    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
+    (S : LangSetup τ L p₀) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (Fr : L →+* L)
+    (hFr : ∀ c, Fr c = c ^ S.D.q) (X : SL(2, L)) :
+    S.D.step (rootSL2 τ L α X) =
+      rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr X) := by
+  have h : S.D.step.comp (rootSL2 τ L α) =
+      (rootSL2 τ L (S.ρ α)).comp (Matrix.SpecialLinearGroup.map Fr) :=
+    MonoidHom.eq_of_eqOn_dense sl2_closure_upper_lower fun g hg => by
+      rcases hg with ⟨c, rfl⟩ | ⟨c, rfl⟩
+      · change S.D.step (rootSL2 τ L α (uSL c)) =
+          rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr (uSL c))
+        rw [rootSL2_uSL_of_charTwo hα, LangRat.step_pinnedX_of_charTwo S hα, map_uSL,
+          rootSL2_uSL_of_charTwo ((S.frob.isRoot_iff α).2 hα), hFr]
+      · change S.D.step (rootSL2 τ L α (vSL c)) =
+          rootSL2 τ L (S.ρ α) (Matrix.SpecialLinearGroup.map Fr (vSL c))
+        rw [rootSL2_vSL_of_charTwo hα, LangRat.step_pinnedX_of_charTwo S (IsRoot.neg hα),
+          S.frob.neg_eq, map_vSL, rootSL2_vSL_of_charTwo ((S.frob.isRoot_iff α).2 hα), hFr]
+  exact DFunLike.congr_fun h X
+
+end CFSG.StandardType.E6Two

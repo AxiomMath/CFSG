@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -100,8 +102,8 @@ theorem derivedSeries_le_component (hSch : UCK.KSch) {K : Subgroup m.Hbar}
     simp only [MonoidHom.coe_comp, Function.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq]
     have : (Subgroup.inclusion (le_sup_right : C ≤ J) ⟨c, hcC⟩)⁻¹ * x =
-        ⟨c⁻¹ * k * c, J.mul_mem (J.mul_mem (J.inv_mem (mem_sup_right hcC)) (mem_sup_left hk))
-          (mem_sup_right hcC)⟩ := by
+        ⟨c⁻¹ * k * c, J.mul_mem (J.mul_mem (J.inv_mem (Subgroup.mem_sup_right hcC)) (Subgroup.mem_sup_left hk))
+          (Subgroup.mem_sup_right hcC)⟩ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
       rw [← hx]
@@ -110,7 +112,7 @@ theorem derivedSeries_le_component (hSch : UCK.KSch) {K : Subgroup m.Hbar}
     show c⁻¹ * k * c ∈ K
     exact hKn.conj_mem' k hk c
   have : Group.IsSolvable (↥J ⧸ K.subgroupOf J) := Group.isSolvable_of_surjective hsurj
-  have hψ := N588.eq_one_of_perfect_of_isSolvable (N588.commutator_eq_top_of_perfect hDperf)
+  have hψ := k328dax_hom_trivial (commutator_top_of_perfect hDperf)
     ((QuotientGroup.mk' (K.subgroupOf J)).comp (Subgroup.inclusion hDKC))
   intro ℓ hℓ
   have h1 := congrArg (fun f => f ⟨ℓ, hℓ⟩) hψ
@@ -125,7 +127,7 @@ theorem bar_L_eq (hSch : UCK.KSch) {K : Subgroup m.Hbar} (hK : IsComponentOf K �
   have hD := m.derivedSeries_le_component hKM hK3 h69 hSch hK
   have hLK : m.bar m.L ≤ K :=
     ((m.bar_mono m.L_le_inftyOf).trans m.bar_inftyOf.le).trans hD
-  have hKperf : ⁅K, K⁆ = K := N588.commutator_self_eq_of_perfect hK.2.2.2.1
+  have hKperf : ⁅K, K⁆ = K := commutator_self_eq_of_perfect hK.2.2.2.1
   have hKD : K ≤ m.bar (inftyOf m.H) := by
     rw [m.bar_inftyOf]
     exact m.le_derivedSeries_of_perfect hKperf _

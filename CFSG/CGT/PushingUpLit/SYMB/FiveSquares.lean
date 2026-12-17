@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveStruct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,20 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.QuasithinUnique CFSG.RankT
   CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS CFSG.CGT.PushingUpLit.BHS6
   CFSG.CGT.PushingUpLit.BHS7
 open scoped commutatorElement Pointwise
-
-theorem A5_invol_conj : ∀ σ₀ σ : alternatingGroup (Fin 5), σ₀ ^ 2 = 1 → σ₀ ≠ 1 → σ ^ 2 = 1 →
-    σ ≠ 1 → ∃ τ : alternatingGroup (Fin 5), τ * σ₀ * τ⁻¹ = σ := by
-  decide +kernel
-
-theorem mk_comm_of_commutator_mem {H : Type*} [Group H] {N : Subgroup H} [N.Normal] {a b : H}
-    (h : ⁅a, b⁆ ∈ N) :
-    (QuotientGroup.mk a : H ⧸ N) * QuotientGroup.mk b = QuotientGroup.mk b * QuotientGroup.mk a := by
-  have h1 : ⁅(QuotientGroup.mk a : H ⧸ N), QuotientGroup.mk b⁆ = (1 : H ⧸ N) := by
-    have h2 := map_commutatorElement (QuotientGroup.mk' N) a b
-    have h3 : (QuotientGroup.mk' N) ⁅a, b⁆ = 1 := (QuotientGroup.eq_one_iff _).2 h
-    rw [h3] at h2
-    exact h2.symm
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T V : Subgroup Γ}
   {φ : ↥G →* Equiv.Perm (Fin 5)} {ψ : ↥V →* ↥(G6.coreMod 5)} {T' : Set (Equiv.Perm (Fin 5))}
@@ -62,7 +50,7 @@ theorem exists_sq_gen (h : FiveCase S E) :
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have hqcomm : ∀ a b : ↥E, ⁅(a : Γ), (b : Γ)⁆ ∈ N₁ → q a * q b = q b * q a := by
     intro a b hab
-    exact mk_comm_of_commutator_mem (a := a) (b := b) (by rw [Subgroup.mem_subgroupOf]; exact hab)
+    exact commute_mk_of_comm_mem (a := a) (b := b) (by rw [Subgroup.mem_subgroupOf]; exact hab)
   let E₀ : ↥E := ⟨e₀, he₀⟩
   let E1 : ↥E := ⟨e, he⟩
   obtain ⟨τ, hτ⟩ := A5_invol_conj ⟨φ ⟨e₀, h.join.le he₀⟩, h.join.map_mem_alt he₀⟩

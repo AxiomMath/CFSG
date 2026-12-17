@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.RonanE114D4LowHex
 public import CFSG.Quasithin.Background.RonanE114D4LowBT
 public import CFSG.Quasithin.Background.RonanE114D4LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,41 +17,6 @@ open CFSG.GH74.BNPair CFSG.Quasithin CFSG.Quasithin.H13.F431.BN CFSG.Open
 variable {X : Type} [Group X] [Finite X] {K : Type} [Field K] [CharP K 2] {σ : K →+* K}
   {hσ : ∀ c, σ (σ (σ c)) = c} {D : RankTwoSystem X 6} {ψ : ∀ i : Fin 6, d43Par σ i → X}
   (hU : CFSG.QuasithinUnique.IsSylowTwoOf D.U ⊤) (hψ : D4Coords D hσ ψ) (hσ1 : ∃ c : K, σ c ≠ c)
-
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj {H : Subgroup X} {x : X}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [← h]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨g', hg', he⟩ := hg
-    have : g' = g := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-      exact mul_left_cancel (mul_right_cancel he)
-    rw [← this]
-    exact hg'
-
-omit [Finite X] in
-theorem le_normalizer_map_of_normal (H : Subgroup X) (N : Subgroup ↥H) [hN : N.Normal] :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup X) : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨⟨x, hx⟩ * r * ⟨x, hx⟩⁻¹, hN.conj_mem r hr _, by simp⟩
-  · rintro ⟨r, hr, hrz⟩
-    refine ⟨⟨x, hx⟩⁻¹ * r * ⟨x, hx⟩, ?_, ?_⟩
-    · have := hN.conj_mem r hr ⟨x, hx⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hrz ⊢
-      rw [hrz]
-      group
 
 theorem isSolvable_map_solvableRadical (H : Subgroup X) :
     Group.IsSolvable ↥((CFSG.solvableRadical ↥H).map H.subtype) := by
@@ -97,7 +64,7 @@ theorem fix_line (hBT : Holds X 2) (Φ : Subgroup (MulAut X)) (K₁ : Subgroup X
   have hK₁y : K₁ ≤ stab D y := by
     intro x hx
     rw [← normalizer_stab D hU y]
-    exact mem_normalizer_of_map_conj (hyΦ _ (hK₁Φ x hx))
+    exact mem_normalizer_of_map_conj_eq_self (hyΦ _ (hK₁Φ x hx))
   have hK₁N : K₁ ≤ Subgroup.normalizer (stab D y : Set X) :=
     hK₁y.trans Subgroup.le_normalizer
   have hK₁rad : K₁ ≤ Subgroup.normalizer (rad D y : Set X) :=
@@ -211,7 +178,7 @@ theorem fix_line (hBT : Holds X 2) (Φ : Subgroup (MulAut X)) (K₁ : Subgroup X
     have hRJ : K₁ ⊓ stab D y ≤ Subgroup.normalizer (R : Set X) := by
       intro x hx
       obtain ⟨hxK, hxy⟩ := Subgroup.mem_inf.1 hx
-      have h1 := le_normalizer_map_of_normal K₁ (CFSG.solvableRadical ↥K₁) hxK
+      have h1 := uc22s218_le_normalizer_map_subtype K₁ (CFSG.solvableRadical ↥K₁) hxK
       have h2 := Subgroup.le_normalizer hxy
       rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
       intro z

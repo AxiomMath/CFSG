@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.MonsterB.BfsReplaySound
 public import CFSG.Certificates.Kernel.MonsterB.ArrBfsSound
 public import CFSG.Certificates.Kernel.RankThree.F2Perm
 import CFSG.Certificates.Kernel.Misc.PermClosSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -49,9 +50,11 @@ theorem treeArr_pos {i : Nat} (h : 0 < i ∧ P i < i) :
 
 theorem size_treeArr (i : Nat) : (treeArr n gs P Lb i).size = n := by
   rw [treeArr]
-  split
-  · simp [compA]
-  · simp [idA]
+  by_cases h : 0 < i ∧ P i < i
+  · simp only [h, and_self, dite_true]
+    simp [compA]
+  · simp only [h, dite_false]
+    simp [idA]
 
 @[expose] def TreeOK (ng N : Nat) (P Lb : Nat → Nat) : Prop :=
   ∀ i < N, 0 < i → P i < i ∧ Lb i < ng
@@ -64,11 +67,6 @@ theorem treeOK_of {ng N : Nat} {P Lb : Nat → Nat}
   rw [bAnd_iff, Nat.blt_eq, Nat.blt_eq] at h1
   exact h1
 
-theorem beq_zero_false {i : Nat} (hi : 0 < i) : Nat.beq i 0 = false :=
-  Bool.eq_false_iff.2 fun h => by
-    have := Nat.eq_of_beq_eq_true h
-    omega
-
 theorem trV_zero (x : Nat) : trV g P Lb 0 0 x = x := rfl
 
 theorem trV_succ_zero (f x : Nat) : trV g P Lb (f + 1) 0 x = x := rfl
@@ -76,7 +74,7 @@ theorem trV_succ_zero (f x : Nat) : trV g P Lb (f + 1) 0 x = x := rfl
 theorem trV_succ_pos {f i : Nat} (hi : 0 < i) (x : Nat) :
     trV g P Lb (f + 1) i x = g (Lb i) (trV g P Lb f (P i) x) := by
   change Bool.rec (motive := fun _ => Nat) (g (Lb i) (trV g P Lb f (P i) x)) x (Nat.beq i 0) = _
-  rw [beq_zero_false hi]
+  rw [tree_ne hi]
 
 theorem repF_trV (ht : TreeOK ng N P Lb) (hg : ∀ k < ng, RepF n (g k) (gp k)) :
     ∀ f i, i ≤ f → i < N → RepF n (trV g P Lb f i) (treePerm gp P Lb i) := by
@@ -140,16 +138,9 @@ theorem trQ_spec {H K : Subgroup (Equiv.Perm (Fin n))} {q : Nat → Nat} (ht : T
       have e : trQ q P Lb (f + 1) i = (q (Lb i) + trQ q P Lb f (P i)) % 2 := by
         change Bool.rec (motive := fun _ => Nat) ((q (Lb i) + trQ q P Lb f (P i)) % 2) 0
           (Nat.beq i 0) = _
-        rw [beq_zero_false h0]
+        rw [tree_ne h0]
       rw [treePerm_pos ⟨h0, hp⟩, e, hmul _ (hgH _ hl) _ h1, hq _ hl, h2]
       refine ⟨H.mul_mem (hgH _ hl) h1, par_iff (hq2 _ hl) h3, Nat.mod_lt _ (by norm_num)⟩
-
-theorem arr_eq_of_rep {t u : Array Nat} {x : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hxt : Rep n t x) (hxu : Rep n u x) : t = u := by
-  apply Array.ext (by rw [ht, hu])
-  intro i h1 h2
-  have hi : i < n := by rwa [ht] at h1
-  rw [← getElem!_pos t i h1, ← getElem!_pos u i h2, hxt ⟨i, hi⟩, hxu ⟨i, hi⟩]
 
 theorem edges_of_edgeAtK {H K : Subgroup (Equiv.Perm (Fin n))} {q : Nat → Nat}
     {E : Nat → Nat → Nat} {bs : List Nat} (ht : TreeOK ng N P Lb)
@@ -178,7 +169,7 @@ theorem edges_of_edgeAtK {H K : Subgroup (Equiv.Perm (Fin n))} {q : Nat → Nat}
     · have e := (eqOnL_iff _ _ _).1 heq b hb
       rw [← hR1 b (hbs b hb), e, Equiv.Perm.mul_apply, hR2 b (hbs b hb)]
       exact (hg k hk) _ (treePerm gp P Lb i _).2
-  refine ⟨hlt, arr_eq_of_rep (x := treePerm gp P Lb (E i k)) (size_treeArr _) (by simp [compA])
+  refine ⟨hlt, Monster.B.Mathieu.eq_of_rep_of_size (g := treePerm gp P Lb (E i k)) (size_treeArr _) (by simp [compA])
     ?_ ?_⟩
   · exact rep_treeArr ht hgs _ hlt
   · rw [hperm]

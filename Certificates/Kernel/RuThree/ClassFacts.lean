@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public meta import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Shared.Mathlib.Data.Finset.Card_2
 
 public section
 
@@ -38,21 +39,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu CFSG.Mo
 open CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Certificates.Native CFSG.EvenSporadicStandard.RuStd.S2
 open CFSG.HardMathSupport.Solomon.Coordinator
-
-theorem card_filter_range (p : ℕ → Bool) :
-    ∀ m, ((Finset.range m).filter fun j => p j = true).card = (List.range m).countP p
-  | 0 => by simp
-  | m + 1 => by
-    have hr : Finset.range (m + 1) = insert m (Finset.range m) := by
-      ext x
-      simp only [Finset.mem_range, Finset.mem_insert]
-      omega
-    rw [hr, Finset.filter_insert, List.range_succ, List.countP_append, ← card_filter_range p m]
-    by_cases hp : p m = true
-    · rw [ite_eq_left hp, Finset.card_insert_of_notMem (by simp)]
-      simp [hp]
-    · rw [ite_eq_right hp]
-      simp [hp]
 
 
 theorem repF_cv {i : ℕ} (hi : i < 2160) : RepF 4060 (cv i) (treePerm gpC C0.P C0.L i) :=
@@ -84,7 +70,7 @@ theorem countK_eq {i : ℕ} (hi : i < 2160) : countK i = ((Finset.range 2160).fi
     treePerm gpC C0.P C0.L j * treePerm gpC C0.P C0.L i =
       treePerm gpC C0.P C0.L i * treePerm gpC C0.P C0.L j).card := by
   unfold countK
-  rw [← card_filter_range]
+  rw [← CFSG.SmithL6.K.card_filter_range]
   congr 1
   apply Finset.filter_congr
   intro j hj

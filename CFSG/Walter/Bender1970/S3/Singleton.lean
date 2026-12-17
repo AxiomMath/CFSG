@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S1.Burnside
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -161,7 +162,7 @@ theorem BenderCounterexample.exists_benderM_ne_singleton (hG : BenderCounterexam
     have h1 := benderM_conj_eq_singleton (h * n⁻¹) (hcon _ hnR hs₂)
     have he : h * n⁻¹ * (n * (h⁻¹ * s * h) * n⁻¹) * (h * n⁻¹)⁻¹ = s := by group
     rw [he] at h1
-    rw [h1, map_conj_eq_self_of_mem (H.mul_mem hh (H.inv_mem (hN hn)))]
+    rw [h1, ggRCS_map_conj_eq_of_mem (H.mul_mem hh (H.inv_mem (hN hn)))]
   obtain ⟨t, htT, ht⟩ : ∃ t ∈ (T : Subgroup G), orderOf t = 2 := by
     obtain ⟨E, hET, hE, hcard⟩ := exists_pRank one_lt_two (T : Subgroup G)
     have h2 : 2 ∣ Nat.card E := by

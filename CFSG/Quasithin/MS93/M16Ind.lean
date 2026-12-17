@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.M16Pt
 public import CFSG.Quasithin.MS93.M16Burn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,23 +25,12 @@ theorem mulVec_e0_of_mem_ptStab {g : SL3 F} (hg : g ∈ (ptStab : Subgroup (SL3 
   funext k
   fin_cases k <;> simp [hg.1, hg.2]
 
-theorem conj_mulVec (g h : SL3 F) (v : Fin 3 → F) :
-    ((g * h * g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ (((h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
-        (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)) := by
-  rw [coe_mul_mulVec, coe_mul_mulVec]
-
-theorem mul_inv_mulVec (g : SL3 F) (v : Fin 3 → F) :
-    ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) =
-      v := by
-  rw [← coe_mul_mulVec, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
 theorem conj_rootElt02 {g : SL3 F} (hp : g ∈ (ptStab : Subgroup (SL3 F)))
     (hl : g ∈ (lnStab : Subgroup (SL3 F))) (c : F) :
     g * rootElt 0 2 c * g⁻¹ = rootElt 0 2 (((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) 0 0 *
       ((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) 2 2 * c) := by
   refine sl3_ext fun v => ?_
-  rw [conj_mulVec, rootElt02_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul, mul_inv_mulVec,
+  rw [S46.I467.mulVec_conj_SL3, rootElt02_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul, mulVec_mulVec_inv,
     mulVec_e0_of_mem_ptStab hp, mulVec_apply2_of_mem_lnStab (inv_mem hl), rootElt02_mulVec,
     smul_smul]
   congr 2
@@ -62,7 +52,7 @@ theorem conj_mem_qLn {m : SL3 F} (hm : m ∈ (lnStab : Subgroup (SL3 F))) {u : S
   have h21 : M 2 1 = 0 := hm.2
   refine mem_qLn_iff.mpr ⟨e * (M 0 0 * a + M 0 1 * b), e * (M 1 0 * a + M 1 1 * b),
     (sl3_ext fun v => ?_).symm⟩
-  rw [conj_mulVec, qLn_elt_mulVec', Matrix.mulVec_add, Matrix.mulVec_smul, mul_inv_mulVec,
+  rw [S46.I467.mulVec_conj_SL3, qLn_elt_mulVec', Matrix.mulVec_add, Matrix.mulVec_smul, mulVec_mulVec_inv,
     mulVec_apply2_of_mem_lnStab (inv_mem hm), qLn_elt_mulVec']
   funext k
   fin_cases k <;>
@@ -119,21 +109,6 @@ theorem rho_mem_commOnU (h𝒲 : ∀ g ∈ (lnStab : Subgroup (SL3 F)), ∀ v �
     ρ g r ∈ G6.commOn ((qLn : Subgroup (SL3 F)).map ρ) 𝒲 := by
   rw [← map_commOnU_eq h𝒲 hl]
   exact rho_mem_map_rho g hr
-
-theorem card_mul_relIndex' {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.card_mul_index _
-
-theorem card_sup_mul_card_inf {G : Type*} [CommGroup G] (H K : Subgroup G) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 : Nat.card K * K.relIndex (H ⊔ K) = Nat.card ↥(H ⊔ K) :=
-    card_mul_relIndex' le_sup_right
-  have h2 : Nat.card ↥(H ⊓ K) * (H ⊓ K).relIndex H = Nat.card H :=
-    card_mul_relIndex' inf_le_left
-  rw [Subgroup.relIndex_sup_right, ← Subgroup.inf_relIndex_left] at h1
-  rw [← h1, ← h2]
-  ring
 
 theorem card_spread_le [Finite V] {ι : Type*} [Fintype ι]
     (C J : Subgroup V) (S : ι → Subgroup V) (hJC : J ≤ C)
@@ -263,7 +238,7 @@ theorem commOnU_eq (h𝒲 : ∀ g ∈ (lnStab : Subgroup (SL3 F)), ∀ v ∈ �
   have he : ρ (rootElt 0 2 a * rootElt 1 2 b) w * w⁻¹ =
       (ρ (rootElt 0 2 a) (ρ (rootElt 1 2 b) w) * (ρ (rootElt 1 2 b) w)⁻¹) *
         (ρ (rootElt 1 2 b) w * w⁻¹) := by
-    rw [rho_mul]
+    rw [ML3.rho_mul_apply]
     group
   change ρ (rootElt 0 2 a * rootElt 1 2 b) w * w⁻¹ ∈ _
   rw [he]
@@ -314,7 +289,7 @@ theorem qLn_fix_commOnU [Finite F] [Finite V]
   obtain ⟨r', hr', rfl⟩ := Subgroup.mem_map.mp hr₂
   obtain ⟨a, b, rfl⟩ := mem_qLn_iff.mp hu
   change ρ (rootElt 0 2 a * rootElt 1 2 b) (r₁ * ρ p01 r') = r₁ * ρ p01 r'
-  rw [map_mul, rho_mul, rho_mul, rootElt_fix_R h𝒲 hR (by decide) b hr₁,
+  rw [map_mul, ML3.rho_mul_apply, ML3.rho_mul_apply, rootElt_fix_R h𝒲 hR (by decide) b hr₁,
     rootElt_fix_R h𝒲 hR (by decide) a hr₁]
   have h1 : rootElt 1 2 b = p01 * rootElt 0 2 b * p01⁻¹ := by
     rw [p01_conj]; rfl

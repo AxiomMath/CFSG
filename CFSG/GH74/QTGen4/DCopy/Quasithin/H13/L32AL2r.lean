@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2q
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -32,8 +33,8 @@ theorem L2Red.inf_centralizer_qh_F4 (hD36 : D36) (hD37 : D37)
     le_normalizer_pCoreOf 2 _
   have hN : A6.g1 T V ≤ Subgroup.normalizer ((conjClosure V (A6.g1 T V) ⊓
       Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_of_forall_conj
-      (R := conjClosure V (A6.g1 T V) ⊓ Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G))
+    fun g hg => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm
+      (L := conjClosure V (A6.g1 T V) ⊓ Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G))
       (fun k hk x hx => Subgroup.mem_inf.mpr ⟨
       (Subgroup.mem_normalizer_iff.mp (hUN hk) x).mp hx.1,
       Subgroup.mem_centralizer_iff.mpr fun q hq => by

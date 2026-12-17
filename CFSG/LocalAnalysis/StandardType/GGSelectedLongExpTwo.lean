@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSelectedSiegelPair
 public import CFSG.LocalAnalysis.StandardType.GGSelectedTwistedE6Scalar
 import CFSG.LieType.Steinberg.TwistedE6.Generation
 import CFSG.ClassicalInvolution.ModelFacts.Families
+import CFSG.Shared.LocalAnalysis.StandardType.GGInterfaceDefs
 
 public section
 
@@ -46,7 +47,7 @@ theorem ggRootSub_exponent_two_of_longModel
     ∀ β ∈ D.roots, GGLongRoot D β → ∀ u : U,
       (∀ a ∈ ggRootSub D ψ β u, a * a = 1) ∧ (∀ a ∈ ggRootSub D ψ (-β) u, a * a = 1) := by
   intro β _ hl u
-  have hβ := SiegelPair.isLongestRoot_of_ggLongRoot hirr hdiv hl
+  have hβ := RCKRP.rckTw_isLongestRoot_of_longRoot hirr hdiv hl
   exact ⟨mul_self_eq_one_of_mem_ggRootSub_of_longModel hct hirr hdiv hα model ψ hβ u,
     mul_self_eq_one_of_mem_ggRootSub_of_longModel hct hirr hdiv hα model ψ (IsLongest.neg hβ) u⟩
 
@@ -72,7 +73,7 @@ theorem ggRootSub_exponent_two_twistedE6 {G : Type} [Group G] {f : ℕ} (hf : 1 
   obtain ⟨model, -⟩ :=
     CFSG.ClassicalInvolution.Phan.PhanE.exists_selectedSL2Model_twistedE6_fixed hf
       (1 : Fin (CFSG.Blueprint.Chevalley.Tag.rank .E6)) (by decide +kernel)
-  have hα := SiegelPair.isLongestRoot_of_ggLongRoot hirr rfl
+  have hα := RCKRP.rckTw_isLongestRoot_of_longRoot hirr rfl
     (CFSG.ClassicalInvolution.Phan.PhanE.twistedE6_fixed_simple_long (f := f)
       (1 : Fin (CFSG.Blueprint.Chevalley.Tag.rank .E6)) (by decide +kernel))
   exact ggRootSub_exponent_two_of_longModel hct hirr rfl hα model ψ

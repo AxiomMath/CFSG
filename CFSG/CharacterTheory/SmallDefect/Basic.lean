@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Blocks.IrreducibleCharacterBasis
 public import CFSG.CharacterTheory.Blocks.RepresentationDecomposition
 public import CFSG.CharacterTheory.Blocks.VirtualCharacterRing
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,13 +12,6 @@ open scoped BigOperators Classical
 namespace CFSG.SmallDefect
 
 open CFSG.BlockSectionOrthogonality.Helpers
-
-theorem card_conjClass_mul_card_centralizer {G : Type} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier * Nat.card (Subgroup.centralizer ({x} : Set G)) =
-      Nat.card G := by
-  rw [← ConjAct.orbit_eq_carrier_conjClasses, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
 
 variable {G : Type} [Group G] [Fintype G]
 
@@ -78,7 +72,7 @@ theorem sum_irr_mul_conj (x y : G) :
   simp only [Pi.smul_apply, smul_eq_mul] at hexp
   rw [Finset.sum_congr rfl fun χ hχ => by rw [hcoef χ hχ]] at hexp
   have hcardC : (Nat.card (ConjClasses.mk y).carrier : ℂ) ≠ 0 := by
-    have := card_conjClass_mul_card_centralizer y
+    have := card_conjClass_carrier_mul_card_centralizer y
     have hpos : 0 < Nat.card (ConjClasses.mk y).carrier := by
       rcases Nat.eq_zero_or_pos (Nat.card (ConjClasses.mk y).carrier) with h | h
       · rw [h, zero_mul] at this
@@ -87,7 +81,7 @@ theorem sum_irr_mul_conj (x y : G) :
     exact_mod_cast hpos.ne'
   have hrel : (Nat.card (Subgroup.centralizer ({y} : Set G)) : ℂ) *
       ((Nat.card (ConjClasses.mk y).carrier : ℂ) / Nat.card G) = 1 := by
-    have h := card_conjClass_mul_card_centralizer y
+    have h := card_conjClass_carrier_mul_card_centralizer y
     have hG : (Nat.card G : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
     rw [← h]
     push_cast
@@ -123,54 +117,6 @@ theorem blocksInnerProduct_comm_of_real {f g : G → ℂ} (hf : ∀ x, starRingE
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [hf, hg, mul_comm]
 
-theorem blocksInnerProduct_add_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f + g) h = BlocksInnerProduct f h + BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  simp only [Pi.add_apply, add_mul]
-
-theorem blocksInnerProduct_sub_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  simp only [Pi.sub_apply, sub_mul]
-
-theorem blocksInnerProduct_smul_left (c : ℂ) (f h : G → ℂ) :
-    BlocksInnerProduct (c • f) h = c * BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
-
-theorem blocksInnerProduct_add_right (f g h : G → ℂ) :
-    BlocksInnerProduct f (g + h) = BlocksInnerProduct f g + BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  simp only [Pi.add_apply, map_add, mul_add]
-
-theorem blocksInnerProduct_sub_right (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  simp only [Pi.sub_apply, map_sub, mul_sub]
-
-theorem blocksInnerProduct_smul_right (c : ℂ) (f h : G → ℂ) :
-    BlocksInnerProduct f (c • h) = starRingEnd ℂ c * BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.smul_apply, smul_eq_mul, map_mul]
-  ring
-
-theorem blocksInnerProduct_conj_symm (f g : G → ℂ) :
-    BlocksInnerProduct g f = starRingEnd ℂ (BlocksInnerProduct f g) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_inv₀, Complex.conj_natCast, map_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
 theorem blocksInnerProduct_zero_left (h : G → ℂ) : BlocksInnerProduct (0 : G → ℂ) h = 0 := by
   unfold BlocksInnerProduct
   simp
@@ -178,10 +124,5 @@ theorem blocksInnerProduct_zero_left (h : G → ℂ) : BlocksInnerProduct (0 : G
 theorem blocksInnerProduct_zero_right (f : G → ℂ) : BlocksInnerProduct f (0 : G → ℂ) = 0 := by
   unfold BlocksInnerProduct
   simp
-
-theorem blocksInnerProduct_irr {χ ψ : G → ℂ} (hχ : χ ∈ BlocksIrr G) (hψ : ψ ∈ BlocksIrr G) :
-    BlocksInnerProduct χ ψ = if χ = ψ then 1 else 0 := by
-  have h := blocksInnerProduct_irreducible ⟨χ, hχ⟩ ⟨ψ, hψ⟩
-  simpa only [Subtype.mk.injEq] using h
 
 end CFSG.SmallDefect

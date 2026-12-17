@@ -87,7 +87,7 @@ variable {L : Type} [Field L]
 
 theorem thetaLat_injective (w : WeylGroup Tag.E6) : Function.Injective (thetaLat w) := by
   intro x y h
-  exact MulAction.injective w⁻¹ (permLattice_injective (τ := Tag.E6) _ h)
+  exact MulAction.injective w⁻¹ (ToralSign.permLattice_injective (τ := Tag.E6) _ h)
 
 theorem isRoot_thetaLat (w : WeylGroup Tag.E6) {γ : Fin Tag.E6.rank → ℤ}
     (hγ : IsRoot Tag.E6 γ) : IsRoot Tag.E6 (thetaLat w γ) :=

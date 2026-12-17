@@ -30,3 +30,14 @@ open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.Th.Native
 end CFSG.KC.YoshQ
 
 end
+
+namespace CFSG.KC.YoshQ
+open CFSG.Sporadic.Th.Native
+variable {n : Nat} {w : Nat}
+
+public theorem getElem!_mapTabN {GS : List Nat} {j : Nat} (hj : j < GS.length) :
+    ((GS.map (tabN n w)).toArray)[j]! = tabN n w (GS.getD j 0) := by
+  rw [getElem!_pos _ j (by simpa using hj)]
+  simp [List.getElem?_eq_getElem hj]
+
+end CFSG.KC.YoshQ

@@ -121,7 +121,7 @@ theorem exists_conj_toral_twist_E7
     (fun b hb => ?_) e7SignDiagramReps h7.permChar_eq h7.exists_rep
     h7.coe_kernelPosStabilizer
     (finite_fixedPointsIn_frobTwistGL p he le_rfl (map_one _) (one_pow 1)) hx hx2
-  rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p e hb, one_mul, inv_one,
+  rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e hb, one_mul, inv_one,
     mul_one]
   rfl
 

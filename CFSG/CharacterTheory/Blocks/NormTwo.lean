@@ -170,3 +170,30 @@ theorem blocksVChar_degree_zero_norm_two_orthonormal_difference
     · simpa only [Int.cast_neg, Int.cast_one, neg_one_smul] using hexpansion
 
 end CFSG
+
+end
+
+namespace CFSG.Walter.Ward
+
+public theorem exists_deg {G : Type} [Group G] {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
+    ∃ n : ℕ, 0 < n ∧ χ 1 = n := by
+  obtain ⟨V, _, _, _, ρ, hirr, rfl⟩ := hχ
+  refine ⟨Module.finrank ℂ V, ?_, Representation.char_one ρ⟩
+  have h := blocksIrr_identity_re_pos ⟨ρ.character, ⟨V, inferInstance, inferInstance,
+    inferInstance, ρ, hirr, rfl⟩⟩
+  simp only [Representation.char_one, Complex.natCast_re] at h
+  exact_mod_cast h
+
+end CFSG.Walter.Ward
+
+namespace CFSG.GH74.GLS.Stage4.Q9
+
+public theorem decomp_irr_degree {G : Type} [Group G] {Ψ : G → ℂ} (hΨ : Ψ ∈ BlocksIrr G) :
+    ∃ n : ℕ, 1 ≤ n ∧ Ψ 1 = n := by
+  have hpos : 0 < (Ψ 1).re := blocksIrr_identity_re_pos ⟨Ψ, hΨ⟩
+  obtain ⟨V, _, _, _, ρ, -, rfl⟩ := hΨ
+  refine ⟨Module.finrank ℂ V, ?_, Representation.char_one ρ⟩
+  rw [Representation.char_one, Complex.natCast_re] at hpos
+  exact_mod_cast hpos
+
+end CFSG.GH74.GLS.Stage4.Q9

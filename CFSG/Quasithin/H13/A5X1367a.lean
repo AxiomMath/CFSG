@@ -12,11 +12,6 @@ theorem W4_mul_pact_c234 : W4 * pact c234 W4 * pact c234⁻¹ W4 = E12 := by dec
 
 theorem W4_mul_pact_c234_inv : W4 * pact c234⁻¹ W4 * pact c234 W4 = E12 := by decide +kernel
 
-theorem coe_conjAct_apply' {G : Type} [Group G] {U : Subgroup G}
-    (g : ↥(Subgroup.normalizer (U : Set G))) (u : ↥U) :
-    ((conjAct U g u : ↥U) : G) = (g : G) * u * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe U _ u
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
@@ -39,7 +34,7 @@ theorem apply_vU {a : MulAut ↥S.Uv}
   obtain ⟨g, hg, rfl⟩ := ha
   have hgv : (g : G) ∈ Subgroup.centralizer ({S.v12} : Set G) := Subgroup.mem_subgroupOf.mp hg
   apply Subtype.ext
-  rw [coe_conjAct_apply']
+  rw [Ch4.G2Ru.conjAct_apply_coe]
   have h := Subgroup.mem_centralizer_singleton_iff.mp hgv
   show (g : G) * S.v12 * (g : G)⁻¹ = S.v12
   rw [h, mul_inv_cancel_right]
@@ -71,7 +66,7 @@ theorem exists_apply_ne_zU_of_normal {X : Subgroup (MulAut ↥S.Uv)}
     have h2 : x (c S.zU) = c S.zU := by
       have h3 := congrArg c h1
       simpa [MulAut.mul_apply] using h3
-    have h3 : ((c S.zU : ↥S.Uv) : G) = g * S.z * g⁻¹ := coe_conjAct_apply' _ _
+    have h3 : ((c S.zU : ↥S.Uv) : G) = g * S.z * g⁻¹ := Ch4.G2Ru.conjAct_apply_coe _ _
     refine ⟨(c S.zU) ^ k, ?_, ?_⟩
     · show (x : ↥S.Uv ≃* ↥S.Uv).toMonoidHom ((c S.zU) ^ k) = (c S.zU) ^ k
       rw [map_zpow]
@@ -116,10 +111,10 @@ theorem vU_eq_mul_conjAct (l₀ : ↥(Subgroup.normalizer (V : Set G)))
     S.vU = S.zU * conjAct S.Uv ⟨l₀, hl₀N⟩ S.zU * (conjAct S.Uv ⟨l₀, hl₀N⟩)⁻¹ S.zU := by
   apply Subtype.ext
   have h1 : ((conjAct S.Uv ⟨l₀, hl₀N⟩ S.zU : ↥S.Uv) : G) = (l₀ : G) * S.z * (l₀ : G)⁻¹ :=
-    coe_conjAct_apply' _ _
+    Ch4.G2Ru.conjAct_apply_coe _ _
   have h2 : (((conjAct S.Uv ⟨l₀, hl₀N⟩)⁻¹ S.zU : ↥S.Uv) : G) =
       (l₀ : G)⁻¹ * S.z * (l₀ : G) := by
-    rw [← map_inv, coe_conjAct_apply']
+    rw [← map_inv, Ch4.G2Ru.conjAct_apply_coe]
     show (l₀ : G)⁻¹ * S.z * ((l₀ : G)⁻¹)⁻¹ = _
     rw [inv_inv]
   show S.v12 = S.z * ((conjAct S.Uv ⟨l₀, hl₀N⟩ S.zU : ↥S.Uv) : G) *

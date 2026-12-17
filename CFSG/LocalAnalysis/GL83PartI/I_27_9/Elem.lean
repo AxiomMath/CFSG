@@ -19,7 +19,7 @@ theorem isElemAbelian_iSup {p : ℕ} {ι : Type*} (S : ι → Subgroup G)
     refine comm_of_iSup S S fun i j x hx y hy => ?_
     by_cases hij : i = j
     · subst hij
-      exact elem_comm (hS i) hx hy
+      exact IsElemAbelian.comm (hS i) hx hy
     · exact hc i j hij x hx y hy
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
   have key : ∀ y ∈ ⨆ i, S i, y ^ p = 1 := by
@@ -32,13 +32,6 @@ theorem isElemAbelian_iSup {p : ℕ} {ι : Type*} (S : ι → Subgroup G)
       have hcm : Commute u v := hcomm u hu v hv
       rw [hcm.mul_pow, hu', hv', one_mul]
   exact key x hx
-
-theorem isElemAbelian_sup {p : ℕ} {H K : Subgroup G} (hH : IsElemAbelian p H)
-    (hK : IsElemAbelian p K) (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    IsElemAbelian p (H ⊔ K) := CFSG.Open.IsElemAbelian.sup_of_commute hH hK hc
-
-theorem isElemAbelian_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem mem_normalizer_iSup {ι : Type*} (S : ι → Subgroup G) {g : G}
     (hg : ∀ i, g ∈ Subgroup.normalizer (S i : Set G)) :
@@ -71,7 +64,7 @@ theorem card_sup_iSup [Finite G] (hSK : ∀ i, S i ≤ K i)
       exact this
     have hrw : (C ⊔ ⨆ i ∈ insert j s, S i) = (C ⊔ ⨆ i ∈ s, S i) ⊔ S j := by
       rw [Finset.iSup_insert, sup_comm (S j), ← sup_assoc]
-    rw [hrw, card_sup_of_commute_of_inf_eq_bot hcomm hdisj, ih, Finset.prod_insert hj]
+    rw [hrw, CFSG.Quasithin.H13.S126L26.card_sup_of_comm hcomm hdisj, ih, Finset.prod_insert hj]
     ring
 
 theorem sup_iSup_le_normalizer (V E : ι → Subgroup G)

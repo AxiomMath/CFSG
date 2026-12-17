@@ -7,20 +7,15 @@ import CFSG.Certificates.Kernel.M24G.IdxSound
 import CFSG.Certificates.Kernel.M24G.FixOctSound
 import CFSG.Certificates.Kernel.M24G.ImgSound
 import CFSG.Certificates.Kernel.M24G.ToddSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
 namespace CFSG.KC.M24G
 
 open CFSG.KC.ONanSmall CFSG.Quasithin.H13.AS91.M24G
-
-theorem duad_toArray_getD {α : Type} [Inhabited α] (l : List α) (i : Nat) :
-    l.toArray[i]! = l.getD i default := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
-theorem duad_getD_lt {α : Type} (l : List α) (d : α) {n : Nat} (h : n < l.length) :
-    l.getD n d = l[n] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
 
 theorem treeValid_of_replay {α : Type} [Inhabited α] [DecidableEq α] {i2 : DecidableEq α}
     {key : α → Nat} {steps : List (α → α)} {base : α} {fuel : Nat} {L : List α}
@@ -38,23 +33,23 @@ theorem treeValid_of_replay {α : Type} [Inhabited α] [DecidableEq α] {i2 : De
     | nil => cases hhead
     | cons x l =>
       simp only [List.head?_cons, Option.some.injEq] at hhead
-      rw [duad_toArray_getD, List.getD_cons_zero, hhead]
+      rw [toArray_get!, List.getD_cons_zero, hhead]
   unfold Native.treeValid
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.size_toArray, allLt_iff',
     Bool.or_eq_true]
   refine ⟨⟨⟨⟨hL, h0⟩, hpl⟩, hgl⟩, fun j hj => ⟨?_, ?_⟩⟩
-  · rw [duad_toArray_getD, duad_getD_lt _ _ hj]
+  · rw [toArray_get!, getD_lt _ _ hj]
     exact hv _ (List.getElem_mem hj)
   · rcases Nat.eq_zero_or_pos j with rfl | hp0
     · exact Or.inl rfl
     · obtain ⟨q1, q2, q3⟩ := htree j hp0 hj
       refine Or.inr ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [get!_toArray_nat]
+      · rw [arr_get]
         exact q1
-      · rw [get!_toArray_nat]
+      · rw [arr_get]
         exact q2
-      · rw [get!_toArray_nat, get!_toArray_nat, duad_toArray_getD, duad_toArray_getD,
-          duad_getD_lt _ _ hj]
+      · rw [arr_get, arr_get, toArray_get!, toArray_get!,
+          getD_lt _ _ hj]
         exact q3
 
 theorem nodup_map_of_posOK {α : Type} {key : α → Nat} {L : List α} {pos : KTree (Nat × Nat)}
@@ -117,13 +112,13 @@ theorem duad_entry_lt {y : Array Nat} (hy : DuadV y) {i : Nat} (_hi : i < 24) :
     omega
 
 theorem duad_getD_range {k : Nat} (hk : k < 24) : (List.range 24).getD k 0 = k := by
-  rw [duad_getD_lt _ _ (by simpa using hk), List.getElem_range]
+  rw [getD_lt _ _ (by simpa using hk), List.getElem_range]
 
 theorem duad_map_getD (y : List Nat) (hy : y.length = 24) :
     (List.range 24).map (fun i => y.getD i 0) = y := by
   apply List.ext_getElem (by simp [hy])
   intro i h1 h2
-  rw [List.getElem_map, List.getElem_range, duad_getD_lt _ _ h2]
+  rw [List.getElem_map, List.getElem_range, getD_lt _ _ h2]
 
 theorem duad_toArray_eq {y : Array Nat} (hy : DuadV y) :
     ((List.range 24).map (fun i => y.toList.getD i 0)).toArray = y := by
@@ -158,7 +153,7 @@ theorem mulTabF_id_right {g : Array Nat} (hg : DuadV g) : mulTabF g (Native.duad
 theorem mulTabF_getD (a b : Array Nat) {i : Nat} (hi : i < 24) :
     (mulTabF a b).toList.getD i 0 = a.toList.getD (b.toList.getD i 0) 0 := by
   unfold mulTabF
-  rw [List.toList_toArray, duad_getD_lt _ _ (by simpa using hi), List.getElem_map,
+  rw [List.toList_toArray, getD_lt _ _ (by simpa using hi), List.getElem_map,
     List.getElem_range]
 
 theorem mulTabF_assoc (g x : Array Nat) {y : Array Nat} (hy : DuadV y) :

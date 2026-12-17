@@ -3,6 +3,11 @@ module
 public import CFSG.Milestones.ASVolI.C121.P4Glob
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.C126NatSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -27,9 +32,9 @@ theorem burnsideC121_p4_isSimpleGroup_sl2 {n : ℕ} (hn : 2 ≤ n) (hF : Fintype
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl
-    (Or.inr (C126.Nat.exists_finset_card_four h4))
+    (Or.inr (exists_finset_four h4))
   let e₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* SL(2, F) :=
-    (QuotientGroup.quotientMulEquivOfEq B42L2.center_sl2_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans QuotientGroup.quotientBot
   exact MulEquiv.isSimpleGroup e₂.symm
 
 theorem burnsideC121_p4_isPerfect_sl2 {n : ℕ} (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ n) :
@@ -39,7 +44,7 @@ theorem burnsideC121_p4_isPerfect_sl2 {n : ℕ} (hn : 2 ≤ n) (hF : Fintype.car
     rw [hFc]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact CFSG.LinearGroups.special_linear_dimension_two_perfect (C126.Nat.exists_finset_card_four h4)
+  exact CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_four h4)
 
 end Simple
 
@@ -112,14 +117,6 @@ theorem burnsideC121_p4_perfect_two_step {G : Subgroup (MulAut 𝕎)}
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
   exact this
 
-omit [Finite 𝕎] in
-theorem burnsideC121_p4_le_stabSub {G : Subgroup (MulAut 𝕎)} {J : Subgroup 𝕎}
-    (h : ∀ x ∈ G, ∀ w ∈ J, x w ∈ J) : G ≤ stabSub J := by
-  intro g hg u
-  refine ⟨fun hu => ?_, h g hg u⟩
-  have := h g⁻¹ (G.inv_mem hg) _ hu
-  simpa using this
-
 theorem burnsideC121_p4_exists_irr_section {G : Subgroup (MulAut 𝕎)}
     (hperf : commutator ↥G = ⊤) (hG1 : G ≠ ⊥) :
     ∃ U₁ U₂ : Subgroup 𝕎, U₂ ≤ U₁ ∧ G ≤ stabSub U₁ ∧ G ≤ stabSub U₂ ∧ ¬ G ≤ centSec U₁ U₂ ∧
@@ -144,7 +141,7 @@ theorem burnsideC121_p4_exists_irr_section {G : Subgroup (MulAut 𝕎)}
   by_contra hne
   push Not at hne
   obtain ⟨hne2, hne1⟩ := hne
-  have hGJ : G ≤ stabSub J := burnsideC121_p4_le_stabSub hJ
+  have hGJ : G ≤ stabSub J := RonanD34.leStab_of_inv hJ
   have hlt2 : U₂ < J := lt_of_le_of_ne h2J (Ne.symm hne2)
   have hlt1 : J < U₁ := lt_of_le_of_ne hJ1 hne1
   have hmul := Subgroup.relIndex_mul_relIndex U₂ J U₁ h2J hJ1
@@ -177,7 +174,7 @@ theorem burnsideC121_p4_sec_offender {U₁ U₂ : Subgroup 𝕎} (hU : U₂ ≤ 
     (hFF : Nat.card 𝕎 ≤ Nat.card A * Nat.card (fixV A)) :
     Nat.card (Sec U₁ U₂) ≤ Nat.card A * Nat.card (fixV (autSec A U₁ U₂)) := by
   have hcomm : ∀ a ∈ U₁, ∀ b ∈ fixV A, a * b = b * a := fun a _ b _ => mul_comm a b
-  have hsup := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hsup := card_sup_mul_card_inf_of_comm hcomm
   have hinf := card_inf_fixV_le_autSec hU hAU₁
   have hsec := card_sec_mul hU
   have hsupW : Nat.card ↥(U₁ ⊔ fixV A) ≤ Nat.card 𝕎 := Subgroup.card_le_card_group _
@@ -308,15 +305,15 @@ theorem burnsideC121_p4_psl_section
   set A₀ := Q.map ψ.toMonoidHom with hA₀
   let eL : ↥GM ≃* ↥L₀ := GM.equivMapOfInjective ψ.toMonoidHom ψ.injective
   have hZ₀ : Subgroup.center ↥L₀ = ⊥ := by
-    have h1 := center_map_equiv (eL.symm.trans θM)
-    rw [B42L2.center_sl2_eq_bot] at h1
+    have h1 := center_map_mulEquiv (eL.symm.trans θM)
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (eL.symm.trans θM).injective).1 h1
   let α₀ : (↥L₀ ⧸ Subgroup.center ↥L₀) ≃* SL(2, F) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ₀).trans QuotientGroup.quotientBot).trans
       (eL.symm.trans θM)
   have hα : ∀ x : ↥L₀, α₀ (QuotientGroup.mk x) = θM (eL.symm x) := fun x => rfl
   have hntW : Nontrivial Wl := by
-    obtain ⟨u, hu1, hu2⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne _hU (fun h => hnt (by
+    obtain ⟨u, hu1, hu2⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne _hU (fun h => hnt (by
       rw [h]
       intro g hg
       exact ⟨hG₁ hg, fun w hw => U₁.mul_mem (((hG₁ hg) w).2 hw) (U₁.inv_mem hw)⟩)))
@@ -340,7 +337,7 @@ theorem burnsideC121_p4_psl_section
     rw [hQw]
     simpa using hBc
   have hirrM : ∀ J : Subgroup M, (∀ l ∈ GM, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ :=
-    Bridge.TypeList.irr_of_isIrrSec (B5.isIrrSec_autSec (lt_of_le_of_ne _hU (fun h => hnt (by
+    B42Ln.irr_of_isIrrSec (B5.isIrrSec_autSec (lt_of_le_of_ne _hU (fun h => hnt (by
       rw [h]
       intro g hg
       exact ⟨hG₁ hg, fun w hw => U₁.mul_mem (((hG₁ hg) w).2 hw) (U₁.inv_mem hw)⟩)))

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextKernel
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryInvolutionEqualFixedImageLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -19,17 +25,6 @@ local notation "M₃" => Matrix (Fin 3) (Fin 3) (ZMod 2)
 section Generic
 
 variable {F : Type*} [Group F]
-
-theorem eq_bot_of_normal_isPGroup_GL (N : Subgroup (GL (Fin 3) (ZMod 2))) (hN : N.Normal)
-    (h2 : IsPGroup 2 N) : N = ⊥ := by
-  rcases isSimpleGroup_GL_three_two.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := h2.exists_card_eq
-    rw [h, Subgroup.card_top, card_GL_three_two] at hk
-    have h7 : 7 ∣ 2 ^ k := hk ▸ (by norm_num : 7 ∣ 168)
-    exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 7) h7) (by norm_num)
 
 theorem exists_not_comm_of_sylow [Finite F] {a : F}
     (hC : Nat.card (centralizer ({a} : Set F)) = 336) (h32 : 2 ^ 5 ∣ Nat.card F)
@@ -55,7 +50,7 @@ theorem pCore_eq_bot_of_centralizer_GL [Finite F] {a : F} (hao : orderOf a = 2)
   have ha1 : a ≠ 1 := fun h => by
     rw [h, orderOf_one] at hao
     exact absurd hao (by norm_num)
-  have hza : ∀ x ∈ zpowers a, x = 1 ∨ x = a := fun x hx => eq_one_or_eq_of_mem_zpowers hao hx
+  have hza : ∀ x ∈ zpowers a, x = 1 ∨ x = a := fun x hx => GH72.eq_one_or_eq_of_mem_zpowers hao hx
   by_contra hQ
   obtain ⟨q, hqQ, hq1, hqa⟩ : ∃ q ∈ CFSG.pCore 2 F, q ≠ 1 ∧ q * a = a * q := by
     let _ : MulAction (zpowers a) (CFSG.pCore 2 F) :=
@@ -204,7 +199,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
       CFSG.Assembly.pCore 2 (X ⧸ C₂.subgroupOf X) = ⊥ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzR : z ∈ ℛ := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ ℛ := Subgroup.mem_sup_right (mem_zpowers z)
   have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
@@ -221,7 +216,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
     rw [← tauHom_nu he φ hzC hz hν₂z (hC₂D hc)]
     exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   have hmemX : ∀ x : G, x ∈ X ↔ x ∈ normalizer (C₂ : Set G) := fun x => by rw [hX]
-  have hN₂X : 𝒩₂ ≤ X := fun n hn => (hmemX n).2 (mem_normalizer_of_conj_mem (hC₂n n hn))
+  have hN₂X : 𝒩₂ ≤ X := fun n hn => (hmemX n).2 (mem_normalizer_of_forall (hC₂n n hn))
   have hzX : z ∈ X := hN₂X (le_normalizer hzR)
   have hC₂X : C₂ ≤ X := fun c hc => (hmemX c).2 (le_normalizer hc)
   have hlevX : ∀ g : GL (Fin 3) (ZMod 2), leviHom φ he g ∈ X := fun g =>
@@ -277,7 +272,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
     have hxN : (x : G) ∈ normalizer (C₂ : Set G) := (hmemX x).1 x.2
     have hx1 : (x : G)⁻¹ * z = z * (x : G)⁻¹ := by
       rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hxz, mul_inv_cancel_right]
-    refine mem_normalizer_of_conj_mem fun r hr => ?_
+    refine mem_normalizer_of_forall fun r hr => ?_
     refine (sup_le (fun a ha => ?_) ?_ :
       ℛ ≤ Subgroup.comap (MulAut.conj (x : G)).toMonoidHom ℛ) hr
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -290,10 +285,10 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
           _ = ((x : G) * z) * a * (x : G)⁻¹ := by group
           _ = (z * (x : G)) * a * (x : G)⁻¹ := by rw [hxz]
           _ = z * ((x : G) * a * (x : G)⁻¹) := by group
-      exact mem_sup_left (hCz _ h1 h2)
+      exact Subgroup.mem_sup_left (hCz _ h1 h2)
     · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hxz,
         mul_inv_cancel_right]
-      exact mem_sup_right (mem_zpowers z)
+      exact Subgroup.mem_sup_right (mem_zpowers z)
   have hcenN : centralizer {(QuotientGroup.mk ⟨z, hzX⟩ : X ⧸ C₂.subgroupOf X)} =
       (Subgroup.subgroupOf 𝒩₂ X).map (QuotientGroup.mk' (C₂.subgroupOf X)) := by
     rw [hcen]
@@ -323,7 +318,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
       map_one' := by rw [toAdd_one, ZMod.val_zero, pow_zero]
       map_mul' := fun s s' => by
         rw [toAdd_mul]
-        exact pow_val_add_of_sq hz2 _ _ }
+        exact pow_val_add_two hz2 _ _ }
   have hcomm : ∀ s g, Commute (zH s) (leviHom φ he g) := fun s g =>
     (Commute.symm (hzL _ (leviHom_mem φ he g))).pow_left _
   let Λ₀ := zH.noncommCoprod (leviHom φ he) hcomm
@@ -347,7 +342,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
       have h5 : leviHom φ he g = (z ^ (Multiplicative.toAdd s).val)⁻¹ *
           (z ^ (Multiplicative.toAdd s).val * leviHom φ he g) := by group
       rw [h5]
-      exact mul_mem (inv_mem (mem_sup_right (pow_mem (mem_zpowers z) _))) (mem_sup_left h3)
+      exact mul_mem (inv_mem (Subgroup.mem_sup_right (pow_mem (mem_zpowers z) _))) (Subgroup.mem_sup_left h3)
     have hg : g = 1 := by
       refine symThreeCongrHom_injective (LinearEquiv.ext fun M => ?_)
       rw [symThreeCongrHom_apply, symThreeCongrHom_apply, symThreeCongr_one]
@@ -358,7 +353,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
     subst hg
     rw [map_one, mul_one] at h3
     have hs : Multiplicative.toAdd s = 0 := by
-      rcases zmod_two_eq_zero_or_eq_one (Multiplicative.toAdd s) with h7 | h7
+      rcases zmod2_cases (Multiplicative.toAdd s) with h7 | h7
       · exact h7
       · rw [h7, ZMod.val_one, pow_one] at h3
         exact absurd h3 (z_not_mem_radA φ hinf hz)
@@ -445,7 +440,7 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
     fun s g h => by rw [hψ, hf]; rfl
   have hcardC : Nat.card (centralizer {(QuotientGroup.mk ⟨z, hzX⟩ : X ⧸ C₂.subgroupOf X)}) =
       336 := by
-    rw [← Nat.card_congr ψ.toEquiv, Nat.card_prod, card_GL_three_two,
+    rw [← Nat.card_congr ψ.toEquiv, Nat.card_prod, card_gl32,
       show Nat.card (Multiplicative (ZMod 2)) = Nat.card (ZMod 2) from rfl, Nat.card_zmod]
   have h32 : 2 ^ 5 ∣ Nat.card (X ⧸ C₂.subgroupOf X) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (C₂.subgroupOf X)

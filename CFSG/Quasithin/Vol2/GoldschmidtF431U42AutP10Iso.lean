@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP10Gam
-public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP10Ord
 public import CFSG.Quasithin.H13.ModelsLinear
+public import Certificates.Certificate4165
 
 public section
 
@@ -11,12 +11,8 @@ namespace CFSG.Quasithin.H13.F431.U42Aut
 open CFSG.CosetTable
 open scoped MatrixGroups
 
-theorem isSimpleGroup_psl_four_three : IsSimpleGroup PSL(4, ZMod 3) :=
-  CFSG.BenderSuzuki.External.huppert_II_6_13 (K := ZMod 3) 4 (by norm_num)
-    (Or.inl (by norm_num)) (Or.inl (by norm_num))
-
 theorem p10ModelHom_bijective : Function.Bijective p10ModelHom := by
-  have h := card_PG_p10_le
+  have h := Certificates.certificate4165
   have := h.1
   exact p10ModelHom_surjective.bijective_of_nat_card_le (by rw [card_psl_four_three]; exact h.2)
 

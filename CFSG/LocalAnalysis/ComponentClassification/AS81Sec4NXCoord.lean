@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStab
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Kernel
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -131,24 +133,13 @@ theorem eq_of_mem_card_four {P : Subgroup G} (h4 : Nat.card P = 4) {a b : G} (ha
   omega
 
 omit [Finite G] in
-theorem exists_two_of_card_four {P : Subgroup G} (h4 : Nat.card P = 4) :
-    ∃ a ∈ P, ∃ b ∈ P, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  obtain ⟨a, ha, ha1⟩ := exists_mem_not_mem_finset (V := (P : Set G)) {1}
-    (by rw [Finset.card_singleton]; exact lt_of_lt_of_eq (by norm_num) h4.symm)
-  obtain ⟨b, hb, hb1⟩ := exists_mem_not_mem_finset (V := (P : Set G)) {1, a}
-    (lt_of_le_of_lt Finset.card_le_two (lt_of_lt_of_eq (by norm_num) h4.symm))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha1 hb1
-  exact ⟨a, ha, b, hb, ha1, hb1.1, Ne.symm hb1.2⟩
-
-omit [Finite G] in
 theorem eq_one_of_mul_mul {R P Q : Subgroup G} (hRPQ : R ⊓ (P ⊔ Q) = ⊥) (hPQ : P ⊓ Q = ⊥)
     {a b c : G} (ha : a ∈ R) (hb : b ∈ P) (hc : c ∈ Q) (h : a * b * c = 1) :
     a = 1 ∧ b = 1 ∧ c = 1 := by
   have ha1 : a = 1 := by
     have e : a = (b * c)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← mul_assoc, h])
     have hm : a ∈ R ⊓ (P ⊔ Q) :=
-      mem_inf.mpr ⟨ha, e ▸ inv_mem (mul_mem (mem_sup_left hb) (mem_sup_right hc))⟩
+      mem_inf.mpr ⟨ha, e ▸ inv_mem (mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hc))⟩
     rwa [hRPQ, mem_bot] at hm
   subst ha1
   rw [one_mul] at h
@@ -168,15 +159,6 @@ theorem eq_one_of_mul {P Q : Subgroup G} (hPQ : P ⊓ Q = ⊥) {a b : G} (ha : a
     rwa [hPQ, mem_bot] at hm
   subst ha1
   exact ⟨rfl, by simpa using h⟩
-
-omit [Finite G] in
-theorem mul_three_comm {a b c a' b' c' : G} (h₁ : c * a' = a' * c) (h₂ : b * a' = a' * b)
-    (h₃ : c * b' = b' * c) : a * b * c * (a' * b' * c') = a * a' * (b * b') * (c * c') :=
-  calc a * b * c * (a' * b' * c') = a * b * (c * a') * b' * c' := by simp only [mul_assoc]
-    _ = a * b * (a' * c) * b' * c' := by rw [h₁]
-    _ = a * (b * a') * (c * b') * c' := by simp only [mul_assoc]
-    _ = a * (a' * b) * (b' * c) * c' := by rw [h₂, h₃]
-    _ = a * a' * (b * b') * (c * c') := by simp only [mul_assoc]
 
 theorem exists_hexaCoord_two (hS : hexaStabCheck = true) {X : Subgroup G}
     (hc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) (hsq : ∀ x ∈ X, x * x = 1) (h64 : Nat.card X = 64)
@@ -221,8 +203,8 @@ theorem exists_hexaCoord_two (hS : hexaStabCheck = true) {X : Subgroup G}
   have hlift : ∀ x ∈ X, ∃ s ∈ P₁, ∃ t ∈ P₂, x * s * t ∈ P₃ := by
     intro x hx
     rw [← hX3] at hx
-    obtain ⟨y, hy, u, hu, rfl⟩ := exists_mul_of_mem_sup hc hP₃X (sup_le hP₁X hP₂X) hx
-    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_of_mem_sup hc hP₁X hP₂X hu
+    obtain ⟨y, hy, u, hu, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hc hP₃X (sup_le hP₁X hP₂X) hx
+    obtain ⟨s, hs, t, ht, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hc hP₁X hP₂X hu
     refine ⟨s, hs, t, ht, ?_⟩
     have hst : s * t * (s * t) = 1 := hsq _ (mul_mem (hP₁X hs) (hP₂X ht))
     rw [show y * (s * t) * s * t = y * (s * t * (s * t)) by simp only [mul_assoc], hst, mul_one]
@@ -235,13 +217,13 @@ theorem exists_hexaCoord_two (hS : hexaStabCheck = true) {X : Subgroup G}
     · rintro rfl
       rw [mul_one] at habc
       have hm : a * c ∈ P₃ ⊓ (R ⊔ P₂) :=
-        mem_inf.mpr ⟨habc, mul_mem (mem_sup_left ha) (mem_sup_right hc')⟩
+        mem_inf.mpr ⟨habc, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hc')⟩
       rw [g₅, mem_bot] at hm
       exact ha1 (eq_one_of_mul g₀₂ ha hc' hm).1
     · rintro rfl
       rw [mul_one] at habc
       have hm : a * b ∈ P₃ ⊓ (R ⊔ P₁) :=
-        mem_inf.mpr ⟨habc, mul_mem (mem_sup_left ha) (mem_sup_right hb)⟩
+        mem_inf.mpr ⟨habc, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)⟩
       rw [g₆, mem_bot] at hm
       exact ha1 (eq_one_of_mul g₀₁ ha hb hm).1
   obtain ⟨hs₀1, ht₀1⟩ := hnd r₀ hr₀ s₀ hs₀ t₀ ht₀ hy₀ hr₀1
@@ -250,7 +232,7 @@ theorem exists_hexaCoord_two (hS : hexaStabCheck = true) {X : Subgroup G}
     ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right (hsq r₁ (hRX hr₁))))
   have hy₀₁ : r₀ * r₁ * (s₀ * s₁) * (t₀ * t₁) ∈ P₃ := by
     have h := mul_mem hy₀ hy₁
-    rwa [mul_three_comm (hc _ (hP₂X ht₀) _ (hRX hr₁)) (hc _ (hP₁X hs₀) _ (hRX hr₁))
+    rwa [mul_six_regroup (hc _ (hP₂X ht₀) _ (hRX hr₁)) (hc _ (hP₁X hs₀) _ (hRX hr₁))
       (hc _ (hP₂X ht₀) _ (hP₁X hs₁))] at h
   obtain ⟨hs01, ht01⟩ :=
     hnd _ (mul_mem hr₀ hr₁) _ (mul_mem hs₀ hs₁) _ (mul_mem ht₀ ht₁) hy₀₁ hr01
@@ -351,7 +333,7 @@ theorem exists_hexaCoord_two (hS : hexaStabCheck = true) {X : Subgroup G}
       have hm : rep x ∈ P ⊓ (Q ⊔ Q') := by
         refine mem_inf.mpr ⟨hxP, ?_⟩
         rw [hx, hadd]
-        exact mul_mem (mem_sup_left ((hLQ _).2 hy)) (mem_sup_right ((hLQ' _).2 hz))
+        exact mul_mem (Subgroup.mem_sup_left ((hLQ _).2 hy)) (Subgroup.mem_sup_right ((hLQ' _).2 hz))
       rw [hgp Q hQ Q' hQ' P hP hQQ' hQP hQ'P, mem_bot] at hm
       exact hx1 hm
     have hoff : ∀ x : Fin 64, rep x ∈ P → rep x ≠ 1 → offFrame x.val = true := by

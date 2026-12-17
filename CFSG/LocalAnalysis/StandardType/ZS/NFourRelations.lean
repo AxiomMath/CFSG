@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGZSNFourInputs
 public import CFSG.LocalAnalysis.StandardType.ZS.ExcMatrices
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -37,10 +38,6 @@ private noncomputable def sqrtHom {t : K} (ht : t ^ 2 = -1) : GaussianInt →+* 
 
 private lemma sqrtHom_gI {t : K} (ht : t ^ 2 = -1) : sqrtHom ht gI = t := by
   simp [sqrtHom, gI]
-
-private lemma inv_eq_neg_of_sq_eq_neg_one {t : K} (ht : t ^ 2 = -1) : t⁻¹ = -t := by
-  have h : t * (-t) = 1 := by rw [mul_neg, ← pow_two, ht, neg_neg]
-  exact (eq_inv_of_mul_eq_one_right h).symm
 
 private lemma inv_pow_mul_pow {x : K} (hx : x ≠ 0) (m : ℕ) : x⁻¹ ^ m * x ^ m = 1 := by
   rw [inv_pow, inv_mul_cancel₀ (pow_ne_zero m hx)]
@@ -208,7 +205,7 @@ private lemma prod_en4Extra_en4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1
     show (64 : K) = 2 ^ 6 by norm_num, inv_pow_mul_pow h2 6]
   simp
 
-private lemma prod_n4ZW_n4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
+public lemma prod_n4ZW_n4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
     (n4ZW.map (n4Mat t)).prod = -1 := by
   rw [map_n4Mat_eq h2 ht, prod_map_coeff_gMat (sqrtHom ht) coeff _ (-16 : GaussianInt)
     prod_gMat_n4ZW, prod_map_coeff, sum_eps_n4ZW]
@@ -216,7 +213,7 @@ private lemma prod_n4ZW_n4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
     show (-16 : K) = -(2 : K) ^ 4 by norm_num, mul_neg, inv_pow_mul_pow h2 4]
   simp
 
-private lemma prod_en4ZW_en4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
+public lemma prod_en4ZW_en4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
     (en4ZW.map (en4Mat t)).prod = -1 := by
   rw [map_en4Mat_eq h2 ht, prod_map_coeff_gMat (sqrtHom ht) coeff _ (-16 : GaussianInt)
     prod_gMat_en4ZW, prod_map_coeff, sum_eps_en4ZW]
@@ -234,14 +231,6 @@ theorem en4Rel_en4Mat (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) : EN4Rel (e
     simpa [Function.comp_def] using map_en4Mat_castSucc t n4Extra
   rw [hmap]
   exact prod_n4Extra_n4Mat h2 ht
-
-theorem prod_map_n4Mat_n4ZW (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
-    (n4ZW.map (n4Mat t)).prod = -1 :=
-  prod_n4ZW_n4Mat h2 ht
-
-theorem prod_map_en4Mat_en4ZW (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1) :
-    (en4ZW.map (en4Mat t)).prod = -1 :=
-  prod_en4ZW_en4Mat h2 ht
 
 @[expose] def n4Word : List (Fin 4) := [2, 3, 0, 2, 1, 0, 2, 3, 0, 2, 1, 0, 2, 3, 0, 2, 1, 0]
 
@@ -397,7 +386,7 @@ theorem exists_n4_tuple (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1)
   · apply n4Rel_of_injective (automorphismToMatrix f) (automorphismToMatrix_injective f)
     simpa [hcomp] using hrel
   · apply automorphismToMatrix_injective f
-    rw [map_list_prod, List.map_map, hcomp, prod_map_n4Mat_n4ZW h2 ht,
+    rw [map_list_prod, List.map_map, hcomp, prod_n4ZW_n4Mat h2 ht,
       automorphismToMatrix_neg]
 
 theorem exists_en4_tuple (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1)
@@ -422,7 +411,7 @@ theorem exists_en4_tuple (h2 : (2 : K) ≠ 0) {t : K} (ht : t ^ 2 = -1)
   · apply en4Rel_of_injective (automorphismToMatrix f) (automorphismToMatrix_injective f)
     simpa [hcomp] using hrel
   · apply automorphismToMatrix_injective f
-    rw [map_list_prod, List.map_map, hcomp, prod_map_en4Mat_en4ZW h2 ht,
+    rw [map_list_prod, List.map_map, hcomp, prod_en4ZW_en4Mat h2 ht,
       automorphismToMatrix_neg]
 
 end Transport

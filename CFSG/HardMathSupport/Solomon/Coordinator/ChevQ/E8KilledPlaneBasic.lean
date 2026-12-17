@@ -42,16 +42,16 @@ theorem e8PlaneGram_getD {a b : ℕ} (ha : a < 240) (hb : b < 240) :
 
 
 theorem e8Certificate_isRoot {r : ℕ} (hr : r < 240) : IsRoot Tag.E8 (e8Certificate.root r) :=
-  RootCertificate.isRoot_root e8Certificate_check r (by rw [e8Certificate_roots_length]; exact hr)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e8Certificate_check r (by rw [e8Certificate_roots_length]; exact hr)
 
 theorem e8Certificate_exists_root {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) :
     ∃ r < 240, e8Certificate.root r = α := by
-  obtain ⟨r, hr, h⟩ := RootCertificate.exists_root_eq e8Certificate_check hα
+  obtain ⟨r, hr, h⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e8Certificate_check hα
   exact ⟨r, by rwa [e8Certificate_roots_length] at hr, h⟩
 
 theorem e8Certificate_root_single (j : Fin Tag.E8.rank) :
     e8Certificate.root j = Pi.single j 1 := by
-  have h := e8Certificate_check
+  have h := CertificateChecks.Batch113.e8Certificate_check
   simp only [RootCertificate.check, Bool.and_eq_true] at h
   obtain ⟨⟨hb, -⟩, -⟩ := h
   simp only [RootCertificate.checkBasis, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
@@ -60,7 +60,7 @@ theorem e8Certificate_root_single (j : Fin Tag.E8.rank) :
 
 theorem e8Certificate_root_inj {r r' : ℕ} (hr : r < 240) (hr' : r' < 240)
     (h : e8Certificate.root r = e8Certificate.root r') : r = r' := by
-  have hn := e8Certificate_checkNodup
+  have hn := CertificateChecks.Batch113.e8Certificate_checkNodup
   simp only [RootCertificate.checkNodup, decide_eq_true_eq, e8Certificate_roots_length] at hn
   exact List.inj_on_of_nodup_map hn (List.mem_range.2 hr) (List.mem_range.2 hr') (by rw [h])
 

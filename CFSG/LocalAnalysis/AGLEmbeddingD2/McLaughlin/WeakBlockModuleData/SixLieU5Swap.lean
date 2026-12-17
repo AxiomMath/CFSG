@@ -38,9 +38,6 @@ theorem exists_elemAbelian_of_le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ
   rw [hEc]
   exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos hk
 
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (h : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup h
-
 theorem exists_inner_sq_of_card_outer_le_two {G : Type*} [Group G] [Finite G]
     (h : Nat.card (Outer G) ≤ 2) (ψ : G ≃* G) : ∃ a : G, ∀ x, ψ (ψ x) = a * x * a⁻¹ := by
   have : Finite (MulAut G) := MulEquiv.finite_left

@@ -11,12 +11,6 @@ namespace CFSG.OddTranspositions.PartFour
 
 open CFSG.OddTranspositions.QZ CFSG.GorensteinWalter CFSG.RankThree.GF2n.Tim79a
 
-private theorem ringAut_eq_one_or_frob25 (σ : K25 ≃+* K25) : σ = 1 ∨ σ = frob25 := by
-  obtain ⟨_, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : K25 ≃+* K25)).mp card_ringAut
-  by_cases h : σ = 1
-  · exact Or.inl h
-  · exact Or.inr ((huniq σ h).trans (huniq frob25 frob25_ne_one).symm)
-
 private theorem left_mem_FixK_of_mem_centralizer {x : PSigmaL225}
     (hx : x ∈ Subgroup.centralizer ({SemidirectProduct.inr frob25} : Set PSigmaL225)) :
     x.left ∈ FixK :=
@@ -102,7 +96,7 @@ theorem noSqE1_class65 : NoSqE1 class65 := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp hd
   have h := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom)
     inSubgroup_pCore_cenGen_class65_le
-  rw [map_inSubgroup_pCore_map, map_cenGen, image_conj_class65, MonoidHom.map_zpowers,
+  rw [RankThree.PartTwo.Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, map_cenGen, image_conj_class65, MonoidHom.map_zpowers,
     MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
   exact h.trans le_sup_left
 

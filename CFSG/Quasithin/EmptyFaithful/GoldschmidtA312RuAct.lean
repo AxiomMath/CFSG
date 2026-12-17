@@ -7,12 +7,6 @@ public section
 
 namespace CFSG.Quasithin.A312Ru
 
-theorem isSolvable_of_card_pq {G : Type} [Group G] [Finite G] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
-  let _ : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem isPGroup_normalCore (hY : ¬ Group.IsSolvable Y) {Y' : Subgroup Y} {e p : ℕ}
@@ -29,7 +23,7 @@ theorem isPGroup_normalCore (hY : ¬ Group.IsSolvable Y) {Y' : Subgroup Y} {e p 
       exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd
     obtain ⟨a, hae, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hm2
     have hKs : Group.IsSolvable Y'.normalCore :=
-      isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := a) (b := 1)
+      StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := a) (b := 1)
         (by rw [hm, ha]; ring)
     have hquot : Nat.card (Y ⧸ Y'.normalCore) = 2 ^ (e - a) * p ^ 1 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup Y'.normalCore
@@ -40,7 +34,7 @@ theorem isPGroup_normalCore (hY : ¬ Group.IsSolvable Y) {Y' : Subgroup Y} {e p 
       rw [← h, h2]
       ring
     have hQs : Group.IsSolvable (Y ⧸ Y'.normalCore) :=
-      isSolvable_of_card_pq Nat.prime_two hp (Ne.symm hp2) hquot
+      StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two hp (Ne.symm hp2) hquot
     exact Group.isSolvable_of_ker_le_range Y'.normalCore.subtype
       (QuotientGroup.mk' Y'.normalCore) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   · have hcop : Nat.Coprime (Nat.card Y'.normalCore) 3 :=
@@ -55,14 +49,14 @@ theorem pCore_le_of_index {Y' : Subgroup Y} {e p : ℕ} (hp : p.Prime) (hp2 : p 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card Y).factorization 2 = e := by
     rw [hcard, Nat.factorization_mul (by positivity) hp.ne_zero,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq
         Nat.prime_two hp).mp h).symm)]
     simp
   have hfac' : (Nat.card Y').factorization 2 = e := by
-    rw [hcard', Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hcard', Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rfl

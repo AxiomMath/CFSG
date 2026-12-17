@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingCommPencil
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilArith
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilCoords
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,63 +17,6 @@ open scoped commutatorElement
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pencilNS_map_conj_map_conj {G : Type*} [Group G] (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      X.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-private theorem pencilNS_map_conj_one {G : Type*} [Group G] (X : Subgroup G) :
-    X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  simp
-
-private theorem pencilNS_mem_normalizer_of_map_eq {G : Type*} [Group G] {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ normalizer (X : Set G) := by
-  refine mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← h]
-    exact ⟨x, hx, by simp⟩
-  · rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : y = x := mul_left_cancel (mul_right_cancel hyx)
-    rwa [← this]
-
-private theorem pencilNS_card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A N : Subgroup G)
-    [N.Normal] :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) = Nat.card A * Nat.card N := by
-  have h1 := Subgroup.relIndex_mul_card (H := N) (K := A ⊔ N)
-  have h2 := Subgroup.relIndex_mul_card (H := N) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : N ≤ A ⊔ N)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-private theorem pencilNS_card_sup_mul_card_inf {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := pencilNS_card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ Y : Subgroup G, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-private theorem pencilNS_conj_commutator {G : Type*} [Group G] (g x y : G) :
-    g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 section Certificates
 
@@ -98,7 +45,7 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have htR : t ∈ normalizer (R₂ : Set G) := by
     refine mem_normalizer_iff.mpr fun r => ⟨fun hr => hR.tN r hr, fun hr => ?_⟩
     have h1 := hR.tN _ hr
@@ -165,12 +112,12 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
   have hdt := hP.d_comm
   have hdX : d ∈ normalizer (X : Set G) := by
     rcases key d hP.d_mem_normalizer_U₁ hP.d_mem_normalizer_R₂ with h1 | h1
-    · exact pencilNS_mem_normalizer_of_map_eq h1
+    · exact mem_normalizer_of_map_conj_eq' h1
     · have h2 : X.map (MulAut.conj (d * d)).toMonoidHom = X := by
-        rw [← pencilNS_map_conj_map_conj, h1, pencilNS_map_conj_map_conj, hdt,
-          ← pencilNS_map_conj_map_conj, h1, pencilNS_map_conj_map_conj, htt,
-          pencilNS_map_conj_one]
-      have hd2 := pencilNS_mem_normalizer_of_map_eq h2
+        rw [← szz_map_conj_mul, h1, szz_map_conj_mul, hdt,
+          ← szz_map_conj_mul, h1, szz_map_conj_mul, htt,
+          map_conj_one']
+      have hd2 := mem_normalizer_of_map_conj_eq' h2
       obtain ⟨m, hm⟩ := hP.odd_orderOf_d
       have e : d = (d * d) ^ (m + 1) := by
         rw [← sq, ← pow_mul, show 2 * (m + 1) = orderOf d + 1 by omega, pow_succ,
@@ -222,13 +169,13 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
   have hcmul : ∀ x ∈ X, ∀ x' ∈ X, ∀ y ∈ X,
       ⁅x * x', t * y * t⁻¹⁆ = ⁅x, t * y * t⁻¹⁆ * ⁅x', t * y * t⁻¹⁆ := by
     intro x hx x' hx' y hy
-    exact SplitComm.mul_left_eq (hUR x (hXU hx) _ (hcR x' hx' y hy)).symm
+    exact mul_left_eq (hUR x (hXU hx) _ (hcR x' hx' y hy)).symm
       (hR.comm _ (hcR x' hx' y hy) _ (hcR x hx y hy))
   have hcmul' : ∀ x ∈ X, ∀ y ∈ X, ∀ y' ∈ X,
       ⁅x, t * (y * y') * t⁻¹⁆ = ⁅x, t * y * t⁻¹⁆ * ⁅x, t * y' * t⁻¹⁆ := by
     intro x hx y hy y' hy'
     rw [show t * (y * y') * t⁻¹ = (t * y * t⁻¹) * (t * y' * t⁻¹) by group]
-    exact SplitComm.mul_right_eq (hUR _ (htX y hy) _ (hcR x hx y' hy')).symm
+    exact mul_right_eq (hUR _ (htX y hy) _ (hcR x hx y' hy')).symm
   have hcongr : ∀ x ∈ X, ∀ x' ∈ X, ∀ y ∈ X, ∀ y' ∈ X, a x = a x' → a y = a y' →
       ⁅x, t * y * t⁻¹⁆ = ⁅x', t * y' * t⁻¹⁆ := by
     intro x hx x' hx' y hy y' hy' hxx hyy
@@ -239,13 +186,13 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
     have ex : x = x' * (x'⁻¹ * x) := by group
     have ey : t * y * t⁻¹ = (t * y' * t⁻¹) * (t * (y'⁻¹ * y) * t⁻¹) := by group
     have hrt : t * (y'⁻¹ * y) * t⁻¹ ∈ R₂ := hR.tN _ hr'
-    rw [ex, ey, SplitComm.mul_right_of_commute
+    rw [ex, ey, commutator_mul_left_of_commute
       (hUR _ (mul_mem (htX y' hy') (hRU hrt)) _ hr).symm,
-      SplitComm.mul_right_of_commute' (hUR _ (hXU hx') _ hrt).symm]
+      commutator_mul_right_of_commute (hUR _ (hXU hx') _ hrt).symm]
   have hconjc : ∀ g : G, g * t = t * g → ∀ x y : G,
       g * ⁅x, t * y * t⁻¹⁆ * g⁻¹ = ⁅g * x * g⁻¹, t * (g * y * g⁻¹) * t⁻¹⁆ := by
     intro g hg x y
-    rw [pencilNS_conj_commutator]
+    rw [conj_commutatorElement_eq]
     congr 1
     calc g * (t * y * t⁻¹) * g⁻¹ = (g * t) * y * (g * t)⁻¹ := by group
       _ = (t * g) * y * (t * g)⁻¹ := by rw [hg]
@@ -291,7 +238,7 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
         ⁅v * y * v⁻¹, t * (v * x * v⁻¹) * t⁻¹⁆ := by
       have e1 : (t * v) * ⁅x, t * y * t⁻¹⁆ * (t * v)⁻¹ =
           t * (v * ⁅x, t * y * t⁻¹⁆ * v⁻¹) * t⁻¹ := by group
-      rw [e1, hconjc v hvt, pencilNS_conj_commutator, ← hRinv _ (hcR _ hy' _ hx'),
+      rw [e1, hconjc v hvt, conj_commutatorElement_eq, ← hRinv _ (hcR _ hy' _ hx'),
         commutatorElement_inv]
       congr 1
       calc t * (t * (v * y * v⁻¹) * t⁻¹) * t⁻¹ = (t * t) * (v * y * v⁻¹) * (t * t)⁻¹ := by group
@@ -316,7 +263,7 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
     obtain ⟨y, hy, rfl⟩ := (hmemXt z).mp hzXt
     exact hR.tN _ (hXt y hy hzX)
   have hsup : X ⊔ Xt = U₁ := by
-    have hprod := pencilNS_card_sup_mul_card_inf (hXtU.trans hUN)
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hXtU.trans hUN)
     have hcXt : Nat.card Xt = Nat.card X :=
       Subgroup.card_map_of_injective (MulAut.conj t).injective
     have hI : Nat.card (X ⊓ Xt : Subgroup G) ≤ (2 ^ f) ^ 2 := by
@@ -335,7 +282,7 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
       intro g hg
       rw [← hsup] at hg
       obtain ⟨x, hx, z, hz, rfl⟩ :=
-        exists_mul_eq_of_mem_sup_of_le_normalizer (hXtU.trans hUN) hg
+        linodd_mem_sup_decomp (hXtU.trans hUN) hg
       obtain ⟨y, hy, rfl⟩ := (hmemXt z).mp hz
       exact ⟨x, hx, y, hy, rfl⟩
     have hfix : ∀ x ∈ X, ∀ y ∈ X, ⁅x, t * y * t⁻¹⁆ ∈ centralizer ({t * v} : Set G) := by
@@ -361,10 +308,10 @@ theorem not_mem_normalizer_of_nonsplit (hD : U3EndingData G L f t T R₂ U₁ s)
     have e : ⁅x₁ * (t * y₁ * t⁻¹), x₂ * (t * y₂ * t⁻¹)⁆ =
         ⁅x₁, t * y₂ * t⁻¹⁆ * ⁅x₂, t * y₁ * t⁻¹⁆⁻¹ := by
       have g2U : x₂ * (t * y₂ * t⁻¹) ∈ U₁ := mul_mem hx₂U hY₂
-      rw [SplitComm.mul_left_eq (hUR _ hx₁U _ (hcomR _ hY₁ _ g2U)).symm
+      rw [mul_left_eq (hUR _ hx₁U _ (hcomR _ hY₁ _ g2U)).symm
           (hR.comm _ (hcomR _ hY₁ _ g2U) _ (hcomR _ hx₁U _ g2U)),
-        SplitComm.mul_right_eq (hUR _ hx₂U _ (hcomR _ hx₁U _ hY₂)).symm,
-        SplitComm.mul_right_eq (hUR _ hx₂U _ (hcomR _ hY₁ _ hY₂)).symm,
+        mul_right_eq (hUR _ hx₂U _ (hcomR _ hx₁U _ hY₂)).symm,
+        mul_right_eq (hUR _ hx₂U _ (hcomR _ hY₁ _ hY₂)).symm,
         hxx, hYY, one_mul, mul_one, commutatorElement_inv]
     rw [e]
     exact mul_mem (hfix x₁ hx₁ y₂ hy₂) (inv_mem (hfix x₂ hx₂ y₁ hy₁))

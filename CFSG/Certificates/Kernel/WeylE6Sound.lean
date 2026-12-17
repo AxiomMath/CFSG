@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.WeylE6
 public import CFSG.Monster.Existence.StdOdd.P5Inputs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -80,14 +81,12 @@ theorem eq_of_f8 {v w : Nat} (hv : v < 2 ^ 40) (hw : w < 2 ^ 40) (h : ∀ r < 5,
   norm_num at h0 h1 h2 h3 h4 hv hw
   omega
 
-theorem shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
 theorem f8_pack {a0 a1 a2 a3 a4 : Nat} (h0 : a0 < 256) (h1 : a1 < 256) (h2 : a2 < 256)
     (h3 : a3 < 256) (h4 : a4 < 256) :
     let X := Nat.add a0 <| Nat.add (Nat.shiftLeft a1 8) <| Nat.add (Nat.shiftLeft a2 16) <|
       Nat.add (Nat.shiftLeft a3 24) (Nat.shiftLeft a4 32)
     f8 X 0 = a0 ∧ f8 X 1 = a1 ∧ f8 X 2 = a2 ∧ f8 X 3 = a3 ∧ f8 X 4 = a4 := by
-  simp only [f8_eq, Nat.add_eq, shl_eq]
+  simp only [f8_eq, Nat.add_eq, k7_shl]
   norm_num
   omega
 

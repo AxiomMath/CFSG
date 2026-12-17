@@ -203,12 +203,6 @@ end Regimes
 
 section Transfer
 
-theorem ggInnerDiagOn_le_normalizer {G : Type} [Group G] {Bs K : Subgroup G}
-    (h : GGInnerDiagOn Bs K) : Bs ≤ Subgroup.normalizer (K : Set G) := by
-  obtain ⟨-, lab, -, hraw⟩ := h
-  obtain ⟨R, _, I, F, -, -, θ, hN, -⟩ := largeEvenRawDatum_exists hraw
-  exact hN
-
 @[expose] def GGTPNTransferB : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G)
     (y : G) (K : Subgroup G) (hc : GGConfig p B Bs x L D J), GGInnerDiagOn Bs L →
@@ -348,18 +342,6 @@ theorem ggTPNTransferI1_of_clauses (hSub : GGNbrSubcomponentInput) (hLoc : GGTPN
     fun h7 hl => hHalf G p B Bs x L D J y K hc hL hK hn hJK h7 hl,
     fun h3 n hl => hRk G p B Bs x L D J y K hc hL hK hn hJK h3 n hl⟩⟩
 
-theorem ggHasLabel_quotCenter_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {lab : LargeEvenLabel} (h : GGHasLabel lab (A ⧸ Subgroup.center A)) :
-    GGHasLabel lab (B ⧸ Subgroup.center B) :=
-  ggHasLabel_of_mulEquiv
-    (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (by
-      ext b
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact (mem_center_iff_of_mulEquiv e a).2 ha
-      · intro hb
-        exact ⟨e.symm b, (mem_center_iff_of_mulEquiv e _).1 (by simpa using hb), by simp⟩)) h
-
 theorem ggNbrTablePNbrInputI1_of_known (hT : GGTPNTransferI1)
     (hK : GGTablePKnownOn fun _ _ => True) : GGNbrTablePNbrInputI1 := by
   intro G _ _ p B Bs x L D J y K hc hL hKi hn hI1 labJ labK _ _ _ _
@@ -418,3 +400,11 @@ end A8Leaf
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ltrn2c_fixSub_eq {X : Type*} [Group X] (σ : MulAut X) :
+    ggFixSub σ = ggAutFixedSubgroup σ := by
+  ext x; simp [ggFixSub, ggAutFixedSubgroup]
+
+end CFSG.StandardType

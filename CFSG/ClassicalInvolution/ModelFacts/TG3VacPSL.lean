@@ -36,7 +36,7 @@ theorem eq_of_central_ratio_longRoot (hn : 2 ≤ n) (hn4 : n ≠ 4) {L₁ L₂ :
     (hc : i₂ * i₁⁻¹ ∈ Subgroup.center SL(n, 𝔽₃)) : L₁ = L₂ := by
   classical
   let _ : Fintype 𝔽₃ := Fintype.ofFinite _
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   obtain ⟨r, hr, hscal⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
   have hr0 : r ≠ 0 := by
     rintro rfl
@@ -46,7 +46,7 @@ theorem eq_of_central_ratio_longRoot (hn : 2 ≤ n) (hn4 : n ≠ 4) {L₁ L₂ :
     have h := FiniteField.pow_card_sub_one_eq_one r hr0
     have hcard : Fintype.card 𝔽₃ = 3 := by
       rw [← Nat.card_eq_fintype_card]
-      exact natCard_galoisField_three
+      exact Q3.Q3Z.natCard_galoisField_three
     rw [hcard] at h
     simpa [pow_two] using h
   have hi : (i₂ : Matrix (Fin n) (Fin n) 𝔽₃) =
@@ -80,8 +80,8 @@ theorem compGen3Twin_psl {k : ℕ} (hadm : StatedLieAdmissible .PSL k 3 1) (hk :
   have hk2 : 2 ≤ k := hadm.2.2.1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hfin : Finite (compModel 3 1 .PSL (m + 1)).G :=
     finite_modelUniv (t := .PSL) hp2 Nat.prime_three trivial hadm
   have hL := fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := m) (by omega)

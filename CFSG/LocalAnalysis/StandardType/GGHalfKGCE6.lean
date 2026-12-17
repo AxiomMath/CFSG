@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -35,7 +34,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -56,40 +53,23 @@ public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Open CFSG.SeitzReduction CFSG.StandardType.GGHalf CFSG.StandardType.GGSixE6Two
-
-private theorem ggHalfKGCE6_cent_eq_of_mem_zpowers {G : Type*} [Group G] [Finite G] {t z : G}
-    (hz : z ∈ Subgroup.zpowers t) (hzt : orderOf z = orderOf t) :
-    Subgroup.centralizer ({z} : Set G) = Subgroup.centralizer ({t} : Set G) := by
-  have hzp : Subgroup.zpowers z = Subgroup.zpowers t := by
-    refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hz) ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hzt]
-  have h1 : Subgroup.centralizer (Subgroup.zpowers z : Set G) =
-      Subgroup.centralizer ({z} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have h2 : Subgroup.centralizer (Subgroup.zpowers t : Set G) =
-      Subgroup.centralizer ({t} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [← h1, ← h2, hzp]
 
 private theorem ggHalfKGCE6_exists_conj_zpowers
     (t y : EC) (ht : orderOf t = 31) (hy : orderOf y = 31) :
@@ -143,9 +123,9 @@ private theorem ggHalfKGCE6_cent_eq_conj
   have hy_eq : y = g⁻¹ * (MulAut.conj g y) * (g⁻¹)⁻¹ := by
     simp only [MulAut.conj_apply, inv_inv]
     group
-  rw [hy_eq, CFSG.GroupTheory.GL52.centralizer_conj]
+  rw [hy_eq, Assembly.Dichotomy.centralizer_conj_eq]
   congr 1
-  refine ggHalfKGCE6_cent_eq_of_mem_zpowers hg ?_
+  refine centralizer_singleton_eq_of_mem_zpowers hg ?_
   exact (orderOf_injective (MulAut.conj g).toMonoidHom (MulEquiv.injective _) y).trans
     (by rw [hy, ht])
 

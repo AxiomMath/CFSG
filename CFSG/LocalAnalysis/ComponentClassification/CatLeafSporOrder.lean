@@ -22,7 +22,6 @@ public import CFSG.Sporadic.Suz.Simple
 public import CFSG.Sporadic.ONOddCore.Block
 public import CFSG.Sporadic.HNSchreier.Order
 public import CFSG.Sporadic.Ly
-public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSporadicDihedralGW
 public import CFSG.Monster.Existence.DLevelRank
 public import CFSG.Monster.AxisCount.BabySetup
 public import Certificates.Certificate13
@@ -55,59 +54,32 @@ public import Certificates.Certificate39
 public import Certificates.Certificate40
 public import Certificates.Certificate41
 public import Certificates.Certificate1005
-public import Certificates.Certificate1012
 public import Certificates.Certificate1020
 public import Certificates.Certificate1021
 public import Certificates.Certificate1022
 public import Certificates.Certificate2096
-public import Certificates.Certificate2102
 public import Certificates.Certificate2107
 public import Certificates.Certificate2197
 public import Certificates.Certificate2211
-public import Certificates.Certificate2212
-public import Certificates.Certificate2213
 public import Certificates.Certificate2217
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3024
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3029
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3084
 public import Certificates.Certificate3085
-public import Certificates.Certificate3086
-public import Certificates.Certificate3091
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3138
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
-public import Certificates.Certificate3171
-public import Certificates.Certificate3172
-public import Certificates.Certificate3173
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
@@ -155,21 +127,13 @@ public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.Sporadic.He
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.ONOddCore.SylowEight
-public import CFSG.Sporadic.Presentation.Ly
-public import CFSG.Sporadic.Th
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
@@ -184,15 +148,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -203,15 +162,15 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Sporadic.ON.Simple
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
 namespace CFSG.ComponentClassification.CatLeaf
 
 open CFSG Subgroup CFSG.Blueprint
-
-theorem card_nativeB' : Nat.card NativeSporadic.B = 4154781481226426191177580544000000 :=
-  Monster.Existence.card_Cbar_eq_card_B.symm.trans Monster.AxisCount.Baby.natCard_Cbar
 
 theorem not_dvd_card_carrier {s : TauCeti.SporadicName} (hHe : s ≠ .He) (hFi : s ≠ .Fi24Prime)
     (hM : s ≠ .M) : ¬ 4030387200 ∣ Nat.card (NativeSporadic.Carrier s) := by
@@ -245,7 +204,7 @@ theorem not_dvd_card_carrier {s : TauCeti.SporadicName} (hHe : s ≠ .He) (hFi :
   | Suz => rw [show Nat.card (NativeSporadic.Carrier .Suz) = Nat.card NativeSporadic.Suz from rfl,
       Sporadic.Suz.card_Suz]; decide
   | ONan => rw [show Nat.card (NativeSporadic.Carrier .ONan) = Nat.card NativeSporadic.ON from rfl,
-      Sporadic.ONOddCore.card_native_ON]; decide
+      Sporadic.ON.card_ON_eq]; decide
   | Co1 => rw [show Nat.card (NativeSporadic.Carrier .Co1) = Nat.card NativeSporadic.Co1 from rfl,
       Sporadic.Co1.card_Co1]; decide
   | Co2 => rw [show Nat.card (NativeSporadic.Carrier .Co2) = Nat.card NativeSporadic.Co2 from rfl,
@@ -260,11 +219,11 @@ theorem not_dvd_card_carrier {s : TauCeti.SporadicName} (hHe : s ≠ .He) (hFi :
       Sporadic.Fi23.card_Fi23]; decide
   | Fi24Prime => exact absurd rfl hFi
   | HN => rw [show Nat.card (NativeSporadic.Carrier .HN) = Nat.card NativeSporadic.HN from rfl,
-      Sporadic.HNSchreier.card_HN]; decide
+      CFSG.Sporadic.HN.card_HN]; decide
   | Ly => rw [show Nat.card (NativeSporadic.Carrier .Ly) = Nat.card NativeSporadic.Ly from rfl,
-      Sporadic.Ly.card_Ly]; decide
+      CFSG.Sporadic.Ly.card_Ly']; decide
   | Th => rw [show Nat.card (NativeSporadic.Carrier .Th) = Nat.card NativeSporadic.Th from rfl,
-      UnbalancedCorr.card_nativeTh]; decide
+      CFSG.Sporadic.Th.card_nativeTh_kernel]; decide
   | B => rw [show Nat.card (NativeSporadic.Carrier .B) = Nat.card NativeSporadic.B from rfl,
       card_nativeB']; decide
   | M => exact absurd rfl hM

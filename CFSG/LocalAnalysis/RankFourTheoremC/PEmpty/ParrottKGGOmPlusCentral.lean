@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualStable
 public import CFSG.RankThree.PartOne.KLC.D4OutCentral
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem isCyclic_of_smul_plusCX (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f)
     (hSI : S ⊓ (MulAut.conj : matrixProjectiveDerived (coordinateQuadPlus 4 F) →*
       MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 F))).range = ⊥)
     (hSX : ∀ s ∈ S, s • plusCX 4 F = plusCX 4 F) : IsCyclic ↥S := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   refine isCyclic_of_injective
     ((plusImageFieldPart hf hF (by norm_num)).comp (Subgroup.inclusion hSE)) ?_
   rw [injective_iff_map_eq_one]

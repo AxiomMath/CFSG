@@ -10,6 +10,9 @@ import CFSG.Certificates.Kernel.BfsPinUnpack
 import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -26,25 +29,23 @@ attribute [local irreducible] idTab idA ruA0A ruA1A
 
 abbrev Cn (p : Nat) : Prop := canonK 4060 12 (mask 12) (4060 * 12) p = true
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem hsz : szOK 4060 12 = true := by decide
 
 theorem cE : Cn e := canon_pidn hsz
 
 theorem hidA : idA 4060 = unpack 4060 12 e := (idK_sound idOK).symm
 
-theorem hidT : idTab 4060 = unpack 4060 12 e := idTab_unpack' hsz
+theorem hidT : idTab 4060 = unpack 4060 12 e := PEnum.idTab_unpack hsz
 
 theorem cpc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) := CFSG.KC.BfsPin.canonK_pcomp hp hq
 
 theorem comp_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     comp 4060 (unpack 4060 12 p) (unpack 4060 12 q) = unpack 4060 12 (pc p q) :=
-  comp_unpack' hp hq
+  CFSG.KD.LQT.HO.comp_unp hp hq
 
 theorem compA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compA 4060 (unpack 4060 12 p) (unpack 4060 12 q) = unpack 4060 12 (pc p q) := by
-  rw [← CFSG.KC.PermTool.comp_eq]
+  rw [← CFSG.KC.SuzCentreK.comp_eq_compA]
   exact comp_u hp hq
 
 theorem eqA_u {p q : Nat} (hp : Cn p) (hq : Cn q) :
@@ -64,9 +65,9 @@ theorem kL : andB (lettersK 2 tmWordA) (andB (lettersK 2 tmWordB) (andB (letters
 
 theorem gens_c : Cn A0 ∧ Cn A1 ∧ Cn A0I ∧ Cn A1I := by
   have h := kC
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h4⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h4⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem letters : lettersK 2 tmWordA = true ∧ lettersK 2 tmWordB = true ∧
@@ -74,26 +75,26 @@ theorem letters : lettersK 2 tmWordA = true ∧ lettersK 2 tmWordB = true ∧
     lettersK 4 tmWordG1 = true ∧ (∀ i < 4, lettersK 2 (tmWordsS.getD i []) = true) ∧
     ∀ j < 7, lettersK 2 (tmWordsC.getD j []) = true := by
   have h := kL
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h8⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h8⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, h3, h4, h5, h6, fun i hi => CFSG.KS.Raw.Orb.allN_iff.1 h7 i hi,
     fun j hj => CFSG.KS.Raw.Orb.allN_iff.1 h8 j hj⟩
 
 theorem ok_spec {p : Nat} (h : ok p = true) : Cn p ∧ Cn (pinv p) ∧ pk p (pinv p) = true := by
   unfold ok at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, h3⟩
 
 theorem okI_spec {p q : Nat} (h : okI p q = true) : Cn p ∧ Cn q ∧ pk p q = true := by
   unfold okI at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, h3⟩
 
 theorem inv_parts : (Cn TA ∧ Cn TAI ∧ pk TA TAI = true) ∧ (Cn TB ∧ Cn TBI ∧ pk TB TBI = true) ∧
@@ -102,13 +103,13 @@ theorem inv_parts : (Cn TA ∧ Cn TAI ∧ pk TA TAI = true) ∧ (Cn TB ∧ Cn TB
     (∀ i < 4, Cn (SG i) ∧ Cn (pinv (SG i)) ∧ pk (SG i) (pinv (SG i)) = true) ∧
     (∀ j < 7, Cn (CG j) ∧ Cn (CGI j) ∧ pk (CG j) (CGI j) = true) := by
   have h := kInv
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h8⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h8⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨ok_spec h1, ok_spec h2, ok_spec h3, ok_spec h4, ok_spec h5, h6,
     fun i hi => ok_spec (CFSG.KS.Raw.Orb.allN_iff.1 h7 i hi),
     fun j hj => okI_spec (CFSG.KS.Raw.Orb.allN_iff.1 h8 j hj)⟩
@@ -122,14 +123,11 @@ theorem word_of {S : Array (Array Nat)} {k : Nat} {PS PSI : Nat → Nat} {wd : L
   simp only [hsz, hl]
   exact Nat.beq_refl _
 
-theorem a0_c : ruA0A = unpack 4060 12 A0 := a0_eq
-theorem a1_c : ruA1A = unpack 4060 12 A1 := a1_eq
-
 theorem gen2_bind : tmGen2.size = 2 ∧ ∀ j < 2, tmGen2[j]! = unpack 4060 12 (sel2 A0 A1 j) := by
   refine ⟨rfl, fun j hj => ?_⟩
   match j, hj with
-  | 0, _ => exact a0_c
-  | 1, _ => exact a1_c
+  | 0, _ => exact CertificateChecks.KernelSporSch.RuG.a0_eq
+  | 1, _ => exact CertificateChecks.KernelSporSch.RuG.a1_eq
 
 theorem gen2_p : ∀ j < 2, pk (sel2 A0 A1 j) (sel2 A0I A1I j) = true := by
   intro j hj
@@ -157,9 +155,6 @@ theorem tB_eq : tmTB = unpack 4060 12 TB := by
 theorem tL_eq : tmTL = unpack 4060 12 TL := by
   unfold tmTL
   rw [gen2i_eq, word_of gen2_bind gen2_p letters.2.2.1, w2_eq kTL]
-
-theorem inv_u {a : Array Nat} {P PI : Nat} (ha : a = unpack 4060 12 P) (h : pk P PI = true) :
-    ruInv a = unpack 4060 12 PI ∧ isInvA 4060 a (ruInv a) = true := inv_of ha h
 
 theorem genAB_bind : tmGenAB.size = 2 ∧ ∀ j < 2, tmGenAB[j]! = unpack 4060 12 (sel2 TA TB j) := by
   refine ⟨rfl, fun j hj => ?_⟩
@@ -196,7 +191,7 @@ theorem cG_eq {j : Nat} (hj : j < 7) : tmCGen j = unpack 4060 12 (CG j) := by
   rw [genABi_eq, word_of genAB_bind genAB_p (letters.2.2.2.2.2.2.2 j hj),
     wab_eq (CFSG.KS.Raw.Orb.allN_iff.1 kCG j hj)]
 
-theorem tLi_eq : ruInv tmTL = unpack 4060 12 TLI := (inv_u tL_eq inv_parts.2.2.1.2.2).1
+theorem tLi_eq : ruInv tmTL = unpack 4060 12 TLI := (CertificateChecks.KernelSporSch.RuG.inv_of tL_eq inv_parts.2.2.1.2.2).1
 
 theorem tAl_eq : tmTAl = unpack 4060 12 TAl := by
   obtain ⟨cA, -, -⟩ := inv_parts.1
@@ -235,7 +230,7 @@ theorem gen4i_eq : tmGen4i = rawInvs 4060 tmGen4 := by
 theorem ppow_succ (p k : Nat) :
     ppow 4060 12 (mask 12) e p (k + 1) = pc p (ppow 4060 12 (mask 12) e p k) := by
   change strictN (ppow 4060 12 (mask 12) e p k) (fun q => pcomp 4060 12 (mask 12) p q) = _
-  exact strictN_app' _ _
+  exact QMdlK.strictN_q _ _
 
 theorem powA_u {p : Nat} (hp : Cn p) : ∀ k,
     powA 4060 (unpack 4060 12 p) k = unpack 4060 12 (ppow 4060 12 (mask 12) e p k) ∧
@@ -248,37 +243,23 @@ theorem powA_u {p : Nat} (hp : Cn p) : ∀ k,
     change compA 4060 (unpack 4060 12 p) (powA 4060 (unpack 4060 12 p) k) = _
     rw [ih1, compA_u hp ih2]
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · have h' : Nat.beq a b = false := by
-      cases h2 : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h2) h
-    rw [h']
-    exact beq_false_of_ne h
-
-theorem notB_beq {a b : Nat} (h : notB (Nat.beq a b) = true) : Nat.beq a b = false := notB_iff.1 h
-
 theorem basic : tmBasicCheck = true := by
   have cA0 := gens_c.1
   have h := kBasic
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   have i0 := inv_of a0_eq pA0
   have i1 := inv_of a1_eq pA1
   have e1 : eqA 4060 (compA 4060 ruA0A ruA0A) (idA 4060) = true := by
-    rw [a0_c, compA_u cA0 cA0, hidA, eqA_u (cpc cA0 cA0) cE]
+    rw [CertificateChecks.KernelSporSch.RuG.a0_eq, compA_u cA0 cA0, hidA, eqA_u (cpc cA0 cA0) cE]
     exact h1
   have e2 : eqA 4060 ruA0A (idA 4060) = false := by
-    rw [a0_c, hidA, eqA_u cA0 cE]
-    exact notB_beq h2
+    rw [CertificateChecks.KernelSporSch.RuG.a0_eq, hidA, eqA_u cA0 cE]
+    exact CFSG.KC.B0SuzK.beq_false_of_notB h2
   have e3 : allLt 4060 (fun i => ruA0A[i]! != i) = true := by
     rw [CFSG.Monster.B.Co2.allLt_iff]
     intro i hi
-    rw [a0_c, CFSG.KC.BfsPin.unpack_get' hi, bne, beq_nat, notB_beq (CFSG.KS.Raw.Orb.allN_iff.1 h3 i hi)]
+    rw [CertificateChecks.KernelSporSch.RuG.a0_eq, SporSch.unpack_getT hi, bne, CFSG.KC.NatBuckets.beqN, CFSG.KC.B0SuzK.beq_false_of_notB (CFSG.KS.Raw.Orb.allN_iff.1 h3 i hi)]
     rfl
   unfold tmBasicCheck
   simp only [i0.2, i1.2, e1, e2, e3, Bool.true_and, Bool.and_true, Bool.not_false]
@@ -289,40 +270,40 @@ theorem ab : tmABCheck = true := by
   obtain ⟨cA, -, pA⟩ := inv_parts.1
   obtain ⟨cB, -, pB⟩ := inv_parts.2.1
   have h := kAB
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h8⟩ := andB_iff.1 h
-  have iA := inv_u tA_eq pA
-  have iB := inv_u tB_eq pB
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h8⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  have iA := CertificateChecks.KernelSporSch.RuG.inv_of tA_eq pA
+  have iB := CertificateChecks.KernelSporSch.RuG.inv_of tB_eq pB
   have m1 : eqA 4060 (compA 4060 tmTA ruA0A) (compA 4060 ruA0A tmTA) = true := by
-    rw [tA_eq, a0_c, compA_u cA cA0, compA_u cA0 cA, eqA_u (cpc cA cA0) (cpc cA0 cA)]
+    rw [tA_eq, CertificateChecks.KernelSporSch.RuG.a0_eq, compA_u cA cA0, compA_u cA0 cA, eqA_u (cpc cA cA0) (cpc cA0 cA)]
     exact h1
   have m2 : eqA 4060 (compA 4060 tmTB ruA0A) (compA 4060 ruA0A tmTB) = true := by
-    rw [tB_eq, a0_c, compA_u cB cA0, compA_u cA0 cB, eqA_u (cpc cB cA0) (cpc cA0 cB)]
+    rw [tB_eq, CertificateChecks.KernelSporSch.RuG.a0_eq, compA_u cB cA0, compA_u cA0 cB, eqA_u (cpc cB cA0) (cpc cA0 cB)]
     exact h2
   have p1 : eqA 4060 (powA 4060 tmTA 5) (idA 4060) = true := by
     rw [tA_eq, (powA_u cA 5).1, hidA, eqA_u (powA_u cA 5).2 cE]
     exact h3
   have n1 : eqA 4060 tmTA (idA 4060) = false := by
     rw [tA_eq, hidA, eqA_u cA cE]
-    exact notB_beq h4
+    exact CFSG.KC.B0SuzK.beq_false_of_notB h4
   have p2 : eqA 4060 (powA 4060 tmTB 7) (idA 4060) = true := by
     rw [tB_eq, (powA_u cB 7).1, hidA, eqA_u (powA_u cB 7).2 cE]
     exact h5
   have n2 : eqA 4060 tmTB (idA 4060) = false := by
     rw [tB_eq, hidA, eqA_u cB cE]
-    exact notB_beq h6
+    exact CFSG.KC.B0SuzK.beq_false_of_notB h6
   have p3 : eqA 4060 (powA 4060 (compA 4060 tmTA tmTB) 13) (idA 4060) = true := by
     rw [tA_eq, tB_eq, compA_u cA cB, (powA_u (cpc cA cB) 13).1, hidA,
       eqA_u (powA_u (cpc cA cB) 13).2 cE]
     exact h7
   have n3 : eqA 4060 (compA 4060 tmTA tmTB) (idA 4060) = false := by
     rw [tA_eq, tB_eq, compA_u cA cB, hidA, eqA_u (cpc cA cB) cE]
-    exact notB_beq h8
+    exact CFSG.KC.B0SuzK.beq_false_of_notB h8
   unfold tmABCheck
   simp only [iA.2, iB.2, m1, m2, p1, n1, p2, n2, p3, n3, Bool.true_and, Bool.not_false]
 
@@ -333,26 +314,26 @@ theorem zl : tmZLCheck = true := by
   obtain ⟨-, -, pBl⟩ := inv_parts.2.2.2.2.1
   have cZ := inv_parts.2.2.2.2.2.1
   have h := kZL
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h4⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h4⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   have z1 : eqA 4060 (compA 4060 tmTZ tmTZ) (idA 4060) = true := by
     rw [tZ_eq, compA_u cZ cZ, hidA, eqA_u (cpc cZ cZ) cE]
     exact h1
   have z2 : eqA 4060 tmTZ (idA 4060) = false := by
     rw [tZ_eq, hidA, eqA_u cZ cE]
-    exact notB_beq h2
+    exact CFSG.KC.B0SuzK.beq_false_of_notB h2
   have z3 : (tmTZ[tmZFix]! == tmZFix) = true := by
     have e0 : tmZFix = 0 := rfl
     have hz0 := Nat.eq_of_beq_eq_true h3
-    rw [e0, tZ_eq, CFSG.KC.BfsPin.unpack_get' (by norm_num), hz0]
+    rw [e0, tZ_eq, SporSch.unpack_getT (by norm_num), hz0]
     rfl
-  have iL := inv_u tL_eq pL
-  have iAl := inv_u tAl_eq pAl
-  have iBl := inv_u tBl_eq pBl
+  have iL := CertificateChecks.KernelSporSch.RuG.inv_of tL_eq pL
+  have iAl := CertificateChecks.KernelSporSch.RuG.inv_of tAl_eq pAl
+  have iBl := CertificateChecks.KernelSporSch.RuG.inv_of tBl_eq pBl
   have z4 : eqA 4060 (compA 4060 (compA 4060 tmTL ruA0A) (ruInv tmTL)) (compA 4060 ruA0A tmTZ) =
       true := by
-    rw [tLi_eq, tL_eq, a0_c, tZ_eq, compA_u cL cA0, compA_u (cpc cL cA0) cLI, compA_u cA0 cZ,
+    rw [tLi_eq, tL_eq, CertificateChecks.KernelSporSch.RuG.a0_eq, tZ_eq, compA_u cL cA0, compA_u (cpc cL cA0) cLI, compA_u cA0 cZ,
       eqA_u (cpc (cpc cL cA0) cLI) (cpc cA0 cZ)]
     exact h4
   unfold tmZLCheck
@@ -361,13 +342,13 @@ theorem zl : tmZLCheck = true := by
 
 theorem gen : tmGenCheck = true := by
   have h := kGen
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   have cA0 := gens_c.1
   have cA1 := gens_c.2.1
   unfold tmGenCheck
   rw [gen4i_eq, word_of gen4_bind gen4_p letters.2.2.2.2.1,
     word_of gen4_bind gen4_p letters.2.2.2.2.2.1, Nat.eq_of_beq_eq_true h1,
-    Nat.eq_of_beq_eq_true h2, a0_c, a1_c, eqA_u cA0 cA0, eqA_u cA1 cA1, Nat.beq_refl,
+    Nat.eq_of_beq_eq_true h2, CertificateChecks.KernelSporSch.RuG.a0_eq, CertificateChecks.KernelSporSch.RuG.a1_eq, eqA_u cA0 cA0, eqA_u cA1 cA1, Nat.beq_refl,
     Nat.beq_refl]
   rfl
 
@@ -386,10 +367,10 @@ theorem enum_parts : SE.cnt = 64 ∧ SE.k = 4 ∧ penumHdK e SE.cnt 64 SE.T SE.P
     penumSlK 4060 12 (mask 12) (4060 * 12) false SE.G SE.GI 4 SE.cnt SE.T SE.PL SE.POS SE.SRT
       SE.SRI 0 16 = true := by
   have h := kEnum
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h5⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h5⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3,
     fun i hi => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h4 i hi), h5⟩
 
@@ -417,7 +398,7 @@ theorem encS : enumBFS 4060 tmSTabs 64 = penumRec 4060 12 SE.cnt SE.T SE.PL ∧
 theorem zj_eq {j : Nat} (hj : j < 7) : tmZj j = unpack 4060 12 (ZJ j) ∧ Cn (ZJ j) := by
   obtain ⟨cC, cCI, pC⟩ := inv_parts.2.2.2.2.2.2.2 j hj
   have cZ := inv_parts.2.2.2.2.2.1
-  have iC := inv_u (cG_eq hj) pC
+  have iC := CertificateChecks.KernelSporSch.RuG.inv_of (cG_eq hj) pC
   unfold tmZj ZJ
   rw [iC.1, cG_eq hj, tZ_eq]
   unfold conjTab
@@ -468,17 +449,17 @@ theorem cover_pt {x : Nat} (hx : Cn x) (h : orB (Nat.beq x e) (orB (notB (invPt 
       rw [this]
       rfl
   rw [e1, e2, e3, e4]
-  rcases orB_iff.1 h with h1 | h1
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h1 | h1
   · rw [h1]; rfl
-  rcases orB_iff.1 h1 with h2 | h2
-  · rw [notB_iff] at h2
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h1 with h2 | h2
+  · rw [CFSG.KC.U45.notB45] at h2
     rw [h2]
     simp
-  rcases orB_iff.1 h2 with h3 | h3
-  · rw [notB_iff] at h3
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h2 with h3 | h3
+  · rw [CFSG.KC.U45.notB45] at h3
     rw [h3]
     simp
-  · rw [notB_iff] at h3
+  · rw [CFSG.KC.U45.notB45] at h3
     rw [h3]
     simp
 
@@ -488,12 +469,12 @@ theorem sylow : tmSylowCheck = true := by
     rw [List.all_eq_true]
     intro i hi
     have hi' := List.mem_range.1 hi
-    exact (inv_u (sG_eq hi') (inv_parts.2.2.2.2.2.2.1 i hi').2.2).2
+    exact (CertificateChecks.KernelSporSch.RuG.inv_of (sG_eq hi') (inv_parts.2.2.2.2.2.2.1 i hi').2.2).2
   have hc : (List.range 7).all (fun j => isInvA 4060 (tmCGen j) (ruInv (tmCGen j))) = true := by
     rw [List.all_eq_true]
     intro j hj
     have hj' := List.mem_range.1 hj
-    exact (inv_u (cG_eq hj') (inv_parts.2.2.2.2.2.2.2 j hj').2.2).2
+    exact (CertificateChecks.KernelSporSch.RuG.inv_of (cG_eq hj') (inv_parts.2.2.2.2.2.2.2 j hj').2.2).2
   have hz : tmSTabs.all (fun g => comp 4060 g tmTZ == comp 4060 tmTZ g) = true := by
     rw [Array.all_eq_true]
     intro g hg
@@ -514,7 +495,7 @@ theorem sylow : tmSylowCheck = true := by
     have hi' : i < SE.cnt := by simpa using hi
     rw [Array.getElem_ofFn]
     have h := CFSG.KS.Raw.Orb.allN_iff.1 kCover i (by rw [enum_parts.1] at hi'; exact hi')
-    rw [strictB_app] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     exact cover_pt (penumPt_canon (ptS i hi')) h
   unfold tmSylowCheck
   rw [hs, hc, hz, hE, encS.2, ← hE, hsize, hcov]

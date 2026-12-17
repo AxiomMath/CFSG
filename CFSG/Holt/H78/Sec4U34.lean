@@ -18,13 +18,13 @@ theorem exists_apply_eq_of_pow_two_pow_eq_one (hΔ : Odd (Nat.card Δ)) {s : Equ
   classical
   have := Fintype.ofFinite Δ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq hs
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hs
   rw [Nat.card_eq_fintype_card, Nat.odd_iff] at hΔ
-  have hpos : 0 < s.supportᶜ.card := by
+  have hpos : 0 < s.supportFinsetᶜ.card := by
     unfold Nat.ModEq at hmod
     omega
   obtain ⟨b, hb⟩ := Finset.card_pos.mp hpos
-  exact ⟨b, by simpa [Equiv.Perm.mem_support] using hb⟩
+  exact ⟨b, by simpa [Equiv.Perm.mem_supportFinset_iff] using hb⟩
 
 namespace IsBenderAction
 
@@ -375,18 +375,18 @@ theorem ncard_fixedBy_eq_two_of_mem (hA : IsBenderAction ↥L Δ 2 3 e) {x : Equ
   have hcard : Fintype.card Δ = 65 := by
     rw [← Nat.card_eq_fintype_card, hA.card_eq]
     norm_num
-  have hmod := Equiv.Perm.card_compl_support_modEq hxk
-  have hset : fixedBy Δ x = ↑(x.supportᶜ) := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hxk
+  have hset : fixedBy Δ x = ↑(x.supportFinsetᶜ) := by
     ext δ
-    simp [Equiv.Perm.mem_support, Equiv.Perm.smul_def]
+    simp [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.smul_def]
   rw [hset, Set.ncard_coe_finset]
-  have h2 : 1 < x.supportᶜ.card := by
+  have h2 : 1 < x.supportFinsetᶜ.card := by
     unfold Nat.ModEq at hmod
     rw [hcard] at hmod
     omega
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp h2
-  have hxa : x a = a := by simpa [Equiv.Perm.mem_support] using ha
-  have hxb : x b = b := by simpa [Equiv.Perm.mem_support] using hb
+  have hxa : x a = a := by simpa [Equiv.Perm.mem_supportFinset_iff] using ha
+  have hxb : x b = b := by simpa [Equiv.Perm.mem_supportFinset_iff] using hb
   have hx'D : (⟨x, hxL⟩ : ↥L) ∈ stabilizer ↥L a ⊓ stabilizer ↥L b := ⟨hxa, hxb⟩
   obtain ⟨t, ht, hta⟩ := hA.exists_involution_smul_eq hab
   obtain ⟨Q, hQ⟩ := hA.exists_sylow_le_stabilizer a
@@ -420,9 +420,9 @@ theorem ncard_fixedBy_eq_two_of_mem (hA : IsBenderAction ↥L Δ 2 3 e) {x : Equ
     have h : x' ∈ (⁅stabilizer ↥L a ⊓ stabilizer ↥L b, Subgroup.zpowers t⁆).subgroupOf
         (stabilizer ↥L a ⊓ stabilizer ↥L b) := hzeq ▸ Subgroup.mem_zpowers x'
     exact Subgroup.mem_subgroupOf.mp h
-  have hsub : x.supportᶜ = {a, b} := by
+  have hsub : x.supportFinsetᶜ = {a, b} := by
     ext γ
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_insert,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_insert,
       Finset.mem_singleton]
     constructor
     · intro hγ

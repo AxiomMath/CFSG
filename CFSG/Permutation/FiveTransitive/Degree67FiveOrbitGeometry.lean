@@ -27,7 +27,7 @@ private theorem eleven_fixed_le_twentyThree
   have hfixed : Nat.card (fixedBy X g) ≤ 33 := by
     change Nat.card (Function.fixedPoints g.val) ≤ 33
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.sum_cycleType,hcard]
-    have hs := Finset.card_le_univ g.val.support
+    have hs := Finset.card_le_univ g.val.supportFinset
     rw [hcard] at hs
     omega
   let a : Function.End X := g.val.toFun

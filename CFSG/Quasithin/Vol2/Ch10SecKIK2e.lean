@@ -45,15 +45,4 @@ theorem le_seven_of_dvd {p : ℕ} (hp : p.Prime) (h : p ∣ 7560) : p ≤ 7 := b
     · exact (Nat.le_of_dvd (by norm_num) h).trans (by norm_num)
   · exact Nat.le_of_dvd (by norm_num) h
 
-theorem not_sixteen_dvd {p : ℕ} (hp8 : p % 8 = 3 ∨ p % 8 = 5) : ¬ 16 ∣ p * (p ^ 2 - 1) := by
-  have h16 : p % 16 = 3 ∨ p % 16 = 5 ∨ p % 16 = 11 ∨ p % 16 = 13 := by omega
-  have hsq : p ^ 2 % 16 = 9 := by
-    rw [Nat.pow_mod]
-    rcases h16 with h | h | h | h <;> rw [h]
-  have h1 : (p ^ 2 - 1) % 16 = 8 := by
-    generalize p ^ 2 = q at hsq ⊢
-    omega
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.mul_mod, h1]
-  rcases h16 with h | h | h | h <;> rw [h] <;> norm_num
-
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

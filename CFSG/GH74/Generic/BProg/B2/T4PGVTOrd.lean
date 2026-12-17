@@ -9,33 +9,26 @@ namespace CFSG.GH74.Generic.BProg.B2.T4.PGV
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint Subgroup
 
-theorem card_dvd_factorial {k : ℕ} (G : Subgroup (Equiv.Perm (Fin k))) :
-    Nat.card ↥G ∣ Nat.factorial k := by
-  have h1 : Nat.card ↥G ∣ Nat.card (Equiv.Perm (Fin k)) := Subgroup.card_subgroup_dvd_card _
-  have h2 : Nat.card (Equiv.Perm (Fin k)) = Nat.factorial k := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rwa [h2] at h1
-
 theorem q3_alt (n : ℕ) (hn : n ≤ 11) :
     Q3Empty (fun X _ => Nonempty (X ≃* alternatingGroup (Fin n))) := by
   rintro N _ _ H t K hs ⟨e⟩
   have h1 : Nat.card ↥H ∣ Nat.factorial 11 := by
     rw [Nat.card_congr e.toEquiv]
-    exact (card_dvd_factorial _).trans (Nat.factorial_dvd_factorial hn)
+    exact (CFSG.GH74.Generic.BProg.B2.ShapeSporadic.card_dvd_factorial _).trans (Nat.factorial_dvd_factorial hn)
   exact hs.false_of_dvd ((Subgroup.card_dvd_of_le inf_le_left).trans h1) (by decide)
 
 theorem q3_m11 : Q3Empty (fun X _ => NativeSporadic.IsSporadic X .M11) := by
   rintro N _ _ H t K hs ⟨e⟩
   have h1 : Nat.card ↥H ∣ Nat.factorial 11 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_dvd_factorial NativeSporadic.M11
+    exact CFSG.GH74.Generic.BProg.B2.ShapeSporadic.card_dvd_factorial NativeSporadic.M11
   exact hs.false_of_dvd ((Subgroup.card_dvd_of_le inf_le_left).trans h1) (by decide)
 
 theorem q3_m12 : Q3Empty (fun X _ => NativeSporadic.IsSporadic X .M12) := by
   rintro N _ _ H t K hs ⟨e⟩
   have h1 : Nat.card ↥H ∣ Nat.factorial 12 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_dvd_factorial NativeSporadic.M12
+    exact CFSG.GH74.Generic.BProg.B2.ShapeSporadic.card_dvd_factorial NativeSporadic.M12
   exact hs.false_of_dvd ((Subgroup.card_dvd_of_le inf_le_left).trans h1) (by decide)
 
 theorem q3_m22 : Q3Empty (fun X _ => NativeSporadic.IsSporadic X .M22) :=
@@ -74,7 +67,7 @@ theorem q3_l34 : Q3Empty (fun X _ => LieModel X .PSL 3 2 2) := fun _ _ _ _ _ _ h
 theorem q3_u34 : Q3Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro N _ _ H t K hs hS
   have hc := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psu_three
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hS)
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hS)
   exact hs.false_of_card (m := 62400) (by norm_num at hc; exact hc) (by decide)
 
 theorem q3_sz8 : Q3Empty (fun X _ => LieModel X .twistedB2 0 2 3) := fun _ _ _ _ _ _ hs hS =>

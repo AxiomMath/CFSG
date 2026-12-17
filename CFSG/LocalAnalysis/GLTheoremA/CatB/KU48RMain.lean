@@ -207,7 +207,7 @@ theorem u48RootResidual_holds (G : Type) [Group G] [Finite G] :
           (Y.1.map (alphaA e (b : G) (hAN b.2)).toMonoidHom).map (alphaA e (a : G) (hAN a.2)).toMonoidHom
         rw [Subgroup.map_map, alphaA_toMonoidHom_congr e (show ((a * b : ↥A) : G) = (a : G) * (b : G) from rfl)
           (hAN (a * b : ↥A).2) (hAN (a * b : ↥A).2), alphaA_mul e (a : G) (b : G) (hAN a.2) (hAN b.2) (hAN (a * b : ↥A).2)]) }
-  have hA3 : IsPGroup 3 ↥A := isPGroup_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 ↥A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   obtain ⟨Y, hY⟩ := exists_fixed_of_card hA3 hcard
   obtain ⟨w, ⟨hwR, hw0⟩, hwX⟩ := Y.2
   have hiso : IsIsoVec hKF w := isoVec_of_tot (Rs_totIso _ (Wof_unitary _)) hwR hw0

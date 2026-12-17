@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Identify
 public import CFSG.LargeExtraspecial.AS35XGen
 public import CFSG.Alternating.Multipliers.Small
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (SporadicMultipliers
 
 theorem exists_prime_five_le_dvd_of_simple {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnab : ∃ a b : S, a * b ≠ b * a) : ∃ q : ℕ, q.Prime ∧ 5 ≤ q ∧ q ∣ Nat.card S := by
-  apply CFSG.LargeExtraspecial.AS35X.exists_prime_five_le_of_not_isSolvable
+  apply StandardType.TwE6MaxEleven.exists_prime_ge_five_dvd_card_of_not_isSolvable'
   intro hsol
   obtain ⟨a, b, hab⟩ := hnab
   exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hsol) a b)
@@ -56,13 +57,13 @@ theorem k3CatalogQ_of_lie (hSpM : SporadicMultipliers)
     subst hn
     refine ⟨5, by norm_num, le_rfl, ?_, ?_⟩
     · rw [hcard]; decide
-    · rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv e,
+    · rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e,
         (CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five).2]
       norm_num
   | sporadic s =>
     obtain ⟨q, hq, hq5, hqd⟩ := exists_prime_five_le_dvd_of_simple hS hnab
     refine ⟨q, hq, hq5, hqd, ?_⟩
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv e,
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e,
       hSpM.1 s]
     intro hdvd
     have h12 := hdvd.trans (sporadicMultiplierOrder_dvd_twelve s)

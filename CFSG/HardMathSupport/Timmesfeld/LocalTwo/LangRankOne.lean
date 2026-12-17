@@ -19,11 +19,6 @@ open scoped MatrixGroups
 set_option linter.unusedSectionVars false
 
 
-theorem conjSL_injective {K : Type} [Field K] (P : GL (Fin 2) K) :
-    Function.Injective (conjSL P) := fun A B h => by
-  have := congrArg (conjSL P⁻¹) h
-  rwa [← conjSL_mul, ← conjSL_mul, inv_mul_cancel, conjSL_one, conjSL_one] at this
-
 theorem card_eq_card_comap_of_injective {A B : Type*} [Group A] [Group B] (ρ : A →* B)
     (hρ : Function.Injective ρ) (Y : Subgroup B) (hY : Y ≤ ρ.range) :
     Nat.card Y = Nat.card (Y.comap ρ) := by
@@ -38,7 +33,7 @@ theorem dvd_card_of_comap_eq_conj {τ : Tag} {K K₂ : Type} [Field K] [Finite K
       (Matrix.SpecialLinearGroup.map (algebraMap K K₂)).range.map (conjSL P)) {p : ℕ}
     (hpq : p ∣ Nat.card K + 1) : p ∣ Nat.card Y := by
   have h1 := card_eq_card_comap_of_injective (rootSL2 τ K₂ β) hρ Y hY
-  rw [hP, Subgroup.card_map_of_injective (conjSL_injective P),
+  rw [hP, Subgroup.card_map_of_injective (RankThree.Chevalley.EvenF4QPlus.conjSL_injective P),
     Nat.card_congr (MonoidHom.ofInjective (f := Matrix.SpecialLinearGroup.map (algebraMap K K₂))
       (fun A B h => by
         ext i j

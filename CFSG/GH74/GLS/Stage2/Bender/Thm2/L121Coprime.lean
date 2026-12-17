@@ -13,13 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.L121
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
 theorem sylowIn_of_maxSInv {S H V K : Subgroup G} (hS2 : IsPGroup 2 ↥S)
     (hV : MaxSInv 3 S H V) (hKH : K ≤ H) (hVK : V ≤ K) (hKodd : ¬ 2 ∣ Nat.card ↥K)
     (hSK : S ≤ normalizer (K : Set G)) :
@@ -39,7 +32,7 @@ theorem inv_conjugate {r : ℕ} {S H W : Subgroup G} (hWH : W ≤ H) (hW3 : IsPG
     (Subgroup.mem_centralizer_iff.mp hcS s hs).symm
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    rw [mem_conjugate_iff'] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h1 : c * x * c⁻¹ ∈ H := hWH hx
     have h2 : x = c⁻¹ * (c * x * c⁻¹) * c := by group
     rw [h2]
@@ -50,7 +43,7 @@ theorem inv_conjugate {r : ℕ} {S H W : Subgroup G} (hWH : W ≤ H) (hW3 : IsPG
   · intro s hs
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [mem_conjugate_iff', mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hs' : s ∈ normalizer (W : Set G) := hSW hs
     have e : c * (s * x * s⁻¹) * c⁻¹ = s * (c * x * c⁻¹) * s⁻¹ := by
       have h1 : c * s = s * c := hcomm s hs
@@ -73,9 +66,9 @@ theorem maxSInv_conjugate {r : ℕ} {S H V : Subgroup G} (hV : MaxSInv r S H V) 
   obtain ⟨k1, k2, k3⟩ := inv_conjugate (r := r) (S := S) hWH hW3 hSW (H.inv_mem hcH) hcinvS
   have hVW : V ≤ conjugate W c⁻¹ := by
     intro v hv
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have : c⁻¹ * v * c ∈ conjugate V c := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hv
     have h4 := hle this
     simpa using h4
@@ -83,9 +76,9 @@ theorem maxSInv_conjugate {r : ℕ} {S H V : Subgroup G} (hV : MaxSInv r S H V) 
   ext x
   constructor
   · intro hx
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have : c * x * c⁻¹ ∈ conjugate W c⁻¹ := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hx
     rw [hEq] at this
     exact this
@@ -129,9 +122,9 @@ theorem le_of_mixed {S H V V' : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hSH : S ≤
     (hV : MaxSInv 3 S H V) (hV' : MaxSInv 3 S H V') (hVO : V ≤ pPrimeCoreOf 2 H) :
     V' ≤ pPrimeCoreOf 2 H := by
   by_contra hV'O
-  have hOH : pPrimeCoreOf 2 H ≤ H := CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_le H
-  have hHO : H ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf H
-  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := odd_card_pPrimeCoreOf H
+  have hOH : pPrimeCoreOf 2 H ≤ H := L128.pPrimeCoreOf_le H
+  have hHO : H ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H
+  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := L52Two.odd_card_O H
   have hOodd' : ¬ 2 ∣ Nat.card ↥(pPrimeCoreOf 2 H) := fun h =>
     (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr h)
   have hSO : S ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := hSH.trans hHO
@@ -174,9 +167,9 @@ theorem part_a {S H : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hSH : S ≤ H)
     {V : Subgroup G} (hV : MaxSInv 3 S H V) :
     ∀ V' : Subgroup G, MaxSInv 3 S H V' → ∃ c ∈ H ⊓ centralizer (S : Set G), V' = conjugate V c := by
   intro V' hV'
-  have hOH : pPrimeCoreOf 2 H ≤ H := CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_le H
-  have hHO : H ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf H
-  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := odd_card_pPrimeCoreOf H
+  have hOH : pPrimeCoreOf 2 H ≤ H := L128.pPrimeCoreOf_le H
+  have hHO : H ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H
+  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := L52Two.odd_card_O H
   have hOodd' : ¬ 2 ∣ Nat.card ↥(pPrimeCoreOf 2 H) := fun h =>
     (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr h)
   have hSO : S ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := hSH.trans hHO

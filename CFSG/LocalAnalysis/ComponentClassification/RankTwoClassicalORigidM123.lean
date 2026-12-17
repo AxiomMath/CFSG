@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidM123Syl
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +126,7 @@ theorem orthM123_oM₀ : OrthM123 ⇑Q _ (oRhoOne oe hQ hSL (slTr 1)).2 := by
     ring
   have hqS : ∀ u c,
       oProj ⇑Q ⟨qEGL oe Q₂ u c, qEGL_mem_statedOmega hQ hSL ht0 ht1 u c⟩ ∈ Sbar :=
-    fun u c => ⟨_, mem_sup_left (qEGL_mem_oQE oe Q₂ u c), rfl⟩
+    fun u c => ⟨_, Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ u c), rfl⟩
   refine ⟨⟨Sbar, hSyl, hSle⟩, ?_, ?_⟩
   ·
     rintro z hz2 ⟨S', hS', hS'z⟩
@@ -155,7 +156,7 @@ theorem orthM123_oM₀ : OrthM123 ⇑Q _ (oRhoOne oe hQ hSL (slTr 1)).2 := by
       rintro rfl
       rw [mul_zero] at hμ
       exact inv_ne_zero ha0 hμ
-    obtain ⟨D, hD⟩ := exists_torusSL hμ0
+    obtain ⟨D, hD⟩ := exists_diag_sl2 hμ0
     have hDa : D * slTr a * D⁻¹ = slTr 1 := by
       rw [torus_mul_slTr hμ0 hD, ← hμ, inv_mul_cancel₀ ha0]
     refine ⟨oProj ⇑Q (oRhoOne oe hQ hSL D) * k⁻¹, ?_⟩
@@ -206,7 +207,7 @@ theorem orthM123_of_conj {G : GL ι K} (hG : ∀ v, Q₀ ((G : Matrix ι ι K) *
     exact hGM
   have hX : (perfectCore (centralizer ({m} : Set (StatedProj (StatedOmega Q₀))))).map
       φ.toMonoidHom = perfectCore (centralizer {m₀}) := by
-    rw [CFSG.Quasithin.map_perfectCore, URigid.map_centralizer_singleton_mulEquiv, hφ]
+    rw [CFSG.Quasithin.map_perfectCore, map_centralizer_singleton_eq, hφ]
   refine ⟨⟨S₀.map φ.symm.toMonoidHom, isSylowOf_map_top hS₀ φ.symm.surjective, ?_⟩, ?_, ?_⟩
   · rintro _ ⟨s, hs, rfl⟩
     have h1 := hS₀le hs
@@ -217,7 +218,7 @@ theorem orthM123_of_conj {G : GL ι K} (hG : ∀ v, Q₀ ((G : Matrix ι ι K) *
   · rintro z hz2 ⟨S', hS', hS'z⟩
     obtain ⟨a, ha⟩ := hconj (φ z) (by rw [MulEquiv.orderOf_eq]; exact hz2)
       ⟨S'.map φ.toMonoidHom, isSylowOf_map_top hS' φ.surjective,
-        (map_mono hS'z).trans (URigid.map_centralizer_singleton_mulEquiv φ z).le⟩
+        (map_mono hS'z).trans (map_centralizer_singleton_eq φ z).le⟩
     refine ⟨φ.symm a, φ.injective ?_⟩
     rw [map_mul, map_mul, map_inv, φ.apply_symm_apply, ha, hφ]
   · intro z hz2 hzC

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Intersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ include hzC hz in
 theorem leviHom_mem_normalizer_of [Finite G] {D₂ : Subgroup G}
     (hD₂n : ∀ n ∈ 𝒩₂, ∀ d ∈ D₂, n * d * n⁻¹ ∈ D₂) (g : GL (Fin 3) (ZMod 2)) :
     leviHom φ he g ∈ normalizer (D₂ : Set G) := by
-  refine mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_conj_le ?_
   rintro _ ⟨d, hd, rfl⟩
   exact hD₂n _ (leviHom_mem_normalizer_radSub φ he hzC hz g) d hd
 

@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Background.A3Structure36ABasic
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Vol2.Ch1List
 public import CFSG.Quasithin.Vol2.Ch1Rank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -22,23 +26,13 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem zpow_eq_one_or_self {z : G} (hz2 : z ^ 2 = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact hz2
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, h2, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem commutator_zpowers_le_centralizer_of_inverts {X V : Subgroup G} {z : G} (hz2 : z ^ 2 = 1)
     (hXV : X ≤ Subgroup.normalizer (V : Set G)) (hzV : ∀ v ∈ V, z⁻¹ * v * z = v⁻¹) :
     ⁅X, Subgroup.zpowers z⁆ ≤ Subgroup.centralizer (V : Set G) := by
   have hzz : z⁻¹ = z := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hz2)
   refine Subgroup.commutator_le.mpr fun x hx g hg => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rcases zpow_eq_one_or_self hz2 k with hk | hk
+  rcases rankBound_zpow_cases hz2 k with hk | hk
   · rw [hk, commutatorElement_one_right]
     exact Subgroup.one_mem _
   · rw [hk, Subgroup.mem_centralizer_iff]
@@ -66,7 +60,7 @@ theorem commutator_zpowers_le_centralizer_of_centralizes {X V : Subgroup G} {z :
     ⁅X, Subgroup.zpowers z⁆ ≤ Subgroup.centralizer (V : Set G) := by
   refine Subgroup.commutator_le.mpr fun x hx g hg => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rcases zpow_eq_one_or_self hz2 k with hk | hk
+  rcases rankBound_zpow_cases hz2 k with hk | hk
   · rw [hk, commutatorElement_one_right]
     exact Subgroup.one_mem _
   · rw [hk, Subgroup.mem_centralizer_iff]
@@ -86,10 +80,6 @@ theorem commutator_zpowers_le_centralizer_of_centralizes {X V : Subgroup G} {z :
       _ = x * (z * (x⁻¹ * v * x) * z⁻¹) * (z * x⁻¹ * z⁻¹) := by group
       _ = x * (x⁻¹ * v * x) * (z * x⁻¹ * z⁻¹) := by rw [h]
       _ = v * (x * z * x⁻¹ * z⁻¹) := by group
-
-theorem le_centralizer_symm {A B : Subgroup G} (h : A ≤ Subgroup.centralizer (B : Set G)) :
-    B ≤ Subgroup.centralizer (A : Set G) := fun b hb =>
-  Subgroup.mem_centralizer_iff.mpr fun _ ha => (Subgroup.mem_centralizer_iff.mp (h ha) b hb).symm
 
 theorem le_normalizer_oddCoreOf (H : Subgroup G) [Finite G] :
     H ≤ Subgroup.normalizer (A37.oddCoreOf H : Set G) := by
@@ -115,7 +105,7 @@ theorem le_of_normal_of_perfect_le {N LQ B K : Subgroup G} (hLQ : LQ ∈ cComp N
   have hKP : K ≤ perfectCore B := le_perfectCore_of_perfect hKB hKp
   have hPne : perfectCore B ≠ ⊥ := fun h => hK (le_bot_iff.mp (h ▸ hKP))
   have hsub : IsSubnormal (perfectCore B) N :=
-    A3.subnormal_trans (A3.subnormal_perfectCore (A3.subnormal_of_normal hBLQ hBn))
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_perfectCore (A3.subnormal_of_normal hBLQ hBn))
       (subnormal_of_mem_cComp hLQ)
   by_contra hnot
   have hlt : perfectCore B < LQ :=
@@ -129,15 +119,11 @@ theorem le_centralizer_of_mem_cComp {N LQ L V : Subgroup G} (hLQ : LQ ∈ cComp 
   have hBLQ : LQ ⊓ Subgroup.centralizer (V : Set G) ≤ LQ := inf_le_left
   have hBn : ((LQ ⊓ Subgroup.centralizer (V : Set G)).subgroupOf LQ).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hBLQ]
-    exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf LQ LQ _
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le LQ LQ _
       Subgroup.le_normalizer
       ((hLQN.trans hVN).trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer V))
   exact (le_of_normal_of_perfect_le hLQ hBLQ hBn (le_inf hL hLV) hL0 hLp).trans inf_le_right
-
-theorem fittingSubgroup_le_pCore_sup_oddCore (X : Type) [Group X] [Finite X] :
-    CFSG.fittingSubgroup X ≤ CFSG.pCore 2 X ⊔ CFSG.oddCore X :=
-  CFSG.WholeGroup.fittingSubgroup_le_pCore_two_sup_oddCore
 
 theorem isQuasisimple_of_mem_cComp_of_centralizes {N LQ L : Subgroup G} (hLQ : LQ ∈ cComp N)
     (hL : L ≤ LQ) (hL0 : L ≠ ⊥) (hLp : ⁅L, L⁆ = L)
@@ -170,11 +156,6 @@ theorem isQuasisimple_of_mem_cComp_of_centralizes {N LQ L : Subgroup G} (hLQ : L
 
 end CComponent
 
-theorem mem_cComp_of_isComponentIn {G : Type} [Group G] [Finite G] {L H : Subgroup G}
-    (hL : IsComponentIn L H) : L ∈ cComp H := by
-  have h2 := map_subtype_mem_cComp (mem_cComp_top_of_isComponent hL.2)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hL.1] at h2
-
 theorem exists_isComponentIn_of_gamma0_overgroup (h37 : A37ForSQTKCat) (h39 : A39ForSQTKCat)
     {G : Type} [Group G] [Finite G] {T M : Subgroup G} (h : UniqueSetting G T M)
     {H S X T' : Subgroup G} {z : G} (hH : IsGamma0 M H) (hS : IsSylowTwoOf S (H ⊓ M))
@@ -185,7 +166,7 @@ theorem exists_isComponentIn_of_gamma0_overgroup (h37 : A37ForSQTKCat) (h39 : A3
   have hK : LocalSQTK G := h.qtke.1
   have hSH : IsSylowTwoOf S H := hH.isSylowTwoOf_of_inf h hS
   have hLH : L ≤ H := hL.1
-  have hLc : L ∈ cComp H := mem_cComp_of_isComponentIn hL
+  have hLc : L ∈ cComp H := Quasithin.H13.Sec1216Lv.cComp_of_isComponentIn hL
   have hLfam : L ∈ lFamily S := cComp_mem_of_le hLc le_sup_left (sup_le hLH hSH.le)
   have hXcore : pCoreOf 2 X ≠ ⊥ := hX.isGamma.1
   have hLX : L ≤ X := hLH.trans hHX
@@ -219,6 +200,6 @@ theorem exists_isComponentIn_of_gamma0_overgroup (h37 : A37ForSQTKCat) (h39 : A3
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLQX).symm hq
   · have := A3.subnormal_comap X.subtype (subnormal_of_mem_cComp hLQ)
     rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at this
-    exact A3.subnormal_top_iff.mp this
+    exact IsSubnormal.top_iff.mp this
 
 end CFSG.QuasithinUnique.Vol2Native

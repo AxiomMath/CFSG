@@ -5,21 +5,20 @@ public meta import CFSG.Monster.B.TwoA.Unitary.TwentyData
 public meta import CFSG.Monster.B.TwoA.Unitary.TwentyAlg
 public meta import CFSG.Monster.B.TwoA.Unitary.Form
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23UnitaryInputs
-public import Certificates.Certificate3177
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3175
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
 import all CFSG.Fischer.F4
 public import CFSG.Monster.B.TwoA.Unitary.Planes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import Certificates.Kernel.TwoE6.Unitary
 
 public section
 
@@ -39,7 +38,7 @@ theorem nuWord_lt : ∀ k ∈ nuWord, k < 17 := by decide
     Usig := wordU nuWord
 
 theorem rowsGeom_nuWord : rowsGeom (wordRows nuWord) 11 = zeroRows :=
-  Certificates.certificate3177.1
+  CertificateChecks.KernelTwoE6.cert3177.1
 
 section Rows
 
@@ -91,17 +90,17 @@ theorem eq_zero_or_eq_sigmaW_of_fixed
     exact (congrArg Subtype.val ha).symm
 
 theorem nuPowM_zero : nuPowM 0 = 1 :=
-  Certificates.certificate3177.2.1
+  CertificateChecks.KernelTwoE6.cert3177.2.1
 
 theorem nuPowM_one : nuPowM 1 = nuMat :=
-  Certificates.certificate3177.2.2.1
+  CertificateChecks.KernelTwoE6.cert3177.2.2.1
 
 theorem nuPowM_succ :
     ∀ i < 5, nuPowM (i + 1) = nuPowM i * nuPowM 1 :=
-  Certificates.certificate3177.2.2.2.1
+  CertificateChecks.KernelTwoE6.cert3177.2.2.2.1
 
 theorem nuPowM_eleven : nuPowM 5 * nuPowM 5 * nuPowM 1 = 1 :=
-  Certificates.certificate3177.2.2.2.2.1
+  CertificateChecks.KernelTwoE6.cert3177.2.2.2.2.1
 
 theorem nuMat_pow_eq (i : ℕ) (hi : i < 6) :
     nuMat ^ i = nuPowM i := by
@@ -116,15 +115,15 @@ theorem nuMat_pow : nuMat ^ 11 = 1 := by
 theorem trace_nuMat_ne :
     Matrix.trace nuMat ≠ Matrix.trace (barM nuMat) := by
   rw [← nuPowM_one]
-  exact Certificates.certificate3177.2.2.2.2.2.1
+  exact CertificateChecks.KernelTwoE6.cert3177.2.2.2.2.2.1
 
 theorem cycInv_mul : cycInv * cycMat = 1 :=
-  Certificates.certificate3177.2.2.2.2.2.2.1
+  CertificateChecks.KernelTwoE6.cert3177.2.2.2.2.2.2.1
 
 theorem isScalarM_of_sq : ∀ c : Fin 6 → F4,
     IsScalarM ((∑ i : Fin 6, c i • nuPowM i) * ∑ i : Fin 6, c i • nuPowM i) →
       IsScalarM (∑ i : Fin 6, c i • nuPowM i) :=
-  Certificates.certificate3177.2.2.2.2.2.2.2
+  CertificateChecks.KernelTwoE6.cert3177.2.2.2.2.2.2.2
 
 theorem eq_sum_of_commute {n : ℕ} {R : Type*} [CommRing R] {X P Q : Matrix (Fin n) (Fin n) R}
     {v : Fin n → R} (hP : ∀ i, P i = v ᵥ* X ^ (i : ℕ)) (hQ : Q * P = 1)
@@ -369,7 +368,7 @@ theorem eq_one_of_commute_nuU
   have hm' : phiU s ^ 2 ^ m = 1 := by rw [← map_pow, hm, map_one]
   generalize phiU s = σ at hc hm' ⊢
   obtain ⟨a, ε⟩ := σ
-  rcases zmod2_cases' (Multiplicative.toAdd ε) with h | h
+  rcases zmod2_cases (Multiplicative.toAdd ε) with h | h
   · have hε : ε = 1 := by rw [← ofAdd_toAdd ε, h]; rfl
     subst hε
     have hinl : (⟨a, 1⟩ : SigmaU6) = SemidirectProduct.inl a := rfl
@@ -415,15 +414,6 @@ theorem zmod11_of_pow_two_pow : ∀ (m : ℕ) (x : ZMod 11), x ^ 2 ^ m = 1 → x
     rcases zmod11_of_pow_two_pow m (x ^ 2) h' with h1 | h1
     · exact hsq x h1
     · exact absurd h1 (hne x)
-
-theorem conj_pow_eq {M : Type*} [Group M] {Y u : M} {n : ℕ} (h : Y * u * Y⁻¹ = u ^ n) :
-    ∀ j : ℕ, Y ^ j * u * (Y ^ j)⁻¹ = u ^ (n ^ j)
-  | 0 => by rw [pow_zero, pow_zero, pow_one, one_mul, inv_one, mul_one]
-  | j + 1 => by
-    calc Y ^ (j + 1) * u * (Y ^ (j + 1))⁻¹ = Y * (Y ^ j * u * (Y ^ j)⁻¹) * Y⁻¹ := by
-          rw [pow_succ']; group
-      _ = (Y * u * Y⁻¹) ^ (n ^ j) := by rw [conj_pow_eq h j, conj_pow]
-      _ = u ^ (n ^ (j + 1)) := by rw [h, ← pow_mul, pow_succ']
 
 theorem conj_eq_inv_of_normalizes
     {u Y : Usig}

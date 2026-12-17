@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieReduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,21 +23,6 @@ private theorem d8_normalizer_aux : ∀ x y : DihedralGroup 4, x ^ 2 = 1 → y ^
       (a * x * a⁻¹ = x ∨ a * x * a⁻¹ = y ∨ a * x * a⁻¹ = x * y) ∧
       (a * y * a⁻¹ = x ∨ a * y * a⁻¹ = y ∨ a * y * a⁻¹ = x * y) := by
   decide
-
-theorem exists_two_ne_one_of_four_le {P : Type*} [Group P] {V : Subgroup P}
-    (h4 : 4 ≤ Nat.card V) : ∃ x ∈ V, ∃ y ∈ V, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  classical
-  have : Finite V := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype V := Fintype.ofFinite V
-  have h3 : 2 < (Finset.univ.erase (1 : V)).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-      ← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, ha, b, hb, hab⟩ :=
-    Finset.one_lt_card.1 (by omega : 1 < (Finset.univ.erase (1 : V)).card)
-  rw [Finset.mem_erase] at ha hb
-  exact ⟨a, a.2, b, b.2, fun h => ha.1 (Subtype.ext h), fun h => hb.1 (Subtype.ext h),
-    fun h => hab (Subtype.ext h)⟩
 
 theorem elemAbelian_le_dihedral {P : Type*} [Group P] {S V : Subgroup P}
     (φ : S ≃* DihedralGroup 4) (hVS : V ≤ S) (hV : IsElemAbelian 2 V) (h4 : 4 ≤ Nat.card V) :
@@ -206,7 +193,7 @@ theorem mem_sup_centralizer_of_psl27 {G : Type} [Group G] [Finite G] {B R : Subg
   have hσ : ∀ b : B, ((σ b : B) : G) = a * b * a⁻¹ := fun b => rfl
   let π : ↥B →* PSL(2, ZMod 7) := e.toMonoidHom.comp (QuotientGroup.mk' (center B))
   let σbar : B ⧸ center B ≃* B ⧸ center B :=
-    QuotientGroup.congr (center B) (center B) σ (map_center_mulEquiv σ)
+    QuotientGroup.congr (center B) (center B) σ (center_map_mulEquiv σ)
   let β : MulAut PSL(2, ZMod 7) := e.symm.trans (σbar.trans e)
   have hπ : ∀ b : B, π b = e (QuotientGroup.mk' (center B) b) := fun b => rfl
   have hβ : ∀ b : B, β (π b) = π (σ b) := fun b => by
@@ -250,7 +237,7 @@ theorem mem_sup_centralizer_of_psl27 {G : Type} [Group G] [Finite G] {B R : Subg
   have hkey : ∀ u z : B, z ∈ center B → u⁻¹ * z * u = z := fun u z hzc => by
     rw [mul_assoc, ← (Subgroup.mem_center_iff.mp hzc u), inv_mul_cancel_left]
   have hc : (r₀ : G)⁻¹ * a ∈ centralizer (B : Set G) := by
-    refine mem_centralizer_of_perfect hB (mul_mem (inv_mem (Subgroup.le_normalizer r₀.2)) ha)
+    refine LocalAnalysis.GLTheoremA.S10.casegamma_centralizes_of_perfect hB (mul_mem (inv_mem (Subgroup.le_normalizer r₀.2)) ha)
       fun b hb b' hb' => ?_
     set w : B := (σ ⟨b, hb⟩)⁻¹ * (r₀ * ⟨b, hb⟩ * r₀⁻¹) with hw_def
     have hw : w ∈ center B := hz ⟨b, hb⟩
@@ -272,6 +259,6 @@ theorem mem_sup_centralizer_of_psl27 {G : Type} [Group G] [Finite G] {B R : Subg
     exact this.symm
   have e2 : a = (r₀ : G) * ((r₀ : G)⁻¹ * a) := by group
   rw [e2]
-  exact mul_mem (mem_sup_left r₀.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left r₀.2) (Subgroup.mem_sup_right hc)
 
 end CFSG.ComponentClassification.RankTwoOddLie

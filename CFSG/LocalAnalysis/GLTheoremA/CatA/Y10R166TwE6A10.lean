@@ -76,7 +76,7 @@ theorem exists_concl166S_twE6_of_center_eq_bot
       _ ≤ CFSG.Open.pRank 2 (⊤ : Subgroup ↥J) := hleJ
   have hpq_dvd : p * q ∣ 2 ^ (2 * lab.n) - 1 := by
     have hfactor : 2 ^ (2 * lab.n) - 1 = (2 ^ lab.n - 1) * (2 ^ lab.n + 1) :=
-      CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one lab.n
+      two_pow_double_sub_one lab.n
     have hp_dvd : p ∣ 2 ^ (2 * lab.n) - 1 := by
       rw [hfactor]; exact dvd_mul_of_dvd_left hpdvd _
     have hq_dvd : q ∣ 2 ^ (2 * lab.n) - 1 := by

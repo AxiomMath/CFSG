@@ -37,7 +37,8 @@ noncomputable abbrev toEnd : GL ι K ≃* (Module.End K (ι → K))ˣ :=
 theorem toEnd_neg_one : toEnd (-1 : GL ι K) = -1 := by
   apply Units.ext
   show Matrix.toLin' ((-1 : GL ι K) : Matrix ι ι K) = _
-  rw [Units.val_neg, Units.val_one, Units.val_neg, Units.val_one, map_neg, Matrix.toLin'_one]
+  rw [Units.val_neg, Units.val_one, Units.val_neg, Units.val_one, map_neg,
+    Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 theorem toEnd_symm_val (g : (Module.End K (ι → K))ˣ) :
@@ -130,7 +131,7 @@ theorem kxSection_of_stated_proj (h2 : (2 : K) ≠ 0) (hι : Fintype.card ι = 4
       rw [hw, toEnd_symm_val, Units.val_mul, Units.val_mul, gam_val, gam_val]
       have e1 : ((half h2 : (Module.End K (ι → K))ˣ) : Module.End K (ι → K)) =
           Matrix.toLinAlgEquiv' (algebraMap K (Matrix ι ι K) 2⁻¹) :=
-        (AlgEquiv.commutes Matrix.toLinAlgEquiv' (2⁻¹ : K)).symm
+        (AlgEquiv.commutes (Matrix.toLinAlgEquiv' (R := K) (n := ι)) (2⁻¹ : K)).symm
       have e2 : ((ρ x₀ : (Module.End K (ι → K))ˣ) : Module.End K (ι → K)) =
           Matrix.toLinAlgEquiv' ((x₀ : GL ι K) : Matrix ι ι K) := by
         rw [hρ]

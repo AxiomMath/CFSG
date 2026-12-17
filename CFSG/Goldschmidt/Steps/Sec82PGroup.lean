@@ -6,6 +6,8 @@ import CFSG.Goldschmidt.Steps.Sec82Tools
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_normal_plane_le_aux {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
   have hbp : b ^ p = 1 := hbD.2
   have hBle : B ≤ zpowers b ⊔ U := fun x hx => by
     obtain ⟨k, u, hu, rfl⟩ := hform x hx
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers b) k)) (mem_sup_right hu)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers b) k)) (Subgroup.mem_sup_right hu)
   have hUN : zpowers b ≤ normalizer (U : Set S) := by
     rw [normalizer_eq_top_iff.mpr hUn]
     exact le_top
@@ -151,7 +153,7 @@ theorem exists_normal_plane_le {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hS
       intro b hb g
       have hle' : B ≤ B.comap (MulAut.conj g).toMonoidHom := by
         refine sup_le (fun a ha => ?_) (zpowers_le.mpr ?_)
-        · exact mem_sup_left (hAn.conj_mem a ha g)
+        · exact Subgroup.mem_sup_left (hAn.conj_mem a ha g)
         · change g * x * g⁻¹ ∈ B
           have hc : π (g * x * g⁻¹) = π x := by
             rw [map_mul, map_mul, map_inv, hxy, mem_center_iff.mp hyZ (π g), mul_inv_cancel_right]
@@ -159,11 +161,11 @@ theorem exists_normal_plane_le {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hS
           have hmem : (g * x * g⁻¹)⁻¹ * x ∈ A := hc
           have he : g * x * g⁻¹ = x * ((g * x * g⁻¹)⁻¹ * x)⁻¹ := by group
           rw [he]
-          exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left (inv_mem hmem))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left (inv_mem hmem))
       exact hle' hb
     have hBA : B ≤ A := hAmax.2 ⟨hBC, hBn, fun u hu v hv => mem_centralizer_iff.mp (hBc hv) u hu⟩
       le_sup_left
-    exact hxA (hBA (mem_sup_right (mem_zpowers x)))
+    exact hxA (hBA (Subgroup.mem_sup_right (mem_zpowers x)))
   by_cases hAcyc : IsCyclic A
   ·
     let φ : C →* MulAut A := (MulAut.conjNormal : S →* MulAut A).comp C.subtype
@@ -321,7 +323,7 @@ theorem exists_normal_plane_le_of_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T
   refine ⟨D.map T.subtype, ?_, fun t ht => ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨d, hd, rfl⟩
     exact hDR hd
-  · refine Sec82.mem_normalizer_of_conj_mem ?_
+  · refine mem_normalizer_of_forall ?_
     rintro _ ⟨d, hd, rfl⟩
     exact ⟨⟨t, ht⟩ * d * ⟨t, ht⟩⁻¹, hDn.conj_mem d hd ⟨t, ht⟩, by simp⟩
   · rw [card_map_of_injective T.subtype_injective, hDc]
@@ -429,8 +431,8 @@ theorem commutator_sup_le_of_le_centralizer {X Y : Subgroup G}
           rw [(hc x₂⁻¹ (X.inv_mem hx₂) _ hw').eq]
       _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (commutator_mem_commutator hx₁ hx₂))
-    (mem_sup_right (commutator_mem_commutator hy₁ hy₂))
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator hx₁ hx₂))
+    (Subgroup.mem_sup_right (commutator_mem_commutator hy₁ hy₂))
 
 end Ambient
 

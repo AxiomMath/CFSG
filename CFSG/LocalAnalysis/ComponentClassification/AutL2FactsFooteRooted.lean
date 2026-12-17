@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFoote47Order
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsAutPSL2FieldCent
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -27,12 +29,6 @@ theorem sq_mem_inn_of_right_mul_self {S : Type} [Group S] {F : Type} [Field F] [
   rw [← this]
   exact hz
 
-theorem commutatorElement_mem_of_index_two {G : Type*} [Group G] {H : Subgroup G}
-    (hH : H.index = 2) (x y : G) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def, mul_mem_iff_of_index_two hH, mul_mem_iff_of_index_two hH,
-    mul_mem_iff_of_index_two hH, inv_mem_iff, inv_mem_iff]
-  tauto
-
 theorem commutator_eq_map_perfectResidual {G : Type*} [Group G] [Finite G] (C : Subgroup G)
     (h2 : 2 * Nat.card (perfectResidual ↥C) = Nat.card C) :
     ⁅C, C⁆ = (perfectResidual ↥C).map C.subtype := by
@@ -43,7 +39,7 @@ theorem commutator_eq_map_perfectResidual {G : Type*} [Group G] [Finite G] (C : 
   apply le_antisymm
   · rw [commutator_le]
     intro a ha b hb
-    exact ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, commutatorElement_mem_of_index_two hi _ _, rfl⟩
+    exact ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, RankThree.GF2n.Parrott.commutator_mem_of_index_two hi _ _, rfl⟩
   · have h1 : perfectResidual ↥C ≤ commutator ↥C := by
       rw [← Subgroup.derivedSeries_one]
       exact iInf_le (fun n => Subgroup.derivedSeries (↥C) n) 1
@@ -73,7 +69,7 @@ theorem footeL2RootedOuter :
     hyinn (sq_mem_inn_of_right_mul_self e y h)
   have hσ2 : (autEquiv e y).right ^ 2 ≠ 1 := by rwa [pow_two]
   have hσ4 : (autEquiv e y).right ^ 4 = 1 := by
-    rw [← right_pow, ← map_pow, hy4, map_one, SemidirectProduct.one_right]
+    rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, ← map_pow, hy4, map_one, SemidirectProduct.one_right]
   have hord : orderOf (autEquiv e y).right = 2 ^ 2 :=
     orderOf_eq_prime_pow (p := 2) (n := 1) (by rwa [pow_one])
       (by rw [show 2 ^ (1 + 1) = 4 by norm_num]; exact hσ4)
@@ -83,7 +79,7 @@ theorem footeL2RootedOuter :
     simpa using h1
   have h16 : 16 ∣ p ^ f - 1 := by
     rw [hm, mul_comm, pow_mul]
-    exact sixteen_dvd_pow_four_sub_one (hp.odd_of_ne_two hp2).pow
+    exact sixteen_dvd_fourth_sub (hp.odd_of_ne_two hp2).pow
   have hfe : Even f := ⟨2 * m, by omega⟩
   have hH : HarrisHyp F := harrisHyp_of hp hp2 hF hfe h16
   have hY4 : ∃ z : S, z ^ 4 = 1 ∧ z ^ 2 ≠ 1 := by
@@ -100,7 +96,7 @@ theorem footeL2RootedOuter :
       · intro h
         apply hy2
         exact (autEquiv e).injective (h.trans (map_one _).symm)
-    · rw [map_pow, right_pow]
+    · rw [map_pow, ClassicalInvolution.Q3.TL4.Z2W.right_pow]
       exact hσ2
   obtain ⟨hLie, hidx, -, hfix⟩ := autPSL2FieldCentralizer S p f hp hp2 hfe h16 hL (y ^ 2) hw
   set C := MonoidHom.eqLocus (y ^ 2).toMonoidHom (MonoidHom.id S) with hC
@@ -132,8 +128,8 @@ theorem footeL2RootedOuter :
       push Not at h
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨h⟩⟩
     exact CFSG.LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnab) (by
-        rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnab,
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab) (by
+        rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab,
           Subgroup.card_bot]
         exact odd_one)
 

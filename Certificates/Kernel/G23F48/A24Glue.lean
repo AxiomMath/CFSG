@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.G23F48.A22Glue
 public import CFSG.Certificates.Kernel.G23F48.ConjCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,7 +21,7 @@ theorem prep_kap {j : ℕ} (hj : j < 2) :
       Orb.PRep 728 10 (KCh.S j) (kap j) := by
   obtain ⟨g, hg, -⟩ := CFSG.KC.EnumSound.permOK_perm (allN_spec k_perm j (by omega))
   have ht : CFSG.ONSchreier.PRep 728 (burnsideF48t_g23KArr ())[j]! g := fun x => by
-    rw [kArr_get.2 j hj, Orb.unpack_get x.2]
+    rw [kArr_get.2 j hj, SporSch.unpack_getT x.2]
     exact hg x
   rw [kap, onPermOfArr_eq ht]
   exact ⟨ht, hg⟩
@@ -99,13 +100,13 @@ theorem mem_K_iff {X : ℕ} {c : Equiv.Perm (Fin 728)} (hX : X >>> (728 * 10) = 
   · intro hm
     simp only [kEls, List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with rfl | rfl | rfl | rfl
-    · rw [oprep_unique hc hi]
+    · rw [Suz27216.suzPrep_eq hc hi]
       exact Subgroup.one_mem _
-    · rw [oprep_unique hc h0]
+    · rw [Suz27216.suzPrep_eq hc h0]
       exact k0
-    · rw [oprep_unique hc h1]
+    · rw [Suz27216.suzPrep_eq hc h1]
       exact k1
-    · rw [oprep_unique hc prep_k01]
+    · rw [Suz27216.suzPrep_eq hc prep_k01]
       exact Subgroup.mul_mem _ k0 k1
 
 theorem xy_norm {r : ℕ} (hr : r = 2 ∨ r = 3) :
@@ -118,7 +119,7 @@ theorem xy_norm {r : ℕ} (hr : r = 2 ∨ r = 3) :
   simp only [Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at hk'
   obtain ⟨hc, hn⟩ := hk'
   have hl := prep_letter hr4
-  refine ⟨mem_normalizer_of_conj fun c hcK => ?_, fun hm => ?_⟩
+  refine ⟨mem_normalizer_of_forall fun c hcK => ?_, fun hm => ?_⟩
   · have hconj : ∀ t < 2, sig r * kap t * (sig r)⁻¹ ∈ arrGen 728 (burnsideF48t_g23KArr ()) := by
       intro t ht
       have hpc : Orb.PRep 728 10 (pconj 728 10 (LP r) (LPI r) (KCh.S t)) (sig r * kap t * (sig r)⁻¹) :=
@@ -298,7 +299,7 @@ theorem xred (hX : Nat.card (arrGen 728 (burnsideF48t_g23Gens ())) = 4245696)
     (sig 2)⁻¹ * y ∈ arrGen 728 (burnsideF48t_g23KArr ()) :=
   inv_mul_mem_of_card K_le_P.1 card_K (card_N1 hX)
     (sig_mem_arrGen (k := 2) (by decide) rfl (by norm_num)) (xy_norm (Or.inl rfl)).1
-    (xy_norm (Or.inl rfl)).2 hy (mem_normalizer_of_conj hyK) fun h => hy2 (K_le_P.2 h)
+    (xy_norm (Or.inl rfl)).2 hy (mem_normalizer_of_forall hyK) fun h => hy2 (K_le_P.2 h)
 
 theorem yred (hX : Nat.card (arrGen 728 (burnsideF48t_g23Gens ())) = 4245696)
     {y : Equiv.Perm (Fin 728)} (hy : y ∈ arrGen 728 burnsideF48t_g23P2Arr)
@@ -308,7 +309,7 @@ theorem yred (hX : Nat.card (arrGen 728 (burnsideF48t_g23Gens ())) = 4245696)
     (sig 3)⁻¹ * y ∈ arrGen 728 (burnsideF48t_g23KArr ()) :=
   inv_mul_mem_of_card K_le_P.2 card_K (card_N2 hX)
     (sig_mem_arrGen (k := 2) (by decide) rfl (by norm_num)) (xy_norm (Or.inr rfl)).1
-    (xy_norm (Or.inr rfl)).2 hy (mem_normalizer_of_conj hyK) fun h => hy1 (K_le_P.1 h)
+    (xy_norm (Or.inr rfl)).2 hy (mem_normalizer_of_forall hyK) fun h => hy1 (K_le_P.1 h)
 
 end CFSG.KC.G23F48
 

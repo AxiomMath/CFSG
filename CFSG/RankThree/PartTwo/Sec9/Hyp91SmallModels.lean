@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.Sec8.Outer
 import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -248,7 +254,7 @@ theorem eq_bot_of_hyp81_psl28 {A : Subgroup G} {c a : G}
   have hσf3 : psl2FieldAut (GaloisField 2 3) σ ^ 3 = 1 := by rw [← map_pow, hσ3', map_one]
   have hx3' : MulAut.conj x ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hxσ : Commute (MulAut.conj x) (psl2FieldAut (GaloisField 2 3) σ) := by
-    have h1 := mul_conj_mul_inv (psl2FieldAut (GaloisField 2 3) σ) x
+    have h1 := Fischer.mul_conj_mul_inv (psl2FieldAut (GaloisField 2 3) σ) x
     rw [hσx] at h1
     change MulAut.conj x * psl2FieldAut _ σ = psl2FieldAut _ σ * MulAut.conj x
     calc MulAut.conj x * psl2FieldAut _ σ =
@@ -257,7 +263,7 @@ theorem eq_bot_of_hyp81_psl28 {A : Subgroup G} {c a : G}
   have hε : MulAut.congr e' (thetaQuotMulAut L (compAction L ⟨e, he⟩)) =
       MulAut.conj (x ^ (i % 3)) * psl2FieldAut (GaloisField 2 3) σ ^ (j % 3) := by
     rw [← inducedAutHom_apply, show (⟨e, he⟩ : Subgroup.normalizer (L : Set G)) = ⟨e, hAL heA⟩
-      from rfl, hij, mulAut_pow_mod_three hx3' i, mulAut_pow_mod_three hσf3 j, map_pow]
+      from rfl, hij, pow_eq_pow_mod_three hx3' i, pow_eq_pow_mod_three hσf3 j, map_pow]
   have hε1 : MulAut.conj (x ^ (i % 3)) * psl2FieldAut (GaloisField 2 3) σ ^ (j % 3) ≠ 1 := by
     intro h1
     apply hec
@@ -500,7 +506,7 @@ theorem exists_mem_inducedAutHom_eq_conj_of_fixed_of_hyp81 {A : Subgroup G} {c a
     intro y hy
     obtain ⟨i, j, hij⟩ := hA y hy
     have h1 : inducedAutHom L e ⟨y, hAL hy⟩ x = x := by
-      rw [hij, MulAut.mul_apply, mulAut_pow_apply_eq hσx, mulAut_pow_apply_eq hBx]
+      rw [hij, MulAut.mul_apply, Quasithin.F112Crit.autPow_apply_eq hσx, Quasithin.F112Crit.autPow_apply_eq hBx]
     rw [inducedAutHom_apply, MulAut.congr_apply, MulEquiv.trans_apply,
       MulEquiv.trans_apply] at h1
     have h2 := congrArg e.symm h1
@@ -544,7 +550,7 @@ theorem exists_conj_eq_suConj_of_hyp81 {A : Subgroup G} {c a : G}
       (Y := B ^ i) ?_
     rw [← mulAut_conj_eq_suConj, h1, map_pow, map_pow]
   rw [← map_pow (suField h), hσj, map_one, mul_one] at h1
-  rw [mulAut_pow_mod_three hB3 i] at h1
+  rw [pow_eq_pow_mod_three hB3 i] at h1
   obtain ⟨r, hr⟩ : ∃ r, r = i % 3 := ⟨_, rfl⟩
   rw [← hr] at h1
   have hr3 : r < 3 := hr ▸ Nat.mod_lt _ (by norm_num)
@@ -587,7 +593,7 @@ theorem eq_bot_of_hyp81_su38 {A : Subgroup G} {c a : G}
   have hε : MulAut.congr e' (thetaQuotMulAut L (compAction L ⟨e, he⟩)) =
       MulAut.conj (w ^ (i % 3)) * suField h σ ^ (j % 3) := by
     rw [← inducedAutHom_apply, show (⟨e, he⟩ : Subgroup.normalizer (L : Set G)) = ⟨e, hAL heA⟩
-      from rfl, hij, hBw, mulAut_pow_mod_three hw3' i, mulAut_pow_mod_three hσf3 j, map_pow]
+      from rfl, hij, hBw, pow_eq_pow_mod_three hw3' i, pow_eq_pow_mod_three hσf3 j, map_pow]
   have hε1 : MulAut.conj (w ^ (i % 3)) * suField h σ ^ (j % 3) ≠ 1 := by
     intro h1
     apply hec

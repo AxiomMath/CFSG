@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch1Xi
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,19 +20,10 @@ variable {G : Type*} [Group G]
 
 namespace Ch1Sec3
 
-theorem mem_sup_iff_of_le_normalizer {Q P : Subgroup G} (h : P ≤ Subgroup.normalizer (Q : Set G))
-    {x : G} : x ∈ Q ⊔ P ↔ ∃ q ∈ Q, ∃ a ∈ P, x = q * a := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left Q P h, Set.mem_mul]
-  constructor
-  · rintro ⟨q, hq, a, ha, rfl⟩
-    exact ⟨q, hq, a, ha, rfl⟩
-  · rintro ⟨q, hq, a, ha, rfl⟩
-    exact ⟨q, hq, a, ha, rfl⟩
-
 theorem inf_sup_eq_of_le_normalizer {P Q U : Subgroup G} (hUP : U ≤ P)
     (hU : U ≤ Subgroup.normalizer (Q : Set G)) (hPQ : P ⊓ Q = ⊥) : P ⊓ (Q ⊔ U) = U := by
   refine le_antisymm (fun x hx => ?_) (le_inf hUP le_sup_right)
-  obtain ⟨q, hq, u, hu, rfl⟩ := (mem_sup_iff_of_le_normalizer hU).1 hx.2
+  obtain ⟨q, hq, u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hU).1 hx.2
   have hqP : q ∈ P := by
     have := P.mul_mem hx.1 (P.inv_mem (hUP hu))
     simpa using this
@@ -38,47 +33,6 @@ theorem inf_sup_eq_of_le_normalizer {P Q U : Subgroup G} (hUP : U ≤ P)
     exact this
   rw [hq1, one_mul]
   exact hu
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-    simpa using this
-
-theorem mem_normalizer_of_map_conj_le {H : Subgroup G} {g : G}
-    (h₁ : H.map (MulAut.conj g).toMonoidHom ≤ H) (h₂ : H.map (MulAut.conj g⁻¹).toMonoidHom ≤ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h₁ ⟨x, hx, rfl⟩
-  · intro hx
-    have := h₂ ⟨g * x * g⁻¹, hx, rfl⟩
-    simpa [mul_assoc] using this
-
-theorem commutator_le_normalizer {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have e : ∀ {g : G}, g ∈ Subgroup.normalizer (H : Set G) → g ∈ Subgroup.normalizer (K : Set G) →
-      ⁅H, K⁆.map (MulAut.conj g).toMonoidHom = ⁅H, K⁆ := fun hH hK => by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
-  exact mem_normalizer_of_map_conj_le (e hH hK).le
-    (e (Subgroup.inv_mem _ hH) (Subgroup.inv_mem _ hK)).le
-
-theorem commutator_le_left_of_le_normalizer {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hK hk) h⁻¹).mp (H.inv_mem hh)
-  have e : ⁅h, k⁆ = h * (k * h⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact H.mul_mem hh this
 
 theorem mem_normalizer_conjClosure {P Q : Subgroup G} {g : G}
     (hP : g ∈ Subgroup.normalizer (P : Set G)) (hQ : g ∈ Subgroup.normalizer (Q : Set G)) :
@@ -181,7 +135,7 @@ theorem isSylowIn_map_conj {P H : Subgroup G} (hP : IsSylowIn p P H) {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     IsSylowIn p (P.map (MulAut.conj g).toMonoidHom) H := by
   refine isSylowIn_of_card_eq ?_ ?_
-  · rw [← map_conj_eq_of_mem_normalizer hg]
+  · rw [← map_conj_eq_of_mem_normalizer' hg]
     exact Subgroup.map_mono hP.le
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hP.card_eq
@@ -202,22 +156,6 @@ theorem le_of_relIndex_eq_two_pow [Finite G] {X P W : Subgroup G} (hX : X = oTwo
   rw [hb, Subgroup.mem_subgroupOf] at h2
   simpa using h2
 
-theorem commutator_sup_le {Q P : Subgroup G} (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) :
-    ⁅Q ⊔ P, Q ⊔ P⁆ ≤ Q ⊔ ⁅P, P⁆ := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨q, hq, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer hPQ).1 hx
-  obtain ⟨r, hr, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hPQ).1 hy
-  have h1 : a * r * a⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hPQ ha) r).mp hr
-  have h2 : b * q⁻¹ * b⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hPQ hb) q⁻¹).mp (Q.inv_mem hq)
-  have e : ⁅q * a, r * b⁆ = q * (a * r * a⁻¹) * ⁅a, b⁆ * (b * q⁻¹ * b⁻¹) * r⁻¹ := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  refine Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _
-    (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_left h1)) (Subgroup.mem_sup_right
-      (Subgroup.commutator_mem_commutator ha hb))) (Subgroup.mem_sup_left h2))
-    (Subgroup.mem_sup_left (Q.inv_mem hr))
-
 end Ch1Sec3
 
 open Ch1Sec3
@@ -225,13 +163,6 @@ open Ch1Sec3
 section Xi
 
 variable [Finite G] {T X : Subgroup G}
-
-omit [Finite G] in
-theorem card_eq_card_pCoreOf_mul_relIndex (X : Subgroup G) :
-    Nat.card X = Nat.card (pCoreOf 2 X) * (pCoreOf 2 X).relIndex X := by
-  have h := Subgroup.relIndex_mul_card (pCoreOf 2 X) X
-  rw [inf_eq_left.2 (pCoreOf_le 2 X)] at h
-  rw [← h, mul_comm]
 
 theorem IsXi.prime_spec (hX : IsXi T X) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpX : p ∣ Nat.card X) :
@@ -269,7 +200,7 @@ theorem IsXi.card_sylow (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.card X)
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 (pCoreOf_isPGroup 2 X)
   rw [hP.card_eq, card_eq_card_pCoreOf_mul_relIndex, ha, hk,
     Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.out.ne_zero),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_of_ne hp2, Finsupp.single_eq_same,
     zero_add]
 
@@ -327,7 +258,7 @@ theorem IsXi.sq_le_card_sylow (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.c
 theorem IsXi.commutator_le (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.card X)
     (hP : IsSylowIn p P X) : ⁅X, X⁆ ≤ pCoreOf 2 X ⊔ ⁅P, P⁆ := by
   conv_lhs => rw [← hX.pCoreOf_sup_eq hp2 hpX hP]
-  exact commutator_sup_le hP.le_normalizer_pCoreOf_two
+  exact commutator_sup_le_sup_commutator_of_le_normalizer hP.le_normalizer_pCoreOf_two
 
 theorem IsXi.frattiniIn_eq (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.card X)
     (hP : IsSylowIn p P X) :
@@ -336,14 +267,14 @@ theorem IsXi.frattiniIn_eq (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.card
     frattiniIn_eq_commutator hP.isPGroup fun a ha => hX.pow_eq_one hp2 hpX hP ha
   refine ⟨h1, le_antisymm ?_ ?_⟩
   · rw [h1]
-    exact le_inf (commutator_le_left_of_le_normalizer Subgroup.le_normalizer)
+    exact le_inf (comm_le_of_le_normalizer Subgroup.le_normalizer)
       (le_sup_of_le_left (Subgroup.commutator_mono hP.le hP.le))
   · have h2 : ⁅X, X⁆ ⊔ pCoreOf 2 X ≤ pCoreOf 2 X ⊔ ⁅P, P⁆ :=
       sup_le (hX.commutator_le hp2 hpX hP) le_sup_left
     calc P ⊓ (⁅X, X⁆ ⊔ pCoreOf 2 X) ≤ P ⊓ (pCoreOf 2 X ⊔ ⁅P, P⁆) := inf_le_inf_left _ h2
       _ = ⁅P, P⁆ := inf_sup_eq_of_le_normalizer
-          (commutator_le_left_of_le_normalizer Subgroup.le_normalizer)
-          ((commutator_le_left_of_le_normalizer Subgroup.le_normalizer).trans
+          (comm_le_of_le_normalizer Subgroup.le_normalizer)
+          ((comm_le_of_le_normalizer Subgroup.le_normalizer).trans
             hP.le_normalizer_pCoreOf_two)
           (hP.inf_pCoreOf_two_eq_bot hp2)
       _ = frattiniIn P := h1.symm
@@ -406,7 +337,7 @@ theorem IsXi.eq_conjClosure (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.car
     refine sup_le (le_normalizer_conjClosure P Q) fun g hg => ?_
     exact mem_normalizer_conjClosure (Subgroup.le_normalizer hg) (hPQ hg)
   set C := ⁅Q, P⁆ with hC
-  have hCQ : C ≤ Q := commutator_le_left_of_le_normalizer hPQ
+  have hCQ : C ≤ Q := comm_le_of_le_normalizer hPQ
   have hPC : P ≤ Subgroup.normalizer (C : Set G) := Subgroup.normalizer_commutator_ge_right Q P
   have hQC : Q ≤ Subgroup.normalizer (C : Set G) := Subgroup.normalizer_commutator_ge_left Q P
   have hW : X ≤ Subgroup.normalizer ((P ⊔ C : Subgroup G) : Set G) := by
@@ -416,7 +347,7 @@ theorem IsXi.eq_conjClosure (hX : IsXi T X) (hp2 : p ≠ 2) (hpX : p ∣ Nat.car
     have key : ∀ {q : G}, q ∈ Q →
         (P ⊔ C).map (MulAut.conj q).toMonoidHom ≤ P ⊔ C := by
       intro q hq
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hQC hq)]
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hQC hq)]
       refine sup_le ?_ le_sup_right
       rintro _ ⟨z, hz, rfl⟩
       have e : (MulAut.conj q).toMonoidHom z = ⁅q, z⁆ * z := by
@@ -464,7 +395,7 @@ theorem IsXi.eq_pCoreOf_sup_normalizer (hT : quasithinIsSylowTwo T) (hX : IsXi T
   refine le_antisymm (fun t ht => ?_) (sup_le hQT inf_le_left)
   obtain ⟨g, hgX, hg⟩ := exists_conj_of_isSylowIn hP (isSylowIn_map_conj hP (hX.2.1 ht))
   rw [← hX.pCoreOf_sup_eq hp2 hpX hP] at hgX
-  obtain ⟨q, hq, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer hP.le_normalizer_pCoreOf_two).1 hgX
+  obtain ⟨q, hq, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hP.le_normalizer_pCoreOf_two).1 hgX
   have hn : q⁻¹ * t ∈ T ⊓ Subgroup.normalizer (P : Set G) := by
     refine ⟨T.mul_mem (T.inv_mem (hQT hq)) ht, Subgroup.mem_normalizer_iff.2 fun z => ?_⟩
     constructor
@@ -530,9 +461,9 @@ theorem eq_commutator_frattiniIn_of_irreducible [Finite G] {p : ℕ} [hp : Fact 
     P = ⁅P, frattiniIn S⁆ := by
   set Φ := frattiniIn P with hΦdef
   have hΦ : Φ = ⁅P, P⁆ := frattiniIn_eq_commutator hPp hexp
-  have hΦP : Φ ≤ P := hΦ ▸ commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hΦP : Φ ≤ P := hΦ ▸ comm_le_of_le_normalizer Subgroup.le_normalizer
   have hNΦ : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (Φ : Set G) :=
-    normalizer_le_normalizer_map_of_characteristic (frattini P)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini P)
   have hconjP : ∀ g ∈ P, ∀ f ∈ Φ, g * f * g⁻¹ ∈ Φ := fun g hg f hf =>
     (Subgroup.mem_normalizer_iff.mp (hNΦ (Subgroup.le_normalizer hg)) f).mp hf
   have hconjS : ∀ g ∈ S, ∀ f ∈ Φ, g * f * g⁻¹ ∈ Φ := fun g hg f hf =>
@@ -544,7 +475,7 @@ theorem eq_commutator_frattiniIn_of_irreducible [Finite G] {p : ℕ} [hp : Fact 
   set D := frattiniIn S with hDdef
   have hDS : D ≤ S := Subgroup.map_subtype_le _
   have hSD : S ≤ Subgroup.normalizer (D : Set G) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_map_of_characteristic (frattini S))
+    Subgroup.le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini S))
   have hDP : D ≤ Subgroup.normalizer (P : Set G) := hDS.trans hSP
   have : Fact (IsPGroup 2 S) := ⟨hS2⟩
   have hsq : ∀ s ∈ S, s ^ 2 ∈ D := fun s hs =>
@@ -554,9 +485,9 @@ theorem eq_commutator_frattiniIn_of_irreducible [Finite G] {p : ℕ} [hp : Fact 
       (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)),
       by simp [commutatorElement_def]⟩
   set W := ⁅P, D⁆ with hWdef
-  have hWP : W ≤ P := commutator_le_left_of_le_normalizer hDP
+  have hWP : W ≤ P := comm_le_of_le_normalizer hDP
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := fun s hs =>
-    commutator_le_normalizer (hSP hs) (hSD hs)
+    mem_normalizer_commutator' (hSP hs) (hSD hs)
   rcases hirr (W ⊔ Φ) le_sup_right (sup_le hWP hΦP)
     (fun s hs => Subgroup.inf_normalizer_le_normalizer_sup W Φ
       ⟨hSW hs, hNΦ (hSP hs)⟩) with h | h
@@ -645,7 +576,7 @@ theorem eq_commutator_frattiniIn_of_irreducible [Finite G] {p : ℕ} [hp : Fact 
     have : 1 < p ^ 2 := Nat.one_lt_pow two_ne_zero hp.out.one_lt
     omega
   obtain ⟨a, ha, haΦ⟩ :=
-    IsConcreteLE.exists_of_lt (lt_of_le_of_ne hΦP (frattiniIn_ne_of_ne_bot hPne))
+    exists_mem_notMem_of_lt (lt_of_le_of_ne hΦP (frattiniIn_ne_of_ne_bot hPne))
   have hU : Subgroup.zpowers a ⊔ Φ ≤ P := sup_le (Subgroup.zpowers_le.2 ha) hΦP
   rcases hirr _ le_sup_right hU (hall _ le_sup_right hU) with h' | h'
   · exact haΦ (h' ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
@@ -673,7 +604,7 @@ theorem IsXi.eq_commutator_frattiniIn (hT : quasithinIsSylowTwo T) (hX : IsXi T 
 theorem IsXi.eq_commutator_normalizer (hT : quasithinIsSylowTwo T) (hX : IsXi T X)
     (hp2 : p ≠ 2) (hpX : p ∣ Nat.card X) (hP : IsSylowIn p P X) :
     P = ⁅P, T ⊓ Subgroup.normalizer (P : Set G)⁆ := by
-  refine le_antisymm ?_ (commutator_le_left_of_le_normalizer inf_le_right)
+  refine le_antisymm ?_ (comm_le_of_le_normalizer inf_le_right)
   conv_lhs => rw [hX.eq_commutator_frattiniIn hT hp2 hpX hP]
   exact Subgroup.commutator_mono le_rfl (Subgroup.map_subtype_le _)
 
@@ -688,7 +619,7 @@ theorem Ch1Sec3.oTwoUpper_sup_eq_of_isPGroup {B X : Subgroup G} (hB : IsPGroup 2
   obtain ⟨y, hy, b, hb, rfl⟩ := Set.mem_mul.mp hx'
   obtain ⟨j, hj⟩ := hB ⟨b, hb⟩
   have hj' : b ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hBX hb) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hBX hb) (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 theorem IsXi.eq_oTwoUpper_sup [Finite G] {T X H : Subgroup G} (hT : quasithinIsSylowTwo T)
@@ -698,3 +629,50 @@ theorem IsXi.eq_oTwoUpper_sup [Finite G] {T X H : Subgroup G} (hT : quasithinIsS
   exact (oTwoUpper_sup_eq_of_isPGroup (pCoreOf_isPGroup 2 H) (hB.trans hX.2.1) hX.1).symm
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S15223
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isElemAbelian_of_isXi_sylow {T K P : Subgroup G} (hX : IsXi T K) (hP : IsSylowIn 3 P K)
+    (hP9 : Nat.card P = 9) : IsElemAbelian 3 P := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h3K : 3 ∣ Nat.card K :=
+    ((by rw [hP9]; norm_num : 3 ∣ Nat.card P).trans (Subgroup.card_dvd_of_le hP.le))
+  have hc : IsMulCommutative ↥P :=
+    IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hP9]; norm_num)
+  exact ⟨hc, fun x hx => hX.pow_eq_one (by norm_num) h3K hP hx⟩
+
+end CFSG.Quasithin.S15223
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+public theorem nineMinimal_frattini_argument {p : ℕ} [Fact p.Prime] {H N P : Subgroup G}
+    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hP : IsSylowIn p P N) {h : G} (hh : h ∈ H) :
+    ∃ k ∈ N, ∃ n ∈ H ⊓ normalizer (P : Set G), h = k * n := by
+  have hHN : H ≤ normalizer (N : Set G) :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hN
+  obtain ⟨k, hk, hkx⟩ := Ch1Sec3.exists_conj_of_isSylowIn hP
+    (Ch1Sec3.isSylowIn_map_conj hP (hHN hh))
+  refine ⟨k, hk, k⁻¹ * h, Subgroup.mem_inf.mpr ⟨H.mul_mem (H.inv_mem (hNH hk)) hh, ?_⟩,
+    by group⟩
+  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
+  have h1 : h * z * h⁻¹ ∈ P.map (MulAut.conj h).toMonoidHom ↔ z ∈ P := by
+    constructor
+    · rintro ⟨y, hy, hyz⟩
+      have : y = z := by simpa [mul_assoc] using hyz
+      exact this ▸ hy
+    · intro hz
+      exact ⟨z, hz, by simp⟩
+  rw [← h1, hkx]
+  have e : k⁻¹ * (h * z * h⁻¹) * k = k⁻¹ * h * z * (k⁻¹ * h)⁻¹ := by group
+  rw [e]
+
+end CFSG.LocalAnalysis.WeakClosure81

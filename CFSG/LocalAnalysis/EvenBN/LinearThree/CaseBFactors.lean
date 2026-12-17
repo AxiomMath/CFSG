@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBSylow
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,10 +31,10 @@ theorem comm_t_conj (w : WData d Vi q) {x : G} (hx : x ∈ w.W) :
     d.t * (d.t * x * d.t) * d.t * (d.t * x * d.t)⁻¹ = d.t * x * d.t * x⁻¹ := by
   have htx := conj_t_mem_W w hx
   rw [t_conj_t, inv_eq_self_of_mem_W w htx, inv_eq_self_of_mem_W w hx]
-  exact comm_of_isElemAbelian w.elem hx htx
+  exact RankThreeTheoremC.parity_comm w.elem hx htx
 
 theorem map_conj_W (N : CaseBNotation w D) : w.W.map (MulAut.conj d.t).toMonoidHom = w.W := by
-  rw [← N.W₁_sup, Subgroup.map_sup, map_conj_map_conj d.t_mul_self, sup_comm]
+  rw [← N.W₁_sup, Subgroup.map_sup, map_conj_conj_of_sq d.t_mul_self, sup_comm]
 
 theorem tbar_conj_tbar (w : WData d Vi q) (x : w.Nbar) :
     (MulAut.conj w.tbar).toMonoidHom x = w.tbar * x * w.tbar := by
@@ -43,8 +45,8 @@ theorem tbar_conj_tbar (w : WData d Vi q) (x : w.Nbar) :
   M₁ := N.M₁.map (MulAut.conj d.t).toMonoidHom
   ℓ := (MulAut.conj d.t).toMonoidHom.comp N.ℓ
   W₁_le := N.W₁t_le_W
-  W₁_inf := by rw [map_conj_map_conj d.t_mul_self, inf_comm]; exact N.W₁_inf
-  W₁_sup := by rw [map_conj_map_conj d.t_mul_self, sup_comm]; exact N.W₁_sup
+  W₁_inf := by rw [map_conj_conj_of_sq d.t_mul_self, inf_comm]; exact N.W₁_inf
+  W₁_sup := by rw [map_conj_conj_of_sq d.t_mul_self, sup_comm]; exact N.W₁_sup
   card_W₁ := by rw [card_map_of_injective (MulAut.conj d.t).injective]; exact N.card_W₁
   bij := fun v hv => by
     obtain ⟨x₀, ⟨hx₀, hx₀v⟩, huniq⟩ := N.bij v hv
@@ -62,7 +64,7 @@ theorem tbar_conj_tbar (w : WData d Vi q) (x : w.Nbar) :
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, conj_t_apply, conj_t_apply, t_conj_t]
     exact (N.comm B' B).symm
   cent_W₂ B y hy := by
-    rw [map_conj_map_conj d.t_mul_self] at hy
+    rw [map_conj_conj_of_sq d.t_mul_self] at hy
     rw [MonoidHom.comp_apply, conj_t_apply]
     exact N.cent_W₁ B y hy
   nat B x hx := by
@@ -89,9 +91,9 @@ theorem tbar_conj_tbar (w : WData d Vi q) (x : w.Nbar) :
   W₁_inf_ℓ := by
     rw [MonoidHom.range_comp, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj d.t).injective,
       N.W₁_inf_ℓ, Subgroup.map_bot]
-  M₁_inf := by rw [map_conj_map_conj d.t_mul_self, inf_comm]; exact N.M₁_inf
+  M₁_inf := by rw [map_conj_conj_of_sq d.t_mul_self, inf_comm]; exact N.M₁_inf
   M₁_comm x hx y hy := by
-    rw [map_conj_map_conj d.t_mul_self] at hy
+    rw [map_conj_conj_of_sq d.t_mul_self] at hy
     exact (N.M₁_comm y hy x hx).symm
   σ := (MulAut.conj w.tbar).toMonoidHom.comp N.σ
   ℓ_bar B := by
@@ -127,20 +129,11 @@ theorem tbar_conj_tbar (w : WData d Vi q) (x : w.Nbar) :
     exact N.σ_injective (h'.trans (map_one _).symm)
   oddCore_comm := N.oddCore_comm
   M_sup := by
-    rw [map_conj_map_conj d.t_mul_self, MonoidHom.range_comp,
-      map_conj_map_conj (CaseBModule.tbar_mul_self w), sup_comm, sup_comm (N.σ.range.map _)]
+    rw [map_conj_conj_of_sq d.t_mul_self, MonoidHom.range_comp,
+      map_conj_conj_of_sq (CaseBModule.tbar_mul_self w), sup_comm, sup_comm (N.σ.range.map _)]
     exact N.M_sup
 
 end CaseBNotation
-
-theorem WSL_conj_uSL {K : Type} [Field K] (s : K) : (WSL * uSL s * WSL⁻¹ : SL2 K) = vSL (-s) := by
-  rw [CFSG.LieType.Chevalley.vSL_eq, neg_neg]
-
-theorem WSL_mul_WSL {K : Type} [Field K] [CharP K 2] : (WSL * WSL : SL2 K) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Chevalley.coe_WSL, Matrix.mul_apply, Fin.sum_univ_two,
-      CharTwo.neg_eq]
 
 theorem eq_top_of_uSL_vSL {K : Type} [Field K] {S : Subgroup (SL2 K)}
     (hu : ∀ s, uSL s ∈ S) (hv : ∀ s, vSL s ∈ S) : S = ⊤ := by
@@ -275,13 +268,13 @@ theorem commutator_ℓ_range {Vi : Subgroup G} {w : WData d Vi q} {D : LeviData 
     ⁅N.ℓ.range, N.ℓ.range⁆ = N.ℓ.range := by
   obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
   have hperf : commutator (SL2 K) = ⊤ :=
-    Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+    Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
   rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hperf]
 
 omit [Finite G] [Finite K] in
 theorem lev_WSL_mul_self (F : FrameData A d.V K) (i : Fin 2) :
     (F.leviData i).lev WSL * (F.leviData i).lev WSL = 1 := by
-  rw [← map_mul, WSL_mul_WSL, map_one]
+  rw [← map_mul, StandardType.ggKGTj_WSL_sq_one, map_one]
 
 omit [Finite G] [Finite K] in
 theorem w_mul_self (F : FrameData A d.V K) :
@@ -433,8 +426,8 @@ theorem δpre_le_sup : N₀.δpre d.V ≤ N₀.ℓ.range ⊔ N₁.ℓ.range := b
     refine ⟨by ring, by ring, by ring⟩
   have hYx : (Y : G) = x := congrArg Subtype.val (N₀.δ_injective hδY)
   rw [← hYx, hY]
-  have hl1 : ∀ s, N₁.ℓ (uSL s) ∈ N₀.ℓ.range ⊔ N₁.ℓ.range := fun s => mem_sup_right ⟨_, rfl⟩
-  have hl0 : ∀ s, N₀.ℓ (uSL s) ∈ N₀.ℓ.range ⊔ N₁.ℓ.range := fun s => mem_sup_left ⟨_, rfl⟩
+  have hl1 : ∀ s, N₁.ℓ (uSL s) ∈ N₀.ℓ.range ⊔ N₁.ℓ.range := fun s => Subgroup.mem_sup_right ⟨_, rfl⟩
+  have hl0 : ∀ s, N₀.ℓ (uSL s) ∈ N₀.ℓ.range ⊔ N₁.ℓ.range := fun s => Subgroup.mem_sup_left ⟨_, rfl⟩
   simp only [Subgroup.coe_mul, commutatorElement_def, Subgroup.coe_inv]
   exact mul_mem (mul_mem (hl1 a) (hl0 b)) (mul_mem (mul_mem (mul_mem (hl1 _) (hl0 1))
     (inv_mem (hl1 _))) (inv_mem (hl0 1)))
@@ -494,17 +487,17 @@ theorem swapFactors_of_le {f : ℕ} (hf : 2 ≤ f) (hKc : Nat.card K = 2 ^ f) :
   have hc : ∀ x ∈ G₁, ∀ y ∈ G₁.map (MulAut.conj d.t).toMonoidHom, x * y = y * x :=
     fun x hx y hy => mem_centralizer_iff.1 (h₁₂ hy) x hx
   set δ₁ : G₁ →* G := diagHom d.t_mul_self hc with hδ₁
-  have hδ₀ : ∀ B, δ₁ ⟨N₀.ℓ B, mem_sup_left ⟨B, rfl⟩⟩ = (F.leviData 0).lev B := N₀.diag
-  have hδ₁' : ∀ B, δ₁ ⟨N₁.ℓ B, mem_sup_right ⟨B, rfl⟩⟩ = (F.leviData 1).lev B := N₁.diag
+  have hδ₀ : ∀ B, δ₁ ⟨N₀.ℓ B, Subgroup.mem_sup_left ⟨B, rfl⟩⟩ = (F.leviData 0).lev B := N₀.diag
+  have hδ₁' : ∀ B, δ₁ ⟨N₁.ℓ B, Subgroup.mem_sup_right ⟨B, rfl⟩⟩ = (F.leviData 1).lev B := N₁.diag
   have hδA : ∀ x : G₁, δ₁ x ∈ A := by
     have hle : G₁ ≤ (A.comap δ₁).map G₁.subtype := sup_le
       (by
         rintro _ ⟨B, rfl⟩
-        exact ⟨⟨_, mem_sup_left ⟨B, rfl⟩⟩, Subgroup.mem_comap.2 (by
+        exact ⟨⟨_, Subgroup.mem_sup_left ⟨B, rfl⟩⟩, Subgroup.mem_comap.2 (by
           rw [hδ₀]; exact (F.leviData 0).lev_mem B), rfl⟩)
       (by
         rintro _ ⟨B, rfl⟩
-        exact ⟨⟨_, mem_sup_right ⟨B, rfl⟩⟩, Subgroup.mem_comap.2 (by
+        exact ⟨⟨_, Subgroup.mem_sup_right ⟨B, rfl⟩⟩, Subgroup.mem_comap.2 (by
           rw [hδ₁']; exact (F.leviData 1).lev_mem B), rfl⟩)
     intro x
     obtain ⟨y, hy, hyx⟩ := hle x.2

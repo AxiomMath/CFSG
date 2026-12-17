@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KF4.F4Sylow
 public import CFSG.RankThree.PartOne.KE.A1Weyl
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.PartOne.KF4.QPlusWeyl
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -29,9 +32,9 @@ theorem f4QPlus_zmod_facts {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (y : ZMod p) (
     have h4 : p = 4 := by omega
     rw [h4] at hp
     exact absurd hp (by norm_num)
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h4 : ((4 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h4 : ((4 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have h6 : ((6 : ℕ) : ZMod p) ≠ 0 := fun h => by
     have h' := (ZMod.natCast_eq_zero_iff 6 p).1 h
     have h'' : p ∣ 2 * 3 := by simpa using h'
@@ -126,7 +129,7 @@ theorem f4QPlus_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
   rw [hcard, Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero (mul_ne_zero h24 h12) h8) h6) h2,
     Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero h24 h12) h8) h6,
     Nat.ordProj_mul p (mul_ne_zero h24 h12) h8, Nat.ordProj_mul p h24 h12,
-    ordProj_eq_one_of_not_dvd hpq, e2, e6, e8, e12,
+    ordProj_eq_one hpq, e2, e6, e8, e12,
     show (q + 1) ^ 4 = n₀ * n₀ * n₀ * n₀ by rw [hn₀def]; ring,
     Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero hn₀ne hn₀ne) hn₀ne) hn₀ne,
     Nat.ordProj_mul p (mul_ne_zero hn₀ne hn₀ne) hn₀ne, Nat.ordProj_mul p hn₀ne hn₀ne]
@@ -137,16 +140,6 @@ end Arith
 section Torus
 
 variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
-
-theorem qp_card_rootsOfUnity_of_odd {m : ℕ} (hm : Odd m) :
-    Nat.card (rootsOfUnity m L) = m := by
-  have hm0 : (m : L) ≠ 0 := fun h => by
-    have := (CharP.cast_eq_zero_iff L 2 m).1 h
-    exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 this)
-  have : NeZero m := ⟨hm.pos.ne'⟩
-  have : NeZero (m : L) := ⟨hm0⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L m
-  exact hζ.card_rootsOfUnity
 
 omit
   [CharP L 2] [IsAlgClosed L] in
@@ -161,12 +154,12 @@ theorem qp_mem_fixedCharTuples_iff {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c
   constructor
   · intro h i
     have := h (Pi.single i 1)
-    rw [Matrix.neg_mulVec, Matrix.one_mulVec, rootChar_neg_vec, CTTorus.rootChar_single, hmap]
+    rw [Matrix.neg_mulVec, Matrix.one_mulVec, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, CTTorus.rootChar_single, hmap]
       at this
     rw [pow_succ]
     rw [← this, inv_mul_cancel]
   · intro h u
-    rw [Matrix.neg_mulVec, Matrix.one_mulVec, rootChar_neg_vec, hmap]
+    rw [Matrix.neg_mulVec, Matrix.one_mulVec, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hmap]
     have h1 : rootChar a u ^ (q + 1) = 1 := by
       rw [rootChar, ← Finset.prod_pow]
       refine Finset.prod_eq_one fun i _ => ?_
@@ -189,7 +182,7 @@ theorem qp_card_fixedCharTuples {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = 
       right_inv := fun z => rfl }
   rw [Nat.card_congr e, Nat.card_pi, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
-  simp only [qp_card_rootsOfUnity_of_odd (L := L) hodd]
+  simp only [card_rootsOfUnity_of_odd (L := L) hodd]
   rfl
 
 end Torus

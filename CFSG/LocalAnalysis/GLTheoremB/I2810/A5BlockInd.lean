@@ -12,21 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
 section Bar
 variable {X : Type} [Group X] {W K : Subgroup X} [W.Normal]
 
-theorem toBar_coe (k : ↥K) : ((toBar W K k : ↥(bar W K)) : X ⧸ W) = QuotientGroup.mk (k : X) := rfl
-
-theorem toBar_surj : Function.Surjective (toBar W K) := by
-  rintro ⟨y, k, hk, rfl⟩
-  exact ⟨⟨k, hk⟩, rfl⟩
-
-theorem toBar_eq_iff {k k' : ↥K} : toBar W K k = toBar W K k' ↔ (k : X)⁻¹ * k' ∈ W := by
-  rw [← Subtype.coe_inj, toBar_coe, toBar_coe, QuotientGroup.eq]
-
-theorem comm_mem_iff (b k : X) :
-    ⁅b, k⁆ ∈ W ↔ (QuotientGroup.mk b : X ⧸ W) * QuotientGroup.mk k =
-      QuotientGroup.mk k * QuotientGroup.mk b := by
-  rw [← QuotientGroup.eq_one_iff, ← commutatorElement_eq_one_iff_mul_comm]
-  exact Iff.rfl
-
 theorem mk_mem_normalizer_bar {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) :
     (QuotientGroup.mk b : X ⧸ W) ∈
       Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) :=
@@ -103,38 +88,6 @@ theorem card_indAut (h : Setup28 W K S) {B : Subgroup X} (hB : B ≤ S) :
   rw [← range_indHom B (hB.trans h.hN), ← Subgroup.index_ker, ker_indHom h hB]
   rfl
 
-theorem commutator_K (h : Setup28 W K S) : commutator ↥K = ⊤ := by
-  have h1 : (commutator ↥K).map K.subtype = K := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-    exact h.hK.2.1
-  have h2 : (⊤ : Subgroup ↥K).map K.subtype = K := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective K.subtype_injective (h1.trans h2.symm)
-
 end CardInd
-
-theorem aut_eq_one {G : Type*} [Group G] (hG : commutator G = ⊤) {Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) (α : MulAut G) (h : ∀ x : G, x⁻¹ * α x ∈ Z) : α = 1 := by
-  have hc : ∀ x y : G, y * (x⁻¹ * α x) = (x⁻¹ * α x) * y := fun x y =>
-    Subgroup.mem_center_iff.mp (hZ (h x)) y
-  let f : G →* G :=
-    { toFun := fun x => x⁻¹ * α x
-      map_one' := by simp
-      map_mul' := fun x y => by
-        have := hc x y⁻¹
-        simp only [mul_inv_rev, map_mul]
-        calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [this]
-          _ = _ := by group }
-  have hker : commutator G ≤ f.ker := by
-    show ⁅(⊤ : Subgroup G), ⊤⁆ ≤ f.ker
-    refine Subgroup.commutator_le.mpr fun g₁ _ g₂ _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc g₂ (f g₁)
-  ext x
-  have hx : x ∈ f.ker := hker (hG ▸ Subgroup.mem_top x)
-  rw [MonoidHom.mem_ker] at hx
-  simp only [f, MonoidHom.coe_mk, OneHom.coe_mk, inv_mul_eq_one] at hx
-  simpa using hx.symm
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind

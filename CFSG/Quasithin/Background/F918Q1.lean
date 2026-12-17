@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.D36Support
 public import CFSG.Quasithin.Background.F918M0
 public import CFSG.Quasithin.Background.B1More8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,20 +20,6 @@ section Aux
 
 variable {Y : Type} [CommGroup Y] [Finite Y]
 
-private theorem exists_rat_of_qhatOf_leQ1 {X : Subgroup (MulAut Y)} {c : ℚ}
-    (h : qhatOf X ≤ (c : WithTop ℚ)) : ∃ r : ℚ, qhatOf X = (r : WithTop ℚ) ∧ r ≤ c :=
-  D36.exists_rat_of_qhatOf_le h
-
-private theorem qhatOf_autSub_le_of_offenderQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)}
-    {r : ℚ} (hr : qhatOf X = (r : WithTop ℚ)) (hA : A ∈ QhatStar X) {U : Subgroup Y}
-    (hU : A ≤ stabSub U) (hUA : commSub U A ≠ ⊥) : qhatOf (autSub X U) ≤ (r : WithTop ℚ) :=
-  D36.qhatOf_autSub_le_of_offender hY hr hA hU hUA
-
-omit [Finite Y] in
-theorem apply_mem_map_iffQ1 {J : Subgroup Y} (g : MulAut Y) (x : Y) :
-    g x ∈ J.map g.toMonoidHom ↔ x ∈ J := by
-  rw [Subgroup.mem_map_equiv]; simp
-
 theorem case_stabQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     (hP : GluedPair X U U') (hUU' : U ≠ U') {r : ℚ} (hr : qhatOf X = (r : WithTop ℚ))
     (hr2 : r ≤ 2) (hA : A ∈ QhatStar X) (hA2 : IsA2 X A) (hAU : A ≤ stabSub U) :
@@ -42,7 +29,7 @@ theorem case_stabQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)} {U U
     rcases hP.perm g (hA2.1 hg) with ⟨-, h⟩ | ⟨h1, -⟩
     · exact h
     · exfalso
-      have := mem_stabSub_iff_map_eq.mp (hAU hg)
+      have := StabLat.mem_stabSub_iff_map.mp (hAU hg)
       exact hUU' (this.symm.trans h1)
   by_cases hne : commSub U A = ⊥
   · obtain ⟨s, hsX, hs1, hs2⟩ := hP.swap
@@ -83,8 +70,8 @@ theorem case_stabQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)} {U U
       apply hu'ne
       have h2 : s (a₀ u') = s u' := by simpa [MulAut.mul_apply] using this
       exact s.injective h2
-    exact (qhatOf_autSub_le_of_offenderQ1 hY hr hA' hstab' hne').trans (WithTop.coe_le_coe.mpr hr2)
-  · exact (qhatOf_autSub_le_of_offenderQ1 hY hr hA hAU hne).trans (WithTop.coe_le_coe.mpr hr2)
+    exact (D36.qhatOf_autSub_le_of_offender hY hr hA' hstab' hne').trans (WithTop.coe_le_coe.mpr hr2)
+  · exact (D36.qhatOf_autSub_le_of_offender hY hr hA hAU hne).trans (WithTop.coe_le_coe.mpr hr2)
 
 private theorem case_swapQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)} {U U' : Subgroup Y}
     (hP : GluedPair X U U') (hUU' : U ≠ U') (hD : rk ↥(U ⊓ U') ≤ 1)
@@ -179,7 +166,7 @@ private theorem case_swapQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut 
     simp only [Nat.padicValNat_def]
     rw [← hc, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num), Nat.Prime.multiplicity_self]
   have hFeq : fixV A = fixV A₀ ⊓ fixV (Subgroup.zpowers a) := by
-    rw [hAeq, fixV_sup_eq_inf_fixV]
+    rw [hAeq, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have hrA : rkIdx (fixV A) ≤ 2 * rk ↥A := by
     have h1 := hA2.rAV_mul
     have h2 : (rkIdx (fixV A) : ℚ) ≤ 2 * (rk ↥A : ℚ) := by
@@ -235,7 +222,7 @@ theorem glued_qhat_le (hY : ∀ y : Y, y ^ 2 = 1) {X : Subgroup (MulAut Y)} {U U
     (hP : GluedPair X U U') (hD : rk ↥(U ⊓ U') ≤ 1) (h3 : rk ↥(U ⊓ U') + 2 < rk ↥U)
     (hq : qhatOf X ≤ ((2 : ℚ) : WithTop ℚ)) :
     qhatOf (autSub X U) ≤ ((2 : ℚ) : WithTop ℚ) := by
-  obtain ⟨r, hr, hr2⟩ := exists_rat_of_qhatOf_leQ1 hq
+  obtain ⟨r, hr, hr2⟩ := D36.exists_rat_of_qhatOf_le hq
   obtain ⟨A, hA⟩ := QhatStar_nonempty hr hr2
   obtain ⟨r', hr', -, hAk, -⟩ := QhatStar_spec hA
   have hrr : r' = r := WithTop.coe_injective (hr'.symm.trans hr)

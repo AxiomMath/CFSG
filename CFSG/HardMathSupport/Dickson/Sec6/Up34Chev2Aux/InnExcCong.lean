@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcToralityFive
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Linear
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -26,32 +27,11 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag}
 
-theorem eq_sum_single_smul (v : Fin τ.rank → ℤ) :
-    v = ∑ j, v j • (Pi.single j 1 : Fin τ.rank → ℤ) := by
-  ext k
-  simp [Finset.sum_apply, Pi.single_apply]
-
-theorem corootPair_eq_sum {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (v : Fin τ.rank → ℤ) :
-    corootPair γ v = ∑ j, v j * corootPair γ (Pi.single j 1 : Fin τ.rank → ℤ) := by
-  have hpos := iform_self_pos_of_isRoot hγ
-  refine mul_right_cancel₀ hpos.ne' ?_
-  rw [corootPair_mul hγ, Finset.sum_mul]
-  have h1 : ∀ j, v j * corootPair γ (Pi.single j 1 : Fin τ.rank → ℤ) * iform γ γ =
-      v j * (2 * iform γ (Pi.single j 1 : Fin τ.rank → ℤ)) := fun j => by
-    rw [mul_assoc, corootPair_mul hγ]
-  simp_rw [h1]
-  have h2 : iform γ v = ∑ j, v j * iform γ (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    conv_lhs => rw [eq_sum_single_smul v]
-    rw [iform_finset_sum_right]
-    exact Finset.sum_congr rfl fun j _ => by rw [iform_smul_right]
-  rw [h2, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 theorem dot_a2Exp {γ₁ γ₂ : Fin τ.rank → ℤ} (h₁ : IsRoot τ γ₁) (h₂ : IsRoot τ γ₂) (ε : ℤ)
     (v : Fin τ.rank → ℤ) :
     (fun j => ε * a2Exp τ γ₁ γ₂ j) ⬝ᵥ v =
       ε * (corootPair γ₁ v + 2 * corootPair γ₂ v) := by
-  rw [corootPair_eq_sum h₁ v, corootPair_eq_sum h₂ v, dotProduct]
+  rw [Timmesfeld.CrossChar.corootPair_eq_sum h₁ v, Timmesfeld.CrossChar.corootPair_eq_sum h₂ v, dotProduct]
   have h : ∀ j, ε * a2Exp τ γ₁ γ₂ j * v j =
       ε * (v j * corootPair γ₁ (Pi.single j 1 : Fin τ.rank → ℤ) +
         2 * (v j * corootPair γ₂ (Pi.single j 1 : Fin τ.rank → ℤ))) := fun j => by
@@ -100,16 +80,6 @@ theorem zpow_eq_zpow_iff_three_dvd {G : Type*} [Group G] {ω : G} (hord : orderO
   rw [← mul_inv_eq_one, ← zpow_sub, ← orderOf_dvd_iff_zpow_eq_one, hord]
   norm_cast
 
-theorem rootChar_zpow_dot {L : Type} [Field L] (ζ : Lˣ) (x v : Fin τ.rank → ℤ) :
-    rootChar (fun k => ζ ^ x k) v = ζ ^ (x ⬝ᵥ v) := by
-  simp only [rootChar, dotProduct, ← zpow_mul]
-  have key : ∀ s : Finset (Fin τ.rank), ∏ i ∈ s, ζ ^ (x i * v i) = ζ ^ (∑ i ∈ s, x i * v i) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-  exact key _
-
 end Linear
 
 section Frob
@@ -118,22 +88,6 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {L : Type}
   [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-
-theorem iterate_isRoot (n : ℕ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    IsRoot τ ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ) := by
-  induction n with
-  | zero => exact hγ
-  | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    exact (S.frob.isRoot_iff _).2 ih
-
-theorem iform_iterate (n : ℕ) (y z : Fin τ.rank → ℤ) :
-    iform ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] y) ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] z) =
-      iform y z := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', S.frob.iform_eq, ih]
 
 variable {a : Fin τ.rank → Lˣ}
 
@@ -145,7 +99,7 @@ theorem three_dvd_dot_iterate (hT : rootDiagUnit τ a ∈ S.D.torus) {ω : Lˣ} 
   | zero => simp
   | succ n ih =>
     rw [Function.iterate_succ_apply']
-    have hr := iterate_isRoot S n hδ
+    have hr := LangSetup.iterate_isRoot S n hδ
     have h1 := S.frob.rootChar_eq a hT _ hr
     rw [hχ, hχ, ← zpow_natCast, ← zpow_mul, zpow_eq_zpow_iff_three_dvd hord] at h1
     have e : x ⬝ᵥ S.ρ ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] δ) - (S.D.q : ℤ) ^ (n + 1) * (x ⬝ᵥ δ) =
@@ -187,7 +141,7 @@ theorem q_pow_mod_three_aux (hT : rootDiagUnit τ a ∈ S.D.torus)
       calc iform γ (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v)
           = iform (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] γ)
               (w⁻¹ • (S.ρ : (Fin τ.rank → ℤ) → _)^[s] v) := by rw [h1]
-        _ = iform γ v := by rw [iform_smul, iform_iterate S]
+        _ = iform γ v := by rw [iform_smul, Timmesfeld.LangTorus.iform_rho_iterate S]
     unfold corootPair
     rw [h2]
   have hu : ∀ v : Fin τ.rank → ℤ,
@@ -240,7 +194,7 @@ theorem q_pow_mod_three_of_inner_a2 (hT : rootDiagUnit τ a ∈ S.D.torus)
   have hχ : ∀ v, rootChar a v = ω ^ ((fun j => ε * a2Exp τ γ₁ γ₂ j) ⬝ᵥ v) := fun v => by
     have ha : a = fun k => ω ^ (ε * a2Exp τ γ₁ γ₂ k) := funext hglue
     rw [ha]
-    exact InnExcCong.rootChar_zpow_dot ω (fun j => ε * a2Exp τ γ₁ γ₂ j) v
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct ω (fun j => ε * a2Exp τ γ₁ γ₂ j) v
   obtain ⟨j, hj⟩ := ha1
   have hj3 : ¬ (3 : ℤ) ∣ ε * a2Exp τ γ₁ γ₂ j := by
     intro h3

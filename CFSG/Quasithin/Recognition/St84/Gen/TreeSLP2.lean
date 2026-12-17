@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Recognition.St84.L2Group
 import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 import CFSG.Quasithin.Recognition.St84.AppTreeSAB
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -44,7 +48,7 @@ private theorem f112sl_diag_mem_upperUnipotent_iff {n : ℕ}
             (sl2UpperUnipotent y) =
           psl2QuotientMap (GaloisField 2 n) (sl2UpperUnipotent y) from rfl]
       rw [hy, inv_mul_cancel]
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo] at hker
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at hker
     have h1 : (burnsideAut_sl2DiagHom (GaloisField 2 n) l)⁻¹ * sl2UpperUnipotent y = 1 := by
       simpa using hker
     have heq : burnsideAut_sl2DiagHom (GaloisField 2 n) l = sl2UpperUnipotent y := by
@@ -87,7 +91,7 @@ theorem f112sl_mulAut_eq_conj_of_mem_borel {n : ℕ} (hn : 2 ≤ n)
       simpa using hmem
     · rw [Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective]
   have hInn : (MulAut.conj : PSL2 K →* MulAut (PSL2 K)).range.Normal :=
-    burnsideAut_inn_normal (PSL2 K)
+    normal_range_conj (PSL2 K)
   obtain ⟨c, hc, f, hf, hcf⟩ :=
     Subgroup.mem_sup_of_normal_left.mp (burnsideAut_psl2_aut_mem σ)
   obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hc
@@ -162,7 +166,7 @@ theorem f112sl_mulAut_eq_conj_of_mem_borel {n : ℕ} (hn : 2 ≤ n)
     obtain ⟨k, hk⟩ := hσ2
     refine ⟨k, ?_⟩
     have h2 : (MulAut.conj x) ^ 2 ^ k = 1 := by rw [← hσ_eq]; exact hk
-    exact burnsideAut_conj_injective (S := PSL2 (GaloisField 2 n))
+    exact conj_injective_of_center_bot (G := PSL2 (GaloisField 2 n))
       (psl2_center_eq_bot) (by simpa [map_pow] using h2)
   have hxU' : x ∈ U := by
     by_contra hxnot
@@ -226,7 +230,7 @@ theorem f112sl_conjModPCore_ker_le_pCore {L1 L2 S : Subgroup H}
     CFSG.GroupTheory.conjModPCore 2 L2 P (f112sl_P2_le_normalizer hF)
   change ρ.ker ≤ CFSG.pCore 2 ↥P
   refine CFSG.LieType.BorelTits.le_pCore (r := 2) (MonoidHom.normal_ker ρ) ?_
-  refine CFSG.Quasithin.St84.isPGroup_two_of_odd_eq_one ?_
+  refine isPGroup_two_of_odd ?_
   intro c hc
   have hcrho : CFSG.GroupTheory.conjModPCore 2 L2 P (f112sl_P2_le_normalizer hF)
       (c : ↥P) = 1 := by
@@ -326,7 +330,7 @@ theorem f112sl_mem_sup_of_normalized {L1 L2 S : Subgroup H}
   have hMsup : Q ⊔ M = L2 := by
     rw [sup_comm]
     exact f112sl_oTwoRes_sup_pCoreOf hn h2
-  have hQleS2 : Q ≤ S2 := B6.pCoreOf_two_le_of_isSylowTwoOf hF.1.h2.sylow
+  have hQleS2 : Q ≤ S2 := pCoreOf_le_of_isSylowTwoOf hF.1.h2.sylow
   have hQleB2 : Q ≤ B2 := hQleS2.trans (F1.sylow_le_borelOf L2 S)
   have hVleM : V ≤ M := f112saP2_V_le_M L2 S
   have hVleS : V ≤ S := by intro x hx; exact hx.1.1
@@ -384,7 +388,7 @@ theorem f112sl_mem_sup_of_normalized {L1 L2 S : Subgroup H}
       exact hset.symm
     exact Subgroup.ext (Set.ext_iff.mp hset')
   have hQmap : (Q.subgroupOf L2).map q = ⊥ := by
-    rw [f112saP2_pCoreOf_subgroupOf_eq L2, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
+    rw [subgroupOf_pCoreOf_eq L2, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   have hS2sub : S2.subgroupOf L2 = (Q.subgroupOf L2) ⊔ (V.subgroupOf L2) := by
     rw [hS2eq, Subgroup.subgroupOf_sup (pCoreOf_le 2 L2) hVleL2]
   have hT_eq : T = (V.subgroupOf L2).map q := by

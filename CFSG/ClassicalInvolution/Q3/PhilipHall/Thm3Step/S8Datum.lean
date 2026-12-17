@@ -74,7 +74,7 @@ theorem frameTightDatum [IsSimpleGroup Y] (hΦ : TypeRHyp (CoreAssembly.conjClas
   unique := hz
   quat := hΦ.sylow K (CoreAssembly.mem_conjClass_self K)
   twoGroup := hΦ.twoGroup K (CoreAssembly.mem_conjClass_self K)
-  subnormal := CentQ.isSubnormal_centralizer_gen hΦ.hyp (CoreAssembly.mem_conjClass_self K) hz
+  subnormal := Frame.isSubnormal_of_hypOmegaGen hΦ.hyp (CoreAssembly.mem_conjClass_self K) hz
   hyp := hΦ.hyp
   selfGen := iSup_conjSub_eq_top hz
   twin := exists_twin hΦ.hyp hA

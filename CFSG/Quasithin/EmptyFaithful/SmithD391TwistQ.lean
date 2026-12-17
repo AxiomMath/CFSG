@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.F918XN3
 public import CFSG.Quasithin.Background.FFC2Core
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Twist
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,7 +43,7 @@ theorem twoClassMod_of_a7Four
     ⟨hπ.injective_of_faithful (FFC.a7Four_faithful α), hπ.1⟩
   let e : ↥(alternatingGroup (Fin 7)) ≃* ↥H := MulEquiv.ofBijective π hbij
   have hZ : Subgroup.center ↥H = ⊥ :=
-    AL2.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp))
+    center_eq_bot_congr e (alternatingGroup.center_eq_bot (by simp))
   have : Finite ↥H := Finite.of_equiv _ e.toEquiv
   refine twoClassMod_of_inner hZ ?_
   have hcard := FFC.card_mulAut_alternating_le (n := 7) (Or.inr le_rfl)

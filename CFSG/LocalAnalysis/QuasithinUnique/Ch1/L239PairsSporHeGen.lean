@@ -192,7 +192,7 @@ theorem exists_conj_pair {m : ℕ} (hY : Nat.card Y = 9 * m) (hm : ¬ 3 ∣ m) (
   have hPcard : Nat.card P = 9 := by
     rw [Sylow.card_eq_multiplicity]
     have hfact : (Nat.card Y).factorization 3 = 2 := by
-      rw [hY, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+      rw [hY, Nat.factorization_mul (by norm_num) hm0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
       have : (9 : ℕ) = 3 ^ 2 := by norm_num
       rw [this, Nat.Prime.factorization_pow Nat.prime_three]
@@ -332,7 +332,7 @@ theorem goodLocal_of_count {X : Type*} [Group X] (Y : Subgroup X) [Finite ↥Y] 
       have hd2 : orderOf (g : ↥Y) ∣ 2 ^ a := hcop.dvd_of_dvd_mul_right hdvd
       obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd2
       exact ⟨k, by rw [← Subgroup.orderOf_coe]; exact hk⟩
-    exact le_pCore_of_normal hC2 hyC
+    exact J4Fam.le_pCore_two hC2 hyC
   have hN : ∀ n : ℕ, 2 ≤ n → ¬ (2 ^ n * (4 ^ n - 1) ∣ Nat.card (↥Y ⧸ Q)) := by
     intro n hn
     exact not_dvd_chi0_of_lt Nat.card_pos hq n hn

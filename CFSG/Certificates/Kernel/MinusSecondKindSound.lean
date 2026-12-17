@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.MinusSecondKind
 public import CFSG.Certificates.Kernel.MinusQuandleSound
 public import CFSG.OddTranspositions.PartThree.EightSix.OFourMinusCheck
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -132,14 +134,6 @@ theorem cube_pair {x z u v : G} (hu : x * z * x = u) (hv : z * x * z = v) :
   rw [← hu, ← hv]
   simp only [mul_assoc]
 
-theorem comm_of {x y : G} (hx : x * x = 1) (h : x * y * x = y) : x * y = y * x := by
-  calc x * y = x * y * x * x := by rw [mul_assoc (x * y), hx, mul_one]
-    _ = y * x := by rw [h]
-
-theorem eq_of_mul_eq_one {u v : G} (hv : v * v = 1) (h : u * v = 1) : u = v := by
-  calc u = u * v * v := by rw [mul_assoc, hv, mul_one]
-    _ = v := by rw [h, one_mul]
-
 end Group
 
 theorem secondKind_of (hR : rowsOK R = true) (hI : invOK R = true) (hQ : quandleOK R = true)
@@ -206,7 +200,7 @@ theorem secondKind_of (hR : rowsOK R = true) (hI : invOK R = true) (hQ : quandle
     sq_triple hac' (by rw [conj c b, conj a])
   rw [hP2] at e4 e2
   rw [sq_pair (conj _ b)] at e4
-  have h4 := congrArg Fin.val (sig_inj hR hI hB (eq_of_mul_eq_one (inv b) e4))
+  have h4 := congrArg Fin.val (sig_inj hR hI hB (mul_eq_one_imp (inv b) e4))
   have h2 : ln (R a) (ln (R c) b) ≠ b := fun h => e2 (by
     rw [Fin.ext (a := fF hR a (fF hR c b)) (b := b) h]
     exact inv b)

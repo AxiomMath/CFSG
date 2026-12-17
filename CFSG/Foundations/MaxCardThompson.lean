@@ -4,6 +4,9 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,16 +19,6 @@ universe u v
 section General
 
 variable {G : Type u} [Group G]
-
-theorem center_map_subtype_eq_inf_centralizer (K : Subgroup G) :
-    (center K).map K.subtype = K ⊓ centralizer (K : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, mem_centralizer_iff.mpr fun y hy =>
-      congrArg Subtype.val (mem_center_iff.mp hz ⟨y, hy⟩)⟩
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.mpr fun y => Subtype.ext (mem_centralizer_iff.mp hc y y.2), rfl⟩
 
 @[expose] def IsMaxCardAbelian (A : Subgroup G) : Prop :=
   IsMulCommutative A ∧ ∀ B : Subgroup G, IsMulCommutative B → Nat.card B ≤ Nat.card A
@@ -120,23 +113,6 @@ instance maxCardThompson_characteristic : (maxCardThompson G).Characteristic :=
 
 instance maxCardZJ_characteristic : (maxCardZJ G).Characteristic :=
   characteristic_iff_map_eq.mpr maxCardZJ_map_mulEquiv
-
-theorem normalizer_le_normalizer_image_of_characteristic (S : Subgroup G)
-    (K : Subgroup S) [K.Characteristic] :
-    normalizer (S : Set G) ≤ normalizer (K.map S.subtype : Set G) := by
-  intro g hg
-  let e : S ≃* S := ((MulAut.conj g).subgroupMap S).trans
-    (MulEquiv.subgroupCongr (mem_normalizer_iff_map_conj_eq.mp hg))
-  have hK : K.map e.toMonoidHom = K := characteristic_iff_map_eq.mp ‹_› e
-  apply mem_normalizer_iff_map_conj_eq.mpr
-  have hcompose : (MulAut.conj g).toMonoidHom.comp S.subtype = S.subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  have himage : (K.map S.subtype).map (MulAut.conj g).toMonoidHom =
-      (K.map e.toMonoidHom).map S.subtype := by
-    rw [map_map, map_map]
-    exact congrArg (fun f => K.map f) hcompose
-  exact himage.trans (by rw [hK])
 
 @[expose] def ambientMaxCardAbelianFamily (S : Subgroup G) : Set (Subgroup G) :=
   {A : Subgroup G |
@@ -233,33 +209,27 @@ instance ambientMaxCardZJ_isMulCommutative (S : Subgroup G) :
 theorem normalizer_le_normalizer_ambientMaxCardThompson (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (ambientMaxCardThompson S : Set G) :=
   ambientMaxCardThompson_eq_map S ▸
-    normalizer_le_normalizer_image_of_characteristic S (maxCardThompson S)
+    normalizer_le_normalizer_map_characteristic S (maxCardThompson S)
 
 theorem normalizer_le_normalizer_ambientMaxCardZJ (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (ambientMaxCardZJ S : Set G) :=
-  ambientMaxCardZJ_eq_map S ▸ normalizer_le_normalizer_image_of_characteristic S (maxCardZJ S)
+  ambientMaxCardZJ_eq_map S ▸ normalizer_le_normalizer_map_characteristic S (maxCardZJ S)
 
 section Injective
 
 variable {H : Type v} [Group H]
 
-private theorem exists_mulEquiv_map_of_injective (f : G →* H) (S : Subgroup G)
-    (hf : Function.Injective (f.comp S.subtype)) :
-    ∃ e : S ≃* S.map f, f.comp S.subtype = (S.map f).subtype.comp e.toMonoidHom :=
-  ⟨MulEquiv.ofBijective (f.subgroupMap S)
-    ⟨fun _ _ h => hf (congrArg Subtype.val h), f.subgroupMap_surjective S⟩, by ext; rfl⟩
-
 theorem map_ambientMaxCardThompson_of_injective (f : G →* H) (S : Subgroup G)
     (hf : Function.Injective (f.comp S.subtype)) :
     (ambientMaxCardThompson S).map f = ambientMaxCardThompson (S.map f) := by
-  obtain ⟨e, he⟩ := exists_mulEquiv_map_of_injective f S hf
+  obtain ⟨e, he⟩ := map_map_subtype_eq f S hf
   rw [ambientMaxCardThompson_eq_map, ambientMaxCardThompson_eq_map, map_map, he, ← map_map,
     maxCardThompson_map_mulEquiv e]
 
 theorem map_ambientMaxCardZJ_of_injective (f : G →* H) (S : Subgroup G)
     (hf : Function.Injective (f.comp S.subtype)) :
     (ambientMaxCardZJ S).map f = ambientMaxCardZJ (S.map f) := by
-  obtain ⟨e, he⟩ := exists_mulEquiv_map_of_injective f S hf
+  obtain ⟨e, he⟩ := map_map_subtype_eq f S hf
   rw [ambientMaxCardZJ_eq_map, ambientMaxCardZJ_eq_map, map_map, he, ← map_map,
     maxCardZJ_map_mulEquiv e]
 
@@ -268,3 +238,200 @@ end Injective
 end General
 
 end CFSG
+
+end
+
+namespace CFSG
+
+end CFSG
+
+namespace CFSG.Quasithin.SimsD1.TransGrp
+variable {A : Type*} {B : Type*} [Group A] [Group B]
+
+public theorem le_normalizer_map_iff (f : A →* B) (hf : Function.Injective f) (H X : Subgroup A) :
+    H.map f ≤ Subgroup.normalizer ((X.map f : Subgroup B) : Set B) ↔
+      H ≤ Subgroup.normalizer (X : Set A) := by
+  rw [Subgroup.map_le_iff_le_comap]
+  exact ⟨fun h a ha => (map_mem_normalizer_iff f hf X a).1 (h ha),
+    fun h a ha => (map_mem_normalizer_iff f hf X a).2 (h ha)⟩
+
+end CFSG.Quasithin.SimsD1.TransGrp
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10Gen
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma _root_.CFSG.SignalizerFunctorTheorem.Nonsolvable.map_conj_sq_ne_of_ne {K : Subgroup G} {e : G} (he : e ^ 3 = 1)
+    (hKe : K.map (MulAut.conj e).toMonoidHom ≠ K) :
+    K.map (MulAut.conj (e ^ 2)).toMonoidHom ≠ K := by
+  intro h
+  apply hKe
+  have h1 : K = K.map (MulAut.conj e).toMonoidHom := by
+    calc K = (K.map (MulAut.conj (e ^ 2)).toMonoidHom).map (MulAut.conj e).toMonoidHom :=
+          (map_conj_sq_map_conj (K := K) he).symm
+      _ = K.map (MulAut.conj e).toMonoidHom := by rw [h]
+  exact h1.symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10Gen
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem uc22p22qi_map_eq_of_conj_mem {M K : Subgroup G} (hK : ∀ k ∈ M, ∀ x ∈ K, k * x * k⁻¹ ∈ K) {m : G}
+    (hm : m ∈ M) : K.map (MulAut.conj m).toMonoidHom = K := by
+  ext x
+  rw [burnsideJ27_mem_map_conj]
+  constructor
+  · intro h
+    have := hK m hm _ h
+    simpa [mul_assoc] using this
+  · intro h
+    simpa using hK m⁻¹ (M.inv_mem hm) x h
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG
+
+public theorem card_sup_mul_inf_of_comm {G : Type} [Group G] [Finite G] {A B : Subgroup G}
+    (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
+    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
+  let μ : A × B →* G :=
+    MonoidHom.noncommCoprod A.subtype B.subtype fun x y => hcomm x x.2 y y.2
+  have hμ : ∀ x : A × B, μ x = (x.1 : G) * x.2 := fun _ => rfl
+  have hrange : μ.range = A ⊔ B := by
+    refine (MonoidHom.noncommCoprod_range A.subtype B.subtype _).trans ?_
+    rw [Subgroup.range_subtype, Subgroup.range_subtype]
+  have hker : Nat.card μ.ker = Nat.card ↥(A ⊓ B) := by
+    refine Nat.card_congr
+      { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, ?_⟩
+        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : G)⁻¹, B.inv_mem z.2.2⟩), ?_⟩
+        left_inv := fun x => ?_
+        right_inv := fun z => rfl }
+    · have h := x.2
+      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
+      rw [h]
+      exact B.inv_mem x.1.2.2
+    · rw [MonoidHom.mem_ker, hμ]
+      exact mul_inv_cancel _
+    · have h := x.2
+      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
+      exact Subtype.ext (Prod.ext rfl (Subtype.ext h))
+  have h := Subgroup.card_ker_mul_card_range μ
+  rw [hrange, hker, Nat.card_prod] at h
+  rwa [mul_comm]
+
+end CFSG
+
+namespace CFSG.Quasithin.H13.S126L26
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_sup_of_comm {S : Type*} [Group S] [Finite S] {A B : Subgroup S}
+    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
+    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
+  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b =>
+    hAB a a.2 b b.2
+  let f := MonoidHom.noncommCoprod A.subtype B.subtype hc
+  have hinj : Function.Injective f := by
+    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
+    rintro ⟨a, b⟩ hab
+    have hab' : (a : S) * b = 1 := hab
+    have hba : (a : S) = (b : S)⁻¹ := eq_inv_of_mul_eq_one_left hab'
+    have ha : (a : S) ∈ A ⊓ B := ⟨a.2, by rw [hba]; exact B.inv_mem b.2⟩
+    rw [hinf, Subgroup.mem_bot] at ha
+    have hb : (b : S) = 1 := by rw [ha, one_mul] at hab'; exact hab'
+    rw [Subgroup.mem_bot, Prod.ext_iff]
+    exact ⟨Subtype.ext ha, Subtype.ext hb⟩
+  have hrange : f.range = A ⊔ B := by
+    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
+  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
+
+end CFSG.Quasithin.H13.S126L26
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+open Subgroup
+variable {B : Type} [Group B] [Finite B]
+
+public theorem card_mul_le_card_of_inf_eq_bot {A A' Rb : Subgroup B} (hA : A ≤ Rb)
+    (hA' : A' ≤ Rb) (hdis : A ⊓ A' = ⊥) :
+    Nat.card ↥A * Nat.card ↥A' ≤ Nat.card ↥Rb := by
+  have hdisj : Disjoint A A' := disjoint_iff.mpr hdis
+  have hinj : Function.Injective
+      (fun p : ↥A × ↥A' =>
+        (⟨(p.1 : B) * (p.2 : B), Rb.mul_mem (hA p.1.2) (hA' p.2.2)⟩ : ↥Rb)) := by
+    intro p q hpq
+    have hpq' : (p.1 : B) * (p.2 : B) = (q.1 : B) * (q.2 : B) :=
+      congrArg Subtype.val hpq
+    exact Subgroup.mul_injective_of_disjoint hdisj hpq'
+  have h := Nat.card_le_card_of_injective _ hinj
+  rwa [Nat.card_prod] at h
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+
+namespace CFSG.ComponentClassification.Asc76.Sec5
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem normalizer_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) :
+    normalizer ((X.subgroupOf H : Subgroup H) : Set H) = (normalizer (X : Set G)).subgroupOf H := by
+  ext h
+  rw [mem_normalizer_subgroupOf_iff' hXH, mem_subgroupOf]
+
+end CFSG.ComponentClassification.Asc76.Sec5
+
+namespace CFSG.Quasithin.G64
+
+public theorem le_normalizer_zpowers {M : Type*} [Group M] {S : Subgroup M} {k : M}
+    (h : ∀ s ∈ S, s * k * s⁻¹ ∈ Subgroup.zpowers k) :
+    S ≤ Subgroup.normalizer (Subgroup.zpowers k : Set M) := by
+  refine le_normalizer_of_forall_map_conj_le fun s hs => ?_
+  rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
+  exact h s hs
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public lemma exists_perm_pair {j k a b : Fin 5} (hjk : j ≠ k) (hab : a ≠ b) :
+    ∃ τ : Equiv.Perm (Fin 5), τ j = a ∧ τ k = b := by
+  have h2 : MulAction.IsMultiplyPretransitive (Equiv.Perm (Fin 5)) (Fin 5) 2 :=
+    Equiv.Perm.isMultiplyPretransitive (Fin 5) 2
+  rw [MulAction.is_two_pretransitive_iff] at h2
+  obtain ⟨τ, hτa, hτb⟩ := h2 hjk hab
+  exact ⟨τ, by simpa [Equiv.Perm.smul_def] using hτa,
+    by simpa [Equiv.Perm.smul_def] using hτb⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.GH74.Generic.BProg.B3.S3T2A7Loc
+open Subgroup
+variable {T : Type} [Group T]
+
+public theorem center_eq_bot_of_equiv {G₀ : Type} [Group G₀] (e : T ≃* G₀) (h : center G₀ = ⊥) :
+    center T = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  rw [mem_bot]
+  have hez : e z ∈ center G₀ := by
+    rw [mem_center_iff]
+    intro g
+    obtain ⟨g', rfl⟩ := e.surjective g
+    rw [← map_mul, ← map_mul, mem_center_iff.mp hz g']
+  rw [h, mem_bot] at hez
+  exact e.injective (by rw [hez, map_one])
+
+end CFSG.GH74.Generic.BProg.B3.S3T2A7Loc
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_map_conj {H : Subgroup G} {w t : G} :
+    t ∈ Subgroup.normalizer ((H.map (MulAut.conj w).toMonoidHom : Subgroup G) : Set G) ↔
+      w⁻¹ * t * w ∈ Subgroup.normalizer (H : Set G) := by
+  rw [← shapeConj_map_normalizer, mem_conj_map]
+
+end CFSG.Quasithin.Vol2.Ch11.SecA

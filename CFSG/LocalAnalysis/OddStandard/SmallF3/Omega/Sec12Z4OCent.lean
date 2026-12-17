@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L122Hyp
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aX
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Pow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Inv
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -49,7 +50,7 @@ theorem z4o_card_cent_eq [Finite G] {V B : Subgroup G} (hV : IsZ4Pow4 V) (hBV : 
       obtain ⟨hxB, hxC⟩ := Subgroup.mem_inf.mp hx
       obtain ⟨u, hu, rfl⟩ := hφ.onto x hxB
       have hfix : permVec (Equiv.swap a b) u = u := by
-        refine hφ.inj _ _ (isEvenVec_permVec _ hu) hu ?_
+        refine hφ.inj _ _ (permVec_even _ hu) hu ?_
         rw [← hact u hu]
         have hcomm : h * φ u = φ u * h :=
           Subgroup.mem_centralizer_iff.mp hxC h (Set.mem_singleton h)
@@ -151,7 +152,7 @@ theorem asc82StepZ4Cent_of (hp : Asc82Pre11) : Asc82StepZ4Cent := by
     · exact absurd (z4o_mem_K_of_even F hperm hsNN.1 hτ
         (Equiv.Perm.mem_alternatingGroup.mpr h)) hsK
     · exact h
-  obtain ⟨a, b, hab, rfl⟩ := sec123_swap_of_involution hτ2 hτodd
+  obtain ⟨a, b, hab, rfl⟩ := exists_swap_of_sign_eq_neg_one hτ2 hτodd
   obtain ⟨c, d, e, hca, hcb, hda, hdb, hea, heb, hcd, hce, -, hspan⟩ := z4o_three a b hab
   obtain ⟨vc, hvc, hvcc, hfc⟩ := z4o_exists_fix F hE hZ hperm c
   have hsinv : ∀ y ∈ secM t S L ⊓ L, s⁻¹ * y * s ∈ secM t S L ⊓ L := by

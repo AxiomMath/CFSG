@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.StandardType.GGTypeANbrLabels
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -223,14 +225,14 @@ theorem q2UniOmegaQuotient_lift {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
   let e : ↥(LargeEvenOmega ⇑Φ) ≃* LargeEvenProj (LargeEvenOmega ⇑Φ) :=
     TableBOrth.projMkEquiv hscal
   have hZ : Subgroup.center ↥(LargeEvenOmega ⇑Φ) = ⊥ := by
-    rw [← CFSG.GroupTheory.ker_conj_eq_center]
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     exact (MonoidHom.ker_eq_bot_iff _).mpr hconj
   have hZR : Subgroup.center (LargeEvenProj (LargeEvenOmega ⇑Φ)) = ⊥ := by
     rw [← Subgroup.map_center_eq e, hZ, Subgroup.map_bot]
   have hconjR : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenOmega ⇑Φ) →*
         MulAut (LargeEvenProj (LargeEvenOmega ⇑Φ))) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZR)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZR)
   refine q2UnitaryLift_of_innerActor hconjR hA hAI hu ?_ hAJ M hM
   intro s hs
   have hsodd : Odd (orderOf (e.symm s)) := by
@@ -242,16 +244,16 @@ theorem q2UniOmegaQuotient_lift {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
   have hJc : IsComponentOf J
       (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenOmega ⇑Φ)))) := by
     have h := hJ
-    rw [← hs, ggAutFixedSubgroup_mulAut_conj] at h
+    rw [← hs, D4Inner.four_ggAutFixed_conj] at h
     exact h
   have hmap : (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenOmega ⇑Φ)))).map
       e.symm.toMonoidHom = Subgroup.centralizer ({e.symm s} : Set ↥(LargeEvenOmega ⇑Φ)) := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective e.symm.toMonoidHom
+    have h := map_inf_centralizer_singleton e.symm.toMonoidHom
       e.symm.injective ⊤ s
     rwa [top_inf_eq, Subgroup.map_top_of_surjective _ e.symm.surjective, top_inf_eq] at h
   have hJm : IsComponentOf (J.map e.symm.toMonoidHom)
       (Subgroup.centralizer ({e.symm s} : Set ↥(LargeEvenOmega ⇑Φ))) := by
-    have h := CFSG.isComponentOf_map_mulEquiv e.symm
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e.symm
       (CFSG.Assembly.isComponentOf_iff_open.mp hJc)
     rw [hmap] at h
     exact CFSG.Assembly.isComponentOf_iff_open.mpr h

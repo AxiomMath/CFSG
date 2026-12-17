@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.SzVBEvenCtx
 public import CFSG.Quasithin.Recognition.SzVBOddL24Loc
 public import CFSG.Quasithin.Recognition.Kleidman.VBEven.Coord
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 open CFSG.LieType.BorelTits CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
-
-omit [Finite G] in
-theorem eq_one_of_conj_eq_one {ρ a : G} (h : ρ * a * ρ⁻¹ = 1) : a = 1 := by
-  have e : a = ρ⁻¹ * (ρ * a * ρ⁻¹) * ρ := by group
-  rw [e, h]; group
 
 section Klein
 
@@ -87,7 +83,7 @@ theorem klein_three_cases (hV : IsElemAbelian 2 V) (hcard : Nat.card ↥V = 4) {
   have hba : b ≠ a := fun h => ha1 (hρf a ha h)
   have haa : a * a = 1 := by rw [← pow_two]; exact isElemAbelian_pow_eq_one hV ha
   have hbb : b * b = 1 := by rw [← pow_two]; exact isElemAbelian_pow_eq_one hV hbV
-  have hab : a * b = b * a := isElemAbelian_comm hV ha hbV
+  have hab : a * b = b * a := StandardType.a8nr_comm_of_mem hV ha hbV
   have hρb : ρ * b * ρ⁻¹ = b * a := conj_conj_eq hV hcard hρN hρ3 hρf ha ha1
   have hρia : ρ⁻¹ * a * ρ = b * a := by
     have e : ρ * (b * a) * ρ⁻¹ = a := by
@@ -223,7 +219,7 @@ theorem exists_central_of_index_two (hC : GeoCtx G₀ G₁ G₂ T V z) {U : Subg
     rw [e, hρ3']; group
   have hs₀s₀ : s₀ * s₀ = 1 := by rw [← pow_two]; exact isElemAbelian_pow_eq_one hU2 hs₀
   have hs₀inv : s₀⁻¹ = s₀ := inv_eq_of_mul_eq_one_right hs₀s₀
-  have c1 : s₀ * s₁ = s₁ * s₀ := isElemAbelian_comm hU2 hs₀ hs₁U
+  have c1 : s₀ * s₁ = s₁ * s₀ := StandardType.a8nr_comm_of_mem hU2 hs₀ hs₁U
   set s := s₀ * s₁ * s₂ with hsdef
   have hsU : s ∈ U := U.mul_mem (U.mul_mem hs₀ hs₁U) hs₂U
   have hss₀ : s * s₀⁻¹ ∈ V := by
@@ -239,7 +235,7 @@ theorem exists_central_of_index_two (hC : GeoCtx G₀ G₁ G₂ T V z) {U : Subg
     exact V.mul_mem (V.inv_mem hss₀) h
   have hρs : ρ * s * ρ⁻¹ = s := by
     have e : ρ * s * ρ⁻¹ = s₁ * s₂ * (ρ * s₂ * ρ⁻¹) := by rw [hsdef, hs₂, hs₁]; group
-    rw [e, hρs₂, hsdef, mul_assoc s₀, isElemAbelian_comm hU2 hs₀ (U.mul_mem hs₁U hs₂U)]
+    rw [e, hρs₂, hsdef, mul_assoc s₀, StandardType.a8nr_comm_of_mem hU2 hs₀ (U.mul_mem hs₁U hs₂U)]
   refine ⟨s, hsU, hsV, fun x hx => ?_⟩
   set σ := x⁻¹ * ρ * x with hσdef
   have hσG : σ ∈ G₁ := G₁.mul_mem (G₁.mul_mem (G₁.inv_mem hx) hρ) hx
@@ -288,13 +284,6 @@ theorem exists_central_of_index_two (hC : GeoCtx G₀ G₁ G₂ T V z) {U : Subg
 section FalseOfCentral
 
 open scoped Classical commutatorElement Pointwise symmDiff
-
-omit [Finite G] in
-theorem conj_of_mem_zpowers {g c : G} (hgz : g * z = z * g) (hc : c ∈ Subgroup.zpowers z) :
-    g * c * g⁻¹ = c := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have : g * z * g⁻¹ = z := mul_inv_eq_iff_eq_mul.mpr hgz
-  rw [← conj_zpow, this]
 
 omit [Finite G] in
 theorem commutator_le_centralizer {P : Subgroup G} {z s : G} (hcent : ∀ x ∈ P, x * z = z * x)
@@ -524,7 +513,7 @@ theorem false_of_central (hC : GeoCtx G₀ G₁ G₂ T V z) (F : A5Facts G₂ T 
     have hcomm' : ∀ x ∈ G₀, x * s = s * x := fun x hx =>
       (Subgroup.mem_centralizer_iff.mp (hG0 hx) s (Set.mem_singleton s)).symm
     have hp : IsPGroup 2 ↥(Subgroup.zpowers s) :=
-      (isPGroup_of_isElemAbelian F.abel).to_le (Subgroup.zpowers_le.mpr hs)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' F.abel).to_le (Subgroup.zpowers_le.mpr hs)
     have hle : Subgroup.zpowers s ≤ pCoreOf 2 G₀ :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (Subgroup.zpowers_le.mpr (hG2G0 (hWG2 hs))) (fun x hx => by

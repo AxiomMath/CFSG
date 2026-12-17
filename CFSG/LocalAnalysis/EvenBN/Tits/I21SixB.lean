@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21SixA
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -607,7 +608,7 @@ theorem close
     simpa [mul_assoc] using this
   have hHP : H = P := by
     by_contra hne
-    obtain ⟨m, hmP, hmH, hmnorm⟩ := secTwo_exists_mem_normalizer C.pgroup
+    obtain ⟨m, hmP, hmH, hmnorm⟩ := Sporadic.Recognition.LyonsSims.exists_mem_normalizer_of_lt C.pgroup
       (inf_le_left : H ≤ P) hne
     exact hmH ⟨hmP, hstar m hmP hmnorm⟩
   have hnormP : ∀ m ∈ P, m ∈ normalizer (H : Set G) := fun m hm => by

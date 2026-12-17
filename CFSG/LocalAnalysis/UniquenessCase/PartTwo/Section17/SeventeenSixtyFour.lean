@@ -13,6 +13,11 @@ public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProductComponents
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 public import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -43,8 +48,8 @@ theorem card_mul_gcd_of_isU3 {X : Type} [Group X] [Finite X] {n : ℕ} (h : IsU3
       2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1)) := by
   have hSC : StatedClassicalModel X .PSU 3 2 n :=
     LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
-  have hcard := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
-    (X := X) (p := 2) (e := n) hSC
+  have hcard := GH74.Generic.S1.kl5_card_mul_gcd_psu_three
+    (X := X) (p := 2) (f := n) hSC
   have h3 : (2 ^ n) ^ 3 = 2 ^ (3 * n) := by
     rw [← pow_mul]
     ring_nf
@@ -120,7 +125,7 @@ theorem isL2Square_field_unique {X : Type} [Group X] [Finite X] {n m : ℕ}
     (h1 : IsL2Square X n) (h2 : IsL2Square X m) : n = m := by
   obtain ⟨r, hr, h1'⟩ := card_of_isL2Square h1
   obtain ⟨s, hs, h2'⟩ := card_of_isL2Square h2
-  have h := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs (h1'.symm.trans h2')
+  have h := eq_of_pow_mul_odd hr hs (h1'.symm.trans h2')
   omega
 
 theorem isL2U3Product_field_unique {X : Type} [Group X] [Finite X] {n m : ℕ}
@@ -129,7 +134,7 @@ theorem isL2U3Product_field_unique {X : Type} [Group X] [Finite X] {n m : ℕ}
   obtain ⟨s, hs, h2'⟩ := card_mul_gcd_of_isL2U3Product h2
   have hodd : ∀ k : ℕ, Odd (Nat.gcd 3 (2 ^ k + 1)) := fun k =>
     Odd.of_dvd_nat ⟨1, rfl⟩ (Nat.gcd_dvd_left 3 _)
-  have h := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (hr.mul (hodd m)) (hs.mul (hodd n))
+  have h := eq_of_pow_mul_odd (hr.mul (hodd m)) (hs.mul (hodd n))
     (show 2 ^ (4 * n) * (r * Nat.gcd 3 (2 ^ m + 1)) =
         2 ^ (4 * m) * (s * Nat.gcd 3 (2 ^ n + 1)) by
       rw [← mul_assoc, ← h1', ← mul_assoc, ← h2']; ring)
@@ -187,10 +192,6 @@ theorem exists_two_calC_of_p1642 {D : Data G} {n p : ℕ}
     exact ⟨KA, KB, hKA, hKB, LieModel.of_mulEquiv eA.symm hA,
       Or.inr (LieModel.of_mulEquiv eB.symm hB), hne⟩
 
-theorem zmod_of_dvd_two_pow_add_one {p n : ℕ} (h : p ∣ 2 ^ n + 1) :
-    (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)] :=
-  (Int.modEq_iff_dvd.mpr (by simpa using Int.natCast_dvd_natCast.mpr h)).symm
-
 theorem thin8_of_isL2 {L : Subgroup G} {n : ℕ} (h : IsL2 (Bar2 L) n) : Thin8 L := by
   intro p hp hp2
   rw [← pRank_bar2_eq_of_odd (Y := L) hp hp2]
@@ -201,15 +202,10 @@ theorem thin8_of_isSz {L : Subgroup G} {n : ℕ} (h : IsSz (Bar2 L) n) : Thin8 L
   rw [← pRank_bar2_eq_of_odd (Y := L) hp hp2]
   exact pRank_le_one_of_isL2_or_isSz (Or.inr h) hp hp2
 
-theorem three_dvd_card_of_isL2Even {X : Type} [Group X] {m : ℕ} (h : IsL2 X m) :
-    3 ∣ Nat.card X :=
-  CFSG.Open.StatedAPI.three_dvd_card_of_statedClassicalModel_psl_two_two
-    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)
-
 omit [Finite G] in
 theorem three_dvd_card_of_bar_isL2Even {L : Subgroup G} {m : ℕ}
     (h : IsL2 (Bar2 L) m) : 3 ∣ Nat.card L :=
-  (three_dvd_card_of_isL2Even h).trans (Subgroup.card_quotient_dvd_card _)
+  (UC22.three_dvd_card_of_isL2 h).trans (Subgroup.card_quotient_dvd_card _)
 
 omit [Finite G] in
 theorem three_dvd_card_of_bar_isL2Odd {L : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -258,7 +254,7 @@ theorem isSpor_barInf_of_isJ1 {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) (h : IsJ1 (Bar2 L)) : ∃ s, IsSpor (BarInf L) s := by
   obtain ⟨e⟩ := h
   have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup_congr.mpr CFSG.Sporadic.J1.isSimpleGroup_J1
-  obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (uc22p21k_center_eq_bot hL.2.2)
+  obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2)
   exact ⟨.J1, ⟨f.trans e⟩⟩
 
 theorem hyp131_normal {D : Data G} {p : ℕ} (hp : Hyp1754 D p) :
@@ -281,7 +277,7 @@ theorem hyp131_uniq {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
           normalizer (X : Set G) ≤ D.M ∧
             X ∉ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M := by
   intro L hL n hn s hs hsn r hr hrdvd X hXL hXr
-  have hr2 : r ≠ 2 := by have := s13_seven_le_of_dvd hs hr hrdvd; omega
+  have hr2 : r ≠ 2 := by have := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hs hr hrdvd; omega
   exact ⟨h3 L hL (hn.elim thin8_of_isL2 thin8_of_isSz) X ⟨r, hr, hr2, hXr, hXL⟩,
     fun hXU => h55 L hL.1.le (hp.2 L hL).1 n hn s hs hsn r hr hrdvd X hXL hXr
       (conjSetOf_eq_of_mem_uniqueSet D hXU)⟩
@@ -370,7 +366,7 @@ theorem hyp131_notAmong {D : Data G} {V₀ V : Subgroup G}
       have hLoverP : IsL2Over17 (Bar2 L) p := h61 L hL p hp2 hchev
       have hLodd : IsL2Odd (Bar2 L) p := isL2Odd_of_isL2Over17_prime hp hLoverP
       have hpow : p ^ f = p ^ 1 :=
-        CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hp hp2 hp hp2 hmodel hLodd
+        ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hp hp2 hmodel hLodd
       have hf1 : f = 1 := Nat.pow_right_injective hp.two_le hpow
       have hp5 : 5 < p := by
         have h := hpf

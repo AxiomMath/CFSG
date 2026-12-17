@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SmithD6.StabTreeK
 public import CFSG.Certificates.Kernel.KeyTreeChunksSound
 public import CFSG.Certificates.Kernel.PkTreeSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,14 +11,7 @@ namespace CFSG.KD.SmithD6ST
 
 open CFSG.KC.KeyTree CFSG.KC.PkTree CFSG.KD.SmithD6 CFSG.KD.SmithD6Stab CFSG.KD.SmithD6Nc
 
-theorem beqN (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, beq_iff_eq])
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
-theorem parB_eq (x : Nat) : parB x = par6K x := beqN _ _
+theorem parB_eq (x : Nat) : parB x = par6K x := nbeq_eq _ _
 
 theorem bfB_eq (x y : Nat) : bfB x y = bfK x y := by
   have h : ∀ a b : Bool, bIf(a, bIf(b, false, true), b) = (a ^^ b) := by decide
@@ -71,8 +65,8 @@ theorem imgEqN_sound {a b k : Nat} (h : imgEqN a b k = true) (hk : lineTree.memB
     imgOK a b = true ∧ imgKey a b = k := by
   unfold imgEqN eq4N eq2N eqLH at h
   rw [sglN_eq, sglN_eq, minN_eq, minN_eq, maxN_eq, maxN_eq] at h
-  obtain ⟨h1, h⟩ := pkAnd_true h
-  obtain ⟨h2, h3⟩ := pkAnd_true h
+  obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h
   have h1' := Nat.le_of_ble_eq_true h1
   have h2' := Nat.le_of_ble_eq_true h2
   have h3' := Nat.eq_of_beq_eq_true h3
@@ -94,7 +88,7 @@ theorem len_filter3 (f : Nat → Bool) (a b c : Nat) :
 theorem inN_eq (t u w x : Nat) :
     inN t u w x = if [u, w, x].contains t = true then 1 else 0 := by
   unfold inN
-  rw [nIf_eq, nIf_eq, nIf_eq, beqN, beqN, beqN]
+  rw [nIf_eq, nIf_eq, nIf_eq, nbeq_eq, nbeq_eq, nbeq_eq]
   by_cases h1 : t = u <;> by_cases h2 : t = w <;> by_cases h3 : t = x <;> simp [h1, h2, h3]
 
 theorem meetN_eq (u w : Nat) : meetN u w (Nat.xor u w) = meetP (1, 2) (u, w) := by
@@ -109,27 +103,24 @@ theorem rankR_eq (r0 r1 : Nat) : rankR r0 r1 =
     if (r0 == 0 && r1 == 0) = true then 0 else
       if (r0 == 0 || r1 == 0 || r0 == r1) = true then 1 else 2 := by
   unfold rankR
-  rw [nIf_eq, nIf_eq, beqN, beqN, beqN]
+  rw [nIf_eq, nIf_eq, nbeq_eq, nbeq_eq, nbeq_eq]
   cases (r0 == 0) <;> cases (r1 == 0) <;> cases (r0 == r1) <;> rfl
 
 theorem clsMR_eq (m r : Nat) : clsMR m r =
     if (m == 1) = true then (if (r == 0) = true then 1 else 2)
     else if (r == 0) = true then 3 else if (r == 1) = true then 4 else 5 := by
   unfold clsMR
-  simp only [nIf_eq, beqN]
+  simp only [nIf_eq, nbeq_eq]
 
 theorem clsN_eq (k : Nat) : clsN k = clsK k := by
   unfold clsN clsK clsP
-  rw [nIf_eq, beqN]
+  rw [nIf_eq, nbeq_eq]
   by_cases hk : (k == 4098) = true
   · rw [ite_eq_left hk, ite_eq_left hk]
   · rw [ite_eq_right hk, ite_eq_right hk]
     unfold clsUW
     rw [clsMR_eq, meetN_eq, rowN_eq, rowN_eq, rankR_eq, bfB_eq, bfB_eq, bfB_eq, bfB_eq]
     rfl
-
-theorem stStrict_eq (y : Nat) (k : Nat → Bool) : strictKB y k = k y := by
-  cases y <;> rfl
 
 theorem stPkShift_eq (D w j : Nat) : pkGet (Nat.shiftRight D w) w j = pkGet D w (j + 1) := by
   unfold pkGet
@@ -163,8 +154,8 @@ theorem stTreeGo_sound : ∀ (l : List Nat) (D G : Nat), stTreeGo l D G = true �
         strictKB (Nat.shiftRight D 4)
           (fun D' => strictKB (Nat.shiftRight G 6) (fun G' => stTreeGo l D' G'))) := rfl
     rw [e] at h
-    simp only [stStrict_eq] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    simp only [SmithD6.strictKB_eq] at h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases j with _ | j
     · exact h1
     · have := stTreeGo_sound l _ _ h2 j (by simpa using hj)
@@ -182,22 +173,22 @@ theorem stRecGo_sound {k d g : Nat} (h : stRecGo k d g = true) :
       clsK (imgKey (stKeysL.getD g 0) k) = clsK k) := by
   unfold stRecGo at h
   rw [imgN_eq, clsN_eq] at h
-  obtain ⟨h0, h⟩ := pkAnd_true h
+  obtain ⟨h0, h⟩ := KS.SporSch.Pf.band_t h
   refine ⟨Nat.le_of_ble_eq_true h0, fun hd => ?_, fun hd => ?_⟩
   · have hb : Nat.beq d 1 = true := by rw [hd]; rfl
-    exact Nat.eq_of_beq_eq_true (pkIf_true h hb)
+    exact Nat.eq_of_beq_eq_true (bIf_of h hb)
   · have hb : Nat.beq d 1 = false := by
       cases hb : Nat.beq d 1
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) hd
-    obtain ⟨hg, h⟩ := pkAnd_true (pkIf_false h hb)
+    obtain ⟨hg, h⟩ := KS.SporSch.Pf.band_t (bIf_f h hb)
     rw [stKeyP_eq g (Nat.le_of_ble_eq_true hg)] at h
     unfold stStepOK stParOK at h
     rw [clsN_eq, clsN_eq] at h
-    obtain ⟨hp, h⟩ := pkAnd_true h
-    obtain ⟨hf, hp⟩ := pkAnd_true hp
-    obtain ⟨hp1, hp2⟩ := pkAnd_true hp
-    obtain ⟨hi, hc⟩ := pkAnd_true h
+    obtain ⟨hp, h⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨hf, hp⟩ := KS.SporSch.Pf.band_t hp
+    obtain ⟨hp1, hp2⟩ := KS.SporSch.Pf.band_t hp
+    obtain ⟨hi, hc⟩ := KS.SporSch.Pf.band_t h
     refine ⟨Nat.le_of_ble_eq_true hg, Nat.pred (KT.find (imgKey (stKeysL.getD g 0) k) lineTree),
       (Nat.succ_pred_eq_of_pos (Nat.le_of_ble_eq_true hf)).symm, Nat.le_of_ble_eq_true hp1,
       Nat.le_of_ble_eq_true hp2, hi, Nat.eq_of_beq_eq_true hc⟩

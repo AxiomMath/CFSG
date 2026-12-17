@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusUDefs
 public import CFSG.LieType.SeitzGeneration.HeisTorusIdent
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -59,10 +60,6 @@ theorem ug88_Phi_transpose (ζ : K) : (ug88_Phi ζ)ᵀ = ug88_Phi ζ := by
 theorem ug88_Psi_transpose (ζ : K) : (ug88_Psi ζ)ᵀ = ug88_Psi ζ := by
   ext i j
   simp [ug88_Psi, Nat.mul_comm]
-
-theorem ug88_bar (h : UnitaryFieldData 2 2 K) (c : K) : h.bar c = c ^ 4 := by
-  rw [UnitaryFieldData.bar_apply]
-  norm_num
 
 theorem ug88_pow_four_mul {ζ : K} (hζ5 : ζ ^ 5 = 1) (m : ℕ) :
     (ζ ^ (4 * m)) ^ 4 = ζ ^ m := by

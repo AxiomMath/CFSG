@@ -6,6 +6,8 @@ public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.CGT.Timmesfeld75.Lemma25
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.Timmesfeld75.CentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +19,7 @@ theorem eq_of_card_two {G : Type*} [Group G] {T : Subgroup G} (hT : IsElemAbelia
     (h2 : Nat.card T = 2) {x y : G} (hx : x ∈ T) (hx1 : x ≠ 1) (hy : y ∈ T) (hy1 : y ≠ 1) :
     x = y := by
   have hord : orderOf x = 2 :=
-    orderOf_eq_prime (by simpa [pow_two] using elemAbelian_mul_self hT hx) hx1
+    orderOf_eq_prime (by simpa [pow_two] using Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hx) hx1
   have hTfin : Finite T := Nat.finite_of_card_ne_zero (by omega)
   have hTeq : T = Subgroup.zpowers x := by
     symm
@@ -36,14 +38,6 @@ theorem eq_of_card_two {G : Type*} [Group G] {T : Subgroup G} (hT : IsElemAbelia
   · rw [h] at hk2
     rw [← hk, hk2]; simp
 
-theorem eq_one_of_mul_self_of_odd {G : Type*} [Group G] {Z : Subgroup G}
-    (hZodd : Odd (Nat.card Z)) {z : G} (hz : z ∈ Z) (hzz : z * z = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hzz)
-  have h2 : orderOf z ∣ Nat.card Z := by
-    have := orderOf_dvd_natCard (⟨z, hz⟩ : Z)
-    rwa [Subgroup.orderOf_mk] at this
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes (Nat.coprime_two_left.2 hZodd) h1 h2)
-
 theorem lift_normalizer_of_central_odd {K : Type*} [Group K] [Finite K] {T : Subgroup K}
     (hT : IsElemAbelian 2 T) (Z : Subgroup K) [Z.Normal] (hZc : Z ≤ Subgroup.center K)
     (hZodd : Odd (Nat.card Z)) {g : K}
@@ -52,7 +46,7 @@ theorem lift_normalizer_of_central_odd {K : Type*} [Group K] [Finite K] {T : Sub
     g ∈ Subgroup.normalizer (T : Set K) := by
   have key : ∀ t ∈ T, g * t * g⁻¹ ∈ T := by
     intro t ht
-    have ht2 : t * t = 1 := elemAbelian_mul_self hT ht
+    have ht2 : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT ht
     have hmem : QuotientGroup.mk' Z t ∈ (T.map (QuotientGroup.mk' Z) : Subgroup (K ⧸ Z)) :=
       Subgroup.mem_map_of_mem _ ht
     have h1 := (Subgroup.mem_normalizer_iff.1 hg _).1 hmem
@@ -66,7 +60,7 @@ theorem lift_normalizer_of_central_odd {K : Type*} [Group K] [Finite K] {T : Sub
     have hww : w * w = 1 := by
       calc w * w = g * (t * t) * g⁻¹ := by simp only [hwdef]; group
         _ = 1 := by rw [ht2]; group
-    have ht'2 : t' * t' = 1 := elemAbelian_mul_self hT ht'
+    have ht'2 : t' * t' = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT ht'
     have hzc : z * t' = t' * z := (Subgroup.mem_center_iff.1 (hZc hz) t').symm
     have hwe : w = t' * z := by rw [hzdef]; group
     have hzz : z * z = 1 := by
@@ -76,7 +70,7 @@ theorem lift_normalizer_of_central_odd {K : Type*} [Group K] [Finite K] {T : Sub
           _ = (t' * t') * (z * z) := by simp only [mul_assoc]
           _ = z * z := by rw [ht'2, one_mul]
       rw [← this, ← hwe]; exact hww
-    have hz1 : z = 1 := eq_one_of_mul_self_of_odd hZodd hz hzz
+    have hz1 : z = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hZodd hz hzz
     rw [hwe, hz1, mul_one]
     exact ht'
   have hle : conjSubgroup g T ≤ T := by
@@ -168,9 +162,6 @@ theorem conclusion_of_simpleCase (hS : SimpleCaseStmt) (h215 : Lemma215Stmt)
   have h7 : (g * x * g⁻¹)⁻¹ * y ∈ T := T.mul_mem (T.inv_mem hmem) hy
   exact inv_mul_eq_one.1 (eq_one_of_mem_of_odd_card hT.1 hZodd h7 h6)
 
-theorem isElemAbelian_bot {G : Type*} [Group G] (p : ℕ) : IsElemAbelian p (⊥ : Subgroup G) := by
-  exact CFSG.Open.isElemAbelian_bot _
-
 theorem eq_bot_of_normal_isPGroup_of_normal {X : Type*} [Group X] (K : Subgroup X) [K.Normal]
     (hO2 : ∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N = ⊥) (P : Subgroup K) (hP : P.Normal)
     (hP2 : IsPGroup 2 P) : P = ⊥ := by
@@ -201,7 +192,7 @@ theorem theoremA1_of_simpleCase (hS : SimpleCaseStmt) (h215 : Lemma215Stmt)
   have hKtop := normalClosure_subgroupOf_eq_top hL
   have hO2K := eq_bot_of_normal_isPGroup_of_normal K hO2
   obtain ⟨hc, htrans⟩ := conclusion_of_simpleCase hS h215 hTWC hKtop hO2K
-  refine ⟨⟨⊥, inferInstance, isElemAbelian_bot 2, ?_⟩, fun x hx hx1 y hy hy1 => ?_⟩
+  refine ⟨⟨⊥, inferInstance, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2, ?_⟩, fun x hx hx1 y hy hy1 => ?_⟩
   · rcases hc with ⟨hz, -⟩ | ⟨-, hcov⟩
     · exact Or.inl (zStarCase_of_mulEquiv QuotientGroup.quotientBot.symm hz)
     · exact Or.inr (isCoveringOfList_of_mulEquiv QuotientGroup.quotientBot.symm hcov)

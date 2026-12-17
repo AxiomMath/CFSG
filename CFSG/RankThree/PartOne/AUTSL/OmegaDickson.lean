@@ -14,9 +14,6 @@ section Dickson
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem matrixLinearIso_apply (A : GL (Fin d) K) (v : Fin d → K) :
-    matrixLinearIso A v = A.val *ᵥ v := rfl
-
 theorem map_matrixDerived_linearIso :
     (matrixDerived Q).map (matrixLinearIso (d := d) (K := K)).toMonoidHom =
       CFSG.RankThree.Classical2.orthDerived Q := by
@@ -27,12 +24,9 @@ theorem map_matrixDerived_linearIso :
     exact Subgroup.map_comap_eq_self_of_surjective (matrixLinearIso (d := d) (K := K)).surjective _
   rw [h]
 
-theorem map_mulVec_of_mem {γ : GL (Fin d) K} (hγ : γ ∈ matrixIsometries Q) (v : Fin d → K) :
-    Q (γ.val *ᵥ v) = Q v := (mem_matrixIsometries_iff Q γ).1 hγ v
-
 theorem polar_mulVec_of_mem {γ : GL (Fin d) K} (hγ : γ ∈ matrixIsometries Q)
     (u v : Fin d → K) : polar Q (γ.val *ᵥ u) (γ.val *ᵥ v) = polar Q u v := by
-  simp only [polar, ← Matrix.mulVec_add, map_mulVec_of_mem hγ]
+  simp only [polar, ← Matrix.mulVec_add, ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem hγ]
 
 section DicksonKernel
 
@@ -117,7 +111,7 @@ theorem conj_reflMat {γ : GL (Fin d) K} (hγ : γ ∈ matrixIsometries Q) (w : 
     Matrix.mulVec_smul, hinv]
   change x - (polar Q w ((γ⁻¹).val *ᵥ x) / Q w) • (γ.val *ᵥ w) =
     (reflMat Q (γ.val *ᵥ w) hw').val *ᵥ x
-  rw [reflMat_mulVec, map_mulVec_of_mem hγ]
+  rw [reflMat_mulVec, ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem hγ]
   congr 3
   have := polar_mulVec_of_mem hγ w ((γ⁻¹).val *ᵥ x)
   rw [hinv] at this
@@ -218,7 +212,7 @@ theorem eq_of_reflMat_eq (hnd : Q.polarBilin.Nondegenerate) {u w : Fin d → K}
 theorem comm_reflMat_iff (hnd : Q.polarBilin.Nondegenerate) {γ : GL (Fin d) K}
     (hγ : γ ∈ matrixIsometries Q) {w : Fin d → K} (hw : Q w = 1) (hw0 : Q w ≠ 0) :
     γ * reflMat Q w hw0 = reflMat Q w hw0 * γ ↔ γ.val *ᵥ w = w := by
-  have hγw : Q (γ.val *ᵥ w) = 1 := by rw [map_mulVec_of_mem hγ, hw]
+  have hγw : Q (γ.val *ᵥ w) = 1 := by rw [ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem hγ, hw]
   have hγw0 : Q (γ.val *ᵥ w) ≠ 0 := by rw [hγw]; exact one_ne_zero
   have hconj := conj_reflMat hγ w hw0 hγw0
   constructor

@@ -9,9 +9,6 @@ namespace CFSG.KC.E6Salt
 open CFSG.LieType.SeitzGeneration.ExcHighThree.E6Bits CFSG.KC.Loop
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem saltOf_eq (r : ℕ) : saltOf r = r * 2 ^ 192 + r % (2 ^ 191 - 1) := by
   change r <<< 192 + r % (2 ^ 191 - 1) = _
   rw [Nat.shiftLeft_eq]
@@ -68,7 +65,7 @@ theorem mulSAux_eq (A B : ℕ) : ∀ n, ∃ J < 2 ^ 192,
 
 theorem mulS_div (A B : ℕ) : mulS A B / 2 ^ 192 = mul (A / 2 ^ 192) (B / 2 ^ 192) := by
   obtain ⟨J, hJ, e⟩ := mulSAux_eq A B 78
-  have h : mulS A B = saltOf (mulSAux A B 78 >>> 192) := strictN_eq _ _
+  have h : mulS A B = saltOf (mulSAux A B 78 >>> 192) := KS.Ord.strictN_eqO _ _
   rw [h, saltOf_div, e, Nat.shiftRight_eq_div_pow, Nat.add_comm,
     Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hJ, Nat.zero_add, mul]
 
@@ -197,7 +194,7 @@ theorem digit_eq (b W m : ℕ) : digit b W m = W / 2 ^ (b * m) % 2 ^ b := by
 theorem wordSAux_succ (LP b W m acc : ℕ) :
     wordSAux LP b W (m + 1) acc = wordSAux LP b W m (mulS (letT LP (W / 2 ^ (b * m) % 2 ^ b)) acc) := by
   change strictN (mulS (letT LP (digit b W m)) acc) (wordSAux LP b W m) = _
-  rw [strictN_eq, digit_eq]
+  rw [KS.Ord.strictN_eqO, digit_eq]
 
 theorem hasBitsS_wordSAux [CharP K 2] (f : ℕ → adjointGroup Tag.E6 K) {LP b : ℕ}
     (hL : ∀ c < 2 ^ b, HasBitsS K (f c) (letT LP c)) (W : ℕ) :

@@ -105,56 +105,6 @@ theorem l6nk_mem_image_comm {p : ℕ} [Fact p.Prime] {G : Type} [Group G]
         (Nat.cast_smul_eq_nsmul (ZMod p) a.val _).symm]
       rw [ZMod.natCast_zmod_val a]
 
-theorem l6nk_card_frame {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
-    {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {y : G} (hy : y ∈ Bs) (ι : Additive ↥Bs ≃+ V)
-    {Λ : Type} [Fintype Λ] {φ : Λ → MulAut ↥Bs} {h : Λ → V}
-    {α : Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
-    {K : Subgroup G} (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ))
-    (e : Fin (N - 1) ≃ Λ)
-    (F : GGDepAFrame p N (fun i => h (e i)) (fun i => α (e i))
-      (ι (Additive.ofMul ⟨y, hy⟩))) :
-    Nat.card ↥(ggAutomizer K Bs) ≤ Nat.factorial N := by
-  let r : Fin (N - 1) → (V ≃ₗ[ZMod p] V) := fun i => ggLin (p := p) ι (φ (e i))
-  have hr : ∀ i v, r i v = v - α (e i) v • h (e i) := fun i v => hφ (e i) v
-  obtain ⟨ρ, hρswap, hρmem, -, -⟩ := ggDepAOdd_perm_embed hp2 hN F r hr
-  have hmap : (ggAutomizer K Bs).map (ggLin (p := p) ι) =
-      Subgroup.closure (Set.range r) := by
-    rw [hAK, MonoidHom.map_closure]
-    congr 1
-    ext z
-    constructor
-    · rintro ⟨w, ⟨i, rfl⟩, rfl⟩
-      exact ⟨e.symm i, by simp [r]⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨φ (e i), ⟨e i, rfl⟩, rfl⟩
-  have hcard_eq : Nat.card ↥(ggAutomizer K Bs) =
-      Nat.card ↥((ggAutomizer K Bs).map (ggLin (p := p) ι)) :=
-    Nat.card_congr (Subgroup.equivMapOfInjective (ggAutomizer K Bs)
-      (ggLin (p := p) ι) (ggLin_injective ι)).toEquiv
-  have hle1 : Subgroup.closure (Set.range r) ≤ ρ.range := by
-    rw [Subgroup.closure_le]
-    rintro z ⟨i, rfl⟩
-    exact MonoidHom.mem_range.mpr
-      ⟨Equiv.swap (ggDepALeft N i) (ggDepARight N i), hρswap i⟩
-  have hle2 : ρ.range ≤ Subgroup.closure (Set.range r) := by
-    intro z hz
-    obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hz
-    exact hρmem σ
-  have hρrange : Subgroup.closure (Set.range r) = ρ.range := le_antisymm hle1 hle2
-  calc Nat.card ↥(ggAutomizer K Bs)
-      = Nat.card ↥((ggAutomizer K Bs).map (ggLin (p := p) ι)) := hcard_eq
-    _ = Nat.card ↥(Subgroup.closure (Set.range r)) := by rw [hmap]
-    _ = Nat.card ↥ρ.range := by rw [hρrange]
-    _ ≤ Nat.card (Equiv.Perm (Fin N)) :=
-        Nat.card_le_card_of_surjective
-          (fun σ : Equiv.Perm (Fin N) => (⟨ρ σ, ⟨σ, rfl⟩⟩ : ρ.range))
-          (fun z => by
-            obtain ⟨σ, hσ⟩ := MonoidHom.mem_range.mp z.2
-            exact ⟨σ, Subtype.ext hσ⟩)
-    _ = Nat.factorial N := by rw [Nat.card_perm, Nat.card_fin]
-
 theorem l6nk_span_finrank {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V}
     {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -232,7 +182,7 @@ theorem l6nk_span_finrank {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         ext i
         have hi : c i = a * d i := by simpa [Pi.smul_apply, smul_eq_mul] using congrFun ha i
         show (a • d₀) i = l i
-        rw [Finsupp.smul_apply, smul_eq_mul, hd₀i i]
+        rw [smul_apply, smul_eq_mul, hd₀i i]
         exact hi.symm
     · intro l hl
       rw [Submodule.mem_span_singleton] at hl

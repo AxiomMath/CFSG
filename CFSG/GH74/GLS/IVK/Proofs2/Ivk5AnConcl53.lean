@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnQuot
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnCore
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermCountQbar
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnTwist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,16 +38,6 @@ theorem sign_sw89 (m : ℕ) (h7 : 7 ≤ m) (h10 : m ≤ 10) (h9 : 9 ≤ m) : Per
   have hne : Fin.ofNat (m + 1) 8 ≠ Fin.ofNat (m + 1) 9 := by interval_cases m <;> decide
   exact Perm.sign_swap hne
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ S) (h2 : ∀ s ∈ S, g⁻¹ * s * g ∈ S) :
-    g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h1 s hs, fun hs => ?_⟩
-  have h3 := h2 _ hs
-  have e : g⁻¹ * (g * s * g⁻¹) * g = s := by group
-  rwa [e] at h3
-
 end Arith
 
 section Basic
@@ -69,7 +63,7 @@ theorem ZQ_le_J : Γ.ZQ ≤ Γ.J := le_trans Γ.ZQ_le_Q Γ.Q_le_J
 theorem c_mem_C : Γ.L.c ∈ Γ.C := Γ.X_le_C (mem_zpowers _)
 
 theorem J_le_normalizer_Q : Γ.J ≤ normalizer (Γ.Q : Set H) := fun j hj =>
-  mem_normalizer_of_conj (fun s hs => Γ.J_norm_Q j hj s hs) (fun s hs => by
+  mem_normalizer_of_both (fun s hs => Γ.J_norm_Q j hj s hs) (fun s hs => by
     simpa using Γ.J_norm_Q j⁻¹ (inv_mem hj) s hs)
 
 theorem eq_of_rho_mem {y : H} (h : R.ρ y = 1 ∨ R.ρ y = tb m) :
@@ -296,7 +290,7 @@ theorem C_le_normalizer_Q (h9 : 9 ≤ m) : Γ.C ≤ normalizer (Γ.Q : Set H) :=
   rw [d.C_eq]
   refine sup_le (sup_le Γ.J_le_normalizer_Q ?_) ?_
   · intro o ho
-    refine mem_normalizer_of_conj (fun s hs => ?_) (fun s hs => ?_)
+    refine mem_normalizer_of_both (fun s hs => ?_) (fun s hs => ?_)
     · have h1 : s * o = o * s := d.O_comm s (Γ.Q_le_J hs) o ho
       have h2 : o * s * o⁻¹ = s := by rw [← h1]; group
       rw [h2]; exact hs
@@ -308,7 +302,7 @@ theorem C_le_normalizer_Q (h9 : 9 ≤ m) : Γ.C ≤ normalizer (Γ.Q : Set H) :=
       rw [h2]; exact hs
   · rw [zpowers_le]
     have hvinv : d.v⁻¹ = d.v := inv_eq_of_mul_eq_one_right d.v_sq
-    refine mem_normalizer_of_conj (fun s hs => Γ.v_conj_Q (d.v_rho h9) h9 hs) (fun s hs => ?_)
+    refine mem_normalizer_of_both (fun s hs => Γ.v_conj_Q (d.v_rho h9) h9 hs) (fun s hs => ?_)
     rw [hvinv]
     have := Γ.v_conj_Q (d.v_rho h9) h9 hs
     rwa [hvinv] at this
@@ -426,7 +420,7 @@ theorem concl53f_large (h9 : 9 ≤ m) : QuotIso Γ.C (d.O ⊔ Γ.Q) (Equiv.Perm 
     obtain ⟨j, hj, o, ho, hjo⟩ := d.mem_M.mp hm'
     obtain ⟨q, hq, x, hx, hqx⟩ := Γ.mem_J_iff.mp hj
     obtain ⟨i, hi⟩ : ∃ i : ℕ, x = Γ.L.c ^ i := by
-      rcases mem_zpowers_cube Γ.L.hc3 hx with h | h | h
+      rcases mem_zpowers_cases Γ.L.hc3 hx with h | h | h
       · exact ⟨0, by rw [h, pow_zero]⟩
       · exact ⟨1, by rw [h, pow_one]⟩
       · exact ⟨2, by rw [h, pow_two]⟩

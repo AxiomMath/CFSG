@@ -17,6 +17,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
 
 namespace CFSG
 end CFSG
@@ -236,7 +237,7 @@ public theorem theorem_12_6_transformAgreesWithInductionOn_of_TI
     simpa [Aimg] using
       Section6.theorem_6_8_CFOn_subgroupImagePuncturedSet_of_integerSpanOn
         (L := L) (H := H.subgroupOf L) hSbot hχ
-  have hχA : Section2.CFOn L (typeIASet L H) χ := CFOn_mono hAimgA hχAimg
+  have hχA : Section2.CFOn L (typeIASet L H) χ := Section2.CFOn_mono hAimgA hχAimg
   have hHyp2triv : Section2.Hypothesis2 Aimg L (fun _ : G => ⊥) := by
     simpa [Aimg] using (Section2.proposition_2_3 Aimg L hTI.1).mp hTI
   have hconst :
@@ -269,7 +270,7 @@ public theorem theorem_12_6_transformAgreesWithInductionOn_of_TI
     simp [hh0one]
   have hdade :
       Section2.dadeTransform R hAL χ = Section1.inducedCF L χ :=
-    dadeTransform_eq_inducedCF_of_irreducible_dade_coset_constancy_on_support
+    Section2.dadeTransform_eq_inducedCF_of_coset_constancy_on_support
       (typeIASet L H) Aimg L R hAimgA h22 hAL χ hχAimg hconst
   calc
     τ χ = Section2.dadeTransform R hAL χ := hτeq χ hχA
@@ -303,7 +304,7 @@ public theorem theorem_12_6_theorem_6_8_hypothesis_of_TI
   refine ⟨Rcomp, ⊥, ⊥, ?_⟩
   refine ⟨?hsemi, ?hodd, hHne, ?hnil, ?hTI68, ?hSbot, ?hTind, Or.inl ?hfrob6⟩
   · exact
-      Section6.theorem_6_8_internalSemidirectProduct_top_of_normal_isComplement'
+      Section9.internalSemidirectProduct_top_of_normal_isComplement'_sec9
         hcomp
   · exact odd_card_of_typeIDefinitionData L H hTypeI
   · exact Group.nilpotent_of_mulEquiv (G := H) (G' := H.subgroupOf L)
@@ -645,7 +646,7 @@ public theorem theorem_12_6_frobeniusJoinWithKernel_of_typeF_frobenius
       calc
         Nat.card H = Nat.card Kloc := by
           symm
-          exact natCard_subgroupOf_eq H L hcomp.1
+          exact rankThree_card_subgroupOf_eq H L hcomp.1
         _ = 1 := by simp [Kloc, hbot]
     exact (ne_of_gt _hHne) ((Subgroup.eq_bot_iff_card (H := H)).2 hHcard)
   have hUloc_ne : Uloc ≠ ⊥ := by
@@ -654,7 +655,7 @@ public theorem theorem_12_6_frobeniusJoinWithKernel_of_typeF_frobenius
       calc
         Nat.card U = Nat.card Uloc := by
           symm
-          exact natCard_subgroupOf_eq U L hcomp.2.1
+          exact rankThree_card_subgroupOf_eq U L hcomp.2.1
         _ = 1 := by simp [Uloc, hbot]
     exact _hUne ((Subgroup.eq_bot_iff_card (H := U)).2 hUcard)
   have hcentU :
@@ -745,7 +746,7 @@ public theorem theorem_12_6_quotient_exponent_eq_card_of_typeF
       Nat.card (L ⧸ H.subgroupOf L) = Nat.card (U.subgroupOf L) := by
     exact Nat.card_congr eQ.toEquiv
   have hCardUsub : Nat.card (U.subgroupOf L) = Nat.card U := by
-    exact natCard_subgroupOf_eq U L hcomp.2.1
+    exact rankThree_card_subgroupOf_eq U L hcomp.2.1
   calc
     Monoid.exponent (L ⧸ H.subgroupOf L) =
         Monoid.exponent (U.subgroupOf L) := hExpQuot

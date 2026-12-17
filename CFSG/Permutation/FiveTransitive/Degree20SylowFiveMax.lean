@@ -58,19 +58,19 @@ theorem card_twentyFivePoints :
 
 private theorem coordinateFive_support_card :
     ((MulAction.toPermHom FourFiveBase TwentyFivePoints)
-      coordinateFive).support.card = 5 := by
+      coordinateFive).supportFinset.card = 5 := by
   decide
 
 theorem card_support_permCongr
     {A B : Type} [Fintype A] [Fintype B]
     [DecidableEq A] [DecidableEq B]
     (e : A ≃ B) (w : Equiv.Perm A) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support =
-        w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset =
+        w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro h hw
       apply h
@@ -155,11 +155,11 @@ theorem alternatingGroup_le_of_sylow_five_card_eq_six_hundred_twenty_five
   have hw₀Q : w₀ ∈ (Q₀ : Subgroup (Equiv.Perm X)) := by
     change w₀ ∈ R₀
     exact ⟨coordinateFive, rfl⟩
-  have hw₀support : w₀.support.card = 5 := by
+  have hw₀support : w₀.supportFinset.card = 5 := by
     change
       (e.symm.permCongr
         ((MulAction.toPermHom FourFiveBase TwentyFivePoints)
-          coordinateFive)).support.card = 5
+          coordinateFive)).supportFinset.card = 5
     rw [card_support_permCongr,
       coordinateFive_support_card]
   obtain ⟨q, hq⟩ :=
@@ -183,14 +183,14 @@ theorem alternatingGroup_le_of_sylow_five_card_eq_six_hundred_twenty_five
   have hwMem : w ∈ P := by
     rw [← hv]
     exact ((S : Subgroup P).subtype v).prop
-  have hwSupport : w.support.card = 5 := by
+  have hwSupport : w.supportFinset.card = 5 := by
     change
-      (q⁻¹ * w₀ * (q⁻¹)⁻¹).support.card = 5
-    rw [Equiv.Perm.card_support_conj,
+      (q⁻¹ * w₀ * (q⁻¹)⁻¹).supportFinset.card = 5
+    rw [Equiv.Perm.card_supportFinset_conj,
       hw₀support]
   have hwNe : w ≠ 1 := by
     intro hw
-    rw [hw, Equiv.Perm.support_one] at hwSupport
+    rw [hw, Equiv.Perm.supportFinset_one] at hwSupport
     norm_num at hwSupport
   exact alternatingGroup_le_of_nontrivial_support_le_seven
     X P hcard h5 hwMem hwNe (by omega)

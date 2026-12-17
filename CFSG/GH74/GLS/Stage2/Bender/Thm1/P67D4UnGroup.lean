@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,44 +33,6 @@ private theorem isPrimePow_natCard_of_orderOf_eq {H : Type*} [Group H] [Finite H
   rintro rfl
   exact h1 (by simpa using hn)
 
-private theorem normalCore_eq_bot {G : Type*} [Group G] (B U : Subgroup G)
-    (hUnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) (c₀ : G)
-    (hmeet : ∀ u ∈ U, c₀ * u * c₀⁻¹ ∈ B → u = 1)
-    (hKC : ∀ k ∈ B, (∀ u ∈ U, k * u = u * k) → k ∈ U) : B.normalCore = ⊥ := by
-  have hKU : ∀ u ∈ U, u ∈ B.normalCore → u = 1 := fun u hu hK => hmeet u hu (hK c₀)
-  refine eq_bot_iff.mpr fun k hk => ?_
-  have hkB : k ∈ B := Subgroup.normalCore_le B hk
-  have hcomm : ∀ u ∈ U, k * u = u * k := by
-    intro u hu
-    have h1 : k * u * k⁻¹ * u⁻¹ ∈ B.normalCore := by
-      have h2 : u * k⁻¹ * u⁻¹ ∈ B.normalCore :=
-        (Subgroup.normalCore_normal B).conj_mem k⁻¹ (B.normalCore.inv_mem hk) u
-      simpa [mul_assoc] using B.normalCore.mul_mem hk h2
-    have h3 : k * u * k⁻¹ * u⁻¹ ∈ U := U.mul_mem (hUnorm k hkB u hu) (U.inv_mem hu)
-    have h4 := hKU _ h3 h1
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h4
-    exact h4
-  exact Subgroup.mem_bot.mpr (hKU k (hKC k hkB hcomm) hk)
-
-private theorem exists_mul_mul_of_cells {G : Type*} [Group G] (B U : Subgroup G) (c₀ : G)
-    (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u) {a₁ a₂ : G} (h₁ : a₁ ∉ B)
-    (h₂ : a₂ ∉ B) : ∃ b ∈ B, ∃ u ∈ U, a₂ = b * a₁ * u := by
-  obtain ⟨b₁, hb₁, u₁, hu₁, rfl⟩ := (hcell a₁).resolve_left h₁
-  obtain ⟨b₂, hb₂, u₂, hu₂, rfl⟩ := (hcell a₂).resolve_left h₂
-  refine ⟨b₂ * b₁⁻¹, B.mul_mem hb₂ (B.inv_mem hb₁), u₁⁻¹ * u₂,
-    U.mul_mem (U.inv_mem hu₁) hu₂, ?_⟩
-  simp [mul_assoc]
-
-private theorem exists_mul_eq_of_cells {G : Type*} [Group G] (B U : Subgroup G) (hUB : U ≤ B)
-    (c₀ : G) (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u) (A : Subgroup G)
-    [A.Normal] {a : G} (haA : a ∈ A) (haB : a ∉ B) (g : G) : ∃ x ∈ A, ∃ y ∈ B, g = x * y := by
-  by_cases hg : g ∈ B
-  · exact ⟨1, A.one_mem, g, hg, (one_mul g).symm⟩
-  · obtain ⟨b, hb, u, hu, hbu⟩ := exists_mul_mul_of_cells B U c₀ hcell haB hg
-    refine ⟨b * a * b⁻¹, ‹A.Normal›.conj_mem a haA b, b * u, B.mul_mem hb (hUB hu), ?_⟩
-    rw [hbu]
-    simp [mul_assoc]
-
 private theorem inf_eq_bot_of_normalCore {G : Type*} [Group G] (A B : Subgroup G) [A.Normal]
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hAB : ∀ g : G, ∃ x ∈ A, ∃ y ∈ B, g = x * y)
     (hK : B.normalCore = ⊥) : A ⊓ B = ⊥ := by
@@ -95,12 +59,12 @@ theorem noAbel_of_two_cells {G : Type*} [Group G] [Finite G] (B U : Subgroup G) 
     (hKC : ∀ k ∈ B, (∀ u ∈ U, k * u = u * k) → k ∈ U)
     (A : Subgroup G) [A.Normal] (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : A = ⊥ := by
   have _ := hc₀
-  have hK : B.normalCore = ⊥ := normalCore_eq_bot B U hUnorm c₀ hmeet hKC
+  have hK : B.normalCore = ⊥ := normalCore_eq_bot_of_cells B U hUnorm c₀ hmeet hKC
   by_cases hAB : A ≤ B
   · exact le_bot_iff.mp (hK ▸ Subgroup.normal_le_normalCore.mpr hAB)
   · exfalso
-    obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
-    have hfac := exists_mul_eq_of_cells B U hUB c₀ hcell A haA haB
+    obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.mp hAB
+    have hfac := exists_mul_eq_of_two_cells B U hUB c₀ hcell A haA haB
     have hinf : A ⊓ B = ⊥ := inf_eq_bot_of_normalCore A B hA hfac hK
     have hmem : ∀ x ∈ A, x ∈ B → x = 1 := fun x hx hxB => by
       have : x ∈ A ⊓ B := ⟨hx, hxB⟩
@@ -116,7 +80,7 @@ theorem noAbel_of_two_cells {G : Type*} [Group G] [Finite G] (B U : Subgroup G) 
     have hconj : ∀ x ∈ A, ∀ y ∈ A, x ≠ 1 → y ≠ 1 → ∃ b ∈ B, y = b * x * b⁻¹ := by
       intro x hx y hy hx1 hy1
       obtain ⟨b, hb, u, hu, hyx⟩ :=
-        exists_mul_mul_of_cells B U c₀ hcell (hne x hx hx1) (hne y hy hy1)
+        exists_mul_mul_of_two_cells B U c₀ hcell (hne x hx hx1) (hne y hy hy1)
       refine ⟨b, hb, ?_⟩
       have h1 : (b * x * b⁻¹)⁻¹ * y ∈ A :=
         A.mul_mem (A.inv_mem (‹A.Normal›.conj_mem x hx b)) hy

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU7L193b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -51,7 +54,7 @@ theorem fixed_le_core (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B 
     intro r hr
     have hrR : (r : G) ∈ R := hr
     have hrC : (r : G) ∈ C := r.2
-    have hrz : (r : G) * z = z * r := RF.cent_comm hrC
+    have hrz : (r : G) * z = z * r := commute_t_of_mem_C hrC
     have hy : (r : G) * c⁻¹ * (r : G)⁻¹ ∈ Y := hRY r hrR c⁻¹ (Y.inv_mem hcY)
     have hcomm : c * (r : G) * c⁻¹ * (r : G)⁻¹ ∈ Y := by
       have e : c * (r : G) * c⁻¹ * (r : G)⁻¹ = c * ((r : G) * c⁻¹ * (r : G)⁻¹) := by group
@@ -136,7 +139,7 @@ theorem lemma193_c (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
   ·
     have hRO : R ≤ normalizer (O : Set G) := by
       intro r hr
-      apply Gen.mem_normalizer_of_conj_le
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       intro w hw
       obtain ⟨m, hm, rfl⟩ := hw
       have hrM : r ∈ M := hc.conf.S_le (hc.c19.R_le hr)

@@ -4,6 +4,8 @@ module
 public import CFSG.Monster.B.TwoA.Base.Space34ABase
 public import CFSG.Monster.B.TwoA.Base.SevenPairCBase
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 @[expose] public noncomputable section
 
@@ -17,8 +19,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG.Sporadic.Mathieu
 
 open scoped Pointwise
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem dotProduct_Zsub {a : Fin 24 → ZMod 2} (ha : a ∈ Ceq) {v : Fin 24 → ZMod 2}
     (hv : v ∈ Zsub) : a ⬝ᵥ v = 0 := by
@@ -294,7 +294,7 @@ theorem KofA2_eq :
 
 theorem natCard_ker_of_surj {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
     (hf : Function.Surjective f) : Nat.card f.ker * Nat.card H = Nat.card G := by
-  rw [← natCard_range_mul_ker f, MonoidHom.range_eq_top.2 hf, Subgroup.card_top, mul_comm]
+  rw [← StandardType.TableB.card_range_mul_card_ker f, MonoidHom.range_eq_top.2 hf, Subgroup.card_top, mul_comm]
 
 theorem map_wFix_eq
     {U : Submodule (ZMod 2) (Wv v0)} {A : Finset (Set.powersetCard (Fin 24) 2)}

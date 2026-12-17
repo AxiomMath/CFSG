@@ -2,7 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E6EighteenHeRes
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34He
-public import Certificates.Certificate7200
+import CFSG.Mathlib.GroupTheory.Solvable
+import Certificates.Kernel.Sporadic.OddCore.He7200F
+public import Certificates.Data.HeInvPerfect
 
 public section
 
@@ -14,18 +16,6 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.Sporadic.He
 open CFSG.Sporadic.SmallOddCore CFSG.Quasithin.E6.HeInvPerfect
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped commutatorElement
-
-theorem perfect_of_isSimpleGroup_nonab {Y : Type*} [Group Y] {D : Subgroup Y}
-    (hs : IsSimpleGroup ↥D) (hnab : ∃ a b : ↥D, a * b ≠ b * a) : ⁅D, D⁆ = D := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator ↥D) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hm : ⁅a, b⁆ ∈ commutator ↥D := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hm
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 hm)
-  · rw [← Subgroup.map_subtype_commutator, h, Subgroup.map_top, Subgroup.range_subtype]
 
 theorem exists_perfect_in_of_mulEquiv {S H : Type*} [Group S] [Group H] {F : Subgroup S}
     (ψ : H ≃* ↥F) {D : Subgroup H} (hD : ⁅D, D⁆ = D) {n : ℕ} (hn : n ∣ Nat.card D) :
@@ -42,7 +32,7 @@ theorem exists_perfect_in_of_mulEquiv {S H : Type*} [Group S] [Group H] {F : Sub
 theorem exists_perfect_heInnerGrp0 :
     ∃ D : Subgroup ↥heInnerGrp0, ⁅D, D⁆ = D ∧ 64 ∣ Nat.card D := by
   obtain ⟨⟨hs, hnab⟩, hcard, hle, -⟩ := heD_facts
-  have hDp := perfect_of_isSimpleGroup_nonab hs hnab
+  have hDp := commutator_eq_self_of_simple hs hnab
   refine ⟨perfectCore ((genGroup 105 heDGens heDPerm).comap heRho0), perfectCore_perfect _, ?_⟩
   have hmap : (perfectCore ((genGroup 105 heDGens heDPerm).comap heRho0)).map heRho0 =
       genGroup 105 heDGens heDPerm := by
@@ -52,10 +42,6 @@ theorem exists_perfect_heInnerGrp0 :
     heRho0
   rw [hmap, hcard] at h1
   exact (show (64 : ℕ) ∣ 20160 by norm_num).trans h1
-
-theorem heX1Comm_check :
-    enumOK 42 heX1CommGens heX1CommEnum = true ∧ heX1CommEnum.tabs.size = 10752 :=
-  Certificates.certificate7200
 
 @[expose] def heX1CommPerm (k : ℕ) : Equiv.Perm (Fin 42) :=
   ⁅heInnerSigmaP1 (if k = 0 then 2 else 3), heInnerSigmaP1 8⁆
@@ -96,9 +82,9 @@ theorem heX1_perfect :
   set X := genGroup 42 heXTabs heInnerSigmaP1 with hX
   have henum : Enumerates (genGroup 42 heX1CommGens heX1CommPerm) heX1CommEnum.tabs.toList :=
     enumerates_closure (genGroup_hA tabRep_heX1CommGens) (genGroup_hgens tabRep_heX1CommGens)
-      heX1Comm_check.1
+      CertificateChecks.KernelSpor.He7200.facts7200.1
   have hY : Nat.card (genGroup 42 heX1CommGens heX1CommPerm) = 10752 := by
-    rw [henum.card, Array.length_toList, heX1Comm_check.2]
+    rw [henum.card, Array.length_toList, CertificateChecks.KernelSpor.He7200.facts7200.2]
   have hmem : ∀ j < 9, heInnerSigmaP1 j ∈ X := fun j hj =>
     Subgroup.subset_closure ⟨j, by rw [heXTabs_size]; exact hj, rfl⟩
   have hYle : genGroup 42 heX1CommGens heX1CommPerm ≤ ⁅X, X⁆ := by

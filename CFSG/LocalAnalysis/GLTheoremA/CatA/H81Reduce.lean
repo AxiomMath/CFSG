@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Core2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -38,7 +41,7 @@ theorem isElemAbelian_quot_image {p : ℕ} (_hp : p.Prime) {L B : Subgroup G}
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact isElemAbelian_commute hBel (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 ha)).1
+    exact RankThreeUC.S15.tiPair_comm hBel (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 ha)).1
       (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hb)).1
   refine ⟨⟨⟨fun u v => Subtype.ext (hcomm u.1 u.2 v.1 v.2)⟩⟩, fun u hu => ?_⟩
   obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hu
@@ -77,8 +80,8 @@ theorem card_inf_of_direct {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {x : G}
     intro b hb
     have hbB : b ∈ B := (Subgroup.mem_inf.1 hb).1
     exact normalizer_of_commute fun a ha =>
-      isElemAbelian_commute hBel hbB ((Subgroup.zpowers_le.2 hxB) ha)
-  have h := card_sup_mul_card_inf_of_le_normalizer hnorm
+      RankThreeUC.S15.tiPair_comm hBel hbB ((Subgroup.zpowers_le.2 hxB) ha)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [← hdir.1, hdir.2, Subgroup.card_bot, mul_one, hxord, hB] at h
   have h' : p * Nat.card (B ⊓ L : Subgroup G) = p * p ^ 3 := by
     rw [← h]

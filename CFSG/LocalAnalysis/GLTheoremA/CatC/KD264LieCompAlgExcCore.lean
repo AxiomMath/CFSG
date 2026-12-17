@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 import CFSG.RankThree.Classical2.SLnConjLemmas
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgLinear
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -596,7 +597,7 @@ theorem exists_mem_rationalComponent_conj_eq_rankOne_kd264alg {a : Fin τ.rank �
       change rootSL2 τ (fixSubfield σ) β A₁' ∈
         rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom a) i)
       have hrange : rootSpan τ (fixSubfield σ) {β, -β} = (rootSL2 τ (fixSubfield σ) β).range := by
-        rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
         simp only [rootSpan, iSup_insert, iSup_singleton]
       rw [hΨ, hrange]
       exact ⟨A₁', rfl⟩
@@ -739,7 +740,7 @@ theorem exists_unitary_untwist_kd264alg {ta : Fin τ.rank → Lˣ}
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -807,7 +808,7 @@ private theorem toGL_stdUnitary_kd264alg {L : Type} [Field L] {ν : ℕ} (σ : L
   rw [coe_stdUnitary]
   rfl
 
-private theorem toGL_conjSLn_kd264alg {L : Type} [Field L] {ν : ℕ} (M : GL (Fin ν) L)
+public theorem toGL_conjSLn_kd264alg {L : Type} [Field L] {ν : ℕ} (M : GL (Fin ν) L)
     (A : SL(ν, L)) :
     Matrix.SpecialLinearGroup.toGL (conjSLn M A) = M * Matrix.SpecialLinearGroup.toGL A * M⁻¹ := by
   apply Units.ext
@@ -903,7 +904,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame_kd264alg [CharP L 2] {a
     exact Units.ne_zero _ (pinnedX_injective τ L _ h1)
   have hSLq : CFSG.IsQuasisimple SL(ν, L) := isQuasisimple_specialLinearGroup hν
   have hker : ψ.ker ≤ Subgroup.center SL(ν, L) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hSLq ψ.ker with h | h
+    rcases ChevQ.E6Three.shiftQs_normal_dichotomy hSLq ψ.ker with h | h
     · exact h
     · exact absurd h hkerne
   let θ : C →* ModGL τ L := (MulAut.conj z).toMonoidHom.comp (ψ.comp C.subtype)
@@ -947,7 +948,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame_kd264alg [CharP L 2] {a
         Commute w v := fun w hw v => (Subgroup.mem_center_iff.1 hw v).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CFSG.HardMathSupport.Timmesfeld.LangTorus.CycFamily.commutatorElement_central_mul
+      exact commutatorElement_central_mul
         (hcomm c hc X) (hcomm c hc X') (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -983,7 +984,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame_kd264alg [CharP L 2] {a
     rw [hDm, conjSLn_mul, hMinv, hcomm, ← hM]
     group
   have : Group.IsPerfect SL(ν, L) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hDtriv : ∀ B : SL(ν, L), conjSLn Dm B = B := by
     have h1 : onCenterQuotient (conjSLnAut_kd264alg Dm) = 1 := by
       ext x

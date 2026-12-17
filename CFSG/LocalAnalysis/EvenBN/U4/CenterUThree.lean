@@ -1,6 +1,8 @@
 module
+public import CFSG.LocalAnalysis.EvenBN.U4.CenterU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
-public import CFSG.LocalAnalysis.EvenBN.U4.CenterUTwo
 
 public section
 
@@ -8,8 +10,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 namespace Setting
@@ -34,7 +35,7 @@ theorem RG_le_U_sup_W2 [Fintype k] (hS : Setting h L η t Q T)
   have hle : (𝓦 ⊓ prodFactorOne ψ) ⊔ (𝓦 ⊓ prodFactorTwo ψ) ≤ 𝓤 ⊔ (𝓦 ⊓ prodFactorTwo ψ) :=
     sup_le (le_sup_right.trans le_sup_left) le_sup_right
   have hw' : w ∈ 𝓤 ⊔ (𝓦 ⊓ prodFactorTwo ψ) := hle hw
-  exact mul_mem hw' (mem_sup_left (mem_sup_left hy))
+  exact mul_mem hw' (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy))
 
 theorem centerIn_U_inf_centralizer_W2_le_E [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {z : G} (hz : z ∈ CFSG.centerIn 𝓤)
@@ -91,7 +92,7 @@ theorem centerIn_U_inf_r1 [Fintype k] (hS : Setting h L η t Q T)
     have := key x⁻¹ (inv_mem hx) _ hz
     rwa [inv_inv, show x⁻¹ * (x * z * x⁻¹) * x = z by group] at this
   have hWV : 𝓦 ⊓ prodFactorTwo ψ ≤ normalizer (V : Set G) := fun w hw =>
-    mem_normalizer_inf (hX2Z (mem_inf.1 hw).2) (hX2Zr (mem_inf.1 hw).2)
+    mem_normalizer_inf_of_mem (hX2Z (mem_inf.1 hw).2) (hX2Zr (mem_inf.1 hw).2)
   by_contra hne
   have hW2 : IsPGroup 2 (𝓦 ⊓ prodFactorTwo ψ : Subgroup G) :=
     hS.isPGroup_RG.to_le (inf_le_left.trans inf_le_left)
@@ -149,7 +150,7 @@ theorem F1_eq_centerIn_U_sup_r1 [Fintype k] (hS : Setting h L η t Q T)
         have := mul_mem (mul_mem (inv_mem (hZrF1 hx)) hz') (hZrF1 hx)
         rwa [show x⁻¹ * (x * z * x⁻¹) * x = z by group] at this
       rwa [hS.F1_comm (hZrF1 hx) hzF1, mul_inv_cancel_right] at hz
-  have h1 := card_sup_mul_card_inf_eq hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hS.centerIn_U_inf_r1 hk hZF, card_bot, mul_one, hcardZr] at h1
   have hle : Z ⊔ Zr ≤ miyamotoF1G h L η t := sup_le hZF1 hZrF1
   have hcardle := Subgroup.card_le_of_le hle
@@ -181,7 +182,7 @@ theorem centerIn_U_inf_t [Fintype k] (hS : Setting h L η t Q T)
   · obtain ⟨hxZ, z, hz, rfl⟩ := mem_inf.1 hx
     refine hS.centerIn_U_inf_centralizer_W2_le_E hk hxZ (mem_centralizer_iff.2 fun w hw => ?_)
     have hw' := hS.t_conj_mem_W1 hψt hw
-    have hc := mem_centralizer_iff.1 (mem_inf.1 hz).2 _ (mem_sup_right hw')
+    have hc := mem_centralizer_iff.1 (mem_inf.1 hz).2 _ (Subgroup.mem_sup_right hw')
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc w * (t * z * t⁻¹) = t * ((t⁻¹ * w * t) * z) * t⁻¹ := by group
       _ = t * (z * (t⁻¹ * w * t)) * t⁻¹ := by rw [hc]
@@ -225,7 +226,7 @@ theorem F_eq_centerIn_U_sup_t [Fintype k] (hS : Setting h L η t Q T)
       rwa [hS.F1_comm hxF1 hzF1, mul_inv_cancel_right] at hz
   have hcardZt : Nat.card Zt = Nat.card Z :=
     card_map_of_injective (MulAut.conj t).injective
-  have h1 := card_sup_mul_card_inf_eq hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hS.centerIn_U_inf_t hk hψt, hcardZt, (hS.F1_eq_centerIn_U_sup_r1 hk hψt hZF).1,
     hS.card_E] at h1
   have hle : Z ⊔ Zt ≤ miyamotoFG h L η t Q := sup_le hZF hZtF

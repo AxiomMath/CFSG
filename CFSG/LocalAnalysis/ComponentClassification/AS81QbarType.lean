@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81QbarAbstract
 public import CFSG.Goldschmidt.Steps.GoldType
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -93,27 +94,6 @@ theorem exists_apply_eq_of_maps_to (α : MulAut L) {W : Subgroup L} (hα : ∀ w
   obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hf) ⟨w, hw⟩
   exact ⟨v, v.2, congrArg Subtype.val hv⟩
 
-theorem apply_mem_normalizer (α : MulAut L) {T : Subgroup L} (hα : ∀ t ∈ T, α t ∈ T) {n : L}
-    (hn : n ∈ normalizer (T : Set L)) : α n ∈ normalizer (T : Set L) := by
-  have hα' : ∀ t ∈ T, α⁻¹ t ∈ T := by
-    intro t ht
-    obtain ⟨t', ht', rfl⟩ := exists_apply_eq_of_maps_to α hα ht
-    rw [MulAut.inv_apply_self]
-    exact ht'
-  rw [mem_normalizer_iff]
-  intro t
-  constructor
-  · intro ht
-    have h1 := (mem_normalizer_iff.mp hn (α⁻¹ t)).mp (hα' t ht)
-    have h2 := hα _ h1
-    rwa [map_mul, map_mul, map_inv, MulAut.apply_inv_self] at h2
-  · intro ht
-    have h1 := hα' _ ht
-    rw [map_mul, map_mul, map_inv, MulAut.inv_apply_self] at h1
-    have h2 := (mem_normalizer_iff.mp hn (α⁻¹ t)).mpr h1
-    have h3 := hα _ h2
-    rwa [MulAut.apply_inv_self] at h3
-
 end Normalizer
 
 section Kinds
@@ -165,7 +145,7 @@ theorem eight_fix (T : Sylow 2 L) (hT8 : Nat.card (T : Subgroup L) = 8)
     change n⁻¹ * x * n⁻¹⁻¹ = y
     rw [inv_inv, hxy]
   obtain ⟨P, hPc, -, hPtr, hPn⟩ := exists_cyclic_transitive_of_card_eight hT8 hodd htr
-  have hρN : ∀ h, ∀ s ∈ N, ρ h s ∈ N := fun h s hs => apply_mem_normalizer (ρ h) (hρ h) hs
+  have hρN : ∀ h, ∀ s ∈ N, ρ h s ∈ N := fun h s hs => LieType.Chevalley.E6EvenRootTorus.map_mem_normalizer (ρ h) (hρ h) hs
   have hnorm : ∀ h, restrictAut ρ (T : Subgroup L) hρ h ∈ normalizer (P : Set (MulAut _)) :=
     fun h => hPn _ (restrictAut_mem_normalizer_range ρ hρ hNW hρN h)
   intro h hh w hw
@@ -271,7 +251,7 @@ theorem bender_fix (hX : fusionIsBenderGroup L) (T : Sylow 2 L)
         rw [Sylow.pointwise_smul_def]
         exact Subgroup.smul_mem_pointwise_smul t (ρ h) _ ht
       rwa [hT] at h1
-    exact apply_mem_normalizer (ρ h) hρT hs
+    exact LieType.Chevalley.E6EvenRootTorus.map_mem_normalizer (ρ h) hρT hs
   have hnorm : ∀ h, restrictAut ρ W hρ h ∈ normalizer (κ.range : Set (MulAut W)) :=
     fun h => restrictAut_mem_normalizer_range ρ hρ hNW hρN h
   intro h hh w hw

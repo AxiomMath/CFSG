@@ -32,7 +32,7 @@ theorem agrFH : Agrees TitsH.LR TitsH.TR PFH (fun a => commA a titsFiveArr) :=
   fun t0 t1 t2 t3 t4 h => by
     rw [f_eq]
     exact baseCommG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num) TitsH.hs
-      TitsInv.ndH h cF sFH
+      TitsCentral.ndHc h cF sFH
 
 theorem propsF : (∀ x ∈ titsCH5, isInvA 1755 x (invCand 1755 x) = true ∧ inH x = true) ∧
     titsCH5.Pairwise (fun a b => eqA 1755 a b = false) :=

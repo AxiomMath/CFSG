@@ -5,16 +5,14 @@ import CFSG.Adapters.SpecialLinearPerfect
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M12Std.Yosh
 
 open scoped commutatorElement
-
-theorem card_gl32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem commutator_gl32 : commutator (GL (Fin 3) (ZMod 2)) = ⊤ := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=

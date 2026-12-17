@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
 public import CFSG.RankThree.PartOne.S11d.LieComponentLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,13 +13,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage2.Bender.Thm1
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ComponentClassification.PerfectAutomorphisms
 
 namespace H2
-
-theorem conj_eq_self_iff {N : Type} [Group N] {J : Subgroup N} {v : N}
-    (hvn : v ∈ normalizer (J : Set N)) (c : ↥J) :
-    J.normalizerMonoidHom ⟨v, hvn⟩ c = c ↔ v * (c : N) = (c : N) * v := by
-  rw [Subtype.ext_iff]
-  simp only [Subgroup.normalizerMonoidHom_apply_apply_coe]
-  exact mul_inv_eq_iff_eq_mul
 
 @[expose] noncomputable def quotRestr {N : Type} [Group N] (J : Subgroup N) (v : N) :
     ↥(J ⊓ centralizer ({v} : Set N)) →* ↥J ⧸ Subgroup.center ↥J :=
@@ -43,7 +38,7 @@ theorem mem_range_of_mem_fixSub {N : Type} [Group N] {J : Subgroup N} {v : N}
     (hc : c ∈ fixSub (J.normalizerMonoidHom ⟨v, hvn⟩)) :
     QuotientGroup.mk' (Subgroup.center ↥J) c ∈ (quotRestr J v).range := by
   have h1 : J.normalizerMonoidHom ⟨v, hvn⟩ c = c := hc
-  have h2 := (conj_eq_self_iff hvn c).mp h1
+  have h2 := (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff hvn c).mp h1
   refine ⟨⟨(c : N), c.2, ?_⟩, rfl⟩
   show (c : N) ∈ centralizer ({v} : Set N)
   rw [mem_centralizer_iff]
@@ -65,7 +60,7 @@ theorem range_le_fixSub {N : Type} [Group N] {J : Subgroup N} {v : N}
     (QuotientGroup.mk' (Subgroup.center ↥J) _) = _
   rw [onCenterQuotient_apply_mk]
   congr 1
-  exact (conj_eq_self_iff hvn ⟨(x : N), x.2.1⟩).mpr hx
+  exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff hvn ⟨(x : N), x.2.1⟩).mpr hx
 
 theorem commutator_le_range {N : Type} [Group N] {J : Subgroup N} {v : N}
     (hvn : v ∈ normalizer (J : Set N)) :
@@ -98,7 +93,7 @@ theorem layer_ne_bot_of_central_lift {𝒢 Y : Type*} [Group 𝒢] [Group Y] (π
     rw [this]
     exact hDc.2
   have hsub₁ : (D'.subgroupOf B).IsSubnormal :=
-    CFSG.RankThree.PartOne.isSubnormal_subgroupOf_of_le' hF hsubF
+    subgroupOf_isSubnormal_of_le hF hsubF
   let π : 𝒢 →* ↥B := π₀.rangeRestrict
   have hπ : Function.Surjective π := π₀.rangeRestrict_surjective
   have hπker : π.ker ≤ Subgroup.center 𝒢 := by

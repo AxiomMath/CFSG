@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Lemma36Top
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Cor14G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -100,7 +104,7 @@ theorem TopData.le_normalizer_of_isCompIn (hD : TopData G n U T s u x) {K₀ : S
       rw [hD.rbc.normalizer_J]
       exact ⟨hhx, hhu⟩
     exact hm.2
-  rw [Solomon78.mem_normalizer_iff_map_conj_eq]
+  rw [sz32b_mem_normalizer_iff_map]
   by_contra hne
   have hmem : h ∈ centralizer ((zpowers x : Subgroup G) : Set G) := by
     rw [hzx]
@@ -134,27 +138,11 @@ section Pure
 
 variable {G : Type*} [Group G]
 
-private theorem mem_or_mul_mem_of_mem_sup_zpowers_of_mem_normalizer {R : Subgroup G} {t : G}
-    (ht : t * t = 1) (htN : t ∈ Subgroup.normalizer (R : Set G)) {x : G}
-    (hx : x ∈ R ⊔ Subgroup.zpowers t) : x ∈ R ∨ x * t ∈ R := by
-  have hle : Subgroup.zpowers t ≤ Subgroup.normalizer (R : Set G) :=
-    Subgroup.zpowers_le.mpr htN
-  have hx' : x ∈ ((R ⊔ Subgroup.zpowers t : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left R _ hle] at hx'
-  obtain ⟨r, hr, s, hs, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rwa [← two_mul, zpow_mul, h2, one_zpow, mul_one]
-  · right
-    rwa [zpow_add_one, zpow_mul, h2, one_zpow, one_mul, mul_assoc, ht, mul_one]
-
 theorem relIndex_sup_zpowers_dvd_two {K : Subgroup G} {x : G} (hx2 : x * x = 1)
     (hx : x ∈ centralizer (K : Set G)) : K.relIndex (K ⊔ zpowers x) ∣ 2 := by
   rw [Subgroup.relIndex_dvd_two_iff]
   refine ⟨x, Subgroup.mem_sup_right (Subgroup.mem_zpowers x), fun b hb => ?_⟩
-  exact (mem_or_mul_mem_of_mem_sup_zpowers_of_mem_normalizer hx2
+  exact (diag_mem_sup_zpowers hx2
     (Subgroup.centralizer_le_normalizer (K : Set G) hx) hb).elim Or.inr Or.inl
 
 end Pure
@@ -243,13 +231,13 @@ theorem TopData.false_caseB (hUG : Induction.Balance.UHered G)
   have hux : u ∈ normalizer ((zpowers x : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _ (by rw [hzx]; exact hux')
   have hu2 : u ^ 2 ∈ zpowers x := by
-    rw [sq_eq_one_of_orderOf_eq_two hOu.inv]
+    rw [OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hOu.inv]
     exact one_mem _
   have hKc : IsCompIn (U (n - 2))
       (centralizer ((zpowers x ⊔ zpowers u : Subgroup G) : Set G)) := by
     rw [sup_comm, hD.jstar]
     exact isCompIn_jOf hD.facts hxt hD.xinv
-  have hx2 : IsPGroup 2 ↥(zpowers x) := isPGroup_zpowers_of_orderOf_eq_two hD.xinv
+  have hx2 : IsPGroup 2 ↥(zpowers x) := isPGroup_zpowers_of_two hD.xinv
   have hlink : TLinks G 1 (seq2 (U (n - 2)) K₀) (seq2 (zpowers x ⊔ zpowers u) (zpowers x))
       (seq2 1 u) :=
     tLinks_single hx2 hux hu2 hKc hK₀ (Or.inl hinv) (by rw [← hinv, sup_idem]; exact hle)

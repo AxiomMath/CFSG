@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GL83PartI.I_6_10
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.PGroupNormalE2
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +32,7 @@ theorem i116e_isQuasisimple {X : Type*} [Group X] {p : ℕ} (hO : GLAPPrimeCore 
   let e1 : ↥(L.subgroupOf (⊤ : Subgroup X)) ≃* ↥(barX p ⊤ L) :=
     Subgroup.equivMapOfInjective _ _ hinj
   let e2 : ↥(L.subgroupOf (⊤ : Subgroup X)) ≃* ↥L := Subgroup.subgroupOfEquivOfLe le_top
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv (e2.symm.trans e1) hq
+  exact Open.IsQuasisimple.of_mulEquiv (e2.symm.trans e1) hq
 
 theorem i116e_dvd_card {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hO : GLAPPrimeCore p X = ⊥)
     {L : Subgroup X} (hL : GLAPComponent p ⊤ L) : p ∣ Nat.card L := by
@@ -69,80 +72,6 @@ theorem i116e_exists_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Pr
   simp only [Subgroup.mem_inf]
   rw [hgM h, hgP h]
 
-theorem i116e_exists_central {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P R : Subgroup X} (hP : IsPGroup p P) (hRP : R ≤ P)
-    (hnorm : P ≤ Subgroup.normalizer (R : Set X)) (hR : R ≠ ⊥) :
-    ∃ w ∈ R, orderOf w = p ∧ ∀ g ∈ P, g * w = w * g := by
-  have hN : (R.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hRP).2 hnorm
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hN'ne : R.subgroupOf P ≠ ⊥ := by
-    intro hbot
-    apply hR
-    rw [eq_bot_iff]
-    intro x hx
-    have hmem : (⟨x, hRP hx⟩ : ↥P) ∈ R.subgroupOf P := hx
-    rw [hbot, Subgroup.mem_bot] at hmem
-    simpa using congrArg Subtype.val hmem
-  have hcen := Group.IsNilpotent.inf_center_ne_bot_of_normal hN'ne
-  have hnt : Nontrivial ↥(R.subgroupOf P ⊓ Subgroup.center ↥P) :=
-    (Subgroup.nontrivial_iff_ne_bot _).2 hcen
-  have hpZ : IsPGroup p ↥(R.subgroupOf P ⊓ Subgroup.center ↥P) := hP.to_subgroup _
-  obtain ⟨n, hn0, hn⟩ := hpZ.nontrivial_iff_card.1 hnt
-  have hdvdZ : p ∣ Nat.card ↥(R.subgroupOf P ⊓ Subgroup.center ↥P) := by
-    rw [hn]; exact dvd_pow_self p hn0.ne'
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' p hdvdZ
-  have hwP : orderOf ((w : ↥P) : X) = p := by
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hw]
-  refine ⟨((w : ↥P) : X), (Subgroup.mem_subgroupOf).1 w.2.1, hwP, ?_⟩
-  intro g hg
-  have hc := Subgroup.mem_center_iff.1 w.2.2 ⟨g, hg⟩
-  have := congrArg (fun y : ↥P => (y : X)) hc
-  simpa using this
-
-theorem i116e_commutator_lt {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (A P : Subgroup X) (hAp : IsPGroup p A) (hPp : IsPGroup p P)
-    (hPA : P ≤ Subgroup.normalizer (A : Set X)) (hAne : A ≠ ⊥) : ⁅A, P⁆ < A := by
-  have hle : ⁅A, P⁆ ≤ A := (Subgroup.le_normalizer_iff_commutator_le_left).mp hPA
-  refine lt_of_le_of_ne hle ?_
-  intro heq
-  let S : Subgroup X := A ⊔ P
-  have hAnormS : (A.subgroupOf S).Normal := by
-    apply (Subgroup.normal_subgroupOf_iff_le_normalizer (H := A) (K := S) le_sup_left).2
-    exact sup_le Subgroup.le_normalizer hPA
-  have hAPp : IsPGroup p S := IsPGroup.to_sup_of_normal_left' hAp hPp hPA
-  have hnil : Group.IsNilpotent ↑S := IsPGroup.isNilpotent (p := p) hAPp
-  obtain ⟨n, hn⟩ := (Subgroup.nilpotent_iff_lowerCentralSeries (G := ↑S)).mp hnil
-  have hA_le_lcs : ∀ n : ℕ, A.subgroupOf S ≤ (⊤ : Subgroup ↑S).lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simp [Subgroup.lowerCentralSeries_zero]
-    | succ n ih =>
-        rw [Subgroup.lowerCentralSeries_succ]
-        have hcomm_sub : ⁅A.subgroupOf S, P.subgroupOf S⁆ = A.subgroupOf S := by
-          apply (Subgroup.map_subtype_inj (H := S)).mp
-          calc
-            (⁅A.subgroupOf S, P.subgroupOf S⁆).map S.subtype = A := by
-              rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-                Subgroup.map_subgroupOf_eq_of_le le_sup_right, heq]
-            _ = (A.subgroupOf S).map S.subtype :=
-              (Subgroup.map_subgroupOf_eq_of_le le_sup_left).symm
-        rw [← hcomm_sub]
-        exact Subgroup.commutator_mono ih le_top
-  have hAsub_bot : A.subgroupOf S = ⊥ := by
-    apply bot_unique
-    exact (hA_le_lcs n).trans_eq hn
-  apply hAne
-  calc
-    A = (A.subgroupOf S).map S.subtype := (Subgroup.map_subgroupOf_eq_of_le le_sup_left).symm
-    _ = ⊥ := by rw [hAsub_bot]; simp
-
-theorem i116e_normalizer_commutator {X : Type*} [Group X] {A P : Subgroup X}
-    (hPA : P ≤ Subgroup.normalizer (A : Set X)) : P ≤ Subgroup.normalizer ((⁅A, P⁆ : Subgroup X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hPA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hg)]
-
 theorem i116e_normalizes_of_card_sq {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     {B P U : Subgroup X} (hB : IsSCp p ⊤ B) (hP : IsPGroup p P) (hBP : B ≤ P) (hUle : U ≤ P)
     (hUP : P ≤ Subgroup.normalizer (U : Set X)) (hU : IsElemAbelian p U)
@@ -155,9 +84,9 @@ theorem i116e_normalizes_of_card_sq {X : Type*} [Group X] [Finite X] {p : ℕ} [
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hpr.one_lt
     omega
   set C : Subgroup X := ⁅U, P⁆ with hC
-  have hClt : C < U := i116e_commutator_lt U P hUp hP hUP hUne
+  have hClt : C < U := GorensteinWalter.SchurZassenhaus.commutator_lt_of_pGroups U P hUp hP hUP hUne
   have hCU : C ≤ U := hClt.le
-  have hCnorm : P ≤ Subgroup.normalizer (C : Set X) := i116e_normalizer_commutator hUP
+  have hCnorm : P ≤ Subgroup.normalizer (C : Set X) := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hUP
   have hCcard : Nat.card C ∣ p ^ 2 := hcard ▸ Subgroup.card_dvd_of_le hCU
   have hCle : Nat.card C ≠ p ^ 2 := by
     intro h
@@ -220,7 +149,7 @@ theorem i116e_exists_mem_normalizer_of_not_le {X : Type*} [Group X] [Finite X] {
     refine lt_top_iff_ne_top.2 fun h => hAB fun a ha => ?_
     have : (⟨a, hAS ha⟩ : ↥S) ∈ B.subgroupOf S := by rw [h]; trivial
     exact this
-  obtain ⟨g, hg, hgB⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+  obtain ⟨g, hg, hgB⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   have hgN : (g : X) ∈ Subgroup.normalizer (B : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -279,10 +208,6 @@ theorem i116e_exists_mulAut {X : Type*} [Group X] {p : ℕ} {L : Subgroup X} {b 
   change ((g : MulAut ↥L)) ^ p = 1
   rw [hk', ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hφp, one_zpow]
 
-theorem i116e_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* H) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem i116e_conj_mem_of_unique {X : Type*} [Group X] {p : ℕ} {L R : Subgroup X} {b : X}
     (hb : b ∈ Subgroup.normalizer (L : Set X)) (hbp : b ^ p = 1)
     (hbR : b ∈ Subgroup.normalizer (R : Set X)) {E : Subgroup ↥L} (hE : IsElemAbelian p E)
@@ -298,7 +223,7 @@ theorem i116e_conj_mem_of_unique {X : Type*} [Group X] {p : ℕ} {L R : Subgroup
       show ((φ y : ↥L) : X) ∈ R
       rw [hφ]
       exact (Subgroup.mem_normalizer_iff.1 hbR _).1 hyR
-    · exact i116e_isElemAbelian_map hE _
+    · exact RankThree.PartTwo.Sec17.C174.a1_isElemAbelian_map hE _
     · exact Subgroup.card_map_of_injective φ.injective
   intro e he
   have : φ e ∈ E.map φ.toMonoidHom := ⟨e, he, rfl⟩
@@ -328,7 +253,7 @@ theorem i116e_stepT {X : Type} [Group X] [Finite X] (hT : KernelT) (hX : CFSG.Op
   have hact : ∀ b ∈ B, ∃ j ∈ L, ∀ l ∈ L, b * l * b⁻¹ = j * l * j⁻¹ := by
     intro b hb
     obtain ⟨φ, hφ, hφp⟩ := i116e_exists_mulAut (p := p) (hBL hb) (hB.2.1.2 b hb)
-    obtain ⟨g, hg⟩ := hT ↥L hLq (isKGroup_subgroup' hX L) p hp hodd hZ φ hφp
+    obtain ⟨g, hg⟩ := hT ↥L hLq (Open.IsKGroup.subgroup hX L) p hp hodd hZ φ hφp
     refine ⟨g, g.2, fun l hl => ?_⟩
     have h1 := congrArg Subtype.val (hg ⟨l, hl⟩)
     rw [hφ] at h1

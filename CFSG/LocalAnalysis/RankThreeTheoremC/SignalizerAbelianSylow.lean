@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -61,7 +63,7 @@ theorem le_of_normalizer_inf_Op_p'p_le_of_sylow {p : ℕ} [Fact p.Prime] {M H : 
   have himage : h ∈ (normalizer (Q₀ : Set H) ⊔ CFSG.pPrimeCore p H).map H.subtype :=
     ⟨⟨h, hh⟩, htop (mem_top _), rfl⟩
   rw [Subgroup.map_sup] at himage
-  exact (sup_le ((map_subtype_le_normalizer_map_subtype le_rfl).trans hNR) hKM) himage
+  exact (sup_le ((normalizer_map_subtype le_rfl).trans hNR) hKM) himage
 
 theorem le_of_abelian_sylow {p : ℕ} (hp : p ∈ rankThreeSigmaA G)
     {P : Sylow p G} {M : Subgroup G} (hM : IsCoreMaxLocal p P M) {H : Subgroup G}

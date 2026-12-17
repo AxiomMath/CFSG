@@ -5,7 +5,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4SlcProj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SemiregularBar
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

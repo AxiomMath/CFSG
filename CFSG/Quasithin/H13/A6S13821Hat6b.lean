@@ -28,7 +28,7 @@ theorem exists_inner_of_invol {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect 
   obtain ⟨b, hb⟩ := DoubleA3.conjAut_surjective τ
   have hb2 : b * b = 1 := by
     apply DoubleA3.conjAut_injective
-    rw [conjAut_mul, hb, conjAut_one, hτ, ← map_mul, ← map_mul, hα2, map_one, map_one]
+    rw [conjAut_mul, hb, conjAut_one', hτ, ← map_mul, ← map_mul, hα2, map_one, map_one]
   by_cases hbP : (b : P10) ∈ A6Models.psl29
   ·
     refine ⟨psi ⟨b, hbP⟩, fun q => ?_⟩

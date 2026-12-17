@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MITD4
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem td4_nonInnDiag_holds (hp : p.Prime) {X L : Subgroup G} {g : G}
     exact ⟨r, hr⟩
   rw [← indAut_mem_inner_iff hp hL hNI.1]
   rw [e] at hmem
-  exact (ggCongr_mem_range_conj_iff θ _).1 hmem
+  exact (congr_mem_range_iff θ _).1 hmem
 
 end Clauses
 

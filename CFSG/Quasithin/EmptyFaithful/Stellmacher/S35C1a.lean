@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -47,35 +49,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_left_of_le_normalizer {V L : Subgroup G}
-    (hL : L ≤ Subgroup.normalizer (V : Set G)) : ⁅V, L⁆ ≤ V := by
-  refine Subgroup.commutator_le.mpr fun v hv l hl => ?_
-  have h := (Subgroup.mem_normalizer_iff.mp (hL hl) v⁻¹).mp (V.inv_mem hv)
-  have h2 := V.mul_mem hv h
-  simpa [commutatorElement_def, mul_assoc] using h2
-
-theorem mem_normalizer_commutator {V L : Subgroup G} {f : G}
-    (hV : f ∈ Subgroup.normalizer (V : Set G)) (hL : f ∈ Subgroup.normalizer (L : Set G)) :
-    f ∈ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (V : Set G) → g ∈ Subgroup.normalizer (L : Set G) →
-      ∀ x ∈ ⁅V, L⁆, g * x * g⁻¹ ∈ ⁅V, L⁆ := by
-    intro g hgV hgL
-    have hle : ⁅V, L⁆ ≤ Subgroup.comap (MulAut.conj g).toMonoidHom ⁅V, L⁆ := by
-      refine Subgroup.commutator_le.mpr fun v hv l hl => ?_
-      have e : (MulAut.conj g).toMonoidHom ⁅v, l⁆ = ⁅g * v * g⁻¹, g * l * g⁻¹⁆ := by
-        simp [commutatorElement_def]
-        group
-      rw [Subgroup.mem_comap, e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp hgV v).mp hv)
-        ((Subgroup.mem_normalizer_iff.mp hgL l).mp hl)
-    intro x hx
-    have := hle hx
-    simpa using this
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => key f hV hL x hx, fun hx => ?_⟩
-  have := key f⁻¹ ((Subgroup.inv_mem_iff _).mpr hV) ((Subgroup.inv_mem_iff _).mpr hL) _ hx
-  simpa [mul_assoc] using this
-
 variable [Finite G]
 
 theorem comm_oTwoRes_of_comm {F V : Subgroup G} (hFV : F ≤ Subgroup.normalizer (V : Set G))
@@ -89,7 +62,7 @@ theorem comm_oTwoRes_of_comm {F V : Subgroup G} (hFV : F ≤ Subgroup.normalizer
   have hLF : L ≤ F := oTwoRes_le F
   have hFL : ∀ f ∈ F, f ∈ Subgroup.normalizer (L : Set G) := fun f hf => le_normalizer_oTwoRes F hf
   have hFU : ∀ f ∈ F, f ∈ Subgroup.normalizer (U : Set G) := fun f hf =>
-    mem_normalizer_commutator (hFV hf) (hFL f hf)
+    mem_normalizer_commutator_of_mem (hFV hf) (hFL f hf)
   have hUV : U ≤ V := commutator_le_left_of_le_normalizer (hLF.trans hFV)
   have hVU : V ≤ U ⊔ ⁅V, P⁆ := by
     refine h.trans (Subgroup.commutator_le.mpr fun v hv f hf => ?_)

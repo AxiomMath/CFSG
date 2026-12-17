@@ -44,7 +44,7 @@ theorem sqCountC_minus4 : SqCountC (CompData.model .POmegaMinus 4) 2160 := by
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hn4 : 4 ≤ 4 := le_rfl
   have he : 1 ≤ 1 := le_rfl
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hadm : StatedLieAdmissible .POmegaMinus 4 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl⟩
   have hdim : Module.finrank (GaloisField 3 1)
       (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → GaloisField 3 1) = 8 := by
@@ -60,7 +60,7 @@ theorem sqCountC_minus4 : SqCountC (CompData.model .POmegaMinus 4) 2160 := by
     (minusCoeffs 3 1).2), GFund .POmegaMinus
       (Twisted.minusDatum 4 (minusCoeffs_irr 3 1))⟩ 2160
   intro X _ θ hθs hθk R R' hR hR' hne x x' hx hx2 hx1 hx' hx'2 hx'1 hxx' α hα4 hαR hαR'
-  rcases spin_sq_count3 Q3W.odd_gf3 hcard
+  rcases spin_sq_count3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hcard
       (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr 3 1))
       (range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1))
       (centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1)) hZ3 (by omega) (by omega)
@@ -91,7 +91,7 @@ theorem sqCountC_minus4 : SqCountC (CompData.model .POmegaMinus 4) 2160 := by
     have := arith_framesPlus (q := 3) (by norm_num)
     norm_num at this
     omega
-  · have hf := card_frame_regular_minus Q3W.odd_gf3 hnd' (j := 0) (by omega) hP
+  · have hf := card_frame_regular_minus Quasithin.Ch3E213M.OLB.odd_card_gf3 hnd' (j := 0) (by omega) hP
     rw [hf, hcard] at hN
     have := arith_framesMinus (q := 3) (by norm_num)
     norm_num at this

@@ -57,8 +57,8 @@ theorem sup_conj_le_commutator_zpowers {K : Subgroup X} (hK : ⁅K, K⁆ = K) {x
   have hKN : K ≤ N := by
     rw [← hK, commutator_le]
     intro k₁ hk₁ k₂ hk₂
-    have hc : ⁅k₂, x⁆ ∈ N := commutator_mem_commutator (mem_sup_left hk₂) (mem_zpowers x)
-    have hconj := (mem_normalizer_iff.1 (hNn (mem_sup_left hk₁)) _).1 hc
+    have hc : ⁅k₂, x⁆ ∈ N := commutator_mem_commutator (Subgroup.mem_sup_left hk₂) (mem_zpowers x)
+    have hconj := (mem_normalizer_iff.1 (hNn (Subgroup.mem_sup_left hk₁)) _).1 hc
     have hy : x * k₂⁻¹ * x⁻¹ ∈ Kx := ⟨k₂⁻¹, K.inv_mem hk₂, by simp [MulAut.conj_apply]⟩
     have e1 : k₁ * ⁅k₂, x⁆ * k₁⁻¹ * ⁅k₂, x⁆⁻¹ = ⁅k₁, k₂⁆ := by
       rw [commutatorElement_def, commutatorElement_def]
@@ -146,8 +146,8 @@ theorem comap_eq_oddCoreLift_sup {E : Subgroup (H ⧸ oddCore H)} (hE : ⁅E, E�
     have hn : y⁻¹ * x ∈ oddCore H := by
       rw [← QuotientGroup.ker_mk' (oddCore H), MonoidHom.mem_ker, map_mul, map_inv, hyx,
         inv_mul_cancel]
-    have := mul_mem (mem_sup_left hy)
-      (mem_sup_right hn : y⁻¹ * x ∈ oddCoreLift E ⊔ oddCore H)
+    have := mul_mem (Subgroup.mem_sup_left hy)
+      (Subgroup.mem_sup_right hn : y⁻¹ * x ∈ oddCoreLift E ⊔ oddCore H)
     rwa [mul_inv_cancel_left] at this
   · refine sup_le (oddCoreLift_le_comap E) fun x hx => ?_
     rw [mem_comap, show QuotientGroup.mk' (oddCore H) x = 1 from (QuotientGroup.eq_one_iff x).2 hx]
@@ -206,8 +206,8 @@ theorem oddCoreLift_le_commutator {t : H} {E : Subgroup (H ⧸ oddCore H)} (hE :
       rw [← QuotientGroup.ker_mk' (oddCore H), MonoidHom.mem_ker, map_mul, map_inv, hyx,
         inv_mul_cancel]
     have hnL : y⁻¹ * x ∈ L := L.mul_mem (L.inv_mem (hCL hy)) hx
-    have := mul_mem (mem_sup_left hy)
-      (mem_sup_right ⟨hnL, hn⟩ : y⁻¹ * x ∈ ⁅L, zpowers t⁆ ⊔ (L ⊓ oddCore H))
+    have := mul_mem (Subgroup.mem_sup_left hy)
+      (Subgroup.mem_sup_right ⟨hnL, hn⟩ : y⁻¹ * x ∈ ⁅L, zpowers t⁆ ⊔ (L ⊓ oddCore H))
     rwa [mul_inv_cancel_left] at this
   have hsolv : Group.IsSolvable (L ⊓ oddCore H : Subgroup H) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (hOodd.of_dvd_nat (card_dvd_of_le inf_le_right))

@@ -4,27 +4,13 @@ public import CFSG.Open.StatedDefs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
 namespace CFSG.ClassicalGroups.SpecialLinear
 
 open Matrix
-
-private theorem nat_transvection_mulVec {K : Type*} [Field K] {n : ℕ} (a b : Fin n) (c : K)
-    (x : Fin n → K) :
-    Matrix.transvection a b c *ᵥ x = x + Pi.single a (c * x b) := by
-  funext i
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  by_cases hi : i = a
-  · subst hi
-    simp
-  · simp [hi]
-
-private theorem nat_transvection_transpose {K : Type*} [Field K] {n : ℕ} (a b : Fin n) (c : K) :
-    (Matrix.transvection a b c)ᵀ = Matrix.transvection b a c := by
-  simp only [Matrix.transvection, Matrix.transpose_add, Matrix.transpose_one,
-    Matrix.transpose_single]
 
 private theorem nat_transvection_mul_neg {K : Type*} [Field K] {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
     Matrix.transvection a b (1 : K) * Matrix.transvection a b (-1 : K) = 1 := by

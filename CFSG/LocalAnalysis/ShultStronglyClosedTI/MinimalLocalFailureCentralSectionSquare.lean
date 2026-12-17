@@ -41,7 +41,7 @@ theorem section_square_eq
   have hinv := d.section_involutions hA
   have hφ1 : ∀ a : A, φ a = 1 ↔ (a : G) ∈ minimalLocalFailurePairActionPointHull H z := fun a => by
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-  obtain ⟨a₀, ha₀A, ha₀Q⟩ := IsConcreteLE.exists_of_lt hQltA
+  obtain ⟨a₀, ha₀A, ha₀Q⟩ := exists_mem_notMem_of_lt hQltA
   have ha₀sq : a₀ ^ 2 ≠ 1 := by
     intro h2
     have ha₀1 : a₀ ≠ 1 := fun h1 => ha₀Q (h1 ▸ (minimalLocalFailurePairActionPointHull H z).one_mem)

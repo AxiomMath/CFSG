@@ -2,28 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.F918N2
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.Algebra.Group.Units.Hom
 
 public section
 
 namespace CFSG.Quasithin
 
 section Bridge
-
-private theorem p8b_exists_equiv {G G₁ G₂ : Type*} [Group G] [Group G₁] [Group G₂]
-    (f₁ : G →* G₁) (f₂ : G →* G₂) (h₁ : Function.Surjective f₁) (h₂ : Function.Surjective f₂)
-    (hk : ∀ g, f₁ g = 1 ↔ f₂ g = 1) : ∃ φ : G₁ ≃* G₂, ∀ g, φ (f₁ g) = f₂ g := by
-  have hker : f₁.ker = f₂.ker := by
-    ext g
-    simpa only [MonoidHom.mem_ker] using hk g
-  refine ⟨(QuotientGroup.quotientKerEquivOfSurjective f₁ h₁).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq hker).trans
-      (QuotientGroup.quotientKerEquivOfSurjective f₂ h₂)), fun g => ?_⟩
-  have e1 : (QuotientGroup.quotientKerEquivOfSurjective f₁ h₁).symm (f₁ g) =
-      QuotientGroup.mk g := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  rw [MulEquiv.trans_apply, MulEquiv.trans_apply, e1]
-  rfl
 
 variable {W : Type} [CommGroup W]
 
@@ -78,7 +63,7 @@ theorem p8b_iso_of_secIsoL {L : Subgroup (MulAut W)} {C I I' : Subgroup W}
       rw [hβk u, Subgroup.mem_inf]
       exact ⟨fun hc => hc.2, fun hc => ⟨u.2, hc⟩⟩
     rw [h1, h2]
-  obtain ⟨φ, hφ⟩ := p8b_exists_equiv ψ θ hψ hθs hθk
+  obtain ⟨φ, hφ⟩ := exists_mulEquiv_of_ker_eq ψ θ hψ hθs hθk
   refine ⟨φ, fun a l l' hll' => ?_⟩
   obtain ⟨u, rfl⟩ := hψ l
   obtain ⟨u', rfl⟩ := hψ l'

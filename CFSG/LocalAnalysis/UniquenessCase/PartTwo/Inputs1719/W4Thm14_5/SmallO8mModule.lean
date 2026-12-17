@@ -15,6 +15,7 @@ import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -98,7 +99,7 @@ theorem commute_endRing_of_isOmega8m_small_involution {I : Type} [CommGroup I] [
     ∀ d : EndRing (binRep L (MulEquiv.refl ↥L)), ∀ w : Additive I,
       binaryLin t (d w) = d (binaryLin t w) := by
   have : Nontrivial I := by
-    obtain ⟨x, -, hx⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨x, 1, fun h => hx (h ▸ Subgroup.one_mem _)⟩
   have hirrL : CFSG.LocalAnalysis.RankThreeUC.IsIrrOn L := fun U hU =>
     hirr.2.2.2 U hU bot_le le_top
@@ -381,7 +382,7 @@ theorem natOmegaMinus_eight_of_small_endRing_linear_involution {I : Type} [CommG
       binaryLin t (d w) = d (binaryLin t w)) : NatOmegaMinus L ⊤ ⊥ 8 e := by
   classical
   have : Nontrivial I := by
-    obtain ⟨x, -, hx⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨x, 1, fun h => hx (h ▸ Subgroup.one_mem _)⟩
   have hirrL : CFSG.LocalAnalysis.RankThreeUC.IsIrrOn L := fun U hU =>
     hirr.2.2.2 U hU bot_le le_top
@@ -389,7 +390,7 @@ theorem natOmegaMinus_eight_of_small_endRing_linear_involution {I : Type} [CommG
     hL.statedClassicalModel (by decide)
   let : Field K := hfield
   let : Finite K := hfinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let Γ := CFSG.SeitzReduction.SymplecticPilot.peRhoMEquiv (by norm_num : 4 ≤ 4) hirrQ
   let H := StatedOmega (StatedQuadMinus 4 K b c)
   have hscal : (StatedScalars (Fin 3 ⊕ Fin 3 ⊕ Fin 2) K).subgroupOf H = ⊥ := by

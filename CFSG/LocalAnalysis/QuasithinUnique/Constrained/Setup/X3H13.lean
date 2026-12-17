@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3H13Orbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerInvariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -42,11 +44,6 @@ structure OrbitSemisimpleSection (B Z : Submodule k V) : Prop where
 
 variable [CharP k 2]
 
-theorem add_self_eq_zero_of_charTwo' {V' : Type*} [AddCommGroup V'] [Module k V'] (x : V') :
-    x + x = 0 := by
-  have h2 : (2 : k) = 0 := by exact_mod_cast CharP.cast_eq_zero k 2
-  rw [← two_smul k x, h2, zero_smul]
-
 omit [L.Normal] in
 theorem fix_of_commute_involution {V' : Type*} [AddCommGroup V'] [Module k V']
     {σ : N →* (V' ≃ₗ[k] V')} {U : Submodule k V'} (hU : IsLSimple σ L U) {a : N}
@@ -76,7 +73,7 @@ theorem fix_of_commute_involution {V' : Type*} [AddCommGroup V'] [Module k V']
       rw [LinearMap.sub_apply]
       show σ a (σ a u - u) - (σ a u - u) = 0
       rw [map_sub, haa]
-      have := add_self_eq_zero_of_charTwo' (k := k) (u - σ a u)
+      have := Quasithin.G11.g119geom_add_self (F := k) (u - σ a u)
       rw [← this]
       abel
     rw [hbot, Submodule.mem_bot] at hv
@@ -288,7 +285,7 @@ theorem orbitSemisimpleSection (hρ : Function.Injective ρ) (hL : CFSG.IsQuasis
     have hmaxA : ∀ D : Subgroup ↥A, weight ρA D ≤ weight ρA ⊤ := by
       intro D
       show weight (ρ.comp A.subtype) D ≤ weight (ρ.comp A.subtype) ⊤
-      rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+      rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
       exact hmax _ (Subgroup.map_subtype_le D)
     obtain ⟨h1, -⟩ := fixedWeight_restrict ρA B hBA' hmaxA
     have h1' := h1 ⊥ bot_le

@@ -42,7 +42,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 
 public section
@@ -50,26 +49,18 @@ public section
 namespace CFSG.Quasithin
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
-open CFSG.Sporadic.Schreier.Tits (titsD titsDGen titsDerivedArrs titsDerived_perm titsChains_check
+open CFSG.Sporadic.Schreier.Tits (titsD titsDGen titsDerivedArrs titsDerived_perm
   titsDerivedArrs_size titsModelEquiv isInvA_of_allPermsOK)
-
-theorem titsBridge_array₁ :
-    titsArray CFSG.Open.quasithinTitsData1 = titsDerivedArrs[0]! :=
-  Certificates.certificate8072.1
-
-theorem titsBridge_array₂ :
-    titsArray CFSG.Open.quasithinTitsData2 = titsDerivedArrs[1]! :=
-  Certificates.certificate8072.2
 
 theorem titsBridge_isInv {j : ℕ} (hj : j < 2) :
     isInvA 1755 titsDerivedArrs[j]! (invCand 1755 titsDerivedArrs[j]!) = true :=
-  isInvA_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
+  isInvA_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
 
 theorem titsBridge_closure :
     Subgroup.closure ({permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData1),
       permOfArr 1755 (titsArray CFSG.Open.quasithinTitsData2)} : Set (Equiv.Perm (Fin 1755))) =
       titsD := by
-  rw [titsBridge_array₁, titsBridge_array₂, titsDerived_perm (by norm_num),
+  rw [CertificateChecks.Batch8072.titsBridge_array₁_0, CertificateChecks.Batch8072.titsBridge_array₂_1, titsDerived_perm (by norm_num),
     titsDerived_perm (by norm_num), titsD]
   congr 1
   ext g
@@ -80,9 +71,9 @@ noncomputable def quasithinTitsEquivD :
     CFSG.Open.quasithinTits ≃* titsD :=
   (unitsClosurePairEquiv _ _ _ _
     (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData1
-      (by rw [titsBridge_array₁]; exact titsBridge_isInv (by norm_num)))
+      (by rw [CertificateChecks.Batch8072.titsBridge_array₁_0]; exact titsBridge_isInv (by norm_num)))
     (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData2
-      (by rw [titsBridge_array₂]; exact titsBridge_isInv (by norm_num)))).trans
+      (by rw [CertificateChecks.Batch8072.titsBridge_array₂_1]; exact titsBridge_isInv (by norm_num)))).trans
     (MulEquiv.subgroupCongr titsBridge_closure)
 
 theorem titsModelBridge_of_lieModel

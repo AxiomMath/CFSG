@@ -38,12 +38,6 @@ theorem mem_ggInducedPairs_comp_conjSL_inv
   rw [LinFusion.mem_ggInducedPairs.mp h, ← LinFusion.conjSL_mul, ← LinFusion.conjSL_mul,
     show P⁻¹ * (P * A * P⁻¹) = A * P⁻¹ by group]
 
-theorem map_toGL_mem_ggInducedPairs (ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G)
-    (s : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-    (ψ s, Matrix.SpecialLinearGroup.toGL s) ∈ LinFusion.ggInducedPairs ψ := by
-  intro u
-  rw [LinFusion.conjSL_toGL, map_mul, map_mul, map_inv]
-
 theorem scalar_mul_mem_ggInducedPairs {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
     {g : G} {A : GL (Fin (m + 1)) F} (h : (g, A) ∈ LinFusion.ggInducedPairs ψ) (c : Fˣ) :
     (g, GeneralLinearGroup.scalar (Fin (m + 1)) c * A) ∈ LinFusion.ggInducedPairs ψ := by
@@ -99,7 +93,7 @@ theorem exists_mem_of_prod_eq_one (ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) 
     (d : Fin (m + 1) → Fˣ) (hd : ∏ i, d i = 1) :
     (ψ (diagSL d hd), InnerDiagA.diagGL d) ∈ LinFusion.ggInducedPairs ψ := by
   rw [← toGL_diagSL d hd]
-  exact map_toGL_mem_ggInducedPairs ψ _
+  exact LinFusion.mem_ggInducedPairs_toGL ψ _
 
 theorem exists_mem_of_scalar (ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G)
     (d : Fin (m + 1) → Fˣ) (c : Fˣ) (hd : ∏ i, c * d i = 1) :
@@ -151,7 +145,7 @@ theorem exists_mem_of_det [Finite F] {p : ℕ} [Fact p.Prime] (hmp : m + 1 = p)
     by rw [← GeneralLinearGroup.val_det_apply, hSdet, Units.val_one]⟩ with hs
   have hsS : Matrix.SpecialLinearGroup.toGL s = S := Units.ext rfl
   refine ⟨ψ s * g₀ ^ k, ?_⟩
-  have h1 := (LinFusion.ggInducedPairs ψ).mul_mem (map_toGL_mem_ggInducedPairs ψ s)
+  have h1 := (LinFusion.ggInducedPairs ψ).mul_mem (LinFusion.mem_ggInducedPairs_toGL ψ s)
     ((LinFusion.ggInducedPairs ψ).zpow_mem h₀ k)
   rw [Prod.pow_mk, Prod.mk_mul_mk, hsS] at h1
   have h2 := scalar_mul_mem_ggInducedPairs h1 c

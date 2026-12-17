@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.TransferCosetOrbit
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Fintype.Defs
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.OddStandard
 open Subgroup CFSG.Semidihedral.Local
 
 variable {G : Type*} [Group G]
-
-theorem exists_iterate_orbit_reps {α : Type*} [Finite α] (f : α → α)
-    (hf : Function.Injective f) :
-    ∃ R : Finset α, ∀ a, ∃! a₀, a₀ ∈ R ∧ ∃ k : ℕ, f^[k] a₀ = a := by
-  classical
-  have hpos : ∀ a, 0 < Function.minimalPeriod f a := fun a =>
-    Function.minimalPeriod_pos_of_mem_periodicPts (hf.mem_periodicPts a)
-  let s : Setoid α :=
-    { r := fun a b => ∃ k : ℕ, f^[k] a = b
-      iseqv := ⟨fun _ => ⟨0, rfl⟩, fun {a b} ⟨k, hk⟩ => ⟨k * Function.minimalPeriod f a - k, by
-          rw [← hk, ← Function.iterate_add_apply,
-            Nat.sub_add_cancel (Nat.le_mul_of_pos_right k (hpos a)), mul_comm]
-          exact ((Function.isPeriodicPt_minimalPeriod f a).mul_const k).eq⟩,
-        fun {a b c} ⟨k, hk⟩ ⟨l, hl⟩ => ⟨l + k, by rw [Function.iterate_add_apply, hk, hl]⟩⟩ }
-  let := Fintype.ofFinite α
-  refine ⟨Finset.univ.image fun a => (Quotient.mk s a).out, fun a =>
-    ⟨(Quotient.mk s a).out, ⟨Finset.mem_image_of_mem _ (Finset.mem_univ a), Quotient.mk_out a⟩,
-      ?_⟩⟩
-  rintro a₁ ⟨ha₁, k, hk⟩
-  obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp ha₁
-  have h1 : Quotient.mk s (Quotient.mk s b).out = Quotient.mk s a := Quotient.sound ⟨k, hk⟩
-  rw [Quotient.out_eq] at h1
-  rw [h1]
 
 theorem transfer_fusion_contradiction [Finite G] [Group.IsPerfect G] {Q : Subgroup G}
     (hQ : ¬ 2 ∣ Q.index) {s : G} (hsQ : s ∈ Q) {a : ℕ} (hs : orderOf s = 2 ^ a)
@@ -43,7 +21,7 @@ theorem transfer_fusion_contradiction [Finite G] [Group.IsPerfect G] {Q : Subgro
   have _ := hsQ
   let := Fintype.ofFinite (Quotient (QuotientGroup.rightRel Q))
   set f := rightCosetMul Q s with hf
-  obtain ⟨R, hR⟩ := exists_iterate_orbit_reps f (rightCosetMul_injective Q s)
+  obtain ⟨R, hR⟩ := exists_orbit_reps f (rightCosetMul_injective Q s)
   have hdvd : ∀ C, Function.minimalPeriod f C ∣ 2 ^ a := by
     intro C
     refine Function.IsPeriodicPt.minimalPeriod_dvd ?_

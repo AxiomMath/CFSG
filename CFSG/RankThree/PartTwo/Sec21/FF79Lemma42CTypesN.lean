@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.GL52.OrderThreeCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,8 +55,6 @@ theorem card_subtype_param {α β : Type} (ρ : α → β) (hinj : Function.Inje
   obtain ⟨a, rfl⟩ := (hS b).mp hbS
   exact ⟨⟨a, hb⟩, rfl⟩
 
-theorem zmod_two_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-
 theorem card_trace {J R : Subgroup G} (e : ↥J ≃* G52) (hRJ : R ≤ J) (hRcard : Nat.card R = 9)
     (t : ZMod 2) :
     Nat.card {x : G // x ∈ R ∧ x ≠ 1 ∧ ∃ hx : x ∈ J, Matrix.trace ((e ⟨x, hx⟩ : G52) : M5) = t}
@@ -78,7 +78,7 @@ theorem card_trace {J R : Subgroup G} (e : ↥J ≃* G52) (hRJ : R ≤ J) (hRcar
     (fun P => by rw [syl3_card_sylow P]; norm_num)
   obtain ⟨Q₀, hQ₀⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2) (H := syl3R)
     (by rw [syl3_card_R]; norm_num) (fun P => by rw [syl3_card_sylow P]; norm_num)
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q₀ Q
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q₀ Q
   have hR'eq : R' = syl3R.map (MulAut.conj c).toMonoidHom := by rw [← hQ, hc, hQ₀]
   let ρ : Fin 3 × Fin 3 → G := fun p => ((e.symm (c * e9Elt p * c⁻¹) : ↥J) : G)
   have hρe : ∀ p, e (e.symm (c * e9Elt p * c⁻¹)) = c * e9Elt p * c⁻¹ :=
@@ -139,7 +139,7 @@ theorem card_trace {J R : Subgroup G} (e : ↥J ≃* G52) (hRJ : R ≤ J) (hRcar
       refine ⟨(e.symm (c * e9Elt p * c⁻¹)).2, ?_⟩
       rw [hρtr p _, hρtrace, coe_e9Elt]
       exact h
-  have ht : t = 0 ∨ t = 1 := zmod_two_cases t
+  have ht : t = 0 ∨ t = 1 := zmod2_cases t
   rw [key]
   rcases ht with rfl | rfl
   · simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]

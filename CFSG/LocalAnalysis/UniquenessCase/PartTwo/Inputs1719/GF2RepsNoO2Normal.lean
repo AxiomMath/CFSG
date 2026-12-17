@@ -35,7 +35,7 @@ theorem bParam_le_of_noO2_of_normal {P : ∀ (X : Type) [Group X], Prop}
     bParam L Y ≤ B := by
   let S := noO2NormalSetup hw hLY hTY hLT hcomp hsyl hfix hodd
   have hTbN : S.Tb ≤ Subgroup.normalizer (S.Lb : Set (MulAut S.U)) :=
-    CFSG.CGT.PushingUpLit.BHS.autSub_le_normalizer (E := L) (A := T) (U := S.U) hTN
+    s15_T7_autSub_le_normalizer (E := L) (A := T) (U := S.U) hTN
   exact S.hb.trans (h ↥S.U S.hwU S.Yb S.Lb S.Tb S.hsupb S.hcompb S.hsylb S.hO2b
     S.hfixb hTbN (hP S.e hPL))
 

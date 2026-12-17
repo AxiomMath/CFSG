@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompPCore
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,38 +18,19 @@ section Perfect
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-theorem ggEq_bot_of_isPGroup_of_perfect {q : ℕ} [Fact q.Prime] {K : Subgroup Γ}
-    (hq : IsPGroup q K) (hK : ⁅K, K⁆ = K) : K = ⊥ := by
-  have : Group.IsNilpotent ↥K := hq.isNilpotent
-  have htop : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = (⊤ : Subgroup ↥K) := by
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hK]
-  have hder : ∀ k : ℕ, (Subgroup.derivedSeries (↥K) k : Subgroup ↥K) = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, htop]
-  obtain ⟨k, hk⟩ := (Group.isSolvable_def ↥K).mp inferInstance
-  rw [hder k] at hk
-  rw [eq_bot_iff]
-  intro g hg
-  have : (⟨g, hg⟩ : ↥K) ∈ (⊤ : Subgroup ↥K) := Subgroup.mem_top _
-  rw [hk, Subgroup.mem_bot] at this
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val this)
-
 theorem ggNot_isPGroup_of_isQuasisimple {q : ℕ} [Fact q.Prime] {K : Subgroup Γ}
     (hK : CFSG.Assembly.IsQuasisimple ↥K) (hq : IsPGroup q K) : False := by
   have hKK := commutator_self_eq_of_isQuasisimple hK
   apply commutator_ne_bot_of_isQuasisimple hK
   rw [hKK]
-  exact ggEq_bot_of_isPGroup_of_perfect hq hKK
+  exact ne_bot_of_commutator_eq_self hq hKK
 
 theorem ggCommutator_eq_bot_of_isComponentOf {q : ℕ} [Fact q.Prime] {K N X : Subgroup Γ}
     (hK : IsComponentOf K X) (hNX : N ≤ X) (hKN : K ≤ Subgroup.normalizer (N : Set Γ))
     (hN : IsPGroup q N) : ⁅K, N⁆ = ⊥ := by
   have hYX : K ⊔ N ≤ X := sup_le hK.1 hNX
   have hKY : IsComponentOf K (K ⊔ N) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK le_sup_left hYX
+    IsComponentOf.of_le_of_le hK le_sup_left hYX
   have hYN : K ⊔ N ≤ Subgroup.normalizer (N : Set Γ) := sup_le hKN Subgroup.le_normalizer
   have hNn : (N.subgroupOf (K ⊔ N)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hYN
@@ -61,13 +44,6 @@ end Perfect
 section Coprime
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ggIsElementaryAbelian {p : ℕ} {D : Subgroup G} (hD : IsElemAbelian p D) :
-    CFSG.IsElementaryAbelian p ↥D :=
-  { toIsMulCommutative := hD.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun d =>
-      Subtype.ext (by simpa using hD.2 d d.2) }
 
 theorem ggExists_invariant_two_subgroup {p : ℕ} [Fact p.Prime] {D X : Subgroup G}
     (hD : IsElemAbelian p D) (hDX : D ≤ Subgroup.normalizer (X : Set G))
@@ -94,15 +70,6 @@ theorem ggExists_invariant_two_subgroup {p : ℕ} [Fact p.Prime] {D X : Subgroup
     refine ⟨hconj d hd t, fun ht => ?_⟩
     have := hconj d⁻¹ (D.inv_mem hd) _ ht
     simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem ggMem_normalizer_inf_of {V W : Subgroup G} {g : G}
-    (hV : g ∈ Subgroup.normalizer (V : Set G)) (hW : g ∈ Subgroup.normalizer (W : Set G)) :
-    g ∈ Subgroup.normalizer ((V ⊓ W : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hV h) (Subgroup.mem_normalizer_iff.mp hW h)
 
 theorem ggLe_centralizer_of_generation {p : ℕ} [Fact p.Prime] {D Q S : Subgroup G}
     (hD : IsElemAbelian p D) (hDc : Nat.card D = p ^ 2) (hQ : ¬ p ∣ Nat.card Q)
@@ -141,7 +108,7 @@ theorem ggCommutator_eq_bot_of_odd {J V W : Subgroup G} (hJJ : ⁅J, J⁆ = J)
     (hV : IsPGroup 2 V) (hodd : Odd (Nat.card (⁅J, W⁆ : Subgroup G))) (hle : ⁅J, V⁆ ≤ W) :
     ⁅J, V⁆ = ⊥ := by
   have hJU : J ≤ Subgroup.normalizer ((V ⊓ W : Subgroup G) : Set G) :=
-    fun j hj => ggMem_normalizer_inf_of (hJV hj) (hJW hj)
+    fun j hj => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJV hj) (hJW hj)
   have hJUc : ⁅J, V ⊓ W⁆ = ⊥ := by
     have h1 : ⁅J, V ⊓ W⁆ ≤ V ⊓ W := Subgroup.le_normalizer_iff_commutator_le_right.mp hJU
     have h2 : ⁅J, V ⊓ W⁆ ≤ ⁅J, W⁆ := Subgroup.commutator_mono le_rfl inf_le_right

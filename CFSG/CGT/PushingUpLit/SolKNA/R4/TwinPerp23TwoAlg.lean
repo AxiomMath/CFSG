@@ -162,7 +162,7 @@ theorem r'_mem_K' : D.F.ρ'.r ∈ K' := by
 theorem inv_cases (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (hK : K ∈ Ω) (hK'tw : K' ∈ twinSet Ω K)
     (hne : K' ≠ K) {a : Y} (haK : a ∈ K ⊔ K') (haW : a ∈ W) (ha2 : a * a = 1) (ha1 : a ≠ 1)
     (hat : a ≠ t) : a = D.u ∨ a = t * D.u := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hR : IsSylow2In D.F.ρ.R K := by
     have := D.F.ρ.hRK
     rwa [D.hρK] at this

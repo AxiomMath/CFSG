@@ -107,7 +107,7 @@ theorem sign_core3 {y g : ModGL .E7 (GaloisField 3 1)}
         rootDiagUnit .E7 (thetaDiag thetaE7 (-1 : (GaloisField 3 1)ˣ)) * u ∧
       u * rootDiagUnit .E7 (thetaDiag (Pi.single (e7Idx 0) 1) (-1 : (GaloisField 3 1)ˣ)) =
         rootDiagUnit .E7 (thetaDiag (Pi.single (e7Idx 0) 1) (-1 : (GaloisField 3 1)ˣ)) * u := by
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hyJ'' := levi_prefix3 hyG hyd hye
   obtain ⟨δ, hδ, u, huG, hu, hucomm⟩ := exists_rational_levi_conj hodd lamSign_J lamSign_B
     lamSign_ker hyG hgG hy2 hyJ'' hgy
@@ -127,7 +127,7 @@ theorem sign_step3 {X : Subgroup M₇}
         stdRankOne D₇ (Pi.single (e7Idx 0) 1) ∧
       ∃ γ : Fin (Tag.rank .E7) → ℤ, IsRoot .E7 γ ∧ conjSub x X = stdRankOne D₇ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨hsingle, hRθF⟩ := e7_fund_class3
   have he0 : IsRoot .E7 (Pi.single (e7Idx 0) 1 : V7) := isRoot_single .E7 (e7Idx 0)
   have he0F := std_mem_fund3 he0
@@ -268,7 +268,7 @@ theorem e7Sign_sc_3 :
     have hR31 : R₃ = R₁ := hback' _ _ (hX1.trans hx₀1.symm)
     rw [hR31]
     obtain ⟨W, hW⟩ := hlin12
-    exact ⟨W, linearBlockStandardPair_symm' hW⟩
+    exact ⟨W, LinearBlockStandardPair.symm hW⟩
   have hY_ne : stdRankOne D₇ γ ≠ stdRankOne D₇ thetaE7 := by
     intro h
     apply hne32
@@ -319,7 +319,7 @@ theorem e7Sign_sc_3 :
   obtain ⟨W, hW⟩ := linearPair_of_roots (GaloisField 3 1) hθ hγ hθγ
   have e2 : conjSub (x * x₀) R₂ = stdRankOne D₇ thetaE7 := by rw [conjSub_mul, hx₀2, hxL]
   have e3 : conjSub (x * x₀) R₃ = stdRankOne D₇ γ := by rw [conjSub_mul, ← hXdef, hxX]
-  have h4 := linearBlockStandardPair_map_conj hW (x * x₀)⁻¹
+  have h4 := StandardType.ggLinearBlockPair_map_conj hW (x * x₀)⁻¹
   change LinearBlockStandardPair (GaloisField 3 1) _ (conjSub _ _) (conjSub _ _) at h4
   rw [← e2, ← e3, Generic.conjSub_inv_conjSub, Generic.conjSub_inv_conjSub] at h4
   exact ⟨_, h4⟩

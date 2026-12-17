@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgForward
 public import CFSG.Quasithin.Vol2.F134LieD4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -30,21 +33,6 @@ theorem center_eq_bot_of_alternating_ten {L : Type} [Group L]
       omega
   rw [hk0, pow_zero] at hk
   exact Subgroup.eq_bot_of_card_eq _ hk
-
-theorem center_eq_bot_of_trialityD4 {L : Type} [Group L] [Finite L] (hq : IsQuasisimple L)
-    (hZ : IsPGroup 3 (Subgroup.center L)) {n : ℕ}
-    (h : Blueprint.ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .trialityD4 2 n) :
-    Subgroup.center L = ⊥ := by
-  have : Group.IsPerfect L := hq.1
-  have hodd : Odd (Nat.card (QuotientGroup.mk' (Subgroup.center L)).ker) := by
-    rw [QuotientGroup.ker_mk']
-    obtain ⟨k, hk⟩ := hZ.exists_card_eq
-    rw [hk]
-    exact Odd.pow (by decide)
-  have hker := CFSG.SectionRank.triality_even_perfect_odd_cover_trivial h
-    (QuotientGroup.mk' (Subgroup.center L)) (QuotientGroup.mk'_surjective _)
-    (by rw [QuotientGroup.ker_mk']) hodd
-  rwa [QuotientGroup.ker_mk'] at hker
 
 end Covers
 
@@ -101,7 +89,7 @@ theorem inducesStdKind_graphField_of_not_inner (hθ : aschbacherSolvableCore 3 L
     (hc3 : c ^ 3 = 1) {n : ℕ} (hD4 : Blueprint.ChevalleyExceptionalModel L .trialityD4 2 n)
     (hout : ¬ IsInnerAut (descAut L ⟨c, hc⟩)) : InducesStdKind L c .graphField := by
   obtain ⟨hn, F, _, _, τ, hF, hτ, ⟨φ⟩⟩ :=
-    CFSG.Quasithin.F134.LieD4.exists_mulEquiv_graphFixedRootGroup hD4
+    QuasithinUnique.Setup.X6.exists_mulEquiv_triality_model hD4
   have hout' : InducesOuterTheta c L := by
     refine ⟨hc, fun hin => hout ?_⟩
     rw [← congr_thetaQuotMulAut_eq_descAut hθ hZ, isInnerAut_congr]
@@ -153,12 +141,12 @@ theorem normalizer_le_of_item4_5 (h45 : Item4_5) (hG : SectionFourHyp G) {A : Su
     rw [heq]
     exact hL.2.subgroupOf
   have hsn : (K'.subgroupOf C).IsSubnormal :=
-    isSubnormal_subgroupOf_trans hK'M inf_le_right hK'sn hMC
+    fj_isSubnormal_subgroupOf_trans hK'M inf_le_right hK'sn hMC
   have hmem : K' ∈ thetaComponentsIn C := by
     refine mem_thetaComponentsIn_iff.mpr ⟨hK'C, mem_thetaComponents_of_isComponent3 ⟨?_, hsn⟩⟩
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK'C).symm hK'q
   exact Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-    (Sec4.sectionFourHyp_subgroup hG C) hAC hA.1 ⟨3, le_rfl, by rw [hA.2]; norm_num⟩ K' hmem
+    (Census.sectionFourHyp_subgroup hG C) hAC hA.1 ⟨3, le_rfl, by rw [hA.2]; norm_num⟩ K' hmem
 
 theorem row429_of_gen (h45 : Item4_5) {S : Type} [Group S]
     (h : ∀ (S' : Type) [Group S'] [Finite S'], IsSimpleGroup S' → (∃ a b : S', a * b ≠ b * a) →

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOrthField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotFourOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -182,10 +185,10 @@ theorem exists_injective_fieldRow_three (hcat : LinearPilot.SLmCatalogueClausesA
     ∃ ψ : StatedSp 3 F →* G, Function.Injective ψ ∧ ψ.range = spGlobal e ∧
       (∀ x : StatedSp 3 K, ψ (spFieldMap 3 ι x) = ((e.symm x : L) : G)) ∧
       ∀ x : StatedSp 3 F, t * ψ x * t⁻¹ = ψ (fieldSp 3 F σ x) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨hσ1, hσσ⟩ := ne_one_and_mul_self_of_orderOf_eq_two hσ
   obtain ⟨S⟩ := nonempty_siegelFieldParam_of_fieldNeighbourParam hcat hdet hsplit hset hKc hf
     le_rfl e htC ht ι hσ1 hσσ hfix (hparam 2).some

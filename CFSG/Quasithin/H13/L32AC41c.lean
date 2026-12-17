@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC41b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem lemma14_7_41_two (hN1 : LieSylowOver3) (hN2 : LieBorelInvert3) (h29 : Th
   have hS := isSylowIn_szS1_of S hK
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨ψ, hψ⟩ := S14.exists_rep
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
@@ -62,7 +64,7 @@ theorem lemma14_7_41_two (hN1 : LieSylowOver3) (hN2 : LieBorelInvert3) (h29 : Th
     intro a b a' b' ha hb hab
     have h1 : (a : G)⁻¹ * b ∈ pCoreOf 2 H := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-        ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hab
+        ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hab
       exact hab
     have h3 : ψ (a'⁻¹ * b') = 1 := (hψ _).mpr (by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, ha, hb]
@@ -140,7 +142,7 @@ theorem lemma14_7_41_two (hN1 : LieSylowOver3) (hN2 : LieBorelInvert3) (h29 : Th
     exact Subgroup.eq_of_le_of_card_ge hle
       (by rw [Subgroup.card_map_of_injective (f := α.toMonoidHom) α.injective])
   have hyN : yX ∈ Subgroup.normalizer (SX : Set ↥Kb) :=
-    (mem_normalizer_subgroupOf_iff hS.le yX).mpr hyB.1
+    (mem_normalizer_subgroupOf_iff_coe_mem hS.le yX).mpr hyB.1
   have hy3 : yX ^ 3 ∈ SX := by
     have : yX ^ 3 = 1 := Subtype.ext (by
       show (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩) ^ 3 = 1
@@ -177,7 +179,7 @@ theorem lemma14_7_41_two (hN1 : LieSylowOver3) (hN2 : LieBorelInvert3) (h29 : Th
     exact mem_modO2Image'.mpr ⟨τ, Subgroup.mem_map.mpr ⟨⟨τ, S14.T_le_X hτ⟩,
       ⟨⟨τ, S14.T_le_X hτ⟩, hτ, rfl⟩, rfl⟩, hτs⟩
   have hDN : DX ≤ Subgroup.normalizer (SX : Set ↥Kb) := fun d hd =>
-    (mem_normalizer_subgroupOf_iff hS.le d).mpr hd.1.1
+    (mem_normalizer_subgroupOf_iff_coe_mem hS.le d).mpr hd.1.1
   have hyD : yX ∉ DX := by
     intro h
     obtain ⟨e, heE, hex⟩ := mem_modO2Image'.mp h.2
@@ -215,7 +217,7 @@ theorem lemma14_7_41_two (hN1 : LieSylowOver3) (hN2 : LieBorelInvert3) (h29 : Th
   obtain ⟨φ⟩ := nonempty_cStar_equiv_kst (H := H) hK
   rcases h with h | h | h
   · exact Or.inl (isPSL_congr (centerQuotEquiv φ).symm h)
-  · exact Or.inr (Or.inl (isPSU_congr (centerQuotEquiv φ).symm h))
+  · exact Or.inr (Or.inl (IsPSU.of_mulEquiv (centerQuotEquiv φ).symm h))
   · exact Or.inr (Or.inr (isPSL_congr (centerQuotEquiv φ).symm h))
 
 end CFSG.Quasithin.H13.L32A.C

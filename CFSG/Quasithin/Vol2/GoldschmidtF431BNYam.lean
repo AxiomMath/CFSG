@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431BNRad
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsYam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,12 +57,6 @@ theorem eq_B_or_P_or_top {A : Subgroup X} (hBA : D.B ≤ A) :
     subst this
     simpa using parabolic_empty (B := D.B) (N := D.N)
 
-theorem mi_not_mem_P_not (i : Bool) : mi D i ∉ P D (!i) := by
-  intro h
-  rcases (mem_P_iff D).1 h with hB | hd
-  · exact D.rank2.not_mem_B_of_mem_dc (D.rank2.gen_mem i) (mi_mem_dc D i) hB
-  · exact D.rank2.gen_ne i (D.isTits.dc_injective (dc_eq_of_mem (mi_mem_dc D i) hd))
-
 theorem not_le_P (i : Bool) : ¬ P D i ≤ P D (!i) :=
   fun h => mi_not_mem_P_not D i (h (mi_mem_P D i))
 
@@ -115,24 +110,6 @@ theorem not_comm : ∃ a b : X, a * b ≠ b * a := by
   have := D.three_le
   omega
 
-theorem eq_bot_of_normal_isPGroup [Finite X] [IsSimpleGroup X] (hnc : ∃ a b : X, a * b ≠ b * a)
-    (R : Subgroup X) (hR : R.Normal) (h2 : IsPGroup 2 R) : R = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hR.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    rw [h] at h2
-    have hX : IsPGroup 2 X := h2.of_equiv Subgroup.topEquiv
-    obtain ⟨a, b, hab⟩ := hnc
-    have : Nontrivial X := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-    have hz : Nontrivial (Subgroup.center X) := hX.center_nontrivial
-    rcases (inferInstance : (Subgroup.center X).Normal).eq_bot_or_eq_top with h3 | h3
-    · obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne (1 : Subgroup.center X)
-      rw [h3, Subgroup.mem_bot] at hx
-      exact hx1 (Subtype.ext hx)
-    · have : a ∈ Subgroup.center X := by rw [h3]; exact Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
 theorem yamStd {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) [Finite X] [IsSimpleGroup X]
     (hU : IsSylowTwoOf D.U ⊤) : YamStd X D.U D.P₁ D.P₂ where
   sylow := hU
@@ -152,14 +129,6 @@ theorem isYAmalgamPair {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) [F
     [IsSimpleGroup X] (hU : IsSylowTwoOf D.U ⊤) : IsYAmalgamPair D.U D.P₁ D.P₂ :=
   (yamStd D hU).isYAmalgamPair
 
-theorem map_symm_map_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (M : Subgroup H) :
-    (M.map e.symm.toMonoidHom).map e.toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  have : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem exists_iso_of_yam {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) [Finite X]
     [IsSimpleGroup X] (hU : IsSylowTwoOf D.U ⊤) {D' : Type} [Group D'] (e : X ≃* D')
     (A : CFSG.Quasithin.H13.F431.LieAmalgamExt D') :
@@ -171,7 +140,7 @@ theorem exists_iso_of_yam {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n)
       M'.map (MulAut.conj c).toMonoidHom →
       M = M'.map ((MulAut.conj c).trans e).toMonoidHom := by
     intro M M' h
-    rw [← map_symm_map_equiv e M, h, Subgroup.map_map]
+    rw [← CFSG.map_symm_map' e M, h, Subgroup.map_map]
     rfl
   refine ⟨(MulAut.conj c).trans e, key _ _ hT, ?_⟩
   rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩

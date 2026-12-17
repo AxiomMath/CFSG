@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Gs03U62Sound
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -20,15 +21,9 @@ private lemma gs03_u62_u62AutConj_conj (t : ↥T46) :
   ext g
   simp [u62AutConj_apply, MulAut.conj_apply]
 
-private lemma gs03_u62_isConj_map_iff {α β : Type*} [Group α] [Group β] (e : α ≃* β)
-    (a b : α) : IsConj (e a) (e b) ↔ IsConj a b := by
-  refine ⟨fun h => ?_, fun h => e.toMonoidHom.map_isConj h⟩
-  have h' := e.symm.toMonoidHom.map_isConj h
-  simpa using h'
-
 private lemma gs03_u62_isConj_symm_map {α β : Type*} [Group α] [Group β] (e : α ≃* β)
     (x : β) (a : α) : IsConj (e.symm x) a ↔ IsConj x (e a) := by
-  have h := gs03_u62_isConj_map_iff e (e.symm x) a
+  have h := isConj_equiv_iff e (e.symm x) a
   rw [MulEquiv.apply_symm_apply] at h
   exact h.symm
 

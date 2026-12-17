@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3OTD4Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,7 +94,7 @@ theorem involutionOddCore_innerHom_plus4 (ψ : spinGroup Q₄ →* H)
     have h2 : MulAut.conj (ψ.rangeRestrict x) = 1 := by
       rw [← haconj, h1]
       rfl
-    exact (QuotientGroup.eq_one_iff _).mpr ((conj_eq_one_iff_mem_center _).mp h2)
+    exact (QuotientGroup.eq_one_iff _).mpr ((mulAut_conj_eq_one_iff _).mp h2)
   have ha2 : a * a = 1 := by rw [ha, ← map_mul, hx2, map_one]
   have hao : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
   exact hinnL (inducedAutOn L) (innSubgroup_le_inducedAutOn L) a (ψ.rangeRestrict x) haconj.symm
@@ -105,7 +106,7 @@ theorem central_involution_plus4 {R : Subgroup (spinGroup Q₄)}
     (hR : R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)))
     {x : spinGroup Q₄} (hx : x ∈ R) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∀ r ∈ R, x * r = r * x := by
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := Q3TY.centralQuot3_plus (m := 4) le_rfl
   obtain ⟨x₀, hx₀R, hx₀1, hx₀c, i, hi, hθx₀⟩ := Q3TD.exists_central_involution3 hR
   have hsq1 : spinAction Q₄ x * spinAction Q₄ x = 1 := by rw [← map_mul, hx2, map_one]
@@ -137,7 +138,7 @@ theorem innerHom_ne_one_plus4 (ψ : spinGroup Q₄ →* H)
   have h2 : MulAut.conj (ψ.rangeRestrict x) = 1 := by
     rw [← hbc, h1]
     rfl
-  have h3 := (conj_eq_one_iff_mem_center _).mp h2
+  have h3 := (mulAut_conj_eq_one_iff _).mp h2
   obtain ⟨hLp, hfs, hfk⟩ := quotient_data_plus4 ψ hψ
   have : x ∈ Subgroup.center (spinGroup Q₄) := hfk ((MonoidHom.mem_ker).mpr
     ((QuotientGroup.eq_one_iff _).mpr h3))

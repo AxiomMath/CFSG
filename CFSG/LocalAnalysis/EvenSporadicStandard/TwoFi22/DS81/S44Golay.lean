@@ -56,7 +56,7 @@ theorem card_golayFix_le {k k' c : ℕ} (hk : k < 23) (hk' : k' = k + 1) (S : Fi
 
 theorem card_permStab_golay_zero_le :
     Nat.card ↥(permStab golayCode ⊓ stabilizer (Equiv.Perm (Fin 23)) (0 : Fin 23)) ≤ 443520 := by
-  obtain ⟨h1, h2, h3, h4, h5, hinj⟩ := golayAutCheck_sound Certificates.certificate25300
+  obtain ⟨h1, h2, h3, h4, h5, hinj⟩ := golayAutCheck_sound CertificateChecks.Batch25300.golay_aut_check_0
   rw [golayFix_one]
   have s1 := card_golayFix_le (k := 1) (k' := 2) (by norm_num) (by norm_num) _ h1 fun g hg =>
     mem_colClass_golayCol1 hg.1 hg.2 (golayBasePt 1)

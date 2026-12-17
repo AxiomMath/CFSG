@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLWt3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -180,7 +182,7 @@ theorem Y₀_decomp (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) {y : G} (hy : y �
     calc D.t * y * D.t⁻¹ = (D.t * y) * D.t⁻¹ := rfl
       _ = (y * D.t) * D.t⁻¹ := by rw [this]
       _ = y := by group
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute (X₁_X₂_comm D hs h3) hy.2
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (X₁_X₂_comm D hs h3) hy.2
   have ha2 : D.t * a * D.t⁻¹ ∈ D.X₂ := t_mem_X₂ D hs ha
   have hb1 : D.t * b * D.t⁻¹ ∈ D.X₁ := t_mem_X₁ D hb
   have e1 : D.t * y * D.t⁻¹ = (D.t * a * D.t⁻¹) * (D.t * b * D.t⁻¹) := by rw [hab]; group
@@ -293,7 +295,7 @@ theorem w_not_mem_H₀ (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) : 
   intro hw
   have hwH : D.w ∈ D.H := SPLNot1.H₀_le_H D.toSPLNot1 hw
   have hcomm := H₁_H₂_comm D hs h1
-  obtain ⟨a₁, ha₁, a₂, ha₂, hw12⟩ := mem_sup_of_commute hcomm hwH
+  obtain ⟨a₁, ha₁, a₂, ha₂, hw12⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hwH
   have h1K : a₁ ∈ D.K₁ := H₁_le_K₁ D h1 ha₁
   have h2K : a₂ ∈ D.K₂ := H₂_le_K₂ D hs h1 ha₂
   have hK2 : D.w₂ ∈ D.K₂ := w₂_mem_K₂ D hs h1

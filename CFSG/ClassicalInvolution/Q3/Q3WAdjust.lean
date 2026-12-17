@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -208,7 +209,7 @@ theorem exists_adjust3 {θ θ₀ : SL(3, F3) →* X} {V₀ V₁ V₂ : Subgroup 
       refine ⟨blockSL F3 3 2 0 (by omega) (α.symm A), ⟨_, rfl⟩, ?_⟩
       show β (blockSL F3 3 2 0 (by omega) (α.symm A)) = _
       rw [hβ0, MulEquiv.apply_symm_apply]
-  refine ⟨θ₀.comp β.toMonoidHom, ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
+  refine ⟨θ₀.comp β.toMonoidHom, Phan.ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
   · rw [map_comp_mulEquiv, hB12, h1']
   · rw [map_comp_mulEquiv, hβ1, h2]
   · refine MonoidHom.ext fun A => ?_

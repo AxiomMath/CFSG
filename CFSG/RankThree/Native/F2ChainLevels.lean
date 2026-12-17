@@ -51,7 +51,7 @@ theorem bfs_posOK {n root : ℕ} {steps : Array (Array ℕ)} (hr : root < n)
         rw [← hx]
         rw [← hx, beq_iff_eq] at hy
         refine ⟨inv_push hI ha hj (hs j hj) hy, by simp; omega, ?_⟩
-        rw [push_get_lt ha]
+        rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt ha]
       · rename_i hy
         dsimp only [StepP]
         rw [← hx, beq_iff_eq] at hy
@@ -185,12 +185,6 @@ theorem rawSteps_eq {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ} (hs : Sys d 
     rw [stepM, ite_eq_right hjc, rawInvs, getElem!_pos _ _ (by simpa using hk), Array.getElem_map,
       ← getElem!_pos S _ hk, hS _ hk, invCand_permOfMat hs.hd hs.nodup hs.lt (hSI _ hk)]
 
-theorem arr_eq_of_rep' {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hgt : Rep n t g) (hgu : Rep n u g) : t = u := by
-  apply Array.ext (by rw [ht, hu])
-  intro i h1 h2
-  rw [← getElem!_pos t i h1, ← getElem!_pos u i h2, hgt.apply (ht ▸ h1), hgu.apply (ht ▸ h1)]
-
 theorem sigma_idM' {d : ℕ} {V : Array ℕ} (hd : 0 < d) (hV : V.toList.Nodup)
     (hVd : ∀ v ∈ V, v < 2 ^ d) : sigma d V (idM d) = 1 := by
   have h := rep_permOfMat hd hV hVd (inv_idM hd hVd)
@@ -279,13 +273,13 @@ theorem level_agree {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ} (hs : Sys d 
     have r1 : Rep n L.tr[k]! (sigma d V (TM k)) := by
       rw [(hPT k hk).2]
       exact (rep_permOfArr (F.tr_inv k hk')).1
-    exact arr_eq_of_rep' (bfs_tr_size hk') (permOfMat_size _ _) r1
+    exact Monster.B.Mathieu.eq_of_rep_of_size (bfs_tr_size hk') (permOfMat_size _ _) r1
       (rep_permOfMat hd hs.nodup hs.lt (hinv k hk))
   · have hk' : k < L.pts.size := by omega
     have r1 : Rep n L.tr[k]! (sigma d V (TM k)) := by
       rw [(hPT k hk).2]
       exact (rep_permOfArr (F.tr_inv k hk')).1
-    have etr : L.tr[k]! = permOfMat d V (TM k) := arr_eq_of_rep' (bfs_tr_size hk')
+    have etr : L.tr[k]! = permOfMat d V (TM k) := Monster.B.Mathieu.eq_of_rep_of_size (bfs_tr_size hk')
       (permOfMat_size _ _) r1 (rep_permOfMat hd hs.nodup hs.lt (hinv k hk))
     have htrs : k < L.tr.size := by
       by_contra hc'

@@ -109,7 +109,7 @@ theorem inFGroup_quot_of_normal_simple_odd {N : Type} [Group N] [Finite N]
   classical
   obtain ⟨hsimple, hnab, hshape⟩ := hshape
   have hcenter : Subgroup.center ↥L = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hLC : L ⊓ C = ⊥ := by
     rw [hC]
     refine le_bot_iff.mp ?_

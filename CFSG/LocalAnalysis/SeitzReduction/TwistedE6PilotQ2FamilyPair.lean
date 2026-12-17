@@ -6,6 +6,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotAlignCores
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyCover
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -402,19 +403,6 @@ section Pair
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {k K : Type} [Field k] [Field K]
   [Algebra k K]
-
-theorem range_perfect_of_perfect {M H : Type*} [Group M] [Group H] {P : Subgroup M}
-    (hP : ⁅P, P⁆ = P) (s : P →* H) : ⁅s.range, s.range⁆ = s.range := by
-  have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
-
-theorem conj_inv_comp_conj {M : Type*} [Group M] (g : M) :
-    (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id M := by
-  refine MonoidHom.ext fun x => ?_
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
 
 theorem pair_image_facts [Finite K] [CharP K 2] (hk : Nat.card k = 2)
     (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ 1)

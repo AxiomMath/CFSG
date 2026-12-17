@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U4ParSp
 public import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Rk2B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,24 +14,6 @@ open Matrix CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.Open hiding StatedSL StatedSp StatedProj
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.BorelTits
-
-theorem map_inf_centralizer_singleton {A B : Type*} [Group A] [Group B] {φ : A →* B}
-    (hφ : Function.Injective φ) (X : Subgroup A) (a : A) :
-    (X ⊓ Subgroup.centralizer ({a} : Set A)).map φ =
-      X.map φ ⊓ Subgroup.centralizer ({φ a} : Set B) := by
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hx, hc⟩, rfl⟩
-    refine ⟨⟨x, hx, rfl⟩, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz, ← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hc a (Set.mem_singleton a)]
-  · rintro ⟨⟨x, hx, rfl⟩, hc⟩
-    refine ⟨x, ⟨hx, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩, rfl⟩
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]
-    apply hφ
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp hc (φ a) (Set.mem_singleton _)
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
@@ -102,7 +86,7 @@ theorem ext_facts (hm : 2 ≤ m) {Ŷ : Type} [Group Ŷ] [Finite Ŷ] {ψ : hypSU 
   have hU2 : IsPGroup 2 (hypUnitriangular h 2 0) := (isSylowTwoOf_hypUnitriangular h).2.1
   have hy2' : y₀ ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, hy2]
   have hS₀2 : IsPGroup 2 S₀ :=
-    IsPGroup.to_sup_of_normal_left' (hU2.map ψ) (isPGroup_zpowers_of_pow hy2') hyU
+    IsPGroup.to_sup_of_normal_left' (hU2.map ψ) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy2') hyU
   have hzinf : Subgroup.zpowers y₀ ⊓ U₀ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -122,7 +106,7 @@ theorem ext_facts (hm : 2 ≤ m) {Ŷ : Type} [Group Ŷ] [Finite Ŷ] {ψ : hypSU 
       rw [e] at hz2
       exact hy₀ ((Subgroup.map_le_range ψ _) hz2)
   have hcardS₀ : Nat.card S₀ = Nat.card U₀ * 2 := by
-    have hprod := Sec526.card_sup_mul_card_inf_of_normalizes hyU
+    have hprod := L32A.TJ1.card_sup_mul_card_inf hyU
     rw [hzinf, Subgroup.card_bot, mul_one, sup_comm, Nat.card_zpowers,
       orderOf_eq_prime (by rw [pow_two, hy2])
         (fun e => hy₀ (by rw [e]; exact ψ.range.one_mem))] at hprod
@@ -217,7 +201,7 @@ theorem ext_facts (hm : 2 ≤ m) {Ŷ : Type} [Group Ŷ] [Finite Ŷ] {ψ : hypSU 
     have hW : perfectCore M₂ ⊓ Subgroup.centralizer ({t} : Set Ŷ) =
         (perfectCore (parP h) ⊓ frobFix h).map ((MulAut.conj c).toMonoidHom.comp ψ) := by
       rw [← Subgroup.map_map, ← map_inf_centralizer h hact hψ, ← hc₂,
-        map_inf_centralizer_singleton hinj, ← B3.cj, hcP]
+        map_inf_centralizer_singleton_of_injective hinj, ← B3.cj, hcP]
       rfl
     exact (MulEquiv.subgroupCongr hW).trans
       (((perfectCore (parP h) ⊓ frobFix h).equivMapOfInjective _ (hinj.comp hψ)).symm.trans e)

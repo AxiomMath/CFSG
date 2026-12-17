@@ -53,6 +53,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Shared.LocalAnalysis.GLTheoremA.PComp_2
 
 public section
 
@@ -63,37 +64,9 @@ open CFSG.SeitzReduction.F4Pilot (OddSchurTrivial oddSchurTrivial_statedSp)
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
 
-omit [Finite Ω] in
-private theorem three_dvd_card_of_sp6 (hJ : catalogIs (PSimple 3 K) S9.isSp6two) :
-    3 ∣ Nat.card ↥K := by
-  obtain ⟨e⟩ := CatB.bridge_sp6two hJ
-  have hc : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
-      show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by norm_num),
-      Finset.prod_pair (by norm_num)]
-    norm_num
-  have h3 : 3 ∣ Nat.card (PSimple 3 K) := by
-    rw [(Nat.card_congr e.toEquiv).trans hc]
-    norm_num
-  exact h3.trans ((Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _))
-
 private theorem card_lt_of_sp6 (h : QSNL 3 S B T x D K)
     (hJ : catalogIs (PSimple 3 K) S9.isSp6two) : Nat.card B < 27 * Nat.card D :=
   lt_of_not_ge fun h27 => false_of_sp6_big (h.nlAct (three_dvd_card_of_sp6 hJ)) h.cfg.elem hJ h27
-
-private theorem center_pQuot_eq_bot_of_oddSchur {X J : Subgroup Ω} (hJ : GLAPComponent 3 X J)
-    (hS : OddSchurTrivial (PSimple 3 J)) : Subgroup.center (PQuot 3 J) = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
-  have hodd : Odd (Nat.card ↥(QuotientGroup.mk' (Subgroup.center (PQuot 3 J))).ker) := by
-    rw [QuotientGroup.ker_mk']
-    obtain ⟨k, hk⟩ := (I2611.isPGroup_center_pQuot' Nat.prime_three J).exists_card_eq
-    rw [hk]
-    exact Odd.pow (by decide)
-  have hinj := hS (PQuot 3 J) ⟨hq.1⟩ (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    (QuotientGroup.ker_mk' _).le hodd
-  rw [← QuotientGroup.ker_mk' (Subgroup.center (PQuot 3 J))]
-  exact (MonoidHom.ker_eq_bot_iff _).2 hinj
 
 theorem QSNL.card_eq_nine_mul_of_sp6 (h : QSNL 3 S B T x D K)
     (hJ : catalogIs (PSimple 3 K) S9.isSp6two) : Nat.card B = 9 * Nat.card D := by

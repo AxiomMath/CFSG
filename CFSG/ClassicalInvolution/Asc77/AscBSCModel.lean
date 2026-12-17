@@ -9,12 +9,9 @@ import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralMain
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Generic.InductionMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.RouteD.MultiStarStd
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -44,6 +41,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -68,13 +68,6 @@ local notation "𝕂" => ModelK p t n e
 
 @[expose] def IsInvIn {X : Type*} [Group X] (R : Subgroup X) (x : X) : Prop :=
   x ∈ R ∧ x * x = 1 ∧ x ≠ 1
-
-theorem odd_card_gf (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) : Odd (Nat.card (GaloisField p e)) := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p e he]
-  exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
 
 theorem fund_equiv_sl2 (hp2 : p ≠ 2) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n p e)
     (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) {R : Subgroup 𝕂}
@@ -188,7 +181,7 @@ theorem exists_commuting_pair_ne (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (hfund : IsF
     have h := hall (conjSub y R₀) (hconn R₀ hR₀ _ hgR) hr₀ hinv'
     have e : r₀ * (y * r₀ * y⁻¹)⁻¹ = r₀ * y * r₀⁻¹ * y⁻¹ := by group
     rwa [e] at h
-  have hz : r₀ ∈ Subgroup.center 𝕂 := ModelFacts.mem_center_of_commutators_mem_center hK hcent
+  have hz : r₀ ∈ Subgroup.center 𝕂 := ComponentClassification.RankTwoOddLie.mem_center_of_commutator_mem_center hK hcent
   exact hr₀.2.2 (eq_one_of_mem_center hfund hadm hnA1 hR₀ hr₀.1 hz)
 
 end Involution

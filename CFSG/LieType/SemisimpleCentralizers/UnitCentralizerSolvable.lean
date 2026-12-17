@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsSU
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
 public import CFSG.GroupTheory.QuasisimplePSolvable
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,7 +38,7 @@ theorem isSolvable_unitary_centralizer_of_hasNormalPComplement_field
     intro K hK
     have hKq : CFSG.IsQuasisimple K :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native K).mp hK.2.2
-    have hKperf : ⁅K, K⁆ = K := LayerFacts.ggCommutator_eq_of_isQuasisimple hKq
+    have hKperf : ⁅K, K⁆ = K := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKq
     have hKleD : K ≤ ⁅H, H⁆ := by
       rw [← hKperf]
       exact Subgroup.commutator_mono hK.1 hK.1
@@ -45,7 +46,7 @@ theorem isSolvable_unitary_centralizer_of_hasNormalPComplement_field
       CFSG.hasNormalPComplement_of_le p hKleD hNPC'
     have hpK : p ∣ Nat.card K :=
       LayerPDiv.dvd_card_of_isComponentOf_su_family_field h hF hn hker hp hp2 hpq hE hdiag hK
-    have : Group.IsPerfect ↥K := LayerFacts.ggIsPerfect_of_commutator_eq hKperf
+    have : Group.IsPerfect ↥K := isPerfect_of_comm_eq hKperf
     have : Fact p.Prime := ⟨hp⟩
     exact (hp.coprime_iff_not_dvd).mp
       (CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.coprime_card_of_perfect hNPCK) hpK

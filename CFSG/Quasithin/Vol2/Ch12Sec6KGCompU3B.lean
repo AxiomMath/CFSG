@@ -151,14 +151,14 @@ theorem exists_eichler (hp2 : p ≠ 2) {T T' : Matrix (HypIndex 1 1) (HypIndex 1
     have := h.prime.two_le
     omega
   set f : Module.End K (HypIndex 1 1 → K) := Matrix.toLin' T with hf
-  have hfT : ∀ v, f v = T *ᵥ v := fun v => Matrix.toLin'_apply T v
+  have hfT : ∀ v, f v = T *ᵥ v := fun v => Matrix.mulVecLin_apply T v
   have hinv : Function.Involutive f := fun v => by rw [hfT, hfT, mulVec_mulVec, hT2, one_mulVec]
   have hdim : Module.finrank K (HypIndex 1 1 → K) = 3 := by
     rw [Module.finrank_fintype_fun_eq_card, card_hypIndex]
-  have hdetf : LinearMap.det f = 1 := by rw [hf, LinearMap.det_toLin', hdet]
+  have hdetf : LinearMap.det f = 1 := by rw [hf, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   have hne : f ≠ LinearMap.id := fun h1 => hT1 (by
     have := congrArg LinearMap.toMatrix' h1
-    rwa [hf, LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_id] at this)
+    rwa [hf, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, LinearMap.toMatrix'_id] at this)
   obtain ⟨hm, hpl⟩ :=
     CFSG.Wreathed.OddLinearThreeCentralizerCore.involution_finrank_three h2 f hinv hdim hdetf hne
   set Vm := CFSG.Wreathed.OddLinearThreeCentralizerCore.minusSpace f with hVm

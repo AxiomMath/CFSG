@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2PositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem InvPlacement.exists_sylow_le_centralizer_elt [Finite K] [CharP K 2] (hn 
     ∃ U : Sylow 2 (LinearFlag.projectiveSL n K),
       (U : Subgroup (LinearFlag.projectiveSL n K)) ≤ Subgroup.centralizer {P.elt K} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨σ, hσf, hσl⟩ := exists_perm_apply_eq_apply_eq (firstIdx_ne_lastIdx hn) (P.u_ne_w 0 0)
+  obtain ⟨σ, hσf, hσl⟩ := exists_perm_pair (firstIdx_ne_lastIdx hn) (P.u_ne_w 0 0)
   set ρ : SpecialLinearGroup (Fin n) K ≃* SpecialLinearGroup (Fin n) K :=
     reindexSpecialLinear σ with hρ
   set β := descendAut n K ρ with hβ
@@ -138,7 +140,7 @@ theorem isInvolutionClass_one_conj_of_conj_eq_mul_two (hset : StandardSetting G 
       ⟨e y, Subgroup.mem_centralizer_singleton_iff.2 rfl, hφy⟩
     rw [hΛ] at h1
     exact (hΛle h1).1
-  have hgy : g * y * g⁻¹ ∈ L := SeitzQ2.mem_conjugate_iff_conj_mem.1 hyLg
+  have hgy : g * y * g⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hyLg
   refine ⟨hgy, ?_⟩
   obtain ⟨P, c, hc⟩ := exists_conj_eq_elt_of_isInvolutionClass_one hy
   obtain ⟨U, hU⟩ := P.exists_sylow_le_centralizer_elt (K := K) (by omega)

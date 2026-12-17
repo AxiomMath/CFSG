@@ -17,6 +17,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Shared.Quasithin.Recognition.CertF8
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -96,15 +98,11 @@ theorem actB : ∀ i : Fin 9, ∃ c : GF8, c • ((mB : Matrix (Fin 2) (Fin 2) G
     PSL2.vecP enum (pb i) := by
   decide +kernel
 
-theorem card_GF8 : Nat.card GF8 = 2 ^ 3 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem card_psl_GF8 : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) GF8) = 504 := by
   have e := CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv
     (CFSG.ClassicalModels.finiteFieldEquivGaloisField GF8 2 3 (by norm_num) card_GF8) (Fin 2)
   rw [Nat.card_congr e.toEquiv]
-  have h := CFSG.Walter.psl2_even_card (f := 3) (by norm_num)
+  have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num)
   norm_num at h
   exact h
 

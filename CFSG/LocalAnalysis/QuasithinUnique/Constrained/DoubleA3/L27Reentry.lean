@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.GammaLemma
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.SetupAt
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraConfining
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -295,7 +299,7 @@ theorem A3A3.not_Ls_le_M (h : A3A3 T M H S L s) : ¬ conjR L s ≤ M := by
   apply h.cs.not_le
   have h1 : conjSubgroup (conjSubgroup L s) s⁻¹ ≤ conjSubgroup M s⁻¹ :=
     C5.conjSubgroup_mono hle s⁻¹
-  have e : conjSubgroup (conjSubgroup L s) s⁻¹ = L := C5.conjSubgroup_conjSubgroup_inv L s
+  have e : conjSubgroup (conjSubgroup L s) s⁻¹ = L := E3.conjSubgroup_conj_inv L s
   have hsM : s ∈ Subgroup.normalizer (M : Set G) :=
     Subgroup.le_normalizer (h.cs.setting.le (h.cs.le_T h.s_mem))
   rw [e, C5.conjSubgroup_eq_self (inv_mem hsM)] at h1
@@ -349,10 +353,10 @@ theorem false_of_ne_normT
   have hct : CharTwo (Ggrp F) :=
     charTwo_normalizer_of_inf_center hcs.setting.qtke.2.1 hcs.setting.sylow hW2 hWZ
   have hWcore : Wgrp F ≤ pCoreOf 2 (Ggrp F) :=
-    le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hW2
+    GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hW2
   have hpc : pCoreOf 2 (Ggrp F) ≠ ⊥ := fun hb => hWne (le_bot_iff.mp (hb ▸ hWcore))
   have hRX : baum S ≤ Ggrp F := fun b hb =>
-    mem_normalizer_sup_of (m.B_le_normalizer_Y C F.hv F.hπ hb) (C.S_le_normalizer_Q hb.1)
+    mem_normalizer_sup_of_mem (m.B_le_normalizer_Y C F.hv F.hπ hb) (C.S_le_normalizer_Q hb.1)
   have hbJ : baum S = thompsonJ S := (m.J_eq_B C).symm
   have hRS : baum S ≤ S := inf_le_left
   have hSidx : (baum S).relIndex S = 2 := by
@@ -397,8 +401,8 @@ theorem false_of_ne_normT
   have hmax := isMaxElemAbelian_pCoreOf hcs' hcase
   have hWP : Wgrp F ≤ P :=
     (le_inf hWT Subgroup.le_normalizer : Wgrp F ≤ T ⊓ Ggrp F).trans hcs'.sylow.le
-  have hWcoreP : Wgrp F ≤ pCoreOf 2 P := le_pCoreOf_of_normalizes hWP hPX hW2
-  have hWe : IsElemAbelian 2 (Wgrp F) := B2F.isElemAbelian_mono hWcoreP hmax.2.1
+  have hWcoreP : Wgrp F ≤ pCoreOf 2 P := GroupTheory.le_pCoreOf_of_le_normalizer' hWP hPX hW2
+  have hWe : IsElemAbelian 2 (Wgrp F) := Fan86.Sigma3.elem_mono hWcoreP hmax.2.1
   have hQmax := m.Q_isMax C
   have h1 := hQmax.2.2 (Wgrp F) hWS hWe
   have h2 : Nat.card ↥(pCoreOf 2 H) < Nat.card ↥(Wgrp F) := card_Q_lt_W m F

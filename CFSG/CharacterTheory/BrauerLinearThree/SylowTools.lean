@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalTools
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.BrauerLinearThree
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_or_le_of_forall_mem_or {H A B : Subgroup G} (h : ∀ x ∈ H, x ∈ A ∨ x ∈ B) :
-    H ≤ A ∨ H ≤ B := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hA, hB⟩ := hcon
-  obtain ⟨a, haH, haA⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  obtain ⟨b, hbH, hbB⟩ := IsConcreteLE.not_le_iff_exists.mp hB
-  have haB : a ∈ B := (h a haH).resolve_left haA
-  have hbA : b ∈ A := (h b hbH).resolve_right hbB
-  rcases h (a * b) (H.mul_mem haH hbH) with hab | hab
-  · exact haA (by simpa using A.mul_mem hab (A.inv_mem hbA))
-  · exact hbB (by simpa using B.mul_mem (B.inv_mem haB) hab)
 
 theorem exists_pow_ne_one_pow_eq_one {p : ℕ} {g : G} (hg : g ≠ 1) {k : ℕ}
     (hk : g ^ (p ^ k) = 1) : ∃ j, g ^ (p ^ j) ≠ 1 ∧ (g ^ (p ^ j)) ^ p = 1 := by
@@ -149,7 +137,7 @@ theorem commutatorElement_mem_of_fixed_le {M N : Subgroup G} [Finite M] (hM : Od
         exact this.symm
       have hn1 : (n : G) = 1 := by
         have hodd := odd_orderOf_of_mem (H := M) hM n.2
-        exact eq_one_of_sq_eq_one_of_odd hodd (by rw [sq]; exact hn2)
+        exact Wreathed.ComponentCoverConfinement.eq_one_of_sq_eq_one_of_odd hodd (by rw [sq]; exact hn2)
       have hxt : t * (x : G) = x * t := by
         have : (x : G) = t * x * t⁻¹ := by
           have h' := hx
@@ -200,7 +188,7 @@ theorem exists_card_dvd_of_isolated [Finite G] (E : Subgroup G) {t : G} (htE : t
       calc t' * n * t' = n⁻¹ * ((n * t') * (n * t')) := by group
         _ = n⁻¹ := by rw [hsq, mul_one]
     have hodd : Odd (orderOf n) := odd_orderOf_of_mem (H := N) hNodd hnN
-    obtain ⟨k, hk⟩ := exists_pow_eq_of_odd_orderOf hodd
+    obtain ⟨k, hk⟩ := exists_pow_sq_eq hodd
     set m : E := n ^ k with hm_def
     have hmN : m ∈ N := N.pow_mem hnN k
     have hm2 : m * m = n := by

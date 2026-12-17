@@ -14,25 +14,8 @@ open CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
 
-theorem gen_mem_commV {H : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ H) (v : V) :
-    x v * v⁻¹ ∈ commV H :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
-theorem commV_le_of_le {A B : Subgroup (MulAut V)} (h : A ≤ B) : commV A ≤ commV B :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, e⟩ => ⟨x, h hx, v, e⟩
-
-theorem apply_mem_commV {H : Subgroup (MulAut V)} {y : MulAut V}
-    (hy : y ∈ Subgroup.normalizer (H : Set (MulAut V))) {v : V} (hv : v ∈ commV H) :
-    y v ∈ commV H :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hy hv
-
-theorem apply_mem_fixV {H : Subgroup (MulAut V)} {y : MulAut V}
-    (hy : y ∈ Subgroup.normalizer (H : Set (MulAut V))) {v : V} (hv : v ∈ fixV H) :
-    y v ∈ fixV H :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hy hv
-
 theorem commV_sup (A B : Subgroup (MulAut V)) : commV (A ⊔ B) = commV A ⊔ commV B := by
-  refine le_antisymm ?_ (sup_le (commV_le_of_le le_sup_left) (commV_le_of_le le_sup_right))
+  refine le_antisymm ?_ (sup_le (GroupTheory.commV_mono_g7m le_sup_left) (GroupTheory.commV_mono_g7m le_sup_right))
   have key : ∀ x ∈ A ⊔ B, ∀ v : V, x v * v⁻¹ ∈ commV A ⊔ commV B := by
     intro x hx
     rw [Subgroup.sup_eq_closure] at hx

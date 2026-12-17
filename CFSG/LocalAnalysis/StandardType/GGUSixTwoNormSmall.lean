@@ -190,7 +190,7 @@ theorem ggStdSubTwoTorusNormSmallR_sixTwo
   set Ab := A.map (qAutHom L') with hAbdef
   obtain ⟨φ, hM, hdiag⟩ := exists_diagModel_frame_odd hK hψbs hkerb hperfb hoddb hAb hAIb
     (by rw [hcardAb]; simpa using h3) (normTwoR_down hψbmk hα)
-  have hc := qAutHom_compat a
+  have hc := qAutHom_mk a
   have hZR : Subgroup.center (UnitaryR K 1 6) = ⊥ := six_center_eq_bot hK
   have hAp : ∀ g ∈ Ab, g ^ 3 = 1 := hAb.2
   obtain ⟨U₀, hU1, hU2, hAU⟩ := normTwoR_down hψbmk hα

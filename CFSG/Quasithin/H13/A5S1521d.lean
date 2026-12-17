@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A5S1521c
 public import CFSG.Quasithin.H13.A5Facts1321b
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.Quasithin.H13.A5S1520b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -261,15 +263,6 @@ namespace HypL1
 variable {P : Hyp1321 Y W} (Q : HypL1 P)
 
 
-theorem eq_of_ne_one_of_card_two {M : Type*} [Group M] (h : Nat.card M = 2) {a c : M}
-    (ha : a ≠ 1) (hc : c ≠ 1) : a = c := by
-  have hidx : (⊥ : Subgroup M).index = 2 := by rw [Subgroup.index_bot, h]
-  have h1 := (Subgroup.mul_mem_iff_of_index_two hidx (a := a) (b := c⁻¹)).mpr
-    (iff_of_false (by rw [Subgroup.mem_bot]; exact ha)
-      (by rw [Subgroup.mem_bot, inv_eq_one]; exact hc))
-  rw [Subgroup.mem_bot, mul_inv_eq_one] at h1
-  exact h1
-
 theorem fix_D_of_two (hW : ∀ w : W, w ^ 2 = 1) {l : Y} (hl : l ∈ Q.L) {m : ℕ} (hm : Odd m)
     (hlm : l ^ m = 1) {J : Subgroup W}
     (hJL : ∀ l ∈ Q.L, ∀ d ∈ J, P.ρ l d ∈ J) (hJ2 : Nat.card J = 2)
@@ -286,7 +279,7 @@ theorem fix_D_of_two (hW : ∀ w : W, w ^ 2 = 1) {l : Y} (hl : l ∈ Q.L) {m : �
         simp only [Subgroup.coe_one] at this
         exact (map_eq_one_iff _ (P.ρ l).injective).mp this
       have h2 : (⟨j, hj⟩ : ↥J) ≠ 1 := fun h => hj1 (congrArg Subtype.val h)
-      exact congrArg Subtype.val (eq_of_ne_one_of_card_two hJ2 h1 h2)
+      exact congrArg Subtype.val (ComponentClassification.HarrisLit.L35.eq_of_card_eq_two hJ2 h1 h2)
   have hinvJ : ∀ d ∈ P.D, P.ρ l d ∈ J → d ∈ J := by
     intro d hd hld
     have hlinv : l ^ (m - 1) ∈ Q.L := Subgroup.pow_mem _ hl _
@@ -375,7 +368,7 @@ theorem card_D [Finite W] : Nat.card P.D = 4 := by
       have := congrArg Subtype.val h
       simp only [Subgroup.coe_one] at this
       exact Subtype.ext ((map_eq_one_iff _ (P.ρ l).injective).mp this)
-    exact congrArg Subtype.val (eq_of_ne_one_of_card_two h2 hld1 hd1)
+    exact congrArg Subtype.val (ComponentClassification.HarrisLit.L35.eq_of_card_eq_two h2 hld1 hd1)
   · rfl
 
 
@@ -435,7 +428,7 @@ theorem le_K [Finite Y] (hZ : Subgroup.center ↥P.K = ⊥)
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
           exact ((show Commute z x0 from hzc x0 hx0K).zpow_zpow i j).eq
-        obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hcomm h
+        obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm h
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         have hbK : b ∈ P.K := Subgroup.zpowers_le.mpr hx0K hb
         have hzi : z ^ i ∈ P.K := by

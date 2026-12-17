@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q2215
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Ex
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerOdd
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22OddC
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +56,7 @@ theorem layer1_ex (hEx : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.ExactMember
   have hcls : ∀ M ∈ Ω, ∃ z', Q3T8.Generic.IsClassicalMember M z' := hΩ.classical
   set u : G := u₁ * u₂ with hu
   have hu2 : u * u = 1 := hs.sq_12
-  have hc2 : IsPGroup 2 (Subgroup.zpowers u) := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one
+  have hc2 : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq
       hu2
   have hu1 : u ≠ 1 :=
     (Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hK hK' hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
@@ -138,9 +140,9 @@ theorem layer1_ex (hEx : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.ExactMember
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) :=
       Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u hF.hy
   have hJc : conjSub y K₃ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₃c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₃c
   have hJ'c : conjSub y K₄ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₄c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₄c
   have hJΩ : conjSub y K₃ ∈ Ω := hΩ.conjInvariant y K₃ hK₃Ω
   have hJ'Ω : conjSub y K₄ ∈ Ω := hΩ.conjInvariant y K₄ hK₄Ω
   have hK₃Φ : K₃ ∈ Q3T8.Asc77.ExactLayer.exactFamily Ω u :=
@@ -259,7 +261,7 @@ theorem layer2_ex (hPsu : Fact
   have hbb1 : b * b' ≠ 1 :=
     (Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hK₃Ω hK₄Ω h43.symm hzK₃ hbK₃ hb'K₄ hF.hb'4).1
   have hc2' : IsPGroup 2 (Subgroup.zpowers (b * b')) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hbb2
+      isPGroup_two_zpowers_of_sq hbb2
   
   have hKV : K ∈ twinSet Ω K := mem_twinSet_self hKΩ hz
   have cKK' : Commutes K K' := Q3T8.Asc77.C22P.commutes_of_twins hs.stand hz hKV hs.hK' hs.hne.symm
@@ -284,9 +286,9 @@ theorem layer2_ex (hPsu : Fact
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) :=
       Q3T8.Asc77.ExactLayer.exactLayer_le_centralizer Ω u hF.hy
   have hJc : conjSub y K₃ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₃c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₃c
   have hJ'c : conjSub y K₄ ≤ Subgroup.centralizer ({u} : Set G) :=
-    C22P.conjSub_le_centralizer_of_mem hyc hK₄c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₄c
   have hJΩ : conjSub y K₃ ∈ Ω := hΩ.conjInvariant y K₃ hK₃Ω
   have hJ'Ω : conjSub y K₄ ∈ Ω := hΩ.conjInvariant y K₄ hK₄Ω
   have htJ : IsUniqueInvolution (conjSub y K₃) (b * b' * u) := hF.hyz ▸ hzK₃.conj y
@@ -324,14 +326,14 @@ theorem layer2_ex (hPsu : Fact
   
   obtain ⟨R₁, R₂, R₃, hR₁, hR₂, -, hu₁R, hu₂R, -, c12, c13, c23⟩ :=
       Q3T8.Asc77.T7J.exists_sylow_triple hs
-  have hu₁Ω : u₁ * u₁ = z := sq_eq_involution_of_orderOf_four hz hs.hu₁.1 hs.hu₁.2
-  have hu₂Ω : u₂ * u₂ = z := sq_eq_involution_of_orderOf_four hzK' hs.hu₂.1 hs.hu₂.2
+  have hu₁Ω : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hs.hu₁.1 hs.hu₁.2
+  have hu₂Ω : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hs.hu₂.1 hs.hu₂.2
   
   have hBelow : Q3T8.Generic.CITBelowU (Nat.card G) := hs.stand.below
   have hMz : Q3T8.Generic.IsClassicalMember K₃ z := Q3T8.Asc77.isClassicalMember_of_twin hΩ hK₃Ω
       hzK₃
   have hnc : ¬ ({b * b'} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hbb1
+    not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hbb1
   have hKt : K ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (b * b') := ⟨hKΩ,
       mem_trivialOnQuot_of_le_centralizer hKc'⟩
   have hK't : K' ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (b * b') := ⟨hK'Ω,

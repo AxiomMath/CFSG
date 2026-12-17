@@ -3,6 +3,9 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.PsiV
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,8 +17,6 @@ namespace CFSG.Monster.B.TwoA
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem xhat_pow_val_zero : xhat ^ (0 : ZMod 2).val = 1 := pow_zero _
 
@@ -512,7 +513,7 @@ theorem KU_eq_closure
     (htr : ∀ y ∈ U, y ≠ 0 → ∃ k ∈ wSetStab U, wAct v0 k wFr = y) :
     KU U = Subgroup.closure (insert tauhat (HU U : Set Dfull)) := by
   refine le_antisymm (fun g hg => ?_) (closure_le_KU htau)
-  have hgx : g * xhat * g⁻¹ ∈ EU U := conj_mem_of_normalizer hg xhat_mem_EU
+  have hgx : g * xhat * g⁻¹ ∈ EU U := conj_mem_of_norm hg xhat_mem_EU
   have hgx1 : g * xhat * g⁻¹ ≠ 1 := fun h => xhat_ne_one (by
     have := congrArg (fun d => g⁻¹ * d * g) h
     simpa [mul_assoc] using this)

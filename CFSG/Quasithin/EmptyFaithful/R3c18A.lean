@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A318PL3Core
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -125,7 +126,7 @@ theorem pframe_core {p : ℕ} [hp : Fact p.Prime]
   intro x ⟨k, hk⟩
   by_contra hxS
   set θ : X →* MulAut ↥S := MulAut.conjNormal with hθ
-  have hinj : Function.Injective θ := conjNormal_injective hC
+  have hinj : Function.Injective θ := conjNormal_injective_of_cent_trivial hC
   have hmapθ : S.map θ = inner ↥S := map_conjNormal_eq_inner
   have hN : (inner ↥S : Subgroup (MulAut ↥S)).Normal := inferInstance
   obtain ⟨y, hyS, hyp, j, hj⟩ := exists_pow_not_mem_pow_mem hp.out hxS hk

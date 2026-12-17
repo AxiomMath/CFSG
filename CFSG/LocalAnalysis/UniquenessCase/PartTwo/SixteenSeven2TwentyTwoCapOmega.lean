@@ -5,6 +5,9 @@ public import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,7 +105,7 @@ theorem s16c167_transv_unique_omega {W : Type} [CommGroup W] [Finite W] (hW : �
         exact (H.subgroupOf E).mul_mem ha hb
       smul_mem' := by
         intro m v hv
-        rcases CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one m with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one m with rfl | rfl
         · show Φ.symm (Multiplicative.ofAdd ((0 : ZMod 2) • v)) ∈ (H.subgroupOf E : Subgroup ↥E)
           rw [zero_smul]
           simp
@@ -331,7 +334,7 @@ theorem s16c167_transv_unique_omega {W : Type} [CommGroup W] [Finite W] (hW : �
         have hne : Module.finrank (ZMod 2) ↥(fixSpace xV) ≠ 6 := by
           have hlt := Submodule.finrank_lt (s := fixSpace xV) (by
             intro htop
-            exact hxVne (CFSG.LargeExtraspecial.OrthoF2.eq_one_of_forall_apply_eq
+            exact hxVne (eq_one_of_forall_apply_eq
               fun v => mem_fixSpace.mp (htop ▸ Submodule.mem_top)))
           rw [hV0fin] at hlt
           omega
@@ -347,7 +350,7 @@ theorem s16c167_transv_unique_omega {W : Type} [CommGroup W] [Finite W] (hW : �
         have hne : Module.finrank (ZMod 2) ↥(fixSpace yV) ≠ 6 := by
           have hlt := Submodule.finrank_lt (s := fixSpace yV) (by
             intro htop
-            exact hyVne (CFSG.LargeExtraspecial.OrthoF2.eq_one_of_forall_apply_eq
+            exact hyVne (eq_one_of_forall_apply_eq
               fun v => mem_fixSpace.mp (htop ▸ Submodule.mem_top)))
           rw [hV0fin] at hlt
           omega
@@ -374,7 +377,7 @@ theorem s16c167_transv_unique_omega {W : Type} [CommGroup W] [Finite W] (hW : �
         rw [hspanEq]
         exact Submodule.mem_span_singleton_self d
       have hcd : c = d := by
-        rcases CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mp hdc with h0 | hcd
+        rcases mem_span_singleton_iff.mp hdc with h0 | hcd
         · exact absurd h0 hd0
         · exact hcd.symm
       have hxyV : xV = yV := by

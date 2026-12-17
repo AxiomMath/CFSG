@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,20 +14,6 @@ open MulAction
 section Over
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
-
-theorem card_le_factorial_index [Finite G] [IsSimpleGroup G] (M : Subgroup G) (hM : M ≠ ⊤) :
-    Nat.card G ≤ M.index.factorial := by
-  let ρ := MulAction.toPermHom G (G ⧸ M)
-  have hcore : M.normalCore = ⊥ := by
-    have : M.normalCore.Normal := M.normalCore_normal
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M.normalCore with h | h
-    · exact h
-    · exact absurd (top_unique (h ▸ M.normalCore_le)) hM
-  have hker : ρ.ker = ⊥ := by
-    rw [← Subgroup.normalCore_eq_ker]
-    exact hcore
-  have hcard := Nat.card_le_card_of_injective ρ ((MonoidHom.ker_eq_bot_iff ρ).mp hker)
-  rwa [Nat.card_perm, ← Subgroup.index_eq_card] at hcard
 
 theorem eq_top_of_transitive [Finite G] [IsSimpleGroup G] {ω₀ : Ω} {P M : Subgroup G}
     (htr : ∀ ω, ∃ g : G, g • ω₀ = ω) (hSc : Nat.card (stabilizer G ω₀) = 1944)
@@ -67,7 +54,7 @@ theorem eq_top_of_transitive [Finite G] [IsSimpleGroup G] {ω₀ : Ω} {P M : Su
   by_cases hMtop : M = ⊤
   · exact hMtop
   · exfalso
-    have := card_le_factorial_index M hMtop
+    have := card_le_factorial_index_of_simple M hMtop
     have h8 : M.index.factorial ≤ (8 : ℕ).factorial := Nat.factorial_le hle8
     have h40 : (8 : ℕ).factorial = 40320 := by decide
     omega
@@ -122,7 +109,7 @@ theorem le_normalizer_or_eq_top [Finite G] [IsSimpleGroup G] {ω₀ : Ω} {P S�
   by_cases h : K ≤ Subgroup.normalizer (P : Set G)
   · exact Or.inl h
   · right
-    obtain ⟨y, hyK, hyN⟩ := IsConcreteLE.not_le_iff_exists.1 h
+    obtain ⟨y, hyK, hyN⟩ := not_le_iff_exists_mem_notMem.1 h
     have hy : y ∉ stabilizer G ω₀ := fun hy => hyN (hSN hy)
     have := sup_conj_eq_top htr hSc hP hPS hSN hS₀ hcov hroots hbig hy
     rw [eq_top_iff, ← this]

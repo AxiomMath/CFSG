@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -71,12 +70,10 @@ import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B3Facts
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B69Core
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
 import CFSG.Quasithin.Background.E2TwoProofDefs
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
 import CFSG.Quasithin.Background.F7TwoDefs
@@ -95,7 +92,6 @@ import CFSG.Quasithin.Background.SmithB45SL3Outer
 import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S152N11
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.Vol2.Ch10SecA1011B
@@ -118,9 +114,8 @@ import CFSG.Timmesfeld.Bridge.RootSetsSolv
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix5
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -188,7 +183,7 @@ theorem false_of_simple_normal_orthogonalPlus_two
     rw [← h3]
     exact h2
   obtain ⟨x, y, hxy⟩ : ∃ x y : Matrix.SpecialLinearGroup (Fin 2) F, x * y ≠ y * x :=
-    CFSG.Quasithin.F7Two.sl2_nonabelian
+    exists_noncommuting_sl2
   have hsNP : IsSimpleGroup NP := by
     have eN : ↥N ≃* ↥NP := (Subgroup.subgroupOfEquivOfLe hNP).symm.trans
       ((N.subgroupOf (plusN (F := F))).equivMapOfInjective e.symm.toMonoidHom e.symm.injective)

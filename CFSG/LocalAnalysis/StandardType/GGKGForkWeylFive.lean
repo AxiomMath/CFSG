@@ -19,41 +19,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Curtis.UnitaryLevi (Smat wordW)
 open scoped Matrix
 
-private theorem ggKGW5_weylMat_apply {τ : Tag} (v : WeylGroup τ) (i j : Fin τ.rank) :
-    weylMat v i j = (v • (Pi.single j 1 : Fin τ.rank → ℤ)) i := rfl
-
-private theorem ggKGW5_weylMat_mul {τ : Tag} (v w : WeylGroup τ) :
-    weylMat (v * w) = weylMat v * weylMat w := by
-  ext i j
-  rw [ggKGW5_weylMat_apply, mul_smul, ← weylMat_mulVec w, ← weylMat_mulVec v,
-    Matrix.mulVec_mulVec, Matrix.mulVec_single_one]
-  rfl
-
-private theorem ggKGW5_weylMat_one {τ : Tag} : weylMat (1 : WeylGroup τ) = 1 := by
-  ext i j
-  rw [ggKGW5_weylMat_apply, one_smul, Matrix.one_apply, Pi.single_apply]
-
-private theorem ggKGW5_weylMat_injective {τ : Tag} :
-    Function.Injective (weylMat (τ := τ)) := by
-  intro v w h
-  refine ext_single fun i => ?_
-  rw [← weylMat_mulVec v, ← weylMat_mulVec w, h]
-
-private theorem ggKGW5_Atw_one {τ : Tag} : Atw (1 : WeylGroup τ) = 1 := by
-  rw [Atw, inv_one, ggKGW5_weylMat_one, Matrix.transpose_one]
-
-private theorem ggKGW5_Atw_mul {τ : Tag} (v w : WeylGroup τ) :
-    Atw (v * w) = Atw v * Atw w := by
-  rw [Atw, Atw, Atw, mul_inv_rev, ggKGW5_weylMat_mul, Matrix.transpose_mul]
-
-private theorem ggKGW5_Atw_injective {τ : Tag} :
-    Function.Injective (Atw (τ := τ)) := by
-  intro v w h
-  have h' : weylMat v⁻¹ = weylMat w⁻¹ := by
-    have := congrArg Matrix.transpose h
-    simpa only [Atw, Matrix.transpose_transpose] using this
-  exact inv_injective (ggKGW5_weylMat_injective h')
-
 private noncomputable def ggKGW5_AtwHom (τ : Tag) :
     WeylGroup τ →* Matrix (Fin τ.rank) (Fin τ.rank) ℤ where
   toFun := Atw
@@ -95,19 +60,6 @@ private theorem ggKGW5_orderOf_c :
     have h1 : Atw ggKGW5_c = 1 := by rw [h, ggKGW5_Atw_one]
     rw [ggKGW5_Atw_c] at h1
     exact ggKGW5_M_ne_one h1
-
-private theorem ggKGW5_mactC_pow {C : Type} [CommGroup C] {r : ℕ}
-    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) (a : Fin r → C) :
-    mactC (M ^ k) a = (mactC M)^[k] a := by
-  induction k generalizing a with
-  | zero => rw [pow_zero, mactC_one, Function.iterate_zero_apply]
-  | succ k ih => rw [pow_succ, mactC_mul, ih, Function.iterate_succ_apply]
-
-private theorem ggKGW5_fix_pow {C : Type} [CommGroup C] {r : ℕ}
-    (M : Matrix (Fin r) (Fin r) ℤ) (k : ℕ) {a : Fin r → C}
-    (ha : mactC M a = a) : mactC (M ^ k) a = a := by
-  rw [ggKGW5_mactC_pow]
-  exact Function.iterate_fixed ha k
 
 private theorem ggKGW5_fixed_vals {C : Type} [CommGroup C]
     (a : Fin 6 → C) (ha : mactC ggKGW5_M6 a = a) :

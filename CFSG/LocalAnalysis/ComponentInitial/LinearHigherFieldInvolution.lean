@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearSemilinearFaithfulness
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -39,15 +40,6 @@ theorem eq_one_of_conjAut_mul_fieldAut_eq_one [Finite K] (hn : 3 ≤ n) (B : GL 
   exact (CatalogueBLinearSemilinear.semilinearAction_eq_one_iff n K (by omega) (Or.inl hn)
     B τ).mp hpsl
 
-theorem pow_apply_of_sq {φ : K ≃+* K} (hφ : ∀ x, φ x = x ^ 2) :
-    ∀ (k : ℕ) (x : K), (φ ^ k) x = x ^ 2 ^ k := by
-  intro k
-  induction k with
-  | zero => intro x; simp
-  | succ k ih =>
-    intro x
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ, mul_comm]
-
 theorem even_and_eq_pow_of_involution {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     {σ : K ≃+* K} (hσ : σ ≠ 1) (hσσ : σ * σ = 1) :
     Even f ∧ ∀ x, σ x = x ^ 2 ^ (f / 2) := by
@@ -73,7 +65,7 @@ theorem even_and_eq_pow_of_involution {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K 
     · nlinarith
   rw [hc1, mul_one] at hc
   refine ⟨⟨k, by omega⟩, fun x => ?_⟩
-  rw [pow_apply_of_sq hφ, show f / 2 = k by omega]
+  rw [ringAut_pow_apply_of_sq hφ, show f / 2 = k by omega]
 
 theorem exists_fixed_basis [CharP K 2] {σ : K ≃+* K} (hσσ : ∀ x, σ (σ x) = x) {x₀ : K}
     (hx₀ : σ x₀ ≠ x₀) (T : (Fin n → K) → (Fin n → K)) (hadd : ∀ v w, T (v + w) = T v + T w)
@@ -213,7 +205,7 @@ theorem even_linear_field_involution_descent [Finite K] {f : ℕ} (hf : 1 ≤ f)
       funext i
       have h1 := RingHom.map_mulVec (σ : K →+* K) (B : Matrix (Fin n) (Fin n) K)
         (fun i => σ (v i)) i
-      simp only [RingEquiv.coe_toRingHom] at h1
+      simp only [RingHom.coe_coe] at h1
       rw [h1]
       congr 2
       funext j
@@ -253,3 +245,67 @@ theorem even_linear_field_involution_descent [Finite K] {f : ℕ} (hf : 1 ≤ f)
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+open Matrix
+open LinearFlag
+variable {F : Type} [Field F] [Finite F]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) F) :
+    conjAut n F A = 1 ↔ ∃ u : Fˣ, A = GeneralLinearGroup.scalar (Fin n) u := by
+  constructor
+  · intro h
+    obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn A 1 (by rw [map_one, mul_one, h])
+    exact ⟨c, hc.symm⟩
+  · rintro ⟨u, rfl⟩
+    exact conjAut_scalar u
+
+end CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocL3NFAux
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {K : Type} [Field K] [Finite K]
+
+end CFSG.GH74.Generic.BProg.B2.GenLocL3NFAux
+
+namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo.Heis
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {n : ℕ} {F : Type} [Field F] [Finite F]
+
+public theorem eq_scalar_of_conjAut_eq_one (hn : 3 ≤ n) {B : GL (Fin n) F} (h : conjAut n F B = 1) :
+    ∃ c : Fˣ, GeneralLinearGroup.scalar (Fin n) c = B :=
+  (eq_one_of_conjAut_mul_fieldAut_eq_one hn B 1 (by rw [map_one, mul_one]; exact h)).2
+
+end CFSG.HardMathSupport.Timmesfeld.LocalTwo.Heis
+
+namespace CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+open Matrix
+open LinearFlag
+variable {F : Type} [Field F] [Finite F]
+
+public theorem conj_injective_projectiveSL {n : ℕ} (hn : 3 ≤ n) :
+    Function.Injective (MulAut.conj : projectiveSL n F →* MulAut (projectiveSL n F)) := by
+  rw [injective_iff_map_eq_one]
+  intro s hs
+  obtain ⟨g, rfl⟩ := proj_surjective n F s
+  rw [← conjAut_toGL, GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn] at hs
+  obtain ⟨u, hu⟩ := hs
+  have hgu : (g : Matrix (Fin n) (Fin n) F) = scalar (Fin n) (u : F) := by
+    have h1 := congrArg (fun M : GL (Fin n) F => (M : Matrix (Fin n) (Fin n) F)) hu
+    simpa [GeneralLinearGroup.coe_scalar] using h1
+  have hun : u ^ n = 1 := by
+    apply Units.ext
+    have h1 := g.2
+    rw [hgu, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin] at h1
+    rw [Units.val_pow_eq_pow_val, h1, Units.val_one]
+  exact (QuotientGroup.eq_one_iff g).2 ⟨u, hun, hgu⟩
+
+end CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane

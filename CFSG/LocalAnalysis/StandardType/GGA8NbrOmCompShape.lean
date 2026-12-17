@@ -19,33 +19,6 @@ open CFSG.LieType.Universal
 
 namespace A8Coord
 
-private theorem om4_card_ge_of_two {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
-    [Fact p.Prime] (F : SevOm.Frame Q p A r) {H : Subgroup (V ≃ₗ[K] V)}
-    [Finite H] {v₁ v₂ : Fin r → ZMod p} (h₁ : F.ι (ofAdd v₁) ∈ H) (h₂ : F.ι (ofAdd v₂) ∈ H)
-    {k₁ k₂ : Fin r} (hv₁ : v₁ k₁ ≠ 0) (hv₂ : v₂ k₂ ≠ 0) (h12 : v₁ k₂ = 0) :
-    p ^ 2 ≤ Nat.card H := by
-  have hmem : ∀ a : ZMod p × ZMod p, F.ι (ofAdd (a.1 • v₁ + a.2 • v₂)) ∈ H := by
-    intro a
-    rw [ofAdd_add, map_mul]
-    exact H.mul_mem (StepTwoToral.ofAdd_smul_mem h₁ _) (StepTwoToral.ofAdd_smul_mem h₂ _)
-  have hinj : Function.Injective fun a : ZMod p × ZMod p => (⟨_, hmem a⟩ : H) := by
-    intro a b hab
-    have h0 : a.1 • v₁ + a.2 • v₂ = b.1 • v₁ + b.2 • v₂ :=
-      ofAdd.injective (F.inj (congrArg Subtype.val hab))
-    have e2 := congrFun h0 k₂
-    have e1 := congrFun h0 k₁
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h12, mul_zero, zero_add] at e2
-    have hb : a.2 = b.2 := mul_right_cancel₀ hv₂ e2
-    rw [hb] at e1
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_left_inj] at e1
-    exact Prod.ext (mul_right_cancel₀ hv₁ e1) hb
-  have hcard : Nat.card (ZMod p × ZMod p) = p ^ 2 := by
-    rw [Nat.card_prod, Nat.card_zmod]
-    ring
-  have h := Nat.card_le_card_of_injective _ hinj
-  rwa [hcard] at h
-
 private theorem om4_zero_class {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
     {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
@@ -113,12 +86,6 @@ private theorem om4_finrank_fixedSpace_single {K : Type} [Field K] [Finite K] [C
       exact h u hu
   rw [heq, LinearMap.BilinForm.finrank_orthogonal hQ, Nat.sub_add_cancel (Submodule.finrank_le _)]
 
-private theorem om4_zeta_pow_eq_iff {K : Type} [Field K] {p : ℕ} {ζ : Kˣ}
-    (hζ : orderOf ζ = p) (m n : ℕ) :
-    (ζ : K) ^ m = (ζ : K) ^ n ↔ (m : ZMod p) = n := by
-  rw [← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, Units.val_inj,
-    pow_eq_pow_iff_modEq, hζ, ZMod.natCast_eq_natCast_iff]
-
 private theorem om4_class_full {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
     {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
@@ -148,7 +115,7 @@ private theorem om4_class_full {K : Type} [Field K] [Finite K] [CharP K 2] {V : 
       simp only [hhdef, eval_sub, eval_X, eval_C, eval_one, zero_sub, neg_inj] at this
       rw [pow_zero]
       exact this
-    exact hk (by simpa using (om4_zeta_pow_eq_iff hζ k 0).mp h1)
+    exact hk (by simpa using (omf_zeta_pow_eq_iff hζ k 0).mp h1)
   have hAc : ∀ y ∈ A, y ∈ Subgroup.centralizer ({x} : Set (V ≃ₗ[K] V)) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mpr (frame_comm F hy hxA)
   have hdich := fun i => omf_piece_dichotomy (k := k) hp hp2 hAΩ F hζ hal hdim β i

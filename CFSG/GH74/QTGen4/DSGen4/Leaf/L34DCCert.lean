@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate5167
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieTorus
+import CFSG.Certificates.Kernel.L34DCShapeSound
 
 public section
 
@@ -17,11 +18,8 @@ abbrev KF : Type := GaloisField 2 2
 
 abbrev YF : Type := projectiveSL 3 KF
 
-theorem card_GF4 : Nat.card GF4 = 2 ^ 2 := by
-  rw [Nat.card_eq_fintype_card]; rfl
-
 @[expose] noncomputable def psi : GF4 ≃+* KF :=
-  CFSG.ClassicalModels.finiteFieldEquivGaloisField GF4 2 2 (by norm_num) card_GF4
+  CFSG.ClassicalModels.finiteFieldEquivGaloisField GF4 2 2 (by norm_num) KGroups.L34.card_F
 
 theorem tk_ne : ∀ k : Fin 3, tk k ≠ 0 := by decide
 
@@ -100,15 +98,6 @@ theorem mat_entries (c a b : KF) (t : Units KF) :
 theorem nfY_eq_proj (x : Elt) : nfY x =
     proj 3 KF (wMat (psi x.2.2.1) * xMat (psi x.1) * yMat (psi x.2.1) * dMat (tU x.2.2.2) 1) := by
   simp only [nfY, dd, wP, xP, yP, map_mul]
-
-theorem elt_idx (x : Elt) : elt (idx x) = x := by
-  obtain ⟨⟨a⟩, ⟨b⟩, ⟨c⟩, k⟩ := x
-  have ha := a.isLt
-  have hb := b.isLt
-  have hc := c.isLt
-  have hk := k.isLt
-  simp only [elt, idx, idxN, Prod.mk.injEq, GF4.mk.injEq, Fin.ext_iff]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
 
 theorem idx_elt (i : Fin 192) : idx (elt i) = i := by
   have := i.isLt
@@ -313,7 +302,7 @@ theorem nfY_gStd (l : Fin 3) : nfY (gStd () l) = (gY l).1 := by
 
 theorem nfY_elt_ιB_exists (g : B0) : ∃ i : Fin 192, nfY (elt i) = g.1 :=
   ⟨idx (Classical.choose (nfY_surj g.1 g.2)), by
-    rw [elt_idx]; exact Classical.choose_spec (nfY_surj g.1 g.2)⟩
+    rw [Certificates.L34DC.elt_idx5167]; exact Classical.choose_spec (nfY_surj g.1 g.2)⟩
 
 @[expose] noncomputable def ιB (g : B0) : Fin 192 := Classical.choose (nfY_elt_ιB_exists g)
 

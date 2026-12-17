@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.TableDefs
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -71,35 +72,6 @@ private theorem ker_sub_one_reflection (hp : p ≠ 2) {a : U} {β : Module.Dual 
     abel
   rw [hval, neg_eq_zero, smul_eq_zero]
   exact ⟨fun h => h.elim id (fun h0 => absurd h0 ha), fun h => Or.inl h⟩
-
-private theorem ker_conj_sub_one (g t : U ≃ₗ[ZMod p] U) :
-    LinearMap.ker (((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - 1) =
-      (LinearMap.ker ((t : U →ₗ[ZMod p] U) - 1)).map (g : U →ₗ[ZMod p] U) := by
-  ext v
-  rw [LinearMap.mem_ker, Submodule.mem_map]
-  constructor
-  · intro hv
-    refine ⟨g⁻¹ v, ?_, by simp⟩
-    show ((t : U →ₗ[ZMod p] U) - 1) (g⁻¹ v) = 0
-    change (t : U ≃ₗ[ZMod p] U) (g⁻¹ v) - g⁻¹ v = 0
-    rw [sub_eq_zero]
-    apply g.injective
-    have hg : g ((t : U ≃ₗ[ZMod p] U) (g⁻¹ v)) = v := by
-      change ((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v = v
-      exact sub_eq_zero.mp hv
-    rw [hg]
-    simp
-  · rintro ⟨w, hw, rfl⟩
-    show ((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) (g w) - (g w) = 0
-    have hw' : (t : U ≃ₗ[ZMod p] U) w = w := by
-      have := hw
-      rw [LinearMap.mem_ker] at this
-      change (t : U ≃ₗ[ZMod p] U) w - w = 0 at this
-      exact sub_eq_zero.mp this
-    rw [sub_eq_zero]
-    change g ((t : U ≃ₗ[ZMod p] U) (g⁻¹ (g w))) = g w
-    have hgw : g⁻¹ (g w) = w := by simp
-    rw [hgw, hw']
 
 private theorem units_one_ne_neg_one (hp : p ≠ 2) : (1 : (ZMod p)ˣ) ≠ -1 := by
   intro h

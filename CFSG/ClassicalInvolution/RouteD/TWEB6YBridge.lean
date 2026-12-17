@@ -194,7 +194,7 @@ theorem exists_bridges_group [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ 
   · intro h
     exact hnc ((e.commutes_iff hY hΩ hP1 hN₁ hN₂ hT₁ hNT₁ hNT₂).mp h)
   · intro h
-    refine hT12 (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect e.φ e.ker_le
+    refine hT12 (StandardType.TableCRes.tcPerfect_eq_of_map_eq e.φ e.ker_le
       (cq.perf T₁ hT₁) (cq.perf T₂ hT₂) ?_)
     rw [← hNT₁, ← hNT₂, h]
 

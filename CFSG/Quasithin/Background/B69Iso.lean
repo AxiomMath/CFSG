@@ -290,8 +290,8 @@ open CFSG.Assembly.LowTwoRank in
 theorem not_equiv_sl_four_psl_three {G : Type} [Group G] {K F : Type} [Field K] [Field F]
     [Finite K] [Finite F] (hK : Nat.card K = 2) (hF : Nat.card F = 4)
     (e4 : G ≃* StatedProj (StatedSL 4 K)) (e3 : G ≃* StatedProj (StatedSL 3 F)) : False := by
-  have hcK : CharP K 2 := CFSG.QuasithinUnique.Fin257.charP_two_of_card (f := 1) (by rw [hK]; norm_num)
-  have hcF : CharP F 2 := CFSG.QuasithinUnique.Fin257.charP_two_of_card (f := 2) (by rw [hF]; norm_num)
+  have hcK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; norm_num)
+  have hcF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF]; norm_num)
   have e : projectiveSL 4 K ≃* projectiveSL 3 F :=
     (statedProjEquivProjectiveSL 4 K).symm.trans
       (e4.symm.trans (e3.trans (statedProjEquivProjectiveSL 3 F)))

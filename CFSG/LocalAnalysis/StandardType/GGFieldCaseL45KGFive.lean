@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGThompson
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneFiveRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -12,20 +16,6 @@ open CFSG CFSG.Assembly
 section General
 
 variable {G : Type*} [Group G]
-
-theorem ggL45_mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ n ∈ H, g * n * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨h m, fun hm => ?_⟩
-  let f : H → H := fun n => ⟨g * n * g⁻¹, h n n.2⟩
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (by
-    have := congrArg Subtype.val hab
-    simpa [f] using this)
-  obtain ⟨n, hn⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hm⟩
-  have h1 : g * n * g⁻¹ = g * m * g⁻¹ := congrArg Subtype.val hn
-  have h2 : (n : G) = m := by simpa using h1
-  exact h2 ▸ n.2
 
 theorem ggL45_pow_gcd_mem {M : Subgroup G} {a : G} {r n : ℕ} (hr : a ^ r ∈ M) (hn : a ^ n ∈ M) :
     a ^ Nat.gcd r n ∈ M := by
@@ -131,12 +121,6 @@ theorem ggL45_exists_telescope {H N : Subgroup G} (hab : ∀ a ∈ H, ∀ b ∈ 
               (w⁻¹ * ((w ^ n)⁻¹ * h * w ^ n) * w) := by rw [hch]
         _ = h⁻¹ * ((w ^ (n + 1))⁻¹ * h * w ^ (n + 1)) := by rw [pow_succ]; group
 
-theorem conj_inv_pow' (g t : G) (n : ℕ) : (g⁻¹ * t * g) ^ n = g⁻¹ * t ^ n * g := by
-  simpa using (conj_pow (a := g⁻¹) (b := t) (i := n))
-
-theorem conj_inv_zpow' (g t : G) (n : ℤ) : (g⁻¹ * t * g) ^ n = g⁻¹ * t ^ n * g := by
-  simpa using (conj_zpow (a := g⁻¹) (b := t) (i := n))
-
 end General
 
 section Config
@@ -153,7 +137,7 @@ theorem GGL45Config.kg_HK_central
       ∀ h : K, GGL45InS p (ggL45KgE K _ hcfg.kg_B1N) h → α h = h)
     {h : G} (hh : h ∈ U ⊓ K) {b : G} (hb : b ∈ U₁) : h * b = b * h := by
   have := hP2f _ (hcfg.kg_inP θ hiff hb) ⟨h, hh.2⟩ (hcfg.kg_inS_of_mem hh.1 hh.2)
-  exact ((ggL45_rhoK_fix_iff _ _).mp this).symm
+  exact ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff _ _).mp this).symm
 
 theorem GGL45Config.kg_normalizer_B1
     (hcfg : GGL45Config p B Bs x L D J X B₂ d y K U U₁) {R : Type} [Group R]
@@ -172,7 +156,7 @@ theorem GGL45Config.kg_normalizer_B1
     (hB₁ : Bs ⊓ Subgroup.centralizer (X : Set G) ≤ U₁) (hx : x ∉ U₁) {g : G}
     (hg : g ∈ Subgroup.normalizer (U : Set G)) :
     g ∈ Subgroup.normalizer ((Bs ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  apply ggL45_mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro b hb
   have hbU : b ∈ U := hcfg.bs_le hb.1
   have hzU : g * b * g⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hg b).mp hbU
@@ -214,7 +198,7 @@ theorem GGL45Config.kg_normalizer_part
     {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G))
     (hgK : g ∈ Subgroup.normalizer (K : Set G)) :
     g ∈ Subgroup.normalizer (U₁ : Set G) := by
-  apply ggL45_mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro u hu
   have hzU : g * u * g⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hg u).mp (hcfg.part_le hu)
   refine hcfg.kg_mem_part_of_cent θ hinn hiff hmul hP2e hP2n hP4 hzU fun h hh => ?_
@@ -252,7 +236,7 @@ theorem GGL45Config.kg_V_inter
     exact this
   have hc'V : c ^ p ^ i' ∈ U ⊓ Subgroup.centralizer (K : Set G) := Subgroup.pow_mem _ hc _
   have hgc'V : g⁻¹ * c ^ p ^ i' * g ∈ U ⊓ Subgroup.centralizer (K : Set G) := by
-    rw [← conj_inv_pow']
+    rw [← Wreathed.BrauerWong.inv_conj_pow]
     exact Subgroup.pow_mem _ hcg _
   have hgc'1 : g⁻¹ * c ^ p ^ i' * g ≠ 1 := by
     intro h
@@ -260,7 +244,7 @@ theorem GGL45Config.kg_V_inter
     have := congrArg (fun t => g * t * g⁻¹) h
     simpa [mul_assoc] using this
   have hgc'p : (g⁻¹ * c ^ p ^ i' * g) ^ p = 1 := by
-    rw [conj_inv_pow', hc'p]
+    rw [Wreathed.BrauerWong.inv_conj_pow, hc'p]
     group
   have hdo : orderOf d = p := orderOf_eq_prime hcfg.d_pow hcfg.d_ne
   have key : ∀ t, t ∈ Subgroup.zpowers d → t ≠ 1 → t ^ p = 1 →
@@ -271,10 +255,10 @@ theorem GGL45Config.kg_V_inter
   have h2 := key _ (hΩ _ hgc'V hgc'p) hgc'1 hgc'p
   apply hgd
   have hinv : g⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-    ggL45_mem_normalizer_of_conj_mem fun n hn => by
+    mem_normalizer_of_forall fun n hn => by
       rw [← h1] at hn
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-      rw [← h2, inv_inv, ← conj_inv_zpow']
+      rw [← h2, inv_inv, ← conj_inv_zpow]
       exact Subgroup.zpow_mem_zpowers _ _
   simpa using Subgroup.inv_mem _ hinv
 
@@ -325,7 +309,7 @@ theorem GGL45Config.kg_abelian_of_move
     have := hgU _ (hcfg.part_le ((memN n).mp hn))
     simpa [mul_assoc] using this
   have hUNN : U ≤ Subgroup.normalizer (N : Set G) := fun u hu =>
-    ggL45_mem_normalizer_of_conj_mem fun n hn => by
+    mem_normalizer_of_forall fun n hn => by
       rw [memN]
       have := hcfg.conj_mem_part (hgU' u hu) ((memN n).mp hn)
       have e : g⁻¹ * (u * n * u⁻¹) * g =
@@ -343,7 +327,7 @@ theorem GGL45Config.kg_abelian_of_move
     have e2 : (MulAut.conj g).toMonoidHom g₀ = g * g₀ * g⁻¹ := by simp
     rw [e1, e2] at hm
     exact hm
-  have hNU₁ : ¬ N ≤ U₁ := fun hle => hgN (ggL45_mem_normalizer_of_conj_mem fun u hu => hle (by
+  have hNU₁ : ¬ N ≤ U₁ := fun hle => hgN (mem_normalizer_of_forall fun u hu => hle (by
     rw [memN]
     simpa [mul_assoc] using hu))
   have hU₁N : ¬ U₁ ≤ N := fun hle =>
@@ -423,12 +407,12 @@ theorem GGL45Config.kg_abelian_of_move
         have e3 : h⁻¹ * h ^ (1 + p ^ (s - 1) * k') = (h ^ p ^ (s - 1)) ^ k' := by
           rw [pow_add, pow_one, ← pow_mul]
           group
-        rw [e2, hyt, hact h hh, e3, ← conj_inv_pow'] at hc'
+        rw [e2, hyt, hact h hh, e3, ← Wreathed.BrauerWong.inv_conj_pow] at hc'
         have hhp : (h ^ p ^ (s - 1)) ^ p = 1 := by
           rw [← pow_mul, ← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ s)]
           simpa using congrArg Subtype.val (hP2e ⟨h, hh.2⟩ (hcfg.kg_inS_of_mem hh.1 hh.2))
         have hp1 : (g⁻¹ * h ^ p ^ (s - 1) * g) ^ p ∈ U ⊓ Subgroup.centralizer (K : Set G) := by
-          rw [conj_inv_pow', hhp]
+          rw [Wreathed.BrauerWong.inv_conj_pow, hhp]
           simp
         have hg1 := ggL45_pow_gcd_mem hc' hp1
         rwa [Nat.gcd_comm, (Nat.Prime.coprime_iff_not_dvd hp).mpr hk', pow_one] at hg1
@@ -448,19 +432,19 @@ theorem GGL45Config.kg_abelian_of_move
         exact hp.not_dvd_one this
       have hdo : orderOf d = p := orderOf_eq_prime hcfg.d_pow hcfg.d_ne
       have hgz₁ : g⁻¹ * z₁ * g ∈ Subgroup.zpowers d :=
-        hΩ _ (hVg _ (hUK a₁ ha₁)) (by rw [conj_inv_pow', hzp a₁ ha₁]; group)
+        hΩ _ (hVg _ (hUK a₁ ha₁)) (by rw [Wreathed.BrauerWong.inv_conj_pow, hzp a₁ ha₁]; group)
       have hgz₂ : g⁻¹ * z₂ * g ∈ Subgroup.zpowers d :=
-        hΩ _ (hVg _ (hUK a₂ ha₂)) (by rw [conj_inv_pow', hzp a₂ ha₂]; group)
+        hΩ _ (hVg _ (hUK a₂ ha₂)) (by rw [Wreathed.BrauerWong.inv_conj_pow, hzp a₂ ha₂]; group)
       have hgz₁1 : g⁻¹ * z₁ * g ≠ 1 := fun h => hz₁1 (by
         have := congrArg (fun t => g * t * g⁻¹) h
         simpa [mul_assoc] using this)
       have heqz : Subgroup.zpowers (g⁻¹ * z₁ * g) = Subgroup.zpowers d :=
         Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hgz₁)
           (by rw [Nat.card_zpowers, Nat.card_zpowers, hdo,
-            orderOf_eq_prime (by rw [conj_inv_pow', hzp a₁ ha₁]; group) hgz₁1])
+            orderOf_eq_prime (by rw [Wreathed.BrauerWong.inv_conj_pow, hzp a₁ ha₁]; group) hgz₁1])
       rw [← heqz] at hgz₂
       obtain ⟨i, hi⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hgz₂)
-      rw [conj_inv_pow'] at hi
+      rw [Wreathed.BrauerWong.inv_conj_pow] at hi
       have hz₂ : z₂ = z₁ ^ i := by
         have := congrArg (fun t => g * t * g⁻¹) hi
         simpa [mul_assoc] using this.symm

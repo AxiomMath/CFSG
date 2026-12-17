@@ -16,17 +16,6 @@ section Twist
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem entrywise_torusElt' (σ : K ≃+* K) (i : Fin τ.rank) (t : Kˣ) :
-    Units.map (entrywiseHom σ.toRingHom) (torusElt τ K i t) =
-      torusElt τ K i (Units.map σ.toRingHom.toMonoidHom t) := by
-  rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit]
-  refine Units.ext ?_
-  have h := entrywise_rootDiag (τ := τ) σ.toRingHom (fun j => t ^ τ.cartan i j)
-  refine h.trans ?_
-  congr 1
-  funext j
-  simp [map_zpow]
-
 variable [Finite K] [CharP K 2]
   {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {m : ℕ}
@@ -95,7 +84,7 @@ theorem chi_eq_of_twist (ρ : Representation k (adjointGroup τ K) (Fin m → k)
   have hψd : ψ (dC τ K i t) = dC τ K i (Units.map σ.toRingHom.toMonoidHom t) := by
     apply Subtype.ext
     rw [hψ]
-    exact entrywise_torusElt' σ i t
+    exact LieType.Chevalley.entrywise_torusElt σ i t
   have e1 : ρ (ψ (dC τ K i t)) (B' y) = χ (dC τ K i t) • B' y := by
     have := congrArg (fun f : Module.End k (Fin m → k) => f y) (hB'ρ (dC τ K i t))
     simp only [mul_apply_eq_comp] at this

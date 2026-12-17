@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxK1Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +46,7 @@ theorem exists_noncomm [Finite Γ] (c : Red p H A D D₁ D₂ E L R) (d : K1Data
   have hK₁H := c.K₁_le_H d
   have hLK₁ := L_le_K₁ d
   have hEab : IsElemAbelian p E :=
-    ⟨⟨⟨fun a b => Subtype.ext (commute_of_mem c.h15.a1_elemAbelian.1 (c.hEA a.2)
+    ⟨⟨⟨fun a b => Subtype.ext (commute_of_mem_comm c.h15.a1_elemAbelian.1 (c.hEA a.2)
       (c.hEA b.2)).eq⟩⟩, fun x hx => c.h15.a1_elemAbelian.2 x (c.hEA hx)⟩
   have hEK₁ : E ≤ Subgroup.normalizer (K₁ : Set Γ) :=
     (c.hEA.trans le_sup_right).trans d.admits
@@ -140,9 +143,9 @@ theorem commutator_eq [Finite Γ] (c : Red p H A D D₁ D₂ E L R) (d : K1Data 
   have hK₁H := c.K₁_le_H d
   have hLK₁ := L_le_K₁ d
   have hK₁n : K₁ ≤ AChief.nrm L := hK₁H.trans (le_sup_left.trans c.hLG)
-  have hle : ⁅K₁, K₁⁆ ≤ K₁ := Thm210.commutator_le_of_normalizes Subgroup.le_normalizer
+  have hle : ⁅K₁, K₁⁆ ≤ K₁ := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hadm : Admits (H ⊔ A) ⁅K₁, K₁⁆ := fun g hg =>
-    Thm210.mem_normalizer_commutator (d.admits hg) (d.admits hg)
+    mem_normalizer_commutator' (d.admits hg) (d.admits hg)
   have hsup : ⁅K₁, K₁⁆ ⊔ L = K₁ := by
     rcases d.min (⁅K₁, K₁⁆ ⊔ L) (hadm.sup c.hLG) le_sup_right (sup_le hle hLK₁) with h | h
     · exfalso
@@ -165,7 +168,7 @@ theorem commutator_eq [Finite Γ] (c : Red p H A D D₁ D₂ E L R) (d : K1Data 
     have hAN : A ≤ Subgroup.normalizer ((⁅K₁, K₁⁆ : Subgroup Γ) : Set Γ) :=
       le_sup_right.trans hadm
     have hchief : IsChiefFactorOf (⁅K₁, K₁⁆ ⊔ D ⊔ A) ⁅K₁, K₁⁆ ⊥ := by
-      refine ⟨⟨bot_le, fun g _ => mem_normalizer_bot g⟩, ⟨le_sup_left.trans le_sup_left,
+      refine ⟨⟨bot_le, fun g _ => ffTorus_mem_normalizer_bot g⟩, ⟨le_sup_left.trans le_sup_left,
         sup_le (sup_le Subgroup.le_normalizer hDN) hAN⟩, bot_lt_iff_ne_bot.mpr hne0,
         fun K hK _ hKK₁' => ?_⟩
       have hKN : ⁅K₁, K₁⁆ ⊔ D ⊔ A ≤ Subgroup.normalizer (K : Set Γ) := hK.2

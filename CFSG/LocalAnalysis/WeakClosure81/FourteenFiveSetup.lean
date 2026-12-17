@@ -78,7 +78,7 @@ theorem inf_LOf_le_cTilde (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V
   have hV₀normN : V₀ ≤ normalizer (NOf M V g : Set G) :=
     hV₀L.trans (hLN.trans (Subgroup.centralizer_le_normalizer (NOf M V g : Set G)))
   intro x hx
-  rw [FourteenTwo.mem_cTilde_iff_comm]
+  rw [UniquenessCase.PartTwo.c23ne_mem_cTilde_iff]
   obtain ⟨hxM, hxL⟩ := hx
   have hxN : x ∈ normalizer (V₀ : Set G) := by rw [h.normalizer₀]; exact hxM
   refine ⟨hxM, hxN, ?_⟩
@@ -116,7 +116,7 @@ theorem false_of_forall_eq_mul (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
     rw [NOf, UOf]
     exact inf_le_left.trans inf_le_left
   have hMnormC : M ≤ normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
       (cTilde_subgroupOf_normal h.elemAbelian (le_of_eq h.normalizer_eq.symm)
         (le_of_eq h.normalizer₀.symm))
   have hCU : M ⊓ centralizer (V : Set G) ≤

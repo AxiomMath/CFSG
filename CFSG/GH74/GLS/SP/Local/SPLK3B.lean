@@ -1,6 +1,17 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCtCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,30 +25,9 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem K3B_conj_mem_sup {A B H : Subgroup G} {g : G} (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ H)
-    (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ H) : ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ H := by
-  intro x hx
-  have h : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ H := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using hA a ha
-    · rintro _ ⟨b, hb, rfl⟩
-      simpa [MulAut.conj_apply] using hB b hb
-  simpa [MulAut.conj_apply] using h ⟨x, hx, rfl⟩
-
-theorem K3B_mem_normalizer [Finite G] {X : Subgroup G} {g : G}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using hg x hx
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm)
-
 theorem K3B_pPrimeCoreOf_conj [Finite G] {X : Subgroup G} {g : G}
     (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : ∀ y ∈ pPrimeCoreOf 2 X, g * y * g⁻¹ ∈ pPrimeCoreOf 2 X :=
-  fun _ hy => TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (K3B_mem_normalizer hg) hy
+  fun _ hy => TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer (mem_normalizer_of_forall_conj_mem hg) hy
 
 theorem K3B_conj_mem_inf_centralizer {K : Subgroup G} {g u : G} (hK : ∀ x ∈ K, g * x * g⁻¹ ∈ K)
     (hgu : g * u = u * g) :
@@ -64,22 +54,6 @@ theorem K3B_pow_two_le_of_dvd {a b m : ℕ} (hm : Odd m) (h : 2 ^ a ∣ m * 2 ^ 
   have h' : 2 ^ a ∣ 2 ^ b := hcop.dvd_of_dvd_mul_left h
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h'
 
-theorem K3B_inf_eq_bot [Finite G] {A B : Subgroup G} (hA : Odd (Nat.card ↥A))
-    (hB : IsPGroup 2 ↥B) : A ⊓ B = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hxo : Odd (orderOf x) := by
-    have : orderOf x ∣ Nat.card ↥A := by
-      rw [← Subgroup.orderOf_mk x hx.1]; exact orderOf_dvd_natCard _
-    exact Odd.of_dvd_nat hA this
-  obtain ⟨k, hk⟩ := hB ⟨x, hx.2⟩
-  have hk' : x ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hxo)
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd h1)
-
 theorem K3B_mem_of_odd_element [Finite G] {H P : Subgroup G}
     (hnorm : ∀ p ∈ P, ∀ h ∈ H, p * h * p⁻¹ ∈ H) (hodd : Odd (Nat.card ↥H))
     (hP : IsPGroup 2 ↥P) {h p : G} (hh : h ∈ H) (hp : p ∈ P) {M : ℕ} (hM : Odd M)
@@ -88,7 +62,7 @@ theorem K3B_mem_of_odd_element [Finite G] {H P : Subgroup G}
   rw [hn] at hpow
   have hpM : p ^ M = h'⁻¹ := eq_inv_of_mul_eq_one_right hpow.symm
   have hbot : p ^ M ∈ H ⊓ P := ⟨hpM ▸ H.inv_mem hh', P.pow_mem hp M⟩
-  rw [K3B_inf_eq_bot hodd hP, Subgroup.mem_bot] at hbot
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hodd hP, Subgroup.mem_bot] at hbot
   obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
   have hk' : p ^ (2 ^ k) = 1 := congrArg Subtype.val hk
   have h1 : orderOf p ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
@@ -99,23 +73,6 @@ theorem K3B_mem_of_odd_element [Finite G] {H P : Subgroup G}
   rw [hp1, mul_one]
   exact hh
 
-theorem K3B_mem_of_sq_mem {W : Subgroup G} {n : G} {M : ℕ} (hM : Odd M) (hn : n ^ M = 1)
-    (h2 : n ^ 2 ∈ W) : n ∈ W := by
-  obtain ⟨m, rfl⟩ := hM
-  have : n = (n ^ 2) ^ (m + 1) := by
-    calc n = n * n ^ (2 * m + 1) := by rw [hn, mul_one]
-      _ = n ^ (2 * m + 1 + 1) := (pow_succ' n (2 * m + 1)).symm
-      _ = (n ^ 2) ^ (m + 1) := by rw [← pow_mul]; congr 1
-  rw [this]
-  exact W.pow_mem h2 _
-
-theorem K3B_conj_mul {H : Subgroup G} {g₁ g₂ : G} (h₁ : ∀ x ∈ H, g₁ * x * g₁⁻¹ ∈ H)
-    (h₂ : ∀ x ∈ H, g₂ * x * g₂⁻¹ ∈ H) : ∀ x ∈ H, (g₁ * g₂) * x * (g₁ * g₂)⁻¹ ∈ H := by
-  intro x hx
-  have e : (g₁ * g₂) * x * (g₁ * g₂)⁻¹ = g₁ * (g₂ * x * g₂⁻¹) * g₁⁻¹ := by group
-  rw [e]
-  exact h₁ _ (h₂ x hx)
-
 theorem K3B_conj_cases {u z b : G} (huz : u * z = z * u) (hu2 : orderOf u = 2)
     (hz2 : orderOf z = 2) (hne : u ≠ z) (hbz : b * z * b⁻¹ = z)
     (hmem : b * u * b⁻¹ ∈ zpowers u ⊔ zpowers z) :
@@ -125,14 +82,14 @@ theorem K3B_conj_cases {u z b : G} (huz : u * z = z * u) (hu2 : orderOf u = 2)
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
     exact (Commute.zpow_zpow (show Commute u z from huz) i j).eq
-  obtain ⟨a, ha, c, hc, hac⟩ := mem_sup_of_commute hcomm hmem
+  obtain ⟨a, ha, c, hc, hac⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hmem
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
   have hord : orderOf (b * u * b⁻¹) = 2 := by
     have := MulEquiv.orderOf_eq (MulAut.conj b) u
     rw [MulAut.conj_apply] at this
     rw [this]; exact hu2
-  rcases zpow_cases_two' hu2 i with hi | hi <;> rcases zpow_cases_two' hz2 j with hj | hj
+  rcases zpow_eq_one_or_self_of_orderOf_eq_two hu2 i with hi | hi <;> rcases zpow_eq_one_or_self_of_orderOf_eq_two hz2 j with hj | hj
   · exfalso
     rw [hi, hj, one_mul] at hac
     rw [hac, orderOf_one] at hord
@@ -229,7 +186,7 @@ theorem K3B_card_S₁ (hs : SPLSetup D.toSPLNot0) : Nat.card ↥D.S₁ = 2 ^ (2 
         (Nat.card ↥D.K₁ * Nat.card ↥D.K₁).factorization 2 := by rw [hKK]
     have h22 : (Nat.factorization 2) 2 = 1 := Nat.Prime.factorization_self Nat.prime_two
     rw [Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Nat.factorization_mul hKne hKne,
-      Finsupp.add_apply, Finsupp.add_apply, h22, hv1] at h
+      add_apply, add_apply, h22, hv1] at h
     omega
   show Nat.card ↥((D.S : Subgroup G) ⊓ (D.K₁ ⊔ D.K₂)) = _
   rw [hQ]
@@ -304,21 +261,21 @@ theorem K3B_CK_decomp (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (h
   have hPS : D.S₁ ⊓ centralizer ({u} : Set G) ≤ (D.S : Subgroup G) := fun x hx => hx.1.1
   have hPp : IsPGroup 2 ↥(D.S₁ ⊓ centralizer ({u} : Set G)) :=
     IsPGroup.to_le D.S.isPGroup hPS
-  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := TwoThin.pPrimeCoreOf_le _
+  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hPle : D.S₁ ⊓ centralizer ({u} : Set G) ≤ D.K ⊓ centralizer ({u} : Set G) :=
     fun x hx => ⟨S₁_le_K D.toSPLNot0 hx.1, hx.2⟩
   have hPnorm : D.S₁ ⊓ centralizer ({u} : Set G) ≤ normalizer ((D.Eu u : Subgroup G) : Set G) :=
-    fun p hp => K3B_mem_normalizer (fun x hx =>
+    fun p hp => mem_normalizer_of_forall_conj_mem (fun x hx =>
       TwoThin.pPrimeCoreOf_normalized (D.K ⊓ centralizer ({u} : Set G)) (hPle hp) hx)
-  have hEodd : Odd (Nat.card ↥(D.Eu u)) := TwoThin.card_pPrimeCoreOf_odd _
-  have hinf : D.Eu u ⊓ (D.S₁ ⊓ centralizer ({u} : Set G)) = ⊥ := K3B_inf_eq_bot hEodd hPp
-  have hcard := card_sup_of_le_normalizer hPnorm hinf
+  have hEodd : Odd (Nat.card ↥(D.Eu u)) := Stage2.Signalizer.L52Two.odd_card_O _
+  have hinf : D.Eu u ⊓ (D.S₁ ⊓ centralizer ({u} : Set G)) = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hEodd hPp
+  have hcard := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hPnorm hinf
   have hEP : D.Eu u ⊔ (D.S₁ ⊓ centralizer ({u} : Set G)) = D.K ⊓ centralizer ({u} : Set G) :=
     Subgroup.eq_of_le_of_card_ge (sup_le hEle hPle)
       (le_of_eq (by rw [hCKcard, hcard, hEcard, hP]))
   intro k hk
   rw [← hEP] at hk
-  exact sup_decomp_of_le_normalizer hPnorm hk
+  exact Quasithin.SBd8.mem_sup_of_le_normalizer hPnorm hk
 
 theorem K3B_comm_F (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (hu2 : orderOf u = 2)
     (huz : u ≠ D.z) (hnorm : ∀ x ∈ D.S₁, x * u * x⁻¹ ∈ zpowers u ⊔ zpowers D.z)
@@ -375,13 +332,13 @@ theorem K3B_C0_cases (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁)
 
 theorem K3B_F_le_normalizer (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) :
     D.F ≤ normalizer ((D.K ⊓ centralizer ({u} : Set G) : Subgroup G) : Set G) := fun _ hf =>
-  K3B_mem_normalizer (K3B_conj_mem_inf_centralizer
+  mem_normalizer_of_forall_conj_mem (K3B_conj_mem_inf_centralizer
     (fun _ hx => hs.comps.conj_sup_mem (F_le_C hs hf) hx) (K3B_F_comm hf hu).symm)
 
 theorem K3B_E_inf_F (hs : SPLSetup D.toSPLNot0) (u : G) : D.Eu u ⊓ D.F = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
-  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := TwoThin.pPrimeCoreOf_le _
+  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have : x ∈ D.F ⊓ D.K := ⟨hx.2, (hEle hx.1).1⟩
   rw [F_inf_K_eq hs] at this
   exact this
@@ -389,10 +346,10 @@ theorem K3B_E_inf_F (hs : SPLSetup D.toSPLNot0) (u : G) : D.Eu u ⊓ D.F = ⊥ :
 theorem K3B_H_odd (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) :
     Odd (Nat.card ↥(D.Eu u ⊔ D.F)) := by
   have hFE : D.F ≤ normalizer ((D.Eu u : Subgroup G) : Set G) := fun f hf =>
-    K3B_mem_normalizer (K3B_F_conj_E hs hu f hf)
-  rw [card_sup_of_le_normalizer hFE (K3B_E_inf_F hs u)]
-  exact (TwoThin.card_pPrimeCoreOf_odd _).mul
-    (TwoThin.card_pPrimeCoreOf_odd (centralizer (D.S₁ : Set G)))
+    mem_normalizer_of_forall_conj_mem (K3B_F_conj_E hs hu f hf)
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hFE (K3B_E_inf_F hs u)]
+  exact (Stage2.Signalizer.L52Two.odd_card_O _).mul
+    (Stage2.Signalizer.L52Two.odd_card_O (centralizer (D.S₁ : Set G)))
 
 theorem K3B_H_le (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (hu2 : orderOf u = 2)
     (huz : u ≠ D.z) (hut : D.t * u = u * D.t)
@@ -403,28 +360,28 @@ theorem K3B_H_le (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (hu2 : 
   have htt := t_mul_t' D hs
   have hFu : ∀ f ∈ D.F, f ∈ centralizer ({u} : Set G) := fun f hf =>
     mem_centralizer_singleton_iff.mpr (K3B_F_comm hf hu).symm
-  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := TwoThin.pPrimeCoreOf_le _
+  have hEle : D.Eu u ≤ D.K ⊓ centralizer ({u} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hEC : D.Eu u ≤ D.C ⊓ centralizer ({u} : Set G) :=
     fun x hx => ⟨K_le_C D.ext3 hs (hEle hx).1, (hEle hx).2⟩
   have hFC : D.F ≤ D.C ⊓ centralizer ({u} : Set G) := fun f hf => ⟨F_le_C hs hf, hFu f hf⟩
   have hFH : ∀ y ∈ D.F, ∀ x ∈ D.Eu u ⊔ D.F, y * x * y⁻¹ ∈ D.Eu u ⊔ D.F := fun y hy =>
-    K3B_conj_mem_sup (fun x hx => Subgroup.mem_sup_left (K3B_F_conj_E hs hu y hy x hx))
+    conj_mem_sup_of_conj_mem (fun x hx => Subgroup.mem_sup_left (K3B_F_conj_E hs hu y hy x hx))
       (fun x hx => Subgroup.mem_sup_right (D.F.mul_mem (D.F.mul_mem hy hx) (D.F.inv_mem hy)))
   have hKH : ∀ k ∈ D.K ⊓ centralizer ({u} : Set G), ∀ x ∈ D.Eu u ⊔ D.F,
       k * x * k⁻¹ ∈ D.Eu u ⊔ D.F := by
     intro k hk
-    refine K3B_conj_mem_sup (fun x hx =>
+    refine conj_mem_sup_of_conj_mem (fun x hx =>
       Subgroup.mem_sup_left (TwoThin.pPrimeCoreOf_normalized _ hk hx)) (fun f hf => ?_)
     obtain ⟨e', he', hee⟩ := K3B_comm_F hs hu hu2 huz hnorm hCKcard hEcard k hk f hf
     rw [hee]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he') (Subgroup.mem_sup_right hf)
   have htH : ∀ x ∈ D.Eu u ⊔ D.F, D.t * x * D.t⁻¹ ∈ D.Eu u ⊔ D.F :=
-    K3B_conj_mem_sup (fun x hx => Subgroup.mem_sup_left (K3B_t_conj_E hs hut x hx))
+    conj_mem_sup_of_conj_mem (fun x hx => Subgroup.mem_sup_left (K3B_t_conj_E hs hut x hx))
       (fun x hx => Subgroup.mem_sup_right (t_normalizes_F hs x hx))
   have hWH : ∀ w ∈ (D.K ⊓ centralizer ({u} : Set G)) ⊔ D.F, ∀ x ∈ D.Eu u ⊔ D.F,
       w * x * w⁻¹ ∈ D.Eu u ⊔ D.F := by
     intro w hw
-    obtain ⟨k, hk, y, hy, rfl⟩ := sup_decomp_of_le_normalizer (K3B_F_le_normalizer hs hu) hw
+    obtain ⟨k, hk, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (K3B_F_le_normalizer hs hu) hw
     exact K3B_conj_mul (hKH k hk) (hFH y hy)
   refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' (sup_le hEC hFC) ?_ (K3B_H_odd hs hu)
   intro c hc x hx
@@ -449,27 +406,27 @@ theorem K3B_le_H (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (hu2 : 
     fun x hx => ⟨S₁_le_K D.toSPLNot0 hx.1, hx.2⟩
   have hWt : ∀ w ∈ (D.K ⊓ centralizer ({u} : Set G)) ⊔ D.F,
       D.t * w * D.t⁻¹ ∈ (D.K ⊓ centralizer ({u} : Set G)) ⊔ D.F :=
-    K3B_conj_mem_sup (fun x hx => Subgroup.mem_sup_left
+    conj_mem_sup_of_conj_mem (fun x hx => Subgroup.mem_sup_left
       (K3B_conj_mem_inf_centralizer (t_normalizes_K hs) hut x hx))
       (fun x hx => Subgroup.mem_sup_right (t_normalizes_F hs x hx))
   intro n hn
-  have hnC₀ : n ∈ D.C ⊓ centralizer ({u} : Set G) := TwoThin.pPrimeCoreOf_le _ hn
+  have hnC₀ : n ∈ D.C ⊓ centralizer ({u} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hn
   have hodd : Odd (orderOf n) := by
     have h1 : orderOf n ∣ Nat.card ↥(pPrimeCoreOf 2 (D.C ⊓ centralizer ({u} : Set G))) := by
       rw [← Subgroup.orderOf_mk n hn]
       exact orderOf_dvd_natCard _
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) h1
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) h1
   have hnM : n ^ orderOf n = 1 := pow_orderOf_eq_one n
   have hnW : n ∈ (D.K ⊓ centralizer ({u} : Set G)) ⊔ D.F := by
     rcases K3B_C0_cases hs hu hut n hnC₀ with h | h
     · exact h
-    · refine K3B_mem_of_sq_mem hodd hnM ?_
+    · refine mem_of_sq_mem hodd hnM ?_
       have e : n ^ 2 = (n * D.t) * (D.t * (n * D.t) * D.t⁻¹) := by
         calc n ^ 2 = n * (D.t * D.t) * n := by rw [htt, mul_one, pow_two]
           _ = (n * D.t) * (D.t * (n * D.t) * D.t⁻¹) := by group
       rw [e]
       exact Subgroup.mul_mem _ h (hWt _ h)
-  obtain ⟨k, hk, y, hy, hn_eq⟩ := sup_decomp_of_le_normalizer (K3B_F_le_normalizer hs hu) hnW
+  obtain ⟨k, hk, y, hy, hn_eq⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (K3B_F_le_normalizer hs hu) hnW
   obtain ⟨e, he, p, hp, hk_eq⟩ := K3B_CK_decomp hs hu hu2 huz hnorm hCKcard hEcard k hk
   have hpy : p * y = y * p := K3B_F_comm hy hp.1
   have hn' : n = (e * y) * p := by
@@ -481,7 +438,7 @@ theorem K3B_le_H (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.S₁) (hu2 : 
   have hpnorm : ∀ p ∈ D.S₁ ⊓ centralizer ({u} : Set G), ∀ h ∈ D.Eu u ⊔ D.F,
       p * h * p⁻¹ ∈ D.Eu u ⊔ D.F := by
     intro p hp
-    refine K3B_conj_mem_sup (fun x hx => Subgroup.mem_sup_left
+    refine conj_mem_sup_of_conj_mem (fun x hx => Subgroup.mem_sup_left
       (TwoThin.pPrimeCoreOf_normalized _ (hPle hp) hx)) (fun f hf => ?_)
     have : p * f * p⁻¹ = f := by rw [K3B_F_comm hf hp.1]; group
     rw [this]

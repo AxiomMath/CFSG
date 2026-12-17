@@ -8,7 +8,7 @@ public meta import CFSG.Sporadic.Schreier.Co3CentralizerCheck
 public meta import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.Monster.B.Mathieu.Order
 public import CFSG.Sporadic.Schreier.Co3SecondCheckInputs
-public import Certificates.Certificate2159
+import Certificates.Kernel.SporSch.Co3.Second
 
 public section
 
@@ -21,13 +21,13 @@ theorem co3M1CommChain_check :
     rawChainOK 276 (co3M1CommArrs.extract 0 co3M1CommGenCount) co3M1CommArrs co3M1CommBaseArr
       (wordsArr co3M1CommGenCount co3M1CommStrongCount co3M1CommDerivations) 4 = true ∧
     rawOrbitSizes 276 co3M1CommArrs co3M1CommBaseArr = [132, 72, 5, 2] :=
-  Certificates.certificate2159.1
+  CertificateChecks.KernelSporSch.Co3Second.facts.1
 
 theorem co3M112Chain_check :
     rawChainOK 12 (co3M112Arrs.extract 0 co3M112GenCount) co3M112Arrs co3M112BaseArr
       (wordsArr co3M112GenCount co3M112StrongCount co3M112Derivations) 4 = true ∧
     rawOrbitSizes 12 co3M112Arrs co3M112BaseArr = [12, 11, 10, 9, 8] :=
-  Certificates.certificate2159.2.1
+  CertificateChecks.KernelSporSch.Co3Second.facts.2.1
 
 theorem co3Second_check :
     (∀ k < 3, eqA 276 co3M1CommArrs[k]!
@@ -37,6 +37,6 @@ theorem co3Second_check :
     coversOK 12 co3Kappa1Gens (co3M112Arrs.extract 0 5) = true ∧
     siftA 12 co3M112Levels co3M112BaseArr 0 (imageList m12gA).toArray = true ∧
     siftA 12 co3M112Levels co3M112BaseArr 0 (imageList m12gB).toArray = true :=
-  Certificates.certificate2159.2.2
+  CertificateChecks.KernelSporSch.Co3Second.facts.2.2
 
 end CFSG.Sporadic.Schreier.Co3

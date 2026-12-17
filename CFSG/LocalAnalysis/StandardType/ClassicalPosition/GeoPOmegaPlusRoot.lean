@@ -137,3 +137,39 @@ theorem exists_conj_rootGroup_eq_siegelGroup_POmegaPlus (n : ℕ) (F : Type) [Fi
     rw [h2, h3]
 
 end CFSG.StandardType.ClassicalPosition
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_plus_ambient (f ρ : ℕ) (hρ : 3 ≤ ρ) :
+    ∀ a₁ a₂ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
+      ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) →
+      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 →
+      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 →
+      (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) →
+      ∃ β : Fin (Spin.plusDatum ρ (GaloisField 2 f) hρ).rank → ℤ,
+        β ∈ (Spin.plusDatum ρ (GaloisField 2 f) hρ).roots ∧
+        GGLongRoot (Spin.plusDatum ρ (GaloisField 2 f) hρ) β ∧
+        ∃ u : spinGroup (Spin.quadPlus ρ (GaloisField 2 f)),
+          (((Spin.plusDatum ρ (GaloisField 2 f) hρ).rootGroup β).map
+            (MulAut.conj u).toMonoidHom).map
+            (Spin.spinAction (Spin.quadPlus ρ (GaloisField 2 f))) =
+              siegelGroup (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ ∧
+          (((Spin.plusDatum ρ (GaloisField 2 f) hρ).rootGroup (-β)).map
+            (MulAut.conj u).toMonoidHom).map
+            (Spin.spinAction (Spin.quadPlus ρ (GaloisField 2 f))) =
+              siegelGroup (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ :=
+  fun a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀ =>
+    exists_conj_rootGroup_eq_siegelGroup_POmegaPlus ρ (GaloisField 2 f) hρ
+      a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀
+
+end CFSG.StandardType.ClassicalPosition

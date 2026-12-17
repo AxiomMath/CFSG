@@ -227,6 +227,6 @@ theorem sharply_four_transitive_GL2_centralizer_exact_M11
   obtain ⟨f, hf, ⟨e⟩⟩ := sharply_four_transitive_quaternion_action_exact_M11 hΩ hsharp
     (exists_triple_stabilizer_mulEquiv_quaternion hinv ht φ hΩ hsharp)
   exact ⟨⟨f, hf⟩, ⟨e⟩, ⟨e.trans (MulEquiv.subgroupCongr
-    (statedM11_eq_nativeM11.trans lowTwoRankStatedM11_eq_nativeM11.symm))⟩⟩
+    (statedM11_eq_nativeM11.trans statedM11_eq_nativeM11.symm))⟩⟩
 
 end CFSG.Semidihedral.GL2Recognition

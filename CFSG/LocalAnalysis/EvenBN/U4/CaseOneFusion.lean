@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneTorus
 public import CFSG.LocalAnalysis.EvenBN.U4.NormalizerB1OrderTwo
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModuleTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,7 +14,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 namespace Setting
@@ -27,7 +31,7 @@ theorem R2G_conj_mem_F_of_mem_W (hS : Setting h L η t Q T) {w : G} (hw : w ∈ 
     (miyamotoR2G h L η)⁻¹ * w * miyamotoR2G h L η ∈ miyamotoFG h L η t Q := by
   have : CharP K 2 := h.charP
   set r := miyamotoR2G h L η with hr
-  have hrN := hS.I2N2_le_normalizer_F2 (mem_sup_right hS.R2G_mem_N2)
+  have hrN := hS.I2N2_le_normalizer_F2 (Subgroup.mem_sup_right hS.R2G_mem_N2)
   have hwF2 : r⁻¹ * w * r ∈ miyamotoF2G h L η t Q := by
     have := (mem_normalizer_iff.1 (inv_mem hrN) w).1 (hS.W_le_F2 hw)
     rwa [inv_inv] at this
@@ -47,7 +51,7 @@ theorem R2G_conj_mem_F_of_mem_W (hS : Setting h L η t Q T) {w : G} (hw : w ∈ 
   have hmem : r⁻¹ * w * r ∈ miyamotoRG h L η t Q ⊓
       centralizer (miyamotoPull h L η (miyamotoI1r2 h) : Set G) := mem_inf.2 ⟨hwF2.2, hC⟩
   rw [hS.RG_inf_centralizer_I1r2] at hmem
-  exact mem_sup_right hmem
+  exact Subgroup.mem_sup_right hmem
 
 theorem exists_conj_mem_F1_of_mem_F2 (hS : Setting h L η t Q T) {J : Subgroup G}
     (hJW : J ≤ normalizer (𝓦 : Set G)) (hJE : J ≤ normalizer (miyamotoEG h L η Q : Set G))
@@ -58,7 +62,7 @@ theorem exists_conj_mem_F1_of_mem_F2 (hS : Setting h L η t Q T) {J : Subgroup G
     ∃ g : G, g * x * g⁻¹ ∈ miyamotoF1G h L η t := by
   rw [hS.F2_eq] at hx
   obtain ⟨φ, hφ, w, hw, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' (inf_le_left.trans hS.RG_le_normalizer_F) hx
+    exists_mul_of_sup (inf_le_left.trans hS.RG_le_normalizer_F) hx
   by_cases hw1 : w = 1
   · refine ⟨1, ?_⟩
     rw [hw1, mul_one, one_mul, inv_one, mul_one]
@@ -132,7 +136,7 @@ theorem exists_conj_mem_F1_of_mem_F2 (hS : Setting h L η t Q T) {J : Subgroup G
   have hImgN : Img ≤ normalizer (miyamotoEG h L η Q : Set G) := fun y hy =>
     mem_normalizer_of_mem_centralizer'
       (hS.RG_le_centralizer_E (hS.F_le_RG (hImgF hy)))
-  have h1 := card_sup_mul_card_inf_eq hImgN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hImgN
   rw [hImgE, card_bot, mul_one, hS.card_E, hImgcard] at h1
   have hle : miyamotoEG h L η Q ⊔ Img ≤ miyamotoFG h L η t Q ⊓ centralizer ({w} : Set G) :=
     sup_le (le_inf (hS.E_le_F) fun e he => mem_centralizer_singleton_iff.2
@@ -146,7 +150,7 @@ theorem exists_conj_mem_F1_of_mem_F2 (hS : Setting h L η t Q T) {J : Subgroup G
   have hφC : φ ∈ miyamotoEG h L η Q ⊔ Img := by
     rw [heq]
     exact mem_inf.2 ⟨hφ, mem_centralizer_singleton_iff.2 hφw.symm⟩
-  obtain ⟨e, he, y, ⟨v, rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hImgN hφC
+  obtain ⟨e, he, y, ⟨v, rfl⟩, rfl⟩ := exists_mul_of_sup hImgN hφC
   set r := miyamotoR2G h L η with hr
   have hrE : r ∈ centralizer (miyamotoEG h L η Q : Set G) := hS.N2G_le_centralizer_E hS.R2G_mem_N2
   have hcv := hS.F1_mul_self _ (hS.F_le_F1 (hcF v v.2))
@@ -196,7 +200,7 @@ theorem conj_t_not_mem_RG_of_card_le (hS : Setting h L η t Q T) {J : Subgroup G
       rw [mem_centralizer_singleton_iff, ← e]
       exact hS.F1_comm hy hc
   have hcard' := hS.card_le_of_le_centralizer_conj (c * g⁻¹) hle
-    (GMS.isElementaryAbelian_of_mul_self hS.F1_mul_self)
+    (RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq hS.F1_mul_self)
   rw [hS.card_F1] at hcard'
   have hq := hS.four_le
   have h4 : 4 * (2 ^ f) ^ 4 ≤ (2 ^ f) ^ 4 * (2 ^ f) ^ 4 :=
@@ -224,12 +228,12 @@ theorem card_F_inf_centralizer_le_aux (hS : Setting h L η t Q T)
   have hCN : C ≤ normalizer (Z : Set G) := fun x hx =>
     mem_normalizer_of_mem_centralizer' (mem_centralizer_iff.2 fun z hz =>
       hFab z (hZF hz) x (mem_inf.1 hx).1)
-  have h1 := card_sup_mul_card_inf_eq hCN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   have hinf : Z ⊓ C ≤ miyamotoEG h L η Q := by
     intro z hz
     obtain ⟨hzZ, hzFC⟩ := mem_inf.1 hz
     obtain ⟨-, hzC⟩ := mem_inf.1 hzFC
-    have hz1 : w₁ * z = z * w₁ := mem_centralizer_iff.1 (mem_inf.1 hzZ).2 w₁ (mem_sup_right hw₁)
+    have hz1 : w₁ * z = z * w₁ := mem_centralizer_iff.1 (mem_inf.1 hzZ).2 w₁ (Subgroup.mem_sup_right hw₁)
     have hzw : z * (w₁ * w₂) = (w₁ * w₂) * z := mem_centralizer_singleton_iff.1 hzC
     refine hfix w₂ hw₂ hw₂1 (mem_inf.2 ⟨hzZ, mem_centralizer_singleton_iff.2 ?_⟩)
     calc z * w₂ = w₁⁻¹ * (w₁ * z) * w₂ := by group
@@ -266,7 +270,7 @@ theorem card_F_inf_centralizer_le [Fintype k] (hS : Setting h L η t Q T)
     fun x hx y hy => (mem_centralizer_iff.1 (Common.prodFactorTwo_le_centralizer ψ
       (mem_inf.1 hy).2) x (mem_inf.1 hx).2)
   rw [← (hS.W_eq_sup (ψ := ψ) hk).1] at hw
-  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hw
+  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hw
   by_cases hw₂1 : w₂ = 1
   · subst hw₂1
     rw [mul_one] at hw1 ⊢

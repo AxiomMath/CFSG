@@ -55,7 +55,7 @@ theorem wk_mem : ∀ wd : List ℕ, (∀ a ∈ wd, a < 63) → ∀ A : ℕ, perm
       PF.strictN_eqP _ (wk wd)
     rw [e]
     refine wk_mem wd (fun a ha => hl a (List.mem_cons_of_mem l ha)) _
-      (permB_pcomp hsz h1 (S_permB (by omega))) ?_
+      (CFSG.KC.Wit3.permB_mul hsz h1 (S_permB (by omega))) ?_
     rw [permOfArr_pcomp hsz h1 (S_permB (by omega))]
     exact co3X36.mul_mem h2 (S_mem hl0)
 

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrOddTimesTwoTransport
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,16 +25,10 @@ theorem isPComponent_subgroupOf_of_isSubnormal {L Y Z : Subgroup G} (hLY : L ≤
   exact (CatalogueBPrimeJoin.pComponent_subnormal_overgroup_iff 2 (L.subgroupOf Z)
     (Y.subgroupOf Z) (fun _ hx => hLY hx) hY).mp hL
 
-theorem isPComponent_subgroupOf_of_le {L Y Z : Subgroup G} (hLY : L ≤ Y) (hYZ : Y ≤ Z)
-    (hL : IsPComponent 2 (L.subgroupOf Z)) : IsPComponent 2 (L.subgroupOf Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← isPComponent_subgroupOf_subgroupOf_iff' hYZ 2 Nat.prime_two]
-  exact CatalogueBPrimeJoin.pComponent_restrict_overgroup 2 hL (fun _ hx => hLY hx)
-
 omit [Finite G] in
 theorem conjugate_le_of_mem {M H : Subgroup G} (hMH : M ≤ H) {g : G} (hg : g ∈ H) :
     conjugate M g ≤ H := fun x hx => by
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h := mul_mem (mul_mem (inv_mem hg) (hMH hx)) hg
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
 
@@ -183,50 +182,13 @@ theorem pPrimeCore_normalizer_le_centralizer {B : Subgroup G} (hB : IsPGroup 2 B
   rw [h1, mem_bot] at h2
   exact (congrArg Subtype.val (commutatorElement_eq_one_iff_mul_comm.mp h2)).symm
 
-omit [Finite G] in
-theorem centralizer_le_normalizer' (B : Subgroup G) :
-    centralizer (B : Set G) ≤ normalizer (B : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  rw [mem_centralizer_iff] at hg
-  constructor
-  · intro hh
-    rw [← hg h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have h1 := hg _ hh
-    have h2 : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * ((g * h * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * h * g⁻¹)) := by rw [h1]
-        _ = g * h * g⁻¹ := by group
-    rw [h2]
-    exact hh
-
-omit [Finite G] in
-theorem centralizer_normal_normalizer (B : Subgroup G) :
-    ((centralizer (B : Set G)).subgroupOf (normalizer (B : Set G))).Normal := by
-  refine ⟨fun c hc n => ?_⟩
-  rw [mem_subgroupOf] at hc ⊢
-  rw [mem_centralizer_iff] at hc ⊢
-  intro b hb
-  have hn : (n : G)⁻¹ * b * n ∈ B := by
-    have := (mem_normalizer_iff.mp (inv_mem n.2) b).mp hb
-    rwa [inv_inv] at this
-  have h1 := hc _ hn
-  simp only [coe_mul, coe_inv]
-  calc b * ((n : G) * c * (n : G)⁻¹)
-      = (n : G) * ((n : G)⁻¹ * b * n * c) * (n : G)⁻¹ := by group
-    _ = (n : G) * (c * ((n : G)⁻¹ * b * n)) * (n : G)⁻¹ := by rw [h1]
-    _ = (n : G) * c * (n : G)⁻¹ * b := by group
-
 theorem pPrimeCore_normalizer_eq_centralizer {B : Subgroup G} (hB : IsPGroup 2 B) :
     (pPrimeCore 2 ↥(normalizer (B : Set G))).map (normalizer (B : Set G)).subtype =
       (pPrimeCore 2 ↥(centralizer (B : Set G))).map (centralizer (B : Set G)).subtype := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := normalizer (B : Set G) with hN
   set C := centralizer (B : Set G) with hCdef
-  have hCN : C ≤ N := centralizer_le_normalizer' B
+  have hCN : C ≤ N := centralizer_le_normalizer_set B
   have hsub : (C.subgroupOf N).IsSubnormal := (centralizer_normal_normalizer B).isSubnormal
   have h := map_pPrimeCore_eq_inf_of_isSubnormal hsub
   have h' := congrArg (map N.subtype) h
@@ -304,7 +266,7 @@ theorem iSup_conjugate_eq_orbit {H M T : Subgroup G} {a : G} (haH : a ∈ H)
   have hKE : K ≤ E := sup_le hME hMaE
   have hEM : E ≤ normalizer (M : Set G) := UGSChain.map_pLayer_le_normalizer hMH hM
   have hEMa : E ≤ normalizer (conjugate M a : Set G) := UGSChain.map_pLayer_le_normalizer hMaH hMa
-  have hEK : E ≤ normalizer (K : Set G) := fun g hg => mem_normalizer_sup (hEM hg) (hEMa hg)
+  have hEK : E ≤ normalizer (K : Set G) := fun g hg => mem_normalizer_sup' (hEM hg) (hEMa hg)
   refine ⟨hKE, hEK, ?_⟩
   set S := ⨆ e ∈ E, conjugate T e with hSdef
   have hTKk : T ≤ K := hTK.trans inf_le_left
@@ -312,17 +274,17 @@ theorem iSup_conjugate_eq_orbit {H M T : Subgroup G} {a : G} (haH : a ∈ H)
   have hTH : T ≤ H := hTKk.trans hKH
   have hTS : T ≤ S := by
     have h1 : conjugate T 1 ≤ S := le_iSup₂_of_le (1 : G) (one_mem E) le_rfl
-    rwa [UnbalancedLayer.conjugate_one] at h1
+    rwa [LiteratureLocal.conjugate_one'] at h1
   have hSK : S ≤ K := iSup₂_le fun e he => by
     rw [← UnbalancedLayer.conjugate_eq_of_mem_normalizer (hEK he)]
     exact map_mono hTKk
   have hES : E ≤ normalizer (S : Set G) := fun g hg => mem_normalizer_iSup_conjugate_of_mem hg
   have haE : a ∈ normalizer (E : Set G) := by
     have : (pLayer ↥H 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pLayer ↥H 2)
+    exact normalizer_le_normalizer_map_characteristic H (pLayer ↥H 2)
       (le_normalizer haH)
   have haT : a ∈ normalizer (T : Set G) :=
-    UnbalancedLayer.mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer hTC)
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hTC)
   have haS : a ∈ normalizer (S : Set G) := mem_normalizer_iSup_conjugate_of_normalizer haE haT
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥H) with hπ
   have hS₁M : S.subgroupOf H ≤ normalizer (M.subgroupOf H : Set H) := fun s hs =>
@@ -361,7 +323,7 @@ theorem iSup_conjugate_eq_orbit {H M T : Subgroup G} {a : G} (haH : a ∈ H)
     set Sb := (S.subgroupOf H).map π with hSbdef
     have hSbA : Sb ≤ normalizer (A : Set (↥H ⧸ pPrimeCore 2 ↥H)) :=
       (map_mono hS₁M).trans (le_normalizer_map π)
-    have hD : ⁅A, Sb⁆ ≤ A := UnbalancedLayer.commutator_le_left_of_le_normalizer hSbA
+    have hD : ⁅A, Sb⁆ ≤ A := comm_le_of_le_normalizer hSbA
     have hDn : ((⁅A, Sb⁆ : Subgroup (↥H ⧸ pPrimeCore 2 ↥H)).subgroupOf A).Normal :=
       (normal_subgroupOf_iff_le_normalizer hD).mpr (normalizer_commutator_ge_left A Sb)
     rcases LocalCores.quasisimple_normal_subgroups hAq hDn with htop | hcen
@@ -393,7 +355,7 @@ theorem iSup_conjugate_eq_orbit {H M T : Subgroup G} {a : G} (haH : a ∈ H)
         obtain ⟨x, hx, rfl⟩ := hu
         have hx' : a' * x * a'⁻¹ ∈ M.subgroupOf H := by
           rw [mem_subgroupOf]
-          exact (UnbalancedLayer.mem_conjugate_iff.mp hx)
+          exact (SolAltLit.mem_conjugate_iff_conj.mp hx)
         have hw := hTbA t ht _ (mem_map_of_mem π hx')
         rw [map_mul, map_mul, map_inv] at hw
         have hta := hTba t ht
@@ -440,51 +402,6 @@ namespace CFSG.ComponentClassification.UnbalancedCorr
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normalizer_ne_top_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ x y : G, x * y ≠ y * x)
-    {B : Subgroup G} (hB1 : B ≠ ⊥) (hB : IsPGroup 2 B) : normalizer (B : Set G) ≠ ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro htop
-  have hBn : B.Normal := normalizer_eq_top_iff.mp htop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal B with h | h
-  · exact hB1 h
-  · obtain ⟨x, y, hxy⟩ := hnonab
-    have hG : IsPGroup 2 G := by
-      rw [h] at hB
-      exact hB.of_equiv Subgroup.topEquiv
-    have : Nontrivial G := ⟨⟨x * y, y * x, hxy⟩⟩
-    have hZ := hG.center_nontrivial
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with hz | hz
-    · rw [hz] at hZ
-      exact (Subgroup.nontrivial_iff_ne_bot ⊥).mp hZ rfl
-    · have hy : y ∈ center G := by rw [hz]; exact mem_top y
-      exact hxy (mem_center_iff.mp hy x)
-
-theorem isKGroupCat_of_ne_top (hK : Assembly.KProper Blueprint.Catalog G) {H : Subgroup G}
-    (hH : H ≠ ⊤) : SectionRank.IsKGroupCat ↥H :=
-  UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-    (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK H hH
-
-theorem le_pLayer_of_isPComponent_centralizer
-    (hS : LocalAnalysis.ComponentInitial.SchreierFor Blueprint.Catalog)
-    {H : Subgroup G} (hK : SectionRank.IsKGroupCat ↥H) {a : G} (haH : a ∈ H)
-    (ha : orderOf a = 2) {T : Subgroup G} (hT : T ≤ centralizer ({a} : Set G) ⊓ H)
-    (hTpc : IsPComponent 2 (T.subgroupOf (centralizer ({a} : Set G) ⊓ H))) :
-    T ≤ (pLayer ↥H 2).map H.subtype := by
-  have ha' : orderOf (⟨a, haH⟩ : H) = 2 := by rw [Subgroup.orderOf_mk]; exact ha
-  have hcena := UGSChain.centralizer_mk_eq_subgroupOf haH
-  have hT'C : T.subgroupOf H ≤ centralizer ({(⟨a, haH⟩ : H)} : Set H) := by
-    rw [hcena]
-    intro y hy
-    exact mem_subgroupOf.mpr (hT (mem_subgroupOf.mp hy))
-  have hT'pc : IsPComponent 2 ((T.subgroupOf H).subgroupOf
-      (centralizer ({(⟨a, haH⟩ : H)} : Set H))) := by
-    rw [hcena, isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2 Nat.prime_two]
-    exact hTpc
-  have h := (UGSChain.kGroup_involution_fixed_two_layer_containment_of_schreier hS hK ha').1
-    _ hT'C hT'pc
-  intro t ht
-  exact ⟨⟨t, (hT ht).2⟩, h (show (⟨t, (hT ht).2⟩ : H) ∈ T.subgroupOf H from ht), rfl⟩
 
 end CFSG.ComponentClassification.UnbalancedCorr
 

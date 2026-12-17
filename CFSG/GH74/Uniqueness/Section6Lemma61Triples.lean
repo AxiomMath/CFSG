@@ -28,6 +28,6 @@ theorem lemma61b_of_lemma61a {Z : Set X} {M : Subgroup X} (h61a : Lemma61aStmt Z
     ⟨hγ₂, hδ₂, hs₂, hs₂γ, h2⟩
   refine ⟨g, hg1, hg2, ?_⟩
   have e : g * (g⁻¹ * s₁ * g) = s₁ * g := by group
-  rw [← hs₁δ, ← hs₂δ, ← hg2, ← hg3, conjugate_conjugate, conjugate_conjugate, e]
+  rw [← hs₁δ, ← hs₂δ, ← hg2, ← hg3, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, e]
 
 end CFSG.GH74.Uniqueness

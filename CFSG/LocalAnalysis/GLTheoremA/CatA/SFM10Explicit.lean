@@ -14,7 +14,7 @@ variable {K : Type} [Field K]
 theorem three_eq_zero_of_natCard_eq_27 [Finite K] (hK : Nat.card K = 27) : (3 : K) = 0 := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
+  have h := Nat.cast_card_eq_zero K
   rw [← Nat.card_eq_fintype_card, hK] at h
   have h3 : (3 : K) ^ 3 = 0 := by
     rw [show (3 : K) ^ 3 = ((27 : ℕ) : K) by norm_num]

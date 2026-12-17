@@ -43,13 +43,6 @@ theorem perpGen_le {K H : Subgroup G} (h : ∀ M ∈ KPerp Ω K, M ≤ H) :
     perpGen Ω K ≤ H :=
   iSup₂_le h
 
-theorem commutes_of_mem_omegaNbr (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
-    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) : Commutes K J := by
-  have h1 := (mem_omegaNbr_iff hΩ h2).mp hJ
-  have hKJ : K ∈ omegaNbr Ω J := Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hK h1.1 hJ
-  have h1' := (mem_omegaNbr_iff hΩ h2).mp hKJ
-  exact commutes_of_mutual_normalizer hΩ h2 hK h1.1 (Ne.symm h1.2.1) h1'.2.2 h1.2.2
-
 theorem perpGen_le_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
     {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z) :
     perpGen Ω K ≤ Subgroup.centralizer ({z} : Set G) := by

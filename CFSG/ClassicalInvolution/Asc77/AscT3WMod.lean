@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3VConj
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC7
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,73 +19,6 @@ open scoped commutatorElement
 section Pure
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem w_sq_mem_of_card_eq {R Q : Subgroup G} {u : G} (huR : Subgroup.zpowers u ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card (Subgroup.zpowers u)) (hQR : Q ≤ R)
-    (hQu : Nat.card Q = Nat.card (Subgroup.zpowers u)) : u ^ 2 ∈ Q := by
-  set U := Subgroup.zpowers u with hU
-  have hUpos : 0 < Nat.card U := Nat.card_pos
-  have h1 : U.relIndex R = 2 := by
-    have := Subgroup.relIndex_mul_card (H := U) (K := R)
-    rw [inf_eq_left.mpr huR, hcard] at this
-    exact Nat.eq_of_mul_eq_mul_right hUpos (by rw [this])
-  have h2 : U.relIndex Q ≤ 2 := h1 ▸ Subgroup.relIndex_le_of_le_right hQR (by omega)
-  have h3 := Subgroup.relIndex_mul_card (H := U) (K := Q)
-  have h4 := Subgroup.relIndex_mul_card (H := Q) (K := U)
-  have hpos : 0 < Nat.card ↥(Q ⊓ U) := Nat.card_pos
-  have h5 : Q.relIndex U = U.relIndex Q := by
-    rw [inf_comm, hQu] at h3
-    exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h4, h3])
-  have huU : u ∈ U := Subgroup.mem_zpowers u
-  have h6 : Q.relIndex U = 1 ∨ Q.relIndex U = 2 := by
-    have h0 : Q.relIndex U ≠ 0 := by
-      intro h
-      rw [h, zero_mul] at h4
-      exact hUpos.ne' h4.symm
-    omega
-  rcases h6 with h6 | h6
-  · have hT : Q.subgroupOf U = ⊤ := Subgroup.index_eq_one.mp h6
-    have : (⟨u, huU⟩ : U) ∈ Q.subgroupOf U := hT ▸ Subgroup.mem_top _
-    exact Q.pow_mem (Subgroup.mem_subgroupOf.mp this) 2
-  · have := Subgroup.sq_mem_of_index_two h6 ⟨u, huU⟩
-    exact Subgroup.mem_subgroupOf.mp this
-
-theorem w_closure_pair_eq_of_card {R : Subgroup G} {u r : G} (huR : u ∈ R)
-    (hcard : Nat.card R = 2 * Nat.card (Subgroup.zpowers u)) (hrR : r ∈ R)
-    (hrU : r ∉ Subgroup.zpowers u) : R = Subgroup.closure {u, r} := by
-  set H := Subgroup.closure ({u, r} : Set G) with hH
-  have hHR : H ≤ R := (Subgroup.closure_le R).mpr (by
-    rintro x (rfl | rfl)
-    · exact huR
-    · exact hrR)
-  have hUH : Subgroup.zpowers u ≤ H :=
-    Subgroup.zpowers_le.mpr (Subgroup.subset_closure (Set.mem_insert u _))
-  have hrH : r ∈ H := Subgroup.subset_closure (Set.mem_insert_of_mem u rfl)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hUH
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hHR
-  have hpos : 0 < Nat.card (Subgroup.zpowers u) := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hk
-    have e := Subgroup.eq_of_le_of_card_ge hUH hk.le
-    rw [← e] at hrH
-    exact hrU hrH
-  have hkm : k * m = 2 := by
-    have := hcard
-    rw [hm, hk, mul_assoc] at this
-    have h2 : Nat.card (Subgroup.zpowers u) * (k * m) = Nat.card (Subgroup.zpowers u) * 2 := by
-      rw [this]
-      ring
-    exact Nat.eq_of_mul_eq_mul_left hpos h2
-  have hm1 : m = 1 := by
-    rcases Nat.dvd_prime Nat.prime_two |>.mp ⟨k, by rw [← hkm, mul_comm]⟩ with h | h
-    · exact h
-    · exfalso
-      rw [h] at hkm
-      have : k = 1 := by omega
-      exact hk1 this
-  rw [hm1, mul_one] at hm
-  exact (Subgroup.eq_of_le_of_card_ge hHR hm.le).symm
 
 theorem w_isUniqueInvolution_zpowers {u : G} {k : ℕ} (hu : orderOf u = 2 ^ (k + 1)) :
     IsUniqueInvolution (Subgroup.zpowers u) (u ^ 2 ^ k) where
@@ -186,7 +121,7 @@ theorem Std20.w_modular (d : Std20 p f K K' J S R R' W V z t) (c7 : Concl20_7 S 
   refine ⟨u, k, by omega, hu, huo, ?_, r, hrR, hrW, hra⟩
   have hu2 : b * u ^ 2 * b⁻¹ = u ^ 2 := by
     have h := Subgroup.mem_centralizer_singleton_iff.mp
-      (hQb (w_sq_mem_of_card_eq huR hcRu hQR hUQ.symm))
+      (hQb (sq_mem_of_card_eq huR hcRu hQR hUQ.symm))
     calc b * u ^ 2 * b⁻¹ = u ^ 2 * b * b⁻¹ := by rw [h]
       _ = u ^ 2 := by group
   have hbW : b ∈ Subgroup.normalizer (W : Set G) := d.hWN hbS
@@ -199,7 +134,7 @@ theorem Std20.w_modular (d : Std20 p f K K' J S R R' W V z t) (c7 : Concl20_7 S 
   have hu1 : b * u * b⁻¹ ≠ u := by
     intro h
     apply hbX
-    have hcl := w_closure_pair_eq_of_card (huR (Subgroup.mem_zpowers u)) hcRu hrR
+    have hcl := closure_pair_eq_of_card (huR (Subgroup.mem_zpowers u)) hcRu hrR
       (hu ▸ hrU)
     have hbR : ∀ x ∈ R, x * b = b * x := by
       intro x hx

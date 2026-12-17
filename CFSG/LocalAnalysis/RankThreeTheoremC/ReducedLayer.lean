@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSL
 import CFSG.LocalAnalysis.RankThreeTheoremC.GaschutzTransfer
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -81,27 +83,6 @@ theorem commute_of_mem_layer {X : Type*} [Group X] [Finite X] {c : X} (hc : (zpo
   exact mem_centralizer_iff.1 ((commutator_eq_bot_iff_le_centralizer.1 hcomm) he) c
     (mem_zpowers c)
 
-theorem exists_eq_mul_of_mem_sup_of_commute {X : Type*} [Group X] {A B : Subgroup X}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {c : X} (hc : c ∈ A ⊔ B) :
-    ∃ u ∈ A, ∃ v ∈ B, c = u * v := by
-  let S : Subgroup X :=
-    { carrier := {x | ∃ u ∈ A, ∃ v ∈ B, x = u * v}
-      mul_mem' := by
-        rintro _ _ ⟨u, hu, v, hv, rfl⟩ ⟨u', hu', v', hv', rfl⟩
-        refine ⟨u * u', A.mul_mem hu hu', v * v', B.mul_mem hv hv', ?_⟩
-        calc u * v * (u' * v') = u * (v * u') * v' := by group
-          _ = u * (u' * v) * v' := by rw [← h u' hu' v hv]
-          _ = u * u' * (v * v') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨u, hu, v, hv, rfl⟩
-        refine ⟨u⁻¹, A.inv_mem hu, v⁻¹, B.inv_mem hv, ?_⟩
-        calc (u * v)⁻¹ = v⁻¹ * u⁻¹ := by group
-          _ = u⁻¹ * v⁻¹ := (h u⁻¹ (A.inv_mem hu) v⁻¹ (B.inv_mem hv)).symm }
-  have hle : A ⊔ B ≤ S := sup_le (fun x hx => ⟨x, hx, 1, B.one_mem, by simp⟩)
-    (fun y hy => ⟨1, A.one_mem, y, hy, by simp⟩)
-  exact hle hc
-
 theorem eq_one_of_mem_iSup_components {X : Type*} [Group X] [Finite X] (S : Finset (Subgroup X))
     (hS : ∀ K ∈ S, IsComponentOf K ⊤) (hZ : ∀ K ∈ S, center K = ⊥) :
     ∀ c ∈ (⨆ K ∈ S, K : Subgroup X), (∀ K ∈ S, ∀ x ∈ K, c * x = x * c) → c = 1 := by
@@ -119,7 +100,7 @@ theorem eq_one_of_mem_iSup_components {X : Type*} [Group X] [Finite X] (S : Fins
       have := CFSG.ComponentClassification.LocalComponents.commute_of_ne a K
         (hS a (Finset.mem_insert_self a S)) (hS K (Finset.mem_insert_of_mem hK)) hne
       exact le_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 this)
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_eq_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun x hx y hy => mem_centralizer_iff.1 (hB hy) x hx) hc
     have hu1 : u = 1 := by
       have hcen : (⟨u, hu⟩ : a) ∈ center a := by

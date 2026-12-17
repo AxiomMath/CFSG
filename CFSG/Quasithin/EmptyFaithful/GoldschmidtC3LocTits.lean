@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxMBound
 public import CFSG.Quasithin.Recognition.CertTitsOvergroup
 public import CFSG.Sporadic.Schreier.TitsQTStrong
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsTits
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 set_option linter.unusedSectionVars false
 
@@ -87,14 +89,14 @@ theorem c3Facts_tits : C3Facts ↥titsD titsFlagStab titsLineStab where
     omega
   not_centralizes := fun h => tits_C_ne_top (top_le_iff.1 (by
     rw [← generation_of_overgroup_lattice card_titsPointStab card_titsLineStab
-      titsFlagStab_le_point card_titsFlagStab tits_overgroups]
+      titsFlagStab_le_point card_titsFlagStab CertificateChecks.KernelLocalQT.Tits4139.overgroups]
     exact sup_le tits_H_le_C h))
   maximal := by
     rw [sup_eq_left.2 (tits_normalizer_le.trans titsFlagStab_le_line)]
     refine isMaxSubgroupIn_of_overgroup_bound (B := 6144)
       (ne_top_of_card card_titsPointStab card_titsLineStab).2 (by rw [card_titsLineStab])
       fun Y hY => ?_
-    rcases tits_overgroups Y (titsFlagStab_le_line.trans hY) with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups Y (titsFlagStab_le_line.trans hY) with rfl | rfl | rfl | rfl
     · right
       rw [card_titsFlagStab]
       norm_num
@@ -111,7 +113,7 @@ theorem c3Facts_tits : C3Facts ↥titsD titsFlagStab titsLineStab where
     rw [← titsN_eq_stab, subgroupOf_map_titsD titsK_le_titsD]
     exact CFSG.QuasithinUnique.Vol2Native.L239.Lie.TitsPairs.parabolicFacts_titsN⟩
   inv := fun α hα => (invariant_of_overgroup_lattice card_titsFlagStab card_titsPointStab
-    card_titsLineStab titsFlagStab_le_point titsFlagStab_le_line tits_overgroups hα).2
+    card_titsLineStab titsFlagStab_le_point titsFlagStab_le_line CertificateChecks.KernelLocalQT.Tits4139.overgroups hα).2
   cent := tits_normalizer_le.trans (le_centralizer_centerOf _)
   norm := Or.inl tits_normalizer_le
 

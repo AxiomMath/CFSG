@@ -88,7 +88,7 @@ theorem ti_commute (S : Sylow 3 H) (e : (S : Subgroup H) ≃* W3) {L₁ L₂ : S
   obtain ⟨y, rfl⟩ := e.surjective b
   have hz : (z : H) ∈ L₁ := (hmem₁ z).mp ha
   have hy : (y : H) ∈ L₂ := (hmem₂ y).mp hb
-  have hzy : z * y = y * z := Subtype.ext (component_commute h₁ h₂ h12 hz hy)
+  have hzy : z * y = y * z := Subtype.ext (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h12 hz hy)
   rw [← map_mul e, ← map_mul e, hzy]
 
 theorem not_two_invariant (hH : primeComplementCore (G := H) 3 = ⊥) (S : Sylow 3 H)

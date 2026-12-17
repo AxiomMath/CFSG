@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F4L3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.H13.A5F91
 
 public section
 
@@ -12,28 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13.F431
 section SylowCard
 
 variable {G : Type} [Group G]
-
-theorem burnsideF4ja_card_conjSub (g : G) (K : Subgroup G) :
-    Nat.card (conjSub g K) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem burnsideF4ja_conjSub_of_mem {x : G} {H : Subgroup G} (hx : x ∈ H) :
-    conjSub x H = H := by
-  ext y
-  rw [mem_conjSub]
-  constructor
-  · intro h
-    have h' := H.mul_mem (H.mul_mem hx h) (H.inv_mem hx)
-    rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at h'
-  · intro h
-    exact H.mul_mem (H.mul_mem (H.inv_mem hx) h) hx
-
-theorem burnsideF4ja_isPGroup_zpowers {u : G} (hu : u * u = 1) :
-    IsPGroup 2 (Subgroup.zpowers u) := by
-  have h2 : u ^ 2 = 1 := by rw [pow_two]; exact hu
-  have hdvd : orderOf u ∣ 2 ^ 1 := by rw [pow_one]; exact orderOf_dvd_of_pow_eq_one h2
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 variable [Finite G]
 
@@ -49,15 +29,11 @@ theorem burnsideF4ja_exists_isSylowOf_ge {K Q : Subgroup G} (hQ : IsPGroup 2 Q) 
   rw [← h] at h'
   exact h'
 
-theorem burnsideF4ja_exists_isSylowOf (K : Subgroup G) : ∃ S : Subgroup G, ChF.IsSylowOf 2 S K := by
-  obtain ⟨S, hS, -⟩ := burnsideF4ja_exists_isSylowOf_ge (IsPGroup.of_bot (p := 2)) (bot_le : ⊥ ≤ K)
-  exact ⟨S, hS⟩
-
 theorem burnsideF4ja_card_le_of_isSylowOf {T H P : Subgroup G} (hT : ChF.IsSylowOf 2 T H)
     (hPH : P ≤ H) (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card T := by
   obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le (T := T) (H := H) hT hPH hP
   calc Nat.card P ≤ Nat.card (conjSub x T) := Subgroup.card_le_of_le hx
-    _ = Nat.card T := burnsideF4ja_card_conjSub x T
+    _ = Nat.card T := GH74.QTGen4.DSGen4.dsa6_card_conjSub x T
 
 theorem burnsideF4ja_isSylowOf_of_card_le {T H P : Subgroup G} (hT : ChF.IsSylowOf 2 T H)
     (hPH : P ≤ H) (hP : IsPGroup 2 P) (hc : Nat.card T ≤ Nat.card P) : ChF.IsSylowOf 2 P H := by
@@ -104,9 +80,6 @@ section F440
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E} {Y : Type} [Group Y] {M : Type} [Group M]
 
-theorem burnsideF4ja_bM_eq (β : Cpl M₁ M₂ Y) (ε : Y →* M) (v : ↥(M₁ ⊓ M₂)) :
-    bM β ε v = burnsideF4d_bOne β ε ⟨v, v.2.1⟩ := rfl
-
 theorem burnsideF4ja_bM_injective (β : Cpl M₁ M₂ Y) (hβ : β.IsFaithful) (ε : Y →* M)
     (hε : Function.Injective (epsG β ε)) : Function.Injective (bM β ε) := by
   intro v w h
@@ -134,7 +107,7 @@ theorem burnsideF4ja_F_4_40_of (h33 : F_4_33) (h35 : F_4_35) (h38 : F_4_38) : F_
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hSeq : SinM Gp β ε = subImg (burnsideF4d_bOne β ε) (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) :=
     burnsideF4d_SinM_eq Gp β ε
-  obtain ⟨T, hT⟩ := burnsideF4ja_exists_isSylowOf (MiOne β ε ⊓ MiTwo β ε)
+  obtain ⟨T, hT⟩ := burnsideF4j_exists_sylow (MiOne β ε ⊓ MiTwo β ε)
   have hS : ChF.IsSylowOf 2 (SinM Gp β ε) ⊤ := by
     have h1 := h33 κ f E Gp M₁ M₂ Y β M ε z hyp T hT
     rwa [(h38 κ f E Gp M₁ M₂ Y β M ε z hyp hL T hT).1] at h1
@@ -143,7 +116,7 @@ theorem burnsideF4ja_F_4_40_of (h33 : F_4_33) (h35 : F_4_35) (h38 : F_4_38) : F_
   have hu2 : u * u = 1 := by rw [← hu, ← map_mul, hv2, map_one]
   have huC : u ∈ Subgroup.centralizer ({u} : Set M) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  obtain ⟨P, hP, hPu⟩ := burnsideF4ja_exists_isSylowOf_ge (burnsideF4ja_isPGroup_zpowers hu2)
+  obtain ⟨P, hP, hPu⟩ := burnsideF4ja_exists_isSylowOf_ge (isPGroup_zpowers_of_mul_self hu2)
     (Subgroup.zpowers_le.mpr huC)
   have huP : u ∈ P := hPu (Subgroup.mem_zpowers u)
   obtain ⟨x, -, hPx⟩ := F7.isSylowTwoOf_exists_conj_le (T := SinM Gp β ε) (H := ⊤) hS le_top
@@ -192,7 +165,7 @@ theorem burnsideF4ja_F_4_40_of (h33 : F_4_33) (h35 : F_4_35) (h38 : F_4_38) : F_
       Nat.card ↥(pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ Subgroup.centralizer ({(v : E)} : Set E)) := by
     have h1 := burnsideF4ja_card_le_of_isSylowOf hA' (inf_le_inf_right _ hSbGp)
       (hSbP.to_le inf_le_left)
-    rwa [burnsideF4ja_card_conjSub] at h1
+    rwa [GH74.QTGen4.DSGen4.dsa6_card_conjSub] at h1
   have hCSv : SinM Gp β ε ⊓ Subgroup.centralizer ({bM β ε v} : Set M) =
       subImg (burnsideF4d_bOne β ε)
         (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ Subgroup.centralizer ({(v : E)} : Set E)) := by
@@ -206,7 +179,7 @@ theorem burnsideF4ja_F_4_40_of (h33 : F_4_33) (h35 : F_4_35) (h38 : F_4_38) : F_
   have hM₁ : ∀ X : Subgroup E, pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ X ≤ M₁ := fun X =>
     inf_le_left.trans (hSbH.trans inf_le_left)
   have hle2 : Nat.card ↥P ≤ Nat.card ↥(SinM Gp β ε ⊓ Subgroup.centralizer ({u'} : Set M)) := by
-    rw [← burnsideF4ja_card_conjSub x⁻¹ P]
+    rw [← GH74.QTGen4.DSGen4.dsa6_card_conjSub x⁻¹ P]
     exact Subgroup.card_le_of_le hP'S
   rw [hCSv', L3.card_subImg _ hb₁ (hM₁ _)] at hle2
   have hfinal : Nat.card ↥P ≤
@@ -229,7 +202,7 @@ theorem burnsideF4ja_F_4_44_of
   have hbij : Function.Bijective (epsG β ε) :=
     (Nat.bijective_iff_injective_and_card _).mpr ⟨hyp.inj, hcard.trans hME.symm⟩
   refine ⟨Ġ, inferInstance, Gq, hGq, ?_, ⟨(MulEquiv.ofBijective (epsG β ε) hbij).symm.trans e⟩⟩
-  obtain ⟨T, hT⟩ := burnsideF4ja_exists_isSylowOf (MiOne β ε ⊓ MiTwo β ε)
+  obtain ⟨T, hT⟩ := burnsideF4j_exists_sylow (MiOne β ε ⊓ MiTwo β ε)
   have hodd : Odd Gp.index := (h38 κ f E Gp M₁ M₂ Y β M ε z hyp hL T hT).2.2
   have hGqGp : Nat.card Gq = Nat.card Gp :=
     ChF.burnsideF4a_isGenLie_card_eq hGq.1 hyp.amalgam.model

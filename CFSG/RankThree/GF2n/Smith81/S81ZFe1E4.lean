@@ -39,7 +39,7 @@ theorem smith24E4Uniform_of_inputs (hG1 : E4G1Statement)
     rw [hf0, pow_zero] at hf
     have := hctx.hyp.q4
     omega
-  have : CharP K 2 := Smith81.charP_two_of_card_eq hf1 (hKcard.trans hf)
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hf1 (hKcard.trans hf)
   obtain ⟨K', _, _, _, hK'card, θ₁, hθ₁s, hθ₁k⟩ := hG1 G M Q Z B IH hc h4
   have := Fintype.ofFinite K
   have := Fintype.ofFinite K'

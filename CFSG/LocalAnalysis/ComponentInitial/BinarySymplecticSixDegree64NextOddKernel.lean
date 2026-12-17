@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -75,15 +80,15 @@ theorem degree64_next_jordan [Finite G] {D₂ C₂ : Subgroup G} {ν₂ : G → 
         Ψ (Multiplicative.ofAdd (u, u + v))) ∧
       ∀ u v, (Ψ (Multiplicative.ofAdd (u, v)) : G) ∈ 𝒜₂ ↔ u = 0 := by
   classical
-  have hzR : z ∈ ℛ := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ ℛ := Subgroup.mem_sup_right (mem_zpowers z)
   have hzN : z ∈ 𝒩₂ := le_normalizer hzR
-  have hz1 : z * z = 1 := z_mul_self hz
+  have hz1 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz1
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
   have hA₂C₂ : 𝒜₂ ≤ C₂ := radA_le_of_inf_eq φ hC₂R
   have hC₂c : ∀ x ∈ C₂, ∀ y ∈ C₂, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one hC₂sq hx hy
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hC₂sq hx hy
   have hτA : ∀ M : ↥(binarySymMatrices 3), tauHom φ he (Multiplicative.ofAdd M) ∈ 𝒜₂ :=
     fun M => (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   have hν1 : ν₂ 1 = 0 := by
@@ -118,8 +123,8 @@ theorem degree64_next_jordan [Finite G] {D₂ C₂ : Subgroup G} {ν₂ : G → 
         simp only [toAdd_one, Pi.zero_apply, ZMod.val_zero, pow_zero, mul_one]
       map_mul' := fun u u' => by
         simp only [toAdd_mul, Pi.add_apply]
-        rw [pow_val_add_of_sq (hc2 0), pow_val_add_of_sq (hc2 1), pow_val_add_of_sq (hc2 2),
-          pow_val_add_of_sq (hc2 3), pow_val_add_of_sq (hc2 4), pow_val_add_of_sq (hc2 5)]
+        rw [pow_val_add_two (hc2 0), pow_val_add_two (hc2 1), pow_val_add_two (hc2 2),
+          pow_val_add_two (hc2 3), pow_val_add_two (hc2 4), pow_val_add_two (hc2 5)]
         ac_rfl }
   have hs : ∀ u, (s u : G) = ((c 0 ^ (Multiplicative.toAdd u 0).val *
       c 1 ^ (Multiplicative.toAdd u 1).val * c 2 ^ (Multiplicative.toAdd u 2).val *
@@ -136,7 +141,7 @@ theorem degree64_next_jordan [Finite G] {D₂ C₂ : Subgroup G} {ν₂ : G → 
   have hνpow : ∀ (i : Fin 6) (n : ZMod 2),
       νH (c i ^ n.val) = Multiplicative.ofAdd (symSix (Pi.single i n)) := by
     intro i n
-    rcases zmod_two_eq_zero_or_eq_one n with rfl | rfl
+    rcases zmod2_cases n with rfl | rfl
     · rw [ZMod.val_zero, pow_zero, map_one, Pi.single_zero, symSix_zero, ofAdd_zero]
     · rw [ZMod.val_one, pow_one]
       exact congrArg Multiplicative.ofAdd (hccν i)
@@ -242,16 +247,16 @@ theorem degree64_next_odd_kernel [Finite G] {D₂ C₂ X : Subgroup G}
   classical
   intro K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzR : z ∈ ℛ := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ ℛ := Subgroup.mem_sup_right (mem_zpowers z)
   have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  have hz1 : z * z = 1 := z_mul_self hz
+  have hz1 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz1
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
   have hA₂C₂ : 𝒜₂ ≤ C₂ := radA_le_of_inf_eq φ hC₂R
   have hzC₂ : z ∉ C₂ := z_not_mem_of_inf_eq φ hinf hz hC₂R
   have hC₂c : ∀ x ∈ C₂, ∀ y ∈ C₂, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one hC₂sq hx hy
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hC₂sq hx hy
   have hCz : ∀ c ∈ C₂, c * z = z * c → c ∈ 𝒜₂ := fun c hc hcz => by
     have h : c ∈ C₂ ⊓ ℛ := by
       refine mem_inf.2 ⟨hc, ?_⟩
@@ -263,7 +268,7 @@ theorem degree64_next_odd_kernel [Finite G] {D₂ C₂ X : Subgroup G}
     rw [← tauHom_nu he φ hzC hz hν₂z (hC₂D hc)]
     exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   have hmemX : ∀ x : G, x ∈ X ↔ x ∈ normalizer (C₂ : Set G) := fun x => by rw [hX]
-  have hzX : z ∈ X := (hmemX z).2 (mem_normalizer_of_conj_mem (hC₂n z (le_normalizer hzR)))
+  have hzX : z ∈ X := (hmemX z).2 (mem_normalizer_of_forall (hC₂n z (le_normalizer hzR)))
   have hC₂X : C₂ ≤ X := fun c hc => (hmemX c).2 (le_normalizer hc)
   have hCX : centralizer (C₂ : Set G) ≤ X := fun x hx =>
     (hmemX x).2 (centralizer_le_normalizer _ hx)
@@ -330,7 +335,7 @@ theorem degree64_next_odd_kernel [Finite G] {D₂ C₂ X : Subgroup G}
       · rw [zpowers_le]
         exact mem_centralizer_singleton_iff.2 hxz'.symm
     obtain ⟨B, ε, hBε⟩ := (mem_radSub_iff φ he hzC hz).1 hxR
-    rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · rw [zPow_zero, mul_one] at hBε
       refine mem_inf.2 ⟨mem_subgroupOf.2 ?_, hxz⟩
       rw [← hBε]

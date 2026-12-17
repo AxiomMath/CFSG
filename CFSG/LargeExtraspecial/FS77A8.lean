@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.FS77A6
 public import CFSG.LargeExtraspecial.FS77A7
 public import CFSG.LargeExtraspecial.FS77NF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,15 +22,6 @@ namespace Good
 
 variable {D : CaseA S} (Y : D.Good)
 
-omit [Finite G] in
-theorem pow_val_mul_pow_val {x : G} (hx : x * x = 1) (c d : ZMod 2) :
-    x ^ c.val * x ^ d.val = x ^ (c + d).val := by
-  rcases Core.zmod2_cases c with rfl | rfl <;> rcases Core.zmod2_cases d with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show (1 + 1 : ZMod 2) = 0 from rfl, ZMod.val_zero, pow_zero, ZMod.val_one, pow_one, hx]
-
 theorem eq_of_pow_mul_pow (D : CaseA S) {c d c' d' : ZMod 2}
     (h : S.z ^ c.val * D.a ^ d.val = S.z ^ c'.val * D.a ^ d'.val) : c = c' ∧ d = d' := by
   have hz1 := S.z_ne_one
@@ -39,8 +31,8 @@ theorem eq_of_pow_mul_pow (D : CaseA S) {c d c' d' : ZMod 2}
   have h2 := D.az_ne_z
   have h3 := D.az_ne_a
   have hza : S.z * D.a = D.a * S.z := D.a_comm_z.symm
-  rcases Core.zmod2_cases c with rfl | rfl <;> rcases Core.zmod2_cases d with rfl | rfl <;>
-    rcases Core.zmod2_cases c' with rfl | rfl <;> rcases Core.zmod2_cases d' with rfl | rfl <;>
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl <;>
+    rcases zmod2_cases c' with rfl | rfl <;> rcases zmod2_cases d' with rfl | rfl <;>
     simp only [ZMod.val_zero, ZMod.val_one, pow_zero, pow_one, one_mul, mul_one, hza] at h <;>
     first
     | exact ⟨rfl, rfl⟩
@@ -115,7 +107,7 @@ theorem sec_mem (v : V6) : sec (sLift D e) v ∈ S.QG := by
 
 theorem cl_pow_val (i : Fin 6) (c : ZMod 2) :
     S.cl (sLift D e i ^ c.val) = c • ((e i : D.N) : S.Qt) := by
-  rcases Core.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, S.cl_one, zero_smul]
   · rw [ZMod.val_one, pow_one, cl_sLift, one_smul]
 
@@ -147,7 +139,7 @@ theorem z_comm_sec (v : V6) : S.z * sec (sLift D e) v = sec (sLift D e) v * S.z 
   (S.z_comm_QG (sec_mem v)).symm
 
 theorem cl_a_pow (c : ZMod 2) : S.cl (D.a ^ c.val) = c • D.P.e := by
-  rcases Core.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, S.cl_one, zero_smul]
   · rw [ZMod.val_one, pow_one, D.cl_a, one_smul]
 
@@ -179,7 +171,7 @@ theorem wz_mul (D : CaseA S) (c d c' d' : ZMod 2) :
     wz D c d * wz D c' d' = wz D (c + c') (d + d') := by
   have h3 : Commute (D.a ^ d.val) (S.z ^ c'.val) :=
     Commute.pow_left (Commute.pow_right D.a_comm_z _) _
-  rw [wz, wz, wz, ← pow_val_mul_pow_val S.z_mul_z, ← pow_val_mul_pow_val D.a_mul_a,
+  rw [wz, wz, wz, ← CGT.PushingUpLit.SolK.pow_val_mul_pow_val S.z_mul_z, ← CGT.PushingUpLit.SolK.pow_val_mul_pow_val D.a_mul_a,
     mul_assoc, ← mul_assoc (D.a ^ d.val), h3.eq, mul_assoc, mul_assoc]
 
 theorem wz_inj (D : CaseA S) {c d c' d' : ZMod 2} (h : wz D c d = wz D c' d') :

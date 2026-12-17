@@ -8,6 +8,9 @@ public import CFSG.FeitThompson.OddOrder.PTypeClausesIndependentOfComplement
 public import CFSG.FeitThompson.Representations.PTypeChiefCoreFamilyCoherentSupport
 public import CFSG.FeitThompson.Local.TypeIIHallCoreElementaryAbelian
 public import CFSG.FeitThompson.Representations.TypeIAlternativesFrobeniusDadeCoherence
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -23,10 +26,6 @@ open Subgroup
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type*} [Group G]
-
-private theorem subgroupOf_map_subtype (M : Subgroup G) (X : Subgroup ↥M) :
-    (X.map M.subtype).subgroupOf M = X :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective X
 
 structure IsPtypeCoreConfig [Finite G] (M U W₁ W₂ : Subgroup G) (H0 : Subgroup ↥M) [H0.Normal]
     (A : Set ↥M) (A0 : Set G) (T : G → Subgroup G) : Prop where
@@ -103,7 +102,7 @@ theorem sup_hallCore_U : hallCore ↥M ⊔ U.subgroupOf M = commutator ↥M := b
   have h := congrArg (fun X : Subgroup G => X.subgroupOf M)
     hc.isWitnessedPConfiguration.sup_hallCore_E
   simp only [Subgroup.subgroupOf_sup h1 hc.isWitnessedPConfiguration.le_M_E,
-    subgroupOf_map_subtype] at h
+    subgroupOf_subtype_map] at h
   rw [h, commutator_eq_subgroupOf_commutator]
 
 theorem disjoint_hallCore_U : Disjoint (hallCore ↥M) (U.subgroupOf M) := by
@@ -336,7 +335,7 @@ theorem isCoherent_coreDetectFam [Fintype G]
     have hscal := isScalarCoreConfig_of_scalarLineSystem hcfg hc.odd_natCard_M hq hchief hCU
       hbB hb1 hbgen e Sys (by rw [hSysA, hDA]) (by rw [hSysb, hDb]) hc.A_subset_subgroupOf
       hc.A_invariant hc.centralizer_subset_A_subgroupOf
-    have hKn : (⁅M, M⁆.subgroupOf M : Subgroup ↥M).Normal := normal_subgroupOf_commutator_self M
+    have hKn : (⁅M, M⁆.subgroupOf M : Subgroup ↥M).Normal := normal_commutator_subgroupOf M
     have hfamily : scalarEqualityFamily (⁅M, M⁆.subgroupOf M) (hallCore ↥M) H0 (U.subgroupOf M)
         (fun i => ChiefFactorLinearAction.subgroupOfSubmodule e (Sys.L i))
           = coreDetectFam M U H0 := by

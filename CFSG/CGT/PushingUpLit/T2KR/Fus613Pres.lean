@@ -5,6 +5,10 @@ public import Mathlib.GroupTheory.NoncommPiCoprod
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -59,8 +63,6 @@ namespace Struct613Rel
 variable {G : Type} [Group G] {g₀ g₁ g₂ g₃ ξ ρ u β : G}
   (hR : Struct613Rel g₀ g₁ g₂ g₃ ξ ρ u β)
 
-theorem inv_eq_self {x : G} (h : x * x = 1) : x⁻¹ = x := inv_eq_of_mul_eq_one_right h
-
 include hR
 
 theorem a_sq : (u * β) * (u * β) = ρ := by
@@ -93,9 +95,6 @@ section Apow
 
 variable {G : Type} [Group G] {a : G} (ha : a ^ 4 = 1)
 include ha
-
-theorem pow_mod_four (n : ℕ) : a ^ (n % 4) = a ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 4, pow_add, pow_mul, ha, one_pow, one_mul]
 
 theorem Apow_add (i j : ZMod 4) : Apow a (i + j) = Apow a i * Apow a j := by
   unfold Apow
@@ -179,9 +178,6 @@ theorem f2_r2 : hR.f2 (DihedralGroup.r 2) = ρ := by
   rw [this, hR.a_sq]
 
 
-theorem pow_mod_two {x : G} (hx : x * x = 1) (n : ℕ) : x ^ (n % 2) = x ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, pow_two, hx, one_pow, one_mul]
-
 end Struct613Rel
 
 def invHom {G : Type} [Group G] (x : G) (hx : x * x = 1) : Multiplicative (ZMod 2) →* G where
@@ -256,42 +252,6 @@ theorem closure_sg : Subgroup.closure (Set.range sg) = ⊤ := by
   rcases h2 with h | h
   · rw [h]; simp
   · rw [h]; exact Subgroup.subset_closure ⟨i, rfl⟩
-
-theorem closure_sr : ∀ d : DihedralGroup 4,
-    d ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-  have hs0 : sr 0 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) :=
-    Subgroup.subset_closure (by simp)
-  have hs1 : sr 1 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) :=
-    Subgroup.subset_closure (by simp)
-  have hr1 : r 1 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (r 1 : DihedralGroup 4) = sr 0 * sr 1 := by decide
-    rw [this]; exact Subgroup.mul_mem _ hs0 hs1
-  have hr2 : r 2 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (r 2 : DihedralGroup 4) = r 1 * r 1 := by decide
-    rw [this]; exact Subgroup.mul_mem _ hr1 hr1
-  have hr3 : r 3 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (r 3 : DihedralGroup 4) = r 2 * r 1 := by decide
-    rw [this]; exact Subgroup.mul_mem _ hr2 hr1
-  have hs2 : sr 2 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (sr 2 : DihedralGroup 4) = sr 1 * r 1 := by decide
-    rw [this]; exact Subgroup.mul_mem _ hs1 hr1
-  have hs3 : sr 3 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (sr 3 : DihedralGroup 4) = sr 1 * r 2 := by decide
-    rw [this]; exact Subgroup.mul_mem _ hs1 hr2
-  have h0 : r 0 ∈ Subgroup.closure ({sr 0, sr 1} : Set (DihedralGroup 4)) := by
-    have : (r 0 : DihedralGroup 4) = 1 := by decide
-    rw [this]; exact Subgroup.one_mem _
-  rintro (i | i)
-  · fin_cases i
-    · exact h0
-    · exact hr1
-    · exact hr2
-    · exact hr3
-  · fin_cases i
-    · exact hs0
-    · exact hs1
-    · exact hs2
-    · exact hs3
 
 namespace Struct613Rel
 

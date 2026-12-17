@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,12 +14,6 @@ open CFSG Subgroup Equiv
 open scoped commutatorElement
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_of_map_conj_le' [Finite X] {K : Subgroup X} {w : X}
-    (h : K.map (MulAut.conj w).toMonoidHom ≤ K) : w ∈ normalizer (K : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine eq_of_le_of_card_ge h ?_
-  rw [card_map_of_injective (MulAut.conj w).injective]
 
 theorem mem_normalizer_fixedLayer [Finite X] {L : Subgroup X} {f g : X}
     (hLq : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L))
@@ -33,7 +31,7 @@ theorem mem_normalizer_fixedLayer [Finite X] {L : Subgroup X} {f g : X}
     obtain ⟨hxL, hxC⟩ := mem_inf.mp hx
     refine ⟨mem_inf.mpr ⟨?_, ?_⟩, k, ?_⟩
     · exact (mem_normalizer_iff.mp hgL x).mp hxL
-    · rw [centralizer_zpowers_eq'] at hxC ⊢
+    · rw [centralizer_zpowers'] at hxC ⊢
       rw [mem_centralizer_singleton_iff] at hxC ⊢
       change g * x * g⁻¹ * f = f * (g * x * g⁻¹)
       have hginv : g⁻¹ * f = f * g⁻¹ := by
@@ -61,10 +59,10 @@ theorem mem_coreActionKernel_of_mod_core [Finite X] {H K : Subgroup X} (hKH : K 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := (pPrimeCore 2 ↥H).map H.subtype with hOdef
   have hinv : e⁻¹ = e := inv_eq_of_mul_eq_one_right he2
-  have hON : H ≤ normalizer (O : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥H)
+  have hON : H ≤ normalizer (O : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥H)
   have heN : zpowers e ≤ normalizer (((O ⊔ K : Subgroup X)) : Set X) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_map_conj_le' ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · have h1 : O.map (MulAut.conj e).toMonoidHom = O :=
@@ -79,7 +77,7 @@ theorem mem_coreActionKernel_of_mod_core [Finite X] {H K : Subgroup X} (hKH : K 
         rw [hinv]
         group
       rw [h2]
-      exact mul_mem (mem_sup_right hx) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left h1)
   have heK : e ∈ normalizer (K : Set X) :=
     le_normalizer_of_le_normalizer_sup hKH hKpc (zpowers_le.mpr heH) heN (mem_zpowers e)
   refine UnbalancedLayer.mem_coreActionKernel.mpr ⟨heK, fun x hx => ?_⟩
@@ -89,7 +87,7 @@ theorem mem_coreActionKernel_of_mod_core [Finite X] {H K : Subgroup X} (hKH : K 
       simpa using this
     have h4 := mul_mem (inv_mem hx) h3
     simpa [mul_assoc] using h4
-  exact inf_pPrimeCore_le hKH ⟨h1, hK x hx⟩
+  exact GSThmB.inf_oddCore_le hKH ⟨h1, hK x hx⟩
 
 theorem mem_coreActionKernel_of_fixedLayer [Finite X] {C L Lf : Subgroup X} (hLC : L ≤ C)
     (hLpc : IsPComponent 2 (L.subgroupOf C)) (hLfL : Lf ≤ L) (hLfperf : ⁅Lf, Lf⁆ = Lf)
@@ -179,7 +177,7 @@ theorem map_conj_mem_pair [Finite X] {C M Jc : Subgroup X} {t b : X} (htt : t * 
     apply h2
     have h4 : ((M.map (MulAut.conj t).toMonoidHom).map (MulAut.conj b).toMonoidHom).map
         (MulAut.conj t).toMonoidHom = M.map (MulAut.conj t).toMonoidHom := by rw [h]
-    rw [hcomm, map_conj_map_conj_of_mul_self htt] at h4
+    rw [hcomm, map_conj_conj_of_sq htt] at h4
     exact h4
   have hK1 : M.map (MulAut.conj b).toMonoidHom ≤ UnbalancedLayer.coreActionKernel M :=
     GSThmB.B5a.le_coreActionKernel_of_ne hMC hMbC hMpc hMbpc (Ne.symm h1)

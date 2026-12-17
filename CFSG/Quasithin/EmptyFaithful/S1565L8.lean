@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1565L6
 public import CFSG.Quasithin.Background.F918P5
 public import CFSG.Quasithin.EmptyFaithful.S1565A
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_sylow_borel_acting (hF : HypF918 T V L V₁ Vp H K) (M I : Subgro
         ∃ k : ↥K, (k : G) ∈ M ∧ toAutI hF I k = b := by
   have hKH : K ≤ H := le_of_mem_cComp hF.K_cComp
   have hFact := factElem hF hIU
-  have hsimple := isSimpleGroup_of_psl2_or_sz hshape
+  have hsimple := E2.isSimpleGroup_of_psl_or_sz hshape
   have hne : autIH V₁ I H K ≠ ⊥ := by
     rw [autIH_eq_map hF hKH]
     exact map_K_ne_bot hF hIU hnt

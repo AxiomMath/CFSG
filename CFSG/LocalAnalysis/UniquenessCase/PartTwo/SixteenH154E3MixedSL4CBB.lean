@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -57,7 +58,7 @@ theorem s16h_e3_factor_permuting_three_of_mbar (D : Data G) (S : s16h_Std D)
   have hdisj : Y ⊓ D.T = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y D.T hY3 hT2)
   have hcard : Nat.card ↥(Y ⊔ D.T) = 3 ^ a * 2 ^ b := by
-    rw [CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj, ha, hb]
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj, ha, hb]
   have hsolv : Group.IsSolvable ↥(Y ⊔ D.T) :=
     TauCeti.isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_three Nat.prime_two hcard
   have hInE : E1.InE 1 (Y ⊔ D.T) :=
@@ -90,7 +91,7 @@ theorem s16h_e3_false_of_permuting_three_no3 (D : Data G) (S : s16h_Std D) (hσ 
   have hdisj : Y ⊓ D.T = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y D.T hY3 hT2)
   have hcardH : Nat.card ↥(Y ⊔ D.T) = 3 ^ a * 2 ^ b := by
-    rw [CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj, ha, hb]
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj, ha, hb]
   let R : Subgroup G := (Y ⊔ D.T) ⊓ Subgroup.centralizer (E3.cClos V 1 D.T : Set G)
   have hR_eq : R = (Y ⊔ D.T) ⊓ Subgroup.centralizer (E3.cClos V 1 D.T : Set G) := rfl
   have hnot3 : ¬ 3 ∣ Nat.card R := by

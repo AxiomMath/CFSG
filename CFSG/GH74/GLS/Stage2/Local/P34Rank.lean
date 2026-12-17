@@ -17,7 +17,7 @@ theorem pRank_hbar_le {G : Type} [Group G] [Finite G] (H : Subgroup G) :
   have h1 : Open.pRank 2 (⊤ : Subgroup (HBar H)) = Open.pRank 2 (⊤ : Subgroup ↥H) :=
     SectionRank.pRank_quotient_eq (G := ↥H) (pPrimeCore 2 ↥H)
       (fun hd => by
-        have := odd_card_pPrimeCore H
+        have := Uniqueness.SU.SU7.Bar.odd_pPrimeCore H
         exact (Nat.not_even_iff_odd.2 this) (even_iff_two_dvd.2 hd))
   rw [SectionRank.pRank_eq_open_pRank_top, h1, ← SectionRank.pRank_eq_open_pRank_top]
   exact CFSG.GH74.GLS.Bg.pRank_subgroup_le (p := 2) (by norm_num) H

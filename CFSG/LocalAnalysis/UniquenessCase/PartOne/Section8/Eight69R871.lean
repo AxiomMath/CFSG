@@ -19,6 +19,13 @@ import CFSG.GroupTheory.PRankCommutingSup
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.LocalAnalysis.UniquenessCase.UC22FinThreeK1
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -58,23 +65,6 @@ theorem r871_sylow_of_sup {G : Type} [Group G] [Finite G] {L X P : Subgroup G}
     rw [hk] at h4
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three (h3.trans h4)) (by norm_num)
 
-theorem r871_isSL3PiType_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
-    (h : IsSL3PiType K) : IsSL3PiType K' := by
-  have hcen : (Subgroup.center K).map (e : K →* K') = Subgroup.center K' :=
-    Subgroup.map_center_eq e
-  have hcard : Nat.card (Subgroup.center K') = Nat.card (Subgroup.center K) := by
-    rw [← hcen]
-    exact Subgroup.card_map_of_injective e.injective
-  let q : K ⧸ Subgroup.center K ≃* K' ⧸ Subgroup.center K' :=
-    QuotientGroup.congr (Subgroup.center K) (Subgroup.center K') e hcen
-  rcases h with ⟨p, f, hp, hl⟩ | ⟨p, f, hp, hl⟩ | ⟨p, f, hp, hq, hc, hl⟩ | ⟨p, f, hp, hq, hc, hl⟩
-  · exact Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hl⟩
-  · exact Or.inr (Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hl⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq,
-      hcard.trans hc, CFSG.Blueprint.LieModel.of_mulEquiv q hl⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨p, f, hp, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq,
-      hcard.trans hc, CFSG.Blueprint.LieModel.of_mulEquiv q hl⟩))
-
 private theorem r871r3p_factor_setup {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
     {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ calC M)
     (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) :
@@ -110,25 +100,13 @@ private theorem r871r3p_factor_setup {G : Type} [Group G] [Finite G] {M L : Subg
     exact iSup_le fun j => hpair (S j) (List.mem_ofFn.2 ⟨j, rfl⟩) (S i) hmem
   exact ⟨hSL, hLN, UC22.P22fin3.mem_calC_of_le_normalizer (hS i) hSL hLN⟩
 
-private theorem r871r3p_one_le_pRank_of_dvd_card {G : Type} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {H : Subgroup G} (h : p ∣ Nat.card H) : 1 ≤ CFSG.Open.pRank p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥H) p h
-  have hcard : Nat.card (Subgroup.zpowers (x : G)) = p := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe x, hx]
-  have hle : Subgroup.zpowers (x : G) ≤ H := Subgroup.zpowers_le.mpr x.2
-  have hEel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers (x : G)) :=
-    CFSG.GroupTheory.isElemAbelian_of_card_prime hcard
-  have := CFSG.SectionRank.le_pRank hp.one_lt hle hEel (k := 1) (by rw [hcard]; norm_num)
-  simpa using this
-
 private theorem r871r3p_hZ {G : Type} [Group G] [Finite G] {L T : Subgroup G}
     (hT : T ∈ calC L) (hTle : T ≤ L) (hT1 : CFSG.Open.pRank 3 T ≤ 1) :
     ¬ 3 ∣ Nat.card ↥(barImage L T ⊓
       Subgroup.centralizer (barImage L T : Set (Bar2 L))) := by
   by_cases h3T : 3 ∣ Nat.card T
   · have hpos : 1 ≤ CFSG.Open.pRank 3 T :=
-      r871r3p_one_le_pRank_of_dvd_card Nat.prime_three h3T
+      GLTheoremB.MovingAround.Lemma137.one_le_pRank_of_dvd Nat.prime_three h3T
     have h1 : CFSG.Open.pRank 3 T = 1 := by omega
     have hnc := UC22.R8107Odd.not_three_dvd_card_center hT h1
     rw [← CFSG.center_map_subtype_eq_inf_centralizer,
@@ -143,7 +121,7 @@ private theorem r871r3p_hZ {G : Type} [Group G] [Finite G] {L T : Subgroup G}
     have hJT : Nat.card ↥(barImage L T) ∣ Nat.card T := by
       unfold barImage
       have h := (T.subgroupOf L).card_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
-      rwa [CFSG.natCard_subgroupOf_eq T L hTle] at h
+      rwa [rankThree_card_subgroupOf_eq T L hTle] at h
     exact h3T (hd.trans (hJdvd.trans hJT))
 
 private theorem r871r3p_first_alt {G : Type} [Group G] [Finite G] {D : Data G} {L X H : Subgroup G}
@@ -297,11 +275,11 @@ private theorem r871gap_normalizer_le_M_cyclic {G : Type} [Group G] [Finite G] {
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hXcard : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hxord]
     have hea : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-      CFSG.Open.isElemAbelian_zpowers (by rw [← hxord]; exact pow_orderOf_eq_one x)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxord]; exact pow_orderOf_eq_one x)
     exact CFSG.SectionRank.le_pRank (by norm_num) le_rfl hea (by rw [hXcard]; norm_num)
   have hglb : Subgroup.normalizer (Subgroup.zpowers x : Set G) ≤
       CFSG.Open.rankThreeGamma 1 3 E :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hXE hXrank
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hXE hXrank
   exact hN.trans (hglb.trans (hE9 E hEP hEel hEcard))
 
 private theorem r871gap_normalizer_le_M_noncyclic {G : Type} [Group G] [Finite G] {D : Data G}
@@ -359,7 +337,7 @@ theorem r871_gamma_sylow {G : Type} [Group G] [Finite G] {D : Data G} (h63 : UC6
     fun E hEM hEel hEcard hE9M =>
       h63 3 Nat.prime_three (by norm_num) E hEM hEel (by rw [hEcard]; norm_num) hE9M
   unfold CFSG.Open.rankThreeGamma
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q' hQ'P hQ'rank
   by_cases hcyc : IsCyclic Q'
   · exact r871gap_normalizer_le_M_cyclic hP hP2 hE9 hcyc hQ'P hQ'rank
@@ -400,39 +378,11 @@ theorem r871_nonnormal_gamma
       (UC22.F07.R76Sig_of_R76 D h76) hLc hnn (by omega) hZ hZS hAut hm3
   exact h870 L X H hmin 3 Nat.prime_three (by norm_num) (by omega) hSP
 
-private theorem r871shp_join {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) :
-    L = ⨆ i, S i := by
-  have hpair : ∀ A ∈ List.ofFn S, ∀ B ∈ List.ofFn S, A ≤ normalizer (B : Set G) := by
-    intro A hA B hB
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hA
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hB
-    by_cases hij : S j = S i
-    · rw [hij]
-      exact Subgroup.le_normalizer
-    · exact UC22.uc22p22u_calC_normalizes (hS j) (hS i) hij
-  have h1 := UC22.uc22p22u_prod_list_eq_iSup (List.ofFn S) hpair
-  have h1' : (List.ofFn fun i => (S i : Set G)).prod =
-      ((⨆ A ∈ List.ofFn S, A : Subgroup G) : Set G) := by
-    simpa [Function.comp_def] using h1
-  have h2 : (L : Set G) = ((⨆ A ∈ List.ofFn S, A : Subgroup G) : Set G) := by
-    rw [hLset, h1']
-  apply SetLike.coe_injective
-  rw [h2]
-  congr 1
-  refine le_antisymm ?_ ?_
-  · refine iSup₂_le fun A hA => ?_
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hA
-    exact le_iSup S i
-  · refine iSup_le fun i => ?_
-    exact le_iSup₂ (f := fun A (_ : A ∈ List.ofFn S) => A) (S i) (List.mem_ofFn.mpr ⟨i, rfl⟩)
-
 private theorem r871shp_barImage_top {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
     {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
     (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) :
     (⨆ i, UC22.barImage L (S i)) = ⊤ := by
-  have hjoin : L = ⨆ i, S i := r871shp_join hS hLset
+  have hjoin : L = ⨆ i, S i := r873shp_join hS hLset
   have hSL : ∀ i, S i ≤ L := fun i => by rw [hjoin]; exact le_iSup S i
   calc (⨆ i, UC22.barImage L (S i))
       = ⨆ i, ((S i).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := rfl
@@ -446,53 +396,13 @@ private theorem r871shp_barImage_top {G : Type} [Group G] [Finite G] {M L : Subg
           rw [UC22.barImage, Subgroup.subgroupOf_self,
             Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
-private theorem r871shp_calC_L {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M)
-    (i : Fin k) : S i ∈ UC22.calC L := by
-  have hjoin : L = ⨆ j, S j := r871shp_join hS hLset
-  have hSL : S i ≤ L := by rw [hjoin]; exact le_iSup S i
-  exact ⟨CFSG.Quasithin.A3.subnormal_of_le_of_le (hS i).1 hSL hLM, (hS i).2.1, (hS i).2.2⟩
-
-private theorem r871shp_calC_L_eq_range {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M) :
-    ∀ C ∈ UC22.calC L, ∃ i, C = S i := by
-  intro C hC
-  by_contra hcon
-  push Not at hcon
-  have hCbar : CFSG.IsComponent (UC22.barImage L C) := UC22.uc22p22l_barImage_isComponent hC
-  have hSbar : ∀ i, CFSG.IsComponent (UC22.barImage L (S i)) :=
-    fun i => UC22.uc22p22l_barImage_isComponent (r871shp_calC_L hS hLset hLM i)
-  have hne : ∀ i, UC22.barImage L C ≠ UC22.barImage L (S i) := by
-    intro i h
-    exact hcon i (UC22.uc22p22u_calC_ext hC (r871shp_calC_L hS hLset hLM i) h)
-  have hcomm : ∀ i, UC22.barImage L C ≤
-      Subgroup.centralizer (UC22.barImage L (S i) : Set (Bar2 L)) := by
-    intro i
-    rcases CFSG.LocalCores.distinct_components_commute hCbar (hSbar i) with h | h
-    · exact absurd h (hne i)
-    · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-  have hle := CFSG.subgroup_le_centralizer_iSup_of_le_centralizer
-    (fun i => UC22.barImage L (S i)) hcomm
-  rw [r871shp_barImage_top hS hLset] at hle
-  rw [Subgroup.coe_top] at hle
-  have hle_self : UC22.barImage L C ≤ Subgroup.centralizer (UC22.barImage L C : Set (Bar2 L)) :=
-    hle.trans (Subgroup.centralizer_le (Set.subset_univ _))
-  have hbot_comm : ⁅UC22.barImage L C, UC22.barImage L C⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hle_self
-  have hne_bot : UC22.barImage L C ≠ ⊥ :=
-    CFSG.Quasithin.ne_bot_of_mem_cComp
-      (CFSG.Quasithin.mem_cComp_top_of_isComponent hCbar)
-  exact hne_bot (((Subgroup.isPerfect_iff).mp hCbar.1.1).symm.trans hbot_comm)
-
-private theorem r871shp_conj_mem_range {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
+public theorem r871shp_conj_mem_range {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
     {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
     (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M)
     (hML : M ≤ Subgroup.normalizer (L : Set G)) {m : G} (hm : m ∈ M) (i : Fin k) :
     ∃ j, uniqueFourConj m (S i) = S j := by
   have hSLi : S i ≤ L := by
-    rw [r871shp_join hS hLset]; exact le_iSup S i
+    rw [r873shp_join hS hLset]; exact le_iSup S i
   have hconj : uniqueFourConj m (S i) ∈ UC22.calC M :=
     UC22.uc22p22u_calC_conj (Subgroup.le_normalizer) (hS i) hm
   have hminv : m⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
@@ -502,24 +412,8 @@ private theorem r871shp_conj_mem_range {G : Type} [Group G] [Finite G] {M L : Su
   have hle : uniqueFourConj m (S i) ≤ L := by
     rw [uniqueFourConj, ← hLmap]
     exact Subgroup.map_mono hSLi
-  exact r871shp_calC_L_eq_range hS hLset hLM _
+  exact r873shp_calC_L_eq_range hS hLset hLM _
     ⟨CFSG.Quasithin.A3.subnormal_of_le_of_le hconj.1 hle hLM, hconj.2.1, hconj.2.2⟩
-
-private theorem r871shp_inf_centralizer_eq_center_map {X : Type} [Group X] (H : Subgroup X) :
-    H ⊓ Subgroup.centralizer (H : Set X) = (Subgroup.center ↥H).map H.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxH, hc⟩
-    exact ⟨⟨x, hxH⟩,
-      Subgroup.mem_center_iff.2 fun g => Subtype.ext (Subgroup.mem_centralizer_iff.1 hc (g : X) g.2),
-      rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, Subgroup.mem_centralizer_iff.2 fun g hg =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨g, hg⟩)⟩
-
-private theorem r871shp_card_inf_centralizer {X : Type} [Group X] (H : Subgroup X) :
-    Nat.card ↥(H ⊓ Subgroup.centralizer (H : Set X)) = Nat.card (Subgroup.center ↥H) := by
-  rw [r871shp_inf_centralizer_eq_center_map, Subgroup.card_map_of_injective H.subtype_injective]
 
 private theorem r871shp_pRank_barImage {G : Type} [Group G] [Finite G] {L K : Subgroup G}
     (hK : K ∈ UC22.calC L) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
@@ -535,7 +429,7 @@ private theorem r871shp_not_dvd_center {G : Type} [Group G] [Finite G] {L : Subg
     {K : Subgroup G} (hK : K ∈ UC22.calC L) (hthin : Thin8 K) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     ¬ q ∣ Nat.card ↥(UC22.barImage L K ⊓
       Subgroup.centralizer (UC22.barImage L K : Set (Bar2 L))) := by
-  rw [r871shp_card_inf_centralizer]
+  rw [r873shp_card_inf_centralizer]
   have hqFact : Fact q.Prime := ⟨hq⟩
   have hJq : CFSG.Open.pRank q (UC22.barImage L K) ≤ 1 := by
     rw [r871shp_pRank_barImage hK hq hq2]
@@ -549,29 +443,13 @@ private theorem r871shp_not_dvd_center {G : Type} [Group G] [Finite G] {L : Subg
       have hcard : Nat.card ↥(Subgroup.zpowers x) = q ^ 1 := by
         rw [Nat.card_zpowers, hxord, pow_one]
       exact CFSG.SectionRank.le_pRank hq.one_lt (H := (⊤ : Subgroup ↥(UC22.barImage L K)))
-        (E := Subgroup.zpowers x) le_top (CFSG.Open.isElemAbelian_zpowers hxq) hcard
+        (E := Subgroup.zpowers x) le_top (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxq) hcard
     have hrank1 : CFSG.Open.pRank q (⊤ : Subgroup ↥(UC22.barImage L K)) = 1 := by
       refine le_antisymm ?_ h1
       rwa [CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at hJq
     exact CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.not_dvd_card_center_of_pRank_eq_one
       hq2 hrank1
   · exact fun h => hdvd (h.trans (Subgroup.card_subgroup_dvd_card _))
-
-private theorem r871shp_pRank_conj {G : Type} [Group G] [Finite G] {A : Subgroup G} (m : G)
-    {q : ℕ} (hq1 : 1 < q) :
-    CFSG.Open.pRank q (uniqueFourConj m A) = CFSG.Open.pRank q A := by
-  have e : A ≃* uniqueFourConj m A :=
-    Subgroup.equivMapOfInjective A (MulAut.conj m⁻¹).toMonoidHom
-      (MulAut.conj m⁻¹).injective
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (uniqueFourConj m A),
-    ← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hq1 e,
-    ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup A]
-
-private theorem r871shp_barImage_sup_pair {G : Type} [Group G] [Finite G] {L A B : Subgroup G}
-    (hAL : A ≤ L) (hBL : B ≤ L) :
-    UC22.barImage L (A ⊔ B) = UC22.barImage L A ⊔ UC22.barImage L B := by
-  rw [UC22.barImage, UC22.barImage, UC22.barImage, Subgroup.subgroupOf_sup hAL hBL,
-    Subgroup.map_sup]
 
 private theorem r871shp_pRank_top_sum {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
     {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
@@ -603,7 +481,7 @@ private theorem r871shp_pRank_top_sum {G : Type} [Group G] [Finite G] {M L : Sub
   have hmem : ∀ A ∈ (List.ofFn S).toFinset, A ∈ UC22.calC L := by
     intro A hA
     obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hA)
-    exact hi ▸ r871shp_calC_L hS hLset hLM i
+    exact hi ▸ r873shp_calC_L hS hLset hLM i
   have hcomm : ∀ A ∈ (List.ofFn S).toFinset, ∀ B ∈ (List.ofFn S).toFinset, A ≠ B →
       UC22.barImage L A ≤ Subgroup.centralizer (UC22.barImage L B : Set (Bar2 L)) := by
     intro A hA B hB hAB
@@ -617,7 +495,7 @@ private theorem r871shp_pRank_top_sum {G : Type} [Group G] [Finite G] {M L : Sub
       Subgroup.centralizer (UC22.barImage L A : Set (Bar2 L))) := by
     intro A hA
     obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hA)
-    exact hi ▸ r871shp_not_dvd_center (r871shp_calC_L hS hLset hLM i) (hthin i) hq hq2
+    exact hi ▸ r871shp_not_dvd_center (r873shp_calC_L hS hLset hLM i) (hthin i) hq hq2
   have hsum := CFSG.GroupTheory.pRank_iSup_eq_sum_of_commute_of_not_dvd hq
     (List.ofFn S).toFinset (fun A => UC22.barImage L A) hcomm hZ
   rw [htop] at hsum
@@ -625,54 +503,11 @@ private theorem r871shp_pRank_top_sum {G : Type} [Group G] [Finite G] {M L : Sub
   refine Finset.sum_congr rfl fun A hA => ?_
   exact r871shp_pRank_barImage (hmem A hA) hq hq2
 
-private theorem r871shp_card_filter_of_sum {ι : Type} (t : Finset ι) (f : ι → ℕ)
-    (hf : ∀ A ∈ t, f A ≤ 1) (h2 : 2 ≤ ∑ A ∈ t, f A) :
-    2 ≤ (t.filter fun A => 1 ≤ f A).card := by
-  have hb : (∑ A ∈ t, if 1 ≤ f A then 1 else 0) =
-      (t.filter fun A => 1 ≤ f A).card := by
-    simp
-  rw [← hb]
-  refine h2.trans ?_
-  refine Finset.sum_le_sum fun A hA => ?_
-  have := hf A hA
-  by_cases h : 1 ≤ f A
-  · rw [ite_eq_left h]; omega
-  · rw [ite_eq_right h]; omega
-
-private theorem r871shp_card_filter_eq_one {ι : Type} (t : Finset ι) (f : ι → ℕ)
-    (hf : ∀ A ∈ t, f A ≤ 1) (h1 : ∑ A ∈ t, f A = 1) :
-    (t.filter fun A => 1 ≤ f A).card = 1 := by
-  have hb : (∑ A ∈ t, if 1 ≤ f A then 1 else 0) =
-      (t.filter fun A => 1 ≤ f A).card := by
-    simp
-  rw [← hb]
-  trans ∑ A ∈ t, f A
-  · refine Finset.sum_congr rfl fun A hA => ?_
-    have := hf A hA
-    by_cases h : 1 ≤ f A
-    · rw [ite_eq_left h]; omega
-    · rw [ite_eq_right h]; omega
-  · exact h1
-
-private theorem r871shp_pRank_sum {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M)
-    (hthin : ∀ i, Thin8 (S i)) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    [DecidableEq (Subgroup G)] :
-    CFSG.Open.pRank q L = ∑ A ∈ (List.ofFn S).toFinset, CFSG.Open.pRank q A := by
-  rw [← r873_pRank_bar2 L hq hq2]
-  exact r871shp_pRank_top_sum hS hLset hLM hthin hq hq2
-
-private theorem r871shp_subgroupOf_pCoreOf {G : Type} [Group G] (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  rw [pCoreOf]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
 private theorem r871shp_barImage_sup_pCore {G : Type} [Group G] [Finite G] {L P : Subgroup G}
     (hPL : P ≤ L) :
     UC22.barImage L (P ⊔ pCoreOf 2 L) = UC22.barImage L P := by
-  rw [UC22.barImage, UC22.barImage, Subgroup.subgroupOf_sup hPL (UC22.uc22p21c_pCoreOf_le L),
-    Subgroup.map_sup, r871shp_subgroupOf_pCoreOf L]
+  rw [UC22.barImage, UC22.barImage, Subgroup.subgroupOf_sup hPL (UC22.uc22p20b_pCoreOf_le L),
+    Subgroup.map_sup, Quasithin.subgroupOf_pCoreOf_eq L]
   have hbot : (CFSG.pCore 2 ↥L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊥ := by
     rw [Subgroup.map_eq_bot_iff]
     exact (QuotientGroup.ker_mk' _).ge
@@ -689,66 +524,6 @@ private theorem r871shp_barImage_iSup_finset {G : Type} [Group G] [Finite G] {L 
     Subgroup.map_iSup]
   rfl
 
-private theorem r871shp_not_le_sup {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M)
-    [DecidableEq (Subgroup G)]
-    (s : Finset (Subgroup G)) (hs : ∀ A ∈ s, A ∈ (List.ofFn S).toFinset)
-    (hproper : ∃ C ∈ (List.ofFn S).toFinset, C ∉ s) :
-    ¬ L ≤ (⨆ A ∈ s, A) ⊔ pCoreOf 2 L := by
-  have hmemL : ∀ A ∈ (List.ofFn S).toFinset, A ∈ UC22.calC L := by
-    intro A hA
-    obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hA)
-    exact hi ▸ r871shp_calC_L hS hLset hLM i
-  intro hle
-  obtain ⟨C, hCt, hCs⟩ := hproper
-  have hCL : C ∈ UC22.calC L := hmemL C hCt
-  have hCLle : C ≤ L := CFSG.Quasithin.A3.subnormal_le hCL.1
-  have hsL : ∀ A ∈ s, A ≤ L := fun A hA =>
-    CFSG.Quasithin.A3.subnormal_le (hmemL A (hs A hA)).1
-  have hsLt : (⨆ A ∈ s, A) ≤ L := iSup₂_le hsL
-  have hOC : C ≤ (⨆ A ∈ s, A) ⊔ pCoreOf 2 L := hCLle.trans hle
-  have hLeq : L = (⨆ A ∈ s, A) ⊔ pCoreOf 2 L :=
-    le_antisymm hle (sup_le hsLt (UC22.uc22p21c_pCoreOf_le L))
-  have hcenter : UC22.barImage L C ≤
-      Subgroup.centralizer (Set.univ : Set (Bar2 L)) := by
-    have hcomm : ∀ A ∈ s, UC22.barImage L C ≤
-        Subgroup.centralizer (UC22.barImage L A : Set (Bar2 L)) := by
-      intro A hA
-      have hAL : A ∈ UC22.calC L := hmemL A (hs A hA)
-      have hne : C ≠ A := fun h => hCs (h ▸ hA)
-      rcases CFSG.LocalCores.distinct_components_commute
-        (UC22.uc22p22l_barImage_isComponent hCL)
-        (UC22.uc22p22l_barImage_isComponent hAL) with h | h
-      · exfalso
-        exact hne (UC22.uc22p22u_calC_ext hCL hAL h)
-      · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have hle' := CFSG.subgroup_le_centralizer_iSup_of_le_centralizer
-      (fun A : {A // A ∈ s} => UC22.barImage L A.1)
-      (fun A => hcomm A.1 A.2)
-    have hsup_eq : (⨆ A : {A // A ∈ s}, UC22.barImage L A.1) =
-        ⨆ A ∈ s, UC22.barImage L A := by
-      refine le_antisymm ?_ ?_
-      · refine iSup_le fun A => ?_
-        exact le_iSup₂ (f := fun A (_ : A ∈ s) => UC22.barImage L A) A.1 A.2
-      · refine iSup₂_le fun A hA => ?_
-        exact le_iSup (fun A : {A // A ∈ s} => UC22.barImage L A.1) ⟨A, hA⟩
-    rw [hsup_eq] at hle'
-    have htop : (⨆ A ∈ s, UC22.barImage L A) = ⊤ := by
-      rw [← r871shp_barImage_iSup_finset s hsL, ← r871shp_barImage_sup_pCore hsLt, ← hLeq,
-        UC22.barImage, Subgroup.subgroupOf_self,
-        Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-    rw [htop, Subgroup.coe_top] at hle'
-    exact hle'
-  have hbot_comm : ⁅UC22.barImage L C, UC22.barImage L C⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-      (hcenter.trans (Subgroup.centralizer_le (Set.subset_univ _)))
-  have hne_bot : UC22.barImage L C ≠ ⊥ :=
-    CFSG.Quasithin.ne_bot_of_mem_cComp
-      (CFSG.Quasithin.mem_cComp_top_of_isComponent (UC22.uc22p22l_barImage_isComponent hCL))
-  exact hne_bot (((Subgroup.isPerfect_iff).mp
-    (UC22.uc22p22l_barImage_isComponent hCL).1.1).symm.trans hbot_comm)
-
 private theorem r871shp_barImage_iSup_set {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (s : Set (Subgroup G)) (hs : ∀ A ∈ s, A ≤ L) :
     UC22.barImage L (⨆ A ∈ s, A) = ⨆ A ∈ s, UC22.barImage L A := by
@@ -759,112 +534,10 @@ private theorem r871shp_barImage_iSup_set {G : Type} [Group G] [Finite G] {L : S
     Subgroup.map_iSup]
   rfl
 
-private theorem r871shp_conjClosure_cover {G : Type} [Group G] [Finite G] {M L : Subgroup G} {k : ℕ}
-    {S : Fin k → Subgroup G} (hS : ∀ i, S i ∈ UC22.calC M)
-    (hLset : (L : Set G) = (List.ofFn fun i => (S i : Set G)).prod) (hLM : L ≤ M)
-    (hML : M ≤ Subgroup.normalizer (L : Set G)) [DecidableEq (Subgroup G)] (B : Subgroup G)
-    (hB : B ∈ (List.ofFn S).toFinset)
-    (hcover : L ≤ UC22.conjClosure M B ⊔ pCoreOf 2 L) :
-    ∀ C ∈ (List.ofFn S).toFinset, ∃ m ∈ M, uniqueFourConj m B = C := by
-  have hmemL : ∀ A ∈ (List.ofFn S).toFinset, A ∈ UC22.calC L := by
-    intro A hA
-    obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hA)
-    exact hi ▸ r871shp_calC_L hS hLset hLM i
-  have hCL : ∀ A ∈ (List.ofFn S).toFinset, A ≤ L := fun A hA =>
-    CFSG.Quasithin.A3.subnormal_le (hmemL A hA).1
-  have hmemM : ∀ A ∈ (List.ofFn S).toFinset, A ∈ UC22.calC M := by
-    intro A hA
-    obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hA)
-    exact hi ▸ hS i
-  have hconjL : ∀ K ∈ UC22.conjSetOf M B, K ∈ UC22.calC L := by
-    rintro K ⟨g, hg, rfl⟩
-    have hK : B.map (MulAut.conj g).toMonoidHom ∈ UC22.calC M := by
-      have h := UC22.uc22p22u_calC_conj (Subgroup.le_normalizer) (hmemM B hB)
-        (M.inv_mem hg)
-      simpa only [uniqueFourConj, inv_inv] using h
-    have hKL : B.map (MulAut.conj g).toMonoidHom ≤ L := by
-      have hLmap : L.map (MulAut.conj g).toMonoidHom = L :=
-        (Subgroup.mem_normalizer_iff_map_conj_eq).mp (hML hg)
-      calc B.map (MulAut.conj g).toMonoidHom ≤ L.map (MulAut.conj g).toMonoidHom :=
-            Subgroup.map_mono (hCL B hB)
-        _ = L := hLmap
-    exact ⟨CFSG.Quasithin.A3.subnormal_of_le_of_le hK.1 hKL hLM, hK.2.1, hK.2.2⟩
-  have hcoverL : L = UC22.conjClosure M B ⊔ pCoreOf 2 L :=
-    le_antisymm hcover
-      (sup_le (UC22.uc22p22u_conjClosure_isProd hLM hML (hmemL B hB)).1
-        (UC22.uc22p21c_pCoreOf_le L))
-  intro C hC
-  by_contra hcon
-  push Not at hcon
-  have hCL' : C ∈ UC22.calC L := hmemL C hC
-  have hnotmem : C ∉ UC22.conjSetOf M B := by
-    rintro ⟨g, hg, hgC⟩
-    exact hcon g⁻¹ (M.inv_mem hg) (by
-      rw [uniqueFourConj, hgC]; simp [inv_inv])
-  have hbar_top : UC22.barImage L (UC22.conjClosure M B) = ⊤ := by
-    rw [← r871shp_barImage_sup_pCore
-        (UC22.uc22p22u_conjClosure_isProd hLM hML (hmemL B hB)).1,
-      ← hcoverL, UC22.barImage, Subgroup.subgroupOf_self,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-  have hcomm : ∀ K ∈ UC22.conjSetOf M B, UC22.barImage L C ≤
-      Subgroup.centralizer (UC22.barImage L K : Set (Bar2 L)) := by
-    intro K hK
-    have hKL : K ∈ UC22.calC L := hconjL K hK
-    have hne : C ≠ K := fun h => hnotmem (h ▸ hK)
-    rcases CFSG.LocalCores.distinct_components_commute
-      (UC22.uc22p22l_barImage_isComponent hCL')
-      (UC22.uc22p22l_barImage_isComponent hKL) with h | h
-    · exact absurd (UC22.uc22p22u_calC_ext hCL' hKL h) hne
-    · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-  have hle' := CFSG.subgroup_le_centralizer_iSup_of_le_centralizer
-    (fun K : UC22.conjSetOf M B => UC22.barImage L K.1) (fun K => hcomm K.1 K.2)
-  have hsup_eq : (⨆ K : UC22.conjSetOf M B, UC22.barImage L K.1) =
-      ⨆ K ∈ UC22.conjSetOf M B, UC22.barImage L K := by
-    refine le_antisymm ?_ ?_
-    · refine iSup_le fun K => ?_
-      exact le_iSup₂ (f := fun K (_ : K ∈ UC22.conjSetOf M B) => UC22.barImage L K) K.1 K.2
-    · refine iSup₂_le fun K hK => ?_
-      exact le_iSup (fun K : UC22.conjSetOf M B => UC22.barImage L K.1) ⟨K, hK⟩
-  rw [hsup_eq] at hle'
-  have hbar_conj : (⨆ K ∈ UC22.conjSetOf M B, UC22.barImage L K) =
-      UC22.barImage L (UC22.conjClosure M B) := by
-    rw [UC22.conjClosure]
-    exact (r871shp_barImage_iSup_set (UC22.conjSetOf M B)
-      (fun K hK => (hconjL K hK).1.le)).symm
-  rw [hbar_conj, hbar_top, Subgroup.coe_top] at hle'
-  have hbot_comm : ⁅UC22.barImage L C, UC22.barImage L C⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-      (hle'.trans (Subgroup.centralizer_le (Set.subset_univ _)))
-  have hne_bot : UC22.barImage L C ≠ ⊥ :=
-    CFSG.Quasithin.ne_bot_of_mem_cComp
-      (CFSG.Quasithin.mem_cComp_top_of_isComponent (UC22.uc22p22l_barImage_isComponent hCL'))
-  exact hne_bot (((Subgroup.isPerfect_iff).mp
-    (UC22.uc22p22l_barImage_isComponent hCL').1.1).symm.trans hbot_comm)
-
-private theorem r871shp_le_normalizer_sup {G : Type} [Group G] {A B H : Subgroup G}
-    (hA : H ≤ Subgroup.normalizer (A : Set G)) (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
-
 private theorem r871shp_ofFn_pair {G : Type} [Group G] (A B : Subgroup G) :
     (List.ofFn fun i : Fin 2 => ((if i = 0 then A else B : Subgroup G) : Set G)) =
       [(A : Set G), (B : Set G)] := by
   rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]; simp
-
-private theorem r871shp_isProdOfCalC_sup {G : Type} [Group G] [Finite G] {M A B : Subgroup G}
-    (hA : A ∈ calC M) (hB : B ∈ calC M) (hne : A ≠ B) :
-    IsProdOfCalC M (A ⊔ B) := by
-  have hN : B ≤ Subgroup.normalizer (A : Set G) := UC22.uc22p22u_calC_normalizes hA hB hne
-  refine ⟨2, fun i : Fin 2 => if i = 0 then A else B, ?_, ?_⟩
-  · intro i
-    fin_cases i
-    · simpa using hA
-    · simpa using hB
-  · rw [r871shp_ofFn_pair A B, List.prod_cons, List.prod_cons, List.prod_nil, mul_one]
-    exact Subgroup.coe_mul_of_right_le_normalizer_left A B hN
 
 private theorem r871shp_filter_two {ι : Type} [DecidableEq ι] (t : Finset ι) (f : ι → ℕ)
     (hf : ∀ A ∈ t, f A ≤ 1) (h2 : ∑ A ∈ t, f A = 2) :
@@ -892,7 +565,7 @@ private theorem r871shp_pRank_sup_pair {G : Type} [Group G] [Finite G] {M A B : 
     (hABM : A ⊔ B ≤ M) (hmul : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G)) :
     CFSG.Open.pRank 3 (A ⊔ B) = CFSG.Open.pRank 3 A + CFSG.Open.pRank 3 B := by
   classical
-  have hsum := r871shp_pRank_sum (M := M) (L := A ⊔ B) (k := 2)
+  have hsum := r873shp_pRank_sum (M := M) (L := A ⊔ B) (k := 2)
     (S := fun i : Fin 2 => if i = 0 then A else B)
     (by intro i
         fin_cases i
@@ -937,7 +610,7 @@ private theorem r871shp_barImage_commutator_mem {G : Type} [Group G] [Finite G]
     simp [x, y]
   have hmem : a * b * a⁻¹ * b⁻¹ ∈ pCoreOf 2 L := by
     rw [← hcoe]
-    exact (CFSG.mem_openPCoreOf_iff (H := L) _).mpr h3
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := L) _).mpr h3
   exact hmem
 
 private theorem r871shp_conj_mem_pair {G : Type} [Group G] [Finite G] [DecidableEq (Subgroup G)]
@@ -957,7 +630,7 @@ private theorem r871shp_conj_mem_pair {G : Type} [Group G] [Finite G] [Decidable
   obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hAt)
   obtain ⟨j, hj⟩ := r871shp_conj_mem_range hS hLset hLM hML hm i
   have hpj : CFSG.Open.pRank 3 (S j) = 1 := by
-    rw [← hj, r871shp_pRank_conj m (by norm_num : 1 < 3)]
+    rw [← hj, r873shp_pRank_conj m (by norm_num : 1 < 3)]
     simpa [← hi] using hpA
   have hjt : S j ∈ (List.ofFn S).toFinset := by
     rw [List.mem_toFinset, List.mem_ofFn]; exact ⟨j, rfl⟩
@@ -984,7 +657,7 @@ private theorem r871shp_sup_pair_false {G : Type} [Group G] [Finite G] [Decidabl
   have hdata := hmin.hyp.1.resolve_left hL
   have hLM : L ≤ D.M := hdata.1
   have hML : D.M ≤ Subgroup.normalizer (L : Set G) := hdata.2.1
-  have hjoin : L = ⨆ i, S i := r871shp_join hS hLset
+  have hjoin : L = ⨆ i, S i := r873shp_join hS hLset
   have hSL : ∀ i, S i ≤ L := fun i => by rw [hjoin]; exact le_iSup S i
   have hS₁t : S₁ ∈ (List.ofFn S).toFinset := by
     have : S₁ ∈ (List.ofFn S).toFinset.filter (fun C => 1 ≤ CFSG.Open.pRank 3 C) := by
@@ -1008,7 +681,7 @@ private theorem r871shp_sup_pair_false {G : Type} [Group G] [Finite G] [Decidabl
       (UC22.uc22p22u_calC_normalizes hS₁ hS₂ hS₁ne₂)
   have hnorm : L ≤ Subgroup.normalizer ((S₁ ⊔ S₂ : Subgroup G) : Set G) := by
     rw [hjoin]
-    refine iSup_le fun i => r871shp_le_normalizer_sup ?_ ?_
+    refine iSup_le fun i => le_normalizer_sup_of ?_ ?_
     · by_cases h : S i = S₁
       · rw [h]; exact Subgroup.le_normalizer
       · exact UC22.uc22p22u_calC_normalizes hS₁ (hS i) (Ne.symm h)
@@ -1037,7 +710,7 @@ private theorem r871shp_sup_pair_false {G : Type} [Group G] [Finite G] [Decidabl
   have hsh : S₁ ⊔ S₂ ∈ calC D.M ∨
       (S₁ ⊔ S₂ ≤ D.M ∧ D.M ≤ Subgroup.normalizer ((S₁ ⊔ S₂ : Subgroup G) : Set G) ∧
         IsProdOfCalC D.M (S₁ ⊔ S₂)) :=
-    Or.inr ⟨sup_le hS₁.1.le hS₂.1.le, hMN, r871shp_isProdOfCalC_sup hS₁ hS₂ hS₁ne₂⟩
+    Or.inr ⟨sup_le hS₁.1.le hS₂.1.le, hMN, r873shp_isProdOfCalC_sup hS₁ hS₂ hS₁ne₂⟩
   have hnt : ¬ Thin8 (S₁ ⊔ S₂) := by
     intro hth
     have hrank := r871shp_pRank_sup_pair hS₁ hS₂ hS₁ne₂ hthinS₁ hthinS₂
@@ -1055,7 +728,7 @@ private theorem r871shp_sup_pair_false {G : Type} [Group G] [Finite G] [Decidabl
       · refine sup_le ?_ ?_
         · exact le_iSup₂ (f := fun C (_ : C ∈ ({S₁, S₂} : Finset (Subgroup G))) => C) S₁ (by simp)
         · exact le_iSup₂ (f := fun C (_ : C ∈ ({S₁, S₂} : Finset (Subgroup G))) => C) S₂ (by simp)
-    have h := r871shp_not_le_sup (M := D.M) (L := L) (S := S) hS hLset hLM
+    have h := r873shp_not_le_sup (M := D.M) (L := L) (S := S) hS hLset hLM
       ({S₁, S₂} : Finset (Subgroup G))
       (by
         intro C hC
@@ -1116,7 +789,7 @@ theorem r871_prod_shape {G : Type} [Group G] [Finite G] {D : Data G} {L X H : Su
   have hrankL : CFSG.Open.pRank 3 L = 2 := by
     rw [← r873_pRank_X hsup Nat.prime_three (by norm_num)]
     exact h2
-  have hsum := r871shp_pRank_sum hS hLset hLM hthin Nat.prime_three (by norm_num)
+  have hsum := r873shp_pRank_sum hS hLset hLM hthin Nat.prime_three (by norm_num)
   have hsum2 : ∑ A ∈ (List.ofFn S).toFinset, CFSG.Open.pRank 3 A = 2 := by
     rw [← hsum]; exact hrankL
   have hf : ∀ A ∈ (List.ofFn S).toFinset, CFSG.Open.pRank 3 A ≤ 1 := by
@@ -1139,7 +812,7 @@ theorem r871_prod_shape {G : Type} [Group G] [Finite G] {D : Data G} {L X H : Su
     rw [← hi]; exact hthin i
   have hpair : ∀ A ∈ (List.ofFn S).toFinset, A = S₁ ∨ A = S₂ :=
     r871shp_all_mem_pair hmin hL hS hLset hthin hS₁ hS₂ hS₁ne₂ hpS₁ hpS₂ hthinS₁ hthinS₂ hpairset
-  have hjoin : L = ⨆ i, S i := r871shp_join hS hLset
+  have hjoin : L = ⨆ i, S i := r873shp_join hS hLset
   have hS₁L : S₁ ≤ L := by
     obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hS₁t)
     rw [← hi]; rw [hjoin]; exact le_iSup S i
@@ -1161,10 +834,10 @@ theorem r871_prod_shape {G : Type} [Group G] [Finite G] {D : Data G} {L X H : Su
       (UC22.uc22p22u_calC_normalizes hS₁ hS₂ hS₁ne₂)]
   have hS₁calC_L : S₁ ∈ calC L := by
     obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hS₁t)
-    rw [← hi]; exact r871shp_calC_L hS hLset hLM i
+    rw [← hi]; exact r873shp_calC_L hS hLset hLM i
   have hS₂calC_L : S₂ ∈ calC L := by
     obtain ⟨i, hi⟩ := List.mem_ofFn.1 (List.mem_toFinset.mp hS₂t)
-    rw [← hi]; exact r871shp_calC_L hS hLset hLM i
+    rw [← hi]; exact r873shp_calC_L hS hLset hLM i
   have hcomm : ∀ a ∈ S₁, ∀ b ∈ S₂, a * b * a⁻¹ * b⁻¹ ∈ pCoreOf 2 L :=
     r871shp_barImage_commutator_mem hS₁calC_L hS₂calC_L hS₁ne₂
   refine ⟨S₁, S₂, hS₁, hS₂, hthinS₁, hthinS₂, hLset', hcomm, hpS₁, hpS₂, ?_⟩
@@ -1215,17 +888,6 @@ section r871swp
 
 open CFSG.RankThree.PartOne (omegaOne)
 open scoped commutatorElement
-
-private theorem r871swp_map_pow_eq_self {G : Type} [Group G] {S : Subgroup G} {g : MulAut G}
-    (h : S.map g.toMonoidHom = S) (n : ℕ) : S.map (g ^ n).toMonoidHom = S := by
-  induction n with
-  | zero =>
-    change S.map (MonoidHom.id G) = S
-    exact Subgroup.map_id S
-  | succ m ih =>
-    rw [pow_succ]
-    rw [show (g ^ m * g).toMonoidHom = (g ^ m).toMonoidHom.comp g.toMonoidHom from rfl]
-    rw [← Subgroup.map_map, h, ih]
 
 private theorem r871swp_fix₁ {G : Type} [Group G] [Finite G] {D : Data G} {q : ℕ} (hq : Odd q)
     {S₁ S₂ R : Subgroup G} (hset : UC22.conjSetOf D.M S₁ = {S₁, S₂}) (hne : S₁ ≠ S₂)
@@ -1315,35 +977,6 @@ private theorem r871swp_card_eq {G : Type} [Group G] [Finite G] {D : Data G} {S�
   rw [hm]
   exact Subgroup.card_map_of_injective (MulAut.conj m).injective
 
-private theorem r871swp_inf_normal {G : Type} [Group G] {R S : Subgroup G}
-    (hRS : R ≤ Subgroup.normalizer (S : Set G)) :
-    R ≤ Subgroup.normalizer ((R ⊓ S : Subgroup G) : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp (hRS hr) h).mp hh.2⟩
-    exact R.mul_mem (R.mul_mem hr hh.1) (R.inv_mem hr)
-  · intro hh
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp (hRS hr) h).mpr hh.2⟩
-    have h2 : r⁻¹ * (r * h * r⁻¹) * r ∈ R :=
-      R.mul_mem (R.mul_mem (R.inv_mem hr) hh.1) hr
-    have h3 : r⁻¹ * (r * h * r⁻¹) * r = h := by group
-    rwa [h3] at h2
-
-private theorem r871swp_le_L {G : Type} [Group G] {S₁ S₂ L : Subgroup G}
-    (hLset : (L : Set G) = (S₁ : Set G) * (S₂ : Set G)) : S₁ ≤ L ∧ S₂ ≤ L := by
-  constructor
-  · intro y hy
-    change y ∈ (L : Set G)
-    rw [hLset]
-    exact ⟨y, hy, 1, S₂.one_mem, by simp⟩
-  · intro y hy
-    change y ∈ (L : Set G)
-    rw [hLset]
-    exact ⟨1, S₁.one_mem, y, hy, by simp⟩
-
 private theorem r871swp_le_M {G : Type} [Group G] [Finite G] {D : Data G} {S₁ S₂ L : Subgroup G}
     (hS₁ : S₁ ∈ calC D.M) (hS₂ : S₂ ∈ calC D.M)
     (hLset : (L : Set G) = (S₁ : Set G) * (S₂ : Set G)) : L ≤ D.M := by
@@ -1375,14 +1008,6 @@ private theorem r871swp_inf_bot {G : Type} [Group G] [Finite G] {p q : ℕ} [Fac
   rw [Nat.coprime_self] at hc
   exact Subgroup.eq_bot_of_card_eq _ hc
 
-private theorem r871swp_commute_normalizer {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact (h a ha b hb).symm
-
 private theorem r871swp_sup_card {G : Type} [Group G] [Finite G] {q : ℕ} {A B : Subgroup G}
     (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hinf : A ⊓ B = ⊥) (hA : Nat.card A = q)
     (hB : Nat.card B = q) : Nat.card (A ⊔ B : Subgroup G) = q ^ 2 := by
@@ -1390,27 +1015,10 @@ private theorem r871swp_sup_card {G : Type} [Group G] [Finite G] {q : ℕ} {A B 
   rw [hinf, Subgroup.card_bot, mul_one, hA, hB] at h
   rw [h, sq]
 
-private theorem r871swp_zpowers_elem {G : Type} [Group G] {q : ℕ} {x : G} (hx : x ^ q = 1) :
-    IsElemAbelian q (Subgroup.zpowers x) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine IsElemAbelian.closure_of_commute (fun a ha b hb => ?_) (fun a ha => ?_)
-  · rw [Set.mem_singleton_iff] at ha hb
-    rw [ha, hb]
-  · rw [Set.mem_singleton_iff] at ha
-    rw [ha]
-    exact hx
-
 private theorem r871swp_pow_of_mem_zpowers {G : Type} [Group G] {q : ℕ} {x y : G}
     (hy : y ∈ Subgroup.zpowers x) (hx : x ^ q = 1) : y ^ q = 1 := by
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-private theorem r871swp_normalizer_omegaOne {G : Type} [Group G] {q : ℕ} {Q : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (Q : Set G)) :
-    s ∈ Subgroup.normalizer ((omegaOne q Q : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hs ⊢
-  exact (CFSG.RankThree.PartOne.Sec9B.map_omegaOne (f := (MulAut.conj s).toMonoidHom)
-    (MulAut.conj s).injective q Q).trans (congrArg (omegaOne q) hs)
 
 private theorem r871swp_centralizes {G : Type} [Group G] [Finite G] {S₀ C : Subgroup G}
     (hodd : Odd (Nat.card S₀)) (hC : Nat.card C = 3)
@@ -1433,21 +1041,6 @@ private theorem r871swp_map_omegaOne_subtype {G : Type} [Group G] {Q R : Subgrou
   congr 1
   exact Subgroup.map_subgroupOf_eq_of_le hQR
 
-private theorem r871swp_map_center_subtype {G : Type} [Group G] (R : Subgroup G) :
-    (Subgroup.center ↥R).map R.subtype = R ⊓ Subgroup.centralizer (R : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, ?_⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro z hz
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)
-  · rintro ⟨hxR, hxC⟩
-    refine ⟨⟨x, hxR⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.mpr ?_
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC (y : G) y.2)
-
 private theorem r871swp_Ei_center {G : Type} [Group G] [Finite G] {R Q : Subgroup G}
     (hRp : IsPGroup 3 R) (hQR : Q ≤ R) (hQnorm : R ≤ Subgroup.normalizer (Q : Set G))
     (hQcyc : IsCyclic Q) : omegaOne 3 Q ≤ Subgroup.centralizer (R : Set G) := by
@@ -1460,7 +1053,7 @@ private theorem r871swp_Ei_center {G : Type} [Group G] [Finite G] {R Q : Subgrou
   have h := omegaOne_le_center_of_normal_cyclic hRp hN hcyc
   have hmap : (omegaOne 3 (Q.subgroupOf R)).map R.subtype ≤
       (Subgroup.center ↥R).map R.subtype := Subgroup.map_mono h
-  rw [r871swp_map_omegaOne_subtype hQR, r871swp_map_center_subtype R] at hmap
+  rw [r871swp_map_omegaOne_subtype hQR, map_center R] at hmap
   exact hmap.trans inf_le_right
 
 private theorem r871swp_mem_pCore_of_commutator {G : Type} [Group G] [Finite G] {q : ℕ}
@@ -1473,7 +1066,7 @@ private theorem r871swp_mem_pCore_of_commutator {G : Type} [Group G] [Finite G] 
     intro r
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective _ r
     have hcommL : ⁅(⟨z, hzL⟩ : ↥L), l⁆ ∈ CFSG.pCore 2 ↥L := by
-      rw [← CFSG.mem_openPCoreOf_iff]
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
       exact hcomm (l : G) l.2
     have hcomm' : ⁅π (⟨z, hzL⟩ : ↥L), π l⁆ = 1 := by
       rw [← map_commutatorElement]
@@ -1501,7 +1094,7 @@ private theorem r871swp_mem_pCore_of_commutator {G : Type} [Group G] [Finite G] 
     have := Subgroup.mem_zpowers (π (⟨z, hzL⟩ : ↥L))
     rw [hbot, Subgroup.mem_bot] at this
     exact this
-  exact (CFSG.mem_openPCoreOf_iff (⟨z, hzL⟩ : ↥L)).mpr
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨z, hzL⟩ : ↥L)).mpr
     ((QuotientGroup.eq_one_iff _).mp hone)
 
 private theorem r871swp_inter {G : Type} [Group G] [Finite G] {q : ℕ} (hq : q.Prime)
@@ -1595,9 +1188,9 @@ private theorem r871swp_Ei {G : Type} [Group G] [Finite G] {M R S : Subgroup G}
     CFSG.isCyclic_of_le_of_pRank_le_one Nat.prime_three (by norm_num) hQ.isPGroup inf_le_right
       hr.le
   have hdvd : 3 ∣ Nat.card ↥(R ⊓ S) :=
-    r871swp_dvd_card hQ (UC22.R8107Odd.three_dvd_card_of_pRank_eq_one hr)
+    r871swp_dvd_card hQ (PartTwo.s16h_three_dvd_card_of_pRank_eq_one hr)
   have hle : omegaOne 3 (R ⊓ S) ≤ R ⊓ S := (Subgroup.closure_le (R ⊓ S)).2 fun y hy => hy.1
-  have hcen := r871swp_Ei_center hR.isPGroup inf_le_left (r871swp_inf_normal hRS) hcyc
+  have hcen := r871swp_Ei_center hR.isPGroup inf_le_left (le_normalizer_inf_of_le_normalizer hRS) hcyc
   exact ⟨r871swp_omegaOne_card_three hcyc hdvd, le_inf (hle.trans inf_le_left) hcen,
     hle.trans inf_le_right, r871swp_omegaOne_elemAbelian (r871swp_cyclic_comm hcyc)⟩
 
@@ -1629,7 +1222,7 @@ private theorem r871swp_E {G : Type} [Group G] [Finite G] {D : Data G} {S₁ S�
       (hE₁S hx₁) (hE₂S hx₂) (hel₁.2 x hx₁))
   refine ⟨hc₁, hc₂, sup_le (hE₁S.trans hS₁L) (hE₂S.trans hS₂L), sup_le hcen₁ hcen₂,
     hel₁.sup_of_commute hel₂ hc12, ?_⟩
-  have h := r871swp_sup_card (r871swp_commute_normalizer hc12) hinf hc₁ hc₂
+  have h := r871swp_sup_card (q_normalizes_of_comm hc12) hinf hc₁ hc₂
   rw [h]
   norm_num
 
@@ -1654,12 +1247,12 @@ private theorem r871swp_two_le_pRank {G : Type} [Group G] [Finite G] {q : ℕ} (
     exact Subgroup.mem_bot.mpr (r871swp_inter hq hq2 hZ hLset hcomm
       (Subgroup.zpowers_le.mpr hx₁S hy₁) (Subgroup.zpowers_le.mpr hx₂S hy₂)
       (r871swp_pow_of_mem_zpowers hy₁ hq₁))
-  have hcard := r871swp_sup_card (r871swp_commute_normalizer hcz) hinf
+  have hcard := r871swp_sup_card (q_normalizes_of_comm hcz) hinf
     (by rw [Nat.card_zpowers, hx₁]) (by rw [Nat.card_zpowers, hx₂])
-  exact UC6S846.le_pRank' hq
+  exact GLTheoremA.S11.y10xE_le_pRank hq
     (sup_le ((Subgroup.zpowers_le.mpr hx₁S).trans hS₁L)
       ((Subgroup.zpowers_le.mpr hx₂S).trans hS₂L))
-    ((r871swp_zpowers_elem hq₁).sup_of_commute (r871swp_zpowers_elem hq₂) hcz) hcard
+    ((GLTheoremA.idiag_elemAbelian_zpowers hq₁).sup_of_commute (GLTheoremA.idiag_elemAbelian_zpowers hq₂) hcz) hcard
 
 private theorem r871swp_not_dvd {G : Type} [Group G] [Finite G] {D : Data G} {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {S₁ S₂ L : Subgroup G} (hS₁ : S₁ ∈ calC D.M)
@@ -1688,8 +1281,8 @@ private theorem r871swp_not_dvd {G : Type} [Group G] [Finite G] {D : Data G} {p 
     rw [hbot, Subgroup.mem_bot] at hmem
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp hmem)
   have hge : 1 ≤ CFSG.Open.pRank p S₁ :=
-    UC6S846.le_pRank' hp (Subgroup.zpowers_le.mpr x₁.2.2)
-      (r871swp_zpowers_elem (hx₁G ▸ pow_orderOf_eq_one (x₁ : G))) (k := 1)
+    GLTheoremA.S11.y10xE_le_pRank hp (Subgroup.zpowers_le.mpr x₁.2.2)
+      (GLTheoremA.idiag_elemAbelian_zpowers (hx₁G ▸ pow_orderOf_eq_one (x₁ : G))) (k := 1)
       (by rw [Nat.card_zpowers, hx₁G, pow_one])
   have hle : CFSG.Open.pRank p S₁ ≤ CFSG.Open.pRank p L :=
     CFSG.SectionRank.pRank_mono hp.one_lt (r871swp_le_L hLset).1
@@ -1702,7 +1295,7 @@ private theorem r871swp_not_dvd_card {G : Type} [Group G] [Finite G] {D : Data G
     (hset : UC22.conjSetOf D.M S₁ = {S₁, S₂}) (hnd : ¬ p ∣ Nat.card S₁) :
     ¬ p ∣ Nat.card L := by
   have h : Nat.card L * Nat.card ↥(S₁ ⊓ S₂) = Nat.card S₁ * Nat.card S₂ := by
-    have h0 := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf S₁ S₂
+    have h0 := card_setMul_mul_card_inf S₁ S₂
     rw [← hLset] at h0
     exact h0
   intro hpL
@@ -1730,7 +1323,7 @@ private theorem r871swp_Ei_cent {G : Type} [Group G] [Finite G] {R S₀ S L : Su
     intro s hs
     have h := Subgroup.inf_normalizer_le_normalizer_inf ⟨hN₀ hs, hNS hs⟩
     rwa [inf_assoc, inf_eq_right.mpr hSL] at h
-  exact r871swp_centralizes hodd hc fun s hs => r871swp_normalizer_omegaOne (hQ hs)
+  exact r871swp_centralizes hodd hc fun s hs => RankThree.PartOne.Sec12Fus.mem_normalizer_omegaOne (hQ hs)
 
 private theorem r871swp_apply76 {G : Type} [Group G] [Finite G] {D : Data G}
     (hSg : UC6S846.SigmaStd D) (hns : ¬ Group.IsSolvable ↥D.M) (h76 : UC22.F07.R76 D) {p : ℕ}
@@ -1742,7 +1335,7 @@ private theorem r871swp_apply76 {G : Type} [Group G] [Finite G] {D : Data G}
   have hsp : IsStronglyPEmbedded p D.M := UC6S846.sp_of_mem_sig hSg hns hp
   have hS₀C : S₀ ≤ Subgroup.centralizer (E : Set G) := Subgroup.le_centralizer_iff.mp hcen
   have h3 : 3 ≤ CFSG.Open.pRank p (D.M ⊓ Subgroup.centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hσ.1 (le_inf hS₀M hS₀C) hS₀el hS₀c
+    GLTheoremA.S11.y10xE_le_pRank hσ.1 (le_inf hS₀M hS₀C) hS₀el hS₀c
   refine h76 p hσ.1 hσ.2 hsp 3 Nat.prime_three E hEM hEel (by rw [hEc]; norm_num) (by omega) ?_
   intro X hXE _
   refine lt_of_lt_of_le (by norm_num) (h3.trans (CFSG.SectionRank.pRank_mono hσ.1.one_lt ?_))
@@ -1835,27 +1428,6 @@ theorem r871_swap_false {G : Type} [Group G] [Finite G] {D : Data G}
     norm_num
   exact h870 L X H hmin 3 Nat.prime_three (by norm_num) hX hsp
 
-private theorem r871_qs_of_open {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hcomm
-  have hc : ∀ a b : X ⧸ Subgroup.center X, a * b = b * a := fun a b =>
-    by_contra fun hne => hcomm ⟨a, b, hne⟩
-  have hle : commutator X ≤ Subgroup.center X := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    have h1 := map_commutatorElement (QuotientGroup.mk' (Subgroup.center X)) x y
-    rw [commutatorElement_eq_one_iff_mul_comm.2 (hc _ _)] at h1
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have := hsimple
-  obtain ⟨a, ha⟩ := exists_ne (1 : X ⧸ Subgroup.center X)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  have hx : x ∈ commutator X := by
-    rw [hperf]
-    exact Subgroup.mem_top x
-  exact ha ((QuotientGroup.eq_one_iff x).2 (hle hx))
-
 theorem r871_of_inputs
     {G : Type} [Group G] [Finite G] (D : Data G)
     (hGA : GriessAllModelsStatement)
@@ -1908,7 +1480,7 @@ theorem r871_of_inputs
         exact r871_isSL3PiType_of_mulEquiv e.symm hsl
     ·
       exfalso
-      exact hSP (h82 L ⟨hLc.1, hLc.2.1, by omega, Or.inl (r871_qs_of_open hLc.2.2)⟩)
+      exact hSP (h82 L ⟨hLc.1, hLc.2.1, by omega, Or.inl (Quasithin.E2.isQuasisimple_of_open hLc.2.2)⟩)
   · exfalso
     obtain ⟨hLM', hML, hprod⟩ := hcase.resolve_left hLc
     rcases hrank with h2 | h3

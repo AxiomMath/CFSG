@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.NonSplitCore.Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,9 +66,7 @@ theorem pact_mul (σ τ : Perm (Fin 6)) (x : Vec6) : pact (σ * τ) x = pact σ 
 theorem pact_pact_inv (σ : Perm (Fin 6)) (x : Vec6) : pact σ (pact σ⁻¹ x) = x := by
   rw [← pact_mul, mul_inv_cancel, pact_one]
 
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
-theorem nrm_five (x : Vec6) : nrm x 5 = 0 := zmod2_add_self _
+theorem nrm_five (x : Vec6) : nrm x 5 = 0 := two_add_self _
 
 theorem nrm_eq_self {x : Vec6} (h : x 5 = 0) : nrm x = x := by
   funext i; simp [nrm_apply, h]

@@ -18,7 +18,6 @@ public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -31,12 +30,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -58,13 +55,9 @@ public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3ThreeStruct
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.C129NativeMain
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.C2
 public import CFSG.Quasithin.Background.C2PushH129
 public import CFSG.Quasithin.Background.D2Y13
 public import CFSG.Quasithin.Background.E2Statements
@@ -96,10 +89,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.SBd3L3
@@ -137,10 +127,8 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.MathieuOddCore
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -155,18 +143,33 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKAbs
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open
-
-theorem burnsideC6h_c63_mem_rconj {G : Type} [Group G] {x y : G} {K : Subgroup G} :
-    y ∈ ChC.rconj x K ↔ x * y * x⁻¹ ∈ K := by
-  unfold ChC.rconj
-  rw [CFSG.Quasithin.mem_conjByElt]
-  simp
 
 theorem burnsideC6h_c63_rconj_rconj {G : Type} [Group G] (x y : G) (K : Subgroup G) :
     ChC.rconj y (ChC.rconj x K) = ChC.rconj (x * y) K :=
@@ -204,7 +207,7 @@ theorem burnsideC6h_c63_rconj_eq_self {G : Type} [Group G] {K : Subgroup G} {x :
 
 theorem burnsideC6h_c63_relIndex_rconj {G : Type} [Group G] (A B : Subgroup G) (x : G) :
     (ChC.rconj x A).relIndex (ChC.rconj x B) = A.relIndex B :=
-  CFSG.QuasithinUnique.C5.relIndex_conjSubgroup A B x
+  Quasithin.E3.relIndex_conjSubgroup A B x
 
 theorem burnsideC6h_c63_finite_of_le {G : Type} [Group G] {A B : Subgroup G} (h : A ≤ B)
     [Finite B] : Finite A :=
@@ -241,25 +244,6 @@ theorem burnsideC6h_c63_exists_mul_of_relIndex_le {G : Type} [Group G] {U C R : 
   rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq] at ha
   refine ⟨u, u.2, (u : G)⁻¹ * r, ?_, by simp⟩
   simpa [Subgroup.mem_subgroupOf] using ha
-
-theorem burnsideC6h_c63_relIndex_sup_eq {G : Type} [Group G] {X T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (X : Set G)) : T.relIndex (X ⊔ T) = T.relIndex X := by
-  have hXW : X ≤ X ⊔ T := le_sup_left
-  have hsurj : Function.Surjective (Subgroup.quotientSubgroupOfEmbeddingOfLE T hXW) := by
-    intro q
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-    have hw : (w : G) ∈ ((X ⊔ T : Subgroup G) : Set G) := w.2
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left X T hT] at hw
-    obtain ⟨a, ha, t, ht, hat⟩ := hw
-    refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-    rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq]
-    have : a⁻¹ * (w : G) = t := by rw [← hat]; simp
-    simpa [Subgroup.mem_subgroupOf, this] using ht
-  have hbij : Function.Bijective (Subgroup.quotientSubgroupOfEmbeddingOfLE T hXW) :=
-    ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE T hXW).injective, hsurj⟩
-  have := Nat.card_congr (Equiv.ofBijective _ hbij)
-  rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index_eq_card, Subgroup.index_eq_card]
-  exact this.symm
 
 theorem burnsideC6h_c63_relIndex_of_quotHas {G : Type} [Group G] {R Q : Subgroup G} {n : ℕ}
     (h : ChC.QuotHas R Q (fun Y _ => CFSG.Quasithin.IsE2 n Y)) : Q.relIndex R = 2 ^ n := by
@@ -449,7 +433,7 @@ theorem burnsideC6h_c63_elemAb2_Q {G : Type} [Group G] {U Q C : Subgroup G}
     (hU : CFSG.QuasithinUnique.C5.ElemAb2 U) (hQU : ∀ q ∈ Q, ∀ u ∈ U, q * u = u * q)
     (hQ : ∀ q ∈ Q, ∃ u ∈ U, ∃ c ∈ C, q = u * c) (hCQ : C ≤ Q) (hC2 : ∀ c ∈ C, c ^ 2 = 1) :
     CFSG.QuasithinUnique.C5.ElemAb2 Q := by
-  have hCc : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := CFSG.QuasithinUnique.C5.comm_of_sq_eq_one hC2
+  have hCc : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hC2
   have hcom : ∀ u ∈ U, ∀ c ∈ C, Commute u c := fun u hu c hc =>
     (hQU c (hCQ hc) u hu).symm
   refine ⟨fun q hq q' hq' => ?_, fun q hq => ?_⟩
@@ -554,8 +538,8 @@ theorem burnsideC6h_c63_afam {G : Type} [Group G] {R U Q Q' : Subgroup G} {n : �
     intro B hBR hBe
     by_contra hcon
     rcases not_or.1 hcon with ⟨h1, h2⟩
-    obtain ⟨b1, hb1, hb1Q⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-    obtain ⟨b2, hb2, hb2Q'⟩ := IsConcreteLE.not_le_iff_exists.1 h2
+    obtain ⟨b1, hb1, hb1Q⟩ := not_le_iff_exists_mem_notMem.1 h1
+    obtain ⟨b2, hb2, hb2Q'⟩ := not_le_iff_exists_mem_notMem.1 h2
     have hb1Q' : b1 ∈ Q' := (hunion b1 (hBR hb1) (hBe.2 b1 hb1)).resolve_left hb1Q
     have hb2Q : b2 ∈ Q := (hunion b2 (hBR hb2) (hBe.2 b2 hb2)).resolve_right hb2Q'
     rcases hunion (b1 * b2) (hBR (B.mul_mem hb1 hb2)) (hBe.2 _ (B.mul_mem hb1 hb2)) with h | h
@@ -598,7 +582,7 @@ theorem burnsideC6h_c63_TH_le_normalizer_X {G : Type} [Group G] {R TH Λ : Subgr
     (hTHR : TH ≤ Subgroup.normalizer (R : Set G)) (hTHΛ : TH ≤ Subgroup.normalizer (Λ : Set G)) :
     TH ≤ Subgroup.normalizer ((Λ ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) := by
   intro t ht
-  refine CFSG.QuasithinUnique.C5.mem_normalizer_inf (hTHΛ ht) ?_
+  refine mem_normalizer_inf_of_mem (hTHΛ ht) ?_
   rw [← CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer,
     CFSG.QuasithinUnique.C5.conjSubgroup_normalizer,
     CFSG.QuasithinUnique.C5.conjSubgroup_eq_self (hTHR ht)]
@@ -607,7 +591,7 @@ theorem burnsideC6h_c63_index_two {G : Type} [Group G] {R TH Λ : Subgroup G}
     (hTHR : TH ≤ Subgroup.normalizer (R : Set G)) (hTHΛ : TH ≤ Subgroup.normalizer (Λ : Set G))
     (h2 : (TH ⊓ Λ).relIndex (Λ ⊓ Subgroup.normalizer (R : Set G)) = 2) :
     TH.relIndex ((Λ ⊓ Subgroup.normalizer (R : Set G)) ⊔ TH) = 2 := by
-  rw [burnsideC6h_c63_relIndex_sup_eq (burnsideC6h_c63_TH_le_normalizer_X hTHR hTHΛ), ← h2,
+  rw [LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer (burnsideC6h_c63_TH_le_normalizer_X hTHR hTHΛ), ← h2,
     ← Subgroup.inf_relIndex_right TH, ← Subgroup.inf_relIndex_right (TH ⊓ Λ)]
   congr 1
   ext a
@@ -638,12 +622,12 @@ theorem burnsideC6h_c63_D_inf_rconj {G : Type} [Group G] {L R TH Λ : Subgroup G
     have ht' : x * t * x⁻¹ ∈ TH := (Subgroup.mem_normalizer_iff.1 hxN t).1 ht
     have e : x * (t * y * t⁻¹) * x⁻¹ = (x * t * x⁻¹) * (x * y * x⁻¹) * (x * t * x⁻¹)⁻¹ := by
       group
-    rw [burnsideC6h_c63_mem_rconj, burnsideC6h_c63_mem_rconj, e]
+    rw [burnsideC5x_mem_rconj, burnsideC5x_mem_rconj, e]
     exact Subgroup.mem_normalizer_iff.1 (hTHD ht') (x * y * x⁻¹)
   have hTHN : TH ≤ Subgroup.normalizer ((D ⊓ ChC.rconj x D : Subgroup G) : Set G) :=
-    fun t ht => CFSG.QuasithinUnique.C5.mem_normalizer_inf (hTHD ht) (hTHrD ht)
+    fun t ht => mem_normalizer_inf_of_mem (hTHD ht) (hTHrD ht)
   have hLN : L ≤ Subgroup.normalizer ((D ⊓ ChC.rconj x D : Subgroup G) : Set G) := by
-    refine CFSG.QuasithinUnique.C5.le_normalizer_of_commute fun l hl a ha => ?_
+    refine shift_le_normalizer_of_comm fun l hl a ha => ?_
     exact Subgroup.mem_centralizer_iff.1 ha.1.2 l hl
   have hLTH : L ⊔ TH ≤ Subgroup.normalizer ((D ⊓ ChC.rconj x D : Subgroup G) : Set G) :=
     sup_le hLN hTHN
@@ -659,30 +643,13 @@ theorem burnsideC6h_c63_sq_eq_one {G : Type} [Group G] {Q D : Subgroup G} {x c :
     (hc : c ∈ Q) (hcx : c ∈ ChC.rconj x Q) : c ^ 2 = 1 := by
   have h1 : c ^ 2 ∈ D := hQD c hc
   have h2 : c ^ 2 ∈ ChC.rconj x D := by
-    rw [burnsideC6h_c63_mem_rconj]
-    have := hQD _ (burnsideC6h_c63_mem_rconj.1 hcx)
+    rw [burnsideC5x_mem_rconj]
+    have := hQD _ (burnsideC5x_mem_rconj.1 hcx)
     have e : (x * c * x⁻¹) ^ 2 = x * c ^ 2 * x⁻¹ := by simp only [pow_two]; group
     rwa [e] at this
   have h3 : c ^ 2 ∈ D ⊓ ChC.rconj x D := ⟨h1, h2⟩
   rw [hDD] at h3
   simpa using h3
-
-theorem burnsideC6h_c63_isPGroup_pCoreOf {G : Type} [Group G] (K : Subgroup G) :
-    IsPGroup 2 (pCoreOf 2 K) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-
-theorem burnsideC6h_c63_commutator_le_pCore {G : Type} [Group G] (L : Subgroup G) :
-    ⁅pCoreOf 2 L, L⁆ ≤ pCoreOf 2 L := by
-  rw [Subgroup.commutator_le]
-  intro p hp l hl
-  have hnorm : l ∈ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
-    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl
-  have h1 : l * p⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-    (Subgroup.mem_normalizer_iff.1 hnorm p⁻¹).1 (inv_mem hp)
-  show p * l * p⁻¹ * l⁻¹ ∈ pCoreOf 2 L
-  have e : p * l * p⁻¹ * l⁻¹ = p * (l * p⁻¹ * l⁻¹) := by group
-  rw [e]
-  exact Subgroup.mul_mem _ hp h1
 
 theorem burnsideC6h_c63_commutator_le {G : Type} [Group G] (L : Subgroup G) :
     ⁅pCoreOf 2 L, L⁆ ≤ L :=
@@ -692,7 +659,7 @@ theorem burnsideC6h_c63_pCore_le_pCore_sup {G : Type} [Group G] {L R : Subgroup 
     (hR : R ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ R) := by
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left) ?_
-    (burnsideC6h_c63_isPGroup_pCoreOf L)
+    (Quasithin.H13.I1277.pcore_isPGroup L)
   refine sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L) fun r hr => ?_
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L (hR hr)
 
@@ -745,14 +712,14 @@ theorem burnsideC6h_c63_comm_Q_L_le_U {G : Type} [Group G] {L R TH Λ : Subgroup
       exact Subgroup.mul_mem _ hy h3
     have hle : pCoreOf 2 (L ⊔ R) ⊓ L ≤ pCoreOf 2 L := by
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-        ((burnsideC6h_c63_isPGroup_pCoreOf (L ⊔ R)).to_inf_left)
+        ((Quasithin.H13.I1277.pcore_isPGroup (L ⊔ R)).to_inf_left)
       intro g hg
-      exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (hQnorm (Subgroup.mem_sup_left hg))
+      exact mem_normalizer_inf_of_mem (hQnorm (Subgroup.mem_sup_left hg))
         (Subgroup.le_normalizer hg)
     exact hle ⟨h2, h1⟩
   refine CFSG.QuasithinUnique.C1.commutator_mem_of_noTwoQuotient (L := L)
     (M := pCoreOf 2 L) (N := ⁅pCoreOf 2 L, L⁆) (burnsideC6h_c63_noTwoQuotient h.perf)
-    (burnsideC6h_c63_isPGroup_pCoreOf L) ?_ ?_ hy' l hl
+    (Quasithin.H13.I1277.pcore_isPGroup L) ?_ ?_ hy' l hl
   · intro m hm n hn
     have hmL : m ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hm
     exact (Subgroup.mem_normalizer_iff.1 (CFSG.QuasithinUnique.C1.mem_normalizer_blockU
@@ -825,7 +792,7 @@ theorem burnsideC6h_c63_conj1 {G : Type} [Group G] {L R TH Λ : Subgroup G}
       | mem y hy =>
         obtain ⟨x, hx, hyx⟩ := hy
         refine Subgroup.subset_closure ⟨x * w⁻¹, (X ⊔ TH).mul_mem hx ((X ⊔ TH).inv_mem hw), ?_⟩
-        rw [burnsideC6h_c63_mem_rconj] at hyx ⊢
+        rw [burnsideC5x_mem_rconj] at hyx ⊢
         have e : x * w⁻¹ * (w * y * w⁻¹) * (x * w⁻¹)⁻¹ = x * y * x⁻¹ := by group
         rw [e]
         exact hyx
@@ -903,8 +870,8 @@ theorem burnsideC6h_c63_D_normalized {G : Type} [Group G] {L R TH Λ : Subgroup 
   intro r hr d hd
   have hN : r ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.QuasithinUnique.C5.mem_normalizer_inf (Subgroup.le_normalizer hr)
-      (CFSG.QuasithinUnique.C5.mem_normalizer_centralizer (h.R_acts hr))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hr)
+      (mem_normalizer_centralizer_of_mem (h.R_acts hr))
   exact (Subgroup.mem_normalizer_iff.1 hN d).1 hd
 
 theorem burnsideC6h_c63_D_le_Q {G : Type} [Group G] {L R TH Λ : Subgroup G}
@@ -1024,14 +991,14 @@ theorem burnsideC6h_c63_part3iii {G : Type} [Group G] {L R TH Λ : Subgroup G}
     rw [burnsideC6h_c63_rconj_eq_self hxN]
     exact hUQ
   have hxNT : x ∈ Subgroup.normalizer (TH : Set G) :=
-    CFSG.QuasithinUnique.normalizer_of_relIndex_two le_sup_right hidx2 hxW
+    le_normalizer_of_relIndex_two le_sup_right hidx2 hxW
   have hxx : x * x ∈ TH :=
     CFSG.QuasithinUnique.mul_self_mem_of_relIndex_two hidx2 hxW hxTH
   have hWTH : ∀ y ∈ (Λ ⊓ Subgroup.normalizer (R : Set G)) ⊔ TH, y ∈ TH ∨ x⁻¹ * y ∈ TH :=
     fun y hy => CFSG.QuasithinUnique.mem_or_inv_mul_mem_of_relIndex_two hidx2 hxW hxTH hy
   have hTHD : TH ≤ Subgroup.normalizer (D : Set G) := fun t ht =>
-    CFSG.QuasithinUnique.C5.mem_normalizer_inf (h.R_norm ht)
-      (CFSG.QuasithinUnique.C5.mem_normalizer_centralizer (hTHL ht))
+    mem_normalizer_inf_of_mem (h.R_norm ht)
+      (mem_normalizer_centralizer_of_mem (hTHL ht))
   have hDD : D ⊓ ChC.rconj x D = ⊥ := burnsideC6h_c63_D_inf_rconj h hxNT hxx hWTH hTHD
   obtain ⟨hR1, -, hR3⟩ := burnsideC6h_c63_part3i_core hxR hUR hUQ hU2 hQC hn hidx hxQ
   have hCRV : R ⊓ Subgroup.centralizer ((ChC.rconj x U : Subgroup G) : Set G) =
@@ -1111,7 +1078,7 @@ theorem as_C_6_3 : C_6_3 := by
   have hQR : Q ≤ R := h.O2_le
   have : Finite Q := burnsideC6h_c63_finite_of_le hQR
   have hQD : ∀ q ∈ Q, q ^ 2 ∈ D :=
-    burnsideC6h_c63_sq_mem_of_frattini (burnsideC6h_c63_isPGroup_pCoreOf (L ⊔ R)) hΦ
+    burnsideC6h_c63_sq_mem_of_frattini (Quasithin.H13.I1277.pcore_isPGroup (L ⊔ R)) hΦ
   refine ⟨burnsideC6h_c63_part3i hxR hUR hUQ hU2 hQC rfl hidx hxQ, ?_, ?_⟩
   · intro H
     obtain ⟨hR1, -, hR3⟩ := burnsideC6h_c63_part3i_core hxR hUR hUQ hU2 hQC rfl hidx hxQ
@@ -1158,9 +1125,6 @@ theorem burnsideC6h_c64a_perm_eq_one (σ : Equiv.Perm (Fin 7))
     · simp [hb, hne'] at h2
   · simp [ha, hne'] at h1
 
-theorem burnsideC6h_c64a_fin7_third : ∀ a b : Fin 7, ∃ c : Fin 7, c ≠ a ∧ c ≠ b := by
-  decide
-
 theorem burnsideC6h_c64a_threeCycle {a b c : Fin 7} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     Equiv.swap a b * Equiv.swap b c ∈ alternatingGroup (Fin 7) ∧
       (Equiv.swap a b * Equiv.swap b c) a = b := by
@@ -1175,7 +1139,7 @@ theorem burnsideC6h_c64a_eq_zero_of_fixed (x : Fin 7 → ZMod 2) (hx : ∑ m, x 
     intro a b
     by_cases hab : a = b
     · rw [hab]
-    obtain ⟨c, hca, hcb⟩ := burnsideC6h_c64a_fin7_third a b
+    obtain ⟨c, hca, hcb⟩ := StandardType.FrameRoute.glue5aAux_exists_third a b
     obtain ⟨h1, h2⟩ := burnsideC6h_c64a_threeCycle hab (Ne.symm hcb) (Ne.symm hca)
     have := h _ h1 a
     rw [h2] at this
@@ -1469,15 +1433,6 @@ theorem burnsideC6h_c64a_index_two {G : Type} [Group G] {H L R : Subgroup G}
   rw [h1]
   exact Equiv.Perm.IsSwap.orderOf ⟨0, 1, by decide, rfl⟩
 
-theorem burnsideC6h_c64a_zpow_of_sq {M : Type*} [Group M] {g : M} (hg : g ^ 2 = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hg]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem burnsideC6h_c64a_swap_sq : (Equiv.swap (0 : Fin 7) 1) ^ 2 = 1 := by
   rw [pow_two, Equiv.swap_mul_self]
 
@@ -1490,7 +1445,7 @@ theorem burnsideC6h_c64a_alpha_R {G : Type} [Group G] {H L R : Subgroup G}
   rw [hc.ident.R_img] at h1
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
   rw [← hk]
-  exact burnsideC6h_c64a_zpow_of_sq burnsideC6h_c64a_swap_sq k
+  exact zpow_sq_eq burnsideC6h_c64a_swap_sq k
 
 open CFSG.QuasithinUnique in
 theorem burnsideC6h_c64a_exists_swap {G : Type} [Group G] {H L R : Subgroup G}
@@ -1558,12 +1513,8 @@ theorem burnsideC6h_c64a_mem_zpowers_e12 {z : Multiplicative ↥(evenWeight 7)}
     (hz : z ∈ Subgroup.zpowers (Multiplicative.ofAdd ChC.e12)) :
     z = 1 ∨ z = Multiplicative.ofAdd ChC.e12 := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine burnsideC6h_c64a_zpow_of_sq ?_ k
+  refine zpow_sq_eq ?_ k
   rw [pow_two, ← ofAdd_add, burnsideC6h_c64a_e12_add_self, ofAdd_zero]
-
-theorem burnsideC6h_c64a_zmod2_eq_one {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a
-  decide
 
 open CFSG.QuasithinUnique in
 theorem burnsideC6h_c64a_comm_UR_le {G : Type} [Group G] {H L R : Subgroup G}
@@ -1590,7 +1541,7 @@ theorem burnsideC6h_c64a_comm_UR_le {G : Type} [Group G] {H L R : Subgroup G}
         simp
       rw [h2, map_one]
       exact one_mem _
-    · have hx1 := burnsideC6h_c64a_zmod2_eq_one hx
+    · have hx1 := zmod_two_eq_one hx
       have h2 : β (burnsideC6h_c64a_commU hc rH u') = Multiplicative.ofAdd ChC.e12 := by
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
@@ -1747,7 +1698,7 @@ theorem burnsideC6h_c64a_mRU_one {G : Type} [Group G] {H L R : Subgroup G}
   refine burnsideC6h_c64a_mRU_eq_one ⟨burnsideC6h_c64a_F β, burnsideC6h_c64a_F_le β, ?_,
     burnsideC6h_c64a_F_relIndex hc.ident.β_bij.2⟩
   obtain ⟨r, hrR, hr⟩ := burnsideC6h_c64a_exists_swap hc
-  refine IsConcreteLE.lt_iff_le_and_exists.mpr
+  refine lt_iff_le_and_exists_mem_notMem.mpr
     ⟨inf_le_inf_left R (Subgroup.centralizer_le (burnsideC6h_c64a_F_le β)), (r : G),
       Subgroup.mem_inf.mpr ⟨hrR, ?_⟩, ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
@@ -1814,7 +1765,7 @@ theorem burnsideC6h_c64a_exists_even (i : Fin 7) :
     ∃ g ∈ alternatingGroup (Fin 7), g 6 = i := by
   by_cases h : i = 6
   · exact ⟨1, one_mem _, by simp [h]⟩
-  · obtain ⟨c, hc6, hci⟩ := burnsideC6h_c64a_fin7_third 6 i
+  · obtain ⟨c, hc6, hci⟩ := StandardType.FrameRoute.glue5aAux_exists_third 6 i
     obtain ⟨h1, h2⟩ := burnsideC6h_c64a_threeCycle (a := 6) (b := i) (c := c)
       (Ne.symm h) (Ne.symm hci) (Ne.symm hc6)
     exact ⟨_, h1, h2⟩
@@ -1940,7 +1891,7 @@ theorem burnsideC6h_c64a_H1 (γ : Equiv.Perm (Fin 7) → Fin 7 → ZMod 2)
     rw [hcoord σ hσ i, burnsideC6h_c64a_pact_apply]
   by_cases hs : ∑ m, x m = 0
   · exact ⟨x, hs, fun σ hσ => funext fun i => by rw [hmain σ hσ i]; rfl⟩
-  · have hs1 : ∑ m, x m = 1 := burnsideC6h_c64a_zmod2_eq_one hs
+  · have hs1 : ∑ m, x m = 1 := zmod_two_eq_one hs
     refine ⟨x + fun _ => 1, ?_, fun σ hσ => funext fun i => ?_⟩
     · simp only [Pi.add_apply]
       rw [Finset.sum_add_distrib, hs1]
@@ -2245,7 +2196,7 @@ theorem burnsideC6h_c64a_Q_eq_gen {G : Type} [Group G] {H L R : Subgroup G}
     {α : ↥H →* Equiv.Perm (Fin 7)} {β : ↥(blockU L) →* Multiplicative (evenWeight 7)}
     (hc : burnsideC6h_c64a_Ctx2 H L R α β) :
     pCoreOf 2 H = (R ⊓ Subgroup.centralizer (L : Set G)) ⊔ blockU L := by
-  have hUQ' : blockU L ≤ pCoreOf 2 L := CFSG.QuasithinUnique.C1.blockU_le_blockQ hc.short
+  have hUQ' : blockU L ≤ pCoreOf 2 L := Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hc.short
   have hUL : blockU L ≤ L := hUQ'.trans (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L)
   have hUQ : blockU L ≤ pCoreOf 2 H := hUQ'.trans (burnsideC6h_c64a_P_le_Q hc.ctx)
   apply le_antisymm
@@ -2277,7 +2228,7 @@ theorem burnsideC6h_c64a_hfacts {G : Type} [Group G] {L R TH Λ : Subgroup G}
   exact
     { TH_le_N := le_sup_right.trans hHN
       H_eq := le_antisymm (burnsideC6h_c64a_H_le hc hA) (sup_le_sup_left hyp.R_le L)
-      U_le_Q := (CFSG.QuasithinUnique.C1.blockU_le_blockQ hblk.1).trans
+      U_le_Q := (H13.Ch4.G2Ru.blockU_le_blockQ hblk.1).trans
         (burnsideC6h_c64a_P_le_Q hc)
       CRU := burnsideC6h_c64a_CRU hc
       index_two := burnsideC6h_c64a_index_two hc
@@ -2303,7 +2254,7 @@ theorem burnsideC6h_c64a_Q_eq {G : Type} [Group G] {L R TH Λ : Subgroup G}
 theorem burnsideC6h_c64b_exists_sq_mem {G : Type} [Group G] {X R : Subgroup G}
     (hX : IsPGroup 2 X) (hXR : ¬ X ≤ R) : ∃ y ∈ X, y ∉ R ∧ y ^ 2 ∈ R := by
   classical
-  obtain ⟨x, hxX, hxR⟩ := IsConcreteLE.not_le_iff_exists.1 hXR
+  obtain ⟨x, hxX, hxR⟩ := not_le_iff_exists_mem_notMem.1 hXR
   obtain ⟨k, hk⟩ := hX ⟨x, hxX⟩
   have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hex : ∃ j : ℕ, x ^ 2 ^ j ∈ R := ⟨k, by rw [hk']; exact R.one_mem⟩
@@ -2379,21 +2330,6 @@ theorem burnsideC6h_c64b_relIndex_X1 {G : Type} [Group G] {R X₁ : Subgroup G} 
     rw [this]
     exact R.mul_mem hy2 (hc _ hb)
 
-open scoped Pointwise in
-theorem burnsideC6h_c64b_mul_comm_set {G : Type} [Group G] {A Q : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (Q : Set G)) :
-    (A : Set G) * (Q : Set G) = (Q : Set G) * (A : Set G) := by
-  ext z
-  simp only [Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, q, hq, rfl⟩
-    refine ⟨a * q * a⁻¹, ?_, a, ha, by group⟩
-    exact (Subgroup.mem_normalizer_iff.1 (hA ha) q).1 hq
-  · rintro ⟨q, hq, a, ha, rfl⟩
-    refine ⟨a, ha, a⁻¹ * q * a, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha)) q).1 hq
-    simpa using this
-
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC in
 theorem burnsideC6h_c64b_isMax_rconj {G : Type} [Group G] {R A : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (R : Set G)) (hA : IsMaxElemAbelian R A) :
@@ -2428,28 +2364,6 @@ theorem burnsideC6h_c64b_quotHas_E2 {G : Type} [Group G] {R Q : Subgroup G} [Fin
   unfold IsE2 IsElemAbelianOfRank
   exact ⟨mulEquivOfCyclicCardEq (hcard.trans hcard'.symm)⟩
 
-theorem burnsideC6h_c64b_comm_mul_mul {G : Type} [Group G] {x y a b : G} (hxa : Commute x a)
-    (hxb : Commute x b) (hya : Commute y a) (hyb : Commute y b) (hxy : Commute x y) :
-    (x * a) * (y * b) * (x * a)⁻¹ * (y * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hc : Commute x (a * b * a⁻¹ * b⁻¹) :=
-    ((hxa.mul_right hxb).mul_right hxa.inv_right).mul_right hxb.inv_right
-  have hc' : Commute y (a * b * a⁻¹ * b⁻¹) :=
-    ((hya.mul_right hyb).mul_right hya.inv_right).mul_right hyb.inv_right
-  have e1 : (x * a) * (y * b) = x * y * (a * b) := by
-    rw [mul_assoc x a, ← mul_assoc a y b, ← hya.eq, mul_assoc y a b, ← mul_assoc x y]
-  have e2 : (x * a)⁻¹ * (y * b)⁻¹ = (b * a)⁻¹ * (x * y)⁻¹ := by
-    rw [← mul_inv_rev, ← mul_inv_rev]
-    congr 1
-    rw [mul_assoc y b, ← mul_assoc b x a, ← hxb.eq, mul_assoc x b a, ← mul_assoc y x, hxy.eq]
-  calc (x * a) * (y * b) * (x * a)⁻¹ * (y * b)⁻¹
-      = (x * a) * (y * b) * ((x * a)⁻¹ * (y * b)⁻¹) := by group
-    _ = x * y * (a * b) * ((b * a)⁻¹ * (x * y)⁻¹) := by rw [e1, e2]
-    _ = x * y * (a * b * a⁻¹ * b⁻¹) * (x * y)⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * (x * y) * (x * y)⁻¹ := by
-        rw [mul_assoc x y, hc'.eq, ← mul_assoc, hc.eq]
-        group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 open scoped Pointwise commutatorElement in
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC in
 theorem burnsideC6h_c64b_frattini_le {G : Type} [Group G] {Q D U : Subgroup G} [Finite Q]
@@ -2482,7 +2396,7 @@ theorem burnsideC6h_c64b_frattini_le {G : Type} [Group G] {Q D U : Subgroup G} [
     show (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ D
     have ha' : (a : G) = u * d := by rw [← hau]; exact (hcu d hd u hu).eq
     have hb' : (b : G) = u' * d' := by rw [← hbu]; exact (hcu d' hd' u' hu').eq
-    rw [ha', hb', burnsideC6h_c64b_comm_mul_mul (hcu d hd u hu).symm (hcu d' hd' u hu).symm
+    rw [ha', hb', commutator_mul_mul_of_commute (hcu d hd u hu).symm (hcu d' hd' u hu).symm
       (hcu d hd u' hu').symm (hcu d' hd' u' hu').symm (hU'.1 u hu u' hu')]
     exact D.mul_mem (D.mul_mem (D.mul_mem hd hd') (D.inv_mem hd)) (D.inv_mem hd')
   have hpow : ∀ a : ↥Q, a ^ 2 ∈ D.subgroupOf Q := by
@@ -2775,7 +2689,7 @@ theorem burnsideC6h_c64b_core {G : Type} [Group G] {L R TH Λ : Subgroup G}
     obtain ⟨h1, -, h3, -⟩ := hres x hx hxR
     refine ⟨?_, h3⟩
     rw [h1]
-    exact burnsideC6h_c64b_mul_comm_set
+    exact mul_comm_of_le_normalizer
       ((burnsideC6h_c63_rconj_le_of_normalizer (hX₁N hx) hUR).trans hRQ)
   · intro x hx hxR
     exact (hres x hx hxR).2.2.2
@@ -2842,7 +2756,7 @@ theorem burnsideC6h_c64c_top {K : Type} [Group K] [Finite K] {Sig E R : Subgroup
       by_contra hne
       have hlt : Sig ⊓ Subgroup.normalizer (P : Set K) < Sig :=
         lt_of_le_of_ne inf_le_left fun h => hne (h ▸ inf_le_right)
-      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem hS hlt
+      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hS hlt
       exact hgNP ⟨hgS, T.normalizes_of_caseII d (fun y hyS hyN hyP hy2 hyE =>
         absurd hyE (by
           obtain ⟨x, hx, hxy⟩ := hI y hyS hyN hyP hy2
@@ -2899,7 +2813,7 @@ theorem burnsideC6h_c64c_card_le_of_le {K : Type} [Group K] [Finite K] {E A : Su
   by_cases hAE : A ≤ E
   · calc Nat.card A ≤ Nat.card E := Subgroup.card_le_of_le hAE
       _ ≤ 2 * Nat.card E := by omega
-  · obtain ⟨a, haA, haE⟩ := IsConcreteLE.not_le_iff_exists.1 hAE
+  · obtain ⟨a, haA, haE⟩ := not_le_iff_exists_mem_notMem.1 hAE
     let f : ↥A → ↥E × Bool := fun b =>
       if hb : (b : K) ∈ E then (⟨b, hb⟩, false)
       else (⟨a * b, (key a haA haE b b.2).resolve_left hb⟩, true)
@@ -3009,26 +2923,9 @@ theorem burnsideC6h_c64c_K {K : Type} [Group K] [Finite K] (hK : IsPGroup 2 K)
     burnsideC6h_c64c_thompsonJ_top T' d' hII hNS, burnsideC6h_c64c_index_top T' d' hNS⟩
 
 open CFSG.Quasithin in
-theorem burnsideC6h_c64c_le_thompsonJ {G : Type} [Group G] {H A : Subgroup G}
-    (hA : IsMaxElemAbelian H A) : A ≤ thompsonJ H :=
-  le_iSup₂ (f := fun (A : Subgroup G) (_ : IsMaxElemAbelian H A) => A) A hA
-
-open CFSG.Quasithin in
 theorem burnsideC6h_c64c_thompsonJ_le {G : Type} [Group G] {H X : Subgroup G}
     (h : ∀ A : Subgroup G, IsMaxElemAbelian H A → A ≤ X) : thompsonJ H ≤ X :=
   iSup₂_le h
-
-theorem burnsideC6h_c64c_card_subgroupOf {G : Type} [Group G] {Λ B : Subgroup G} (hB : B ≤ Λ) :
-    Nat.card (B.subgroupOf Λ) = Nat.card B := by
-  conv_rhs => rw [← Subgroup.map_subgroupOf_eq_of_le hB]
-  exact (Subgroup.card_map_of_injective Λ.subtype_injective).symm
-
-theorem burnsideC6h_c64c_elemAb_subgroupOf {G : Type} [Group G] {Λ B : Subgroup G}
-    (hB : IsElemAbelian 2 B) : IsElemAbelian 2 (B.subgroupOf Λ) := by
-  obtain ⟨hc, hsq⟩ := CFSG.QuasithinUnique.C5.isElemAbelian_two_iff.1 hB
-  refine CFSG.QuasithinUnique.C5.isElemAbelian_two_iff.2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · exact Subtype.ext (hc a ha b hb)
-  · exact Subtype.ext (by simpa using hsq a ha)
 
 open CFSG.Quasithin in
 theorem burnsideC6h_c64c_isMax_map {G : Type} [Group G] {Λ : Subgroup G} {A : Subgroup ↥Λ}
@@ -3036,18 +2933,18 @@ theorem burnsideC6h_c64c_isMax_map {G : Type} [Group G] {Λ : Subgroup G} {A : S
   refine ⟨?_, CFSG.SectionRank.isElemAbelian_map hA.2.1 _, fun B hBΛ hB => ?_⟩
   · rintro _ ⟨a, -, rfl⟩
     exact a.2
-  · have h1 := hA.2.2 (B.subgroupOf Λ) le_top (burnsideC6h_c64c_elemAb_subgroupOf hB)
-    rw [burnsideC6h_c64c_card_subgroupOf hBΛ] at h1
+  · have h1 := hA.2.2 (B.subgroupOf Λ) le_top (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hB)
+    rw [toAConfig_aux_card hBΛ] at h1
     rwa [Subgroup.card_map_of_injective Λ.subtype_injective]
 
 open CFSG.Quasithin in
 theorem burnsideC6h_c64c_isMax_subgroupOf {G : Type} [Group G] {Λ A : Subgroup G}
     (hA : IsMaxElemAbelian Λ A) : IsMaxElemAbelian (⊤ : Subgroup ↥Λ) (A.subgroupOf Λ) := by
-  refine ⟨le_top, burnsideC6h_c64c_elemAb_subgroupOf hA.2.1, fun B' _ hB' => ?_⟩
+  refine ⟨le_top, RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hA.2.1, fun B' _ hB' => ?_⟩
   have h1 := hA.2.2 (B'.map Λ.subtype) (by rintro _ ⟨b, -, rfl⟩; exact b.2)
     (CFSG.SectionRank.isElemAbelian_map hB' _)
   rw [Subgroup.card_map_of_injective Λ.subtype_injective] at h1
-  rwa [burnsideC6h_c64c_card_subgroupOf hA.1]
+  rwa [toAConfig_aux_card hA.1]
 
 open CFSG.Quasithin in
 theorem burnsideC6h_c64c_thompsonJ_eq {G : Type} [Group G] (Λ : Subgroup G) :
@@ -3055,11 +2952,11 @@ theorem burnsideC6h_c64c_thompsonJ_eq {G : Type} [Group G] (Λ : Subgroup G) :
   apply le_antisymm
   · refine burnsideC6h_c64c_thompsonJ_le fun A hA => ?_
     rw [← Subgroup.map_subgroupOf_eq_of_le hA.1]
-    exact Subgroup.map_mono (burnsideC6h_c64c_le_thompsonJ (burnsideC6h_c64c_isMax_subgroupOf hA))
+    exact Subgroup.map_mono (CGT.PushingUpLit.T2K.le_thompsonJ' (burnsideC6h_c64c_isMax_subgroupOf hA))
   · rw [Subgroup.map_le_iff_le_comap]
     refine burnsideC6h_c64c_thompsonJ_le fun A' hA' => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact burnsideC6h_c64c_le_thompsonJ (burnsideC6h_c64c_isMax_map hA')
+    exact CGT.PushingUpLit.T2K.le_thompsonJ' (burnsideC6h_c64c_isMax_map hA')
 
 open CFSG.Quasithin.C64Dihedral in
 theorem burnsideC6h_c64c_dih_iff {G : Type} [Group G] {Λ E : Subgroup G} (hE : E ≤ Λ)
@@ -3238,12 +3135,6 @@ theorem burnsideC6h_c64c_E12_ne_bot {G : Type} [Group G] {L : Subgroup G}
   rw [hw1, map_one] at hw
   exact burnsideC6h_c64c_e12_ne_zero (by simpa using hw.symm)
 
-theorem burnsideC6h_c64c_mul_mem_iff {G : Type} [Group G] {Q R : Subgroup G}
-    (h2 : Q.relIndex R = 2) {a b : G} (ha : a ∈ R) (hb : b ∈ R) :
-    a * b ∈ Q ↔ (a ∈ Q ↔ b ∈ Q) := by
-  have := Subgroup.mul_mem_iff_of_index_two (H := Q.subgroupOf R) h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
-
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC in
 open scoped Pointwise commutatorElement in
 theorem burnsideC6h_c64c_data {G : Type} [Group G] {L R TH Λ : Subgroup G}
@@ -3317,7 +3208,7 @@ theorem burnsideC6h_c64c_data {G : Type} [Group G] {L R TH Λ : Subgroup G}
     rw [← pow_two]
     exact hUe.2 s hsU
   have ht2 : t * t = 1 := by
-    have h := hUe.2 (y * t * y⁻¹) (burnsideC6h_c63_mem_rconj.1 htU')
+    have h := hUe.2 (y * t * y⁻¹) (burnsideC5x_mem_rconj.1 htU')
     have h' : y * (t * t) * y⁻¹ = 1 := by
       calc y * (t * t) * y⁻¹ = (y * t * y⁻¹) ^ 2 := by rw [pow_two]; group
         _ = 1 := h
@@ -3326,7 +3217,7 @@ theorem burnsideC6h_c64c_data {G : Type} [Group G] {L R TH Λ : Subgroup G}
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hRN' : ∀ r ∈ R, ∀ x ∈ rconj y Q, r * x * r⁻¹ ∈ rconj y Q := by
     intro r hr x hx
-    rw [burnsideC6h_c63_mem_rconj] at hx ⊢
+    rw [burnsideC5x_mem_rconj] at hx ⊢
     have hr₁ : y * r * y⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 hyN r).1 hr
     have h2 := (Subgroup.mem_normalizer_iff.1 (hRQN hr₁) _).1 hx
     have e : y * (r * x * r⁻¹) * y⁻¹ = (y * r * y⁻¹) * (y * x * y⁻¹) * (y * r * y⁻¹)⁻¹ := by
@@ -3372,7 +3263,7 @@ theorem burnsideC6h_c64c_data {G : Type} [Group G] {L R TH Λ : Subgroup G}
       · exact Subgroup.mem_sup_left ⟨hq, hqQ'⟩
       · have hs'Q' : s⁻¹ ∉ rconj y Q := fun h => hsQ' (by simpa using (rconj y Q).inv_mem h)
         have h2 : s⁻¹ * q ∈ rconj y Q :=
-          (burnsideC6h_c64c_mul_mem_iff hrelQ' (R.inv_mem hsR) (hQR hq)).2
+          (mul_mem_iff_relIndex_two hrelQ' (R.inv_mem hsR) (hQR hq)).2
             ⟨fun h => absurd h hs'Q', fun h => absurd h hqQ'⟩
         have h3 : s⁻¹ * q ∈ Q := Q.mul_mem (Q.inv_mem hsQ) hq
         have e : q = s * (s⁻¹ * q) := by group
@@ -3387,7 +3278,7 @@ theorem burnsideC6h_c64c_data {G : Type} [Group G] {L R TH Λ : Subgroup G}
       · exact Subgroup.mem_sup_left ⟨hwQ, hw⟩
       · have ht'Q : t⁻¹ ∉ Q := fun h => htQ (by simpa using Q.inv_mem h)
         have h2 : t⁻¹ * w ∈ Q :=
-          (burnsideC6h_c64c_mul_mem_iff hrelQ (R.inv_mem htR) (hQ'R hw)).2
+          (mul_mem_iff_relIndex_two hrelQ (R.inv_mem htR) (hQ'R hw)).2
             ⟨fun h => absurd h ht'Q, fun h => absurd h hwQ⟩
         have h3 : t⁻¹ * w ∈ rconj y Q := (rconj y Q).mul_mem ((rconj y Q).inv_mem htQ') hw
         have e : w = t * (t⁻¹ * w) := by group
@@ -3784,34 +3675,17 @@ theorem burnsideC6h_c64e_schur {U : Type*} [Group U] (v : U → Fin 7 → ZMod 2
   rwa [permAct7_apply_inv] at h2
 
 open CFSG.Quasithin CFSG.QuasithinUnique in
-theorem burnsideC6h_c64e_le_normalizer_blockU {G : Type} [Group G] (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockU L : Set G) :=
-  fun _ hg => C1.mem_normalizer_blockU (Subgroup.le_normalizer hg)
-
-open CFSG.Quasithin CFSG.QuasithinUnique in
-open scoped commutatorElement in
-theorem burnsideC6h_c64e_commutator_blockU_le {G : Type} [Group G] (L : Subgroup G) :
-    ⁅blockU L, L⁆ ≤ blockU L := by
-  rw [Subgroup.commutator_le]
-  intro u hu l hl
-  have h1 : l * u⁻¹ * l⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.mp
-    (burnsideC6h_c64e_le_normalizer_blockU L hl) u⁻¹).mp (inv_mem hu)
-  have : ⁅u, l⁆ = u * (l * u⁻¹ * l⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact Subgroup.mul_mem _ hu h1
-
-open CFSG.Quasithin CFSG.QuasithinUnique in
 open scoped commutatorElement in
 theorem burnsideC6h_c64e_commutator_blockU {G : Type} [Group G] {L : Subgroup G}
     (hL : IsShort2 L) : ⁅blockU L, L⁆ = blockU L := by
-  refine le_antisymm (burnsideC6h_c64e_commutator_blockU_le L) ?_
+  refine le_antisymm (ASInputs.C113.commutator_blockU_le L) ?_
   show ⁅blockQ L, L⁆ ≤ _
   rw [Subgroup.commutator_le]
   intro a ha l hl
   refine C1.commutator_mem_of_noTwoQuotient (L := L) (M := blockU L) (N := ⁅blockU L, L⁆)
     hL.1 (C1.isPGroup_blockU hL) ?_ ?_ ?_ l hl
   · intro m hm n hn
-    have hn' : n ∈ blockU L := burnsideC6h_c64e_commutator_blockU_le L hn
+    have hn' : n ∈ blockU L := ASInputs.C113.commutator_blockU_le L hn
     have := (C1.elemAb2_blockU hL).1 m hm n hn'
     rw [this]; simpa using hn
   · intro l hl w hw
@@ -3825,9 +3699,9 @@ open CFSG.Quasithin CFSG.QuasithinUnique in
 @[expose] noncomputable def burnsideC6h_c64e_actU {G : Type} [Group G] (L : Subgroup G) :
     ↥L →* ↥(autOn L (blockU L)) :=
   ((CFSG.Quasithin.conjAct (blockU L)).comp
-      (Subgroup.inclusion (burnsideC6h_c64e_le_normalizer_blockU L))).codRestrict
+      (Subgroup.inclusion (C1GN.le_normalizer_blockU' L))).codRestrict
     (autOn L (blockU L)) fun l => Subgroup.mem_map_of_mem _
-      (show Subgroup.inclusion (burnsideC6h_c64e_le_normalizer_blockU L) l ∈
+      (show Subgroup.inclusion (C1GN.le_normalizer_blockU' L) l ∈
         L.subgroupOf (Subgroup.normalizer (blockU L : Set G)) from l.2)
 
 open CFSG.Quasithin CFSG.QuasithinUnique in
@@ -3863,7 +3737,7 @@ theorem burnsideC6h_c64e_ker_le_ker {G : Type} [Group G] {L : Subgroup G}
     (h : burnsideC6h_c64e_Blk L α β) : α.ker ≤ (burnsideC6h_c64e_actU L).ker := by
   intro l hl
   rw [h.ker] at hl
-  have hlQ : (l : G) ∈ blockQ L := (L246.mem_blockQ_iff l).2 hl
+  have hlQ : (l : G) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).2 hl
   rw [MonoidHom.mem_ker]
   apply Subtype.ext
   apply MulEquiv.ext
@@ -3873,8 +3747,6 @@ theorem burnsideC6h_c64e_ker_le_ker {G : Type} [Group G] {L : Subgroup G}
   show (l : G) * u * (l : G)⁻¹ = u
   rw [← C1.blockU_comm h.short u u.2 l hlQ]
   group
-
-theorem burnsideC6h_c64e_odd_seven : Odd (7 : ℕ) := by decide
 
 open CFSG.Quasithin CFSG.QuasithinUnique in
 open scoped IsMulCommutative in
@@ -3914,7 +3786,7 @@ theorem burnsideC6h_c64e_natural {G : Type} [Group G] {L : Subgroup G}
   · intro γ m hm
     exact G6.permAct_mem_coreMod _ hm
   · intro γ m hm
-    rw [L246.altDn_ker_eq_bot burnsideC6h_c64e_odd_seven] at hm ⊢
+    rw [L246.altDn_ker_eq_bot CFSG.Quasithin.H13.Ch4.C64.odd_seven] at hm ⊢
     rw [Subgroup.mem_bot] at hm ⊢
     rw [hm]
     show G6.permAct 7 _ 1 = 1
@@ -3926,7 +3798,7 @@ theorem burnsideC6h_c64e_natural {G : Type} [Group G] {L : Subgroup G}
     have htoQ : Function.Injective toQ := by
       intro a b hab
       have h1 := QuotientGroup.eq.1 hab
-      rw [L246.altDn_ker_subgroupOf_eq_bot burnsideC6h_c64e_odd_seven, Subgroup.mem_bot,
+      rw [L246.altDn_ker_subgroupOf_eq_bot CFSG.Quasithin.H13.Ch4.C64.odd_seven, Subgroup.mem_bot,
         inv_mul_eq_one] at h1
       exact (L246.coreEquiv 7).symm.injective h1
     have htoQs : Function.Surjective toQ := by
@@ -3961,7 +3833,7 @@ theorem burnsideC6h_c64e_natural {G : Type} [Group G] {L : Subgroup G}
             a = b := by
         intro a b hab
         have h1 := QuotientGroup.eq.1 hab
-        rw [L246.altDn_ker_subgroupOf_eq_bot burnsideC6h_c64e_odd_seven, Subgroup.mem_bot,
+        rw [L246.altDn_ker_subgroupOf_eq_bot CFSG.Quasithin.H13.Ch4.C64.odd_seven, Subgroup.mem_bot,
           inv_mul_eq_one] at h1
         exact h1
       have hmx : m = (L246.coreEquiv 7).symm (β (w : ↥(blockU L))) :=
@@ -4037,13 +3909,13 @@ theorem burnsideC6h_c64e_blockZ_eq_bot {G : Type} [Group G] {L : Subgroup G} [Fi
     {α : ↥L →* alternatingGroup (Fin 7)} {β : ↥(blockU L) →* Multiplicative (evenWeight 7)}
     (h : burnsideC6h_c64e_Blk L α β) : blockZ L = ⊥ := by
   have hcomm : ∀ a b : ↥(blockU L), a * b = b * a := fun a b =>
-    Subtype.ext (C1.blockU_comm h.short a a.2 b (C1.blockU_le_blockQ h.short b.2))
+    Subtype.ext (C1.blockU_comm h.short a a.2 b (H13.Ch4.G2Ru.blockU_le_blockQ h.short b.2))
   have : IsMulCommutative ↥(blockU L) := ⟨⟨hcomm⟩⟩
   have : Finite ↥(blockU L) :=
-    Finite.of_injective (Subgroup.inclusion ((C1.blockU_le_blockQ h.short).trans
-      (C1.blockQ_le L))) (Subgroup.inclusion_injective _)
+    Finite.of_injective (Subgroup.inclusion ((H13.Ch4.G2Ru.blockU_le_blockQ h.short).trans
+      (Setup.Campbell.blockQ_le_self L))) (Subgroup.inclusion_injective _)
   exact burnsideC6h_c64e_cover (L := L) (V := blockU L) (C1.blockU_sq h.short)
-    (burnsideC6h_c64e_le_normalizer_blockU L) (burnsideC6h_c64e_commutator_blockU h.short)
+    (C1GN.le_normalizer_blockU' L) (burnsideC6h_c64e_commutator_blockU h.short)
     (burnsideC6h_c64e_natural h)
 
 open CFSG.Quasithin CFSG.QuasithinUnique in
@@ -4124,7 +3996,7 @@ theorem burnsideC6h_c64e_exists_ident {G : Type} [Group G] {L R TH : Subgroup G}
     rw [MonoidHom.mem_ker]
     have h1 : αL' l = 1 ↔ α (Subgroup.inclusion LH l) = 1 :=
       ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-    rw [h1, ← MonoidHom.mem_ker, hα.ker, Subgroup.mem_subgroupOf, ← L246.mem_blockQ_iff l]
+    rw [h1, ← MonoidHom.mem_ker, hα.ker, Subgroup.mem_subgroupOf, ← Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l]
     show (l : G) ∈ pCoreOf 2 (L ⊔ TH) ↔ (l : G) ∈ pCoreOf 2 L
     rw [← burnsideC6h_c64e_pCoreOf_inf hHN LH]
     exact ⟨fun h => ⟨h, l.2⟩, fun h => h.1⟩
@@ -4176,7 +4048,7 @@ theorem burnsideC6h_c64e_exists_ident {G : Type} [Group G] {L R TH : Subgroup G}
   have hLnorm : ∀ (h : ↥(L ⊔ TH)) (ℓ : ↥L), (h : G) * ℓ * (h : G)⁻¹ ∈ L := fun h ℓ =>
     (Subgroup.mem_normalizer_iff.mp (hHN h.2) ℓ).mp ℓ.2
   have hLU : ∀ (ℓ : ↥L) (a : ↥(blockU L)), (ℓ : G) * a * (ℓ : G)⁻¹ ∈ blockU L := fun ℓ a =>
-    (Subgroup.mem_normalizer_iff.mp (burnsideC6h_c64e_le_normalizer_blockU L ℓ.2) a).mp a.2
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L ℓ.2) a).mp a.2
   have hvmul := burnsideC6h_c64a_vec_mul β₁
   have hvsum := burnsideC6h_c64a_vec_sum β₁
   have hvsurj' := burnsideC6h_c64a_exists_vec hβ₁s
@@ -4226,33 +4098,13 @@ theorem burnsideC6h_c64e_exists_ident {G : Type} [Group G] {L R TH : Subgroup G}
   subst hv
   exact congrFun key i
 
-theorem burnsideC6h_c64d_mem_normalizer_of_conj_le {G : Type} [Group G] {S : Subgroup G} [Finite S]
-    {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-open CFSG.Quasithin in
-theorem burnsideC6h_c64d_oTwoUpper_idem {G : Type} [Group G] (X : Subgroup G) :
-    oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).2 fun x hx => ?_)
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
-
-theorem burnsideC6h_c64d_orderOf_conj {G : Type} [Group G] (g l : G) :
-    orderOf (g * l * g⁻¹) = orderOf l := by
-  rw [← MulAut.conj_apply]
-  exact MulEquiv.orderOf_eq (MulAut.conj g) l
-
 open CFSG.Quasithin in
 theorem burnsideC6h_c64d_odd_mul_mem {G : Type} [Group G] {LV P : Subgroup G}
     (hP2 : IsPGroup 2 P) (hPN : P ≤ Subgroup.normalizer (LV : Set G)) {x p : G} (hx : x ∈ LV)
     (hp : p ∈ P) (hodd : Odd (orderOf (x * p))) : x * p ∈ LV := by
   obtain ⟨k, hk⟩ := hP2 ⟨p, hp⟩
   have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hxp⟩ := A4.exists_pow_mul_eq hx (hPN hp) (2 ^ k)
+  obtain ⟨x', hx', hxp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx (hPN hp) (2 ^ k)
   rw [hk', mul_one] at hxp
   have hcop : Nat.Coprime (2 ^ k) (orderOf (x * p)) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
@@ -4310,7 +4162,7 @@ theorem burnsideC6h_c64d_step {G : Type} [Group G] {LV Λ P : Subgroup G} [Finit
       group
     have hx' : p₀ * l * p₀⁻¹ ∈ LV := (Subgroup.mem_normalizer_iff.1 (hPN hp₀) l).1 hl
     have hord : Odd (orderOf (y⁻¹ * l * y)) := by
-      have := burnsideC6h_c64d_orderOf_conj y⁻¹ l
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq y⁻¹ l
       rw [inv_inv] at this
       rw [this]
       exact hodd
@@ -4328,7 +4180,7 @@ theorem burnsideC6h_c64d_step {G : Type} [Group G] {LV Λ P : Subgroup G} [Finit
     | mul a b _ _ iha ihb => simpa [mul_assoc] using LV.mul_mem iha ihb
     | inv a _ ih => simpa [mul_assoc] using LV.inv_mem ih
   have hinv : y⁻¹ ∈ Subgroup.normalizer (LV : Set G) :=
-    burnsideC6h_c64d_mem_normalizer_of_conj_le (fun x hx => by simpa using hall x hx)
+    mem_normalizer_of_conj_le_finite (fun x hx => by simpa using hall x hx)
   simpa using Subgroup.inv_mem _ hinv
 
 open CFSG.Quasithin.C64Dihedral in
@@ -4380,7 +4232,7 @@ theorem burnsideC6h_c64d_top {K : Type} [Group K] [Finite K] {Sig E R : Subgroup
       by_contra hne
       have hlt : Sig ⊓ Subgroup.normalizer (P : Set K) < Sig :=
         lt_of_le_of_ne inf_le_left fun h => hne (h ▸ inf_le_right)
-      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem hS hlt
+      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hS hlt
       exact hgNP ⟨hgS, T.normalizes_of_caseII d (fun y hyS hyN hyP hy2 hyE =>
         absurd hyE (by
           obtain ⟨x, hx, hxy⟩ := hI y hyS hyN hyP hy2
@@ -4476,38 +4328,6 @@ theorem burnsideC6h_c64d_tower {G : Type} [Group G] {Λ E R LV : Subgroup G} [Fi
   intro x hx
   exact key ⟨x, hx⟩ (Subgroup.mem_top _)
 
-theorem burnsideC6h_c64d_mem_sup_mul {G : Type} [Group G] {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * (b * a' * b⁻¹),
-          A.mul_mem ha ((Subgroup.mem_normalizer_iff.1 (hBA hb) a').1 ha'), b * b',
-          B.mul_mem hb hb', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, ?_⟩
-        · have := (Subgroup.mem_normalizer_iff.1 (hBA (B.inv_mem hb)) a⁻¹).1 (A.inv_mem ha)
-          simpa [mul_assoc] using this
-        · group }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
-
-open CFSG.Quasithin in
-theorem burnsideC6h_c64d_sup_pow_mem {G : Type} [Group G] {A B : Subgroup G} (hB2 : IsPGroup 2 B)
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := burnsideC6h_c64d_mem_sup_mul hBA hx
-  obtain ⟨k, hk⟩ := hB2 ⟨b, hb⟩
-  have hk' : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨a', ha', h⟩ := A4.exists_pow_mul_eq ha (hBA hb) (2 ^ k)
-  exact ⟨k, by rw [h, hk', mul_one]; exact ha'⟩
-
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC in
 theorem burnsideC6h_c64d_Lambda_le {G : Type} [Group G] {L R TH Λ : Subgroup G}
     [Finite L] [Finite R] [Finite TH] [Finite Λ] (hyp : ChC.HypC_6_2 L R TH Λ)
@@ -4523,7 +4343,7 @@ theorem burnsideC6h_c64d_Lambda_le {G : Type} [Group G] {L R TH Λ : Subgroup G}
   set LV := oTwoUpper (L ⊓ Subgroup.normalizer (R : Set G)) with hLVdef
   have hLVL : LV ≤ L := (oTwoUpper_le _).trans inf_le_left
   have : Finite ↥LV := burnsideC6h_c63_finite_of_le hLVL
-  have hLVperf : LV = oTwoUpper LV := (burnsideC6h_c64d_oTwoUpper_idem _).symm
+  have hLVperf : LV = oTwoUpper LV := (S15221.oTwoUpper_idem_eq _).symm
   have hHN : L ⊔ TH ≤ Subgroup.normalizer (L : Set G) := by
     have h1 := le_normalizer_oTwoUpper (L ⊔ TH)
     rwa [← hLH] at h1
@@ -4531,7 +4351,7 @@ theorem burnsideC6h_c64d_Lambda_le {G : Type} [Group G] {L R TH Λ : Subgroup G}
   have hRN : R ≤ Subgroup.normalizer (LV : Set G) := by
     refine le_trans ?_ (normalizer_le_normalizer_oTwoUpper (L ⊓ Subgroup.normalizer (R : Set G)))
     intro r hr
-    exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (hyp.R_acts hr)
+    exact mem_normalizer_inf_of_mem (hyp.R_acts hr)
       (Subgroup.le_normalizer (Subgroup.le_normalizer hr))
   have hUR : (⁅pCoreOf 2 L, L⁆ : Subgroup G) ≤ R := burnsideC6h_c63_U_le_R hyp
   have hLU : L ≤ Subgroup.normalizer ((⁅pCoreOf 2 L, L⁆ : Subgroup G) : Set G) := fun g hg =>
@@ -4565,7 +4385,7 @@ theorem burnsideC6h_c64d_part9_ab {G : Type} [Group G] {LV Λ : Subgroup G}
     (hΛN : Λ ≤ Subgroup.normalizer (LV : Set G)) :
     LV = oTwoUpper (LV ⊔ Λ) ∧ (LV.subgroupOf (LV ⊔ Λ)).Normal := by
   refine ⟨eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx =>
-    burnsideC6h_c64d_sup_pow_mem hΛ2 hΛN hx) hLV, ?_⟩
+    exists_two_pow_mem_of_mem_sup hΛ2 hΛN hx) hLV, ?_⟩
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
     (sup_le Subgroup.le_normalizer hΛN)
 
@@ -4599,7 +4419,7 @@ theorem burnsideC6h_c64d_central {G : Type} [Group G] {LV Λ V : Subgroup G}
       refine ⟨fun hh => hVN g hg h hh, fun hh => ?_⟩
       have := hVN g⁻¹ (LV.inv_mem hg) _ hh
       simpa [mul_assoc] using this
-    exact (Subgroup.mem_normalizer_iff.1 (CFSG.Quasithin.A4.mem_normalizer_commutator hgV
+    exact (Subgroup.mem_normalizer_iff.1 (mem_normalizer_commutator' hgV
       (Subgroup.le_normalizer hg)) s).1 hs
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
@@ -4612,7 +4432,7 @@ theorem burnsideC6h_c64d_central {G : Type} [Group G] {LV Λ V : Subgroup G}
       simpa [mul_assoc] using this
   have haS : ∀ s ∈ S, a⁻¹ * s * a ∈ S := by
     intro s hs
-    have := (Subgroup.mem_normalizer_iff.1 (CFSG.Quasithin.A4.mem_normalizer_commutator haV'
+    have := (Subgroup.mem_normalizer_iff.1 (mem_normalizer_commutator' haV'
       (Subgroup.inv_mem _ (hΛLV ha))) s).1 hs
     simpa using this
   let c : G → G := fun l => a⁻¹ * l * a * l⁻¹
@@ -4788,7 +4608,7 @@ theorem burnsideC6h_c64d_comm_of_mem_normalizer {G : Type} [Group G] {H L R : Su
   have h2 := (burnsideC6h_c64d_alpha_mem_zpowers_iff hc _).2 h1
   rw [map_mul, map_mul, map_inv, hrα] at h2
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h2
-  rcases burnsideC6h_c64a_zpow_of_sq burnsideC6h_c64a_swap_sq k with h | h
+  rcases zpow_sq_eq burnsideC6h_c64a_swap_sq k with h | h
   · exfalso
     rw [h] at hk
     have : Equiv.swap (0 : Fin 7) 1 = 1 := by
@@ -4837,25 +4657,6 @@ theorem burnsideC6h_c64d_mem_normalizer_of_comm {G : Type} [Group G] {H L R : Su
   have := burnsideC6h_c64d_conj_mem_R_of_comm hc g⁻¹ hcomm' hh
   simpa [mul_assoc] using this
 
-theorem burnsideC6h_c64d_comm_swap {σ : Equiv.Perm (Fin 7)}
-    (h : σ * Equiv.swap 0 1 = Equiv.swap 0 1 * σ) :
-    (σ 0 = 0 ∧ σ 1 = 1) ∨ (σ 0 = 1 ∧ σ 1 = 0) := by
-  have h0 := congrArg (fun τ : Equiv.Perm (Fin 7) => τ 0) h
-  simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left] at h0
-  by_cases ha : σ 0 = 0
-  · left
-    refine ⟨ha, ?_⟩
-    rw [ha] at h0
-    simpa using h0
-  · by_cases hb : σ 0 = 1
-    · right
-      refine ⟨hb, ?_⟩
-      rw [hb] at h0
-      simpa using h0
-    · exfalso
-      rw [Equiv.swap_apply_of_ne_of_ne ha hb] at h0
-      exact absurd (σ.injective h0) (by decide)
-
 theorem burnsideC6h_c64d_comm_of_fix {σ : Equiv.Perm (Fin 7)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :
     σ * Equiv.swap 0 1 = Equiv.swap 0 1 * σ := by
   ext i
@@ -4885,7 +4686,7 @@ def burnsideC6h_c64d_Stab01 : Subgroup (Equiv.Perm (Fin 7)) where
 theorem burnsideC6h_c64d_mem_stab01_of_comm {σ : Equiv.Perm (Fin 7)}
     (hcomm : σ * Equiv.swap 0 1 = Equiv.swap 0 1 * σ) (hodd : Odd (orderOf σ)) :
     σ ∈ burnsideC6h_c64d_Stab01 := by
-  rcases burnsideC6h_c64d_comm_swap hcomm with h | h
+  rcases fix_or_swap_of_commute hcomm with h | h
   · exact h
   · have h2 : σ ^ 2 ∈ burnsideC6h_c64d_Stab01 := by
       refine ⟨?_, ?_⟩
@@ -4992,7 +4793,7 @@ theorem burnsideC6h_c64d_alpha_V {G : Type} [Group G] {H L R : Subgroup G}
   have hLVL : LV ≤ L := (CFSG.Quasithin.oTwoUpper_le _).trans inf_le_left
   have hVLV : pCoreOf 2 LV ≤ LV := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 LV
   have hVH : pCoreOf 2 LV ≤ H := hVLV.trans (hLVL.trans hc.LH)
-  have hV2 : IsPGroup 2 ↥(pCoreOf 2 LV) := burnsideC6h_c63_isPGroup_pCoreOf LV
+  have hV2 : IsPGroup 2 ↥(pCoreOf 2 LV) := Quasithin.H13.I1277.pcore_isPGroup LV
   let ρ : ↥(pCoreOf 2 LV) →* Equiv.Perm (Fin 7) := α.comp (Subgroup.inclusion hVH)
   let : MulAction ↥(pCoreOf 2 LV) (Fin 7) := MulAction.compHom (Fin 7) ρ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -5150,7 +4951,7 @@ theorem burnsideC6h_c64d_U_inf_LV_le_V {G : Type} [Group G] {H L R : Subgroup G}
     (burnsideC6h_c64d_LV L R) inf_le_right ?_ (hs.U2.to_le inf_le_left)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
   intro g hg
-  exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (hLU hg) (Subgroup.le_normalizer hg)
+  exact mem_normalizer_inf_of_mem (hLU hg) (Subgroup.le_normalizer hg)
 
 open CFSG.QuasithinUnique in
 theorem burnsideC6h_c64d_V_le_Q {G : Type} [Group G] {H L R : Subgroup G}
@@ -5191,7 +4992,7 @@ theorem burnsideC6h_c64d_comm_Q_LV {G : Type} [Group G] {H L R : Subgroup G}
     rw [← e1] at hh
     exact hh
   have hv' : v ∈ (R ⊓ Subgroup.centralizer (L : Set G)) ⊔ blockU L := hs.Q_eq ▸ hv
-  obtain ⟨d, hd, u₀, hu₀, hvdu⟩ := burnsideC6h_c64d_mem_sup_mul hBA hv'
+  obtain ⟨d, hd, u₀, hu₀, hvdu⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hBA hv'
   let u' : ↥(blockU L) := ⟨u₀, hu₀⟩
   let l' : ↥H := ⟨l, hlH⟩
   refine ⟨burnsideC6h_c64a_commU hs.ctx l' u', ?_, ?_, ?_⟩
@@ -5486,7 +5287,7 @@ theorem burnsideC6h_c64d_Lambda_le_centralizer {G : Type} [Group G] {L R TH Λ :
   have hRN : R ≤ Subgroup.normalizer (burnsideC6h_c64d_LV L R : Set G) := by
     refine le_trans ?_ (normalizer_le_normalizer_oTwoUpper (L ⊓ Subgroup.normalizer (R : Set G)))
     intro r hr
-    exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (hyp.R_acts hr)
+    exact mem_normalizer_inf_of_mem (hyp.R_acts hr)
       (Subgroup.le_normalizer (Subgroup.le_normalizer hr))
   have hs : burnsideC6h_c64d_Std (L ⊔ TH) L R α β :=
     { ctx := hc
@@ -5501,7 +5302,7 @@ theorem burnsideC6h_c64d_Lambda_le_centralizer {G : Type} [Group G] {L R TH Λ :
   obtain ⟨hQsq, hQcomm⟩ := CFSG.Quasithin.C64Dihedral.sup_zpowers_elemAb d.sq d.comm d.s2 d.sE
   rw [← hQeq] at hQsq hQcomm
   have hLVperf : burnsideC6h_c64d_LV L R = oTwoUpper (burnsideC6h_c64d_LV L R) :=
-    (burnsideC6h_c64d_oTwoUpper_idem _).symm
+    (S15221.oTwoUpper_idem_eq _).symm
   have hVLV : pCoreOf 2 (burnsideC6h_c64d_LV L R) ≤ burnsideC6h_c64d_LV L R :=
     CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _
   have hVN : ∀ l ∈ burnsideC6h_c64d_LV L R, ∀ v ∈ pCoreOf 2 (burnsideC6h_c64d_LV L R),
@@ -5518,7 +5319,7 @@ theorem burnsideC6h_c64d_Lambda_le_centralizer {G : Type} [Group G] {L R TH Λ :
       (hΛ2.to_le inf_le_right)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro g hg
-    exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (Subgroup.le_normalizer hg) (hLV hg)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hLV hg)
   exact burnsideC6h_c64d_central (LV := burnsideC6h_c64d_LV L R) hLVperf hLV hΛN hVLV hVN hVΛ
     (fun v hv w hw => hQcomm v (burnsideC6h_c64d_V_le_Q hs hv) w (burnsideC6h_c64d_V_le_Q hs hw))
     (fun v hv => hQsq v (burnsideC6h_c64d_V_le_Q hs hv)) hcap (burnsideC6h_c64d_hS1 hs)
@@ -5540,7 +5341,7 @@ theorem burnsideC6h_c64d_part9 {G : Type} [Group G] {L R TH Λ : Subgroup G}
       Λ ≤ Subgroup.centralizer (pCoreOf 2 LV : Set G)) := by
   intro LV
   have hΛN := burnsideC6h_c64d_Lambda_le hyp hLH hblk h7 hQR α β hid hII hΛ2 hLV
-  obtain ⟨ha, hb⟩ := burnsideC6h_c64d_part9_ab (burnsideC6h_c64d_oTwoUpper_idem _).symm hΛ2 hΛN
+  obtain ⟨ha, hb⟩ := burnsideC6h_c64d_part9_ab (S15221.oTwoUpper_idem_eq _).symm hΛ2 hΛN
   exact ⟨ha, hb, burnsideC6h_c64d_Lambda_le_centralizer hyp hLH hblk h7 hQR α β hid hII hΛ2 hLV
     hΛN⟩
 

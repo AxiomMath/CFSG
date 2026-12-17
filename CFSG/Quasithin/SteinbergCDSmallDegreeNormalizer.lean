@@ -3,6 +3,9 @@ module
 public import CFSG.LinearAlgebra.UnitaryInvolutionIndex.SmallDimension
 public import Mathlib.LinearAlgebra.Center
 import CFSG.Walter.ReeOrder.JT.Section7ZA
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -332,7 +335,7 @@ theorem rep_commute_of_finrank_eq_two (h2 : (2 : k) ≠ 0) (hV : finrank k V = 2
       · exact Nat.coprime_one_left N
       · exact hN2.symm
       · exact hN3.symm
-    exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime hd' hN' hcop
+    exact mem_of_coprime_pow_pow hd' hN' hcop
   have huz : Commute (ρ u) (ρ z) := by
     have h1 := (hmemT u).mp huT
     have hδS : z⁻¹ * (u * z * u⁻¹) ∈ S := by
@@ -421,7 +424,7 @@ theorem rep_commute_of_finrank_eq_two (h2 : (2 : k) ≠ 0) (hV : finrank k V = 2
       have h6 : (u * (q * u * q⁻¹)⁻¹) ^ 2 ^ m = 1 := congrArg Subtype.val hm
       rw [h6]
       exact one_mem _
-    exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime hN1 hm1 (Nat.Coprime.pow_right m hN2)
+    exact mem_of_coprime_pow_pow hN1 hm1 (Nat.Coprime.pow_right m hN2)
   rw [MonoidHom.mem_ker, map_mul] at hker
   have h3 : ρ u = ρ (q * u * q⁻¹) := by
     calc ρ u = ρ u * ρ (q * u * q⁻¹)⁻¹ * ρ (q * u * q⁻¹) := by
@@ -442,27 +445,10 @@ theorem rep_commute_of_finrank_le_two [FiniteDimensional k V] (h2 : (2 : k) ≠ 
   · exact commute_of_finrank_eq_one h _ _
   · exact rep_commute_of_finrank_eq_two h2 h ρ hQ hu hN huN q hq
 
-theorem isCompl_ker_sub_one_ker_add_one_of_mul_self (h2 : (2 : k) ≠ 0) {x : End k V}
-    (hx : x * x = 1) : IsCompl (LinearMap.ker (x - 1)) (LinearMap.ker (x + 1)) := by
-  have hxx : ∀ v, x (x v) = v := fun v => by rw [← mul_apply_eq_comp, hx, one_apply_eq_self]
-  refine ⟨Submodule.disjoint_def.mpr fun v hv hv' => ?_,
-    Submodule.codisjoint_iff_exists_add_eq.mpr fun v => ?_⟩
-  · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hv] at hv'
-    have h3 : (2 : k) • v = 0 := by rw [two_smul]; exact hv'
-    exact (smul_eq_zero.mp h3).resolve_left h2
-  · refine ⟨(2 : k)⁻¹ • (v + x v), (2 : k)⁻¹ • (v - x v), ?_, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hxx,
-        add_comm (x v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hxx,
-        ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
-    · rw [← smul_add, add_add_sub_cancel, ← two_smul k v, smul_smul, inv_mul_cancel₀ h2,
-        one_smul]
-
 theorem det_eq_neg_one_pow_of_mul_self [FiniteDimensional k V] (h2 : (2 : k) ≠ 0)
     {x : End k V} (hx : x * x = 1) :
     LinearMap.det x = (-1) ^ finrank k (LinearMap.ker (x + 1)) := by
-  have hc := isCompl_ker_sub_one_ker_add_one_of_mul_self h2 hx
+  have hc := isCompl_eigen h2 hx
   set A := LinearMap.ker (x - 1) with hA
   set B := LinearMap.ker (x + 1) with hB
   set e := Submodule.prodEquivOfIsCompl A B hc with he
@@ -478,7 +464,7 @@ theorem det_eq_neg_one_pow_of_mul_self [FiniteDimensional k V] (h2 : (2 : k) ≠
       have h3 : (b : V) ∈ LinearMap.ker (x + 1) := b.2
       rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h3
       exact eq_neg_of_add_eq_zero_left h3
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.prodMap_apply, LinearMap.id_apply, LinearMap.neg_apply]
     rw [he, Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl']
     simp only [map_add, ha, hb, Submodule.coe_neg]
@@ -492,7 +478,7 @@ theorem finrank_ker_of_mul_self_of_det (h2 : (2 : k) ≠ 0) (hV : finrank k V = 
     {x : End k V} (hx : x * x = 1) (hdet : LinearMap.det x = 1) (hx1 : x ≠ 1) :
     finrank k (LinearMap.ker (x - 1)) = 1 ∧ finrank k (LinearMap.ker (x + 1)) = 2 := by
   have : FiniteDimensional k V := Module.finite_of_finrank_pos (by rw [hV]; norm_num)
-  have hc := isCompl_ker_sub_one_ker_add_one_of_mul_self h2 hx
+  have hc := isCompl_eigen h2 hx
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   have hpow := det_eq_neg_one_pow_of_mul_self h2 hx
   rw [hdet] at hpow
@@ -526,7 +512,7 @@ theorem eq_mul_of_commute_of_mul_self_of_det (h2 : (2 : k) ≠ 0) (hV : finrank 
   have : FiniteDimensional k V := Module.finite_of_finrank_pos (by rw [hV]; norm_num)
   set L := LinearMap.ker (a - 1) with hL
   set W := LinearMap.ker (a + 1) with hW
-  have hLW := isCompl_ker_sub_one_ker_add_one_of_mul_self h2 ha
+  have hLW := isCompl_eigen h2 ha
   have hdimL := (finrank_ker_of_mul_self_of_det h2 hV ha hda ha1).1
   have hmemL : ∀ v, v ∈ L ↔ a v = v := fun v => by
     rw [hL, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
@@ -717,7 +703,7 @@ theorem rep_commute_of_finrank_eq_three_of_det (h2 : (2 : k) ≠ 0) (hV : finran
       · exact Nat.coprime_one_left N
       · exact hN2.symm
       · exact hN3.symm
-    exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime hd' hN' hcop
+    exact mem_of_coprime_pow_pow hd' hN' hcop
   have huz : Commute (ρ u) (ρ z) := by
     have h1 := (hπρ _ _).mp ((hmemT u).mp huT)
     show ρ u * ρ z = ρ z * ρ u
@@ -725,7 +711,7 @@ theorem rep_commute_of_finrank_eq_three_of_det (h2 : (2 : k) ≠ 0) (hV : finran
           rw [← map_mul, ← map_mul, inv_mul_cancel_right]
       _ = ρ z * ρ u := by rw [h1]
   have hdims := finrank_ker_of_mul_self_of_det h2 hV (hAinv z hAz) (hdet z hzQ) (hAne1 z hAz)
-  have hcompl := isCompl_ker_sub_one_ker_add_one_of_mul_self h2 (hAinv z hAz)
+  have hcompl := isCompl_eigen h2 (hAinv z hAz)
   set H := (Subgroup.centralizer {ρ.toHomUnits z}).comap ρ.toHomUnits with hH
   have hmemH : ∀ g, g ∈ H ↔ Commute (ρ g) (ρ z) := by
     intro g

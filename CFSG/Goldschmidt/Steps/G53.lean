@@ -3,6 +3,11 @@ module
 public import CFSG.Goldschmidt.Steps.G53Tools
 public import CFSG.Goldschmidt.StatementsG2
 public import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Walter.Bender1970.S3.FStar
 
 public section
 
@@ -24,13 +29,13 @@ theorem inf_generalizedFitting_props {a : G} {H M Y : Subgroup G}
         Subgroup.normalizer ((M ⊓ generalizedFittingSubgroupOf H : Subgroup G) : Set G) := by
   have hFH := generalizedFittingSubgroupOf_le H
   have hYC : Y ⊔ Subgroup.centralizer (Y : Set G) ≤ M :=
-    (sup_centralizer_le_normalizer Y).trans hNM
+    (primary_centralizer_join_le_normalizer Y).trans hNM
   have hEX : componentLayerOf H ≤ M ⊓ generalizedFittingSubgroupOf H :=
     le_inf ((componentLayerOf_le_sup_centralizer (hYF.trans hFH)
       (isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hYF hYsn)).trans hYC) le_sup_right
   refine ⟨generalizedFittingSubgroupOf_eq_self_of_componentLayerOf_le hEX inf_le_right,
-    fun c hc => mem_normalizer_inf (Subgroup.le_normalizer hc.1)
-      (le_normalizer_of_isNormalIn (generalizedFittingSubgroupOf_isNormalIn H) (hCH hc.2))⟩
+    fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc.1)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (generalizedFittingSubgroupOf_isNormalIn H) (hCH hc.2))⟩
 
 theorem eq_of_two_le {H M Y : Subgroup G} (hsimple : IsSimpleGroup G) (hH : IsCoatom H)
     (hM : IsCoatom M) (hYF : Y ≤ generalizedFittingSubgroupOf H)
@@ -44,7 +49,7 @@ theorem eq_of_two_le {H M Y : Subgroup G} (hsimple : IsSimpleGroup G) (hH : IsCo
     (subnormalHull_le_generalizedFitting hYF) (isSubnormal_subnormalHull hYF hYsn)
     (generalizedFitting_inf_centralizer_subnormalHull_le H Y)
     ((subnormalHull_le_sup_centralizer hYF hYsn).trans
-      ((sup_centralizer_le_normalizer Y).trans hNM)) hM (Or.inl hπ) hSbar).symm
+      ((primary_centralizer_join_le_normalizer Y).trans hNM)) hM (Or.inl hπ) hSbar).symm
 
 theorem eq_of_two_le_of_commutator_eq (h37 : S_G37) (hsimple : IsSimpleGroup G) {a : G}
     (ha1 : a ≠ 1) (ha2 : a * a = 1) {H M Y V A₁ : Subgroup G} (hH : IsCoatom H)
@@ -85,7 +90,7 @@ theorem eq_of_two_le_of_commutator_eq (h37 : S_G37) (hsimple : IsSimpleGroup G) 
   have hNVH : Subgroup.normalizer (V : Set G) ≤ H := normalizer_le_of_mem_goldA hsimple hH hπ hVA
   exact eq_of_two_le hsimple hH hM hYF hYsn hNM hπ ⟨subnormalHull M V,
     (subnormalHull_le_sup_centralizer hVFM hVsnM).trans
-      ((sup_centralizer_le_normalizer V).trans hNVH),
+      ((primary_centralizer_join_le_normalizer V).trans hNVH),
     subnormalHull_le_generalizedFitting hVFM, isSubnormal_subnormalHull hVFM hVsnM,
     generalizedFitting_inf_centralizer_subnormalHull_le M V⟩
 
@@ -105,7 +110,7 @@ theorem eq_of_two_le_of_elementary (h37 : S_G37) (hsimple : IsSimpleGroup G) {a 
   have : Fact p.Prime := ⟨hp⟩
   have hFH := generalizedFittingSubgroupOf_le H
   have hYC : Y ⊔ Subgroup.centralizer (Y : Set G) ≤ M :=
-    (sup_centralizer_le_normalizer Y).trans hNM
+    (primary_centralizer_join_le_normalizer Y).trans hNM
   set X := M ⊓ generalizedFittingSubgroupOf H with hXdef
   set X₁ := componentLayerOf X ⊔ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) with hX₁def
   obtain ⟨-, hXN⟩ := inf_generalizedFitting_props hCH hYF hYsn hNM
@@ -115,7 +120,7 @@ theorem eq_of_two_le_of_elementary (h37 : S_G37) (hsimple : IsSimpleGroup G) {a 
   have hVp : IsPGroup p V := IsPGroup.of_card hVcard
   have hVnc : ¬ IsCyclic V := not_isCyclic_of_isElemAbelian hp hVel hVcard
   have hCvH : ∀ v ∈ V, v ≠ 1 → Subgroup.centralizer ({v} : Set G) ≤ H := fun v hv hv1 =>
-    (centralizer_singleton_le_normalizer_zpowers v).trans
+    (ggCentralizer_le_normalizer_zpowers v).trans
       (normalizer_le_of_mem_goldA hsimple hH hπ (hVA v hv hv1))
   have hVX : V ≤ X := le_inf (hVY.trans hNM) hVF
   have hVsnX : (V.subgroupOf X).IsSubnormal := isSubnormal_subgroupOf_of_le hVX inf_le_right hVsn
@@ -125,8 +130,8 @@ theorem eq_of_two_le_of_elementary (h37 : S_G37) (hsimple : IsSimpleGroup G) {a 
     rw [hVcard]
     exact (hp.odd_of_ne_two hp2).pow
   have hVO : V ≤ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) := by
-    rw [goldOddCoreOf_eq]
-    exact le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent X) hVFX hVodd
+    rw [G55.oddCoreOf_eq]
+    exact le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent X) hVFX hVodd
   have hVO₁ : V ≤ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X₁) :=
     hVO.trans (layer_le_and_oddFitting_le X).2
   have hEM : componentLayerOf M ≤ H := sSup_le fun L hL => by
@@ -148,7 +153,7 @@ theorem eq_of_two_le_of_elementary (h37 : S_G37) (hsimple : IsSimpleGroup G) {a 
     have hqp : q ≠ p := fun h => hqπ (h ▸ hpπ)
     have : Fact q.Prime := ⟨hq⟩
     refine eq_bot_of_forall_inf_centralizer_eq_bot hVel.1 hVnc
-      ((hVX.trans inf_le_left).trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in M q))) ?_
+      ((hVX.trans inf_le_left).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M q))) ?_
       fun v hv hv1 => ?_
     · obtain ⟨k, hk⟩ := (qCoreOf_isPGroup M q).exists_card_eq
       rw [hVcard, hk]
@@ -192,24 +197,24 @@ theorem isPGroup_normalizer_centralizer (h37 : S_G37) {S : Sylow 2 G} {A : Subgr
   have hVp : IsPGroup p V := IsPGroup.of_card hVcard
   have hVnc : ¬ IsCyclic V := not_isCyclic_of_isElemAbelian hp hVel hVcard
   have hMO : M ≤ Subgroup.normalizer (qCoreOf M p : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in M p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M p)
   have hP₀p : IsPGroup p P₀ := (qCoreOf_isPGroup M p).to_le inf_le_left
   have hP₀1 : P₀ ≠ ⊥ :=
     inf_centralizer_ne_bot_of_isPGroup hp hVp (qCoreOf_isPGroup M p) (hVM.trans hMO) hOp
   have hP₀M : P₀ ≤ M := inf_le_left.trans (qCoreOf_le M p)
   have hKtop : K ≠ ⊤ := normalizer_ne_top_of_le_isCoatom hsimple hM hP₀M hP₀1
-  have hVK : V ≤ K := fun v hv => mem_normalizer_inf (hMO (hVM hv))
-    (normalizer_le_normalizer_centralizer_subgroup V (Subgroup.le_normalizer hv))
+  have hVK : V ≤ K := fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMO (hVM hv))
+    (normalizer_le_centralizer_normalizer V (Subgroup.le_normalizer hv))
   have haK : a ∈ K :=
-    mem_normalizer_inf (hMO haM) (normalizer_le_normalizer_centralizer_subgroup V hVa)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMO haM) (normalizer_le_centralizer_normalizer V hVa)
   obtain ⟨g, hAg, hSS⟩ := hG.sstar K hKtop
   have hA₂ := isElemAbelian_conjSub_inf hG.elem g K
   have haA₂ : a ∈ conjSub g A ⊓ K := ⟨hAg ⟨haA, haK⟩, haK⟩
   set X' := K ⊓ qCoreOf H p with hX'def
   have hX'p : IsPGroup p X' := (qCoreOf_isPGroup H p).to_le inf_le_right
   have hX'N : K ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (X' : Set G) :=
-    fun c hc => mem_normalizer_inf (Subgroup.le_normalizer hc.1)
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc.2))
+    fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc.1)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc.2))
   have hVOH : V ≤ qCoreOf H p :=
     le_qCoreOf_of_isSubnormal_isPGroup H V p (hVF.trans hFH)
       (isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hVF hVsn) hVp
@@ -228,13 +233,13 @@ theorem isPGroup_normalizer_centralizer (h37 : S_G37) {S : Sylow 2 G} {A : Subgr
     have hP₀v : P₀ ≤ Subgroup.centralizer ({v} : Set G) := fun x hx =>
       Subgroup.mem_centralizer_singleton_iff.mpr ((Subgroup.mem_centralizer_iff.mp hx.2 v hv).symm)
     have hCvB : Subgroup.centralizer ({v} : Set G) ≤ B :=
-      (centralizer_singleton_le_normalizer_zpowers v).trans hNB
+      (ggCentralizer_le_normalizer_zpowers v).trans hNB
     have hWB : Subgroup.zpowers v ⊔ P₀ ≤ B :=
       sup_le (Subgroup.le_normalizer.trans hNB) (hP₀v.trans hCvB)
     have h := isPGroup_generalizedFitting_inf_centralizer hp hBp hWB hWp
     have hCWB : Subgroup.centralizer ((Subgroup.zpowers v ⊔ P₀ : Subgroup G) : Set G) ≤ B :=
       (Subgroup.centralizer_le (le_sup_left : Subgroup.zpowers v ≤ _)).trans
-        (by rw [centralizer_zpowers_eq']; exact hCvB)
+        (by rw [centralizer_zpowers_om]; exact hCvB)
     rwa [inf_eq_right.mpr hCWB] at h
   have hCK : ∀ v : G,
       Subgroup.centralizer ((Subgroup.zpowers v ⊔ P₀ : Subgroup G) : Set G) ≤ K := fun v =>
@@ -273,7 +278,7 @@ theorem isPGroup_normalizer_centralizer (h37 : S_G37) {S : Sylow 2 G} {A : Subgr
       rw [hVcard, hk]
       exact Nat.Coprime.pow 2 k ((Nat.coprime_primes hp hq).mpr (Ne.symm hqp))
     have hVN : V ≤ Subgroup.normalizer (qCoreOf K q : Set G) :=
-      hVK.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in K q))
+      hVK.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in K q))
     obtain ⟨v, hv, hv1, hvne⟩ : ∃ v ∈ V, v ≠ 1 ∧
         qCoreOf K q ⊓ Subgroup.centralizer ({v} : Set G) ≠ ⊥ := by
       by_contra h
@@ -365,7 +370,7 @@ theorem isPGroup_of_isPGroup (h37 : S_G37) {S : Sylow 2 G} {A : Subgroup G}
       subst hpq
       have hS₀X : subnormalHull H Y ≤ X :=
         le_inf ((subnormalHull_le_sup_centralizer hYF hYsn).trans
-          ((sup_centralizer_le_normalizer Y).trans hNM)) (subnormalHull_le_generalizedFitting hYF)
+          ((primary_centralizer_join_le_normalizer Y).trans hNM)) (subnormalHull_le_generalizedFitting hYF)
       have hCX : generalizedFittingSubgroupOf H ⊓ Subgroup.centralizer (X : Set G) ≤ X :=
         fun x hx => hS₀X (generalizedFitting_inf_centralizer_subnormalHull_le H Y
           ⟨hx.1, Subgroup.centralizer_le hS₀X hx.2⟩)

@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.ControlledDefectCorres
 public import CFSG.CharacterTheory.Semidihedral.Principal.CentralizerBrauerDefect
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralRotationInvolutionStructure
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerLinearFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -107,14 +109,6 @@ theorem reflection_inverts (S A : Subgroup G) (hAS : A ≤ S)
     _ = ((x * a) * (x * a)) * a⁻¹ := by group
     _ = a⁻¹ := by rw [h1, one_mul]
 
-theorem mem_centralizer_zpowers_of_commute {t g : G} (h : g * t = t * g) :
-    g ∈ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hc : Commute t g := (show Commute g t from h).symm
-  exact (hc.zpow_left k).eq
-
 theorem dichotomy (S A : Subgroup G) {t : G} (hAS : A ≤ S) (htA : t ∈ A) (ht1 : t ≠ 1)
     (htt : t * t = 1) (htc : ∀ y ∈ S, y * t = t * y)
     (huniq : ∀ a ∈ A, a * a = 1 → a = 1 ∨ a = t) (hinv : ∀ x ∈ S, x ∉ A → x * x = 1)
@@ -146,7 +140,7 @@ theorem dichotomy (S A : Subgroup G) {t : G} (hAS : A ≤ S) (htA : t ∈ A) (ht
         exact Subgroup.mul_mem _ hxmem htmem
   · right
     intro g hg
-    apply mem_centralizer_zpowers_of_commute
+    apply mem_centralizer_zpowers151b
     have hnorm := Subgroup.mem_normalizer_iff.mp hg
     have ht'D : g * t * g⁻¹ ∈ D := (hnorm t).mp htD
     have ht't' : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
@@ -193,15 +187,6 @@ theorem subgroupsConjugate_subgroupOf {K X : Subgroup G} (hXK : X ≤ K) {c : G}
     exact ⟨z, hz, rfl⟩
   · rintro ⟨z, hz, hzy⟩
     exact ⟨⟨z, hXK hz⟩, hz, Subtype.ext hzy⟩
-
-theorem coefficientBlockDefect_of_conj [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
-    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] {p : ℕ} [Fact p.Prime]
-    {χ : basis.index} {D D' : Subgroup G} (hD : coefficientBlockDefect basis ideal p χ D)
-    (hDD' : subgroupsConjugate D D') : coefficientBlockDefect basis ideal p χ D' := by
-  obtain ⟨X, hX, hXval⟩ := hD.1
-  refine ⟨⟨X, classDefect_of_subgroupsConjugate p hX hDD', hXval⟩, fun Y other hY hYval => ?_⟩
-  exact subgroupSubconjugate_trans
-    (subgroupsConjugate_subconjugate (subgroupsConjugate_symm hDD')) (hD.2 Y other hY hYval)
 
 end DihedralAssociates
 
@@ -277,7 +262,7 @@ theorem dihedral_distinct_linear_block_associates_have_four_group_defect {G : Ty
     norm_num at htord
   have htt : t * t = 1 := by rw [← pow_two, ← htord, pow_orderOf_eq_one]
   have hss : s * s = 1 := by rw [← pow_two, ← hs, pow_orderOf_eq_one]
-  have hSC : (S : Subgroup G) ≤ C := fun y hy => mem_centralizer_zpowers_of_commute (htc y hy)
+  have hSC : (S : Subgroup G) ≤ C := fun y hy => mem_centralizer_zpowers151b (htc y hy)
   have hPS : Subgroup.zpowers t ≤ (S : Subgroup G) := (Subgroup.zpowers_le).mpr htS
   have hsA : s ∉ Subgroup.zpowers r := by
     intro hsr
@@ -387,7 +372,7 @@ theorem dihedral_distinct_linear_block_associates_have_four_group_defect {G : Ty
       have hBD : coefficientBlockDefect basis ideal 2 B D := hmapdef b B (hDsub ▸ hD') hbB
       obtain ⟨g, hg⟩ := coefficientBlockDefect_conjugate basis ideal hBD hBdefect
       have hcardD : Nat.card (S : Subgroup G) = Nat.card D := by
-        rw [← hg, conjugation_subgroup_card]
+        rw [← hg, card_map_conj]
       have hDeqS : D = (S : Subgroup G) := Subgroup.eq_of_le_of_card_ge hDS hcardD.le
       subst hDeqS
       by_cases hn2 : n = 2

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Complement
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -322,11 +325,6 @@ theorem piT_eq_of_mul_self {μ : L4Model n} (h : μ * μ = 1) :
   revert π
   decide
 
-theorem conj_mul_self {G : Type*} [Group G] {g μ : G} (h : μ * μ = 1) :
-    g * μ * g⁻¹ * (g * μ * g⁻¹) = 1 := by
-  calc g * μ * g⁻¹ * (g * μ * g⁻¹) = g * (μ * μ) * g⁻¹ := by group
-    _ = 1 := by rw [h, mul_one, mul_inv_cancel]
-
 theorem piT_uT (hn : 1 ≤ n) : piT (uT (n := n) hn) = s23 := rfl
 theorem piT_vT (hn : 1 ≤ n) : piT (vT (n := n) hn) = s01 := rfl
 theorem piT_tT (hn : 1 ≤ n) : piT (tT (n := n) hn) = tP := rfl
@@ -348,7 +346,7 @@ theorem isConj_uT_or_uw1T (hn : 3 ≤ n) {μ : L4Model n} (h2 : μ * μ = 1)
     have hνπ : piT (tT (n := n) (by omega) * μ * (tT (by omega))⁻¹) = s23 := by
       rw [map_mul, map_mul, map_inv, hπ, piT_tT]
       decide
-    rcases key _ (conj_mul_self h2) hνπ with h | h
+    rcases key _ (conj_mul_self_eq_one h2) hνπ with h | h
     · exact Or.inl (hμν.trans h)
     · exact Or.inr (hμν.trans h)
 
@@ -375,7 +373,7 @@ theorem isConj_tT_or_txT (hn : 3 ≤ n) {μ : L4Model n} (h2 : μ * μ = 1)
     have hνπ : piT (uT (n := n) (by omega) * μ * (uT (by omega))⁻¹) = tP := by
       rw [map_mul, map_mul, map_inv, hπ, piT_uT]
       decide
-    rcases key _ (conj_mul_self h2) hνπ with h | h
+    rcases key _ (conj_mul_self_eq_one h2) hνπ with h | h
     · exact Or.inl (hμν.trans h)
     · exact Or.inr (hμν.trans h)
 
@@ -450,29 +448,6 @@ theorem isConj_rep (hn : 3 ≤ n) {μ : L4Model n} (h1 : μ ≠ 1) (h2 : μ * μ
   · rcases isConj_uvT_or_uvxyT hn h2 hπ with h | h <;> simp only [h, true_or, or_true]
   · rcases isConj_tT_or_txT hn h2 (Or.inl hπ) with h | h <;> simp only [h, true_or, or_true]
   · rcases isConj_tT_or_txT hn h2 (Or.inr hπ) with h | h <;> simp only [h, true_or, or_true]
-
-theorem card_centralizer_conj {G : Type*} [Group G] (c μ : G) :
-    Nat.card (centralizer {c * μ * c⁻¹}) = Nat.card (centralizer {μ}) := by
-  have h : centralizer {c * μ * c⁻¹} = (centralizer {μ}).map (MulAut.conj c).toMonoidHom := by
-    ext x
-    simp only [mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · intro hx
-      refine ⟨c⁻¹ * x * c, ?_, by group⟩
-      calc c⁻¹ * x * c * μ = c⁻¹ * (x * (c * μ * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * μ * c⁻¹) * x) * c := by rw [hx]
-        _ = μ * (c⁻¹ * x * c) := by group
-    · rintro ⟨y, hy, rfl⟩
-      calc c * y * c⁻¹ * (c * μ * c⁻¹) = c * (y * μ) * c⁻¹ := by group
-        _ = c * (μ * y) * c⁻¹ := by rw [hy]
-        _ = c * μ * c⁻¹ * (c * y * c⁻¹) := by group
-  rw [h, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
-theorem card_centralizer_eq_of_isConj {G : Type*} [Group G] {μ ν : G} (h : IsConj μ ν) :
-    Nat.card (centralizer {μ}) = Nat.card (centralizer {ν}) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact (card_centralizer_conj c μ).symm
 
 theorem card_map_piT_centralizer_le (μ : L4Model n) (s : Finset Fin81.R0)
     (hs : ∀ σ : Fin81.R0, σ * piT μ = piT μ * σ → σ ∈ s) :
@@ -613,7 +588,7 @@ theorem card_centralizer_uw1T (hn : 3 ≤ n) : Nat.card (centralizer {uw1T hn}) 
 theorem card_centralizer_of_piT_s23 (hn : 3 ≤ n) {μ : L4Model n} (h2 : μ * μ = 1)
     (hπ : piT μ = s23 ∨ piT μ = s01) : Nat.card (centralizer {μ}) = 2 ^ (2 * n) := by
   rcases isConj_uT_or_uw1T hn h2 hπ with h | h
-  · rw [card_centralizer_eq_of_isConj h, card_centralizer_uT (by omega)]
-  · rw [card_centralizer_eq_of_isConj h, card_centralizer_uw1T hn]
+  · rw [natCard_centralizer_eq_of_isConj h, card_centralizer_uT (by omega)]
+  · rw [natCard_centralizer_eq_of_isConj h, card_centralizer_uw1T hn]
 
 end CFSG.LocalAnalysis.Mason73

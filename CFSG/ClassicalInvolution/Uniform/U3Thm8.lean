@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.U3Thm6
 public import CFSG.ClassicalInvolution.Uniform.U3M11b
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -46,7 +47,7 @@ theorem dConnected_of_connectedU (M : Ih8Model p f Ω t k e) (hΩ : HypOmegaModU
   rintro U V ⟨hU, hV, hc⟩
   have hU' : U ∈ M.cls := hcls ▸ hU
   have hV' : V ∈ M.cls := hcls ▸ hV
-  have hcomm := ih8_commutes_map M.ψ hc
+  have hcomm := RouteD.commutes_map M.ψ hc
   exact ⟨M.map_mem hV', Disconnected.dAdj_of_commutes (M.map_mem hV')
     (ne_of_commutes_members hΩ (M.map_mem hU') hcomm) hcomm⟩
 
@@ -115,7 +116,7 @@ theorem exists_mulEquiv_m11 [IsSimpleGroup G] (D : OmegaLieU 3 1 Ω)
   have hinj : Function.Injective (castHom hc (D.hom i)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact (castHom_ker_le_center hc (D.hom i) (D.ker_le_center i)).trans
-      (Q3.center_m11_eq_bot Q3.m11Facts).le
+      (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
   exact ⟨MulEquiv.ofBijective (castHom hc (D.hom i)) ⟨hinj, hsurj⟩⟩
 
 omit [Finite G] in

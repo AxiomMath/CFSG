@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OParA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -124,7 +127,7 @@ theorem quad_span_zero {w u : OW F} (hw : quadMinus 3 F b c w = 0) (hu : quadMin
     (hwu : polar (quadMinus 3 F b c) w u = 0) (s t : F) :
     quadMinus 3 F b c (s • w + t • u) = 0 := by
   have h1 := QuadraticMap.map_add (⇑(quadMinus 3 F b c)) (s • w) (t • u)
-  rw [polar_smul_left_eq, polar_smul_right_eq, hwu, map_smul_eq_sq, map_smul_eq_sq, hw, hu] at h1
+  rw [polar_smul_left_eq, polar_smul_right_eq, hwu, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hw, hu] at h1
   simpa using h1
 
 omit [Finite F] [CharP F 2] in
@@ -178,20 +181,11 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_conj_mem {S R : Subgroup G} (h : ∀ t ∈ S, ∀ x ∈ R, t * x * t⁻¹ ∈ R) :
-    S ≤ normalizer (R : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h t ht x hx, fun hx => ?_⟩
-  have := h t⁻¹ (S.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
-
 theorem pgroup_le_sylow_of_normalized [Finite G] {Λ T₀ R : Subgroup G}
     (hT₀ : CFSG.ABGLocalTools.IsSylowOf 2 T₀ Λ) (hRΛ : R ≤ Λ) (hR : IsPGroup 2 R)
     (hN : ∀ t ∈ T₀, ∀ x ∈ R, t * x * t⁻¹ ∈ R) : R ≤ T₀ := by
   have hsup : IsPGroup 2 ↥(R ⊔ T₀) :=
-    hR.to_sup_of_normal_left' hT₀.isPGroup (le_normalizer_of_conj_mem hN)
+    hR.to_sup_of_normal_left' hT₀.isPGroup (le_normalizer_of_conj hN)
   have heq := hT₀.eq_of_le (le_sup_right : T₀ ≤ R ⊔ T₀) (sup_le hRΛ hT₀.le) hsup
   rw [← heq]
   exact le_sup_left

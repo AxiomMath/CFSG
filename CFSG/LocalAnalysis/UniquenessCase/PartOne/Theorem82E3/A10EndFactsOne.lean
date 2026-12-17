@@ -61,7 +61,7 @@ private lemma isPerfect_altOff_of_card_eq_three (s : Finset (Fin 10)) (hs : s.ca
   norm_num at hp
 
 private lemma altOff_le_centralizer_singleton {s : Finset (Fin 10)} {b : Equiv.Perm (Fin 10)}
-    (hb : b.support = s) :
+    (hb : b.supportFinset = s) :
     A10Perm.altOff s ≤ Subgroup.centralizer ({b} : Set (Equiv.Perm (Fin 10))) := by
   intro σ hσ
   rw [Subgroup.mem_centralizer_iff]
@@ -75,7 +75,7 @@ private lemma altOff_le_centralizer_singleton {s : Finset (Fin 10)} {b : Equiv.P
     · exact Or.inl hx
     · refine Or.inr ?_
       by_contra hbne
-      exact hx (hσ.2 x (hb ▸ (Equiv.Perm.mem_support.mpr hbne)))
+      exact hx (hσ.2 x (hb ▸ (Equiv.Perm.mem_supportFinset_iff.mpr hbne)))
   exact (hdisj.commute.symm).eq
 
 private lemma exists_altOff_le_map_inf (F : A10Frame c) {B : Subgroup G}
@@ -89,7 +89,7 @@ private lemma exists_altOff_le_map_inf (F : A10Frame c) {B : Subgroup G}
   obtain ⟨b, hbB, _, hBz⟩ :=
     CFSG.GroupTheory.exists_generator_of_card_prime (p := 3) (by norm_num) hB3
   let bM : ↥D.M := ⟨b, hBM hbB⟩
-  let s : Finset (Fin 10) := (F.phiA bM).support
+  let s : Finset (Fin 10) := (F.phiA bM).supportFinset
   have hs : s.card = 3 := by
     have hdeg' : F.deg (Subgroup.zpowers b) = 3 := by rw [← hBz]; exact hdeg
     rw [F.deg_zpowers_eq (hBL hbB)] at hdeg'
@@ -255,7 +255,7 @@ private lemma exists_perfect_surjection_of_deg_three (F : A10Frame c) {B : Subgr
   let X : Subgroup G := (c.L ⊓ CM.map D.M.subtype) ⊓ K.map D.M.subtype
   have hBM : B ≤ D.M := hBA.trans F.A_le_M
   have hCM : CM.map D.M.subtype = D.M ⊓ Subgroup.centralizer (B : Set G) :=
-    CFSG.Walter.map_subtype_centralizer_subgroupOf hBM
+    map_subtype_centralizer_subgroupOf hBM
   have hCM_le : CM.map D.M.subtype ≤ Subgroup.normalizer (B : Set G) := by
     rw [hCM]
     exact inf_le_right.trans (Subgroup.centralizer_le_normalizer (B : Set G))

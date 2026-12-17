@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64E
 public import CFSG.ClassicalInvolution.Asc77.AscSix69
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,14 +33,10 @@ theorem conjSub_centralizer_singleton (g x : G) :
       _ = x * (g⁻¹ * y * g) := by group
 
 omit [Finite G] in
-theorem isSylow2In_conjSub {V P : Subgroup G} (h : IsSylow2In V P) (g : G) :
-    IsSylow2In (conjSub g V) (conjSub g P) := IsSylow2In.conj h g
-
-omit [Finite G] in
 theorem OddCompl.conj {H U N₀ : Subgroup G} (hN : OddCompl H U N₀) (g : G) :
     OddCompl (conjSub g H) (conjSub g U) (conjSub g N₀) where
   le := conjSub_mono hN.le
-  odd := by rw [AscL62.natCard_conjSub]; exact hN.odd
+  odd := by rw [NDB.NDBG.card_conjSub]; exact hN.odd
   dec := by
     intro h hh
     rw [mem_conjSub_iff] at hh
@@ -56,17 +54,6 @@ theorem OddCompl.conj {H U N₀ : Subgroup G} (hN : OddCompl H U N₀) (g : G) :
       simpa [MulAut.conj_apply] using this
     rw [e]
     exact hodd
-
-omit [Finite G] in
-theorem mem_centralizer_mul {x a b : G} (ha : x ∈ Subgroup.centralizer ({a} : Set G))
-    (hb : x ∈ Subgroup.centralizer ({b} : Set G)) :
-    x ∈ Subgroup.centralizer ({a * b} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at ha hb ⊢
-  calc x * (a * b) = (x * a) * b := by group
-    _ = (a * x) * b := by rw [ha]
-    _ = a * (x * b) := by group
-    _ = a * (b * x) := by rw [hb]
-    _ = a * b * x := by group
 
 namespace Cfg64
 
@@ -90,7 +77,7 @@ theorem zj_ne_j : z * j ≠ j := fun h => c.hz.ne_one (by simpa using h)
 
 theorem U_le_centralizer_zj : Subgroup.zpowers u ≤ Subgroup.centralizer ({z * j} : Set G) :=
   fun _ hx => mem_centralizer_mul (Subgroup.mem_centralizer_singleton_iff.mpr
-    (AscL62.cyclic_comm inferInstance hx c.z_mem_U)) (c.U_le_centralizer hx)
+    (mul_comm_of_isCyclic inferInstance hx c.z_mem_U)) (c.U_le_centralizer hx)
 
 theorem V_le_centralizer_zj : Subgroup.zpowers v ≤ Subgroup.centralizer ({z * j} : Set G) :=
   fun _ hx => mem_centralizer_mul (c.symm.U_le_centralizer hx) (c.V_le_centralizer_j hx)
@@ -172,9 +159,9 @@ theorem CJ'_le_normalizer_K (hr : r ∈ R) (hru : r ∉ Subgroup.zpowers u) :
     conjSub r J ⊓ Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (K : Set G) :=
   inf_centralizer_le_normalizer c.hΩ c.J'_mem c.hK (c.J'_ne_K hr hru) c.hz (c.sylow_V' hr)
     (AscL62.isCyclic_conjSub r inferInstance)
-    (by rw [AscL62.natCard_conjSub]; exact c.symm.four_le_U) c.hUK c.U_isPGroup c.four_le_U
+    (by rw [NDB.NDBG.card_conjSub]; exact c.symm.four_le_U) c.hUK c.U_isPGroup c.four_le_U
     (c.U_le_normalizer_J' hr hru) (fun _ hx => Subgroup.mem_centralizer_singleton_iff.mpr
-      (AscL62.cyclic_comm inferInstance hx c.z_mem_U))
+      (mul_comm_of_isCyclic inferInstance hx c.z_mem_U))
 
 theorem CJ'_le_normalizer_J (hr : r ∈ R) (hru : r ∉ Subgroup.zpowers u) :
     conjSub r J ⊓ Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (J : Set G) := by
@@ -183,7 +170,7 @@ theorem CJ'_le_normalizer_J (hr : r ∈ R) (hru : r ∉ Subgroup.zpowers u) :
       (conjSub r J ⊓ Subgroup.centralizer ({j} : Set G)) := c.CJ'_eq hr hru ▸ c.sylow_V' hr
   exact inf_centralizer_le_normalizer c.hΩ c.J'_mem c.hJ (c.J'_ne_J hr hru) c.hj hsyl
     (AscL62.isCyclic_conjSub r inferInstance)
-    (by rw [AscL62.natCard_conjSub]; exact c.symm.four_le_U) c.hVJ c.symm.U_isPGroup
+    (by rw [NDB.NDBG.card_conjSub]; exact c.symm.four_le_U) c.hVJ c.symm.U_isPGroup
     c.symm.four_le_U (c.V_le_normalizer_J' hr hru) c.V_le_centralizer_j
 
 end Cfg64

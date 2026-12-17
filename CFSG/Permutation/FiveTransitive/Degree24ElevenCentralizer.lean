@@ -26,7 +26,7 @@ private theorem order_eleven_centralizer_card_ne_forty_four
     simpa only [g] using
       order_eleven_cycleType_eq_double
         X P hcard h5 hnotAlt u huorder
-  have hgSupport : g.support.card = 22 := by
+  have hgSupport : g.supportFinset.card = 22 := by
     rw [← Equiv.Perm.sum_cycleType, hgCycleType]
     norm_num
   have hgFixed :
@@ -91,7 +91,7 @@ private theorem order_eleven_centralizer_card_ne_forty_four
     rw [T.card_eq_multiplicity, hCcard,
       show 44 = 2 ^ 2 * 11 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -125,7 +125,7 @@ private theorem order_eleven_centralizer_card_ne_forty_four
     rw [hRcard, hCfullCard,
       show 484 = 2 ^ 2 * 121 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -179,16 +179,16 @@ private theorem order_eleven_centralizer_card_ne_forty_four
     rw [← htPerm]
     exact t.1.1.prop
   have hwPermSupport :
-      wPerm.support.card = 2 := by
+      wPerm.supportFinset.card = 2 := by
     calc
-      wPerm.support.card = w₀Perm.support.card := by
+      wPerm.supportFinset.card = w₀Perm.supportFinset.card := by
         change
           (((q⁻¹ : Cfull) : Equiv.Perm X) *
             w₀Perm *
-            (((q⁻¹ : Cfull) : Equiv.Perm X))⁻¹).support.card =
-              w₀Perm.support.card
-        rw [Equiv.Perm.card_support_conj]
-      _ = 2 := Equiv.Perm.card_support_swap hxy
+            (((q⁻¹ : Cfull) : Equiv.Perm X))⁻¹).supportFinset.card =
+              w₀Perm.supportFinset.card
+        rw [Equiv.Perm.card_supportFinset_conj]
+      _ = 2 := Equiv.Perm.card_supportFinset_swap hxy
   have hwPermNe : wPerm ≠ 1 := by
     intro hw
     rw [hw] at hwPermSupport
@@ -248,11 +248,11 @@ theorem five_point_stabilizer_card_ne_eleven_residue_five_cases
       Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hh),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hh,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotEleven]
     norm_num

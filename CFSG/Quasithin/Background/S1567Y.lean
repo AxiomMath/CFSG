@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.S1567Mod
 public import CFSG.Quasithin.Background.S1567Cx
 public import CFSG.Quasithin.Background.S1567BYE
 public import CFSG.Quasithin.EmptyFaithful.T1531In66b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,20 +20,6 @@ namespace S1567
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oTwoUpper_sup_le {N P : Subgroup G} (hP : P ≤ Subgroup.normalizer (N : Set G))
-    (hp : IsPGroup 2 P) : oTwoUpper (N ⊔ P) ≤ N := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  have hmulN := Subgroup.coe_mul_of_right_le_normalizer_left N P hP
-  have hx' : x ∈ (N : Set G) * (P : Set G) := by rw [← hmulN]; exact hx
-  obtain ⟨n, hn, p, hp', rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨j, hj⟩ := hp ⟨p, hp'⟩
-  obtain ⟨n', hn', hnp⟩ := A4.exists_pow_mul_eq hn (hP hp') (2 ^ j)
-  refine ⟨j, ?_⟩
-  have hp1 : p ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  rw [hnp, hp1, mul_one]
-  exact hn'
 
 theorem eq_of_not_le_pCore {X N : Subgroup G} (hX : oTwoUpper X = X)
     (hidx : (pCoreOf 2 X).relIndex X = 3) (hNle : N ≤ X)
@@ -73,7 +62,7 @@ theorem exists_tau (k : Ctx67 G T Mc M V₁ V₂ E t) :
       ∃ e ∈ E, τ * e * τ⁻¹ ≠ e := by
   have h := k.c.hyp
   have hsylMc : IsSylowTwoOf T Mc := isSylowTwoOf_of_quasithinIsSylowTwo h.qtfe.sylow h.qtfe.t_le_mc
-  have hQT : pCoreOf 2 Mc ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylMc
+  have hQT : pCoreOf 2 Mc ≤ T := F53Push.pCoreOf_le_of_sylow hsylMc
   have hQn : T ≤ Subgroup.normalizer (pCoreOf 2 Mc : Set G) :=
     h.qtfe.t_le_mc.trans (le_normalizer_pCoreOf 2 Mc)
   have hQ : ¬ pCoreOf 2 Mc ≤ Subgroup.centralizer (VZ T M : Set G) := by
@@ -153,7 +142,7 @@ theorem exists_comm_not_centralizer (h113 : StageLemma14113) (c : Ctx153 G T Mc 
     _ = conjAct E ⟨τ, hτN⟩ * conjAct E ⟨y, hyN⟩ := by rw [h3, one_mul]
 
 theorem pCoreOf_Mc_le_T (c : Ctx153 G T Mc M V₁ V₂ t) : pCoreOf 2 Mc ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf
+  F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.qtfe.sylow c.hyp.qtfe.t_le_mc)
 
 theorem YE_eq_commutator (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ E t) {τ : G}
@@ -167,10 +156,10 @@ theorem YE_eq_commutator (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ 
   have hPN : pCoreOf 2 Mc ⊓ Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer (YE153 Mc M E : Set G) := hPT.trans (TE153_le_normalizer_YE153 k.c)
   have hN_le : ⁅YE153 Mc M E, pCoreOf 2 Mc ⊓ Subgroup.normalizer (E : Set G)⁆ ≤ YE153 Mc M E :=
-    commutator_le_of_le_normalizer hPN
+    commutator_le_left_of_le_normalizer hPN
   have hN_norm : YE153 Mc M E ≤ Subgroup.normalizer
       ((⁅YE153 Mc M E, pCoreOf 2 Mc ⊓ Subgroup.normalizer (E : Set G)⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left _ _
+    le_normalizer_commutator_left' _ _
   obtain ⟨y, hyY, hyc⟩ := exists_comm_not_centralizer h113 k.c k.L hτTE hττ hmove
   have hmem : y * τ * y⁻¹ * τ⁻¹ ∈
       ⁅YE153 Mc M E, pCoreOf 2 Mc ⊓ Subgroup.normalizer (E : Set G)⁆ :=
@@ -181,7 +170,7 @@ theorem YE_eq_commutator (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ 
     rw [pCoreOf_YE k.c k.r66] at hle
     exact hyc (hle hmem).2
   have hX : oTwoUpper (YE153 Mc M E) = YE153 Mc M E :=
-    oTwoUpper_oTwoUpper (Y153 Mc M ⊓ Subgroup.normalizer (E : Set G))
+    S15221.oTwoUpper_idem_eq (Y153 Mc M ⊓ Subgroup.normalizer (E : Set G))
   have hidx : (pCoreOf 2 (YE153 Mc M E)).relIndex (YE153 Mc M E) = 3 := by
     obtain ⟨e⟩ := YE_quot h113 k.c k.L k.r66
     rw [C1Pack153.relIndex_pCoreOf_eq_card_quot, Nat.card_congr e.toEquiv,
@@ -263,7 +252,7 @@ theorem normalizer_le_normalizer_YE (h113 : StageLemma14113) (k : Ctx67 G T Mc M
     apply le_antisymm
     · exact (oTwoUpper_mono hPile).trans (oTwoUpper_sup_le hPY hP2)
     · calc YE153 Mc M E = oTwoUpper (YE153 Mc M E) :=
-            (oTwoUpper_oTwoUpper (Y153 Mc M ⊓ Subgroup.normalizer (E : Set G))).symm
+            (S15221.oTwoUpper_idem_eq (Y153 Mc M ⊓ Subgroup.normalizer (E : Set G))).symm
         _ ≤ oTwoUpper Pi := oTwoUpper_mono hYPi
   intro g hg
   have h1 : g ∈ Subgroup.normalizer (Pi : Set G) := le_normalizer_conjClosure _ _ hg

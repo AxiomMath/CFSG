@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SEITZ3.NatArith
 public import CFSG.RankThree.PartOne.SEITZ3.PlanePair
 public import CFSG.RankThree.PartOne.K128.D4Syl
 public import CFSG.RankThree.PartOne.CTP.SeitzFineD4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -104,7 +106,7 @@ theorem closure_cenGen_trialityD4_eq_top
     rw [Nat.card_congr eB.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF₁f]
   have hcardM : Nat.card ↥(A ⊔ B) = (q.card ^ 3 * ((q.card ^ 3) ^ 2 - 1)) *
       (q.card * (q.card ^ 2 - 1)) := by
-    rw [card_sup_pair hAB hcomm, hcardA, hcardB]
+    rw [kd291_card_sup_of_commute hAB hcomm, hcardA, hcardB]
   have hidx : (A ⊔ B).index = q.card ^ 8 * (q.card ^ 8 + q.card ^ 4 + 1) := by
     have h1 := Subgroup.index_mul_card (A ⊔ B)
     rw [hcardM, hKcard] at h1
@@ -124,13 +126,13 @@ theorem closure_cenGen_trialityD4_eq_top
   obtain ⟨hnd, hmod⟩ := d4_index_arith hp hp5 hpq
   rw [← hidx] at hnd hmod
   have hQpq : p ∣ q.card ^ 2 - 1 := by
-    rw [sq_sub_one_eq_mul (by omega)]
+    rw [sq_sub_one_eq_3a (by omega)]
     exact Dvd.dvd.mul_right hpq _
   have hQ3 : p ∣ q.card ^ 3 + 1 := by
     have h := Odd.nat_add_dvd_pow_add_pow q.card 1 (by decide : Odd 3)
     simpa using hpq.trans h
   have hpA : p ∣ Nat.card A := by
-    rw [hcardA, sq_sub_one_eq_mul (Nat.one_le_pow _ _ (by omega))]
+    rw [hcardA, sq_sub_one_eq_3a (Nat.one_le_pow _ _ (by omega))]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hQ3 _) _
   have hpB : p ∣ Nat.card B := by
     rw [hcardB]

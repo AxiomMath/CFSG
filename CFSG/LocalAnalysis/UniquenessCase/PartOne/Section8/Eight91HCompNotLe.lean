@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -11,37 +12,12 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.RankThreeUC (uniqueSet)
 
-private theorem k891hcompnotle_opp_le {G : Type} [Group G] (p : ℕ) (Y : Subgroup G) :
-    Opp p Y ≤ Y := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  exact (Subgroup.closure_le Y).mpr fun x hx => hx.1
-
-private theorem k891hcompnotle_derInf8_le {G : Type} [Group G] (Y : Subgroup G) :
-    DerInf8 Y ≤ Y := by
-  unfold DerInf8
-  exact Subgroup.map_subtype_le _
-
-private theorem k891hcompnotle_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
-    (X : Subgroup G) : Group.IsPerfect ↥(DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
-    CFSG.perfect_residual_characterization.2.2.1
-  unfold DerInf8
-  exact Group.IsPerfect.map X.subtype
-
 private theorem k891hcompnotle_X_perfect {G : Type} [Group G] [Finite G]
     (L : Subgroup G) (Z : Subgroup G) (n : ℕ) (hn : 2 ≤ n) :
     Group.IsPerfect ↥(R891X L Z n) := by
   unfold R891X
   rw [ite_eq_right (by omega : n ≠ 1)]
-  exact k891hcompnotle_isPerfect_derInf8 (L ⊓ Subgroup.centralizer (Z : Set G))
-
-private theorem k891hcompnotle_X_le_H {G : Type} [Group G] [Finite G]
-    (L : Subgroup G) (Z : Subgroup G) (n : ℕ) :
-    R891X L Z n ≤ Subgroup.centralizer (Z : Set G) := by
-  unfold R891X
-  split_ifs
-  · exact (k891hcompnotle_opp_le 2 _).trans inf_le_right
-  · exact (k891hcompnotle_derInf8_le _).trans inf_le_right
+  exact isPerfect_derInf8 (L ⊓ Subgroup.centralizer (Z : Set G))
 
 private theorem k891hcompnotle_X_le_Y {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hn : 2 ≤ n) (_hst : R891State D L S R A n)
@@ -54,7 +30,7 @@ private theorem k891hcompnotle_X_le_Y {G : Type} [Group G] [Finite G] (D : Data 
   let Ker := R891Ker H Z
   let mk := QuotientGroup.mk' Ker
   let Y₁ := (Ys.comap mk).map H.subtype
-  have hXH : X ≤ H := k891hcompnotle_X_le_H L Z n
+  have hXH : X ≤ H := k891xshzw_R891X_le_centralizer L Z n
   have hx' : X.subgroupOf H ≤ Ys.comap mk := by
     rw [← Subgroup.map_le_iff_le_comap]
     simpa only [R891Img, mk, Ker, H, Z, X] using hx
@@ -121,7 +97,7 @@ private theorem k891hcompnotle_Y_subnormal {G : Type} [Group G] [Finite G] (D : 
     rw [heq]
     exact Subgroup.normal_of_characteristic (h := hchar)
   have hYsub : CFSG.Open.IsSubnormal (DerInf8 Y₁) Y₁ :=
-    CFSG.Open.IsSubnormal.step (k891hcompnotle_derInf8_le Y₁) hnorm
+    CFSG.Open.IsSubnormal.step (k891hnorm_derInf8_le Y₁) hnorm
       (CFSG.Open.IsSubnormal.refl Y₁)
   exact (show CFSG.Open.IsSubnormal (DerInf8 Y₁) H from hYsub.trans hY₁sub)
 

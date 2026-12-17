@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrBaseTransport
 public import CFSG.GH74.GLS.Stage1.Main.BrModel
 public import CFSG.GH74.GLS.Stage1.Main.BrRankE16
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -140,7 +141,7 @@ theorem term7_data' (hII : II4_4_4_center) (h41 : Prop4_1) (hT : Term7Out G z S 
   have hXC : K₁ ⊔ K₂ ⊔ S ≤ centralizer ({z} : Set G) :=
     sup_le (sup_le hM.K₁_le hM.K₂_le) hs.sylow.le
   have hcomps := comps_of_std4 hII h41 hs
-  have hLB := LBar_eq_imgBar hII h41 hs
+  have hLB := LBar_eq_pair_of_std4 hII h41 hs
   have hSp : IsPGroup 2 ↥S := hs.sylow.isPGroup
   have hSOz : ∀ s ∈ S, s ∈ Oz z → s = 1 := fun s hs' hz =>
     eq_one_of_mem_pgroup_oddCore hSp hs' hz
@@ -166,7 +167,7 @@ theorem term7_data' (hII : II4_4_4_center) (h41 : Prop4_1) (hT : Term7Out G z S 
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.1 (hs.sylow.le s.2)
   rw [hcenS'] at hcentral
-  rcases eq_one_or_eq_of_mem_zpowers_sq hsq hcentral with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hcentral with h | h
   · exfalso
     have h1 : σ ⟨z, hz⟩ = 1 := Subtype.ext h
     have h2 : (⟨z, hz⟩ : ↥S) = 1 := σ.injective (by rw [h1, map_one])
@@ -208,7 +209,7 @@ theorem nonfused_of_term7 (hII : II4_4_4_center) (h41 : Prop4_1) (hT : Term7Out 
       simpa using this
     have hLC : u ∈ LC z ↔ toBar z ⟨u, huC⟩ ∈ LBar z :=
       mem_LC_iff_of_pElt (z := z) ⟨u, huC⟩ hk
-    rw [hLC, LBar_eq_imgBar hII h41 hs, ← map_K12 hII hs]
+    rw [hLC, LBar_eq_pair_of_std4 hII h41 hs, ← map_K12 hII hs]
     exact ⟨⟨u, huC⟩, huK, rfl⟩
   have hyE : ((σ ⟨u, huS⟩ : ↥(S' : Subgroup Gs)) : Gs) ∈ IVK.Ez z' := (hσL ⟨u, huS⟩).1 hLu
   have hy2 : orderOf ((σ ⟨u, huS⟩ : ↥(S' : Subgroup Gs)) : Gs) = 2 := by

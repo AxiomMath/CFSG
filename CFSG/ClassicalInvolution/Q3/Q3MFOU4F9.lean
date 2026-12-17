@@ -14,8 +14,6 @@ abbrev F3 : Type := GaloisField 3 1
 
 noncomputable abbrev σ9 : F9 ≃+* F9 := unitaryInvolution F9 3 1
 
-instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 theorem three_eq_zero_F9 : (3 : F9) = 0 := by
   have : CharP F9 3 := inferInstance
   exact_mod_cast CharP.cast_eq_zero F9 3
@@ -67,7 +65,7 @@ noncomputable def castF3 : ZMod 3 →+* F3 := ZMod.castHom (dvd_refl 3) F3
 
 theorem castF3_bijective : Function.Bijective castF3 := by
   refine castF3.injective.bijective_of_nat_card_le ?_
-  rw [natCard_gf3]
+  rw [Q3Z.natCard_galoisField_three]
   simp
 
 noncomputable def embF : F3 →+* F9 :=
@@ -79,7 +77,7 @@ theorem σ9_embF (c : F3) : σ9 (embF c) = embF c := by
   rw [σ9_apply, ← map_pow]
   congr 1
   have : Fintype F3 := Fintype.ofFinite F3
-  have hc : Fintype.card F3 = 3 := by rw [← Nat.card_eq_fintype_card]; exact natCard_gf3
+  have hc : Fintype.card F3 = 3 := by rw [← Nat.card_eq_fintype_card]; exact Q3Z.natCard_galoisField_three
   have := FiniteField.pow_card c
   rwa [hc] at this
 

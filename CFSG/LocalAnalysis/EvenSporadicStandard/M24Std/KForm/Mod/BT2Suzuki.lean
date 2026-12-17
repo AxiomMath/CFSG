@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.BT2Basic
 public import CFSG.Sporadic.Schreier.TitsComponent
 public import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem suzuki_involution_centralizer_isPGroup {a : ℕ} {K : Type} [Field K] [F
   have := finite_suzukiGroup hK
   obtain ⟨hU2, hUidx⟩ := CFSG.Sporadic.Schreier.Tits.suzukiU_isSylow hK
   obtain ⟨g, hg⟩ := CFSG.Sporadic.Schreier.Tits.exists_conj_mem_sylow (hU2.toSylow hUidx)
-    (CFSG.Sporadic.Schreier.Tits.isPGroup_zpowers_of_orderOf_two ht)
+    (isPGroup_zpowers_of_orderOf_two ht)
   rw [IsPGroup.toSylow_coe] at hg
   have hu2 : orderOf (g * t * g⁻¹) = 2 := by
     rw [show g * t * g⁻¹ = (MulAut.conj g) t by rw [MulAut.conj_apply]]
@@ -82,7 +84,7 @@ theorem suzuki_involution_centralizer_isPGroup {a : ℕ} {K : Type} [Field K] [F
   have e : Subgroup.centralizer ({t} : Set (suzukiGroup a K)) ≃*
       Subgroup.centralizer ({g * t * g⁻¹} : Set (suzukiGroup a K)) :=
     ((Subgroup.centralizer {t}).equivMapOfInjective _ (MulAut.conj g).injective).trans
-      (MulEquiv.subgroupCongr (CFSG.Sporadic.Schreier.Tits.map_conj_centralizer g t))
+      (MulEquiv.subgroupCongr (map_conj_cen g t))
   exact hCu.of_equiv e.symm
 
 theorem involutionCentralizersCharTwo_suzuki {S : Type} [Group S] {f : ℕ}

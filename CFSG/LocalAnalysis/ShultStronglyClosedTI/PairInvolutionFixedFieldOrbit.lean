@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldAlgebra
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeFixedSets
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,14 +18,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionSubgroupSylow
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_conj_eq (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x :=
-  (SemiconjBy.orderOf_eq g⁻¹ (show g⁻¹ * x = g⁻¹ * x * g * g⁻¹ by group)).symm
-
-theorem conj_mem_pointClass {z s : G} (hs : s ∈ involutionPointClass z) (g : G) :
-    g⁻¹ * s * g ∈ involutionPointClass z := by
-  obtain ⟨k, rfl⟩ := hs
-  exact ⟨k * g, by simp only [rightConjugateElem, mul_inv_rev, mul_assoc]⟩
 
 theorem exists_rightCosetMk {H : Subgroup G} (omega : rightCosetSpace H) :
     ∃ g : G, rightCosetMk H g = omega :=
@@ -54,16 +48,6 @@ theorem class_fixed_exists [Finite G] {H : Subgroup G} {z : G}
     ((involution_point_unique_containment_action h.distinguished_mem
       h.distinguished_order).2 h.unique_containment).2.1 s hs
   exact ⟨omega, (pointRightCosetMul_eq_translate H omega s).symm.trans homega⟩
-
-theorem class_fixed_unique [Finite G] {H : Subgroup G} {z : G}
-    (h : InvolutionPointLocalEmbedding H z) {s : G} (hs : s ∈ involutionPointClass z)
-    {omega₁ omega₂ : rightCosetSpace H} (h₁ : rightCosetTranslate H omega₁ s = omega₁)
-    (h₂ : rightCosetTranslate H omega₂ s = omega₂) : omega₁ = omega₂ := by
-  obtain ⟨omega, _, huniq⟩ :=
-    ((involution_point_unique_containment_action h.distinguished_mem
-      h.distinguished_order).2 h.unique_containment).2.1 s hs
-  rw [huniq omega₁ ((pointRightCosetMul_eq_translate H omega₁ s).trans h₁),
-    huniq omega₂ ((pointRightCosetMul_eq_translate H omega₂ s).trans h₂)]
 
 theorem class_fixed_of_commute [Finite G] {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) {s : G} (hs : s ∈ involutionPointClass z)
@@ -126,7 +110,7 @@ theorem exists_commuting_flip [Finite G] {H : Subgroup G} {z : G} (hz : orderOf 
   have hFmem : ∀ s ∈ F, u⁻¹ * s * u ∈ F := by
     rintro s ⟨b, rfl⟩
     exact ⟨b * ⟨u, huB⟩, by simp only [Subgroup.coe_mul, mul_inv_rev, mul_assoc]⟩
-  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu
   let f : F → F := fun s => ⟨u⁻¹ * s * u, hFmem s s.2⟩
   have hf : Function.Involutive f := by
     intro s
@@ -156,9 +140,9 @@ theorem exists_commuting_flip [Finite G] {H : Subgroup G} {z : G} (hz : orderOf 
     rw [← hb, ← rightCosetTranslate_mul, ← rightCosetTranslate_mul, hbinvα, ht.2, hbβ]
   have hsclass : (s : G) ∈ involutionPointClass z := by
     rw [← hb]
-    exact conj_mem_pointClass ht.1 b
+    exact ComponentClassification.AschbacherStrongEmbedding.class_conj_mem ht.1 b
   have hss : (s : G) * s = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (order_two_of_mem_pointClass hz hsclass)
+    mul_self_of_orderOf_eq_two (order_two_of_mem_pointClass hz hsclass)
   refine ⟨s, hsX, ?_, ⟨hsclass, hsα⟩, ?_⟩
   · change (s : G) * u = u * s
     have h' := congrArg (fun x : G => u * x) hsfix

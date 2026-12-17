@@ -44,7 +44,6 @@ import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 import CFSG.Adapters.TauCetiExceptional.BridgeTransport
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -64,14 +63,6 @@ public section
 namespace CFSG.LocalAnalysis.UniqueFourCatalog
 
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
-
-private theorem oddExc_cube_free_4245696 :
-    ∀ p : ℕ, p.Prime → p ≠ 2 → p ∉ ({3} : Finset ℕ) → ¬ p ^ 3 ∣ 4245696 := by
-  refine CFSG.LocalAnalysis.RankThreeUC.not_pow_three_dvd_of_primeFactors (by norm_num)
-    {2, 3, 7, 13} _ (by norm_num [Nat.primeFactors]) ?_
-  intro p hp
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl <;> norm_num
 
 theorem false_of_reeG2
     {G : Type} [Group G] [Finite G] (hS : Standing4 G) {p f : ℕ}

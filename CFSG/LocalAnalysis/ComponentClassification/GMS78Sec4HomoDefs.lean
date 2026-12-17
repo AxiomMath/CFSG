@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,8 +39,8 @@ theorem le_normalizer_V (hE : Sec4Base L T U₁) : U₁ ≤ normalizer (gmsV L T
         _ = a * u * t * u⁻¹ := by rw [hau]
         _ = a * (u * t * u⁻¹ * t⁻¹) * t := by group
     rw [this]
-    exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_left h1)) (mem_sup_right ht)
-  exact fun u hu => mem_normalizer_of_conj_mem (hc u hu)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left h1)) (Subgroup.mem_sup_right ht)
+  exact fun u hu => mem_normalizer_of_conj' (hc u hu)
     (fun v hv => by simpa using hc u⁻¹ (inv_mem hu) v hv)
 
 theorem S₀_le_normalizer_V [Finite G]
@@ -64,7 +65,7 @@ theorem exists_of_not_mem_V (hE : Sec4Homo L T U₁ q) {x : G}
     ∃ u ∈ U₁, ∃ t ∈ T ⊓ centralizer (L : Set G), t ≠ 1 ∧ u ∉ gmsA L T ∧ u * t = x ∧
       ∀ v ∈ U₁, t * v * t⁻¹ = v⁻¹ := by
   obtain ⟨u, hu, t, ht, rfl⟩ := hE.exists_mul_eq hx
-  have huA : u ∉ gmsA L T := fun h1 => hxV (mul_mem (mem_sup_left h1) (mem_sup_right ht))
+  have huA : u ∉ gmsA L T := fun h1 => hxV (mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right ht))
   have ht1 : t ≠ 1 := by
     rintro rfl
     rw [mul_one] at hxx
@@ -134,7 +135,7 @@ theorem elem_le_W [Finite G] (hE : Sec4Homo L T U₁ q)
         ∀ v ∈ U₁, t₀ * v * t₀⁻¹ = v⁻¹) ∧
       E ⊓ gmsV L T ≤ gmsA L T ∧ Nat.card E ≤ 2 * Nat.card (E ⊓ gmsV L T : Subgroup G) := by
   have hE2 : ∀ x ∈ E, x * x = 1 := fun x hx => by rw [← sq]; exact hEel.2 x hx
-  obtain ⟨x, hxE, hxV⟩ := IsConcreteLE.not_le_iff_exists.mp hEV
+  obtain ⟨x, hxE, hxV⟩ := not_le_iff_exists_mem_notMem.mp hEV
   obtain ⟨u, hu, t₀, ht₀, ht₀1, huA, rfl, hinv⟩ :=
     hE.exists_of_not_mem_V (hEW hxE) (hE2 _ hxE) hxV
   refine ⟨⟨u, hu, t₀, ht₀, ht₀1, huA, hxE, hinv⟩, fun v hv => ?_, ?_⟩
@@ -157,7 +158,7 @@ theorem elem_le_W [Finite G] (hE : Sec4Homo L T U₁ q)
     have hmem := mul_mem he₁ he₂
     have hsq : (u₁ * u₂⁻¹) ^ 2 = 1 := by rw [← heq, sq]; exact hE2 _ hmem
     rw [heq] at hmem ⊢
-    exact mem_inf.mpr ⟨hmem, mem_sup_left (hE.omega _ (mul_mem hu₁ (inv_mem hu₂)) hsq)⟩
+    exact mem_inf.mpr ⟨hmem, Subgroup.mem_sup_left (hE.omega _ (mul_mem hu₁ (inv_mem hu₂)) hsq)⟩
 
 theorem card_le_commutator [Finite G]
     (hE : Sec4Homo L T U₁ q) (h : Sec3 G L T) (hF : Foundation) (hX : Sec3.Facts L T q)
@@ -167,7 +168,7 @@ theorem card_le_commutator [Finite G]
   have hT₀ := h.isElemAbelian_T₀ hF
   obtain ⟨hVcard, hVel, -, -, -⟩ := hX.vFacts h hF
   have hxN : u * t₀ ∈ normalizer (gmsV L T : Set G) :=
-    mul_mem (hE.le_normalizer_V hu) (le_normalizer (mem_sup_right ht₀))
+    mul_mem (hE.le_normalizer_V hu) (le_normalizer (Subgroup.mem_sup_right ht₀))
   have h1 := card_le_card_inf_centralizer_mul hVel.1 hxN
   have h2 : Nat.card (gmsV L T ⊓ centralizer ({u * t₀} : Set G) : Subgroup G) ≤ q := by
     rw [← (hX.sylow h).1]

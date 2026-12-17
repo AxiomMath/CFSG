@@ -26,7 +26,7 @@ theorem gT5 : r₃T = unpack 42 6 (GT 5) ∧ Cn (GT 5) := by
 
 theorem conj_unpack {g x : ℕ} (hg : Cn g) (hx : Cn x) :
     conjTab 42 (unpack 42 6 g) (unpack 42 6 g) (unpack 42 6 x) = unpack 42 6 (cjK g x) := by
-  rw [conjTab, comp_unpack' hg hx, comp_unpack' (CFSG.KC.BfsPin.canonK_pcomp hg hx) hg]
+  rw [conjTab, CFSG.KD.LQT.HO.comp_unp hg hx, CFSG.KD.LQT.HO.comp_unp (CFSG.KC.BfsPin.canonK_pcomp hg hx) hg]
   rfl
 
 theorem liftNormOK_k : liftNormOK = true := by
@@ -38,10 +38,10 @@ theorem liftNormOK_k : liftNormOK = true := by
     intro k hk
     rw [List.mem_range] at hk
     obtain ⟨hc, e⟩ := tgK_eq gensG k
-    obtain ⟨h2, h3⟩ := andB_iff.1 (allN' ch22212n_k k hk)
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 (CFSG.KS.allN_spec ch22212n_k k hk)
     rw [Bool.and_eq_true, e, gT4.1, gT5.1, conj_unpack gT4.2 hc, conj_unpack gT5.2 hc]
     exact ⟨found_of h2, found_of h3⟩
-  · rw [gT4.1, gT5.1, comp_unpack' gT4.2 gT5.2, comp_unpack' gT5.2 gT4.2,
+  · rw [gT4.1, gT5.1, CFSG.KD.LQT.HO.comp_unp gT4.2 gT5.2, CFSG.KD.LQT.HO.comp_unp gT5.2 gT4.2,
       Nat.eq_of_beq_eq_true ch22212n_c]
     exact beq_self_eq_true _
 

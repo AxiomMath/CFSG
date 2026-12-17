@@ -1,23 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M12Std.Yosh
 
 open Subgroup
-
-theorem factorization_two_pow_mul_odd {k m : ℕ} (hm : Odd m) :
-    (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by
-      intro h
-      have := (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hm0).mp h
-      have h2 : 2 ∣ m := h
-      exact absurd (even_iff_two_dvd.2 h2) (Nat.not_even_iff_odd.2 hm)), add_zero]
 
 theorem no_order_eight_of_sylow {C : Type*} [Group C] [Finite C] {k m : ℕ} (hm : Odd m)
     (hC : Nat.card C = 2 ^ k * m) (P Q : Subgroup C) (hP : ∀ y ∈ P, y ^ 4 = 1)

@@ -32,7 +32,7 @@ theorem typeLayer_entrywise_excW (hD : LieSOutTypeW T tm tf tN) {τ : Tag} {t : 
     (hs : IsSimpleGroup ↥(adjointGroup τ (fixSubfield σ)))
     (hZ : Subgroup.center ↥(adjointGroup τ (fixSubfield σ)) = ⊥) :
     TypeLayer T (entrywiseAdjointAut τ σ) False :=
-  typeLayer_entrywise σ hs (exists_noncomm_of_center_bot hZ) fun h =>
+  typeLayer_entrywise σ hs (exists_ne_comm_of_center_eq_bot hZ) fun h =>
     ht (hD.det h hX).1
 
 theorem typeLayer_entrywise_G2W (hD : LieSOutTypeW T tm tf tN) {K : Type} [Field K] [Finite K]

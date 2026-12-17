@@ -22,14 +22,12 @@ open scoped Matrix commutatorElement
 
 set_option linter.unusedSectionVars false
 
-theorem e6_perm_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm := by decide
-
 
 theorem tw_E6_hv {w : WeylGroup TwistTag.E6.tag}
     {M : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ}
     (hw : ∀ x, w • x = M *ᵥ permLattice TwistTag.E6.perm x) :
     ∀ x, w • permLattice TwistTag.E6.perm x = M *ᵥ x :=
-  tw_hv_of_hw (by rw [e6_perm_symm]; exact hw)
+  tw_hv_of_hw (by rw [LieType.Chevalley.E6_perm_symm_eq]; exact hw)
 
 section Moves
 
@@ -70,10 +68,6 @@ theorem e6One_moves (D : LangDatum TwistTag.E6.tag L) {Fr : L →+* L} {q : ℕ}
     (N := 2) (by norm_num) twE6One_pow S₀ hS₀ e6OneA_comm e6OneB_comm e6OneC_comm
     e6OneD_comm e6One_mat (tw_not_dvd_sign_pow (s := -1) (k := 1) Fact.out hp2 he (Or.inl ⟨rfl, ⟨1, by norm_num⟩⟩))
 
-theorem e6Two_hv : ∀ x, ((coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord) • x =
-    toMat TwistTag.E6.tag.rank twE6TwoMat *ᵥ permLattice TwistTag.E6.perm x := fun x => by
-  rw [wordProd_smul_eq_wordMat_mulVec, twE6Two_wordMat, toMat_lmul, permLattice_E6_eq,
-    Matrix.mulVec_mulVec]
 @[expose] def e6TwoA : List (Fin TwistTag.E6.tag.rank) := [3, 4, 2, 3, 0, 2, 1, 3, 4, 5, 4, 3, 2, 1, 3, 4, 2, 3, 0, 2, 1, 3, 0, 2, 0]
 @[expose] def e6TwoB : List (Fin TwistTag.E6.tag.rank) := [4, 5, 3, 4, 2, 3, 0, 2, 1, 3, 4, 5, 3, 4, 2, 3, 2]
 @[expose] def e6TwoC : List (Fin TwistTag.E6.tag.rank) := [3, 4, 2, 3, 0, 2, 1, 3, 4, 5, 4, 2, 3, 0, 2, 1, 3, 4, 2, 3, 0, 2, 1, 0]

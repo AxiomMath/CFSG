@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFFModelDefs
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFWreath
 import CFSG.LocalAnalysis.StandardType.GGFFSLClassesK
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 

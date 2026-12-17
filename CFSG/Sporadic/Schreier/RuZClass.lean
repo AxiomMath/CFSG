@@ -15,7 +15,7 @@ theorem ruTS_spec
     {j : ℕ} (hj : j < 593775) :
     PointList 4060 ruTreeSets[j]! ∧ ∃ g ∈ ruP, ruTS j = g • ruFixSet := by
   have h := translates_spec (H := ruP) rep_ruTreeGens ruTreeGens_mem (pointList_fixedList ruZA)
-    ruTree_check.2.2.2.1 j (by rw [ruTree_check.2.1]; exact hj)
+    Certificates.certificate2259.2.2.2.1 j (by rw [Certificates.certificate2259.2.1]; exact hj)
   rw [finSet_fixedList rep_ruZ] at h
   exact h
 
@@ -23,7 +23,7 @@ theorem ruTS_inj
     {j k : ℕ} (hj : j < 593775) (hk : k < 593775) (h : ruTS j = ruTS k) :
     j = k := by
   have hl := (ruTS_spec hj).1.eq_of_finSet_eq (ruTS_spec hk).1 h
-  have hs := ruTree_check.2.1
+  have hs := Certificates.certificate2259.2.1
   rw [getElem!_pos ruTreeSets j (by omega), getElem!_pos ruTreeSets k (by omega),
     ← Array.getElem_toList, ← Array.getElem_toList] at hl
   exact (ruTreeSets_nodup.getElem_inj_iff).1 hl

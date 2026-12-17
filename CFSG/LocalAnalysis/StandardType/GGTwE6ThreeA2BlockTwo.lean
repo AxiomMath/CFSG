@@ -199,8 +199,8 @@ theorem a2BlockTwoInput_holds : A2BlockTwoInput := by
         have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
         rcases hi with rfl | rfl | rfl
         · simp only [h0, rootChar_zero, Pi.one_apply]
-        · simp only [h1, rootChar_neg' (b := TableBExc.E6Three.zetaVec ζ hζ v) (x := σ 0 1), hα', inv_one, Pi.one_apply]
-        · simp only [h2, rootChar_neg' (b := TableBExc.E6Three.zetaVec ζ hζ v) (x := σ 0 1 + σ 1 2), rootChar_add, hα', hβ', one_mul, inv_one, Pi.one_apply]
+        · simp only [h1, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg (b := TableBExc.E6Three.zetaVec ζ hζ v) (v := σ 0 1), hα', inv_one, Pi.one_apply]
+        · simp only [h2, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg (b := TableBExc.E6Three.zetaVec ζ hζ v) (v := σ 0 1 + σ 1 2), rootChar_add, hα', hβ', one_mul, inv_one, Pi.one_apply]
       obtain ⟨A, rfl⟩ := (rootSpan_a2Roots_eq_range hfr) ▸ hyQ
       have hconj := hfr.torus (TableBExc.E6Three.zetaVec ζ hζ v) A
       rw [hdd] at hconj
@@ -313,7 +313,7 @@ theorem a2BlockTwoInput_holds : A2BlockTwoInput := by
     refine ⟨s * y, ?_, ?_⟩
     · rw [TwistedDiag.mem_thetaFixed]
       refine ⟨?_, ?_⟩
-      · exact mul_mem (torusGroup_le_adjointGroup hsT) ((rootSpan_le_adjointGroup Ω _) hyQ)
+      · exact mul_mem (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT) ((rootSpan_le_adjointGroup Ω _) hyQ)
       · rw [map_mul]
         have h1 : TwistedDiag.theta Fr s = s * u⁻¹ := by
           have h2 := hs

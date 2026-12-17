@@ -8,6 +8,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructureTorus
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -1192,7 +1195,7 @@ theorem commutator_le_of_stabilizes_rootGroup
         glAut_mem_unitary J hJ hK hfix σ x.2⟩ : J.unitarySubgroup))
     ?_ ?_ ?_ ?_
   · intro s t
-    have : IsCyclic (K ≃+* K) := CFSG.GH74.GLS.IVK.ringAut_isCyclic K
+    have : IsCyclic (K ≃+* K) := CFSG.isCyclic_ringEquiv K
     exact IsCyclic.commGroup.mul_comm s t
   · intro σ x
     exact psuField_conj_psuConj J hJ hK hfix σ x

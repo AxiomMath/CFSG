@@ -54,15 +54,6 @@ theorem kDiag_of_omega8m_case
   · exact kDiag_of_isSzL2Product hprod θ hodd S hSθ P hP hSP x hx
   · exact kDiag_of_isSU3CentralSquare hSq θ hodd S hSθ P hP hSP x hx
 
-theorem kDiag_of_omega8m
-    (hΩ : ∀ {n : ℕ} {X : Type} [Group X] [Finite X], IsOmega8m X n →
-      ∀ (θ : MulAut X), Odd (orderOf θ) →
-      ∀ S : Sylow 2 X, (∀ x ∈ (S : Subgroup X), θ x ∈ (S : Subgroup X)) →
-      ∀ (P : Subgroup X), IsParabolicTwo X P →
-        (S : Subgroup X) ≤ Subgroup.normalizer (P : Set X) → ∀ x ∈ P, θ x ∈ P) :
-    KDiag :=
-  kDiag_of_omega8m_case hΩ
-
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 
 end

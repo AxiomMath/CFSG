@@ -113,10 +113,6 @@ theorem mem_T0_iff (g : Equiv.Perm (Fin 42)) : g ∈ T0 ↔ code g ∈ t0L := by
   obtain ⟨g', hg', e⟩ := exists_of_mem_t0L h
   rwa [← code_injective e]
 
-theorem card_T0' : Nat.card T0 = 64 := by
-  rw [card_eq_length certParts.nodup mem_T0_iff fun c hc => (exists_of_mem_t0L hc).imp
-    fun g h => h.2, certParts.len]
-
 theorem inZB_iff (y : Equiv.Perm (Fin 42)) :
     inZB t0L (code y) = true ↔ y ∈ T0 ∧ ∀ t ∈ T0, y * t = t * y := by
   rw [inZB, Bool.and_eq_true, memB_iff, ← mem_T0_iff, List.all_eq_true, comm_T0_iff]
@@ -129,23 +125,11 @@ theorem pcube_code {t : Equiv.Perm (Fin 42)} (ht : t ∈ T0) : pcube (code t) = 
   rw [eq_inv_iff_mul_eq_one, ← h4]
   group
 
-theorem r₂_mul_self' : r₂ * r₂ = 1 := by
-  have h := certParts.r2
-  rwa [← code_r₂, psq_code, isId_iff] at h
-
-theorem r₃_mul_self' : r₃ * r₃ = 1 := by
-  have h := certParts.r3
-  rwa [← code_r₃, psq_code, isId_iff] at h
-
-theorem r₄_mul_self' : r₄ * r₄ = 1 := by
-  have h := certParts.r4
-  rwa [← code_r₄, psq_code, isId_iff] at h
-
 theorem r₃_mul_r₂ : r₃ * r₂ = r₄ := by
-  have h := r₄_mul_self'
+  have h := GrSLit.L34Facts.r₄_mul_self
   rw [show r₄ = r₂ * r₃ from rfl] at h ⊢
-  have e2 := r₂_mul_self'
-  have e3 := r₃_mul_self'
+  have e2 := GrSLit.L34Facts.r₂_mul_self
+  have e3 := GrSLit.L34Facts.r₃_mul_self
   calc r₃ * r₂ = r₂ * r₂ * (r₃ * r₂) * (r₃ * r₃) := by rw [e2, e3]; group
     _ = r₂ * (r₂ * r₃ * (r₂ * r₃)) * r₃ := by group
     _ = r₂ * r₃ := by rw [h]; group
@@ -159,7 +143,7 @@ theorem r₃_conj_mem {t : Equiv.Perm (Fin 42)} (ht : t ∈ T0) : r₃ * t * r�
   exact (certParts.norm _ (code_mem_t0L ht)).2
 
 theorem mul_mem_vSet_r₂ {v : Equiv.Perm (Fin 42)} (hv : v ∈ vSet) : r₂ * v ∈ vSet := by
-  have e2 := r₂_mul_self'
+  have e2 := GrSLit.L34Facts.r₂_mul_self
   rcases hv with rfl | rfl | rfl | rfl
   · exact Or.inr (Or.inl (mul_one _))
   · exact Or.inl e2
@@ -168,7 +152,7 @@ theorem mul_mem_vSet_r₂ {v : Equiv.Perm (Fin 42)} (hv : v ∈ vSet) : r₂ * v
     rw [show r₄ = r₂ * r₃ from rfl, ← mul_assoc, e2, one_mul]
 
 theorem mul_mem_vSet_r₃ {v : Equiv.Perm (Fin 42)} (hv : v ∈ vSet) : r₃ * v ∈ vSet := by
-  have e3 := r₃_mul_self'
+  have e3 := GrSLit.L34Facts.r₃_mul_self
   rcases hv with rfl | rfl | rfl | rfl
   · exact Or.inr (Or.inr (Or.inl (mul_one _)))
   · exact Or.inr (Or.inr (Or.inr r₃_mul_r₂))
@@ -190,12 +174,12 @@ theorem mem_TR_iff (x : Equiv.Perm (Fin 42)) : x ∈ TR ↔ ∃ t ∈ T0, ∃ v 
         · refine ⟨r₂ * t * r₂, r₂_conj_mem ht, r₂ * v, mul_mem_vSet_r₂ hv, ?_⟩
           rw [smul_eq_mul]
           calc r₂ * (t * v) = r₂ * t * 1 * v := by group
-            _ = r₂ * t * (r₂ * r₂) * v := by rw [r₂_mul_self']
+            _ = r₂ * t * (r₂ * r₂) * v := by rw [GrSLit.L34Facts.r₂_mul_self]
             _ = r₂ * t * r₂ * (r₂ * v) := by group
         · refine ⟨r₃ * t * r₃, r₃_conj_mem ht, r₃ * v, mul_mem_vSet_r₃ hv, ?_⟩
           rw [smul_eq_mul]
           calc r₃ * (t * v) = r₃ * t * 1 * v := by group
-            _ = r₃ * t * (r₃ * r₃) * v := by rw [r₃_mul_self']
+            _ = r₃ * t * (r₃ * r₃) * v := by rw [GrSLit.L34Facts.r₃_mul_self]
             _ = r₃ * t * r₃ * (r₃ * v) := by group
   · rintro ⟨t, ht, v, hv, rfl⟩
     exact TR.mul_mem (T0_le_TR ht) (vSet_subset_TR hv)

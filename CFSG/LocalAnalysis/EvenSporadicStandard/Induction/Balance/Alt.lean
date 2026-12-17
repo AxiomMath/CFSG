@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocalBetween
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingModel
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -13,53 +15,6 @@ namespace CFSG.EvenSporadicStandard.Induction.Balance
 open Subgroup CFSG.EvenSporadicStandard.Solomon78 CFSG.Blueprint.NativeSporadic
   CFSG.ComponentClassification.CatalogueBAlternating
 open scoped Classical
-
-theorem normalizer_zpowers_eq_centralizer {H : Type*} [Group H] {v : H} (hv : orderOf v = 2) :
-    normalizer (zpowers v : Set H) = centralizer ({v} : Set H) := by
-  ext g
-  rw [mem_normalizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : g * v * g⁻¹ ∈ zpowers v := (h v).1 (mem_zpowers v)
-    have hcard : Nat.card (zpowers v) = 2 := by rw [Nat.card_zpowers, hv]
-    have hv1 : v ≠ 1 := by
-      intro h1
-      rw [h1, orderOf_one] at hv
-      exact absurd hv (by norm_num)
-    have ha : (⟨g * v * g⁻¹, h1⟩ : zpowers v) ≠ 1 := by
-      intro h
-      apply hv1
-      have := congrArg Subtype.val h
-      simp only [OneMemClass.coe_one] at this
-      simpa using this
-    have hb : (⟨v, mem_zpowers v⟩ : zpowers v) ≠ 1 := by
-      intro h
-      exact hv1 (congrArg Subtype.val h)
-    have := congrArg Subtype.val (eq_of_card_two hcard ha hb)
-    simp only at this
-    calc g * v = (g * v * g⁻¹) * g := by group
-      _ = v * g := by rw [this]
-  · intro h x
-    have hc : ∀ y ∈ zpowers v, g * y * g⁻¹ = y := by
-      intro y hy
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-      have : Commute g v := h
-      exact (this.zpow_right k).mul_inv_cancel
-    have hc' : ∀ y ∈ zpowers v, g⁻¹ * y * g = y := by
-      intro y hy
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-      have : Commute g⁻¹ v := Commute.inv_left (show Commute g v from h)
-      simpa using (this.zpow_right k).mul_inv_cancel
-    constructor
-    · intro hx
-      rw [hc x hx]
-      exact hx
-    · intro hx
-      have := hc' _ hx
-      have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-      rw [e] at this
-      rw [← this] at hx
-      exact hx
 
 theorem exists_alternating_of_component {H : Type} [Group H] [Finite H] {N : Subgroup H}
     (hN : FStarSimple N) {n : ℕ} (hn : n = 5 ∨ 7 ≤ n) (θ : ↥N ≃* alternatingGroup (Fin n))
@@ -90,7 +45,7 @@ theorem exists_alternating_of_component {H : Type} [Group H] [Finite H] {N : Sub
   let Ψ : ↥C ≃* ↥(normalizer ((S.map e.toMonoidHom : Subgroup K) : Set K)) :=
     (MulEquiv.subgroupCongr hnorm.symm).trans (normalizerEquiv e S)
   have hP : CFSG.IsPComponent 2 (M.subgroupOf C) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hM.2
+    GH74.E2.isPComponent_two_of_component hM.2
   have hP' := pComponent_map_equiv 2 Ψ _ hP
   obtain ⟨hdeg, hmap, -⟩ := between_normalizer_pComponent K hK 2 (S.map e.toMonoidHom) hS _ hP'
   let ρ : H →* Equiv.Perm (Fin n) := K.subtype.comp e.toMonoidHom

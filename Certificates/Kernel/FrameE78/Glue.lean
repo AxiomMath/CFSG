@@ -4,6 +4,7 @@ public import Certificates.Kernel.FrameE78.Checks
 public import CFSG.Certificates.Kernel.FrameE78.Glue
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -21,10 +22,10 @@ theorem cm7_symm : (Cm 7 C7).IsSymm :=
 theorem cm8_symm : (Cm 8 C8).IsSymm :=
   Matrix.IsSymm.ext fun i j => congrArg (fun z : ℕ => (z : ZMod 3)) (sym8 i i.isLt j j.isLt)
 
-private theorem tr_of {x : ℕ} {N : ℕ} {r : Bool}
+public theorem tr_of {x : ℕ} {N : ℕ} {r : Bool}
     (h : Bool.rec (motive := fun _ => Bool) false r (Nat.blt x N) = true) : x < N ∧ r = true := by
   rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at h
-  exact ⟨bltT.1 h.1, h.2⟩
+  exact ⟨blt_eq_true.1 h.1, h.2⟩
 
 theorem frame7_facts :
     (∀ r t, ConjDer (sS (Cm 7 C7)) r → ConjDer (sS (Cm 7 C7)) t →

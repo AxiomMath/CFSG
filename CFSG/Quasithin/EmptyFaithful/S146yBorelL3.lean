@@ -49,7 +49,7 @@ theorem core_projectiveSL_three (hK : 4 ≤ Nat.card K) :
     rw [map_mul, map_mul, map_inv, ← hcomm]
     group
   have h3 : h * u * h⁻¹ = u :=
-    proj_injOn_unitriangular 3 (conj_mem_unitriangular hhup hu) hu h2
+    proj_injOn_unitriangular 3 (H13.conj_mem_unitriangular_ch615 hhup hu) hu h2
   have h4 : h * u = u * h := by
     calc h * u = h * u * h⁻¹ * h := by group
       _ = u * h := by rw [h3]

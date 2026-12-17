@@ -127,7 +127,7 @@ theorem exists_comm_mem_inf_of_not_mem_Fhat (h34 : Stroth34Statement) {hc : Ctx 
       f * u * f⁻¹ ∈ conjSubgroup h (LB M Q B) := fun f hf u hu => by
     have := conj_mem_conjSubgroup f hu
     rwa [(pCoreIn_conj_LB_eq h34 hs hh hf).2] at this
-  have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) := le_normalizer_pCoreIn _
+  have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) := PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _
   obtain ⟨hN, hrel⟩ := normalizer_inf_le_Fhat_and_relIndex h34 cfg hq hline
   obtain ⟨w, hwX, hw, -⟩ := exists_cover_of_line h34 hs hh hne hline
   refine key_surj (A := LB M Q B ⊓ Fhat M Q B h) (A' := conjSubgroup h (LB M Q B) ⊓ Fhat M Q B h)
@@ -182,7 +182,7 @@ theorem exists_comm_mem_inf_of_not_mem_Fhat (h34 : Stroth34Statement) {hc : Ctx 
       intro e
       apply hyF
       apply hN y hyL
-      have := conjSubgroup_eq_self_iff.mp e
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e
       have h2 := Subgroup.inv_mem _ this
       simpa using h2
     have hε : y⁻¹ ∈ Xhat M Q B h := (Xhat M Q B h).inv_mem (hLX hyL)
@@ -193,12 +193,12 @@ theorem exists_comm_mem_inf_of_not_mem_Fhat (h34 : Stroth34Statement) {hc : Ctx 
     exact hx'
   ·
     have hwF : conjSubgroup w (Fhat M Q B h) = Fhat M Q B h :=
-      conjSubgroup_eq_self_iff.mpr (hFn hwX)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hFn hwX)
     have : conjSubgroup w (LB M Q B ⊓ Fhat M Q B h) =
         conjSubgroup h (LB M Q B) ⊓ Fhat M Q B h := by
       rw [conjSubgroup_inf, hw, hwF]
     rw [← this]
-    exact card_conjSubgroup w _
+    exact natCard_conjSubgroup w _
 
 theorem step93L2AltXH_of_line (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (h311bComm : Stroth311bCommStatement) (h312b : Stroth312bStatement)
@@ -220,7 +220,7 @@ theorem step93L2AltXH_of_line (h34 : Stroth34Statement) (h311a : Stroth311aState
   by_cases hNF : LB M Q B ⊓ hc.CN t ≤ Fhat M Q B h
   · exact Or.inl hNF
   right
-  obtain ⟨y₀, hy₀, hy₀F⟩ := IsConcreteLE.not_le_iff_exists.mp hNF
+  obtain ⟨y₀, hy₀, hy₀F⟩ := not_le_iff_exists_mem_notMem.mp hNF
   set S : Subgroup G :=
     LB M Q B ⊓ conjSubgroup h (LB M Q B) ⊔ (LB M Q B ⊓ hc.CN t) with hSdef
   have hHS : LB M Q B ⊓ conjSubgroup h (LB M Q B) ≤ S := le_sup_left

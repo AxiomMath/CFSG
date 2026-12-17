@@ -12,6 +12,7 @@ public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.SmallOddCore.HSAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -64,6 +65,6 @@ theorem sqt_sporadic_perfect_cover_outer_J4_alternative
   have : Finite (MulAut J) := Finite.of_injective _ (DFunLike.coe_injective (F := MulAut J))
   have hle : Nat.card (Outer J) ≤ 4 :=
     (card_outer_le_of_perfect J e).trans (card_outer_sqtkSporadic_le_four hs hJ4)
-  exact Or.inr ⟨isMulCommutative_of_card_le_four hle, hle, outer_large_prime_of_card_le_four hle⟩
+  exact Or.inr ⟨commutative_of_card_le_four hle, hle, outer_large_prime_of_card_le_four hle⟩
 
 end CFSG.Quasithin.H13.NQCat

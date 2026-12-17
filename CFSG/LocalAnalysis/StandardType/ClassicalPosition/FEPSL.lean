@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.ReducedAlgebra
 public import CFSG.RankThree.PartOne.CTP.PhanBridge
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -14,6 +13,7 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartOne.S12.Hyp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -952,7 +952,7 @@ lemma fePSL_blockKAction_commutator_det_one
   have h2 : (ψ u : K) = 1 := by rw [h1]; rfl
   simpa [φ, ψ] using h2
 
-private lemma fePSL_blockKAction_blockK_pos
+public lemma fePSL_blockKAction_blockK_pos
     (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
     (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
@@ -985,32 +985,6 @@ private lemma fePSL_blockKAction_blockK_pos
     Submodule.nontrivial_iff_ne_bot.mpr hne
   exact (Module.finrank_pos_iff_of_free (R := K)
     (M := LinearMap.range (Matrix.mulVecLin e))).mpr inferInstance
-
-private lemma fePSL_blockKAction_det_one_range
-    (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (K : Type) [Field K] [Finite K] [Algebra (GaloisField 2 f) K]
-    [Module K (LinearMap.range (Matrix.mulVecLin e))]
-    [IsScalarTower (GaloisField 2 f) K (LinearMap.range (Matrix.mulVecLin e))]
-    (π : Algebra.adjoin (GaloisField 2 f) (Units.val '' S) →ₐ[GaloisField 2 f] K)
-    (hcomp : ∀ (a : Algebra.adjoin (GaloisField 2 f) (Units.val '' S))
-      (w : LinearMap.range (Matrix.mulVecLin e)),
-      ((π a • w : LinearMap.range (Matrix.mulVecLin e)) : Fin (m + 1) → GaloisField 2 f) =
-        Matrix.mulVec (a : Matrix (Fin (m + 1)) (Fin (m + 1))
-          (GaloisField 2 f)) (w : Fin (m + 1) → GaloisField 2 f))
-    (actK : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e →*
-      Module.End K (LinearMap.range (Matrix.mulVecLin e)))
-    (hact : ∀ (u : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e)
-      (w : LinearMap.range (Matrix.mulVecLin e)),
-      (actK u w : Fin (m + 1) → GaloisField 2 f) =
-        Matrix.mulVec ((u : Matrix.SpecialLinearGroup (Fin (m + 1))
-          (GaloisField 2 f)) : Matrix (Fin (m + 1)) (Fin (m + 1))
-          (GaloisField 2 f)) w) :
-    ∀ g : LinearMap.range (Matrix.mulVecLin e) →ₗ[K] LinearMap.range (Matrix.mulVecLin e),
-      LinearMap.det g = 1 → g ∈ Set.range actK := by
-  exact fePSL_blockKAction_det_one_mem m f S hS he K π hcomp actK hact
 
 private lemma fePSL_blockKAction_commutator_iso_group
     (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
@@ -1097,7 +1071,7 @@ private lemma fePSL_blockKAction_commutator_iso_group
       simpa only [SLsub, MonoidHom.mem_ker,
         MonoidHom.comp_apply, Units.coeHom_apply] using hu
     obtain ⟨v, hv⟩ :=
-      fePSL_blockKAction_det_one_range m f S hS he K π hcomp actK hact
+      fePSL_blockKAction_det_one_mem m f S hS he K π hcomp actK hact
         (u : Module.End K W) hdet
     refine MonoidHom.mem_range.mpr ⟨v, ?_⟩
     apply Units.ext
@@ -1206,7 +1180,7 @@ private lemma fePSL_blockKAction_commutator_iso
     fePSL_blockKAction_commutator_iso_basis m f S hS he K π hcomp hK4 actK hact hinj
   exact ⟨Module.finrank K (LinearMap.range (Matrix.mulVecLin e)), h1, iso⟩
 
-private lemma fePSL_blockGroup_commutator_slK
+public lemma fePSL_blockGroup_commutator_slK
     (m f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (_hodd : ∀ s ∈ S, Odd (orderOf s))
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
@@ -1290,11 +1264,6 @@ private lemma fePSL_blockFactorField
   exact fePSL_blockFactor_coordinate m f hf S hS hodd he hdeg K π hπsurj hπker hπdeg
     n D d θ hd hθinj hθrange
 
-private lemma fePSL_blockFactor_fieldIso
-    {D K : Type} [Field D] [Finite D] [Field K] [Finite K]
-    (h : Nat.card D = Nat.card K) : Nonempty (D ≃+* K) :=
-  CFSG.RankThree.PartOne.CTP.nonempty_ringEquiv_of_natCard_eq h
-
 private lemma fePSL_blockFactor_transport
     {D K : Type} [Field D] [Field K] {m' : ℕ} (σ : D ≃+* K)
     {G : Type} [Group G] (hiso : Nonempty (G ≃* Matrix.SpecialLinearGroup (Fin m') D)) :
@@ -1302,32 +1271,7 @@ private lemma fePSL_blockFactor_transport
   hiso.map fun e =>
     e.trans (CFSG.GorensteinWalter.FieldTransport.specialLinearGroupMulEquiv σ)
 
-private lemma fePSL_blockGroup_commutator_sl
-    (m f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hdeg : 2 ≤ blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (K : Type) [Field K] [Finite K] [Algebra (GaloisField 2 f) K]
-    (π : Algebra.adjoin (GaloisField 2 f) (Units.val '' S) →ₐ[GaloisField 2 f] K)
-    (hπsurj : Function.Surjective π)
-    (hπker : ∀ a, π a = 0 ↔ (a : Matrix (Fin (m + 1)) (Fin (m + 1))
-      (GaloisField 2 f)) * e = 0)
-    (hπdeg : Module.finrank (GaloisField 2 f) K =
-      blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e) :
-    ∃ m' : ℕ, 1 ≤ m' ∧ Nonempty
-      ((⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-        glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆ :
-        Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) ≃*
-      Matrix.SpecialLinearGroup (Fin m') K) := by
-  obtain ⟨m', D, hDfield, hDfin, hm'1, hDcard, hiso⟩ :=
-    fePSL_blockFactorField m f hf S hS hodd he hdeg K π hπsurj hπker hπdeg
-  let : Field D := hDfield
-  let : Finite D := hDfin
-  obtain ⟨σ⟩ := fePSL_blockFactor_fieldIso hDcard
-  exact ⟨m', hm'1, fePSL_blockFactor_transport σ hiso⟩
-
-private lemma fePSL_blockGroup_rank_two
+public lemma fePSL_blockGroup_rank_two
     (m f : ℕ) {S : Set (GL (Fin (m + 1)) (GaloisField 2 f))}
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
     {J' : Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))}
@@ -1379,10 +1323,10 @@ private lemma fePSL_blockGroup_commutator_iso_blockField
         Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) ≃*
       Matrix.SpecialLinearGroup (Fin m') K) := by
   obtain ⟨m', _hm'1, hiso⟩ :=
-    fePSL_blockGroup_commutator_sl m f hf S hS hodd he hdeg K π hπsurj hπker hπdeg
+    fePSL_blockGroup_commutator_slK m f hf S hS hodd he hdeg K π hπsurj hπker hπdeg
   exact ⟨m', fePSL_blockGroup_rank_two (m := m) (f := f) (S := S) hJe hiso, hiso⟩
 
-private lemma fePSL_blockGroup_commutator_iso
+public lemma fePSL_blockGroup_commutator_iso
     (m f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
@@ -1411,28 +1355,9 @@ private lemma fePSL_blockGroup_commutator_iso
     fePSL_blockGroup_commutator_iso_blockField m f hf S hS hodd he hdeg hJe K₀
       π hπsurj hπker hπdeg
   have hcard : Nat.card K₀ = Nat.card K := by rw [hK₀card, hKcard]
-  obtain ⟨σ⟩ := CFSG.RankThree.PartOne.CTP.nonempty_ringEquiv_of_natCard_eq hcard
+  obtain ⟨σ⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq hcard
   exact ⟨m', hm'2, ⟨φ.trans
     (CFSG.GorensteinWalter.FieldTransport.specialLinearGroupMulEquiv σ)⟩⟩
-
-lemma fePSL_dualPair_blockGroup_iso
-    (m f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hdeg : 2 ≤ blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    {J' : Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))}
-    (hJe : IsComponentOf J' ⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-      glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆)
-    (K : Type) [Field K] [Finite K]
-    (hKcard : Nat.card K = 2 ^ (f * blockDegree
-      (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)) :
-    ∃ m' : ℕ, 2 ≤ m' ∧ Nonempty
-      ((⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-        glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆ :
-        Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) ≃*
-      Matrix.SpecialLinearGroup (Fin m') K) :=
-  fePSL_blockGroup_commutator_iso m f hf S hS hodd he hdeg hJe K hKcard
 
 lemma fePSL_component_eq
     (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
@@ -1597,7 +1522,7 @@ theorem ggSixLSevenFieldExtModel_PSL (m f : ℕ) (hf : 1 ≤ f) {X : Type} [Grou
   have hK4 : 4 ≤ Nat.card K :=
     fePSL_blockCard_ge_four f _ hf hdeg hKcard
   obtain ⟨m', hm'2, hiso⟩ :=
-    fePSL_dualPair_blockGroup_iso m f hf S hS hodd he hdeg hJe K hKcard
+    fePSL_blockGroup_commutator_iso m f hf S hS hodd he hdeg hJe K hKcard
   have hJeq := fePSL_component_eq m f S hJe hm'2 hK4 hiso
   have hisoJ : Nonempty (J' ≃* Matrix.SpecialLinearGroup (Fin m') K) :=
     fePSL_component_iso m f S hm'2 hiso hJeq

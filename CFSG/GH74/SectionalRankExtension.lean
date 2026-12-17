@@ -4,6 +4,7 @@ public import CFSG.GH74.SectionalRank
 public import CFSG.Holt.TwoGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitCentralExtension
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -194,8 +195,8 @@ theorem SectionalTwoRankLE.specialLinearGroup (K : Type*) [Field K] [Finite K] (
       have htsone : t = 1 := Subtype.ext (by simpa using h)
       rw [htsone, orderOf_one] at ht
       omega
-    exact Subtype.ext (Subtype.ext ((CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hs2 hs1).trans
-      (CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ ht2 ht1).symm))
+    exact Subtype.ext (Subtype.ext ((SL2_coe_eq_neg_one_of_sq h2 _ hs2 hs1).trans
+      (SL2_coe_eq_neg_one_of_sq h2 _ ht2 ht1).symm))
   rcases CFSG.Holt.isCyclic_or_quaternion_of_atMostOneInvolution hP hPinv with hcyc | ⟨n, hn, ⟨e⟩⟩
   · obtain ⟨g, hg⟩ := isCyclic_iff_exists_zpowers_eq_top.mp hcyc
     refine ⟨{(g : Matrix.SpecialLinearGroup (Fin 2) K)}, by simp, ?_⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ClassicalSeitzStatus
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -87,22 +89,6 @@ theorem exists_fixed_mul_central {Y : Type*} [Group Y]
   refine ⟨x⁻¹ * y.1, y.2, ?_⟩
   have hy' : ε y.1 = y.1 := congrArg Subtype.val hy
   simpa using hy'
-
-theorem commutatorElement_mul_center_left {Y : Type*} [Group Y] {g h z : Y}
-    (hz : z ∈ Subgroup.center Y) : ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hzh : h * z = z * h := Subgroup.mem_center_iff.1 hz h
-  simp only [commutatorElement_def]
-  calc g * z * h * (g * z)⁻¹ * h⁻¹ = g * (z * h) * z⁻¹ * g⁻¹ * h⁻¹ := by group
-    _ = g * (h * z) * z⁻¹ * g⁻¹ * h⁻¹ := by rw [hzh]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem commutatorElement_mul_center_right {Y : Type*} [Group Y] {g h z : Y}
-    (hz : z ∈ Subgroup.center Y) : ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  have hzg : g⁻¹ * z = z * g⁻¹ := Subgroup.mem_center_iff.1 hz g⁻¹
-  simp only [commutatorElement_def]
-  calc g * (h * z) * g⁻¹ * (h * z)⁻¹ = g * h * (z * g⁻¹) * z⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * z) * z⁻¹ * h⁻¹ := by rw [hzg]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
 
 theorem eq_one_of_inv_mul_mem_center {Y : Type*} [Group Y] (hperf : ⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆ = ⊤)
     (α : MulAut Y) (h : ∀ y, y⁻¹ * α y ∈ Subgroup.center Y) : α = 1 := by
@@ -255,7 +241,7 @@ theorem planeGen_of_central_quotient {Y : Type*} [Group Y]
     obtain ⟨m₂, hm₂, hz₂⟩ := hMZ g₂
     have e1 : g₁ = m₁ * (m₁⁻¹ * g₁) := by group
     have e2 : g₂ = m₂ * (m₂⁻¹ * g₂) := by group
-    rw [e1, e2, commutatorElement_mul_center_left hz₁, commutatorElement_mul_center_right hz₂]
+    rw [e1, e2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂]
     exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)
   rw [hperf] at hcomm
   exact top_le_iff.1 hcomm

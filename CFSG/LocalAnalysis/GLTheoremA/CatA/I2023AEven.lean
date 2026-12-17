@@ -138,7 +138,7 @@ theorem starOut_even {q : TauCeti.PrimePower} {B : Subgroup G} {x : G} {L : Subg
     rw [← h1]
     exact ((hSM s hs hsN) (QuotientGroup.mk l)).1 hl
   obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_normalizing_sylow (p := 2) (q := 3) S Ut
-    (isPGroup_of_isElemAbelian hSel) hp3 hSUt (not_three_dvd_card_preimL hU2)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel) hp3 hSUt (not_three_dvd_card_preimL hU2)
   set T : Subgroup G := (P : Subgroup ↥Ut).map Ut.subtype with hT
   have hTU : T ≤ Ut := Subgroup.map_subtype_le _
   have hT2 : IsPGroup 2 T := P.isPGroup.map Ut.subtype

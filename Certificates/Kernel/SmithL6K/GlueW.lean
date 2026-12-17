@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithL6K.GlueG
 public import Certificates.Kernel.SmithL6K.Meet
 public import Certificates.Kernel.SmithL6K.ChecksW
 public import CFSG.Certificates.Kernel.SmithL6KWSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,8 +16,8 @@ open CFSG.SmithL6 CFSG.SmithL6.K CFSG.SmithL6.Kernel
 theorem wt_inj : ∀ i < 1395, ∀ j < 1395, wt i = wt j → i = j := by
   have hn := CFSG.Decide.nodup_of_bitsetNodup_nat wtd_nodup
   intro i hi j hj e
-  rw [wt_eq hi, wt_eq hj, getD_of_lt (by rw [wtd_length]; exact hi),
-    getD_of_lt (by rw [wtd_length]; exact hj)] at e
+  rw [wt_eq hi, wt_eq hj, CFSG.KC.U6Three.getD_lt (by rw [wtd_length]; exact hi),
+    CFSG.KC.U6Three.getD_lt (by rw [wtd_length]; exact hj)] at e
   exact (List.Nodup.getElem_inj_iff hn).mp e
 
 theorem ann_eq {j : Nat} (hj : j < 1395) : setM (annArr[j]!) = annS (setM (wMask j)) := by
@@ -29,12 +31,12 @@ theorem ann_eq {j : Nat} (hj : j < 1395) : setM (annArr[j]!) = annS (setM (wMask
 theorem wtP_eq {i : Nat} (hi : i < 1395) : fldW 20 wtP i = wt i := by
   have e := pinF_get pin_wtP (s := i) (by rw [wtd_length]; exact hi)
   rw [Nat.zero_add] at e
-  rw [e, wt_eq hi, getD_of_lt (by rw [wtd_length]; exact hi)]
+  rw [e, wt_eq hi, CFSG.KC.U6Three.getD_lt (by rw [wtd_length]; exact hi)]
 
 theorem wmP_eq {i : Nat} (hi : i < 1395) : fldW 64 wmP i = wMask i := by
   have e := pinF_get pin_wmP (s := i) (by rw [wmk_length]; exact hi)
   rw [Nat.zero_add] at e
-  rw [e, wMask_eq hi, getD_of_lt (by rw [wmk_length]; exact hi)]
+  rw [e, wMask_eq hi, CFSG.KC.U6Three.getD_lt (by rw [wmk_length]; exact hi)]
 
 theorem close_rows : ∀ s < 6, closeRowK (tcl.getD (gns.getD s 0) []) (fldW 12 tcP (gns.getD s 0))
     (gpP.getD s 0) wtP wmP = true := by

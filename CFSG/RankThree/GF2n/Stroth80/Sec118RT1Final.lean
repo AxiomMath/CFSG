@@ -72,11 +72,11 @@ theorem stroth118_RT1_refutation (G : Type) [Group G] [Finite G]
     ext y
     constructor
     · intro hy
-      obtain ⟨c, hc'⟩ := hvall ⟨y, hy⟩
+      obtain ⟨c, hc'⟩ := hvall ⟨y, by rwa [← Matrix.range_mulVecLin]⟩
       exact Submodule.mem_span_singleton.mpr ⟨c, congrArg Subtype.val hc'⟩
     · intro hy
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-      exact Submodule.smul_mem _ c hv
+      exact Submodule.smul_mem _ c (by rwa [Matrix.range_mulVecLin])
   obtain ⟨b₀, hb00, -, hB, hperp, -⟩ := hc.dictB hD
   obtain ⟨c₁, c₂, hdec⟩ :=
     hc.exists_decomp_of_dictB hD φ hφπ ha2 hsup hW₁ hW₂ ρ e₁ e₂ he₁ he₂ haL hA haX hrange hB

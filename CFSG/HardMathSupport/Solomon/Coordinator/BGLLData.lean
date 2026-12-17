@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514CIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Dict
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,11 +59,11 @@ theorem bgll_data {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K)
   obtain ⟨g0, hg0⟩ := mem_linearAutGroup_iff.1 hxin
   set κ : MulAut (projectiveSL 3 F) := conjAut 3 F H with hκ
   refine ⟨F, hFf, hFfin, e.trans κ.symm, σ, H⁻¹ * g0 * H, hσ, ?_, ?_⟩
-  · rw [congr_trans', congr_self]
+  · rw [congr_trans_apply, mulAut_congr_eq]
     rw [hH]
     change κ⁻¹ * (κ * fieldAut 3 F σ * κ⁻¹) * κ⁻¹⁻¹ = _
     group
-  · rw [congr_trans', congr_self, ← hg0]
+  · rw [congr_trans_apply, mulAut_congr_eq, ← hg0]
     change κ⁻¹ * conjAut 3 F g0 * κ⁻¹⁻¹ = _
     rw [map_mul, map_mul, map_inv, ← hκ]
     simp [inv_inv]

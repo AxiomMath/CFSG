@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrDa
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -236,7 +237,7 @@ theorem exists_split_involution [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : 
     simp [Matrix.map_apply, hσq]
   have hσi : σ i = i := by
     rw [hσq]
-    exact GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hi
+    exact pow_eq_self_of_sq_neg_one hq hi
   have hsymq : (B.map (· ^ (p ^ f)))ᵀ = B.map (· ^ (p ^ f)) := by rw [← Matrix.transpose_map, hBt]
   have hBσ : B.map σ * B = 1 := by
     rw [hσmap, ← hsymq]

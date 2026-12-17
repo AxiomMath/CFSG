@@ -172,3 +172,36 @@ theorem prop4_2_of_cells (hAlt : Cell87 FAlt) (hSpor : Cell87 FSpor) (hMcLy : Ce
   · exact hRee h41a h41b G z k S hctx H₀ H₁ hz p X hsig hyp h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG
+open CFSG.Blueprint
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open scoped commutatorElement
+
+public theorem kn_ree_model {Y : Type} [Group Y] (h : FRee Y) :
+    ∃ f : ℕ, ReeTitsModel Y .twistedG2 3 f := by
+  obtain ⟨f, -, hlie⟩ := h
+  refine ⟨f, ?_⟩
+  rcases hlie with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
+  · exact absurd hh (by decide)
+  · exact absurd hh (by decide)
+  · exact hR
+  · exact absurd hh (by decide)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open CFSG
+open CFSG.Blueprint
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FL4.of_mulEquiv' {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FL4 Y) : FL4 Y' := by
+  obtain ⟨p, f, hp, hf, hp2, hq, hm⟩ := h
+  exact ⟨p, f, hp, hf, hp2, hq, LieModel.of_mulEquiv e hm⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

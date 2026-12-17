@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35WSp4
 public import CFSG.LargeExtraspecial.AS35WL43
 public import CFSG.LieType.Multipliers.U42
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

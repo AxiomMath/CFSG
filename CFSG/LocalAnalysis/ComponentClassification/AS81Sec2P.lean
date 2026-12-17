@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Points
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,30 +24,6 @@ open scoped Pointwise
 namespace Sec2
 
 variable {G : Type} [Group G]
-
-theorem inf_centerIn_ne_bot' [Finite G] {T Q : Subgroup G} (hT : IsPGroup 2 T) (hQT : Q ≤ T)
-    (hTQ : T ≤ normalizer (Q : Set G)) (hQ : Q ≠ ⊥) : Q ⊓ centerIn T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hn : (Q.subgroupOf T).Normal := (normal_subgroupOf_iff_le_normalizer hQT).mpr hTQ
-  have hne : Q.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hQ
-    rw [eq_bot_iff]
-    intro q hq
-    have : (⟨q, hQT hq⟩ : T) ∈ Q.subgroupOf T := hq
-    rw [h, mem_bot] at this
-    exact congrArg Subtype.val this
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  intro hbot
-  apply h
-  rw [eq_bot_iff]
-  rintro t ⟨htQ, htc⟩
-  have hmem : (t : G) ∈ Q ⊓ centerIn T :=
-    ⟨htQ, t.2, mem_centralizer_iff.mpr fun x hx => congrArg Subtype.val
-      (mem_center_iff.mp htc ⟨x, hx⟩)⟩
-  rw [hbot, mem_bot] at hmem
-  exact Subtype.ext hmem
 
 theorem mem_of_mem_sup_of_odd' {Q O : Subgroup G} (hQ : IsPGroup 2 Q) (hO : Odd (Nat.card O))
     (hOQ : O ≤ centralizer (Q : Set G)) {w : G} (hw : w ∈ Q ⊔ O) {k : ℕ} (hk : w ^ 2 ^ k = 1) :
@@ -115,7 +96,7 @@ theorem le_normalizer_of_card_sixteen [Finite G] {A H T : Subgroup G}
   have hφt : φ ⟨t, htA⟩ ∈ projUnip c.k := hφT ▸ mem_map_of_mem φ htT₀
   have hn := mem_normalizer_of_map φ hkerZ hkerodd hH₀
     (hi ▸ projUnip_le_normalizer_projRad i hφt)
-  exact mem_normalizer_of_mem_normalizer_subgroupOf hHA hn
+  exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHA hn
 
 end Sec2
 
@@ -135,15 +116,15 @@ theorem Frame.F_le_normalizer (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQ
     rw [hF.cardE, hF.cardR] at this
     omega
   have hN := Sec2.le_normalizer_of_card_sixteen hF.base.hyp.standard.1 hL hodd hDA
-    (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left) hEA16
+    (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left) hEA16
   intro f hf
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_F hF.F_le hf
-  have haD : a ∈ (E ⊔ F) ⊓ A := ⟨mem_sup_right ha.1, ha.2⟩
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_F hF.F_le hf
+  have haD : a ∈ (E ⊔ F) ⊓ A := ⟨Subgroup.mem_sup_right ha.1, ha.2⟩
   have haR : a ∈ normalizer (R : Set G) := Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r' hr' => (mem_centralizer_iff.mp (hRA hr') a ha.2).symm)
   have haE : a ∈ normalizer (E : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-    exact mem_normalizer_sup (hN haD) haR
+    exact mem_normalizer_sup_of_mem (hN haD) haR
   have hrE : r ∈ normalizer (E : Set G) := le_normalizer (hF.R_le_E hr)
   exact mul_mem haE hrE
 
@@ -159,7 +140,7 @@ theorem Frame.sup_sec2Z (hF : Frame G A A R g E F) : R ⊔ sec2Z A E F = E ⊓ F
 theorem Frame.inf_rightConjugate (hF : Frame G A A R g E F) : R ⊓ rightConjugate R g = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
@@ -199,14 +180,6 @@ namespace Sec2
 variable {G : Type} [Group G]
 
 section Core
-
-theorem sec2P_le (E : Subgroup G) : sec2P E ≤ normalizer (E : Set G) :=
-  ABGTheoremB.pCoreIn_le 2 _
-
-theorem normalizer_le_normalizer_sec2P (E : Subgroup G) :
-    normalizer (E : Set G) ≤ normalizer (sec2P E : Set G) := by
-  have := CFSG.pCore_normal (p := 2) (G := ↥(normalizer (E : Set G)))
-  exact ABGTheoremB.le_normalizer_map_subtype _ _
 
 theorem isPGroup_sec2P (E : Subgroup G) : IsPGroup 2 (sec2P E) :=
   CFSG.pCore_isPGroup.map _

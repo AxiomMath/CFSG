@@ -121,7 +121,7 @@ theorem card_pCoreOf_P1 :
   have hRp : IsPGroup 2 ↥(T ⊓ K) := isSylow_T.2.1.to_le inf_le_left
   have hRK : T ⊓ K ≤ pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (CFSG.Quasithin.F7.le_normalizer_inf (hKB.trans B0_le_normalizer_T) Subgroup.le_normalizer) hRp
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hKB.trans B0_le_normalizer_T) Subgroup.le_normalizer) hRp
   have hRcore : T ⊓ K ≤ pCoreOf 2 P1 := hRK.trans
     (CFSG.Quasithin.F7.pCoreOf_mono_of_le_normalizer hKP hKN)
   have hcoreGe : 32 ≤ Nat.card ↥(pCoreOf 2 P1) :=

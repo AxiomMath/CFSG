@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTQuotRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaUnitaryRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,7 +72,7 @@ theorem spTwoRowEightInput_omegaPlus_of_inputs (hkind : SpTwoOmegaKindEightInput
     (hcls : SpTwoOmegaClassEightInput .omegaPlus) : SpTwoRowEightInput .omegaPlus := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
   subst hn
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hty : Sp2mKindType (nsGlobal e) 4 1 .omegaMinus := hkind G L hset K hK e t ht hKt hroot
   have hglob := nsRowGlobal_of_sp2mKindType_omega hset hK le_rfl e ht hKt (Or.inr rfl) hty
@@ -85,7 +86,7 @@ theorem spTwoRowEightInput_omegaMinus_of_inputs (hkind : SpTwoOmegaKindEightInpu
     (hcls : SpTwoOmegaClassEightInput .omegaMinus) : SpTwoRowEightInput .omegaMinus := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
   subst hn
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hty : Sp2mKindType (nsGlobal e) 4 1 .omegaPlus := hkind G L hset K hK e t ht hKt hroot
   have hglob := nsRowGlobal_of_sp2mKindType_omega hset hK le_rfl e ht hKt (Or.inl rfl) hty

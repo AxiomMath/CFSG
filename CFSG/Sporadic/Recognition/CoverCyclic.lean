@@ -12,23 +12,12 @@ open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Open CFSG.Sporadic.Recognitio
 
 variable {m : ℕ}
 
-private theorem card_finite_of_orderCheck {ws : List (List (Fin m × Bool))} {k cap n fuel : ℕ}
-    {words : List (List (Fin m × Bool) × ℕ)} (h : orderCheck ws [] k cap n words fuel = true) :
-    Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n := by
-  have hS : subsetOf m [] = [] := by simp [subsetOf]
-  have : Finite (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) := by
-    rw [hS]; exact (inferInstance : Finite (PG 0 _))
-  have hc : Nat.card (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) = 1 := by
-    rw [hS]; exact card_PG_zero _
-  have := card_le_of_subsetCheckShortC ws [] (subsetCheckShortC_of_orderCheck h)
-  rwa [hc, mul_one] at this
-
 theorem bounds_of_orderCheck {ws : List (List (Fin m × Bool))} {w : List (Fin m × Bool)}
     {N k cap n fuel : ℕ} (hN : 0 < N) (h : orderCheck ws [] k cap n [(w, N)] fuel = true) :
     Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n ∧
       N ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin m) | r ∈ ws.map FreeGroup.mk}
         (FreeGroup.mk w)) :=
-  ⟨(card_finite_of_orderCheck h).1, (card_finite_of_orderCheck h).2,
+  ⟨(LieType.Multipliers.card_finite_of_orderCheck h).1, (LieType.Multipliers.card_finite_of_orderCheck h).2,
     dvd_orderOf_of_orderCheck h (List.mem_singleton_self _) hN⟩
 
 theorem cover_ker_cyclic_of_bounds {X : Type} [Group X] {g : Fin m → X}

@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.TiD2Module
 public import CFSG.RankThree.GF2n.Stroth80.Sec123Order
 public import CFSG.RankThree.GF2n.Smith81.Lin31TwoModel
 public import CFSG.RankThree.GF2n.Smith81.Lin31TwoWeyl
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -19,11 +22,6 @@ section Alg
 
 variable {F : Type} [Field F]
 
-private theorem omega_mulVec (P : Matrix (Fin 2) (Fin 2) F) (x y : Fin 2 → F) :
-    (P *ᵥ x) 0 * (P *ᵥ y) 1 - (P *ᵥ x) 1 * (P *ᵥ y) 0 = P.det * (x 0 * y 1 - x 1 * y 0) := by
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.det_fin_two]
-  ring
-
 private theorem omega_vecMul (H : Matrix (Fin 2) (Fin 2) F) (x y : Fin 2 → F) :
     (x ᵥ* H) 0 * (y ᵥ* H) 1 - (x ᵥ* H) 1 * (y ᵥ* H) 0 = H.det * (x 0 * y 1 - x 1 * y 0) := by
   simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two, Matrix.det_fin_two]
@@ -32,7 +30,7 @@ private theorem omega_vecMul (H : Matrix (Fin 2) (Fin 2) F) (x y : Fin 2 → F) 
 private theorem eq_of_mulVec_relation {P : Matrix (Fin 2) (Fin 2) F} (hP : P.det = 1)
     {n₀ n₁ : Fin 2 → F} {γ μ σ : F} (h₀ : P *ᵥ n₀ = γ • n₀)
     (h₁ : μ • (P *ᵥ n₁) = n₁ + σ • n₀) (hω : n₀ 0 * n₁ 1 - n₀ 1 * n₁ 0 ≠ 0) : μ = γ := by
-  have e1 := omega_mulVec P n₀ n₁
+  have e1 := det_mul_std P n₀ n₁
   rw [h₀, hP, one_mul] at e1
   have h10 := congrFun h₁ 0
   have h11 := congrFun h₁ 1
@@ -79,33 +77,13 @@ private theorem vecMulVec_right_cancel {n x y : Fin 2 → F} (hn : n ≠ 0)
   simp only [Matrix.vecMulVec_apply, Pi.zero_apply] at this hi
   exact mul_left_cancel₀ hi this
 
-private theorem eq_one_of_mul_mul_eq [CharP F 2] {A B : Matrix (Fin 2) (Fin 2) F}
-    (hA : A.det = 1) (h : ∀ X, A * X * B = X) : B = 1 := by
-  have hAB : A * B = 1 := by simpa using h 1
-  have hBA : B * A = 1 := mul_eq_one_comm.mp hAB
-  have hcomm : ∀ X, A * X = X * A := by
-    intro X
-    calc A * X = A * X * (B * A) := by rw [hBA, Matrix.mul_one]
-      _ = A * X * B * A := by simp only [Matrix.mul_assoc]
-      _ = X * A := by rw [h X]
-  obtain ⟨c, hc⟩ : A ∈ Set.range (Matrix.scalar (Fin 2)) :=
-    Matrix.mem_range_scalar_iff_commute_single'.mpr fun i j => (hcomm _).symm
-  have hc1 : c = 1 := by
-    have hdet : (Matrix.scalar (Fin 2) c).det = c ^ 2 := by
-      simp [Matrix.scalar_apply, Matrix.det_diagonal, sq]
-    rw [hc, hA] at hdet
-    have : c ^ 2 = 1 ^ 2 := by rw [← hdet, one_pow]
-    exact CharTwo.sq_inj.mp this
-  have hA1 : A = 1 := by rw [← hc, hc1]; simp
-  simpa [hA1] using hAB
-
 private theorem torus_relation {P H D' : Matrix (Fin 2) (Fin 2) F} (hP : P.det = 1)
     {n₀ u₀ : Fin 2 → F} (hn₀ : n₀ ≠ 0) (hu₀ : u₀ ≠ 0) {γ μ μ' σ : F} (hμ0 : μ ≠ 0)
     (hγ : P *ᵥ n₀ = γ • n₀) (hμ : u₀ ᵥ* H = μ • u₀) (hdet : H.det = μ * μ')
     (hD'0 : D' ≠ 0) (hD'det : D'.det = 0) (hsum : (Matrix.vecMulVec n₀ u₀ + D').det = 0)
     (hline : ∀ c : F, D' ≠ c • Matrix.vecMulVec n₀ u₀)
     (hmat : P * D' * H - D' = σ • Matrix.vecMulVec n₀ u₀) : μ = γ ∨ γ * μ' = 1 := by
-  obtain ⟨n₁, u₁, -, -, hD'⟩ := exists_vecMulVec_of_det_eq_zero hD'0 hD'det
+  obtain ⟨n₁, u₁, -, -, hD'⟩ := ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hD'0 hD'det
   rw [hD', det_vecMulVec_add] at hsum
   rcases mul_eq_zero.mp hsum with hn | hu
   ·
@@ -199,7 +177,7 @@ private theorem exists_mem_inf_not_mem_sup (hC : Ctx M Q Z C) (hw : Width Q Z 2)
   have h2 : Nat.card ↥(Z ⊔ C) = Nat.card Z ^ 2 := by
     rw [sup_comm, hC.card_sup_Z]
     obtain ⟨g, hg⟩ := hC.conj
-    rw [hg, card_conjSubgroup, sq]
+    rw [hg, Stroth80.natCard_conjSubgroup, sq]
   have h3 := hC.card_LB_mul hw
   have h4 := hC.card_LB_lt_of_width_two hw
   have hZ : 0 < Nat.card Z ^ 2 := pow_pos Nat.card_pos 2
@@ -220,12 +198,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {TM : TensorModel M Q Z B}
 
 omit [Finite G] in
-private theorem conj_mem_Q (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) {x : G} (hx : x ∈ Q) :
-    m * x * m⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hm) x).mp hx
-
-omit [Finite G] in
-private theorem exists_phi_eq (g : Matrix (Fin 2) (Fin 2) TM.F) (hg : g.det = 1) :
+public theorem exists_phi_eq (g : Matrix (Fin 2) (Fin 2) TM.F) (hg : g.det = 1) :
     ∃ s : ↥(Lgen M (LB M Q B)), (TM.φ s : Matrix (Fin 2) (Fin 2) TM.F) = g := by
   have hmem : Matrix.GeneralLinearGroup.mkOfDetNeZero g (by rw [hg]; exact one_ne_zero) ∈
       TM.φ.range := by
@@ -234,7 +207,7 @@ private theorem exists_phi_eq (g : Matrix (Fin 2) (Fin 2) TM.F) (hg : g.det = 1)
   obtain ⟨s, hs⟩ := hmem
   exact ⟨s, by rw [hs]; rfl⟩
 
-private theorem exists_matrix_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
+public theorem exists_matrix_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
     (T : TM.M₀.E ≃ₗ[TM.K] TM.M₀.E)
     (hTπ : ∀ x ∈ Q, TM.M₀.π (t * x * t⁻¹) = T (TM.M₀.π x)) :
     ∃ P H : Matrix (Fin 2) (Fin 2) TM.F, P.det = 1 ∧ IsUnit H.det ∧
@@ -261,8 +234,8 @@ private theorem exists_matrix_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
     obtain ⟨x, hxQ, hx⟩ := TM.M₀.π_surj (TM.Φ.symm X)
     have hX : X = TM.Φ (TM.M₀.π x) := by rw [hx, AddEquiv.apply_symm_apply]
     rw [hX, hT'_apply, hT'_apply, AddEquiv.symm_apply_apply, ← hs, ← TM.act s x hxQ,
-      AddEquiv.symm_apply_apply, ← hTπ _ (conj_mem_Q hc hsM hxQ), ← hTπ _ hxQ,
-      ← TM.act ⟨_, hs'⟩ _ (conj_mem_Q hc htM hxQ)]
+      AddEquiv.symm_apply_apply, ← hTπ _ (HS93.norm_Q hc hsM hxQ), ← hTπ _ hxQ,
+      ← TM.act ⟨_, hs'⟩ _ (HS93.norm_Q hc htM hxQ)]
     have e : t * ((s : G) * x * (s : G)⁻¹) * t⁻¹ =
         (t * (s : G) * t⁻¹) * (t * x * t⁻¹) * (t * (s : G) * t⁻¹)⁻¹ := by group
     rw [e]
@@ -292,7 +265,7 @@ private theorem mem_Gamma_of_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
       TM.Φ (TM.M₀.π x) * (H : Matrix (Fin 2) (Fin 2) TM.F) := by
     intro x hx
     have hy : (st : G)⁻¹ * x * (st : G) ∈ Q := by
-      simpa using conj_mem_Q hc (M.inv_mem hstM) hx
+      simpa using HS93.norm_Q hc (M.inv_mem hstM) hx
     have e : h * x * h⁻¹ = t * ((st : G)⁻¹ * x * (st : G)) * t⁻¹ := by rw [hh]; group
     have h1 := TM.act st⁻¹ x hx
     simp only [Subgroup.coe_inv, inv_inv, map_inv] at h1
@@ -300,7 +273,7 @@ private theorem mem_Gamma_of_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
   have hinvact : ∀ y ∈ Q, TM.Φ (TM.M₀.π (h⁻¹ * y * h)) =
       TM.Φ (TM.M₀.π y) * ((H⁻¹ : GL (Fin 2) TM.F) : Matrix (Fin 2) (Fin 2) TM.F) := by
     intro y hy
-    have h1 := hact _ (by simpa using conj_mem_Q hc (M.inv_mem hhM) hy)
+    have h1 := hact _ (by simpa using HS93.norm_Q hc (M.inv_mem hhM) hy)
     rw [show h * (h⁻¹ * y * h) * h⁻¹ = y by group] at h1
     rw [h1, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
   refine ⟨h, hhM, hc.hyp.Q_normal.2 hhM, fun s' hs' => ?_, hact⟩
@@ -310,16 +283,16 @@ private theorem mem_Gamma_of_form (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
     exact M.mul_mem (M.mul_mem (M.mul_mem hhM hs'M) (M.inv_mem hhM)) (M.inv_mem hs'M)
   refine mem_Q_of_pi_conj_eq (M₀ := TM.M₀) hc.hyp hkM fun x hx => ?_
   apply TM.Φ.injective
-  have hx₁ : s'⁻¹ * x * s' ∈ Q := by simpa using conj_mem_Q hc (M.inv_mem hs'M) hx
+  have hx₁ : s'⁻¹ * x * s' ∈ Q := by simpa using HS93.norm_Q hc (M.inv_mem hs'M) hx
   have hx₂ : h⁻¹ * (s'⁻¹ * x * s') * h ∈ Q := by
-    simpa using conj_mem_Q hc (M.inv_mem hhM) hx₁
+    simpa using HS93.norm_Q hc (M.inv_mem hhM) hx₁
   have e : ⁅h, s'⁆ * x * ⁅h, s'⁆⁻¹ =
       h * (s' * (h⁻¹ * (s'⁻¹ * x * s') * h) * s'⁻¹) * h⁻¹ := by
     rw [commutatorElement_def]; group
   have a1 := TM.act ⟨s', hs'⟩ _ hx₂
   have a2 := TM.act ⟨s', hs'⟩⁻¹ x hx
   simp only [Subgroup.coe_inv, inv_inv, map_inv] at a1 a2
-  rw [e, hact _ (conj_mem_Q hc hs'M hx₂), a1, hinvact _ hx₁, a2]
+  rw [e, hact _ (HS93.norm_Q hc hs'M hx₂), a1, hinvact _ hx₁, a2]
   simp only [Matrix.mul_assoc, Units.inv_mul, Units.mul_inv_cancel_left, Matrix.mul_one]
 
 omit [Finite G] in
@@ -336,9 +309,9 @@ private theorem pow_orderOf_eq_one_of_form (hc : Ctx M Q Z B) {t : G} (htM : t �
       intro x hx
       have e : t ^ (n + 1) * x * (t ^ (n + 1))⁻¹ = t * (t ^ n * x * (t ^ n)⁻¹) * t⁻¹ := by
         group
-      rw [e, hform _ (conj_mem_Q hc (M.pow_mem htM n) hx), ih x hx, pow_succ', pow_succ]
+      rw [e, hform _ (HS93.norm_Q hc (M.pow_mem htM n) hx), ih x hx, pow_succ', pow_succ]
       simp only [Matrix.mul_assoc]
-  refine eq_one_of_mul_mul_eq (A := P ^ orderOf t) (by rw [Matrix.det_pow, hP, one_pow])
+  refine eq_one_of_mul_mul_eq' (A := P ^ orderOf t) (by rw [Matrix.det_pow, hP, one_pow])
     fun X => ?_
   obtain ⟨x, hx, hxX⟩ := TM.M₀.π_surj (TM.Φ.symm X)
   have h1 := hpow (orderOf t) x hx
@@ -462,7 +435,7 @@ theorem torus_lemma_full (hc : Ctx M Q Z B) (hw : Width Q Z 2) {C : Subgroup G}
     (Tim79.QuadModel.mem_lift.mp (hlift (TorusAux.comm_mem_sup_of_mem_sup hC htX hdD))).2
   have hTd : T (TM.M₀.π d) - TM.M₀.π d = s • b := by
     rw [← hs, commutatorElement_def,
-      TM.M₀.π_mul _ (TorusAux.conj_mem_Q hc htM hdQ) _ (Q.inv_mem hdQ),
+      TM.M₀.π_mul _ (HS93.norm_Q hc htM hdQ) _ (Q.inv_mem hdQ),
       Tim79.QuadModel.pi_inv TM.M₀ hdQ, hTπ d hdQ, sub_eq_add_neg]
   have hmat : P * TM.Φ (TM.M₀.π d) * H - TM.Φ (TM.M₀.π d) =
       TM.ε s • Matrix.vecMulVec n₀ u₀ := by

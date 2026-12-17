@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Fac
 public import CFSG.Quasithin.Vol2.KGFactC31Concl
 public import CFSG.Quasithin.Vol2.KGFactC31J4OffRun
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Quasithin
 open CFSG.Quasithin.KGC31.J4 CFSG.Assembly.LowTwoRank
 open CFSG.Quasithin.B5.Ln (mat dmat)
 open scoped Matrix
-
-theorem map_conj_map_conj {Γ : Type*} [Group Γ] (H : Subgroup Γ) (a b : Γ) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 section Off
 
@@ -101,7 +94,7 @@ theorem exists_conj_stab0 {R₀ X : Subgroup ↥CFSG.Quasithin.KGJ4.M4} (hR₀ :
   apply Off5.normalizer_T0_le
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   show Off5.T0.map (MulAut.conj (piM4 hM hc (m⁻¹ * y * m))).toMonoidHom = Off5.T0
-  rw [e, ← map_conj_map_conj, ← map_conj_map_conj, ← ht, hEq, ht, Off5.map_conj_inv_map_conj]
+  rw [e, ← szz_map_conj_mul, ← szz_map_conj_mul, ← ht, hEq, ht, Off5.map_conj_inv_map_conj]
 
 end Off
 

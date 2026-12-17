@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MFODBlock
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -180,7 +181,7 @@ theorem exists_blockGL_of_comm (h2 : (2 : F) ≠ 0)
   have hMD : M * diagonal (dsign F n) = diagonal (dsign F n) * M := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hD, hMv]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hD, hMv]
     exact LinearEquiv.congr_fun hc v
   rw [← fromBlocks_toBlocks M, diagonal_dsign, fromBlocks_multiply, fromBlocks_multiply,
     fromBlocks_inj] at hMD
@@ -244,7 +245,7 @@ theorem blockGL_scalar_sq (hF : Nat.card F = 3) (hn : 1 ≤ n) {B : GL (Fin n) F
     have := congr_fun (congr_fun h1 ⟨0, hn⟩) ⟨0, hn⟩
     simp at this
   have hcc : c * c = 1 := by
-    rcases Q3MFOD.cases_of_card_three hF c with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF c with h | h | h
     · exact absurd h hc0
     · rw [h, one_mul]
     · rw [h]; ring
@@ -263,7 +264,7 @@ theorem oddCoreIn_fixed_conjES_a₀ (hF : Nat.card F = 3) (hn : 2 ≤ n)
       (Q3MFOD.conjES (quadPlus n F) hE (neg_ne_zero.mpr one_ne_zero) (g := a₀ F n)
         (fun v => by rw [quadPlus_a₀, neg_one_mul])))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hμ : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hg : ∀ v, quadPlus n F (a₀ F n v) = (-1 : F) * quadPlus n F v := fun v => by
     rw [quadPlus_a₀, neg_one_mul]

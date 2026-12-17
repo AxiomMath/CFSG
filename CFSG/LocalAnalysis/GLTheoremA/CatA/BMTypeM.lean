@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.MathTwE6.MonsterThreeBComponents
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKleinFrontier
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBFinal
 import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMNum
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,8 +25,8 @@ theorem glaPComponent_map_type {X Y : Type} [Group X] [Group Y] [Finite X] [Fini
       catalogIs (PSimple 3 (J.map φ.toMonoidHom)) P := by
   refine ⟨?_, ?_⟩
   · have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three φ hJ
-    rwa [bmInv_map_centralizer_singleton] at h
-  · exact catalogIs_of_mulEquiv
+    rwa [map_centralizer_singleton_eq] at h
+  · exact MovingAround.Lemma1315b.catalogIs_of_equiv
       (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3
         (J.equivMapOfInjective _ φ.injective)).symm hT
 
@@ -56,7 +57,7 @@ theorem false_of_type_gmat {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : Type
     {s : Gmat} (hs : orderOf s = 3) {J : Subgroup Gmat}
     (hJ : GLAPComponent 3 (Subgroup.centralizer ({s} : Set Gmat)) J)
     (hT : catalogIs (PSimple 3 J) P) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   by_cases hinv : InvertedByTwoA s
   · have hE := CFSG.Milestones.cl_lit_monster_existence_griess_conway
     have : Finite MGriess := hE.1.1

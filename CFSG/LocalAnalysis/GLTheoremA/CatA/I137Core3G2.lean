@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137Core3List
 import CFSG.RankThree.PartOne.KF.ParabolicNormalizes
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviG2
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -38,11 +39,6 @@ theorem card_dvd_of_normalizes_g28 {F : Type} [Field F] [Finite F] [CharP F 2]
 end Parabolic
 
 end G28
-
-private theorem p_eq_two_of_card_eight {q : PrimePower} (h : q.card = 8) : q.p = 2 := by
-  have h8 : q.p ^ q.exponent = 2 ^ 3 := by rw [← PrimePower.card_def, h]; norm_num
-  have hdvd : q.p ∣ 2 ^ 3 := h8 ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
 
 section Core3
 
@@ -85,7 +81,7 @@ theorem core3Group_adjointGroup_g28 {F : Type} [Field F] [Finite F] [CharP F 2]
   exfalso
   have : Finite Q₀ := Finite.of_surjective f hf
   exact not_dvd_card_list93three hQ
-    ((card_dvd_of_surjective f hf).trans (card_dvd_of_normalizes_g28 hF hT hT2 hA))
+    ((GH72.G4c.card_dvd_of_surjective f hf).trans (card_dvd_of_normalizes_g28 hF hT hT2 hA))
 
 end G28
 
@@ -93,7 +89,7 @@ theorem core3At_G2eight :
     Core3At fun d => ∃ q : TauCeti.PrimePower, d = .G2 q ∧ q.card = 8 := by
   rintro ⟨d, hv⟩ ⟨q, hdq, hq8⟩ S _ _ ⟨e⟩
   obtain rfl : d = .G2 q := hdq
-  have hp2 : q.p = 2 := p_eq_two_of_card_eight hq8
+  have hp2 : q.p = 2 := t2021Layer_p_eq_two_of_card_eq_eight hq8
   have hF : Nat.card (GaloisField 2 3) = 8 := GaloisField.card 2 3 (by norm_num)
   obtain ⟨φ⟩ := CFSG.TauCetiBridge.Even.untwistedBridgeEven_G2 q hv hp2 (GaloisField 2 3)
     (hF.trans hq8.symm)

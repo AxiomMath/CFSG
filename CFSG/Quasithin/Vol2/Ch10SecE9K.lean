@@ -55,23 +55,17 @@ theorem conjQuot_congr {H : Subgroup G} {g g' : G} (hg : H.map (MulAut.conj g).t
   subst e; rfl
 
 omit [Finite G] in
-theorem map_conj_inv_eq {H : Subgroup G} {g : G} (hg : H.map (MulAut.conj g).toMonoidHom = H) :
-    H.map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [A38.map_conj_eq_iff] at hg ⊢
-  exact Subgroup.inv_mem _ hg
-
-omit [Finite G] in
 theorem conjQuot_conj {H : Subgroup G} {y s : G} (hy : H.map (MulAut.conj y).toMonoidHom = H)
     (hs : H.map (MulAut.conj s).toMonoidHom = H)
     (hys : H.map (MulAut.conj (y * s * y⁻¹)).toMonoidHom = H) :
     C10P34.conjQuot H H y hy * C10P34.conjQuot H H s hs * (C10P34.conjQuot H H y hy)⁻¹ =
       C10P34.conjQuot H H (y * s * y⁻¹) hys := by
-  have hyi := map_conj_inv_eq hy
+  have hyi := map_conj_inv_eq_self hy
   have hinv : (C10P34.conjQuot H H y hy)⁻¹ = C10P34.conjQuot H H y⁻¹ hyi := by
     rw [inv_eq_iff_mul_eq_one]
     ext q
     have h1 : H.map (MulAut.conj (y * y⁻¹)).toMonoidHom = H :=
-      A38.map_conj_eq_iff.mpr (by rw [mul_inv_cancel]; exact Subgroup.one_mem _)
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (by rw [mul_inv_cancel]; exact Subgroup.one_mem _)
     rw [MulAut.mul_apply, ← conjQuot_mul_apply hy hyi h1, MulAut.one_apply]
     obtain ⟨⟨k, hk⟩, rfl⟩ := QuotientGroup.mk_surjective q
     have hk' : y * y⁻¹ * k * (y * y⁻¹)⁻¹ ∈ H := by simpa using hk
@@ -80,7 +74,7 @@ theorem conjQuot_conj {H : Subgroup G} {y s : G} (hy : H.map (MulAut.conj y).toM
   rw [hinv]
   ext q
   have hsy : H.map (MulAut.conj (s * y⁻¹)).toMonoidHom = H := by
-    rw [A38.map_conj_eq_iff] at hs hyi ⊢
+    rw [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff] at hs hyi ⊢
     exact Subgroup.mul_mem _ hs hyi
   have hys' : H.map (MulAut.conj (y * (s * y⁻¹))).toMonoidHom = H := by
     rw [← mul_assoc]; exact hys

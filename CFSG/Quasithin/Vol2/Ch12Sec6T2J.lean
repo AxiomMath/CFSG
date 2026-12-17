@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2D
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2FF
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -26,16 +29,16 @@ theorem Qv_eq (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := S126L19b.T_le_normalizer_V h1222 hH
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   refine le_antisymm (inf_le_inf_right _ le_sup_right) (le_inf ?_ inf_le_right)
-  have hT := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow (le_sup_right : T ≤ L ⊔ T)
+  have hT := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow (le_sup_right : T ≤ L ⊔ T)
   exact hT.le_of_normalizes inf_le_left
-    (B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV))
     (isPGroup_CLT_V h1222 hH)
 
 omit [IsMulCommutative ↥V] in
 theorem LT_le_normalizer_Qv (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
     L ⊔ T ≤ Subgroup.normalizer (Qv T V : Set G) := by
   rw [Qv_eq h1222 hH]
-  exact B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer
     (sup_le hH.hyp.irrPlus.2.2.1 (S126L19b.T_le_normalizer_V h1222 hH)))
 
 omit [Finite G] [IsMulCommutative ↥V] in
@@ -83,7 +86,7 @@ theorem psiP_mem_A6s (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T 
   set K' : Subgroup (Equiv.Perm (Fin 8)) := ((Lv L v).subgroupOf L).map (psiP F hH) with hK'
   have hLp : ⁅Lv L v, Lv L v⁆ = Lv L v := perfectCore_perfect _
   have hperf : ⁅K', K'⁆ = K' := by
-    rw [hK', ← Subgroup.map_commutator, perfect_subgroupOf hLp (Lv_le_L L v)]
+    rw [hK', ← Subgroup.map_commutator, d321d_perfect_subgroupOf hLp (Lv_le_L L v)]
   have hst : ∀ σ ∈ K', ((σ 0 = 0 ∧ σ 1 = 1) ∨ (σ 0 = 1 ∧ σ 1 = 0)) ∧
       σ ∈ alternatingGroup (Fin 8) := by
     rintro _ ⟨z, hz, rfl⟩
@@ -110,8 +113,8 @@ theorem Lv_inf_le (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) (v : G) :
     Lv L v ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (Lv L v) := by
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hH.hyp.irrPlus.2.2.1
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer ((Lv_le_L L v).trans hLV)))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer ((Lv_le_L L v).trans hLV)))
     ((isPGroup_CL h1222 hH).to_le (inf_le_inf_right _ (Lv_le_L L v)))
 
 theorem comm_eq_or_le_D (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
@@ -354,7 +357,7 @@ theorem L_eq_comm (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V
       have e : x = (n : G) * ((n : G)⁻¹ * x) := by group
       rw [e]
       exact Subgroup.mul_mem_sup hn ⟨L.mul_mem (L.inv_mem n.2) hx, hqC⟩
-    exact two_pow_mem_of_mem_sup hCp hCN hmem
+    exact exists_two_pow_mem_of_mem_sup hCp hCN hmem
 
 end S126T2
 

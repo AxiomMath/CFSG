@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.KG14726COrd
 public import CFSG.Quasithin.EmptyFaithful.S153QPA1
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Par
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -11,13 +14,6 @@ namespace CFSG.Quasithin.H13.KG14726
 
 open Subgroup Matrix
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem three_pow_mod_eight (k : ℕ) : 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-  induction k with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem exists_prime_dvd_two_pow_sub_one {n : ℕ} (hn : 3 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ 2 ^ n - 1 := by
@@ -51,7 +47,7 @@ theorem exists_prime_orderOf_sl2 {F : Type} [Field F] [Finite F] {n : ℕ}
   obtain ⟨p, hp, hp5, hpd⟩ := exists_prime_dvd_two_pow_sub_one (n := 2 * n) (by omega)
   have : Fact p.Prime := ⟨hp⟩
   have hdvd : p ∣ Nat.card (SpecialLinearGroup (Fin 2) F) := by
-    rw [card_specialLinear_two, hF, ← pow_mul, mul_comm n 2]
+    rw [card_specialLinearGroup_two, hF, ← pow_mul, mul_comm n 2]
     exact Dvd.dvd.mul_left hpd _
   obtain ⟨A, hA⟩ := exists_prime_orderOf_dvd_card' p hdvd
   exact ⟨p, hp, hp5, A, hA⟩
@@ -237,7 +233,7 @@ theorem exists_orderOf_five_mem_of_isMaxParabolic2_sp4 (hF : Nat.card F = 4)
     ∃ y ∈ P, orderOf y = 5 := by
   obtain ⟨S₁, hS₁, hNS₁, hcov⟩ := exists_sylow_of_isMaxParabolic2 hP
   have hS₁P : S₁ ≤ P := Subgroup.le_normalizer.trans hNS₁
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.H13.NQCat.exists_conj_map_eq hS₁
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hS₁
     CFSG.Quasithin.F134.Sp4.isSylowTwoOf_unipotent
   have hUP : unipotent 2 F ≤ P.map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
@@ -260,7 +256,7 @@ theorem exists_orderOf_five_mem_of_isMaxParabolic2_sp4 (hF : Nat.card F = 4)
     exact ⟨Finset.univ, by rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF]⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨A, hA⟩ := exists_prime_orderOf_dvd_card' (G := SpecialLinearGroup (Fin 2) F) 5
-    (by rw [card_specialLinear_two, hF]; norm_num)
+    (by rw [card_specialLinearGroup_two, hF]; norm_num)
   have hz : spLevi j A ∈ P.map (MulAut.conj g).toMonoidHom := hj ▸ spLevi_mem j A
   have hz5 : orderOf (spLevi j A) = 5 := by
     have h5 : spLevi j A ^ 5 = 1 := by rw [← map_pow, ← hA, pow_orderOf_eq_one, map_one]

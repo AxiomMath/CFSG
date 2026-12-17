@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.PChainSound
 public import Mathlib.Data.Set.Card
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -132,7 +133,7 @@ theorem sift_rep (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS POS PA
     have h' : listEqK (QL.map (actN g)) QL = true := h
     rw [listEqK_iff] at h'
     intro x hx
-    rw [map_self h' x hx, actN_one]
+    rw [map_selfG h' x hx, actN_one]
   | d + 1, j, hj, g, h => by
     have hjm : j < m := by omega
     rw [siftF_succ, Bool.and_eq_true, decide_eq_true_iff] at h
@@ -228,7 +229,7 @@ theorem lvGrp_mul_mem (H : ChainHyp n NL m letters base Q qb L B QL QB CNT PTS P
     have hl' := (mem_lvK.1 hl).1
     exact hsep _ (sig_mem ⟨l, hl'⟩) fun x hx => by
       rw [actN_sig H hl' (QL_lt H x hx)]
-      exact map_self h x hx
+      exact map_selfG h x hx
   | d + 1, i, hid, hi => by
     have e : lvGrp n NL letters L B i = Subgroup.closure {g | ∃ l ∈ lvK L B NL i, sig n letters l = g} :=
       rfl

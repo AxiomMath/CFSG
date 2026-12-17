@@ -28,7 +28,7 @@ theorem natMat_adjMap_single
     · subst h
       simp [adjMat]
     · simp [adjMat, Matrix.diagonal_apply_ne _ h]
-  · rw [← rootVec_eq_single R hβ, adjMap_rootVec, map_smul, natMat_rootOp]
+  · rw [← LieType.Ree.rootVec_eq_single R hβ, adjMap_rootVec, map_smul, natMat_rootOp]
     ext i j
     simp [adjMat]
 
@@ -44,10 +44,10 @@ theorem natMat_adjMap_adjInv
     natMat R (adjMap R S D (adjInv R S D X)) = projMat (S := S) (natMat R X) := by
   have e : adjInv R S D X = ∑ l : Label τ, matCoord D R S (natMat R X) l • Finsupp.single l 1 := by
     ext l'
-    rw [adjInv_apply, Finsupp.finsetSum_apply, Finset.sum_eq_single l']
-    · rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    rw [adjInv_apply, sum_apply, Finset.sum_eq_single l']
+    · rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
     · intro l _ hl
-      rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne hl.symm, smul_zero]
+      rw [smul_apply, Finsupp.single_eq_of_ne hl.symm, smul_zero]
     · simp
   rw [e, map_sum, map_sum, projMat]
   refine Finset.sum_congr rfl fun l _ => ?_

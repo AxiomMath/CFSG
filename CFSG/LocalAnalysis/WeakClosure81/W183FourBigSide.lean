@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.WeakClosure81.W183Mem
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -23,13 +25,6 @@ open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerat
   lieOrderDivisor)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem w183fourside_card_alt6 {X : Type} [Group X] (h : IsAlt X 6) :
-    Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  norm_num
 
 private theorem w183fourside_card_l3_1 (hO : LieOrderFormulasInput) {X : Type} [Group X]
     (h : IsL3 X 1) : Nat.card X = 168 := by
@@ -58,58 +53,11 @@ private theorem w183fourside_card_sp4_2 (hO : LieOrderFormulasInput) {X : Type} 
   simp [lieOrderNumerator, show Finset.Icc 1 2 = {1, 2} by decide]
 
 omit [Finite G] in
-private theorem w183fourside_conjSubgroup_injective (s : G) :
+public theorem w183fourside_conjSubgroup_injective (s : G) :
     Function.Injective (fun A : Subgroup G => conjSubgroup A s) := by
   intro A B h
   have h' := congrArg (fun C : Subgroup G => conjSubgroup C s⁻¹) h
   simpa only [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] using h'
-
-omit [Finite G] in
-private theorem w183fourside_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
-    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
-    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
-  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
-  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
-  intro k
-  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
-  rw [hφk (e.symm k)]
-  have h := hK (e.symm k)
-  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
-
-omit [Finite G] in
-private theorem w183fourside_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G ≃* G)
-    (hK : K.map e.toMonoidHom = K) (hH : H.map e.toMonoidHom = H)
-    (h : IsComponentModN K H L) :
-    IsComponentModN K H (L.map e.toMonoidHom) := by
-  have hfe : Function.Injective e.toMonoidHom := fun a _b hab => e.injective (by simpa using hab)
-  refine ⟨h.1, ?_, ?_, ?_, ?_⟩
-  · intro k hk
-    have hk' : e.symm k ∈ K := by
-      rw [← hK] at hk
-      obtain ⟨k', hk'K, hk'eq⟩ := Subgroup.mem_map.1 hk
-      have hkk : k' = e.symm k := by
-        rw [← hk'eq]
-        change k' = e.symm (e k')
-        rw [e.symm_apply_apply]
-      rwa [hkk] at hk'K
-    exact Subgroup.mem_map.2 ⟨e.symm k, h.2.1 hk', by simp⟩
-  · rintro x ⟨l, hl, rfl⟩
-    rw [← hH]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom (h.2.2.1 hl)
-  · have hsub := h.2.2.2.1.map e.toMonoidHom
-    rwa [hH] at hsub
-  · refine w183fourside_hasQuotShape_of_mulEquiv
-      (Subgroup.equivMapOfInjective L e.toMonoidHom hfe) ?_ h.2.2.2.2
-    intro l
-    constructor
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK]
-      exact Subgroup.mem_map_of_mem e.toMonoidHom hl
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK] at hl
-      obtain ⟨k, hkK, hkeq⟩ := Subgroup.mem_map.1 hl
-      have hkl : k = l := e.injective hkeq
-      rwa [hkl] at hkK
 
 omit [Finite G] in
 private theorem w183fourside_conjSubgroup_isComponentModN {K H L : Subgroup G}
@@ -122,7 +70,7 @@ private theorem w183fourside_conjSubgroup_isComponentModN {K H L : Subgroup G}
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp (hnormK (H.inv_mem ht))
   have hHmap : H.map (MulAut.conj t⁻¹).toMonoidHom = H :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp (Subgroup.le_normalizer (H.inv_mem ht))
-  have := w183fourside_isComponentModN_map_mulEquiv (MulAut.conj t⁻¹) hKmap hHmap h
+  have := w183_isComponentModN_map_mulEquiv (MulAut.conj t⁻¹) hKmap hHmap h
   simpa only [conjSubgroup] using this
 
 omit [Finite G] in
@@ -139,7 +87,7 @@ private theorem w183fourside_hasQuotShape_conj {K H L : Subgroup G} {t : G} (ht 
     change (l : G) ∈ K ↔ (MulAut.conj t⁻¹) (l : G) ∈ K
     have h1 := (Subgroup.mem_normalizer_iff'' (H := K) (g := t)).mp (hnormK ht) (l : G)
     simpa [MulAut.conj_apply] using h1
-  have hQ' := w183fourside_hasQuotShape_of_mulEquiv (K := K)
+  have hQ' := w183_hasQuotShape_of_mulEquiv (K := K)
     (Subgroup.equivMapOfInjective L (MulAut.conj t⁻¹).toMonoidHom
       (fun a b hab => (MulAut.conj t⁻¹).injective hab)) hKmem hQ
   simpa only [conjSubgroup] using hQ'
@@ -201,7 +149,7 @@ private theorem w183fourside_not_dvd_of_shape (hO : LieOrderFormulasInput) {X : 
     (h : IsAlt X 6 ∨ IsL3 X 1 ∨ IsL3 X 2 ∨ IsSp4 X 2) : ¬ 13 ∣ Nat.card X := by
   intro h13
   rcases h with h6 | h31 | h32 | hsp
-  · rw [w183fourside_card_alt6 h6] at h13; norm_num at h13
+  · rw [UniquenessCase.PartTwo.s16t3_card_of_isAlt_six h6] at h13; norm_num at h13
   · rw [w183fourside_card_l3_1 hO h31] at h13; norm_num at h13
   · rw [w183fourside_card_l3_2 hO h32] at h13; norm_num at h13
   · rw [w183fourside_card_sp4_2 hO hsp] at h13; norm_num at h13
@@ -223,7 +171,7 @@ private theorem w183fourside_not_dvd_relIndex {K L X T H : Subgroup G} (_hKH : K
     · exact hnot13 (h13LX.trans hdvd)
   · have hrel : X.relIndex H = X.relIndex T := by
       rw [← hXsup, sup_comm]
-      exact CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer hXnorm
+      exact relIndex_sup_of_le_normalizer_ctl hXnorm
     rw [hrel] at h13b
     have hdvd2 : X.relIndex T ∣ Nat.card ↥T := by
       rw [Subgroup.relIndex]
@@ -318,7 +266,7 @@ theorem w183four_not_thirteen_dvd (hO : LieOrderFormulasInput) {D : Data G}
     have hdvd : L.relIndex (L ⊔ L₂) ∣ (kerMV V H).relIndex L := by
       have hrel : L.relIndex (L ⊔ L₂) = L.relIndex L₂ := by
         rw [sup_comm]
-        exact CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer hL₂normL
+        exact relIndex_sup_of_le_normalizer_ctl hL₂normL
       rw [hrel]
       have h1 : (L ⊓ L₂).relIndex L₂ ∣ (kerMV V H).relIndex L₂ :=
         Subgroup.relIndex_dvd_of_le_left (K := L ⊓ L₂) (L := L₂)

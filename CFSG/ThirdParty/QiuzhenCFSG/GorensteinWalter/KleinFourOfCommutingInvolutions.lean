@@ -149,3 +149,15 @@ public theorem exists_kleinFour_of_commuting_involutions_le
   exact ⟨V, hVP, hV, haV, hbV⟩
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.Sol76.Sig.GSYard02
+
+public theorem mem_kf_gsy {X : Type} [Group X] {a b : X} {ha : a * a = 1} {hb : b * b = 1}
+    {hab : Commute a b} {g : X} :
+    g ∈ GorensteinWalter.kleinFourOfCommutingInvolutions a b ha hb hab ↔
+      g = a * b ∨ g = a ∨ g = b ∨ g = 1 :=
+  Iff.rfl
+
+end CFSG.ComponentClassification.Sol76.Sig.GSYard02

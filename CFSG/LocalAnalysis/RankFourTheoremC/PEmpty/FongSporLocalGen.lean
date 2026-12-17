@@ -14,27 +14,6 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_zpowers_of_commute {x t : G} (h : x * t = t * x) :
-    x ∈ normalizer (zpowers t : Set G) := by
-  have hc : Commute x t := h
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-    rw [(hc.zpow_right k).mul_inv_cancel]
-    exact hy
-  · intro hy
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hy
-    refine mem_zpowers_iff.mpr ⟨k, ?_⟩
-    have hxk : Commute x (t ^ k) := hc.zpow_right k
-    have h2 : x⁻¹ * t ^ k * x = t ^ k := by
-      have := hxk.inv_left.mul_inv_cancel
-      simpa using this
-    calc t ^ k = x⁻¹ * t ^ k * x := h2.symm
-      _ = x⁻¹ * (x * y * x⁻¹) * x := by rw [← hk]
-      _ = y := by group
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -48,14 +27,14 @@ theorem mem_of_centralizes_involution {z : G} {K : Subgroup G}
   have hU : IsPGroup 2 (zpowers t) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hord]; norm_num
-  have htK : t ∈ K := hN (mem_normalizer_zpowers_of_commute (x := t) (t := z) hzt.symm)
+  have htK : t ∈ K := hN (CGT.Hall82.Setting.normalizer_zpowers_of_commute (a := t) (b := z) hzt.symm)
   have hUK : zpowers t ⊓ K ≠ ⊥ := by
     intro hbot
     have : t ∈ zpowers t ⊓ K := ⟨mem_zpowers t, htK⟩
     rw [hbot] at this
     exact ht1 (Subgroup.mem_bot.mp this)
-  exact hcl (zpowers t) hU (mem_normalizer_zpowers_of_commute hzt) hUK
-    (mem_normalizer_zpowers_of_commute hmt)
+  exact hcl (zpowers t) hU (CGT.Hall82.Setting.normalizer_zpowers_of_commute hzt) hUK
+    (CGT.Hall82.Setting.normalizer_zpowers_of_commute hmt)
 
 omit [Finite G] in
 theorem closure_le_of_gen {z : G} {K : Subgroup G}

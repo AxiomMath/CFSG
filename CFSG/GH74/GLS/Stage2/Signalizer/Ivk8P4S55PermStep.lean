@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltPerm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55SylTools
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,16 +15,16 @@ open Equiv Equiv.Perm Subgroup CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.Syl
 theorem exists_disjoint_sevenCycle (c : Perm (Fin 11)) (hc : c.IsThreeCycle) :
     ∃ σ : Perm (Fin 11), σ ∈ alternatingGroup (Fin 11) ∧ orderOf σ = 7 ∧ σ.Disjoint c := by
   classical
-  have h3 : c.support.card = 3 := hc.card_support
-  have hs : 7 ≤ (Finset.univ \ c.support).card := by
+  have h3 : c.supportFinset.card = 3 := hc.card_supportFinset
+  have hs : 7 ≤ (Finset.univ \ c.supportFinset).card := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin, h3]
     omega
   obtain ⟨t, hts, htc⟩ := Finset.exists_subset_card_eq hs
   have hnd : t.toList.Nodup := Finset.nodup_toList t
   have hlen : t.toList.length = 7 := by rw [Finset.length_toList, htc]
   have hcyc : t.toList.formPerm.IsCycle := List.isCycle_formPerm hnd (by omega)
-  have hsupp : t.toList.formPerm.support = t := by
-    rw [List.support_formPerm_of_nodup _ hnd (fun x h => by
+  have hsupp : t.toList.formPerm.supportFinset = t := by
+    rw [List.supportFinset_formPerm_of_nodup _ hnd (fun x h => by
       have := congrArg List.length h
       simp at this
       omega), Finset.toList_toFinset]
@@ -31,11 +32,11 @@ theorem exists_disjoint_sevenCycle (c : Perm (Fin 11)) (hc : c.IsThreeCycle) :
   · rw [Perm.mem_alternatingGroup, hcyc.sign, hsupp, htc]
     decide
   · rw [hcyc.orderOf, hsupp, htc]
-  · rw [Equiv.Perm.disjoint_iff_disjoint_support, hsupp, Finset.disjoint_left]
+  · rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, hsupp, Finset.disjoint_left]
     intro x hx hxc
     have := hts hx
     simp at this
-    exact Perm.mem_support.1 hxc this
+    exact Perm.mem_supportFinset_iff.1 hxc this
 
 theorem perm_step {Y : Type*} [Group Y] [Finite Y] {n e p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hne : (n = 8 ∧ e = 6) ∨ (n = 11 ∧ e = 7))
@@ -90,7 +91,7 @@ theorem perm_step {Y : Type*} [Group Y] [Finite Y] {n e p : ℕ} [Fact p.Prime] 
     · exact hτ'R'
   have hkcard : Nat.card ↥π.ker = 2 := by rw [hπker]; exact hZ
   have hTc : Nat.card ↥(R'.map π) = 2 ^ e := by
-    have h1 := card_map_mul_card_ker π hkerR
+    have h1 := bt_card_map_mul_card_ker π hkerR
     rw [hkcard, hR'card, pow_succ] at h1
     omega
   have hTA : R'.map π ≤ alternatingGroup (Fin n) := by

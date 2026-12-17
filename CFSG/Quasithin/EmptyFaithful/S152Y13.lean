@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152Y10
 public import CFSG.Quasithin.EmptyFaithful.S152Y12
 public import CFSG.Quasithin.EmptyFaithful.S152Y05
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -167,7 +168,7 @@ theorem Ys_odd (hE : Odd (Nat.card (oTwoUpper (mBar0 T Mc M)))) :
     rw [← map_pow, hsq, map_one]
   have : Finite ↥(oTwoUpper (mBar0 T Mc M)) :=
     Nat.finite_of_card_ne_zero (fun h0 => by rw [h0] at hE; exact Nat.not_odd_zero hE)
-  have h1 := eq_one_of_sq_eq_one_of_odd_card hE hπ2
+  have h1 := square_one_eq_one_of_odd_card hE hπ2
   have hπ1 : piStar h u = 1 := congrArg Subtype.val h1
   have hmem : (u : OTwoQuot M) ∈ Ys T Mc M ⊓ (piStar h).ker := ⟨u.2, hπ1⟩
   have hodd := Ys_inf_ker_odd h _ hmem

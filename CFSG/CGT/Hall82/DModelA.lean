@@ -2,7 +2,7 @@ module
 
 public import Certificates.Certificate840002
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsFacts
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsCert
+import Certificates.Kernel.LocalComp.HeModelCheck
 
 public noncomputable section
 
@@ -52,17 +52,17 @@ theorem zeta_fix : ∀ v, heZeta v = v → v = 0 :=
   Certificates.certificate840002.2.2.2.2.2.2.2.2.2
 
 theorem zeta_pow : heZeta ^ 3 = 1 :=
-  zeta_pow_of he_modelCheck
+  zeta_pow_of CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true
 
 theorem zeta_ne : heZeta ≠ 1 :=
-  zeta_ne_of he_modelCheck
+  zeta_ne_of CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true
 
 theorem zeta_conj :
     ∀ x ∈ hexaM, x * heZeta * x⁻¹ = heZeta ∨ x * heZeta * x⁻¹ = heZeta ^ 2 := by
   intro x hx
-  have h := zeta_normal_of he_modelCheck x hx
+  have h := zeta_normal_of CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true x hx
   have hz2 : heZeta ^ 2 = heZeta⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, zeta_pow_of he_modelCheck]
+    rw [eq_inv_iff_mul_eq_one, ← pow_succ, zeta_pow_of CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true]
   rcases h with h | h
   · exact Or.inl h
   · exact Or.inr (h.trans hz2.symm)

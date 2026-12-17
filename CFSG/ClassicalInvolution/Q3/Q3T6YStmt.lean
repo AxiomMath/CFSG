@@ -31,17 +31,13 @@ variable {F : Type} [Group F] [Finite F]
           q * (u * q * u⁻¹) = (u * q * u⁻¹) * q →
             q * (u * q * u⁻¹) ∈ Subgroup.normalizer (I : Set F)
 
-theorem mem_normalizer_of_trivial {r : F} (hr2 : r * r = 1) {I : Subgroup F}
-    (htriv : ∀ j ∈ I, ⁅r, j⁆ ∈ oddCoreOf I) : r ∈ Subgroup.normalizer (I : Set F) :=
-  CFSG.ClassicalInvolution.Q3.Q3T6X.mem_normalizer_of_trivial hr2 htriv
-
 theorem diagInputNormOn_iff (S : Set F) :
     DiagInputNormOn F S ↔ DiagInputTrivOn F S ∧ DiagInputNontrivOn F S := by
   constructor
   · intro h
     refine ⟨?_, ?_⟩
     · intro Q r u hQ hrS huS hu2 hur hne I hI htriv q hq hq2 hqc
-      exact h hQ hrS huS hu2 hur hne hI (mem_normalizer_of_trivial hQ.mul_self htriv) hq hq2 hqc
+      exact h hQ hrS huS hu2 hur hne hI (Q3T6X.mem_normalizer_of_trivial hQ.mul_self htriv) hq hq2 hqc
     · intro Q r u hQ hrS huS hu2 hur hne I hI hrI _ q hq hq2 hqc
       exact h hQ hrS huS hu2 hur hne hI hrI hq hq2 hqc
   · rintro ⟨hT, hN⟩ Q r u hQ hrS huS hu2 hur hne I hI hrI q hq hq2 hqc

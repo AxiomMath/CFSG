@@ -2,22 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicNoncentral17
 public import Certificates.Certificate43
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3167
-public import Certificates.Certificate3172
 public import Certificates.Certificate4034
 public import Certificates.Certificate4053
 public import Certificates.Certificate4079
-public import Certificates.Certificate4102
 public import Certificates.Certificate4140
 public import Certificates.Certificate4143
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312HsKInputs
 import Certificates.Kernel.HSA312.Struct
 import Certificates.Kernel.HSQuot.Final
-public import Certificates.Certificate7122
 public import Certificates.Certificate8018
-public import Certificates.Certificate8026
 public import Certificates.Certificate8029
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicModelGlue
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicLocal17
@@ -42,7 +35,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -91,7 +83,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -110,7 +101,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C4Statement
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F9FiveStruct
@@ -164,12 +154,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42A57Def
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
@@ -189,6 +176,8 @@ import CFSG.Quasithin.EmptyFaithful.S143Pre
 import CFSG.Quasithin.EmptyFaithful.T1531Close2
 import CFSG.Quasithin.EmptyFaithful.T1531In66b
 import CFSG.Quasithin.Vol2.Ch10SecA1012Three
+import Certificates.Kernel.RuDc.Facts
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHSFacts
 
 public section
 
@@ -366,9 +355,9 @@ theorem sporadicNoncentral_HS :
     exact list_unique (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) (hs_complete hsLat_of_cert) hc
       hΓ hua Z hZS hZc
   have h41 : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 1 :=
-    (CFSG.Quasithin.A312Hs.hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+    (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide)
   have h42 : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 2 :=
-    (CFSG.Quasithin.A312Hs.hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+    (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide)
   have hP : Nat.card ↥((hsCtx hsLat_of_cert).Y 1 ⊓ (hsCtx hsLat_of_cert).Y 2) = 3 * 512 :=
     snc_card_inf (le_inf h41 h42) (by rw [hs_member_card hsLat_of_cert 4 (by norm_num)]; rfl)
       (by rw [hs_member_card hsLat_of_cert 1 (by norm_num)]; rfl)
@@ -397,7 +386,7 @@ theorem sporadicNoncentral_Ru :
   have hc : ∀ j < 5, Nat.card (ruCtx.Y j) = #[1, 15, 21, 3, 3][j]! * 2 ^ 14 := fun j hj => by
     rw [ru_member_card j hj]
     norm_num
-  have hΓ : Nat.card (J ruData) = 8906625 * 2 ^ 14 := by rw [ru_card]; ring
+  have hΓ : Nat.card (J ruData) = 8906625 * 2 ^ 14 := by rw [QuasithinUnique.Ch1.SporLat.RuK.ru_card]; ring
   have hu : ∀ a, (a = 1 ∨ a = 2) → ∀ Z : Subgroup (J ruData), ruCtx.S ≤ Z →
       Nat.card Z = Nat.card (ruCtx.Y a) → Z = ruCtx.Y a := by
     rintro a ha Z hZS hZc

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3ExIntr
 public import CFSG.ClassicalInvolution.Q3.Q3DBFuzzy
 public import CFSG.ClassicalInvolution.Q3.Q3UBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -88,7 +89,7 @@ theorem exactMembers3_of_alphaDEdge (hnab : ∃ a b : G, a * b ≠ b * a)
     · exact Subgroup.mem_centralizer_iff.mpr hNt
   have hNV : N ≤ Subgroup.centralizer (V : Set G) := Subgroup.le_centralizer_iff.mp hVN
   have hnc : ∀ f ∈ V, f ≠ 1 → f ∉ Subgroup.center G := fun f _ hf1 hmem =>
-    Q3W.not_subset_center_of_ne_one hnab hf1 (Set.singleton_subset_iff.mpr hmem)
+    not_subset_center_of_ne_one hnab hf1 (Set.singleton_subset_iff.mpr hmem)
   refine Q3.exactMembers3_of_deltaCore_eq_bot hΩ.conjInvariant hLoc hNΩ ht hNV hnc hδ ?_
   obtain ⟨g₀, hg₀⟩ := hNΩ
   have hg₀' : conjSub g₀ K = N := hg₀
@@ -131,7 +132,7 @@ theorem exists_dEdge_distinct (hnab : ∃ a b : G, a * b ≠ b * a) (hz : IsClas
     have h3 := involution_unique3 h1 h2
     calc g * z = (g * z * g⁻¹) * g := by group
       _ = z * g := by rw [← h3]
-  exact Q3W.not_subset_center_of_ne_one hnab hz.ne_one (Set.singleton_subset_iff.mpr hcentral)
+  exact not_subset_center_of_ne_one hnab hz.ne_one (Set.singleton_subset_iff.mpr hcentral)
 
 end DEdge
 

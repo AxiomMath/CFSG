@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43BCP
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -46,6 +45,8 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -109,18 +110,18 @@ theorem sz32b_y_not_mem_W (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
   have hyN : y ∈ Subgroup.normalizer (L₁ : Set Y) := sz32b_Pb_le_N1 h hY.pres.y_mem
   have hA₁ : ∀ g ∈ L₁ ⊔ L₂, ∃ l ∈ L₁, ∀ x ∈ L₁, g * x * g⁻¹ = l * x * l⁻¹ := by
     intro g hg
-    obtain ⟨u, hu, v, hv, rfl⟩ := (A10B123.mem_sup_iff_of_comm (sz32b_comm h)).1 hg
+    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_of_forall_commute (szh1c_syl_commute h)).1 hg
     refine ⟨u, hu, fun x hx => ?_⟩
-    have hxv : x * v = v * x := sz32b_comm h x hx v hv
+    have hxv : x * v = v * x := szh1c_syl_commute h x hx v hv
     have e : v * x * v⁻¹ = x := by rw [← hxv]; group
     calc u * v * x * (u * v)⁻¹ = u * (v * x * v⁻¹) * u⁻¹ := by group
       _ = u * x * u⁻¹ := by rw [e]
   have hA₂ : ∀ g ∈ L₁ ⊔ L₂, ∃ l ∈ L₂, ∀ x ∈ L₂, g * x * g⁻¹ = l * x * l⁻¹ := by
     intro g hg
-    obtain ⟨u, hu, v, hv, rfl⟩ := (A10B123.mem_sup_iff_of_comm (sz32b_comm h)).1 hg
+    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_of_forall_commute (szh1c_syl_commute h)).1 hg
     refine ⟨v, hv, fun x hx => ?_⟩
     have hw : v * x * v⁻¹ ∈ L₂ := L₂.mul_mem (L₂.mul_mem hv hx) (L₂.inv_mem hv)
-    have huw : u * (v * x * v⁻¹) = (v * x * v⁻¹) * u := sz32b_comm h u hu _ hw
+    have huw : u * (v * x * v⁻¹) = (v * x * v⁻¹) * u := szh1c_syl_commute h u hu _ hw
     calc u * v * x * (u * v)⁻¹ = u * (v * x * v⁻¹) * u⁻¹ := by group
       _ = v * x * v⁻¹ := by rw [huw]; group
   obtain ⟨l₁, hl₁, hl₁'⟩ := szh1_inner_of_mem_O5 hI713 (H := Subgroup.normalizer (L₁ : Set Y))
@@ -131,7 +132,7 @@ theorem sz32b_y_not_mem_W (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
     hsd₂.2.1 hsd₂.2.2 hr₂ hyN hY.pres.y5 hyW
   have hz1 : ∀ x ∈ L₁, ((l₁ * l₂)⁻¹ * y) * x = x * ((l₁ * l₂)⁻¹ * y) := by
     intro x hx
-    have hc : x * l₂ = l₂ * x := sz32b_comm h x hx l₂ hl₂
+    have hc : x * l₂ = l₂ * x := szh1c_syl_commute h x hx l₂ hl₂
     have e1 : (l₁ * l₂)⁻¹ * (y * x * y⁻¹) * (l₁ * l₂) = x := by
       rw [hl₁' x hx]
       calc (l₁ * l₂)⁻¹ * (l₁ * x * l₁⁻¹) * (l₁ * l₂) = l₂⁻¹ * (x * l₂) := by group
@@ -144,8 +145,8 @@ theorem sz32b_y_not_mem_W (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
     exact mul_inv_eq_iff_eq_mul.1 e3
   have hz2 : ∀ x ∈ L₂, ((l₁ * l₂)⁻¹ * y) * x = x * ((l₁ * l₂)⁻¹ * y) := by
     intro x hx
-    have hc : l₁ * x = x * l₁ := sz32b_comm h l₁ hl₁ x hx
-    have hc12 : l₁ * l₂ = l₂ * l₁ := sz32b_comm h l₁ hl₁ l₂ hl₂
+    have hc : l₁ * x = x * l₁ := szh1c_syl_commute h l₁ hl₁ x hx
+    have hc12 : l₁ * l₂ = l₂ * l₁ := szh1c_syl_commute h l₁ hl₁ l₂ hl₂
     have e1 : (l₁ * l₂)⁻¹ * (y * x * y⁻¹) * (l₁ * l₂) = x := by
       rw [hl₂' x hx, hc12]
       calc (l₂ * l₁)⁻¹ * (l₂ * x * l₂⁻¹) * (l₂ * l₁) = l₁⁻¹ * (x * l₁) := by group

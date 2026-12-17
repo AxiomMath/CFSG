@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -19,13 +20,9 @@ private lemma ggK1CAr_hasOrbit_su (t : ℕ) :
     ggK1CCo_Kind.hasOrbit (ggK1CCo_Kind.su t) = decide (t ≠ 1) := by
   rcases t with _ | _ | t <;> rfl
 
-private lemma ggK1CAr_decide_and (a b : Prop) [Decidable a] [Decidable b] :
-    decide (a ∧ b) = (decide a && decide b) := by
-  by_cases ha : a <;> by_cases hb : b <;> simp_all
-
 private lemma ggK1CAr_bool_aux (j t : ℕ) :
     (decide (t ≠ 1) && decide (1 ≤ j ∧ 1 ≤ t)) = decide (1 ≤ j ∧ 2 ≤ t) := by
-  rw [← ggK1CAr_decide_and, decide_eq_decide]
+  rw [← ggK1Dk_decide_and, decide_eq_decide]
   omega
 
 private lemma ggK1CAr_hasOrbit_and (d j t : ℕ) :
@@ -100,24 +97,10 @@ private lemma ggK1CAr_sp_part (nf m0 : ℕ) :
     have h2 : ¬ (k + 3 = 2 ∧ nf = 1) := by omega
     simp [ggK1CCo_Kind.hasOrbit, ggK1CCo_kindOrbit]
 
-private lemma ggK1CAr_lambda2_A (n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) (h : r = 1 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
-
 private lemma ggK1CAr_lambda2_C (n r : ℕ) (hn : 1 ≤ n) (hr : 2 ≤ r) (h : r = 2 → 2 ≤ n) :
     LargeEvenInLambda2 (⟨.C, r, n⟩ : LargeEvenLabel) := by
   simp only [LargeEvenInLambda2]
   exact ⟨hn, hr, h⟩
-
-private lemma ggK1CAr_lambda2_twA (n r : ℕ) (hn : 1 ≤ n) (hr : 2 ≤ r) (h : r = 2 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.twA, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
-
-private lemma ggK1CAr_lambda2_B2der :
-    LargeEvenInLambda2 (⟨.B2der, 0, 1⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
 
 private lemma ggK1CAr_blockA_arith {r nf d : ℕ} (hnf : 1 ≤ nf) (hr : 1 ≤ r)
     (hqs : (ggMultBlockA r nf d).qs = true) :
@@ -125,17 +108,17 @@ private lemma ggK1CAr_blockA_arith {r nf d : ℕ} (hnf : 1 ≤ nf) (hr : 1 ≤ r
   by_cases hd : d = 1
   · rw [ggMultBlockA, ite_eq_left hd] at hqs ⊢
     rw [decide_eq_true_eq] at hqs
-    exact ⟨dvd_refl nf, ggK1CAr_lambda2_A nf r hnf hr (by rintro rfl; omega)⟩
+    exact ⟨dvd_refl nf, ggK1Dk_lambda2_A nf r hnf hr (by rintro rfl; omega)⟩
   · rw [ggMultBlockA, ite_eq_right hd] at hqs ⊢
     by_cases h2 : 2 ≤ r
     · rw [ite_eq_left h2] at hqs ⊢
       rw [decide_eq_true_eq] at hqs
-      exact ⟨dvd_refl nf, ggK1CAr_lambda2_twA nf r hnf h2 (by rintro rfl; omega)⟩
+      exact ⟨dvd_refl nf, ggK1Dk_lambda2_twA nf r hnf h2 (by rintro rfl; omega)⟩
     · rw [ite_eq_right h2] at hqs ⊢
       have hr1 : r = 1 := by omega
       subst hr1
       rw [decide_eq_true_eq] at hqs
-      exact ⟨dvd_refl nf, ggK1CAr_lambda2_A nf 1 hnf le_rfl (by intro _; omega)⟩
+      exact ⟨dvd_refl nf, ggK1Dk_lambda2_A nf 1 hnf le_rfl (by intro _; omega)⟩
 
 private lemma ggK1CAr_orb0_arith {m0 nf : ℕ} (hnf : 1 ≤ nf) {o : GGKacOrbit}
     (ho : o ∈ (if m0 = 1 then [⟨⟨.A, 1, nf⟩, decide (nf ≠ 1)⟩]
@@ -146,12 +129,12 @@ private lemma ggK1CAr_orb0_arith {m0 nf : ℕ} (hnf : 1 ≤ nf) {o : GGKacOrbit}
   · rw [List.mem_singleton] at ho
     subst ho
     have hne : nf ≠ 1 := by rwa [decide_eq_true_eq] at hqs
-    exact ⟨dvd_refl nf, ggK1CAr_lambda2_A nf 1 hnf le_rfl (by intro _; omega)⟩
+    exact ⟨dvd_refl nf, ggK1Dk_lambda2_A nf 1 hnf le_rfl (by intro _; omega)⟩
   · rw [List.mem_singleton] at ho
     subst ho
     obtain ⟨_, hnf1⟩ := h2
     subst hnf1
-    exact ⟨one_dvd 1, ggK1CAr_lambda2_B2der⟩
+    exact ⟨one_dvd 1, ggTUClC_lambda2_B2der⟩
   · rw [List.mem_singleton] at ho
     subst ho
     refine ⟨dvd_refl nf, ggK1CAr_lambda2_C nf m0 hnf h3 ?_⟩

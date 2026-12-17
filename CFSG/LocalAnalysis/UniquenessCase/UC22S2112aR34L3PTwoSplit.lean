@@ -99,7 +99,7 @@ theorem uc22s2112l3p_false_of_invertSplit (hIS : L3InvertSplit) {D : Data G} (h1
       rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff D.M, Subgroup.subgroupOf_map_subtype,
         inf_eq_left.mpr hTM, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact D.sylowM
-    have h := PartTwo.s16c7_isSylowOf_map hT θ
+    have h := S15.kSecLift_isSylowOf_map hT θ
     rwa [← MonoidHom.range_eq_map] at h
   have hBab' : IsMulCommutative ↥(B'.map θ) := by
     refine ⟨⟨fun x y => ?_⟩⟩

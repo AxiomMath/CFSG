@@ -23,14 +23,6 @@ section Facts
 
 variable {F : Type} [Field F]
 
-theorem spLam_zero_commute_one (X Y : SL(2, F)) :
-    lam (k := F) (0 : Fin 2) X * lam 1 Y = lam 1 Y * lam 0 X := by
-  apply statedSp_ext
-  simp only [Subgroup.coe_mul, Units.val_mul, coe_lam]
-  refine (IsSupp.commute (isSupp_pairMat _) (isSupp_pairMat _) ?_).eq
-  rw [Set.disjoint_left]
-  rintro x (rfl | rfl) (h | h) <;> simp_all
-
 theorem proj_lam_injective (i : Fin 2) :
     Function.Injective ((proj 2 F).comp (lam (k := F) i)) := by
   rw [injective_iff_map_eq_one]
@@ -49,14 +41,6 @@ theorem exists_commuting_sl2_psp4 :
     ⟨(MonoidHom.ofInjective (proj_lam_injective 1)).symm⟩, ?_⟩
   rintro _ ⟨X, rfl⟩ _ ⟨Y, rfl⟩
   simp only [MonoidHom.comp_apply, ← map_mul, spLam_zero_commute_one]
-
-theorem sl2_exists_not_comm : ∃ x y : SL(2, F), x * y ≠ y * x := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩,
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩, fun h => ?_⟩
-  have h0 := congrArg (fun m : SL(2, F) => (m : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  change (( !![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 =
-    (( !![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 at h0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h0
 
 variable [Finite F]
 

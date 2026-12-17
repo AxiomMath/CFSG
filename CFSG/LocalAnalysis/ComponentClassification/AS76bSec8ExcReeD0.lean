@@ -100,7 +100,7 @@ theorem wordRep_conj_pinnedX
         pinnedX F4.tag K α c *
           (canonicalRep (coxeterSystem F4.tag) K ((coxeterSystem F4.tag).wordProd ω))⁻¹ =
       pinnedX F4.tag K (ω.foldr (reflect F4.tag) α) c := by
-  rw [canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, CFSG.LieType.Ree.wordProd_smul]
+  rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem commute_pinnedX_of_word
     (ω : List (Fin F4.tag.rank)) {α β α' β' : Fin F4.tag.rank → ℤ} (hα : IsRoot F4.tag α)
@@ -171,7 +171,7 @@ theorem weyl_conj_pinnedX
     canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j) * pinnedX F4.tag K α c *
         (canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement j))⁻¹ =
       pinnedX F4.tag K ((F4.fixedOrbitWord j).foldr (reflect F4.tag) α) c := by
-  rw [canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, fixedOrbitElement_smul]
+  rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two F4_two_eq_zero _ hα, fixedOrbitElement_smul]
 
 theorem gConj_pinnedX
     {α : Fin F4.tag.rank → ℤ} (hα : IsRoot F4.tag α) (c : K) :

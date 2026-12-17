@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.S1277.Gm
 public import CFSG.Certificates.Kernel.S1277KGmSound
+import CFSG.Shared.Certificates.Kernel.S1277KGmSound
 
 public section
 
@@ -36,3 +37,14 @@ theorem orbitSize_gm6 (c : ℕ) :
 end CFSG.KP.S1277Gm
 
 end
+
+namespace CFSG.KP.C7214
+open CFSG.Quasithin.H13.S127.Mod
+open CFSG.KC.S1277Gm
+open CFSG.KD.S1277Gm
+
+public theorem of_gm6 {f : List B6 → Bool} (h : f (gm6P.map B6.ofP) = true) : f gm6 = true := by
+  rw [CFSG.KP.S1277Gm.gm6_eq]
+  exact h
+
+end CFSG.KP.C7214

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.Basic
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,12 +56,6 @@ private theorem lt_inf_sylow_of_normalizer_le {r : ℕ} [Fact r.Prime] [Finite X
   have hle : P ⊓ Subgroup.normalizer (V : Set X) ≤ (S₁ : Subgroup X) :=
     isPGroup_le_of_le_normalizer (hPp.to_le inf_le_left) S₁ (inf_le_right.trans hN)
   exact lt_of_lt_of_le hlt (le_inf inf_le_left hle)
-
-private theorem card_sub_lt_of_lt [Finite X] {V W : Subgroup X} (hVW : V < W) :
-    Nat.card X - Nat.card ↥W < Nat.card X - Nat.card ↥V :=
-  Nat.sub_lt_sub_left
-    (lt_of_lt_of_le (Subgroup.card_lt_of_lt hVW) (Subgroup.card_le_card_group (H := W)))
-    (Subgroup.card_lt_of_lt hVW)
 
 theorem Holds.eq_of_inf_ne_bot [Finite X] {r : ℕ} [Fact r.Prime] (h : Holds X r)
     {S₀ : Sylow r X} (hS₀ : Subgroup.normalizer ((S₀ : Subgroup X) : Set X) ⋖ ⊤)

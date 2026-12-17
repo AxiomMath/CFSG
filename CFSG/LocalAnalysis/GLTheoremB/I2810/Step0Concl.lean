@@ -34,7 +34,7 @@ theorem s0_concl28d_aux (h : Setup28 W K S)
     rw [← this]
     group
   refine ⟨quasithinOmegaOneCenter S,
-    CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97.omegaOneCenter_ne_bot h.hS (s0_S_ne_bot h),
+    Quasithin.quasithinOmegaOneCenter_ne_bot h.hS (s0_S_ne_bot h),
     CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97.isCharIn_omegaOneCenter S, fun k hk => ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x

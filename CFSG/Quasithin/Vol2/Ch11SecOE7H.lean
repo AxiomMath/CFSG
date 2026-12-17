@@ -30,7 +30,7 @@ theorem card_le_of_le_psu3 {L A : Subgroup G} (e : ↥L ≃* ProjectiveSpecialUn
   have hE : IsElemAbelian 2 (A.comap ψ) := by
     refine ⟨⟨⟨fun x y => Subtype.ext (hψi ?_)⟩⟩, fun x hx => hψi ?_⟩
     · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-      exact commute_of_isElemAbelian hA (Subgroup.mem_comap.mp x.2) (Subgroup.mem_comap.mp y.2)
+      exact StandardType.a8nr_comm_of_mem hA (Subgroup.mem_comap.mp x.2) (Subgroup.mem_comap.mp y.2)
     · rw [map_pow, hA.2 _ (Subgroup.mem_comap.mp hx), map_one]
   calc Nat.card A = Nat.card (A.comap ψ) := by
         rw [← hAA, Subgroup.card_map_of_injective hψi, hAA]
@@ -166,7 +166,7 @@ theorem exists_member_of_psu3 {L T : Subgroup G} (h : AlmostSimple L)
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       intro x hx
       exact hcent x fun y => by rw [MonoidHom.mem_ker.mp hx, MulAut.one_apply]
-    have hP := hP2 (A'.map φ) ((isPGroup_of_isElemAbelian hA').map φ) (by
+    have hP := hP2 (A'.map φ) ((LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA').map φ) (by
       rintro _ ⟨b, hb, rfl⟩ x hx
       apply Subtype.ext
       rw [hφ, MulAut.conjNormal_apply]
@@ -182,7 +182,7 @@ theorem exists_member_of_psu3 {L T : Subgroup G} (h : AlmostSimple L)
   refine eq_top_iff.mpr ?_
   rw [← hLT]
   refine sup_le (hLD.trans (sup_le_sup_left le_sup_left _)) ?_
-  exact SecE3.le_normalizer_inf.trans le_sup_left
+  exact LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal.trans le_sup_left
 
 end Transport
 

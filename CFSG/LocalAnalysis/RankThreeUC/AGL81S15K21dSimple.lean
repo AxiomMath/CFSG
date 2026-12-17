@@ -9,6 +9,11 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21a
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -27,37 +32,33 @@ theorem exists_noncomm_of_four_dvd {S : Type} [Group S] [IsSimpleGroup S]
   · rw [← h1] at hp
     exact absurd hp (by norm_num)
 
-theorem four_dvd_two_pow_pow {f k : ℕ} (hf : 1 ≤ f) (hk : 2 ≤ k) : 4 ∣ (2 ^ f) ^ k := by
-  rw [← pow_mul]
-  exact (pow_dvd_pow 2 (by nlinarith) : 2 ^ 2 ∣ 2 ^ (f * k))
-
 open CFSG.Open CFSG.Timmesfeld.ClassicalOrders in
 theorem four_dvd_ordA_three {f : ℕ} (hf : 1 ≤ f) : 4 ∣ ordA 3 (2 ^ f) := by
   unfold ordA
   have hg : Nat.gcd (3 + 1) (2 ^ f - 1) = 1 := by
-    have := gcd_four_eq_one (odd_two_pow_pow_sub_one hf (n := 1) le_rfl)
+    have := gcd_four_eq_one (odd_pow_sub_one_two_pow hf (j := 1) le_rfl)
     simpa using this
   rw [hg, Nat.div_one]
-  exact Dvd.dvd.mul_right (four_dvd_two_pow_pow hf (by norm_num)) _
+  exact Dvd.dvd.mul_right (four_dvd_pow_two_mul hf (by norm_num)) _
 
 open CFSG.Open CFSG.Timmesfeld.ClassicalOrders in
 theorem four_dvd_ordTwistedA_three {f : ℕ} (hf : 1 ≤ f) : 4 ∣ ordTwistedA 3 (2 ^ f) := by
   unfold ordTwistedA
   have hg : Nat.gcd (3 + 1) (2 ^ f + 1) = 1 := by
-    have := gcd_four_eq_one (odd_two_pow_pow_add_one hf (n := 1) le_rfl)
+    have := gcd_four_eq_one (GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (j := 1) le_rfl)
     simpa using this
   rw [hg, Nat.div_one]
-  exact Dvd.dvd.mul_right (four_dvd_two_pow_pow hf (by norm_num)) _
+  exact Dvd.dvd.mul_right (four_dvd_pow_two_mul hf (by norm_num)) _
 
 open CFSG.Open CFSG.Timmesfeld.ClassicalOrders in
 theorem four_dvd_ordBC_two {f : ℕ} (hf : 1 ≤ f) : 4 ∣ ordBC 2 (2 ^ f) := by
   unfold ordBC
   have hg : Nat.gcd 2 (2 ^ f - 1) = 1 := by
     have h2 : Nat.Coprime 2 (2 ^ f - 1) :=
-      Nat.coprime_two_left.mpr (by simpa using odd_two_pow_pow_sub_one hf (n := 1) le_rfl)
+      Nat.coprime_two_left.mpr (by simpa using odd_pow_sub_one_two_pow hf (j := 1) le_rfl)
     exact h2
   rw [hg, Nat.div_one]
-  exact Dvd.dvd.mul_right (four_dvd_two_pow_pow hf (by norm_num)) _
+  exact Dvd.dvd.mul_right (four_dvd_pow_two_mul hf (by norm_num)) _
 
 open CFSG.Open in
 theorem four_dvd_ordTwistedA_four_four : 4 ∣ ordTwistedA 4 4 := by
@@ -67,7 +68,7 @@ theorem four_dvd_ordTwistedA_four_four : 4 ∣ ordTwistedA 4 4 := by
 theorem four_dvd_card_alt {n : ℕ} (hn : n = 6 ∨ n = 8) :
     4 ∣ Nat.card (alternatingGroup (Fin n)) := by
   rcases hn with rfl | rfl
-  · rw [K21aProof.card_alt6]; norm_num
+  · rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num
   · rw [nat_card_alternatingGroup]; norm_num [Nat.factorial]
 
 end K21dSimpleProof
@@ -99,7 +100,7 @@ theorem simple_G2 {S : Type} [Group S] [Finite S] {Q : TauCeti.PrimePower}
   simp only at hc
   rw [hc]
   unfold ordG2
-  exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (four_dvd_two_pow_pow hf (by norm_num)) _) _
+  exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (four_dvd_pow_two_mul hf (by norm_num)) _) _
 
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.ClassicalOrders K21dSimpleProof in
 theorem k21dSimple_holds : K21dSimple := by
@@ -123,7 +124,7 @@ theorem k21dSimple_holds : K21dSimple := by
           exact four_dvd_ordBC_two hf
         exact fin h4 (CFSG.LieType.Simplicity.fam_classical_converse S ⟨_, _, _, _, hm⟩).2.2
       ·
-        have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hQ] at hm
         have h4 : 4 ∣ Nat.card S := by
           have hc := (card_statedClassicalModel_two hm).1 rfl

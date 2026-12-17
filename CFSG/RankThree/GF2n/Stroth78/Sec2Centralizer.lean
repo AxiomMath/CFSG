@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.Basic
 public import CFSG.GroupTheory.SmallFixedTwoGroup.LemmaAIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -210,7 +212,7 @@ theorem card_centralizer_Q (S : Setting z E F) {a f : G} (haQ : a ∈ Q z) (_haZ
     have hxF : x ∈ F := (Subgroup.mem_inf.mp hxCF).2
     have hxEF : x ∈ E ⊓ F := Subgroup.mem_inf.mpr ⟨hxE, hxF⟩
     simpa [S.hyp.inf_eq_bot] using hxEF
-  rw [card_sup_of_comm (fun x hx y hy => (S.hyp.commute x hx y (Subgroup.mem_inf.mp hy).2).eq)
+  rw [card_sup_eq_mul (fun x hx y hy => (S.hyp.commute x hx y (Subgroup.mem_inf.mp hy).2).eq)
     hinf, card_centralizer_F S hf hfZ]
 
 @[expose] def CommutatorOrthogonality (_S : Setting z E F) : Prop :=

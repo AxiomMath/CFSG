@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229ZB
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.OrderPrimeConj
 import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Planes
 import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -79,9 +81,9 @@ theorem uc22ine229_l34_normalizes {M Y : Subgroup G} (hY : Y ∈ calC M) {X : Su
   by_contra hmY
   set W := Y.map (MulAut.conj m).toMonoidHom with hW
   have hMm : M.map (MulAut.conj m).toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hm)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hm)
   have hWc : W ∈ calC M := UC6S846.calC_map M (MulAut.conj m) hMm hY
-  have hne : W ≠ Y := fun h => hmY (UC6S846.mem_normalizer_iff_map_conj.2 h)
+  have hne : W ≠ Y := fun h => hmY (sz32b_mem_normalizer_iff_map.2 h)
   have hXM : X ≤ M := hXY.trans hY.1.le
   have hcomm : ∀ w ∈ W, ∀ x ∈ X, w * x * w⁻¹ * x⁻¹ ∈ pCoreOf 2 M := fun w hw x hx =>
     uc22ine229_commutator_mem_of_ne hWc hY hne hw (hXY hx)
@@ -111,9 +113,9 @@ theorem uc22ine229_l34_normalizes {M Y : Subgroup G} (hY : Y ∈ calC M) {X : Su
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h5) (Subgroup.mem_sup_left h4)
   have : Group.IsNilpotent ↥(pCoreOf 2 M) := (UC6S846.isPGroup_pCoreOf M).isNilpotent
   have : Group.IsSolvable ↥(pCoreOf 2 M ⊔ (normalizer (X : Set G) ⊓ M)) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer
       (inf_le_right.trans (Subgroup.le_normalizer.trans
-        (UC6S846.normalizer_le_normalizer_pCoreOf M))) inferInstance hsol
+        (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M))) inferInstance hsol
   have : Group.IsSolvable ↥W :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hWV)
       (Subgroup.inclusion_injective hWV)
@@ -160,7 +162,7 @@ theorem uc22ine229_l34_eq_mul {M Y : Subgroup G} (hYM : Y ≤ M)
     ext x
     simp [mul_assoc]
   have hn : m⁻¹ * (g : G) ∈ normalizer (X : Set G) := by
-    rw [UC6S846.mem_normalizer_iff_map_conj, hcomp1, ← Subgroup.map_map, e, hXm,
+    rw [sz32b_mem_normalizer_iff_map, hcomp1, ← Subgroup.map_map, e, hXm,
       Subgroup.map_map, hcomp2, Subgroup.map_id]
   refine ⟨(g : G)⁻¹ * m, ⟨?_, M.mul_mem (M.inv_mem (hYM g.2)) hm⟩, m⁻¹ * g * m, ?_, by group⟩
   · simpa [mul_assoc] using (normalizer (X : Set G)).inv_mem hn

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiNotSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,7 +24,7 @@ theorem SzR2.d_mem_normalizer_szR (hS : SzR2 T₁ R₂ t d) (hc : SzRootCoords T
       have e := commute_of_mem_zpowers hs hS.d_comm
       rw [mul_assoc, ← e, inv_mul_cancel_left]
       exact hs
-  exact mem_normalizer_sup (mem_normalizer_sup hT hS.d_mem) ht
+  exact mem_normalizer_sup' (mem_normalizer_sup' hT hS.d_mem) ht
 
 namespace SzRCoords2
 
@@ -32,7 +34,7 @@ theorem map_conj_d (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v �
   obtain ⟨y, hy, r, hr, s, hs, rfl⟩ := hS.exists_decomp' hx
   have hyR := le_szR_left T₁ R₂ t hy
   have hrR := le_szR_mid T₁ R₂ t hr
-  have hsR : s ∈ szR T₁ R₂ t := mem_sup_right hs
+  have hsR : s ∈ szR T₁ R₂ t := Subgroup.mem_sup_right hs
   have hdy := hc.conj_mem y hy
   have hdr := hS.conj_d_mem hr
   have hds : d⁻¹ * s * d = s := by
@@ -95,11 +97,11 @@ theorem exists_mem_normalizer_conj_t_not_mem (hG : ¬ ∃ N : Subgroup G, N.Norm
   have hTR : T₁ ⊔ zpowers t ≤ szR T₁ R₂ t :=
     sup_le (le_szR_left T₁ R₂ t) (zpowers_le.mpr htR)
   have hwR : z * r ∈ szR T₁ R₂ t ⊔ zpowers z :=
-    mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left (le_szR_mid T₁ R₂ t hr))
+    mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left (le_szR_mid T₁ R₂ t hr))
   have heq := hsyl.eq_of_le (le_sup_left : T₁ ⊔ zpowers t ≤ T₁ ⊔ zpowers t ⊔ zpowers (z * r))
     (sup_le hsyl.le (zpowers_le.mpr hwC))
     (hz2.to_le (sup_le (hTR.trans le_sup_left) (zpowers_le.mpr hwR)))
-  have hw : z * r ∈ T₁ ⊔ zpowers t := heq ▸ mem_sup_right (mem_zpowers (z * r))
+  have hw : z * r ∈ T₁ ⊔ zpowers t := heq ▸ Subgroup.mem_sup_right (mem_zpowers (z * r))
   apply hzR
   have e : z = z * r * r⁻¹ := by group
   rw [e]
@@ -121,7 +123,7 @@ theorem commute_of_gamma_eq_zero (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (hγ
   have hrR := le_szR_mid T₁ R₂ t hr
   have h0 : v (x * r * x⁻¹ * r⁻¹) = 0 := by
     rw [h.comm x hxR r hrR, h.of_T₁ x hx, h.of_R₂ r hr, hγ]
-    simp [szCommMap, zero_pow (SzRadical.two_pow_ne_zero _)]
+    simp [szCommMap, zero_pow (two_pow_ne_zero _)]
   have h1 := h.v_inj _ (h.comm_mem x hxR r hrR) h0
   calc x * r = x * r * x⁻¹ * r⁻¹ * (r * x) := by group
     _ = r * x := by rw [h1, one_mul]
@@ -152,7 +154,7 @@ theorem SzR2.inf_centralizer_sup_eq (hS : SzR2 T₁ R₂ t d)
     obtain ⟨y, hy, r, hr, rfl⟩ := hxH
     have hyA : y ∈ szA₁ T₁ := by
       refine mem_szA₁.mpr ⟨hy, mem_centralizer_iff.mpr fun w hw => ?_⟩
-      have e1 := mem_centralizer_iff.mp hxC w (mem_sup_left hw)
+      have e1 := mem_centralizer_iff.mp hxC w (Subgroup.mem_sup_left hw)
       have e2 := hcomm w hw r hr
       have e3 : w * y * r = y * w * r := by
         calc w * y * r = w * (y * r) := by group

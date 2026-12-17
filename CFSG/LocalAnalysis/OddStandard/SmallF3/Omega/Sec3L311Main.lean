@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Main
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L311Aux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Syl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +33,7 @@ theorem pocketCore2_le_conjugate [Finite G] (h33 : Asc82Lemma33F) (h34a : Asc82L
     intro h hh
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
   have hu2 : orderOf (t * z) = 2 := by
-    rw [← hg, orderOf_conjugate_eq]
+    rw [← hg, GF2Type.CenterFour.orderOf_conj_eq']
     exact hS.involution
   rcases h34a G t L hS t L z K (t * z) (CFSG.conjugate L g) hD hu2 ⟨t, htc, rfl⟩
       hS'.component (Or.inl hS'.inF) with hcomm | hle
@@ -61,7 +62,7 @@ theorem twoU43Comps_le_conjugate [Finite G] (h34c : Asc82Lemma34c) (h36 : Asc82L
     exact hS.conjugate g
   have hΩ' := lieModel_quotient_oddCore_conjugate g hΩ
   have hu2 : orderOf (t * z) = 2 := by
-    rw [← hg, orderOf_conjugate_eq]
+    rw [← hg, GF2Type.CenterFour.orderOf_conj_eq']
     exact hS.involution
   have h39K := h39 G t L hS d K hd2 hdL hdK hKc hK2
   have hdp : ¬ IsI4PlusIn (CFSG.conjugate L g) d := by

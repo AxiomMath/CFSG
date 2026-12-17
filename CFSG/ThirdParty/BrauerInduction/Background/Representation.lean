@@ -5,6 +5,7 @@ public import Mathlib.RepresentationTheory.Intertwining
 public import Mathlib.RepresentationTheory.Invariants
 
 public import Mathlib.RepresentationTheory.Character
+public import TauCeti.RepresentationTheory.Rep.DirectSum.Character
 
 public section
 
@@ -137,26 +138,6 @@ lemma char_prod_eq_add [Module.Finite k V] [Module.Finite k W]
   dsimp[Representation.prod]
   exact LinearMap.trace_prodMap' (ρ g) (σ g)
 
-section directSum
-
-variable {ι : Type*} [Fintype ι] {V : ι → Type*}
-variable [(i : ι) → AddCommGroup (V i)]
-variable [(i : ι) → Module k (V i)]
-variable [(i : ι) → Module.Free k (V i)]
-variable [(i : ι) → Module.Finite k (V i)]
-
-open DirectSum
-
-/-- The character of a finite direct sum of representations is the sum of the
-  characters of the summands. -/
-@[simp]
-lemma char_directSum (ρ : (i : ι) → Representation k G (V i)) (g : G) :
-    (Representation.directSum ρ).character g = ∑ i, (ρ i).character g := by
-  dsimp[character]
-  exact DirectSum.trace_lmap fun x ↦ (ρ x) g
-
-end directSum
-
 section numOfFixedPoints
 
 variable {k G : Type*} [Monoid G] [CommRing k]
@@ -186,7 +167,7 @@ lemma ofMulAction_trace
       if g • x = x then 1 else 0
     rw [LinearMap.toMatrix_apply]
     dsimp [b]
-    simp [Finsupp.single_apply]
+    simp [Finsupp.single_apply, eq_comm]
   · rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.sum_boole]
 
 end numOfFixedPoints

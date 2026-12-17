@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusSigned
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -8,25 +10,10 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.StandardType
 
-private lemma c2slomqtc_ne_neg_self {m : ℕ} (hm : Odd m) {A : ZMod m} (hA : A ≠ 0) :
-    A ≠ -A := by
-  intro h
-  have hAA : A + A = 0 := (eq_neg_iff_add_eq_zero).1 h
-  have h2 : (2 : ZMod m) * A = 0 := by simpa [two_mul] using hAA
-  exact hA ((IsUnit.mul_right_eq_zero
-    ((ZMod.isUnit_iff_coprime 2 m).2 hm.coprime_two_right.symm)).1 h2)
-
 private lemma c2slomqtc_intCast_mul_ne_zero {m : ℕ} {A : ZMod m} (hA : A ≠ 0) {e f : ℤ}
     (he : e = 1 ∨ e = -1) (hf : f = 1 ∨ f = -1) :
     ((e : ZMod m) * ((f : ZMod m) * A)) ≠ 0 := by
   rcases he with rfl | rfl <;> rcases hf with rfl | rfl <;> simp [hA]
-
-private lemma c2slomqtc_injective_four {α : Type*} {v0 v1 v2 v3 : α}
-    (h01 : v0 ≠ v1) (h02 : v0 ≠ v2) (h03 : v0 ≠ v3)
-    (h12 : v1 ≠ v2) (h13 : v1 ≠ v3) (h23 : v2 ≠ v3) :
-    Function.Injective ![v0, v1, v2, v3] := by
-  intro i l h
-  fin_cases i <;> fin_cases l <;> simp_all
 
 theorem omq_exists_four_orbit_two_coord {n : ℕ} (hn : 3 ≤ n) {m : ℕ} (hm : Odd m)
     {A B : ZMod m} (hA : A ≠ 0) (hB : B ≠ 0) {a b : Fin n} (hab : a ≠ b)
@@ -38,8 +25,8 @@ theorem omq_exists_four_orbit_two_coord {n : ℕ} (hn : 3 ≤ n) {m : ℕ} (hm :
       (∀ i, ∃ (π' : Equiv.Perm (Fin n)) (s' : Fin n → ℤ), SpIsSign s' ∧ ∏ c, s' c = 1 ∧
         omqSignedAct π' s' (Pi.single a A + Pi.single b B) = u i) ∧
       ∀ i l, u i ≠ omqSignedAct π s (u l) := by
-  have hAneg : A ≠ -A := c2slomqtc_ne_neg_self hm hA
-  have hBneg : B ≠ -B := c2slomqtc_ne_neg_self hm hB
+  have hAneg : A ≠ -A := ZMod.ne_neg_self hm hA
+  have hBneg : B ≠ -B := ZMod.ne_neg_self hm hB
   rcases hx with ⟨hπ0, hs0⟩ | ⟨hπ01, hπ10, hs01⟩
   ·
     let z : Fin n := ⟨0, by omega⟩
@@ -100,7 +87,7 @@ theorem omq_exists_four_orbit_two_coord {n : ℕ} (hn : 3 ≤ n) {m : ℕ} (hm :
       unfold omqSignedAct
       rw [hsymm, huzall l, hs0]
       simp
-    refine ⟨![v0, v1, v2, v3], c2slomqtc_injective_four hv01 hv02 hv03 hv12 hv13 hv23,
+    refine ⟨![v0, v1, v2, v3], vec_injective hv01 hv02 hv03 hv12 hv13 hv23,
       ?_, ?_⟩
     · intro i
       fin_cases i
@@ -192,7 +179,7 @@ theorem omq_exists_four_orbit_two_coord {n : ℕ} (hn : 3 ≤ n) {m : ℕ} (hm :
         have hkey := c2slomqtc_intCast_mul_ne_zero (A := A) hA (hs z)
           (Or.inr (rfl : (-1 : ℤ) = -1))
         simpa using hkey
-    refine ⟨![v0, v1, v2, v3], c2slomqtc_injective_four hv01 hv02 hv03 hv12 hv13 hv23,
+    refine ⟨![v0, v1, v2, v3], vec_injective hv01 hv02 hv03 hv12 hv13 hv23,
       ?_, ?_⟩
     · intro i
       fin_cases i

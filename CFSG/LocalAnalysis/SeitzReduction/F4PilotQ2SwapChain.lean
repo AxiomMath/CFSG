@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainEdge
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapEdgeChains
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,34 +44,6 @@ section Frames
 
 variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
 
-theorem subgroupToG_trans_symm_eq (e : L ≃* adjointGroup .F4 K) (ψ : MulAut (adjointGroup .F4 K))
-    (W : Subgroup (adjointGroup .F4 K)) :
-    subgroupToG (e.trans ψ.symm) W = subgroupToG e (W.map ψ.toMonoidHom) := by
-  unfold subgroupToG
-  congr 1
-  rw [Subgroup.map_map]
-  rfl
-
-theorem subgroupToG_map_conj_eq (e : L ≃* adjointGroup .F4 K) (W : Subgroup (adjointGroup .F4 K))
-    (m : adjointGroup .F4 K) :
-    subgroupToG e (W.map (MulAut.conj m).toMonoidHom) =
-      (subgroupToG e W).map (MulAut.conj ((e.symm m : L) : G)).toMonoidHom := by
-  unfold subgroupToG
-  rw [Subgroup.map_map, Subgroup.map_map, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem map_mulAut_mul {M : Type*} [Group M] (a b : MulAut M) (W : Subgroup M) :
-    W.map (a * b).toMonoidHom = (W.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_mulAut_one {M : Type*} [Group M] (W : Subgroup M) :
-    W.map (1 : MulAut M).toMonoidHom = W := by
-  ext x
-  simp
-
 end Frames
 
 section Realized
@@ -103,15 +77,15 @@ theorem exists_realized {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGroup .
   · rw [pow_zero, mul_one] at hgk'
     subst hgk'
     obtain ⟨Q, hQinj, hQr⟩ := E8Pilot.exists_swapParam_conj P hinj n hnt
-    refine ⟨_, Q, hQinj, (subgroupToG_map_conj_eq e _ g').symm, ?_⟩
-    rw [hQr, hrange, map_centralizerPerfectCore, ← subgroupToG_map_conj_eq]
+    refine ⟨_, Q, hQinj, (subgroupToG_map_conj e _ g').symm, ?_⟩
+    rw [hQr, hrange, map_centralizerPerfectCore, ← subgroupToG_map_conj]
   · rw [pow_one] at hgk'
     subst hgk'
     obtain ⟨Q, hQinj, hQr⟩ := E8Pilot.exists_swapParam_conj P' hinj' n hnt
     refine ⟨_, Q, hQinj, ?_, ?_⟩
-    · rw [subgroupToG_trans_symm_eq, ← subgroupToG_map_conj_eq, map_mulAut_mul]
-    · rw [hQr, hrange', map_centralizerPerfectCore, subgroupToG_trans_symm_eq,
-        ← subgroupToG_map_conj_eq, map_mulAut_mul]
+    · rw [subgroupToG_trans_symm, ← subgroupToG_map_conj, map_mulAut_mul]
+    · rw [hQr, hrange', map_centralizerPerfectCore, subgroupToG_trans_symm,
+        ← subgroupToG_map_conj, map_mulAut_mul]
 
 end Realized
 
@@ -156,18 +130,18 @@ theorem exists_twistOn_of_modelEdge {t : G} (hw : F4Work L K t 1) (e : L ≃* ad
   rw [← hcl]
   refine exists_twistOn_of_frames_F4_two hw hF hXJ hcyc hX₀ (e.trans ψ₁.symm) (e.trans ψ₂.symm)
     Q Q' hQ hQ' ?_ ?_ ?_ ?_ ?_ _ ?_
-  · rw [hD, subgroupToG_trans_symm_eq, map_C3Levi_eq_of_map_eq hXJ hcyc hX₀' h1]
-  · rw [hD', subgroupToG_trans_symm_eq, map_C3Levi_eq_of_map_eq hXJ hcyc hX₀' h2]
-  · rw [hr, subgroupToG_trans_symm_eq, h1]
-  · rw [hr', subgroupToG_trans_symm_eq, h2]
-  · rw [subgroupToG_trans_symm_eq, subgroupToG_trans_symm_eq, hT]
+  · rw [hD, subgroupToG_trans_symm, map_C3Levi_eq_of_map_eq hXJ hcyc hX₀' h1]
+  · rw [hD', subgroupToG_trans_symm, map_C3Levi_eq_of_map_eq hXJ hcyc hX₀' h2]
+  · rw [hr, subgroupToG_trans_symm, h1]
+  · rw [hr', subgroupToG_trans_symm, h2]
+  · rw [subgroupToG_trans_symm, subgroupToG_trans_symm, hT]
   · rintro _ ⟨a, ha, rfl⟩
     have haA : a ∈ A := hA ▸ subset_closure ha
     obtain ⟨k, hk⟩ := hS₀ a ha
     refine ⟨?_, ?_, k, by rw [← map_pow, hk, map_one]⟩
-    · rw [subgroupToG_trans_symm_eq, subgroupToG_eq_map]
+    · rw [subgroupToG_trans_symm, subgroupToG_eq_map]
       exact ⟨a, hA1 haA, rfl⟩
-    · rw [subgroupToG_trans_symm_eq, subgroupToG_eq_map]
+    · rw [subgroupToG_trans_symm, subgroupToG_eq_map]
       exact ⟨a, hA2 haA, rfl⟩
 
 theorem exists_twistOn_of_transGen {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGroup .F4 K)
@@ -268,17 +242,17 @@ theorem twoSwapChainInput_of_model (h : TwoChainModelInput) :
   obtain ⟨xPP, bPP, hF, h1, h2, ψW, hW0, hW3, h0, h3⟩ := h K hK2 X₀ hXJ hcyc hX₀
   have hP1D : subgroupToG e (C3Levi K) =
       subgroupToG e ((C3Levi K).map (1 : MulAut (adjointGroup .F4 K)).toMonoidHom) := by
-    rw [map_mulAut_one]
+    rw [LieType.Chevalley.map_mulAut_one]
   have hP1r : P.Ψ.range = centralizerPerfectCore
       (subgroupToG e (X₀.map (1 : MulAut (adjointGroup .F4 K)).toMonoidHom)) := by
-    rw [map_mulAut_one]
+    rw [LieType.Chevalley.map_mulAut_one]
     exact hrange
   have hPφD : subgroupToG (e.trans (graphAutF4 K).symm) (C3Levi K) =
       subgroupToG e ((C3Levi K).map (graphAutF4 K).toMonoidHom) :=
-    subgroupToG_trans_symm_eq e _ _
+    subgroupToG_trans_symm e _ _
   have hPφr : P'.Ψ.range = centralizerPerfectCore
       (subgroupToG e (X₀.map (graphAutF4 K).toMonoidHom)) := by
-    rw [hrange', subgroupToG_trans_symm_eq]
+    rw [hrange', subgroupToG_trans_symm]
   have hgen := fun (i : Fin (Tag.rank .F4)) => closure_rootGroups_eq_levi_singleton (K := K) i
   have h2el := fun (i : Fin (Tag.rank .F4)) (a : adjointGroup .F4 K)
       (ha : a ∈ ((Adjoint.f4Datum K).rootGroup (Pi.single i 1) : Set (adjointGroup .F4 K)) ∪

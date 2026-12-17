@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerLagBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -55,7 +58,7 @@ theorem LagBase.mem_A₂_iff_central (h : LagBase he φ hzC hz D₂ C₂ E₂ ν
     rw [← radHom_apply φ he hzC hz, radHom_tau]
     exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   · intro hy
-    exact ⟨h.hRD₂ (mem_sup_left hy), fun d hd => (h.D₂A hd hy).symm⟩
+    exact ⟨h.hRD₂ (Subgroup.mem_sup_left hy), fun d hd => (h.D₂A hd hy).symm⟩
 
 theorem LagBase.conj_mem_A₂ (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ)
     (hinf : L ⊓ zpowers z = ⊥) {x : G} (hx : x ∈ normalizer (D₂ : Set G)) {a : G}
@@ -73,7 +76,7 @@ theorem LagBase.mem_N₂_of_conj_z [Finite G] (h : LagBase he φ hzC hz D₂ C�
     (hinf : L ⊓ zpowers z = ⊥) {x : G} (hx : x ∈ normalizer (D₂ : Set G))
     (hxz : z⁻¹ * (x * z * x⁻¹) ∈ E₂) : x ∈ 𝒩₂ := by
   set e₀ := z⁻¹ * (x * z * x⁻¹) with he₀
-  have hz2 : z * z = 1 := z_mul_self hz
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have hxzx : x * z * x⁻¹ = z * e₀ := by rw [he₀, mul_inv_cancel_left]
   have hsq : (z * e₀) * (z * e₀) = 1 := by
@@ -93,7 +96,7 @@ theorem LagBase.mem_N₂_of_conj_z [Finite G] (h : LagBase he φ hzC hz D₂ C�
     refine mem_inf.2 ⟨hxz, ?_⟩
     rw [← h.hD₂H]
     exact mem_inf.2 ⟨h.E₂D₂ hxz, mem_centralizer_singleton_iff.2 he₀z⟩
-  refine mem_normalizer_of_conj_mem fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   obtain ⟨B, ε, rfl⟩ := (mem_radSub_iff φ he hzC hz).1 hr
   have hτ : tauHom φ he (Multiplicative.ofAdd B) ∈ 𝒜₂ := (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   have h1 := h.conj_mem_A₂ hinf hx hτ
@@ -102,8 +105,8 @@ theorem LagBase.mem_N₂_of_conj_z [Finite G] (h : LagBase he φ hzC hz D₂ C�
   have h2 : x * (tauHom φ he (Multiplicative.ofAdd B) * zPow z ε) * x⁻¹ =
       (x * tauHom φ he (Multiplicative.ofAdd B) * x⁻¹) * (x * zPow z ε * x⁻¹) := by group
   rw [h2, hzε]
-  exact mul_mem (mem_sup_left h1) (pow_mem (mul_mem (mem_sup_right (mem_zpowers z))
-    (mem_sup_left he₀A)) _)
+  exact mul_mem (Subgroup.mem_sup_left h1) (pow_mem (mul_mem (Subgroup.mem_sup_right (mem_zpowers z))
+    (Subgroup.mem_sup_left he₀A)) _)
 
 theorem LagBase.kap_inv (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) (hinf : L ⊓ zpowers z = ⊥)
     {d : G} (hd : d ∈ D₂) : kap C₂ ν₂ d⁻¹ = kap C₂ ν₂ d := by
@@ -138,11 +141,6 @@ theorem LagBase.kap_eq_kap_iff (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ
 
 @[expose] def actVec (ν₂ : G → ↥(binarySymMatrices 3)) (z x : G) : Fin 3 → ZMod 2 :=
   symThreeDiag (ν₂ (x * z * x⁻¹) : M₃)
-
-theorem matrix_ext_mulVec {A B : M₃} (hAB : ∀ w, A *ᵥ w = B *ᵥ w) : A = B := by
-  ext i j
-  have h1 := congrFun (hAB (Pi.single j 1)) i
-  rwa [mulVec_single_one, mulVec_single_one] at h1
 
 section Act
 
@@ -220,7 +218,7 @@ theorem LagBase.kap_conj {x : G} (hx : x ∈ normalizer (D₂ : Set G)) {d : G} 
     have hδd : symThreeDiag (ν₂ d : M₃) = symThreeDiag (ν₂ (z⁻¹ * d) : M₃) := by
       have e1 : d = z * (z⁻¹ * d) := by group
       conv_lhs => rw [e1]
-      rw [h.nu_mul hinf h.zD₂ (h.C₂D₂ hc), h.nu_eq_zero_of_mem hinf (mem_sup_right
+      rw [h.nu_mul hinf h.zD₂ (h.C₂D₂ hc), h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right
         (mem_zpowers z)), zero_add]
     refine Prod.ext ?_ ?_
     · rw [kap_fst_of_not_mem hdC, kap_fst_of_not_mem hxd]
@@ -244,7 +242,7 @@ theorem actMat_one : actMat ν₂ sec 1 = 1 := by
 theorem LagBase.actMat_mul {x y : G} (hx : x ∈ normalizer (D₂ : Set G))
     (hy : y ∈ normalizer (D₂ : Set G)) :
     actMat ν₂ sec (x * y) = actMat ν₂ sec x * actMat ν₂ sec y := by
-  refine matrix_ext_mulVec fun w => ?_
+  refine matrix_ext fun w => ?_
   obtain ⟨hsC, hsw⟩ := hsec w
   rw [← mulVec_mulVec, ← h.actFun_eq_mulVec hinf hsec (mul_mem hx hy),
     ← h.actFun_eq_mulVec hinf hsec hy, ← h.actFun_eq_mulVec hinf hsec hx]
@@ -287,7 +285,7 @@ theorem LagBase.kap_conj_of_mem {x d : G} (hx : x ∈ D₂) (hd : d ∈ D₂) :
   map_one' := by
     refine SemidirectProduct.ext ?_ (map_one _)
     change Multiplicative.ofAdd (symThreeDiag (ν₂ (1 * z * 1⁻¹) : M₃)) = 1
-    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z))]
+    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z))]
     rfl
   map_mul' x y := by
     refine SemidirectProduct.ext ?_ (map_mul _ x y)
@@ -320,7 +318,7 @@ theorem LagBase.mem_N₂_iff {x : G} (hx : x ∈ normalizer (D₂ : Set G)) :
     change z * a = x * z * x⁻¹ at ha'
     change symThreeDiag (ν₂ (x * z * x⁻¹) : M₃) = 0
     rw [← ha', h.nu_mul hinf h.zD₂ (h.C₂D₂ (h.A₂C₂ ha)),
-      h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z)), zero_add]
+      h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z)), zero_add]
     exact (h.hδk a (h.A₂C₂ ha)).2 (h.hA₂E₂ ha)
   · intro hv
     refine h.mem_N₂_of_conj_z hinf hx ?_
@@ -331,7 +329,7 @@ theorem LagBase.mem_N₂_iff {x : G} (hx : x ∈ normalizer (D₂ : Set G)) :
 
 omit hinf hsec in
 theorem LagBase.N₂_le_Q₂ : 𝒩₂ ≤ normalizer (D₂ : Set G) := fun m hm =>
-  mem_normalizer_of_conj_mem fun d hd => h.hD₂n m hm d hd
+  mem_normalizer_of_forall fun d hd => h.hD₂n m hm d hd
 
 theorem psiHom_levi (g : GL (Fin 3) (ZMod 2)) (hg : leviHom φ he g ∈ normalizer (D₂ : Set G)) :
     psiHom h hinf hsec ⟨_, hg⟩ = SemidirectProduct.inr g := by
@@ -340,9 +338,9 @@ theorem psiHom_levi (g : GL (Fin 3) (ZMod 2)) (hg : leviHom φ he g ∈ normaliz
     change Multiplicative.ofAdd
       (symThreeDiag (ν₂ (leviHom φ he g * z * (leviHom φ he g)⁻¹) : M₃)) = 1
     rw [leviHom_mul_z φ he hzC g, mul_inv_cancel_right,
-      h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z))]
+      h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z))]
     rfl
-  · refine Units.ext (matrix_ext_mulVec fun w => ?_)
+  · refine Units.ext (matrix_ext fun w => ?_)
     rw [psiHom_right, SemidirectProduct.right_inr]
     change actMat ν₂ sec (leviHom φ he g) *ᵥ w = (g : M₃) *ᵥ w
     rw [← h.actFun_eq_mulVec hinf hsec hg]
@@ -360,7 +358,7 @@ theorem psiHom_of_mem (x : normalizer (D₂ : Set G)) (hx : (x : G) ∈ D₂) :
     change Multiplicative.ofAdd (symThreeDiag (ν₂ ((x : G) * z * (x : G)⁻¹) : M₃)) = 1
     rw [h1]
     rfl
-  · refine Units.ext (matrix_ext_mulVec fun w => ?_)
+  · refine Units.ext (matrix_ext fun w => ?_)
     rw [psiHom_right, SemidirectProduct.one_right, Units.val_one, one_mulVec,
       ← h.actFun_eq_mulVec hinf hsec x.2]
     obtain ⟨hsC, hsw⟩ := hsec w

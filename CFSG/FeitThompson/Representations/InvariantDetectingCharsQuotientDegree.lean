@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Representations.CyclicPermutedSummandsFixedSpace
 import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducible
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 import CFSG.FeitThompson.Local.CoprimeActionNonnilpotentFixedSection
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -30,7 +33,7 @@ theorem isComplement'_range_inl_range_inr {H Q : Type*} [Group H] [Group Q] (ρ 
     Subgroup.IsComplement' (inl : H →* H ⋊[ρ] Q).range (inr : Q →* H ⋊[ρ] Q).range := by
   refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
   · rw [disjoint_iff]; exact range_inl_inf_range_inr ρ
-  · have hn : ((inl : H →* H ⋊[ρ] Q).range).Normal := range_inl_normal
+  · have hn : ((inl : H →* H ⋊[ρ] Q).range).Normal := CFSG.instNormalRangeInl
     rw [← Subgroup.normal_mul, range_inl_sup_range_inr ρ]; rfl
 
 theorem coe_pow_linearEquiv (f : V ≃ₗ[ZMod p] V) (n : ℕ) :
@@ -222,16 +225,6 @@ end SemidirectChars
 
 variable (S : ScalarCoordinateSystem p q V U)
 
-theorem base_eq_range_inl : S.base = (inl : Multiplicative V →* S.grp).range := by
-  refine le_antisymm (fun x hx => ?_) ?_
-  · obtain ⟨y, hy⟩ := S.baseEquiv.surjective ⟨x, hx⟩
-    refine ⟨y, ?_⟩
-    have h1 : ((S.baseEquiv y : S.base) : S.grp) = x := congrArg Subtype.val hy
-    rw [S.baseEquiv_apply, S.coe_baseHom_apply] at h1
-    exact h1
-  · rintro x ⟨y, rfl⟩
-    exact S.inl_mem_base y
-
 noncomputable def core : Subgroup S.grp := S.totalCentralizer.map (inr : U →* S.grp)
 
 theorem inr_mem_core {c : U} (hc : c ∈ S.totalCentralizer) : (inr c : S.grp) ∈ core S :=
@@ -253,7 +246,7 @@ theorem inr_commute_inl {c : U} (hc : c ∈ S.totalCentralizer) (x : Multiplicat
 theorem core_le_centralizer_base : core S ≤ Subgroup.centralizer (S.base : Set S.grp) := by
   rintro x ⟨c, hc, rfl⟩
   refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  rw [SetLike.mem_coe, base_eq_range_inl] at hy
+  rw [SetLike.mem_coe, ScalarCoordinateSystem.base_eq_range_inl] at hy
   obtain ⟨z, rfl⟩ := hy
   exact (inr_commute_inl S hc z).symm
 
@@ -263,7 +256,7 @@ theorem core_eq_centralizer_inf :
   rintro x ⟨hx1, u, rfl⟩
   refine inr_mem_core S (S.mem_totalCentralizer.2 fun v => ?_)
   have h := Subgroup.mem_centralizer_iff.1 hx1 (inl (Multiplicative.ofAdd v))
-    (by rw [SetLike.mem_coe, base_eq_range_inl]; exact ⟨_, rfl⟩)
+    (by rw [SetLike.mem_coe, ScalarCoordinateSystem.base_eq_range_inl]; exact ⟨_, rfl⟩)
   have h2 := inl_aut (φ := S.mulAutHom) u (Multiplicative.ofAdd v)
   rw [S.mulAutHom_apply] at h2
   have h3 : (inl (Multiplicative.ofAdd (S.act u v)) : S.grp) = inl (Multiplicative.ofAdd v) := by
@@ -274,7 +267,7 @@ theorem core_eq_centralizer_inf :
 instance core_normal : (core S).Normal := by
   rw [core_eq_centralizer_inf]
   refine normal_centralizer_inf_of_isComplement _ _ ?_
-  rw [base_eq_range_inl]
+  rw [ScalarCoordinateSystem.base_eq_range_inl]
   exact isComplement'_range_inl_range_inr S.mulAutHom
 
 noncomputable def baseCore : Subgroup S.grp := S.totalCentralizer.comap (rightHom : S.grp →* U)
@@ -286,7 +279,7 @@ instance baseCore_normal : (baseCore S).Normal := (S.totalCentralizer_normal).co
 
 theorem base_le_baseCore : S.base ≤ baseCore S := by
   intro x hx
-  rw [base_eq_range_inl] at hx
+  rw [ScalarCoordinateSystem.base_eq_range_inl] at hx
   obtain ⟨v, rfl⟩ := hx
   rw [mem_baseCore]
   simp
@@ -334,7 +327,7 @@ theorem coreExtendHom_restrict (χ : Multiplicative V →* ℂˣ) {lam : S.base 
     ((coreExtendHom S χ ⟨(x : S.grp), base_le_baseCore S x.2⟩ : ℂˣ) : ℂ) = lam x := by
   obtain ⟨y, hy⟩ : ∃ y : Multiplicative V, (inl y : S.grp) = (x : S.grp) := by
     have hx : (x : S.grp) ∈ (inl : Multiplicative V →* S.grp).range := by
-      rw [← base_eq_range_inl]; exact x.2
+      rw [← ScalarCoordinateSystem.base_eq_range_inl]; exact x.2
     exact hx
   rw [coreExtendHom_apply]
   have hleft : ((⟨(x : S.grp), base_le_baseCore S x.2⟩ : baseCore S) : S.grp).left = y := by
@@ -472,7 +465,7 @@ theorem apply_one_eq_index_totalCentralizer [Fintype S.grp] [Fintype (baseCore S
     θ 1 = ((S.totalCentralizer.index : ℕ) : ℂ) := by
   obtain ⟨hlam, hpos⟩ := mem_resConstituents.1 hlamT
   set ν : baseCore S → ℂ := fun x => ((coreExtendHom S χ x : ℂˣ) : ℂ) with hν
-  have hνIrr : ν ∈ Irr (baseCore S) := mem_Irr_units_coe _
+  have hνIrr : ν ∈ Irr (baseCore S) := SolvableNormalLayer.coe_monoidHom_units_mem_Irr _
   have hind : indClassFun (baseCore S) ν ∈ Irr S.grp :=
     indClassFun_mem_Irr_of_inertiaGroup_eq hνIrr
       (inertiaGroup_coreExtendHom_eq S hlam χ hχ hsupp)
@@ -719,10 +712,10 @@ theorem core_subset_charValueKernel {θ : S.grp → ℂ} (hθ : θ ∈ Irr S.grp
   refine subset_charValueKernel_centralizer_inf_of_fixed (E := S.base)
     (U := (inr : U →* S.grp).range) (Fact.out) S.not_dvd_natCard_grp S.semiAut_pow_eq_one ?_ ?_ ?_
     ?_ hθ hθb
-  · rw [base_eq_range_inl]
+  · rw [ScalarCoordinateSystem.base_eq_range_inl]
     exact isComplement'_range_inl_range_inr S.mulAutHom
   · intro x hx
-    rw [base_eq_range_inl] at hx ⊢
+    rw [ScalarCoordinateSystem.base_eq_range_inl] at hx ⊢
     obtain ⟨y, rfl⟩ := hx
     exact ⟨S.lineAutMul y, (S.semiAut_inl y).symm⟩
   · rintro x ⟨u, rfl⟩
@@ -738,10 +731,10 @@ theorem not_base_subset_charValueKernel {θ : S.grp → ℂ} (hθ : θ ∈ Irr S
   refine not_subset_charValueKernel_of_fixed_of_ne_one (E := S.base)
     (U := (inr : U →* S.grp).range) (Fact.out) S.not_dvd_natCard_grp S.semiAut_pow_eq_one ?_ ?_ ?_
     ?_ hθ hθb hθ1
-  · rw [base_eq_range_inl]
+  · rw [ScalarCoordinateSystem.base_eq_range_inl]
     exact isComplement'_range_inl_range_inr S.mulAutHom
   · intro x hx
-    rw [base_eq_range_inl] at hx ⊢
+    rw [ScalarCoordinateSystem.base_eq_range_inl] at hx ⊢
     obtain ⟨y, rfl⟩ := hx
     exact ⟨S.lineAutMul y, (S.semiAut_inl y).symm⟩
   · rintro x ⟨u, rfl⟩
@@ -825,13 +818,13 @@ theorem indClassFun_mem_Irr_of_not_invariant {θ : S.grp → ℂ} (hθ : θ ∈ 
 
 theorem mapsTo_base_semiAut : ∀ x ∈ S.base, S.semiAut x ∈ S.base := by
   intro x hx
-  rw [base_eq_range_inl] at hx ⊢
+  rw [ScalarCoordinateSystem.base_eq_range_inl] at hx ⊢
   obtain ⟨v, rfl⟩ := hx
   exact ⟨S.lineAutMul v, (S.semiAut_inl v).symm⟩
 
 theorem mapsTo_base_semiAut_symm : ∀ x ∈ S.base, S.semiAut.symm x ∈ S.base := by
   intro x hx
-  rw [base_eq_range_inl] at hx ⊢
+  rw [ScalarCoordinateSystem.base_eq_range_inl] at hx ⊢
   obtain ⟨v, rfl⟩ := hx
   refine ⟨S.lineAutMul.symm v, ?_⟩
   refine S.semiAut.injective ?_
@@ -949,7 +942,7 @@ theorem apply_one_eq_index_totalCentralizer_of_invariant {θ : S.grp → ℂ} (h
     refine hne1 (funext fun x => ?_)
     obtain ⟨y, hy⟩ : ∃ y : Multiplicative V, (inl y : S.grp) = (x : S.grp) := by
       have hx : (x : S.grp) ∈ (inl : Multiplicative V →* S.grp).range := by
-        rw [← base_eq_range_inl]; exact x.2
+        rw [← ScalarCoordinateSystem.base_eq_range_inl]; exact x.2
       exact hx
     have hxy : S.baseHom y = x := Subtype.ext (by rw [S.coe_baseHom_apply]; exact hy)
     have h1 : (χ y : ℂ) = lam x := by rw [hχ y, hxy]

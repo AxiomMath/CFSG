@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseA3Fix
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseA3Sign
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22EndKu
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -78,7 +80,7 @@ theorem m22CaseAThree_holds_F4 : M22CaseAThree_F4 := by
       z_mem := hzV
       z_ne_one := hz1
       T_centralizes := fun t ht =>
-        Subgroup.mem_centralizer_iff.mp (omegaOneCenter_le_centralizer T hzZ) t ht
+        Subgroup.mem_centralizer_iff.mp (N1246.Z_le_CT T hzZ) t ht
       eq_one_or_eq := fun u hu hcomm => by
         have huZ : u ∈ quasithinOmegaOneCenter T :=
           Subgroup.subset_closure ⟨⟨h.toHyp611.le_T hu, Subgroup.mem_centralizer_iff.mpr hcomm⟩,
@@ -90,7 +92,7 @@ theorem m22CaseAThree_holds_F4 : M22CaseAThree_F4 := by
       exists_zs := by
         obtain ⟨u, hu, huZ⟩ := exists_ZS_not_Z h hZ
         exact ⟨u, hu, fun h1 => huZ (h1 ▸ Subgroup.one_mem _), fun h1 => huZ (h1 ▸ hzZ)⟩
-      card_zs := card_ZS_eq_four h
+      card_zs := Hyp6Sec2.card_ZS_four h
       D_le_T := hD_le_T
       D_comm := fun x hx =>
         (Subgroup.mem_centralizer_iff.mp (hk.kData.D_le_HH hx) z hzZ).symm
@@ -101,8 +103,8 @@ theorem m22CaseAThree_holds_F4 : M22CaseAThree_F4 := by
   obtain ⟨d₀, -, hdD, hdz, hinter⟩ := C.exists_inter
   refine ⟨d₀⁻¹, by simpa using hdD, by simpa using hdz, ?_, ?_⟩
   · rw [hinter]
-    exact B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+    exact Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
   · rw [hinter]
-    exact card_ZS_eq_four h
+    exact Hyp6Sec2.card_ZS_four h
 
 end CFSG.Quasithin.H13.GM22

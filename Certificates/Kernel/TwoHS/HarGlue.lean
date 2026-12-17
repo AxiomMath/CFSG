@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.TwoHS.Har
 public import Certificates.Kernel.TwoHS.FourGlue
 public import Certificates.Kernel.TwoHS.HYOpsGlue
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -79,12 +80,6 @@ theorem harModelOK_true : harModelOK = true := by
   rfl
 
 theorem hsPGTbls_size : hsPGTbls.size = 2 := rfl
-
-theorem lit_get0 (x y : Table) : (#[x, y] : Array Table)[0]! = x := rfl
-
-theorem lit_get1 (x y : Table) : (#[x, y] : Array Table)[1]! = y := rfl
-
-theorem tabT_map (a : Array Nat) : a.map UInt32.ofNat = tabT a := rfl
 
 theorem hsPGTbls_get {i : Nat} (hi : i < 2) :
     hsPGTbls[i]! = tabT (CFSG.Sporadic.Schreier.hsStrongArrs[i]!) := by
@@ -298,7 +293,7 @@ theorem harLiftOK_true :
     (CFSG.KD.HS3850.cent_cn (k := 12) (by norm_num)) hx5
   unfold harLiftOK harC0
   rw [l1, l2, e0, e5, f4, f5, f10, idT_eq, CFSG.KD.HS3850.hid, cj_tab (by norm_num), cj_tab (by norm_num),
-    CFSG.KD.HS3850.cent_tab (k := 5) (by norm_num), CFSG.KD.HS3850.cent_tab (k := 12) (by norm_num),
+    LQT.TB.cent_tab (k := 5) (by norm_num), LQT.TB.cent_tab (k := 12) (by norm_num),
     k1, k2, tblEq_unpack c0 cId, comp_eq c5 c5, tblEq_unpack (cPc c5 c5) c0,
     tblEq_unpack d10 CFSG.KD.HS3850.hidc]
   simp only [Bool.not_eq_true'] at hu2

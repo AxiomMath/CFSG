@@ -7,8 +7,6 @@ public import CFSG.GroupTheory.ABGDGroups.LinearQuotient
 public import CFSG.GroupTheory.QuasiDihedralFusion.Quotient
 public import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -47,7 +45,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public noncomputable section
 
@@ -77,9 +77,6 @@ theorem isKleinFour_map_of_inf_ker_eq_bot (f : G →* G') {V : Subgroup G} (hV :
   let e : V ≃* V.map f := (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   exact ⟨by rw [← Nat.card_congr e.toEquiv]; exact hV.card_four,
     by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact hV.exponent_two⟩
-
-theorem isPGroup_two_of_isKleinFour {V : Subgroup G} (hV : IsKleinFour V) : IsPGroup 2 V :=
-  IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
 
 theorem exists_zpow_mem_of_isCyclic_map {N : Subgroup G} [N.Normal] {K : Subgroup G}
     (h : IsCyclic (K.map (QuotientGroup.mk' N))) :
@@ -119,14 +116,6 @@ private def a7g₂ : A₇ := ⟨Equiv.swap (0 : Fin 7) 4 * Equiv.swap 1 5, by si
 
 private def a7c : Fin 3 → A₇ := ![a7a, a7g₁ * a7a * a7g₁⁻¹, a7g₂ * a7a * a7g₂⁻¹]
 
-private theorem pow_three_eq_one_of_odd {M : Type*} [Monoid M] {x : M} (hx : Odd (orderOf x))
-    (h12 : x ^ 12 = 1) : x ^ 3 = 1 := by
-  have hdvd : orderOf x ∣ 3 * 4 := orderOf_dvd_of_pow_eq_one h12
-  have hcop : Nat.Coprime (orderOf x) 4 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_right.mpr hx).pow_right 2
-  exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right hdvd)
-
 private theorem a7S_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1) (hv2 : v ^ 2 = 1) :
     v = a7t ∨ v = a7u ∨ v = a7t * a7u ∨ v = a7g₁ * a7t * a7g₁⁻¹ ∨ v = a7g₂ * a7t * a7g₂⁻¹ := by
   change v = 1 ∨ v = a7v ∨ v = a7v ^ 2 ∨ v = a7v ^ 3 ∨ v = a7s ∨ v = a7s * a7v ∨
@@ -141,7 +130,7 @@ private theorem a7S_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1)
   · right; right; right; right; decide +kernel
   · right; right; left; decide +kernel
 
-private theorem eq_of_commute_conj_a7t {g x : A₇} (hx : Odd (orderOf x))
+public theorem eq_of_commute_conj_a7t {g x : A₇} (hx : Odd (orderOf x))
     (hc : x * (g * a7t * g⁻¹) = g * a7t * g⁻¹ * x) :
     x = 1 ∨ x = g * a7a * g⁻¹ ∨ x = (g * a7a * g⁻¹) ^ 2 := by
   set y := g⁻¹ * x * g with hy
@@ -154,7 +143,7 @@ private theorem eq_of_commute_conj_a7t {g x : A₇} (hx : Odd (orderOf x))
   have hyo : orderOf y = orderOf x := by
     rw [hy, show g⁻¹ * x * g = MulAut.conj g⁻¹ x by simp, MulEquiv.orderOf_eq]
   obtain ⟨h12, h3⟩ := (aSeven_centralizer_involution_a7V_certificate y).1 hyc
-  rcases h3 (pow_three_eq_one_of_odd (hyo ▸ hx) h12) with h | h | h
+  rcases h3 (dq7_pow_three_eq_one_of_odd (hyo ▸ hx) h12) with h | h | h
   · left
     rw [hxy, h]
     group
@@ -170,11 +159,11 @@ private theorem exists_index_of_involution {v : A₇} (hv : v ∈ a7S) (hv1 : v 
   have hcert := aSeven_centralizer_involution_a7V_certificate
   rcases a7S_involution_cases hv hv1 hv2 with rfl | rfl | rfl | rfl | rfl
   · exact ⟨0, fun x hc hx => ((hcert x).1 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).1 hc).1)⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).1 hc).1)⟩
   · exact ⟨0, fun x hc hx => ((hcert x).2.1 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).2.1 hc).1)⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.1 hc).1)⟩
   · exact ⟨0, fun x hc hx => ((hcert x).2.2 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).2.2 hc).1)⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.2 hc).1)⟩
   · exact ⟨1, fun x hc hx => eq_of_commute_conj_a7t hx hc⟩
   · exact ⟨2, fun x hc hx => eq_of_commute_conj_a7t hx hc⟩
 
@@ -250,7 +239,7 @@ theorem aSeven_isCyclic_of_odd_of_kleinFour
     {H : Type} [Group H] [Finite H] (e : H ≃* A₇)
     {T K : Subgroup H} (hT : IsKleinFour T) (hK : Odd (Nat.card K))
     (hKT : T ≤ Subgroup.normalizer (K : Set H)) : IsCyclic K := by
-  obtain ⟨S, hTS⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (isPGroup_two hT).exists_le_sylow
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_aSeven_map_sylow_eq e S
   have hT' : IsKleinFour (T.map φ.toMonoidHom) :=
     isKleinFour_map_of_inf_ker_eq_bot _ hT (by
@@ -295,7 +284,7 @@ theorem IsStandardLayer.mem_pGLRange_of_orderOf_eq_two (hF : IsOddPrimePower (Na
   · exact pGammaL2PSLRange_le_pGLRange (mem_pGammaL2PSLRange_of_mem_pGLStar hF hx h2)
 
 omit [Finite F] in
-private theorem nonempty_comap_inl_mulEquiv {A : Subgroup (PGammaL2 F)}
+public theorem nonempty_comap_inl_mulEquiv {A : Subgroup (PGammaL2 F)}
     (hA : A ≤ pGammaL2PGLRange F) :
     Nonempty (A.comap (SemidirectProduct.inl : PGL2 F →* PGammaL2 F) ≃* A) :=
   ⟨((A.comap SemidirectProduct.inl).equivMapOfInjective _ SemidirectProduct.inl_injective).trans
@@ -313,7 +302,7 @@ theorem isCyclic_of_commutator_eq
   have hF := hd.isOddPrimePower_card
   have hL := hd.normal
   have hTL : T ≤ L := by
-    obtain ⟨P, hTP⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+    obtain ⟨P, hTP⟩ := (isPGroup_two hT).exists_le_sylow
     exact hTP.trans (hd.sylow_le P)
   have hKL : K ≤ L := by
     rw [← hTK, Subgroup.commutator_le]
@@ -412,9 +401,9 @@ theorem isCyclic_map_oddCore_of_commutator_eq
     rw [QuotientGroup.ker_mk']
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
     rw [hT.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_left.mpr (odd_card_oddCore H)).pow_left 2
+    exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)).pow_left 2
   refine isCyclic_of_commutator_eq_of_oddCore_eq_bot (isDGroup_quotient_oddCore hH)
-    (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H)
+    (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H)
     (isKleinFour_map_of_inf_ker_eq_bot π hT hTπ)
     ((Subgroup.map_mono hKT).trans (Subgroup.le_normalizer_map π))
     (hK.of_dvd_nat (Subgroup.card_map_dvd K π)) ?_
@@ -443,7 +432,7 @@ theorem isCyclic_map_oddCore_of_commutator_eq_univ
     (by rwa [Subgroup.card_map_of_injective (f := e.symm.toMonoidHom) e.symm.injective])
     (by rw [← Subgroup.map_commutator, hTK])
   obtain ⟨g₀, hg₀, hgen₀⟩ := exists_zpow_mem_of_isCyclic_map hcyc
-  have hO := CFSG.LyonsUnitaryFour.oddCore_map_mulEquiv e
+  have hO := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e
   apply isCyclic_map_of_exists_zpow_mem
   obtain ⟨g, hg, rfl⟩ := hg₀
   refine ⟨g, hg, fun k hk => ?_⟩

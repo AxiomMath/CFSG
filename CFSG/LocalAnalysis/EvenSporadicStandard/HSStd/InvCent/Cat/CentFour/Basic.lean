@@ -56,29 +56,4 @@ theorem not_isCyclic_sylow_of_card_four {S : Type*} [Group S] [Finite S] [IsSimp
     have := Nat.card_pos (α := S)
     omega
 
-theorem isKleinFour_of_not_isCyclic {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hncyc : ¬ IsCyclic H) : IsKleinFour H := by
-  have hfin : Finite H := Nat.finite_of_card_ne_zero (by omega)
-  have hsq : ∀ x : H, x ^ 2 = 1 := by
-    intro x
-    by_contra hx
-    apply hncyc
-    refine isCyclic_of_orderOf_eq_card x ?_
-    have hdvd : orderOf x ∣ 2 ^ 2 := by simpa [h4] using orderOf_dvd_natCard x
-    have hnd : ¬ orderOf x ∣ 2 := fun h => hx (orderOf_dvd_iff_pow_eq_one.mp h)
-    rcases (Nat.dvd_prime_pow Nat.prime_two).mp hdvd with ⟨i, hi, hxi⟩
-    rw [h4]
-    interval_cases i
-    · exact absurd (by rw [hxi]; norm_num) hnd
-    · exact absurd (by rw [hxi]; norm_num) hnd
-    · simpa using hxi
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · exfalso
-    have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
 end CFSG.EvenSporadicStandard.HSStd.InvCent.CentFour

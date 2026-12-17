@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoSwap
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoTwoSecLift
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRootOut
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakTwoSec
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -34,19 +37,11 @@ theorem swap_elt_ne (B : Base G L Q n z) (θ : L ≃* alternatingGroup (Fin n)) 
 
 theorem isKGroupCat_twoSecO (hS : StandardSetting G L) {x : G} (hx1 : x ≠ 1) :
     CFSG.SectionRank.IsKGroupCat (TwoSecO x) :=
-  ((isKGroupCat_of_kProper hS.kProper _
-    (centralizer_singleton_ne_top_of_simple hS.simple hS.nonab hx1)).quotient _).quotient _
+  ((EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper _
+    (asm_centralizer_ne_top hS.simple hS.nonab hx1)).quotient _).quotient _
 
 theorem oddCore_twoSecO_eq_bot (x : G) : CFSG.oddCore (TwoSecO x) = ⊥ :=
   ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _
-
-omit [Finite G] in
-theorem eq_one_of_mul_self_of_odd {g : G} (hg : g * g = 1) (hodd : Odd (orderOf g)) : g = 1 := by
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hg)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
-  · exact orderOf_eq_one_iff.1 h1
-  · rw [h2] at hodd
-    exact absurd hodd (by decide)
 
 theorem odd_orderOf_of_mem_oddCoreOf {H : Subgroup G} {o : G} (ho : o ∈ oddCoreOf H) :
     Odd (orderOf o) := by
@@ -234,7 +229,7 @@ theorem twoThetaO_injective (T : Shape G L Q n z u) (θ : L ≃* alternatingGrou
   have hkC := twoKappa_mem_centralizer T θ hx hy hxy π
   have hpk := permOf_twoKappa T θ hx hy hxy π
   have h5 : 5 ≤ (fixFin (permOf T.toBase θ hx)).card := by
-    rw [card_fixFin_of_isSwap hτ]; omega
+    rw [card_fixFin_of_isSwap' hτ]; omega
   have hsL : s * s ∈ L := T.mul_self_mem (swapIota T θ (Perm.ofSubtype π)).2
   have hkk : (twoKappa T θ hx hxy π : G) * twoKappa T θ hx hxy π = s * s := by
     rw [twoKappa_apply]
@@ -261,7 +256,7 @@ theorem twoThetaO_injective (T : Shape G L Q n z u) (θ : L ≃* alternatingGrou
   have hooR : o * o ∈ corr (X := G) θ (altSub (fixFin (permOf T.toBase θ hx))) := hkko ▸ hkR
   have hoo : o * o = 1 := eq_one_of_mem_corr_of_mem_oddCoreOf T.toBase θ hx h5 hooR
     (mul_mem ho ho)
-  have ho1 : o = 1 := eq_one_of_mul_self_of_odd hoo (odd_orderOf_of_mem_oddCoreOf ho)
+  have ho1 : o = 1 := eq_one_of_mul_self_of_odd_orderOf hoo (odd_orderOf_of_mem_oddCoreOf ho)
   rcases hko with h | h
   · rw [ho1] at h
     apply twoKappa_injective T θ hx hxy
@@ -321,7 +316,7 @@ theorem twoThetaO_ne (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup (Fin 
         _ = 1 := by rw [hkk, hz2, one_mul]
     rw [this]
     rfl
-  have hw1 := eq_one_of_mul_self_of_odd hww (orderOf_odd_of_mem_oddCore hwO)
+  have hw1 := eq_one_of_mul_self_of_odd_orderOf hww (orderOf_odd_of_mem_oddCore hwO)
   rw [QuotientGroup.eq_one_iff] at hw1
   rcases (mem_zpowers_selfC_iff hx2).1 hw1 with h | h
   ·

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4FusionTwo
 import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleChief
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,21 +28,6 @@ private noncomputable def restrictHom_a7c {X : Type*} [Group X] (E : Subgroup X)
 @[simp] private theorem restrictHom_a7c_apply {X : Type*} [Group X] (E : Subgroup X)
     (A : Subgroup (MulAut X)) (hA : ∀ β ∈ A, ∀ x ∈ E, β x ∈ E) (β : A) (x : E) :
     ((restrictHom_a7c E A hA β x : E) : X) = (β : MulAut X) x := rfl
-
-private theorem isPerfect_of_iso_a7c {G : Type*} [Group G]
-    (e : G ≃* alternatingGroup (Fin 7)) : commutator G = ⊤ := by
-  have : Group.IsPerfect (alternatingGroup (Fin 7)) :=
-    Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by
-      rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num))
-  exact (Group.IsPerfect.ofSurjective (f := (e.symm : alternatingGroup (Fin 7) →* G))
-    e.symm.surjective).commutator_eq_top
-
-private theorem center_eq_bot_of_iso_a7c {G : Type*} [Group G]
-    (e : G ≃* alternatingGroup (Fin 7)) : Subgroup.center G = ⊥ := by
-  have h : Subgroup.map (e : G →* alternatingGroup (Fin 7)) (Subgroup.center G) = ⊥ := by
-    rw [Subgroup.map_center_eq e, alternatingGroup.center_eq_bot (by
-      rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)]
-  exact Subgroup.map_injective e.injective (h.trans (Subgroup.map_bot _).symm)
 
 private theorem restrictHom_injective_of_ker_ne_top_a7c {G E : Type*} [Group G] [Group E]
     [IsSimpleGroup G] (f : G →* MulAut E) (hker : f.ker ≠ ⊤) : Function.Injective f := by
@@ -64,7 +51,7 @@ private theorem restrictHomK_ker_ne_top_a7c {W : Type*} [CommGroup W]
     simpa [restrictHom_a7c_apply, MulAut.one_apply] using h2
   have htriv : ∀ l ∈ K, ∀ s ∈ (Set.univ : Set W), l s * s⁻¹ ∈ (⊥ : Subgroup W) := by
     apply CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.mul_inv_mem_of_perfect
-      (isPerfect_of_iso_a7c eK) (S := Set.univ) (T := commV K) (Z := ⊥)
+      (commutator_eq_top_of_equiv_alt7 eK) (S := Set.univ) (T := commV K) (Z := ⊥)
     · intro l hl s _
       exact Subgroup.subset_closure ⟨l, hl, s, rfl⟩
     · intro l hl t ht
@@ -153,7 +140,7 @@ private theorem false_of_two_a7_hom_inj_a7c {E K L : Type*} [Group E] [Finite E]
     exact Prod.ext hk hl
   have hle := Nat.card_le_card_of_injective Φ hinjΦ
   have hAut : Nat.card (MulAut E) = 20160 :=
-    CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.card_mulAut_of_elemAb_sixteen hEc hEsq hEcard
+    card_mulAut_sixteen hEc hEsq hEcard
   rw [Nat.card_prod, hKcard, hLcard, hAut] at hle
   norm_num at hle
 
@@ -169,7 +156,7 @@ theorem commV_le_fixV_of_commute {W : Type} [CommGroup W] (hW : ∀ w : W, w ^ 2
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
   have hsimpleK : IsSimpleGroup ↥K := eK.isSimpleGroup
   have hsimpleL : IsSimpleGroup ↥L := eL.isSimpleGroup
-  have hcenterK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_iso_a7c eK
+  have hcenterK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_equiv_A7 eK
   let ρK : ↥K →* MulAut E :=
     restrictHom_a7c E K (fun _ hβ _ hx => CFSG.Quasithin.commV_apply_mem_of_mem hβ hx)
   let ρL : ↥L →* MulAut E :=

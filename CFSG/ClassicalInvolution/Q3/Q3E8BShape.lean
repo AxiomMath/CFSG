@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3E8Facts
 public import CFSG.ClassicalInvolution.Q3.Q3E8BXCtx
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,19 +19,6 @@ open scoped MatrixGroups commutatorElement
 set_option linter.unusedSectionVars false
 
 
-
-theorem le_centralizer_mul_of_le3 {G : Type} [Group G] {w₁ w₂ : G} {L : Subgroup G}
-    (h₁ : L ≤ Subgroup.centralizer ({w₁} : Set G))
-    (h₂ : L ≤ Subgroup.centralizer ({w₂} : Set G)) :
-    L ≤ Subgroup.centralizer ({w₁ * w₂} : Set G) := fun k hk => by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have a := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hk)
-  have b := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hk)
-  calc k * (w₁ * w₂) = (k * w₁) * w₂ := by group
-    _ = (w₁ * k) * w₂ := by rw [a]
-    _ = w₁ * (k * w₂) := by group
-    _ = w₁ * (w₂ * k) := by rw [b]
-    _ = (w₁ * w₂) * k := by group
 
 section Shape
 
@@ -106,7 +94,7 @@ theorem XCtx3.shape_of_visible_D8 (X : XCtx3 t n Ω x) (hRow : E8D8Row3) (hft : 
     refine (le_centralizer_iff_map3 X.ψ X.ker_le X.ker_cop (X.hpc.pow3 R₀ hR₀) k).mpr ?_
     rw [← hKR₀, hk]
     exact (le_centralizer_iff_locImg3 X.hΩ X.hex X.hP1 X.hO3 hKx ⟨z, hzY⟩).mp
-      (isSubnormal_le hz.subnormal)
+      (Open.IsSubnormal.le hz.subnormal)
   have hkc : ∀ r ∈ R₀, r * k = k * r := fun r hr =>
     Subgroup.mem_centralizer_singleton_iff.mp (hcent hr)
   obtain ⟨e, he, heK⟩ := X.exists_visible_equiv hz hKx hR₀ hKR₀ hk hvis
@@ -117,7 +105,7 @@ theorem XCtx3.shape_of_visible_D8 (X : XCtx3 t n Ω x) (hRow : E8D8Row3) (hft : 
     exact h1.symm.trans (hφP _ _)
   · intro R hR
     have hKv : K ∈ centralizingMembers Ω {x, z} :=
-      NonClassical.mem_centralizingMembers_pair.mpr ⟨hKx, isSubnormal_le hz.subnormal⟩
+      NonClassical.mem_centralizingMembers_pair.mpr ⟨hKx, Open.IsSubnormal.le hz.subnormal⟩
     have h1 : e ⟨K, hKv⟩ = R := Subtype.ext ((heK hKv).trans hR.symm)
     have h2 : e.symm R = ⟨K, hKv⟩ := by
       rw [← h1]
@@ -144,12 +132,12 @@ theorem cp_at_member3_of_hO3 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hy.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {y} hync
-  have hNy : N ∈ centralizingMembers (conjClass3 K) {y} := ⟨hN, isSubnormal_le hy.subnormal⟩
+  have hNy : N ∈ centralizingMembers (conjClass3 K) {y} := ⟨hN, Open.IsSubnormal.le hy.subnormal⟩
   exact commutes_or_eq_of_involution3 (Gaps.fundNoncentral 3) hR.inClass hR.setup.1 hP1y hO3y D
     hNy hL hy
 

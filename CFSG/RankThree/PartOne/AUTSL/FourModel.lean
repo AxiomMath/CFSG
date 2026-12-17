@@ -17,25 +17,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S15K CFSG.RankThree.Part
 open CFSG.LieType.Universal.Spin (quadMinus)
 
 
-theorem projOrth_conj_injective {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) := by
-  have : Finite V := Module.finite_of_finite K
-  have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
-    fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  obtain ⟨-, -, -, hsimple, hnonab, -⟩ :=
-    CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
-  have hTcenter : Subgroup.center (ProjOrthDerived Q) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (ProjOrthDerived Q)) with
-      h0 | h0
-    · exact h0
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnonab
-      exact hab (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top b) a)
-  exact KCOrthogonalD4.conj_injective_of_trivial_center hTcenter
-
 theorem fourModel_holds : FourModel := by
   intro G _ _ p A c L E h15 hF h13 hout
   have h := h15.h12

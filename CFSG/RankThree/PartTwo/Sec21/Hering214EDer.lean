@@ -13,13 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem barAct_eq_conj_of_mem {L : Subgroup G} {y : G} (hy : y ∈ L)
-    (hyN : y ∈ Subgroup.normalizer (L : Set G)) :
-    barAct L ⟨y, hyN⟩ = MulAut.conj ((⟨y, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H w => rfl
-
 theorem derived_centralizer_le_barImage {L U : Subgroup G}
     (hθc : aschbacherSolvableCore 3 L ≤ Subgroup.center L)
     (hZ : Subgroup.center (lBar L) = ⊥) (hU : U ≤ Subgroup.normalizer (L : Set G)) :

@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Sub
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryOut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,19 +23,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_normal_subgroupOf {K₀ H : Subgroup G} (hKH : K₀ ≤ H)
-    (hn : (K₀.subgroupOf H).Normal) : H ≤ normalizer (K₀ : Set G) := by
-  intro h hh
-  refine (mem_normalizer_subgroupOf_iff hKH ⟨h, hh⟩).mp ?_
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hn.conj_mem y hy _
-  · intro hy
-    have := hn.conj_mem _ hy (⟨h, hh⟩ : H)⁻¹
-    simpa [mul_assoc] using this
 
 theorem outer_solvable_of_small {X : Type} [Group X]
     (h : Nonempty (X ≃* PSU3 2 2) ∨ Nonempty (X ≃* PSL(2, ZMod 7)) ∨
@@ -57,7 +51,7 @@ theorem not_le_of_isQuasisimple {A X : Subgroup G} (hq : Open.IsQuasisimple A)
     rw [mem_centralizer_iff]
     intro b hb
     exact hX b (hAX hb) a (hAX ha)
-  rw [commutator_self_of_isQuasisimple hq] at h1
+  rw [QuasithinUnique.L246C127.MAbs.comm_eq_self hq] at h1
   have : Nontrivial (A ⧸ center A) := hq.2.toNontrivial
   have hcard : Nat.card A = 1 := by rw [h1, card_bot]
   have : Subsingleton A := (Nat.card_eq_one_iff_unique.mp hcard).1
@@ -102,7 +96,7 @@ theorem le_centralizer_of_outer_solvable {A K₀ H : Subgroup G} (hq : Open.IsQu
   have : Group.IsSolvable S :=
     Group.isSolvable_of_surjective
       ((MulAut.conj : H →* MulAut H).subgroupMap_surjective (centralizer (K' : Set H)))
-  have hφ := SolvableKernelContainment.hom_eq_one (action.codRestrict S hmemS)
+  have hφ := hom_eq_one (action.codRestrict S hmemS)
   intro h hh
   rw [mem_centralizer_iff]
   intro a ha
@@ -120,7 +114,7 @@ theorem le_normalizer_of_cyclic {A R H : Subgroup G} (hA : standardComponentIsSt
     (hUc : IsMulCommutative (normalClosure (U : Set H))) :
     H ≤ normalizer (centralizer (A : Set G) : Set G) := by
   set K := centralizer (A : Set G) with hKdef
-  have hK : TightlyEmbedded K := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded K := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hq : Open.IsQuasisimple A := hA.1
   have hNK : normalizer (K : Set G) = normalizer (A : Set G) := normalizer_centralizer_eq hA
   set UG : Subgroup G := U.map H.subtype with hUG
@@ -129,7 +123,7 @@ theorem le_normalizer_of_cyclic {A R H : Subgroup G} (hA : standardComponentIsSt
     exact hRK (mem_subgroupOf.mp (hUR hu))
   have h2U : 2 * Nat.card U = Nat.card R := by
     have h1 := Subgroup.relIndex_mul_card U (R.subgroupOf H)
-    rwa [inf_eq_left.mpr hUR, hUidx, card_subgroupOf hRH] at h1
+    rwa [inf_eq_left.mpr hUR, hUidx, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRH] at h1
   have heven : Even (Nat.card UG) := by
     rw [hUG, card_map_of_injective H.subtype_injective]
     obtain ⟨c, hc⟩ := h4
@@ -158,7 +152,7 @@ theorem le_normalizer_of_cyclic {A R H : Subgroup G} (hA : standardComponentIsSt
   have hXA : X ≤ normalizer (A : Set G) := hNK ▸ hXK
   have hAX : A ≤ normalizer (X : Set G) := by
     intro a ha
-    refine mem_normalizer_of_map_conj_le (map_conj_ncIn_le
+    refine mem_normalizer_of_map_le (map_conj_ncIn_le
       (fun h hh => (mem_normalizer_iff.mp (hAH ha) h).mp hh) fun u hu => ?_)
     have hau : a * u = u * a := (mem_centralizer_iff.mp (hUGK hu)) a ha
     rw [hau, mul_inv_cancel_right]
@@ -207,7 +201,7 @@ theorem exists_overlap_of_not_weaklyClosed {K R H : Subgroup G} (hR : IsSylowOf 
       mem_subgroupOf.mpr (hS₁S (hRS₁ (mem_subgroupOf.mp hy)))
     push Not at hWC
     obtain ⟨x, hxS, hxR⟩ := hWC (S.subgroupOf H) hS' hRS'
-    rw [rightConjugate_subgroupOf] at hxS hxR
+    rw [CGT.PushingUpLit.LIT.Foote.rightConjugate_subgroupOf'] at hxS hxR
     have hRxH : rightConjugate R x ≤ H := AschbacherTheorem3.rightConjugate_le_of_mem hRH x.2
     have hRxS : rightConjugate R x ≤ S := fun y hy =>
       mem_subgroupOf.mp (hxS (show (⟨y, hRxH hy⟩ : H) ∈ (rightConjugate R x).subgroupOf H
@@ -227,8 +221,8 @@ theorem exists_overlap_of_not_weaklyClosed {K R H : Subgroup G} (hR : IsSylowOf 
     have hlt : S₁.subgroupOf S < ⊤ := lt_top_iff_ne_top.mpr fun h =>
       hne (le_antisymm hS₁S (subgroupOf_eq_top.mp h))
     obtain ⟨s, hsN, hsS₁⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-    have hsN' : (s : G) ∈ normalizer (S₁ : Set G) := (mem_normalizer_subgroupOf_iff hS₁S s).mp hsN
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    have hsN' : (s : G) ∈ normalizer (S₁ : Set G) := (mem_normalizer_subgroupOf_iff' hS₁S s).mp hsN
     have hsS₁' : (s : G) ∉ S₁ := fun h => hsS₁ (mem_subgroupOf.mpr h)
     refine ⟨s, fun hsK => hsS₁' ?_, ?_⟩
     ·
@@ -238,7 +232,7 @@ theorem exists_overlap_of_not_weaklyClosed {K R H : Subgroup G} (hR : IsSylowOf 
       have heq : S₁ = S₁ ⊔ zpowers (s : G) := Subgroup.eq_of_le_of_card_ge le_sup_left
         (card_le_of_isSylowOf hS₁ hPL (hS2.to_le hPS))
       rw [heq]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     · have h1 : rightConjugate S₁ s = S₁ := (rightConjugate_eq_self_iff S₁ s).mpr hsN'
       exact ((AschbacherTheorem3.rightConjugate_le_rightConjugate hRS₁ (s : G)).trans
         h1.le).trans hS₁N
@@ -253,7 +247,7 @@ theorem dihedral_conclusion (h3L : Asc76Theorem3Large) (h3F : Asc76Theorem3Four)
         IsSylowOf 2 T' (rightConjugate (centralizer (A : Set G)) g' ⊓ normalizer (A : Set G)) ∧
           IsSylowOf 2 T' (rightConjugate (centralizer (A : Set G)) g') := by
   set K := centralizer (A : Set G) with hKdef
-  have hK : TightlyEmbedded K := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded K := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hNK : normalizer (K : Set G) = normalizer (A : Set G) := normalizer_centralizer_eq hA
   obtain ⟨n, hn⟩ := exists_ncChain_succ_eq K
   set H := ncChain K n with hHdef
@@ -264,7 +258,7 @@ theorem dihedral_conclusion (h3L : Asc76Theorem3Large) (h3F : Asc76Theorem3Four)
   have hAH : A ≤ normalizer (H : Set G) := hAN.trans (normalizer_le_normalizer_ncChain K n)
   have hHN : ¬ H ≤ normalizer (K : Set G) :=
     false_of_ncChain_le_normalizer hA hO le_rfl hK.1 le_rfl hg n
-  have hK' : TightlyEmbedded (K.subgroupOf H) := tightlyEmbedded_subgroupOf hK hKH
+  have hK' : TightlyEmbedded (K.subgroupOf H) := Sec4.tightlyEmbedded_subgroupOf hK hKH
   have hG' : normalClosure ((K.subgroupOf H : Subgroup H) : Set H) = ⊤ :=
     normalClosure_subgroupOf_eq_top hKH hst
   have hO' : standardComponentOddCore H = ⊥ :=
@@ -276,14 +270,14 @@ theorem dihedral_conclusion (h3L : Asc76Theorem3Large) (h3F : Asc76Theorem3Four)
     ⟨k, hk, ⟨(subgroupOfEquivOfLe hRH).trans e⟩⟩
   have hcardR : Nat.card R = 2 * 2 ^ (k - 1) := by
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
-  have hcardR' : Nat.card (R.subgroupOf H) = Nat.card R := card_subgroupOf hRH
+  have hcardR' : Nat.card (R.subgroupOf H) = Nat.card R := LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRH
   have h4R : 4 ∣ Nat.card R := by
     rw [hcardR]
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
     exact ⟨2 ^ j, by rw [show j + 2 - 1 = j + 1 by omega, pow_succ]; ring⟩
   have hfalse : Asc76Theorem3Conclusion (K.subgroupOf H) (R.subgroupOf H) → False := by
     rintro (hn' | ⟨hsmall, -, -, hsolv⟩ | ⟨U, hUR, -, hUidx, hUc⟩)
-    · exact hHN (le_normalizer_of_normal_subgroupOf hKH hn')
+    · exact hHN (normalizer_of_normal_subgroupOf hKH hn')
     · exact hHN ((le_centralizer_of_outer_solvable hA.1 hAH (le_centralizer_iff.mpr le_rfl)
         (outer_solvable_of_small hsmall) hsolv).trans le_normalizer)
     · exact hHN (le_normalizer_of_cyclic hA hR.le hRH h4R hAH hUR hUidx hUc)
@@ -315,7 +309,7 @@ theorem dihedral_conclusion (h3L : Asc76Theorem3Large) (h3F : Asc76Theorem3Four)
         (by rw [hcardR', h4]) hWC)).elim
     · obtain ⟨x, hxN, hxle⟩ := exists_overlap_of_not_weaklyClosed hR hKH hWC
       have hsyl : IsSylowOf 2 (rightConjugate R x) (rightConjugate K x) :=
-        AschbacherTheorem3.isSylowOf_rightConjugate hR x
+        RankTwoSporadic.J2End.isSylowOf_conj hR x
       refine ⟨x, by rwa [← hNK], rightConjugate R x, ?_, hsyl⟩
       exact hsyl.of_le (le_inf hsyl.le (by rw [← hNK]; exact hxle)) inf_le_left
 

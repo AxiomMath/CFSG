@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E2Pair
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -31,25 +32,6 @@ theorem commutator_mul_zpow {G : Type*} [Group G] {c κ κ' : G} (i j : ℤ) (h1
     _ = (b * κ) * κ' * κ⁻¹ * κ'⁻¹ * b⁻¹ := by rw [← hb.eq]
     _ = b * (κ * κ' * κ⁻¹ * κ'⁻¹) * b⁻¹ := by group
     _ = κ * κ' * κ⁻¹ * κ'⁻¹ := by rw [hc2.eq, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem pair_le_sup {Γ : Type} [Group Γ] {K : Subgroup Γ} {yh c k : Γ} (hyh : yh ∈ K)
-    (hc : c ∈ centralizer (K : Set Γ)) (hk : k ∈ K) :
-    Subgroup.closure ({yh * c, k * (yh * c) * k⁻¹} : Set Γ) ≤ K ⊔ zpowers c := by
-  have hcK : ∀ x ∈ K, x * c = c * x := fun x hx => (Subgroup.mem_centralizer_iff.mp hc x hx)
-  rw [Subgroup.closure_le]
-  have h1 : yh * c ∈ K ⊔ zpowers c :=
-    Subgroup.mul_mem _ (Subgroup.mem_sup_left hyh) (Subgroup.mem_sup_right (mem_zpowers c))
-  have h2 : k * (yh * c) * k⁻¹ = (k * yh * k⁻¹) * c := by
-    have : k * c * k⁻¹ = c := by rw [hcK k hk]; group
-    calc k * (yh * c) * k⁻¹ = k * yh * (k⁻¹ * k) * c * k⁻¹ := by group
-      _ = k * yh * k⁻¹ * (k * c * k⁻¹) := by group
-      _ = (k * yh * k⁻¹) * c := by rw [this]
-  rintro _ (rfl | rfl)
-  · exact h1
-  · rw [h2]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _
-      (Subgroup.mul_mem _ hk hyh) (Subgroup.inv_mem _ hk)))
-      (Subgroup.mem_sup_right (mem_zpowers c))
 
 theorem pair_commutator_mem {Γ : Type} [Group Γ] {K : Subgroup Γ} {yh c k : Γ} (hyh : yh ∈ K)
     (hc : c ∈ centralizer (K : Set Γ)) (hk : k ∈ K) {u v : Γ}

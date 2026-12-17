@@ -32,17 +32,6 @@ theorem sigmaHom_eq_conj {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalize
     rw [sigmaQ_mk, MulAut.conj_apply]
     congr 1
 
-omit [Finite G] in
-theorem conj_mem_glaPPrimeCoreOf {J : Subgroup G} {l u : G} (hl : l ∈ J)
-    (hu : u ∈ GLAPPrimeCoreOf 3 J) : l * u * l⁻¹ ∈ GLAPPrimeCoreOf 3 J := by
-  have : (CFSG.pPrimeCore 3 ↥J).Normal := CFSG.pPrimeCore_normal
-  obtain ⟨n, hn, hnv⟩ := Subgroup.mem_map.1 hu
-  have hc : (⟨l, hl⟩ : ↥J) * n * (⟨l, hl⟩ : ↥J)⁻¹ ∈ CFSG.pPrimeCore 3 ↥J :=
-    (inferInstance : (CFSG.pPrimeCore 3 ↥J).Normal).conj_mem n hn ⟨l, hl⟩
-  refine Subgroup.mem_map.2 ⟨(⟨l, hl⟩ : ↥J) * n * (⟨l, hl⟩ : ↥J)⁻¹, hc, ?_⟩
-  subst hnv
-  rfl
-
 theorem sigma_eq_conj_of_induces {J : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (J : Set G))
     (hi : InducesInnerMod 3 J t) :
     ∃ x : PQ 3 J, sigmaHom 3 J ⟨t, ht⟩ = MulAut.conj x := by
@@ -83,7 +72,7 @@ theorem mem_centModSubgroup_of_sigma_eq_one {J : Subgroup G} {t : G}
   have hm := QuotientGroup.eq.1 hfix'
   have hu : ((t * l * t⁻¹)⁻¹ * l : G) ∈ GLAPPrimeCoreOf 3 J :=
     Subgroup.mem_map_of_mem J.subtype hm
-  have hu' := conj_mem_glaPPrimeCoreOf hlJ hu
+  have hu' := y5x_conj_mem_primeCore hlJ hu
   have heq : l * ((t * l * t⁻¹)⁻¹ * l) * l⁻¹ = ⁅l, t⁆ := by
     rw [commutatorElement_def]
     group
@@ -133,11 +122,6 @@ theorem isSubnormal_image_fixSub {J I : Subgroup G} {y : G}
   rw [fixSub_sigma_eq hy hy3]
   exact CFSG.Open.IsSubnormal.map _ (CFSG.Open.IsSubnormal.comap J.subtype hI)
 
-theorem catalogIs_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem isTypeWithCenter_of_quotEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (e : (X ⧸ CFSG.pPrimeCore 3 X) ≃* (Y ⧸ CFSG.pPrimeCore 3 Y)) {Q : TauCeti.CFSGIndex → Prop}
     {z : ℕ} (h : catalogIs ((X ⧸ CFSG.pPrimeCore 3 X) ⧸
@@ -147,7 +131,7 @@ theorem isTypeWithCenter_of_quotEquiv {X Y : Type} [Group X] [Group Y] [Finite X
       Nat.card (Subgroup.center (Y ⧸ CFSG.pPrimeCore 3 Y)) = z := by
   obtain ⟨h1, h2⟩ := h
   refine ⟨?_, ?_⟩
-  · exact catalogIs_of_mulEquiv
+  · exact ys03_catalogIs_of_mulEquiv
       (QuotientGroup.congr (Subgroup.center _) (Subgroup.center _) e
         (Subgroup.map_center_eq e)) h1
   · rw [← h2, ← Subgroup.map_center_eq e]
@@ -238,7 +222,7 @@ theorem mem_pPrimeCore_of_mem_glaPPrimeCoreOf {J K : Subgroup G} (hKJ : K ≤ J)
     refine ⟨fun n hn g => ?_⟩
     have hn' : (n : G) ∈ GLAPPrimeCoreOf 3 J := hn
     have hgJ : (g : G) ∈ J := hKJ g.2
-    have := conj_mem_glaPPrimeCoreOf hgJ hn'
+    have := y5x_conj_mem_primeCore hgJ hn'
     exact this
   have hWc : Nat.Coprime 3 (Nat.card W) := by
     have hinj : Function.Injective K.subtype := Subtype.val_injective
@@ -256,7 +240,7 @@ theorem mem_pPrimeCore_of_mem_glaPPrimeCoreOf {J K : Subgroup G} (hKJ : K ≤ J)
     rw [← h1]
     exact Nat.Coprime.coprime_dvd_right h3 h4
   have hWle : W ≤ CFSG.pPrimeCore 3 ↥K :=
-    CFSG.le_pPrimeCore_of_normal_coprime hWn hWc
+    ComponentInitial.le_pPrimeCore hWn hWc
   exact hWle (show x ∈ W from hx)
 
 theorem hasA6Quot_KphiQ {J K : Subgroup G} (hKJ : K ≤ J)

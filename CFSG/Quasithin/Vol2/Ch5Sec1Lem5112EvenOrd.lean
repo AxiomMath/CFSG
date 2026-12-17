@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.H13.ExcludedOrders
 public import CFSG.Sporadic.Schreier.TitsOuterTwo
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -167,11 +168,6 @@ theorem Excl.of_profile {m a r : ℕ} (hr : Odd r) (hm : m = 2 ^ a * r)
   · by_cases hN : f * 12 = a
     · exact h2f4 f hodd hf3 hN
     · exact (profile_ordTwistedF4 (by omega)).ne_of_ne hr hN
-
-theorem le_tri (n : ℕ) : n ≤ n * (n + 1) / 2 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · exact (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
 
 theorem psl_of_bounded {m a : ℕ}
     (h : ∀ n ∈ Finset.Icc 1 a, ∀ f ∈ Finset.Icc 1 a, f * (n * (n + 1) / 2) = a →

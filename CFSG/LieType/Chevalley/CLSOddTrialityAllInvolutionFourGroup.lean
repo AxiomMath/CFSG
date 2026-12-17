@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.OddTrialityCosetInvolutions
 public import CFSG.LieType.Chevalley.CLSOddDiagramFourGroup
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem _root_.CFSG.LieType.Chevalley.odd_triality_all_involution_fixed_four_gro
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-    rw [hβdef, congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hin
   obtain ⟨hcoe, hNF, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf K hK3 σ hσ
@@ -69,7 +70,7 @@ theorem _root_.CFSG.LieType.Chevalley.odd_triality_all_involution_fixed_four_gro
   have hV₁fix : V₁ ≤ fixedSubgroup (MulAut.congr ψ β) := by
     intro v hv
     change MulAut.congr ψ β v = v
-    rw [congr_eq_conj, hgδ, hψ]
+    rw [mulAut_congr_eq, hgδ, hψ]
     refine Subtype.ext ?_
     rw [hcoe]
     exact Units.ext (hAfix δ.toRingHom _ hv)

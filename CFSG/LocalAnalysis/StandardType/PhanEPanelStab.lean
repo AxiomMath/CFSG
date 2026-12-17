@@ -46,7 +46,7 @@ private theorem hmbPan_w2_coe (L : StdLevi F (nrep hct w₀)) :
       Matrix (Fin 2) (Fin 2) L.Fld) = !![0, 1; -1, 0] := by
   ext p q
   fin_cases p <;> fin_cases q <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
       Fin.sum_univ_two]
 
 private theorem hmbPan_w2_inv_coe (L : StdLevi F (nrep hct w₀)) :
@@ -72,7 +72,7 @@ private theorem hmbPan_sl2Borel_mem (L : StdLevi F (nrep hct w₀)) (i : Fin D.r
     refine Subtype.ext ?_
     ext p q
     fin_cases p <;> fin_cases q <;>
-      simp [WeakCT.coe_torusHom, coe_sl2Upper, Matrix.SpecialLinearGroup.coe_mul,
+      simp [WeakCT.coe_torusHom, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.coe_mul,
         Matrix.mul_apply, Fin.sum_univ_two, h10, Units.val_mk, u]
     rw [← mul_assoc, hdet, one_mul]
   rw [hfac, map_mul]

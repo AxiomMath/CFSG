@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.S81KNormCom
 public import CFSG.RankThree.GF2n.Smith81.S81XD6Mon
 public import CFSG.RankThree.GF2n.Smith81.S81XD6Nrm
 public import CFSG.RankThree.GF2n.Smith81.S81KNormHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -194,7 +197,7 @@ theorem eq_self_of_normalizes {m : W K ≃ₗ[K] W K} {σ : Idx0 → Idx0} (hm :
         map_smul, map_add, hmd b, hmd c, smul_add, smul_smul, smul_smul, inv_mul_cancel₀ (hd0 b),
         one_smul, add_sub_cancel_left]
     have hcoef := tri_of_mem_UW hy (σ b) (σ c) (by
-      rw [hyv, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+      rw [hyv, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact mul_ne_zero (inv_ne_zero (hd0 b)) (hd0 c))
     exact hcoef
   let σ' : Fin e7Data.d → Fin e7Data.d :=
@@ -229,17 +232,6 @@ theorem eq_self_of_normalizes {m : W K ≃ₗ[K] W K} {σ : Idx0 → Idx0} (hm :
       exact hedge ⟨x, hx'⟩ ⟨y, hy'⟩ ((relTab_spec x y hx).1 hxy))
   exact Subtype.ext ((hσ'val b).symm.trans (key b (mem_idx0.1 b.2)))
 
-omit [CharP K 2] in
-theorem weight_torMon {t₁ t₂ n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
-    {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (ht₁ : t₁ ∈ Tor K)
-    (ht₂ : t₂ ∈ Tor K) (hn : IsMon n σ ρ) (a : Fin e7Data.d) :
-    ∃ s : K, s ≠ 0 ∧ endoE (t₁ * n * t₂) (Finsupp.single a 1) = s • Finsupp.single (σ a) 1 := by
-  obtain ⟨s₁, hs₁, h₁⟩ := tor_diag ht₁ (σ a)
-  obtain ⟨s₂, hs₂, h₂⟩ := tor_diag ht₂ a
-  refine ⟨s₂ * s₁, mul_ne_zero hs₂ hs₁, ?_⟩
-  show endoE t₁ (endoE n (endoE t₂ (Finsupp.single a 1))) = _
-  rw [h₂, map_smul, hn.weight a, map_smul, h₁, smul_smul]
-
 theorem exists_mon_bruhat {g : W K ≃ₗ[K] W K} (hg : g ∈ EAut0 K) :
     ∃ x₁ ∈ UW K, ∃ x₂ ∈ UW K, ∃ m ∈ EAut0 K, ∃ σ : Idx0 → Idx0, IsMonW m σ ∧
       g = x₁ * m * x₂ := by
@@ -268,7 +260,7 @@ theorem exists_mon_bruhat {g : W K ≃ₗ[K] W K} (hg : g ∈ EAut0 K) :
     have hc : σn (b : Fin e7Data.d) ∈ idx0 := by
       by_contra hc
       have h2 := (mem_V0.1 (emb_mem_V0 (m (Finsupp.single b (1 : K) : W K)))) _ hc
-      rw [h1, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
+      rw [h1, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
       exact hs h2
     refine ⟨⟨_, hc⟩, s, hs, emb_injective ?_⟩
     rw [h1, map_smul, emb_single]
@@ -380,24 +372,6 @@ theorem exists_hmW (i : Fin (Tag.rank .E7)) (hi : 1 ≤ i.val) (t : Kˣ) :
       rwa [e] at this
   exact ⟨h, ⟨⟨mem_EAut0_iff.2 ⟨_, hm_mem_LamG i hi t, hh⟩, hnorm⟩, fun b => ⟨_, hact b⟩⟩, hact⟩
 
-omit [CharP K 2] in
-theorem exists_unit_ne_one [Finite K] (hK : 3 ≤ Nat.card K) : ∃ t : Kˣ, t ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun x : K => decide (x = 0)) := by
-    intro x y hxy
-    simp only [decide_eq_decide] at hxy
-    by_cases hx : x = 0
-    · exact hx.trans (hxy.1 hx).symm
-    · have hy : y ≠ 0 := fun hy => hx (hxy.2 hy)
-      have h1 : x = 1 := congrArg Units.val (hcon (Units.mk0 x hx))
-      have h2 : y = 1 := congrArg Units.val (hcon (Units.mk0 y hy))
-      rw [h1, h2]
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
-
 theorem sep_check : ∀ b b' : Fin e7Data.d, pr b theta = 0 → pr b' theta = 0 → b ≠ b' →
     ∃ i : Fin (Tag.rank .E7), 1 ≤ i.val ∧
       (e7Data.wt b i - e7Data.wt b' i = 1 ∨ e7Data.wt b i - e7Data.wt b' i = -1 ∨
@@ -411,7 +385,7 @@ theorem exists_sep [Finite K] (hK : 3 ≤ Nat.card K) (b b' : Idx0) (hbb : b ≠
       (1 : K) : W K) := by
   obtain ⟨i, hi, he⟩ := sep_check b b' (mem_idx0.1 b.2) (mem_idx0.1 b'.2)
     (fun h => hbb (Subtype.ext h))
-  obtain ⟨t, ht⟩ := exists_unit_ne_one hK
+  obtain ⟨t, ht⟩ := exists_units_ne_one_of_three_le_card hK
   obtain ⟨h, hh, hact⟩ := exists_hmW i hi t
   refine ⟨h, hh, _, _, ?_, hact b, hact b'⟩
   intro hc
@@ -554,22 +528,22 @@ theorem diag_coord {h : W K ≃ₗ[K] W K} {s : Idx0 → K}
     (w : W K) (c : Idx0) : (h w) c = s c * w c := by
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add w₁ w₂ h₁ h₂ => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, h₁, h₂, mul_add]
+  | add w₁ w₂ h₁ h₂ => rw [map_add, add_apply, add_apply, h₁, h₂, mul_add]
   | single e a =>
     have h1 : (Finsupp.single e a : W K) = a • (Finsupp.single e (1 : K) : W K) := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
     have h2 : h (Finsupp.single e a : W K) = (a * s e) • (Finsupp.single e (1 : K) : W K) := by
       rw [h1, map_smul, hs e, smul_smul]
-    rw [h2, Finsupp.smul_apply, Finsupp.single_apply, Finsupp.single_apply]
+    rw [h2, smul_apply, Finsupp.single_apply, Finsupp.single_apply]
     by_cases hec : e = c
     · subst hec
       simp [mul_comm]
-    · simp [hec]
+    · simp [Ne.symm hec]
 
 theorem monomial_of_normalizes [Finite K] (hK : 3 ≤ Nat.card K) {T : W K ≃ₗ[K] W K}
     (hT : ∀ h ∈ HdW K, T * h * T⁻¹ ∈ HdW K) : ∃ σ : Idx0 → Idx0, IsMonW T σ := by
   have := finite_WAut K
-  have hT' := conj_inv_mem_of_finite hT
+  have hT' := conj_mem_inv hT
   have key : ∀ b : Idx0, ∃ c : Idx0, ∃ d : K, d ≠ 0 ∧
       T (Finsupp.single b (1 : K) : W K) = d • (Finsupp.single c (1 : K) : W K) := by
     intro b
@@ -605,18 +579,18 @@ theorem monomial_of_normalizes [Finite K] (hK : 3 ≤ Nat.card K) {T : W K ≃�
       have h4 : ∀ e : Idx0, w e ≠ 0 → s e = l := by
         intro e he
         have := diag_coord hs w e
-        rw [hl, Finsupp.smul_apply, smul_eq_mul] at this
+        rw [hl, smul_apply, smul_eq_mul] at this
         exact (mul_right_cancel₀ he this).symm
       exact hc12 (by rw [← hsc, ← hsc', h4 c hc, h4 c' hc'])
     refine ⟨c, w c, hc, Finsupp.ext fun e => ?_⟩
-    rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    rw [smul_apply, Finsupp.single_apply, smul_eq_mul]
     by_cases hec : c = e
     · subst hec
       simp
     · have : w e = 0 := by
         by_contra hne
         exact hec (hclaim e hne).symm
-      simp [hec, this]
+      simp [Ne.symm hec, this]
   choose c d hd0 hcd using key
   exact ⟨c, fun b => ⟨d b, hd0 b, hcd b⟩⟩
 
@@ -657,7 +631,7 @@ theorem pow_card_sub_one_of_diag [Finite K] {h : W K ≃ₗ[K] W K} (hh : h ∈ 
 theorem odd_card_sub_one [Finite K] : Odd (Nat.card K - 1) := by
   have := Fintype.ofFinite K
   have h2 : 2 ∣ Fintype.card K :=
-    (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+    (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
   have hpos : 0 < Fintype.card K := Fintype.card_pos
   rw [Nat.card_eq_fintype_card]
   obtain ⟨m, hm⟩ := h2

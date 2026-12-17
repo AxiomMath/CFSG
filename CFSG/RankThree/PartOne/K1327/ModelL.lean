@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K1320.L4TorusWeyl
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.RankThree.PartOne.K1327
 open CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KFQ CFSG.RankThree.PartOne.K1320
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem units_eq_one_of_inv_eq {a : Kˣ} (h : a = a⁻¹) : a = 1 := by
-  have h1 : (a : K) ^ 2 = 1 := by
-    have := congrArg (fun x : Kˣ => (x : K) * (a : K)) h
-    simp only [Units.inv_mul] at this
-    rw [pow_two]
-    exact this
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : ((a : K) - 1) ^ 2 = 0 := by linear_combination h1 + (1 - (a : K)) * h2
-  have h4 : (a : K) = 1 := sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h3)
-  exact Units.ext h4
 
 theorem preserves_of_comm_Tl {a : Kˣ} (ha : a ≠ 1) {m : ↥(M8 K)}
     (hm : m * Tl K a = Tl K a * m) :

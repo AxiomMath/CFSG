@@ -108,9 +108,9 @@ theorem ggTWR3_false
   have hnt : ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
       ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w) := by
     intro g hg
-    obtain ⟨ψ, hψ, hψg⟩ := l05nUO_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     rw [← hψg]
-    exact ggTT_nt_sup hH ι (by rw [l05nUO_sup_eq φ hclosL hclosK]; exact hψ)
+    exact ggTT_nt_sup hH ι (by rw [l05nEU_sup_eq φ hclosL hclosK]; exact hψ)
   let ΦK : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} ⊕ Λa → MulAut ↥Bs := fun o => φ (o.map Subtype.val id)
   have hex : ∃ a : Λa, α (Sum.inr a) xV ≠ 0 := by
     by_contra hno

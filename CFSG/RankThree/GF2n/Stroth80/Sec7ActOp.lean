@@ -30,7 +30,7 @@ theorem sec7Op_mul (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) {x 
     (hx : x ∈ H0 M Z) (hy : y ∈ H0 M Z) (hxy : x * y ∈ H0 M Z) :
     sec7Op hc hS hxy = sec7Op hc hS hx * sec7Op hc hS hy := by
   refine LinearMap.ext fun e => ?_
-  rw [mul_apply_eq_comp, sec7Op_apply, sec7Op_apply, sec7Op_apply, ← act_mul_apply ρ,
+  rw [mul_apply_eq_comp, sec7Op_apply, sec7Op_apply, sec7Op_apply, ← toAdd_mul_apply ρ,
     ← QuotientGroup.mk_mul]
   rfl
 
@@ -128,7 +128,7 @@ theorem sec7_ker_act (h52a : Stroth52aStatement) (hA : Sec7AExistsStatement) {n'
   have hxW : x ∈ Wt Q (Vt M (LB M Q B) B Z t) := (sec7_mem_Wt_iff_perp hc hS ψ hW hxQ).mpr hw
   have hcomm := sec7_N_comm_W_le_V h52a hA hc hs ν hν x hxW
   rw [sec7Op_sub_comm hc hS hνH hxQ]
-  exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hcomm (sec7_comm_mem_Q hc hνH.1 hxQ))
+  exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hcomm (Ctx.comm_mem_Q_left hc hνH.1 hxQ))
 
 end
 

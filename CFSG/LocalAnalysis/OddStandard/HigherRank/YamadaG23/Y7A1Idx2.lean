@@ -24,20 +24,6 @@ private lemma y7a_d_ne_one (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : d ≠
   omega
 
 omit [Finite G] in
-private lemma y7a_z_ne_d (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : z ≠ d := by
-  intro hzd
-  have hzt : z * t = t * z := h.cfg.t_cent z (y7a_z_mem_A h)
-  have h1 : (z * t) ^ 2 = 1 := by
-    rw [pow_two]
-    calc (z * t) * (z * t) = z * (t * z) * t := by group
-      _ = z * (z * t) * t := by rw [hzt.symm]
-      _ = (z * z) * (t * t) := by group
-      _ = 1 := by rw [y7a_z_sq h, y7a_t_sq h, one_mul]
-  have h2 : (d * t) ^ 2 = 1 := by rw [← hzd]; exact h1
-  rw [h.cfg.u_sq] at h2
-  exact h.cfg.z_ne h2
-
-omit [Finite G] in
 private lemma y7a_t_conj_zd (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     t * (z * d) * t⁻¹ = d := by
   calc t * (z * d) * t⁻¹ = t * (t * d * t⁻¹) * t⁻¹ := by rw [← y7a_tdt h]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FLift
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsBetaZ
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,51 +25,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
   ∀ (H : Type) [Group H] [Finite H], CFSG.Open.IsQuasisimple H →
     catalogIs (H ⧸ Subgroup.center H) isU9two →
     ∃ M : Subgroup H, CFSG.Open.IsTwoLocal M ∧ 5 ≤ CFSG.Open.pRank 3 M
-
-theorem isSimpleGroup_of_mulEquiv' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsSimpleGroup A) : IsSimpleGroup B := by
-  have : Nontrivial A := hA.toNontrivial
-  have : Nontrivial B := e.symm.surjective.nontrivial
-  refine { eq_bot_or_eq_top_of_normal := fun H hH => ?_ }
-  rcases hA.eq_bot_or_eq_top_of_normal (H.comap e.toMonoidHom) with h | h
-  · left
-    rw [← Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective H, h,
-      Subgroup.map_bot]
-  · right
-    rw [← Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective H, h,
-      Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem exists_noncomm_of_quasisimple {Q : Type} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a := by
-  by_contra hcon
-  have hcon' : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := fun a b => by
-    by_contra h
-    exact hcon ⟨a, b, h⟩
-  obtain ⟨hcomm, hsimp⟩ := hq
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimp.toNontrivial
-  have hcomm' : ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q) := hcomm
-  have hbot : ⁅(⊤ : Subgroup (Q ⧸ Subgroup.center Q)), (⊤ : Subgroup (Q ⧸ Subgroup.center Q))⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    exact Subgroup.mem_centralizer_iff.2 (fun h _ => hcon' h a)
-  have hmap : (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) = ⊥ := by
-    have hc := Subgroup.map_commutator (QuotientGroup.mk' (Subgroup.center Q)) (H₁ := (⊤ : Subgroup Q)) (H₂ := (⊤ : Subgroup Q))
-    rw [hcomm', Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _), hbot] at hc
-    exact hc
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hxtop : x ∈ (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) := Subgroup.mem_top x
-  rw [hmap, Subgroup.mem_bot] at hxtop
-  exact hx hxtop
-
-theorem mem_map_subtype_iff {G : Type} [Group G] {K : Subgroup G} (M : Subgroup ↥K) (y : ↥K) :
-    (y : G) ∈ M.map K.subtype ↔ y ∈ M := by
-  constructor
-  · intro h
-    obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.1 h
-    have : z = y := Subtype.ext hzy
-    rwa [this] at hz
-  · intro h
-    exact Subgroup.mem_map.2 ⟨y, h, rfl⟩
 
 theorem catalog_of_component {G : Type} [Group G] [Finite G] {C K : Subgroup G}
     (hKG : CFSG.Open.IsKGroup ↥C) (hK : GLAPComponent 3 C K) : IsCatalogGroup (PSimple 3 K) := by
@@ -137,9 +93,9 @@ theorem catalog_of_component {G : Type} [Group G] [Finite G] {C K : Subgroup G}
     QuotientGroup.quotientQuotientEquivQuotient N MK hNMK
   let e₄ : (↥K ⧸ N) ⧸ Z ≃* ↥K ⧸ MK := (QuotientGroup.quotientMulEquivOfEq hmapMK).symm.trans e₃
   let e : ↥K' ⧸ L'.subgroupOf K' ≃* PSimple 3 K := e₂.trans e₄.symm
-  have hsimp : IsSimpleGroup (↥K' ⧸ L'.subgroupOf K') := isSimpleGroup_of_mulEquiv' e.symm hq.2
+  have hsimp : IsSimpleGroup (↥K' ⧸ L'.subgroupOf K') := isSimpleGroup_of_equiv e.symm hq.2
   have hnc : ∃ a b : ↥K' ⧸ L'.subgroupOf K', a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     simpa using this

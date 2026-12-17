@@ -25,11 +25,11 @@ theorem perfRes_cenIn_le_WB {W B : Subgroup G} {b : G} (hb : b ∈ B) (hb1 : b �
   le_iSup₂_of_le b hb (le_iSup_of_le hb1 le_rfl)
 
 theorem WB_le_kOf [Finite G] (W B : Subgroup G) : WB W B ≤ kOf W :=
-  iSup₂_le fun _ _ => iSup_le fun _ => (perfRes_le _).trans inf_le_left
+  iSup₂_le fun _ _ => iSup_le fun _ => (Sec6S33.perfRes_le _).trans inf_le_left
 
 theorem WB_le_perfRes [Finite G] {W B L : Subgroup G} (h : WB W B ≤ L) : WB W B ≤ perfRes L :=
   iSup₂_le fun _ hb => iSup_le fun hb1 =>
-    le_perfRes_of_isPerfect (isPerfect_perfRes _) ((perfRes_cenIn_le_WB hb hb1).trans h)
+    Sec6S33.le_perfRes_of_isPerfect (Sec6S33.isPerfect_perfRes _) ((perfRes_cenIn_le_WB hb hb1).trans h)
 
 end Def
 
@@ -54,9 +54,9 @@ theorem perfRes_cenIn_kOf_eq
     have := cenIn_kOf_le_kOf_cenIn hθ.prime hθ.elemAbelian hAW hnearW.1 hb hb1
     rwa [heq] at this
   refine le_antisymm (perfRes_mono h1) ?_
-  refine le_perfRes_of_isPerfect (isPerfect_perfRes _) (le_inf ?_ ?_)
+  refine Sec6S33.le_perfRes_of_isPerfect (Sec6S33.isPerfect_perfRes _) (le_inf ?_ ?_)
   · exact (perfRes_mono hk).trans hperf
-  · exact (perfRes_le _).trans ((kOf_le _).trans hc)
+  · exact (Sec6S33.perfRes_le _).trans ((kOf_le _).trans hc)
 
 theorem perfRes_cenIn_kOf_eq_bot {W : Subgroup G} (hW : W ∈ mtil p A θ) {b : G} (hb : b ∈ A)
     (hb1 : b ≠ 1) (hs : Group.IsSolvable ↥(θ b ⊓ W)) : perfRes (cenIn (kOf W) {b}) = ⊥ := by
@@ -80,7 +80,7 @@ theorem apply_le_normalizer_perfRes_cenIn
     simp only [Subgroup.mem_bot, mul_inv_eq_one, mul_eq_left]
   · rw [perfRes_cenIn_kOf_eq hθ hW.mem_mtil (perfRes_le_kOf h hW hI hin) hb hb1
       (kOf_apply_le h hW hI hb hb1 hs)]
-    exact admits_perfRes (Thm52Aux.le_normalizer_kOf (θ b))
+    exact admits_perfRes (Thm41Aux.le_normalizer_kOf (θ b))
 
 theorem WB_mem_mhat (hθ : NearFunctor p A θ) {W : Subgroup G} (hW : W ∈ mtil p A θ)
     {B : Subgroup G} (hBA : B ≤ A) : WB W B ∈ mhat p A θ :=

@@ -97,7 +97,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3NCPWideMain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GFinal
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qCert
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BZClass
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Spec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L510
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3q510
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CHInv
@@ -142,7 +141,6 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2A7ExcAux
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Aut
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Bal
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627N
-public import CFSG.GH74.GLS.C3.Layer1.Th2L83Gen
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64C
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64E
 public import CFSG.GH74.GLS.IVK.Lifted.Alt51Lift
@@ -228,7 +226,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3UExt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210CAEq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210Wr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMADeriv
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.R0Parts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvOut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.RowLemmas
@@ -258,8 +255,6 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoMain
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerModels
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.FixedComponent
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCSy3BStr
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRS3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CCheck6Tau
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CT2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MExcl
@@ -286,7 +281,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Top
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Z3Gen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemNW
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC414Defs
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4F
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QArr
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QChk
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QTab
@@ -359,10 +353,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelInvolutionFusion
-public import Certificates.Certificate36500
-public import Certificates.Certificate36501
 public import Certificates.Certificate41501
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
@@ -371,6 +362,11 @@ public import Certificates.Certificate8141
 public import Certificates.Data.CFSGNative.SCATWreath
 public import Certificates.Data.GH23Tags
 public import Lean.Elab.Tactic.Omega
+import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Star
+import CFSG.Yardstones.M41b0c98b3153.MilestoneProof
+public import Certificates.Data.GH74.LyGen45
+public import Certificates.Data.GH74.McLGen45
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -383,9 +379,9 @@ theorem smallF3StandardOddLieU_of_leaves
     Yardstones.M0362f3a873a3.SmallF3StandardOddLieU := by
   have hCIT := CFSG.Milestones.cl_lit_classical_involution_theorem_models
   have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
-  have hEven := CFSG.Milestones.ct_even_standard_residual_reduction
+  have hEven := Yardstones.M41b0c98b3153.ct_even_standard_residual_reduction_of_goals
   have hCI := EvenSporadicStandard.M12Std.Rbc.ci_of_cit hCIT
-  have hCL1 := CatLeafProof.gls3OddLieAutComponentsInput_holds
+  have hCL1 := SeitzReduction.gls3OddLieAutComponentsInput
   have hO := CatLeafProof.lieOrderFormulasInput
   have hAlt := Yardstones.M0362f3a873a3.altStdCyclicBalancedFalse_of_yardstones
     AltStdSmall4.CTOdd.altStdBalancedOrder2InnerSmall_holds
@@ -403,7 +399,7 @@ theorem smallF3StandardOddLieU_of_leaves
       (L2Ree.l2Half_of_milestones CFSG.Milestones.cl_lit_gh74_sectional_two_rank_four_models
         CFSG.Milestones.cl_lit_classical_involution_theorem_models)
       (L2Ree.ree_half EvenSporadicStandard.J1Std.walterAbelian_of_milestone
-        HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+        CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
         TauCetiBridge.typewiseBridges)
   have hHarris := HarrisLit.harris82Theorem1SimpleKProperOdd_of_row
     (HarrisLit.T1.harris82Theorem1KProper_of_ci hCI) HarrisLit.harris82SporadicRow
@@ -458,7 +454,7 @@ theorem smallF3StandardOddLieU_of_leaves
   have hPoc := asc82Pocket510_of_route2 hy h52a hL58d hQOrd asc82FactBCent6_holds hRefl hPockets6
     hTE hTR
   have hCorIIIq := asc82CorIIIq_of hCI hCL1
-  have h510 := asc82Lemma510_of hy hL58d asc82Fact59_holds
+  have h510 := asc82Lemma510_of hy hL58d Omega.asc82Fact59_proof
     (asc82Fact510_of_inputs hCorIIIq hSym hPoc)
   have hdict := asc82HeartDict_of h3.l36 h3.l37 h52b h53 hTab h510 (asc82Fact512H_of hS)
     asc82Fact512M8_holds

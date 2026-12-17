@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma125
 public import CFSG.GH74.Uniqueness.Section15HeringCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -117,8 +123,8 @@ theorem centMod_cx_odd (h : Cfg12 G m p B x L D K)
   have hcompl := normal_pcomplement_cyclic hp hxY hord hyc hcyc
   have hCY : Subgroup.centralizer ({x} : Set G) ≤
       Subgroup.normalizer ((centModSubgroup p L ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_inf'
-      (L62.normalizer_le_normalizer_centModSubgroup p L (cx_le_normalizer_L h hc)) (Subgroup.le_normalizer hc)
+    fun c hc => WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (normalizer_le_normalizer_centModSubgroup p L (cx_le_normalizer_L h hc)) (Subgroup.le_normalizer hc)
   have hsub : IsSubnormal (centModSubgroup p L ⊓ Subgroup.centralizer ({x} : Set G)) (Subgroup.centralizer ({x} : Set G)) :=
     IsSubnormal.step inf_le_right
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).2 hCY) (IsSubnormal.refl _)
@@ -168,26 +174,13 @@ theorem Z_central_of_qs (h : Cfg12 G m p B x L D K) : L ⊓ centModSubgroup p L 
   rw [Subgroup.commutator_comm] at h3
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 h3
 
-omit [Finite G] in
-theorem pow_mul_mem_of_normalizes {C : Subgroup G} {r : G} (hr : r ∈ Subgroup.normalizer (C : Set G)) {c : G}
-    (hc : c ∈ C) (n : ℕ) : ∃ c' ∈ C, (r * c) ^ n = r ^ n * c' := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨c', hc', hn⟩ := ih
-    refine ⟨(r⁻¹ * c' * r) * c, mul_mem ?_ hc, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (inv_mem hr) c').1 hc'
-      simpa using this
-    · rw [pow_succ, hn]
-      group
-
 theorem H_two_power (h : Cfg12 G m p B x L D K) {R₀ : Subgroup G} (hR₀2 : IsPGroup 2 R₀)
     (hR₀x : R₀ ≤ Subgroup.centralizer ({x} : Set G)) :
     ∀ g ∈ Hlift p x L R₀, ∃ n : ℕ, g ^ (2 ^ n) ∈ L ⊓ centModSubgroup p L := by
   intro g hg
   have hR₀C : R₀ ≤ Subgroup.normalizer ((centModSubgroup p L ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    fun r hr => mem_normalizer_inf'
-      (L62.normalizer_le_normalizer_centModSubgroup p L (cx_le_normalizer_L h (hR₀x hr)))
+    fun r hr => WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (normalizer_le_normalizer_centModSubgroup p L (cx_le_normalizer_L h (hR₀x hr)))
       (Subgroup.le_normalizer (hR₀x hr))
   have hg' : g ∈ (R₀ ⊔ (centModSubgroup p L ⊓ Subgroup.centralizer ({x} : Set G)) : Subgroup G) := hg.2
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hR₀C] at hg'
@@ -204,9 +197,9 @@ theorem H_two_power (h : Cfg12 G m p B x L D K) {R₀ : Subgroup G} (hR₀2 : Is
 
 theorem B_norm_Hlift (h : Cfg12 G m p B x L D K) {R₀ : Subgroup G} (hBR₀ : B ≤ Subgroup.normalizer (R₀ : Set G)) :
     B ≤ Subgroup.normalizer ((Hlift p x L R₀ : Subgroup G) : Set G) := fun _b hb =>
-  mem_normalizer_inf' (h.tri.norm hb)
-    (mem_normalizer_sup' (hBR₀ hb)
-      (mem_normalizer_inf' (L62.normalizer_le_normalizer_centModSubgroup p L (h.tri.norm hb))
+  WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.tri.norm hb)
+    (mem_normalizer_sup_of_mem (hBR₀ hb)
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_le_normalizer_centModSubgroup p L (h.tri.norm hb))
         (Subgroup.le_normalizer (B_le_cx h hb))))
 
 theorem exists_char_sylow_two {H Z : Subgroup G} (hZH : Z ≤ H) (hZc : ∀ z ∈ Z, ∀ g ∈ H, z * g = g * z)
@@ -314,7 +307,7 @@ theorem noncomm_of_two_part (h : Cfg12 G m p B x L D K) {R₀ S : Subgroup G} (h
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := h.tri.comp.1
   have hconjC : ∀ t ∈ Subgroup.normalizer (L : Set G), t ∈ Subgroup.centralizer ({x} : Set G) →
       ∀ c ∈ C, t * c * t⁻¹ ∈ C := fun t htL htx c hc =>
-    Subgroup.mem_inf.2 ⟨S3.conj_mem_centModSubgroup htL (Subgroup.mem_inf.1 hc).1,
+    Subgroup.mem_inf.2 ⟨P55.conj_mem_centModSubgroup htL (Subgroup.mem_inf.1 hc).1,
       mul_mem (mul_mem htx (Subgroup.mem_inf.1 hc).2) (inv_mem htx)⟩
   refine le_bot_iff.1 ?_
   rw [Subgroup.commutator_le]
@@ -328,8 +321,8 @@ theorem noncomm_of_two_part (h : Cfg12 G m p B x L D K) {R₀ S : Subgroup G} (h
   have hlH : l ∈ Hlift p x L R₀ :=
     Subgroup.mem_inf.2 ⟨hlL, by rw [hlr]; exact Subgroup.mul_mem_sup hr (inv_mem hcC)⟩
   have hSZ : S ≤ Subgroup.normalizer ((L ⊓ centModSubgroup p L : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_inf' (Subgroup.le_normalizer (hSL hs))
-      (L62.normalizer_le_normalizer_centModSubgroup p L (Subgroup.le_normalizer (hSL hs)))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSL hs))
+      (normalizer_le_normalizer_centModSubgroup p L (Subgroup.le_normalizer (hSL hs)))
   have hl' : l ∈ (S ⊔ (L ⊓ centModSubgroup p L) : Subgroup G) := hHS hlH
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hSZ] at hl'
   obtain ⟨s, hs, z, hz, hlsz⟩ := Set.mem_mul.mp hl'
@@ -339,7 +332,7 @@ theorem noncomm_of_two_part (h : Cfg12 G m p B x L D K) {R₀ S : Subgroup G} (h
     rw [e]
     refine mul_mem hz (Subgroup.mem_inf.2 ⟨?_, ?_⟩)
     · exact (Subgroup.mem_normalizer_iff.1 hbL z⁻¹).1 (inv_mem (Subgroup.mem_inf.1 hz).1)
-    · exact S3.conj_mem_centModSubgroup hbL (inv_mem (Subgroup.mem_inf.1 hz).2)
+    · exact P55.conj_mem_centModSubgroup hbL (inv_mem (Subgroup.mem_inf.1 hz).2)
   have hlb : ⁅l, b⁆ ∈ L ⊓ centModSubgroup p L := by
     have e : ⁅s * z, b⁆ = s * ⁅z, b⁆ * s⁻¹ * ⁅s, b⁆ := by simp only [commutatorElement_def]; group
     rw [← hlsz, e, hsb, mul_one]
@@ -385,7 +378,7 @@ theorem comm_inner (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p) {R : Subgro
     (hRx : R ≤ Subgroup.centralizer ({x} : Set G)) (hBR : B ≤ Subgroup.normalizer (R : Set G)) :
     ∀ g ∈ (⁅R, B⁆ : Subgroup G), InducesInnerMod p L g := by
   have hp := h.prime
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian h.tri.bmax.1
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.tri.bmax.1
   have h712 := hin.i712 hp h.odd (Subgroup.centralizer ({x} : Set G)) L B R
     (isKGroup_le_cx h h.tri.ne_one le_rfl) h.tri.comp (h.tri.chev2 h.ctx) hBp hR2 h.tri.norm
     (hRx.trans (cx_le_normalizer_L h)) hBR
@@ -405,12 +398,12 @@ theorem exists_S_L (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p)
     ∃ S : Subgroup G, S ≤ L ∧ IsPGroup 2 S ∧ B ≤ Subgroup.normalizer (S : Set G) ∧ (⁅S, B⁆ : Subgroup G) ≠ ⊥ := by
   have hp := h.prime
   obtain ⟨-, -, R, hRx, hR2, hBR, hRB, -⟩ := IsSStarMax.essential h.tri.star
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian h.tri.bmax.1
-  have hR₀R : (⁅R, B⁆ : Subgroup G) ≤ R := comm_le_left hBR
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.tri.bmax.1
+  have hR₀R : (⁅R, B⁆ : Subgroup G) ≤ R := commutator_le_left_of_le_normalizer hBR
   have hR₀2 : IsPGroup 2 (⁅R, B⁆ : Subgroup G) := hR2.to_le hR₀R
   have hR₀x : (⁅R, B⁆ : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G) := hR₀R.trans hRx
   have hBR₀ : B ≤ Subgroup.normalizer ((⁅R, B⁆ : Subgroup G) : Set G) := fun b hb =>
-    normalizer_commutator (hBR hb) (Subgroup.le_normalizer hb)
+    mem_normalizer_commutator_of_mem (hBR hb) (Subgroup.le_normalizer hb)
   have hne := coprime_comm_self hp h.odd hR2 hBp hBR hRB
   obtain ⟨S, hSL, hS2, hBS, hHS⟩ := exists_two_part h hR₀2 hR₀x hBR₀
   exact ⟨S, hSL, hS2, hBS, noncomm_of_two_part h hR₀2 hR₀x hBR₀ (centMod_cx_odd h hodd)
@@ -419,11 +412,6 @@ theorem exists_S_L (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p)
 theorem rank_of_normalizes (hp : p.Prime) {B' T : Subgroup G} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥)
     (hB'T : B' ≤ Subgroup.normalizer (T : Set G)) : CFSG.Open.pRank p B' ≤ GLATwoLocalRank p G :=
   CFSG.HardMathSupport.Solomon.LocalBalance.pRank_le_glaTwoLocalRank_of_normalizes hp hT1 hT2 hB'T
-
-theorem isElemAbelian_card (hp : p.Prime) {A : Subgroup G} (hA : IsElemAbelian p A) : ∃ k, Nat.card A = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p ↥A := fun g => ⟨1, Subtype.ext (by simpa using hA.2 (g : G) g.2)⟩
-  exact (IsPGroup.iff_card).1 hpg
 
 theorem no_iv (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p) (hnn : NoNbr12 p B x L D K) {B' U : Subgroup G}
     (hB'el : IsElemAbelian p B') (hBB' : B ≤ B') (hBne : B ≠ B') (hU1 : U ≠ ⊥) (hU2 : IsPGroup 2 U) (hUK : U ≤ K)
@@ -439,17 +427,17 @@ theorem no_iv (h : Cfg12 G m p B x L D K) (hin : Inputs123 G p) (hnn : NoNbr12 p
   have hTK := Subgroup.le_centralizer_iff.1 hKT
   have hxT : Subgroup.zpowers x ≤ Subgroup.normalizer
       ((pCoreOf 2 (Subgroup.normalizer (U : Set G)) : Subgroup G) : Set G) := Subgroup.zpowers_le.2 (hDN h.xD)
-  have hT2 := hT₀2.to_le (comm_le_left hxT)
+  have hT2 := hT₀2.to_le (commutator_le_left_of_le_normalizer hxT)
   have hxB' : ∀ g ∈ B', g ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := fun g hg => by
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [S3.centralizer_zpowers x]
-    exact Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hB'el hg (hBB' h.tri.mem))
+    exact Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hB'el hg (hBB' h.tri.mem))
   have hB'T : B' ≤ Subgroup.normalizer ((⁅pCoreOf 2 (Subgroup.normalizer (U : Set G)), Subgroup.zpowers x⁆ : Subgroup G) : Set G) := by
     refine le_trans (le_of_eq hB'eq) (sup_le (fun g hg => Subgroup.centralizer_le_normalizer _ (hTK hg.2)) (fun g hg => ?_))
-    exact normalizer_commutator (hNT₀ hg.2) (hxB' g hg.1)
+    exact mem_normalizer_commutator_of_mem (hNT₀ hg.2) (hxB' g hg.1)
   have hrk := rank_of_normalizes hp hT2 hT1 hB'T
-  obtain ⟨k, hk⟩ := isElemAbelian_card hp hB'el
-  have hB'rk : CFSG.Open.pRank p B' = k := L6364.pRank_eq_of_card hp hB'el hk
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB'el
+  have hB'rk : CFSG.Open.pRank p B' = k := KD264Lie.X2E6.pRank_eq_of_card_eq hp hB'el hk
   have hlt : Nat.card B < Nat.card B' := by
     by_contra hge
     exact hBne (Subgroup.eq_of_le_of_card_ge hBB' (not_lt.1 hge))

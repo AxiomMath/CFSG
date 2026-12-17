@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Geometry.ResidueBuilding
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -614,10 +615,6 @@ variable (X : ChamberSystem ι C) (cs) in
 @[expose] def ReductionStep (x : C) (γ γ' : List (ι × C)) : Prop :=
   X.StrictMove cs x γ γ' ∨ X.PanelShortening x γ γ'
 
-theorem encard_singleton_le_two' (i : ι) : ({i} : Set ι).encard ≤ 2 := by
-  rw [Set.encard_singleton]
-  norm_num
-
 namespace ConstantDeletion
 
 variable {x : C} {γ γ' : List (ι × C)}
@@ -625,7 +622,7 @@ variable {x : C} {γ γ' : List (ι × C)}
 theorem elemMove (h : ConstantDeletion x γ γ') : X.ElemMove x γ γ' := by
   obtain ⟨γ₁, γ₂, i, rfl, rfl⟩ := h
   simpa using ElemMove.mk (X := X) (x := x) γ₁ [(i, galleryEnd x γ₁)] [] γ₂ {i}
-    (encard_singleton_le_two' i) (by simpa using X.adj_refl i _) trivial (by simp) (by simp)
+    (encard_singleton_le_two i) (by simpa using X.adj_refl i _) trivial (by simp) (by simp)
     (by simp)
 
 theorem append_left (α : List (ι × C)) (h : ConstantDeletion (galleryEnd x α) γ γ') :
@@ -641,10 +638,10 @@ variable {x : C} {γ γ' : List (ι × C)}
 
 theorem elemMove (h : X.PanelShortening x γ γ') : X.ElemMove x γ γ' := by
   obtain ⟨γ₁, γ₂, i, y, z, rfl, hy, hz, ⟨-, rfl⟩ | ⟨hz', rfl⟩⟩ := h
-  · exact .mk γ₁ _ _ γ₂ {i} (encard_singleton_le_two' i) (by simpa using ⟨hy, hz⟩)
+  · exact .mk γ₁ _ _ γ₂ {i} (encard_singleton_le_two i) (by simpa using ⟨hy, hz⟩)
       (by simpa using adj_trans hy hz) (by simp) (by simp) (by simp)
   · simpa using ElemMove.mk (X := X) (x := x) γ₁ [(i, y), (i, z)] [] γ₂ {i}
-      (encard_singleton_le_two' i) (by simpa using ⟨hy, hz⟩) trivial (by simp) (by simp)
+      (encard_singleton_le_two i) (by simpa using ⟨hy, hz⟩) trivial (by simp) (by simp)
       (by simpa using hz')
 
 theorem galleryEnd_eq (h : X.PanelShortening x γ γ') : galleryEnd x γ = galleryEnd x γ' :=

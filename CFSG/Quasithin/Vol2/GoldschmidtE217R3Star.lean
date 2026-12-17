@@ -44,7 +44,7 @@ theorem exists_vbar_aux (h : Hyp2 H T M V) :
     rw [hπ, E2P.starMap, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have hQJ : pCoreOf 2 H ≤ kerIn M H := hmp.pCoreOf_le_kerIn
   have hVJ : kerIn M H ⊓ V ≤ pCoreOf 2 H := hmp.le_pCoreOf_of_isPGroup_of_le_kerIn
-    ((B6.isPGroup_of_isElemAbelian h.hyp.elem).to_le inf_le_right) inf_le_left
+    ((G92.isPGroup_two_of_elem h.hyp.elem).to_le inf_le_right) inf_le_left
   set v : E2.StarQuot M H := π ⟨x, hxH⟩ with hv
   have hv2 : v * v = 1 := by
     rw [hv, ← map_mul]

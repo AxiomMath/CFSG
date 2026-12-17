@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -52,7 +53,7 @@ namespace CFSG.Quasithin.G2U
 private theorem bz_xor (a b : Bool) : bz (a ^^ b) = bz a + bz b := by
   cases a <;> cases b <;> decide
 
-private theorem bz_injective : Function.Injective bz := by
+public theorem bz_injective : Function.Injective bz := by
   intro a b h
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
 
@@ -84,12 +85,6 @@ private theorem rowMul_zero (n : List ℕ) : rowMul 0 n = 0 := by
   | nil => rfl
   | cons k l ih => simp
 
-private theorem list_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.sum_range_succ, Finset.sum_range_succ, ih]
-
 theorem dec2_mul2 (m n : List ℕ) : dec2 (mul2 m n) = dec2 m * dec2 n := by
   ext i j
   have hrow : (mul2 m n).getD i 0 = rowMul (m.getD i 0) n := by
@@ -97,7 +92,7 @@ theorem dec2_mul2 (m n : List ℕ) : dec2 (mul2 m n) = dec2 m * dec2 n := by
     rwa [rowMul_zero] at h
   rw [Matrix.mul_apply]
   change bz (((mul2 m n).getD i 0).testBit j) = _
-  rw [hrow, rowMul, bz_testBit_foldr, list_sum_range,
+  rw [hrow, rowMul, bz_testBit_foldr, sum_map_range,
     ← Fin.sum_univ_eq_sum_range (fun k => bz ((m.getD i 0).testBit k) *
       bz ((n.getD k 0).testBit j)) 14]
   rfl
@@ -193,7 +188,7 @@ theorem dec3_id3 : dec3 id3 = 1 := by
 @[expose] def canon3 (m : List ℕ) : Bool :=
   m.length == 9 && m.all (· < 9)
 
-private theorem dec9_injective : ∀ x < 9, ∀ y < 9, dec9 x = dec9 y → x = y := by
+public theorem dec9_injective : ∀ x < 9, ∀ y < 9, dec9 x = dec9 y → x = y := by
   decide
 
 theorem dec3_injective {m m' : List ℕ} (h : canon3 m = true) (h' : canon3 m' = true)

@@ -114,7 +114,7 @@ theorem lceOk_of_parts {blk WT RT ST LVs : ℕ → ℕ}
     (hX0 : X0 = 1) (hcov : runCover blk LVs nf L CCs X0 = X1) (hX1 : X1 = nC + 1) :
     lceOk blk WT RT ST LVs INV INV8 L nC nCl mLV a m Hs nR nS nf Cs CCs S0 S1 X0 X1 = true := by
   unfold lceOk
-  simp only [andBK_iff]
+  simp only [KDenseP.rpAnd]
   refine ⟨hinv, hwords, hhints, halive, ?_, ?_, ?_, ?_, hper, hnorm, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hnC]
     exact Nat.beq_refl _

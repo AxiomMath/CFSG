@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.DceTwCore
 public import Certificates.Data.Kernel.J4Run
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -117,14 +119,14 @@ end letters
 theorem recAnd_of (g : ℕ → Bool) : ∀ m, (∀ l < m, g l = true) →
     Nat.rec (motive := fun _ => Bool) true (fun l ih => andB (g l) ih) m = true
   | 0, _ => rfl
-  | m + 1, h => andB_eq_true.2 ⟨h m (by omega), recAnd_of g m fun l hl => h l (by omega)⟩
+  | m + 1, h => Certificates.J4Chain.andB_iff.2 ⟨h m (by omega), recAnd_of g m fun l hl => h l (by omega)⟩
 
 theorem rngAll_one_of {a b : ℕ} {f : ℕ → Bool} (h : ∀ i, a ≤ i → i < b → f i = true) :
     rngAll a b 1 f = true := by
   change andB (Nat.rec (motive := fun _ => Bool) true (fun l ih2 => andB ((fun i =>
     Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i b))
       (Nat.add a (Nat.add (Nat.shiftLeft 0 6) l))) ih2) 64) true = true
-  refine andB_eq_true.2 ⟨recAnd_of (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
+  refine Certificates.J4Chain.andB_iff.2 ⟨recAnd_of (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
     (Nat.blt i b)) (Nat.add a (Nat.add (Nat.shiftLeft 0 6) l))) 64 fun l _ => ?_, rfl⟩
   have e : Nat.add a (Nat.add (Nat.shiftLeft 0 6) l) = a + l := by
     change a + (0 <<< 6 + l) = a + l
@@ -136,24 +138,21 @@ theorem rngAll_one_of {a b : ℕ} {f : ℕ → Bool} (h : ∀ i, a ≤ i → i <
   · rfl
   · exact h _ (by omega) (blt_eq_true.1 hc)
 
-theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem kSetup_parts {k : KD} (h : kSetup k = true) :
     letMat k.LET 4 = 0 ∧ chkInv (letMat k.LET 0) (letMat k.LET 1) = true ∧
     chkInv (letMat k.LET 2) (letMat k.LET 3) = true ∧ chkInv (letMat k.LET 5) (letMat k.LET 6) = true ∧
     k.LET < 2 ^ 1008 ∧ (∀ r < 12, relAt k.RT k.LET r = true) ∧
     (∀ i < 88, rzAt k.RZT k.LET i = true) := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨h4, h⟩ := andB_eq_true.1 h
-  obtain ⟨h01, h⟩ := andB_eq_true.1 h
-  obtain ⟨h23, h⟩ := andB_eq_true.1 h
-  obtain ⟨h56, h⟩ := andB_eq_true.1 h
-  obtain ⟨hL, h⟩ := andB_eq_true.1 h
-  obtain ⟨hR, h⟩ := andB_eq_true.1 h
-  obtain ⟨hZ, -⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h4, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h01, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h23, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨h56, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hL, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hR, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hZ, -⟩ := Certificates.J4Chain.andB_iff.1 h
   refine ⟨beq_eq_true.1 h4, h01, h23, h56, ?_,
     fun r hr => CFSG.Certificates.J4KShape.rngAll_spec _ hR r (Nat.zero_le _) hr
       (lt_of_lt_of_le hr (by decide)),
@@ -166,30 +165,30 @@ theorem kSetup_parts {k : KD} (h : kSetup k = true) :
 theorem kChains_parts {k : KD} (h : kChains k = true) :
     chainRun k.FT k.EK k.LET k.W0 k.TR1 65535 37 k.neK k.LVK = k.BK ∧
     chainRun k.FT k.EN k.LET k.W0 k.TR1 65535 5 k.neN k.LVN = k.BN ∧ k.BK = 2048 * k.BN := by
-  obtain ⟨hK, h⟩ := andB_eq_true.1 h
-  obtain ⟨hN, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hB, -⟩ := andB_eq_true.1 h
+  obtain ⟨hK, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hN, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hB, -⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 hK, beq_eq_true.1 hN, beq_eq_true.1 hB⟩
 
 theorem kRange_parts {k : KD} (h : kRange k = true) :
     k.INV = invJ ∧ KShape.wordsOK k.WREC = true ∧ KShape.sqOK k.RZT k.INV k.WREC = true ∧
     KShape.commOK k.RZT k.INV k.WREC 0 3 = true ∧ KShape.commOK k.RZT k.INV k.WREC 3 11 = true ∧
     KShape.conjOK k.RZT k.INV k.WREC k.CM = true := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hI, h⟩ := andB_eq_true.1 h
-  obtain ⟨hw, h⟩ := andB_eq_true.1 h
-  obtain ⟨hs, h⟩ := andB_eq_true.1 h
-  obtain ⟨hc, hj⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hI, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hw, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hs, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hc, hj⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 hI, hw, hs,
     rngAll_one_of fun i h1 h2 => CFSG.Certificates.J4KShape.rngAll_spec 1 hc i h1
       (lt_of_lt_of_le h2 (by decide)) (lt_of_lt_of_le h2 (by decide)),
@@ -242,8 +241,8 @@ theorem model_relN {k : KD} (hS : kSetup k = true) : relN k.RT (xh k.LET) (yh k.
     interval_cases l <;> simp) ht, rv_eq_wordVal]
   have hU := model_word_of (LET := k.LET) h01 h23 h56 (w := wW (k.RT r)) (n := wN (k.RT r))
     (fun i hi => by have := ht i hi; omega)
-  obtain ⟨-, hM⟩ := andB_eq_true.1 (hR r hr)
-  rcases orB_eq_true.1 hM with hM | hM
+  obtain ⟨-, hM⟩ := Certificates.J4Chain.andB_iff.1 (hR r hr)
+  rcases Certificates.J4Chain.orB_iff.1 hM with hM | hM
   · apply Units.ext
     rw [← hU, ← toMat_evalW, beq_eq_true.1 hM, toMat_ident12, Units.val_one]
   · exfalso
@@ -254,7 +253,7 @@ theorem model_relZ {k : KD} (hS : kSetup k = true) :
     relZ k.RZT (xh k.LET) (yh k.LET) 1 (zh k.LET) := by
   obtain ⟨h4, h01, h23, h56, hL, -, hZ⟩ := kSetup_parts hS
   intro i hi
-  obtain ⟨-, hE⟩ := andB_eq_true.1 (hZ i hi)
+  obtain ⟨-, hE⟩ := Certificates.J4Chain.andB_iff.1 (hZ i hi)
   have h1 := chkEval_sound hE
   rw [toMat_ident12] at h1
   have hg : ∀ j < wN (k.RZT i), wLet (wW (k.RZT i)) j = 0 ∨ wLet (wW (k.RZT i)) j = 1 ∨

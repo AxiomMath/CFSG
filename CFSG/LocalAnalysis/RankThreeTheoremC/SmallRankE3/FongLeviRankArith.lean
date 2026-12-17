@@ -1,28 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
 
 open Subgroup CFSG.Open
-
-theorem two_pow_two_mul_add_one_mod_three (j : ℕ) : 2 ^ (2 * j + 1) % 3 = 2 := by
-  induction j with
-  | zero => norm_num
-  | succ j ih =>
-    have e : 2 ^ (2 * (j + 1) + 1) = 2 ^ (2 * j + 1) * 4 := by ring
-    rw [e, Nat.mul_mod, ih]
-
-theorem two_pow_two_mul_add_one_mod_five (j : ℕ) :
-    2 ^ (2 * j + 1) % 5 = 2 ∨ 2 ^ (2 * j + 1) % 5 = 3 := by
-  induction j with
-  | zero => norm_num
-  | succ j ih =>
-    have e : 2 ^ (2 * (j + 1) + 1) = 2 ^ (2 * j + 1) * 4 := by ring
-    rw [e, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem exists_prime_dvd_two_pow_sub_one_ne_five {f : ℕ} (hf : Odd f) (hf3 : 3 ≤ f) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ 5 ∧ ℓ ∣ 2 ^ f - 1 := by
@@ -38,12 +23,6 @@ theorem exists_prime_dvd_two_pow_sub_one_ne_five {f : ℕ} (hf : Odd f) (hf3 : 3
   · rintro rfl
     have hmod := two_pow_two_mul_add_one_mod_five k
     omega
-
-theorem three_dvd_two_pow_add_one {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, hk⟩ := hf
-  obtain rfl : f = 2 * k + 1 := hk
-  have h := two_pow_two_mul_add_one_mod_three k
-  omega
 
 theorem exists_prime_dvd_two_pow_add_one_ne_five {f : ℕ} (hf : Even f) (hf4 : 4 ≤ f) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ 5 ∧ ℓ ∣ 2 ^ f + 1 := by

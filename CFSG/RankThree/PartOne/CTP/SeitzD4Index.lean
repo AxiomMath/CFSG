@@ -7,6 +7,7 @@ public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 public import CFSG.RankThree.PartOne.CTP.SeitzThree
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -79,7 +80,7 @@ theorem closure_centralizers_plane_Ω {E : Subgroup (orthDerived Qf)} (hcard : N
     have h' : E.map (MulDistribMulAction.toMonoidHom (orthDerived Qf) (MulAut.conj g)) = E₀Ω := by
       simpa [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def, P, P₀] using h
     exact h'
-  refine closure_centralizers_transfer (MulAut.conj g) E ?_
+  refine closure_eq_top_of_mulEquiv (MulAut.conj g) E ?_
   rw [hmap]
   exact closure_centralizers_E₀Ω
 
@@ -138,7 +139,7 @@ theorem extSeitzAtInner_D_four_two {q : TauCeti.PrimePower} (hq : q.p = 2) (he :
   have : Fact p.Prime := ⟨hp⟩
   left
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hF : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 := by
     have h : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) =
         q.p ^ q.exponent := by
@@ -157,7 +158,7 @@ theorem extSeitzAtInner_D_four_two {q : TauCeti.PrimePower} (hq : q.p = 2) (he :
   let e2 := CFSG.Adapters.RankTwoModelTransports.statedProjCongr
     (CFSG.Adapters.RankTwoModelTransports.glCongr φ)
     (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
-      (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.statedQuadPlus_comp φ 4))
+      (Blueprint.EvenSource.statedQuadPlus_map φ 4))
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ)
   refine closure_fixUnion_eq_top_of_inner_equiv hnab (e1.trans e2) (p := p) ?_ E hcard hinner
   intro E₁ hE₁ hcard₁

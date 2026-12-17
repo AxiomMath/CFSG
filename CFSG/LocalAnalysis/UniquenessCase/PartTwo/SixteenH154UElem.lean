@@ -14,15 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16h_uelem_conjSubgroup_le_of_mem {K M : Subgroup G} (hK : K ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup K x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hK hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
 private theorem s16h_uelem_conj_noncyclic {p : ℕ} {K P : Subgroup G} (hPK : P ≤ K)
     (hPp : IsPGroup p P) (hPc : ¬ IsCyclic ↥P) (x : G) :
     conjSubgroup P x ≤ conjSubgroup K x ∧ IsPGroup p (conjSubgroup P x) ∧
@@ -32,21 +23,6 @@ private theorem s16h_uelem_conj_noncyclic {p : ℕ} {K P : Subgroup G} (hPK : P 
   refine ⟨fun y hy => ?_, hPp.of_equiv e, fun hc => hPc (e.isCyclic.2 hc)⟩
   rw [mem_conjSubgroup_iff] at hy ⊢
   exact hPK hy
-
-private theorem s16h_uelem_mem_fixV_sup {W : Type} [CommGroup W] {A B : Subgroup (MulAut W)}
-    {v : W} (hA : v ∈ fixV A) (hB : v ∈ fixV B) : v ∈ fixV (A ⊔ B) := by
-  intro z hz
-  have hle : A ⊔ B ≤ MulAction.stabilizer (MulAut W) v :=
-    sup_le (fun x hx => MulAction.mem_stabilizer_iff.mpr (hA x hx))
-      (fun y hy => MulAction.mem_stabilizer_iff.mpr (hB y hy))
-  exact MulAction.mem_stabilizer_iff.mp (hle hz)
-
-omit [Finite G] in
-private theorem s16h_uelem_barSub_sup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    {X₁ X₂ : Subgroup G} (h₁ : X₁ ≤ stabTil V₀ V) (h₂ : X₂ ≤ stabTil V₀ V) :
-    barSub V₀ V hV (X₁ ⊔ X₂) = barSub V₀ V hV X₁ ⊔ barSub V₀ V hV X₂ := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
 
 private theorem s16h_uelem_bar_conj {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
     (L : Subgroup G) {x : G} (hx : x ∈ D.M) :
@@ -87,7 +63,7 @@ theorem s16h_condU_of_derived_elemAbelian (D : Data G) (hSig : UC6S846.SigmaStd 
     (fun q hq q' hq' hne => (s16h_conj_comm_inf_of_conc hW hq hq' hne).1)
   intro x hx w hw hw0
   have hwV : w ∈ V := preTil_le V₀ V hV _ hw
-  have hLx : conjSubgroup L x ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hx
+  have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
   obtain ⟨q, hq, hbx⟩ := s16h_uelem_bar_conj h.hyp151.hyp125 L hx
   have hle : barSub V₀ V hV (conjSubgroup L x) ≤
       X ⊓ barSub V₀ V hV (F11.CElt D.M V₀ w) :=
@@ -123,8 +99,8 @@ theorem s16h_condU2_of_central_derived (D : Data G) (hSig : UC6S846.SigmaStd D)
   intro x hx y hy hne w hw hw0
   obtain ⟨hwx, hwy⟩ := Subgroup.mem_inf.1 hw
   have hwV : w ∈ V := preTil_le V₀ V hV _ hwx
-  have hLx : conjSubgroup L x ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hx
-  have hLy : conjSubgroup L y ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hy
+  have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
+  have hLy : conjSubgroup L y ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hy
   obtain ⟨qx, hqx, hx'⟩ := s16h_uelem_bar_conj h.hyp151.hyp125 L hx
   obtain ⟨qy, hqy, hy'⟩ := s16h_uelem_bar_conj h.hyp151.hyp125 L hy
   have hcx := barSub_mono V₀ V hV (s16h_le_celt_of_mem_preTil_fixV hV hMs hLx hwx)
@@ -163,7 +139,7 @@ theorem s16h_condU_of_noncyclic (D : Data G) {V₀ V L : Subgroup G} (h : Settin
   intro x hx w hw hw0
   have hwV : w ∈ V := preTil_le V₀ V hV _ hw
   obtain ⟨hPx, hPxp, hPxc⟩ := s16h_uelem_conj_noncyclic hPL hPp hPc x
-  have hLx : conjSubgroup L x ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hx
+  have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
   exact hgood w hwV hw0 _ hPxp hPxc (hPx.trans (s16h_le_celt_of_mem_preTil_fixV hV hMs hLx hw))
 
 theorem s16h_condU2_of_noncyclic (D : Data G) {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L)
@@ -182,8 +158,8 @@ theorem s16h_condU2_of_noncyclic (D : Data G) {V₀ V L : Subgroup G} (h : Setti
   intro x hx y hy hne w hw hw0
   obtain ⟨hwx, hwy⟩ := Subgroup.mem_inf.1 hw
   have hwV : w ∈ V := preTil_le V₀ V hV _ hwx
-  have hLx : conjSubgroup L x ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hx
-  have hLy : conjSubgroup L y ≤ D.M := s16h_uelem_conjSubgroup_le_of_mem h.hyp151.le hy
+  have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
+  have hLy : conjSubgroup L y ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hy
   have hsup := s16h_uelem_barSub_sup V₀ V hV (hLx.trans hMs) (hLy.trans hMs)
   obtain ⟨P, hPL, hPp, hPc⟩ := s16c34_exists_noncyclic_of_lBar hV hp
     (L := conjSubgroup L x ⊔ conjSubgroup L y) (by

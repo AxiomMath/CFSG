@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.J2StdOrbK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalJ2Tests
+import CFSG.Certificates.Kernel.LocalCompE8Sound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -9,18 +11,11 @@ namespace CFSG.KC.J2StdOrb
 
 open CFSG.KC.Enum CFSG.ComponentClassification.RankTwoClassical.J2Std
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 variable {K : Nat → Nat} {B : Nat}
 
 theorem foldQ_cons (q x : Nat) (L : List Nat) :
     foldQ K B q (x :: L) = foldQ K B (stepQ K B q x) L :=
-  strictN_eq _ _
+  KS.QMdlK.strictN_q _ _
 
 theorem foldQ_append (L₁ L₂ : List Nat) :
     ∀ q, foldQ K B q (L₁ ++ L₂) = foldQ K B (foldQ K B q L₁) L₂ := by
@@ -31,7 +26,7 @@ theorem foldQ_append (L₁ L₂ : List Nat) :
 theorem stepQ_spec {q x : Nat} (h : stepQ K B q x ≠ 0) :
     q ≠ 0 ∧ x < B ∧ q ≤ K x + 1 ∧ stepQ K B q x = K x + 2 := by
   unfold stepQ at h ⊢
-  rw [strictN_eq] at h ⊢
+  rw [KS.QMdlK.strictN_q] at h ⊢
   cases hq : Nat.beq q 0 <;> cases h1 : Nat.blt x B <;> cases h2 : Nat.ble q (Nat.succ (K x)) <;>
     rw [hq, h1, h2] at h <;> try exact absurd rfl h
   exact ⟨Nat.ne_of_beq_eq_false hq, Nat.blt_eq.mp h1, Nat.le_of_ble_eq_true h2, rfl⟩
@@ -92,7 +87,7 @@ theorem chunks_sound (Ls : List (Array Nat)) (hc : ∀ c < Ls.length, chunkOK K 
     | zero => intro _; rfl
     | succ j ih =>
       intro hj
-      obtain ⟨hne, hf⟩ := bAnd_true (hc j (by omega))
+      obtain ⟨hne, hf⟩ := KS.SporSch.Pf.band_t (hc j (by omega))
       have hne' := consB_ne hne
       have hf' : foldQ K B (qPrev K Ls j) (getL Ls j) ≠ 0 := by
         intro e
@@ -114,7 +109,7 @@ theorem lenL_aux : ∀ (L : List Nat) (s : Nat),
   | [], s => rfl
   | _ :: L, s => by
     change strictN (Nat.succ s) _ = _
-    rw [strictN_eq, lenL_aux L, List.length_cons]
+    rw [KS.QMdlK.strictN_q, lenL_aux L, List.length_cons]
     omega
 
 theorem lenLs_eq : ∀ Ls : List (Array Nat), lenLs Ls = (Ls.flatMap Array.toList).length

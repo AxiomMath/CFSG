@@ -8,6 +8,12 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec4Classical
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -63,7 +69,7 @@ theorem LeviStd.not_isMulCommutative (hS : LeviStd K X Yh Nf) :
     have htop : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ :=
       Subgroup.center_eq_top_iff.mpr hc
     have hbot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-      CFSG.ComponentClassification.GMS78.u3_center_SL2_eq_bot K
+      center_sl_eq_bot K
     have hbt : (⊥ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) = ⊤ := by
       rw [← hbot, htop]
     have hsub : Subsingleton (Matrix.SpecialLinearGroup (Fin 2) K) :=
@@ -378,7 +384,7 @@ private theorem normalizer_le_normalizer_yHat (hS : LeviStd K X Yh Nf) :
     Subgroup.normalizer (X : Set 𝔊) ≤ Subgroup.normalizer (Yh : Set 𝔊) := by
   intro n hn
   have hCn : n ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set 𝔊) : Set 𝔊) :=
-    CFSG.RankThree.GF2n.Tim79a.bar_normalizer_le_normalizer_centralizer X hn
+    normalizer_le_normalizer_CE X hn
   rw [Subgroup.mem_normalizer_iff]
   intro y
   constructor
@@ -490,7 +496,7 @@ private theorem exists_conj_eq_of_zpowers_eq (hS : LeviStd K X Yh Nf) {g y y₂ 
   have hymk : QuotientGroup.mk' (standardComponentOddCore 𝔊) y ≠ 1 := by
     intro h
     have hyO : y ∈ standardComponentOddCore 𝔊 := (QuotientGroup.eq_one_iff y).mp h
-    exact hy1 (CFSG.RankThree.GF2n.Tim79a.eq_one_of_odd_card_of_sq_eq_one
+    exact hy1 (secTwo_eq_one_of_sq
       (CFSG.ComponentClassification.GMS78.odd_card_standardComponentOddCore' (H := 𝔊))
       hyO hy2)
   have hx1 : n * y * n⁻¹ ≠ 1 := by
@@ -609,7 +615,7 @@ private theorem normalizer_oddBar_le (hS : LeviStd K X Yh Nf) :
   have hC : z ∈ Subgroup.normalizer
       (Subgroup.centralizer (oddBar X : Set (𝔊 ⧸ standardComponentOddCore 𝔊)) :
         Set (𝔊 ⧸ standardComponentOddCore 𝔊)) :=
-    CFSG.RankThree.GF2n.Tim79a.bar_normalizer_le_normalizer_centralizer (oddBar X) hz
+    normalizer_le_normalizer_CE (oddBar X) hz
   have h2 : ∀ c ∈ Subgroup.centralizer
       (oddBar X : Set (𝔊 ⧸ standardComponentOddCore 𝔊)), c ^ 2 = 1 → c ∈ oddBar Yh :=
     fun c hc hc2 => hS.mem_oddBar_of_pow hc (n := 1) (by simpa using hc2)
@@ -677,7 +683,7 @@ theorem LeviStd.standard (hS : LeviStd K X Yh Nf) : standardComponentIsStandard 
         (Subgroup.centralizer (oddBar X : Set (𝔊 ⧸ standardComponentOddCore 𝔊)) :
           Set (𝔊 ⧸ standardComponentOddCore 𝔊)) := by
     rw [← hS.normalizer_oddBar]
-    exact CFSG.RankThree.GF2n.Tim79a.bar_normalizer_le_normalizer_centralizer (oddBar X)
+    exact normalizer_le_normalizer_CE (oddBar X)
   have := oddBar_isSimpleGroup hS
   refine ⟨CFSG.RankThree.GF2n.Tim79a.bar_isQuasisimple
     (oddBar_not_isMulCommutative hS), ?_, ?_, ?_, ?_⟩
@@ -697,7 +703,7 @@ theorem LeviStd.standard (hS : LeviStd K X Yh Nf) : standardComponentIsStandard 
     · have h := CFSG.RankThree.GF2n.Tim79a.bar_normalizer_le
         (oddBar_yHat_le_centralizer hS) (fun b hb => (elemAb_oddBar_yHat hS).2 b hb) h2
       rwa [← hS.normalizer_oddBar] at h
-    · exact CFSG.RankThree.GF2n.Tim79a.bar_normalizer_le_normalizer_centralizer (oddBar X)
+    · exact normalizer_le_normalizer_CE (oddBar X)
   · intro g
     have hCN : Subgroup.centralizer (oddBar X : Set (𝔊 ⧸ standardComponentOddCore 𝔊)) ≤
         Subgroup.normalizer (oddBar Yh : Set (𝔊 ⧸ standardComponentOddCore 𝔊)) :=

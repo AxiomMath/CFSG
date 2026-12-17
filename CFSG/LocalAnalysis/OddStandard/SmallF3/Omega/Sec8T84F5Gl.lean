@@ -3,6 +3,10 @@ module
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponents
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -60,7 +64,7 @@ theorem sec8t84_rank_glue {G : Type} [Group G] [Finite G] {O D1 D2 : Subgroup G}
   have hMmul : (↑M : Set G) = (D1 : Set G) * (D2 : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left D1 D2 hD2leN1
   have hcardM : Nat.card M = 2 ^ 8 * Nat.card O := by
-    have h := CFSG.HardMathSupport.MathTwE6.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (G := G) (A := D1) (B := D2) hD2leN1
     rw [hOD1D2, hcard1, hcard2] at h
     have h' : Nat.card M * Nat.card O = (2 ^ 8 * Nat.card O) * Nat.card O := by
@@ -68,7 +72,7 @@ theorem sec8t84_rank_glue {G : Type} [Group G] [Finite G] {O D1 D2 : Subgroup G}
     exact Nat.mul_right_cancel Nat.card_pos h'
   have hfacM : (Nat.card M).factorization 2 = 8 := by
     rw [hcardM, Nat.factorization_mul (by norm_num) (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+      add_apply, Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hO.not_two_dvd_nat, add_zero]
   have hNnorm : (O.subgroupOf M).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hO1M]

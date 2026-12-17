@@ -23,7 +23,7 @@ theorem conj_E0_mem (n : ↥C.N) {e : X} (he : e ∈ C.E0) : (n : X) * e * (n : 
   exact C.mem_E0_iff.mpr ⟨_, (isEven_act _ _).mpr hv, rfl⟩
 
 theorem W_le_normalizer_E0 : C.W ≤ normalizer (C.E0 : Set X) :=
-  le_normalizer_of_conj fun w hw _ he => C.conj_E0_mem ⟨w, hw.2⟩ he
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun w hw _ he => C.conj_E0_mem ⟨w, hw.2⟩ he
 
 theorem mul_mem_E0 {e e' : X} (he : e ∈ C.E) (he' : e' ∈ C.E) (h0 : e ∉ C.E0)
     (h0' : e' ∉ C.E0) : e * e' ∈ C.E0 := by
@@ -134,9 +134,9 @@ theorem mem_K_of_mem_inf (hw : u * y⁻¹ ∉ C.W) {x : X}
     unfold conjugate
     rw [map_inf _ _ _ (MulAut.conj y⁻¹).injective]
     congr 1
-    rw [← conjugate, ← conjugate, ← conjugate, conjugate_conjugate, inv_mul_cancel_right]
+    rw [← conjugate, ← conjugate, ← conjugate, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
   have h4 : Nat.card ↥(conjugate C.E u ⊓ conjugate C.E y) = 4 := by
-    rw [← hconj, Eight.card_conjugate_eq, C.card_inf_four hwU hwN hw]
+    rw [← hconj, LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_inf_four hwU hwN hw]
   have hKsub : ∀ v ∈ Klist, C.θ v ∈ conjugate C.E u ⊓ conjugate C.E y := by
     intro v hv
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -159,7 +159,7 @@ theorem mul_inv_mem_W : u * y⁻¹ ∈ C.W := by
   by_contra hw
   set A := conjugate C.E u with hA
   set Q0 := C.E0 ⊔ conjugate C.E0 y with hQ0
-  have hA32 : Nat.card A = 32 := by rw [hA, Eight.card_conjugate_eq, C.card_E]
+  have hA32 : Nat.card A = 32 := by rw [hA, LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_E]
   have h1 : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ C.pre0) := by
     refine Eight.card_le_two_mul_card_inf fun x hx x' hx' hxP hx'P => ?_
     have hxW := C.conj_le_W le_rfl huN hx
@@ -196,8 +196,8 @@ theorem mul_inv_mem_W : u * y⁻¹ ∈ C.W := by
     refine Eight.card_le_two_mul_card_inf fun x hx x' hx' hxQ hx'Q => ?_
     obtain ⟨e, he, f, hf, rfl⟩ := hdecomp x hx
     obtain ⟨e', he', f', hf', rfl⟩ := hdecomp x' hx'
-    have he0 : e ∉ C.E0 := fun h => hxQ (mul_mem (mem_sup_left h) (mem_sup_right hf))
-    have he0' : e' ∉ C.E0 := fun h => hx'Q (mul_mem (mem_sup_left h) (mem_sup_right hf'))
+    have he0 : e ∉ C.E0 := fun h => hxQ (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right hf))
+    have he0' : e' ∉ C.E0 := fun h => hx'Q (mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right hf'))
     have hfW := C.conj_E0_le_W hyN hf
     have hee : e⁻¹ * e' ∈ C.E0 := by
       rw [inv_eq_of_mul_eq_one_right (C.E_sq he)]
@@ -205,7 +205,7 @@ theorem mul_inv_mem_W : u * y⁻¹ ∈ C.W := by
     have hconj : f⁻¹ * (e⁻¹ * e') * f⁻¹⁻¹ ∈ C.E0 :=
       C.conj_E0_mem ⟨f⁻¹, inv_mem hfW.2⟩ hee
     rw [show (e * f)⁻¹ * (e' * f') = (f⁻¹ * (e⁻¹ * e') * f⁻¹⁻¹) * (f⁻¹ * f') by group]
-    exact mul_mem (mem_sup_left hconj) (mem_sup_right (mul_mem (inv_mem hf) hf'))
+    exact mul_mem (Subgroup.mem_sup_left hconj) (Subgroup.mem_sup_right (mul_mem (inv_mem hf) hf'))
   have h3 : Nat.card ↥(A ⊓ C.pre0 ⊓ Q0) ≤ 4 := by
     rw [← Klist_ncard]
     refine C.card_le_ncard _ fun x hx => ?_

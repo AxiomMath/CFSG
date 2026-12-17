@@ -6,6 +6,8 @@ import CFSG.CGT.PushingUpLit.A78One.Dict
 import CFSG.CGT.PushingUpLit.A78One.QEq
 import CFSG.CGT.PushingUpLit.A78One.SL2Syl
 import CFSG.Timmesfeld.RankOne.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -17,14 +19,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_iff_cj {g : G} {S : Subgroup G} :
-    g ∈ Subgroup.normalizer (S : Set G) ↔ cj g S = S :=
-  RankOne.map_conj_eq_self_iff.symm
-
 theorem isSylowOf_cj_of_normalizer [Finite G] {S L : Subgroup G}
     (h : CFSG.ABGLocalTools.IsSylowOf 2 S L) {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) :
     CFSG.ABGLocalTools.IsSylowOf 2 (cj g S) L := by
-  have hL : cj g L = L := mem_normalizer_iff_cj.1 hg
+  have hL : cj g L = L := EndSwap.mem_normalizer_iff_cj.1 hg
   refine CFSG.ABGLocalTools.isSylowOf_of_card ?_ ?_
   · calc cj g S ≤ cj g L := Subgroup.map_mono h.le
       _ = L := hL
@@ -42,30 +40,12 @@ theorem conj_mem_sylKer [Finite G] {L H : Subgroup G} (hH : H ≤ Subgroup.norma
     {h k : G} (hh : h ∈ H) (hk : k ∈ sylKer L H) : h * k * h⁻¹ ∈ sylKer L H := by
   refine ⟨H.mul_mem (H.mul_mem hh hk.1) (H.inv_mem hh), fun S hS => ?_⟩
   have hS' := isSylowOf_cj_of_normalizer hS (hH (H.inv_mem hh))
-  have hk' := mem_normalizer_iff_cj.1 (hk.2 _ hS')
-  rw [mem_normalizer_iff_cj, ← cjx_cj, ← cjx_cj, hk', cjx_cj_inv]
-
-theorem mul_pow_mem_of_pow_eq_one {L : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) {l : G} (hl : l ∈ L) {m : ℕ} (hm : t ^ m = 1) :
-    (l * t) ^ m ∈ L := by
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', he⟩ := ih
-      have hc : t ^ m * l * (t ^ m)⁻¹ ∈ L :=
-        (Subgroup.mem_normalizer_iff.1 (Subgroup.pow_mem _ ht m) l).1 hl
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), L.mul_mem hl' hc, ?_⟩
-      rw [pow_succ, he, pow_succ]
-      group
-  obtain ⟨l', hl', he⟩ := key m
-  rw [he, hm, mul_one]
-  exact hl'
+  have hk' := EndSwap.mem_normalizer_iff_cj.1 (hk.2 _ hS')
+  rw [EndSwap.mem_normalizer_iff_cj, ← cjx_cj, ← cjx_cj, hk', cj_cj_inv]
 
 theorem comm_of_mem_cj {A : Subgroup G} (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {g u u' : G}
     (hu : u ∈ cj g A) (hu' : u' ∈ cj g A) : u * u' = u' * u := by
-  have h := hA _ ((cjx_mem _ _ _).1 hu) _ ((cjx_mem _ _ _).1 hu')
+  have h := hA _ ((mem_cj_iff _ _ _).1 hu) _ ((mem_cj_iff _ _ _).1 hu')
   calc u * u' = g * (g⁻¹ * u * g * (g⁻¹ * u' * g)) * g⁻¹ := by group
     _ = g * (g⁻¹ * u' * g * (g⁻¹ * u * g)) * g⁻¹ := by rw [h]
     _ = u' * u := by group
@@ -89,8 +69,8 @@ theorem isSylowOf_inf (c : CexCtx L M n T T' x) :
 theorem P_le_sylKer (c : CexCtx L M n T T' x) : cexP L T ≤ sylKer L (L ⊔ T') := by
   intro p hp
   refine ⟨c.P_le.trans le_sup_right hp, fun S hS => ?_⟩
-  have hO : oTwoIn L ≤ S := le_of_isPGroup_normal hS (oTwoIn_le L) (SixThree.le_normalizer_oTwoIn L)
-    (isPGroup_oTwoIn L)
+  have hO : oTwoIn L ≤ S := le_of_isPGroup_normal hS (SixThree.oTwoIn_le L) (SixThree.le_normalizer_oTwoIn L)
+    (SixThree.isPGroup_oTwoIn L)
   have hUS : blockU L ≤ S := (blockU_le_oTwoIn L).trans hO
   have key : ∀ q ∈ cexP L T, ∀ s ∈ S, q * s * q⁻¹ ∈ S := by
     intro q hq s hs
@@ -115,7 +95,7 @@ theorem sylKer_le (c : CexCtx L M n T T' x) : sylKer L (L ⊔ T') ≤ cexP L T :
     have hkH : (k : G) ∈ T' ⊔ L := by
       rw [sup_comm T' L]
       exact k.2.1
-    obtain ⟨t, ht, l, hl, hk⟩ := (mem_sup_iff_of_le_normalizer hT'n).1 hkH
+    obtain ⟨t, ht, l, hl, hk⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hT'n).1 hkH
     obtain ⟨a, ha⟩ := c.sylow.isPGroup ⟨t, c.le ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
     have hl' : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hT'n ht) l).1 hl
@@ -125,7 +105,7 @@ theorem sylKer_le (c : CexCtx L M n T T' x) : sylKer L (L ⊔ T') ≤ cexP L T :
       exact mul_pow_mem_of_pow_eq_one (hT'n ht) hl' hta
     have hk2 : (k : G) ^ 2 ^ a ∈ oTwoIn L :=
       hKL _ ((sylKer L (L ⊔ T')).pow_mem k.2 _) hk1
-    obtain ⟨j, hj⟩ := isPGroup_oTwoIn L ⟨_, hk2⟩
+    obtain ⟨j, hj⟩ := SixThree.isPGroup_oTwoIn L ⟨_, hk2⟩
     refine ⟨a + j, Subtype.ext ?_⟩
     have h1 := congrArg Subtype.val hj
     simp only [Subgroup.coe_pow, OneMemClass.coe_one] at h1 ⊢
@@ -156,29 +136,29 @@ theorem le_sylow (c : CexCtx L M n T T' x) :
   have hUxQ : cj x⁻¹ (blockU L) ≤ T' ⊓ (L ⊔ cexP L T) := hQ0 ▸ le_sup_left
   have hUxT' : cj x⁻¹ (blockU L) ≤ T' := hUxQ.trans inf_le_left
   have hUab : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a :=
-    fun a ha b hb => isElemAbelian_comm' c.hyp.natBlock.isElemAbelian_blockU ha hb
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm c.hyp.natBlock.isElemAbelian_blockU ha hb
   have hS0 : CFSG.ABGLocalTools.IsSylowOf 2 (T' ⊓ L) L := c.isSylowOf_inf
   have hcjS0 : ∀ y ∈ T', cj y (T' ⊓ L) = T' ⊓ L := by
     intro y hy
-    have h1 : cj y T' = T' := mem_normalizer_iff_cj.1 (Subgroup.le_normalizer hy)
-    have h2 : cj y L = L := mem_normalizer_iff_cj.1 (hT'n hy)
+    have h1 : cj y T' = T' := EndSwap.mem_normalizer_iff_cj.1 (Subgroup.le_normalizer hy)
+    have h2 : cj y L = L := EndSwap.mem_normalizer_iff_cj.1 (hT'n hy)
     rw [cjx_inf, h1, h2]
   have hact : ∀ s ∈ T' ⊓ L, ∃ u ∈ cj x⁻¹ (blockU L),
       ∀ S, CFSG.ABGLocalTools.IsSylowOf 2 S L → cj s S = cj u S := by
     intro s hs
     have hsQ : s ∈ T' ⊓ (L ⊔ cexP L T) := ⟨hs.1, Subgroup.mem_sup_left hs.2⟩
     rw [hQ0] at hsQ
-    obtain ⟨u, hu, p, hp, hsup⟩ := (mem_sup_iff_of_le_normalizer
+    obtain ⟨u, hu, p, hp, hsup⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux
       (fun u hu => hPn (Subgroup.mem_sup_right (hUxT' hu)))).1 hsQ
     refine ⟨u, hu, fun S hS => ?_⟩
-    rw [hsup, ← cjx_cj, mem_normalizer_iff_cj.1 ((hPK hp).2 S hS)]
+    rw [hsup, ← cjx_cj, EndSwap.mem_normalizer_iff_cj.1 ((hPK hp).2 S hS)]
   intro t ht
-  have ht' : x * t * x⁻¹ ∈ cexP L T := by simpa using (cjx_mem _ _ _).1 ht
+  have ht' : x * t * x⁻¹ ∈ cexP L T := by simpa using (mem_cj_iff _ _ _).1 ht
   have htT' : t ∈ T' := ((Subgroup.mem_normalizer_iff.1 c.hx) t).2 (hPT' ht')
   have htH : t ∈ L ⊔ T' := Subgroup.mem_sup_right htT'
   have htcomm : ∀ u ∈ cj x⁻¹ (blockU L), t * u = u * t := by
     intro u hu
-    have hu' : x * u * x⁻¹ ∈ blockU L := by simpa using (cjx_mem _ _ _).1 hu
+    have hu' : x * u * x⁻¹ ∈ blockU L := by simpa using (mem_cj_iff _ _ _).1 hu
     have hC := Subgroup.mem_centralizer_iff.1 ht'.2 _ hu'
     calc t * u = x⁻¹ * ((x * t * x⁻¹) * (x * u * x⁻¹)) * x := by group
       _ = x⁻¹ * ((x * u * x⁻¹) * (x * t * x⁻¹)) * x := by rw [hC]
@@ -222,7 +202,7 @@ theorem le_sylow (c : CexCtx L M n T T' x) :
   have htr : t * r⁻¹ ∈ sylKer L (L ⊔ T') := by
     refine ⟨(L ⊔ T').mul_mem htH hrH, fun S hS => ?_⟩
     have hS' := isSylowOf_cj_of_normalizer hS (hHn hrH)
-    rw [mem_normalizer_iff_cj, ← cjx_cj, hrt _ hS', cjx_cj_inv]
+    rw [EndSwap.mem_normalizer_iff_cj, ← cjx_cj, hrt _ hS', cj_cj_inv]
   have htr' : t * r⁻¹ ∈ cexP L T := hKP htr
   have hrQ : r ∈ T' ⊓ (L ⊔ cexP L T) := hUxQ hr
   have e : t = (t * r⁻¹) * r := by group

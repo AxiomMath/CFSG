@@ -131,3 +131,74 @@ abbrev stv (c : α.Completion Y) (u : c.Γ) : Subgroup c.G0 := MulAction.stabili
 end RankTwoAmalgam.Completion
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.F431.F45
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem smul_xv_iff (c : α.Completion Y) (k : c.G0) :
+    k • c.xv = c.xv ↔ (k : Y) ∈ c.φ1.range := by
+  constructor
+  · intro h
+    have := CosetGeom.mem_stab_of_smul_eq h
+    rwa [CosetGeom.stab_γ₀ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_left] at this
+  · intro h
+    apply CosetGeom.smul_eq_of_mem_stab
+    rwa [CosetGeom.stab_γ₀ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_left]
+
+end CFSG.Quasithin.H13.F431.F45
+
+namespace CFSG.Quasithin.H13.F431.F45
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem smul_lv_iff (c : α.Completion Y) (k : c.G0) :
+    k • c.lv = c.lv ↔ (k : Y) ∈ c.φ2.range := by
+  constructor
+  · intro h
+    have := CosetGeom.mem_stab_of_smul_eq h
+    rwa [CosetGeom.stab_γ₁ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_right] at this
+  · intro h
+    apply CosetGeom.smul_eq_of_mem_stab
+    rwa [CosetGeom.stab_γ₁ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_right]
+
+end CFSG.Quasithin.H13.F431.F45
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+variable {E : Type} [Group E]
+
+public theorem burnsideF429_c2ab_of_hom {S T : Subgroup E} {Q : Type*} [Group Q] (π : E →* Q)
+    (hST : S ≤ T) (hker : ∀ r ∈ T, π r = 1 → r ∈ S) (hS1 : ∀ s ∈ S, π s = 1) {t₁ : E}
+    (ht₁T : t₁ ∈ T) (hgen : Subgroup.zpowers (π t₁) = T.map π)
+    (hord : t₁ ^ orderOf (π t₁) = 1) :
+    (∃ t ∈ T, T = Subgroup.zpowers t ⊔ S) ∧ ∃ H : Subgroup E, IsComplementIn H S T := by
+  have hpow : ∀ r ∈ T, ∃ n : ℤ, π t₁ ^ n = π r := fun r hr =>
+    Subgroup.mem_zpowers_iff.mp (by rw [hgen]; exact ⟨r, hr, rfl⟩)
+  have hsplit : ∀ r ∈ T, ∃ n : ℤ, r * t₁ ^ (-n) ∈ S ∧ r = r * t₁ ^ (-n) * t₁ ^ n := by
+    intro r hr
+    obtain ⟨n, hn⟩ := hpow r hr
+    refine ⟨n, hker _ (T.mul_mem hr (T.zpow_mem ht₁T _)) ?_, by group⟩
+    rw [map_mul, map_zpow, ← hn, ← zpow_add, add_neg_cancel, zpow_zero]
+  refine ⟨⟨t₁, ht₁T, le_antisymm ?_ (sup_le (Subgroup.zpowers_le.mpr ht₁T) hST)⟩,
+    ⟨Subgroup.zpowers t₁, hST, Subgroup.zpowers_le.mpr ht₁T, ?_, ?_⟩⟩
+  · intro r hr
+    obtain ⟨n, hnS, hn⟩ := hsplit r hr
+    have h := Subgroup.mul_mem_sup hnS (Subgroup.zpow_mem_zpowers t₁ n)
+    rw [← hn, sup_comm] at h
+    exact h
+  · rw [eq_bot_iff]
+    rintro x ⟨hxS, hxH⟩
+    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxH
+    have h1 : π t₁ ^ n = 1 := by rw [← map_zpow]; exact hS1 _ hxS
+    obtain ⟨c, rfl⟩ := orderOf_dvd_iff_zpow_eq_one.mpr h1
+    rw [Subgroup.mem_bot, zpow_mul, zpow_natCast, hord, one_zpow]
+  · intro g hg
+    obtain ⟨n, hnS, hn⟩ := hsplit g hg
+    exact ⟨g * t₁ ^ (-n), hnS, t₁ ^ n, Subgroup.zpow_mem_zpowers t₁ n, hn.symm⟩
+
+end CFSG.ASVolI

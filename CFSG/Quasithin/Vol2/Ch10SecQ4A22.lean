@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
 public import CFSG.Quasithin.Background.C1GNA7Base
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A20
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -51,7 +52,7 @@ theorem a318_alt7 (h318 : A318Facts) (h36' : A36ForSQTK) (h38 : Vol2Native.A38Fo
     rcases hcase with he | hhat
     · obtain ⟨e⟩ : Nonempty _ := he
       rw [← Subgroup.map_center_eq e.symm, Subgroup.card_map_of_injective e.symm.injective,
-        center_alt7', Subgroup.card_bot]
+        center_alt7, Subgroup.card_bot]
       exact one_dvd 3
     · rw [hhat.2.1]
   have h3 : 3 ∣ Nat.card (↥(J.subgroupOf X) ⧸ CFSG.pCore 2 ↥(J.subgroupOf X)) := by
@@ -83,7 +84,7 @@ theorem a318_alt7 (h318 : A318Facts) (h36' : A36ForSQTK) (h38 : Vol2Native.A38Fo
       obtain ⟨e⟩ : Nonempty _ := he
       have hc1 : Nat.card (Subgroup.center ↥(starImage 3 (J.subgroupOf X))) = 1 := by
         rw [← Subgroup.map_center_eq (ψ.trans e).symm,
-          Subgroup.card_map_of_injective (ψ.trans e).symm.injective, center_alt7',
+          Subgroup.card_map_of_injective (ψ.trans e).symm.injective, center_alt7,
           Subgroup.card_bot]
       rcases h3a with ⟨s, q, -, hSL⟩ | h6 | h7 | h22
       · exact hA7c.2.1 s q hSL

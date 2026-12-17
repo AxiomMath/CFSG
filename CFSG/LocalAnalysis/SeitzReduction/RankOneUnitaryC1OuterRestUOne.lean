@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -36,7 +38,7 @@ theorem outerRest_sq_mem_sup (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3S
   have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
     mem_centralizer_iff.mp (hcf.le_centralizer hu) y hy
   have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (mem_sup_left htT)
+    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (Subgroup.mem_sup_left htT)
   have huY : u ∈ normalizer (szR (szT₁ L T) V t : Set G) := hu.1
   have huA : ∀ b ∈ szA₁ (szT₁ L T), u * b * u⁻¹ = b := fun b hb =>
     U3Start.conj_szA₁_of_mem_u3C1U hu hb
@@ -46,7 +48,7 @@ theorem outerRest_sq_mem_sup (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3S
   have hu2 : u ^ 2 ∈ u3C1U L T V t ⊓ outerRestStab L T V t :=
     mem_inf.mpr ⟨pow_mem hu 2, (hcf.mem_outerRestStab_iff h hS2 hk).mpr ⟨pow_mem huY 2, hπ2⟩⟩
   rw [hcf.outerRest_u3C1U_inf_stab h hS2 hk] at hu2
-  rcases outerStep_mem_or_mul_mem ht2 htN hu2 with h1 | h1
+  rcases mem_or_mul_mem_of_mem_sup ht2 htN hu2 with h1 | h1
   · exact h1
   exfalso
   have hinvV : ∀ r ∈ V, u ^ 2 * r * (u ^ 2)⁻¹ = r⁻¹ := by
@@ -60,7 +62,7 @@ theorem outerRest_sq_mem_sup (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3S
     rw [hA₁card]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-  obtain ⟨b, hbA, -, -, hb1, -, -⟩ := exists_two_ne_one h3
+  obtain ⟨b, hbA, -, -, hb1, -, -⟩ := exists_two_ne_one_of_two_lt h3
   obtain ⟨r, hr, hrb⟩ := hcf.outerRest_exists_pow_eq h hS2 hbA
   apply hb1
   rw [← hrb]
@@ -122,7 +124,7 @@ theorem outerRest_fix (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3Start G 
   have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
     mem_centralizer_iff.mp (hcf.le_centralizer hu) y hy
   have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (mem_sup_left htT)
+    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (Subgroup.mem_sup_left htT)
   intro w hw hwd
   have hdU : d ∈ normalizer (u3C1U L T V t : Set G) := hcf.le_normalizer_u3C1U_of_two_le h hS2 hk hdY
   have hdw : d⁻¹ * w * d ∈ u3C1U L T V t := (mem_normalizer_iff''.mp hdU w).mp hw
@@ -150,7 +152,7 @@ theorem outerRest_fix (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3Start G 
   have hwR : w ∈ szR (szT₁ L T) V t := by
     rw [← hcf.outerRest_u3C1U_inf_stab h hS2 hk]
     exact mem_inf.mpr ⟨hw, (hcf.mem_outerRestStab_iff h hS2 hk).mpr ⟨hwY, hw1⟩⟩
-  rcases outerStep_mem_or_mul_mem ht2 htN hwR with h1 | h1
+  rcases mem_or_mul_mem_of_mem_sup ht2 htN hwR with h1 | h1
   · exact Or.inl h1
   · right
     rw [show t⁻¹ * w = t⁻¹ * (w * t) * t⁻¹⁻¹ by rw [htinv]; group]
@@ -167,7 +169,7 @@ theorem outerRest_exists_U₁ (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3
   have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
     mem_centralizer_iff.mp (hcf.le_centralizer hu) y hy
   have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (mem_sup_left htT)
+    h.sup_le_normalizer_sup_szT₁ hS2 hVc hcf.T_le (Subgroup.mem_sup_left htT)
   have hHU : szT₁ L T ⊔ V ≤ u3C1U L T V t := (sup_le_szR _ _ _).trans (hcf.szR_le_u3C1U h hS2)
   have hUH : u3C1U L T V t ≤ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) := fun u hu =>
     (hcf.normalizer_szR_le h hS2 hk hu.1).1
@@ -193,7 +195,7 @@ theorem outerRest_exists_U₁ (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3
   have hinf : U₁ ⊓ szR (szT₁ L T) V t = szT₁ L T ⊔ V := by
     refine le_antisymm (fun x hx => ?_) (le_inf hHU₁ (sup_le_szR _ _ _))
     obtain ⟨hxU₁, hxR⟩ := mem_inf.mp hx
-    rcases outerStep_mem_or_mul_mem ht2 htN hxR with h1 | h1
+    rcases mem_or_mul_mem_of_mem_sup ht2 htN hxR with h1 | h1
     · exact h1
     · exfalso
       apply htU₁
@@ -234,7 +236,7 @@ theorem outerRest_exists_U₁ (hcf : U3C1OuterConf G L f t T R₂ D V k) (h : U3
     obtain ⟨n, hnT₁, hnD⟩ := hC.conj s hs
     have hm := hmN (n⁻¹ * s) (mul_mem (inv_mem (szT₁_le_left L T hnT₁)) hs) hnD
     have hn : n ∈ normalizer (U₁ : Set G) :=
-      Subgroup.le_normalizer (hHU₁ (mem_sup_left hnT₁))
+      Subgroup.le_normalizer (hHU₁ (Subgroup.mem_sup_left hnT₁))
     rw [show s = n * (n⁻¹ * s) by group]
     exact mul_mem hn hm
   exact ⟨U₁, hU₁U, hUU₁, hsupU₁, htU₁, hinf, hDU₁, hTU₁, hHU₁⟩

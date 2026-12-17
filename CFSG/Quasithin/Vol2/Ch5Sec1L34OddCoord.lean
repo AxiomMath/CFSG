@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6NatSemi
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,13 +38,6 @@ structure OddCoord (T L V : Subgroup G) (n : ℕ) : Type 1 where
 
 attribute [instance] OddCoord.instField OddCoord.instFinite OddCoord.instChar
 
-theorem sl2_eq_of_mulVec_eq {K : Type} [Field K] {A B : Matrix.SpecialLinearGroup (Fin 2) K}
-    (h : ∀ w, (A : Matrix (Fin 2) (Fin 2) K).mulVec w = (B : Matrix (Fin 2) (Fin 2) K).mulVec w) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
-
 theorem IsNatModCh5.nonempty_oddCoord [Finite G] {T L V : Subgroup G} {n : ℕ}
     (hV : IsNatModCh5 L V n) (hn : 1 ≤ n) (hTL : IsSylowTwoOf (T ⊓ L) L) :
     Nonempty (OddCoord T L V n) := by
@@ -61,11 +55,11 @@ theorem IsNatModCh5.nonempty_oddCoord [Finite G] {T L V : Subgroup G} {n : ℕ}
     rfl
   let ψ : ↥L →* Matrix.SpecialLinearGroup (Fin 2) D₀.K :=
     { toFun := matOf
-      map_one' := sl2_eq_of_mulVec_eq fun w => by
+      map_one' := eq_of_forall_mulVec fun w => by
         rw [← hmatOf, show (⟨((1 : ↥L) : G), hLV (1 : ↥L).2⟩ : Subgroup.normalizer (V : Set G)) =
           1 from rfl, hone]
         simp
-      map_mul' := fun g h => sl2_eq_of_mulVec_eq fun w => by
+      map_mul' := fun g h => eq_of_forall_mulVec fun w => by
         rw [← hmatOf, Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, ← hmatOf,
           ← hmatOf, ← D₀.conj_mul]
         rfl }
@@ -74,7 +68,7 @@ theorem IsNatModCh5.nonempty_oddCoord [Finite G] {T L V : Subgroup G} {n : ℕ}
   have hψs : Function.Surjective ψ := by
     intro A
     obtain ⟨g, hgL, hg⟩ := D₀.exists_mem_of_matrix A
-    refine ⟨⟨g, hgL⟩, sl2_eq_of_mulVec_eq fun w => ?_⟩
+    refine ⟨⟨g, hgL⟩, eq_of_forall_mulVec fun w => ?_⟩
     rw [← hψ, ← hg]
   set P := ((T ⊓ L).subgroupOf L).map ψ with hPdef
   have hP2 : IsPGroup 2 P :=

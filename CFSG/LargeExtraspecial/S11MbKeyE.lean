@@ -35,7 +35,7 @@ theorem YData.false_of_case : False := by
   obtain ⟨hFU, hF2⟩ := Y.clSub_le_commSpace hy K hm hcase hb hCE
   have hQt := S.finrank_Qt_eq_two_mul_width
   have hdP := S.finrank_clSub_QG_inf_Qa hy.hyp4.conj_mem hy.hyp4.conj_ne hy.cons.card_QG_inf_Qa
-  have hc0 : c ≠ 0 := cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
+  have hc0 : c ≠ 0 := Setting.cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
   have hdH := LinearMap.BilinForm.finrank_orthogonal S.q_nondegenerate ((ZMod 2) ∙ c)
   rw [finrank_span_singleton hc0] at hdH
   have hdF := LinearMap.BilinForm.finrank_orthogonal S.q_nondegenerate

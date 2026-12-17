@@ -10,15 +10,15 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 CFSG.Sporadic.Schreier CFSG.Certifi
 
 private abbrev D8 : Subgroup Pm := Subgroup.closure ({fy, fz, flam} : Set Pm)
 
-private theorem fy_mul_self : fy * fy = 1 := by
+public theorem fy_mul_self : fy * fy = 1 := by
   rw [fy_def, ← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, fx₁_pow.1]
 
-private theorem fz_mul_self : fz * fz = 1 := by
+public theorem fz_mul_self : fz * fz = 1 := by
   have h4 : (fx₁ * fx₂) ^ 4 = 1 := by
     rw [Commute.mul_pow fx₁_fx₂_comm 4, fx₁_pow.1, fx₂_pow.1, one_mul]
   rw [fz, ← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, h4]
 
-private theorem flam_mul_self : flam * flam = 1 := flam_pow.1
+private theorem flam_mul_self : flam * flam = 1 := (pow_two _).symm.trans flam_pow.1
 
 private theorem d8_gen_inv : fy⁻¹ = fy ∧ fz⁻¹ = fz ∧ flam⁻¹ = flam :=
   ⟨inv_eq_of_mul_eq_one_right fy_mul_self,
@@ -88,7 +88,7 @@ theorem card_cent_fz :
         exact wordP_mem v)
       zConjWords_nodup
     change (zConjWords.map wordP).length * Nat.card ↥C ≤ Nat.card QP.originalSubgroup at h
-    rw [List.length_map, zConjWords_length, card_P] at h
+    rw [List.length_map, zConjWords_length, LargeExtraspecial.AS35YR.card_QP] at h
     omega
   have hge : 96 ≤ Nat.card ↥C := by
     have hT : wreathGrp fx₁ fx₂ flam ≤ C := by
@@ -135,7 +135,7 @@ theorem card_cent_ftau :
         exact wordP_mem v)
       tauConjWords_nodup
     change (tauConjWords.map wordP).length * Nat.card ↥C ≤ Nat.card QP.originalSubgroup at h
-    rw [List.length_map, tauConjWords_length, card_P] at h
+    rw [List.length_map, tauConjWords_length, LargeExtraspecial.AS35YR.card_QP] at h
     omega
   have hge : 24 ≤ Nat.card ↥C := by
     have hDle : D8 ≤ C := by

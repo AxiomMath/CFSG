@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordContrary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -32,9 +33,6 @@ theorem exists_ne_one_mem_negQ {p q : ℕ} (hcop : Nat.Coprime q p)
   have h3 : -(q : ZMod p) = 1 := by rw [← hu, h1, Units.val_one]
   have h2 : (q : ZMod p) + 1 = 0 := by linear_combination -h3
   exact (ZMod.natCast_eq_zero_iff (q + 1) p).mp (by exact_mod_cast h2)
-
-theorem coprime_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (f : ℕ) : Nat.Coprime (2 ^ f) p :=
-  Nat.Coprime.pow_left f ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
 
 end CoordSU
 
@@ -140,7 +138,7 @@ theorem ggStepTwoCoordModelOn_PSU_of_coord (hcoord : GGSUNsCoordInput) :
     have hJ := hctx.j_isComponentOf_inf
     rw [← hG₀] at hJ
     obtain ⟨u, huO, hu1⟩ :=
-      CoordSU.exists_ne_one_mem_negQ (CoordSU.coprime_two_pow hp hp2 (f + 1)) hns
+      CoordSU.exists_ne_one_mem_negQ (gnrlq_coprime_two_pow hp hp2 (f + 1)) hns
     exact StepTwoToral.contrary_of_coordShape hDB hctx.card_d le_rfl huO hu1 hrp
       (hshape D J hctx.d_le_bstar hJ hctx.card_bstar_inf_centralizer_le)
   ·

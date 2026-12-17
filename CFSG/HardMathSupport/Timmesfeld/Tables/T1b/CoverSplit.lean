@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.CoverRank
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Main
+import CFSG.Models.Transport
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 open CFSG.HardMathSupport.Timmesfeld.Coordinator
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hp : Group.IsPerfect Q := ⟨hQ.1⟩
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  refine ⟨hp, hQ.2, ?_⟩
-  have h := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  simpa only [isMulCommutative_iff, not_forall] using h
 
 theorem case_of_dvd_table {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : StatedLieTag} {n r f : ℕ}
     (h : p ∣ (genericOrders t n r f).1 * (genericOrders t n r f).2 *
@@ -117,9 +110,9 @@ theorem lieCoverRankHigh_of_parts
   obtain ⟨t, n, r, f, hm⟩ := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.exists_lieModel idx
   have hLC : LieCentralQuotient L := ⟨idx, ⟨e⟩⟩
   have hmB : CFSG.Blueprint.LieModel (L ⧸ Subgroup.center L) t n r f :=
-    blueprintLieModel_of_models (models_lieModel_of_mulEquiv e.symm hm)
+    blueprintLieModel_of_models (Models.LieModel.of_mulEquiv e.symm hm)
   have htab := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table hGA (K := L)
-    (isQuasisimple_of_open' hq) e hm
+    (Quasithin.B1Red.isQuasisimple_of_open hq) e hm
   have hpt := hdvd.trans htab
   rcases case_of_dvd_table hp hp2 hpt with ⟨rfl, hg⟩ | ⟨rfl, hg⟩ |
     ⟨⟨rfl, rfl, hd⟩ | ⟨rfl, rfl, hd⟩⟩ | ⟨rfl, hx⟩

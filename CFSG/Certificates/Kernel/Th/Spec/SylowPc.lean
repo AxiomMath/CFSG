@@ -12,9 +12,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec
 
 namespace CFSG.KC.Th.Spec.SylowPc
 
-private theorem pc_andB_split {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 private theorem pc_natRec_iff (P : ℕ → Bool) (m : ℕ) :
     Nat.rec (motive := fun _ => Bool) true (fun k ih => andB ih (P k)) m = true ↔
       ∀ k < m, P k = true := by
@@ -29,7 +26,7 @@ private theorem pc_natRec_iff (P : ℕ → Bool) (m : ℕ) :
     show andB (Nat.rec (motive := fun _ => Bool) true (fun k ih => andB ih (P k)) m) (P m) = true ↔ _
     constructor
     · intro h k hk
-      obtain ⟨h1, h2⟩ := pc_andB_split h
+      obtain ⟨h1, h2⟩ := andB_split h
       by_cases hkm : k < m
       · exact ih.1 h1 k hkm
       · have hkeq : k = m := by omega
@@ -151,7 +148,7 @@ theorem pcRel_spec (hφ : Function.Injective φ)
       (i < j → (g i)⁻¹ * g j * g i ∈ pcSub g n (i + 1)) := by
   have hpwS := pw_spec φ hk g hg hpw
   unfold pcRelOK at h
-  obtain ⟨hL, hR⟩ := pc_andB_split h
+  obtain ⟨hL, hR⟩ := andB_split h
   have hL' : ∀ k < n, Bool.rec (motive := fun _ => Bool) (Nat.blt (bitsN x (pb * k) pb) p)
       (Nat.beq (bitsN x (pb * k) pb) 0) (Nat.ble k i) = true :=
     (pc_natRec_iff (fun k => Bool.rec (motive := fun _ => Bool) (Nat.blt (bitsN x (pb * k) pb) p)

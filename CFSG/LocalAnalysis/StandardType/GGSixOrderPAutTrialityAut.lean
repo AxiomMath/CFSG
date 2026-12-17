@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofOut
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXTriality
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalGraphPlus
 public import CFSG.Monster.B.TwoA.Sp8.A8
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -142,7 +143,7 @@ theorem lieModel_layer_of_map (hinj : Function.Injective ι) {H : Subgroup Γ} {
     rw [← hmap, largeEvenLayer_map_of_injective ι hinj]
   have e : ↥(LargeEvenLayer H) ≃* ↥(LargeEvenLayer H') :=
     ((LargeEvenLayer H).equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hL.symm)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (L613KG.centerQuotEquiv e) h
+  exact LieModel.of_mulEquiv (L613KG.centerQuotEquiv e) h
 
 end Layer
 
@@ -243,7 +244,7 @@ theorem false_of_nonsplit (hTL : GGD4NonsplitTwoLocalInput)
   apply hg
   apply NbrGraphD4.conj_injective
   have h1 := hEt _ hgE'
-  rw [D4Rank.mulAut_mul_conj] at h1
+  rw [aut_mul_conj] at h1
   exact mul_right_cancel h1.symm
 
 end Nonsplit
@@ -261,7 +262,7 @@ theorem ggPsiDiagField_of_mem_sup {f : ℕ} {ψ : (ggU .POmegaPlus 4 f).K →* G
   set h' := AutOm.fieldAutP 4 τ⁻¹ h⁻¹ with hh'
   have hinv : β⁻¹ = MulAut.conj h' * AutOm.fieldAutP 4 τ⁻¹ := by
     rw [← hβe, mul_inv_rev, ← map_inv (AutOm.fieldAutP 4) τ, ← map_inv MulAut.conj h,
-    D4Rank.mulAut_mul_conj]
+    aut_mul_conj]
   have hβinv : ∀ x, y⁻¹ * ι x * y = ι (β⁻¹ x) := fun x => by
     have h1 := hβ (β⁻¹ x)
     rw [MulAut.apply_inv_self] at h1

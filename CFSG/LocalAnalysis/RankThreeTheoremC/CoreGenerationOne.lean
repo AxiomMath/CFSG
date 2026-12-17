@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2MathieuBase
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -89,8 +91,8 @@ theorem coreGenerationOneOf_of_gens [Finite X] {G : Subgroup X} {p : ℕ} (hp : 
         have : Fact p.Prime := ⟨hp⟩
         have hord : orderOf y' = p := orderOf_eq_prime hy'p hy'1
         refine ⟨Subgroup.zpowers y', Subgroup.zpowers_le.2 hy'A, ?_,
-          mem_normalizer_zpowers_of_mul_eq (α := α) (Subtype.ext (by simpa using h1))⟩
-        exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl (isElemAbelian_zpowers hy'p)
+          mem_normalizer_zpowers_of_mul_eq (e := α) (Subtype.ext (by simpa using h1))⟩
+        exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'p)
           (by rw [Nat.card_zpowers, hord, pow_one])
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

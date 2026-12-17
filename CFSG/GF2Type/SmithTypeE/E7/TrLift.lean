@@ -15,29 +15,6 @@ open CFSG.LargeExtraspecial.S14.SMK (commute_of_mem_Kz_Dl)
 
 variable {G : Type} [Group G] [Finite G] (S : Setting G) {g : G}
 
-omit [Finite G] in
-theorem not_exists_conj_mul_z (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
-    ¬ ∃ y ∈ S.QG, y * (g * S.z * g⁻¹) * y⁻¹ = g * S.z * g⁻¹ * S.z := by
-  rintro ⟨y, -, hy⟩
-  apply hxz
-  rw [← hy]
-  exact (isConj_iff.mpr ⟨g, rfl⟩).trans (isConj_iff.mpr ⟨y, rfl⟩)
-
-theorem fixQt_eq_of_not_isConj (hxM : g * S.z * g⁻¹ ∈ S.M)
-    (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
-    S.fixQt (g * S.z * g⁻¹) = S.clSub (S.QG ⊓ centralizer ({g * S.z * g⁻¹} : Set G)) := by
-  by_contra h
-  exact not_exists_conj_mul_z S hxz (S.lemma_3_2_1 hxM h)
-
-theorem Dl_le_commutator (hxM : g * S.z * g⁻¹ ∈ S.M) (hxQ : g * S.z * g⁻¹ ∉ S.QG)
-    (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
-    S.QG ⊓ S.Qa g ≤ ⁅zpowers (g * S.z * g⁻¹), S.QG⁆ := by
-  have hx2 : (g * S.z * g⁻¹) ^ 2 = 1 := by rw [conj_pow, S.z_sq, mul_one, mul_inv_cancel]
-  rw [(S.commutator_eq_centralizer_centralizer hxM hxQ hx2
-    (fixQt_eq_of_not_isConj S hxM hxz)).1]
-  intro d hd
-  exact ⟨hd.1, mem_centralizer_iff.mpr fun u hu => commute_of_mem_Kz_Dl S hxQ hu hd⟩
-
 theorem clSub_Dl_le_commQt (hxM : g * S.z * g⁻¹ ∈ S.M) (hxQ : g * S.z * g⁻¹ ∉ S.QG)
     (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
     S.clSub (S.QG ⊓ S.Qa g) ≤ S.commQt (g * S.z * g⁻¹) := by
@@ -88,11 +65,5 @@ theorem exists_commute_rho_eq_of_not_isConj (hxM : g * S.z * g⁻¹ ∈ S.M)
         (y⁻¹ * ((m : G) * (g * S.z * g⁻¹) * (m : G)⁻¹) * y) :=
       isConj_iff.mpr ⟨y⁻¹, by rw [inv_inv]⟩
     exact h1.trans (h2.trans h3)
-
-omit [Finite G] in
-theorem conj_mem_Dl {m : G} (hmM : m ∈ S.M) (hmx : Commute m (g * S.z * g⁻¹)) {d : G}
-    (hd : d ∈ S.QG ⊓ S.Qa g) : m * d * m⁻¹ ∈ S.QG ⊓ S.Qa g := by
-  have hmT : m ∈ (S.conjBy g).M := mem_centralizer_singleton_iff.mpr hmx.eq
-  exact ⟨S.conj_mem_QG hmM hd.1, (S.conjBy g).conj_mem_QG hmT hd.2⟩
 
 end CFSG.GF2Type.SmithTypeE.E7

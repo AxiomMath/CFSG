@@ -180,8 +180,6 @@ theorem eW00_mem_V5 : eW 0 0 ∈ V5 := by
 
 theorem Z00_le_V5 : Z00 ≤ V5 := (Subgroup.zpowers_le).mpr eW00_mem_V5
 
-theorem toAdd_eW (i j : Fin 3) : Multiplicative.toAdd (eW i j) = Matrix.single i j 1 := rfl
-
 theorem rho_mem_V5 {a b : ↥SL32} (ha : a ∈ P1) (hb : b ∈ P1) {X : WMod} (hX : X ∈ V5) :
     rho (a, b) X ∈ V5 := by
   obtain ⟨a1, a2, -⟩ := (mulVec_e0_iff _).1 ha
@@ -300,11 +298,6 @@ theorem row_mem {W : Subgroup WMod} (h2 : ∀ X ∈ W, rho (1, c3) X ∈ W) {X :
   obtain ⟨e1, e2⟩ := row_of_c3m A hX5 hrow
   exact ⟨mem _ e1, mem _ e2⟩
 
-theorem det_mat_ne_zero (g : ↥SL32) : (mat g).det ≠ 0 := by
-  have hu : IsUnit (mat g).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (g : GL (Fin 3) (ZMod 2)).isUnit
-  exact hu.ne_zero
-
 theorem row_ne_zero_of_not_mem_img {σ : MulAut WMod} (hσ : σ ∈ stabE) (hσi : σ ∉ img) :
     Multiplicative.toAdd (σ (eW 1 0)) 0 1 ≠ 0 ∨ Multiplicative.toAdd (σ (eW 1 0)) 0 2 ≠ 0 := by
   obtain ⟨a, b, ha, hb, rfl⟩ := exists_eq_rho_mul_tau hσ hσi
@@ -338,7 +331,7 @@ theorem eW_mem_V5_col (i : Fin 3) : eW i 0 ∈ V5 := by
 theorem V5_le_of_irred {W : Subgroup WMod} (hzW : eW 0 0 ∈ W) (hW5 : W ≤ V5) (hWz : ¬ W ≤ Z00)
     (h1 : ∀ X ∈ W, rho (c3, 1) X ∈ W) (h2 : ∀ X ∈ W, rho (1, c3) X ∈ W) {σ : MulAut WMod}
     (hσ : σ ∈ stabE) (hσi : σ ∉ img) (h3 : ∀ X ∈ W, σ X ∈ W) : V5 ≤ W := by
-  obtain ⟨X, hXW, hXz⟩ := IsConcreteLE.not_le_iff_exists.mp hWz
+  obtain ⟨X, hXW, hXz⟩ := not_le_iff_exists_mem_notMem.mp hWz
   have hX5 := hW5 hXW
   have hcases : (Multiplicative.toAdd X 1 0 ≠ 0 ∨ Multiplicative.toAdd X 2 0 ≠ 0) ∨
       (Multiplicative.toAdd X 0 1 ≠ 0 ∨ Multiplicative.toAdd X 0 2 ≠ 0) := by
@@ -373,7 +366,7 @@ theorem V5_le_of_irred {W : Subgroup WMod} (hzW : eW 0 0 ∈ W) (hW5 : W ≤ V5)
 theorem eq_top_of_irred {W : Subgroup WMod} (h5W : V5 ≤ W) (hW : ¬ W ≤ V5)
     (h1 : ∀ X ∈ W, rho (c3, 1) X ∈ W) (h2 : ∀ X ∈ W, rho (1, c3) X ∈ W)
     (h3 : ∀ X ∈ W, rho (u0, 1) X ∈ W) : W = ⊤ := by
-  obtain ⟨X, hXW, hX5⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨X, hXW, hX5⟩ := not_le_iff_exists_mem_notMem.mp hW
   have hb : blk2 (Multiplicative.toAdd X) ≠ 0 := fun h => hX5 ((isV5_iff_blk2 _).2 h)
   obtain ⟨X', hX'W, hb', hd'⟩ : ∃ X' ∈ W, blk2 (Multiplicative.toAdd X') ≠ 0 ∧
       (blk2 (Multiplicative.toAdd X')).det = 0 := by
@@ -538,7 +531,7 @@ theorem exists_conj_mem_E9 {H : Subgroup (MulAut WMod)} (hH : H ≤ stabE) (hcar
     ∃ g ∈ stabE, ∀ x ∈ H, g * x * g⁻¹ ∈ E9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : 3 ^ (Nat.card ↥stabE).factorization 3 = 9 := by
-    rw [card_stabE, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [card_stabE, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), zero_add,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
     norm_num

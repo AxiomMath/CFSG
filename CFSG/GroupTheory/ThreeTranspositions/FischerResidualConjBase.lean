@@ -8,18 +8,6 @@ namespace CFSG.GroupTheory.ThreeTranspositions
 
 variable {X : Type} [Group X]
 
-theorem map_conj_eq_of_normal {N : Subgroup X} (hN : N.Normal) (g : X) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hN.conj_mem y hy g
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have := hN.conj_mem x hx g⁻¹
-      simpa using this
-    · simp [MulAut.conj_apply, mul_assoc]
-
 theorem threeResidualJoin_conj (g d : X) :
     threeResidualJoin (g * d * g⁻¹) =
       (threeResidualJoin d).map (MulAut.conj g).toMonoidHom := by

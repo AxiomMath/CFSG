@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigSpA
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqComp
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Tools
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,26 +23,12 @@ open scoped commutatorElement Pointwise
 
 variable {W : Type*} [Group W] [Finite W]
 
-omit [Finite W] in
-theorem centralizer_le_coreActionKernel (D : Subgroup W) :
-    Subgroup.centralizer (D : Set W) ≤ UnbalancedLayer.coreActionKernel D := by
-  intro g hg
-  refine UnbalancedLayer.mem_coreActionKernel.mpr
-    ⟨(Subgroup.centralizer_le_normalizer (D : Set W)) hg, fun d hd => ?_⟩
-  have hcomm : d * g = g * d := (Subgroup.mem_centralizer_iff.mp hg) d hd
-  have h1 : d⁻¹ * g⁻¹ * d * g = 1 := by
-    calc d⁻¹ * g⁻¹ * d * g = (g * d)⁻¹ * (d * g) := by group
-      _ = (d * g)⁻¹ * (d * g) := by rw [hcomm]
-      _ = 1 := inv_mul_cancel _
-  rw [h1]
-  exact Subgroup.one_mem _
-
 theorem coreActionKernel_eq_centralizer_of_pPrimeCore_eq_bot {D : Subgroup W}
     (hO : pPrimeCore 2 W = ⊥) (hD : D.Normal) :
     UnbalancedLayer.coreActionKernel D = Subgroup.centralizer (D : Set W) := by
   have hOD : (pPrimeCore 2 ↥D).map D.subtype = ⊥ := by
     rw [CFSG.ABGLocalTools.pPrimeCore_map_subtype_eq_inf (p := 2) hD, hO, inf_bot_eq]
-  refine le_antisymm ?_ (centralizer_le_coreActionKernel D)
+  refine le_antisymm ?_ (GSThmB.B5a.centralizer_le_coreActionKernel D)
   intro g hg
   rw [Subgroup.mem_centralizer_iff]
   intro d hd
@@ -253,7 +243,7 @@ private theorem center_quotient_eq_bot_of_marked
     exact hnc (IsMulCommutative.of_comm fun a b => by
       by_contra hab
       exact h ⟨a, b, hab⟩)
-  exact @CFSG.ComponentClassification.FooteLit.center_eq_bot_of_isSimpleGroup
+  exact @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     (M ⧸ pPrimeCore 2 M) _ hsimple hwit
 
 theorem pair_kernel_facts_of_balanced
@@ -330,7 +320,7 @@ theorem pair_kernel_facts_of_balanced
       FooteLit.oddCoreIn (Ki ⊔ Kj) := by
     rintro x ⟨hxQ, hxPair⟩
     obtain ⟨i, hiKi, j, hjKj, rfl⟩ :=
-      CFSG.ComponentClassification.Sol76.exists_mul_of_mem_sup_normalizer hKjNormalizesKi hxPair
+      Quasithin.SBd8.mem_sup_of_le_normalizer hKjNormalizesKi hxPair
     have hiKernel : i ∈ UnbalancedLayer.coreActionKernel Ki := by
       rw [show i = (i * j) * j⁻¹ by group]
       exact Subgroup.mul_mem _ (hQKernelKi hxQ) (Subgroup.inv_mem _ (hKjKernelKi hjKj))
@@ -476,8 +466,8 @@ theorem exists_central_sylow_admissible_pair
   have hEX : E ≤ X := hEKj.trans hKjX
   have hFX : F ≤ X := hFKi.trans hKiX
   have hEFX : E ⊔ F ≤ X := sup_le hEX hFX
-  have hE2 : IsPGroup 2 E := CFSG.ComponentClassification.Sol76.Sig.isPGroup_of_isKleinFour hE
-  have hF2 : IsPGroup 2 F := CFSG.ComponentClassification.Sol76.Sig.isPGroup_of_isKleinFour hF
+  have hE2 : IsPGroup 2 E := isPGroup_of_isKleinFour hE
+  have hF2 : IsPGroup 2 F := isPGroup_of_isKleinFour hF
   have hEFnorm : E ≤ Subgroup.normalizer (F : Set G) :=
     hEF.trans (Subgroup.centralizer_le_normalizer (F : Set G))
   have hEF2 : IsPGroup 2 ↥(E ⊔ F) := hE2.to_sup_of_normal_right' hF2 hEFnorm
@@ -541,9 +531,9 @@ theorem exists_central_sylow_admissible_pair
     Subgroup.mem_centralizer_singleton_iff.mpr (hzcentral e (hES0 he))
   have hBzea : CFSG.Open.IsElemAbelian 2 (E ⊔ Subgroup.zpowers z) := by
     have hEea : CFSG.Open.IsElemAbelian 2 E :=
-      CFSG.ComponentClassification.Sol76.Sig.isElemAbelian_of_isKleinFour hE
+      GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hE
     have hZea : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers z) :=
-      CFSG.Open.isElemAbelian_zpowers (p := 2) hzsq_pow
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hzsq_pow
     refine CFSG.Open.IsElemAbelian.sup_of_commute hEea hZea ?_
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

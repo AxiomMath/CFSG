@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -148,7 +150,7 @@ theorem swapRefl_eq_of_axis {a b c d : Fin k} (hab : a ≠ b) (hcd : c ≠ d) {�
         rw [h2, h3] at e ⊢ <;> revert e <;> decide
     have h3 : ε = δ := by
       refine mul_left_cancel₀ hδ ?_
-      rw [h2, mul_self_of_ne_zero hδ]
+      rw [h2, sign_sq hδ]
     rw [h3]
   · exact absurd (hcb.trans hdb.symm) hcd
 

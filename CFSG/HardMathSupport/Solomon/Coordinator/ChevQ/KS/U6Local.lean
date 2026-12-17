@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoIn
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6LocalCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Model
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -46,7 +48,7 @@ theorem fieldCoreAt_of_fieldAutU6 {S : Type} [Group S] {φ : MulAut S} (hφ3 : �
   obtain ⟨K0, fK0, h, e, σ, γ, hσ1, -, hγ⟩ := U6Bridge.exists_uFieldAut_of_fieldAutU6 hφ
   have := h.finite
   have : IsCyclic (K0 ≃+* K0) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K0
+    fieldAut_isCyclic K0
   set φ' := MulAut.congr e φ with hφ'
   have hφ'3 : φ' ^ 3 = 1 := by rw [hφ', ← map_pow, hφ3, map_one]
   have hφ'1 : φ' ≠ 1 := fun h1 => hφ1 ((MulAut.congr e).injective (h1.trans (map_one _).symm))
@@ -91,14 +93,6 @@ theorem localDeltaIn_eq_bot_of_map {p : ℕ} (hp : p.Prime) {Y S : Type*} [Group
       (Subgroup.mem_map_of_mem ψ hdD) (fun h1 => hd1 (hψ (h1.trans (map_one ψ).symm))) hfc
   rw [h2, le_bot_iff] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ hψ).1 h1
-
-theorem commutator_quotient_eq_top {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
-    (N : Subgroup Y) [N.Normal] : commutator (Y ⧸ N) = ⊤ := by
-  have := congrArg (Subgroup.map (QuotientGroup.mk' N)) hperf
-  rw [commutator, Subgroup.map_commutator, Subgroup.map_top_of_surjective _
-    (QuotientGroup.mk'_surjective N)] at this
-  rw [commutator]
-  exact this
 
 @[expose] noncomputable def centerQuotEquiv {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
     {N : Subgroup Y} [N.Normal] (hN : N ≤ Subgroup.center Y) :
@@ -168,7 +162,7 @@ theorem u6Local : FourULocal IsU6EightIndex (FieldAutU 6) := by
     exact localDeltaIn_eq_bot_of_innerOneBalanceThree hK3 hDel hdD hdinn hd1 hH
   · have hfa := hout (γ : X) hγA hin
     have hperfY : commutator (barOf 3 K) = ⊤ :=
-      commutator_quotient_eq_top hperf (GLAPPrimeCore 3 ↥K)
+      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU.U6LocalAux.commutator_quotient_eq_top hperf (GLAPPrimeCore 3 ↥K)
     have hψ : Function.Injective (autCenterQuot (barOf 3 K)) :=
       autCenterQuot_injective_of_perfect hperfY
     set ρ := centerQuotEquiv hperf hNZ with hρ
@@ -191,7 +185,7 @@ theorem u6Local : FourULocal IsU6EightIndex (FieldAutU 6) := by
         rw [← hcompat]
         exact (MulAut.congr ρ).symm_apply_apply _
       rwa [hb] at h1
-    have hcenK : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_quot_eq_bot hq
+    have hcenK : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
     have hcenS : Subgroup.center (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) = ⊥ := by
       rw [← Subgroup.map_center_eq ρ.symm, hcenK, Subgroup.map_bot]
     have hinj : Function.Injective (MulAut.conj : (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) →*
@@ -200,7 +194,7 @@ theorem u6Local : FourULocal IsU6EightIndex (FieldAutU 6) := by
         (innerAut (barOf 3 K)).map (autCenterQuot (barOf 3 K)) := by
       rintro _ ⟨s, rfl⟩
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective s
-      exact ⟨MulAut.conj y, ⟨y, rfl⟩, Bal209TwoInnerAux.autCenterQuot_conj y⟩
+      exact ⟨MulAut.conj y, ⟨y, rfl⟩, LargeExtraspecialOut.autCenterQuot_conj' y⟩
     exact localDeltaIn_eq_bot_of_map Nat.prime_three (autCenterQuot (barOf 3 K)) hψ hinn hinj hH
       hdD hd1 hfc'
 

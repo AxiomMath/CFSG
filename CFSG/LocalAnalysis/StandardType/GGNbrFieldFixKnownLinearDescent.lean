@@ -13,7 +13,7 @@ open CFSG.LocalAnalysis.GLTheoremA.FQ
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
 
 private noncomputable def sigmaAlgEquiv (σ : K ≃+* K) : K ≃ₐ[fixF σ] K :=
-  AlgEquiv.ofRingEquiv (f := σ) fun x => by
+  AlgEquiv.ofCommutes (e := σ) fun x => by
     show σ (x : K) = (x : K)
     exact (mem_fixF (σ := σ)).mp x.2
 
@@ -94,7 +94,7 @@ private theorem zpowers_sigmaAlgEquiv_eq_top (σ : K ≃+* K) :
     · intro hx
       have hσx : σ x = x := by
         have h1 : sigmaAlgEquiv σ x = x := hx _ (Subgroup.mem_zpowers _)
-        rw [sigmaAlgEquiv, AlgEquiv.ofRingEquiv_apply] at h1
+        rw [sigmaAlgEquiv, AlgEquiv.ofCommutes_apply] at h1
         exact h1
       exact ⟨⟨x, hσx⟩, rfl⟩
     · rintro ⟨y, hy⟩ g hg
@@ -102,7 +102,7 @@ private theorem zpowers_sigmaAlgEquiv_eq_top (σ : K ≃+* K) :
       have hstab : sigmaAlgEquiv σ ∈
           MulAction.stabilizer (K ≃ₐ[fixF σ] K) (y : K) := by
         rw [MulAction.mem_stabilizer_iff, AlgEquiv.smul_def, sigmaAlgEquiv,
-          AlgEquiv.ofRingEquiv_apply]
+          AlgEquiv.ofCommutes_apply]
         exact y.2
       have hle : Subgroup.zpowers (sigmaAlgEquiv σ) ≤
           MulAction.stabilizer (K ≃ₐ[fixF σ] K) (y : K) :=
@@ -167,7 +167,7 @@ theorem exists_descend_of_map_eq_smul_matrix (σ : K ≃+* K) {M : Matrix ι ι 
       rw [hval] at h2
       simpa using h2
     rw [div_eq_iff (Units.ne_zero β)] at h1
-    rw [sigmaAlgEquiv, AlgEquiv.ofRingEquiv_apply] at h1
+    rw [sigmaAlgEquiv, AlgEquiv.ofCommutes_apply] at h1
     exact h1
   let μ : K := (β : K)⁻¹
   have hμ : μ ≠ 0 := inv_ne_zero (Units.ne_zero β)

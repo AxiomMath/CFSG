@@ -28,13 +28,6 @@ theorem adRefl_eq (j : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ZMod 3) :
 theorem cartanRow_self (j : Fin Tag.E6.rank) : cartanRow j j = 2 := by
   simp [cartanRow, Tag.cartan_self]
 
-theorem adRefl_adRefl (j : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ZMod 3) :
-    adRefl Tag.E6 3 j (adRefl Tag.E6 3 j x) = x := by
-  funext l
-  simp only [adRefl_eq, cartanRow, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Tag.cartan_self]
-  push_cast
-  ring
-
 theorem adRefl_cartanRow (j : Fin Tag.E6.rank) :
     adRefl Tag.E6 3 j (cartanRow j) = -cartanRow j := by
   rw [adRefl_eq, cartanRow_self, two_smul]
@@ -134,7 +127,7 @@ theorem reflData_langCube {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite 
     calc M j ^ 3 * θ (Multiplicative.ofAdd x) * (M j ^ 3)⁻¹
         = M j * (M j * (M j * θ (Multiplicative.ofAdd x) * (M j)⁻¹) * (M j)⁻¹) * (M j)⁻¹ := by
           simp only [pow_three, mul_inv_rev, mul_assoc]
-      _ = _ := by rw [hM, hM, hM, adRefl_adRefl]
+      _ = _ := by rw [hM, hM, hM, TableBExc.E6Three.adRefl_adRefl]
   obtain ⟨-, -, hCn, hCi, -⟩ := TwistedDiag.cgrp_facts (ℓ := 2) hn K hK σ.toRingHom hσ h3 Ω Fr hFr
   have hinnR : ∀ y : ↥(TwistedDiag.Rgrp Ω Fr),
       (y : ModGL Tag.E6 Ω) ∈ TwistedDiag.Cgrp K σ.toRingHom Ω →

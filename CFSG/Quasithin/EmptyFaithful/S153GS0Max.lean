@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153GCountIneq
 public import CFSG.Quasithin.EmptyFaithful.S153GJS0
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,26 +15,11 @@ section Tools
 
 variable {G : Type} [Group G]
 
-private theorem s0m_mem_normalizer_commutator {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
 end Tools
 
 section Containment
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
-
-private theorem s0m_omegaOneCenter_le (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV,
-    Subgroup.centralizer_le
-      (fun x hx => hx.1 : ((Sgp153 T V₁ : Subgroup G) : Set G) ⊆ (T : Set G)) hz.1.2⟩, hz.2⟩
 
 private theorem s0m_le_S0 (hC : CountCentralizer) (c : Ctx15332 T Mc M V₁ V₂ Yp I L t)
     (cc : Concl15332 T M V₁ I L) :
@@ -50,7 +36,7 @@ private theorem s0m_le_S0 (hC : CountCentralizer) (c : Ctx15332 T Mc M V₁ V₂
   have hIL : I ≤ Subgroup.normalizer (L : Set G) := c.c27.normal
   have hIUI : I ≤ Subgroup.normalizer (UI153 T I : Set G) := le_normalizer_conjClosure _ I
   have hIU : I ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun g hg =>
-    s0m_mem_normalizer_commutator (hIUI hg) (hIL hg)
+    cf_mem_normalizer_commutator (hIUI hg) (hIL hg)
   have hIeq : I = L ⊔ Sgp153 T V₁ := c.I_eq
   have hOS : pCoreOf 2 I ≤ Sgp153 T V₁ := S153D.pCoreOf_le_Sgp153' hF
   have hOL : pCoreOf 2 I ≤ L ⊔ pCoreOf 2 (L ⊔ Sgp153 T V₁) := by
@@ -62,7 +48,7 @@ private theorem s0m_le_S0 (hC : CountCentralizer) (c : Ctx15332 T Mc M V₁ V₂
   have hIK : I ≤ Subgroup.normalizer
       ((I ⊓ Subgroup.centralizer (UL153 T I L : Set G) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hIU hg⟩
+      ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hIU hg⟩
   have hK2 : IsPGroup 2 ↥(I ⊓ Subgroup.centralizer (UL153 T I L : Set G)) := hS2.to_le hKS
   have hKO : I ⊓ Subgroup.centralizer (UL153 T I L : Set G) ≤ pCoreOf 2 I :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left hIK hK2
@@ -71,7 +57,7 @@ private theorem s0m_le_S0 (hC : CountCentralizer) (c : Ctx15332 T Mc M V₁ V₂
     (Subgroup.le_normalizer_iff_commutator_le_left (H := L) (K := UI153 T I)).mp
       (hLI.trans hIUI)
   obtain ⟨hle, -⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
-    c25.ctx.charTwo (s0m_omegaOneCenter_le hh)
+    c25.ctx.charTwo (SBc5.omegaOneCenter_le_Sgp hh)
   exact (hUUI.trans (hle.trans inf_le_left)).trans hOS₀
 
 end Containment

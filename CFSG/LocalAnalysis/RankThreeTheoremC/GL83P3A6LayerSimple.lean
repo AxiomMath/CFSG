@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerData
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerOrbit
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -21,7 +24,7 @@ include hd
 theorem diag_ne_one : x * e₂ * e₃ ≠ 1 := by
   have hf := hd.frame
   intro h1
-  rw [← hf.qel_diag, ← Tri.qel_zero] at h1
+  rw [← hf.qel_diag, ← Frame3.qel_zero] at h1
   have := hf.qel_inj h1
   revert this
   decide
@@ -49,7 +52,7 @@ theorem exists_simple :
   have hρL : ρ ∈ normalizer (L : Set X) := by
     by_contra hρ
     set L' : Subgroup X := L.map (MulAut.conj ρ).toMonoidHom with hL'def
-    have hL' := isComponent_map_conj hL ρ
+    have hL' := RankThreeUC.S15.isComponentOf_conj_aux hL ρ
     have hQL' : Qf x e₂ e₃ ⊓ L' ≠ ⊥ := by
       obtain ⟨q, hq, hq1⟩ := ((Qf x e₂ e₃ ⊓ L).bot_or_exists_ne_one).resolve_left hQL
       intro hb
@@ -62,8 +65,8 @@ theorem exists_simple :
       rw [e, hmem]
       group
     have hz' := hd.diag_mem_of_component hL' hQL'
-    have hne : L ≠ L' := fun h => hρ (mem_normalizer_iff_map_conj.mpr h.symm)
-    have hbot := inf_eq_bot_of_le_centralizer hfree hL' (le_centralizer_of_ne hL hL' hne)
+    have hne : L ≠ L' := fun h => hρ (sz32b_mem_normalizer_iff_map.mpr h.symm)
+    have hbot := inf_eq_bot_of_le_centralizer hfree hL' (GL83P3L28Cl.CompSetting.comp_le_centralizer hL hL' hne)
     have hmem : x * e₂ * e₃ ∈ L ⊓ L' := mem_inf.mpr ⟨hz, hz'⟩
     rw [hbot, mem_bot] at hmem
     exact hd.diag_ne_one hmem
@@ -81,8 +84,8 @@ theorem exists_simple :
     intro g
     by_contra hne
     set L' : Subgroup X := L.map (MulAut.conj g).toMonoidHom with hL'def
-    have hL' := isComponent_map_conj hL g
-    have hc : L ≤ centralizer (L' : Set X) := le_centralizer_of_ne hL hL' (Ne.symm hne)
+    have hL' := RankThreeUC.S15.isComponentOf_conj_aux hL g
+    have hc : L ≤ centralizer (L' : Set X) := GL83P3L28Cl.CompSetting.comp_le_centralizer hL hL' (Ne.symm hne)
     have hbot : L ⊓ L' = ⊥ := inf_eq_bot_of_le_centralizer hfree hL' hc
     set Q' : Subgroup X := (Qf x e₂ e₃).map (MulAut.conj g).toMonoidHom with hQ'def
     have hQ'L' : Q' ≤ L' := Subgroup.map_mono hQle
@@ -90,7 +93,7 @@ theorem exists_simple :
     have hQN : Qf x e₂ e₃ ≤ normalizer (Q' : Set X) :=
       (hQle.trans hc).trans ((Subgroup.centralizer_le hQ'L').trans
         (Subgroup.centralizer_le_normalizer _))
-    have hcard := GL83P3A6Syl.card_sup_mul hQN hQQ'
+    have hcard := card_sup_mul hQN hQQ'
     have hQ'c : Nat.card Q' = 27 := by
       rw [hQ'def, Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hf.Q_card

@@ -37,7 +37,7 @@ theorem nonempty_bar2_hinf_equiv_of_eq {G : Type} [Group G] [Finite G] {H P : Su
     Nonempty (Bar2 (Hinf P) ≃* ↥H) := by
   have hinf : Hinf P = H := by
     rw [hPH]
-    exact le_antisymm (uc22p21c_Hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
+    exact le_antisymm (UC22.uc22s209_hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
   obtain ⟨χ⟩ := nonempty_bar2_equiv_of_mulEquiv (MulEquiv.subgroupCongr hinf)
   exact ⟨χ.trans ((QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot)⟩
 

@@ -6,6 +6,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec717LayersRoot
 import CFSG.RankThree.GF2n.Stroth80.Sec717DeltaKSpace
 import CFSG.RankThree.GF2n.Stroth80.Sec717QLayersIsotropic
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveRep
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -41,10 +42,10 @@ theorem sec717QLayers_of_layerModel (h34 : Stroth34Statement) (h311a : Stroth311
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hc.centre_le_M t hZ0 hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr ((hc.Rt_le_H0 t) (hZ0.le hsZ0))
+    (mk_mem_bar_iff hQH _).mpr ((hc.Rt_le_H0 t) (hZ0.le hsZ0))
   set a₀ : ↥(bar M Q (H0 M Z)) := ⟨_, hsH⟩
   have ha₀ : a₀ ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
-    Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0)
+    Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQZ0 _).mpr hsZ0)
   have ha₀1 : a₀ ≠ 1 := fun h => hsQ (Subgroup.mem_subgroupOf.mp
     ((QuotientGroup.eq_one_iff _).mp (congrArg Subtype.val h)))
   have D := Ctx.sec717LayerData h34 h311a hZt hZcard hZc h78 hZV h52a hA hc hs hp3 hZ0 hZNc hTI
@@ -57,11 +58,11 @@ theorem sec717QLayers_of_layerModel (h34 : Stroth34Statement) (h311a : Stroth311
       ∃ y : ↥M, (y : G) ∈ S ∧ QuotientGroup.mk' (Q.subgroupOf M) y = (x : Mbar M Q) := by
     intro S hQS x hx
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
-    exact ⟨y, (mk_mem_bar_iff_sec4 hQS y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hx), hy⟩
+    exact ⟨y, (mk_mem_bar_iff hQS y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hx), hy⟩
   have hbarmem : ∀ {S : Subgroup G}, Q ≤ S → ∀ (x : ↥(bar M Q (H0 M Z))) (y : ↥M),
       QuotientGroup.mk' (Q.subgroupOf M) y = (x : Mbar M Q) → (y : G) ∈ S →
         x ∈ (bar M Q S).subgroupOf (bar M Q (H0 M Z)) := fun hQS x y hy hyS =>
-    Subgroup.mem_subgroupOf.mpr (hy ▸ (mk_mem_bar_iff_sec4 hQS y).mpr hyS)
+    Subgroup.mem_subgroupOf.mpr (hy ▸ (mk_mem_bar_iff hQS y).mpr hyS)
   have hcommQ : ∀ (x y : ↥(bar M Q (H0 M Z))) (x' y' : ↥M),
       QuotientGroup.mk' (Q.subgroupOf M) x' = (x : Mbar M Q) →
       QuotientGroup.mk' (Q.subgroupOf M) y' = (y : Mbar M Q) →
@@ -122,7 +123,7 @@ theorem sec717QLayers_of_layerModel (h34 : Stroth34Statement) (h311a : Stroth311
     refine hbarmem hQZ0 n x hx ((hZNc x).mpr ⟨hxN, fun r hrN => ?_⟩)
     have hrM : r ∈ M := hNM hrN
     have hrH : QuotientGroup.mk' (Q.subgroupOf M) ⟨r, hrM⟩ ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH _).mpr ((hc.Rt_le_H0 t) (Ctx.mem_CN.mp hrN).1)
+      (mk_mem_bar_iff hQH _).mpr ((hc.Rt_le_H0 t) (Ctx.mem_CN.mp hrN).1)
     have hrbar : (⟨_, hrH⟩ : ↥(bar M Q (H0 M Z))) ∈
         (bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z)) := hbarmem hQN _ ⟨r, hrM⟩ rfl hrN
     have h1 := hcomm _ hrbar
@@ -138,7 +139,7 @@ theorem sec717QLayers_of_layerModel (h34 : Stroth34Statement) (h311a : Stroth311
       Nat.card ↥((bar M Q S).subgroupOf (bar M Q (H0 M Z))) * Nat.card Q = Nat.card S := by
     intro S hQS hSH
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (bar_mono' hSH)).toEquiv]
-    exact bar_card_mul_card_of_le hQS (hSH.trans inf_le_left)
+    exact Tim37.card_bar_mul_card_of_le hQS (hSH.trans inf_le_left)
   have hVcard : Nat.card ↥((bar M Q Z0).subgroupOf (bar M Q (H0 M Z))) = Nat.card Z := by
     have h := hbarcard hQZ0 (hZ0.le.trans hRH)
     rw [hZcard G M Q Z B hc n t hs Z0 hZ0, Nat.mul_comm (Nat.card Q)] at h

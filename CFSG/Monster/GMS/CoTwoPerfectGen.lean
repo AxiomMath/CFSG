@@ -13,11 +13,6 @@ open CFSG.Blueprint.NativeSporadic
 open CFSG.Sporadic.Co1.Module (v₂ reps)
 open CFSG.Sporadic.Co1.Module.CoTwo (y₀ kp kc kp_perfect kc_perfect)
 
-theorem co1Act_mul_apply (g h : Co1) (v : Fin 24 → ZMod 2) :
-    co1Act (g * h) v = co1Act g (co1Act h v) := by
-  rw [map_mul]
-  rfl
-
 theorem co1Stab_co1Act (c : Co1) (v : Fin 24 → ZMod 2) :
     co1Stab (co1Act c v) = (co1Stab v).map (MulAut.conj c).toMonoidHom := by
   ext g
@@ -26,7 +21,7 @@ theorem co1Stab_co1Act (c : Co1) (v : Fin 24 → ZMod 2) :
     refine ⟨c⁻¹ * g * c, ?_, ?_⟩
     · show co1Act (c⁻¹ * g * c) v = v
       have hg' : co1Act g (co1Act c v) = co1Act c v := hg
-      rw [co1Act_mul_apply, co1Act_mul_apply, hg', ← co1Act_mul_apply, inv_mul_cancel]
+      rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, hg', ← EdgeSq.co1Act_mul_apply, inv_mul_cancel]
       rw [map_one]
       rfl
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -34,7 +29,7 @@ theorem co1Stab_co1Act (c : Co1) (v : Fin 24 → ZMod 2) :
   · rintro ⟨h, hh, rfl⟩
     have hh' : co1Act h v = v := hh
     show co1Act (c * h * c⁻¹) (co1Act c v) = co1Act c v
-    rw [co1Act_mul_apply, co1Act_mul_apply, ← co1Act_mul_apply c⁻¹ c, inv_mul_cancel, map_one]
+    rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, ← EdgeSq.co1Act_mul_apply c⁻¹ c, inv_mul_cancel, map_one]
     show co1Act c (co1Act h v) = co1Act c v
     rw [hh']
 

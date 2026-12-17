@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEndPerm
 public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.LocalAnalysis.OddStandard.ChildHe
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 

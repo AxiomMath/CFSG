@@ -16,53 +16,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private theorem l02qt6_congr_recipeEquiv_linConjAut {N : ℕ} {K : Type} [Field K]
-    (A : GL (Fin N) K) :
-    MulAut.congr (TypeA.recipeEquiv N K) (TableB.linConjAut (Fin N) K A) =
-      conjAut N K A := by
-  ext x
-  obtain ⟨g, rfl⟩ := proj_surjective N K x
-  set h : ↥(LargeEvenSLGroup (Fin N) K) := (TypeA.slKerEquiv N K).symm g with hh
-  have h1 : (TypeA.slKerEquiv N K) h = g := by
-    rw [hh, MulEquiv.apply_symm_apply]
-  have hx : TypeA.recipeEquiv N K (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      proj N K g := by
-    rw [TypeA.recipeEquiv_mk, h1]
-  have hsymm : (TypeA.recipeEquiv N K).symm (proj N K g) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h := by
-    rw [MulEquiv.symm_apply_eq]
-    exact hx.symm
-  have hlin : (TableB.linConjAut (Fin N) K A)
-      (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
-      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) (MulAut.conjNormal A h) := by
-    change (TableB.linConjAut (Fin N) K A)
-        (h : LargeEvenProj (LargeEvenSLGroup (Fin N) K)) =
-      (MulAut.conjNormal A h : LargeEvenProj (LargeEvenSLGroup (Fin N) K))
-    exact TableB.linConjAut_mk A h
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, hsymm, MulEquiv.trans_apply, hlin,
-    TypeA.recipeEquiv_mk, conjAut_proj]
-  apply congrArg (proj N K)
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have htoGL : Matrix.SpecialLinearGroup.toGL
-      ((TypeA.slKerEquiv N K) (MulAut.conjNormal A h)) =
-      (MulAut.conjNormal A h : GL (Fin N) K) := by
-    apply Units.ext
-    exact TypeA.coe_slKerEquiv (MulAut.conjNormal A h)
-  have hg : Matrix.SpecialLinearGroup.toGL g = (h : GL (Fin N) K) := by
-    rw [← h1]
-    rfl
-  rw [htoGL, CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-    hg, MulAut.conjNormal_apply]
-
-private theorem l02qt6_ggBeta_eq_ggInducedAut_gamma {G : Type} [Group G] {L B Bs : Subgroup G}
-    {R : Type} [Group R] (θ : L ⧸ Subgroup.center L ≃* R)
-    (hBBs : B ≤ Bs) (hBN : B ≤ Subgroup.normalizer (L : Set G))
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) (b : B) :
-    ggBeta L θ hBN b = ggInducedAut θ (ggGamma L hN ⟨b, hBBs b.2⟩) := by
-  rw [ggBeta_eq, ggLAut_eq_ggInducedAut]
-  congr 1
-
-private theorem l02qt6_comap_comm_of_diag {d : ℕ} {K : Type} [Field K]
+public theorem l02qt6_comap_comm_of_diag {d : ℕ} {K : Type} [Field K]
     {E : Subgroup (MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) K)))}
     {A₀ : GL (Fin d) K}
     (hA₀ : ∀ A : GL (Fin d) K,
@@ -75,11 +29,11 @@ private theorem l02qt6_comap_comm_of_diag {d : ℕ} {K : Type} [Field K]
   apply Subtype.ext
   have hda : conjAut d K (a : GL (Fin d) K) ∈
       E.map (MulAut.congr (TypeA.recipeEquiv d K)).toMonoidHom := by
-    rw [← l02qt6_congr_recipeEquiv_linConjAut (a : GL (Fin d) K)]
+    rw [← q1CentLin_congr_linConjAut (a : GL (Fin d) K)]
     exact Subgroup.mem_map_of_mem _ a.2
   have hdb : conjAut d K (b : GL (Fin d) K) ∈
       E.map (MulAut.congr (TypeA.recipeEquiv d K)).toMonoidHom := by
-    rw [← l02qt6_congr_recipeEquiv_linConjAut (b : GL (Fin d) K)]
+    rw [← q1CentLin_congr_linConjAut (b : GL (Fin d) K)]
     exact Subgroup.mem_map_of_mem _ b.2
   set D : GL (Fin d) K := A₀ * (a : GL (Fin d) K) * A₀⁻¹ with hD
   set D' : GL (Fin d) K := A₀ * (b : GL (Fin d) K) * A₀⁻¹ with hD'
@@ -152,7 +106,7 @@ theorem q1TorLin_config :
       (ggGamma L hN).range.map (ggInducedAut θ) with hEdef
     have hrange_le : (ggBeta L θ hBN).range ≤ E := by
       rintro _ ⟨b, rfl⟩
-      rw [l02qt6_ggBeta_eq_ggInducedAut_gamma (θ := θ) hBBs hBN hN b, hEdef]
+      rw [q2cCover_ggBeta_eq_ggInducedAut_gamma (θ := θ) hBBs hBN hN b, hEdef]
       exact Subgroup.mem_map.mpr ⟨ggGamma L hN ⟨b, hBBs b.2⟩,
         MonoidHom.mem_range.mpr ⟨⟨b, hBBs b.2⟩, rfl⟩, rfl⟩
     have hcard3 : p ^ 3 ≤ Nat.card E := by
@@ -175,7 +129,7 @@ theorem q1TorLin_config :
             Nat.prime_two hn hKcard
         have hlift : GGTorusLift p (rank + 1 - 2)
             (LargeEvenProj (LargeEvenSLGroup (Fin (rank + 1)) K)) :=
-          TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (rank + 1) K)
+          TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (rank + 1) K)
             (TypeA.ggTorusLift_sub_two (d := rank + 1) hp hpK (by omega)
               (TypeA.slHasSections_of_five_le hd5'))
         exact (pow_le_card_range_ggBeta (r := rank + 1 - 2) hp hSstar hperf θ hBN hlift).trans

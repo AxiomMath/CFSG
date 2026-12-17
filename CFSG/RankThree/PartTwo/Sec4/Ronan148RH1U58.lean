@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.UniGood
 public import CFSG.HardMathSupport.Dickson.Bal207.UniFamOuter
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Shape
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

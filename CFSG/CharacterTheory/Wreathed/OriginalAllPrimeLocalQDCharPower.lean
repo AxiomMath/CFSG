@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.ABGQGroups.Defs
 public import CFSG.GroupTheory.QuasiDihedralFusion.SimpleNormal
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +31,7 @@ theorem eq_bot_of_normal_of_odd_card_sl2
   have : (X.map (nativeQuotient F)).Normal :=
     Subgroup.Normal.map inferInstance _ (nativeQuotient_surjective F)
   have hodd : Odd (Nat.card (X.map (nativeQuotient F))) := by
-    have h := card_eq_card_map_mul_card_inf (nativeQuotient F) X
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (nativeQuotient F) X
     exact hX.of_dvd_nat (Dvd.intro _ h.symm)
   have hbot := CFSG.ABGDGroups.eq_bot_of_normal_of_odd_card_psl2 hF _ hodd
   have hle : X ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -49,15 +51,6 @@ theorem eq_bot_of_normal_of_odd_card_sl2
       exact absurd hX (by decide)
   exact Subgroup.card_eq_one.mp h1
 
-theorem isPerfect_sl2 (hF : 4 ≤ Nat.card F) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  apply CFSG.LinearGroups.special_linear_dimension_two_perfect
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
-  exact ⟨s, hs⟩
-
 end SL2
 
 theorem hasNormalSL2_of_surjective {K : Type u} [Group K] [Finite K] {F : Type} [Field F]
@@ -71,9 +64,9 @@ theorem hasNormalSL2_of_surjective {K : Type u} [Group K] [Finite K] {F : Type} 
     have : (((CFSG.oddCore K).subgroupOf Λ).map ψ).Normal :=
       Subgroup.Normal.map inferInstance ψ hψ
     apply eq_bot_of_normal_of_odd_card_sl2 hF
-    have h1 := card_eq_card_map_mul_card_inf ψ ((CFSG.oddCore K).subgroupOf Λ)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ψ ((CFSG.oddCore K).subgroupOf Λ)
     have h2 : Odd (Nat.card ((CFSG.oddCore K).subgroupOf Λ)) :=
-      (CFSG.ABGDGroups.odd_card_oddCore K).of_dvd_nat
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K).of_dvd_nat
         (Subgroup.card_comap_dvd_of_injective (CFSG.oddCore K) Λ.subtype Λ.subtype_injective)
     exact h2.of_dvd_nat (Dvd.intro _ h1.symm)
   have hkerEq : (π.subgroupMap Λ).ker = ψ.ker := by
@@ -98,40 +91,18 @@ theorem hasNormalSL2_of_surjective {K : Type u} [Group K] [Finite K] {F : Type} 
 
 section Transport
 
-theorem hasNormalSL2_of_mulEquiv {X : Type u} {Y : Type v} [Group X] [Group Y] (e : X ≃* Y)
-    {q : ℕ} (h : HasNormalSL2 X q) : HasNormalSL2 Y q := by
-  obtain ⟨L, F, hF, hfin, hLn, hcard, ⟨eL⟩⟩ := h
-  exact ⟨L.map e.toMonoidHom, F, hF, hfin, hLn.map _ e.surjective, hcard,
-    ⟨(L.equivMapOfInjective e.toMonoidHom e.injective).symm.trans eL⟩⟩
-
 theorem hasQCharPower_of_mulEquiv {X : Type u} {Y : Type v} [Group X] [Group Y] [Finite X]
     [Finite Y] (e : X ≃* Y) {q : ℕ} (h : HasQCharPower X q) : HasQCharPower Y q :=
   ⟨IsQGroup.of_mulEquiv e h.1, h.2.1, hasNormalSL2_of_mulEquiv
     (QuotientGroup.congr (CFSG.oddCore X) (CFSG.oddCore Y) e
-      (ReducedInvolution.oddCore_map_mulEquiv e)) h.2.2⟩
-
-theorem map_conj_centralizer {X : Type u} [Group X] (c x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * x * c⁻¹} : Set X) := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g * (c * x * c⁻¹) = c * (c⁻¹ * g * c * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * g * c)) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * g := by group
-  · intro h
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * g) * c := by rw [h]
-      _ = x * (c⁻¹ * g * c) := by group
+      (ComponentClassification.AschbacherTheorem3.map_oddCore_equiv e)) h.2.2⟩
 
 theorem hasQCharPower_of_isConj {X : Type u} [Group X] [Finite X] {x y : X} (hxy : IsConj x y)
     {q : ℕ} (h : HasQCharPower (Subgroup.centralizer ({x} : Set X)) q) :
     HasQCharPower (Subgroup.centralizer ({y} : Set X)) q := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp hxy
   exact hasQCharPower_of_mulEquiv (((Subgroup.centralizer ({x} : Set X)).equivMapOfInjective _
-    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (map_conj_centralizer c x))) h
+    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (map_conj_cen c x))) h
 
 end Transport
 
@@ -175,7 +146,7 @@ theorem card_dvd_of_perfect_of_ker_le
     rw [← h1, ← MonoidHom.comap_ker, Subgroup.map_comap_eq_self_of_surjective hs]
   have hνodd : Odd (Nat.card ν.ker) := by
     rw [hνker]
-    have h := card_eq_card_map_mul_card_inf α.rangeRestrict β.ker
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker α.rangeRestrict β.ker
     exact hodd.of_dvd_nat (Dvd.intro _ h.symm)
   exact card_dvd_of_perfect hp hpodd hf hcard hB hF' ν hνs hνodd
 
@@ -187,10 +158,6 @@ theorem isQGroup_range {K : Type u} {X : Type v} [Group K] [Group X] [Finite K] 
     (hodd : Odd (Nat.card θ.ker)) (hK : IsQGroup K) : IsQGroup θ.range :=
   (isQGroup_iff_of_oddKernel θ.rangeRestrict θ.rangeRestrict_surjective
     (by rwa [MonoidHom.ker_rangeRestrict])).mpr hK
-
-theorem le_oddCore_of_normal {K : Type u} [Group K] {Z : Subgroup K} (hZ : Z.Normal)
-    (hodd : Odd (Nat.card Z)) : Z ≤ CFSG.oddCore K :=
-  le_sSup ⟨hZ, hodd⟩
 
 theorem IsQDGroup.eq_bot_of_normal_isPGroup_two {H : Type u} [Group H] [Finite H]
     (hH : IsQDGroup H) {R : Subgroup H} (hRn : R.Normal) (hR : IsPGroup 2 R) : R = ⊥ := by
@@ -205,7 +172,7 @@ theorem IsQDGroup.eq_bot_of_normal_isPGroup_two {H : Type u} [Group H] [Finite H
       rw [hbot, Subgroup.mem_bot] at h1
       exact (QuotientGroup.eq_one_iff r).mp h1
     have hodd : Odd (Nat.card R) :=
-      (CFSG.ABGDGroups.odd_card_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le hle)
     obtain ⟨k, hk⟩ := hR.exists_card_eq
     have hk0 : k = 0 := by
       by_contra h0

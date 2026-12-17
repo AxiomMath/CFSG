@@ -51,7 +51,7 @@ theorem row20_false
   have hLbc : Nat.card Lb = 2 ^ 14 * 21 := by
     have h2 : Nat.card Lb = Nat.card (ModO2 Lb) * Nat.card (CFSG.pCore 2 ↥Lb) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥Lb)
-    rw [PU.L3YC.card_L32 h3, hrow.1] at h2
+    rw [S153H.card_psl_three_two h3, hrow.1] at h2
     rw [h2]
     norm_num
   have hNc : Nat.card ↥N = 2 ^ 14 * 8906625 := card_of_equiv_Ru hN'

@@ -51,7 +51,7 @@ theorem twistedTorus6_card_mul_dvd (Fr : L →+* L) (w0 : WeylGroup TwistTag.E6.
     Nat.card (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L w0)
       (twistHom TwistTag.E6 L Fr)) * 51840 ∣ Nat.card (X6 L Fr w0) := by
   have h1 := Subgroup.card_ker_mul_card_range (X6Weyl Fr w0)
-  have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 := CFSG.RankThree.E6.card_weylGroup_E6
+  have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 := Timmesfeld.Tables.T1b.card_weylGroup_E6
   rw [MonoidHom.range_eq_top.2 (X6Weyl_surjective Fr w0), Subgroup.card_top, hW] at h1
   rw [← h1]
   refine Nat.mul_dvd_mul_right ?_ _

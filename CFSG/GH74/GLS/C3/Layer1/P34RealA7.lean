@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34RealTr
 public import CFSG.GH74.GLS.C3.Layer1.P34RealL2D
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -88,7 +91,7 @@ theorem perm7_shear {T : Sylow 2 (Perm (Fin 7))} {f₀ : Perm (Fin 7)} (hS : IsA
       calc g * X * g⁻¹ * (g * X * g⁻¹) = g * (X * X) * g⁻¹ := by group
         _ = 1 := by rw [hXX]; group
     have hw2 : (A7.f0 * A7.r ^ 2 * (A7.s * A7.r)) ^ 2 = 1 := by decide +kernel
-    have hwc : (A7.f0 * A7.r ^ 2 * (A7.s * A7.r)).support.card = 6 := by decide +kernel
+    have hwc : (A7.f0 * A7.r ^ 2 * (A7.s * A7.r)).supportFinset.card = 6 := by decide +kernel
     have hwct : (A7.f0 * A7.r ^ 2 * (A7.s * A7.r)).cycleType = {2, 2, 2} := by
       rw [A7.cycleType_replicate_two _ hw2, hwc]
       rfl
@@ -126,8 +129,8 @@ theorem perm7_classify {T' : Sylow 2 (Perm (Fin 7))} {f₀ : Perm (Fin 7)}
     intro p hp q hq
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
     exact (Commute.zpow_right (show Commute p f₀ from hcentral p hp) j).eq
-  obtain ⟨p, hpP, w, hw, hσ'eq⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm (hsplit ▸ hσ'T)
-  rcases mem_zpowers_of_mul_self hf₀sq hw with hw1 | hwf
+  obtain ⟨p, hpP, w, hw, hσ'eq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsplit ▸ hσ'T)
+  rcases mem_zpowers_involution hf₀sq hw with hw1 | hwf
   · exfalso
     apply hσ'odd
     rw [hσ'eq, hw1, mul_one]
@@ -219,8 +222,8 @@ theorem autP34G_perm7 (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
       shear := ?_ }
   ·
     intro w hwB hwc
-    obtain ⟨p, hp, a, ha, hpa⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm (hallin w hwB)
-    rcases mem_zpowers_of_mul_self hαα ha with h1 | h1
+    obtain ⟨p, hp, a, ha, hpa⟩ := exists_mul_of_mem_sup_of_comm hcomm (hallin w hwB)
+    rcases mem_zpowers_involution hαα ha with h1 | h1
     · rw [h1, mul_one] at hpa
       rw [hpa]
       rcases hzu p hp (fun q hq => by rw [← hpa]; exact hwc q hq) with h2 | h2
@@ -295,18 +298,9 @@ theorem autP34G_perm7 (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
 
 theorem factorization_two_eq {n m k : ℕ} (hn : n = 2 ^ k * m) (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
     n.factorization 2 = k := by
-  rw [hn, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+  rw [hn, Nat.factorization_mul (by positivity) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
   simp
-
-theorem card_A7_factorization :
-    (Nat.card ↥(alternatingGroup (Fin 7))).factorization 2 = 3 := by
-  have h : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup]
-    simp [Nat.card_eq_fintype_card]
-    decide
-  rw [h]
-  exact factorization_two_eq (m := 315) (by norm_num) (by norm_num) (by norm_num)
 
 theorem fix_two_part_perm7 {u : Perm (Fin 7)} (hu2 : orderOf u = 2)
     (huodd : u ∉ alternatingGroup (Fin 7)) :
@@ -317,7 +311,7 @@ theorem fix_two_part_perm7 {u : Perm (Fin 7)} (hu2 : orderOf u = 2)
     have := pow_orderOf_eq_one u
     rwa [hu2] at this
   have hne : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu2; omega
-  rw [card_A7_factorization]
+  rw [CFSG.GH74.SmallRanks.factorization_two_card_alt7]
   rcases odd_involution_cycleType hu2 huodd with hct | hct
   · rw [A7.card_centralizer_A7_two hct hu1 hne]
     exact factorization_two_eq (m := 15) (by norm_num) (by norm_num) (by norm_num)

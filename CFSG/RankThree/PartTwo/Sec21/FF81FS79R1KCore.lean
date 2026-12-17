@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R1KBase
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
@@ -25,7 +29,7 @@ theorem FS79Hyp1.normal_le_B_decomp (h : FS79Hyp1 b t c J) {M : Subgroup G} [M.N
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact Commute.zpow_zpow hbc i j
   have hyB := hMB hy
-  rw [closure_pair_eq_sup] at hyB
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hyB
   obtain ⟨p, hp, q, hq, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hyB
   refine ⟨p, hp, q, hq, rfl, ?_, ?_⟩
   ·
@@ -114,7 +118,7 @@ theorem FS79Hyp1.nor_top_of_normal_three_group (h : FS79Hyp1 b t c J)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hbc : Commute b c := h.bc_comm
   have hMB : M ≤ Subgroup.closure ({b, c} : Set G) := by
-    obtain ⟨k, -, hk⟩ := L14.exists_conj_le_sylowOf h.isSylowOf_B_top (le_top : M ≤ ⊤) hM3
+    obtain ⟨k, -, hk⟩ := FF79.exists_conj_le_sylowOf h.isSylowOf_B_top (le_top : M ≤ ⊤) hM3
     intro y hy
     have h1 := hk (k⁻¹ * y * k) (hMn.conj_mem y hy k⁻¹ |> fun hh => by simpa using hh)
     simpa [mul_assoc] using h1
@@ -123,7 +127,7 @@ theorem FS79Hyp1.nor_top_of_normal_three_group (h : FS79Hyp1 b t c J)
     intro w hw p hp hpM hp1
     by_cases hw1 : w = 1
     · rw [hw1]; exact M.one_mem
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three hw hw1 hp hp1 with h' | h'
+    rcases zpowers_three_cases hw hw1 hp hp1 with h' | h'
     · rw [← h']; exact hpM
     · have : w = p⁻¹ := by rw [h', inv_inv]
       rw [this]; exact M.inv_mem hpM
@@ -232,7 +236,7 @@ theorem FS79Hyp1.B_inf_J (h : FS79Hyp1 b t c J) {y : G}
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact Commute.zpow_zpow h.bc_comm i j
-  rw [closure_pair_eq_sup] at hy
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hy
   obtain ⟨u, hu, v, hv, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hy
   have hvJ : v ∈ J := by
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
@@ -251,12 +255,12 @@ theorem FS79Hyp1.stronglyClosed_b (h : FS79Hyp1 b t c J) :
   · intro x hx
     rw [SetLike.mem_coe, Subgroup.mem_zpowers_iff] at hx
     obtain ⟨i, rfl⟩ := hx
-    exact Subgroup.zpow_mem _ (FS79Hyp1.b_mem_B b c) i
+    exact Subgroup.zpow_mem _ (b_mem_B b c) i
   · intro a ha g hg
     by_cases ha1 : a = 1
     · rw [ha1]; simp
     have hb : g⁻¹ * b * g ∈ Subgroup.closure ({b, c} : Set G) := by
-      rcases eq_or_inv_of_mem_zpowers_of_pow_three h.b_pow_three h.b_ne_one ha ha1 with h1 | h1
+      rcases zpowers_three_cases h.b_pow_three h.b_ne_one ha ha1 with h1 | h1
       · rw [h1] at hg; exact hg
       · rw [h1] at hg
         have := (Subgroup.closure ({b, c} : Set G)).inv_mem hg
@@ -273,16 +277,16 @@ theorem FS79Hyp1.stronglyClosed_c (h : FS79Hyp1 b t c J) :
   · intro x hx
     rw [SetLike.mem_coe, Subgroup.mem_zpowers_iff] at hx
     obtain ⟨i, rfl⟩ := hx
-    exact Subgroup.zpow_mem _ (FS79Hyp1.c_mem_B b c) i
+    exact Subgroup.zpow_mem _ (t_mem_Y b c) i
   · intro a ha g hg
     by_cases ha1 : a = 1
     · rw [ha1]; simp
     have haB : a ∈ Subgroup.closure ({b, c} : Set G) := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-      exact Subgroup.zpow_mem _ (FS79Hyp1.c_mem_B b c) i
+      exact Subgroup.zpow_mem _ (t_mem_Y b c) i
     obtain ⟨n, hnB, hn⟩ := h.fusion_B haB hg (g := g⁻¹) (by simp)
     have hnb : n * b * n⁻¹ ∈ Subgroup.closure ({b, c} : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp hnB b).mp (FS79Hyp1.b_mem_B b c)
+      (Subgroup.mem_normalizer_iff.mp hnB b).mp (b_mem_B b c)
     have hnN : n ∈ Nor (Subgroup.zpowers b) := h.mem_Nor_of_conj_b hnb
     obtain ⟨k, hk, y, hy, j, hj, rfl⟩ := h.nor_decomp hnN
     have haJ : a ∈ J := by
@@ -298,7 +302,7 @@ theorem Opp_top_le_pPrimeCore : Opp 3 (⊤ : Subgroup G) ≤ CFSG.pPrimeCore 3 G
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hn : (Opp 3 (⊤ : Subgroup G)).Normal := by
     refine ⟨fun x hx g => ?_⟩
-    simpa using L14.Opp_conj_mem (p := 3) (H := (⊤ : Subgroup G)) (Subgroup.mem_top g) hx
+    simpa using FF79.m42_Opp_conj_mem (p := 3) (H := (⊤ : Subgroup G)) (Subgroup.mem_top g) hx
   exact le_sSup ⟨hn, L14.Opp_coprime 3 (⊤ : Subgroup G)⟩
 
 theorem pPrimeCore_le_Opp_top : CFSG.pPrimeCore 3 G ≤ Opp 3 (⊤ : Subgroup G) := by
@@ -314,18 +318,6 @@ theorem pPrimeCore_eq_bot_iff : CFSG.pPrimeCore 3 G = ⊥ ↔ Opp 3 (⊤ : Subgr
   · intro h
     exact le_bot_iff.mp (pPrimeCore_le_Opp_top.trans h.le)
 
-theorem exists_minimal_normal_le {X : Subgroup G} [X.Normal] (hX : X ≠ ⊥) :
-    ∃ M : Subgroup G, M.Normal ∧ M ≠ ⊥ ∧ M ≤ X ∧
-      ∀ Y : Subgroup G, Y.Normal → Y ≤ M → Y = ⊥ ∨ Y = M := by
-  classical
-  obtain ⟨M, ⟨hMn, hM1, hMX⟩, hmin⟩ :=
-    (Set.toFinite {M : Subgroup G | M.Normal ∧ M ≠ ⊥ ∧ M ≤ X}).exists_minimal
-      ⟨X, inferInstance, hX, le_rfl⟩
-  refine ⟨M, hMn, hM1, hMX, fun Y hY hYM => ?_⟩
-  by_cases hY1 : Y = ⊥
-  · exact Or.inl hY1
-  · exact Or.inr (le_antisymm hYM (hmin ⟨hY, hY1, hYM.trans hMX⟩ hYM))
-
 theorem FS79Hyp1.nor_eq_top (hKF1 : FF84KF1) (hKS : FF84KSOut)
     (hK : KCore.KGroupNonab InCatalog G) (hO : CFSG.pPrimeCore 3 G = ⊥)
     (h : FS79Hyp1 b t c J) : Nor (Subgroup.zpowers b) = ⊤ := by
@@ -335,7 +327,7 @@ theorem FS79Hyp1.nor_eq_top (hKF1 : FF84KF1) (hKS : FF84KSOut)
   have hcard1 : Nat.card (Subgroup.zpowers b) = 3 := by rw [Nat.card_zpowers, h.ord_b]
   have hcard2 : Nat.card (Subgroup.zpowers c) = 3 := by rw [Nat.card_zpowers, h.ord_c]
   have hsup : Subgroup.zpowers b ⊔ Subgroup.zpowers c = Subgroup.closure ({b, c} : Set G) :=
-    (closure_pair_eq_sup b c).symm
+    (ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers b c).symm
   have hinf : Subgroup.zpowers b ⊓ Subgroup.zpowers c = ⊥ := by
     rw [eq_bot_iff, ← h.zpowers_inf_J]
     exact inf_le_inf_left _ (Subgroup.zpowers_le.mpr h.c_mem)
@@ -360,7 +352,7 @@ theorem FS79Hyp1.nor_eq_top (hKF1 : FF84KF1) (hKS : FF84KSOut)
     intro h1
     rw [h1] at hcX₂
     exact h.c_ne_one (Subgroup.mem_bot.mp hcX₂)
-  obtain ⟨M, hMn, hM1, hMX, hMmin⟩ := exists_minimal_normal_le hX₂1
+  obtain ⟨M, hMn, hM1, hMX, hMmin⟩ := covbarrank_exists_minimal hX₂1
   have := hMn
   have hMmin' : CFSG.IsMinimalNormal M := ⟨fun Y hY hYM => hMmin Y hY hYM⟩
   have := h.isSolvable_cen_b

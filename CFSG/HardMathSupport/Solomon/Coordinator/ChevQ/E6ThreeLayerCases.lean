@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerAbs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerNC
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerToral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,15 +31,6 @@ variable {K : Type*} [Field K] {G : Type*} [Group G]
     show ρ (a⁻¹ s) = ε⁻¹ (ρ s)
     rw [h]
     simp
-
-theorem zpow_apply_eq_of_apply_eq {σ : MulAut G} {x : G} (h : σ x = x) {ε : MulAut G}
-    (hε : ε ∈ Subgroup.zpowers σ) : ε x = x := by
-  have hσ : σ ∈ MulAction.stabilizer (MulAut G) x := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact h
-  have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (MulAut G) x := Subgroup.zpowers_le.2 hσ
-  have := hle hε
-  rwa [MulAction.mem_stabilizer_iff] at this
 
 theorem pow_apply_of_act {ρ : SpecialLinearGroup (Fin 3) K →* G} {ε : MulAut G}
     {γ : GL (Fin 3) K} (h : ∀ s, ε (ρ s) = ρ (conjSL γ s)) (n : ℕ)
@@ -172,7 +164,7 @@ theorem le_seitzHyperGamma_of_acts (h3 : 3 ∣ Nat.card K - 1) (h4 : Nat.card K 
       intro hmem
       apply ha1
       refine MulEquiv.ext fun s => hρ ?_
-      rw [ha s, zpow_apply_eq_of_apply_eq (hσρ s) hmem]
+      rw [ha s, fixed_of_mem_zpowers_abs (hσρ s) hmem]
       rfl
     show ρ k ∈ seitzHyperGamma 3 E
     exact mem_seitzHyperGamma_of_fixed hE hcard hσ hε hσ1 hεσ (hσρ k) (by rw [← ha k, hak])

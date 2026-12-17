@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SubgroupLists2.OmegaThree
 public import CFSG.RankThree.PartOne.LIT.OrthogonalTransport
 public import CFSG.RankThree.PartOne.LIT.CongruenceSplit
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -56,17 +58,7 @@ theorem coe_adGL (g : SL(2, K)) :
     ((adGL g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       adMat (g 0 0) (g 0 1) (g 1 0) (g 1 1) := rfl
 
-theorem det_sl2 (g : SL(2, K)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-  have := g.2
-  rwa [Matrix.det_fin_two] at this
-
 @[expose] def negOne : SL(2, K) := ⟨-1, by rw [Matrix.det_neg]; simp⟩
-
-theorem sl2_eq_of_entries {g h : SL(2, K)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
-    (h10 : g 1 0 = h 1 0) (h11 : g 1 1 = h 1 1) : g = h := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
 
 theorem ker_adGL_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     ((adGL (K := ZMod p)).ker : Set SL(2, ZMod p)) = {1, negOne} := by
@@ -86,12 +78,12 @@ theorem ker_adGL_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     have e20 := congrFun (congrFun hm 2) 0
     have e22 := congrFun (congrFun hm 2) 2
     simp [adMat] at e00 e02 e20 e22
-    have hdet := det_sl2 g
+    have hdet := entries_det g
     rw [e02, e20] at hdet
     have had : g 0 0 * g 1 1 = 1 := by linear_combination hdet
     rcases e00 with ha | ha <;> rcases e22 with hd | hd
     · left
-      exact sl2_eq_of_entries (by simp [ha]) (by simp [e02]) (by simp [e20]) (by simp [hd])
+      exact ext_entries (by simp [ha]) (by simp [e02]) (by simp [e20]) (by simp [hd])
     · exfalso
       rw [ha, hd] at had
       apply h2
@@ -101,7 +93,7 @@ theorem ker_adGL_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
       apply h2
       linear_combination -had
     · right
-      exact sl2_eq_of_entries (by simp [negOne, ha]) (by simp [negOne, e02])
+      exact ext_entries (by simp [negOne, ha]) (by simp [negOne, e02])
         (by simp [negOne, e20]) (by simp [negOne, hd])
   · rintro (rfl | rfl)
     · exact map_one _
@@ -115,21 +107,7 @@ end Adjoint
 theorem adGL_mem_soGL {p : ℕ} [Fact p.Prime] (g : SL(2, ZMod p)) :
     adGL g ∈ soGL (splitForm p) := by
   rw [mem_soGL, coe_adGL]
-  exact ⟨adMat_orth _ _ _ _ (det_sl2 g), det_adMat _ _ _ _ (det_sl2 g)⟩
-
-theorem commutator_mem_of_index_eq_two' {G : Type*} [Group G] {H : Subgroup G}
-    (hH : H.index = 2) (a b : G) : a * b * a⁻¹ * b⁻¹ ∈ H := by
-  have h := fun x y : G => Subgroup.mul_mem_iff_of_index_two hH (a := x) (b := y)
-  rw [h, h, h, inv_mem_iff, inv_mem_iff]
-  tauto
-
-theorem card_sl2_zmod (p : ℕ) [hp : Fact p.Prime] :
-    Nat.card SL(2, ZMod p) = p * (p ^ 2 - 1) := by
-  have hq : 1 < p := hp.out.one_lt
-  have := Fintype.ofFinite (ZMod p)
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    ZMod.card, show p ^ 2 - p = p * (p - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
+  exact ⟨adMat_orth _ _ _ _ (entries_det g), det_adMat _ _ _ _ (entries_det g)⟩
 
 theorem isPerfect_sl2_zmod {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) :
     Group.IsPerfect SL(2, ZMod p) := by
@@ -207,7 +185,7 @@ theorem omegaGL_splitForm_eq_range {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) :
   apply le_antisymm
   · rw [omegaGL, Subgroup.commutator_le]
     intro g₁ h₁ g₂ h₂
-    have h := commutator_mem_of_index_eq_two' hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
+    have h := commutator_mem_of_index_two hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
     rw [Subgroup.mem_subgroupOf] at h
     rw [commutatorElement_def]
     simpa using h

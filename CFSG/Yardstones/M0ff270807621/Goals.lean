@@ -15,10 +15,6 @@ namespace CFSG.Yardstones.M0ff270807621
 theorem r4SmallLeaves_holds :
     R4SmallLeaves := fun _ hr => CFSG.CGT.PushingUpLit.SolKNA.R4.r4SmallLeaves_cond hr
 
-theorem model1524Twin3Om_holds :
-    CFSG.ClassicalInvolution.Q3.TL4.Model1524Twin3Om :=
-  CFSG.ClassicalInvolution.Q3.TL4.E3S3O.model1524Twin3Om_proved
-
 section Cit3
 
 theorem r4CountPM_holds : R4CountPM :=
@@ -37,10 +33,6 @@ theorem r4TwistAllTwin_holds :
     R4TwistAllTwin :=
   fun hGH => CFSG.CGT.PushingUpLit.SolKNA.R4.r4TwistAllTwin_of_mainInputs hGH
     CFSG.CGT.PushingUpLit.SolKNA.R4.twinMainInputsR_holds
-
-theorem frameAEmptyP_holds :
-    CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.FrameAEmptyP :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.frameAEmptyP_proved
 
 theorem thmCThinE8E64E29_holds : ThmCThinE8E64E29 :=
   CFSG.ClassicalInvolution.Q3.TC.Thin.cLeaf126_proved (CFSG.ClassicalInvolution.Q3.TC.Thin.PackIH 3)
@@ -75,9 +67,9 @@ theorem linkEdgeRigidAll_holds :
 theorem twinConnCoreInputs_holds :
     TwinConnCoreInputs :=
   twinConnCoreInputs_of_yardstones r4CountPM_holds r4EdgeFalse_holds r4CentTwin_holds
-    r4TwistAllTwin_holds r4SmallLeaves_holds frameAEmptyP_holds thmCThinE8E64E29_holds
+    r4TwistAllTwin_holds r4SmallLeaves_holds CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.frameAEmptyP_proved thmCThinE8E64E29_holds
     thmCAE_holds thmD2Leaves_holds twinDiscPerpSPAll_holds twinPerpSEAll_holds
-    model1524Twin3Om_holds linkZ2L2Leaves_holds linkEdgeRigidAll_holds
+    CFSG.ClassicalInvolution.Q3.TL4.E3S3O.model1524Twin3Om_proved linkZ2L2Leaves_holds linkEdgeRigidAll_holds
     CFSG.Milestones.cl_lit_gh74_sectional_two_rank_four_models
 
 end Cit3

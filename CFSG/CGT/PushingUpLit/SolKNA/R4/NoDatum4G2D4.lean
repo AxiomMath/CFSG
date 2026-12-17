@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Small
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5G2D4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem noDatum4_g2Ne3 : ∀ (F : Type) [Group F], SmallG2Ne3 F → NoDatum4 F :
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
     (by decide)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_G2 hp2 hce))
@@ -26,7 +27,7 @@ theorem noDatum4_g2Ne3 : ∀ (F : Type) [Group F], SmallG2Ne3 F → NoDatum4 F :
     Or.inr (Or.inl ⟨rfl, by decide, hadm, K, hKf, hKfin, hK, ⟨eN.trans eF⟩⟩)
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F', _, _, Sh, hcard, -⟩ := GH74.GLS.IVK.GHInv.exists_shape_G2 hp hp2 hmN _ ht
-  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (Q5G2D4.five_le hp hp2 hf h3) le_rfl
+  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (five_le_pow_of_ne_three hp hp2 hf h3) le_rfl
     (hcard.trans (pow_one _).symm)
   exact TightDatum.not_fourGenerated_of_shape_cyclic4 hD hsR hsN hs4 htN ho ho h4 h4 Sh hgen
 
@@ -37,7 +38,7 @@ theorem noDatum4_d4Ne3 : ∀ (F : Type) [Group F], SmallD4Ne3 F → NoDatum4 F :
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
     (by decide)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_trialityD4 hp2 hce))
@@ -47,7 +48,7 @@ theorem noDatum4_d4Ne3 : ∀ (F : Type) [Group F], SmallD4Ne3 F → NoDatum4 F :
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F₁, F₂, _, _, _, _, Sh, hc₁, hc₂, -⟩ :=
     GH74.GLS.IVK.GHInv.exists_shape_D4 hp hp2 hmN _ ht
-  have h5 := Q5G2D4.five_le hp hp2 hf h3
+  have h5 := five_le_pow_of_ne_three hp hp2 hf h3
   obtain ⟨ho₁, h4₁⟩ := odd_four_le_of_card hp hp2 h5 (by norm_num) hc₁
   obtain ⟨ho₂, h4₂⟩ := odd_four_le_of_card hp hp2 h5 le_rfl (hc₂.trans (pow_one _).symm)
   exact TightDatum.not_fourGenerated_of_shape_cyclic4 hD hsR hsN hs4 htN ho₁ ho₂ h4₁ h4₂ Sh hgen

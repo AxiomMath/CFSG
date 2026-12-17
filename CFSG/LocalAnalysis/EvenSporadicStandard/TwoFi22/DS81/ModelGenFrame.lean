@@ -5,6 +5,7 @@ public import Certificates.Certificate25260
 import all CFSG.Sporadic.Fi23.Centralizer
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,7 +33,7 @@ section
 
 theorem ptE_genU (u : Fin 3510) (j : ℕ) (hj : j < 22) (hu : u.val = genU.getD j 0) :
     (ptE u : J) = fjPt ⟨j + 1, by omega⟩ := by
-  have hA : genChecksA CFSG.Sporadic.Fi23.orb = true := Certificates.certificate25260
+  have hA : genChecksA CFSG.Sporadic.Fi23.orb = true := CertificateChecks.Batch25260.genCertA_ok
   unfold genChecksA at hA
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at hA
   have h := hA j hj
@@ -169,8 +170,6 @@ theorem conj_mem_range {c : Cd} (hc : c ∈ Stab) {x : J} (hx : x ∈ fjHom.rang
       exact inv_mem hy
   exact key x (range_le_closure hx)
 
-theorem conj_conj_inv {G : Type*} [Group G] (c h : G) : c⁻¹ * (c * h * c⁻¹) * c = h := by group
-
 theorem mem_normalizer_iff_mem_stab {c : Cd} :
     c ∈ normalizer (E0 : Set Cd) ↔ c ∈ Stab := by
   constructor
@@ -197,7 +196,7 @@ theorem mem_normalizer_iff_mem_stab {c : Cd} :
     · intro hh
       have h1 := conj_mem_range (inv_mem hc) (Subgroup.mem_subgroupOf.1 hh)
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
-      rw [inv_inv, conj_conj_inv] at h1
+      rw [inv_inv, conj_id_one] at h1
       rw [E0, Subgroup.mem_subgroupOf]
       exact h1
 

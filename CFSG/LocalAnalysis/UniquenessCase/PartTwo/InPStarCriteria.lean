@@ -9,6 +9,10 @@ public import CFSG.RankThree.PartTwo.Sec10.Item104
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionCyclic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxDel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -56,7 +60,7 @@ theorem omega1_eq_zpowers_sup_of_hom_cyclic {T O : Subgroup G} {C : Type*} [Grou
       have hvv : (⟨v, hvT⟩ : ↥T) * ⟨v, hvT⟩ = 1 := Subtype.ext (by simpa using hv2)
       have hφa2 : φ ⟨a, haT⟩ * φ ⟨a, haT⟩ = 1 := by rw [← map_mul, haa, map_one]
       have hφv2 : φ ⟨v, hvT⟩ * φ ⟨v, hvT⟩ = 1 := by rw [← map_mul, hvv, map_one]
-      exact (CFSG.SeitzReduction.EPilot.eq_of_sq_eq_one_of_ne_one_of_isCyclic (C' := C)
+      exact (eq_of_sq_eq_one_of_isCyclic (C := C)
         (by rwa [pow_two]) (by rwa [pow_two]) ha1 hv1).symm
     have hYH : Y ≤ zpowers a ⊔ O := key a haT huniq
     have haY : a ∈ Y := Subgroup.subset_closure ⟨haT, by rwa [pow_two]⟩
@@ -173,14 +177,14 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
       rw [← hk]
       refine ⟨S₀.map (MulAut.conj (k : G)).toMonoidHom, ?_, ?_⟩
       · have hkK : (k : G) ∈ K := k.2
-        have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hS₀ (k : G)
-        rwa [CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+        have h := GH74.Generic.isSylowOf_map_conj_aux hS₀ (k : G)
+        rwa [map_conj_eq_of_mem_normalizer'
           (Subgroup.le_normalizer hkK)] at h
       · rw [hsmulK, Subgroup.map_sup,
-          CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+          map_conj_eq_of_mem_normalizer'
             (hKR k.2)]
     · rintro ⟨S, hS, rfl⟩
-      obtain ⟨k, hkK, hk⟩ := uc22p22f_exists_conj_sylow hS hS₀
+      obtain ⟨k, hkK, hk⟩ := RankThreeUC.S15.normalizer_inf_le_of_sylow_aux2 hS hS₀
       rw [MulAction.mem_orbit_iff]
       refine ⟨⟨k⁻¹, K.inv_mem hkK⟩, ?_⟩
       have hS_eq : S₀.map (MulAut.conj (k : G)⁻¹).toMonoidHom = S := by
@@ -193,7 +197,7 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
           group
         rw [hcomp, Subgroup.map_id]
       rw [hsmulK, Subgroup.map_sup, hS_eq,
-        CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+        map_conj_eq_of_mem_normalizer'
           (hKR (K.inv_mem hkK))]
   have hRstab : R.subgroupOf K ≤ MulAction.stabilizer ↥K P₀ := by
     intro r hr
@@ -221,7 +225,7 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hcomm_mem s hs))
         (Subgroup.mem_sup_left hs)
     have hRfix : R.map (MulAut.conj (r : G)).toMonoidHom = R :=
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+      map_conj_eq_of_mem_normalizer'
         (Subgroup.le_normalizer hrR)
     have hle_map : (S₀ ⊔ R).map (MulAut.conj (r : G)).toMonoidHom ≤ S₀ ⊔ R := by
       rw [Subgroup.map_sup, hRfix]
@@ -249,11 +253,11 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
     rw [hΩmem] at hP ⊢
     obtain ⟨S, hS, rfl⟩ := hP
     refine ⟨S.map (MulAut.conj (x : G)).toMonoidHom, ?_, ?_⟩
-    · have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hS (x : G)
-      rwa [CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+    · have h := GH74.Generic.isSylowOf_map_conj_aux hS (x : G)
+      rwa [map_conj_eq_of_mem_normalizer'
         (hAKN x.2)] at h
     · rw [hsmulAR, Subgroup.map_sup,
-        CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+        map_conj_eq_of_mem_normalizer'
           (hARN x.2)]
   let : MulAction ↥(A ⊔ R) Ω :=
     { smul := fun x P => ⟨x • (P : Subgroup G), hΩinv x P.2⟩
@@ -264,12 +268,12 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
   obtain ⟨k, hk⟩ := MulAction.mem_orbit_iff.mp P.2
   let S : Subgroup G := S₀.map (MulAut.conj (k : G)).toMonoidHom
   have hS : CFSG.ABGLocalTools.IsSylowOf p S K := by
-    have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hS₀ (k : G)
-    rwa [CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+    have h := GH74.Generic.isSylowOf_map_conj_aux hS₀ (k : G)
+    rwa [map_conj_eq_of_mem_normalizer'
       (Subgroup.le_normalizer k.2)] at h
   have hPval : (P : Subgroup G) = S ⊔ R := by
     rw [← hk, hsmulK, Subgroup.map_sup,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hKR k.2)]
+      map_conj_eq_of_mem_normalizer' (hKR k.2)]
   refine ⟨S, hS, ?_⟩
   intro a ha
   let aa : ↥(A ⊔ R) := ⟨a, Subgroup.mem_sup_left ha⟩
@@ -280,7 +284,7 @@ theorem exists_isSylowOf_le_normalizer_sup_of_odd {p : ℕ} (hp : p.Prime) (_hp2
     rw [h] at hfix
     simpa using hfix
   rw [← hPval]
-  exact CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq hmap
+  exact mem_normalizer_of_map_conj_eq' hmap
 
 theorem le_normalizer_sup_of_characteristic {p : ℕ} [Fact p.Prime] {A S R X : Subgroup G}
     (hS : CFSG.ABGLocalTools.IsSylowOf p S (S ⊔ R)) (hSR : S ≤ normalizer (R : Set G))
@@ -289,17 +293,17 @@ theorem le_normalizer_sup_of_characteristic {p : ℕ} [Fact p.Prime] {A S R X : 
     A ≤ normalizer ((X ⊔ R : Subgroup G) : Set G) := by
   intro a ha
   have hK : (S ⊔ R).map (MulAut.conj a).toMonoidHom = S ⊔ R :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hA ha)
+    map_conj_eq_of_mem_normalizer' (hA ha)
   have hSa : CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj a).toMonoidHom) (S ⊔ R) := by
-    have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hS a
+    have h := GH74.Generic.isSylowOf_map_conj_aux hS a
     rwa [hK] at h
-  obtain ⟨g, hg, hgS⟩ := uc22p22f_exists_conj_sylow hS hSa
+  obtain ⟨g, hg, hgS⟩ := RankThreeUC.S15.normalizer_inf_le_of_sylow_aux2 hS hSa
   have hset : ((S ⊔ R : Subgroup G) : Set G) = (R : Set G) * (S : Set G) := by
     rw [sup_comm]; exact Subgroup.coe_mul_of_right_le_normalizer_left R S hSR
   have hg' : g ∈ (R : Set G) * (S : Set G) := by rw [← hset]; exact hg
   obtain ⟨r, hr, s, hs, rfl⟩ := Set.mem_mul.mp hg'
   have hsS : S.map (MulAut.conj s).toMonoidHom = S :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       (Subgroup.le_normalizer hs)
   have hrS : S.map (MulAut.conj (r⁻¹ * a)).toMonoidHom = S := by
     have h1 : S.map (MulAut.conj (r⁻¹ * a)).toMonoidHom =
@@ -325,18 +329,18 @@ theorem le_normalizer_sup_of_characteristic {p : ℕ} [Fact p.Prime] {A S R X : 
       group
     rw [h3, Subgroup.map_id]
   have hNS : r⁻¹ * a ∈ normalizer (S : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq hrS
+    mem_normalizer_of_map_conj_eq' hrS
   have hNX : r⁻¹ * a ∈ normalizer (X : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := S) (X.subgroupOf S) hNS
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := S) (X.subgroupOf S) hNS
     rwa [Subgroup.map_subgroupOf_eq_of_le hXS] at h
   have hNR : r⁻¹ * a ∈ normalizer (R : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer hr)) (hAR ha)
   have hNXR : r⁻¹ * a ∈ normalizer ((X ⊔ R : Subgroup G) : Set G) := by
-    apply CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [Subgroup.map_sup,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer hNX,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer hNR]
+      map_conj_eq_of_mem_normalizer' hNX,
+      map_conj_eq_of_mem_normalizer' hNR]
   have hrXR : r ∈ normalizer ((X ⊔ R : Subgroup G) : Set G) :=
     Subgroup.le_normalizer (Subgroup.mem_sup_right hr)
   have ha' : a = r * (r⁻¹ * a) := by group
@@ -384,7 +388,7 @@ theorem not_isCyclic_of_isSylowOf_of_le_map {H : Type*} [Group H] {N K S : Subgr
       rfl
   have hSbar_sylow : CFSG.ABGLocalTools.IsSylowOf p Sbar Kbar := by
     rw [← hSbar_eq, ← hKbar_eq]
-    exact CFSG.QuasithinUnique.Setup.Lift.isSylowOf_map hStop fK
+    exact Quasithin.H13.NQBlock.isSylowOf_map' hStop fK
   have hSbar_cyc : IsCyclic ↥Sbar := by
     have hS'cyc : IsCyclic ↥(S.subgroupOf K) := by
       have : IsCyclic ↥S := hScyc
@@ -458,7 +462,7 @@ theorem inf_sup_eq_sup_inf_of_isSylowOf {p : ℕ} [Fact p.Prime] {M T A B : Subg
       have hsimp : x⁻¹ * (x * y * x⁻¹) * (x⁻¹)⁻¹ = y := by group
       rwa [hsimp] at hy''
   have hprodP : Nat.card ↥(PA ⊔ PB) * Nat.card ↥(PA ⊓ PB) = Nat.card ↥PA * Nat.card ↥PB := by
-    have h := CFSG.ABGTheoremB.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := PB) (B := PA) hPAnorm
     simpa [sup_comm, inf_comm, mul_comm] using h
   have hinf : PA ⊓ PB = T ⊓ (A ⊓ B) := by
@@ -475,12 +479,12 @@ theorem inf_sup_eq_sup_inf_of_isSylowOf {p : ℕ} [Fact p.Prime] {M T A B : Subg
     rw [hcard_inf, hPA.card_eq, hPB.card_eq] at h
     simpa [mul_comm] using h
   have hABprod : Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B :=
-    CFSG.ABGTheoremB.card_sup_mul_card_inf_of_le_normalizer (A := A) (B := B)
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := B)
       (hBM.trans hMA)
   have hfac := congrArg (fun n => n.factorization p) hABprod
   rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
     Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')] at hfac
-  simp only [Finsupp.add_apply] at hfac
+  simp only [add_apply] at hfac
   have hmain : Nat.card ↥(PA ⊔ PB) * p ^ (Nat.card ↥(A ⊓ B)).factorization p =
       p ^ (Nat.card ↥(A ⊔ B)).factorization p * p ^ (Nat.card ↥(A ⊓ B)).factorization p := by
     calc

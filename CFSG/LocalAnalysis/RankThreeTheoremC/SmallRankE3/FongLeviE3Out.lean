@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviU4Sub
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -68,7 +69,7 @@ theorem l3_e3_full {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : 
       have h2 := Subgroup.mem_center_iff.mp hx (e0.symm y)
       have h3 := congrArg e0 h2
       simpa using h3
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at h1
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at h1
     rw [Subgroup.mem_bot]
     exact e0.injective (by simpa using h1)
   have hmodel : CFSG.Blueprint.LieModel ↥K .PSL 3 2 q.exponent := by

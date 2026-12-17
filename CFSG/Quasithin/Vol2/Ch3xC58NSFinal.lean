@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch3xC58NSLocal
 public import CFSG.Quasithin.Vol2.Ch3xC58NSBlocks
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGlobal
 public import CFSG.Quasithin.Vol2.Ch3xC58
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -40,26 +48,26 @@ theorem comm_J_γ (h126 : TheoremC126) (hSQ : IsSQTKTC H) {M : Subgroup G}
   rcases h126 G C₁ C₂ hC (K₁ ⊔ T₁) T₁ (C1GN.IsSQTKTC.mono hXH hSQ) hminX.isSylow hs.charTwo_γ
       (minParabolic_iff.mp hminX).1 with h1 | h2 | ⟨r, K, -, hK, -, hres, -, -⟩
   · exfalso
-    have hC₁T : C₁ T₁ ≤ T₁ := h1Z.trans (C1GN.omegaOneCenterOf_le_self T₁)
+    have hC₁T : C₁ T₁ ≤ T₁ := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T₁)
     refine hs.no_common_normal hC₁T h1ne
-      (normalizer_le_normalizer_of_characteristic hC₁T h1char) ?_
+      (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char) ?_
     have hXC : K₁ ⊔ T₁ ≤ centralizer (C₁ T₁ : Set G) :=
       Subgroup.le_centralizer_iff.mpr (h1.trans inf_le_right)
     exact (hKX.trans hXC).trans (Subgroup.centralizer_le_normalizer _)
   · exfalso
     have hC₂T : C₂ T₁ ≤ T₁ := h2B.trans (C1GN.baum_le T₁)
     exact hs.no_common_normal hC₂T h2ne
-      (normalizer_le_normalizer_of_characteristic hC₂T
+      (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T
         (C1GN.characteristic_subgroupOf_trans (C1GN.baum_le T₁) h2B
           (C1GN.characteristic_baum T₁) h2char)) (hKX.trans h2)
   · have hres' : twoResidual (K₁ ⊔ T₁) = K₁ := by
-      rw [F6.twoResidual_eq_oTwoUpper]
-      refine le_antisymm (oTwoUpper_le_of_le_sup le_rfl hT₁2 hT₁N) ?_
+      rw [H13.twoResidual_eq_oTwoUpper_bridge]
+      refine le_antisymm (SBd2.oTwoUpper_le_of_le_sup_two le_rfl hT₁2 hT₁N) ?_
       calc K₁ = oTwoUpper K₁ := C1Pack.isShort2_eq_oTwoUpper hs.cfg.short
         _ ≤ oTwoUpper (K₁ ⊔ T₁) := oTwoUpper_mono hKX
     have hJN : thompsonJ T₁ ≤ normalizer (K₁ : Set G) :=
       (GammaExtra.thompsonJ_le_self T₁).trans hT₁N
-    refine le_antisymm (C1GN.commutator_le_of_le_normalizer hJN) ?_
+    refine le_antisymm (commutator_le_left_of_le_normalizer hJN) ?_
     have hKi : ∀ i, K i ≤ K₁ := fun i => by rw [← hres', hres]; exact le_iSup K i
     calc K₁ = ⨆ i, K i := hres'.symm.trans hres
       _ ≤ ⁅K₁, thompsonJ T₁⁆ := iSup_le fun i =>
@@ -84,7 +92,7 @@ theorem facts_γ (h126 : TheoremC126) (hSQ : IsSQTKTC H) {M : Subgroup G}
   have hSN : S ≤ normalizer (K₁ : Set G) := inf_le_left.trans hT₁N
   have hNS : normalizer (T₁ : Set G) ≤ normalizer (S : Set G) := normalizer_le_normalizer_baum T₁
   have hxS : x ∈ normalizer (S : Set G) := hNS hs.xN
-  have hUK : blockU K₁ ≤ K₁ := blockU_le hs.cfg.short
+  have hUK : blockU K₁ ≤ K₁ := s151v_blockU_le_L hs.cfg.short
   rcases hs.cfg.typ with ⟨n, hn, hlin⟩ | h5
   · obtain ⟨hsyl, hc542⟩ := lin2_single hs.cfg.short hn hlin hT₁2 hT₁N hs.syl₁ hJγ
     have hUS := (rank1_of_lin2 hs.cfg.short hn hlin hS2 hSN hsyl hc542).2.2.1
@@ -118,7 +126,7 @@ theorem facts_γ (h126 : TheoremC126) (hSQ : IsSQTKTC H) {M : Subgroup G}
     · rw [hQD] at hv
       have hcomm : ∀ a ∈ blockU K₁, ∀ b ∈ S ⊓ centralizer (K₁ : Set G), a * b = b * a :=
         fun a ha b hb => mem_centralizer_iff.mp (Subgroup.mem_inf.mp hb).2 a (hUK ha)
-      obtain ⟨u, hu, d, hd, rfl⟩ := mem_sup_of_commute hcomm hv
+      obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
       exact ⟨u, hu, d, hd.2, rfl⟩
     ·
       set U₁ := blockU K₁ with hU₁
@@ -150,7 +158,7 @@ theorem facts_γ (h126 : TheoremC126) (hSQ : IsSQTKTC H) {M : Subgroup G}
         calc u * v = (u * v * u⁻¹ * v⁻¹) * (v * u) := by group
           _ = v * u := by rw [h1, one_mul]
       obtain ⟨e, heE, he1, hec⟩ := DoubleA3.exists_central_of_normal hEne
-        (inf_le_left.trans hUT₁) (fun g hg => mem_normalizer_inf (hT₁U hg) (hT₁Ux hg)) hT₁2
+        (inf_le_left.trans hUT₁) (fun g hg => mem_normalizer_inf_of_mem (hT₁U hg) (hT₁Ux hg)) hT₁2
       refine ⟨e, heE.1, heE.2, fun h => he1 ?_, hec⟩
       rw [AppC.blockZ_eq_bot_of_alt5 hs.cfg.short h5] at h
       exact h
@@ -173,22 +181,22 @@ theorem theorem311Nonsolvable_of (h126 : TheoremC126) (hMPB : MinParabolicBlockS
   set K := oTwoUpper H with hK
   have hKH : K ≤ H := oTwoUpper_le H
   have hKT : K ⊔ T = H := by
-    rw [sup_comm, hK, ← F6.twoResidual_eq_oTwoUpper]; exact sup_twoResidual_eq hTsylH
+    rw [sup_comm, hK, ← H13.twoResidual_eq_oTwoUpper_bridge]; exact sup_twoResidual_eq hTsylH
   have hHKR : H ≤ normalizer ((K ⊔ R : Subgroup G) : Set G) := by
     calc H = K ⊔ T := hKT.symm
       _ ≤ _ := sup_le (le_sup_left.trans Subgroup.le_normalizer)
-        (fun t ht => C1.mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
+        (fun t ht => mem_normalizer_sup' (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
   by_cases hTn : H ≤ normalizer (T : Set G)
   ·
     have hle : T ⊓ (K ⊔ R) ≤ R := by
       refine IsSylowIn.le_of_normal (p := 2) hRsyl inf_le_right ?_ (hT2.to_le inf_le_left)
       refine (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun y hy => ?_
-      exact C5.mem_normalizer_inf (hTn ((sup_le hKH (hRT.trans hTH)) hy))
+      exact mem_normalizer_inf_of_mem (hTn ((sup_le hKH (hRT.trans hTH)) hy))
         (Subgroup.le_normalizer hy)
     have hReq : R = T ⊓ (K ⊔ R) := le_antisymm (le_inf hRT le_sup_right) hle
     refine hNC R le_rfl hR1 ?_ hM₀R
     rw [hReq]
-    exact fun h hh => C5.mem_normalizer_inf (hTn hh) (hHKR hh)
+    exact fun h hh => mem_normalizer_inf_of_mem (hTn hh) (hHKR hh)
   have hmin : MinParabolic H T N := ⟨hTsylH, hTn, hN⟩
   have hchar : CharTwo H := charTwo_of_inH hqtke.2.1 (hT2.toSylow hT.2) hH
   have hSQ : IsSQTKTC H :=
@@ -200,7 +208,7 @@ theorem theorem311Nonsolvable_of (h126 : TheoremC126) (hMPB : MinParabolicBlockS
     ⟨hM₀.1, hT2, fun h => hT.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hM₀.1))⟩
   obtain ⟨hns, x, -, hxN, hxU⟩ :=
     hcfg.exists_good_elt hNC hTsylM₀ hM₀R hRT hTH hRsyl hKT.ge
-  obtain ⟨t, htT, htK⟩ := IsConcreteLE.not_le_iff_exists.mp hns
+  obtain ⟨t, htT, htK⟩ := not_le_iff_exists_mem_notMem.mp hns
   have hs : GammaSetupNS H T R K₁ t x :=
     ⟨hcfg, hchar, hT, hqtke.2.1, hRT, hTH, htT, htK, hxN, hxU⟩
   obtain ⟨hUB, hQD, hodd, hWe⟩ := hs.facts_γ h126 hSQ hmin

@@ -13,10 +13,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4Statement
@@ -25,7 +23,6 @@ public import CFSG.Quasithin.Background.F9Basic
 public import CFSG.Quasithin.Background.G2A5Setting
 public import CFSG.Quasithin.H13.Sp62D3
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SBinary
@@ -33,6 +30,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -111,8 +110,6 @@ private theorem mem_A_of_involution_of_isD (h : F.IsD D dD) :
       z⁻¹ * (dD.uv⁻¹ * z * dD.uv) ∈ F.A → z⁻¹ * (dD.t⁻¹ * z * dD.t) ∈ F.A → z ∈ F.A :=
   fun _ hzS hz2 hzA huv ht =>
     F.mem_A_of_involution hzS hz2 hzA (by rwa [← h.uv_eq]) (by rwa [← h.t_eq])
-
-private theorem u_mem_S' (h : F.IsD D dD) : dD.u ∈ (F.S : Subgroup G) := h.u_eq ▸ F.u_mem_S
 
 omit [Finite G] in
 private theorem pow_two_pow_eq_one_of_addEquiv {B : Subgroup G} {k n : ℕ} (hkn : k + 2 ≤ n)

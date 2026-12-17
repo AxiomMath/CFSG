@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU4ThreeData
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SurvU4Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SurvU4Comm
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem cell87Surv_FU4 (hCore : U4SurvCore) : Cell87Surv FU4 := by
   have hzb2 := hd.z2
   set zb : Sec H₀ H₁ := zSec z H₀ hz H₁ with hzb
   set K : Subgroup (Sec H₀ H₁) := layer (Sec H₀ H₁) with hK
-  have hKn : K.Normal := layer_normal
+  have hKn : K.Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   let α : MulAut ↥K := layerAut zb
   have hα2 : α * α = 1 := by
     refine MulEquiv.ext fun s => ?_

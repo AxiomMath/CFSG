@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512NSp
 public import CFSG.Quasithin.MS93.S5B58Sp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +40,7 @@ theorem commutator_le_pCoreOf_of_le_normalizer (h : PUHyp M T L) (hd : S5.IsSp4D
   have heM := hE₀M he
   have hxn : a ⟨x, hxM⟩ ∈ Subgroup.normalizer
       (((E₀.subgroupOf M).map a : Subgroup _) : Set (MSP.Sp4 F)) := by
-    refine mem_normalizer_of_map_conj_le (key x hx hxM) ?_
+    refine Ch1Sec3.mem_normalizer_of_map_conj_le (key x hx hxM) ?_
     have := key x⁻¹ (inv_mem hx) (inv_mem hxM)
     rwa [show (⟨x⁻¹, inv_mem hxM⟩ : ↥M) = (⟨x, hxM⟩ : ↥M)⁻¹ from rfl, map_inv] at this
   obtain ⟨n, hn⟩ := hP₀2 ⟨x, hx⟩
@@ -63,16 +65,6 @@ theorem commutator_le_pCoreOf_of_le_normalizer (h : PUHyp M T L) (hd : S5.IsSp4D
     exact hcomm.symm
   obtain ⟨m, hm⟩ := hE₀2 ⟨_, hcE⟩
   exact S5B.mem_pCoreOf_of_ker h hd ha1 ⟨m, by simpa using congrArg Subtype.val hm⟩
-
-omit [Finite G] in
-theorem ofA_mem_imM_iff (hTM : T ≤ M) {K : Subgroup G} (m : ↥M) :
-    (puAmalgam hTM).ofA m ∈ imM hTM K ↔ (m : G) ∈ K := by
-  constructor
-  · rintro ⟨m', hm', he⟩
-    rw [(puAmalgam hTM).ofA_injective he] at hm'
-    exact Subgroup.mem_subgroupOf.1 hm'
-  · intro hm
-    exact ⟨m, Subgroup.mem_subgroupOf.2 hm, rfl⟩
 
 omit [Finite G] in
 theorem le_normalizer_of_imM (hTM : T ≤ M) {E₀ P₀ : Subgroup G} (hE₀M : E₀ ≤ M) (hP₀M : P₀ ≤ M)
@@ -101,7 +93,7 @@ theorem commutator_le_qv_of_le_normalizer (h : PUHyp M T L) (hd : S5.IsSp4Data M
     (hP : P ≤ stab _ δ) (hP2 : IsPGroup 2 P)
     (hPE : P ≤ Subgroup.normalizer (E : Set (puAmalgam h.le).Universal)) :
     ⁅E, P⁆ ≤ Qv _ δ := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨P₀, hP₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hP
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
@@ -115,10 +107,10 @@ theorem commutator_le_qv_of_le_normalizer (h : PUHyp M T L) (hd : S5.IsSp4Data M
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
   have hPE₀ : P₀ ≤ Subgroup.normalizer (E₀ : Set G) := by
     refine le_normalizer_of_imM h.le hE₀M hP₀M ?_
-    rw [le_normalizer_map_conj_iff, map_conj_inv_map_conj] at hPE
+    rw [le_normalizer_map_conj_iff, conj_conj_inv] at hPE
     exact hPE
   have key := commutator_le_pCoreOf_of_le_normalizer h hd hE₀M hE₀2 hE₀O hrel hP₀M hP₀2 hPE₀
-  rw [← Subgroup.map_commutator, ← imM_commutator h.le hE₀M hP₀M, qv_smul, S5B.qv_baseA_eq h,
+  rw [← Subgroup.map_commutator, ← imM_commutator h.le hE₀M hP₀M, qv_smul, S5.qv_baseA_eq h,
     map_conj_le_map_conj_iff]
   exact imM_mono h.le key
 

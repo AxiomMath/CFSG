@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KFR4.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,20 +12,6 @@ open QuadraticMap CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.OrthogonalI
 namespace Wey
 
 variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
-
-theorem N_sigma (D : EvenNormPlane K E) (z : E) : D.N (D.σ z) = D.N z := by
-  apply (algebraMap K E).injective
-  rw [D.algebraMap_N, D.algebraMap_N, D.sigma_sigma, mul_comm]
-
-theorem conjCoord_mem_O (D : EvenNormPlane K E) (k : Fin 3) :
-    conjCoord D k ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs D) := by
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  intro v
-  rw [Qs_apply, Qs_apply, conjCoord_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  show D.N (if j = k then D.σ (v.1 j) else v.1 j) = D.N (v.1 j)
-  split_ifs <;> simp [N_sigma]
 
 theorem swapH_mem_O (D : EvenNormPlane K E) :
     swapH K E ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs D) := by
@@ -161,8 +148,8 @@ theorem mem_Om_iff (D : EvenNormPlane K E) (g : Vs K E ≃ₗ[K] Vs K E) :
 theorem weyl_short_mem (D : EvenNormPlane K E) (k : Fin 3) :
     conjCoord D k * swapH K E ∈ Om D := by
   rw [mem_Om_iff]
-  refine ⟨mul_mem (conjCoord_mem_O D k) (swapH_mem_O D), ?_⟩
-  rw [natCast_finrank_commSpace_mul (Qs_nondegenerate D) (conjCoord_mem_O D k) (swapH_mem_O D),
+  refine ⟨mul_mem (Blk.conjCoord_mem_O D k) (swapH_mem_O D), ?_⟩
+  rw [natCast_finrank_commSpace_mul (Qs_nondegenerate D) (Blk.conjCoord_mem_O D k) (swapH_mem_O D),
     finrank_commSpace_conjCoord, finrank_commSpace_swapH]
   decide
 
@@ -176,11 +163,11 @@ theorem weyl_m_mem (D : EvenNormPlane K E) {i j : Fin 3} (hij : i ≠ j) :
 theorem weyl_p_mem (D : EvenNormPlane K E) {i j : Fin 3} (hij : i ≠ j) :
     swapCoord K E i j * conjCoord D i * conjCoord D j ∈ Om D := by
   rw [mem_Om_iff]
-  have h1 := mul_mem (swapCoord_mem_O D i j) (conjCoord_mem_O D i)
-  refine ⟨mul_mem h1 (conjCoord_mem_O D j), ?_⟩
-  rw [natCast_finrank_commSpace_mul (Qs_nondegenerate D) h1 (conjCoord_mem_O D j),
+  have h1 := mul_mem (swapCoord_mem_O D i j) (Blk.conjCoord_mem_O D i)
+  refine ⟨mul_mem h1 (Blk.conjCoord_mem_O D j), ?_⟩
+  rw [natCast_finrank_commSpace_mul (Qs_nondegenerate D) h1 (Blk.conjCoord_mem_O D j),
     natCast_finrank_commSpace_mul (Qs_nondegenerate D) (swapCoord_mem_O D i j)
-      (conjCoord_mem_O D i), finrank_commSpace_swapCoord D hij, finrank_commSpace_conjCoord,
+      (Blk.conjCoord_mem_O D i), finrank_commSpace_swapCoord D hij, finrank_commSpace_conjCoord,
     finrank_commSpace_conjCoord]
   decide
 
@@ -199,20 +186,16 @@ theorem swapCoord_conj_tor (i j : Fin 3) (a : Fin 3 → ZMod p) :
   rw [mul_inv_eq_iff_eq_mul]
   exact LinearEquiv.ext fun _ => rfl
 
-theorem conj_mul {G : Type*} [Group G] (x y t : G) :
-    x * y * t * (x * y)⁻¹ = x * (y * t * y⁻¹) * x⁻¹ := by
-  group
-
 theorem conj_short (k : Fin 3) (a : Fin 3 → ZMod p) :
     conjCoord S.D k * swapH K E * tor S a * (conjCoord S.D k * swapH K E)⁻¹ =
       tor S (flipVec k a) := by
-  rw [conj_mul, swapH_mul_tor, mul_inv_cancel_right, conj_tor]
+  rw [conj_frob_eq, swapH_mul_tor, mul_inv_cancel_right, conj_tor]
 
 theorem conj_pair (i j : Fin 3) (a : Fin 3 → ZMod p) :
     swapCoord K E i j * conjCoord S.D i * conjCoord S.D j * tor S a *
         (swapCoord K E i j * conjCoord S.D i * conjCoord S.D j)⁻¹ =
       tor S (fun m => flipVec i (flipVec j a) (Equiv.swap i j m)) := by
-  rw [conj_mul, conj_tor, conj_mul, conj_tor, swapCoord_conj_tor]
+  rw [conj_frob_eq, conj_tor, conj_frob_eq, conj_tor, swapCoord_conj_tor]
 
 end Torus
 
@@ -300,6 +283,6 @@ theorem exists_weyl (σ : Root) :
 set_option linter.unusedSectionVars false in
 theorem conjCoord_mem_orthogonalGroup (k : Fin 3) :
     conjCoord S.D k ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs S.D) :=
-  Wey.conjCoord_mem_O S.D k
+  Blk.conjCoord_mem_O S.D k
 
 end CFSG.RankThree.PartOne.KFR4

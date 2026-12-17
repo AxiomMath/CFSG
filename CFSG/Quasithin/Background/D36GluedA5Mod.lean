@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,24 +57,13 @@ theorem card_le_sq_fixSub [Finite M] (hM : ∀ x : M, x ^ 2 = 1) {φ : MulAut M}
   rw [← card_fixSub_mul_card_range φ]
   exact Nat.mul_le_mul_left _ (Subgroup.card_le_of_le (range_commHom_le_fixSub hM hφ))
 
-theorem pow_mem_of_invariant {φ : MulAut M} {S : Subgroup M} (hS : ∀ x ∈ S, φ x ∈ S) (n : ℕ) :
-    ∀ x ∈ S, (φ ^ n) x ∈ S := by
-  induction n with
-  | zero => intro x hx; simpa using hx
-  | succ n ih =>
-    intro x hx
-    have : (φ ^ (n + 1)) x = (φ ^ n) (φ x) := by
-      rw [pow_succ, MulAut.mul_apply]
-    rw [this]
-    exact ih _ (hS x hx)
-
 theorem card_fixedPoints_modEq' {α : Type} [Finite α] (p : ℕ) [Fact p.Prime]
     (σ : Equiv.Perm α) (hσ : σ ^ p = 1) :
     Nat.card α ≡ Nat.card {x // σ x = x} [MOD p] := by
   classical
   have := Fintype.ofFinite α
-  have h := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := σ) (by rwa [pow_one])
-  have e : (σ.supportᶜ : Finset α).card = Nat.card {x // σ x = x} := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := σ) (by rwa [pow_one])
+  have e : (σ.supportFinsetᶜ : Finset α).card = Nat.card {x // σ x = x} := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x
@@ -91,7 +81,7 @@ theorem card_fix_modEq [Finite M] (p : ℕ) [hp : Fact p.Prime] (φ : MulAut M) 
   have hinv : ∀ x ∈ S, φ⁻¹ x ∈ S := by
     intro x hx
     rw [hinvφ]
-    exact pow_mem_of_invariant hS _ x hx
+    exact pow_stable hS _ x hx
   let σ : Equiv.Perm S :=
     { toFun := fun x => ⟨φ x, hS x x.2⟩
       invFun := fun x => ⟨φ⁻¹ x, hinv x x.2⟩
@@ -273,7 +263,7 @@ theorem card_range_commHom_le_two [Finite G] {M : Type} [CommGroup M] (π : G �
 theorem card_le_mul_of_map_le [Finite G] {M : Type} [CommGroup M] [Finite M] (π : G →* M)
     (K : Subgroup G)
     (C : Subgroup M) (hKC : K.map π ≤ C) : Nat.card K ≤ Nat.card C * Nat.card π.ker := by
-  have h1 := B1More.card_map_mul_card_inf_ker K π
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom K π
   have h2 : Nat.card (K.map π) ≤ Nat.card C := Subgroup.card_le_of_le hKC
   have h3 : Nat.card ↥(K ⊓ π.ker) ≤ Nat.card π.ker := Subgroup.card_le_of_le
     (by intro x hx; exact hx.2)

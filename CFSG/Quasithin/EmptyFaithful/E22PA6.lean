@@ -85,7 +85,7 @@ theorem nParam_le_one_of_alt6 {G : Type} [Group G] [Finite G]
       exact hinj (by rw [map_mul, map_mul]; exact this)
     rw [hCG, Subgroup.mem_bot] at hg
     rw [hg, Subgroup.mem_bot, map_one]
-  · rw [E1.pCoreOf_top_eq]
+  · rw [B6.pCoreOf_top]
     have := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (QuotientGroup.quotientBot (G := G)).symm
     rw [hO2G, Subgroup.map_bot] at this
     exact this.symm

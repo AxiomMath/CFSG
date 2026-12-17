@@ -28,32 +28,6 @@ section Even
 
 variable {K : Type} [Field K]
 
-theorem uSL_mul_uSL (a b : K) : (uSL a : SL2 K) * uSL b = uSL (a + b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
-theorem uSL_zero : (uSL (0 : K) : SL2 K) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-
-theorem HSL_mul_uSL (t : Kˣ) (s : K) :
-    (HSL t : SL2 K) * uSL s = uSL ((t : K) ^ 2 * s) * HSL t := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  have h0 : (t : K) ≠ 0 := t.ne_zero
-  field_simp
-
-theorem HSL_pow_three {t : Kˣ} (ht : t ^ 3 = 1) : (HSL t : SL2 K) ^ 3 = 1 := by
-  rw [pow_succ, pow_two]
-  have h : (t : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ht, Units.val_one]
-  have h' : ((t⁻¹ : Kˣ) : K) = (t : K) ^ 2 := by
-    have : (t⁻¹ : Kˣ) = t ^ 2 := by
-      rw [inv_eq_iff_mul_eq_one, ← pow_succ', ht]
-    rw [this, Units.val_pow_eq_pow_val]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two, h'] <;>
-    first | linear_combination h | linear_combination ((t : K) ^ 3 + 1) * h
-
 end Even
 
 theorem threeTwoWitness_of_injective_sl2_even {K : Type} [Field K] [Finite K] {f : ℕ}
@@ -87,16 +61,16 @@ theorem threeTwoWitness_of_injective_sl2_even {K : Type} [Field K] [Finite K] {f
     have h : ((g : K) - 1) * ((g : K) ^ 2 + (g : K) + 1) = 0 := by linear_combination hz3
     exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hz1)
   have hq : (g : K) ^ 2 = 1 + g := by linear_combination hz - ((g : K) + 1) * h2
-  have hu1 : (uSL 1 : SL2 K) * uSL 1 = 1 := by rw [uSL_mul_uSL, h2, uSL_zero]
+  have hu1 : (uSL 1 : SL2 K) * uSL 1 = 1 := by rw [ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, h2, ClassicalInvolution.G2D4Models.uSL_zero_tt]
   have h2' : ∀ x : K, x + x = 0 := fun x => by linear_combination x * h2
-  have hu2 : (uSL (g : K) : SL2 K) * uSL (g : K) = 1 := by rw [uSL_mul_uSL, h2', uSL_zero]
+  have hu2 : (uSL (g : K) : SL2 K) * uSL (g : K) = 1 := by rw [ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, h2', ClassicalInvolution.G2D4Models.uSL_zero_tt]
   have hu12 : (uSL 1 : SL2 K) * uSL (g : K) = uSL (g : K) * uSL 1 := by
-    rw [uSL_mul_uSL, uSL_mul_uSL, add_comm]
+    rw [ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, add_comm]
   have hginv : ((g ^ 2)⁻¹ : Kˣ) = g := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ, hg3]
   have hconj : ∀ s : K, (HSL (g ^ 2) : SL2 K) * uSL s * (HSL (g ^ 2))⁻¹ = uSL ((g : K) * s) := by
     intro s
-    rw [mul_inv_eq_iff_eq_mul, HSL_mul_uSL]
+    rw [mul_inv_eq_iff_eq_mul, ComponentClassification.RankTwoExceptional.HSL_mul_uSL]
     congr 2
     rw [Units.val_pow_eq_pow_val]
     linear_combination (g : K) * s * hz3
@@ -121,7 +95,7 @@ theorem threeTwoWitness_of_injective_sl2_even {K : Type} [Field K] [Finite K] {f
   · exact orderOf_eq_prime (by rw [← map_pow, hc3, map_one]) fun h =>
       hcne (hφ (h.trans (map_one φ).symm))
   · rw [← map_inv, ← map_mul, ← map_mul, hconj, mul_one]
-  · rw [← map_inv, ← map_mul, ← map_mul, hconj, ← map_mul, uSL_mul_uSL]
+  · rw [← map_inv, ← map_mul, ← map_mul, hconj, ← map_mul, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt]
     congr 2
     linear_combination hq
 

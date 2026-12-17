@@ -8,14 +8,10 @@ namespace CFSG.Semidihedral.ProperSubgroupRegularity
 
 open CFSG.Sporadic.Mathieu CFSG.Blueprint
 
-theorem m11_centralizer_coordinates_commute :
-    ∀ x, m11CentralizerCoordinates x * m11a = m11a * m11CentralizerCoordinates x :=
-  Certificates.certificate8048
-
 @[expose] def m11CentralizerCoordinate
     (x : (Fin 8 × Fin 2) × Fin 3) : Subgroup.centralizer ({m11a} : Set NativeSporadic.M11) :=
   ⟨m11CentralizerCoordinates x,
-    Subgroup.mem_centralizer_singleton_iff.mpr (m11_centralizer_coordinates_commute x)⟩
+    Subgroup.mem_centralizer_singleton_iff.mpr (CertificateChecks.Batch8048.m11_centralizer_coordinates_commute_0 x)⟩
 
 @[expose] def m11LocalThreeC : Subgroup.centralizer ({m11a} : Set NativeSporadic.M11) :=
   m11CentralizerCoordinate ((0, 0), 1)

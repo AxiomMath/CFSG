@@ -11,7 +11,7 @@ open Matrix Subgroup CFSG CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.Burgoyne.Sp (colMat exists_sp_of_gram inv_mul_mul_eq_of_cols
-  exists_dual_pair bJ_eq bJ_mulVec_left bJ_mulVec_self form_similitude transpose_mul_formJ)
+  exists_dual_pair bJ_eq bJ_mulVec_left bJ_mulVec_self transpose_mul_formJ)
 
 variable {K : Type} [Field K]
 
@@ -56,7 +56,7 @@ theorem exists_swap_of_selfAdjoint (h2 : (2 : K) ≠ 0) (A : gsp 2 K) {d : K} (h
   set ω := pairedSympForm K 2 with hω
   have hMM : ∀ w, M *ᵥ (M *ᵥ w) = d • w := fun w => by
     rw [mulVec_mulVec, hAA, smul_mulVec, one_mulVec]
-  have F2 : ∀ w w', ω (M *ᵥ w) (M *ᵥ w') = d * ω w w' := form_similitude hJ
+  have F2 : ∀ w w', ω (M *ᵥ w) (M *ᵥ w') = d * ω w w' := SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ
   have F1 : ∀ w w', ω (M *ᵥ w) w' = ω w (M *ᵥ w') := fun w w' => by
     rw [← bJ_eq, ← bJ_eq]
     exact bJ_mulVec_left hJA w w'

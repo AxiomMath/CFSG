@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A42Coc
 public import CFSG.Quasithin.MS93.S4AH1
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

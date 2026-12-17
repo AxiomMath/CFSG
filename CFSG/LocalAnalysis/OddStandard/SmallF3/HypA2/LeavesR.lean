@@ -67,3 +67,44 @@ structure Leaves2 : Prop where
   chev3End : Chev3DatumEnd
 
 end CFSG.OddStandard.SmallF3.HypA2
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HypA2Leaves
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem cl24_orderOf_two {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {σ : MulAut S}
+    {P : Subgroup S} (hP : HypA2.ProperFixedComp σ P) : orderOf σ = 2 := by
+  have hpow : σ ^ 2 = 1 := by
+    ext x
+    simpa [pow_two] using hP.1 x
+  have hσ1 : σ ≠ 1 := by
+    rintro rfl
+    have hFtop : fixedSubgroup (1 : MulAut S) = ⊤ := by
+      rw [eq_top_iff]
+      intro x _
+      rfl
+    have : IsSimpleGroup (fixedSubgroup (1 : MulAut S)) :=
+      ((MulEquiv.subgroupCongr hFtop).trans Subgroup.topEquiv).isSimpleGroup
+    have hcomp : IsComponent (P.subgroupOf (fixedSubgroup (1 : MulAut S))) := hP.2.2.2
+    have htop : P.subgroupOf (fixedSubgroup (1 : MulAut S)) = ⊤ := by
+      rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance hcomp.2 with h' | h'
+      · exfalso
+        have hnt : Nontrivial (P.subgroupOf (fixedSubgroup (1 : MulAut S))) :=
+          CFSG.LocalCores.isQuasisimple_nontrivial hcomp.1
+        rw [h'] at hnt
+        exact not_nontrivial_iff_subsingleton.mpr inferInstance hnt
+      · exact h'
+    apply hP.2.2.1
+    rw [eq_top_iff]
+    intro x _
+    have hmem : (⟨x, hFtop ▸ mem_top x⟩ : fixedSubgroup (1 : MulAut S)) ∈
+        P.subgroupOf (fixedSubgroup (1 : MulAut S)) := htop ▸ mem_top _
+    exact hmem
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact orderOf_eq_prime hpow hσ1
+
+end CFSG.OddStandard.SmallF3.HypA2Leaves

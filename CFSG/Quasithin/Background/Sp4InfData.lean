@@ -30,11 +30,11 @@ theorem exists_natural_data_sp4_gen {L A : Subgroup (MulAut V)} {I : Subgroup �
   obtain ⟨K, hKf, hKfin, hK, π, hπ⟩ := hn
   have hLU : L ≤ stabSub (redU L A) := le_stabSub_redU L A
   have hinv := (mem_irrPlus_top_iff.1 hI).1
-  have hXI : autSub L (redU L A) ≤ stabSub I := B1.le_stabSub_of_invariant hinv
+  have hXI : autSub L (redU L A) ≤ stabSub I := le_stabSub_of_forall hinv
   have hC : ∀ x ∈ autSub L (redU L A), ∀ w ∈ I ⊓ fixV (autSub L (redU L A)),
       x w ∈ I ⊓ fixV (autSub L (redU L A)) := isInv_inf hinv (isInv_fixV _)
   have hXC : autSub L (redU L A) ≤ stabSub (I ⊓ fixV (autSub L (redU L A))) :=
-    B1.le_stabSub_of_invariant hC
+    le_stabSub_of_forall hC
   let σb := B5.secHom (autSub L (redU L A)) hXI hXC
   let f₁ : ↥L →* ↥(autSub L (redU L A)) :=
     ((resHom (redU L A)).comp (Subgroup.inclusion hLU)).codRestrict (autSub L (redU L A))
@@ -69,7 +69,7 @@ theorem exists_natural_data_sp4_gen {L A : Subgroup (MulAut V)} {I : Subgroup �
       MonoidHom.range_eq_top.2 hρ, Subgroup.map_top, Subgroup.inclusion_range]
   have hLW : L ≤ stabSub (I.map (redU L A).subtype) := by
     have := (mem_irrPlus_top_iff.1 (B1Red.mem_irrPlus_of_autSub hLU hI)).1
-    exact B1.le_stabSub_of_invariant this
+    exact le_stabSub_of_forall this
   have hfixeq := map_fix_eq hLU I
   have hsub : ((I ⊓ fixV (autSub L (redU L A))).map (redU L A).subtype).subgroupOf
       (I.map (redU L A).subtype) = (fixV L).subgroupOf (I.map (redU L A).subtype) := by

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightModuleAux
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPhaseThree
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -88,7 +90,7 @@ theorem exists_fixedVector_of_irreducibleQuotient (h86 : Asc81bEightSix)
   set Q := pCoreOf 2 M with hQ
   set VM := Quasithin.omegaOneCenterOf Q with hVM
   set N := vModule S L₁ L₂ with hN
-  have hVMe : IsElemAbelian 2 VM := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf Q
+  have hVMe : IsElemAbelian 2 VM := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
   have hVMQ : VM ≤ Q := QuasithinUnique.Setup.omegaOneCenterOf_le _
   have hQS : Q ≤ S := hpr.twoCore_M_le
   have hSM : S ≤ M := hpr.twoCore_le

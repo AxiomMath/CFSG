@@ -47,7 +47,7 @@ theorem chain_sift_complete [Finite G]
     subst hg1
     rw [sift.eq_def, dite_eq_right (by omega)]
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq]
-    refine ⟨hsz, allIn_eq_true.2 fun t _ ht => ?_⟩
+    refine ⟨hsz, KS.PK.mth_allIn_iff.2 fun t _ ht => ?_⟩
     simp [himg t ht, idx_one]
   | succ d ih =>
     intro l hd hl g hg img hsz himg

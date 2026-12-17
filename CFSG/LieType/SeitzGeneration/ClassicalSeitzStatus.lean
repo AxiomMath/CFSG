@@ -30,7 +30,7 @@ theorem seitzOuterClassical_of_open (hR : OutdiagReduciblePlanes) (hH : OutdiagH
     (hA5 : UnitaryOuterAbFive) : SeitzOuterClassical :=
   seitzOuterClassical_of_leaves subfieldPairOmegaPlusF2_holds subfieldPairOmegaMinusF2_holds
     (seitzOuterLinearWide_of_outdiag hR hH)
-    (seitzOuterUnitaryWide_of h8 unitaryOuterHeisThree hH5 hA2 hA5) seitzOuterOrthogonalThree
+    (seitzOuterUnitaryWide_of h8 CFSG.LieType.SeitzGeneration.unitaryOuterHeisThree_of_gu hH5 hA2 hA5) seitzOuterOrthogonalThree
 
 theorem seitzOuterClassical_holds : SeitzOuterClassical :=
   seitzOuterClassical_of_open outdiagReduciblePlanes_holds outdiagHeisenbergPlanes_holds

@@ -104,7 +104,7 @@ theorem not_case1512Six (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     obtain ⟨m, hm, rfl⟩ := hSsub s hs
     exact (Subgroup.mem_normalizer_iff.mp (hNV hm) z₀).mp hz₀.2
   have hScomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian hUab (hVU (hSV a ha)) (hVU (hSV b hb))
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hUab (hVU (hSV a ha)) (hVU (hSV b hb))
   have hSsq : ∀ a ∈ S, a ^ 2 = 1 := fun a ha => hUab.2 a (hVU (hSV a ha))
   have hclos := CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_closure_le_two_pow S hScomm
     hSsq

@@ -28,8 +28,8 @@ theorem d1SmallPushUpL34_of_ff (hFF : CitedFFL34BestOffender) : D1SmallPushUpL34
             n * t * n⁻¹ = s) := by
     intro C hCV hC1 hchar hcov
     have hRC : R ≤ Subgroup.normalizer (C : Set G) := by
-      have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := V) (C.subgroupOf V)
+      have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := V) (C.subgroupOf V)
       rw [Subgroup.map_subgroupOf_eq_of_le hCV] at h1
       exact hRV.trans h1
     exact ⟨C, hCV, hC1, hchar, hd.factor_of_l34Cover hcov,

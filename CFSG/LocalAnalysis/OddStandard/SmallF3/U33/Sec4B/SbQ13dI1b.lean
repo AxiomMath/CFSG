@@ -70,7 +70,7 @@ theorem q13d_I_mem_E0 (h : Q13Om t L S x₁ x₂ lam rho tau om)
     rw [q13d_E0_eq_AC h] at hx
     rw [mem_sup_iff_of_normalizes (q13d_CO_norm_A h)] at hx
     obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    rcases q13a_D8_cases h hc with hc | hc | hc | hc | hc | hc | hc | hc
+    rcases q13a_D8_aux h hc with hc | hc | hc | hc | hc | hc | hc | hc
     · left; rw [hc, mul_one]; exact Subgroup.mem_sup_left ha
     · left; rw [hc]
       exact mul_mem (Subgroup.mem_sup_left ha)

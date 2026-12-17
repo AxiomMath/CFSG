@@ -11,20 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem aqt_twoCoreIn_le (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem aqt_mem_twoCoreIn_iff {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    x ∈ twoCoreIn X ↔ (⟨x, hx⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [this] at hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
 private theorem aqt_pow4_of_pow_two_pow (y : SL23) (n : ℕ) (h : y ^ 2 ^ n = 1) : y ^ 4 = 1 := by
   have hcard : y ^ 24 = 1 := by
     rw [← aqt_card_sl23]
@@ -87,8 +73,8 @@ theorem aqt_twoCore_eq {K : Subgroup G} {Ψ : SL23 × SL23 →* G} (hrange : Ψ.
       _ = twoCoreIn K := rfl
   have hleP : twoCoreIn K ≤ (sl23Q8.prod sl23Q8).map Ψ := by
     intro x hx
-    have hxK : x ∈ K := aqt_twoCoreIn_le K hx
-    have hxP : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (aqt_mem_twoCoreIn_iff hxK).mp hx
+    have hxK : x ∈ K := twoCoreIn_le K hx
+    have hxP : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (mem_twoCoreIn_iff hxK).mp hx
     obtain ⟨k, hk⟩ := CFSG.pCore_isPGroup (G := ↥K) (p := 2) ⟨⟨x, hxK⟩, hxP⟩
     have hxk : x ^ 2 ^ k = 1 := by
       have h := congrArg (fun y : ↥(CFSG.pCore 2 ↥K) => (((y : ↥K) : G))) hk

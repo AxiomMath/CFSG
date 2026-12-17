@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW189a
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Sev1
 public import CFSG.ClassicalInvolution.Asc77.AscE187B2d
 public import CFSG.ClassicalInvolution.Asc77.AscE187P1d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,7 +57,7 @@ theorem MinCexQ8.centralizer_le_H' (h4 : E18_4CQ8) (c : MinCexQ8 Ω K S R W H)
     (hRA : R ⊔ R' ≤ Subgroup.centralizer (A : Set G))
     (hX : Subgroup.centralizer (A : Set G) ≠ ⊤) : Subgroup.centralizer (A : Set G) ≤ H := by
   obtain ⟨w, hw1, hw2, rfl⟩ := hAcyc
-  rw [centralizer_zpowers_eq_singleton] at hRA hX ⊢
+  rw [centralizer_zpowers'] at hRA hX ⊢
   have hRS := c.stand.hR.2.2
   exact h4 G Ω K S R W H c K' hK' hne R' hR' hR'K' (S.isPGroup.to_le (sup_le hRS hR'S)) w hw1 hw2
     hRA hX
@@ -76,7 +77,7 @@ theorem MinCexQ8.part1_core (h : E18_6Q8) (h4 : E18_4CQ8)
     (htS : t ∈ (S : Subgroup G))
     (hCS : ∀ x ∈ (S : Subgroup G), t * x = x * t → x ∈ conjSub g (S : Subgroup G)) : False := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have c₁ := c.conj g
   obtain ⟨K', hK'tw, hne, R', hR', hR'K', hR'S⟩ := c.stand.twin
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
@@ -109,7 +110,7 @@ theorem MinCexQ8.part1 (h : E18_6Q8) (h4 : E18_4CQ8)
     (haH : Subgroup.centralizer ({a} : Set G) ≤ H) (hgt : g * a * g⁻¹ ∈ H) :
     ∃ h' ∈ H, h' * a * h'⁻¹ = g * a * g⁻¹ := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   exact E187C.part1_of (c.sylow_le hA)
     (fun ha2 haH hgH hat htS hCS => c.part1_core h h4 hz hzW hP ha2 haH hgH hat htS hCS) ha2 ha1
     haH hgt
@@ -180,7 +181,7 @@ theorem MinCexQ8.rename (_h : E18_6Q8) (c : MinCexQ8 Ω K S R W H)
   obtain ⟨hK''Ω, z'', hz''K, hz''K''⟩ := hK''
   have hz : z'' = z' := hz''K.eq hz'K
   have hK''tw : K'' ∈ twinSet Ω K' := ⟨hK''Ω, z', hz'K', hz ▸ hz''K''⟩
-  have hK'S : K' ∈ dstarComp Ω K := mem_dstarComp_of_twin_gen hΩ c.stand.mem ⟨hK'Ω, z', hz'K, hz'K'⟩
+  have hK'S : K' ∈ dstarComp Ω K := TwinDisc.mem_dstarComp_of_twin_gen hΩ c.stand.mem ⟨hK'Ω, z', hz'K, hz'K'⟩
   have hcomp : ∀ J ∈ dstarComp Ω K', J ∈ dstarComp Ω K := fun J hJ =>
     Relation.ReflTransGen.trans hK'S hJ
   obtain ⟨hWW, hWS, hWn⟩ := c.stand.hW
@@ -218,7 +219,7 @@ theorem commutes_inf_S (_h : E18_6Q8) (hΩ : HypOmegaGen Ω)
     (hR₁ : R₁ ∈ RSet Ω) (hR₁M : R₁ ≤ M₁) (hR₁S : R₁ ≤ (S : Subgroup G)) (hR₂ : R₂ ∈ RSet Ω)
     (hR₂M : R₂ ≤ M₂) (hR₂S : R₂ ≤ (S : Subgroup G)) :
     Commutes (M₁ ⊓ (S : Subgroup G)) (M₂ ⊓ (S : Subgroup G)) := by
-  rw [inf_S_eq_of_mem_RSet hΩ hM₁ hR₁ hR₁M hR₁S, inf_S_eq_of_mem_RSet hΩ hM₂ hR₂ hR₂M hR₂S]
+  rw [TwinThmE.inf_S_eq_of_mem_RSet hΩ hM₁ hR₁ hR₁M hR₁S, TwinThmE.inf_S_eq_of_mem_RSet hΩ hM₂ hR₂ hR₂M hR₂S]
   have hR₂2 : IsPGroup 2 R₁ := by
     obtain ⟨J, -, -, h2, -⟩ := mem_RSet_iff.mp hR₁
     exact h2
@@ -251,7 +252,7 @@ theorem MinCexQ8.exists_two_twins (h : E18_6Q8) (c : MinCexQ8 Ω K S R W H) {z g
         conjSub (g'⁻¹ * β₃ * g') K ≠ K ∧ conjSub (g'⁻¹ * β₃ * g') K ≠ K' ∧
         conjSub (g'⁻¹ * β₄ * g') K ≠ K ∧ conjSub (g'⁻¹ * β₄ * g') K ≠ K' := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
   exact E187C.exists_two_twins_of hΩ.conjInvariant (fun hQ => hΩ.eight_le_of_mem_RSet hQ)
     (fun hg' => c.hbad_of_conj hA hM hz hg') c.stand.mem hz hzH hSylz hg ht htS hnc

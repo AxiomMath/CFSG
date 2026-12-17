@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 public import CFSG.Quasithin.Background.C1PackSolvP
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,32 +20,9 @@ theorem sl2_unique_three (x y : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) (hx3
   revert x y hx3 hx1 hy3
   decide +revert
 
-theorem sl2_comm_three (a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) (ha3 : a ^ 3 = 1)
-    (ha1 : a ≠ 1) (hb2 : b ^ 2 = 1) (hb1 : b ≠ 1) :
-    (a * b * a⁻¹ * b⁻¹) ^ 3 = 1 ∧ a * b * a⁻¹ * b⁻¹ ≠ 1 := by
-  revert a b ha3 ha1 hb2 hb1
-  decide +revert
-
-theorem sl2_exists_three : ∃ a : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), a ^ 3 = 1 ∧ a ≠ 1 := by
-  decide
-
 section NaturalL2
 
 variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)} {U : Subgroup W}
-
-theorem exists_three_of_actsAsNaturalL2 (h : ActsAsNaturalL2 L U) :
-    ∃ ℓ ∈ L, ℓ ^ 3 = 1 ∧ ℓ ≠ 1 := by
-  obtain ⟨e, -, -⟩ := h
-  obtain ⟨a, ha3, ha1⟩ := sl2_exists_three
-  refine ⟨(e.symm a : L), (e.symm a).2, ?_, ?_⟩
-  · have h3 : (e.symm a) ^ 3 = 1 := by rw [← map_pow, ha3, map_one]
-    have := congrArg Subtype.val h3
-    simpa using this
-  · intro h1
-    apply ha1
-    have h2 : e.symm a = 1 := Subtype.ext h1
-    have := congrArg e h2
-    simpa using this
 
 theorem mem_zpowers_of_actsAsNaturalL2 (h : ActsAsNaturalL2 L U) {x y : MulAut W}
     (hx : x ∈ L) (hy : y ∈ L) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hy3 : y ^ 3 = 1) :
@@ -80,7 +63,7 @@ theorem comm_three_of_actsAsNaturalL2 (h : ActsAsNaturalL2 L U) {a b : MulAut W}
   have hb1' : e ⟨b, hb⟩ ≠ 1 := fun h1 => hb1 (by
     have := e.injective (h1.trans (map_one e).symm)
     simpa using congrArg Subtype.val this)
-  obtain ⟨hc3, hc1⟩ := sl2_comm_three _ _ ha3' ha1' hb2' hb1'
+  obtain ⟨hc3, hc1⟩ := sl2_comm_cube _ _ ha3' ha1' hb2' hb1'
   set c : ↥L := ⟨a, ha⟩ * ⟨b, hb⟩ * (⟨a, ha⟩)⁻¹ * (⟨b, hb⟩)⁻¹ with hc
   have hec : e c = e ⟨a, ha⟩ * e ⟨b, hb⟩ * (e ⟨a, ha⟩)⁻¹ * (e ⟨b, hb⟩)⁻¹ := by
     rw [hc, map_mul, map_mul, map_mul, map_inv, map_inv]
@@ -99,18 +82,6 @@ end NaturalL2
 section IndexThree
 
 variable {Ω : Type*} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-theorem eq_one_of_pow_three_of_isPGroup {A : Subgroup Ω} (hA : IsPGroup 2 A) {x : Ω} (hx : x ∈ A)
-    (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right _ (by norm_num)
-  have : orderOf x ∣ Nat.gcd 3 (2 ^ k) := Nat.dvd_gcd h1 h2
-  rw [hcop] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
 
 theorem relIndex_sup_eq_three {L A : Subgroup Ω} (hAN : A ≤ Subgroup.normalizer (L : Set Ω))
     (hA : IsPGroup 2 A) (hL : Nat.card L = 6) {τ : Ω} (hτL : τ ∈ L) (hτA : τ ∈ A) (hτ : τ ≠ 1) :
@@ -152,14 +123,6 @@ theorem eq_or_eq_of_relIndex_eq_three {A Z Y : Subgroup Ω} (h3 : A.relIndex Y =
     have h2 : Z.relIndex Y = 1 := by omega
     exact Or.inr (le_antisymm hZY (Subgroup.relIndex_eq_one.1 h2))
 
-omit [Finite Ω] in
-theorem isSylowTwoOf_of_relIndex_eq_three {A Y : Subgroup Ω} (hAY : A ≤ Y) (hA : IsPGroup 2 A)
-    (h3 : A.relIndex Y = 3) : IsSylowTwoOf A Y := by
-  refine ⟨hAY, hA, ?_⟩
-  show ¬ 2 ∣ A.relIndex Y
-  rw [h3]
-  norm_num
-
 theorem eq_of_isPGroup_of_relIndex_eq_three {A Z Y : Subgroup Ω} (h3 : A.relIndex Y = 3)
     (hAZ : A ≤ Z) (hZY : Z ≤ Y) (hZ : IsPGroup 2 Z) : Z = A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -193,16 +156,6 @@ theorem card_eq_two_of_dvd_six {P : Subgroup Ω} (hP : IsPGroup 2 P) (hdvd : Nat
     have : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hc
     omega
   interval_cases n <;> simp_all
-
-omit [Finite Ω] in
-theorem mem_of_pow_mem_of_coprime {H : Subgroup Ω} {x : Ω} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ H) (hb : x ^ b = 1) : x ∈ H := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
-  have e : x = (x ^ a) ^ u * (x ^ b) ^ v := by
-    rw [← zpow_natCast x a, ← zpow_natCast x b, ← _root_.zpow_mul, ← _root_.zpow_mul,
-      ← zpow_add, mul_comm (a : ℤ) u, mul_comm (b : ℤ) v, huv, zpow_one]
-  rw [e, hb, one_zpow, mul_one]
-  exact H.zpow_mem ha u
 
 end IndexThree
 
@@ -332,7 +285,7 @@ variable {G : Type} [Group G] [Finite G] {M T V : Subgroup G} {hU : IsElemAbelia
 include h
 
 theorem V_le : V ≤ T :=
-  h.le_center.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow))
+  h.le_center.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow))
 
 theorem V_le_pCoreOf : V ≤ pCoreOf 2 M := h.le_center.trans inf_le_left
 
@@ -352,7 +305,7 @@ theorem iSup_le_normalizer :
   by_cases hLL : L' = L
   · subst hLL
     exact Subgroup.le_normalizer
-  · exact E2.le_normalizer_of_commute fun a ha b hb => h.fam.comm L' hL' L h.mem hLL a ha b hb
+  · exact shift_le_normalizer_of_comm fun a ha b hb => h.fam.comm L' hL' L h.mem hLL a ha b hb
 
 theorem autI_baum_le (hMN : M ≤ Subgroup.normalizer (V : Set G)) :
     autI hU (baum T) ≤ autI hU (thompsonJ M) :=
@@ -394,14 +347,14 @@ theorem relIndex_eq_three (hMN : M ≤ Subgroup.normalizer (V : Set G)) :
     (autI hU (baum T)).relIndex (L ⊔ autI hU (baum T)) = 3 := by
   obtain ⟨τ, hτL, hτJ, -, hτ1⟩ := h.exists_tau
   exact relIndex_sup_eq_three (h.autI_baum_le_normalizer hMN) h.isPGroup_autI_baum
-    (h.card L h.mem) hτL (autI_mono hU (B6.thompsonJ_le_baum T) hτJ) hτ1
+    (h.card L h.mem) hτL (autI_mono hU (C5.thompsonJ_le_baum' T) hτJ) hτ1
 
 theorem isSylowTwoOf_autI_baum (hMN : M ≤ Subgroup.normalizer (V : Set G)) :
     IsSylowTwoOf (autI hU (baum T)) (L ⊔ autI hU (baum T)) :=
-  isSylowTwoOf_of_relIndex_eq_three le_sup_right h.isPGroup_autI_baum (h.relIndex_eq_three hMN)
+  OrdinaryProofs.isSylowTwoOf_of_relIndex_three le_sup_right h.isPGroup_autI_baum (h.relIndex_eq_three hMN)
 
 theorem exists_ell : ∃ ℓ ∈ L, ℓ ^ 3 = 1 ∧ ℓ ≠ 1 :=
-  exists_three_of_actsAsNaturalL2 (h.fam.nat L h.mem)
+  S1417.exists_orderThree (h.fam.nat L h.mem)
 
 variable (hMN : M ≤ Subgroup.normalizer (V : Set G))
 include hMN
@@ -441,13 +394,13 @@ theorem isSylowTwoOf_inf :
       · exact fun x hx => ⟨⟨hx.1, hCX hx.2⟩, hx.2.1⟩
     rw [e1, e2]
     exact B6.isSylowTwoOf_inf_normal h.sylow inf_le_right
-      (B2F.le_normalizer_inf (B2F.le_normalizer_centralizer hMN) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (B6.le_normalizer_centralizer hMN) Subgroup.le_normalizer)
   · rw [h.autI_inf_eq hMN]
     exact B6.isSylowTwoOf_mono (h.isSylowTwoOf_autI_baum hMN)
       (autI_mono hU ((h.baum_le_inf hMN).trans inf_le_right)) (autI_preAutM_le hMN _)
 
 theorem pCoreOf_le_inf : pCoreOf 2 M ≤ T ⊓ preAutM hU hMN (L ⊔ autI hU (baum T)) :=
-  le_inf (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow) fun _ hq =>
+  le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow) fun _ hq =>
     centralizer_inf_le_preAutM hU hMN _
       ⟨h.pCoreOf_le_centralizer hq, CFSG.LieType.BorelTits.pCoreOf_le 2 M hq⟩
 
@@ -465,7 +418,7 @@ theorem not_preAutM_le :
     exact le_sup_left (b := autI hU (baum T)) hℓL
   have hgA := (mem_preAutM_iff_convI hMN hgM).1 (hle hgX)
   rw [show (⟨(g : G), hMN hgM⟩ : Subgroup.normalizer (V : Set G)) = g from rfl, hgℓ] at hgA
-  exact hℓ1 (eq_one_of_pow_three_of_isPGroup h.isPGroup_autI_baum hgA hℓ3)
+  exact hℓ1 (RankThree.S4Free.eq_one_of_pow_three h.isPGroup_autI_baum hgA hℓ3)
 
 end FFH0Hyp
 
@@ -495,7 +448,7 @@ theorem le_normalizer_inf_preAutM {M K : Subgroup G} (hMN : M ≤ Subgroup.norma
     have hkN := hΛ' (convI_mem_autI hU hk (hMN (hKM hk)))
     exact (Subgroup.mem_normalizer_iff.mp hkN _).mp hyΛ
   intro k hk
-  refine B6.mem_normalizer_of_forall_mem (fun y hy => key k hk y hy) (fun y hy => ?_)
+  refine r5e_mem_normalizer_of_conj (fun y hy => key k hk y hy) (fun y hy => ?_)
   simpa using key k⁻¹ (K.inv_mem hk) y hy
 
 end ConvI
@@ -520,7 +473,7 @@ theorem sup_le_normalizer_zpowers (hMN : M ≤ Subgroup.normalizer (V : Set G))
     have h3 : (x * ℓ * x⁻¹) ^ 3 = 1 := by rw [conj_pow, hℓ3]; group
     exact mem_zpowers_of_actsAsNaturalL2 (h.fam.nat L h.mem) hℓL hmem hℓ3 hℓ1 h3
   intro x hx
-  refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+  refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
   · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow]
     exact Subgroup.zpow_mem _ (key x hx) n
@@ -537,7 +490,7 @@ theorem zpowers_inf_eq_bot {ℓ : MulAut (IntMod V hU)} (hℓ3 : ℓ ^ 3 = 1) :
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx.1
   have h3 : (ℓ ^ n) ^ 3 = 1 := by
     rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hℓ3, one_zpow]
-  exact Subgroup.mem_bot.mpr (eq_one_of_pow_three_of_isPGroup h.isPGroup_autI_baum hx.2 h3)
+  exact Subgroup.mem_bot.mpr (RankThree.S4Free.eq_one_of_pow_three h.isPGroup_autI_baum hx.2 h3)
 
 end FFH0Hyp
 
@@ -603,7 +556,7 @@ theorem autI_eq : autI hU K = L ⊔ autI hU (baum T) := by
 omit [Finite G] h in
 theorem le_normalizer_inf_centralizer :
     K ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hK.le_normalizer_V)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hK.le_normalizer_V)
 
 theorem isSylowTwoOf_inf_centralizer :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G)) (K ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -623,8 +576,8 @@ theorem le_normalizer_P₀ :
     (hK.isSylowTwoOf_inf_centralizer h)
   have hSN : T ⊓ preAutM hU hMN (L ⊔ autI hU (baum T)) ≤
       K ⊓ Subgroup.normalizer (P₀ : Set G) :=
-    le_inf hK.le (B2F.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
-      (B2F.le_normalizer_centralizer (inf_le_left.trans (h.sylow.1.trans hMN))))
+    le_inf hK.le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+      (B6.le_normalizer_centralizer (inf_le_left.trans (h.sylow.1.trans hMN))))
   by_cases hle : K ⊓ Subgroup.normalizer (P₀ : Set G) ≤ preAutM hU hMN (autI hU (baum T))
   · exfalso
     apply hK.not_le
@@ -701,7 +654,7 @@ theorem not_thompsonJ_le :
   set S := T ⊓ preAutM hU hMN (L ⊔ autI hU (baum T)) with hS
   set V₁ := VZ S K with hV₁
   have hJS : thompsonJ S = thompsonJ T :=
-    B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum T).trans (h.baum_le_inf hMN)) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' T).trans (h.baum_le_inf hMN)) inf_le_left
   obtain ⟨τ, hτL, hτJ, hτ2, hτ1⟩ := h.exists_tau
   obtain ⟨ℓ, hℓL, hℓ3, hℓ1⟩ := h.exists_ell
   obtain ⟨t, htJ, rfl⟩ := (mem_autI hU).1 hτJ
@@ -884,7 +837,7 @@ theorem isCyclic_quotient :
 theorem mem_W_of_pow_eq_one {x : G} (hxK : x ∈ K) {b : ℕ} (hb : Odd b) (hxb : x ^ b = 1) :
     x ∈ K ⊓ preAutM hU hMN (Subgroup.zpowers ℓ) := by
   obtain ⟨j, hj⟩ := hK.isTwoQuotient_W h hℓL hℓ3 hℓ1 hzW hzN hzS x hxK
-  exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left j (Nat.coprime_two_left.2 hb)) hj hxb
+  exact CommMod.mem_of_pow_mem (Nat.Coprime.pow_left j (Nat.coprime_two_left.2 hb)) hj hxb
 
 theorem isCyclic_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup G}
     (hPK : P ≤ K) (hP : IsPGroup p P) : IsCyclic P := by
@@ -902,7 +855,7 @@ theorem isCyclic_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgr
     obtain ⟨k, hk⟩ := h.sylow.2.1 ⟨x, hx.2.1⟩
     have hxm : x ^ p ^ m = 1 := by simpa using congrArg Subtype.val hm
     have hxk : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact mem_of_pow_mem_of_coprime (H := ⊥)
+    exact CommMod.mem_of_pow_mem (N := ⊥)
       (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (hpodd m))) (by rw [hxk]; exact one_mem _)
       hxm
 
@@ -1030,11 +983,11 @@ theorem exists_H₀ :
     have hn : twoResidual K ⊔ baum T ≤
         Subgroup.normalizer ((twoResidual K ⊓ (T ⊓ Subgroup.centralizer (V : Set G)) : Subgroup G) :
           Set G) :=
-      hYK.trans (B2F.le_normalizer_inf (le_normalizer_twoResidual K) (hK.le_normalizer_P₀ h))
+      hYK.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_twoResidual K) (hK.le_normalizer_P₀ h))
     have h2 : IsPGroup 2 (twoResidual K ⊓ (T ⊓ Subgroup.centralizer (V : Set G)) : Subgroup G) :=
       h.sylow.2.1.to_le (inf_le_right.trans inf_le_left)
     exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left)
-      hn h2).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hSyl)
+      hn h2).trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl)
   have hwP₀ : Subgroup.zpowers w ≤
       Subgroup.normalizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     (Subgroup.zpowers_le).2 (hK.le_normalizer_P₀ h (hOK hwO))
@@ -1063,7 +1016,7 @@ theorem exists_H₀ :
     · exact B6.isTwoQuotient_of_sup_eq hB2 hPN (by rw [sup_comm, hPeq])
     · have hle : twoResidual (twoResidual K) ≤ twoResidual K ⊓ twoResidual P := by
         refine twoResidual_le_of_isTwoQuotient inf_le_left
-          (B2F.le_normalizer_inf Subgroup.le_normalizer
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
             (hOP.trans (le_normalizer_twoResidual P))) fun y hy => ?_
         obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient P y (hOP hy)
         exact ⟨k, (twoResidual K).pow_mem hy _, hk⟩
@@ -1078,8 +1031,8 @@ theorem exists_H₀ :
     · exact absurd (le_preAutM_of_autI_le hMN (hPK.trans hK.le_M) h1.le) hPMX
     · exact h1
   · rw [hPeq]
-    exact B2F.le_normalizer_sup (hQK.trans (le_normalizer_twoResidual K))
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow).trans
+    exact A1a.le_normalizer_sup (hQK.trans (le_normalizer_twoResidual K))
+      ((Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow).trans
         (Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)))
   · rw [hOeq]
     exact hQK.trans (le_normalizer_twoResidual K)

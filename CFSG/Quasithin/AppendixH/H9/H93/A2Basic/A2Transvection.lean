@@ -31,7 +31,7 @@ theorem A2vec_single_two_rankOne : ∀ a : Fin 4 → ZMod 2,
 theorem a2Hom_pairVec_zero {ε : Fin 4 → ZMod 2} (h3 : ε 3 = 0) (a : Fin 4 → ZMod 2) :
     a2Hom (Multiplicative.ofAdd ε) (pairVec a 0) = pairVec (A2vec ε a) 0 := by
   rw [a2Hom_apply]
-  simp [A2fst, A2snd, h3, A2vec_zero_vec]
+  simp [A2fst, A2snd, h3, A2Coords.A2vec_zero]
 
 theorem isTvElt_a2Hom_iff (ε : Fin 4 → ZMod 2) :
     IsTvElt (a2Hom (Multiplicative.ofAdd ε)) ↔

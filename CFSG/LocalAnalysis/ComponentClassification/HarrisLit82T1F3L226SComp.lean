@@ -71,7 +71,7 @@ theorem lemma226_of_twoComponent {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) (hc 
   have hXM : X ≤ M := hatIn_mono hL₃L₁
   have hXn : (X.subgroupOf M).Normal := hatIn_oPrimeResidualOf_normal z₁ L₁
   have hXs : (X.subgroupOf (centralizer {t})).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXM hM.1 hXn.isSubnormal hM.2.1
+    fj_isSubnormal_subgroupOf_trans hXM hM.1 hXn.isSubnormal hM.2.1
   have hXsol : Group.IsSolvable ↥X :=
     Group.isSolvable_of_isSolvable_injective (f := inclusion hXM) (inclusion_injective hXM)
   have hXC : X ≤ centralizer {t} := hXM.trans hM.1
@@ -86,12 +86,12 @@ theorem lemma226_of_twoComponent {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) (hc 
     have hKC : hatIn z₁ K ≤ centralizer {t} := fun y hy =>
       mem_centralizer_singleton_iff.mpr (hcen y hy)
     intro x hx d hd
-    exact (F3L221.commute_of_isQuasisimple hKC (isSubnormal_of_isComponentOf hKc).subgroupOf hKq
+    exact (F3L221.commute_of_isQuasisimple hKC (LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hKc).subgroupOf hKq
       hXC hXs hXsol x hx d hd).symm
   have hnorm : centralizer {z₁} ⊓ centralizer {z₂} ≤ normalizer (K : Set G) := by
     intro c hc'
     obtain ⟨hc₁, hc₂⟩ := mem_inf.mp hc'
-    rw [F3L221.mem_normalizer_iff_map_conj_eq]
+    rw [sz32b_mem_normalizer_iff_map]
     by_contra hne
     have hmapC : C.map (MulAut.conj c).toMonoidHom = C := by
       ext y

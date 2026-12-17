@@ -6,6 +6,10 @@ import CFSG.Holt.H78.DataTransport
 public import CFSG.Holt.H78.Sec4Prop46B
 public import CFSG.Holt.H78.Sec4U34
 import CFSG.Holt.H78.Sec4Prop46BEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -598,7 +602,7 @@ theorem exists_lift_of_odd (hP : Prop46Setup G Ω α v P)
     ((twoPointElt (X.v_mem_pair hP) : twoPointSection G Ω α X.β) : Equiv.Perm (holtDelta G Ω α X.β))
   set Ē := Subgroup.closure S
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) :=
-    zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
       (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   set H₃ := stabilizer G α ⊓ stabilizer G X.β ⊓ stabilizer G (X.γ : Ω)
   have hH₃Δ : H₃ ≤ stabilizer G (holtDelta G Ω α X.β) := fun g hg => by
@@ -844,7 +848,7 @@ theorem exists_section (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) {V
   have h3 := X.three_le_card_fixSet hV.1
   obtain ⟨hαV, hβV, hΛV⟩ := X.mem_fixSet_of_le hV.1
   have hv2 : v * v = 1 := by rw [← sq, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one]
-  have hv2' : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2' : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, sq]; exact hv2)
   have hvV : v ∈ Subgroup.centralizer (V : Set G) := Subgroup.mem_centralizer_iff.mpr
     fun g hg => (Subgroup.mem_centralizer_iff.mp (hV.1 hg).1.1 v (Subgroup.mem_zpowers v)).symm
@@ -968,7 +972,7 @@ theorem IsCaseAOutput.conj (hP : Prop46Setup G Ω α v P) {V : Subgroup G} {r : 
       have := pow_orderOf_eq_one (⟨r, Subgroup.mem_zpowers r⟩ : Subgroup.zpowers r)
       rw [hn] at this
       exact congrArg Subtype.val this
-    refine zpowers_isPGroup_two_of_pow_eq_one (n := n) ?_
+    refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := n) ?_
     have h := conj_pow (a := q⁻¹) (b := r) (i := 2 ^ n)
     rw [inv_inv] at h
     rw [h, hrn, mul_one, inv_mul_cancel]
@@ -1007,28 +1011,6 @@ theorem IsCaseAOutput.conj (hP : Prop46Setup G Ω α v P) {V : Subgroup G} {r : 
   · obtain ⟨hb, hb₁, hβo⟩ := hβ
     obtain ⟨hc, hc₁, hγo⟩ := hγ
     exact ⟨hb, hb₁, hc, hc₁, hβo, hγo⟩
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem mem_normalizer_centralizer {W : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (W : Set G) : Set G) := by
-  have key : ∀ {h : G}, h ∈ Subgroup.normalizer (W : Set G) → ∀ c : G,
-      c ∈ Subgroup.centralizer (W : Set G) → h * c * h⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-    intro h hh c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro u hu
-    have hu' : h⁻¹ * u * h ∈ W := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hh) u).mp hu
-      simpa using this
-    have := Subgroup.mem_centralizer_iff.mp hc _ hu'
-    calc u * (h * c * h⁻¹) = h * ((h⁻¹ * u * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * u * h)) * h⁻¹ := by rw [this]
-      _ = h * c * h⁻¹ * u := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key hg c, fun hc => ?_⟩
-  have := key (inv_mem hg) _ hc
-  rwa [inv_inv, show g⁻¹ * (g * c * g⁻¹) * g = c by group] at this
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem smul_image_orbit_eq [Finite Ω] {V : Subgroup G} {g : G}
@@ -1174,7 +1156,7 @@ theorem socPre_of_psi_eq {e : G} (he : e ∈ Subgroup.centralizer (V : Set G))
       have hψi := congrFun hψ i
       simp only [psiHom, MonoidHom.pi_apply, Pi.mul_apply, Pi.one_apply] at this hψi
       rw [hψi, this]
-    exact Subtype.ext (eq_one_of_pow_two_pow_eq_one_of_mem odd_card_jOddCore hk
+    exact Subtype.ext (eq_one_of_mem_odd odd_card_jOddCore hk
       (by rw [← Subgroup.coe_pow, hēn, Subgroup.coe_one]))
 
 theorem eq_c₀ (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) (k : S.D.ι) : k = S.c₀ := by
@@ -1587,7 +1569,7 @@ theorem mem_p46Orbit (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) {β�
   have hrV : r ∈ Subgroup.centralizer (V : Set G) := Subgroup.centralizer_le S.le_W hr.mem
   have hrv : Commute r v := S.x_comm r hr.mem hr.comm
   have hvV := S.v_mem
-  have hv2' : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2' : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   have hX₀2 : IsPGroup 2 (V ⊔ Subgroup.zpowers v : Subgroup G) :=
     S.sylow.2.1.to_sup_of_normal_left' hv2'
@@ -1646,7 +1628,7 @@ theorem mem_p46Orbit (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) {β�
     show k • g • (φ : Ω) = g • k • (φ : Ω)
     rw [smul_smul, smul_smul, (hgk k hk).eq]
   have hPodd : Odd (Nat.card P) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCore_two (G := typeLSection G Ω v))
+    Odd.of_dvd_nat (ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (R := typeLSection G Ω v))
     (Subgroup.card_dvd_of_le hP.le_oddCore)
   have hαΦ : α ∈ fixSet Ω (Subgroup.zpowers v) :=
     mem_fixSet_iff_le_stabilizer.mpr (Subgroup.zpowers_le.mpr hP.typeL.smul_eq)
@@ -1925,7 +1907,7 @@ theorem exists_output_fix_τ (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v
   have hτN : τ ∈ Subgroup.normalizer (𝒬₂ : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨mem_normalizer_centralizer S.τ_mem_W, Subgroup.le_normalizer (hCv τ S.τ_comm)⟩,
+        ⟨mem_normalizer_centralizer_of_mem_normalizer S.τ_mem_W, Subgroup.le_normalizer (hCv τ S.τ_comm)⟩,
         Subgroup.le_normalizer (show τ ∈ stabilizer G α from hτα)⟩,
       Subgroup.le_normalizer (show τ ∈ stabilizer G B₂ from hτB₂)⟩,
       Subgroup.le_normalizer (show τ ∈ stabilizer G B₃ from hτB₃)⟩
@@ -2075,7 +2057,7 @@ theorem exists_isKappaMaximal (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α 
   obtain ⟨⟨⟨X, V₀⟩, hV₀, hV₀2, hXm⟩, hmax⟩ := exists_forall_le_of_bdd
     (fun p : ι => Nat.card p.1.2) (B := Nat.card G) (fun p => Subgroup.card_le_card_group _)
     ⟨⟨X₁, ⊥⟩, bot_le, IsPGroup.of_bot, rfl⟩
-  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, sq]; exact mul_self_eq_one_of_mem_longInv X.w_mem.1)
   obtain ⟨V, hV, hwV⟩ := X.exists_sylow_le_normalizer hw2
     (Subgroup.zpowers_le.mpr (X.w_mem_normalizer_caseACentralizer (X.w_smul_Λ hS hP)))
@@ -2124,7 +2106,7 @@ theorem IsCaseAOutput.rigid {X : CaseAStart G Ω α v P} {V : Subgroup G} {r : G
       have := pow_orderOf_eq_one (⟨g, hgV⟩ : V)
       rw [hn] at this
       exact congrArg Subtype.val this
-    exact eq_one_of_pow_two_pow_eq_one_of_mem hB.2 hgK hgn
+    exact eq_one_of_mem_odd hB.2 hgK hgn
   set f := ψ.comp (V.subgroupOf (stabilizer G ({α, β₁} : Set Ω))).subtype with hfdef
   have hinj : Function.Injective f := by
     refine (injective_iff_map_eq_one f).mpr fun x hx => ?_
@@ -2325,7 +2307,7 @@ theorem CaseAStart.four_le_of_kind_a_even (X : CaseAStart G Ω α v P) (hS : Sec
     show ((g : G) * (n : G) * (g : G)⁻¹) • δ = δ
     rw [mul_smul, mul_smul, (mem_fixingSubgroup_iff G).mp (Subgroup.mem_inf.mp hn).2 _ hδ',
       smul_inv_smul]
-  have hVΔ := fusionIsSylowIn_inf_of_normal_subgroupOf hV h𝒞le hnorm
+  have hVΔ := fusionIsSylowIn_inf_of_normal_aux hV h𝒞le hnorm
   obtain ⟨E₀, hE₀2, hE₀𝒞, hE₀1⟩ := X.exists_isPGroup_le_caseACentralizer_holtDelta hP hT
   have h2V' : 2 ≤ Nat.card ↥(V ⊓ 𝒞Δ) :=
     (two_le_card_of_isPGroup hE₀2 hE₀1).trans (card_le_of_fusionIsSylowIn hVΔ hE₀2 hE₀𝒞)

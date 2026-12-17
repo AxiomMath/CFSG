@@ -30,10 +30,8 @@ public import CFSG.Quasithin.Background.C124BlkTransfer
 public import CFSG.Quasithin.Background.C124InterfaceDefs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -46,6 +44,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Top9
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -59,7 +58,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem centralizer_cClos_le_of_commutator_eq_bot (D : Data G) {V₀ V : Subgroup G}
     (h : Hyp125 D V₀ V) {i : ℕ} (hW : ⁅E3.wClos V i D.T, V⁆ = ⊥) :
     centralizer (E3.cClos V i D.T : Set G) ≤ D.M := by
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.inCalV
   have hW' : E3.wClos V i D.T ≤ centralizer (V : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hW
   have hVc : V ≤ E3.cClos V i D.T := le_inf hVT (Subgroup.le_centralizer_iff.1 hW')
@@ -82,7 +81,7 @@ theorem centralizer_cClos_le_of_ne_bot (D : Data G) {V₀ V : Subgroup G} (h : H
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT2 : IsPGroup 2 D.T := D.sylowM.isPGroup
   have hTne : D.T ≠ ⊥ := fun hb =>
-    h.pairFacts.ne_bot (le_bot_iff.1 (hb ▸ uc22p22p_le_T_of_inCalV D h.inCalV))
+    h.pairFacts.ne_bot (le_bot_iff.1 (hb ▸ UC22.uc22p22na_le_T_of_inCalV D h.inCalV))
   have : Nontrivial ↥D.T := (Subgroup.nontrivial_iff_ne_bot D.T).2 hTne
   have : Nontrivial ↥(Subgroup.center ↥D.T) := hT2.center_nontrivial
   obtain ⟨z, hz1⟩ := exists_ne (1 : ↥(Subgroup.center ↥D.T))
@@ -98,15 +97,6 @@ theorem centralizer_cClos_le_of_ne_bot (D : Data G) {V₀ V : Subgroup G} (h : H
   rw [Set.mem_singleton_iff] at hx
   rw [hx]
   exact mem_cClos_of_mem_center D V i hzT hzc
-
-theorem Data.k_eq_one_of_isStronglyPEmbedded (D : Data G)
-    (h : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M) : D.k = 1 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  rw [ite_eq_left h]
-
-theorem Data.k_eq_one_of_three_mem (D : Data G) (hSg : UC6S846.SigmaStd D)
-    (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k = 1 :=
-  Data.k_eq_one_of_isStronglyPEmbedded D (hSg.sig1_sp 3 (h1219 ▸ h3))
 
 theorem v0_eq_bot_and_not_le_of_trichotomy (D : Data G) {V₀ V : Subgroup G}
     (h24 : ¬ normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M ∨
@@ -127,9 +117,9 @@ theorem calO2_subset_calO (n : ℕ) (M V₀ V : Subgroup G) : calO2 n M V₀ V �
   rintro X ⟨g, rfl, h, -⟩
   exact ⟨g, rfl, h⟩
 
-private theorem s16b_three_le (D : Data G) (hSg : UC6S846.SigmaStd D) :
+public theorem s16b_three_le (D : Data G) (hSg : UC6S846.SigmaStd D) :
     ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p ↥D.M := fun p hp => by
-  rw [UC6.groupPRank_eq_pRank]
+  rw [UniqueFourCatalog.groupPRank_eq_pRank]
   exact hSg.three_le p hp
 
 theorem sixteen_twentyFive (D : Data G) (h31 : R16_31 D) (h32 : R16_32 D) : R16_25 D := by
@@ -161,7 +151,7 @@ theorem sixteen_thirtyOne (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
     (h24 : R16_24c D) (h29 : R16_29 D) (h30 : R16_30 D) : R16_31 D := by
   intro V₀ V L hV hS h8
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [h8.2.2.1]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [h8.2.2.1]; exact Set.mem_singleton 3)
   exact v0_eq_bot_and_not_le_of_trichotomy D (h24 V₀ V L hV hS (Or.inr (Or.inr (Or.inr h8))))
     hS.setting.hyp16 hk (h29 V₀ V L hV hS h8).2
     (Set.eq_empty_of_subset_empty
@@ -172,7 +162,7 @@ theorem sixteen_fiftyFive (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
     R16_55 D := by
   intro V₀ V L hV hS h4
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [h4.2.2]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [h4.2.2]; exact Set.mem_singleton 3)
   have hW := h53 V₀ V L hV hS h4
   have hN : normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
     fifteen_thirteen_a D h129 h61 hSg.nonempty (s16b_three_le D hSg)

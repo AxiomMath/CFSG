@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndAbstract
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTwelve
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -45,9 +47,9 @@ theorem exists_sylow_L (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDa
     exact T_comm_W hC d t ht w hw
   have hWLH : W ≤ Subgroup.normalizer ((L ⊓ H : Subgroup G) : Set G) := fun w hw =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hw.2, Subgroup.le_normalizer (hWH hw)⟩
-  obtain ⟨P₁, hP₁, hTP₁, hWP₁⟩ := exists_invariant_sylow hW2 hWLH d.sylowT.isPGroup
+  obtain ⟨P₁, hP₁, hTP₁, hWP₁⟩ := DeltaLocal.Nine.exists_invariant_sylow_le hW2 hWLH d.sylowT.isPGroup
     (le_inf hTL (hTA.trans hNA)) hWT
-  obtain ⟨P, hP, hP₁P, hWP⟩ := exists_invariant_sylow hW2 (fun w hw => hw.2) hP₁.isPGroup
+  obtain ⟨P, hP, hP₁P, hWP⟩ := DeltaLocal.Nine.exists_invariant_sylow_le hW2 (fun w hw => hw.2) hP₁.isPGroup
     (hP₁.le.trans inf_le_left) hWP₁
   refine ⟨P, hP, hTP₁.trans hP₁P, hWP, ?_, ?_⟩
   · have heq := hP₁.eq_of_le (le_inf hP₁P (hP₁.le.trans inf_le_right))
@@ -57,11 +59,6 @@ theorem exists_sylow_L (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDa
   · have heq := d.sylowT.eq_of_le (le_inf (hTP₁.trans hP₁P) hTA)
       (inf_le_inf_right _ hP.le) (hP.isPGroup.to_le inf_le_left)
     rw [heq]
-
-omit [Finite G] in
-theorem rightConjugate_sup (X Y : Subgroup G) (g : G) :
-    rightConjugate (X ⊔ Y) g = rightConjugate X g ⊔ rightConjugate Y g :=
-  Subgroup.map_sup _ _ _
 
 omit [Finite G] in
 theorem rightConjugate_conj_conj (K : Subgroup G) (g z : G) :
@@ -108,19 +105,19 @@ theorem swap_lemma_6_10 (hloc : SectionSixLocalResults) (hC : Counterexample G D
   obtain ⟨-, -, hne', U'', hU''⟩ := inv_mem_deltaConjugates hloc hC (datum_mem_delta d)
   have hT'' : IsSylowOf 2 (rightConjugate W d.g⁻¹) (rightConjugate A d.g⁻¹ ⊓
       Subgroup.normalizer (A : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hW d.g⁻¹
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hW d.g⁻¹
     rwa [rightConjugate_inf_normalizer'] at h1
   have hS'' : IsSylowOf 2 (rightConjugate P d.g⁻¹) A := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hP d.g⁻¹
-    rwa [rightConjugate_rightConjugate_inv] at h1
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hP d.g⁻¹
+    rwa [Asc76.L26.rightConjugate_inv] at h1
   have hinv'' : rightConjugate W d.g⁻¹ ≤
       Subgroup.normalizer (rightConjugate P d.g⁻¹ : Set G) :=
     AschbacherTheorem3.rightConjugate_le_normalizer hWP d.g⁻¹
   have hI'' : IsSylowOf 2 (rightConjugate P d.g⁻¹ ⊓ rightConjugate H d.g⁻¹)
       (A ⊓ rightConjugate H d.g⁻¹) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hPH d.g⁻¹
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hPH d.g⁻¹
     rwa [AschbacherTheorem3.rightConjugate_inf, AschbacherTheorem3.rightConjugate_inf,
-      rightConjugate_rightConjugate_inv] at h1
+      Asc76.L26.rightConjugate_inv] at h1
   let d'' : DeltaDatum D Abar a := ⟨d.g⁻¹, hne', U'', hU'', rightConjugate W d.g⁻¹, hT'',
     rightConjugate P d.g⁻¹, hS'', hinv'', hI''⟩
   have hA'' : ¬ A ⊓ rightConjugate H d.g⁻¹ ≤
@@ -133,7 +130,7 @@ theorem swap_lemma_6_10 (hloc : SectionSixLocalResults) (hC : Counterexample G D
       rw [mem_rightConjugate_iff]
       simpa [mul_assoc] using hy.2
     have h2 := hle h1
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff] at h2
+    rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff] at h2
     simpa [mul_assoc] using h2
   have hTZ'' : ¬ rightConjugate W d.g⁻¹ ≤ rightConjugate (factorZStar D Abar a) d.g⁻¹ := by
     intro hle
@@ -160,13 +157,13 @@ theorem swap_lemma_6_10 (hloc : SectionSixLocalResults) (hC : Counterexample G D
     exact hba (factor_injective hC h1).symm
   refine ⟨P, y, hP, hPT, hyP, hyH, hyN, ?_, ?_⟩
   · have h1 := AschbacherTheorem3.isMulCommutative_rightConjugate hab d.g
-    rwa [rightConjugate_sup, rightConjugate_conj_conj, hback, ← hydef] at h1
+    rwa [AS81.rightConjugate_sup, rightConjugate_conj_conj, hback, ← hydef] at h1
   · have h1 : rightConjugate ((rightConjugate W d.g⁻¹ ⊔ rightConjugate (rightConjugate W d.g⁻¹)
         y'') ⊓ rightConjugate P d.g⁻¹ ⊔ rightConjugate W d.g⁻¹) d.g =
         rightConjugate (rightConjugate W d.g⁻¹ ⊔ rightConjugate (rightConjugate W d.g⁻¹) y'')
           d.g := by
       rw [hR]
-    simp only [rightConjugate_sup, AschbacherTheorem3.rightConjugate_inf,
+    simp only [AS81.rightConjugate_sup, AschbacherTheorem3.rightConjugate_inf,
       rightConjugate_conj_conj, hback, ← hydef] at h1
     exact h1
 
@@ -204,10 +201,10 @@ theorem mem_factorZStar_of_comm (hloc : SectionSixLocalResults) (hC : Counterexa
   have hR' : rightConjugate R y⁻¹ ⊔ rightConjugate W y⁻¹ = rightConjugate W y⁻¹ ⊔ W := by
     have h1 : rightConjugate (R ⊔ W) y⁻¹ = rightConjugate (W ⊔ rightConjugate W y) y⁻¹ := by
       rw [hR]
-    rwa [rightConjugate_sup, rightConjugate_sup, hback] at h1
+    rwa [AS81.rightConjugate_sup, AS81.rightConjugate_sup, hback] at h1
   have hab' : IsMulCommutative (rightConjugate W y⁻¹ ⊔ W : Subgroup G) := by
     have h1 := AschbacherTheorem3.isMulCommutative_rightConjugate hab y⁻¹
-    rwa [rightConjugate_sup, hback] at h1
+    rwa [AS81.rightConjugate_sup, hback] at h1
   have hcomm : ∀ x ∈ rightConjugate W y⁻¹ ⊔ W, ∀ x' ∈ rightConjugate W y⁻¹ ⊔ W,
       x * x' = x' * x :=
     fun x hx x' hx' => congrArg Subtype.val (hab'.is_comm.comm ⟨x, hx⟩ ⟨x', hx'⟩)
@@ -250,7 +247,7 @@ theorem mem_factorZStar_of_comm (hloc : SectionSixLocalResults) (hC : Counterexa
     exact cross_factor_centralizes D Abar hC.hyp.hcomm a b (Ne.symm hba) w₁⁻¹
       ((aschbacherThm5Preimage D (Abar b)).inv_mem hw₁b) e heA
   have hc1 : q⁻¹ * e⁻¹ * q * e = 1 :=
-    eq_one_of_mem_core hcO (twoElt_of_mem d.sylowS.isPGroup hcS)
+    eq_one_of_mem_core hcO (Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup hcS)
   have hqe : Commute q e := by
     show q * e = e * q
     calc q * e = e * q * (q⁻¹ * e⁻¹ * q * e) := by group
@@ -261,12 +258,12 @@ theorem mem_factorZStar_of_comm (hloc : SectionSixLocalResults) (hC : Counterexa
       d.sylowT.isPGroup.to_le (Subgroup.zpowers_le.mpr hqT)
     have hZ1 : Subgroup.zpowers q ≠ ⊥ := by
       rwa [Ne, Subgroup.zpowers_eq_bot]
-    obtain ⟨r₀, hr₀, hr₀2⟩ := EndSetting.exists_involution hZ2 hZ1
+    obtain ⟨r₀, hr₀, hr₀2⟩ := exists_orderOf_eq_two_of_isPGroup hZ2 hZ1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hr₀
     have hsq : (q ^ k) ^ 2 = 1 := by
       rw [← hr₀2]
       exact pow_orderOf_eq_one _
-    have hU : q ^ k ∈ AschbacherTheorem3.omegaOne d.T := mem_omegaOne (d.T.zpow_mem hqT k) hsq
+    have hU : q ^ k ∈ AschbacherTheorem3.omegaOne d.T := AschbacherTheorem3.mem_omegaOne (d.T.zpow_mem hqT k) hsq
     have hc : e⁻¹ * q ^ k * e = q ^ k := by
       have h1 : q ^ k * e = e * q ^ k := (hqe.zpow_left k).eq
       calc e⁻¹ * q ^ k * e = e⁻¹ * (q ^ k * e) := by group

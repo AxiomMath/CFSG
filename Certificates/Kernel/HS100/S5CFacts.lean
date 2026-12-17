@@ -84,7 +84,7 @@ theorem s5_mem {i : ℕ} (hi : i < 4) :
     (validA 100 s5cS[i]! && hs100FiveC2Cert.pts.toList.any (eqA 100 s5cS[i]!)) = true := by
   rw [s5cS_eq hi, Bool.and_eq_true]
   refine ⟨CFSG.KC.BfsPin.validA_unpack (allN_spec S5.permS i hi), ?_⟩
-  rw [CFSG.KC.Misc.ArrEnum.any_eqA_unpack hw (by rw [c2_pts, Array.size_ofFn]) (fun j hj => c2_get hj)
+  rw [CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw (by rw [c2_pts, Array.size_ofFn]) (fun j hj => c2_get hj)
     (fun j hj => permB_of_pp (c2_pp j hj)) (permB_of_pp (ppSC hi))]
   exact allN_spec S5.memS i hi
 

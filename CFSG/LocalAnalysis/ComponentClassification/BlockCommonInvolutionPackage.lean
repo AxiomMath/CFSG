@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCommonInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCommonInvolutionPair
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

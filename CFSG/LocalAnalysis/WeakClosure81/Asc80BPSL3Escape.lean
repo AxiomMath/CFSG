@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BPSL3Parabolics
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BPSL3Model
 import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

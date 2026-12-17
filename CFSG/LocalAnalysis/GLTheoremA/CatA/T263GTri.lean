@@ -50,25 +50,6 @@ private theorem t263_d4RankCase
   · rw [Subgroup.normalizer_eq_top_iff.2 hSn]
     exact le_top
 
-private theorem t263_exists_D4
-    {i : TauCeti.CFSGIndex} (hi : isD4any i) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.p = 2 ∧
-      i = TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩ := by
-  cases i with
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | D n q =>
-      rcases n with _ | _ | _ | _ | _ | n
-      · exact hi.elim
-      · exact hi.elim
-      · exact hi.elim
-      · exact hi.elim
-      · exact ⟨q, hv, hi, rfl⟩
-      · exact hi.elim
-    | _ => exact hi.elim
-  | _ => exact hi.elim
-
 private theorem t263_center_bot_d4
     {S : Subgroup Ω} (hSq : CFSG.Open.IsQuasisimple ↥S)
     (hSp : GLAPPrimeCore 3 ↥S = ⊥) (hD4 : catalogIs (↥S ⧸ Subgroup.center ↥S) isD4any) :

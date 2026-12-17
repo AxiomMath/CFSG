@@ -4,7 +4,9 @@ public import Certificates.Data.Kernel.MonsterB.FischerElim
 public import Aesop.BuiltinRules
 public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Mathlib.Basic.IsEmpty.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Finiteness.Attr
@@ -62,14 +64,6 @@ theorem word_invWord (h : InvPair n K F G) : ∀ w : List Nat, (∀ j ∈ w, j <
     rw [invWordL_cons, wordL_cons, word_invWord h w hw' _ hj.2.2.1]
     exact hj.2.2.2
 
-theorem invCand_eq_foldl' (n : Nat) (t : Array Nat) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem invCand_get {t : Array Nat} {s : Nat → Nat} (h1 : ∀ i < n, t[i]! < n ∧ s t[i]! = i)
     (h2 : ∀ x < n, s x < n ∧ t[s x]! = x) {x : Nat} (hx : x < n) : (invCand n t)[x]! = s x := by
   have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
@@ -96,7 +90,7 @@ theorem invCand_get {t : Array Nat} {s : Nat → Nat} (h1 : ∀ i < n, t[i]! < n
         exact hi i hlt
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
   obtain ⟨-, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl']
+  rw [YModel.Sem.invCand_eq_foldl]
   have hs := h2 x hx
   have e := hi (s x) hs.1
   rw [hs.2] at e

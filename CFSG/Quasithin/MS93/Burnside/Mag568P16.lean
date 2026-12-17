@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.Burnside.Mag568Coord
 public import CFSG.Quasithin.MS93.S34FGC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -40,11 +41,11 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
   have hα₀β := adj_baseA_baseB (puAmalgam h.le)
   have hαM : IsMVtx _ α := by
     have h1 := isMVtx_iff_of_adj _ hα
-    have h2 := not_isMVtx_baseB (puAmalgam h.le)
+    have h2 := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   obtain ⟨n, F, _, _, φ, hcardF, hφs, hnat⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcardF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_flat_at h hφs hnat hα₀
   set U := Uloc h.le L (baseA (puAmalgam h.le)) with hUdef
   set Z := U ⊓ Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) with hZdef
@@ -61,7 +62,7 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
     (qv_le_stab_of_adj _ hα).trans (stab_le_normalizer_qv _ α)
   have hXU : X ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp (hQβ.trans hβU)
   have hβX : Qv (puAmalgam h.le) (baseB _) ≤ Subgroup.normalizer (X : Set _) :=
-    le_normalizer_commutator hβU hβQ
+    CFSG.le_normalizer_commutator_of hβU hβQ
   have hZQZ : ⁅Z, Q⁆ ≤ Z := Subgroup.le_normalizer_iff_commutator_le_left.mp (hQβ.trans hZT)
   have hZQX : ⁅Z, Q⁆ ≤ X := Subgroup.commutator_mono inf_le_left le_rfl
   have hℓ : Module.finrank F (fixN (natImage ψ E)) = 1 :=
@@ -76,13 +77,13 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
   have hz₀U : z₀ ∈ U := (hZQZ hz₀).1
   set z₀' : ↥U := ⟨z₀, hz₀U⟩ with hz₀'def
   have hz₀f : natVec hψ z₀' ∈ fixN (natImage ψ E) :=
-    (burnsideMag568_mem_centralizer_iff hψ hEf z₀').mp (hZQZ hz₀).2
+    (S4A.mem_centralizer_iff_natVec hψ hEf z₀').mp (hZQZ hz₀).2
   have hz₀0 : natVec hψ z₀' ≠ 0 := fun h0 =>
     hz₀1 (congrArg Subtype.val (natVec_injective hψ (h0.trans (natVec_one hψ).symm)))
   have hline : ∀ w : ↥U, (w : (puAmalgam h.le).Universal) ∈ Subgroup.centralizer (E : Set _) →
       ∃ c : F, natVec hψ w = c • natVec hψ z₀' := by
     intro w hw
-    have hwf := (burnsideMag568_mem_centralizer_iff hψ hEf w).mp hw
+    have hwf := (S4A.mem_centralizer_iff_natVec hψ hEf w).mp hw
     obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨_, hz₀f⟩ : fixN (natImage ψ E))
       (fun h0 => hz₀0 (congrArg Subtype.val h0))).mp hℓ ⟨_, hwf⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
@@ -186,7 +187,7 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
     obtain ⟨v, hvX, hvW⟩ := hnot _ (hWtop μ hf2)
     have hvC : (v : (puAmalgam h.le).Universal) ∉
         Subgroup.centralizer (ZM (puAmalgam h.le) μ : Set _) := fun hc =>
-      hvW ((burnsideMag568_mem_centralizer_iff hψ hZμf v).mp hc)
+      hvW ((S4A.mem_centralizer_iff_natVec hψ hZμf v).mp hc)
     have hRμ : ⁅U, ZM (puAmalgam h.le) μ⁆ ≤ X :=
       burnsideMag568_le_of_orbit hψ hZμf (hμβ.trans hβX) hXU hf2 hcardμ' hvX hvC
     rcases hRG' with hR | ⟨μ', hcμ', hμ'β, hW, hZW, hne⟩
@@ -215,8 +216,8 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
           fixN (natImage ψ (ZM (puAmalgam h.le) μ)) := by
         ext y
         obtain ⟨u, rfl⟩ := natVec_surjective hψ y
-        rw [← burnsideMag568_mem_centralizer_iff hψ hZμf u,
-          ← burnsideMag568_mem_centralizer_iff hψ hZμ'f u]
+        rw [← S4A.mem_centralizer_iff_natVec hψ hZμf u,
+          ← S4A.mem_centralizer_iff_natVec hψ hZμ'f u]
         constructor
         · intro h1
           have hmem : (u : (puAmalgam h.le).Universal) ∈
@@ -245,17 +246,17 @@ theorem burnsideMag568_le_commutator_qv (h : PUHyp M T L) (hU : IsSL3U M T L)
         ext w
         constructor
         · intro hw
-          have h1 := (burnsideMag568_mem_commutator_iff hψ hZμf ⟨w, hUμ hw⟩).mp hw
+          have h1 := (S4A.mem_commutator_iff_natVec hψ hZμf ⟨w, hUμ hw⟩).mp hw
           rw [he] at h1
-          exact (burnsideMag568_mem_commutator_iff hψ hZμ'f ⟨w, hUμ hw⟩).mpr h1
+          exact (S4A.mem_commutator_iff_natVec hψ hZμ'f ⟨w, hUμ hw⟩).mpr h1
         · intro hw
-          have h1 := (burnsideMag568_mem_commutator_iff hψ hZμ'f ⟨w, hUμ' hw⟩).mp hw
+          have h1 := (S4A.mem_commutator_iff_natVec hψ hZμ'f ⟨w, hUμ' hw⟩).mp hw
           rw [← he] at h1
-          exact (burnsideMag568_mem_commutator_iff hψ hZμf ⟨w, hUμ' hw⟩).mpr h1
+          exact (S4A.mem_commutator_iff_natVec hψ hZμf ⟨w, hUμ' hw⟩).mpr h1
       have hsup := burnsideMag568_sup_eq_of_ne hw1 hw1' hf2 hcommle hcommle' hcne
       intro w hw
       have hwW : natVec hψ ⟨w, hw.1⟩ ∈ fixN (natImage ψ (ZM (puAmalgam h.le) μ)) :=
-        (burnsideMag568_mem_centralizer_iff hψ hZμf ⟨w, hw.1⟩).mp (hZW hw).2
+        (S4A.mem_centralizer_iff_natVec hψ hZμf ⟨w, hw.1⟩).mp (hZW hw).2
       rw [← hsup] at hwW
       exact (sup_le hRμ hRμ') (burnsideMag568_mem_sup_of_natVec hψ hZμf hZμ'f ⟨w, hw.1⟩ hwW)
 

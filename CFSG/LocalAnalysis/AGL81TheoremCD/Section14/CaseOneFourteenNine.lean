@@ -7,6 +7,7 @@ import CFSG.Quasithin.SteinbergCGPlanePairTransport
 import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 import CFSG.Quasithin.Vol2.Ch4Sec2T425C27A
 import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,11 +56,6 @@ private theorem subgroupOf_normal_of_le_normalizer {L M X : Subgroup G}
     (hLX : L ≤ X) (hXM : X ≤ M) (hML : M ≤ Subgroup.normalizer (L : Set G)) :
     (L.subgroupOf X).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer hLX).mpr (hXM.trans hML)
-
-omit [Finite G] in
-private theorem subgroupOf_map_subtype_eq {X : Subgroup G} (U : Subgroup ↥X) :
-    (U.map X.subtype).subgroupOf X = U :=
-  Subgroup.comap_map_eq_self_of_injective X.subtype_injective U
 
 private theorem le_core_or_le_of_normal {M L X U : Subgroup G}
     (h8 : FourteenEightData M L) (hLX : L ≤ X) (hXM : X ≤ M)
@@ -139,7 +135,7 @@ private theorem pCoreOf_top_map_facts {X : Subgroup G} :
     exact (CFSG.pCore_normal (p := 2) (G := ↥(⊤ : Subgroup ↥X))).map _
       (fun x => ⟨⟨x, trivial⟩, rfl⟩)
   have hOnormX : (O.subgroupOf X).Normal := by
-    rw [subgroupOf_map_subtype_eq P]
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq P]
     exact hPnorm
   have hO2 : IsPGroup 2 O := hP2.map X.subtype
   have hOX : O ≤ X := Subgroup.map_subtype_le P
@@ -497,7 +493,7 @@ theorem CaseOneCtx.fourteenNine_three (c : CaseOneCtx G M H E Q J R T)
   have hNTZ : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
     CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf T
   have hUX : CFSG.LocalAnalysis.RankThreeUC.uCore X T ≤ X :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.uCore_le_of_le (le_sup_right : T ≤ X)
+    UniquenessCase.UC22.uc22p22e_uCore_le (le_sup_right : T ≤ X)
   have hLeC : L ≤ Subgroup.centralizer
       (CFSG.LocalAnalysis.RankThreeUC.uCore X T : Set G) := by
     intro l hl
@@ -531,7 +527,7 @@ theorem CaseOneCtx.gnC_le_core (c : CaseOneCtx G M H E Q J R T)
   have hY0_le_NL : Y₀ ≤ Subgroup.normalizer (L : Set G) :=
     hY0_le_X.trans (hXM.trans (fourteenNine_M_le_normalizer_L h8))
   have hY0normX : (Y₀.subgroupOf X).Normal := by
-    rw [subgroupOf_map_subtype_eq Y]
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Y]
     infer_instance
   have hY0_le_D : Y₀ ≤ D := by
     rcases le_core_or_le_of_normal h8 (le_sup_left : L ≤ X) hXM hY0_le_X hY0normX
@@ -541,7 +537,7 @@ theorem CaseOneCtx.gnC_le_core (c : CaseOneCtx G M H E Q J R T)
       have hLsubY : L.subgroupOf X ≤ Y := by
         intro x hx
         have hxY0 : (x : G) ∈ Y.map X.subtype := hL hx
-        rw [← subgroupOf_map_subtype_eq Y]
+        rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Y]
         exact hxY0
       exact c.fourteenNine_three h7 h8 hLsubY
   show (gnC (T.subgroupOf X)).map X.subtype ≤ D
@@ -570,7 +566,7 @@ private theorem fourteenNine_four_frattini_top {M H E Q J R T : Subgroup G}
   let S1 : Subgroup G := T ⊓ D
   have hJ_le_S1 : J ≤ S1 := le_inf hJ_le_T hJ_le_D
   have hJeq : CFSG.Quasithin.thompsonJ S1 = J :=
-    CFSG.Quasithin.B6.thompsonJ_eq_of_le hJ_le_S1 inf_le_left
+    QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJ_le_S1 inf_le_left
   have hS1_le_X : S1 ≤ X := inf_le_left.trans le_sup_right
   let D1 : Subgroup G := D ⊓ X
   have hS1_le_D1 : S1 ≤ D1 := le_inf inf_le_right (inf_le_left.trans le_sup_right)
@@ -755,7 +751,7 @@ private theorem fourteenNine_one_le_D {M H E Q J R T : Subgroup G}
   let U0 : Subgroup G := U.map X.subtype
   have hUnorm : U.Normal := (CFSG.pCore_normal (p := 2) (G := Q)).comap π
   have hU0normX : (U0.subgroupOf X).Normal := by
-    rw [subgroupOf_map_subtype_eq U]
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq U]
     exact hUnorm
   have hXM : X ≤ M := fourteenNine_X_le_M c h8
   have hU0_le_X : U0 ≤ X := Subgroup.map_subtype_le U
@@ -768,7 +764,7 @@ private theorem fourteenNine_one_le_D {M H E Q J R T : Subgroup G}
       have hLU : L.subgroupOf X ≤ U := by
         intro x hx
         have hxU0 : (x : G) ∈ U.map X.subtype := hL hx
-        rw [← subgroupOf_map_subtype_eq U]
+        rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq U]
         exact hxU0
       exact fourteenNine_one_not_le c h7 h8 hLU
   show U0 ≤ D
@@ -796,7 +792,7 @@ private theorem fourteenNine_one_le_sup {M H E Q J R T : Subgroup G}
   have hU0_le_D : U0 ≤ D := fourteenNine_one_le_D c h7 h8
   have hU0_le_X : U0 ≤ X := Subgroup.map_subtype_le U
   have hU0normX : (U0.subgroupOf X).Normal := by
-    rw [subgroupOf_map_subtype_eq U]
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq U]
     exact hUnorm
   have hU0_le_D1 : U0 ≤ D ⊓ X := le_inf hU0_le_D hU0_le_X
   have hD1_le_NU0 : D ⊓ X ≤ Subgroup.normalizer (U0 : Set G) := by
@@ -857,7 +853,7 @@ private theorem fourteenNine_one_le_Y {M H E Q J R T : Subgroup G}
   let Z : Subgroup ↥X := CFSG.Quasithin.omegaOneCenterOf (T.subgroupOf X)
   have hTsub_le_CZ : T.subgroupOf X ≤ Subgroup.centralizer (Z : Set ↥X) := by
     rw [Subgroup.le_centralizer_iff]
-    exact (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (T.subgroupOf X)).trans
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (T.subgroupOf X)).trans
       inf_le_right
   have hS_le_CZ : S ≤ Subgroup.centralizer (Z : Set ↥X) :=
     hS_le_Tsub.trans hTsub_le_CZ

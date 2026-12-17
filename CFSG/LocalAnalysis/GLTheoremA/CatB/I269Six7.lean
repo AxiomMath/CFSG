@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS11U62Rank
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIPComp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.GLTheoremA.PartI.LevelLieU6
 
 public section
 
@@ -33,7 +38,7 @@ theorem exists_noncomm_S6 : ∃ x y : S6, x * y ≠ y * x := by
     have h2 : ({0, 1} : Finset F4).card ≤ 2 := Finset.card_le_two
     rw [Finset.card_univ, F4.card] at this
     omega
-  have hω3 : ω ^ 3 = 1 := f4_cube ω hω0
+  have hω3 : ω ^ 3 = 1 := Monster.B.Classical.ThreePlane.cube_eq_one ω hω0
   have hω21 : ω ^ 2 + 1 ≠ 0 := by
     intro h
     have h2 : (2 : F4) = 0 := CharTwo.two_eq_zero
@@ -139,13 +144,6 @@ theorem exists_noncomm_S6 : ∃ x y : S6, x * y ≠ y * x := by
     Equiv.swap_apply_def, ha_def] at h4
   exact hω1 h4
 
-theorem center_S6 : Subgroup.center S6 = ⊥ := by
-  have : IsSimpleGroup S6 := isSimple_S6
-  exact center_eq_bot_of_simple_nonabelian' (by
-    intro h
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_S6
-    exact hxy (h.is_comm.comm x y))
-
 @[expose] def E9SolvInner (S : Type) [Group S] : Prop :=
   ∀ E : Subgroup (MulAut S), IsElemAbelian 3 E → Nat.card E = 9 →
     (∀ α ∈ E, α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner S) →
@@ -155,7 +153,7 @@ theorem E9SolvInner_S6 : E9SolvInner S6 := by
   intro E hE hcard hinn
   set Ē : Subgroup S6 := E.comap (MulAut.conj : S6 →* MulAut S6) with hĒ
   have hinj : Function.Injective (MulAut.conj : S6 → MulAut S6) := fun x y h =>
-    conj_injective_of_center' center_S6 h
+    eq_of_conj_eq_conj KD1912.center_six h
   have hmem : ∀ x ∈ Ē, MulAut.conj x ∈ E := fun x hx => hx
   have hcomm : ∀ x ∈ Ē, ∀ y ∈ Ē, x * y = y * x := by
     intro x hx y hy
@@ -190,7 +188,7 @@ theorem E9SolvInner_S6 : E9SolvInner S6 := by
     rw [MulAut.conj_apply] at h1
     calc s * x = (s * x * s⁻¹) * s := by group
       _ = x * s := by rw [h1]
-  exact isSolvable_of_le_isSolvable hle
+  exact uni_isSolvable_of_le hle
 
 theorem E9SolvInner.of_mulEquiv {S T : Type} [Group S] [Group T] (hT : E9SolvInner T)
     (e : S ≃* T) : E9SolvInner S := by
@@ -217,7 +215,7 @@ theorem E9SolvInner.of_mulEquiv {S T : Type} [Group S] [Group T] (hT : E9SolvInn
   have hs := hT _ hE' hcard' hinn'
   rw [i269Fix_map] at hs
   have := hs
-  exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective (i269Fix E) e.toMonoidHom e.injective)
+  exact isSolvable_of_mulEquiv_lifted (Subgroup.equivMapOfInjective (i269Fix E) e.toMonoidHom e.injective)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -307,7 +305,7 @@ theorem layer_eq_bot_of_E9_inner {X L D : Subgroup G} (hL : GLAPComponent 3 X L)
       have hmemY : (y.1 * x.1)⁻¹ * (x.1 * y.1) ∈ Y :=
         Y.mul_mem (Y.inv_mem (Y.mul_mem (hJY y.2) (hJY x.2))) (Y.mul_mem (hJY x.2) (hJY y.2))
       have hyx : (y.1 * x.1)⁻¹ * (x.1 * y.1) ∈ GLAPPrimeCoreOf 3 Y :=
-        inf_glaPPrimeCoreOf_le Nat.prime_three hYL
+        HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le Nat.prime_three hYL
           (Subgroup.mem_inf.2 ⟨hmemY, commutator_mem_of_chevQuotHom_eq_one (hJL x.2) hx (hJL y.2)⟩)
       have hmk := mk_eq_of_mem_glaPPrimeCoreOf (Y := Y)
         (Y.mul_mem (hJY y.2) (hJY x.2)) (Y.mul_mem (hJY x.2) (hJY y.2)) hyx
@@ -331,7 +329,7 @@ theorem layer_eq_bot_of_E9_inner {X L D : Subgroup G} (hL : GLAPComponent 3 X L)
       obtain ⟨d, rfl⟩ := MonoidHom.mem_range.1 hα
       rw [hφ]
       exact chevAut_fix_chevQuotHom hDN d.2 (hJL x.2) (hYC x.1 (hJY x.2))
-    have : Group.IsSolvable ↥πJ.range := isSolvable_of_le_isSolvable hrange
+    have : Group.IsSolvable ↥πJ.range := uni_isSolvable_of_le hrange
     exact not_isSolvable_quasisimple_mod_center _ hQq (isSolvable_of_factor πJ F hFsurj hkerF)
   show sSup {J : Subgroup G | GLAPComponent 3 Y J} = ⊥
   exact sSup_eq_bot.2 fun J hJ => absurd hJ (key J)
@@ -346,7 +344,7 @@ open scoped commutatorElement
 
 theorem i269SixAt_holds (G : Type) [Group G] [Finite G] : I269SixAt G := by
   intro X L D _ hL hcat hD hDN hinn hcard
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.U62RankSound.lieIndex_isU6two hcat
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_u6two hcat
   obtain ⟨e'⟩ := LevelLieU6.bridge_u6two_stated hv hq e
   exact layer_eq_bot_of_E9_inner hL (E9SolvInner.of_mulEquiv E9SolvInner_S6 e') hDN hD hinn hcard
 

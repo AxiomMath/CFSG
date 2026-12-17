@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.Sec48U4qDefs
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModuleAbstract
 public import CFSG.LocalAnalysis.EvenBN.Common.FongSeitzFourB
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ private theorem action_eq_one_of_card_lt {X : Setup Γ G} {i : ℤ} {W : Type*} 
     rw [MonoidHom.mem_ker]
     exact hQtriv x (by
       rw [← hpc]
-      exact (CFSG.mem_openPCoreOf_iff x).mpr hx)
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx)
   let ρbar : (↥L ⧸ CFSG.pCore 2 ↥L) →* MulAut W := QuotientGroup.lift _ ρ hker
   obtain ⟨e0⟩ := (X.hyp.isLocL2_oTwoPrime (X.vert i)).quot
   let e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
@@ -148,7 +150,7 @@ private theorem exists_card_eq_two_pow_lt (X : Setup Γ G) (i : ℤ)
     ∃ b : ℕ, Nat.card N = 2 ^ b ∧ 0 < b ∧ b < 2 * X.n i := by
   have : Finite ↥N := finite_of_le_stabilizer X.hyp (H := N) (hN.trans (X.Q_le_Gi i))
   have : Finite ↥(X.Q i) := finite_of_le_stabilizer X.hyp (H := X.Q i) (X.Q_le_Gi i)
-  have hQp : IsPGroup 2 (X.Q i) := CFSG.LocalAnalysis.EvenBN.Common.isPGroup_two_of_mul_self
+  have hQp : IsPGroup 2 (X.Q i) := isPGroup_of_mul_self
     (fun v hv => by simpa [pow_two] using hQ.2 v hv)
   have hNp : IsPGroup 2 ↥N := hQp.to_le hN
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hNp
@@ -314,7 +316,7 @@ private theorem eq_one_of_sq_mem (X : Setup Γ G) (i : ℤ) (hn : 2 ≤ X.n i)
     (hQ : IsElemAbelian 2 (X.Q i)) {k : G} (hkKi : k ∈ X.Ki i)
     (hk2Q : k ^ 2 ∈ X.Q i) : k = 1 := by
   have : Finite ↥(X.Q i) := finite_of_le_stabilizer X.hyp (H := X.Q i) (X.Q_le_Gi i)
-  have hQp : IsPGroup 2 (X.Q i) := CFSG.LocalAnalysis.EvenBN.Common.isPGroup_two_of_mul_self
+  have hQp : IsPGroup 2 (X.Q i) := isPGroup_of_mul_self
     (fun v hv => by simpa [pow_two] using hQ.2 v hv)
   have hordKi : orderOf k ∣ 2 ^ X.n i - 1 := by
     have h := Subgroup.orderOf_dvd_natCard (X.Ki i) hkKi

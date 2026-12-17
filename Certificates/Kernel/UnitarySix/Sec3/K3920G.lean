@@ -32,11 +32,11 @@ theorem basic_k : basicCheck = true := by
     comp_unpack (c 3 (by norm_num)) (c 3 (by norm_num)),
     comp_unpack (c 3 (by norm_num)) (c 1 (by norm_num)),
     comp_unpack (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num)))
-      (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num))), hidA,
-    eq_unpack (canon_comp (c 1 (by norm_num)) (c 2 (by norm_num))) hid,
-    eq_unpack (canon_comp (c 3 (by norm_num)) (c 3 (by norm_num))) hid,
+      (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num))), CFSG.KC.U6Sec3.idA_eq_pidn,
+    eq_unpack (canon_comp (c 1 (by norm_num)) (c 2 (by norm_num))) CFSG.KC.U6Sec3.canon_pidn,
+    eq_unpack (canon_comp (c 3 (by norm_num)) (c 3 (by norm_num))) CFSG.KC.U6Sec3.canon_pidn,
     eq_unpack (canon_comp (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num)))
-      (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num)))) hid,
+      (canon_comp (c 3 (by norm_num)) (c 1 (by norm_num)))) CFSG.KC.U6Sec3.canon_pidn,
     PermK.valid (dPK_perm 1 (by norm_num)), PermK.valid (dPK_perm 3 (by norm_num))]
   simp only [Bool.and_eq_true, Bool.true_and]
   exact ⟨⟨hk.1.1, hk.1.2⟩, hk.2⟩

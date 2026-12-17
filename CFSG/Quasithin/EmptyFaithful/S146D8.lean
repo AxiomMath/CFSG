@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146D7
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,7 +66,7 @@ theorem Setting146.isPGroup_of_decomp (S : Setting146 G T M) {K U₁ U₂ : Subg
   have hG₁U : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
   have hKU : K ≤ Subgroup.normalizer (uOfL22 T M : Set G) := hKG.trans hG₁U
   have hZU : Zz ≤ uOfL22 T M := Z_le_conjClosure_VZ T M (mcOf T)
-  have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := S145.commutator_le_of_le_normalizer hKU
+  have h1 : ⁅uOfL22 T M, K⁆ ≤ uOfL22 T M := commutator_le_left_of_le_normalizer hKU
   have h2 : U₁ ⊔ U₂ ≤ uOfL22 T M := by
     rw [← hdec.sup]
     exact sup_le h1 hZU
@@ -139,10 +143,6 @@ section Product
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
 
-omit [Finite G] in
-theorem mem_pCoreOf_of_mem_pCore {H : Subgroup G} {x : ↥H} (h : x ∈ CFSG.pCore 2 ↥H) :
-    (x : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff x).mpr h
-
 theorem Setting146.mem_T_of_decomp (S : Setting146 G T M) {K K' : Subgroup G}
     (hK : K ∈ cComp (mcOf T)) (hL3 : KbarIsL3Two K) (hc' : ⁅K', K⁆ ≤ pCoreOf 2 (mcOf T))
     {B : Subgroup G} (hTB : T ≤ B) (hKB : K ⊓ B ≤ T) {a k₁ k₂ : ↥(mcOf T)} (haB : (a : G) ∈ B)
@@ -173,7 +173,7 @@ theorem Setting146.mem_T_of_decomp (S : Setting146 G T M) {K K' : Subgroup G}
       _ = QuotientGroup.mk k₁ * (QuotientGroup.mk d' * QuotientGroup.mk k₂) *
             (QuotientGroup.mk k₂)⁻¹ * (QuotientGroup.mk k₁)⁻¹ := by rw [hcm]
       _ = QuotientGroup.mk k₁ * QuotientGroup.mk d' * (QuotientGroup.mk k₁)⁻¹ := by group
-  have h2 := mem_pCoreOf_of_mem_pCore (QuotientGroup.eq.mp h1)
+  have h2 := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (QuotientGroup.eq.mp h1)
   have hyB : (a : G) * d * (a : G)⁻¹ ∈ B := B.mul_mem (B.mul_mem haB (hTB hd.1)) (B.inv_mem haB)
   have e : (k₁ : G) * d * (k₁ : G)⁻¹ = ((a : G) * d * (a : G)⁻¹) *
       (((a : G) * d * (a : G)⁻¹)⁻¹ * ((k₁ : G) * d * (k₁ : G)⁻¹)) := by
@@ -204,7 +204,7 @@ theorem Setting146.mem_of_sup (S : Setting146 G T M) {K K' : Subgroup G}
     rw [Subgroup.map_sup] at this
     exact this
   have hN : modO2Image (mcOf T) K ≤ Subgroup.normalizer (modO2Image (mcOf T) K' : Set _) :=
-    le_normalizer_of_forall_commute hcomm₁
+    CFSG.q_normalizes_of_comm hcomm₁
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hmem
   obtain ⟨r₁, hr₁, r₂, hr₂, hrr⟩ := hmem
   obtain ⟨k₁, hk₁, rfl⟩ := Subgroup.mem_map.mp hr₁
@@ -223,7 +223,7 @@ theorem Setting146.mem_of_sup (S : Setting146 G T M) {K K' : Subgroup G}
       QuotientGroup.mk ⟨a, haH⟩ := by
     rw [QuotientGroup.mk_mul]
     exact hrr'
-  have h4 := mem_pCoreOf_of_mem_pCore (QuotientGroup.eq.mp h3)
+  have h4 := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (QuotientGroup.eq.mp h3)
   have e : a = ((k₁ : G) * k₂) * (((k₁ : G) * k₂)⁻¹ * a) := by group
   rw [e]
   exact T.mul_mem (T.mul_mem hT₁ hT₂) (hQT (by simpa using h4))
@@ -246,7 +246,7 @@ theorem c21_cases (hTH : T ≤ mcOf T) (c21 : ∀ K ∈ cComp (mcOf T), Conc1462
   · exact Or.inl hper
   · right
     have hK' : conjSub t K ∈ cComp (mcOf T) := map_conj_mem_cComp hK (hTH ht)
-    have hne : conjSub t K ≠ K := fun heq => htn (A38.map_conj_eq_iff.mp heq)
+    have hne : conjSub t K ≠ K := fun heq => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq)
     refine ⟨conjSub t K, hK', hne, hper, hL3, ?_⟩
     rcases c21 _ hK' with ⟨hper', -⟩ | ⟨-, hL'⟩ | ⟨Kp, hKp, hKpK, -, -, hper', hL', -⟩
     · exact absurd (eq_of_le_cComp hK' hK (hper' ▸ hle K hK)).symm hne

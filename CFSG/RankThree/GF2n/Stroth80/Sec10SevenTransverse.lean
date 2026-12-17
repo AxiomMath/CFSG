@@ -41,14 +41,14 @@ private theorem exists_not_mem_wt {m : ℕ} {Y : Subgroup G} {g : G}
     (hSL : SLMNat hcY z₀ m) (hm2 : 2 ≤ m) :
     ∃ h' : G, h' ∈ QB Y ∧ h' ∉ Wt (QB Y) ((Q ⊓ QB Y) ⊔ Y) := by
   have hYcard : Nat.card ↥Y = Nat.card Z := by
-    rw [← hgZ, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [← hgZ, natCard_conjSubgroup]
   have hVcard : Nat.card ↥((Q ⊓ QB Y) ⊔ Y) = Nat.card Z ^ (m + 1) := by
     have h1 : Nat.card ↥((Q ⊓ QB Y) ⊔ Y) =
         Nat.card ↥(Vt (conjSubgroup g M) (LB (conjSubgroup g M) (conjSubgroup g Q) B)
           B Y z₀) := by rw [hVt]
     rw [h1, SLMNat.card_Vt hSL, hYcard]
   have hQcard : Nat.card ↥(QB Y) = Nat.card Q := by
-    rw [hcY.hyp.QB_Z, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hcY.hyp.QB_Z, natCard_conjSubgroup]
   have hcard : Nat.card ↥(Wt (QB Y) ((Q ⊓ QB Y) ⊔ Y)) * Nat.card Z ^ (m + 1) =
       Nat.card Q * Nat.card Z := by
     have h := hcY.card_Wt_mul_card_Vt z₀
@@ -63,7 +63,7 @@ private theorem exists_not_mem_wt {m : ℕ} {Y : Subgroup G} {g : G}
   have hq : 1 < Nat.card Z := by
     have := hcY.hyp.q4
     omega
-  have hpow : 1 < Nat.card Z ^ m := one_lt_pow' hq (by omega)
+  have hpow : 1 < Nat.card Z ^ m := one_lt_pow hq (by omega)
   have hlt : Nat.card ↥(Wt (QB Y) ((Q ⊓ QB Y) ⊔ Y)) < Nat.card Q := by
     calc Nat.card ↥(Wt (QB Y) ((Q ⊓ QB Y) ⊔ Y))
         = Nat.card ↥(Wt (QB Y) ((Q ⊓ QB Y) ⊔ Y)) * 1 := (Nat.mul_one _).symm
@@ -76,7 +76,7 @@ private theorem exists_not_mem_wt {m : ℕ} {Y : Subgroup G} {g : G}
     have hc := Subgroup.card_le_of_le hle
     rw [hQcard] at hc
     omega
-  exact IsConcreteLE.not_le_iff_exists.mp hnotle
+  exact not_le_iff_exists_mem_notMem.mp hnotle
 
 omit [Finite G] in
 private theorem comm_mul_mem_Q {hc : Ctx M Q Z B} {Y : Subgroup G}
@@ -488,7 +488,7 @@ private theorem y_bounds {hc : Ctx M Q Z B} {n m : ℕ} {H : Sec10Hyp hc n}
   have hA₀card : Nat.card ↥(Q ⊓ QB Y) = Nat.card Z ^ m :=
     Good103.card_inf_QB_eq_pow hc ht hs (SLMNat.card_Vt S.hm)
   have hYcard : Nat.card ↥Y = Nat.card Z := by
-    rw [← S.hgZ, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [← S.hgZ, natCard_conjSubgroup]
   have hweak : Nat.card Z ^ m ≤
       Nat.card ↥(Q ⊓ QB Y ⊓ QB (conjSubgroup S.h' Z)) * Nat.card Z := by
     have hQg : conjSubgroup S.g Q = QB Y := by

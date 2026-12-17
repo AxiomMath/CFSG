@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartTwo.Sec14.Item14J2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -36,38 +42,6 @@ theorem map_inSubgroup_perfectResidual {X Y : Type*} [Group X] [Group Y] [Finite
     Subgroup.map_map]
   rfl
 
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {U : Subgroup X} {t : X}
-    (h : ∀ u ∈ U, t * u * t⁻¹ ∈ U) : t ∈ Subgroup.normalizer (U : Set X) := by
-  have hle : U.map (MulAut.conj t).toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have heq : U.map (MulAut.conj t).toMonoidHom = U :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj t).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  refine ⟨h u, fun hu => ?_⟩
-  rw [← heq] at hu
-  obtain ⟨v, hv, hvu⟩ := hu
-  have hvu' : t * v * t⁻¹ = t * u * t⁻¹ := hvu
-  have : v = u := by simpa using hvu'
-  exact this ▸ hv
-
-theorem commutatorElement_mul_central {X : Type*} [Group X] {a b z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  have e₁ : z * (b * w) * z⁻¹ = b * w := by rw [← hz' (b * w), mul_inv_cancel_right]
-  have e₂ : a * (b * w) * a⁻¹ = a * b * a⁻¹ * w := by
-    calc a * (b * w) * a⁻¹ = a * b * (w * a⁻¹) := by group
-      _ = a * b * (a⁻¹ * w) := by rw [hw' a⁻¹]
-      _ = a * b * a⁻¹ * w := by group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by group
-    _ = a * b * a⁻¹ * w * (b * w)⁻¹ := by rw [e₁, e₂]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem card_le_sixty_of_lt {K : Subgroup (Perm (Fin 6))} (hK : K ≤ alternatingGroup (Fin 6))
     (hne : K ≠ alternatingGroup (Fin 6)) : Nat.card K ≤ 60 := by
   have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
@@ -78,9 +52,9 @@ theorem card_le_sixty_of_lt {K : Subgroup (Perm (Fin 6))} (hK : K ≤ alternatin
     · exact h
     · exact absurd (top_le_iff.1 (h ▸ K'.normalCore_le)) hK'
   have h1 := K'.index_normalCore_le_factorial_index
-  rw [hcore, Subgroup.index_bot, card_alternatingGroup_six] at h1
+  rw [hcore, Subgroup.index_bot, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   have h2 := K'.index_mul_card
-  rw [card_alternatingGroup_six, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv] at h2
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv] at h2
   by_contra hlt
   have h5 : K'.index ≤ 5 := by
     by_contra h6
@@ -147,7 +121,7 @@ theorem triple_cover_dichotomy (hX : Sec4.IsTripleCover X (alternatingGroup (Fin
     have key := le_normalizer_of_isSolvable (by rw [← map_pow, hx3, map_one]) hx1 hTA hxT' hTs'
       (Subgroup.map_mono hUT) hU3' hxU'
     intro t ht
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     have hpw : p (t * u * t⁻¹) ∈ U.map p := by
       have h := key (Subgroup.mem_map_of_mem p ht)
       have := (Subgroup.mem_normalizer_iff.mp h (p u)).mp ⟨u, hu, rfl⟩
@@ -202,7 +176,7 @@ theorem triple_cover_dichotomy (hX : Sec4.IsTripleCover X (alternatingGroup (Fin
         obtain ⟨q', hq', hq'z⟩ := hdecomp h
         have hg : g = q * (q⁻¹ * g) := by group
         have hh : h = q' * (q'⁻¹ * h) := by group
-        rw [hg, hh, commutatorElement_mul_central hqz hq'z]
+        rw [hg, hh, commutatorElement_mul_center hqz hq'z]
         exact Subgroup.commutator_mem_commutator hq hq' |>
           (Subgroup.isPerfect_iff.mp hPperf).le
       have hPtop : P = ⊤ := top_le_iff.mp (hXp.commutator_eq_top ▸ hcomm)
@@ -210,7 +184,7 @@ theorem triple_cover_dichotomy (hX : Sec4.IsTripleCover X (alternatingGroup (Fin
     ·
       obtain ⟨eA5⟩ := hA5
       have hPbcard : Nat.card Pb = 60 := by
-        rw [Nat.card_congr eA5.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr eA5.toEquiv, card_alternatingGroup_fin_five]
       have hPZ : P ⊓ Z = ⊥ := by
         by_contra hne
         have hZP : Z ≤ P := by
@@ -255,7 +229,7 @@ theorem triple_cover_dichotomy (hX : Sec4.IsTripleCover X (alternatingGroup (Fin
           intro g
           exact Subtype.ext ((Subgroup.mem_center_iff.mp (Subgroup.mem_subgroupOf.mp hzZ')) g)
         have hPc : commutator P = ⊤ := hPperf.commutator_eq_top
-        exact hz1 (Subtype.ext (CFSG.RankThree.PartTwo.KFacts.K412.eq_one_of_mem_center_of_mem_sylow
+        exact hz1 (Subtype.ext (eq_one_of_mem_center_of_perfect
           hPc S hSab hzc (hZ'S hzZ')))
       have hinj : Function.Injective (p.subgroupMap P) := by
         rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -276,7 +250,7 @@ theorem triple_cover_dichotomy (hX : Sec4.IsTripleCover X (alternatingGroup (Fin
           rw [h, CFSG.RankThree.inSubgroup_perfectResidual_of_isPerfect
             alternatingGroup_six_isPerfect] at h1
           have := hPbcard
-          rw [h1, card_alternatingGroup_six] at this
+          rw [h1, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
           omega
         exact (Subgroup.eq_of_le_of_card_ge hle
           (by rw [hPbcard]; exact card_le_sixty_of_lt hTA hne)).symm
@@ -338,7 +312,7 @@ theorem triple_cover_dichotomy_in {H : Type*} [Group H] [Finite H] {𝔍 : Subgr
     have key := hL (U.subgroupOf 𝔍) (Subgroup.comap_mono hUT) (by rwa [hcard hU𝔍]) (hnorm hxU)
     intro t ht
     have h := key (Subgroup.mem_subgroupOf.mpr ht : (⟨t, hT𝔍 ht⟩ : 𝔍) ∈ T')
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     have := (Subgroup.mem_normalizer_iff.mp h ⟨u, hU𝔍 hu⟩).mp (Subgroup.mem_subgroupOf.mpr hu)
     exact Subgroup.mem_subgroupOf.mp this
   · right

@@ -59,8 +59,8 @@ theorem noFusionAt_of_nbrComp {x : G} {K : Subgroup (CentralizerBar x)} (hN : Nb
   have himgS := hnd.image_Iv hS
   have hX : StatedClassicalModel (↥Iw ⧸ center ↥Iw) t 3 p f := by
     rcases hnd.tag with rfl | rfl
-    · exact stated_of_lieModel_PSL hnd.model_w
-    · exact stated_of_lieModel_PSU hnd.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSL hnd.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSU hnd.model_w
   set x₁ : G := g⁻¹ * x * g with hx₁
   have hx₁sq : x₁ * x₁ = 1 := by
     calc x₁ * x₁ = g⁻¹ * (x * x) * g := by rw [hx₁]; group

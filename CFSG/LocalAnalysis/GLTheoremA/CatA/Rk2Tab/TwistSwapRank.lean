@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixCore
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenGW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixSylow
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -14,17 +17,11 @@ section Img
 
 variable {G : Type} [Group G]
 
-theorem odd_card_pPrimeCore [Finite G] (K : Subgroup G) : Odd (Nat.card (pPrimeCore 2 K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp
-    (pPrimeCore_coprime_card (p := 2) (G := K))
-  exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
-
 theorem eq_one_of_mem_pPrimeCore_of_mul_self [Finite G] {K : Subgroup G} {h : K}
     (h2 : h * h = 1) (hO : h ∈ pPrimeCore 2 K) : h = 1 := by
   have hd2 : orderOf h ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
   have hodd : Odd (orderOf h) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCore K) (Subgroup.orderOf_dvd_natCard _ hO)
+    Odd.of_dvd_nat (GH74.Uniqueness.SU.SU7.Bar.odd_pPrimeCore K) (Subgroup.orderOf_dvd_natCard _ hO)
   rcases (Nat.dvd_prime Nat.prime_two).mp hd2 with h1 | h1
   · exact orderOf_eq_one_iff.mp h1
   · rw [h1] at hodd
@@ -55,7 +52,7 @@ theorem card_imgCore [Finite G] {K V : Subgroup G} (hVK : V ≤ K) (hsq : ∀ v 
 
 theorem isKleinFour_imgCore [Finite G] {K V : Subgroup G} (hVK : V ≤ K)
     (hsq : ∀ v ∈ V, v * v = 1) (h4 : Nat.card V = 4) : IsKleinFour (imgCore K V) := by
-  refine isKleinFour_of_card ((card_imgCore hVK hsq).trans h4) fun y => ?_
+  refine isKleinFour_of_card_four_sq ((card_imgCore hVK hsq).trans h4) fun y => ?_
   obtain ⟨v, hv, hvy⟩ := mem_imgCore_iff.mp y.2
   apply Subtype.ext
   rw [Subgroup.coe_pow, ← hvy, ← QuotientGroup.mk_pow, Subgroup.coe_one]
@@ -109,7 +106,7 @@ theorem nonempty_quot_equiv_alt7
     have hRH : R ψB ≤ H ψA := R_le_B.trans (B_le_H hco)
     have hsqR : ∀ v ∈ R ψB, v * v = 1 := fun v hv => mul_self_of_mem_R hv
     have hVL : imgCore (H ψA) (R ψB) ≤ L :=
-      le_of_isPGroup_two hLi (isPGroup_imgCore hRH hsqR card_R)
+      le_of_isPGroup_of_odd_index hLi (isPGroup_imgCore hRH hsqR card_R)
     have hy0H : y0 ψB ∈ H ψA := B_le_H hco y0_mem
     set yb := ((⟨y0 ψB, hy0H⟩ : H ψA) : H ψA ⧸ pPrimeCore 2 (H ψA)) with hyb
     have hyb2 : yb ^ 2 = 1 := by

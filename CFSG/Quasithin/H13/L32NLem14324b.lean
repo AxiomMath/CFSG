@@ -8,6 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed3FourB
 public import CFSG.GH74.SmallRanks.PSU3
 public import CFSG.Adapters.GeneralizedFitting
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -24,7 +25,7 @@ theorem lt_of_concl11 (hXΓ : X ≤ Γ) {k : ℕ} (hk : Nat.card X = 2 ^ k)
     Finite.of_injective (fun e => (e : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
   obtain ⟨-, ⟨φ⟩⟩ := h11
   let N : Subgroup ↥Γ := genFittingFStar ↥Γ
-  have hNn : N.Normal := A7Mod.genFittingFStar_normal' ↥Γ
+  have hNn : N.Normal := G11.SzG11S.B5b.fstar_normal ↥Γ
   have : Fintype (GaloisField 2 3) := Fintype.ofFinite _
   have hcard : Fintype.card (GaloisField 2 3) = Fintype.card CFSG.Quasithin.GF8 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]

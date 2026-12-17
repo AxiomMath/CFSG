@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 import CFSG.GroupTheory.PCore.PrimeCoreImages
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_mul_of_central {Q : Type*} [Group Q] [Finite Q] {C : Subgroup Q}
   have hbij : Function.Bijective μ := by
     refine hinj.bijective_of_nat_card_le ?_
     have h18 : Nat.card (Y × C) = 18 := by
-      rw [Nat.card_prod, card_eq_six_of_mulEquiv eY, hC3]
+      rw [Nat.card_prod, card_six_of_equiv eY, hC3]
     omega
   obtain ⟨⟨y, c⟩, hyc⟩ := hbij.2 q
   exact ⟨y, y.2, c, c.2, hyc⟩
@@ -96,8 +97,8 @@ theorem eq_of_central_aux {Q : Type*} [Group Q] [Finite Q] {C : Subgroup Q}
     have : w' = ⟨w, hw⟩ := eW.injective hww'
     rw [this] at hw'
     exact hw'
-  have hX6 := card_eq_six_of_mulEquiv eX
-  have hW6 := card_eq_six_of_mulEquiv eW
+  have hX6 := card_six_of_equiv eX
+  have hW6 := card_six_of_equiv eW
   exact (Subgroup.eq_of_le_of_card_ge hWX (by omega)).symm
 
 theorem card_central_cover {R : Type*} [Group R] [Finite R] (f : R →* Perm (Fin 4))
@@ -145,7 +146,7 @@ theorem eq_of_central_cover {R : Type*} [Group R] [Finite R] (f : R →* Perm (F
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := R))
   have h6 : 6 ∣ Nat.card (R ⧸ CFSG.pCore 2 R) := by
-    rw [← card_eq_six_of_mulEquiv eX]
+    rw [← card_six_of_equiv eX]
     exact Subgroup.card_subgroup_dvd_card X
   obtain ⟨b, hb⟩ := h6
   have hdvd : 2 ^ a ∣ 72 := by

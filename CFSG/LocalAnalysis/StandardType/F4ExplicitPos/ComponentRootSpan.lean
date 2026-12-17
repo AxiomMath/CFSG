@@ -93,7 +93,7 @@ theorem component_le_rationalRootSpan_of_frobenius
     group
   have haT : rootDiagUnit .F4 a ∈ Δ.torus := hva ▸ hvT
   have hap : a ^ p = 1 := by
-    apply CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    apply HardMathSupport.C14W1.rootDiagUnit_injective'
     rw [rootDiagUnit_one]
     change (rootDiagUnitHom .F4 Ω) (a ^ p) = 1
     rw [map_pow]

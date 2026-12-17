@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.T75E.J2
 public import CFSG.CGT.T75O.Class
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +18,7 @@ theorem false_of_sq_conj_permA
     (hu : z = u * (⟨permA, permA_mem⟩ : ↥P) * u⁻¹) : False := by
   set y' : ↥P := u⁻¹ * y * u with hy'
   have hy'4 : orderOf y' = 4 := by
-    have := CorB.orderOf_conj u⁻¹ y
+    have := Monster.GMS.orderOf_conj_aux u⁻¹ y
     rw [inv_inv] at this
     rw [hy', this]
     exact hy4
@@ -63,7 +65,7 @@ theorem centralizer_conj_tP
 
 theorem sec56_j2_excl : Sec56ExclAt fun Y _ => NativeSporadic.IsSporadic Y .J2 := by
   intro G _ T T₁ c Y _ ⟨e⟩ hJ
-  have hJG : NativeSporadic.IsSporadic G .J2 := isSporadic_of_mulEquiv e.symm hJ
+  have hJG : NativeSporadic.IsSporadic G .J2 := ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e.symm hJ
   have := c.hy.finite
   obtain ⟨a, ha, ha1⟩ := c.exists_mem_secA_ne_one
   have hs := c.setup ha ha1
@@ -107,7 +109,7 @@ theorem sec56_j2_excl : Sec56ExclAt fun Y _ => NativeSporadic.IsSporadic Y .J2 :
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact c.mul_comm_T hx haT
     have hTE : T ≤ E :=
-      hE.two_core T hTC hnorm (isPGroup_two_of_isElemAbelian c.hy.pair.wc.1)
+      hE.two_core T hTC hnorm (Quasithin.G92.isPGroup_two_of_elem c.hy.pair.wc.1)
     have hx : ∃ x ∈ T, x ≠ 1 ∧ x ≠ a := by
       by_contra hcon
       push Not at hcon

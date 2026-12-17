@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Faith
 public import CFSG.Quasithin.Background.B69Num
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Three
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -61,27 +63,6 @@ theorem card_sylow_two_psl_ch625 {X : Type} [Group X] [Finite X] {p : ℕ} (hX :
   have : 2 ^ a = 2 ^ 2 := le_antisymm h2 h3
   rw [this]
   norm_num
-
-theorem eq_of_ne_one_of_card_two_ch625 {Q : Type*} [Group Q] {H : Subgroup Q}
-    (h2 : Nat.card H = 2) {a c : Q} (ha : a ∈ H) (hc : c ∈ H) (ha1 : a ≠ 1) (hc1 : c ≠ 1) :
-    a = c := by
-  obtain ⟨x, y, hxy, hU⟩ := Nat.card_eq_two_iff.mp h2
-  have hmem : ∀ w : ↥H, w = x ∨ w = y := by
-    intro w
-    have : w ∈ ({x, y} : Set ↥H) := hU ▸ Set.mem_univ w
-    simpa using this
-  have h1 := hmem 1
-  have ha' := hmem ⟨a, ha⟩
-  have hc' := hmem ⟨c, hc⟩
-  have hane : (⟨a, ha⟩ : ↥H) ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
-  have hcne : (⟨c, hc⟩ : ↥H) ≠ 1 := fun h => hc1 (congrArg Subtype.val h)
-  have key : (⟨a, ha⟩ : ↥H) = ⟨c, hc⟩ := by
-    rcases h1 with h1 | h1 <;> rcases ha' with ha' | ha' <;> rcases hc' with hc' | hc'
-    all_goals first
-      | exact ha'.trans hc'.symm
-      | exact absurd (ha'.trans h1.symm) hane
-      | exact absurd (hc'.trans h1.symm) hcne
-  exact congrArg Subtype.val key
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -185,7 +166,7 @@ theorem card_range_phiR (kf1 : OutTwoNilpotentFact) (kf2 : OddSylowNormalizerFac
           have h1 := congrArg (fun w => (phiK K ⟨y, d.DL_le_NK hI hy⟩)⁻¹ * w *
             phiK K ⟨y, d.DL_le_NK hI hy⟩) h0
           simpa [mul_assoc] using h1
-        have heq := eq_of_ne_one_of_card_two_ch625 h2 ⟨r, rfl⟩ ⟨_, rfl⟩ ha hc1
+        have heq := LieType.Multipliers.L34Upper.eq_of_card_two h2 ⟨r, rfl⟩ ⟨_, rfl⟩ ha hc1
         rw [← e] at heq
         calc phiK K ⟨y, d.DL_le_NK hI hy⟩ * ρ r =
             (phiK K ⟨y, d.DL_le_NK hI hy⟩ * ρ r * (phiK K ⟨y, d.DL_le_NK hI hy⟩)⁻¹) *

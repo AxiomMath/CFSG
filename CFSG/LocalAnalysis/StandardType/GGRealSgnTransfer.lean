@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRealSgnDefs
 public import CFSG.LocalAnalysis.StandardType.GGKGForkTransfer
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLatticeElt
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,40 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 open scoped commutatorElement
-
-private theorem ggRealSgn_lift_conj_mul_inv {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
-    (Λ : R →* MulAut L') {n : L'} {w : R} (hΛn : Λ (ψ n) = MulAut.conj n) (hw : ψ n = w)
-    (e : R) : Λ (w * e * w⁻¹) = MulAut.conj n * Λ e * (MulAut.conj n)⁻¹ := by
-  have h : Λ w = MulAut.conj n := by rw [← hw, hΛn]
-  rw [← h, ← map_mul, ← map_inv, ← map_mul]
-
-private theorem ggRealSgn_lift_conj_inv_mul {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
-    (Λ : R →* MulAut L') {n : L'} {w : R} (hΛn : Λ (ψ n) = MulAut.conj n) (hw : ψ n = w)
-    (e : R) : Λ (w⁻¹ * e * w) = (MulAut.conj n)⁻¹ * Λ e * MulAut.conj n := by
-  have h : Λ w = MulAut.conj n := by rw [← hw, hΛn]
-  rw [← h, ← map_inv, ← map_mul, ← map_mul]
-
-private theorem ggRealSgn_map_centralizer {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (S : Set R) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h z ⟨x, hx, rfl⟩
-    have h' := h x hx
-    calc e x * y = e (x * e.symm y) := by rw [map_mul, MulEquiv.apply_symm_apply]
-      _ = e (e.symm y * x) := by rw [h']
-      _ = y * e x := by rw [map_mul, MulEquiv.apply_symm_apply]
-  · intro h x hx
-    have h' := h (e x) ⟨x, hx, rfl⟩
-    calc x * e.symm y = e.symm (e x * y) := by rw [map_mul, MulEquiv.symm_apply_apply]
-      _ = e.symm (y * e x) := by rw [h']
-      _ = e.symm y * x := by rw [map_mul, MulEquiv.symm_apply_apply]
-
-private theorem ggRealSgn_injective_toMonoidHom {R R' : Type} [Group R] [Group R'] (e : R ≃* R') :
-    Function.Injective e.toMonoidHom := by
-  intro a b h
-  exact e.injective (by simpa using h)
 
 private theorem ggRealSgn_weylElt {p : ℕ} {L' R : Type} [Group L'] [Finite L'] [Group R]
     {ψ : L' →* R} {Λ : R →* MulAut L'} {A : Subgroup (MulAut L')} {E : Subgroup R}
@@ -104,7 +72,7 @@ private theorem ggRealSgn_conj_mem_normalizer {L' R : Type} [Group L'] [Finite L
   have hwe : w⁻¹ * e * w ∈ E := by
     simpa only [inv_inv] using
       (Subgroup.mem_normalizer_iff.mp hwinv e).mp ((hEmem e).mpr hb)
-  rw [← ggRealSgn_lift_conj_inv_mul Λ (hΛeq rfl) hn' e]
+  rw [← ggKGTr_lift_conj_inv_mul Λ (hΛeq rfl) hn' e]
   exact (hEmem (w⁻¹ * e * w)).mp hwe
 
 private theorem ggRealSgn_conjComm_map {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
@@ -204,7 +172,7 @@ theorem ggTorusSgnComponents_of_sgnComponentDatum {p r : ℕ} {R : Type} [Group 
   set w₀ : R := ψ n with hw₀
   have hΛw0 : Λ w₀ = MulAut.conj n := by rw [hw₀, hΛn n]
   have hconj : ∀ e : R, Λ (w₀ * e * w₀⁻¹) = MulAut.conj n * Λ e * (MulAut.conj n)⁻¹ :=
-    fun e => ggRealSgn_lift_conj_mul_inv Λ (hΛn n) hw₀.symm e
+    fun e => ggKGLe_lift_conj_mul_inv Λ (hΛn n) hw₀.symm e
   have hnorm : w₀ ∈ Subgroup.normalizer (E : Set R) := by
     rw [Subgroup.mem_normalizer_iff]
     intro e
@@ -341,7 +309,7 @@ theorem ggTorusSgnComponents_of_sgnComponentDatum {p r : ℕ} {R : Type} [Group 
       have hfw' : w * f = f * w := (Subgroup.mem_centralizer_singleton_iff.mp hfw).symm
       have hcommconj : MulAut.conj n' * Λ f = Λ f * MulAut.conj n' := by
         refine mul_inv_eq_iff_eq_mul.mp ?_
-        rw [← ggRealSgn_lift_conj_mul_inv Λ (hΛn n') hn' f,
+        rw [← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' f,
           show w * f * w⁻¹ = f by rw [hfw']; group]
       have hxfix : x ∈ ggFix (Λ f) :=
         Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hx (Λ f))
@@ -362,7 +330,7 @@ theorem ggTorusSgnComponents_of_sgnComponentDatum {p r : ℕ} {R : Type} [Group 
       have hwe : w * e = e * w := by
         have h1 : (MulAut.conj n' * Λ e) * (MulAut.conj n')⁻¹ = Λ e :=
           mul_inv_eq_iff_eq_mul.mpr ha.2
-        rw [← ggRealSgn_lift_conj_mul_inv Λ (hΛn n') hn' e] at h1
+        rw [← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' e] at h1
         exact mul_inv_eq_iff_eq_mul.mp (hΛinj h1)
       have heF : e ∈ F := ⟨heE, Subgroup.mem_centralizer_singleton_iff.mpr hwe.symm⟩
       rw [mem_ggFix]
@@ -397,7 +365,7 @@ theorem ggTorusSgnComponents_of_sgnComponentDatum {p r : ℕ} {R : Type} [Group 
     obtain ⟨e, he⟩ := hAΛ (b : MulAut L') b.2
     have heE : e ∈ E := show Λ e ∈ A from he ▸ b.2
     rw [ggConjAut_apply, ggConjAut_apply, ← he,
-      ← ggRealSgn_lift_conj_mul_inv Λ (hΛn n') hn' e, hw e heE, hconj e]
+      ← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' e, hw e heE, hconj e]
   exact ⟨n', hn'N, Q', hWeyl, hconjAut, hn'Q', by rw [hHypCent]; exact hQ'comp, hpQ'⟩
 
 theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
@@ -406,7 +374,7 @@ theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
   let E' : Subgroup R' := E.map e.toMonoidHom
   have hEab' : IsElemAbelian p E' := CFSG.Open.IsElemAbelian.map hEab e.toMonoidHom
   have hcardE' : Nat.card E' = Nat.card E :=
-    Subgroup.card_map_of_injective (ggRealSgn_injective_toMonoidHom e)
+    Subgroup.card_map_of_injective (injective_toMonoidHom_cs5 e)
   have h3' : p ^ 3 ≤ Nat.card E' := by rw [hcardE']; exact h3
   have hr' : p ^ r ≤ Nat.card E' := by rw [hcardE']; exact hr
   have hsc' : ∀ g : R', (∀ e' ∈ E', g * e' = e' * g) → g ^ p = 1 → g ∈ E' := by
@@ -426,7 +394,7 @@ theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
   have hAt : GGKGSgnComponentDatumAt p E' := h E' hEab' h3' hr' hsc'
   intro w₀ hw₀ hcomm₀
   have hw₀' : GGKGIsReflAt p E' (e w₀) :=
-    hw₀.map e.toMonoidHom (ggRealSgn_injective_toMonoidHom e)
+    hw₀.map e.toMonoidHom (injective_toMonoidHom_cs5 e)
   have hcomm₀' : GGKGConjCommAt E' (e w₀) := ggRealSgn_conjComm_map e hcomm₀
   obtain ⟨w', hw'formula, J', hw'J', hJ'comp, hpJ'⟩ := hAt (e w₀) hw₀' hcomm₀'
   let w : R := e.symm w'
@@ -436,13 +404,13 @@ theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
         ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R)).map e.toMonoidHom =
       Subgroup.centralizer
         ((E' ⊓ Subgroup.centralizer ({w'} : Set R') : Subgroup R') : Set R') := by
-    rw [ggRealSgn_map_centralizer]
+    rw [ggKGLe_map_centralizer]
     congr 1
     change ⇑e.toMonoidHom '' ↑(E ⊓ Subgroup.centralizer ({w} : Set R)) =
       ↑(Subgroup.map e.toMonoidHom E ⊓ Subgroup.centralizer ({w'} : Set R'))
     rw [← Subgroup.coe_map e.toMonoidHom (E ⊓ Subgroup.centralizer ({w} : Set R)),
-      Subgroup.map_inf _ _ _ (ggRealSgn_injective_toMonoidHom e)]
-    rw [ggRealSgn_map_centralizer e ({w} : Set R), Set.image_singleton, hew]
+      Subgroup.map_inf _ _ _ (injective_toMonoidHom_cs5 e)]
+    rw [ggKGLe_map_centralizer e ({w} : Set R), Set.image_singleton, hew]
   have hcomp' : Assembly.IsComponentOf J'
       (Subgroup.map e.toMonoidHom (Subgroup.centralizer
         ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R))) := by
@@ -450,9 +418,9 @@ theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
     exact hJ'comp
   have hJcomp : Assembly.IsComponentOf (J'.comap e.toMonoidHom)
       (Subgroup.centralizer ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R)) :=
-    (isComponentOf_comap_of_injective e.toMonoidHom (ggRealSgn_injective_toMonoidHom e) hcomp').1
+    (isComponentOf_comap_of_injective e.toMonoidHom (injective_toMonoidHom_cs5 e) hcomp').1
   have hJmap : (J'.comap e.toMonoidHom).map e.toMonoidHom = J' :=
-    (isComponentOf_comap_of_injective e.toMonoidHom (ggRealSgn_injective_toMonoidHom e) hcomp').2
+    (isComponentOf_comap_of_injective e.toMonoidHom (injective_toMonoidHom_cs5 e) hcomp').2
   refine ⟨w, ?_, J'.comap e.toMonoidHom, ?_, hJcomp, ?_⟩
   · intro a ha
     have ha' : e a ∈ E' := Subgroup.mem_map_of_mem e.toMonoidHom ha
@@ -463,7 +431,7 @@ theorem ggKGSgnComponentDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
     exact h'
   · rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hew]
     exact hw'J'
-  · rw [← Subgroup.card_map_of_injective (ggRealSgn_injective_toMonoidHom e)
+  · rw [← Subgroup.card_map_of_injective (injective_toMonoidHom_cs5 e)
       (K := J'.comap e.toMonoidHom), hJmap]
     exact hpJ'
 

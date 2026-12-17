@@ -135,7 +135,7 @@ theorem exists_heisFrameP [Finite K] [Fact ℓ.Prime] [CharP K ℓ] [NeZero p]
     fun j => Module.End.eigenspace YT (1 * ζ ^ (j : ℕ)) with hE
   have hsup : ⨆ j, E j = ⊤ := NonPth.iSup_eigenspace_eq_top_p hp hpK hζ one_ne_zero hYTp
   have hmem : ∀ j v, v ∈ E j ↔ Y *ᵥ v = ζ ^ (j : ℕ) • v := fun j v => by
-    simp [hE, hYT, Matrix.toLin'_apply]
+    simp [hE, hYT, Matrix.toLin'_apply']
   have hshift : ∀ (l : K) (v : Fin n → K), Y *ᵥ v = l • v →
       Y *ᵥ (X *ᵥ v) = (ζ * l) • (X *ᵥ v) := by
     intro l v hv
@@ -162,12 +162,12 @@ theorem exists_heisFrameP [Finite K] [Fact ℓ.Prime] [CharP K ℓ] [NeZero p]
     exact hij (Fin.ext (hζ.pow_inj i.isLt j.isLt h2.symm))
   have hYB : ∀ u v, idForm h n (YT u) (YT v) = idForm h n u v := fun u v => by
     rw [Nonsplit.idForm_eq_herm, Nonsplit.idForm_eq_herm]
-    simpa [hYT, Matrix.toLin'_apply] using hYu u v
+    simpa [hYT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hYu u v
   have hV_orth : ∀ i j, i ≠ j → ∀ u ∈ E i, ∀ v ∈ E j, herm σ u v = 0 := by
     intro i j hij u hu v hv
     have := NonCube.eigen_orthogonal hYB (hlam_ne i j hij)
-      (by simpa [hYT, Matrix.toLin'_apply] using (hmem i u).mp hu)
-      (by simpa [hYT, Matrix.toLin'_apply] using (hmem j v).mp hv)
+      (by simpa [hYT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (hmem i u).mp hu)
+      (by simpa [hYT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (hmem j v).mp hv)
     rwa [Nonsplit.idForm_eq_herm] at this
   have hnd : ((idForm h n).domRestrict₁₂ (E 0) (E 0)).SeparatingLeft :=
     NonCube.separatingLeft_of_orth_iSup (idForm_separatingLeft h n) E

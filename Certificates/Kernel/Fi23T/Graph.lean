@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
@@ -129,14 +131,6 @@ theorem orbit_sub {α G : Type*} [Group G] [Finite G] [MulAction G α] {Gab : Se
   rw [h] at hT'
   exact hT'.1
 
-omit [DecidableEq P] in
-theorem perm_apply_inv (g : Equiv.Perm P) (x : P) : g (g⁻¹ x) = x := by
-  rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-
-omit [DecidableEq P] in
-theorem perm_inv_apply (g : Equiv.Perm P) (x : P) : g⁻¹ (g x) = x := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
-
 namespace TSys
 
 variable {A : Subgroup (Equiv.Perm P)} {τ : P → Equiv.Perm P} (hs : TSys A τ)
@@ -156,7 +150,7 @@ theorem conj_self (y x : P) : τ (τ y x) = τ y * τ x * τ y := by
 
 omit [DecidableEq P] in
 theorem conj_inv {g : Equiv.Perm P} (hg : g ∈ A) (x : P) : τ x = g * τ (g⁻¹ x) * g⁻¹ := by
-  rw [← hs.conj g hg, perm_apply_inv]
+  rw [← hs.conj g hg, CFSG.perm_apply_inv_self]
 
 theorem mem_smul_self {V : Finset P} {h : P} : h ∈ τ h • V ↔ h ∈ V := by
   rw [← Finset.inv_smul_mem_iff, hs.inv, Equiv.Perm.smul_def, hs.self]

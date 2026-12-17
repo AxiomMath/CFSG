@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGA11CohDefs
 public import CFSG.LocalAnalysis.StandardType.GGA11CohFaith
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -45,31 +46,13 @@ private lemma a11cc_tv9mat_bridge (a b : Fin 12) :
 
 end
 
-private lemma a11cc_swap_val_lt_three (l k : Fin 4) (hkl : k ≠ l) : (Equiv.swap l 3 k).val < 3 := by
-  fin_cases l <;> fin_cases k <;> simp_all <;> decide
-
 private def a11cc_jFun (l k : Fin 4) (hkl : k ≠ l) : Fin 3 :=
-  ⟨(Equiv.swap l 3 k).val, a11cc_swap_val_lt_three l k hkl⟩
+  ⟨(Equiv.swap l 3 k).val, swap_val_lt_three l k hkl⟩
 
 private lemma a11cc_jFun_castSucc (l k : Fin 4) (hkl : k ≠ l) :
     (a11cc_jFun l k hkl).castSucc = Equiv.swap l 3 k := by
   apply Fin.ext
   rfl
-
-private lemma a11cc_n_sq_comm {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
-    (h : A11GlueHyp φ₃ f n) (l i : Fin 4) :
-    (n l)^2 * f i = f i * (n l)^2 := by
-  have hswap := h.2.2.2.2.2.2.1
-  have h1 := hswap l i
-  have h2 := hswap l (Equiv.swap l 3 i)
-  have h3 : (n l)^2 * f i * ((n l)^2)⁻¹ = f i := by
-    rw [sq, _root_.mul_inv_rev]
-    rw [show n l * n l * f i * ((n l)⁻¹ * (n l)⁻¹) =
-        n l * (n l * f i * (n l)⁻¹) * (n l)⁻¹ from by group]
-    rw [h1, h2]
-    congr 1
-    fin_cases l <;> fin_cases i <;> decide
-  rwa [mul_inv_eq_iff_eq_mul] at h3
 
 private lemma a11cc_f_swap_eq {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
     (h : A11GlueHyp φ₃ f n) (l k : Fin 4) (hkl : k ≠ l) :
@@ -88,7 +71,7 @@ private lemma a11cc_conj_fk_eq {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n :
   rw [hfk]
   have hφeq : φ₃ (T9 (a11cc_jFun l k hkl)) = f (a11cc_jFun l k hkl).castSucc := (a11cc_f_swap_eq h l k hkl).symm
   have hsq : φ₃ (T9 (a11cc_jFun l k hkl)) * (n l)^2 = (n l)^2 * φ₃ (T9 (a11cc_jFun l k hkl)) := by
-    rw [hφeq]; exact (a11cc_n_sq_comm h l _).symm
+    rw [hφeq]; exact (n_sq_comm h l _).symm
   have hsq' : φ₃ (T9 (a11cc_jFun l k hkl)) * (n l * n l) = (n l * n l) * φ₃ (T9 (a11cc_jFun l k hkl)) := by
     simpa [pow_two] using hsq
   have key : (n l * n l) * ((n l)⁻¹ * ((n l)⁻¹ * φ₃ (T9 (a11cc_jFun l k hkl)) * n l) * n l)
@@ -97,25 +80,6 @@ private lemma a11cc_conj_fk_eq {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n :
         = φ₃ (T9 (a11cc_jFun l k hkl)) * (n l * n l) from by group]
     exact hsq'
   exact mul_left_cancel key
-
-private lemma a11cc_f_l_centralizes_Xe {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
-    (h : A11GlueHyp φ₃ f n) (l : Fin 4) (a b : Fin 12) :
-    f l * Xe φ₃ n l a b = Xe φ₃ n l a b * f l := by
-  have hcomp := h.2.2.2.2.2.2.2
-  have hcent : ∀ x ∈ φ₃.range, f 3 * x = x * f 3 := by
-    intro x hx
-    exact (Subgroup.mem_centralizer_iff.mp (hcomp.1 hx)) (f 3) (by simp)
-  have hfl : f l = n l * f 3 * (n l)⁻¹ := by
-    have := h.2.2.2.2.2.2.1 l 3
-    rw [show Equiv.swap l 3 3 = l from by fin_cases l <;> rfl] at this
-    exact this.symm
-  have hx : f 3 * φ₃ (tvAt l a b) = φ₃ (tvAt l a b) * f 3 :=
-    hcent _ (φ₃.mem_range.mpr ⟨_, rfl⟩)
-  rw [hfl, Xe]
-  calc (n l * f 3 * (n l)⁻¹) * (n l * φ₃ (tvAt l a b) * (n l)⁻¹)
-      = n l * (f 3 * φ₃ (tvAt l a b)) * (n l)⁻¹ := by group
-    _ = n l * (φ₃ (tvAt l a b) * f 3) * (n l)⁻¹ := by rw [hx]
-    _ = (n l * φ₃ (tvAt l a b) * (n l)⁻¹) * (n l * f 3 * (n l)⁻¹) := by group
 
 private lemma a11cc_blk9_mk (c : Fin 12) (hc : c.val < 9) :
     a11cc_blk9 (⟨c.val, hc⟩ : Fin 9) = blk c := by
@@ -182,14 +146,6 @@ private lemma a11cc_T9_comm_tv9 (j : Fin 3) (c d : Fin 12) (hcd : c ≠ d)
   change T9mat j * a11cc_tv9mat c d = a11cc_tv9mat c d * T9mat j
   exact a11cc_T9mat_comm_tv9mat j c d hcd hc9 hd9 hjc hjd
 
-private lemma a11cc_blk_swapBlocks (l : Fin 4) (a : Fin 12) :
-    blk (swapBlocks l a) = Equiv.swap l 3 (blk a) := by
-  fin_cases l <;> fin_cases a <;> decide
-
-private lemma a11cc_val_swapBlocks_lt (l : Fin 4) (a : Fin 12) (ha : blk a ≠ l) :
-    (swapBlocks l a).val < 9 := by
-  fin_cases l <;> fin_cases a <;> simp_all [blk] <;> decide
-
 private lemma a11cc_f_centralizes_Xe {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
     (h : A11GlueHyp φ₃ f n) {i l : Fin 4} (hil : i ≠ l) {a b : Fin 12} (hab : a ≠ b)
     (ha : blk a ≠ l) (hb : blk b ≠ l) (hai : blk a ≠ i) (hbi : blk b ≠ i) :
@@ -198,8 +154,8 @@ private lemma a11cc_f_centralizes_Xe {G : Type} [Group G] {φ₃ : SL 9 →* G} 
   have hcd : swapBlocks l a ≠ swapBlocks l b := by
     intro hcd
     exact hab ((swapBlocks l).injective hcd)
-  have hc9 : (swapBlocks l a).val < 9 := a11cc_val_swapBlocks_lt l a ha
-  have hd9 : (swapBlocks l b).val < 9 := a11cc_val_swapBlocks_lt l b hb
+  have hc9 : (swapBlocks l a).val < 9 := a11rc_val_lt_of_blk_ne l a ha
+  have hd9 : (swapBlocks l b).val < 9 := a11rc_val_lt_of_blk_ne l b hb
   have hjc : blk (swapBlocks l a) ≠ j.castSucc := by
     rw [a11cc_blk_swapBlocks, show j.castSucc = Equiv.swap l 3 i from a11cc_jFun_castSucc l i hil]
     exact fun hh => hai ((Equiv.swap l 3).injective hh)
@@ -408,7 +364,7 @@ private lemma a11cc_evT_centralizes_of_support {G : Type} [Group G] {φ₃ : SL 
   have hcommC : ∀ i j, Commute (f i) (f j) := h.2.2.1
   have hord7 : ∀ i, f i ^ 7 = 1 := fun i => by
     have := pow_orderOf_eq_one (f i); rwa [h.2.2.2.1 i] at this
-  have hcm : Commute (f m) (Xe φ₃ n m a b) := a11cc_f_l_centralizes_Xe h m a b
+  have hcm : Commute (f m) (Xe φ₃ n m a b) := f_l_centralizes_Xe h m a b
   have hcl : Commute (f l) (Xe φ₃ n m a b) := a11cc_f_centralizes_Xe h hlm hab ham hbm hal hbl
   have hw_eq : w = w l • Pi.single l (1 : ZMod 7) + w m • Pi.single m (1 : ZMod 7) := by
     ext k

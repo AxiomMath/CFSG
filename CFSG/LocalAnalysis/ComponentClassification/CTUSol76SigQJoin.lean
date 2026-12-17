@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39Join
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigQDisc
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -128,7 +131,7 @@ theorem exists_isKleinFour_map_eq_of_le_range {Y Q : Type} [Group Y] [Finite Y] 
       hEb.card_four]
   · refine hinjP _ (pow_mem hy 2) 1 (one_mem P) ?_
     rw [map_pow, map_one]
-    exact FooteLit.sq_eq_one_of_isKleinFour hEb (by rw [← hmap]; exact mem_map_of_mem ψ hy)
+    exact kleinFour_sq hEb (by rw [← hmap]; exact mem_map_of_mem ψ hy)
 
 theorem exists_isKleinFour_le_inf_centralizer {D : Subgroup G} (hD : IsPGroup 2 D)
     (hDK : D ≤ normalizer (K : Set G)) {Ab : Subgroup (coreQuot K)} (hAb : IsKleinFour Ab)
@@ -160,7 +163,7 @@ theorem exists_isKleinFour_le_inf_centralizer {D : Subgroup G} (hD : IsPGroup 2 
   refine ⟨P.map Y.subtype, FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_, map_subtype_le _⟩
   · rw [Subgroup.card_map_of_injective Y.subtype_injective, hP.card_four]
   · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hP hv, map_one]
+    rw [← map_pow, kleinFour_sq hP hv, map_one]
 
 omit [Finite G] in
 theorem comm_mul_mem_oddCoreIn_iff {k c a : G} (hk : k ∈ K) (hc : c ∈ coreActionKernel K)
@@ -236,7 +239,7 @@ theorem exists_isKleinFour_le_inf_centralizer_of_center_eq_bot (hK : IsTwoCompon
       have hn := (normalizer_le_normalizer_coreActionKernel (J := K)) (le_normalizer (inv_mem hk))
       have h1 := (mem_normalizer_iff.mp hn c).mp hc
       rwa [inv_inv] at h1
-  obtain ⟨d₁, hd₁, hd₁1⟩ := exists_mem_ne_one_of_isKleinFour hD
+  obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_isKleinFour hD
   obtain ⟨d₂, hd₂, hd₂z⟩ := exists_not_mem_zpowers_of_isKleinFour hD hd₁
   obtain ⟨k₁, hk₁, hc₁⟩ := exists_inv_mul_mem_coreActionKernel hK (hDM hd₁)
   obtain ⟨k₂, hk₂, hc₂⟩ := exists_inv_mul_mem_coreActionKernel hK (hDM hd₂)
@@ -249,7 +252,7 @@ theorem exists_isKleinFour_le_inf_centralizer_of_center_eq_bot (hK : IsTwoCompon
   have hsq : ∀ (d : G) (k : G) (hk : k ∈ K), d ∈ D → k⁻¹ * d ∈ coreActionKernel K →
       π ⟨k, hk⟩ * π ⟨k, hk⟩ = 1 := by
     intro d k hk hd hc
-    have hd2 : d * d = 1 := by rw [← sq]; exact FooteLit.sq_eq_one_of_isKleinFour hD hd
+    have hd2 : d * d = 1 := by rw [← sq]; exact kleinFour_sq hD hd
     have hkk : k * k ∈ coreActionKernel K := by
       have e : (k⁻¹ * (k⁻¹ * d) * k) * (k⁻¹ * d) = (k * k)⁻¹ := by
         calc (k⁻¹ * (k⁻¹ * d) * k) * (k⁻¹ * d) = k⁻¹ * k⁻¹ * (d * d) := by
@@ -357,7 +360,7 @@ theorem solomonQTwoDisconnectedSylowCentFor_of_cyc (h : SolomonQTwoDisconnectedS
     refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
     · rw [hDG, Subgroup.card_map_of_injective Q'.subtype_injective, hD4.card_four]
     · obtain ⟨v, hv, rfl⟩ := hx
-      rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hD4 hv, map_one]
+      rw [← map_pow, kleinFour_sq hD4 hv, map_one]
   have hDQ : DG ≤ Q' := map_subtype_le _
   have hDM : DG ≤ oddTwoCoreIn N ⊔ twoLayerIn N := hDQ.trans inf_le_left
   have hDK : DG ≤ normalizer (K : Set G) := fun g hg => by

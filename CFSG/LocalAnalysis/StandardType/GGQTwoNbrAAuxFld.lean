@@ -91,7 +91,7 @@ theorem qTwoNbrA_tcj_nbr (hTCJ : GGTCJKnown) (hRig : GGLabelRigidInput)
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hTC ↥K ψ hψsurj hψker hKperf (K.normalizerMonoidHom ⟨x, hxN⟩) hep hφe
       (J.subgroupOf K) hJcomp
-  refine ⟨labJ, hlabJ, ?_, ggHasLabel_of_mulEquiv eJ hhasJ⟩
+  refine ⟨labJ, hlabJ, ?_, ggTP_hasLabel_of_mulEquiv eJ hhasJ⟩
   rw [← hEq]
   exact hdvd
 

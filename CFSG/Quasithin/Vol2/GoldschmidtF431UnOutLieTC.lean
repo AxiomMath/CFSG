@@ -29,10 +29,10 @@ theorem tfc_isAlt : (Matrix.toBilin' (miyamotoJ4 h.fixedField)).IsAlt := by
 
 theorem tfc_nondeg : (Matrix.toBilin' (miyamotoJ4 h.fixedField)).Nondegenerate :=
   Matrix.nondegenerate_toBilin'_iff.mpr
-    (Matrix.nondegenerate_of_det_ne_zero (det_miyamotoJ4_ne_zero (K := h.fixedField)))
+    (Matrix.Nondegenerate.of_det_ne_zero (det_miyamotoJ4_ne_zero (K := h.fixedField)))
 
 theorem tfc_map_isometryGroup :
-    (BilinForm.isometryGroup (Matrix.toBilin' (miyamotoJ4 h.fixedField))).map
+    (LinearMap.isometryGroup (Matrix.toBilin' (miyamotoJ4 h.fixedField))).map
       (basisMatrixEquiv (Pi.basisFun h.fixedField (Fin 4))).toMonoidHom = miyamotoSp4 h := by
   ext M
   rw [Subgroup.mem_map_equiv, isometry_iff_matrix (Pi.basisFun h.fixedField (Fin 4)),
@@ -51,14 +51,6 @@ theorem tfc_card_FixBar :
     Nat.card (miyamotoFixBar h) = (2 ^ f) ^ 4 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1)) := by
   rw [← tfc_card_Sp4 h]
   exact (Nat.card_congr (miyamotoSp4EquivFixBar h).toEquiv).symm
-
-theorem tfc_twoPart_eq_of_card {G : Type*} [Group G] {X : Subgroup G} {k m : ℕ} (hm : ¬ 2 ∣ m)
-    (e : Nat.card X = 2 ^ k * m) : twoPart X = 2 ^ k := by
-  unfold twoPart
-  rw [e, Nat.factorization_mul (by positivity) (fun h0 => hm (by rw [h0]; exact dvd_zero 2)),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 theorem tfc_not_dvd_mul {a b : ℕ} (ha : 2 ∣ a) (hb : 2 ∣ b) (ha0 : 0 < a) (hb0 : 0 < b) :
     ¬ 2 ∣ (a - 1) * (b - 1) := by

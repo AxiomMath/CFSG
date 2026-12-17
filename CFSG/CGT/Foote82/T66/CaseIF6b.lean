@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIF6
 public import CFSG.CGT.Foote82.T66.CaseIHeartH
 public import CFSG.CGT.Foote82.T66.CaseIF8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,7 +29,7 @@ theorem Hyp.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hm : m ≤ 1)
   obtain ⟨J, hJ, hEJ⟩ := h.exists_component_eq hK2 h25
   have hqE : Open.IsQuasisimple ↥(layerIn G) := by rw [hEJ]; exact hJ.2.2
   obtain ⟨T₀, hzT, hyT⟩ := exists_sylow_T₀ (m := m)
-  have hEG : layerIn G ≤ G := layerIn_le G
+  have hEG : layerIn G ≤ G := BranchB.layerIn_le G
   have hEn : ((layerIn G).subgroupOf G).Normal := by
     rw [layerIn_subgroupOf]
     have : (CFSG.layer ↥G).Characteristic := CFSG.LocalCores.layer_characteristic
@@ -34,7 +37,7 @@ theorem Hyp.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hm : m ≤ 1)
   have hirr : IsIrr (layerIn G) ⊤ := hext.setup.isIrr_of_layerIn_le le_rfl
   have hLcomp : IsComponentOf L (G ⊓ Subgroup.centralizer {z}) := by
     have := h.setup6.component
-    rwa [centralizer_zpowers_eq] at this
+    rwa [CaseIClimbAux.centralizer_zpowers'] at this
   have hPE : PP ψ (T₀ : Subgroup (Perm (Fin (m + 6 + 2)))) ≤ layerIn G :=
     (h.PP_le_H _).trans h.H_le_layerIn
   have hsyl : ∃ (m' : ℕ) (P : Subgroup ↥(layerIn G)) (Q : Subgroup (alternatingGroup (Fin m'))),
@@ -54,7 +57,7 @@ theorem Hyp.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hm : m ≤ 1)
           (pe ψ) pe_injective).symm).trans (Subgroup.subgroupOfEquivOfLe inf_le_right).symm⟩
   have hk : m + 6 = 6 ∨ m + 6 = 7 := by omega
   obtain ⟨-, hb⟩ := h511 V (layerIn G) G L z (m + 6) (eL h) hEG hEn
-    (h.relIndex_layerIn hK2 h25).le (isQuasisimple_native' hqE) h.odd_card_center_layerIn
+    (h.relIndex_layerIn hK2 h25).le (Quasithin.B1Red.isQuasisimple_of_open hqE) h.odd_card_center_layerIn
     (h.centralizer_layerIn_le hK2 h25) hirr h.z_mem_G h.std.orderOf_s hLcomp hk
     h.isAltNaturalModule_L (fun c hc => h.finrank_eq_two c hc)
   have hcardH : Nat.card (HH G L v) = (m + 6 + 2).factorial / 2 := by
@@ -103,11 +106,11 @@ theorem Hyp.false_of_le7 (h : Hyp G L z v H₁ m ψ) (hm : m ≤ 1)
         exact (Nat.factorial_inj (by omega)).1 h720
       have hsum := Set.ncard_add_ncard_compl ({i | τ i = i} : Set (Fin 9))
       rw [← Nat.card_coe_set_eq, h6, Nat.card_eq_fintype_card, Fintype.card_fin] at hsum
-      have hsupp : ({i | τ i = i} : Set (Fin 9))ᶜ = (τ.support : Set (Fin 9)) := by
+      have hsupp : ({i | τ i = i} : Set (Fin 9))ᶜ = (τ.supportFinset : Set (Fin 9)) := by
         ext i
-        simp [Equiv.Perm.mem_support]
+        simp [Equiv.Perm.mem_supportFinset_iff]
       rw [hsupp, Set.ncard_coe_finset] at hsum
-      obtain ⟨hs, -⟩ := card_support_of_mul_self hττ
+      obtain ⟨hs, -⟩ := involution_cycle_data hττ
       omega
     · exact hfin (Subgroup.eq_of_le_of_card_ge hHE (by rw [hcardE, hcardH, h9])).symm
   · rw [h259, hcardH] at hdvd

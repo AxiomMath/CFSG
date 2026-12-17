@@ -14,15 +14,15 @@ namespace CFSG.Monster.GMS
 
 open CFSG.Blueprint.NativeSporadic
 open CFSG.Sporadic.Co1.U6OddNative (u1 u2)
-open CFSG.Sporadic.Co1.Module.U6Odd (U0 card_U0 finite_co1 norm_ex_five norm_ex_seven
-  norm_ex_eleven s0_exists y₀_mem_cls conj_fix)
+open CFSG.Sporadic.Co1.Module.U6Odd (U0 card_U0 norm_ex_five norm_ex_seven norm_ex_eleven s0_exists
+  y₀_mem_cls conj_fix)
 open CFSG.Sporadic.SmallF2 (toVecD)
 
 namespace U6Odd
 
 theorem u6Hyp :
     U6Hyp ↥U0 := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hp2 : ¬ 5 ^ 2 ∣ Nat.card U0 := by rw [card_U0]; norm_num
   have hp7 : ¬ 7 ^ 2 ∣ Nat.card U0 := by rw [card_U0]; norm_num
   have hp11 : ¬ 11 ^ 2 ∣ Nat.card U0 := by rw [card_U0]; norm_num
@@ -61,7 +61,7 @@ theorem u6Hyp :
 theorem odd_lt_of_le_U0
     (M : Subgroup Co1) (hM : M ≤ U0) (hodd : Odd (Nat.card M)) :
     Nat.card M < 3000 := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hcard : Nat.card (M.subgroupOf U0) = Nat.card M :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hM).toEquiv
   have := u6Hyp.odd_card_lt (M.subgroupOf U0) (by rw [hcard]; exact hodd)

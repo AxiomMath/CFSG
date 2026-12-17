@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67N2
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,10 +18,6 @@ open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.GH74.GL
 section Dispatch
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem natCast_eq_one_iff {r q : ℕ} (hq : 1 ≤ q) : (q : ZMod r) = 1 ↔ r ∣ q - 1 := by
-  rw [← Nat.cast_one (R := ZMod r), ZMod.natCast_eq_natCast_iff]
-  exact ⟨fun h => (Nat.modEq_iff_dvd' hq).mp h.symm, fun h => ((Nat.modEq_iff_dvd' hq).mpr h).symm⟩
 
 theorem false_of_inner_Ln45 {n : ℕ} (hn : n = 4 ∨ n = 5) {r : ℕ} [Fact r.Prime] (hr2 : Odd r)
     (hrK : ¬ r ∣ Nat.card K) {V Z : Subgroup (MulAut (projectiveSL n K))}
@@ -34,7 +31,7 @@ theorem false_of_inner_Ln45 {n : ℕ} (hn : n = 4 ∨ n = 5) {r : ℕ} [Fact r.P
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   by_cases hA : r ∣ Nat.card K - 1
   · exact he1 hA
-  · have hq1' : (Nat.card K : ZMod r) ≠ 1 := fun h => hA ((natCast_eq_one_iff hq1).mp h)
+  · have hq1' : (Nat.card K : ZMod r) ≠ 1 := fun h => hA ((natCast_eq_one_iff_dvd hq1).mp h)
     by_cases hdiv : n / orderOf (Nat.card K : ZMod r) ≤ 1
     · have : IsElementaryAbelian r ↥V := hVe
       obtain ⟨W, hWe, hWc, -, -⟩ := Ln.exists_lift_group (K := K) (n := n) hn3 hA hVc hVD

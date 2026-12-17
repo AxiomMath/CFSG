@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229ZB
 public import CFSG.GroupTheory.OddOrderClosurePerfect
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTwelveCommutant
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -65,10 +70,10 @@ theorem omegaMinusData_of_df (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : S
         (isU4_of_isOmegaMinus hom6')).1 (by decide)
     · obtain ⟨hEven, hOm4, K, hKf, hKfin, b, c, π, hKcard, hhbc, hsum⟩ := hom4
       have hk : 1 ≤ f / 2 := by
-        exact CFSG.ComponentClassification.CatLeafProof.one_le_of_card_eq_pow hKcard
+        exact one_le_of_card_eq_pow hKcard
       have hL2f : IsL2 ↥(barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L))
-          (2 * (f / 2)) := isL2_of_isOmegaMinus_four hk hOm4
-      have hfn : n = 2 * (f / 2) := S17.isL2_field_unique hL2 hL2f
+          (2 * (f / 2)) := KOB.isL2_of_isOmegaMinus_four hk hOm4
+      have hfn : n = 2 * (f / 2) := Inputs1719.Thm14_5.isL2_param_unique hL2 hL2f
       have hEven' : Even n := ⟨f / 2, by omega⟩
       have hnf : n / 2 = f / 2 := by omega
       refine ⟨hEven', ?_, K, hKf, hKfin, b, c, π, ?_, hhbc, hsum⟩
@@ -108,13 +113,13 @@ theorem gap_18_12_K_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     S17.hyp1754_of_thin_mem_calL0Star D h1742 h.hp h.hL hL0 hthin
   obtain ⟨m, hHinf, hm, hpow, hL2m⟩ :=
     S17.exists_p1642_isL2_of_self h1742 h641 h642 h643 h.hp h.hL hL0 hthin
-  have hmn : m = n := S17.isL2_field_unique hL2m hL2B
+  have hmn : m = n := Inputs1719.Thm14_5.isL2_param_unique hL2m hL2B
   have hm' : S17.P17_64_2 D p n := hmn ▸ hm
   have hpow' : IsPowTwo n := hmn ▸ hpow
   have hcong : (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)] := (h643 p h54 n hm').2
   have hpn : p ∣ 2 ^ n + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
-  have hn2 : 2 ≤ n := uc22p20g_two_le_of_isL2 hL2B
+    dvd_of_cong hcong
+  have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2B
   have hn2' : n ≠ 2 := by
     intro h2
     exact h184 (S17.isAlt_five_of_isL2_two (h2 ▸ hL2B))
@@ -137,7 +142,7 @@ theorem gap_18_12_K_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
   have hnot3 : ¬ 3 ∣ 2 ^ n + 1 := by
     intro hd
     have h0 : (2 ^ n + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd hd
-    rw [Nat.add_mod, CFSG.two_pow_mod_three_of_even hnEven] at h0
+    rw [Nat.add_mod, two_pow_mod_three_even hnEven] at h0
     norm_num at h0
   obtain ⟨KA, KB, hKA, hKB, hL2KA, hshapeKB, hne⟩ :=
     S17.exists_two_calC_of_p1642 hm' hHinf
@@ -183,7 +188,7 @@ theorem gap_18_12_K_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     intro halt
     have hL2two : IsL2 (Bar2 K) 2 := S17.isL2_PSL2_two_of_isAlt_five halt
     rcases hKshape with hL2K | hU3K
-    · exact hn2' (S17.isL2_field_unique hL2K hL2two)
+    · exact hn2' (Inputs1719.Thm14_5.isL2_param_unique hL2K hL2two)
     · exact absurd (lieModel_eq_of_isChar2LieShape hU3K
         (Or.inr (Or.inl ⟨rfl, rfl⟩)) hL2two).1 (by decide)
   have hKstar : K ∈ S17.calL0Star D p := by
@@ -193,7 +198,7 @@ theorem gap_18_12_K_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     exact ⟨⟨K, hKp, hKcc.symm⟩, ⟨k, hk ▸ hKshape⟩, hnotaltK⟩
   obtain ⟨-, hOm4, Kf, hKf, hKfin, b, c, π, hKcard, hbc, hsum⟩ :=
     omegaMinusData_of_df D h hm3 h6b h7b h8 h9 h10 hL2
-  have hCX := hKC (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  have hCX := hKC (s15_LP_vtil_sq_eq_one V₀ V hV)
     (barSub V₀ V hV (conjClosure D.M L)) (n / 2) Kf b c π hKcard hbc hsum
   have h4n : 4 * (n / 2) = 2 * n := by
     obtain ⟨r, hr⟩ := hnEven

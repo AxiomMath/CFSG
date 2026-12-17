@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.TwoModel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.KFact2811
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -85,7 +89,7 @@ theorem kFactPSp43TwoSubgroups_holds : KFactPSp43TwoSubgroups := by
     exact modelHom_mem e a
   have hQ'comm : ∀ a ∈ Q₀.map φ, ∀ b ∈ Q₀.map φ, a * b = b * a :=
     comm_of_map (fun u hu v hv => L.subtype_injective (by
-      rw [map_mul, map_mul]; exact comm_of_isElemAbelian hQ _ hu _ hv))
+      rw [map_mul, map_mul]; exact RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hQ _ hu _ hv))
   have hQ'c : Nat.card (Q₀.map φ) = 27 := by
     rw [Subgroup.card_map_of_injective hφ, ← Subgroup.card_map_of_injective L.subtype_injective,
       hQ₀, hQc]
@@ -97,12 +101,12 @@ theorem kFactPSp43TwoSubgroups_holds : KFactPSp43TwoSubgroups := by
   rw [hxc] at hxc'
   have hconjT : ∀ (H : Subgroup L) (ℓ : L), (H.map (MulAut.conj ℓ).toMonoidHom).map L.subtype =
       (H.map L.subtype).map (MulAut.conj (ℓ : T)).toMonoidHom := fun H ℓ =>
-    PSp43.map_map_conj L.subtype H ℓ
+    Timmesfeld.RankOne.map_map_conj L.subtype H ℓ
   have hwc' : ∀ h ∈ P, (zpowers (φ x₀)).map (MulAut.conj h).toMonoidHom ≤ U₀.map φ →
       (zpowers (φ x₀)).map (MulAut.conj h).toMonoidHom = zpowers (φ x₀) := by
     intro h hh hle
     obtain ⟨ℓ, rfl⟩ : ∃ ℓ : L, φ ℓ = h := (range_modelHom e ▸ hh : h ∈ φ.range)
-    rw [← MonoidHom.map_zpowers, ← PSp43.map_map_conj] at hle ⊢
+    rw [← MonoidHom.map_zpowers, ← Timmesfeld.RankOne.map_map_conj] at hle ⊢
     rw [Subgroup.map_le_map_iff_of_injective hφ] at hle
     have h1 := Subgroup.map_mono (f := L.subtype) hle
     rw [hconjT, hU₀, MonoidHom.map_zpowers] at h1
@@ -204,9 +208,9 @@ theorem kFactPSp43TwoSubgroups_holds : KFactPSp43TwoSubgroups := by
     rw [this, map_one]
   · rw [← card_model_centralizer e z₀]
     exact hz'c
-  · rw [← map_model_centralizer, pCoreOf_map_of_injective' hφ,
+  · rw [← map_model_centralizer, Quasithin.SimsF5.br_pCoreOf_map hφ,
       Subgroup.map_le_map_iff_of_injective hφ] at hYz'
-    rw [← hY₀, ← map_subtype_centralizer, pCoreOf_map_of_injective' L.subtype_injective]
+    rw [← hY₀, ← map_subtype_centralizer_eq, Quasithin.SimsF5.br_pCoreOf_map L.subtype_injective]
     exact Subgroup.map_mono hYz'
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.A6

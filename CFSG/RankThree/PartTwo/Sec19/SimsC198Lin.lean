@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS21SylowL44
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL62
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL72
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
+import CFSG.Mathlib.GroupTheory.RegularWreathProduct
 
 public section
 
@@ -23,31 +24,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L62 (card_SL6 factorizatio
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L72 (card_SL7 factorization_card_SL7)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   (higher_linear_outer_order_divides_field_gcd_bound)
-
-private theorem wreath_central_card {A Q : Type} [Group A] [Group Q] [Finite A] [Nontrivial A]
-    (D : Subgroup (A ≀ᵣ Q)) (hc : ∀ x ∈ D, ∀ y : A ≀ᵣ Q, x * y = y * x) :
-    Nat.card D ≤ Nat.card A := by
-  classical
-  have key : ∀ x : A ≀ᵣ Q, (∀ y : A ≀ᵣ Q, x * y = y * x) →
-      x.right = 1 ∧ ∀ k, x.left k = x.left 1 := by
-    intro x hx
-    obtain ⟨a, ha⟩ := exists_ne (1 : A)
-    have hq : x.right = 1 := by
-      by_contra hq
-      have h := congrArg (fun w : A ≀ᵣ Q => w.left 1)
-        (hx ⟨fun k => if k = 1 then a else 1, 1⟩)
-      simp only [RegularWreathProduct.mul_left, Pi.mul_apply, inv_one, mul_one, one_mul,
-        inv_eq_one, hq, ite_true, ite_false] at h
-      exact ha (by simpa using h.symm)
-    refine ⟨hq, fun k => ?_⟩
-    have h := congrArg (fun w : A ≀ᵣ Q => w.left 1) (hx ⟨1, k⁻¹⟩)
-    simpa [hq] using h.symm
-  refine Nat.card_le_card_of_injective (fun d : D => (d : A ≀ᵣ Q).left 1) fun d₁ d₂ h => ?_
-  obtain ⟨hr₁, hl₁⟩ := key d₁ (hc d₁ d₁.2)
-  obtain ⟨hr₂, hl₂⟩ := key d₂ (hc d₂ d₂.2)
-  refine Subtype.ext (RegularWreathProduct.ext (funext fun k => ?_) (hr₁.trans hr₂.symm))
-  rw [hl₁ k, hl₂ k]
-  exact h
 
 private abbrev Wr3 : Type := Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3)
 
@@ -95,17 +71,6 @@ private theorem sylowModel_of_wreathFacts {X : Type} [Group X] {z : Fin 3 → X}
     wreathHom_injective (vecHom_injective hf) hf.pow_t hwτ ⟨![1, 0, 0], ?_⟩, hcard⟩
   intro h
   exact one_ne_zero (congrFun h 0).symm
-
-theorem l44_not_three_dvd_outer :
-    ¬ 3 ∣ Nat.card (Outer (projSL 4 (GaloisField 2 2))) := by
-  intro h3
-  have hd := higher_linear_outer_order_divides_field_gcd_bound (k := GaloisField 2 2) (p := 2)
-    (f := 2) (n := 4) Nat.prime_two (by norm_num) (by norm_num)
-    (GaloisField.card 2 2 (by norm_num))
-  rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence
-    (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 4 (GaloisField 2 2))).toEquiv] at h3
-  have h := h3.trans hd
-  norm_num at h
 
 theorem l44_not_dvd_243 : ¬ 243 ∣ Nat.card (projSL 4 (GaloisField 2 2)) := by
   rw [Nat.card_congr equivSL.toEquiv, card_M_eq]

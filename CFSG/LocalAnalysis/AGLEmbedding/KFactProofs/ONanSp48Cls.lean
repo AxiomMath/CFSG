@@ -18,15 +18,6 @@ theorem wrp_normalizes_spE {n : Sp8} (hn : n ∈ wrp slD) {s : Sp8} (hs : s ∈ 
   rw [conj_pow, hs.2]
   group
 
-theorem isSolvable_of_card_dvd_two_three {H : Type*} [Group H] [Finite H] {a b : ℕ}
-    (h : Nat.card H ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable H := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-  have : Fintype H := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
-
 section Cls
 
 variable {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.Normal] {e : K ≃* Sp8}
@@ -192,7 +183,7 @@ theorem Sp48Setup.solvable_of_comap_eq (S : Sp48Setup e T y)
       exact hrel.trans (by norm_num)
     · rw [h] at hrel
       exact hrel
-  apply isSolvable_of_card_dvd_two_three (a := 4) (b := 5)
+  apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 4) (b := 5)
   rw [← hmul, hA]
   have : (2 : ℕ) ^ 4 * 3 ^ 5 = 648 * 6 := by norm_num
   rw [this]

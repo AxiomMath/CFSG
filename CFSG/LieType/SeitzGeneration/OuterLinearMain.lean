@@ -6,6 +6,9 @@ public import CFSG.LieType.SeitzGeneration.OuterRank2
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.LieType.SeitzGeneration.OuterLinearPlane
 public import CFSG.LieType.SeitzGeneration.OuterModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +32,7 @@ theorem exists_inner_fixed {E : Subgroup (MulAut P)} (hE : IsElemAbelian p E)
   have hcomm : f * MulAut.conj g = MulAut.conj g * f :=
     congrArg Subtype.val (hE.1.is_comm.comm ⟨f, hf⟩ ⟨MulAut.conj g, hcE⟩)
   refine ⟨g, hg1, hgp, hcE, hinj ?_⟩
-  rw [← mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+  rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
 
 theorem congr_inv_apply (h φ : MulAut P) : MulAut.congr h⁻¹ φ = h⁻¹ * φ * h := rfl
 
@@ -38,10 +41,6 @@ end Plane
 section Pair
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem slEq_of_coe_eq {R : Type*} [CommRing R] {A B : SpecialLinearGroup (Fin n) R}
-    (h : (A : Matrix (Fin n) (Fin n) R) = B) : A = B :=
-  Matrix.SpecialLinearGroup.ext A B fun i => congrFun (congrFun h i)
 
 theorem exists_matrix_over_subfield {k : Subfield K} {σ : K ≃+* K}
     (hk : ∀ x, x ∈ k ↔ σ x = x) {M : Matrix (Fin n) (Fin n) K} (hM : M.map σ = M) :
@@ -86,11 +85,11 @@ theorem exists_fixed_pair_of_noEigen [Finite K] {k : Subfield K} {σ : K ≃+* K
     ⟨⟨B, hdB⟩, rfl⟩
   let X : SpecialLinearGroup (Fin n) k →* SpecialLinearGroup (Fin n) K :=
     Matrix.SpecialLinearGroup.map k.subtype
-  have hAslp : Asl ^ p = 1 := slEq_of_coe_eq (by
+  have hAslp : Asl ^ p = 1 := sigSL_ext (by
     rw [Matrix.SpecialLinearGroup.coe_pow, hAsl, hAp, Matrix.SpecialLinearGroup.coe_one])
-  have hBslp : Bsl ^ p = 1 := slEq_of_coe_eq (by
+  have hBslp : Bsl ^ p = 1 := sigSL_ext (by
     rw [Matrix.SpecialLinearGroup.coe_pow, hBsl, hBp, Matrix.SpecialLinearGroup.coe_one])
-  have hcomm : Commute Asl Bsl := slEq_of_coe_eq (by
+  have hcomm : Commute Asl Bsl := sigSL_ext (by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hAsl, hBsl, hAB])
   have hfix : ∀ S : SpecialLinearGroup (Fin n) k, fieldAut n K σ (proj n K (X S)) =
       proj n K (X S) := by
@@ -296,7 +295,7 @@ theorem planeGen_projectiveSL_outer (hpair : SubfieldPairSLLt) {ℓ f : ℕ} (h�
     intro h
     rw [h, Subgroup.card_bot] at hAcap
     exact hp.one_lt.ne hAcap
-  obtain ⟨a0, ha0E, ha0H⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+  obtain ⟨a0, ha0E, ha0H⟩ := not_le_iff_exists_mem_notMem.mp hout
   have ha0p : orderOf a0 = p :=
     orderOf_eq_prime (hpA a0 ha0E) (fun h => ha0H (h ▸ one_mem _))
   have ha0D : a0 ∉ linearAutGroup n K := fun hD =>
@@ -328,7 +327,7 @@ theorem planeGen_projectiveSL_outer (hpair : SubfieldPairSLLt) {ℓ f : ℕ} (h�
   have hσout : ∀ x, fieldAut n K σ ≠ MulAut.conj x := by
     intro x hx
     refine ha0H ⟨h x, ?_⟩
-    rw [← mulAut_mul_conj_mul_inv, ← hx, ← hha]
+    rw [← Fischer.mul_conj_mul_inv, ← hx, ← hha]
   have hg'1 : h⁻¹ g ≠ 1 := by
     intro h1
     apply hg1
@@ -339,7 +338,7 @@ theorem planeGen_projectiveSL_outer (hpair : SubfieldPairSLLt) {ℓ f : ℕ} (h�
     ⟨MulAut.conj g, hgE, by
       show MulAut.congr h⁻¹ (MulAut.conj g) = _
       rw [hcongr]
-      simpa using mulAut_mul_conj_mul_inv h⁻¹ g⟩
+      simpa using Fischer.mul_conj_mul_inv h⁻¹ g⟩
   have hσg' : fieldAut n K σ (h⁻¹ g) = h⁻¹ g := by
     rw [← hfa, hcongr]
     simp [MulAut.mul_apply, ha0g]

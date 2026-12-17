@@ -189,7 +189,7 @@ theorem centerSmall : CenterSmall G := by
   refine centerSmall_of_dataOK cd (compn 22) (kIdn 22) cd_mul cd_one cd_injective tg tW tK gC zC tg_codes tK_eq 3 (buckets tK 3) rfl
     dataOK_true 7 3465 (by rw [tK_length]; norm_num) ?_ (by norm_num)
   rw [tK_length]
-  have := m22_card
+  have := CFSG.Sporadic.Mathieu.card_M22
   rw [show Nat.card G = Nat.card NativeSporadic.M22 from rfl, this]
 
 theorem not_elConfig :

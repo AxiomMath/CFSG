@@ -108,7 +108,7 @@ theorem sum_smul_glRepresentation_eq_id {E : IntermediateField ℚ ℂ} {d : ℕ
     apply Matrix.map_injective (algebraMap E ℂ).injective
     have h := congrArg LinearMap.toMatrix' hc
     rw [map_sum, LinearMap.toMatrix'_id] at h
-    simp only [map_smul, glRepresentation_apply, LinearMap.toMatrix'_toLin'] at h
+    simp only [map_smul, glRepresentation_apply, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h
     show (∑ g, c g • (ρ g : Matrix (Fin d) (Fin d) E)).map (algebraMap E ℂ) =
       (1 : Matrix (Fin d) (Fin d) E).map (algebraMap E ℂ)
     rw [Matrix.map_one _ (map_zero _) (map_one _), ← h]
@@ -120,7 +120,7 @@ theorem sum_smul_glRepresentation_eq_id {E : IntermediateField ℚ ℂ} {d : ℕ
       Matrix.toLin' (∑ g, c g • (ρ g : Matrix (Fin d) (Fin d) E)) := by
         rw [map_sum]
         simp only [map_smul, glRepresentation_apply]
-    _ = LinearMap.id := by rw [hmat, Matrix.toLin'_one]
+    _ = LinearMap.id := by rw [hmat, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 theorem real_valued_odd_degree_irreducible_mem_principal_two_block
     (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
@@ -182,7 +182,8 @@ theorem real_valued_odd_degree_irreducible_mem_principal_two_block
       rw [hmax]
       exact two_mem_maximalIdeal_integerLocalRing E ideal
     have := Ideal.Quotient.eq_zero_iff_mem.mpr h2
-    exact_mod_cast this
+    rw [Nat.cast_ofNat]
+    simpa only [map_ofNat] using this
   set b0 : Fin d → (Fin d → E) := fun i => Pi.single i 1 with hb0
   have hb0span : Submodule.span E (Set.range b0) = ⊤ := by
     have hfun : ⇑(Pi.basisFun E (Fin d)) = b0 := funext fun i => Pi.basisFun_apply E (Fin d) i

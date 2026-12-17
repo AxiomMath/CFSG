@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PGLType2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -107,9 +108,9 @@ theorem Ivk93Cfg2.false_of_equiv_sl2_sl3 {J : Type} [Group J] [Finite J] {x : J}
 theorem ivk93_l52 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 3 →
     Ivk93Empty2 (fun X _ => LieModel X .PSL 5 p f) := by
   intro p f hp hf hmod J _ _ hJ x hx q₁ q₂ L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by rw [hF]; exact Nat.odd_iff.mpr (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Finite (StatedProj (StatedSL 5 F)) := Finite.of_equiv _ e.toEquiv
   have h' := h.of_equiv e
   obtain ⟨a, b, ha, hb, hab, ⟨e₁⟩, ⟨e₂⟩⟩ := h'.two_blocks h2 (by norm_num)

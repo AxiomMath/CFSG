@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LeviInvBarSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,17 +31,17 @@ theorem barSub_oUpperTwo {X : Subgroup G} (hX : X ≤ P) :
 omit [Finite G] in
 theorem barSub_sup {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P) :
     barSub P (X ⊔ Y) = barSub P X ⊔ barSub P Y := by
-  rw [barSub, subgroupOf_sup_of_le hX hY, Subgroup.map_sup]
+  rw [barSub, OddStandard.SmallF3.Omega.sec8t84_subgroupOf_sup hX hY, Subgroup.map_sup]
 
 omit [Finite G] in
 theorem barSub_iSup {ι : Type*} {X : ι → Subgroup G} (hX : ∀ i, X i ≤ P) :
     barSub P (⨆ i, X i) = ⨆ i, barSub P (X i) := by
-  rw [barSub, subgroupOf_iSup hX, Subgroup.map_iSup]
+  rw [barSub, EvenSporadicStandard.Induction.Junction.subgroupOf_iSup hX, Subgroup.map_iSup]
 
 omit [Finite G] in
 theorem barSub_commutator {X Y : Subgroup G} (hX : X ≤ P) (hY : Y ≤ P) :
     barSub P ⁅X, Y⁆ = ⁅barSub P X, barSub P Y⁆ := by
-  rw [barSub, barSub, barSub, subgroupOf_commutator hX hY, Subgroup.map_commutator]
+  rw [barSub, barSub, barSub, commutator_subgroupOf_insp hX hY, Subgroup.map_commutator]
 
 omit [Finite G] in
 theorem barSub_pCoreOf : barSub P (pCoreOf 2 P) = ⊥ :=
@@ -53,7 +56,7 @@ theorem barSub_le_iff {X Y : Subgroup G} (hX : X ≤ P) (hOY : pCoreOf 2 P ≤ Y
     exact fun x hx => hOY hx
   have h1 := Subgroup.comap_mono (f := QuotientGroup.mk' (CFSG.pCore 2 ↥P)) h
   rw [Subgroup.comap_map_eq, Subgroup.comap_map_eq, sup_of_le_left hk] at h1
-  rw [← map_subtype_subgroupOf hX, ← map_subtype_subgroupOf hY]
+  rw [← map_subgroupOf_subtype hX, ← map_subgroupOf_subtype hY]
   exact Subgroup.map_mono (le_sup_left.trans h1)
 
 abbrev preSub (P : Subgroup G) (A : Subgroup (Bar2 P)) : Subgroup G :=

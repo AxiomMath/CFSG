@@ -7,6 +7,12 @@ import CFSG.Adapters.LieModelOrders
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Hom
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Frattini
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -14,10 +20,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise commutatorElement
-
-theorem uc22p20h_prime_dvd_pow_eq {ℓ p k : ℕ} (hℓ : ℓ.Prime) (hp : p.Prime) (h : ℓ ∣ p ^ k) :
-    ℓ = p :=
-  (Nat.prime_dvd_prime_iff_eq hℓ hp).1 (hℓ.dvd_of_dvd_pow h)
 
 theorem uc22p20h_not_pow_five_dvd_glTwelve (ℓ : ℕ) (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) :
     ¬ ℓ ^ 5 ∣ 2 ^ 28 * 3 ^ 66 * 5 ^ 3 * 7 ^ 2 * 11 ^ 4 * 13 ^ 4 * 23 * 41 * 61 * 73 * 757 * 1093 *
@@ -40,21 +42,21 @@ theorem uc22p20h_not_pow_five_dvd_glTwelve (ℓ : ℕ) (hℓ : ℓ.Prime) (h5 : 
   have p3851 : Nat.Prime 3851 := by norm_num
   simp only [hℓ.dvd_mul] at hd
   rcases hd with ((((((((((((hd | hd) | hd) | hd) | hd) | hd) | hd) | hd) | hd) | hd) | hd) | hd) | hd)
-  · exact absurd (uc22p20h_prime_dvd_pow_eq hℓ p2 hd) (by omega)
-  · exact absurd (uc22p20h_prime_dvd_pow_eq hℓ p3 hd) (by omega)
-  · have := uc22p20h_prime_dvd_pow_eq hℓ p5 hd
+  · exact absurd (eq_of_prime_dvd_pow hℓ p2 hd) (by omega)
+  · exact absurd (eq_of_prime_dvd_pow hℓ p3 hd) (by omega)
+  · have := eq_of_prime_dvd_pow hℓ p5 hd
     subst this
     revert h
     decide +kernel
-  · have := uc22p20h_prime_dvd_pow_eq hℓ p7 hd
+  · have := eq_of_prime_dvd_pow hℓ p7 hd
     subst this
     revert h
     decide +kernel
-  · have := uc22p20h_prime_dvd_pow_eq hℓ p11 hd
+  · have := eq_of_prime_dvd_pow hℓ p11 hd
     subst this
     revert h
     decide +kernel
-  · have := uc22p20h_prime_dvd_pow_eq hℓ p13 hd
+  · have := eq_of_prime_dvd_pow hℓ p13 hd
     subst this
     revert h
     decide +kernel
@@ -108,7 +110,7 @@ theorem uc22p20h_card_closure_insert {A : Type*} [Group A] [Finite A] (hcomm : �
     uc22p20d_disjoint_zpowers 3 Nat.prime_three x (hexp x) hx1 _ hx
   have hsup : Subgroup.closure (insert x S) = Subgroup.zpowers x ⊔ Subgroup.closure S := by
     rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure]
-  rw [hsup, uc22p20d_card_sup _ _ (fun a _ b _ => hcomm a b) hdisj,
+  rw [hsup, commutingProduct_card _ _ (fun a _ b _ => hcomm a b) hdisj,
     uc22p20d_card_zpowers 3 Nat.prime_three x (hexp x) hx1]
 
 theorem uc22p20h_exists_gen {A : Type*} [Group A] [Finite A] (hcomm : ∀ a b : A, a * b = b * a)
@@ -323,11 +325,6 @@ theorem uc22p20h_isPGroup_ker_frattiniAction {P : Type*} [Group P] [Finite P] (h
     · rw [hm']; exact dvd_pow_self 3 hmpos.ne'
   exact hne ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hq).1 h3).symm
 
-theorem uc22p20h_elemAbelian_map_card {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) {p : ℕ} {E : Subgroup A} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) ∧ Nat.card (E.map f) = Nat.card E :=
-  ⟨uc22p20d_isElemAbelian_map f hf hE, Subgroup.card_map_of_injective hf⟩
-
 open CFSG.SectionRank.Ccomm in
 theorem uc22p20h_caseB {X : Type} [Group X] [Finite X] (Q R : Subgroup X) [Q.Normal] [R.Normal]
     (hQ : IsPGroup 3 Q) (hR : Group.IsSolvable R)
@@ -364,8 +361,8 @@ theorem uc22p20h_caseB {X : Type} [Group X] [Finite X] (Q R : Subgroup X) [Q.Nor
       have := Subgroup.mem_centralizer_iff.1 h2 (z : ↥Q) z.2
       exact this.symm
     · intro E k hE hk
-      have h1 := uc22p20h_elemAbelian_map_card D.subtype D.subtype_injective hE
-      have h2 := uc22p20h_elemAbelian_map_card Q.subtype Q.subtype_injective h1.1
+      have h1 := StandardType.ciaMap D.subtype D.subtype_injective hE
+      have h2 := StandardType.ciaMap Q.subtype Q.subtype_injective h1.1
       exact hrk _ k h2.1 (by rw [h2.2, h1.2, hk])
   have hVcomm : IsMulCommutative (↥D ⧸ frattini ↥D) :=
     CFSG.PreuniquenessRankFour.Helpers.pGroup_frattini_quotient_isMulCommutative 3 hDp
@@ -595,14 +592,6 @@ theorem uc22p20h_caseA {X : Type} [Group X] [Finite X] (hKG : CFSG.Open.IsKGroup
       exact ⟨(a : X), a.2, fun h => ha (Subtype.ext h)⟩)
   exact absurd (hrk E 5 hE hEc) (by norm_num)
 
-theorem uc22p20h_normal_map_of_char {X : Type*} [Group X] (R : Subgroup X) [R.Normal] (C : Subgroup ↥R)
-    [C.Characteristic] : (C.map R.subtype).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨c, hc, rfl⟩ := hn
-  refine ⟨MulAut.conjNormal g c, ?_, ?_⟩
-  · exact Subgroup.characteristic_iff_le_comap.mp inferInstance (MulAut.conjNormal g) hc
-  · simp [MulAut.conjNormal_apply]
-
 theorem uc22p20h_centralizer_le_pCore {X : Type} [Group X] [Finite X] (hP : CFSG.pPrimeCore 3 X = ⊥) :
     ∀ x ∈ CFSG.solvableRadical X, (∀ q ∈ CFSG.pCore 3 X, q * x = x * q) → x ∈ CFSG.pCore 3 X := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -611,7 +600,7 @@ theorem uc22p20h_centralizer_le_pCore {X : Type} [Group X] [Finite X] (hP : CFSG
   have hRn : R.Normal := CFSG.Quasithin.A3.instNormalSolvableRadical X
   have hRs : Group.IsSolvable R := CFSG.Quasithin.A3.solvableRadical_isSolvable
   have hPR : CFSG.pPrimeCore 3 ↥R = ⊥ := by
-    have := uc22p20h_normal_map_of_char R (CFSG.pPrimeCore 3 ↥R)
+    have := normal_map_subtype_of_characteristic R (CFSG.pPrimeCore 3 ↥R)
     have hcop : Nat.Coprime 3 (Nat.card ((CFSG.pPrimeCore 3 ↥R).map R.subtype)) := by
       rw [Subgroup.card_map_of_injective R.subtype_injective]
       exact CFSG.pPrimeCore_coprime_card
@@ -621,7 +610,7 @@ theorem uc22p20h_centralizer_le_pCore {X : Type} [Group X] [Finite X] (hP : CFSG
     exact (Subgroup.map_eq_bot_iff_of_injective _ R.subtype_injective).1 hle
   have hF : CFSG.fittingSubgroup ↥R = CFSG.pCore 3 ↥R := CFSG.Fitting_eq_pcore ↥R 3 hPR
   have hcen := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hRs
-  have := uc22p20h_normal_map_of_char R (CFSG.pCore 3 ↥R)
+  have := normal_map_subtype_of_characteristic R (CFSG.pCore 3 ↥R)
   have hle : (CFSG.pCore 3 ↥R).map R.subtype ≤ CFSG.pCore 3 X :=
     le_sSup ⟨inferInstance, (CFSG.pCore_isPGroup (p := 3) (G := ↥R)).map R.subtype⟩
   have hx : (⟨x, hxR⟩ : ↥R) ∈ CFSG.fittingSubgroup ↥R := by
@@ -811,7 +800,7 @@ theorem uc22p20h_main_abstract2 {Y : Type} [Group Y] [Finite Y] (hKG : CFSG.Open
       ∀ i, S i = (CFSG.solvableRadical ↥(K i)).map (K i).subtype := ⟨_, fun _ => rfl⟩
   have hSK : ∀ i, S i ≤ K i := fun i => by rw [hSdef]; exact Subgroup.map_subtype_le _
   have hSn : ∀ i, (S i).Normal := fun i => by
-    rw [hSdef]; exact uc22p20h_normal_map_of_char (K i) _
+    rw [hSdef]; exact normal_map_subtype_of_characteristic (K i) _
   have hSsolv : ∀ i, Group.IsSolvable (S i) := fun i => by
     rw [hSdef]
     have : Group.IsSolvable ↥(CFSG.solvableRadical ↥(K i)) :=
@@ -833,7 +822,7 @@ theorem uc22p20h_main_abstract2 {Y : Type} [Group Y] [Finite Y] (hKG : CFSG.Open
   have hWtK : ∀ i, Wt i ≤ Kt i := fun i => by
     rw [hWtdef, hKtdef]; exact Subgroup.map_mono (hSK i)
   have hRY : (CFSG.solvableRadical Y).map π ≤ CFSG.solvableRadical (Y ⧸ N) := by
-    refine CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    refine Timmesfeld.Bridge.le_solvableRadical'
       (Subgroup.Normal.map inferInstance π hπ) ?_
     have : Group.IsSolvable ↥(CFSG.solvableRadical Y) :=
       CFSG.Quasithin.A3.solvableRadical_isSolvable
@@ -841,7 +830,7 @@ theorem uc22p20h_main_abstract2 {Y : Type} [Group Y] [Finite Y] (hKG : CFSG.Open
       (MonoidHom.subgroupMap_surjective _ _)
   have hWtR : ∀ i, Wt i ≤ CFSG.solvableRadical (Y ⧸ N) := fun i => by
     rw [hWtdef]
-    refine CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    refine Timmesfeld.Bridge.le_solvableRadical'
       (Subgroup.Normal.map (hSn i) π hπ) ?_
     have := hSsolv i
     exact Group.isSolvable_of_surjective (f := π.subgroupMap _)
@@ -895,10 +884,6 @@ theorem uc22p20h_main_abstract2 {Y : Type} [Group Y] [Finite Y] (hKG : CFSG.Open
   exact uc22p20h_main_abstract hKGt h3 hP hrkt ℓ hℓ hℓ5 Kt Wt hKtperf hWtK hWtR hsimplet hnonabt h3dt hℓdt
     hcommt hsymmt
 
-theorem uc22p20h_sq_sub_one_eq (r : ℕ) (hr : 1 ≤ r) : r ^ 2 - 1 = (r - 1) * (r + 1) := by
-  zify [hr, Nat.one_le_pow 2 r hr]
-  ring
-
 theorem uc22p20h_ordA_one_dvd {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) :
     3 ∣ CFSG.Open.ordA 1 r ∧ r ∣ CFSG.Open.ordA 1 r := by
   have hodd : Odd r := hr.odd_of_ne_two hr2
@@ -911,7 +896,7 @@ theorem uc22p20h_ordA_one_dvd {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r 
   have hunfold : CFSG.Open.ordA 1 r = (r * (r ^ 2 - 1)) / 2 := by
     simp [CFSG.Open.ordA, hg]
   have h2 : 2 ∣ r ^ 2 - 1 := by
-    rw [uc22p20h_sq_sub_one_eq r hr1]
+    rw [sq_sub_one r hr1]
     obtain ⟨k, rfl⟩ := hodd
     exact ⟨(k) * (2 * k + 2), by simp only [Nat.add_sub_cancel]; ring⟩
   obtain ⟨m, hm⟩ := h2
@@ -920,7 +905,7 @@ theorem uc22p20h_ordA_one_dvd {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r 
   rw [hunfold, hm']
   refine ⟨?_, dvd_mul_right r m⟩
   have h3 : 3 ∣ r ^ 2 - 1 := by
-    rw [uc22p20h_sq_sub_one_eq r hr1]
+    rw [sq_sub_one r hr1]
     rcases (by omega : 3 ∣ r - 1 ∨ 3 ∣ r + 1) with h | h
     · exact Dvd.dvd.mul_right h _
     · exact Dvd.dvd.mul_left h _
@@ -951,7 +936,7 @@ theorem uc22p20h_ordA_two_dvd_three {r : ℕ} (hr : r.Prime) (_hr2 : r ≠ 2) : 
         rw [hg, mul_one]
         have h4 : 3 ∣ r + 1 := by omega
         have h2 : 3 ∣ r ^ 2 - 1 := by
-          rw [uc22p20h_sq_sub_one_eq r hr1]; exact Dvd.dvd.mul_left h4 _
+          rw [sq_sub_one r hr1]; exact Dvd.dvd.mul_left h4 _
         exact Dvd.dvd.mul_left (Dvd.dvd.mul_right h2 _) _
   obtain ⟨c, hc⟩ := key
   rw [hc, show 3 * Nat.gcd 3 (r - 1) * c = Nat.gcd 3 (r - 1) * (3 * c) by ring,
@@ -999,29 +984,6 @@ theorem uc22p20h_shape_alt {B : Type} [Group B] {n : ℕ} (h : IsAlt B n) (hn : 
   rcases hn with rfl | rfl <;>
   · rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
     decide
-
-theorem uc22p20h_commutator_le_solvRad {G : Type} [Group G] [Finite G] {X C K' : Subgroup G}
-    (hC : C ∈ CFSG.Quasithin.cComp X) (hK' : K' ∈ CFSG.Quasithin.cComp X) (hne : C ≠ K') :
-    ⁅C, K'⁆ ≤ CFSG.Quasithin.solvRad X := by
-  have hnormK' : CFSG.Quasithin.cCompSpan X ≤ normalizer (K' : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (CFSG.Quasithin.cComp_normal_span_of_le hK').1).1
-      (CFSG.Quasithin.cComp_normal_span_of_le hK').2
-  rcases CFSG.Quasithin.cComp_commutator_dichotomy_of_le hC
-      (CFSG.Quasithin.le_of_mem_cComp hK') with ⟨h1, -⟩ | h2
-  · exact h1
-  · exfalso
-    have hle : ⁅C, K'⁆ ≤ K' := by
-      refine Subgroup.commutator_le.mpr fun c' hc' k' hk' => ?_
-      have hc'N := hnormK' (CFSG.Quasithin.le_cCompSpan hC hc')
-      have : c' * k' * c'⁻¹ ∈ K' := (Subgroup.mem_normalizer_iff.1 hc'N k').1 hk'
-      exact K'.mul_mem this (K'.inv_mem hk')
-    have hCle' : C ≤ K' := (CFSG.Quasithin.le_conjClosure C K').trans (h2 ▸ hle)
-    rcases eq_or_lt_of_le hCle' with heq | hlt
-    · exact hne heq
-    · exact CFSG.Quasithin.not_subnormal_of_mem_cComp hK'  hlt
-        (CFSG.Quasithin.ne_bot_of_mem_cComp hC) (CFSG.Quasithin.perfect_of_mem_cComp hC)
-        (CFSG.Quasithin.subnormal_of_mem_cComp hC)
 
 theorem uc22p20h_barInf_equiv_subgroupOf {G : Type} [Group G] [Finite G] {C Yg : Subgroup G} (hle : C ≤ Yg) :
     Nonempty (BarInf C ≃* (↥(C.subgroupOf Yg) ⧸ CFSG.solvableRadical ↥(C.subgroupOf Yg))) := by
@@ -1116,7 +1078,7 @@ theorem uc22p20h_five (D : Data G) (h3 : ThreeNoncentralFact) : FiveConjugatesNo
     intro i j hij a ha b hb
     rw [hK''def] at ha hb
     have h1 : ⁅(a : G), (b : G)⁆ ∈ CFSG.Quasithin.solvRad Yg :=
-      uc22p20h_commutator_le_solvRad (hKi i) (hKi j) (hne i j hij)
+      uc22p20e_comm_le_solvRad (hKi i) (hKi j) (hne i j hij)
         (Subgroup.commutator_mem_commutator (Subgroup.mem_subgroupOf.1 ha)
           (Subgroup.mem_subgroupOf.1 hb))
     rw [CFSG.Quasithin.solvRad_eq_map_solvableRadical] at h1
@@ -1161,7 +1123,7 @@ theorem uc22p20h_five (D : Data G) (h3 : ThreeNoncentralFact) : FiveConjugatesNo
         rw [hσ]; exact hyz
   have hrk'' : ∀ (E : Subgroup ↥Yg) (k : ℕ), IsElemAbelian 3 E → Nat.card E = 3 ^ k → k ≤ 3 := by
     intro E k hE hk
-    have h1 := uc22p20h_elemAbelian_map_card Yg.subtype Yg.subtype_injective hE
+    have h1 := StandardType.ciaMap Yg.subtype Yg.subtype_injective hE
     have hEH : E.map Yg.subtype ≤ H := (Subgroup.map_subtype_le E).trans hYH
     exact (CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) hEH h1.1
       (by rw [h1.2, hk])).trans hrk3

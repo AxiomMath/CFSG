@@ -4,6 +4,9 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureBlockDefs
 public import CFSG.LieType.Universal.SpinOmega.FrameGeneration
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankSiegel
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -32,22 +35,6 @@ variable (K) in
 @[expose] def IsTraceNormOne (ω : K) : Prop :=
   polar (normQuad E) 1 ω = 1 ∧ normQuad E ω = 1
 
-private theorem eq_zero_or_eq_one [Finite F] (hF : Nat.card F = 2) (a : F) :
-    a = 0 ∨ a = 1 := by
-  classical
-  by_contra h
-  rw [not_or] at h
-  obtain ⟨ha0, ha1⟩ := h
-  have h0a : (0 : F) ≠ a := fun h => ha0 h.symm
-  have h1a : (1 : F) ≠ a := fun h => ha1 h.symm
-  have h01 : (0 : F) ≠ 1 := zero_ne_one
-  have hinj : Function.Injective ![(0 : F), (1 : F), a] := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  have hle : Nat.card (Fin 3) ≤ Nat.card F := Nat.card_le_card_of_injective _ hinj
-  rw [hF] at hle
-  norm_num at hle
-
 theorem exists_isTraceNormOne (hF : Nat.card F = 2) : ∃ ω, IsTraceNormOne E ω := by
   classical
   have : Finite F := Finite.of_injective (algebraMap F K) (algebraMap F K).injective
@@ -75,7 +62,7 @@ theorem exists_isTraceNormOne (hF : Nat.card F = 2) : ∃ ω, IsTraceNormOne E �
     omega
   have : CharP F 2 := (algebraMap F K).charP (algebraMap F K).injective 2
   refine ⟨ω, ?_, ?_⟩
-  · rcases eq_zero_or_eq_one hF (polar (normQuad E) 1 ω) with h0 | h1
+  · rcases eq_zero_or_one_of_card_two hF (polar (normQuad E) 1 ω) with h0 | h1
     · exfalso
       apply hω
       have h := algebraMap_polar_normQuad E 1 ω
@@ -83,7 +70,7 @@ theorem exists_isTraceNormOne (hF : Nat.card F = 2) : ∃ ω, IsTraceNormOne E �
       have hfix : unitaryInvolution K 2 f ω = ω := CharTwo.add_eq_zero.mp h.symm
       exact E.exists_of_fix ω hfix
     · exact h1
-  · rcases eq_zero_or_eq_one hF (normQuad E ω) with h0 | h1
+  · rcases eq_zero_or_one_of_card_two hF (normQuad E ω) with h0 | h1
     · exfalso
       apply hω
       have h := algebraMap_normQuad E ω
@@ -129,7 +116,7 @@ section Helpers
 variable [CharP F 2]
 
 omit [CharP F 2] in
-private theorem normHypForm_planeVec {m : ℕ} (k : Fin m) (x : K) :
+public theorem normHypForm_planeVec {m : ℕ} (k : Fin m) (x : K) :
     normHypForm E m (normPlaneVec F k x) = normQuad E x := by
   rw [normHypForm, hypSum_apply, Qn_apply]
   change 0 * 0 + (∑ i, normQuad E ((Pi.single k x : Fin m → K) i)) = normQuad E x
@@ -141,7 +128,7 @@ private theorem normHypForm_planeVec {m : ℕ} (k : Fin m) (x : K) :
     exact absurd (Finset.mem_univ k) h
 
 omit [CharP F 2] in
-private theorem polar_normHypForm_planeVec_planeVec {m : ℕ} (k l : Fin m) (x y : K) :
+public theorem polar_normHypForm_planeVec_planeVec {m : ℕ} (k l : Fin m) (x y : K) :
     polar (normHypForm E m) (normPlaneVec F k x) (normPlaneVec F l y) =
       if k = l then polar (normQuad E) x y else 0 := by
   rw [normHypForm, polar_hypSum, polar_Qn]
@@ -163,12 +150,12 @@ private theorem polar_normHypForm_planeVec_planeVec {m : ℕ} (k l : Fin m) (x y
     · rw [Pi.single_eq_of_ne hj, QuadraticMap.polar_zero_right]
 
 omit [CharP F 2] in
-private theorem normHypForm_wVec {m : ℕ} (s : Bool) :
+public theorem normHypForm_wVec {m : ℕ} (s : Bool) :
     normHypForm E m (normWVec K m s) = 0 := by
   cases s <;> simp [normWVec, normHypForm, hypSum_apply, Qn_apply]
 
 omit [CharP F 2] in
-private theorem polar_normHypForm_wVec_planeVec {m : ℕ} (s : Bool) (k : Fin m) (x : K) :
+public theorem polar_normHypForm_wVec_planeVec {m : ℕ} (s : Bool) (k : Fin m) (x : K) :
     polar (normHypForm E m) (normWVec K m s) (normPlaneVec F k x) = 0 := by
   rw [normHypForm, polar_hypSum]
   cases s <;> simp [normWVec, normPlaneVec]
@@ -240,7 +227,7 @@ theorem exists_aux_of_fields {L V : Type*} [Field L] [AddCommGroup V] [Module L 
     ∀ i j : Fin n, ∃ a : V, IsUnit (Q a) ∧
       ∀ s, polar Q (vec i s) a = 0 ∧ polar Q (vec j s) a = 0 := by
   intro i j
-  obtain ⟨k, hki, hkj⟩ := exists_ne_and_ne hn i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
   refine ⟨vec k true + vec k false, ?_, fun s => ⟨?_, ?_⟩⟩
   · have hQa : Q (vec k true + vec k false) = 1 := by
       have hnt : polar Q (vec k true) (vec k false) = 1 := by simpa using hnot k true

@@ -42,23 +42,13 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
 local notation "ιM" => Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2
 
 omit [Finite K] [CharP K 2] in
-private theorem isometry_of_mem_statedOmega_minus_L21 {b c : K} {g : GL ιM K}
-    (hg : g ∈ StatedOmega (StatedQuadMinus 2 K b c)) :
-    ∀ v, quadMinus 2 K b c ((g : Matrix ιM ιM K) *ᵥ v) = quadMinus 2 K b c v := by
-  intro v
-  have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-    (Q₀ := StatedQuadMinus 2 K b c)
-    (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore _ hg) v
-  rwa [← CFSG.LieType.Universal.Spin.coe_quadMinus 2 K b c] at h
-
-omit [Finite K] [CharP K 2] in
 private theorem mem_lineStabilizer_of_mem_lineStab_L21 {b c : K}
     {g : ↥(StatedOmega (StatedQuadMinus 2 K b c))}
     (hg : g ∈ KTabD.lineStab (StatedOmega (StatedQuadMinus 2 K b c)) (KTabC.e1M K)) :
     (g : GL ιM K) ∈ lineStabilizer (quadMinus 2 K b c) (KTabC.e1M K) := by
   obtain ⟨d, hd⟩ := KTabD.mem_lineStab.mp hg
   exact (mem_lineStabilizer_iff (quadMinus 2 K b c)).mpr
-    ⟨isometry_of_mem_statedOmega_minus_L21 g.2, d, hd⟩
+    ⟨KOm.isometry_of_mem_statedOmega_minus g.2, d, hd⟩
 
 omit [Finite K] [CharP K 2] in
 private theorem conj_mem_rootGroupGL_subgroupOf_L21 {b c : K}

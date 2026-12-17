@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19Conf
 public import CFSG.LocalAnalysis.WeakClosure81.W19Four
 public import CFSG.LocalAnalysis.WeakClosure81.W19KSeries
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -103,7 +108,7 @@ theorem tauOf_le_normalizer_pCoreOf (h : KData196 p H T X A) :
 
 omit [Finite G] in
 theorem KN_le_N (h : KData196 p H T X A) : KN196 H X A ≤ X ⊔ pCoreOf 2 H :=
-  sup_le (E1.commutator_le_of_le_normalizer h.A_le_normalizer_N) le_sup_right
+  sup_le (comm_le_of_le_normalizer h.A_le_normalizer_N) le_sup_right
 
 omit [Finite G] in
 theorem pCoreOf_le_KN (_h : KData196 p H T X A) : pCoreOf 2 H ≤ KN196 H X A := le_sup_right
@@ -138,7 +143,7 @@ theorem not_KN_le_pCoreOf (h : KData196 p H T X A) : ¬ KN196 H X A ≤ pCoreOf 
 theorem tauOf_le_normalizer_A_sup (h : KData196 p H T X A) :
     E1.tauOf H T A ≤ normalizer ((A ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
   intro t ht
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A (pCoreOf 2 H)
     h.A_le_normalizer_pCoreOf] at hx
@@ -164,7 +169,7 @@ theorem tauOf_le_normalizer_KN (h : KData196 p H T X A) :
     E1.tauOf H T A ≤ normalizer ((KN196 H X A : Subgroup G) : Set G) := by
   intro t ht
   rw [h.KN_eq_comm_sup]
-  exact E1.mem_normalizer_sup (E1.mem_normalizer_commutator (h.tauOf_le_normalizer_N ht)
+  exact mem_normalizer_sup' (mem_normalizer_commutator' (h.tauOf_le_normalizer_N ht)
     (h.tauOf_le_normalizer_A_sup ht)) (h.tauOf_le_normalizer_pCoreOf ht)
 
 theorem isSylowIn_tauOf_K (h : KData196 p H T X A) :
@@ -217,7 +222,7 @@ theorem K_le_normalizer_KN_sup (h : KData196 p H T X A) :
     le_antisymm (sup_le le_sup_left (le_sup_left.trans le_sup_right))
       (sup_le le_sup_left (sup_le le_sup_right (h.pCoreOf_le_KN.trans le_sup_left)))
   rw [hKNA]
-  exact E1.mem_normalizer_sup (h.tauOf_le_normalizer_KN ht) (h.tauOf_le_normalizer_A_sup ht)
+  exact mem_normalizer_sup' (h.tauOf_le_normalizer_KN ht) (h.tauOf_le_normalizer_A_sup ht)
 
 theorem iSup_conj_sup_pCoreOf_eq (h : KData196 p H T X A) :
     (⨆ k ∈ K196 H T X A, conjSubgroup A k) ⊔ pCoreOf 2 H = KN196 H X A ⊔ A := by
@@ -251,7 +256,7 @@ theorem A_le_normalizer_KN (h : KData196 p H T X A) :
     A ≤ normalizer ((KN196 H X A : Subgroup G) : Set G) := by
   intro a ha
   rw [h.KN_eq_comm_sup]
-  exact E1.mem_normalizer_sup (E1.mem_normalizer_commutator (h.A_le_normalizer_N ha)
+  exact mem_normalizer_sup' (mem_normalizer_commutator' (h.A_le_normalizer_N ha)
     (Subgroup.le_normalizer (Subgroup.mem_sup_left ha))) (h.A_le_normalizer_pCoreOf ha)
 
 theorem X_le_normalizer_KN_sup (h : KData196 p H T X A) :
@@ -259,8 +264,8 @@ theorem X_le_normalizer_KN_sup (h : KData196 p H T X A) :
   intro x hx
   have hxN : x ∈ X ⊔ pCoreOf 2 H := Subgroup.mem_sup_left hx
   have hxKN : x ∈ normalizer ((KN196 H X A : Subgroup G) : Set G) :=
-    E1.mem_normalizer_sup (E1.le_normalizer_commutator_left hxN) (h.N_le_normalizer_pCoreOf hxN)
-  apply E1.mem_normalizer_of_conj_mem
+    mem_normalizer_sup' (s2a2_le_normalizer_commutator hxN) (h.N_le_normalizer_pCoreOf hxN)
+  apply mem_normalizer_of_forall
   intro y hy
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left (KN196 H X A) A
     h.A_le_normalizer_KN] at hy

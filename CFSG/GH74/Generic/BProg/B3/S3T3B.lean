@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitPSL
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 
 public section
 
@@ -88,7 +87,7 @@ theorem exists_Bstar {x y : G} {K A B Q J : Subgroup G} (hB : H29 G x K A B Q y)
     rw [hφ, GLS.Th2.Obs.a7Act_eq_one_iff, GLS.Th2.Obs.barAct_eq_one_iff]
     exact S3Ctx29.mem_cSec_of_le_centralizer hJ.1
   have hyB' : y ∈ B' := S3Sec29H1.mem_pre.2 ⟨hyB, by rw [hyJ]; exact one_mem _⟩
-  have hB'el : CFSG.IsElementaryAbelian 2 ↥B' := Th2Sig6.isElementaryAbelian_of_le hBel hB'B
+  have hB'el : CFSG.IsElementaryAbelian 2 ↥B' := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hB'B
   obtain ⟨v, hvJ, hv2, hv1, hvc, hφv⟩ := S3Sec29H1.exists_v e (hB'B.trans hBN)
     (CFSG.IsElementaryAbelian.isPGroup 2 ↥B') huA hu2 hu1
     (fun p hp => hF'u _ (S3Sec29H1.mem_pre.1 hp).2)
@@ -115,7 +114,7 @@ theorem exists_Bstar {x y : G} {K A B Q J : Subgroup G} (hB : H29 G x K A B Q y)
     S3Sec29C.mem_normalizer_of_comm hKc hZ hyK hB.y_ord hvxC hvy
   have hvL : v ∈ normalizer ((Ly29 K y : Subgroup G) : Set G) :=
     S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer
-      (TwoThin.mem_normalizer_inf hvK (Subgroup.le_normalizer (hJ.1 hvJ)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hvK (Subgroup.le_normalizer (hJ.1 hvJ)))
   have hvLc : v ∈ cSec (Ly29 K y) := mem_cSec_of_le_cSec hLJ hvJ hvL
   have hv' := S3Sec29C.unique_involution hKc hB.shape.qShape3 hyK hB.y_ord
     (P := zpowers v) (zpowers_le.2 hvxC) (zpowers_le.2 hvK)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -8,19 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.Quasithin CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit Subgroup
 open CFSG.QuasithinUnique.Setup.X1
-
-private theorem m4_mem_normalizer_zpowers {G : Type} [Group G] {a b : G}
-    (h : b * a * b⁻¹ ∈ Subgroup.zpowers a)
-    (h' : b⁻¹ * a * b ∈ Subgroup.zpowers a) :
-    b ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
-    exact h
-  · rw [Subgroup.zpowers_le, Subgroup.mem_map]
-    refine ⟨b⁻¹ * a * b, h', ?_⟩
-    change b * (b⁻¹ * a * b) * b⁻¹ = a
-    group
 
 private noncomputable def m4_restrictHom {P : Type} [Group P] (K : Subgroup (MulAut P))
     (U : Subgroup P) (hU : ∀ k ∈ K, ∀ x ∈ U, (k : MulAut P) x ∈ U) : ↥K →* MulAut ↥U where
@@ -93,7 +81,7 @@ theorem exists_fpf_module_of_order_three {W : Type} [CommGroup W] [Finite W]
   have hfpf : ∀ u : ↥U₀, ρ ⟨ζ, hζY⟩ u = u → u = 1 := by
     intro u hu
     have huW : (u : W) ∈ fixV A := by
-      rw [hA, mem_fixV_zpowers]
+      rw [hA, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       simpa only [hρval] using congrArg Subtype.val hu
     have hmem : (u : W) ∈ fixV A ⊓ (normHom A).ker := Subgroup.mem_inf.2 ⟨huW, u.2⟩
     rw [hfix, Subgroup.mem_bot] at hmem
@@ -106,7 +94,7 @@ theorem exists_fpf_module_of_order_three {W : Type} [CommGroup W] [Finite W]
       ac_rfl)
     have hkerW : φW.ker = fixV (Subgroup.zpowers (y : MulAut W)) := by
       ext w
-      rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+      rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       change (y : MulAut W) w * w⁻¹ = 1 ↔ (y : MulAut W) w = w
       constructor
       · intro h
@@ -121,7 +109,7 @@ theorem exists_fpf_module_of_order_three {W : Type} [CommGroup W] [Finite W]
       ac_rfl)
     have hkerU : φU.ker = fixV (Subgroup.zpowers (ρ y)) := by
       ext u
-      rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+      rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       change ρ y u * u⁻¹ = 1 ↔ ρ y u = u
       constructor
       · intro h

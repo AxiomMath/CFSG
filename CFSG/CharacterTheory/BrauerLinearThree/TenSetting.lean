@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.LayerOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -57,7 +58,7 @@ theorem layer_preimage_index_two (hq : Nat.card F % 4 = 3) (p f : ℕ) (hp : p.P
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h

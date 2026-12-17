@@ -9,6 +9,13 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeInner
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeUnitary
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Leaves
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -147,10 +154,6 @@ theorem pow_eq_one_of_mem_map_innerImage {K P : Type*} [Group K] [Group P] {p : 
   rintro _ ⟨s, hs, rfl⟩
   rw [← map_pow, pow_eq_one_of_mem_innerImage hE hs, map_one]
 
-theorem isPGroup_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {H : Subgroup G}
-    (hH : ∀ x ∈ H, x ^ p = 1) : IsPGroup p H :=
-  fun x => ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, hH x x.2, Subgroup.coe_one])⟩
-
 theorem seitzHyperGamma_eq_top_of_linearReducible {K : Type*} [Group K] [Finite K]
     (hperf : commutator K = ⊤) {p : ℕ} (hp : p.Prime) {d : TauCeti.ValidLieTypeIndex}
     (e : K ⧸ Subgroup.center K ≃* Cat d) {E : Subgroup (MulAut K)} (hE : IsElemAbelian p E)
@@ -163,7 +166,7 @@ theorem seitzHyperGamma_eq_top_of_linearReducible {K : Type*} [Group K] [Finite 
     have hn0 : n = 0 := by omega
     subst hn0
     exact hW0 (Submodule.eq_bot_of_subsingleton)
-  have hEp := isPGroup_of_pow_eq_one
+  have hEp := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one
     (pow_eq_one_of_mem_map_innerImage (fun f hf => hE.2 f hf) (e.trans e').toMonoidHom)
   obtain ⟨H₁, H₂, hp₁, hp₂, hn₁, hn₂, hgen⟩ := exists_p'Subgroups_psl hp hpF hn hEp hW0 hWt
     (fun x hx w hw => hWE x (by
@@ -237,20 +240,6 @@ section InnerImage
 
 variable {K : Type*} [Group K]
 
-theorem mem_center_of_conj_eq_one {k : K} (h : MulAut.conj k = 1) : k ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun φ : MulAut K => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  exact (mul_inv_eq_iff_eq_mul.1 this).symm
-
-theorem ker_conj : (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext k
-  rw [MonoidHom.mem_ker]
-  refine ⟨mem_center_of_conj_eq_one, fun hk => ?_⟩
-  ext g
-  rw [MulAut.conj_apply, MulAut.one_apply, ← (Subgroup.mem_center_iff.1 hk g), mul_inv_cancel_right]
-
 theorem exists_hyperplane_of_innerImage {p : ℕ} {E : Subgroup (MulAut K)}
     (hinn : E ≤ (MulAut.conj : K →* MulAut K).range) {F₀ : Subgroup (K ⧸ Subgroup.center K)}
     (hF₀ : F₀ ≤ innerImage E) (hrel : F₀.relIndex (innerImage E) = p) :
@@ -262,14 +251,14 @@ theorem exists_hyperplane_of_innerImage {p : ℕ} {E : Subgroup (MulAut K)}
     intro z hz
     refine ⟨?_, ?_⟩
     · show MulAut.conj z ∈ E
-      rw [show MulAut.conj z = 1 from by rw [← MonoidHom.mem_ker, ker_conj]; exact hz]
+      rw [show MulAut.conj z = 1 from by rw [← MonoidHom.mem_ker, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]; exact hz]
       exact E.one_mem
     · show QuotientGroup.mk' (Subgroup.center K) z ∈ F₀
       rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff z).2 hz]
       exact F₀.one_mem
   have hrel1 : ((H ⊓ L).map (MulAut.conj : K →* MulAut K)).relIndex
       (H.map (MulAut.conj : K →* MulAut K)) = (H ⊓ L).relIndex H := by
-    rw [← Subgroup.relIndex_comap, Subgroup.comap_map_eq, ker_conj, sup_of_le_left hZH]
+    rw [← Subgroup.relIndex_comap, Subgroup.comap_map_eq, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, sup_of_le_left hZH]
   have hrel2 : ((H ⊓ L).map (QuotientGroup.mk' (Subgroup.center K))).relIndex
       (H.map (QuotientGroup.mk' (Subgroup.center K))) = (H ⊓ L).relIndex H := by
     rw [← Subgroup.relIndex_comap, Subgroup.comap_map_eq, QuotientGroup.ker_mk',
@@ -304,7 +293,7 @@ theorem isElemAbelian_innerImage {p : ℕ} {E : Subgroup (MulAut K)} (hE : IsEle
   have hc : MulAut.conj x * MulAut.conj y = MulAut.conj y * MulAut.conj x :=
     congrArg Subtype.val (hE.1.is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩)
   have hz : (y * x)⁻¹ * (x * y) ∈ Subgroup.center K := by
-    rw [← ker_conj, MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, hc, inv_mul_cancel]
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, hc, inv_mul_cancel]
   apply Subtype.ext
   show (a : K ⧸ Subgroup.center K) * b = b * a
   rw [← hxa, ← hyb, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
@@ -322,7 +311,7 @@ theorem innerImage_ne_bot {E : Subgroup (MulAut K)}
     have : (k : K ⧸ Subgroup.center K) ∈ innerImage E := mk_mem_innerImage hf
     rwa [h, Subgroup.mem_bot] at this
   rw [Subgroup.mem_bot, show MulAut.conj k = 1 from by
-    rw [← MonoidHom.mem_ker, ker_conj]; exact (QuotientGroup.eq_one_iff k).1 hk]
+    rw [← MonoidHom.mem_ker, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]; exact (QuotientGroup.eq_one_iff k).1 hk]
 
 end InnerImage
 
@@ -391,7 +380,7 @@ theorem seitzHyperGamma_eq_top_of_rGen {K : Type*} [Group K] [Finite K]
       Subgroup.closure (CFSG.LieType.Chevalley.hyperRSet ⊤ (innerImage E) r p)) :
     seitzHyperGamma p E = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  refine seitzHyperGamma_eq_top_of_quot hperf (isPGroup_of_isElemAbelian hE)
+  refine seitzHyperGamma_eq_top_of_quot hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     (h.trans (Subgroup.closure_mono ?_))
   rintro s ⟨-, ⟨n, hn⟩, B, hB, hBi, hsB⟩
   refine ⟨Or.inr ⟨r ^ n, fun hd => hrp ((Nat.prime_dvd_prime_iff_eq hp hr).1
@@ -400,11 +389,6 @@ theorem seitzHyperGamma_eq_top_of_rGen {K : Type*} [Group K] [Finite K]
   refine ⟨F, hFE, hFrel, fun f hf => ?_⟩
   obtain ⟨k, rfl, hk⟩ := hF f hf
   rw [quotAut_conj, Subgroup.mem_centralizer_iff.1 hsB _ hk, mul_inv_cancel_right]
-
-theorem commutator_range_eq_of_perfect {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    (φ : A →* B) : ⁅φ.range, φ.range⁆ = φ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
 
 theorem exists_hyperplane_eq_of_hom_pow {E : Type*} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
     (hexp : ∀ x : E, x ^ p = 1) {k : ℕ} (hk : 1 ≤ k) (hcard : Nat.card E = p ^ k) {F : Type*}
@@ -476,7 +460,7 @@ theorem seitzHyperGamma_eq_top_of_innerUDiag {K : Type} [Group K] [Finite K]
     Finite.of_surjective (fun x : innerImage E => (⟨e x, ⟨x, x.2, rfl⟩⟩ : E₀)) (by
       rintro ⟨_, ⟨x, hx, rfl⟩⟩
       exact ⟨⟨x, hx⟩, rfl⟩)
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE₀).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE₀).exists_card_eq
   have hk1 : 1 ≤ k := by
     rcases Nat.eq_zero_or_pos k with rfl | hpos
     · rw [pow_zero] at hk
@@ -597,7 +581,7 @@ theorem seitzHyperGamma_eq_top_of_innerUDiag {K : Type} [Group K] [Finite K]
     Group.IsPerfect.ofSurjective (f := ε₂.symm.toMonoidHom) ε₂.symm.surjective
   refine seitzHyperGamma_eq_top_of_perfect hperf (Set.range fun i => (g i).range) ?_ ?_ ?_
   · rintro _ ⟨i, rfl⟩
-    exact commutator_range_eq_of_perfect (g i)
+    exact range_perfect (g i)
   · rintro _ ⟨i, rfl⟩
     obtain ⟨H, hH, hHc⟩ := hhyper i
     set F₀ : Subgroup (K ⧸ Subgroup.center K) := (H.map E₀.subtype).map e.symm.toMonoidHom
@@ -681,27 +665,6 @@ end UnitaryDiag
 section LinearDiag
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-theorem exists_invariant_compl_gl [Finite F] {G : Subgroup (GL (Fin n) F)}
-    (hG : (Nat.card G : F) ≠ 0) {W : Submodule F (Fin n → F)}
-    (hW : ∀ g ∈ G, ∀ w ∈ W, (g : Matrix (Fin n) (Fin n) F).mulVec w ∈ W) :
-    ∃ W' : Submodule F (Fin n → F), IsCompl W W' ∧
-      ∀ g ∈ G, ∀ w ∈ W', (g : Matrix (Fin n) (Fin n) F).mulVec w ∈ W' := by
-  have : NeZero (Nat.card G : F) := ⟨hG⟩
-  let ρ : Representation F G (Fin n → F) :=
-    { toFun := fun g => Matrix.toLin' ((g.1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
-      map_one' := LinearMap.ext fun v => by simp
-      map_mul' := fun a b => LinearMap.ext fun v => by
-        simp [Matrix.toLin'_mul] }
-  let σ : Subrepresentation ρ := ⟨W, fun g v hv => hW g g.2 v hv⟩
-  obtain ⟨σ', hσ'⟩ := exists_isCompl σ
-  refine ⟨σ'.toSubmodule, ⟨?_, ?_⟩, fun x hx w hw => σ'.apply_mem_toSubmodule ⟨x, hx⟩ hw⟩
-  · rw [disjoint_iff]
-    have := congrArg Subrepresentation.toSubmodule (disjoint_iff.1 hσ'.1)
-    exact this
-  · rw [codisjoint_iff]
-    have := congrArg Subrepresentation.toSubmodule (codisjoint_iff.1 hσ'.2)
-    exact this
 
 theorem conj_gl_mem_thetaSpace {W : Submodule F (Fin n → F)} {g : GL (Fin n) F}
     (hg : ∀ w ∈ W, (g : Matrix (Fin n) (Fin n) F).mulVec w ∈ W)
@@ -812,3 +775,20 @@ theorem seitzHyperGamma_eq_top_of_coverScope {K : Type} [Group K] [Finite K]
   · exact seitzHyperGamma_eq_top_of_diagReducible hperf hp hE hE1 h
 
 end CFSG.LieType.SeitzGeneration.QuasiHigh
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.QuasiHigh2
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.SeitzGeneration.QuasiHigh
+open CFSG.LocalAnalysis.GLTheoremB
+variable {K : Type*} [Group K]
+
+public theorem quotAut_eq_quotientCenterAut_model (f : MulAut K) : quotAut f = quotientCenterAut' K f := by
+  ext s
+  induction s using QuotientGroup.induction_on with
+  | H x =>
+    rw [quotAut_mk]
+    simp [quotientCenterAut', QuotientGroup.congr_mk]
+
+end CFSG.LieType.SeitzGeneration.QuasiHigh2

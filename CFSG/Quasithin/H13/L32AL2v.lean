@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2u
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -50,24 +51,6 @@ theorem conj_diag_eq (A B : GL (Fin 2) F) (τ : F ≃+* F) (G : GL (Fin 2) F) :
 
 theorem coe_ltS (p : F) : ((ltS p : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
     !![1, 0; p, 1] := rfl
-
-theorem eq_smul_one_of_comm {M : Matrix (Fin 2) (Fin 2) F}
-    (hu : M * !![1, 1; 0, 1] = !![1, 1; 0, 1] * M) (hl : M * !![1, 0; 1, 1] = !![1, 0; 1, 1] * M) :
-    M = M 0 0 • 1 := by
-  have u10 : M 1 0 = 0 := by
-    have := congrFun (congrFun hu 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-    exact this
-  have u11 : M 1 1 = M 0 0 := by
-    have := congrFun (congrFun hu 0) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-    linear_combination -this
-  have l01 : M 0 1 = 0 := by
-    have := congrFun (congrFun hl 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-    exact this
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [u10, u11, l01]
 
 theorem coe_map_utS (τ : F ≃+* F) (x : F) :
     ((GeneralLinearGroup.map τ.toRingHom (Matrix.SpecialLinearGroup.toGL (utS x)) :
@@ -152,8 +135,8 @@ theorem scalar_of_comm_diag [CharP F 2] {A B : GL (Fin 2) F} {τ : F ≃+* F}
   obtain ⟨hAu, hAl⟩ := key 1 A B h
   obtain ⟨hBu, hBl⟩ := key 1 B A h'
   rw [map_one] at hAu hAl hBu hBl
-  have hAs := eq_smul_one_of_comm hAu hAl
-  have hBs := eq_smul_one_of_comm hBu hBl
+  have hAs := CFSG.eq_smul_one_of_comm hAu hAl
+  have hBs := CFSG.eq_smul_one_of_comm hBu hBl
   have hA0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
     intro h0
     have hd := (Matrix.isUnit_iff_isUnit_det _).mp A.isUnit
@@ -245,7 +228,7 @@ theorem eq_of_comm_diag [Finite F] [CharP F 2] (h4 : Nat.card F = 4) (A : GL (Fi
     rcases hform with h | h
     · rw [h, conj_diag_eq]
     · rw [h]
-      exact S153G93D.Om4P.conj_swap P Q G G τ
+      exact H.Om4.conj_swap P Q G G τ
   obtain ⟨hτ, ⟨a, ha⟩, ⟨b, hb⟩⟩ := scalar_of_comm_diag (A := P) (B := Q) (τ := τ) fun G hG => by
     rw [← hconj G, hU G hG]
   subst hτ

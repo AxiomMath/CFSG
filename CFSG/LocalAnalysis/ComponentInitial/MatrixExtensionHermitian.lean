@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionHermitianBasic
 public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -47,15 +55,6 @@ theorem herm_diag {B : Matrix (Fin r) (Fin r) K} (hB : hconj B = B) (k : Fin r) 
   · exact Or.inl h0
   · exact Or.inr (sub_eq_zero.mp h1)
 
-theorem sum_single_diag_apply (B : Matrix (Fin r) (Fin r) K) (x y : Fin r) :
-    (∑ k, single k k (B k k)) x y = if x = y then B x x else 0 := by
-  simp only [Matrix.sum_apply, single_apply]
-  by_cases h : x = y
-  · subst h
-    simp
-  · rw [ite_eq_right h]
-    exact Finset.sum_eq_zero fun k _ => ite_eq_right fun hk => h (hk.1.symm.trans hk.2)
-
 theorem upperSum_hermO_apply (f : Matrix (Fin r) (Fin r) K) (x y : Fin r) :
     (∑ p ∈ binaryUpperPairs r, hermO p.1 p.2 (f p.1 p.2)) x y =
       if x < y then f x y else if y < x then f y x ^ 2 else 0 := by
@@ -96,21 +95,6 @@ section Separation
 
 variable {K : Type*} [Field K] {r : ℕ}
 
-theorem herm_exists_ne_three (hr : 4 ≤ r) (a b c : Fin r) :
-    ∃ l : Fin r, l ≠ a ∧ l ≠ b ∧ l ≠ c := by
-  classical
-  by_contra! h
-  have hsub : (Finset.univ : Finset (Fin r)) ⊆ {a, b, c} := fun z _ => by
-    by_cases hza : z = a
-    · simp [hza]
-    by_cases hzb : z = b
-    · simp [hzb]
-    simp [h z hza hzb]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have := Finset.card_le_three (a := a) (b := b) (c := c)
-  omega
-
 theorem exists_sep_units {ω : K} (hω0 : ω ≠ 0) (hω1 : ω ≠ 1) {a b i j : Fin r} (hij : i ≠ j)
     (h₁ : ¬(i = a ∧ j = b)) (h₂ : ¬(i = b ∧ j = a)) :
     ∃ e : Fin r → Kˣ, e a = e b ∧ e i ≠ e j := by
@@ -135,11 +119,11 @@ theorem exists_sep_units {ω : K} (hω0 : ω ≠ 0) (hω1 : ω ≠ 1) {a b i j :
 theorem exists_sep_units_prod_aux (hK : Nat.card K = 4) (hr : 4 ≤ r) {ω : K} (hω0 : ω ≠ 0)
     (hω1 : ω ≠ 1) {a b c p : Fin r} (hca : c ≠ a) (hcb : c ≠ b) (hcp : c ≠ p) :
     ∃ e : Fin r → Kˣ, ∏ k, (e k : K) = 1 ∧ e a = e b ∧ e c ≠ e p := by
-  obtain ⟨c', hc'a, hc'b, hc'c⟩ := herm_exists_ne_three hr a b c
+  obtain ⟨c', hc'a, hc'b, hc'c⟩ := exists_ne_three hr a b c
   have hw : Units.mk0 ω hω0 ≠ 1 := fun h => hω1 (by simpa using congrArg Units.val h)
   refine ⟨twoPoint c c' (Units.mk0 ω hω0) (Units.mk0 ω hω0 ^ 2), ?_, ?_, ?_⟩
   · rw [prod_twoPoint (Ne.symm hc'c), Units.val_pow_eq_pow_val, Units.val_mk0, ← pow_succ']
-    exact four_pow_three hK hω0
+    exact LinearFieldFour.pow_three_eq_one hK hω0
   · rw [twoPoint_apply_of_ne (Ne.symm hca) (Ne.symm hc'a),
       twoPoint_apply_of_ne (Ne.symm hcb) (Ne.symm hc'b)]
   · rw [twoPoint_apply_left]
@@ -253,7 +237,7 @@ theorem torus_fix_diag (hK : Nat.card K = 4)
     s • x = x := by
   refine act_eq_of_pow_three hC (torus_pow_three hK hs) ?_
   rw [AddMonoidHom.mem_ker, map_sub, hπact, hs, hTorusGL_coe, hx,
-    diagonal_congr_hermD _ k (four_pow_three hK (d k).ne_zero)]
+    diagonal_congr_hermD _ k (LinearFieldFour.pow_three_eq_one hK (d k).ne_zero)]
   exact sub_self _
 
 omit [Module (ZMod 2) M] in
@@ -274,7 +258,7 @@ theorem exists_torus_omega (hK : Nat.card K = 4)
   set w := Units.mk0 ω hω0
   refine ⟨torusΓ hSL (twoPoint a b (w ^ 2) w) (by
       rw [prod_twoPoint hab, Units.val_pow_eq_pow_val, Units.val_mk0, ← pow_succ]
-      exact four_pow_three hK hω0), twoPoint a b (w ^ 2) w, rfl, ?_, ?_, ?_⟩
+      exact LinearFieldFour.pow_three_eq_one hK hω0), twoPoint a b (w ^ 2) w, rfl, ?_, ?_, ?_⟩
   · rw [twoPoint_apply_left, Units.val_pow_eq_pow_val, Units.val_mk0]
   · rw [twoPoint_apply_right hab, Units.val_mk0]
   · intro i hia hib
@@ -334,21 +318,21 @@ variable [Module (ZMod 2) M]
 
 omit [CharP K 2] in
 theorem smul_zmod_two_comm (g : Γ) (c : ZMod 2) (m : M) : g • (c • m) = c • (g • m) := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, zero_smul, smul_zero]
   · rw [one_smul, one_smul]
 
 omit [CharP K 2] in
 theorem zmod_two_smul_hermO [Algebra (ZMod 2) K] (c : ZMod 2) (i j : Fin r) (v : K) :
     c • hermO i j v = hermO i j (algebraMap (ZMod 2) K c * v) := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, map_zero, zero_mul, hermO_zero]
   · rw [one_smul, map_one, one_mul]
 
 omit [CharP K 2] in
 theorem map_zmod_two_smul' [Algebra (ZMod 2) K] (c : ZMod 2) (m : M) :
     π (c • m) = c • π m := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, map_zero, zero_smul]
   · rw [one_smul, one_smul]
 
@@ -415,7 +399,7 @@ theorem exists_hermO_lift (hK : Nat.card K = 4) [Algebra (ZMod 2) K]
       congr 1
       linear_combination u * four_omega_sq hK hω0 hω1 + u * four_add_self (1 : K)
     rw [ho, ho, smul_add, smul_zmod_two_comm, smul_zmod_two_comm, hy3,
-      show ω ^ 2 * (ω * u) = ω ^ 3 * u by ring, four_pow_three hK hω0, one_mul, ← htr,
+      show ω ^ 2 * (ω * u) = ω ^ 3 * u by ring, LinearFieldFour.pow_three_eq_one hK hω0, one_mul, ← htr,
       smul_add, add_smul]
     abel
   refine ⟨o, hoπ, fun h e hh u => ?_⟩
@@ -539,7 +523,7 @@ theorem chi_ne_one (hK : Nat.card K = 4) {e : Fin r → Kˣ} {i j : Fin r} (h : 
   intro h1
   apply h
   apply Units.ext
-  have h3 := four_pow_three hK (e j).ne_zero
+  have h3 := LinearFieldFour.pow_three_eq_one hK (e j).ne_zero
   calc (e i : K) = (e i : K) * (e j : K) ^ 2 * (e j : K) := by
         rw [mul_assoc, ← pow_succ, h3, mul_one]
     _ = (e j : K) := by rw [h1, one_mul]
@@ -635,7 +619,7 @@ omit [CharP K 2] in
 theorem trace_val_eq_zero_or_one [Algebra (ZMod 2) K] (hK : Nat.card K = 4) (v : K) :
     v + v ^ 2 = 0 ∨ v + v ^ 2 = 1 := by
   rw [← four_algebraMap_trace hK]
-  rcases zmod_two_eq_zero_or_one (Algebra.trace (ZMod 2) K v) with h | h
+  rcases zmod2_cases (Algebra.trace (ZMod 2) K v) with h | h
   · left
     rw [h, map_zero]
   · right
@@ -708,7 +692,7 @@ theorem hdelta_self [Algebra (ZMod 2) K] {a b : Fin r} (hab : a ≠ b) (t : K) :
   obtain ⟨c, hc, e⟩ : ∃ c ∈ π.ker, elemΓ X.hSL hab t • db = db + da + X.o a b t + c :=
     ⟨elemΓ X.hSL hab t • db - db - da - X.o a b t, by
       rw [AddMonoidHom.mem_ker, map_sub, map_sub, map_sub, X.hπact, elemΓ_coe, hdb, hda,
-        X.hoπ a b hab, hElem_congr_hermD, ite_eq_left rfl, four_pow_three X.hK ht]
+        X.hoπ a b hab, hElem_congr_hermD, ite_eq_left rfl, LinearFieldFour.pow_three_eq_one X.hK ht]
       change hermD b + (hermO a b t + hermD a) - hermD b - hermD a - hermO a b t = 0
       abel, by abel⟩
   have hfa := elem_fix_diag X.hK X.hSL X.hπact X.hC X.hω0 X.hω1 hab t hab hda
@@ -761,7 +745,7 @@ theorem hdelta_formula [Algebra (ZMod 2) K] {a b : Fin r} (hab : a ≠ b) (t u :
       rw [hω1, one_pow, mul_one, htrω, one_smul])
     (by
       change hdelta X hab X.ω X.ω = Algebra.trace (ZMod 2) K (X.ω * X.ω ^ 2) • D'
-      rw [hdelta_self, ← pow_succ', four_pow_three X.hK X.hω0, htr1, zero_smul])
+      rw [hdelta_self, ← pow_succ', LinearFieldFour.pow_three_eq_one X.hK X.hω0, htr1, zero_smul])
   exact additive_ext_one_omega X.hK X.hω0 X.hω1 (F u) (G u) (hA1 u) (hAω u) t
 
 theorem elem_act_o [Algebra (ZMod 2) K] {a b : Fin r} (hab : a ≠ b) (t : K) {i j : Fin r}
@@ -829,7 +813,7 @@ theorem exists_hermD_lifts [Algebra (ZMod 2) K] (hr : 2 ≤ r) :
   have hmem : ∀ t : K, t ≠ 0 →
       elemΓ X.hSL hab t • d b - d b - d a - X.o a b t ∈ π.ker := fun t ht => by
     rw [AddMonoidHom.mem_ker, map_sub, map_sub, map_sub, X.hπact, elemΓ_coe, hdπ, hdπ,
-      X.hoπ a b hab, hElem_congr_hermD, ite_eq_left rfl, four_pow_three X.hK ht]
+      X.hoπ a b hab, hElem_congr_hermD, ite_eq_left rfl, LinearFieldFour.pow_three_eq_one X.hK ht]
     change hermD b + (hermO a b t + hermD a) - hermD b - hermD a - hermO a b t = 0
     abel
   obtain ⟨s, e, hs, hea, heb, -⟩ := exists_torus_omega X.hK X.hSL X.hω0 hab

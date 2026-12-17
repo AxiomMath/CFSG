@@ -10,6 +10,7 @@ public import CFSG.GH74.Generic.BProg.Theta32
 public import CFSG.GH74.Generic.Gen4LiftJ
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -24,42 +25,6 @@ variable {G : Type} [Group G] [Finite G] {x : G} {K A M P Q : Subgroup G}
 namespace T1Sylow
 
 open C3.Layer1 C3.Layer1.PumpCalc C3.Layer1.PumpRigid C3.Layer1.Iv251 CFSG.ComponentClassification
-
-private theorem x_mem_Q_aux (hs : Stage2Setup G x K A M P Q) : x ∈ Q := by
-  have hx2 : orderOf x = 2 := hs.pair.1.1.1.1
-  have hKC : K ≤ centralizer ({x} : Set G) := hs.pair.1.1.1.2.2.1
-  have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hxP : x ∈ P := by
-    obtain ⟨S, hS⟩ := hs.sylowP
-    have hcent : (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G))) ∈
-        Subgroup.center ↥(centralizer ({x} : Set G)) := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have hg : (g : G) ∈ centralizer ({x} : Set G) := g.2
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hg)
-    have hN : (zpowers (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G)))).Normal :=
-      normal_of_le_center (zpowers_le.2 hcent)
-    have hx'2 : orderOf (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G))) = 2 := by
-      rw [← orderOf_injective (centralizer ({x} : Set G)).subtype
-        (centralizer ({x} : Set G)).subtype_injective ⟨x, hxC⟩]
-      exact hx2
-    have hp : IsPGroup 2 (zpowers (⟨x, hxC⟩ : ↥(centralizer ({x} : Set G)))) := by
-      refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, hx'2, pow_one]
-    have hle := IsPGroup.le_sylow_of_normal hp S
-    rw [← hS]
-    exact ⟨⟨x, hxC⟩, hle (mem_zpowers _), rfl⟩
-  have hcentK : x ∈ centralizer (K : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun k hk => mem_centralizer_singleton_iff.mp (hKC hk)
-  have hN : x ∈ normalizer (K : Set G) := Subgroup.centralizer_le_normalizer (K : Set G) hcentK
-  have hxCxK : x ∈ CxK x K := by
-    refine Subgroup.mem_inf.2 ⟨hxC, hN, TwoThin.mem_normalizer_pPrimeCoreOf hN, fun k hk => ?_⟩
-    have : ⁅k, x⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr
-      (mem_centralizer_singleton_iff.mp (hKC hk))
-    rw [this]
-    exact one_mem _
-  rw [hs.Q_eq]
-  exact Subgroup.mem_inf.2 ⟨hxP, hxCxK⟩
 
 theorem exists_cover {u : G} {K K' : Subgroup G} (hlt : PumpUpLT 2 x K u K')
     (hxK' : x ∈ normalizer (K' : Set G)) (hle : TwoThin.hatCard K' ≤ TwoThin.hatCard K) :
@@ -116,7 +81,7 @@ theorem mem_CxK_of_cover {u s : G} {K' Λ : Subgroup G}
   refine Subgroup.mem_inf.2 ⟨hsu, hsK', hsO, fun k hk => ?_⟩
   obtain ⟨p, hp, o, ho, rfl⟩ := hcov k hk
   have hpK' : p ∈ K' := hΛK' hp
-  have h1 : ⁅p, s⁆ ∈ pPrimeCoreOf 2 K' := pPrimeCoreOf_le_of_cover hΛK' hcov (hcomm p hp)
+  have h1 : ⁅p, s⁆ ∈ pPrimeCoreOf 2 K' := Bg.Iii2.L41.pPrimeCoreOf_le_of_cover hΛK' hcov (hcomm p hp)
   have h2 : ⁅o, s⁆ ∈ pPrimeCoreOf 2 K' := by
     have e : ⁅o, s⁆ = o * (s * o⁻¹ * s⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
@@ -138,14 +103,14 @@ theorem Q_syl_M (hs : Stage2Setup G x K A M P Q) (_hKM : K ≤ M) (hQM : Q ≤ M
   have hILo : IsILo 2 x K := hs.pair.1.1.1
   have hterm : IsTwoTerminal x K := hs.pair.1.2.2
   have hQsyl : IsSylowOf 2 Q (CxK x K) := hs.sylowQ
-  have hxQ : x ∈ Q := x_mem_Q_aux hs
+  have hxQ : x ∈ Q := x_mem_Q hs
   have hx1 : x ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hxo
     omega
   have hQC : Q ≤ M ⊓ centralizerSection K (pPrimeCoreOf 2 K) := fun q hq =>
     Subgroup.mem_inf.2 ⟨hQM hq, (Subgroup.mem_inf.1 (hQsyl.le hq)).2⟩
-  obtain ⟨R, hRsyl, hQR⟩ := C3.Layer1.Iv251.exists_isSylowOf_ge hQC hQsyl.isPGroup
+  obtain ⟨R, hRsyl, hQR⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' hQC hQsyl.isPGroup
   suffices hRQ : R ≤ Q from by
     have : R = Q := le_antisymm hRQ hQR
     rw [← this]
@@ -191,17 +156,7 @@ theorem Q_syl_M (hs : Stage2Setup G x K A M P Q) (_hKM : K ≤ M) (hQM : Q ≤ M
       have e : ⁅l, r⁆ = l * (r * l⁻¹ * r⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
       exact mul_mem hl ((Subgroup.mem_normalizer_iff.mp hrΛ _).mp (inv_mem hl))
-    exact C3.Layer1.Iv251.inf_pPrimeCoreOf_le hΛK ⟨hcΛ, hRcomm r hr l (hΛK hl)⟩
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hΛK ⟨hcΛ, hRcomm r hr l (hΛK hl)⟩
   exact (hQu.eq_of_le hQR hRle hRp).le
-
-theorem exists_isMinSubnormalIn (hKM : K ≤ M) : ∃ H : Subgroup G, IsMinSubnormalIn K M H := by
-  let s : Set (Subgroup G) := {J | K ≤ J ∧ GLS.IsSubnormalIn J M}
-  have hne : s.Nonempty := by
-    refine ⟨M, hKM, le_rfl, ?_⟩
-    rw [Subgroup.subgroupOf_self]
-    exact Subgroup.normal_top.isSubnormal
-  obtain ⟨L, hLs, hmin⟩ := Set.exists_min_image s (fun J => Nat.card J) (Set.toFinite s) hne
-  exact ⟨L, hLs.1, hLs.2, fun J hKJ hJL hJs =>
-    Subgroup.eq_of_le_of_card_ge hJL (hmin J ⟨hKJ, hJs⟩)⟩
 
 end CFSG.GH74.Generic.BProg.B2

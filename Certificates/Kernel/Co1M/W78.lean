@@ -15,6 +15,8 @@ public import CFSG.Monster.GMS.U6OddSylow
 public import CFSG.Sporadic.Co1.Module.U6OddForest
 public import CFSG.Sporadic.Co1.Module.U6OddProg
 public import CFSG.Sporadic.Co1.Module.U6OddTuple
+import CFSG.Init.Core
+import Certificates.Kernel.Co1M.W10070
 
 public section
 
@@ -44,15 +46,6 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
   e0 := recT e0L78 6 30
   c0 := recT c0L78 5 60
 
-theorem c78_spec {act : Nat → Nat → Nat} {ng root : Nat} {rec : Nat → Nat}
-    {n wv wl wp B lo cnt : Nat} (h : chunksK act ng root rec n wv wl wp B lo cnt = true) :
-    ∀ j < cnt, chunkOK act ng (fun _ => true) root rec n wv wl wp B (lo + j) = true :=
-  (allN_iff _ _).1 h
-
-theorem c78_one {act : Nat → Nat → Nat} {ng root wv n : Nat} {T : STree} (hcov : n ≤ T.C * T.B)
-    (h : chunksK act ng root T.tab n wv T.wl T.wp T.B 0 T.C = true) : T.OK act ng root wv n :=
-  ⟨hcov, fun c hc => by simpa using c78_spec h c hc⟩
-
 theorem c78_six {act : Nat → Nat → Nat} {ng root wv n m : Nat} {T : STree} (hC : T.C = 6 * m)
     (hcov : n ≤ T.C * T.B)
     (h0 : chunksK act ng root T.tab n wv T.wl T.wp T.B 0 m = true)
@@ -76,7 +69,7 @@ theorem c78_six {act : Nat → Nat → Nat} {ng root wv n m : Nat} {T : STree} (
   have key : ∀ (lo : ℕ), chunksK act ng root T.tab n wv T.wl T.wp T.B lo m = true → lo + c % m = c →
       chunkOK act ng (fun _ => true) root T.tab n wv T.wl T.wp T.B c = true := by
     intro lo h hlo
-    have := c78_spec h _ hr
+    have := chunks_spec h _ hr
     rwa [hlo] at this
   interval_cases q
   · exact key 0 h0 (by omega)
@@ -93,9 +86,9 @@ theorem c78_two {act : Nat → Nat → Nat} {ng root wv n m : Nat} {T : STree} (
   refine ⟨hcov, fun c hc => ?_⟩
   rw [hC] at hc
   by_cases h : c < m
-  · simpa using c78_spec h0 c h
+  · simpa using chunks_spec h0 c h
   · have hc' : m + (c - m) = c := by omega
-    have := c78_spec h1 (c - m) (by omega)
+    have := chunks_spec h1 (c - m) (by omega)
     rwa [hc'] at this
 
 theorem lab78 : labU6 = labK78 := by
@@ -118,12 +111,6 @@ theorem prime5 : Nat.Prime data5.p := by
   change Nat.Prime 5
   norm_num
 
-theorem beq_of {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem notB_ne {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact Bool.false_ne_true h
-
 theorem w78_p11 : PrimeOK w78 data11 w78.w11 := by
   obtain ⟨g1, g2⟩ := andB_true_iff.1 k78_g11
   obtain ⟨g2, g3⟩ := andB_true_iff.1 g2
@@ -143,12 +130,12 @@ theorem w78_p11 : PrimeOK w78 data11 w78.w11 := by
       rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
       · exact c78_six (m := 54) rfl (by decide) k78_t11a_0 k78_t11a_1 k78_t11a_2 k78_t11a_3
           k78_t11a_4 k78_t11a_5
-      · exact c78_one (by decide) k78_t11b
+      · exact tree_ok (by decide) k78_t11b
     prod := by decide
     prime := prime11
-    gpow := beq_of g1
-    gne := notB_ne g2
-    gcanon := beq_of (by quickRfl)
+    gpow := Nat.eq_of_beq_eq_true g1
+    gne := CFSG.KC.FixBoundK.Pair.fbkP_notBeq g2
+    gcanon := Nat.eq_of_beq_eq_true (by quickRfl)
     gfix := g3
     fixc := f1
     fixl := f2
@@ -180,13 +167,13 @@ theorem w78_p7 : PrimeOK w78 data7 w78.w7 := by
       rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2) with rfl | rfl | rfl
       · exact c78_six (m := 54) rfl (by decide) k78_t7a_0 k78_t7a_1 k78_t7a_2 k78_t7a_3
           k78_t7a_4 k78_t7a_5
-      · exact c78_one (by decide) k78_t7b
-      · exact c78_one (by decide) k78_t7c
+      · exact tree_ok (by decide) k78_t7b
+      · exact tree_ok (by decide) k78_t7c
     prod := by decide
     prime := prime7
-    gpow := beq_of g1
-    gne := notB_ne g2
-    gcanon := beq_of (by quickRfl)
+    gpow := Nat.eq_of_beq_eq_true g1
+    gne := CFSG.KC.FixBoundK.Pair.fbkP_notBeq g2
+    gcanon := Nat.eq_of_beq_eq_true (by quickRfl)
     gfix := g3
     fixc := f1
     fixl := f2
@@ -219,12 +206,12 @@ theorem w78_p5 : PrimeOK w78 data5 w78.w5 := by
       · exact c78_six (m := 65) rfl (by decide) k78_t5a_0 k78_t5a_1 k78_t5a_2 k78_t5a_3
           k78_t5a_4 k78_t5a_5
       · exact c78_two (m := 48) rfl (by decide) k78_t5b_0 k78_t5b_1
-      · exact c78_one (by decide) k78_t5c
+      · exact tree_ok (by decide) k78_t5c
     prod := by decide
     prime := prime5
-    gpow := beq_of g1
-    gne := notB_ne g2
-    gcanon := beq_of (by quickRfl)
+    gpow := Nat.eq_of_beq_eq_true g1
+    gne := CFSG.KC.FixBoundK.Pair.fbkP_notBeq g2
+    gcanon := Nat.eq_of_beq_eq_true (by quickRfl)
     gfix := g3
     fixc := f1
     fixl := f2
@@ -248,9 +235,9 @@ theorem ok78 : U6OK w78 := by
   simp only [Bool.and_eq_true] at hl
   exact {
     rA := by
-      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← beq_of (andB_true_iff.1 w78_seeds).1]
+      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← Nat.eq_of_beq_eq_true (andB_true_iff.1 w78_seeds).1]
     rB := by
-      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← beq_of (andB_true_iff.1 w78_seeds).2]
+      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← Nat.eq_of_beq_eq_true (andB_true_iff.1 w78_seeds).2]
     prog := w78_prog
     tr := k78_tr
     p11 := w78_p11
@@ -260,23 +247,23 @@ theorem ok78 : U6OK w78 := by
     clFix := c1
     clInv := c2
     clLen := rfl
-    clCanon := beq_of c3
-    cl := c78_one (by decide) k78_clT
+    clCanon := Nat.eq_of_beq_eq_true c3
+    cl := tree_ok (by decide) k78_clT
     nIdx := by quickRfl
     nLen := rfl
     nFix := n1
     nNorm := n2
-    nT := c78_one (by decide) k78_nT
+    nT := tree_ok (by decide) k78_nT
     sIdx := by quickRfl
     sLen := rfl
     sFix := s1
     sOrd := s2
-    sT := c78_one (by decide) k78_sT
+    sT := tree_ok (by decide) k78_sT
     sC := k78_sC
     sW := k78_sW
-    sB := ble_iff.1 k78_sB
-    l2 := by rw [lab78]; exact beq_of hl.1
-    l12 := by rw [lab78]; exact beq_of hl.2 }
+    sB := CFSG.ble_gl.1 k78_sB
+    l2 := by rw [lab78]; exact Nat.eq_of_beq_eq_true hl.1
+    l12 := by rw [lab78]; exact Nat.eq_of_beq_eq_true hl.2 }
 
 end CertificateChecks.KernelCo1M
 

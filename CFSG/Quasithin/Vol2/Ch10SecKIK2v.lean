@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKIK2k
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2l
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2r
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2t
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -37,7 +38,7 @@ theorem factK2_cases (h36 : A36ForSQTK) (h56 : AsB56) (h312 : Vol2Native.A312Lis
   have hYc := sqtkHypCat_y hc
   have hA := h312 _ hq hYc.isSQTKCat hYc.o2 _ hTs _ hB hne
   obtain ⟨hSQH, -, hRsyl, -, hHJ, -, -, hred, -, hJq', hJRV, -, hLJ, -, hLs, -, -⟩ := hc
-  have hJq := isQuasisimple_of_open hJq'
+  have hJq := B1Red.isQuasisimple_of_open hJq'
   have hlist := b56List_autI h56 hV hSQH hRsyl hred hJH hHJ h2 hJq hJRV
   have hJ56 := b56Card_of_list hlist
   have hcT : Nat.card ↥(⊤ : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J)) = Nat.card ↥(autI hV J) ∨
@@ -84,12 +85,12 @@ theorem factK2_cases (h36 : A36ForSQTK) (h56 : AsB56) (h312 : Vol2Native.A312Lis
     rcases rows_L2' hD hA with hC2 | ⟨rfl, hO15⟩
     · exact Or.inl ⟨n, hn, K, inferInstance, inferInstance, hK, ⟨eK⟩, hC2,
         goodLie_of_rank2 hJ56 hcT hC2.2.1⟩
-    · obtain ⟨eA⟩ := nonempty_sl2_equiv_alt5 (K := K) (by rw [hK]; norm_num)
+    · obtain ⟨eA⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := K) (by rw [hK]; norm_num)
       exact Or.inr (Or.inl ⟨hb (classify15 hJ56 hcT hO15), Or.inl ⟨eK.trans eA⟩⟩)
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hF4 : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-    obtain ⟨eS⟩ := nonempty_sl2_equiv_alt5 (K := GaloisField 2 2) (by rw [hF4]; norm_num)
+    obtain ⟨eS⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := GaloisField 2 2) (by rw [hF4]; norm_num)
     have hD := barData_of_quot_SL2 (le_refl 2) hF4 (eL.trans (eA.trans eS.symm))
     rcases rows_L2' hD hA with hC2 | ⟨-, hO15⟩
     · exact Or.inl ⟨2, by norm_num, GaloisField 2 2, inferInstance, inferInstance, hF4,
@@ -107,7 +108,7 @@ theorem factK2_cases (h36 : A36ForSQTK) (h56 : AsB56) (h312 : Vol2Native.A312Lis
   ·
     exfalso
     have hD := oddData_of_equiv eL hLs hEven
-    obtain ⟨f, hf⟩ := rows_Sz hD (not_three_dvd_card_of_isSz hSz) hA
+    obtain ⟨f, hf⟩ := rows_Sz hD (H13.A6.SzCase.not_three_dvd_of_isSz hSz) hA
     exact false_of_2F4 hJ56 hcT hf
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

@@ -105,9 +105,9 @@ theorem s1347_thompsonJ (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h 
       hred.2.2.1.2 x (mem_inf.1 hx).1⟩
   have hZ4 : Nat.card ↥(quasithinOmegaOneCenter T) = 4 := by rw [h.index₁, hc₁]
   have hS4 : Nat.card ↥(autOn T (v0Of T H₁ H₂)) = 4 := by
-    rw [card_autOn_eq_relIndex (hH₀.1.trans hP), hTC]
+    rw [AutOn.card_autOn_eq_relIndex (hH₀.1.trans hP), hTC]
     have h1 := relIndex_mul_card (pCoreOf 2 (H₁ ⊔ H₂)) T
-    rw [inf_eq_left.2 (pCoreOf_two_le_of_isSylowTwoOf hsyl₀), hT4] at h1
+    rw [inf_eq_left.2 (F53Push.pCoreOf_le_of_sylow hsyl₀), hT4] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   have hmod : ∀ A : Subgroup G, IsMaxElemAbelian T A →
       A ≤ centralizer (v0Of T H₁ H₂ : Set G) := by
@@ -115,17 +115,17 @@ theorem s1347_thompsonJ (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h 
     by_contra hAC
     have hAH : A ≤ H₁ ⊔ H₂ := hA.1.trans hH₀.1
     have hineq := card_le_relIndex_mul_card hred.2.2.1 hVT hA
-    rw [← card_autOn_eq_relIndex (hAH.trans hP), hV64] at hineq
+    rw [← AutOn.card_autOn_eq_relIndex (hAH.trans hP), hV64] at hineq
     have hAS : autOn A (v0Of T H₁ H₂) ≤ autOn T (v0Of T H₁ H₂) := fun φ hφ => by
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
-      exact Setup.mem_autOn_iff.2 ⟨g, hA.1 hg, rfl⟩
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g, hA.1 hg, rfl⟩
     have hdvd : Nat.card ↥(autOn A (v0Of T H₁ H₂)) ∣ 4 := by
       rw [← hS4]
       exact card_dvd_of_le hAS
     have hρA : ∀ a (ha : a ∈ A), Setup.rho (v0Of T H₁ H₂) (H₁ ⊔ H₂) hP ⟨a, hAH ha⟩ ∈
         autOn A (v0Of T H₁ H₂) := fun a ha =>
       (Setup.mem_autOn_iff_rho hP hAH).2 ⟨⟨a, hAH ha⟩, ha, rfl⟩
-    obtain ⟨a, ha, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hAC
+    obtain ⟨a, ha, haC⟩ := not_le_iff_exists_mem_notMem.1 hAC
     have hα1 : Setup.rho (v0Of T H₁ H₂) (H₁ ⊔ H₂) hP ⟨a, hAH ha⟩ ≠ 1 := fun h1 =>
       haC ((Setup.rho_eq_one_iff hP _).1 h1)
     have hA1 : Nat.card ↥(autOn A (v0Of T H₁ H₂)) ≠ 1 := fun h1 => by
@@ -189,7 +189,7 @@ theorem s1347_thompsonJ (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h 
   have hJ : thompsonJ T ≤ pCoreOf 2 (H₁ ⊔ H₂) := by
     rw [← hTC]
     exact iSup₂_le fun A hA => le_inf hA.1 (hmod A hA)
-  have hJeq := B6.thompsonJ_eq_of_le hJ (pCoreOf_two_le_of_isSylowTwoOf hsyl₀)
+  have hJeq := GammaExtra.thompsonJ_eq_of_le hJ (F53Push.pCoreOf_le_of_sylow hsyl₀)
   rw [← hJeq]
   exact (le_normalizer_pCoreOf 2 (H₁ ⊔ H₂)).trans (normalizer_le_normalizer_thompsonJ _)
 

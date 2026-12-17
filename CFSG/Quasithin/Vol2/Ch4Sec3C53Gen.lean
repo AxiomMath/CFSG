@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.C58Blocks
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGood
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,7 +33,7 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
   have hminH : MinParabolic H T N := ⟨hTsylH, hTn, hN⟩
   have hTR : T ≤ normalizer (R : Set G) := hTM₀.trans hM₀R
   have hncH : NoCharNormal R H := fun C hCR hC1 hCchar hHC =>
-    hNC C hCR hC1 hHC (hM₀R.trans (normalizer_le_normalizer_of_characteristic hCR hCchar))
+    hNC C hCR hC1 hHC (hM₀R.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCchar))
   obtain ⟨P, H₀, hPKR, hRP, -, -, hminP, -, -, hSsyl, hH₀KS, hSH₀, hH₀N, hminH₀, -,
     hshort, halt, hJ⟩ := exists_pushUp_data hminH hchar hsolv hSQT hR1 hRT hRsyl hTR hncH
   have hsubH := isSubnormal_block hminH hsolv hRT hRsyl hPKR hRP hminP hSsyl hH₀KS hSH₀
@@ -39,7 +45,7 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
     ((C1GN.baum_le R).trans hRP))).trans hPH
   have hLH : L ≤ H := (oTwoUpper_le H₀).trans hH₀H
   have hB : IsBlock2 H L := ⟨hshort, hLH, hsubH⟩
-  have h3 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := card_quotient_pCore_of_isAltType halt
+  have h3 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := Sec77.card_quot_of_isAltType_three halt
   have hcommute : ∀ g ∈ H, ∀ g' ∈ H, conjSubgroup L g ≠ conjSubgroup L g' →
       ⁅conjSubgroup L g, conjSubgroup L g'⁆ = ⊥ := fun g hg g' hg' hne =>
     C1Pack.commutator_eq_bot_of_card_three hchar (isBlock2_conjSubgroup hB hg)
@@ -55,7 +61,7 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
     intro hle
     apply hH₀N
     have hS : baum R ⊔ twoResidual H₀ = H₀ := sup_twoResidual_eq hminH₀.isSylow
-    rw [F6.twoResidual_eq_oTwoUpper] at hS
+    rw [twoResidual_eq_oTwoUpper_bridge] at hS
     rw [← hS]
     exact sup_le (((C1GN.baum_le R).trans hRT).trans hminH.le) hle
   set X := ⨆ (g : G) (_ : g ∈ T), conjSubgroup L g with hX
@@ -66,7 +72,7 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
     by_contra hne
     have hlt : X ⊔ T < H := lt_of_le_of_ne (sup_le hXH hTH) hne
     exact hLN ((hLX.trans le_sup_left).trans (hminH.le_of_lt le_sup_right hlt))
-  have hgen : oTwoUpper H ≤ X := oTwoUpper_le_of_le_sup hXT.ge hT2 hTX
+  have hgen : oTwoUpper H ≤ X := SBd2.oTwoUpper_le_of_le_sup_two hXT.ge hT2 hTX
   have hindex : (T ⊓ normalizer (L : Set G)).relIndex T ≤ 2 := by
     by_contra hlt
     push Not at hlt
@@ -124,13 +130,13 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
     have := hSQT 3 Nat.prime_three (by norm_num)
     omega
   have hQU : blockQ L = blockU L :=
-    le_antisymm (IsA4Block.le_U_of_isPGroup hA (C1.blockQ_le L)
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)) (C1.blockU_le_blockQ hshort)
+    le_antisymm (IsA4Block.le_U_of_isPGroup hA (Campbell.blockQ_le_self L)
+      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)) (G2Ru.blockU_le_blockQ hshort)
   have hQH : ∀ q ∈ pCoreOf 2 H, ∀ k ∈ L, k * q * k⁻¹ * q⁻¹ ∈ blockU L := by
     intro q hq k hk
     have hqN : q ∈ normalizer (L : Set G) :=
       (normal_subgroupOf_iff_le_normalizer le_sup_left).mp
-        (C1Pack.isBlock2_normal_sup_pCore hB).2 (mem_sup_right hq)
+        (C1Pack.isBlock2_normal_sup_pCore hB).2 (Subgroup.mem_sup_right hq)
     have h1 : k * q * k⁻¹ * q⁻¹ ∈ L := by
       have : q * k⁻¹ * q⁻¹ ∈ L := (mem_normalizer_iff.mp hqN k⁻¹).mp (inv_mem hk)
       have e : k * q * k⁻¹ * q⁻¹ = k * (q * k⁻¹ * q⁻¹) := by group
@@ -148,7 +154,7 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
   have hXU : X ≤ normalizer (U : Set G) := by
     refine iSup₂_le fun g' hg' => ?_
     intro x hx
-    refine mem_normalizer_iSup fun g => mem_normalizer_iSup fun hg => ?_
+    refine mem_normalizer_iSup_of_forall fun g => mem_normalizer_iSup_of_forall fun hg => ?_
     by_cases heq : conjSubgroup L g' = conjSubgroup L g
     · rw [heq] at hx
       have h1 := conjSubgroup_mono (IsA4Block.le_normalizer_U hA) g
@@ -163,15 +169,15 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
   have hCH : T ⊓ centralizer (U : Set G) ≤ pCoreOf 2 H := by
     set Y := H ⊓ centralizer (U : Set G) with hY
     have hYn : H ≤ normalizer (Y : Set G) := fun h hh =>
-      mem_normalizer_inf (Subgroup.le_normalizer hh) (mem_normalizer_centralizer (hHU hh))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer hh) (mem_normalizer_centralizer_of_mem (hHU hh))
     rcases hminH.le_kerIn_or_twoResidual_le inf_le_left hYn with hYJ | hKY
     · have hJS := hminH.isSylowTwoOf_pCoreOf_kerIn
-      refine le_of_isPGroup_of_normal hJS ?_ ((inf_le_inf_right _ hTH).trans hYJ)
+      refine E2.le_of_normal_sylow' hJS ?_ ((inf_le_inf_right _ hTH).trans hYJ)
         (hT2.to_le inf_le_left)
       exact hminH.kerIn_le_H.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
     · exfalso
       have hLK : L ≤ twoResidual H := by
-        rw [F6.twoResidual_eq_oTwoUpper]; exact oTwoUpper_mono hH₀H
+        rw [twoResidual_eq_oTwoUpper_bridge]; exact oTwoUpper_mono hH₀H
       have hUU : blockU L ≤ U := le_iSup₂_of_le (1 : G) (one_mem T) (by rw [conjSubgroup_one])
       obtain ⟨c, hcL, -, -, hcfp, -⟩ := hA.exists_c
       have hcC : c ∈ centralizer (U : Set G) := ((hLK.trans hKY) hcL).2
@@ -194,8 +200,8 @@ theorem exists_blockConfig_of_isSylowTwoOf {T H R M₀ N : Subgroup G} (hTsylH :
         ((le_normalizer_oTwoUpper H₀).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-    exact (C1.blockU_le_blockQ hshort).trans (h1.trans
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hminH₀.isSylow).trans (C1GN.baum_le R)))
+    exact (G2Ru.blockU_le_blockQ hshort).trans (h1.trans
+      ((pCoreOf_le_of_isSylowTwoOf hminH₀.isSylow).trans (C1GN.baum_le R)))
   · intro g hg
     by_cases heq : conjSubgroup L g = L
     · exact Or.inl heq

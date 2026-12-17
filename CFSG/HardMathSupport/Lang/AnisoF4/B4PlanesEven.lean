@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4Planes
 public import CFSG.RankThree.PartOne.CTP.SeitzSpGeneration
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 set_option linter.unusedSectionVars false
 
@@ -60,7 +61,7 @@ theorem iSup_b4Chain_le_closure_centralizers_of_sp {K : Type} [Field K] [Finite 
   have hcardE1 : Nat.card E1 = p ^ 2 := by
     rw [hE1def, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv, hEc]
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← hcardE1, ← hmapE', card_map_eq_of_disjoint Ψ' hdisE']
+    rw [← hcardE1, ← hmapE', card_map_of_disjoint_ker Ψ' hdisE']
   have : CFSG.IsElementaryAbelian p E' :=
     { toIsMulCommutative := hE'ea.1
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>

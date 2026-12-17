@@ -38,7 +38,7 @@ theorem Hyp.exists_compl_zpowers_t
   have hVP := hVp.le_sylow_of_normal P
   have hmemV : ∀ v ∈ zpowers (⟨d.t, d.t_mem_centralizer⟩ : centralizer ({d.t} : Set G)),
       v = 1 ∨ v = ⟨d.t, d.t_mem_centralizer⟩ := fun v hv =>
-    (Model.mem_zpowers_of_orderOf_two ht2).1 hv
+    (Subgroup.mem_zpowers_iff_of_orderOf_eq_two ht2).1 hv
   have hsplit : ∃ K : Subgroup (centralizer ({d.t} : Set G)), K ≤ P ∧
       zpowers ⟨d.t, d.t_mem_centralizer⟩ ⊓ K = ⊥ ∧ zpowers ⟨d.t, d.t_mem_centralizer⟩ ⊔ K = P := by
     refine ⟨Tt.subgroupOf (centralizer ({d.t} : Set G)), fun x hx => ?_, ?_, ?_⟩
@@ -54,12 +54,12 @@ theorem Hyp.exists_compl_zpowers_t
       · obtain ⟨y, hy, hyx⟩ := hTtT (mem_subgroupOf.1 hx)
         rwa [show y = x from Subtype.ext hyx] at hy
       · rcases hcov x ⟨x, hx, rfl⟩ with h | h
-        · exact mem_sup_right (mem_subgroupOf.2 h)
+        · exact Subgroup.mem_sup_right (mem_subgroupOf.2 h)
         · have hx' : x = ⟨d.t, d.t_mem_centralizer⟩ * (⟨d.t, d.t_mem_centralizer⟩ * x) := by
             rw [← mul_assoc, show (⟨d.t, d.t_mem_centralizer⟩ : centralizer ({d.t} : Set G)) *
               ⟨d.t, d.t_mem_centralizer⟩ = 1 from Subtype.ext htt, one_mul]
           rw [hx']
-          exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_subgroupOf.2 h))
+          exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_subgroupOf.2 h))
   obtain ⟨K₀, hK₀1, hK₀2⟩ := (CFSG.Quasithin.gaschutz hVp P).2 hsplit
   refine ⟨K₀.map (centralizer ({d.t} : Set G)).subtype, map_subtype_le _, ?_, fun x hx => ?_⟩
   · rintro ⟨y, hy, hyt⟩

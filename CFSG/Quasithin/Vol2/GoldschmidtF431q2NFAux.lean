@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -40,35 +42,12 @@ theorem comm_mem_of_index_two {T Q : Subgroup G} (hle : Q ≤ T)
   exact Subgroup.mem_subgroupOf.1 h1
 
 omit [Finite G] in
-theorem mem_centralizer_singleton {z h : G} :
-    h ∈ Subgroup.centralizer ({z} : Set G) ↔ z * h = h * z := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro H; exact H z rfl
-  · intro H g hg; rw [Set.mem_singleton_iff.1 hg]; exact H
-
-omit [Finite G] in
-theorem mem_centralizer_conj {c z h : G} :
-    h ∈ Subgroup.centralizer ({c * z * c⁻¹} : Set G) ↔
-      c⁻¹ * h * c ∈ Subgroup.centralizer ({z} : Set G) := by
-  rw [mem_centralizer_singleton, mem_centralizer_singleton]
-  constructor
-  · intro H
-    calc z * (c⁻¹ * h * c) = c⁻¹ * ((c * z * c⁻¹) * h) * c := by group
-      _ = c⁻¹ * (h * (c * z * c⁻¹)) * c := by rw [H]
-      _ = (c⁻¹ * h * c) * z := by group
-  · intro H
-    calc (c * z * c⁻¹) * h = c * (z * (c⁻¹ * h * c)) * c⁻¹ := by group
-      _ = c * ((c⁻¹ * h * c) * z) * c⁻¹ := by rw [H]
-      _ = h * (c * z * c⁻¹) := by group
-
-omit [Finite G] in
 theorem comm_conj {z h t v : G} (hh : h ∈ Subgroup.centralizer ({z} : Set G))
     (hc : (h * t * h⁻¹) * v * (h * t * h⁻¹)⁻¹ * v⁻¹ = 1 ∨
       (h * t * h⁻¹) * v * (h * t * h⁻¹)⁻¹ * v⁻¹ = z) :
     t * (h⁻¹ * v * h) * t⁻¹ * (h⁻¹ * v * h)⁻¹ = 1 ∨
       t * (h⁻¹ * v * h) * t⁻¹ * (h⁻¹ * v * h)⁻¹ = z := by
-  have hzh := mem_centralizer_singleton.1 hh
+  have hzh := sixK_mem_cent_iff.1 hh
   have hz : h⁻¹ * z * h = z := by
     calc h⁻¹ * z * h = h⁻¹ * (z * h) := by group
       _ = h⁻¹ * (h * z) := by rw [hzh]
@@ -88,7 +67,7 @@ omit [Finite G] in
   mul_mem' := by
     rintro p₁ p₂ ⟨h₁, hc₁⟩ ⟨h₂, hc₂⟩
     refine ⟨Subgroup.mul_mem _ h₁ h₂, ?_⟩
-    have hz1 := mem_centralizer_singleton.1 h₁
+    have hz1 := sixK_mem_cent_iff.1 h₁
     have hzc : p₁ * z * p₁⁻¹ = z := by
       calc p₁ * z * p₁⁻¹ = (p₁ * z) * p₁⁻¹ := rfl
         _ = (z * p₁) * p₁⁻¹ := by rw [← hz1]
@@ -104,7 +83,7 @@ omit [Finite G] in
   inv_mem' := by
     rintro p ⟨hp, hc⟩
     refine ⟨Subgroup.inv_mem _ hp, ?_⟩
-    have hz1 := mem_centralizer_singleton.1 hp
+    have hz1 := sixK_mem_cent_iff.1 hp
     have hzc : p⁻¹ * z * p = z := by
       calc p⁻¹ * z * p = p⁻¹ * (z * p) := by group
         _ = p⁻¹ * (p * z) := by rw [← hz1]
@@ -118,10 +97,6 @@ omit [Finite G] in
         calc z⁻¹ = z⁻¹ * (z * z) := by rw [hz2]; group
           _ = z := by group
       rw [h1, hzi, hzc]
-
-omit [Finite G] in
-theorem card_conjSub (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
 
 theorem card_le_two_mul_inf_centralizer {X : Subgroup G} {c w : G}
     (hX : ∀ x ∈ X, x ∈ Subgroup.centralizer ({c} : Set G) ∨ x * c * x⁻¹ = w * c) :
@@ -145,7 +120,7 @@ theorem card_le_two_mul_inf_centralizer {X : Subgroup G} {c w : G}
         have hqC : q ∉ C := fun hh => hqR ⟨hq, hh⟩
         have h1 : q * c * q⁻¹ = w * c := (hX q hq).resolve_left hqC
         refine ⟨q₂⁻¹ * q, ⟨X.mul_mem (X.inv_mem hq₂) hq, ?_⟩, by group⟩
-        refine mem_centralizer_singleton.2 ?_
+        refine sixK_mem_cent_iff.2 ?_
         calc c * (q₂⁻¹ * q) = q₂⁻¹ * (q₂ * c * q₂⁻¹) * q := by group
           _ = q₂⁻¹ * (q * c * q⁻¹) * q := by rw [h1, h2]
           _ = (q₂⁻¹ * q) * c := by group
@@ -201,7 +176,7 @@ theorem card_abelian_le_eight {z : G} {Q : Subgroup G} (hQcard : Nat.card Q = 32
     have hcard := card_le_two_mul_inf_centralizer (X := A) (c := q) (w := z) fun x hx => by
       rcases hQcomm x (hAQ hx) q hqQ with h | h
       · left
-        refine mem_centralizer_singleton.2 ?_
+        refine sixK_mem_cent_iff.2 ?_
         have h1 : x * q * x⁻¹ = q := mul_inv_eq_one.1 h
         calc q * x = (x * q * x⁻¹) * x := by rw [h1]
           _ = x * q := by group
@@ -210,7 +185,7 @@ theorem card_abelian_le_eight {z : G} {Q : Subgroup G} (hQcard : Nat.card Q = 32
           _ = z * q := by rw [h]
     have hKz : ∀ w ∈ (A ⊓ Subgroup.centralizer ({q} : Set G) : Subgroup G), w = 1 ∨ w = z := by
       intro w hw
-      have hwq : q * w = w * q := mem_centralizer_singleton.1 hw.2
+      have hwq : q * w = w * q := sixK_mem_cent_iff.1 hw.2
       refine hQZ w (hAQ hw.1) fun x hx => ?_
       rcases hdich x hx with hxA | hxA
       · exact hA x hxA w hw.1

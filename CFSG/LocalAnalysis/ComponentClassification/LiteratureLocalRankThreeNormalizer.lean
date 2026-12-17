@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankThreeSubgroupConnectivity
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,38 +16,9 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem mem_conjugate_iff' (H : Subgroup G) (g x : G) :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simpa [CFSG.conjugate, MulAut.conj_apply] using
-    (Subgroup.mem_map_equiv (f := MulAut.conj g⁻¹) (K := H) (x := x))
-
-theorem conjugate_one' (H : Subgroup G) : CFSG.conjugate H 1 = H := by
-  ext x
-  simp [mem_conjugate_iff']
-
-theorem conjugate_conjugate' (H : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate H g) h = CFSG.conjugate H (g * h) := by
-  ext x
-  simp only [mem_conjugate_iff', mul_inv_rev, mul_assoc]
-
-theorem conjugate_mono' {A B : Subgroup G} (g : G) (h : A ≤ B) :
-    CFSG.conjugate A g ≤ CFSG.conjugate B g := fun x hx => by
-  rw [mem_conjugate_iff'] at hx ⊢
-  exact h hx
-
-theorem conjugate_eq_of_mem_normalizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) : CFSG.conjugate Q g = Q := by
-  ext x
-  rw [mem_conjugate_iff']
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
-
-theorem card_conjugate' (A : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem conjugate_mem_E3 {E : Subgroup G} (hE : E ∈ E3 G) (g : G) :
     CFSG.conjugate E g ∈ E3 G :=
-  ⟨elementary_map E hE.1 _, (card_conjugate' E g).trans hE.2⟩
+  ⟨elementary_map E hE.1 _, (LocalAnalysis.GorensteinLyons.card_conjugate_wc E g).trans hE.2⟩
 
 theorem path_conjugate {A B : Subgroup G} (h : RankThreeSubgroupPath A B) (g : G) :
     RankThreeSubgroupPath (CFSG.conjugate A g) (CFSG.conjugate B g) :=
@@ -65,14 +38,14 @@ theorem path_conjugate {A B : Subgroup G} (h : RankThreeSubgroupPath A B) (g : G
         (fun E => CFSG.conjugate E h) '' ((fun E => CFSG.conjugate E g) ''
           rankThreeClass Estar) := by
       rw [Set.image_image]
-      simp only [conjugate_conjugate']
+      simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     rw [himage, hg, hh]
   inv_mem' := by
     intro g hg
     simp only [Set.mem_ofPred_eq] at hg ⊢
     conv_lhs => rw [← hg]
     rw [Set.image_image]
-    simp only [conjugate_conjugate', mul_inv_cancel, conjugate_one', Set.image_id']
+    simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one', Set.image_id']
 
 theorem mem_rankThreeClassStabilizer_iff (Estar : Subgroup G) (g : G) :
     g ∈ rankThreeClassStabilizer Estar ↔
@@ -92,12 +65,9 @@ theorem mem_rankThreeClassStabilizer_of_mem {Estar E : Subgroup G} {g : G}
     refine ⟨CFSG.conjugate F g⁻¹, ⟨conjugate_mem_E3 hF.1 _, ?_⟩, ?_⟩
     · have hpath := path_conjugate
         (rankThree_path_trans hF.2 (rankThree_path_symm hEg.2)) g⁻¹
-      rw [conjugate_conjugate', mul_inv_cancel, conjugate_one'] at hpath
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one'] at hpath
       exact rankThree_path_trans hpath hE.2
-    · simp only [conjugate_conjugate', inv_mul_cancel, conjugate_one']
-
-theorem isElemAbelian_subgroupOf {A : Subgroup G} (P : Subgroup G) (hA : IsElemAbelian 2 A) :
-    IsElemAbelian 2 (A.subgroupOf P) := CFSG.Open.IsElemAbelian.subgroupOf hA P
+    · simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, conjugate_one']
 
 variable [Finite G]
 
@@ -120,7 +90,7 @@ theorem exists_mem_E3_le_of_three_le_pRank {Q : Subgroup G} (h : 3 ≤ CFSG.pRan
     ∃ E : Subgroup G, E ≤ Q ∧ E ∈ E3 G := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top,
     ← CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2 (by decide)] at h
-  obtain ⟨U, hUQ, hU, hcard⟩ := pRank_witness (by decide : 1 < 2) Q
+  obtain ⟨U, hUQ, hU, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank (by decide : 1 < 2) Q
   have hUcard : 8 ≤ Nat.card U := by
     rw [hcard]
     exact (Nat.pow_le_pow_right (by decide : 0 < 2) h : 2 ^ 3 ≤ _)
@@ -129,7 +99,7 @@ theorem exists_mem_E3_le_of_three_le_pRank {Q : Subgroup G} (h : 3 ≤ CFSG.pRan
 
 theorem exists_mem_E3_of_three_le_pRank (h : 3 ≤ CFSG.pRank 2 G) : ∃ E : Subgroup G, E ∈ E3 G := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
-  obtain ⟨U, -, hU, hcard⟩ := pRank_witness (by decide : 1 < 2) (⊤ : Subgroup G)
+  obtain ⟨U, -, hU, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank (by decide : 1 < 2) (⊤ : Subgroup G)
   have hUcard : 8 ≤ Nat.card U := by
     rw [hcard]
     exact (Nat.pow_le_pow_right (by decide : 0 < 2) h : 2 ^ 3 ≤ _)
@@ -171,14 +141,14 @@ theorem rank_three_component_normalizer_control (hrank : 3 ≤ CFSG.pRank 2 G) (
     intro Q hQS hQrank g hg
     obtain ⟨E, hEQ, hE⟩ := exists_mem_E3_le_of_three_le_pRank hQrank
     have hEg : CFSG.conjugate E g ≤ S :=
-      (conjugate_mono' g hEQ).trans ((conjugate_eq_of_mem_normalizer hg).le.trans hQS)
+      (conjugate_mono' g hEQ).trans ((Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg).le.trans hQS)
     exact mem_rankThreeClassStabilizer_of_mem (hE3S ⟨hE, hEQ.trans hQS⟩)
       (hE3S ⟨conjugate_mem_E3 hE g, hEg⟩)
   refine ⟨rfl, hE3S, ?_, ?_, hnormalizer, ?_⟩
   · intro g hg
     exact mem_rankThreeClassStabilizer_of_mem (hE3S ⟨hEstar, hEstarS⟩)
       (hE3S ⟨conjugate_mem_E3 hEstar g,
-        (conjugate_mono' g hEstarS).trans (conjugate_eq_of_mem_normalizer hg).le⟩)
+        (conjugate_mono' g hEstarS).trans (Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg).le⟩)
   · intro V hVS hVelem hVcard hCrank g hg
     have hV : IsElemAbelian 2 V := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).mp
       hVelem
@@ -193,7 +163,7 @@ theorem rank_three_component_normalizer_control (hrank : 3 ≤ CFSG.pRank 2 G) (
     have hES : E ≤ S := hEU.trans (sup_le (hBC.trans inf_le_left) hVS)
     have hEΔ : E ∈ rankThreeClass Estar := hE3S ⟨hE, hES⟩
     have hVEg : V ≤ CFSG.conjugate E g :=
-      (conjugate_eq_of_mem_normalizer hg).ge.trans (conjugate_mono' g hVE)
+      (Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg).ge.trans (conjugate_mono' g hVE)
     have hEg := conjugate_mem_E3 hE g
     have hpath : RankThreeSubgroupPath E (CFSG.conjugate E g) :=
       rankThree_path_of_common_four E _ V hE hEg hVcard hVE hVEg
@@ -210,7 +180,7 @@ theorem rank_three_component_normalizer_control (hrank : 3 ≤ CFSG.pRank 2 G) (
       have hginv : g⁻¹ ∈ rankThreeClassStabilizer Estar := hM ▸ Subgroup.mem_top _
       rw [mem_rankThreeClassStabilizer_iff] at hginv
       rw [← hginv]
-      exact ⟨_, hFg, by simp only [conjugate_conjugate', mul_inv_cancel, conjugate_one']⟩
+      exact ⟨_, hFg, by simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one']⟩
     exact ⟨⟨Estar, hEstar⟩, fun A B =>
       rankThree_path_trans (hall A.1 A.2).2 (rankThree_path_symm (hall B.1 B.2).2)⟩
 

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cAutSub
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubC
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cAutSq
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cAutY
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -90,7 +92,7 @@ theorem SubAm.exists_A'' (hU : Nat.card (conjClosure V B) = 8)
   have hq₀1 : (q₀ : D) ≠ 1 := fun h => g.not_mem_QA_of_psi h₀ (h ▸ (pCoreOf 2 A).one_mem)
   have hWcases : ∀ w ∈ Subgroup.zpowers (q₀ : D), w = 1 ∨ w = q₀ := fun w hw => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact zpow_eq_one_or_self (by rw [pow_two]; exact hinv) k
+    exact zpow_sq_eq (by rw [pow_two]; exact hinv) k
   have hWQ : Subgroup.zpowers (q₀ : D) ⊓ pCoreOf 2 A' = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hw, hwQ⟩
@@ -138,7 +140,7 @@ theorem SubAm.exists_A'' (hU : Nat.card (conjClosure V B) = 8)
     exact ⟨(MulEquiv.subgroupCongr dd.pCoreOf_H').trans e'⟩
   · have he₁A' : y * a₁ * y⁻¹ ∈ A' := A'.mul_mem (A'.mul_mem hyA' ha₁A') (A'.inv_mem hyA')
     have ha₁Q : a₁ ∈ pCoreOf 2 A := g.hyp.conjClosure_le_pCoreOf_left g.a₁_mem_U
-    have he₁Q : y * a₁ * y⁻¹ ∈ pCoreOf 2 A := conj_mem_pCoreOf_left (s.le₁ hyA') ha₁Q
+    have he₁Q : y * a₁ * y⁻¹ ∈ pCoreOf 2 A := LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two (s.le₁ hyA') ha₁Q
     refine ⟨a₁, ?_, y * a₁ * y⁻¹, ?_, hnc⟩
     · rw [hQ']; exact ⟨ha₁A', ha₁Q⟩
     · rw [hQ']; exact ⟨he₁A', he₁Q⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TwinYElement
 public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -34,17 +37,6 @@ theorem exists_twinElt (hz : IsClassicalMember p f K z) (hzT : IsClassicalMember
   obtain ⟨a', ha', ha'a'⟩ := exists_mul_self_eq_of_exact hzT hexT hodd
   exact ⟨⟨a, a', ha, ha', haa, ha'a'⟩⟩
 
-omit [Fact p.Prime] in
-theorem mul_self_eq_one_of_orderOf_eq_two {x : G} (h : orderOf x = 2) : x * x = 1 := by
-  have h2 := pow_orderOf_eq_one x
-  rwa [h, pow_two] at h2
-
-omit [Fact p.Prime] in
-theorem ne_one_of_orderOf_eq_two {x : G} (h : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  omega
-
 theorem TwinElt.u_mul_self (e : TwinElt K T z) (hKT : Commutes K T) (hz2 : z * z = 1) :
     e.u * e.u = 1 := by
   have hc : e.a * e.a' = e.a' * e.a := hKT _ e.mem_a _ e.mem_a'
@@ -64,7 +56,7 @@ theorem TwinElt.u_ne_one (e : TwinElt K T z) (hz : IsClassicalMember p f K z)
   have hmem : e.a' ∈ K := by rw [ha']; exact K.inv_mem e.mem_a
   have hc : ∀ k ∈ K, k * e.a' = e.a' * k := fun k hk => hKT k hk _ e.mem_a'
   have hz2 := mul_self_eq_one_of_orderOf_eq_two hz.orderOf_eq_two
-  have hz1 := ne_one_of_orderOf_eq_two hz.orderOf_eq_two
+  have hz1 := OddStandard.Solomon75.sca_ne_one hz.orderOf_eq_two
   have hsq := e.mul_self_a'
   rcases eq_one_or_eq_of_central_of_exact hz hexK hodd hmem hc with h1 | h1
   · rw [h1, one_mul] at hsq
@@ -84,7 +76,7 @@ theorem TwinElt.u_ne_z (e : TwinElt K T z) (hz : IsClassicalMember p f K z)
   have hmem : e.a' ∈ K := by rw [ha']; exact K.mul_mem (K.inv_mem e.mem_a) hzK
   have hc : ∀ k ∈ K, k * e.a' = e.a' * k := fun k hk => hKT k hk _ e.mem_a'
   have hz2 := mul_self_eq_one_of_orderOf_eq_two hz.orderOf_eq_two
-  have hz1 := ne_one_of_orderOf_eq_two hz.orderOf_eq_two
+  have hz1 := OddStandard.Solomon75.sca_ne_one hz.orderOf_eq_two
   have hsq := e.mul_self_a'
   rcases eq_one_or_eq_of_central_of_exact hz hexK hodd hmem hc with h1 | h1
   · rw [h1, one_mul] at hsq
@@ -198,7 +190,7 @@ omit [Finite G] in
 theorem exists_lieSystemData_u (S : RouteDSetup p f K z) (hnab : ∃ x y : G, x * y ≠ y * x)
     (e : TwinElt K T z) (hu1 : e.u ≠ 1) :
     Nonempty (LieSystemData p f (locQuot (conjClass K) e.u) (locFamily (conjClass K) e.u)) :=
-  NonClassical.exists_lieSystemData S.ih (singleton_not_subset_center hnab hu1)
+  NonClassical.exists_lieSystemData S.ih (not_subset_center_of_ne_one hnab hu1)
 
 omit [IsSimpleGroup G] in
 theorem twin_indistinguishable (S : RouteDSetup p f K z) (hcen : Subgroup.center G = ⊥)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCentralizerCoordinates
+import CFSG.Mathlib.NumberTheory.ZetaValues
 
 public section
 
@@ -11,26 +12,6 @@ open Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (stabilizer)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
-
-private theorem rank_fromBlocks_zero_block_zero {n : ℕ} (B : Matrix (Fin n) (Fin n) (ZMod 2)) :
-    (fromBlocks 0 B 0 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)).rank = B.rank := by
-  have hinj : Function.Injective
-      fun u : Fin n → ZMod 2 => (Sum.elim u 0 : Fin n ⊕ Fin n → ZMod 2) :=
-    fun u u' h => funext fun i => congrFun h (Sum.inl i)
-  have h : Finset.univ.image (fromBlocks 0 B 0 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n)
-      (ZMod 2)).mulVec = (Finset.univ.image B.mulVec).map ⟨_, hinj⟩ := by
-    ext w
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_map,
-      Function.Embedding.coeFn_mk, exists_exists_eq_and, fromBlocks_mulVec, zero_mulVec,
-      zero_add, add_zero]
-    constructor
-    · rintro ⟨v, rfl⟩
-      exact ⟨v ∘ Sum.inr, rfl⟩
-    · rintro ⟨v, rfl⟩
-      exact ⟨Sum.elim 0 v, by simp⟩
-  apply Nat.pow_right_injective (le_refl 2)
-  simp only
-  rw [← card_image_mulVec, ← card_image_mulVec, h, Finset.card_map]
 
 theorem c8_rank_tauSym_sub_one (B : Multiplicative (binarySymMatrices 3)) :
     (spMatrixOf (tauSym 3 B) - 1).rank = (B.toAdd : Matrix (Fin 3) (Fin 3) (ZMod 2)).rank := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46R468B
 public import CFSG.Quasithin.MS93.S468Red
 public import CFSG.Quasithin.MS93.S46KC2Lin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -38,7 +40,7 @@ theorem mem_map_conj_iff_coord (hψ : IsSumOfNaturalModulesVia K V ⊥ ψ false 
     rw [Matrix.mulVecLin_apply, e] at hye
     have hy' : y = natVec hψ ⟨_, hmem⟩ := by
       have := congrArg (fun z => (((toSL3 ψ g)⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ z) hye
-      simpa only [inv_mulVec_mulVec_SL3] using this
+      simpa only [mulVec_inv_mulVec] using this
     rwa [← hy']
 
 end Natural
@@ -67,12 +69,12 @@ theorem exists_isPtOn_span (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     have h1 := finrank_span_singleton (K := F) hv0
     rw [he, hW2] at h1
     omega
-  obtain ⟨w, hwW, hwv⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwW, hwv⟩ := exists_mem_notMem_of_lt hlt
   have hWt : W < ⊤ := lt_top_iff_ne_top.mpr fun he => by
     have h1 := hW2
     rw [he, finrank_top, Module.finrank_fin_fun] at h1
     omega
-  obtain ⟨z, -, hzW⟩ := IsConcreteLE.exists_of_lt hWt
+  obtain ⟨z, -, hzW⟩ := exists_mem_notMem_of_lt hWt
   have hli : ∀ {a : Fin 3 → F}, a ∉ F ∙ v → LinearIndependent F ![v, a] := fun {a} ha =>
     (LinearIndependent.pair_iff' hv0).mpr fun t ht => ha (ht ▸ Submodule.smul_mem _ t
       (Submodule.mem_span_singleton_self v))
@@ -86,8 +88,8 @@ theorem exists_isPtOn_span (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hU'' : Usup (puAmalgam c.pu.le) x β'' = (Usup (puAmalgam c.pu.le) x β).map
       (MulAut.conj (k : (puAmalgam c.pu.le).Universal)).toMonoidHom := by
     rw [← usup_smul, hkx]
-  have hUle := usup_le_uloc' c.pu hfull hx hxβ
-  have hUle'' := usup_le_uloc' c.pu hfull hx hxβ''
+  have hUle := S46.usup_le_uloc c.pu hfull hx hxβ
+  have hUle'' := S46.usup_le_uloc c.pu hfull hx hxβ''
   have hm := mem_usup_iff c.pu c.via h464' hsq hx hxβ hψ
   have hm'' := mem_usup_iff c.pu c.via h464' hsq hx hxβ'' hψ
   set W'' := fixN (natImage ψ (Qv (puAmalgam c.pu.le) β'')) with hW''def
@@ -106,7 +108,7 @@ theorem exists_isPtOn_span (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hinf : W ⊓ W'' = F ∙ v := by
     refine (Submodule.eq_of_le_of_finrank_eq
       ((Submodule.span_singleton_le_iff_mem _ _).mpr (Submodule.mem_inf.mpr ⟨hv, hvW''⟩)) ?_).symm
-    rw [finrank_span_singleton hv0, S45.finrank_inf_eq_one hW2 hW''2 hne]
+    rw [finrank_span_singleton hv0, finrank_inf_of_ne hW2 hW''2 hne]
   refine ⟨Usup (puAmalgam c.pu.le) x β ⊓ Usup _ x β'', ⟨β'', hxβ'', fun he => hne ?_, rfl⟩,
     inf_le_left.trans hUle, fun u => ?_⟩
   · exact ((S45.eq_iff_of_natVec_iff hψ hUle'' hUle hm'' hm).mp he).symm
@@ -149,7 +151,7 @@ theorem mem_bzero_of_forall_vv (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   obtain ⟨β₁, hxβ₁, hne₁, hPe⟩ := hP0
   have hPβ : P ≤ Usup (puAmalgam c.pu.le) x β := hPe ▸ inf_le_left
   have hPβ₁ : P ≤ Usup (puAmalgam c.pu.le) x β₁ := hPe ▸ inf_le_right
-  have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I466b.vv_le_vv_of_adj c.pu hx hxβ (hw β hxβ hPβ)
+  have hwV : w ∈ Vv (puAmalgam c.pu.le) x := I467.vv_adj_le_vv c.pu hx hxβ (hw β hxβ hPβ)
   refine ⟨hwV, ?_⟩
   set Z := Zloc c.pu.le L x with hZdef
   let S : Subgroup (puAmalgam c.pu.le).Universal :=
@@ -174,7 +176,7 @@ theorem mem_bzero_of_forall_vv (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
           (Subgroup.inv_mem _ ha)) _).mp (Subgroup.inv_mem _ ha') }
   suffices hVS : Vv (puAmalgam c.pu.le) x ≤ S from fun v hv => (hVS hv).2
   rw [vv_eq_iSup_vv hx]
-  refine iSup₂_le fun ℓ hxℓ => fun v hv => ⟨I466b.vv_le_vv_of_adj c.pu hx hxℓ hv, ?_⟩
+  refine iSup₂_le fun ℓ hxℓ => fun v hv => ⟨I467.vv_adj_le_vv c.pu hx hxℓ hv, ?_⟩
   have hℓ : ¬ IsMVtx (puAmalgam c.pu.le) ℓ := (isMVtx_iff_of_adj _ hxℓ).mp hx
   by_cases hPℓ : P ≤ Usup (puAmalgam c.pu.le) x ℓ
   · rw [commutatorElement_eq_one_iff_mul_comm.mpr (vv_comm c.pu hb hℓ (hw ℓ hxℓ hPℓ) hv)]
@@ -197,7 +199,7 @@ theorem mem_bzero_of_forall_vv (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc c.pu c.via hx
   obtain ⟨p, -, hp1, hPU, hPp⟩ := exists_coord_of_isPtOn h464 h465 c hx hxβ hψ hP
   have hmℓ := mem_usup_iff c.pu c.via h464' hsq hx hxℓ hψ
-  have hUℓ := usup_le_uloc' c.pu hfull hx hxℓ
+  have hUℓ := S46.usup_le_uloc c.pu hfull hx hxℓ
   have hpℓ : p ⊓ fixN (natImage ψ (Qv (puAmalgam c.pu.le) ℓ)) = ⊥ := by
     have hlt : p ⊓ fixN (natImage ψ (Qv (puAmalgam c.pu.le) ℓ)) < p := by
       refine lt_of_le_of_ne inf_le_left fun he => hPℓ fun y hy => ?_
@@ -223,8 +225,8 @@ theorem mem_bzero_of_forall_vv (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   set A₁ := Usup (puAmalgam c.pu.le) x β ⊓ Usup _ x ℓ with hA₁
   set A₂ := Usup (puAmalgam c.pu.le) x β₁ ⊓ Usup _ x ℓ with hA₂
   set U := Uloc c.pu.le L x with hUdef
-  have hA₁U : A₁ ≤ U := inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxβ)
-  have hA₂U : A₂ ≤ U := inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxβ₁)
+  have hA₁U : A₁ ≤ U := inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxβ)
+  have hA₂U : A₂ ≤ U := inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxβ₁)
   have hA₁₂ : A₁ ⊓ A₂ = ⊥ := by
     refine le_bot_iff.mp (le_trans ?_ hPℓbot.le)
     rw [hPe]
@@ -244,8 +246,8 @@ theorem mem_bzero_of_forall_vv (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hUZ : Z ⊓ U = ⊥ := by rw [inf_comm]; exact uloc_inf_zloc c.pu hfull x
   have hmeet : (A₁ ⊔ Z) ⊓ (A₂ ⊔ Z) ≤ Z := by
     have e1 : (Z ⊔ A₁) ⊓ (A₂ ⊔ Z) = Z ⊔ (A₁ ⊓ (A₂ ⊔ Z)) :=
-      S45.sup_inf_eq_of_le le_sup_right (hZn hA₁U)
-    have e2 : (A₂ ⊔ Z) ⊓ U = A₂ ⊔ (Z ⊓ U) := S45.sup_inf_eq_of_le hA₂U (hnZ hA₂U)
+      sup_inf_eq_of_le' le_sup_right (hZn hA₁U)
+    have e2 : (A₂ ⊔ Z) ⊓ U = A₂ ⊔ (Z ⊓ U) := sup_inf_eq_of_le' hA₂U (hnZ hA₂U)
     have e3 : A₁ ⊓ (A₂ ⊔ Z) ≤ A₁ ⊓ A₂ := by
       refine le_inf inf_le_left ?_
       have : A₁ ⊓ (A₂ ⊔ Z) ≤ (A₂ ⊔ Z) ⊓ U := le_inf inf_le_right (inf_le_left.trans hA₁U)
@@ -275,7 +277,7 @@ theorem mem_ptQ_of_toSL3_mem (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     obtain ⟨cc, hcc⟩ := hk'
     refine map_conj_eq_of_coord hψ hPU hPU hPc hPc k' ?_
     rw [← hcc, Submodule.map_span, Set.image_singleton, Matrix.mulVecLin_apply, hsingle]
-  refine ⟨k.2, mem_normalizer_of_map_conj_le (hmap k hk).le ?_, fun z hz => ?_⟩
+  refine ⟨k.2, Ch1Sec3.mem_normalizer_of_map_conj_le (hmap k hk).le ?_, fun z hz => ?_⟩
   · have := hmap k⁻¹ (by rw [map_inv]; exact Subgroup.inv_mem _ hk)
     rw [Subgroup.coe_inv] at this
     exact this.le
@@ -417,7 +419,7 @@ theorem not_commutator_vv_ptQ_le (h464 : I464) (h465 : I465) (h466a : I466a)
     exact vv_smul_eq_of_mem_normalizer c.pu hℓ hgN
   have hQ : ptQ (puAmalgam c.pu.le) x P' = (ptQ _ x P).map (MulAut.conj g).toMonoidHom := by
     rw [← ptQ_smul, hgx, hgP]
-  rw [hQ, ← hV, ← Subgroup.map_commutator, ← map_conj_eq_of_mem_normalizer
+  rw [hQ, ← hV, ← Subgroup.map_commutator, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
     (stab_le_normalizer_bzero c x hg)]
   exact Subgroup.map_mono hle
 
@@ -465,7 +467,7 @@ theorem exists_pencil_le_ptQ (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hy
     refine le_trans ?_ (hcomm.trans inf_le_left)
     rw [commutator_zm_eq_uloc c.pu hfull hα hYs]
     intro y hy
-    have hyU := usup_le_uloc' c.pu hfull hα hαβ hy
+    have hyU := S46.usup_le_uloc c.pu hfull hα hαβ hy
     exact (mem_commutator_iff_natVec hψ hYs ⟨y, hyU⟩).mpr
       (by rw [← hCdef, hCW']; exact (mem_usup_iff c.pu c.via h464' hsq hα hαβ hψ ⟨y, hyU⟩).mp hy)
   obtain ⟨v, hvW, hv0, hCv⟩ : ∃ v ∈ W, v ≠ 0 ∧ C ≤ F ∙ v := by

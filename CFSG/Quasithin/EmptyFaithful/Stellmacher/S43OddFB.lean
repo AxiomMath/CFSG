@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddFA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,7 +33,7 @@ theorem Cmax_le_Wn : Cmax α ≤ Wn α :=
   sSup_le fun _ hC => hC.1
 
 theorem Zv_le_Cmax (hA : F53Amalgam H M S) (hZW : Zv α ≤ Wn α) : Zv α ≤ Cmax α :=
-  le_sSup ⟨hZW, le_rfl, stab_le_normalizer_Zv hA α, F.commutator_le_left_of_le_normalizer
+  le_sSup ⟨hZW, le_rfl, stab_le_normalizer_Zv hA α, commutator_le_left_of_le_normalizer
     ((oTwoRes_le (stab α)).trans (stab_le_normalizer_Zv hA α))⟩
 
 theorem Cmax_eq_fixSecIn (hA : F53Amalgam H M S) (hW : W17Hyp α) (hZW : Zv α ≤ Wn α) :
@@ -46,7 +50,7 @@ theorem Cmax_eq_fixSecIn (hA : F53Amalgam H M S) (hW : W17Hyp α) (hZW : Zv α �
   · refine le_sSup ⟨fun x hx => ((hmem x).mp hx).1, fun z hz => (hmem z).mpr ⟨hZW hz,
       fun l hl => (Zv α).mul_mem ((Subgroup.mem_normalizer_iff.mp (hXZ (hLX hl)) z).mp hz)
         ((Zv α).inv_mem hz)⟩, ?_, ?_⟩
-    · refine Sit43.le_normalizer_of_conj_mem fun x hx w hw => ?_
+    · refine CFSG.le_normalizer_of_conj fun x hx w hw => ?_
       obtain ⟨hwW, hwL⟩ := (hmem w).mp hw
       refine (hmem _).mpr ⟨(Subgroup.mem_normalizer_iff.mp (hW.stab_le_normalizer hx) w).mp hwW,
         fun l hl => ?_⟩
@@ -71,7 +75,7 @@ theorem mem_Cmax_iff (hA : F53Amalgam H M S) (hW : W17Hyp α) (hZW : Zv α ≤ W
 
 theorem stab_le_normalizer_Cmax (hA : F53Amalgam H M S) (hW : W17Hyp α) (hZW : Zv α ≤ Wn α) :
     stab α ≤ Subgroup.normalizer (Cmax α : Set G) := by
-  refine Sit43.le_normalizer_of_conj_mem fun x hx w hw => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx w hw => ?_
   obtain ⟨hwW, hwL⟩ := (mem_Cmax_iff hA hW hZW).mp hw
   refine (mem_Cmax_iff hA hW hZW).mpr
     ⟨(Subgroup.mem_normalizer_iff.mp (hW.stab_le_normalizer hx) w).mp hwW, fun l hl => ?_⟩

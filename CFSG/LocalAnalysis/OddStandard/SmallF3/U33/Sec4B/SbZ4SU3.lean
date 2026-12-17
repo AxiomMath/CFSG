@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SE0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-theorem z4_mem_zpowers_of_mul_self {g c : G} (hgg : g * g = 1) (hc : c ∈ zpowers g) :
-    c = 1 ∨ c = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h2 : g ^ (2 : ℕ) = 1 := by rw [pow_two, hgg]
-  have hmod : g ^ n = g ^ (n % 2) := zpow_eq_zpow_emod' n h2
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [hmod, h]; simp
-  · right; rw [hmod, h]; simp
 
 namespace Z4Good
 
@@ -39,14 +32,14 @@ theorem lam_conj_y : lam * x₁ ^ 2 * lam⁻¹ = x₂ ^ 2 := by
 theorem mem_U_decomp_O {s : G} (hs : s ∈ ctxU t tau x₁ x₂ lam) :
     ∃ o ∈ ctxO t tau x₁ x₂, ∃ d ∈ zpowers lam, s = o * d := by
   unfold ctxU at hs
-  exact mem_sup_of_normalizes (A := ctxO t tau x₁ x₂) (C := zpowers lam)
-    (fun c hc a ha => (S4B.p0_normal_O t tau x₁ x₂).2 c
+  exact mem_sup_of_normalizes (N := ctxO t tau x₁ x₂) (A := zpowers lam)
+    (fun c hc a ha => (L34.O_normal_M t tau x₁ x₂).2 c
       (Subgroup.zpowers_le.mpr hg.lam_mem_M hc) a ha) hs
 
 theorem mem_O_of_comm_y {s : G} (hs : s ∈ ctxU t tau x₁ x₂ lam)
     (h : s * x₁ ^ 2 = x₁ ^ 2 * s) : s ∈ ctxO t tau x₁ x₂ := by
   obtain ⟨o, ho, d, hd, rfl⟩ := hg.mem_U_decomp_O hs
-  rcases z4_mem_zpowers_of_mul_self hg.lam_mul_self hd with hd1 | hdlam
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hg.lam_mul_self hd with hd1 | hdlam
   · rw [hd1, mul_one]; exact ho
   · exfalso
     rw [hdlam] at h
@@ -74,7 +67,7 @@ theorem mem_Q_of_comm_p (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a * ta
     · exact hg.tau_mem_M
   rw [hg.O_eq_Q] at hs
   obtain ⟨q, hq, c, hc, rfl⟩ := mem_sup_of_normalizes
-    (A := ctxQ t tau x₁ x₂ rho) (C := closure ({t, tau} : Set G))
+    (N := ctxQ t tau x₁ x₂ rho) (A := closure ({t, tau} : Set G))
     (fun c hc a ha => hg.normal_Q.2 c (hcl hc) a ha) hs
   let p₁ : G := x₂ * x₁⁻¹
   let p₃ : G := v₂ * v₁
@@ -126,7 +119,7 @@ theorem mem_Q_of_comm_p (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a * ta
         _ = x₂ ^ 2 * x₁ ^ 2 := by simp [pow_two, mul_assoc]
     have hX : x₂ ^ 2 * x₁ ^ 2 = 1 := by rw [← hp1sq]; exact hsq
     exact K1 hX
-  rcases (S4B.mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hc
+  rcases (mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hc
     with hc1 | hc1 | hc1 | hc1
   · rw [hc1, mul_one]; exact hq
   · exfalso

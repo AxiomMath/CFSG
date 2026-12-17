@@ -14,27 +14,6 @@ open L1444
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_center_ne_bot' {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyU : (y : G) ∈ U := hy.1
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hyU, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 section Setup
 
 variable {T L V V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)} {Q₁ Q₂ : Subgroup G}

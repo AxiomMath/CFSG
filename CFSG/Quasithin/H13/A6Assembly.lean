@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.A6Realize
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 
@@ -13,22 +17,6 @@ namespace CFSG.Quasithin.H13.A6
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 
 variable {G : Type} [Group G]
-
-theorem card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem map_center_le_center {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) : (Subgroup.center X).map f ≤ Subgroup.center Y := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨y, rfl⟩ := hf y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
 
 theorem false_of_surjective_alt5 {L : Subgroup G} (hA6 : A6CentralQuotient L)
     (φ : ↥L →* ↥(alternatingGroup (Fin 5))) (hφ : Function.Surjective φ) : False := by
@@ -44,7 +32,7 @@ theorem false_of_surjective_alt5 {L : Subgroup G} (hA6 : A6CentralQuotient L)
     · exfalso
       rw [h] at hP
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-      rw [Subgroup.card_top, card_alt5] at hk
+      rw [Subgroup.card_top, card_alternatingGroup_fin_five] at hk
       have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : (3 : ℕ) ∣ 60)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   let φ₁ : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(alternatingGroup (Fin 5)) :=
@@ -56,7 +44,7 @@ theorem false_of_surjective_alt5 {L : Subgroup G} (hA6 : A6CentralQuotient L)
   have hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) ≤ φ₁.ker := by
     intro z hz
     have h1 : φ₁ z ∈ Subgroup.center ↥(alternatingGroup (Fin 5)) :=
-      map_center_le_center φ₁ hφ₁ ⟨z, hz, rfl⟩
+      map_center_le_center_of_surjective φ₁ hφ₁ ⟨z, hz, rfl⟩
     rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at h1
     exact h1
   let φ₂ : (↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) →*
@@ -76,7 +64,7 @@ theorem false_of_surjective_alt5 {L : Subgroup G} (hA6 : A6CentralQuotient L)
   ·
     have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).mp h
     have hle := Nat.card_le_card_of_injective ψ hinj
-    rw [card_alt5, card_alt6] at hle
+    rw [card_alternatingGroup_fin_five, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
     omega
   ·
     have hall : ∀ y : ↥(alternatingGroup (Fin 5)), y = 1 := by
@@ -85,12 +73,8 @@ theorem false_of_surjective_alt5 {L : Subgroup G} (hA6 : A6CentralQuotient L)
       exact (MonoidHom.mem_ker).mp (h ▸ Subgroup.mem_top x)
     have h1 : Nat.card ↥(alternatingGroup (Fin 5)) = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b => (hall a).trans (hall b).symm⟩, ⟨1⟩⟩
-    rw [card_alt5] at h1
+    rw [card_alternatingGroup_fin_five] at h1
     omega
-
-theorem card_of_statedClassicalModel_psl32 {X : Type} [Group X]
-    (h : Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1) : Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
 theorem statedClassicalModel_of_lieModel_psl32 {X : Type} [Group X]
     (h : LieModel X .PSL 3 2 1) : Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1 :=
@@ -98,10 +82,10 @@ theorem statedClassicalModel_of_lieModel_psl32 {X : Type} [Group X]
 
 theorem false_of_psl32_of_a6CentralQuotient {L : Subgroup G} (hA6 : A6CentralQuotient L)
     (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) : False := by
-  have hcard := card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h)
+  have hcard := StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h)
   obtain ⟨e⟩ := hA6
   have hdvd := Subgroup.card_quotient_dvd_card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-  rw [Nat.card_congr e.toEquiv, card_alt6, hcard] at hdvd
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcard] at hdvd
   exact absurd hdvd (by norm_num)
 
 theorem false_of_surjective_alt6_of_alt5 {K : Subgroup G}
@@ -119,7 +103,7 @@ theorem false_of_surjective_alt6_of_alt5 {K : Subgroup G}
     · exfalso
       rw [h] at hP
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-      rw [Subgroup.card_top, card_alt6] at hk
+      rw [Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
       have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : (3 : ℕ) ∣ 360)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   let φ₁ : (↥K ⧸ CFSG.pCore 2 ↥K) →* ↥(alternatingGroup (Fin 6)) :=
@@ -131,7 +115,7 @@ theorem false_of_surjective_alt6_of_alt5 {K : Subgroup G}
   obtain ⟨e⟩ := (quasithinO2QuotientIso_iff K _).1 hA5
   have hle := Nat.card_le_card_of_surjective (φ₁.comp e.symm.toMonoidHom)
     (hφ₁.comp e.symm.surjective)
-  rw [card_alt5, card_alt6] at hle
+  rw [card_alternatingGroup_fin_five, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
   omega
 
 theorem not_alt5_of_psu33 {X : Type} [Group X] (h : LieModel X .PSU 3 3 1) :
@@ -148,7 +132,7 @@ theorem not_alt5_of_psu33 {X : Type} [Group X] (h : LieModel X .PSU 3 3 1) :
     ((Assembly.LowTwoRank.StatedScalars (Fin 3) K).subgroupOf
       (Assembly.LowTwoRank.StatedSU 3 3 K))
   have hX : Nat.card (Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSU 3 3 K)) = 60 :=
-    by rw [← Nat.card_congr f'.toEquiv, Nat.card_congr e.toEquiv, card_alt5]
+    by rw [← Nat.card_congr f'.toEquiv, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   rw [CFSG.LinearGroups.UnitaryThreeOverNine.card_statedSU hK9] at hdvd
   have h60 : (60 : ℕ) ∣ 6048 := by
     rw [← hX]
@@ -163,10 +147,10 @@ theorem isA6On_of_modules (h13316 : Stmt13_3_16) [Finite G] {T L V : Subgroup G}
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hV.2.2.1
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, -, hc⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
   · exfalso
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
-    obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLN
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
+    obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLN
     exact false_of_surjective_alt5 hA6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
-  · exact nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h6
+  · exact nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h6
   · exact nonempty_mulEquiv_of_realizes (altCoreModel_faithful (by norm_num)) hc
   · exact (false_of_psl32_of_a6CentralQuotient hA6 hl).elim
   · exact (h13316 G T L hH hu).elim
@@ -217,7 +201,7 @@ theorem stmt13_5_2_of_inputs (h1332 : Stmt13_3_2) (h13316 : Stmt13_3_16) (h1341 
       by_cases hA5 : quasithinO2QuotientIso K (alternatingGroup (Fin 5))
       · have hKN : K ≤ Subgroup.normalizer (VK : Set G) := hVK.2.2.1
         obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altCoreModel_faithful (by norm_num)) hcore
-        obtain ⟨φ, hφ⟩ := exists_surjective_autOn hKN
+        obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hKN
         exact false_of_surjective_alt6_of_alt5 hA5 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
       · exact hSp (h1341 G T K VK (h4 (Or.inl hA5)) hVK hne)
     · exact ⟨hslc, hc, Or.inr (Or.inr hsl)⟩

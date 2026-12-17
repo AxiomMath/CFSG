@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9H57
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H60
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H59
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -91,11 +93,11 @@ theorem map_conj_le_of_odd
     have hmem : toModO2 M₁ J K hKJ hJM s ∈ R := ⟨⟨s, hKJ s.2⟩, hsS, Subtype.ext rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     exact hmem
-  have hTM₁ : T ≤ M₁ := (SecE.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
+  have hTM₁ : T ≤ M₁ := (CGT.PushingUpLit.BHS7.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
   have hTS : IsSylowTwoOf T M₁ :=
     ⟨hTM₁, cfg.hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le cfg.hyp.fsu.sylow hTM₁⟩
   have hTJ : IsSylowTwoOf (T ⊓ J) J :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp cfg.hJ) hTS
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp cfg.hJ) hTS
   have hsurj : Function.Surjective (toModO2 M₁ J J le_rfl hJM) := by
     rw [← MonoidHom.range_eq_top, range_toModO2, Subgroup.subgroupOf_self]
   set P : Subgroup ↥(modO2Image M₁ J) :=
@@ -108,7 +110,7 @@ theorem map_conj_le_of_odd
   have hPs : IsSylowTwoOf P ⊤ := A312.isSylowTwoOf_top_map _ hsurj hTJ'
   have hPR : P ≤ Subgroup.normalizer (R : Set ↥(modO2Image M₁ J)) := by
     rintro _ ⟨t, ht, rfl⟩
-    have htS := SecE.le_normalizer_baum T (Subgroup.mem_subgroupOf.mp ht).1
+    have htS := CGT.PushingUpLit.BHS7.le_normalizer_baum T (Subgroup.mem_subgroupOf.mp ht).1
     rw [Subgroup.mem_normalizer_iff]
     intro r
     obtain ⟨u, rfl⟩ := hsurj r
@@ -172,7 +174,7 @@ theorem map_conj_le_of_odd
     simp only [MulEquiv.coe_toMonoidHom]
     rw [hφ, toModO2_coe, ← map_inv, ← map_mul, ← map_mul]
     rfl
-  exact SL2Inv.le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
+  exact le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
     (pCoreOf_le_normalizer_K cfg) hle (by rw [← Subgroup.map_commutator, hKp])
 
 theorem b0_le_normalizer_of_odd
@@ -185,7 +187,7 @@ theorem b0_le_normalizer_of_odd
   refine (Subgroup.closure_le _).mpr ?_
   rintro x ⟨⟨hxL0, hxN⟩, hxo⟩
   have hxo' : Odd (orderOf x⁻¹) := by rwa [orderOf_inv]
-  exact mem_normalizer_of_map_le
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le
     (map_conj_le_of_odd hF6 h37 h38 h322 h331 h1013 h1021 h1022 hE22 he23 hAS cfg hc hn hxL0
       hxN hxo)
     (map_conj_le_of_odd hF6 h37 h38 h322 h331 h1013 h1021 h1022 hE22 he23 hAS cfg hc hn

@@ -7,6 +7,8 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_isPGroup_two_not_le_centralizer (hchar : CFSG.Assembly.IsCharTwoT
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
       hSmax.1.1
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := fun a ha =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 M)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 M)
       (Subgroup.le_normalizer (hSmax.1.2 ha))
   have hOS : O ≤ S := hSmax.2 ⟨hO2, hAO⟩ hSO
   have hch := hchar M ⟨S, hS1, hSmax.1.1, rfl⟩
@@ -85,54 +87,20 @@ theorem le_of_commutator_eq {Y U : Subgroup G} {d e : G} (hdY : d ∈ Y)
   exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp (hUN hu) t).mp htY)
     (Subgroup.inv_mem _ htY)
 
-theorem eq_one_of_mem_theta {Y : Subgroup G} {y : G}
-    (hy : y ∈ inSubgroup (aschbacherSolvableCore 3) Y) {k : ℕ} (hk : y ^ 3 ^ k = 1) : y = 1 := by
-  obtain ⟨t, ht, rfl⟩ := hy
-  set t' : aschbacherSolvableCore 3 Y := ⟨t, ht⟩
-  have hk' : t' ^ 3 ^ k = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using hk
-  have hdvd : orderOf t' ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (orderOf t') 3 :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_natCard t')
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-        three_not_dvd_card_aschbacherSolvableCore).symm
-  have h1 : orderOf t' = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k hcop) hdvd
-  rw [orderOf_eq_one_iff] at h1
-  have : t = 1 := congrArg Subtype.val h1
-  simp [this]
-
 theorem eq_one_of_mem_thetaQuotCentralizer {Y : Subgroup G}
     (hZ : Subgroup.center (Y ⧸ aschbacherSolvableCore 3 Y) = ⊥) {y : G} (hyY : y ∈ Y)
     (hyC : y ∈ Sec4.thetaQuotCentralizer Y) {k : ℕ} (hk : y ^ 3 ^ k = 1) : y = 1 := by
   have h1 := Sec12.mk_mem_center_of_mem_thetaQuotCentralizer (x := ⟨y, hyY⟩) hyC
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact eq_one_of_mem_theta ⟨_, h1, rfl⟩ hk
+  exact Sec13.Ronan138P5.eq_one_of_mem_inSubgroup_theta ⟨_, h1, rfl⟩ hk
 
 theorem commute_of_mem_thetaQuotCentralizer {Y : Subgroup G} {v y : G}
     (hv : v ∈ Sec4.thetaQuotCentralizer Y) (hyY : y ∈ Y) {k : ℕ}
     (hk : (y⁻¹ * (v * y * v⁻¹)) ^ 3 ^ k = 1) : v * y = y * v := by
   have h1 := (Sec6.mem_thetaQuotCentralizer_iff.mp hv).2 y hyY
-  have h2 := eq_one_of_mem_theta h1 hk
+  have h2 := Sec13.Ronan138P5.eq_one_of_mem_inSubgroup_theta h1 hk
   calc v * y = (y * (y⁻¹ * (v * y * v⁻¹))) * v := by group
     _ = y * v := by rw [h2, mul_one]
-
-omit [Finite G] in
-theorem mem_zpowers_of_mem_zpowers {d z : G} (hd3 : d ^ 3 = 1) (hz : z ∈ Subgroup.zpowers d)
-    (hz1 : z ≠ 1) : d ∈ Subgroup.zpowers z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hd3' : d ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hd3]
-  have hk : k % 3 ≠ 0 := by
-    intro h0
-    apply hz1
-    rw [zpow_eq_zpow_emod _ hd3', h0, zpow_zero]
-  have hkk : (k * k) % 3 = 1 := by
-    have : k % 3 = 1 ∨ k % 3 = 2 := by omega
-    rcases this with h | h <;> rw [Int.mul_emod, h] <;> norm_num
-  refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-  rw [← zpow_mul, zpow_eq_zpow_emod _ hd3', hkk, zpow_one]
 
 omit [Finite G] in
 theorem conj_pow_eq_mul_pow {x e δ : G} (hxe : x * e * x⁻¹ = e * δ) (hxδ : x * δ = δ * x) :
@@ -166,7 +134,7 @@ theorem exists_inf_centralizer_not_le {S : Subgroup G} {e d x δ : G} (hde : d *
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hδ
     exact ((Commute.zpow_right (show Commute x d from hxd) k)).eq
   have hconj := conj_pow_eq_mul_pow hxe hxδ
-  have hdδ : d ∈ Subgroup.zpowers δ := mem_zpowers_of_mem_zpowers hd3' hδ hδ1
+  have hdδ : d ∈ Subgroup.zpowers δ := mem_zpowers_of_mem_zpowers_ne_one hd3' hδ hδ1
   have hδ3 : δ ^ 3 = 1 := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hδ
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3', one_zpow]
@@ -197,7 +165,7 @@ theorem exists_inf_centralizer_not_le {S : Subgroup G} {e d x δ : G} (hde : d *
     rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure]
     exact hb
-  obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hde hb'
+  obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hde hb'
   have hyb : y * (d ^ m * e ^ n) = (d ^ m * e ^ n) * y :=
     Subgroup.mem_centralizer_singleton_iff.mp hy.2
   have hcomm : Commute y (d ^ m * e ^ n) := hyb
@@ -211,7 +179,7 @@ theorem exists_inf_centralizer_not_le {S : Subgroup G} {e d x δ : G} (hde : d *
     have hen : e ^ n = 1 := by rw [zpow_eq_zpow_emod _ he3', hn, zpow_zero]
     rw [hen, mul_one] at hb1 hcomm
     have hdm : d ∈ Subgroup.zpowers (d ^ m) :=
-      mem_zpowers_of_mem_zpowers hd3' (Subgroup.zpow_mem_zpowers d m) hb1
+      mem_zpowers_of_mem_zpowers_ne_one hd3' (Subgroup.zpow_mem_zpowers d m) hb1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hdm
     rw [← hk]
     exact (hcomm.zpow_right k).eq
@@ -300,17 +268,11 @@ theorem exists_commute_not_mem_zpowers {S E : Subgroup G} (hS : IsPGroup 3 S) (h
   by_cases hzd : ((z : S) : G) ∈ Subgroup.zpowers d
   ·
     have hz1 : ((z : S) : G) ≠ 1 := fun h => by rw [h, orderOf_one] at hz3; norm_num at hz3
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_mem_zpowers hd3' hzd hz1)
+    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_mem_zpowers_ne_one hd3' hzd hz1)
     refine ⟨w₀, hES hw₀E, hw₀3, hw₀d, ?_⟩
     rw [← hi]
     exact (Commute.zpow_right (show Commute w₀ ((z : S) : G) from hzc w₀ (hES hw₀E)) i).eq
   · exact ⟨_, (z : S).2, hz3, hzd, (hzc d hdS).symm⟩
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {y : G} {k : ℕ} (hy : y ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers y) := by
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hy)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
 
 @[expose] noncomputable def thetaHull (L U : Subgroup G) : Subgroup G :=
   (((U.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 L))).comap
@@ -439,7 +401,7 @@ theorem exists_two_subgroup_le (hchar : CFSG.Assembly.IsCharTwoType G) {A Y U₀
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hdS', Subgroup.le_normalizer hdC⟩
   set Z := Subgroup.zpowers d with hZ
   have hZX : Z ≤ Subgroup.normalizer (X : Set G) := Subgroup.zpowers_le.mpr hdX
-  have hZ3 : IsPGroup 3 Z := isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one]; exact hd3')
+  have hZ3 : IsPGroup 3 Z := a6vi_isPGroup_zpowers (e := 1) (by rw [pow_one]; exact hd3')
   have hX2 : IsPGroup 2 X := hS'2.to_le inf_le_left
   have hX3 : ¬ 3 ∣ Nat.card X := by
     obtain ⟨k, hk⟩ := hX2.exists_card_eq

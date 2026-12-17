@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -108,11 +109,6 @@ theorem actP_single (v : Vec24) (y : Mat24ˣ) : actP {v} y = {Matrix.vecMul v (y
 
 theorem ptS_one {P : ℕ} (hP : P < 2 ^ 24) : ptS 1 P = {toVec P} := by
   simp [ptS, rowOf_zero_eq hP]
-
-theorem inv_comm_of {G : Type*} [Group G] {n t : G} (h : n * t = t * n) : n⁻¹ * t = t * n⁻¹ :=
-  calc n⁻¹ * t = n⁻¹ * (t * n) * n⁻¹ := by rw [mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
-    _ = n⁻¹ * (n * t) * n⁻¹ := by rw [h]
-    _ = t * n⁻¹ := by rw [← mul_assoc, inv_mul_cancel, one_mul]
 
 section Main
 

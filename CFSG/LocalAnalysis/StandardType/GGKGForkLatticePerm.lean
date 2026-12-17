@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUElt
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -124,7 +125,7 @@ private theorem ggKGPm_pi_surjective {p d : ℕ} {L' : Type} [Group L'] {A : Sub
   rw [hP, MulEquiv.apply_symm_apply]
   rfl
 
-private theorem ggKGPm_latForm_one (d : ℕ) :
+public theorem ggKGPm_latForm_one (d : ℕ) :
     GGLatForm (1 : Matrix (Fin d) (Fin d) ℤ) := by
   refine ⟨Matrix.transpose_one, fun y hy => ?_⟩
   rw [Matrix.one_mulVec]
@@ -183,30 +184,6 @@ private theorem ggKGPm_red_swap {p d : ℕ} (i j : Fin d) (y : Fin d → ℤ) :
   funext k
   simp only [ggKGPm_red, permAut_apply, Function.comp_apply, Equiv.swap_inv]
 
-private theorem ggKGPm_card_sumZero_le (m p : ℕ) [NeZero p] :
-    Nat.card ↥(sumZero (m + 1) p) ≤ p ^ m := by
-  let F : ↥(sumZero (m + 1) p) → (Fin m → Multiplicative (ZMod p)) :=
-    fun f i => (f : Fin (m + 1) → Multiplicative (ZMod p)) (Fin.castSucc i)
-  have hF : Function.Injective F := by
-    intro f g hfg
-    have hi : ∀ i : Fin m, crd f (Fin.castSucc i) = crd g (Fin.castSucc i) := fun i =>
-      congrArg Multiplicative.toAdd (congrFun hfg i)
-    refine ext_crd fun k => ?_
-    induction k using Fin.lastCases with
-    | last =>
-      have hf := sum_crd f
-      have hg := sum_crd g
-      rw [Fin.sum_univ_castSucc] at hf hg
-      simp only [hi] at hf
-      exact add_left_cancel (hf.trans hg.symm)
-    | cast i => exact hi i
-  calc Nat.card ↥(sumZero (m + 1) p) ≤ Nat.card (Fin m → Multiplicative (ZMod p)) :=
-        Nat.card_le_card_of_injective F hF
-    _ = p ^ m := by
-        rw [Nat.card_fun, Nat.card_fin]
-        congr 1
-        exact Nat.card_zmod p
-
 private theorem ggKGPm_four_le_d {p d : ℕ} {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
     (hp : p.Prime) (hpd : ¬ p ∣ d) (h3 : p ^ 3 ≤ Nat.card ↥A)
     (Θ : ↥(sumZero d p) ≃* ↥A) : 4 ≤ d := by
@@ -218,14 +195,9 @@ private theorem ggKGPm_four_le_d {p d : ℕ} {L' : Type} [Group L'] {A : Subgrou
     · exact absurd (h ▸ dvd_zero p) hpd
     · exact h
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
-  have hle := ggKGPm_card_sumZero_le m p
+  have hle := UCoord.card_sumZero_le m p
   have hm : 3 ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp (hcard.trans hle)
   omega
-
-private theorem ggKGPm_congr_symm_congr {M N : Type*} [Group M] [Group N] (e : M ≃* N)
-    (f : MulAut M) : MulAut.congr e.symm (MulAut.congr e f) = f := by
-  ext x
-  simp
 
 theorem ggTorusLattice_of_permModel {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpd : ¬ p ∣ d)
     {L' : Type} [Group L'] {A : Subgroup (MulAut L')} (h3 : p ^ 3 ≤ Nat.card ↥A)
@@ -253,7 +225,7 @@ theorem ggTorusLattice_of_permModel {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
       GGIsReflection.isPseudoReflection (hp.odd_of_ne_two hp2) hφrefl
     rw [hφeq] at h1
     have h2 := GGIsPseudoReflection.congr (e := Θ.symm) h1
-    rwa [ggKGPm_congr_symm_congr] at h2
+    rwa [congr_symm_congr] at h2
   obtain ⟨i, j, hij, hπ₀eq⟩ := isSwap_of_isPseudoReflection hp hp2 hd4 hps
   refine ⟨ggKGPm_w i j, ggKGPm_root hij, fun y => ?_⟩
   have hkey : ggKGPm_P hp hpd (ggKGPm_red p (ggLatRefl (1 : Matrix (Fin d) (Fin d) ℤ)

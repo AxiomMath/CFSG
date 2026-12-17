@@ -3,6 +3,8 @@ module
 public import Certificates.Data.CFSGNative.CTIB.Census
 public import CFSG.Certificates.Kernel.BabyMonster.CensusSound
 public import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.BabyMonster.StripLib
 
 public section
 
@@ -36,18 +38,12 @@ open CFSG.KC.BM CFSG.Monster.B.CTIB.Native
 theorem xorB_eq (a b : Bool) : xorB a b = (a ^^ b) := by
   cases a <;> cases b <;> rfl
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem testB_eq (u n : Nat) : testB u n = u.testBit n := by
   rw [testB, Nat.testBit]
   have e1 : Nat.land (Nat.shiftRight u n) 1 = (u >>> n) % 2 := Nat.and_one_is_mod _
   have e2 : (1 &&& (u >>> n)) = (u >>> n) % 2 := Nat.one_and_eq_mod_two _
   rw [e1, e2]
   rcases Nat.mod_two_eq_zero_or_one (u >>> n) with h | h <;> rw [h] <;> rfl
-
-theorem blt_eq (j m : Nat) : Nat.blt j m = decide (j < m) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
 
 theorem nthN_eq_getD : ∀ (G : List Nat) (j : Nat), nthN G j = G.toArray.getD j 0
   | [], j => by
@@ -66,7 +62,7 @@ theorem cAtK_eq (gj u j : Nat) : ∀ n, cAtK gj u j n = cAtN gj u j n
   | n + 1 => by
     have e : cAtK gj u j (n + 1) =
         xorB (cAtK gj u j n) (andB (Nat.blt j n) (andB (testB u n) (testB gj n))) := rfl
-    rw [e, cAtK_eq gj u j n, cAtN, xorB_eq, andB_eq, andB_eq, blt_eq, testB_eq, testB_eq,
+    rw [e, cAtK_eq gj u j n, cAtN, xorB_eq, SL.andB_eq, SL.andB_eq, CFSG.blt_eq_decide, testB_eq, testB_eq,
       Bool.and_assoc]
 
 theorem corrK_eq (G : List Nat) (a b : Nat) : ∀ m, corrK G a b m = corrN G.toArray a b m
@@ -85,10 +81,10 @@ theorem qmulK_eq (G : List Nat) (a b : Nat) : qmulK G a b = qmul G.toArray a b :
 theorem squaresOK_true : squaresOK () = true := by
   have h : squaresK CFSG.Monster.B.Bin.gramRows = true := by quickRfl
   rw [squaresK] at h
-  obtain ⟨h1, h⟩ := CFSG.KC.BM.andB_eq_true h
-  obtain ⟨h2, h⟩ := CFSG.KC.BM.andB_eq_true h
-  obtain ⟨h3, h⟩ := CFSG.KC.BM.andB_eq_true h
-  obtain ⟨h4, h5⟩ := CFSG.KC.BM.andB_eq_true h
+  obtain ⟨h1, h⟩ := Lat.latAndB_true h
+  obtain ⟨h2, h⟩ := Lat.latAndB_true h
+  obtain ⟨h3, h⟩ := Lat.latAndB_true h
+  obtain ⟨h4, h5⟩ := Lat.latAndB_true h
   rw [squaresOK, gArr, ← qmulK_eq, ← qmulK_eq, ← qmulK_eq, ← qmulK_eq, ← qmulK_eq,
     Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5]

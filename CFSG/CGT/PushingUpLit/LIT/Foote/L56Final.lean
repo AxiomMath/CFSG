@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Frame
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,12 +46,12 @@ theorem exists_y_le_normalizer {J T S : Subgroup G} (hS : SylowFrame J T S)
       exact (Subgroup.mem_inf.1 this).2
     have hlt : H < Subgroup.normalizer (H : Set ↥S) :=
       Group.normalizerCondition_of_isNilpotent H hHtop
-    obtain ⟨n, hnN, hnH⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt).2
+    obtain ⟨n, hnN, hnH⟩ := (lt_iff_le_and_exists_mem_notMem.1 hlt).2
     have hnN' : ∀ h : ↥S, h ∈ H ↔ n * h * n⁻¹ ∈ H := Subgroup.mem_normalizer_iff.1 hnN
     have hnG : (n : G) ∈ T ⊔ J := by
       rw [sup_comm]
       exact hS.sylow.le n.2
-    obtain ⟨t, ht, d, hd, htd⟩ := exists_mul_of_mem_sup hTN hnG
+    obtain ⟨t, ht, d, hd, htd⟩ := mem_sup_prod hTN hnG
     have hdeq : d = t⁻¹ * (n : G) := by
       rw [← htd]
       group

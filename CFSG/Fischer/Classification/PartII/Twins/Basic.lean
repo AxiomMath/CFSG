@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartIII.U.Flag
 public import CFSG.Fischer.Classification.Skeleton
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,15 +59,6 @@ theorem mul_mul_mul_mul_eq {a a' b : H} (h : a * a' = a' * a) :
     a * a' * b * (a * a') = a * (a' * b * a') * a := by
   calc a * a' * b * (a * a') = a * a' * b * (a' * a) := by rw [← h]
     _ = a * (a' * b * a') * a := by group
-
-theorem eq_one_of_pow_three {K : Subgroup H} (h2 : IsPGroup 2 K) {g : H} (hg : g ∈ K)
-    (h3 : g ^ 3 = 1) : g = 1 := by
-  by_contra hne
-  have h1 : (⟨g, hg⟩ : K) ≠ 1 := fun e => hne (congrArg Subtype.val e)
-  have h3' : orderOf (⟨g, hg⟩ : K) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h3))
-  have := Nat.dvd_trans (h2.dvd_orderOf h1) h3'
-  omega
 
 theorem commute_of_mul_mem (hP : Pair H F) {K : Subgroup H} (h2 : IsPGroup 2 K) {x y : H}
     (hx : x ∈ F) (hy : y ∈ F) (hxy : x * y ∈ K) : x * y = y * x := by

@@ -13,6 +13,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -33,7 +35,7 @@ theorem commute_of_mem_normalizer_zpowers {c w : G} (hc3 : c ^ 3 = 1) (hc1 : c �
     w * c * w⁻¹ = c := by
   have hmem : w * c * w⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.mp hw c).mp (Subgroup.mem_zpowers c)
-  rcases eq_of_mem_zpowers_of_pow_three hc3 hmem with h1 | h1 | h1
+  rcases mem_zpowers_cube hc3 hmem with h1 | h1 | h1
   · exfalso
     apply hc1
     have : c = w⁻¹ * (w * c * w⁻¹) * w := by group
@@ -77,7 +79,7 @@ theorem step1513NoTransv_of (h131 : Item131) : Step1513NoTransv := by
     · exact h9
     · exfalso
       obtain ⟨-, π, p, f, K, _, hK, hq, e, -⟩ := hx
-      have hLL := isLThreePi_of_mulEquiv e (isLThreePi_projImage_slPi hK hq)
+      have hLL := Sec14.isLThreePi_of_mulEquiv148 e (isLThreePi_projImage_slPi hK hq)
       rcases hL with ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
       · exact not_isLThreePi_of_mulEquiv φ (fun p e _ => KFacts.KS14.not_isoLThreePi_M22 p e)
           hLL
@@ -96,7 +98,7 @@ theorem step1513NoTransv_of (h131 : Item131) : Step1513NoTransv := by
     rw [hσ, ← map_pow, ← map_pow, h1, map_one, map_one]
   obtain ⟨x, hx⟩ := hinn σ ⟨1, by rw [pow_one]; exact hσ3⟩
   have hx3 : x ^ 3 = 1 := by
-    apply KFacts.KS14.conj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, ← hx, hσ3, map_one]
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   set E := ((A ⊓ L).subgroupOf L).map π with hE

@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.S11d.PSpCyclic
+import CFSG.LieType.SeitzGeneration.SpHyperRad
+import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -13,14 +15,6 @@ open Subgroup CFSG CFSG.RankThree.Classical CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 
 variable {r p : ℕ} {K : Type} [Field K]
-
-theorem spEnd_fieldSp (σ : K ≃+* K) (g : StatedSp r K) (w : Fin r ⊕ Fin r → K) :
-    spEnd (fieldSp r K σ g) (σ ∘ w) = σ ∘ spEnd g w := by
-  rw [spEnd_apply, spEnd_apply, coe_fieldSp]
-  funext i
-  have := RingHom.map_mulVec σ.toRingHom
-    ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) w i
-  exact this.symm
 
 theorem spEnd_pow_fieldSp {σ : K ≃+* K} {a : StatedSp r K} (ha : fieldSp r K σ a = a) (n : ℕ)
     (w : Fin r ⊕ Fin r → K) : (spEnd a ^ n) (σ ∘ w) = σ ∘ (spEnd a ^ n) w := by
@@ -44,7 +38,7 @@ theorem avg_comp_σ {σ : K ≃+* K} {a : StatedSp r K} (ha : fieldSp r K σ a =
 
 theorem fieldSp_spTransvection (σ : K ≃+* K) {v : Fin r ⊕ Fin r → K} (hv : σ ∘ v = v) (t : K)
     (ht : σ t = t) : fieldSp r K σ (spTransvection v t) = spTransvection v t := by
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   refine LinearMap.ext fun w => ?_
   obtain ⟨w', rfl⟩ : ∃ w', w = σ ∘ w' := ⟨σ.symm ∘ w, by funext i; simp⟩
   rw [spEnd_fieldSp, spEnd_spTransvection, spEnd_spTransvection]
@@ -61,7 +55,7 @@ theorem exists_rational_pair [Finite K] [CharP K 2] {σ : K ≃+* K} {a : Stated
     ∃ v v' : Fin r ⊕ Fin r → K, v ∈ LinearMap.ker (spEnd a - 1) ∧
       v' ∈ LinearMap.ker (spEnd a - 1) ∧ σ ∘ v = v ∧ σ ∘ v' = v' ∧ spForm r K v v' ≠ 0 := by
   classical
-  have hÂp : spEnd a ^ p = 1 := by rw [← spEnd_pow', hap, spEnd_one]
+  have hÂp : spEnd a ^ p = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hap, spEnd_one]
   let b : Fin r ⊕ Fin r → (Fin r ⊕ Fin r → K) := fun i =>
     avg (spEnd a) p (Pi.single i 1)
   have hbker : ∀ i, b i ∈ LinearMap.ker (spEnd a - 1) := fun i => by
@@ -105,6 +99,6 @@ theorem exists_rational_pair [Finite K] [CharP K 2] {σ : K ≃+* K} {a : Stated
   have hBn : ∀ v, (∀ w, spForm r K v w = 0) → v = 0 := fun v hv =>
     (spForm_nondegenerate (r := r) (K := K)).1 v hv
   refine hker ((Submodule.eq_bot_iff _).mpr fun u hu => ?_)
-  exact fix_sep hBn (spEnd_isom a) hodd hÂp u hu fun w hw => hzero u hu w hw
+  exact fix_sep hBn (CTP.spEnd_isometry a) hodd hÂp u hu fun w hw => hzero u hu w hw
 
 end CFSG.RankThree.PartOne

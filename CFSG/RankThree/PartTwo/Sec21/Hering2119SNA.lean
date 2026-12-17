@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofShare
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119SNAGroup
 import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofTools
 import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofWeak
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,12 +26,12 @@ theorem item2119EndSharedNA_holds : Item2119EndSharedNA := by
   obtain ⟨hDe, hD81, hYD, hFLD⟩ := hL e₀ he₀ he₀d P₀ hP₀
   have hAe : IsElemAbelian 3 A := hE.cfg.pair.mem_S.1.1
   have hA27 : Nat.card A = 27 := by rw [hE.cfg.card]; norm_num
-  have hA3 : IsPGroup 3 A := Item2119End8Proof.isPGroup_of_pow hAe.2
+  have hA3 : IsPGroup 3 A := isPGroup_of_pow hAe.2
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hD3 : IsPGroup 3 D := Item2119End8Proof.isPGroup_of_pow hDe.2
+  have hD3 : IsPGroup 3 D := isPGroup_of_pow hDe.2
   have hdA : d ∈ A := hE.mem_d.1
   have hd1 : d ≠ 1 := hE.ne_one_d
   have hd3 : d ^ 3 = 1 := hAe.2 d hdA
@@ -67,7 +69,7 @@ theorem item2119EndSharedNA_holds : Item2119EndSharedNA := by
   have he₀D : e₀ ∉ D := by
     intro h
     have h27' := hrankd e₀ he₀ he₀d D hD3 hDc
-      (Item2119End8Proof.le_centralizer_of_mem hDc h)
+      (le_centralizer_of_forall_comm hDc h)
     rw [hD81] at h27'
     norm_num at h27'
   have hzD : Subgroup.zpowers d ≤ D := Subgroup.zpowers_le.mpr hdD
@@ -87,7 +89,7 @@ theorem item2119EndSharedNA_holds : Item2119EndSharedNA := by
     have hσ : (F e₀).normalizerMonoidHom ⟨w, hYN_F hw⟩ ∈ Sec4.autIn Y (F e₀) :=
       Sec4.mem_autIn_iff.mpr ⟨w, hYN_F hw, hw, rfl⟩
     have h1 := (mem_trivOnQuot_iff.mp ((h28 e₀ he₀ he₀d).2.1 hσ)) ⟨e₀, he₀F⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     have h2 : e₀⁻¹ * (w * e₀ * w⁻¹) ∈ F e₀ := by
       have hyb : w * e₀ * w⁻¹ ∈ F e₀ := (Subgroup.mem_normalizer_iff.mp (hYN_F hw) e₀).mp he₀F
       exact (F e₀).mul_mem ((F e₀).inv_mem he₀F) hyb
@@ -121,7 +123,7 @@ theorem item2119EndSharedNA_holds : Item2119EndSharedNA := by
     have hσ : (F e₀).normalizerMonoidHom ⟨w, hwF⟩ ∈ Sec4.autIn Y (F e₀) :=
       Sec4.mem_autIn_iff.mpr ⟨w, hwF, hw, rfl⟩
     have h2 := (mem_trivOnQuot_iff.mp ((h28 e₀ he₀ he₀d).2.1 hσ)) ⟨m, hm.1⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h2
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     refine ⟨h1, ?_⟩
     have : w * m * w⁻¹ = m * (m⁻¹ * (w * m * w⁻¹)) := by group
     rw [this]

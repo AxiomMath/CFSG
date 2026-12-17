@@ -18,33 +18,33 @@ open CFSG CFSG.Assembly Module QTwoLin
   right_inv g := by ext v; simp
   map_mul' g h := by ext v; simp
 
-private lemma ggQ2xT_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V] [Module (ZMod p) V]
+public lemma ggQ2xT_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V] [Module (ZMod p) V]
     [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) (v : V') :
     ggLinConj τ g v = τ (g (τ.symm v)) :=
   rfl
 
-private lemma ggQ2xT_symm {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V] [Module (ZMod p) V]
+public lemma ggQ2xT_symm {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V] [Module (ZMod p) V]
     [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') :
     (ggLinConj τ).symm = ggLinConj τ.symm := by
   ext g
   rfl
 
-private lemma ggQ2xT_symm_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
+public lemma ggQ2xT_symm_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) :
     ggLinConj τ.symm (ggLinConj τ g) = g := by
   rw [← ggQ2xT_symm]
   exact (ggLinConj τ).symm_apply_apply g
 
-private lemma ggQ2xT_apply_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
+public lemma ggQ2xT_apply_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) (v : V) :
     ggLinConj τ g (τ v) = τ (g v) := by
   rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
 
-private lemma ggQ2xT_conj_reflection {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
+public lemma ggQ2xT_conj_reflection {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (c : V)
     (φ : Dual (ZMod p) V) (h : φ c = 2) :
@@ -132,12 +132,6 @@ private lemma ggQ2xT_mem_normalizer {p : ℕ} [Fact p.Prime] {V V' : Type} [AddC
   have hmap := Subgroup.map_equiv_normalizer_eq P (ggLinConj τ)
   rw [← hmap]
   exact Subgroup.mem_map_iff_mem (ggLinConj τ).injective
-
-theorem ggLinConj_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V] [Module (ZMod p) V]
-    [AddCommGroup V'] [Module (ZMod p) V']
-    (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) (v : V') :
-    ggLinConj τ g v = τ (g (τ.symm v)) :=
-  ggQ2xT_apply τ g v
 
 theorem ggLinConj_isReflLin {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']

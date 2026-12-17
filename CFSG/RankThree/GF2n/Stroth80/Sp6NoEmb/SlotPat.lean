@@ -105,7 +105,7 @@ variable {k G V E R : Type} [Field k] [Monoid G] [AddCommGroup V] [Module k V] [
     (e ≪≫ₗ TensorProduct.congr (LinearEquiv.refl k E) (Module.finBasis k R).equivFun ≪≫ₗ
       TensorProduct.piScalarRight k k E (Fin (finrank k R))) fun g => by
     ext v i
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.trans_apply, he, piRep_apply]
     generalize e v = t
     induction t using TensorProduct.inductionOn with

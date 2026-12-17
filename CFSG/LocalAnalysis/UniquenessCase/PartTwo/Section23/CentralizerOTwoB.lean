@@ -48,7 +48,7 @@ theorem exists_odd_prime_pCore_bar2_not_isCyclic {M : Subgroup G}
   refine ⟨q, hq, ?_, hQnc⟩
   intro hq2
   exact hP'nc (by
-    rw [hP'eq, hq2, uc22p20c_pCore_quotient_pCore (H := ↥M) (p := 2)]
+    rw [hP'eq, hq2, ASVolI.a1b4_pCore_quotient_pCore_eq_bot (H := ↥M) (p := 2)]
     exact isCyclic_of_subsingleton)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

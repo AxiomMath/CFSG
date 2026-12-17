@@ -18,7 +18,8 @@ variable {K : Type*} [Field K] {n : ℕ}
 
 theorem finrank_ker_add_rank (A : Matrix (Fin n) (Fin n) K) :
     finrank K (LinearMap.ker A.mulVecLin) + A.rank = n := by
-  rw [Matrix.rank, add_comm, LinearMap.finrank_range_add_finrank_ker, Module.finrank_fin_fun]
+  rw [add_comm, ← Matrix.finrank_range_mulVecLin, LinearMap.finrank_range_add_finrank_ker,
+    Module.finrank_fin_fun]
 
 theorem isCompl_ker_of {a b c : Matrix (Fin n) (Fin n) K} (hab : a * b = 0)
     (hbca : b * c * a = 0) (h1 : b - c * a = 1) :
@@ -119,17 +120,5 @@ theorem rank_Q25_quad :
     rw [← e]
     exact h
   exact Nat.eq_sub_of_add_eq' h'
-
-theorem quad_irreducible :
-    Irreducible (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)) := by
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
-  · have h : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial (ZMod 2)).natDegree = 2 := by
-      compute_degree!
-    rw [h]
-    decide
-  · intro x
-    rw [Polynomial.IsRoot.def, Polynomial.eval_add, Polynomial.eval_add, Polynomial.eval_pow,
-      Polynomial.eval_X, Polynomial.eval_one]
-    fin_cases x <;> decide
 
 end CFSG.Monster.B.Dyadic

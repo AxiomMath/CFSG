@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.Open CFSG.ClassicalGroups.Symplectic CFSG.ClassicalGroups.Alternating
 open scoped Matrix
-
-theorem spVec_add_self {m : ℕ} {K : Type} [Field K] [CharP K 2] (v : Fin m ⊕ Fin m → K) :
-    v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem exists_transvection_LspGL_smul {m : ℕ} {K : Type} [Field K] (v : Fin m ⊕ Fin m → K)
     (c : K) :
@@ -49,11 +46,11 @@ theorem mulVec_cube_eq_self {m : ℕ} {K : Type} [Field K] [CharP K 2]
   have hu0 : u + M *ᵥ u + M *ᵥ (M *ᵥ u) = 0 := by
     rw [hMu, hu, show u + (c * s) • u' + ((c * s) • u' + u) =
       (u + u) + ((c * s) • u' + (c * s) • u') by abel]
-    simp only [spVec_add_self, add_zero]
+    simp only [add_self_vec, add_zero]
   have hu'0 : u' + M *ᵥ u' + M *ᵥ (M *ᵥ u') = 0 := by
     rw [hMu', hu', show u' + (u' + s • u) + (u' + s • u + u') =
       (u' + u') + (u' + u') + (s • u + s • u) by abel]
-    simp only [spVec_add_self, add_zero]
+    simp only [add_self_vec, add_zero]
   have hPn : ∀ l r : K, (l • u + r • u') + M *ᵥ (l • u + r • u') +
       M *ᵥ (M *ᵥ (l • u + r • u')) = 0 := by
     intro l r
@@ -103,7 +100,7 @@ theorem exists_transvection_pair_order_three {m : ℕ} {K : Type} [Field K] [Cha
     abel
   have hu : ((a : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
       (b : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)) *ᵥ u = (c * spForm m K u u') • u' := by
-    rw [hG u, spForm_self, zero_add, hsym, hc, one_smul, spVec_add_self u, zero_add]
+    rw [hG u, spForm_self, zero_add, hsym, hc, one_smul, add_self_vec u, zero_add]
   have hu' : ((a : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
       (b : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)) *ᵥ u' = u' + spForm m K u u' • u := by
     simp only [hG u', spForm_self, mul_zero, zero_mul, add_zero, zero_smul, hsym]

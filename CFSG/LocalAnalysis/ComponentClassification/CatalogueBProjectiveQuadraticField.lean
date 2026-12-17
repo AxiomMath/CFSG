@@ -98,3 +98,21 @@ theorem extension_root_square (lambda : K) :
     _ = 0 := AdjoinRoot.mk_self
 
 end CFSG.ComponentClassification.CatalogueBProjectiveQuadratic
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P51Q
+open CFSG
+open CatalogueBProjectiveQuadratic
+variable {K : Type} [Field K]
+
+public theorem card_quadExt [Finite K] (lam : K) [Fact (¬ IsSquare lam)] :
+    Nat.card (extension lam) = Nat.card K ^ 2 := by
+  let _ : Fintype K := Fintype.ofFinite K
+  let _ : Finite (extension lam) := Module.finite_of_finite K
+  let _ : Fintype (extension lam) := Fintype.ofFinite _
+  have h := Module.card_eq_pow_finrank (K := K) (V := extension lam)
+  rw [extension_finrank lam, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
+  exact h
+
+end CFSG.ComponentClassification.HarrisLit.T1.P51Q

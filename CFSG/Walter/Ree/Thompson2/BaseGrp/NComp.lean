@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson2.BaseRel
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem eq_pp_of_mem_P {x : ThompsonN k σ} (hx : x ∈ ThompsonN.P σ) :
   ThompsonN.eq_of_mem_P hx
 
 theorem pp_cube (α β γ : k) : pp σ α β γ ^ 3 = pp σ 0 0 (σ α * α ^ 2) := by
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   rw [pow_three', pp_mul, pp_mul, pp_eq_iff]
   simp only [map_add]
   refine ⟨?_, ?_, ?_⟩
@@ -146,7 +147,7 @@ theorem mem_P_of_pow_nine [Fintype k] {x : ThompsonN k σ} (hx : x ^ 9 = 1) :
   have h1 : orderOf x.κ ∣ 9 := orderOf_dvd_of_pow_eq_one h9
   have h2 : orderOf x.κ ∣ Fintype.card k - 1 := hq ▸ orderOf_dvd_card
   have h3 : ¬ 3 ∣ Fintype.card k - 1 := by
-    have hc : (Fintype.card k : k) = 0 := FiniteField.cast_card_eq_zero k
+    have hc : (Fintype.card k : k) = 0 := Nat.cast_card_eq_zero k
     have h3k : 3 ∣ Fintype.card k := by
       rwa [CharP.cast_eq_zero_iff k 3] at hc
     have hpos : 0 < Fintype.card k := Fintype.card_pos

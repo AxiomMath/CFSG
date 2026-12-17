@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183TwoL24Cent
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp2
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Fam
 public import CFSG.LocalAnalysis.WeakClosure81.W18Asch5
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6R2
 
 public section
 
@@ -57,7 +59,7 @@ theorem w183tp_false_pure (h210 : Asch2_10) (c : MinCex183 D V₀ V H i)
   have hQbase : HasQuotShape L (kerMV V H : Set G)
       (fun X _ => IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a) := by
     obtain ⟨X, hXg, φ, hφs, hφk, hP⟩ := hQ
-    exact ⟨X, hXg, φ, hφs, hφk, w183tp_shape_base hP⟩
+    exact ⟨X, hXg, φ, hφs, hφk, w183four24_simple_nonab_of_shape hP⟩
   have hshape : IsL2 ↥(M.img L) 2 ∨ IsU3 ↥(M.img L) 2 :=
     x.br1_shape_transport M hK hLH
       (fun X Y _ _ e h => h.imp (CFSG.Blueprint.LieModel.of_mulEquiv e)

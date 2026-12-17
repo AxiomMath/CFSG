@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.MonsterB.U6Geo
 public import CFSG.Certificates.Kernel.MonsterB.F4CodeSound
 public import CFSG.Certificates.Kernel.F4MatSound
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -26,18 +27,6 @@ theorem sqC_lt (c : ℕ) : sqC c < 4 := fm_lt c c
 
 theorem cF4_sqC {c : ℕ} (hc : c < 4) : cF4 (sqC c) = bar (cF4 c) := (cF4_sq hc).symm
 
-theorem testBit_term (c t i : ℕ) :
-    (Nat.shiftLeft (Nat.land c 3) (Nat.mul 2 t)).testBit i =
-      (decide (2 * t ≤ i) && decide (i < 2 * t + 2) && c.testBit (i - 2 * t)) := by
-  change ((c &&& 3) <<< (2 * t)).testBit i = _
-  rw [Nat.testBit_shiftLeft, show (3 : ℕ) = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod,
-    Nat.testBit_mod_two_pow]
-  by_cases h1 : 2 * t ≤ i
-  · simp only [ge_iff_le, h1, decide_true, Bool.true_and]
-    congr 1
-    exact decide_eq_decide.2 (by omega)
-  · simp [h1]
-
 theorem testBit_mkV (f : ℕ → ℕ) (i : ℕ) :
     (mkV f).testBit i = (decide (i < 12) && (f (i / 2)).testBit (i % 2)) := by
   unfold mkV
@@ -46,7 +35,7 @@ theorem testBit_mkV (f : ℕ → ℕ) (i : ℕ) :
   constructor
   · rintro ⟨t, ht, h⟩
     have ht' : t < 6 := ht
-    rw [testBit_term] at h
+    rw [CFSG.KC.F4M.Aux.testBit_mkTerm] at h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     have e1 : i / 2 = t := by omega
@@ -57,7 +46,7 @@ theorem testBit_mkV (f : ℕ → ℕ) (i : ℕ) :
   · intro h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     refine ⟨i / 2, (by omega : i / 2 < 6), ?_⟩
-    rw [testBit_term]
+    rw [CFSG.KC.F4M.Aux.testBit_mkTerm]
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     refine ⟨⟨by omega, by omega⟩, ?_⟩
     have e2 : i - 2 * (i / 2) = i % 2 := by omega
@@ -118,7 +107,7 @@ theorem cF4_barc (f : Bool) (x : ℕ) (r : Fin 6) : cF4 (barc f (cv x r)) = barB
 theorem imK_eq (f : Bool) (M : ℕ → ℕ) (x : ℕ) : vec6 (imK f M x) = imV f M (vec6 x) := by
   funext t
   unfold imK
-  rw [Aux.strictN_eq, vec6_mkV]
+  rw [KS.Ord.strictN_eqO, vec6_mkV]
   unfold imV
   rw [vecMul_apply6, (xorN_spec _ (fun r => fm_lt _ _) 6).2]
   refine Finset.sum_congr rfl fun r hr => ?_
@@ -134,18 +123,18 @@ theorem expK_eq (R : ℕ → ℕ) (x : ℕ) : vec6 (expK R x) = fun t : Fin 6 =>
     ∑ b ∈ Finset.range 3, vec6 x (piv (vec6 (R b))) * vec6 (R b) t := by
   funext t
   unfold expK
-  rw [Aux.strictN_eq, vec6_mkV, (xorN_spec _ (fun b => fm_lt _ _) 3).2]
+  rw [KS.Ord.strictN_eqO, vec6_mkV, (xorN_spec _ (fun b => fm_lt _ _) 3).2]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [fm_spec (cv_lt _ _) (cv_lt _ _), vec6_cv (R b) t, vec6_cv x (piv (vec6 (R b))), pivK_eq]
 
 theorem expK_lt (R : ℕ → ℕ) (x : ℕ) : expK R x < 4096 := by
   unfold expK
-  rw [Aux.strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   exact mkV_lt _
 
 theorem imK_lt (f : Bool) (M : ℕ → ℕ) (x : ℕ) : imK f M x < 4096 := by
   unfold imK
-  rw [Aux.strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   exact mkV_lt _
 
 theorem hGram_mul_apply (A : Matrix (Fin 6) (Fin 6) F4) (i l : Fin 6) :
@@ -162,8 +151,6 @@ theorem gram_eq (A : Matrix (Fin 6) (Fin 6) F4) (i j : Fin 6) :
   simp only [hGram_mul_apply, transpose_apply, CFSG.Monster.B.TwoA.Unitary.barM, map_apply]
   exact Fintype.sum_equiv (Equiv.mk partner partner partner_partner partner_partner) _ _
     (fun l => by simp [partner_partner])
-
-theorem allN_iff' (n : ℕ) (f : ℕ → Bool) : allN n f = true ↔ ∀ i < n, f i = true := allN_iff n f
 
 theorem gram_of_gramOK {M : ℕ → ℕ} (h : gramOK M = true) :
     (Matrix.of fun i : Fin 6 => vec6 (M i)) * hGram *

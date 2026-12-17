@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Steps.G310Layer
 import CFSG.Goldschmidt.Steps.LemmaXBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -107,15 +108,6 @@ theorem conj_eq_of_act {L : Subgroup M} {g ℓ : M} (hg : g ∈ Subgroup.normali
   rw [h2]
   group
 
-theorem le_normalizer_of_conj_mem {Z R : Subgroup M}
-    (h : ∀ z ∈ Z, ∀ r ∈ R, z * r * z⁻¹ ∈ R) : Z ≤ Subgroup.normalizer (R : Set M) := by
-  intro z hz
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h z hz r, fun hr => ?_⟩
-  have := h z⁻¹ (Z.inv_mem hz) _ hr
-  simpa [mul_assoc] using this
-
 end Act
 
 section TypeI
@@ -140,7 +132,7 @@ theorem typeI_data
     exact fun x hx => hAT hx
   have hAc' : ∀ a ∈ (A ⊓ L).subgroupOf L, ∀ b ∈ (A ⊓ L).subgroupOf L, a * b = b * a := by
     intro a ha b hb
-    exact Subtype.ext (mul_comm_of_isMulCommutative hAc ha hb)
+    exact Subtype.ext (szb_comm_of_isMulComm hAc ha hb)
   have hcl' : fusionStronglyClosed (((A ⊓ L).subgroupOf L : Subgroup L) : Set L)
       (P : Subgroup L) := by
     intro a ha g hg
@@ -212,7 +204,7 @@ theorem commutator_le_centralizer_typeI
         = (ℓ : M) ^ p ^ n * (((ℓ : M) ^ p ^ n)⁻¹ * y * (ℓ : M) ^ p ^ n) := by group
       _ = (ℓ : M) ^ p ^ n * y := by rw [← h1]
   have hZhR : Zh ≤ Subgroup.normalizer (Rhat : Set (L ⧸ Subgroup.center L)) := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_forall_conj
     intro z hz q hq
     rw [← hmap] at hz
     obtain ⟨x, hx, rfl⟩ := hz

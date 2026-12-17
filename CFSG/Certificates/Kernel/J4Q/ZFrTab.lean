@@ -10,26 +10,11 @@ namespace CFSG.QuasithinUnique.A5
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2A
   CFSG.Sporadic.J4.QT2
 
-theorem compT_assoc (a b c : List ℕ) : compT a (compT b c) = compT (compT a b) c := by
-  unfold compT
-  rw [List.map_map]
-  refine List.map_congr_left fun x _ => ?_
-  exact (actT_comp a b x).symm
-
 theorem compT_idT_left {t : List ℕ} (ht : lenOK t = true) : compT idT t = t := by
   obtain ⟨-, hx⟩ := lenOK_iff ht
   unfold compT
   conv_rhs => rw [← List.map_id t]
   exact List.map_congr_left fun x hx' => actT_idT (hx x hx')
-
-theorem compT_idT_right {t : List ℕ} (ht : lenOK t = true) : compT t idT = t := by
-  obtain ⟨hl, -⟩ := lenOK_iff ht
-  unfold compT idT
-  rw [List.map_map]
-  refine List.ext_getElem (by simp [hl]) fun j hj hj' => ?_
-  have hj11 : j < 11 := by simpa using hj
-  simp only [List.getElem_map, List.getElem_range, Function.comp_apply]
-  rw [actT_two_pow t hj11, List.getD_eq_getElem _ _ (by omega)]
 
 theorem actT_comm {p v : List ℕ} (h : compT p v = compT v p) (x : ℕ) :
     actT p (actT v x) = actT v (actT p x) := by
@@ -66,7 +51,7 @@ theorem comm_zfVs {Ts : List (List ℕ)} {p : List ℕ} (hp : lenOK p = true)
       · exact comm_compT h (hc i (hl i List.mem_cons_self))
       · exact h
   refine key _ _ (fun i hi => List.mem_range.1 hi) ?_
-  rw [compT_idT_right hp, compT_idT_left hp]
+  rw [KS.J4Loc.compT_idT_right' hp, compT_idT_left hp]
 
 @[expose] def zfAll : List (List (List ℕ)) → List (List ℕ)
   | [] => [[]]
@@ -227,7 +212,7 @@ theorem zfBtGo_complete (hg : ∀ g < 3, lenOK (zcGenTabs.getD g []) = true)
   | [], [], bs, P, tup, ts, _, hP, _, _, hts, hc, _ => by
     simp only [zfAll, List.mem_singleton] at hts
     subst hts
-    have e : compT P (zfP [] []) = P := compT_idT_right hP
+    have e : compT P (zfP [] []) = P := KS.J4Loc.compT_idT_right' hP
     rw [e] at hc
     simp only [zfBtGo, List.append_nil]
     have hall : (Ts.all fun T => compT P T == compT T P) = true :=

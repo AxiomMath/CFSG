@@ -4,6 +4,9 @@ public import Certificates.Data.G23K7b
 public import Certificates.Kernel.G2Three.K7bChecks
 public import Certificates.Kernel.G2Three.Final
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -11,13 +14,6 @@ namespace CFSG.KD.G2Three
 
 open CFSG.KC.G2Three CFSG.RankThree.PartTwo.Census.Carrier.G2Three Certificates.G2ThreeMax
   CFSG.CGT.PushingUpLit.CGT6.EmbModule
-
-theorem bangA (a : Array ℕ) (n : ℕ) : a[n]! = a.getD n 0 := by
-  rw [Array.getD_eq_getD_getElem?, getElem!_def]
-  cases a[n]? <;> rfl
-
-theorem bang_eq (a : Array ℕ) (n : ℕ) : a[n]! = a.toList.getD n 0 := by
-  rw [bangA, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD, Array.getElem?_toList]
 
 theorem mmul_toList (a b : Array ℕ) : (mmul a b).toList = mul14 a.toList b.toList := by
   unfold mmul mul14
@@ -27,7 +23,7 @@ theorem mmul_toList (a b : Array ℕ) : (mmul a b).toList = mul14 a.toList b.toL
   · intro t h1 h2
     rw [List.getElem_ofFn, List.getElem_map, List.getElem_range]
     unfold dot
-    rw [list_sum_range]
+    rw [sum_map_range]
     refine congrArg (· % 3) (Finset.sum_congr rfl fun l _ => ?_)
     unfold ent
     rw [bangA, bangA]
@@ -139,7 +135,7 @@ theorem nz_eq {a : Array ℕ} (ha : canon14 a.toList = true) {p : ℕ} (hp : p <
     nzFlat a p = nzK (pk a.toList) p := by
   have hl := (canon14_iff.1 ha).1
   unfold nzFlat nzK
-  rw [bang_eq, testBit_pk_lo hl hp, testBit_pk_hi hl hp]
+  rw [get!_nat, testBit_pk_lo hl hp, testBit_pk_hi hl hp]
   have h3 := getD_lt3 ha p
   generalize a.toList.getD p 0 = x at h3 ⊢
   interval_cases x <;> rfl

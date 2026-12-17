@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6OrthIrred
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SL2Borel
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

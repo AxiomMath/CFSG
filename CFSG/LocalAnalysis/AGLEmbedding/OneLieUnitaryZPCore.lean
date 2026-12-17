@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieUnitaryZAux
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -106,11 +107,11 @@ theorem D1OneLieData.unitary_pCore (hK : KFactOneLie) (h84 : Asc81bEightFour) (h
   have hYH : pCorePreimage p M ≤ H := (h3.pCorePreimage_le_inf h84 hD2).trans inf_le_left
   refine ⟨fun z hz => ?_, ?_, fun x hx y hy => ?_⟩
   · have hle : Z ≤ R ⊓ pCorePreimage p M := by
-      refine le_of_map_mk_le_of_isPGroup hRH hRp hZR inf_le_left ?_
+      refine le_of_map_le_of_isPGroup hRH hRp hZR inf_le_left ?_
       rw [hZmap, ← hWeq, ← hZ]
       exact inf_le_left
     exact (hle hz).2
-  · refine le_of_map_mk_le_of_isPGroup hRH hRp (inf_le_left.trans hUR) hZR ?_
+  · refine le_of_map_le_of_isPGroup hRH hRp (inf_le_left.trans hUR) hZR ?_
     rintro _ ⟨a, ha, rfl⟩
     have haU : π a ∈ T := hUmap ▸ ⟨a, Subgroup.mem_subgroupOf.mpr
       (Subgroup.mem_subgroupOf.mp ha).1, rfl⟩

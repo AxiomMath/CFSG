@@ -21,13 +21,13 @@ theorem normalizerMonoidHom_pow_four_of_conj {Y : Type*} [Group Y] {F : Subgroup
       F.normalizerMonoidHom ⟨r, hr⟩ ^ 4 = 1 ∧ F.normalizerMonoidHom ⟨r, hr⟩ ^ 2 ≠ 1 := by
   refine ⟨mem_autIn_iff.mpr ⟨r, hr, Subgroup.mem_top r, rfl⟩, ?_, ?_⟩
   · refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [← map_pow, MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← map_pow, MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact h4 y y.2
   · intro h
     apply h2
     have h1 := congrArg (fun σ : MulAut F => ((σ ⟨x, hx⟩ : F) : Y)) h
     simp only [MulAut.one_apply] at h1
-    rw [← map_pow, Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     exact h1
 
 namespace U54

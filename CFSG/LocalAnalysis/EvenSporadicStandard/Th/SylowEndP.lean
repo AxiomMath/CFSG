@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.KCommT
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,13 +17,6 @@ variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa : 
   {z b : G}
 
 namespace SylowEnd
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {N D : Subgroup G} (h : ∀ n ∈ N, ∀ x ∈ D, n * x * n⁻¹ ∈ D) :
-    N ≤ normalizer (D : Set G) := fun n hn =>
-  mem_normalizer_iff.2 fun x => ⟨fun hx => h n hn x hx, fun hx => by
-    have := h n⁻¹ (N.inv_mem hn) _ hx
-    simpa [mul_assoc] using this⟩
 
 structure DHyp (A Aa : Subgroup G) (t : G) (D : Subgroup G) : Prop where
   le_C : D ≤ Csub A Aa t
@@ -45,7 +40,7 @@ include H W
 
 theorem ThCyc.normalizer_le_normalizer_Bp :
     normalizer ((W5 A t : Subgroup G) : Set G) ≤ normalizer (Bp A t : Set G) :=
-  le_normalizer_of_conj_mem fun _ hn _ hx => H.Bp_normal W hn hx
+  le_normalizer_of_conj fun _ hn _ hx => H.Bp_normal W hn hx
 
 theorem ThCyc.B_le_Bp : B ≤ Bp A t := fun x hx =>
   centralizer_W5_le_Bp A t ((H.mem_centralizer_W5_iff W).2 ⟨x, hx, 0, by simp⟩)
@@ -87,7 +82,7 @@ theorem ThCyc.card_P_mul (hP : IsPGroup 2 P) (hSP : S ≤ P) (hBpP : Bp A t ≤ 
     Nat.card P * 2 ^ 9 = 2 ^ 14 * Nat.card S := by
   have hSN : S ≤ normalizer (Bp A t : Set G) :=
     (H.S_le_normalizer W).trans (H.normalizer_le_normalizer_Bp W)
-  have h := SylowEnd.card_sup_mul_card_inf hSN
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hSN
   rw [← H.P_eq_sup W hP hSP hBpP hPN, H.inf_Bp_eq W, W.B_card, H.natCard_Bp_eq W] at h
   rw [h, mul_comm]
 
@@ -121,10 +116,10 @@ include hD
 theorem ThCyc.D_le_Bp : D ≤ Bp A t := hD.le_C.trans inf_le_left
 
 theorem ThCyc.S_le_normalizer_D : S ≤ normalizer (D : Set G) :=
-  (H.S_le_normalizer W).trans (le_normalizer_of_conj_mem hD.norm)
+  (H.S_le_normalizer W).trans (le_normalizer_of_conj hD.norm)
 
 theorem ThCyc.t_mem_normalizer : t ∈ normalizer ((W5 A t : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer (mem_sup_right (mem_zpowers t))
+  Subgroup.le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem ThCyc.t_not_mem_sup : t ∉ D ⊔ S := by
   intro h
@@ -216,7 +211,7 @@ theorem ThCyc.exists_decomp_P (hP : IsPGroup 2 P) (hSP : S ≤ P) (hBpP : Bp A t
   obtain ⟨d, hd, s, hs, hds⟩ := hk
   have hds' : d * s = (t ^ k)⁻¹ * p := hds
   have hp' : p = t ^ k * (d * s) := by rw [hds']; group
-  rcases zpow_eq_one_or_self H.sq_t k with h | h
+  rcases rankBound_zpow_cases H.sq_t k with h | h
   · refine ⟨d, hd, s, hs, 1, Or.inl rfl, ?_⟩
     rw [hp', h]
     group
@@ -228,5 +223,18 @@ theorem ThCyc.exists_decomp_P (hP : IsPGroup 2 P) (hSP : S ≤ P) (hBpP : Bp A t
       _ = t * d * t⁻¹ * s * t := by group
 
 end D
+
+end CFSG.EvenSporadicStandard.ThStd
+
+end
+
+namespace CFSG.EvenSporadicStandard.ThStd
+open Subgroup
+open SylowEnd
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {R : Subgroup G} {t : G} {S : Subgroup G} {A : Subgroup G} {B : Subgroup G} {Aa : Subgroup G} {D : Subgroup G} {z : G} {b : G}
+
+public theorem ThCyc.t_mem_normalizer_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
+    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ normalizer (D : Set G) :=
+  le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD)
 
 end CFSG.EvenSporadicStandard.ThStd

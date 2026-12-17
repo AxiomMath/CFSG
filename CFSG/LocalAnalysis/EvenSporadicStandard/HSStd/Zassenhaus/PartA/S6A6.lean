@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -14,20 +20,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 open Subgroup
 open scoped commutatorElement
 
-theorem s6_A6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem s6_A6_nonab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  have hs := s6_A6_simple
-  let _ : CommGroup (alternatingGroup (Fin 6)) :=
-    { (inferInstance : Group (alternatingGroup (Fin 6))) with mul_comm := fun a b => hno a b }
-  have hp := hs.prime_card
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup] at hp
-  simp [Nat.factorial] at hp
-  norm_num at hp
-
 theorem s6_comm_mulAut :
     commutator (MulAut (alternatingGroup (Fin 6))) =
       (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range := by
@@ -36,7 +28,7 @@ theorem s6_comm_mulAut :
         MulAut (alternatingGroup (Fin 6))).range.Normal :=
       ⟨by
         rintro _ ⟨b, rfl⟩ g
-        exact ⟨g b, (mul_conj_mul_inv g b).symm⟩⟩
+        exact ⟨g b, (Fischer.mul_conj_mul_inv g b).symm⟩⟩
     have hcard : Nat.card (MulAut (alternatingGroup (Fin 6)) ⧸ (MulAut.conj :
         alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range) = 2 ^ 2 := by
       rw [← Subgroup.index_eq_card, CFSG.QuasithinUnique.Setup.X3Aut.index_inner_alt6]
@@ -46,11 +38,11 @@ theorem s6_comm_mulAut :
     exact (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := (MulAut.conj :
       alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range)).1 hcomm
   · have hperf : commutator (alternatingGroup (Fin 6)) = ⊤ := by
-      have := s6_A6_simple
+      have := isSimpleGroup_alt6
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6)))
         with h | h
       · exfalso
-        obtain ⟨a, b, hab⟩ := s6_A6_nonab
+        obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
         apply hab
         have hmem : ⁅a, b⁆ ∈ commutator (alternatingGroup (Fin 6)) :=
           Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
@@ -67,16 +59,10 @@ section J
 
 variable {G : Type*} [Group G]
 
-theorem s6_conj_injective :
-    Function.Injective (MulAut.conj :
-      alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) :=
-  have := s6_A6_simple
-  conj_injective_of_simple s6_A6_nonab
-
 theorem s6_orderOf_conj (x : alternatingGroup (Fin 6)) :
     orderOf (MulAut.conj x : MulAut (alternatingGroup (Fin 6))) = orderOf x :=
   orderOf_injective (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6)))
-    s6_conj_injective x
+    CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective x
 
 theorem s6_mem_J_iff (Abar : Subgroup G) (e : ↥Abar ≃* MulAut (alternatingGroup (Fin 6))) {x : G} :
     x ∈ derivedIn Abar ↔ ∃ h : x ∈ Abar, e ⟨x, h⟩ ∈
@@ -114,7 +100,7 @@ theorem s6_exists_conj {Abar : Subgroup G} (e : ↥Abar ≃* MulAut (alternating
   refine ⟨(e.symm φ).1, (e.symm φ).2, ?_⟩
   have h : e.symm φ * ⟨y, hyA⟩ * (e.symm φ)⁻¹ = ⟨a, haA⟩ := by
     apply e.injective
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, ← hx, mul_conj_mul_inv, hφ, hx']
+    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, ← hx, Fischer.mul_conj_mul_inv, hφ, hx']
   exact congrArg Subtype.val h
 
 theorem s6_exists_sylow {Abar : Subgroup G} (e : ↥Abar ≃* MulAut (alternatingGroup (Fin 6)))
@@ -143,7 +129,7 @@ theorem s6_exists_sylow {Abar : Subgroup G} (e : ↥Abar ≃* MulAut (alternatin
       rw [Subgroup.comap_equiv_eq_map_symm]
       exact Subgroup.card_map_of_injective
         (f := (e.symm : MulAut (alternatingGroup (Fin 6)) →* ↥Abar)) e.symm.injective
-    rw [h1, Subgroup.card_map_of_injective s6_conj_injective,
+    rw [h1, Subgroup.card_map_of_injective CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective,
       card_centralizer_of_orderOf_eq_three hxo]
     norm_num
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -166,7 +152,7 @@ theorem s6_gen_J {Abar : Subgroup G} (e : ↥Abar ≃* MulAut (alternatingGroup 
     (hH : ∀ a ∈ derivedIn Abar, orderOf a = 3 → a ∈ H) : derivedIn Abar ≤ H := by
   obtain ⟨hyA, x, hx⟩ := (s6_mem_J_iff Abar e).1 hy
   have hxo : orderOf x = 3 := by rw [← s6_orderOf_of_mem_J e hyA hx.symm, hy3]
-  have hsimple := s6_A6_simple
+  have hsimple := isSimpleGroup_alt6
   set K : Subgroup (alternatingGroup (Fin 6)) :=
     Subgroup.closure {w : alternatingGroup (Fin 6) | orderOf w = 3} with hK
   have hKn : K.Normal := by

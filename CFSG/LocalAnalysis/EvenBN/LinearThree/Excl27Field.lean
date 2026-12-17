@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Algebra.ZMod
 public import Mathlib.Combinatorics.Matroid.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,15 +35,12 @@ namespace TorusData
 variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
   (S : TorusData K M)
 
-theorem add_self (m : M) : m + m = 0 := by
-  rw [← two_smul (ZMod 2) m, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem τ_τ (m : M) : S.τ (S.τ m) = m := by
   rw [← mul_apply_eq_comp, S.τ_mul_self, one_apply_eq_self]
 
 theorem τ_sub_mem (m : M) : S.τ (S.τ m - m) = S.τ m - m := by
   rw [map_sub, S.τ_τ, ← neg_sub]
-  exact neg_eq_of_add_eq_zero_right (add_self _)
+  exact neg_eq_of_add_eq_zero_right (f2_add_self _)
 
 theorem h₀_τ_apply (m : M) : S.h₀ (S.τ m) = S.τ (S.h₀ m) := by
   rw [← mul_apply_eq_comp, S.h₀_τ, mul_apply_eq_comp]

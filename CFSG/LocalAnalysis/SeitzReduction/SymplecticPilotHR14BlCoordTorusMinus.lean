@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPie
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPiecesLevi
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusIota
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +74,7 @@ theorem kOmM_perfectCore_le_suppGL_hyp_of_sep {b c : K}
     obtain ⟨n, hn⟩ := htype ⟨h, hh⟩
     obtain ⟨n', hn'⟩ := htype (⟨h, hh⟩ : B)⁻¹
     rw [map_inv] at hm' hn'
-    exact F4Pilot.isAnisoRot_mul_mul_mul (F4Pilot.ne_zero_of_irr hirr) hm hm' hn hn'
+    exact F4Pilot.isAnisoRot_mul_mul_mul (ne_zero_of_irr hirr) hm hm' hn hn'
       (by rw [← Units.val_mul, mul_inv_cancel, Units.val_one])
       (by rw [← Units.val_mul, mul_inv_cancel, Units.val_one])
   have hDker : ⁅D, D⁆ ≤ φ.ker := by
@@ -158,7 +160,7 @@ theorem centralizerPerfectCore_spATorus_le_omegaMinus (hset : SeitzSetting G L) 
     H'.map (StatedOmega (StatedQuadMinus (r + 1) K b c)).subtype with hP
   have hPperf : ⁅P, P⁆ = P := by
     rw [hP, ← Subgroup.map_commutator, hH', ← Subgroup.map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hHE hHperf]
+      commutator_subgroupOf_self hHE hHperf]
   have hΦT : ∀ s ∈ spATorusParam K r j,
       ((Φ (kOmMIota hr3 hirr hKc hf (diagSp K r s)) : neighbourCore e (Fin.last r)) : G) ∈
         T₀ := by
@@ -180,7 +182,7 @@ theorem centralizerPerfectCore_spATorus_le_omegaMinus (hset : SeitzSetting G L) 
     rw [← coe_kOmMIota_diagSp hr3 hirr hKc hf s, ← hd]
     exact (congrArg Subtype.val hcomm).symm
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK4
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   have hsep : ∀ a : Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2,
       a ∉ Set.range (kOmMPlaneEmb r) → kOmMWeight K r (spASepParam j κ) a ≠ 1 := by
     intro a ha
@@ -211,7 +213,7 @@ theorem centralizerPerfectCore_spATorus_le_omegaMinus (hset : SeitzSetting G L) 
 theorem spOmegaBTorusInput_omegaMinus : SpOmegaBTorusInput .omegaMinus := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot _ j _ hjn
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact centralizerPerfectCore_spATorus_le_omegaMinus hset hKc hf (by omega) e htC ht
     (hroot (Fin.last r)) (by omega)
 

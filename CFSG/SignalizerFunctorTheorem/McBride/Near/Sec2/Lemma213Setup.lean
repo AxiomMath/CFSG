@@ -4,6 +4,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma213Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210g
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -35,23 +37,6 @@ theorem tTwo_subset (G W : Subgroup Γ) : tTwo G W ⊆ lcal (kOf G) := fun _ hJ 
 theorem simple_of_mem_lcal {X J : Subgroup Γ} (hJ : J ∈ lcal X) :
     IsSimpleGroup ↥J ∧ ¬ IsMulCommutative ↥J :=
   (mem_lcal_iff.1 hJ).2.2
-
-theorem mem_normalizer_kOf [Finite Γ] {G : Subgroup Γ} (hsol : sol G = ⊥) {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (G : Set Γ)) : g ∈ Subgroup.normalizer (kOf G : Set Γ) := by
-  have hK := isDirectProduct_lcal_kOf hsol
-  have key : ∀ g ∈ Subgroup.normalizer (G : Set Γ), ∀ x ∈ kOf G, g * x * g⁻¹ ∈ kOf G :=
-    fun g hg x hx => hK.conj_mem (fun J hJ => map_conj_mem_lcal hJ hg) hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem kOf_ne_bot [Finite Γ] {G : Subgroup Γ} (hsol : sol G = ⊥) (hG : G ≠ ⊥) : kOf G ≠ ⊥ := by
-  intro hK
-  apply hG
-  have h := centralizer_kOf_eq_bot hsol
-  rwa [hK, centralizer_bot, inf_top_eq] at h
 
 namespace Hyp
 
@@ -103,7 +88,7 @@ theorem tTwo_eq_diff
   ext J
   constructor
   · rintro ⟨hJ, hJW⟩
-    refine ⟨hJ, fun hJ1 => ne_bot_of_mem_lcal hJ ?_⟩
+    refine ⟨hJ, fun hJ1 => Lemma212.ne_bot_of_mem_lcal hJ ?_⟩
     rw [← hJW, hJ1.2]
   · rintro ⟨hJ, hJn⟩
     refine ⟨hJ, ?_⟩
@@ -124,7 +109,7 @@ theorem tOne_union_tTwo
 theorem smear_le_W
     {J : Subgroup Γ} (hJ : J ∈ tTwo G W) : smear J A ≤ W := by
   rcases H.dichotomy hJ.1 with h | ⟨-, h⟩
-  · exact absurd (hJ.2.symm.trans h) (ne_bot_of_mem_lcal hJ.1)
+  · exact absurd (hJ.2.symm.trans h) (Lemma212.ne_bot_of_mem_lcal hJ.1)
   · exact h
 
 theorem le_k1_of_mem_tOne {J : Subgroup Γ} (hJ : J ∈ tOne G W) : J ≤ k1 G W := by
@@ -193,7 +178,7 @@ theorem admits_A_k2 : Admits A (k2 G W) := admits_cenIn H.admits_A_kOf H.admits_
 
 theorem smear_le_k1 {J : Subgroup Γ} (hJ : J ∈ tOne G W) : smear J A ≤ k1 G W :=
   (smear_le_orbitClosure J A).trans
-    (Lemma212.orbitClosure_le_of_normalizer (H.le_k1_of_mem_tOne hJ) H.admits_A_k1)
+    (Lemma27.orbitClosure_le_of_le_of_normalizes (H.le_k1_of_mem_tOne hJ) H.admits_A_k1)
 
 theorem cenIn_le_sup
     : cenIn (kOf G) (A : Set Γ) ≤ W ⊔ k1 G W := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbPerfect
+import Mathlib.Data.Fintype.Pigeonhole
 
 public section
 

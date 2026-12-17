@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Transport
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -20,7 +22,7 @@ open CFSG.HardMathSupport.Dickson.Sec6 CFSG.HardMathSupport.Dickson.Sec6.I923
 theorem noL34Layer_inv_iff {P : Type} [Group P] (ψ : MulAut P) :
     NoL34Layer ψ⁻¹ ↔ NoL34Layer ψ := by
   unfold NoL34Layer
-  rw [TriD4Aux.fixSubgroup_inv_eq]
+  rw [Parrott.BGLOffEps.U38.fixSubgroup_inv]
 
 theorem noL34Layer_of_conj {P : Type} [Group P] [Finite P] (γ f : MulAut P)
     (h : NoL34Layer (γ * f * γ⁻¹)) : NoL34Layer f := by
@@ -47,7 +49,7 @@ theorem noL34Sub_of_equiv {G G' : Type} [Group G] [Finite G] [Group G'] [Finite 
     (Subgroup.subgroupOfEquivOfLe hA.1).symm.trans
       ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (Subgroup.equivMapOfInjective _ D'.subtype D'.subtype_injective))
-  exact h _ h3 (IsLThreeFour.of_mulEquiv (TriD4Aux.barOfEquiv 3 eA) hT)
+  exact h _ h3 (I28_8.isLThreeFour_of_equiv (TriD4Aux.barOfEquiv 3 eA) hT)
 
 theorem noL34Layer_of_fixEquiv {P P' : Type} [Group P] [Finite P] [Group P'] [Finite P']
     {ψ : MulAut P} {ψ' : MulAut P'} (e : ↥(fixSubgroup ψ) ≃* ↥(fixSubgroup ψ'))
@@ -60,16 +62,16 @@ theorem noL34Layer_of_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut
     (hs : IsSimpleGroup ↥J) (hnab : ∃ a b : ↥J, a * b ≠ b * a)
     (hL34 : ¬ IsLThreeFour ↥J) : NoL34Layer δ := by
   intro A hA hT
-  have hq : CFSG.Open.IsQuasisimple ↥J := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup δ := hA.1
   have hAJ : A ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC hsol
       hAD (glaPComponent_perfect hA)
-  have hsn : IsSubnormal A J := isSubnormal_of_le_of_le hA.2.1 hAJ hJC
+  have hsn : IsSubnormal A J := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAJ hJC
   have hAeq : A = J :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
@@ -89,7 +91,7 @@ theorem noL34Layer_of_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut
       exact (not_nontrivial_iff_subsingleton.2 hs2) hAq.2.toNontrivial
   have e : barOf 3 A ≃* ↥A :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans (QuotientGroup.quotientBot (G := ↥A))
-  exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+  exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 theorem noL34Layer_of_equiv_normal_simple {P R : Type} [Group P] [Finite P] [Group R]
     (δ : MulAut P) (e : ↥(fixSubgroup δ) ≃* R) (S : Subgroup R) [S.Normal]
@@ -104,7 +106,7 @@ theorem noL34Layer_of_equiv_normal_simple {P R : Type} [Group P] [Finite P] [Gro
     Subgroup.comap_map_eq_self_of_injective X.subtype_injective S'
   have : (J.subgroupOf X).Normal := by rw [hJsub]; infer_instance
   have hsolX : Group.IsSolvable (↥X ⧸ J.subgroupOf X) := by
-    refine TriD4Aux.isSolvable_quotient_of_eq' hJsub.symm ?_
+    refine isSolvable_quotient_of_eq' hJsub.symm ?_
     let f : (↥X ⧸ S') →* (R ⧸ S) := QuotientGroup.map S' S e.toMonoidHom (fun x hx => hx)
     have hf : Function.Injective f := by
       rw [injective_iff_map_eq_one]
@@ -121,7 +123,7 @@ theorem noL34Layer_of_equiv_normal_simple {P R : Type} [Group P] [Finite P] [Gro
     (Subgroup.equivMapOfInjective S' X.subtype X.subtype_injective).symm.trans eS'
   have := hs
   refine noL34Layer_of_normal_simple δ J hJC hsolX eJ.isSimpleGroup ?_ fun hT =>
-    hL34 (IsLThreeFour.of_mulEquiv eJ hT)
+    hL34 (I28_8.isLThreeFour_of_equiv eJ hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨eJ.symm a, eJ.symm b, fun h => hab (by
     have := congrArg eJ h

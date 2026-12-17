@@ -186,7 +186,7 @@ theorem no_e29_of_far {L Lj K E₃ : Subgroup Y} {t : Y} {Ω : Set (Subgroup Y)}
     have hspec : ∀ ℓ ∈ labs, g ℓ ∈ ae6ConjIn L K ∧ ∃ h : ℓ.1.card = 4,
         ((g ℓ).subgroupOf (pSpan (ae6ConjIn L K))).map B.φ = memBar ℓ.1 h ℓ.2 := by
       intro ℓ hℓ
-      have h4 := affinePlanes_card ℓ.1 hℓ
+      have h4 := Sec13.dewh_card_affinePlane ℓ.1 hℓ
       obtain ⟨J, hJ, hlab⟩ := B.label_surj ℓ.1 hℓ h4 ℓ.2
       exact Classical.epsilon_spec (p := fun J : Subgroup Y => J ∈ ae6ConjIn L K ∧
         ∃ h : ℓ.1.card = 4, (J.subgroupOf (pSpan (ae6ConjIn L K))).map B.φ = memBar ℓ.1 h ℓ.2)

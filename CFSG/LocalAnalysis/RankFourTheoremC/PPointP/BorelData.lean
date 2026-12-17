@@ -261,7 +261,7 @@ theorem exists_borelData_p {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P : Sy
           (q ((a : GaloisField p n) ^ 2 * t) * xC ^ i)⁻¹ ∈ O := by
         rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, hconjρ,
           mul_inv_cancel]
-      have := (O ⊔ W').mul_mem (mem_sup_left hker) (mem_sup_right hw')
+      have := (O ⊔ W').mul_mem (Subgroup.mem_sup_left hker) (Subgroup.mem_sup_right hw')
       rwa [inv_mul_cancel_right] at this
     obtain ⟨o, ho, w₀, hw₀, hnorm⟩ := exists_normalizing_lift hOcop hW'p hγW
     refine ⟨((o * w₀ * γ : C) : G), ?_, fun t => ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxB
 public import CFSG.RankThree.PartOne.KF4.A2Frame
 public import CFSG.RankThree.PartOne.KE.SLnFamily
 public import CFSG.RankThree.PartOne.KE.SLnShape
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 

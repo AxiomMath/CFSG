@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16QTIPairB
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTIX
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTIMod
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTINat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,28 +19,13 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem w16q_iota_one {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
-    {B : Subgroup X} {E : Subgroup G} (D : ModDataB φ B E) : D.ι 1 = 0 := by
-  have h : D.ι 1 = D.ι 1 + D.ι 1 := by
-    simpa using D.ι_mul 1 E.one_mem 1 E.one_mem
-  exact add_left_cancel (show D.ι 1 + D.ι 1 = D.ι 1 + 0 by rw [add_zero]; exact h.symm)
-
-omit [Finite G] in
-private theorem w16q_iota_inv {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
-    {B : Subgroup X} {E : Subgroup G} (D : ModDataB φ B E) {e : G} (he : e ∈ E) :
-    D.ι e⁻¹ = -D.ι e := by
-  have h : D.ι (e * e⁻¹) = D.ι e + D.ι e⁻¹ := D.ι_mul e he e⁻¹ (E.inv_mem he)
-  rw [mul_inv_cancel, w16q_iota_one D] at h
-  exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; exact h.symm)
-
-omit [Finite G] in
 private theorem w16q_iota_injOn {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
     {B : Subgroup X} {E : Subgroup G} (D : ModDataB φ B E) :
     Set.InjOn D.ι (E : Set G) := by
   intro e he e' he' h
   have hmem : e * e'⁻¹ ∈ E := E.mul_mem he (E.inv_mem he')
   have h0 : D.ι (e * e'⁻¹) = 0 := by
-    rw [D.ι_mul e he e'⁻¹ (E.inv_mem he'), w16q_iota_inv D he', h, add_neg_cancel]
+    rw [D.ι_mul e he e'⁻¹ (E.inv_mem he'), w16q_ι_inv D he', h, add_neg_cancel]
   have h1 : e * e'⁻¹ = 1 := D.ι_eq_zero (e * e'⁻¹) hmem h0
   rwa [mul_inv_eq_one] at h1
 
@@ -48,14 +34,6 @@ private theorem w16q_card_conjSubgroup {A : Subgroup G} (g : G) :
     Nat.card (conjSubgroup A g) = Nat.card A := by
   rw [CFSG.Quasithin.conjSubgroup]
   exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-private theorem w16q_eq_of_subgroupOf_eq {A C B : Subgroup G} (hA : A ≤ B) (hC : C ≤ B)
-    (h : A.subgroupOf B = C.subgroupOf B) : A = C := by
-  have hinf : A ⊓ B = C ⊓ B := Subgroup.subgroupOf_inj.mp h
-  calc A = A ⊓ B := (inf_eq_left.mpr hA).symm
-    _ = C ⊓ B := hinf
-    _ = C := inf_eq_left.mpr hC
 
 namespace DichCfg
 
@@ -118,7 +96,7 @@ theorem exists_mSub_eq_mul (d : DichCfg M V₀ V U S H φ) [Finite X] (hK : KGro
     have h1 : (P₀ : Subgroup ↥B) = (R : Subgroup ↥B) :=
       congrArg (fun S : Sylow 2 ↥B => (S : Subgroup ↥B)) h
     rw [hP₀, ← hHR'] at h1
-    exact w16q_eq_of_subgroupOf_eq le_sup_left le_sup_right h1
+    exact eq_of_subgroupOf_eq' le_sup_left le_sup_right h1
   obtain ⟨u, hu, hu1, v, hv, hv1, huv⟩ :=
     hP.exists_mul_orderOf_three_of_sylow (P := P₀) (Q := R) hPne
   have huP : u ∈ (yConj V H φ (1 : ↥(conjClosure V H))).subgroupOf
@@ -202,7 +180,7 @@ private theorem w16q_exists_conj_mul_of_ne (d : DichCfg M V₀ V U S H φ) [Fini
     have h1 : (P₀ : Subgroup ↥B) = (R : Subgroup ↥B) :=
       congrArg (fun S : Sylow 2 ↥B => (S : Subgroup ↥B)) h
     rw [hP₀, ← hHR'] at h1
-    exact w16q_eq_of_subgroupOf_eq le_sup_left le_sup_right h1
+    exact eq_of_subgroupOf_eq' le_sup_left le_sup_right h1
   obtain ⟨u, hu, hu1, v, hv, hv1, huv⟩ :=
     hP.exists_mul_orderOf_three_of_sylow (P := P₀) (Q := R) hPne
   have huP : u ∈ P := hP₀ ▸ hu

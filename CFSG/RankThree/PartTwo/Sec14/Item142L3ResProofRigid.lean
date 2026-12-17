@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3AutUni
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Core
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -32,7 +35,7 @@ theorem eq_of_conj_rel {A y s y' s' : GL (Fin 3) K} {c₁ c₂ ℓ ℓ' : Kˣ}
   set C₁ := GeneralLinearGroup.scalar (Fin 3) c₁ with hC₁
   set C₂ := GeneralLinearGroup.scalar (Fin 3) c₂ with hC₂
   have hc : ∀ (u : Kˣ) (g : GL (Fin 3) K), g * GeneralLinearGroup.scalar (Fin 3) u =
-      GeneralLinearGroup.scalar (Fin 3) u * g := Sec17.Proof17Res7.scalar_mul_comm
+      GeneralLinearGroup.scalar (Fin 3) u * g := glScalar_comm
   have h1 : A * (y' * s' * y'⁻¹) * A⁻¹ = A * (GeneralLinearGroup.scalar (Fin 3) ℓ' * s') * A⁻¹ :=
     by rw [hys']
   have e1 : A * (y' * s' * y'⁻¹) * A⁻¹ =
@@ -55,17 +58,9 @@ theorem eq_of_conj_rel {A y s y' s' : GL (Fin 3) K} {c₁ c₂ ℓ ℓ' : Kˣ}
       have := congrArg (fun g => g * s⁻¹) h1
       simpa [mul_assoc] using this
   rw [hC₂, ← map_mul, ← map_mul] at h2
-  have h3 := Sec17.Proof17Res7.scalar_injective h2
+  have h3 := Sec4.scalar_injective_three h2
   rw [mul_comm ℓ' c₂] at h3
   exact (mul_left_cancel h3).symm
-
-theorem glAut_scalar (σ : K ≃+* K) (u : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) u) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) u) := by
-  apply Units.ext
-  rw [coe_glAut, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar, scalar_apply,
-    scalar_apply, diagonal_map (map_zero σ), Units.coe_map]
-  rfl
 
 theorem inverseTranspose_scalar (u : Kˣ) :
     GeneralLinearGroup.inverseTranspose (GeneralLinearGroup.scalar (Fin 3) u) =
@@ -207,9 +202,9 @@ theorem conj_eq_scalar_mul_of {A s s' : GL (Fin 3) K} {c : Kˣ}
   have e : A * s' = s * A * GeneralLinearGroup.scalar (Fin 3) c := by rw [h]; group
   calc A * s' * A⁻¹ = s * (A * GeneralLinearGroup.scalar (Fin 3) c) * A⁻¹ := by rw [e]; group
     _ = s * (GeneralLinearGroup.scalar (Fin 3) c * A) * A⁻¹ := by
-        rw [Sec17.Proof17Res7.scalar_mul_comm c A]
+        rw [glScalar_comm c A]
     _ = s * GeneralLinearGroup.scalar (Fin 3) c := by group
-    _ = GeneralLinearGroup.scalar (Fin 3) c * s := Sec17.Proof17Res7.scalar_mul_comm c s
+    _ = GeneralLinearGroup.scalar (Fin 3) c * s := glScalar_comm c s
 
 theorem rigid_prime (hπ : π = false → UnitaryFieldData p 1 K) (hK : PiField π p 1 K)
     (hq : ModThree π (p ^ 1)) (hq2 : 2 < p ^ 1) {y s : GL (Fin 3) K}
@@ -281,7 +276,7 @@ theorem rigid_prime (hπ : π = false → UnitaryFieldData p 1 K) (hK : PiField 
       obtain ⟨c₂, hc₂⟩ := key s' hτs'
       have hσys : glAut σ y * glAut σ s * (glAut σ y)⁻¹ =
           GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) ℓ) * glAut σ s := by
-        rw [← map_inv, ← map_mul, ← map_mul, hysl, map_mul, glAut_scalar]
+        rw [← map_inv, ← map_mul, ← map_mul, hysl, map_mul, Item148Rank.glAut_scalar148]
       have hrel := eq_of_conj_rel hc₁ hc₂ hysl hσys
       have hp3 : p % 3 = 2 := by
         have := hq

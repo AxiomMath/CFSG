@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112Crit.GaloisDescent
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_4
 
 public section
 
@@ -20,27 +21,9 @@ theorem relIndex_le_two_of_forall {H K : Subgroup G}
     · exact Or.inr hbH
     · exact Or.inl (h a haK b hb haH hbH)
 
-theorem card_sup_le_of_le_normalizer [Finite G] {H K : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have hsurj : Function.Surjective
-      (fun q : H × K => (⟨(q.1 : G) * q.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2)
-        (Subgroup.mem_sup_right q.2.2)⟩ : ↥(H ⊔ K))) := by
-    intro s
-    have hs : (s : G) ∈ ((H ⊔ K : Subgroup G) : Set G) := s.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right H K h] at hs
-    obtain ⟨a, ha, b, hb, hab⟩ := hs
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc Nat.card ↥(H ⊔ K) ≤ Nat.card (H × K) := Nat.card_le_card_of_surjective _ hsurj
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
-
 namespace ConjAut
 
 variable (V : Subgroup G)
-
-theorem conj_mem {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) {v : G} (hv : v ∈ V) :
-    g * v * g⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hg v).mp hv
 
 theorem conj_inv_mem {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) {v : G} (hv : v ∈ V) :
     g⁻¹ * v * g ∈ V := by
@@ -50,7 +33,7 @@ theorem conj_inv_mem {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) {v : G
   exact h hv
 
 @[expose] def conjMulEquiv (g : G) (hg : g ∈ Subgroup.normalizer (V : Set G)) : ↥V ≃* ↥V where
-  toFun a := ⟨g * (a : G) * g⁻¹, conj_mem V hg a.2⟩
+  toFun a := ⟨g * (a : G) * g⁻¹, UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V hg a.2⟩
   invFun a := ⟨g⁻¹ * (a : G) * g, conj_inv_mem V hg a.2⟩
   left_inv a := Subtype.ext (by show g⁻¹ * (g * (a : G) * g⁻¹) * g = a; group)
   right_inv a := Subtype.ext (by show g * (g⁻¹ * (a : G) * g) * g⁻¹ = a; group)
@@ -214,7 +197,7 @@ theorem commSubgroup_eq_map (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G))
   · refine (Subgroup.closure_le _).mpr ?_
     rintro w ⟨a, haV, rfl⟩
     have hm : x * a * x⁻¹ * a⁻¹ ∈ V :=
-      V.mul_mem (conj_mem V hx haV) (V.inv_mem haV)
+      V.mul_mem (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V hx haV) (V.inv_mem haV)
     refine ⟨⟨x * a * x⁻¹ * a⁻¹, hm⟩, ?_, rfl⟩
     show Additive.ofMul (⟨x * a * x⁻¹ * a⁻¹, hm⟩ : ↥V) ∈ commSub (conjAut V x hx)
     exact ⟨Additive.ofMul ⟨a, haV⟩, (eq_iff_val V).mpr (by rw [hval]; rfl)⟩

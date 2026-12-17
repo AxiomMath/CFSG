@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K462Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K42j
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Main
 public import CFSG.LocalAnalysis.UniquenessCase.UC1S4Defs462
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -32,7 +34,7 @@ theorem k462_of_inputs (hK42 : K42) (h45 : K45Odd) (hQ : QuasisimpleOfCentral)
         · exact Or.inr (Or.inl ⟨f, hodd, hmodel⟩)
         · exfalso
           obtain ⟨U, hU⟩ := (hI2L2 G f hmodel 3 Nat.prime_three (by norm_num)
-            (three_dvd_two_pow_sub_one (Nat.not_odd_iff_even.1 hodd))).2 D hD
+            (three_dvd_two_pow_sub_one_of_even (Nat.not_odd_iff_even.1 hodd))).2 D hD
           exact hno U hU
       · exfalso
         obtain ⟨S, hSel, hS4, hDS, hSc⟩ := hL2 G p' f hp2 hmodel h3 D hD

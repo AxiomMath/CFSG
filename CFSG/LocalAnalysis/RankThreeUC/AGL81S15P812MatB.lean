@@ -391,9 +391,9 @@ theorem caseB_rU_one_zero_mem_of_irreducible (H : Subgroup (GL (Fin 3) (ZMod 3))
     have hlin : ((glEquiv (caseB_rU (1, 0)) : (Fin 3 → ZMod 3) ≃ₗ[ZMod 3] (Fin 3 → ZMod 3)) :
         (Fin 3 → ZMod 3) →ₗ[ZMod 3] (Fin 3 → ZMod 3)) = Matrix.toLin' (caseB_rU (1, 0)).val := by
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, ← glEquiv_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← glEquiv_apply]
       rfl
-    rw [hlin, LinearMap.det_toLin', caseB_rU_val]
+    rw [hlin, Matrix.toLin'_apply', Matrix.det_mulVecLin, caseB_rU_val]
     simp [Matrix.det_fin_three]
   have h := CFSG.RankThree.PartTwo.Sec3.det_eq_one_mem_of_irreducible
     (Module.finrank_fin_fun (ZMod 3)) G hirrG ((hmem _).mpr hξ) hr _ hdet

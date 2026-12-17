@@ -61,7 +61,7 @@ theorem ggHasLabel_twA_of_supported_unitary_block
     have h : S.card - 1 = r - 1 := by omega
     simpa only [h] using hLabBlockS
   have hΛBlock : LargeEvenInLambda2 ⟨.twA, r - 1, f⟩ := by
-    refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hf1
+    refine ggTUClA_lambda2_twA hf1
       (by omega) ?_
     intro hb
     omega
@@ -268,7 +268,7 @@ theorem ggLabelIso_twA_of_unitary_six_two
   let Jbar : Subgroup (RedGrp K) := (J.subgroupOf NX).map (redMk K)
   let C : Subgroup G := Subgroup.zpowers x
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hH.2.2.1.1
+    ggInnerDiagOn_le_normalizer hH.2.2.1.1
   have hNJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub
       (fun a ha b hb => congrArg Subtype.val

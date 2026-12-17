@@ -73,7 +73,7 @@ private theorem exists_twE6_model (hf : 1 ≤ f) {ψ : twistedE6Group 2 f →* G
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   have : ψ.ker.Normal := MonoidHom.normal_ker ψ

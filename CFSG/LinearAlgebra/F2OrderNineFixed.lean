@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import CFSG.LargeExtraspecial.O62SL4
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.RankThree.PartOne.KCPrimary
 
 theorem isCoprime_cyclotomic_nine_X_pow_three_sub_one :
     IsCoprime (cyclotomic 9 (ZMod 2)) (X ^ 3 - 1 : (ZMod 2)[X]) := by
-  refine CFSG.LargeExtraspecial.O62.irreducible_cyclotomic_nine.coprime_iff_not_dvd.mpr ?_
+  refine irreducible_cyclotomic_nine.coprime_iff_not_dvd.mpr ?_
   rintro ⟨q, hq⟩
   have hdeg : (X ^ 3 - 1 : (ZMod 2)[X]).natDegree = 3 := by
     simpa using (natDegree_X_pow_sub_C (n := 3) (a := (1 : ZMod 2)))
@@ -41,7 +42,7 @@ theorem finrank_ker_cube_sub_one_eq_two
   have hΦdvd : Φ ∣ minpoly (ZMod 2) y := by
     by_contra hΦ
     have hcop : IsCoprime Φ (minpoly (ZMod 2) y) :=
-      (CFSG.LargeExtraspecial.O62.irreducible_cyclotomic_nine.coprime_iff_not_dvd).mpr hΦ
+      (irreducible_cyclotomic_nine.coprime_iff_not_dvd).mpr hΦ
     have hann : aeval y (X ^ 9 - 1 : (ZMod 2)[X]) = 0 := by
       have h : aeval y (X ^ 9 - 1 : (ZMod 2)[X]) = y ^ 9 - 1 := by simp
       rw [h, hy9, sub_self]
@@ -79,7 +80,7 @@ theorem finrank_ker_cube_sub_one_eq_two
     exact hsup
   have : Fact (Irreducible Φ) := ⟨by
     dsimp only [Φ]
-    exact CFSG.LargeExtraspecial.O62.irreducible_cyclotomic_nine⟩
+    exact irreducible_cyclotomic_nine⟩
   have hdimU : Module.finrank (ZMod 2) (primaryComponent y Φ) =
       Φ.natDegree * Module.finrank (AdjoinRoot Φ) (primaryComponent y Φ) :=
     finrank_primaryComponent y Φ

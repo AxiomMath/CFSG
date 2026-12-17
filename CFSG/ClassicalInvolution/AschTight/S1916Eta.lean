@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix69
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_invariant_mem_etaSet_of [Finite G] (hΩc : ConjInvariant Ω)
       exact h1.symm
     obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT2 hTK
     have hR₁card : Nat.card R₁ = 2 * Nat.card U₀ := by rw [← hR₀card, hR₁.natCard_eq hR₀J]
-    rcases eq_or_eq_of_natCard_eq_two_mul hU₀T hTR₁ hR₁card with hTeq | hTeq
+    rcases eq_or_eq_of_between hU₀T hTR₁ hR₁card with hTeq | hTeq
     · refine ⟨U₀, hU₀.1, hU₀T, fun q hq => ?_⟩
       have := hTn q hq
       rwa [hTeq] at this

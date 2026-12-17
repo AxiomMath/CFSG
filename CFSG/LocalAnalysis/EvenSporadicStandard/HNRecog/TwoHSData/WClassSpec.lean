@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
   CFSG.EvenSporadicStandard.TwoHS
-
-private theorem mem_of_nodup_of_ncard_le {n : ℕ} {S : Set (Equiv.Perm (Fin n))}
-    {L : List (Equiv.Perm (Fin n))} (hL : L.Nodup) (hS : ∀ x ∈ L, x ∈ S)
-    (hlen : S.ncard ≤ L.length) : ∀ y ∈ S, y ∈ L := by
-  classical
-  have hsub : (L.toFinset : Set (Equiv.Perm (Fin n))) ⊆ S := fun x hx =>
-    hS x (List.mem_toFinset.mp hx)
-  have hcard : S.ncard ≤ (L.toFinset : Set (Equiv.Perm (Fin n))).ncard := by
-    rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-    exact hlen
-  have heq := Set.eq_of_subset_of_ncard_le hsub hcard (Set.toFinite _)
-  intro y hy
-  have : y ∈ (L.toFinset : Set (Equiv.Perm (Fin n))) := by rw [heq]; exact hy
-  exact List.mem_toFinset.mp this
 
 theorem wclassOK_spec (hP : Nat.card P1408 = 177408000) {cap : ℕ} {r : WClass}
     (h : wclassOK cap r = true) :
@@ -134,7 +122,7 @@ theorem wclassOK_spec (hP : Nat.card P1408 = 177408000) {cap : ℕ} {r : WClass}
   have hCnodup : (C.1.toList.map (tablePerm 1408)).Nodup :=
     nodup_of_hkeysDistinct (forall₂_tablePerm hCrep) hCdist
   have hKcard : r.centOrder ≤ Nat.card Kc := by
-    have := length_le_card_of_nodup hCnodup fun x hx => by
+    have := card_ge_of_nodup hCnodup fun x hx => by
       obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hCrep hx
       exact hCmem k hk
     rwa [List.length_map, Array.length_toList, hCsize'] at this

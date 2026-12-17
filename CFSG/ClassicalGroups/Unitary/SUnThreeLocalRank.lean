@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Unitary.SUnThreeLocalRoot
+import CFSG.Shared.GroupTheory.PGroup.ElemAbelianSq
 
 public section
 
@@ -69,7 +70,7 @@ theorem one_le_pRank_centralizer_c₀_plane_a (_hσ : ∀ c, σ (σ c) = c)
         Set (SU σ n))) := by
   obtain ⟨c, hc0, hcσ⟩ := htr
   have hc : c + σ c = 0 := by rw [hcσ]; ring
-  refine one_le_pRank_of_orderOf (x := longPos hn 2 c hc) ?_ (orderOf_longPos hn 2 hc hc0)
+  refine SLnThreeLocal.one_le_pRank_of_orderOf (x := longPos hn 2 c hc) ?_ (orderOf_longPos hn 2 hc hc0)
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   rcases hh with rfl | hh
@@ -85,7 +86,7 @@ theorem one_le_pRank_centralizer_c₀_plane_b (hσ : ∀ c, σ (σ c) = c)
         Set (SU σ n))) := by
   obtain ⟨c, hc0, -⟩ := htr
   have h01 : (0 : Fin 3) ≠ 1 := by decide
-  refine one_le_pRank_of_orderOf (x := rootPos hσ hn h01 c) ?_ (orderOf_rootPos hσ hn h01 hc0)
+  refine SLnThreeLocal.one_le_pRank_of_orderOf (x := rootPos hσ hn h01 c) ?_ (orderOf_rootPos hσ hn h01 hc0)
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   rcases hh with rfl | hh

@@ -3,6 +3,12 @@ module
 
 public import CFSG.Sporadic.Co1.Module.OddLitBase
 public import CFSG.Sporadic.Co1.Module.OddCount
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -16,97 +22,10 @@ section Grp
 
 variable {G : Type*} [Group G]
 
-theorem conj_of_odd73 {x y : G} (hx : x * x = 1) (hy : y * y = 1) {m : ℕ}
-    (hm : orderOf (x * y) = 2 * m + 1) : (x * y) ^ m * x * ((x * y) ^ m)⁻¹ = y := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hxu : x * (x * y) * x⁻¹ = (x * y)⁻¹ := by
-    calc x * (x * y) * x⁻¹ = (x * x) * y * x⁻¹ := by group
-      _ = y⁻¹ * x⁻¹ := by rw [hx, one_mul, hyi]
-      _ = (x * y)⁻¹ := by rw [_root_.mul_inv_rev]
-  have hpow : x * (x * y) ^ m * x⁻¹ = ((x * y) ^ m)⁻¹ := by
-    rw [← conj_pow, hxu, inv_pow]
-  have hord : (x * y) ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one _
-  have h2m : (x * y) ^ (2 * m) = (x * y)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ, hord]
-  calc (x * y) ^ m * x * ((x * y) ^ m)⁻¹ = (x * y) ^ m * x * (x * (x * y) ^ m * x⁻¹) := by
-        rw [hpow]
-    _ = (x * y) ^ m * (x * x) * (x * y) ^ m * x⁻¹ := by group
-    _ = (x * y) ^ (2 * m) * x⁻¹ := by rw [hx, mul_one, ← pow_add, two_mul]
-    _ = y := by rw [h2m, _root_.mul_inv_rev, hxi, hyi, mul_assoc, hx, mul_one]
-
-theorem orderOf_mul_conj73 {c ρ s : G} (hc : c * ρ = ρ * c) :
-    orderOf (ρ * (c * s * c⁻¹)) = orderOf (ρ * s) := by
-  have : ρ * (c * s * c⁻¹) = c * (ρ * s) * c⁻¹ := by
-    calc ρ * (c * s * c⁻¹) = (ρ * c) * s * c⁻¹ := by group
-      _ = (c * ρ) * s * c⁻¹ := by rw [hc]
-      _ = c * (ρ * s) * c⁻¹ := by group
-  rw [this]
-  exact (MulAut.conj c).orderOf_eq (ρ * s)
-
-theorem sq_of_conj73 {x y : G} (hx : x * x = 1) (h : IsConj x y) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  calc c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ := by group
-    _ = 1 := by rw [hx, mul_one, mul_inv_cancel]
-
 theorem conj_in_of_odd73 (K : Subgroup G) {x y : G} (hxK : x ∈ K) (hyK : y ∈ K) (hx : x * x = 1)
     (hy : y * y = 1) (h : Odd (orderOf (x * y))) : ∃ w ∈ K, y = w * x * w⁻¹ := by
   obtain ⟨m, hm⟩ := h
-  exact ⟨(x * y) ^ m, K.pow_mem (K.mul_mem hxK hyK) m, (conj_of_odd73 hx hy (by omega)).symm⟩
-
-theorem card_conj73 [Finite G] (K : Subgroup G) (a : G) :
-    Nat.card ↥(K ⊓ Subgroup.centralizer ({a} : Set G)) *
-      {y : G | ∃ n ∈ K, y = n * a * n⁻¹}.ncard = Nat.card ↥K := by
-  have h := card_stabilizer_pair_mul_ncard_orbit K a a
-  rw [inf_assoc, inf_idem] at h
-  have e : {p : G × G | ∃ n ∈ K, p = (n * a * n⁻¹, n * a * n⁻¹)} =
-      (fun y : G => (y, y)) '' {y : G | ∃ n ∈ K, y = n * a * n⁻¹} := by
-    ext p
-    constructor
-    · rintro ⟨n, hn, rfl⟩
-      exact ⟨_, ⟨n, hn, rfl⟩, rfl⟩
-    · rintro ⟨y, ⟨n, hn, rfl⟩, rfl⟩
-      exact ⟨n, hn, rfl⟩
-  rw [e, Set.ncard_image_of_injective _ (fun y z h => (Prod.mk.inj h).1)] at h
-  exact h
-
-theorem card_ge_conj73 [Finite G] (K : Subgroup G) (s : G) (I : Set ℕ) (m : ℕ) (g z : ℕ → G)
-    (hg : ∀ i ∈ I, ∃ c ∈ K, g i = c * s * c⁻¹)
-    (hginj : ∀ i ∈ I, ∀ j ∈ I, g i = g j → i = j)
-    (hz : ∀ j < m, z j ∈ K ⊓ Subgroup.centralizer ({s} : Set G))
-    (hzinj : ∀ i < m, ∀ j < m, z i = z j → i = j) :
-    I.ncard * m ≤ Nat.card ↥K := by
-  classical
-  choose! c hcK hcg using hg
-  let Φ : ℕ × ℕ → G := fun p => c p.1 * z p.2
-  have hzK : ∀ j < m, z j ∈ K := fun j hj => (Subgroup.mem_inf.1 (hz j hj)).1
-  have hzs : ∀ j < m, z j * s = s * z j := fun j hj =>
-    Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hz j hj)).2
-  have hmaps : ∀ p ∈ I ×ˢ Set.Iio m, Φ p ∈ (K : Set G) := by
-    rintro ⟨i, j⟩ ⟨hi, hj⟩
-    exact K.mul_mem (hcK i hi) (hzK j hj)
-  have hinj : Set.InjOn Φ (I ×ˢ Set.Iio m) := by
-    rintro ⟨i, j⟩ ⟨hi, hj⟩ ⟨i', j'⟩ ⟨hi', hj'⟩ e
-    have e1 : c i * z j = c i' * z j' := e
-    have hconj : ∀ (a b : ℕ), a ∈ I → b < m → (c a * z b) * s * (c a * z b)⁻¹ = g a := by
-      intro a b ha hb
-      calc (c a * z b) * s * (c a * z b)⁻¹ = c a * (z b * s * (z b)⁻¹) * (c a)⁻¹ := by group
-        _ = c a * s * (c a)⁻¹ := by rw [hzs b hb]; group
-        _ = g a := (hcg a ha).symm
-    have hgg : g i = g i' := by
-      rw [← hconj i j hi hj, ← hconj i' j' hi' hj', e1]
-    have hii : i = i' := hginj i hi i' hi' hgg
-    subst hii
-    have : z j = z j' := mul_left_cancel e1
-    have hjj : j = j' := hzinj j hj j' hj' this
-    rw [hjj]
-  have hle := Set.ncard_le_ncard_of_injOn Φ hmaps hinj (Set.toFinite _)
-  rw [Set.ncard_prod, Set.ncard_Iio_nat] at hle
-  have e : Nat.card ↥K = (K : Set G).ncard := Nat.card_coe_set_eq (K : Set G)
-  rw [e]
-  exact hle
+  exact ⟨(x * y) ^ m, K.pow_mem (K.mul_mem hxK hyK) m, (odd_conj hx hy (by omega)).symm⟩
 
 omit [Group G] in
 theorem eq_image_of_card73 [Finite G] {A : Set G} {x : ℕ → G} {I : Set ℕ}
@@ -153,7 +72,7 @@ include hW hH
 
 omit hW in
 theorem sk_conj73 {k : ℕ} (hk : k < 3) : ∃ w ∈ H, reg (getL 0 J73 k) = w * reg 27 * w⁻¹ :=
-  conj_in_of_odd73 H hH.ρ_mem (hH.s_mem k hk) hH.ρ_sq (sq_of_conj73 hH.ρ_sq (hH.s_conj k hk))
+  conj_in_of_odd73 H hH.ρ_mem (hH.s_mem k hk) hH.ρ_sq (mul_self_of_isConj hH.ρ_sq (hH.s_conj k hk))
     (hH.s_odd k hk)
 
 omit hW in
@@ -200,7 +119,7 @@ theorem sem73_bray {b x : NativeSporadic.Co1} (hbH : b ∈ H) (hbρ : b * reg 27
     · rw [e]
       group
     · have ho : orderOf (reg 27 * (b * x * b⁻¹)) = orderOf (reg 27 * x) :=
-        @orderOf_mul_conj73 NativeSporadic.Co1 _ b (reg 27) x hbρ
+        @orderOf_mul_conj NativeSporadic.Co1 _ b (reg 27) x hbρ
       rw [ho]
       exact hodd
   · refine Or.inr (Or.inl ⟨h1, ?_⟩)
@@ -294,7 +213,7 @@ theorem rec73_sem : ∀ i < nS, ∃ x, PM73 x (val73 W i) ∧ Sem73 H (clsA (W.a
     have hL0 : levF 576 W.T.wl (W.T.tab i) = 0 := by omega
     have hrule := aux73_spec hW hi
     unfold auxOK73 at hrule
-    rw [andB73] at hrule
+    rw [KC.SortTree.andB_true_iff] at hrule
     obtain ⟨-, -, h0, -⟩ := ruleOK73_spec hrule.2
     refine ⟨reg 27, ?_, Or.inr (Or.inl ⟨h0 hL0, rfl⟩)⟩
     rw [(rec73_spec hW hi).1 hL0]
@@ -307,7 +226,7 @@ theorem rec73_sem : ∀ i < nS, ∃ x, PM73 x (val73 W i) ∧ Sem73 H (clsA (W.a
     obtain ⟨xp, hxp, hsp⟩ := ih _ hp (by omega)
     have hrule := aux73_spec hW hi
     unfold auxOK73 at hrule
-    rw [andB73] at hrule
+    rw [KC.SortTree.andB_true_iff] at hrule
     exact step73 hW hH hL0 hg hact hrule.2 hxp hsp
 
 omit hH in
@@ -339,13 +258,13 @@ theorem pre73 : ∀ i ≤ nS, ∀ c < 4,
   induction i with
   | zero =>
     intro _ c hc
-    have := beq_iff.1 (allN73.1 hW.aux0 c hc)
+    have := beq_eq_true.1 (KC.FixBoundK.Pair.fbkP_allN.1 hW.aux0 c hc)
     simpa using this
   | succ i ih =>
     intro hi c hc
     have hrule := aux73_spec hW (show i < nS by omega)
     unfold auxOK73 at hrule
-    rw [andB73] at hrule
+    rw [KC.SortTree.andB_true_iff] at hrule
     rw [preOK73_spec hrule.1 hc, ih (by omega) c hc, Finset.range_add_one, Finset.filter_insert]
     by_cases h : clsA (W.aux i) = c + 2
     · simp only [h, ↓reduceIte]
@@ -355,7 +274,7 @@ theorem pre73 : ∀ i ≤ nS, ∀ c < 4,
 omit hH in
 theorem cnt73 {c : ℕ} (hc : c < 4) :
     {i | i < nS ∧ clsA (W.aux i) = c + 2}.ncard = getL 0 [7168, 2048, 28672, 759] c := by
-  have h1 := beq_iff.1 (allN73.1 hW.auxN c hc)
+  have h1 := beq_eq_true.1 (KC.FixBoundK.Pair.fbkP_allN.1 hW.auxN c hc)
   rw [pre73 hW nS le_rfl c hc] at h1
   have e : {i | i < nS ∧ clsA (W.aux i) = c + 2} =
       ↑((Finset.range nS).filter (fun j => clsA (W.aux j) = c + 2)) := by
@@ -443,16 +362,12 @@ theorem zTree2_73 : ∃ z : ℕ → NativeSporadic.Co1, (∀ i < 96, z i ∈ H �
   · rw [hl] at hl'
     exact hH.z2 _ (by interval_cases l <;> simp)
 
-omit hW hH in
-theorem finite73 : Finite NativeSporadic.Co1 :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-
 theorem card_CH_ge73 : 2752512 ≤ Nat.card ↥(H ⊓ Subgroup.centralizer {reg 27}) := by
-  have := finite73
+  have := finite_co1
   obtain ⟨x, hx, hinj⟩ := recs73 hW hH
   obtain ⟨z, hz, hzinj⟩ := zTree0_73 hW hH
   have hI : {i | i < nS ∧ clsA (W.aux i) = 0 + 2}.ncard = 7168 := cnt73 hW (by norm_num)
-  have key := card_ge_conj73 (H ⊓ Subgroup.centralizer {reg 27}) (reg (getL 0 J73 0))
+  have key := card_ge_of_conj_orbit (H ⊓ Subgroup.centralizer {reg 27}) (reg (getL 0 J73 0))
     {i | i < nS ∧ clsA (W.aux i) = 0 + 2} 384 x z
     (fun i ⟨hi, hc⟩ => by
       rcases (hx i hi).2 with ⟨h, -⟩ | ⟨h, -⟩ | ⟨k, hk, h, g, hg, e⟩ | ⟨h, -⟩
@@ -501,8 +416,8 @@ theorem cl73_eq {x : ℕ → NativeSporadic.Co1}
     (hinj : ∀ i < nS, ∀ j < nS, x i = x j → i = j) :
     x '' {i | i < nS ∧ clsA (W.aux i) ≠ 5} = Cl73 H ∧
       Nat.card ↥(H ⊓ Subgroup.centralizer {reg 27}) = 2752512 := by
-  have := finite73
-  have h := card_conj73 H (reg 27)
+  have := finite_co1
+  have h := card_inf_centralizer_mul_ncard H (reg 27)
   have h2 := card_CH_ge73 hW hH
   rw [hHc] at h
   change Nat.card ↥(H ⊓ Subgroup.centralizer {reg 27}) * (Cl73 H).ncard = 501397585920 at h
@@ -526,11 +441,11 @@ theorem t1rec73 {x : ℕ → NativeSporadic.Co1}
     (hx : ∀ i < nS, PM73 (x i) (val73 W i) ∧ Sem73 H (clsA (W.aux i)) (x i)) :
     W.t1i < nS ∧ x W.t1i = reg 86 ∧ clsA (W.aux W.t1i) = 5 := by
   have h := hW.t1
-  rw [andB73, andB73] at h
+  rw [KC.SortTree.andB_true_iff, KC.SortTree.andB_true_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
-  have hlt : W.t1i < nS := blt_iff.1 h1
-  have hv : val73 W W.t1i = W.reg 86 := beq_iff.1 h2
-  refine ⟨hlt, ?_, beq_iff.1 h3⟩
+  have hlt : W.t1i < nS := blt_eq_true.1 h1
+  have hv : val73 W W.t1i = W.reg 86 := beq_eq_true.1 h2
+  refine ⟨hlt, ?_, beq_eq_true.1 h3⟩
   have hp := (hx _ hlt).1
   rw [hv] at hp
   exact pm73_inj hp (pm73_reg hW (by norm_num))
@@ -562,7 +477,7 @@ omit hW hHc in
 theorem s73_eq {x : ℕ → NativeSporadic.Co1}
     (hx : ∀ i < nS, PM73 (x i) (val73 W i) ∧ Sem73 H (clsA (W.aux i)) (x i))
     (hinj : ∀ i < nS, ∀ j < nS, x i = x j → i = j) : x '' Set.Iio nS = S73 H := by
-  have := finite73
+  have := finite_co1
   exact eq_image_of_card73 (s73_sub hH hx) (fun i hi j hj e => hinj i hi j hj e)
     (by rw [hS, Set.ncard_Iio_nat]; rfl)
 
@@ -599,8 +514,8 @@ theorem scan73 : ∀ t ∈ S73 H, t ≠ reg 86 → ¬ Odd (orderOf (reg 86 * t))
   obtain ⟨x, hx, hinj⟩ := recs73 hW hH
   intro t ht hne hodd
   have ht1 : reg 86 * reg 86 = 1 :=
-    @sq_of_conj73 NativeSporadic.Co1 _ (reg 27) (reg 86) hH.ρ_sq hH.t₁_conj
-  have htt : t * t = 1 := @sq_of_conj73 NativeSporadic.Co1 _ (reg 27) t hH.ρ_sq ht.2
+    @mul_self_of_isConj NativeSporadic.Co1 _ (reg 27) (reg 86) hH.ρ_sq hH.t₁_conj
+  have htt : t * t = 1 := @mul_self_of_isConj NativeSporadic.Co1 _ (reg 27) t hH.ρ_sq ht.2
   obtain ⟨w, hw, e⟩ :=
     @conj_in_of_odd73 NativeSporadic.Co1 _ H (reg 86) t hH.t₁_mem ht.1 ht1 htt hodd
   have ht' := ht
@@ -641,7 +556,7 @@ theorem partner73 : ∀ t ∈ S73 H, t ≠ reg 27 → Odd (orderOf (reg 27 * t))
     ∃ k < 3, ∃ c ∈ H ⊓ Subgroup.centralizer {reg 27}, t = c * reg (getL 0 J73 k) * c⁻¹ := by
   obtain ⟨x, hx, hinj⟩ := recs73 hW hH
   intro t ht hne hodd
-  have htt : t * t = 1 := @sq_of_conj73 NativeSporadic.Co1 _ (reg 27) t hH.ρ_sq ht.2
+  have htt : t * t = 1 := @mul_self_of_isConj NativeSporadic.Co1 _ (reg 27) t hH.ρ_sq ht.2
   obtain ⟨w, hw, e⟩ :=
     @conj_in_of_odd73 NativeSporadic.Co1 _ H (reg 27) t hH.ρ_mem ht.1 hH.ρ_sq htt hodd
   have hcl : t ∈ Cl73 H := ⟨w, hw, e⟩
@@ -657,10 +572,10 @@ omit hS in
 theorem Z_le73 {k : ℕ} (hk : k < 3) :
     Nat.card ↥(H ⊓ Subgroup.centralizer {reg 27} ⊓ Subgroup.centralizer {reg (getL 0 J73 k)}) *
       getL 0 [7168, 2048, 28672, 759] k ≤ 2752512 := by
-  have := finite73
+  have := finite_co1
   obtain ⟨x, hx, hinj⟩ := recs73 hW hH
   have hC := (cl73_eq hW hH hHc hx hinj).2
-  have h := card_conj73 (H ⊓ Subgroup.centralizer {reg 27}) (reg (getL 0 J73 k))
+  have h := card_inf_centralizer_mul_ncard (H ⊓ Subgroup.centralizer {reg 27}) (reg (getL 0 J73 k))
   rw [hC] at h
   have hI := cnt73 hW (c := k) (by omega)
   have hsub : ∀ i ∈ {i | i < nS ∧ clsA (W.aux i) = k + 2}, x i ∈
@@ -691,14 +606,14 @@ theorem faith73 {r : ℕ} (hr : r < 94) {P V : List ℕ}
     (hfix : ∀ v : Vec24, co1Act (reg 27) v = v → co1Act (reg r) v = v → co1Act z v = v) :
     z = 1 := by
   unfold faithK at hf
-  rw [andB73] at hf
-  have h := allN73.1 hf.2 i (by rw [lenL73]; exact hi)
+  rw [KC.SortTree.andB_true_iff] at hf
+  have h := KC.FixBoundK.Pair.fbkP_allN.1 hf.2 i (by rw [KC.Co1Sub.lenL_eq_length]; exact hi)
   rw [orB73] at h
   rw [getL73] at h
   rcases h with h | h
-  · rw [beq_iff.1 h] at hz
+  · rw [beq_eq_true.1 h] at hz
     exact pm73_inj hz pm73_one
-  · simp only [andB73, notB73, blt_iff, beq_iff] at h
+  · simp only [KC.SortTree.andB_true_iff, KC.U45.notB45, blt_eq_true, beq_eq_true] at h
     obtain ⟨hv, h1, h2, h3⟩ := h
     set v := getL 0 V i
     have hv' : v < 2 ^ 24 := by
@@ -712,7 +627,7 @@ theorem faith73 {r : ℕ} (hr : r < 94) {P V : List ℕ}
       rw [pm73_act (pm73_reg hW hr), h2]
     have e3 := hfix _ e1 e2
     rw [pm73_act hz] at e3
-    have h4 := beq_iff.2 (toVecD_injective (CFSG.KC.F2W.vmF_lt 24 _ v) hv' e3)
+    have h4 := beq_eq_true.2 (toVecD_injective (CFSG.KC.F2W.vmF_lt 24 _ v) hv' e3)
     rw [h3] at h4
     exact Bool.false_ne_true h4
 

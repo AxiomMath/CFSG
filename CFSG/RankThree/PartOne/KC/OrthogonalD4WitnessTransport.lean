@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,7 +30,7 @@ theorem center_projOrthDerived_eq_bot (hnd : (polarBilin Q).Nondegenerate)
 theorem conj_injective_projOrthDerived (hnd : (polarBilin Q).Nondegenerate)
     (hT : ∃ S : Submodule K (Fin d → K), finrank K S = 3 ∧ ∀ v ∈ S, Q v = 0) :
     Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-  conj_injective_of_trivial_center (center_projOrthDerived_eq_bot Q hnd hT)
+  conj_injective_of_center_bot (center_projOrthDerived_eq_bot Q hnd hT)
 
 theorem conj_injective_matrixProjectiveDerived (hd : 0 < d) (hnd : (polarBilin Q).Nondegenerate)
     (hT : ∃ S : Submodule K (Fin d → K), finrank K S = 3 ∧ ∀ v ∈ S, Q v = 0) :

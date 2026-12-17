@@ -17,6 +17,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -68,16 +69,6 @@ theorem isPiSubgroup_of_plane {π : Set ℕ} {p : ℕ} (hp : p.Prime) (hpπ : p 
   rw [hA.natCard', Nat.primeFactors_pow _ two_ne_zero, hp.primeFactors,
     Finset.mem_singleton] at hr
   exact hr ▸ hpπ
-
-theorem exists_isPlaneAt_le_of_elementaryAbelianPRank_eq_two [Finite G] {q : ℕ} (hq : q.Prime)
-    {K : Subgroup G} (h : elementaryAbelianPRank q ↥K = 2) :
-    ∃ B : Subgroup G, B ≤ K ∧ Prep08.IsPlaneAt q B := by
-  have h2 : (2 : ℕ) ∈ elementaryAbelianRanks q ↥K :=
-    h ▸ elementaryAbelianPRank_mem_elementaryAbelianRanks hq.one_lt
-  obtain ⟨H, hcomm, hexp, hcard⟩ := (mem_elementaryAbelianRanks_iff_exists_subgroup hq).1 h2
-  refine ⟨H.map K.subtype, Subgroup.map_subtype_le _,
-    IsElementaryAbelian.map_subtype (isElementaryAbelian_iff.2 ⟨hcomm, hexp⟩), ?_⟩
-  rw [Subgroup.card_subtype, hcard]
 
 theorem factorization_eq_of_isHallPiSubgroup [Finite G] {q : ℕ} (hq : q.Prime) {π : Set ℕ}
     (hqπ : q ∈ π) {E K : Subgroup G} (hle : K ≤ E)
@@ -141,7 +132,7 @@ theorem FNI_plane_normalizer_rank_two_primes_in_sigma
     rw [elementaryAbelianPRank_eq_of_le_of_factorization_eq hqp hsplit.le_E₂
       (factorization_eq_of_isHallPiSubgroup hqp hq hsplit.le_E₂ hsplit.isHall_E₂),
       (hranks q hqE).1, hqrank]
-  obtain ⟨B, hBE₂, hBplane⟩ := exists_isPlaneAt_le_of_elementaryAbelianPRank_eq_two hqp hrankE₂
+  obtain ⟨B, hBE₂, hBplane⟩ := exists_isPlaneAt_of_elementaryAbelianPRank_eq_two hqp hrankE₂
   have hAcB : A ≤ centralizer (B : Set G) := fun x hx =>
     mem_centralizer_iff.2 fun y hy =>
       congrArg Subtype.val (hE₂ab.is_comm.comm (⟨y, hBE₂ hy⟩ : ↥E₂) ⟨x, hAE₂ hx⟩)

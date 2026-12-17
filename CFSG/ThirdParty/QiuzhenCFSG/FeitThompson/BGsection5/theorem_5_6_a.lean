@@ -227,10 +227,10 @@ public theorem CFSG.theorem_5_6_a_high_rank_largest_prime
   let A : Subgroup (MulAut S) :=
     (Subgroup.normalizerMonoidHom (H := (S : Subgroup G))).range
   have hnormalizer_odd : Odd (Nat.card (Subgroup.normalizer (S : Set G))) := by
-    exact odd_of_card_dvd hodd
+    exact Odd.of_dvd_nat hodd
       (Subgroup.card_subgroup_dvd_card (Subgroup.normalizer (S : Set G)))
   have hAodd : Odd (Nat.card A) := by
-    exact odd_of_card_dvd hnormalizer_odd
+    exact Odd.of_dvd_nat hnormalizer_odd
       (Subgroup.card_range_dvd (Subgroup.normalizerMonoidHom (H := (S : Subgroup G))))
   have : Group.IsSolvable A := by
     let φ := Subgroup.normalizerMonoidHom (H := (S : Subgroup G))

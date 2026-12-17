@@ -16,12 +16,6 @@ variable {n w : ℕ}
 
 abbrev RP (n w P : ℕ) (g : Equiv.Perm (Fin n)) : Prop := CFSG.KS.Raw.Orb.PRep n w P g
 
-theorem sB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem sN (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all
 
@@ -163,7 +157,7 @@ theorem wordTc_sound : ∀ wd : List ℤ,
     refine ⟨g * h, h1.mul h3, ?_⟩
     change RP n w (strictN (wordTc n w idn G GI wd)
       (fun q => pcomp n w (mask w) (letG idn G GI z) q)) (g * h)
-    rw [sN]
+    rw [CFSG.KS.PF.strictN_eqP]
     exact rp_pcomp hn h2 h4
 
 end Gens
@@ -239,7 +233,7 @@ theorem runTc_sound (hn : n < 2 ^ 32) (hw : n < 2 ^ w) {idn : ℕ} (hid : RP n w
     change strictB (pcomp n w (mask w) (letTc n w idn Ps.reverse Ps.length pq.1)
       (letTc n w idn Ps.reverse Ps.length pq.2))
       (fun x => runTc n w idn prog k (x :: Ps.reverse) (Nat.succ Ps.length)) = true at hk
-    rw [sB] at hk
+    rw [CFSG.KS.PF.strictB_eqP] at hk
     obtain ⟨g, h1, h2⟩ := letTc_sound hw h hid pq.1
     obtain ⟨g', h3, h4⟩ := letTc_sound hw h hid pq.2
     have hr := rel_append h (h1.mul h3) (rp_pcomp hn h2 h4)
@@ -267,11 +261,11 @@ theorem initTc_sound (hn : n < 2 ^ 32) (hw : n < 2 ^ w) {idn : ℕ} (hid : RP n 
   | wd :: ws, regs, Ps, h, hk => by
     change strictB (conjTc n w T (wordTc n w idn G GI wd))
       (fun x => initTc n w idn G GI T ws k (x :: Ps.reverse) (Nat.succ Ps.length)) = true at hk
-    rw [sB] at hk
+    rw [CFSG.KS.PF.strictB_eqP] at hk
     obtain ⟨g, h1, h2⟩ := wordTc_sound hn hid hl hz wd
     have hc : RP n w (conjTc n w T (wordTc n w idn G GI wd)) (g * τ * g⁻¹) := by
       unfold conjTc
-      rw [sN]
+      rw [CFSG.KS.PF.strictN_eqP]
       exact rp_pcomp hn (rp_pcomp hn h2 hT) (rp_pinvS hw h2)
     have hr := rel_append h ((h1.mul ht).mul h1.inv) hc
     have e1 : conjTc n w T (wordTc n w idn G GI wd) :: Ps.reverse =
@@ -345,3 +339,28 @@ theorem tcK_sound {G GI : List ℕ} {T TI : ℕ} {ws : List (List ℤ)} {prog : 
 end CFSG.KC.LQT.TCK
 
 end
+
+namespace CFSG.KC.LQT.TCP
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KC.LQT.TCK
+variable {n : ℕ} {w : ℕ}
+
+public theorem rp_unique {P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : RP n w P g) (hh : RP n w P h) :
+    g = h :=
+  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
+
+end CFSG.KC.LQT.TCP
+
+namespace CFSG.KC.LQT.SP
+open CFSG.KC.LQT.TC
+
+public theorem lenTc_eq (L : List ℕ) : lenTc L = L.length := by
+  induction L with
+  | nil => rfl
+  | cons x L ih =>
+    change Nat.succ (lenTc L) = _
+    rw [ih]
+    rfl
+
+end CFSG.KC.LQT.SP

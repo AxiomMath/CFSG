@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L76CH
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +27,7 @@ theorem sec76_exists_s [Finite G] (h36 : Asc82Lemma36) (h74 : Asc82Lemma74) (hP 
     ((h74 G t L S z hctx).resolve_left hnc) (g₀⁻¹ * t * g₀)
       (isConj_iff_inv_mul.mpr ⟨g₀, rfl⟩) hC₀ hne₀
   have hs₀2 : orderOf (g₀⁻¹ * t * g₀) = 2 := by
-    rw [orderOf_conj_inv, hctx.involution]
+    rw [orderOf_kconj, hctx.involution]
   have hs₀N : g₀⁻¹ * t * g₀ ∈ normalizer (L : Set G) :=
     hctx.cent_le_normalizer h36 _ hC₀
   obtain ⟨l, hlL, B, hB, hcent⟩ :=
@@ -38,7 +41,7 @@ theorem sec76_exists_s [Finite G] (h36 : Asc82Lemma36) (h74 : Asc82Lemma74) (hP 
       ((centralizer ({t} : Set G)).mul_mem
         ((centralizer ({t} : Set G)).inv_mem hlC) hC₀) hlC
   have hs₁2 : orderOf s₁ = 2 := by
-    rw [hs₁def, orderOf_conj_inv, hs₀2]
+    rw [hs₁def, orderOf_kconj, hs₀2]
   have hs₁ne : s₁ ≠ t := by
     intro h
     apply hne₀

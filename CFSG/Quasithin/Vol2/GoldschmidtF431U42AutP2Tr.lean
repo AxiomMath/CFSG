@@ -55,7 +55,7 @@ theorem isSylowTwoOf_imgG_That [Finite G]
   refine isSylowTwoOf_of_card_eq (iso.imgG_le That) ?_ ?_
   · exact IsPGroup.of_card (n := 7) (by rw [iso.card_imgG That_le_Bh, card_That]; norm_num)
   · have h384 : twoPart (M₁ ⊓ M₂) = 128 := by
-      rw [twoPart_eq_of_card_eq (k := 7) (m := 3) (by norm_num)
+      rw [Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 3) (by norm_num)
         (by rw [iso.card_B]; norm_num)]
       norm_num
     rw [iso.card_imgG That_le_Bh, card_That, h384]

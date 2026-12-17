@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CyclicFinish
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.FamilyPosition
+import CFSG.Shared.Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 
@@ -44,38 +45,6 @@ theorem ratOrbit_subset_kernelRoots {M : Type*} [CommGroup M]
   rintro _ ⟨k, δ, ⟨hδ, -⟩, rfl⟩
   exact ratOrbit_iterate_mem_kernelRoots hker k hδ
 
-theorem ratOrbit_eqvGen_map {X : Type*} {r : X → X → Prop} (f : X → X)
-    (hf : ∀ x y, r x y → r (f x) (f y)) {x y : X} (h : Relation.EqvGen r x y) :
-    Relation.EqvGen r (f x) (f y) := by
-  induction h with
-  | rel x y h => exact .rel _ _ (hf x y h)
-  | refl x => exact .refl _
-  | symm x y _ ih => exact .symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
-
-theorem ratOrbit_eqvGen_equiv_iff {X : Type*} {r : X → X → Prop} (e : X ≃ X)
-    (hr : ∀ x y, r (e x) (e y) ↔ r x y) (x y : X) :
-    Relation.EqvGen r (e x) (e y) ↔ Relation.EqvGen r x y := by
-  refine ⟨fun h => ?_, ratOrbit_eqvGen_map e fun x y h => (hr x y).2 h⟩
-  have := ratOrbit_eqvGen_map e.symm
-    (fun a b h => (hr (e.symm a) (e.symm b)).1 (by simpa using h)) h
-  simpa using this
-
-theorem ratOrbit_iform_iterate {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    (hform : ∀ γ δ, iform (ρ γ) (ρ δ) = iform γ δ) (k : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform ((ρ : (Fin τ.rank → ℤ) → _)^[k] x) ((ρ : (Fin τ.rank → ℤ) → _)^[k] y) =
-      iform x y := by
-  induction k generalizing x y with
-  | zero => rfl
-  | succ k ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, hform]
-
-theorem ratOrbit_kernelComponent_eq_iff {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (x y : kernelRoots χ) :
-    (⟦x⟧ : KernelComponent χ) = ⟦y⟧ ↔ Relation.EqvGen
-      (fun α β : kernelRoots χ =>
-        (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0) x y :=
-  Quotient.eq (r := kernelRootSetoid χ)
-
 theorem ratOrbit_closed {M : Type*} [CommGroup M]
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ)
@@ -108,7 +77,7 @@ theorem ratOrbit_closed {M : Type*} [CommGroup M]
         (x : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (y : Fin τ.rank → ℤ)) ≠ 0 := by
     intro k x y
     rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, he_iter, he_iter,
-      ratOrbit_iform_iterate hform]
+      OrbitSelection.orbit_iform_iterate hform]
   obtain ⟨k, δ, ⟨hδ, hδi⟩, rfl⟩ := hγ
   set y : kernelRoots χ := (e ^ k)⁻¹ ⟨β, hβ⟩ with hy
   have hey : (e ^ k) y = ⟨β, hβ⟩ := by simp [hy]
@@ -116,10 +85,10 @@ theorem ratOrbit_closed {M : Type*} [CommGroup M]
       ⟨(ρ : (Fin τ.rank → ℤ) → _)^[k] δ, ratOrbit_iterate_mem_kernelRoots hker k hδ⟩ :=
     Subtype.ext (he_iter k ⟨δ, hδ⟩)
   have hyx : (⟦y⟧ : KernelComponent χ) = ⟦⟨δ, hδ⟩⟧ := by
-    rw [ratOrbit_kernelComponent_eq_iff]
-    refine (ratOrbit_eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
+    rw [LieCore.ggLieCentOrbit_kernelComponent_eq_iff]
+    refine (CFSG.HardMathSupport.Timmesfeld.LangTorus.eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
     rw [hey, hex]
-    exact (ratOrbit_kernelComponent_eq_iff _ _).1 h
+    exact (LieCore.ggLieCentOrbit_kernelComponent_eq_iff _ _).1 h
   refine ⟨k, y, ⟨y.2, hyx.trans hδi⟩, ?_⟩
   have := congrArg Subtype.val hey
   rw [he_iter] at this
@@ -253,11 +222,6 @@ theorem f4_ratOrbit_commute_rootSpan
     (fun _ _ hij => CyclicFinish.f4_componentRootSpan_commute _ _ hij)
     hker hform hij
 
-theorem jointChar_apply (a₁ a₂ : Fin τ.rank → Lˣ)
-    (v : Multiplicative (Fin τ.rank → ℤ)) :
-    jointChar a₁ a₂ v =
-      (rootChar a₁ (Multiplicative.toAdd v), rootChar a₂ (Multiplicative.toAdd v)) := rfl
-
 section PerfectJoint
 
 variable {K : Type} [Field K] {ι : Type}
@@ -280,7 +244,7 @@ theorem f4_isSolvable_monomialSubgroup :
       ↥((torusGroup Tag.F4 K).subgroupOf (monomialSubgroup Tag.F4 K)) :=
     Group.isSolvable_of_comm fun x y =>
       Subtype.ext (Subtype.ext
-        (CFSG.StandardType.LayerExc.commute_of_mem_torusGroup x.2 y.2))
+        (RankThree.Chevalley.commute_of_mem_torusGroup x.2 y.2))
   have hW : Group.IsSolvable (WeylGroup Tag.F4) :=
     CFSG.StandardType.LayerExc.isSolvable_weylGroup_F4
   obtain ⟨-, ⟨ρ, -, -, -, hker⟩, -⟩ :=

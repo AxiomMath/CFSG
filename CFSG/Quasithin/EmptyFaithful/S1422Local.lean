@@ -4,6 +4,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
 
 variable {G : Type*} [Group G]
-
-theorem odd_eq_of_two_pow_mul_eq {b c i r : ℕ} (hi : Odd i) (hr : Odd r)
-    (h : 2 ^ b * i = 2 ^ c * r) : i = r := by
-  wlog hbc : b ≤ c generalizing b c i r
-  · exact (this hr hi h.symm (by omega)).symm
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hbc
-  rw [pow_add, mul_assoc] at h
-  have h2 : i = 2 ^ d * r := Nat.eq_of_mul_eq_mul_left (by positivity) h
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simpa using h2
-  · exfalso
-    have : Even i := by
-      rw [h2]
-      exact (Nat.even_pow.mpr ⟨even_two, hd.ne'⟩).mul_right r
-    exact (Nat.not_even_iff_odd.mpr hi) this
 
 variable [Finite G]
 
@@ -43,7 +29,7 @@ theorem index_sylow_eq_of_card_quot {H T : Subgroup G} (hT : IsSylowTwoOf T H) {
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.1).toEquiv
   have hodd : Odd (T.subgroupOf H).index := Nat.not_even_iff_odd.mp (by
     rw [even_iff_two_dvd]; exact hT.2.2)
-  refine odd_eq_of_two_pow_mul_eq (b := b) (c := k + a) hodd hr ?_
+  refine eq_of_two_pow_mul (a := b) (b := k + a) hodd hr ?_
   calc 2 ^ b * (T.subgroupOf H).index = Nat.card T * (T.subgroupOf H).index := by rw [hb]
     _ = Nat.card H := by rw [← h3, h2]
     _ = 2 ^ (k + a) * r := by rw [h1, hcard, ha]; ring

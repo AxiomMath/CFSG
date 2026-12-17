@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HMathieuCoord
 public import CFSG.Monster.B.TwoA.Base.PairStab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem cocode23_std
     (h : MathieuCocode23 L ⊤ ⊥) :
     ∃ e : V ≃* W11, L.map (congrHom e) = (rho11 mog23 inf_le_left).range := by
   obtain ⟨x, hx⟩ := h
-  obtain ⟨τ, hτ, hτ0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x (x + 1) (by
+  obtain ⟨τ, hτ, hτ0, -⟩ := Monster.Schur.autPerm_maps_two' x (x + 1) (by
     intro h
     have := congrArg Fin.val h
     simp [Fin.val_add] at this
@@ -166,10 +167,6 @@ theorem sum_lift10 (s : Fin 10 → ZMod 2) : ∑ k, lift10 s k = 0 := by
 theorem sum_pairVec (x y : Fin 24) : ∑ k, Multiplicative.toAdd (pairVec x y) k = 0 :=
   pairVec_mem_coreMod x y
 
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2_eq_of_add : ∀ {a b : ZMod 2}, a + b = 0 → a = b := by decide
-
 theorem cc10_eq_zero_iff {x : Fin 24 → ZMod 2} (hx : ∑ k, x k = 0) :
     cc10 x = 0 ↔ x ∈ C ∨ x + Multiplicative.toAdd (pairVec 0 1) ∈ C := by
   have hp : ∑ k, (x + Multiplicative.toAdd (pairVec 0 1)) k = 0 := by
@@ -182,7 +179,7 @@ theorem cc10_eq_zero_iff {x : Fin 24 → ZMod 2} (hx : ∑ k, x k = 0) :
       intro j
       have := congrFun h j
       rw [cc10_apply, Pi.zero_apply] at this
-      exact zmod2_eq_of_add this
+      exact CFSG.zmod2_eq_of_add_eq_zero this
     rcases zmod2_cases (ccE x 0) with h0 | h0
     · left
       funext i
@@ -221,7 +218,7 @@ theorem cc10_eq_zero_iff {x : Fin 24 → ZMod 2} (hx : ∑ k, x k = 0) :
   ker_iff m hm := by
     change Multiplicative.ofAdd (cc10 (Multiplicative.toAdd m)) = 1 ↔ _
     refine Iff.trans ?_ (mem_sup_zpowers_iff' (pairVec_sq 0 1) m).symm
-    rw [mem_golayC_iff, mem_golayC_iff, toAdd_mul, ← cc10_eq_zero_iff hm]
+    rw [H158N.mem_golay_iff', H158N.mem_golay_iff', toAdd_mul, ← cc10_eq_zero_iff hm]
     exact ⟨fun h => congrArg Multiplicative.toAdd h, fun h => congrArg Multiplicative.ofAdd h⟩
 
 @[expose] def stabPair01 : Subgroup (Equiv.Perm (Fin 24)) where
@@ -270,7 +267,7 @@ theorem cocode22_std
     (h : MathieuCocode22 L ⊤ ⊥) :
     ∃ e : V ≃* W10, L.map (congrHom e) = (rho10 mog22 mog22_le_mog22plus).range := by
   obtain ⟨x, y, hxy, hr⟩ := h
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   obtain ⟨hn, hC⟩ := preserves_iff_of_mem hτ
   have hτ0' : τ⁻¹ x = 0 := by rw [← hτ0]; simp
   have hτ1' : τ⁻¹ y = 1 := by rw [← hτ1]; simp
@@ -312,3 +309,29 @@ theorem cocode22_std
       simpa [hτ1] using this
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
+open CFSG.Quasithin.H.Mathieu
+
+public theorem W11_mul_self (w : W11) : w * w = 1 := by
+  apply Multiplicative.toAdd.injective
+  funext i
+  simp [CharTwo.add_self_eq_zero]
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
+
+namespace CFSG.Quasithin.H13.AS91
+open scoped Pointwise
+open scoped commutatorElement
+open CFSG.Quasithin.H.Mathieu
+
+public theorem W11_inv_eq_self (x : W11) : x⁻¹ = x := by
+  apply inv_eq_of_mul_eq_one_right
+  apply Multiplicative.toAdd.injective
+  funext i
+  simp only [toAdd_mul, toAdd_one, Pi.add_apply, Pi.zero_apply]
+  exact CharTwo.add_self_eq_zero _
+
+end CFSG.Quasithin.H13.AS91

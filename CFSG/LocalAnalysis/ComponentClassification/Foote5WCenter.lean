@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassSurvive
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolForward
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem center_eq_bot_of_mirrorGood {J K : Subgroup G} (hML : GSMirrorMaximal J)
   by_contra hZK
   set R := twoLayerIn (K ⊓ centralizer ({w} : Set G)) with hR
   obtain ⟨-, hRr, -, ⟨eR⟩⟩ := cover_facts hKq inf_le_left
-    (inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_orderOf hw) (zpowers_le.mpr hwK))
+    (inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_two hw) (zpowers_le.mpr hwK))
   rw [centralizer_zpowers'] at hRr eR
   have hRq : IsQuasisimple (↥R ⧸ pPrimeCore 2 ↥R) := by
     rw [hR, hRr]
@@ -96,7 +98,7 @@ theorem center_eq_bot_of_mirrorGood {J K : Subgroup G} (hML : GSMirrorMaximal J)
     rwa [MulEquiv.apply_symm_apply, map_one] at h2
   obtain ⟨u, huR, hu, huC⟩ := exists_involution_mem_coreActionKernel_of_center_ne_bot hZR
   obtain ⟨hJc, -, -, ⟨eJ⟩⟩ := cover_facts hRq inf_le_left
-    (inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_orderOf hu) (zpowers_le.mpr huC))
+    (inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_two hu) (zpowers_le.mpr huC))
   rw [centralizer_zpowers'] at hJc eJ
   set J₀ := oddResidualIn (R ⊓ centralizer ({u} : Set G)) with hJ₀
   have hJ₀R : J₀ ≤ R := hJc.1.trans inf_le_left
@@ -111,7 +113,7 @@ theorem center_eq_bot_of_mirrorGood {J K : Subgroup G} (hML : GSMirrorMaximal J)
     rw [hJ₀]
     exact le_antisymm ((closure_le _).mpr fun _ hx => hx.1)
       ((closure_le _).mpr fun _ hx => subset_closure ⟨subset_closure hx, hx.2⟩)
-  have hJ₀perf : ⁅J₀, J₀⁆ = J₀ := UnbalancedCorr.commutator_eq_of_isPComponent hJc.1 hJc.2
+  have hJ₀perf : ⁅J₀, J₀⁆ = J₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJc.1 hJc.2
   have hJ₀q : IsQuasisimple (↥J₀ ⧸ pPrimeCore 2 ↥J₀) :=
     LocalCores.isQuasisimple_of_mulEquiv eJ.symm hRq
   have hJ₀card : Nat.card (↥J₀ ⧸ Open.fusionZStar ↥J₀) = Nat.card (↥K ⧸ Open.fusionZStar ↥K) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S8FusB
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,7 +69,7 @@ theorem false_of_fusion_beta {τ : S.O}
       have h4 := neg_mem h2
       rw [neg_neg] at h4
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h4
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc
         have := eq_neg_of_add_eq_zero_left (show (a' : S.Qt ≃ₗ[ZMod 2] S.Qt) α - α +
           ((a' : S.Qt ≃ₗ[ZMod 2] S.Qt) β - β) = 0 by rw [e]; abel)
@@ -85,14 +86,14 @@ theorem false_of_fusion_beta {τ : S.O}
       intro y hy
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp
         (Lbar_apply_sub_mem_span' (H.mul h).conj_mem hβ.1 hy.1)
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc
         exact (sub_eq_zero.mp hc.symm)
       · exfalso
         rw [one_smul] at hc
         have hD : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (α + β) - (α + β) ∈ Vt S g t ⊓ V1 :=
           ⟨hN y hy.2 _ (hV1W hw),
-            sub_mem (apply_mem_commSpace_of_commute (hcN y hy.2) hw) hw⟩
+            sub_mem (S7.apply_mem_commSpace_of_comm (hcN y hy.2) hw) hw⟩
         have e : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (α + β) - (α + β) =
             S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
           rw [map_add, (mem_Nbar.mp hy.2).2 α hαV, hc]; abel

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8A5LB
 public import CFSG.LargeExtraspecial.S8A5E
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_le_two_mul_card_centralizer [Finite Γ] {u : Γ} (huN : u ∈ N) :
           _ = (b * u * (b : Γ)⁻¹ * u⁻¹) * a * u * (a : Γ)⁻¹ * u⁻¹ := by rw [e1]
           _ = (b * u * (b : Γ)⁻¹ * u⁻¹) * (a * u * (a : Γ)⁻¹ * u⁻¹) := by group
           _ = (a * u * (a : Γ)⁻¹ * u⁻¹) * (b * u * (b : Γ)⁻¹ * u⁻¹) :=
-            PairData.comm_zpowers hb ha }
+            comm_of_zpowers hb ha }
   have hφ : ∀ a : A, φ a = (a : Γ) * u * (a : Γ)⁻¹ * u⁻¹ := fun a => rfl
   have hrange : φ.range ≤ zpowers t := by
     rintro _ ⟨a, rfl⟩
@@ -86,8 +87,8 @@ theorem F₁_inf_N [Finite Γ] : conjSubgroup x A ⊓ normalizer (A : Set Γ) �
     omega
   have hwσ : w * (x * t * x⁻¹) ≠ x * t * x⁻¹ * w := fun h => hwF ⟨hwA, (P.hF w hwA).mpr h⟩
   have hwu' : w * u = u * w := mem_centralizer_singleton_iff.mp hwu
-  have hσE : x * t * x⁻¹ ∈ Epair A x := mem_sup_right P.σ_mem_F₁
-  have hwE := P.sup_le_normalizer_E (mem_sup_left hwA)
+  have hσE : x * t * x⁻¹ ∈ Epair A x := Subgroup.mem_sup_right P.σ_mem_F₁
+  have hwE := P.sup_le_normalizer_E (Subgroup.mem_sup_left hwA)
   have h2 : w * (x * t * x⁻¹) * w⁻¹ ∈ Epair A x := (mem_normalizer_iff.mp hwE _).mp hσE
   have hcomm := P.comm_E h2 hσE
   have hne : w * (x * t * x⁻¹) * w⁻¹ ≠ x * t * x⁻¹ := by

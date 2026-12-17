@@ -99,7 +99,7 @@ theorem exists_rational_levi_conj (hK : Odd (Nat.card K)) {J : Set (Fin (Tag.ran
   set D := baseChangeGL ι (rootDiagUnit .E7 a') with hD
   have hDd : ∀ b : Fin (Tag.rank .E7) → kˣ,
       D * rootDiagUnit .E7 b = rootDiagUnit .E7 b * D := fun b => by
-    rw [hD, baseChangeGL_rootDiagUnit]
+    rw [hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact hdiag _ _
   refine ⟨δ, hδ, u₀, hu₀, ?_, ?_⟩
   · apply baseChangeGL_injective ι
@@ -114,7 +114,7 @@ theorem exists_rational_levi_conj (hK : Odd (Nat.card K)) {J : Set (Fin (Tag.ran
       _ = _ := by group
   · intro b hb
     apply baseChangeGL_injective ι
-    rw [map_mul, map_mul, baseChangeGL_rootDiagUnit]
+    rw [map_mul, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     have hc' := rootDiagUnit_comm_levi_of_one (J := J)
       (b := fun i => Units.map (ι : K →+* k).toMonoidHom (b i))
       (fun j hj => by simp [hb j hj]) hhL

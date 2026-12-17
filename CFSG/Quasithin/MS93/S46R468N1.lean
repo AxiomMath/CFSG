@@ -22,9 +22,9 @@ variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmal
 theorem le_normalizer_pencil {x : Vtx X} {P K : Subgroup X.Universal} (hK : K ≤ stab X x)
     (hKP : K ≤ Subgroup.normalizer (P : Set X.Universal)) :
     K ≤ Subgroup.normalizer (pencil X x P : Set X.Universal) :=
-  le_normalizer_of_map_conj_le fun k hk => by
+  AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => by
     rw [← pencil_smul, MulAction.mem_stabilizer_iff.mp (hK hk),
-      map_conj_eq_of_mem_normalizer (hKP hk)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKP hk)]
 
 end General
 
@@ -62,7 +62,7 @@ theorem ptL_le_normalizer (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     · intro hv
       exact ⟨v, hv, by rw [Matrix.mulVecLin_apply, mulVec_eq_self_of_mem_pt0 hgE hv]⟩
   intro g hg
-  exact mem_normalizer_of_map_conj_le (key g hg).le (key g⁻¹ (Subgroup.inv_mem _ hg)).le
+  exact Ch1Sec3.mem_normalizer_of_map_conj_le (key g hg).le (key g⁻¹ (Subgroup.inv_mem _ hg)).le
 
 theorem commutator_pencil_pencil_le (h464 : I464) (h465 : I465) (h466a : I466a)
     (c : Hyp46 M T L φ) {x β : Vtx (puAmalgam c.pu.le)} (hx : IsMVtx (puAmalgam c.pu.le) x)
@@ -88,7 +88,7 @@ theorem commutator_pencil_pencil_le (h464 : I464) (h465 : I465) (h466a : I466a)
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
       exact (Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ c.pu.hyp20 hx (hPZ ha)) v
-        (vv_le_qv c.pu hb hx (I466b.vv_le_vv_of_adj c.pu hx hm.1 hv))).symm)
+        (vv_le_qv c.pu hb hx (I467.vv_adj_le_vv c.pu hx hm.1 hv))).symm)
   rw [← hpen] at h
   exact h
 

@@ -38,7 +38,7 @@ theorem F_w_eq_e6W0 (hlong : ExcIsLongest .E6 F.w) :
     rw [h, height_neg]
     change -height (permLattice TwistTag.E6.perm α) < 0
     have hh : height (permLattice TwistTag.E6.perm α) = height α :=
-      CFSG.HardMathSupport.Malle.E27Lie.ExcCross.height_permLattice6 α
+      SeitzReduction.twKill_height_perm α
     linarith
   exact hgg.trans (ReversesSigns.eq (ggKGEp_w0_reversesSigns_E6) hrev)
 

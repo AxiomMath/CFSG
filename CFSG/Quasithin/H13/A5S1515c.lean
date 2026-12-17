@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S1515b
 public import CFSG.Quasithin.H13.A5Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -196,7 +197,7 @@ theorem I_normal : H ≤ Subgroup.normalizer ((V ⊔ conjSub P.g⁻¹ V : Subgro
       have e : (x : G) * (w * (P.g⁻¹ * P.v * P.g)⁻¹) * (x : G)⁻¹ *
           ((x : G) * (P.g⁻¹ * P.v * P.g) * (x : G)⁻¹) = (x : G) * w * (x : G)⁻¹ := by group
       rwa [e] at this
-  refine le_normalizer_of_conj_mem fun x hx y hy => ?_
+  refine le_normalizer_of_forall_conj fun x hx y hy => ?_
   have hmap : (V ⊔ conjSub P.g⁻¹ V).map (MulAut.conj x).toMonoidHom ≤ V ⊔ conjSub P.g⁻¹ V := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
@@ -235,7 +236,7 @@ theorem centralizer_le_Φ {b : MulAut (Multiplicative V4)} (hb : b ∈ Oq)
 
 theorem H_eq_gen : H = S.L1 ⊔ (V ⊔ conjSub P.g⁻¹ V) ⊔ T := by
   apply le_antisymm
-  · refine le_sup_of_sq_mem (B2F.le_normalizer_sup P.hn P.I_normal)
+  · refine le_sup_of_sq_mem (A1a.le_normalizer_sup P.hn P.I_normal)
       (fun x hx => ?_) P.hF.sylow_H
     have hsq := sq_comm_of_normalizes P.ch_props.2.2 (P.Φ_normalizes ⟨x, hx⟩)
     rw [← map_mul] at hsq
@@ -386,7 +387,7 @@ theorem nonempty_pf1515 (h1323 : Input1323Two) (h1326 : Input1326Two) (h1336 : I
   obtain ⟨-, -, -, -, -, hUQ8⟩ := S.G248_data h1323 hG248 hH hn hna hl hlN
   obtain ⟨C⟩ := nonempty_q8Coords hUQ8
   obtain ⟨c, hcL, hc⟩ := S.exists_L1_of_three c3p_props.1 c3p_props.2.1 c3p_props.2.2
-  obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.1 (S.not_V_le_QH h1323 hH hna)
+  obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.1 (S.not_V_le_QH h1323 hH hna)
   have hzU : S.z ∈ conjClosure S.V3 H := le_conjClosure _ _ S.z_mem_V3
   have hUH : conjClosure S.V3 H ≤ H :=
     (S.hypF91 h1323 hH).conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 H)

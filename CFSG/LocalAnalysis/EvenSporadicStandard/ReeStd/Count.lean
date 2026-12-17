@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.ConjN
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.SylowLe
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Count
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.EvenSporadicStandard.ReeStd
 open Subgroup CFSG.EvenSporadicStandard
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_sup_right_of_le_normalizer {H K : Subgroup G}
-    (hH : H ≤ normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hH).toEquiv.symm
 
 namespace LocalSetting
 

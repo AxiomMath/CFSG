@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S12.InputsSec15
 import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 import CFSG.LocalAnalysis.ComponentClassification.Sol78NoStrongEmb
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -15,23 +17,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.RankThree.PartOne.StrongP
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-private theorem eqvGen_of_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop} (f : α → β)
-    (h : ∀ a b, r a b → s (f a) (f b)) {a b : α} (hab : Relation.EqvGen r a b) :
-    Relation.EqvGen s (f a) (f b) := by
-  induction hab with
-  | rel x y hxy => exact .rel _ _ (h x y hxy)
-  | refl x => exact .refl _
-  | symm x y _ ih => exact .symm _ _ ih
-  | trans x y z _ _ ih₁ ih₂ => exact .trans _ _ _ ih₁ ih₂
-
-private theorem map_subtype_subgroupOf {K : Subgroup G} (A : Subgroup K) :
-    (A.map K.subtype).subgroupOf K = A :=
-  comap_map_eq_self_of_injective K.subtype_injective A
-
-private theorem subgroupOf_map_subtype_of_le {K X : Subgroup G} (h : X ≤ K) :
-    (X.subgroupOf K).map K.subtype = X := by
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr h]
 
 private theorem conjSub_eq_self {Y : Subgroup G} {g : G} (hg : g ∈ Y) : conjSub g Y = Y := by
   ext x
@@ -93,7 +78,7 @@ theorem isPIsolatedOver_subgroupOf_iff {H K K' : Subgroup G} (hH : H ≤ K') (hK
   have hlt : ∀ A B : Subgroup K', H.subgroupOf K' < A ⊓ B ↔
       H < A.map K'.subtype ⊓ B.map K'.subtype := by
     intro A B
-    rw [← map_lt_map_iff_of_injective hinj, subgroupOf_map_subtype_of_le hH,
+    rw [← map_lt_map_iff_of_injective hinj, map_subgroupOf_eq hH,
       map_inf_eq _ _ _ hinj]
   constructor
   · rintro ⟨S, T, hS, hT, hST⟩
@@ -102,23 +87,23 @@ theorem isPIsolatedOver_subgroupOf_iff {H K K' : Subgroup G} (hH : H ≤ K') (hK
     have h : Relation.EqvGen (fun A B : Subgroup K' => IsSylowOf p A (K.subgroupOf K') ∧
         IsSylowOf p B (K.subgroupOf K') ∧ H.subgroupOf K' < A ⊓ B)
         ((S.map K'.subtype).subgroupOf K') ((T.map K'.subtype).subgroupOf K') :=
-      eqvGen_of_map (fun X : Subgroup G => X.subgroupOf K') (fun X Y hXY => by
+      eqvGen_map' (fun X : Subgroup G => X.subgroupOf K') (fun X Y hXY => by
         obtain ⟨hX, hY, hXY⟩ := hXY
-        have hX' := subgroupOf_map_subtype_of_le (hX.le.trans hK)
-        have hY' := subgroupOf_map_subtype_of_le (hY.le.trans hK)
+        have hX' := map_subgroupOf_eq (hX.le.trans hK)
+        have hY' := map_subgroupOf_eq (hY.le.trans hK)
         refine ⟨(isSylowOf_subgroupOf_iff hK).mpr (hX'.symm ▸ hX),
           (isSylowOf_subgroupOf_iff hK).mpr (hY'.symm ▸ hY), ?_⟩
         rw [hlt, hX', hY']
         exact hXY) hE
-    simpa only [map_subtype_subgroupOf] using h
+    simpa only [subgroupOf_map_subtype_eq] using h
   · rintro ⟨S, T, hS, hT, hST⟩
-    have hS' := subgroupOf_map_subtype_of_le (hS.le.trans hK)
-    have hT' := subgroupOf_map_subtype_of_le (hT.le.trans hK)
+    have hS' := map_subgroupOf_eq (hS.le.trans hK)
+    have hT' := map_subgroupOf_eq (hT.le.trans hK)
     refine ⟨S.subgroupOf K', T.subgroupOf K', (isSylowOf_subgroupOf_iff hK).mpr (hS'.symm ▸ hS),
       (isSylowOf_subgroupOf_iff hK).mpr (hT'.symm ▸ hT), fun hE => hST ?_⟩
     have h : Relation.EqvGen (fun A B : Subgroup G => IsSylowOf p A K ∧ IsSylowOf p B K ∧
         H < A ⊓ B) ((S.subgroupOf K').map K'.subtype) ((T.subgroupOf K').map K'.subtype) :=
-      eqvGen_of_map (fun X : Subgroup K' => X.map K'.subtype) (fun X Y hXY => by
+      eqvGen_map' (fun X : Subgroup K' => X.map K'.subtype) (fun X Y hXY => by
         obtain ⟨hX, hY, hXY⟩ := hXY
         exact ⟨(isSylowOf_subgroupOf_iff hK).mp hX, (isSylowOf_subgroupOf_iff hK).mp hY,
           (hlt X Y).mp hXY⟩) hE
@@ -143,7 +128,7 @@ private theorem isoRel_conjSub {A B : Subgroup G} (h : isoRel p A B) (g : G) :
 
 private theorem eqvGen_conjSub {A B : Subgroup G} (h : Relation.EqvGen (isoRel p) A B) (g : G) :
     Relation.EqvGen (isoRel p) (conjSub g A) (conjSub g B) :=
-  eqvGen_of_map (conjSub g) (fun _ _ hab => isoRel_conjSub hab g) h
+  eqvGen_map' (conjSub g) (fun _ _ hab => isoRel_conjSub hab g) h
 
 variable (p) in
 private def classStab (S : Subgroup G) : Subgroup G where
@@ -166,7 +151,7 @@ private theorem mem_classStab {S : Subgroup G} {g : G} :
 private theorem exists_mem_conjSub_of_mem {S M : Subgroup G} (hS : IsSylowOf p S ⊤)
     (hSM : S ≤ M) {x : G} (hx : orderOf x = p) (hxM : x ∈ M) : ∃ m ∈ M, x ∈ conjSub m S := by
   have hZ : IsPGroup p (zpowers x) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)
+    isPGroup_zpowers_four (by rw [← hx]; exact pow_orderOf_eq_one x)
   obtain ⟨Q, hxQ, hQ⟩ := exists_isSylowOf_ge hZ (zpowers_le.mpr hxM)
   obtain ⟨m, hm, hmem⟩ := isSylowOf_exists_conj (hS.of_le hSM le_top) hQ
   exact ⟨m, hm, mem_conjSub_iff.mpr ((hmem x).mp (hxQ (mem_zpowers x)))⟩
@@ -324,7 +309,7 @@ theorem isPIsolatedOver_map_iff (hf : Function.Surjective f) (hker : IsPGroup p 
       isSylowOf_comap hf hker hkK hT, fun hE => hST ?_⟩
     have h : Relation.EqvGen (fun A B : Subgroup G' => IsSylowOf p A (K.map f) ∧
         IsSylowOf p B (K.map f) ∧ H.map f < A ⊓ B) ((S.comap f).map f) ((T.comap f).map f) :=
-      eqvGen_of_map (Subgroup.map f) (fun A B hAB => by
+      eqvGen_map' (Subgroup.map f) (fun A B hAB => by
         obtain ⟨hA, hB, hAB⟩ := hAB
         have hkA := ker_le_of_isSylowOf hker hA hkK
         have hkB := ker_le_of_isSylowOf hker hB hkK
@@ -337,7 +322,7 @@ theorem isPIsolatedOver_map_iff (hf : Function.Surjective f) (hker : IsPGroup p 
     refine ⟨S.map f, T.map f, isSylowOf_map hS hkS, isSylowOf_map hT hkT, fun hE => hST ?_⟩
     have h : Relation.EqvGen (fun A B : Subgroup G => IsSylowOf p A K ∧ IsSylowOf p B K ∧
         H < A ⊓ B) ((S.map f).comap f) ((T.map f).comap f) :=
-      eqvGen_of_map (Subgroup.comap f) (fun A B hAB => by
+      eqvGen_map' (Subgroup.comap f) (fun A B hAB => by
         obtain ⟨hA, hB, hAB⟩ := hAB
         refine ⟨isSylowOf_comap hf hker hkK hA, isSylowOf_comap hf hker hkK hB, ?_⟩
         rw [← lt_inf_map_iff hf hkH (hkQ A) (hkQ B), map_comap_eq_self_of_surjective hf,

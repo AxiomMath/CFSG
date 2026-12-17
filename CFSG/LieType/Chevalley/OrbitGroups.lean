@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.TwistUnipotent
 public import CFSG.LieType.Chevalley.RelativeWeylTwist
 public import CFSG.LieType.Chevalley.RootConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_eq_simpleRoot_of_supportCheck {ω S : List (Fin τ.rank)}
     Bool.and_eq_false_imp, decide_eq_true_eq, decide_eq_false_iff_not, List.any_eq_true] at h
   rcases h (rootPos α) (rootPos_lt α) with h1 | ⟨j, hj, hjα⟩
   · rw [root_rootPos] at h1
-    rw [coe_smul_root, wordProd_smul] at hw
+    rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at hw
     exact absurd hw (h1 hα)
   · refine ⟨j, hj, Subtype.ext ?_⟩
     rw [← root_rootPos α, hjα]
@@ -43,12 +45,6 @@ theorem Uminus_le_of_supportCheck {ω S : List (Fin τ.rank)} (h : supportCheck 
     (nativeRootSubgroups τ K).X (simpleRoot τ j)) j hj le_rfl
 
 variable {K}
-
-theorem xElement_injective (i : Fin τ.rank) : Function.Injective (xElement (K := K) i) := by
-  intro a b h
-  by_contra hab
-  apply xElement_ne_one (K := K) (sub_ne_zero.2 hab) (j := i)
-  rw [sub_eq_add_neg, xElement_add, ← xElement_inv, h, mul_inv_cancel]
 
 variable [Finite K]
 
@@ -101,7 +97,7 @@ omit [Finite K] in
 theorem X_simple_le_normalizer {i j : Fin τ.rank} (hij : i ≠ j) (hc : τ.cartan i j = 0) :
     (nativeRootSubgroups τ K).X (simpleRoot τ i) ≤
       Subgroup.normalizer ((nativeRootSubgroups τ K).X (simpleRoot τ j) : Set _) :=
-  RootGroupData.le_normalizer_of_conj_mem fun g hg y hy => by
+  le_normalizer_of_forall_conj fun g hg y hy => by
     rw [(commute_of_mem_simple hij hc hg hy).eq, mul_inv_cancel_right]
     exact hy
 

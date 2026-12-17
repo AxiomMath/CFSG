@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Single
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import Certificates.Kernel.LocalQT.SR.ON
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -34,8 +36,8 @@ theorem listRow_of_single_class_card_81 {S : Type} [Group S] [Finite S]
 theorem row_carrier_on :
     RowOf (NativeSporadic.Carrier .ONan) := by
   intro S _ _ _ _ ⟨e⟩
-  have : Finite NativeSporadic.ON := CFSG.Sporadic.finite_carrier_of_ne_M .ONan (by decide)
-  obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+  have : Finite NativeSporadic.ON := Sporadic.Catalog.finite_carrier_of_ne_M .ONan (by decide)
+  obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.on_elem
   refine GoodRow.of_mulEquiv (S := NativeSporadic.ON) e.symm ⟨?_, ?_⟩
   · exact listRow_of_single_class_card_81
       (fun _ _ ha hb => CFSG.RankThree.Native.onThree_fusion ha hb) hE hcard

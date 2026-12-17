@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangCover
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangI5Aux
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,7 +19,7 @@ theorem eq_of_central_displacement_hom {G H : Type*} [Group G] [Group H] [Group.
     intro a _ b _
     show f ⁅a, b⁆ = g ⁅a, b⁆
     rw [map_commutatorElement, map_commutatorElement, hfg a, hfg b]
-    exact commutatorElement_mul_central_mul_central (h a) (h b)
+    exact commutatorElement_mul_center (h a) (h b)
   rw [Group.IsPerfect.commutator_eq_top] at hle
   ext x
   exact hle (Subgroup.mem_top x)
@@ -66,7 +67,7 @@ theorem exists_surjective_lift [Finite Cov] [Finite K]
     intro x y
     obtain ⟨g, z, hz, rfl⟩ := hdec x
     obtain ⟨g', z', hz', rfl⟩ := hdec y
-    rw [commutatorElement_mul_central_mul_central hz hz']
+    rw [commutatorElement_mul_center hz hz']
     exact ⟨⁅g, g'⁆, by simp [commutatorElement_def]⟩
   refine ⟨φ, hφ, ?_⟩
   have h1 : commutator K ≤ φ.range := by

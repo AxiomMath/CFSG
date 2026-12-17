@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -11,22 +13,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stein
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem exists_ne_zero_ne_one_of_four_le_card [Finite K] (hq : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  have : Fintype K := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · by_cases hx1 : x = 1
-      · simp [hx1]
-      · exact absurd ⟨x, hx, hx1⟩ hcon
-  have hle := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at hle
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem rootCharKernel_inter_closed {a : Fin τ.rank → Kˣ} {S : Set (Fin τ.rank → ℤ)}
     (hScl : ∀ α ∈ S, ∀ β ∈ S, ∀ m n : ℕ, 1 ≤ m → 1 ≤ n → IsRoot τ (m • α + n • β) →
       m • α + n • β ∈ S) :
@@ -35,7 +21,7 @@ theorem rootCharKernel_inter_closed {a : Fin τ.rank → Kˣ} {S : Set (Fin τ.r
   intro α hα β hβ m n hm hn hr
   refine ⟨⟨hr, ?_⟩, hScl α hα.2 β hβ.2 m n hm hn hr⟩
   rw [rootChar_add, ← Nat.cast_smul_eq_nsmul ℤ m α, ← Nat.cast_smul_eq_nsmul ℤ n β,
-    rootChar_zsmul, rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
 
 section Fixed
 
@@ -217,7 +203,7 @@ theorem mem_highRootSL2_of_mem_centralizer [CharP K 2] (hτ : τ = .E6 ∨ τ = 
     have e : pinnedX τ K (w • Pi.single j 1) (torusRootChar h (w • Pi.single j 1) * 1) =
         pinnedX τ K (Pi.single j 1) 1 := by
       rw [← conj_pinnedX_of_mem_torusGroup hh hroot,
-        ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single τ j)]
+        ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single τ j)]
       calc h * (canonicalRep (coxeterSystem τ) K w * pinnedX τ K (Pi.single j 1) 1 *
             (canonicalRep (coxeterSystem τ) K w)⁻¹) * h⁻¹ =
           pinnedX τ K (Pi.single j 1) 1 * (h * canonicalRep (coxeterSystem τ) K w) *
@@ -298,7 +284,7 @@ theorem centralizer_perpLevi_eq [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ τ = 
     (hq : 4 ≤ Nat.card K) :
     adjointGroup τ K ⊓ centralizer (rootSpan τ K (perpRoots τ) : Set (ModGL τ K)) =
       highRootSL2 τ K :=
-  centralizer_perpLevi_eq_of_exists hτ (exists_ne_zero_ne_one_of_four_le_card hq)
+  centralizer_perpLevi_eq_of_exists hτ (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq)
 
 end Fixed
 

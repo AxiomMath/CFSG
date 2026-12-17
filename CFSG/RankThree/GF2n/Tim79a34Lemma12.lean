@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34Local
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
 public import CFSG.RankThree.GF2n.Tim79a34TwStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,28 +17,6 @@ open Matrix
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem l12_two_elt [Finite G] {K : Subgroup G} (hK : Nat.card K = 2) {g : G}
-    (hg : g ∈ K) (hg1 : g ≠ 1) : ∀ x ∈ K, x = 1 ∨ x = g := by
-  have hcard : (K : Set G).ncard = 2 := by
-    rw [← Nat.card_coe_set_eq]
-    exact hK
-  have hsub : ({1, g} : Set G) ⊆ (K : Set G) := by
-    intro x hx
-    rcases Set.mem_insert_iff.mp hx with h | h
-    · rw [h]
-      exact K.one_mem
-    · rw [Set.mem_singleton_iff.mp h]
-      exact hg
-  have heq : ({1, g} : Set G) = (K : Set G) :=
-    Set.eq_of_subset_of_ncard_le hsub (by rw [hcard, Set.ncard_pair (Ne.symm hg1)])
-  intro x hx
-  have hx' : x ∈ ({1, g} : Set G) := by
-    rw [heq]
-    exact hx
-  rcases Set.mem_insert_iff.mp hx' with h | h
-  · exact Or.inl h
-  · exact Or.inr (Set.mem_singleton_iff.mp h)
 
 theorem l12_le_normalizer {A K : Subgroup G}
     (hK : ∀ k ∈ K, ∀ v ∈ A, k * v * k⁻¹ = v) : K ≤ Subgroup.normalizer (A : Set G) := by
@@ -52,24 +33,6 @@ theorem l12_le_normalizer {A K : Subgroup G}
     rw [e2] at e
     rw [e]
     exact hh
-
-theorem l12_conj_comm {P M : Subgroup G} (hM : M ≤ Subgroup.normalizer (P : Set G)) :
-    ∀ m ∈ M, ∀ z ∈ ⁅P, P⁆, m * z * m⁻¹ ∈ ⁅P, P⁆ := by
-  intro m hm
-  have hle : ⁅P, P⁆ ≤ (⁅P, P⁆ : Subgroup G).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_comap]
-    show m * ⁅x, y⁆ * m⁻¹ ∈ ⁅P, P⁆
-    have hx' : m * x * m⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hM hm) x).mp hx
-    have hy' : m * y * m⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hM hm) y).mp hy
-    have e : m * ⁅x, y⁆ * m⁻¹ = ⁅m * x * m⁻¹, m * y * m⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator hx' hy'
-  intro z hz
-  exact hle hz
 
 theorem l12_sup_normalizes {P C A : Subgroup G}
     (hP : P ≤ Subgroup.normalizer (A : Set G)) (hC : C ≤ Subgroup.normalizer (A : Set G))
@@ -183,7 +146,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
     intro h
     rw [h, Subgroup.card_bot] at hVWcard
     norm_num at hVWcard
-  have hconjK := l12_conj_comm hc.M_le_normalizer_P
+  have hconjK := bigDirect_conj_mem_commutator hc.M_le_normalizer_P
   rw [hcomm'] at hconjK
   have hMK0 : M ≤ Subgroup.normalizer ((V ⊓ wOf V H : Subgroup G) : Set G) := by
     intro m hm
@@ -203,7 +166,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
   have hcon : ∀ k : G, k * aG = aG * k → ∀ h ∈ (V ⊓ wOf V H : Subgroup G),
       k * h * k⁻¹ ∈ (V ⊓ wOf V H : Subgroup G) := by
     intro k hk h hh
-    rcases l12_two_elt hVWcard haK haG1 h hh with h1 | h1
+    rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 h hh with h1 | h1
     · rw [h1, mul_one, mul_inv_cancel]
       exact Subgroup.one_mem _
     · rw [h1, hk, mul_inv_cancel_right]
@@ -231,7 +194,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
       rw [← hNM] at hm
       have h1 : m * aG * m⁻¹ ∈ (V ⊓ wOf V H : Subgroup G) :=
         (Subgroup.mem_normalizer_iff.mp hm aG).mp haK
-      rcases l12_two_elt hVWcard haK haG1 _ h1 with h2 | h2
+      rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ h1 with h2 | h2
       · exfalso
         apply haG1
         calc aG = m⁻¹ * (m * aG * m⁻¹) * m := by group
@@ -259,7 +222,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
     intro g hg
     rw [normalizer_eq_spLine ha hT] at hg
     obtain ⟨μ, hμ, hμa⟩ := hg
-    rw [tw_eq_one_of_card_two hF2 hμ, one_smul] at hμa
+    rw [eq_one_of_card_two hF2 hμ, one_smul] at hμa
     exact hμa
   have hNtmem : ∀ g : ↥(StatedSp n (GaloisField 2 1)),
       SpExtras.mat n (GaloisField 2 1) g *ᵥ a = a →
@@ -375,7 +338,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
         rw [AddEquiv.apply_symm_apply]
         rfl⟩
     have hbP : CaseM.spForm a b ≠ 0 := fun h => hwP (hbw ▸ (hPiff b).mpr h)
-    have hb1 : CaseM.spForm a b = 1 := tw_eq_one_of_card_two hF2 hbP
+    have hb1 : CaseM.spForm a b = 1 := eq_one_of_card_two hF2 hbP
     have hcov := (h11c G M V Q P H hH hZ hcP Φ ψ hNat a T ha hT hTV b hb1).2
     have hPWsub : ∀ u ∈ P ⊓ wOf V H, u ∈ V ⊓ wOf V H := by
       intro u hu
@@ -388,7 +351,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
       intro c hc0
       have hmem : ((Additive.toMul (ψ c) : ↥(wOf V H)) : G) ∈ V ⊓ wOf V H :=
         hPWsub _ (Subgroup.mem_inf.mpr ⟨(hPiff c).mpr hc0, (Additive.toMul (ψ c)).2⟩)
-      rcases l12_two_elt hVWcard haK haG1 _ hmem with h1 | h1
+      rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ hmem with h1 | h1
       · left
         apply hψinj
         rw [h1, hι0]
@@ -460,7 +423,7 @@ theorem lemma12_holds (hIW : Sec34IWStatement) (hγ : Sec34GammaStatement)
       rw [hb0, spForm_zero_right] at hb
       exact zero_ne_one hb
     have hWp : IsPGroup 2 (wOf V H : Subgroup G) :=
-      isPGroup_two_of_isElemAbelian (MinCex.wOf_isElemAbelian hc)
+      Quasithin.G92.isPGroup_two_of_elem (MinCex.wOf_isElemAbelian hc)
     have hNW : Subgroup.normalizer (wOf V H : Set G) = M := by
       by_contra hne
       exact hc.maxLocal.2 _ (lt_of_le_of_ne hMW' (Ne.symm hne)) ⟨wOf V H, hWne, hWp, rfl⟩

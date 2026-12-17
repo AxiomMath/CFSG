@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleCore
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -306,10 +309,10 @@ theorem lcData_std {K : Type} [Field K] [CharP K 2] (S : QSpace K)
       pf_alt := fun v => (plusPolar_isPolar (m := 2) (K := K)).alt (c v)
       pf_inv := fun g v w => by
         obtain ⟨A, hA, hAe⟩ := hc g
-        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
         rw [hAe v, hAe w]
         exact (plusPolar_isPolar (m := 2) (K := K)).map_apply (Matrix.mulVecLin A)
-          (fun x => KFLin.isometry_of_mem_statedOmega hA x) (c v) (c w)
+          (fun x => LieType.Steinberg.preserves_of_mem_statedOmega hA x) (c v) (c w)
       schur := fun a ha => by
         let L : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 2 → K) :=
           c.toLinearMap ∘ₗ a ∘ₗ c.symm.toLinearMap
@@ -323,7 +326,7 @@ theorem lcData_std {K : Type} [Field K] [CharP K 2] (S : QSpace K)
               c v := fun v => hgA v v.2
           rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hM, hM]
           obtain ⟨v, rfl⟩ := c.surjective x
-          simp only [L, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+          simp only [L, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
           rw [← key v, LinearEquiv.symm_apply_apply, ha ⟨g, hg⟩ v, key (a v)])
         refine ⟨k, fun v => ?_⟩
         apply c.injective
@@ -336,37 +339,6 @@ end LCStd
 
 section TwoBound
 
-theorem card_SL2_eq (K : Type) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [Nat.card_congr (specialLinearGroupEquivStatedSL 2 K).toEquiv,
-    CFSG.Open.StatedAPI.card_statedSL_two]
-
-theorem card_sup_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : ↥A × ↥B → ↥(A ⊔ B) := fun p =>
-    ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-    have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      have : (a : G) * b * (b : G)⁻¹ = a' * b' * (b : G)⁻¹ := by rw [h1]
-      rw [mul_inv_cancel_right] at this
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a' * b' * (b : G)⁻¹) := by rw [← this]
-        _ = b' * (b : G)⁻¹ := by group
-    have h3 : (a' : G)⁻¹ * a ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem a'.2) a.2,
-      h2 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hinf, Subgroup.mem_bot] at h3
-    have ha : a = a' := Subtype.ext (inv_mul_eq_one.mp h3).symm
-    subst ha
-    have : (b : G) = b' := mul_left_cancel h1
-    exact Prod.ext rfl (Subtype.ext this)
-  have hsurj : Function.Surjective f := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := fu_mem_sup hcomm hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩).symm]
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem two_group_bound {n : ℕ} (hq : Nat.card K = 2 ^ n) (hK : 4 ≤ Nat.card K)
@@ -377,7 +349,7 @@ theorem two_group_bound {n : ℕ} (hq : Nat.card K = 2 ^ n) (hK : 4 ≤ Nat.card
     exact inf_le_inf_right _ lineG_le_slotG
   have hcard : Nat.card ↥(lineG ⊔ rowG : Subgroup (T3E K)) =
       Nat.card K * (Nat.card K * (Nat.card K ^ 2 - 1)) := by
-    rw [card_sup_of_comm lineG_comm_rowG hinf, card_lineG, card_rowG, card_SL2_eq]
+    rw [card_sup_of_comm lineG_comm_rowG hinf, card_lineG, card_rowG, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
   have hp : IsPGroup 2 ↥U := fun u => ⟨1, Subtype.ext (by simpa [pow_two] using hsq u u.2)⟩
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 2)).mp hp
   have hdvd := Subgroup.card_dvd_of_le hU

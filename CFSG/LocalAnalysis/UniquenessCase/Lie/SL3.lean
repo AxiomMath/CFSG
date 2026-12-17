@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.GraphInput
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Cover
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

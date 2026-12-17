@@ -189,7 +189,7 @@ private theorem card_orbit_closure_modEq {s : G} {α β : Ω} (hs : s ∈ longIn
       Nat.card ↥({ω | s • ω = ω} ∩ orbit (Subgroup.closure (longInvSwap G Ω α β)) δ)
       [MOD 2] := by
   have hsL : s ∈ Subgroup.closure (longInvSwap G Ω α β) := Subgroup.subset_closure hs
-  have hP := isPGroup_zpowers_of_orderOf_eq_two
+  have hP := isPGroup_zpowers_of_orderOf_two
     (x := (⟨s, hsL⟩ : Subgroup.closure (longInvSwap G Ω α β)))
     (by rw [Subgroup.orderOf_mk]; exact hs.1.1)
   have h := card_orbit_modEq_card_fixSet_inter (Ω := Ω) hP δ

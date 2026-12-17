@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ACtxCentreA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,22 +34,22 @@ theorem t_mem_of_card_eight (h : Ctx0 t L S x₁ x₂ lam rho) {E : Subgroup G}
     intro x hx
     obtain ⟨hxE, hxt⟩ := Subgroup.mem_inf.mp hx
     rw [Subgroup.mem_bot]
-    rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hxt with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hxt with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxE) htE
   have hcard16 : Nat.card ↥(E ⊔ zpowers t) = 16 := by
     rw [card_sup_of_commute hHt hinf, hcard, Nat.card_zpowers, h.hyp.ord_t]
   have hE16e : CFSG.Open.IsElemAbelian 2 (E ⊔ zpowers t) := by
-    refine ⟨isMulCommutative_sup_of_commute hHt hEe.1 inferInstance, ?_⟩
+    refine ⟨isMulCommutative_sup_of_elementwise_commute hHt hEe.1 inferInstance, ?_⟩
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hHt).mp hx
     have hab : Commute a b := hHt a ha b hb
     rw [hab.mul_pow, hEe.2 a ha, one_mul]
-    rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hb with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hb with h1 | h1
     · rw [h1]
       exact one_pow 2
     · rw [h1, pow_two]
-      exact t_mul_self h.hyp
+      exact S4B.p12a_hyp_t_sq h.hyp
   have hle : E ⊔ zpowers t ≤ twoCore t ⊔ wreathGrp x₁ x₂ lam :=
     sup_le hEQ (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left h.hyp.mem_twoCore))
   have := pt_m2 h _ hle hE16e
@@ -73,7 +75,7 @@ theorem ctx_E16_cases (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L S
   have hsq : ∀ n ∈ E ⊓ (twoCore t ⊔ wreathGrp x₁ x₂ lam), n * n = 1 := fun n hn => by
     rw [← pow_two]
     exact hEe.2 n hn.1
-  have ht1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right (t_mul_self h.hyp)
+  have ht1 : t⁻¹ = t := inv_eq_of_mul_eq_one_right (S4B.p12a_hyp_t_sq h.hyp)
   have hDe : CFSG.Open.IsElemAbelian 2
       (E ⊓ (twoCore t ⊔ wreathGrp x₁ x₂ lam) ⊓ wreathGrp x₁ x₂ lam) := hE'e.mono inf_le_left
   have hD4 : Nat.card ↥(E ⊓ (twoCore t ⊔ wreathGrp x₁ x₂ lam) ⊓ wreathGrp x₁ x₂ lam) ≤ 4 :=

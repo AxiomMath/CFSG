@@ -48,10 +48,8 @@ public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LocalAnalysis.StandardType.MarkingDict
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcOrders
@@ -66,7 +64,6 @@ import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs
@@ -175,26 +172,17 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
-import CFSG.Quasithin.H13.J4Order
-import CFSG.Quasithin.H13.J4OrderBase
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartOne.CTP.StrongPSylow
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.Sporadic.Co1.Module.Co2Stab
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.M24
@@ -211,8 +199,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -228,14 +214,6 @@ import Certificates.Certificate11
 import Certificates.Certificate12
 import Certificates.Certificate16005
 import Certificates.Certificate16041
-import Certificates.Certificate2
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2139
-import Certificates.Certificate2140
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate3
 import Certificates.Certificate3044
@@ -278,6 +256,25 @@ import Certificates.Certificate98
 import Certificates.Certificate99
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+meta import Certificates.Certificate2097
+import Certificates.Data.CFSGNative.H13.J4Data
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.Sporadic.Bridge.M22
 
 public section
 
@@ -286,30 +283,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T1428
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly.LowTwoRank
 open CFSG.Timmesfeld.Orders CFSG.SeitzReduction.F4Pilot.EvenExc
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
-
-theorem two_pow_mod_nine_of_three_dvd {k : ℕ} (h : 3 ∣ k) : 2 ^ k % 9 = 1 ∨ 2 ^ k % 9 = 8 := by
-  obtain ⟨m, rfl⟩ := h
-  induction m with
-  | zero => left; rfl
-  | succ m ih =>
-    have h8 : 2 ^ (3 * (m + 1)) = 2 ^ (3 * m) * 8 := by
-      rw [mul_add, mul_one, pow_add]
-      norm_num
-    rw [h8]
-    omega
-
-theorem ordTwistedA_eq_orderTwistedA (n Q : ℕ) (hQ : 1 ≤ Q) :
-    CFSG.Open.ordTwistedA n Q = CFSG.Open.orderTwistedA n Q := by
-  unfold CFSG.Open.ordTwistedA CFSG.Open.orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
 
 theorem evenLieOrder_ne_of_three_dvd {t : StatedLieTag} {n f a r : ℕ}
     (hadm : StatedLieAdmissible t n 2 f) (h3 : 3 ∣ f) (hr : Odd r)
@@ -333,7 +306,7 @@ theorem evenLieOrder_ne_of_three_dvd {t : StatedLieTag} {n f a r : ℕ}
       intro h
       have h504 : CFSG.Open.ordA 1 (2 ^ 3) = 2 ^ 3 * 63 := by decide
       rw [h504] at h
-      have hae := eq_of_two_pow_mul_odd (by decide : Odd 63) hr h
+      have hae := eq_of_pow_mul_odd (by decide : Odd 63) hr h
       subst hae
       have hr63 : r = 63 := by
         have h' := h
@@ -384,7 +357,7 @@ theorem evenLieOrder_ne_of_three_dvd {t : StatedLieTag} {n f a r : ℕ}
   | E7 => exact (profile_ordE7' hf).ne_of_ne hr (key 63 (by norm_num))
   | E8 => exact (profile_ordE8' hf).ne_of_ne hr (key 120 (by norm_num))
   | twistedE6 => exact (profile_ordTwistedE6' hf).ne_of_ne hr (key 36 (by norm_num))
-  | G2 => exact (profile_ordG2' hf).ne_of_ne hr (key 6 (by norm_num))
+  | G2 => exact (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hf).ne_of_ne hr (key 6 (by norm_num))
   | trialityD4 => exact (profile_ordTrialityD4' hf).ne_of_ne hr (key 12 (by norm_num))
   | twistedB2 => exact (profile_ordSuzuki' hf).ne_of_ne hr (key 2 le_rfl)
   | twistedG2 => exact absurd hadm.2.2.2.1 (by norm_num)
@@ -393,13 +366,6 @@ theorem evenLieOrder_ne_of_three_dvd {t : StatedLieTag} {n f a r : ℕ}
     have : f = 1 := hadm.2.2.2.2
     omega
 
-theorem card_group_M22 :
-    Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group = 443520 := by
-  obtain ⟨-, hle⟩ := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  exact le_antisymm hle
-    (CFSG.Sporadic.Bridge.M22.le_card_native.trans_eq (Nat.card_congr e.toEquiv))
-
 section Main
 
 
@@ -407,7 +373,7 @@ theorem false_of_lieModel_two_of_excIndex {R : Type} [Group R] {t : StatedLieTag
     (hR : CFSG.Blueprint.LieModel R t n 2 f) (h3 : 3 ∣ f) {i : TauCeti.CFSGIndex}
     (hi : excIndex i) (E : R ≃* i.Group) : False := by
   have hadm : StatedLieAdmissible t n 2 f :=
-    CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hR
+    Blueprint.LieModel.admissible hR
   have hform := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput R t n 2 f hadm hR
   have : Finite R := hform.1
   have hcard : Nat.card R = CFSG.SeitzReduction.F4Pilot.evenLieOrder t n f :=
@@ -415,7 +381,7 @@ theorem false_of_lieModel_two_of_excIndex {R : Type} [Group R] {t : StatedLieTag
   cases i with
   | cyclic p hp => simp [excIndex] at hi
   | alternating m hm =>
-    have hc := CatDistinct.card_alternating_of_iso hm E
+    have hc := card_alternating_of_iso hm E
     simp only [excIndex] at hi
     rcases hi with rfl | rfl
     · exact evenLieOrder_ne_of_three_dvd hadm h3 (a := 3) (r := 45) (by decide)
@@ -479,7 +445,7 @@ theorem false_of_lieModel_two_of_excIndex {R : Type} [Group R] {t : StatedLieTag
           norm_num at hq3
         have he : CFSG.SeitzReduction.F4Pilot.evenLieOrder t n f =
             CFSG.Open.ordTwistedA 2 (2 ^ q.exponent) := by
-          rw [← hcard, hcardq, hqc, ordTwistedA_eq_orderTwistedA 2 _ Nat.one_le_two_pow]
+          rw [← hcard, hcardq, hqc, S265.ordTwistedA_eq 2 _ Nat.one_le_two_pow]
         obtain ⟨-, -, hfk⟩ :=
           CFSG.LocalAnalysis.EvenBN.GMSK.TypeDet.evenLieOrder_eq_ordTwistedA_two hadm hk he
         rw [hfk] at h3

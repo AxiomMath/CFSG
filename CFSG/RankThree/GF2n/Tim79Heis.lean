@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -32,21 +33,6 @@ structure QuadModel {G : Type} [Group G] (QF V : Subgroup G) (K : Type) [Field K
   Qf_add : ∀ e f, Qf (e + f) = Qf e + Qf f + B e f
 
 attribute [instance] QuadModel.acg QuadModel.mod QuadModel.fin
-
-private theorem heis_mul_aux {G : Type} [Group G] (Z Z' W a a' b b' : G)
-    (haZ' : a * Z' = Z' * a) (hbZ' : b * Z' = Z' * b) (haW : a * W = W * a)
-    (hba : b * a' = W * (a' * b)) :
-    Z * (a * b) * (Z' * (a' * b')) = Z * Z' * W * (a * a' * (b * b')) := by
-  calc Z * (a * b) * (Z' * (a' * b')) = Z * (a * (b * Z') * (a' * b')) := by
-        simp only [mul_assoc]
-    _ = Z * (a * (Z' * b) * (a' * b')) := by rw [hbZ']
-    _ = Z * ((a * Z') * (b * (a' * b'))) := by simp only [mul_assoc]
-    _ = Z * ((Z' * a) * (b * (a' * b'))) := by rw [haZ']
-    _ = Z * Z' * (a * ((b * a') * b')) := by simp only [mul_assoc]
-    _ = Z * Z' * (a * ((W * (a' * b)) * b')) := by rw [hba]
-    _ = Z * Z' * ((a * W) * (a' * (b * b'))) := by simp only [mul_assoc]
-    _ = Z * Z' * ((W * a) * (a' * (b * b'))) := by rw [haW]
-    _ = Z * Z' * W * (a * a' * (b * b')) := by simp only [mul_assoc]
 
 section Heis
 
@@ -211,13 +197,6 @@ section DualFamily
 
 variable {K : Type*} [Field K] [CharP K 2] {E : Type*} [AddCommGroup E] [Module K E]
   [Module.Finite K E]
-
-omit [Module.Finite K E] in
-private theorem bilin_symm (B : LinearMap.BilinForm K E) (hBalt : ∀ x, B x x = 0) (x y : E) :
-    B x y = B y x := by
-  have h := hBalt (x + y)
-  simp only [map_add, LinearMap.add_apply, hBalt, zero_add, add_zero] at h
-  exact (CharTwo.add_eq_zero.mp h).symm
 
 private theorem exists_dual_family (B : LinearMap.BilinForm K E) (hBalt : ∀ x, B x x = 0)
     (hnd : ∀ x, (∀ y, B x y = 0) → x = 0) (S₁ S₂ : Submodule K E) (hc : IsCompl S₁ S₂)
@@ -533,3 +512,19 @@ theorem isCentralProductOfL3_of_quadModel {G : Type} [Group G] {n : ℕ} {QF V :
   isCentralProductOf_ut3_of_quadModel hV hVc hγadd hγinj hγsurj M₀ hyp hne
 
 end CFSG.RankThree.GF2n.Tim79
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.LinFour
+open CFSG
+open CFSG.RankThree.GF2n
+variable {G : Type} [Group G] {Q : Subgroup G} {Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
+
+public theorem B_eq_of_Qf_eq (M₀ : Tim79.QuadModel Q Z K γ) (T : M₀.E ≃ₗ[K] M₀.E)
+    (hT : ∀ e, M₀.Qf (T e) = M₀.Qf e) (e f : M₀.E) : M₀.B (T e) (T f) = M₀.B e f := by
+  have h1 := M₀.Qf_add (T e) (T f)
+  have h2 := M₀.Qf_add e f
+  rw [← map_add, hT (e + f), hT e, hT f] at h1
+  linear_combination h2 - h1
+
+end CFSG.RankThree.GF2n.Smith81.LinFour

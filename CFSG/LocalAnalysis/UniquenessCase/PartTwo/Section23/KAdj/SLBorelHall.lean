@@ -17,13 +17,6 @@ open CFSG.ClassicalGroups.SpecialLinear
 
 variable {k : ℕ} {K : Type} [Field K]
 
-private theorem slMat_eq_symm_B03 (g : ↥(StatedSL k K)) :
-    slMat g = ((specialLinearGroupEquivStatedSL k K).symm g : Matrix (Fin k) (Fin k) K) := by
-  have h := specialLinearGroupEquivStatedSL_coe k K
-    ((specialLinearGroupEquivStatedSL k K).symm g)
-  rw [MulEquiv.apply_symm_apply] at h
-  exact h
-
 private theorem mem_diagTorus_of_isDiag_B03 {k : ℕ} {K : Type} [Field K]
     {d : Matrix.SpecialLinearGroup (Fin k) K}
     (hd : (d : Matrix (Fin k) (Fin k) K).IsDiag) : d ∈ diagTorus k K := by
@@ -56,7 +49,7 @@ theorem exists_conj_slU_diagonal [NeZero k] [Finite K] [CharP K 2] {t : ↥(Stat
   set t₀ : Matrix.SpecialLinearGroup (Fin k) K := e.symm t with ht₀
   have ht0mat : (t₀ : Matrix (Fin k) (Fin k) K) = slMat t := by
     rw [ht₀]
-    exact (slMat_eq_symm_B03 t).symm
+    exact (slMat_eq_symm_B01 t).symm
   have ht0up : t₀ ∈ LinearFlag.upperTriangular k K := by
     rw [LinearFlag.mem_upperTriangular]
     intro i j hij

@@ -100,15 +100,15 @@ theorem isSubnormal_twinProd (hJsub : IsSubnormal J (Subgroup.centralizer ({t} :
     have h2 : k * t * k⁻¹ = t := by rw [htK k hk]; group
     rw [h2] at h1
     exact h1
-  have hLC : ∀ L ∈ twinClass K J, L ≤ C := fun L hL => isSubnormal_le (hsubL L hL)
+  have hLC : ∀ L ∈ twinClass K J, L ≤ C := fun L hL => IsSubnormal.le (hsubL L hL)
   let 𝒮 : Set (Subgroup ↥C) := (fun L : Subgroup F => L.subgroupOf C) '' twinClass K J
   have h𝒮 : ∀ A ∈ 𝒮, A.IsSubnormal := by
     rintro _ ⟨L, hL, rfl⟩
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    exact IsSubnormal.mathlib
       (Uniform.isSubnormal_subgroupOf_top (hsubL L hL)) Subgroup.IsSubnormal.top
   have hjoin := (CFSG.GroupTheory.subnormal_subgroups_generated_join 𝒮 h𝒮).1
-  have h3 := CFSG.ComponentClassification.Components.chain_map C.subtype
-    (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hjoin)
+  have h3 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map C.subtype
+    (IsSubnormal.of_mathlib hjoin)
   rw [Subgroup.map_top, Subgroup.range_subtype] at h3
   have heq : (Subgroup.closure (⋃ A ∈ 𝒮, (A : Set ↥C))).map C.subtype = twinProd K J := by
     apply le_antisymm
@@ -150,7 +150,7 @@ theorem mem_normalizer_of_mem_twinClass (hzJ : z ∈ Subgroup.normalizer (J : Se
     (hzK : ∀ k ∈ K, k * z = z * k) {L : Subgroup F} (hL : L ∈ twinClass K J) :
     z ∈ Subgroup.normalizer (L : Set F) := by
   obtain ⟨k, hk, rfl⟩ := hL
-  apply AscHypOmega.mem_normalizer_of_conjSub_eq
+  apply Asc77.ih8_mem_normalizer_of_conjSub_eq
   calc conjSub z (conjSub k J) = conjSub (z * k) J := (conjSub_mul z k J).symm
     _ = conjSub (k * z) J := by rw [← hzK k hk]
     _ = conjSub k (conjSub z J) := conjSub_mul k z J
@@ -228,5 +228,20 @@ theorem isPGroup_twinProd_centralizer (hJ : Mem3 J t) (htK : ∀ k ∈ K, k * t 
       (Subgroup.mem_centralizer_singleton_iff.mp hx.2) hodd
 
 end OddFixed
+
+end CFSG.ClassicalInvolution.Q3.Q3T6B
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6B
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Uniform.U4
+open scoped commutatorElement MatrixGroups
+set_option linter.unusedSectionVars false
+variable {F : Type} [Group F] [Finite F]
+
+public theorem twinProd_le_centralizer {K J : Subgroup F} {t : F} (hJ : Mem3 J t)
+    (htK : ∀ k ∈ K, k * t = t * k) : twinProd K J ≤ Subgroup.centralizer ({t} : Set F) :=
+  iSup₂_le fun _ hL => (mem3_of_mem_twinClass hJ htK hL).le_centralizer
 
 end CFSG.ClassicalInvolution.Q3.Q3T6B

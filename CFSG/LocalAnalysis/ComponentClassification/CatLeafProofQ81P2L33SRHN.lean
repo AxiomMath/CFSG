@@ -6,30 +6,13 @@ public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.HNOddCore.Fusion
 public import CFSG.Sporadic.HNOddCore.ThreeInvol
 public import CFSG.Sporadic.HNOddCore.OuterFix
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2090
-public import Certificates.Certificate2091
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate3166
 public import Certificates.Certificate16041
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
@@ -56,21 +39,20 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 

@@ -80,7 +80,7 @@ theorem mem_zpowers_layer_eq_one {p : ℕ} [Fact p.Prime] {x y : G}
   by_contra hy1
   have hXc : Nat.card (zpowers x) = p := by
     rw [Nat.card_zpowers, orderOf_eq_prime hxp hx1]
-  have hzg : zpowers x = zpowers y := eq_zpowers_of_card_eq_prime hXc hyx hy1
+  have hzg : zpowers x = zpowers y := zpowers_eq_of_mem_ne_one hXc hyx hy1
   exact hxL (zpowers_le.mpr hyL (hzg ▸ mem_zpowers x))
 
 theorem layer_le_of_isTwoLocal (hS : Setting G) (hD1 : TheoremD1 G)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L12EDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aVec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aS5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,42 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec123_eq_one_of_odd_two {x : G} (hodd : Odd (orderOf x))
-    (h2 : ∃ m : ℕ, x ^ (2 ^ m) = 1) : x = 1 := by
-  obtain ⟨m, hm⟩ := h2
-  have hdvd : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
-  have hcop : Nat.Coprime (orderOf x) (2 ^ m) :=
-    (Nat.coprime_two_right.mpr hodd).pow_right m
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop dvd_rfl hdvd)
-
-theorem sec123_mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact and_congr (hA x) (hB x)
-
-theorem sec123_exists_mul_of_normalizer {N S : Subgroup G} (hSN : S ≤ normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ S) : ∃ n ∈ N, ∃ s ∈ S, x = n * s := by
-  let D : Subgroup G :=
-    { carrier := {x | ∃ n ∈ N, ∃ s ∈ S, x = n * s}
-      one_mem' := ⟨1, N.one_mem, 1, S.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨n, hn, s, hs, rfl⟩ ⟨n', hn', s', hs', rfl⟩
-        have hc : s * n' * s⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hSN hs) n').mp hn'
-        refine ⟨n * (s * n' * s⁻¹), N.mul_mem hn hc, s * s', S.mul_mem hs hs', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, s, hs, rfl⟩
-        have hc : s⁻¹ * n⁻¹ * s ∈ N := by
-          have := (Subgroup.mem_normalizer_iff.mp (hSN (S.inv_mem hs)) n⁻¹).mp (N.inv_mem hn)
-          simpa using this
-        refine ⟨s⁻¹ * n⁻¹ * s, hc, s⁻¹, S.inv_mem hs, ?_⟩
-        group }
-  have hle : N ⊔ S ≤ D :=
-    sup_le (fun n hn => ⟨n, hn, 1, S.one_mem, by simp⟩)
-      (fun s hs => ⟨1, N.one_mem, s, hs, by simp⟩)
-  exact hle hx
 
 theorem sec123_mem_normalizer_B [Finite G] {t : G} {L S : Subgroup G} (hf : Sec12Frame t L S)
     {m : G}
@@ -93,29 +60,6 @@ theorem sec123_Y_le [Finite G] {t : G} {L S : Subgroup G} (hf : Sec12Frame t L S
   · intro s hs
     exact ⟨⟨hf.hCt (hS.1 hs), sec123_mem_normalizer_B hf (hf.hSM hs)⟩, hS.1 hs⟩
 
-theorem sec123_odd_mem_sup [Finite G] {N S : Subgroup G} (hSN : S ≤ normalizer (N : Set G))
-    (hS : IsPGroup 2 S) {x : G} (hx : x ∈ N ⊔ S) (hodd : Odd (orderOf x)) : x ∈ N := by
-  obtain ⟨n, hn, s, hs, rfl⟩ := sec123_exists_mul_of_normalizer hSN hx
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  have hk' : s ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hpow : ∀ j : ℕ, ∃ m ∈ N, (n * s) ^ j = m * s ^ j := by
-    intro j
-    induction j with
-    | zero => exact ⟨1, N.one_mem, by simp⟩
-    | succ j ih =>
-      obtain ⟨m, hm, hmj⟩ := ih
-      refine ⟨m * (s ^ j * n * (s ^ j)⁻¹), N.mul_mem hm ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (pow_mem (hSN hs) j) n).mp hn
-      · rw [pow_succ, hmj]
-        group
-  obtain ⟨m, hm, hmx⟩ := hpow (2 ^ k)
-  rw [hk', mul_one] at hmx
-  have hcop : Nat.Coprime (2 ^ k) (orderOf (n * s)) :=
-    ((Nat.coprime_two_right.mpr hodd).pow_right k).symm
-  obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hu, hmx]
-  exact N.pow_mem hm u
-
 theorem sec123_odd_mem_Y [Finite G] {t : G} {L S : Subgroup G} (hf : Sec12Frame t L S)
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) {x : G} (hx : x ∈ (secM t S L ⊓ L) ⊔ S)
     (hodd : Odd (orderOf x)) : x ∈ secM t S L ⊓ L := by
@@ -123,9 +67,9 @@ theorem sec123_odd_mem_Y [Finite G] {t : G} {L S : Subgroup G} (hf : Sec12Frame 
   have hSN : S ≤ normalizer ((secM t S L ⊓ L : Subgroup G) : Set G) := by
     intro s hs
     rw [hML]
-    exact sec123_mem_normalizer_inf (hf.hCt (hS.1 hs))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hf.hCt (hS.1 hs))
       (Subgroup.le_normalizer (sec123_mem_normalizer_B hf (hf.hSM hs)))
-  exact sec123_odd_mem_sup hSN hS.2.1 hx hodd
+  exact mem_of_mem_sup_of_odd hSN hS.2.1 hx hodd
 
 theorem sec123_rhoB_injective [Finite G] {t : G} {L S X : Subgroup G} (hf : Sec12Frame t L S)
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) (hXY : X ≤ (secM t S L ⊓ L) ⊔ S)
@@ -172,7 +116,7 @@ theorem sec123_not_mem_sup {L S : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
   intro hmem
   have hcomm : ∀ l ∈ L, ∀ c ∈ centralizer (L : Set G), l * c = c * l :=
     fun l hl c hc => Subgroup.mem_centralizer_iff.mp hc l hl
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hmem
+  obtain ⟨l, hl, c, hc, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hmem
   have hcx : ∀ c' ∈ centralizer (L : Set G), ∀ y ∈ secB S L, c' * y * c'⁻¹ = y := by
     intro c' hc' y hy
     have h1 : c' * y = y * c' := (Subgroup.mem_centralizer_iff.mp hc' y (hBL hy)).symm

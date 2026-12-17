@@ -32,27 +32,6 @@ theorem isMaxElemAbelian_conjSub_of_conjSub_le {A : Subgroup X} (hA : IsMaxElemA
   · rw [hcard]
     exact hmax B hBT hBe
 
-omit [Finite X] in
-theorem gnAlt_mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  classical
-  let f : ↥H → ↥H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have := congrArg Subtype.val hxy
-    simp only [f] at this
-    exact Subtype.ext (by simpa using this)
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.1 hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := hsurj ⟨g * x * g⁻¹, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f] at this
-  have hxy : (y : G) = x := by simpa using this
-  rw [← hxy]
-  exact y.2
-
 namespace GNAltModData
 
 variable (S : GNAltModData T L g)
@@ -171,7 +150,7 @@ theorem map_conjSub_le_gnImg_thompsonJ (hX : GNSetting X T) (hL : IsComponentOf 
   have hlN : l ∈ Subgroup.normalizer (gnPre T L : Set X) := Subgroup.le_normalizer hl
   have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
   have hAN : A ≤ Subgroup.normalizer (gnPre T L : Set X) :=
-    hAJ.trans ((B6.thompsonJ_le_baum T).trans S.baum_le)
+    hAJ.trans ((C5.thompsonJ_le_baum' T).trans S.baum_le)
   have hsub : B6.conjSub l A ≤ T ⊔ gnC T := by
     intro x hx
     rw [B6.mem_conjSub] at hx
@@ -260,7 +239,7 @@ theorem conj_mem_J_of_conj_J_le_Q (hX : GNSetting X T) (hL : IsComponentOf L ⊤
     exact hxJ
   obtain ⟨y, hy, hyq⟩ := S.map_conjSub_thompsonJ_le hX hL hl hJQ ⟨_, hmem, rfl⟩
   have hyN : y ∈ Subgroup.normalizer (gnPre T L : Set X) :=
-    S.baum_le ((B6.thompsonJ_le_baum T) hy)
+    S.baum_le ((C5.thompsonJ_le_baum' T) hy)
   have hzN : l * (x : X) * l⁻¹ ∈ Subgroup.normalizer (gnPre T L : Set X) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hlN x.2) (Subgroup.inv_mem _ hlN)
   have hz : y⁻¹ * (l * (x : X) * l⁻¹) ∈ gnC T := (QuotientGroup.eq (s := gnC T)).1 hyq

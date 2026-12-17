@@ -47,7 +47,7 @@ theorem faM_spec {G : Nat} {W : List (Nat × Nat)} {m : Nat} (h : faM G W m = tr
 theorem commCount_tabC (c : Nat) : (mkCtx ()).commCount (tabC c) = commCountK c := by
   unfold Ctx8.commCount commCountK
   refine List.countP_congr fun k hk => ?_
-  rw [ctx_tt_tabC (range16 hk), commT_tabC']
+  rw [ctx_tt_tabC (range16 hk), commT_tabC]
 
 theorem faMap_eq (vc : List Nat) : faMap (mkCtx ()) vc = vc.foldl (fun arr c =>
     arr.set! (codeOf (compT 16 (compT 16 ((mkCtx ()).tab c) b0T)

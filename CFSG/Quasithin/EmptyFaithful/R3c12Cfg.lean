@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11L3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,7 +32,7 @@ theorem ClConfig.map (φ : X ≃* X') (h : ClConfig X) : ClConfig X' := by
     rw [← map_mul, hV2 v hv, map_one]
   · intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff φ V t₀).mpr (hTN ht₀)
+    exact (mem_normalizer_map_mulEquiv φ V t₀).mpr (hTN ht₀)
   · intro h1
     exact he1 (φ.injective (by rw [h1, map_one]))
   · rw [← map_pow, he3, map_one]

@@ -4,17 +4,13 @@ public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Quotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 universe u
 
 namespace CFSG.SignalizerFunctorTheorem
-
-theorem mem_centralizer_singleton_of_conj {H : Type*} [Group H] {a x : H}
-    (h : a * x * a⁻¹ = x) : x ∈ Subgroup.centralizer ({a} : Set H) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
 
 theorem NoFaithfulSection.exists_centralizing {G : Type*} [Group G] {A W T : Subgroup G}
     (h : NoFaithfulSection A W) (hTW : T ≤ W) (hAT : A ≤ Subgroup.normalizer (T : Set G))
@@ -51,7 +47,7 @@ theorem exists_centralizer_section_of_factor {p : ℕ} (hp : p.Prime) {X : Type*
     have hle : T ≤ W ⊓ Subgroup.centralizer {a} := fun x hx =>
       ⟨hNW (hTN hx), mem_centralizer_singleton_of_conj (hcent x hx)⟩
     exact hXT.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
-  · obtain ⟨a, haA, hmove⟩ := IsConcreteLE.not_le_iff_exists.mp hAT
+  · obtain ⟨a, haA, hmove⟩ := not_le_iff_exists_mem_notMem.mp hAT
     have ha1 : a ≠ 1 := by
       rintro rfl
       exact hmove (Subgroup.one_mem _)

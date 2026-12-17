@@ -4,6 +4,8 @@ public import CFSG.LieType.ChevTwo.Defs
 public import CFSG.RankThree.Literature.FSmithOrthogonal
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
 public import CFSG.LieType.ChevTwo.OrthogonalPlusTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -132,8 +134,6 @@ theorem goodQ_plus {n : ℕ} (hn : 2 ≤ n) : GoodQ (StatedQuadPlus (n + 1) (ZMo
           omega)]
     exact CFSG.RankThree.OrthogonalInvolutions.relIndex_omegaGroup _ _
 
-theorem hirr_one_one : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by decide
-
 theorem exists_ne_zero_of_finrank_eq_half_quadMinus {m : ℕ} (hm : 1 ≤ m)
     (U : Submodule (ZMod 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → ZMod 2))
     (hU : Module.finrank (ZMod 2) U =
@@ -141,7 +141,7 @@ theorem exists_ne_zero_of_finrank_eq_half_quadMinus {m : ℕ} (hm : 1 ≤ m)
     ∃ u ∈ U, CFSG.LieType.Universal.Spin.quadMinus m (ZMod 2) 1 1 u ≠ 0 := by
   by_contra hcon
   push Not at hcon
-  refine CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm hirr_one_one ⟨U, ?_, hcon⟩
+  refine CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus hm omHirrZ ⟨U, ?_, hcon⟩
   rw [hU, Module.finrank_fintype_fun_eq_card]
   simp only [Fintype.card_sum, Fintype.card_fin]
   omega
@@ -149,7 +149,7 @@ theorem exists_ne_zero_of_finrank_eq_half_quadMinus {m : ℕ} (hm : 1 ≤ m)
 theorem goodQ_minus {n : ℕ} (hn : 1 ≤ n) : GoodQ (StatedQuadMinus (n + 1) (ZMod 2) 1 1) := by
   have hq := CFSG.LieType.Universal.Spin.coe_quadMinus (n + 1) (ZMod 2) 1 1
   have hnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite (n + 1)
-    (ZMod 2) hirr_one_one
+    (ZMod 2) omHirrZ
   have hdim : Module.finrank (ZMod 2) (Fin (n + 1 - 1) ⊕ Fin (n + 1 - 1) ⊕ Fin 2 → ZMod 2) =
       2 * n + 2 := by
     rw [Module.finrank_fintype_fun_eq_card]
@@ -163,7 +163,7 @@ theorem goodQ_minus {n : ℕ} (hn : 1 ≤ n) : GoodQ (StatedQuadMinus (n + 1) (Z
         (exists_ne_zero_of_finrank_eq_half_quadMinus (by omega))
       exact (statedOmegaEquivDerived hq).isSimpleGroup
     · have := CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadMinus
-        (K := ZMod 2) (n := n + 1) (by omega) hirr_one_one
+        (K := ZMod 2) (n := n + 1) (by omega) omHirrZ
       exact isSimpleGroup_of_statedProj _
   · rw [relIndex_statedOmega_eq hq]
     rcases Nat.lt_or_ge n 2 with h2 | h2
@@ -176,17 +176,12 @@ theorem goodQ_minus {n : ℕ} (hn : 1 ≤ n) : GoodQ (StatedQuadMinus (n + 1) (Z
         (by omega)]
       exact CFSG.RankThree.OrthogonalInvolutions.relIndex_omegaGroup _ _
 
-theorem not_isSimpleGroup_statedOmega_plus_two :
-    ¬ IsSimpleGroup ↥(StatedOmega (StatedQuadPlus 2 (ZMod 2))) :=
-  not_isSimpleGroup_statedOmega_plus_two'
-
 namespace OrthBasic
 
 open QuadraticMap Module
-open CFSG.ClassicalGroups.Orthogonal (reflect reflect_apply_of_map_eq_one reflect_conj
-  reflect_mul_self reflect_mem_orthogonalGroup)
-open CFSG.RankThree.Literature.FSmith (zmod2_eq_zero_or_eq_one zmod2_eq_one_of_ne_zero
-  polar_self_zmod2 exists_ne_zero_polar_eq_zero)
+open CFSG.ClassicalGroups.Orthogonal (reflect reflect_conj reflect_mul_self
+  reflect_mem_orthogonalGroup)
+open CFSG.RankThree.Literature.FSmith (polar_self_zmod2 exists_ne_zero_polar_eq_zero)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
@@ -194,7 +189,7 @@ theorem exists_polar_eq_one (hnd : ∀ v, (∀ w, polar q v w = 0) → v = 0) {u
     ∃ x, polar q u x = 1 := by
   by_contra! h
   exact hu (hnd u fun w => by
-    rcases zmod2_eq_zero_or_eq_one (polar q u w) with h0 | h1
+    rcases zmod2_cases (polar q u w) with h0 | h1
     · exact h0
     · exact absurd h1 (h w))
 
@@ -203,7 +198,7 @@ theorem exists_nonsingular_perp_pair [FiniteDimensional (ZMod 2) V]
     {a x : V} (hax : polar q a x = 1) :
     ∃ c, q c = 1 ∧ polar q a c = 0 ∧ polar q x c = 0 := by
   obtain ⟨w, hw0, hwa, hwx⟩ := exists_ne_zero_polar_eq_zero (Q := q) h3 a x
-  rcases zmod2_eq_zero_or_eq_one (q w) with hqw | hqw
+  rcases zmod2_cases (q w) with hqw | hqw
   · obtain ⟨v, hv⟩ := exists_polar_eq_one hnd hw0
     have hxa : polar q x a = 1 := by rw [polar_comm]; exact hax
     set v' := v - polar q v x • a - polar q v a • x with hv'
@@ -216,7 +211,7 @@ theorem exists_nonsingular_perp_pair [FiniteDimensional (ZMod 2) V]
     have h3' : polar q w v' = 1 := by
       rw [hv', polar_sub_right, polar_sub_right, polar_smul_right, polar_smul_right,
         hwa, hwx, hv, smul_eq_mul, smul_eq_mul, mul_zero, mul_zero, sub_zero, sub_zero]
-    rcases zmod2_eq_zero_or_eq_one (q v') with hqv | hqv
+    rcases zmod2_cases (q v') with hqv | hqv
     · refine ⟨w + v', ?_, ?_, ?_⟩
       · rw [QuadraticMap.map_add q, hqw, hqv, h3', zero_add, zero_add]
       · rw [polar_add_right, polar_comm q a w, polar_comm q a v', hwa, h1, add_zero]
@@ -253,7 +248,7 @@ theorem exists_nonsingular_polar_eq_one [FiniteDimensional (ZMod 2) V]
     (ha : q a = 1) : ∃ b, q b = 1 ∧ polar q a b = 1 := by
   have ha0 : a ≠ 0 := by rintro rfl; rw [map_zero] at ha; exact zero_ne_one ha
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd ha0
-  rcases zmod2_eq_zero_or_eq_one (q x) with hqx | hqx
+  rcases zmod2_cases (q x) with hqx | hqx
   · obtain ⟨c, hc, hac, hxc⟩ := exists_nonsingular_perp_pair hnd h3 hx
     refine ⟨x + c, ?_, ?_⟩
     · rw [QuadraticMap.map_add q, hqx, hc, hxc, zero_add, add_zero]
@@ -266,9 +261,9 @@ theorem eq_of_reflect_eq (hnd : ∀ v, (∀ w, polar q v w = 0) → v = 0) {u v 
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd hu0
   have hxu : polar q x u = 1 := by rw [polar_comm]; exact hx
   have h1 := LinearEquiv.congr_fun h x
-  rw [reflect_apply_of_map_eq_one hu, reflect_apply_of_map_eq_one hv, hxu, one_smul] at h1
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hu, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv, hxu, one_smul] at h1
   have h2 := add_left_cancel h1
-  rcases zmod2_eq_zero_or_eq_one (polar q x v) with h0 | h0
+  rcases zmod2_cases (polar q x v) with h0 | h0
   · rw [h0, zero_smul] at h2
     exact absurd h2 hu0
   · rw [h0, one_smul] at h2
@@ -280,16 +275,16 @@ theorem reflect_ne_one (hnd : ∀ v, (∀ w, polar q v w = 0) → v = 0) {a : V}
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd ha0
   intro h
   have h1 := LinearEquiv.congr_fun h x
-  rw [reflect_apply_of_map_eq_one ha, polar_comm, hx, one_smul, FunLike.coe_one_eq_id, id] at h1
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha, polar_comm, hx, one_smul, FunLike.coe_one_eq_id, id] at h1
   exact ha0 (by simpa using h1)
 
 theorem reflect_mul_comm {a c : V} (ha : q a = 1) (hc : q c = 1) (hac : polar q a c = 0) :
     reflect q a * reflect q c = reflect q c * reflect q a := by
   have hca : polar q c a = 0 := by rw [polar_comm]; exact hac
   refine LinearEquiv.ext fun x => ?_
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply_of_map_eq_one ha,
-    reflect_apply_of_map_eq_one hc, reflect_apply_of_map_eq_one ha,
-    reflect_apply_of_map_eq_one hc, polar_add_left, polar_add_left, polar_smul_left,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha,
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha,
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc, polar_add_left, polar_add_left, polar_smul_left,
     polar_smul_left, hca, hac, smul_eq_mul, smul_eq_mul, mul_zero, mul_zero, add_zero, add_zero]
   abel
 
@@ -305,7 +300,7 @@ theorem eq_one_of_commute_reflect [FiniteDimensional (ZMod 2) V]
     rw [← reflect_conj hz a, hcomm a ha, mul_inv_cancel_right]
   refine LinearEquiv.ext fun v => ?_
   rw [FunLike.coe_one_eq_id, id]
-  rcases zmod2_eq_zero_or_eq_one (q v) with hv | hv
+  rcases zmod2_cases (q v) with hv | hv
   · obtain ⟨a, ha, hva⟩ := exists_nonsingular_perp hnd h3 v
     have hva' : q (v + a) = 1 := by
       rw [QuadraticMap.map_add q, hv, ha, hva, zero_add, add_zero]
@@ -317,15 +312,6 @@ theorem eq_one_of_commute_reflect [FiniteDimensional (ZMod 2) V]
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_commutator (O : Subgroup G) :
-    O ≤ Subgroup.normalizer ((⁅O, O⁆ : Subgroup G) : Set G) := by
-  rw [← Subgroup.map_subtype_commutator]
-  calc O = (⊤ : Subgroup O).map O.subtype := by
-        rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    _ = (Subgroup.normalizer (commutator O : Set O)).map O.subtype := by
-        rw [Subgroup.normalizer_eq_top]
-    _ ≤ _ := Subgroup.le_normalizer_map _
 
 theorem orderOf_eq_of_isSimpleGroup_of_comm {H : Type*} [Group H] [IsSimpleGroup H]
     (hc : ∀ a b : H, a * b = b * a) {x y : H} (hx : x ≠ 1) (hy : y ≠ 1) :
@@ -355,7 +341,7 @@ theorem commute_of_commute_commutator {O : Subgroup G}
     z * g = g * z := by
   have hc : z * g * z⁻¹ * g⁻¹ ∈ ⁅O, O⁆ := Subgroup.commutator_mem_commutator hzO hg
   have hconj : ∀ w ∈ ⁅O, O⁆, g⁻¹ * w * g ∈ ⁅O, O⁆ := fun w hw => by
-    have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator O (inv_mem hg)) w).mp hw
+    have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_self O (inv_mem hg)) w).mp hw
     rwa [inv_inv] at this
   have h1 := hZ _ hc fun w hw => by
     have h2 : Commute z (g⁻¹ * w * g) := hz _ (hconj w hw)

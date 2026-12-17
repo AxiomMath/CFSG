@@ -21,13 +21,6 @@ theorem commutator_le_innAutDerived (Y : Type*) [Group Y] :
     commutator (MulAut Y) ≤ innAutDerived Y :=
   le_sup_right
 
-theorem map_mem_commutator_mulAut (f : MulAut Y →* MulAut Z) {x : MulAut Y}
-    (hx : x ∈ commutator (MulAut Y)) : f x ∈ commutator (MulAut Z) := by
-  have : f x ∈ (commutator (MulAut Y)).map f := ⟨x, hx, rfl⟩
-  rw [commutator_def, Subgroup.map_commutator] at this
-  rw [commutator_def]
-  exact Subgroup.commutator_mono le_top le_top this
-
 theorem innerAut_le_commutator_of_perfect (hY : commutator Y = ⊤) :
     inner Y ≤ commutator (MulAut Y) := by
   rintro _ ⟨y, rfl⟩

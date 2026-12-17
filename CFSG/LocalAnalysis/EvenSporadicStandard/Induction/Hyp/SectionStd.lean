@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Section
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Transfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Cover
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -116,7 +118,7 @@ omit [Finite H] in
 include hs in
 theorem secStd_quasisimple (hPQ : P ≤ Q) (hPq : CFSG.IsQuasisimple ↥P) :
     CFSG.IsQuasisimple ↥(secStd Q P hs) :=
-  isQuasisimple_of_cover hPq (secStdHom Q P hs hPQ) (secStdHom_surjective Q P hs hPQ)
+  LocalCores.isQuasisimple_of_surjective hPq (secStdHom Q P hs hPQ) (secStdHom_surjective Q P hs hPQ)
     (secStdHom_ker_le Q P hs hPQ)
 
 omit [Finite H] in
@@ -133,7 +135,7 @@ theorem secStd_solStd (hPQ : P ≤ Q) (hPq : CFSG.IsQuasisimple ↥P)
     (hsQ : s ∉ centralizer (Q : Set H)) (hsP : s ∈ centralizer (P : Set H)) :
     SolStd (secStd Q P hs) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let xs : ↥(Q ⊔ zpowers s) := ⟨s, mem_sup_right (mem_zpowers s)⟩
+  let xs : ↥(Q ⊔ zpowers s) := ⟨s, Subgroup.mem_sup_right (mem_zpowers s)⟩
   let t : ↥(secGrp Q hs) := (secPre Q hs).rangeRestrict xs
   have ht1 : t * t = 1 := by
     apply Subtype.ext
@@ -152,6 +154,6 @@ theorem secStd_solStd (hPQ : P ≤ Q) (hPq : CFSG.IsQuasisimple ↥P)
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_iff.1 hsP (y : H) hy)
-  exact solStd_of_stdBare_of_involution hstd (secStd_quasisimple Q P hs hPQ hPq) ht2 htL
+  exact StdBare.solStd_of_involution hstd (secStd_quasisimple Q P hs hPQ hPq) ht2 htL
 
 end CFSG.EvenSporadicStandard.Induction.Hyp

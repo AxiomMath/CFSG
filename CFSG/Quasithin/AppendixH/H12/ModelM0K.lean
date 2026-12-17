@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H12.ModelAct
 public import CFSG.Certificates.Kernel.Mat12PSound
 public import CFSG.Quasithin.H13.L32NMatN
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -48,31 +49,16 @@ theorem contains_spanN_Wb (x : ℕ) : (spanN Wb).contains x = WM.testBit x := by
   rw [← spanMask_Wb, spanMask, testBit_maskOf]
   exact Bool.eq_iff_iff.2 (by simp)
 
-theorem testBit_raw (m y : ℕ) : m.testBit y = Nat.beq (Nat.land (Nat.shiftRight m y) 1) 1 := by
-  have e : Nat.land (Nat.shiftRight m y) 1 = m / 2 ^ y % 2 := by
-    change (m >>> y) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e]
-  refine Bool.eq_iff_iff.2 ?_
-  rw [Nat.beq_eq, ← Nat.one_and_eq_mod_two, ← Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (m >>> y) with h | h
-  · have h1 : 1 &&& m >>> y = 0 := by rw [Nat.one_and_eq_mod_two, h]
-    rw [h1]
-    exact ⟨fun hb => by simp [Nat.testBit, h1] at hb, fun h0 => absurd h0 (by decide)⟩
-  · have h1 : 1 &&& m >>> y = 1 := by rw [Nat.one_and_eq_mod_two, h]
-    rw [h1]
-    exact ⟨fun _ => rfl, fun _ => by simp [Nat.testBit, h1]⟩
-
 @[expose] def wmB (x : ℕ) : Bool := Nat.beq (Nat.land (Nat.shiftRight WM x) 1) 1
 
 @[expose] def commRow (X c : ℕ) : Bool := wmB (Nat.xor (mvNR (unpackQ X) c) c)
 
 theorem contains_Wb_raw (x : ℕ) : (spanN Wb).contains x = wmB x := by
-  rw [contains_spanN_Wb, testBit_raw]
+  rw [contains_spanN_Wb, testBit_eq_beq]
   rfl
 
 theorem comm_row_eq (X c : ℕ) : WM.testBit (mvN (unpackQ X) c ^^^ c) = commRow X c := by
-  rw [commRow, ← mvN_toR, testBit_raw]
+  rw [commRow, ← mvN_toR, testBit_eq_beq]
   rfl
 
 @[expose] def WL : List ℕ := [0, 5, 10, 15, 113, 116, 123, 126, 146, 151, 152, 157, 227, 230, 233, 236,
@@ -90,7 +76,7 @@ theorem wm_iff (x : ℕ) : WM.testBit x = true ↔ x ∈ WL := by
 theorem wm_xor {a b : ℕ} (ha : WM.testBit a = true) (hb : WM.testBit b = true) :
     WM.testBit (a ^^^ b) = true := by
   have h := List.all_eq_true.1 (List.all_eq_true.1 xor_check a ((wm_iff a).1 ha)) b ((wm_iff b).1 hb)
-  rw [testBit_raw]
+  rw [testBit_eq_beq]
   exact h
 
 theorem wm_zero : WM.testBit 0 = true := (wm_iff 0).2 List.mem_cons_self
@@ -136,7 +122,7 @@ theorem comm_mem (A : List ℕ) (hA : A.length = 12)
   have e : mvN A c ^^^ c = mvN (List.zipWith (· ^^^ ·) A (oneN 12)) c := by
     rw [mvN_zip A (oneN 12) (by rw [hA]; rfl) c, mvN_one12 hc]
   rw [e]
-  exact mvN_mem _ (fun b hb => by rw [testBit_raw]; exact hB b hb) c
+  exact mvN_mem _ (fun b hb => by rw [testBit_eq_beq]; exact hB b hb) c
 
 theorem tW_length (w : List ℕ) : (tW w).length = 12 := by
   change (evalW 12 gG w).length = 12

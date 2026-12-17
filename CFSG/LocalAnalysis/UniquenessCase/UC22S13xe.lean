@@ -16,15 +16,6 @@ open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22s13xe_odd_card_B {D : Data G} {Ch : Choice2011 G} (c : Ctx21 D Ch) :
-    Odd (Nat.card c.B) := by
-  by_contra h
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥c.B) 2 h
-  have h1 := uc22p21d_odd_orderOf_of_mem_calB1 c.hB x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact (by decide : ¬ Odd 2) h1
-
 theorem uc22s13xe_case136b (hThin : PartTwo.ThinList13)
     (hCyc : CFSG.RankThree.PartTwo.Sec11.CyclicSylowThreeOutAbelian) {D : Data G}
     {Ch : Choice2011 G} (hSig : UC6S846.SigmaStd D)
@@ -33,7 +24,7 @@ theorem uc22s13xe_case136b (hThin : PartTwo.ThinList13)
     (h1930 : H1930 D) (c : Ctx21 D Ch) (hB : c.B ≠ ⊥) (hH : Hyp2120 D c) {p : ℕ}
     (hp : p ∈ D.sig) : F13.Case136b D p c.B := by
   obtain ⟨_, _, _, _, _, _, _, _, _, hperm, _⟩ := c.hB
-  exact ⟨hB, c.hle.trans c.hBM, uc22s13xe_odd_card_B c, hperm, s21_2 D Ch h1930 c c.B le_rfl,
+  exact ⟨hB, c.hle.trans c.hBM, uc22p22f_odd_card_B c, hperm, s21_2 D Ch h1930 c c.B le_rfl,
     uc22s13xd_sylow hThin hCyc hSig hTU hN hsig c hH p hp⟩
 
 theorem uc22s13xe_hyp131_of_isPowTwo

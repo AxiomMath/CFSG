@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OuterSUField
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSUDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +52,7 @@ theorem planeGen_of_mem_fieldHom' {ℓ f p n : ℕ} {K : Type}
   have hcyc : IsCyclic (K ≃+* K) :=
     isCyclic_ringEquiv_of_card h.prime (by have := h.one_le; omega) hKcard
   have hfinAut : Finite (K ≃+* K) := Finite.of_injective _ DFunLike.coe_injective
-  have hτ : ι x₀ ∈ Subgroup.zpowers σ := OuterSUField.mem_zpowers_of_pow_eq_one hp hσ hτp
+  have hτ : ι x₀ ∈ Subgroup.zpowers σ := mem_zpowers_of_pow_eq_one_of_isCyclic hp hσ hτp
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hτ
   set b := x₀ * (fσ ^ j)⁻¹ with hbdef
   have hbE : b ∈ E := E.mul_mem hx₀E (E.inv_mem (zpow_mem hfσ j))
@@ -67,7 +68,7 @@ theorem planeGen_of_mem_fieldHom' {ℓ f p n : ℕ} {K : Type}
   have ha'1 : b * fσ ≠ 1 := fun h1 => hσ1 (by rw [← ha'ι, h1, map_one])
   have ha'ord : orderOf (b * fσ) = p := orderOf_eq_prime (hE.2 _ ha'E) ha'1
   obtain ⟨-, -, -, -, -, M', hM'⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn3 hne hp hp2
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hne hp hp2
       (b * fσ) ha'ord σ ha'ι hσ
   have h₀ : UnitaryFieldData ℓ (f / p) (fixSubfield σ) := fixSubfield_unitaryFieldData h hp hp2 hσ
   have hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c :=
@@ -185,7 +186,7 @@ theorem planeGen_outer_su_field' {ℓ f p n : ℕ} {K : Type} [Field K]
   by_cases hq₀ : n = 3 ∧ ℓ ^ (f / p) = 2
   · exact hexc hq₀.1 hq₀.2 hpf
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn3 hne hp hp2 a
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hne hp hp2 a
       haord _ rfl hσord
   have hmem : primeFormFieldHom h hC (primeFormFieldFactor h hC hn3 hne a) ∈
       E.map (MulAut.congr (primeFormConjHom h _ M)⁻¹).toMonoidHom := by

@@ -40,20 +40,6 @@ theorem omegaCenter_ne_bot [Finite Y] {p : ℕ} (hp : p.Prime) {D : Subgroup Y}
   rw [hxP, orderOf_one] at hxord
   exact hp.one_lt.ne hxord
 
-theorem mem_pCore_of_mem_normal_nilpotent [Finite Y] {p : ℕ} (hp : p.Prime) {N : Subgroup Y}
-    (hN : N.Normal) (hNnil : Group.IsNilpotent N) {x : Y} (hxN : x ∈ N) {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x ∈ CFSG.pCore p Y := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hxp : IsPGroup p (Subgroup.zpowers (⟨x, hxN⟩ : N)) := by
-    have hdvd : Nat.card (Subgroup.zpowers (⟨x, hxN⟩ : N)) ∣ p ^ k := by
-      rw [Nat.card_zpowers, Subgroup.orderOf_mk]
-      exact orderOf_dvd_of_pow_eq_one hx
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    exact IsPGroup.of_card hj
-  obtain ⟨S, hS⟩ := hxp.exists_le_sylow
-  have h1 : (⟨x, hxN⟩ : N) ∈ (S : Subgroup N) := hS (Subgroup.mem_zpowers _)
-  exact Sylow.map_le_pCore hN hNnil p S ⟨⟨x, hxN⟩, h1, rfl⟩
-
 namespace Bender38Action
 
 variable {ρ : Y →* MulAut A} {W Q : Subgroup A} {X R : Subgroup Y}
@@ -119,7 +105,7 @@ theorem pCore_le [Finite A] [Finite Y] (hne : ¬ (Nat.card W = 2 ∧ Nat.card Q 
   have hUX := hD.pCore_inf_ne_bot hne hp hU
   set F₀ := CFSG.fittingSubgroupOf X with hF₀
   have hF₀X : F₀ ≤ X := CFSG.fittingSubgroupOf_le X
-  have hF₀nil : Group.IsNilpotent F₀ := CFSG.fittingSubgroupOf_isNilpotent X
+  have hF₀nil : Group.IsNilpotent F₀ := OddStandard.HigherRank.YamadaG23.litFit_nilpotent X
   have hRF₀ : R ≤ F₀ := hD.le_fittingSubgroupOf
   set D := (CFSG.pCore p X).map X.subtype with hDdef
   have hDp : IsPGroup p D := CFSG.pCore_isPGroup.map X.subtype
@@ -131,7 +117,7 @@ theorem pCore_le [Finite A] [Finite Y] (hne : ¬ (Nat.card W = 2 ∧ Nat.card Q 
   have hpelem : ∀ x ∈ F₀, ∀ k : ℕ, x ^ p ^ k = 1 → x ∈ D := by
     rintro _ ⟨x, hx, rfl⟩ k hk
     have hk' : x ^ p ^ k = 1 := Subtype.ext (by simpa using hk)
-    exact ⟨x, mem_pCore_of_mem_normal_nilpotent hp CFSG.fittingSubgroup_normal
+    exact ⟨x, Quasithin.He16.mem_pCore_of_mem_normal_nilpotent hp CFSG.fittingSubgroup_normal
       CFSG.fittingSubgroup_nilpotent hx hk', rfl⟩
   have hUXD : U ⊓ X ≤ D := by
     rintro u ⟨huU, huX⟩
@@ -142,7 +128,7 @@ theorem pCore_le [Finite A] [Finite Y] (hne : ¬ (Nat.card W = 2 ∧ Nat.card Q 
     have hUnil : Group.IsNilpotent (U.subgroupOf X) := hUp'.isNilpotent
     obtain ⟨k, hk⟩ := hUp ⟨u, huU⟩
     have hk' : (⟨u, huX⟩ : X) ^ p ^ k = 1 := Subtype.ext (by simpa using hk)
-    exact ⟨⟨u, huX⟩, mem_pCore_of_mem_normal_nilpotent hp hUn' hUnil
+    exact ⟨⟨u, huX⟩, Quasithin.He16.mem_pCore_of_mem_normal_nilpotent hp hUn' hUnil
       (show (⟨u, huX⟩ : X) ∈ U.subgroupOf X from huU) hk', rfl⟩
   have hDne : D ≠ ⊥ := fun h => hUX (le_bot_iff.mp (h ▸ hUXD))
   have hP := omegaCenter_ne_bot hp hDp hDne
@@ -159,7 +145,7 @@ theorem pCore_le [Finite A] [Finite Y] (hne : ¬ (Nat.card W = 2 ∧ Nat.card Q 
     intro u hu
     have : (⟨u, (le_sup_right : U ≤ E) hu⟩ : E) ∈ H := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨u, hu, huH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
+  obtain ⟨u, hu, huH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
   have hnorm : ∀ g ∈ Subgroup.normalizer (H : Set E), ∀ d ∈ D, (g : Y) * d * (g : Y)⁻¹ ∈ D := by
     intro g hg d hd
     have h1 := (Subgroup.mem_normalizer_iff.mp hg ⟨d, (le_sup_left : D ≤ E) hd⟩).mp hd
@@ -189,7 +175,7 @@ theorem card_eq_of_ne_top [Finite A] [Finite Y] (hXY : X ≠ ⊤) :
     rw [CFSG.fitting_eq_sup_pCore]
     exact iSup_le fun p => hD.pCore_le hne (Nat.prime_of_mem_primeFactors p.1.2)
   have hF₀X : CFSG.fittingSubgroupOf X ≤ X := CFSG.fittingSubgroupOf_le X
-  have hF₀nil := CFSG.fittingSubgroupOf_isNilpotent X
+  have hF₀nil := OddStandard.HigherRank.YamadaG23.litFit_nilpotent X
   have hRF₀ := hD.le_fittingSubgroupOf
   have hFYF₀ : CFSG.fittingSubgroup Y ≤ CFSG.fittingSubgroupOf X :=
     CFSG.le_fittingSubgroupOf_of_normal_nilpotent hFY CFSG.fittingSubgroup_normal
@@ -219,7 +205,7 @@ theorem card_eq_of_ne_top [Finite A] [Finite Y] (hXY : X ≠ ⊤) :
       refine Nat.mem_primeFactors.mpr ⟨hp, ?_, Nat.card_pos.ne'⟩
       exact hsord ▸ orderOf_dvd_natCard s
   have hpelem : ∀ x ∈ CFSG.fittingSubgroup Y, ∀ k : ℕ, x ^ p ^ k = 1 → x ∈ D :=
-    fun x hx k hk => mem_pCore_of_mem_normal_nilpotent hp CFSG.fittingSubgroup_normal
+    fun x hx k hk => Quasithin.He16.mem_pCore_of_mem_normal_nilpotent hp CFSG.fittingSubgroup_normal
       CFSG.fittingSubgroup_nilpotent hx hk
   have hDne : D ≠ ⊥ := by
     intro h

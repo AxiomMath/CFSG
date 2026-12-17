@@ -4,6 +4,18 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4
 public import CFSG.Quasithin.Vol2.Ch4Sec3A7Perm
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4310Mod
 import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -65,17 +77,7 @@ theorem card_quot_pCore_le_card_range {Λ X : Type} [Group Λ] [Finite Λ] [Grou
       _ ≤ _ := Nat.mul_le_mul_left _ hle
   omega
 
-theorem le_pCore_of_normal {Λ : Type} [Group Λ] {N : Subgroup Λ} (hN : N.Normal)
-    (h2 : IsPGroup 2 N) : N ≤ CFSG.pCore 2 Λ :=
-  le_sSup ⟨hN, h2⟩
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le {S X H : Subgroup G} (hS : IsSylowTwoOf S H) (hSX : S ≤ X)
-    (hXH : X ≤ H) : IsSylowTwoOf S X :=
-  ⟨hSX, hS.2.1, fun h => hS.2.2
-    (h.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex S X H hSX hXH)))⟩
 
 omit [Finite G] in
 theorem le_of_noTwoQuotient {K J P : Subgroup G}
@@ -178,7 +180,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hSK := sk.S_le_normalizer
   have hLK := sk.L_le_K
   have hcardK : Nat.card (ModO2 K) = 2520 := by
-    rw [card_modO2_of_surjective α₀ hα₀ hker₀, A7.card_alt7]
+    rw [card_modO2_of_surjective α₀ hα₀ hker₀, card_alt7]
   obtain ⟨hLblk, hVeq, hInd, hMK⟩ : IsAltBlockType (conjClosure L (H ⊓ M)) 5 ∧
       V = blockU (conjClosure L (H ⊓ M)) ∧ InducesTransposition R K 7 ∧
       H ⊓ M ⊓ K = K ⊓ Subgroup.normalizer (R : Set G) := by
@@ -187,7 +189,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have hm5 : m = 5 := by
         obtain ⟨-, α₁, hα₁, hker₁, -⟩ := hKb
         have h1 := card_modO2_of_surjective α₁ hα₁ hker₁
-        rw [card_of_alt' (by omega) (MulEquiv.refl _), hcardK] at h1
+        rw [card_of_alt (by omega) (MulEquiv.refl _), hcardK] at h1
         rcases hm with rfl | rfl
         · rfl
         · exfalso
@@ -207,10 +209,10 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
     · exfalso
       obtain ⟨h4, -, -⟩ := c4
       rcases h4 with h | h
-      · have h1 := F420.card_of_l42 h
+      · have h1 := Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h
         rw [hcardK] at h1
         norm_num at h1
-      · have h1 := F420.card_of_l52 h
+      · have h1 := Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h
         rw [hcardK] at h1
         norm_num at h1
   have hLeq : conjClosure L (H ⊓ M) = L := h41.1.symm
@@ -239,11 +241,11 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
     A7.apply_eq_of_perfect ((alternatingGroup (Fin 7)).subtype.comp φ) hab hLperf
       (fun l => hcomm _ (hLNR l.2))
   have hkerφ : φ.ker ≤ CFSG.pCore 2 L := by
-    apply le_pCore_of_normal (MonoidHom.normal_ker φ)
+    apply Stellmacher.PU.L3YC.le_pCore_two' (MonoidHom.normal_ker φ)
     rintro ⟨l, hl⟩
     have h1 : Subgroup.inclusion hLK l ∈ α.ker := hl
     rw [hkerα] at h1
-    have h2 : ((l : L) : G) ∈ pCoreOf 2 K := (mem_pCoreOf_iff' _).mpr h1
+    have h2 : ((l : L) : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
     obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 K) ⟨l, h2⟩
     refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
     have := congrArg Subtype.val hm
@@ -277,13 +279,13 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hO2LK : pCoreOf 2 L ≤ pCoreOf 2 K := by
     intro x hx
     have hxL : x ∈ L := pCoreOf_le 2 L hx
-    have hl := (mem_pCoreOf_iff' (⟨x, hxL⟩ : L)).mp hx
+    have hl := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨x, hxL⟩ : L)).mp hx
     have h1 : (⟨x, hxL⟩ : L) ∈ φ.ker := by
       rw [hkerφeq]
       exact hl
     have h2 : Subgroup.inclusion hLK ⟨x, hxL⟩ ∈ α.ker := h1
     rw [hkerα] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   have hUQ : blockU K ≤ pCoreOf 2 K :=
     commutator_le_left_of_le_normalizer (le_normalizer_pCoreOf 2 K)
   have hQS : pCoreOf 2 K ≤ S := sk.pCoreOf_K_le_S hR hC h37 h38 h39
@@ -301,7 +303,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       le_pCoreOf_of_le_normalizer 2 inf_le_left
         (fun l hl => mem_normalizer_inf (Subgroup.le_normalizer hl) (hLU hl))
         ((pCoreOf_isPGroup 2 K).to_le (inf_le_right.trans hUQ))
-    rw [commutator_eq_commutator_commutator_of_perfect' hperfL hUL, hVeq]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperfL hUL, hVeq]
     exact Subgroup.commutator_mono (h1.trans h2) le_rfl
   obtain ⟨x, hxa, hxb⟩ : ∃ x : Fin 7, x ≠ a ∧ x ≠ b := by
     obtain ⟨y, z, hyz, hya, hyb, -, -, -, -⟩ := A7.exists_two_ne_of_three a b a
@@ -394,7 +396,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have h2 : αL (conjOn L x (hTL x.2) ⟨l, hl⟩ * (⟨l, hl⟩ : L)⁻¹) = 1 := by
         rw [map_mul, map_inv, h1, mul_inv_cancel]
       rw [← MonoidHom.mem_ker, hkerαL] at h2
-      have h3 := (pCoreOf 2 L).inv_mem ((mem_pCoreOf_iff' _).mpr h2)
+      have h3 := (pCoreOf 2 L).inv_mem ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2)
       have e : ((conjOn L x (hTL x.2) ⟨l, hl⟩ * (⟨l, hl⟩ : L)⁻¹ : L) : G)⁻¹ =
           l * x * l⁻¹ * (x : G)⁻¹ := by
         rw [Subgroup.coe_mul, Subgroup.coe_inv, conjOn_apply]
@@ -408,7 +410,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have hx2 : (x : G) ∈ centralizerSection M L (pCoreOf 2 L) := hx.2
       have h1 := ((mem_centralizerSection_iff_of_le (pCoreOf_le 2 L)).mp hx2).2 l l.2
       have h2 : (conjOn L x (hTL x.2) l * l⁻¹ : L) ∈ CFSG.pCore 2 L := by
-        apply (mem_pCoreOf_iff' _).mp
+        apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
         have e : ((conjOn L x (hTL x.2) l * l⁻¹ : L) : G) =
             ((l : G) * x * (l : G)⁻¹ * (x : G)⁻¹)⁻¹ := by
           rw [Subgroup.coe_mul, Subgroup.coe_inv, conjOn_apply]
@@ -421,7 +423,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hψ8 : Nat.card ψ.range ≤ 8 := by
     have hdvd : Nat.card ψ.range ∣ 120 := by
-      rw [← A7.card_mulAut_alt5]
+      rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
       exact Subgroup.card_subgroup_dvd_card _
     have h2 : IsPGroup 2 ψ.range := by
       rw [MonoidHom.range_eq_map]
@@ -459,7 +461,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have h2 : ((Subgroup.inclusion hLK l * Subgroup.inclusion inf_le_right s *
           (Subgroup.inclusion hLK l)⁻¹ * (Subgroup.inclusion inf_le_right s)⁻¹ : K) : G) ∈
             pCoreOf 2 K := hO2LK h1
-      rw [mem_pCoreOf_iff', ← hkerα, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv,
+      rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← hkerα, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv,
         map_inv] at h2
       show α₁ s * φ l = φ l * α₁ s
       have e : φ l * α₁ s * (φ l)⁻¹ * (α₁ s)⁻¹ = 1 := h2
@@ -474,7 +476,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have hsQ : (s : G) ∈ pCoreOf 2 K := by
         have h1 : Subgroup.inclusion inf_le_right s ∈ α.ker := h
         rw [hkerα] at h1
-        exact (mem_pCoreOf_iff' _).mpr h1
+        exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
       have hmemL : (l : G) * s * l⁻¹ * (s : G)⁻¹ ∈ L := by
         have h1 := (Subgroup.mem_normalizer_iff.mp (hSL s.2.1) l⁻¹).mp (L.inv_mem hl)
         have e : (l : G) * s * l⁻¹ * (s : G)⁻¹ = l * (s * l⁻¹ * (s : G)⁻¹) := by group
@@ -486,9 +488,9 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have hk1 : (⟨(l : G) * s * l⁻¹ * (s : G)⁻¹, hmemL⟩ : L) ∈ φ.ker := by
         show α (Subgroup.inclusion hLK ⟨_, hmemL⟩) = 1
         rw [← MonoidHom.mem_ker, hkerα]
-        exact (mem_pCoreOf_iff' _).mp hmemQ
+        exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hmemQ
       rw [hkerφeq] at hk1
-      exact (mem_pCoreOf_iff' _).mpr hk1
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hk1
   have hα₁8 : Nat.card α₁.range = 8 := by
     apply A7.card_eq_eight_of_isPGroup
     · rw [MonoidHom.range_eq_map]
@@ -541,10 +543,10 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hRp2 : IsPGroup 2 Rp := hT2.to_le inf_le_left
   have hKH : K ≤ H := le_of_mem_cComp sk.cComp
   have hSsylKS : IsSylowTwoOf S (K ⊔ S) :=
-    isSylowTwoOf_of_le_of_le (sk.base.isSylowTwoOf_S_H hR hC h37 h38 h39) le_sup_right
+    ya7_isSylowTwoOf_restrict (sk.base.isSylowTwoOf_S_H hR hC h37 h38 h39) le_sup_right
       (_root_.sup_le hKH inf_le_right)
   have hO2KS : pCoreOf 2 (K ⊔ S) ≤ R := by
-    have h1 : pCoreOf 2 (K ⊔ S) ≤ S := pCoreOf_two_le_of_isSylowTwoOf hSsylKS
+    have h1 : pCoreOf 2 (K ⊔ S) ≤ S := F53Push.pCoreOf_le_of_sylow hSsylKS
     rw [hR43]
     refine le_inf h1 (le_inf (h1.trans inf_le_left) ?_)
     intro x hx
@@ -570,9 +572,9 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       (pCoreOf_isPGroup 2 _)
     refine _root_.sup_le (fun k hk => le_normalizer_pCoreOf 2 (K ⊔ R) (Subgroup.mem_sup_left hk))
       (fun s hs => normalizer_le_normalizer_pCoreOf 2 (K ⊔ R) ?_)
-    apply mem_normalizer_of_map_conj_le
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hSK hs),
-      map_conj_eq_of_mem_normalizer (hSR hs)]
+    apply mem_normalizer_of_map_le
+    rw [Subgroup.map_sup, map_conj_eq_self (hSK hs),
+      map_conj_eq_self (hSR hs)]
   have hU1 : blockU K ≠ ⊥ := blockU_ne_bot hperf (ne_bot_of_mem_cComp sk.cComp) hchar
   have hUab : ∀ u ∈ blockU K, ∀ u' ∈ blockU K, u * u' = u' * u := fun u hu u' hu' =>
     (Subgroup.mem_centralizer_iff.mp (hshort.2.2.1.1 hu).2 u' (hUQ hu')).symm
@@ -597,7 +599,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have hsm : s ^ 2 ^ m = 1 := by
         have := congrArg Subtype.val hm
         simpa using this
-      obtain ⟨k', hk', hkk'⟩ := exists_pow_eq_mul_of_mem_normalizer (hSK hs) hk (2 ^ m)
+      obtain ⟨k', hk', hkk'⟩ := pow_mul_mem_coset (hSK hs) hk (2 ^ m)
       rw [hsm, mul_one] at hkk'
       have hk'C : k' ∈ C := by
         rw [← hkk']
@@ -611,7 +613,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
             have h3 := h1.2 l l.2
             have h4 : (l * ⟨k', hk'⟩ * l⁻¹ * (⟨k', hk'⟩ : K)⁻¹ : K) ∈ α.ker := by
               rw [hkerα]
-              exact (mem_pCoreOf_iff' _).mp h3
+              exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp h3
             simp only [MonoidHom.mem_ker, map_mul, map_inv] at h4
             calc α ⟨k', hk'⟩ * α l =
                 (α l * α ⟨k', hk'⟩ * (α l)⁻¹ * (α ⟨k', hk'⟩)⁻¹)⁻¹ * (α l * α ⟨k', hk'⟩) := by
@@ -620,7 +622,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
           exact A7.eq_one_of_commute_fixSet hab _ fun c _ => hc c
         have h3 : (⟨k', hk'⟩ : K) ∈ α.ker := h2
         rw [hkerα] at h3
-        exact (mem_pCoreOf_iff' _).mpr h3
+        exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h3
       obtain ⟨m', hm'⟩ := (pCoreOf_isPGroup 2 K) ⟨k', hk'Q⟩
       refine ⟨m + m', Subtype.ext ?_⟩
       have := congrArg Subtype.val hm'
@@ -651,7 +653,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       K ⊔ S ≤ Subgroup.normalizer (R₀ : Set G) →
       ¬ Rp ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (R₀ : Set G) := by
     intro R₀ hR₀ hR₀R hKSR₀ hle
-    obtain ⟨y, hyRp, hyN, hyR⟩ := A4.exists_mem_normalizer_not_mem hRp2 hRRp
+    obtain ⟨y, hyRp, hyN, hyR⟩ := exists_mem_normalizer_ssub_twoGroup hRp2 hRRp
     have hy : y ∈ Rp ⊓ Subgroup.normalizer (R₀ : Set G) := ⟨hyRp, hle ⟨hyRp, hyN⟩⟩
     rw [hII R₀ hR₀ hR₀R hKSR₀] at hy
     exact hyR hy
@@ -674,7 +676,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       exact hyodd.of_dvd_nat h1
     have hfix : (α ⟨y, hyK⟩ : Equiv.Perm (Fin 7)) a = a ∧
         (α ⟨y, hyK⟩ : Equiv.Perm (Fin 7)) b = b := by
-      rcases A7.fix_or_swap_of_commute hab hc with h | ⟨h1, h2⟩
+      rcases fix_or_swap hab hc with h | ⟨h1, h2⟩
       · exact h
       · exfalso
         set g := (α ⟨y, hyK⟩ : Equiv.Perm (Fin 7))
@@ -702,7 +704,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
       have : α (Subgroup.inclusion hLK l) = α ⟨y, hyK⟩ := hl
       rw [this, inv_mul_cancel]
     rw [hkerα] at hq
-    have hqQ := (mem_pCoreOf_iff' _).mpr hq
+    have hqQ := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hq
     have e : y = (l : G) * (((Subgroup.inclusion hLK l)⁻¹ * ⟨y, hyK⟩ : K) : G) := by
       simp
     rw [e]
@@ -791,7 +793,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hNM : Subgroup.normalizer ((Subgroup.zpowers (u₀ : G) : Subgroup G) : Set G) ≤ M :=
     isUniqueM_normalizer_le sk.lemma_4_3_5 (Subgroup.zpowers_ne_bot.mpr hu₀1) hu₀2 hX
   have hVC : V ≤ Subgroup.centralizer (Rp : Set G) :=
-    ((sk.base.hyp421.V_le sk.base.hyp.normal).trans (A4.omegaOneCenterOf_le_centerOf _)).trans
+    ((sk.base.hyp421.V_le sk.base.hyp.normal).trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _)).trans
       (A4.centerOf_le_centralizer _)
   obtain ⟨L', hL'⟩ : ∃ L' : Subgroup G, L' = L.map (MulAut.conj (k : G)).toMonoidHom :=
     ⟨_, rfl⟩
@@ -808,10 +810,10 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
         _ = (k : G)⁻¹ * (v : G) * k * ((k : G)⁻¹ * r * k) := by group
     have hN : (k : G)⁻¹ * r * k ∈ Subgroup.normalizer (L : Set G) :=
       sk.base.hyp.normal (hNM (hCN hc))
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     refine le_of_eq ?_
-    rw [hL', ← map_conj_mul, show r * (k : G) = (k : G) * ((k : G)⁻¹ * r * k) by group,
-      map_conj_mul L (k : G) ((k : G)⁻¹ * r * k), map_conj_eq_of_mem_normalizer hN]
+    rw [hL', ← conj_map_mul, show r * (k : G) = (k : G) * ((k : G)⁻¹ * r * k) by group,
+      conj_map_mul L (k : G) ((k : G)⁻¹ * r * k), map_conj_eq_self hN]
   have hL'K : L' ≤ K := by
     rw [hL']
     rintro _ ⟨l, hl, rfl⟩
@@ -861,7 +863,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
     have h3 : j⁻¹ * ⟨g, hg⟩ ∈ α.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hjg, inv_mul_cancel]
     rw [hkerα] at h3
-    exact (mem_pCoreOf_iff' _).mpr h3
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h3
   have hZU : blockZ K ≤ blockU K := inf_le_left
   have hZC : blockZ K ≤ Subgroup.centralizer (K : Set G) := inf_le_right
   obtain ⟨J₁, hJ₁⟩ : ∃ J₁ : Subgroup G, J₁ = J ⊔ blockZ K := ⟨_, rfl⟩
@@ -907,7 +909,7 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
     intro g hg
     obtain ⟨j, hj, q, hq, rfl⟩ := hKJQ g hg
     refine Subgroup.mul_mem _ (Subgroup.le_normalizer (hJJ₁ hj)) ?_
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨y, hy, rfl⟩
     have hc : q * y * q⁻¹ * y⁻¹ ∈ blockU K := by
       rw [← commutatorElement_def]
@@ -938,9 +940,9 @@ theorem not_isA7Block (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37
   have hRpK : Rp ≤ Subgroup.normalizer (K : Set G) := by
     intro r hr
     rw [← hJeq]
-    apply mem_normalizer_of_map_conj_le
-    rw [hJ, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hTL hr.1),
-      map_conj_eq_of_mem_normalizer (hRpL' hr)]
+    apply mem_normalizer_of_map_le
+    rw [hJ, Subgroup.map_sup, map_conj_eq_self (hTL hr.1),
+      map_conj_eq_self (hRpL' hr)]
   have hQ1 : pCoreOf 2 K ≠ ⊥ := fun h => hU1 (le_bot_iff.mp (h ▸ hUQ))
   have hHQ : Subgroup.normalizer ((pCoreOf 2 K : Subgroup G) : Set G) = H :=
     sk.base.inM.1.2 _ ⟨pCoreOf 2 K, hQ1, pCoreOf_isPGroup 2 K, rfl⟩

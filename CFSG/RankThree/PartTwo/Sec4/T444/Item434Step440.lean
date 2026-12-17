@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec5.Item37
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -265,7 +266,7 @@ theorem zpowers_eq_omegaOneCenterThree_aux (h : Ctx434Core G A M Q) {a : G} (ha 
   have hcard_a : Nat.card (Subgroup.zpowers a) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime ha3 ha1
-  have hW₁e : CFSG.Assembly.IsElemAbelian 3 W₁ := Source.isElemAbelian_of_le h.isE27.1 hW₁A
+  have hW₁e : CFSG.Assembly.IsElemAbelian 3 W₁ := Open.IsElemAbelian.mono h.isE27.1 hW₁A
   have hW₁card : Nat.card W₁ = Nat.card W :=
     Subgroup.card_map_of_injective (MulAut.conj ((c : G)⁻¹)).injective
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (h.isE27.isPGroup.to_le hW₁A)
@@ -277,7 +278,7 @@ theorem zpowers_eq_omegaOneCenterThree_aux (h : Ctx434Core G A M Q) {a : G} (ha 
     push Not at hk2
     interval_cases k <;> omega
   have hW₁2 : 2 ≤ CFSG.Open.pRank 3 W₁ :=
-    hk2.trans (le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+    hk2.trans (le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
       Nat.prime_three W₁) ⟨W₁, le_rfl, hW₁e, hk⟩)
   have hP₁M : P₁' ≤ M := by
     have hP₁W : P₁' ≤ Subgroup.centralizer (W₁ : Set G) := Subgroup.le_centralizer_iff.mp hW₁C

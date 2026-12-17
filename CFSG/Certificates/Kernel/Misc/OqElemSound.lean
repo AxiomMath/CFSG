@@ -6,6 +6,11 @@ public import Batteries.Data.Nat.Bitwise.Lemmas
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqDataKill
 public import Mathlib.Algebra.GroupWithZero.Nat
 public import Mathlib.Data.List.GetD
+import CFSG.Shared.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqData
+import CFSG.Shared.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_18
+import CFSG.Shared.Mathlib.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Basic_3
 
 public section
 
@@ -131,14 +136,6 @@ private theorem lin_eq_xorBits (f : ℕ → ℕ) (hadd : ∀ x y, f (x ^^^ y) = 
 
 private def unpack9 (P : ℕ) : List ℕ := (List.range 9).map fun i => P / 512 ^ i % 512
 
-private theorem fld6_eq (P i : ℕ) : fld6 P i = P / 64 ^ i % 64 := by
-  have : fld6 P i = (P >>> (6 * i)) &&& (2 ^ 6 - 1) := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.pow_mul]
-
-private theorem fld9_eq (P i : ℕ) : fld9 P i = P / 512 ^ i % 512 := by
-  have : fld9 P i = (P >>> (9 * i)) &&& (2 ^ 9 - 1) := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.pow_mul]
-
 private theorem fld6_lt (P i : ℕ) : fld6 P i < 64 := by
   rw [fld6_eq]; exact Nat.mod_lt _ (by decide)
 
@@ -150,13 +147,6 @@ private theorem unpack6_getD (P : ℕ) {j : ℕ} (hj : j < 6) : (unpack6 P).getD
 
 private theorem unpack9_getD (P : ℕ) {j : ℕ} (hj : j < 9) : (unpack9 P).getD j 0 = fld9 P j := by
   simp [unpack9, fld9_eq, hj, List.getD_eq_getElem?_getD]
-
-private theorem bit_eq (v j : ℕ) : bit v j = if v.testBit j then 1 else 0 := by
-  have h : bit v j = (v >>> j) &&& 1 := rfl
-  have h2 : v.testBit j = (v >>> j).testBit 0 := by simp
-  rw [h, Nat.and_one_is_mod, h2, Nat.testBit_zero]
-  have := Nat.mod_two_eq_zero_or_one (v >>> j)
-  by_cases h3 : (v >>> j) % 2 = 1 <;> simp [h3]; omega
 
 private theorem natrec_xor (f : ℕ → ℕ) (v n : ℕ) :
     (Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.xor acc (Nat.mul (bit v j) (f j))) n : ℕ)
@@ -202,12 +192,6 @@ private theorem evalE_lt (P v : ℕ) : evalE (unpack9 P) v < 512 := by
     · rw [List.getD_eq_default _ _ (by simp [unpack9]; omega)]; decide
   exact this
 
-private theorem evalV_xor (l : List ℕ) (x y : ℕ) :
-    evalV l (x ^^^ y) = evalV l x ^^^ evalV l y := xorBits_xor _ 6 x y
-
-private theorem evalE_xor (l : List ℕ) (x y : ℕ) :
-    evalE l (x ^^^ y) = evalE l x ^^^ evalE l y := xorBits_xor _ 9 x y
-
 private theorem evalV_basis (l : List ℕ) {i : ℕ} (hi : i < 6) : evalV l (2 ^ i) = l.getD i 0 :=
   xorBits_basis _ hi
 
@@ -238,9 +222,6 @@ private theorem unpack6_basis (P : ℕ) {i : ℕ} (hi : i < 6) :
     evalV (unpack6 P) (2 ^ i) = P / 64 ^ i % 64 := by
   rw [evalV_basis _ hi, unpack6_getD P hi, fld6_eq]
 
-private theorem two_pow_lt {i : ℕ} (hi : i < 6) : 2 ^ i < 64 :=
-  lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide) hi) (by decide)
-
 private theorem compT_getD (a b : List ℕ) {j : ℕ} (hj : j < b.length) :
     (compT a b).getD j 0 = evalV a (b.getD j 0) := by
   simp [compT, List.getD_eq_getElem?_getD, hj]
@@ -248,7 +229,7 @@ private theorem compT_getD (a b : List ℕ) {j : ℕ} (hj : j < b.length) :
 private theorem g_add (r s : ℕ) (x y : ℕ) :
     evalV (unpack6 r) (evalV (unpack6 s) (x ^^^ y)) =
       evalV (unpack6 r) (evalV (unpack6 s) x) ^^^ evalV (unpack6 r) (evalV (unpack6 s) y) := by
-  rw [evalV_xor, evalV_xor]
+  rw [LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor]
 
 private theorem compT_basis (r s : ℕ) {j : ℕ} (hj : j < 6) :
     (compT (unpack6 r) (unpack6 s)).getD j 0 =
@@ -283,29 +264,13 @@ private theorem packT_unpack (r s : ℕ) :
           (l := List.range 6)).symm
 
 
-private theorem eAndB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-private theorem eOrB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [orB]
-
-private theorem eNotB_iff {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
-private theorem eImpB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> simp [impB]
-
-private theorem eEqN_iff {a b : ℕ} : eqN a b = true ↔ a = b := by
-  change Nat.beq a b = true ↔ _
-  exact ⟨Nat.eq_of_beq_eq_true, fun h => by subst h; exact Nat.beq_refl a⟩
-
 private theorem eAllN_iff {m : ℕ} {f : ℕ → Bool} :
     allN m f = true ↔ ∀ i, i < m → f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ m ih =>
     change andB (f m) (allN m f) = true ↔ _
-    rw [eAndB_iff, ih, Nat.forall_lt_succ_right, and_comm]
+    rw [KS.SlpPc.slw_and, ih, Nat.forall_lt_succ_right, and_comm]
 
 private theorem eAnyN_iff {m : ℕ} {f : ℕ → Bool} :
     anyN m f = true ↔ ∃ i, i < m ∧ f i = true := by
@@ -316,7 +281,7 @@ private theorem eAnyN_iff {m : ℕ} {f : ℕ → Bool} :
     exact absurd h (by decide)
   | succ m ih =>
     change orB (f m) (anyN m f) = true ↔ _
-    rw [eOrB_iff, ih]
+    rw [KS.SlpPc.slw_or, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · exact ⟨m, Nat.lt_succ_self m, h⟩
@@ -325,8 +290,6 @@ private theorem eAnyN_iff {m : ℕ} {f : ℕ → Bool} :
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
       · exact Or.inr ⟨i, hi, h⟩
       · exact Or.inl h
-
-private theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
 
 private theorem lkk (r s : ℕ) {x : ℕ} (hx : x < 64) :
     lk (tabK r) (lk (tabK s) x) = evalV (unpack6 r) (evalV (unpack6 s) x) := by
@@ -354,7 +317,7 @@ private theorem invT_of (r s : ℕ) (h : isInvT (compT (unpack6 r) (unpack6 s)) 
       Nat.mod_eq_of_lt (evalV_lt r (evalV (unpack6 s) (2 ^ i))), idT_getD i hi] at e1
     exact e1
   unfold invT
-  rw [eAndB_iff]
+  rw [KS.SlpPc.slw_and]
   constructor
   · rw [eAllN_iff]
     intro i hi
@@ -371,7 +334,7 @@ private theorem invT_of (r s : ℕ) (h : isInvT (compT (unpack6 r) (unpack6 s)) 
       apply hcon
       rw [eAnyN_iff]
       refine ⟨i, hi, ?_⟩
-      rw [eNotB_iff, Bool.eq_false_iff, ne_eq, eEqN_iff]
+      rw [KS.SlpPc.slw_not, Bool.eq_false_iff, ne_eq, eEqN_iff]
       change ¬ lk (tabK r) (lk (tabK s) (2 ^ i)) = 2 ^ i
       rw [lkk r s (two_pow_lt hi)]
       exact hne
@@ -385,23 +348,12 @@ private theorem invT_of (r s : ℕ) (h : isInvT (compT (unpack6 r) (unpack6 s)) 
     exact this.symm
 
 
-private theorem wp_eq (v : ℕ) : wp v = wpart v := by
-  unfold wp wpart
-  rw [Nat.or_assoc]
-  rfl
-
 private theorem mkv_vals : mkv 0 1 = 2 ∧ mkv 0 2 = 8 ∧ mkv 0 4 = 32 := by decide
 
 private theorem presT_false (L : List ℕ) (h : presT false L = true) :
     wpart (evalV L 2) = 0 ∧ wpart (evalV L 8) = 0 ∧ wpart (evalV L 32) = 0 := by
   simp [presT, imNl, List.range_succ, mkv_vals] at h
   exact h
-
-private theorem unpack6_omK : unpack6 omK = omT := by decide +kernel
-
-private theorem unpack6_idK : unpack6 idK = idT := by decide +kernel
-
-private theorem unpack6_om2K : unpack6 om2K = compT omT omT := by decide +kernel
 
 private theorem omT_length : omT.length = 6 := by decide
 
@@ -417,7 +369,7 @@ private theorem presTT_of (u : Bool) (r s : ℕ) (h : presT u (compT (unpack6 r)
       exact hw
     change andB (inNl (lk (tabK r) (lk (tabK s) 2))) (andB (inNl (lk (tabK r) (lk (tabK s) 8)))
       (inNl (lk (tabK r) (lk (tabK s) 32)))) = true
-    rw [eAndB_iff, eAndB_iff]
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and]
     exact ⟨hv 2 (by decide) h'.1, hv 8 (by decide) h'.2.1, hv 32 (by decide) h'.2.2⟩
   · have h' : compT (compT (unpack6 r) (unpack6 s)) omT =
         compT omT (compT (unpack6 r) (unpack6 s)) := by
@@ -440,11 +392,6 @@ private theorem presTT_of (u : Bool) (r s : ℕ) (h : presT u (compT (unpack6 r)
     rw [lkk r s (fld6_lt _ _), lkk r s (two_pow_lt hi), lk_tabK omK (evalV_lt _ _), unpack6_omK]
     exact e1
 
-
-private theorem xp_eq (v : ℕ) : xp v = xpart v := by
-  unfold xp xpart
-  rw [Nat.or_assoc]
-  rfl
 
 private theorem outK_eq (a b : ℕ) : outK a b = outer a b := by
   unfold outK outer
@@ -482,8 +429,6 @@ private theorem qK_lt {u : ℕ} (hu : u ≤ 1) (v : ℕ) : qK u v < 512 := by
   · show 0 * _ < 512; simp
   · show 1 * _ < 512; simpa using outK_lt _ _
 
-private theorem bEntK_letN (y : ℕ) (k : ℕ → ℕ) : bEntK.letN y k = k y := by cases y <;> rfl
-
 private theorem bEntK_eq (u P k : ℕ) : bEntK u P k =
     if k / 3 = k % 3 then qK u (evV P (4 ^ (k / 3)))
     else Nat.xor (qK u (evV P (4 ^ (k / 3) + 2 * 4 ^ (k % 3))))
@@ -509,15 +454,7 @@ private theorem bEntK_lt {u : ℕ} (hu : u ≤ 1) (P k : ℕ) : bEntK u P k < 51
         · simpa using qK_lt hu _))
 
 
-private theorem evalV_zero (l : List ℕ) : evalV l 0 = 0 := by
-  have := evalV_xor l 0 0
-  simpa using this
-
-private theorem qOf_zero (u : Bool) : qOf u 0 = 0 := by cases u <;> decide
-
-private theorem mkv_A : ∀ i < 3, mkv (2 ^ i) 0 = 4 ^ i := by decide
 private theorem mkv_B : ∀ i < 3, ∀ j < 3, mkv (2 ^ i) (2 ^ j) = 4 ^ i + 2 * 4 ^ j := by decide
-private theorem mkv_C : ∀ j < 3, mkv 0 (2 ^ j) = 2 * 4 ^ j := by decide
 
 private theorem bOf_getD_diag (u : Bool) (l : List ℕ) {k : ℕ} (hk : k < 9) (hd : k / 3 = k % 3) :
     (bOf u l).getD k 0 = qOf u (evalV l (mkv (2 ^ (k / 3)) 0)) := by
@@ -535,12 +472,12 @@ private theorem bEnt_eq (u : Bool) (P : ℕ) {k : ℕ} (hk : k < 9) :
   have hi : k / 3 < 3 := by omega
   have hj : k % 3 < 3 := by omega
   by_cases hd : k / 3 = k % 3
-  · rw [ite_eq_left hd, bOf_getD_diag u _ hk hd, mkv_A _ hi, qK_eq, evV_eq]
-  · rw [ite_eq_right hd, bOf_getD_off u _ hk hd, mkv_B _ hi _ hj, mkv_A _ hi]
+  · rw [ite_eq_left hd, bOf_getD_diag u _ hk hd, mkv_a _ hi, qK_eq, evV_eq]
+  · rw [ite_eq_right hd, bOf_getD_off u _ hk hd, mkv_B _ hi _ hj, mkv_a _ hi]
     simp only [qK_eq, evV_eq]
     cases u
     · simp [evalV_zero, qOf_zero]
-    · simp [mkv_C _ hj, Nat.xor_assoc]
+    · simp [mkv_b _ hj, Nat.xor_assoc]
 
 
 private theorem ite_le_one (u : Bool) : (if u then 1 else 0 : ℕ) ≤ 1 := by cases u <;> simp
@@ -614,7 +551,7 @@ private theorem left_inv_of (A X : ℕ) (h : bMul (unpack9 A) (unpack9 X) = idE)
     evalE (unpack9 A) (evalE (unpack9 X) (e % 512)) = e % 512 := by
   have hg : ∀ x y, evalE (unpack9 A) (evalE (unpack9 X) (x ^^^ y)) =
       evalE (unpack9 A) (evalE (unpack9 X) x) ^^^ evalE (unpack9 A) (evalE (unpack9 X) y) := by
-    intro x y; rw [evalE_xor, evalE_xor]
+    intro x y; rw [LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalE_xor, LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalE_xor]
   have key := lin_eq_xorBits (fun e => evalE (unpack9 A) (evalE (unpack9 X) e)) hg 9 e
   have hb : ∀ j < 9, evalE (unpack9 A) (evalE (unpack9 X) (2 ^ j)) = 2 ^ j := by
     intro j hj
@@ -678,23 +615,6 @@ private theorem inv_unique (A b Bs : ℕ) (hb : b < 2 ^ 81) (hBs : Bs < 2 ^ 81)
   exact hagree i hi
 
 
-private theorem eMemK_iff {x : ℕ} {L : List ℕ} : memK x L = true ↔ x ∈ L := by
-  induction L with
-  | nil =>
-    refine ⟨fun h => ?_, fun h => absurd h List.not_mem_nil⟩
-    change false = true at h
-    exact absurd h (by decide)
-  | cons y t ih =>
-    change orB (Nat.beq y x) (memK x t) = true ↔ _
-    rw [List.mem_cons, ← ih]
-    cases h : Nat.beq y x
-    · have hne : x ≠ y := fun e => Nat.ne_of_beq_eq_false h e.symm
-      change memK x t = true ↔ _
-      simp [hne]
-    · have he : x = y := (Nat.eq_of_beq_eq_true h).symm
-      change true = true ↔ _
-      simp [he]
-
 private theorem rtK_cons (r : ℕ) (t : List ℕ) (b : ℕ) (t' : List ℕ) :
     rtK (r :: t) (b :: t') = (tabK r, b) :: rtK t t' := rfl
 
@@ -712,7 +632,7 @@ private theorem invsK_sound (U : ℕ) : ∀ (R BR : List ℕ), invsK U R BR = tr
     | cons b t' =>
       change andB (andB (Nat.blt b 2417851639229258349412352)
         (eqN (compE9 (bOfK U r) b) idEK)) (invsK U t t') = true at h
-      rw [eAndB_iff, eAndB_iff, Nat.blt_eq, eEqN_iff] at h
+      rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, Nat.blt_eq, eEqN_iff] at h
       rcases List.mem_cons.1 hx with rfl | hx
       · exact ⟨b, by rw [rtK_cons]; exact List.mem_cons_self .., h.1.1, h.1.2⟩
       · obtain ⟨b', hb', h1, h2⟩ := ih t' h.2 x hx
@@ -725,7 +645,7 @@ private theorem allL2_iff {L : List (ℕ × ℕ)} {f : ℕ → ℕ → Bool} :
   | cons p t ih =>
     obtain ⟨a, b⟩ := p
     change andB (f a b) (elemT.allL2 t f) = true ↔ _
-    rw [eAndB_iff, ih, List.forall_mem_cons]
+    rw [KS.SlpPc.slw_and, ih, List.forall_mem_cons]
 
 private theorem elemT_sound (u : ℕ) (RT : List (ℕ × ℕ)) (I : List ℕ) (Ts Bs : ℕ)
     (h : elemT u RT I Ts Bs = true) : ∀ p ∈ RT, kerT u p.1 Ts p.2 Bs = true ∧
@@ -734,7 +654,7 @@ private theorem elemT_sound (u : ℕ) (RT : List (ℕ × ℕ)) (I : List ℕ) (T
       (impB (andB (invT Tr Ts) (presTT u Tr Ts)) (memK (packT Tr Ts) I))) = true := h
   intro p hp
   have := allL2_iff.1 h' p hp
-  exact eAndB_iff.1 this
+  exact KS.SlpPc.slw_and.1 this
 
 
 theorem elem_sound' (u : Bool) {R S BR I : List ℕ}
@@ -760,19 +680,19 @@ theorem elem_sound' (u : Bool) {R S BR I : List ℕ}
       rw [bOfK_unpack, bOfK_unpack]
       exact hmul
     unfold kerT at hker
-    rw [eImpB_iff] at hker
+    rw [Ext.impB_iff] at hker
     have hk := hker (by
-      rw [eAndB_iff]
+      rw [KS.SlpPc.slw_and]
       exact ⟨rfl, eEqN_iff.2 hbs⟩)
-    rw [letB_eq, eOrB_iff, eOrB_iff, eEqN_iff, eEqN_iff, eEqN_iff] at hk
+    rw [E6Std.letB_eq', KS.SlpPc.slw_or, KS.SlpPc.slw_or, eEqN_iff, eEqN_iff, eEqN_iff] at hk
     have hu := packT_unpack r s
     rcases hk with hk | hk | hk
     · left; rw [← hu, hk, unpack6_idK]
     · right; left; rw [← hu, hk, unpack6_omK]
     · right; right; rw [← hu, hk, unpack6_om2K]
   · intro hI hp
-    rw [eImpB_iff] at himp
-    have := himp (by rw [eAndB_iff]; exact ⟨invT_of r s hI, presTT_of u r s hp⟩)
+    rw [Ext.impB_iff] at himp
+    have := himp (by rw [KS.SlpPc.slw_and]; exact ⟨invT_of r s hI, presTT_of u r s hp⟩)
     rw [eMemK_iff] at this
     rw [← packT_unpack r s]
     exact List.mem_map_of_mem this

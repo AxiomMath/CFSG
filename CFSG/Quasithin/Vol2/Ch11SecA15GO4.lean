@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15GO3
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -86,14 +88,14 @@ theorem goPair (D : OnanData Z Y T V₁ C d) : GOPair ↥Z (Subgroup.zpowers D.d
     by_contra hne'
     obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne'
     obtain ⟨hu₁', hu₂'⟩ := hu
-    have hu₁ : (y₁ : G)⁻¹ * u * y₁ ∈ C := mem_map_conj_iff.mp (Subgroup.mem_subgroupOf.mp hu₁')
-    have hu₂ : (y₂ : G)⁻¹ * u * y₂ ∈ C := mem_map_conj_iff.mp (Subgroup.mem_subgroupOf.mp hu₂')
+    have hu₁ : (y₁ : G)⁻¹ * u * y₁ ∈ C := mem_conj_map.mp (Subgroup.mem_subgroupOf.mp hu₁')
+    have hu₂ : (y₂ : G)⁻¹ * u * y₂ ∈ C := mem_conj_map.mp (Subgroup.mem_subgroupOf.mp hu₂')
     set y : G := (y₁ : G)⁻¹ * y₂ with hy
     have hyY : y ∈ Y := Y.mul_mem (Y.inv_mem y₁.2) y₂.2
     have hinter : C ⊓ C.map (MulAut.conj y).toMonoidHom ≠ ⊥ := by
-      rw [Ne, eq_bot_iff, IsConcreteLE.not_le_iff_exists]
+      rw [Ne, eq_bot_iff, not_le_iff_exists_mem_notMem]
       refine ⟨(y₁ : G)⁻¹ * u * y₁, ⟨hu₁, ?_⟩, ?_⟩
-      · refine mem_map_conj_iff.mpr ?_
+      · refine mem_conj_map.mpr ?_
         rw [hy]
         simpa [mul_assoc] using hu₂
       · intro h1
@@ -137,7 +139,7 @@ theorem goPair (D : OnanData Z Y T V₁ C d) : GOPair ↥Z (Subgroup.zpowers D.d
         simp
       rw [dstar_pow_smul_coe, ← hk v v.2, mul_smul, mul_smul, D.ystar_smul_coe, hd1, hinv]
       group
-    obtain ⟨j, rfl⟩ := exists_pow_of_mem_zpowers hg
+    obtain ⟨j, rfl⟩ := exists_pow_eq_of_mem_zpowers hg
     rw [← conj_pow, hconj, ← pow_mul]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
 

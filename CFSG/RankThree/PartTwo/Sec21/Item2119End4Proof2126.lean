@@ -278,7 +278,7 @@ theorem item2126Torus_of
     rw [(Commute.pow_pow (show Commute ω ω' from hωω') i j).mul_pow, ← pow_mul, ← pow_mul,
       mul_comm i, mul_comm j, pow_mul, pow_mul, hω3, hω'3, one_pow, one_pow, one_mul]
   have hT3 : IsPGroup 3 T := fun g => ⟨1, Subtype.ext (by simpa using hexp g g.2)⟩
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1
     (fun h => hcL ((Subgroup.zpowers_le.mpr hE.mem_d.2) h))
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
@@ -314,7 +314,7 @@ theorem item2126Torus_of
     obtain ⟨y, hyA, hy⟩ := hw'move
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hB9 haB hw'a hw'd hc' y hyA)
   have hT9 : Nat.card T = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers hωω' hω3 hω'3 hω1 hω'ω
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hωω' hω3 hω'3 hω1 hω'ω
   have hTc := isCyclic_of_le_commutator_starOf hp3 hPe hP2 hWA hWP hWC T hT3 hTle
   obtain ⟨g, hg⟩ := hTc.exists_generator
   have hord : orderOf g = 9 := by

@@ -18,16 +18,6 @@ theorem not_dvd_index_of_sylow_le {r : ℕ} [Fact r.Prime] {C : Subgroup Q} {S :
     (hS : (S : Subgroup Q) ≤ C) : ¬ r ∣ C.index :=
   fun h => S.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hS))
 
-theorem eq_top_of_forall_sylow_le {C : Subgroup Q}
-    (h : ∀ r : ℕ, (hr : r.Prime) → haveI : Fact r.Prime := ⟨hr⟩;
-      ∃ S : Sylow r Q, (S : Subgroup Q) ≤ C) : C = ⊤ := by
-  rw [← Subgroup.index_eq_one]
-  by_contra hne
-  obtain ⟨r, hr, hdvd⟩ := Nat.exists_prime_and_dvd hne
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨S, hS⟩ := h r hr
-  exact not_dvd_index_of_sylow_le hS hdvd
-
 theorem isPGroup_two_quotient_of_forall_sylow_le {C : Subgroup Q} [C.Normal]
     (h : ∀ r : ℕ, (hr : r.Prime) → r ≠ 2 → haveI : Fact r.Prime := ⟨hr⟩;
       ∃ S : Sylow r Q, (S : Subgroup Q) ≤ C) : IsPGroup 2 (Q ⧸ C) := by
@@ -155,9 +145,9 @@ theorem exists_sylow_not_le_centralizer {A Q L : Subgroup G} (hA : IsPGroup 3 A)
   push Not at hno
   apply hne
   have htop : centralizerStar Q L = ⊤ := by
-    refine eq_top_of_forall_sylow_le fun r hr => ?_
+    refine GroupTheory.WielandtProduct.eq_top_of_forall_sylow_le fun r hr => ?_
     have : Fact r.Prime := ⟨hr⟩
-    obtain ⟨S, hS⟩ := exists_sylow_le_normalizer hA hQ hAQ r
+    obtain ⟨S, hS⟩ := Sec14.Res8Hess.exists_invariant_sylow hA hQ hAQ r
     refine ⟨S, fun s hs => ?_⟩
     rw [mem_centralizerStar]
     exact hno r ⟨hr⟩ S hS (Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ hs))
@@ -177,7 +167,7 @@ theorem isPGroup_two_quotient_centralizer {A Q L : Subgroup G} (hA : IsPGroup 3 
   have := centralizerStar_normal hQL
   refine isPGroup_two_quotient_of_forall_sylow_le fun r hr hr2 => ?_
   have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨S, hS⟩ := exists_sylow_le_normalizer hA hQ hAQ r
+  obtain ⟨S, hS⟩ := Sec14.Res8Hess.exists_invariant_sylow hA hQ hAQ r
   refine ⟨S, fun s hs => ?_⟩
   rw [mem_centralizerStar]
   exact hodd r ⟨hr⟩ hr2 S hS (Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ hs))

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngine6
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -59,7 +61,7 @@ theorem theta_inj_of_mem {A : Subgroup G} (hzA : z ∉ A) {c c' : centralizer ({
     (h : thetaH D.cfg.cent_le c = thetaH D.cfg.cent_le c') : c = c' := by
   have h1 : thetaH D.cfg.cent_le (c * c'⁻¹) = 1 := by rw [map_mul, map_inv, h, mul_inv_cancel]
   have h2 := (D.ker _).1 h1
-  rcases mem_zpowers_involution D.cfg.z_sq h2 with h3 | h3
+  rcases zpowers_cases D.cfg.z_sq h2 with h3 | h3
   · exact mul_inv_eq_one.1 (Subtype.ext h3)
   · exact absurd (by
       have : (↑(c * c'⁻¹) : G) = (c : G) * (c' : G)⁻¹ := rfl
@@ -120,9 +122,9 @@ theorem thetaD_bijective (hcZ : center (L ⧸ center L) = ⊥)
     (hθ : Function.Surjective (thetaH D.cfg.cent_le)) {A : Subgroup G}
     (hAH : A ≤ centralizer ({z} : Set G)) (hzA : z ∉ A)
     (hAz : A ⊔ zpowers z = centralizer ({z} : Set G)) :
-    Function.Bijective (D.thetaD (HypOne.conj_injective_of_center_eq_bot hcZ) hAH) := by
+    Function.Bijective (D.thetaD (conj_injective_of_center_bot hcZ) hAH) := by
   have hinj : Function.Injective (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)) :=
-    HypOne.conj_injective_of_center_eq_bot hcZ
+    conj_injective_of_center_bot hcZ
   refine ⟨fun a b hab => ?_, fun n => ?_⟩
   · have h1 : thetaH D.cfg.cent_le ⟨(a : G), hAH (mem_inf.1 a.2).2⟩ =
         thetaH D.cfg.cent_le ⟨(b : G), hAH (mem_inf.1 b.2).2⟩ := congrArg Subtype.val hab
@@ -141,7 +143,7 @@ theorem normQuot_A (hcZ : center (L ⧸ center L) = ⊥)
     (hAz : A ⊔ zpowers z = centralizer ({z} : Set G)) (hq : AutS6Quot (L ⧸ center L) F) :
     NormQuot (Equiv.Perm (Fin 6)) (normalizer (liftSub F : Set G) ⊓ A) (liftSub F) := by
   have hinj : Function.Injective (MulAut.conj : (L ⧸ center L) →* MulAut (L ⧸ center L)) :=
-    HypOne.conj_injective_of_center_eq_bot hcZ
+    conj_injective_of_center_bot hcZ
   obtain ⟨ψ₀, hψ₀, hker₀⟩ := hq
   let ι : ↥(normalizer (liftSub F : Set G) ⊓ A) →* ↥(centralizer ({z} : Set G)) :=
     Subgroup.inclusion (inf_le_right.trans hAH)

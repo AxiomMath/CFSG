@@ -78,7 +78,7 @@ private theorem q2cExcF_transport {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ
   have hfix : (ggAutFixedSubgroup u).map e.toMonoidHom =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
     rw [show β = MulAut.congr e u from rfl,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e u]
+      LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e u]
     have hsame : ggAutFixedSubgroup u =
         CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup u := by
       ext x
@@ -87,7 +87,7 @@ private theorem q2cExcF_transport {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ
     rfl
   have hJ' : CFSG.Open.IsComponentOf J'
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β) := by
-    have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e hJ
+    have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e hJ
     rw [hfix] at h
     exact h
   let eJ : ↥J ≃* ↥J' := J.equivMapOfInjective e.toMonoidHom e.injective

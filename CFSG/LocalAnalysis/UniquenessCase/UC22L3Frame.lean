@@ -8,6 +8,8 @@ import CFSG.GroupTheory.WielandtProductFinal
 import CFSG.RankThree.PartTwo.KFacts.KP10LinearTwo
 import CFSG.RankThree.PartOne.S11d.WeylThree
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -73,23 +75,6 @@ structure L3Frame (Γ : Type) [Group Γ] (p : ℕ) (k : Type) [Field k] where
 section Helpers
 
 variable {G : Type*} [Group G]
-
-private theorem eq_of_orderOf_two_of_isCyclic [Finite G] {D : Subgroup G} (hD : IsCyclic ↥D)
-    {a b : G} (ha : a ∈ D) (hb : b ∈ D) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) :
-    a = b := by
-  have he : zpowers (⟨a, ha⟩ : ↥D) = zpowers ⟨b, hb⟩ := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers,
-      Subgroup.orderOf_mk, Subgroup.orderOf_mk, ha2, hb2]
-  have hmem : (⟨b, hb⟩ : ↥D) ∈ zpowers (⟨a, ha⟩ : ↥D) := he ▸ mem_zpowers _
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hmem
-  have hn' : a ^ n = b := by simpa using congrArg Subtype.val hn
-  rw [← zpow_mod_orderOf, ha2] at hn'
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · rw [Nat.cast_ofNat, h, zpow_zero] at hn'
-    rw [← hn', orderOf_one] at hb2
-    exact absurd hb2 (by norm_num)
-  · rw [Nat.cast_ofNat, h, zpow_one] at hn'
-    exact hn'
 
 private theorem exists_mul_of_permutes {H K : Subgroup G}
     (hHK : (H : Set G) * (K : Set G) = (K : Set G) * (H : Set G)) :
@@ -596,8 +581,8 @@ theorem exists_inv_rho [Finite Γ] [hp : Fact p.Prime] (hp2 : p ≠ 2) [Finite k
       have : F.ρ b ∈ Bt := ⟨b, hb, rfl⟩
       rwa [hBt1, mem_bot] at this
     rw [one_mul, inv_one, mul_one, h1, inv_one]
-  have hBtJ : Bt ≤ Jt := Subgroup.map_mono (fun x hx => mem_sup_left hx)
-  have hWtJ : Wt ≤ Jt := Subgroup.map_mono (fun x hx => mem_sup_right hx)
+  have hBtJ : Bt ≤ Jt := Subgroup.map_mono (fun x hx => Subgroup.mem_sup_left hx)
+  have hWtJ : Wt ≤ Jt := Subgroup.map_mono (fun x hx => Subgroup.mem_sup_right hx)
   have hdecJ : ∀ j ∈ Jt, ∃ x ∈ Bt, ∃ y ∈ Wt, x * y = j := by
     rintro _ ⟨g, hg, rfl⟩
     obtain ⟨b, hb, w, hw, hbw⟩ := hdec _ hg
@@ -633,7 +618,7 @@ theorem exists_inv_rho [Finite Γ] [hp : Fact p.Prime] (hp2 : p ≠ 2) [Finite k
       rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff C, Subgroup.subgroupOf_map_subtype,
         inf_eq_left.mpr hWC, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact hW
-    have h := PartTwo.s16c7_isSylowOf_map hT F.ρ
+    have h := RankThreeUC.S15.kSecLift_isSylowOf_map hT F.ρ
     rw [← MonoidHom.range_eq_map] at h
     rw [h.card_eq]
     have hne : Nat.card F.ρ.range ≠ 0 := Nat.card_pos.ne'
@@ -760,7 +745,7 @@ theorem conj_mem_A₀ [Finite Γ] {S B A₀ : Subgroup Γ} (hS2 : IsPGroup 2 S)
     rw [show (6 : ℕ) = 2 * 3 by norm_num]
     exact Nat.Coprime.mul_right (Nat.coprime_two_right.2 hodd) (hA₀ord a ha)
   have hconj := CFSG.conj_mem_of_permutes_of_centralizes hBab hBodd hS2 hperm hsolv hab
-    (fun R hR _ haR => F.comm_of_coprime_six a (hBP hab) h6 R hR haR) (mem_sup_right hs)
+    (fun R hR _ haR => F.comm_of_coprime_six a (hBP hab) h6 R hR haR) (Subgroup.mem_sup_right hs)
   refine hA₀mem _ hconj ?_
   have hsc : SemiconjBy s a (s * a * s⁻¹) := by
     unfold SemiconjBy
@@ -883,8 +868,8 @@ theorem decomp [Finite Γ] {W B : Subgroup Γ}
   have hnorm : ∀ b ∈ B, (u : Γ) * b * (u : Γ)⁻¹ ∈ B := by
     intro b hb
     have hg : (u : Γ) * b * (u : Γ)⁻¹ ∈ B ⊔ W :=
-      (B ⊔ W).mul_mem ((B ⊔ W).mul_mem (mem_sup_right huW) (mem_sup_left hb))
-        ((B ⊔ W).inv_mem (mem_sup_right huW))
+      (B ⊔ W).mul_mem ((B ⊔ W).mul_mem (Subgroup.mem_sup_right huW) (Subgroup.mem_sup_left hb))
+        ((B ⊔ W).inv_mem (Subgroup.mem_sup_right huW))
     obtain ⟨b', hb', w', hw', hbw⟩ := hdec _ hg
     have hζ : w' * (b * b') ∈ F.Zb := by
       refine (F.ρ_eq_one ⟨_, hCm (hWC hw') (hCm (hBC hb) (hBC hb'))⟩).1 ?_
@@ -1163,7 +1148,7 @@ theorem exists_same_action [Finite Γ] {S : Subgroup Γ} (hS2 : IsPGroup 2 S)
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (inf_le_left.trans hSN),
       inf_eq_left.2 hCN]
     exact hSyl
-  have hα1 := PartTwo.s16c7_isSylowOf_map hW' α
+  have hα1 := RankThreeUC.S15.kSecLift_isSylowOf_map hW' α
   have hle1 : ((S ⊓ F.P).subgroupOf N).map α ≤ (S.subgroupOf N).map α :=
     Subgroup.map_mono (fun x hx => hx.1)
   have hle2 : (S.subgroupOf N).map α ≤
@@ -1386,7 +1371,7 @@ theorem exists_inv [Finite Γ] [hp : Fact p.Prime] (hp5 : 5 ≤ p) [Finite k] [C
       group
   have hcinj : Function.Injective c := (MulAut.conj g).injective
   have hS' : CFSG.ABGLocalTools.IsSylowOf 2 (S.map c) A := by
-    have h := PartTwo.s16c7_isSylowOf_map hS c
+    have h := RankThreeUC.S15.kSecLift_isSylowOf_map hS c
     rwa [hcA] at h
   have heS' : F.e ∈ S.map c := ⟨_, heS, by rw [hc]; group⟩
   have hrS' : F.r ∈ S.map c := ⟨_, hrS, by rw [hc]; group⟩

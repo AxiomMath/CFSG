@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreArith
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACorePerm
 public import CFSG.Quasithin.Background.F918D5
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem lieModel_adjointGroup_E7 {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) :
     CFSG.Blueprint.LieModel (adjointGroup .E7 F) .E7 0 2 n := by
   refine Or.inr (Or.inl ⟨rfl, by decide, ?_⟩)
-  refine ⟨?_, CFSG.SignalizerFunctorTheorem.CatalogBridge.untwistedChevalleyModel_adjointGroup
+  refine ⟨?_, HardMathSupport.Dickson.Sec6.I923.untwisted_adjointGroup
     (τ := .E7) hF⟩
   exact ⟨Nat.prime_two, hn, rfl⟩
 
@@ -65,7 +67,7 @@ theorem evenRank_adjointGroup_E7 {F : Type} [Field F] [Finite F] [CharP F 2] {n 
     (hF : Nat.card F = 2 ^ n) (hn : 2 ≤ n) :
     evenRank (adjointGroup .E7 F) = 7 := by
   have hlab := hasLabel_adjointGroup_E7 hF (by omega)
-  obtain ⟨p, hp, hp2, hpd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hn
+  obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one hn
   have hpq : p ∣ Nat.card F - 1 := by rw [hF]; exact hpd
   have hlow : 7 ≤ evenRank (adjointGroup .E7 F) :=
     le_evenRank_adjointGroup_of_torusPow (τ := .E7) hp hp2 (isRoot_single .E7 0)
@@ -100,7 +102,7 @@ private theorem perpLevi_le_centralizer_endNodeElt {F : Type} [Field F] [Finite 
   intro g hg
   rw [mem_centralizer_endNodeElt_iff, toralCentralizer]
   exact Subgroup.mem_inf.mpr
-    ⟨rootSpan_le_adjointGroup' _ (Subgroup.mem_subgroupOf.mp hg),
+    ⟨HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ (Subgroup.mem_subgroupOf.mp hg),
       rootSpan_le_centralizer _ (perpRoots_subset_rootCharKernel ζ)
         (Subgroup.mem_subgroupOf.mp hg)⟩
 
@@ -190,7 +192,7 @@ theorem concl166S_E7_model_of_layerData {F : Type} [Field F] [Finite F] [CharP F
     (hD6 : LayerData166At ⟨.D, 6, n⟩) :
     ∃ (q' : ℕ) (B' : Subgroup (adjointGroup .E7 F)) (x' : adjointGroup .E7 F)
       (J : Subgroup (adjointGroup .E7 F)), Concl166S (adjointGroup .E7 F) p q' B' x' J := by
-  obtain ⟨q, hq, hq2, hqD⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hn
+  obtain ⟨q, hq, hq2, hqD⟩ := exists_odd_prime_dvd_two_pow_sub_one hn
   have : Fact q.Prime := ⟨hq⟩
   have hqF : q ∣ Nat.card F - 1 := by rwa [hF]
   obtain ⟨ζ, hζ⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := F) hqF

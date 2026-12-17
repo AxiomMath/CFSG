@@ -7,6 +7,9 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec53cFixPair
 public import CFSG.RankThree.GF2n.Stroth80.Sec54Vone
 public import CFSG.RankThree.GF2n.Stroth80.Sec8StepsModel
 public import CFSG.RankThree.GF2n.Stroth80.SpHomTrivial
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec53cFixPair
 
 public section
 
@@ -17,16 +20,6 @@ open CFSG.ClassicalGroups.Symplectic
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem sec54D_stroth53a (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
-    (h51 : Stroth51Statement) : Stroth53aStatement := by
-  have hOdd := stroth53Odd_holds h34 hRoot h51
-  have hne := vone_ne_of_odd h34 hRoot h51 hOdd
-    (fun G _ _ M Q Z B hc n t hs hsp r hr hplane _ =>
-      stroth53FixB_holds h34 hRoot h51 G M Q Z B hc n t hs hsp r hr hplane)
-    (fun G _ _ M Q Z B hc n t hs hsp r hr hplane _ =>
-      stroth53FixC_holds h34 hRoot h51 G M Q Z B hc n t hs hsp r hr hplane)
-  exact stroth53a_of_vone_ne h34 hRoot h51 hne hOdd
 
 noncomputable def sec54D_conjAct (F Y : Subgroup G)
     (hFN : F ≤ Subgroup.normalizer (Y : Set G)) : ↥F →* MulAut ↥Y :=
@@ -133,7 +126,7 @@ theorem sec54D_Q_normalizes_Vt (hc : Ctx M Q Z B) {t : G} :
     have hc' : ⁅q, x⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hq (hc.Vt_le_Q t hx)
     have e : q * x * q⁻¹ = ⁅q, x⁆ * x := by rw [commutatorElement_def]; group
     rw [e]
-    exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hc') hx
+    exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hc') hx
   · intro hx
     have hc' : ⁅q⁻¹, q * x * q⁻¹⁆ ∈ Z :=
       hc.hyp.toHyp79.comm_mem_V (Q.inv_mem hq) (hc.Vt_le_Q t hx)
@@ -141,7 +134,7 @@ theorem sec54D_Q_normalizes_Vt (hc : Ctx M Q Z B) {t : G} :
       rw [commutatorElement_def]; group
     have hmem : q⁻¹ * (q * x * q⁻¹) * q ∈ Vt M (LB M Q B) B Z t := by
       rw [e]
-      exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hc') hx
+      exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hc') hx
     have e2 : q⁻¹ * (q * x * q⁻¹) * q = x := by group
     rwa [e2] at hmem
 
@@ -170,12 +163,6 @@ theorem sec54D_Q_normalizes_Vone (hc : Ctx M Q Z B) {t r : G} :
       _ = y * x := inv_eq_of_mul_eq_one_right (hH (y * x))⟩⟩
   Group.commGroupOfCenterEqTop (Subgroup.center_eq_top (G := H))
 
-omit [Finite G] in
-theorem sec54D_conj_Wt_eq {Q V : Subgroup G} {q : G} (hQ : conjSubgroup q Q = Q)
-    (hV : conjSubgroup q V = V) : conjSubgroup q (Wt Q V) = Wt Q V := by
-  unfold Wt
-  rw [conjSubgroup_inf, hQ, conjSubgroup_centralizer, hV]
-
 theorem sec54D_comm_Vone_le_V (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) (h53a : Stroth53aStatement) (hc : Ctx M Q Z B) {n m : ℕ} {t r : G}
     (hs : Sec5Hyp hc n t) (hm : 2 ≤ m) (hV : SpMNat hc t m) (hs8 : Sec8Hyp hc n t)
@@ -191,7 +178,7 @@ theorem sec54D_comm_Vone_le_V (h34 : Stroth34Statement) (hRoot : Stroth310RootSt
   set V1 : Subgroup G := Sec8V1 M Q Z B t r with hV1def
   have hV1Q : V1 ≤ Q := hV1def ▸ sec8_V1_le_Q hc t r
   have hZQ : Z ≤ Q := hc.Z_le_Q
-  have hZV : Z ≤ V := hVdef ▸ sec39_Z_le_Vt
+  have hZV : Z ≤ V := hVdef ▸ aux_Z_le_Vt
   have hVQ : V ≤ Q := hVdef ▸ hc.Vt_le_Q t
   have hV1V : V ≤ V1 := by
     rw [hV1def, hVdef]
@@ -244,7 +231,7 @@ theorem sec54D_comm_Vone_le_V (h34 : Stroth34Statement) (hRoot : Stroth310RootSt
   have h7A : Sec7A hc t r := sec7A_of_hypPlane h34 hRoot h51 hs8 hr hplane
   have hInv := fun ρ hρ => sec8InvStatement_holds G M Q Z B hc n t hs8 r h7A ρ hρ
   have hRnormV1 : Rt M (LB M Q B) t ≤ Subgroup.normalizer (V1 : Set G) :=
-    fun ρ hρ => conjSubgroup_eq_self_iff.mp (hInv ρ hρ).1
+    fun ρ hρ => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hInv ρ hρ).1
   have hNcomm : ∀ s ∈ hc.CN t, ∀ x ∈ V1, ⁅s, x⁆ ∈ V := by
     intro s hsN x hx
     have h1 : ⁅s, x⁆ ∈ Z := by
@@ -341,12 +328,12 @@ theorem sec54D_comm_W_le_W1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
   set W1 : Subgroup G := Sec8W1 M Q Z B t r with hW1def
   have hV1Q : V1 ≤ Q := hV1def ▸ sec8_V1_le_Q hc t r
   have hVQ : V ≤ Q := hVdef ▸ hc.Vt_le_Q t
-  have hZV : Z ≤ V := hVdef ▸ sec39_Z_le_Vt
+  have hZV : Z ≤ V := hVdef ▸ aux_Z_le_Vt
   have hWQ : W ≤ Q := hWdef ▸ inf_le_left
   have hW1Q : W1 ≤ Q := hW1def ▸ sec8_W1_le_Q M Q Z B t r
   have hVW : V ≤ W := by
     rw [hVdef, hWdef]
-    exact sec7ctr_Vt_le_Wt h34 hc hs
+    exact HS6.Vt_le_Wt h34 hc hs
   have hV1W1 : V1 ≤ W1 := by
     rw [hV1def, hW1def]
     exact stroth53VW_holds h34 hRoot h51 G M Q Z B hc n t hs hsp r hr hplane
@@ -365,14 +352,14 @@ theorem sec54D_comm_W_le_W1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
       (hc.hyp.toHyp79.V_central hz (hV1Q hy)).symm⟩
   have hQnormW : Q ≤ Subgroup.normalizer (W : Set G) := by
     intro q hq
-    rw [hWdef, ← conjSubgroup_eq_self_iff]
-    exact sec54D_conj_Wt_eq (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hq))
-      (conjSubgroup_eq_self_iff.mpr ((sec54D_Q_normalizes_Vt hc) hq))
+    rw [hWdef, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    exact sec54_conj_Wt_eq (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hq))
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((sec54D_Q_normalizes_Vt hc) hq))
   have hQnormW1 : Q ≤ Subgroup.normalizer (W1 : Set G) := by
     intro q hq
-    rw [hW1def, ← conjSubgroup_eq_self_iff]
-    exact sec54D_conj_Wt_eq (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hq))
-      (conjSubgroup_eq_self_iff.mpr ((sec54D_Q_normalizes_Vone hc) hq))
+    rw [hW1def, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    exact sec54_conj_Wt_eq (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hq))
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((sec54D_Q_normalizes_Vone hc) hq))
   have hW1n : (W1.subgroupOf W).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (fun x hx => hQnormW1 (hWQ hx))
   have hRnormW : Rt M (LB M Q B) t ≤ Subgroup.normalizer (W : Set G) := by
@@ -386,7 +373,7 @@ theorem sec54D_comm_W_le_W1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
     intro ρ hρ
     rw [hW1def]
     exact sec8_Wt_mem_normalizer (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ))
-      (conjSubgroup_eq_self_iff.mp (hInv ρ hρ).1)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hInv ρ hρ).1)
   have hNcomm : ∀ s ∈ hc.CN t, ∀ x ∈ W, ⁅s, x⁆ ∈ W1 := by
     intro s hsN x hx
     have h1 : ⁅s, x⁆ ∈ Wt Q (Sec8V1 M Q Z B t r) :=
@@ -466,13 +453,6 @@ theorem sec54D_comm_W_le_W1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
     (fun f hf y hy => (Subgroup.mem_normalizer_iff.mp (hRnormW1 hf) y).mp hy)
     ⟨s, hsR⟩).mp h1 ⟨x, hx⟩
   exact hcomm
-theorem sec54D_vone_eq_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
-    (h51 : Stroth51Statement) (h53a : Stroth53aStatement) (hc : Ctx M Q Z B)
-    {n m : ℕ} {t : G} (hs : Sec5Hyp hc n t) (hm : 2 ≤ m) (hV : SpMNat hc t m)
-    (hN : Nat.card ↥(hc.CN t) = Nat.card Q * Nat.card Z)
-    {r : G} (hr : r ∈ Rt M (LB M Q B) t) (hplane : HypPlane Q Z B (conjSubgroup r B) t) :
-    Sec8V1 M Q Z B t r = Sec8W1 M Q Z B t r :=
-  sec54_vone_eq_Wt_of_53a h34 hRoot h51 h53a hc hs hm hV hN hr hplane
 
 theorem sec54D_comm_W_le_Vone_of_cardN (h34 : Stroth34Statement)
     (hRoot : Stroth310RootStatement) (h51 : Stroth51Statement) (h53a : Stroth53aStatement)
@@ -483,26 +463,11 @@ theorem sec54D_comm_W_le_Vone_of_cardN (h34 : Stroth34Statement)
     ∀ s ∈ Rt M (LB M Q B) t, ∀ x ∈ Wt Q (Vt M (LB M Q B) B Z t),
       ⁅s, x⁆ ∈ Sec8V1 M Q Z B t r := by
   have hWR := sec54D_comm_W_le_W1 h34 hRoot h51 h53a hc hs hm hV hs8 hr hplane
-  have hV1W1 := sec54D_vone_eq_Wt h34 hRoot h51 h53a hc hs hm hV hN hr hplane
+  have hV1W1 := sec54_vone_eq_Wt_of_53a h34 hRoot h51 h53a hc hs hm hV hN hr hplane
   intro s hsR x hx
   have h := hWR s hsR x hx
   rw [← hV1W1] at h
   exact h
-
-omit [Finite G] in
-private theorem sec54D_comm_mul_left_mul_inv (q x u : G) :
-    ⁅q * x, u⁆ * ⁅x, u⁆⁻¹ = ⁅q, x * u * x⁻¹⁆ := by
-  simp only [commutatorElement_def]; group
-
-omit [Finite G] in
-private theorem sec54D_comm_mul_right (x a b : G) :
-    ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]; group
-
-omit [Finite G] in
-private theorem sec54D_conj_comm_eq (s x y : G) :
-    ⁅s, ⁅x, y⁆⁆ = ⁅⁅s, x⁆ * x, ⁅s, y⁆ * y⁆ * ⁅x, y⁆⁻¹ := by
-  simp only [commutatorElement_def]; group
 
 theorem sec54D_hNW (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (h51 : Stroth51Statement) (hc : Ctx M Q Z B) {n m : ℕ} {t : G} (hs : Sec5Hyp hc n t)
@@ -510,7 +475,7 @@ theorem sec54D_hNW (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (hN : Nat.card ↥(hc.CN t) = Nat.card Q * Nat.card Z) :
     ∀ x ∈ hc.CN t, ∀ y ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅x, y⁆ ∈ Z := by
   classical
-  have h53a : Stroth53aStatement := sec54D_stroth53a h34 hRoot h51
+  have h53a : Stroth53aStatement := stroth53aStatement_holds h34 hRoot h51
   have hsp : SpNat hc t := by
     obtain ⟨K, hK, hKf, hKc, hrep⟩ := hV
     exact ⟨K, hK, hKf, hKc, m, hm, hrep⟩
@@ -532,7 +497,7 @@ theorem sec54D_hNW (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
   have hNW1 : ∀ x ∈ hc.CN t, ∀ w ∈ W1, ⁅x, w⁆ ∈ Z := by
     intro x hx w hw
     have hw' : w ∈ Sec8V1 M Q Z B t r := by
-      rw [sec54D_vone_eq_Wt h34 hRoot h51 h53a hc hs hm hV hN hr hplane]
+      rw [sec54_vone_eq_Wt_of_53a h34 hRoot h51 h53a hc hs hm hV hN hr hplane]
       exact hw
     exact sec53_sp_comm_CN_vone_le_Z h34 h51 hc hs hsp hr hplane x hx w hw'
   intro x hx y hy
@@ -551,10 +516,10 @@ theorem sec54D_hNW (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     have hu : ⁅s, y⁆ * y ∈ Q := Q.mul_mem (hW1Q hw1) (hWQ hy)
     have hxu : x * (⁅s, y⁆ * y) * x⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hxQ _).mp hu
     have h1 : ⁅⁅s, x⁆ * x, ⁅s, y⁆ * y⁆ * ⁅x, ⁅s, y⁆ * y⁆⁻¹ ∈ Z := by
-      rw [sec54D_comm_mul_left_mul_inv]
+      rw [comm_mul_left_mul_inv]
       exact hQQ _ hq _ hxu
     have h2 : ⁅x, ⁅s, y⁆ * y⁆ * ⁅x, y⁆⁻¹ ∈ Z := by
-      rw [sec54D_comm_mul_right]
+      rw [cmE_mul_right]
       have h3 : ⁅s, y⁆ * ⁅x, y⁆ * ⁅s, y⁆⁻¹ * ⁅x, y⁆⁻¹ ∈ Z := by
         have := hQQ _ (hW1Q hw1) _ (hWQ hwW)
         rwa [commutatorElement_def] at this
@@ -578,7 +543,7 @@ theorem sec54FC_hcomm_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
     ∀ s ∈ Rt M (LB M Q B) t, ∀ x ∈ Wt Q (Vt M (LB M Q B) B Z t),
       ⁅s, x⁆ ∈ Vt M (LB M Q B) B Z t := by
   classical
-  have h53a : Stroth53aStatement := sec54D_stroth53a h34 hRoot h51
+  have h53a : Stroth53aStatement := stroth53aStatement_holds h34 hRoot h51
   have hV1R : ∀ s ∈ Rt M (LB M Q B) t, ∀ x ∈ Sec8V1 M Q Z B t r,
       ⁅s, x⁆ ∈ Vt M (LB M Q B) B Z t :=
     sec54D_comm_Vone_le_V h34 hRoot h51 h53a hc hs hm hV ⟨hs, ⟨m, hm, hV⟩⟩ hr hplane
@@ -597,12 +562,12 @@ theorem sec54FC_hcomm_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
     rw [hV1def, hVdef]
     exact le_inf le_sup_right le_sup_right
   have hV1W1 : V1 = Sec8W1 M Q Z B t r :=
-    sec54D_vone_eq_Wt h34 hRoot h51 h53a hc hs hm hV hN hr hplane
+    sec54_vone_eq_Wt_of_53a h34 hRoot h51 h53a hc hs hm hV hN hr hplane
   have hV1W : V1 ≤ W := by
     rw [hV1W1]
     change Wt Q V1 ≤ Wt Q V
     exact inf_le_inf_left Q (Subgroup.centralizer_le hVV1)
-  have hZV : Z ≤ V := by rw [hVdef]; exact sec39_Z_le_Vt
+  have hZV : Z ≤ V := by rw [hVdef]; exact aux_Z_le_Vt
   have hQnormV : Q ≤ Subgroup.normalizer (V : Set G) := by
     intro q hq
     rw [Subgroup.mem_normalizer_iff]

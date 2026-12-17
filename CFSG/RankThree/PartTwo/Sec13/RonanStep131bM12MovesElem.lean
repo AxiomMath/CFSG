@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.PartTwo.Sec12.Item125Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -25,25 +28,6 @@ theorem s7_holds : S7 := by
     Item131bProof.e_facts hD hty hcL (hEle.trans inf_le_left) hEe hE27 hEC hEL
   rw [← hsup]
   exact sup_le (inf_le_right.trans le_sup_right) (inf_le_right.trans le_sup_left)
-
-theorem exists_mul_of_mem_sup {G : Type} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * (k₁ * h₂ * k₁⁻¹), mul_mem hh₁ ?_, k₁ * k₂, mul_mem hk₁ hk₂, by group⟩
-        exact (Subgroup.mem_normalizer_iff.mp (hK hk₁) h₂).mp hh₂
-      one_mem' := ⟨1, one_mem H, 1, one_mem K, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨k⁻¹ * h⁻¹ * k, ?_, k⁻¹, inv_mem hk, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (hK (inv_mem hk)) h⁻¹).mp (inv_mem hh)
-        simpa using this }
-  have hle : H ⊔ K ≤ S :=
-    sup_le (fun h hh => ⟨h, hh, 1, one_mem K, by simp⟩) (fun k hk => ⟨1, one_mem H, k, hk, by simp⟩)
-  exact hle hx
 
 theorem mul_pow_three_of_commutator_central' {G : Type} [Group G] {x y c : G}
     (hyx : y * x = c * (x * y)) (hxc : x * c = c * x) (hyc : y * c = c * y) (hc3 : c ^ 3 = 1) :
@@ -98,17 +82,17 @@ theorem s5_holds : S5 := by
   have hFcomm : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hFe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hcard : Nat.card (E ⊔ F : Subgroup G) = 81 := by
-    have h := Sec6.card_sup_mul_card_inf hY.hFE
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hY.hFE
     rw [sup_comm, inf_comm, hY.hFEcard, hF27, hE27] at h
     omega
   have hp : IsPGroup 3 (E ⊔ F : Subgroup G) := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hcE := hY.hcE
   have hcF := hY.hcF
   have hZ3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 :=
-    (Item131bProof.isElemAbelian_zpowers (hEe.2 c hcE)).2
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube (hEe.2 c hcE)).2
   have hexp : ∀ x ∈ (E ⊔ F : Subgroup G), x ^ 3 = 1 := by
     intro x hx
-    obtain ⟨e, he, f, hf, rfl⟩ := exists_mul_of_mem_sup hY.hFE hx
+    obtain ⟨e, he, f, hf, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hY.hFE hx
     have hz := hY.hcomm f hf e he
     refine pow_three_mul_eq_one (hEe.2 e he) (hFe.2 f hf) hZ3 ?_ ?_ hz
     · intro z hz'
@@ -145,7 +129,7 @@ theorem s6_holds : S6 := by
       have h := hρ.comm_E c hcE
       have h2 := mul_mem h (Subgroup.mem_zpowers c)
       simpa using h2
-    rcases eq_of_mem_zpowers_of_pow_three hc3 hm with h1 | h1 | h1
+    rcases mem_zpowers_cube hc3 hm with h1 | h1 | h1
     · exfalso
       apply hc1
       have : c = ρ⁻¹ * (ρ * c * ρ⁻¹) * ρ := by group
@@ -179,20 +163,20 @@ theorem s6_holds : S6 := by
     intro h hh
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp (show h ∈ Subgroup.zpowers c from hh)
     exact (((show Commute ρ c from hρc).zpow_right j).eq).symm
-  have hZ3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 := (Item131bProof.isElemAbelian_zpowers hc3).2
+  have hZ3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 := (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3).2
   have hord : orderOf ρ = 3 := orderOf_eq_prime hρ.pow_three hρ1
   have hbot : E ⊓ Subgroup.zpowers ρ = ⊥ := Sec12.inf_zpowers_eq_bot_of_not_mem hord hρ.not_mem
   have hcard : Nat.card (E ⊔ Subgroup.zpowers ρ : Subgroup G) = 81 := by
-    have h := Sec6.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hρ.mem_normalizer_E)
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hρ.mem_normalizer_E)
     rw [sup_comm, inf_comm, hbot, Subgroup.card_bot, Nat.card_zpowers, hord, hE27] at h
     omega
   have hp : IsPGroup 3 (E ⊔ Subgroup.zpowers ρ : Subgroup G) :=
     IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hρ3z : ∀ y ∈ Subgroup.zpowers ρ, y ^ 3 = 1 :=
-    (Item131bProof.isElemAbelian_zpowers hρ.pow_three).2
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hρ.pow_three).2
   have hexp : ∀ x ∈ (E ⊔ Subgroup.zpowers ρ : Subgroup G), x ^ 3 = 1 := by
     intro x hx
-    obtain ⟨e, he, y, hy, rfl⟩ := exists_mul_of_mem_sup
+    obtain ⟨e, he, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
       (Subgroup.zpowers_le.mpr hρ.mem_normalizer_E) hx
     have hyK : y ∈ K := (Subgroup.zpowers_le.mpr hρK) hy
     obtain ⟨hyC, hyE⟩ := (hK y).mp hyK

@@ -33,7 +33,7 @@ theorem card_minusTorus_four_dvd_three (hF : Nat.card F = 2) :
   have hScard : Nat.card (shortTorus 4 hirr k₀) ∣ 3 := by
     rw [← hS]
     refine (Subgroup.card_range_dvd _).trans ?_
-    rw [Nat.card_units, SpinMinusClosed.card_shortField, hF]
+    rw [Nat.card_units, HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hF]
     norm_num
   have hle : (⨆ k, minusTorus 4 hirr k : Subgroup (spinGroup (quadMinus 4 F b c))) ≤
       shortTorus 4 hirr k₀ := by

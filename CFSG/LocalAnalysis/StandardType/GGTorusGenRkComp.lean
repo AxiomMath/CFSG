@@ -52,24 +52,6 @@ private theorem conjNAut_mul_diag {d n : ℕ} {K : Type} [Field K]
   rw [← hDt]
   exact hm
 
-private theorem ker_le_center {d n : ℕ} {K : Type} [Field K] {L' : Type} [Group L']
-    {φ : ↥(unitarySU 2 n K d) →* L'} (hφ : UnitTB.Model φ) :
-    φ.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
-  intro g hg
-  obtain ⟨c, hc⟩ := hφ.ker g hg
-  have hcomm : ∀ M : Matrix (Fin d) (Fin d) K,
-      diagonal (fun _ => c) * M = M * diagonal (fun _ => c) := by
-    intro M
-    show Matrix.scalar (Fin d) c * M = M * Matrix.scalar (Fin d) c
-    exact Matrix.scalar_comm c (fun r' => mul_comm c r') M
-  rw [Subgroup.mem_center_iff]
-  intro h
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hc]
-  first
-    | exact (hcomm _).symm
-
 open Classical in
 theorem exists_class_of_isComponentOf_ggFix
     {d n : ℕ} {K : Type} [Field K] [Finite K] {L' : Type} [Group L']

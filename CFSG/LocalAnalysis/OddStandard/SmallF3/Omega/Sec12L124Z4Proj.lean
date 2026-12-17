@@ -78,7 +78,7 @@ theorem sec124_absurd [Finite G] (hb5 : Asc82FactB5) {L : Subgroup G} (hL : IsPS
     refine IsPGroup.of_card (n := 4) ?_
     rw [hD'card]
     norm_num
-  obtain ⟨P, hP, hD'P⟩ := exists_isSylow2Of_ge hD'2 hD'le
+  obtain ⟨P, hP, hD'P⟩ := sec68_exists_sylow_ge hD'2 hD'le
   obtain ⟨B, hBmax, _, hBuniq, _⟩ := hb5 G L hL P hP
   have hD'eqB : D' = B :=
     hBuniq D' hD'P hD'comm (by rw [hD'card]; norm_num)

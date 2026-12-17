@@ -2,6 +2,11 @@ module
 
 public import Certificates.Kernel.Misc.Tits.PTable8079
 public import Certificates.Kernel.Misc.Tits.JVConds8073
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.SporSch.Tits.Stab2270
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -18,15 +23,6 @@ open CertificateChecks.KernelMisc.TitsJT.V (X pt onB sJ sJ_rep sJ_mem mem_SJ SJ 
   onB_iff Z_rep cc_norm Bc bI bI_lt bcg bcg_zero bcg_succ bcg_mem Bc_rep memN memN_iff allL_iff' LAM
   EIX INV cls WD spanF appL_eq xorL_eq spanF_cons enc gw)
 open scoped commutatorElement
-
-theorem bIf_t {c t e : Bool} (h : c = true) : bIf(c, t, e) = t := by subst h; rfl
-
-theorem bIf_f {c t e : Bool} (h : c = false) : bIf(c, t, e) = e := by subst h; rfl
-
-theorem notB {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
 
 theorem eqB {c s : Bool}
     (h : Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) true false s) s c =
@@ -49,38 +45,38 @@ theorem test2_spec {i cl : ℕ} (h : test2 i cl = true) :
   unfold test2 at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨fun hb => ?_, fun hb => ?_, fun hP => ?_, fun hP => ?_⟩
-  · rw [bIf_t hb] at h1
+  · rw [CFSG.q125bIfT hb] at h1
     exact h1
-  · rw [bIf_f hb] at h1
-    exact notB h1
-  · rw [bIf_t hP] at h2
+  · rw [CFSG.q125bIfF hb] at h1
+    exact MaxD2.bnot_e h1
+  · rw [CFSG.q125bIfT hP] at h2
     obtain ⟨a, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨b, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨c, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨d, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨e, f⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     refine ⟨a, b, c, d, e, fun hc => ?_⟩
-    rw [bIf_t hc] at f
+    rw [CFSG.q125bIfT hc] at f
     cases hO : isOneP i
-    · rw [bIf_f hO] at f
+    · rw [CFSG.q125bIfF hO] at f
       exact Or.inr f
     · exact Or.inl rfl
-  · rw [bIf_f hP] at h2
+  · rw [CFSG.q125bIfF hP] at h2
     obtain ⟨a, b⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
-    refine ⟨notB a, fun hl => ?_, fun hl => ?_⟩
-    · rw [bIf_t hl] at b
+    refine ⟨MaxD2.bnot_e a, fun hl => ?_, fun hl => ?_⟩
+    · rw [CFSG.q125bIfT hl] at b
       obtain ⟨c, d⟩ := (CFSG.KS.bAnd_iff _ _).1 b
-      exact ⟨c, notB d⟩
-    · rw [bIf_f hl] at b
+      exact ⟨c, MaxD2.bnot_e d⟩
+    · rw [CFSG.q125bIfF hl] at b
       obtain ⟨c, b⟩ := (CFSG.KS.bAnd_iff _ _).1 b
       obtain ⟨d, b⟩ := (CFSG.KS.bAnd_iff _ _).1 b
       obtain ⟨e, f⟩ := (CFSG.KS.bAnd_iff _ _).1 b
-      exact ⟨notB c, notB d, e, eqB f⟩
+      exact ⟨MaxD2.bnot_e c, MaxD2.bnot_e d, e, eqB f⟩
 
 theorem cls_vals (i : ℕ) : cls i = 0 ∨ cls i = 1 ∨ cls i = 2 := by
   unfold V.cls
-  generalize memN i EIX = a
-  generalize memN i INV = b
+  generalize CertificateChecks.KernelMisc.TitsJT.V.memN i EIX = a
+  generalize CertificateChecks.KernelMisc.TitsJT.V.memN i INV = b
   cases a <;> cases b <;> decide
 
 theorem clsP_lo {i : ℕ} (hi : i < 512) : clsP i = cls i := by
@@ -90,8 +86,8 @@ theorem clsP_lo {i : ℕ} (hi : i < 512) : clsP i = cls i := by
 theorem clsP_hi {i : ℕ} (hi : ¬ i < 512) : clsP i = 2 ∨ (clsP i = 3 ∧ memN (i - 512) EIX = true) := by
   unfold clsP
   rw [blt_hi hi]
-  change nIf(memN (i - 512) EIX, 3, 2) = 2 ∨ (nIf(memN (i - 512) EIX, 3, 2) = 3 ∧ _)
-  generalize memN (i - 512) EIX = a
+  change nIf(CertificateChecks.KernelMisc.TitsJT.V.memN (i - 512) EIX, 3, 2) = 2 ∨ (nIf(CertificateChecks.KernelMisc.TitsJT.V.memN (i - 512) EIX, 3, 2) = 3 ∧ _)
+  generalize CertificateChecks.KernelMisc.TitsJT.V.memN (i - 512) EIX = a
   cases a
   · exact Or.inl rfl
   · exact Or.inr ⟨rfl, rfl⟩
@@ -331,7 +327,7 @@ theorem Esp_sq {e : Equiv.Perm (Fin 1755)} (he : e ∈ Esp hπ) : e * e = 1 := b
   exact (sqP_iff hπ hi).1 ((test2_spec (tst2 hi)).2.2.1 ((PbP_iff hπ hi).2 he)).2.2.2.1
 
 theorem Esp_comm {e e' : Equiv.Perm (Fin 1755)} (he : e ∈ Esp hπ) (he' : e' ∈ Esp hπ) :
-    Commute e e' := Grp.commute_of_sq (fun _ he => Esp_sq hπ he) he he'
+    Commute e e' := CFSG.commute_of_mul_self (fun _ he => Esp_sq hπ he) he he'
 
 theorem pi_comm {e : Equiv.Perm (Fin 1755)} (he : e ∈ Esp hπ) : Commute e piP := by
   obtain ⟨i, hi, rfl⟩ := elP_surj hπ (Esp_le hπ he)
@@ -758,7 +754,7 @@ theorem vD2 : VCondsD2 pOps pEB pFB pRB pCc := by
     · rfl
     · have hz5 : z.val < 512 := of_decide_eq_true hz
       rw [Bool.not_true, Bool.false_or, List.any_eq_true]
-      have hzl : memN (lmP 0 z) LAM = true := (test2_spec (tst2 z.2)).1 (blt_lo hz5)
+      have hzl : CertificateChecks.KernelMisc.TitsJT.V.memN (lmP 0 z) LAM = true := (test2_spec (tst2 z.2)).1 (blt_lo hz5)
       rw [← lamP_lo hz5] at hzl
       have hv := (memN_iff _ _).1 ((allL_iff' _ _).1 hcov _ ((memN_iff _ _).1 hzl))
       rw [← wordsOf_labelsP hπ i, List.mem_map] at hv
@@ -840,7 +836,7 @@ theorem pI0N_eq : pI0N = 129 := by
       rw [(pFB_lam hπ ⟨i, hi'⟩).2 hl, Nat.eq_of_beq_eq_true h0]
       rfl
   unfold pI0N
-  rw [V.find_congr h]
+  rw [CFSG.ivFind_congr h]
   decide +kernel
 
 theorem pI0_eq : pI0 = ⟨129, by norm_num⟩ := by
@@ -946,7 +942,7 @@ theorem vE2 : VCondsE pOps pFB pCc pCj pI0 pWtab := by
         · rw [lamP_bit5, blt_hi hy5] at hb5
           exact absurd hb5 (by decide)
       rw [hy] at hx
-      have := V.xor_zero_eq hx.symm
+      have := Nat.eq_of_xor_eq_zero hx.symm
       rw [this, Nat.beq_refl] at h4
       exact absurd h4 (by decide)
 

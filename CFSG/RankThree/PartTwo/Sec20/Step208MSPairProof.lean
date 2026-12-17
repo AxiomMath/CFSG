@@ -9,6 +9,13 @@ import CFSG.Adapters.RankTwoModelTransports
 import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.Open.PGLModelStated
 public import CFSG.RankThree.PartTwo.Sec20.Alt20
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,11 +30,6 @@ open scoped Pointwise
 @[expose] def KFactL3OddThreeRank : Prop :=
   ∀ n : ℕ, Odd n → ∀ (X : Type) [Group X] [Finite X],
     Nonempty (X ≃* projSL 3 (GaloisField 2 n)) → CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 1
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem eq_one_of_pow_three_eq_one {n : ℕ} (hn : Odd n) {x : GaloisField 2 n}
     (hx : x ^ 3 = 1) : x = 1 := by
@@ -44,7 +46,7 @@ theorem eq_one_of_pow_three_eq_one {n : ℕ} (hn : Odd n) {x : GaloisField 2 n}
   have hdvdc : orderOf u ∣ 2 ^ n - 1 := by
     rw [← hcard, Nat.card_eq_fintype_card]
     exact orderOf_dvd_card
-  have hmod := two_pow_mod_three_of_odd hn
+  have hmod := two_pow_mod_three_odd hn
   have h1 : orderOf u = 1 := by
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd3 with h | h
     · exact h
@@ -62,7 +64,7 @@ theorem statedScalars_subgroupOf_statedSL_eq_bot {n : ℕ} (hn : Odd n) :
   rintro ⟨g, hg⟩ hgs
   rw [Subgroup.mem_subgroupOf] at hgs
   obtain ⟨u, rfl⟩ := hgs
-  rw [CFSG.RankThree.PartOne.statedSL_eq_det_ker, MonoidHom.mem_ker] at hg
+  rw [Open.StatedAPI.statedSL_eq_ker_det, MonoidHom.mem_ker] at hg
   have hdet : ((Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) u) :
       (GaloisField 2 n)ˣ) : GaloisField 2 n) = 1 := by
     rw [hg]
@@ -84,7 +86,7 @@ noncomputable def statedProjEquivStatedSL {n : ℕ} (hn : Odd n) :
 noncomputable def projSLEquivStatedSL {n : ℕ} (hn : Odd n) :
     ↥(projSL 3 (GaloisField 2 n)) ≃* ↥(StatedSL 3 (GaloisField 2 n)) :=
   ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 _))).symm.trans
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 _))).symm.trans
     (statedProjEquivStatedSL hn)
 
 noncomputable def projSLEquivStatedProj (n : ℕ) :
@@ -202,22 +204,8 @@ theorem charTwo_of_pCoreOf_le (hchar : CFSG.Assembly.IsCharTwoType G) {M X : Sub
     CFSG.QuasithinUnique.CharTwo X := by
   have hF := generalizedFitting_eq_of_pCoreOf_le hchar hM hXM hOX
   rintro x ⟨hxX, hxC⟩
-  exact mem_pCoreOf_of_forall_commute hF hxX fun y hy =>
+  exact Sec18.Item181ThreeProof.mem_pCoreOf_of_forall_commute hF hxX fun y hy =>
     (Subgroup.mem_centralizer_iff.mp hxC y hy).symm
-
-theorem isKGroupCat_of_ne_top (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge)
-    (hK : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) {X : Subgroup G} (hX : X ≠ ⊤) :
-    CFSG.SectionRank.IsKGroupCat X :=
-  ((KCore.KProperNonab.kGroupNonab CFSG.Assembly.inCatalog_isoInvariant hK X hX).mono_of_finite
-    hbridge).kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
-    CFSG.SectionRank.catalog_containsAbelianSimple
-
-omit [Finite G] in
-theorem relIndex_sup_eq_of_le_normalizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
 
 theorem mem_of_pow_three_eq_one {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G))
     (hT : IsPGroup 2 T) {x : G} (hx : x ∈ K ⊔ T) (hx3 : x ^ 3 = 1) : x ∈ K := by
@@ -225,14 +213,14 @@ theorem mem_of_pow_three_eq_one {K T : Subgroup G} (hTK : T ≤ Subgroup.normali
   have hZK : Subgroup.zpowers x ≤ Subgroup.normalizer (K : Set G) :=
     (Subgroup.zpowers_le.mpr hx).trans hXK
   have h1 : K.relIndex (Subgroup.zpowers x ⊔ K) ∣ 3 := by
-    rw [relIndex_sup_eq_of_le_normalizer hZK]
+    rw [relIndex_sup_right_of_le_normalizer hZK]
     exact (Subgroup.relIndex_dvd_card _ _).trans
       (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hx3)
   have h2 : K.relIndex (Subgroup.zpowers x ⊔ K) ∣ K.relIndex (K ⊔ T) := by
     have hle : Subgroup.zpowers x ⊔ K ≤ K ⊔ T := sup_le (Subgroup.zpowers_le.mpr hx) le_sup_left
     exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex K _ _ le_sup_right hle)
   have h3 : K.relIndex (K ⊔ T) ∣ Nat.card T := by
-    rw [sup_comm, relIndex_sup_eq_of_le_normalizer hTK]
+    rw [sup_comm, relIndex_sup_right_of_le_normalizer hTK]
     exact Subgroup.relIndex_dvd_card _ _
   obtain ⟨k, hk⟩ := hT.exists_card_eq
   rw [hk] at h3
@@ -251,7 +239,7 @@ theorem pRank_three_le {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : 
     ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
   refine csSup_le ⟨0, ⊥, bot_le, hbot, by rw [Subgroup.card_bot, pow_zero]⟩ ?_
   rintro k ⟨E, -, hEab, hEc⟩
-  refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+  refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
     ?_
   set E₁ : Subgroup G := E.map (K ⊔ T).subtype with hE₁
   have hE₁3 : ∀ x ∈ E₁, x ^ 3 = 1 := by
@@ -271,7 +259,7 @@ theorem pRank_three_le {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : 
     have hj' : ((y : ↥K) : G) ^ (2 ^ j) = 1 := by
       have := congrArg (fun z => ((z : ↥K) : G)) (congrArg Subtype.val hj)
       simpa using this
-    have h1 : ((y : ↥K) : G) = 1 := Sec18.eq_one_of_pow_three_of_pow_two_pow hy1 hj'
+    have h1 : ((y : ↥K) : G) = 1 := eq_one_of_pow_three_of_pow_two_pow hy1 hj'
     rw [Subgroup.mem_bot]
     exact Subtype.ext (Subtype.ext h1)
   refine ⟨E₃.map φ, le_top, ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩, ?_⟩
@@ -321,7 +309,7 @@ theorem stronglyQuasithin_of (hG : TheoremFourHyp G) {M X : Subgroup G}
       _ ≤ CFSG.Open.pRank p M :=
           CFSG.RankThreeEvenClassification.Helpers.pRank_mono p hp hXM
       _ ≤ CFSG.Assembly.RankThreeEven.localRank p G :=
-          Sec18.pRank_le_localRank_of_isTwoLocal hp hM
+          PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal hp hM
       _ ≤ 2 := by
           have := hG.localRank_lt p hp hp5
           omega
@@ -359,7 +347,7 @@ theorem step208MSPair_core (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridg
   have hM2 : CFSG.Assembly.IsTwoLocal M := ⟨P, hP, hP2, hMP⟩
   have hMtop : M ≠ ⊤ := by
     rw [hMP]
-    exact normalizer_ne_top_of_isPGroup_two hT.nonabelian hP2 hP
+    exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two hT.nonabelian hP2 hP
   have hK1 := Sec18.ne_bot_of_mem_oTwoComponentsIn hKC
   have hKp := Sec18.commutator_eq_of_mem_oTwoComponentsIn hKC
   have hq := Sec18.isQuasisimple_of_mem_oTwoComponentsIn hKC
@@ -369,7 +357,7 @@ theorem step208MSPair_core (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridg
   have hSX : S ≤ K ⊔ T := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
   have hSM : S ≤ M := hSX.trans hXM
   have hQS : CFSG.Open.pCoreOf 2 (K ⊔ T) ≤ S := by
-    have hQT : CFSG.Open.pCoreOf 2 (K ⊔ T) ≤ T := pCoreOf_le_of_isSylowOf hTX
+    have hQT : CFSG.Open.pCoreOf 2 (K ⊔ T) ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hTX
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) (hQT.trans hTN))
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
@@ -403,7 +391,7 @@ theorem step208MSPair_core (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridg
     isKGroupCat_of_ne_top hbridge hT.kProper fun h => hMtop (top_le_iff.mp (h ▸ hXM))
   have hchar2 : CFSG.QuasithinUnique.CharTwo (K ⊔ T) :=
     charTwo_of_pCoreOf_le hT.charTwoType hM2 hXM
-      ((pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
+      ((CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
   have hlt : (K ⊔ T) ⊓ N < K ⊔ T := by
     refine lt_of_le_of_ne inf_le_left fun h => hKN ?_
     exact le_sup_left.trans (h ▸ inf_le_right)
@@ -425,7 +413,7 @@ theorem step208MSPair_core (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridg
     obtain ⟨x, hxM, hxS⟩ := hx
     have hxC : x ∈ Subgroup.normalizer (C : Set G) := by
       have : (C.subgroupOf S).Characteristic := hCchar
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (C.subgroupOf S) hxS
       rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at h
     obtain ⟨M', hM', hNM'⟩ := exists_mem_scriptM_of_isTwoLocal

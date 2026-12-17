@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.M24L2.L5
 public import CFSG.Certificates.Kernel.M24L2.L2FbSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -71,7 +74,7 @@ theorem nodup_tabC {L : List Nat} (hL : ∀ a ∈ L, a < 2 ^ 20) : (L.map tabC).
 theorem all_map_tabC {L : List Nat} {f : Table → Bool} {g : Nat → Bool}
     (h : ∀ x ∈ L, f (tabC x) = g x) : (L.map tabC).all f = L.all g := by
   rw [List.all_map]
-  exact all_mem_congr fun x hx => h x hx
+  exact all_eq_of fun x hx => h x hx
 
 theorem bChecks_eq (L : List Nat) (hL : ∀ a ∈ L, a < 2 ^ 20) :
     (decide (L.map tabC).Nodup && (L.map tabC).all (fun X => compT 16 X X == idT 16) &&
@@ -263,14 +266,14 @@ theorem candL_tabC {p x : Nat} (hp : p < 2 ^ 20) (hx : x < 2 ^ 20) :
   have e : ((List.range 16).all fun k => commT (mkCtx ()).tt[k]! (tabC x) ==
       commT (mkCtx ()).tt[k]! (tabC p)) =
       (List.range 16).all fun k => commK (ttC k) x == commK (ttC k) p :=
-    all_mem_congr fun k hk => by rw [ctx_tt_tabC (range16 hk), commT_tabC', commT_tabC']
-  rw [compT_tabC, idT_beq (mulC_lt x x), commT_tabC', isTt_tabC hx, beq_tabC hx hp, compT_tabC,
+    all_eq_of fun k hk => by rw [ctx_tt_tabC (range16 hk), commT_tabC, commT_tabC]
+  rw [compT_tabC, idT_beq (mulC_lt x x), commT_tabC, isTt_tabC hx, beq_tabC hx hp, compT_tabC,
     isTt_tabC (mulC_lt p x), e]
 
 theorem pairPre_tabC {p x y : Nat} (hp : p < 2 ^ 20) (hx : x < 2 ^ 20) (hy : y < 2 ^ 20) :
     pairPre (mkCtx ()) (tabC p) (tabC x) (tabC y) = pairPreK p x y := by
   unfold pairPre pairPreK
-  rw [commT_tabC', beq_tabC hy hp, beq_tabC hy hx, compT_tabC, beq_tabC hy (mulC_lt p x),
+  rw [commT_tabC, beq_tabC hy hp, beq_tabC hy hx, compT_tabC, beq_tabC hy (mulC_lt p x),
     compT_tabC, candL_tabC hp (mulC_lt x y), compT_tabC, candL_tabC hp (mulC_lt _ _)]
 
 theorem refL_tabC (L : List Nat) (x y z : Nat) :
@@ -345,7 +348,7 @@ theorem fbCheckL_of {L : List Nat} (hR : ReachL L) (hL : ∀ m ∈ L, m < 65536)
     rw [Bool.or_eq_true, List.any_eq_true]
     right
     refine ⟨e.2, List.mem_filter.2 ⟨hyc, ?_⟩, ?_⟩
-    · rw [tab_of_mem hR hyc, commT_tabC']
+    · rw [tab_of_mem hR hyc, commT_tabC]
       exact hcomm
     · have h := (refL_tabC (eightC p c c') c c' e.2).trans hrefl
       rw [← tab_of_mem hR hyc] at h
@@ -387,7 +390,7 @@ theorem dCheckL_of {L : List Nat} (hR : ReachL L) (hL : ∀ m ∈ L, m < 65536) 
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · unfold dPart1L at h1
     rw [← h1]
-    refine all_mem_congr fun i _ => ?_
+    refine all_eq_of fun i _ => ?_
     rw [dT2_eq, thT2_eq, b8List_eq, normAll_tabC, normAll_tabC]
   · rw [List.all_eq_true]
     intro z hz
@@ -402,11 +405,11 @@ theorem dCheckL_of {L : List Nat} (hR : ReachL L) (hL : ∀ m ∈ L, m < 65536) 
     rw [dT2_eq, dT2_eq]
     change (!commT (tabC z) (tabC (d2C 0)) || !commT (tabC z) (tabC (d2C 1)) ||
       tabC z == idT 16) = true
-    rw [commT_tabC', commT_tabC', idT_tabC, beq_tabC hzl (by decide)]
+    rw [commT_tabC, commT_tabC, idT_tabC, beq_tabC hzl (by decide)]
     exact hb
   · unfold dPart3L at h3
     rw [← h3]
-    refine all_mem_congr fun i _ => ?_
+    refine all_eq_of fun i _ => ?_
     rw [evT2_dT2, evT2_thT2, thT2_eq, dT2_eq, beq_tabC (ev2K_lt _ _) (th2C_lt i),
       beq_tabC (ev2K_lt _ _) (d2C_lt i)]
 
@@ -494,7 +497,7 @@ theorem disj_tabC {r c : Nat} (hr : r < 2 ^ 20) :
       compT 16 (thT2 1) (powT 16 k (tabC (th2C 0)))) =
       (List.range 7).any fun k =>
         Nat.beq (mulC (powK (th2C 0) k) c) (mulC (th2C 1) (powK (th2C 0) k)) :=
-    any_mem_congr fun k _ => by
+    KTabPack.any_congr_mem fun k _ => by
       rw [powT_tabC, thT2_eq, compT_tabC, compT_tabC, beq_tabC (mulC_lt _ _) (mulC_lt _ _)]
   rw [beq_tabC hr (th2C_lt 0), e]
 

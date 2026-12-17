@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -132,12 +133,6 @@ set_option maxRecDepth 100000 in
 theorem Ps_mem : Ps ∈ Om := Subgroup.subset_closure (by simp)
 
 theorem bs_mem : bs ∈ Om := Subgroup.subset_closure (by simp)
-
-theorem comm_of_mul_eq {G : Type*} [Group G] {x y p : G} (h : x * y = p * y * x) :
-    ⁅x, y⁆ = p := by
-  rw [commutatorElement_def]
-  calc x * y * x⁻¹ * y⁻¹ = (p * y * x) * x⁻¹ * y⁻¹ := by rw [h]
-    _ = p := by group
 
 set_option maxRecDepth 100000 in
 theorem Ps_comm : ⁅bs * Ps * Ps * Ps, Ps * Ps * Ps * bs * Ps * bs⁆ = Ps :=

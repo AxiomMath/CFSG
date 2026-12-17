@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.Basic.Small
 public import CFSG.Fischer.Classification.PartII.O3.AffineF3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,11 +75,6 @@ theorem range_planePt :
     refine ⟨((a : ℕ), (b : ℕ)), ?_⟩
     simp only [planePt, ZMod.val_natCast, Nat.mod_eq_of_lt a.isLt, Nat.mod_eq_of_lt b.isLt]
 
-theorem pow_val_add {x : X} (hx : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact (pow_eq_pow_mod _ hx).symm
-
 include hP hd he hz hde hdz hez hzl in
 theorem conj_planePt_u (p : Pt) :
     (d * e) * planePt d e z p * (d * e)⁻¹ = planePt d e z (p + (1, 0)) := by
@@ -85,7 +82,7 @@ theorem conj_planePt_u (p : Pt) :
   obtain ⟨a, b⟩ := p
   have hv1 : (1 : ZMod 3).val = 1 := rfl
   have h1 : (d * e) ^ (a + 1).val = (d * e) * (d * e) ^ a.val := by
-    rw [add_comm, pow_val_add hR.cube_left, hv1, pow_one]
+    rw [add_comm, pow_val_add_eq hR.cube_left, hv1, pow_one]
   simp only [planePt, Prod.mk_add_mk, add_zero, h1]
   generalize d * e = x
   generalize d * z = y
@@ -99,7 +96,7 @@ theorem conj_planePt_v (p : Pt) :
   obtain ⟨a, b⟩ := p
   have hv1 : (1 : ZMod 3).val = 1 := rfl
   have h1 : (d * z) ^ (b + 1).val = (d * z) ^ b.val * (d * z) := by
-    rw [pow_val_add hR.cube_right, hv1, pow_one]
+    rw [pow_val_add_eq hR.cube_right, hv1, pow_one]
   have hyx := hR.mul_pow_eq a.val
   have hwy := (hR.commute_commutator_right.inv_left).pow_left a.val
   have hwd := (hdc.symm.inv_left).pow_left a.val
@@ -118,7 +115,7 @@ theorem conj_planePt_v (p : Pt) :
         rw [hwd.eq, mul_inv_cancel_right]
 
 theorem pow_val_neg {x : X} (hx : x ^ 3 = 1) (a : ZMod 3) : x ^ (-a).val = (x ^ a.val)⁻¹ := by
-  have h2 : x ^ 2 = x⁻¹ := sq_eq_inv_of_pow_three hx
+  have h2 : x ^ 2 = x⁻¹ := pow_two_eq_inv hx
   fin_cases a
   · show x ^ 0 = (x ^ 0)⁻¹
     simp

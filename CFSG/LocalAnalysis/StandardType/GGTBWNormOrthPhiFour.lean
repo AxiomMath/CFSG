@@ -29,7 +29,7 @@ theorem exists_eigen_largeEvenProj {K : Type} [Field K] [Finite K] [CharP K 2]
   have hker := LinearFrob.not_dvd_card_ker_largeEvenProjMk (H := H) hp hp1
   obtain ⟨P, -, -, hPmap, hPker⟩ := CFSG.GroupTheory.exists_pSubgroup_map_eq_of_coprime_ker
     (LargeEvenProjMk H) (QuotientGroup.mk'_surjective _) hker
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   set π := LargeEvenProjMk H
   have hinj : ∀ x ∈ P, π x = 1 → x = 1 := fun x hx h1 => by
     have hx' : x ∈ P ⊓ π.ker := ⟨hx, h1⟩

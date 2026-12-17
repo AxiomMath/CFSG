@@ -6,6 +6,7 @@ import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
 import CFSG.GH74.KGroups.CoverEven
 import CFSG.CGT.T75E.RootBender
 import CFSG.Quasithin.EmptyFaithful.R3c12Syl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -156,7 +157,7 @@ theorem finU34_holds : FinU34 := by
   have := hLn
   have hAL : A ≤ L := by
     by_contra hAL
-    rw [IsConcreteLE.not_le_iff_exists] at hAL
+    rw [not_le_iff_exists_mem_notMem] at hAL
     obtain ⟨a, haA, haL⟩ := hAL
     exact w183fin_u34_false_of_outer hU hC hcard hel haA haL
       (w183fin_hcen_of_isTISub hcard hel hTI haA haL)
@@ -178,7 +179,7 @@ theorem finG3U34_holds
   have := hLn
   have hAL : A ≤ L := by
     by_contra hAL
-    rw [IsConcreteLE.not_le_iff_exists] at hAL
+    rw [not_le_iff_exists_mem_notMem] at hAL
     obtain ⟨a, haA, haL⟩ := hAL
     have ha1 : a ≠ 1 := fun h => haL (h ▸ L.one_mem)
     exact w183fin_u34_false_of_outer hU hC hcard hel haA haL
@@ -202,7 +203,7 @@ theorem finG3U34_holds
   have hnL : n ∈ L := hD.le_Q hnD
   have hnN : n ∈ Subgroup.normalizer (A : Set Y) := by
     rw [heq]
-    exact w183l313_normalizes_center (hD.le_normalizer hnD)
+    exact w183l313_normalizes_center_aux (hD.le_normalizer hnD)
   have hnA : ∀ x ∈ A, n * x * n⁻¹ ∈ A := fun x hx => (Subgroup.mem_normalizer_iff.mp hnN x).mp hx
   have hna : n * a * n⁻¹ = u := by simpa [hn] using hd
   have hodd : Odd (orderOf n) :=
@@ -230,7 +231,7 @@ theorem finG3U34_holds
         _ = n * (u * n) := by group
         _ = n * (n * a) := by rw [h1]
         _ = (n * n) * a := by group
-    obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.Bender.exists_sq_eq_of_odd_orderOf hodd
+    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hodd
     have hcn : Commute a n := by
       have := hc.pow_right k
       rwa [(Commute.refl n).mul_pow, hk] at this

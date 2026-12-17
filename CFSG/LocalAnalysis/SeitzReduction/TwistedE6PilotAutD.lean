@@ -122,7 +122,7 @@ theorem eq_one_of_fix_su6Levi (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
       group
   have hX1 : pinnedX TwistTag.E6.tag K e6HighestRoot (algebraMap k K 1) ∈
       thetaRankOneGroup (algebraMap k K) :=
-    mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
+    Subgroup.mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
   have hXC := thetaRankOneGroup_le_C0 hf hk hK hσ hX1
   have e2 := congrArg ι (congrArg (fun γ : MulAut _ => γ ⟨_, hXC⟩) hβn)
   rw [hpow, ← hν, rootDiagUnit_highDiag_pow] at e2

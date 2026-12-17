@@ -15,7 +15,7 @@ variable {K : Type} [Field K] [Finite K]
 
 theorem linear_hasFieldScalarStructure {f : ℕ} (hcard : Nat.card K = 2 ^ f) :
     HasFieldScalarStructure (psl2UpperUnipotentSubgroup K) (2 ^ f) := by
-  have hchar : CharP K 2 := charP_two_of_card hcard
+  have hchar : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   have hinj : Function.Injective (psl2UpperUnipotentHom K) :=
     (psl2QuotientMap_injective (K := K)).comp sl2UpperUnipotentHom_injective
   have hmem : ∀ a : Kˣ, splitTorusSLHom K a ∈ sl2Borel K := fun a =>

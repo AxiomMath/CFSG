@@ -5,6 +5,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,10 +28,10 @@ private theorem eq_one_of_pow_five_prod_self {S : Type} [Group S]
   · obtain ⟨f₁, f₂, hf⟩ := ProdAut.exists_prod_preserve α hp1 hp2
     have e₁ : f₁ ^ 5 = 1 := MulEquiv.ext fun a => by
       have := congrArg (fun γ : MulAut (S × S) => (γ (a, 1)).1) hα
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hf] using this
+      simpa [pow_apply_pres hf] using this
     have e₂ : f₂ ^ 5 = 1 := MulEquiv.ext fun b => by
       have := congrArg (fun γ : MulAut (S × S) => (γ (1, b)).2) hα
-      simpa [CFSG.EvenSporadicStandard.Fin76b.pow_apply_pres hf] using this
+      simpa [pow_apply_pres hf] using this
     have r₁ : f₁ = 1 := hord f₁ e₁
     have r₂ : f₂ = 1 := hord f₂ e₂
     exact CFSG.EvenSporadicStandard.Fin76b.mulAut_prod_eq_one fun a b => by

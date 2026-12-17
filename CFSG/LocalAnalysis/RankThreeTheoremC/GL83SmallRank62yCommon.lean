@@ -86,7 +86,7 @@ theorem Prop627Failure.pCoreOf_two_le_T (hf : Prop627Failure G p P M x z T) :
   have hT := hf.sylowTwo
   have hN2 : IsPGroup 2 (pCoreOf 2 M) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hNM : pCoreOf 2 M ≤ M := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 M
+  have hNM : pCoreOf 2 M ≤ M := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M
   have hnorm : ((pCoreOf 2 M).subgroupOf M).Normal :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 M M le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)

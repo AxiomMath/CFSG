@@ -45,7 +45,7 @@ theorem commutator_alpha_le' (hVN : V.Normal) {M I : Subgroup G} (hVR : V ≤ R)
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
     intro h hh
     rw [Set.mem_singleton_iff] at hh
-    rw [hh, hπx, ← map_mul, ← map_mul, isElemAbelian_comm hA.2.1 hc'.1 ha]
+    rw [hh, hπx, ← map_mul, ← map_mul, LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hc'.1 ha]
   let P : Subgroup G := ⨅ x ∈ α', (Subgroup.centralizer ({π x} : Set (G ⧸ V))).comap π
   have hJP : ∀ g ∈ M, cjSub g (thompsonJ R) ≤ P := by
     intro g hg y hy

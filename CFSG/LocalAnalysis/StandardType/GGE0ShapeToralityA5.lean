@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOTwoStarFrame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityTw
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningFrobenius
 public import CFSG.LieType.Chevalley.WeylNormalizerQuotient
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs_2
 
 public section
 
@@ -21,62 +22,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartOne.KE
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.Open
 
-private theorem step_eq_frobTwistGL_aux
-    {τ : Tag} {L : Type} [Field L] [CharP L 2]
-    (D : LangDatum τ L) {f : ℕ} {P : ModGL τ L}
-    (hΦ : ∀ g, D.Φ g = P * Units.map (entrywiseHom (iterateFrobenius L 2 f)) g * P⁻¹) :
-    D.step = frobTwistGL τ L 2 f (D.n * P) := by
-  apply MonoidHom.ext
-  intro g
-  rw [frobTwistGL_apply]
-  change D.n * D.Φ g * D.n⁻¹ =
-    (D.n * P) * Units.map (entrywiseHom (iterateFrobenius L 2 f)) g * (D.n * P)⁻¹
-  rw [hΦ g]
-  group
-
-private theorem mapsTo_familyKernel_aux
-    {τ : Tag} {L : Type} [Field L] {ι : Type}
-    {a : ι → Fin τ.rank → Lˣ} (D : LangDatum τ L) {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    (hρ : FrobRootMap D ρ) (ha : ∀ i, rootDiagUnit τ (a i) ∈ D.torus) :
-    Set.MapsTo ρ (familyKernel a) (familyKernel a) := by
-  intro γ hγ
-  refine ⟨(hρ.isRoot_iff γ).2 hγ.1, fun i => ?_⟩
-  rw [hρ.rootChar_eq (a i) (ha i) γ hγ.1, hγ.2 i, one_pow]
-
-private theorem n_mul_P_mem_normalizer_aux
-    {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L) {P : ModGL τ L}
-    (hP : P = 1 ∨ ∃ (t : TwistTag) (h : t.tag = τ), P = diagramAt τ L t h) :
-    D.n * P ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L)) := by
-  obtain ⟨w, hn⟩ := D.n_weyl
-  refine mul_mem ?_ ?_
-  · rw [hn]
-    exact canonicalRep_mem_normalizer (R := L) w
-  · rcases hP with rfl | ⟨t, ht, rfl⟩
-    · exact Subgroup.one_mem _
-    · subst ht
-      exact diagramMap_mem_normalizer t
-
-private theorem famKernel_step_mem_torusGroup_aux
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {f : ℕ} {D : LangDatum τ L}
-    {Q : ModGL τ L} (hstep : D.step = frobTwistGL τ L 2 f Q)
-    (hQ : Q ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L))) :
-    (torusGroup τ L).map D.step ≤ torusGroup τ L := by
-  have : PerfectRing L 2 := IsAlgClosed.perfectRing L 2
-  rw [hstep, map_frobTwistGL_torusGroup 2 f hQ]
-
-private theorem famKernel_step_mem_rootSpan_aux
-    {τ : Tag} {L : Type} [Field L] {D : LangDatum τ L}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} (hρ : FrobRootMap D ρ) {ι : Type}
-    {a : ι → Fin τ.rank → Lˣ} (hρΨ : Set.MapsTo ρ (familyKernel a) (familyKernel a)) :
-    (rootSpan τ L (familyKernel a)).map D.step ≤ rootSpan τ L (familyKernel a) := by
-  have hmap : (rootSpan τ L (familyKernel a)).map D.step =
-      rootSpan τ L (ρ '' familyKernel a) := by
-    simp only [rootSpan, Subgroup.map_iSup]
-    rw [iSup_image]
-    exact iSup_congr fun γ => iSup_congr fun hγ => hρ.map_rootSubgroup γ hγ.1
-  rw [hmap]
-  exact rootSpan_mono hρΨ.image_subset
-
 private theorem step_mem_familyGroup_aux
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] (D : LangDatum τ L)
     {f : ℕ} {P : ModGL τ L} (hstepEq : D.step = frobTwistGL τ L 2 f (D.n * P))
@@ -85,28 +30,12 @@ private theorem step_mem_familyGroup_aux
     {a : ι → Fin τ.rank → Lˣ} (hρΨ : Set.MapsTo ρ (familyKernel a) (familyKernel a))
     {g : ModGL τ L} (hg : g ∈ familyGroup (K := L) a) :
     D.step g ∈ familyGroup (K := L) a := by
-  have htorus := famKernel_step_mem_torusGroup_aux hstepEq hQ
-  have hrootspan := famKernel_step_mem_rootSpan_aux hρ hρΨ
+  have htorus := famKernel_step_mem_torusGroup hstepEq hQ
+  have hrootspan := famKernel_step_mem_rootSpan hρ hρΨ
   have hle : (familyGroup (K := L) a).map D.step ≤ familyGroup (K := L) a := by
     rw [familyGroup, Subgroup.map_sup]
     exact sup_le (htorus.trans le_sup_left) (hrootspan.trans le_sup_right)
   exact hle (Subgroup.mem_map_of_mem _ hg)
-
-private theorem step_mem_adjointGroup_aux
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
-    (D : LangDatum τ L) (ρ : Equiv.Perm (Fin τ.rank → ℤ)) (hρ : FrobRootMap D ρ)
-    {g : ModGL τ L} (hg : g ∈ adjointGroup τ L) : D.step g ∈ adjointGroup τ L := by
-  have hmap : (rootSpan τ L {α | IsRoot τ α}).map D.step ≤ rootSpan τ L {α | IsRoot τ α} := by
-    refine Subgroup.map_le_iff_le_comap.2 ?_
-    refine iSup₂_le fun γ hγ => ?_
-    intro x hx
-    rw [Subgroup.mem_comap]
-    have h1 : D.step x ∈ (rootSubgroup τ L γ).map D.step := ⟨x, hx, rfl⟩
-    rw [hρ.map_rootSubgroup γ hγ] at h1
-    exact Subgroup.mem_iSup_of_mem (ρ γ)
-      (Subgroup.mem_iSup_of_mem ((hρ.isRoot_iff γ).2 hγ) h1)
-  rw [adjointGroup_eq_rootSpan]
-  exact hmap ⟨g, by rwa [adjointGroup_eq_rootSpan] at hg, rfl⟩
 
 private theorem exists_q_eq_two_pow_aux
     {K : Type} [Field K] [CharP K 2]
@@ -138,8 +67,8 @@ private theorem lang_solution_in_familyGroup_aux
       P * Units.map (entrywiseHom (iterateFrobenius L 2 f)) y * P⁻¹ := by
     intro y
     rw [hΦ y, hFr_eq]
-  have hstepEq : D.step = frobTwistGL .E6 L 2 f (D.n * P) := step_eq_frobTwistGL_aux D hΦ'
-  have hQ := n_mul_P_mem_normalizer_aux D hP
+  have hstepEq : D.step = frobTwistGL .E6 L 2 f (D.n * P) := step_eq_frobTwistGL D hΦ'
+  have hQ := n_mul_P_mem_normalizer D hP
   have hst : ∀ y ∈ familyGroup (K := L) a,
       frobTwistGL .E6 L 2 f (D.n * P) y ∈ familyGroup (K := L) a := by
     intro y hy

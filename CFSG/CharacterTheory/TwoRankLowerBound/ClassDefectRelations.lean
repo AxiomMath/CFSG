@@ -34,6 +34,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,35 +49,13 @@ namespace CFSG.TwoRankLowerBound.Helpers
 @[expose] def subgroupsConjugate {group : Type*} [Group group] (left right : Subgroup group) : Prop :=
   ∃ conjugator : group, left.map (MulAut.conj conjugator).toMonoidHom = right
 
-theorem conjugation_subgroup_map_one {group : Type*} [Group group] (subgroup : Subgroup group) :
-    subgroup.map (MulAut.conj (1 : group)).toMonoidHom = subgroup := by
-  have hequal : (MulAut.conj (1 : group)).toMonoidHom = MonoidHom.id group := by
-    ext element
-    simp
-  rw [hequal, Subgroup.map_id]
-
-theorem conjugation_subgroup_map_mul {group : Type*} [Group group]
-    (subgroup : Subgroup group) (first second : group) :
-    (subgroup.map (MulAut.conj first).toMonoidHom).map (MulAut.conj second).toMonoidHom =
-      subgroup.map (MulAut.conj (second * first)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext element
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem conjugation_subgroup_card {group : Type*} [Group group]
-    (subgroup : Subgroup group) (conjugator : group) :
-    Nat.card (subgroup.map (MulAut.conj conjugator).toMonoidHom) = Nat.card subgroup :=
-  Nat.card_congr (subgroup.equivMapOfInjective (MulAut.conj conjugator).toMonoidHom
-    (MulAut.conj conjugator).injective).toEquiv.symm
-
 theorem subgroupSubconjugate_refl {group : Type*} [Group group] (subgroup : Subgroup group) :
     subgroupSubconjugate subgroup subgroup :=
-  ⟨1, by rw [conjugation_subgroup_map_one]⟩
+  ⟨1, by rw [map_conj_one']⟩
 
 theorem subgroupSubconjugate_of_le {group : Type*} [Group group] {left right : Subgroup group}
     (hcontains : left ≤ right) : subgroupSubconjugate left right :=
-  ⟨1, by rwa [conjugation_subgroup_map_one]⟩
+  ⟨1, by rwa [map_conj_one']⟩
 
 theorem subgroupSubconjugate_trans {group : Type*} [Group group]
     {left middle right : Subgroup group} (hfirst : subgroupSubconjugate left middle)
@@ -83,21 +63,21 @@ theorem subgroupSubconjugate_trans {group : Type*} [Group group]
   obtain ⟨first, hfirst⟩ := hfirst
   obtain ⟨second, hsecond⟩ := hsecond
   refine ⟨second * first, ?_⟩
-  rw [← conjugation_subgroup_map_mul]
+  rw [← Subgroup.map_conj_map_conj]
   exact (Subgroup.map_mono hfirst).trans hsecond
 
 theorem subgroupSubconjugate_card_le {group : Type*} [Group group] [Finite group]
     {left right : Subgroup group} (hconjugate : subgroupSubconjugate left right) :
     Nat.card left ≤ Nat.card right := by
   obtain ⟨conjugator, hcontains⟩ := hconjugate
-  simpa only [conjugation_subgroup_card] using Subgroup.card_le_of_le hcontains
+  simpa only [card_map_conj] using Subgroup.card_le_of_le hcontains
 
 theorem subgroupsConjugate_of_subconjugate_card_ge {group : Type*} [Group group] [Finite group]
     {left right : Subgroup group} (hconjugate : subgroupSubconjugate left right)
     (hcard : Nat.card right ≤ Nat.card left) : subgroupsConjugate left right := by
   obtain ⟨conjugator, hcontains⟩ := hconjugate
   refine ⟨conjugator, Subgroup.eq_of_le_of_card_ge hcontains ?_⟩
-  rwa [conjugation_subgroup_card]
+  rwa [card_map_conj]
 
 theorem subgroupsConjugate_subconjugate {group : Type*} [Group group]
     {left right : Subgroup group} (hconjugate : subgroupsConjugate left right) :
@@ -110,7 +90,7 @@ theorem subgroupsConjugate_symm {group : Type*} [Group group]
     subgroupsConjugate right left := by
   obtain ⟨conjugator, hequal⟩ := hconjugate
   refine ⟨conjugator⁻¹, ?_⟩
-  rw [← hequal, conjugation_subgroup_map_mul, inv_mul_cancel, conjugation_subgroup_map_one]
+  rw [← hequal, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
 
 theorem subgroupSubconjugate_antisymm {group : Type*} [Group group] [Finite group]
     {left right : Subgroup group} (hfirst : subgroupSubconjugate left right)

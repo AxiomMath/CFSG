@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.ShapeCongr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TableMaps
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.EvenSporadicStandard.HNRecog.TwoHSData
 
 variable {H : Type} [Group H]
 
-private theorem isConj_map_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
-    IsConj (e x) (e y) ↔ IsConj x y :=
-  ⟨isConj_of_map_mulEquiv e, isConj_map_mulEquiv e⟩
-
-private theorem map_ne_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
-    e x ≠ e y ↔ x ≠ y := by
-  simp only [ne_eq, e.injective.eq_iff]
-
 private theorem mem_tab4Base_map {H' : Type} [Group H'] (e : H ≃* H') (a b y x : H) :
     e x ∈ tab4Base (e a) (e b) (e y) ↔ x ∈ tab4Base a b y := by
   simp only [tab4Base, Set.mem_ofPred_eq, ← map_mul, isConj_map_iff, map_ne_iff]
@@ -29,33 +23,17 @@ private theorem mem_tab6Base_map {H' : Type} [Group H'] (e : H ≃* H') (a z y x
     e x ∈ tab6Base (e a) (e z) (e y) ↔ x ∈ tab6Base a z y := by
   simp only [tab6Base, Set.mem_ofPred_eq, ← map_mul, isConj_map_iff, map_ne_iff]
 
-private theorem isConj_congr_left {b b' : H} (hb : IsConj b b') (c : H) :
-    IsConj b' c ↔ IsConj b c :=
-  ⟨fun h => hb.trans h, fun h => (isConj_comm.mp hb).trans h⟩
-
-private theorem conj_center {a : H} (ha : a ∈ Subgroup.center H) (g : H) :
-    g * a * g⁻¹ = a := by
-  rw [Subgroup.mem_center_iff.mp ha g]
-  simp
-
-private theorem isConj_mul_center {a : H} (ha : a ∈ Subgroup.center H) {z z' : H}
-    (hz : IsConj z z') : IsConj (a * z) (a * z') := by
-  rw [isConj_iff] at hz ⊢
-  obtain ⟨g, hg⟩ := hz
-  refine ⟨g, ?_⟩
-  rw [← conj_mul, conj_center ha g, hg]
-
 theorem tab4Base_congr {a b b' : H} (hb : IsConj b b') (y : H) :
     tab4Base a b' y = tab4Base a b y := by
   ext c
   simp only [tab4Base, Set.mem_ofPred_eq]
-  rw [isConj_congr_left hb c]
+  rw [gamma_isConj_iff hb c]
 
 theorem tab6Base_congr {a z z' : H} (ha : a ∈ Subgroup.center H) (hz : IsConj z z') (y : H) :
     tab6Base a z' y = tab6Base a z y := by
   ext c
   simp only [tab6Base, Set.mem_ofPred_eq]
-  rw [isConj_congr_left (isConj_mul_center ha hz) c]
+  rw [gamma_isConj_iff (isConj_mul_center ha hz) c]
 
 theorem TableIVData.congr {a z z' b b' z₁ z₁' y : H} (ha : a ∈ Subgroup.center H)
     (hz : IsConj z z') (hb : IsConj b b') (hz₁ : IsConj z₁ z₁') (h : TableIVData a z b z₁ y) :

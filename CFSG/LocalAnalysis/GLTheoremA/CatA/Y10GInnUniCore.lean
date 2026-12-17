@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem ker_projMk_uni_le_center {d : ℕ} {K : Type} [Field K] (H : Subgroup (G
   apply Subtype.ext
   simp only [Subgroup.coe_mul]
   rw [hxG]
-  exact (CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.scalar_comm_gl c⁻¹ (y : GL (Fin d) K)).symm
+  exact (scalar_comm_gl c⁻¹ (y : GL (Fin d) K)).symm
 
 theorem map_fixSubgroup_uniConjSub {d : ℕ} {K : Type} [Field K] (H : Subgroup (GL (Fin d) K))
     (A : GL (Fin d) K) (h1 : ∀ x ∈ H, A * x * A⁻¹ ∈ H) (h2 : ∀ x ∈ H, A⁻¹ * x * A⁻¹⁻¹ ∈ H) :
@@ -146,7 +147,7 @@ theorem pComponent_psu_fixed (hScal : UniScalar) {K : Type} [Field K] [Finite K]
     refine ⟨(c : K)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) K => (X : Matrix (Fin d) (Fin d) K)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl, Units.val_inv_eq_inv_val,
+    rw [hM, ← map_inv, val_scalar_gl, Units.val_inv_eq_inv_val,
       Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := hScal K Q d τ hτ hτQ hK hd hdQ (A ^ p) hconjB
   have hodd : Odd (orderOf A) :=

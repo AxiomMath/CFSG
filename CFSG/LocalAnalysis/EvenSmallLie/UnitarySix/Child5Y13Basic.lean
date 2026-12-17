@@ -75,7 +75,7 @@ theorem kap_mem {X : Subgroup G} (hX : d.t ∈ normalizer (X : Set G)) {x : G}
 
 theorem kap_mem_A₂ (h : YamadaD.Hyp d) (hB : YamadaD.HypB d) {x : G} (hx : x ∈ d.D₂) :
     kap d x ∈ d.A₂ := by
-  have hxC : x⁻¹ ∈ d.C₂ := (h.C₂_eq_D₂_t hB).symm ▸ mem_sup_left (inv_mem hx)
+  have hxC : x⁻¹ ∈ d.C₂ := (h.C₂_eq_D₂_t hB).symm ▸ Subgroup.mem_sup_left (inv_mem hx)
   have h1 := h.crossed_C₂ hxC
   rw [inv_inv] at h1
   have h2 := t_conj_eq_of_mem_L h (h.A₂_le_L h1)

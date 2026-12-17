@@ -41,7 +41,7 @@ theorem conjSub_D (_C : Ctx753 T L V K) {l x : G} (hl : l ∈ hz T V) :
       centralizerMod (conjSub (l * x) (fsuV1 T V)) (conjClosure V (hz T V))
         (conjSub (l * x) (conjClosure V (hz T V))) := by
   rw [conjSub_centralizerMod, ← conjSub_mul, ← conjSub_mul,
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V (hz T V) hl)]
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V (hz T V) hl)]
 
 attribute [local instance] commGroupOfFact
 
@@ -150,9 +150,9 @@ theorem caseII_p0 (C : Ctx753 T L V K)
     have hGα := C.mem_Gα_of_comm (x := x) hz1 hzne hhz
     have e1 : conjSub h D = D := by
       rw [hDdef, conjSub_centralizerMod,
-        conjSub_eq_self_iff.mpr (conjSub_le_normalizer C.hF98.H_normalizes_V₁ x hGα),
-        conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V (hz T V) hh),
-        conjSub_eq_self_iff.mpr
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (conjSub_le_normalizer C.hF98.H_normalizes_V₁ x hGα),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V (hz T V) hh),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr
           (conjSub_le_normalizer (le_normalizer_conjClosure V (hz T V)) x hGα)]
     rw [← e1]
     exact mul_mem_conjSub hd
@@ -248,7 +248,7 @@ theorem caseII_p0 (C : Ctx753 T L V K)
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hi ⊢; omega
     have h1 : C.θG e (a * d₀ * a⁻¹ * d₀⁻¹) = M755.ptQ d' := by
       rw [C.θG_comm E (hUαH ha) (hDU hd₀), hae, ← hqe, M755.g2QAct_sEltG_code hi64 hqQ,
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor (M755.actC_mem _ hiC q hqQ) hqQ, hie]
     have hd'p := M755.line_facts.2.2.1 b hb d' hd' hd'0
     rcases hθZ _ (hDc d₀ hd₀ a ha) with h2 | h2
@@ -324,7 +324,7 @@ theorem caseII_p0 (C : Ctx753 T L V K)
       _ = l * zα * l⁻¹ := rfl
       _ = z := hl2)
   have hHU : ∀ c ∈ hz T V, conjSub c (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    fun c hc => conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ hc)
+    fun c hc => ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ hc)
   have hlU : conjSub l (conjClosure V (hz T V)) = conjSub x (conjClosure V (hz T V)) := by
     calc conjSub l (conjClosure V (hz T V)) =
         conjSub l (conjSub (l⁻¹ * x) (conjClosure V (hz T V))) := by rw [hHU _ hlx]
@@ -333,7 +333,7 @@ theorem caseII_p0 (C : Ctx753 T L V K)
     rw [← hlU, ← conjSub_mul, hHU _ hll]
   have hlZ : conjSub l (conjSub x (fsuV1 T V)) = fsuV1 T V := by
     rw [← conjSub_mul]
-    exact conjSub_eq_self_iff.mpr (C.hF98.H_normalizes_V₁ hlxH)
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (C.hF98.H_normalizes_V₁ hlxH)
   have hlinvUα : conjSub l⁻¹ (conjSub x (conjClosure V (hz T V))) = conjClosure V (hz T V) := by
     rw [← hlU, ← conjSub_mul, inv_mul_cancel, conjSub_one]
   have hlinvU : conjSub l⁻¹ (conjClosure V (hz T V)) = conjSub x (conjClosure V (hz T V)) := by
@@ -378,7 +378,7 @@ theorem caseII_p0 (C : Ctx753 T L V K)
     have h1 : D.relIndex (conjClosure V (hz T V)) =
         (centralizerMod (fsuV1 T V) (conjSub x (conjClosure V (hz T V)))
           (conjClosure V (hz T V))).relIndex (conjSub x (conjClosure V (hz T V))) := by
-      rw [← hlD, ← hlU, relIndex_conjSub]
+      rw [← hlD, ← hlU, S152Fin.relIndex_conjSub]
     rw [h1, ← hcardA]
     exact Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite
       (H := (centralizerMod (fsuV1 T V) (conjSub x (conjClosure V (hz T V)))
@@ -403,7 +403,7 @@ theorem caseII_p0 (C : Ctx753 T L V K)
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb ⊢; omega
       rw [C.θG_comm E (hUαH ha') huU, ha'e, hu,
         M755.g2QAct_sEltG_code hb64 hc',
-        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r),
+        show ∀ r : ModQ, r⁻¹ = r from fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r),
         ← M755.ptQ_xor (M755.actC_mem _ hbC c' hc') hc', hc'e]
   obtain ⟨u₀, hu₀U, hu₀θ, hu₀D⟩ :
       ∃ u₀ ∈ conjClosure V (hz T V), C.θG e u₀ = 1 ∧ u₀ ∉ D := by
@@ -516,7 +516,7 @@ theorem comm_D_eq_bot (C : Ctx753 T L V K)
       ↥((L ⊔ T) ⊔ hz T V)) : G) * g = l⁻¹ * ((k : G) * g) := by
     rw [Subgroup.coe_mul, mul_assoc]
   have hHU : conjSub l⁻¹ (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hlH))
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ (inv_mem hlH))
   obtain ⟨d, hd, a, ha, hda⟩ : ∃ d ∈ centralizerMod (conjSub ((k : G) * g) (fsuV1 T V))
       (conjClosure V (hz T V)) (conjSub ((k : G) * g) (conjClosure V (hz T V))),
       ∃ a ∈ conjSub ((k : G) * g) (conjClosure V (hz T V)), d * a * d⁻¹ * a⁻¹ ≠ 1 := by

@@ -24,7 +24,7 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {A : Subgrou
 omit [Finite G] in
 theorem mem_pCore_iff_mk_eq_one (a : ↥(Gw d x)) :
     gwMk d x a = 1 ↔ (a : G) ∈ pCoreOf 2 (Gw d x) := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, pCoreOf_eq_map_pCore]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, S153M.pCoreTwo_pCoreOf_eq]
   constructor
   · intro ha; exact ⟨a, ha, rfl⟩
   · rintro ⟨b, hb, hba⟩
@@ -69,7 +69,7 @@ theorem card_map_mk (K : Subgroup ↥(Gw d x)) (hK : CFSG.pCore 2 ↥(Gw d x) �
 omit [Finite G] in
 theorem card_pCore_eq (d x : G) :
     Nat.card ↥(CFSG.pCore 2 ↥(Gw d x)) = Nat.card ↥(pCoreOf 2 (Gw d x)) := by
-  rw [pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective (Gw d x).subtype_injective]
+  rw [S153M.pCoreTwo_pCoreOf_eq, Subgroup.card_map_of_injective (Gw d x).subtype_injective]
 
 omit [Finite G] in
 theorem card_subgroupOf_Gw {K : Subgroup G} (hK : K ≤ Gw d x) :
@@ -82,7 +82,7 @@ theorem pCore_le_subgroupOf {K : Subgroup G} (hK : pCoreOf 2 (Gw d x) ≤ K) :
   intro p hp
   rw [Subgroup.mem_subgroupOf]
   apply hK
-  rw [pCoreOf_eq_map_pCore]
+  rw [S153M.pCoreTwo_pCoreOf_eq]
   exact ⟨p, hp, rfl⟩
 
 theorem card_centralizer_zQ_mul (h : Ctx T M g A t d x) (hf : LocalFacts T d x) :

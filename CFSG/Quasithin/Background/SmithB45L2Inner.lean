@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SmithB45L2Field
 public import CFSG.Quasithin.Background.SmithB45L2Pair
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,15 +23,6 @@ theorem two_mul_lt_two_pow {r : ℕ} (hr : 5 ≤ r) : 2 * r < 2 ^ (r - 1) := by
     have h1 : r + 1 - 1 = (r - 1) + 1 := by omega
     rw [h1, pow_succ]
     omega
-
-theorem exp_le_of_pow_le {a b c : ℕ} (h : 2 ^ a ≤ 2 ^ b * 2 ^ c) : a ≤ b + c := by
-  rw [← pow_add] at h
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
-
-theorem frob_pow_injective {K : Type*} [Field K] [CharP K 2] (m : ℕ) {x y : K}
-    (h : x ^ (2 ^ m) = y ^ (2 ^ m)) : x = y := by
-  have h1 : (x - y) ^ (2 ^ m) = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1)
 
 theorem pow_two_pow_mod {K : Type*} [Field K] [Fintype K] {n : ℕ}
     (hK : Fintype.card K = 2 ^ n) (x : K) (m : ℕ) : x ^ (2 ^ (m % n)) = x ^ (2 ^ m) := by

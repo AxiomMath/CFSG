@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.McLCheck
 public import CFSG.Sporadic.SmallOddCore.Normalizing
 public import CFSG.Sporadic.SmallOddCore.TableFacts
 public import CFSG.Sporadic.Schreier.PairMcLOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.Sporadic.OddCore.MNF
 
 public section
 
@@ -20,9 +22,9 @@ theorem mcl_groupData :
     have hl2 : l < 2 := by simpa [mclPGTbls] using hl
     interval_cases l
     · rw [show mclPGTbls[0]! = mclStrongArrs[0]!.map UInt32.ofNat by simp [mclPGTbls]]
-      exact rep_arrayMap_ofNat (by norm_num) (rep_mclStrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_mclStrongPerm (by norm_num))
     · rw [show mclPGTbls[1]! = mclStrongArrs[1]!.map UInt32.ofNat by simp [mclPGTbls]]
-      exact rep_arrayMap_ofNat (by norm_num) (rep_mclStrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_mclStrongPerm (by norm_num))
   gen := by
     rw [mclP]
     congr 1
@@ -60,12 +62,12 @@ theorem mcl_primes : ∀ r ∈ mclRows, ∀ q : ℕ, q.Prime → q ∣ r.centOrd
 
 theorem mcl_sylowOrder : mclSylowOrder = 2 ^ (2 * 898128000).factorization 2 := by
   rw [show 2 * 898128000 = 2 ^ 8 * 7016625 by norm_num,
-    factorization_two_pow_mul (by norm_num)]
+    factorization_two_pow_mul_of_not_dvd (by norm_num)]
   rfl
 
 theorem mcl_stab :
     ∀ x : Fin 275, x ≠ 0 → ∃ s ∈ mclP, s 0 = 0 ∧ s x ≠ x := by
-  have h := mcl_stabOK
+  have h := CertificateChecks.KernelSpor.MNd.stab_ok
   simp only [mclStabOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, Bool.or_eq_true,
     beq_iff_eq, bne_iff_ne, ne_eq, List.mem_range] at h
   obtain ⟨hst, hmove⟩ := h
@@ -74,7 +76,7 @@ theorem mcl_stab :
   have hT' := hT
   simp only [mclStabTbls, List.mem_filter, List.mem_map, List.mem_range] at hT'
   obtain ⟨⟨j, hj, rfl⟩, -⟩ := hT'
-  have hrep := rep_arrayMap_ofNat (n := 275) (by norm_num) (rep_mclStrongPerm hj)
+  have hrep := EvenSmallLie.Child3.SelK3.rep_ofNatArr (n := 275) (by norm_num) (rep_mclStrongPerm hj)
   obtain ⟨hsift, h1⟩ := hst _ hT
   refine ⟨mclStrongPerm j, (mcl_groupData.sift _ _ hrep).1 hsift, ?_, ?_⟩
   · apply Fin.ext
@@ -149,7 +151,7 @@ theorem mcl_involution_centralizers :
   · refine ⟨Sylow.ofCard (mclS.subgroupOf mclR) ?_, Sylow.coe_ofCard _ _⟩
     rw [Nat.card_congr (subgroupOfEquivOfLe hSR').toEquiv, hS, hRcard',
       show (1796256000 : ℕ) = 2 ^ 8 * 7016625 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   · obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := hrows r hr
     exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -191,3 +193,23 @@ theorem mcl_involution_centralizers :
     exact Fin.ext (hnodup.getElem_inj_iff.mp hij')
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Schreier
+
+public theorem mclP_center_eq_bot :
+    Subgroup.center ↥mclP = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  have hc : (z : Equiv.Perm (Fin 275)) ∈
+      Subgroup.centralizer (mclP : Set (Equiv.Perm (Fin 275))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro h hh
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨h, hh⟩)
+  rw [mcl_centralizer_eq_bot, Subgroup.mem_bot] at hc
+  exact Subgroup.mem_bot.2 (Subtype.ext hc)
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic

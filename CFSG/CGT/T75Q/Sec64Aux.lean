@@ -24,8 +24,8 @@ theorem mem_normalizer_of_map_mem (hS : Sec3 T T₁) {k : G} (hk : k ∈ T ⊔ T
       Subgroup.normalizer ((TQ : Subgroup XQ) : Set XQ)) :
     k ∈ Subgroup.normalizer (T : Set G) := by
   have hTM : IsPGroup 2 ↥(T ⊔ cfgM T T₁) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.wc.1).to_sup_of_normal_right'
-      (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM)
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.wc.1).to_sup_of_normal_right'
+      (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM)
       (le_sup_left.trans hS.cfg.le_normalizer_cfgM)
   have hconj : conjSubgroup k T ≤ T ⊔ cfgM T T₁ := by
     intro y hy

@@ -4,14 +4,14 @@ public import CFSG.Quasithin.Recognition.M22UniqueSystem
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public meta import CFSG.Quasithin.Recognition.M22UniqueData
 public import Certificates.Certificate2031
-public import Certificates.Certificate2035
 public import Certificates.Certificate2195
 public import Certificates.Certificate7042
-public import Certificates.Certificate7041
-public import Certificates.Certificate3029
 public import CFSG.Quasithin.Recognition.UniquenessSystemCriterion
 public import CFSG.Quasithin.Recognition.UniquenessSystemPairs
 public import CFSG.Quasithin.Recognition.UniquenessSystemRecognition
+import Certificates.Kernel.LocalComp.M22Hexads
+import Certificates.Kernel.LocalComp.WittA7041
+import Certificates.Kernel.LocalComp.WittA7042
 
 public section
 
@@ -20,14 +20,6 @@ namespace CFSG.Quasithin.M22Witt
 open MulAction CFSG.ComponentClassification.WittDesign CFSG.Quasithin.Asc94
 open scoped Pointwise
 
-theorem count_ptHex :
-    m22Count (fun σ => σ 0 = 0 ∧ ∀ p ∈ m22HexadL, σ p ∈ m22HexadL) = 960 :=
-  Certificates.certificate7042.1
-
-theorem count_ptHex_trans : ∀ y : Fin 22, y ∉ m22HexadL →
-    0 < m22Count (fun σ => σ 0 = 0 ∧ (∀ p ∈ m22HexadL, σ p ∈ m22HexadL) ∧ σ 3 = y) :=
-  Certificates.certificate7042.2
-
 theorem mem_m22PtHexStab_iff {g : M22} : g ∈ m22PtHexStab ↔
     (g : Equiv.Perm (Fin 22)) 0 = 0 ∧ ∀ p ∈ m22HexadL, (g : Equiv.Perm (Fin 22)) p ∈ m22HexadL := by
   rw [Subgroup.mem_inf, MulAction.mem_stabilizer_iff, mem_m22HexStab_iff, presHex_iff_mapsTo,
@@ -35,14 +27,14 @@ theorem mem_m22PtHexStab_iff {g : M22} : g ∈ m22PtHexStab ↔
 
 theorem card_m22PtHexStab :
     Nat.card m22PtHexStab = 960 := by
-  rw [← count_ptHex, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_ptHex, ← card_m22_subtype]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_m22PtHexStab_iff)
 
 theorem exists_ptHex_smul_three
     {y : Fin 22} (hy : y ∉ m22HexadF) :
     ∃ g ∈ m22PtHexStab, g • (3 : Fin 22) = y := by
   have hy' : y ∉ m22HexadL := fun h => hy ((mem_m22HexadL_iff y).mp h)
-  obtain ⟨g, hg0, hgh, hg3⟩ := exists_m22_of_count _ (count_ptHex_trans y hy')
+  obtain ⟨g, hg0, hgh, hg3⟩ := exists_m22_of_count _ (CertificateChecks.KernelLC.Witt.count_ptHex_trans y hy')
   exact ⟨g, mem_m22PtHexStab_iff.mpr ⟨hg0, hgh⟩, (smul_m22_def _ _).trans hg3⟩
 
 theorem exists_ptHex_smul_eq
@@ -120,7 +112,7 @@ theorem exists_stabilizer_zero_smul_eq
     (Ne.symm hb0) hab
   refine ⟨g, MulAction.mem_stabilizer_iff.mpr hg0, ?_⟩
   have hmem : ∀ p ∈ m22HexadF, g • p ∈ g • m22HexadF := fun p hp => Finset.smul_mem_smul_finset hp
-  refine eq_of_three_mem (smul_mem_hexads g m22HexadF_mem_hexads) hX (Ne.symm ha0) (Ne.symm hb0)
+  refine eq_of_three_mem (CertificateChecks.KernelLC.smul_mem_hexads' g m22HexadF_mem_hexads) hX (Ne.symm ha0) (Ne.symm hb0)
     hab ?_ ?_ ?_ h0 ha hb
   · rw [← hg0]; exact hmem 0 (by decide)
   · rw [← hg1]; exact hmem 1 (by decide)
@@ -137,7 +129,7 @@ theorem exists_smul_flag
     (by decide) (by decide)
   refine ⟨g, hg0, ?_⟩
   have hmem : ∀ p ∈ X, g • p ∈ g • X := fun p hp => Finset.smul_mem_smul_finset hp
-  refine eq_of_three_mem (a := 0) (b := 1) (c := 2) (smul_mem_hexads g hX) m22HexadF_mem_hexads
+  refine eq_of_three_mem (a := 0) (b := 1) (c := 2) (CertificateChecks.KernelLC.smul_mem_hexads' g hX) m22HexadF_mem_hexads
     (by decide) (by decide) (by decide) ?_ ?_ ?_ (by decide) (by decide) (by decide)
   · rw [← hg0]; exact hmem x hx
   · rw [← hg1]; exact hmem a ha

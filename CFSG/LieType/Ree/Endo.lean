@@ -73,11 +73,6 @@ section Entrywise
 
 variable {τ : Tag} {K : Type} [Field K] (σ : K →+* K)
 
-theorem mapRange_smul_ringHom (r : K) (x : RootModule τ K) :
-    Finsupp.mapRange σ σ.map_zero (r • x) = σ r • Finsupp.mapRange σ σ.map_zero x := by
-  ext a
-  simp
-
 theorem entrywise_xOp (i : Fin τ.rank) (c : K) :
     entrywise σ (xOp τ K i c) = xOp τ K i (σ c) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_

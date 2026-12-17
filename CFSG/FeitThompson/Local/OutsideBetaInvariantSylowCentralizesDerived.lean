@@ -16,6 +16,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -37,13 +40,6 @@ theorem isHallSubgroup_subgroupOf_of_isSylowOf [Finite G] {q : ℕ} (hq : q.Prim
   have : Fact q.Prime := ⟨hq⟩
   rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective X.subtype_injective]
   exact isHallSubgroup_sylow T
-
-theorem le_normalizer_of_le_centralizer {A B : Subgroup G}
-    (h : B ≤ centralizer (A : Set G)) : A ≤ normalizer (B : Set G) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm,
-    Subgroup.commutator_eq_bot_iff_le_centralizer]
-  exact h
 
 theorem FTS_outside_beta_invariant_sylow_centralizes_derived_complement
     (h₁ : CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})
@@ -69,7 +65,7 @@ theorem FTS_outside_beta_invariant_sylow_centralizes_derived_complement
     have h := Subgroup.card_mul_index (H.subgroupOf (sigmaCore M))
     rw [hcardH] at h
     rw [← h, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hqindex, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hqindex, add_zero]
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨T⟩ : Nonempty (Sylow q ↥H) := inferInstance
   set W : Subgroup G := (T : Subgroup ↥H).map H.subtype with hW
@@ -102,7 +98,7 @@ theorem FTS_outside_beta_invariant_sylow_centralizes_derived_complement
       hsolv hE'S hcop hWS hV.le
       (isHallSubgroup_subgroupOf_of_isSylowOf hq hWsylow)
       (isHallSubgroup_subgroupOf_of_isSylowOf hq hV)
-      (le_normalizer_of_le_centralizer hWcE') (hE'E.trans hEV)
+      (section13_le_normalizer_of_le_centralizer hWcE') (hE'E.trans hEV)
   rw [Subgroup.mem_inf] at hc
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← hcWV]
   exact conj_inv_smul_le_centralizer hc.2 hWcE'

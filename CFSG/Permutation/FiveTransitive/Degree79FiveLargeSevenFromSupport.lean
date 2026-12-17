@@ -20,7 +20,7 @@ theorem exists_normalizer_seven
     (hsupport : ∀ {F E : Type} [Fintype F] [DecidableEq F] [Fintype E] [DecidableEq E],
       Nat.card F = 9 → Nat.card E ≤ 14 →
       ∀ (B : Subgroup (Equiv.Perm E)) (tau : B →* alternatingGroup F),
-        Function.Surjective tau → ∀ b : B, orderOf b = 7 → b.val.support.card ≤ 7)
+        Function.Surjective tau → ∀ b : B, orderOf b = 7 → b.val.supportFinset.card ≤ 7)
     (s : Set X) (hs : s.ncard = 5)
     (S : Sylow 5 (fixingSubgroup P s)) (hS : Nat.card S ≠ 1) :
     ∃ g : sylowNormalizer X P s S, orderOf g = 7 ∧

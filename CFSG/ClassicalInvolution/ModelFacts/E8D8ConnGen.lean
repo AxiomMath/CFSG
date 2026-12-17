@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -55,12 +56,6 @@ theorem conjSub_eq_self_of_commutes {S T : Subgroup K} (h : Commutes S T) {x : K
     rw [hc y hy]
     exact hy
 
-theorem reflTransGen_symm_of_symm {α : Type*} {r : α → α → Prop} (hr : ∀ a b, r a b → r b a)
-    {a b : α} (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hr _ _ hbc) ih
-
 theorem reflTransGen_of_generated {Fund : Set (Subgroup K)}
     (hconj : ∀ R ∈ Fund, ∀ g : K, conjSub g R ∈ Fund)
     (hsingle : ∀ R ∈ Fund, ∀ R' ∈ Fund, ∃ g : K, R' = conjSub g R)
@@ -72,7 +67,7 @@ theorem reflTransGen_of_generated {Fund : Set (Subgroup K)}
     Subtype.ext (conjSub_mul g h S.1)
   have hsymm : ∀ {X Y : Fund}, Relation.ReflTransGen (fun X Y : Fund => ¬ Commutes X.1 Y.1) X Y →
       Relation.ReflTransGen (fun X Y : Fund => ¬ Commutes X.1 Y.1) Y X :=
-    fun {X Y} h => reflTransGen_symm_of_symm
+    fun {X Y} h => reflTransGen_symm
       (fun X Y hXY hYX => hXY fun a ha b hb => (hYX b hb a ha).symm) h
   have key : ∀ (T : Fund) (x : K), x ∈ T.1 → ∀ S : Fund,
       Relation.ReflTransGen (fun X Y : Fund => ¬ Commutes X.1 Y.1) S (act x S) := by

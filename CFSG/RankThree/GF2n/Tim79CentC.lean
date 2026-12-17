@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79CentBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -134,8 +135,8 @@ private theorem exists_mul_of_mem_R (H : Hyp79 M V Q) {g : G} (hgV : conjSubgrou
       ∃ y ∈ conjSubgroup g Q ⊓
         Subgroup.centralizer ((V ⊔ conjSubgroup g V : Subgroup G) : Set G), r = x * y := by
   rw [H.centralizer_W_eq_sup hgV hgQ] at hr
-  refine exists_mul_of_mem_sup (fun y hy => ?_) hr
-  exact mem_normalizer_inf (mem_normalizer_Q_of_mem_CW H hgV hgQ hy.2)
+  refine exists_mul_of_sup (fun y hy => ?_) hr
+  exact ABGLocalTools.mem_normalizer_inf (mem_normalizer_Q_of_mem_CW H hgV hgQ hy.2)
     (Subgroup.le_normalizer hy.2)
 
 theorem Hyp79.exists_mul_of_mem_C (H : Hyp79 M V Q) {g : G} (hgV : conjSubgroup g V ≠ V)

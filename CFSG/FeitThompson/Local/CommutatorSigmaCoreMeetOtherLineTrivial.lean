@@ -21,6 +21,8 @@ import CFSG.FeitThompson.Definitions.AlphaCore
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -103,7 +105,7 @@ theorem FTS_other_line_normalizer_sigma_centralization
         (not_conj_of_mem_sigmaPrimes_of_notMem hpT hpM)
     have hcard : Nat.card ↥J * Nat.card ↥(Prep09.alphaCoreIn T ⊓ PT)
         = Nat.card ↥(Prep09.alphaCoreIn T) * Nat.card ↥PT := by
-      have h := natCard_mul_mul_natCard_inf (Prep09.alphaCoreIn T) PT
+      have h := card_setMul_mul_card_inf (Prep09.alphaCoreIn T) PT
       rwa [hprod] at h
     have hJS : J ⊓ sigmaCore M = ⊥ := by
       rw [← Subgroup.card_eq_one]

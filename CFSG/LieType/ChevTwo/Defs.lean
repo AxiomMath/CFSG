@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.GLTheoremB.UniqDefs
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Open.StatedDefs
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction

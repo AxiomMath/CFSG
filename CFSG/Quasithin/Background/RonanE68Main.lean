@@ -43,7 +43,7 @@ theorem outP_of_caseA (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statem
     (hU : U ∈ gammaE64 V M) (hL : IsComponentIn L (Subgroup.centralizer (U : Set G))) {z : G}
     (hA : Lemma115CaseA L z) : OutP h.isElemAbelian T M U L :=
   outP_of_out h hU hL
-    (center_eq_bot_of_simple_quasisimple (BenderBranch.isQuasisimple_of_isComponentIn hL) hA.1)
+    (RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot (BenderBranch.isQuasisimple_of_isComponentIn hL) hA.1)
     (out_of_caseA hC129 hpairs hnot h121 hInn hcat hA6 hLie h.isElemAbelian h hU hL hA)
 
 theorem outP_of_caseB
@@ -94,7 +94,7 @@ theorem outP_of_caseE (hcat33 : SmallCatL33) (hcat : SmallCatL2p) (hLie : E68Lie
     · subst hp5
       refine outP_of_out h hU hL ?_ (hLie G T M V U L h.isElemAbelian h hU hL
         (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hL2)))))))
-      exact center_eq_bot_of_simple_quasisimple (BenderBranch.isQuasisimple_of_isComponentIn hL)
+      exact RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot (BenderBranch.isQuasisimple_of_isComponentIn hL)
         (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 5 1 hL2).2
     · have h7 : 7 ≤ p := by
         have h2 := hp.two_le

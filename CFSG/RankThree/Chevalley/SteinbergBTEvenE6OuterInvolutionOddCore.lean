@@ -6,6 +6,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTEvenE6SecondGraphTransfer
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
 public import CFSG.LieType.Chevalley.E6GraphFullDiagonalCoset
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergBNEvenInnerInvolutionOddCore
+import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 
 public noncomputable section
 
@@ -18,13 +19,6 @@ open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.i
 open CFSG.LieType.Chevalley.E6SecondGraphFull (secondGraphFullCentralizer_adjointGroup
   secondGraphFullCentralizer_graphFixedRootGroup)
 open CFSG.ComponentClassification.UnbalancedCatalog (EvenCatalog.oddCore_eq_bot_of_mulEquiv)
-
-theorem oddCore_eq_pPrimeCore_two' (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext L
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
 
 @[expose] def inf_centralizer_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (L : Subgroup (MulAut A)) (x : MulAut A) :
@@ -76,7 +70,7 @@ theorem oddCore_inf_centralizer_inner_of_F4 {G : Type*} [Group G] {J : Subgroup 
     ⟨e ⟨t, htJ⟩, (hΦconj _).symm⟩
   have h := (even_exceptional_inner_involution_full_centralizer_odd_core).1 Tag.F4 f k hf hk
     (Or.inl rfl) (L.map Φ.toMonoidHom) hinner _ hmem hord
-  rw [← oddCore_eq_pPrimeCore_two'] at h
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
   exact EvenCatalog.oddCore_eq_bot_of_mulEquiv (inf_centralizer_congr e L _).symm h
 
 theorem pinnedX_e6HighestRoot_one_sq {K : Type} [Field K] (h2 : (2 : K) = 0) :

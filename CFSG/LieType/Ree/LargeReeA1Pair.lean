@@ -470,7 +470,7 @@ theorem eq_one_of_largeReeA1Hom_eq_one
   obtain ⟨-, -, -, hHU, -⟩ := triangular_borel_structure.{0, 0} F4.tag K
   have hXU : ∀ c : K, xUnit F4.tag K largeReeI1 c * xUnit F4.tag K largeReeI4 (c ^ 2 ^ a) ∈
       posUnipotent F4.tag K := fun c =>
-    mul_mem (xUnit_mem_posUnipotent _ _) (xUnit_mem_posUnipotent _ _)
+    mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _)
   have hXB : ∀ c : K, xUnit F4.tag K largeReeI1 c * xUnit F4.tag K largeReeI4 (c ^ 2 ^ a) ∈
       borelGroup F4.tag K := fun c => Subgroup.mem_sup_right (hXU c)
   have hHT : ∀ u : Kˣ, torusElt F4.tag K largeReeI1 u *

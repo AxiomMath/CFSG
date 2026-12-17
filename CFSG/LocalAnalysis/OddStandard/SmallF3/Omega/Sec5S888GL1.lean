@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R2
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,19 +11,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
-
-private theorem s888_gl1_isCyclic_sylow_of_le [Finite G] {D C : Subgroup G} (hDC : D ≤ C)
-    (hC : ∀ P : Sylow 2 ↥C, IsCyclic (P : Subgroup ↥C)) :
-    ∀ P : Sylow 2 ↥D, IsCyclic (P : Subgroup ↥D) := by
-  intro P
-  have hinj : Function.Injective (Subgroup.inclusion hDC) := Subgroup.inclusion_injective hDC
-  obtain ⟨Q, hle⟩ := (P.isPGroup.map (Subgroup.inclusion hDC)).exists_le_sylow
-  have : IsCyclic ↥(Q : Subgroup ↥C) := hC Q
-  have hcyc' : IsCyclic ↥((P : Subgroup ↥D).map (Subgroup.inclusion hDC)) :=
-    Subgroup.isCyclic_of_le hle
-  exact isCyclic_of_surjective
-    (Subgroup.equivMapOfInjective (P : Subgroup ↥D) (Subgroup.inclusion hDC) hinj).symm
-    (MulEquiv.surjective _)
 
 private theorem s888_gl1_isCyclic_sylow_of_surjective {A B : Type*} [Group A] [Group B]
     [Finite A] (f : A →* B) (hf : Function.Surjective f)
@@ -95,7 +83,7 @@ theorem relIndex_le_two_of_cyclic_sylow [Finite G] {C Y Y₀ Z : Subgroup G} (hY
       show π ⟨(a : G), hYM (Subgroup.mem_subgroupOf.mp ha)⟩ = (x : ↥M ⧸ C.subgroupOf M)
       rw [show (⟨(a : G), hYM (Subgroup.mem_subgroupOf.mp ha)⟩ : ↥M) = a from Subtype.ext rfl]
       exact hax
-    exact s888_gl1_isCyclic_sylow_of_surjective ψ hψ (s888_gl1_isCyclic_sylow_of_le hYY hcyc)
+    exact s888_gl1_isCyclic_sylow_of_surjective ψ hψ (isCyclic_sylow_of_le hYY hcyc)
   have hsq : ∀ x ∈ Zb, x * x = 1 := by
     intro x hx
     rw [show Zb = (Z.subgroupOf M).map π from rfl] at hx

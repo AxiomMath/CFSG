@@ -317,7 +317,8 @@ theorem hePiEquivP_of
       CFSG.Sporadic.HeldB.evalSignedWord
         [CFSG.Sporadic.HeldB.heGenPerm 0, CFSG.Sporadic.HeldB.heGenPerm 1]
         (hePiHeWords.getD i.val []) := by
-  change CFSG.Sporadic.HeldB.heJToP (hePiToJ (PresentedGroup.of i)) = _
+  rw [hePiEquivP, MulEquiv.trans_apply, CFSG.Sporadic.HeldB.heJEquivP_apply, hePiEquivJ,
+    MulEquiv.ofBijective_apply]
   rw [hePiToJ, hePiLift_of, heGen]
   exact heJToP_wordG _ (lettersOK_getD hePiHeWords_lettersOK _)
 
@@ -325,7 +326,8 @@ theorem heT1Letters_eq : heT1Letters = CFSG.Sporadic.HeldB.heT1Word := rfl
 
 theorem hePiEquivP_z :
     (hePiEquivP hePiZ : Equiv.Perm (Fin 8330)) = CFSG.Sporadic.HeldB.heT1P := by
-  change CFSG.Sporadic.HeldB.heJToP (hePiToJ hePiZ) = _
+  rw [hePiEquivP, MulEquiv.trans_apply, CFSG.Sporadic.HeldB.heJEquivP_apply, hePiEquivJ,
+    MulEquiv.ofBijective_apply]
   rw [hePiZ_eq, hePiToJ, hePiLift_mk,
     (heImage_of_facts Certificates.certificate15086.2.1).2.2.2,
     heJToP_wordG _ (by decide), CFSG.Sporadic.HeldB.heT1P, heT1Letters_eq]

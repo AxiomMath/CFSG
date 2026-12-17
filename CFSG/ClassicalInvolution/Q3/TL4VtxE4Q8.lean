@@ -15,17 +15,6 @@ section Char
 
 variable {G : Type} [Group G] {K₀ : Subgroup G}
 
-theorem natCard_conjSub (g : G) (K : Subgroup G) : Nat.card ↥(conjSub g K) = Nat.card ↥K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem isPGroup_of_mem_conjClass (h2 : IsPGroup 2 ↥K₀) {J : Subgroup G}
-    (hJ : J ∈ CoreAssembly.conjClass K₀) : IsPGroup 2 ↥J := by
-  obtain ⟨g, rfl⟩ := hJ
-  exact h2.map (MulAut.conj g).toMonoidHom
-
-theorem isSylow2In_self {J : Subgroup G} (h2 : IsPGroup 2 ↥J) : IsSylow2In J J :=
-  ⟨le_rfl, h2, fun _ hV _ hJV => le_antisymm hV hJV⟩
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -38,13 +27,13 @@ theorem mem_RSet_conjClass_iff (h2 : IsPGroup 2 ↥K₀) {R : Subgroup G} :
     rw [← hJR]
     exact hJ
   · intro hR
-    exact mem_RSet_of_isSylow2In hR (isSylow2In_self (isPGroup_of_mem_conjClass h2 hR))
+    exact mem_RSet_of_isSylow2In hR (Sec13.e15b_isSylow2In_self (isPGroup_of_mem_conjClass h2 hR))
 
 theorem eq_of_le_of_mem_conjClass {A B : Subgroup G} (hA : A ∈ CoreAssembly.conjClass K₀)
     (hB : B ∈ CoreAssembly.conjClass K₀) (hAB : A ≤ B) : A = B := by
   obtain ⟨a, rfl⟩ := hA
   obtain ⟨b, rfl⟩ := hB
-  exact Subgroup.eq_of_le_of_card_ge hAB (by rw [natCard_conjSub, natCard_conjSub])
+  exact Subgroup.eq_of_le_of_card_ge hAB (by rw [NDB.NDBG.card_conjSub, NDB.NDBG.card_conjSub])
 
 theorem mem_omegaNbr_conjClass_iff (h2 : IsPGroup 2 ↥K₀) {K J : Subgroup G} :
     J ∈ omegaNbr (CoreAssembly.conjClass K₀) K ↔ J ∈ CoreAssembly.conjClass K₀ ∧ J ≠ K ∧
@@ -63,7 +52,7 @@ theorem mem_omegaStarNbr_conjClass_iff (h2 : IsPGroup 2 ↥K₀) (h8 : Nat.card 
       ∃ u ∈ J, orderOf u = 4 ∧ u ∈ Subgroup.normalizer (K : Set G) := by
   have h8' : ∀ A ∈ CoreAssembly.conjClass K₀, Nat.card ↥A = 8 := by
     rintro _ ⟨g, rfl⟩
-    rw [natCard_conjSub, h8]
+    rw [NDB.NDBG.card_conjSub, h8]
   constructor
   · rintro ⟨hJ, hne, U, ⟨R, hR, hUR, hcyc, hidx⟩, hUJ, hUN⟩
     have hR' := (mem_RSet_conjClass_iff h2).mp hR
@@ -77,7 +66,7 @@ theorem mem_omegaStarNbr_conjClass_iff (h2 : IsPGroup 2 ↥K₀) (h8 : Nat.card 
   · rintro ⟨hJ, hne, u, huJ, hu4, huN⟩
     refine ⟨hJ, hne, Subgroup.zpowers u, ?_, Subgroup.zpowers_le.mpr huJ,
       Subgroup.zpowers_le.mpr huN⟩
-    refine mem_USet_of_natCard hJ (isSylow2In_self (isPGroup_of_mem_conjClass h2 hJ))
+    refine mem_USet_of_natCard hJ (Sec13.e15b_isSylow2In_self (isPGroup_of_mem_conjClass h2 hJ))
       (Subgroup.zpowers_le.mpr huJ) inferInstance ?_
     rw [Nat.card_zpowers, hu4, h8' J hJ]
 
@@ -86,24 +75,6 @@ end Char
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem conjSub_le_normalizer {J K : Subgroup G} (h : J ≤ Subgroup.normalizer (K : Set G))
-    (g : G) : conjSub g J ≤ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) := by
-  intro x hx
-  rw [mem_conjSub_iff] at hx
-  rw [mem_normalizer_iff_conjSub_eq]
-  have h1 := mem_normalizer_iff_conjSub_eq.mp (h hx)
-  calc conjSub x (conjSub g K) = conjSub g (conjSub (g⁻¹ * x * g) K) := by
-        rw [← conjSub_mul, ← conjSub_mul]
-        congr 1
-        group
-    _ = conjSub g K := by rw [h1]
-
-theorem conj_mem_normalizer_conjSub {K : Subgroup G} {u : G}
-    (h : u ∈ Subgroup.normalizer (K : Set G)) (g : G) :
-    g * u * g⁻¹ ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) := by
-  have h2 := conjSub_le_normalizer (Subgroup.zpowers_le.mpr h) g
-  exact h2 (conj_mem_conjSub (Subgroup.mem_zpowers u))
 
 end Conj
 

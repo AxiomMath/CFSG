@@ -42,7 +42,7 @@ theorem IsChiefFac.eq_or_eq {H : Subgroup (MulAut V)} {Y₀ Y₁ : Subgroup V}
 theorem IsChiefFac.eq_or_eq_of_invariant {H : Subgroup (MulAut V)} {Y₀ Y₁ : Subgroup V}
     (h : IsChiefFac H Y₀ Y₁) {J : Subgroup V} (hJ : ∀ x ∈ H, ∀ w ∈ J, x w ∈ J) (h₀ : Y₀ ≤ J)
     (h₁ : J ≤ Y₁) : J = Y₀ ∨ J = Y₁ :=
-  h.eq_or_eq (B1.le_stabSub_of_invariant hJ) h₀ h₁
+  h.eq_or_eq (Quasithin.le_stabSub_of_forall hJ) h₀ h₁
 
 theorem isCentralSec_iff_commSub_le {L : Subgroup (MulAut V)} {Y₀ Y₁ : Subgroup V} :
     IsCentralSec L Y₀ Y₁ ↔ commSub Y₁ L ≤ Y₀ := by
@@ -122,18 +122,9 @@ theorem not_le_fixV_commV_of_perfect {L : Subgroup (MulAut V)} (hL : commutator 
   rw [← commSub_commV_of_perfect hL]
   exact commSub_eq_bot_iff.2 h
 
-theorem apply_mem_commV_of_mem_normalizer {L : Subgroup (MulAut V)} {h : MulAut V}
-    (hh : h ∈ Subgroup.normalizer (L : Set (MulAut V))) {u : V} (hu : u ∈ commV L) :
-    h u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hh hu
-
 theorem le_stabSub_commV {H L : Subgroup (MulAut V)}
     (hN : H ≤ Subgroup.normalizer (L : Set (MulAut V))) : H ≤ stabSub (commV L) :=
-  B1.le_stabSub_of_invariant fun _ hh _ hu => apply_mem_commV_of_mem_normalizer (hN hh) hu
-
-theorem le_stabSub_fixV {H L : Subgroup (MulAut V)}
-    (hN : H ≤ Subgroup.normalizer (L : Set (MulAut V))) : H ≤ stabSub (fixV L) :=
-  CFSG.Quasithin.FixVLat.le_stabSub_fixV_of_le_normalizer hN
+  Quasithin.le_stabSub_of_forall fun _ hh _ hu => Quasithin.commV_apply_mem_of_mem_normalizer (hN hh) hu
 
 theorem le_stabSub_inf {H : Subgroup (MulAut V)} {Y Y' : Subgroup V} (h : H ≤ stabSub Y)
     (h' : H ≤ stabSub Y') : H ≤ stabSub (Y ⊓ Y') := fun g hg u => by

@@ -8,6 +8,8 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerQShape
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111NineThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TwoRest3A6Reduction
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,12 +31,12 @@ theorem block_facts (hk : D1CaseTwoKFacts3 G) {P : Sylow 3 G} {M H R : Subgroup 
     hk.nineThree hk.noXBlock hk.toralThree cfg.data cfg.cand cfg.notSP cfg.outside cfg.b0
     cfg.normalizer_le
   have hRP : R ≤ (P : Subgroup G) := h.toD1Escape.le_P
-  have hidx := TwoRest3A6.index_centralizer_barM_le_three h kFactBlockThreeASix_holds
+  have hidx := TwoRest3A6.index_centralizer_barM_le_three h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp
     hk.eightFive hk.eightSix hk.nineThree hk.noXBlock hcyc hzM hz3 hCz hin hrk cfg.block cfg.center
     cfg.quot cfg.centV cfg.notShort hRP
   refine ⟨?_, ?_⟩
   · have hnorm : (L.subgroupOf M).Normal :=
-      TwoRest3A6.normal_of_threeASix h kFactBlockThreeASix_holds hcyc hzM hz3 hCz hin hrk cfg.b0 hRM
+      TwoRest3A6.normal_of_threeASix h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp hcyc hzM hz3 hCz hin hrk cfg.b0 hRM
         cfg.block cfg.center cfg.quot hidx
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer cfg.block.le).mp hnorm
   · have e : (centBase M R L hRM).subgroupOf R =
@@ -60,7 +62,7 @@ theorem exists_normalCyclic_lift {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
   have hiso : IsCaseTwoGroup p L :=
     hd.cfg.red.isCaseTwoGroup_of_not_le3 hd.cfg.catalog hOut hS hd.cyclic hd.rank hL hLX
   obtain ⟨TL, hTL⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   set D : Subgroup (H ⧸ primeComplementCore (G := H) p) := (Rbar : Subgroup _) ⊓ L with hD
   have hDcard : p ^ 2 ≤ Nat.card D := by
@@ -114,7 +116,7 @@ theorem exists_mem_base_inf_component (hk : D1CaseTwoKFacts3 G) {P : Sylow 3 G}
   have : IsCyclic S := hScyc
   have hrelS : B.relIndex S ≤ 3 :=
     (Subgroup.relIndex_le_of_le_right hSR
-      (CFSG.GH74.Uniqueness.SU.SU1.relIndex_ne_zero_of_finite B R)).trans hidx
+      (relIndex_ne_zero_of_finite' B R)).trans hidx
   have hmul := Subgroup.relIndex_mul_card (H := B) (K := S)
   have hSp : IsPGroup 3 S := hd.cfg.ext.isPGroup.to_le hSR
   have hBSp : IsPGroup 3 (B ⊓ S : Subgroup G) := hSp.to_le inf_le_right
@@ -154,8 +156,8 @@ theorem exists_mem_base_inf_component (hk : D1CaseTwoKFacts3 G) {P : Sylow 3 G}
     have heR : e ∈ R := hER he
     have h1 : e * (x : G) * e⁻¹ ∈ Subgroup.zpowers (x : G) :=
       conj_mem_zpowers_of_isCyclic (T := S) rfl hq₀S (hSnorm e heR _ hq₀S)
-    exact (commute_of_mem_normalizer_zpowers_of_pow_eq_one hp hqo
-      (mem_normalizer_zpowers_of_mem_zpowers h1) (hE.2 e he)).eq
+    exact (AGLEmbedding.commute_of_mem_normalizer_zpowers hp hqo
+      (mem_normalizer_zpowers_of_mem h1) (hE.2 e he)).eq
   have h4 := succ_le_pRank_of_isElemAbelian_of_mem_centralizer hp hE (k := 3) hEcard hq3 hqE hC
     hER hq₀R
   have h5 : Open.pRank 3 (R : Subgroup G) ≤ 3 :=
@@ -241,7 +243,7 @@ theorem le_X0_of_tenFourteen (hk : D1CaseTwoKFacts3 G) (h1014 : TwoRestTenFourte
     rw [hmem, orderOf_one] at hqo
     exact absurd hqo (by norm_num)
   exact InnerQ.not_gamma_le_of_two_components Nat.prime_three cfg.component hL' hne hL'X
-    (isElemAbelian_zpowers hq3) hEL (rankThreeGamma_zpowers_le hq1 hq3 hN)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hq3) hEL (rankThreeGamma_zpowers_le hq1 hq3 hN)
 
 theorem nineThree_b3_of_tenFourteen (hk : D1CaseTwoKFacts3 G) (h1014 : TwoRestTenFourteen G)
     {P : Sylow 3 G} {M H R : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}

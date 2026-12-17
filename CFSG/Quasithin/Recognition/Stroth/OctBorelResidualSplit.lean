@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Recognition.Stroth.W80Transport
 public import CFSG.Quasithin.Recognition.Stroth.Weiss80Route
 public import CFSG.ClassicalGroups.F2Fixed.SL2Fixed
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GroupTheory.ZPowersPGroup
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 
@@ -73,9 +72,9 @@ private theorem oct_sl2_residual {K : Type} [Field K] [Finite K] [CharP K F4.pri
     rw [← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := K),
       Subgroup.closure_le]
     rintro x (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · rw [← sl2Upper_eq_componentInitial (K := K) c]
+    · rw [← ClassicalInvolution.Phan.PhanE.hmbMat_sl2Upper_eq_componentInitial (Fld := K) c]
       exact hUpper c
-    · rw [← sl2Lower_eq_componentInitial (K := K) c]
+    · rw [← ClassicalInvolution.Phan.PhanE.hmbMat_sl2Lower_eq_componentInitial (Fld := K) c]
       exact hLower c
   have hle : ψ.range.map ρ ≤ Subgroup.closure S := by
     rw [Subgroup.map_le_iff_le_comap]

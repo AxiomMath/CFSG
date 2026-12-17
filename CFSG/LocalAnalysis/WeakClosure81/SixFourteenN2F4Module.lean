@@ -1688,7 +1688,7 @@ theorem fixV_eq_bot_or_top_of_central {W : Type*} [CommGroup W]
       Subgroup.zpowers d := by
     rw [MonoidHom.map_zpowers]
     simpa using congrArg Subgroup.zpowers hconj
-  rw [← hmap, CFSG.Quasithin.H13.Ch4.E443.fixV_map_conj]
+  rw [← hmap, Quasithin.fixV_map_conj_eq]
   exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
 
 theorem autAddHom_smul_eq_sq {W : Type*} [CommGroup W] [Finite W]

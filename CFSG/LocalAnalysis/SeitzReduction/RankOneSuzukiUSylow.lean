@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiUKernel
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiUOne
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLemmaS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -61,7 +63,7 @@ theorem inf_centralizer_R₂ (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂
       h.v_one, h.of_R₂ r hr, hγ] at e
     have e' : (φ r).2.1 = v (r * t * r⁻¹ * t⁻¹) := h.snd_eq r hrR
     rw [← e', hr1] at e
-    simp [szCommMap, h1, zero_pow (SzRadical.two_pow_ne_zero _)] at e
+    simp [szCommMap, h1, zero_pow (two_pow_ne_zero _)] at e
 
 theorem comm_mem_centralizer_R₂ (hS : SzR2 T₁ R₂ t d) (hc : SzRootCoords T₁ a d u v κ)
     (ha : 1 ≤ a) (hK : Fintype.card K = 2 ^ (2 * a + 1)) {P : Subgroup G}
@@ -114,8 +116,8 @@ theorem fst_eq_zero_of_mem_sup_zpowers (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2
   have hx' : x ∈ ((R₂ ⊔ zpowers t : Subgroup G) : Set G) := hx
   rw [hcoe] at hx'
   obtain ⟨r, hr, s, hs, rfl⟩ := hx'
-  rw [h.mul _ (le_szR_mid T₁ R₂ t hr) _ (mem_sup_right hs), h.of_R₂ r hr]
-  rcases mem_zpowers_involution_eq_one_or_eq hS.t_sq hs with rfl | rfl
+  rw [h.mul _ (le_szR_mid T₁ R₂ t hr) _ (Subgroup.mem_sup_right hs), h.of_R₂ r hr]
+  rcases mem_zpowers_of_sq hS.t_sq hs with rfl | rfl
   · rw [h.map_one]
     simp
   · rw [h.of_t]
@@ -129,7 +131,7 @@ theorem inverts_of_c_eq_one (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ 
   have h1 := h.sq _ hx
   rw [h.map_mul_t hrR, h.of_R₂ r hr] at h1
   simp only [szSqMap, Prod.fst_add, Prod.snd_add, add_zero, zero_add] at h1
-  rw [zero_pow (Nat.succ_ne_zero _), zero_mul, zero_pow (SzRadical.two_pow_ne_zero _), mul_zero,
+  rw [zero_pow (Nat.succ_ne_zero _), zero_mul, zero_pow (two_pow_ne_zero _), mul_zero,
     zero_add, zero_add, hc1, zero_mul] at h1
   have h2 := h.v_inj _ (h.sq_mem _ hx) h1
   have ht2 : t⁻¹ = t := hS.t_inv
@@ -142,7 +144,7 @@ theorem kappa_ne_one (ha : 1 ≤ a) (hK : Fintype.card K = 2 ^ (2 * a + 1))
   obtain ⟨w, hw⟩ := SzStartField.exists_pow_theta_add_ne_zero ha hK
   have hw0 : w ≠ 0 := by
     rintro rfl
-    exact hw (by rw [zero_pow (SzRadical.two_pow_ne_zero _), add_zero])
+    exact hw (by rw [zero_pow (two_pow_ne_zero _), add_zero])
   have hw1 : w ≠ 1 := by
     rintro rfl
     exact hw (by rw [one_pow, CharTwo.add_self_eq_zero])
@@ -188,17 +190,17 @@ theorem mem_sup_zpowers_of_commute (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T�
   obtain ⟨y, hy, r, hr, s, hs, rfl⟩ := hS.exists_decomp' hx
   have hyR := le_szR_left T₁ R₂ t hy
   have hrR := le_szR_mid T₁ R₂ t hr
-  have hsR : s ∈ szR T₁ R₂ t := mem_sup_right hs
+  have hsR : s ∈ szR T₁ R₂ t := Subgroup.mem_sup_right hs
   have h0 : (φ (y * r * s)).2.1 = 0 := by
     rw [h.snd_eq _ hx, hxt, show t * (y * r * s) * (y * r * s)⁻¹ * t⁻¹ = 1 by group, h.v_one]
   rw [h.mul _ (mul_mem hyR hrR) _ hsR, h.map_mul_T₁_R₂ hy hr] at h0
   have hs2 : (φ s).2.1 = 0 := by
-    rcases mem_zpowers_involution_eq_one_or_eq hS.t_sq hs with rfl | rfl
+    rcases mem_zpowers_of_sq hS.t_sq hs with rfl | rfl
     · rw [h.map_one]; rfl
     · rw [h.of_t]
   simp only [Prod.snd_add, Prod.fst_add, hs2, add_zero] at h0
   have hrA : r ∈ szA₁ T₁ := (h.snd_eq_zero_iff hr).mp h0
-  exact mul_mem (mul_mem (mem_sup_left hy) (mem_sup_left (szA₁_le T₁ hrA))) (mem_sup_right hs)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_left (szA₁_le T₁ hrA))) (Subgroup.mem_sup_right hs)
 
 theorem exists_szU_of_regular (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2)
     (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (hc : SzRootCoords T₁ a d u v κ)
@@ -291,7 +293,7 @@ theorem exists_szU_of_regular (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index 
   have hcardU : Nat.card U = 2 * Fintype.card K ^ 4 := by
     have h1 : Nat.card U = Nat.card (E.comap ψ) :=
       Subgroup.card_map_of_injective (normalizer (szR T₁ R₂ t : Set G)).subtype_injective
-    have h2 := card_eq_card_map_mul_card_ker_of_ker_le ψ (S := E.comap ψ)
+    have h2 := card_eq_card_map_mul_card_ker_of_ker_le ψ (H := E.comap ψ)
       (fun n hn => by rw [mem_comap, (MonoidHom.mem_ker).mp hn]; exact one_mem E)
     rw [map_comap_eq_self hE] at h2
     rw [h1, h2, hEc, hkerR, hcardR]
@@ -379,7 +381,7 @@ theorem exists_szU_of_regular (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index 
       have hxC' : x * t = t * x := mem_centralizer_singleton_iff.mp hxC
       have hxt : x * t * x⁻¹ = t := by rw [hxC']; group
       have hxR : x ∈ szR T₁ R₂ t :=
-        hA_of x hxU (by rw [hxt]; exact mem_sup_right (mem_zpowers t))
+        hA_of x hxU (by rw [hxt]; exact Subgroup.mem_sup_right (mem_zpowers t))
       exact h.mem_sup_zpowers_of_commute hS hxR hxC'
     · refine le_inf (sup_le ((le_szR_left T₁ R₂ t).trans hRU) (zpowers_le.mpr (hRU htR)))
         (sup_le (fun y hy => mem_centralizer_singleton_iff.mpr (hS.t_comm y hy))

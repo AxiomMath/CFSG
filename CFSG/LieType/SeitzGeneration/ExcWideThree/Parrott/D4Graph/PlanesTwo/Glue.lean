@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTw
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.Defs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.G2Pair
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.EvenClass
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,18 +34,13 @@ theorem gammaP_vu_eq (hK : Nat.card K = 2) :
         (MulAut.conj (sl2At K ⟨2, by decide⟩ (uSL 1 * vSL 1 * uSL 1)))⁻¹ := by
   rw [conj_gammaP, conj_w_uv hK]
 
-theorem ringChar_eq_two_of_card_two (hK : Nat.card K = 2) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  exact (FiniteField.even_card_iff_char_two (F := K)).2 (by rw [hc])
-
 theorem closure_quadSet_of_isA2 (hK : Nat.card K = 2) (hA2 : QuadGenTwoA2)
     {x : ↥(adjointGroup Tag.D4 K)} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     {β : MulAut ↥(adjointGroup Tag.D4 K)} (hβx : β x = x) (ψ : MulAut ↥(adjointGroup Tag.D4 K))
     {B : SL2 K} (hB3 : B ^ 3 = 1) (hB1 : B ≠ 1)
     (hψ : ψ * β * ψ⁻¹ = gammaP K B ∨ ψ * β * ψ⁻¹ = (gammaP K B)⁻¹) :
     Subgroup.closure (quadSet x β) = ⊤ := by
-  have hfix' : (ψ * β * ψ⁻¹) (ψ x) = ψ x := mem_fixedSubgroup_conj ψ β hβx
+  have hfix' : (ψ * β * ψ⁻¹) (ψ x) = ψ x := conj_fixed ψ β hβx
   have hfix : gammaP K B (ψ x) = ψ x := by
     rcases hψ with h | h
     · rwa [h] at hfix'
@@ -67,7 +63,7 @@ theorem closure_quadSet_of_isA2 (hK : Nat.card K = 2) (hA2 : QuadGenTwoA2)
     have e : (MulAut.conj n)⁻¹ * (MulAut.conj n * gammaP K (uSL 1 * vSL 1) * (MulAut.conj n)⁻¹) *
         (MulAut.conj n)⁻¹⁻¹ = gammaP K (uSL 1 * vSL 1) := by group
     rw [e]
-    have hfix2 := mem_fixedSubgroup_conj (MulAut.conj n)⁻¹ _ hfix
+    have hfix2 := conj_fixed (MulAut.conj n)⁻¹ _ hfix
     rw [e] at hfix2
     refine hA2 K hK _ (by rw [← map_pow, hx'3, map_one]) ?_ hfix2
     intro h

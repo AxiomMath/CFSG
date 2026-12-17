@@ -59,14 +59,6 @@ public theorem rightConjugateElem_mem_of_mem_rightConjugate
     simp [rightConjugateElem, mul_assoc]
   exact hyx ▸ hy
 
-private theorem isPGroup_zpowers_of_involution
-    {X : Type u} [Group X] [Finite X] {x : X} (hx : IsInvolution x) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have horder : orderOf x = 2 :=
-    (orderOf_eq_prime_iff).2 ⟨hx.sq_eq_one, hx.ne_one⟩
-  apply IsPGroup.of_card (p := 2) (G := Subgroup.zpowers x) (n := 1)
-  simp [Nat.card_zpowers, horder]
-
 namespace IsInvolution
 
 /-- An injective group homomorphism sends an involution to an involution. -/
@@ -207,7 +199,7 @@ public theorem containsSylowTwo {X : Type u} [Group X] [Finite X]
   have : Group.IsNilpotent S := S.isPGroup.isNilpotent
   have hKnormlt : K < Subgroup.normalizer K :=
     Group.normalizerCondition_of_isNilpotent K hKlt
-  obtain ⟨q, hqnorm, hqnotK⟩ := IsConcreteLE.exists_of_lt hKnormlt
+  obtain ⟨q, hqnorm, hqnotK⟩ := exists_mem_notMem_of_lt hKnormlt
   have hqnotM : (q : X) ∉ M := by
     intro hqM
     apply hqnotK
@@ -271,5 +263,139 @@ public instance twoPrimeCore_normal {X : Type u} [Group X] :
     (twoPrimeCore X).Normal := by
   unfold twoPrimeCore
   infer_instance
+
+end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open PFAppendixIII
+open PFchapter1section1
+open scoped Pointwise IsMulCommutative
+set_option maxHeartbeats 1000000
+
+public theorem mem_normalizer_of_rightConjugate_eq_self
+    {X : Type u} [Group X]
+    {D : Subgroup X} {t : X}
+    (ht : IsInvolution t) (hD : rightConjugate D t = D) :
+    t ∈ Subgroup.normalizer (D : Set X) := by
+  rw [Subgroup.mem_normalizer_iff'']
+  intro d
+  change d ∈ D ↔ rightConjugateElem d t ∈ D
+  constructor
+  · intro hd
+    have hmem := rightConjugateElem_mem_rightConjugate
+      (M := D) (g := t) hd
+    simpa [hD] using hmem
+  · intro hdt
+    have hmem := rightConjugateElem_mem_rightConjugate
+      (M := D) (g := t) hdt
+    have hback : rightConjugateElem (rightConjugateElem d t) t ∈ D := by
+      simpa [hD] using hmem
+    simpa [rightConjugateElem_rightConjugateElem ht.inv_eq_self] using hback
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open scoped Pointwise IsMulCommutative
+open PFAppendixIII
+
+/-- An ambient involution remains an involution after quotienting by a normal
+odd-order subgroup. -/
+public theorem lemma312_quotient_involution_of_odd_kernel
+    {H : Type u} [Group H] [Finite H]
+    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
+    {z : H} (hz : IsInvolution z) :
+    IsInvolution (QuotientGroup.mk' N z) := by
+  constructor
+  · intro hzq
+    have hzN : z ∈ N :=
+      (QuotientGroup.eq_one_iff (N := N) z).mp hzq
+    let zN : N := ⟨z, hzN⟩
+    have hzNI : IsInvolution zN := IsInvolution.subtype hz hzN
+    have horder : orderOf zN = 2 :=
+      orderOf_eq_prime hzNI.sq_eq_one hzNI.ne_one
+    have hdvd : 2 ∣ Nat.card N := by
+      rw [← horder]
+      exact orderOf_dvd_natCard zN
+    exact hNodd.not_two_dvd_nat hdvd
+  · simpa using congrArg (QuotientGroup.mk' N) hz.sq_eq_one
+
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open scoped MatrixGroups IsMulCommutative commutatorElement
+open PFAppendixIII
+
+/-- An involution in a quotient by a normal odd-order subgroup has an
+involution lift. -/
+public theorem exists_involution_lift_of_odd_kernel
+    {H : Type u} [Group H] [Finite H]
+    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
+    {xq : H ⧸ N} (hxq : IsInvolution xq) :
+    ∃ x : H, IsInvolution x ∧ QuotientGroup.mk' N x = xq := by
+  let q : H →* H ⧸ N := QuotientGroup.mk' N
+  let W : Subgroup (H ⧸ N) := Subgroup.zpowers xq
+  let P : Subgroup H := W.comap q
+  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective N xq
+  have hxP : x ∈ P := by
+    change q x ∈ W
+    rw [hx]
+    exact Subgroup.mem_zpowers xq
+  let xP : P := ⟨x, hxP⟩
+  have hxqOrder : orderOf xq = 2 :=
+    orderOf_eq_prime hxq.sq_eq_one hxq.ne_one
+  have htwoOrderX : 2 ∣ orderOf x := by
+    rw [← hxqOrder, ← hx]
+    exact orderOf_map_dvd q x
+  have htwoCardP : 2 ∣ Nat.card P := by
+    apply htwoOrderX.trans
+    change orderOf (xP : H) ∣ Nat.card P
+    rw [Subgroup.orderOf_coe]
+    exact orderOf_dvd_natCard xP
+  obtain ⟨t, htOrder⟩ :=
+    exists_prime_orderOf_dvd_card' (G := P) 2 htwoCardP
+  have htOrderH : orderOf (t : H) = 2 := by
+    rw [Subgroup.orderOf_coe]
+    exact htOrder
+  have htData := orderOf_eq_prime_iff.mp htOrderH
+  have htInv : IsInvolution (t : H) := ⟨htData.2, htData.1⟩
+  have hqtNe : q (t : H) ≠ 1 := by
+    intro hqt
+    have htN : (t : H) ∈ N :=
+      (QuotientGroup.eq_one_iff (N := N) (t : H)).mp hqt
+    let tN : N := ⟨(t : H), htN⟩
+    have htNI : IsInvolution tN := IsInvolution.subtype htInv htN
+    have htNOrder : orderOf tN = 2 :=
+      orderOf_eq_prime htNI.sq_eq_one htNI.ne_one
+    have hdvd : 2 ∣ Nat.card N := by
+      rw [← htNOrder]
+      exact orderOf_dvd_natCard tN
+    exact hNodd.not_two_dvd_nat hdvd
+  have hqtW : q (t : H) ∈ W := t.property
+  have hxqW : xq ∈ W := Subgroup.mem_zpowers xq
+  have hcardW : Nat.card W = 2 := by
+    simpa [W, Nat.card_zpowers] using hxqOrder
+  have huniqueW :
+      ∀ a b : W, a ≠ 1 → b ≠ 1 → a = b := by
+    obtain ⟨w, hwne, hwuniq⟩ :=
+      (Nat.card_eq_two_iff' (1 : W)).mp hcardW
+    intro a b ha hb
+    exact (hwuniq a ha).trans (hwuniq b hb).symm
+  have hqtEq : q (t : H) = xq := by
+    have hsub : (⟨q (t : H), hqtW⟩ : W) = ⟨xq, hxqW⟩ := by
+      apply huniqueW
+      · intro h
+        exact hqtNe (congrArg Subtype.val h)
+      · intro h
+        exact hxq.ne_one (congrArg Subtype.val h)
+    exact congrArg Subtype.val hsub
+  exact ⟨(t : H), htInv, hqtEq⟩
 
 end CFSG.BenderSuzuki

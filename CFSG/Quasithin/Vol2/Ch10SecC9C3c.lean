@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecC9B
 public import CFSG.Quasithin.Vol2.Ch10SecC9Out
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -12,9 +15,6 @@ open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique SecB.L32 L3F
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-theorem exists_act_eq : ∀ a b : L3.Vec, a ≠ 0 → b ≠ 0 → ∃ γ : L3.Γ, L3.act γ a = b := by
-  decide +kernel
 
 omit [Finite G] in
 theorem exists_conj_mod_V1 (h3 : Case10_1_1Three T L I) {x y : G} (hx : x ∈ fsuUL T L I)
@@ -27,8 +27,8 @@ theorem exists_conj_mod_V1 (h3 : Case10_1_1Three T L I) {x y : G} (hx : x ∈ fs
     hxC (Subgroup.mem_subgroupOf.mp ((coordOf_eq_zero_iff D _).mp h))
   have hy0 : coordOf D ⟨y, hy⟩ ≠ 0 := fun h =>
     hyC (Subgroup.mem_subgroupOf.mp ((coordOf_eq_zero_iff D _).mp h))
-  obtain ⟨γ, hγ⟩ := exists_act_eq _ _ hx0 hy0
-  obtain ⟨⟨l, hlN⟩, hl, hlγ⟩ := SecB.mem_autOn_iff.mp (D.π γ).2
+  obtain ⟨γ, hγ⟩ := L3.act_trans _ _ hx0 hy0
+  obtain ⟨⟨l, hlN⟩, hl, hlγ⟩ := SecA.mem_autOn_iff'.mp (D.π γ).2
   have hlx : l * x * l⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp hlN x).mp hx
   have hc1 := coord_conj (K := L) D hlN hlγ hx hlx
   rw [hγ] at hc1
@@ -47,7 +47,7 @@ theorem exists_conj_mod_V2 (h3 : Case10_1_1Three T L I) {t : G} (ht : t ∈ T) {
     ∃ k ∈ CFSG.conjugate L t, k * x * k⁻¹ * y⁻¹ ∈ Subgroup.centralizer (fsuL0 T L : Set G) := by
   have htM := SecA.le_fsuM T L ht
   have key : ∀ z, z ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ↔ t * z * t⁻¹ ∈ fsuUL T L I := fun z => by
-    rw [← SecA.conjugate_commutator_fsuVM (I := I) htM, SecA.mem_conjugate_iff]
+    rw [← SecA.conjugate_commutator_fsuVM (I := I) htM, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hMC := SecA.le_normalizer_centralizer (V := fsuL0 T L) (X := fsuM T L) le_rfl
   have hCt : ∀ g ∈ fsuM T L, ∀ z, z ∈ Subgroup.centralizer (fsuL0 T L : Set G) ↔
       g * z * g⁻¹ ∈ Subgroup.centralizer (fsuL0 T L : Set G) := fun g hg z =>
@@ -55,7 +55,7 @@ theorem exists_conj_mod_V2 (h3 : Case10_1_1Three T L I) {t : G} (ht : t ∈ T) {
   obtain ⟨l, hl, hlC⟩ := exists_conj_mod_V1 h3 ((key x).mp hx) ((key y).mp hy)
     (fun h => hxC ((hCt t htM x).mpr h)) (fun h => hyC ((hCt t htM y).mpr h))
   refine ⟨t⁻¹ * l * t, ?_, ?_⟩
-  · rw [SecA.mem_conjugate_iff, show t * (t⁻¹ * l * t) * t⁻¹ = l by group]
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show t * (t⁻¹ * l * t) * t⁻¹ = l by group]
     exact hl
   · rw [hCt t htM]
     have e : t * (t⁻¹ * l * t * x * (t⁻¹ * l * t)⁻¹ * y⁻¹) * t⁻¹ =
@@ -73,7 +73,7 @@ theorem T1_le_normalizer_V2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     refine SecA.conjugate_eq_of_not_mem h37 h38 hyp ht htn (T.mul_mem ht hs.1) fun h => htn ?_
     have := (Subgroup.normalizer (L : Set G)).mul_mem h ((Subgroup.normalizer _).inv_mem hs.2)
     rwa [mul_inv_cancel_right] at this
-  exact SecA.le_normalizer_commutator (X := Subgroup.zpowers s)
+  exact A5.le_normalizer_commutator (N := Subgroup.zpowers s)
     (Subgroup.zpowers_le.mpr (SecA.le_normalizer_fsuVM T L I hs.1))
     (Subgroup.zpowers_le.mpr hLt) (Subgroup.mem_zpowers s)
 
@@ -100,7 +100,7 @@ theorem claim_case3_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hkM : k ∈ fsuM T L := SecA.fsuL0_le_fsuM T L (SecA.conjugate_le_fsuL0 ht hk)
   have hkv : k * v * k⁻¹ = u := by
     have hkvW : k * v * k⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ :=
-      (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+      (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
         ((SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
         Subgroup.le_normalizer hk) v).mp hv
     have h1 := hbot _ ⟨hV2V (Subgroup.mul_mem _ hkvW (Subgroup.inv_mem _ hu)), hkC⟩
@@ -131,7 +131,7 @@ theorem claim_case3_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       ((T ⊓ Subgroup.centralizer ({m * u * m⁻¹} : Set G) : Subgroup G) : Set G) ≤ fsuM T L := by
     rw [hTw]
     exact h1025 G T L I hyp
-  refine ⟨m * u * m⁻¹, hwW, hwV1, ?_, isSylowTwoOf_of_normalizer_le hSyl (inf_le_right.trans hN),
+  refine ⟨m * u * m⁻¹, hwW, hwV1, ?_, L1449.sylow_of_normalizer_le hSyl (inf_le_right.trans hN),
     ?_, fun _ s hs => ?_⟩
   · rw [centralizer_conj_le_iff hm]
     exact huM

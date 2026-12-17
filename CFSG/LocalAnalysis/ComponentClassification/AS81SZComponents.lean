@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81QbarMain
 import CFSG.Goldschmidt.Steps.IHConseq
 import CFSG.Goldschmidt.Steps.Ind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -78,10 +81,6 @@ instance subgroupOf_centralizer_normal (Z : Subgroup G) :
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [e, mul_inv_cancel_right]
     exact hn⟩
-
-theorem le_centralizer_of_elemAbelian {Z : Subgroup G} (hZ : IsElemAbelian 2 Z) :
-    Z ≤ centralizer (Z : Set G) := fun z hz => mem_centralizer_iff.mpr fun w hw =>
-  congrArg Subtype.val (hZ.1.is_comm.comm ⟨w, hw⟩ ⟨z, hz⟩)
 
 variable [Finite G]
 
@@ -195,7 +194,7 @@ theorem noComponentMod_of_action
   have hASbar : A ≤ Sbar := by
     rw [hSbar]
     exact map_mono hQbPM
-  have hAab : IsMulCommutative A := isMulCommutative_map (isMulCommutative_subgroupOf hQbab M) π
+  have hAab : IsMulCommutative A := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hQbab M) π
   have hO : goldschmidtOddCore (M ⧸ goldschmidtOddCore M) = ⊥ :=
     goldschmidtOddCore_quotient_eq_bot M
   have hSbarT : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) = barOf M Sb := by

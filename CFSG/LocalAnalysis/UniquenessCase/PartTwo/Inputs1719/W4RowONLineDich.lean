@@ -12,12 +12,6 @@ open CFSG.HardMathSupport.Dickson.I271 (SevenLine)
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime] {w : X} {F : Subgroup X}
 
 omit [Finite X] in
-private theorem mulAut_apply_apply_of_mul_self {α : MulAut X} (hα2 : α * α = 1) (x : X) :
-    α (α x) = x := by
-  have := congrArg (fun β : MulAut X => β x) hα2
-  simpa using this
-
-omit [Finite X] in
 private theorem mulAut_fix_zpowers_of_fix {α : MulAut X} {w : X} (hαw : α w = w) :
     ∀ x ∈ Subgroup.zpowers w, α x = x := by
   intro x hx
@@ -192,7 +186,7 @@ theorem sevenLine_fix_or_inv_mod (h : SevenLine p w F) (hp2 : p ≠ 2) {α : Mul
   by_contra hcon
   push Not at hcon
   obtain ⟨⟨f₁, hf₁, hv_not⟩, ⟨f₂, hf₂, hu_not⟩⟩ := hcon
-  have hαα := mulAut_apply_apply_of_mul_self hα2
+  have hαα := apply_apply_of_mul_self_eq_one hα2
   set u : X := α f₂ * f₂ with hu_def
   set v : X := α f₁ * f₁⁻¹ with hv_def
   have huF : u ∈ F := by

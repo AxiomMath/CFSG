@@ -6,24 +6,13 @@ import CFSG.CharacterTheory.PSL2Table.Partition
 import CFSG.CharacterTheory.PSL2Table.Classes
 import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Small
 
 open CFSG.PSL2Table CFSG.GorensteinWalter Subgroup
-
-theorem s1667_kgl2_centralizer_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nonempty (↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({e x} : Set H))) :=
-  ⟨{ toFun := fun y => ⟨e y.1, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa only [map_mul, Commute, SemiconjBy] using congrArg e
-          (Subgroup.mem_centralizer_singleton_iff.mp y.2))⟩
-     invFun := fun y => ⟨e.symm y.1, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa only [map_mul, e.symm_apply_apply, Commute, SemiconjBy] using congrArg e.symm
-          (Subgroup.mem_centralizer_singleton_iff.mp y.2))⟩
-     left_inv := fun y => by ext; simp
-     right_inv := fun y => by ext; simp
-     map_mul' := fun y z => by ext; simp }⟩
 
 private theorem s1667_kgl2_centralizer_split {F : Type} [Field F] [Fintype F]
     {y : PSL2 F} (hyT : y ∈ splitTorus F) (hyord : orderOf y = 3) :
@@ -162,7 +151,7 @@ theorem s1667_kgl2_centralizer_psl2 {F : Type} [Field F] [Finite F] (hodd : Odd 
       change orderOf ((MulAut.conj g) x) = 3
       rw [MulEquiv.orderOf_eq, hx]
     have hC := s1667_kgl2_centralizer_split hg hyord
-    obtain ⟨φ⟩ := s1667_kgl2_centralizer_equiv (MulAut.conj g) x
+    obtain ⟨φ⟩ := tabMThree_mulEquiv_cent (MulAut.conj g) x
     have hcard : Nat.card ↥(centralizer ({x} : Set (PSL2 F))) = Nat.card (splitTorus F) := by
       rw [Nat.card_congr φ.toEquiv]
       change Nat.card ↥(centralizer ({g * x * g⁻¹} : Set (PSL2 F))) = _
@@ -179,7 +168,7 @@ theorem s1667_kgl2_centralizer_psl2 {F : Type} [Field F] [Finite F] (hodd : Odd 
       change orderOf ((MulAut.conj g) x) = 3
       rw [MulEquiv.orderOf_eq, hx]
     have hC := s1667_kgl2_centralizer_nonsplit hF2 hν hg hyord
-    obtain ⟨φ⟩ := s1667_kgl2_centralizer_equiv (MulAut.conj g) x
+    obtain ⟨φ⟩ := tabMThree_mulEquiv_cent (MulAut.conj g) x
     have hcard : Nat.card ↥(centralizer ({x} : Set (PSL2 F))) = Nat.card (nonsplitTorus ν) := by
       rw [Nat.card_congr φ.toEquiv]
       change Nat.card ↥(centralizer ({g * x * g⁻¹} : Set (PSL2 F))) = _
@@ -220,7 +209,7 @@ theorem s1667_kgl2_centralizer_lieModel {J : Type} [Group J] [Finite J] {p f : �
       (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd)).symm
   have hex : orderOf (e x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
   obtain ⟨hcyc, hord⟩ := s1667_kgl2_centralizer_psl2 hodd h4 h3 hex
-  obtain ⟨φ⟩ := s1667_kgl2_centralizer_equiv e x
+  obtain ⟨φ⟩ := tabMThree_mulEquiv_cent e x
   rw [hcard] at hord
   refine ⟨φ.isCyclic.mpr hcyc, ?_⟩
   rw [Nat.card_congr φ.toEquiv]

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Signalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Sylow
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantQuotientFixedPoints
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -78,17 +81,6 @@ theorem exists_centralizer_mul_mem_of_commute_map {Y : Type*} [Group Y] [Finite 
   have hmem : r₀⁻¹ * ⟨r, hr⟩ ∈ K.subgroupOf R := (QuotientGroup.eq (s := K.subgroupOf R)).mp hr₀
   exact ⟨(r₀ : Y), r₀.2, hz₀.symm, hmem⟩
 
-theorem eq_one_of_mem_isPGroup_of_pow_two_pow_eq_one {X : Type*} [Group X] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup X} (hQ : IsPGroup p Q) {x : X} (hxQ : x ∈ Q)
-    {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  obtain ⟨m, hm⟩ := hQ ⟨x, hxQ⟩
-  have hm' : x ^ (p ^ m) = 1 := congrArg Subtype.val hm
-  have hcop : Nat.Coprime (2 ^ k) (p ^ m) :=
-    Nat.Coprime.pow k m ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ p ^ m := orderOf_dvd_of_pow_eq_one hm'
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem IsRelPairCandidate.pCore_quotient_eq_bot (hS : Setting G) (hD1 : TheoremD1 G)
@@ -151,12 +143,12 @@ theorem IsRelPairCandidate.pCore_quotient_eq_bot (hS : Setting G) (hD1 : Theorem
     h13 hdD hd1
   set Kg : Subgroup G := K'.map H.subtype with hKg
   have hKgH : Kg ≤ H := Subgroup.map_subtype_le _
-  have hKgN : H ≤ normalizer (Kg : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hKgN : H ≤ normalizer (Kg : Set G) := le_normalizer_map_subtype' H _
   have hKgc : p.Coprime (Nat.card Kg) := by
     rw [hKg, card_map_of_injective H.subtype_injective]
     exact primeComplementCore_coprime p
   have hDzp : D ≤ normalizer ((zpowers (δ : G) : Subgroup G) : Set G) := fun x hx =>
-    centralizer_singleton_le_normalizer_zpowers (δ : G) (mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers (δ : G) (mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hDab.is_comm.comm ⟨x, hx⟩ ⟨(δ : G), hdD⟩)))
   have hDC : D ≤ normalizer ((centralizer ({(δ : G)} : Set G) : Subgroup G) : Set G) := by
     have h := hDzp.trans (normalizer_le_normalizer_centralizer (zpowers (δ : G)))
@@ -184,7 +176,7 @@ theorem IsRelPairCandidate.pCore_quotient_eq_bot (hS : Setting G) (hD1 : Theorem
       obtain ⟨k, hk⟩ := hA2 ⟨(c : G), hcA⟩
       have hkG : (c : G) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
       have hk' : c ^ (2 ^ k) = 1 := Subtype.ext (by simpa using hkG)
-      have hπc : π c = 1 := eq_one_of_mem_isPGroup_of_pow_two_pow_eq_one hprime hodd
+      have hπc : π c = 1 := eq_one_of_isPGroup_of_pow_two hprime hodd
         (CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup p) hcQ (k := k)
         (by rw [← map_pow, hk', map_one])
       have : π ⟨r, hAH hr⟩ * π δ * (π ⟨r, hAH hr⟩)⁻¹ * (π δ)⁻¹ = 1 := by
@@ -206,8 +198,8 @@ theorem IsRelPairCandidate.pCore_quotient_eq_bot (hS : Setting G) (hD1 : Theorem
       rw [hn]
       exact ((Nat.coprime_primes hprime Nat.prime_two).mpr hodd).pow_right n
     have hr₀Kd : (r₀ : G) ∈ Kd :=
-      hKdall _ (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers (δ : G))) hYc
-        (common_normalizer_le_normalizer_inf D A _ hDA hDC) ⟨hr₀A, hr₀C⟩
+      hKdall _ (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers (δ : G))) hYc
+        (SignalizerFunctor.Helpers.normalizer_inf_of_le D A _ hDA hDC) ⟨hr₀A, hr₀C⟩
     have hmemKg : (r₀ : G)⁻¹ * r ∈ Kg := by
       have h : H.subtype (r₀⁻¹ * ⟨r, hAH hr⟩) ∈ K'.map H.subtype :=
         Subgroup.mem_map_of_mem H.subtype hr₀K

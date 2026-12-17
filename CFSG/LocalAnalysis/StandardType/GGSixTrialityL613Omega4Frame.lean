@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613C3Conj
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613CfgSplit
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -42,7 +46,7 @@ theorem exists_eigen_pair {z : Om8 K} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) {ω : K}
     refine hnd.1 _ fun x => ?_
     rw [polarBilin_apply_apply, eq_eproj_add (z := z) hω x, polar_add_right, polar_add_right,
       polar_eq_zero_of_eigen ha (act_eproj hz3 (one_pow 3) x)
-        (by rw [mul_one]; exact omega_ne_one hω),
+        (by rw [mul_one]; exact CFSG.omega_ne_one hω),
       polar_eq_zero_of_eigen ha (act_eproj hz3 h3 x) (omega_mul_self_ne_one hω),
       key a _ ha (act_eproj hz3 h6 x), add_zero, add_zero]
   have hB : ∀ b : Fin (2 * 4) → K, act z b = ω ^ 2 • b → b = 0 := by
@@ -55,7 +59,7 @@ theorem exists_eigen_pair {z : Om8 K} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) {ω : K}
       polar_eq_zero_of_eigen hb (act_eproj hz3 h6 x) (omega_sq_mul_sq_ne_one hω), add_zero,
       add_zero]
   apply hz1
-  refine om8_ext fun v => ?_
+  refine OrdPTriLayer.eq_of_act fun v => ?_
   rw [act_one]
   have e := eq_eproj_add (z := z) hω v
   rw [hA _ (act_eproj hz3 h3 v), hB _ (act_eproj hz3 h6 v), add_zero, add_zero] at e
@@ -73,13 +77,6 @@ section HypFrame
     (∀ i j, polar (coordinateQuadPlus 4 K) (F i) (F j) = 0) ∧
     (∀ i j, polar (coordinateQuadPlus 4 K) (G i) (G j) = 0) ∧
     ∀ i j, polar (coordinateQuadPlus 4 K) (F i) (G j) = if i = j then 1 else 0
-
-omit [Field K] in
-theorem castAdd_ne_natAdd {n : ℕ} (a b : Fin n) : Fin.castAdd n a ≠ Fin.natAdd n b := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at h'
-  omega
 
 theorem IsHypFrame.polar_dual {n : ℕ} {F G : Fin n → Fin (2 * 4) → K} (h : IsHypFrame F G)
     (i j : Fin (n + n)) :
@@ -205,11 +202,11 @@ theorem exists_frame_eigen {ι₁ : Multiplicative (Fin 4 → ZMod 3) →* Om8 K
       (∀ m n, n ≠ m → act (ι₁ (ofAdd (Pi.single n 1))) (u m) = u m ∧
         act (ι₁ (ofAdd (Pi.single n 1))) (w m) = w m) ∧
       IsHypFrame u w := by
-  have hw := omega_sq_add_of_orderOf hω
+  have hw := omega_sq_add hω
   have hinv : ((ω⁻¹ : Kˣ) : K) = (ω : K) ^ 2 := by
     rw [Units.val_inv_eq_inv_val, omega_inv hw]
   set b : Fin 4 → Om8 K := fun m => ι₁ (ofAdd (Pi.single m 1)) with hb
-  have hb3 : ∀ m, b m ^ 3 = 1 := fun m => L613Cfg.frame_pow_three ι₁ _
+  have hb3 : ∀ m, b m ^ 3 = 1 := fun m => frame_pow_three ι₁ _
   have hb1 : ∀ m, b m ≠ 1 := by
     intro m h1
     have hd := hdim (Pi.single m 1)
@@ -222,7 +219,7 @@ theorem exists_frame_eigen {ι₁ : Multiplicative (Fin 4 → ZMod 3) →* Om8 K
     rw [h1, omFixDim_one, hs] at hd
     omega
   choose u w hu hw' huw using fun m => exists_eigen_pair (hb3 m) (hb1 m) hw
-  have hω1 : (ω : K) - 1 ≠ 0 := sub_ne_zero.mpr (omega_ne_one hw)
+  have hω1 : (ω : K) - 1 ≠ 0 := sub_ne_zero.mpr (CFSG.omega_ne_one hw)
   have hω2 : (ω : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (omega_sq_ne_one hw)
   have hother : ∀ (m : Fin 4) (a : Fin (2 * 4) → K) (l : K), act (b m) a = l • a → l - 1 ≠ 0 →
       ∀ n, n ≠ m → act (b n) a = a := by
@@ -248,7 +245,7 @@ theorem exists_frame_eigen {ι₁ : Multiplicative (Fin 4 → ZMod 3) →* Om8 K
     · subst hmn
       exact polar_eq_zero_of_eigen (hu m) (hu m) (omega_mul_self_ne_one hw)
     · exact polar_eq_zero_of_eigen (z := b m) (hu m) (m := 1)
-        (by rw [one_smul]; exact huo n m hmn) (by rw [mul_one]; exact omega_ne_one hw)
+        (by rw [one_smul]; exact huo n m hmn) (by rw [mul_one]; exact CFSG.omega_ne_one hw)
   · by_cases hmn : m = n
     · subst hmn
       exact polar_eq_zero_of_eigen (hw' m) (hw' m) (omega_sq_mul_sq_ne_one hw)
@@ -258,7 +255,7 @@ theorem exists_frame_eigen {ι₁ : Multiplicative (Fin 4 → ZMod 3) →* Om8 K
     · subst hmn
       exact huw m
     · exact polar_eq_zero_of_eigen (z := b m) (hu m) (m := 1)
-        (by rw [one_smul]; exact hwo n m hmn) (by rw [mul_one]; exact omega_ne_one hw)
+        (by rw [one_smul]; exact hwo n m hmn) (by rw [mul_one]; exact CFSG.omega_ne_one hw)
 
 end FrameEigen
 

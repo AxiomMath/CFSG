@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.TL4AECoverM
 public import CFSG.ClassicalInvolution.Q3.TL3T52A
 public import CFSG.ClassicalInvolution.Q3.TL3T51B
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8H
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -20,35 +24,16 @@ namespace AE8End
 
 variable {Ω : Set (Subgroup G)} {u : G}
 
-private theorem ae8b1_exists_avoid {n : ℕ} (s : Finset (Fin n)) (hs : s.card < n) :
-    ∃ j : Fin n, j ∉ s := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ s := fun j _ => h j
-  have := Finset.card_le_card hsub
-  simp only [Finset.card_univ, Fintype.card_fin] at this
-  omega
-
 private theorem ae8b1_cyc {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     (Equiv.swap i j * Equiv.swap j k) i = j ∧ (Equiv.swap i j * Equiv.swap j k) j = k := by
   constructor
   · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hij hik, Equiv.swap_apply_left]
   · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hik.symm hjk.symm]
 
-private theorem ae8b1_cyc_fix {n : ℕ} {i j k x : Fin n} (h1 : x ≠ i) (h2 : x ≠ j) (h3 : x ≠ k) :
-    (Equiv.swap i j * Equiv.swap j k) x = x := by
-  rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne h2 h3,
-    Equiv.swap_apply_of_ne_of_ne h1 h2]
-
 private theorem ae8b1_cyc_sign {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) :
     Equiv.Perm.sign (Equiv.swap i j * Equiv.swap j k) = 1 := by
   rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hij, Equiv.Perm.sign_swap hjk]
   norm_num
-
-theorem ae8b1_ofPerm_mem {n : ℕ} {c : Equiv.Perm (Fin n)} (hs : Equiv.Perm.sign c = 1) :
-    AE.Wr.ofPerm c ∈ AE.aeSub n := by
-  rw [AE.mem_aeSub]
-  exact ⟨by simp [AE.Wr.wsum, AE.Wr.ofPerm], hs⟩
 
 theorem ae8b1_core {n : ℕ} (hn : 5 ≤ n) (w : AE.Wr n)
     (hc : ∀ c : Equiv.Perm (Fin n), Equiv.Perm.sign c = 1 →
@@ -66,10 +51,10 @@ theorem ae8b1_core {n : ℕ} (hn : 5 ≤ n) (w : AE.Wr n)
   have hfix : ∀ i, w.perm i = i := by
     intro i
     by_contra hi
-    obtain ⟨j, hj⟩ := ae8b1_exists_avoid ({i, w.perm i} : Finset (Fin n))
+    obtain ⟨j, hj⟩ := exists_notMem_of_card_lt ({i, w.perm i} : Finset (Fin n))
       (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
-    obtain ⟨k, hk⟩ := ae8b1_exists_avoid ({i, w.perm i, j} : Finset (Fin n))
+    obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({i, w.perm i, j} : Finset (Fin n))
       (lt_of_le_of_lt Finset.card_le_three (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     obtain ⟨hj1, hj2⟩ := hj
@@ -95,7 +80,7 @@ theorem ae8b1_core {n : ℕ} (hn : 5 ≤ n) (w : AE.Wr n)
   have hvec : ∀ i j k : Fin n, i ≠ j → j ≠ k → i ≠ k →
       ∀ x, w.vec ((Equiv.swap i j * Equiv.swap j k).symm x) = w.vec x := by
     intro i j k hij hjk hik x
-    obtain ⟨l, hl⟩ := ae8b1_exists_avoid ({i, j, k} : Finset (Fin n))
+    obtain ⟨l, hl⟩ := exists_notMem_of_card_lt ({i, j, k} : Finset (Fin n))
       (lt_of_le_of_lt Finset.card_le_three (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
     obtain ⟨hl1, hl2, hl3⟩ := hl
@@ -112,7 +97,7 @@ theorem ae8b1_core {n : ℕ} (hn : 5 ≤ n) (w : AE.Wr n)
     intro a b
     by_cases hab : a = b
     · rw [hab]
-    obtain ⟨k, hk⟩ := ae8b1_exists_avoid ({a, b} : Finset (Fin n))
+    obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin n))
       (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
     obtain ⟨hak, hbk⟩ := hk
@@ -439,16 +424,12 @@ theorem aeIdent_deg_eq_six (H : End18.Hyp Ω) (hu : SectData Ω u) {m : ℕ} (hm
       (ae8b1_aeCoverHyp H hu I)
     exact (ae8b1_central_absurd H hu hm I hker).elim
 
-theorem aeCoverHyp_of_aeIdent (H : End18.Hyp Ω) (hu : SectData Ω u) {m : ℕ}
-    (I : AEIdent (Generic.centMembers Ω u) m) : TL4.AECoverHyp I :=
-  ae8b1_aeCoverHyp H hu I
-
 theorem exists_aeCover_six (H : End18.Hyp Ω) (hu : SectData Ω u) :
     ∃ I : AEIdent (Generic.centMembers Ω u) 6, TL4.AECoverHyp I := by
   obtain ⟨m, hm, ⟨I⟩⟩ := hu.exists_aeIdent H
   have h6 : m = 6 := aeIdent_deg_eq_six H hu hm I
   subst h6
-  exact ⟨I, aeCoverHyp_of_aeIdent H hu I⟩
+  exact ⟨I, ae8b1_aeCoverHyp H hu I⟩
 
 structure Chart (Ω : Set (Subgroup G)) (u : G) where
   mem : u ∈ pSpan (Generic.centMembers Ω u)
@@ -564,16 +545,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr Equiv
 
 @[expose] def ae8b2_ind (s : Finset (Fin 6)) : Fin 6 → ZMod 2 := fun x => if x ∈ s then 1 else 0
 
-theorem ae8b2_ofVec_mul (x y : Fin 6 → ZMod 2) : ofVec x * ofVec y = ofVec (x + y) := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rfl
-  · rfl
-
-theorem ae8b2_ofVec_inv (x : Fin 6 → ZMod 2) : (ofVec x)⁻¹ = ofVec x := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rfl
-  · rfl
-
 theorem ae8b2_conj_ofPerm (σ : Equiv.Perm (Fin 6)) (x : Fin 6 → ZMod 2) :
     ofPerm σ * ofVec x * (ofPerm σ)⁻¹ = ofVec (fun i => x (σ.symm i)) := by
   refine Wr.ext (funext fun i => ?_) ?_
@@ -614,7 +585,7 @@ theorem ae8b2_mkQ_comm_iff (a b : Wr 6) :
       _ = mkQ 6 b * mkQ 6 a := by rw [hc, one_mul]
 
 theorem ae8b2_zmod2_pair (p a b : ZMod 2) : p + a + p + b = a + b := by
-  have h := zmod_two_add_self p
+  have h := zmod2_add_self p
   calc p + a + p + b = (p + p) + a + b := by abel
     _ = a + b := by rw [h, zero_add]
 
@@ -632,7 +603,7 @@ theorem ae8b2_comm_vec_conj (v x : Fin 6 → ZMod 2) (σ : Equiv.Perm (Fin 6)) :
   rw [ae8b2_wr_eq, mul_inv_rev, ae8b2_ofVec_inv, ae8b2_ofVec_inv]
   have e : ofVec v * ofPerm σ * ofVec x * ((ofPerm σ)⁻¹ * ofVec v) * ofVec x =
       ofVec v * (ofPerm σ * ofVec x * (ofPerm σ)⁻¹) * ofVec v * ofVec x := by group
-  rw [e, ae8b2_conj_ofPerm, ae8b2_ofVec_mul, ae8b2_ofVec_mul, ae8b2_ofVec_mul]
+  rw [e, ae8b2_conj_ofPerm, Sp62Rec.I1.ofVec_mul_ofVec, Sp62Rec.I1.ofVec_mul_ofVec, Sp62Rec.I1.ofVec_mul_ofVec]
   congr 1
   funext i
   exact ae8b2_zmod2_pair _ _ _
@@ -660,10 +631,6 @@ theorem ae8b2_comm_vec_iff (w : Wr 6) (x : Fin 6 → ZMod 2) :
     · right
       funext i
       exact (k1 _ _).mpr (congrFun h i)
-
-theorem ae8b2_ite_zmod_iff (p q : Prop) [Decidable p] [Decidable q] :
-    (if p then (1 : ZMod 2) else 0) = (if q then 1 else 0) ↔ (p ↔ q) := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
 
 theorem ae8b2_ite_zmod_add_one (p q : Prop) [Decidable p] [Decidable q] :
     (if p then (1 : ZMod 2) else 0) = (if q then 1 else 0) + 1 ↔ (p ↔ ¬ q) := by
@@ -694,7 +661,7 @@ theorem ae8b2_perm_one_of_pairs (σ : Equiv.Perm (Fin 6))
     rcases h i hi with h1 | h1
     · have hj := congrFun h1 j
       simp only [ae8b2_ind] at hj
-      exact (ae8b2_ite_zmod_iff _ _).mp hj
+      exact (ite_eq_ite_iff _ _).mp hj
     · exfalso
       have hj : ∀ j, (if σ.symm j ∈ ({0, i} : Finset (Fin 6)) then (1:ℕ) else 0) +
           (if j ∈ ({0, i} : Finset (Fin 6)) then 1 else 0) = 1 := by
@@ -722,7 +689,7 @@ theorem ae8b2_comm_ofPerm_ofVec (x : Fin 6 → ZMod 2) (σ : Equiv.Perm (Fin 6))
   rw [ae8b2_ofVec_inv]
   have e : ofVec x * ofPerm σ * ofVec x * (ofPerm σ)⁻¹ =
       ofVec x * (ofPerm σ * ofVec x * (ofPerm σ)⁻¹) := by group
-  rw [e, ae8b2_conj_ofPerm, ae8b2_ofVec_mul]
+  rw [e, ae8b2_conj_ofPerm, Sp62Rec.I1.ofVec_mul_ofVec]
 
 theorem ae8b2_wsum_ofVec (x : Fin 6 → ZMod 2) : ofVec x ∈ aeSub 6 ↔ ∑ j, x j = 0 := by
   rw [mem_aeSub]
@@ -763,7 +730,7 @@ theorem ae8b2_three_cycle_const (v : Fin 6 → ZMod 2) (τ : Equiv.Perm (Fin 6))
   · exfalso
     have hj := congrFun h j0
     simp only [Pi.add_apply, Pi.one_apply, hj0] at hj
-    rw [zmod_two_add_self] at hj
+    rw [zmod2_add_self] at hj
     exact absurd hj (by decide)
 
 theorem ae8b2_cent_trivial (z : AEQ 6)
@@ -875,8 +842,6 @@ theorem ae8b2_pair_mem (i : Fin 6) (hi : i ≠ 0) :
     convert h using 2
     decide
 
-theorem ae8b2_zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem ae8b2_vec_mem_CA (v : Fin 6 → ZMod 2) (hv : ∑ j, v j = 0) :
     ofVec v ∈ (commutator (↥(aeSub 6))).map (aeSub 6).subtype := by
   have hv' : v 0 + v 1 + v 2 + v 3 + v 4 + v 5 = 0 := by simpa [Fin.sum_univ_six] using hv
@@ -885,11 +850,11 @@ theorem ae8b2_vec_mem_CA (v : Fin 6 → ZMod 2) (hv : ∑ j, v j = 0) :
     fin_cases j <;> simp [Fin.sum_univ_five, ae8b2_ind]; revert hv'; generalize v 0 = a;
       generalize v 1 = b; generalize v 2 = c; generalize v 3 = d;
       generalize v 4 = e; generalize v 5 = f; revert a b c d e f; decide
-  have hc := ae8b2_zmod2_cases
+  have hc := zmod2_cases
   rw [hdec]
   refine Finset.sum_induction _ (fun w => ofVec w ∈ (commutator (↥(aeSub 6))).map (aeSub 6).subtype)
     (fun a b ha hb => ?_) ?_ (fun i _ => ?_)
-  · rw [← ae8b2_ofVec_mul]
+  · rw [← Sp62Rec.I1.ofVec_mul_ofVec]
     exact Subgroup.mul_mem _ ha hb
   · exact Subgroup.one_mem _
   · rcases hc (v i.succ) with h0 | h0
@@ -958,11 +923,11 @@ theorem ae8b2_vec_mem_of_pairs (H : Subgroup (Wr 6))
     fin_cases j <;> simp [Fin.sum_univ_five, ae8b2_ind]; revert hv'; generalize v 0 = a;
       generalize v 1 = b; generalize v 2 = c; generalize v 3 = d;
       generalize v 4 = e; generalize v 5 = f; revert a b c d e f; decide
-  have hc := ae8b2_zmod2_cases
+  have hc := zmod2_cases
   rw [hdec]
   refine Finset.sum_induction _ (fun w => ofVec w ∈ H)
     (fun a b ha hb => ?_) ?_ (fun i _ => ?_)
-  · rw [← ae8b2_ofVec_mul]
+  · rw [← Sp62Rec.I1.ofVec_mul_ofVec]
     exact Subgroup.mul_mem _ ha hb
   · exact Subgroup.one_mem _
   · rcases hc (v i.succ) with h0 | h0
@@ -1023,7 +988,7 @@ theorem ae8b2_normalize (v : Fin 6 → ZMod 2) :
     · have hc : ∀ c : ZMod 2, c ≠ 0 → c + 1 = 0 := by decide
       exact hc _ h0
     · have key : ofVec (v + fun _ => 1) = ofVec v * allOnes 6 := by
-        rw [← ae8b2_ofVec_mul]
+        rw [← Sp62Rec.I1.ofVec_mul_ofVec]
         rfl
       have hpi : mkQ 6 (allOnes 6) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr ((mem_piSub).mpr (Or.inr rfl))
@@ -1079,27 +1044,6 @@ theorem ae8b2_zOf_eq {α : Finset (Fin 6)} (hα : α.card = 4) :
   · rw [ite_eq_left h, ite_eq_left (hx.mpr h)]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hx.mp h'))]
 
-omit [Finite G] in
-theorem ae8b2_zGroup_normal (hΩ : ConjInvariant Ω) : (zGroup Ω).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : n ∈ Subgroup.closure {u : G | ∃ L ∈ Ω, IsUniqueInvolution L u} := hn
-  clear hn
-  induction hn' using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨L, hL, hu⟩ := hx
-    exact Subgroup.subset_closure ⟨conjSub g L, hΩ g L hL, hu.conj g⟩
-  | one =>
-    rw [mul_one, mul_inv_cancel]
-    exact (zGroup Ω).one_mem
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact (zGroup Ω).mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact (zGroup Ω).inv_mem hx
-
 def ae8b2_cz (i : Fin 6) : Fin 6 := if i = 1 then 2 else 1
 
 theorem ae8b2_cz_spec : ∀ i : Fin 6, i ≠ 0 →
@@ -1119,7 +1063,7 @@ theorem ae8b2_pair (c : Chart Ω u) (H : End18.Hyp Ω) {i : Fin 6} (hi : i ≠ 0
   refine ⟨y₁ * y₂, Subgroup.mul_mem _ hy₁D hy₂D, ?_⟩
   rw [map_mul]
   show (c.ψ y₁ : AE.Wr 6) * (c.ψ y₂ : AE.Wr 6) = _
-  rw [hy₁, hy₂, ae8b2_zOf_eq, ae8b2_zOf_eq, ae8b2_ofVec_mul, h3]
+  rw [hy₁, hy₂, ae8b2_zOf_eq, ae8b2_zOf_eq, Sp62Rec.I1.ofVec_mul_ofVec, h3]
 
 omit [Finite G] in
 theorem ae8b2_even (c : Chart Ω u) (H : End18.Hyp Ω) (v : Fin 6 → ZMod 2) (hv : ∑ j, v j = 0) :
@@ -1143,7 +1087,7 @@ theorem ae8b2_even (c : Chart Ω u) (H : End18.Hyp Ω) (v : Fin 6 → ZMod 2) (h
 theorem ae8b2_perm_of_mem (c : Chart Ω u) (H : End18.Hyp Ω)
     (y : ↥(pSpan (Generic.centMembers Ω u))) (hy : (y : G) ∈ zGroup Ω) :
     (c.ψ y : AE.Wr 6).perm = 1 := by
-  have hD : (zGroup Ω).Normal := ae8b2_zGroup_normal H.endHyp.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of H.endHyp.thmD.hyp.conjInvariant
   let N : Subgroup ↥(AE.aeSub 6) :=
     ((zGroup Ω).subgroupOf (pSpan (Generic.centMembers Ω u))).map c.ψ.toMonoidHom
   have : N.Normal :=
@@ -1199,7 +1143,7 @@ theorem ae8b2_u_mem (c : Chart Ω u) (H : End18.Hyp Ω) : u ∈ zGroup Ω := by
   have hval : (c.ψ (y₁ * y₂ * y₃) : AE.Wr 6) = AE.Wr.allOnes 6 := by
     rw [map_mul, map_mul]
     show (c.ψ y₁ : AE.Wr 6) * (c.ψ y₂ : AE.Wr 6) * (c.ψ y₃ : AE.Wr 6) = _
-    rw [e₁, e₂, e₃, ae8b2_zOf_eq, ae8b2_zOf_eq, ae8b2_zOf_eq, ae8b2_ofVec_mul, ae8b2_ofVec_mul]
+    rw [e₁, e₂, e₃, ae8b2_zOf_eq, ae8b2_zOf_eq, ae8b2_zOf_eq, Sp62Rec.I1.ofVec_mul_ofVec, Sp62Rec.I1.ofVec_mul_ofVec]
     rw [show ae8b2_ind {0, 1, 2, 3} + ae8b2_ind {0, 1, 2, 4} + ae8b2_ind {0, 1, 2, 5} =
       fun _ => 1 from by decide]
     rfl
@@ -1475,14 +1419,6 @@ include c in
 omit [Finite G] in
 theorem perfect : commutator ↥(pSpan (Generic.centMembers Ω u)) = ⊤ := by
   exact ae8b2_comm_top c
-
-theorem exists_vecAct (H : End18.Hyp Ω) :
-    ∃ θ : ↥(zGroup Ω) →* AE.AEQ 6,
-      (∀ d, ∃ v : Fin 6 → ZMod 2, θ d = AE.mkQ 6 (AE.Wr.ofVec v)) ∧
-      ∀ (d : ↥(zGroup Ω)) (y y' : ↥(pSpan (Generic.centMembers Ω u))),
-        (y' : G) = d * y * d⁻¹ →
-          AE.mkQ 6 (c.ψ y' : AE.Wr 6) = θ d * AE.mkQ 6 (c.ψ y : AE.Wr 6) * (θ d)⁻¹ := by
-  exact ae8b2_exists_theta c H
 
 theorem ae8b2_ker_sub (c : Chart Ω u) (H : End18.Hyp Ω)
     (hC : ∀ d ∈ zGroup Ω,

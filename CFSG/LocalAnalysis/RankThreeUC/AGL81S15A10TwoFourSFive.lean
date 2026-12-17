@@ -17,6 +17,7 @@ public import CFSG.Quasithin.H13.J4Classes
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Sporadic.Schreier.J4SFrattini
 public import CFSG.Sporadic.Schreier.J4SOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -177,10 +178,6 @@ theorem fiber_inr_eq_of_inl_eq' {σ : Perm Pt} (hσ : σ ∈ Fiber) {i : Fin 5}
   right_inv := by
     rintro (i | i) <;> by_cases h : v i = 0 <;> simp [h]
 
-theorem zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem bitPerm_mem_fiber (v : Fin 5 → ZMod 2) : bitPerm v ∈ Fiber := by
   rintro (i | i) <;> by_cases h : v i = 0 <;> simp [bitPerm, h]
 
@@ -193,11 +190,11 @@ theorem bitPerm_mem_fiber (v : Fin 5 → ZMod 2) : bitPerm v ∈ Fiber := by
     intro v w
     ext p
     rcases p with i | i
-    · rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd v) i) with hv | hv <;>
-      rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd w) i) with hw | hw <;>
+    · rcases zmod2_cases ((Multiplicative.toAdd v) i) with hv | hv <;>
+      rcases zmod2_cases ((Multiplicative.toAdd w) i) with hw | hw <;>
       simp [bitPerm, Pi.add_apply, hv, hw]
-    · rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd v) i) with hv | hv <;>
-      rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd w) i) with hw | hw <;>
+    · rcases zmod2_cases ((Multiplicative.toAdd v) i) with hv | hv <;>
+      rcases zmod2_cases ((Multiplicative.toAdd w) i) with hw | hw <;>
       simp [bitPerm, Pi.add_apply, hv, hw]
 
 theorem bitPermHom_injective : Function.Injective bitPermHom := by
@@ -217,11 +214,11 @@ theorem bitPermHom_injective : Function.Injective bitPermHom := by
         congrArg (fun f : Perm Pt => f (Sum.inl i)) h
       simp [bitPermHom, bitPerm, hv, hw] at hpoint
     · have hv1 : (Multiplicative.toAdd v) i = 1 := by
-        rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd v) i) with h0 | h1
+        rcases zmod2_cases ((Multiplicative.toAdd v) i) with h0 | h1
         · exact absurd h0 hv
         · exact h1
       have hw1 : (Multiplicative.toAdd w) i = 1 := by
-        rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd w) i) with h0 | h1
+        rcases zmod2_cases ((Multiplicative.toAdd w) i) with h0 | h1
         · exact absurd h0 hw
         · exact h1
       rw [hv1, hw1]
@@ -253,7 +250,7 @@ theorem bits_bitPerm (v : Multiplicative (Fin 5 → ZMod 2)) :
   by_cases hv : (Multiplicative.toAdd v) i = 0
   · simp [bits, bitPermHom, bitPerm, hv]
   · have hv1 : (Multiplicative.toAdd v) i = 1 := by
-      rcases zmod_two_eq_zero_or_one ((Multiplicative.toAdd v) i) with h0 | h1
+      rcases zmod2_cases ((Multiplicative.toAdd v) i) with h0 | h1
       · exact absurd h0 hv
       · exact h1
     simp [bits, bitPermHom, bitPerm, hv1]
@@ -289,7 +286,7 @@ instance instElemAbelianBits : CFSG.IsElementaryAbelian 2 (Multiplicative (Fin 5
     have h : x * x = 1 := by
       apply Multiplicative.toAdd.injective
       funext i
-      rcases zmod_two_eq_zero_or_one (Multiplicative.toAdd x i) with h0 | h1
+      rcases zmod2_cases (Multiplicative.toAdd x i) with h0 | h1
       · simp [h0]
       · simp [h1]
     simpa [pow_two] using h
@@ -389,65 +386,12 @@ theorem card_K : Nat.card K = 16 := by
     _ = Nat.card Fe := hcardmap
     _ = 16 := hFe
 
-theorem normal_two_eq_bot (N : Subgroup (Perm (Fin 5))) (hN : N.Normal) (h2 : IsPGroup 2 N) :
-    N = ⊥ := by
-  let A : Subgroup (Perm (Fin 5)) := alternatingGroup (Fin 5)
-  have : IsSimpleGroup A := alternatingGroup.isSimpleGroup (by simp)
-  have : (N.subgroupOf A).Normal := hN.subgroupOf A
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf A) with hbot | htop
-  · have hinf : N ⊓ A = ⊥ := by
-      have h := Subgroup.subgroupOf_map_subtype N A
-      rw [hbot, Subgroup.map_bot] at h
-      exact h.symm
-    have hcommN : ⁅N, (⊤ : Subgroup (Perm (Fin 5)))⁆ ≤ N :=
-      Subgroup.commutator_le_left (H₁ := N) (H₂ := (⊤ : Subgroup (Perm (Fin 5))))
-    have hcommA : ⁅N, (⊤ : Subgroup (Perm (Fin 5)))⁆ ≤ A := by
-      calc
-        ⁅N, (⊤ : Subgroup (Perm (Fin 5)))⁆ ≤ ⁅(⊤ : Subgroup (Perm (Fin 5))), ⊤⁆ :=
-          Subgroup.commutator_mono le_top le_rfl
-        _ = A := alternatingGroup.commutator_perm_eq (by simp)
-    have hcommBot : ⁅N, (⊤ : Subgroup (Perm (Fin 5)))⁆ = ⊥ := by
-      apply le_bot_iff.mp
-      rw [← hinf]
-      exact le_inf hcommN hcommA
-    have hcen : N ≤ Subgroup.center (Perm (Fin 5)) :=
-      Subgroup.commutator_top_right_eq_bot_iff_le_center.mp hcommBot
-    rw [CFSG.center_perm_eq_bot_of_three_le_card (α := Fin 5) (by simp)] at hcen
-    exact le_bot_iff.mp hcen
-  · have hAle : A ≤ N := by
-      intro a ha
-      have : (⟨a, ha⟩ : A) ∈ N.subgroupOf A := by
-        rw [htop]
-        exact Subgroup.mem_top _
-      exact Subgroup.mem_subgroupOf.mp this
-    have hA2 : IsPGroup 2 A := h2.to_le hAle
-    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := A)).mp hA2
-    have hcard : Nat.card A = 60 := by
-      rw [nat_card_alternatingGroup]
-      norm_num
-    rw [hcard] at hn
-    have hn6 : n ≤ 6 := by
-      by_contra h
-      have h7 : 7 ≤ n := by omega
-      have hpow : 2 ^ 7 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h7
-      norm_num at hpow
-      omega
-    interval_cases n <;> norm_num at hn
-
-theorem pCore_perm_five_eq_bot : CFSG.pCore 2 (Perm (Fin 5)) = ⊥ := by
-  rw [CFSG.pCore]
-  apply le_bot_iff.mp
-  apply sSup_le
-  intro N hN
-  exact (normal_two_eq_bot N hN.1 hN.2).le
-
 theorem pCore_eq_K : CFSG.pCore 2 ↥Base = K := by
   apply le_antisymm
   ·
     have hmapbot : (CFSG.pCore 2 ↥Base).map blockHomBase = ⊥ := by
       apply le_bot_iff.mp
-      rw [← pCore_perm_five_eq_bot]
+      rw [← CFSG.Monster.B.TwoA.pCore_perm_five]
       apply le_sSup
       refine ⟨(CFSG.pCore_normal).map blockHomBase blockHomBase_surjective, ?_⟩
       exact (CFSG.pCore_isPGroup).map blockHomBase

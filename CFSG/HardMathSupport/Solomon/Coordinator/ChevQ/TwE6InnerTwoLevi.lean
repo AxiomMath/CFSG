@@ -53,12 +53,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -107,26 +104,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -141,6 +126,20 @@ public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
 import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalPairing
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public noncomputable section
 
@@ -222,24 +221,6 @@ end Unitary
 
 section Cover
 
-private theorem twJ27_hyperGen_map_subtype {p : ℕ} {Y : Type*} [Group Y] {K : Subgroup Y}
-    {E : Subgroup K} (h : HyperGen p (⊤ : Subgroup K) E) : HyperGen p K (E.map K.subtype) := by
-  intro y hy
-  have hmem := h (Subgroup.mem_top (⟨y, hy⟩ : K))
-  have hle : (Subgroup.closure {k : K | k ∈ (⊤ : Subgroup K) ∧ ∃ F : Subgroup K, F ≤ E ∧
-      F.relIndex E = p ∧ ∀ f ∈ F, f * k = k * f}).map K.subtype ≤
-      Subgroup.closure {k : Y | k ∈ K ∧ ∃ F : Subgroup Y, F ≤ E.map K.subtype ∧
-        F.relIndex (E.map K.subtype) = p ∧ ∀ f ∈ F, f * k = k * f} := by
-    rw [MonoidHom.map_closure]
-    refine Subgroup.closure_mono ?_
-    rintro _ ⟨k, ⟨-, F, hFE, hFi, hF⟩, rfl⟩
-    refine ⟨k.2, F.map K.subtype, Subgroup.map_mono hFE, ?_, ?_⟩
-    · rw [Subgroup.relIndex_map_map_of_injective _ _ K.subtype_injective]
-      exact hFi
-    · rintro _ ⟨f, hf, rfl⟩
-      exact congrArg Subtype.val (hF f hf)
-  exact hle ⟨⟨y, hy⟩, hmem, rfl⟩
-
 private theorem twJ27_hyperGen_of_cover {G : Type*} [Group G] {J : Subgroup G}
     {Q : TauCeti.PrimePower} (hJ : IsPSU6Cover J Q) (hQ3 : Q.p ≠ 3) (hQ2 : Q.card ≠ 2)
     {E : Subgroup G} (hEJ : E ≤ J) (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ 3) :
@@ -296,7 +277,7 @@ private theorem twJ27_hyperGen_of_cover {G : Type*} [Group G] {J : Subgroup G}
       rw [← map_pow, hexp x hx, map_one]
   have hJgen := hyperGen_of_map_of_coprime ρ hρs hker.le hcop hexp
     (twJ27_hyperGen_psu6 hQ3 hQ2 hE₀ hE₀c)
-  have h := twJ27_hyperGen_map_subtype hJgen
+  have h := AGLEmbedding.hyperGen_map_subtype hJgen
   rwa [hE', Subgroup.subgroupOf_map_subtype, inf_of_le_left hEJ] at h
 
 end Cover

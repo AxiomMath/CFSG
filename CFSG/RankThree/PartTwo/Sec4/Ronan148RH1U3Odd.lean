@@ -2,6 +2,18 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1U4
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsU3Odd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -77,7 +89,7 @@ theorem row427_of_noCfg_on'
   ·
     have hdK' : d ∈ K' := hK' ▸ hdK
     have hdL : d ∈ L := hK'L hdK'
-    rcases hZS L (sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩ with hZ | hodd
+    rcases hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩ with hZ | hodd
     · have hinf : K'.subgroupOf L ⊓ Subgroup.center L = ⊥ := by rw [hZ, inf_bot_eq]
       have eB := equivBar hK'L hinf
       set y : L ⧸ Subgroup.center L := ((⟨d, hdL⟩ : L) : L ⧸ Subgroup.center L) with hy
@@ -90,7 +102,7 @@ theorem row427_of_noCfg_on'
         rw [hy, ← QuotientGroup.mk_pow]
         have : (⟨d, hdL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hd3)
         rw [this, QuotientGroup.mk_one]
-      rw [hσ, autFix_conj] at hle hsn
+      rw [hσ, RonanK429H.autFix_conj] at hle hsn
       refine hc (L ⧸ Subgroup.center L) ⟨e⟩ y hy1 hy3 _ hle
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hK'q) hsn ⟨⟨d, hdL⟩, hdK', rfl⟩ ?_
       exact Ronan148S.isExtOf_congr (quotPCoreTwoCongr (eK.trans eB)) hext
@@ -113,7 +125,7 @@ theorem row427_of_noCfg_on'
       obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
       have hcardQ : Nat.card (K ⧸ CFSG.pCore 2 K) = 460815505920 * 3 := by
         rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr eQ.toEquiv,
-          CFSG.Sporadic.ON.card_ON, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
+          CFSG.Sporadic.ON.card_ON_eq, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
           Fintype.card_multiplicative, ZMod.card]
       have h2 : 2 ∣ Nat.card K := by
         have := Subgroup.card_quotient_dvd_card (CFSG.pCore 2 K)
@@ -134,13 +146,6 @@ open CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary
 open Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [Finite F] in
-theorem three_ne_zero_char_two : (3 : F) ≠ 0 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  intro h0
-  have h1 : (1 : F) = 0 := by linear_combination h0 - h2
-  exact one_ne_zero h1
 
 omit [Finite F] in
 theorem exists_form_of_involution {n : ℕ} (hPi : PiField false 2 n F) {B : GL (Fin 3) F} {c : F}
@@ -242,7 +247,7 @@ theorem odd_card_suCentralizer {n : ℕ} (hPi : PiField false 2 n F) {B : GL (Fi
     rw [Matrix.det_mul, Matrix.det_mul, hdetS, one_mul] at h1
     exact mul_left_cancel₀ hgdet (h1.symm.trans (mul_one _).symm)
   rcases hform with hA | hB' | hC
-  · exact hN0 (u3OddEps_eq_zero_of_regular (u3OddEps_distinct_tau hτ3 hτ1) hgU hA (hNX _) hN2)
+  · exact hN0 (u3OddEps_eq_zero_of_regular (tau_entries_ne hτ3 hτ1) hgU hA (hNX _) hN2)
   · have := key _ hB'
     rw [Matrix.det_diagonal, Fin.prod_univ_three] at this
     change τ * 1 * 1 = 1 at this
@@ -252,7 +257,7 @@ theorem odd_card_suCentralizer {n : ℕ} (hPi : PiField false 2 n F) {B : GL (Fi
     rw [Matrix.det_diagonal, Fin.prod_univ_three] at this
     change τ ^ 2 * 1 * 1 = 1 at this
     rw [mul_one, mul_one] at this
-    exact (u3OddEps_tau_facts hτ3 hτ1).2.1 this
+    exact (tau_facts hτ3 hτ1).2.1 this
 
 theorem exists_diag_of_rank_one {n : ℕ} {h : UnitaryFieldData 2 n F} (hPi : PiField false 2 n F)
     (hq : ModThree false (2 ^ n)) {B : unitaryIsom3 h} {c t : F} (hc0 : c ≠ 0) (ht1 : t ≠ 1)
@@ -308,7 +313,7 @@ theorem exists_diag_of_even {n : ℕ} (hodd : Odd n) {h : UnitaryFieldData 2 n F
       rw [← pow_mul, mul_comm]⟩
   have hq : ModThree false (2 ^ n) := by
     change 2 ^ n % 3 = 2
-    exact two_pow_mod_three_of_odd hodd
+    exact two_pow_mod_three_odd hodd
   obtain ⟨c, hcB⟩ := exists_scalar_of_psuConj_pow_three B hB3
   have hBm3 : ((B : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ^ 3 =
       (c : F) • (1 : Matrix (Fin 3) (Fin 3) F) := pow_three_matrix_eq_scalar hcB
@@ -330,11 +335,11 @@ theorem exists_diag_of_even {n : ℕ} (hodd : Odd n) {h : UnitaryFieldData 2 n F
   obtain ⟨T, hT2, hT1, hTB⟩ := exists_involution_of_even h2
   obtain ⟨τ, μ, g, j, hτ3, hτ1, -, hμ0, hgU, hform, hN0, hN2, hNX⟩ :=
     exists_form_of_involution hPi hBm3 hBs hT2 hT1 hTB
-  obtain ⟨hτ0, hτ2, -⟩ := u3OddEps_tau_facts hτ3 hτ1
+  obtain ⟨hτ0, hτ2, -⟩ := tau_facts hτ3 hτ1
   have he : (τ ^ (j : ℕ) * μ⁻¹) ≠ 0 := mul_ne_zero (pow_ne_zero _ hτ0) (inv_ne_zero hμ0)
   have hτ3' : (τ ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hτ3, one_pow]
   rcases hform with hA | hB' | hC
-  · exact (hN0 (u3OddEps_eq_zero_of_regular (u3OddEps_distinct_tau hτ3 hτ1) hgU hA (hNX _)
+  · exact (hN0 (u3OddEps_eq_zero_of_regular (tau_entries_ne hτ3 hτ1) hgU hA (hNX _)
       hN2)).elim
   · obtain ⟨W, hW, hlm⟩ := exists_diag_of_rank_one hPi hq (inv_ne_zero he) hτ1 hτ3 hgU
       (u3OddEps_mul_eq_diagonal_of_smul he hB')
@@ -390,7 +395,7 @@ theorem simple_of_psuConj (hodd : Odd n) (hn3 : 3 ≤ n) [Finite (unitaryPSU h 3
     IsSimpleGroup K ∧ Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have : Group.IsPerfect K := hKq.1
   have h2K : 2 ∣ Nat.card K :=
-    even_iff_two_dvd.mp (CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hKq)
+    even_iff_two_dvd.mp (GH74.GLS.Prop27.even_card_of_quasisimple hKq)
   have h2 : 2 ∣ Nat.card (suCentralizer (2 ^ n) (B : GL (Fin 3) F)) := by
     have hK₁ := commutator_le_suCentralizer B (K.comap (unitaryProj h 3))
       (forall_comm_scalar_of_le_autFix B K hKC)
@@ -434,7 +439,7 @@ theorem simple_of_psuConj (hodd : Odd n) (hn3 : 3 ≤ n) [Finite (unitaryPSU h 3
   obtain ⟨hNs, -, hNcard⟩ := sl2_char_two_data (by rw [hF₀]; exact hq) ι'.symm
   have hK₀N : K₀ ≤ N := KFacts.le_inSubgroup_perfectResidual hK₀q.1 hK₀C
   have hK₀eq : K₀ = N := eq_of_subnormal_of_le_simple hK₀N hNC hK₀s hNs
-    (ne_bot_of_isQuasisimple hK₀q)
+    (Quasithin.S152V.ne_bot_of_quasisimple hK₀q)
   let eKN : K ≃* N := eK.trans (MulEquiv.subgroupCongr hK₀eq)
   have := hNs
   exact ⟨eKN.isSimpleGroup, by rw [Nat.card_congr eKN.toEquiv, hNcard, hF₀]⟩
@@ -445,7 +450,7 @@ theorem good427_psuConj (hodd : Odd n) (hn3 : 3 ≤ n) [Finite (unitaryPSU h 3)]
   intro K hKC hKq hKs hA5
   obtain ⟨hs, hcard⟩ := simple_of_psuConj hodd hn3 hB3 hB1 hKC hKq hKs
   have := hs
-  exact not_isA5Type_of_simple (exists_ne_comm_of_isQuasisimple hKq)
+  exact not_isA5Type_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq)
     (by rw [hcard]; exact sl2_card_ne_sixty hn3) hA5
 
 theorem onFree_inner (hodd : Odd n) (hn3 : 3 ≤ n) [Finite (unitaryPSU h 3)]
@@ -463,10 +468,10 @@ theorem onFree_inner (hodd : Odd n) (hn3 : 3 ≤ n) [Finite (unitaryPSU h 3)]
     rw [← hconj]
     intro h1
     apply hy1
-    exact RonanKChevTwo.conj_injective_of_center_eq_bot hZ (h1.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
   have hC : Subgroup.centralizer ({(unitaryProj h 3 g : unitaryPSU h 3)} : Set (unitaryPSU h 3)) =
       Sec4.autFix (psuConj h B) := by
-    rw [← hconj, autFix_conj]
+    rw [← hconj, RonanK429H.autFix_conj]
     rfl
   refine (good427_onFree_of_simple_qs hy1
     (fun c hc => Subgroup.mem_centralizer_singleton_iff.mp hc) fun K hKC hKq hKs => ?_).2
@@ -480,7 +485,7 @@ theorem good427_field (_hodd : Odd n) [Finite (unitaryPSU h 3)] (hn3 : 3 ≤ n)
     Good427 (Sec4.autFix α) := by
   intro K hKC hKq hKs hA5
   have : Group.IsPerfect K := hKq.1
-  have hnt : K ≠ ⊥ := ne_bot_of_isQuasisimple hKq
+  have hnt : K ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hKq
   have hq2 : 2 < 2 ^ n := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -521,7 +526,7 @@ theorem good427_field (_hodd : Odd n) [Finite (unitaryPSU h 3)] (hn3 : 3 ≤ n)
   have h64 : 2 ^ (3 * m) ∣ Nat.card K := by
     rw [Nat.card_congr eK'.toEquiv]
     exact two_pow_dvd_of_mul_gcd (KFacts.KS14.card_projSU_three_mul_gcd 2 m hm)
-  refine not_isA5Type_of_simple (exists_ne_comm_of_isQuasisimple hKq) (fun h60 => ?_) hA5
+  refine not_isA5Type_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq) (fun h60 => ?_) hA5
   rw [h60] at h64
   have : 2 ^ 6 ∣ 60 := (pow_dvd_pow 2 (by omega)).trans h64
   norm_num at this
@@ -568,7 +573,7 @@ theorem center_or_odd_su3
     (StatedSU 3 (2 ^ m) K) with hD
   have hDcard : Nat.card D = 3 := by
     rw [hD, (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by norm_num)).2.2]
-    exact Nat.gcd_eq_left (Res417Six.three_dvd_two_pow_add_one hodd)
+    exact Nat.gcd_eq_left (three_dvd_two_pow_add_one hodd)
   have hkerbot : φ.ker = ⊥ := by
     have hd : Nat.card φ.ker ∣ Nat.card D := Subgroup.card_dvd_of_le hker
     rw [hDcard] at hd
@@ -606,10 +611,10 @@ theorem center_or_odd_su3
     rw [← hDmap]
     exact ⟨B, hBD, by rw [hBdef]; exact eφ.apply_symm_apply x⟩
   have hodd2 := odd_card_suCentralizer hPi (B := (B : GL (Fin 3) K))
-    (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU B.2) hB3 hBs
+    (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated B.2) hB3 hBs
   have hcent : (Subgroup.centralizer ({B} : Set (StatedSU 3 (2 ^ m) K))).map eφ.toMonoidHom =
       Subgroup.centralizer ({x} : Set L) := by
-    rw [centralizer_map_mulEquiv, hBdef, MulEquiv.apply_symm_apply]
+    rw [lmap_centralizer, hBdef, MulEquiv.apply_symm_apply]
   have heq : Subgroup.centralizer ({B} : Set (StatedSU 3 (2 ^ m) K)) =
       suCentralizer (2 ^ m) (B : GL (Fin 3) K) := by
     ext y
@@ -651,7 +656,7 @@ theorem rowOf427_su3_odd
   let τ : S ≃* unitaryPSU h 3 := eSX.trans φ₀.symm
   have : Finite (unitaryPSU h 3) := Finite.of_equiv _ τ.toEquiv
   have hZ : Subgroup.center (unitaryPSU h 3) = ⊥ := by
-    have hZS : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+    have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
     rw [eq_bot_iff]
     intro z hz
     rw [Subgroup.mem_bot]

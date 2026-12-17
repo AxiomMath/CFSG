@@ -26,7 +26,7 @@ theorem ObstructionSetting.le_of_two_le_pRank_inf_Op_p'p (hS : ObstructionSettin
       rw [card_map_of_injective H.subtype_injective]
       exact (Nat.Prime.coprime_iff_not_dvd hprime).1 CFSG.pPrimeCore_coprime_card
     exact hS.le_of_elemAbelian_normalizes hp hM hAP hA hAc hcop
-      ((hAP.trans hPH).trans (CFSG.ABGTheoremB.le_normalizer_map_subtype H _))
+      ((hAP.trans hPH).trans (le_normalizer_map_subtype' H _))
   exact le_of_normalizer_inf_Op_p'p_le hPH hKM
     (hext.normalizer_le_of_normal hPD (map_inf_Op_p'p_le hPH) (le_normalizer_inf_Op_p'p hPH) hR2)
 

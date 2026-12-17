@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspPSLDec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -22,9 +26,6 @@ theorem psl_polar_eq_zero_of_sing {W : Submodule (ZMod 2) S.Qt} (hW : ∀ w ∈ 
 theorem psl_polar_apply_apply (x : S.O) (v w : S.Qt) :
     polar S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w) = polar S.q v w :=
   TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup x.2 v w
-
-theorem psl_q_apply (x : S.O) (v : S.Qt) : S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
-  TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup x.2 v
 
 theorem psl_apply_inv_apply (x : S.O) (v : S.Qt) :
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
@@ -51,7 +52,7 @@ theorem psl_exists_apply_eq_of_lift {g : G} {W : Submodule (ZMod 2) S.Qt}
       have : w = v + v := by
         calc w = (w - v) + v := (sub_add_cancel w v).symm
           _ = v + v := by rw [← h]
-      rw [this, self_add_self]
+      rw [this, f2_add_self]
   obtain ⟨ψ, hψ, hψv⟩ := exists_functional hv'
   obtain ⟨x, hx, hxw⟩ := hlift ψ (w - v) (W.sub_mem hw hv) (hψ _ (mem_span_singleton_self _))
   refine ⟨x, hx, ?_⟩
@@ -65,7 +66,7 @@ theorem psl_sing_of_lift {g : G} {W : Submodule (ZMod 2) S.Qt}
   by_cases hw0 : w = 0
   · rw [hw0, map_zero]
   obtain ⟨x, -, hx⟩ := psl_exists_apply_eq_of_lift hlift hc hw hc0 hw0
-  rw [← hx, psl_q_apply, hqc]
+  rw [← hx, GF2Type.Smith1979.W4O83.q_apply_O, hqc]
 
 theorem psl_finrank_eq_width_of_compl {W W' : Submodule (ZMod 2) S.Qt} (hinf : W ⊓ W' = ⊥)
     (hsup : W ⊔ W' = ⊤) (hdim : finrank (ZMod 2) W = finrank (ZMod 2) W') :
@@ -200,18 +201,18 @@ theorem ext {x y : S.O} (hx : x ∈ S.Xbar12 g) (hy : y ∈ S.Xbar12 g)
   rw [← mul_inv_cancel_left x y, h1, mul_one]
 
 theorem polar_c_c' : polar S.q P.c P.c' = 0 := by
-  rcases zmod2_cases (polar S.q P.c P.c') with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q P.c P.c') with h | h
   · exact h
   · exfalso
     have h1 := P.tW P.c P.hc
-    rw [h, one_smul, self_add_self, LinearEquiv.map_eq_zero_iff] at h1
+    rw [h, one_smul, f2_add_self, LinearEquiv.map_eq_zero_iff] at h1
     exact P.c_ne h1
 
 theorem exists_polar_c' : ∃ e ∈ P.W, polar S.q e P.c' = 1 := by
   by_contra hcon
   push Not at hcon
   have hmem : P.c' ∈ P.W := P.mem_of_polar fun w hw => by
-    rcases zmod2_cases (polar S.q w P.c') with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q w P.c') with h | h
     · exact h
     · exact absurd h (hcon w hw)
   have h0 : P.c' ∈ P.W ⊓ P.W' := ⟨hmem, P.hc'⟩

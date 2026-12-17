@@ -66,7 +66,7 @@ theorem exists_cycThree_pow_mul_of_conj {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ �
     have h' := congrArg Units.val this
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at h'
   obtain ⟨k, hk3, hkζ⟩ : ∃ k : ℕ, k < 3 ∧ (ζ : K) = τ ^ (2 * k) := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with h1 | h1 | h1
+    rcases cube_root_cases hτ hτ1 hζ3 with h1 | h1 | h1
     · exact ⟨0, by norm_num, by rw [h1, mul_zero, pow_zero]⟩
     · refine ⟨2, by norm_num, ?_⟩
       rw [h1, show 2 * 2 = 3 + 1 by rfl, pow_add, hτ, one_mul, pow_one]
@@ -205,7 +205,7 @@ theorem exists_eq_scalar_mul_of_conj_of_conj {τ : K} (hτ : τ ^ 3 = 1) (hτ1 :
       · simp [hb, ha, hl, pow_mul]
         ring
       · simp
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hμ3 with h | h | h
+    rcases cube_root_cases hτ hτ1 hμ3 with h | h | h
     · exact ⟨0, by norm_num, key 0 (by rw [h, pow_zero])⟩
     · exact ⟨1, by norm_num, key 1 (by rw [h, pow_one])⟩
     · exact ⟨2, by norm_num, key 2 h⟩

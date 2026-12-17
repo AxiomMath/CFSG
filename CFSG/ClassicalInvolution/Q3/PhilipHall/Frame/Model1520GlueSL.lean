@@ -27,10 +27,10 @@ theorem model1520_psl_aux {G : Type} [Group G] [Finite G] {X : Subgroup G}
     (hker : ψ.ker ≤ Subgroup.center SL(4, 𝔽₃)) {R : Subgroup SL(4, 𝔽₃)}
     (e : R ≃* SL(2, 𝔽₃)) (hLR : IsLongRootSL2 (show 2 ≤ 4 by norm_num) R (sl2Inv e)) :
     Model1520 X ((ψ (sl2Inv e) : ↥X) : G) := by
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨g, -, hig⟩ := hLR
   have hperf : Group.IsPerfect SL(4, 𝔽₃) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hπker : (proj 4 𝔽₃).ker = Subgroup.center SL(4, 𝔽₃) := by
     rw [ker_proj]
     exact scalars_eq_center 4 𝔽₃
@@ -40,7 +40,7 @@ theorem model1520_psl_aux {G : Type} [Group G] [Finite G] {X : Subgroup G}
     e₀.trans (MulAut.conj (proj 4 𝔽₃ g)⁻¹)
   have hsq : ((ψ (sl2Inv e) : ↥X) : G) * ((ψ (sl2Inv e) : ↥X) : G) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, sl2Inv_mul_self hodd e, map_one, Subgroup.coe_one]
-  refine model1520_of_PSL (ψ (sl2Inv e)).2 hsq natCard_galoisField_three e₁ ?_
+  refine model1520_of_PSL (ψ (sl2Inv e)).2 hsq Q3Z.natCard_galoisField_three e₁ ?_
   show (MulAut.conj (proj 4 𝔽₃ g)⁻¹) (e₀ (QuotientGroup.mk (ψ (sl2Inv e)))) = _
   rw [he₀, hig, MulAut.conj_apply]
   simp only [map_mul, map_inv, inv_inv]

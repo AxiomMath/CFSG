@@ -29,7 +29,7 @@ theorem card_parabolicSubgroup_eq (τ : Tag) {K : Type} [Field K] [Finite K]
       Nat.card K ^ {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}.ncard *
         parabolicSum τ J (Nat.card K) := by
   obtain ⟨-, -, -, -, -, -, hcell⟩ := standard_parabolic_cells τ K
-  rw [hcell J, finsum_parabolicWeylGroup_eq]
+  rw [hcell J, RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum]
 
 theorem factorization_card_parabolicSubgroup (τ : Tag) {K : Type} [Field K] [Finite K]
     [Fintype (WeylGroup τ)] {p : ℕ} (_hp : p.Prime) (hpK : ¬ p ∣ Nat.card K)
@@ -42,8 +42,8 @@ theorem factorization_card_parabolicSubgroup (τ : Tag) {K : Type} [Field K] [Fi
     pow_ne_zero _ Nat.card_pos.ne'
   have hS : parabolicSum τ J (Nat.card K) ≠ 0 := (parabolicSum_pos J Nat.card_pos).ne'
   rw [card_parabolicSubgroup_eq, Nat.factorization_mul (mul_ne_zero hH hq) hS,
-    Nat.factorization_mul hH hq, Finsupp.add_apply, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.factorization_eq_zero_of_not_dvd hpK]
+    Nat.factorization_mul hH hq, add_apply, add_apply,
+    Nat.factorization_pow, smul_apply, Nat.factorization_eq_zero_of_not_dvd hpK]
   simp
 
 theorem noSylowNormalizesTwo_adjoint_of_chains (τ : Tag) {K : Type} [Field K] [Finite K]

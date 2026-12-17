@@ -13,16 +13,6 @@ open CFSG.TwoRankLowerBound.Helpers CFSG.RankTwoShapes CFSG.Open
 
 variable {G : Type*} [Group G] [Fintype G] {n : ℕ} {S : Sylow 2 G}
 
-theorem characterPairing_finset_expansion_left {H : Type*} [Group H] [Fintype H] {ι : Type*}
-    (B : Finset ι) (k : ι → ℂ) (χ : ι → H → ℂ) (f : H → ℂ) :
-    characterPairing (fun x => ∑ i ∈ B, k i * χ i x) f =
-      ∑ i ∈ B, k i * characterPairing (χ i) f := by
-  unfold characterPairing
-  simp only [Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
-  ring
-
 theorem principalCyclicProjection_coefficient_gram (basis : FiniteIrreducibleCharacterBasis G)
     (B : Finset basis.index) (ρ : G) (h h' : Subgroup.zpowers ρ → ℂ) :
     ∑ χ ∈ B, characterPairing
@@ -31,7 +21,7 @@ theorem principalCyclicProjection_coefficient_gram (basis : FiniteIrreducibleCha
     characterPairing (fun x : Subgroup.zpowers ρ => principalCyclicProjection basis B ρ h x)
       h' := by
   unfold principalCyclicProjection
-  rw [characterPairing_finset_expansion_left]
+  rw [characterPairing_sum_left]
 
 theorem characterPairing_zpowers_eq_sum_range {H : Type*} [Group H] [Fintype H] {g : H} {M : ℕ}
     (hg : orderOf g = M) (F F' : Subgroup.zpowers g → ℂ) :
@@ -333,21 +323,15 @@ theorem characterPairing_finset_expansion_right {H : Type*} [Group H] [Fintype H
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
   ring
 
-theorem characterPairing_basis (basis : FiniteIrreducibleCharacterBasis G) (c d : basis.index) :
-    characterPairing (basis.representation c).character (basis.representation d).character =
-      if c = d then 1 else 0 := by
-  rw [characterPairing_irreducible _ _ (basis.irreducible c) (basis.irreducible d)]
-  simp only [basis.distinct.eq_iff]
-
 theorem characterPairing_basis_combination (basis : FiniteIrreducibleCharacterBasis G)
     (B : Finset basis.index) (k k' : basis.index → ℂ) :
     characterPairing (fun g => ∑ c ∈ B, k c * (basis.representation c).character g)
         (fun g => ∑ c ∈ B, k' c * (basis.representation c).character g) =
       ∑ c ∈ B, k c * k' c := by
-  rw [characterPairing_finset_expansion_left]
+  rw [characterPairing_sum_left]
   refine Finset.sum_congr rfl fun c hc => ?_
   rw [characterPairing_finset_expansion_right]
-  simp only [characterPairing_basis, mul_ite, mul_one, mul_zero]
+  simp only [KleinFourColumns.pairing_basis, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq B c, ite_eq_left hc]
 
 theorem characterPairing_basis_combination_one (basis : FiniteIrreducibleCharacterBasis G)
@@ -356,16 +340,16 @@ theorem characterPairing_basis_combination_one (basis : FiniteIrreducibleCharact
     (k : basis.index → ℂ) :
     characterPairing (fun g => ∑ c ∈ B, k c * (basis.representation c).character g) 1 =
       k principal := by
-  rw [characterPairing_finset_expansion_left, ← hprincipal]
-  simp only [characterPairing_basis, mul_ite, mul_one, mul_zero]
+  rw [characterPairing_sum_left, ← hprincipal]
+  simp only [KleinFourColumns.pairing_basis, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq' B principal, ite_eq_left hB]
 
 theorem basis_combination_coefficient (basis : FiniteIrreducibleCharacterBasis G)
     {B : Finset basis.index} {c : basis.index} (hc : c ∈ B) (k : basis.index → ℂ) :
     characterPairing (fun g => ∑ d ∈ B, k d * (basis.representation d).character g)
       (basis.representation c).character = k c := by
-  rw [characterPairing_finset_expansion_left]
-  simp only [characterPairing_basis, mul_ite, mul_one, mul_zero]
+  rw [characterPairing_sum_left]
+  simp only [KleinFourColumns.pairing_basis, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq' B c, ite_eq_left hc]
 
 theorem basis_character_one (basis : FiniteIrreducibleCharacterBasis G) (c : basis.index) :
@@ -448,11 +432,6 @@ theorem even_family_coefficient_gram (hn : 4 ≤ n)
     rw [hgram 0 (2 * j) 0 (2 * l) ⟨-(j : ℤ), by omega⟩, mul_zero, e00, a0l, aj0, hjl, ajt, ajt,
       ajn0, hnjl]
     split_ifs <;> norm_num
-
-omit [Fintype G] in
-theorem cyclicLinearCharacter_zero (ρ : G) (M : ℕ) (x : Subgroup.zpowers ρ) :
-    cyclicLinearCharacter ρ M 0 x = 1 := by
-  simp [cyclicLinearCharacter]
 
 theorem principalCyclicProjection_apply (basis : FiniteIrreducibleCharacterBasis G)
     (B : Finset basis.index) (ρ : G) (h : Subgroup.zpowers ρ → ℂ) (k : basis.index → ℤ)

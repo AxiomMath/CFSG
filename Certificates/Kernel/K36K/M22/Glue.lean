@@ -15,7 +15,7 @@ theorem tab0 : TabRep (unpack 22 5 (GP 0)) (List.formPerm [0, 12] * List.formPer
     List.formPerm [2, 15] * List.formPerm [3, 11] * List.formPerm [5, 21] * List.formPerm [6, 16] *
     List.formPerm [8, 9] * List.formPerm [10, 13] : Equiv.Perm (Fin 22)) :=
   ⟨size_u _, fun x => by
-    rw [get_u x.2]
+    rw [SporSch.unpack_getT x.2]
     revert x
     decide +kernel⟩
 
@@ -23,7 +23,7 @@ theorem tab1 : TabRep (unpack 22 5 (GP 1)) (List.formPerm [0, 21, 2, 20] *
     List.formPerm [1, 17, 3, 12] * List.formPerm [4, 11] * List.formPerm [5, 10, 6, 14] *
     List.formPerm [7, 13, 19, 9] * List.formPerm [16, 18] : Equiv.Perm (Fin 22)) :=
   ⟨size_u _, fun x => by
-    rw [get_u x.2]
+    rw [SporSch.unpack_getT x.2]
     revert x
     decide +kernel⟩
 

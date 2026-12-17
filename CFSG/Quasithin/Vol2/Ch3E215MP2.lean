@@ -98,7 +98,7 @@ theorem pkgSzPaired215
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L₁ := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P4.card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   rcases hmodel with ⟨ℓ, hℓ, hℓ2, -, -, hcardL⟩ | ⟨b, hb, ⟨eL⟩⟩
   ·
@@ -127,7 +127,7 @@ theorem pkgSzPaired215
         2 ^ (2 * b + 1) := by
       rw [hker, ← hIX, Ch3E215M.relIndex_eq_card_map hVH le_sup_left ψ hψk'']
       exact Ch3E215M.card_le_of_isElemAbelian_suzuki hcardF eL
-        (Ch3E215M.isElemAbelian_map ψ (Ch3E215M.isElemAbelian_comap _
+        (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map ψ (Ch3E215M.isElemAbelian_comap _
           (Subgroup.subtype_injective _) (Ch3E215M.isElemAbelian_comap _
             (Subgroup.subtype_injective _) hS.hyp.elem)))
     exact ⟨relIndex_le_of_sz hpair hc2 (n := 2 * b + 1) (by omega) hcardS,

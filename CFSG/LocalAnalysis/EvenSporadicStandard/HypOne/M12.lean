@@ -35,7 +35,7 @@ theorem foursGroupCondition_native :
     CFSG.EvenSmallLie.FoursGroupCondition NativeSporadic.M12 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
   have hdata := Certificates.certificate24270.2
-  have hcenter : Subgroup.center NativeSporadic.M12 = ⊥ := m12_center
+  have hcenter : Subgroup.center NativeSporadic.M12 = ⊥ := CFSG.Sporadic.Schreier.m12_center_eq_bot'
   refine foursGroupCondition_of_reps [beta] ?_ ?_
   · intro φ hφ hout
     set x := autModelEquiv.symm φ with hx

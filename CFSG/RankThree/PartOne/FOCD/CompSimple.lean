@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOCD.CompGood
 public import CFSG.RankThree.PartOne.S11d.LieGoodTransfer
 public import CFSG.RankThree.PartOne.TCF.Simple
 public import CFSG.RankThree.PartOne.FOC.Transfer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem compGoodAt_of_simple_layer {G : Type} [Group G] [Finite G] {J : Subgroup
     obtain ⟨hzE, hzC⟩ := Subgroup.mem_inf.1 hz
     have hc : (⟨z, hzE⟩ : ↥E) ∈ Subgroup.center ↥E := Subgroup.mem_center_iff.2 fun y =>
       Subtype.ext (Subgroup.mem_centralizer_iff.1 hzC y y.2)
-    rw [center_eq_bot_of_nonab hEs hEnc, Subgroup.mem_bot] at hc
+    rw [center_eq_bot_of_simple' hEs hEnc, Subgroup.mem_bot] at hc
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hc
   · rw [Nat.card_congr e.toEquiv]

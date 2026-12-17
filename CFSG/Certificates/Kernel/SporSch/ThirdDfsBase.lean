@@ -3,6 +3,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ThirdChainHBase
 public import CFSG.Sporadic.Co2Schreier.ThirdOrderBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 @[expose] public noncomputable section
 
@@ -40,8 +41,6 @@ theorem eq_mul_inv_mul {G : Type*} [Group G] (a g : G) : g = a * (a⁻¹ * g) :=
 
 theorem inv_mul_eq_mul {G : Type*} [Group G] (p t g : G) : p⁻¹ * g = t * ((p * t)⁻¹ * g) := by
   group
-
-theorem conj_conj {G : Type*} [Group G] (g u : G) : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
 
 theorem mul_conj {G : Type*} [Group G] (g u : G) : u * g = g * (g⁻¹ * u * g) := by group
 
@@ -132,7 +131,7 @@ theorem disj_cosetX {j : ℕ} (hj : j < 13) (p : Equiv.Perm (Fin 2300)) :
   have e1 := apply_of_mem hj hg.1
   have e2 := apply_of_mem hj hg'.1
   rw [e1] at e2
-  simp only [Equiv.Perm.mul_apply, EmbeddingLike.apply_eq_iff_eq] at e2
+  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, EmbeddingLike.apply_eq_iff_eq] at e2
   exact thT_injH h hj (Finset.mem_coe.1 hk |> Finset.mem_range.1)
     (Finset.mem_coe.1 hk' |> Finset.mem_range.1) e2
 
@@ -165,7 +164,7 @@ theorem comm_of_conj {g : Equiv.Perm (Fin 2300)} (e : g⁻¹ * locU * g = locU) 
 
 omit h in
 theorem one_of_conj {g : Equiv.Perm (Fin 2300)} (e : g⁻¹ * locU * g = 1) : locU = 1 := by
-  rw [← conj_conj g locU, e, mul_one, mul_inv_cancel]
+  rw [← mul_conj_inv_cancel g locU, e, mul_one, mul_inv_cancel]
 
 end Count
 

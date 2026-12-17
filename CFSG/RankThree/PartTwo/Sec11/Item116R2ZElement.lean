@@ -40,7 +40,7 @@ theorem zElement_holds : ZElement := by
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hHyp.mem_thetaComponentsAt
   set N : Subgroup L := aschbacherSolvableCore 3 L
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   have : N.Normal := inferInstance
   have hN : ¬ 3 ∣ Nat.card N := KFacts.not_three_dvd_card_aschbacherSolvableCore L
   set φ : MulAut L := Sec4.compAction L ⟨a, ha⟩ with hφdef
@@ -54,7 +54,7 @@ theorem zElement_holds : ZElement := by
     have h2 : φ n ∈ N.map (φ : L →* L) := Subgroup.mem_map_of_mem _ hn
     rwa [h1] at h2
   have hφapply : ∀ x : L, ((φ x : L) : G) = a * x * a⁻¹ := fun x =>
-    Sec4.normalizerMonoidHom_apply_coe ha x
+    StandardType.GGRootNorm.coe_normalizerMonoidHom ha x
   set dL : L := ⟨d, hdL⟩
   have hdL3 : dL ^ 3 = 1 := Subtype.ext hd3
   have hdL1 : dL ≠ 1 := fun h1 => hd1 (congrArg Subtype.val h1)

@@ -50,7 +50,7 @@ theorem matrix_of_basis_mem_J (b : Basis (Fin 3 ⊕ Fin 3) K (Fin 3 ⊕ Fin 3 �
   rw [← hcol x, ← hcol y] at h1
   have h2 := congrArg (fun B => B (Pi.single x 1) (Pi.single y 1))
     (Matrix.toBilin'_comp (Matrix.J (Fin 3) K) P P)
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.toLin'_apply] at h2
+  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.mulVecLin_apply] at h2
   rw [← h2]
   exact h1
 
@@ -73,7 +73,7 @@ theorem exists_conj_blkGL (h3 : (3 : K) ≠ 0) (g : GL (Fin 3 ⊕ Fin 3) K) (hg 
     exact h
   have hgl3 : ∀ x, gl (gl (gl x)) = x := by
     intro x
-    simp only [hgl, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+    simp only [hgl, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [hgm3, Matrix.one_mulVec]
   obtain ⟨m, b, hb, hadapt⟩ := exists_adapted_symplectic_basis h3 _ (Fin 3 ⊕ Fin 3 → K) rfl
     (jForm K) jForm_isAlt jForm_nondegenerate gl hiso hgl3
@@ -99,14 +99,14 @@ theorem exists_conj_blkGL (h3 : (3 : K) ≠ 0) (g : GL (Fin 3 ⊕ Fin 3) K) (hg 
     ext r c
     rcases c with i | i
     · have e1 : (gm * P) r (Sum.inl i) = (gl (b (Sum.inl i))) r := by
-        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hP]
+        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, hP]
       have e2 : (P * blkMat M') r (Sum.inl i) =
           (s i • b (Sum.inl i) + t i • b (Sum.inr i)) r := by
         simp [Matrix.mul_apply, Fintype.sum_sum_type, blkMat, hP, Matrix.diagonal_apply, hM',
           mul_comm]
       rw [e1, e2, h1 i]
     · have e1 : (gm * P) r (Sum.inr i) = (gl (b (Sum.inr i))) r := by
-        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hP]
+        simp [Matrix.mul_apply, hgl, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, hP]
       have e2 : (P * blkMat M') r (Sum.inr i) =
           (u i • b (Sum.inl i) + v i • b (Sum.inr i)) r := by
         simp [Matrix.mul_apply, Fintype.sum_sum_type, blkMat, hP, Matrix.diagonal_apply, hM',

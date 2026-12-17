@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.DcHSOutK
 public import CFSG.Certificates.Kernel.DcKInv
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Certificates.Data.DcHS
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.KC.DcHSOutK
 
 open CFSG.Quasithin.H13.LocDbl.HSLoc CFSG.Quasithin.H13.LocDbl.DcNative
   CFSG.Quasithin.H13.LocDbl.DcRank CFSG.KC.E64F CFSG.KC.Enum
-
-theorem nbeq (a b : Nat) : (a == b) = Nat.beq a b := by
-  apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq, Nat.beq_eq]
-
-theorem allN_eq' (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f :=
-  CFSG.KS.Raw.Orb.allN_eq n f
 
 theorem good_img {t : Array Nat} {f : Nat → Nat} (ht : Good 100 t f) {p : Nat} (hp : p < 100) :
     img t p = f p := (ht.2 p hp).1
@@ -76,22 +71,22 @@ theorem beq_eq {s t : Array Nat} {f g : Nat → Nat} (hs : Good 100 s f) (ht : G
 theorem commT_eq {s t : Array Nat} {f g : Nat → Nat} (hs : Good 100 s f) (ht : Good 100 t g) :
     commT s t = commF f g := by
   unfold commT commF
-  rw [allN_eq']
-  apply all_congr'
+  rw [KS.Raw.Orb.allN_eq]
+  apply all_eq_of
   intro q hq
   have hq' : q < 100 := List.mem_range.1 hq
   rw [good_img ht hq', good_img hs hq', good_img hs (good_lt ht hq'),
-    good_img ht (good_lt hs hq'), nbeq]
+    good_img ht (good_lt hs hq'), NatBuckets.beqN]
 
 theorem fix_eq {t : Array Nat} {f : Nat → Nat} (ht : Good 100 t f) :
     (F0.all fun x => img t x == x) = fixF0 f := by
   unfold fixF0
-  apply all_congr'
+  apply all_eq_of
   intro x hx
   have hx' : x < 100 := by
     simp only [F0, List.mem_cons, List.not_mem_nil, or_false] at hx
     omega
-  rw [good_img ht hx', nbeq]
+  rw [good_img ht hx', NatBuckets.beqN]
 
 theorem pwDistinct_of_pairwise : ∀ {l : List (Array Nat)}, l.Pairwise (· ≠ ·) →
     pwDistinct l = true

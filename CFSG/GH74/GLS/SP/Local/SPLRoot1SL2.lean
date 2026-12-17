@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.L2.TorusMatrices
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -101,14 +102,9 @@ theorem upperSub_comm {x y : SL2m F} (hx : x ∈ upperSub F) (hy : y ∈ upperSu
   rw [eq_unipotent_of_mem_upperSub hx, eq_unipotent_of_mem_upperSub hy, ← unipotent_add,
     ← unipotent_add, add_comm]
 
-theorem unipotent_pow (s : F) (n : ℕ) : (unipotent s : SL2m F) ^ n = unipotent (n • s) := by
-  induction n with
-  | zero => simp [unipotent_zero]
-  | succ n ih => rw [pow_succ, ih, succ_nsmul, unipotent_add]
-
 theorem upperSub_pow_char {p : ℕ} [CharP F p] {x : SL2m F} (hx : x ∈ upperSub F) :
     x ^ p = 1 := by
-  rw [eq_unipotent_of_mem_upperSub hx, unipotent_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul,
+  rw [eq_unipotent_of_mem_upperSub hx, Stage2.Signalizer.Odd87.sl2_unipotent_pow_nsmul, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul,
     unipotent_zero]
 
 theorem diag_conj_00 {d : SL2m F} (hd : d ∈ diagSub F) (M : SL2m F) :
@@ -212,21 +208,6 @@ theorem upperSub_sup_lowerSub : upperSub F ⊔ lowerSub F = ⊤ := by
     exact mul_mem (inv_mem (hL 1)) (key _ hLA)
   · exact key x hc
 
-open Polynomial in
-theorem exists_sq_add_sq [Finite F] (hodd : Odd (Nat.card F)) (x : F) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = x := by
-  classical
-  have := Fintype.ofFinite F
-  have hodd' : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.1 hodd
-  obtain ⟨a, b, hab⟩ : ∃ a b : F, (X ^ 2 : F[X]).eval a + (X ^ 2 - C x : F[X]).eval b = 0 :=
-    FiniteField.exists_root_sum_quadratic (degree_X_pow 2)
-      (degree_X_pow_sub_C (by decide) _) hodd'
-  refine ⟨a, b, ?_⟩
-  rw [← sub_eq_zero]
-  simpa only [eval_C, eval_X, eval_pow, eval_sub, ← add_sub_assoc] using hab
-
 theorem eq_bot_or_eq_upperSub [Finite F] (hodd : Odd (Nat.card F)) {Y : Subgroup (SL2m F)}
     (hY : Y ≤ upperSub F) (hn : ∀ d ∈ diagSub F, ∀ y ∈ Y, d * y * d⁻¹ ∈ Y) :
     Y = ⊥ ∨ Y = upperSub F := by
@@ -254,7 +235,7 @@ theorem eq_bot_or_eq_upperSub [Finite F] (hodd : Odd (Nat.card F)) {Y : Subgroup
       exact h1
   have hall : ∀ r : F, unipotent r ∈ Y := by
     intro r
-    obtain ⟨a, b, hab⟩ := exists_sq_add_sq hodd (r / s)
+    obtain ⟨a, b, hab⟩ := ClassicalInvolution.RouteD.TWZ.exists_sq_add_sq hodd (r / s)
     have hr : r = a ^ 2 * s + b ^ 2 * s := by
       rw [← add_mul, hab, div_mul_cancel₀ _ hs0]
     rw [hr, unipotent_add]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.TCX.LayerEngine
 public import CFSG.RankThree.PartOne.KLC.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,19 +12,12 @@ open Subgroup CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KLC
 open CFSG.RankThree.PartOne.TCX.F4 (LayerClaimsF4)
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 variable {T G : Type} [Group T] [Group G]
 
 theorem mem_map_symm_iff (φ : T ≃* G) (D' : Subgroup G) {g : T} :
     g ∈ D'.map φ.symm.toMonoidHom ↔ φ g ∈ D' := by
   rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem map_map_symm (φ : T ≃* G) (X : Subgroup T) :
-    (X.map φ.toMonoidHom).map φ.symm.toMonoidHom = X := by
-  ext g
-  rw [mem_map_symm_iff, Subgroup.mem_map_equiv]
   simp
 
 theorem layerClaims_of_mulEquiv {p : ℕ} (φ : T ≃* G) {αT : MulAut T} {αG : MulAut G}
@@ -47,7 +41,7 @@ theorem layerClaims_of_mulEquiv {p : ℕ} (φ : T ≃* G) {αT : MulAut T} {αG 
     let e₃ : ↥(D'.map φ.symm.toMonoidHom) ⧸ Subgroup.center ↥(D'.map φ.symm.toMonoidHom) ≃*
         ↥D' ⧸ Subgroup.center ↥D' :=
       QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
-    exact ⟨t', n', f', hf', lieModel_of_mulEquiv e₃.symm hmodel⟩
+    exact ⟨t', n', f', hf', Blueprint.LieModel.of_mulEquiv e₃.symm hmodel⟩
   · apply φ.injective
     rw [← hαφ, MulEquiv.apply_symm_apply]
     exact hα₁
@@ -69,16 +63,16 @@ theorem singleLayerData_of_mulEquiv {p : ℕ} (φ : T ≃* G) {αT : MulAut T} {
   obtain ⟨D', hD', hst, huniq, hfix, hclaims⟩ := h
   refine ⟨D'.map φ.symm.toMonoidHom, ?_, fun g hg => ?_, fun D₂ hD₂ => ?_,
     fun g hg hαg hgo => ?_, layerClaims_of_mulEquiv φ hαφ hclaims⟩
-  · have := isComponentOf_map_mulEquiv' φ.symm hD'
-    rwa [map_map_symm] at this
+  · have := isComponentOf_map_mulEquiv φ.symm hD'
+    rwa [map_symm_map_equiv] at this
   · rw [mem_map_symm_iff] at hg ⊢
     have := hst _ hg
     rwa [hαφ] at this
-  · have h1 := isComponentOf_map_mulEquiv' φ hD₂
+  · have h1 := isComponentOf_map_mulEquiv φ hD₂
     have h2 := huniq _ h1
     have h3 : (D₂.map φ.toMonoidHom).map φ.symm.toMonoidHom = D'.map φ.symm.toMonoidHom := by
       rw [h2]
-    rwa [map_map_symm] at h3
+    rwa [map_symm_map_equiv] at h3
   · rw [mem_map_symm_iff]
     refine hfix (φ g) ⟨g, hg, rfl⟩ (by rw [hαφ, hαg]) ?_
     obtain ⟨k, hk⟩ := hgo

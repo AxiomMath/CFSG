@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516TD
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderSemilinear
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -40,15 +42,6 @@ theorem exists_isSemilinearWith_of_conj_smul [Finite F] [Nontrivial V'] (b : Equ
       map_add' := fun s t => uniq _ _ fun v => by rw [← key, add_smul, hadd, key, key, add_smul] }
   exact ⟨RingEquiv.ofBijective φ ⟨φ.injective, Finite.surjective_of_injective φ.injective⟩,
     fun c w => key c w⟩
-
-theorem perm_apply_inv {X : Type*} (p : Equiv.Perm X) (x : X) : p (p⁻¹ x) = x :=
-  Equiv.apply_symm_apply p x
-
-theorem eq_one_of_pow_two_pow_eq_one [CharP F 2] {c : F} {k : ℕ} (hc : c ^ 2 ^ k = 1) :
-    c = 1 := by
-  have h : (c - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow, hc, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero k two_ne_zero) |>.mp h)
 
 end Perm
 
@@ -148,12 +141,12 @@ theorem act_eq_one_iff (e : ↥W ≃* Multiplicative (Fin d → F)) {g : G}
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have := congrArg (fun a : MulAut ↥W => ((a ⟨w, hw⟩ : ↥W) : G)) h
-    simp only [conjAct_apply_coe, MulAut.one_apply] at this
+    simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at this
     calc w * g = g * w * g⁻¹ * g := by rw [this]
       _ = g * w := by group
   · intro h
     ext w
-    rw [conjAct_apply_coe, MulAut.one_apply]
+    rw [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply]
     show g * (w : G) * g⁻¹ = w
     rw [← Subgroup.mem_centralizer_iff.mp h w w.2, mul_inv_cancel_right]
 
@@ -288,7 +281,7 @@ theorem eq_one_of_pow_smul [CharP F 2] {p : Equiv.Perm (Fin d → F)} {c : F}
       rw [pow_succ, Equiv.Perm.mul_apply, hp, ih, smul_smul, pow_succ]
   have h1 : c ^ 2 ^ k = 1 := h.eq_of_smul_eq _ _ fun v => by
     rw [← hpow, hk, Equiv.Perm.one_apply, one_smul]
-  exact eq_one_of_pow_two_pow_eq_one h1
+  exact sk_eq_one_of_pow_two_pow h1
 
 theorem reduced [Finite F] [CharP F 2] : IsTwoReducedIn (T ⊔ D) W := by
   refine ⟨h.le_T.trans le_sup_left, h.sup_le_normalizer, isElemAbelian_of_equiv e,
@@ -325,9 +318,9 @@ theorem reduced [Finite F] [CharP F 2] : IsTwoReducedIn (T ⊔ D) W := by
             (Subgroup.inv_mem _ hδcN)]
       have hinv : (act e δc hδcN)⁻¹ v = c⁻¹ • v := by
         apply (act e δc hδcN).injective
-        rw [perm_apply_inv, hδcc, smul_smul, mul_inv_cancel₀ hc, one_smul]
+        rw [ComponentClassification.RankTwoAlt.perm_apply_inv, hδcc, smul_smul, mul_inv_cancel₀ hc, one_smul]
       rw [e1, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hinv, hδcc,
-        hσx, perm_apply_inv, smul_smul]
+        hσx, ComponentClassification.RankTwoAlt.perm_apply_inv, smul_smul]
     have hpow : (act e _ hyN) ^ 2 ^ k = 1 := by
       rw [← act_pow e hyN]
       exact (act_eq_one_iff e _).mpr hk
@@ -412,7 +405,7 @@ theorem isTDMod [Finite G] [Finite F] [CharP F 2] : IsTDMod T D W := ⟨h.reduce
 
 theorem exists_semilinear_of_mem [Finite F] {a : MulAut ↥W} (ha : a ∈ autOn (T ⊔ D) W) :
     ∃ σ : F ≃+* F, IsSemilinearWith (coordPerm e a) σ := by
-  obtain ⟨g, hgX, rfl⟩ := mem_autOn_iff.mp ha
+  obtain ⟨g, hgX, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha
   obtain ⟨t, ht, δ, hδ, hgtd⟩ := h.decomp g hgX
   obtain ⟨σ, hσ⟩ := h.semilinear_T t ht
   refine ⟨σ, ?_⟩
@@ -423,7 +416,7 @@ theorem exists_semilinear_of_mem [Finite F] {a : MulAut ↥W} (ha : a ∈ autOn 
 
 theorem eq_one_of_linear [CharP F 2] {a : MulAut ↥W} (ha : a ∈ autOn (T ⊔ D) W) (ha2 : a ^ 2 = 1)
     (hlin : IsSemilinearWith (coordPerm e a) (1 : F ≃+* F)) : a = 1 := by
-  obtain ⟨g, hgX, rfl⟩ := mem_autOn_iff.mp ha
+  obtain ⟨g, hgX, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha
   obtain ⟨c, hc⟩ := h.exists_scalar_of_linear hgX hlin
   have hpow : act e (g : G) (h.sup_le_normalizer hgX) ^ 2 ^ 1 = 1 := by
     show coordPerm e (conjAct W g) ^ 2 ^ 1 = 1
@@ -494,7 +487,7 @@ theorem two_lt_qhatInt [Finite G] [Finite F] [CharP F 2] (hW : IsElemAbelian 2 W
       (hsq _ (Subgroup.mem_map_of_mem _ ha₀))
     simpa using this
   have hsqcard := card_eq_sq_fixed (coordPerm e a₀) (coordPerm_add e a₀) ha₀2
-    (fun w => neg_eq_self_of_char_two_module F w)
+    (fun w => neg_eq_self_mod F w)
     (fun w hw => semilinear_involution_fixed_image hσ₀ (exists_trace_eq_one σ₀ hσ₀1 hσ₀2) w hw)
   have hWcard : Nat.card ↥W = Nat.card (Fin d → F) :=
     Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd)

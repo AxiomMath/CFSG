@@ -29,6 +29,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import CFSG.FeitThompson.Representations.TypeVTwoFamilyCoherenceJoining
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,12 +60,8 @@ theorem fixedSet_eq_coreFixedSet (M : Subgroup G) :
     fixedSet M (hallCoreOf M) = Prep09.coreFixedSet (Prep09.hallCoreIn M) M := by
   ext a
   simp only [mem_fixedSet, Prep09.coreFixedSet, Set.mem_ofPred_eq, centralizerIn_eq,
-    Prep09.centIn, centralizer_coe_zpowers]
+    Prep09.centIn, centralizer_zpowers_om]
   rfl
-
-theorem hallCoreOf_subgroupOf (M : Subgroup G) :
-    (hallCoreOf M).subgroupOf M = hallCore ↥M :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
 
 theorem mem_hallCore_iff_coe_mem_hallCoreOf {M : Subgroup G} {x : ↥M} :
     x ∈ hallCore ↥M ↔ (x : G) ∈ hallCoreOf M := by
@@ -85,7 +83,7 @@ theorem ambientCoreCentralizerSupport_subgroupOf {M Y : Subgroup G} (hYM : Y ≤
     ambientCoreCentralizerSupport (Y.subgroupOf M) = fixedSet M Y := by
   rw [ambientCoreCentralizerSupport_eq_image]
   ext a
-  simp only [mem_fixedSet, centralizerIn_eq, centralizer_coe_zpowers, Set.mem_image]
+  simp only [mem_fixedSet, centralizerIn_eq, centralizer_zpowers_om, Set.mem_image]
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [mem_coreCentralizerSupport] at hx
@@ -112,9 +110,6 @@ theorem ambientPuncturedCore_subgroupOf {M Y : Subgroup G} (hYM : Y ≤ M) :
 theorem ambientPuncturedCore_hallCore (M : Subgroup G) :
     ambientPuncturedCore (G := G) (hallCore ↥M) = (hallCoreOf M : Set G) \ {1} := by
   rw [← hallCoreOf_subgroupOf M, ambientPuncturedCore_subgroupOf (hallCoreOf_le M)]
-
-theorem extendZero_apply_coe' {X : Subgroup G} (f : ↥X → ℂ) (x : ↥X) :
-    Prep05.extendZero f (x : G) = f x := X.subtype_injective.extend_apply f 0 x
 
 theorem fixedSet_eq_ambientCoreCentralizerSupport (M : Subgroup G) :
     fixedSet M (hallCoreOf M) = ambientCoreCentralizerSupport (hallCore ↥M) :=
@@ -145,13 +140,7 @@ theorem indBetween_hallCoreOf [Finite G] (M : Subgroup G) (θ : ↥(hallCoreOf M
   rw [indBetween_eq_indClassFun_of_subgroupOf (hallCoreOf_subgroupOf M)]
   congr 1
   funext z
-  rw [← coe_hallCoreOfEquiv M z, extendZero_apply_coe']
-
-theorem comp_equiv_eq_one_iff {A B : Type*} (e : A ≃ B) (θ : B → ℂ) :
-    (fun y => θ (e y)) = (1 : A → ℂ) ↔ θ = (1 : B → ℂ) := by
-  refine ⟨fun h => funext fun x => ?_, fun h => by rw [h]; rfl⟩
-  obtain ⟨y, rfl⟩ := e.surjective x
-  exact congrFun h y
+  rw [← coe_hallCoreOfEquiv M z, extendZero_coe]
 
 theorem hallIndFam_eq_indFam [Finite G] (M : Subgroup G) :
     hallIndFam M
@@ -195,7 +184,7 @@ theorem isFrobeniusTypeLocalData_of_isTypeI [Finite G] {M : Subgroup G} (hI : Is
 
 theorem isFixedPointFreeOn_iff {A B : Subgroup G} :
     IsFixedPointFreeOn A B ↔ ∀ b ∈ B, b ≠ 1 → A ⊓ centralizer ({b} : Set G) = ⊥ := by
-  simp only [IsFixedPointFreeOn, centralizerIn_eq, centralizer_coe_zpowers]
+  simp only [IsFixedPointFreeOn, centralizerIn_eq, centralizer_zpowers_om]
 
 theorem isFixedPointFreeOn_conj_smul {A B : Subgroup G} (h : IsFixedPointFreeOn A B) (g : G) :
     IsFixedPointFreeOn (MulAut.conj g • A) (MulAut.conj g • B) := by
@@ -257,7 +246,7 @@ theorem fixedSet_eq_sdiff_of_free [Finite G] {N E : Subgroup G}
   have _ : ((hallCoreOf N).subgroupOf N).Normal := hallCoreOf_subgroupOf N ▸ hallCore_normal
   rw [isFixedPointFreeOn_iff] at hfree
   ext a
-  simp only [mem_fixedSet, centralizerIn_eq, centralizer_coe_zpowers, Set.mem_sdiff,
+  simp only [mem_fixedSet, centralizerIn_eq, centralizer_zpowers_om, Set.mem_sdiff,
     Set.mem_singleton_iff, SetLike.mem_coe]
   constructor
   · rintro ⟨haN, ha1, hcent⟩

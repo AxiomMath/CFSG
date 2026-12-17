@@ -5,10 +5,8 @@ public import Certificates.Data.TwoF4LieCheck
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import CFSG.Sporadic.Schreier.TitsAbelCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
@@ -40,7 +38,7 @@ theorem t_eq : tArr titsGenArrs (invArrs 1755 titsGenArrs) = unpack 1755 11 T745
   rw [e]
   exact (wordEqK_sound gens permG T7450.wordT).1
 
-theorem inK_t : inK (tArr titsGenArrs (invArrs 1755 titsGenArrs)) = true := by
+public theorem inK_t : inK (tArr titsGenArrs (invArrs 1755 titsGenArrs)) = true := by
   rw [inK, t_eq]
   exact siftK_soundR bindsK permK TitsK.hl rfl (Nat.eq_of_beq_eq_true T7450.highT) T7450.rangeT
     T7450.siftOK
@@ -52,8 +50,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.Sporadic CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Tits in
-theorem certificate7450 : inK (CFSG.TwoF4Lie.tArr titsGenArrs (CFSG.RuF45.invArrs 1755 titsGenArrs)) = true := CertificateChecks.Batch7450.inK_t
 
 end Certificates

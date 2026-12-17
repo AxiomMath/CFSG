@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSLFourA8
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternating
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSwap
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -31,19 +34,6 @@ open CFSG.ComponentClassification.CatalogueSchreierAlternating
       X₀ ≤ rootSL2 a b → Nat.card X₀ = Nat.card K + 1 →
       ∃ P : Subgroup G, P ≤ centralizer (modelToG e X₀ : Set G) ∧ ⁅P, P⁆ = P ∧
         ∃ (N : Subgroup P) (_ : N.Normal), LieModel (P ⧸ N) .PSL 3 2 2
-
-theorem nat_card_alternatingGroup_fin_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 8), Fintype.card_fin] at h2
-  have h8 : Nat.factorial 8 = 40320 := by decide
-  omega
-
-theorem range_commutator_eq_of_perfect {G Y : Type*} [Group G] [Group Y] {P : Subgroup G}
-    (hP : ⁅P, P⁆ = P) (f : P →* Y) : ⁅f.range, f.range⁆ = f.range := by
-  have hTop : ⁅(⊤ : Subgroup P), (⊤ : Subgroup P)⁆ = ⊤ := by
-    apply Subgroup.map_injective P.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hP]
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hTop]
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
@@ -84,9 +74,9 @@ theorem lSixFieldNOneExclusionInput_of_lift
   have hZx' : center Kx' = ⊥ := by
     rw [← map_center_eq eConj, hZx, Subgroup.map_bot]
   have hcardKx : Nat.card Kx = 20160 := by
-    rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup_fin_eight]
+    rw [Nat.card_congr eA.toEquiv, card_alt8]
   have hcardKx' : Nat.card Kx' = 20160 := by
-    rw [Nat.card_congr eA'.toEquiv, nat_card_alternatingGroup_fin_eight]
+    rw [Nat.card_congr eA'.toEquiv, card_alt8]
   have hOut : Group.IsSolvable (Outer Kx) :=
     alternating_schreier_of_nonempty_equiv 8 (by norm_num) ⟨eA⟩
   have hOut' : Group.IsSolvable (Outer Kx') :=
@@ -104,7 +94,7 @@ theorem lSixFieldNOneExclusionInput_of_lift
       (Subgroup.inclusion hPX) with hψ
   have hψle : ψ.range ≤ Kx ⊔ Kx' :=
     perfect_le_sup_of_swap (F4Pilot.pPrimeCore_two_quotient_oddCore_eq_bot _) hs hsD hDKK hKxt
-      hcomm hor hsyl hOut hOut' (range_commutator_eq_of_perfect hPperf ψ)
+      hcomm hor hsyl hOut hOut' (range_perfect_of_perfect hPperf ψ)
   have hodd : Odd (Nat.card ψ.ker) := by
     have hle : ψ.ker.map (Subgroup.inclusion hPX) ≤
         oddCore (centralizer (modelToG e X₀ : Set G)) := by
@@ -116,7 +106,7 @@ theorem lSixFieldNOneExclusionInput_of_lift
     have hdvd := Subgroup.card_dvd_of_le hle
     rw [hcard] at hdvd
     exact Odd.of_dvd_nat CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd hdvd
-  have hcardS := card_of_lieModel_PSL_three_four hNL
+  have hcardS := LieModel.card_psl_three_four hNL
   exact false_of_lieModel_quotient_of_range_le_sup hcomm hZx' hA hA' ψ hψle hodd hNL
     (by rw [hcardS, hcardKx]) (by rw [hcardS, hcardKx'])
 

@@ -13,12 +13,6 @@ namespace CFSG.GF2Type.SmithTypeE.L6
 open Subgroup Module CFSG.SmithL6
 open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero eq_of_decode_eq)
 
-theorem decode_mod (a : ℕ) : decode (a % 2 ^ 20) = decode a := by
-  funext m
-  rw [CFSG.LargeExtraspecial.SMod20.decode_apply, CFSG.LargeExtraspecial.SMod20.decode_apply,
-    Nat.testBit_mod_two_pow]
-  simp [m.2]
-
 theorem mod_eq_of_decode_eq {a b : ℕ} (h : decode a = decode b) : a % 2 ^ 20 = b % 2 ^ 20 :=
   eq_of_decode_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
     (by rw [decode_mod, decode_mod, h])

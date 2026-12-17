@@ -40,7 +40,7 @@ theorem exists_fixed_perfect_three_POmegaPlus {K : Type} [Group K] [Finite K] {n
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ 3 = 1 := by rw [hβdef, ← map_pow, hα3, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = 3 := orderOf_eq_prime hβp hβ1
   have hE : β ∈ matrixProjectiveImage Q := by

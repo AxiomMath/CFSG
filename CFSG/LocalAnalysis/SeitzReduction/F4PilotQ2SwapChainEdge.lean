@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapEdge
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +30,6 @@ theorem subgroupToG_eq_map (e : L ≃* adjointGroup .F4 K) (H : Subgroup (adjoin
     subgroupToG e H = H.map (modelEmb e) := by
   rw [subgroupToG, Subgroup.map_map]
   rfl
-
-theorem subgroupToG_sup (e : L ≃* adjointGroup .F4 K) (H H' : Subgroup (adjointGroup .F4 K)) :
-    subgroupToG e (H ⊔ H') = subgroupToG e H ⊔ subgroupToG e H' := by
-  rw [subgroupToG_eq_map, subgroupToG_eq_map, subgroupToG_eq_map, Subgroup.map_sup]
 
 theorem subgroupToG_inf_centralizer (e : L ≃* adjointGroup .F4 K)
     (H X : Subgroup (adjointGroup .F4 K)) :
@@ -86,17 +85,6 @@ theorem conj_mem_of_mem_subgroupToG (e : L ≃* adjointGroup .F4 K)
 
 end Transport
 
-theorem forall_mulAut_eq_conj_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ φ : MulAut A, ∃ a, φ = MulAut.conj a) : ∀ φ : MulAut B, ∃ b, φ = MulAut.conj b := by
-  intro φ
-  obtain ⟨a, ha⟩ := h ((e.trans φ).trans e.symm)
-  refine ⟨e a, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun ψ : MulAut A => ψ (e.symm x)) ha
-  simp only [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.symm.injective
-  rw [h1, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
-
 section Std
 
 
@@ -143,8 +131,8 @@ theorem exists_twistOn_of_frames_F4_two {t : G} (hw : F4Work L K t 1)
     (hS : ∀ u ∈ S, u ∈ subgroupToG ε₁ bPP ∧ u ∈ subgroupToG ε₂ bPP ∧ ∃ k : ℕ, u ^ 2 ^ k = 1) :
     ∃ s : ℤˣ, TwistOn s P₁ P₂ (closure S) := by
   subst hD₁ hD₂
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have ht2 : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hO : perfectCore (subgroupToG ε₁ (C3Levi K) ⊓
       centralizer (subgroupToG ε₁ xPP : Set G)) = subgroupToG ε₁ (stdOverlap K xPP) := by
@@ -170,7 +158,7 @@ theorem exists_twistOn_of_frames_F4_two {t : G} (hw : F4Work L K t 1)
     rw [center_subgroupToG_C3Levi_eq_bot, mem_bot] at hc
     exact hc
   have hAut : ∀ φ : MulAut (subgroupToG ε₁ (C3Levi K)), ∃ g, φ = MulAut.conj g :=
-    forall_mulAut_eq_conj_of_mulEquiv (subgroupToGEquiv ε₁ (C3Levi K))
+    forall_eq_conj_of_mulEquiv (subgroupToGEquiv ε₁ (C3Levi K))
       (CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.exists_eq_conj_of_lieModel
         (lieModel_C3Levi hw.card_eq))
   have hZc : center (perfectCore (subgroupToG ε₁ (C3Levi K) ⊓
@@ -184,7 +172,7 @@ theorem exists_twistOn_of_frames_F4_two {t : G} (hw : F4Work L K t 1)
     exact hF.odd_card
   have hWodd := odd_card_centralizer_inf_centralizer_nonsplit_F4_two hw ε₁ hXJ hcyc hX₀ P₁ hr₁
   have hT' : subgroupToG ε₁ X₀ ⊔ subgroupToG ε₁ xPP = subgroupToG ε₂ X₀ ⊔ subgroupToG ε₂ xPP := by
-    rw [← subgroupToG_sup, ← subgroupToG_sup, hT]
+    rw [← subgroupToG_sup_q2p, ← subgroupToG_sup_q2p, hT]
   refine exists_twistOn_of_edge_of_odd ht2 P₁ P₂ hinj₁ hinj₂ hr₁ hr₂
     (subgroupToG_mono ε₁ hF.xPP_le) (subgroupToG_mono ε₂ hF.xPP_le) hT' hZDX hAut hZc hZodd
     hWodd S fun u hu => ?_

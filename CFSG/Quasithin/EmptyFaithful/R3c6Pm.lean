@@ -11,11 +11,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A318PL3Unit
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure318Defs
 public import CFSG.Sporadic.Mathieu.M12
@@ -25,6 +23,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -106,9 +107,6 @@ section Uni
 
 variable (h : UnitaryFieldData 2 n K)
 
-omit h in
-theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
-
 @[expose] noncomputable def uniGL (x y : K) (hxy : y + h.bar y = x * h.bar x) : GL (Fin 3) K where
   val := !![1, x, y; 0, 1, h.bar x; 0, 0, 1]
   inv := !![1, x, h.bar y; 0, 1, h.bar x; 0, 0, 1]
@@ -117,13 +115,13 @@ theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
     all_goals first
       | exact CharTwo.add_self_eq_zero _
-      | linear_combination hxy + (x * h.bar x) * (two_eq_zero_K (K := K))
+      | linear_combination hxy + (x * h.bar x) * (RankThree.GF2n.Smith81.seg_two (K := K))
   inv_val := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
     all_goals first
       | exact CharTwo.add_self_eq_zero _
-      | linear_combination hxy + (x * h.bar x) * (two_eq_zero_K (K := K))
+      | linear_combination hxy + (x * h.bar x) * (RankThree.GF2n.Smith81.seg_two (K := K))
 
 theorem uniGL_val (x y : K) (hxy : y + h.bar y = x * h.bar x) :
     ((uniGL h x y hxy : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -137,7 +135,7 @@ theorem uniGL_mem (x y : K) (hxy : y + h.bar y = x * h.bar x) : uniGL h x y hxy 
     fin_cases i <;> fin_cases j <;> simp [unitaryAntidiagonal, UnitaryFieldData.bar_bar]
     all_goals first
       | exact CharTwo.add_self_eq_zero _
-      | linear_combination hxy + (x * h.bar x) * (two_eq_zero_K (K := K))
+      | linear_combination hxy + (x * h.bar x) * (RankThree.GF2n.Smith81.seg_two (K := K))
   all_goals simp [uniGL_val]
 
 theorem exists_trace_one : ∃ t : K, t + h.bar t = 1 := by

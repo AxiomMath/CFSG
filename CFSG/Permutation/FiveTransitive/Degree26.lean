@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.LongPrimeArithmetic
 public import CFSG.Permutation.FiveTransitive.Degree19LongPrimeNormalizers
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

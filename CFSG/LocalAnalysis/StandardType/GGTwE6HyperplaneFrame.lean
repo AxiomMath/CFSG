@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6ThreeNonToralFpf
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeA2BlockTwoCore
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FixedA2SL3
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -406,33 +407,6 @@ theorem adAct_zpow_eq_self {w : WeylGroup .E6} {v : Fin Tag.E6.rank → ZMod 3}
   | zero => rw [zpow_zero, adAct_one]
   | succ m ih => rw [zpow_add_one, adAct_mul, h, ih]
   | pred m ih => rw [zpow_sub_one, adAct_mul, hinv, ih]
-
-open scoped Pointwise in
-theorem exists_mul_zpow_of_mem_sup_zpowers {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hc : ∀ h ∈ H, h * g = g * h) {x : G} (hx : x ∈ H ⊔ Subgroup.zpowers g) :
-    ∃ h ∈ H, ∃ m : ℤ, x = h * g ^ m := by
-  have hgN : g ∈ Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn
-      rw [← hc n hn, mul_inv_cancel_right]
-      exact hn
-    · intro hn
-      have h1 := hc _ hn
-      have h2 : n = g * n * g⁻¹ := by
-        calc n = g⁻¹ * (g * n * g⁻¹ * g) := by group
-          _ = g⁻¹ * (g * (g * n * g⁻¹)) := by rw [h1]
-          _ = g * n * g⁻¹ := by group
-      rw [h2]
-      exact hn
-  have hx' : x ∈ ((H : Set G) * (Subgroup.zpowers g : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left H (Subgroup.zpowers g)
-      ((Subgroup.zpowers_le).mpr hgN)]
-    exact hx
-  obtain ⟨h, hh, t, ht, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  exact ⟨h, hh, m, rfl⟩
 
 theorem exists_hyperplane_frame_of_zpowers_c {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {E : Subgroup (ModGL .E6 L)} [Finite E] (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ 4)

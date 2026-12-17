@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,11 +35,6 @@ theorem card_binaryMinusForm_zero :
     Nat.card {x : Fin 4 → ZMod 2 // binaryMinusForm x = 0} = 6 := by
   rw [Nat.card_eq_fintype_card]
   decide
-
-theorem zmod_two_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl h
-  · rfl
 
 theorem exists_basis_plus (q : QuadraticForm (ZMod 2) V) (b : Basis (Fin 2 ⊕ Fin 2) (ZMod 2) V)
     (hb : ∀ x y : Fin 2 → ZMod 2,
@@ -100,7 +98,7 @@ theorem binary_quadratic_four_normal_forms (hV : finrank (ZMod 2) V = 4)
         Nat.card {v : V // q v = 0} = 6) := by
   have : FiniteDimensional (ZMod 2) V := Module.finite_of_finrank_pos (by omega)
   have hnd : (polarBilin q).Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv =>
+    nondegenerate_polarBilin fun v hv =>
       hq v fun w => by rw [← polar_eq_add_add, hv w]
   obtain ⟨-, -, hnf, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms q hnd
@@ -109,8 +107,8 @@ theorem binary_quadratic_four_normal_forms (hV : finrank (ZMod 2) V = 4)
     have hcard : Nat.card {v : V // q v = 0} = 10 := by
       rw [card_zero_eq_of_basis q b' _ hb', card_binaryPlusForm_zero]
     exact Or.inl ⟨⟨⟨b', hb'⟩, hcard⟩, fun h => by omega⟩
-  · have hβ1 : β = 1 := zmod_two_eq_one_of_ne_zero hβ
-    have hγ1 : γ = 1 := zmod_two_eq_one_of_ne_zero fun h => hγ 0 (by rw [h]; ring)
+  · have hβ1 : β = 1 := zmod_two_eq_one hβ
+    have hγ1 : γ = 1 := zmod_two_eq_one fun h => hγ 0 (by rw [h]; ring)
     subst hβ1 hγ1
     obtain ⟨b', hb'⟩ := exists_basis_minus q b hb
     have hcard : Nat.card {v : V // q v = 0} = 6 := by

@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -196,18 +198,10 @@ theorem dihedral6_pow_six (a : DihedralGroup 6) : a ^ 6 = 1 := by
   revert a
   decide
 
-theorem dihedral6_pow_three_of_odd {a : DihedralGroup 6} (ha : Odd (orderOf a)) : a ^ 3 = 1 := by
-  have h6 : orderOf a ∣ 6 := orderOf_dvd_of_pow_eq_one (dihedral6_pow_six a)
-  have h3 : orderOf a ∣ 3 := by
-    have : Nat.Coprime (orderOf a) 2 := ha.coprime_two_right
-    have h6' : orderOf a ∣ 3 * 2 := h6
-    exact this.dvd_of_dvd_mul_right h6'
-  exact orderOf_dvd_iff_pow_eq_one.mp h3
-
 theorem dihedral6_eq_of_odd {a b : DihedralGroup 6} (ha : Odd (orderOf a))
     (hb : Odd (orderOf b)) (h : (a⁻¹ * b) * (a⁻¹ * b) = 1) : a = b := by
-  have ha3 := dihedral6_pow_three_of_odd ha
-  have hb3 := dihedral6_pow_three_of_odd hb
+  have ha3 := dih_pow_three_of_odd ha
+  have hb3 := dih_pow_three_of_odd hb
   clear ha hb
   revert a b
   decide
@@ -281,21 +275,12 @@ theorem pow_three_comm {x z t : G} (hz2 : z * z = 1) (hzt : z * t = t * z)
   · calc x * x * x * t * (x * x * x)⁻¹ = x * (x * (x * t * x⁻¹) * x⁻¹) * x⁻¹ := by group
       _ = t := by rw [hxt, hxz, hxzt]
 
-theorem conj_pow_eq_of_comm {c a : G} (h : c * a * c⁻¹ = a) (m : ℕ) :
-    c ^ m * a * (c ^ m)⁻¹ = a := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc c ^ (m + 1) * a * (c ^ (m + 1))⁻¹ = c * (c ^ m * a * (c ^ m)⁻¹) * c⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; group
-      _ = a := by rw [ih, h]
-
 theorem pow_act_of_mod {x z t : G} (hz2 : z * z = 1) (hzt : z * t = t * z)
     (hxz : x * z * x⁻¹ = z * t) (hxt : x * t * x⁻¹ = z) {k : ℕ} (hk : k % 3 = 1) :
     x ^ k * z * (x ^ k)⁻¹ = z * t ∧ x ^ k * t * (x ^ k)⁻¹ = z := by
   obtain ⟨hcz, hct⟩ := pow_three_comm hz2 hzt hxz hxt
-  have hcz' : ∀ m : ℕ, (x ^ 3) ^ m * z * ((x ^ 3) ^ m)⁻¹ = z := fun m => conj_pow_eq_of_comm hcz m
-  have hct' : ∀ m : ℕ, (x ^ 3) ^ m * t * ((x ^ 3) ^ m)⁻¹ = t := fun m => conj_pow_eq_of_comm hct m
+  have hcz' : ∀ m : ℕ, (x ^ 3) ^ m * z * ((x ^ 3) ^ m)⁻¹ = z := fun m => pow_conj_fix hcz m
+  have hct' : ∀ m : ℕ, (x ^ 3) ^ m * t * ((x ^ 3) ^ m)⁻¹ = t := fun m => pow_conj_fix hct m
   have hk' : k = 3 * (k / 3) + 1 := by omega
   have hxk : x ^ k = (x ^ 3) ^ (k / 3) * x := by
     rw [← pow_mul, ← pow_succ]
@@ -316,41 +301,6 @@ theorem pow_act_of_mod {x z t : G} (hz2 : z * z = 1) (hzt : z * t = t * z)
     calc (x ^ 3) ^ (k / 3) * x * t * ((x ^ 3) ^ (k / 3) * x)⁻¹
         = (x ^ 3) ^ (k / 3) * (x * t * x⁻¹) * ((x ^ 3) ^ (k / 3))⁻¹ := by group
       _ = z := by rw [hxt, hcz']
-
-theorem pow_mul_mem {W : Subgroup G} {x w : G} (hx : x ∈ Subgroup.normalizer (W : Set G))
-    (hw : w ∈ W) (k : ℕ) : ∃ w' ∈ W, (x * w) ^ k = x ^ k * w' := by
-  induction k with
-  | zero => exact ⟨1, W.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨w', hw', h⟩ := ih
-    have hxi : x⁻¹ ∈ Subgroup.normalizer (W : Set G) := Subgroup.inv_mem _ hx
-    have : x⁻¹ * w' * x⁻¹⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hxi w').mp hw'
-    refine ⟨(x⁻¹ * w' * x) * w, W.mul_mem (by simpa using this) hw, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-theorem mem_normalizer_centralizer {W : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (W : Set G), ∀ c ∈ Subgroup.centralizer (W : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro w hw
-    have hgi : g⁻¹ ∈ Subgroup.normalizer (W : Set G) := Subgroup.inv_mem _ hg
-    have h1 : g⁻¹ * w * g ∈ W := by simpa using (Subgroup.mem_normalizer_iff.mp hgi w).mp hw
-    have h2 := hc _ h1
-    calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [h2]
-      _ = (g * c * g⁻¹) * w := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    exact key g hg c hc
-  · intro hc
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-    simpa [mul_assoc] using this
 
 end Cycle
 

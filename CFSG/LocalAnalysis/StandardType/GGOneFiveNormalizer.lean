@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,52 +23,9 @@ variable {G : Type} [Group G]
 
 section Conj
 
-theorem le_normalizer_of_map_conj_le {S H : Subgroup G}
-    (h : ∀ g ∈ S, H.map (MulAut.conj g).toMonoidHom ≤ H) :
-    S ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact h g hg ⟨k, hk, rfl⟩
-  · intro hk
-    have := h g⁻¹ (S.inv_mem hg) ⟨g * k * g⁻¹, hk, rfl⟩
-    simpa [mul_assoc] using this
-
 theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H :=
   Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
-theorem map_conj_eq_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H :=
-  map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)
-
-theorem map_conj_map_conj (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext k
-  simp [mul_assoc]
-
-theorem mem_normalizer_iff_map_conj {H : Subgroup G} {g : G} :
-    g ∈ Subgroup.normalizer (H : Set G) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
-
-theorem map_conj_inv_map_conj (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  rw [map_conj_map_conj, mul_inv_cancel]
-  ext k
-  simp
-
-theorem map_conj_injective (g : G) :
-    Function.Injective (fun H : Subgroup G => H.map (MulAut.conj g).toMonoidHom) :=
-  Subgroup.map_injective (MulAut.conj g).injective
-
-theorem map_conj_le_map_conj_iff {H K : Subgroup G} (g : G) :
-    H.map (MulAut.conj g).toMonoidHom ≤ K.map (MulAut.conj g).toMonoidHom ↔ H ≤ K :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective
 
 theorem map_conj_lt_map_conj_iff {H K : Subgroup G} (g : G) :
     H.map (MulAut.conj g).toMonoidHom < K.map (MulAut.conj g).toMonoidHom ↔ H < K := by
@@ -76,13 +36,6 @@ theorem zpowers_map_conj_of_commute {b g : G} (h : g * b = b * g) :
   rw [MonoidHom.map_zpowers]
   congr 1
   simp [h, mul_assoc]
-
-theorem centralizer_map_conj_of_commute {y g : G} (h : g * y = y * g) :
-    (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({y} : Set G) := by
-  apply map_conj_eq_of_mem
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact h
 
 theorem isSubnormal_map_conj {A B : Subgroup G} (h : IsSubnormal A B) (g : G) :
     IsSubnormal (A.map (MulAut.conj g).toMonoidHom) (B.map (MulAut.conj g).toMonoidHom) :=
@@ -143,7 +96,7 @@ theorem image_map_conj (p : ℕ) {X : Subgroup G} {g : G} (hg : g ∈ X) (M : Su
 theorem largeEvenPComponent_map_conj {p : ℕ} {X K : Subgroup G} (h : LargeEvenPComponent p X K)
     {g : G} (hg : g ∈ X) : LargeEvenPComponent p X (K.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hKX, hsn, hcomp, hmin⟩ := h
-  have hX : X.map (MulAut.conj g).toMonoidHom = X := map_conj_eq_of_mem hg
+  have hX : X.map (MulAut.conj g).toMonoidHom = X := ggRCS_map_conj_eq_of_mem hg
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact hX ▸ Subgroup.map_mono hKX
   · have := isSubnormal_map_conj hsn g
@@ -154,15 +107,15 @@ theorem largeEvenPComponent_map_conj {p : ℕ} {X K : Subgroup G} (h : LargeEven
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj _).surjective] at this
   · intro J hJ hJsn heq
     have hJ' : (J.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = J :=
-      map_conj_inv_map_conj J g
+      map_conj_cancel J g
     have hlt : J.map (MulAut.conj g⁻¹).toMonoidHom < K := by
       rw [← map_conj_lt_map_conj_iff g, hJ']
       exact hJ
     have hsn' : IsSubnormal (J.map (MulAut.conj g⁻¹).toMonoidHom) X := by
       have := isSubnormal_map_conj hJsn g⁻¹
-      rwa [map_conj_eq_of_mem (X.inv_mem hg)] at this
+      rwa [ggRCS_map_conj_eq_of_mem (X.inv_mem hg)] at this
     apply hmin _ hlt hsn'
-    refine map_conj_injective (QuotientGroup.mk' (LargeEvenPPrimeCore p X) ⟨g, hg⟩) ?_
+    refine a6vi_map_conj_injective (QuotientGroup.mk' (LargeEvenPPrimeCore p X) ⟨g, hg⟩) ?_
     dsimp only
     rw [← image_map_conj p hg, ← image_map_conj p hg, hJ']
     exact heq
@@ -201,7 +154,7 @@ theorem largeEvenSHat_map_conj {p : ℕ} {B : Subgroup G} {y : G} {K : Subgroup 
   have hgC : g ∈ Subgroup.centralizer ({y} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hyB)
   refine ⟨hBmax, hyB, hy1, ?_, largeEvenPComponent_map_conj hpc hgC, ?_⟩
-  · rw [← map_conj_eq_of_mem hgC]
+  · rw [← ggRCS_map_conj_eq_of_mem hgC]
     exact Subgroup.map_mono hKC
   · intro b
     by_cases hb : b ∈ B
@@ -210,9 +163,9 @@ theorem largeEvenSHat_map_conj {p : ℕ} {B : Subgroup G} {y : G} {K : Subgroup 
       have hN : b ∈ Subgroup.normalizer
             ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ↔
           b ∈ Subgroup.normalizer (K : Set G) := by
-        rw [mem_normalizer_iff_map_conj, mem_normalizer_iff_map_conj, map_conj_map_conj, ← hgb,
-          ← map_conj_map_conj]
-        exact (map_conj_injective g).eq_iff
+        rw [sz32b_mem_normalizer_iff_map, sz32b_mem_normalizer_iff_map, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← hgb,
+          ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
+        exact (a6vi_map_conj_injective g).eq_iff
       have hC : (⁅K.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers b⁆ : Subgroup G) ≤
             LargeEvenPPrimeCoreOf p (K.map (MulAut.conj g).toMonoidHom) ↔
           (⁅K, Subgroup.zpowers b⁆ : Subgroup G) ≤ LargeEvenPPrimeCoreOf p K := by
@@ -240,9 +193,9 @@ theorem ggNbr_map_conj {p : ℕ} {B : Subgroup G} {x : G} {D J : Subgroup G} {y 
     have hmem : g * a * g⁻¹ ∈ LargeEvenPLayer p (Subgroup.centralizer ({y} : Set G)) :=
       conj_mem_largeEvenPLayer hgC ha
     refine le_trans (le_of_eq ?_) (le_iSup_of_le (g * a * g⁻¹) (le_iSup_of_le hmem le_rfl))
-    rw [map_conj_map_conj]
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     have hga : g * a⁻¹ = (g * a * g⁻¹)⁻¹ * g := by group
-    rw [hga, ← map_conj_map_conj, map_conj_eq_of_mem_normalizer hgJ]
+    rw [hga, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_conj_eq_of_mem_normalizer hgJ]
   · rw [largeEvenPPrimeCoreOf_map_conj, ← zpowers_map_conj_of_commute (hcomm x hx),
       ← Subgroup.map_commutator, map_conj_le_map_conj_iff]
     exact hnc
@@ -268,9 +221,9 @@ theorem mem_normalizer_of_sstar {p : ℕ} {B : Subgroup G} {x : G} {L : Subgroup
     (hg : g ∈ Subgroup.centralizer ({x} : Set G)) : g ∈ Subgroup.normalizer (L : Set G) := by
   have hcomp := hS.2.2.2.1
   have hcomp' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hcomp g
-  rw [map_conj_eq_of_mem hg] at hcomp'
+  rw [ggRCS_map_conj_eq_of_mem hg] at hcomp'
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hcomp' hcomp with h | h
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     obtain ⟨S, hSL, hSp, hSnc⟩ := hnc
     have hle : L.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer (L : Set G) :=
@@ -280,15 +233,6 @@ theorem mem_normalizer_of_sstar {p : ℕ} {B : Subgroup G} {x : G} {L : Subgroup
     exact hSnc (isCyclic_of_surjective
       (S.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
       (MulEquiv.surjective _))
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {L D : Subgroup G} {g : G}
-    (hgL : g ∈ Subgroup.normalizer (L : Set G)) (hgD : g ∈ Subgroup.centralizer (D : Set G)) :
-    g ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hgL ⊢
-  have hgD' := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hgD)
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hgL h, hgD' h]
 
 theorem centralizer_le_normalizer_ggG0 {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : LargeEvenSStar p B x L)
@@ -305,7 +249,7 @@ theorem centralizer_le_normalizer_ggG0 {p : ℕ} {B : Subgroup G} {x : G} {L D J
   have hNJ : Subgroup.centralizer (B : Set G) ≤ Subgroup.normalizer (J : Set G) := by
     rw [hDJ.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg =>
-      map_conj_largeEvenLayer_le (mem_normalizer_inf_centralizer (hNL g hg) (hCD hg))
+      map_conj_largeEvenLayer_le (l94_normalizes_inf (hNL g hg) (hCD hg))
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_ggG0_le hx hg (hNL g hg) (hNJ hg)
 
 theorem bstar_le_normalizer_ggG0 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -323,22 +267,6 @@ open scoped Pointwise
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (B : Subgroup G) :
-    Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun k hk => ?_
-  rintro _ ⟨h, hh, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hh
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  have hb' : k⁻¹ * b * k ∈ B := (Subgroup.mem_normalizer_iff''.mp hk b).mp hb
-  have hc := hh _ hb'
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc b * (k * h * k⁻¹) = k * ((k⁻¹ * b * k) * h) * k⁻¹ := by group
-    _ = k * (h * (k⁻¹ * b * k)) * k⁻¹ := by rw [hc]
-    _ = k * h * k⁻¹ * b := by group
-
 theorem normalizer_le_of_frattini {p : ℕ} (hp : p.Prime) {B Bs H : Subgroup G}
     (hBs : GGBstar p B Bs)
     (hΩ : ∀ P : Subgroup G, P ≤ Subgroup.centralizer (B : Set G) → IsPGroup p P → Bs ≤ P →
@@ -350,7 +278,7 @@ theorem normalizer_le_of_frattini {p : ℕ} (hp : p.Prime) {B Bs H : Subgroup G}
   intro g hg
   set C := Subgroup.centralizer (B : Set G) with hCdef
   have hgC : C.map (MulAut.conj g).toMonoidHom = C :=
-    map_conj_eq_of_mem_normalizer (normalizer_le_normalizer_centralizer B hg)
+    map_conj_eq_of_mem_normalizer (normalizer_le_normalizer_CE B hg)
   have hBsC : Bs ≤ C := hBs.le_centralizer
   have hBsG : IsPGroup p Bs := fun b => ⟨1, Subtype.ext (by simpa using hBs.2.1.2 b b.2)⟩
   have hBsp : IsPGroup p (Bs.subgroupOf C) :=
@@ -378,7 +306,7 @@ theorem normalizer_le_of_frattini {p : ℕ} (hp : p.Prime) {B Bs H : Subgroup G}
       Subgroup.coe_inv, hφ]
     group
   have hcg : (c : G) * g ∈ Subgroup.normalizer (Bs : Set G) := by
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have hle : Bs.map (MulAut.conj ((c : G) * g)).toMonoidHom ≤ Bs := by
       rintro _ ⟨b, hb, rfl⟩
       refine hΩ P hPC hPp hBsP _ (hmemP b hb) ?_

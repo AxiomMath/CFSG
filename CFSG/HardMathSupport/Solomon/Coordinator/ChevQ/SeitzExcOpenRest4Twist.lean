@@ -468,7 +468,7 @@ theorem griessYT_mono (a : Fin Tag.E8.rank → Kˣ) : griessYT K a ∈ monomialS
   mul_mem griessY_mono (Subgroup.mem_sup_left (rootDiagUnit_mem_torus_E8 a))
 
 theorem griessYT_mem (a : Fin Tag.E8.rank → Kˣ) : griessYT K a ∈ adjointGroup Tag.E8 K :=
-  mul_mem griessY_mem (torusGroup_le_adjointGroup_E8' (rootDiagUnit_mem_torus_E8 a))
+  mul_mem griessY_mem (ComponentClassification.RankTwoExceptional.E8.torusGroup_le_adjointGroup_e8 (rootDiagUnit_mem_torus_E8 a))
 
 theorem weylQuotient_griessYT (a : Fin Tag.E8.rank → Kˣ) :
     weylQuotientHom Tag.E8 K ⟨griessYT K a, griessYT_mono a⟩ = griessW := by
@@ -568,9 +568,9 @@ theorem griessT_exp_injective (hζ : IsPrimitiveRoot ζ 5) (a : Fin Tag.E8.rank 
   subst hk
   have h2 : griessZ hζ ^ (i : ℕ) * griessX hζ ^ (j : ℕ) =
       griessZ hζ ^ (i' : ℕ) * griessX hζ ^ (j' : ℕ) := mul_right_cancel h
-  rw [griessZ, griessX, SeitzExcOpenRest4Griess.rootDiagUnit_pow,
-    SeitzExcOpenRest4Griess.rootDiagUnit_pow, SeitzExcOpenRest4Griess.rootDiagUnit_pow,
-    SeitzExcOpenRest4Griess.rootDiagUnit_pow, ← rootDiagUnit_mul, ← rootDiagUnit_mul] at h2
+  rw [griessZ, griessX, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow,
+    Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow,
+    Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow, ← rootDiagUnit_mul, ← rootDiagUnit_mul] at h2
   have h3 := rootDiagUnit_inj h2
   have hu := griessU_prim hζ
   have h4 : griessU hζ ^ (i : ℕ) = griessU hζ ^ (i' : ℕ) := by
@@ -718,8 +718,8 @@ theorem hyperGen_griessCubeT [Finite K] (hζ : IsPrimitiveRoot ζ 5) (a : Fin Ta
   have hT : ∀ t ∈ torusGroup Tag.E8 K, t ∈ griessHmT hζ a := by
     intro t ht
     obtain ⟨b, rfl⟩ :=
-      CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
-    refine hmem hF1 hi1 _ (torusGroup_le_adjointGroup_E8' ht) ?_ ?_
+      StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
+    refine hmem hF1 hi1 _ (ComponentClassification.RankTwoExceptional.E8.torusGroup_le_adjointGroup_e8 ht) ?_ ?_
     · show griessZ hζ * rootDiagUnit Tag.E8 b = rootDiagUnit Tag.E8 b * griessZ hζ
       rw [griessZ, rootDiagUnit_comm]
     · show griessX hζ * rootDiagUnit Tag.E8 b = rootDiagUnit Tag.E8 b * griessX hζ
@@ -761,7 +761,7 @@ theorem hyperGen_griessCubeT [Finite K] (hζ : IsPrimitiveRoot ζ 5) (a : Fin Ta
     rcases List.mem_append.1 hr with hr | hr
     · refine (Heis.rootSubgroup_le_rootSpan_of_mem (S := sigmaSetE8A4 e8VA) ?_).trans
         (hrange e8VA hA)
-      rw [sigmaSet_e8VA]
+      rw [Foote.Coordinator.TwistedFrame.QuasiE8Ten.sigmaSet_A]
       exact hr
     · refine (Heis.rootSubgroup_le_rootSpan_of_mem (S := sigmaSetE8A4 griessV) ?_).trans
         (hrange griessV hV)

@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.IP
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,21 +18,13 @@ open Subgroup CFSG.GH74.GLS.Stage1.Thm6
 
 variable {G : Type*} [Group G]
 
-theorem zpowers_sq_cases {x a : G} (hx : x * x = 1) (ha : a ∈ Subgroup.zpowers x) :
-    a = 1 ∨ a = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul, hx2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
-
 theorem zpowers_inf_zpowers {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a ≠ b) :
     Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
   rw [eq_bot_iff]
   rintro c ⟨hca, hcb⟩
-  rcases zpowers_sq_cases ha hca with rfl | rfl
+  rcases mem_zpowers_involution ha hca with rfl | rfl
   · exact Subgroup.one_mem _
-  · rcases zpowers_sq_cases hb hcb with h | h
+  · rcases mem_zpowers_involution hb hcb with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exact absurd h hab
 
@@ -39,14 +37,14 @@ theorem isFour_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) 
     obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     exact (Commute.zpow_zpow (show Commute a b from hc) k l).eq
   refine ⟨(isElemAb2_zpowers ha).sup (isElemAb2_zpowers hb) hcomm, ?_⟩
-  rw [card_sup_of_commute hcomm (zpowers_inf_zpowers ha hb hab), card_zpowers_of_sq ha ha1,
+  rw [card_sup_of_comm hcomm (zpowers_inf_zpowers ha hb hab), card_zpowers_of_sq ha ha1,
     card_zpowers_of_sq hb hb1]
 
 theorem no_two_fours {C : Subgroup G} (hr : Rank2Le C 3) {A B : Subgroup G} (hA : IsFour A)
     (hB : IsFour B) (hAC : A ≤ C) (hBC : B ≤ C) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hd : A ⊓ B = ⊥) : False := by
   have hE : IsElemAb2 (A ⊔ B) := hA.1.sup hB.1 hc
-  have hcard : Nat.card ↥(A ⊔ B) = 16 := by rw [card_sup_of_commute hc hd, hA.2, hB.2]
+  have hcard : Nat.card ↥(A ⊔ B) = 16 := by rw [card_sup_of_comm hc hd, hA.2, hB.2]
   have := hr (A ⊔ B) (sup_le hAC hBC) hE
   rw [hcard] at this
   norm_num at this
@@ -99,7 +97,7 @@ theorem HBase.x_central (h : HBase G x S T P Q Rd F) : ∀ t ∈ T, x * t = t * 
 
 theorem HBase.mem_R (h : HBase G x S T P Q Rd F) {a : G} :
     a ∈ P ⊔ Q ↔ ∃ p ∈ P, ∃ q ∈ Q, a = p * q :=
-  ⟨fun ha => mem_sup_of_commute h.PQ_comm ha, by
+  ⟨fun ha => HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.PQ_comm ha, by
     rintro ⟨p, hp, q, hq, rfl⟩; exact Subgroup.mul_mem_sup hp hq⟩
 
 theorem HBase.R_normal (h : HBase G x S T P Q Rd F) : NormalIn (P ⊔ Q) T := by
@@ -256,9 +254,9 @@ theorem HBase.Z_cases (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow (show Commute x z from (hz.z_central x h.x_mem_T).symm) k l).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hu
-  rcases zpowers_sq_cases h.x_sq ha with rfl | rfl <;>
-    rcases zpowers_sq_cases hz.z_sq hb with rfl | rfl <;> simp
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu
+  rcases mem_zpowers_involution h.x_sq ha with rfl | rfl <;>
+    rcases mem_zpowers_involution hz.z_sq hb with rfl | rfl <;> simp
 
 theorem HBase.P_inf_Z (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
     (h4 : Nat.card (omegaZ T) = 4) {u : G} (huP : u ∈ P) (huZ : u ∈ omegaZ T) :

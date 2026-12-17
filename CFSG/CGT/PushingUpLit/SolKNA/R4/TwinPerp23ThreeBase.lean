@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23TwoCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -134,7 +136,7 @@ theorem u_mem_bGrp (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) : D.u ∈ bGrp
 
 theorem bGrp_comm (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) :
     ∀ x ∈ bGrp D, ∀ y ∈ bGrp D, x * y = y * x := by
-  refine T7A.commutes_closure ?_
+  refine GH74.GLS.Stage2.Signalizer.Odd87.closure_comm ?_
   intro a ha b hb
   have hmem : ∀ x ∈ ({t, D.F.j, D.ce} : Set Y), x ∈ W := by
     intro x hx
@@ -145,7 +147,7 @@ theorem bGrp_comm (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) :
   exact hc a (hmem a ha) b (hmem b hb)
 
 theorem bGrp_sq (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) : ∀ x ∈ bGrp D, x * x = 1 := by
-  refine T7A.sq_closure ?_ (bGrp_comm D hc |> fun h a ha b hb => h a (Subgroup.subset_closure ha) b
+  refine sq_closure ?_ (bGrp_comm D hc |> fun h a ha b hb => h a (Subgroup.subset_closure ha) b
     (Subgroup.subset_closure hb))
   intro a ha
   rcases ha with rfl | rfl | rfl
@@ -172,19 +174,11 @@ theorem card_bGrp (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) (he1 : D.ce ≠
     (j_ne_one D) (t_ne_j D hc) he1 (j_comm_t D hc).symm (hc _ D.t_mem_W _ D.e_mem_W)
     (hc _ D.j_mem_W _ D.e_mem_W) hnot
 
-omit D in
-theorem mem_normalizer_of_conjSub_le {B : Subgroup Y} {g : Y} (h : conjSub g B ≤ B) :
-    g ∈ Subgroup.normalizer (B : Set Y) := by
-  have hcard : Nat.card B ≤ Nat.card (conjSub g B) := by
-    unfold conjSub
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact mem_normalizer_iff_conjSub_eq.mpr (Subgroup.eq_of_le_of_card_ge h hcard)
-
 theorem mgrp_le_normalizer_bGrp (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω)
     (c : Q3CL.Thompson.Ctx Ω W) :
     MGrp Ω W ≤ Subgroup.normalizer (bGrp D : Set Y) := by
   intro g hg
-  apply mem_normalizer_of_conjSub_le
+  apply Thompson.mem_normalizer_of_conjSub_le
   have hN := D.mgrp_le_normalizer hΩ hW c hg
   have hE : Subgroup.closure ({t, D.F.j} : Set Y) ≤ bGrp D := by
     rw [Subgroup.closure_le]
@@ -243,7 +237,7 @@ theorem exists_normalizer_conj_of_mem_bGrp (hΩ : HypOmegaGen Ω) (hW : W ∈ WS
     (c : Q3CL.Thompson.Ctx Ω W) {x : Y} (hx : x ∈ bGrp D) (hx1 : x ≠ 1) :
     ∃ g ∈ Subgroup.normalizer (bGrp D : Set Y),
       x = g * t * g⁻¹ ∨ x = g * D.u * g⁻¹ ∨ x = g * D.ce * g⁻¹ := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hMN := mgrp_le_normalizer_bGrp D hΩ hW c
   have hrN : D.F.ρ.r ∈ Subgroup.normalizer (bGrp D : Set Y) := hMN D.r_mem_mgrp
   have hsN : D.F.ρ₃.r ∈ Subgroup.normalizer (bGrp D : Set Y) := hMN D.s_mem_mgrp
@@ -270,7 +264,7 @@ theorem exists_normalizer_conj_of_mem_bGrp (hΩ : HypOmegaGen Ω) (hW : W ∈ WS
 theorem ce_ne_one_of_wCentral (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω)
     (c : Q3CL.Thompson.Ctx Ω W) (hwc : TwinPerp.WCentralNontrivial W) : D.ce ≠ 1 := by
   obtain ⟨w, hwW, hw1, hwcen⟩ := hwc
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hfix : ∀ g ∈ MGrp Ω W, g * w * g⁻¹ = w := fun g hg => by
     have := hwcen g (Thompson.MGrp_le_normalizer Ω W hg)
     rw [this]; group

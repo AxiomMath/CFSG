@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCaseIIDual
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem ggResII_isRefl (hp2 : p ≠ 2) {t : V ≃ₗ[ZMod p] V} {H : V} {A : Mod
   have hH : H ≠ 0 := by
     rintro rfl
     rw [map_zero] at h2
-    exact zmod_two_ne_zero hp2 h2.symm
+    exact two_ne_zero_of_ne_two hp2 h2.symm
   refine ⟨LinearEquiv.ext fun w => ?_, ?_⟩
   · show t (t w) = w
     rw [ht, ht, map_sub, map_smul, h2, smul_eq_mul]
@@ -28,15 +29,15 @@ theorem ggResII_isRefl (hp2 : p ≠ 2) {t : V ≃ₗ[ZMod p] V} {H : V} {A : Mod
         Submodule.span (ZMod p) {H} := by
       apply le_antisymm
       · rintro v ⟨w, rfl⟩
-        rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, ht, sub_sub_cancel_left,
+        rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, ht, sub_sub_cancel_left,
           ← neg_smul]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self H)
       · rw [Submodule.span_le, Set.singleton_subset_iff]
         refine ⟨-(2 : ZMod p)⁻¹ • H, ?_⟩
-        rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, ht, sub_sub_cancel_left,
+        rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, ht, sub_sub_cancel_left,
           map_smul, h2, smul_eq_mul, ← neg_smul]
         rw [show -(-(2 : ZMod p)⁻¹ * 2) = 1 by
-          rw [neg_mul, neg_neg, inv_mul_cancel₀ (zmod_two_ne_zero hp2)], one_smul]
+          rw [neg_mul, neg_neg, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2)], one_smul]
     rw [hrange]
     exact finrank_span_singleton hH
 

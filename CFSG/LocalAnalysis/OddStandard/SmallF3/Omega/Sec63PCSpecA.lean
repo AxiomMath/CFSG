@@ -45,7 +45,7 @@ theorem allInvConj_spec {cap m : ℕ} (hn : n < 2 ^ 32) {gs : List Table}
     obtain ⟨j, hj, hjeq⟩ := h1
     rw [← getElem!_pos (mulClosureH n gs.toArray cap).1 j hj] at hjeq
     refine ⟨tablePerm n (mulClosureH n gs.toArray cap).1[j]!, (hrep j hj).2, ?_⟩
-    have h2 := (tblEq_iff_eq (Rep.compT hxk (hrep j hj).1) (Rep.compT (hrep j hj).1 hb)).1 hjeq
+    have h2 := (KS.Tbl.tblEq_iff_eq (Rep.compT hxk (hrep j hj).1) (Rep.compT (hrep j hj).1 hb)).1 hjeq
     rw [eq_mul_inv_iff_mul_eq]
     exact h2
 

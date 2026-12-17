@@ -59,7 +59,7 @@ theorem suzuki_chapter6_section2_2_example3_involution_mem_center
     rw [commute_iff_eq]
     exact (Subgroup.mem_center_iff.mp z.property (q t)).symm
   have hzt : (z : G ⧸ N) = q t :=
-    example3_commuting_involutions_eq Qbar
+    lemma114_commuting_involutions_eq_of_sylow_unique Qbar
       (example3_sylow_involution_unique Qbar hQbar) hzI hqtI hcomm
   change q t ∈ Subgroup.center (G ⧸ N)
   rw [← hzt]

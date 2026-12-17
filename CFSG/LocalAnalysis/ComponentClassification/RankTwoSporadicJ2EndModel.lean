@@ -37,11 +37,6 @@ structure J2EndFacts : Prop where
   fixCount_ne : ∀ z ∈ ⁅centralizerIn P permA, centralizerIn P permA⁆, z ^ 2 = 1 → z ≠ 1 →
     Models.fixCount z ≠ 15
 
-theorem getElem!_mem_toList {c : ArrCert} {i : ℕ} (hi : i < c.pts.size) :
-    c.pts[i]! ∈ c.pts.toList := by
-  rw [getElem!_pos c.pts i hi]
-  exact Array.getElem_mem_toList hi
-
 theorem mem_of_inEnum {gs : Array (Array ℕ)} {c : ArrCert} (hc : enumOK 315 gs j2PS c = true)
     {t : Array ℕ} {x : Equiv.Perm (Fin 315)} (ht : Rep 315 t x) (h : inEnum c t = true) :
     x ∈ closure (permsA 315 gs) :=
@@ -84,7 +79,7 @@ theorem j2EndFacts_of_check
   · exact (j2InP_iff _ _ hra).mp ha0P
   ·
     intro e hE e' hE'
-    refine commute_of_mem_closure ?_ hE (hconjE e' hE')
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hE (hconjE e' hE')
     rintro _ ⟨i, hi, rfl⟩ _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
     have h1 := allLt_spec (allLt_spec hcomm hi) hj
     rw [hfa]
@@ -95,7 +90,7 @@ theorem j2EndFacts_of_check
     obtain ⟨i, hi, hri⟩ := enumOK_exists_rep j2PS_lt hcE hmem
     have h1 : inEnum (enumBfs 315 j2E0 j2PS j2Fuel) (conjInvA 315 a0 j2E0[0]!) = true := by
       rw [inEnum, List.any_eq_true]
-      exact ⟨_, getElem!_mem_toList hi, (eqA_iff (rep_conjInvA ha0v he) hri).mpr rfl⟩
+      exact ⟨_, EvenSporadicStandard.HSStd.Zassenhaus.zasPts_mem hi, (eqA_iff (rep_conjInvA ha0v he) hri).mpr rfl⟩
     rw [h1] at hnot
     exact Bool.noConfusion hnot
   ·
@@ -115,7 +110,7 @@ theorem j2EndFacts_of_check
         rw [Bool.and_eq_true] at this
         exact eq_of_eqA (rep_compA (hrx i) (hrep j hj)) (rep_compA (hrep j hj) (hrx i))
           (allLt_spec this.2 hj)
-      exact (commute_of_mem_closure (S := permsA 315 j2E0)
+      exact (QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure (S := permsA 315 j2E0)
         (T := {permOfArr 315 xs[(i : ℕ)]!}) (fun g hg _ ht => by
           rw [Set.mem_singleton_iff] at ht
           rw [ht]

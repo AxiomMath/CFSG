@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearInner
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,17 +55,6 @@ theorem congr_psl2FieldAut (σ : K ≃+* K) :
 
 open Matrix in
 omit [Finite K] in
-private theorem injective_map_subtype (k : Subfield K) :
-    Function.Injective (SpecialLinearGroup.map k.subtype :
-      SpecialLinearGroup (Fin 2) k →* SpecialLinearGroup (Fin 2) K) := by
-  intro g g' hgg'
-  refine Subtype.ext (Matrix.ext fun a b => Subtype.val_injective ?_)
-  have h1 := congrArg (fun x : SpecialLinearGroup (Fin 2) K =>
-    (x : Matrix (Fin 2) (Fin 2) K) a b) hgg'
-  simpa [SpecialLinearGroup.map_apply_coe] using h1
-
-open Matrix in
-omit [Finite K] in
 private theorem fixSubgroup_slFieldAut_eq_range {k : Subfield K} {σ : K ≃+* K}
     (hk : ∀ x, x ∈ k ↔ σ x = x) :
     fixSubgroup (CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 2) K σ) =
@@ -97,7 +87,7 @@ theorem perfectInLayer_fieldAut_two (σ : K ≃+* K) :
   set α := CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 2) K σ
   have hC := fixSubgroup_slFieldAut_eq_range (k := k) (σ := σ) hk
   let e : Matrix.SpecialLinearGroup (Fin 2) k ≃* ↥(fixSubgroup α) :=
-    (MonoidHom.ofInjective (injective_map_subtype k)).trans (MulEquiv.subgroupCongr hC.symm)
+    (MonoidHom.ofInjective (qd42_sl_map_subtype_injective k)).trans (MulEquiv.subgroupCongr hC.symm)
   have hαβ : ∀ x, LinearFlag.proj 2 K (α x) =
       LinearFlag.fieldAut 2 K σ (LinearFlag.proj 2 K x) :=
     fun x => (LinearFlag.descendAut_proj 2 K α x).symm
@@ -168,3 +158,98 @@ theorem perfectInLayer_projectiveSL_two {p : ℕ} (hp : p.Prime) (hpK : (p : K) 
     exact perfectInLayer_conj _ _ (perfectInLayer_fieldAut_two σ)
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.GorensteinWalter
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+public theorem linear_cases_two {p : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
+    (β : MulAut (LinearFlag.projectiveSL 2 K)) (hβ : β ^ p = 1) :
+    (∃ (A : GL (Fin 2) K) (c : Kˣ), A ^ p = Matrix.GeneralLinearGroup.scalar (Fin 2) c ∧
+      β = LinearFlag.conjAut 2 K A) ∨
+    (∃ (h : MulAut (LinearFlag.projectiveSL 2 K)) (σ : K ≃+* K), orderOf σ = p ∧
+      β = h * LinearFlag.fieldAut 2 K σ * h⁻¹) := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨β₀, hββ₀⟩ : ∃ β₀ : MulAut (PSL2 K), MulAut.congr (psl2Equiv K) β₀ = β :=
+    ⟨(MulAut.congr (psl2Equiv K)).symm β, (MulAut.congr (psl2Equiv K)).apply_symm_apply β⟩
+  have hβ₀p : β₀ ^ p = 1 :=
+    (MulAut.congr (psl2Equiv K)).injective (by rw [map_pow, hββ₀, hβ, map_one])
+  by_cases hD : β₀ ∈ (pglAction K).range
+  · left
+    obtain ⟨g, hg⟩ := hD
+    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
+    have hβA : β = LinearFlag.conjAut 2 K A := by
+      rw [← hββ₀, ← hg]
+      exact congr_pglAction_mk A
+    have hAp : A ^ p ∈ Subgroup.center (GL (Fin 2) K) := by
+      have h1 : pglAction K (Matrix.ProjGenLinGroup.mk (A ^ p)) = pglAction K 1 := by
+        rw [map_pow, map_pow, hg, hβ₀p, map_one]
+      exact Matrix.ProjGenLinGroup.mk_eq_one.1
+        (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K h1)
+    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hAp
+    obtain ⟨c, hc⟩ := hAp
+    exact ⟨A, c, hc.symm, hβA⟩
+  · right
+    have hne : β₀ ≠ 1 := fun h => hD ⟨1, by rw [map_one, h]⟩
+    have hord : orderOf β₀ = p := orderOf_eq_prime hβ₀p hne
+    obtain ⟨σ, hσ, g, hgσ⟩ :=
+      CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent hp β₀ hord hD
+    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
+    have hcongr : MulAut.congr (psl2Equiv K)
+        (pglAction K (Matrix.ProjGenLinGroup.mk A)) = LinearFlag.conjAut 2 K A :=
+      congr_pglAction_mk A
+    refine ⟨LinearFlag.conjAut 2 K A, σ, hσ, ?_⟩
+    rw [← hββ₀, hgσ, map_mul, map_mul, map_inv, hcongr, congr_psl2FieldAut]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.GorensteinWalter
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+public theorem linear_cases_three_two {K : Type} [Field K] [Finite K]
+    (β : MulAut (LinearFlag.projectiveSL 2 K)) (hβ : β ^ 3 = 1) :
+    (∃ (A : GL (Fin 2) K) (c : Kˣ), A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 2) c ∧
+      β = LinearFlag.conjAut 2 K A) ∨
+    (∃ (h : MulAut (LinearFlag.projectiveSL 2 K)) (σ : K ≃+* K), orderOf σ = 3 ∧
+      β = h * LinearFlag.fieldAut 2 K σ * h⁻¹) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨β₀, hββ₀⟩ : ∃ β₀ : MulAut (PSL2 K), MulAut.congr (psl2Equiv K) β₀ = β :=
+    ⟨(MulAut.congr (psl2Equiv K)).symm β, (MulAut.congr (psl2Equiv K)).apply_symm_apply β⟩
+  have hβ₀p : β₀ ^ 3 = 1 :=
+    (MulAut.congr (psl2Equiv K)).injective (by rw [map_pow, hββ₀, hβ, map_one])
+  by_cases hD : β₀ ∈ (pglAction K).range
+  · left
+    obtain ⟨g, hg⟩ := hD
+    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
+    have hβA : β = LinearFlag.conjAut 2 K A := by
+      rw [← hββ₀, ← hg]
+      exact congr_pglAction_mk A
+    have hAp : A ^ 3 ∈ Subgroup.center (GL (Fin 2) K) := by
+      have h1 : pglAction K (Matrix.ProjGenLinGroup.mk (A ^ 3)) = pglAction K 1 := by
+        rw [map_pow, map_pow, hg, hβ₀p, map_one]
+      exact Matrix.ProjGenLinGroup.mk_eq_one.1
+        (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K h1)
+    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hAp
+    obtain ⟨c, hc⟩ := hAp
+    exact ⟨A, c, hc.symm, hβA⟩
+  · right
+    have hne : β₀ ≠ 1 := fun h => hD ⟨1, by rw [map_one, h]⟩
+    have hord : orderOf β₀ = 3 := orderOf_eq_prime hβ₀p hne
+    obtain ⟨σ, hσ, g, hgσ⟩ :=
+      CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent Nat.prime_three β₀ hord hD
+    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
+    have hcongr : MulAut.congr (psl2Equiv K)
+        (pglAction K (Matrix.ProjGenLinGroup.mk A)) = LinearFlag.conjAut 2 K A :=
+      congr_pglAction_mk A
+    refine ⟨LinearFlag.conjAut 2 K A, σ, hσ, ?_⟩
+    rw [← hββ₀, hgσ, map_mul, map_mul, map_inv, hcongr, congr_psl2FieldAut]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

@@ -241,12 +241,12 @@ theorem card_le_eight {V ι : Type} [AddCommGroup V] [Module K V] [FiniteDimensi
         have hFv : F i (bas l) = sgn K ((e l).1 i) • bas l := by
           rw [hbas l]
           exact apply_of_mem_jointEigen (hvmem l) i
-        rw [LinearMap.toMatrix_apply, hFv, map_smul, Basis.repr_self, Finsupp.smul_apply,
+        rw [LinearMap.toMatrix_apply, hFv, map_smul, Basis.repr_self, _root_.smul_apply,
           Finsupp.single_apply, Matrix.diagonal_apply]
         by_cases h : k = l
         · subst h
           simp
-        · simp [h, Ne.symm h]
+        · simp [h]
       rw [← LinearMap.det_toMatrix bas (F i), hM, Matrix.det_diagonal]
     have hpar : ∀ i, Even (∑ k : Fin 4, if (e k).1 i then 0 else 1) := by
       intro i
@@ -288,19 +288,20 @@ theorem card_le_eight_of_subgroup [Finite K] (h2 : (2 : K) ≠ 0)
   · intro a
     show Matrix.toLin' ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       Matrix.toLin' ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hsqM a, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hsqM a, Matrix.mulVecLin_one]
     rfl
   · intro a b
     show Matrix.toLin' ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       Matrix.toLin' ((b : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       Matrix.toLin' ((b : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       Matrix.toLin' ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul]
+    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul]
     congr 1
     rw [← Units.val_mul, ← Units.val_mul, hcomm _ a.2 _ b.2]
   · intro a
     show LinearMap.det (Matrix.toLin' ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact hdet _ a.2
   · intro a b hab
     have hM : ((a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =

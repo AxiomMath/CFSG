@@ -66,7 +66,7 @@ theorem mem_normalizer_BZ95 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     z ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
   have hs5 := hs.toSec5
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
-  exact (hc.mem_normalizer_LB_iff h35 hzM).mp (conjSubgroup_eq_self_iff.mp hzL)
+  exact (hc.mem_normalizer_LB_iff h35 hzM).mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hzL)
 
 theorem B_le_inf_conj95 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t : G}
     (hs : Sec9Hyp hc n t) {z : G} (hzM : z ∈ M) (hzL : conjSubgroup z (LB M Q B) = LB M Q B) :
@@ -74,7 +74,7 @@ theorem B_le_inf_conj95 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {
   have ht : t ∈ LB M Q B := hs.mem
   have hzBZ := mem_normalizer_BZ95 h34 hs hzM hzL
   have hBV : (B ⊔ Z : Subgroup G) ≤ Vt M (LB M Q B) B Z t :=
-    sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt
+    sup_le (hc.B_le_Vt ht) aux_Z_le_Vt
   intro b hb
   refine ⟨hc.B_le_Vt ht hb, ?_⟩
   show b ∈ conjSubgroup z (Vt M (LB M Q B) B Z t)
@@ -103,7 +103,7 @@ theorem isSingV_conj95 {hc : Ctx M Q Z B} {t z : G} (hzM : z ∈ M)
   have hb₁M : b₁ ∈ M := hc.hyp.Q_normal.1 (hc.le hb₁)
   have hPM : z * ρ * z⁻¹ * b₁ * (z * ρ * z⁻¹)⁻¹ ∈ M :=
     M.mul_mem (M.mul_mem hρ₁M hb₁M) (M.inv_mem hρ₁M)
-  refine ⟨z * ρ * z⁻¹, conj_mem95 z hρ, b₁, hb₁, ?_⟩
+  refine ⟨z * ρ * z⁻¹, Tim78.mul_mul_inv_mem_conjSubgroup z hρ, b₁, hb₁, ?_⟩
   have h1 : u * (z * (ρ * b * ρ⁻¹) * z⁻¹)⁻¹ ∈ Z := by
     have := hZN z hzM _ hZ
     have e : z * ((z⁻¹ * u * z) * (ρ * b * ρ⁻¹)⁻¹) * z⁻¹ = u * (z * (ρ * b * ρ⁻¹) * z⁻¹)⁻¹ := by

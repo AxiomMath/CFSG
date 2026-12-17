@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutT
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -18,11 +20,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3 (KGThreeRankBig KGNoncycCe
   KGNoncycCentE3)
 
 set_option linter.unusedSectionVars false
-
-theorem three_dvd_two_pow_sub_one {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  have h := Nat.pow_sub_one_dvd_pow_sub_one 2 (even_iff_two_dvd.mp hf)
-  have h22 : (2 : ℕ) ^ 2 - 1 = 3 := by norm_num
-  rwa [h22] at h
 
 section Big
 
@@ -47,7 +44,7 @@ theorem four_le_pRank_three_of_big {K : Type} [Group K] [Finite K]
       have hF2 : Nat.card F = 2 ^ q.exponent := by rw [hF, hp2]
       refine psl_four_le_pRank_three (by omega) ?_
       rw [Nat.card_units, hF2]
-      exact three_dvd_two_pow_sub_one hf
+      exact three_dvd_two_pow_sub_one_of_even hf
     | D n q =>
       have hp2 : q.p = 2 := hi
       obtain ⟨⟨-, -, hn4⟩, hm⟩ := CFSG.Models.lieModel_D n q hv e

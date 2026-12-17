@@ -119,3 +119,16 @@ theorem exists_sl3_conj_M₂ {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (h3 : (3 : K) 
     | linear_combination (-(b * ω)) * hω3
 
 end CFSG.HardMathSupport.Timmesfeld.Torality
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Timmesfeld.Torality
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem det_monoM₁ {K : Type*} [Field K] (a b c : K) : (monoM₁ a b c).det = a * b * c := by
+  simp [monoM₁, Matrix.det_fin_three]
+  ring
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar

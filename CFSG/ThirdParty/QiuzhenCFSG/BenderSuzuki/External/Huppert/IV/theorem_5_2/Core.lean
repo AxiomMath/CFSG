@@ -223,24 +223,6 @@ public theorem hkt_huppert_iv52_other_center_le_center_of_double_normalization
     exact (hkt_huppert_iv52_other_center_element_commutes_with_sylow_of_double_normalization
       (Q := Q) (q := q) S T hcenter_le_T hT_le_normalizer_center (z := z) (s := s) hz hs).symm
 
-public theorem hkt_huppert_iv52_centers_eq_of_double_normalization
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S T : Sylow q Q)
-    (hcenter_le_T :
-      centerIn (G := Q) (S : Subgroup Q) ≤ (T : Subgroup Q))
-    (hT_le_normalizer_center :
-      (T : Subgroup Q) ≤
-        Subgroup.normalizer
-          ((centerIn (G := Q) (S : Subgroup Q) : Subgroup Q) : Set Q)) :
-    centerIn (G := Q) (S : Subgroup Q) =
-      centerIn (G := Q) (T : Subgroup Q) := by
-  classical
-  exact le_antisymm
-    (hkt_huppert_iv52_center_le_other_center_of_double_normalization
-      (Q := Q) (q := q) S T hcenter_le_T hT_le_normalizer_center)
-    (hkt_huppert_iv52_other_center_le_center_of_double_normalization
-      (Q := Q) (q := q) S T hcenter_le_T hT_le_normalizer_center)
-
 
 /-- Huppert IV.5.2, normalizer-failure substep: the second Sylow cannot
 normalize `Z(S)`, otherwise the two Sylow centers agree, contradicting the
@@ -259,7 +241,7 @@ public theorem hkt_huppert_iv52_normalizer_failure_of_center_mismatch
   classical
   intro hT_le_normalizer_center
   exact hcenter_ne_T
-    (hkt_huppert_iv52_centers_eq_of_double_normalization
+    (hkt_huppert_iv52_centers_eq_of_center_normalized
       (Q := Q) (q := q) S T hcenter_le_T hT_le_normalizer_center)
 
 end External

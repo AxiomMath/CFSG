@@ -10,7 +10,7 @@ public section
 namespace CFSG.CGT.PushingUpLit.SolKNA
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.CGT.PushingUpLit.SolKAb
-open CFSG.RankThree.GF2n (inf_conjSubgroup_eq_bot_of_isTI conjSubgroup_eq_self_iff)
+open CFSG.RankThree.GF2n (inf_conjSubgroup_eq_bot_of_isTI)
 open CFSG.RankThree.PartTwo (omegaOneSub)
 open CFSG.RankThree.GF2n.Tim78 (omegaTwoSub mem_omegaTwoSub_iff)
 open CFSG.Open (IsElemAbelian)
@@ -37,12 +37,6 @@ theorem normalizer_eq_of_normal {K H : Subgroup G} (S : STSetting G K) (hH2 : Is
   by_contra hne
   exact S.max.2 _ (lt_of_le_of_ne hHM (Ne.symm hne)) ⟨H, hH1, hH2, rfl⟩
 
-omit [Finite G] in
-theorem le_pCoreOf_of_normal {K H : Subgroup G} (hHK : H ≤ K) (hH2 : IsPGroup 2 H)
-    (hKH : K ≤ Subgroup.normalizer (H : Set G)) : H ≤ pCoreOf 2 K := by
-  rw [pCoreOf_eq_inSubgroup_pCore]
-  exact CFSG.RankThree.GF2n.Tim78.le_inSubgroup_pCore hHK hKH hH2
-
 theorem STSetting.of_normal {K H : Subgroup G} (S : STSetting G K) (hH2 : IsPGroup 2 H)
     (hH1 : H ≠ ⊥) (hHK : H ≤ pCoreOf 2 K)
     (hHM : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (H : Set G)) :
@@ -57,7 +51,7 @@ theorem STSetting.of_normal {K H : Subgroup G} (S : STSetting G K) (hH2 : IsPGro
     rw [hk]
     exact Nat.even_pow.mpr ⟨even_two, hk0⟩
   · have hne : conjSubgroup g⁻¹ H ≠ H := fun h' => hg (by
-      have := conjSubgroup_eq_self_iff.mp h'
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h'
       simpa using (Subgroup.normalizer (H : Set G)).inv_mem this)
     have hbot : H ⊓ conjSubgroup g⁻¹ H = ⊥ := inf_conjSubgroup_eq_bot_of_isTI hTI hne
     show Odd (Nat.card ↥(H ⊓ conjSubgroup g⁻¹ H))
@@ -113,7 +107,7 @@ theorem caseI_normal_false {K R T : Subgroup G} {g : G} (cfg : NAConfig G K R T 
   have hKN : K ≤ Subgroup.normalizer ((R ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) :
       Set G) := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mp hI.normal
   have S : STSetting G (R ⊓ Subgroup.normalizer (T : Set G)) :=
-    STSetting.of_normal cfg.stSetting hN2 hN1 (le_pCoreOf_of_normal hNK hN2 hKN) hNM
+    STSetting.of_normal cfg.stSetting hN2 hN1 (Quasithin.RonanE42.Gen.le_pCoreOf_of_normal hNK hN2 hKN) hNM
   refine abelian_TI_false S hI.comm hN2 (fun hel => ?_) hI.not_cyclic
   obtain ⟨n, hn, hn2⟩ := hI.exists_sq_ne
   apply hn2

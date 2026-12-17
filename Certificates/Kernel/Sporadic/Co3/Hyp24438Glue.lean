@@ -20,6 +20,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -31,13 +32,9 @@ open CFSG.EvenSporadicStandard.HypOne
 
 abbrev Sym : Type := Equiv.Perm (Fin 276)
 
-theorem band (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
 theorem prep_c {P Q : ℕ} {g h : Sym} (hP : PRep 276 9 P g) (hQ : PRep 276 9 Q h) :
     PRep 276 9 (Co3H.c P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
-
-theorem prep_one : PRep 276 9 (pidn 276 9) 1 := prep_pidn (by norm_num) (by norm_num)
 
 theorem prep_z : PRep 276 9 Co3Z co3Z := by
   have h := rep_co3Z
@@ -62,7 +59,7 @@ theorem prep_permS {P Q : ℕ} (h : Co3H.perm P Q = true) : PRep 276 9 P (permS 
 theorem mem_P {a : ℕ} {g : Sym}
     (hg : PRep 276 9 a g) (hc : Co3H.cn a = true) (hs : Co3H.msift a = true) : g ∈ co3P := by
   unfold Co3H.msift at hs
-  rw [band, Bool.and_eq_true] at hs
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at hs
   exact CFSG.Sporadic.Schreier.Co3.mem_co3P_of_sift (rep_unpack hg)
     (siftK_soundR CertificateChecks.KernelSpor.Co3C.binds CertificateChecks.KernelSpor.Co3C.perm
       CertificateChecks.KernelSpor.Co3C.hl rfl (Nat.eq_of_beq_eq_true hs.1) (range_of_canonK hc)
@@ -73,14 +70,14 @@ theorem comm_of_beq {P X : ℕ} {g x : Sym} (hg : PRep 276 9 P g) (hx : PRep 276
   have h1 := prep_c hg hx
   have h2 := prep_c hx hg
   rw [Nat.eq_of_beq_eq_true h] at h1
-  exact prep_unique h1 h2
+  exact Suz27216.suzPrep_eq h1 h2
 
 theorem pow5_eq_one {P : ℕ} {g : Sym} (hP : PRep 276 9 P g)
     (h : Co3H.pow5 P = pidn 276 9) : g ^ 5 = 1 := by
   have h5 : PRep 276 9 (Co3H.pow5 P) (g * (g * (g * (g * g)))) :=
     prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
   rw [h] at h5
-  have e := prep_unique h5 prep_one
+  have e := Suz27216.suzPrep_eq h5 KernelCo3Cent.prep_one
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -89,7 +86,7 @@ theorem letOK_facts {L : ℕ → ℕ} {R m : ℕ} (h : Co3H.letOK L R m = true) 
       Co3H.msift (L z) = true ∧ Nat.beq (Co3H.c (L z) R) (Co3H.c R (L z)) = true ∧
       Co3H.pow5 (L z) = pidn 276 9 := by
   have h1 := allN_spec h z hz
-  simp only [band, Bool.and_eq_true] at h1
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨a, b, c, d, e⟩ := h1
   exact ⟨a, b, c, d, Nat.eq_of_beq_eq_true e⟩
 
@@ -106,7 +103,7 @@ theorem hL_of_letters {L : ℕ → ℕ} {R m : ℕ} {t : Sym} (hR : PRep 276 9 R
     exact hR
   · have hi : z - (m + 1) < m := by omega
     have e : m + 1 + (z - (m + 1)) = z := by omega
-    have h := prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
+    have h := SporSch.MOC.prep_inv_of_permOK (prep_permS (letOK_facts hl hi).2.1) (letOK_facts hl hi).2.1
     rw [e] at h
     exact h
 
@@ -158,8 +155,8 @@ theorem ne_of_neqP {P Q : ℕ} {g h : Sym} (hg : PRep 276 9 P g) (hh : PRep 276 
 
 theorem sq_of_perm {P : ℕ} (h : Co3H.perm P P = true) : permS P * permS P = 1 := by
   have h1 := prep_permS h
-  have hi := prep_inv_of_permOK h1 h
-  exact mul_eq_one_iff_eq_inv.2 (prep_unique h1 hi)
+  have hi := SporSch.MOC.prep_inv_of_permOK h1 h
+  exact mul_eq_one_iff_eq_inv.2 (Suz27216.suzPrep_eq h1 hi)
 
 theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact h) h1
@@ -167,7 +164,7 @@ theorem orderOf_two {g : Sym} (h : g * g = 1) (h1 : g ≠ 1) : orderOf g = 2 :=
 theorem hasElemAbelianEight_co3P :
     HasElemAbelianEight ↥co3P := by
   have h := Co3HE.e8All
-  simp only [Co3H.e8OK, band, Bool.and_eq_true] at h
+  simp only [Co3H.e8OK, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨ca, cb, cd, pa, pb, pd, sa, sb, sd, cab, cad, cbd, na, nb, nd, nab, nad, nbd, ndab⟩ := h
   have ra := prep_permS pa
   have rb := prep_permS pb
@@ -178,9 +175,9 @@ theorem hasElemAbelianEight_co3P :
   have hab := comm_of_beq ra rb cab
   have had := comm_of_beq ra rd cad
   have hbd := comm_of_beq rb rd cbd
-  have a1 := ne_of_neqP ra prep_one na
-  have b1 := ne_of_neqP rb prep_one nb
-  have d1 := ne_of_neqP rd prep_one nd
+  have a1 := ne_of_neqP ra KernelCo3Cent.prep_one na
+  have b1 := ne_of_neqP rb KernelCo3Cent.prep_one nb
+  have d1 := ne_of_neqP rd KernelCo3Cent.prep_one nd
   have eab := ne_of_neqP ra rb nab
   have ead := ne_of_neqP ra rd nad
   have ebd := ne_of_neqP rb rd nbd

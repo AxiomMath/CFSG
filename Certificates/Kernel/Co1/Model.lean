@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.Co1.Chain
-public import CFSG.Certificates.Kernel.BindASound
 public import CFSG.Certificates.Kernel.Co1ModelSound
 public import CFSG.Certificates.Kernel.Co1.Data.C3_Sel
 public import CFSG.Certificates.Kernel.Co1.Data.C4_Sel
@@ -17,6 +16,9 @@ import CFSG.Certificates.Kernel.Co1.Checks.M1S_E_0
 import CFSG.Certificates.Kernel.Co1.Checks.M1S_E_1
 import CFSG.Certificates.Kernel.Co1.Checks.M1S_E_2
 import CFSG.Certificates.Kernel.Co1.Checks.M1S_E_3
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Certificates.Kernel.BindAProof
+import CFSG.Certificates.Kernel.BindByte
 
 public section
 
@@ -32,7 +34,7 @@ theorem enumRun_add (ET : ℕ → ℕ) (G ng n off : ℕ) :
     rw [Nat.add_right_comm]
     change strictN (eStep ET G ng n off S) (enumRun ET G ng n off (a + b)) =
       enumRun ET G ng n off b (strictN (eStep ET G ng n off S) (enumRun ET G ng n off a))
-    rw [strictN_eq, strictN_eq, enumRun_add ET G ng n off a b]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, enumRun_add ET G ng n off a b]
 
 theorem enumRun_join {ET : ℕ → ℕ} {G ng n off a b S S' T : ℕ}
     (h1 : Nat.beq (enumRun ET G ng n off a S) S' = true) (h2 : Nat.beq (enumRun ET G ng n off b S') T = true) :
@@ -67,7 +69,7 @@ theorem r2_let : ∀ r < 33, wLen (CFSG.KD.C2.selRT r) < 256 ∧
   relsLet_spec (by quickRfl)
 
 theorem r3 : ∀ r < 18, bval cg3 (wWord (CFSG.KD.C3.selRT r)) (wLen (CFSG.KD.C3.selRT r)) = 1 :=
-  BindA.relsA_sound pg2 (letV cg3) CFSG.KD.Co1B.b3 CFSG.KD.Co1B.bS2 sb2_lt pg2_sq r2' r2_let
+  BindL.relsA_sound' pg2 (letV cg3) CFSG.KD.Co1B.b3 CFSG.KD.Co1B.bS2 sb2_lt pg2_sq r2' r2_let
     (fun g hg hm => by
       obtain ⟨h1, h2, h3⟩ := iq3_spec g hg hm
       change 2 * mget CFSG.KD.Co1B.IQ3 g < 256 ∧ letV cg3 (2 * mget CFSG.KD.Co1B.IQ3 g) = pg2 g
@@ -87,14 +89,14 @@ theorem t34_bound (H : Type) [Group H] (y : ℕ → H)
       C3facts (by quickRfl) (by quickRfl) C3cover (by quickRfl)) y hy
   let cg4 : ℕ → H := fun j => bval y (wWord (CFSG.KD.C3.selST j)) (wLen (CFSG.KD.C3.selST j))
   have r4 : ∀ r < 8, bval cg4 (wWord (CFSG.KD.C4.selRT r)) (wLen (CFSG.KD.C4.selRT r)) = 1 :=
-    BindS.relsSub_sound y cg4 CFSG.KD.Co1B.b4 (stmap_hM y CFSG.KD.Co1B.bM34 (by decide) (by decide))
+    BindL.relsSub_sound' y cg4 CFSG.KD.Co1B.b4 (stmap_hM y CFSG.KD.Co1B.bM34 (by decide) (by decide))
       hy (fun r hr => (relsLet_spec (by quickRfl) r hr).2)
   have t4 : Tab cg4 CFSG.KD.C4.selST (nat_lit 0) (nat_lit 6) (nat_lit 72) :=
     lceOk_sound (lceOk_intro CFSG.KD.C4.sH1 CFSG.KD.C4.sH0 CFSG.KD.Co1B.bHC4 CFSG.KD.C4.sH2
       CFSG.KD.C4.sH3 (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl)
       C4facts (by quickRfl) (by quickRfl) C4cover (by quickRfl)) cg4 r4
   unfold Tab at t3 t4
-  rw [img_eq _ (nat_lit 3) (nat_lit 6) (fun x => by change x < 3 ↔ 2 * x < 6; omega)] at t3
+  rw [CFSG.img_eq _ (nat_lit 3) (nat_lit 6) (fun x => by change x < 3 ↔ 2 * x < 6; omega)] at t3
   have e0 : (fun j => bval cg4 (wWord (CFSG.KD.C4.selST j)) (wLen (CFSG.KD.C4.selST j))) ''
       {j | j < nat_lit 0} = ∅ :=
     Set.image_eq_empty.mpr (Set.eq_empty_iff_forall_notMem.mpr fun j hj => Nat.not_lt_zero j hj)

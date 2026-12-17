@@ -5,6 +5,7 @@ public import CFSG.Goldschmidt.Final
 import CFSG.Goldschmidt.Steps.Components
 import CFSG.Goldschmidt.Steps.Red2Basic
 import CFSG.Goldschmidt.Steps.Red1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.Goldschmidt
 
 open CFSG.Open CFSG.ComponentClassification CFSG.Goldschmidt.Red2
 
-
-private theorem models_omega1_le {G : Type*} [Group G] (T : Subgroup G) : Omega1 T ≤ T :=
-  (Subgroup.closure_le T).mpr fun _ ht => ht.1
 
 private theorem models_omega1_map {G H : Type*} [Group G] [Group H]
     {f : G →* H} (hf : Function.Injective f) (T : Subgroup G) :
@@ -117,7 +115,7 @@ theorem component_simpleModels_of_core (G : Type) [Group G] [Finite G]
   obtain ⟨hOY, hO2Y, hEY, -⟩ := N8g (H ⧸ C) N hNn hNsimple hNnonab hNcent
   have : Group.IsPerfect N := ⟨Helpers.commutator_eq_top N hNnonab⟩
   have hNcomp : IsComponentOf N ⊤ :=
-    ⟨le_top, Components.chain_of_mathlib_subnormal hNn.isSubnormal,
+    ⟨le_top, IsSubnormal.of_mathlib hNn.isSubnormal,
       Quasisimple.simple_of_perfect N⟩
   have hSH : IsPGroup 2 ((S : Subgroup G).subgroupOf H) := S.isPGroup.comap_subtype
   obtain ⟨T, hT⟩ := hSH.exists_le_sylow
@@ -131,7 +129,7 @@ theorem component_simpleModels_of_core (G : Type) [Group G] [Finite G]
     rw [hSh]
     exact Subgroup.map_mono hAT
   have hAhcomm : IsMulCommutative Ah :=
-    isMulCommutative_map (isMulCommutative_subgroupOf hA.comm H) π
+    isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hA.comm H) π
   have hgen : Subgroup.normalClosure (Ah : Set (H ⧸ C)) = ⊤ := by
     set M := Subgroup.normalClosure (Ah : Set (H ⧸ C)) with hMdef
     have hMn : M.Normal := Subgroup.normalClosure_normal
@@ -171,7 +169,7 @@ theorem component_simpleModels_of_core (G : Type) [Group G] [Finite G]
   let e2 : N ⧸ Subgroup.center N ≃* N :=
     (QuotientGroup.quotientMulEquivOfEq hcenN).trans QuotientGroup.quotientBot
   have htypeN : goldschmidtSimpleType N :=
-    goldschmidtSimpleType_of_mulEquiv e2.symm (htype N hNcomp)
+    AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e2.symm (htype N hNcomp)
   let : IsSimpleGroup N := hNsimple
   exact simpleModels_of_mulEquiv eN
     (simpleModels_of_old_type_abelian_omega N hNnonab T htypeN hOmega)
@@ -207,7 +205,7 @@ theorem topStatement_models :
   have hAbar : A.map (QuotientGroup.mk' (goldschmidtOddCore Y)) ≤ Sbar := by
     rw [hSbar]
     exact Subgroup.map_mono hAS
-  obtain ⟨h1, h2, h3⟩ := coreStatement_models _ Sbar _ hAbar (isMulCommutative_map hAab _) hclbar
+  obtain ⟨h1, h2, h3⟩ := coreStatement_models _ Sbar _ hAbar (isMulCommutative_map_conjSub hAab _) hclbar
     (normalClosure_map_eq_top htop _ (QuotientGroup.mk'_surjective _))
     (goldschmidtOddCore_quotient_eq_bot Y)
   refine ⟨h1, ?_, h3⟩

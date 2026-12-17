@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.PairWords
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.SporSch.MathieuBTSplit
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -24,15 +25,15 @@ theorem cnt3K_eq (TR : Nat → Nat) (o0 o1 o2 c1 c2 : Nat) (P : Nat → Nat → 
   rw [MBT.foldN_add' (g := fun i => ∑ b ∈ range c1, ∑ c ∈ range c2,
       if P (TR (o0 + (lo + i))) (TR (o1 + b)) (TR (o2 + c)) = true then 1 else 0), Nat.zero_add]
   intro i s
-  rw [PackFld.strictN_eqP, MBT.foldN_add' (g := fun b => ∑ c ∈ range c2,
+  rw [QMdlK.strictN_q, MBT.foldN_add' (g := fun b => ∑ c ∈ range c2,
       if P (TR (o0 + (lo + i))) (TR (o1 + b)) (TR (o2 + c)) = true then 1 else 0), Nat.zero_add]
   · rfl
   · intro b s'
-    rw [PackFld.strictN_eqP, MBT.foldN_add' (g := fun c =>
+    rw [QMdlK.strictN_q, MBT.foldN_add' (g := fun c =>
         if P (TR (o0 + (lo + i))) (TR (o1 + b)) (TR (o2 + c)) = true then 1 else 0), Nat.zero_add]
     · rfl
     · intro c s''
-      rw [PackFld.strictN_eqP, Ru2250.nIf_eq]
+      rw [QMdlK.strictN_q, KC.SlpM.chk_nIf]
       rfl
 
 theorem cnt3K_blocks (TR : Nat → Nat) (o0 o1 o2 c1 c2 : Nat) (P : Nat → Nat → Nat → Bool)
@@ -92,7 +93,7 @@ include h1 h2 in
 theorem comp3_get {x : Nat} (hx : x < n) :
     (compA n (compA n (unpack n w T0) (unpack n w T1)) (unpack n w T2))[x]! =
       tv3 w (mask w) T0 T1 T2 x := by
-  rw [compA_get hx, Orb.unpack_get hx, Ru2250.comp_get h1 (h2 x hx)]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, SporSch.unpack_getT hx, Ru2250.comp_get h1 (h2 x hx)]
   rfl
 
 include h1 h2 in
@@ -106,8 +107,8 @@ theorem sq_eq (h0 : ∀ x < n, pg w (mask w) T0 x < n) :
         (compA n (compA n (unpack n w T0) (unpack n w T1)) (unpack n w T2))[x]!]! ==
         (unpack n w Z)[x]!) = sqK n w (mask w) T0 T1 T2 Z := by
   unfold sqK
-  refine Ru2250.allLt_eq_allN fun x hx => ?_
-  rw [comp3_get h1 h2 hx, comp3_get h1 h2 (tv3_lt h1 h2 h0 hx), Orb.unpack_get hx]
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun x hx => ?_
+  rw [comp3_get h1 h2 hx, comp3_get h1 h2 (tv3_lt h1 h2 h0 hx), SporSch.unpack_getT hx]
   cases e : Nat.beq (tv3 w (mask w) T0 T1 T2 (tv3 w (mask w) T0 T1 T2 x)) (pg w (mask w) Z x)
   · simp only [beq_eq_false_iff_ne]
     exact fun h => absurd (Nat.beq_eq.mpr h) (by simp [e])
@@ -128,7 +129,7 @@ theorem fixBK_iff (hn : 4 ≤ n) {f : Nat → Nat} {X : Equiv.Perm (Fin n)}
     (hf : ∀ x : Fin n, f x = X x) (e : Nat) :
     fixBK f e = true ↔ ∀ x : Fin n, (x : Nat) ∈ bs4 → (X ^ e) x = x := by
   unfold fixBK
-  rw [Ru2250.allN_iff]
+  rw [Orb.allN_iff]
   constructor
   · intro h x hx
     have hx4 : (x : Nat) < 4 := by simp [bs4] at hx; omega
@@ -150,14 +151,11 @@ theorem fixBK_iff_eq_one (hn : 4 ≤ n) {H : Subgroup (Equiv.Perm (Fin n))} (hH 
     rw [h]
     rfl
 
-theorem bIf_not (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = !c := by
-  cases c <;> rfl
-
 theorem ordK_iff (hn : 4 ≤ n) {H : Subgroup (Equiv.Perm (Fin n))} (hH : BaseFaithful H bs4)
     {f : Nat → Nat} {X : Equiv.Perm (Fin n)} (hf : ∀ x : Fin n, f x = X x) (hX : X ∈ H) :
     ordK f = true ↔ X ^ 14 = 1 ∧ X ^ 7 ≠ 1 ∧ X ^ 2 ≠ 1 := by
   unfold ordK
-  rw [bAnd_iff, bAnd_iff, bIf_not, bIf_not, Bool.not_eq_true', Bool.not_eq_true',
+  rw [bAnd_iff, bAnd_iff, KC.TitsDSound.bNotD, KC.TitsDSound.bNotD, Bool.not_eq_true', Bool.not_eq_true',
     fixBK_iff_eq_one hn hH hf hX, ← Bool.not_eq_true, ← Bool.not_eq_true,
     fixBK_iff_eq_one hn hH hf hX, fixBK_iff_eq_one hn hH hf hX]
 

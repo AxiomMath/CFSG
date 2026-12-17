@@ -31,26 +31,22 @@ theorem JeN_le_of {n : ℕ} {H K : Subgroup X}
 theorem conjugate_mul_self_eq_one {E : Subgroup X} (hE : ∀ x ∈ E, x * x = 1) (g : X) :
     ∀ x ∈ conjugate E g, x * x = 1 := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := hE _ hx
   calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
     _ = 1 := by rw [h1]; group
 
 variable [Finite X]
 
-omit [Finite X] in
-theorem card_conjugate' (E : Subgroup X) (g : X) : Nat.card (conjugate E g) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem conjugate_JeN_eq {n : ℕ} {H : Subgroup X} {g : X} (hg : conjugate (JeN n H) g ≤ H) :
     conjugate (JeN n H) g = JeN n H := by
-  refine eq_of_le_of_card_ge ?_ (card_conjugate' _ _).ge
+  refine eq_of_le_of_card_ge ?_ (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).ge
   change (JeN n H).map (MulAut.conj g⁻¹).toMonoidHom ≤ JeN n H
   rw [map_le_iff_le_comap]
   refine JeN_le_of fun E hEH hE hn => ?_
   rw [← map_le_iff_le_comap]
   have hle : conjugate E g ≤ conjugate (JeN n H) g := map_mono (le_JeN hEH hE hn)
-  exact le_JeN (hle.trans hg) (conjugate_mul_self_eq_one hE g) ((card_conjugate' E g).trans hn)
+  exact le_JeN (hle.trans hg) (conjugate_mul_self_eq_one hE g) ((GH74.GLS.Stage1.Thm3.Sec8.conjugate_card E g).trans hn)
 
 theorem normalizer_le_normalizer_JeN (n : ℕ) (H : Subgroup X) :
     normalizer (H : Set X) ≤ normalizer (JeN n H : Set X) := by
@@ -65,7 +61,7 @@ theorem normalizer_le_normalizer_JeN (n : ℕ) (H : Subgroup X) :
   have h2 := conjugate_JeN_eq h1
   rw [mem_normalizer_iff]
   intro y
-  rw [← mem_conjugate_iff (x := y), h2]
+  rw [← SolAltLit.mem_conjugate_iff_conj (x := y), h2]
 
 end Eight
 

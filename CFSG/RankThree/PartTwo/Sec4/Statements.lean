@@ -213,3 +213,39 @@ abbrev Spor (n : TauCeti.SporadicName) : Type :=
           Nonempty (L ⧸ solvableRadical L ≃* projSL 2 (GaloisField 3 3))
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1515
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.isoLThreePi_of_mulEquiv' {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
+    [Fact p.Prime] (h : Sec4.IsoLThreePi X p f) : Sec4.IsoLThreePi X' p f := by
+  rcases h with ⟨h1, ⟨φ⟩⟩ | ⟨h2, ⟨φ⟩⟩
+  · exact Or.inl ⟨h1, ⟨e.symm.trans φ⟩⟩
+  · exact Or.inr ⟨h2, ⟨e.symm.trans φ⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1515
+
+namespace CFSG.RankThree.PartTwo.Sec4.Res417
+
+end CFSG.RankThree.PartTwo.Sec4.Res417
+
+namespace CFSG.RankThree.PartTwo.Sec14.Main148
+
+public theorem isoLThreePi_congr {X X' : Type} [Group X] [Group X'] {p e : ℕ} [Fact p.Prime]
+    (φ : X ≃* X') (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi X' p e := by
+  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
+  · exact Or.inl ⟨hq, ⟨φ.symm.trans ψ⟩⟩
+  · exact Or.inr ⟨hq, ⟨φ.symm.trans ψ⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec14.Main148
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+
+public theorem isoLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] {p e : ℕ} [Fact p.Prime]
+    (φ : X' ≃* X) (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi X' p e := by
+  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
+  · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
+  · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res7

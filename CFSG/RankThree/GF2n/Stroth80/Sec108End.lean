@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108LB
 public import CFSG.ClassicalGroups.SpecialLinear.LagrangianCommutant
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -145,11 +146,11 @@ private theorem exists_mem_LB_inf_CN (D : Sec108Data hc t Y) :
     refine Subgroup.mul_mem_sup ?_ hy
     exact (Subgroup.mem_normalizer_iff.mp
       (hc.hyp.Q_normal.2 ((smith_1_12 D.sit).1 hy).1) _).mp hyx
-  have hprod := card_sup_mul_card_inf_of_normalizer (A := Q) (C := Y)
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := Y)
     (fun y hy => hc.hyp.Q_normal.2 ((smith_1_12 D.sit).1 hy).1)
   have hY : Nat.card Y = Nat.card Z := by
     obtain ⟨g, hg⟩ := D.sit.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have h1 := Subgroup.card_le_of_le hle
   rw [D.card_LB_inf_CN] at h1
   have h2 : Nat.card ↥(Q ⊔ Y) ≤ Nat.card Q * Nat.card Z := by
@@ -218,7 +219,7 @@ theorem Sec108Data.exists_smul_of_commute (D : Sec108Data hc t Y)
       (fun _ => rfl)
   obtain ⟨c, hc'⟩ := D.eq_smul_of_commute AM (D.resU AM m hmt : _ →ₗ[AM.K] _)
     (fun m' hm'R hm' u u' hu' => by
-      simp only [LinearEquiv.coe_coe, Sec108Data.coe_resU_apply]
+      simp only [LinearEquiv.coe_toLinearMap, Sec108Data.coe_resU_apply]
       rw [hu', hcomm m' hm'R hm'])
   refine ⟨c, fun u hu => ?_⟩
   have h := congrArg Subtype.val (LinearMap.congr_fun hc' ⟨u, hu⟩)
@@ -239,7 +240,7 @@ theorem Sec108Data.eq_id_add_smul_nu (D : Sec108Data hc t Y)
     rw [← D.orthogonal_range_nu AM, LinearMap.BilinForm.mem_orthogonal_iff]
     intro u hu
     show AM.M₀.B u (g e) = 0
-    rw [hgapp, map_sub, ← quadModel_B_iso AM.M₀ (AM.φ m) (AM.φ_Qf m) u e, hU u hu, sub_self]
+    rw [hgapp, map_sub, ← LinFour.B_eq_of_Qf_eq AM.M₀ (AM.φ m) (AM.φ_Qf m) u e, hU u hu, sub_self]
   let g' : AM.M₀.E →ₗ[AM.K] ↥(LinearMap.range (D.nu AM)) := g.codRestrict _ hrange
   have hker : LinearMap.ker (D.nu AM) ≤ LinearMap.ker g' := by
     intro e he
@@ -253,7 +254,7 @@ theorem Sec108Data.eq_id_add_smul_nu (D : Sec108Data hc t Y)
       ((LinearMap.quotKerEquivRange (D.nu AM)).symm : _ →ₗ[AM.K] _)
   have hψ : ∀ e, (ψ ⟨D.nu AM e, LinearMap.mem_range_self _ e⟩ : AM.M₀.E) = g e := by
     intro e
-    simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [ψ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.quotKerEquivRange_symm_apply_image, Submodule.mkQ_apply, Submodule.liftQ_apply]
     rfl
   have hmt : ∀ e, AM.φ m (AM.φ ⟨t, D.t_mem_H0⟩ e) = AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ m e) :=
@@ -274,7 +275,7 @@ theorem Sec108Data.eq_id_add_smul_nu (D : Sec108Data hc t Y)
   have h2 : c • D.nu AM e = AM.φ m e - e := by
     simpa [hgapp] using h1
   simp only [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smul_apply, h2,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   abel
 
 theorem Sec108Data.root_eq (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
@@ -314,7 +315,7 @@ theorem Sec108Data.exists_root_eq_smul (D : Sec108Data hc t Y)
     exact (Subtype.ext hmem).symm
   have hcard : Nat.card AM.K ≤ Nat.card ↥Y := by
     obtain ⟨g, hg⟩ := D.sit.conj
-    rw [AM.glob.card, hg, card_conjSubgroup]
+    rw [AM.glob.card, hg, natCard_conjSubgroup]
   obtain ⟨y, hy⟩ := (hinj.bijective_of_nat_card_le hcard).2 c
   exact ⟨y, y.2, by rw [hf, hy]⟩
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatRootCent
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummand
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeAbstract
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeBar
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -44,7 +45,7 @@ theorem ggRCS_exists_normal_of_quasi (hSch : SchreierFor InCatalog)
     have h2 := hch.2.2.2.2.1
     rw [h, orderOf_one] at h2
     exact absurd h2 (by norm_num)
-  have hNtop := ggStepTwo_centralizer_ne_top hctx.1.2.1 hr1
+  have hNtop := centralizer_ne_top hctx.1.2.1 hr1
   have hKP : KProper InCatalog G := hctx.1.2.2.1
   have hO2 := ggRCS_pCore_two_quot_eq_bot ↥(Subgroup.centralizer ({r} : Set G))
   have hOut : ∀ K : Subgroup (GGRCSNbar r), CFSG.IsComponent K →

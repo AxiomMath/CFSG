@@ -62,7 +62,7 @@ theorem theta_mem_Pt (hV₁V : V₁ ≤ V) (a : L) (ha : (a : G) ∈ Subgroup.no
   have h1 : (a : G) * v₀ * (a : G)⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.1 ha _).1 hv₀1
   have hV : (a : G) * v₀ * (a : G)⁻¹ ∈ V := hV₁V h1
   have h2 : conjAct V ⟨a, D.hnorm a.2⟩ v₀ = ⟨(a : G) * v₀ * (a : G)⁻¹, hV⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   obtain ⟨c, hc⟩ := (D.line ⟨(a : G) * v₀ * (a : G)⁻¹, hV⟩).1 h1
   have h3 := D.equiv a v₀
   rw [h2, hψ, natAct3_apply, toAdd_ofAdd] at h3
@@ -75,7 +75,7 @@ theorem conj_mem_V₁ (a : L) (ha : D.θ a ∈ Pt (vE (GaloisField 2 n) 0)) (v :
   obtain ⟨c, hc⟩ := (D.line v).1 hv
   obtain ⟨r, hr⟩ := ha
   have h1 := (D.line (conjAct V ⟨a, D.hnorm a.2⟩ v)).2 ⟨c * r, ?_⟩
-  · simpa [conjAct_coe_apply] using h1
+  · simpa [AutOn.coe_conjAct_apply] using h1
   · rw [D.equiv, natAct3_apply, toAdd_ofAdd, hc, smul_comm, hr, smul_smul]
 
 theorem mem_normalizer_of_mem_Pt (hV₁V : V₁ ≤ V) (a : L)

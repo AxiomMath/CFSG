@@ -2,16 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.F134M24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.F134.J4E9
 
 open Equiv CFSG.Blueprint CFSG.QuasithinUnique.Setup.X1
-
-theorem mem_map_conj {G : Type*} [Group G] (H : Subgroup G) (g x : G) :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem m24_core {K Q : Subgroup (Perm (Fin 24))} (hKM : K ≤ NativeSporadic.M24)
     (hTK : m24T ≤ K) (hK : Nat.card K = 9 * 2 ^ 10) (hQK : Q ≤ K) (hQ : Nat.card Q = 9) :
@@ -106,13 +103,13 @@ theorem m24_core' {K Q T : Subgroup (Perm (Fin 24))}
     exact mul_mem (mul_mem hgM (hKM hk)) (inv_mem hgM)
   have hmK1 : m24T ≤ K.map c := by
     intro t ht
-    refine (mem_map_conj K g t).mpr (hTK (hg t ht))
+    refine (ffTorus_mem_map_conj_iff K g t).mpr (hTK (hg t ht))
   have hK1 : Nat.card (K.map c) = 9 * 2 ^ 10 := by rw [Subgroup.card_map_of_injective hcinj, hK]
   have hQK1 : Q.map c ≤ K.map c := Subgroup.map_mono hQK
   have hQ1 : Nat.card (Q.map c) = 9 := by rw [Subgroup.card_map_of_injective hcinj, hQ]
   obtain ⟨hm24, y₁, hy₁Q, hy₁o, hy₁⟩ := m24_core hKM1 hmK1 hK1 hQK1 hQ1
   have hTeq : m24T = T.map c := Subgroup.eq_of_le_of_card_ge
-    (fun t ht => (mem_map_conj T g t).mpr (hg t ht))
+    (fun t ht => (ffTorus_mem_map_conj_iff T g t).mpr (hg t ht))
     (by rw [Subgroup.card_map_of_injective hcinj, hT, hm24])
   obtain ⟨q, hqQ, rfl⟩ := Subgroup.mem_map.mp hy₁Q
   refine ⟨q, hqQ, ?_, fun t htT htN => ?_⟩
@@ -126,7 +123,7 @@ theorem m24_core' {K Q T : Subgroup (Perm (Fin 24))}
       rw [Subgroup.mem_normalizer_iff]
       intro h
       have h1 := (Subgroup.mem_normalizer_iff.mp htN (g⁻¹ * h * g))
-      rw [mem_map_conj, mem_map_conj, h1]
+      rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff, h1]
       have e : g⁻¹ * (c t * h * (c t)⁻¹) * g = t * (g⁻¹ * h * g) * t⁻¹ := by
         simp only [c, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group

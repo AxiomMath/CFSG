@@ -14,15 +14,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem thompsonSubgroup_le_self (S : Subgroup G) : Open.thompsonSubgroup S ≤ S :=
-  CFSG.ambientMaxCardThompson_le S
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_thompsonSubgroup (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (Open.thompsonSubgroup S : Set G) :=
-  CFSG.normalizer_le_normalizer_ambientMaxCardThompson S
-
 theorem thompsonSubgroup_ne_bot {S : Subgroup G} (hS : S ≠ ⊥) : Open.thompsonSubgroup S ≠ ⊥ := by
   obtain ⟨A, hA⟩ := thompsonAbelianSubgroups_nonempty (G := G) S
   obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hS
@@ -83,7 +74,7 @@ theorem omegaOneCenter_twoCore_ne (h : TwoLocalPair M H) :
 theorem not_thompsonJ_le_twoCore_M (h : TwoLocalPair M H)
     (hS : pCoreOf 2 (H ⊓ M) = pCoreOf 2 H) :
     ¬ Quasithin.thompsonJ (pCoreOf 2 H) ≤ pCoreOf 2 M := fun hle =>
-  h.thompsonJ_twoCore_ne (Quasithin.B6.thompsonJ_eq_of_le hle (h.twoCore_M_le hS)).symm
+  h.thompsonJ_twoCore_ne (QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hle (h.twoCore_M_le hS)).symm
 
 theorem exists_isMaxElemAbelian_not_le (h : TwoLocalPair M H)
     (hS : pCoreOf 2 (H ⊓ M) = pCoreOf 2 H) :

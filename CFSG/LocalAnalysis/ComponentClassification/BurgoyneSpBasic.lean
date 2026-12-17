@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjPair
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentation
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -54,14 +55,6 @@ theorem semilinear_eq_of_fix {D : gsp r K} {σ : K ≃+* K} {F : Subgroup (State
   have h2 := congrArg (fun x : StatedSp r K => ((x : GL (Fin r ⊕ Fin r) K) :
     Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)) h1
   simpa only [coe_semiLift] using h2
-
-theorem conjAut_eq_one_iff [Finite K] (hr : 1 ≤ r) (D : gsp r K) :
-    conjAut r K D = 1 ↔ ∃ c : Kˣ,
-      (D : GL (Fin r ⊕ Fin r) K) = GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
-  have h := CatalogueBSymplecticRepresentation.conjAut_mul_fieldAut_eq_one_iff hr D 1
-  rw [map_one, mul_one] at h
-  rw [h]
-  exact ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩
 
 section Unip
 
@@ -288,7 +281,7 @@ theorem longRoot_normalized (h2 : (2 : K) ≠ 0) (i₀ : Fin r) :
 theorem conjAut_mul_conjProjH (D : gsp r K) (g : StatedSp r K) :
     conjAut r K D * conjProjH (StatedSp r K) g * (conjAut r K D)⁻¹ =
       conjProjH (StatedSp r K) (conjSp r K D g) := by
-  rw [MonoidHom.comp_apply, mul_conj_mul_inv]
+  rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv]
   rfl
 
 theorem blockDiag_inv {i₀ : Fin r} {D : gsp r K}
@@ -403,3 +396,43 @@ theorem pairBlock_scalar_of_commute_slice {p : ℕ} [Fact p.Prime] [CharP K p]
 end LongRoot
 
 end CFSG.ComponentClassification.Burgoyne.Sp
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial
+variable {r : ℕ} {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem lieSEightSp_ker_proj_le_center :
+    (SymplecticFlag.proj r K).ker ≤ Subgroup.center (StatedSp r K) := by
+  rw [SymplecticHigher.ker_proj]
+  exact SymplecticHigher.spScalars_le_center
+
+end CFSG.LocalAnalysis.GLTheoremA.H1431c
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P51e.Sp
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open scoped MatrixGroups
+
+public theorem conjAut_statedSp_apply {r : ℕ} {K : Type} [Field K] (g : StatedSp r K)
+    (x : StatedProj (StatedSp r K)) :
+    conjAut r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ x =
+      (g : StatedProj (StatedSp r K)) * x * (g : StatedProj (StatedSp r K))⁻¹ := by
+  obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective x
+  have hconj : conjSp r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ g' = g * g' * g⁻¹ :=
+    Subtype.ext ((coe_conjSp _ g').trans rfl)
+  change conjAut r K _ (proj r K g') = _
+  rw [conjAut_proj, hconj]
+  show ((g * g' * g⁻¹ : StatedSp r K) : StatedProj (StatedSp r K)) = _
+  rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
+
+end CFSG.ComponentClassification.HarrisLit.T1.P51e.Sp

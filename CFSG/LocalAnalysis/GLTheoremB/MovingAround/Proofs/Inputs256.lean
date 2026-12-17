@@ -34,6 +34,11 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1314c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5b
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 public import Certificates.Certificate41501
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.I1416QSporThreeSmall
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,18 +51,6 @@ open CFSG.Yardstones.Md0ec50421ce4 (PSimple PQuot IsChevSimple)
 section Generic
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
-
-omit [Finite Y] in
-theorem mem_of_isSCp {A : Subgroup Y} (hA : IsSCp p ⊤ A) {e : Y}
-    (he : ∀ a ∈ A, a * e = e * a) (hep : e ^ p = 1) : e ∈ A := by
-  have hEl : IsElemAbelian p (A ⊔ Subgroup.zpowers e) := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute hA.2.1 (CFSG.Open.isElemAbelian_zpowers hep) ?_
-    intro a ha b hb
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    exact (Commute.zpow_right (show Commute a e from he a ha) i).eq
-  have h := hA.2.2 _ le_top hEl le_sup_left
-  rw [← h]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
 
 theorem inf_zpowers_eq_bot (hp : p.Prime) {H : Subgroup Y} {x : Y} (hx : x ^ p = 1)
     (hxH : x ∉ H) : H ⊓ Subgroup.zpowers x = ⊥ := by
@@ -78,18 +71,6 @@ theorem inf_zpowers_eq_bot (hp : p.Prime) {H : Subgroup Y} {x : Y} (hx : x ^ p =
   apply hxH
   have hxy : x ∈ Subgroup.zpowers y := heq ▸ Subgroup.mem_zpowers x
   exact (Subgroup.zpowers_le.2 hyH) hxy
-
-theorem card_sup_zpowers (hp : p.Prime) {H : Subgroup Y} {x : Y} (hx : x ^ p = 1) (hxH : x ∉ H)
-    (hc : ∀ h ∈ H, h * x = x * h) :
-    Nat.card (H ⊔ Subgroup.zpowers x : Subgroup Y) = Nat.card H * p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hx1 : x ≠ 1 := fun h => hxH (h ▸ H.one_mem)
-  have hxo : orderOf x = p := orderOf_eq_prime hx hx1
-  have hcomm : ∀ h ∈ H, ∀ k ∈ Subgroup.zpowers x, h * k = k * h := by
-    intro h hh k hk
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact (Commute.zpow_right (show Commute h x from hc h hh) i).eq
-  rw [card_sup_of_commute_of_inf_eq_bot hcomm (inf_zpowers_eq_bot hp hx hxH), Nat.card_zpowers, hxo]
 
 @[expose] def actSub (K S : Subgroup Y) : Subgroup Y where
   carrier := {y | y ∈ Subgroup.normalizer (K : Set Y) ∧
@@ -196,7 +177,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
   have : Fact p.Prime := ⟨hp⟩
   have hAel : IsElemAbelian p A := hA.2.1
   have hApow : ∀ a ∈ A, a ^ p = 1 := hAel.2
-  have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => elem_comm hAel ha hb
+  have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => IsElemAbelian.comm hAel ha hb
   have hzc : ∀ y : Y, y * z = z * y := fun y => Subgroup.mem_center_iff.1 hzZ y
   have hzN : z ∈ Subgroup.normalizer (K : Set Y) := (mem_actSub_of_center (S := ⊥) hzZ).1
   have hH1 : Nat.card (Subgroup.zpowers z) = p := by
@@ -211,11 +192,11 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
     obtain ⟨x, hx, hne⟩ := hdK
     exact hne (by rw [hge x hx]; group)
   have hH2 : Nat.card (Subgroup.zpowers z ⊔ Subgroup.zpowers d : Subgroup Y) = p ^ 2 := by
-    rw [card_sup_zpowers hp (hApow d hdA) hdz (fun h hh => hAcomm h (hH1A hh) d hdA), hH1, sq]
+    rw [Inputs245.card_sup_zpowers hp (hApow d hdA) hdz (fun h hh => hAcomm h (hH1A hh) d hdA), hH1, sq]
   have hH2A : Subgroup.zpowers z ⊔ Subgroup.zpowers d ≤ A := sup_le hH1A (Subgroup.zpowers_le.2 hdA)
   obtain ⟨kd, hkdK, hkdp, hkd⟩ := hinn d hdN (hApow d hdA)
   obtain ⟨E, hEK, hEel, hEcard, hkdE⟩ := hiso kd hkdK hkdp
-  have hEcomm : ∀ e ∈ E, e * kd = kd * e := fun e he => elem_comm hEel he hkdE
+  have hEcomm : ∀ e ∈ E, e * kd = kd * e := fun e he => IsElemAbelian.comm hEel he hkdE
   have hEd : ∀ e ∈ E, d * e * d⁻¹ = e := fun e he => by
     rw [hkd e (hEK he), ← hEcomm e he, mul_inv_cancel_right]
   have hdact : d ∈ actSub K (Subgroup.zpowers kd) :=
@@ -225,7 +206,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
     ·
       have hEA : E ≤ A := by
         intro e he
-        refine mem_of_isSCp hA (fun a ha => ?_) (hEel.2 e he)
+        refine Lemma129Y.mem_of_isSCp_of_commute_of_pow_eq_one hA (fun a ha => ?_) (hEel.2 e he)
         obtain ⟨-, g, hg, -, hge⟩ := hall ha
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
         have h1 := hge e (hEK he)
@@ -243,7 +224,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
         exact hg
       exact false_of_sq_le_zpowers hp hkdp hEcard hEz
     ·
-      obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.1 hall
+      obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.1 hall
       obtain ⟨ka, hkaK, hkap, hka⟩ := hinn a (hAN haA) (hApow a haA)
       have hka' : ∀ w ∈ K, ka⁻¹ * w * ka = a⁻¹ * w * a := by
         intro w hw
@@ -289,7 +270,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
       have hkaS2 : ka ∈ S2 := Subgroup.subset_closure (by simp)
       have hAS : A ≤ actSub K S2 := by
         by_contra hnle
-        obtain ⟨a', ha'A, ha'⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+        obtain ⟨a', ha'A, ha'⟩ := not_le_iff_exists_mem_notMem.1 hnle
         have ha2 : a ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers d := by
           intro h
           have hle : Subgroup.zpowers z ⊔ Subgroup.zpowers d ≤ actSub K (Subgroup.zpowers kd) :=
@@ -297,7 +278,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
           exact ha (hle h)
         have hH3 : Nat.card (Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers a :
             Subgroup Y) = p ^ 3 := by
-          rw [card_sup_zpowers hp (hApow a haA) ha2 (fun h hh => hAcomm h (hH2A hh) a haA), hH2]
+          rw [Inputs245.card_sup_zpowers hp (hApow a haA) ha2 (fun h hh => hAcomm h (hH2A hh) a haA), hH2]
           ring
         have hH3A : Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers a ≤ A :=
           sup_le hH2A (Subgroup.zpowers_le.2 haA)
@@ -310,7 +291,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
           exact ha' (hle h)
         have hH4 : Nat.card (Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers a ⊔
             Subgroup.zpowers a' : Subgroup Y) = p ^ 4 := by
-          rw [card_sup_zpowers hp (hApow a' ha'A) ha'3 (fun h hh => hAcomm h (hH3A hh) a' ha'A), hH3]
+          rw [Inputs245.card_sup_zpowers hp (hApow a' ha'A) ha'3 (fun h hh => hAcomm h (hH3A hh) a' ha'A), hH3]
           ring
         have hH4A : Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers a ⊔
             Subgroup.zpowers a' ≤ A := sup_le hH3A (Subgroup.zpowers_le.2 ha'A)
@@ -319,7 +300,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
         have h2 := (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
         omega
       have heA : e ∈ A := by
-        refine mem_of_isSCp hA (fun a' ha' => ?_) hep
+        refine Lemma129Y.mem_of_isSCp_of_commute_of_pow_eq_one hA (fun a' ha' => ?_) hep
         obtain ⟨-, g, hg, -, hge⟩ := hAS ha'
         have h1 := hge e heK
         have h2 : g * e = e * g := Subgroup.mem_centralizer_singleton_iff.1 (hS2e hg)
@@ -328,7 +309,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
           _ = e * a' := by rw [h2, mul_inv_cancel_right]
       exact hnot (hAS heA)
   ·
-    obtain ⟨b, hbA, hbN⟩ := IsConcreteLE.not_le_iff_exists.1 hAN
+    obtain ⟨b, hbA, hbN⟩ := not_le_iff_exists_mem_notMem.1 hAN
     have hF := isFam_conjSet hAel hK
     have hbstab : b ∉ stab A K := fun h => hbN (Subgroup.mem_inf.1 h).2
     have hc : NormComm p K b := hF.normComm (mem_conjSet_self A K) hbA hbstab
@@ -337,7 +318,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
       exact hbN ((sup_le (Subgroup.zpowers_le.2 hzN) (Subgroup.zpowers_le.2 hdN)) h)
     have hH3 : Nat.card (Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers b :
         Subgroup Y) = p ^ 3 := by
-      rw [card_sup_zpowers hp (hApow b hbA) hb3 (fun h hh => hAcomm h (hH2A hh) b hbA), hH2]
+      rw [Inputs245.card_sup_zpowers hp (hApow b hbA) hb3 (fun h hh => hAcomm h (hH2A hh) b hbA), hH2]
       ring
     have hH3A : Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers b = A :=
       Subgroup.eq_of_le_of_card_ge (sup_le hH2A (Subgroup.zpowers_le.2 hbA)) (by rw [hH3, hAc])
@@ -360,7 +341,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
       rw [← map_pow, hxp, map_one]
     have hνA : ∀ x : ↥E, ν x ∈ A := by
       intro x
-      refine mem_of_isSCp hA (fun a ha => ?_) (hνp x)
+      refine Lemma129Y.mem_of_isSCp_of_commute_of_pow_eq_one hA (fun a ha => ?_) (hνp x)
       rw [← hH3A] at ha
       have hle : Subgroup.zpowers z ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers b ≤
           Subgroup.centralizer ({ν x} : Set Y) := by
@@ -421,7 +402,7 @@ theorem false_of_isSCp (hp : p.Prime) {K : Subgroup Y} (hK : IsComponentOf K ⊤
       intro f _ k hk
       exact Subgroup.mem_center_iff.1 ((Subgroup.zpowers_le.2 hzZ) hk) f
     have hcardFz : Nat.card (F ⊔ Subgroup.zpowers z : Subgroup Y) = Nat.card E * p := by
-      rw [card_sup_of_commute_of_inf_eq_bot hFzc hFz, hFcard, hH1]
+      rw [Quasithin.H13.S126L26.card_sup_of_comm hFzc hFz, hFcard, hH1]
     have hFzN : F ⊔ Subgroup.zpowers z ≤ A ⊓ Subgroup.normalizer (K : Set Y) :=
       sup_le hFN (le_inf hH1A (Subgroup.zpowers_le.2 hzN))
     have hNne : A ⊓ Subgroup.normalizer (K : Set Y) ≠ A := fun h =>
@@ -445,19 +426,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom center
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
-
-theorem conj_injective_of_center {S : Type*} [Group S] (hcen : Subgroup.center S = ⊥) {a b : S}
-    (h : MulAut.conj a = MulAut.conj b) : a = b := by
-  have hc : b⁻¹ * a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun f : MulAut S => f g) h
-    simp only [MulAut.conj_apply] at h1
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h1]
-      _ = b⁻¹ * a * g := by group
-  rw [hcen, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 theorem coprime_ker_mk' {G : Type*} [Group G] (hp : p.Prime)
     (hZ : ¬ p ∣ Nat.card (Subgroup.center G)) :
@@ -637,9 +605,9 @@ theorem transfer_comp (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup Y}
       ext x
       rw [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hβapp]
       exact (hkd x x.2).symm
-    apply conj_injective_of_center hcen
+    apply conj_eq_conj_of_center_eq_bot hcen
     rw [← CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, hconj, hs]
-  · rw [← hs, Inputs1415.fixSubgroup_conj] at hJ''
+  · rw [← hs, GLTheoremA.u42_fix_conj] at hJ''
     exact hJ''
   · obtain ⟨e0⟩ := CFSG.LocalAnalysis.GLTheoremA.nonempty_pQuot_equiv_subgroupOf p hJK
     let e1 : PSimple p (J.subgroupOf K) ≃* PSimple p J :=
@@ -653,32 +621,6 @@ section A5A5
 open CFSG.HardMathSupport.Dickson.I271.TabCo1 (isPerfect_closure_pair exists_noncomm_of_perfect)
 
 variable {G : Type} [Group G]
-
-theorem closure_comm {S T : Set G} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer T := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact (h s hs t ht).symm
-  intro x hx y hy
-  have hxT : ∀ t ∈ T, x * t = t * x := fun t ht =>
-    (Subgroup.mem_centralizer_iff.1 (h1 hx) t ht).symm
-  have h3 : Subgroup.closure T ≤ Subgroup.centralizer ({x} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    exact Subgroup.mem_centralizer_singleton_iff.2 (hxT t ht).symm
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (h3 hy)).symm
-
-theorem eq_one_of_comm_of_center {L : Subgroup G} (hZ : Subgroup.center ↥L = ⊥) {g : G}
-    (hg : g ∈ L) (hc : ∀ l ∈ L, g * l = l * g) : g = 1 := by
-  have h1 : (⟨g, hg⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro l
-    exact Subtype.ext (hc l l.2).symm
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact congrArg Subtype.val h1
 
 variable [Finite G]
 
@@ -707,7 +649,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
   set L₂ := Subgroup.closure ({x₂, y₂} : Set G) with hL₂
   have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ2
   have h12 : ∀ u ∈ L₁, ∀ v ∈ L₂, u * v = v * u := by
-    refine closure_comm ?_
+    refine d4_closure_commute ?_
     intro s hs t ht
     rcases hs with rfl | hs <;> rcases ht with rfl | ht
     · exact hc₁
@@ -726,7 +668,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
   have hky₂ : k * y₂ = y₂ * k :=
     ((cτk.mul_right (show Commute k y₁ from hky₁)).mul_right cτk.inv_right).eq
   have hk1L : ∀ u ∈ L₁, k * u = u * k := by
-    have := closure_comm (S := ({k} : Set G)) (T := ({x₁, y₁} : Set G)) ?_
+    have := d4_closure_commute (S := ({k} : Set G)) (T := ({x₁, y₁} : Set G)) ?_
     · intro u hu
       exact this k (Subgroup.subset_closure rfl) u hu
     · intro s hs t ht
@@ -738,7 +680,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
         rw [ht]
         exact hky₁
   have hk2L : ∀ u ∈ L₂, k * u = u * k := by
-    have := closure_comm (S := ({k} : Set G)) (T := ({x₂, y₂} : Set G)) ?_
+    have := d4_closure_commute (S := ({k} : Set G)) (T := ({x₂, y₂} : Set G)) ?_
     · intro u hu
       exact this k (Subgroup.subset_closure rfl) u hu
     · intro s hs t ht
@@ -753,7 +695,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
   have hs₁ : IsSimpleGroup ↥L₁ :=
     CFSG.Quasithin.A312J2.isSimpleGroup_of_perfect_card_sixty hperf hL
   have hZ₁ : Subgroup.center ↥L₁ = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncomm_of_perfect hperf (by rw [hL]; norm_num))
   have hL₂map : ∀ v ∈ L₂, ∃ u ∈ L₁, v = τ * u * τ⁻¹ := by
     intro v hv
@@ -974,7 +916,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
     · have hcomm : ∀ h ∈ Subgroup.zpowers k, h * a' = a' * h := fun h hh => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
         exact (Commute.zpow_left (show Commute k a' from hak.symm) i).eq
-      rw [card_sup_zpowers Nat.prime_five ha5 hak' hcomm, Nat.card_zpowers, orderOf_eq_prime hk5 hk1]
+      rw [Inputs245.card_sup_zpowers Nat.prime_five ha5 hak' hcomm, Nat.card_zpowers, orderOf_eq_prime hk5 hk1]
   have he₁k : e₁ ∉ Subgroup.zpowers k := by
     intro h
     apply he₁1
@@ -985,7 +927,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (Commute.zpow_left (show Commute k e₁ from hk1L e₁ he₁L) i).eq
   have hR2 : Nat.card ↥(Subgroup.zpowers k ⊔ Subgroup.zpowers e₁ : Subgroup G) = 25 := by
-    rw [card_sup_zpowers Nat.prime_five he₁5 he₁k hke₁, Nat.card_zpowers, orderOf_eq_prime hk5 hk1]
+    rw [Inputs245.card_sup_zpowers Nat.prime_five he₁5 he₁k hke₁, Nat.card_zpowers, orderOf_eq_prime hk5 hk1]
   have hke₁c : Subgroup.zpowers k ⊔ Subgroup.zpowers e₁ ≤ Subgroup.centralizer (L₂ : Set G) := by
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
     · rw [Subgroup.mem_centralizer_iff]
@@ -1003,7 +945,7 @@ theorem planeOK_of_A5A5 (P : Subgroup G) (k x₁ y₁ τ : G) (hkP : k ∈ P)
     (Subgroup.mem_centralizer_iff.1 (hke₁c hh) e₂ he₂L).symm
   have hR : Nat.card ↥(Subgroup.zpowers k ⊔ Subgroup.zpowers e₁ ⊔ Subgroup.zpowers e₂ :
       Subgroup G) = 125 := by
-    rw [card_sup_zpowers Nat.prime_five he₂5 he₂k hke₂, hR2]
+    rw [Inputs245.card_sup_zpowers Nat.prime_five he₂5 he₂k hke₂, hR2]
   by_contra hcon
   push Not at hcon
   have he₁Q := hcon e₁ (hL₁P he₁L) he₁5 (hk1L e₁ he₁L).symm he₁a
@@ -1027,7 +969,7 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1Schreie
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
 theorem planeOK_fiveB (x : ↥GA) (hx : MRep repD1 (x : GL24)) : PlaneOK 5 x := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨k, x₁, y₁, τ, hk, hkGA, hx₁, hy₁, hτ, hk5, hk1, hkx, hky, hkt, htt, hc1, hc2, hc3, hc4,
     hL, hX, hY, hE, hCbd, -⟩ := fiveB_data
   have hxk : (x : GL24) = k := hx.eq hk
@@ -1053,23 +995,23 @@ theorem planeOK_Co1 (hbr : SporadicBridges)
     {s : T} (hs : orderOf s = 5)
     (hJ : ∃ I : Subgroup T, GLAPComponent 5 (Subgroup.centralizer ({s} : Set T)) I ∧
       IsChevSimple 2 (PSimple 5 I)) : PlaneOK 5 s := by
-  have : Finite ↥GA := finite_GA
-  obtain ⟨-, -, -, ⟨b⟩⟩ := co1_model_five hbr
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
+  obtain ⟨-, -, -, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   obtain ⟨σ, -⟩ : ∃ σ : @MulEquiv T ↥GA _ MulOneClass.toMul, True := ⟨eT.trans b.symm, trivial⟩
   have hx : orderOf (σ s) = 5 := by rw [MulEquiv.orderOf_eq, hs]
-  obtain ⟨c, hc⟩ := tabCo1_census Certificates.certificate13670 (σ s) hx
+  obtain ⟨c, hc⟩ := tabCo1_census CertificateChecks.KernelCo1FiveK.globalOK_eq_true (σ s) hx
   obtain ⟨I, hI, hIc⟩ := hJ
   obtain ⟨hI₁, ⟨eI₁⟩⟩ := Inputs1415.comp_transport Nat.prime_five σ hI
   obtain ⟨hI₂, ⟨eI₂⟩⟩ := Inputs1415.comp_transport Nat.prime_five (MulAut.conj c) hI₁
-  have hIc₂ := isChevSimple_of_mulEquiv eI₂ (isChevSimple_of_mulEquiv eI₁ hIc)
+  have hIc₂ := GLTheoremA.I141F.isChevSimple_congr' eI₂ (GLTheoremA.I141F.isChevSimple_congr' eI₁ hIc)
   rw [MulAut.conj_apply] at hI₂
   rcases hc with h0 | h1 | h5
   · exfalso
     obtain ⟨hrep, hk5, hk1, hku, hkv, hu1, hw1, hw2, hw3, hbound⟩ := fiveA_data
     obtain ⟨h1', h2', h3'⟩ := relators_of_wordG hw1 hw2 hw3
     have hsh := shapeRkAt_J2_of_data_good (Good := fun T _ => ¬ IsChevSimple 2 T)
-      (fun _ _ _ _ e h hc => h (isChevSimple_of_mulEquiv e.symm hc))
-      (fun _ _ e => not_isChevSimple_J2 hb e 2) GA (c * σ s * c⁻¹) _ _ _ (h0.eq hrep)
+      (fun _ _ _ _ e h hc => h (GLTheoremA.I141F.isChevSimple_congr' e.symm hc))
+      (fun _ _ e => RankThree.PartTwo.Sec15.Sylow155R3.k9_not_isChevSimple_J2 hb e 2) GA (c * σ s * c⁻¹) _ _ _ (h0.eq hrep)
       (kG_mem ext 89) (kG_mem ext 90) hk5 hk1 hku hkv hu1 h1' h2' h3' hbound
     rcases hsh with hcon | ⟨J, -, huniq, hgood, -⟩
     · exact no_glaPComponent_of_pConstrainedShape Nat.prime_five hcon hI₂
@@ -1112,7 +1054,7 @@ theorem hn_noChev2_f (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBrid
   have hnp : ¬ (Nat.card ↥IJ).Prime := by
     rw [hcardI]
     norm_num
-  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥IJ) hnp
+  have hnab : ∃ a b : ↥IJ, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥IJ) hnp
   have h5 : 5 ∣ Nat.card ↥IJ := by
     rw [hcardI]
     norm_num
@@ -1135,7 +1077,7 @@ theorem hn_noChev2_f (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBrid
     rw [h3]
     exact IJ.mul_mem h1 hl
   have hsh := shapeRkAt_of_data (Good := fun T _ => ¬ IsChevSimple 2 T) (Rk := fun _ _ => True)
-    Nat.prime_five (fun _ _ _ _ e h hc => h (isChevSimple_of_mulEquiv e.symm hc))
+    Nat.prime_five (fun _ _ _ _ e h hc => h (GLTheoremA.I141F.isChevSimple_congr' e.symm hc))
     (fun _ _ _ _ _ h => h) fJ IJ hLC hLn hsimple hnab h5 hk hT trivial
   rcases hsh with hc | ⟨J, -, huniq, hgood, -⟩
   · exact (no_glaPComponent_of_pConstrainedShape Nat.prime_five hc hI).elim
@@ -1153,14 +1095,14 @@ theorem hn_noChev2 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge
     obtain ⟨c, hc⟩ := isConj_iff.1 he
     have hko : orderOf (fJ ^ e) = 5 := by
       rw [← hc]
-      exact (orderOf_conj_eq c k).trans hk5
+      exact (Monster.GMS.orderOf_conj_aux c k).trans hk5
     have hcent : Subgroup.centralizer ({fJ ^ e} : Set JH) = Subgroup.centralizer ({fJ} : Set JH) :=
-      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq (by rw [hko, orderOf_fJ])
-        (by rw [orderOf_fJ]; norm_num)
+      CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq (by rw [hko, CFSG.Sporadic.HNOddCore.orderOf_fJ])
+        (by rw [CFSG.Sporadic.HNOddCore.orderOf_fJ]; norm_num)
     obtain ⟨hI', ⟨eI⟩⟩ := Inputs1415.comp_transport Nat.prime_five (MulAut.conj c) hI
     rw [MulAut.conj_apply, hc, hcent] at hI'
     intro hch
-    exact hn_noChev2_f hb _ hI' (isChevSimple_of_mulEquiv eI hch)
+    exact hn_noChev2_f hb _ hI' (GLTheoremA.I141F.isChevSimple_congr' eI hch)
   · push Not at h5A
     have hord : Nat.card ↥(Subgroup.centralizer ({k} : Set JH)) ∣ 2 ^ 14 * 3 * 5 ^ 6 :=
       hnFiveOrders_holds k hk5 h5A
@@ -1190,7 +1132,7 @@ theorem sporNoChevTwoDown_HN (hbr : SporadicBridges)
   obtain ⟨hI', ⟨eI⟩⟩ := Inputs1415.comp_transport Nat.prime_five σ hI
   intro hch
   exact hn_noChev2 hb (σ s) (by rw [MulEquiv.orderOf_eq, hs]) _ hI'
-    (isChevSimple_of_mulEquiv eI hch)
+    (GLTheoremA.I141F.isChevSimple_congr' eI hch)
 
 end HN
 
@@ -1223,7 +1165,7 @@ theorem onePair_of_three_le (hp : p.Prime) (hp2 : p ≠ 2)
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have : Group.IsPerfect K := ⟨hq.1⟩
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq
-  have hcen := CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+  have hcen := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut _ hq.2 hnab name ⟨e⟩
   have hR := autRankLe2_of_offPair hp hp2 hnot (hOff name) (e.trans (hbr name).some.symm) hcen hout
   have h2 : CFSG.Open.pRank p (⊤ : Subgroup (MulAut K)) ≤ 2 := by
@@ -1240,7 +1182,7 @@ theorem exists_sq_of_three_le (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Group K
   have : Group.IsPerfect K := ⟨hq.1⟩
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq
-  have hcen := CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+  have hcen := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   obtain ⟨E, -, hE, hEc⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup (MulAut K))
   set F := E.map (centerQuotientHom K) with hF
   have hFel : IsElemAbelian p F := CFSG.SectionRank.isElemAbelian_map hE _
@@ -1253,7 +1195,7 @@ theorem exists_sq_of_three_le (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Group K
     exact ⟨s, hs⟩
   have hinj : Function.Injective
       (MulAut.conj : K ⧸ Subgroup.center K →* MulAut (K ⧸ Subgroup.center K)) :=
-    fun _ _ h => conj_injective_of_center hcen h
+    fun _ _ h => conj_eq_conj_of_center_eq_bot hcen h
   set E' := F.comap (MulAut.conj : K ⧸ Subgroup.center K →* MulAut (K ⧸ Subgroup.center K)) with hE'
   have hE'map : E'.map MulAut.conj = F := by
     rw [hE', Subgroup.map_comap_eq, inf_eq_right.2 hFinn]
@@ -1262,7 +1204,7 @@ theorem exists_sq_of_three_le (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Group K
   have hE'el : IsElemAbelian p E' := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hinj ?_)⟩⟩, fun x hx => hinj ?_⟩
     · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-      exact elem_comm hFel a.2 b.2
+      exact IsElemAbelian.comm hFel a.2 b.2
     · rw [map_pow, hFel.2 _ hx, map_one]
   have hdvd : p ^ 2 ∣ Nat.card E' := by
     rw [hE'c, hFc]

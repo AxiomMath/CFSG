@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45L2Row
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Rank
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

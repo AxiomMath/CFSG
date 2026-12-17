@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,22 +24,6 @@ theorem le_oddCoreOf_of_normal {A X : Subgroup G} (hAX : A ≤ X)
   intro a ha
   exact mem_oddCoreOf_iff.mpr ⟨hAX ha, hle (show (⟨a, hAX ha⟩ : ↥X) ∈ A.subgroupOf X from ha)⟩
 
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {g : G} (hgK : g ∈ Subgroup.normalizer (K : Set G))
-    (hgj : g ∈ Subgroup.centralizer ({j} : Set G)) :
-    g ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({j} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hgc : g ∈ Subgroup.normalizer ((Subgroup.centralizer ({j} : Set G) : Subgroup G) :
-      Set G) := Subgroup.le_normalizer hgj
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hgK h).mp h1,
-      (Subgroup.mem_normalizer_iff.mp hgc h).mp h2⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hgK h).mpr h1,
-      (Subgroup.mem_normalizer_iff.mp hgc h).mpr h2⟩
-
 namespace Cfg64
 
 variable (c : Cfg64 Ω K J z j u v R T)
@@ -45,7 +31,7 @@ include c
 
 theorem V_le_centralizer_j : Subgroup.zpowers v ≤ Subgroup.centralizer ({j} : Set G) :=
   fun _ hx => Subgroup.mem_centralizer_singleton_iff.mpr
-    (AscL62.cyclic_comm inferInstance hx c.j_mem_V)
+    (mul_comm_of_isCyclic inferInstance hx c.j_mem_V)
 
 theorem CKj_le_normalizer :
     K ⊓ Subgroup.centralizer ({j} : Set G) ≤ Subgroup.normalizer (J : Set G) :=
@@ -54,7 +40,7 @@ theorem CKj_le_normalizer :
 
 theorem inf_normalizer_eq :
     K ⊓ Subgroup.normalizer (J : Set G) = K ⊓ Subgroup.centralizer ({j} : Set G) :=
-  le_antisymm (le_inf inf_le_left (le_centralizer_of_le_normalizer' c.hj inf_le_right))
+  le_antisymm (le_inf inf_le_left (T3.le_centralizer_of_le_normalizer' c.hj inf_le_right))
     (le_inf inf_le_left c.CKj_le_normalizer)
 
 theorem X_eq : (J ⊓ Subgroup.normalizer (K : Set G)) ⊔ (K ⊓ Subgroup.normalizer (J : Set G)) =
@@ -80,7 +66,7 @@ theorem X_le_centralizer_j :
 
 theorem CJz_le_normalizer_CKj : J ⊓ Subgroup.centralizer ({z} : Set G) ≤
     Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({j} : Set G) : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_inf_centralizer (c.symm.CKj_le_normalizer hg)
+  fun _ hg => mem_normalizer_inf_centralizer_singleton_of_mem (c.symm.CKj_le_normalizer hg)
     (c.symm.CKj_le_centralizer_z hg)
 
 theorem X_eq_oddCore_sup {N₀K N₀J : Subgroup G}

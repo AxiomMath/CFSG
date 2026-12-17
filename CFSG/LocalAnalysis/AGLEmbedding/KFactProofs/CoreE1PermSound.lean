@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.FusD2PermSound
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,13 +20,6 @@ open Certificates.FusD2Perm (powT wordT)
 open CFSG.AGLEmbedding.FusD2 (wordVal wordVal_mem powT_rep)
 
 section Transport
-
-private theorem map_map_symm {K L : Type*} [Group K] [Group L] (e : K ≃* L) (H : Subgroup K) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id K :=
-    MonoidHom.ext fun x => e.symm_apply_apply x
-  rw [this, Subgroup.map_id]
 
 variable {K L : Type*} [Group K] [Finite K] [Group L] [Finite L]
 
@@ -94,9 +91,9 @@ private theorem DatumAt.map (e : K ≃* L) {T : Subgroup K} (h : DatumAt K T) :
   · intro E' hE'T hE'e hE'c
     have hET : E'.map e.symm.toMonoidHom ≤ T := by
       have := Subgroup.map_mono (f := e.symm.toMonoidHom) hE'T
-      rwa [map_map_symm] at this
+      rwa [map_symm_map_mulEquiv] at this
     have hEE : (E'.map e.symm.toMonoidHom).map e.toMonoidHom = E' := by
-      have := map_map_symm e.symm E'
+      have := map_symm_map_mulEquiv e.symm E'
       rwa [MulEquiv.symm_symm] at this
     have hEe : IsElemAbelian 3 (E'.map e.symm.toMonoidHom) := hE'e.map e.symm.toMonoidHom
     have hEc : Nat.card (E'.map e.symm.toMonoidHom) = 3 ^ 2 := by
@@ -117,7 +114,7 @@ theorem Datum.of_mulEquiv {K L : Type*} [Group K] [Finite K] [Group L] [Finite L
   have h1 : DatumAt L (T.map e.toMonoidHom) :=
     h (T.mapSurjective (f := e.toMonoidHom) e.surjective)
   have h2 := DatumAt.map e.symm h1
-  rw [map_map_symm] at h2
+  rw [map_symm_map_mulEquiv] at h2
   exact h2
 
 private theorem datum_of_sylow (S : Sylow 3 K) (h : DatumAt K S) : Datum K := by
@@ -136,142 +133,6 @@ end Transport
 section Abstract
 
 variable {X : Type*} [Group X]
-
-private theorem isElemAbelian_closure_pair {p : ℕ} {u v : X} (hu : u ^ p = 1) (hv : v ^ p = 1)
-    (huv : u * v = v * u) : IsElemAbelian p (Subgroup.closure ({u, v} : Set X)) := by
-  have hrc : ({u, v} : Set X).Pairwise Commute := by
-    rintro a (rfl | rfl) b (rfl | rfl) hab
-    · exact absurd rfl hab
-    · exact huv
-    · exact huv.symm
-    · exact absurd rfl hab
-  have := Subgroup.isMulCommutative_closure hrc
-  refine ⟨this, fun g hg => ?_⟩
-  induction hg using Subgroup.closure_induction with
-  | mem s hs =>
-    rcases hs with rfl | rfl
-    exacts [hu, hv]
-  | one => exact one_pow p
-  | mul x y hx hy hx' hy' =>
-    rw [(show Commute x y from setLike_mul_comm hx hy).mul_pow, hx', hy', one_mul]
-  | inv x hx hx' => rw [inv_pow, hx', inv_one]
-
-private theorem card_closure_pair {p : ℕ} (hp : p.Prime) {a b : X} (hab : Commute a b)
-    (ha : orderOf a = p) (hb : orderOf b = p) (hind : b ∉ Subgroup.zpowers a) :
-    Nat.card ↥(Subgroup.closure ({a, b} : Set X)) = p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hcomm : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, Commute x y := by
-    intro x hx y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact hab.zpow_zpow m n
-  have hcb : Nat.card ↥(Subgroup.zpowers b) = p := by rw [Nat.card_zpowers, hb]
-  have hca : Nat.card ↥(Subgroup.zpowers a) = p := by rw [Nat.card_zpowers, ha]
-  have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
-    have : Fact (Nat.card ↥(Subgroup.zpowers b)).Prime := ⟨by rw [hcb]; exact hp⟩
-    have h := Subgroup.eq_bot_or_eq_top_of_prime_card
-      ((Subgroup.zpowers a ⊓ Subgroup.zpowers b).subgroupOf (Subgroup.zpowers b))
-    rcases h with h | h
-    · rw [Subgroup.subgroupOf_eq_bot] at h
-      have h' := disjoint_iff.1 h
-      rwa [inf_assoc, inf_idem] at h'
-    · exfalso
-      apply hind
-      have hbb : (⟨b, Subgroup.mem_zpowers b⟩ : ↥(Subgroup.zpowers b)) ∈
-          (Subgroup.zpowers a ⊓ Subgroup.zpowers b).subgroupOf (Subgroup.zpowers b) := by
-        rw [h]; exact Subgroup.mem_top _
-      exact (Subgroup.mem_subgroupOf.1 hbb).1
-  let φ : Subgroup.zpowers a × Subgroup.zpowers b →* X :=
-    MonoidHom.noncommCoprod (Subgroup.zpowers a).subtype (Subgroup.zpowers b).subtype
-      fun x y => hcomm x x.2 y y.2
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : X) * y = 1 := hxy
-    have hx : (x : X) = (y : X)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have hmem : (x : X) ∈ Subgroup.zpowers a ⊓ Subgroup.zpowers b :=
-      ⟨x.2, by rw [hx]; exact (Subgroup.zpowers b).inv_mem y.2⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have hy : (y : X) = 1 := inv_eq_one.1 (hx.symm.trans hmem)
-    exact Prod.ext (Subtype.ext hmem) (Subtype.ext hy)
-  have hrange : φ.range = Subgroup.closure ({a, b} : Set X) := by
-    have h1 : φ.range = (Subgroup.zpowers a).subtype.range ⊔ (Subgroup.zpowers b).subtype.range :=
-      MonoidHom.noncommCoprod_range _ _ _
-    rw [h1, Subgroup.range_subtype, Subgroup.range_subtype, Set.insert_eq,
-      Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure]
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod, hca, hcb,
-    sq]
-
-private theorem mem_normalizer_closure_pair [Finite X] {u v g : X} {α β γ δ : ℕ}
-    (h1 : g * u = (u ^ α * v ^ β) * g) (h2 : g * v = (u ^ γ * v ^ δ) * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure ({u, v} : Set X) : Subgroup X) : Set X) := by
-  have hu : u ∈ Subgroup.closure ({u, v} : Set X) := Subgroup.subset_closure (by simp)
-  have hv : v ∈ Subgroup.closure ({u, v} : Set X) := Subgroup.subset_closure (by simp)
-  have hcu : g * u * g⁻¹ ∈ Subgroup.closure ({u, v} : Set X) := by
-    rw [mul_inv_eq_iff_eq_mul.2 h1]
-    exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hu _) (Subgroup.pow_mem _ hv _)
-  have hcv : g * v * g⁻¹ ∈ Subgroup.closure ({u, v} : Set X) := by
-    rw [mul_inv_eq_iff_eq_mul.2 h2]
-    exact Subgroup.mul_mem _ (Subgroup.pow_mem _ hu _) (Subgroup.pow_mem _ hv _)
-  have hle : Subgroup.closure ({u, v} : Set X) ≤
-      (Subgroup.closure ({u, v} : Set X)).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨hcu, hcv⟩
-  exact Subgroup.mem_normalizer_fintype fun n hn => hle hn
-
-private theorem mem_normalizer_zpowers_of_mul_eq [Finite X] {u g : X} {α : ℕ}
-    (h : g * u = u ^ α * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup X) : Set X) := by
-  have hcu : g * u * g⁻¹ ∈ Subgroup.zpowers u := by
-    rw [mul_inv_eq_iff_eq_mul.2 h]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers u) _
-  have hle : Subgroup.zpowers u ≤ (Subgroup.zpowers u).comap (MulAut.conj g).toMonoidHom :=
-    Subgroup.zpowers_le.2 hcu
-  exact Subgroup.mem_normalizer_fintype fun n hn => hle hn
-
-private theorem mem_of_central [Finite X] {p : ℕ} (hp : p.Prime) {E A : Subgroup X}
-    (hEc : Nat.card E = p ^ 3) (hnc : ∃ x ∈ E, ∃ y ∈ E, x * y ≠ y * x) (hAE : A ≤ E)
-    (hAe : IsElemAbelian p A) (hA : Nat.card A = p ^ 2) {u : X} (huE : u ∈ E)
-    (hu : ∀ x ∈ E, x * u = u * x) : u ∈ A := by
-  by_contra huA
-  have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hrc : ((A : Set X) ∪ {u}).Pairwise Commute := by
-    rintro x (hx | hx) y (hy | hy) hxy
-    · exact hcomm x hx y hy
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hu x (hAE hx)
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact (hu y (hAE hy)).symm
-    · rw [Set.mem_singleton_iff] at hx hy
-      exact absurd (hx.trans hy.symm) hxy
-  have hBcomm := Subgroup.isMulCommutative_closure hrc
-  set B := Subgroup.closure ((A : Set X) ∪ {u}) with hB
-  have hAB : A ≤ B := fun x hx => Subgroup.subset_closure (Or.inl hx)
-  have huB : u ∈ B := Subgroup.subset_closure (Or.inr rfl)
-  have hBE : B ≤ E := by
-    rw [hB, Subgroup.closure_le]
-    rintro x (hx | hx)
-    · exact hAE hx
-    · rw [Set.mem_singleton_iff] at hx
-      rw [hx]
-      exact huE
-  have hd1 : Nat.card A ∣ Nat.card B := Subgroup.card_dvd_of_le hAB
-  have hd2 : Nat.card B ∣ p ^ 3 := hEc ▸ Subgroup.card_dvd_of_le hBE
-  obtain ⟨m, hm3, hm⟩ := (Nat.dvd_prime_pow hp).1 hd2
-  rw [hA, hm] at hd1
-  have hm2 : 2 ≤ m := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).1 hd1
-  have hm' : m = 2 ∨ m = 3 := by omega
-  rcases hm' with rfl | rfl
-  · have : A = B := Subgroup.eq_of_le_of_card_ge hAB (by rw [hA, hm])
-    exact huA (this ▸ huB)
-  · have : B = E := Subgroup.eq_of_le_of_card_ge hBE (by rw [hEc, hm])
-    obtain ⟨x, hx, y, hy, hxy⟩ := hnc
-    rw [← this] at hx hy
-    exact hxy (congrArg Subtype.val (hBcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
 
 private theorem mem_closure_pair {z x u : X} (hz : z ^ 3 = 1) (hx : x ^ 3 = 1)
     (hzx : z * x = x * z) (hu : u ∈ Subgroup.closure ({z, x} : Set X)) :
@@ -314,8 +175,8 @@ private theorem closure_pair_facts {z x : X} (hz3 : z ^ 3 = 1) (hx3 : x ^ 3 = 1)
       Nat.card (Subgroup.closure ({z, x} : Set X)) = 3 ^ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hx1 : x ≠ 1 := fun h => hxn (h ▸ Subgroup.one_mem _)
-  exact ⟨isElemAbelian_closure_pair hz3 hx3 hxz.symm,
-    card_closure_pair Nat.prime_three hxz.symm (orderOf_eq_prime hz3 hz1)
+  exact ⟨CoreD2.isElemAbelian_closure_pair hz3 hx3 hxz.symm,
+    card_closure_pair_sq Nat.prime_three hxz.symm (orderOf_eq_prime hz3 hz1)
       (orderOf_eq_prime hx3 hx1) hxn⟩
 
 private theorem normalizer_le_glbCore [Finite X] {p k : ℕ} {P Q : Subgroup X} (hQP : Q ≤ P)
@@ -327,7 +188,7 @@ private theorem mem_glbCore_of_zpowers [Finite X] {E : Subgroup X} {u g : X} (hu
     g ∈ GLBCore 3 1 E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hr : 1 ≤ Open.pRank 3 (Subgroup.zpowers u) :=
-    CFSG.SectionRank.le_pRank (by norm_num) le_rfl (isElemAbelian_zpowers hu3)
+    CFSG.SectionRank.le_pRank (by norm_num) le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3)
       (by rw [Nat.card_zpowers, orderOf_eq_prime hu3 hu1, pow_one])
   exact normalizer_le_glbCore (Subgroup.zpowers_le.2 huE) hr (mem_normalizer_zpowers_of_mul_eq hg)
 
@@ -436,12 +297,6 @@ private theorem Core.datumAt [Finite X] {S : Subgroup X} {z : X} {m : ℕ} {x : 
   refine ⟨by rw [hc.card]; norm_num, hc.noncomm, fun E hES hEe hEc => ?_⟩
   obtain ⟨i, hi, rfl⟩ := hc.exists_index hES hEe hEc
   exact hent i hi
-
-private theorem exists_pow_of_mem_zpowers [Finite X] {z x : X} (hz : z ^ 3 = 1)
-    (h : x ∈ Subgroup.zpowers z) : ∃ a < 3, x = z ^ a := by
-  rw [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at h
-  obtain ⟨m, hm⟩ := h
-  exact ⟨m % 3, Nat.mod_lt _ (by norm_num), by rw [← hm, ← pow_eq_pow_mod m hz]⟩
 
 end Abstract
 
@@ -644,13 +499,13 @@ private theorem core_of_check (wv : List ℤ → ↥G)
     rcases h1 with h1 | h1
     · rw [hcen] at h1
       exact absurd h1 (by simp)
-    · simp only [inZ, anyBelow_eq_true, beq_iff_eq] at h1
+    · simp only [inZ, KS.MaxD2.anyBelow_iff, beq_iff_eq] at h1
       obtain ⟨a, ha, hta⟩ := h1
       have : w = wv D.zW ^ a := (tabRep_eq_iff hwt (tabRep_pow hzt a)).1 hta
       rw [this]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
   have hz3' : wv D.zW ^ 3 = 1 := (tabRep_eq_iff (tabRep_pow hzt 3) tabRep_one).1 hz3
-  simp only [xOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Bool.not_eq_true'] at hx
+  simp only [xOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Bool.not_eq_true'] at hx
   obtain ⟨hx1, hx2⟩ := hx
   refine ⟨hcard, hnc', hzS, fun h => hz1 ((tabRep_eq_iff hzt tabRep_one).2 h), hz3', hzcomm,
     hzgen, ?_, ?_, ?_, ?_⟩
@@ -659,19 +514,19 @@ private theorem core_of_check (wv : List ℤ → ↥G)
   · intro i hi
     exact (tabRep_eq_iff (tabRep_mul (hxt i) hzt) (tabRep_mul hzt (hxt i))).1 (hx1 i hi).1.2
   · intro i hi hmem
-    obtain ⟨a, ha, hxa⟩ := exists_pow_of_mem_zpowers hz3' hmem
+    obtain ⟨a, ha, hxa⟩ := exists_lt_three_of_mem_zpowers hz3' hmem
     have h1 := (hx1 i hi).2
     have h2 : inZ D (xT D i) = true := by
-      simp only [inZ, anyBelow_eq_true, beq_iff_eq]
+      simp only [inZ, KS.MaxD2.anyBelow_iff, beq_iff_eq]
       exact ⟨a, ha, (tabRep_eq_iff (hxt i) (tabRep_pow hzt a)).2 hxa⟩
     rw [h2] at h1
     exact absurd h1 (by simp)
   · intro s hsS
     obtain ⟨t, ht, hst⟩ := hE.complete (s : Equiv.Perm (Fin D.n)) ((hmemS s).1 hsS)
     have h1 := all_toList hx2 t ht
-    simp only [anyBelow_eq_true] at h1
+    simp only [KS.MaxD2.anyBelow_iff] at h1
     obtain ⟨i, hi, h2⟩ := h1
-    simp only [inE, anyBelow_eq_true, beq_iff_eq] at h2
+    simp only [inE, KS.MaxD2.anyBelow_iff, beq_iff_eq] at h2
     obtain ⟨a, ha, b, hb, hab⟩ := h2
     exact ⟨i, hi, a, ha, b, hb, (tabRep_eq_iff hst (tabRep_mul (tabRep_pow hzt a)
       (tabRep_pow (hxt i) b))).1 hab⟩
@@ -729,7 +584,7 @@ private theorem entry_sound (wv : List ℤ → ↥G)
       ((S'.getD j 1 : ↥G) : Equiv.Perm (Fin D.n)) := rep_mapK (wT D) wv hwT e.gWs
   have hsize : (gT D e).size = e.gWs.length := by simp [gT]
   have hS'len : S'.length = e.gWs.length := by simp [hS']
-  simp only [entryOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hent
+  simp only [entryOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hent
   obtain ⟨⟨hgood, hndlen⟩, hmain⟩ := hent
   have hgTi := rep_invK (gT D e) S' hgT (by rw [hsize, hS'len]) fun j hj => (hgood j hj).1
   have hgT' : ∀ j (hj : j < e.gWs.length),
@@ -762,7 +617,7 @@ private theorem entry_sound (wv : List ℤ → ↥G)
         Subgroup.mul_mem _ (Subgroup.pow_mem _ hzE _) (Subgroup.pow_mem _ hxE _)
       exact mem_glbCore_of_zpowers huE hu1 (hEe.2 _ huE) hgu
     · obtain ⟨h1, h2⟩ := hsp1 hf
-      exact mem_glbCore_of_normalizer hE1 (mem_normalizer_closure_pair h1 h2)
+      exact mem_glbCore_of_normalizer hE1 (CoreD2.mem_normalizer_closure_pair h1 h2)
   by_cases hmove : e.move = true
   · left
     rw [ite_eq_left hmove] at hmain
@@ -781,7 +636,7 @@ private theorem entry_sound (wv : List ℤ → ↥G)
       (fun h' => hm3 (Nat.mod_eq_zero_of_dvd h'))
   · right
     rw [ite_eq_right hmove] at hmain
-    simp only [transOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, List.all_eq_true,
+    simp only [transOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, List.all_eq_true,
       Bool.or_eq_true] at hmain
     obtain ⟨⟨hall, -⟩, hwords⟩ := hmain
     have hnorm : ∀ g ∈ S', g ∈ Subgroup.normalizer (E : Set ↥G) := by
@@ -792,7 +647,7 @@ private theorem entry_sound (wv : List ℤ → ↥G)
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjnd]
         exact List.getElem_mem hjnd
       obtain ⟨h1, h2⟩ := (hspec j hj).1 (hall _ hmem)
-      exact mem_normalizer_closure_pair h1 h2
+      exact CoreD2.mem_normalizer_closure_pair h1 h2
     refine transitiveOn_of hz3 hx3 hxz.symm hnorm (fun k => e.tWs.getD k []) ?_
     intro k hk0 hk9
     have hw := hwords k hk9
@@ -810,7 +665,7 @@ theorem datum_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))} {a b : Equi
     (hsyl : ∀ P : Sylow 3 ↥G, Nat.card (P : Subgroup ↥G) = 27)
     (h : Certificates.CoreE1Perm.check D = true) : Datum ↥G := by
   subst hn
-  simp only [check, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  simp only [check, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨hgens, hs⟩, hz⟩, hx⟩, hlen⟩, hent⟩ := h
   have haG : a ∈ G := by rw [hG]; exact Subgroup.subset_closure (by simp)
   have hbG : b ∈ G := by rw [hG]; exact Subgroup.subset_closure (by simp)
@@ -828,7 +683,7 @@ theorem datum_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))} {a b : Equi
     | j + 2 =>
       rw [show (gsT D).getD (j + 2) (idTab D.n) = idTab D.n by simp [gsT]]
       simpa [hSK] using TabRep.idTab (n := D.n)
-  simp only [gensOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hgens
+  simp only [gensOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hgens
   have hgi := rep_invK (gsT D) SK hgs (by simp [gsT, hSK]) fun j hj =>
     hgens j (by simpa [gsT] using hj)
   have hwT : ∀ w, TabRep (wT D w) ((wordVal SK w : ↥G) : Equiv.Perm (Fin D.n)) := fun w =>

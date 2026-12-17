@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

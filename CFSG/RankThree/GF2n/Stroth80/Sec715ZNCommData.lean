@@ -42,7 +42,7 @@ theorem sec715Cm_plus_data (h51 : Stroth51Statement)
     hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
   have hPlus' := hPlus
   obtain ⟨K₀, _, _, hK₀, hrep₀⟩ := hPlus
-  have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+  have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
   have hι₀ : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
@@ -52,7 +52,7 @@ theorem sec715Cm_plus_data (h51 : Stroth51Statement)
     ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', -, -, huu', hrange, hker, hsec, hLu, hLu'⟩
   · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
         (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -67,7 +67,7 @@ theorem sec715Cm_plus_data (h51 : Stroth51Statement)
     have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
         (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
         (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -98,8 +98,8 @@ theorem sec715Cm_data (h51 : Stroth51Statement) (hPts : Sec5NatPointsOmegaStatem
     sec715Cm_plus_data h51 hPts hc hs hZ0 hm3 hp4 hr
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hL2R : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t := le_sup_right.trans hr.gen.ge
-  have hNnorm := sec715Spl_CN_conj hc ht
-  have hZ0n := sec715Spl_Z0_conj hc hZ0
+  have hNnorm := sec715_CN_conj hc ht
+  have hZ0n := sec715_Z0_conj hc hZ0
   have hZnR' : ∀ x ∈ Rt M (LB M Q B) t, conjSubgroup x Zn = Zn := fun x hx =>
     conjSubgroup_eq_of_le fun y hy => by
       have h1 := hZnn x hx _ (mem_conjSubgroup.mp hy)
@@ -135,7 +135,7 @@ theorem sec715Cm_secHyp (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n 
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) y).mp hy
   have hQn : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
     hQM ρ (hRM hρ) y hy
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hQZn : Q ≤ Zn := hZn.Q_le hQN fun ρ hρ => hQn ρ (hCNR hρ)
   have hLA : LB M Q (conjSubgroup r B) = conjSubgroup r (LB M Q B) :=
     hc.LB_conj (hRM hr.mem)

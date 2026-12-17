@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartOne.S12.InputsSec15
 public import CFSG.RankThree.PartOne.S12.Sec137
 public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,42 +23,6 @@ open Matrix CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S13K CFSG.RankThr
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.KCUnitaryPlane
 
 section Aux
-
-theorem mul_sq_sub_one_lt' {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-  have h2 : a ^ 2 - 1 < b ^ 2 - 1 := by
-    have : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-    omega
-  calc a * (a ^ 2 - 1) ≤ b * (a ^ 2 - 1) := Nat.mul_le_mul_right _ hab.le
-    _ < b * (b ^ 2 - 1) := Nat.mul_lt_mul_of_pos_left h2 (by omega)
-
-theorem eq_of_mul_sq_sub_one_eq' {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (mul_sq_sub_one_lt' ha hab).ne
-  · exact hab
-  · exact absurd h.symm (mul_sq_sub_one_lt' hb hab).ne
-
-theorem card_psl2_even {Y : Type} [Group Y] {f : ℕ} (hmod : StatedClassicalModel Y .PSL 2 2 f) :
-    Nat.card Y = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmod
-
-theorem commutator_eq_self_of_perfect {G : Type*} [Group G] {S : Subgroup G}
-    (hS : Group.IsPerfect S) : ⁅S, S⁆ = S := by
-  have h := congrArg (Subgroup.map S.subtype) (Group.isPerfect_def.1 hS)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem conj_mem_scalars_iff {K : Type} [Field K] {n : ℕ} (P y : GL (Fin n) K) :
-    P * y * P⁻¹ ∈ StatedScalars (Fin n) K ↔ y ∈ StatedScalars (Fin n) K := by
-  constructor
-  · intro h
-    have := (StatedScalars.normal (Fin n) K).conj_mem _ h P⁻¹
-    simpa [mul_assoc] using this
-  · intro h
-    exact (StatedScalars.normal (Fin n) K).conj_mem _ h P
 
 end Aux
 
@@ -126,7 +92,7 @@ theorem row8U3At_leaf7_two
     by_contra hlt
     obtain rfl : f = 1 := by omega
     exact hadm.2.2.2 (by simp)
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have hZ : Subgroup.center Q = ⊥ := by
     refine center_eq_bot_of_multiplier hp hGA h.quasisimple h.center_p (t := .PSU) (n := 3)
       (f := f) ⟨hmod.1, Or.inl hmod⟩ fun hdvd => ?_
@@ -140,7 +106,7 @@ theorem row8U3At_leaf7_two
   obtain ⟨hker, hpk⟩ := ker_facts hp5 hK π hscal
   obtain ⟨c, hcE, hc1, Kb, x, hKbc, hKbN, hmodKb, hxK, hxo, hgen⟩ := h.conf
   have hKbq := S15K.isQuasisimple_of_model hmodKb
-  have hKbp : ⁅Kb, Kb⁆ = Kb := commutator_eq_self_of_perfect hKbq.1
+  have hKbp : ⁅Kb, Kb⁆ = Kb := PartTwo.Sec6.commutator_self_eq_of_isPerfect hKbq.1
   have hKb1 : Kb ≠ ⊥ := by
     intro hb
     rw [hb, Subgroup.mem_bot] at hxK
@@ -180,10 +146,10 @@ theorem row8U3At_leaf7_two
     rw [← map_pow, hE₀exp ct0 hct0E, map_one]
   have hcard := u3_card_of_diag hp hp5 hf2 hK π₂ hπ₂ hscal₂ hcp (by rw [hct]; exact hc1)
     (d := d) hd.symm (Kb := Kb) (by rw [hct]; exact hKbc) (by rw [hct]; exact hKbN) hKbp hKb1
-  rw [card_psl2_even hmodKb] at hcard
+  rw [Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmodKb] at hcard
   have hg1 : 1 ≤ 2 ^ g := Nat.one_le_two_pow
   have hf1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h2 : 2 ^ g = 2 ^ f := eq_of_mul_sq_sub_one_eq' hg1 hf1 hcard
+  have h2 : 2 ^ g = 2 ^ f := eq_of_mul_sq_sub_one_eq hg1 hf1 hcard
   have hfg : f = g := (Nat.pow_right_injective (le_refl 2) h2).symm
   rw [← hfg]
   let ce : Q ≃* (Q ⧸ Subgroup.center Q) :=

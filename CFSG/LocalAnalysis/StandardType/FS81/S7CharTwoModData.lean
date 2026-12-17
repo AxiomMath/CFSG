@@ -5,25 +5,11 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7TrivOnW
 import CFSG.LocalAnalysis.StandardType.FS81.S7CentModSigma
 import CFSG.LocalAnalysis.StandardType.FS81.S7NormalizerW
 import CFSG.LocalAnalysis.StandardType.FS81.S7CharTwoMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
-
-private theorem conj_mem_zpowers_of_comm {G : Type} [Group G] {t x z : G}
-    (hx : x * t = t * x) (hz : z ∈ Subgroup.zpowers t) :
-    x * z * x⁻¹ ∈ Subgroup.zpowers t := by
-  have hle : Subgroup.zpowers t ≤ Subgroup.centralizer ({x} : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    exact hx
-  have hcomm : x * z = z * x :=
-    (Subgroup.mem_centralizer_iff.mp (hle hz)) x (Set.mem_singleton x)
-  have : x * z * x⁻¹ = z := by rw [hcomm]; group
-  rw [this]
-  exact hz
 
 theorem charTwoMod_of_data {G : Type} [Group G] [Finite G] {H U L P J D : Subgroup G}
     [(U.subgroupOf H).Normal] {t₀ σ b : G} (hUH : U ≤ H) (hU : IsPGroup 2 U) (hLH : L ≤ H)
@@ -99,7 +85,7 @@ theorem charTwoMod_of_data {G : Type} [Group G] [Finite G] {H U L P J D : Subgro
         rw [hw₁def]
         group
       rw [hconj]
-      exact conj_mem_zpowers_of_comm (ht₀H x hxH) hyw₁
+      exact ggConj_mem_zpowers_of_commute (ht₀H x hxH) hyw₁
     exact mem_sup_of_trivial_on_W hUH hU hLH hLU ht₀H hlev hmod hmem hxyH hxyσ hxW
   exact charTwoMod_of_normal_pGroup_mod hUH hσH hPH hP hPσ hnorm hcent
 

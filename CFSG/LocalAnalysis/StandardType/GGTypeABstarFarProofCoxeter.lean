@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTypeAFrame
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -90,11 +91,6 @@ theorem typeAWeylEquiv_swap (m : ℕ) (k : Fin m) :
       (coxeterMatrix (isFiniteType_A m)).simple k := by
   exact typeARealizes_inj m (typeAWeylOf_spec m _) (typeARealizes_simple m k)
 
-private lemma bfCoxeter_groupEquiv_of_eq {ι : Type*} {M M' : CoxeterMatrix ι} (h : M = M') :
-    ∃ φ : M.Group ≃* M'.Group, ∀ i, φ (M.simple i) = M'.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
-
 theorem exists_permEquiv_of_ggWeylOfType_A {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
     {A : Subgroup (MulAut ↥Bs)} {m : ℕ} (h : GGWeylOfType p (CoxeterMatrix.A m) A) :
     ∃ Ê : Equiv.Perm (Fin (m + 1)) ≃* ↥A, ∀ k : Fin m,
@@ -104,5 +100,17 @@ theorem exists_permEquiv_of_ggWeylOfType_A {G : Type} [Group G] {p : ℕ} {Bs : 
   refine ⟨(typeAWeylEquiv m).trans (φ.trans e), fun k => ?_⟩
   rw [MulEquiv.trans_apply, MulEquiv.trans_apply, typeAWeylEquiv_swap, hφ k]
   exact he k
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma l05nK3a_card_coxeterA (n : ℕ) :
+    Nat.card (CoxeterMatrix.A n).Group = (n + 1).factorial := by
+  rw [← coxeterMatrix_isFiniteType_A_eq n]
+  rw [← Nat.card_congr (typeAWeylEquiv n).toEquiv]
+  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
 
 end CFSG.StandardType

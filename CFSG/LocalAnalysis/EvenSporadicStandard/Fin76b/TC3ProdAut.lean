@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ProdAut
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,13 +33,6 @@ theorem prod_cases (h : OrdFacts A) (α : MulAut (A × A)) :
 end OrdFacts
 
 variable {A : Type*} [Group A]
-
-theorem pow_apply_pres {α : MulAut (A × A)} {f₁ f₂ : MulAut A}
-    (hf : ∀ a b, α (a, b) = (f₁ a, f₂ b)) (n : ℕ) (a b : A) :
-    (α ^ n) (a, b) = ((f₁ ^ n) a, (f₂ ^ n) b) := by
-  induction n generalizing a b with
-  | zero => simp
-  | succ n ih => simp [pow_succ', ih, hf]
 
 theorem sq_apply_swap {α : MulAut (A × A)} {f₁ f₂ : MulAut A}
     (hf : ∀ a b, α (a, b) = (f₁ b, f₂ a)) (a b : A) :

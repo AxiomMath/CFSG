@@ -51,20 +51,6 @@ theorem wp_reverse (l : List (Fin τ.rank)) : wp τ l.reverse = (wp τ l)⁻¹ :
 theorem wp_cw (x y : List (Fin τ.rank)) : wp τ (cw x y) = ⁅wp τ x, wp τ y⁆ := by
   simp [wp, cw, commutatorElement_def, CoxeterSystem.wordProd_append, mul_assoc]
 
-theorem weylMat_mul (v v' : WeylGroup τ) : weylMat (v * v') = weylMat v * weylMat v' := by
-  ext i j
-  have h1 : (weylMat (v * v')) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) =
-      (weylMat v * weylMat v') *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    rw [weylMat_mulVec, ← Matrix.mulVec_mulVec, weylMat_mulVec, weylMat_mulVec, mul_smul]
-  simpa [Matrix.mulVec_single_one] using congrFun h1 i
-
-theorem weylMat_one : weylMat (1 : WeylGroup τ) = 1 := by
-  ext i j
-  have h : weylMat (1 : WeylGroup τ) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) =
-      (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    rw [weylMat_mulVec, one_smul, Matrix.one_mulVec]
-  simpa [Matrix.mulVec_single_one] using congrFun h i
-
 theorem weylMat_pow (v : WeylGroup τ) (k : ℕ) : weylMat (v ^ k) = weylMat v ^ k := by
   induction k with
   | zero => rw [pow_zero, pow_zero, weylMat_one]

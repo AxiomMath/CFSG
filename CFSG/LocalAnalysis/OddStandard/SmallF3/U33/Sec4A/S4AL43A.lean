@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemFusB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private lemma mem_zpowers_sq_eq_one {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g * g = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    have htwo : (2 : ℤ) = 1 + 1 := by norm_num
-    rw [htwo, zpow_add, zpow_one, hz]
-  calc z ^ m * z ^ m = z ^ (m + m) := (zpow_add z m m).symm
-    _ = z ^ (2 * m) := by rw [show m + m = 2 * m by ring]
-    _ = (z ^ (2 : ℤ)) ^ m := by rw [zpow_mul]
-    _ = 1 := by rw [h2]; simp
 
 theorem card_twoCore_cases (h : Hyp G t L) :
     Nat.card (twoCore t) = 2 ∨ Nat.card (twoCore t) = 4 ∨ 8 ≤ Nat.card (twoCore t) := by
@@ -191,7 +180,7 @@ theorem not_commute_tau_of_sq_eq_t (h : Ctx t L S x₁ x₂ lam rho tau) (h2 : 2
       twoCore_commute h.hyp a ha ((x₁ * x₂) ^ 2) (y_z_mem_L h.toCtx0).2
     exact (hc.zpow_right m).eq
   obtain ⟨q, hq, w, hw, hdw⟩ := (mem_sup_iff_of_commute hcommPz).mp hdz
-  have hww : w * w = 1 := mem_zpowers_sq_eq_one (z_mul_self_ne_one h.toCtx0).1 hw
+  have hww : w * w = 1 := mul_self_of_mem_zpowers (z_mul_self_ne_one h.toCtx0).1 hw
   have hdd : d * d = q * q := by
     rw [hdw]
     calc (q * w) * (q * w) = q * (w * q) * w := by group
@@ -237,7 +226,7 @@ theorem tau_conj_eq_inv_of_sq_eq_t (h : Ctx t L S x₁ x₂ lam rho tau) (h2 : 2
       _ = d * (d * c) * c := by rw [← hdc]
       _ = (d * d) * (c * c) := by group
       _ = t * t := by rw [hd_sq, hct]
-      _ = 1 := t_mul_self h.hyp
+      _ = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hu2 : u ^ 2 = 1 := by rw [pow_two]; exact hu_sq
   rcases h.hyp.eq_one_or_eq u huP hu2 with hu1 | hut
   · have hdc1 : d = c⁻¹ := by

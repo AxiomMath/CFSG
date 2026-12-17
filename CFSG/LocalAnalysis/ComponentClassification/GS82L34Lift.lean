@@ -43,8 +43,8 @@ theorem exists_lift_sqrt {X : Type} [Group X] [Finite X] (t : X) (ht : orderOf t
   have hFact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y := centralizer ({t} : Set X) with hY
   set O := GH74.GLS.pPrimeCoreOf 2 Y with hO
-  have hOY : O ≤ Y := GH74.GLS.TwoThin.pPrimeCoreOf_le Y
-  have hOodd : Odd (Nat.card O) := GH74.GLS.TwoThin.card_pPrimeCoreOf_odd Y
+  have hOY : O ≤ Y := GH74.GLS.Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Y
+  have hOodd : Odd (Nat.card O) := GH74.GLS.Stage2.Signalizer.L52Two.odd_card_O Y
   have hconj : ∀ k ∈ Y, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho =>
     GH74.GLS.TwoThin.pPrimeCoreOf_normalized Y hk ho
   have hLY : GH74.GLS.pLayerOf 2 Y ≤ Y := sSup_le fun _ hL => hL.1
@@ -94,10 +94,10 @@ theorem exists_lift_sqrt {X : Type} [Group X] [Finite X] (t : X) (ht : orderOf t
   have hΩω : Ω⁻¹ * ω ∈ O := by
     have e : Ω⁻¹ * ω = (Ω⁻¹ * Ω ^ m) * ((Ω ^ m)⁻¹ * c ^ m) := by rw [hω]; group
     rw [e]
-    exact mul_mem hΩm (inv_pow_mul_pow_mem hΩN hcO m)
+    exact mul_mem hΩm (CFSG.ComponentClassification.GSThmB.LiftAux.inv_pow_mul_pow_mem hΩN hcO m)
   have hωt : ω ^ 2 = t := by
     have hz : (ω ^ 2)⁻¹ * t ∈ O := by
-      have h1 := inv_pow_mul_pow_mem hΩN hΩω 2
+      have h1 := CFSG.ComponentClassification.GSThmB.LiftAux.inv_pow_mul_pow_mem hΩN hΩω 2
       have h2 : (Ω ^ 2)⁻¹ * t ∈ O := by rw [pow_two]; exact hΩ2
       have e : (ω ^ 2)⁻¹ * t = ((Ω ^ 2)⁻¹ * ω ^ 2)⁻¹ * ((Ω ^ 2)⁻¹ * t) := by group
       rw [e]

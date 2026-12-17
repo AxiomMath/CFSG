@@ -38,7 +38,7 @@ theorem smul_mem_singularFlags_tail {k : ℕ} (g : ↥(orthElementaryGroup (quad
     exact Submodule.map_mono (hWm hij)
   · rw [orthFlag_smul_apply]
     rintro _ ⟨y, hy, rfl⟩
-    rw [LinearEquiv.coe_coe, map_of_mem hgO]
+    rw [LinearEquiv.coe_toLinearMap, map_of_mem hgO]
     exact hWs i y hy
 
 theorem tailStdFlag_mem_singularFlags {k : ℕ} (hk : k ≤ r) :

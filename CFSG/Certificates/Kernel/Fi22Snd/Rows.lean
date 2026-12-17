@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Fi22Nbr3153
 public import Certificates.Data.CFSGNative.Schreier.SetOrbit
 public import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -12,18 +15,10 @@ namespace CFSG.KC.Fi22Snd
 open CFSG.KC.Enum CFSG.KC.N3153 CFSG.KS CFSG.KS.Raw CFSG.Certificates.Native
 open CFSG.Monster.B.Co2.Native
 
-theorem foldr_range_add {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i a, f i a = a + g i) :
-    ∀ m a, (List.range m).foldr f a = a + ∑ i ∈ Finset.range m, g i
-  | 0, a => by simp
-  | m + 1, a => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_range_add hf m,
-      hf, Finset.sum_range_succ]
-    omega
-
 theorem foldN_add {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i a, f i a = a + g i) (m a : Nat) :
     foldN m f a = a + ∑ i ∈ Finset.range m, g i := by
   rw [CFSG.KC.Pack.foldN_eq]
-  exact foldr_range_add hf m a
+  exact j4n_foldr_range hf m a
 
 theorem lor_two_pow {B c : Nat} (hc : c < 2 ^ 64) (p : Nat) :
     (2 ^ 64 * B + c) ||| 2 ^ (64 + p) = 2 ^ 64 * (B ||| 2 ^ p) + c := by
@@ -123,9 +118,9 @@ theorem rowOK_facts (h : rowOK n d R M S x = true) :
       Nat.shiftRight (maskK d (R x)) (nat_lit 64) = M x ∧ spreadK d (R x) + (x + 1) = S x + d := by
   unfold rowOK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h''⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h4⟩ := CFSG.KC.Pack.band_iff.1 h''
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h''⟩ := band_true.1 h'
+  obtain ⟨h3, h4⟩ := band_true.1 h''
   exact ⟨Nat.le_of_ble_eq_true h1,
     fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 i hi),
     Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
@@ -190,18 +185,6 @@ theorem row_spread (h : rowOK n d R M S x = true) :
     Nat.mul_one] at h4
   omega
 
-theorem beq_bit (y i : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight y i) (nat_lit 1)) (nat_lit 1) = y.testBit i := by
-  have h : Nat.land (Nat.shiftRight y i) (nat_lit 1) = y / 2 ^ i % 2 := by
-    change (y >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [h, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (y / 2 ^ i) with h0 | h1
-  · rw [h0]
-    rfl
-  · rw [h1]
-    rfl
-
 private theorem bool_root {b c e : Bool}
     (h : Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) (!e) true c)
       (Bool.rec (motive := fun _ => Bool) false e (!c)) b = true) :
@@ -209,15 +192,12 @@ private theorem bool_root {b c e : Bool}
   revert h
   cases b <;> cases c <;> cases e <;> decide
 
-private theorem beq_true_iff (a b : Nat) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
 theorem rootOK_iff {Z i : Nat} (h : rootOK M Z i = true) :
     (M 0).testBit i = true ↔ (i ≠ 0 ∧ pg (nat_lit 12) (nat_lit 4095) Z i = i) := by
   unfold rootOK at h
   rw [beq_bit] at h
   refine (bool_root h).trans ?_
-  rw [Bool.eq_false_iff, Ne, beq_true_iff, beq_true_iff]
+  rw [Bool.eq_false_iff, Ne, nat_beq_iff, nat_beq_iff]
 
 theorem imgOK_facts {g : Nat} (h : imgOK n d g R M x = true) :
     pg (nat_lit 12) (nat_lit 4095) g x < n ∧
@@ -225,15 +205,13 @@ theorem imgOK_facts {g : Nat} (h : imgOK n d g R M x = true) :
         M (pg (nat_lit 12) (nat_lit 4095) g x) := by
   unfold imgOK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   rw [CFSG.KC.Pack.strictB_eq] at h2
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
-private theorem mask12 : mask 12 = 4095 := by decide
-
 theorem unpack12_get {P i : Nat} (hi : i < n) :
     (unpack n 12 P)[i]! = pg (nat_lit 12) (nat_lit 4095) P i := by
-  rw [CFSG.KS.Raw.Orb.unpack_get hi, mask12]
+  rw [SporSch.unpack_getT hi, Co2R3.Snd.mask12]
 
 theorem root_sound' {Z : Nat} (hrow : rowOK n d R M S 0 = true)
     (hr : ∀ i < n, rootOK M Z i = true) :

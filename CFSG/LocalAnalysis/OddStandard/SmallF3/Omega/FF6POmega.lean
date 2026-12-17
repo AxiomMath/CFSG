@@ -113,7 +113,7 @@ theorem ff6p_detSpinor_pOrth (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 
         · exact absurd h hs
         · exact h
       rw [ih, hs', ite_eq_right (by decide : (-1 : ℤˣ) ≠ 1),
-        ite_eq_left (by decide : (-1 : ℤˣ) * (-1) = 1), ffOutFF6POmega_prod_mul_self]
+        ite_eq_left (by decide : (-1 : ℤˣ) * (-1) = 1), mul_self_eq_one_prod]
 
 theorem ff6p_mem_omega_iff (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5)) ffC)
     (σ : Equiv.Perm (Fin 5)) (K : Finset (Option (Fin 5))) :
@@ -125,8 +125,8 @@ theorem ff6p_mem_omega_iff (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5)
     Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) with hs_def
   have hs1 : s ≠ 1 := by
     rw [hs_def]
-    exact fun h => aux_squareClass_neg_one_ne_zero (Multiplicative.ofAdd.injective h)
-  have hsq : s * s = 1 := (Prod.ext_iff.mp (ffOutFF6POmega_prod_mul_self ((1 : (ZMod 3)ˣ), s))).2
+    exact fun h => sqNegOne_ne_zero (Multiplicative.ofAdd.injective h)
+  have hsq : s * s = 1 := (Prod.ext_iff.mp (mul_self_eq_one_prod ((1 : (ZMod 3)ˣ), s))).2
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs
   · rw [ite_eq_left hs, hs, one_mul]
     by_cases hn : none ∈ K
@@ -208,5 +208,17 @@ theorem ffHat_conj_signChange (fr : PFrame Q (Option (Fin 5)) ffC) (σ : Equiv.P
       fr.signChange (K.map (Equiv.optionCongr σ).toEmbedding) := by
   rw [ffHat]
   exact ffMonoP_conj_signChange fr σ _ K
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem ffOutFF6PN1_hat_inv (fr : PFrame Q (Option (Fin 5)) ffC)
+    (σ : Equiv.Perm (Fin 5)) : (ffHat fr σ)⁻¹ = ffHat fr σ⁻¹ :=
+  inv_eq_of_mul_eq_one_right (by rw [ffHat_mul, mul_inv_cancel, ffHat_one])
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.NQBlockA312Cases
 public import CFSG.Quasithin.H13.A7Nat1233KXi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native312
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem le_normalizer_of_not_isQuasisimple
     by_contra hn
     obtain ⟨t, ht⟩ := A38.exists_not_mem_normalizer hn
     have hcomm := QuasithinUnique.Vol2Native.a37ForSQTKCat_proved _ hQs _ hLb _
-      (A38.cComp_conj hLb) (fun h => ht (A38.map_conj_eq_iff.mp h.symm))
+      (A38.cComp_conj hLb) (fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm))
     have hA := QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved _ hQs _ hLb
     exact hnq (QuasithinUnique.Vol2Native.isQuasisimple_of_commuting_conj_of_rank
       (fun q hq hq2 => hQs.rank_top hq hq2) hLb
@@ -44,7 +47,7 @@ theorem le_centralizer_of_not_faithful (hQ : QuasithinUnique.quasithinIsQTKECat 
     {T L : Subgroup G} (hT : quasithinIsSylowTwo T) (hL : quasithinIsLocal T L)
     (hLf : ¬ quasithinIsFaithfulLocal T L) :
     L ≤ centralizer (reducedAggregate (L ⊔ T) : Set G) := by
-  have hX : IsXClass L := isXClass_of_isLocal_cat hQ hT hL
+  have hX : IsXClass L := isXClass_of_isLocal hQ hT hL
   have hVY : VY L = ⊥ := by
     by_contra h
     exact hLf (isFaithfulLocal_iff_isXf.mpr ⟨hL, hX, h⟩)
@@ -135,16 +138,6 @@ theorem mem_oddCore_of_mem_solvableRadical {Q : Type} [Group Q] [Finite Q] {L : 
   exact pCore_le_oddCore hp hp2 hyP
 
 omit [Finite G] in
-theorem sq_eq_one_of_mem_center_SL2 {F : Type} [Field F]
-    {A : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hA : A ∈ center (Matrix.SpecialLinearGroup (Fin 2) F)) : A ^ 2 = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  ext i j
-  simp only [Fintype.card_fin] at hr
-  rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, ← hrA, ← map_mul, ← pow_two, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
-omit [Finite G] in
 theorem eq_one_of_isSL2 {X Q : Type} [Group X] [Group Q] [Finite X] (φ : X →* Q)
     (hφ : Function.Surjective φ) {r : ℕ} (hr : r.Prime) (hr3 : 3 < r) (hQ : IsSL2 r Q) {y : X}
     (hy : y ∈ CFSG.solvableRadical X) (hodd : Odd (orderOf y)) : φ y = 1 := by
@@ -174,7 +167,7 @@ theorem eq_one_of_isSL2 {X Q : Type} [Group X] [Group Q] [Finite X] (φ : X →*
     obtain ⟨h, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, hZ h]
   have h2 : (φ y) ^ 2 = 1 := by
-    have h3 := sq_eq_one_of_mem_center_SL2 hZ'
+    have h3 := sq_eq_one_of_mem_center hZ'
     rwa [← map_pow, MulEquiv.map_eq_one_iff] at h3
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left
     (orderOf_dvd_of_pow_eq_one h2) (Nat.coprime_two_left.mpr hodd)) (orderOf_map_dvd φ y))
@@ -267,7 +260,7 @@ theorem oddPre_le_centralizer_of_radical (hQ : QuasithinUnique.quasithinIsQTKECa
     rw [← primeReducedAggregate_map_subtype_eq_twoReducedJoin,
       Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
     exact (hXP.trans (A7.oddPre_le_solvableRadical K T)).trans hR
-  have htfae := a4_11 hchar (A4.oTwoUpper_oTwoUpper P).symm hXsub
+  have htfae := a4_11 hchar (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm hXsub
     (A7.noncentral_oTwoUpper_oddPre K T)
   have h13 : IsXf X ↔ ⁅twoReducedJoin (K ⊔ T), X⁆ ≠ ⊥ := htfae.out 1 3
   have hnXf : ¬ IsXf X := fun hXf => h13.mp hXf hXR
@@ -276,7 +269,7 @@ theorem oddPre_le_centralizer_of_radical (hQ : QuasithinUnique.quasithinIsQTKECa
     · rw [hX1]
       exact bot_le
     have hXc : IsXClass X :=
-      ⟨hX1, (A4.oTwoUpper_oTwoUpper P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
+      ⟨hX1, (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
     have hVY : VY X = ⊥ := by
       by_contra hne
       exact hnXf ⟨hXc, hne⟩
@@ -293,7 +286,7 @@ theorem oddPre_le_centralizer_of_radical (hQ : QuasithinUnique.quasithinIsQTKECa
     rw [mem_centralizer_iff]
     intro w hw
     exact (mem_centralizer_iff.1 (A4.centerOf_le_centralizer _
-      (A4.omegaOneCenterOf_le_centerOf _ hw)) _ hmem).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw)) _ hmem).symm
 
 omit [Finite G] in
 theorem omegaOneCenter_pCoreOf_mono [Finite G] {T L K : Subgroup G} (hLK : L ≤ K)
@@ -331,7 +324,7 @@ theorem radical_le_centralizer_of_faithful
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hloc : QuasithinUnique.LocalSQTK G := (QuasithinUnique.qtkeCore_of_cat hnab hQ).1
   have hTL := le_normalizer_of_not_isQuasisimple hs hnab hQ hL hLq
-  obtain ⟨K, hKm, hLK⟩ := exists_maximalLocal_ge hL
+  obtain ⟨K, hKm, hLK⟩ := A7.exists_maximalLocal_ge hL
   have hKf := local_faithfulness_upward LocDbl.local_double_embedding_exclusion hs hnab hQ hT
     hKm.1 hLK hLf
   have hO2 : pCoreOf 2 (K ⊔ T) ≠ ⊥ := hKm.1.2.2.2
@@ -422,7 +415,7 @@ theorem radical_le_centralizer_of_faithful
   exact le_centralizer_of_oTwoUpper_le (isTwoReducedIn_reducedAggregate (L ⊔ T))
     ((map_subtype_le _).trans le_sup_left)
     ((sup_le le_normalizer hTL).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) hO
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) hO
 
 theorem stmt3_2_14_of
     (ha : NoOddLinearThreeLStarF) (hb : Lemma3_2_13Consumed)

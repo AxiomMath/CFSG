@@ -8,6 +8,9 @@ public import CFSG.GH74.Uniqueness.Section4Lemma45
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Sylow
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,20 +31,7 @@ private theorem mem_fusionZStar_iff_mk {X : Type} [Group X] (x : X) :
     x ∈ Open.fusionZStar X ↔
       (QuotientGroup.mk x : X ⧸ pPrimeCore 2 X) ∈ center (X ⧸ pPrimeCore 2 X) :=
   mem_fusionZStar_of_eq
-    (CFSG.ComponentClassification.UnbalancingLocal.fusionOddCore_eq_pPrimeCore X) x
-
-private theorem mem_zpowers_of_sq_one {G : Type*} [Group G] {w : G} (hw : w * w = 1)
-    {v : G} (hv : v ∈ zpowers w) : v = 1 ∨ v = w := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hv
-  have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  have key : w ^ i = w ^ (i % 2) := by
-    have e : i = 2 * (i / 2) + i % 2 := by omega
-    calc w ^ i = w ^ (2 * (i / 2) + i % 2) := by rw [← e]
-      _ = (w ^ (2 : ℤ)) ^ (i / 2) * w ^ (i % 2) := by rw [zpow_add, zpow_mul]
-      _ = w ^ (i % 2) := by rw [hw2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one i with h | h
-  · left; rw [key, h, zpow_zero]
-  · right; rw [key, h, zpow_one]
+    (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore X) x
 
 private theorem card_center_quot {X : Type} [Group X] [Finite X]
     (hZ : CFSG.ComponentClassification.RankTwoSporadic.Suz.SuzCentralTwoGroupOrderBound)
@@ -60,11 +50,11 @@ private theorem card_center_quot {X : Type} [Group X] [Finite X]
     obtain ⟨eZ⟩ := hS
     exact ⟨eS.trans eZ⟩
   have hle : Nat.card (center (X ⧸ pPrimeCore 2 X)) ≤ 2 :=
-    hZ (X ⧸ pPrimeCore 2 X) hq (CFSG.Holt.General.isPGroup_center_quotient_pPrimeCore X) hsp
+    hZ (X ⧸ pPrimeCore 2 X) hq (FooteLit.isPGroup_center_quotient_pPrimeCore X) hsp
   have hgt : 1 < Nat.card (center (X ⧸ pPrimeCore 2 X)) :=
     (Subgroup.one_lt_card_iff_ne_bot _).mpr hc
   have h2 : 2 ∣ Nat.card (center (X ⧸ pPrimeCore 2 X)) := by
-    rcases (CFSG.Holt.General.isPGroup_center_quotient_pPrimeCore X).card_eq_or_dvd with h | h
+    rcases (FooteLit.isPGroup_center_quotient_pPrimeCore X).card_eq_or_dvd with h | h
     · omega
     · exact h
   omega
@@ -105,7 +95,7 @@ theorem exists_twoSuz_testConfig
       Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hwmem)
         (le_of_eq (by rw [Nat.card_zpowers, hwo, hcard]))
     rw [← heq] at hv
-    exact mem_zpowers_of_sq_one hw2 hv
+    exact RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hv
   have hZeq : Open.fusionZStar X = pPrimeCore 2 X ⊔ zpowers z := by
     refine le_antisymm (fun x hx => ?_) (sup_le (fun x hx => ?_) (zpowers_le.mpr hzZ))
     · rcases hcen _ ((mem_fusionZStar_iff_mk x).mp hx) with h | h
@@ -157,7 +147,7 @@ theorem exists_twoSuz_testConfig
         have hk1 : k = 1 := Subtype.ext (Subtype.ext h1)
         rw [hk1, orderOf_one] at hk
         norm_num at hk
-      exact hne (CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one hO hkO hsq)
+      exact hne (eq_one_of_mul_self_of_odd hO hkO hsq)
     · exact ho
   have hO2 : ¬ 2 ∣ Nat.card (pPrimeCore 2 X) := by
     rintro ⟨k, hk⟩
@@ -205,7 +195,7 @@ theorem exists_twoSuz_testConfig
     omega
   · intro a haA haZ
     rcases hcen _ ((mem_fusionZStar_iff_mk a).mp haZ) with h | h
-    · exact Or.inl (CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one hO
+    · exact Or.inl (eq_one_of_mul_self_of_odd hO
         ((QuotientGroup.eq_one_iff a).mp h) (hAel.2 a haA))
     · right
       have hzA : z ∈ zpowers z ⊔ E'.map C.subtype := Subgroup.mem_sup_left (Subgroup.mem_zpowers z)
@@ -213,7 +203,7 @@ theorem exists_twoSuz_testConfig
       have hmk : (QuotientGroup.mk (a * z) : X ⧸ pPrimeCore 2 X) = 1 := by
         rw [QuotientGroup.mk_mul, h, hzmk, hw2]
       have h1 : a * z = 1 :=
-        CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one hO
+        eq_one_of_mul_self_of_odd hO
           ((QuotientGroup.eq_one_iff (a * z)).mp hmk) (hAel.2 _ haz)
       exact (eq_inv_of_mul_eq_one_left h1).trans (inv_eq_of_mul_eq_one_right hz2)
 

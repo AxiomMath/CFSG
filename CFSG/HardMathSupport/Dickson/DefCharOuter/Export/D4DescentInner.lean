@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +16,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export
 
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
   CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-theorem descent_mulAut_mul_conj {G : Type*} [Group G] (β : MulAut G) (x : G) :
-    β * MulAut.conj x = MulAut.conj (β x) * β :=
-  MulEquiv.ext fun y => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem descent_inner {G Y : Type*} [Group G] [Group Y]
     (x : MulAut G) (j : Y →* G) (hj : Function.Injective j)
@@ -81,10 +78,10 @@ theorem descent_inner {G Y : Type*} [Group G] [Group Y]
   set θ' : MulAut G := (MulAut.conj (j y) : MulAut G)⁻¹ * θ with hθ'
   have hcommθ : Commute θ (MulAut.conj (j y) : MulAut G) := by
     show θ * MulAut.conj (j y) = MulAut.conj (j y) * θ
-    rw [descent_mulAut_mul_conj, hθy]
+    rw [aut_mul_conj, hθy]
   have hcommx : Commute x (MulAut.conj (j y) : MulAut G) := by
     show x * MulAut.conj (j y) = MulAut.conj (j y) * x
-    rw [descent_mulAut_mul_conj, hfixed]
+    rw [aut_mul_conj, hfixed]
   have hθ'3 : Nat.Coprime 3 (orderOf θ') := by
     have hd : orderOf θ' ∣ Nat.lcm (orderOf (MulAut.conj (j y) : MulAut G)⁻¹) (orderOf θ) :=
       hcommθ.symm.inv_left.orderOf_mul_dvd_lcm

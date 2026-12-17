@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellTwoTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellDihedral
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -71,7 +72,7 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
     apply hne1
     have h1 := aimg_commutator (S := (S : Subgroup G)) (α := α.symm) hFaS hcjFaS
     rw [hsa, hb] at h1
-    exact (aimg_eq_bot_iff α.symm (commutator_le_of_le hFaS hcjFaS)).mp h1
+    exact (aimg_eq_bot_iff α.symm (Subgroup.commutator_le_of_le hFaS hcjFaS)).mp h1
   have hrep : cj Fa u = cj Va u ⊔ (cj Fa u ⊓ Subgroup.centralizer (Fa : Set G)) :=
     h.tr_Fcore_rep α u (Y := Fa) (h.adm_cj_of_adm_core hFaAdmQ u)
   have hint : cj Fa u ⊓ Subgroup.centralizer (Fa : Set G) ≤ (S : Subgroup G) :=
@@ -101,7 +102,7 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
         (Subgroup.mem_centralizer_iff.mp hc.2 w hw).symm)
       have hxY : x ∈ aimg (S : Subgroup G) α.symm (cj Fa u) := by
         rw [hY]; exact Subgroup.mem_sup_left hx
-      exact (isElemAbelian_iff.mp hYel).1 x hxY c hc.1
+      exact (B6.isElemAbelian_iff.mp hYel).1 x hxY c hc.1
     rw [Subgroup.commutator_comm] at hb
     have := hle.trans hle2
     rw [hb] at this
@@ -113,9 +114,9 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
     intro hUQ
     obtain ⟨A', hA', hUA'⟩ := h.adm_core_of_adm hUAdm hUQ
     have hUR : aimg (S : Subgroup G) α.symm (cj Va u) ≤ thompsonJ (CFSG.pCore 2 G) :=
-      hUA'.trans (maxElem_le_thompsonJ hA')
+      hUA'.trans (B6.le_thompsonJ hA')
     apply hb2
-    exact commutator_eq_bot_of_commute fun f hf w hw =>
+    exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun f hf w hw =>
       (Fcore_commute_thompsonJ_core hf (hUR hw)).symm
   have hex : ∃ v ∈ Vmod G, ∃ w ∈ aimg (S : Subgroup G) α.symm (cj Va u), v * w ≠ w * v := by
     by_contra hall
@@ -197,7 +198,7 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
   rw [hFt] at hne
   have hUel : CFSG.Open.IsElemAbelian 2 (aimg (S : Subgroup G) α.symm (cj Va u)) :=
     isElemAbelian_aimg α.symm (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) u)
-  have hx2 : x * x = 1 := by rw [← pow_two]; exact (isElemAbelian_iff.mp hUel).2 x hxU
+  have hx2 : x * x = 1 := by rw [← pow_two]; exact (B6.isElemAbelian_iff.mp hUel).2 x hxU
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hex_y : ∃ y ∈ cj Va g, y ∉ Za := by
     by_contra hall
@@ -219,7 +220,7 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
     rwa [← Wnc_eq_iSup] at this
   have hyR : y ∈ thompsonJ (CFSG.pCore 2 G) := h.Wnc_le_thompsonJ_core α hV hyW
   have hy2 : y ^ 2 = 1 :=
-    (isElemAbelian_iff.mp (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) g)).2 y hyVa
+    (B6.isElemAbelian_iff.mp (isElemAbelian_cj (isElemAbelian_aimg α isElemAbelian_Vmod) g)).2 y hyVa
   have hdih := h.dihedral_commute α hV hF u⁻¹ (v := x) (by rw [inv_inv]; exact hxU) hyW hy2
   have hCR : ∀ r ∈ thompsonJ (CFSG.pCore 2 G), r * y = y * r →
       ∀ w' ∈ cj Va g, r * w' = w' * r := by
@@ -272,7 +273,7 @@ theorem conj_commute_of_mem_sylow (α : (S : Subgroup G) ≃* (S : Subgroup G))
     rw [hrep3]
     exact sup_le (Subgroup.le_centralizer_iff.mp hFaVa) inf_le_right
   apply hne
-  exact commutator_eq_bot_of_commute fun a ha b hb =>
+  exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hfinal ha) b hb).symm
 
 theorem two_element_conjugate_commutation (α : (S : Subgroup G) ≃* (S : Subgroup G))
@@ -282,8 +283,8 @@ theorem two_element_conjugate_commutation (α : (S : Subgroup G) ≃* (S : Subgr
       cj (aimg (S : Subgroup G) α (Fcore G)) (g * x)⁆ = ⊥ := by
   by_cases hF : aimg (S : Subgroup G) α (Fcore G) = Fcore G
   · rw [hF, cj_eq_self_of_normal, cj_eq_self_of_normal]
-    exact commutator_eq_bot_of_commute fun a ha b hb =>
-      (isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
+    exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
+      (B6.isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
   · obtain ⟨c, hc⟩ := exists_conj_mem_sylow hx S
     have h1 := h.conj_commute_of_mem_sylow α hV hF (g := g * c) (t := c⁻¹ * x * c) hc
     have e : g * c * (c⁻¹ * x * c) = g * x * c := by group

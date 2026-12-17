@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017CentFix
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import CFSG.Sporadic.Co1Block.TwoCCent
-public import Certificates.Certificate431007
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Bound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Tree
@@ -12,6 +11,11 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017J3McL
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Co1Block.TwoBCentBase2
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Co1B.C431007
+public import Certificates.Data.Co1FiveRank
+public meta import Certificates.Data.Co1FiveRank
 
 public section
 
@@ -26,40 +30,9 @@ section Generic
 
 variable {Y : Type} [Group Y]
 
-theorem card_centralizer_image_conj (g : Y) (S : Set Y) :
-    Nat.card (Subgroup.centralizer ((fun x => g * x * g⁻¹) '' S)) =
-      Nat.card (Subgroup.centralizer S) := by
-  refine (Nat.card_congr (α := Subgroup.centralizer S)
-      (β := Subgroup.centralizer ((fun x => g * x * g⁻¹) '' S))
-    { toFun := fun x => ⟨g * (x : Y) * g⁻¹, ?_⟩
-      invFun := fun x => ⟨g⁻¹ * (x : Y) * g, ?_⟩
-      left_inv := fun x => Subtype.ext (by
-        show g⁻¹ * (g * (x : Y) * g⁻¹) * g = x
-        group)
-      right_inv := fun x => Subtype.ext (by
-        show g * (g⁻¹ * (x : Y) * g) * g⁻¹ = x
-        group) }).symm
-  · rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 x.2 s hs
-    calc g * s * g⁻¹ * (g * x * g⁻¹) = g * (s * x) * g⁻¹ := by group
-      _ = g * (x * s) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * (g * s * g⁻¹) := by group
-  · rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have h := Subgroup.mem_centralizer_iff.1 x.2 (g * s * g⁻¹) ⟨s, hs, rfl⟩
-    calc s * (g⁻¹ * x * g) = g⁻¹ * ((g * s * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * s * g⁻¹)) * g := by rw [h]
-      _ = g⁻¹ * x * g * s := by group
-
 theorem comm_two_pow {g a b : Y} (ha : a * g = g * a) (hb : b * g = g * b) (m n : ℕ) :
     g * (a ^ m * b ^ n) = a ^ m * b ^ n * g :=
   (((Commute.symm ha).pow_right m).mul_right ((Commute.symm hb).pow_right n)).eq
-
-theorem card_centralizer_of_isConj {t r : Y} (h : IsConj t r) :
-    Nat.card (Subgroup.centralizer ({t} : Set Y)) = Nat.card (Subgroup.centralizer ({r} : Set Y)) := by
-  obtain ⟨g, hg⟩ := isConj_iff.1 h
-  rw [← hg, ← card_centralizer_image_conj g {t}, Set.image_singleton]
 
 theorem coe_map_conj (g : Y) (F : Subgroup Y) :
     ((F.map (MulAut.conj g).toMonoidHom : Subgroup Y) : Set Y) = (fun x => g * x * g⁻¹) '' F := by
@@ -294,7 +267,7 @@ theorem co1Five_sides :
       F ≤ Subgroup.centralizer ({T} : Set GA) ∧ Nat.card F = 5 ^ 2 ∧
       125 ∣ Nat.card (Subgroup.centralizer (F : Set GA)) ∧
       Nat.card (Subgroup.centralizer (F : Set GA)) ≤ 1999) := by
-  have h := (Certificates.certificate431007 : co1FiveCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound431007.c431007 : co1FiveCheck () = true)
   simp only [co1FiveCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hD, hA⟩, hB⟩ := h
   exact ⟨side_facts (rep_nd hD 91) (rep_nd hD 88) (rep_nd hD 94) (rep_nd hD 92) (kG_mem _ 91)
@@ -316,9 +289,9 @@ theorem co1_five_ha (t : GA) (ht : orderOf t = 2) :
     ¬ 5 ^ (2 + 1) ∣ Nat.card (Subgroup.centralizer ({t} : Set GA)) := by
   obtain ⟨hA, hC, hB⟩ := card_cent_classes
   rcases involution_classes.1 t ht with h | h | h
-  · rw [card_centralizer_of_isConj h, hA]; norm_num
-  · rw [card_centralizer_of_isConj h, hC]; norm_num
-  · rw [card_centralizer_of_isConj h, hB]; norm_num
+  · rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj h, hA]; norm_num
+  · rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj h, hC]; norm_num
+  · rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj h, hB]; norm_num
 
 theorem co1_five_hb (t : GA) (ht : orderOf t = 2) (F : Subgroup GA)
     (hF : F ≤ Subgroup.centralizer ({t} : Set GA)) (_ : IsElemAbelian 5 F)
@@ -344,15 +317,15 @@ theorem co1_five_hb (t : GA) (ht : orderOf t = 2) (F : Subgroup GA)
   · have hc : IsConj t TA := h.trans hTAa.symm
     refine not_dvd_card_centralizer_of_sylow Nat.prime_five hc hF hFA hcF hcFA ?_
       (hnot _ hposA h125A hleA)
-    rw [card_centralizer_of_isConj hTAa, hA]
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hTAa, hA]
     norm_num
   · have hdvd := Subgroup.card_dvd_of_le hF
-    rw [hcF, card_centralizer_of_isConj h, hC] at hdvd
+    rw [hcF, ASVolI.burnsideF4ja_card_centralizer_of_isConj h, hC] at hdvd
     norm_num at hdvd
   · have hc : IsConj t TB := h.trans hTBb.symm
     refine not_dvd_card_centralizer_of_sylow Nat.prime_five hc hF hFB hcF hcFB ?_
       (hnot _ hposB h125B hleB)
-    rw [card_centralizer_of_isConj hTBb, hB]
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hTBb, hB]
     norm_num
 
 set_option maxRecDepth 10000 in

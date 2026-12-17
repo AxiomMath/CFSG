@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeOddFourB
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -11,34 +12,14 @@ open scoped Pointwise commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} {π : Γ →* Equiv.Perm (ZMod p)} {D : Set Γ}
 
-private lemma nine3_C_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro hzero
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp hzero
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hp.two_le)
-
-private lemma nine3_C_zmodRefl_sq (c : ZMod p) : zmodRefl p c * zmodRefl p c = 1 := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply, Equiv.Perm.coe_one, id_eq]
-  ring
-
-private lemma nine3_C_zmodRefl_inv (c : ZMod p) : (zmodRefl p c)⁻¹ = zmodRefl p c :=
-  inv_eq_of_mul_eq_one_right (nine3_C_zmodRefl_sq c)
-
-private lemma nine3_C_zmodRefl_conj (c a : ZMod p) :
-    zmodRefl p c * zmodRefl p a * zmodRefl p c = zmodRefl p (2 * c - a) := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply]
-  ring
-
 omit [Finite Γ] in
 private lemma nine3_C_conj_mem_fibre {m : ℕ} (_hp : p.Prime) (_hp2 : p ≠ 2)
     (h : Nine3OddFrame p m π D) {a c : ZMod p} {d e : Γ}
     (hd : d ∈ nine3FibreSet π D a) (he : e ∈ nine3FibreSet π D c) :
     e * d * e⁻¹ ∈ nine3FibreSet π D (2 * c - a) := by
   refine ⟨h.conj d hd.1 e, ?_⟩
-  rw [map_mul, map_mul, map_inv, hd.2, he.2, nine3_C_zmodRefl_inv]
-  exact nine3_C_zmodRefl_conj c a
+  rw [map_mul, map_mul, map_inv, hd.2, he.2, nine3_zmodRefl_inv]
+  exact nine3_zmodRefl_conj c a
 
 omit [Finite Γ] in
 private lemma nine3_C_map_conj_closure {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -55,7 +36,7 @@ private lemma nine3_C_map_conj_closure {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · intro hx
     have he' : e⁻¹ ∈ nine3FibreSet π D c := by
       have heq : e⁻¹ = e := inv_eq_of_mul_eq_one_right (h.sq e he.1)
-      exact ⟨by simpa [heq] using he.1, by rw [map_inv, he.2, nine3_C_zmodRefl_inv]⟩
+      exact ⟨by simpa [heq] using he.1, by rw [map_inv, he.2, nine3_zmodRefl_inv]⟩
     have h2 : e⁻¹ * x * (e⁻¹)⁻¹ ∈ nine3FibreSet π D a := by
       have h3 := nine3_C_conj_mem_fibre hp hp2 h hx he'
       rwa [show 2 * c - (2 * c - a) = a by ring] at h3
@@ -70,7 +51,7 @@ private lemma nine3_C_exists_conj_closure {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       (Subgroup.closure (nine3FibreSet π D a)) = Subgroup.closure (nine3FibreSet π D c) := by
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have h2 : (2 : ZMod p) ≠ 0 := nine3_C_two_ne_zero hp hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hp2
   let t : ZMod p := (a + c) * (2 : ZMod p)⁻¹
   have ht : 2 * t - a = c := by
     have h22 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
@@ -82,33 +63,6 @@ private lemma nine3_C_exists_conj_closure {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     rw [h.card t]; exact hm
   obtain ⟨d⟩ := (Nat.card_pos_iff.mp hpos).1
   exact ⟨d.1, by rw [nine3_C_map_conj_closure hp hp2 h (a := a) (c := t) d.2, ht]⟩
-
-omit [Finite Γ] in
-private lemma nine3_C_closure_comm {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p}
-    {x y : Γ} (hx : x ∈ Subgroup.closure (nine3FibreSet π D c))
-    (hy : y ∈ Subgroup.closure (nine3FibreSet π D c)) : x * y = y * x := by
-  have hcomm : (nine3FibreSet π D c).Pairwise Commute := fun a ha b hb _ =>
-    h.comm a ha.1 b hb.1 (ha.2.trans hb.2.symm)
-  have : IsMulCommutative ↥(Subgroup.closure (nine3FibreSet π D c)) :=
-    Subgroup.isMulCommutative_closure hcomm
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥(Subgroup.closure (nine3FibreSet π D c)))
-    ⟨y, hy⟩)
-
-omit [Finite Γ] in
-private lemma nine3_C_closure_sq {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p}
-    {x : Γ} (hx : x ∈ Subgroup.closure (nine3FibreSet π D c)) : x * x = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact h.sq y hy.1
-  | one => simp
-  | mul a b ha hb iha ihb =>
-      have hab := nine3_C_closure_comm h ha hb
-      calc (a * b) * (a * b) = a * (b * a) * b := by group
-        _ = a * (a * b) * b := by rw [← hab]
-        _ = (a * a) * (b * b) := by group
-        _ = 1 := by rw [iha, ihb, one_mul]
-  | inv a _ iha =>
-      rw [inv_eq_of_mul_eq_one_right iha]
-      exact iha
 
 theorem nine3OddFrame_ne_five (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFrame p 4 π D)
     (hi : Nine3FibreIndep p π D) : p ≠ 5 := by
@@ -250,7 +204,7 @@ theorem nine3OddFrame_ne_five (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFrame 
   have hsq_ker : ∀ x ∈ π.ker, x * x = 1 := by
     intro x hx
     obtain ⟨c, hc⟩ := hcover x hx
-    exact nine3_C_closure_sq h hc.1
+    exact nine3_B_E_sq h hc.1
   have hab : ∀ a ∈ π.ker, ∀ b ∈ π.ker, a * b = b * a := by
     intro a ha b hb
     have h1 : (a * b) * (a * b) = 1 := hsq_ker (a * b) (π.ker.mul_mem ha hb)

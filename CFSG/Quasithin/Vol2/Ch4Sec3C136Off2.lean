@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Off1
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -61,25 +64,9 @@ theorem tens_smul_smul (c : Matrix (Fin 2) (Fin 2) F) (P : Matrix (Fin 3) (Fin 3
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [smul_eq_mul, mul_comm (r⁻¹) (c i j), mul_assoc, inv_mul_cancel₀ hr, mul_one]
 
-theorem matrix_eq_of_mulVec_eq {A B : Matrix (Fin 3) (Fin 3) F} (h : ∀ x, A.mulVec x = B.mulVec x) :
-    A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h])
-
-theorem exists_mulVec_ne_zero {A : Matrix (Fin 3) (Fin 3) F} (h : A ≠ 0) : ∃ x, A.mulVec x ≠ 0 := by
-  by_contra hx
-  push Not at hx
-  exact h (matrix_eq_of_mulVec_eq fun x => by rw [hx x, Matrix.zero_mulVec])
-
 section CharTwo
 
 variable [CharP F 2]
-
-theorem eq_one_of_mul_self_eq_one {x : F} (h : x * x = 1) : x = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h3 : (x - 1) * (x - 1) = 0 := by linear_combination h + (1 - x) * h2
-  have h4 := mul_self_eq_zero.mp h3
-  exact sub_eq_zero.mp h4
 
 theorem trace_eq_one_of_mul_self {P : Matrix (Fin 3) (Fin 3) F} (h : P * P = 1) : P.trace = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
@@ -92,12 +79,12 @@ theorem trace_eq_one_of_mul_self {P : Matrix (Fin 3) (Fin 3) F} (h : P * P = 1) 
     rw [Matrix.trace_one, Fintype.card_fin]
     linear_combination h2
   rw [h, h1] at htr
-  exact eq_one_of_mul_self_eq_one htr
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one htr
 
 theorem det_eq_one_of_mul_self {P : Matrix (Fin 3) (Fin 3) F} (h : P * P = 1) : P.det = 1 := by
   have h1 := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_one] at h1
-  exact eq_one_of_mul_self_eq_one h1
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1
 
 variable [Finite F]
 
@@ -133,7 +120,7 @@ theorem exists_normalized {e : Equiv.Perm (Fin 2 → Fin 3 → F)} (hadd : e ∈
           rw [smul_smul, inv_mul_cancel₀ hd0, one_smul]
       _ = d⁻¹ • x := by rw [h1]
   have hPm : P₀ * P₀ = d⁻¹ • (1 : Matrix (Fin 3) (Fin 3) F) :=
-    matrix_eq_of_mulVec_eq fun x => by rw [hPv, Matrix.smul_mulVec, Matrix.one_mulVec]
+    matrix_eq_of_mulVec fun x => by rw [hPv, Matrix.smul_mulVec, Matrix.one_mulVec]
   have hcm : c₀ * c₀ = d • (1 : Matrix (Fin 2) (Fin 2) F) := by
     ext i l
     have h2 := congrFun (hent i l (Pi.single 0 1)) 0
@@ -184,13 +171,13 @@ theorem normalized_unique {c c' : Matrix (Fin 2) (Fin 2) F} {P P' : Matrix (Fin 
     exact ne_zero_of_mul_self_eq_one hc (Matrix.ext hcon)
   have hil' : c' i l ≠ 0 := by
     intro h0
-    obtain ⟨x, hx⟩ := exists_mulVec_ne_zero (ne_zero_of_mul_self_eq_one hP)
+    obtain ⟨x, hx⟩ := linConj_exists_mulVec_ne_zero (ne_zero_of_mul_self_eq_one hP)
     have h1 := hent i l x
     rw [h0, zero_smul] at h1
     exact hx (smul_eq_zero.mp h1 |>.resolve_left hil)
   set s := c i l / c' i l with hs
   have hPP : P' = s • P := by
-    apply matrix_eq_of_mulVec_eq
+    apply matrix_eq_of_mulVec
     intro x
     have h1 := hent i l x
     rw [Matrix.smul_mulVec, hs, div_eq_mul_inv, mul_comm, ← smul_smul, h1, smul_smul,
@@ -201,11 +188,11 @@ theorem normalized_unique {c c' : Matrix (Fin 2) (Fin 2) F} {P P' : Matrix (Fin 
     rw [hP', hP] at h1
     have h2 := congrFun (congrFun h1 0) 0
     simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h2
-    exact eq_one_of_mul_self_eq_one h2.symm
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h2.symm
   rw [hs1, one_smul] at hPP
   subst hPP
   refine ⟨?_, rfl⟩
-  obtain ⟨x, hx⟩ := exists_mulVec_ne_zero (ne_zero_of_mul_self_eq_one hP)
+  obtain ⟨x, hx⟩ := linConj_exists_mulVec_ne_zero (ne_zero_of_mul_self_eq_one hP)
   ext a b
   exact smul_left_injective F hx (hent a b x)
 
@@ -240,13 +227,13 @@ theorem commute_of_commute {c c' : Matrix (Fin 2) (Fin 2) F} {P P' : Matrix (Fin
     simp at this
   have hil' : (c' * c) i l ≠ 0 := by
     intro h0
-    obtain ⟨x, hx⟩ := exists_mulVec_ne_zero hne
+    obtain ⟨x, hx⟩ := linConj_exists_mulVec_ne_zero hne
     have h1 := hent i l x
     rw [h0, zero_smul] at h1
     exact hx (smul_eq_zero.mp h1 |>.resolve_left hil)
   set s := (c * c') i l / (c' * c) i l with hs
   have hrel : P' * P = s • (P * P') := by
-    apply matrix_eq_of_mulVec_eq
+    apply matrix_eq_of_mulVec
     intro x
     have h1 := hent i l x
     rw [Matrix.smul_mulVec, hs, div_eq_mul_inv, mul_comm, ← smul_smul, h1, smul_smul,
@@ -261,7 +248,7 @@ theorem commute_of_commute {c c' : Matrix (Fin 2) (Fin 2) F} {P P' : Matrix (Fin
   have hs1 : s = 1 := htr.symm
   rw [hs1, one_smul] at hrel
   refine ⟨?_, hrel.symm⟩
-  obtain ⟨x, hx⟩ := exists_mulVec_ne_zero hne
+  obtain ⟨x, hx⟩ := linConj_exists_mulVec_ne_zero hne
   ext a b
   have h1 := hent a b x
   rw [hrel] at h1

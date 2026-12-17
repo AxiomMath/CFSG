@@ -13,12 +13,22 @@ public import CFSG.RankThree.PartOne.S11d.OrthModels
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -578,22 +588,10 @@ private theorem range_perfect {k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m)
     have : Subsingleton ↥φ.range := ⟨fun x y => by rw [hall x, hall y]⟩
     exact not_subsingleton ↥φ.range inferInstance
   have hperfR : Group.IsPerfect ↥φ.range :=
-    Group.isPerfect_def.mpr (CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hnonab)
+    Group.isPerfect_def.mpr (commutator_eq_top_of_nonabelian hnonab)
   have hperf : φ.range = ⁅φ.range, φ.range⁆ := Subgroup.commutator_eq_self.symm
   rw [hR]
   exact hperf
-
-private theorem omk_normalizer_commutator_of_normalizer {A : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (A : Set G)) :
-    c ∈ Subgroup.normalizer (⁅A, A⁆ : Subgroup G) := by
-  have hmap : (⁅A, A⁆ : Subgroup G).map (MulAut.conj c).toMonoidHom = ⁅A, A⁆ := by
-    rw [Subgroup.map_commutator,
-      CFSG.LocalAnalysis.ComponentInitial.map_conj_eq_of_mem_normalizer hc]
-  rw [Subgroup.mem_normalizer_iff'']
-  intro h
-  have hh := Subgroup.mem_map_equiv (f := MulAut.conj c) (K := (⁅A, A⁆ : Subgroup G)) (x := h)
-  rw [hmap] at hh
-  simpa [MulAut.conj_symm_apply] using hh
 
 private theorem omFrameT_coord_eq_one (hm2 : 2 ≤ m)
     (hχ : ∀ a : Multiplicative (ZMod p), normQuad E (χ a : K) = 1)
@@ -791,7 +789,7 @@ private theorem centralizer_le_normalizer_commutator [Finite G] (hm2 : 2 ≤ m) 
     (le_inf hCnormX Subgroup.le_normalizer).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   intro c hc
-  exact omk_normalizer_commutator_of_normalizer (hCnormM hc)
+  exact elemMod_normalizer_comm (hCnormM hc)
 
 private theorem W_ne_bot (hm2 : 2 ≤ m) {k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m)
     (hχ : ∀ a : Multiplicative (ZMod p), normQuad E (χ a : K) = 1)
@@ -1067,14 +1065,6 @@ private theorem chi_val_ne_one {a : Multiplicative (ZMod p)}
     (hχinj : Function.Injective χ) (ha : a ≠ 1) : (χ a : K) ≠ 1 := by
   intro h
   exact ha (hχinj (Units.ext (by simpa using h)))
-
-private theorem chi_ofAdd_one_ne_one :
-    (Multiplicative.ofAdd (1 : ZMod p) : Multiplicative (ZMod p)) ≠ 1 := by
-  intro h
-  have h0 : (Multiplicative.ofAdd (0 : ZMod p) : Multiplicative (ZMod p)) = 1 := rfl
-  have h10 : (1 : ZMod p) = 0 :=
-    Multiplicative.ofAdd.injective (h.trans h0.symm)
-  exact one_ne_zero h10
 
 private theorem chi_ofAdd_one_notMem_range
     (hχ : ∀ a : Multiplicative (ZMod p), normQuad E (χ a : K) = 1)

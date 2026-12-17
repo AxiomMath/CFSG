@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.SchreierLemmas.MoorePresentation
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,16 +16,10 @@ section OddAlg
 
 variable {Γ : Type*} [Group Γ]
 
-theorem pow_card_eq_one_of_mem {Z : Subgroup Γ} [Finite Z] {w : Γ} (hw : w ∈ Z) :
-    w ^ Nat.card Z = 1 := by
-  have h := congrArg Subtype.val (pow_card_eq_one' (x := (⟨w, hw⟩ : Z)))
-  rw [Subgroup.coe_pow] at h
-  exact h
-
 theorem eq_one_of_self_inv_odd {Z : Subgroup Γ} [Finite Z] (hodd : Odd (Nat.card Z)) {w : Γ}
     (hw : w ∈ Z) (h : w = w⁻¹) : w = 1 := by
   obtain ⟨k, hk⟩ := hodd
-  have hc : w ^ (2 * k + 1) = 1 := hk ▸ pow_card_eq_one_of_mem hw
+  have hc : w ^ (2 * k + 1) = 1 := hk ▸ pow_natCard_eq_one hw
   have h2 : w ^ 2 = 1 := by
     have : w * w = 1 := by
       calc w * w = w⁻¹ * w := by rw [← h]
@@ -161,15 +158,6 @@ section Main
 
 variable {Z : Subgroup Γ}
 
-theorem commute_of_invol_sq {u v : Γ} (hu : u * u = 1) (hv : v * v = 1) (h : (u * v) ^ 2 = 1) :
-    u * v = v * u := by
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have h1 : (u * v) * (u * v) = 1 := by rw [← pow_two]; exact h
-  have h2 : (u * v)⁻¹ = u * v := (eq_inv_of_mul_eq_one_left h1).symm
-  calc u * v = (u * v)⁻¹ := h2.symm
-    _ = v * u := by rw [mul_inv_rev, hui, hvi]
-
 theorem eq_of_sq_eq_odd [Finite Z] (hZc : Z ≤ Subgroup.center Γ) (hodd : Odd (Nat.card Z))
     {a b : Γ} (ha : a ∈ Z) (hb : b ∈ Z) (h : a ^ 2 = b ^ 2) : a = b := by
   have hcab : Commute a b⁻¹ := (Subgroup.mem_center_iff.1 (hZc ha) b⁻¹).symm
@@ -220,7 +208,7 @@ theorem exists_section_of_odd_central_cover (hm : 8 ≤ m)
     have hmem : g j ^ 2 ∈ Z := hmemZ _ (by
       rw [map_pow, hg j]; exact hM.sq_eq_one j hj.1 hj.2)
     rw [hej j hj1, ← pow_add, ← two_mul, pow_mul]
-    exact pow_card_eq_one_of_mem hmem
+    exact pow_natCard_eq_one hmem
   have hsq_dist : ∀ i j, 2 ≤ i → i + 2 ≤ j → j ≤ m - 2 → (e i * e j) ^ 2 = 1 := by
     intro i j hi hij hj
     have hmem : (e i * e j) ^ 2 ∈ Z := hmemZ _ (by
@@ -246,7 +234,7 @@ theorem exists_section_of_odd_central_cover (hm : 8 ≤ m)
   have hωcube : ∀ j, 3 ≤ j → j ≤ m - 2 → ((x * e j) ^ 2) ^ 3 = (x ^ 3) ^ 2 := fun j hj3 hj =>
     omega_cube_eq hZc (hee j ⟨by omega, hj⟩) (hω j hj3 hj) hτ
   have hντ : (x * e 2) ^ 3 = x ^ 3 := by
-    have h4 : e 4 * e 2 = e 2 * e 4 := (commute_of_invol_sq (hee 2 ⟨le_rfl, by omega⟩)
+    have h4 : e 4 * e 2 = e 2 * e 4 := (vtri_comm_of_sq (hee 2 ⟨le_rfl, by omega⟩)
       (hee 4 ⟨by omega, by omega⟩) (hsq_dist 2 4 le_rfl (by omega) (by omega))).symm
     have h5 := nu_sq_eq hZc (hee 4 ⟨by omega, by omega⟩) (hee 2 ⟨le_rfl, by omega⟩) h4
       (hω 4 (by omega) (by omega)) hν
@@ -256,7 +244,7 @@ theorem exists_section_of_odd_central_cover (hm : 8 ≤ m)
     have key : ∀ j j', 3 ≤ j → j + 2 ≤ j' → j' ≤ m - 2 → (x * e j) ^ 2 = (x * e j') ^ 2 := by
       intro j j' hj hjj' hj'
       exact omega_eq_of_commute hZc hodd (hee j ⟨by omega, by omega⟩) (hee j' ⟨by omega, hj'⟩)
-        (commute_of_invol_sq (hee j ⟨by omega, by omega⟩) (hee j' ⟨by omega, hj'⟩)
+        (vtri_comm_of_sq (hee j ⟨by omega, by omega⟩) (hee j' ⟨by omega, hj'⟩)
           (hsq_dist j j' (by omega) hjj' hj')) (hω j hj (by omega)) (hω j' (by omega) hj')
     intro j hj3 hj
     rcases (show j = 3 ∨ j = 4 ∨ 5 ≤ j by omega) with h | h | h
@@ -271,11 +259,11 @@ theorem exists_section_of_odd_central_cover (hm : 8 ≤ m)
   have hρZ : ρ ∈ Z := Z.inv_mem hω₀
   set ζ := ρ ^ (k + 1) with hζdef
   have hζZ : ζ ∈ Z := Subgroup.pow_mem _ hρZ _
-  have hρc : ρ ^ c = 1 := pow_card_eq_one_of_mem hρZ
+  have hρc : ρ ^ c = 1 := pow_natCard_eq_one hρZ
   have hζ2 : ζ ^ 2 = ρ := by
     have h1 : (k + 1) * 2 = c + 1 := by omega
     rw [hζdef, ← pow_mul, h1, pow_succ, hρc, one_mul]
-  have hτc : ((x ^ 3)⁻¹) ^ c = 1 := pow_card_eq_one_of_mem (Z.inv_mem hτ)
+  have hτc : ((x ^ 3)⁻¹) ^ c = 1 := pow_natCard_eq_one (Z.inv_mem hτ)
   have hρ3 : ρ ^ 3 = ((x ^ 3)⁻¹) ^ 2 := by
     rw [hρ, inv_pow, hω₀def, hωcube 3 le_rfl (by omega), inv_pow]
   have hζ3 : ζ ^ 3 = (x ^ 3)⁻¹ := by
@@ -327,26 +315,6 @@ theorem exists_section_of_odd_central_cover (hm : 8 ≤ m)
       exact hπe i hi)
   exact DFunLike.congr_fun hid a
 
-theorem comm_mul_central_left {w : Γ} (hw : w ∈ Subgroup.center Γ) (a b : Γ) :
-    (w * a) * b * (w * a)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h1 : ∀ g : Γ, g * w = w * g := fun g => Subgroup.mem_center_iff.1 hw g
-  have h2 : ∀ g : Γ, g * w⁻¹ = w⁻¹ * g := fun g => Subgroup.mem_center_iff.1 (inv_mem hw) g
-  calc (w * a) * b * (w * a)⁻¹ * b⁻¹ = w * a * b * a⁻¹ * (w⁻¹ * b⁻¹) := by group
-    _ = w * a * b * a⁻¹ * (b⁻¹ * w⁻¹) := by rw [← h2 b⁻¹]
-    _ = (w * (a * b * a⁻¹ * b⁻¹)) * w⁻¹ := by group
-    _ = ((a * b * a⁻¹ * b⁻¹) * w) * w⁻¹ := by rw [← h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_mul_central_right {w : Γ} (hw : w ∈ Subgroup.center Γ) (a b : Γ) :
-    a * (w * b) * a⁻¹ * (w * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h1 : ∀ g : Γ, g * w = w * g := fun g => Subgroup.mem_center_iff.1 hw g
-  have h2 : ∀ g : Γ, g * w⁻¹ = w⁻¹ * g := fun g => Subgroup.mem_center_iff.1 (inv_mem hw) g
-  calc a * (w * b) * a⁻¹ * (w * b)⁻¹ = a * w * b * a⁻¹ * (b⁻¹ * w⁻¹) := by group
-    _ = w * a * b * a⁻¹ * b⁻¹ * w⁻¹ := by rw [h1 a]; group
-    _ = (w * (a * b * a⁻¹ * b⁻¹)) * w⁻¹ := by group
-    _ = ((a * b * a⁻¹ * b⁻¹) * w) * w⁻¹ := by rw [← h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem ker_eq_bot_of_perfect_odd_central_cover (hm : 8 ≤ m) [Group.IsPerfect Γ]
     (π : Γ →* alternatingGroup (Fin m)) (hπ : Function.Surjective π) [Finite π.ker]
     (hZc : π.ker ≤ Subgroup.center Γ) (hodd : Odd (Nat.card π.ker)) : π.ker = ⊥ := by
@@ -359,8 +327,8 @@ theorem ker_eq_bot_of_perfect_odd_central_cover (hm : 8 ≤ m) [Group.IsPerfect 
     intro g₁ _ g₂ _
     obtain ⟨w₁, hw₁, t₁, ht₁, rfl⟩ := hdec g₁
     obtain ⟨w₂, hw₂, t₂, ht₂, rfl⟩ := hdec g₂
-    rw [commutatorElement_def, comm_mul_central_left (hZc hw₁),
-      comm_mul_central_right (hZc hw₂)]
+    rw [commutatorElement_def, comm_central_left (hZc hw₁),
+      comm_central_right (hZc hw₂)]
     exact S.mul_mem (S.mul_mem (S.mul_mem ht₁ ht₂) (S.inv_mem ht₁)) (S.inv_mem ht₂)
   rw [eq_bot_iff]
   intro w hw

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C41PfG
 public import CFSG.Quasithin.Background.C41PfH
 public import CFSG.Quasithin.Background.C41PfI
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_conj_of_not_le_normalizer (hA3 : A3Orbits G) {H K : Subgroup G}
     (hH : IsSQTKIn H) (hK : K ∈ cComp H) (hn : ¬ H ≤ Subgroup.normalizer (K : Set G)) :
     ∃ t ∈ H, ⁅K, conjByElt t K⁆ ≤ pCoreOf 2 H ∧
       (K ⊔ pCoreOf 2 H) ⊓ (conjByElt t K ⊔ pCoreOf 2 H) = pCoreOf 2 H := by
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (P := ⊥) (H := H) bot_le
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := H) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   obtain ⟨hHT, hcase⟩ := hA3 H T K hH hT hK
   rcases hcase with hTN | ⟨t, htT, -, -, hcomm, hint, -⟩
@@ -91,7 +92,7 @@ theorem c41KZero_of (hC27 : ASC27Statement G)
       apply hab
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, h0]
       exact Subgroup.mem_top _
-  have hKN : K ≤ Subgroup.normalizer (W : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (W : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hliftstar : ∀ p : ℕ, p.Prime → p ≠ 2 →
       (∃ E : Subgroup ↥(autOn K W), IsElemAbelian p E ∧ Nat.card ↥E = p ^ 2) → False := by
     rintro p hp hp2 ⟨E, hE, hEc⟩
@@ -106,7 +107,7 @@ theorem c41KZero_of (hC27 : ASC27Statement G)
       have hxC : ((x : ↥K) : G) ∈ Subgroup.centralizer (W : Set G) := by
         have h0 : conjAct W (Subgroup.inclusion hKN (x : ↥K)) = 1 :=
           congrArg Subtype.val (MonoidHom.mem_ker.mp x.2)
-        exact (conjAct_eq_one_iff' _).mp h0
+        exact (a6br_conjAct_eq_one_iff _).mp h0
       have hxZ : ((x : ↥K) : G) ∈ oTwoZIn K := inf_centralizer_le_oTwoZIn h1 ⟨(x : ↥K).2, hxC⟩
       obtain ⟨w, hw, hwx⟩ := hxZ
       have hw1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) w = 1 := by
@@ -124,13 +125,13 @@ theorem c41KZero_of (hC27 : ASC27Statement G)
       simpa using this
     obtain ⟨F, hFK, hF, hFc⟩ := exists_elemAbelian_lift φ hφ hker hp hp2 hE hEc
     exact hrank p hp hp2 F hFK hF hFc
-  have hsub : autOn (M ⊓ K) W ≤ autOn (K ⊔ R) W := autOn_le_autOn (inf_le_right.trans le_sup_left)
+  have hsub : autOn (M ⊓ K) W ≤ autOn (K ⊔ R) W := SBc17.autOn_mono_left (inf_le_right.trans le_sup_left)
   rcases hcases with ⟨-, -, -, hB⟩ | ⟨-, -, -, -, hB⟩ | ⟨-, -, -, e, Pt, hPt, he⟩ |
       ⟨-, -, -, e, Pt, hPt, he⟩ | ⟨⟨n, α, hn5, hn8, -, hαw, t', ht'R, ht'V, -, -, σ, hσ, hconj⟩,
         hMK⟩ | ⟨hHat, hidx, -⟩ | ⟨hExc, hidx⟩ | ⟨hA6 | hSp, hmax⟩ | ⟨-, hG2two, hmax⟩ |
       ⟨⟨n, F, _, _, hn1, hFc, ⟨e⟩⟩, hmax, -⟩ | ⟨he4 | he5, -, -⟩
-  · exact hsolv (isSolvable_of_isBorelIn hB)
-  · exact hsolv (isSolvable_of_isBorelIn hB)
+  · exact hsolv (H13.Sec1211Nq.isSolvable_of_isBorelIn hB)
+  · exact hsolv (H13.Sec1211Nq.isSolvable_of_isBorelIn hB)
   · exact hsolv (isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_43 hPt))
   · exact hsolv (isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_2221 hPt))
   ·

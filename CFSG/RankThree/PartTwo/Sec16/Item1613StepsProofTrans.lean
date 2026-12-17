@@ -134,7 +134,7 @@ theorem exists_three_element_of_autIn {A L : Subgroup G}
     push Not at hall
     apply hσm'
     ext a
-    have h1 := Sec4.normalizerMonoidHom_apply_coe (Subgroup.pow_mem _ hN m) a
+    have h1 := StandardType.GGRootNorm.coe_normalizerMonoidHom (Subgroup.pow_mem _ hN m) a
     rw [hact] at h1
     rw [h1, MulAut.one_apply]
     exact hall a a.2
@@ -174,9 +174,9 @@ theorem ks1614Trans_of
   · exfalso
     rcases hMJ with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
     · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hM12p hM12z χ
-      exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv χ' hiso)
+      exact KFacts.KS14.not_isoLThreePi_M12 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hiso)
     · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hJ2p hJ2z χ
-      exact KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv χ' hiso)
+      exact KFacts.KS14.ks17J2NotList.1 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hiso)
   · obtain ⟨w, hw, hw3, a, haA, hwa⟩ := exists_three_element_of_autIn φ
     obtain ⟨d, hdL, hd1, hdeq⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three
       (card_inf_eq_three_of_pgl h.toSec13Data hPGL)

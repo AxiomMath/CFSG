@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.SectionRank.TrialityEvenCover
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIIKit
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,27 +23,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
 
 namespace Item434SmallTwoIII
-
-theorem center_eq_bot_of_simple_perfect {T : Type*} [Group T] [IsSimpleGroup T]
-    [Group.IsPerfect T] : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : T, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    have htop : commutator T = ⊤ := Group.IsPerfect.commutator_eq_top
-    have hbot : commutator T = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact hcomm y x
-    obtain ⟨a, b, hab⟩ := exists_pair_ne T
-    apply hab
-    have ha : a ∈ (⊥ : Subgroup T) := by rw [← hbot, htop]; exact Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup T) := by rw [← hbot, htop]; exact Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
 
 theorem le_inner_of_card_outer_three {X : Type*} [Group X] [Finite X]
     (hO : Nat.card (Outer X) = 3) {Y : Subgroup (MulAut X)} (hY : ¬ 3 ∣ Nat.card Y) :
@@ -100,7 +81,7 @@ theorem false_of_d42_twentySeven {G : Type} [Group G] [Finite G] {A M Q : Subgro
     have : Group.IsPerfect (layer G ⧸ Subgroup.center (layer G)) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (layer G)))
         (QuotientGroup.mk'_surjective _)
-    exact center_eq_bot_of_simple_perfect
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hO : Nat.card (Outer (layer G ⧸ Subgroup.center (layer G))) = 3 := card_outer_d42 hmod
   have hCA : A ⊓ Subgroup.centralizer (layer G : Set G) = ⊥ := by
     have h1 := h.card_inf_mul_card_layerStar
@@ -125,7 +106,7 @@ theorem false_of_d42_twentySeven {G : Type} [Group G] [Finite G] {A M Q : Subgro
   let φ : (layer G ⧸ Subgroup.center (layer G)) ≃* ↥trialityGroup8 := e2.trans e3.symm
   refine Item434Kit.false_of_normalizer h e fun Y hY3 hYN => ?_
   have hYin := le_inner_of_card_outer_three hO hY3
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hZX
+  have hinj := conj_injective_of_center_bot hZX
   set W := Y.comap (MulAut.conj : (layer G ⧸ Subgroup.center (layer G)) →*
     MulAut (layer G ⧸ Subgroup.center (layer G))) with hW
   have hWmap : W.map MulAut.conj = Y := Subgroup.map_comap_eq_self hYin

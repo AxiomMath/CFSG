@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8Four
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenGraphAllWire
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected CFSG.ClassicalInvolution.Asc77.Thompson
 
 namespace T8
-
-theorem perm3_not_comm_involutions (a b : Equiv.Perm (Fin 3)) (ha : a * a = 1) (hb : b * b = 1)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : a * b ≠ b * a := by
-  revert a b
-  decide
 
 section Mu
 
@@ -66,7 +62,7 @@ theorem not_muIsoS3_of_std8 {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup
   rintro ⟨φ⟩
   have h1 := muDelta_mul_self hp hq hΩ hW hx
   have h2 := muDelta_mul_self hp hq hΩ hW hy
-  refine perm3_not_comm_involutions (φ x) (φ y) (by rw [← map_mul, h1, map_one])
+  refine s3_no_commuting (φ x) (φ y) (by rw [← map_mul, h1, map_one])
     (by rw [← map_mul, h2, map_one])
     (fun h => muDelta_ne_one hW hx (φ.injective (by rw [h, map_one])))
     (fun h => muDelta_ne_one hW hy (φ.injective (by rw [h, map_one])))

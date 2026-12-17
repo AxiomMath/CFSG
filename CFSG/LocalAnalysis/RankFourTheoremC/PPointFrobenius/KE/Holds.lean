@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentCharPOne
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGen
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -27,7 +28,7 @@ theorem kFactOneLieIdentFive_holds
       · subst hs
         exact oneLieIdentSporAt_M_of_betaData
           CFSG.AGLEmbedding.Norton.OrdinaryProofs.monsterBetaData_of_thirteen_cubic
-          (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M)
+          (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M)
       · exact oneLieIdentSporAt_of_ne s hs)
 
 theorem ke_holds

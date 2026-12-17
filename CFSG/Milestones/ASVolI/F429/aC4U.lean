@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F429.aC7U5
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU4
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU5Main
 import CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,10 +27,10 @@ theorem burnsideF429a_key_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have hB : (M₁ ⊓ M₂).subgroupOf Gp =
       (parP (burnsideF4gU4_fieldData marking) ⊓ parP2 (burnsideF4gU4_fieldData marking)).map
         Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Φ.injective]
+    rw [inf_subgroupOf', h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Φ.injective]
   have hH : hypTorus (burnsideF4gU4_fieldData marking) 2 0 ≤
       parP (burnsideF4gU4_fieldData marking) ⊓ parP2 (burnsideF4gU4_fieldData marking) := by
-    rw [burnsideF4gU4Inv_parP_inf_parP2]
+    rw [H13.Sec53F.Unit.parP_inf_parP2]
     exact hypTorus_le_hypBorel _
   exact burnsideF429a_key_of_model hyp.centralizer_trivial Φ hB
     (burnsideF4gU4Inv_pCore_borel _) hH fun β _ _ hβ1 hβ2 =>
@@ -54,7 +55,7 @@ theorem burnsideF429a_key_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have hB : (M₁ ⊓ M₂).subgroupOf Gp =
       (u5PtP (burnsideF429a_U5_fieldData marking) ⊓
         u5LnP (burnsideF429a_U5_fieldData marking)).map Ψ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Ψ.injective]
+    rw [inf_subgroupOf', h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Ψ.injective]
   have hH : (hypTorus (burnsideF429a_U5_fieldData marking) 2 1).map
       (hypProj (burnsideF429a_U5_fieldData marking) 2 1) ≤
       u5PtP (burnsideF429a_U5_fieldData marking) ⊓

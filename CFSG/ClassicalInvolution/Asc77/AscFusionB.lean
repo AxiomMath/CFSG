@@ -39,12 +39,6 @@ theorem primeResidual_two_eq_top_of_isPerfect (W : Type*) [Group W] [Finite W]
       omega)
   exact eq_top_of_perfect_of_odd_index hodd
 
-omit [Finite G] in
-theorem conjSub_mem_conjClass {X : Subgroup G} (hX : X ∈ CoreAssembly.conjClass K₀) (c : G) :
-    conjSub c X ∈ CoreAssembly.conjClass K₀ := by
-  obtain ⟨g, rfl⟩ := CoreAssembly.single_class K₀ X hX
-  exact ⟨c * g, conjSub_mul c g K₀⟩
-
 theorem bstar (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K₀ z₀)
     {P Q : Subgroup G} (hP : P ∈ CoreAssembly.conjClass K₀) (hQ : Q ∈ CoreAssembly.conjClass K₀)
     {u r : G} (hPu : IsUniqueInvolution P u) (hQr : IsUniqueInvolution Q r)
@@ -71,7 +65,7 @@ theorem bstar (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K
   have hua : u * a = a * u := by rw [← ha2]; group
   have hur : u * r = r * u := by
     rw [← ha2, mul_assoc, har, ← mul_assoc, har, mul_assoc]
-  have hne : Q ≠ conjSub u Q := fun h => hu (AscHypOmega.mem_normalizer_of_conjSub_eq h.symm)
+  have hne : Q ≠ conjSub u Q := fun h => hu (ih8_mem_normalizer_of_conjSub_eq h.symm)
   obtain ⟨hQ'mem, hQ'r, hQ'N, hQN', -⟩ := twin_facts_conj hp2 hq h₀ hQ hQr hur hne
   obtain ⟨L, hLM, hLfix, hLperf, hLqs, hLsub, hLnc⟩ :=
     exists_twin_diagonal hp2 hq h₀ hQ hQr hu2 hur hne
@@ -79,8 +73,8 @@ theorem bstar (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K
     isClassicalMember_of_mem_conjClass hp2 hq h₀ hQ'mem hQ'r
   set Q' : Subgroup G := conjSub u Q with hQ'def
   set M : Subgroup G := Q ⊔ Q' with hMdef
-  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := isSubnormal_le hQmem.subnormal
-  have hQ'Hr : Q' ≤ Subgroup.centralizer ({r} : Set G) := isSubnormal_le hQ'mem'.subnormal
+  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := IsSubnormal.le hQmem.subnormal
+  have hQ'Hr : Q' ≤ Subgroup.centralizer ({r} : Set G) := IsSubnormal.le hQ'mem'.subnormal
   have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := sup_le Subgroup.le_normalizer hQ'N
   set Cu : Subgroup G := Subgroup.centralizer ({u} : Set G) with hCu
   set R : Subgroup G := Subgroup.centralizer ({r} : Set G) ⊓ Cu with hRdef
@@ -172,7 +166,7 @@ theorem bstar (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K
       intro h
       apply hu
       have hanorm : a ∈ Subgroup.normalizer (Q : Set G) :=
-        AscHypOmega.mem_normalizer_of_conjSub_eq h.symm
+        ih8_mem_normalizer_of_conjSub_eq h.symm
       have := Subgroup.mul_mem _ hanorm hanorm
       rwa [ha2] at this
     have hQ'aQ : Q ≠ conjSub a Q' := by
@@ -182,7 +176,7 @@ theorem bstar (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K
         rw [conjSub_mul]
         exact h.symm
       have hau : a * u ∈ Subgroup.normalizer (Q : Set G) :=
-        AscHypOmega.mem_normalizer_of_conjSub_eq h1
+        ih8_mem_normalizer_of_conjSub_eq h1
       have hinv : a⁻¹ = a * u :=
         inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, ha2, hu2])
       rw [← hinv] at hau

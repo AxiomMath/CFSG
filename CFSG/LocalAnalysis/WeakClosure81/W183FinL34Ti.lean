@@ -48,11 +48,11 @@ private theorem w183finL34_eq_four {A : Subgroup (Equiv.Perm (Fin 42))}
     · exact hy
     · exact A.mul_mem hr hy
   have hne1 : r₁ * y ≠ 1 := fun h => hyr ((eq_inv_of_mul_eq_one_right h).trans
-    (inv_eq_of_mul_eq_one_right r1_sq))
+    (inv_eq_of_mul_eq_one_right ComponentClassification.GrSLit.L34Tw.Q8.r₁_mul_self))
   have hne2 : r₁ * y ≠ r₁ := fun h => hy1 (by simpa using h)
-  have hne3 : r₁ * y ≠ y := fun h => r1_ne_one (by simpa using h)
+  have hne3 : r₁ * y ≠ y := fun h => ComponentClassification.GrSLit.L34Tw.Q8.r₁_ne_one (by simpa using h)
   have h4 : ({1, r₁, y, r₁ * y} : Set (Equiv.Perm (Fin 42))).ncard = 4 := by
-    rw [Set.ncard_insert_of_notMem (by simp [r1_ne_one.symm, hy1.symm, hne1.symm])
+    rw [Set.ncard_insert_of_notMem (by simp [ComponentClassification.GrSLit.L34Tw.Q8.r₁_ne_one.symm, hy1.symm, hne1.symm])
         (Set.toFinite _),
       Set.ncard_insert_of_notMem (by simp [hyr.symm, hne2.symm]) (Set.toFinite _),
       Set.ncard_pair hne3.symm]
@@ -225,7 +225,7 @@ theorem exists_conj_Z0
   have hS : r₁⁻¹ * t ∈ S := S.mul_mem (S.inv_mem r₁_mem_S) (hAS ht)
   obtain ⟨y, hyS, hyeq⟩ :=
     CFSG.ComponentClassification.CatFactsL4U4.conj_of_mul_mem_S r₁_mem_R (S_le_R (hAS ht))
-      r1_sq ht2 r1_ne_one ht1 hS
+      ComponentClassification.GrSLit.L34Tw.Q8.r₁_mul_self ht2 ComponentClassification.GrSLit.L34Tw.Q8.r₁_ne_one ht1 hS
   have hr1_eq : y⁻¹ * t * y = r₁ := by
     rw [← hyeq]; group
   set A' : Subgroup (Equiv.Perm (Fin 42)) := A.map (MulAut.conj y⁻¹).toMonoidHom with hA'def

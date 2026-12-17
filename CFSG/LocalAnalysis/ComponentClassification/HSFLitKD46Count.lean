@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46Ktk
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46Fus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,20 +78,20 @@ variable [Finite X] {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase
 theorem k_mem_C' : S.k ∈ centralizer ({t} : Set X) := A.T_le_centralizer (k_mem_T S)
 
 theorem tk_mem_C : t * S.k ∈ centralizer ({t} : Set X) :=
-  mul_mem L2K.t_mem_C (k_mem_C' S)
+  mul_mem t_mem_C (k_mem_C' S)
 
 theorem tz_mem_C : t * S.z ∈ centralizer ({t} : Set X) :=
-  mul_mem L2K.t_mem_C (A.T_le_centralizer (z_mem_T S))
+  mul_mem t_mem_C (A.T_le_centralizer (z_mem_T S))
 
 theorem d_mem_C : S.d ∈ centralizer ({t} : Set X) := A.T_le_centralizer (d_mem_T S)
 
-theorem dt_mem_C : S.d * t ∈ centralizer ({t} : Set X) := mul_mem (d_mem_C S) L2K.t_mem_C
+theorem dt_mem_C : S.d * t ∈ centralizer ({t} : Set X) := mul_mem (d_mem_C S) t_mem_C
 
 theorem mem_Om_cases {a : X} (ha : a ∈ Om t) :
     a = t ∨ a ∈ cls t (t * S.z) ∨ a ∈ cls t S.k ∨ a ∈ cls t (t * S.k) ∨
       (S.d ^ 2 = 1 ∧ (a ∈ cls t S.d ∨ a ∈ cls t (S.d * t))) := by
   have haC : a ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr ha.2.symm
-  have ha2 := sq_of_mem_Om (t_sq' (A := A)) ha
+  have ha2 := sq_of_mem_Om (L2K.t_sq (A := A)) ha
   obtain ⟨g, hg, hgB | ⟨hgT, hgE⟩⟩ := exists_conj_B_or_out S haC ha2
   ·
     have hb : g * a * g⁻¹ ∈ cls t a := ⟨g, hg, rfl⟩
@@ -115,14 +116,14 @@ theorem mem_Om_cases {a : X} (ha : a ∈ Om t) :
           _ = S.z * (S.z * t ^ j) * t ^ c * S.k := by rw [h2]
           _ = (S.z * S.z) * t ^ c * t ^ j * S.k := by
               rw [mul_assoc (S.z * S.z) (t ^ c), ← pow_add, add_comm, pow_add]; group
-      rw [hzz, ← pow_two, z_sq S, one_mul]
+      rw [hzz, ← pow_two, KD7.z_sq S, one_mul]
     rcases pow_lt_two_eq (g := S.z) hi with hi' | hi' <;>
       rcases pow_lt_two_eq (g := t) hj with hj' | hj' <;>
       rcases pow_lt_two_eq (g := S.k) hl with hl' | hl' <;>
       rw [hi', hj', hl'] at ha' hconj
     · exfalso
       obtain ⟨h, hh⟩ := hconj
-      apply t_ne_one' (A := A)
+      apply L2K.t_ne_one (A := A)
       calc t = h⁻¹ * (h * t * h⁻¹) * h := by group
         _ = 1 := by rw [hh]; group
     · right; right; left
@@ -161,7 +162,7 @@ theorem mem_Om_cases {a : X} (ha : a ∈ Om t) :
       rcases pow_lt_two_eq (g := t) hc with hc' | hc' <;> rw [hc'] at h2
       · right; right; right; left; simpa using h2
       · right; right; left
-        rw [← pow_two, t_sq' (A := A), one_mul] at h2
+        rw [← pow_two, L2K.t_sq (A := A), one_mul] at h2
         exact h2
   ·
     have hf2 : (g * a * g⁻¹) ^ 2 = 1 := by rw [conj_pow, ha2]; group
@@ -172,7 +173,7 @@ theorem mem_Om_cases {a : X} (ha : a ∈ Om t) :
       have h' : (r * (g * a * g⁻¹) * r⁻¹) ^ 2 = 1 := by rw [conj_pow, hf2]; group
       rcases hrd with h | h <;> rw [h] at h'
       · exact h'
-      · rwa [(Commute.mul_pow (comm_t (d_mem_T S)).symm.symm 2), t_sq' (A := A), mul_one] at h'
+      · rwa [(Commute.mul_pow (comm_t (d_mem_T S)).symm.symm 2), L2K.t_sq (A := A), mul_one] at h'
     refine Or.inr (Or.inr (Or.inr (Or.inr ⟨hd2, ?_⟩)))
     rcases hrd with h | h <;> rw [h] at hmem
     · left; exact mem_cls_comm hmem
@@ -217,7 +218,7 @@ include A in
 theorem not_conjTo_of_sq_ne {b : X} (hb : b ^ 2 ≠ 1) : ¬ ConjTo t b := by
   rintro ⟨g, rfl⟩
   apply hb
-  rw [conj_pow, t_sq' (A := A)]
+  rw [conj_pow, L2K.t_sq (A := A)]
   group
 
 open Classical in
@@ -269,7 +270,7 @@ theorem card_Om_modEq : (Om t).ncard ≡ 1 + (if ConjTo t (t * S.z) then 1 else 
   rw [hΩ, Set.ncard_union_eq hd2, Set.ncard_union_eq hd01]
   have ht0 : t ∉ Om t ∩ cls t (t * S.z) := fun h => by
     have := t_mem_cls_iff.mp h.2
-    exact z_ne_one S (mul_left_cancel (this.trans (mul_one t).symm))
+    exact KD7.z_ne_one S (mul_left_cancel (this.trans (mul_one t).symm))
   have hP₀ : (insert t (Om t ∩ cls t (t * S.z))).ncard ≡
       1 + (if ConjTo t (t * S.z) then 1 else 0) [MOD 4] := by
     rw [Set.ncard_insert_of_notMem ht0, Om_inter_cls _ (tz_mem_C S), add_comm 1]
@@ -325,7 +326,7 @@ theorem card_Om_modEq : (Om t).ncard ≡ 1 + (if ConjTo t (t * S.z) then 1 else 
     · have hn1 : ¬ ConjTo t S.d := not_conjTo_of_sq_ne (A := A) hd2
       have hn2 : ¬ ConjTo t (S.d * t) := by
         refine not_conjTo_of_sq_ne (A := A) ?_
-        rwa [(Commute.mul_pow (comm_t (d_mem_T S)) 2), t_sq' (A := A), mul_one]
+        rwa [(Commute.mul_pow (comm_t (d_mem_T S)) 2), L2K.t_sq (A := A), mul_one]
       rw [Om_inter_cls _ (d_mem_C S), Om_inter_cls _ (dt_mem_C S)]
       simp only [hn1, hn2, ↓reduceIte, Set.union_self, Set.ncard_empty]
       rfl

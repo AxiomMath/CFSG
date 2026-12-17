@@ -22,7 +22,7 @@ theorem oUpperTwo_sup_eq_of_normal {X T : Subgroup G}
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hyH, hyodd⟩
     exact Subgroup.subset_closure
-      ⟨mem_of_odd_orderOf_of_mem_sup hT2 hTnorm hyH hyodd, hyodd⟩
+      ⟨odd_mem_of_mem_sup_normalizer hT2 hTnorm hyH hyodd, hyodd⟩
   · rw [oUpperTwo_eq_closure, oUpperTwo_eq_closure]
     exact Subgroup.closure_mono fun y hy => ⟨(le_sup_left : X ≤ X ⊔ T) hy.1, hy.2⟩
 

@@ -133,7 +133,7 @@ private theorem exists_conj_mem_m11SdS {z : ↥NativeSporadic.M11} (hz : orderOf
   have hS : IsPGroup 2 m11SdS := IsPGroup.of_card (n := 4) (by rw [card_m11SdS]; norm_num)
   have hidx : ¬ 2 ∣ m11SdS.index := by
     have h := Subgroup.card_mul_index m11SdS
-    rw [card_m11SdS, card_m11_kernel] at h
+    rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11] at h
     have : m11SdS.index = 495 := by omega
     rw [this]
     norm_num
@@ -177,7 +177,7 @@ theorem isConj_m11SdZ_of_orderOf_eq_two {z : ↥NativeSporadic.M11} (hz : orderO
 theorem card_centralizer_le_of_orderOf_eq_two {z : ↥NativeSporadic.M11} (hz : orderOf z = 2) :
     Nat.card (Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11)) ≤ 48 := by
   have h1 := Subgroup.card_mul_index (Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11))
-  rw [Subgroup.index_centralizer_eq_ncard, card_m11_kernel] at h1
+  rw [Subgroup.index_centralizer_eq_ncard, CFSG.Sporadic.Mathieu.card_M11] at h1
   have hc : conjugatesOf m11SdZ = conjugatesOf z :=
     isConj_iff_conjugatesOf_eq.mp (isConj_m11SdZ_of_orderOf_eq_two hz)
   have h2 := le_ncard_conjugatesOf_m11SdZ
@@ -187,3 +187,18 @@ theorem card_centralizer_le_of_orderOf_eq_two {z : ↥NativeSporadic.M11} (hz : 
   omega
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W
+
+public theorem m11SdZ_orderOf : orderOf m11SdZ = 2 := by
+  have h8 : m11SdX ^ 8 = 1 := m11SdX_pow_eight
+  have h4 : m11SdX ^ 4 ≠ 1 := by decide +kernel
+  refine orderOf_eq_prime ?_ ?_
+  · apply Subtype.ext
+    simpa [m11SdZ, ← pow_mul] using h8
+  · intro h
+    exact h4 (by simpa [m11SdZ] using congrArg Subtype.val h)
+
+end CFSG.ClassicalInvolution.Q3.Q3W

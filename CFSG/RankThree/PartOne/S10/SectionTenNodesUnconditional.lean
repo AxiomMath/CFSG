@@ -48,6 +48,6 @@ theorem section_ten_five_critical_action_and_central_involution :
 theorem section_ten_five_actor_moved_theta_component_existence :
     SectionTenFiveActorMovedThetaComponentExistence :=
   section_ten_five_actor_moved_theta_component_existence_of
-    section_ten_five_normal_p_core_two_group_witness_frontier
+    CFSG.RankThree.PartOne.section_ten_five_normal_p_core_two_group_witness_frontier_of
 
 end CFSG.RankThree.PartOne

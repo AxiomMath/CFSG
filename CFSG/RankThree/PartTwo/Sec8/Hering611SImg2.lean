@@ -34,20 +34,4 @@ theorem mk_mem_imageSub {K D : Subgroup G} {x : K} (hx : (x : G) ∈ D) :
     QuotientGroup.mk' (aschbacherSolvableCore 3 K) x ∈ imageSub K D :=
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)
 
-theorem mem_normalizer_of_conj_mem {M : Type*} [Group M] [Finite M] {D : Subgroup M} {w : M}
-    (h : ∀ y ∈ D, w * y * w⁻¹ ∈ D) : w ∈ Subgroup.normalizer (D : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  let f : D → D := fun x => ⟨w * x * w⁻¹, h x x.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : w * (a : M) * w⁻¹ = w * (b : M) * w⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hf) ⟨w * y * w⁻¹, hy⟩
-  have h2 : w * (x : M) * w⁻¹ = w * y * w⁻¹ := congrArg Subtype.val hx
-  have hxy : (x : M) = y := by simpa using h2
-  rw [← hxy]
-  exact x.2
-
 end CFSG.RankThree.PartTwo.Sec8.Hering611

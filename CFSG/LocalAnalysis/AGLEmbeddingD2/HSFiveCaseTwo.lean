@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveBlocks
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisTools
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -33,7 +35,7 @@ theorem AGLPair.map_sup_twoCore_eq (h : AGLPair p M H R) {L : Subgroup G} (hLH :
     ((L ⊔ pCoreOf 2 M).subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) =
       (L.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) := by
   have hQH : pCoreOf 2 M ≤ H :=
-    h.twoCore_M_le.trans (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 H)
+    h.twoCore_M_le.trans (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H)
   rw [Subgroup.subgroupOf_sup hLH hQH, Subgroup.map_sup]
   have hQ : ((pCoreOf 2 M).subgroupOf H).map
       (QuotientGroup.mk' (primeComplementCore (G := H) p)) = ⊥ := by
@@ -54,7 +56,7 @@ theorem AGLPair.map_le_normalizer_of_barM_le_normalizer (h : AGLPair p M H R) {Y
   rintro _ ⟨y, hy, rfl⟩
   have hyY : (y : G) ∈ Y := Subgroup.mem_subgroupOf.mp hy
   have hyM : (y : G) ∈ M := (hYK hyY).2
-  refine AltData.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [← h.map_sup_twoCore_eq (hLK.trans inf_le_left)]
   obtain ⟨l, hl, rfl⟩ := hx
   have hlL : (l : G) ∈ L := Subgroup.mem_subgroupOf.mp hl
@@ -156,7 +158,7 @@ theorem AGLPair.nonempty_centerQuotient_mulEquiv (h : AGLPair p M H R) {L : Subg
       exact hβc
     · intro hl
       have hn : (β.ker.map bar).Normal := Subgroup.Normal.map inferInstance bar hbar
-      rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hLb.2.2
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLb.2.2
           (β.ker.map bar) with hc | htop
       · exact (QuotientGroup.eq_one_iff _).mpr (hc ⟨l, hl, rfl⟩)
       · exfalso
@@ -498,7 +500,7 @@ theorem AGLPair.center_barM_eq_bot_of_hs [Fact p.Prime] (h : AGLPair p M H R)
     rw [← hmz, ← map_pow]
     have : m ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     rw [this, map_one]
-  have hodd := coprime_two_card_inf_centralizer (pCore_quotient_pCore_eq_bot' 2)
+  have hodd := coprime_two_card_inf_centralizer (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     hL.component.2.1
   have h1 : orderOf (z : ↥M ⧸ CFSG.pCore 2 ↥M) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hzk
   have h2 : orderOf (z : ↥M ⧸ CFSG.pCore 2 ↥M) ∣
@@ -570,7 +572,7 @@ theorem hsFiveCaseTwo_twoComponents {G : Type} [Group G] [Finite G] (hHS : KFact
     set Z' := (Subgroup.center ↥U).map U.subtype with hZ'
     have hZ'n : U ≤ Subgroup.normalizer (Z' : Set (H ⧸ primeComplementCore (G := H) 5)) := by
       intro u hu
-      refine AltData.mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       obtain ⟨z, hz, rfl⟩ := hx
       have hc := congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨u, hu⟩)
       have hc' : u * (z : H ⧸ primeComplementCore (G := H) 5) * u⁻¹ = z := by
@@ -748,7 +750,7 @@ theorem hsFiveCaseTwo_twoComponents {G : Type} [Group G] [Finite G] (hHS : KFact
     have h5 := pRank_barM_le Nat.prime_three (by decide) M M le_rfl
     rw [hMbar] at h5
     omega
-  have hSC₁ := centralizer_layer_le_centralizer (pCore_quotient_pCore_eq_bot' 2)
+  have hSC₁ := centralizer_layer_le_centralizer (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     (S := barM M (pCoreOf 2 H))
     ((CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H).comap_subtype.map _)
     (hpair.oddCore_le_centralizer h84 hNX)

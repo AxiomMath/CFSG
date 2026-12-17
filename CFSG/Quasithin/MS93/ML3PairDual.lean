@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.ML3Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +131,7 @@ theorem coordZ_comm_conj_dual [Finite F] (S : Setup17 L Z W U K X α true) (l : 
       (((toSL3 α l : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0]) = 0 := by
   have hw' := S.inv_conj_mem_W l hw
   have hc := S.comm_mem (S.XU hx) hw'
-  rw [conj_comm, S.NZ.coord_conj l hc, natAct_true, dualMat_mulVec_dotProduct, dotProduct_e0]
+  rw [commutator_conj_left, S.NZ.coord_conj l hc, natAct_true, dualMat_mulVec_dotProduct, dotProduct_e0]
   exact S.coordZ_comm_hyp0 hx hw'
 
 end Setup17
@@ -346,7 +347,7 @@ theorem ms17ii_holds :
   intro 𝔾 _ F _ _ n hF L Z W U X α hα hZ hU hLW hZU hZW hUW hXU hgen hstab hlevi hne hcard w hw
     hwX hwU
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   let S : Setup17 L Z W U (U ⊓ Subgroup.centralizer (W : Set 𝔾)) X α true :=
     { NZ := NatSec.ofIsSum hZ
       NU := NatSec.ofIsSum hU

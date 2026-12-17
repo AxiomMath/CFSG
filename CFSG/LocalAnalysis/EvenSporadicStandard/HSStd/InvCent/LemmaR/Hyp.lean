@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Data.ZMod.Defs
 
 import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Shape
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,7 +90,7 @@ theorem mem_zpowers_of_snd_eq_one (ht1 : t ≠ 1)
   · have hz2' : (ζ zt).1 ≠ 1 := by
       simpa [zt] using fst_zz_ne_one (t := t) hB ht1 ζ
     have h3 : ζ dd = ζ zt :=
-      Prod.ext (CFSG.EvenSporadicStandard.SolomonRed.z2_eq_of_ne_one hg hz2')
+      Prod.ext (eq_of_ne_one_multiplicative hg hz2')
         (by rw [show (ζ dd).2 = 1 from h, show (ζ zt).2 = 1 from snd_zz_eq_one hB ζ])
     have h4 : dd = zt := ζ.injective h3
     have h5 : d = t := by simpa [dd, zt] using congrArg Subtype.val h4

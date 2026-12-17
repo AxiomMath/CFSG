@@ -233,15 +233,6 @@ theorem leviSU_bruhat (A : SpecialLinearGroup (Fin 2) K) :
     rw [lev_congr e hA (by rw [← e]; exact hA), lev_mul _ _ h12 hD, lev_mul _ _ h1 hu₂,
       lev_mul _ _ hu₁ hs, hr]
 
-theorem Yof_mul {g g' : hypSU h 2 1} (hg : g ∈ Vsub h) (hg' : g' ∈ Vsub h) :
-    Yof (g * g') = Yof g + Yof g' := by
-  obtain ⟨-, Y, hY⟩ := hg
-  obtain ⟨-, Y', hY'⟩ := hg'
-  have e : mat (g * g') = oddUni h 0 (Y + Y') := by
-    rw [mat_mul, hY, hY', oddUni_mul]
-    simp
-  rw [Yof_eq hY, Yof_eq hY', Yof_eq e]
-
 theorem exists_norm_one_ne_one (h : UnitaryFieldData 2 f K) :
     ∃ ζ : K, ζ ≠ 0 ∧ h.bar ζ * ζ = 1 ∧ ζ ≠ 1 := by
   obtain ⟨c, hc⟩ := h.exists_bar_ne

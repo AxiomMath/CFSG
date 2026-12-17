@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Branch55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Normal55
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,12 +75,12 @@ theorem Lattice57.mem_of_invariant (h : Lattice57 G K Y R z t) {A : Subgroup G} 
     have hSK : ∀ k ∈ K, ∀ w ∈ S, k * w * k⁻¹ ∈ S := fun k hk w hw =>
       mem_inf.2 ⟨hAK k hk w (mem_inf.1 hw).1, h.K_Y k hk w (mem_inf.1 hw).2⟩
     have hpairK : ∀ k ∈ K, ∀ w ∈ pair z t, k * w * k⁻¹ ∈ pair z t := fun k hk =>
-      conj_mem_sup_of_invariant (h.conj_zpowers_z hk) (h.conj_zpowers_t hk)
+      keyRR_fwd (h.conj_zpowers_z hk) (h.conj_zpowers_t hk)
     have hWK : ∀ k ∈ K, ∀ w ∈ S ⊔ pair z t, k * w * k⁻¹ ∈ S ⊔ pair z t := fun k hk =>
-      conj_mem_sup_of_invariant (hSK k hk) (hpairK k hk)
+      keyRR_fwd (hSK k hk) (hpairK k hk)
     have hWY : S ⊔ pair z t ≤ Y := sup_le inf_le_right h.pair_le_Y
     rcases h.irred (S ⊔ pair z t) le_sup_right hWY hWK with hW | hW
-    · have hsW : s ∈ S ⊔ pair z t := mem_sup_left hsAY
+    · have hsW : s ∈ S ⊔ pair z t := Subgroup.mem_sup_left hsAY
       rw [hW] at hsW
       rcases mem_pair_cases h.z_ord h.t_ord h.zt_comm hsW with h1 | h1 | h1 | h1
       · exact absurd (h1 ▸ one_mem _) hsz
@@ -100,8 +103,8 @@ theorem Lattice57.mem_of_invariant (h : Lattice57 G K Y R z t) {A : Subgroup G} 
         have hyW : y ∈ S ⊔ zpowers t := by
           have hle : Y ≤ S ⊔ zpowers t := by
             rw [← hW]
-            exact sup_le le_sup_left (sup_le (zpowers_le.2 (mem_sup_left hzS))
-              (zpowers_le.2 (mem_sup_right (mem_zpowers t))))
+            exact sup_le le_sup_left (sup_le (zpowers_le.2 (Subgroup.mem_sup_left hzS))
+              (zpowers_le.2 (Subgroup.mem_sup_right (mem_zpowers t))))
           exact hle hy
         rcases mem_or_exists_mul_of_mem_sup_zpowers htS ht2 hyW with hyS | ⟨r, hr, rfl⟩
         · exact Or.inl hyS

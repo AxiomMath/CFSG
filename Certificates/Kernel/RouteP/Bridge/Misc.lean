@@ -16,12 +16,6 @@ namespace CFSG.KD.RouteP.BridgeCk
 
 open CFSG.KD.RouteP CFSG.KC.RouteP CFSG.KC CFSG.KC.LceS
 
-theorem closeS_succR (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (n s : Nat) :
-    closeS NW KA KB gens (n + 1) s = closeS NW KA KB gens n (roundS NW KA KB gens s) := by
-  show CFSG.KC.Loop.strictN (roundS NW KA KB gens s) (closeS NW KA KB gens n) = _
-  generalize roundS NW KA KB gens s = y
-  cases y <;> rfl
-
 theorem closeS_addR (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) :
     ∀ (a b s : Nat), closeS NW KA KB gens (a + b) s = closeS NW KA KB gens b (closeS NW KA KB gens a s)
   | 0, b, s => by rw [Nat.zero_add]; rfl
@@ -41,8 +35,6 @@ theorem ts2 : closeS NWP KAP KBP [-1, -2] 21 TS1 = TS2 := Nat.eq_of_beq_eq_true 
 theorem ts3 : closeS NWP KAP KBP [-1, -2] 20 TS2 = TS3 := Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem tsC : closedS NWP KAP KBP [-1, -2] TS3 = true := by quickRfl
-
-theorem letB_eqR (v : Nat) (k : Nat → Bool) : letB v k = k v := by cases v <;> rfl
 
 @[expose] noncomputable def blkOneR (m : Nat) (f : Nat → Nat) (h : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
@@ -93,7 +85,7 @@ theorem orbOK_of_segs (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : L
     (hs : Nat.beq (Nat.add PB PA) 920808 = true) :
     orbOK NW KA KB gens x 62 920808 = true := by
   unfold orbOK
-  rw [show (62 : Nat) = 21 + (21 + 20) from rfl, closeS_addR, h1, closeS_addR, h2, h3, letB_eqR, hc]
+  rw [show (62 : Nat) = 21 + (21 + 20) from rfl, closeS_addR, h1, closeS_addR, h2, h3, KS.Fi24Net.letB_eq', hc]
   unfold pcount
   rw [sumBelow_splitR (nat_lit 24576) _ 128 256 (nat_lit 384) rfl, hA, hB, hs]
   rfl

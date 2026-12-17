@@ -1,9 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Fix
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB1AAAAAA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ZResAlg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ZResSum
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB1AAAAAAA
 
 public section
 
@@ -28,7 +28,7 @@ theorem s16h_H5_row_L3_three_seven_fixed_mem_Z {A L : Subgroup (MulAut W)} {t : 
   obtain ⟨helem, -, -, hquasi, hsl3, hcomm, -⟩ := s16h_L3_res_algebra hc h.1
   obtain ⟨k, hk, hsum⟩ := s16h_L3_res_sum hrow
   have hLstab : L ≤ stabSub (commSub ⊤ L) :=
-    s16h_le_stabSub_of_stable fun x hx u hu =>
+    Inputs1719.Thm14_5.le_stabSub_of_stableUnder fun x hx u hu =>
       commSub_top_stable151b
         (fun y hy => L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)) u hu
   have hZeq : (fixV (autSub L (commSub ⊤ L))).map (commSub ⊤ L).subtype =
@@ -39,7 +39,7 @@ theorem s16h_H5_row_L3_three_seven_fixed_mem_Z {A L : Subgroup (MulAut W)} {t : 
     have hmem : (z : W) ∈ (fixV (autSub L (commSub ⊤ L))).map (commSub ⊤ L).subtype :=
       Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
     rwa [hZeq] at hmem
-  have hfix := s16h_L3_sum_three_seven_fixed_mem_fixV
+  have hfix := s16h_L3_sum_three_seven_core
     (U := ↥(commSub ⊤ L)) (L := autSub L (commSub ⊤ L))
     helem hquasi hsl3 hcomm ⟨k, hk, hsum⟩ hgc hg7 hgZ' hn
   intro u hu

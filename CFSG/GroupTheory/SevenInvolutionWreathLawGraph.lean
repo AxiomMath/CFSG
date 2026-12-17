@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,17 +15,6 @@ variable {K : Type*} [Group K]
   ∀ z u v : K, orderOf z = 2 → orderOf u = 2 → orderOf v = 2 →
     u ∈ Subgroup.centralizer {z} → v ∈ Subgroup.centralizer {z} → u ≠ v → u ≠ z → v ≠ z →
       (u * v = v * u → u * v = z) ∧ (u * v ≠ v * u → (u * v) ^ 2 = z)
-
-theorem mul_self_of_orderOf_eq_two {g : K} (hg : orderOf g = 2) : g * g = 1 := by
-  rw [← sq, ← hg, pow_orderOf_eq_one]
-
-theorem ne_one_of_orderOf_eq_two {g : K} (hg : orderOf g = 2) : g ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hg
-  exact absurd hg (by norm_num)
-
-theorem inv_eq_self_of_involution {g : K} (hg : orderOf g = 2) : g⁻¹ = g :=
-  inv_eq_of_mul_eq_one_right (mul_self_of_orderOf_eq_two hg)
 
 theorem adj_iff_ne_and_commute {a b : {g : K // orderOf g = 2}} :
     (involutionGraph K).Adj a b ↔ a ≠ b ∧ (a : K) * b = b * a := by
@@ -81,14 +71,14 @@ theorem exists_neighbor_partner (hlaw : InvolutionProductLaw K) (z u : {g : K //
   refine ⟨⟨(z : K) * u, hord⟩, rfl, ?_, ?_, ?_⟩
   · refine adj_iff_ne_and_commute.mpr ⟨fun h => ?_, ?_⟩
     · have h' : (z : K) = z * u := congrArg Subtype.val h
-      exact ne_one_of_orderOf_eq_two u.2 (by
+      exact fendel_ne_one u.2 (by
         calc (u : K) = (z : K)⁻¹ * (z * u) := by group
           _ = 1 := by rw [← h', inv_mul_cancel])
     · change (z : K) * (z * u) = z * u * z
       rw [mul_assoc, ← hcomm]
   · refine adj_iff_ne_and_commute.mpr ⟨fun h => ?_, ?_⟩
     · have h' : (u : K) = z * u := congrArg Subtype.val h
-      exact ne_one_of_orderOf_eq_two z.2 (by
+      exact fendel_ne_one z.2 (by
         calc (z : K) = (z * u) * (u : K)⁻¹ := by group
           _ = 1 := by rw [← h', mul_inv_cancel])
     · change (u : K) * (z * u) = z * u * u
@@ -130,16 +120,16 @@ theorem exists_kleinFour_of_triangle (hlaw : InvolutionProductLaw K)
       inv_mem' := by
         rintro x (rfl | rfl | rfl | rfl)
         · simp
-        · rw [inv_eq_self_of_involution a.2]
+        · rw [inv_eq_self_of_orderOf_eq_two a.2]
           exact Or.inr (Or.inl rfl)
-        · rw [inv_eq_self_of_involution b.2]
+        · rw [inv_eq_self_of_orderOf_eq_two b.2]
           exact Or.inr (Or.inr (Or.inl rfl))
-        · rw [inv_eq_self_of_involution c.2]
+        · rw [inv_eq_self_of_orderOf_eq_two c.2]
           exact Or.inr (Or.inr (Or.inr rfl)) }
   have hVset : (V : Set K) = {1, (a : K), (b : K), (c : K)} := rfl
-  have ha1 := ne_one_of_orderOf_eq_two a.2
-  have hb1 := ne_one_of_orderOf_eq_two b.2
-  have hc1 := ne_one_of_orderOf_eq_two c.2
+  have ha1 := fendel_ne_one a.2
+  have hb1 := fendel_ne_one b.2
+  have hc1 := fendel_ne_one c.2
   have habK : (a : K) ≠ b := fun h => hab' (Subtype.ext h)
   have hbcK : (b : K) ≠ c := fun h => hbc' (Subtype.ext h)
   have hacK : (a : K) ≠ c := fun h => hac' (Subtype.ext h)

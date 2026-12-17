@@ -58,7 +58,7 @@ private theorem exists_pair_of_not_normal [Finite G] {p : ℕ} [Fact p.Prime] {T
     have : (⟨x, hx⟩ : T) ∈ S.subgroupOf T := h ▸ Subgroup.mem_top _
     exact (Subgroup.mem_subgroupOf.1 this).2
   obtain ⟨t', ht'N, ht'S⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hSt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hSt)
   have hnormS : (t' : G) ∈ Subgroup.normalizer (S : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -198,7 +198,7 @@ theorem isSylowIn_inf_of_quotient (Y : Subgroup G) [Y.Normal] {D : Subgroup G} (
   have h3 := hY.card_eq
   refine isSylowIn_of_card_eq inf_le_right ?_
   rw [hCD, h2, h3, hD, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-  simp only [Finsupp.add_apply, pow_add]
+  simp only [add_apply, pow_add]
 
 end A116
 
@@ -276,7 +276,7 @@ theorem thompson_AxB_two (hX : IsPGroup p X) (ρ : K →* MulAut X) {A B : Subgr
     rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, h2, ← MulAut.mul_apply, ← map_mul,
       mul_inv_cancel, map_one, MulAut.one_apply]
   have hA₀p : IsPGroup p A₀ := by
-    refine CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one (p := p) fun a ha => ?_
+    refine HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime (q := p) fun a ha => ?_
     have ha' : (orderOf (a : K)).Coprime p := by
       rw [← Subgroup.orderOf_coe a] at ha
       exact ha
@@ -290,3 +290,30 @@ theorem thompson_AxB_two (hX : IsPGroup p X) (ρ : K →* MulAut X) {A B : Subgr
 end AxB
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.Sp4
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_of_normal {L : Subgroup G} [L.Normal] (g : G) : A1b.conjSub g L = L := by
+  rw [A1b.conjSub_eq_iff_mem_normalizer, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
+  exact Subgroup.mem_top g
+
+end CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.Sp4
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSub_eq_conjSubgroup_inv (g : G) (A : Subgroup G) :
+    A1b.conjSub g A = conjSubgroup A g⁻¹ := by
+  ext x
+  rw [A1b.mem_conjSub_iff, mem_conjSubgroup_iff]
+  simp
+
+end CFSG.LocalAnalysis.WeakClosure81

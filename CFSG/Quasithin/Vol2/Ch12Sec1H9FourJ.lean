@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9FourTr
 public import Certificates.Certificate7139
 public import Certificates.Certificate7140
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -55,9 +56,6 @@ theorem e9Check_eq : e9Check = true :=
 
 theorem u0Check_eq : u0Check = true :=
   Certificates.certificate7139.2.2.2.2.2.2.2.2.2
-
-theorem d8Check_eq : d8Check = true :=
-  Certificates.certificate7140
 
 theorem sem_mem_sub_of_mem_elems {gs : List Elt} (hv : ∀ g ∈ gs, g.valid = true) :
     ∀ e ∈ elems gs, e.sem ∈ sub gs := by
@@ -227,7 +225,7 @@ theorem mem_J0 (x : MulAut Pt) :
   mem_sub_iff j0Gens_valid j0Gens_sq j0Gens_comm x
 
 theorem card_J0 : Nat.card (sub j0Gens) = 2 ^ 4 := by
-  rw [card_sub j0Gens_valid j0Gens_sq j0Gens_comm j0_spec.2.2.1, length_elems]
+  rw [card_sub j0Gens_valid j0Gens_sq j0Gens_comm j0_spec.2.2.1, KC.H9Four.Sound.elems_length]
   rfl
 
 theorem J0_le_modelL4 : sub j0Gens ≤ modelL4 := by
@@ -369,7 +367,7 @@ theorem sub_le_normalizer {Γ Δ : List Elt} (hΓ : ∀ g ∈ Γ, g.valid = true
   have : Finite (MulAut Pt) := MulEquiv.finite_left
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨g, hg, rfl⟩
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   induction ha using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨d, hd, rfl⟩ := hx
@@ -527,7 +525,7 @@ theorem irreducible_X0 {Y : Subgroup (MulAut Pt)}
     · exact Elt.valid_mul (hjv j hj) hcv
     · exact Elt.valid_mul (hjv j hj) (Elt.valid_mul hcv hcv)
   have hlen : (lineList c).length = 48 := by
-    simp only [lineList, List.length_append, List.length_map, j0List, length_elems]
+    simp only [lineList, List.length_append, List.length_map, j0List, KC.H9Four.Sound.elems_length]
     rfl
   have h49 : 49 ≤ Nat.card Y := by
     have := length_le_card (E := conjE p.2 c :: lineList c)
@@ -710,7 +708,7 @@ theorem exists_nonab_S0 :
   have hfv := valid_of_mem_elems j0Gens_valid f hf
   have hfd : f = d8Elt := Elt.sem_injective hfv hdv hfe
   have hd : d8Elt ∉ j0List := by
-    have h := d8Check_eq
+    have h := CertificateChecks.Batch7140.d8Check_0
     simpa [d8Check] using h
   exact hd (hfd ▸ hf)
 
@@ -798,22 +796,9 @@ theorem mem_isoAut_symm_iff (e : W ≃* W') {B : Subgroup (MulAut W')} {x : MulA
   conv_rhs => rw [← H9Iso.isoAut_symm e B]
   rw [H9Iso.congr_mem_isoAut]
 
-private theorem map_oTwoUpper_injective' {A B : Type} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (X : Subgroup A) :
-    (oTwoUpper X).map f = oTwoUpper (X.map f) := by
-  unfold oTwoUpper
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hx, hodd⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, by rwa [orderOf_injective f hf x]⟩
-  · rintro ⟨⟨x, hx, rfl⟩, hodd⟩
-    exact ⟨x, ⟨hx, by rwa [← orderOf_injective f hf x]⟩, rfl⟩
-
 theorem isoAut_oTwoUpper (e : W ≃* W') (X : Subgroup (MulAut W)) :
     H9Iso.isoAut e (oTwoUpper X) = oTwoUpper (H9Iso.isoAut e X) :=
-  map_oTwoUpper_injective' _ (MulAut.congr e).injective X
+  R3c5.map_oTwoUpper_of_injective _ (MulAut.congr e).injective X
 
 end Transport
 

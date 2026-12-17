@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Bender1970.S38.Construct
 public import CFSG.Walter.Bender1970.S38.Basic
 public import CFSG.Walter.Bender1970.S38.ActionMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_eq_two_and_four
       _ = h * w * h⁻¹ * x := by group
   have hKNT : ∀ k ∈ K, (∀ x ∈ Q, k * x * k⁻¹ ∈ Q) → k ∈ Subgroup.normalizer (Tg : Set G) := by
     intro k hk hkQ
-    refine mem_normalizer_of_conj_mem' fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     obtain ⟨w, hw, v, hv, rfl⟩ := exists_mul_of_mem_sylow hHA hK T hTH hs
     have hkw : k * w * k⁻¹ = w := by
       rw [(Subgroup.mem_centralizer_iff.mp hw.2) k hk, mul_inv_cancel_right]
@@ -164,7 +165,7 @@ theorem card_eq_two_and_four
     refine ⟨a * k * a⁻¹, ⟨?_, ?_⟩, by simp only [map_mul, map_inv]⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hKN ha) k).mp hk.1
     · have haQ : (a : G) ∈ Subgroup.normalizer (Q : Set G) :=
-        mem_normalizer_of_conj_mem' (hHQ a ha a.2)
+        mem_normalizer_of_forall_conj_mem (hHQ a ha a.2)
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ haQ hk.2) (Subgroup.inv_mem _ haQ)
   have hNkW : ∀ n ∈ Nk, ∀ w ∈ W', ρ n w = w := by
     rintro _ ⟨k, hk, rfl⟩ w hw
@@ -176,7 +177,7 @@ theorem card_eq_two_and_four
     obtain ⟨k, hk, hkQ, hkuv⟩ := hKQ.trans u hu (fun h => hu1 (Subtype.ext h)) v hv
       (fun h => hv1 (Subtype.ext h))
     have hkNT := hKNT k hk hkQ
-    refine ⟨φ' ⟨k, hkNT⟩, ⟨⟨k, hkNT⟩, ⟨hk, mem_normalizer_of_conj_mem' hkQ⟩, rfl⟩,
+    refine ⟨φ' ⟨k, hkNT⟩, ⟨⟨k, hkNT⟩, ⟨hk, mem_normalizer_of_forall_conj_mem hkQ⟩, rfl⟩,
       Subtype.ext ?_⟩
     rw [hρφ]
     exact hkuv
@@ -187,7 +188,7 @@ theorem card_eq_two_and_four
     right
     obtain ⟨d, hdK, hdQ, hcyc, hfree⟩ := hKQ.even (by rw [← hcardQ']; omega)
     have hdNT := hKNT d hdK hdQ
-    refine ⟨φ' ⟨d, hdNT⟩, ⟨⟨d, hdNT⟩, ⟨hdK, mem_normalizer_of_conj_mem' hdQ⟩, rfl⟩, ?_, ?_⟩
+    refine ⟨φ' ⟨d, hdNT⟩, ⟨⟨d, hdNT⟩, ⟨hdK, mem_normalizer_of_forall_conj_mem hdQ⟩, rfl⟩, ?_, ?_⟩
     · rintro _ ⟨k, hk, rfl⟩
       obtain ⟨m, hm⟩ := hcyc k hk.1 (fun x hx => (Subgroup.mem_normalizer_iff.mp hk.2 x).mp hx)
       refine ⟨m, fun v hv => Subtype.ext ?_⟩

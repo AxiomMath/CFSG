@@ -18,22 +18,6 @@ private lemma pmb_natCast_pred (p : ℕ) (hp : 0 < p) : ((p - 1 : ℕ) : ZMod p)
     exact h1
   exact eq_neg_of_add_eq_zero_right (by rwa [add_comm] at h)
 
-private lemma pmb_getD_append_left (l₁ l₂ : List ℕ) (i : ℕ) (h : i < l₁.length) :
-    (l₁ ++ l₂).getD i 0 = l₁.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (by rw [List.length_append]; omega), List.getElem?_eq_getElem h]
-  congr 1
-  rw [List.getElem_append_left h]
-
-private lemma pmb_getD_append_right (l₁ l₂ : List ℕ) (i : ℕ) (h : l₁.length ≤ i)
-    (hi : i < (l₁ ++ l₂).length) :
-    (l₁ ++ l₂).getD i 0 = l₂.getD (i - l₁.length) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem hi,
-    List.getElem?_eq_getElem (by rw [List.length_append] at hi; omega)]
-  congr 1
-  rw [List.getElem_append_right h]
-
 private lemma pmb_allVecsP_mem {p : ℕ} :
     ∀ (n : ℕ) (l : Vec), l.length = n → (∀ x ∈ l, x < p) → l ∈ allVecsP p n
   | 0, l, hlen, _ => by
@@ -89,13 +73,13 @@ private lemma pmb_vec_x (p n : ℕ) :
   funext j
   by_cases hj : (j : ℕ) < n
   · rw [ite_eq_left hj]
-    rw [pmb_getD_append_left (l₁ := (List.range n).map (fun k => k + 1)) (l₂ := [0])
+    rw [pk4_getD_append_left (l₁ := (List.range n).map (fun k => k + 1)) (l₂ := [0])
       (i := (j : ℕ)) (by simp [hj])]
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
     rfl
   · rw [ite_eq_right hj]
     have hj' : (j : ℕ) = n := by omega
-    rw [pmb_getD_append_right (l₁ := (List.range n).map (fun k => k + 1)) (l₂ := [0])
+    rw [pk4_getD_append_right (l₁ := (List.range n).map (fun k => k + 1)) (l₂ := [0])
       (i := (j : ℕ)) (by simp only [List.length_map, List.length_range]; omega)
       (by simp [j.isLt])]
     simp [hj']
@@ -359,7 +343,7 @@ theorem posb_model (p N : ℕ) [Fact p.Prime] (hc : CFSG.StandardType.lr6SmallCe
           (((cartanRowP p (n + 1) i.val).getD (j : ℕ) 0 : ℕ) : ZMod p) := by
         dsimp only [P, Pt.vec]
         rw [show ((Fin.castSucc j : Fin (n + 1)) : ℕ) = (j : ℕ) from rfl]
-        rw [pmb_getD_append_left (l₁ := cartanRowP p (n + 1) i.val)
+        rw [pk4_getD_append_left (l₁ := cartanRowP p (n + 1) i.val)
           (l₂ := [(uv i.val).1]) (i := (j : ℕ)) (by rw [hlen]; exact j.isLt)]
       rw [map_smul, smul_eq_mul, hb_castSucc j, hF.pair, hpvj,
         pmb_cartanRowP_getD_cast (p := p) (N := n + 1) hp0 i j]
@@ -368,7 +352,7 @@ theorem posb_model (p N : ℕ) [Fact p.Prime] (hc : CFSG.StandardType.lr6SmallCe
           ((uv i.val).1 : ZMod p) := by
         dsimp only [P, Pt.vec]
         rw [show ((Fin.last n : Fin (n + 1)) : ℕ) = n from rfl]
-        rw [pmb_getD_append_right (l₁ := cartanRowP p (n + 1) i.val)
+        rw [pk4_getD_append_right (l₁ := cartanRowP p (n + 1) i.val)
           (l₂ := [(uv i.val).1]) (i := n) (by simp [hlen])
           (by simp [List.length_append, hlen])]
         simp [hlen]
@@ -394,7 +378,7 @@ theorem posb_model (p N : ℕ) [Fact p.Prime] (hc : CFSG.StandardType.lr6SmallCe
           ((uv j.val).2 : ZMod p) := by
         dsimp only [P, Pt.vec]
         rw [show ((Fin.castSucc j : Fin (n + 1)) : ℕ) = (j : ℕ) from rfl]
-        rw [pmb_getD_append_left (l₁ := (List.range n).map (fun k => (uv k).2))
+        rw [pk4_getD_append_left (l₁ := (List.range n).map (fun k => (uv k).2))
           (l₂ := [2]) (i := (j : ℕ)) (by simp [j.isLt])]
         rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range j.isLt]
         rfl
@@ -411,7 +395,7 @@ theorem posb_model (p N : ℕ) [Fact p.Prime] (hc : CFSG.StandardType.lr6SmallCe
           (2 : ZMod p) := by
         dsimp only [P, Pt.vec]
         rw [show ((Fin.last n : Fin (n + 1)) : ℕ) = n from rfl]
-        rw [pmb_getD_append_right (l₁ := (List.range n).map (fun k => (uv k).2))
+        rw [pk4_getD_append_right (l₁ := (List.range n).map (fun k => (uv k).2))
           (l₂ := [2]) (i := n) (by simp) (by simp [List.length_append, List.length_range])]
         simp
       rw [map_smul, smul_eq_mul, hb_last, hpvl, hha]

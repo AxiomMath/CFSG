@@ -53,19 +53,4 @@ theorem chain_card :
     (chainLevels.getD 4 []).length = 244823040 :=
   Certificates.certificate4017.2.2.2.2.2.2.2.2.2.1
 
-theorem chkU_true : chkU (locMats ()) (locInvs ()) = true :=
-  Certificates.certificate4017.2.2.2.2.2.2.2.2.2.2.1
-
-theorem chkConj_true : chkConj (locMats ()) (locInvs ()) = true :=
-  Certificates.certificate4017.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem chkFree_true : chkFree (locMats ()) (locInvs ()) = true :=
-  Certificates.certificate4017.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem chkOut_true : chkOut (locMats ()) (locInvs ()) = true :=
-  Certificates.certificate4017.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem chkFus_true : chkFus (locMats ()) (locInvs ()) = true :=
-  Certificates.certificate4017.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 end CFSG.Sporadic.J4.QT

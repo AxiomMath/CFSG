@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Rho
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMASetting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ZStabFacts
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -12,22 +13,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G}
-
-omit [Finite G] in
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
-private lemma isAddPerm_zero {g : Equiv.Perm V6} (hg : IsAddPerm g) : g 0 = 0 := by
-  have h := hg 0 0
-  rw [add_zero] at h
-  have h2 : g 0 + g 0 = 0 := by
-    funext i
-    exact CharTwo.add_self_eq_zero (g 0 i)
-  rw [← h] at h2
-  exact h2
 
 theorem Setting25.card_N (h : Setting25 G t z z₁ ι zv R0 F) :
     Nat.card (normalizer (ι.range : Set G)) = 64 * 25920 := by
@@ -173,7 +158,7 @@ theorem Setting25.card_K (h : Setting25 G t z z₁ ι zv R0 F) : Nat.card (Kgrp 
       · intro h0
         apply h.zv_ne_zero
         apply g.injective
-        rw [h0, isAddPerm_zero (Acts.isAddPerm h.injective_ι hg)]
+        rw [h0, HaradaLA.perm_zero (Acts.isAddPerm h.injective_ι hg)]
       · apply Subtype.ext
         change coordElt ι (g zv) = (x : G)
         rw [← hnt, ← h.coord_z, hg zv]

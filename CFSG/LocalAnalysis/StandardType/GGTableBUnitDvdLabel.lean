@@ -35,7 +35,7 @@ theorem unitDvdLabel_arith {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
   obtain ⟨⟨ht, hl, hpn, hpd⟩, hno⟩ := h
   dsimp only at ht hl hpn hpd hno ⊢
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   have hd5 : 5 ≤ l + 1 := by
     by_contra hlt
     have hl3 : l = 3 := by omega
@@ -90,18 +90,6 @@ section Config
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_noncyclic_of_torusLift {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r) {L : Subgroup G}
-    (hL : commutator L = ⊤) {R : Type} [Group R] (θ : L ⧸ Subgroup.center L ≃* R)
-    (hlift : GGTorusLift p r R) :
-    ∃ S : Subgroup G, S ≤ L ∧ IsPGroup p S ∧ ¬ IsCyclic S := by
-  obtain ⟨U, E, hU, hU2, hEU, hE, hEcard, hEker⟩ := hlift L (ggQuotHom θ)
-    (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hL
-  have hEG : IsElemAbelian p (E.map L.subtype) := isElemAbelian_map hE L.subtype
-  have hcard : Nat.card (E.map L.subtype) = p ^ r := by
-    rw [← Nat.card_congr (E.equivMapOfInjective _ L.subtype_injective).toEquiv, hEcard]
-  exact ⟨E.map L.subtype, Subgroup.map_subtype_le E, isPGroup_of_isElemAbelian hEG,
-    not_isCyclic_of_card hp.one_lt hEG.2 (by rw [hcard]; exact Nat.pow_le_pow_right hp.pos hr)⟩
-
 theorem ggTableBCxInputOn_of_labelsSCr_two {S : ℕ → LargeEvenLabel → Prop}
     (hD : GGBstarInnerDiagLInputOn S)
     (h : ∀ (p : ℕ) (lab : LargeEvenLabel), p.Prime → LargeEvenInLambda2 lab → S p lab →
@@ -148,7 +136,7 @@ theorem ggBstarInnerDiagLInputOn_unitDvd_coprimeN :
   obtain ⟨R, _, I, F, -, -, θ, -, r, hr2, hlift⟩ := largeEvenRawDatum_exists hraw
   exact CorFourTwoOpen.ggInnerDiagOnLab_bstar_of_pow
     (fun p lab hp hlab hs => largeEvenLabelAll_pow_mem_vac hp hlab
-      ⟨TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 hs.1.1.2.2.1,
+      ⟨ne_two_of_dvd_two_pow_add_one hlab.1 hs.1.1.2.2.1,
         Or.inr (Or.inr ⟨Or.inl hs.1.1.1, hs.2⟩)⟩)
     hC (UnitTB.exists_noncyclic_of_torusLift hp hr2 hL θ hlift) hM
 

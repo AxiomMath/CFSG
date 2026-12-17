@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10LayerS6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TypeDict2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10FrameSylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
+import Certificates.Kernel.A45Cls.GlueInv
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_equiv_perm_six {s : G} (hs : s ∈ normalizer (L : Set G))
   have himg := (F.conj g hg).img_inf_centralizer_phi hs
   have hφ : (F.conj g hg).φ ⟨s, hs⟩ = Certificates.OmegaInv.r4 () := hgy
   rw [hφ] at himg
-  obtain ⟨e6⟩ := MoInv.equiv_perm_six
+  obtain ⟨e6⟩ := CertificateChecks.KernelA45.i7_s6
   exact ⟨(((F.conj g hg).imgEquiv inf_le_left).trans (MulEquiv.subgroupCongr himg)).trans e6⟩
 
 end PspFrame

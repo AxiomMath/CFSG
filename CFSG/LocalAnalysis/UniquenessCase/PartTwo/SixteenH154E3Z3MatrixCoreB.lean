@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3F4Facts5
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
 public import CFSG.Open.Defs
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,16 +24,10 @@ open scoped commutatorElement
 local notation "GL3" => Matrix.GeneralLinearGroup (Fin 3) OmegaField
 local notation "Gam3" => coordinateSemilinearGroup 3 OmegaField
 
-private theorem s16h_e3_z3_inv_mul_inv_of_pow_three {G : Type*} [Group G] {a : G}
-    (h : a ^ 3 = 1) : a⁻¹ * a⁻¹ = a := by
-  have h2 : a * a * a = 1 := by rw [← pow_three']; exact h
-  calc a⁻¹ * a⁻¹ = (a * a * a)⁻¹ * a := by group
-    _ = a := by rw [h2]; group
-
 private theorem s16h_e3_z3_commutator_eq_of_inverts {G : Type*} [Group G] {x g : G}
     (hx : x * g * x⁻¹ = g⁻¹) (hg : g ^ 3 = 1) : ⁅x, g⁆ = g := by
   rw [commutatorElement_def, hx]
-  exact s16h_e3_z3_inv_mul_inv_of_pow_three hg
+  exact inv_mul_inv_of_cube hg
 
 private theorem s16h_e3_z3_ringEquiv_pow_three_eq_one (σ : OmegaField ≃+* OmegaField)
     (hσ : σ ^ 3 = 1) : σ = 1 := by

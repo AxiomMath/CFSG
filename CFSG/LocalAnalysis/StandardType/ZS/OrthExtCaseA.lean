@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtPartner
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,7 +34,7 @@ private theorem ker_sub_one_eq_ker_polarBilin (hp : p ≠ 2) {Q : QuadraticForm 
     simpa using congrArg Neg.neg hpol
   have hval : ∀ y, ((t : U →ₗ[ZMod p] U) - 1) y = 0 ↔ t y = y := by
     intro y
-    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_coe]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_toLinearMap]
   ext x
   change ((t : U →ₗ[ZMod p] U) - 1) x = 0 ↔ QuadraticMap.polarBilin Q e x = 0
   rw [hval x, QuadraticMap.polarBilin_apply_apply]
@@ -51,7 +53,7 @@ private theorem ker_sub_one_eq_ker_polarBilin (hp : p ≠ 2) {Q : QuadraticForm 
     have hc0 : c = 0 := by
       have hpolar : QuadraticMap.polar Q e (t x - x) = c * (2 * Q e) := by
         rw [← hc', CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-          CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+          HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       rw [QuadraticMap.polar_sub_right, h, hx, sub_zero] at hpolar
       exact (mul_eq_zero.mp hpolar.symm).resolve_right (mul_ne_zero h2 hQe)
     exact sub_eq_zero.mp (by rw [← hc', hc0, zero_smul])

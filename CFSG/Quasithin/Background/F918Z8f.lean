@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F918Z1Quot
 public import CFSG.Quasithin.Background.F918L1
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.F918V3QB1
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -26,16 +27,11 @@ theorem d3q_autQuot_eq_map {K H : Subgroup (MulAut Y)} {Z : Subgroup Y} (hKH : K
     (hH : H ≤ stabSub Z) : autQuot K Z = (K.subgroupOf H).map (d3q_quotHomOn Z hH) :=
   CFSG.Quasithin.v3qb_autQuot_eq_map hKH hH
 
-theorem d3q_mem_stabSub_map {Z U : Subgroup Y} {g : MulAut Y} (hgZ : g ∈ stabSub Z)
-    (hgU : g ∈ stabSub U) :
-    quotHom Z ⟨g, hgZ⟩ ∈ stabSub (U.map (QuotientGroup.mk' Z)) :=
-  CFSG.Quasithin.v3qb_mem_stabSub_map hgZ hgU
-
 @[expose] noncomputable def d3q_resQuot (Z U : Subgroup Y) :
     ↥(stabSub Z ⊓ stabSub U) →* MulAut ↥(U.map (QuotientGroup.mk' Z)) :=
   (resHom (U.map (QuotientGroup.mk' Z))).comp
     (((quotHom Z).comp (Subgroup.inclusion inf_le_left)).codRestrict
-      (stabSub (U.map (QuotientGroup.mk' Z))) (fun g => d3q_mem_stabSub_map g.2.1 g.2.2))
+      (stabSub (U.map (QuotientGroup.mk' Z))) (fun g => v3qb_mem_stabSub_map g.2.1 g.2.2))
 
 theorem d3q_resQuot_eq_one_iff {Z U : Subgroup Y} (g : ↥(stabSub Z ⊓ stabSub U)) :
     d3q_resQuot Z U g = 1 ↔ ∀ u ∈ U, (g : MulAut Y) u * u⁻¹ ∈ Z :=
@@ -113,8 +109,8 @@ theorem d3q_kq_range_le (μ : P →* Q) (hμ : Function.Surjective μ) (Θ₀ : 
     rw [show commIter ⊤ A k = commSeries A k from rfl, hAk, Subgroup.map_bot] at h1
     exact le_bot_iff.mp h1
   have hcard : Nat.card B = Nat.card A := by
-    have h1 := B1More.card_map_mul_card_inf_ker Ã Θ
-    have h2 := B1More.card_map_mul_card_inf_ker Ã Θ₀
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom Ã Θ
+    have h2 := S143.card_map_mul_card_inf_ker_of_hom Ã Θ₀
     rw [hAÃ] at h2
     rw [hker_eq] at h1
     have hpos : 0 < Nat.card ↥(Ã ⊓ Θ₀.ker) := Nat.card_pos
@@ -230,10 +226,6 @@ theorem d3q_faithful {Z U : Subgroup Y} {Λ H : Subgroup (MulAut Y)} (hq : CFSG.
   rw [← hcomm] at hu
   exact key hu
 
-theorem d3q_autQuot_sup {A B : Subgroup (MulAut Y)} {Z : Subgroup Y} (hA : A ≤ stabSub Z)
-    (hB : B ≤ stabSub Z) : autQuot (A ⊔ B) Z = autQuot A Z ⊔ autQuot B Z :=
-  CFSG.Quasithin.v3qb_autQuot_sup hA hB
-
 theorem d3q_autSub_autQuot {Z U : Subgroup Y} {H : Subgroup (MulAut Y)} (hHZ : H ≤ stabSub Z)
     (hHU : H ≤ stabSub U) :
     autSub (autQuot H Z) (U.map (QuotientGroup.mk' Z)) =
@@ -257,35 +249,16 @@ theorem d3q_kq_autSub_autQuot_le [Finite Y] {Z U : Subgroup Y} {Λ H : Subgroup 
   refine MulEquiv.ext fun u => Subtype.ext ?_
   exact this u u.2
 
-theorem d3q_irrPlus_map {Z V : Subgroup Y} {Λ : Subgroup (MulAut Y)} (hZ : Z ≤ fixV Λ)
-    (hΛZ : Λ ≤ stabSub Z) (hV : V ∈ IrrPlus Λ (⊤ : Subgroup Y)) :
-    V.map (QuotientGroup.mk' Z) ∈ IrrPlus (autQuot Λ Z) (⊤ : Subgroup (Y ⧸ Z)) :=
-  CFSG.Quasithin.v3qb_irrPlus_map hZ hΛZ hV
-
 end Faithful
 
 section GeneralPrelim
 
 variable {Y : Type} [CommGroup Y]
 
-theorem d3q_fixed_of_comm_le {Z : Subgroup Y} {Λ : Subgroup (MulAut Y)} [Group.IsPerfect ↥Λ]
-    (hZ : Z ≤ fixV Λ) {v : Y} (hv : ∀ l ∈ Λ, l v * v⁻¹ ∈ Z) : v ∈ fixV Λ :=
-  CFSG.Quasithin.v3qb_fixed_of_comm_le hZ hv
-
-theorem d3q_orbSup_map {Z V : Subgroup Y} {S : Subgroup (MulAut Y)} (hSZ : S ≤ stabSub Z) :
-    orbSup (autQuot S Z) (V.map (QuotientGroup.mk' Z)) =
-      (orbSup S V).map (QuotientGroup.mk' Z) :=
-  CFSG.Quasithin.v3qb_orbSup_map hSZ
-
-theorem d3q_invariant_orbSup {V : Subgroup Y} {Λ S : Subgroup (MulAut Y)}
-    (hSN : S ≤ Subgroup.normalizer (Λ : Set (MulAut Y))) (hV : ∀ x ∈ Λ, ∀ w ∈ V, x w ∈ V) :
-    ∀ x ∈ Λ, ∀ w ∈ orbSup S V, x w ∈ orbSup S V :=
-  CFSG.Quasithin.v3qb_invariant_orbSup hSN hV
-
 theorem d3q_commSub_orbSup {V : Subgroup Y} {Λ S : Subgroup (MulAut Y)}
     (hSN : S ≤ Subgroup.normalizer (Λ : Set (MulAut Y))) (hV : ∀ x ∈ Λ, ∀ w ∈ V, x w ∈ V)
     (hcomm : commSub V Λ = V) : commSub (orbSup S V) Λ = orbSup S V := by
-  refine le_antisymm (commSub_le_of_invariant (d3q_invariant_orbSup hSN hV)) ?_
+  refine le_antisymm (commSub_le_of_invariant (v3qb_invariant_orbSup hSN hV)) ?_
   refine orbSup_le fun s hs => ?_
   rintro _ ⟨v, hv, rfl⟩
   have hv' : v ∈ commSub V Λ := by rw [hcomm]; exact hv
@@ -386,7 +359,7 @@ theorem d3q_tildeMap_inj {Z W : Subgroup Y} {Λ : Subgroup (MulAut Y)} [Group.Is
     intro l hl
     have h2 := h.2 ⟨quotHom Z ⟨l, hΛZ hl⟩, mem_autQuot.mpr ⟨_, hl, rfl⟩⟩
     exact (mk_eq_mk_iff _ _).mp h2
-  have hfix := d3q_fixed_of_comm_le hZ hv
+  have hfix := v3qb_fixed_of_comm_le hZ hv
   rw [QuotientGroup.eq_one_iff]
   exact ⟨hw, fun a => hfix a a.2⟩
 
@@ -408,14 +381,14 @@ theorem d3q_irrPlusOn_map {Z V : Subgroup Y} {Λ S : Subgroup (MulAut Y)}
     V.map (QuotientGroup.mk' Z) ∈ IrrPlusOn (autQuot Λ Z)
       (orbSup (autQuot S Z) (V.map (QuotientGroup.mk' Z))) (autQuot S Z) := by
   have hVΛ : ∀ x ∈ Λ, ∀ w ∈ V, x w ∈ V := (isInv_iff Λ V).mp hV.1.2.1
-  have hVSΛ := d3q_invariant_orbSup hSN hVΛ
+  have hVSΛ := v3qb_invariant_orbSup hSN hVΛ
   have hWS : ∀ t ∈ S, ∀ w ∈ orbSup S V, t • w ∈ orbSup S V := fun t ht w hw =>
     mem_orbSup_of_mem_map ht hw
   have hsrc := (forall_smul_eq_iff_mem_irrPlusOn hSN hWS hV.1).mpr hV
-  rw [d3q_orbSup_map hSZ]
+  rw [v3qb_orbSup_map hSZ]
   have hIrr : V.map (QuotientGroup.mk' Z) ∈
       IrrPlus (autQuot Λ Z) ((orbSup S V).map (QuotientGroup.mk' Z)) :=
-    ⟨Subgroup.map_mono (le_orbSup S V), (d3q_irrPlus_map hZ hΛZ ⟨le_top, hV.1.2⟩).2⟩
+    ⟨Subgroup.map_mono (le_orbSup S V), (v3qb_irrPlus_map hZ hΛZ ⟨le_top, hV.1.2⟩).2⟩
   have hSΛ : autQuot S Z ≤ Subgroup.normalizer (autQuot Λ Z : Set (MulAut (Y ⧸ Z))) := by
     refine (autQuot_mono (le_sup_right : S ≤ Λ ⊔ S) Z).trans ?_
     refine d3q_autQuot_le_normalizer (le_sup_left : Λ ≤ Λ ⊔ S) (sup_le hΛZ hSZ)
@@ -501,7 +474,7 @@ theorem d3Std_quot_gen (hstd : D3Std Γ Λ S Λ V) (hZ : Z ≤ fixV Λ) (hZΓ : 
     intro h
     exact absurd (inf_eq_left.mpr (h.trans hZ)) (ne_of_lt hirrV.2.2.1)
   have hVSΛ : Λ ≤ stabSub (orbSup S V) :=
-    B1.le_stabSub_of_invariant (d3q_invariant_orbSup hSN hirrV.1)
+    le_stabSub_of_forall (v3qb_invariant_orbSup hSN hirrV.1)
   have hVSS : S ≤ stabSub (orbSup S V) := le_stabSub_orbSup S V
   have hVScomm : commSub (orbSup S V) Λ = orbSup S V := d3q_commSub_orbSup hSN hirrV.1 hirrV.2.1
   have hVSnt : ¬ orbSup S V ≤ Z := fun h => hVnt ((le_orbSup S V).trans h)
@@ -527,7 +500,7 @@ theorem d3Std_quot_gen (hstd : D3Std Γ Λ S Λ V) (hZ : Z ≤ fixV Λ) (hZΓ : 
     | H v => rw [← QuotientGroup.mk_pow, hD.exp v]; rfl
   have hqsqtk : IsQuotientOfSQTKTC ↥(autQuot Γ Z) := by
     rw [eΓ, map_subgroupOf_self_eq_range]
-    exact isQuotientOfSQTK_range_aux φ hD.qsqtk
+    exact n1_isQuotientOfSQTK_range φ hD.qsqtk
   have hsylow : IsSylowTwoOf (autQuot S Z) (autQuot Γ Z) := by
     rw [eS, eΓ]
     exact isSylowTwoOf_map_subgroupOf φ hD.sylow
@@ -545,7 +518,7 @@ theorem d3Std_quot_gen (hstd : D3Std Γ Λ S Λ V) (hZ : Z ≤ fixV Λ) (hZΓ : 
   have hMnorm : autQuot Γ Z ≤ Subgroup.normalizer (autQuot Λ Z : Set (MulAut (Y ⧸ Z))) :=
     d3q_autQuot_le_normalizer hΛΓ hZΓ hD.Mp_normal
   have hirr : V.map (QuotientGroup.mk' Z) ∈ IrrPlus (autQuot Λ Z) (⊤ : Subgroup (Y ⧸ Z)) :=
-    d3q_irrPlus_map hZ hΛZ hD.irr
+    v3qb_irrPlus_map hZ hΛZ hD.irr
   have hgen : (⨆ m ∈ autQuot Γ Z, (V.map (QuotientGroup.mk' Z)).map m.toMonoidHom) = ⊤ := by
     rw [eq_top_iff]
     intro q _
@@ -572,7 +545,7 @@ theorem d3Std_quot_gen (hstd : D3Std Γ Λ S Λ V) (hZ : Z ≤ fixV Λ) (hZΓ : 
   have ho2 := o2inv_of_irrPlusOn hSΛ hSylX hO2 hirrT
   have hqhat : qhatOf (autSub (autQuot Λ Z ⊔ autQuot S Z)
       (orbSup (autQuot S Z) (V.map (QuotientGroup.mk' Z)))) ≤ ((2 : ℚ) : WithTop ℚ) := by
-    rw [d3q_orbSup_map hSZ, ← d3q_autQuot_sup hΛZ hSZ]
+    rw [v3qb_orbSup_map hSZ, ← v3qb_autQuot_sup hΛZ hSZ]
     exact (d3q_kq_autSub_autQuot_le hD.quasi hZ (le_sup_left : Λ ≤ Λ ⊔ S)
       (hΛS.trans hD.Mp_normal) (hΛS.trans hZΓ) (sup_le hVSΛ hVSS) hVScomm hVSnt 3).trans
       hstd.qhat

@@ -5,6 +5,8 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

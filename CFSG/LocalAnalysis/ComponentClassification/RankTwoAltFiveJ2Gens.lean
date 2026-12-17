@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU5J2Emb
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,17 +20,6 @@ theorem commutatorElement_mul_left' {g₁ g₂ h : G} (h₁ : ⁅g₂, h⁆ * g�
         simp only [commutatorElement_def]; group
     _ = ⁅g₂, h⁆ * g₁ * h * g₁⁻¹ * h⁻¹ := by rw [h₁]
     _ = ⁅g₂, h⁆ * ⁅g₁, h⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutatorElement_mul_right' {g h₁ h₂ : G} (h₁₂ : ⁅g, h₂⁆ * h₁ = h₁ * ⁅g, h₂⁆) :
-    ⁅g, h₁ * h₂⁆ = ⁅g, h₁⁆ * ⁅g, h₂⁆ := by
-  have e : ⁅g, h₂⁆ * h₁⁻¹ = h₁⁻¹ * ⁅g, h₂⁆ := by
-    calc ⁅g, h₂⁆ * h₁⁻¹ = h₁⁻¹ * (h₁ * ⁅g, h₂⁆) * h₁⁻¹ := by group
-      _ = h₁⁻¹ * (⁅g, h₂⁆ * h₁) * h₁⁻¹ := by rw [h₁₂]
-      _ = h₁⁻¹ * ⁅g, h₂⁆ := by group
-  calc ⁅g, h₁ * h₂⁆ = g * h₁ * g⁻¹ * (⁅g, h₂⁆ * h₁⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = g * h₁ * g⁻¹ * (h₁⁻¹ * ⁅g, h₂⁆) := by rw [e]
-    _ = ⁅g, h₁⁆ * ⁅g, h₂⁆ := by simp only [commutatorElement_def]; group
 
 structure J2Gens (G : Type*) [Group G] where
   x : G
@@ -109,7 +100,7 @@ theorem C_comm {c c' : G} (hc : c ∈ g.C) (hc' : c' ∈ g.C) : c * c' = c' * c 
 theorem Z_z0 : g.Z .z0 = 1 := commutatorElement_one_right _
 
 theorem Z_w2 : g.Z .w2 = g.Z .z1 * g.Z .w :=
-  commutatorElement_mul_right' (g.C_cent _ g.pq_mem _ g.p_mem)
+  mul_right_eq (g.C_cent _ g.pq_mem _ g.p_mem)
 
 theorem Z_mem (c : F4c) : g.Z c ∈ g.C := by
   cases c
@@ -126,7 +117,7 @@ theorem Z_sq (c : F4c) : g.Z c * g.Z c = 1 := g.C_sq _ (g.Z_mem c)
 theorem Z_add (a b : F4c) : g.Z (a + b) = g.Z a * g.Z b := by
   change ⁅g.X 1, g.Y (a + b)⁆ = ⁅g.X 1, g.Y a⁆ * ⁅g.X 1, g.Y b⁆
   rw [Y_add]
-  exact commutatorElement_mul_right' (g.Z_comm b (g.Y_mem a))
+  exact mul_right_eq (g.Z_comm b (g.Y_mem a))
 
 theorem comm_w2_w : ⁅g.X .w2, g.Y .w⁆ = g.Z .z1 := g.qq
 
@@ -157,7 +148,7 @@ theorem comm_X_Y (a b : F4c) : ⁅g.X a, g.Y b⁆ = g.Z (a * b) := by
     · exact g.comm_w_w
     · have hm : ⁅g.X .w, g.Y .w⁆ ∈ g.C := by rw [comm_w_w]; exact g.Z_mem _
       change ⁅g.X .w, g.Y .z1 * g.Y .w⁆ = g.Z .z1
-      rw [commutatorElement_mul_right' (g.C_cent _ hm _ (g.Y_mem .z1)), comm_w_z1, comm_w_w,
+      rw [mul_right_eq (g.C_cent _ hm _ (g.Y_mem .z1)), comm_w_z1, comm_w_w,
         Z_w2, ← mul_assoc, g.C_comm (g.Z_mem _) (g.Z_mem _), mul_assoc, g.Z_sq, mul_one]
   · cases b
     · rw [hY0, commutatorElement_one_right]; exact g.Z_z0.symm
@@ -165,7 +156,7 @@ theorem comm_X_Y (a b : F4c) : ⁅g.X a, g.Y b⁆ = g.Z (a * b) := by
     · exact g.comm_w2_w
     · have hm : ⁅g.X .w2, g.Y .w⁆ ∈ g.C := by rw [comm_w2_w]; exact g.Z_mem _
       change ⁅g.X .w2, g.Y .z1 * g.Y .w⁆ = g.Z .w
-      rw [commutatorElement_mul_right' (g.C_cent _ hm _ (g.Y_mem .z1)), comm_w2_z1, comm_w2_w,
+      rw [mul_right_eq (g.C_cent _ hm _ (g.Y_mem .z1)), comm_w2_z1, comm_w2_w,
         mul_assoc, g.C_comm (g.Z_mem _) (g.Z_mem _), ← mul_assoc, g.Z_sq, one_mul]
 
 theorem X_mul_Y (a b : F4c) : g.X a * g.Y b = g.Y b * g.X a * g.Z (a * b) := by
@@ -314,7 +305,7 @@ theorem j2Emb {S : Subgroup G} (hd : g.Z .z1 ≠ 1) (hS : Nat.card S = 128) (hPS
     · rintro _ ⟨s, rfl⟩
       rw [hom_apply]
       exact mul_mem (hPS (g.kappa_mem _)) (hchi _)
-    · rw [hS, card_range_of_injective hf, card_J2Syl]
+    · rw [hS, card_range_eq_of_injective hf, card_J2Syl]
   · apply eq_of_le_of_card_ge
     · rintro _ ⟨s, hs, rfl⟩
       have hs1 : s.right = 1 := hs

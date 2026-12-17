@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenCfg
 public import CFSG.HardMathSupport.RichardWeiss.Proving.HeartCohomology
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +75,7 @@ theorem exists_forall_eq_of_mem_zmultiples {z : Fin n → ZMod 2}
 
 theorem exists_threeCycle_apply_eq (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j) :
     ∃ σ : Perm (Fin n), σ.IsThreeCycle ∧ σ j = i := by
-  obtain ⟨k, hki, hkj⟩ := exists_ne_pair_heart hn i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
   refine ⟨swap j k * swap j i, isThreeCycle_swap_mul_swap_same hkj.symm hij.symm hki, ?_⟩
   rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hij (Ne.symm hki)]
 
@@ -112,7 +118,7 @@ theorem permBar_fixed_eq_zero (hn : 3 ≤ n) (d : permBar n)
     exact this.symm
   have hi0 : 0 < n := by omega
   rw [QuotientAddGroup.eq_zero_iff, mem_zmultiples_allOnes_iff]
-  rcases zmod_two_cases' (x ⟨0, hi0⟩) with h | h
+  rcases zmod2_cases (x ⟨0, hi0⟩) with h | h
   · left
     funext i
     rw [hconst i ⟨0, hi0⟩, h]
@@ -124,8 +130,7 @@ theorem permBar_fixed_eq_zero (hn : 3 ≤ n) (d : permBar n)
 
 end Bar
 
-open CFSG.CGT.PushingUpLit.SolK (commutator_inv' commutator_mul_right conj_eq_commutator_mul
-  commutator_eq_one_of_comm isPGroup_pCoreOf' isPGroup_of_le mem_map_subtype_iff pCoreOf_eq_map)
+open CFSG.CGT.PushingUpLit.SolK (commutator_inv' commutator_eq_one_of_comm mem_map_subtype_iff)
 
 theorem hom_eq_one_of_isShort {G : Type*} [Group G] {L : Subgroup G} (hL : IsShort L)
     {B : Type*} [Group B] (hB : IsPGroup 2 B) (f : ↥L →* B) : f = 1 := by
@@ -144,13 +149,6 @@ include C in
 theorem six_le : 6 ≤ n := by
   rcases C.S.n_mem with h | h | h <;> omega
 
-include C in
-theorem even_n : Even n := by
-  rcases C.S.n_mem with h | h | h
-  · exact ⟨3, by omega⟩
-  · exact ⟨4, by omega⟩
-  · exact ⟨5, by omega⟩
-
 theorem θ_K (k : ↥C.K) : C.θ ⟨(k : G), C.K_le k.2⟩ = 1 := (C.mem_K.1 k.2).choose_spec
 
 theorem β_conj_K (k : ↥C.K) (u v : ↥(blockU X)) (h : (v : G) = (k : G) * (u : G) * (k : G)⁻¹) :
@@ -165,7 +163,7 @@ theorem β_conj_X (x : ↥X) (u v : ↥(blockU X)) (h : (v : G) = (x : G) * (u :
   rwa [C.θ_X x] at this
 
 theorem α_eq_one_iff (x : ↥X) : C.α x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 X := by
-  rw [← MonoidHom.mem_ker, C.α_ker, pCoreOf_eq_map, mem_map_subtype_iff]
+  rw [← MonoidHom.mem_ker, C.α_ker, openPCoreOf_eq_map_pCore, mem_map_subtype_iff]
 
 theorem blockU_le_K : blockU X ≤ C.K := by
   intro u hu
@@ -206,7 +204,7 @@ theorem comm_mem_W (k : ↥C.K) {x : G} (hx : x ∈ X) : ⁅(k : G), x⁆ ∈ bl
     exact hw⟩
   have hq2 : IsPGroup 2
       (↥(CFSG.Open.pCoreOf 2 X) ⧸ (blockU X).subgroupOf (CFSG.Open.pCoreOf 2 X)) :=
-    (isPGroup_pCoreOf' X).to_quotient _
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X).to_quotient _
   have hY : ∀ x' : ↥X, ⁅(k : G), (x' : G)⁆ ∈ CFSG.Open.pCoreOf 2 X := fun x' =>
     C.comm_mem_Y k x'.2
   let f : ↥X →* (↥(CFSG.Open.pCoreOf 2 X) ⧸ (blockU X).subgroupOf (CFSG.Open.pCoreOf 2 X)) :=
@@ -228,8 +226,8 @@ theorem comm_mem_W (k : ↥C.K) {x : G} (hx : x ∈ X) : ⁅(k : G), x⁆ ∈ bl
             ⁅(k : G), ((a * b : ↥X) : G)⁆ = ⁅(a : G), y⁆ := by
           have e1 : ⁅(k : G), ((a * b : ↥X) : G)⁆ =
               ⁅(k : G), (a : G)⁆ * ((a : G) * y * (a : G)⁻¹) := by
-            rw [Subgroup.coe_mul, CFSG.CGT.PushingUpLit.SolK.commutator_mul_right]
-          have e2 : (a : G) * y * (a : G)⁻¹ = ⁅(a : G), y⁆ * y := conj_eq_commutator_mul _ _
+            rw [Subgroup.coe_mul, cmE_mul_right]
+          have e2 : (a : G) * y * (a : G)⁻¹ = ⁅(a : G), y⁆ * y := OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul _ _
           rw [e1, e2]
           have hc := hWc _ hxy _ hyY
           calc (⁅(k : G), (a : G)⁆ * y)⁻¹ * (⁅(k : G), (a : G)⁆ * (⁅(a : G), y⁆ * y))
@@ -262,7 +260,7 @@ theorem cobound_mul (k : ↥C.K) (x y : ↥X) :
   have hxM : (x : G) ∈ M := C.S.le x.2
   have h1 : ⁅(k : G), ((x * y : ↥X) : G)⁆ =
       ⁅(k : G), (x : G)⁆ * ((x : G) * ⁅(k : G), (y : G)⁆ * (x : G)⁻¹) := by
-    rw [Subgroup.coe_mul, CFSG.CGT.PushingUpLit.SolK.commutator_mul_right]
+    rw [Subgroup.coe_mul, cmE_mul_right]
   have hW2 : (x : G) * ⁅(k : G), (y : G)⁆ * (x : G)⁻¹ ∈ blockU X :=
     C.S.W_normalized hxM (C.comm_mem_W k y.2)
   have h2 : (⟨⁅(k : G), ((x * y : ↥X) : G)⁆, C.comm_mem_W k (x * y).2⟩ : ↥(blockU X)) =
@@ -300,7 +298,7 @@ theorem cobound_of_α_eq_one (k : ↥C.K) (y : ↥X) (hy : C.α y = 1) : C.cobou
     have hα1 : C.α ⁅x, y⁆ = 1 := (C.α_eq_one_iff _).2 (CFSG.RankThree.PartTwo.Sec19.SolEven.Setting.W_le_Y hcomm)
     rw [C.cobound_of_mem_W k _ hcomm, hα1] at e3
     simp only [Subgroup.coe_one, altAct_one, zero_add] at e3
-    have e4 : ⁅x, y⁆ * y = x * y * x⁻¹ := (conj_eq_commutator_mul x y).symm
+    have e4 : ⁅x, y⁆ * y = x * y * x⁻¹ := (OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul x y).symm
     rw [e4] at e3
     have e5 : C.cobound k x + altAct (C.α x : Perm (Fin n)) (C.cobound k y) =
         C.cobound k (x * y * x⁻¹) + C.cobound k x := by rw [← e1, ← e2]
@@ -470,7 +468,7 @@ theorem centralizes_of_isPi_zero {k : ↥C.K} (h : C.IsPi k 0) :
     rw [C.β_ker, Subgroup.mem_subgroupOf] at e3
     exact e3
   have hZ2 : IsPGroup 2 ↥(blockZ X) :=
-    isPGroup_of_le (isPGroup_pCoreOf' X) (inf_le_left.trans CFSG.RankThree.PartTwo.Sec19.SolEven.Setting.W_le_Y)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X) (inf_le_left.trans CFSG.RankThree.PartTwo.Sec19.SolEven.Setting.W_le_Y)
   let f : ↥X →* ↥(blockZ X) :=
     { toFun := fun x => ⟨⁅(k : G), (x : G)⁆, hZ x⟩
       map_one' := Subtype.ext (by simp)
@@ -480,7 +478,7 @@ theorem centralizes_of_isPi_zero {k : ↥C.K} (h : C.IsPi k 0) :
         have hc : (a : G) * ⁅(k : G), (b : G)⁆ = ⁅(k : G), (b : G)⁆ * (a : G) :=
           Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hZb).2 (a : G) a.2
         show ⁅(k : G), ((a * b : ↥X) : G)⁆ = ⁅(k : G), (a : G)⁆ * ⁅(k : G), (b : G)⁆
-        rw [Subgroup.coe_mul, CFSG.CGT.PushingUpLit.SolK.commutator_mul_right, hc, mul_inv_cancel_right] }
+        rw [Subgroup.coe_mul, cmE_mul_right, hc, mul_inv_cancel_right] }
   have h1 := hom_eq_one_of_isShort hX hZ2 f
   refine Subgroup.mem_centralizer_iff.2 fun x hx => ?_
   have h2 : f ⟨x, hx⟩ = 1 := DFunLike.congr_fun h1 ⟨x, hx⟩

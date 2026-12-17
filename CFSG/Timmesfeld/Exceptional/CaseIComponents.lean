@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Exceptional.CaseIConnected
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -245,7 +247,7 @@ theorem false_of_commute_of_not_collComp (hclass : ∃ d₀ : G, D = {g | IsConj
     have he₁ := hconj g e₀ he₀
     have h4' : orderOf (s * (g * e₀ * g⁻¹)) = 4 := by
       rw [← hg, show g * d₀ * g⁻¹ * (g * e₀ * g⁻¹) = g * (d₀ * e₀) * g⁻¹ by group,
-        orderOf_conj_eq]
+        Monster.GMS.orderOf_conj_aux]
       exact h4
     have hce := collComp_of_orderOf_eq_four hclass hD hs he₁ h4'
     refine ⟨_, hCD' s (CollComp.refl D s) hsK, _, hCD' _ hce (hCX _ hce), ?_⟩

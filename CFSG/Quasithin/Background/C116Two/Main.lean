@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.C116Two.Orbit
 public import CFSG.Quasithin.Background.C116Two.FixModLift
 public import CFSG.Quasithin.Background.C116Two.FixModVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -20,10 +22,10 @@ theorem Ctx.thompsonJ_le_normalizer {H T V L : Subgroup G} (h : Ctx H T V L) :
 theorem Ctx.exists_fixed_vector {H T V L : Subgroup G} (h : Ctx H T V L) :
     ∃ w ∈ blockU L, (∀ j ∈ thompsonJ T, j * w = w * j) ∧ ∃ l ∈ L, l * w ≠ w * l := by
   have hJN := h.thompsonJ_le_normalizer
-  have hJ2 : IsPGroup 2 (thompsonJ T) := h.sylow.2.1.to_le (C1GN.thompsonJ_le T)
+  have hJ2 : IsPGroup 2 (thompsonJ T) := h.sylow.2.1.to_le (Setup.Campbell.thompsonJ_le_self' T)
   obtain ⟨u, huU, huZ, hu⟩ := exists_fixMod_ne h.chi hJ2 hJN
   have hUV : blockU L ≤ V := h.blockU_le_V
-  have hUe : IsElemAbelian 2 (blockU L) := B2F.isElemAbelian_mono hUV h.red.2.2.1
+  have hUe : IsElemAbelian 2 (blockU L) := Fan86.Sigma3.elem_mono hUV h.red.2.2.1
   have hUT : blockU L ≤ T := hUV.trans h.V_le_T
   refine ⟨u, huU, ?_, ?_⟩
   ·
@@ -66,13 +68,13 @@ theorem Ctx.baum_le_normalizer {H T V L : Subgroup G} (h : Ctx H T V L) :
       rw [this]
       exact V.mul_mem hv h1
     exact hle hwU
-  have hwΩ := mem_omegaOneCenter_of_centralizes hVe h.V_le_T hwV hJ
+  have hwΩ := AGLEmbeddingD2.Tits.S3AmalgamBound.mem_omegaOneCenter_of_centralizes hVe h.V_le_T hwV hJ
   intro b hb
   by_contra hbN
   have hbH : b ∈ H := h.sylow.1 hb.1
   have hLb : IsBlock2 H (conjByElt b L) := IsBlock2.conjByElt_of_mem h.chi.1 hbH
   have hne : L ≠ conjByElt b L := fun hEq =>
-    hbN (mem_normalizer_of_conj_eq (by unfold conjByElt at hEq; exact hEq.symm))
+    hbN (mem_normalizer_of_map_conj_eq_self (by unfold conjByElt at hEq; exact hEq.symm))
   have hcomm : ⁅L, conjByElt b L⁆ = ⊥ :=
     distinctBlocksCommuteStatement H L (conjByElt b L) h.charTwo h.chi.1 hLb hne
   have hwL : w ∈ L := by
@@ -108,7 +110,7 @@ theorem theoremC116Two : TheoremC116Two := by
     apply hJ
     rw [Subgroup.commutator_le]
     intro l hl j hj
-    have hjH : j ∈ H := hT.1 (C1GN.thompsonJ_le T hj)
+    have hjH : j ∈ H := hT.1 (Setup.Campbell.thompsonJ_le_self' T hj)
     have hjC : j * l⁻¹ * j⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
       have hjN := CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer V
         (hV.2.1 hjH)

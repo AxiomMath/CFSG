@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,21 +16,15 @@ section PermFacts
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-omit [Fintype α] [DecidableEq α] in
-theorem perm_inv_apply_self (σ : Equiv.Perm α) (x : α) : σ⁻¹ (σ x) = x := σ.symm_apply_apply x
-
-omit [Fintype α] [DecidableEq α] in
-theorem perm_apply_inv_self (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ x) = x := σ.apply_symm_apply x
-
 theorem card_support_eq_two_mul {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1) :
-    σ.support.card = 2 * Multiset.card σ.cycleType := by
+    σ.supportFinset.card = 2 * Multiset.card σ.cycleType := by
   have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) h2
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
   omega
 
 theorem card_support_eq_four {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1) (hs : Equiv.Perm.sign σ = 1)
-    (h1 : σ ≠ 1) (h4 : σ.support.card ≤ 4) : σ.support.card = 4 := by
+    (h1 : σ ≠ 1) (h4 : σ.supportFinset.card ≤ 4) : σ.supportFinset.card = 4 := by
   have hc := card_support_eq_two_mul h2
   have hc0 : Multiset.card σ.cycleType ≠ 0 := fun h =>
     h1 (Equiv.Perm.card_cycleType_eq_zero.mp h)
@@ -45,7 +41,7 @@ theorem card_support_eq_four {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1) (hs : Equiv.
   omega
 
 theorem cycleType_eq_of_card_support {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1)
-    (h4 : σ.support.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
+    (h4 : σ.supportFinset.card = 4) : σ.cycleType = Multiset.replicate 2 2 := by
   have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) h2
   have hc := card_support_eq_two_mul h2
   have h2c : Multiset.card σ.cycleType = 2 := by omega
@@ -94,9 +90,9 @@ theorem pow_two_eq_one (h : IsRootFour V) {v : ↥(alternatingGroup (Fin n))} (h
   exact congrArg Subtype.val this
 
 theorem support_subset_movedOf {v : ↥(alternatingGroup (Fin n))} (hv : v ∈ V) :
-    (v : Equiv.Perm (Fin n)).support ⊆ movedOf V := by
+    (v : Equiv.Perm (Fin n)).supportFinset ⊆ movedOf V := by
   intro i hi
-  rw [Equiv.Perm.mem_support] at hi
+  rw [Equiv.Perm.mem_supportFinset_iff] at hi
   rw [mem_movedOf]
   intro hall
   exact hi (hall v hv)
@@ -104,7 +100,7 @@ theorem support_subset_movedOf {v : ↥(alternatingGroup (Fin n))} (hv : v ∈ V
 theorem apply_eq_of_notMem_movedOf {v : ↥(alternatingGroup (Fin n))} (hv : v ∈ V) {i : Fin n}
     (hi : i ∉ movedOf V) : (v : Equiv.Perm (Fin n)) i = i := by
   by_contra hne
-  exact hi (support_subset_movedOf hv (Equiv.Perm.mem_support.mpr hne))
+  exact hi (support_subset_movedOf hv (Equiv.Perm.mem_supportFinset_iff.mpr hne))
 
 end RootFour
 
@@ -112,11 +108,11 @@ end RootFourAux
 
 theorem rootFour_support_card {V₄ : Subgroup ↥(alternatingGroup (Fin n))} (h : IsRootFour V₄)
     {v : ↥(alternatingGroup (Fin n))} (hv : v ∈ V₄) (hv1 : v ≠ 1) :
-    (v : Equiv.Perm (Fin n)) ^ 2 = 1 ∧ (v : Equiv.Perm (Fin n)).support.card = 4 := by
+    (v : Equiv.Perm (Fin n)) ^ 2 = 1 ∧ (v : Equiv.Perm (Fin n)).supportFinset.card = 4 := by
   have h2 := RootFourAux.pow_two_eq_one h hv
   refine ⟨h2, RootFourAux.card_support_eq_four h2 (Equiv.Perm.mem_alternatingGroup.mp v.2)
     (fun h1 => hv1 (Subtype.ext h1)) ?_⟩
-  calc (v : Equiv.Perm (Fin n)).support.card ≤ (RootFourAux.movedOf V₄).card :=
+  calc (v : Equiv.Perm (Fin n)).supportFinset.card ≤ (RootFourAux.movedOf V₄).card :=
         Finset.card_le_card (RootFourAux.support_subset_movedOf hv)
     _ = 4 := RootFourAux.card_movedOf h
 
@@ -143,13 +139,13 @@ theorem eq_of_apply_eq (h : IsRootFour V) {m : Fin n} (hm : m ∈ movedOf V)
   by_contra hne
   have hu : w⁻¹ * v ∈ V := V.mul_mem (V.inv_mem hw) hv
   have hu1 : w⁻¹ * v ≠ 1 := fun h1 => hne (inv_mul_eq_one.mp h1).symm
-  have hsupp : ((w⁻¹ * v : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)).support =
+  have hsupp : ((w⁻¹ * v : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)).supportFinset =
       movedOf V := by
     apply Finset.eq_of_subset_of_card_le (support_subset_movedOf hu)
     rw [card_movedOf h, (rootFour_support_card h hu hu1).2]
-  have hmem : m ∈ ((w⁻¹ * v : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)).support :=
+  have hmem : m ∈ ((w⁻¹ * v : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)).supportFinset :=
     hsupp ▸ hm
-  rw [Equiv.Perm.mem_support] at hmem
+  rw [Equiv.Perm.mem_supportFinset_iff] at hmem
   apply hmem
   show (w : Equiv.Perm (Fin n))⁻¹ ((v : Equiv.Perm (Fin n)) m) = m
   rw [hvw]
@@ -189,7 +185,7 @@ theorem nonempty_mulEquiv {V' : Subgroup ↥(alternatingGroup (Fin n))} (h : IsR
       calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
         _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
         _ = b * a := by rw [inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-    exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow
+    exact nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow
       (by rw [hW.1]; norm_num)
   obtain ⟨e⟩ := key h
   obtain ⟨e'⟩ := key h'
@@ -235,7 +231,7 @@ theorem rootFour_conj (hn : 6 ≤ n) {V₄ V₄' : Subgroup ↥(alternatingGroup
       have hyb : y = σ (f b) := by
         rw [hσ b, hgdef b, hb]
         exact hum.symm
-      rw [hyb, RootFourAux.perm_inv_apply_self]
+      rw [hyb, pinv_apply_self]
       have h1 : ((a : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)) (f b) = f (a * b) := by
         rw [hfdef, hfdef]
         rfl
@@ -247,10 +243,10 @@ theorem rootFour_conj (hn : 6 ≤ n) {V₄ V₄' : Subgroup ↥(alternatingGroup
         apply hy
         have hfw : f ⟨w, hw⟩ = σ⁻¹ y := by rw [hfdef]; exact hwm
         have hyw : y = g ⟨w, hw⟩ := by
-          rw [← hσ, hfw, RootFourAux.perm_apply_inv_self]
+          rw [← hσ, hfw, perm_apply_inv_self]
         rw [hyw, hgdef]
         exact RootFourAux.apply_mem_movedOf hm' (θ _).2
-      rw [RootFourAux.apply_eq_of_notMem_movedOf a.2 hσy, RootFourAux.perm_apply_inv_self,
+      rw [RootFourAux.apply_eq_of_notMem_movedOf a.2 hσy, perm_apply_inv_self,
         RootFourAux.apply_eq_of_notMem_movedOf (θ a).2 hy]
   obtain ⟨x, hx⟩ : ∃ x : ↥(alternatingGroup (Fin n)), (x : Equiv.Perm (Fin n)) = σ :=
     ⟨⟨σ, Equiv.Perm.mem_alternatingGroup.mpr hsgn'⟩, rfl⟩
@@ -279,13 +275,13 @@ theorem rootFour_elem_conj (hn : 6 ≤ n) {V₄ V₄' : Subgroup ↥(alternating
       RootFourAux.cycleType_eq_of_card_support h2' hc']
   obtain ⟨x₀, hx₀⟩ := isConj_iff.mp hconj
   obtain ⟨ρ, hρ, hsgn⟩ := RootFourAux.exists_fix_even hn
-    (S := (v' : Equiv.Perm (Fin n)).support) hc'.le x₀
+    (S := (v' : Equiv.Perm (Fin n)).supportFinset) hc'.le x₀
   refine ⟨⟨ρ * x₀, Equiv.Perm.mem_alternatingGroup.mpr hsgn⟩, Subtype.ext ?_⟩
   have hdisj : Equiv.Perm.Disjoint ρ (v' : Equiv.Perm (Fin n)) := by
     intro i
-    by_cases hi : i ∈ (v' : Equiv.Perm (Fin n)).support
+    by_cases hi : i ∈ (v' : Equiv.Perm (Fin n)).supportFinset
     · exact Or.inl (hρ i hi)
-    · exact Or.inr (Equiv.Perm.notMem_support.mp hi)
+    · exact Or.inr (Equiv.Perm.notMem_supportFinset_iff.mp hi)
   show ρ * x₀ * (v : Equiv.Perm (Fin n)) * (ρ * x₀)⁻¹ = v'
   calc ρ * x₀ * (v : Equiv.Perm (Fin n)) * (ρ * x₀)⁻¹
       = ρ * (x₀ * (v : Equiv.Perm (Fin n)) * x₀⁻¹) * ρ⁻¹ := by group

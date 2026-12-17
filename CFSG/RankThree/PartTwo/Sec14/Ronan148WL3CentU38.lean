@@ -13,6 +13,7 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148WL3CentU38Two
 import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseA
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 
 public section
 
@@ -73,12 +74,6 @@ theorem inner_of_block_lift (hK : PiField false 2 3 K)
   refine ⟨⟨pmk y, s, hs, hsy⟩, ?_⟩
   ext m
   rw [hγ, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem cycThree_pow_three_U38 : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem fieldAct_U38 {β : MulAut (projImage (slPi false 3 (2 ^ 3) K))}
     (hβ : IsFieldAct false 2 3 K β) :
@@ -161,12 +156,12 @@ theorem CentConfig.false_of_U38 (hK : PiField false 2 3 K) (hc : CentConfig fals
         have hg₂H : g₂ ∈ glPi false 3 (2 ^ 3) K :=
           mul_mem hgH (frobGL_mem_glPi hK σ hgH)
         obtain ⟨a', b', c'', hg₂m⟩ : ∃ a' b' c'' : Kˣ, g₂ = diagUnits a' b' c'' * cycThree := by
-          rw [hg₂, map_mul, map_pow, frobGL_cycThree, frobGL_diagUnits]
+          rw [hg₂, map_mul, map_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus]
           obtain ⟨x, y, z, hxyz⟩ := exists_cycThree_pow_conj_diagUnits 2
             (Units.map (σ : K →* K) a) (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c')
           refine ⟨a * x, b * y, c' * z, ?_⟩
           have hc4 : (cycThree : GL (Fin 3) K) ^ 4 = cycThree := by
-            rw [show 4 = 3 + 1 from rfl, pow_add, cycThree_pow_three_U38, one_mul,
+            rw [show 4 = 3 + 1 from rfl, pow_add, Sec13.RonanItem137PGL.cycThree_cube, one_mul,
               pow_one]
           calc diagUnits a b c' * cycThree ^ 2 * (diagUnits (Units.map (σ : K →* K) a)
                 (Units.map (σ : K →* K) b) (Units.map (σ : K →* K) c') * cycThree ^ 2) =

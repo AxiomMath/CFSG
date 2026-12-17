@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Weights
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -291,12 +293,6 @@ theorem miyamotoIHom_one_sq_mem_I2r1 {t : Kˣ} (ht : h.bar t = t) :
 
 variable [CharP K 2]
 
-theorem eq_one_of_sq_eq_one {s : K} (hs : s ^ 2 = 1) : s = 1 := by
-  have e : (s + 1) ^ 2 = 0 := by
-    linear_combination hs + (s + 1) * CharTwo.two_eq_zero (R := K)
-  have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 e
-  linear_combination this - CharTwo.two_eq_zero (R := K)
-
 theorem miyamotoP_inf_centralizer_I2 (hf : 2 ≤ f) :
     miyamotoP h ⊓ centralizer (miyamotoI2 h : Set (GL (Fin 4) K)) = miyamotoRootB h := by
   obtain ⟨t, ht, ht2⟩ := exists_fixed_unit_sq_ne_one h hf
@@ -309,9 +305,9 @@ theorem miyamotoP_inf_centralizer_I2 (hf : 2 ≤ f) :
     rw [miyamotoIHom_conj, miyamotoXGL_inj] at e
     simp only [Units.val_pow_eq_pow_val, Units.val_one, inv_one, mul_one, map_pow, ht,
       map_one] at e
-    have ha : a = 0 := eq_zero_of_mul_eq_self ht2 e.1
-    have hc : c = 0 := eq_zero_of_mul_eq_self ht2 e.2.2.1
-    have hd : d = 0 := eq_zero_of_mul_eq_self ht4 (by linear_combination e.2.2.2)
+    have ha : a = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2 e.1
+    have hc : c = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2 e.2.2.1
+    have hd : d = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht4 (by linear_combination e.2.2.2)
     subst ha hc hd
     exact ⟨b, hb, rfl⟩
   · rintro _ ⟨b, hb, rfl⟩
@@ -335,9 +331,9 @@ theorem miyamotoP_inf_centralizer_I2r1 (hf : 2 ≤ f) :
     rw [miyamotoIHom_conj, miyamotoXGL_inj] at e
     simp only [Units.val_pow_eq_pow_val, Units.val_one, one_mul, map_pow, ht, map_one,
       mul_one] at e
-    have ha : a = 0 := eq_zero_of_mul_eq_self ht2' e.1
-    have hb0 : b = 0 := eq_zero_of_mul_eq_self ht4 (by linear_combination e.2.1)
-    have hc : c = 0 := eq_zero_of_mul_eq_self ht2 e.2.2.1
+    have ha : a = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2' e.1
+    have hb0 : b = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht4 (by linear_combination e.2.1)
+    have hc : c = 0 := Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ht2 e.2.2.1
     subst ha hb0 hc
     exact (miyamotoXGL_mem_Z h).2 ⟨rfl, rfl, rfl, (add_bar_eq_zero_iff h).1 (by simpa using hd)⟩
   · rintro _ ⟨d, hd, rfl⟩
@@ -456,16 +452,6 @@ end Factorizations
 
 section Transitivity
 
-theorem exists_unit_norm_eq {s : K} (hs : h.bar s = s) (hs0 : s ≠ 0) :
-    ∃ β : Kˣ, (β : K) * h.bar β = s := by
-  obtain ⟨β, hβ⟩ := h.normHom_surjective ⟨s, hs⟩
-  have hβ' : β * h.bar β = s := congrArg Subtype.val hβ
-  have hβ0 : β ≠ 0 := by
-    rintro rfl
-    rw [zero_mul] at hβ'
-    exact hs0 hβ'.symm
-  exact ⟨Units.mk0 β hβ0, hβ'⟩
-
 theorem exists_conj_rootA {a a' : K} (ha : a ≠ 0) (ha' : a' ≠ 0) :
     ∃ g ∈ miyamotoI h, g⁻¹ * miyamotoXGL h a 0 0 0 * g = miyamotoXGL h a' 0 0 0 := by
   obtain ⟨p, hp, -, hA⟩ := exists_miyamotoIParam_eq_one_weightB_eq_one h (Units.mk0 (a' / a)
@@ -493,7 +479,7 @@ theorem exists_conj_rootC {c c' : K} (hc : c ≠ 0) (hc' : c' ≠ 0) :
 theorem exists_conj_rootB {b b' : K} (hb : h.bar b = b) (hb' : h.bar b' = b') (hb0 : b ≠ 0)
     (hb0' : b' ≠ 0) :
     ∃ g ∈ miyamotoI h, g⁻¹ * miyamotoXGL h 0 b 0 0 * g = miyamotoXGL h 0 b' 0 0 := by
-  obtain ⟨β, hβ⟩ := exists_unit_norm_eq h (s := b' / b) (by rw [map_div₀, hb, hb'])
+  obtain ⟨β, hβ⟩ := exists_unit_norm_eq h (r := b' / b) (by rw [map_div₀, hb, hb'])
     (div_ne_zero hb0' hb0)
   refine ⟨miyamotoIHom h (β⁻¹, β), (miyamotoIHom_mem_miyamotoI_iff h _).2
     ((miyamotoIParam_eq_one_iff h _).2 (by simp)), ?_⟩
@@ -503,7 +489,7 @@ theorem exists_conj_rootB {b b' : K} (hb : h.bar b = b) (hb' : h.bar b' = b') (h
 theorem exists_conj_Z {d d' : K} (hd : h.bar d = d) (hd' : h.bar d' = d') (hd0 : d ≠ 0)
     (hd0' : d' ≠ 0) :
     ∃ g ∈ miyamotoI h, g⁻¹ * miyamotoXGL h 0 0 0 d * g = miyamotoXGL h 0 0 0 d' := by
-  obtain ⟨α, hα⟩ := exists_unit_norm_eq h (s := d' / d) (by rw [map_div₀, hd, hd'])
+  obtain ⟨α, hα⟩ := exists_unit_norm_eq h (r := d' / d) (by rw [map_div₀, hd, hd'])
     (div_ne_zero hd0' hd0)
   refine ⟨miyamotoIHom h (α, α⁻¹), (miyamotoIHom_mem_miyamotoI_iff h _).2
     ((miyamotoIParam_eq_one_iff h _).2 (by simp)), ?_⟩

@@ -11,17 +11,9 @@ open Matrix CFSG.Open
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
-private theorem formJ_mul_formJ_generic {n : ℕ} {K : Type} [Field K] :
-    formJ n K * formJ n K = -1 := by
-  rw [formJ, fromBlocks_multiply]
-  simp only [Matrix.mul_zero, zero_add, add_zero, Matrix.mul_neg, Matrix.mul_one]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [fromBlocks, Matrix.one_apply, Matrix.neg_apply]
-
 private theorem isUnit_det_formJ_generic {n : ℕ} {K : Type} [Field K] :
     IsUnit (formJ n K).det := by
-  have h := congrArg Matrix.det (formJ_mul_formJ_generic (n := n) (K := K))
+  have h := congrArg Matrix.det (HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self (r := n) (k := K))
   rw [det_mul, det_neg, det_one, Fintype.card_sum, Fintype.card_fin,
     Even.neg_one_pow (Even.add_self n), one_mul] at h
   exact isUnit_iff_ne_zero.mpr (left_ne_zero_of_mul_eq_one h)

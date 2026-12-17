@@ -100,7 +100,7 @@ theorem wreathedSetting_N_le_normalizer_L₀ (n : ℕ) (S : Sylow 2 G) (e : S �
     exact CFSG.ComponentClassification.Layer.normal _
   have : ((CFSG.layer (centralizerOddCoreQuotient n S e)).comap
       (centralizerOddCoreMap n S e)).Normal := Subgroup.Normal.comap inferInstance _
-  exact le_normalizer_map_subtype (involutionCentralizer n S e) _
+  exact le_normalizer_map_subtype' (involutionCentralizer n S e) _
 
 omit [Finite G] in
 theorem wreathedSetting_L₀_surjection_of_layer_equiv (n : ℕ) (S : Sylow 2 G)

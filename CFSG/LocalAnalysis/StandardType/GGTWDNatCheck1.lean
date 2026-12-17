@@ -11,17 +11,6 @@ open Certificates.TwoDepSmallN Certificates.DepASmall Certificates.TwoDepSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nD3_X_length (N : ℕ) : (ggDepANX N).length = N := by
-  simp [ggDepANX]
-
-private lemma l05nD3_toZ_X {p N : ℕ} :
-    ggDepANToZ p N (ggDepANX N) = ggDepAx p N := by
-  funext j
-  have hj : j.val < (ggDepANX N).length := by simp [ggDepANX, j.isLt]
-  rw [ggDepANToZ, List.getD_eq_getElem (l := ggDepANX N) (d := 0) (n := j.val) hj]
-  simp only [ggDepANX, ggDepAx, List.getElem_map, List.getElem_range]
-  split <;> simp
-
 private lemma l05nD3_cases1_extract {p N : ℕ} (posn c0 mi ni : ℕ) (wits : List GGDepANWit)
     (h : ggTWDCases1 p N posn c0 mi ni wits = true)
     {lh la : List ℕ}
@@ -104,8 +93,8 @@ theorem ggTWDCases1_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤
   have hz : ggDepANDot p la (ggDepANX N) ≠ 0 := by
     intro h0
     apply hx
-    have h := ggDepANDot_cast (p := p) (N := N) la (ggDepANX N) hla_len (l05nD3_X_length N)
-    rw [h0, Nat.cast_zero, hla_eq, l05nD3_toZ_X] at h
+    have h := ggDepANDot_cast (p := p) (N := N) la (ggDepANX N) hla_len (l05nDB_X_length N)
+    rw [h0, Nat.cast_zero, hla_eq, l05nDB_toZ_X] at h
     exact h.symm
   obtain ⟨w, hwmem, hwtest⟩ :=
     l05nD3_cases1_extract (p := p) (N := N) (ggTWPosNat pos) c0.val mi ni wits hc

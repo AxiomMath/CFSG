@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmE27Bound
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmE27Nor
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -19,10 +21,10 @@ theorem card_N0 :
     Nat.card (Subgroup.normalizer (E0 : Set GL6) ⊓ O6 : Subgroup GL6) = 1296 := by
   have hP : P81 ≤ (Subgroup.normalizer (E0 : Set GL6) ⊓ O6 : Subgroup GL6) := fun g hg =>
     Subgroup.mem_inf.2
-      ⟨L41.mem_nor_of_forall (V := E0) fun y hy => P81_conj_mem hg hy, P81_le_O6 hg⟩
+      ⟨StandardType.GGFF.mem_nor_of_conj_mem (B := E0) fun y hy => P81_conj_mem hg hy, P81_le_O6 hg⟩
   have hT : T16 ≤ (Subgroup.normalizer (E0 : Set GL6) ⊓ O6 : Subgroup GL6) := fun g hg =>
     Subgroup.mem_inf.2
-      ⟨L41.mem_nor_of_forall (V := E0) fun y hy => T16_conj_mem hg hy, T16_le_O6 hg⟩
+      ⟨StandardType.GGFF.mem_nor_of_conj_mem (B := E0) fun y hy => T16_conj_mem hg hy, T16_le_O6 hg⟩
   have h81 := Subgroup.card_dvd_of_le hP
   have h16 := Subgroup.card_dvd_of_le hT
   rw [card_P81] at h81
@@ -35,12 +37,6 @@ theorem card_N0 :
     Nat.card_pos
   have := Nat.le_of_dvd hpos hdvd
   omega
-
-theorem factorization_51840 : (51840 : ℕ).factorization 3 = 4 := by
-  have h : (51840 : ℕ) = 3 ^ 4 * 640 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_E0 {E : Subgroup GL6} (hE : E ≤ O6) (h3 : IsElemAb 3 3 E) :
     ∃ g ∈ O6, E.map (MulAut.conj g).toMonoidHom = E0 := by

@@ -4,6 +4,9 @@ public import CFSG.GH74.Filter.Small.Eigenbasis
 public import CFSG.Walter.Cited.HuppertBasic
 public import CFSG.Assembly.OrderReductions.ElementaryRepresentation
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -49,30 +52,10 @@ private theorem card_sign_zmod3 : Nat.card {x : ZMod 3 // x = 1 ∨ x = -1} = 2 
   rw [Nat.card_eq_fintype_card]
   decide
 
-private theorem two_ne_zero_zmod3 : (2 : ZMod 3) ≠ 0 := by decide
-
-private theorem val_neg_one_zmod3 : ((-1 : ZMod 3)).val = 2 := by decide
-
-private theorem val_one_zmod3 : (1 : ZMod 3).val = 1 := by decide
-
-private theorem val_one_zmod2 : (1 : ZMod 2).val = 1 := by decide
-
-private theorem neg_one_ne_one_zmod3 : (-1 : ZMod 3) ≠ 1 := by decide
-
 private theorem sign_inj_zmod3 : ∀ (a b : ZMod 3), (a = 1 ∨ a = -1) →
     (b = 1 ∨ b = -1) →
     (if a = 1 then (0 : ZMod 2) else 1) = (if b = 1 then 0 else 1) → a = b := by
   decide
-
-theorem pow_add_zmod3 {M : Type*} [Group M] (x : M) (hx : x ^ 3 = 1)
-    (a b : ZMod 3) : x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have hord : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx
-  have hmod : a.val + b.val ≡ (a + b).val [MOD 3] := by
-    rw [ZMod.val_add]
-    exact (Nat.mod_modEq (a.val + b.val) 3).symm
-  have hmod' : a.val + b.val ≡ (a + b).val [MOD orderOf x] :=
-    Nat.ModEq.of_dvd hord hmod
-  rw [← pow_add, pow_eq_pow_iff_modEq.mpr hmod']
 
 theorem eprod_add {M : Type*} [Group M] (e : Fin 3 → M)
     (hcomm : ∀ i j, e i * e j = e j * e i) (hcube : ∀ i, e i ^ 3 = 1)
@@ -128,7 +111,7 @@ theorem eprod_mulEquiv {M : Type*} [Group M] {Y : Subgroup M} (e : Fin 3 → M)
     change eprod e (Pi.single i 1) = e i
     have hsingle : ∀ i : Fin 3, eprod e (Pi.single i 1) = e i := by
       intro i
-      fin_cases i <;> simp [eprod, Pi.single, val_one_zmod3]
+      fin_cases i <;> simp [eprod, Pi.single, val_one3]
     exact hsingle i
 
 theorem isElementaryAbelian_of_faithful {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
@@ -210,7 +193,7 @@ theorem isElementaryAbelian_of_faithful {M : Type*} [Group M] [Finite M] {Y L : 
     rw [← map_mul, show s * s = 1 from Subtype.ext (by simpa using hL2 s s.2), map_one]
   obtain ⟨b, μ, hb⟩ :=
     CFSG.GH74.Filter.exists_basis_common_eigenvectors_of_sq_eq_one
-      (K := ZMod 3) (V := V) two_ne_zero_zmod3 f hfcomm hfsq
+      (K := ZMod 3) (V := V) two_ne_zero_z3 f hfcomm hfsq
   have hμsign : ∀ (s : L) (i : Fin (Module.finrank (ZMod 3) V)),
       μ s i = 1 ∨ μ s i = -1 := by
     intro s i
@@ -344,7 +327,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
     rw [← map_mul, show s * s = 1 from Subtype.ext (by simpa using hL2 s s.2), map_one]
   obtain ⟨b, μ, hb⟩ :=
     CFSG.GH74.Filter.exists_basis_common_eigenvectors_of_sq_eq_one
-      (K := ZMod 3) (V := Additive Y) two_ne_zero_zmod3 f hfcomm hfsq
+      (K := ZMod 3) (V := Additive Y) two_ne_zero_z3 f hfcomm hfsq
   let b₀ : Module.Basis (Fin 3) (ZMod 3) (Additive Y) := b.reindex (finCongr hfindimY)
   let μ₀ : L → Fin 3 → ZMod 3 := fun s i => μ s ((finCongr hfindimY).symm i)
   have hb₀ : ∀ s i, f s (b₀ i) = μ₀ s i • b₀ i := by
@@ -513,7 +496,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
       have := hlμ i j
       rw [ite_eq_right (Ne.symm hij)] at this
       exact this
-    rw [hμ, val_one_zmod3] at h
+    rw [hμ, val_one3] at h
     simpa using h
   have hmu_mul : ∀ (s t : L) (i : Fin 3), μ₀ (s * t) i = μ₀ s i * μ₀ t i := by
     intro s t i
@@ -565,7 +548,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
         show μ₀ (l 2) (0 : Fin 3) = 1 from by simpa using hlμ 2 0]
       rcases hz2 (c 0) with h0 | h1
       · simp [h0]
-      · simp [h1, val_one_zmod2]
+      · simp [h1, val_one2]
     · change μ₀ (l 0) (1 : Fin 3) ^ (c 0).val * μ₀ (l 1) (1 : Fin 3) ^ (c 1).val *
           μ₀ (l 2) (1 : Fin 3) ^ (c 2).val =
         if c (1 : Fin 3) = 0 then 1 else -1
@@ -574,7 +557,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
         show μ₀ (l 2) (1 : Fin 3) = 1 from by simpa using hlμ 2 1]
       rcases hz2 (c 1) with h0 | h1
       · simp [h0]
-      · simp [h1, val_one_zmod2]
+      · simp [h1, val_one2]
     · change μ₀ (l 0) (2 : Fin 3) ^ (c 0).val * μ₀ (l 1) (2 : Fin 3) ^ (c 1).val *
           μ₀ (l 2) (2 : Fin 3) ^ (c 2).val =
         if c (2 : Fin 3) = 0 then 1 else -1
@@ -583,7 +566,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
         show μ₀ (l 2) (2 : Fin 3) = -1 from by simpa using hlμ 2 2]
       rcases hz2 (c 2) with h0 | h1
       · simp [h0]
-      · simp [h1, val_one_zmod2]
+      · simp [h1, val_one2]
   have hsd_w : ∀ c : Fin 3 → ZMod 2, sd (w c) = c := by
     intro c
     funext i
@@ -594,7 +577,7 @@ theorem exists_diagonal {M : Type*} [Group M] [Finite M] {Y L : Subgroup M}
     · have hμ : μ₀ (w c) i = -1 := by rw [h, h1]; simp
       have hneg : ¬ μ₀ (w c) i = 1 := by
         rw [hμ]
-        exact neg_one_ne_one_zmod3
+        exact neg_one_ne_one_zmod_three
       simp [sd, h1, hneg]
   let eM : Fin 3 → M := fun i => (e i : M)
   let lM : Fin 3 → M := fun i => (l i : M)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Facts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,7 +80,7 @@ theorem classFacts_of_equiv {L : Type} [Group L] (f : L ⧸ center L ≃* hsP) :
   set z : ↥hsP := f zbar with hzdef
   have hz' : orderOf z = 2 := by rw [hzdef, MulEquiv.orderOf_eq]; exact hz
   have hφ'2 : MulAut.congr f φ * MulAut.congr f φ = MulAut.conj z := by
-    rw [← map_mul, hφ2, congr_conj]
+    rw [← map_mul, hφ2, congr_conj_eq]
   have hφ' : ∀ c ∈ centralizer ({z} : Set ↥hsP), Odd (orderOf c) → MulAut.congr f φ c = c := by
     intro c hc hodd
     have hc' : f.symm c ∈ centralizer ({zbar} : Set (L ⧸ center L)) := by

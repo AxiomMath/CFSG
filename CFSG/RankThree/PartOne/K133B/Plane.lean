@@ -65,10 +65,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
   CFSG.RankThree.PartOne.Q1327T
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
-theorem isElementaryAbelian_of_le_of {G : Type} [Group G] {p : ℕ} {A K : Subgroup G}
-    (hA : IsElementaryAbelian p ↥A) (hKA : K ≤ A) : IsElementaryAbelian p ↥K :=
-  CFSG.IsElementaryAbelian.of_le hA hKA
-
 variable {G : Type} [Group G]
 
 theorem kZero_eq_of_beta {p : ℕ} (hp5 : 5 ≤ p) {E : Subgroup G} {t : MulAut E} {K : Subgroup G}
@@ -136,7 +132,7 @@ theorem planeData_of_geometry (hSLB : N143.SectionListBound) (h : Sec12Hyp G p A
   have heE : e ∈ E := hveE ▸ v.2
   set P : Subgroup G := Pe.map E.subtype with hP
   have hPE : P ≤ E := Subgroup.map_subtype_le _
-  have hPel : IsElementaryAbelian p ↥P := isElementaryAbelian_of_le_of h.E_elem hPE
+  have hPel : IsElementaryAbelian p ↥P := AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hPE
   have hPcard : Nat.card P = p ^ 2 := by
     rw [hP, Subgroup.card_map_of_injective E.subtype_injective, hcardP]
   have hEeq : E = Subgroup.zpowers e ⊔ P := by
@@ -213,7 +209,7 @@ theorem planeData_of_geometry (hSLB : N143.SectionListBound) (h : Sec12Hyp G p A
   have := hsimp
   have hItop : I ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
       (eq_top_iff.2 (htop ▸ hIC))
   have hQ : CFSG.IsQuasisimple (↥I ⧸ aschbacherSolvableCore p ↥I) :=
     isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hI

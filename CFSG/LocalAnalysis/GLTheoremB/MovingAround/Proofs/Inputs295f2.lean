@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295e2
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterIn
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6InnerCompStd
 public import CFSG.RankThree.PartOne.KE.E7FourStabFive
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem kys_eq_one_of_mem_model_of_commute (hK : Nat.card K = 4) (σ : K ≃+* K
     u = 1 := by
   have hK2 : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
   have hσ2 : ∀ c, σ.toRingHom c = c ^ (2 ^ 1) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]; norm_num
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]; norm_num
   have hcL : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hFr : ∀ c : AlgebraicClosure K, iterateFrobenius (AlgebraicClosure K) 2 1 c = c ^ (2 ^ 1) :=
@@ -317,7 +318,7 @@ theorem kys_ncard_kernelRoots_of_outer (hK : Nat.card K = 4) (σ : K ≃+* K)
     rw [← hax] at hW
     have hcoc := kys_cocycle_mem_toralRootGroup hmM hyG ha3 hmy hW
     obtain ⟨m', hm'M, hm'⟩ :=
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.exists_model_conj_dV hyG
+      SmallQ3.exists_twE6TwoModel_conj_dV hyG
         hmy hcoc hax
     have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
     have : Finite ↥(⁅twE6TwoModel L, twE6TwoModel L⁆ : Subgroup (ModGL Tag.E6 L)) :=
@@ -374,7 +375,7 @@ theorem input29_5'LieRest4_holds : Inputs295e.Input29_5'LieRest4 := by
     have himg := isPSolvable_map D.ι hs
     rw [D.map_fixedPoints] at himg
     have : Finite ↥(D.S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 D.a}) :=
-      kys_finite_of_le_Gamma D.S inf_le_left
+      StandardType.TableCRes.tc_finite_of_le_gamma D.S inf_le_left
     rcases htype with h18 | h24
     · have hdim : twE6MatFixDim K σ h = 24 := by rw [hdimA, h18]
       obtain ⟨i⟩ := D.nonempty_kernelComponent_a2out hdim

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418FUFix
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSL
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSU
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FUOT
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,7 +80,7 @@ theorem dichotomy_uThreeSixOdd {G : Type} [Group G] [Finite G] {L : Subgroup G}
   set E : L ⧸ aschbacherSolvableCore 3 L ≃* unitaryPSU hU 3 :=
     e₁.trans (Sec4.projSUEquivUnitaryPSU 2 (3 * m) hU) with hE
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
+    center_eq_bot_congr E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
   have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = ordTwistedA 2 (2 ^ (3 * m)) :=
     (Nat.card_congr e₁.toEquiv).trans (KFacts.card_projSU_three_two h3m)
   have hodd := KFacts.not_oddCharStdModel_of_mulEquiv_projSU (by omega : 2 ≤ 3 * m) e₁
@@ -88,7 +90,7 @@ theorem dichotomy_uThreeSixOdd {G : Type} [Group G] [Finite G] {L : Subgroup G}
   refine ⟨(KFacts.psuConj hU).range.comap (MulAut.congr E).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     change MulAut.congr E (MulAut.conj y) ∈ (KFacts.psuConj hU).range
-    rw [KFacts.congr_mulAutConj]
+    rw [congr_mulAutConj]
     exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨E y, rfl⟩
   · intro F' hF' hFN
     have hle : F'.map (MulAut.congr E).toMonoidHom ≤ (KFacts.psuConj hU).range := by
@@ -130,7 +132,7 @@ theorem kF418OuterOn_uThreeSixOdd : KF418OuterOn (fun X _ => IsUThreeSixOdd X) :
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa hbk
   obtain ⟨k, hk, ⟨m, rfl⟩, ho, ⟨e₁⟩⟩ := hl
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hβ : Sec4.InducesOuterTheta b L := by
     rcases hbk with h | h
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .field) L h (by decide)
@@ -142,7 +144,7 @@ theorem kF418OuterOn_uThreeSixOdd : KF418OuterOn (fun X _ => IsUThreeSixOdd X) :
   have hq2 : 2 < 2 ^ (3 * m) :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega : 2 ≤ 3 * m))
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd
+    center_eq_bot_congr
       (e₁.trans (Sec4.projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
       (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
   have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = ordTwistedA 2 (2 ^ (3 * m)) :=
@@ -173,7 +175,7 @@ theorem kF418OuterOn_uThreeSixOdd : KF418OuterOn (fun X _ => IsUThreeSixOdd X) :
     have h1 : MulAut.congr e'' c.beta =
         MulAut.congr (KFacts.psuConj hK' H)⁻¹ (KFacts.inducedAutHom L e_L ⟨b, hbN'⟩) :=
       KFacts.congr_trans e_L _ _
-    rw [h1, hβH, congr_eq_mul_mul_inv]
+    rw [h1, hβH, mulAut_congr_eq]
     group
   obtain ⟨f₀, hf, hf₀, hcardσ⟩ := KFacts.exists_card_fixedField_of_orderOf_eq_three hK' hσ
   have hf₀m : f₀ = m := by omega
@@ -240,7 +242,7 @@ theorem kF418OuterOn_uThreeSixOdd : KF418OuterOn (fun X _ => IsUThreeSixOdd X) :
   have hcardK : Nat.card (K ⧸ aschbacherSolvableCore 3 K) = ordTwistedA 2 (2 ^ m) :=
     (Nat.card_congr eKP.toEquiv).trans (KFacts.card_projSU_three_two hm1)
   have hZK : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd eKU.symm (KFacts.center_unitaryPSU_three_eq_bot h₀ hq₀)
+    center_eq_bot_congr eKU.symm (KFacts.center_unitaryPSU_three_eq_bot h₀ hq₀)
   have hoddK := KFacts.not_oddCharStdModel_of_mulEquiv_projSU (by omega : 2 ≤ m) eKP
   obtain ⟨K'', _, hK'', hq'', eK, haK', hkindK⟩ :
       ∃ (K'' : Type) (_ : Field K'') (hK'' : UnitaryFieldData 2 m K'') (_ : 2 < 2 ^ m)
@@ -291,12 +293,12 @@ theorem kF418OuterOn_uThreeSixOdd : KF418OuterOn (fun X _ => IsUThreeSixOdd X) :
   obtain ⟨i, -, x, hx⟩ := hOTC c.beta c.alpha hcomm c.beta_pow_three c.alpha_pow_three hβ.2
   have hτu : (c.beta ^ i * c.alpha) u = u := by
     rw [MulAut.mul_apply, hαu]
-    exact pow_apply_eq_of_apply_eq hβu i
+    exact Quasithin.F112Crit.autPow_apply_eq hβu i
   have hτ3 : (c.beta ^ i * c.alpha) ^ 3 = 1 := by
     rw [(hcomm.pow_left i).mul_pow, c.alpha_pow_three, mul_one, ← pow_mul, mul_comm, pow_mul,
       c.beta_pow_three, one_pow]
   have hconj : MulAut.congr e'' (c.beta ^ i * c.alpha) = MulAut.conj (e'' x) := by
-    rw [← hx, KFacts.congr_mulAutConj]
+    rw [← hx, congr_mulAutConj]
   have hyy3 : (MulAut.conj (e'' x) : MulAut (unitaryPSU hK' 3)) ^ 3 = 1 := by
     rw [← hconj, ← map_pow, hτ3, map_one]
   have hyyu : e'' x * e'' u * (e'' x)⁻¹ = e'' u := by

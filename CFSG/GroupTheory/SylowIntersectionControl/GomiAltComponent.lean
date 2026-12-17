@@ -137,7 +137,7 @@ private theorem mem_normalizer_map_comap_psiAlt (hn : 7 ≤ n) (e : A ≃* alter
     refine (mem_map_comap_psiAlt_iff e).mpr ⟨(v.2 x).mp hxA, ?_⟩
     rw [altNormalizerHom_conj hn e v hxA]
     exact mul_mem (mul_mem hv hxY) (inv_mem hv)
-  refine B6.mem_normalizer_of_forall_mem (key u hu) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key u hu) fun x hx => ?_
   simpa using key u⁻¹ (by rw [map_inv]; exact inv_mem hu) x hx
 
 private theorem inf_normalizer_map_comap_psiAlt_le (e : A ≃* alternatingGroup (Fin n))

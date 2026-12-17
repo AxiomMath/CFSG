@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddSmallO
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddSmallOrthogonalFour
 import CFSG.ClassicalGroups.Orthogonal.ThreeDimensionalPlaneSylow
 import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,16 +16,10 @@ open Subgroup Module QuadraticMap
 
 variable {K W : Type} [Field K] [Finite K] [AddCommGroup W] [Module K W] [FiniteDimensional K W]
 
-private lemma two_ne_zero_of_odd_card (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  let fintypeK : Fintype K := Fintype.ofFinite K
-  have h2 : Nat.card K % 2 = 1 := Nat.odd_iff.mp hodd
-  rw [@Nat.card_eq_fintype_card K fintypeK] at h2
-  exact @CFSG.RankThree.Classical.two_ne_zero_of_card_odd K _ fintypeK h2
-
 private lemma finrank_ker_polarBilin (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
     {u : W} (hu : Q u ≠ 0) :
     finrank K (LinearMap.ker (polarBilin Q u)) + 1 = finrank K W := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hne : polarBilin Q u ≠ 0 := by
     intro h
     have hself : polarBilin Q u u = 0 := by rw [h]; rfl
@@ -36,7 +32,7 @@ omit [FiniteDimensional K W] in
 private lemma nondegenerate_comp_ker_polarBilin (hodd : Odd (Nat.card K))
     {Q : QuadraticForm K W} (hQ : (polarBilin Q).Nondegenerate) {u : W} (hu : Q u ≠ 0) :
     (polarBilin (Q.comp (LinearMap.ker (polarBilin Q u)).subtype)).Nondegenerate := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hfu : polarBilin Q u u ≠ 0 := by
     rw [polarBilin_apply_apply, polar_self]
     have : (2 : K) * Q u ≠ 0 := mul_ne_zero h2 hu
@@ -200,7 +196,7 @@ theorem eq_one_of_mem_normalizer_sylow_of_finrank_eq_three (hodd : Odd (Nat.card
             rw [two_smul]
             nth_rewrite 2 [← hw']
             exact add_neg_cancel w
-          exact hw (smul_eq_zero.mp h2w |>.resolve_left (two_ne_zero_of_odd_card hodd)))
+          exact hw (smul_eq_zero.mp h2w |>.resolve_left (two_ne_zero_of_odd_card' hodd)))
         rw [pow_two]
         exact QuadraticMap.negOrthogonal_mul_self Q
       exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
@@ -227,10 +223,10 @@ theorem eq_one_of_mem_normalizer_sylow_of_finrank_eq_three (hodd : Odd (Nat.card
     intro h; rw [h, map_zero] at hv; exact one_ne_zero hv.symm
   have hbuu : polarBilin Q u u ≠ 0 := by
     rw [polarBilin_apply_apply, polar_self, hu]
-    simpa using two_ne_zero_of_odd_card hodd
+    simpa using two_ne_zero_of_odd_card' hodd
   have hbvv : polarBilin Q v v ≠ 0 := by
     rw [polarBilin_apply_apply, polar_self, hv]
-    simpa using two_ne_zero_of_odd_card hodd
+    simpa using two_ne_zero_of_odd_card' hodd
   have hline_u : (LinearMap.BilinForm.restrict (polarBilin Q) (K ∙ u)).Nondegenerate :=
     nondegenerate_restrict_span_singleton hbuu
   have hline_v : (LinearMap.BilinForm.restrict (polarBilin Q) (K ∙ v)).Nondegenerate :=
@@ -279,7 +275,7 @@ theorem eq_one_of_mem_normalizer_sylow_of_finrank_eq_three (hodd : Odd (Nat.card
         rcases mul_eq_zero.mp h' with hc' | h2v
         · exact hc'
         · rcases mul_eq_zero.mp h2v with h2' | hv'
-          · exact absurd h2' (two_ne_zero_of_odd_card hodd)
+          · exact absurd h2' (two_ne_zero_of_odd_card' hodd)
           · exact absurd hv' (by rw [hv]; exact one_ne_zero)
       rw [← hc, hc0, zero_smul]
     have h := Submodule.finrank_sup_add_finrank_inf_eq (K ∙ u) (K ∙ v)

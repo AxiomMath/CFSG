@@ -9,24 +9,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
 
 open Subgroup
 
-theorem nonempty_perm_three_mulEquiv_dihedralGroup_three :
-    Nonempty (Equiv.Perm (Fin 3) ≃* DihedralGroup 3) := by
-  have hρ : orderOf (finRotate 3) = 3 := orderOf_eq_prime (by decide) (by decide)
-  have hσ : orderOf (Equiv.swap (0 : Fin 3) 1) = 2 := orderOf_eq_prime (by decide) (by decide)
-  have hgen : (⊤ : Subgroup (Equiv.Perm (Fin 3))) =
-      Subgroup.zpowers (finRotate 3) ⊔ Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
-      ← Subgroup.closure_union, Set.singleton_union]
-    have h := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 1))
-      (support_finRotate (n := 1)) 0
-    exact h.symm
-  have h := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem (finRotate 3)
-    (Equiv.swap (0 : Fin 3) 1) hgen (by decide) (by decide) (fun hmem => by
-      have hdvd := orderOf_dvd_of_mem_zpowers hmem
-      rw [hρ, hσ] at hdvd
-      norm_num at hdvd)
-  rwa [hρ] at h
-
 variable {G : Type*} [Group G]
 
 theorem not_mem_zpowers_of_inverting {a b : G} (ha : orderOf a = 3) (hab : b * a * b⁻¹ = a⁻¹) :
@@ -75,7 +57,7 @@ theorem nonempty_closure_mulEquiv_perm_three [Finite G] {a b : G} (ha : orderOf 
     (hb : b * b = 1) (hab : b * a * b⁻¹ = a⁻¹) :
     Nonempty (↥(Subgroup.closure ({a, b} : Set G)) ≃* Equiv.Perm (Fin 3)) := by
   obtain ⟨e₁⟩ := nonempty_closure_mulEquiv_dihedralGroup_three ha hb hab
-  obtain ⟨e₂⟩ := nonempty_perm_three_mulEquiv_dihedralGroup_three
+  obtain ⟨e₂⟩ := Quasithin.E2.nonempty_perm_three_mulEquiv_dihedral
   exact ⟨e₁.trans e₂.symm⟩
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

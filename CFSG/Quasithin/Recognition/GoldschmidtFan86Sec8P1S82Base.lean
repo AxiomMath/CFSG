@@ -4,12 +4,12 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Refl
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1Z2Aff
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8Stmt1
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8Hyp
-public import CFSG.Foundations
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Dist
+public import CFSG.Foundations.Catalog
 
 public section
 

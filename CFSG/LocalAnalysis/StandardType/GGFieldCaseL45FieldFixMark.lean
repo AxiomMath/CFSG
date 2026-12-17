@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGForms
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.LieType.Steinberg.Adjoint.Perfect
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -18,11 +19,6 @@ theorem gff_isQuasisimple_adjoint {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) (k : 
   · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 k
   · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 k
 
-private theorem gff_nonabelian_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
 theorem gff_marking_adjoint {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) {k : Type} [Field k] [Finite k]
     {m : ℕ} (hm : 1 ≤ m) (hk : Nat.card k = 2 ^ m) :
     LargeEvenMarking ↥(adjointGroup τ k) fun lab _ _ _ _ _ => GGL45TorsionTag lab := by
@@ -32,7 +28,7 @@ theorem gff_marking_adjoint {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) {k : Type} 
     have := hq.2.1
     exact eR.isSimpleGroup
   have hnab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH τ.cartan k false),
-      a * b ≠ b * a := gff_nonabelian_of_mulEquiv eR.symm hq.2.2
+      a * b ≠ b * a := exists_noncomm_of_mulEquiv' eR.symm hq.2.2
   have hcomm : commutator ↥(adjointGroup τ k) = ⊤ := hq.1.commutator_eq_top
   rcases hτ with rfl | rfl
   · have hraw : LargeEvenRecipeChevalley LargeEvenCartanF4 (2 ^ m) false

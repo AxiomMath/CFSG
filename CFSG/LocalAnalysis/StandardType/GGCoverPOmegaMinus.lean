@@ -9,6 +9,7 @@ import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalSymplecticField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -435,7 +436,7 @@ theorem ggCoverPTableB_omegaMinus {K : Type} [Field K] [Finite K] {r n p : ℕ}
   change GGCoverPTableB p (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus m b c)))
     (LargeEvenInnSet (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus m b c))))
   have hn1 : 1 ≤ n := CFSG.SeitzReduction.one_le_of_nontrivial_of_natCard_eq_two_pow hK
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one' hn1 hpn
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn1 hpn
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K 2 := charP_two_of_card hK
   have : NeZero p := ⟨hp.ne_zero⟩

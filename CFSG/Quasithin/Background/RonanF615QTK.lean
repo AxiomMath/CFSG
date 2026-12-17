@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 public import CFSG.RankThree.PartTwo.Sec4.Item413Eigen
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,67 +25,19 @@ theorem exists_isSection_mulEquiv {X D : Type*} [Group X] [Group D] (φ : X →*
   have : ((N.map H.subtype).subgroupOf H).Normal := by rw [h]; exact hN
   exact ⟨H, N.map H.subtype, inferInstance, ⟨e.trans (QuotientGroup.quotientMulEquivOfEq h.symm)⟩⟩
 
-theorem isQuasisimple_of_isSimpleGroup {R : Type*} [Group R] [IsSimpleGroup R]
-    (hnab : ∃ a b : R, a * b ≠ b * a) : CFSG.Open.IsQuasisimple R := by
-  obtain ⟨a, b, hab⟩ := hnab
-  have hcomm : commutator R = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator R) with h | h
-    · exfalso
-      apply hab
-      have hc : (⊤ : Subgroup R) ≤ Subgroup.centralizer ((⊤ : Subgroup R) : Set R) :=
-        Subgroup.commutator_eq_bot_iff_le_centralizer.mp (by rw [← commutator_def]; exact h)
-      exact (Subgroup.mem_centralizer_iff.mp (hc (Subgroup.mem_top b)) a
-        (Subgroup.mem_top a))
-    · exact h
-  have hcenter : Subgroup.center R = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-    · exact h
-    · exfalso
-      apply hab
-      have hb : b ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top b
-      exact (Subgroup.mem_center_iff.mp hb a)
-  refine ⟨hcomm, ?_⟩
-  have e : R ⧸ Subgroup.center R ≃* R :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  exact e.isSimpleGroup
-
 theorem genFittingLayer_eq_top {R : Type*} [Group R] [IsSimpleGroup R]
     (hnab : ∃ a b : R, a * b ≠ b * a) : CFSG.Open.genFittingLayer R = ⊤ := by
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup R) :=
-    CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv (isQuasisimple_of_isSimpleGroup hnab)
+    CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab)
   have hc : CFSG.Open.IsComponentOf (⊤ : Subgroup R) ⊤ := ⟨le_rfl, .refl ⊤, hq⟩
   rw [eq_top_iff, CFSG.Open.genFittingLayer.eq_sSup]
   exact le_sSup hc
-
-theorem evenRank_le_two_of_forall {R : Type*} [Group R] [Finite R]
-    (h : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.twoLocalPrimeRank q R ≤ 2) :
-    CFSG.Open.evenRank R ≤ 2 := by
-  refine csSup_le' ?_
-  rintro _ ⟨q, L, hq, hq2, hL, rfl⟩
-  refine le_trans ?_ (h q hq hq2)
-  exact le_csSup ⟨Nat.card R, by
-    rintro _ ⟨K, -, rfl⟩
-    exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K⟩ ⟨L, hL, rfl⟩
-
-theorem three_ne_zero_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hcard : Nat.card K = (2 ^ n) ^ 2) : (3 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  have : CharP K 3 := (CharP.charP_iff_prime_eq_zero Nat.prime_three).mpr h3
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 3
-  rw [← Nat.card_eq_fintype_card, hcard] at hm
-  have h3d : 3 ∣ (2 ^ n) ^ 2 := by
-    rw [hm]
-    exact dvd_pow_self 3 m.pos.ne'
-  have := Nat.prime_three.dvd_of_dvd_pow (Nat.prime_three.dvd_of_dvd_pow h3d)
-  omega
 
 theorem pRank_three_le_two_of_statedSU {n : ℕ} {X : Type} [Group X] [Finite X]
     (h : ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = (2 ^ n) ^ 2 ∧
       Nonempty (X ≃* ↥(CFSG.Open.StatedSU 3 (2 ^ n) K))) : CFSG.pRank 3 X ≤ 2 := by
   obtain ⟨K, hK, hKf, hcard, ⟨e⟩⟩ := h
-  have h3K : (3 : K) ≠ 0 := three_ne_zero_of_card hcard
+  have h3K : (3 : K) ≠ 0 := burnside_three_ne_zero_of_card hcard
   rw [CFSG.pRank_congr_of_mulEquiv e 3]
   refine csSup_le' ?_
   rintro r ⟨B, hB, hr⟩
@@ -108,22 +61,6 @@ theorem pRank_three_le_two_of_statedSU {n : ℕ} {X : Type} [Group X] [Finite X]
   have h32 : 3 ^ r ≤ 3 ^ 2 := by simpa using hbound
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h32
 
-theorem not_commutative_of_isQuasisimple {L : Type*} [Group L]
-    (h : CFSG.Open.IsQuasisimple L) : ¬ ∀ a b : L, a * b = b * a := by
-  intro hc
-  have hz : Subgroup.center L = ⊤ :=
-    (Subgroup.eq_top_iff' _).mpr fun a => Subgroup.mem_center_iff.mpr fun b => hc b a
-  obtain ⟨-, hs⟩ := h
-  have : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [hz]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact (not_subsingleton (L ⧸ Subgroup.center L)) inferInstance
-
-theorem isComponentOf_subgroupOf {X : Type*} [Group X] {H L : Subgroup X}
-    (h : CFSG.Open.IsComponentOf L H) : CFSG.Open.IsComponentOf (L.subgroupOf H) ⊤ :=
-  ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-
 theorem false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type} [Group R]
     [IsSimpleGroup R] (hnab : ∃ a b : R, a * b ≠ b * a) {H H₁ H₂ : Subgroup X} {n₁ : ℕ}
     (e : R ≃* ↥H ⧸ Subgroup.center ↥H) (hr : CFSG.pRank 3 ↥H = 3) (hsup : H = H₁ ⊔ H₂)
@@ -139,8 +76,8 @@ theorem false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type} [Grou
     omega
   · have hle₁ : H₁ ≤ H := hc₁.1
     have hle₂ : H₂ ≤ H := hc₂.1
-    have hA₁ := isComponentOf_subgroupOf hc₁
-    have hA₂ := isComponentOf_subgroupOf hc₂
+    have hA₁ := ASVolI.burnside_isComponentOf_subgroupOf hc₁
+    have hA₂ := ASVolI.burnside_isComponentOf_subgroupOf hc₂
     have hne' : H₁.subgroupOf H ≠ H₂.subgroupOf H := by
       intro h
       apply hne
@@ -180,7 +117,7 @@ theorem false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type} [Grou
         ¬ ((L.subgroupOf H).map π = ⊥) := by
       intro L hL hbot
       rw [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
-      refine not_commutative_of_isQuasisimple hL.2.2 fun a b => ?_
+      refine ASVolI.burnside_not_commutative_of_quasisimple hL.2.2 fun a b => ?_
       have ha : (⟨(a : X), hL.1 a.2⟩ : ↥H) ∈ Subgroup.center ↥H := hbot a.2
       have h1 := Subgroup.mem_center_iff.mp ha ⟨(b : X), hL.1 b.2⟩
       exact Subtype.ext (congrArg (fun z : ↥H => (z : X)) h1.symm)

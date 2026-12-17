@@ -244,3 +244,17 @@ theorem Ub_cent_cd2 : Ub ⊓ Cen (cc * dd ^ 2) = ⊥ := by
   exact key t hc
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+public theorem Ub_pgroup : IsPGroup 2 Ub := IsPGroup.of_card (n := 4) (by rw [Ub_card]; norm_num)
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+public theorem Ua_pgroup : IsPGroup 2 Ua := IsPGroup.of_card (n := 4) (by rw [Ua_card]; norm_num)
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4

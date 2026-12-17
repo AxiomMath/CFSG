@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 public import CFSG.RankThree.PartTwo.Sec18.Item183KStatements
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemHc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,19 +23,13 @@ namespace Item18ResProof
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_map_conj_le {Y : Subgroup G} {g : G}
-    (h : Y.map (MulAut.conj g).toMonoidHom ≤ Y) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem mem_normalizer_of_commutator_mem {X Y : Subgroup G} (hY : Y ∈ oTwoComponentsIn X)
     {g : G} (hgX : g ∈ X)
     (hg : ∀ y ∈ Y, g * y * g⁻¹ * y⁻¹ ∈ CFSG.Open.pCoreOf 2 X) :
     g ∈ Subgroup.normalizer (Y : Set G) := by
   set Q := CFSG.Open.pCoreOf 2 X with hQ
   have hQg : Q.map (MulAut.conj g).toMonoidHom = Q :=
-    Late.map_conj_eq_of_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hgX)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hgX)
   have hYg : Y.map (MulAut.conj g).toMonoidHom ≤ Y ⊔ Q := by
     rintro _ ⟨y, hy, rfl⟩
     have e : (MulAut.conj g).toMonoidHom y = (g * y * g⁻¹ * y⁻¹) * y := by
@@ -39,12 +37,12 @@ theorem mem_normalizer_of_commutator_mem {X Y : Subgroup G} (hY : Y ∈ oTwoComp
     rw [e, sup_comm]
     exact Subgroup.mul_mem_sup (hg y hy) hy
   have hsup : g ∈ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup, hQg]
     exact sup_le hYg le_sup_right
   have : (perfectResidual (Y ⊔ Q : Subgroup G)).Characteristic :=
     (CFSG.perfect_residual_characterization (G := (Y ⊔ Q : Subgroup G))).2.1
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (perfectResidual (Y ⊔ Q : Subgroup G)) hsup
   rwa [show (perfectResidual (Y ⊔ Q : Subgroup G)).map (Y ⊔ Q).subtype = Y from
     inSubgroup_perfectResidual_sup_pCoreOf hY] at h1
@@ -68,7 +66,7 @@ theorem map_conj_eq_of_pow_three {K J : Subgroup G} (hKJ : K ≠ J) {a : G} (ha 
         rw [← hmap, ← hmap, h, h', h]
       have ha' : a * (a * a) = 1 := by rw [← ha, pow_three]
       have h1 : K.map (MulAut.conj (1 : G)).toMonoidHom = K :=
-        Late.map_conj_eq_of_mem_normalizer (Subgroup.one_mem _)
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.one_mem _)
       rw [ha', h1] at h3
       exact hKJ h3
     · apply hKJ
@@ -142,7 +140,7 @@ theorem Item18ResProof.false_of_alt2
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hLX : L ≤ X := hLH.trans hHX
   have hLp : ⁅L, L⁆ = L := commutator_inSubgroup_perfectResidual H
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hKX : K ≤ X := le_of_mem_oTwoComponentsIn hK
   have hJX : J ≤ X := le_of_mem_oTwoComponentsIn hJ
   set QX := CFSG.Open.pCoreOf 2 X with hQX
@@ -176,8 +174,8 @@ theorem Item18ResProof.false_of_alt2
       K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hJK hj) k).mp hk) (K.inv_mem hk)⟩
   have hAKJ : ∀ a ∈ A, (K ⊔ J).map (MulAut.conj a).toMonoidHom = K ⊔ J := by
     intro a ha
-    rw [← hLXeq, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hHL (hAH ha)),
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hAX ha))]
+    rw [← hLXeq, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHL (hAH ha)),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (hAX ha))]
   have hcomp : ∀ S ∈ oTwoComponentsIn X, S ≤ K ⊔ J → S = K ∨ S = J := by
     intro S hS hSKJ
     by_contra hne
@@ -215,7 +213,7 @@ theorem Item18ResProof.false_of_alt2
       le_iSup₂_of_le (J.map (MulAut.conj x).toMonoidHom) ⟨x, hx, rfl⟩ le_rfl
     have hJ1 : J ≤ ⨆ S ∈ 𝓢, S :=
       le_iSup₂_of_le J
-        ⟨1, X.one_mem, (Late.map_conj_eq_of_mem_normalizer (Subgroup.one_mem _)).symm⟩ le_rfl
+        ⟨1, X.one_mem, (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.one_mem _)).symm⟩ le_rfl
     have hKle : K ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
       have h1 : ⁅L, X⁆ ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
         rw [Subgroup.commutator_le]
@@ -245,7 +243,7 @@ theorem Item18ResProof.false_of_alt2
     · obtain ⟨x, hx, hKx⟩ := hK𝓢
       have hLx : L.map (MulAut.conj x).toMonoidHom ≤ K ⊔ QX := by
         have h1 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hLJX
-        rwa [Subgroup.map_sup, ← hKx, Late.map_conj_eq_of_mem_normalizer (hXQX hx)] at h1
+        rwa [Subgroup.map_sup, ← hKx, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXQX hx)] at h1
       obtain ⟨eLx⟩ := nonempty_quotient_map_conj x eL
       exact false_of_le_sup_pCoreOf hK eK eLx hLx
     · exact false_of_le_iSup_sup_pCoreOf hK 𝓢 h𝓢mem hK𝓢 hKle
@@ -263,7 +261,7 @@ theorem Item18ResProof.false_of_alt2
   have hc3' : orderOf c = 3 := orderOf_eq_prime hc3 hc1
   have hAC : A ≤ C := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
-  have hCZ : C ≤ Subgroup.normalizer (Z : Set G) := Rem187QProof.centralizer_le_normalizer_zpowers c
+  have hCZ : C ≤ Subgroup.normalizer (Z : Set G) := ggCentralizer_le_normalizer_zpowers c
   obtain ⟨s, ⟨hsS, -, -, hsH, Xb, hXbn, hXb, hXbt, -⟩, -, -⟩ := h1812 G A M h H hH
   obtain ⟨h9, hcnL⟩ := Rem187QProof.card_inf_ge_and_not_mem h hH eL hsH hsS hXb hXbt hcA hc1 hcLc
   set Lc' := inSubgroup perfectResidual (H ⊓ C) with hLc'def
@@ -286,7 +284,7 @@ theorem Item18ResProof.false_of_alt2
   have hABZ : A = B ⊔ Z := by
     have hle : B ⊔ Z ≤ A := sup_le hBA (Subgroup.zpowers_le.mpr hcA)
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    have h1 := Sec6.card_sup_mul_card_inf (X := B) (N := Z) (hBC.trans hCZ)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := B) (N := Z) (hBC.trans hCZ)
     rw [hBZ, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc3'] at h1
     have hBle : Nat.card B ≤ 27 := by
       rw [← hA.2]
@@ -334,7 +332,7 @@ theorem Item18ResProof.false_of_alt2
     have : (perfectResidual (K ⊓ C : Subgroup G)).Characteristic :=
       (CFSG.perfect_residual_characterization (G := (K ⊓ C : Subgroup G))).2.1
     have haKc : a ∈ Subgroup.normalizer (Kc : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (perfectResidual (K ⊓ C : Subgroup G)) haKC
     obtain ⟨k₀, hk₀, hk₀y⟩ := hinnerK a ha
     have hk₀' : k₀ ∈ ((Kc : Set G) * (QK : Set G)) := by

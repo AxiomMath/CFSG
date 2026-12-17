@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,13 +15,6 @@ variable {K : Type*} [Field K] [Finite K]
 omit [Field K] [Finite K] in
 theorem odd_card_mod_two (hodd : Odd (Nat.card K)) : Nat.card K % 2 = 1 := by
   exact Nat.odd_iff.mp hodd
-
-theorem char_ne_two_of_odd_card (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  let := Fintype.ofFinite K
-  intro hchar
-  have heven := FiniteField.even_card_of_char_two hchar
-  rw [Fintype.card_eq_nat_card, odd_card_mod_two hodd] at heven
-  exact Nat.one_ne_zero heven
 
 theorem two_ne_zero_of_odd_card (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 :=
   Ring.two_ne_zero (char_ne_two_of_odd_card hodd)

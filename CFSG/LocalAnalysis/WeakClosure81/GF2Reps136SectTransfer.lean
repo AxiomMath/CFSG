@@ -14,7 +14,7 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369q_mem_stabSub_of_stable {U : Subgroup W} {X : Subgroup (MulAut W)}
+public theorem w1369q_mem_stabSub_of_stable {U : Subgroup W} {X : Subgroup (MulAut W)}
     (h : StableUnder X U) {x : MulAut W} (hx : x ∈ X) : x ∈ stabSub U := by
   rw [mem_stabSub]
   intro u
@@ -38,7 +38,7 @@ private theorem w1369q_resHom_mem_stabSub {U Z : Subgroup W} {X : Subgroup (MulA
     exact hZ x hx (z : W) hz
 
 omit [Finite W] in
-private theorem w1369q_quotHom_eq_one_iff {U Z : Subgroup W} {x : MulAut W}
+public theorem w1369q_quotHom_eq_one_iff {U Z : Subgroup W} {x : MulAut W}
     (hxU : x ∈ stabSub U) (hxZ : resHom U ⟨x, hxU⟩ ∈ stabSub (Z.subgroupOf U)) :
     quotHom (Z.subgroupOf U) ⟨resHom U ⟨x, hxU⟩, hxZ⟩ = 1 ↔
       ∀ u : ↥U, x (u : W) * (u : W)⁻¹ ∈ Z := by

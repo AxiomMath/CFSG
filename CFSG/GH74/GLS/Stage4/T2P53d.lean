@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2P53c
 public import CFSG.GH74.GLS.Stage4.T2P53b
 public import CFSG.GH74.GLS.Stage4.T2Y
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,13 +50,6 @@ end Norm
 section Core
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem t2P53_odd_sq {f : G} (hodd : Odd (orderOf f)) (h : f * f = 1) : f = 1 := by
-  have hdvd : orderOf f ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
-  · exact orderOf_eq_one_iff.1 h1
-  · exact absurd hodd (by rw [h2]; decide)
 
 omit [Finite G] in
 theorem t2P53_kw₂ {H : Subgroup G} {w₀ w₂ k : G} (hw₂H : ∀ h ∈ H, w₂ * h * w₂⁻¹ ∈ H)
@@ -217,7 +211,7 @@ theorem t2P53_core {H F : Subgroup G} {z u w₁ w₂ v w₀ : G} (hw₀def : w�
       rw [hff]
       exact t2InQ_mul hw₀2 hinv (t2InQ_inv hw₀2 hinv hkQ) (t2InQ_inv hw₀2 hinv hm)
     have hff1 : f * f = 1 := t2Y_F_inter hFodd hFw₀ hw₀2 hinv hf2 hffQ
-    have hf1 : f = 1 := t2P53_odd_sq (hFodd f hf) hff1
+    have hf1 : f = 1 := sq_eq_one_of_odd (hFodd f hf) hff1
     subst hf1
     rw [mul_one] at hxkf
     have ha3x : a ^ 3 = x * x := by

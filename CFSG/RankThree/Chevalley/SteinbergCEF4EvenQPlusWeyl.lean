@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusTorus
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitMaps
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -20,43 +21,10 @@ section CharTwo
 
 variable {τ : Tag} {M : Type} [Field M] [CharP M 2]
 
-theorem weylElt_mul_canonicalRep_of_charTwo
-    (i : Fin τ.rank) (w : WeylGroup τ) :
-    weylElt τ M i 1 * canonicalRep (coxeterSystem τ) M w =
-      canonicalRep (coxeterSystem τ) M ((coxeterSystem τ).simple i * w) := by
-  rw [weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [show (-1 : Mˣ) = 1 from Units.ext (CharTwo.neg_eq (1 : M)), torusElt_one, one_mul]
-
-theorem canonicalRep_wordProd_mul_of_charTwo
-    (ω : List (Fin τ.rank)) (v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) M ((coxeterSystem τ).wordProd ω * v) =
-      (ω.map fun i => weylElt τ M i 1).prod * canonicalRep (coxeterSystem τ) M v := by
-  induction ω with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_mul, List.map_nil, List.prod_nil, one_mul]
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← weylElt_mul_canonicalRep_of_charTwo, ih,
-      List.map_cons, List.prod_cons, mul_assoc]
-
-theorem canonicalRep_wordProd_of_charTwo
-    (ω : List (Fin τ.rank)) :
-    canonicalRep (coxeterSystem τ) M ((coxeterSystem τ).wordProd ω) =
-      (ω.map fun i => weylElt τ M i 1).prod := by
-  have h := canonicalRep_wordProd_mul_of_charTwo (M := M) ω 1
-  rwa [mul_one, canonicalRep_one, mul_one] at h
-
-theorem canonicalRep_mul_of_charTwo
-    (w v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) M (w * v) =
-      canonicalRep (coxeterSystem τ) M w * canonicalRep (coxeterSystem τ) M v := by
-  obtain ⟨ω, -, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd_mul_of_charTwo, canonicalRep_wordProd_of_charTwo]
-
 theorem canonicalRep_inv_of_charTwo
     (w : WeylGroup τ) :
     (canonicalRep (coxeterSystem τ) M w)⁻¹ = canonicalRep (coxeterSystem τ) M w⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, ← canonicalRep_mul_of_charTwo, mul_inv_cancel, canonicalRep_one]
+  rw [inv_eq_iff_mul_eq_one, ← StandardType.KG87B.canonicalRep_mul_two, mul_inv_cancel, canonicalRep_one]
 
 theorem canonicalRep_injective
     (τ : Tag) (M : Type) [Field M] :
@@ -76,9 +44,9 @@ theorem rootWeylSL2_one_eq_canonicalRep_of_charTwo
   obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := exceptional_Lang_root_rank_one_data τ M α
   have hW : pinnedWeyl τ M α =
       canonicalRep (coxeterSystem τ) M ((coxeterSystem τ).wordProd (pinnedWord τ α)) := by
-    rw [pinnedWeyl_eq_list_prod, canonicalRep_wordProd_of_charTwo]
+    rw [pinnedWeyl_eq_list_prod, PartOne.KE.qplus_canonicalRep_wordProd]
   rw [h10, hW, ← canonicalRep_simple (coxeterSystem τ) (R := M), canonicalRep_inv_of_charTwo,
-    ← canonicalRep_mul_of_charTwo, ← canonicalRep_mul_of_charTwo,
+    ← StandardType.KG87B.canonicalRep_mul_two, ← StandardType.KG87B.canonicalRep_mul_two,
     rootReflection_eq_conj (wordProd_pinnedWord_smul hα)]
 
 end CharTwo
@@ -103,8 +71,8 @@ theorem negOneF4_mul_comm
 theorem qplusHom_nSL_eq_canonicalRep
     (L : Type) [Field L] [CharP L 2] :
     qplusHom L (nSL 1) = canonicalRep (coxeterSystem .F4) L negOneF4 := by
-  rw [negOneF4, canonicalRep_mul_of_charTwo, canonicalRep_mul_of_charTwo,
-    canonicalRep_mul_of_charTwo,
+  rw [negOneF4, StandardType.KG87B.canonicalRep_mul_two, StandardType.KG87B.canonicalRep_mul_two,
+    StandardType.KG87B.canonicalRep_mul_two,
     ← rootWeylSL2_one_eq_canonicalRep_of_charTwo (isRoot_qplusRoot 0),
     ← rootWeylSL2_one_eq_canonicalRep_of_charTwo (isRoot_qplusRoot 1),
     ← rootWeylSL2_one_eq_canonicalRep_of_charTwo (isRoot_qplusRoot 2),
@@ -150,7 +118,7 @@ theorem canonicalRep_mem_conjEntrywiseImage
   change twistedEntrywise z (σ : K₂ →+* K₂) (canonicalRep (coxeterSystem .F4) K₂ w) =
     canonicalRep (coxeterSystem .F4) K₂ w
   rw [twistedEntrywise_apply, hfix, hz, canonicalRep_inv_of_charTwo,
-    ← canonicalRep_mul_of_charTwo, ← canonicalRep_mul_of_charTwo, negOneF4_mul_comm, mul_assoc,
+    ← StandardType.KG87B.canonicalRep_mul_two, ← StandardType.KG87B.canonicalRep_mul_two, negOneF4_mul_comm, mul_assoc,
     mul_inv_cancel, mul_one]
 
 theorem canonicalRep_mem_normalizer_qplusTorus
@@ -199,12 +167,12 @@ theorem survivingRoots_canonicalRep_conj
   constructor
   · rintro ⟨hβ, h1⟩
     refine ⟨w⁻¹ • β, ⟨IsRoot.smul hβ w⁻¹, ?_⟩, smul_inv_smul w β⟩
-    rw [torusRootChar_rootDiagUnit a (IsRoot.smul hβ w⁻¹), ← hchar, smul_inv_smul,
-      ← torusRootChar_rootDiagUnit b hβ, h1]
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a (IsRoot.smul hβ w⁻¹), ← hchar, smul_inv_smul,
+      ← ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b hβ, h1]
   · rintro ⟨α, ⟨hα, h1⟩, rfl⟩
     refine ⟨IsRoot.smul hα w, ?_⟩
-    rw [torusRootChar_rootDiagUnit b (IsRoot.smul hα w), hchar,
-      ← torusRootChar_rootDiagUnit a hα, h1]
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (IsRoot.smul hα w), hchar,
+      ← ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a hα, h1]
 
 end EvenF4QPlus
 
@@ -238,7 +206,7 @@ theorem even_F4_qplus_canonical_Weyl_rational_normalization :
               (canonicalRep (coxeterSystem .F4) K₂ w)⁻¹) β = 1} =
             (fun α => w • α) '' {α | IsRoot .F4 α ∧ torusRootChar x α = 1} := by
   refine ⟨⟨negOneF4, negOneF4_smul⟩, fun M _ _ =>
-    ⟨fun w w' => canonicalRep_mul_of_charTwo (M := M) w w', canonicalRep_injective .F4 M,
+    ⟨fun w w' => StandardType.KG87B.canonicalRep_mul_two (K := M) w w', canonicalRep_injective .F4 M,
     canonicalRep_mem_adjointGroup _ M,
     fun α hα => rootWeylSL2_one_eq_canonicalRep_of_charTwo hα⟩,
     fun K _ _ _ K₂ _ _ hdeg σ hσ ω P hω hP g z hgdef hzdef => ?_⟩
@@ -253,3 +221,21 @@ theorem even_F4_qplus_canonical_Weyl_rational_normalization :
     fun x hx w => survivingRoots_canonicalRep_conj hx.1 w⟩
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.StandardType.ExcE6Split
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Chevalley
+open CFSG.RankThree.Chevalley.EvenF4QPlus
+
+public theorem ggKGSf_canonicalRep_pow_charTwo
+    {τ : Tag} {L : Type} [Field L] [CharP L 2] (v : WeylGroup τ) (k : ℕ) :
+    canonicalRep (coxeterSystem τ) L (v ^ k) = (canonicalRep (coxeterSystem τ) L v) ^ k := by
+  induction k with
+  | zero => simp [canonicalRep_one]
+  | succ k ih => rw [pow_succ, KG87B.canonicalRep_mul_two, ih, pow_succ]
+
+end CFSG.StandardType.ExcE6Split

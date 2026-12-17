@@ -17,39 +17,6 @@ namespace CFSG.Quasithin.Background.Harris.KFact2d
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped MatrixGroups commutatorElement
 
-private theorem comm_mul_central_left {G : Type*} [Group G] {a c z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅a * z, c⁆ = ⁅a, c⁆ := by
-  have h : z * c * z⁻¹ = c := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact ((Subgroup.mem_center_iff.mp hz) c).symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * z * c * (z⁻¹ * a⁻¹) * c⁻¹ = a * (z * c * z⁻¹) * a⁻¹ * c⁻¹ := by group
-    _ = _ := by rw [h]
-
-private theorem comm_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [comm_mul_central_left hz, ← commutatorElement_inv, comm_mul_central_left hw,
-    commutatorElement_inv]
-
-private theorem subsingleton_ringEquiv_of_card {K : Type} [Field K] [Finite K] {p : ℕ}
-    [Fact p.Prime] (hK : Nat.card K = p) : Subsingleton (K ≃+* K) := by
-  have hord : addOrderOf (1 : K) = p := by
-    have hdvd : addOrderOf (1 : K) ∣ p := by
-      rw [← hK]
-      exact addOrderOf_dvd_natCard _
-    rcases (Nat.dvd_prime Fact.out).mp hdvd with h | h
-    · simp at h
-    · exact h
-  have htop : AddSubgroup.zmultiples (1 : K) = ⊤ := by
-    apply AddSubgroup.eq_top_of_card_eq
-    rw [Nat.card_zmultiples, hord, hK]
-  refine ⟨fun σ τ => ?_⟩
-  ext x
-  have hx : x ∈ AddSubgroup.zmultiples (1 : K) := htop ▸ AddSubgroup.mem_top x
-  obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
-  simp
-
 private theorem exists_lift_sl3 {E : Type} [Group E] {F : Type} [Field F] [Finite F]
     (hF2 : Nat.card F ≠ 2) (hF4 : Nat.card F ≠ 4)
     (θ₀ : SL(3, F) →* E ⧸ Subgroup.center E) :
@@ -155,7 +122,7 @@ theorem f4_psl : ∀ (E : Type) [Group E] [Finite E] (p : ℕ), p.Prime → p �
       obtain ⟨y, hy⟩ := hsup b
       have ha : a = φ x * ((φ x)⁻¹ * a) := by group
       have hb : b = φ y * ((φ y)⁻¹ * b) := by group
-      rw [ha, hb, comm_mul_central hx hy, ← map_commutatorElement]
+      rw [ha, hb, commutatorElement_mul_center hx hy, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     rw [hperf] at hcomm
     intro e

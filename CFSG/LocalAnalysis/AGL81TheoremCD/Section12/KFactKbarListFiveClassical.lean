@@ -16,12 +16,8 @@ public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.KFactKbarListFiveCore
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixKbarListInputs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -73,7 +69,6 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 import CFSG.Quasithin.Background.A3Structure36BPrime
 import CFSG.RankThree.PartOne.K133.Moving
@@ -86,6 +81,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item47
 import CFSG.RankThree.PartTwo.Sec4.Item4ResProof429
 import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
 
 public section
 
@@ -98,7 +96,7 @@ theorem false_of_psl_two {K S : Type} [Group K] [Finite K] [Group S] [Finite S]
     {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : CFSG.IsQuasisimple K)
     (e : K ⧸ center K ≃* S) (hK : StatedClassicalModel K .PSL 2 p f)
     {E : Subgroup (MulAut S)} (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) : False := by
-  have : IsSimpleGroup K := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+  have : IsSimpleGroup K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
   obtain ⟨-, F, instF, instFin, hF, ⟨a⟩⟩ := hK
   let ψ : S ≃* CFSG.GorensteinWalter.PSL2 F := ((equiv_of_centerQuotient hq e).symm.trans a).trans
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
@@ -112,7 +110,7 @@ theorem false_of_psp_four_prime {K S : Type} [Group K] [Finite K] [Group S] [Fin
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : CFSG.IsQuasisimple K)
     (e : K ⧸ center K ≃* S) (hK : StatedClassicalModel K .PSp 2 p 1)
     {E : Subgroup (MulAut S)} (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) : False := by
-  have : IsSimpleGroup K := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+  have : IsSimpleGroup K := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
   obtain ⟨-, F, instF, instFin, hF, ⟨a⟩⟩ := hK
   let ψ := (equiv_of_centerQuotient hq e).symm.trans a
   have hFp : Nat.card F = p := by simpa using hF
@@ -135,7 +133,7 @@ theorem false_of_psp_four_prime {K S : Type} [Group K] [Finite K] [Group S] [Fin
     have h2 :=
       CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K1Lin.pRank_three_projSp_two_le_two h3F
     omega
-  have hZ := Sec6.BThreeCensus.center_statedProj_sp4_eq_bot_of_four_le (by omega : 4 ≤ Nat.card F)
+  have hZ := Sec21.Item211Lie3Proof.center_statedProj_statedSp_eq_bot (by omega : 4 ≤ Nat.card F)
   exact (AutNoE27.of_mulEquiv ψ (autNoE27_of_noE27 hout hZ hno)) E ⟨hE, hc⟩
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section12.KbarListFive

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoA7BDefs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoA7Alt7
 public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoA7Defs
+import CFSG.Quasithin.Background.B1MoreElevenD
 
 public section
 
@@ -11,40 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open CFSG CFSG.ComponentClassification Subgroup CFSG.ComponentClassification.CatLeafProof
   CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.CatalogueBPrimeJoin
-
-theorem le_of_open_isSubnormal' {X : Type*} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : A ≤ B :=
-  h.le
-
-theorem subgroupOf_isSubnormal_of_open' {X : Type*} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hc, hs⟩ := h
-  have hperf : Group.IsPerfect Q := ⟨hc⟩
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hne
-  push Not at hne
-  have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := hne
-  have hbot : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _ b _
-    exact (hcomm b a)
-  have htop : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (Subgroup.center Q))) hc
-    rw [_root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-    rw [_root_.commutator_def]
-    exact h2
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hs.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hx' : x ∈ commutator (Q ⧸ Subgroup.center Q) := by
-    rw [htop]
-    exact Subgroup.mem_top x
-  rw [hbot, Subgroup.mem_bot] at hx'
-  exact hx hx'
 
 theorem centerQuotient_equiv_of_central_ker {S Q : Type} [Group S] [Group Q]
     (hS : IsQuasisimple S) (ρ : S →* Q) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ center S) :
@@ -139,15 +106,15 @@ theorem noTwoA7ClassicalAt_of_data {X : Type} [Group X] [Finite X] {p : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQq, hQc, ⟨eA⟩⟩ := hW
   set C : Subgroup X := Subgroup.centralizer {z} with hCdef
-  have hJC : J ≤ C := le_of_open_isSubnormal' hJsub
-  have hJ'sub : (J.subgroupOf C).IsSubnormal := subgroupOf_isSubnormal_of_open' hJsub
+  have hJC : J ≤ C := Open.IsSubnormal.le hJsub
+  have hJ'sub : (J.subgroupOf C).IsSubnormal := Open.IsSubnormal.subgroupOf hJsub
   set O : Subgroup ↥C := pPrimeCore 2 ↥C with hOdef
   set π : ↥C →* ↥C ⧸ O := QuotientGroup.mk' O with hπ
   set OJ : Subgroup ↥J := CFSG.Open.classicalInvolutionOddCore ↥J with hOJ
   set ρ₀ : ↥J →* ↥C ⧸ O := π.comp (Subgroup.inclusion hJC) with hρ₀
   have hle : OJ ≤ ρ₀.ker := oddCore_le_ker hJC hJ'sub
   set ρQ : ↥J ⧸ OJ →* ↥C ⧸ O := QuotientGroup.lift OJ ρ₀ hle with hρQ
-  have hQqs : CFSG.IsQuasisimple (↥J ⧸ OJ) := isQuasisimple_of_open' hQq
+  have hQqs : CFSG.IsQuasisimple (↥J ⧸ OJ) := Quasithin.B1Red.isQuasisimple_of_open hQq
   have hker_odd : Odd (Nat.card ρQ.ker) := by
     have hodd : Odd (Nat.card O) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
     have h1 : Nat.card ρ₀.ker ∣ Nat.card O := by
@@ -184,7 +151,7 @@ theorem noTwoA7ClassicalAt_of_data {X : Type} [Group X] [Finite X] {p : ℕ}
   obtain ⟨hS, hSmap, -, -⟩ := (canonical_prime_component_lift (X := ↥C) 2).1 Jb hJbcomp
   set S : Subgroup ↥C := canonicalPrimeLift 2 Jb with hSdef
   set e : ↥C ≃* ↥(FixedCommutingProduct.fixedSubgroup (MulAut.conj z)) :=
-    MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizer_gen z).symm with he
+    MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z).symm with he
   have hS' : IsPComponent 2 (S.map e.toMonoidHom) :=
     CFSG.LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 e hS
   have eS : ↥S ≃* ↥(S.map e.toMonoidHom) := S.equivMapOfInjective e.toMonoidHom e.injective

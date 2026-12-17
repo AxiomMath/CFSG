@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXSetup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXConfig
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -16,7 +17,7 @@ theorem quasi_oddCore_odd (u : J) : Odd (Nat.card (pPrimeCore 2 (quasiNormalizer
 
 theorem quasi_orderOf_mk (u : J) {t : quasiNormalizer u} (ht : orderOf t = 2) :
     orderOf (quasiMk u t) = 2 :=
-  orderOf_mk_eq_two (quasi_oddCore_odd u) ht
+  ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two (quasi_oddCore_odd u) ht
 
 theorem quasiMk_injOn_twoGroup (u : J) {P : Subgroup (quasiNormalizer u)} (hP : IsPGroup 2 P)
     {a b : quasiNormalizer u} (ha : a ∈ P) (hb : b ∈ P) (hab : quasiMk u a = quasiMk u b) :

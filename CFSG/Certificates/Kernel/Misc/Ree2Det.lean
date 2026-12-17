@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.Ree2Log
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -54,7 +56,7 @@ theorem innerF_eq (q1 hf ZT k i lp j M : ℕ) : innerF q1 hf ZT k i lp j M =
     if entM M k j = q1 then M else
       setP M (12 * i + j) (subL q1 hf ZT (entM M i j) (mulL q1 lp (entM M k j))) := by
   unfold innerF
-  rw [sN, nIf_eq, sN, nbeq]
+  rw [sN, nIf_eq, sN, cen_beq]
   simp only [decide_eq_true_eq]
   rfl
 
@@ -62,7 +64,7 @@ theorem outerF_eq (q1 hf ZT k ip i M : ℕ) : outerF q1 hf ZT k ip i M =
     if entM M i k = q1 then M else
       loopN (11 - k) (k + 1) (innerF q1 hf ZT k i (mulL q1 (entM M i k) ip)) M := by
   unfold outerF
-  rw [sN, nIf_eq, sN, nbeq]
+  rw [sN, nIf_eq, sN, cen_beq]
   simp only [decide_eq_true_eq]
   rfl
 
@@ -330,7 +332,7 @@ theorem LogEnv.detM_spec (E : LogEnv q1 hf ZT γ) (hq : q1 < 65535) {M : ℕ} (h
     have hpiv : ∀ k, k < 12 → entM (elimN q1 hf ZT M k) k k ≠ q1 := by
       intro k hk
       have := hall k (Nat.zero_le _) (by omega)
-      rw [bNot, hd] at this
+      rw [bNot_true, hd] at this
       rw [← E.diag_elimN hq hM hk 12 (by omega) le_rfl]
       exact Nat.ne_of_beq_eq_false this
     have hB := E.bd_elimN hq hM 12 le_rfl

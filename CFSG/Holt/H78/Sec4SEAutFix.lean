@@ -213,20 +213,20 @@ theorem three_le_ncard_fixedBy (hL : IsNaturalSE L) {x : Equiv.Perm Δ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, i, e, hA⟩ := hL.exists_isBenderAction
   obtain ⟨c₁, c₂, hne, h₁, h₂⟩ := hL.exists_ne_fixed hx hx2 hxL
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) (σ := x)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) (σ := x)
     (by rw [pow_one, sq, hx2])
-  have hset : fixedBy Δ x = ↑(x.supportᶜ) := by
+  have hset : fixedBy Δ x = ↑(x.supportFinsetᶜ) := by
     ext δ
-    simp [Equiv.Perm.mem_support, Equiv.Perm.smul_def]
+    simp [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.smul_def]
   rw [hset, Set.ncard_coe_finset]
   have hodd : Odd (Fintype.card Δ) := by
     rw [← Nat.card_eq_fintype_card]
     exact hA.odd_card
-  have h2 : 2 ≤ x.supportᶜ.card := by
-    have hsub : ({c₁, c₂} : Finset Δ) ⊆ x.supportᶜ := by
+  have h2 : 2 ≤ x.supportFinsetᶜ.card := by
+    have hsub : ({c₁, c₂} : Finset Δ) ⊆ x.supportFinsetᶜ := by
       intro δ hδ
       simp only [Finset.mem_insert, Finset.mem_singleton] at hδ
-      rcases hδ with rfl | rfl <;> simp [Equiv.Perm.mem_support, *]
+      rcases hδ with rfl | rfl <;> simp [Equiv.Perm.mem_supportFinset_iff, *]
     calc 2 = ({c₁, c₂} : Finset Δ).card := (Finset.card_pair hne).symm
       _ ≤ _ := Finset.card_le_card hsub
   rw [Nat.odd_iff] at hodd

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Count
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,18 +25,6 @@ open scoped commutatorElement
           twoLayerIn (centralizer ({b} : Set G))) ⊓ coreActionKernel M)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup {P O : Subgroup G} (hP : IsPGroup 2 P)
-    (hO : Nat.Coprime 2 (Nat.card O)) {c : G} (hcP : c ∈ P) (hcO : c ∈ O) : c = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨c, hcP⟩
-  have h1 : orderOf c ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf c ∣ Nat.card O := by
-    have h3 := orderOf_dvd_natCard (⟨c, hcO⟩ : O)
-    rwa [Subgroup.orderOf_mk] at h3
-  have h4 : Nat.Coprime (2 ^ k) (Nat.card O) := Nat.Coprime.pow_left k hO
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h4 h1 h2)
 
 theorem two_le_ncard_kStarComponents {N : Subgroup G} (hN : IsKBalanced N) :
     2 ≤ (kStarComponents N).ncard := by
@@ -101,7 +90,7 @@ theorem four_mul_card_inf_coreActionKernel_le (hq : QuasisimpleTwoPartInput) {H 
       (S ⊓ coreActionKernel K).subgroupOf K) = 1 := by
     rw [QuotientGroup.ker_mk', ← eq_bot_iff_card, eq_bot_iff]
     rintro y ⟨hyO, hyA⟩
-    exact (mem_bot).mpr (eq_one_of_mem_of_isPGroup hAp hOcop hyA hyO)
+    exact (mem_bot).mpr (eq_one_of_mem_two_and_coprime hAp hOcop hyA hyO)
   have hmapcard : Nat.card ↥(((S ⊓ coreActionKernel K).subgroupOf K).map
       (QuotientGroup.mk' (pPrimeCore 2 ↥K))) =
       Nat.card ((S ⊓ coreActionKernel K).subgroupOf K) := by
@@ -179,7 +168,7 @@ theorem isKBalanced_centralizer_of_two {𝒜 : Thm13Ambient} (hq : QuasisimpleTw
         (GSThmB.B5a.le_coreActionKernel_of_ne hM₁.1.1 hM₀.1.1 hM₁.1.2 hM₀.1.2 hne)
     have hbX : b ∈ (oddTwoCoreIn (centralizer ({b} : Set G)) ⊔
         twoLayerIn (centralizer ({b} : Set G))) ⊓ coreActionKernel M₁ :=
-      mem_inf.mpr ⟨mem_sup_left hbO, mem_coreActionKernel_of_le_centralizer hM₁.1.1⟩
+      mem_inf.mpr ⟨Subgroup.mem_sup_left hbO, mem_coreActionKernel_of_le_centralizer hM₁.1.1⟩
     have h3 := pRank_succ_le_of_commute hle hbX hb2 (fun y hy => hcent y (hM₀.1.1 hy)) hbM₀
     have h2 := two_le_pRank_of_mem_solomonKStar hM₀.2
     rw [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_eq_pRank_top_subgroup]
@@ -187,7 +176,7 @@ theorem isKBalanced_centralizer_of_two {𝒜 : Thm13Ambient} (hq : QuasisimpleTw
   · have hbY : b ∈ (oddTwoCoreIn (centralizer ({b} : Set G)) ⊔
         twoLayerIn (centralizer ({b} : Set G))) ⊓
         coreActionKernel (solomonKStarOf (centralizer ({b} : Set G))) :=
-      mem_inf.mpr ⟨mem_sup_left hbO, mem_coreActionKernel_of_le_centralizer (solomonKStarOf_le _)⟩
+      mem_inf.mpr ⟨Subgroup.mem_sup_left hbO, mem_coreActionKernel_of_le_centralizer (solomonKStarOf_le _)⟩
     exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨b, hbY⟩)
       (by rw [Subgroup.orderOf_mk]; exact hb2)
 
@@ -247,7 +236,7 @@ theorem false_of_two_le_ncard_pumpSet {𝒜 : Thm13Ambient} (hq : QuasisimpleTwo
         (mem_normalizer_iff.mp (hPS (inv_mem hs)) p⁻¹).mp (inv_mem hp)
       rw [inv_inv] at h3
       exact mul_mem h3 hp
-    have h4 := eq_one_of_mem_of_isPGroup hP2 (coprime_card_oddCoreIn _) h2 h1
+    have h4 := eq_one_of_mem_two_and_coprime hP2 (coprime_card_oddCoreIn _) h2 h1
     have h5 : p * s = p * s * (s⁻¹ * p⁻¹ * s * p) := by rw [h4, mul_one]
     rw [h5]
     group
@@ -329,14 +318,14 @@ theorem false_of_two_le_ncard_pumpSet {𝒜 : Thm13Ambient} (hq : QuasisimpleTwo
           Open.fusionZStar ↥(twoLayerIn (K' ⊓ centralizer ({b} : Set G)))) := by
       rw [card_fusionZStar_of_mem_pumpSet hK' hbQ' hb2 hMK', Nat.card_congr e.toEquiv]
     exact le_coreActionKernel_of_odd_commutator hM.1 hYL
-      (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
       (isQuasisimple_quotient_of_isPComponent hY2.1 hY2.2) hMK'.2 ht
       (inf_le_left.trans hYC) (hXN M hM) (hodd K' hK' hK'K _ inf_le_left) hx
   have hbX : b ∈ (P ⊔ S) ⊓ normalizer (A₁ : Set G) := by
     have hA₁ : A₁ ∈ pumpSet K₀ (centralizer ({b} : Set G)) := by
       rw [hpair]
       simp
-    exact mem_inf.mpr ⟨mem_sup_right hbS, (mem_coreActionKernel_of_le_centralizer hA₁.1.1.1).1⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_right hbS, (mem_coreActionKernel_of_le_centralizer hA₁.1.1.1).1⟩
   have hneY : (normalizer (A₁ : Set G)).relIndex (P ⊔ S) ≠ 0 :=
     Nat.pos_iff_ne_zero.mp (Nat.pos_of_dvd_of_pos (relIndex_dvd_card _ _) Nat.card_pos)
   have hrankB := pRank_le_pRank_inf_add_one ((relIndex_le_of_le_right le_sup_left hneY).trans hidx)

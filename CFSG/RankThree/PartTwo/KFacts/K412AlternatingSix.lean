@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -109,10 +112,6 @@ theorem eq_bot_of_le_normalizer {Q : Subgroup (Perm (Fin 6))} (h3 : ¬ 3 ∣ Nat
     have hy := mul_mem hxQ (hconj fTwo fTwo_mem_eSix)
     have : orderOf (x * (fTwo * x * fTwo⁻¹)) = 3 := orderOf_eq_prime hy3 hy1
     exact h3 (this ▸ Subgroup.orderOf_dvd_natCard Q hy)
-
-theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem not_three_dvd_index_six {E : Subgroup (Perm (Fin 6))} (h9 : Nat.card E = 9) :
     ¬ 3 ∣ E.index := by

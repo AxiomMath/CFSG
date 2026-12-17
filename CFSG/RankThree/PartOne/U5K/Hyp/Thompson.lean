@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,19 +13,11 @@ open CFSG
 
 variable {G : Type} [Group G]
 
-theorem mem_center_map_subtype_iff {J : Subgroup G} {z : G} :
-    z ∈ (Subgroup.center ↥J).map J.subtype ↔ z ∈ J ∧ ∀ w ∈ J, w * z = z * w := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a.2, fun w hw => congrArg Subtype.val ((Subgroup.mem_center_iff.1 ha) ⟨w, hw⟩)⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun w => Subtype.ext (hc w w.2), rfl⟩
-
 theorem mem_elemThompsonCenterTorsion_iff {z : G} :
     z ∈ elemThompsonCenterTorsion G 2 ↔
       (z ∈ elemThompson G 2 ∧ ∀ w ∈ elemThompson G 2, w * z = z * w) ∧ z ^ 2 = 1 := by
   change (z ∈ (Subgroup.center ↥(elemThompson G 2)).map (elemThompson G 2).subtype ∧ z ^ 2 = 1) ↔ _
-  rw [mem_center_map_subtype_iff]
+  rw [LyonsUnitaryFour.mem_map_center_iff]
 
 theorem elemCenter_eq_of_max [Finite G] {T V : Subgroup G} {n : ℕ} (hVT : V ≤ T)
     (hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hVs : ∀ x ∈ V, x ^ 2 = 1)

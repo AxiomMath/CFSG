@@ -122,7 +122,7 @@ theorem rationalLieType_rationalComponent_of_d4_outer_all [E6Sub τ] (hsearch : 
     · exact ⟨(rootSpan_inf_model_quasisimple_d4 hL3 S hFr hΦ hn v hu h14 h24.symm h12 hv1 hv4 hv2
         hact).2, CompsPD4Class.rootSpan_inf_model_rationalLieType_d4 hR3 S hFr hΦ hn v hu h14
           h24.symm h12 hv1 hv4 hv2 hact⟩
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end Component

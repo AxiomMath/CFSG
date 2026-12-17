@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PairBlocks
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PairTools
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

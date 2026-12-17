@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEOver
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_centralizer_lift {T₁ B U : Subgroup G} (hT₁B : T₁ ≤ Subgr
     refine Q.mul_mem (Q.mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hy))
       (Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hBO hb) o).mp ho))
   have hXN : B ⊔ T₁ ≤ Subgroup.normalizer (Q : Set G) := by
-    refine sup_le (fun b hb => ?_) (le_normalizer_sup_of_le (le_normalizer_innerLike hT₁B) hT₁O)
+    refine sup_le (fun b hb => ?_) (le_normalizer_sup_of (le_normalizer_innerLike hT₁B) hT₁O)
     rw [Subgroup.mem_normalizer_iff]
     intro q
     refine ⟨hBQ b hb q, fun h => ?_⟩

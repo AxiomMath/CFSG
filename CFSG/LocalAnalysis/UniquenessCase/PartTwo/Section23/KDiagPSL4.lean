@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagL2
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -14,17 +15,10 @@ namespace KDiagPSL4
 
 variable {K : Type} [Field K] {m : ℕ}
 
-theorem finrank_eq_of_natCard_eq [Finite K] {W W' : Submodule K (Fin m → K)}
-    (h : Nat.card W = Nat.card W') : finrank K W = finrank K W' := by
-  have h1 := Module.natCard_eq_pow_finrank (K := K) (V := ↥W)
-  have h2 := Module.natCard_eq_pow_finrank (K := K) (V := ↥W')
-  rw [h1, h2] at h
-  exact Nat.pow_right_injective (Finite.one_lt_card (α := K)) h
-
 theorem finrank_map_mulVecLin_gl [Finite K] (A : GL (Fin m) K)
     (W : Submodule K (Fin m → K)) :
     finrank K (W.map (mulVecLin (A : Matrix (Fin m) (Fin m) K))) = finrank K W := by
-  refine finrank_eq_of_natCard_eq ?_
+  refine finrank_eq_of_card_eq ?_
   have hinj : Function.Injective (mulVecLin (A : Matrix (Fin m) (Fin m) K)) := fun v w h => by
     have h1 := congrArg (fun u => ((A⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ u) h
     simpa [mulVec_mulVec] using h1
@@ -38,7 +32,7 @@ theorem finrank_map_mulVecLin_gl [Finite K] (A : GL (Fin m) K)
 theorem finrank_map_mulVecLin_sl [Finite K] (g : SpecialLinearGroup (Fin m) K)
     (W : Submodule K (Fin m → K)) :
     finrank K (W.map (mulVecLin (g : Matrix (Fin m) (Fin m) K))) = finrank K W := by
-  refine finrank_eq_of_natCard_eq ?_
+  refine finrank_eq_of_card_eq ?_
   have hinj : Function.Injective (mulVecLin (g : Matrix (Fin m) (Fin m) K)) := by
     intro v w h
     have h2 : ((g⁻¹ : SpecialLinearGroup (Fin m) K) : Matrix (Fin m) (Fin m) K) *
@@ -64,7 +58,7 @@ theorem finrank_map_mulVecLin_sl [Finite K] (g : SpecialLinearGroup (Fin m) K)
 
 theorem finrank_coordImage [Finite K] (σ : K ≃+* K) (W : Submodule K (Fin m → K)) :
     finrank K (coordImage σ W) = finrank K W := by
-  refine finrank_eq_of_natCard_eq (Nat.card_congr
+  refine finrank_eq_of_card_eq (Nat.card_congr
     { toFun := fun v => ⟨fun i => σ.symm ((v : Fin m → K) i), v.2⟩
       invFun := fun w => ⟨fun i => σ ((w : Fin m → K) i), coord_mem_coordImage w.2⟩
       left_inv := fun v => Subtype.ext (by funext i; simp)

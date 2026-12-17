@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
 public import CFSG.LocalAnalysis.SignalizerFunctor.OddPGroupCubicDifferences
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

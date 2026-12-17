@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.OutE6
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.OutTwE6Mark
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Field
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,20 +41,20 @@ theorem fieldActor_twE6_commutator_model {d : ℕ} (hd : 1 ≤ d) {K : Type} [Fi
   obtain ⟨T, hTdef⟩ : ∃ T, fr ^ d = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ 2 ^ d := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hfr d c
+    exact pow_apply_eq_pow_of_frobenius hfr d c
   have hT6 : T ^ (2 * 3) = 1 := by
     rw [← hTdef, ← pow_mul, show d * (2 * 3) = orderOf fr by rw [hord]; ring,
       pow_orderOf_eq_one]
   obtain ⟨ε, hεdef⟩ : ∃ ε, T ^ (3 + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ 2 ^ (d * (3 + 1)) := fun c => by
     rw [← hεdef, ← hTdef, ← pow_mul]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hε3 : ε ^ 3 = 1 := by
     rw [← hεdef, ← pow_mul, show (3 + 1) * 3 = 2 * 3 * 2 by norm_num, pow_mul, hT6, one_pow]
   obtain ⟨κ, hκdef⟩ : ∃ κ, T ^ 2 = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ 2 ^ (2 * d) := fun c => by
     rw [← hκdef, ← hTdef, ← pow_mul, mul_comm]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hσ₀ : ∀ c, (fixSubfieldRestrict T κ c : K) = (c : K) ^ 2 ^ d := fun c => by
     rw [coe_fixSubfieldRestrict, hT]
   obtain ⟨-, hkcard, hJC, hδord, hderived, hsimple, hnc, -⟩ :=
@@ -63,8 +67,8 @@ theorem fieldActor_twE6_commutator_model {d : ℕ} (hd : 1 ≤ d) {K : Type} [Fi
   have hεo : orderOf ε = 3 := orderOf_eq_prime hε3 hεne
   have hz : Subgroup.zpowers ε = Subgroup.zpowers η := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hη hε3
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hεo
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hη hε3
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hεo
         (by rw [← hη]; exact pow_orderOf_eq_one _)
   have hzA : Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ ε) =
       Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ η) := by
@@ -143,7 +147,7 @@ theorem upD42Chev2Out_twE6 :
     let θ : S ≃* twistedE6RootGroup K σ := eK.symm
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     by_cases hdiag : MulAut.congr θ α ∈ twistedE6Inn K σ ⊔ twistedE6Diag K σ
-    · have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup_noncomm hnab
+    · have hZS : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
       obtain ⟨L, hL, hD⟩ := exists_D41_component_of_upD42Pumpup hs hnab ⟨.twistedE6 q, hv⟩ rfl
         (by simpa using (show (3 : ℕ) ≠ q.p by omega)) ⟨e⟩ hp
       have hmark := CFSG.StandardType.UpD42Out.rawMarking_of_mem_twistedE6Inndiag hZS

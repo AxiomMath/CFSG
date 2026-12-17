@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.RigidFrame
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -63,11 +65,11 @@ theorem cE_zE
 
 theorem zpow_val_mul
     (a b : ZMod 2) : c.zE ^ (a + b).val = c.zE ^ a.val * c.zE ^ b.val :=
-  pow_val_add c.zE_sq a b
+  zpow_val_add c.zE_sq a b
 
 theorem zpow_val_inj
     {a b : ZMod 2} (h : c.zE ^ a.val = c.zE ^ b.val) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · rfl
   · rw [ZMod.val_zero, val_one_two, pow_zero, pow_one] at h
     exact absurd h.symm c.zE_ne_one
@@ -189,7 +191,7 @@ theorem Bm_y_left
   rw [c.Bm_mA]
 
 theorem add_eq_self {x y : ZMod 2} (h : x + y = y) : x = 0 := by
-  rcases zmod_two_cases x with rfl | rfl <;> rcases zmod_two_cases y with rfl | rfl <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one x with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one y with rfl | rfl <;>
     first | rfl | exact absurd h (by decide)
 
 theorem F1_0

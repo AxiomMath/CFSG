@@ -55,7 +55,7 @@ theorem sq_prod_mem {a b : X} (ha : a ∈ C.S₂) (hb : b ∈ C.S₂) (a0 : act 
   have hbN := C.S₂_le hb
   obtain ⟨-, ca1, ca2⟩ := C.cong_q₁ haN a0 a1 a2
   obtain ⟨-, cb1, cb2⟩ := C.cong_q₂ hbN b0 b1 b2
-  have hvF : C.v' ∈ C.Fv := mem_sup_right (mem_zpowers _)
+  have hvF : C.v' ∈ C.Fv := Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨f₁, hf₁, ha2'⟩ : ∃ f ∈ C.Fv, a ^ 2 = f * C.w₁' := ⟨_, ha2, by group⟩
   obtain ⟨f₂, hf₂, hb2'⟩ : ∃ f ∈ C.Fv, b ^ 2 = f * C.D₁.w₂ := ⟨_, hb2, by group⟩
   obtain ⟨e₁, he₁, he₁w⟩ : ∃ e ∈ C.E₀, b * C.w₁' * b⁻¹ = e * (C.v' * C.w₁') :=
@@ -86,7 +86,7 @@ theorem sq_prod_mem {a b : X} (ha : a ∈ C.S₂) (hb : b ∈ C.S₂) (a0 : act 
     have h2 : a * b ^ 2 * a⁻¹ = f₂ * (e₂ * (C.v' * C.D₁.w₂)) := by
       rw [hb2', show a * (f₂ * C.D₁.w₂) * a⁻¹ = (a * f₂ * a⁻¹) * (a * C.D₁.w₂ * a⁻¹) by group,
         aF _ hf₂, he₂w]
-    have hev : e₂ * C.v' ∈ C.Fv := mul_mem (mem_sup_left he₂) hvF
+    have hev : e₂ * C.v' ∈ C.Fv := mul_mem (Subgroup.mem_sup_left he₂) hvF
     rw [h1, h2, hb2', show f₂ * (e₂ * (C.v' * C.D₁.w₂)) * (f₂ * C.D₁.w₂)⁻¹ =
       f₂ * (e₂ * C.v') * f₂⁻¹ by group, C.Fv_comm hf₂ hev, mul_inv_cancel_right]
     exact C.cong_of_mem_E0 he₂
@@ -96,7 +96,7 @@ theorem sq_prod_mem {a b : X} (ha : a ∈ C.S₂) (hb : b ∈ C.S₂) (a0 : act 
     have h2 : b * a ^ 2 * b⁻¹ = f₁ * (e₁ * (C.v' * C.w₁')) := by
       rw [ha2', show b * (f₁ * C.w₁') * b⁻¹ = (b * f₁ * b⁻¹) * (b * C.w₁' * b⁻¹) by group,
         bF _ hf₁, he₁w]
-    have hev : e₁ * C.v' ∈ C.Fv := mul_mem (mem_sup_left he₁) hvF
+    have hev : e₁ * C.v' ∈ C.Fv := mul_mem (Subgroup.mem_sup_left he₁) hvF
     rw [h1, h2, ha2', show f₁ * (e₁ * (C.v' * C.w₁')) * (f₁ * C.w₁')⁻¹ =
       f₁ * (e₁ * C.v') * f₁⁻¹ by group, C.Fv_comm hf₁ hev, mul_inv_cancel_right]
     exact C.cong_of_mem_E0 he₁
@@ -118,7 +118,7 @@ theorem sq_prod_mem {a b : X} (ha : a ∈ C.S₂) (hb : b ∈ C.S₂) (a0 : act 
     exact C.cong_mul (C.Fv_le_Q₁ hf) (C.cong_refl f) cb2
   · obtain ⟨f, hf, hfd⟩ : ∃ f ∈ C.Fv, d = f * (C.w₁' * C.D₁.w₂) := ⟨_, h, by group⟩
     set g := f₁ * (e₁ * C.v') with hgdef
-    have hg : g ∈ C.Fv := mul_mem hf₁ (mul_mem (mem_sup_left he₁) hvF)
+    have hg : g ∈ C.Fv := mul_mem hf₁ (mul_mem (Subgroup.mem_sup_left he₁) hvF)
     have hba : b * a ^ 2 * b⁻¹ = g * C.w₁' := by
       rw [ha2', show b * (f₁ * C.w₁') * b⁻¹ = (b * f₁ * b⁻¹) * (b * C.w₁' * b⁻¹) by group,
         bF _ hf₁, he₁w, hgdef]
@@ -141,7 +141,7 @@ theorem sq_prod_mem {a b : X} (ha : a ∈ C.S₂) (hb : b ∈ C.S₂) (a0 : act 
         _ = (f * g * f₂) * (C.w₁' * C.D₁.w₂) ^ 2 := by rw [pow_two]; group
     rw [e2]
     exact mul_mem (mul_mem (mul_mem hf hg) hf₂)
-      (mem_sup_left (C.sq_mem_E0 (mul_mem C.w₁'_mem_Q₁ C.w₂_mem_Q₁)))
+      (Subgroup.mem_sup_left (C.sq_mem_E0 (mul_mem C.w₁'_mem_Q₁ C.w₂_mem_Q₁)))
 
 theorem conj_Fv_mul {b c : X} (bF : ∀ f ∈ C.Fv, b * f * b⁻¹ = f) (hc : c ∈ C.D₁.Q₁)
     (hcv : c * C.v' = C.v' * c) : ∀ f ∈ C.Fv, (b * c) * f * (b * c)⁻¹ = f := fun f hf => by

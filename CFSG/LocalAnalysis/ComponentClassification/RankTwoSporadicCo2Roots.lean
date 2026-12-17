@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,7 +16,7 @@ theorem monoW_map_conj_iff {X : Subgroup W} (hX : X.Normal) (pw : Bool) (E : Sub
     (w : W) : MonoW X pw (E.map (MulAut.conj w).toMonoidHom) ↔ MonoW X pw E := by
   set σ := (MulAut.conj w).toMonoidHom
   have hσ : Function.Injective σ := (MulAut.conj w).injective
-  have hXσ : X.map σ = X := map_conj_eq_of_normal hX w
+  have hXσ : X.map σ = X := map_conj_of_normal hX w
   unfold MonoW
   constructor
   · rintro (⟨v, hv, h4⟩ | ⟨hpw, hP⟩)
@@ -79,7 +81,7 @@ theorem exists_conj_pair {x : W} {T : Subgroup W} (hT : IsSylowOf 2 T (centraliz
     calc g * v * g⁻¹ * (g * a * g⁻¹) = g * (v * a) * g⁻¹ := by group
       _ = g * (a * v) * g⁻¹ := by rw [hva]
       _ = g * a * g⁻¹ * (g * v * g⁻¹) := by group
-  have hV'2 : IsPGroup 2 (V.map σ) := ((isPGroup_of_isElemAbelian hE).to_le hVE).map σ
+  have hV'2 : IsPGroup 2 (V.map σ) := ((Quasithin.G92.isPGroup_two_of_elem hE).to_le hVE).map σ
   obtain ⟨m, hmC, hm⟩ := exists_conj_le_of_isSylowOf hT hV'2 hV'C
   have hmx : m * x = x * m := mem_centralizer_singleton_iff.mp hmC
   refine ⟨m⁻¹ * g, ?_, ?_⟩
@@ -134,28 +136,6 @@ theorem monoW_of_roots {X : Subgroup W} (hX : X.Normal) {pw : Bool} {Y : Subgrou
     rw [← hxa]
     group
 
-theorem exists_mem_of_index_le_two {X E : Subgroup W} (hXi : X.index ≤ 2)
-    (hE4 : 4 ≤ Nat.card E) : ∃ a ∈ E, a ≠ 1 ∧ a ∈ X := by
-  have hidx : (X.subgroupOf E).index ≤ 2 := by
-    have h := Subgroup.relIndex_le_of_le_right (H := X) (le_top : E ≤ ⊤)
-      (by rw [relIndex_top_right]; exact index_ne_zero_of_finite)
-    rw [relIndex_top_right] at h
-    exact h.trans hXi
-  have hmul := (X.subgroupOf E).card_mul_index
-  have hcard : 2 ≤ Nat.card (X.subgroupOf E) := by
-    by_contra hlt
-    push Not at hlt
-    have : Nat.card E ≤ 2 := by
-      rw [← hmul]
-      calc Nat.card (X.subgroupOf E) * (X.subgroupOf E).index ≤ 1 * 2 :=
-            Nat.mul_le_mul (by omega) hidx
-        _ = 2 := by norm_num
-    omega
-  have hne : X.subgroupOf E ≠ ⊥ := (Subgroup.one_lt_card_iff_ne_bot _).mp (by omega)
-  obtain ⟨⟨⟨a, haE⟩, haX⟩, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
-  refine ⟨a, haE, fun h1 => ha1 (Subtype.ext (Subtype.ext h1)), ?_⟩
-  rwa [mem_subgroupOf] at haX
-
 theorem yCensus17_of_roots {X : Subgroup W} (hX : X.Normal) (hXi : X.index ≤ 2) {k : ℕ}
     (x : ℕ → W) (T : ℕ → Subgroup W) (hT : ∀ i < k, IsSylowOf 2 (T i) (centralizer {x i}))
     (hcls : ∀ a ∈ X, a ^ 2 = 1 → a ≠ 1 → ∃ i < k, IsConj a (x i))
@@ -163,7 +143,7 @@ theorem yCensus17_of_roots {X : Subgroup W} (hX : X.Normal) (hXi : X.index ≤ 2
       MonoW X true (closure {x i, b}) ∨ ∃ j < i, IsConj b (x j) ∨ IsConj (x i * b) (x j)) :
     YCensus17 X (fun _ => False) := by
   intro E hE hE4 _
-  obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_index_le_two hXi hE4
+  obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_index_two hXi hE4
   obtain ⟨i, hik, hai⟩ := hcls a haX (hE.2 a haE) ha1
   rcases monoW_of_roots hX (normal_top (G := W)) x T hT
       (fun i hi b hb hb2 hb1 hbx _ => hw i hi b hb hb2 hb1 hbx) i hik hE le_top hE4 haE hai
@@ -181,7 +161,7 @@ theorem yCensusII_of_innerRoots {X : Subgroup W} (hX : X.Normal) (hXi : X.index 
     by_contra hcon
     push Not at hcon
     exact hEX hcon
-  obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_index_le_two hXi hE4
+  obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_index_two hXi hE4
   obtain ⟨i, hik, hai⟩ := hcls a haX (hE.2 a haE) ha1
   obtain ⟨h, hxa, hbT⟩ := exists_conj_pair (hT i hik) hE haE hyE hai
   have hb2 : (h * y * h⁻¹) ^ 2 = 1 := by rw [conj_pow, hE.2 y hyE, mul_one, mul_inv_cancel]
@@ -212,7 +192,7 @@ theorem yCensus17_of_innerRoots {X : Subgroup W} (hX : X.Normal) (hXi : X.index 
     YCensus17 X (fun _ => False) := by
   intro E hE hE4 _
   by_cases hEX : E ≤ X
-  · obtain ⟨a, haE, ha1, -⟩ := exists_mem_of_index_le_two hXi hE4
+  · obtain ⟨a, haE, ha1, -⟩ := exists_mem_of_index_two hXi hE4
     obtain ⟨i, hik, hai⟩ := hcls a (hEX haE) (hE.2 a haE) ha1
     rcases monoW_of_roots hX hX x T hT hw i hik hE hEX hE4 haE hai with h | ⟨-, h⟩
     · exact Or.inl (Or.inl h)

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -128,7 +129,7 @@ theorem four_le_and_eq_three {W : Type*} [Group W] [Finite W]
     (hcard : Nat.card W = 2 ^ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hdvd : p ^ 2 ∣ Nat.card (MulAut W)) : 4 ≤ n ∧ (n ≤ 4 → n = 4 ∧ p = 3) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod] at hdvd
   have hp3 : 3 ≤ p := by
     have := hp.two_le
@@ -281,8 +282,8 @@ theorem exists_noncyclic_le_normalizer {p : ℕ} (hp : p.Prime) {M V S : Subgrou
     rwa [dite_eq_left hN] at h
   obtain ⟨E, -, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt
     (⊤ : Subgroup (↥M ⧸ (centralizer (V : Set G)).subgroupOf M))
-  have hEp : IsPGroup p E := uc22p22e_isPGroup_of_elem hE
-  have hEc : ¬ IsCyclic E := uc22p22n_not_isCyclic_of_card hp hE (by
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
+  have hEc : ¬ IsCyclic E := s16k_not_isCyclic_of_elemAbelian hp hE (by
     rw [hEcard]
     exact Nat.pow_le_pow_right hp.pos (by omega))
   obtain ⟨hSK, hSp, hSidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hS

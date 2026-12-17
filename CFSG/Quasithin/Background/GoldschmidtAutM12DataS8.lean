@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAutM12E16
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

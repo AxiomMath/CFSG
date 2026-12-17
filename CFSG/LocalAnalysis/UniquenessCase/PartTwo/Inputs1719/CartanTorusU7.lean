@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Timmesfeld.LinearRank.GLValuation
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcULevi
 import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.UnitaryBlocks
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.SplitTorus
 
 public section
 
@@ -32,12 +33,6 @@ private theorem card_hypSU_three_one {f : ℕ} {L : Type} [Field L] (h : Unitary
   rw [h3]
   norm_num
   ring
-
-private theorem factorization_pow_sub_one_u7 {f r j : ℕ} (hr : r.Prime)
-    (hr2 : r ≠ 2) (hq1 : 1 < 2 ^ f) (hrd : r ∣ 2 ^ f - 1) (hj : j ≠ 0) (hnj : ¬ r ∣ j) :
-    ((2 ^ f) ^ j - 1).factorization r = (2 ^ f - 1).factorization r := by
-  rw [CFSG.HardMathSupport.Timmesfeld.LinearRank.factorization_pow_sub_one hr hr2 hq1 hrd hj,
-    Nat.factorization_eq_zero_of_not_dvd hnj, add_zero]
 
 private theorem factorization_card_hypSU_three_one {f : ℕ} {L : Type} [Field L]
     (h : UnitaryFieldData 2 f L) {r : ℕ} (hr : r.Prime) (hq : 1 < 2 ^ f)
@@ -68,18 +63,18 @@ private theorem factorization_card_hypSU_three_one {f : ℕ} {L : Type} [Field L
   have hsub : ∀ j : ℕ, j ≠ 0 → (2 ^ f) ^ j - 1 ≠ 0 := fun j hj => by
     have := Nat.one_lt_pow hj hq
     omega
-  have h2 := factorization_pow_sub_one_u7 hr hr2 hq hrd (j := 2) (by norm_num)
+  have h2 := factorization_two_pow_pow_sub_one_of_not_dvd hr hr2 hq hrd (j := 2) (by norm_num)
     (hnot 2 (by simp))
-  have h4 := factorization_pow_sub_one_u7 hr hr2 hq hrd (j := 4) (by norm_num)
+  have h4 := factorization_two_pow_pow_sub_one_of_not_dvd hr hr2 hq hrd (j := 4) (by norm_num)
     (hnot 4 (by simp))
-  have h6 := factorization_pow_sub_one_u7 hr hr2 hq hrd (j := 6) (by norm_num)
+  have h6 := factorization_two_pow_pow_sub_one_of_not_dvd hr hr2 hq hrd (j := 6) (by norm_num)
     (hnot 6 (by simp))
   have ho3 := CFSG.GroupTheory.factorization_pow_add_one_eq_zero (k := 3) hr hr2 hmod
   have ho5 := CFSG.GroupTheory.factorization_pow_add_one_eq_zero (k := 5) hr hr2 hmod
   have ho7 := CFSG.GroupTheory.factorization_pow_add_one_eq_zero (k := 7) hr hr2 hmod
   have hq21 : ((2 ^ f) ^ 21).factorization r = 0 := by
     rw [Nat.factorization_pow]
-    simp only [Finsupp.smul_apply, smul_eq_mul, hqfac, mul_zero]
+    simp only [smul_apply, smul_eq_mul, hqfac, mul_zero]
   rw [card_hypSU_three_one h]
   have n2 := hsub 2 (by norm_num)
   have n4 := hsub 4 (by norm_num)
@@ -93,7 +88,7 @@ private theorem factorization_card_hypSU_three_one {f : ℕ} {L : Type} [Field L
       (mul_ne_zero (mul_ne_zero p3 p5) p7),
     Nat.factorization_mul (mul_ne_zero n2 n4) n6, Nat.factorization_mul n2 n4,
     Nat.factorization_mul (mul_ne_zero p3 p5) p7, Nat.factorization_mul p3 p5,
-    Finsupp.add_apply, hq21, h2, h4, h6, ho3, ho5, ho7]
+    add_apply, hq21, h2, h4, h6, ho3, ho5, ho7]
   ring
 
 private theorem factorization_card_cover_u7 {f : ℕ} {L : Type} [Field L] [Finite L]
@@ -123,39 +118,8 @@ private theorem factorization_card_cover_u7 {f : ℕ} {L : Type} [Field L] [Fini
   have hmain := congrArg (fun n : ℕ => n.factorization r) hmul
   have hk0 : Nat.card α.ker ≠ 0 := Nat.card_pos.ne'
   have hK0 : Nat.card K ≠ 0 := Nat.card_pos.ne'
-  rw [Nat.factorization_mul hk0 hK0, Finsupp.add_apply, hkerfac, zero_add] at hmain
+  rw [Nat.factorization_mul hk0 hK0, add_apply, hkerfac, zero_add] at hmain
   rw [hmain, hfacS]
-
-private theorem exists_split_torus_u7 {f r : ℕ} {L : Type} [Field L] [Finite L]
-    (h : UnitaryFieldData 2 f L) (hf1 : 1 ≤ f) (hr : r.Prime) (hr5 : 5 ≤ r)
-    (hrd : r ∣ 2 ^ f - 1) :
-    ∃ (μ : Subgroup Lˣ) (_hμ : SplitInv h μ),
-      Nat.card μ = r ^ (2 ^ f - 1).factorization r ∧ Odd (Nat.card μ) := by
-  have hr2 : r ≠ 2 := by omega
-  have hq1 : 1 < 2 ^ f := by
-    calc 1 < 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf1
-  have hqsub : 2 ^ f - 1 ≠ 0 := by omega
-  set a : ℕ := (2 ^ f - 1).factorization r with ha
-  have hdvd : r ^ a ∣ 2 ^ f - 1 := by
-    rw [ha]
-    exact (hr.pow_dvd_iff_le_factorization hqsub).2 le_rfl
-  have ha1 : 1 ≤ a := by
-    rw [ha]
-    exact (hr.dvd_iff_one_le_factorization hqsub).1 hrd
-  have hdvdq : r ^ a ∣ Nat.card L - 1 := by
-    rw [h.card, show 2 * f = f * 2 by ring, pow_mul]
-    have hsq : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-      rw [mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
-    rw [hsq]
-    exact dvd_mul_of_dvd_left hdvd _
-  obtain ⟨ζ, hζ⟩ := CFSG.GroupTheory.WeirSylow.exists_units_orderOf_eq (L := L) hdvdq
-  refine ⟨Subgroup.zpowers ζ, ?_, ?_, ?_⟩
-  · exact splitInv_zpowers h (d := r ^ a) (Nat.one_lt_pow (by omega) hr.one_lt)
-      (by rw [← hζ]; exact pow_orderOf_eq_one ζ) hdvd
-  · rw [Nat.card_zpowers, hζ]
-  · rw [Nat.card_zpowers, hζ]
-    exact (hr.odd_of_ne_two hr2).pow
 
 private theorem exists_comm_subgroup_u7
     {K : Type} [Group K] [Finite K] {f r : ℕ}
@@ -181,7 +145,7 @@ private theorem exists_comm_subgroup_u7
   have : CharP L 2 := h.charP
   obtain ⟨α, hα, hker, -⟩ :=
     uc22pwliu_exists_cover (K := L) h (r := 3) (ε := 1) (by norm_num) (by norm_num) hf2 hqs e
-  obtain ⟨μ, hμ, hcardμ, hoddμ⟩ := exists_split_torus_u7 h hf1 hr hr5 hrd
+  obtain ⟨μ, hμ, hcardμ, hoddμ⟩ := exists_split_torus_u6 h hf1 hr hr5 hrd
   let D : Subgroup (hypSU h 3 1) := (splitTorusHom h 3 1 μ hμ).range
   have hDab : IsMulCommutative D := splitTorusHom_range_comm hμ
   have hcardDmap : Nat.card (D.map α) = r ^ (3 * (2 ^ f - 1).factorization r) := by
@@ -256,16 +220,6 @@ private theorem coe_u7E (h : UnitaryFieldData 2 f L) {μ : Subgroup Lˣ}
         (1 : Fin 1 → Lˣ)) := by
   rw [u7E]
   exact coe_splitTorusHom hμ _
-
-private theorem u7E_extend_apply_last {μ : Subgroup Lˣ} (x : Fin 2 → μ) :
-    Function.ExtendByOne.hom μ (Fin.castSucc : Fin 2 → Fin 3) x 2 = 1 := by
-  rw [show Function.ExtendByOne.hom μ (Fin.castSucc : Fin 2 → Fin 3) x 2 =
-      Function.extend (Fin.castSucc : Fin 2 → Fin 3) x 1 2 from rfl]
-  exact Function.extend_apply' _ _ _ (by
-    rintro ⟨i, hi⟩
-    have h := congrArg Fin.val hi
-    simp at h
-    omega)
 
 private theorem u7E_entries_eq_one (h : UnitaryFieldData 2 f L) {μ : Subgroup Lˣ}
     (x : Fin 2 → μ) :
@@ -481,67 +435,6 @@ private theorem u7_exists_E (h : UnitaryFieldData 2 f L) {μ : Subgroup Lˣ}
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_fun, hcardμ]
     norm_num
 
-private theorem exists_order_p_elements_u7 (h : UnitaryFieldData 2 f L) [Finite L]
-    {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (hpdvd : p ∣ 2 ^ f + 1) :
-    ∃ (t₀ : Lˣ) (y₀ : hypSU h 1 0), orderOf t₀ = p ∧ orderOf y₀ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpunits : p ∣ Nat.card Lˣ := by
-    rw [Nat.card_units, h.card, show 2 * f = f * 2 by ring, pow_mul]
-    have hsq : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-      rw [mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
-    rw [hsq]
-    exact dvd_mul_of_dvd_right hpdvd _
-  obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) p hpunits
-  have hpy : p ∣ Nat.card (hypSU h 1 0) := by
-    rw [CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcU_card_hypSU_nat h
-      (r := 1) (ε := 0) (by norm_num) (by norm_num)]
-    have hsq : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
-      rw [mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
-    have hoddprod : CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcUOddProd
-        (2 ^ f) 2 = 1 := by
-      simp [CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcUOddProd]
-    simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Finset.range_one,
-      Finset.prod_singleton, pow_one, mul_one]
-    rw [hoddprod, mul_one, hsq]
-    exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hpdvd _) _
-  obtain ⟨y₀, hy₀⟩ := exists_prime_orderOf_dvd_card' (G := hypSU h 1 0) p hpy
-  exact ⟨t₀, y₀, ht₀, hy₀⟩
-
-private theorem card_comm_pow_prod_zpowers_u7 {h : UnitaryFieldData 2 f L} {p : ℕ}
-    {t₀ : Lˣ} {y₀ : hypSU h 1 0} (ht₀ : orderOf t₀ = p) (hy₀ : orderOf y₀ = p) :
-    Nat.card ((Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀)) = p ^ 2 ∧
-      (∀ a b : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a * b = b * a) ∧
-      ∀ a : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a ^ p = 1 := by
-  have hcard : Nat.card ((Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀)) = p ^ 2 := by
-    rw [Nat.card_congr (Subgroup.prodEquiv (Subgroup.zpowers t₀)
-      (Subgroup.zpowers y₀)).toEquiv, Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers,
-      ht₀, hy₀, pow_two]
-  have hcomm : ∀ a b : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a * b = b * a := by
-    intro a b
-    apply Subtype.ext
-    apply Prod.ext
-    · change (a : Lˣ × hypSU h 1 0).1 * (b : Lˣ × hypSU h 1 0).1 =
-        (b : Lˣ × hypSU h 1 0).1 * (a : Lˣ × hypSU h 1 0).1
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp a.2).1
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp b.2).1
-      rw [← hm, ← hn, zpow_mul_comm]
-    · change (a : Lˣ × hypSU h 1 0).2 * (b : Lˣ × hypSU h 1 0).2 =
-        (b : Lˣ × hypSU h 1 0).2 * (a : Lˣ × hypSU h 1 0).2
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp a.2).2
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Subgroup.mem_prod.mp b.2).2
-      rw [← hm, ← hn, zpow_mul_comm]
-  have hpow : ∀ a : (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀), a ^ p = 1 := by
-    intro a
-    apply Subtype.ext
-    apply Prod.ext
-    · change (a : Lˣ × hypSU h 1 0).1 ^ p = (1 : Lˣ)
-      rw [← orderOf_dvd_iff_pow_eq_one]
-      exact (orderOf_dvd_of_mem_zpowers (Subgroup.mem_prod.mp a.2).1).trans (by rw [ht₀])
-    · change (a : Lˣ × hypSU h 1 0).2 ^ p = (1 : hypSU h 1 0)
-      rw [← orderOf_dvd_iff_pow_eq_one]
-      exact (orderOf_dvd_of_mem_zpowers (Subgroup.mem_prod.mp a.2).2).trans (by rw [hy₀])
-  exact ⟨hcard, hcomm, hpow⟩
-
 private theorem u7_pRank_centralizer (h : UnitaryFieldData 2 f L) [Finite L]
     {μ : Subgroup Lˣ} (hμ : SplitInv h μ) {K : Type} [Group K] [Finite K]
     {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpdvd : p ∣ 2 ^ f + 1)
@@ -550,9 +443,9 @@ private theorem u7_pRank_centralizer (h : UnitaryFieldData 2 f L) [Finite L]
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (Subgroup.centralizer
       (((α.comp (u7E h μ hμ)).range : Subgroup K) : Set K))) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨t₀, y₀, ht₀, hy₀⟩ := exists_order_p_elements_u7 h hp hp2 hpdvd
+  obtain ⟨t₀, y₀, ht₀, hy₀⟩ := exists_order_p_elements_u6 h hp hp2 hpdvd
   let A : Subgroup (Lˣ × hypSU h 1 0) := (Subgroup.zpowers t₀).prod (Subgroup.zpowers y₀)
-  have hA := card_comm_pow_prod_zpowers_u7 (h := h) ht₀ hy₀
+  have hA := card_comm_pow_prod_zpowers (h := h) ht₀ hy₀
   let F : A →* Subgroup.centralizer
       (((α.comp (u7E h μ hμ)).range : Subgroup K) : Set K) :=
     MonoidHom.codRestrict ((α.comp (u7β h)).comp A.subtype) _

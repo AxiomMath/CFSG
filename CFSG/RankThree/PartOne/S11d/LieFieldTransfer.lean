@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.LieComponentTransfer
 public import CFSG.RankThree.PartOne.S11d.FieldFFTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup CFSG
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem not_le_center_of_isQuasisimple' {X : Type*} [Group X] {Q : Subgroup X}
-    (hQ : CFSG.IsQuasisimple ↥Q) : ¬ Q ≤ Subgroup.center X := by
-  intro hle
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have h : a * b = b * a := Subtype.ext (Subgroup.mem_center_iff.mp (hle a.2) b).symm
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem isComponentOf_map_centerQuotient {p : ℕ} (hp : p.Prime) {J : Subgroup G}
     (hZ : ¬ p ∣ Nat.card (Subgroup.center ↥J)) {d : G} (hdJ : d ∈ J) (hdp : d ^ p = 1)
@@ -102,7 +93,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.RankThree.PartOne.Sec66T
 open CFSG.RankThree.PartOne.FieldFix
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 @[expose] def LieFieldOnComponentT (t : StatedLieTag) : Prop :=
   ∀ (T : Type) [Group T] [Finite T] (p : ℕ), p.Prime → 5 ≤ p → LocalRankLeTwo p T →
@@ -117,47 +107,11 @@ open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
       ∃ t₁ ∈ D, α t₁ = t₁ ∧ ∃ t₂ ∈ D, α t₂ = t₂ ∧ (∃ k : ℕ, orderOf t₁ = 2 ^ k) ∧
         (∃ k : ℕ, orderOf t₂ = 2 ^ k) ∧ t₁ * t₂ ≠ t₂ * t₁
 
-theorem exists_mul_of_mem_sup_centralizer_self (D : Subgroup G) {z : G}
-    (hz : z ∈ D ⊔ Subgroup.centralizer (D : Set G)) :
-    ∃ e ∈ D, ∃ c ∈ Subgroup.centralizer (D : Set G), z = e * c := by
-  have hDN : D ≤ Subgroup.normalizer ((Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
-    intro g hg
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have h0 : g * x = x * g := (Subgroup.mem_centralizer_iff.mp hx) g hg
-      have h1 : g * x * g⁻¹ = x := by rw [h0, mul_assoc, mul_inv_cancel, mul_one]
-      rw [h1]
-      exact hx
-    · intro hy
-      rw [Subgroup.mem_centralizer_iff] at hy ⊢
-      intro h₀ hh₀
-      have h2 := hy (g * h₀ * g⁻¹) (D.mul_mem (D.mul_mem hg hh₀) (D.inv_mem hg))
-      have h3 : g * (h₀ * x) * g⁻¹ = g * (x * h₀) * g⁻¹ := by
-        calc g * (h₀ * x) * g⁻¹ = (g * h₀ * g⁻¹) * (g * x * g⁻¹) := by group
-          _ = (g * x * g⁻¹) * (g * h₀ * g⁻¹) := h2
-          _ = g * (x * h₀) * g⁻¹ := by group
-      exact mul_left_cancel (mul_right_cancel h3)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hDN] at hz
-  obtain ⟨e, he, c, hc, rfl⟩ := hz
-  exact ⟨e, he, c, hc, rfl⟩
-
 theorem centerQuotientConj_mk_apply {J : Subgroup G} {u : G}
     (hu : u ∈ Subgroup.normalizer (J : Set G)) (g : ↥J) :
     centerQuotientConj J ⟨u, hu⟩ (g : ↥J ⧸ Subgroup.center ↥J) =
       ((⟨u * (g : G) * u⁻¹, (Subgroup.mem_normalizer_iff.mp hu (g : G)).mp g.2⟩ : ↥J) :
         ↥J ⧸ Subgroup.center ↥J) := rfl
-
-theorem nonempty_centerQuotientEquiv_of_surjective {P Q : Type*} [Group P] [Group Q]
-    (hP : Group.IsPerfect P) (f : P →* Q) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact (CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker).symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
 
 variable [Finite G]
 
@@ -321,12 +275,12 @@ theorem lieFieldOnComponent_of_tags (hOdd : OddCenterLie) (hT : ∀ t, LieFieldO
       rw [Subgroup.mem_center_iff]
       intro h
       exact Subtype.ext (Subgroup.mem_center_iff.mp h2 (h : ↥J))
-    obtain ⟨e₂⟩ := nonempty_centerQuotientEquiv_of_surjective hD'q.1 f hf hker
+    obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hD'q.1 f hf hker
     let e₁ : ↥D ≃* ↥D' := (Subgroup.subgroupOfEquivOfLe hDJ).symm
     let e₃ : ↥D ⧸ Subgroup.center ↥D ≃* ↥D' ⧸ Subgroup.center ↥D' :=
       QuotientGroup.congr (Subgroup.center ↥D) (Subgroup.center ↥D') e₁
         (Subgroup.map_center_eq e₁)
-    exact ⟨t', n', f', hf', lieModel_of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
+    exact ⟨t', n', f', hf', Blueprint.LieModel.of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
   ·
     obtain ⟨g₁, hg₁D, hug₁, hg₁o, hg₁J, hg₁t⟩ :=
       exists_two_element_lift hp hZ hZ2 hu hup ht₁ hα₁ ho₁

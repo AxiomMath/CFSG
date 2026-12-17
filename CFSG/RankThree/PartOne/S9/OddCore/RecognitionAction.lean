@@ -75,11 +75,11 @@ theorem card_modEq_card_inf_centralizer [Finite G] (Y : Subgroup G) {a : G}
     exact h
   have hσ5 : σ ^ 5 ^ 1 = 1 := by
     rw [pow_one, hσ, ← map_pow, hconj5, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ5
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ5
   have hfix : ∀ y : ↥Y,
-      y ∈ (Equiv.Perm.support σ)ᶜ ↔ (y : G) ∈ Subgroup.centralizer ({a} : Set G) := by
+      y ∈ (Equiv.Perm.supportFinset σ)ᶜ ↔ (y : G) ∈ Subgroup.centralizer ({a} : Set G) := by
     intro y
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not,
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not,
       Subgroup.mem_centralizer_singleton_iff]
     have hσy : ((σ y : ↥Y) : G) = a * (y : G) * a⁻¹ := rfl
     rw [Subtype.ext_iff, hσy]
@@ -90,7 +90,7 @@ theorem card_modEq_card_inf_centralizer [Finite G] (Y : Subgroup G) {a : G}
     · intro h
       calc a * (y : G) * a⁻¹ = y * a * a⁻¹ := by rw [← h]
         _ = y := by group
-  have hcard : ((Equiv.Perm.support σ)ᶜ).card =
+  have hcard : ((Equiv.Perm.supportFinset σ)ᶜ).card =
       Nat.card (Y ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) := by
     rw [← Nat.card_eq_finsetCard]
     refine Nat.card_congr (Equiv.ofBijective

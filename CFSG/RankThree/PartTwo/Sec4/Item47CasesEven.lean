@@ -7,6 +7,9 @@ public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.RankThree.PartTwo.Sec4.Item47LThree
 public import CFSG.RankThree.PartTwo.Sec4.Item47SpFour
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -22,16 +25,6 @@ open Matrix
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem two_pow_mod_three_of_even {n : ℕ} (h : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (h : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem projSU_eq_map_statedSU (n p f : ℕ) [Fact p.Prime] :
     projSU n p f = (CFSG.Assembly.LowTwoRank.StatedSU n (p ^ f)
       (GaloisField p (2 * f))).map (ProjGenLinGroup.mk : GL (Fin n) _ →* _) :=
@@ -41,12 +34,6 @@ theorem projSU_eq_map_statedSU (n p f : ℕ) [Fact p.Prime] :
     projSU n p f ≃* CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedSU n (p ^ f) (GaloisField p (2 * f))) :=
   CFSG.PGLModel.projSUEquivStatedProj n p f
-
-theorem isSimpleGroup_projectiveSL_three (K : Type) [Field K] :
-    IsSimpleGroup (projectiveSL 3 K) :=
-  have := (CFSG.LinearGroups.linear_projective_simple (K := K) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K).symm.isSimpleGroup
 
 theorem alt47_of_psl2_even {n : ℕ} (hn : 1 ≤ n)
     (e₁ : L ⧸ aschbacherSolvableCore 3 L ≃* projSL 2 (GaloisField 2 n)) {a : G}
@@ -68,10 +55,10 @@ theorem alt47_of_projSL_three_even (hG : SectionFourHyp G)
   rcases inducesKindPSL_diagonal_or_field L (le_refl 3) ha3 hout E with hd | hf
   · rcases Nat.even_or_odd n with hev | hodd
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn,
-        Or.inr (Or.inl ⟨two_pow_mod_three_of_even hev, ⟨e₁⟩⟩),
+        Or.inr (Or.inl ⟨two_pow_mod_three_even hev, ⟨e₁⟩⟩),
         InducesStdKind.psl 3 (GaloisField 2 n) (le_refl 3) ⟨E, hd⟩⟩)))
     · exact (false_of_inducesKind_diagonal (psl_inndiag_cube
-        (Or.inr (not_three_dvd_card_units hK (two_pow_mod_three_of_odd hodd)))) hd ha3).elim
+        (Or.inr (not_three_dvd_card_units hK (two_pow_mod_three_odd hodd)))) hd ha3).elim
   · rcases Nat.even_or_odd n with hev | hodd
     · have : IsSimpleGroup (projectiveSL 3 (GaloisField 2 n)) :=
         isSimpleGroup_projectiveSL_three _
@@ -88,17 +75,17 @@ theorem alt47_of_projSU_three_even (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSol
   ·
     obtain rfl : n = 1 := by omega
     have := Sec13.isSolvable_projSU_two
-    exact (false_of_isQuasisimple_of_isSolvable hq
+    exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
       (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)).elim
   · have hU := unitaryFieldData_galoisField 2 n hn
     have hq2 : 2 < 2 ^ n := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2)
     set E := e₁.trans (projSUEquivUnitaryPSU 2 n hU)
     rcases inducesKindPSU3_diagonal_or_field L hq2 ha3 hout E with hd | hf
     · rcases Nat.even_or_odd n with hev | hodd
-      · have := two_pow_mod_three_of_even hev
+      · have := two_pow_mod_three_even hev
         exact (false_of_inducesKind_diagonal (psu3_inndiag_cube (by omega)) hd ha3).elim
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn,
-          Or.inr (Or.inr ⟨two_pow_mod_three_of_odd hodd, ⟨e₁⟩⟩),
+          Or.inr (Or.inr ⟨two_pow_mod_three_odd hodd, ⟨e₁⟩⟩),
           InducesStdKind.psu3 hU hq2 ⟨E, hd⟩⟩)))
     · exact Or.inr (Or.inr (Or.inl ⟨Or.inl ⟨n, hn, Or.inr (Or.inr (Or.inl ⟨e₁⟩))⟩,
         InducesStdKind.psu3 hU hq2 ⟨E, hf⟩⟩))
@@ -159,10 +146,10 @@ theorem alt47_of_slThreeEps_even (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSolva
     · rcases Nat.even_or_odd n with hev | hodd
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn,
           Or.inl ⟨K, inferInstance, inferInstance,
-            Or.inl ⟨hK, two_pow_mod_three_of_even hev, ⟨e₁⟩⟩⟩,
+            Or.inl ⟨hK, two_pow_mod_three_even hev, ⟨e₁⟩⟩⟩,
           InducesStdKind.sl 3 K (le_refl 3) ⟨E', hx, hd⟩⟩)))
       · exact (hd.2 (psl_inndiag_cube
-          (Or.inr (not_three_dvd_card_units hK (two_pow_mod_three_of_odd hodd))) _ hd.1
+          (Or.inr (not_three_dvd_card_units hK (two_pow_mod_three_odd hodd))) _ hd.1
           (descendAut_inducedAutHom_pow_three hx ha3))).elim
     · rcases Nat.even_or_odd n with hev | hodd
       · obtain ⟨m, rfl⟩ := hev
@@ -170,7 +157,7 @@ theorem alt47_of_slThreeEps_even (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSolva
           ⟨K, inferInstance, inferInstance, by rw [hK, two_mul], ⟨e₁⟩⟩))⟩,
           InducesStdKind.sl 3 K (le_refl 3) ⟨E', hx, hf⟩⟩))
       · have h3n : ¬ 3 ∣ 2 ^ n - 1 := by
-          have := two_pow_mod_three_of_odd hodd
+          have := two_pow_mod_three_odd hodd
           omega
         obtain ⟨e₂⟩ := nonempty_statedSL_mulEquiv_projSL (p := 2) hn hK h3n
         exact Or.inr (Or.inr (Or.inl ⟨Or.inr ⟨n, hodd, Or.inr (Or.inl ⟨e₁.trans e₂⟩)⟩,
@@ -186,7 +173,7 @@ theorem alt47_of_slThreeEps_even (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSolva
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3)
           (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-      exact (false_of_isQuasisimple_of_isSolvable hq
+      exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)).elim
     · have hq2 : 2 < 2 ^ n :=
         lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2)
@@ -194,12 +181,12 @@ theorem alt47_of_slThreeEps_even (hq : CFSG.IsQuasisimple (L ⧸ aschbacherSolva
       rcases inducesKindSU3_diagonal_or_field L hU hq2 ha3 hout E with
         ⟨E', hx, hd⟩ | ⟨E', hx, hf⟩
       · rcases Nat.even_or_odd n with hev | hodd
-        · have := two_pow_mod_three_of_even hev
+        · have := two_pow_mod_three_even hev
           exact (hd.2 (psu3_inndiag_cube (by omega) _ hd.1
             (suDescend_inducedAutHom_pow_three hq2 hx ha3))).elim
         · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn,
             Or.inl ⟨K, inferInstance, inferInstance,
-              Or.inr ⟨hK, two_pow_mod_three_of_odd hodd, ⟨e₁⟩⟩⟩,
+              Or.inr ⟨hK, two_pow_mod_three_odd hodd, ⟨e₁⟩⟩⟩,
             InducesStdKind.su3 hU hq2 ⟨E', hx, hd⟩⟩)))
       · exact Or.inr (Or.inr (Or.inl ⟨Or.inl ⟨n, hn, Or.inr (Or.inl
           ⟨K, inferInstance, inferInstance, hK, ⟨e₁⟩⟩)⟩,

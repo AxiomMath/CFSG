@@ -8,6 +8,7 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -174,7 +175,7 @@ theorem sylow_conditions (h : CoreHyp O E fx u) {S₀ : Subgroup Y} (hS₀ : IsP
       rwa [Nat.card_zpowers, orderOf_eq_prime (by rwa [sq]) hd1] at h1
     have hSodd : ¬ 2 ∣ (S₀.map (QuotientGroup.mk' O)).index := fun h2 =>
       hS₀odd (h2.trans (Subgroup.index_map_dvd S₀ (QuotientGroup.mk'_surjective O)))
-    obtain ⟨_, ⟨s, hsS, rfl⟩, hsc⟩ := IsConcreteLE.not_le_iff_exists.1
+    obtain ⟨_, ⟨s, hsS, rfl⟩, hsc⟩ := not_le_iff_exists_mem_notMem.1
       (h.noncentral _ hdE hd2' _ hSodd)
     have hsd : s * d ≠ d * s := fun h1 => hsc (mem_centralizer_singleton_iff.2 (by
       show (QuotientGroup.mk' O) s * (QuotientGroup.mk' O) d =

@@ -4,6 +4,11 @@ public import CFSG.Timmesfeld.Bridge.OddTranspBasic
 public import CFSG.Timmesfeld.Bridge.Asc72Minimal
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,26 +43,6 @@ theorem odd_orderOf_zpow {x : G} (hodd : Odd (orderOf x)) (i : ℤ) : Odd (order
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one,
     one_zpow]
 
-theorem conj_zpow_eq_inv {t x : G} (h : t * x * t⁻¹ = x⁻¹) (i : ℤ) :
-    t * x ^ i * t⁻¹ = (x ^ i)⁻¹ := by
-  rw [← conj_zpow, h, inv_zpow]
-
-theorem eq_one_of_mul_self_of_odd {x : G} (h2 : x * x = 1) (hodd : Odd (orderOf x)) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, h2])
-  have h1 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.mp h1
-
-theorem conj_mem_sup {P Q : Subgroup G} {g : G} (hP : ∀ p ∈ P, g * p * g⁻¹ ∈ P)
-    (hQ : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) {m : G} (hm : m ∈ P ⊔ Q) : g * m * g⁻¹ ∈ P ⊔ Q := by
-  have hle : P ⊔ Q ≤ (P ⊔ Q).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun p hp => Subgroup.mem_sup_left (hP p hp))
-      (fun q hq => Subgroup.mem_sup_right (hQ q hq))
-  exact hle hm
-
 theorem commute_of_mem_commutator_zpowers (hD : IsOddTransp D) (hN : IsNormalSet D)
     {Q : Subgroup G} (hQ : IsPGroup 2 Q) {t : G} (ht : t ∈ D) (htQ : ∀ q ∈ Q, t * q * t⁻¹ ∈ Q)
     {y : G} (hy : y ∈ ⁅Q, Subgroup.zpowers t⁆) : Commute t y := by
@@ -65,7 +50,7 @@ theorem commute_of_mem_commutator_zpowers (hD : IsOddTransp D) (hN : IsNormalSet
     rw [Subgroup.commutator_le]
     intro q hq s hs
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rcases (mem_zpowers_of_mul_self (hD.mul_self_eq_one ht)).mp hs with rfl | rfl
+    rcases (mem_zpowers_sq (hD.mul_self_eq_one ht)).mp hs with rfl | rfl
     · simp
     ·
       have hqt : q * s * q⁻¹ ∈ D := hN q s ht
@@ -150,8 +135,8 @@ theorem commute_conj_of_secondKind {g : G} (hg : g ∈ Subgroup.closure {a, b}) 
     have har : ¬ Commute a r := by
       intro hc'
       apply hs1
-      refine eq_one_of_mul_self_of_odd ?_ hsodd
-      have := (commute_iff_mul_sq_eq_one ha2 (hD.mul_self_eq_one hrD)).mp hc'
+      refine eq_one_of_mul_self_of_odd_orderOf ?_ hsodd
+      have := (commute_iff_sq_eq_one ha2 (hD.mul_self_eq_one hrD)).mp hc'
       rwa [pow_two] at this
     have hcr : ¬ Commute c r := by
       intro hcr'
@@ -207,7 +192,7 @@ theorem commute_conj_of_secondKind {g : G} (hg : g ∈ Subgroup.closure {a, b}) 
             rw [hcg.eq, mul_inv_cancel_right]
             group
       apply hs1
-      refine eq_one_of_mul_self_of_odd ?_ hsodd
+      refine eq_one_of_mul_self_of_odd_orderOf ?_ hsodd
       have : s = s⁻¹ := hasa.symm.trans hsa
       calc s * s = s * s⁻¹ := by rw [← this]
         _ = 1 := mul_inv_cancel s
@@ -221,7 +206,7 @@ theorem commute_conj_of_secondKind {g : G} (hg : g ∈ Subgroup.closure {a, b}) 
     have hconj2 : r * (a * c) * r⁻¹ * (r * (a * c) * r⁻¹) = 1 := by
       calc r * (a * c) * r⁻¹ * (r * (a * c) * r⁻¹) = r * (a * c * (a * c)) * r⁻¹ := by group
         _ = 1 := by rw [hw2, mul_one, mul_inv_cancel]
-    rw [commute_iff_mul_sq_eq_one hw2 hconj2]
+    rw [commute_iff_sq_eq_one hw2 hconj2]
     have hsq : ((a * c) * (r * (a * c) * r⁻¹)) ^ 2 = (a * c * r) ^ 4 := by
       rw [hD.inv_eq hrD]
       simp only [pow_succ, pow_zero, one_mul]
@@ -289,7 +274,7 @@ theorem secondKind_structure : SecondKindStructure a b c := by
     rintro _ ⟨g, hg, rfl⟩
     exact K.mul_mem (K.mul_mem (hXK hg) hwK) (K.inv_mem (hXK hg)))
   have hXconj : ∀ t ∈ X, ∀ q ∈ Q, t * q * t⁻¹ ∈ Q := fun t ht q hq =>
-    Asc72.conj_mem_closure (by rintro _ ⟨g, hg, rfl⟩; exact ⟨t * g, X.mul_mem ht hg, by group⟩) hq
+    conj_mem_closure_of_invariant (by rintro _ ⟨g, hg, rfl⟩; exact ⟨t * g, X.mul_mem ht hg, by group⟩) hq
   have hKQ : ∀ g ∈ K, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q := by
     intro g hg
     refine conj_mem_of_mem_closure (T := {a, b, c}) ?_ ?_ hg
@@ -329,10 +314,10 @@ theorem secondKind_structure : SecondKindStructure a b c := by
       have := (P ⊔ Q).mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right (Q.inv_mem hq))
       simpa using this
     have hPQK : ∀ g ∈ K, ∀ m ∈ P ⊔ Q, g * m * g⁻¹ ∈ P ⊔ Q := fun g hg m hm =>
-      conj_mem_sup (hPn g hg) (hKQ g hg) hm
+      Quasithin.U31521.conj_mem_sup_aux (hPn g hg) (hKQ g hg) hm
     obtain ⟨i, rfl | rfl⟩ := exists_zpow_of_mem_closure_pair ha2 hb2 hx
     · have h1 : (a * b) ^ i = 1 :=
-        eq_one_of_isPGroup_of_odd hPQ2 hxPQ (odd_orderOf_zpow hoddab i)
+        Quasithin.F53Push.eq_one_of_odd_of_mem hPQ2 hxPQ (odd_orderOf_zpow hoddab i)
       rw [h1, one_mul]
       exact hq
     · exfalso
@@ -344,7 +329,7 @@ theorem secondKind_structure : SecondKindStructure a b c := by
         simpa [mul_assoc] using this
       obtain ⟨g₂, hg₂, hg₂e⟩ := hD.exists_conj ha hb hab
       have hbPQ : b ∈ P ⊔ Q := hg₂e ▸ hPQK g₂ (hXK hg₂) a haPQ
-      have h1 := eq_one_of_isPGroup_of_odd hPQ2 ((P ⊔ Q).mul_mem haPQ hbPQ) hoddab
+      have h1 := Quasithin.F53Push.eq_one_of_odd_of_mem hPQ2 ((P ⊔ Q).mul_mem haPQ hbPQ) hoddab
       exact hab (hD.eq_of_mul_eq_one ha h1 ▸ Commute.refl a)
   set Qa := ⁅Q, Subgroup.zpowers a⁆ with hQadef
   set Qb := ⁅Q, Subgroup.zpowers b⁆ with hQbdef
@@ -382,7 +367,7 @@ theorem secondKind_structure : SecondKindStructure a b c := by
       rw [e]
       exact Q.inv_mem (Q.mul_mem (Q.pow_mem hwQ _) (hQ0Q hy))
     have h1 : (b * a) ^ orderOf (b * c) = 1 := by
-      refine eq_one_of_isPGroup_of_odd hQ2 hpowQ ?_
+      refine Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hpowQ ?_
       have := odd_orderOf_zpow hbaodd (orderOf (b * c))
       simpa using this
     rw [h1, one_mul] at hyk
@@ -427,7 +412,7 @@ theorem secondKind_structure : SecondKindStructure a b c := by
     induction hy using Subgroup.closure_induction with
     | mem z hz =>
       obtain ⟨q, hq, t, ht, rfl⟩ := hz
-      rcases (mem_zpowers_of_mul_self ha2).mp ht with rfl | rfl
+      rcases (mem_zpowers_sq ha2).mp ht with rfl | rfl
       · exact ⟨1, Qb.one_mem, by simp⟩
       · have hq0 : q ∈ (↑(Qa ⊔ Qb) : Set G) := hQ0 hq
         rw [hprod] at hq0

@@ -24,8 +24,7 @@ namespace CFSG.KD.He31064
 
 open CFSG.KC.DcTup
 open CFSG.QuasithinUnique.K1.SporadicPerm (act act_eq act_lt act_mul act_one he_base_property)
-open CFSG.Quasithin.H13.LocDbl.Dc (wprod wprod_cons wAB edgeList wprod_edge_mem eq_of_base
-  lab_closure)
+open CFSG.Quasithin.H13.LocDbl.Dc (wprod wprod_cons wAB edgeList wprod_edge_mem lab_closure)
 open DoubleCoset
 
 set_option maxRecDepth 100000
@@ -556,7 +555,7 @@ theorem edge_mem : ∀ ed ∈ edges,
   have hd : ed.2.1 < 133 := by simpa using h2
   refine ⟨hs, hd, ?_⟩
   have heq : xs ed.2.1 = wprod (edgeList rts (xs ed.1)) ed.2.2 := by
-    refine eq_of_base hB hbase fun p hp => ?_
+    refine QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base hB hbase fun p hp => ?_
     have := Nat.eq_of_beq_eq_true (allL_iff.mp h4 p hp)
     rw [X_code hd p (hB p hp),
       evalEK_act hs _ (fun l hl => by simpa using allL_iff.mp h3 l hl) p (hB p hp)] at this

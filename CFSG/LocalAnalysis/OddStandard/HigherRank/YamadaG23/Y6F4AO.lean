@@ -13,48 +13,6 @@ open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.EvenBN.GMSK CFSG.OddStandard.Hig
 
 variable {Y : Type} [Group Y] [Finite Y] {τ : Y} {J M : Subgroup Y}
 
-private theorem y6f4a_perfect_le_of_outer {X : Type*} [Group X] {K : Subgroup X} [K.Normal]
-    (hC : Subgroup.centralizer (K : Set X) = ⊥)
-    (hout : Group.IsSolvable
-      (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥K))
-    {B : Subgroup X} (hB : ⁅B, B⁆ = B) : B ≤ K := by
-  let τ : X →* CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥K :=
-    (QuotientGroup.mk'
-      (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K)).comp MulAut.conjNormal
-  have hker : ∀ x, τ x = 1 → x ∈ K := by
-    intro x hx
-    have hx' : (MulAut.conjNormal x : MulAut ↥K) ∈
-        CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K :=
-      (QuotientGroup.eq_one_iff _).mp hx
-    obtain ⟨k, hk⟩ := hx'
-    have hcomm : ∀ y : X, y ∈ K → x * y * x⁻¹ = k * y * (k : X)⁻¹ := by
-      intro y hy
-      have h1 := congrArg (fun φ : MulAut ↥K => ((φ ⟨y, hy⟩ : ↥K) : X)) hk
-      simpa [MulAut.conjNormal_apply] using h1.symm
-    have hz : (k : X)⁻¹ * x ∈ Subgroup.centralizer (K : Set X) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      have h1 := hcomm y hy
-      calc y * ((k : X)⁻¹ * x) = (k : X)⁻¹ * (k * y * (k : X)⁻¹) * x := by group
-        _ = (k : X)⁻¹ * (x * y * x⁻¹) * x := by rw [h1]
-        _ = (k : X)⁻¹ * x * y := by group
-    rw [hC, Subgroup.mem_bot] at hz
-    have hx1 : x = k := by
-      have h2 := congrArg (fun z => (k : X) * z) hz
-      simpa using h2
-    exact hx1 ▸ k.2
-  have := hout
-  have hperf : ⁅B.map τ, B.map τ⁆ = B.map τ := by
-    rw [← Subgroup.map_commutator, hB]
-  have hbot : B.map τ = ⊥ := by
-    by_contra hne
-    exact (ne_of_lt (Group.IsSolvable.commutator_lt_of_ne_bot hne)) hperf
-  intro y hy
-  refine hker y ?_
-  have hmem : τ y ∈ B.map τ := ⟨y, hy, rfl⟩
-  rw [hbot] at hmem
-  simpa using hmem
-
 theorem y6f4a_outcome_lie (hG : G23Facts) (hY : Y6YData τ J M)
     (hsol : CFSG.solvableRadical Y = ⊥) (h : LayerOutcome Y J 3) :
     Y6TargetLie ↥(CFSG.layer Y) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item1722Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -60,7 +62,7 @@ theorem Sec17W.conj_eq_pow (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h166 : Item
   obtain ⟨i, hi⟩ := horb g hg
   set k := (w ^ i)⁻¹ * g with hk
   have hkSL : k ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    inv_mul_mem_normalizer_of_map_conj_eq hi.symm
+    inv_mul_mem_normalizer_of_map_conjHom_eq hi.symm
   have hkA : k ∈ Subgroup.normalizer (A : Set G) := mul_mem (inv_mem (pow_mem hwA i)) hg
   have hσ : A.normalizerMonoidHom ⟨k, hkA⟩ ∈
       Sec4.autIn (Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)) A :=
@@ -82,7 +84,7 @@ theorem Sec17W.conj_eq_pow (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h166 : Item
     exact mul_mem hxY hnY
   have hgk : g = w ^ i * k := by rw [hk]; group
   refine ⟨i % 3, Nat.mod_lt _ (by norm_num), ?_⟩
-  rw [hgk, map_conj_mul, Late.map_conj_eq_of_mem_normalizer hkY, ← h.orderOf_w, pow_mod_orderOf]
+  rw [hgk, map_conj_mul_eq, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hkY, ← h.orderOf_w, pow_mod_orderOf]
 
 theorem Sec17W.map_conj_ne (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h1718 : Item1718)
     (hne : (S ⊓ L).map (MulAut.conj w).toMonoidHom ≠ S ⊓ L) :
@@ -94,8 +96,8 @@ theorem Sec17W.map_conj_ne (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h1718 : Ite
   have hSL : S ⊓ L = (S ⊓ Y₀) ⊓ L := by
     rw [inf_assoc, inf_eq_right.mpr h.le_y0]
   rw [hSL, Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective,
-    Late.map_conj_eq_of_mem_normalizer hwS,
-    Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hwL)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwS,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hwL)]
 
 omit [Finite G] in
 theorem map_conj_pow_ne {Y₁ : Subgroup G} {w : G} (hw3 : w ^ 3 = 1)
@@ -107,10 +109,10 @@ theorem map_conj_pow_ne {Y₁ : Subgroup G} {w : G} (hw3 : w ^ 3 = 1)
     calc Y₁.map (MulAut.conj w).toMonoidHom =
           (Y₁.map (MulAut.conj (w ^ 2)).toMonoidHom).map (MulAut.conj w).toMonoidHom := by
             rw [← h2]
-      _ = Y₁ := by rw [map_conj_map_conj, ← pow_succ', hw3, map_conj_one]
+      _ = Y₁ := by rw [map_conj_map_conj, ← pow_succ', hw3, LieType.Steinberg.map_conj_one]
   ·
     have := congrArg (Subgroup.map (MulAut.conj w⁻¹).toMonoidHom) h12
-    rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, map_conj_one,
+    rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one,
       show w⁻¹ * w ^ 2 = w by group] at this
     exact this.symm
 

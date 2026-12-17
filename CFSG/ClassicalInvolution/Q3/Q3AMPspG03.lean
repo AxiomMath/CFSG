@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMPspG02
 public import CFSG.ClassicalInvolution.Q3.Q3Y2Comp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,12 +46,12 @@ theorem BadStd8.exactLayer3_generation (hTwin : Q3Y2.ModelTwinGen3)
   have hz3sq : (z * t) * (z * t) = 1 := hax.uniq₃.sq
   have hzt : z * t = t * z := hax.z_comm
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Q3W.not_subset_center_of_ne_one hnab hz1.ne_one
+    not_subset_center_of_ne_one hnab hz1.ne_one
   have hc2 : IsPGroup 2 (Subgroup.zpowers z) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz1sq
   obtain ⟨ι, -, ⟨D⟩⟩ := Q3T7.lieSystemMod3_exactPair3_of_stand3 hs3 hc2 hnc
   have hKΩ : K ∈ Ω := hs.stand.mem
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := fun u hu =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (isUniqueInvolution_comm hz1 hu)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.e15i_central hz1 hu)
   have hKtq : K ∈ Q3NL.tqMembers3 Ω z := Q3NL.mem_tqMembers3_of_le_centralizer hKΩ hKz
   have hJtq : J ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hz1 hs.hJ hs.ht
   have hK'tq : K' ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hz1 hKK' hax.uniq₃
@@ -65,7 +66,7 @@ theorem BadStd8.exactLayer3_generation (hTwin : Q3Y2.ModelTwinGen3)
     ⟨hxM, Subgroup.mem_centralizer_singleton_iff.mpr hc⟩
   have hzK : z ∈ Q3NL.exactCore3 z K := mem_core hz1.mem rfl
   have ht₁K : t₁ ∈ Q3NL.exactCore3 z K :=
-    mem_core (hax.syl₁.1 hax.mem₁) (isUniqueInvolution_comm hz1 (hax.syl₁.1 hax.mem₁))
+    mem_core (hax.syl₁.1 hax.mem₁) (Sec13.e15i_central hz1 (hax.syl₁.1 hax.mem₁))
   have htJ : t ∈ Q3NL.exactCore3 z J := mem_core hs.ht.mem hzt.symm
   have ht₂J : t₂ ∈ Q3NL.exactCore3 z J :=
     mem_core (hax.syl₂.1 hax.mem₂) (hax.comm₁₂ z hax.z_mem₁ t₂ hax.mem₂).symm
@@ -141,7 +142,7 @@ theorem BadStd8.exactLayer3_generation (hTwin : Q3Y2.ModelTwinGen3)
   have hcz : z * (t₁ * t₂ * t₃) = (t₁ * t₂ * t₃) * z := hax.s_comm₁.eq
   have hct : t * (t₁ * t₂ * t₃) = (t₁ * t₂ * t₃) * t := hax.s_comm₂.eq
   have hspair : t₁ * t₂ * t₃ ∉ Subgroup.closure ({z, t} : Set G) := hax.s_not_mem_pair
-  have hAA : IsElemAbelian 2 A := T8T.isElemAbelian_closure_three hz1sq hz2sq hs2 hzt hcz hct
+  have hAA : IsElemAbelian 2 A := ConnectedA2.isElemAbelian_closure_triple hz1sq hz2sq hs2 hzt hcz hct
   have hzA : z ∈ A := Subgroup.subset_closure (by simp)
   have htA : t ∈ A := Subgroup.subset_closure (by simp)
   have hsA : t₁ * t₂ * t₃ ∈ A := Subgroup.subset_closure (by simp)

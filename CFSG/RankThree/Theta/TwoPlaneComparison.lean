@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Theta.TwoPlaneSignalizer
 public import CFSG.RankThree.GroupTheory.SteinbergBMAlphaHyperplaneIndependence
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +24,7 @@ theorem twoAlpha_le_of_local {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 
   have hB' : Nat.card B = 3 ^ 2 := by rw [hB]; norm_num
   have hD' : Nat.card D = 3 ^ 2 := by rw [hD]; norm_num
   have hcop : ∀ S : Subgroup X, IsPGroup 2 S → ¬ 3 ∣ Nat.card S :=
-    fun S hS => TwoPlane.not_three_dvd_card_of_isPGroup_two hS
+    fun S hS => not_three_dvd_of_isPGroup_two hS
   have hsolv : ∀ S : Subgroup X, IsPGroup 2 S → Group.IsSolvable S := fun S hS => by
     have := hS.isNilpotent
     infer_instance
@@ -29,7 +32,7 @@ theorem twoAlpha_le_of_local {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 
     congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAR : ∀ a ∈ A, A ≤ normalizer
       (inSubgroup (CFSG.pCore 2) (centralizer ({a} : Set X)) : Set X) := fun a ha x hx =>
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
       (mem_centralizer_singleton_iff.mpr (hAcomm x hx a ha))
   have hcentB : ∀ x ∈ A, x ∈ normalizer (B : Set X) := fun x hx =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun b hb => hAcomm b (hBA hb) x hx)
@@ -56,7 +59,7 @@ theorem twoAlpha_le_of_local {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 
     · exact TwoPlane.twoAlpha_local_le_of_not_mem hA hAcard (hDA hd) hd1 (hstar d hd hdB) hBA hB
         hdB
   obtain ⟨hXO, -, -, -, hCX, -, -⟩ := SteinbergBM.alpha_product_structure hB0
-  have hX2 : IsPGroup 2 (twoCoreX B) := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hXO
+  have hX2 : IsPGroup 2 (twoCoreX B) := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hXO
   have hDX : D ≤ normalizer (twoCoreX B : Set X) := fun x hx =>
     hCX (mem_centralizer_iff.mpr fun b hb => hAcomm b (hBA hb) x (hDA hx))
   have hXd : ∀ d ∈ D, d ≠ 1 → twoCoreX B ⊓ centralizer ({d} : Set X) ≤
@@ -90,11 +93,11 @@ theorem twoAlpha_le_of_local {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 
       hBA.trans (hAR b (hBA hb))
     have hYR := le_normalizer_iff_commutator_le_left.mp hBR
     refine SteinbergBM.le_twoCoreAlpha_of_commutator_le hp (by norm_num) hBA hDA hAcomm hDpow hD'
-      ((SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hYR)
+      ((LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hYR)
       (coprime_commutator_idempotent 3 hp B _ hBp
-        (hcop _ (SteinbergBY.isPGroup_inSubgroup_pCore 2 _)) hBR)
+        (hcop _ (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)) hBR)
       (normalizer_commutator_ge_right _ B)
-      (fun x hx => SteinbergBY.mem_normalizer_commutator (hAR b (hBA hb) (hDA hx))
+      (fun x hx => mem_normalizer_commutator' (hAR b (hBA hb) (hDA hx))
         (hcentB x (hDA hx))) fun d hd hd1 => ?_
     exact (commutator_mono (inf_le_inf_right _ hYR) le_rfl).trans
       (hmix d (hDA hd) hd1 b (hBA hb) hb1)

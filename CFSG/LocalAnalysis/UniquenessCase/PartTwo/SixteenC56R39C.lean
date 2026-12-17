@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R37
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R39B
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteenSetting
 public import CFSG.LocalAnalysis.WeakClosure81.SixFiveL
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem le_rk_of_case1633 (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) (h5
       exact Subgroup.mem_centralizer_iff.2 fun y hy => by
         rw [Set.mem_singleton_iff.1 hy]; simp))
   have h1 := rMV_le_mQuot D.M V ⊥ bot_le hC
-  rw [mQuot_bot] at h1
+  rw [WeakClosure81.nineStep6b_mQuot_bot] at h1
   have h2 : ((2 * m + mSub V₀ : ℕ) : ℕ∞) ≤ (rk ↥V : ℕ∞) := hr.trans h1
   have h3 : 2 * m + mSub V₀ ≤ rk ↥V := by exact_mod_cast h2
   omega

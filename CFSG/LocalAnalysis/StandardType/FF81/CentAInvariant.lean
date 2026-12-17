@@ -247,7 +247,7 @@ theorem le_liftSub_uSub_of_invariant (hS : CentASetting m Y L R b t φ) {X : Sub
     have hcardD : Nat.card D = Nat.card (K.subgroupOf Y) :=
       Subgroup.card_map_of_injective φ.injective
     have hcardD' : Nat.card D = Nat.card K := by
-      rw [hcardD, natCard_subgroupOf_eq K Y hKY]
+      rw [hcardD, rankThree_card_subgroupOf_eq K Y hKY]
     obtain ⟨nD, hnD⟩ := hK2.exists_card_eq
     have hD2 : IsPGroup 2 D := IsPGroup.of_card (hcardD'.trans hnD)
     have hnDnorm : ∀ g ∈ Cent 1 (k + 2) ⊓

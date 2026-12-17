@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7
 public import CFSG.Quasithin.Background.E3Defs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,27 +51,18 @@ theorem card_quadSet_le (u v : G) : Nat.card ↥(quadSet u v) ≤ 4 := by
 
 instance (u v : G) : Finite ↥(quadSet u v) := Set.finite_range _ |>.to_subtype
 
-theorem conj_mem_centralizer {Y : Subgroup G} {g c : G} (hg : g ∈ Subgroup.normalizer (Y : Set G))
-    (hc : c ∈ Subgroup.centralizer (Y : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (Y : Set G) :=
-  (Subgroup.mem_normalizer_iff.mp (F7.normalizer_le_normalizer_centralizer Y hg) c).mp hc
-
-theorem conj_mem_of_mem_normalizer {Y : Subgroup G} {g y : G}
-    (hg : g ∈ Subgroup.normalizer (Y : Set G)) (hy : y ∈ Y) : g * y * g⁻¹ ∈ Y :=
-  (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-
 @[expose] noncomputable def commHom {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a : G}
     (ha : a ∈ Subgroup.normalizer (Y : Set G)) : ↥Y →* ↥Y where
-  toFun y := ⟨a * y * a⁻¹ * (y : G)⁻¹, Y.mul_mem (conj_mem_of_mem_normalizer ha y.2)
+  toFun y := ⟨a * y * a⁻¹ * (y : G)⁻¹, Y.mul_mem (conj_mem_of_mem_normalizer' ha y.2)
     (Y.inv_mem y.2)⟩
   map_one' := by ext; simp
   map_mul' y₁ y₂ := by
     apply Subtype.ext
-    have h₁ := conj_mem_of_mem_normalizer ha y₁.2
-    have h₂ := conj_mem_of_mem_normalizer ha y₂.2
+    have h₁ := conj_mem_of_mem_normalizer' ha y₁.2
+    have h₂ := conj_mem_of_mem_normalizer' ha y₂.2
     have hc : (y₁ : G)⁻¹ * (a * y₂ * a⁻¹ * (y₂ : G)⁻¹) =
         (a * y₂ * a⁻¹ * (y₂ : G)⁻¹) * (y₁ : G)⁻¹ :=
-      F7.isElemAbelian_comm hY (Y.inv_mem y₁.2) (Y.mul_mem h₂ (Y.inv_mem y₂.2))
+      StandardType.a8nr_comm_of_mem hY (Y.inv_mem y₁.2) (Y.mul_mem h₂ (Y.inv_mem y₂.2))
     simp only [Subgroup.coe_mul, MulMemClass.mk_mul_mk]
     calc a * (y₁ * y₂ : G) * a⁻¹ * ((y₁ : G) * y₂)⁻¹ =
         a * y₁ * a⁻¹ * ((a * y₂ * a⁻¹ * (y₂ : G)⁻¹) * (y₁ : G)⁻¹) := by group
@@ -104,7 +97,7 @@ theorem exists_transv_of_mQuot [Finite G] {Y : Subgroup G} (hY : IsElemAbelian 2
       group
   have hcard : Nat.card (commHom hY ha).range ≤ 2 := by
     rw [← Subgroup.index_ker, hker]
-    have h1 := E3.relIndex_eq_two_pow (F7.isPGroup_of_isElemAbelian hY)
+    have h1 := E3.relIndex_eq_two_pow (G92.isPGroup_two_of_elem hY)
       (Y ⊓ Subgroup.centralizer ({a} : Set G))
     rw [Subgroup.relIndex] at h1
     rw [h1]
@@ -137,19 +130,6 @@ theorem exists_transv_of_mQuot [Finite G] {Y : Subgroup G} (hY : IsElemAbelian 2
   rw [h3, Fintype.card_eq_nat_card] at h4
   omega
 
-theorem mem_centralizer_of_conj_eq {Y : Subgroup G} {g : G} (h : ∀ y ∈ Y, g * y * g⁻¹ = y) :
-    g ∈ Subgroup.centralizer (Y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  calc y * g = g * y * g⁻¹ * g := by rw [h y hy]
-    _ = g * y := by group
-
-theorem conj_eq_of_mem_centralizer {Y : Subgroup G} {c y : G}
-    (hc : c ∈ Subgroup.centralizer (Y : Set G)) (hy : y ∈ Y) : c * y * c⁻¹ = y := by
-  have h := Subgroup.mem_centralizer_iff.mp hc y hy
-  calc c * y * c⁻¹ = y * c * c⁻¹ := by rw [h]
-    _ = y := by group
-
 theorem sq_mem_centralizer_of_transv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a y₀ : G}
     (hy₀ : y₀ ∈ Y)
     (htr : ∀ y ∈ Y, a * y * a⁻¹ * y⁻¹ = 1 ∨ a * y * a⁻¹ * y⁻¹ = y₀) :
@@ -168,7 +148,7 @@ theorem sq_mem_centralizer_of_transv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {
         calc y₀ = a⁻¹ * (a * y₀ * a⁻¹) * a := by group
           _ = 1 := by rw [h1]; group
       rw [h1, h2]
-  refine mem_centralizer_of_conj_eq fun y hy => ?_
+  refine ggMem_centralizer_of_conj fun y hy => ?_
   rcases htr y hy with h | h
   · have h1 : a * y * a⁻¹ = y := mul_inv_eq_one.mp h
     calc a ^ 2 * y * (a ^ 2)⁻¹ = a * (a * y * a⁻¹) * a⁻¹ := by rw [pow_two]; group
@@ -188,7 +168,7 @@ theorem inv_transv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a y₀ : G}
     ∀ y ∈ Y, a⁻¹ * y * a * y⁻¹ = 1 ∨ a⁻¹ * y * a * y⁻¹ = y₀ := by
   intro y hy
   have hz : a⁻¹ * y * a ∈ Y := by
-    simpa using conj_mem_of_mem_normalizer (inv_mem ha) hy
+    simpa using conj_mem_of_mem_normalizer' (inv_mem ha) hy
   have hinv : y₀⁻¹ = y₀ := by
     have h := F7.isElemAbelian_pow_eq_one hY hy₀
     rw [pow_two] at h
@@ -211,8 +191,8 @@ theorem mem_centralizer_of_inv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a x y�
     have h := F7.isElemAbelian_pow_eq_one hY hy
     rwa [pow_two] at h
   set y₁ := x * y₀ * x⁻¹ with hy₁def
-  have hy₁ : y₁ ∈ Y := conj_mem_of_mem_normalizer hx hy₀
-  have h₀₁ : y₁ * y₀ = y₀ * y₁ := F7.isElemAbelian_comm hY hy₁ hy₀
+  have hy₁ : y₁ ∈ Y := conj_mem_of_mem_normalizer' hx hy₀
+  have h₀₁ : y₁ * y₀ = y₀ * y₁ := StandardType.a8nr_comm_of_mem hY hy₁ hy₀
   have hsq₁ : y₁ ^ 2 = 1 := by rw [pow_two]; exact hYsq _ hy₁
   have hsq₀ : y₀ ^ 2 = 1 := by rw [pow_two]; exact hYsq _ hy₀
   have hQY : quadSet y₁ y₀ ⊆ Y := by
@@ -221,10 +201,10 @@ theorem mem_centralizer_of_inv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a x y�
   have htr' := inv_transv hY ha hy₀ htr
   have key : ∀ y ∈ Y, x ^ 2 * y * (x ^ 2)⁻¹ * y⁻¹ ∈ quadSet y₁ y₀ := by
     intro y hy
-    have hc := conj_eq_of_mem_centralizer hinv hy
-    have hy' : a⁻¹ * y * a ∈ Y := by simpa using conj_mem_of_mem_normalizer (inv_mem ha) hy
+    have hc := conj_self_eq_of_centralizes hinv hy
+    have hy' : a⁻¹ * y * a ∈ Y := by simpa using conj_mem_of_mem_normalizer' (inv_mem ha) hy
     have hy'' : x⁻¹ * (a⁻¹ * y * a) * x ∈ Y := by
-      simpa using conj_mem_of_mem_normalizer (inv_mem hx) hy'
+      simpa using conj_mem_of_mem_normalizer' (inv_mem hx) hy'
     have e : x ^ 2 * y * (x ^ 2)⁻¹ * y⁻¹ =
         (x * (a * (x⁻¹ * (a⁻¹ * y * a) * x) * a⁻¹ * (x⁻¹ * (a⁻¹ * y * a) * x)⁻¹) * x⁻¹) *
           (a⁻¹ * y * a * y⁻¹) := by
@@ -312,7 +292,7 @@ theorem mem_centralizer_of_inv {Y : Subgroup G} (hY : IsElemAbelian 2 Y) {a x y�
       exact Nat.Coprime.gcd_eq_one (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hr).mpr h1))
     rwa [hcop, pow_one] at hg
   have hx4 : x ^ 4 ∈ C := by
-    refine mem_centralizer_of_conj_eq fun y hy => ?_
+    refine ggMem_centralizer_of_conj fun y hy => ?_
     have hw := key y hy
     set w := x ^ 2 * y * (x ^ 2)⁻¹ * y⁻¹ with hwdef
     have hwc := Subgroup.mem_centralizer_singleton_iff.mp (hcent w hw)
@@ -338,12 +318,12 @@ theorem inv_mem_centralizer_commutator {Y : Subgroup G} {a z : G}
     a * (z * a * z⁻¹ * a⁻¹) * a⁻¹ * (z * a * z⁻¹ * a⁻¹) ∈ Subgroup.centralizer (Y : Set G) := by
   have haz : a * z ∈ Subgroup.normalizer (Y : Set G) := mul_mem ha hz
   have hazi : a * z⁻¹ ∈ Subgroup.normalizer (Y : Set G) := mul_mem ha (inv_mem hz)
-  have hc₃ := conj_mem_centralizer hazi (inv_mem ha2)
+  have hc₃ := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hazi (inv_mem ha2)
   have e : a * (z * a * z⁻¹ * a⁻¹) * a⁻¹ * (z * a * z⁻¹ * a⁻¹) =
       ((a * z) * ((a * z⁻¹) * (a ^ 2)⁻¹ * (a * z⁻¹)⁻¹) * (a * z)⁻¹) *
         ((a * z) * a ^ 2 * (a * z)⁻¹) := by
     rw [pow_two]; group
   rw [e]
-  exact mul_mem (conj_mem_centralizer haz hc₃) (conj_mem_centralizer haz ha2)
+  exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer haz hc₃) (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer haz ha2)
 
 end CFSG.Quasithin.Vol2.Ch11.SecG

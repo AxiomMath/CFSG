@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxSmear
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +48,7 @@ theorem mem_normalizer_map_conj_iff {g : G} (hg : g ∈ Q) {J : Subgroup G} :
   rw [key, key]
   have h1 : (J.map (MulAut.conj g).toMonoidHom).map (MulAut.conj b).toMonoidHom =
       (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-    rw [map_conj_map_conj, map_conj_map_conj, H.b_comm g hg]
+    rw [szz_map_conj_mul, szz_map_conj_mul, H.b_comm g hg]
   have h2 : Function.Injective (Subgroup.map (MulAut.conj g).toMonoidHom) :=
     Subgroup.map_injective (MulAut.conj g).injective
   rw [h1]
@@ -115,7 +117,7 @@ theorem smear_eq_of_mem_normalizer {J : Subgroup G} (hbJ : b ∈ Subgroup.normal
   have hL : orbitClosure J (Subgroup.zpowers b) = J := by
     refine le_antisymm (orbitClosure_le fun a ha => ?_) (le_orbitClosure J _)
     exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAJ ha)).le
-  rw [smear, hL, centralizer_zpowers_eq]
+  rw [smear, hL, centralizer_zpowers_om]
 
 theorem kOf_inf_centralizer_eq_iSup_smear :
     kOf X ⊓ Subgroup.centralizer {b} = ⨆ J ∈ lcal X, smear J (Subgroup.zpowers b) := by
@@ -124,7 +126,7 @@ theorem kOf_inf_centralizer_eq_iSup_smear :
   · have hAZ : Subgroup.zpowers b ≤ Subgroup.normalizer (X : Set G) :=
       Subgroup.zpowers_le.mpr H.b_mem
     exact (smear_le_orbitClosure J _).trans (orbitClosure_le_kOf H.sol_eq hAZ hJ)
-  · rw [← centralizer_zpowers_eq]
+  · rw [← centralizer_zpowers_om]
     exact smear_le_centralizer J _
 
 theorem isSolvable_of_normalizes (hN : ∀ J ∈ lcal X, b ∈ Subgroup.normalizer (J : Set G))
@@ -168,7 +170,7 @@ omit [Finite G] in
 theorem commute_of_mem_zpowers {g : G} (hg : g ∈ Q) {a : G} (ha : a ∈ Subgroup.zpowers b) :
     g * a = a * g := by
   have : g ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-    rw [centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
     exact H.b_comm g hg
   exact (Subgroup.mem_centralizer_iff.mp this a ha).symm
 
@@ -181,7 +183,7 @@ theorem smear_map_conj_le {g : G} (hg : g ∈ Q) (J : Subgroup G) :
     refine orbitClosure_le fun a ha => ?_
     have h2 : (J.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a).toMonoidHom =
         (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-      rw [map_conj_map_conj, map_conj_map_conj, H.commute_of_mem_zpowers hg ha]
+      rw [szz_map_conj_mul, szz_map_conj_mul, H.commute_of_mem_zpowers hg ha]
     rw [h2]
     exact Subgroup.map_mono (map_conj_le_orbitClosure J ha)
   intro x hx
@@ -244,7 +246,7 @@ theorem smear_coord_surj {J : Subgroup G} (hJ : J ∈ lcal X) {j : G} (hj : j �
     H.map_conj_ne hfree ha ha1 hJ
   have hW : smear J (Subgroup.zpowers b) ≤
       kOf X ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact H.smear_le_U hJ
   have h := le_projIn_of_smear_le H.isDirectProduct hA hfreeA hW hJ le_rfl le_rfl hj
   exact ((H.isDirectProduct).mem_projIn_iff hJ).mp h
@@ -303,7 +305,7 @@ theorem minimal_of_free {N : Subgroup G} (hNU : N ≤ kOf X ⊓ Subgroup.central
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have h1 := (Subgroup.mem_normalizer_iff.mp (hKL hmK) y₀).mp hy'L
       exact mul_mem h1 (inv_mem hy'L)
-    · rw [centralizer_zpowers_eq]
+    · rw [centralizer_zpowers_om]
       exact mul_mem (mul_mem (mul_mem hmC hy'U.2) (inv_mem hmC)) (inv_mem hy'U.2)
   have hz1 : z ≠ 1 := by
     intro h1
@@ -420,7 +422,7 @@ theorem centralizes_of_free {g : G} (hg : g ∈ Q) (hgp : Nat.Coprime p (orderOf
         have hyU : (y : G) ∈ kOf X ⊓ Subgroup.centralizer {b} := H.smear_le_U hJ hyΔ
         have hay : a * (y : G) * a⁻¹ = y := by
           have : (y : G) ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-            rw [centralizer_zpowers_eq]
+            rw [centralizer_zpowers_om]
             exact hyU.2
           rw [mul_inv_eq_iff_eq_mul]
           exact (Subgroup.mem_centralizer_iff.mp this a haA)
@@ -524,7 +526,7 @@ theorem dichotomy
   · left
     have hΩ' : lcal X = ∅ := by
       by_contra hne
-      exact hΩ (Set.nonempty_iff_ne_empty.mpr hne)
+      exact hΩ (Set.ne_empty_iff_nonempty.mp hne)
     have hK : kOf X = ⊥ := by
       rw [← H.isDirectProduct.sSup_eq, hΩ', sSup_empty]
     rw [hK, bot_inf_eq]

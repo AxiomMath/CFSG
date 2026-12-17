@@ -19,12 +19,6 @@ variable {G : Type} [Group G] {L : Subgroup G}
   (φ : L ≃* bilinIsometryGroup b) {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V}
   (he : IsSymplecticBasis b e) (z : G)
 
-theorem SteinbergBM.eq_zero_of_symThreeSquare_ones' {ε : ZMod 2}
-    (h : symThreeSquare ε (fun _ => 1) = 0) : ε = 0 := by
-  have h1 := congrArg (fun B : ↥(binarySymMatrices 3) => (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
-    h
-  simpa [coe_symThreeSquare, vecMulVec_apply] using h1
-
 theorem SteinbergBM.sp6_even_linear_branch [Finite G] (hF : Sp6LagrangianFullOddCoreStmt)
     (hGs : IsSimpleGroup G) (hGnab : ∃ x y : G, x * y ≠ y * x)
     (hKP : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
@@ -87,7 +81,7 @@ theorem SteinbergBM.sp6_even_linear_branch [Finite G] (hF : Sp6LagrangianFullOdd
     exact Nat.not_even_iff_odd.2 hGodd
       ((even_iff_two_dvd.1 heven).trans hdvd |> even_iff_two_dvd.2)
   have hmodelL : CFSG.Blueprint.LieModel L .PSp 3 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   have hH := hodd z hz
   obtain ⟨hTz, hzC, hsup, hinf, hrest⟩ :=
@@ -149,7 +143,7 @@ theorem SteinbergBM.sp6_even_linear_branch [Finite G] (hF : Sp6LagrangianFullOdd
       rw [ZMod.val_zero, pow_zero, mul_one] at h3
       exact h3.symm
     rw [← map_one (tauHom φ he)] at h2
-    exact SteinbergBM.eq_zero_of_symThreeSquare_ones'
+    exact eq_zero_of_symThreeSquare_ones
       (Multiplicative.ofAdd.injective (tauHom_injective φ he h2))
   subst hε
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hfix, hcommim, -, -, -, -, -, -,
@@ -162,34 +156,6 @@ theorem SteinbergBM.sp6_even_linear_branch [Finite G] (hF : Sp6LagrangianFullOdd
     (show c ∈ ((sp6D₂ φ e z ⊓ centralizer (sp6E₂ φ he z : Set G) : Subgroup G) : Set G) from hc)
   rw [hcommim] at h
   exact h
-
-theorem SteinbergBM.sp6LayerSimple_of_simple {V₁ : Subgroup G}
-    (hconc : Sp6LagrangianLayerConclusion φ he z V₁) (hDs : IsSimpleGroup (sp6Dstar φ he z)) :
-    Sp6LayerSimple φ he z := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, hxor, -⟩ := hconc
-  rcases hxor with ⟨hs, -⟩ | ⟨htwo, -⟩
-  · exact hs
-  exfalso
-  obtain ⟨D₁, D₂, -, -, -, hD₁s, -, hD₂s, -, hsup, hinf, hcomm, -⟩ := htwo
-  have hD₁le : D₁ ≤ sp6Dstar φ he z := hsup ▸ le_sup_left
-  have hD₂le : D₂ ≤ sp6Dstar φ he z := hsup ▸ le_sup_right
-  have hD₂N : D₂ ≤ normalizer (D₁ : Set (Sp6Y φ he z)) := fun y hy =>
-    centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx => by
-      have h := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm hx
-      exact (mem_centralizer_iff.1 h y hy).symm)
-  have hn : (D₁.subgroupOf (sp6Dstar φ he z)).Normal := by
-    rw [normal_subgroupOf_iff_le_normalizer hD₁le, ← hsup]
-    exact sup_le le_normalizer hD₂N
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (D₁.subgroupOf (sp6Dstar φ he z)) with h | h
-  · have h1 : D₁ = ⊥ := by
-      rw [subgroupOf_eq_bot, disjoint_iff, inf_of_le_left hD₁le] at h
-      exact h
-    exact (nontrivial_iff_ne_bot D₁).1 hD₁s.toNontrivial h1
-  · have h1 : D₂ ≤ D₁ := (subgroupOf_eq_top.1 h).trans' hD₂le
-    have h2 : D₂ = ⊥ := by
-      rw [← hinf, inf_of_le_right h1]
-    exact (nontrivial_iff_ne_bot D₂).1 hD₂s.toNontrivial h2
 
 theorem standard_binary_symplectic_six_elementary_lagrangian_even_linear_ambient_exclusion
     [Finite G] (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpleGroup G)

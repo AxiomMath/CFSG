@@ -9,6 +9,7 @@ public import CFSG.FeitThompson.Representations.TypePOrientedCoreFamily
 import CFSG.FeitThompson.Representations.TypeIIIVCoherentCrossedRowData
 import CFSG.FeitThompson.OddOrder.NormPointCharacterIdentity
 import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,23 +27,11 @@ theorem indClassFun_inst {L : Type*} [Group L] (i j : Fintype L) (K : Subgroup L
   have h : i = j := Subsingleton.elim i j
   subst h; rfl
 
-theorem prep06_hallCoreIn_eq_hallCoreOf' {G : Type*} [Group G] (M : Subgroup G) :
-    CFSG.FeitThompson.Prep06.hallCoreIn M = hallCoreOf M := by
-  rw [CFSG.FeitThompson.Prep06.hallCoreIn_eq, hallCoreOf_eq]
-
 theorem prep06_fittingIn_eq_fittingOf' {G : Type*} [Group G] [Finite G] (M : Subgroup G) :
     CFSG.FeitThompson.Prep06.fittingIn M = fittingOf M := by
   rw [CFSG.FeitThompson.Prep06.fittingIn_eq, fittingOf_eq]
 
 variable {G : Type u} [Group G]
-
-theorem no_strict_between_of_isChiefLayer' {M H₀ : Subgroup G}
-    (hlayer : IsChiefLayer M H₀ (hallCoreOf M)) :
-    ∀ H₁ : Subgroup G, M ≤ normalizer (H₁ : Set G) → ¬ (H₀ < H₁ ∧ H₁ < hallCoreOf M) := by
-  intro H₁ hH₁ ⟨hlt₁, hlt₂⟩
-  rcases hlayer.2.2 H₁ hH₁ hlt₁.le hlt₂.le with h | h
-  · exact hlt₁.ne' h
-  · exact hlt₂.ne h
 
 theorem sup_hallCoreIn_centralizer_eq_commutator_commutator [Finite G]
     (h₂ : CFSG.FeitThompson.Statements.FPF_type_iii_iv_second_derived_fitting.{u})
@@ -75,7 +64,7 @@ theorem le_normalizer_centralizer [Finite G]
   have hG5 : IsMinimalSimpleOdd G := isMinimalSimpleOdd_of_isMinimalOddSimple hG
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hnorm, -, -⟩ :=
     CFSG.FeitThompson.Proofs.FPF_type_iii_iv_chief_data h₅ G hG5 M U W₁ W₂ hM htype hc _ _ rfl rfl
-  rw [prep06_hallCoreIn_eq_hallCoreOf', ← centralizerIn_eq]
+  rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf, ← centralizerIn_eq]
   exact hnorm
 
 theorem commutator_derivedOf_eq_sup [Finite G]
@@ -192,7 +181,7 @@ theorem exists_card_layer_one [Fintype G]
         (U ⊓ centralizer ((CFSG.FeitThompson.Prep06.hallCoreIn M : Subgroup G) : Set G)) U := by
     rw [commutator_derivedOf_eq_fittingRaw h₂ hG hM htype hc,
       relIndex_fittingRaw_derivedOf hc hsemi₁ hsemi₂ hdir, centralizerIn_eq,
-      prep06_hallCoreIn_eq_hallCoreOf']
+      Proofs.prep06_hallCoreIn_eq_hallCoreOf]
   rw [indFamKer_sup_eq_kerLayerIndFam_commutator h₂ hG hM htype hc]
   obtain ⟨n, hn⟩ : ∃ n : ℕ, (kerLayerIndFinset ⁅CFSG.FeitThompson.Prep06.derivedOf M,
       CFSG.FeitThompson.Prep06.derivedOf M⁆ (CFSG.FeitThompson.Prep06.derivedOf M)).card = n := ⟨_, rfl⟩
@@ -209,7 +198,7 @@ theorem exists_card_layer_one [Fintype G]
     exact odd_relIndex_of_odd hG.odd M _ _
   have hu1 : 1 < Subgroup.relIndex
       (U ⊓ centralizer ((CFSG.FeitThompson.Prep06.hallCoreIn M : Subgroup G) : Set G)) U := by
-    rw [prep06_hallCoreIn_eq_hallCoreOf', ← centralizerIn_eq]
+    rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf, ← centralizerIn_eq]
     exact one_lt_relIndex_of_lt hCU
   obtain ⟨k, hk⟩ := huodd
   have hdvd2 : 2 ∣ n * Nat.card ↥W₁ := by omega
@@ -306,15 +295,15 @@ theorem not_hasCoherentMap_indFamKer_centralizer [Fintype G]
   obtain ⟨-, -, -, -, hchief, -, -⟩ := h₁ G hG M U W₁ W₂ hM htype hc
   have hbot : H₀ = ⊥ := by
     refine hchief H₀ ?_ hlayer.1 ?_ ?_ ?_
-    · rw [prep06_hallCoreIn_eq_hallCoreOf']; exact hlayer.2.1.le
-    · rw [prep06_hallCoreIn_eq_hallCoreOf', ← centralizerIn_eq]; exact hH₀
-    · rw [prep06_hallCoreIn_eq_hallCoreOf']; exact hlayer.2.1
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]; exact hlayer.2.1.le
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf, ← centralizerIn_eq]; exact hH₀
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]; exact hlayer.2.1
     · intro H₁ hH₁
-      rw [prep06_hallCoreIn_eq_hallCoreOf']
-      exact no_strict_between_of_isChiefLayer' hlayer H₁ hH₁
+      rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]
+      exact no_strict_between_of_isChiefLayer hlayer H₁ hH₁
   have hCeq : H₀ ⊔ centralizerIn U (hallCoreOf M)
       = U ⊓ centralizer ((CFSG.FeitThompson.Prep06.hallCoreIn M : Subgroup G) : Set G) := by
-    rw [hbot, bot_sup_eq, centralizerIn_eq, prep06_hallCoreIn_eq_hallCoreOf']
+    rw [hbot, bot_sup_eq, centralizerIn_eq, Proofs.prep06_hallCoreIn_eq_hallCoreOf]
   have hSeq : kerLayerIndFam ((H₀ ⊔ centralizerIn U (hallCoreOf M)).subgroupOf M)
         (CFSG.FeitThompson.Prep06.derivedOf M)
       = derivedIndFamKer M (H₀ ⊔ centralizerIn U (hallCoreOf M)) := by
@@ -444,12 +433,12 @@ theorem isChiefLayer_bot_hallCoreOf [Finite G]
   obtain ⟨-, -, -, -, hchief, -, -⟩ := h₁ G hG M U W₁ W₂ hM htype hc
   have hbot : H₀ = ⊥ := by
     refine hchief H₀ ?_ hlayer.1 ?_ ?_ ?_
-    · rw [prep06_hallCoreIn_eq_hallCoreOf']; exact hlayer.2.1.le
-    · rw [prep06_hallCoreIn_eq_hallCoreOf', ← centralizerIn_eq]; exact hH₀
-    · rw [prep06_hallCoreIn_eq_hallCoreOf']; exact hlayer.2.1
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]; exact hlayer.2.1.le
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf, ← centralizerIn_eq]; exact hH₀
+    · rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]; exact hlayer.2.1
     · intro H₁ hH₁
-      rw [prep06_hallCoreIn_eq_hallCoreOf']
-      exact no_strict_between_of_isChiefLayer' hlayer H₁ hH₁
+      rw [Proofs.prep06_hallCoreIn_eq_hallCoreOf]
+      exact no_strict_between_of_isChiefLayer hlayer H₁ hH₁
   rw [← hbot]; exact hlayer
 
 theorem isPtypeCoreConfig_bot_of_typeIII_IV [Finite G]
@@ -535,7 +524,7 @@ theorem indFamDetectKer_subset_coreDetectFam [Fintype G] {M U W₁ W₂ : Subgro
     rw [hN] at hz'
     exact mem_charValueKernel.1 hz'
   · rw [mem_subgroupOf]
-    rw [CFSG.FeitThompson.Prep06.hallCoreIn_eq, OrientedCoreFamily.subgroupOf_map_subtype_self] at hxH
+    rw [CFSG.FeitThompson.Prep06.hallCoreIn_eq, map_subtype_subgroupOf_eq] at hxH
     exact hxH
 
 open scoped Classical in
@@ -625,7 +614,7 @@ private theorem twoCoherentLayers_residual
   have hKn : (CFSG.FeitThompson.Prep06.derivedOf M).Normal := by
     rw [CFSG.FeitThompson.Prep06.derivedOf_eq]; infer_instance
   have hHsub : (CFSG.FeitThompson.Prep06.hallCoreIn M).subgroupOf M = hallCore ↥M := by
-    rw [CFSG.FeitThompson.Prep06.hallCoreIn_eq, OrientedCoreFamily.subgroupOf_map_subtype_self]
+    rw [CFSG.FeitThompson.Prep06.hallCoreIn_eq, map_subtype_subgroupOf_eq]
   have hUK : U.subgroupOf M ≤ CFSG.FeitThompson.Prep06.derivedOf M := by
     rw [CFSG.FeitThompson.Prep06.derivedOf_eq,
       ← OrientedCoreFamily.sup_hallCore_subgroupOf_eq_commutator hc]

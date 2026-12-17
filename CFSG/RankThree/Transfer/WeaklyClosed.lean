@@ -150,7 +150,7 @@ theorem transfer_eq_prod_fixVal [Fintype (G ⧸ N)] (ha : a * a = 1) :
 omit [Finite G] in
 theorem fixVal_one (ha : a ∈ N) : fixVal N a φ ((1 : G) : G ⧸ N) = φ ⟨a, ha⟩ := by
   have h0 : ((1 : G) : G ⧸ N).out ∈ N := by
-    simpa using N.inv_mem (QuotientGroup.eq.1 (QuotientGroup.out_eq' ((1 : G) : G ⧸ N)))
+    simp
   have hmem : ((1 : G) : G ⧸ N).out⁻¹ * a * ((1 : G) : G ⧸ N).out ∈ N :=
     N.mul_mem (N.mul_mem (N.inv_mem h0) ha) h0
   unfold fixVal

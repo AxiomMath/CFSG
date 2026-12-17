@@ -20,8 +20,6 @@ public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2FactsKG2Dichotomy
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedInputs
 public import CFSG.ClassicalInvolution.SmallCases.EndpointsOrthGenRows
 public import CFSG.ClassicalInvolution.SmallCases.EndpointsOrthGenSu
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -112,14 +110,9 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2200
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -132,13 +125,9 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate10019
 public import Certificates.Certificate3085
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
 public import Certificates.Certificate8046
 public import Certificates.Certificate8052
 public import Certificates.Certificate8048

@@ -11,16 +11,6 @@ open Subgroup Wreath
 
 section Odd
 
-theorem s11_odd_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (Open.fusionOddCore X)) := by
-  have h : Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold Open.fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem s11_card_centralizer_odd {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.Normal]
     (hN : Odd (Nat.card N)) {u : H} (hu : u * u = 1) (hNu : ∀ n ∈ N, n * u = u * n) :
     Nat.card (centralizer ({u} : Set H)) =

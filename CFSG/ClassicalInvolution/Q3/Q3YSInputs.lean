@@ -11,7 +11,7 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
 
 theorem neg_one_ne_one_gf3 : (-1 : GaloisField 3 1) ≠ 1 := by
   intro h
-  apply Q3W.two_ne_zero_gf3
+  apply two_ne_zero_gf3
   linear_combination -h
 
 

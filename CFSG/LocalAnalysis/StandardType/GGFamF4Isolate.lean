@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.JointShapesPart1
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.JointShapesPart2
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.OddShapesPart2
 public import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 @[expose] public section
 
@@ -100,7 +101,7 @@ theorem l10lH1_proper_levi_case
   have hℓ_pos : 0 < ℓ := by omega
   have hℓ_odd : ℓ % 2 = 1 := by dsimp [ℓ]; exact twelve_mul_add_one_odd p
   have hcop : p.Coprime ℓ := by dsimp [ℓ]; exact coprime_twelve_mul_add_one p
-  have hℓΩ : (ℓ : Ω) ≠ 0 := natCast_ne_zero_of_odd hℓ_odd
+  have hℓΩ : (ℓ : Ω) ≠ 0 := natCast_ne_zero_of_charTwo hℓ_odd
   have : NeZero ℓ := ⟨Nat.pos_iff_ne_zero.1 hℓ_pos⟩
   obtain ⟨lam, hlam⟩ := exists_primitiveRoot_unit Ω ℓ hℓΩ
   have hd' : ∀ i, (weylTuple v⁻¹ d) i ^ p = 1 := fun i => weylTuple_coord_pow hd v⁻¹ i
@@ -118,8 +119,8 @@ theorem l10lH1_proper_levi_case
   have hb1 : rootDiagUnit Tag.F4 (weylTuple v (lamDiag (K := Ω) J lam * weylTuple v⁻¹ d)) ≠ 1 :=
     weylTuple_rootDiagUnit_ne_one v (rootDiagUnit_ne_one_of_exists_ne_one ⟨i₀, hb₀ne⟩)
   have hN_pos : 0 < p * ℓ := Nat.mul_pos hp hℓ_pos
-  have hN_odd : (p * ℓ) % 2 = 1 := mul_odd_mod_two hpodd hℓ_odd
-  have hNΩ : ((p * ℓ : ℕ) : Ω) ≠ 0 := natCast_ne_zero_of_odd hN_odd
+  have hN_odd : (p * ℓ) % 2 = 1 := Nat.odd_mul_odd hpodd hℓ_odd
+  have hNΩ : ((p * ℓ : ℕ) : Ω) ≠ 0 := natCast_ne_zero_of_charTwo hN_odd
   have hsub : kernelRoots χ ⊆ kernelRoots χ₁ := by
     intro x hx
     rw [hinter] at hx
@@ -200,10 +201,10 @@ theorem l10lH1_shape_finset
           ⟨f4Index 0, by rw [mem_nodesTU]; decide⟩ hb2 hγ hγj rfl
       · exact l10lH1_proper_levi_case hp hpodd χ χ₁ d hinter
           (hF d (Finset.mem_insert_self d F')) w f4LeviB3
-          ⟨f4Index 3, by rw [mem_f4LeviB3_narrow]; decide⟩ hb3 hγ hγj rfl
+          ⟨f4Index 3, by rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]; decide⟩ hb3 hγ hγj rfl
       · exact l10lH1_proper_levi_case hp hpodd χ χ₁ d hinter
           (hF d (Finset.mem_insert_self d F')) w f4LeviC3
-          ⟨f4Index 0, by rw [mem_f4LeviC3_narrow]; decide⟩ hc3 hγ hγj rfl
+          ⟨f4Index 0, by rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]; decide⟩ hc3 hγ hγj rfl
     · push Not at hF'ne
       have hF'triv : ∀ b ∈ F', rootDiagUnit Tag.F4 b = 1 := fun b hb => hF'ne b hb
       have hd1 : rootDiagUnit Tag.F4 d ≠ 1 := by
@@ -233,7 +234,7 @@ theorem l10lH1_shape_finset
       have heq : componentRoots (rootCharHom d) (⟦⟨γ, hγd⟩⟧ : KernelComponent (rootCharHom d)) =
           componentRoots χ (⟦⟨γ, hγ⟩⟧ : KernelComponent χ) :=
         (OddToralOrdinary.componentRoots_eq_of_kernelRoots_eq hker hγ hγd).symm
-      exact six_shape_of_isolated_component hp hpodd (natCast_ne_zero_of_odd hpodd)
+      exact six_shape_of_isolated_component hp hpodd (natCast_ne_zero_of_charTwo hpodd)
         (hF d (Finset.mem_insert_self d F')) hd1 χ heq
 
 end CFSG.StandardType.TableCRes

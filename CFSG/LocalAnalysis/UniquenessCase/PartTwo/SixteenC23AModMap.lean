@@ -10,25 +10,6 @@ open CFSG.Quasithin CFSG.Quasithin.FFC
 
 variable {V : Type} [CommGroup V]
 
-theorem c23a_fixV_map (L : Subgroup (MulAut V)) (φ : MulAut V) :
-    fixV (L.map (MulAut.conj φ).toMonoidHom) = (fixV L).map φ.toMonoidHom :=
-  fixV_map_conj_eq L φ
-
-theorem c23a_commSub_map (E : Subgroup V) (L : Subgroup (MulAut V)) (φ : MulAut V) :
-    commSub (E.map φ.toMonoidHom) (L.map (MulAut.conj φ).toMonoidHom) =
-      (commSub E L).map φ.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x', ⟨x, hx, rfl⟩, w', ⟨w, hw, rfl⟩, rfl⟩
-    refine ⟨x w * w⁻¹, ⟨x, hx, w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨c₀, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-    refine ⟨(MulAut.conj φ).toMonoidHom x, ⟨x, hx, rfl⟩, φ w, ⟨w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem c23a_block_map {L : Subgroup (MulAut V)} {E Z : Subgroup V} (h : C23ABlock L E Z)
     (φ : MulAut V) :
     C23ABlock (L.map (MulAut.conj φ).toMonoidHom) (E.map φ.toMonoidHom)
@@ -39,7 +20,7 @@ theorem c23a_block_map {L : Subgroup (MulAut V)} {E Z : Subgroup V} (h : C23ABlo
   have hfix : (Z.map φ.toMonoidHom) =
       E.map φ.toMonoidHom ⊓ fixV (L.map (MulAut.conj φ).toMonoidHom) := by
     rw [h.fix, Subgroup.map_inf E (fixV L) φ.toMonoidHom φ.injective,
-      ← c23a_fixV_map L φ]
+      ← H13.fixV_conj627 L φ]
   refine ⟨?_, hperf, hfix⟩
   obtain ⟨N⟩ := h.nat
   let ρ' : SL3F2 →* ↥(L.map (MulAut.conj φ).toMonoidHom) :=

@@ -2,8 +2,10 @@ module
 
 
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeCore
-public import Certificates.Certificate17575
 public import Certificates.Data.TabBThreeL1Levels
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Certificates.Kernel.TabBThreeL1.Inverters
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,22 +15,6 @@ open CFSG.Monster.B.Classical.E6Adjoint CFSG.Blueprint CFSG.Blueprint.Chevalley 
 open CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Std CFSG.Monster.B.E6.StdF4
 open CFSG.LieType.Chevalley.C2E6Overlap (K barHom)
 
-theorem eq_of_mem_rootClass_of_inverts {x : stdGroup} (hx : x ∈ rootClass)
-    (hinv : x * (rootInv * tMinus) * x⁻¹ = (rootInv * tMinus)⁻¹) :
-    x = rootInv ∨ x = tMinus ∨ x = rootInv * tMinus * rootInv :=
-  Certificates.certificate17575 hx hinv
-
-theorem braid_of_pow_three {G : Type*} [Group G] {p q : G} (hp : p * p = 1) (hq : q * q = 1)
-    (h3 : (p * q) ^ 3 = 1) : p * q * p = q * p * q := by
-  have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq
-  have hpi : p⁻¹ = p := inv_eq_of_mul_eq_one_right hp
-  have h : p * q * p * (q * p * q) = 1 := by
-    rw [← h3, pow_three]
-    group
-  rw [eq_inv_of_mul_eq_one_left h, mul_inv_rev, mul_inv_rev, hqi, hpi, mul_assoc]
-
-open CFSG.HardMathSupport.Dickson.I271.TabBThreeL1 (eq_of_mem_rootClass_of_inverts
-  braid_of_pow_three)
 
 end CFSG.HardMathSupport.Dickson.I271.TabBThreeL1
 
@@ -37,8 +23,6 @@ namespace CFSG.HardMathSupport.Dickson.I271
 open CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam CFSG.Monster.B.E6.StdF4
 open CFSG.LieType.Chevalley.C2E6Std
 open CFSG.LieType.Chevalley.C2E6Std.FieldExtension (GStar)
-open CFSG.HardMathSupport.Dickson.I271.TabBThreeL1 (eq_of_mem_rootClass_of_inverts
-  braid_of_pow_three)
 
 theorem tabBThree_pt_inverts (H : ∀ x : CVert, LocalHom x)
     {u a b y : CVert} (ha : a ∈ cgraph.neighborSet u) (hb : b ∈ cgraph.neighborSet u)
@@ -139,7 +123,7 @@ theorem tabBThree_eq_of_inverts_of_mem_neighborSet (H : ∀ x : CVert, LocalHom 
   have hYX : ((H u).iv ⟨y, hy⟩ : stdGroup) = g * X * g⁻¹ := by
     rw [hXdef]
     group
-  rcases eq_of_mem_rootClass_of_inverts hX hXinv with h | h | h
+  rcases TabBThreeL1.ch17575_inverts_of_certificates hX hXinv with h | h | h
   · left
     have e : (H u).iv ⟨y, hy⟩ = (H u).iv ⟨a, ha⟩ := Subtype.ext (by rw [hYX, h, hga])
     exact congrArg Subtype.val ((H u).iv.injective e)

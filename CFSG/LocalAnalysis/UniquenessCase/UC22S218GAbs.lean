@@ -4,6 +4,8 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -23,22 +25,6 @@ private theorem exists_mem_inv_mul_mem_normalizer {X : Type*} [Group X] [Finite 
       ((Sylow.smul_subtype hSW y).symm.trans hy)
   have h2 : ((y : X)⁻¹ * g) • S = S := by rw [mul_smul, ← h1, inv_smul_smul]
   exact Sylow.smul_eq_iff_mem_normalizer.1 h2
-
-private theorem card_comap_mk' {X : Type*} [Group X] [Finite X] (K : Subgroup X) [K.Normal]
-    (T : Subgroup (X ⧸ K)) :
-    Nat.card (T.comap (QuotientGroup.mk' K)) = Nat.card T * Nat.card K := by
-  have h1 := Subgroup.card_mul_index (T.comap (QuotientGroup.mk' K))
-  have h2 := Subgroup.card_mul_index T
-  have h3 := Subgroup.card_mul_index K
-  rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective K)] at h1
-  have h4 : K.index = Nat.card (X ⧸ K) := Subgroup.index_eq_card K
-  have hpos : 0 < T.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h1]
-  calc Nat.card X = Nat.card K * K.index := h3.symm
-    _ = Nat.card K * Nat.card (X ⧸ K) := by rw [h4]
-    _ = Nat.card K * (Nat.card T * T.index) := by rw [h2]
-    _ = Nat.card T * Nat.card K * T.index := by ring
 
 private theorem eq_of_mk'_eq {X : Type*} [Group X] {K : Subgroup X} [K.Normal] {A : Subgroup X}
     (hdisj : Disjoint A K) {a b : X} (ha : a ∈ A) (hb : b ∈ A)
@@ -69,8 +55,8 @@ private theorem lift_sylow {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.N
       CFSG.Open.IsElemAbelian q A := by
   have : Fact q.Prime := ⟨hq⟩
   have hcard : Nat.card A = q ^ n := by
-    rw [hA.card_eq, card_comap_mk', hTc,
-      Nat.factorization_mul (pow_ne_zero n hq.ne_zero) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hA.card_eq, card_comap_mk, hTc,
+      Nat.factorization_mul (pow_ne_zero n hq.ne_zero) Nat.card_pos.ne', add_apply,
       hq.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hqK,
       add_zero]
   have hdisj : Disjoint A K := by
@@ -191,7 +177,7 @@ theorem exists_pair_lift {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.Nor
     rw [Subgroup.mem_comap, map_mul, map_mul, map_inv, hk _ (Subgroup.mem_comap.1 hy)]
     exact E₁.pow_mem (Subgroup.mem_comap.1 hy) k
   have hÊc : Nat.card (E₁.comap (QuotientGroup.mk' K)) = r ^ 2 * Nat.card K := by
-    rw [card_comap_mk', hEc]
+    rw [card_comap_mk, hEc]
   have hpÊ : ¬ p ∣ Nat.card (E₁.comap (QuotientGroup.mk' K)) := by
     rw [hÊc]
     intro h
@@ -230,12 +216,12 @@ theorem exists_pow_conj_of_coprime {G : Type} [Group G] [Finite G] {L S E₀ Q :
     intro x hx g hg
     rw [← hW]
     rcases hg with hg | hg
-    · exact mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
     · obtain ⟨k, hk⟩ := hpow x hx
       have h1 := hk g (hE₀L hg) (hE₀S hg)
       have h2 : x * g * x⁻¹ = (x * g * x⁻¹ * (g ^ k)⁻¹) * g ^ k := by group
       rw [h2]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (pow_mem hg k))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (pow_mem hg k))
   have hdisj₀ : Disjoint S E₀ := by
     refine Subgroup.disjoint_of_coprime_natCard ?_
     rw [hE₀c]

@@ -152,3 +152,19 @@ theorem cent_t0_equiv :
     (MulEquiv.subgroupCongr hrange)).symm⟩
 
 end CFSG.Quasithin.H13.F431.U42Aut
+
+end
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+open CFSG.Quasithin
+open U42F431
+open CFSG.Quasithin.H13.F431.U42 (P45)
+
+public theorem repL_powL {σ : P45} {l : PL} (h : RepL l σ) (n : ℕ) : RepL (powL l n) (σ ^ n) := by
+  induction n with
+  | zero => exact repL_one 45
+  | succ n ih =>
+    rw [pow_succ']
+    exact repL_mul h ih
+
+end CFSG.Quasithin.H13.F431.U42Aut

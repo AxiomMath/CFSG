@@ -8,6 +8,10 @@ public import CFSG.Sporadic.Recognition.McLMultiplierCert
 public import CFSG.Sporadic.Recognition.McLASInvolutions
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyMultLocal
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Sporadic.Recognition.McLASInvolutions
 
 public section
 
@@ -21,23 +25,6 @@ namespace Sec6L51B
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {H J : Subgroup X} (hJH : J ≤ H) {c : ↥H}
-    (hc : c ∈ normalizer ((J.subgroupOf H : Subgroup ↥H) : Set ↥H)) :
-    (c : X) ∈ normalizer (J : Set X) := by
-  rw [mem_normalizer_iff] at hc ⊢
-  intro x
-  constructor
-  · intro hx
-    exact (hc ⟨x, hJH hx⟩).1 hx
-  · intro hx
-    have hxH : x ∈ H := by
-      have h1 : (c : X) * x * (c : X)⁻¹ ∈ H := hJH hx
-      have h2 : x = (c : X)⁻¹ * ((c : X) * x * (c : X)⁻¹) * (c : X) := by group
-      rw [h2]
-      exact H.mul_mem (H.mul_mem (H.inv_mem c.2) h1) c.2
-    exact (hc ⟨x, hxH⟩).2 hx
-
 theorem KProd_le_normalizer {H J : Subgroup X} (hJ : IsPCompIn 2 H J) :
     KProd ↥H ≤ normalizer ((J.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
   refine sSup_le fun K hK => ?_
@@ -50,7 +37,7 @@ theorem KProd_le_normalizer {H J : Subgroup X} (hJ : IsPCompIn 2 H J) :
 theorem KProdIn_le_normalizer {H J : Subgroup X} (hJ : IsPCompIn 2 H J) :
     KProdIn H ≤ normalizer (J : Set X) := by
   rintro _ ⟨k, hk, rfl⟩
-  exact mem_normalizer_of_mem_normalizer_subgroupOf hJ.1 (KProd_le_normalizer hJ hk)
+  exact ec_mem_normalizer_of_subgroupOf hJ.1 (KProd_le_normalizer hJ hk)
 
 omit [Finite X] in
 theorem KProdIn_subgroupOf (H : Subgroup X) : (KProdIn H).subgroupOf H = KProd ↥H :=
@@ -60,7 +47,7 @@ omit [Finite X] in
 theorem mem_normalizer_KProdIn {H : Subgroup X} {h : X} (hh : h ∈ H) :
     h ∈ normalizer (KProdIn H : Set X) := by
   have hKH : KProdIn H ≤ H := Subgroup.map_subtype_le _
-  refine mem_normalizer_of_mem_normalizer_subgroupOf (c := ⟨h, hh⟩) hKH ?_
+  refine ec_mem_normalizer_of_subgroupOf (d := ⟨h, hh⟩) hKH ?_
   rw [KProdIn_subgroupOf, mem_normalizer_iff]
   intro y
   have hN : (KProd ↥H).Normal := KProd.normal _
@@ -116,7 +103,7 @@ theorem exists_isPCompIn_of_le_KProdIn {H J' : Subgroup X} {u : X}
   have hJ'Cu : J' ≤ cen u := hJ'C.trans inf_le_left
   have huH : u ∈ H := hJ'H huJ'
   have hcen : centralizer ({(⟨u, huH⟩ : ↥H)} : Set ↥H) = (cen u).subgroupOf H :=
-    centralizer_singleton_subgroup huH
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huH
   have hEC : J'.subgroupOf H ≤ centralizer ({(⟨u, huH⟩ : ↥H)} : Set ↥H) := by
     rw [hcen]
     exact Subgroup.subgroupOf_mono H hJ'Cu
@@ -152,7 +139,7 @@ theorem exists_J' (h : SolMinCEx X) {H Lu E : Subgroup X} {u : X} (hH : H ≠ �
   have hJ'C : J' ≤ cen u := hJ'CH.trans inf_le_left
   have hJ'H : J' ≤ H := hJ'CH.trans inf_le_right
   have hcen : centralizer ({(⟨u, huH⟩ : ↥H)} : Set ↥H) = (cen u).subgroupOf H :=
-    centralizer_singleton_subgroup huH
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huH
   have hu2 : u ^ 2 ^ 1 = 1 := by
     rw [pow_one, ← hu]
     exact pow_orderOf_eq_one _
@@ -163,8 +150,8 @@ theorem exists_J' (h : SolMinCEx X) {H Lu E : Subgroup X} {u : X} (hH : H ≠ �
       exact Subgroup.subgroupOf_mono H hJ'C
     · rw [hcen]
       exact (isPComponent_subgroupOf_subgroupOf_iff hJ'C hJ'H).2 hJ'pc
-    · obtain ⟨q₀⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJ'H)
-      exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr (q₀.trans q).symm hdc
+    · obtain ⟨q₀⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJ'H)
+      exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (q₀.trans q).symm hdc
   have hu' : orderOf (⟨u, huH⟩ : ↥H) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
   have hJ'K : J'.subgroupOf H ≤ KProd ↥H := h.ihSub hH ⟨u, huH⟩ hu' _ (Or.inl hint)
   have hJ'KI : J' ≤ KProdIn H := by
@@ -186,108 +173,16 @@ theorem le_of_mem_of_center_eq_bot {L N : Subgroup X} (hLq : IsTwoGenQuasi ↥L)
   have hx' : (⟨x, hx⟩ : ↥L) ∈ N.subgroupOf L := htop ▸ Subgroup.mem_top _
   exact hx'
 
-theorem exists_involution_of_isTwoGenQuasi {L : Subgroup X} (hq : IsTwoGenQuasi ↥L) :
-    ∃ v ∈ L, orderOf v = 2 := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial ↥L := by
-    by_contra hnot
-    rw [not_nontrivial_iff_subsingleton] at hnot
-    obtain ⟨a, b, hab⟩ := hq.2.2.2
-    have hss : Subsingleton (↥L ⧸ pPrimeCore 2 ↥L) :=
-      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥L))
-    have hss' : Subsingleton ((↥L ⧸ pPrimeCore 2 ↥L) ⧸ center (↥L ⧸ pPrimeCore 2 ↥L)) :=
-      Quotient.instSubsingletonQuotient
-        (QuotientGroup.leftRel (center (↥L ⧸ pPrimeCore 2 ↥L)))
-    exact hab (Subsingleton.elim (a * b) (b * a))
-  have hdvd : 2 ∣ Nat.card ↥L := by
-    by_contra hnd
-    have hcop : Nat.Coprime 2 (Nat.card ↥L) :=
-      (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hnd
-    have h1 := primeResidual_eq_bot_of_coprime_card (G := ↥L) 2 hcop
-    rw [hq.1] at h1
-    exact top_ne_bot h1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-omit [Finite X] in
-theorem conj_mem_centralizerSection {K M : Subgroup X} {c x : X}
-    (hcK : c ∈ normalizer (K : Set X)) (hcM : c ∈ normalizer (M : Set X))
-    (hx : x ∈ centralizerSection K M) : c * x * c⁻¹ ∈ centralizerSection K M := by
-  obtain ⟨hxK, hxM, hxc⟩ := hx
-  refine ⟨mul_mem (mul_mem hcK hxK) (inv_mem hcK), mul_mem (mul_mem hcM hxM) (inv_mem hcM),
-    fun k hk => ?_⟩
-  have hk' : c⁻¹ * k * c⁻¹⁻¹ ∈ K := (mem_normalizer_iff.1 (inv_mem hcK) k).1 hk
-  have h2 : c * ⁅c⁻¹ * k * c⁻¹⁻¹, x⁆ * c⁻¹ ∈ M := (mem_normalizer_iff.1 hcM _).1 (hxc _ hk')
-  have h3 : ⁅k, c * x * c⁻¹⁆ = c * ⁅c⁻¹ * k * c⁻¹⁻¹, x⁆ * c⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [h3]
-  exact h2
-
 omit [Finite X] in
 theorem mem_normalizer_centralizerSection {K M : Subgroup X} {c : X}
     (hcK : c ∈ normalizer (K : Set X)) (hcM : c ∈ normalizer (M : Set X)) :
     c ∈ normalizer (centralizerSection K M : Set X) := by
   rw [mem_normalizer_iff]
   intro x
-  refine ⟨conj_mem_centralizerSection hcK hcM, fun hx => ?_⟩
-  have h1 := conj_mem_centralizerSection (inv_mem hcK) (inv_mem hcM) hx
+  refine ⟨ctl_conj_mem_cs hcK hcM, fun hx => ?_⟩
+  have h1 := ctl_conj_mem_cs (inv_mem hcK) (inv_mem hcM) hx
   have h2 : c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x := by group
   rwa [h2] at h1
-
-theorem center_eq_bot_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q] (hq : IsQuasisimple Q) :
-    center Q = ⊥ := by
-  rcases (inferInstance : (center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, h]
-    exact Subgroup.mem_top _
-
-theorem pPrimeCore_eq_bot_of_isDoubleCoverOfAlt {K : Type} [Group K] [Finite K] {m : ℕ}
-    (h : IsDoubleCoverOfAlt K m) : pPrimeCore 2 K = ⊥ := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (pPrimeCore 2 K)) := Nat.coprime_two_left.1 pPrimeCore_coprime_card
-  rcases LocalCores.quasisimple_normal_subgroups h.1 (pPrimeCore_normal (p := 2) (G := K)) with
-    htop | hcen
-  · exfalso
-    have h1 : Nat.card (center K) ∣ Nat.card K := Subgroup.card_subgroup_dvd_card _
-    rw [h.2.1] at h1
-    have h2 : Nat.card (pPrimeCore 2 K) = Nat.card K := by rw [htop, Subgroup.card_top]
-    rw [h2] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h1)
-  · have h1 : Nat.card (pPrimeCore 2 K) ∣ 2 := by
-      have h0 := Subgroup.card_dvd_of_le hcen
-      rwa [h.2.1] at h0
-    have h2 : Nat.card (pPrimeCore 2 K) = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h3 | h3
-      · exact h3
-      · rw [h3] at hodd
-        exact absurd hodd (by decide)
-    exact Subgroup.eq_bot_of_card_eq _ h2
-
-theorem isPGroup_center_of_pPrimeCore_eq_bot {Q : Type} [Group Q] [Finite Q]
-    (hO : pPrimeCore 2 Q = ⊥) : IsPGroup 2 ↥(center Q) := by
-  intro z
-  have hz0 : orderOf (z : Q) ≠ 0 := (orderOf_pos (z : Q)).ne'
-  obtain ⟨a, m, hm, hdec⟩ := Nat.exists_eq_two_pow_mul_odd hz0
-  have hyc : (z : Q) ^ (2 ^ a) ∈ center Q := (center Q).pow_mem z.2 _
-  have hyo : orderOf ((z : Q) ^ (2 ^ a)) = m := by
-    rw [orderOf_pow_of_dvd (by positivity) (by rw [hdec]; exact dvd_mul_right _ _), hdec]
-    exact Nat.mul_div_cancel_left m (by positivity)
-  have hN : (zpowers ((z : Q) ^ (2 ^ a))).Normal :=
-    Subgroup.normal_of_le_center ((zpowers_le (G := Q)).2 hyc)
-  have hbot : zpowers ((z : Q) ^ (2 ^ a)) = ⊥ := by
-    refine (pPrimeCore_eq_bot_iff.1 hO) _ hN ?_
-    rw [Nat.card_zpowers, hyo]
-    exact Nat.coprime_two_left.2 hm
-  have h1 : (z : Q) ^ (2 ^ a) = 1 := by
-    have := Subgroup.mem_zpowers ((z : Q) ^ (2 ^ a))
-    rwa [hbot, Subgroup.mem_bot] at this
-  exact ⟨a, Subtype.ext (by simpa using h1)⟩
 
 theorem exists_conj_of_isConj {J : Subgroup X}
     (hconj : ∀ a b : ↥J ⧸ pPrimeCore 2 ↥J, orderOf a = 2 → orderOf b = 2 → IsConj a b)
@@ -411,14 +306,14 @@ theorem isDoubleCoverOfAlt_of_isPComponent_cen {J F : Subgroup X} {w : X} (hwJ :
     rw [hq, QuotientGroup.ker_mk']
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card
   have hXq : ((cen w).subgroupOf J).map q = C := by
-    have hT : IsPGroup 2 ↥(Subgroup.zpowers (⟨w, hwJ⟩ : ↥J)) := isPGroup_zpowers_of_mul_self hw₀2
+    have hT : IsPGroup 2 ↥(Subgroup.zpowers (⟨w, hwJ⟩ : ↥J)) := isPGroup_two_zpowers_of_mul_self hw₀2
     have : Fact (IsPGroup 2 ↥(Subgroup.zpowers (⟨w, hwJ⟩ : ↥J))) := ⟨hT⟩
     have h := centralizer_map_quotient_eq_map_centralizer 2 (Subgroup.zpowers (⟨w, hwJ⟩ : ↥J))
       (pPrimeCore 2 ↥J) pPrimeCore_normal pPrimeCore_coprime_card
     simp only at h
     rw [Subgroup.zpowers_eq_closure, MonoidHom.map_closure, Set.image_singleton] at h
     simp only [Subgroup.centralizer_closure] at h
-    rw [← centralizer_singleton_subgroup hwJ]
+    rw [← StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hwJ]
     exact h.symm
   have hFh : IsPComponent 2 (((F.subgroupOf J).map q).subgroupOf C) := by
     have := ComponentClassification.GSThmB.OddQuot.isPComponent_map q hker hF₁X hF₁comp
@@ -438,15 +333,15 @@ theorem isDoubleCoverOfAlt_of_isPComponent_cen {J F : Subgroup X} {w : X} (hwJ :
       refine not_commutator_le_of_odd hq' (R := ⊥) (by simp) ?_
       rw [← h]
       exact Subgroup.commutator_mono le_top le_rfl
-  obtain ⟨e₁⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hFJ')
+  obtain ⟨e₁⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hFJ')
   obtain ⟨e₂⟩ :=
     ComponentClassification.GSThmB.OddQuot.nonempty_quotient_pPrimeCore_equiv q hker
       (F.subgroupOf J)
-  obtain ⟨e₃⟩ := nonempty_quotPPrimeCore_equiv (MulEquiv.subgroupCongr hFheq)
-  have hOC : pPrimeCore 2 ↥C = ⊥ := pPrimeCore_eq_bot_of_isDoubleCoverOfAlt hdc
+  obtain ⟨e₃⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (MulEquiv.subgroupCongr hFheq)
+  have hOC : pPrimeCore 2 ↥C = ⊥ := pPrimeCore_eq_bot_of_doubleCover hdc
   let e₄ : ↥C ⧸ pPrimeCore 2 ↥C ≃* ↥C :=
     (QuotientGroup.quotientMulEquivOfEq hOC).trans QuotientGroup.quotientBot
-  exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
     (e₁.symm.trans (e₂.trans (e₃.trans e₄))).symm hdc
 
 theorem isDoubleCoverOfAlt_unique {K : Type} [Group K] [Finite K] {n m : ℕ}
@@ -467,12 +362,6 @@ theorem isDoubleCoverOfAlt_unique {K : Type} [Group K] [Finite K] {n m : ℕ}
     have := Nat.self_le_factorial n
     omega)).1 h3
 
-theorem exists_not_comm_alt8 : ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
-  refine GH74.GLS.Stage2.Bender.Thm1.LyMult.exists_noncomm_of_simple ?_
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
 theorem isDoubleCoverOfAlt_centralizer_McL
     {Q : Type} [Group Q] (e : Q ≃* Blueprint.NativeSporadic.McL) (c : Q) (hc : orderOf c = 2) :
     IsDoubleCoverOfAlt ↥(centralizer ({c} : Set Q)) 8 := by
@@ -482,7 +371,7 @@ theorem isDoubleCoverOfAlt_centralizer_McL
       alternatingGroup (Fin 8) := (QuotientGroup.quotientMulEquivOfEq hcen).trans f
   have hs : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨⟨hperf, f'.isSimpleGroup, ?_⟩, ?_, ⟨f'⟩⟩
-  · obtain ⟨a, b, hab⟩ := exists_not_comm_alt8
+  · obtain ⟨a, b, hab⟩ := alt8_nonabelian
     refine ⟨f'.symm a, f'.symm b, fun h => hab ?_⟩
     have h1 := congrArg f' h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using h1
@@ -493,27 +382,12 @@ theorem isDoubleCoverOfAlt_centralizer_Ly
     IsDoubleCoverOfAlt ↥(centralizer ({c} : Set Q)) 11 :=
   Sporadic.LySchreier.involution_centralizers_quasisimple ⟨e⟩ c hc
 
-theorem isConj_of_mulEquiv {Q S : Type} [Group Q] [Group S] (e : Q ≃* S)
-    (h : ∀ a b : S, orderOf a = 2 → orderOf b = 2 → IsConj a b) (a b : Q) (ha : orderOf a = 2)
-    (hb : orderOf b = 2) : IsConj a b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 (h (e a) (e b) (by rw [MulEquiv.orderOf_eq]; exact ha)
-    (by rw [MulEquiv.orderOf_eq]; exact hb))
-  refine isConj_iff.2 ⟨e.symm c, e.injective ?_⟩
-  simp [hc]
-
-theorem isConj_of_equiv_McL
-    {Q : Type} [Group Q] (e : Q ≃* Blueprint.NativeSporadic.McL) (a b : Q) (ha : orderOf a = 2)
-    (hb : orderOf b = 2) : IsConj a b := by
-  have hS : ∀ a b : Blueprint.NativeSporadic.McL, orderOf a = 2 → orderOf b = 2 → IsConj a b :=
-    fun a b ha hb => Sporadic.Recognition.McLAS.mcl_involutions_conj a b ha hb
-  exact @isConj_of_mulEquiv Q Blueprint.NativeSporadic.McL _ Units.instGroup e hS a b ha hb
-
 theorem isConj_of_equiv_Ly
     {Q : Type} [Group Q] (e : Q ≃* Blueprint.NativeSporadic.Ly)
     (a b : Q) (ha : orderOf a = 2) (hb : orderOf b = 2) : IsConj a b := by
   have hS : ∀ a b : Blueprint.NativeSporadic.Ly, orderOf a = 2 → orderOf b = 2 → IsConj a b :=
     fun a b ha hb => Sporadic.Recognition.LyonsSims.ly_isConj_of_involutions ha hb
-  exact @isConj_of_mulEquiv Q Blueprint.NativeSporadic.Ly _ Units.instGroup e hS a b ha hb
+  exact @ClassicalInvolution.Q3.TL4.Outer.invConj_of_mulEquiv Q Blueprint.NativeSporadic.Ly _ Units.instGroup e hS a b ha hb
 
 theorem nonempty_equiv_McL_of_center
     {Q : Type} [Group Q] [Finite Q] (hO : pPrimeCore 2 Q = ⊥) (hq : IsQuasisimple Q)
@@ -544,10 +418,10 @@ theorem center_eq_bot_of_McL_or_Ly
       Nonempty (Q ≃* Blueprint.NativeSporadic.Ly)) : center Q = ⊥ := by
   rcases h with h | h
   · obtain ⟨e⟩ := h
-    exact @center_eq_bot_of_simple Q _
+    exact @EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row Q _
       (@MulEquiv.isSimpleGroup _ _ _ _ Sporadic.McL.isSimpleGroup_McL e) hq
   · obtain ⟨e⟩ := h
-    exact @center_eq_bot_of_simple Q _
+    exact @EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row Q _
       (@MulEquiv.isSimpleGroup _ _ _ _ Sporadic.Ly.fam_ly_simplicity.2.2 e) hq
 
 theorem sec5Comp_of_isDoubleCoverOfAlt {n m : ℕ} {H J J' Lu E : Subgroup X} {u : X}
@@ -655,7 +529,7 @@ theorem exists_sec6KComp_of_sec5Comp
   have hJ'q : IsTwoGenQuasi ↥J' :=
     (isTwoGenQuasi_subgroupOf_iff hJ'CH).1 (isPComponent_two_iff.1 hJ'pc).2
   have hJ'n : IsDoubleCoverOfAlt (↥J' ⧸ pPrimeCore 2 ↥J') n :=
-    isDoubleCoverOfAlt_congr' qJ'.symm hLun
+    TwoThin.isDoubleCoverOfAlt_of_mulEquiv qJ'.symm hLun
   have hEJ' : E ≤ J' := by
     rw [hE, oTwoPrimeOf_le_iff]
     intro x hx h2
@@ -677,7 +551,7 @@ theorem exists_sec6KComp_of_sec5Comp
   have hLJ : L ≤ J := le_of_covers_of_normalized hEL hcovL hLq.1 (hEJ'.trans hJ'J)
     fun c hc => KProdIn_le_normalizer hJ (hLK hc)
   have hJK : IsKType (↥J ⧸ pPrimeCore 2 ↥J) := by
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJ.1)
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJ.1)
     exact IsKType.congr f (isKComp_of_le_KProdIn hJ hJ'J hJ'K hJ'q).2
   have hEJC : E ≤ J ⊓ cen u := le_inf (hEL.trans hLJ) hEC
   have hJ'JC : J' ≤ J ⊓ cen u := le_inf hJ'J hJ'C
@@ -697,7 +571,7 @@ theorem exists_sec6KComp_of_sec5Comp
       (isDoubleCoverOfAlt_centralizer_McL e')
     have hn8' : n = 8 := isDoubleCoverOfAlt_unique hJ'n h8 hn8 le_rfl
     exact ⟨J, Or.inr (sec6MComp_of_conj hJ (Or.inl ⟨hn8', ⟨e'⟩⟩)
-      (isConj_of_equiv_McL e') huJ hu hLu hLucov), hLJ⟩
+      (Sec6Gen45.isConj_of_equiv_McL e') huJ hu hLu hLucov), hLJ⟩
   · obtain ⟨e'⟩ := nonempty_equiv_Ly_of_center hO hJK.1 e
     have h11 := isDoubleCoverOfAlt_of_isPComponent_cen huJ hu hJ'JC hJ'pcJ
       (isDoubleCoverOfAlt_centralizer_Ly e')
@@ -716,7 +590,7 @@ theorem exists_sec6MComp_of_sec6MComp
   have hLq : IsTwoGenQuasi ↥L :=
     (isTwoGenQuasi_subgroupOf_iff hLH').1 (isPComponent_two_iff.1 hLi.1.2).2
   have hZ : center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥ := center_eq_bot_of_McL_or_Ly hLq.2 hLi.2.1
-  obtain ⟨v, hvL, hv⟩ := exists_involution_of_isTwoGenQuasi hLq
+  obtain ⟨v, hvL, hv⟩ := ctl_exists_involution hLq
   have hv2 : v ^ 2 = 1 := by rw [← hv]; exact pow_orderOf_eq_one v
   have hvv : v * v = 1 := by rw [← pow_two]; exact hv2
   obtain ⟨Jv, hJv, hJvcov⟩ := hLi.2.2 v hvL hv
@@ -731,7 +605,7 @@ theorem exists_sec6MComp_of_sec6MComp
   have hJ'q : IsTwoGenQuasi ↥J' :=
     (isTwoGenQuasi_subgroupOf_iff hJ'CH).1 (isPComponent_two_iff.1 hJ'pc).2
   have hJK : IsKType (↥J ⧸ pPrimeCore 2 ↥J) := by
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJ.1)
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJ.1)
     exact IsKType.congr f (isKComp_of_le_KProdIn hJ hJ'J hJ'K hJ'q).2
   have hJ'JC : J' ≤ J ⊓ cen v := le_inf hJ'J hJ'C
   have hJ'pcJ : IsPComponent 2 (J'.subgroupOf (J ⊓ cen v)) :=
@@ -755,12 +629,12 @@ theorem exists_sec6MComp_of_sec6MComp
   · obtain ⟨e'⟩ := nonempty_equiv_McL_of_center hO hJK.1 e
     rcases hLty with ⟨h8, -⟩ | ⟨-, ⟨eL⟩⟩
     · exact ⟨J, sec6MComp_of_conj hJ (Or.inl ⟨h8, ⟨e'⟩⟩)
-        (isConj_of_equiv_McL e') hvJ hv hJv hJvcovJ, hLJ⟩
+        (Sec6Gen45.isConj_of_equiv_McL e') hvJ hv hJv hJvcovJ, hLJ⟩
     · exfalso
       have hcovL : L.subgroupOf L ⊔ pPrimeCore 2 ↥L = ⊤ := by
         rw [Subgroup.subgroupOf_self, top_sup_eq]
       have hle := card_quot_pPrimeCore_le_of_covers (le_refl L) hLJ hcovL
-      rw [Nat.card_congr eL.toEquiv, Nat.card_congr e'.toEquiv, Sporadic.Ly.card_Ly,
+      rw [Nat.card_congr eL.toEquiv, Nat.card_congr e'.toEquiv, CFSG.Sporadic.Ly.card_Ly',
         Sporadic.McL.card_McL] at hle
       norm_num at hle
   · obtain ⟨e'⟩ := nonempty_equiv_Ly_of_center hO hJK.1 e
@@ -769,7 +643,7 @@ theorem exists_sec6MComp_of_sec6MComp
       have h11' := isDoubleCoverOfAlt_of_isPComponent_cen hvJ hv hJ'JC hJ'pcJ
         (isDoubleCoverOfAlt_centralizer_Ly e')
       have hJv11 : IsDoubleCoverOfAlt (↥Jv ⧸ pPrimeCore 2 ↥Jv) 11 :=
-        isDoubleCoverOfAlt_congr' qJ' h11'
+        TwoThin.isDoubleCoverOfAlt_of_mulEquiv qJ' h11'
       have h1 := hn.2.2 11 v Jv (by norm_num) hv hJv hJv11
       omega
     · exact ⟨J, sec6MComp_of_conj hJ (Or.inr ⟨h11, ⟨e'⟩⟩)
@@ -805,6 +679,96 @@ theorem sec6Lemma51
   sub s hs H hHs := by
     have := hc.simple
     exact Sec6L51B.sec6K_le_of_le hc.toSolMinCEx hn
-      (centralizer_ne_top_of_involution hc.nonabelian hs) hHs
+      (centralizer_ne_top_of_simple hc.nonabelian hs) hHs
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem sca_cent_doubleCover
+    {n : ℕ} {Q : Type} [Group Q]
+    (hT : IsSec6MType n Q) {q : Q} (hq : orderOf q = 2) :
+    IsDoubleCoverOfAlt ↥(centralizer ({q} : Set Q)) n := by
+  rcases hT with ⟨rfl, ⟨e⟩⟩ | ⟨rfl, ⟨e⟩⟩
+  · exact Sec6L51B.isDoubleCoverOfAlt_centralizer_McL e q hq
+  · exact Sec6L51B.isDoubleCoverOfAlt_centralizer_Ly e q hq
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem s2_degree
+    {n : ℕ} {L J : Subgroup X}
+    {v : X} (hT : IsSec6MType n (↥L ⧸ pPrimeCore 2 ↥L)) (hvL : v ∈ L) (hv : orderOf v = 2)
+    (hJ : IsAhatIntr X v J) (hJcov : J ≤ (L ⊓ cen v) ⊔ oddCoreOf (cen v)) :
+    IsDoubleCoverOfAlt (↥J ⧸ pPrimeCore 2 ↥J) n := by
+  obtain ⟨hJC, -, hJpc, -⟩ := hJ
+  obtain ⟨J', hJ'CL, hJ'pc, -, -, ⟨q₁⟩⟩ := exists_isPComponent_inf_of_covered
+    (C := cen v) (H := L) (O := oddCoreOf (cen v)) (E := L ⊓ cen v) (J := J)
+    (oddCoreOf_le _) (le_normalizer_oddCoreOf _) (odd_card_oddCoreOf _) inf_le_right inf_le_left
+    hJC hJpc hJcov
+  have hJ'LC : J' ≤ L ⊓ cen v := by rw [inf_comm]; exact hJ'CL
+  have hJ'pc' : IsPComponent 2 (J'.subgroupOf (L ⊓ cen v)) := by rw [inf_comm]; exact hJ'pc
+  exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv q₁
+    (Sec6L51B.isDoubleCoverOfAlt_of_isPComponent_cen hvL hv hJ'LC hJ'pc' fun c hc =>
+      sca_cent_doubleCover hT hc)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_card_quot_le_of_cen
+    {n : ℕ} {M W : Subgroup X} {s : X} (hT : IsSec6MType n (↥M ⧸ pPrimeCore 2 ↥M)) (hsM : s ∈ M)
+    (hs : orderOf s = 2) (hWM : W ≤ M) (hWs : ∀ w ∈ W, ⁅w, s⁆ ∈ pPrimeCoreOf 2 M) :
+    Nat.card (↥W ⧸ pPrimeCore 2 ↥W) ≤ n.factorial := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set π : ↥M →* ↥M ⧸ pPrimeCore 2 ↥M := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hπ
+  set f : ↥W →* ↥M ⧸ pPrimeCore 2 ↥M := π.comp (Subgroup.inclusion hWM) with hf
+  have hC := sca_cent_doubleCover hT (cn_orderOf_mk hsM hs)
+  have hrange : f.range ≤ centralizer ({π ⟨s, hsM⟩} : Set (↥M ⧸ pPrimeCore 2 ↥M)) := by
+    rintro _ ⟨w, rfl⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    obtain ⟨y, hy, hye⟩ := hWs w w.2
+    have hy' : y = ⁅Subgroup.inclusion hWM w, (⟨s, hsM⟩ : ↥M)⁆ := Subtype.ext hye
+    have h1 : π ⁅Subgroup.inclusion hWM w, (⟨s, hsM⟩ : ↥M)⁆ = 1 := by
+      rw [← hy']
+      exact (QuotientGroup.eq_one_iff y).2 hy
+    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
+    exact h1
+  have hker : f.ker ≤ pPrimeCore 2 ↥W := by
+    intro w hw
+    have h1 : Subgroup.inclusion hWM w ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 hw
+    have h2 : (w : X) ∈ W ⊓ pPrimeCoreOf 2 M := ⟨w.2, ⟨_, h1, rfl⟩⟩
+    obtain ⟨w', hw', hww'⟩ := cn_inf_le_oddCoreOf
+      (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hWM hx)) (odd_card_oddCoreOf M) h2
+    have : w' = w := Subtype.ext hww'
+    rwa [← this]
+  calc Nat.card (↥W ⧸ pPrimeCore 2 ↥W) = (pPrimeCore 2 ↥W).index := (Subgroup.index_eq_card _).symm
+    _ ≤ f.ker.index := Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
+        (Subgroup.index_dvd_of_le hker)
+    _ = Nat.card f.range := Subgroup.index_ker f
+    _ ≤ Nat.card ↥(centralizer ({π ⟨s, hsM⟩} : Set (↥M ⧸ pPrimeCore 2 ↥M))) :=
+        Subgroup.card_le_of_le hrange
+    _ = n.factorial := cn_card_of_dc (cn_two_le hT) hC
 
 end CFSG.OddStandard.Solomon75

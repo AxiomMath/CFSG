@@ -4,6 +4,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartOne.LIT.RankProjective
 import CFSG.RankThree.PartOne.LIT.RankMatrix
 import CFSG.LocalAnalysis.SectionRank.OddCover.ThreeRank
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,19 +14,10 @@ namespace CFSG.RankThree.PartOne.LIT
 open Matrix Module CFSG.Assembly.RankThreeEven CFSG.Assembly.LowTwoRank
   CFSG.SectionRank.OddCover
 
-theorem statedSL_eq_det_ker (n : ℕ) (K : Type) [Field K] :
-    StatedSL n K = (GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker :=
-  CFSG.Open.StatedAPI.statedSL_eq_ker_det n K
-
 @[expose] noncomputable def statedProjEquiv {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] (H : Subgroup (GL ι K)) : StatedProj H ≃* projImage H :=
   (QuotientGroup.quotientMulEquivOfEq (by
     rw [StatedScalars, ← GeneralLinearGroup.center_eq_range_scalar])).trans (projEquiv H)
-
-theorem factorization_six_mul_eq {x : ℕ} (hx : x ≠ 0) :
-    (6 * x).factorization 3 = (3 * x).factorization 3 := by
-  rw [show 6 * x = 2 * (3 * x) by ring, Nat.factorization_mul (by norm_num) (by positivity),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num), zero_add]
 
 theorem scalar_injective {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] :
     Function.Injective (GeneralLinearGroup.scalar ι : Kˣ →* GL ι K) := by
@@ -110,19 +103,16 @@ theorem pRank_three_projSL_three_le {K : Type} [Field K] [Finite K] {f : ℕ} (h
   rw [← this]
   exact h
 
-theorem not_dvd_three {r : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) : ¬ r ∣ 3 := fun h =>
-  hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h)
-
 theorem pRank_projSL_three_le {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
     CFSG.Open.pRank r (⊤ : Subgroup (projSL 3 K)) ≤ 2 := by
   have : Fact r.Prime := ⟨hr⟩
   have hrK : (r : K) ≠ 0 := natCast_ne_zero_of_charTwo hr hr2
   have hH : ∀ h ∈ StatedSL 3 K, (h : Matrix (Fin 3) (Fin 3) K).det = 1 := fun h hh => by
-    have := MonoidHom.mem_ker.mp ((statedSL_eq_det_ker 3 K) ▸ hh)
+    have := MonoidHom.mem_ker.mp ((Open.StatedAPI.statedSL_eq_ker_det 3 K) ▸ hh)
     simpa [Units.ext_iff] using this
   have hproj : projSL 3 K = projImage (StatedSL 3 K) := by
-    rw [statedSL_eq_det_ker]
+    rw [Open.StatedAPI.statedSL_eq_ker_det]
     rfl
   have hcube : ∀ g ∈ StatedSL 3 K, g ∈ Subgroup.center (GL (Fin 3) K) → g ^ 3 = 1 :=
     fun g hg hc => by
@@ -139,7 +129,7 @@ theorem pRank_projSL_three_le {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
       intro hrD
       by_cases hr3 : r = 3
       · exact hdiv ⟨hr3, hr3 ▸ hrD⟩
-      · exact not_dvd_card_scalars (m := 3) hr (not_dvd_three hr hr3) (StatedSL 3 K) hcube hrD
+      · exact not_dvd_card_scalars (m := 3) hr (LocalAnalysis.GLTheoremA.not_dvd_three_of_odd_prime hr hr3) (StatedSL 3 K) hcube hrD
     rw [hproj, pRank_projImage_eq (StatedSL 3 K) hN]
     exact pRank_le_two_of_det_gl hr hrK (by simp) (StatedSL 3 K) hH
 

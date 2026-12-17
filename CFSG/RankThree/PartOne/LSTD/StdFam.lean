@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LSTD.HyperEq
 public import CFSG.RankThree.PartOne.LSTD.PermW
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -52,7 +53,7 @@ noncomputable def stdLFam [Finite K] (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2
   W_B σ := Wmodel_mem_normalizer hU h5 σ
   J_symm := Jfun_symm hU
   J_equiv := Jfun_equiv_model hU
-  J_model _ _ hab := Jfun_model hU (two_le_of_five_dvd h5) hab
+  J_model _ _ hab := Jfun_model hU (two_le_of_dvd_five h5) hab
   B_elem := isElementaryAbelian_torusBar hU h5
   B_card := card_torusBar hU h5 hζ
   line_card _ _ hab := by
@@ -68,8 +69,8 @@ noncomputable def stdLFam [Finite K] (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2
   K_eq := rfl
   b_mem := hb
   b_ne := hb1
-  BK_card := card_torusBar_inf_Kbar hU h5 (two_le_of_five_dvd h5) hζ
-  hyper_eq _ _ hxy := hyper_eq_model hU h5 (two_le_of_five_dvd h5) hζ hb hb1 hxy
-  std := std_model hU h5 (two_le_of_five_dvd h5)
+  BK_card := card_torusBar_inf_Kbar hU h5 (two_le_of_dvd_five h5) hζ
+  hyper_eq _ _ hxy := hyper_eq_model hU h5 (two_le_of_dvd_five h5) hζ hb hb1 hxy
+  std := std_model hU h5 (two_le_of_dvd_five h5)
 
 end CFSG.RankThree.PartOne.LSTD

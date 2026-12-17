@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,48 +19,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commutator_eq_commutator_commutator_of_perfect' {A L : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (hAL : A ≤ Subgroup.normalizer (L : Set G)) : ⁅A, L⁆ = ⁅⁅A, L⁆, L⁆ := by
-  set W := ⁅⁅A, L⁆, L⁆ with hW
-  refine le_antisymm ?_
-    (commutator_le_left_of_le_normalizer (Subgroup.normalizer_commutator_ge_right A L))
-  have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-    mem_normalizer_commutator
-      (mem_normalizer_commutator (Subgroup.le_normalizer ha) (hAL ha)) (hAL ha)
-  have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
-    mem_normalizer_commutator (Subgroup.normalizer_commutator_ge_right A L hl)
-      (Subgroup.le_normalizer hl)
-  have h1 : ⁅⁅L, A⁆, L⁆ ≤ W := by rw [Subgroup.commutator_comm L A]
-  have h3 := three_subgroups_le (X := L) (Y := A) (Z := L) (N := W) hLW hAW hLW h1 le_rfl
-  rw [hL, Subgroup.commutator_comm] at h3
-  exact h3
-
-omit [Finite G] in
-theorem map_conj_mul (A : Subgroup G) (g h : G) :
-    A.map (MulAut.conj (g * h)).toMonoidHom =
-      (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem mem_normalizer_of_map_conj_le {W : Subgroup G} {g : G}
-    (h : W.map (MulAut.conj g).toMonoidHom ≤ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  have hcard : Nat.card W ≤ Nat.card ↥(W.map (MulAut.conj g).toMonoidHom) :=
-    (Nat.card_congr (W.equivMapOfInjective _ (MulAut.conj g).injective).toEquiv).le
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h hcard)
-
-omit [Finite G] in
-theorem eq_bot_of_perfect_of_isPGroup_two [Finite G] {K : Subgroup G} (hK : ⁅K, K⁆ = K)
-    (h2 : IsPGroup 2 ↥K) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 hne
-  have : Group.IsNilpotent ↥K := h2.isNilpotent
-  have h1 : commutator ↥K = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hK)
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial ↥K).ne h1
-
 theorem blockU_ne_bot {K : Subgroup G} (hK : ⁅K, K⁆ = K) (hK1 : K ≠ ⊥) (hchar : CharTwo K) :
     blockU K ≠ ⊥ := by
   intro h
@@ -62,7 +28,7 @@ theorem blockU_ne_bot {K : Subgroup G} (hK : ⁅K, K⁆ = K) (hK1 : K ≠ ⊥) (
     exact fun k hk => Subgroup.mem_centralizer_iff.mpr fun x hx =>
       ((Subgroup.mem_centralizer_iff.mp (h' hx)) k hk).symm
   have hKO : K ≤ pCoreOf 2 K := (le_inf le_rfl hc).trans hchar
-  exact hK1 (eq_bot_of_perfect_of_isPGroup_two hK ((pCoreOf_isPGroup 2 K).to_le hKO))
+  exact hK1 (eq_bot_of_perfect_two hK ((pCoreOf_isPGroup 2 K).to_le hKO))
 
 namespace Setting432K
 
@@ -77,17 +43,17 @@ theorem false_of_commutator_conj_le {U : Subgroup G} (hU1 : U ≠ ⊥) (hUS : U 
   set Ut := U.map (MulAut.conj t).toMonoidHom with hUt
   set W := U ⊔ Ut with hW
   have htS : S.map (MulAut.conj t).toMonoidHom = S :=
-    map_conj_eq_of_mem_normalizer sk.t_normalizer
+    map_conj_eq_self sk.t_normalizer
   have hUtS : Ut ≤ S := htS ▸ map_conj_mono hUS t
   have hW2 : IsPGroup 2 W :=
     sk.base.hyp.sylow.1.to_le ((_root_.sup_le hUS hUtS).trans inf_le_left)
   have hW1 : W ≠ ⊥ := fun h => hU1 (le_bot_iff.mp (h ▸ le_sup_left))
   have hKW : K ≤ Subgroup.normalizer (W : Set G) := by
     intro k hk
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine _root_.sup_le ?_ ?_
-    · rw [map_conj_eq_of_mem_normalizer (hKU hk)]
+    · rw [map_conj_eq_self (hKU hk)]
       exact le_sup_left
     · rintro _ ⟨y, hy, rfl⟩
       have hyk : ⁅y, k⁆ ∈ U := hc (Subgroup.commutator_mem_commutator hy hk)
@@ -97,18 +63,18 @@ theorem false_of_commutator_conj_le {U : Subgroup G} (hU1 : U ≠ ⊥) (hUS : U 
       exact W.mul_mem (Subgroup.mem_sup_left (U.inv_mem hyk)) (Subgroup.mem_sup_right hy)
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := by
     intro s hs
-    apply mem_normalizer_of_map_conj_le
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hSU hs)]
+    apply mem_normalizer_of_map_le
+    rw [Subgroup.map_sup, map_conj_eq_self (hSU hs)]
     refine sup_le_sup_left ?_ U
     have hs' : t⁻¹ * s * t ∈ S := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ sk.t_normalizer) s).mp hs
       rwa [inv_inv] at this
     have e : s * t = t * (t⁻¹ * s * t) := by group
-    rw [hUt, ← map_conj_mul, e, map_conj_mul, map_conj_eq_of_mem_normalizer (hSU hs')]
+    rw [hUt, ← conj_map_mul, e, conj_map_mul, map_conj_eq_self (hSU hs')]
   have htW : t ∈ Subgroup.normalizer (W : Set G) := by
-    apply mem_normalizer_of_map_conj_le
-    rw [Subgroup.map_sup, hUt, ← map_conj_mul, ← pow_two,
-      map_conj_eq_of_mem_normalizer (hSU sk.t_sq), sup_comm]
+    apply mem_normalizer_of_map_le
+    rw [Subgroup.map_sup, hUt, ← conj_map_mul, ← pow_two,
+      map_conj_eq_self (hSU sk.t_sq), sup_comm]
   have hX : L ⊔ (S ⊔ Subgroup.zpowers t) ≤ Subgroup.normalizer (W : Set G) :=
     _root_.sup_le (sk.L_le_K.trans hKW) (_root_.sup_le hSW (Subgroup.zpowers_le.mpr htW))
   have hN := isUniqueM_normalizer_le sk.lemma_4_3_5 hW1 hW2 hX
@@ -141,13 +107,13 @@ theorem not_commutator_conj_blockU_le (hR : L2RankOneSylowFact) (hC : LemmaC53C5
   have hKU : K ≤ Subgroup.normalizer (blockU K : Set G) :=
     Subgroup.normalizer_commutator_ge_right (pCoreOf 2 K) K
   have hSU : S ≤ Subgroup.normalizer (blockU K : Set G) := fun s hs =>
-    mem_normalizer_commutator ((normalizer_le_normalizer_pCoreOf 2 K) (hSK hs)) (hSK hs)
+    mem_normalizer_commutator' ((normalizer_le_normalizer_pCoreOf 2 K) (hSK hs)) (hSK hs)
   have htS : S.map (MulAut.conj t).toMonoidHom = S :=
-    map_conj_eq_of_mem_normalizer sk.t_normalizer
+    map_conj_eq_self sk.t_normalizer
   have hUtK : (blockU K).map (MulAut.conj t).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     (htS ▸ map_conj_mono hUS t).trans hSK
   refine sk.false_of_commutator_conj_le hU1 hUS hKU hSU ?_
-  rw [commutator_eq_commutator_commutator_of_perfect' hperf hUtK]
+  rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hUtK]
   exact Subgroup.commutator_mono hle le_rfl
 
 end Setting432K

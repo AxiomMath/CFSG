@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.Field
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.NComp
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem pp_inv_mul_tT_conj (α γ : k) :
   rw [tT_conj_pp, pp_inv, pp_mul, pp_eq_iff]
   simp only [map_neg]
   refine ⟨by ring, by ring, ?_⟩
-  linear_combination (-(α ^ 2 * σ α)) * ThompsonN.three_eq_zero (K := k)
+  linear_combination (-(α ^ 2 * σ α)) * HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
 
 theorem pp_pow_three_mul (α β γ : k) (i : ℕ) :
     pp σ α β γ ^ (3 * i) = pp σ 0 0 (i * (σ α * α ^ 2)) := by
@@ -42,7 +43,7 @@ variable [Fintype k] {n : ℕ}
 
 theorem eq_one_or_neg_one_of_natCast_mul (hk : Fintype.card k = 3 ^ (2 * n + 1)) {α : k}
     (hα : α ≠ 0) {i : ℕ} (h : (i : k) * (σ α * α ^ 2) = -α) : α = 1 ∨ α = -1 := by
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   rw [CharP.cast_eq_mod k 3 i] at h
   have hi : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
   rcases hi with hi | hi | hi <;> rw [hi] at h <;> push_cast at h

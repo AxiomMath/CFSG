@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.GGQ2Prime
 open Subgroup
 open scoped commutatorElement
 
-private theorem rhoTInner_comm_mul_central_left {H : Type*} [Group H] {x y z : H}
-    (hz : z ∈ center H) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h : z * y * z⁻¹ = y := by rw [← mem_center_iff.1 hz y]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
-private theorem rhoTInner_comm_mul_central_right {H : Type*} [Group H] {x y w : H}
-    (hw : w ∈ center H) : ⁅x, y * w⁆ = ⁅x, y⁆ := by
-  have h : w * x⁻¹ * w⁻¹ = x⁻¹ := by rw [← mem_center_iff.1 hw x⁻¹]; group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * w) * x⁻¹ * (y * w)⁻¹ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
 theorem rhoTInner_comm_of_conj {H : Type*} [Group H] {a v s z₁ z₂ : H} {j : ℤ}
     (hz₁ : z₁ ∈ center H) (hz₂ : z₂ ∈ center H) (hc : ⁅a, v⁆ ∈ center H) (ha3 : a ^ 3 = 1)
     (h₁ : s * a * s⁻¹ = a⁻¹ * z₁) (h₂ : s * v * s⁻¹ = v * a ^ j * z₂) : a * v = v * a := by
@@ -31,7 +19,7 @@ theorem rhoTInner_comm_of_conj {H : Type*} [Group H] {a v s z₁ z₂ : H} {j : 
     rw [mem_center_iff.1 hc s]; group
   have hmap : s * ⁅a, v⁆ * s⁻¹ = ⁅s * a * s⁻¹, s * v * s⁻¹⁆ := by
     simp only [commutatorElement_def]; group
-  rw [hmap, h₁, h₂, rhoTInner_comm_mul_central_left hz₁, rhoTInner_comm_mul_central_right hz₂]
+  rw [hmap, h₁, h₂, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂]
     at hcc
   have h3 : ⁅a⁻¹, v * a ^ j⁆ = a⁻¹ * v * a * v⁻¹ := by
     simp only [commutatorElement_def]; group

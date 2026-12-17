@@ -128,7 +128,7 @@ theorem y7b_R5_inf_cs (c : Ctx7 G L) (hb : B5Std c) :
     obtain ⟨_, _, hxcomm⟩ := hxCS
     have hxR5' : x ∈ c.s.R ⊔ M5 c.e := hxR5
     obtain ⟨r, hrR, m, hmM5, hxrm⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (y7b_R_le_NM5 c hb)).mp hxR5'
+      (mem_sup_exists_mul_of_le_normalizer_aux (y7b_R_le_NM5 c hb)).mp hxR5'
     have hrA : r ∈ c.s.fr.A := by
       refine y7b_R_cs_le_A c hb r hrR fun k hk => ?_
       have hkx : ⁅k, x⁆ ∈ V1 c.e := hxcomm k hk
@@ -177,7 +177,7 @@ theorem y7b_R5_inf_cV2 (c : Ctx7 G L) (hb : B6Std c) :
     rw [Subgroup.mem_centralizer_iff] at hxCent
     have hxR5' : x ∈ c.s.R ⊔ M5 c.e := hxR5
     obtain ⟨r, hrR, m, hmM5, hxrm⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (y7b_R_le_NM5 c hb5)).mp hxR5'
+      (mem_sup_exists_mul_of_le_normalizer_aux (y7b_R_le_NM5 c hb5)).mp hxR5'
     have hrV2 : ∀ v ∈ V2 c.e, r * v = v * r := by
       intro v hv
       have hmv : m * v = v * m := by

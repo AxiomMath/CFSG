@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12A
 public import CFSG.Quasithin.Vol2.Ch10SecD12B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,10 +14,6 @@ open scoped IsMulCommutative
 namespace L3
 
 open CFSG.Quasithin.L3
-
-theorem P0_not_comm : ∃ x ∈ P0, ∃ y ∈ P0, x * y ≠ y * x :=
-  ⟨⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], by decide⟩, ⟨by decide, by decide, by decide⟩,
-    ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], by decide⟩, ⟨by decide, by decide, by decide⟩, by decide⟩
 
 theorem card_le_four {P : Subgroup Γ} (hP : IsPGroup 2 P)
     (hc : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) : Nat.card P ≤ 4 := by
@@ -56,7 +53,7 @@ theorem exists_fix_not_mem {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W,
   by_contra hcon
   push Not at hcon
   have hle : fixV (Subgroup.zpowers y) ≤ Z := fun w hw =>
-    hcon w ((mem_fixV_zpowers_iff).mp hw)
+    hcon w ((mem_fixV_zpowers_iff_apply).mp hw)
   have h3 := Subgroup.card_le_of_le hle
   have : Nat.card W ≤ Nat.card Z * Nat.card Z := by
     calc Nat.card W = Nat.card (commV (Subgroup.zpowers y)) *
@@ -132,8 +129,8 @@ theorem rank_le_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
     rw [← Subgroup.map_comap_eq_self hrange, Subgroup.card_map_of_injective D.rho_injective]
   have hcardE : Nat.card (autOn E (fsuUL T L I)) =
       2 ^ mQuot E (E ⊓ Subgroup.centralizer (fsuUL T L I : Set G)) := by
-    rw [card_autOn_eq_relIndex hEN]
-    exact relIndex_eq_two_pow (B2F.isPGroup_of_isElemAbelian hEa) _
+    rw [AutOn.card_autOn_eq_relIndex hEN]
+    exact relIndex_eq_two_pow (G92.isPGroup_two_of_elem hEa) _
   have hP2 : IsPGroup 2 P := by
     rw [IsPGroup.iff_card]
     exact ⟨_, hPc.trans hcardE⟩
@@ -146,7 +143,7 @@ theorem rank_le_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
     rw [← hx, ← hy, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact B2F.isElemAbelian_comm hEa (Subgroup.mem_subgroupOf.mp hxE)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hEa (Subgroup.mem_subgroupOf.mp hxE)
       (Subgroup.mem_subgroupOf.mp hyE)
   have h4 := L3.card_le_four hP2 hPcomm
   rw [hPc, hcardE] at h4
@@ -175,7 +172,7 @@ theorem card_V1_eq_eight_mul (h3 : Case10_1_1Three T L I) :
   obtain ⟨D⟩ := hnat.toL3Coord
   have hU := D.card_U
   rw [Subgroup.card_top] at hU
-  rw [hU, cV1, card_subgroupOf_eq, inf_comm]
+  rw [hU, cV1, natCard_subgroupOf_eq_inf, inf_comm]
 
 theorem data_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hI16 : ASInputs.AS_I_1_6) (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I) :
@@ -183,7 +180,7 @@ theorem data_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
   have h8 := card_V1_eq_eight_mul h3
   have hcV : Nat.card ↥(fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) ≤ 2 := by
     have := card_cV1_le_two h37 h38 hI16 h h3
-    rwa [cV1, card_subgroupOf_eq, inf_comm] at this
+    rwa [cV1, natCard_subgroupOf_eq_inf, inf_comm] at this
   have hm : mQuot (fsuUL T L I) (fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) = 3 := by
     have h1 := card_eq_two_pow_mul (V := fsuUL T L I)
       ((SecA.isPGroup_fsuVM h).to_le V1_le_V) (inf_le_left :

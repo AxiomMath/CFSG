@@ -38,7 +38,7 @@ theorem sec7ConjOm4_of_inputs (h34 : Stroth34Statement) (hA7 : Sec7AExistsStatem
     have hρM : ρ ∈ M := hc.Rt_le_M t hρ
     have hLF := hc.conj_LB_eq_of_conj_BZ hgi hρM hBZ
     refine ⟨g * ρ, M.mul_mem hg hρM, ?_, ?_⟩
-    · refine conjSubgroup_eq_self_iff.mp ?_
+    · refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
       rw [conjSubgroup_mul, ← hLF, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
     · have hq' : ⁅ρ, s⁆ ∈ Q := by
         rw [← commutatorElement_inv]

@@ -15,38 +15,12 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec5_twoPrimeRes_le {G : Type} [Group G] (H : Subgroup G) :
-    twoPrimeRes H ≤ H := by
-  rw [twoPrimeRes]
-  exact (Subgroup.closure_le H).mpr fun _ hx => hx.1
-
-private theorem sec5_twoPrimeRes_subgroupOf_normal {G : Type} [Group G] (X : Subgroup G) :
-    ((twoPrimeRes X).subgroupOf X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  change (g : G) * (n : G) * (g : G)⁻¹ ∈ twoPrimeRes X
-  refine Subgroup.closure_induction (fun a ha => ?_) ?_ (fun a b _ _ iha ihb => ?_)
-    (fun a _ iha => ?_) hn
-  · rw [twoPrimeRes]
-    refine Subgroup.subset_closure ⟨?_, ?_⟩
-    · exact X.mul_mem (X.mul_mem g.2 ha.1) (X.inv_mem g.2)
-    · obtain ⟨k, hk⟩ := ha.2
-      have hconj : SemiconjBy (g : G) a ((g : G) * a * (g : G)⁻¹) := by
-        show (g : G) * a = (g : G) * a * (g : G)⁻¹ * (g : G)
-        group
-      exact ⟨k, by rw [← hk]; exact (SemiconjBy.orderOf_eq (g : G) hconj).symm⟩
-  · simp
-  · convert mul_mem iha ihb using 1
-    group
-  · convert inv_mem iha using 1
-    group
-
 theorem sec5_twoPrimeRes_eq_self [Finite G] {X : Subgroup G} (hX : IsQuasisimple X)
     (h2 : 2 ∣ Nat.card (X ⧸ center X)) : twoPrimeRes X = X := by
   have hOpen : CFSG.Open.IsQuasisimple ↥X := ⟨Group.isPerfect_def.mp hX.1, hX.2.1⟩
-  refine le_antisymm (sec5_twoPrimeRes_le X) ?_
-  have : ((twoPrimeRes X).subgroupOf X).Normal := sec5_twoPrimeRes_subgroupOf_normal X
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hOpen
+  refine le_antisymm (fg_twoPrimeRes_le X) ?_
+  have : ((twoPrimeRes X).subgroupOf X).Normal := twoPrimeRes_subgroupOf_normal X
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hOpen
     ((twoPrimeRes X).subgroupOf X) with hle | htop
   · exfalso
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

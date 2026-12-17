@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45b
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public noncomputable section
 
@@ -36,7 +38,7 @@ theorem isPComponent_K (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centra
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
   have hKM := h.K_le_M β
-  have hKperf : Group.IsPerfect ↥(centralizerResidual L β) := isPerfect_perfectResidual_map _
+  have hKperf : Group.IsPerfect ↥(centralizerResidual L β) := SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _
   rw [CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple]
   refine ⟨((normal_subgroupOf_iff_le_normalizer hKM).mpr (h.M_le_normalizer_K β)).isSubnormal,
     ?_, ?_⟩
@@ -46,7 +48,7 @@ theorem isPComponent_K (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centra
         (MulEquiv.surjective _)
     exact primeResidual_eq_top_of_isPerfect
   · have hL := hσ.lieModel_bar_K hFC hKC i j
-    have := isSimpleGroup_of_lieModel_psl2 hL
+    have := Blueprint.LieModel.isSimpleGroup_psl_two hL
     let e := subgroupOfEquivOfLe hKM
     let e' : ↥((centralizerResidual L β).subgroupOf
         (centralizer ({t} : Set X) ⊓ centralizer {β})) ⧸ pPrimeCore 2 _ ≃*

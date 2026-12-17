@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE111Sec
 public import CFSG.Quasithin.Background.RonanE111Cov
 public import CFSG.Quasithin.Background.A1bTransvection
 public import CFSG.Quasithin.Background.RonanE111Cover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem le_of_le_sup_of_perfect {XM R YM : Subgroup G} (hXperf : ⁅XM, XM⁆ = 
       have hD : derivedSeriesOf YM (k + 1) ≤ Y' := le_sup_right
       have hnorm : ∀ p ∈ Yk, ∀ y ∈ Y', p * y * p⁻¹ ∈ Y' := by
         intro p hp y hy
-        refine conj_mem_sup_of (x := p) (fun c hc => ?_) (fun c hc => ?_) hy
+        refine conj_mem_sup_of (g := p) (fun c hc => ?_) (fun c hc => ?_) hy
         · exact Subgroup.mem_sup_left (hRY p (hYkY hp) c hc)
         · refine Subgroup.mem_sup_right ?_
           rw [derivedSeriesOf_succ]
@@ -159,7 +160,7 @@ theorem cover_section_core {n : ℕ} (hn : 1 ≤ n) {X T A J C : Subgroup G} [Fi
       exact inf_le_right.trans (hS.SM.Y_le L₁ hL₁)
     have hLS : A1b.conjSub e L₁ ≤ S ⊔ YM := by
       have h1 : A1b.conjSub e L₁ ≤ A1b.conjSub e (perfectCore L₁ ⊔ YM) := A1b.conjSub_mono e hkey
-      rw [A1b.conjSub_sup, E111R.conjSub_eq_of_mem_normalizer (hEYM e he)] at h1
+      rw [Vol2.Ch11.SecE3.Lie3.conjSub_sup', E111R.conjSub_eq_of_mem_normalizer (hEYM e he)] at h1
       refine h1.trans (sup_le_sup_right ?_ _)
       rw [← hSeq]
       exact A1b.conjSub_mono e le_sup_left
@@ -171,7 +172,7 @@ theorem cover_section_core {n : ℕ} (hn : 1 ≤ n) {X T A J C : Subgroup G} [Fi
       have hvE : v ∈ actE T A J := hVE ⟨hv.1.1, hv.1.2⟩
       rw [hLeq]
       apply E111R.mem_normalizer_of_conjSub_eq
-      rw [A1b.conjSub_sup, E111R.conjSub_eq_of_mem_normalizer hv.2,
+      rw [Vol2.Ch11.SecE3.Lie3.conjSub_sup', E111R.conjSub_eq_of_mem_normalizer hv.2,
         E111R.conjSub_eq_of_mem_normalizer (hEYM v hvE)]
     obtain ⟨v, hv, s, hs, hvs⟩ := hex
     have hvE : v ∈ actE T A J := hVE ⟨hv.1.1, hv.1.2⟩

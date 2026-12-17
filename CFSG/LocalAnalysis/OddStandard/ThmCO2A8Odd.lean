@@ -21,13 +21,6 @@ theorem oc_isKleinFour (h : Hyp ρ V Z) : IsKleinFour (V : Subgroup K) := by
   refine ⟨h.cardV, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun v hv => ?_⟩
   exact orderOf_eq_prime (by rw [pow_two]; exact Subtype.ext (h.sqV v v.2)) hv
 
-omit [Finite A] in
-theorem oc_exists_ne (h : Hyp ρ V Z) : ∃ v ∈ (V : Subgroup K), v ≠ 1 := by
-  have : Nontrivial (V : Subgroup K) :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [h.cardV]; decide)
-  obtain ⟨v, hv⟩ := exists_ne (1 : (V : Subgroup K))
-  exact ⟨v, v.2, fun h1 => hv (Subtype.ext h1)⟩
-
 omit [Finite K] [Finite A] in
 theorem oc_stab_of_comm (h : Hyp ρ V Z) {v m : K} (hv : v ∈ (V : Subgroup K)) (hv1 : v ≠ 1)
     (hc : m * v = v * m) : ∀ a ∈ Z, ρ m a ∈ Z := by
@@ -37,9 +30,6 @@ theorem oc_stab_of_comm (h : Hyp ρ V Z) {v m : K} (hv : v ∈ (V : Subgroup K))
     have h2 := congrArg (fun k => ρ k a) hc
     simpa [map_mul] using h2.symm
   rw [h1, (h.fix v hv hv1 a).2 ha]
-
-theorem oc_odd_card (L : Type) [Group L] [Finite L] : Odd (Nat.card (pPrimeCore 2 L)) :=
-  Nat.coprime_two_left.1 pPrimeCore_coprime_card
 
 omit [Finite K] in
 theorem oc_mem_normalizer_iff (P : Sylow 2 K) (g : K) :
@@ -83,7 +73,7 @@ theorem oc_core_le_normalizer (h : Hyp ρ V Z) :
     intro x hx
     exact hfix a (Finset.mem_erase.1 ha).1 x (hx ⟨a, Subgroup.mem_zpowers a⟩)
   have h2 : Y.relIndex (fixedPointSubgroup (V : Subgroup K) (pPrimeCore 2 K)) = 1 := by
-    obtain ⟨v, hv, hv1⟩ := oc_exists_ne h
+    obtain ⟨v, hv, hv1⟩ := cs_exists_ne h
     rw [Subgroup.relIndex_eq_one]
     intro x hx
     exact hfix ⟨v, hv⟩ (fun h1 => hv1 (congrArg Subtype.val h1)) x
@@ -170,7 +160,7 @@ theorem oc_ker (h : Hyp ρ V Z) {v m : K} (hv : v ∈ (V : Subgroup K)) (hv1 : v
     exact absurd hodd (by decide)
 
 theorem oc_core_card_dvd (h : Hyp ρ V Z) : Nat.card (pPrimeCore 2 K) ∣ 3 := by
-  obtain ⟨v, hv, hv1⟩ := oc_exists_ne h
+  obtain ⟨v, hv, hv1⟩ := cs_exists_ne h
   have hcomm : ∀ m ∈ pPrimeCore 2 K, m * v = v * m := fun m hm => oc_core_comm h hm hv
   have hstab : ∀ m ∈ pPrimeCore 2 K, ∀ a ∈ Z, ρ m a ∈ Z :=
     fun m hm => oc_stab_of_comm h hv hv1 (hcomm m hm)

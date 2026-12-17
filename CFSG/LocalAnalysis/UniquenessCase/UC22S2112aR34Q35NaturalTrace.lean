@@ -523,3 +523,26 @@ theorem exists_mem_mul_inv_mem_scalars [Finite Γ] (hK : ringChar K ≠ 2)
   exact hfinal.symm
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.Q35Natural
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Q35Natural
+
+public lemma exists_sign_first {K : Type} [Field K] {Γ : Type*} [Group Γ]
+    {ρ : Γ →* GL (Fin 2 ⊕ Fin 2) K} {N : Subgroup Γ} {x : Γ}
+    (hN : IsQuatType ρ N) (hx : x ∈ N) {a : Γ} (ha : a ∈ N) :
+    ∃ σ : K, (σ = 1 ∨ σ = -1) ∧
+      (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
+          (ρ x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
+        σ • ((ρ x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
+          (ρ a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) := by
+  rcases hN.comm_or_anticomm a ha x hx with hc | hanti
+  · refine ⟨1, Or.inl rfl, ?_⟩
+    rw [one_smul]
+    have h := congrArg (fun g : Γ => (ρ g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) hc
+    simpa [map_mul] using h
+  · refine ⟨-1, Or.inr rfl, ?_⟩
+    rw [neg_one_smul]
+    simpa [map_mul] using hanti
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.Q35Natural

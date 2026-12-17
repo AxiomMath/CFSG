@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612DC
 public import CFSG.Quasithin.EmptyFaithful.S146F21
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -42,8 +44,8 @@ theorem Z_le_B_P19 (S : Setting146 G T M) (h5 : Stage1461Five) {PQ : Subgroup G}
     rw [commutatorElement_def]
     exact J.mul_mem (hJn u hu2 x hxJ) (J.inv_mem hxJ)
   have hZG : quasithinOmegaOneCenter T ≤ mcOf T :=
-    (((quasithinOmegaOneCenter_le_center T).trans inf_le_left)).trans
-      (le_centralizer_quasithinOmegaOneCenter T)
+    (((SzF53B2.B2Base.zb_le_S T).trans inf_le_left)).trans
+      (H13.A5.T_le_centralizer_omegaOneCenter T)
   exact le_inf hZJ (le_inf hZG (hZJ.trans hJ))
 
 end G4
@@ -64,7 +66,7 @@ theorem conjClosure_eq_sup_uK_P19 (T M H : Subgroup G) :
     exact (VZ T M ⊔ uK T M H).mul_mem ((VZ T M ⊔ uK T M H).inv_mem (Subgroup.mem_sup_right hc))
       (Subgroup.mem_sup_left hx)
   · exact sup_le (le_conjClosure _ _)
-      (S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _))
+      (commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _))
 
 end G9
 

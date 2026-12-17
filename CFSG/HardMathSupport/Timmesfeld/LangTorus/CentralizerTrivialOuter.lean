@@ -70,13 +70,13 @@ theorem commute_rootSpan_of_commute_component_of_field_or_fixed (hτ : τ ≠ .G
     have hγr : IsRoot τ γ := hΨ.isRoot γ hγ
     rcases mem_posRoots_or_mem_negRoots hΨ hγ with hp | hn
     · have hmem : pinnedX τ L γ t ∈ rootRankOneGroup τ L γ := by
-        rw [rootRankOneGroup, range_rootSL2_of_isRoot hγr]
+        rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hγr]
         exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨t, rfl⟩)
       obtain ⟨B, hB⟩ := hmem
       rw [← hB]
       exact hall γ hp B
     · have hmem : pinnedX τ L γ t ∈ rootRankOneGroup τ L (-γ) := by
-        rw [rootRankOneGroup, range_rootSL2_of_isRoot (IsRoot.neg hγr), neg_neg]
+        rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq (IsRoot.neg hγr), neg_neg]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨t, rfl⟩)
       obtain ⟨B, hB⟩ := hmem
       rw [← hB]

@@ -15,7 +15,7 @@ theorem luModelLeaf : LUModelLeaf := by
   constructor
   · rintro ⟨h8, hL⟩
     obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have h5 : 5 ≤ Nat.card F := by rw [hF]; exact hq
     have hcases : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5 ∨ p ^ f % 8 = 7 := by
       obtain ⟨k, hk⟩ := hqodd
@@ -37,7 +37,7 @@ theorem luModelLeaf : LUModelLeaf := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     have hcases : p ^ f % 8 = 1 ∨ p ^ f % 8 = 3 ∨ p ^ f % 8 = 5 := by
       obtain ⟨k, hk⟩ := hqodd
       omega

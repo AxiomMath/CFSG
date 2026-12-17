@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.FOC.LieAssemble
 public import CFSG.RankThree.PartOne.FOC.CompEquiv
 public import CFSG.RankThree.PartOne.FOC.PSUModel
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,7 +42,7 @@ theorem fieldInnerT_psu {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ} (hp : 
     intro hLR β hβp hβout hLRA y hβy hyp E hE
     exact OuterComp.of_mulEquiv e hp (outerComp_psu h hn3 hne hp hp5 hpℓ (hZ hLR)) hLR β hβp
       hβout hLRA y hβy hyp E hE
-  exact fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab) hin hout
+  exact fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab) hin hout
 
 theorem fieldInnerLie_PSU (hdefI : DefInnerComponent) (hdefO : DefOuterComponent)
     (hsp : PSUFiveSpecial) (ℓ : ℕ) : FieldInnerLie .PSU ℓ := by

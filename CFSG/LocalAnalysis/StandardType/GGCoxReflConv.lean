@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReflShape
 public import CFSG.LocalAnalysis.StandardType.GGReflModule
 public import CFSG.LocalAnalysis.StandardType.GGWeylReflection
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLTypeA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +89,7 @@ private theorem ggCoxRefl_of_isReflection_aux {G : Type} [Group G] [Finite G] {p
         abel
       rw [hEq]
       exact Submodule.neg_mem _ hmem
-    have h2ne : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hodd
+    have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hodd
     have hv_eq : v = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • v) := by
       rw [smul_smul, inv_mul_cancel₀ h2ne, one_smul]
     rw [hv_eq]

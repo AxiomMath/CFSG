@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.SL2Aut2
 public import CFSG.GH74.GLS.LU.Local.SL2Four
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,18 +15,10 @@ namespace CFSG.GH74.GLS.LU.Local
 
 variable {G : Type} [Group G] {F : Type} [Field F] {K : Subgroup G}
 
-theorem conj_mem_of_mem_normalizer {s : G} (hs : s ∈ normalizer (K : Set G)) {k : G} (hk : k ∈ K) :
-    s * k * s⁻¹ ∈ K := (mem_normalizer_iff.mp hs k).mp hk
-
-theorem conj_inv_mem_of_mem_normalizer {s : G} (hs : s ∈ normalizer (K : Set G)) {k : G}
-    (hk : k ∈ K) : s⁻¹ * k * s ∈ K := by
-  have := (mem_normalizer_iff.mp ((normalizer (K : Set G)).inv_mem hs) k).mp hk
-  simpa using this
-
 @[expose] noncomputable def actAut (e : SL(2, F) ≃* ↥K) (s : G) (hs : s ∈ normalizer (K : Set G)) :
     MulAut SL(2, F) where
-  toFun M := e.symm ⟨s * (e M : G) * s⁻¹, conj_mem_of_mem_normalizer hs (e M).2⟩
-  invFun M := e.symm ⟨s⁻¹ * (e M : G) * s, conj_inv_mem_of_mem_normalizer hs (e M).2⟩
+  toFun M := e.symm ⟨s * (e M : G) * s⁻¹, conj_mem_of_normalizer hs (e M).2⟩
+  invFun M := e.symm ⟨s⁻¹ * (e M : G) * s, inv_conj_mem_of_mem_normalizer hs (e M).2⟩
   left_inv M := by
     apply e.injective
     simp only [MulEquiv.apply_symm_apply]
@@ -125,7 +119,7 @@ theorem aut_fix_of_commute {α : MulAut SL(2, F)} {y : SL(2, F)} {r : ℕ} (hr :
       _ = y⁻¹ * (α y * α M * (α y)⁻¹) * α y := by rw [h1]
       _ = (y⁻¹ * α y) * α M := by group
   have hdz : d ∈ Subgroup.center SL(2, F) := Subgroup.mem_center_iff.mpr (fun g => hdc g)
-  have hdd : d * d = 1 := CFSG.GH74.GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hdz
+  have hdd : d * d = 1 := center_mul_self hdz
   have hαy : α y = y * d := by rw [hd]; group
   have hαr : (α y) ^ r = 1 := by rw [← map_pow, hyr, map_one]
   have hcommyd : Commute y d := hdc y
@@ -152,7 +146,7 @@ theorem exists_odd_lift [Finite F] {p f r : ℕ} (hp : p.Prime) (hF : Nat.card F
     simp only [MulAut.conj_apply] at h2
     calc g * y₀ ^ r = (y₀ ^ r * g * (y₀ ^ r)⁻¹) * y₀ ^ r := by rw [h2]
       _ = y₀ ^ r * g := by group
-  have hc2 : y₀ ^ r * y₀ ^ r = 1 := CFSG.GH74.GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hc0
+  have hc2 : y₀ ^ r * y₀ ^ r = 1 := center_mul_self hc0
   refine ⟨y₀ ^ (r + 1), ?_, ?_⟩
   · obtain ⟨m, hm⟩ := hrodd
     have : (y₀ ^ (r + 1)) ^ r = (y₀ ^ r) ^ (r + 1) := by
@@ -238,7 +232,7 @@ theorem centralizes_of_four_group [Finite F] {p f r : ℕ} (hp : p.Prime) (hF : 
     simp only [MulAut.conj_apply] at h2
     calc g * y₀ ^ r = (y₀ ^ r * g * (y₀ ^ r)⁻¹) * y₀ ^ r := by rw [h2]
       _ = y₀ ^ r * g := by group
-  have hc2 : y₀ ^ r * y₀ ^ r = 1 := CFSG.GH74.GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hc0
+  have hc2 : y₀ ^ r * y₀ ^ r = 1 := center_mul_self hc0
   set y₁ : SL(2, F) := y₀ ^ (r + 1) with hy₁
   have hy₁γ : MulAut.conj y₁ = γ := by
     rw [hy₁, map_pow, ← hy₀, pow_succ, hγr, one_mul]

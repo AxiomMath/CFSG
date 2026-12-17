@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinParts
 public import CFSG.LocalAnalysis.EvenBN.U5.LinEndgame
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -32,9 +33,9 @@ theorem sec43_three (hl : d.LinCtx) (k : d.Know12) (c : d.CaseBData) (h42 : c.Se
   have hSN : c.S ≤ normalizer (d.E : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hES).1 (by have := hEchar; infer_instance)
   have hEt : d.E.map (MulAut.conj d.t).toMonoidHom = d.E :=
-    LinCase.swap_map_eq_of_mem_normalizer (hd.t_mem_normalizer_E_caseB hl.gms)
+    swap_map_eq_of_mem_normalizer (hd.t_mem_normalizer_E_caseB hl.gms)
   have hDt : d.D.map (MulAut.conj d.t).toMonoidHom = d.D :=
-    LinCase.swap_map_eq_of_mem_normalizer hd.t_mem_normalizer_D
+    swap_map_eq_of_mem_normalizer hd.t_mem_normalizer_D
   have hBel : CFSG.IsElementaryAbelian 2 c.Bc := h42.elem
   have hBtel : CFSG.IsElementaryAbelian 2 c.Bt := CFSG.IsElementaryAbelian.map _
   have hBD : c.Bc ≤ d.D := inf_le_right
@@ -74,7 +75,7 @@ theorem sec43_three (hl : d.LinCtx) (k : d.Know12) (c : d.CaseBData) (h42 : c.Se
       have hcomm : ∀ z ∈ Z, y * z = z * y := fun z hz =>
         (mem_centralizer_singleton_iff.1 hz.2).symm
       have h1 := hout.card_fix y (hYR hy) hyS Z hZS hZel hcomm
-      have h2 := Common.card_sup_mul_card_inf_eq (A := d.E) (B := Z) (hZS.trans hSN)
+      have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.E) (B := Z) (hZS.trans hSN)
       rw [sup_comm] at h2
       have hEpos : 0 < Nat.card d.E := Nat.card_pos
       have h3 : Nat.card Z ≤ (2 ^ f) ^ 2 * Nat.card (d.E ⊓ Z : Subgroup G) := by

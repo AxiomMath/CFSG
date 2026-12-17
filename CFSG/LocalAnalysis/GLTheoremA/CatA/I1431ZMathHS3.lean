@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ZMathHS2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,18 +31,18 @@ theorem noU42Comp_co3P (k : ↥co3P) (hk : orderOf k = 3) : NoU42Comp 3 k := by
     · obtain ⟨hX3, -, -, hcard, hle, hnorm, hcent⟩ := caseA_spec
       refine noU42Comp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective co3P.subtype co3P.subtype_injective ?_
-      rw [map_centralizer_subtype', hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq hX3 he]
+      rw [map_centralizer_subtype', hy, centralizer_pow_eq_of_pow_three hX3 he]
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 5) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨hX3, -, -, hcard, hle, hnorm, hcent⟩ := caseB_spec
       refine noU42Comp_of_pConstrained ?_
       refine pConstrainedShape_of_map_injective co3P.subtype co3P.subtype_injective ?_
-      rw [map_centralizer_subtype', hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq hX3 he]
+      rw [map_centralizer_subtype', hy, centralizer_pow_eq_of_pow_three hX3 he]
       exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
         (IsPGroup.of_card (n := 5) (by rw [hcard]; norm_num)) hcent
     · obtain ⟨⟨hC, hCcard⟩, -⟩ := caseC_spec
       refine noU42Comp_of_not_dvd ?_
-      rw [card_centralizer_sub, hy, CFSG.Quasithin.Kleidman.centralizer_pow_eq yPerm_pow he, ← hC,
+      rw [card_centralizer_sub, hy, centralizer_pow_eq_of_pow_three yPerm_pow he, ← hC,
         hCcard]
       norm_num
   have h' := noU42Comp_conj hY H
@@ -56,7 +60,7 @@ theorem row_co3 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOute
   have : IsSimpleGroup ↥co3P :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 e.symm
   exact row_of_model (s := .Co3) (Q := ↥co3P) hOut (e.symm.trans (hbr .Co3).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     noU42Comp_co3P
 
 end CFSG.LocalAnalysis.GLTheoremA.I1431Z

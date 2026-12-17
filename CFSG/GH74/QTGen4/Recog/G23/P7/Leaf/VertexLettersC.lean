@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.VertexLettersB
 public import CFSG.GH74.QTGen4.Recog.G23.P7.TriData
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

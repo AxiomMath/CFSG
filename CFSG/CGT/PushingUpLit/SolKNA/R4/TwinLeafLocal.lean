@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafTwin
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -39,12 +40,6 @@ theorem isTwoPrimeTwo_conjSub {Y : Type} [Group Y] {K : Subgroup Y} (g : Y)
     rw [e] at hk
     exact hk
 
-theorem conj_mem_oddCoreOf' {Y : Type} [Group Y] {H : Subgroup Y} {k y : Y} (hk : k ∈ H)
-    (hy : y ∈ oddCoreOf H) : k * y * k⁻¹ ∈ oddCoreOf H := by
-  obtain ⟨o, ho, rfl⟩ := hy
-  exact ⟨⟨k, hk⟩ * o * ⟨k, hk⟩⁻¹,
-    (inferInstance : (classicalInvolutionOddCore ↥H).Normal).conj_mem o ho ⟨k, hk⟩, rfl⟩
-
 @[expose] def LocalNoQ16Q16 (P : ∀ (F : Type) [Group F], Prop) : Prop :=
   ∀ (F : Type) [Group F], P F → ∀ (Y : Type) [Group Y] [Finite Y] (N : Subgroup Y) [N.Normal],
     Nonempty (↥N ≃* F) → Subgroup.centralizer (N : Set Y) = ⊥ →
@@ -66,8 +61,8 @@ theorem isTwoPrimeTwo_core {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subg
   · rw [Subgroup.normal_subgroupOf_iff inf_le_left]
     intro h' k hh' hk
     exact ⟨(tightCore R).mul_mem ((tightCore R).mul_mem hk hh'.1) ((tightCore R).inv_mem hk),
-      conj_mem_oddCoreOf' (tightCore_le R hk) hh'.2⟩
-  · exact Odd.of_dvd_nat (card_oddCoreOf_odd R) (Subgroup.card_dvd_of_le inf_le_right)
+      PhilipHall.Frame.conj_mem_oddCoreOf (tightCore_le R hk) hh'.2⟩
+  · exact Odd.of_dvd_nat (Asc77.oddCoreOf_odd_natCard R) (Subgroup.card_dvd_of_le inf_le_right)
   · intro g hg
     have hgR : g ∈ R := tightCore_le R hg
     obtain ⟨k, hk⟩ := h.core.datum.twoGroup (QuotientGroup.mk (⟨g, hgR⟩ : ↥R))
@@ -78,7 +73,7 @@ theorem isTwoPrimeTwo_core {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subg
 theorem twinLeafR_of_local {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group F], Prop}
     (h : LocalNoQ16Q16 P) : TwinLeafR r n P := by
   intro Y _ _ R S t hP _ hPF
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have := hP.core.simple
   obtain ⟨K', x, y, x', y', -, ⟨g, hg⟩, -, hsub', hx, hy, hx', hy', hq⟩ :=
     exists_q16Q16_of_perp hr hP
@@ -89,7 +84,7 @@ theorem twinLeafR_of_local {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group
     rw [← show conjSub g (tightCore R) = K' from hg]
     exact isTwoPrimeTwo_conjSub g (isTwoPrimeTwo_core hP)
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order _ K' hsub hsub'
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order _ K' hsub hsub'
     (isTwoPrimeTwo_core hP) h22' x hx y hy x' hx' y' hy' hq
 
 theorem twinLeafR_of_noQ16Q16Aut {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group F], Prop}

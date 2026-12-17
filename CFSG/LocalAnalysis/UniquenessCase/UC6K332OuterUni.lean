@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 import CFSG.RankThree.PartOne.FOC.PSUModel
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
 import CFSG.RankThree.PartOne.FOC.Transfer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,8 +25,8 @@ theorem outerRow_of_lieModel_psu {n : ℕ} {S : Type} [Group S] [Finite S] {p f 
   have hsimple := CFSG.RankThree.Classical.isSimpleGroup_primeFormP_one hU hn hnq
   have hnc := CFSG.RankThree.Classical.not_commute_primeFormP_one hU hn hnq
   have hZ : Subgroup.center S = ⊥ :=
-    center_eq_bot_of_mulEquiv e
-      (CFSG.RankThree.PartOne.FOC.center_eq_bot_of_nonab hsimple
+    center_bot_of_mulEquiv e
+      (center_eq_bot_of_simple' hsimple
         (by simpa [not_forall] using hnc))
   have hcard : Nat.card S * lieOrderDivisor .PSU n (p ^ f) = lieOrderNumerator .PSU n (p ^ f) := by
     rw [Nat.card_congr e.toEquiv]

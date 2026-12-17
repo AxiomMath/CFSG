@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddBad
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.IsolatedInvolution
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +33,7 @@ theorem isolated (h : BadCase W N T z p₀ a k) {g : G} (hg : g ∈ W)
       _ = z * (g⁻¹ * p₀ * g) := by group
   have hp₁N : g⁻¹ * p₀ * g ∈ N := h.centralizer_z _ hp₁W hp₁z
   have hsq : (g⁻¹ * p₀ * g) * (g⁻¹ * p₀ * g) ∈ T :=
-    mul_self_mem_of_relIndex_eq_two h.relIndex_eq hp₁N
+    mul_self_mem_S h.relIndex_eq hp₁N
   have hconj : g⁻¹ * z * g = ((g⁻¹ * p₀ * g) * (g⁻¹ * p₀ * g)) ^ k := by
     rw [← h.pow_eq]
     have e : ∀ x : G, (MulAut.conj g⁻¹) x = g⁻¹ * x * g := fun x => by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C124YLA6Grp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 set_option linter.unusedSectionVars false
 set_option maxRecDepth 100000
@@ -63,7 +64,7 @@ noncomputable def YstEquiv : ↥Yst ≃* ↥(alternatingGroup (Fin 5)) :=
 
 theorem card_Yst : Nat.card Yst = 60 := by
   rw [Nat.card_congr YstEquiv.toEquiv]
-  exact Bridge.card_alt_five
+  exact card_alternatingGroup_fin_five
 
 theorem sl2_Yst : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 4 ∧
     Nonempty (↥Yst ≃* SL(2, F)) := by
@@ -75,12 +76,6 @@ theorem sl2_Yst : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 4 �
 
 theorem mem_Yst_of {σ : ↥(alternatingGroup (Fin 5))} {q : A7} (h : altLift5 σ = q) : q ∈ Yst :=
   ⟨σ, h⟩
-
-theorem sign_two_swaps {n : ℕ} (a b c d : Fin n) (hab : a ≠ b) (hcd : c ≠ d) :
-    (swap a b * swap c d : Perm (Fin n)) ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
 
 theorem sign_four_swaps {n : ℕ} (a b c d e f g h : Fin n) (hab : a ≠ b) (hcd : c ≠ d)
     (hef : e ≠ f) (hgh : g ≠ h) :

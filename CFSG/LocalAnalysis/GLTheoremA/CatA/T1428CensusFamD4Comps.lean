@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamD4Tools
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.CtxHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxD4
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -35,8 +40,8 @@ private theorem notL2_of_card_two_pow_even {G : Type} [Group G] [Finite G] {a O 
   intro hL
   have h1 := catalogIs_isL2n_card_of_odd hr hL
   rw [card_quot_center_eq_of_center_bot hZ, hcard] at h1
-  obtain ⟨hre, -⟩ := two_pow_mul_odd_inj (A := (2 ^ r) ^ 2 - 1) (B := O)
-    (odd_pow_two_pow_sub_one hr.pos (by norm_num)) hO h1.symm
+  obtain ⟨hre, -⟩ := two_pow_mul_odd_eq (r := (2 ^ r) ^ 2 - 1) (s := O)
+    (odd_pow_sub_one_two_pow hr.pos (by norm_num)) hO h1.symm
   rw [hre] at hr
   exact (Nat.not_even_iff_odd.2 hr) ha
 
@@ -48,16 +53,16 @@ private theorem compsWith_notL2_adjointGroup_G2 {f : ℕ} (hf : 1 ≤ f) {F : Ty
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hF)
   by_cases h2 : Nat.card F = 2
-  · obtain ⟨hDs, hDcard⟩ := ExcCopy.g2Two_derived_exc h2
+  · obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived h2
     have := hDs
     have hnc := KD264Lie.exists_ne_comm_commutator_adjointGroup_G2_two h2
     have hZ : Subgroup.center ↥(commutator ↥(adjointGroup .G2 F)) = ⊥ := b3Lie_center_eq_bot hnc
-    refine compsWith_of_commutator (LieSemisimple.isQuasisimple_of_isSimpleGroup hDs hnc) ?_
+    refine compsWith_of_commutator (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hDs hnc) ?_
     intro hL
     have h1 := catalogIs_isL2n_card_of_odd hr hL
     rw [card_quot_center_eq_of_center_bot hZ, hDcard] at h1
-    obtain ⟨hre, hAB⟩ := two_pow_mul_odd_inj (u := r) (v := 5) (A := (2 ^ r) ^ 2 - 1) (B := 189)
-      (odd_pow_two_pow_sub_one hr.pos (by norm_num)) (by decide) (by rw [← h1]; norm_num)
+    obtain ⟨hre, hAB⟩ := two_pow_mul_odd_eq (a := r) (b := 5) (r := (2 ^ r) ^ 2 - 1) (s := 189)
+      (odd_pow_sub_one_two_pow hr.pos (by norm_num)) (by decide) (by rw [← h1]; norm_num)
     subst hre
     norm_num at hAB
   · have hF3 : 3 ≤ Nat.card F := by

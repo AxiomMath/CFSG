@@ -7,39 +7,13 @@ public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
 namespace CFSG.LieType.SemisimpleCentralizers.HeldLang
 
 open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.GH74.GLS.Stage2.Final.ModelOrd
-
-theorem odd_card_subgroupOf_scalars {K : Type} [Field K] [Finite K] {q d : ℕ} (hK : Nat.card K = q ^ 2)
-    (hq : Even q) (hq0 : q ≠ 0) (H : Subgroup (GL (Fin d) K)) :
-    Odd (Nat.card ((StatedScalars (Fin d) K).subgroupOf H)) := by
-  by_contra hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card ((StatedScalars (Fin d) K).subgroupOf H) :=
-    even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hodd)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 x.2
-  have hcard : Nat.card Kˣ = q ^ 2 - 1 := by
-    classical
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have hm : x ^ (q ^ 2 - 1) = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    have hc1 : c ^ (q ^ 2 - 1) = 1 := by rw [← hcard]; exact pow_card_eq_one'
-    have : ((x : H) : GL (Fin d) K) ^ (q ^ 2 - 1) = 1 := by
-      rw [← hc, ← map_pow, hc1, map_one]
-    simpa using this
-  have hdvd : orderOf x ∣ q ^ 2 - 1 := orderOf_dvd_of_pow_eq_one hm
-  rw [hx] at hdvd
-  have hqq : Even (q ^ 2) := hq.pow_of_ne_zero (by norm_num)
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hq0)
-  obtain ⟨r, hr⟩ := hqq
-  omega
 
 theorem padicValNat_card_statedSU {K : Type} [Field K] [Finite K] {a d : ℕ} (ha : 1 ≤ a) (hd : 1 ≤ d)
     (hK : Nat.card K = (2 ^ a) ^ 2) :
@@ -99,7 +73,7 @@ theorem padicValNat_card_psu {K : Type} [Field K] [Finite K] {a d : ℕ} (ha : 1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K))
-  have hodd := odd_card_subgroupOf_scalars hK (q := 2 ^ a) (d := d)
+  have hodd := RankThree.GF2n.Smith81.odd_card_subgroupOf_scalars_aux hK (q := 2 ^ a) (d := d)
     (Even.pow_of_ne_zero (by norm_num) (by omega)) (pow_ne_zero _ (by norm_num)) (StatedSU d (2 ^ a) K)
   have hpos1 : 0 < Nat.card (StatedProj (StatedSU d (2 ^ a) K)) := Nat.card_pos
   have hpos2 : 0 < Nat.card ((StatedScalars (Fin d) K).subgroupOf (StatedSU d (2 ^ a) K)) := Nat.card_pos

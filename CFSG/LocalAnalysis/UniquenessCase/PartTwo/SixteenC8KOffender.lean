@@ -4,17 +4,14 @@ import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.OffenderB10
 import CFSG.RankThree.PartTwo.Sec15.SimsBaumannTransvection
 import CFSG.Quasithin.Background.DicksonPerfectSL2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KDefs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private lemma c8k_pCore_le_sylow {Γ : Type} [Group Γ] {S : Subgroup Γ}
-    (hS : IsSylowIn 2 S ⊤) : CFSG.pCore 2 Γ ≤ S :=
-  IsSylowIn.le_of_normal hS le_top ((CFSG.pCore_normal (p := 2) (G := Γ)).subgroupOf ⊤)
-    (CFSG.pCore_isPGroup (p := 2) (G := Γ))
 
 private lemma c8k_inf_ker_le_pCore {Γ : Type} [Group Γ] [Finite Γ] {d : Γ}
     {ρ : Γ →* ↥(StatedSL 2 (ZMod 7))} {O Z : Subgroup Γ} (nat : C8KNat Γ d ρ O Z)
@@ -80,41 +77,6 @@ private lemma c8k_card_map_rho_le_two {Γ : Type} [Group Γ]
   have := Nat.card_le_card_of_injective _ hinj
   simpa using this
 
-private lemma c8k_relIndex_ne_zero {Γ : Type} [Group Γ] [Finite Γ] (H K : Subgroup Γ) :
-    H.relIndex K ≠ 0 := by
-  have : H.IsFiniteRelIndex K :=
-    Subgroup.isFiniteRelIndex_iff_finiteIndex.2 (by infer_instance)
-  exact Subgroup.relIndex_ne_zero
-
-private lemma c8k_centralizer_conj {Γ : Type} [Group Γ] (g a : Γ) :
-    (Subgroup.centralizer ({a} : Set Γ)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set Γ) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst z
-    change (g * a * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * a * g⁻¹)
-    calc (g * a * g⁻¹) * (g * y * g⁻¹)
-        = g * (a * y) * g⁻¹ := by group
-      _ = g * (y * a) * g⁻¹ := by rw [hy a (by simp)]
-      _ = (g * y * g⁻¹) * (g * a * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff] at hx ⊢
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst z
-      calc a * (g⁻¹ * x * g)
-          = g⁻¹ * ((g * a * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * a * g⁻¹)) * g := by rw [hx (g * a * g⁻¹) (by simp)]
-        _ = (g⁻¹ * x * g) * a := by group
-    · show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
 theorem c8k_offender_index {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgroup Γ} {d : Γ}
     {ρ : Γ →* ↥(StatedSL 2 (ZMod 7))} {O Z : Subgroup Γ} (conf : C8KConf Γ B S C₀ d)
     (nat : C8KNat Γ d ρ O Z) (hker : ρ.ker = O) {W : Subgroup Γ} (hWn : W.Normal)
@@ -135,7 +97,7 @@ theorem c8k_offender_index {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgro
     exact hWc w hw x (c8k_inf_ker_le_pCore nat hker hA2 ⟨hxA, hxker⟩)
   have hrel : (A ⊓ Subgroup.centralizer (W : Set Γ)).relIndex A ≤
       (A ⊓ ρ.ker).relIndex A :=
-    Subgroup.relIndex_le_of_le_left hK_le (c8k_relIndex_ne_zero (A ⊓ ρ.ker) A)
+    Subgroup.relIndex_le_of_le_left hK_le (Stroth.s1_relIndex_ne_zero (A ⊓ ρ.ker) A)
   have hkerrel : (A ⊓ ρ.ker).relIndex A = Nat.card (A.map ρ) := by
     rw [Subgroup.inf_relIndex_left, Subgroup.relIndex_ker]
   have hcard : Nat.card (A.map ρ) ≤ 2 := c8k_card_map_rho_le_two hA2
@@ -154,7 +116,7 @@ theorem c8k_offender_index {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgro
   have hWa : (W ⊓ Subgroup.centralizer ({a} : Set Γ)).relIndex W ≤
       (W ⊓ Subgroup.centralizer (A : Set Γ)).relIndex W :=
     Subgroup.relIndex_le_of_le_left hinf_le
-      (c8k_relIndex_ne_zero (W ⊓ Subgroup.centralizer (A : Set Γ)) W)
+      (Stroth.s1_relIndex_ne_zero (W ⊓ Subgroup.centralizer (A : Set Γ)) W)
   have hWa2 : (W ⊓ Subgroup.centralizer ({a} : Set Γ)).relIndex W ≤ 2 :=
     le_trans hWa hWA
   have hconj : (W ⊓ Subgroup.centralizer ({a} : Set Γ)).map
@@ -164,7 +126,7 @@ theorem c8k_offender_index {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgro
       (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective]
     congr 1
     · exact Subgroup.normal_iff_map_conj_eq.mp hWn g⁻¹
-    · simpa only [inv_inv] using c8k_centralizer_conj (g := g⁻¹) (a := a)
+    · simpa only [inv_inv] using map_centralizer_conj (h := g⁻¹) (t := a)
   have hWmap : W.map (MulAut.conj g⁻¹).toMonoidHom = W :=
     Subgroup.normal_iff_map_conj_eq.mp hWn g⁻¹
   have hrelconj := Subgroup.relIndex_map_map_of_injective

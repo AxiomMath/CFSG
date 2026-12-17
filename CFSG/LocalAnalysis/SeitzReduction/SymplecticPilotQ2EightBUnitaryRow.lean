@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightBUnitaryCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTAlignMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignFour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightBSecondClass
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -240,7 +241,7 @@ theorem exists_nsUniParam_odd_of_three_le {G : Type} [Group G] [Finite G] {L : S
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (_ : Nat.card F = (2 ^ 1) ^ 2)
       (ι : K →+* F) (hι : ∀ c, unitaryInvolution F 2 1 (ι c) = ι c),
       ∀ k : Fin (n + 1), Nonempty (NsUniParam 1 le_rfl (unitaryInvolution F 2 1) ι hι e k) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP := fun k => exists_nsGramParam_odd hset hK hn e htC ht k (hroot k)
   obtain ⟨K₀', _, h₀, _, C₀, hC, hC₀, hβ₀⟩ := hP 0
   have : Finite K₀' := h₀.finite
@@ -276,7 +277,7 @@ theorem exists_nsUniParam_even_of_three_le {G : Type} [Group G] [Finite G] {L : 
       (ι : K →+* F) (hι : ∀ c, unitaryInvolution F 2 1 (ι c) = ι c),
       ∀ k : Fin (n + 1),
         Nonempty (NsUniParam 0 (Nat.zero_le 1) (unitaryInvolution F 2 1) ι hι e k) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP := fun k => exists_nsGramParam_even hset hK hn e htC ht k (hroot k)
   obtain ⟨K₀', _, h₀, _, -, -, -, ι₀, -⟩ := hP 0
   have : Finite K₀' := h₀.finite

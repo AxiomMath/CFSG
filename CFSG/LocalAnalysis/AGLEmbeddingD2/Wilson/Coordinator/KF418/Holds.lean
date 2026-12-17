@@ -24,11 +24,11 @@ theorem kF418Excl_carrier {s : TauCeti.SporadicName}
     or_false] at hs
   rcases hs with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) |
     (rfl | rfl | rfl | rfl)
-  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m11_card (by norm_num) (by norm_num)
-  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m12_card (by norm_num) (by norm_num)
-  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m22_card (by norm_num) (by norm_num)
+  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Mathieu.card_M11 (by norm_num) (by norm_num)
+  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Mathieu.card_M12 (by norm_num) (by norm_num)
+  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Mathieu.card_M22 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m23_card (by norm_num) (by norm_num)
-  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m24_card (by norm_num) (by norm_num)
+  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Mathieu.card_M24 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.J1.card_J1 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.J2.card_J2 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.J3.card_J3 (by norm_num) (Or.inr (by norm_num))
@@ -37,7 +37,7 @@ theorem kF418Excl_carrier {s : TauCeti.SporadicName}
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.HS.card_HS (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.He.fam_he_order.1 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.Ru.card_Ru (by norm_num) (by norm_num)
-  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Schreier.m22_card (by norm_num) (by norm_num)
+  · exact kF418Excl_carrier_of_card CFSG.Sporadic.Mathieu.card_M22 (by norm_num) (by norm_num)
   · exact kF418Excl_carrier_of_card CFSG.Sporadic.J3.card_J3 (by norm_num) (Or.inr (by norm_num))
   · exact CFSG.AGLEmbeddingD2.Wilson.Proving.kF418Excl_mcl
   · exact CFSG.AGLEmbeddingD2.Wilson.Proving.kF418Excl_on

@@ -94,8 +94,8 @@ theorem not_hasKComponent_of_quot_noComponent (f : C →* X) (hf : Function.Surj
 
 theorem eq_of_isComponent_of_commutator_le {D : Subgroup X} [IsSimpleGroup ↥D]
     (hcomm : commutator X ≤ D) {B : Subgroup X} (hB : CFSG.IsComponent B) : B = D := by
-  have hBle : B ≤ D := (le_commutator_of_isQuasisimple hB.1).trans hcomm
-  have htop := isComponent_eq_top_of_isSimpleGroup (CFSG.LocalCores.component_overgroup hB hBle)
+  have hBle : B ≤ D := (Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1).trans hcomm
+  have htop := ComponentClassification.OutcomeLocal.isComponent_eq_top_of_isSimpleGroup (CFSG.LocalCores.component_overgroup hB hBle)
   exact le_antisymm hBle (Subgroup.subgroupOf_eq_top.mp htop)
 
 theorem card_eq_card_map_mul (f : C →* X) (B : Subgroup C) :

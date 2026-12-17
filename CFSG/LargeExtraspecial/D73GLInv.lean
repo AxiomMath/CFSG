@@ -43,6 +43,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -177,16 +179,10 @@ open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_eq_zero_zmod_two (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem eq_one_of_ne_zero_zmod_two {t : ZMod 2} (h : t ≠ 0) : t = 1 := by
-  revert t; decide
-
 theorem exists_form_eq_one {p : Submodule (ZMod 2) V} {x : V} (hx : x ∉ p) :
     ∃ f : V →ₗ[ZMod 2] ZMod 2, f x = 1 ∧ ∀ y ∈ p, f y = 0 := by
   obtain ⟨f, hf, hp⟩ := Submodule.exists_le_ker_of_notMem hx
-  exact ⟨f, eq_one_of_ne_zero_zmod_two hf, fun y hy => hp hy⟩
+  exact ⟨f, zmod_two_eq_one hf, fun y hy => hp hy⟩
 
 theorem exists_orderOf_eq_four_case_one {u : V ≃ₗ[ZMod 2] V} (huu : ∀ v, u (u v) = v)
     {N : V →ₗ[ZMod 2] V} (huN : ∀ v, u v = v + N v) (hNN : ∀ v, N (N v) = 0) {a c : V}
@@ -271,8 +267,8 @@ theorem exists_orderOf_mul_conj_eq_four_of_le_finrank [FiniteDimensional (ZMod 2
   have huN : ∀ v, u v = v + N v := fun v => by rw [hNv]; abel
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     rw [hNv, hNv, map_sub, huu]
-    rw [show v - u v - (u v - v) = (v + v) - (u v + u v) by abel, add_self_eq_zero_zmod_two,
-      add_self_eq_zero_zmod_two, sub_zero]
+    rw [show v - u v - (u v - v) = (v + v) - (u v + u v) by abel, f2_add_self,
+      f2_add_self, sub_zero]
   obtain ⟨a, ha⟩ : ∃ a, N a ≠ 0 := by
     by_contra h
     push Not at h
@@ -292,7 +288,7 @@ theorem exists_orderOf_mul_conj_eq_four_of_le_finrank [FiniteDimensional (ZMod 2
       have := Submodule.finrank_mono h
       rw [finrank_span_singleton ha] at this
       omega
-    obtain ⟨_, ⟨a₂, rfl⟩, h₂⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨_, ⟨a₂, rfl⟩, h₂⟩ := not_le_iff_exists_mem_notMem.mp hnle
     refine exists_orderOf_eq_four_case_two huu huN hNN (a₁ := a) (a₂ := a₂) ?_ h₂
     intro h₁
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp h₁

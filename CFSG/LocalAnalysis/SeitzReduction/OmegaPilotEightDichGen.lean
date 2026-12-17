@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapPlusGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviOTwo
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem plusStabDerived_sup_eq_top {m : ℕ} (hm : 3 ≤ m) {p p' : Fin m} (hpp'
         · exact hpp' (hpi.trans hpi'.symm)
         · exact hcon.2 (hp' hpi').symm
       · exact hcon.1 (hp hpi).symm
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_fin hm i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     set u := coordFrameVec (K := K) (plusFrameLeft m) (plusFrameRight m) j t with hu
     set v := coordFrameVec (K := K) (plusFrameLeft m) (plusFrameRight m) i s with hv
     set z := coordFrameVec (K := K) (plusFrameLeft m) (plusFrameRight m) k true with hz

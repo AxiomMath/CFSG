@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4WF9Aff
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -46,7 +51,7 @@ theorem conjSub_le_normalizer : conjSub z R ≤ normalizer (R : Set G) := fun b 
 
 theorem mem_base_iff {x : G} :
     x ∈ R ⊔ conjSub z R ↔ ∃ r ∈ R, ∃ s ∈ conjSub z R, r * s = x :=
-  mem_sup_iff_of_le_normalizer hW.conjSub_le_normalizer
+  mem_sup_of_le_normalizer_he_kz hW.conjSub_le_normalizer
 
 theorem eq_of_mul_eq {r r' s s' : G} (hr : r ∈ R) (hr' : r' ∈ R) (hs : s ∈ conjSub z R)
     (hs' : s' ∈ conjSub z R) (heq : r * s = r' * s') : r = r' ∧ s = s' :=
@@ -56,7 +61,7 @@ theorem conj_mem_base {x : G} (hx : x ∈ R ⊔ conjSub z R) : z * x * z⁻¹ �
   obtain ⟨r, hr, s, hs, rfl⟩ := hW.mem_base_iff.1 hx
   have h : z * (r * s) * z⁻¹ = (z * r * z⁻¹) * (z * s * z⁻¹) := by group
   rw [h]
-  exact mul_mem (mem_sup_right (conj_mem_conjSub hr)) (mem_sup_left (hW.conj_mem_of_mem_conjSub hs))
+  exact mul_mem (Subgroup.mem_sup_right (conj_mem_conjSub hr)) (Subgroup.mem_sup_left (hW.conj_mem_of_mem_conjSub hs))
 
 theorem z_mem_normalizer : z ∈ normalizer ((R ⊔ conjSub z R : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
@@ -67,10 +72,10 @@ theorem z_mem_normalizer : z ∈ normalizer ((R ⊔ conjSub z R : Subgroup G) : 
 
 theorem mem_top_iff {x : G} :
     x ∈ R ⊔ conjSub z R ⊔ zpowers z ↔ x ∈ R ⊔ conjSub z R ∨ x * z ∈ R ⊔ conjSub z R := by
-  rw [mem_sup_iff_of_le_normalizer (zpowers_le.2 hW.z_mem_normalizer)]
+  rw [mem_sup_of_le_normalizer_he_kz (zpowers_le.2 hW.z_mem_normalizer)]
   constructor
   · rintro ⟨b, hb, w, hw, rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hW.sq hw with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hW.sq hw with rfl | rfl
     · left
       rwa [mul_one]
     · right
@@ -81,7 +86,7 @@ theorem mem_top_iff {x : G} :
 
 theorem relIndex_base :
     (R ⊔ conjSub z R).relIndex (R ⊔ conjSub z R ⊔ zpowers z) = 2 := by
-  have hzT : z ∈ R ⊔ conjSub z R ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hzT : z ∈ R ⊔ conjSub z R ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   refine index_eq_two_iff.2 ⟨⟨z, hzT⟩, fun b => ?_⟩
   simp only [mem_subgroupOf, coe_mul]
   have key : ¬ ((b : G) ∈ R ⊔ conjSub z R ∧ (b : G) * z ∈ R ⊔ conjSub z R) := fun ⟨h1, h2⟩ =>
@@ -106,7 +111,7 @@ theorem card_cent_z [Finite G] :
   have hmem : ∀ r ∈ R,
       r * (z * r * z⁻¹) ∈ (R ⊔ conjSub z R) ⊓ centralizer ({z} : Set G) := by
     intro r hr
-    refine mem_inf.2 ⟨mul_mem (mem_sup_left hr) (mem_sup_right (conj_mem_conjSub hr)),
+    refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (conj_mem_conjSub hr)),
       mem_centralizer_singleton_iff.2 ?_⟩
     have hc := hW.comm r hr _ (conj_mem_conjSub (z := z) hr)
     calc r * (z * r * z⁻¹) * z = z * r * z⁻¹ * r * z := by rw [hc]
@@ -118,10 +123,10 @@ theorem card_cent_z [Finite G] :
     Subtype.ext (hW.eq_of_mul_eq r.2 r'.2 (conj_mem_conjSub r.2) (conj_mem_conjSub r'.2)
       (congrArg Subtype.val h)).1
   have h1 := Nat.card_le_card_of_injective f hf
-  have h2 := two_mul_card_le_of_mem
+  have h2 := card_ge_two_mul_of_lt
     (inf_le_inf_right _ le_sup_left : (R ⊔ conjSub z R) ⊓ centralizer ({z} : Set G) ≤
       (R ⊔ conjSub z R ⊔ zpowers z) ⊓ centralizer ({z} : Set G))
-    (mem_inf.2 ⟨mem_sup_right (mem_zpowers z), mem_centralizer_singleton_iff.2 rfl⟩)
+    (mem_inf.2 ⟨Subgroup.mem_sup_right (mem_zpowers z), mem_centralizer_singleton_iff.2 rfl⟩)
     (fun h => hW.not_mem (mem_inf.1 h).1)
   omega
 
@@ -178,7 +183,7 @@ theorem card_cent_ge [Finite G]
         (R ⊔ conjSub z R) ⊓ centralizer ({r * (z * s₀ * z⁻¹)} : Set G) := by
     intro a ha a' ha'
     have hu : z * a' * z⁻¹ ∈ conjSub z R := conj_mem_conjSub (mem_inf.1 ha').1
-    refine mem_inf.2 ⟨mul_mem (mem_sup_left (mem_inf.1 ha).1) (mem_sup_right hu),
+    refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left (mem_inf.1 ha).1) (Subgroup.mem_sup_right hu),
       mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : Commute a r := mem_centralizer_singleton_iff.1 (mem_inf.1 ha).2
     have h2 : Commute a (z * s₀ * z⁻¹) := hW.comm a (mem_inf.1 ha).1 _ hs

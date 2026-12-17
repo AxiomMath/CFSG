@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.WeakCT.F4
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Closure
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 public import CFSG.ClassicalInvolution.ModelFacts.Families
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.LieType.Ste
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
   linearBlockStandardPair_subgroupOf symplecticBlockStandardPair_subgroupOf
-  linearBlockStandardPair_le_sup symplecticBlockStandardPair_le_sup iSup_subgroupOf_eq_top)
+  linearBlockStandardPair_le_sup symplecticBlockStandardPair_le_sup)
 
 section HighestRoot
 
@@ -61,7 +63,7 @@ theorem isLongest_of_isRoot_F4 {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .
     rw [iform_reflect] at h4
     have := (ih h4).map_weylAction
       ((CFSG.LieType.RootSystem.coxeterMatrix hA).toCoxeterSystem.simple i)
-    rw [weylAction_simple_eq_reflect] at this
+    rw [Minuscule.weylAction_simple_apply] at this
     exact this
 
 variable {F : Type} [Field F]
@@ -198,7 +200,7 @@ theorem weakCT_f4_subgroup (hadm : StatedLieAdmissible .F4 0 p f) (hp2 : p ≠ 2
   set Gs : Subgroup G := ⨆ k, U k with hGs
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, -, -, -, hblk⟩ := CFSG.ClassicalInvolution.WeakCT.weakCT_f4 p f hadm hp2
-    hF hq (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    hF hq (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hi1 => by
       obtain ⟨W, hW⟩ := hpair i j hij hi1

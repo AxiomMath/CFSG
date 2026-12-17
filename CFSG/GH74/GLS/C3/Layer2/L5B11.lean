@@ -13,6 +13,7 @@ public import Certificates.Certificate5046
 public import Certificates.Certificate5047
 public import Certificates.Certificate5050
 public import Certificates.Certificate5091
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -20,18 +21,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5
 
 open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Prop121
   CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
-
-theorem e1_ne_one' : (e1 : Amb 5) ≠ 1 :=
-  Certificates.certificate5047.1
-
-theorem e2_ne_one' : (e2 : Amb 5) ≠ 1 :=
-  Certificates.certificate5047.2.1
-
-theorem e1e2_ne_one' : (e1 * e2 : Amb 5) ≠ 1 :=
-  Certificates.certificate5047.2.2.1
-
-theorem f1_ne_one' : (f1 : Amb 5) ≠ 1 :=
-  Certificates.certificate5047.2.2.2
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
 
@@ -122,7 +111,7 @@ theorem not_conj_x_nT
       calc p * (u * p * u⁻¹) = g⁻¹ * (g * (p * (u * p * u⁻¹)) * g⁻¹) * g := by group
         _ = 1 := by rw [e]; group
     have he'v : IsConj (g * (p * (u * p * u⁻¹)) * g⁻¹) (L4.vElt x a) :=
-      (isConj_conj g _).symm.trans hev
+      (isConj_self_conj g _).symm.trans hev
     have hxe' : IsConj x (x * (g * (p * (u * p * u⁻¹)) * g⁻¹)) := by
       refine isConj_iff.2 ⟨g * p * g⁻¹, ?_⟩
       have h1 : (g * p * g⁻¹) * x * (g * p * g⁻¹)⁻¹ = g * (p * u * p⁻¹) * g⁻¹ := by
@@ -164,9 +153,9 @@ theorem not_conj_x_nT
   have hp₁P : p₁ ∈ T ⊓ K := by rw [Coord5.P_eq_lift (c := c)]; exact hp₁
   have hp₂P : p₂ ∈ T ⊓ K := by rw [Coord5.P_eq_lift (c := c)]; exact hp₂
   have hp₁₂P : p₁ * p₂ ∈ T ⊓ K := (T ⊓ K).mul_mem hp₁P hp₂P
-  have hp₁ne : p₁ ≠ 1 := fun e => e1_ne_one' (by rw [← hr₁, e, Coord5.rco_one])
-  have hp₂ne : p₂ ≠ 1 := fun e => e2_ne_one' (by rw [← hr₂, e, Coord5.rco_one])
-  have hp₁₂ne : p₁ * p₂ ≠ 1 := fun e => e1e2_ne_one' (by
+  have hp₁ne : p₁ ≠ 1 := fun e => CertificateChecks.Batch5047.e1_ne_one'_0 (by rw [← hr₁, e, Coord5.rco_one])
+  have hp₂ne : p₂ ≠ 1 := fun e => CertificateChecks.Batch5047.e2_ne_one'_1 (by rw [← hr₂, e, Coord5.rco_one])
+  have hp₁₂ne : p₁ * p₂ ≠ 1 := fun e => CertificateChecks.Batch5047.e1e2_ne_one'_2 (by
     rw [← hr₁, ← hr₂, ← c.rco_T_mul hp₁P.1 hp₂P.1, e, Coord5.rco_one])
   obtain ⟨hA₁, hM₁, hN₁⟩ := key p₁ hp₁P hp₁ne
   obtain ⟨hA₂, hM₂, hN₂⟩ := key p₂ hp₂P hp₂ne
@@ -181,10 +170,10 @@ theorem not_conj_x_nT
       c.rco (g * (p₂ * (u * p₂ * u⁻¹)) * g⁻¹)) := by
     rw [← c.rco_T_mul hT₁ hT₂, ← hmul]
     exact hM₁₂
-  have hf1R : (f1 : Amb 5) ∈ Rm := Qm_le_Rm f1_mem_Qm'
-  have hfm : ¬ Mixm (f1 : Amb 5) := fun hm => hm.2.2 f1_mem_Qm'
+  have hf1R : (f1 : Amb 5) ∈ Rm := Qm_le_Rm CFSG.GH74.GLS.C3.Layer2.L5.f1_mem_Qm
+  have hfm : ¬ Mixm (f1 : Amb 5) := fun hm => hm.2.2 CFSG.GH74.GLS.C3.Layer2.L5.f1_mem_Qm
   have hx5 : c.rco x = f1 := Coord5.rco_x c
-  rcases four_F hM₁ hM₂ hab hf1R f1_ne_one' hfm with hh | hh | hh
+  rcases four_F hM₁ hM₂ hab hf1R CertificateChecks.Batch5047.f1_ne_one'_3 hfm with hh | hh | hh
   · apply hN₁
     rw [c.rco_T_mul h.x_mem_T hT₁, hx5]
     exact hh

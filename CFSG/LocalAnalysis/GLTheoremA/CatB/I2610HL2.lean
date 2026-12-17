@@ -43,7 +43,7 @@ theorem card_of_catalogIs_isL2prime {X : Type} [Group X] (h : catalogIs X isL2pr
         have hc := CFSG.Blueprint.LieModel.card_eq_lieOrd (show (2 : ℕ) ≠ 0 by norm_num) hB
         have hqcard : q.p ^ q.exponent = q.card := (TauCeti.PrimePower.card_def q).symm
         rw [hqcard] at hc
-        have htwo := CFSG.ComponentClassification.GSThmB.Catalog7Std.Om8.ordA_one_mul_two hodd
+        have htwo := OddStandard.SmallF3.HypA2.ordA_one_mul_two hodd
         have hb : q.card * (q.card ^ 2 - 1) = CFSG.Open.ordA 1 q.card * 2 := htwo.symm
         rw [hc, hb, Nat.mul_div_left _ (by norm_num : 0 < 2)]
         rfl

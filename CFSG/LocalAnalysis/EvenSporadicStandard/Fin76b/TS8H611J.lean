@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H611I
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,7 +49,7 @@ theorem card_W1 {α : G} (hα : AlphaSpec S z t α) (hF : EFacts611 E t)
     · rintro ⟨k, hk⟩
       have hsq : (⟨t, htW⟩ : ↥(Wsub h hα (zpowers α))) * ⟨t, htW⟩ = 1 :=
         Subtype.ext h.t_sq
-      rcases mem_zpowers_sq_eq_one hsq (mem_zpowers_iff.2 ⟨k, rfl⟩) with e | e
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hsq (mem_zpowers_iff.2 ⟨k, rfl⟩) with e | e
       · rw [← hk, e, map_one]
       · rw [← hk, e]
         exact Subtype.ext (by

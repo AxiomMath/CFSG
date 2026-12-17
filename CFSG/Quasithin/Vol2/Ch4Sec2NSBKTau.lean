@@ -112,7 +112,7 @@ theorem centralizer_V_le_pCoreOf {G : Type} [Group G] [Finite G] {T M L I H K : 
   have hlR : l ∈ pCoreOf 2 I := Subgroup.mem_subgroupOf.mp hmem
   have hRO : pCoreOf 2 I ≤ pCoreOf 2 (perfectCore (L ⊓ H) ⊔ pCoreOf 2 I) := by
     have := C48Pf.le_pCoreOf_conjClosure_sup c.hypC28
-    rwa [conjClosure_perfectCore c] at this
+    rwa [NoJ4.conjClosure_LH c] at this
   exact inf_pCoreOf_sup_le_pCoreOf c (Subgroup.mem_inf.mpr ⟨hl, hRO hlR⟩)
 
 theorem nsbFiveThreeTau_holds (hN31 : NotC31)
@@ -149,7 +149,7 @@ theorem nsbFiveThreeTau_holds (hN31 : NotC31)
   have hLHN : perfectCore (L ⊓ H) ≤ Subgroup.normalizer ((vV T L : Subgroup G) : Set G) :=
     hc.LH_le_normalizer_V
   have hcc : conjClosure (perfectCore (L ⊓ H)) (H ⊓ M) = perfectCore (L ⊓ H) :=
-    conjClosure_perfectCore hc
+    NoJ4.conjClosure_LH hc
   have hsyl : IsSylowTwoOf (pCoreOf 2 I)
       (centralizerSection (H ⊓ M) (perfectCore (L ⊓ H)) (pCoreOf 2 (perfectCore (L ⊓ H)))) := by
     have h := hc.hypC28.sylow

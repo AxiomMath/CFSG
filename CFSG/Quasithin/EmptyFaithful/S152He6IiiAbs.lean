@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He3Chief
 public import CFSG.Quasithin.EmptyFaithful.S152He6Pair
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,41 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X1 CFSG.Quasithin
 open scoped commutatorElement
 
 section Helpers
-
-theorem exists_conj_le_of_two_sylow {Y : Type*} [Group Y] [Finite Y] {P S : Subgroup Y}
-    (hP : IsPGroup 2 P) (hidx : ¬ 2 ∣ P.index) (hS : IsPGroup 2 S) :
-    ∃ g : Y, ∀ s ∈ S, g * s * g⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P' : Sylow 2 Y := hP.toSylow hidx
-  obtain ⟨Q, hQ⟩ := hS.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y Q P'
-  refine ⟨g, fun s hs => ?_⟩
-  have hs' : s ∈ (Q : Subgroup Y) := hQ hs
-  have h1 : g * s * g⁻¹ ∈ ((g • Q : Sylow 2 Y) : Subgroup Y) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hs'
-  rw [hg] at h1
-  exact h1
-
-theorem mem_sup_eq_mul {Y : Type*} [Group Y] {K T : Subgroup Y}
-    (hn : ∀ s ∈ T, ∀ k ∈ K, s * k * s⁻¹ ∈ K) {x : Y} (hx : x ∈ K ⊔ T) :
-    ∃ k ∈ K, ∃ s ∈ T, x = k * s := by
-  let S : Subgroup Y :=
-    { carrier := {x | ∃ k ∈ K, ∃ s ∈ T, x = k * s}
-      one_mem' := ⟨1, K.one_mem, 1, T.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, s₁, hs₁, rfl⟩ ⟨k₂, hk₂, s₂, hs₂, rfl⟩
-        refine ⟨k₁ * (s₁ * k₂ * s₁⁻¹), K.mul_mem hk₁ (hn s₁ hs₁ k₂ hk₂), s₁ * s₂,
-          T.mul_mem hs₁ hs₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨k, hk, s, hs, rfl⟩
-        have h1 : s⁻¹ * k⁻¹ * (s⁻¹)⁻¹ ∈ K := hn s⁻¹ (T.inv_mem hs) k⁻¹ (K.inv_mem hk)
-        refine ⟨s⁻¹ * k⁻¹ * (s⁻¹)⁻¹, h1, s⁻¹, T.inv_mem hs, ?_⟩
-        group }
-  have hle : K ⊔ T ≤ S := sup_le (fun k hk => ⟨k, hk, 1, T.one_mem, by simp⟩)
-    (fun s hs => ⟨1, K.one_mem, s, hs, by simp⟩)
-  exact hle hx
 
 end Helpers
 
@@ -69,7 +36,7 @@ theorem index_fixV_chiefPsi_mul_le [Finite Γ] {E : Subgroup Γ}
       exact mul_mul_mul_comm _ _ _ _)
   have hker : f.ker = fixV (Subgroup.zpowers t) := by
     ext w
-    rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     show t w * w⁻¹ = 1 ↔ t w = w
     exact mul_inv_eq_one
   have hidx : (fixV (Subgroup.zpowers t)).index = Nat.card f.range := by
@@ -465,7 +432,7 @@ theorem iii_reduce
       intro h2
       exact hsyl.2.2 (h2.trans (Subgroup.index_map_dvd (T.subgroupOf X) hφ))
     have hS' : IsPGroup 2 (S.subgroupOf X') := hS2.comap_subtype
-    obtain ⟨g', hg'⟩ := exists_conj_le_of_two_sylow hPm2 hPmidx hS'
+    obtain ⟨g', hg'⟩ := exists_conj_le_of_two hPm2 hPmidx hS'
     refine ⟨(g' : MulAut ↥(Ch3z.chiefMod A N)), g'.2, fun s hs => ?_⟩
     have h1 := hg' ⟨s, hSX hs⟩ (Subgroup.mem_subgroupOf.mpr hs)
     obtain ⟨u, hu, hu'⟩ := h1

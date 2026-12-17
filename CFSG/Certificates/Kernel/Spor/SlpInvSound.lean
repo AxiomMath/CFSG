@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.SlpMatSound
 public import Certificates.Data.Kernel.Spor.SlpInv
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -166,11 +167,11 @@ theorem invOut_spec {mul : Nat → Nat → Nat} {ONE : Nat} {VLD : Nat → Bool}
   obtain ⟨⟨h1, h2, h3⟩, ⟨h4, h5, h6⟩, h7, h8⟩ := by simpa only [andB_iff] using h
   have ho : Nat.land p.1 1 = 1 := Nat.eq_of_beq_eq_true h1
   rw [chk_land] at ho
-  refine ⟨ho, blt_true h2, blt_true h3, Nat.eq_of_beq_eq_true h4, blt_true h5, ?_, h7,
+  refine ⟨ho, KS.Co2LE.blt_lt' h2, KS.Co2LE.blt_lt' h3, Nat.eq_of_beq_eq_true h4, KS.Co2LE.blt_lt' h5, ?_, h7,
     Nat.eq_of_beq_eq_true h8⟩
   rcases (orB_iff _ _).1 h6 with e | e
   · exact Or.inl (Nat.eq_of_beq_eq_true e)
-  · exact Or.inr (blt_true e)
+  · exact Or.inr (KS.Co2LE.blt_lt' e)
 
 theorem slp_recordsI {d f N LO RM CI ONE UP : Nat} (hc : consts3OK d f N LO RM CI ONE UP = true)
     {GA GB GB2 : Nat} {gA gB : Matrix (Fin d) (Fin d) (ZMod 3)}

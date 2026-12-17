@@ -38,7 +38,7 @@ theorem prep_ppowB {P : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216)
     exact prep_pidn hn hw2
   | e + 1 => by
     have he : ppow n w (mask w) (pidn n w) P (e + 1) =
-        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := strictN_eq _ _
+        pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := QMdlK.strictN_q _ _
     rw [he, pow_succ']
     exact prep_pcomp (by omega) hP (prep_ppowB hn hw2 hP e)
 
@@ -97,14 +97,14 @@ theorem convAt_conj {N : ℕ} {T : ℕ → ℕ} {qs rs : List ℕ} {WJ WR WR' : 
   obtain ⟨s', hs'⟩ := exists_prepB pJ
   obtain ⟨s, hs⟩ := exists_prepB pJa
   unfold cm at h1 h2
-  rw [beq_prep hw (permB_pcomp hw pI pG) (permB_pcomp hw pG pA) (prep_pcomp hn ht hgg)
+  rw [beq_prep hw (Wit3.permB_mul hw pI pG) (Wit3.permB_mul hw pG pA) (prep_pcomp hn ht hgg)
     (prep_pcomp hn hgg hu)] at h1
-  rw [beq_prep hw (permB_pcomp hw pJ pG) (permB_pcomp hw pG pJa) (prep_pcomp hn hs' hgg)
+  rw [beq_prep hw (Wit3.permB_mul hw pJ pG) (Wit3.permB_mul hw pG pJa) (prep_pcomp hn hs' hgg)
     (prep_pcomp hn hgg hs)] at h2
   have et : t = g * u * g⁻¹ := eq_mul_inv_of_mul_eq (of_decide_eq_true h1)
   have es : s' = g * s * g⁻¹ := eq_mul_inv_of_mul_eq (of_decide_eq_true h2)
   subst et es
-  have pid := permB_id hw
+  have pid := Wit3.permB_one hw
   have hid := prep_pidn hn24 hw2
   have hcj : ∀ x : Equiv.Perm (Fin n), decide (g * x * g⁻¹ = 1) = decide (x = 1) := fun x => by
     simp only [conj_eq_one_iff]
@@ -116,8 +116,8 @@ theorem convAt_conj {N : ℕ} {T : ℕ → ℕ} {qs rs : List ℕ} {WJ WR WR' : 
   have hii : Nat.beq (T i) (pidn n w) = decide (u = 1) := by
     rw [beq_prep hw pI pid ht hid, hcj]
   have hia : Nat.beq (T a) (pidn n w) = decide (u = 1) := beq_prep hw pA pid hu hid
-  have pZi := permB_pcomp hw pI (permB_pcomp hw pJ (permB_pcomp hw pI (permB_pinvS hw pJ)))
-  have pZa := permB_pcomp hw pA (permB_pcomp hw pJa (permB_pcomp hw pA (permB_pinvS hw pJa)))
+  have pZi := Wit3.permB_mul hw pI (Wit3.permB_mul hw pJ (Wit3.permB_mul hw pI (Wit3.permB_inv hw pJ)))
+  have pZa := Wit3.permB_mul hw pA (Wit3.permB_mul hw pJa (Wit3.permB_mul hw pA (Wit3.permB_inv hw pJa)))
   have gZi := prep_pcomp hn ht (prep_pcomp hn hs' (prep_pcomp hn ht (prep_pinvB hw' hs')))
   have gZa := prep_pcomp hn hu (prep_pcomp hn hs (prep_pcomp hn hu (prep_pinvB hw' hs)))
   have ez : g * u * g⁻¹ * (g * s * g⁻¹ * (g * u * g⁻¹ * (g * s * g⁻¹)⁻¹)) =

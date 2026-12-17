@@ -73,11 +73,6 @@ theorem commutes_subgroupOf {A B : Subgroup G} (h : Commutes A B) :
   intro x hx y hy
   exact Subtype.ext (h x hx y hy)
 
-theorem le_normalizer_subgroupOf_of_le {K T : Subgroup G} (hKY : K ≤ Y)
-    (h : T ≤ Subgroup.normalizer (K : Set G)) :
-    T.subgroupOf Y ≤ Subgroup.normalizer ((K.subgroupOf Y : Subgroup Y) : Set Y) :=
-  fun _ hx => (mem_normalizer_subgroupOf_iff hKY).mp (h hx)
-
 end Sub
 
 section Core

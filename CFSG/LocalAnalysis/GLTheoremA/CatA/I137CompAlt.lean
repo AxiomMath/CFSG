@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137CompList
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterTransport
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.RankTwoDownAux
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltSetup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge)
-
-private theorem alternatingGroup_fin_nine_nonabelian :
-    ∃ a b : alternatingGroup (Fin 9), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hc : IsMulCommutative (alternatingGroup (Fin 9)) := ⟨⟨fun a b => hcon a b⟩⟩
-  have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.1 hc
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h3
-  omega
 
 section Certificates
 
@@ -53,7 +45,7 @@ theorem isChevSimple_two_of_alt_comp (hb : LieOrderBridge) {p n : ℕ} (hp : p.P
         alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup S := MulEquiv.isSimpleGroup e
       have hnc : ∃ a b : S, a * b ≠ b * a := by
-        obtain ⟨a, b, hab⟩ := alternatingGroup_fin_nine_nonabelian
+        obtain ⟨a, b, hab⟩ := exists_noncomm_alt9
         exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
       obtain ⟨g⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hItop
       have hcatS : catalogIs S (S9.isList93 3) := (catalogIs_congr g).mp hcat
@@ -67,7 +59,7 @@ theorem isChevSimple_two_of_alt_comp (hb : LieOrderBridge) {p n : ℕ} (hp : p.P
           (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e α))
           (I.map e.toMonoidHom) := by
         have h := glaPComponent_map_mulEquiv Nat.prime_three e hI
-        rwa [← CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr e α] at h
+        rwa [← kdc_fixSubgroup_congr e α] at h
       obtain ⟨m, hmax, hsum, ⟨f⟩⟩ := kdAltDown_holds 9 3 (by norm_num) Nat.prime_three
         (by norm_num) (MulAut.congr e α) hα' hα'1 (I.map e.toMonoidHom) hI'
       have hm5 : 5 ≤ m := le_trans (le_max_left 5 3) hmax

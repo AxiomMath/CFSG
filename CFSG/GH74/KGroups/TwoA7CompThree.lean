@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
 public import CFSG.GH74.GLS.IVK.A7.Core
 public import CFSG.GH74.KGroups.TwoA7Cover
 public import CFSG.GH74.KGroups.TwoA7Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

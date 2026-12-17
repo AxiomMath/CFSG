@@ -13,6 +13,7 @@ import CFSG.FeitThompson.Local.SupportingFrobeniusComplementShape
 import CFSG.FeitThompson.OddOrder.TypeIIntersectionInSupportingKernel
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Representations.DadeInductionExtendedSupportTypeII
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -63,7 +64,7 @@ theorem FCH_type_I_frobenius_coherent_family
   have hfreeG : ∀ e ∈ E, e ≠ 1 → Prep03.hallCoreIn L ⊓ centralizer ({e} : Set G) = ⊥ := by
     intro e he he1
     have h := hfree e he he1
-    rwa [Prep05.centralizerIn_eq, centralizer_coe_zpowers] at h
+    rwa [Prep05.centralizerIn_eq, centralizer_zpowers_om] at h
   have hHne : Prep03.hallCoreIn L ≠ ⊥ := fun h =>
     hI.hallCore_ne_bot ((Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 h)
   have hcard : Nat.card ↥(Prep03.hallCoreIn L) = Nat.card ↥(hallCore ↥L) :=

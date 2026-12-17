@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.McLaughlin.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.ClassicalGroups.McLaughlin
 open Module
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-private theorem inv_apply_apply_val (g : LinearMap.GeneralLinearGroup K V) (y : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
-private theorem apply_inv_apply_val (g : LinearMap.GeneralLinearGroup K V) (y : V) :
-    (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) y) = y := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    one_apply_eq_self]
 
 theorem mem_axisSpace_smul_iff {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ X) (v x : V) :
@@ -31,9 +22,9 @@ theorem mem_axisSpace_smul_iff {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     exact hx _ (isRootElt_conj hφ hg)
   · intro hx ψ hψ
     have h := isRootElt_conj hψ (X.inv_mem hg)
-    rw [inv_apply_apply_val, inv_inv] at h
+    rw [gl_inv_apply_apply, inv_inv] at h
     have h2 := hx _ h
-    rw [LinearMap.comp_apply, apply_inv_apply_val] at h2
+    rw [LinearMap.comp_apply, gl_apply_inv_apply'] at h2
     exact h2
 
 private theorem axisSpace_smul_eq_map {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
@@ -44,9 +35,9 @@ private theorem axisSpace_smul_eq_map {X : Subgroup (LinearMap.GeneralLinearGrou
   constructor
   · intro hx
     exact ⟨((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x,
-      (mem_axisSpace_smul_iff hg v x).mp hx, apply_inv_apply_val g x⟩
+      (mem_axisSpace_smul_iff hg v x).mp hx, gl_apply_inv_apply' g x⟩
   · rintro ⟨y, hy, rfl⟩
-    rw [mem_axisSpace_smul_iff hg v, inv_apply_apply_val]
+    rw [mem_axisSpace_smul_iff hg v, gl_inv_apply_apply]
     exact hy
 
 private theorem finrank_axisSpace_smul {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
@@ -58,7 +49,7 @@ private theorem finrank_axisSpace_smul {X : Subgroup (LinearMap.GeneralLinearGro
         ((g : V →ₗ[K] V) a) =
         ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) b) := by
       rw [hab]
-    rwa [inv_apply_apply_val, inv_apply_apply_val] at h'
+    rwa [gl_inv_apply_apply, gl_inv_apply_apply] at h'
   rw [axisSpace_smul_eq_map hg v]
   exact ((Submodule.equivMapOfInjective _ hinj (axisSpace X v)).finrank_eq).symm
 

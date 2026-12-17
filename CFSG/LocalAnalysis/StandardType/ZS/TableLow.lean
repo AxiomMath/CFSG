@@ -576,17 +576,6 @@ private theorem reflGen_ne_bot_of_irreducible (hU : Module.finrank (ZMod p) U = 
   · rw [h, finrank_top, hU] at hfin; omega
 
 omit [Module.Finite (ZMod p) U] in
-private theorem exists_isRefl_of_ne_bot {J : Subgroup (U ≃ₗ[ZMod p] U)} (hgen : ReflGen p J)
-    (hnonbot : J ≠ ⊥) : ∃ r ∈ J, IsRefl p r := by
-  by_contra h
-  push Not at h
-  have hset : {t : U ≃ₗ[ZMod p] U | t ∈ J ∧ IsRefl p t} = ∅ := by
-    ext t
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    exact h t
-  exact hnonbot (by rw [hgen, hset]; simp)
-
-omit [Module.Finite (ZMod p) U] in
 private theorem fixedSpace_invariant_of_commute {J : Subgroup (U ≃ₗ[ZMod p] U)}
     {r : U ≃ₗ[ZMod p] U}
     (hJleC : J ≤ Subgroup.centralizer ({r} : Set (U ≃ₗ[ZMod p] U))) :

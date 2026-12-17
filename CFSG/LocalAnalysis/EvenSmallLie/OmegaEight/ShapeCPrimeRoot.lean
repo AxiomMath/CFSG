@@ -33,7 +33,7 @@ theorem add_refl (ε : Eps) {v : ℕ} (hv : v < 64) (x : V6) :
     calc x + toMat 6 6 (reflRows ε v) *ᵥ x =
         toVec 6 (vecBits x) + toVec 6 (reflB ε v (vecBits x)) := by
           rw [mulVec_reflRows ε hv, hx]
-      _ = toVec 6 (vecBits x ^^^ reflB ε v (vecBits x)) := (toVec_xor _ _).symm
+      _ = toVec 6 (vecBits x ^^^ reflB ε v (vecBits x)) := (KC.O8.DickPf.dtoVec_xor _ _).symm
       _ = _ := by rw [reflB, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
   rw [h]
   split_ifs

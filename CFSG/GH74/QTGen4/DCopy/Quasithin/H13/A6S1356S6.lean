@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1356S6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1356Two
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -31,15 +33,15 @@ theorem normalizer_R45_not_le_F4 (h1222 : Stmt12_2_2_F4)
     F7.isPGroup_conjSub (S.h13.sylow.1.to_le inf_le_left)
   have hRP : Nat.card S.R45 <
       Nat.card (conjSub g (T ⊓ Subgroup.centralizer (S.V2 : Set G))) := by
-    rw [A5.card_conjSub']
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact S.card_R45_lt
-  obtain ⟨S', hS', hRS'⟩ := A4.exists_isSylowTwoOf_ge S.R45_le_centralizer_W0 hR2
+  obtain ⟨S', hS', hRS'⟩ := Loc442Q.exists_sylowTwo_ge S.R45_le_centralizer_W0 hR2
   obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS' hPC hP2
-  have hPS' := (Subgroup.card_le_of_le hx).trans (A5.card_conjSub' x S').le
+  have hPS' := (Subgroup.card_le_of_le hx).trans (GH74.QTGen4.DSGen4.dsa6_card_conjSub x S').le
   have hlt : S.R45 < S' := lt_of_le_of_ne hRS' fun h => by
     rw [h] at hRP
     omega
-  obtain ⟨s, hsS', hsR, hsN⟩ := A5.exists_mem_normalizer_not_mem hS'.2.1 hlt
+  obtain ⟨s, hsS', hsR, hsN⟩ := exists_mem_normalizer_of_lt hS'.2.1 hlt
   have hsC : s ∈ Subgroup.centralizer (S.W0 : Set G) := hS'.1 hsS'
   have hsV : s ∈ Subgroup.normalizer (V : Set G) :=
     S.mem_normalizer_V_of_TI_F4 h1222 (hN hsN) S.W0_le_V S.W0_ne_bot fun w hw => by
@@ -60,7 +62,7 @@ theorem normalizer_R45_not_le_F4 (h1222 : Stmt12_2_2_F4)
 
   have h4 : (S.frame.ρ ⟨s, hsV⟩) ^ 4 = 1 := by
     obtain ⟨k, hk⟩ := hS'.2.1 ⟨s, hsS'⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨s, hsV⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)

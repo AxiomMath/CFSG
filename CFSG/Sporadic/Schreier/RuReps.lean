@@ -8,21 +8,6 @@ namespace CFSG.Sporadic.RuSchreier
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem rep_pair_getD {n : ℕ} {t₀ t₁ : Array ℕ} {g₀ g₁ : Equiv.Perm (Fin n)}
-    (h₀ : Rep n t₀ g₀) (h₁ : Rep n t₁ g₁) : ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1) := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
-
-theorem rep_pair_getD_inv {n : ℕ} {t₀ t₁ : Array ℕ} {g₀ g₁ : Equiv.Perm (Fin n)}
-    (h₀ : Rep n t₀ g₀⁻¹) (h₁ : Rep n t₁ g₁⁻¹) :
-    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1)⁻¹ := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
-
 theorem rep_map_getD {n : ℕ} {ws : List (List ℤ)} {F : List ℤ → Array ℕ}
     {G : List ℤ → Equiv.Perm (Fin n)} (h : ∀ w ∈ ws, Rep n (F w) (G w)) :
     ∀ i < ws.length, Rep n (ws.map F).toArray[i]! ((ws.map G).getD i 1) := by
@@ -69,13 +54,13 @@ theorem ruWordsLetters :
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
 theorem rep_ruZ0 : Rep 4060 ruZ0A ruZ0 :=
-  rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruN0 rep_ruN1)
-    (rep_pair_getD_inv (rep_ruInv rep_ruN0 ruBasic_check.2.2.2.2.1)
+  rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruN0 rep_ruN1)
+    (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruN0 ruBasic_check.2.2.2.2.1)
       (rep_ruInv rep_ruN1 ruBasic_check.2.2.2.2.2.1)) _ ruWordsLetters.1
 
 theorem rep_ruW : Rep 4060 ruWA ruW :=
-  rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruA0 rep_ruA1)
-    (rep_pair_getD_inv (rep_ruInv rep_ruA0 ruBasic_check.1)
+  rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruA0 rep_ruA1)
+    (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruA0 ruBasic_check.1)
       (rep_ruInv rep_ruA1 ruBasic_check.2.1)) _ ruWordsLetters.2.1
 
 theorem rep_ruU : Rep 4060 ruUA ruU :=
@@ -93,11 +78,11 @@ theorem rep_ruNs1 : Rep 4060 ruNs1A ruNs1 :=
 
 theorem rep_ruNsPair :
     ∀ h < 2, Rep 4060 #[ruNs0A, ruNs1A][h]! ([ruNs0, ruNs1].getD h 1) :=
-  rep_pair_getD rep_ruNs0 rep_ruNs1
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruNs0 rep_ruNs1
 
 theorem rep_ruNsInvPair :
     ∀ h < 2, Rep 4060 #[ruInv ruNs0A, ruInv ruNs1A][h]! ([ruNs0, ruNs1].getD h 1)⁻¹ :=
-  rep_pair_getD_inv (rep_ruInv rep_ruNs0 ruBasic_check.2.2.2.2.2.2.2.2.2.2.1)
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruNs0 ruBasic_check.2.2.2.2.2.2.2.2.2.2.1)
     (rep_ruInv rep_ruNs1 ruBasic_check.2.2.2.2.2.2.2.2.2.2.2.1)
 
 theorem rep_ruSGens :
@@ -113,10 +98,10 @@ theorem rep_ruKGens :
 theorem rep_ruJGens :
     ∀ i < 6, Rep 4060 ruJGensA[i]! (ruJGens.getD i 1) := by
   have hinv : ∀ h < 2, Rep 4060 #[ruInv ruC0A, ruInv ruC1A][h]! ([ruC0, ruC1].getD h 1)⁻¹ :=
-    rep_pair_getD_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
+    EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
       (rep_ruInv rep_ruC1 ruBasic_check.2.2.2.2.2.2.2.1)
   exact rep_map_getD (ws := ruJWords) fun w hw =>
-    rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruC0 rep_ruC1) hinv w
+    rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1) hinv w
       (ruWordsLetters.2.2.2.2.1 w hw)
 
 theorem ruSGensA_size : ruSGensA.size = 4 := by

@@ -63,7 +63,7 @@ theorem cover_of_card {V : Type*} [CommGroup V] [Finite V] (Z Wp Dp : Subgroup V
     ·
       rw [← hD]
       exact Subgroup.card_le_of_le hDZ
-    · obtain ⟨J, hJm⟩ := Finset.nonempty_iff_ne_empty.2 h
+    · obtain ⟨J, hJm⟩ := Finset.ne_empty_iff_nonempty.1 h
       rw [← hJ J hJm]
       exact Subgroup.card_le_of_le (hJZ J hJm)
   have hWz : z ≤ Nat.card Wp := Subgroup.card_le_of_le hZW

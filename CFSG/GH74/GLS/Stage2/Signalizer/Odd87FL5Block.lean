@@ -10,17 +10,11 @@ open Matrix Module CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.Compon
 
 variable {K : Type*} [Field K]
 
-theorem det_blockGL {k m : ℕ} (X : GL (Fin k) K) :
-    ((blockGL K k m X : GL (Fin (k + m)) K) : Matrix (Fin (k + m)) (Fin (k + m)) K).det =
-      (X : Matrix (Fin k) (Fin k) K).det := by
-  rw [coe_blockGL, Matrix.reindex_apply, Matrix.det_submatrix_equiv_self,
-    Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, mul_one]
-
 variable (K) in
 @[expose] noncomputable def slBlock (k m : ℕ) :
     SpecialLinearGroup (Fin k) K →* SpecialLinearGroup (Fin (k + m)) K where
   toFun g := ⟨(blockGL K k m (SpecialLinearGroup.toGL g) : Matrix (Fin (k + m)) (Fin (k + m)) K), by
-    rw [det_blockGL]
+    rw [LinearFlag.det_blockGL]
     simp⟩
   map_one' := Subtype.ext (by simp)
   map_mul' g h := Subtype.ext (by
@@ -50,12 +44,12 @@ theorem exists_fixed_sl3_block_of_sq (hK : ringChar K ≠ 2) (B : GL (Fin (3 + 2
   have hDd : (D : Matrix (Fin (3 + 2)) (Fin (3 + 2)) K) = diagonal d := by
     rw [hD]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp [hd]
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   have hconj : conjAut (3 + 2) K B =
       conjAut (3 + 2) K P * conjAut (3 + 2) K D * (conjAut (3 + 2) K P)⁻¹ := by
     rw [← hPD, ← map_inv, ← map_mul, ← map_mul]
@@ -139,7 +133,7 @@ theorem exists_fixed_sl3_block [Finite K] (hK : ringChar K ≠ 2) (B : GL (Fin (
   · have hker : LinearMap.ker (toLin' ((-B' : GL (Fin (3 + 2)) K).val) - 1) =
         LinearMap.ker (toLin' B'.val + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨ρ, hinj, hfix⟩ := exists_fixed_sl3_block_of_sq hK (-B') (by rw [neg_mul_neg, hBB])

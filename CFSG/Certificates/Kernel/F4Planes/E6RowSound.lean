@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.F4PlanesE6
 public import CFSG.Certificates.Kernel.E6SaltSound
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6TwoBase
 import all CFSG.Certificates.Kernel.E6SaltSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -37,17 +39,6 @@ theorem lenL_eq6 {α : Type} : ∀ l : List α, lenL l = l.length
     change Nat.succ (lenL l) = _
     rw [lenL_eq6 l]
     rfl
-
-theorem lt_of_blt {a b : ℕ} (h : Nat.blt a b = true) : a < b := by
-  rw [Nat.blt_eq] at h
-  exact h
-
-theorem blt_true {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false :=
-  Bool.eq_false_iff.2 fun hb => h (lt_of_blt hb)
 
 theorem eqS_symm {A B : ℕ} (h : eqS A B = true) : eqS B A = true := by
   rw [eqS_iff] at h ⊢
@@ -245,14 +236,14 @@ theorem rowE_sound (hK : Nat.card K = 2) {LP IP IPi : ℕ} (hL : letOK LP = true
       ∃ x ∈ S, HasBitsS K x (tokE IP IPi gs gs.length k) := by
     intro k hk
     by_cases h8 : k < 8
-    · have hb8 : Nat.blt k 8 = true := blt_true h8
+    · have hb8 : Nat.blt k 8 = true := blt_t h8
       have e1 : tokE IP IPi gs gs.length k = letT IP k := by
         rw [tokE, hb8]
       rw [e1]
       exact ⟨_, hmemI _, (hI k h8).1⟩
     have hb8 : Nat.blt k 8 = false := blt_false h8
     by_cases h8n : k < 8 + gs.length
-    · have hb2 : Nat.blt k (Nat.add 8 gs.length) = true := blt_true h8n
+    · have hb2 : Nat.blt k (Nat.add 8 gs.length) = true := blt_t h8n
       have hlt : k - 8 < gs.length := by omega
       have e1 : tokE IP IPi gs gs.length k = (gs.getD (k - 8) (0, 0, 0, 0)).2.2.1 := by
         rw [tokE, hb8, hb2]
@@ -262,7 +253,7 @@ theorem rowE_sound (hK : Nat.card K = 2) {LP IP IPi : ℕ} (hL : letOK LP = true
       exact ⟨w, hcent w hw, hT⟩
     have hb2 : Nat.blt k (Nat.add 8 gs.length) = false := blt_false h8n
     by_cases h16 : k < 16 + gs.length
-    · have hb3 : Nat.blt k (Nat.add 16 gs.length) = true := blt_true h16
+    · have hb3 : Nat.blt k (Nat.add 16 gs.length) = true := blt_t h16
       have e1 : tokE IP IPi gs gs.length k = letT IPi (k - (8 + gs.length)) := by
         rw [tokE, hb8, hb2, hb3]
         rfl
@@ -359,12 +350,12 @@ theorem rowE_sound (hK : Nat.card K = 2) {LP IP IPi : ℕ} (hL : letOK LP = true
       exact (S.mul_mem_cancel_left hy0).1 h1
   rw [eq_top_iff, ← closure_xElement_yElement (τ := Tag.E6) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c', rfl | rfl⟩
-  · rcases CFSG.LieType.Simplicity.TitsBits.eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have := hX i.val (by have := i.2; simp only [Tag.rank] at this; omega)
       rwa [evalG6_x] at this
-  · rcases CFSG.LieType.Simplicity.TitsBits.eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · have e0 : yElement (τ := Tag.E6) (K := K) i 0 = 1 := Subtype.ext (Units.ext (yOp_zero i))
       rw [e0]
       exact one_mem _

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyBruhat
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeSplit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyCover
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -155,13 +156,6 @@ open Native
 
 variable {τ : Tag}
 
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, zpow_add, ih]
-
 variable {K : Type} [Field K]
 
 @[expose] def torV (ω : Kˣ) (x : Fin τ.rank → ZMod 3) : Fin τ.rank → Kˣ :=
@@ -169,7 +163,7 @@ variable {K : Type} [Field K]
 
 theorem rootChar_torV (ω : Kˣ) (x : Fin τ.rank → ZMod 3) (v : Fin τ.rank → ℤ) :
     rootChar (torV ω x) v = ω ^ (∑ i, ((x i).val : ℤ) * v i) := by
-  rw [rootChar, ← prod_zpow_eq_zpow_sum]
+  rw [rootChar, ← prodZpowSum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [torV, ← zpow_natCast, ← zpow_mul]
 

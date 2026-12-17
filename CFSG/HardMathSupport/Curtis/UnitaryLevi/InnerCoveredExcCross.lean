@@ -23,6 +23,6 @@ theorem false_of_exc_cross_G2 {X : Type} [Group X] [Finite X] {K R T : Subgroup 
     (e : Nonempty (↥K ≃* (TauCeti.CFSGIndex.lie ⟨LieTypeIndex.G2 q, hv⟩).Group)) : False := by
   obtain ⟨e⟩ := e
   exact false_of_E27_rankLE2 h hz
-    (RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_three_cat_G2 q hv (Ne.symm hq)))
+    (Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_three_cat_G2 q hv (Ne.symm hq)))
 
 end CFSG.HardMathSupport.Curtis.UnitaryLevi

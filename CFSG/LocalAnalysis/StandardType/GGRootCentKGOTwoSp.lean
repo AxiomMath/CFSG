@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerB1
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerA2
 import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 import CFSG.LocalAnalysis.ComponentInitial.ThreeFactorFactor
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -89,8 +91,8 @@ private theorem pCoreOf_le_range_of_decomp {F : Type} [Field F] [Finite F] [Char
   set M : Subgroup G := Subgroup.normalizer (ψ.range : Set G) ⊓
     Subgroup.centralizer {ψ x₀} with hM
   set P : Subgroup G := CFSG.Assembly.pCoreOf 2 M with hP
-  have hPM : P ≤ M := GGRootNorm.pCoreOf_le M
-  have hP2 : IsPGroup 2 P := GGRootNorm.isPGroup_pCoreOf M
+  have hPM : P ≤ M := RCKC1.rckGL1_pCoreOf_le M
+  have hP2 : IsPGroup 2 P := ASVolI.burnsideI23x_pCoreOf_isPGroup M
   have hMN : M ≤ Subgroup.normalizer (P : Set G) := GGRootNorm.le_normalizer_pCoreOf M
   have hLle : L ≤ Subgroup.centralizer {x₀} := hCx ▸ le_sup_right
   have hCxN : Subgroup.centralizer {x₀} ≤ Subgroup.normalizer (Q : Set (StatedSp n F)) := by
@@ -155,7 +157,7 @@ private theorem pCoreOf_le_range_of_decomp {F : Type} [Field F] [Finite F] [Char
     have hkL : k ∈ L := hρ c
     have hkCx : k ∈ Subgroup.centralizer {x₀} := hLle hkL
     have hsigL : SymplecticHigher.fieldSp n F σ k ∈ L := by
-      rw [hk, AutPSp.fieldSp_elt]
+      rw [hk, spFieldSp_elt]
       exact hρ (σ c)
     have hsigCx : SymplecticHigher.fieldSp n F σ k ∈ Subgroup.centralizer {x₀} := hLle hsigL
     set A : StatedSp n F := h * SymplecticHigher.fieldSp n F σ k * h⁻¹ with hA
@@ -216,12 +218,12 @@ private theorem pCoreOf_le_range_of_decomp {F : Type} [Field F] [Finite F] [Char
         rw [h3, hone, one_mul]
   have hcommel : h * Symplectic.SpExtras.elt ρ 1 * h⁻¹ = Symplectic.SpExtras.elt ρ 1 := by
     have := hkey 1
-    rwa [AutPSp.fieldSp_elt, map_one] at this
+    rwa [spFieldSp_elt, map_one] at this
   have hσ1 : σ = 1 := by
     ext c
     have h1 := hkey c
-    rw [AutPSp.fieldSp_elt] at h1
-    have h2 := AutPSp.commute_elt_of_commute_elt_one hcommel c
+    rw [spFieldSp_elt] at h1
+    have h2 := KGCentSp.conj_elt_eq_of_conj_elt_one hcommel c
     have h3 : Symplectic.SpExtras.elt ρ (σ c) = Symplectic.SpExtras.elt ρ c := by
       have h4 : h * Symplectic.SpExtras.elt ρ (σ c) * h⁻¹ =
           h * Symplectic.SpExtras.elt ρ c * h⁻¹ := by rw [h1, h2]
@@ -242,7 +244,7 @@ private theorem pCoreOf_le_range_of_card_two {F : Type} [Field F] [Finite F] [Ch
       Subgroup.centralizer {ψ x₀}) ≤ ψ.range := by
   intro a ha
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓
-      Subgroup.centralizer {ψ x₀} := GGRootNorm.pCoreOf_le _ ha
+      Subgroup.centralizer {ψ x₀} := RCKC1.rckGL1_pCoreOf_le _ ha
   have haN : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
   have hker : ψ.ker ≤ Subgroup.center (StatedSp n F) := by
     rw [show ψ.ker = ⊥ from (MonoidHom.ker_eq_bot_iff ψ).mpr hψ]
@@ -288,7 +290,7 @@ theorem pCoreOf_le_range_of_siegDiag {F : Type} [Field F] [Finite F] [CharP F 2]
     have hfix : ∀ σ : F ≃+* F, SymplecticHigher.fieldSp (m + 1) F σ (siegDiag F i 1) =
         siegDiag F i 1 := by
       intro σ
-      rw [← RootCentSp.elt_positiveLong_one i, AutPSp.fieldSp_elt, map_one,
+      rw [← RootCentSp.elt_positiveLong_one i, spFieldSp_elt, map_one,
         RootCentSp.elt_positiveLong_one]
     have hQ : CFSG.Assembly.pCoreOf 2 (Subgroup.centralizer {siegDiag F i 1}) =
         transvRadical F i := by
@@ -348,7 +350,7 @@ theorem pCoreOf_le_range_of_twoCentralElt {F : Type} [Field F] [Finite F] [CharP
         SymplecticHigher.fieldSp (m + 3) F σ (twoCentralElt (m + 3) 1 2 (0 : F) 1) =
           twoCentralElt (m + 3) 1 2 (0 : F) 1 := by
       intro σ
-      rw [← RootCentSp.elt_positiveSum_one h12, AutPSp.fieldSp_elt, map_one,
+      rw [← RootCentSp.elt_positiveSum_one h12, spFieldSp_elt, map_one,
         RootCentSp.elt_positiveSum_one h12]
     have hfacts := RCSTSp.centralizer_a2_facts (F := F) (n := m)
     have hLQ : a2Levi F m ≤ Subgroup.normalizer

@@ -10,7 +10,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -83,19 +84,6 @@ private theorem map_smul_subgroup {C : Subgroup G} (H : Subgroup C) (c : C) :
     · exact (Subgroup.mem_smul_pointwise_iff_exists _ _ H).mpr ⟨w, hw, rfl⟩
     · rw [← hzx, ← hwz]
       rfl
-
-omit [Finite G] in
-private theorem conj_mem_cenS_of_mem_nor {H : Subgroup G} {n x : G}
-    (hn : n ∈ Subgroup.normalizer (H : Set G)) (hx : x ∈ Subgroup.centralizer (H : Set G)) :
-    n * x * n⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-  have hh' : n⁻¹ * h * n ∈ H := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) h).mp hh
-    simpa using this
-  have hcomm := Subgroup.mem_centralizer_iff.mp hx (n⁻¹ * h * n) hh'
-  calc h * (n * x * n⁻¹) = n * ((n⁻¹ * h * n) * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * h * n)) * n⁻¹ := by rw [hcomm]
-    _ = (n * x * n⁻¹) * h := by group
 
 private theorem exists_sylow_conj {C : Subgroup G} (P : Sylow 2 C) {τ : G}
     (hτC : τ ∈ Subgroup.normalizer (C : Set G)) :
@@ -222,7 +210,7 @@ theorem cenB_two_eq_bot (h : Setting b K z) (hN : ModelN K z) (hchar : CFSG.Open
     rw [hbot, Subgroup.mem_bot] at hxPG
     exact Subtype.ext hxPG
   have hτC : τ ∈ Subgroup.normalizer (C : Set G) :=
-    mem_nor_of_conj_mem fun x hx => conj_mem_cenS_of_mem_nor hτ hx
+    mem_nor_of_conj_mem fun x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hτ hx
   obtain ⟨c, hcs⟩ := exists_sylow_conj (C := C) P hτC
   have hcs' : MulAut.conj (c : G) • P_G = conjBy τ P_G := by
     simpa [P_G] using hcs
@@ -568,7 +556,7 @@ theorem cenB_two_eq_bot (h : Setting b K z) (hN : ModelN K z) (hchar : CFSG.Open
     have huC : u ∈ C := hWleC ⟨huQ, huCen⟩
     have hwu : w = s * u * s⁻¹ := by simp only [u]; group
     rw [hwu]
-    exact conj_mem_cenS_of_mem_nor hsC huC
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hsC huC
   have hWbζ2 : Q ⊓ Cen (b * zetaOf (zs z) ^ 2) ≤ C := fun w hw =>
     hconj_step ((c : G)⁻¹ * τ) (b * zetaOf (zs z) ^ 2) w hτ₁Q hτ₁N hτ₁b hw
   have hτ₁2Q : ((c : G)⁻¹ * τ) * ((c : G)⁻¹ * τ) ∈
@@ -590,8 +578,8 @@ theorem cenB_two_eq_bot (h : Setting b K z) (hN : ModelN K z) (hchar : CFSG.Open
     exact ((hbζcomm.zpow_left i).zpow_right j).eq
   have hDab : CFSG.Assembly.IsElemAbelian 3 D := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute ?_ ?_ ?_
-    · exact CFSG.Open.isElemAbelian_zpowers h.b_cube
-    · exact CFSG.Open.isElemAbelian_zpowers hζ3
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hζ3
     · intro x hx y hy
       exact hDcomm x hx y hy
   have hDdisj : Disjoint (Subgroup.zpowers b) (Subgroup.zpowers (zetaOf (zs z))) := by

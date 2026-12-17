@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -23,14 +26,6 @@ theorem rho_mul_self_and_ne_one {w ρ : P} {m : ℕ} (hm : 1 ≤ m) (hw : orderO
     rw [hw]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
 
-theorem zpow_eq_of_mul_self {ρ : P} (hρ2 : ρ * ρ = 1) (k : ℤ) :
-    (Even k → ρ ^ k = 1) ∧ (Odd k → ρ ^ k = ρ) := by
-  constructor
-  · rintro ⟨l, rfl⟩
-    rw [← two_mul, zpow_mul, zpow_two, hρ2, one_zpow]
-  · rintro ⟨l, rfl⟩
-    rw [zpow_add_one, zpow_mul, zpow_two, hρ2, one_zpow, one_mul]
-
 theorem zpow_eq_one_or_eq_of_mul_self {w ρ : P} {m : ℕ} (hm : 1 ≤ m) (hw : orderOf w = 2 ^ m)
     (hρ : w ^ (2 ^ (m - 1)) = ρ) {i : ℤ} (hi : w ^ i * w ^ i = 1) : w ^ i = 1 ∨ w ^ i = ρ := by
   have h1 : w ^ (2 * i) = 1 := by rw [two_mul, zpow_add, hi]
@@ -47,8 +42,8 @@ theorem zpow_eq_one_or_eq_of_mul_self {w ρ : P} {m : ℕ} (hm : 1 ≤ m) (hw : 
   rw [zpow_mul, zpow_natCast, hρ]
   have hρ2 := (rho_mul_self_and_ne_one hm hw hρ).1
   rcases Int.even_or_odd k with hk | hk
-  · exact Or.inl ((zpow_eq_of_mul_self hρ2 k).1 hk)
-  · exact Or.inr ((zpow_eq_of_mul_self hρ2 k).2 hk)
+  · exact Or.inl ((invol_zpow hρ2 k).1 hk)
+  · exact Or.inr ((invol_zpow hρ2 k).2 hk)
 
 theorem le_two_of_pow_four {w : P} {m : ℕ} (hw : orderOf w = 2 ^ m) (h : w ^ 4 = 1) : m ≤ 2 := by
   have h1 := orderOf_dvd_of_pow_eq_one h
@@ -90,12 +85,6 @@ theorem le_one_of_pow_two {w : P} {m : ℕ} (hw : orderOf w = 2 ^ m) (h : w ^ 2 
   have h1 := orderOf_dvd_of_pow_eq_one h
   rw [hw, show (2 : ℕ) = 2 ^ 1 by norm_num] at h1
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h1
-
-theorem mul_comm_of_mul_mul_eq_one {j j₁ : P} (hj : j * j = 1) (hj₁ : j₁ * j₁ = 1)
-    (h : j * j₁ * (j * j₁) = 1) : j * j₁ = j₁ * j := by
-  have h1 := inv_eq_of_mul_eq_one_right h
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hj, inv_eq_of_mul_eq_one_right hj₁] at h1
-  exact h1.symm
 
 theorem inv_eq_mul_of_mul_self_eq {x ρ : P} (hx : x * x = ρ) (hρ2 : ρ * ρ = 1) :
     x⁻¹ = x * ρ :=
@@ -169,7 +158,7 @@ theorem orderOf_mul_eq_of_conj_eq_inv {j j₁ w ρ : P} {m : ℕ} {s : ℤ} (hm 
     have h1 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', Nat.sub_add_cancel hm]
     rw [h1, pow_mul, pow_two, hs, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
       hρ]
-    exact (zpow_eq_of_mul_self hρ2 s).2 hsodd
+    exact (invol_zpow hρ2 s).2 hsodd
   apply orderOf_eq_prime_pow
   · rw [hr2m]
     exact hρ1
@@ -191,7 +180,7 @@ theorem false_of_conj_eq_self {j j₁ w w' ρ : P} {m : ℕ} {s : ℤ} (hm : 2 �
     have h1 := zpow_mul_conj_zpow_eq_one hj hj₁ hs
     rw [he] at h1
     rcases zpow_eq_one_or_eq_of_mul_self hm1 hw hρ h1 with h | h
-    · exact absurd (mul_comm_of_mul_mul_eq_one hj hj₁ (by rw [hs, h])) hnc
+    · exact absurd (comm_of_sq_eq_one hj hj₁ (by rw [hs, h])) hnc
     · rw [hs, h]
   have hrw : j * j₁ * w * (j * j₁)⁻¹ = w⁻¹ := by
     rw [show j * j₁ * w * (j * j₁)⁻¹ = j * (j₁ * w * j₁⁻¹) * j⁻¹ by group, he, hjw]
@@ -272,12 +261,12 @@ theorem false_of_conj_eq_mul {j j₁ w w' ρ : P} {m : ℕ} {s : ℤ} (hm : 3 �
     have h1 := zpow_mul_conj_zpow_eq_one hj hj₁ hs
     rw [he, Commute.mul_zpow (hρc w)] at h1
     rcases Int.even_or_odd s with hse | hso
-    · rw [(zpow_eq_of_mul_self hρ2 s).1 hse, mul_one] at h1
+    · rw [(invol_zpow hρ2 s).1 hse, mul_one] at h1
       rcases zpow_eq_one_or_eq_of_mul_self hm1 hw hρ h1 with h | h
-      · exact absurd (mul_comm_of_mul_mul_eq_one hj hj₁ (by rw [hs, h])) hnc
+      · exact absurd (comm_of_sq_eq_one hj hj₁ (by rw [hs, h])) hnc
       · rw [hs, h]
     · exfalso
-      rw [(zpow_eq_of_mul_self hρ2 s).2 hso] at h1
+      rw [(invol_zpow hρ2 s).2 hso] at h1
       have h3 : w ^ s * w ^ s = ρ := by
         calc w ^ s * w ^ s = w ^ s * (w ^ s * ρ) * ρ⁻¹ := by group
           _ = ρ := by rw [h1, one_mul, hρinv]
@@ -477,7 +466,7 @@ theorem false_of_conj_eq_inv_mul {j j₁ w w' ρ : P} {m : ℕ} {s : ℤ} (hm : 
       zpow_zero, one_mul] at h1
     rcases Int.even_or_odd s with hse | hso
     · exact hse
-    · exact absurd (((zpow_eq_of_mul_self hρ2 s).2 hso).symm.trans h1) hρ1
+    · exact absurd (((invol_zpow hρ2 s).2 hso).symm.trans h1) hρ1
   have hrw : j * j₁ * w * (j * j₁)⁻¹ = w * ρ := by
     rw [show j * j₁ * w * (j * j₁)⁻¹ = j * (j₁ * w * j₁⁻¹) * j⁻¹ by group, he,
       show j * (w⁻¹ * ρ) * j⁻¹ = (j * w * j⁻¹)⁻¹ * (j * ρ * j⁻¹) by group, hjw, hjρ, inv_inv]
@@ -507,8 +496,8 @@ theorem false_of_conj_eq_inv_mul {j j₁ w w' ρ : P} {m : ℕ} {s : ℤ} (hm : 
   have hyy' : w ^ (-t) * r * (w ^ (-t) * r) = 1 ∨ w ^ (-t) * r * (w ^ (-t) * r) = ρ := by
     rw [hyy]
     rcases Int.even_or_odd (-t) with h | h
-    · exact Or.inl ((zpow_eq_of_mul_self hρ2 _).1 h)
-    · exact Or.inr ((zpow_eq_of_mul_self hρ2 _).2 h)
+    · exact Or.inl ((invol_zpow hρ2 _).1 h)
+    · exact Or.inr ((invol_zpow hρ2 _).2 h)
   have hyw : w ^ (-t) * r * w * (w ^ (-t) * r)⁻¹ = w * ρ := by
     calc w ^ (-t) * r * w * (w ^ (-t) * r)⁻¹ = w ^ (-t) * (r * w * r⁻¹) * w ^ t := by group
       _ = w ^ (-t) * w * (ρ * w ^ t) := by rw [hrw]; group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Sylow2Special
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,7 +37,7 @@ theorem exists_iterate_comm_mem {K X Q : Subgroup G} (h : IsSubnormal K X)
   | refl => exact ⟨0, fun w _ hw => hw⟩
   | @step K' M X' hKM hN hMX ih =>
     obtain ⟨m, hm⟩ := ih hQ (hKM hx)
-    have hxX : x ∈ X' := isSubnormal_le hMX (hKM hx)
+    have hxX : x ∈ X' := IsSubnormal.le hMX (hKM hx)
     refine ⟨m + 1, fun w hwQ hwX => ?_⟩
     have hv : (fun y : G => x * y * x⁻¹ * y⁻¹)^[m] w ∈ M := hm w hwQ hwX
     rw [Function.iterate_succ_apply']
@@ -180,7 +182,7 @@ theorem false_of_isBenderGroup_weakMember {G : Type} [Group G] [Finite G]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨n, i, e, hT⟩ := isBenderGroup_iff_exists_benderType.mp hB
   have hz2 : orderOf z = 2 := hK.orderOf_eq_two
-  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_orderOf_two hz2)
+  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_two hz2)
   obtain ⟨t, hc⟩ := hT.exists_benderCore Q
   have hQp : IsPGroup 2 (Q : Subgroup G) := Q.isPGroup
   have hzQ' : z ∈ (Q : Subgroup G) := hzQ (Subgroup.mem_zpowers z)
@@ -188,7 +190,7 @@ theorem false_of_isBenderGroup_weakMember {G : Type} [Group G] [Finite G]
   have hXeq : Subgroup.centralizer ({z} : Set G) =
       (Q : Subgroup G) ⊔ fixCartan (Q : Subgroup G) t :=
     hc.centralizer_eq hzr.1 hzr.2
-  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hK.subnormal
+  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hK.subnormal
   obtain ⟨e₀⟩ := hK.nonempty_equiv
   have hcardK : Nat.card K =
       24 * Nat.card (classicalInvolutionOddCore ↥K) := by
@@ -335,7 +337,7 @@ theorem false_of_isBenderGroup_weakMember {G : Type} [Group G] [Finite G]
           _ = ((w * c * w⁻¹) * w⁻¹) * w := by rw [← h]
           _ = w * c * w⁻¹ := by group
       rw [h2]; exact hc'
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hZnorm
+  have hprod := nfCard_sup_mul_card_inf hZnorm
   have hcardQ := Subgroup.card_le_of_le hQle
   have hzT : z ∈ (K ⊓ (Q : Subgroup G)) ⊓ rootCenter (Q : Subgroup G) :=
     ⟨⟨hK.mem, hzQ'⟩, hzr.1⟩

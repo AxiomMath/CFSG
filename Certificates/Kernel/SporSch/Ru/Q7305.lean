@@ -8,6 +8,8 @@ import Certificates.Kernel.SporSch.Ru.G2Ru7164
 import Certificates.Kernel.SporSch.Ru.JFacts
 import CFSG.Certificates.Kernel.SporSch.OrbLabelsSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -35,7 +37,7 @@ theorem elab_get {y : Nat} (hy : y < 4060) : ruELab[y]! = ELf y := by
     unfold ga ruEGArrs
     rw [getElem!_ofFn_of_lt _ hk]
     change (ruEGArr k)[x]! = _
-    rw [eg_eq hk, CFSG.KC.BfsPin.unpack_get' hx]
+    rw [eg_eq hk, SporSch.unpack_getT hx]
     rfl
   rw [ruELab, orbLab_eq]
   exact (orbLabels_of_K hs hg kOrbE).2 y hy
@@ -68,17 +70,17 @@ theorem tig0_eq : ruTIG0 = unpack 4060 12 TG := by
 
 theorem inD_eq {x : Nat} (hx : x < 4060) : ruInD x = Nat.beq (Lf x) (Lf 1) := by
   unfold ruInD
-  rw [qlab_get hx, qlab_get (by norm_num), nat_beq]
+  rw [qlab_get hx, qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
 
 theorem inS_eq {x : Nat} (hx : x < 4060) : ruInS x = Nat.beq (Lf x) (Lf 2808) := by
   unfold ruInS
-  rw [qlab_get hx, show ruG0 = 2808 from rfl, qlab_get (by norm_num), nat_beq]
+  rw [qlab_get hx, show ruG0 = 2808 from rfl, qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
 
 theorem row_eq {x : Nat} (hx : x < 4060) (ht : fl TG x < 4060) :
     ruRowA ruTIG0 x = Nat.beq (Lf (fl TG x)) (Lf 1) := by
   unfold ruRowA
-  rw [tig0_eq, CFSG.KC.BfsPin.unpack_get' hx, qlab_get (by unfold fl at ht; simpa using ht),
-    qlab_get (by norm_num), nat_beq]
+  rw [tig0_eq, SporSch.unpack_getT hx, qlab_get (by unfold fl at ht; simpa using ht),
+    qlab_get (by norm_num), CFSG.KC.NatBuckets.beqN]
   rfl
 
 theorem e_get {x : Nat} (hx : x < 4060) : fl TG x < 4060 ∧
@@ -86,7 +88,7 @@ theorem e_get {x : Nat} (hx : x < 4060) : fl TG x < 4060 ∧
     ((Nat.beq (Lf x) (Lf 1) && !Nat.beq (Lf (fl TG x)) (Lf 1)) == Nat.beq (ELf x) 1) = true ∧
     ((Nat.beq (Lf x) (Lf 2808) && Nat.beq (Lf (fl TG x)) (Lf 1)) == Nat.beq (ELf x) 3) = true := by
   have h := kE
-  rw [Q7307.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hp := allN_spec h x hx
   unfold eOK at hp
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hp
@@ -149,15 +151,15 @@ theorem c7305 :
   refine ⟨⟨?_, ?_, ?_, by rw [elab_get (by norm_num), w2], ?_⟩, ?_⟩
   · refine CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_
     obtain ⟨ht, h2, -, -⟩ := e_get hx
-    rw [inD_eq hx, row_eq hx ht, elab_get hx, nat_beq]
+    rw [inD_eq hx, row_eq hx ht, elab_get hx, KC.NatBuckets.beqN]
     exact h2
   · refine CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_
     obtain ⟨ht, -, h3, -⟩ := e_get hx
-    rw [inD_eq hx, row_eq hx ht, elab_get hx, nat_beq]
+    rw [inD_eq hx, row_eq hx ht, elab_get hx, KC.NatBuckets.beqN]
     exact h3
   · refine CFSG.Monster.B.Co2.allLt_iff.2 fun x hx => ?_
     obtain ⟨ht, -, -, h4⟩ := e_get hx
-    rw [inS_eq hx, row_eq hx ht, elab_get hx, nat_beq]
+    rw [inS_eq hx, row_eq hx ht, elab_get hx, KC.NatBuckets.beqN]
     exact h4
   · intro b hsel hall
     have hall' := CFSG.Monster.B.Co2.allLt_iff.1 hall
@@ -221,12 +223,12 @@ theorem c7305 :
       have hR := fr_eq hi
       simp only [Bool.and_eq_true, beq_iff_eq]
       refine ⟨⟨⟨⟨(inv_of hR hperm).2, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-      · exact siftK_soundR RuJ.bindsJ RuJ.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
-      · rw [hR, CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+      · exact siftK_soundR RuJ.bindsJ RuEnd.permJ RuJS.hl hR (Nat.eq_of_beq_eq_true hhi) hrange hsift
+      · rw [hR, SporSch.unpack_getT (by norm_num)]
         exact Nat.eq_of_beq_eq_true h0
-      · rw [hR, show ruG0 = 2808 from rfl, CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+      · rw [hR, show ruG0 = 2808 from rfl, SporSch.unpack_getT (by norm_num)]
         exact Nat.eq_of_beq_eq_true hg0
-      · rw [hR, CFSG.KC.BfsPin.unpack_get' (by norm_num)]
+      · rw [hR, SporSch.unpack_getT (by norm_num)]
         exact Nat.eq_of_beq_eq_true h2
     · rw [e0, (powA_eq (hF 0 (by omega)) 5).1, G2Ru7164.id_eq, eq_eq (powA_eq (hF 0 (by omega)) 5).2 P_pid, p0]
       exact Nat.beq_refl _

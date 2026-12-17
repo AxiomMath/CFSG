@@ -27,7 +27,7 @@ theorem sectionData_of_T_eq {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     normalizer ((h.subJ y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y)) with hC
   have hSC : h.subS y ≤ C := hc.subS_le
   have hS2 : IsPGroup 2 (h.subS y) :=
-    (((B5a.isPGroup_S h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
+    (((isPGroup_S_aux h).comap_subtype (K := h.secG0 y)).map (h.secMk y)).comap_subtype
   obtain ⟨R, hR⟩ := (hS2.comap_subtype (K := C)).exists_le_sylow
   set S' := (R : Subgroup ↥C).map C.subtype with hS'
   have hS'le : S' ≤ C := map_subtype_le _

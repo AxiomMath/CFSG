@@ -771,3 +771,23 @@ theorem orbitGroup_eq_closure :
 end GenFixedRootDatum
 
 end CFSG.RankThree.Lattice
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.Lattice
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] {M : Type} [CommGroup M]
+
+public theorem fixedGroup_eq_orbitGroupC_of_fixedTorus (D : GenFixedRootDatum τ p₀ k M)
+    (h : D.fixedTorus ≤ D.orbitGroupC) : D.fixedGroup = D.orbitGroupC := by
+  refine le_antisymm (fun g hg => ?_) D.orbitGroupC_le_fixedGroup
+  have hg' : g ∈ (D.fixedGroup : Set (adjointGroup τ k)) := hg
+  rw [D.coe_fixedGroup_eq_mul, Set.mem_mul] at hg'
+  obtain ⟨t, ht, c, hc, rfl⟩ := hg'
+  exact mul_mem (h ht) hc
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen

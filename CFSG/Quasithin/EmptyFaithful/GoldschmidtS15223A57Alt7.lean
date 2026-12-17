@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223A57Alt5
 public import CFSG.Quasithin.H13.A7BlkOff
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223F7Main
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -52,7 +54,7 @@ theorem commutator_mem_pCoreOf_of_act_eq_one {X : Subgroup G} (D : AltData X)
   have hq := mem_blockQ_of_ker D (k := conjAct X g ⟨k, hk⟩ * ⟨k, hk⟩⁻¹)
     (by rw [map_mul, map_inv, h2]; simp)
   have e : (((conjAct X g ⟨k, hk⟩ * ⟨k, hk⟩⁻¹ : ↥X)) : G) = (g : G) * k * (g : G)⁻¹ * k⁻¹ := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Setup.coe_conjAct_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, F95gens_conjAct_apply]
   rw [e] at hq
   have : ⁅k, (g : G)⁆ = ((g : G) * k * (g : G)⁻¹ * k⁻¹)⁻¹ := by
     simp [commutatorElement_def, mul_assoc]
@@ -95,7 +97,7 @@ theorem false_of_centralizes_alt7 {I X : Subgroup G}
   have hle : E ⊔ Subgroup.zpowers p ≤ I :=
     sup_le (hEX.trans hXI) (Subgroup.zpowers_le.2 hpI)
   have h3r : CFSG.Open.pRank 3 X + 1 ≤ CFSG.Open.pRank 3 I :=
-    le_pRank Nat.prime_three hle hE' (by rw [hcard', hEcard, pow_succ])
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE' (by rw [hcard', hEcard, pow_succ])
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥I) = CFSG.Open.pRank 3 I :=
     pRank_top_subtype (p := 3) I
   omega
@@ -202,7 +204,7 @@ theorem le_normalizer_of_alt7 {X : Subgroup G} (hX : IsBlock2 I X) (h3 : 3 ∣ N
     (distinctBlocksCommuteStatement I X (conjByElt t X) c.charTwo hX hX₂ hne)
   have hr : 2 ≤ CFSG.Open.pRank 3 X :=
     C1GN.le_pRank_three_of_alt_quotient α hα hker C1GN.two_le_pRank_alt7
-  have h3' : 3 ∣ Nat.card (conjByElt t X) := by rw [card_conjByElt]; exact h3
+  have h3' : 3 ∣ Nat.card (conjByElt t X) := by rw [C116Two.card_conjByElt]; exact h3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(conjByElt t X)) 3 h3'
   have hy' : orderOf (y : G) = 3 := by rw [Subgroup.orderOf_coe]; exact hy
@@ -232,7 +234,7 @@ theorem false_of_alt7 {X : Subgroup G} (hX : IsBlock2 I X)
     C1GN.le_pRank_three_of_alt_quotient α hα hαk C1GN.two_le_pRank_alt7
   exact false_of_act_swap D (hPK.trans cfg.K_normX) (pCoreOf_isPGroup 2 _)
     (hPK.trans (le_sup_left.trans (le_normalizer_pCoreOf 2 _)))
-    (isPGroup_three_of_isElemAbelian hP3) hP9
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hP3) hP9
     (fun p hp hpN hρ => eq_one_of_act_eq_one c.rank hX.1 hX.2.1 hr D (hPK.trans c.K_le) hP3 hp hpN
       hρ) (hAmax.1 hgA) hab hg
 

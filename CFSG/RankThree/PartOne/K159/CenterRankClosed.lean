@@ -24,7 +24,7 @@ theorem centerRankFour_of_residual_trim
     (hM : SimplePresentationMSectionsForceEvenRankFour) : CenterRankFour := by
   intro X _ _ he hKX O _ hQq p hp hp3 hpZ hodd
   set Q := X ⧸ O with hQ
-  have hQK : CFSG.IsKGroup Q := EmbeddingTransport.isKGroup_quotient hKX _
+  have hQK : CFSG.IsKGroup Q := IsKGroup.quotient hKX _
   have hqt : CFSG.IsQuasisimple (⊤ : Subgroup Q) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q).symm hQq
   have hsimple' : IsSimpleGroup ((⊤ : Subgroup Q) ⧸ Subgroup.center (⊤ : Subgroup Q)) := hqt.2.1

@@ -15,20 +15,6 @@ open CFSG.GH74.Uniqueness.Bender
 variable {G : Type} [Group G] [Finite G]
 
 
-omit [Finite G] in
-private theorem ad_of_mem {L : Subgroup G} (x : ↥L) :
-    oTwoQuotConj L ⟨(x : G), Subgroup.le_normalizer x.2⟩ =
-      MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 ↥L) x) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H y =>
-    rw [oTwoQuotConj_mk, MulAut.conj_apply]
-    change (QuotientGroup.mk (⟨(x : G) * (y : G) * (x : G)⁻¹, _⟩ : ↥L) : oTwoQuot ↥L) =
-      (QuotientGroup.mk x : oTwoQuot ↥L) * (QuotientGroup.mk y : oTwoQuot ↥L) *
-        ((QuotientGroup.mk x : oTwoQuot ↥L))⁻¹
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    congr 1
-
 theorem pCoreOf_le_K1_map {L1 L2 S : Subgroup G}
     (hF : F112HypW L1 L2 S) :
     pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤
@@ -282,13 +268,13 @@ theorem mem_pCoreOf_of_two_arc_left {L1 L2 S : Subgroup G}
     exact h
   have hRnormal : P ≤ Subgroup.normalizer (R : Set G) := by
     dsimp only [R]
-    exact F1.le_normalizer_sup hPN hK1g_normal
+    exact A1a.le_normalizer_sup hPN hK1g_normal
   have hNnormal : N.Normal := by
     dsimp only [N]
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hRleP).mpr hRnormal
   have : N.Normal := hNnormal
   have hleN : Subgroup.zpowers tP ≤ N :=
-    CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hNindex hP2
+    ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hNindex hP2
   have htR : t ∈ R := by
     have h1 : tP ∈ N := hleN (Subgroup.mem_zpowers tP)
     exact Subgroup.mem_subgroupOf.mp h1
@@ -392,7 +378,7 @@ theorem mem_pCoreOf_of_two_arc_left {L1 L2 S : Subgroup G}
       rw [← QuotientGroup.ker_mk' (pCore 2 ↥L1)]
       exact MonoidHom.mem_ker.mpr hker
     have hmemO : ((y : G) * l0⁻¹) ∈ pCoreOf 2 L1 :=
-      (F1.mem_pCore_iff_coe (y * ⟨l0, hl0L⟩⁻¹)).mp hmem
+      (A38c8.mem_pCore_iff_coe' (y * ⟨l0, hl0L⟩⁻¹)).mp hmem
     have hOleB1 : pCoreOf 2 L1 ≤ borelOf L1 S :=
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hF.1.h1.sylow).trans
         (F1.sylow_le_borelOf L1 S)
@@ -427,7 +413,7 @@ theorem mem_pCoreOf_of_two_arc_left {L1 L2 S : Subgroup G}
       MulAut.conj lbar := by
     change oTwoQuotConj L1 ⟨l, _⟩ =
       MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 ↥L1) (⟨l, hlL⟩ : ↥L1))
-    simpa using ad_of_mem (L := L1) (x := ⟨l, hlL⟩)
+    simpa using oTwoQuotConj_of_mem (L := L1) (x := ⟨l, hlL⟩)
   have htNorder : orderOf (⟨t, hPN htP⟩ : ↥(Subgroup.normalizer (L1 : Set G))) = 2 ^ k := by
     simpa using hk
   have hpow : (oTwoQuotConj L1 ⟨t, hPN htP⟩) ^ (2 ^ k) = 1 := by
@@ -483,7 +469,7 @@ theorem mem_pCoreOf_of_two_arc_left {L1 L2 S : Subgroup G}
     have h2 : (⟨l, hlL⟩ : ↥L1) ∈ pCore 2 ↥L1 := by
       rw [← QuotientGroup.ker_mk' (pCore 2 ↥L1)]
       exact MonoidHom.mem_ker.mpr h1
-    exact (F1.mem_pCore_iff_coe ⟨l, hlL⟩).mp h2
+    exact (A38c8.mem_pCore_iff_coe' ⟨l, hlL⟩).mp h2
   have hlK1g : l ∈ K1g :=
     pCoreOf_le_K1_map hF (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1 hlO)
   have htK1g : t ∈ K1g := by

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Concrete
 import CFSG.RankThree.PartTwo.Sec6.Item65One
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 variable {G : Type} [Group G] [Finite G]
 
 namespace Main148
-
-omit [Finite G] in
-theorem centralizer_closure_pair148 (b d : G) :
-    Subgroup.centralizer ((Subgroup.closure {b, d} : Subgroup G) : Set G) =
-      Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
 
 theorem lbConfig_points {A B Lb : Subgroup G} {b d : G} (hB : IsHyperplane A B)
     (hA : Nat.card A = 27) (hc : IsLBConfig A B b d Lb) :
@@ -54,7 +47,7 @@ theorem lbConfig_points {A B Lb : Subgroup G} {b d : G} (hB : IsHyperplane A B)
     omega
   refine ⟨hbB, hdB, hb1, hd1, ?_⟩
   rw [hBcl]
-  exact centralizer_closure_pair148 b d
+  exact ggCentralizer_closure_pair b d
 
 theorem exists_yd_j148 (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgroup G} {c : G}
     {L : Subgroup G} (h : Sec14Std G A c L) {Y : Subgroup G} (hY : Y ∈ scriptY A)
@@ -77,7 +70,7 @@ theorem exists_yd_j148 (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgroup G
   have hYBY : YB ≤ Y := hYBle.trans inf_le_left
   have hYB1 : YB ≠ ⊥ := by
     have : Nontrivial (↥YB ⧸ aschbacherSolvableCore 3 ↥YB) :=
-      CFSG.LocalCores.isQuasisimple_nontrivial (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      CFSG.LocalCores.isQuasisimple_nontrivial (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
     have : Nontrivial ↥YB :=
       (QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥YB)).nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot YB).mp this
@@ -110,8 +103,8 @@ theorem exists_yd_j148 (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) {A : Subgroup G
           (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hm).1).2⟩
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hMN hmM, Subgroup.le_normalizer hmB⟩
     refine Sec6.mem_thetaComponentsIn_of (hYBle.trans hle) (isPerfect_of_mem_thetaComponentsIn hYB)
-      ?_ (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
-    exact isSubnormal_subgroupOf_trans148 hYBle hle (mem_thetaComponentsIn_iff.mp hYB).2.2.1
+      ?_ (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
+    exact isSubnormal_subgroupOf_trans' hYBle hle (mem_thetaComponentsIn_iff.mp hYB).2.2.1
       hnorm.isSubnormal
   obtain ⟨Yd, hYdM, hYBYd⟩ :=
     Sec6.exists_le_mem_thetaComponentsIn h48 hM₁4 hAM₁ hA.1 hAn hbA hb1 hYBM

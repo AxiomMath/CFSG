@@ -18,21 +18,6 @@ open CFSG.LocalAnalysis.GLTheoremA.KD264Lie (IsGood)
 open Matrix
 open CFSG.LocalAnalysis.GLTheoremA.HDescUniRes
 
-private theorem card_units_four {K : Type} [Field K] (h : UnitaryFieldData 2 1 K) :
-    Nat.card Kˣ = 3 := by
-  have := Nat.card_units K
-  rw [h.card] at this
-  simpa using this
-
-private theorem units_pow_three_four {K : Type} [Field K] (h : UnitaryFieldData 2 1 K) (u : Kˣ) :
-    u ^ 3 = 1 := by
-  rw [← card_units_four h]
-  exact pow_card_eq_one'
-
-private theorem norm_eq_one_four {K : Type} [Field K] (h : UnitaryFieldData 2 1 K) (u : Kˣ) :
-    h.norm (u : K) = 1 :=
-  (pow_succ_eq_one_iff_norm h u).mp (units_pow_three_four h u)
-
 variable {K : Type} [Field K] [CharP K 2] [Finite K]
 
 theorem exists_frame_six_of_twoGroup (h : UnitaryFieldData 2 1 K) {ω : K}
@@ -64,7 +49,7 @@ theorem exists_frame_six_of_twoGroup (h : UnitaryFieldData 2 1 K) {ω : K}
   obtain ⟨W, hW, hWiso, hWÂ⟩ := exists_isotropic_stable h hT₂2 hT₂ hT₂U hÂGU (by
     rintro _ ⟨X, hX, rfl⟩ t ht
     exact hT₂N X hX t ht)
-  have hscÂ : ∀ μ : Kˣ, scalarU h 6 μ (norm_eq_one_four h μ) ∈ Â := fun μ => by
+  have hscÂ : ∀ μ : Kˣ, scalarU h 6 μ (StandardType.FrameRoute.frameRoutePortSU_norm_unit h μ) ∈ Â := fun μ => by
     rw [hmemÂ, conjHom_scalarU (by norm_num) hne]
     exact one_mem A
   have hÂ3 : IsPGroup 3 ÂG := by
@@ -78,7 +63,7 @@ theorem exists_frame_six_of_twoGroup (h : UnitaryFieldData 2 1 K) {ω : K}
       rw [← Subgroup.coe_pow, hz]
     apply Subtype.ext
     show (X : GL (Fin 6) K) ^ (3 ^ 2) = 1
-    rw [show (3 : ℕ) ^ 2 = 3 * 3 by norm_num, pow_mul, e, ← map_pow, units_pow_three_four h z,
+    rw [show (3 : ℕ) ^ 2 = 3 * 3 by norm_num, pow_mul, e, ← map_pow, HardMathSupport.Foote.E27.Uni.unit_cube h z,
       map_one]
   have hcard : 81 < Nat.card ÂG := by
     rw [Subgroup.card_map_of_injective (primeFormUnitary h (idGram K 6)).subtype_injective]
@@ -93,7 +78,7 @@ theorem exists_frame_six_of_twoGroup (h : UnitaryFieldData 2 1 K) {ω : K}
       have hmem : (⟨_, hscÂ (Units.mk0 ω hω0)⟩ : Â) ∈ ψ.ker := by
         rw [MonoidHom.mem_ker]
         exact Subtype.ext (conjHom_scalarU (by norm_num) hne (Units.mk0 ω hω0)
-          (norm_eq_one_four h _))
+          (StandardType.FrameRoute.frameRoutePortSU_norm_unit h _))
       rw [hbot, Subgroup.mem_bot] at hmem
       have e := congrArg (fun X : Â => (((X : primeFormUnitary h (idGram K 6)) : GL (Fin 6) K) :
         Matrix (Fin 6) (Fin 6) K) 0 0) hmem

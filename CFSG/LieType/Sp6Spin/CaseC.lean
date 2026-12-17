@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Sp6Spin.RootFacts
 public import CFSG.LieType.Sp6Spin.CaseAB
 public import CFSG.LieType.Sp6Spin.Signs
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -19,18 +21,6 @@ theorem neg_spinWt {N : ℕ} (x : ZMod N) (σ : Fin 3 → Bool) :
   funext i
   cases h : σ i <;> simp [spinWt, h]
 
-private theorem two_mul_eq_zero {N : ℕ} (hN : Odd N) {y : ZMod N}
-    (h : (2 : ZMod N) * y = 0) : y = 0 := by
-  have h2 : y + y = 0 := by rwa [two_mul] at h
-  exact (ZMod.add_self_eq_zero_iff_eq_zero hN).mp h2
-
-private theorem ne_neg_of_ne_zero {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x ≠ 0) :
-    x ≠ -x := by
-  intro h
-  apply hx
-  have h2 : x + x = 0 := by linear_combination h
-  exact (ZMod.add_self_eq_zero_iff_eq_zero hN).mp h2
-
 private theorem natCast_ne_zero {N : ℕ} {k : ℕ} (hk0 : 1 ≤ k) (hkN : k < N) :
     (k : ZMod N) ≠ 0 := by
   intro h
@@ -38,19 +28,15 @@ private theorem natCast_ne_zero {N : ℕ} {k : ℕ} (hk0 : 1 ≤ k) (hkN : k < N
   have hk : k = 0 := Nat.eq_zero_of_dvd_of_lt h hkN
   omega
 
-private theorem two_mul_ne_zero {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x ≠ 0) :
-    (2 : ZMod N) * x ≠ 0 :=
-  fun h => hx (two_mul_eq_zero hN h)
-
 private theorem two_mul_cancel {N : ℕ} (hN : Odd N) {a b : ZMod N}
     (h : (2 : ZMod N) * a = 2 * b) : a = b := by
   have h' : (2 : ZMod N) * (a - b) = 0 := by rw [mul_sub, h, sub_self]
-  exact sub_eq_zero.mp (two_mul_eq_zero hN h')
+  exact sub_eq_zero.mp (zmod_odd_two_mul_eq_zero hN h')
 
 private theorem eq_pm_of_pm_add {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x ≠ 0)
     {y k : ZMod N} (hy : y = x ∨ y = -x) (h : y + k = x ∨ y + k = -x) :
     k = 0 ∨ k = 2 * x ∨ k = -(2 * x) := by
-  have h2x : (2 : ZMod N) * x ≠ 0 := two_mul_ne_zero hN hx
+  have h2x : (2 : ZMod N) * x ≠ 0 := two_mul_ne_zero_of_odd hN hx
   have h2x' : x + x ≠ 0 := by rwa [← two_mul]
   rcases hy with rfl | rfl
   · rcases h with h | h
@@ -78,9 +64,9 @@ private theorem eq_pm_of_pm_add_int {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x 
 private theorem three_mul_ne_pm {N : ℕ} (hN : Odd N) {x : ZMod N} (hx : x ≠ 0) :
     (3 : ZMod N) * x ≠ x ∧ (3 : ZMod N) * x ≠ -x ∧
       -((3 : ZMod N) * x) ≠ x ∧ -((3 : ZMod N) * x) ≠ -x := by
-  have h2x : (2 : ZMod N) * x ≠ 0 := two_mul_ne_zero hN hx
+  have h2x : (2 : ZMod N) * x ≠ 0 := two_mul_ne_zero_of_odd hN hx
   have h4x : (4 : ZMod N) * x ≠ 0 := by
-    have h : (2 : ZMod N) * (2 * x) ≠ 0 := two_mul_ne_zero hN h2x
+    have h : (2 : ZMod N) * (2 * x) ≠ 0 := two_mul_ne_zero_of_odd hN h2x
     rwa [show (2 : ZMod N) * (2 * x) = 4 * x by ring] at h
   have h1 : (3 : ZMod N) * x ≠ x := by
     intro h
@@ -146,7 +132,7 @@ theorem IsSpinPattern.mult_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatte
   by_cases hx : a i = x
   · simp [spinWt, hx]
   · have hnx : a i = -x := hi.resolve_left hx
-    have hx' : x ≠ -x := ne_neg_of_ne_zero odd_natCard_units hP.ne_zero
+    have hx' : x ≠ -x := ZMod.ne_neg_self CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
     have hx'' : ¬ a i = x := hx
     simp [spinWt, hnx] at hi ⊢
 
@@ -248,13 +234,13 @@ private theorem mult_add_smul_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPa
   refine mult_eq_zero_of_coord S hP (i := i) ?_ ?_
   · intro h
     rw [hcoord] at h
-    rcases eq_pm_of_pm_add_int odd_natCard_units hP.ne_zero htri hpm (Or.inl h) with h0 | h2 | hm
+    rcases eq_pm_of_pm_add_int CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero htri hpm (Or.inl h) with h0 | h2 | hm
     · exact hk0 h0
     · exact hk2 h2
     · exact hkm hm
   · intro h
     rw [hcoord] at h
-    rcases eq_pm_of_pm_add_int odd_natCard_units hP.ne_zero htri hpm (Or.inr h) with h0 | h2 | hm
+    rcases eq_pm_of_pm_add_int CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero htri hpm (Or.inr h) with h0 | h2 | hm
     · exact hk0 h0
     · exact hk2 h2
     · exact hkm hm
@@ -263,7 +249,7 @@ private theorem mult_add_two_mul_eq_zero_of_not_src {x : ZMod (Nat.card Kˣ)}
     (hP : S.IsSpinPattern x) {r : RootSubgroupIndex 3} (_hr : IsShortIndex r)
     {σ : Fin 3 → Bool} (h : ¬ IsSrc (stdVec r) σ) :
     S.mult (spinWt x σ + (2 * x) • rootWt K r) = 0 := by
-  have h3 := three_mul_ne_pm odd_natCard_units hP.ne_zero
+  have h3 := three_mul_ne_pm CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hbad : ∃ i, (stdVec r i = 1 ∧ σ i = true) ∨ (stdVec r i = -1 ∧ σ i = false) := by
     by_contra hc
     refine h fun i => ⟨fun hi => ?_, fun hi => ?_⟩
@@ -289,7 +275,7 @@ private theorem mult_add_neg_two_mul_eq_zero_of_not_src {x : ZMod (Nat.card Kˣ)
     (hP : S.IsSpinPattern x) {r : RootSubgroupIndex 3} (_hr : IsShortIndex r)
     {σ : Fin 3 → Bool} (h : ¬ IsSrc (stdVec r) (fun i => !σ i)) :
     S.mult (spinWt x σ + (-(2 * x)) • rootWt K r) = 0 := by
-  have h3 := three_mul_ne_pm odd_natCard_units hP.ne_zero
+  have h3 := three_mul_ne_pm CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hbad : ∃ i, (stdVec r i = 1 ∧ σ i = false) ∨ (stdVec r i = -1 ∧ σ i = true) := by
     by_contra hc
     refine h fun i => ⟨fun hi => ?_, fun hi => ?_⟩
@@ -344,7 +330,7 @@ private theorem not_src_neg {r : RootSubgroupIndex 3} (hr : IsShortIndex r)
 private theorem short_A_card_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x)
     {r : RootSubgroupIndex 3} (hr : IsShortIndex r) : S.A r (Nat.card Kˣ) = 0 := by
   have : NeZero (Nat.card Kˣ) := ⟨Nat.card_pos.ne'⟩
-  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero odd_natCard_units hP.ne_zero
+  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have : NeZero ((2 : ZMod (Nat.card Kˣ)) * x) := ⟨hx'⟩
   have hkp : (((2 * x).val : ℕ) : ZMod (Nat.card Kˣ)) = 2 * x := ZMod.natCast_zmod_val _
   have hkm : (((-(2 * x)).val : ℕ) : ZMod (Nat.card Kˣ)) = -(2 * x) :=
@@ -438,7 +424,7 @@ private theorem short_dichotomy_witness {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpin
       (∀ u ∈ S.X (spinWt x (flipAt (stdVec r) σ₀)), S.A r (-(2 * x)).val u = 0) ∧
       (∀ u ∈ S.X (spinWt x (fun i => !σ₀ i)), S.A r (-(2 * x)).val u = 0) := by
   have : NeZero (Nat.card Kˣ) := ⟨Nat.card_pos.ne'⟩
-  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero odd_natCard_units hP.ne_zero
+  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have : NeZero ((2 : ZMod (Nat.card Kˣ)) * x) := ⟨hx'⟩
   have hkp : (((2 * x).val : ℕ) : ZMod (Nat.card Kˣ)) = 2 * x := ZMod.natCast_zmod_val _
   have hkm : (((-(2 * x)).val : ℕ) : ZMod (Nat.card Kˣ)) = -(2 * x) :=
@@ -599,7 +585,7 @@ private theorem short_kp_pow_two {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern
     ∃ l, 2 ^ l = (2 * x).val := by
   by_contra h
   simp only [not_exists] at h
-  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero odd_natCard_units hP.ne_zero
+  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hkp1 : 1 ≤ (2 * x).val := ZMod.val_pos.mpr hx'
   have hkpN : (2 * x).val < Nat.card Kˣ := ZMod.val_lt _
   obtain ⟨i, j, hi0, hj0, hij, hsum, hfac⟩ :=
@@ -622,7 +608,7 @@ private theorem short_not_both_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatt
   obtain ⟨hpos, hneg⟩ := h
   have hpos' : S.A (.difference 0 1 (by decide)) (2 * x).val = 0 := not_not.mp hpos
   have hneg' : S.A (.difference 0 1 (by decide)) (-(2 * x)).val = 0 := not_not.mp hneg
-  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero odd_natCard_units hP.ne_zero
+  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hr₀ : IsShortIndex (.difference 0 1 (by decide) : RootSubgroupIndex 3) := by
     simp [IsShortIndex]
   have hvan : ∀ k, 1 ≤ k → k < Nat.card Kˣ → k ≠ (2 * x).val →
@@ -674,16 +660,16 @@ private theorem long_coord_ne {N : ℕ} (hN : Odd N) {x k : ZMod N} (_hx : x ≠
       refine hkx (two_mul_cancel hN ?_)
       linear_combination h
     · intro h
-      refine hk0 (two_mul_eq_zero hN ?_)
+      refine hk0 (zmod_odd_two_mul_eq_zero hN ?_)
       linear_combination h
   · simp only [ite_true]
     constructor
     · intro h
-      refine hk0 (two_mul_eq_zero hN ?_)
+      refine hk0 (zmod_odd_two_mul_eq_zero hN ?_)
       linear_combination h
     · intro h
       have h' : (2 : ZMod N) * (k + x) = 0 := by linear_combination h
-      have hk : k + x = 0 := two_mul_eq_zero hN h'
+      have hk : k + x = 0 := zmod_odd_two_mul_eq_zero hN h'
       exact hkn (by linear_combination hk)
 
 omit [CharP K 2] in
@@ -717,7 +703,7 @@ private theorem long_mult_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatter
   have hcoord : (spinWt x σ + (k : ZMod (Nat.card Kˣ)) • rootWt K (.positiveLong 2)) 2 =
       (if σ 2 then x else -x) + (k : ZMod (Nat.card Kˣ)) * 2 := by
     simp [spinWt, rootWt_positiveLong, Pi.smul_apply, smul_eq_mul]
-  have hne := long_coord_ne odd_natCard_units hP.ne_zero hk0 hkx hkn (σ 2)
+  have hne := long_coord_ne CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero hk0 hkx hkn (σ 2)
   refine mult_eq_zero_of_coord S hP (i := 2) ?_ ?_
   · rw [hcoord]
     exact hne.1
@@ -728,7 +714,7 @@ private theorem long_A_x_apply_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinP
     {σ : Fin 3 → Bool} (hσ2 : σ 2 = true) {v : V} (hv : v ∈ S.X (spinWt x σ)) :
     S.A (.positiveLong 2) x.val v = 0 := by
   have hxval : ((x.val : ℕ) : ZMod (Nat.card Kˣ)) = x := ZMod.natCast_zmod_val x
-  have h3 := three_mul_ne_pm odd_natCard_units hP.ne_zero
+  have h3 := three_mul_ne_pm CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hkill : S.mult (spinWt x σ + ((x.val : ℕ) : ZMod (Nat.card Kˣ)) •
       rootWt K (.positiveLong 2)) = 0 := by
     rw [hxval]
@@ -749,7 +735,7 @@ private theorem long_A_neg_x_apply_eq_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsS
     {σ : Fin 3 → Bool} (hσ2 : σ 2 = false) {v : V} (hv : v ∈ S.X (spinWt x σ)) :
     S.A (.positiveLong 2) (-x).val v = 0 := by
   have hxval : (((-x).val : ℕ) : ZMod (Nat.card Kˣ)) = -x := ZMod.natCast_zmod_val (-x)
-  have h3 := three_mul_ne_pm odd_natCard_units hP.ne_zero
+  have h3 := three_mul_ne_pm CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hkill : S.mult (spinWt x σ + (((-x).val : ℕ) : ZMod (Nat.card Kˣ)) •
       rootWt K (.positiveLong 2)) = 0 := by
     rw [hxval]
@@ -1165,7 +1151,7 @@ private theorem long_Fplus_ne_zero {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPatte
       ext v
       change S.ψ (elt r' (1 : K)) v = (1 + S.A r' ((2 * x).val)) v
       rw [psi_apply_of_vanishing S (r := r') (kp := (2 * x).val) (y := 2 * x) hkp
-        (ZMod.val_pos.mpr (two_mul_ne_zero odd_natCard_units hP.ne_zero))
+        (ZMod.val_pos.mpr (two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero))
         (ZMod.val_lt _) (fun k hk1 hkN hkz => hvan r' hr' k hk1 hkN hkz) (1 : K) v]
       simp
     have hψβ : ((S.ψ (elt (.positiveLong 2) (1 : K)) : V ≃ₗ[K] V) : V →ₗ[K] V) =
@@ -1286,7 +1272,7 @@ theorem nonempty_spinRoots {x : ZMod (Nat.card Kˣ)} (hP : S.IsSpinPattern x) :
       rcases short_not_both_zero S hP with h' | h'
       · exact absurd h0 h'
       · exact h'
-  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero odd_natCard_units hP.ne_zero
+  have hx' : (2 : ZMod (Nat.card Kˣ)) * x ≠ 0 := two_mul_ne_zero_of_odd CGT.PushingUpLit.A78Sp4.odd_card_units hP.ne_zero
   have hkm : S.A (.difference 0 1 (by decide)) (-(2 * x)).val = 0 :=
     short_dichotomy S hP (r := .difference 0 1 (by decide)) (by simp [IsShortIndex]) hE
   have hvan := short_vanishing S hP hE hkm

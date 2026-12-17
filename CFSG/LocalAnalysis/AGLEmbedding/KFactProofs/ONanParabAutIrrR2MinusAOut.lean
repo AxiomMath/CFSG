@@ -23,7 +23,7 @@ theorem mn_aut_decomp (n : ℕ) (hn4 : 4 ≤ n) (b c : K)
       OuterAutomorphisms.inner (matrixDerived (Qm n hn4 b c)) := by
   have hn : 1 ≤ n := by omega
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadMinus n K b c hn4 hirr
-  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := cM1_exists_Q_ne_zero (by omega) _ hnd
   have hAP := coordinate_minus_point_action_properties n K b c hn4 hirr
   have htop := CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_minus K n hn4 b c
     hirr

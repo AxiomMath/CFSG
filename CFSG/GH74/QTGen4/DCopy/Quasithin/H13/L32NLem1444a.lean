@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem1444a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm144Big
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -21,7 +22,7 @@ variable [CFSG.GH74.QTGen4.Finite4 G] {T L V : Subgroup G}
 theorem zU_eq_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222 : Stmt12_2_2_F4)
     (h12213 : Stmt12_2_13_F4) (h : Hyp14310One G T L V)
     (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V)) : centerOf (fsuU T V) = fsuV1 T V := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   obtain ⟨V₂, hV₂⟩ := h.exists_plane_F4 hV
@@ -37,7 +38,7 @@ theorem cHat_eq_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222 : S
     (h12213 : Stmt12_2_13_F4) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     (h : Hyp14310One G T L V) (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V)) :
     l32nCHat T V = pCoreOf 2 (l32nH T V) := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have h1281 := h.hyp1281One_F4 h13322 hV
   have hZ := zU_eq_F4 h1332 h1334 h1222 h12213 h hext
@@ -55,7 +56,7 @@ theorem lemma1444One_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     (h39 : A39ForSQTK) (hRest : Lemma14323Rest_F4) : Lemma1444One_F4 := by
   intro G _ _ T L V h hext h32 _
   classical
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)

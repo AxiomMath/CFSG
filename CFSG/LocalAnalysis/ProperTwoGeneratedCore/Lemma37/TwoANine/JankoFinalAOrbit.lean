@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalAComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,7 +24,7 @@ theorem E_inf_S (h : Hyp fr) : fr.E ⊓ fr.S = ⊥ := by
   exact (mem_bot).mpr (h.eq_one_of_mem_P₁_of_mem_Mbar hP (h.S_le_Mbar hx.2))
 
 theorem N_le_normalizer_M (h : Hyp fr) : fr.N ≤ normalizer (fr.M : Set G) := fun _ hn =>
-  h.normalizer_P₁_le_normalizer_M (le_normalizer_of_commute
+  h.normalizer_P₁_le_normalizer_M (q_normalizes_of_comm
     (fun _ hx y hy => ((mem_centralizer_iff.mp hx) y hy).symm) (h.N_le_centralizer_P₁ hn))
 
 theorem ncard_orbit_le (h : Hyp fr) (p12 : JankoProp12 fr) {x : G} (hx : x ∈ fr.I) :
@@ -51,7 +55,7 @@ theorem N_inf_centralizer_eq_I (h : Hyp fr) {e : G} (he : e ∈ fr.E) (heP : e �
   refine (eq_of_le_of_card_ge hIle ?_).symm
   have hX : fr.N ⊓ centralizer ({e} : Set G) ≤ normalizer (fr.M : Set G) :=
     inf_le_left.trans (N_le_normalizer_M h)
-  have h1 := card_sup_mul_card_inf hX
+  have h1 := nfCard_sup_mul_card_inf hX
   have hinf : fr.N ⊓ centralizer ({e} : Set G) ⊓ fr.M = fr.ZN := by
     rw [← hCM, inf_comm, ← inf_assoc, inf_eq_left.mpr h.M_le_N]
   rw [hinf, h.p11.card_ZN, h.p10.card_M] at h1
@@ -70,7 +74,7 @@ theorem card_U_inf_centralizer_E (h : Hyp fr) (p12 : JankoProp12 fr) {e : G} (he
     rw [p12.U_inf_centralizer_ZN e heZ heS, h.p11.card_N]
   · have hY : fr.U ⊓ centralizer ({e} : Set G) ≤ normalizer (fr.N : Set G) :=
       inf_le_left.trans h.U_le_V
-    have h1 := card_sup_mul_card_inf hY
+    have h1 := nfCard_sup_mul_card_inf hY
     have hinf : fr.U ⊓ centralizer ({e} : Set G) ⊓ fr.N = fr.I := by
       rw [← N_inf_centralizer_eq_I h he heP, inf_comm, ← inf_assoc, inf_eq_left.mpr h.N_le_U]
     rw [hinf, h.p11.card_I, h.p11.card_N] at h1
@@ -101,7 +105,7 @@ theorem exists_conj_eq_mul (h : Hyp fr) (p12 : JankoProp12 fr) {e s : G} (he : e
 theorem exists_conj_mem_E (h : Hyp fr) (p12 : JankoProp12 fr) {x : G} (hx : x ∈ fr.I)
     (hxS : x ∉ fr.S) : ∃ e ∈ fr.E, e ≠ 1 ∧ e⁻¹ * x ∈ fr.S ∧ ∃ u ∈ fr.U, u * x * u⁻¹ = e := by
   rw [h.I_eq_E_sup_S] at hx
-  obtain ⟨e, he, s, hs, rfl⟩ := exists_mul_of_mem_sup h.E_le_normalizer_S hx
+  obtain ⟨e, he, s, hs, rfl⟩ := mem_sup_prod h.E_le_normalizer_S hx
   have he1 : e ≠ 1 := by rintro rfl; exact hxS (by simpa using hs)
   obtain ⟨u, hu, hue⟩ := exists_conj_eq_mul h p12 he he1 hs
   refine ⟨e, he, he1, by simpa using hs, u⁻¹, inv_mem hu, ?_⟩
@@ -153,7 +157,7 @@ theorem card_type_s₃_I (h : Hyp fr) (p12 : JankoProp12 fr) :
   have hsurj : Function.Surjective f := by
     rintro ⟨x, hxI, hxS, hxc⟩
     rw [h.I_eq_E_sup_S] at hxI
-    obtain ⟨e, he, s, hs, rfl⟩ := exists_mul_of_mem_sup h.E_le_normalizer_S hxI
+    obtain ⟨e, he, s, hs, rfl⟩ := mem_sup_prod h.E_le_normalizer_S hxI
     have he1 : e ≠ 1 := by rintro rfl; exact hxS (by simpa using hs)
     obtain ⟨u, hu, hue⟩ := exists_conj_eq_mul h p12 he he1 hs
     have hec : IsConj e fr.s₃ := (isConj_iff.mpr ⟨u, hue⟩).trans hxc

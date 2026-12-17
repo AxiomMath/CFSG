@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeToral
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Torus
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeLift
 public import CFSG.LocalAnalysis.StandardType.GGTwInndiagRootBridge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -19,35 +21,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (IsElemAbelian)
 open TableBExc.E6Three
-
-private theorem e6tw_fixCard_one {p : ℕ} (_hp : p.Prime) (R : ℕ) :
-    GGFixCard p (1 : Equiv.Perm (Fin R)) = p ^ R := by
-  have : NeZero p := ⟨_hp.ne_zero⟩
-  unfold GGFixCard
-  have h : Nat.card {z : Fin R → ZMod p // ∀ i, z ((1 : Equiv.Perm (Fin R)) i) = z i} =
-      Nat.card (Fin R → ZMod p) :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv fun z i => rfl)
-  rw [h, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem e6tw_three_dvd_card {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ 2 ^ f + 1) :
-    3 ∣ Nat.card (GaloisField 2 (2 * f)) - 1 := by
-  have hcard : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
-    rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
-    generalize 2 ^ f = m at h1 ⊢
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    rw [Nat.add_sub_cancel]
-    have : (k + 1) ^ 2 = (k + 1 + 1) * k + 1 := by ring
-    omega
-  rw [hcard, h]
-  exact Dvd.dvd.mul_right h3 _
-
-private theorem e6tw_mem_normalizer {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (c : G) : c ∈ Subgroup.normalizer (N : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun h => ⟨fun hh => hN.conj_mem h hh c, fun hh => ?_⟩
-  have := hN.conj_mem _ hh c⁻¹
-  simpa [mul_assoc] using this
 
 private theorem e6tw_bridge
     {n f : ℕ} (hadm : GGKnownAdm .twistedE6 n f) :
@@ -86,7 +59,7 @@ private theorem e6tw_bridge
       Subgroup.normalizer (χ.range : Set (GGAutU .twistedE6 n f)) := by
     rw [hχrange]
     intro g _
-    exact e6tw_mem_normalizer hN g
+    exact FeitThompson.mem_normalizer_of_normal hN g
   have hCχ : Subgroup.centralizer (χ.range : Set (GGAutU .twistedE6 n f)) = ⊥ := by
     rw [hχrange]
     exact hcent
@@ -102,7 +75,7 @@ private theorem e6tw_bridge
   · intro b hb
     have hbN : b ∈ Subgroup.normalizer ((ggPsiU .twistedE6 n f).range :
         Set (GGAutU .twistedE6 n f)) :=
-      e6tw_mem_normalizer hN b
+      FeitThompson.mem_normalizer_of_normal hN b
     obtain ⟨α, hαD, hα⟩ :=
       LayerSixE.exists_induces_twistedE6 hf hπval (ggPsiU .twistedE6 n f) hker hkπ hbN hb
     have hind := NormalizerAut.ggInduces_normAutOn (π := π)
@@ -133,9 +106,9 @@ theorem ggKGInndiagCIa_twistedE6_three
   have hcard := NoOffTwE6Three.card_twLift hf hS
   have hXI := NoOffTwE6Three.twLift_le_hatAut_range hf (E.map Φ)
   have hbound :=
-    (card_le_and_normalizes_of_le_hatAut (e6tw_three_dvd_card hf h3) hX hXI).1
+    (card_le_and_normalizes_of_le_hatAut (three_dvd_card_sub_one hf h3) hX hXI).1
   rw [hcard, Subgroup.card_map_of_injective hΦinj] at hbound
-  rw [e6tw_fixCard_one Nat.prime_three]
+  rw [ciaFixCard_one Nat.prime_three]
   exact hbound
 
 section OuterCommuting
@@ -240,7 +213,7 @@ theorem ggKGInndiagCId_twistedE6_three
   subst hπ
   obtain ⟨Φ, hΦinj, hΦdiag, hΦinn⟩ := e6tw_bridge hadm
   have hf : 1 ≤ f := hadm.1.2.1
-  rw [e6tw_fixCard_one Nat.prime_three] at hcE hcE'
+  rw [ciaFixCard_one Nat.prime_three] at hcE hcE'
   have hcard : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
     rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
   have hrange := twInndiagAut_eq_range_twConj hf
@@ -259,7 +232,7 @@ theorem ggKGInndiagCId_twistedE6_three
     (frobQ_apply 2 f) h3 (hE'.map Φ) (hS E' hdiag') (hc6 E' hcE')
   have : (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)) →*
       MulAut ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))).range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   have hle := NoOffTwE6Three.twInndiagAut_le_sup_zpowers hf (hrange ▸ hz) hzn
   rw [sup_comm] at hle
   obtain ⟨w, hw, i, hi, hwi⟩ :=

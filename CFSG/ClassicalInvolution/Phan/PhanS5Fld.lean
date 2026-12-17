@@ -245,3 +245,25 @@ theorem KDat.card_norm_fibre [Fintype K] [Fintype F] [DecidableEq K] {a : K} (ha
 end Norm
 
 end CFSG.ClassicalInvolution.PhanB3.S
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanB3.S.A0
+open scoped MatrixGroups
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K]
+
+public theorem exists_comp (D : KDat F K) (h2K : (2 : K) ≠ 0) (v : K) :
+    ∃ p q : F, v = algebraMap F K p + D.θ * algebraMap F K q := by
+  have hτ2 : D.τ (2 : K) = 2 := map_ofNat D.τ 2
+  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ h2K
+  obtain ⟨p, hp⟩ := D.fixed ((v + D.τ v) / 2) (by
+    rw [map_div₀, map_add, D.tau_tau, hτ2]
+    ring)
+  obtain ⟨q, hq⟩ := D.fixed (D.θ * (D.τ v - v) / 2) (by
+    rw [map_div₀, map_mul, map_sub, D.tau_tau, D.tau_theta, hτ2]
+    ring)
+  refine ⟨p, q, ?_⟩
+  rw [hp, hq]
+  linear_combination (-((D.τ v - v) / 2)) * D.theta_sq - v * h
+
+end CFSG.ClassicalInvolution.PhanB3.S.A0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -119,12 +120,6 @@ theorem natCard_setOf_pow_eq_self [IsAlgClosed Ω] {ℓ : ℕ} [hℓ : Fact ℓ.
     rw [and_iff_right hP0, hP, map_sub, map_pow, Polynomial.aeval_X, sub_eq_zero]
   rw [← hset, Nat.card_eq_fintype_card, hcard]
 
-theorem pow_pow_eq_self {M : Type*} [Monoid M] {c : M} {a : ℕ} (h : c ^ a = c) (k : ℕ) :
-    c ^ a ^ k = c := by
-  induction k with
-  | zero => rw [pow_zero, pow_one]
-  | succ k ih => rw [pow_succ, pow_mul, ih, h]
-
 end FixedField
 
 section Solution
@@ -208,7 +203,7 @@ theorem exists_isUnit_det_fixed {k : Type*} [Field k] {e : ℕ} (hℓ : ℓ.Prim
     (AddEquiv.piCongrRight fun _ => σ.toAddEquiv).trans Aeq.toAddEquiv
   have hT : ∀ v, T v = A' *ᵥ (σ ∘ v) := fun v => by
     change Aeq (fun i => σ (v i)) = _
-    rw [← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+    rw [← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
     rfl
   have ha : ∀ (c : k) (v : Fin n → k), T (c • v) = σ c • T v := fun c v => by
     rw [hT, hT, ← Matrix.mulVec_smul]
@@ -336,7 +331,7 @@ theorem matrix_frobenius_lang_of_le (hℓ : ℓ.Prime) (hf : 1 ≤ f) [CharP K �
     rw [hmemL']
     change c ^ q ^ (d * r) = c
     rw [pow_mul]
-    exact pow_pow_eq_self (hLfix c hc) r
+    exact pow_pow_eq_self_of_pow_eq (hLfix c hc) r
   obtain ⟨σ₀, hσ₀, hσ₀ord, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ he1 hL'card
   set σ' : L'f ≃+* L'f := σ₀ ^ f with hσ'
   have hσ'pow : ∀ (j : ℕ) (c : L'f), (σ₀ ^ j) c = c ^ ℓ ^ j := by
@@ -384,7 +379,7 @@ theorem matrix_frobenius_lang_of_le (hℓ : ℓ.Prime) (hf : 1 ≤ f) [CharP K �
     exact hLfix _ (hNL i j)
   have hPdr : twistedProd σ' A' (d * r) = 1 := by
     have h := twistedProd_mul (σ' : L'f →+* L'f) A' hPfix r
-    rw [RingEquiv.coe_toRingHom] at h
+    rw [RingHom.coe_coe] at h
     rw [h]
     refine Matrix.map_injective (f := L'f.subtype) Subtype.val_injective ?_
     change L'f.subtype.mapMatrix (twistedProd σ' A' d ^ r) = L'f.subtype.mapMatrix 1

@@ -33,10 +33,10 @@ theorem fixed_twoComponents_of_simple_model {M : Type*} [Group M] [IsSimpleGroup
     have hM : CFSG.IsQuasisimple M := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1
     have hfix : CFSG.IsQuasisimple (FixedCommutingProduct.fixedSubgroup (1 : MulAut M)) :=
       CatalogueBAlternating.quasisimple_iff_native.mpr
-        (Components.quasisimple_of_equiv e (CatalogueBAlternating.quasisimple_iff_native.mp hM))
+        (Open.IsQuasisimple.of_mulEquiv e (CatalogueBAlternating.quasisimple_iff_native.mp hM))
     have hLtop := CatalogueBAlternatingIsometry.pComponent_eq_top_of_quasisimple hfix 2 L hL2
     rw [hLtop]
-    exact Components.quasisimple_of_equiv Subgroup.topEquiv
+    exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
       (CatalogueBAlternating.quasisimple_iff_native.mp hfix)
   · exact CatalogueBAlternating.quasisimple_iff_native.mp
       (hfixed alpha hsq h1 2 Nat.prime_two L hL2)

@@ -135,7 +135,7 @@ theorem twinYRankOn_odd3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     have hNJne : J ≠ N := fun h => hncs J hJ.1 (by subst h; exact hNJ)
     obtain ⟨X₁, hX₁, X₂, hX₂, X₃, hX₃, n₁₂, n₁₃, n₂₃, c₁₂, c₁₃, c₂₃⟩ :=
       exists_three_fund hp2 hq S.inClass S.exact hP1u D hcard i hD hJu hJ₂u hNu A.hJ₂J.symm hNJne
-        hNne.symm (commutes_symm hJ₂c) (commutes_symm hNJ) (A.hJ₂iso N hNt hNne)
+        hNne.symm (Commutes.symm hJ₂c) (Commutes.symm hNJ) (A.hJ₂iso N hNt hNne)
     exact CFSG.ClassicalInvolution.Asc77.smallNoThree (p := p) (D.tag i) (D.rank i) (D.exp i)
       (D.admissible i) hp2 (by rw [hexp]; exact hq)
       (by rcases hs with h | h | h
@@ -238,7 +238,7 @@ theorem twinYRankOn_minus4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     have hNJne : J ≠ N := fun h => hncs J hJ.1 (by subst h; exact hNJ)
     obtain ⟨X₁, hX₁, X₂, hX₂, X₃, hX₃, n₁₂, n₁₃, n₂₃, c₁₂, c₁₃, c₂₃⟩ :=
       exists_three_fund hp2 hq S.inClass S.exact hP1u D hcard i hD hJu hJ₂u hNu A.hJ₂J.symm hNJne
-        hNne.symm (commutes_symm hJ₂c) (commutes_symm hNJ) (A.hJ₂iso N hNt hNne)
+        hNne.symm (Commutes.symm hJ₂c) (Commutes.symm hNJ) (A.hJ₂iso N hNt hNne)
     exact CFSG.ClassicalInvolution.Asc77.smallNoThree (p := p) (D.tag i) (D.rank i) (D.exp i)
       (D.admissible i) hp2 (by rw [hexp]; exact hq)
       (by rcases hs with h | h | h

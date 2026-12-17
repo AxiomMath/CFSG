@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeRel
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,30 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace AmbientH
 
 variable {V H T : Subgroup G}
-
-omit [Finite G] in
-theorem normalizer_eq {A : Subgroup G} (hAH : A ≤ H) :
-    Subgroup.normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) =
-      (Subgroup.normalizer (A : Set G)).subgroupOf H := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have h1 := (h ⟨g, hAH hg⟩).1 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 h1
-    · intro hg
-      have hgH : g ∈ H := by
-        have h1 : (x : G) * g * (x : G)⁻¹ ∈ H := hAH hg
-        have h2 : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * x := by group
-        rw [h2]
-        exact H.mul_mem (H.mul_mem (H.inv_mem x.2) h1) x.2
-      have h2 := (h ⟨g, hgH⟩).2 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 h2
-  · intro h g
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact h g
 
 omit [Finite G] in
 theorem two_lt_card (hVH : V ≤ H) (h : 2 < Nat.card V) : 2 < Nat.card ↥(V.subgroupOf H) := by
@@ -68,7 +45,7 @@ theorem isCalH (h : IsCalH V H) : IsCalH (V.subgroupOf H) (⊤ : Subgroup ↥H) 
   · have hnorm : (⊤ : Subgroup ↥H) ⊓
         Subgroup.normalizer ((V.subgroupOf H : Subgroup ↥H) : Set ↥H) =
         (Subgroup.normalizer (V : Set G)).subgroupOf H := by
-      rw [top_inf_eq, normalizer_eq hVH]
+      rw [top_inf_eq, normalizer_subgroupOf_eq hVH]
     rw [hnorm, Subgroup.relIndex_top_right]
     change Odd ((Subgroup.normalizer (V : Set G)).relIndex H)
     rw [← Subgroup.inf_relIndex_left H (Subgroup.normalizer (V : Set G))]
@@ -95,7 +72,7 @@ theorem isSylowIn (hVH : V ≤ H) (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer
   have hnorm : (⊤ : Subgroup ↥H) ⊓
       Subgroup.normalizer ((V.subgroupOf H : Subgroup ↥H) : Set ↥H) =
       (Subgroup.normalizer (V : Set G)).subgroupOf H := by
-    rw [top_inf_eq, normalizer_eq hVH]
+    rw [top_inf_eq, normalizer_subgroupOf_eq hVH]
   refine ⟨?_, ?_, ?_⟩
   · rw [hnorm]
     intro t ht

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KDFix
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KCong
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -421,7 +423,7 @@ theorem card_conj_k_modEq (S : Gens A) (Fr : Frame A F C.k) :
       have ho : orderOf (g * a * g⁻¹) = 2 :=
         (SemiconjBy.orderOf_eq g (by change g * a = g * a * g⁻¹ * g; group)).symm.trans hao
       have hr : (g * a * g⁻¹).right = Fr.σ := by rw [right_conj]; rfl
-      obtain ⟨C₀, hC₀⟩ := exists_conj_inr_of_involution Fr.odd _ ho (by rw [hr]; exact hσ1)
+      obtain ⟨C₀, hC₀⟩ := GorensteinWalter.pGammaL2_involution_conj_inr Fr.odd _ ho (by rw [hr]; exact hσ1)
       refine ⟨SemidirectProduct.inl C₀, ⟨C₀, rfl⟩, ?_⟩
       rw [hr] at hC₀
       calc SemidirectProduct.inl C₀ * a * (SemidirectProduct.inl C₀)⁻¹
@@ -464,8 +466,8 @@ theorem card_conj_k_modEq (S : Gens A) (Fr : Frame A F C.k) :
     Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
       (even_iff_two_dvd.mpr h))
   have hv : (Nat.card CX).factorization 2 = (Nat.card Y).factorization 2 + 1 := by
-    rw [hcardCX, Nat.factorization_mul hYpos (by positivity), Finsupp.add_apply,
-      Nat.factorization_mul (by norm_num) hmpos, Finsupp.add_apply,
+    rw [hcardCX, Nat.factorization_mul hYpos (by positivity), add_apply,
+      Nat.factorization_mul (by norm_num) hmpos, add_apply,
       Nat.Prime.factorization_self Nat.prime_two, hm2]
   have hTE : Nat.card (TE A) = 2 ^ (Nat.card Y).factorization 2 := by
     have h1 := card_T_eq_two_pow (A := A)

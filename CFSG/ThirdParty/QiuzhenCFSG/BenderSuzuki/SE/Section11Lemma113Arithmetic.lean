@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_6
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -38,7 +39,7 @@ public theorem lemma113_prime_power_successor_forces_exponent_zero
     have htwo_pos : 0 < 2 ^ b := pow_pos (by omega) _
     rw [hpow]
     omega
-  rcases PFchapter2.prime_power_successor_trichotomy
+  rcases prime_power_successor_trichotomy
       Nat.prime_two hr hb (by omega) hsucc with
     hMersenne | hFermat | hNine
   · omega

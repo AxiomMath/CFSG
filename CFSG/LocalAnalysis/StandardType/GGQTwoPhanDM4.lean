@@ -130,7 +130,7 @@ theorem ggQTwoM4_card_automizer_le {G : Type} [Group G] [Finite G] {B Bs : Subgr
     Finite.of_injective (fun g => ((g.1 : V ≃ₗ[ZMod 3] V) : V → V))
       fun g₁ g₂ h12 => Subtype.ext (Subtype.ext (DFunLike.coe_injective h12))
   exact (Nat.card_le_card_of_injective f hf).trans
-    (M4Model.d4Mod3_stab_card_le hV h α hα hC hv)
+    (M4Model.d4Mod3_stab_card_le_rev hV h α hα hC hv)
 
 
 theorem ggQTwoM4_card_automizer_ge (hRk1 : GGSecFiveRk1PhanInput)

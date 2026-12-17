@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxK1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_K₁ [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K : Subgroup 
 
 theorem A_le_centralizer (c : Red p H A D D₁ D₂ E L R) {e : Γ} (heA : e ∈ A) :
     A ≤ Subgroup.centralizer {e} := fun _ ha =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem c.h15.a1_elemAbelian.1 ha heA).eq
+  Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm c.h15.a1_elemAbelian.1 ha heA).eq
 
 theorem D_le_centralizer_singleton (c : Red p H A D D₁ D₂ E L R) {e : Γ} (heA : e ∈ A) :
     D ≤ Subgroup.centralizer {e} := fun _ hx =>

@@ -16,7 +16,7 @@ theorem ivk93cov_psp_four {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card 
     {x : StatedProj (StatedSp 2 F)} {n : ℕ} {B : Subgroup (StatedProj (StatedSp 2 F))}
     (h : Ivk93Cov x n B) : False := by
   classical
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨g, hg⟩ := CatFactsSp4.exists_conj_of_orderOf_eq_two hodd h.ord
   set φ : StatedProj (StatedSp 2 F) ≃* StatedProj (StatedSp 2 F) := MulAut.conj g⁻¹ with hφ
   have hφx : φ x = g⁻¹ * x * g := by simp [hφ]

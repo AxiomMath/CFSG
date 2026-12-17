@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreEscapingCore
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,7 +15,7 @@ variable {H : Type} [Group H] [Finite H]
 omit [Finite H] in
 theorem isCComponent_of_isSimpleGroup {S : Subgroup H} [IsSimpleGroup S]
     (hS : ¬ IsMulCommutative S) (hsub : S.IsSubnormal) : CFSG.IsCComponent S := by
-  refine ⟨?_, commutator_eq_self_of_isSimpleGroup hS, hsub, fun K hKS hK1 _ hKsub => ?_⟩
+  refine ⟨?_, AGLEmbeddingD2.Tits.S3AmalgamBound.commutator_eq_self_of_simple hS, hsub, fun K hKS hK1 _ hKsub => ?_⟩
   · intro hb
     have : Nontrivial ↥S := IsSimpleGroup.toNontrivial
     exact (nontrivial_iff_ne_bot S).mp this hb

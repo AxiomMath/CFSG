@@ -45,11 +45,11 @@ theorem exists_twistedTorus_G2
     rw [hS] at h
     rw [h, mul_inv_cancel_left]
   have hgG : g ∈ adjointGroup .G2 L := g₀.2
-  have hHG : torusGroup .G2 L ≤ adjointGroup .G2 L := torusGroup_le_adjointGroup_G2
+  have hHG : torusGroup .G2 L ≤ adjointGroup .G2 L := AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint
   let θ : (Fin Tag.G2.rank → Lˣ) →* ModGL .G2 L := rootDiagUnitHom .G2 L
   have hθ : ∀ c, θ c = rootDiagUnit .G2 c := fun c => rfl
   have hθinj : Function.Injective θ := fun a b h => rootDiagUnit_injective h
-  have hθH : ∀ c, θ c ∈ torusGroup .G2 L := fun c => rootDiagUnit_mem_torusGroup_g2 c
+  have hθH : ∀ c, θ c ∈ torusGroup .G2 L := fun c => Chevalley.rootDiagUnit_mem_torusGroup_G2 c
   let Φ : ModGL .G2 L →* ModGL .G2 L :=
     (MulAut.conj n).toMonoidHom.comp (Units.map (entrywiseHom F))
   let S : Subgroup (Fin Tag.G2.rank → Lˣ) := MonoidHom.eqLocus (Φ.comp θ) θ
@@ -116,10 +116,10 @@ theorem forall_rootChar_g2w0_iff {L : Type} [Field L] (c : Fin Tag.G2.rank → L
   constructor
   · intro h i
     have h1 := h (Pi.single i 1)
-    rw [g2w0_smul, rootChar_neg_eq_inv, rootChar_pi_single] at h1
+    rw [g2w0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, rootChar_pi_single] at h1
     rw [pow_succ', ← h1, mul_inv_cancel]
   · intro h v
-    rw [g2w0_smul, rootChar_neg_eq_inv]
+    rw [g2w0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg]
     have h2 : rootChar c v ^ (q + 1) = 1 :=
       rootChar_pow_of_pow_eq_one (funext fun i => by simpa using h i) v
     exact inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h2)
@@ -139,7 +139,7 @@ theorem exists_torus_negOne_G2
     rw [hS c, forall_rootChar_g2w0_iff]
   have hqK : ((q : ℕ) : K) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdK : ((q + 1 : ℕ) : K) = 1 := by
     push_cast
     rw [hqK, zero_add]

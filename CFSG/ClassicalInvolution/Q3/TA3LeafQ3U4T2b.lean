@@ -63,7 +63,7 @@ theorem conj_mem_range_U4 (hp2 : p ≠ 2) (ht0 : t ≠ 0)
       g * x * g⁻¹ ∈ ((QuotientGroup.mk' (scal p f K)).comp (bdHomU h hR)).range := by
   rintro _ ⟨y, rfl⟩
   obtain ⟨G, rfl⟩ := QuotientGroup.mk_surjective g
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hX2 : X * X = 1 := ext_val (by rw [Subgroup.coe_mul, Units.val_mul, hXX]; rfl)
   have hs : G * X * G⁻¹ * X⁻¹ ∈ scal p f K := by
     have e : (QuotientGroup.mk (G * X * G⁻¹ * X⁻¹) : StatedProj (StatedSU 4 (p ^ f) K)) = 1 := by

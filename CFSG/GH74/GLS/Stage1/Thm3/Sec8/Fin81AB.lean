@@ -43,7 +43,7 @@ theorem exists_model_sylow_M128 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
       refine Or.inl ⟨by simp [classicalTags], ⟨hp, hf, ?_⟩, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
       refine ⟨by norm_num, ?_, ?_⟩ <;> intro h <;> simp only [Prod.mk.injEq] at h <;> omega
     have hv := v2_card_model_psl hp h5' hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     obtain ⟨Φ, hΦ⟩ := exists_M128_embedding_lin (F := F) h2 (by rw [hF]; omega)
     obtain ⟨S', hS'⟩ := exists_sylow_M128_of_embedding Φ hΦ hv
     exact ⟨_, inferInstance, inferInstance, Or.inl ⟨h5', hL⟩, S', hS'⟩

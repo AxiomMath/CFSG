@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SideSym
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Set2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.ComponentClassification.GSThmB.A10Side
 namespace Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (K : Set X)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro _ ⟨k, hk, rfl⟩
-    exact (mem_normalizer_iff.mp hg k).mp hk
-  · intro k hk
-    refine ⟨g⁻¹ * k * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have h1 := (mem_normalizer_iff.mp (inv_mem hg) k).mp hk
-    rwa [inv_inv] at h1
 
 namespace Setting2
 
@@ -129,14 +119,14 @@ theorem exists_isSymSixType (hA : Nonempty (↥(generalizedFitting (s.h.subQuot 
     exact Subtype.ext hga'
   have hgJ0 : ∀ j ∈ s.h.secJ0 s.y, g * j * g⁻¹ ∈ s.h.secJ0 s.y := by
     have hmap := GSLit.map_fixedLayer (MulAut.conj g) s.h.J (s.h.secB0 s.y)
-    rw [map_conj_eq_of_mem_normalizer hgJ, map_conj_eq_of_mem_normalizer hg0] at hmap
+    rw [map_conj_eq_self hgJ, map_conj_eq_self hg0] at hmap
     intro j hj
     have hmem : g * j * g⁻¹ ∈
         (GSLit.fixedLayer s.h.J (s.h.secB0 s.y)).map (MulAut.conj g).toMonoidHom := ⟨j, hj, rfl⟩
     rw [hmap] at hmem
     exact hmem
   have hN : θg ∈ normalizer (s.sec.J : Set (s.h.subQuot s.y)) := by
-    apply mem_normalizer_of_conj_mem_fin
+    apply mem_normalizer_of_forall
     intro x hx
     rw [s.sec_J] at hx ⊢
     obtain ⟨k, hk, rfl⟩ := hx

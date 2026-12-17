@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,15 +15,6 @@ open CFSG.ABGLocalTools
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← map_conj_eq_self_iff] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_of_map_conj_le [Finite G] {H : Subgroup G} {g : G}
-    (hle : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set G) :=
-  map_conj_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_conj]))
 
 end Generic
 
@@ -141,7 +135,7 @@ theorem normalizer_V_le_normalizer_sup :
   refine sup_le (fun w hw => ?_) (fun y hy => ?_)
   · refine mem_normalizer_of_map_conj_le ?_
     rw [Subgroup.map_sup]
-    refine sup_le ((le_of_eq (map_conj_eq_self_iff.mpr (hN.tr_le_normalizer_Up hw))).trans
+    refine sup_le ((le_of_eq (ClassicalInvolution.map_conj_eq_iff_mem_normalizer.mpr (hN.tr_le_normalizer_Up hw))).trans
       le_sup_left) ?_
     rintro _ ⟨m, hm, rfl⟩
     have h1 := hN.comm_mem_of_mem_NX hm hw
@@ -150,9 +144,9 @@ theorem normalizer_V_le_normalizer_sup :
     rw [e]
     have h2 : w * m * w⁻¹ * m⁻¹ = (m * w * m⁻¹ * w⁻¹)⁻¹ := by group
     rw [h2]
-    exact mul_mem (mem_sup_left (inv_mem h1)) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem h1)) (Subgroup.mem_sup_right hm)
   · obtain ⟨hyV, hyR⟩ := mem_inf.mp hy
-    exact mem_normalizer_sup_of_mem (hN.le_normalizer_Y hy)
+    exact mem_normalizer_sup' (hN.le_normalizer_Y hy)
       (gms_LR_normalizes hN.stage.1 hyV hyR).2.2.1
 
 theorem isSylowOf_sup_NX : IsSylowOf 2 Up (Up ⊔ (X ⊓ normalizer (U : Set D))) := by
@@ -193,7 +187,7 @@ theorem mem_centralizer_of_comm_mem {y : D} (hy : y ∈ normalizer (R : Set D))
   rw [hS.inv_t] at hxu
   have hxW := hN.le_tr hx
   have hcU : y * x * y⁻¹ * x⁻¹ ∈ U := hC x hx
-  have hcW := hN.V_le_tr (mem_sup_left hcU)
+  have hcW := hN.V_le_tr (Subgroup.mem_sup_left hcU)
   have e1 : y * x * y⁻¹ = (y * x * y⁻¹ * x⁻¹) * x := by group
   have h1 := hN.stage.comm_conj_of_mem_normalizer hN.three_le htR ht1 hy x
   rw [hS.inv_t] at h1
@@ -251,8 +245,8 @@ theorem exists_singer_layer : ∃ d ∈ X ⊓ normalizer (U : Set D), orderOf d 
     exact inv_mul_eq_one
   refine ⟨d, hdN, hdord, hNX, fun k hk => ?_, fun a ha haU b hb hbU => ?_,
     fun k a ha haU hk => ?_⟩
-  · exact eq_one_of_odd_orderOf_of_sq_eq_one (hdodd.of_dvd_nat (orderOf_pow_dvd k))
-      (gms_sq_V hN.stage.1 _ (mem_sup_left hk))
+  · exact eq_one_of_odd_of_sq_eq_one (hdodd.of_dvd_nat (orderOf_pow_dvd k))
+      (gms_sq_V hN.stage.1 _ (Subgroup.mem_sup_left hk))
   · have ha1 : a * t * a⁻¹ * t ≠ 1 := fun h1 => haU ((hφker a ha).mp h1)
     have hb1 : b * t * b⁻¹ * t ≠ 1 := fun h1 => hbU ((hφker b hb).mp h1)
     obtain ⟨k, hk⟩ := hdtr _ (hφU a ha) _ (hφU b hb) ha1 hb1

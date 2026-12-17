@@ -69,6 +69,8 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -150,7 +152,7 @@ theorem CaseAFacts.UH_le_VH (facts : CaseAFacts G T M L D H K q) :
   have c := facts.cfg
   obtain ⟨-, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
   have hVp : a2Vp L T H ≤ a2V L T :=
-    commutator_le_left_of_le_normalizer'
+    comm_le_of_le_normalizer
       ((CFSG.Quasithin.oTwoUpper_le H).trans (c.nf.HLT.trans (sup_le hLV hTV)))
   exact conjClosure_mono hVp le_rfl
 
@@ -164,20 +166,6 @@ theorem E7Pair.Dγ_eq {Z U TC G2 R : Subgroup G} {g : G} (h : E7Pair Z U TC G2 R
     exact ⟨hxW, h.W_le hxW, hxN, hx⟩
   · rintro ⟨hxW, hxG, hxN, hx⟩
     exact ⟨hxW, hxN, hx⟩
-
-theorem mIdx_pos_of_lt' {X Y : Subgroup G} (hX : IsPGroup 2 X) (hlt : Y < X) : 0 < mIdx X Y := by
-  have h1 := HypF98.relIndex_eq_two_pow_mIdx (Y := Y) hX
-  rcases Nat.eq_zero_or_pos (mIdx X Y) with h0 | h0
-  · exfalso
-    rw [h0, pow_zero] at h1
-    exact absurd (Subgroup.relIndex_eq_one.mp h1) (not_le_of_gt hlt)
-  · exact h0
-
-omit [Finite G] in
-theorem lt_of_mIdx_pos {X Y : Subgroup G} (hYX : Y ≤ X) (hpos : 0 < mIdx X Y) : Y < X := by
-  refine lt_of_le_of_ne hYX fun heq => ?_
-  subst heq
-  simp [mIdx, padicValNat] at hpos
 
 theorem CaseAFacts.e7Pair (facts : CaseAFacts G T M L D H K q) (h36 : A36ForSQTK)
     (hLS1 : a2G1 L T ⊓ a2G2 K T = H) (hcard : Nat.card (a2Z T) = 2)
@@ -193,14 +181,14 @@ theorem CaseAFacts.e7Pair (facts : CaseAFacts G T M L D H K q) (h36 : A36ForSQTK
   have hVG2 : a2V L T ≤ a2G2 K T := facts.VTC.trans (pCoreOf_le 2 _)
   obtain ⟨-, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
   have hVp : a2Vp L T H ≤ a2V L T :=
-    commutator_le_left_of_le_normalizer'
+    comm_le_of_le_normalizer
       ((CFSG.Quasithin.oTwoUpper_le H).trans (c.nf.HLT.trans (sup_le hLV hTV)))
   have hUG2 : a2UH L T H K ≤ a2G2 K T := by
     refine conjClosure_le fun k hk v hv => ?_
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hk (hVG2 (hVp hv))) (Subgroup.inv_mem _ hk)
   obtain ⟨hWG, -⟩ := facts.exists_conj_le hLS1 hg
   have hUR : a2UH L T H K ≤ conjSub (g : G) (a2R H) := hUV.trans (facts.VH_le_conj_R hLS1 hg)
-  exact ⟨hcard, hne, F7.isElemAbelian_mono hVH hUV, hUG2,
+  exact ⟨hcard, hne, RankThree.PartTwo.Sec5.isElemAbelian_of_le hVH hUV, hUG2,
     (conjSub_mono (g : G) hUV).trans hWG, (pCoreOf_le 2 H).trans c.H_le_G2,
     c.G2_le_centralizer_Z h36, le_normalizer_conjClosure _ _, le_normalizer_pCoreOf 2 _,
     facts.e5a, facts.e5b, (le_conjSub_iff (g : G)).mp hUR⟩
@@ -316,10 +304,10 @@ theorem CaseAFacts.exists_symmetric (facts : CaseAFacts G T M L D H K q) (h36 : 
   have hy : ((x⁻¹ : ↥(a2G0 L K T)) : G) = (x : G)⁻¹ := rfl
   have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
   refine ⟨k, x⁻¹, hk, ?_, ?_, ?_, ?_⟩
-  · rw [hy, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hP.G2_normU hk₂)]
-  · rw [hy, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hP.G2_normU hk₁)]
-  · rw [hy, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hZN hk₂)]
-  · rw [hy, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hZN hk₁)]
+  · rw [hy, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hP.G2_normU hk₂)]
+  · rw [hy, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hP.G2_normU hk₁)]
+  · rw [hy, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hZN hk₂)]
+  · rw [hy, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hZN hk₁)]
 
 theorem CaseAFacts.exists_reversed (facts : CaseAFacts G T M L D H K q) (h36 : A36ForSQTK)
     (hLS1 : a2G1 L T ⊓ a2G2 K T = H) (hcard : Nat.card (a2Z T) = 2)
@@ -371,7 +359,7 @@ theorem CaseAFacts.exists_reversed (facts : CaseAFacts G T M L D H K q) (h36 : A
     have hWab : IsElemAbelian 2 (conjSub (g : G) (a2UH L T H K)) := F7.isElemAbelian_conjSub hPg.U_ab
     have hpos : 0 < mIdx (conjSub (g : G) (a2UH L T H K))
         (centralizerMod (a2Z T) (conjSub (g : G) (a2UH L T H K)) (a2UH L T H K)) :=
-      mIdx_pos_of_lt' (F7.isPGroup_of_isElemAbelian hWab) hlt
+      mIdx_pos_of_lt_of_isPGroup (G92.isPGroup_two_of_elem hWab) hlt
     refine ⟨k, hk, ?_, ?_⟩
     · refine lt_of_mIdx_pos (centralizerMod_le_left _ _ _) ?_
       rw [m1]

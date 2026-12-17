@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionQD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -242,7 +245,7 @@ theorem frontier_TIQ9_signalizer_le
     QDTI.frontier_package hGnonab n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel
   have hodd : Odd (Nat.card F) := by rw [hcard]; exact hpodd.pow
   have hq7 : 7 ≤ Nat.card F := by rw [hcard]; exact qdti_seven_le hpodd hq
-  have := qdti_charP hp hcard
+  have := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
   intro J hJ r hr hr2 X hX
   have h9 : Nat.card F = 9 := hcard.trans hJ.q_eq
   have hJN : J ≤ (frontierSetting S fS t p f).N := hJ.le.trans hφ.L₀_le

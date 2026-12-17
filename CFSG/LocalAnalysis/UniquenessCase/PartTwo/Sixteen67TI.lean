@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen65
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,39 +31,6 @@ theorem s1667_centralizer_le_of_four_le_card (D : Data G) (hSg : UC6S846.SigmaSt
   exact (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hF'F)).trans
     (s1665_centralizer_le_of_card_four D hSg h61 h1217 hS hs h0 (hF'F.trans hFV) hF'card)
 
-omit [Finite G] in
-private theorem mem_centralizer_sup {W₁ W₂ V : Subgroup G} (hsup : W₁ ⊔ W₂ = V) {a : G}
-    (h₁ : a ∈ Subgroup.centralizer (W₁ : Set G))
-    (h₂ : a ∈ Subgroup.centralizer (W₂ : Set G)) :
-    a ∈ Subgroup.centralizer (V : Set G) := by
-  have h1 : W₁ ≤ Subgroup.centralizer ({a} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp h₁ y hy
-  have h2 : W₂ ≤ Subgroup.centralizer ({a} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp h₂ y hy
-  have hV : V ≤ Subgroup.centralizer ({a} : Set G) := hsup ▸ sup_le h1 h2
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' := hV hv
-  rwa [Subgroup.mem_centralizer_singleton_iff] at hv'
-
-private theorem isKleinFour_of_card_four_of_sq {W : Subgroup G} (hcard : Nat.card W = 4)
-    (hsq : ∀ x ∈ W, x ^ 2 = 1) : IsKleinFour ↥W where
-  card_four := hcard
-  exponent_two := by
-    have : Fintype ↥W := Fintype.ofFinite ↥W
-    have : Nontrivial ↥W := by
-      rw [← Fintype.one_lt_card_iff_nontrivial, ← Nat.card_eq_fintype_card, hcard]
-      norm_num
-    rw [Monoid.exponent_eq_prime_iff (by norm_num : Nat.Prime 2)]
-    intro x hx
-    refine orderOf_eq_prime ?_ hx
-    apply Subtype.ext
-    simpa using hsq (x : G) x.2
-
 private theorem relIndex_centralizer_le_three_of_kleinFour {W R : Subgroup G}
     (hW : IsKleinFour ↥W) (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hR : IsPGroup 3 ↥R) :
     (Subgroup.centralizer (W : Set G)).relIndex R ≤ 3 := by
@@ -81,7 +50,7 @@ private theorem relIndex_centralizer_le_three_of_kleinFour {W R : Subgroup G}
       hR.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
     have hd6 : Nat.card ψ.range ∣ 6 := by
       have := Subgroup.card_subgroup_dvd_card ψ.range
-      rwa [CFSG.kleinFour_automorphism_card ↥W] at this
+      rwa [kleinFourAut_card ↥W] at this
     obtain ⟨n, hn⟩ := hr3.exists_card_eq
     rw [hn] at hd6 ⊢
     have hn1 : n ≤ 1 := by
@@ -114,7 +83,7 @@ theorem s1667_exists_orderOf_three (D : Data G) (hSg : UC6S846.SigmaStd D) (h121
     exact h
   have hW₂card : Nat.card W₂ = 4 := by
     change Nat.card (conjSubgroup (wSub V₀ V hV L) x) = 4
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     exact hW₁card
   have hne : W₁ ≠ W₂ := by
     intro heq
@@ -127,7 +96,7 @@ theorem s1667_exists_orderOf_three (D : Data G) (hSg : UC6S846.SigmaStd D) (h121
     rw [hs.1.2.2.2]
     exact Set.mem_singleton 3
   obtain ⟨E, hEM, hEea, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3)
-    (by norm_num) (by rw [UC6.groupPRank_eq_pRank]; exact hSg.three_le 3 h3sig)
+    (by norm_num) (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact hSg.three_le 3 h3sig)
   have hodd : Odd (Nat.card E) := by rw [hEcard]; norm_num
   have hfix : ∀ a ∈ E, conjSubgroup W₁ a = W₁ ∧ conjSubgroup W₂ a = W₂ :=
     s1667_forall_conj_eq_of_odd (W₁ := W₁) (W₂ := W₂) (E := E) hne hodd
@@ -212,7 +181,7 @@ theorem s1667_card_inf_conj_le (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : 
     rw [E3.conjSubgroup_inf, E3.conjSubgroup_conj_inv]
   have hF'V : conjSubgroup F y⁻¹ ≤ V := (le_of_eq hF'eq).trans inf_le_right
   have hF'card : 4 ≤ Nat.card (conjSubgroup F y⁻¹) := by
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     exact hF4
   have hCF'M : Subgroup.centralizer (conjSubgroup F y⁻¹ : Set G) ≤ D.M :=
     s1667_centralizer_le_of_four_le_card D hSg h61 h1217 hS hs h0 hF'V hF'card

@@ -79,7 +79,7 @@ theorem eleven_eleven_of_eq {M V Q U L X : Subgroup G} (hV : IsElemAbelian 2 V)
       have h2 : commSub ⊤ (autI hV X) = ⊤ := by
         rw [hX, (hVi i₀).1, hV1]
       have h3 : fixV (autI hV X) = ⊥ := by
-        have := Asc81c.fixV_inf_commSub_eq_bot' (IntMod.sq_eq_one) hdec.odd_X
+        have := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot (IntMod.sq_eq_one) hdec.odd_X
         rwa [h2, inf_top_eq] at this
       have hU1 : U = ⊥ := by rw [← hdec.fixV_map, h3, Subgroup.map_bot]
       exact (deltaEleven_subset_gammaEleven M V hd.mem_delta).2.1 hU1
@@ -134,7 +134,7 @@ theorem eleven_eleven_of_frob {M V Q U L X : Subgroup G} (hV : IsElemAbelian 2 V
       exact this
     have hYM : Y i₀ ≤ autI hV M := hdec.Y_le i₀
     have hM21 : Nat.card (autI hV M) = 21 := by
-      have h168 := E6.card_mulAut_eight' (W := IntMod V hV) (fun a b => mul_comm a b)
+      have h168 := Quasithin.card_mulAut_of_card_eight (W := IntMod V hV) (fun a b => mul_comm a b)
         IntMod.sq_eq_one hcardW
       have hdvd : Nat.card (autI hV M) ∣ 21 * 8 := by
         rw [show 21 * 8 = 168 by norm_num, ← h168]

@@ -78,7 +78,7 @@ theorem le_of_forall_inf_centralizer_rank {W : Subgroup G} :
     have hb2 : orderOf b = 2 :=
       orderOf_eq_prime (CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b hbA) hb1
     obtain ⟨A₀, hA₀A, hA₀b, hA₀card⟩ := IVK.Proofs2.exists_complement_zpowers hA hbA hb2
-    have hA₀el : CFSG.IsElementaryAbelian 2 ↥A₀ := Th2.elemAbelian_of_le hA hA₀A
+    have hA₀el : CFSG.IsElementaryAbelian 2 ↥A₀ := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hA hA₀A
     have hA₀rk : r + 1 ≤ pRank 2 ↥A₀ := by
       have h1 := C3.Layer1.Back.card_eq_two_pow_pRank hA₀el
       have h2 := C3.Layer1.Back.card_eq_two_pow_pRank hA
@@ -123,7 +123,7 @@ theorem le_of_forall_inf_centralizer_rank {W : Subgroup G} :
           _ = b * v := by rw [hb']
     · intro F hFA₀ hFrk
       have hFA : F ≤ A := hFA₀.trans hA₀A
-      have hFel : CFSG.IsElementaryAbelian 2 ↥F := Th2.elemAbelian_of_le hA hFA
+      have hFel : CFSG.IsElementaryAbelian 2 ↥F := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hA hFA
       have hzel : CFSG.IsElementaryAbelian 2 ↥(zpowers b) :=
         isElementaryAbelian_zpowers_of_orderOf_two hb2
       have hcd : CommDisj F (zpowers b) := by
@@ -150,7 +150,7 @@ theorem pPrimeCoreOf_le_of_normalizers {K X M A : Subgroup G}
     (hN : ∀ F : Subgroup G, F ≤ A → r ≤ pRank 2 ↥F → (normalizer (F : Set G)) ≤ M) :
     pPrimeCoreOf 2 K ≤ M := by
   have hodd : ¬ 2 ∣ Nat.card (pPrimeCoreOf 2 K) := by
-    have := TwoThin.card_pPrimeCoreOf_odd K
+    have := Stage2.Signalizer.L52Two.odd_card_O K
     rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact this
   refine le_of_forall_inf_centralizer_rank r hA hArk hodd (fun a ha => ?_) (fun F hFA hFr => ?_)
   · exact U1a.mem_normalizer_pPrimeCoreOf hKX (hAX ha)
@@ -173,7 +173,7 @@ theorem K_le_of_cover {K X M : Subgroup G}
     (hFM : ∀ F ∈ 𝔉, K ⊓ centralizer (F : Set G) ≤ M) (hO : pPrimeCoreOf 2 K ≤ M)
     (hgen : ⨆ F ∈ 𝔉, fixBar hKX F = ⊤) : K ≤ M := by
   have hodd : ¬ 2 ∣ Nat.card (pPrimeCoreOf 2 K) := by
-    have := TwoThin.card_pPrimeCoreOf_odd K
+    have := Stage2.Signalizer.L52Two.odd_card_O K
     rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact this
   set Hbar : Subgroup (kBar K) :=
     ((K ⊓ M).subgroupOf K).map (QuotientGroup.mk' (pPrimeCore 2 ↥K)) with hHbar
@@ -186,11 +186,11 @@ theorem K_le_of_cover {K X M : Subgroup G}
       have h1 := (mem_fixBar_iff hKX).1 hz ⟨f, hFX hf⟩ hf
       rw [Back.actHom_mk] at h1
       have h2 := QuotientGroup.eq.1 h1.symm
-      exact Back.Setup91.mem_pPrimeCoreOf_iff.2
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2
         ⟨K.mul_mem (K.inv_mem k.2) (hKX f (hFX hf) k k.2), h2⟩
     obtain ⟨o, ho, hfixo⟩ := exists_fixed_mem_coset hodd hF2
       (fun f hf o ho => U1a.pPrimeCoreOf_norm hKX (hFX hf) ho) hk
-    have hkoK : (k : G) * o ∈ K := K.mul_mem k.2 (TwoThin.pPrimeCoreOf_le K ho)
+    have hkoK : (k : G) * o ∈ K := K.mul_mem k.2 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho)
     have hkoM : (k : G) * o ∈ M := by
       refine hFM F hFmem ⟨hkoK, ?_⟩
       show (k : G) * o ∈ centralizer (F : Set G)
@@ -202,7 +202,7 @@ theorem K_le_of_cover {K X M : Subgroup G}
     refine ⟨⟨(k : G) * o, hkoK⟩, ⟨hkoK, hkoM⟩, ?_⟩
     show QuotientGroup.mk (⟨(k : G) * o, hkoK⟩ : ↥K) = QuotientGroup.mk k
     rw [QuotientGroup.eq]
-    obtain ⟨hoK, hoO⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+    obtain ⟨hoK, hoO⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
     have : (⟨(k : G) * o, hkoK⟩ : ↥K)⁻¹ * k = ⟨o, hoK⟩⁻¹ := by
       apply Subtype.ext; simp
     rw [this]
@@ -216,7 +216,7 @@ theorem K_le_of_cover {K X M : Subgroup G}
   have hmk' : QuotientGroup.mk h = (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) := hmk
   have hdiff : h⁻¹ * (⟨k, hk⟩ : ↥K) ∈ pPrimeCore 2 ↥K := QuotientGroup.eq.1 hmk'
   have hdiffG : (h : G)⁻¹ * k ∈ pPrimeCoreOf 2 K :=
-    Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem h.2) hk, hdiff⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem h.2) hk, hdiff⟩
   have hhM : (h : G) ∈ M := (Subgroup.mem_subgroupOf.1 hh).2
   have : k = (h : G) * ((h : G)⁻¹ * k) := by group
   rw [this]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.RankThree.PartOne.K133H.TorusImage
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_torusImage_torusTorsion_dvd {K : Type} [Field K] [Finite K] {p : �
   have : Finite (ModGL .G2 K) := finite_modGL
   obtain ⟨-, -, hC, hex, huniq, hmem, -, -⟩ :=
     G2_toral_prime_plane_centralizer_and_scalar_normalizers (k := K) hp hp3 hpq
-  refine card_torusImage_dvd_of_card (H := torusGroup .G2 K) torusGroup_le_adjointGroup' ?_ ?_
+  refine card_torusImage_dvd_of_card (H := torusGroup .G2 K) LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ?_ ?_
   · intro h hh
     rw [← hC] at hh
     exact hh.2
@@ -50,7 +52,7 @@ theorem exists_conj_eq_torusTorsion {K : Type} [Field K] [Finite K] {p : ℕ} (h
   have : Finite (ModGL .G2 K) := finite_modGL
   have hQ : 2 ≤ Nat.card K := Finite.one_lt_card
   have hdQ : p ∣ Nat.card K ^ 2 - 1 := by
-    rw [sq_sub_one_eq _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact hpq.mul_right _
   have hnQ1 : ¬ p ∣ Nat.card K + 1 := by
     intro h
@@ -60,13 +62,13 @@ theorem exists_conj_eq_torusTorsion {K : Type} [Field K] [Finite K] {p : ℕ} (h
     have := Nat.le_of_dvd (by norm_num) h1
     omega
   have hvp : (Nat.card K ^ 2 - 1).factorization p = (Nat.card K - 1).factorization p := by
-    rw [sq_sub_one_eq _ (by omega), Nat.factorization_mul (by omega) (by omega),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
+    rw [sq_sub_one _ (by omega), Nat.factorization_mul (by omega) (by omega),
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
   have hvC : (Nat.card ↥(adjointGroup .G2 K)).factorization p =
       (Nat.card ↥(torusGroup .G2 K)).factorization p := by
     rw [card_adjointGroup_G2, card_torusGroup_G2, factorization_ordG2 hp hp5 hQ hpK hdQ, hvp,
-      Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-  have hTC : torusGroup .G2 K ≤ adjointGroup .G2 K := torusGroup_le_adjointGroup'
+      Nat.factorization_pow, smul_apply, smul_eq_mul]
+  have hTC : torusGroup .G2 K ≤ adjointGroup .G2 K := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   obtain ⟨S₁⟩ : Nonempty (Sylow p ↥(torusGroup .G2 K)) := inferInstance
   let P₀ : Subgroup ↥(adjointGroup .G2 K) :=
     (S₁ : Subgroup ↥(torusGroup .G2 K)).map (Subgroup.inclusion hTC)

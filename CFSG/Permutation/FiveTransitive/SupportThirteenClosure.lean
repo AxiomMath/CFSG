@@ -15,7 +15,7 @@ private theorem alternatingGroup_le_of_nontrivial_support_le_thirteen
     {X : Type} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (hn : 28 ≤ Fintype.card X)
     (h5 : MulAction.IsMultiplyPretransitive P X 5)
-    {g : Perm X} (hg : g ∈ P) (hne : g ≠ 1) (hsmall : g.support.card ≤ 13) :
+    {g : Perm X} (hg : g ∈ P) (hne : g ≠ 1) (hsmall : g.supportFinset.card ≤ 13) :
     alternatingGroup X ≤ P := by
   classical
   let Z : Subgroup (Perm X) := Subgroup.zpowers g
@@ -36,17 +36,17 @@ private theorem alternatingGroup_le_of_nontrivial_support_le_thirteen
     intro hw
     rw [hw, orderOf_one] at hworder
     exact hp.ne_one hworder.symm
-  have hwsmall : w.support.card ≤ 13 := by
+  have hwsmall : w.supportFinset.card ≤ 13 := by
     calc
-      w.support.card ≤ g.support.card := by
-        change (v : Perm X).support.card ≤ g.support.card
+      w.supportFinset.card ≤ g.supportFinset.card := by
+        change (v : Perm X).supportFinset.card ≤ g.supportFinset.card
         rw [← hz]
-        exact Finset.card_le_card (Perm.support_zpow_le g z)
+        exact Finset.card_le_card (Perm.supportFinset_zpow_subset g z)
       _ ≤ 13 := hsmall
-  by_cases hwtwelve : w.support.card ≤ 12
+  by_cases hwtwelve : w.supportFinset.card ≤ 12
   · exact HighDegreeHalfSupport.alternatingGroup_le_of_nontrivial_support_le_twelve
       P hn h5 hwP hwne hwtwelve
-  have hwthirteen : w.support.card = 13 := by omega
+  have hwthirteen : w.supportFinset.card = 13 := by omega
   have hpdiv13 : p ∣ 13 := by
     simpa only [hwthirteen] using PrimeSupportConstraints.prime_dvd_support_card hp hworder
   have hp13 : p = 13 := by
@@ -70,7 +70,7 @@ theorem fourteen_le_support
     (P : Subgroup (Perm X)) (hn : 28 ≤ Fintype.card X)
     (h5 : MulAction.IsMultiplyPretransitive P X 5)
     (hnotAlt : ¬ alternatingGroup X ≤ P)
-    {g : Perm X} (hg : g ∈ P) (hne : g ≠ 1) : 14 ≤ g.support.card := by
+    {g : Perm X} (hg : g ∈ P) (hne : g ≠ 1) : 14 ≤ g.supportFinset.card := by
   by_contra hlt
   exact hnotAlt (alternatingGroup_le_of_nontrivial_support_le_thirteen P hn h5 hg hne (by omega))
 

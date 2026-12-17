@@ -82,7 +82,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -94,11 +93,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
@@ -109,6 +104,11 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -130,17 +130,6 @@ theorem sec11_glaPPrimeCoreOf_conj_mem {p : ℕ} [Fact p.Prime] {H : Subgroup G}
   have hN : (GLAPPrimeCore p ↥H).Normal := inferInstance
   refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : H) * y * (⟨g, hg⟩ : H)⁻¹, hN.conj_mem y hy _, ?_⟩
   simp
-
-omit [Finite G] in
-theorem sec11_glaPPrimeCoreOf_le {p : ℕ} (H : Subgroup G) : GLAPPrimeCoreOf p H ≤ H := by
-  unfold GLAPPrimeCoreOf
-  exact Subgroup.map_subtype_le _
-
-theorem sec11_glaPPrimeCoreOf_coprime {p : ℕ} [Fact p.Prime] (H : Subgroup G) :
-    Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p H)) := by
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.card_map_of_injective H.subtype_injective]
-  exact CFSG.pPrimeCore_coprime_card
 
 omit [Finite G] in
 theorem sec11_le_normalizer_glaPPrimeCoreOf {p : ℕ} [Fact p.Prime] (H : Subgroup G) :
@@ -177,7 +166,7 @@ theorem sec11_glaPPrimeCoreOf_inf_centralizer_le {p : ℕ} [Fact p.Prime] {a e :
     GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G)) ⊓ Subgroup.centralizer ({e} : Set G) ≤
       GLAPPrimeCoreOf p (Subgroup.centralizer ({e, a} : Set G)) := by
   have hXa : GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G)) ≤ Subgroup.centralizer ({a} : Set G) :=
-    sec11_glaPPrimeCoreOf_le _
+    HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le _
   have hcomm_a : ∀ x ∈ GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G)), a * x = x * a :=
     fun x hx => Subgroup.mem_centralizer_iff.1 (hXa hx) a (Set.mem_singleton a)
   apply sec11_le_glaPPrimeCoreOf
@@ -203,7 +192,7 @@ theorem sec11_glaPPrimeCoreOf_inf_centralizer_le {p : ℕ} [Fact p.Prime] {a e :
     rw [Set.mem_singleton_iff.1 hk]
     exact (((hce.mul_right hcn).mul_right hce.inv_right)).eq
   · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
-      (sec11_glaPPrimeCoreOf_coprime _)
+      (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf _)
 
 end PPrimeCoreFacts
 
@@ -226,11 +215,11 @@ theorem prop111_of_prop112 (h112 : Prop112Statement) : Prop111Statement := by
     intro y hy
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
-    exact elemAbelian_comm hAel ha (hDA0 hd).2
+    exact StandardType.a8nr_comm_of_mem hAel ha (hDA0 hd).2
   have hDnorm : D ≤ Subgroup.normalizer (GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G)) : Set G) :=
     hDC.trans (sec11_le_normalizer_glaPPrimeCoreOf _)
   have hXcop : ¬ p ∣ Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G))) :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 (sec11_glaPPrimeCoreOf_coprime _)
+    (Nat.Prime.coprime_iff_not_dvd hp).1 (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf _)
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane p hp D
     (GLAPPrimeCoreOf p (Subgroup.centralizer ({a} : Set G)))
     (fun d => Subtype.ext (by simpa using hDel.2 (d : G) d.2)) hDcard hXcop hDnorm
@@ -244,13 +233,6 @@ theorem prop111_of_prop112 (h112 : Prop112Statement) : Prop111Statement := by
 section Lemma113
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sec11_le_pRank_of_pow_le_card {p : ℕ} [Fact p.Prime] {E : Subgroup G} (hE : IsElemAbelian p E)
-    {k : ℕ} (hk : p ^ k ≤ Nat.card E) : k ≤ CFSG.Open.pRank p E := by
-  obtain ⟨r, hr⟩ := exists_card_eq_pow (isPGroup_of_isElemAbelian' hE)
-  rw [hr] at hk
-  have hkr : k ≤ r := (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).1 hk
-  exact hkr.trans (CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt le_rfl hE hr)
 
 theorem sec11_nine_le_card_inf_centralizer {E : Subgroup G} (hE : IsElemAbelian 3 E)
     (hEc : Nat.card E = 3 ^ 4) {x : G} (hxN : x ∈ Subgroup.normalizer (E : Set G)) (hx3 : x ^ 3 = 1) :
@@ -320,15 +302,15 @@ theorem lemma113_i_of_104v (h104v : Lemma104_vStatement) : Lemma113_iStatement :
   have hBcard : Nat.card B = 3 ^ m := by rw [hBcard0, h.standing.rank_eq]
   have hm4 : 4 ≤ m := h.standing.four_le
   have hB4 : 4 ≤ CFSG.Open.pRank 3 B :=
-    le_trans hm4 (sec11_le_pRank_of_pow_le_card hBel (k := m) hBcard.symm.le)
+    le_trans hm4 (rank_ge_of_card hBel (k := m) hBcard.symm.le)
   have hBM : B ≤ M := by
     have hB3 : B ≤ GLBCore 3 3 B := by
       unfold GLBCore
       exact Subgroup.le_normalizer.trans (le_sSup ⟨B, le_rfl, by omega, rfl⟩)
     exact hB3.trans h.pre.2.2
   obtain ⟨x, -, S, hSp, hSM, hAS, hBxS⟩ :=
-    exists_conj_le_pGroup' (p := 3) (K := M) hAM (isPGroup_of_isElemAbelian' hAel) hBM
-      (isPGroup_of_isElemAbelian' hBel)
+    exists_conj_le_pGroup' (p := 3) (K := M) hAM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel) hBM
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel)
   have hBx4 : 4 ≤ CFSG.Open.pRank 3 (GLBConj x B) := by
     rw [pRank_gLBConj' hp1 x B]
     exact hB4
@@ -358,19 +340,19 @@ theorem lemma113_i_of_104v (h104v : Lemma104_vStatement) : Lemma113_iStatement :
         rw [Set.mem_singleton_iff.1 hk]
         exact hca.symm⟩
   have hCE1 : C ≤ E1 := fun c hc => ((hmemC c).1 hc).1
-  have hCel : IsElemAbelian 3 C := isElemAbelian_mono hE1el hCE1
+  have hCel : IsElemAbelian 3 C := RankFourTheoremC.crossRank_isElemAbelian_of_le hE1el hCE1
   have h9C : 9 ≤ Nat.card C := by
     rw [hC]
     exact sec11_nine_le_card_inf_centralizer hE1el hE1card (hRN haR) ha3
   have hanC : a ∉ C := fun h' => haE1 ((hmemC a).1 h').1
   have hCcomm : ∀ c ∈ C, c * a = a * c := fun c hc => ((hmemC c).1 hc).2
-  have hzel : IsElemAbelian 3 (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha3
+  have hzel : IsElemAbelian 3 (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3
   have hle : Subgroup.zpowers a ≤ Subgroup.centralizer (C : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro c hc
     exact hCcomm c hc
   have hYel : IsElemAbelian 3 (Subgroup.zpowers a ⊔ C) :=
-    isElemAbelian_sup_of_commute hzel hCel hle
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hzel hCel hle
   have hYcard : Nat.card ↥(Subgroup.zpowers a ⊔ C) = Nat.card C * 3 := by
     rw [sup_comm]
     exact CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three C ha3 hanC hCcomm
@@ -383,13 +365,13 @@ theorem lemma113_i_of_104v (h104v : Lemma104_vStatement) : Lemma113_iStatement :
     have hcardA1 : 3 ^ 3 ≤ Nat.card A1 := by
       norm_num
       omega
-    exact sec11_le_pRank_of_pow_le_card hA1.2.1 hcardA1
+    exact rank_ge_of_card hA1.2.1 hcardA1
   have hA1star : IsSCstar 3 M A1 := ⟨hA1, h3A1⟩
   have haA1 : a ∈ A1 := hYA1 (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
   have hA1D' : inDp 3 M A1 := ⟨hA1star, fun hU => hna ⟨A1, ⟨hA1star, hU⟩, haA1⟩⟩
   have hCsub : C ≤ E1s ⊓ A1 := fun c hc =>
     Subgroup.mem_inf.2 ⟨hE1E1s (hCE1 hc), hYA1 (Subgroup.mem_sup_right hc)⟩
-  have hC2 : 2 ≤ CFSG.Open.pRank 3 C := sec11_le_pRank_of_pow_le_card hCel (k := 2) (by
+  have hC2 : 2 ≤ CFSG.Open.pRank 3 C := rank_ge_of_card hCel (k := 2) (by
     norm_num
     exact h9C)
   have hC2' : 2 ≤ CFSG.Open.pRank 3 (E1s ⊓ A1) := hC2.trans (CFSG.SectionRank.pRank_mono hp1 hCsub)
@@ -402,7 +384,7 @@ theorem lemma113_i_of_104v (h104v : Lemma104_vStatement) : Lemma113_iStatement :
       omega
     obtain ⟨K, hKEA, hKel, hKcard⟩ := CFSG.SectionRank.exists_pRank hp1 (E ⊓ A)
     rw [hk3] at hKcard
-    obtain ⟨r, hr⟩ := exists_card_eq_pow (isPGroup_of_isElemAbelian' hEel)
+    obtain ⟨r, hr⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
     have hrE : r ≤ 3 := by
       have := CFSG.SectionRank.le_pRank hp1 (le_refl E) hEel hr
       omega

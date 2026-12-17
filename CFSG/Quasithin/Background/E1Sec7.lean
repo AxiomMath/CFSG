@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.E1Amb
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.E1Inherit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,12 +20,6 @@ open CFSG.Open CFSG.Quasithin.A1b CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem comm_mul_left (x y a : G) : ⁅x * y, a⁆ = x * ⁅y, a⁆ * x⁻¹ * ⁅x, a⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_mul_right (x y a : G) : ⁅x, y * a⁆ = ⁅x, y⁆ * (y * ⁅x, a⁆ * y⁻¹) := by
-  simp only [commutatorElement_def]; group
 
 section IBar
 
@@ -60,7 +60,7 @@ theorem comm_le_of_le_sup {S A R : Subgroup G} (hAS : A ≤ S)
   have h2 : u * ⁅o, a⁆ * u⁻¹ ∈ pCoreOf 2 S :=
     (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 S huS) ⁅o, a⁆).mp hoa
-  rw [comm_mul_left]
+  rw [commutatorElement_mul_left_eq_conj_mul]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h2)
     (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hu ha))
 
@@ -98,50 +98,12 @@ end IBar
 
 section Normalizers
 
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, e₁, e₂]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro w
-  simp only [Subgroup.mem_inf]
-  rw [hH w, hK w]
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator, e₁, e₂]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using h x hx
-  exact Subgroup.eq_of_le_of_card_ge hle (by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
-theorem commutator_le_of_le_normalizer {R X : Subgroup G} (h : X ≤ Subgroup.normalizer (R : Set G)) :
-    ⁅R, X⁆ ≤ R := by
-  refine Subgroup.commutator_le.mpr fun r hr x hx => ?_
-  have h1 : ⁅r, x⁆ = r * (x * r⁻¹ * x⁻¹) := by simp only [commutatorElement_def]; group
-  rw [h1]
-  exact R.mul_mem hr ((Subgroup.mem_normalizer_iff.mp (h hx) r⁻¹).mp (R.inv_mem hr))
-
 theorem commutator_sup_le {R A P : Subgroup G} (hR : R ≤ Subgroup.normalizer (P : Set G))
     (hA : A ≤ Subgroup.normalizer (P : Set G)) : ⁅R, A ⊔ P⁆ ≤ ⁅R, A⁆ ⊔ P := by
   refine Subgroup.commutator_le.mpr fun r hr x hx => ?_
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A P hA] at hx
   obtain ⟨a, ha, q, hq, rfl⟩ := hx
-  rw [comm_mul_right]
+  rw [commutatorElement_mul_right']
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hr ha))
     (Subgroup.mem_sup_right ?_)
   have h1 : ⁅r, q⁆ ∈ P := by
@@ -155,9 +117,6 @@ end Normalizers
 section Images
 
 variable {G' : Type*} [Group G']
-
-theorem isElemAbelian_map' {p : ℕ} (f : G →* G') {A : Subgroup G} (h : IsElemAbelian p A) :
-    IsElemAbelian p (A.map f) := CFSG.Open.IsElemAbelian.map h _
 
 theorem isSylowIn_two_map_top [Finite G] [Finite G'] {f : G →* G'} (hf : Function.Surjective f)
     {T : Subgroup G} (hT : IsSylowIn 2 T ⊤) : IsSylowIn 2 (T.map f) ⊤ := by
@@ -190,7 +149,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
   set Ab : Subgroup (G ⧸ Y) := A.map π with hAb
   have hTb' : IsSylowIn 2 Tb ⊤ := isSylowIn_two_map_top hπs hT
   have hAbT : Ab ≤ Tb := Subgroup.map_mono hA
-  have hAbab : IsElemAbelian 2 Ab := isElemAbelian_map' π hAab
+  have hAbab : IsElemAbelian 2 Ab := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab
   have hAbI : Ab ≤ I := by
     have h1 : Ab ⊔ pCoreOf 2 ⊤ ≤ tauOf ⊤ Tb Ab := le_tauOf hTb' hAbT hAbab
     exact (le_sup_left.trans (h1.trans hIτ)).trans inf_le_right
@@ -307,7 +266,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
       have h1 : U ⊓ pCoreOf 2 I ≤ pCoreOf 2 U := by
         refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
         · intro u hu
-          exact mem_normalizer_inf (Subgroup.le_normalizer hu)
+          exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hu)
             (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I (hUI hu))
         · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).to_le inf_le_right
       exact h1 ⟨U.pow_mem q.2 _, hk⟩
@@ -337,7 +296,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).to_le inf_le_left)
     intro g hg
-    exact mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I (hG1I hg))
+    exact mem_normalizer_inf_of_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I (hG1I hg))
       (Subgroup.le_normalizer hg)
   have hRne : R ≠ pCoreOf 2 J := by
     intro h
@@ -372,7 +331,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I (hUI hu)) ⁅s, π a⁆).mp h1
     have h3 : ⁅u, π a⁆ ∈ pCoreOf 2 I := commutator_mem_pCoreOf huo (hAbI hAba)
     have h4 : ⁅π t, π a⁆ ∈ pCoreOf 2 I := by
-      rw [← hus, comm_mul_left]
+      rw [← hus, commutatorElement_mul_left_eq_conj_mul]
       exact Subgroup.mul_mem _ h2 h3
     have h5 : ⁅π t, π a⁆ ∈ G1 := by
       have e : ⁅π t, π a⁆ = π t * π a * (π t)⁻¹ * (π a)⁻¹ := by simp only [commutatorElement_def]
@@ -389,7 +348,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
   set R0 : Subgroup G := ⁅R, A ⊔ P⁆ ⊔ P with hR0
   have hT1AP : ∀ t ∈ T1, t ∈ Subgroup.normalizer ((A ⊔ P : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A P hA1] at hx
     obtain ⟨a, ha, q, hq, rfl⟩ := hx
@@ -400,10 +359,10 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
       (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (hT1P ht) q).mp hq))
   have hT1R0 : T1 ≤ Subgroup.normalizer (R0 : Set G) := fun t ht =>
-    mem_normalizer_sup (mem_normalizer_commutator (hJR (hT1J ht)) (hT1AP t ht)) (hT1P ht)
+    mem_normalizer_sup' (mem_normalizer_commutator' (hJR (hT1J ht)) (hT1AP t ht)) (hT1P ht)
   have hR0R : R0 ≤ R := by
     refine sup_le ?_ hPR
-    exact commutator_le_of_le_normalizer (sup_le (hAJ.trans hJR) (hPJ.trans hJR))
+    exact comm_le_of_le_normalizer (sup_le (hAJ.trans hJR) (hPJ.trans hJR))
   have hAR0 : ⁅R, A⁆ ≤ R0 :=
     (Subgroup.commutator_mono le_rfl le_sup_left).trans le_sup_left
   have hPR0 : P ≤ R0 := le_sup_right
@@ -411,7 +370,7 @@ theorem ten_seven_eOne {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
   have hUR : U ≤ R.map π := by
     rw [← hJX1]
     exact Subgroup.map_mono hJXR
-  have hcU : ⁅U, Ab⁆ ≤ U := commutator_le_of_le_normalizer (hAbI.trans hUnorm)
+  have hcU : ⁅U, Ab⁆ ≤ U := comm_le_of_le_normalizer (hAbI.trans hUnorm)
   have hcomI : ⁅U, Ab⁆ ≤ I := hcU.trans hUI
   have hUR0 : U ≤ R0.map π := by
     intro x hx

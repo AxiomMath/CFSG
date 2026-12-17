@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -16,14 +17,6 @@ private theorem toList_eq_map_getElem! {α : Type*} [Inhabited α] (E : Array α
   simp only [List.getElem_map, List.getElem_range, Array.getElem_toList]
   rw [getElem!_pos E n hn]
 
-private theorem ncard_eq_length_of_nodup {α : Type*} {S : Set α} {L : List α} (hL : L.Nodup)
-    (h : ∀ x, x ∈ S ↔ x ∈ L) : S.ncard = L.length := by
-  classical
-  have : S = (L.toFinset : Set α) := by
-    ext x
-    rw [h x, Finset.mem_coe, List.mem_toFinset]
-  rw [this, Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-
 private theorem ncard_filter_size (E : Array Table) (b : Table → Bool) :
     {k : ℕ | k < E.size ∧ b E[k]! = true}.ncard = (E.filter b).size := by
   have hcount : E.toList.countP b = ((List.range E.size).filter fun k => b E[k]!).length := by
@@ -35,11 +28,6 @@ private theorem ncard_filter_size (E : Array Table) (b : Table → Bool) :
   rw [← hlen]
   exact ncard_eq_length_of_nodup ((List.nodup_range (n := E.size)).filter _) fun x => by
     simp only [Set.mem_ofPred_eq, List.mem_filter, List.mem_range]
-
-theorem getElem!_map_of_lt_size {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β)
-    (a : Array α) {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), getElem!_pos a i hi]
-  simp
 
 theorem size_subgroupList_of_enumW {cap m : ℕ} {ws : List (List ℕ)} (h : enumW cap m ws = true) :
     (subgroupList cap ws).size = m := by
@@ -94,7 +82,7 @@ theorem IsEnumSet.ncard_filter {n : ℕ} {E : Array Table} {S : Set (Equiv.Perm 
       exact hπmem k hk
     · intro g hg
       obtain ⟨k, hk, hrep⟩ := h.cov g hg
-      exact ⟨k, hk, rep_unique (hπrep k hk) hrep⟩
+      exact ⟨k, hk, TwoFi22.DS81.RouteP.Model.rep_unique (hπrep k hk) hrep⟩
   have hcard : (π '' {k : ℕ | k < E.size}).ncard = ({k : ℕ | k < E.size} : Set ℕ).ncard := by
     rw [himage, ← hsize]
     exact (Set.ncard_Iio_nat E.size).symm
@@ -107,7 +95,7 @@ theorem IsEnumSet.ncard_filter {n : ℕ} {E : Array Table} {S : Set (Equiv.Perm 
     · rintro g ⟨hgS, hQg⟩
       obtain ⟨k, hk, hrep⟩ := h.cov g hgS
       have hbk : b E[k]! = true := (hb (E[k]!) g hrep).2 hQg
-      exact ⟨k, ⟨hk, hbk⟩, rep_unique (hπrep k hk) hrep⟩
+      exact ⟨k, ⟨hk, hbk⟩, TwoFi22.DS81.RouteP.Model.rep_unique (hπrep k hk) hrep⟩
     · rintro g ⟨k, ⟨hk, hbk⟩, rfl⟩
       exact ⟨hπmem k hk, (hb (E[k]!) (π k) (hπrep k hk)).1 hbk⟩
   have hinj' : Set.InjOn π s' := by

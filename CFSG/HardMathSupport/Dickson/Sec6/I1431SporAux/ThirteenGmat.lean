@@ -9,6 +9,11 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.CentralizerCIsolati
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.KDenseP.M13
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -30,7 +35,7 @@ open Subgroup CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Existence
 
 theorem involution_of_isConj_tGmat {t : Gmat} (ht : IsConj tGmat t) : t * t = 1 ∧ t ≠ 1 := by
   have h2 : orderOf t = 2 :=
-    (orderOf_eq_of_isConj_thirteen ht).symm.trans CFSG.Monster.Tri.orderOf_tGmat
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class ht).symm.trans CFSG.Monster.Tri.orderOf_tGmat
   refine ⟨?_, ?_⟩
   · have := pow_orderOf_eq_one t
     rw [h2, pow_two] at this
@@ -51,9 +56,9 @@ theorem not_commute_c_of_twoA {t : Gmat} (ht : IsConj tGmat t) :
   have htH : t ∈ Subgroup.centralizer ({gw genD13W1} : Set Gmat) :=
     Subgroup.mem_centralizer_singleton_iff.2 htc
   have hv : (⟨xGmat, hxC⟩ : Subgroup.centralizer ({gw genD13W1} : Set Gmat)) * ⟨xGmat, hxC⟩ = 1 :=
-    Subtype.ext xGmat_mul_self'
+    Subtype.ext Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self
   have hv1 : (⟨xGmat, hxC⟩ : Subgroup.centralizer ({gw genD13W1} : Set Gmat)) ≠ 1 := fun h =>
-    xGmat_ne_one' (congrArg Subtype.val h)
+    M.xGmat_ne_one (congrArg Subtype.val h)
   have huniq : ∀ s : Subgroup.centralizer ({gw genD13W1} : Set Gmat), s * s = 1 →
       s * ⟨xGmat, hxC⟩ = ⟨xGmat, hxC⟩ * s → s = 1 ∨ s = ⟨xGmat, hxC⟩ := by
     intro s hs hsx
@@ -90,7 +95,7 @@ theorem isConj_tGmat_of_commute_xE {u : Gmat} (hu2 : u * u = 1) (hu1 : u ≠ 1)
       _ = h⁻¹ * (u * gw thirteenX) * h := by rw [hux]
       _ = h⁻¹ * u * h * (h⁻¹ * gw thirteenX * h) := by group
   have hyo : orderOf (h⁻¹ * gw thirteenX * h) = 13 := by
-    have := orderOf_conj_eq' h⁻¹ (gw thirteenX)
+    have := GMS.orderOf_conj_aux h⁻¹ (gw thirteenX)
     rw [inv_inv] at this
     rw [this, orderOf_xE]
   obtain ⟨g, hg, k, hk⟩ :=
@@ -108,7 +113,7 @@ theorem isConj_tGmat_of_commute_xE {u : Gmat} (hu2 : u * u = 1) (hu1 : u ≠ 1)
       group
     rw [hxe, orderOf_one] at this
     omega
-  obtain ⟨hj1sq, -, -, hj1x, -, hT1, -, -, hj1ne, -, -, -⟩ := thirteen_a_facts
+  obtain ⟨hj1sq, -, -, hj1x, -, hT1, -, -, hj1ne, -, -, -⟩ := Certificates.certificate16959
   have hj1t : gw tj1W * gw j1W * (gw tj1W)⁻¹ = tGmat := by
     rw [hT1, mul_inv_cancel_right, gw_tStarW]
   set j := (h * g)⁻¹ * gw j1W * (h * g) with hj
@@ -133,11 +138,11 @@ theorem hlines_Gmat : ∀ e ∈ censusLines, ∃ W : Gmat,
     W * (gw genD13W0 ^ e.a * gw genD13W2 ^ e.b) * W⁻¹ =
       (if e.toC then gw genD13W1 else gw thirteenX) ^ e.lam := by
   intro e he
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := thirteen_a_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hlines⟩ := Certificates.certificate16959
   refine ⟨gw (lineConjW e), ?_⟩
   have h := hlines e he
   have hrep : gw (lineRepW e) = gw genD13W0 ^ e.a * gw genD13W2 ^ e.b := by
-    rw [lineRepW, gw_append, gw_powL13, gw_powL13]
+    rw [lineRepW, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL, AGLEmbedding.Norton.MON11_13.gw_powL]
   have htgt : gw (lineTargetW e) = if e.toC then gw genD13W1 else gw thirteenX := by
     unfold lineTargetW
     split_ifs <;> rfl
@@ -167,7 +172,7 @@ theorem invComm_xE_congruence :
       ¬ 13 ^ 2 ∣ Nat.card (Subgroup.centralizer ({t} : Set Gmat)) := by
     intro t ht
     obtain ⟨w, hw⟩ := isConj_iff.1 ht
-    rw [← hw, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq,
+    rw [← hw, natCard_centralizer_conj,
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat.natCard_centralizer_tGmat]
     norm_num [monsterBabyOrder]
   obtain ⟨K, hK⟩ := congruence_of_heis hg13 hd13 hc13 hc1 hcg hcd hdg orderOf_xE hlines_Gmat hD

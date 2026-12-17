@@ -51,7 +51,7 @@ noncomputable def finConsAlgEquiv (R : Type*) [CommRing R] {n : ℕ}
       rfl
   map_mul' x y := rfl
   map_add' x y := rfl
-  commutes' r := rfl
+  map_smul' r x := rfl
 
 theorem norm_pi_fin {R : Type*} [CommRing R] :
     ∀ (n : ℕ) (A : Fin n → Type*) [∀ i, Ring (A i)] [∀ i, Algebra R (A i)]

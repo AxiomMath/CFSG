@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.HalphaLocalSecond
 public import CFSG.OddTranspositions.ConfigWidth
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +20,7 @@ theorem conj_pow_eq_of_odd_mul {G : Type} [Group G] {d e : G} (hd : d * d = 1)
   obtain ⟨k, hk⟩ := hodd
   have hk' : (orderOf (d * e) - 1) / 2 = k := by omega
   rw [hk']
-  exact conj_eq_of_odd hd he hk
+  exact odd_conj hd he hk
 
 theorem exists_mem_conj_of_odd (hC : HypothesisC D) {d d' : DstarH hC}
     (hmk : QuotientGroup.mk' (CFSG.solvableRadical (Halpha D hC.alpha))

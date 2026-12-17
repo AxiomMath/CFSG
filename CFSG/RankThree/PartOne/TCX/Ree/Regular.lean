@@ -41,13 +41,6 @@ end Stab
 
 section Diag
 
-theorem diag_mem_adjointGroup_F4 {K : Type} [Field K]
-    (a : Fin ReeTag.F4.tag.rank → Kˣ) :
-    rootDiagUnit ReeTag.F4.tag a ∈ adjointGroup ReeTag.F4.tag K := by
-  obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner Tag.F4 (Or.inr rfl) K).1
-  obtain ⟨-, -, h, -⟩ := (G2_F4_root_character_diagonals_inner Tag.F4 (Or.inr rfl) K).2 B hB a
-  exact h
-
 end Diag
 
 section Normalizer
@@ -180,7 +173,7 @@ theorem regular_no_normalized (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hxo : orderOf (φ x) = p := by rw [orderOf_injective φ hφinj, hx]
   have hSφ : S.map φ ≠ ⊥ := fun h => hS ((Subgroup.map_eq_bot_iff_of_injective S hφinj).1 h)
   obtain ⟨z, hz, hzo⟩ := exists_centralizer_elt_orderOf_of_normalizes (τ := ReeTag.F4.tag)
-    (r := 2) (fun a => diag_mem_adjointGroup_F4 a) hp (by omega) hxo hSφ (hS2.map φ)
+    (r := 2) (fun a => F4NativeNormalForm.f4_rootDiagUnit_mem a) hp (by omega) hxo hSφ (hS2.map φ)
     (normalizer_map_of_injective φ hxS)
   have hzx : z * φ x = φ x * z := Subgroup.mem_centralizer_singleton_iff.1 hz
   set zA : adjointGroup ReeTag.F4.tag K := φ c * z * (φ c)⁻¹ with hzA

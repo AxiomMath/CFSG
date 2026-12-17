@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.K159.RowFourType
 import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityTransvection
 public import CFSG.LieType.SeitzGeneration.OrthHyperRoot
 public import CFSG.RankThree.PartOne.KC.LinearPlaneBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -38,7 +40,7 @@ theorem isFlip_self {d : V ≃ₗ[F] V} (hd : d ∈ TauCeti.QuadraticMap.orthogo
   ⟨hd, hfix, fun j x _ => by simp⟩
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_isFlip_of_maps_aux1 {W : Submodule F V}
+public theorem exists_isFlip_of_maps_aux1 {W : Submodule F V}
     (h : (QuadraticMap.polarBilin (Q.comp W.subtype)).Nondegenerate) : PolarNondegOn Q W := by
   intro x hx hperp
   have h' := h.1 ⟨x, hx⟩ (fun y => by
@@ -229,16 +231,6 @@ theorem polarNondegOn_iSup_of_isPlaneSystem (hU : IsPlaneSystem Q U) : PolarNond
   exact congrArg Subtype.val this
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_hypPair_sum_of_ne_aux2 (hU : IsPlaneSystem Q U) (j : Fin k) {x : V}
-    (hx : x ∈ U j) (hQx : Q x = 0) : x = 0 := by
-  by_contra hx0
-  refine hU.not_isPlusType j ⟨Submodule.span F {(⟨x, hx⟩ : U j)}, ?_, ?_⟩
-  · rw [finrank_span_singleton (v := (⟨x, hx⟩ : U j)) (by simpa using hx0), hU.finrank_eq j]
-  · intro y hy
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    simp [QuadraticMap.comp_apply, QuadraticMap.map_smul, hQx]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_hypPair_sum_of_ne_aux3 (hU : IsPlaneSystem Q U) {a b : Fin k} (_hab : a ≠ b)
     {s y z : V} (hs0 : s ≠ 0) (hy : y ∈ U a) (hz : z ∈ U b) (hyz : y + z = s)
     (hQyz : Q y = Q z) (hQy : Q y = 0) : False := by
@@ -246,8 +238,8 @@ private theorem exists_hypPair_sum_of_ne_aux3 (hU : IsPlaneSystem Q U) {a b : Fi
   by_cases hy0 : y = 0
   · have hzne : z ≠ 0 := by
       intro hz0'; exact hs0 (by rw [← hyz, hy0, hz0', add_zero])
-    exact hzne (exists_hypPair_sum_of_ne_aux2 hU b hz hz0)
-  · exact hy0 (exists_hypPair_sum_of_ne_aux2 hU a hy hQy)
+    exact hzne (T173M.eq_zero_of_map_eq_zero_of_mem_plane hU b hz hz0)
+  · exact hy0 (T173M.eq_zero_of_map_eq_zero_of_mem_plane hU a hy hQy)
 
 theorem exists_hypPair_sum_of_ne (hU : IsPlaneSystem Q U) {a b : Fin k} (hab : a ≠ b) :
     ∃ y₁ z₁ y₂ z₂ : V, y₁ ∈ U a ∧ z₁ ∈ U b ∧ y₂ ∈ U a ∧ z₂ ∈ U b ∧ Q y₁ ≠ 0 ∧ Q y₂ ≠ 0 ∧
@@ -477,10 +469,6 @@ private theorem aeval_mem_rootSet_specialBlock_aux6 (_hp : p.Prime) (_hp2 : p �
     (Algebra.smul_def (R := F) (Q (v : V)) c).symm]
   rw [LinearMap.map_smul (Algebra.trace F (AdjoinRoot h)) (Q (v : V)) c, smul_eq_mul]
 
-private theorem aeval_mem_rootSet_specialBlock_aux7 {E : Type} [Field E] [CharP E 2] {a b : E} (hab : a + b = 0) : b = a := by
-  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at hab
-  exact hab.symm
-
 omit [FiniteDimensional F V] in
 private theorem aeval_mem_rootSet_specialBlock_aux8 (_hp : p.Prime) (_hp2 : p ≠ 2) (_hpq : p ∣ Nat.card F + 1) {x : V ≃ₗ[F] V} (_hx : OddOrderIsometry Q p x) {h : F[X]} [Fact (Irreducible h)] (_hh : h ∈ primaryFactors x.toLinearMap) (_hh1 : h ≠ X - 1)
     (H : primaryComponent x.toLinearMap h → primaryComponent x.toLinearMap h → AdjoinRoot h) (htr : ∀ u w c, Algebra.trace F (AdjoinRoot h) (H u w * c) = polar Q (u : V) ((c • w : primaryComponent x.toLinearMap h) : V))
@@ -653,7 +641,7 @@ private theorem exists_decomp_of_polar_eq_zero_aux2 {x : V ≃ₗ[F] V} {h : F[X
     exact h.trans hwu
   obtain ⟨z, hzdef⟩ : ∃ z : AdjoinRoot h, z = H (yU + zU) wU := ⟨_, rfl⟩
   have hzfix : frobPow F (AdjoinRoot h) 1 z = z := by
-    refine aeval_mem_rootSet_specialBlock_aux7 ?_
+    refine eq_of_add_eq_zero_of_charTwo ?_
     rw [← htrace z, hzdef, htr_uw, map_zero]
   have hzmem : z ∈ fixedSubfield F (AdjoinRoot h) 1 := by
     rw [mem_fixedSubfield]; simpa [frobPow_apply] using hzfix
@@ -1078,7 +1066,7 @@ private theorem exists_siegel_mem_specialBlock_aux3_part5 {E W : Type*} [Field E
     rw [Units.val_mul, map_mul, det_transvectionUnit, det_transvectionUnit, one_mul]
   exact ⟨S, hSapp, hSpres, hSdet⟩
 
-private theorem exists_siegel_mem_specialBlock_aux3_part6 (hp : p.Prime) (hp2 : p ≠ 2)
+public theorem exists_siegel_mem_specialBlock_aux3_part6 (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) {x : V ≃ₗ[F] V} (hx : OddOrderIsometry Q p x) {h : F[X]}
     (hh : h ∈ primaryFactors x.toLinearMap) (hh1 : h ≠ X - 1) {y z v : V}
     (hy : y ∈ primaryComponent x.toLinearMap h) (hz : z ∈ primaryComponent x.toLinearMap h)
@@ -1127,26 +1115,6 @@ private theorem exists_siegel_mem_specialBlock_aux3_part6 (hp : p.Prime) (hp2 : 
     rw [← hthis, hc']
     simp only [Submodule.coe_add]
     rw [coe_algebraMap_smul_primaryComponent, coe_mk_smul_primaryComponent]
-
-private theorem exists_siegel_mem_specialBlock_aux3 (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1)
-    {x : V ≃ₗ[F] V} (hx : OddOrderIsometry Q p x) {h : F[X]} (hh : h ∈ primaryFactors x.toLinearMap)
-    (hh1 : h ≠ X - 1) {y z v : V} (hy : y ∈ primaryComponent x.toLinearMap h)
-    (hz : z ∈ primaryComponent x.toLinearMap h) (hv : v ∈ primaryComponent x.toLinearMap h)
-    (hQ : Q (y + z) = 0) (hyz : ∀ c : F[X], polar Q ((aeval x.toLinearMap c) y) z = 0)
-    (hvu : ∀ c : F[X], polar Q (y + z) ((aeval x.toLinearMap c) v) = 0) :
-    ∃ g ∈ specialBlock Q x h, g (y + z) = y + z ∧
-      ∃ c : F[X], g y = y + Q y • v + (aeval x.toLinearMap c) (y + z) :=
-  exists_siegel_mem_specialBlock_aux3_part6 hp hp2 hpq hx hh hh1 hy hz hv hQ hyz hvu
-
-theorem exists_siegel_mem_specialBlock (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1)
-    {x : V ≃ₗ[F] V} (hx : OddOrderIsometry Q p x) {h : F[X]} (hh : h ∈ primaryFactors x.toLinearMap)
-    (hh1 : h ≠ X - 1) {y z v : V} (hy : y ∈ primaryComponent x.toLinearMap h)
-    (hz : z ∈ primaryComponent x.toLinearMap h) (hv : v ∈ primaryComponent x.toLinearMap h)
-    (hQ : Q (y + z) = 0) (hyz : ∀ c : F[X], polar Q ((aeval x.toLinearMap c) y) z = 0)
-    (hvu : ∀ c : F[X], polar Q (y + z) ((aeval x.toLinearMap c) v) = 0) :
-    ∃ g ∈ specialBlock Q x h, g (y + z) = y + z ∧
-      ∃ c : F[X], g y = y + Q y • v + (aeval x.toLinearMap c) (y + z) :=
-  exists_siegel_mem_specialBlock_aux3 hp hp2 hpq hx hh hh1 hy hz hv hQ hyz hvu
 
 theorem exists_decomp_of_polar_eq_zero (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1)
     {x : V ≃ₗ[F] V} (hx : OddOrderIsometry Q p x) {h : F[X]} (hh : h ∈ primaryFactors x.toLinearMap)
@@ -1346,7 +1314,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux6 (hp : p.Prime) (hp2 : p ≠ 2)
       LinearMap.smul_apply, hc2, pow_zero, one_apply_eq_self, pow_one, one_smul] at h1
     have h2 : (d.toLinearMap ^ 2) y = d (d y) := by rw [pow_two, mul_apply_eq_comp]; rfl
     rw [h2] at h1
-    simp only [LinearEquiv.coe_coe] at h1
+    simp only [LinearEquiv.coe_toLinearMap] at h1
     calc d (d y) + h.coeff 1 • d y + y = h.coeff 0 • y + h.coeff 1 • d y + d (d y) := by
           rw [hcoeff0, one_smul]; abel
       _ = 0 := h1
@@ -1392,15 +1360,6 @@ private theorem mem_rootSet_of_polar_eq_zero_aux7 {a b c : Fin k} {d d'' : V ≃
         smul_smul (f * t⁻¹) t y]
       rw [mul_assoc, inv_mul_cancel₀ ht, mul_one]
 
-omit [Finite F] [CharP F 2] in
-private theorem mem_rootSet_of_polar_eq_zero_aux8 {h : F[X]} (hirr : Irreducible h)
-    (hmon : h.Monic) (hne : h ≠ X - 1) : h.eval 1 ≠ 0 := by
-  intro h0
-  have h3 : (X - C 1 : F[X]) ∣ h := Polynomial.dvd_iff_isRoot.2 h0
-  have h4 := (irreducible_X_sub_C (1 : F)).associated_of_dvd hirr h3
-  exact hne (by simpa using
-    (Polynomial.eq_of_monic_of_associated (monic_X_sub_C (1 : F)) hmon h4).symm)
-
 private theorem mem_rootSet_of_polar_eq_zero_aux9 (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) {d : V ≃ₗ[F] V} (hd : OddOrderIsometry Q p d) {h : F[X]}
     (hh : h ∈ primaryFactors d.toLinearMap) (hh1 : h ≠ X - 1) : h.coeff 1 ≠ 0 := by
@@ -1429,7 +1388,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux9 (hp : p.Prime) (hp2 : p ≠ 2)
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hc2, hcoeff0, one_pow, mul_one]
     rw [add_assoc, add_comm (h.coeff 1) 1, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
   intro ht0
-  exact mem_rootSet_of_polar_eq_zero_aux8 hirr hmon hh1 (by rw [heval1, ht0])
+  exact IsPlaneFrame.primary_of_apply_eq_aux1 hirr hmon hh1 (by rw [heval1, ht0])
 
 private theorem mem_rootSet_of_polar_eq_zero_aux10 (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) {x : V ≃ₗ[F] V} (hx : OddOrderIsometry Q p x) {h : F[X]}
@@ -1514,7 +1473,7 @@ private theorem mem_rootSet_of_polar_eq_zero_aux15 (hp : p.Prime) (hp2 : p ≠ 2
     intro f
     rw [hv', map_smul, QuadraticMap.polar_smul_right, hvu f, smul_zero]
   obtain ⟨g, hg, hgu, f, hgy⟩ :=
-    exists_siegel_mem_specialBlock hp hp2 hpq hd hh hh1 hy_d hz_d hv'p hQu hyz hvu'
+    exists_siegel_mem_specialBlock_aux3_part6 hp hp2 hpq hd hh hh1 hy_d hz_d hv'p hQu hyz hvu'
   have hgyR : g y ∈ rootSet Q H (y + z) := by
     have := rootSet_map hHO (hH₁ hg) hyR
     rwa [hgu] at this
@@ -1555,7 +1514,7 @@ theorem mem_rootSet_of_polar_eq_zero (hU : IsPlaneSystem Q U) (hp : p.Prime) (hp
   have hyz : ∀ f : F[X], polar Q ((aeval d.toLinearMap f) y) z = 0 := by
     intro f
     exact hU.perp a b hab ((aeval d.toLinearMap f) y)
-      (CFSG.RankThree.PartOne.KCLinPlane.aeval_mem_of_stable (fun s hs => hmaps a s hs) f hy)
+      (aeval_apply_mem (fun s hs => hmaps a s hs) f hy)
       z hz
   have hvR := mem_rootSet_of_polar_eq_zero_aux15 hp hp2 hpq hd hh hh1 hHO hH₁ hy_d hz_d hQu hyz
     hgen_d hyR hQy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Induction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,13 +17,13 @@ variable {F : Type} [Group F]
   ∃ g : F, L = K.map (MulAut.conj g).toMonoidHom
 
 theorem IsConjSubgroup.refl (K : Subgroup F) : IsConjSubgroup K K :=
-  ⟨1, (map_conj_one K).symm⟩
+  ⟨1, (conj_map_one K).symm⟩
 
 theorem IsConjSubgroup.trans {K K' L : Subgroup F} (h₁ : IsConjSubgroup K K')
     (h₂ : IsConjSubgroup K' L) : IsConjSubgroup K L := by
   obtain ⟨g, rfl⟩ := h₁
   obtain ⟨h, rfl⟩ := h₂
-  exact ⟨h * g, map_map_conj K g h⟩
+  exact ⟨h * g, Subgroup.map_conj_map_conj K g h⟩
 
 theorem isConjSubgroup_map_conj (K : Subgroup F) (g : F) :
     IsConjSubgroup K (K.map (MulAut.conj g).toMonoidHom) := ⟨g, rfl⟩

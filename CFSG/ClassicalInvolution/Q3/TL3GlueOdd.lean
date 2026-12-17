@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3GoodLift
 public import CFSG.ClassicalInvolution.Q3.Q3TIYOAGrp
 public import CFSG.ClassicalInvolution.Q3.TL3TopRestrict
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -44,7 +45,7 @@ theorem comap_oddCore_le_of_odd {G H : Type} [Group G] [Group H] [Finite G] (f :
   have hMn : ((classicalInvolutionOddCore H).comap f).Normal :=
     (classicalInvolutionOddCore_normal H).comap f
   have hModd : Odd (Nat.card ((classicalInvolutionOddCore H).comap f)) := by
-    refine Q3TIY.odd_natCard_of_forall_odd_orderOf _ fun x hx => ?_
+    refine odd_natCard_of_forall_odd_orderOf _ fun x hx => ?_
     have h1 : Odd (orderOf (f x)) :=
       (CFSG.ComponentClassification.OddCore.odd_card H).of_dvd_nat
         (Subgroup.orderOf_dvd_natCard _ hx)

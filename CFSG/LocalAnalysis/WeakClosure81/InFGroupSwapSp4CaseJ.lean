@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupSwapSp4G0
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupNormalPerfect
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupNormalPSLRank
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,7 +76,7 @@ private theorem exists_pow_mem_perfectCore_sup_centralizer (h : Setting L T P₀
   obtain ⟨j, hj, c, hc, rfl⟩ := hx'
   obtain ⟨k, hk⟩ := (isPGroup_iff_pow_pow_eq_one.mp hT2) ⟨c, hc.1⟩
   have hk' : c ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨j', hj', hpow⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq hj (hCnorm hc) (2 ^ k)
+  obtain ⟨j', hj', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hj (hCnorm hc) (2 ^ k)
   exact ⟨k, by rw [hpow, hk', mul_one]; exact hj'⟩
 
 omit [Finite Q] in
@@ -116,12 +117,12 @@ private theorem not_le_pCoreOf_perfectCore_sup_centralizer (h : Setting L T P₀
   have h1 : ⁅A, perfectCore P⁆ ≤
       pCoreOf 2 (perfectCore P ⊔ (T ⊓ Subgroup.centralizer (A : Set Q))) := by
     refine le_trans (Subgroup.commutator_mono hA le_rfl)
-      (CFSG.Quasithin.E1.commutator_le_of_le_normalizer ?_)
+      (comm_le_of_le_normalizer ?_)
     exact (le_sup_left : perfectCore P ≤ _).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have h2 : ⁅A, perfectCore P⁆ ≤ perfectCore P := by
     rw [Subgroup.commutator_comm]
-    exact CFSG.Quasithin.E1.commutator_le_of_le_normalizer
+    exact comm_le_of_le_normalizer
       (hAC.trans (centralizer_inf_le_normalizer_perfectCore h hY hP))
   exact le_trans (le_inf h1 h2) (pCoreOf_inf_perfectCore_le h hY hP)
 

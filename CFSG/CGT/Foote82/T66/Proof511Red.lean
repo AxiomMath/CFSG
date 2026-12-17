@@ -7,19 +7,15 @@ public import CFSG.GH74.E2.TermBasic
 public import CFSG.CGT.Foote82.OddCover
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFOU3Perf
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.CGT.Foote82.Proof511
 
 open Subgroup
-
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd (mem_center_iff.mp (h ▸ mem_top b) a) hab
 
 theorem injective_domRestrict_of_odd {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
     (hodd : Odd (Nat.card f.ker)) {P : Subgroup A} (hP : IsPGroup 2 P) :
@@ -167,7 +163,7 @@ theorem exists_red (h : Hyp X J L z) :
       exact ⟨y.2, congrArg Subtype.val hy⟩
   let L' : Subgroup ↥X := L.subgroupOf X
   let Lb : Subgroup (↥X ⧸ κ) := L'.map π
-  have hcL : center ↥L = ⊥ := center_eq_bot_of_simple h.nonab
+  have hcL : center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonab
   have hinj : Function.Injective (π.domRestrict L') := by
     rw [injective_iff_map_eq_one]
     intro a ha

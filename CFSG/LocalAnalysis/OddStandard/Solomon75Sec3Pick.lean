@@ -15,23 +15,9 @@ section Pick
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem mem_normalizer_pPrimeCoreOf_of_mem {K : Subgroup X} {k : X} (hk : k ∈ K) :
-    k ∈ normalizer (pPrimeCoreOf 2 K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ k : X, k ∈ K → ∀ p : X, p ∈ pPrimeCoreOf 2 K → k * p * k⁻¹ ∈ pPrimeCoreOf 2 K := by
-    intro k hk p ⟨w, hw, hwp⟩
-    refine ⟨⟨k, hk⟩ * w * ⟨k, hk⟩⁻¹, (inferInstance : (pPrimeCore 2 ↥K).Normal).conj_mem w hw _, ?_⟩
-    rw [← hwp]
-    rfl
-  intro p
-  refine ⟨fun hp => key k hk p hp, fun hp => ?_⟩
-  have := key k⁻¹ (K.inv_mem hk) _ hp
-  simpa [mul_assoc] using this
-
-omit [Finite X] in
 theorem mem_zStar_of_mem_of_le_centralizer {K : Subgroup X} {t : X} (htK : t ∈ K)
     (hKt : K ≤ centralizer ({t} : Set X)) : t ∈ zStar K := by
-  refine ⟨htK, Subgroup.le_normalizer htK, mem_normalizer_pPrimeCoreOf_of_mem htK, fun k hk => ?_⟩
+  refine ⟨htK, Subgroup.le_normalizer htK, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem htK, fun k hk => ?_⟩
   have h1 : k * t = t * k := Subgroup.mem_centralizer_singleton_iff.1 (hKt hk)
   have : ⁅k, t⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 h1
   rw [this]
@@ -65,5 +51,44 @@ theorem exists_isSec5Pair {t : X} {L : Subgroup X} {n : ℕ} (ht : orderOf t = 2
     exact Q.not_dvd_index
 
 end Pick
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_card_quot_le_range {M W : Subgroup X} (hWM : W ≤ M) :
+    Nat.card (↥W ⧸ pPrimeCore 2 ↥W) ≤
+      Nat.card ((QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hWM)).range := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set f : ↥W →* ↥M ⧸ pPrimeCore 2 ↥M :=
+    (QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hWM) with hf
+  have hker : f.ker ≤ pPrimeCore 2 ↥W := by
+    intro w hw
+    have h1 : Subgroup.inclusion hWM w ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 hw
+    have h2 : (w : X) ∈ W ⊓ pPrimeCoreOf 2 M := ⟨w.2, ⟨_, h1, rfl⟩⟩
+    obtain ⟨w', hw', hww'⟩ := cn_inf_le_oddCoreOf
+      (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hWM hx)) (odd_card_oddCoreOf M) h2
+    have : w' = w := Subtype.ext hww'
+    rwa [← this]
+  calc Nat.card (↥W ⧸ pPrimeCore 2 ↥W) = (pPrimeCore 2 ↥W).index := (Subgroup.index_eq_card _).symm
+    _ ≤ f.ker.index := Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
+        (Subgroup.index_dvd_of_le hker)
+    _ = Nat.card f.range := Subgroup.index_ker f
 
 end CFSG.OddStandard.Solomon75

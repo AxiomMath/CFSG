@@ -19,7 +19,7 @@ private theorem mrf_sup_zpowers {G : Type} [Group G] {p : ℕ} (hp : p.Prime) {E
       Nat.card ↥(E ⊔ Subgroup.zpowers z) = Nat.card E * p := by
   have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
   have hcz : Nat.card (Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hz]
-  refine ⟨hE.sup_of_commute (isElemAbelian_zpowers hzp) fun a ha b hb => ?_, ?_⟩
+  refine ⟨hE.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) fun a ha b hb => ?_, ?_⟩
   · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (hc a ha) n).eq
   have hN : Subgroup.zpowers z ≤ Subgroup.normalizer (E : Set G) := by

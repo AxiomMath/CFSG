@@ -5,7 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExactGenAut
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
 public import CFSG.RankThree.PartOne.HNB.UnitaryBridge
-public import Certificates.Certificate34002
+import Certificates.Kernel.ExactGen.U35
+public import CFSG.LocalAnalysis.ComponentClassification.ExactGenU35Inputs
 
 public section
 
@@ -30,7 +31,7 @@ theorem exactCore_U35 (S : Type) [Group S] [Finite S] (h : Blueprint.LieModel S 
     ExactCore S := by
   have hB : StatedClassicalModel S .PSU 3 5 1 :=
     Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
-  have hc : ExactFin.u35FCCheck () = true := Certificates.certificate34002
+  have hc : ExactFin.u35FCCheck () = true := CertificateChecks.KernelEG.U35.check
   simp only [ExactFin.u35FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hok, hk6⟩, hS6⟩, hordP⟩, hordN⟩ := hc
   obtain ⟨hP, hN, -, -, -, hcP, -⟩ := ExactFin.Ctx.sound 50 _ ((ExactFin.u35FC ()).ctx_ok 50 hok)

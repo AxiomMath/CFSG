@@ -35,7 +35,7 @@ private theorem card_eigenbasis_eq {V : Type*} [AddCommGroup V] [Module K V]
     rw [map_sum]
     simp only [map_smul, hf, smul_smul]
     rw [map_sum]
-    rw [_root_.Finsupp.finsetSum_apply]
+    rw [sum_apply]
     simp [Module.Basis.repr_self, Finsupp.single_apply, mul_comm]
   have hker : LinearMap.ker (f - lam • 1) = Submodule.span K (b '' {i | μ i = lam}) := by
     ext v
@@ -48,13 +48,13 @@ private theorem card_eigenbasis_eq {V : Type*} [AddCommGroup V] [Module K V]
         rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero] at hv
         exact hv
       have h2 := congrArg (fun w => b.repr w j) h1
-      rw [hcoord, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2
+      rw [hcoord, map_smul, smul_apply, smul_eq_mul] at h2
       exact mul_right_cancel₀ hj' h2
     · intro hsub
       rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_eq_zero]
       apply b.repr.injective
       ext j
-      rw [hcoord, map_smul, Finsupp.smul_apply, smul_eq_mul]
+      rw [hcoord, map_smul, smul_apply, smul_eq_mul]
       by_cases hj : b.repr v j = 0
       · rw [hj, mul_zero, mul_zero]
       · have hmem : j ∈ (b.repr v).support := by rwa [Finsupp.mem_support_iff]

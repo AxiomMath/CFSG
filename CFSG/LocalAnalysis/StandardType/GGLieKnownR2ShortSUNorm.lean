@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSUDefs
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -65,10 +66,10 @@ theorem mem_normalizer_suPair_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f
         exact hw0 (hker u w (by rw [haw, h0, zero_smul]))
       refine ⟨a⁻¹, d⁻¹, ?_, ?_⟩
       · have h : ρ u (ρ u⁻¹ v) = ρ u (a⁻¹ • v) := by
-          rw [rep_apply_inv_apply, map_smul, hav, smul_smul, inv_mul_cancel₀ ha0, one_smul]
+          rw [rep_apply_rep_inv, map_smul, hav, smul_smul, inv_mul_cancel₀ ha0, one_smul]
         exact hinj u h
       · have h : ρ u (ρ u⁻¹ w) = ρ u (d⁻¹ • w) := by
-          rw [rep_apply_inv_apply, map_smul, haw, smul_smul, inv_mul_cancel₀ hd0, one_smul]
+          rw [rep_apply_rep_inv, map_smul, haw, smul_smul, inv_mul_cancel₀ hd0, one_smul]
         exact hinj u h
     · right
       have ha0 : a ≠ 0 := by
@@ -79,10 +80,10 @@ theorem mem_normalizer_suPair_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f
         exact hw0 (hker u w (by rw [hd, h0, zero_smul]))
       refine ⟨d⁻¹, a⁻¹, ?_, ?_⟩
       · have h : ρ u (ρ u⁻¹ v) = ρ u (d⁻¹ • w) := by
-          rw [rep_apply_inv_apply, map_smul, hd, smul_smul, inv_mul_cancel₀ hd0, one_smul]
+          rw [rep_apply_rep_inv, map_smul, hd, smul_smul, inv_mul_cancel₀ hd0, one_smul]
         exact hinj u h
       · have h : ρ u (ρ u⁻¹ w) = ρ u (a⁻¹ • v) := by
-          rw [rep_apply_inv_apply, map_smul, ha, smul_smul, inv_mul_cancel₀ ha0, one_smul]
+          rw [rep_apply_rep_inv, map_smul, ha, smul_smul, inv_mul_cancel₀ ha0, one_smul]
         exact hinj u h
   have mono_conj : ∀ u, Mono u → ∀ s ∈ suPair σ n v w, u * s * u⁻¹ ∈ suPair σ n v w := by
     intro u hu s hs

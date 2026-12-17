@@ -4,6 +4,7 @@ public import CFSG.Open.FusionDefs
 public import CFSG.StronglyEmbedded.Catalog.Suzuki
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 

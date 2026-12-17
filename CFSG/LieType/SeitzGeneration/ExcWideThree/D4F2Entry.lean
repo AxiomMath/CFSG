@@ -17,42 +17,6 @@ section Criterion
 
 variable {τ : Tag} {K : Type} [Field K]
 
-private theorem d4F2_cartan_eq {z : RootModule τ K}
-    (hz : ∀ (β : Fin τ.rank → ℤ) (hβ : IsRoot τ β), z (rootLabel hβ) = 0) :
-    z = ∑ j : Fin τ.rank, z (Sum.inl j) • hVec τ K j := by
-  classical
-  ext a
-  rcases a with j | ⟨β, hβ⟩
-  · simp [hVec, Finsupp.finsetSum_apply, Finsupp.single_apply]
-  · have h : z (Sum.inr ⟨β, hβ⟩) = 0 := hz β hβ
-    simp [hVec, Finsupp.finsetSum_apply, h]
-
-private theorem d4F2_fix_of_coord (op : K → Module.End K (RootModule τ K)) (A : Fin τ.rank → K)
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {z : RootModule τ K}
-    (hdec : z = ∑ j : Fin τ.rank, z (Sum.inl j) • hVec τ K j)
-    (hop : ∀ (c : K) (j : Fin τ.rank), op c (hVec τ K j) = hVec τ K j + (A j * c) • rootVec τ K β)
-    (hw0 : (op 1 z - z) (rootLabel hβ) = 0) (c : K) : op c z = z := by
-  have hsum : ∀ (t : Fin τ.rank → K) (c : K), op c (∑ j, t j • hVec τ K j) =
-      (∑ j, t j • hVec τ K j) + (∑ j, t j * (A j * c)) • rootVec τ K β := by
-    intro t c
-    simp only [map_sum, map_smul, hop, smul_add, smul_smul, Finset.sum_add_distrib, Finset.sum_smul]
-  have hopz : ∀ c : K, op c z = z + (∑ j, z (Sum.inl j) * (A j * c)) • rootVec τ K β := by
-    intro c
-    have h : op c (∑ j, z (Sum.inl j) • hVec τ K j) = (∑ j, z (Sum.inl j) • hVec τ K j) +
-        (∑ j, z (Sum.inl j) * (A j * c)) • rootVec τ K β := hsum (fun j => z (Sum.inl j)) c
-    rwa [← hdec] at h
-  have hT : ∀ c : K, (∑ j, z (Sum.inl j) * (A j * c)) = (∑ j, z (Sum.inl j) * (A j * 1)) * c := by
-    intro c
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  have hT1 : (∑ j, z (Sum.inl j) * (A j * 1)) = 0 := by
-    have h1 : op 1 z - z = (∑ j, z (Sum.inl j) * (A j * 1)) • rootVec τ K β := by
-      rw [hopz 1]
-      abel
-    rw [h1, rootVec_of_isRoot' hβ] at hw0
-    simpa using hw0
-  rw [hopz c, hT c, hT1, zero_mul, zero_smul, add_zero]
-
 theorem d4F2_vanishSub_le_top {k : Subfield K} {R : Subgroup ↥(adjointGroup Tag.D4 K)}
     (hrat : ∀ γ : Fin Tag.D4.rank → ℤ, IsRoot Tag.D4 γ → ∀ c ∈ k,
       xPar (rootOperatorFamily Tag.D4) γ c ∈ R)
@@ -64,7 +28,7 @@ theorem d4F2_vanishSub_le_top {k : Subfield K} {R : Subgroup ↥(adjointGroup Ta
       ∀ {β : Fin Tag.D4.rank → ℤ} (hβ : IsRoot Tag.D4 β), w (rootLabel hβ) = 0 :=
     fun hw _ hβ => vanishSub_rootCoord_sl d4SimplyLaced hrat hθ hw hβ
       ((d4SimplyLaced.norm_two _ hβ).trans (d4SimplyLaced.norm_two _ hθ.1).symm)
-  have hdec := d4F2_cartan_eq fun _ hβ => hcoord hz hβ
+  have hdec := ExcOuterLeOne.f2E_cartan_eq fun _ hβ => hcoord hz hβ
   have hsub : ∀ {γ : Fin Tag.D4.rank → ℤ}, IsRoot Tag.D4 γ →
       endHom K (xPar (rootOperatorFamily Tag.D4) γ (1 : K)) z - z ∈
         vanishSub R (negLabel hθ.1) := by
@@ -76,14 +40,14 @@ theorem d4F2_vanishSub_le_top {k : Subfield K} {R : Subgroup ↥(adjointGroup Ta
     intro i c
     have hw := hsub (isRoot_single Tag.D4 i)
     rw [xPar_simple, endHom_eltElement, (rootOperatorFamily Tag.D4).elt_simple] at hw
-    exact d4F2_fix_of_coord (xOp Tag.D4 K i) (fun j => ((Tag.D4.cartan j i).natAbs : K))
+    exact ExcOuterLeOne.f2E_fix_of_coord (xOp Tag.D4 K i) (fun j => ((Tag.D4.cartan j i).natAbs : K))
       (isRoot_single Tag.D4 i) hdec (fun c j => xOp_apply_hVec i j c)
       (hcoord hw (isRoot_single Tag.D4 i)) c
   have hyfix : ∀ (i : Fin Tag.D4.rank) (c : K), yOp Tag.D4 K i c z = z := by
     intro i c
     have hw := hsub (isRoot_neg_single Tag.D4 i)
     rw [xPar_neg_simple, endHom_eltElement, (rootOperatorFamily Tag.D4).elt_neg_simple] at hw
-    exact d4F2_fix_of_coord (yOp Tag.D4 K i) (fun j => ((Tag.D4.cartan j i).natAbs : K))
+    exact ExcOuterLeOne.f2E_fix_of_coord (yOp Tag.D4 K i) (fun j => ((Tag.D4.cartan j i).natAbs : K))
       (isRoot_neg_single Tag.D4 i) hdec (fun c j => yOp_apply_hVec i j c)
       (hcoord hw (isRoot_neg_single Tag.D4 i)) c
   let Stab : Subgroup ↥(adjointGroup Tag.D4 K) :=
@@ -139,11 +103,11 @@ theorem d4F2_mem_subfieldGroup_of_entries [Finite K] (σ : K ≃+* K) (hK3 : 3 �
   have hDmem : ∀ r' ∈ R, (endHom K g₂ - endHom K g) (endHom K r' (rootVec Tag.D4 K θ)) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    have hv : rootVec Tag.D4 K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec Tag.D4 K θ = Finsupp.single (rootLabel hθ.1) 1 := Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
+    simp only [LinearMap.sub_apply, map_sub, sub_apply]
     rw [sub_eq_zero]
     simpa only [map_mul, mul_apply_eq_comp] using h1
   have hle : Submodule.span K {x | ∃ r ∈ R, x = endHom K r (rootVec Tag.D4 K θ)} ≤

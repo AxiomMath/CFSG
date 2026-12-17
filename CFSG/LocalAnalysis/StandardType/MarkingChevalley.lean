@@ -361,10 +361,6 @@ theorem centerQuot_twF4H_equiv (a : ℕ) :
 
 end CenterQuot
 
-theorem largeEvenSzGroup_eq (a : ℕ) (K : Type) [Field K] :
-    LargeEvenSzGroup a K = suzukiGroup a K :=
-  largeEvenSzGroup_eq_suzukiGroup a K
-
 end
 
 end CFSG.StandardType

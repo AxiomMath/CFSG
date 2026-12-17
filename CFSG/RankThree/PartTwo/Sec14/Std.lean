@@ -58,3 +58,23 @@ theorem lB_le_centralizer (A B : Subgroup G) : lB A B ≤ Subgroup.centralizer (
   · exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2 h (Set.mem_singleton h)
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec16.ProofVB167
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec13
+open CFSG.RankThree.PartTwo.Sec14
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
+
+public theorem lB_eq_bot_of_forall_not_le {B : Subgroup G} (hΩ : ∀ F ∈ omegaA A, ¬ F ≤ B) :
+    lB A B = ⊥ :=
+  lB_eq_bot fun b d L' hc => by
+    obtain ⟨hBbd, hb, -⟩ := hc
+    refine hΩ _ hb (Subgroup.zpowers_le.mpr ?_)
+    rw [hBbd]
+    exact Subgroup.subset_closure (Set.mem_insert b _)
+
+end CFSG.RankThree.PartTwo.Sec16.ProofVB167

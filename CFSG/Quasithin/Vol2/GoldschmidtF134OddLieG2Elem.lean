@@ -19,7 +19,7 @@ theorem coe_rootHom_mem_posUnipotent (β : Root τ) (hβ : 0 < height β.1) (c :
   have h1 := (rootOperatorFamily τ).eltElement_mem_rootSubgroup (K := K) β c.toAdd
   rw [← (rootOperatorFamily τ).subgroupOf_rootSubgroup_eq K β, Subgroup.mem_subgroupOf] at h1
   have h2 : rootSubgroup τ K β.1 ≤ posUnipotent τ K := by
-    rw [← rootSpan_singleton]
+    rw [← SmithCurtis.Chev.rootSpan_singleton]
     exact rootSpan_le_posUnipotent fun α hα => by
       rw [Set.mem_singleton_iff] at hα
       subst hα

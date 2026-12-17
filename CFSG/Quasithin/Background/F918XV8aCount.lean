@@ -3,30 +3,13 @@ module
 public import CFSG.Quasithin.Background.F918X0
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.F918X
 
 open CFSG.Quasithin
-
-theorem eq_of_forall_inv_mul_mem_center {S : Type*} [Group S] [Group.IsPerfect S]
-    {σ₁ σ₂ : MulAut S} (h : ∀ g : S, (σ₁ g)⁻¹ * σ₂ g ∈ Subgroup.center S) : σ₁ = σ₂ := by
-  let δ : S →* Subgroup.center S :=
-    { toFun := fun g => ⟨(σ₁ g)⁻¹ * σ₂ g, h g⟩
-      map_one' := by ext; simp
-      map_mul' := fun g g' => by
-        ext
-        have hc := Subgroup.mem_center_iff.mp (h g) (σ₁ g')⁻¹
-        change (σ₁ (g * g'))⁻¹ * σ₂ (g * g') = ((σ₁ g)⁻¹ * σ₂ g) * ((σ₁ g')⁻¹ * σ₂ g')
-        calc (σ₁ (g * g'))⁻¹ * σ₂ (g * g')
-            = (σ₁ g')⁻¹ * ((σ₁ g)⁻¹ * σ₂ g) * σ₂ g' := by rw [map_mul, map_mul]; group
-          _ = ((σ₁ g)⁻¹ * σ₂ g) * (σ₁ g')⁻¹ * σ₂ g' := by rw [hc]
-          _ = ((σ₁ g)⁻¹ * σ₂ g) * ((σ₁ g')⁻¹ * σ₂ g') := by group }
-  ext g
-  have h1 : δ g = 1 := Group.Abelianization.commutator_le_ker δ Group.IsPerfect.mem_commutator
-  have h2 : (σ₁ g)⁻¹ * σ₂ g = 1 := congrArg Subtype.val h1
-  exact inv_mul_eq_one.mp h2
 
 theorem card_mulAut_le_of_isHat {X : Type} [Group X] [Finite X]
     (h : IsHat X (alternatingGroup (Fin 6))) : Nat.card (MulAut X) ≤ 1440 := by

@@ -1,16 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU62O10CentU62Block
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.AGLEmbedding.U62O10Cent
 
 open Matrix Finset CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU62 CFSG.AGLEmbedding.U62ThreeCent
-
-theorem sum_zmod_three {M : Type*} [AddCommMonoid M] (f : ZMod 3 → M) :
-    ∑ t : ZMod 3, f t = f 0 + f 1 + f 2 :=
-  Fin.sum_univ_three f
 
 abbrev Ncnt (κ : Fin 6 → ZMod 3) (t : ZMod 3) : ℕ := Fintype.card (Fib κ t)
 

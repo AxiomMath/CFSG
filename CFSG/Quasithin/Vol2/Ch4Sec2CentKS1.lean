@@ -44,7 +44,7 @@ theorem exists_elemAbelian_rank_three {Hb : Type} [Group Hb] [Finite Hb] {F : Ty
     apply hθ
     rw [map_mul, map_mul]
     exact (hc _ hθap g).symm
-  have hcube : (a ^ p) ^ 3 = 1 := pow_three_eq_one_of_mem_center hcen
+  have hcube : (a ^ p) ^ 3 = 1 := MS93.pow_three_eq_one_of_mem_center_statedSL hcen
   obtain ⟨b₁, hb₁K, hb₁p, hb₁S⟩ : ∃ b₁ ∈ Kb', b₁ ^ p = 1 ∧ b₁ ∉ θ.range := by
     rcases eq_or_ne p 3 with hp3' | hp3'
     · subst hp3'

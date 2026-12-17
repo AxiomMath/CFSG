@@ -19,19 +19,6 @@ open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
 
 section Pure
 
-private theorem s265e_fin_commutator_le_inner {Y : Type} [Group Y] (hY : IsCyclic (Outer Y)) :
-    commutator (MulAut Y) ≤ inner Y := by
-  have := hY
-  have hc : ∀ a b : Outer Y, a * b = b * a := isMulCommutative_iff.1 inferInstance
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g _ h _
-  refine (QuotientGroup.eq_one_iff _).1 ?_
-  have e1 : (QuotientGroup.mk g : Outer Y) * QuotientGroup.mk h =
-      QuotientGroup.mk h * QuotientGroup.mk g := hc _ _
-  simp only [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-  rw [e1]
-  group
-
 end Pure
 
 section SzBasic
@@ -42,7 +29,7 @@ private theorem s265e_fin_center_suzuki {X : Type} [Group X] {f : ℕ}
   obtain ⟨-, a, ha, K, _, _, hfa, hK, ⟨e⟩⟩ := hS
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]
   obtain ⟨-, hnt, hsimp⟩ := CFSG.LieType.Ree.suzuki_simple (K := K) ha hK'
-  obtain ⟨x, y, hxy⟩ := HDesc.exists_noncomm_of_commutator_eq_top
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_perfect
     (CFSG.LieType.Ree.suzuki_perfect (K := K) ha hK').1
   have := hsimp
   have := e.isSimpleGroup
@@ -54,14 +41,6 @@ private theorem s265e_fin_center_suzuki {X : Type} [Group X] {f : ℕ}
     have h2 := congrArg e h1
     simpa using h2.symm
 
-private theorem s265e_fin_card_sz32 {R : Type} [Group R] (hM : SuzukiModel R 2 5) :
-    Nat.card R = 32537600 := by
-  obtain ⟨-, a, -, F, _, _, hf, hF, ⟨e'⟩⟩ := hM
-  have ha : a = 2 := by omega
-  subst ha
-  rw [Nat.card_congr e'.toEquiv, CFSG.LieType.Ree.suzuki_order hF]
-  norm_num
-
 end SzBasic
 
 section Sz
@@ -70,7 +49,7 @@ section Sz
 theorem s265e_fin_sz {X : Type} [Group X] [Finite X] (hS : SuzukiModel X 2 5)
     {A : Subgroup (MulAut X)} (hA : IsElemAbelian 5 A) : Nat.card A ≤ 5 ^ 2 := by
   have hZ : Subgroup.center X = ⊥ := s265e_fin_center_suzuki hS
-  have h1 := HDesc.card_le_prime_mul_inf_inner Nat.prime_five (HDesc.suzuki_outer_cyclic hS) hA
+  have h1 := HDesc.card_le_prime_mul_inf_inner Nat.prime_five (Quasithin.H13.KGInsp4316.outer_cyclic_sz hS) hA
   obtain ⟨hel, hcard⟩ := HDesc.inner_part_elemAbelian hZ hA
   have h2 : Nat.card ↥(A ⊓ inner X) ≤ 5 := by
     rw [← hcard]
@@ -113,7 +92,7 @@ theorem s265e_fin_f4 {X : Type} [Group X] [Finite X] (hS : ReeTitsModel X .twist
     exact isCyclic_of_surjective (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).symm.toMonoidHom
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).symm.surjective
   have hAinn : A ≤ inner X :=
-    hAd.trans (sup_le le_rfl (s265e_fin_commutator_le_inner hcyc))
+    hAd.trans (sup_le le_rfl (HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner hcyc))
   obtain ⟨hA₀, hcard⟩ := HDesc.inner_part_elemAbelian hZ hA
   rw [inf_eq_left.2 hAinn] at hcard
   rw [← hcard]

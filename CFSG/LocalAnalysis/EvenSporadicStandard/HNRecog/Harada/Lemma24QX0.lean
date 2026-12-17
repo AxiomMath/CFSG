@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Sub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,16 +11,11 @@ open Subgroup CFSG.GH74.Uniqueness.SU.SU5
 
 variable {Q : Type} [Group Q]
 
-theorem perfect_top_of_commutator_eq (X : Subgroup Q) (h : ⁅X, X⁆ = X) :
-    ⁅(⊤ : Subgroup ↥X), (⊤ : Subgroup ↥X)⁆ = ⊤ := by
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map X.subtype, Subgroup.range_subtype, h]
-
 theorem card_centralizer_subtype_eq (X : Subgroup Q) {c : Q} (hc : c ∈ X)
     (hcX : centralizer ({c} : Set Q) ≤ X) :
     Nat.card ↥(centralizer ({(⟨c, hc⟩ : ↥X)} : Set ↥X)) =
       Nat.card ↥(centralizer ({c} : Set Q)) := by
-  have hmap := map_subtype_centralizer_singleton X (⟨c, hc⟩ : ↥X)
+  have hmap := map_centralizer_subtype' X (⟨c, hc⟩ : ↥X)
   rw [inf_eq_left.mpr hcX] at hmap
   have hmap' : (centralizer ({(⟨c, hc⟩ : ↥X)} : Set ↥X)).map X.subtype =
       centralizer ({c} : Set Q) := by simpa using hmap

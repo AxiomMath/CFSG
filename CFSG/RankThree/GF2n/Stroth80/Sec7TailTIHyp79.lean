@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTILocal
 public import CFSG.RankThree.GF2n.Tim79Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,17 +23,17 @@ theorem normalizer_comap_iff {X Y : Type*} [Group X] [Finite X] [Group Y] [Finit
     k ∈ normalizer ((V.comap f : Subgroup Y) : Set Y) ↔ f k ∈ normalizer (V : Set X) := by
   constructor
   · intro hk
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨w, rfl⟩ := MonoidHom.mem_range.mp (hV hz)
     have hw : k * w * k⁻¹ ∈ V.comap f :=
-      conj_mem_of_mem_normalizer hk (Subgroup.mem_comap.mpr hz)
+      uq_conj_mem hk (Subgroup.mem_comap.mpr hz)
     have hw' := Subgroup.mem_comap.mp hw
     rwa [map_mul, map_mul, map_inv] at hw'
   · intro hk
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [Subgroup.mem_comap] at hw ⊢
     rw [map_mul, map_mul, map_inv]
-    exact conj_mem_of_mem_normalizer hk hw
+    exact uq_conj_mem hk hw
 
 theorem comap {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y] {H V N : Subgroup X}
     (h : TIConfig H V N) (f : Y →* X) (hf : Function.Injective f) (hH : f.range = H) :
@@ -86,9 +89,9 @@ theorem comap {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y] {H V N : S
       obtain ⟨y, rfl⟩ := hsurjH k (mem_NormIn.1 hk).1
       have hyK : y ∈ NormIn ⊤ (V.comap f) :=
         mem_NormIn.2 ⟨Subgroup.mem_top y, (normalizer_comap_iff hVr y).mpr (mem_NormIn.1 hk).2⟩
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine mem_normalizer_of_forall fun z hz => ?_
       obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hz
-      refine Subgroup.mem_map.mpr ⟨y * p * y⁻¹, conj_mem_of_mem_normalizer (hPn y hyK) hp, ?_⟩
+      refine Subgroup.mem_map.mpr ⟨y * p * y⁻¹, uq_conj_mem (hPn y hyK) hp, ?_⟩
       rw [map_mul, map_mul, map_inv]
     have hle : P.map f ≤ N := h.pcore_le (P.map f) hP1 hP1n (hP.map f)
     intro p hp
@@ -120,9 +123,9 @@ theorem comap {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y] {H V N : S
       obtain ⟨y, rfl⟩ := hsurjH k (mem_NormIn.1 hk).1
       have hyK : y ∈ NormIn ⊤ (V.comap f) :=
         mem_NormIn.2 ⟨Subgroup.mem_top y, (normalizer_comap_iff hVr y).mpr (mem_NormIn.1 hk).2⟩
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine mem_normalizer_of_forall fun z hz => ?_
       obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hz
-      refine Subgroup.mem_map.mpr ⟨y * a * y⁻¹, conj_mem_of_mem_normalizer (hAn y hyK) ha, ?_⟩
+      refine Subgroup.mem_map.mpr ⟨y * a * y⁻¹, uq_conj_mem (hAn y hyK) ha, ?_⟩
       rw [map_mul, map_mul, map_inv]
     have hA1ab : ∀ x ∈ A.map f, ∀ y ∈ A.map f, x * y = y * x := by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -202,7 +205,7 @@ theorem hyp79_of_tiConfig {Y : Type} [Group Y] [Finite Y] {V N : Subgroup Y}
       k ∈ normalizer ((inSubgroup (pCore 2) (normalizer (V : Set Y)) : Subgroup Y) : Set Y) := by
     intro k hk
     have hkK : k ∈ normalizer (V : Set Y) := (mem_NormIn.1 hk).2
-    refine TIConfig.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hz
     refine Subgroup.mem_map.mpr ⟨⟨k, hkK⟩ * c * (⟨k, hkK⟩ : ↥(normalizer (V : Set Y)))⁻¹, ?_, ?_⟩
     · exact (CFSG.pCore_normal (p := 2) (G := ↥(normalizer (V : Set Y)))).conj_mem c hc _
@@ -219,7 +222,7 @@ theorem hyp79_of_tiConfig {Y : Type} [Group Y] [Finite Y] {V N : Subgroup Y}
       have hx' : (x : Y) ∈ N := hx
       have hg : (g : Y) ∈ NormIn ⊤ V := mem_NormIn.2 ⟨Subgroup.mem_top _, g.2⟩
       have hc : (g : Y) * (x : Y) * (g : Y)⁻¹ ∈ N :=
-        TIConfig.conj_mem_of_mem_normalizer (h.N_normal (g : Y) hg) hx'
+        uq_conj_mem (h.N_normal (g : Y) hg) hx'
       exact hc
     have hsub : N.comap (normalizer (V : Set Y)).subtype ≤ pCore 2 (normalizer (V : Set Y)) := by
       unfold pCore

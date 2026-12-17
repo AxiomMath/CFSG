@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Cited
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der72a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -16,24 +18,6 @@ open scoped commutatorElement
 section P67
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pPrimeCoreOf_conj_of_mem {r : ℕ} {N : Subgroup G} {c x : G} (hc : c ∈ N)
-    (hx : x ∈ pPrimeCoreOf r N) : c * x * c⁻¹ ∈ pPrimeCoreOf r N := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (CFSG.pPrimeCore_normal).conj_mem y hy ⟨c, hc⟩, rfl⟩
-
-theorem cen_le_normalizer_zpowers_aux (v : G) :
-    centralizer ({v} : Set G) ≤ normalizer ((zpowers v : Subgroup G) : Set G) := by
-  intro x hx
-  refine mem_normalizer_of_forall fun y hy => ?_
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hxv : Commute x v := Subgroup.mem_centralizer_singleton_iff.mp hx
-  have h : x * v ^ n * x⁻¹ = v ^ n := by
-    rw [(hxv.zpow_right n).eq]
-    group
-  rw [h]
-  exact Subgroup.zpow_mem_zpowers v n
 
 theorem prop6_7_Fm (hB12 : Bender12) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ}
     (hC : Ctx6 G z k S M p) {r : ℕ} (hr : r.Prime) {V : Subgroup G} (hV : V ≤ Op r M ⊓ Cen z)
@@ -56,7 +40,7 @@ theorem prop6_7_Fm (hB12 : Bender12) {z : G} {k : Kind} {S M : Subgroup G} {p : 
   set D : Subgroup G := pPrimeCoreOf r N with hD
   have hDM : D ≤ M := by
     have hVnorm : V ≤ normalizer (D : Set G) := fun v hv' =>
-      mem_normalizer_of_forall fun d hd => pPrimeCoreOf_conj_of_mem (hVN hv') hd
+      mem_normalizer_of_forall_conj_mem fun d hd => pPrimeCoreOf_conj_of_mem (hVN hv') hd
     have hcop : Nat.Coprime r (Nat.card ↥D) := by
       have : Nat.card ↥D = Nat.card ↥(pPrimeCore r ↥N) :=
         Subgroup.card_map_of_injective N.subtype_injective
@@ -66,7 +50,7 @@ theorem prop6_7_Fm (hB12 : Bender12) {z : G} {k : Kind} {S M : Subgroup G} {p : 
     have h := ig_11_23_thm G r hr V D hVe hVc hcop hVnorm
     refine h.trans (iSup₂_le fun v hv' => ?_)
     exact inf_le_right.trans
-      ((cen_le_normalizer_zpowers_aux v).trans (hv v hv'.1 hv'.2).2.2.2)
+      ((RankThree.PartTwo.Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers v).trans (hv v hv'.1 hv'.2).2.2.2)
   refine Fm_le_of_forall fun q hq => ?_
   by_cases hqr : q = r
   · subst hqr
@@ -74,8 +58,8 @@ theorem prop6_7_Fm (hB12 : Bender12) {z : G} {k : Kind} {S M : Subgroup G} {p : 
     exact (le_iSup₂_of_le q ⟨hq, hrπ⟩ le_rfl).trans hFπ
   · have : Fact q.Prime := ⟨hq⟩
     have hOD : Op q N ≤ D := by
-      rw [Op_def, hD, pPrimeCoreOf]
-      refine Subgroup.map_mono (le_pPrimeCore_of_normal_coprime (CFSG.pCore_normal) ?_)
+      rw [Final.Thm4.Op_eq, hD, pPrimeCoreOf]
+      refine Subgroup.map_mono (LocalAnalysis.ComponentInitial.le_pPrimeCore (CFSG.pCore_normal) ?_)
       obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (pCore_isPGroup (p := q) (G := ↥N))
       rw [hn]
       exact Nat.Coprime.pow_right n ((Nat.coprime_primes hr hq).mpr (Ne.symm hqr))

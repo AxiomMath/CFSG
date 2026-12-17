@@ -26,10 +26,10 @@ open CFSG CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.AxisCount.Baby CFSG.M
   CFSG.Monster.Visible CFSG.Monster.B CFSG.Monster.B.Short
 open CFSG.Monster.B.TwoA (hE0)
 
-private theorem shapeOK_eq_true_0 : shapeOK = true := by
+public theorem shapeOK_eq_true_0 : shapeOK = true := by
   decide +kernel
 
-private theorem babyM_data_1 :
+public theorem babyM_data_1 :
     ∀ t i : Fin 10,
       (∑ r : Fin (nrec i), sz i r * ((if tfin i r true = t then 1 else 0) +
         (if tfin i r false = t then 1 else 0))) = babyM t i := by

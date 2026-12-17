@@ -8,6 +8,10 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Field.ZMod
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -92,43 +96,24 @@ theorem exists_conj_eq_inv {X : Type*} [Group X] [Finite X] [hX : Group.IsPerfec
   rw [hg] at h3i
   exact P.not_dvd_index h3i
 
-theorem isPerfect_alternatingGroup_five : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-  ⟨commutator_alternatingGroup_eq_top (by simp)⟩
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem zmod_two_eq_one_of_isUnit {x : ZMod 2} (h : IsUnit x) : x = 1 := by
   fin_cases x
   · exact absurd h not_isUnit_zero
   · rfl
-
-theorem toGL_surjective_three :
-    Function.Surjective (Matrix.SpecialLinearGroup.toGL (n := Fin 3) (R := ZMod 2)) := by
-  intro g
-  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 :=
-    zmod_two_eq_one_of_isUnit (Matrix.isUnits_det_units g)
-  exact ⟨⟨(g : Matrix (Fin 3) (Fin 3) (ZMod 2)), hdet⟩,
-    Matrix.GeneralLinearGroup.ext fun _ _ => rfl⟩
 
 theorem isPerfect_GL_three_two : Group.IsPerfect (GL (Fin 3) (ZMod 2)) := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 3) (by norm_num)
   exact Group.IsPerfect.ofSurjective toGL_surjective_three
 
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field (𝔽 := ZMod 2) 3, Fin.prod_univ_three, ZMod.card]
-  norm_num
-
 theorem alternatingGroup_five_exists_conj_eq_inv {g : alternatingGroup (Fin 5)}
     (hg : orderOf g = 3) : ∃ h, h * g * h⁻¹ = g⁻¹ := by
   have := isPerfect_alternatingGroup_five
-  exact exists_conj_eq_inv (by rw [card_alternatingGroup_five]; decide) hg
+  exact exists_conj_eq_inv (by rw [card_alternatingGroup_fin_five]; decide) hg
 
 theorem GL_three_two_exists_conj_eq_inv {g : GL (Fin 3) (ZMod 2)} (hg : orderOf g = 3) :
     ∃ h, h * g * h⁻¹ = g⁻¹ := by
   have := isPerfect_GL_three_two
-  exact exists_conj_eq_inv (by rw [card_GL_three_two]; decide) hg
+  exact exists_conj_eq_inv (by rw [card_gl32]; decide) hg
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K3010

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2SL2
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningRoots
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -37,7 +38,7 @@ variable {F : Type} [Field F]
 theorem rootSL2_HSL_conj_uSL (τ : Tag) (β : Fin τ.rank → ℤ) (s : Fˣ) (z : F) :
     rootSL2 τ F β (HSL s) * rootSL2 τ F β (uSL z) * (rootSL2 τ F β (HSL s))⁻¹ =
       rootSL2 τ F β (uSL ((s : F) ^ 2 * z)) := by
-  rw [← map_inv, ← map_mul, ← map_mul, HSL_conj_uSL_A2]
+  rw [← map_inv, ← map_mul, ← map_mul, G2D4Models.HSL_conj_uSL_tt]
 
 theorem rootSL2_HSL_conj_vSL (τ : Tag) (β : Fin τ.rank → ℤ) (s : Fˣ) (z : F) :
     rootSL2 τ F β (HSL s) * rootSL2 τ F β (vSL z) * (rootSL2 τ F β (HSL s))⁻¹ =
@@ -99,15 +100,6 @@ section Linear
 
 variable {G : Type*} [Group G]
 
-theorem a2_map_conj_inv_map_conj (g : G) (R : Subgroup G) :
-    (R.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = R := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  rw [this, Subgroup.map_id]
-
 theorem map_conj_mem_longestFundamental {K : Type} [Group K] {D : UniversalRootDatum K}
     (g : K) {R : Subgroup K} (hR : R ∈ longestFundamental D) :
     R.map (MulAut.conj g).toMonoidHom ∈ longestFundamental D := by
@@ -121,12 +113,6 @@ theorem map_conj_mem_longestFundamental {K : Type} [Group K] {D : UniversalRootD
 end Linear
 
 section Order
-
-theorem a2_orderOf_conj_eq_two {G : Type*} [Group G] {c : G} (hc : orderOf c = 2) (g : G) :
-    orderOf (g * c * g⁻¹) = 2 := by
-  rw [← hc]
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective c
-  simpa [MulAut.conj_apply] using this
 
 end Order
 

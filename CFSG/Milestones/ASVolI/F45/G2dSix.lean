@@ -26,9 +26,6 @@ theorem burnsideF45_g2d_le_oPPrime {B : Subgroup G} (hB : IsPGroup 2 ↥B) : B �
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk')
   exact Subgroup.subset_closure ⟨hg, j, hj⟩
 
-theorem burnsideF45_g2d_oPPrime_le (B : Subgroup G) : oPPrime 2 B ≤ B :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem burnsideF45_g2d_flag_six {u w : W} (huw : Γ.Adj u w) (h3 : (Γ.neighborSet u).ncard = 3)
     (htr : ∀ a, Γ.Adj u a → ∃ g : G, g • u = u ∧ g • w = a)
     (hB : IsPGroup 2 ↥(MulAction.stabilizer G u ⊓ MulAction.stabilizer G w))
@@ -63,7 +60,7 @@ theorem burnsideF45_g2d_flag_six {u w : W} (huw : Γ.Adj u w) (h3 : (Γ.neighbor
     · exact hgw'
     · exact hgw''
   refine ⟨fun w₁ hw₁ w₂ hw₂ => ?_, fun g hg w' hw' hgw' =>
-    hker (hfix3 g (burnsideF45_g2d_oPPrime_le B hg) w' hw'.1 hw'.2 hgw')⟩
+    hker (hfix3 g (burnsideF4d_oPPrime_le B hg) w' hw'.1 hw'.2 hgw')⟩
   by_cases h12 : w₁ = w₂
   · exact ⟨1, Subgroup.one_mem _, by rw [one_smul, h12]⟩
   have hw₁N : Γ.Adj u w₁ := hw₁.1

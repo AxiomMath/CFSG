@@ -112,7 +112,7 @@ theorem S16gRowCtx.threeNat (h : S16gRowCtx D V₀ V L hV)
   have : Finite (Vtil V₀ V hV) := inferInstance
   have hMS : D.M ≤ stabTil V₀ V := s16g_le_stabTil h.setting
   refine threeNat_of_component_data (fun w => ?_) ?_ h.mBar_le_normalizer ?_ h.quasi h.comm_top ?_ htrans
-  · simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+  · simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV w
   · simpa [lBar] using barSub_mono V₀ V hV h.setting.hyp151.le
   · have hsub : CFSG.ABGLocalTools.IsSylowOf 2 (D.T.subgroupOf (stabTil V₀ V))
         (D.M.subgroupOf (stabTil V₀ V)) := by

@@ -23,7 +23,7 @@ theorem rf4_kLevel_le_two {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)
 
 theorem rf4_eq_of_glaPComponent {p : ℕ} {G : Type} [Group G] [Finite G] {X I : Subgroup G}
     (hI : GLAPComponent p X I) (hXq : CFSG.Open.IsQuasisimple ↥X) : I = X :=
-  CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.eq_of_perfect_subnormal_of_quasisimple
+  HardMathSupport.Solomon.Coordinator.gfr1_eq_of_subnormal
     hXq hI.1 hI.2.1 (glaPComponent_perfect hI) (glaPComponent_ne_bot' hI)
 
 theorem rf4_pSimple_equiv_center {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
@@ -79,11 +79,6 @@ theorem rf4_level_of_simple_derived {p : ℕ} (hp : p.Prime) {G : Type} [Group G
     rw [kLevel_congr p f]
     exact hk
 
-theorem rf4_congr_self {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
-
 theorem rf4_claim_congr {p j : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
     (e : G ≃* G) (α : MulAut G)
     (h : ∀ I : Subgroup G, GLAPComponent p (fixSubgroup α) I → kLevel p (PSimple p I) ≤ j) :
@@ -104,13 +99,6 @@ noncomputable def rf4_commutatorEquiv {A B : Type} [Group A] [Group B] (e : A �
     (MulEquiv.subgroupCongr (by
       rw [commutator_def, commutator_def, Subgroup.map_commutator,
         Subgroup.map_top_of_surjective _ e.surjective]))
-
-theorem rf4_nonab_of_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (hc : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup S := { ‹Group S› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := S)).1 ‹IsSimpleGroup S›)
 
 theorem rf4_card_tits
     {S : Type} [Group S] (he : Nonempty (S ≃* (TauCeti.CFSGIndex.lie

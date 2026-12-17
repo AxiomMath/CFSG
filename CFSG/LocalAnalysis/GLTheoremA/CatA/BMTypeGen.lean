@@ -23,11 +23,6 @@ structure TypeHyp (P : TauCeti.CFSGIndex → Prop) (n : ℕ) : Prop where
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem catalogIs_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    {P : TauCeti.CFSGIndex → Prop} (h : catalogIs S' P) : catalogIs S P := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.trans f⟩⟩
-
 theorem comp_data_of_type {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : TypeHyp P n)
     {C J : Subgroup G} (hO : GLAPPrimeCoreOf 3 C = ⊥) (hJ : GLAPComponent 3 C J)
     (hT : catalogIs (PSimple 3 J) P) :
@@ -40,12 +35,12 @@ theorem comp_data_of_type {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : TypeH
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   let eS : (↥J ⧸ Subgroup.center ↥J) ≃* PSimple 3 J :=
     QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)
-  have hcat : catalogIs (↥J ⧸ Subgroup.center ↥J) P := catalogIs_of_mulEquiv eS hT
+  have hcat : catalogIs (↥J ⧸ Subgroup.center ↥J) P := MovingAround.Lemma1315b.catalogIs_of_equiv eS hT
   have hidx : (Subgroup.center ↥J).index = n := by
     rw [Subgroup.index]
     exact hP.card _ hcat
   have hZ : IsPGroup 3 ↥(Subgroup.center ↥J) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       Nat.prime_three hcore
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.1 hZ)
@@ -63,7 +58,7 @@ theorem not_pow_six_dvd_card_mulAut {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (
     CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot_injective_of_perfect hperf
   have h1 : Nat.card (MulAut ↥J) ∣ Nat.card (MulAut (↥J ⧸ Subgroup.center ↥J)) :=
     Subgroup.card_dvd_of_injective _ hinj
-  have h2 := CFSG.LocalAnalysis.GLTheoremA.card_mulAut_dvd_outer (↥J ⧸ Subgroup.center ↥J)
+  have h2 := AGLEmbedding.card_mulAut_dvd_outer_mul (↥J ⧸ Subgroup.center ↥J)
   have hn : Nat.card (↥J ⧸ Subgroup.center ↥J) = n := hP.card _ hcat
   rw [hn] at h2
   have hout := hP.out _ hcat

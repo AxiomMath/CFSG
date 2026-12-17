@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -88,14 +89,6 @@ theorem card_ker_pullback_fst [Finite G] :
       left_inv := fun p => Subtype.ext (Subtype.ext (Prod.ext ((mem_ker_fst_iff p.1).mp p.2).symm rfl))
       right_inv := fun k => Subtype.ext rfl }
 
-theorem map_commutator_eq_top {P Q : Type*} [Group P] [Group Q] [Group.IsPerfect Q] (f : P →* Q)
-    (hf : Function.Surjective f) : Subgroup.map f (commutator P) = ⊤ := by
-  have hmap : Subgroup.map f ⊤ = ⊤ := by
-    rw [← MonoidHom.range_eq_map]
-    exact MonoidHom.range_eq_top.mpr hf
-  rw [commutator_def, Subgroup.map_commutator, hmap]
-  exact Group.isPerfect_def.mp ‹Group.IsPerfect Q›
-
 theorem card_quotient_commutator_dvd_ker {P Q : Type*} [Group P] [Group Q] (f : P →* Q)
     (hf : Subgroup.map f (commutator P) = ⊤) :
     Nat.card (P ⧸ commutator P) ∣ Nat.card f.ker := by
@@ -125,12 +118,12 @@ theorem isPerfect_pullback [Finite L] [Finite G] [Group.IsPerfect L] [Group.IsPe
   have h1 : Nat.card (pullback φ ψ ⧸ commutator (pullback φ ψ)) ∣ Nat.card φ.ker := by
     have h := card_quotient_commutator_dvd_ker
       ((MonoidHom.snd L G).comp (pullback φ ψ).subtype)
-      (map_commutator_eq_top _ (pullback_snd_surjective hφ))
+      (derived_map_eq_top _ (pullback_snd_surjective hφ))
     rwa [card_ker_pullback_snd] at h
   have h2 : Nat.card (pullback φ ψ ⧸ commutator (pullback φ ψ)) ∣ Nat.card ψ.ker := by
     have h := card_quotient_commutator_dvd_ker
       ((MonoidHom.fst L G).comp (pullback φ ψ).subtype)
-      (map_commutator_eq_top _ (pullback_fst_surjective hψ))
+      (derived_map_eq_top _ (pullback_fst_surjective hψ))
     rwa [card_ker_pullback_fst] at h
   have h3 := Nat.dvd_gcd h1 h2
   rw [Nat.Coprime.gcd_eq_one hcop] at h3

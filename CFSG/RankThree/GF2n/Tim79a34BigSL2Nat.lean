@@ -52,7 +52,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -65,7 +64,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -84,11 +82,9 @@ public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aSec34Centre
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -489,7 +485,7 @@ theorem upperElt_one_commutator_ne_one (F : Type) [Field F] [CharP F 2] :
   intro h
   have h01 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
     ((g : Matrix (Fin 2) (Fin 2) F) 0 1)) h
-  simp [commutatorElement_def, coe_upperElt, coe_lowerElt, Matrix.mul_apply,
+  simp [commutatorElement_def, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply,
     Fin.sum_univ_two, CharTwo.neg_eq] at h01
   have h2 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
   have h3 : (1 : F) + 1 + 1 = 1 := by rw [h2]; ring
@@ -580,7 +576,7 @@ private theorem mem_left_of_centralizes {A B Pz U : Subgroup G} {n : G}
     (hUn : ∀ u ∈ U, u * n = n * u) (hUA : ∀ u ∈ U, ∀ a ∈ A, u * a = a * u)
     (hCWU : wOf V H ⊓ Subgroup.centralizer (U : Set G) = Pz ⊓ wOf V H)
     (hdisj : (Pz ⊓ wOf V H) ⊓ B = ⊥) : n ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAB hn
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hn
   have hbcomm : ∀ u ∈ U, u * b = b * u := by
     intro u hu
     have h1 := hUn u hu

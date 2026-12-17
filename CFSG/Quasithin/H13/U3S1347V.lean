@@ -5,6 +5,11 @@ public import CFSG.Quasithin.H13.NQS134Defs
 public import CFSG.Quasithin.H13.U3S1347O
 public import CFSG.Quasithin.H13.U3S1347R
 public import CFSG.Quasithin.H13.U3S1347T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -49,7 +54,7 @@ theorem s1347_A6_I (h1345 : NQS134.Stmt13_4_5) (S : A6.Setting134 G T L V) {H₁
       (centralizer_le (SetLike.coe_subset_coe.2 hIV))
   have hKC : K₀ ⊓ centralizer (I : Set G) = pCoreOf 2 K₀ := by
     refine le_antisymm (le_pCoreOf_of_normal inf_le_left (fun k hk => mem_normalizer_inf_of
-      (le_normalizer hk) (mem_normalizer_centralizer_of_mem (hKI hk))) hs fun hle => ?_)
+      (le_normalizer hk) (mem_normalizer_centralizer_of_mem_normalizer (hKI hk))) hs fun hle => ?_)
       (le_inf (pCoreOf_le 2 K₀) hO)
     exact hKIc (hle.trans (sup_le inf_le_right hO))
   have hcardK : Nat.card (↥K₀ ⧸ CFSG.pCore 2 ↥K₀) = 360 := by
@@ -58,7 +63,7 @@ theorem s1347_A6_I (h1345 : NQS134.Stmt13_4_5) (S : A6.Setting134 G T L V) {H₁
       Fintype.card_fin]
     decide
   have hcardA : Nat.card (autOn K₀ I) = 360 := by
-    rw [card_autOn_eq_relIndex hKI, hKC, ← hcardK, relIndex, pCoreOf_subgroupOf_eq_pCore]
+    rw [AutOn.card_autOn_eq_relIndex hKI, hKC, ← hcardK, relIndex, subgroupOf_pCoreOf_eq]
     rfl
   rcases hIcases with ⟨h5, -⟩ | ⟨h6, hb⟩ | ⟨-, h2, -⟩ | ⟨hLie, -⟩
   ·
@@ -80,8 +85,8 @@ theorem s1347_A6_I (h1345 : NQS134.Stmt13_4_5) (S : A6.Setting134 G T L V) {H₁
       intro t ht
       have htz : t * z * t⁻¹ ∈ I ⊓ centralizer (K₀ : Set G) :=
         (mem_normalizer_iff.1 (mem_normalizer_inf_of (hTI ht)
-          (mem_normalizer_centralizer_of_mem (hTN ht))) z).1 hz
-      rcases eq_one_or_eq_of_card_two h2 hz hz1 htz with h1 | h1
+          (mem_normalizer_centralizer_of_mem_normalizer (hTN ht))) z).1 hz
+      rcases Goldschmidt.eq_one_or_eq_of_card_eq_two h2 hz hz1 htz with h1 | h1
       · exfalso
         apply hz1
         calc z = t⁻¹ * (t * z * t⁻¹) * t := by group
@@ -93,7 +98,7 @@ theorem s1347_A6_I (h1345 : NQS134.Stmt13_4_5) (S : A6.Setting134 G T L V) {H₁
     have hzC : ∀ g ∈ H₁ ⊔ H₂, g * z = z * g := by
       intro g hg
       rw [hsup] at hg
-      obtain ⟨k, hk, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTN).1 hg
+      obtain ⟨k, hk, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hg
       have hkz : k * z = z * k := mem_centralizer_iff.1 (mem_inf.1 hz).2 k hk
       calc k * t * z = k * (t * z) := by group
         _ = k * (z * t) := by rw [hzT t ht]
@@ -101,15 +106,15 @@ theorem s1347_A6_I (h1345 : NQS134.Stmt13_4_5) (S : A6.Setting134 G T L V) {H₁
         _ = z * k * t := by rw [hkz]
         _ = z * (k * t) := by group
     have hzH : z ∈ cZ T H₁ ⊓ cZ T H₂ :=
-      mem_inf.2 ⟨mem_inf.2 ⟨hzZ, mem_centralizer_iff.2 fun g hg => hzC g (mem_sup_left hg)⟩,
-        mem_inf.2 ⟨hzZ, mem_centralizer_iff.2 fun g hg => hzC g (mem_sup_right hg)⟩⟩
+      mem_inf.2 ⟨mem_inf.2 ⟨hzZ, mem_centralizer_iff.2 fun g hg => hzC g (Subgroup.mem_sup_left hg)⟩,
+        mem_inf.2 ⟨hzZ, mem_centralizer_iff.2 fun g hg => hzC g (Subgroup.mem_sup_right hg)⟩⟩
     rw [hZinf, mem_bot] at hzH
     exact hz1 hzH
   ·
     exfalso
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hLie
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hLie
     have := Nat.card_congr e.toEquiv
-    rw [hcardK, HSType.card_SL_three_two] at this
+    rw [hcardK, E9P2.FinL3.card_sl3] at this
     norm_num at this
 
 @[expose] def duadList : List (Perm (Fin 6)) :=
@@ -190,7 +195,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hV₀N : H₁ ⊔ H₂ ≤ normalizer (v0Of T H₁ H₂ : Set G) := hred.2.1
   have hTN : T ≤ normalizer (K₀ : Set G) := hTH.trans hN
   have hZT : ∀ z ∈ quasithinOmegaOneCenter T, ∀ t ∈ T, t * z = z * t := fun z hz t ht =>
-    mem_centralizer_iff.1 (s134_Z_le_center T hz).2 t ht
+    mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hz).2 t ht
   have hD1 : ∀ σ, InD6 σ → InP1 σ := fun σ h => ⟨h.1, h.2.1⟩
   have hHpP1 : ∀ h : ↥(H₁ ⊔ H₂), (h : G) ∈ Hp → InP1 (ρ h) := by
     intro h hh
@@ -206,7 +211,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have h1 : ψ (conjAct I ⟨h, hH₀I h.2⟩ w₀) = ψ w₀ := by
       rw [hψ, hψw₀]
       exact Subtype.ext ((fix_dv45_iff _).2 hh)
-    rw [← conjAct_val (hH₀I h.2), ψ.injective h1]
+    rw [← SimsF5.tr_conjAct_apply (hH₀I h.2), ψ.injective h1]
   have hw₀Z : (w₀ : G) ∈ quasithinOmegaOneCenter T := by
     refine subset_closure ⟨⟨hV₀T (hIV w₀.2), mem_centralizer_iff.2 fun t ht => ?_⟩,
       hV₀.2 _ (hIV w₀.2)⟩
@@ -246,7 +251,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have hgk : g * k ∈ K₀ ⊔ T := by
       rw [← hsup]
       exact mul_mem hg (hKH k.2)
-    obtain ⟨k', hk', t, ht, he⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTN).1 hgk
+    obtain ⟨k', hk', t, ht, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hgk
     refine ⟨⟨k', hk'⟩, ?_⟩
     rw [he]
     have h1 := hZT y hyZ t ht
@@ -279,7 +284,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     intro k hk
     have hm : ρ ⟨k, hKH k.2⟩ ∈ (Hl.subgroupOf (H₁ ⊔ H₂)).map ρ := by
       rw [hL]
-      exact mem_sup_left (mem_inf.2 ⟨hk, (θ k).2⟩)
+      exact Subgroup.mem_sup_left (mem_inf.2 ⟨hk, (θ k).2⟩)
     obtain ⟨h, hh, hhk⟩ := hm
     have h1 : ρ (h⁻¹ * ⟨k, hKH k.2⟩) = 1 := by rw [map_mul, map_inv, hhk, inv_mul_cancel]
     have hc : (h : G)⁻¹ * k ∈ centralizer (v0Of T H₁ H₂ : Set G) := (hker _).1 h1
@@ -299,7 +304,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     apply hyp
     refine mem_centralizer_iff.2 fun h hh => ?_
     have hh0 : h ∈ K₀ ⊔ T := hsup ▸ hHp hh
-    obtain ⟨k, hk, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTN).1 hh0
+    obtain ⟨k, hk, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hh0
     have h1 := hcon ⟨k, hk⟩
     have h2 := hZT y hyZ t ht
     calc k * t * y = k * (t * y) := by group
@@ -332,7 +337,7 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
         obtain ⟨k, hk, hkσ⟩ := (hρK σ).2 hσA
         have h1 := hFe ⟨k, hk⟩ ⟨w₀, hIVy w₀.2⟩
         have h2 : conjAct Vy ⟨k, hKVy hk⟩ ⟨w₀, hIVy w₀.2⟩ = ⟨w₀, hIVy w₀.2⟩ := Subtype.ext (by
-          rw [conjAct_val]
+          rw [SimsF5.tr_conjAct_apply]
           exact hw₀fix ⟨k, hKH hk⟩ (hkσ ▸ hσ))
         have e : ((θ ⟨k, hk⟩ : ↥(alternatingGroup (Fin 6))) : Perm (Fin 6)) = σ := hkσ
         rw [e, h2] at h1
@@ -360,16 +365,16 @@ theorem s1347_A6_top (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
           rw [hkσ]
         have h3 := ψ.injective h2'
         have hv' : (v : G) = k * w₀ * k⁻¹ := by
-          rw [← conjAct_val (hH₀I (hKH hk)) w₀, h3]
+          rw [← SimsF5.tr_conjAct_apply (hH₀I (hKH hk)) w₀, h3]
         have e : v = conjAct Vy ⟨k, hKVy hk⟩ ⟨w₀, hIVy w₀.2⟩ :=
-          Subtype.ext (by rw [conjAct_val]; exact hv')
+          Subtype.ext (by rw [SimsF5.tr_conjAct_apply]; exact hv')
         rw [e, hFe ⟨k, hk⟩, hFw₀, map_one]
   have hX : v0Of T H₁ H₂ ≤ I ⊔ Vy := by
     show conjClosure (quasithinOmegaOneCenter T) (H₁ ⊔ H₂) ≤ I ⊔ Vy
     refine conjClosure_le fun h hh z hz => ?_
-    have hxc : h * x * h⁻¹ ∈ I ⊔ Vy := mem_sup_left ((mem_normalizer_iff.1 (hH₀I hh) x).1 hxI)
+    have hxc : h * x * h⁻¹ ∈ I ⊔ Vy := Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hH₀I hh) x).1 hxI)
     have hyc : h * y * h⁻¹ ∈ I ⊔ Vy :=
-      mem_sup_right ((mem_normalizer_iff.1 (hH₀Vy hh) y).1 hyVy)
+      Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hH₀Vy hh) y).1 hyVy)
     rcases hZ z hz with h1 | h1 | h1 | h1 <;> rw [h1]
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
@@ -438,7 +443,7 @@ theorem s1347_A6_data (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
     (hρK _).1 ⟨k, hk, rfl⟩
   have h3₁ := s1347_relIndex_three S h.inH₁.1 h.s3₁
   have h3₂ := s1347_relIndex_three S h.inH₂.1 h.s3₂
-  have hO₂T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₂T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hnot : ∀ {Hi : Subgroup G}, T ≤ Hi → T.relIndex Hi = 3 →
       ¬ oTwoRes Hi ≤ pCoreOf 2 (H₁ ⊔ H₂) := by
     intro Hi hTi h3 hle
@@ -517,7 +522,7 @@ theorem s1347_concl_iv (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
       hcentK
   have hsyl₀ : IsSylowTwoOf T (H₁ ⊔ H₂) := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
   have hTH : T ≤ H₁ ⊔ H₂ := hsyl₀.1
-  have hO₂T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₂T : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hred := s1347_reduced S hH₀
   have hI16 : Nat.card I = 16 := by
     rw [Nat.card_congr ψ.toEquiv]

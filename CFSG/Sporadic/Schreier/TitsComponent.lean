@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Schreier.TitsInv
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LieType.Ree.SuzukiOvoidAction
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -70,13 +73,13 @@ theorem hasTwoCore_titsH :
   have := AT_Tits_intrinsic_local_pair.2.2.2.2.2.2.1
   ⟨titsJ.subgroupOf titsH, this,
     IsPGroup.of_card (n := 9)
-      (by rw [card_subgroupOf_eq titsJ_le_titsH, titsQJ_facts.2.2.2]; norm_num),
+      (by rw [natCard_subgroupOf titsJ_le_titsH, titsQJ_facts.2.2.2]; norm_num),
     centralizer_subgroupOf_le titsJ_le_titsH CHJ_le_J⟩
 
 theorem hasTwoCore_titsCt :
     HasTwoCore titsCt :=
   ⟨titsQ.subgroupOf titsCt, titsQ_normal,
-    IsPGroup.of_card (n := 8) (by rw [card_subgroupOf_eq inf_le_left, card_titsQ]; norm_num),
+    IsPGroup.of_card (n := 8) (by rw [natCard_subgroupOf inf_le_left, card_titsQ]; norm_num),
     centralizer_subgroupOf_le inf_le_left titsCCQ_le⟩
 
 theorem hasTwoCore_centralizer_of_conj {x y : titsD} (h : IsConj y x)
@@ -84,14 +87,14 @@ theorem hasTwoCore_centralizer_of_conj {x y : titsD} (h : IsConj y x)
   obtain ⟨g, hg⟩ := isConj_iff.1 h
   have e : Subgroup.centralizer {y} ≃* Subgroup.centralizer {x} :=
     ((Subgroup.centralizer {y}).equivMapOfInjective _ (MulAut.conj g).injective).trans
-      (MulEquiv.subgroupCongr (by rw [map_conj_centralizer, hg]))
+      (MulEquiv.subgroupCongr (by rw [map_conj_cen, hg]))
   exact hy.of_equiv e.symm
 
 theorem hasTwoCore_centralizer_of_map_eq {y : titsD} {X : Subgroup (Equiv.Perm (Fin 1755))}
     (hX : titsD ⊓ Subgroup.centralizer {(y : Equiv.Perm (Fin 1755))} = X) (h : HasTwoCore X) :
     HasTwoCore (Subgroup.centralizer {y}) :=
   h.of_equiv (((Subgroup.centralizer {y}).equivMapOfInjective _ titsD.subtype_injective).trans
-    (MulEquiv.subgroupCongr (by rw [map_subtype_centralizer, hX])))
+    (MulEquiv.subgroupCongr (by rw [map_subtype_centralizer_eq, hX])))
 
 theorem titsD_involution_centralizer_component_free
     (x : titsD) (hx : orderOf x = 2)
@@ -168,7 +171,7 @@ theorem suzuki_involution_centralizer_solvable
       (Subgroup.inclusion_injective hle)
   have e : Subgroup.centralizer {t} ≃* Subgroup.centralizer {g * t * g⁻¹} :=
     ((Subgroup.centralizer {t}).equivMapOfInjective _ (MulAut.conj g).injective).trans
-      (MulEquiv.subgroupCongr (map_conj_centralizer g t))
+      (MulEquiv.subgroupCongr (map_conj_cen g t))
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 end Suzuki
@@ -184,3 +187,19 @@ theorem CTI_Suzuki_Tits_involution_centralizers_component_free :
   exact not_isComponent_of_solvable L inferInstance
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional
+open Subgroup
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Tits
+open scoped commutatorElement
+
+public theorem isCharacteristicP_of_hasTwoCore {X : Type*} [Group X] (h : HasTwoCore X) :
+    CFSG.IsCharacteristicP 2 X := by
+  obtain ⟨J, hJ, hJ2, hJC⟩ := h
+  have hle : J ≤ CFSG.pCore 2 X := le_sSup ⟨hJ, hJ2⟩
+  exact (centralizer_le hle).trans (hJC.trans hle)
+
+end CFSG.ComponentClassification.RankTwoExceptional

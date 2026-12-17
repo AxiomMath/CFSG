@@ -108,12 +108,6 @@ omit [Finite F] in
 theorem mem_Kf {x : F} : x ∈ (Kf a : Subfield F) ↔ sg a x = x := Iff.rfl
 
 omit [Finite F] in
-theorem eq_one_of_mul_self_eq_one {k : F} (h : k * k = 1) : k = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have : (k - 1) ^ 2 = 0 := by linear_combination h + (1 - k) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
-
-omit [Finite F] in
 theorem card_Kf_le (ha : 0 < a) : Nat.card ((Kf a : Subfield F) : Set F) ≤ 2 ^ a := by
   classical
   have hp : 1 < 2 ^ a := Nat.one_lt_two_pow ha.ne'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Tools
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,20 +14,6 @@ open CFSG Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.Asc76X
   CFSG.ComponentClassification.AschbacherToolkit.Bender
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_mul_self {E : Subgroup G} (h : ∀ x ∈ E, x * x = 1) :
-    Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => by rw [sq]; exact h x hx⟩
-  have ha : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_right (h a a.2)
-  have hb : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_right (h b b.2)
-  have hab : ((a : G) * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (h _ (E.mul_mem a.2 b.2))
-  change (a : G) * b = b * a
-  rw [← hab, mul_inv_rev, ha, hb]
-
-omit [Finite G] in
-theorem isPGroup_of_mul_self {E : Subgroup G} (h : ∀ x ∈ E, x * x = 1) : IsPGroup 2 E :=
-  fun x => ⟨1, Subtype.ext (by rw [pow_one, coe_pow, sq, coe_one]; exact h x x.2)⟩
 
 omit [Finite G] in
 theorem mul_self_eq_one_of_dihedral_four {D : Subgroup G}
@@ -70,7 +58,7 @@ theorem le_normalizer_of_involutionClosed {D S : Subgroup G} (hD : ∀ x ∈ D, 
   by_contra hle
   set H := S ⊓ normalizer (D : Set G) with hH
   have hlt : H < S := lt_of_le_of_ne inf_le_left fun h => hle (h ▸ inf_le_right)
-  obtain ⟨y, hyS, hyH, hyN⟩ := exists_mem_normalizer_of_lt hS hlt
+  obtain ⟨y, hyS, hyH, hyN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hS hlt
   apply hyH
   refine mem_inf.mpr ⟨hyS, ?_⟩
   have hsub : ∀ d ∈ D, y * d * y⁻¹ ∈ D := by
@@ -133,7 +121,7 @@ theorem card_le_four_of_fourgroup
     {P : Subgroup G} (hP : IsSylowOf 2 P (normalClosure (D : Set G))) {E : Subgroup G}
     (hEP : E ≤ P) (hE : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hDS⟩ := exists_isSylowOf_ge_of_le (le_top : D ≤ ⊤) (isPGroup_of_mul_self hD)
+  obtain ⟨S, hS, hDS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : D ≤ ⊤) (isPGroup_two_of_sq hD)
   have hSN := le_normalizer_of_involutionClosed hD hcl hS.isPGroup hDS
   have hwc : ∀ g : G, rightConjugate D g ≤ S → rightConjugate D g = D := by
     intro g hg

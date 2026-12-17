@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -56,12 +55,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -71,6 +67,8 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -182,9 +180,9 @@ theorem factorization_card_orthogonalGroup {K V : Type} [Field K] [Finite K] [Ad
 
 theorem factorization_two_pow_mul {p : ℕ} (hp2 : p ≠ 2) (a N : ℕ) (hN : N ≠ 0) :
     (2 ^ a * N).factorization p = N.factorization p := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hN, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
-    Finsupp.single_apply, ite_eq_right (Ne.symm hp2), smul_zero, zero_add]
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hN, add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization Nat.prime_two,
+    Finsupp.single_apply, ite_eq_right hp2, smul_zero, zero_add]
 
 theorem factorization_four_mul {p : ℕ} (hp2 : p ≠ 2) {N : ℕ} (hN : N ≠ 0) :
     (4 * N).factorization p = N.factorization p :=
@@ -196,7 +194,7 @@ theorem card_orthogonalGroup_eq_four_mul {K V : Type} [Field K] [Finite K] [AddC
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) =
       4 * Nat.card (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)) := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   obtain ⟨T, hT, hTQ⟩ : ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0 := by
     by_contra hno
@@ -242,7 +240,7 @@ theorem pPrimeCore_blockP_eq_bot {K : Type} [Field K] [Finite K] (hK : ringChar 
       exact QuotientGroup.subsingleton_quotient_top
     exact false_of_nontrivial_of_subsingleton (↥(blockP K hw C) ⧸ pPrimeCore 2 ↥(blockP K hw C))
   have hle : pPrimeCore 2 ↥(blockP K hw C) ≤ center ↥(blockP K hw C) :=
-    (LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq _).resolve_right hne
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq _).resolve_right hne
   refine eq_bot_iff.2 fun z hz => ?_
   have hz2 : z ^ 2 = 1 := sq_eq_one_of_mem_center_blockP hw hK hCc hNF (hle hz)
   have hcop := LocalAnalysis.ComponentInitial.coprime_orderOf_of_mem_pPrimeCore (p := 2) hz
@@ -381,7 +379,7 @@ theorem eq_two_mul_of_blockP_four {K : Type} [Field K] [Finite K] (hK : ringChar
   have hle := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
     (Subgroup.card_subgroup_dvd_card (commutator (TauCeti.QuadraticMap.orthogonalGroup Q))) p
   rw [hfacX, hfacO] at hle
-  have hodd : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   obtain ⟨-, hnexc, -⟩ :=
     LocalAnalysis.ComponentInitial.orthogonal_low_dimensional_fixed_derived_component_coverage Q
       hQnd (Or.inl ⟨hodd, Or.inr (Or.inl hdim)⟩)

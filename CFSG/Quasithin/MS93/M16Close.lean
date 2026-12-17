@@ -51,7 +51,7 @@ theorem mem_commV_of_fix {t : SL3 F} (ht : t * t = 1) (ht1 : t ≠ 1) {v : V} (h
   have hc : ∀ g k, c (g * k) = ⟨ρ g (c k), rho_mem_commV ρ g (c k).2⟩ * c g := fun g k =>
     Subtype.ext (by
       change ρ (g * k) v * v⁻¹ = ρ g (ρ k v * v⁻¹) * (ρ g v * v⁻¹)
-      rw [rho_mul, map_mul (ρ g), map_inv (ρ g)]
+      rw [ML3.rho_mul_apply, map_mul (ρ g), map_inv (ρ g)]
       group)
   have hf : S4A.IsCocycle3 f := by
     intro g k

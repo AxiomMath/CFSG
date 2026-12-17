@@ -38,11 +38,11 @@ theorem q8 : ruFiveQ8Check = true := by
   unfold ruFiveQ8Check
   rw [eI, eJ, CFSG.KC.BfsPin.validA_unpack pI, CFSG.KC.BfsPin.validA_unpack pJ,
     pow_unpack hw pI 4, pow_unpack hw pI 2, pow_unpack hw pJ 2, CFSG.KC.BfsPin.idA_eq hw,
-    eqA_unpack hw (permB_ppow hw pI 4) hid, eqA_unpack hw (permB_ppow hw pI 2) hid,
-    eqA_unpack hw (permB_ppow hw pI 2) (permB_ppow hw pJ 2), comp_unpack hw pJ pI,
-    inv_unpack pJ, comp_unpack hw (permB_pcomp hw pJ pI) (permB_pinvS hw pJ), inv_unpack pI,
-    eqA_unpack hw (permB_pcomp hw (permB_pcomp hw pJ pI) (permB_pinvS hw pJ))
-      (permB_pinvS hw pI), kI4, kI2, kIJ, kRel]
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppow hw pI 4) hid, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppow hw pI 2) hid,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_ppow hw pI 2) (permB_ppow hw pJ 2), comp_unpack hw pJ pI,
+    inv_unpack pJ, comp_unpack hw (CFSG.KC.Wit3.permB_mul hw pJ pI) (CFSG.KC.Wit3.permB_inv hw pJ), inv_unpack pI,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw (CFSG.KC.Wit3.permB_mul hw pJ pI) (CFSG.KC.Wit3.permB_inv hw pJ))
+      (CFSG.KC.Wit3.permB_inv hw pI), kI4, kI2, kIJ, kRel]
   rfl
 
 end CertificateChecks.KernelMisc.RuFive

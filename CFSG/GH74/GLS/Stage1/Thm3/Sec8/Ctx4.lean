@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,10 +13,6 @@ open scoped commutatorElement Pointwise
 
 theorem conjugate_eq_comap {G : Type} [Group G] (H : Subgroup G) (g : G) :
     conjugate H g = H.comap (MulAut.conj g).toMonoidHom := (cj_eq_conjugate H g).symm
-
-theorem mem_conjugate_iff {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  rw [conjugate_eq_comap]; exact Iff.rfl
 
 namespace Setup8
 
@@ -31,19 +28,19 @@ theorem hz_inv_mem_U (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : h⁻¹ * z 
 theorem V₁h_le_W (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     conjugate (Vof S K₁ W₂) h ≤ Wsub S U := by
   intro x hx
-  have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hx
+  have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
   exact ((Subgroup.mem_normalizer_iff.1 hs.h_W) x).2 (hs.V₁_le_W hII hq hx')
 
 theorem V₁h_le_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : conjugate (Vof S K₁ W₂) h ≤ S1 S K₁ := by
   intro x hx
-  have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hx
+  have hx' : h * x * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
   have hxW : x ∈ Wsub S U := hs.V₁h_le_W hII hq hx
   refine ⟨hxW.1, ?_⟩
   have hvW : h * x * h⁻¹ ∈ Wsub S U := hs.V₁_le_W hII hq hx'
   have hxe : x = h⁻¹ * (h * x * h⁻¹) * h := by group
   by_cases hvz : h * x * h⁻¹ ∈ zpowers z
-  · rcases (M.mem_zpowers_of_sq hs.z_sq).1 hvz with h1 | h1
+  · rcases (mem_zpowers_iff_of_mul_self hs.z_sq).1 hvz with h1 | h1
     · rw [hxe, h1]
       simp
     · rw [hxe, h1]
@@ -107,8 +104,8 @@ theorem comm_V (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
   rcases hs.P_le_norm_K₁h hII hrec hK hXP hXW c hc with hcn | hcz
   ·
     have hvK : v ∈ conjugate K₁ h := by
-      rw [mem_conjugate_iff]
-      have : h * v * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hv
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      have : h * v * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv
       exact this.2.2
     have h1 : c * v * c⁻¹ ∈ conjugate K₁ h := by
       have := (Subgroup.mem_normalizer_iff.1 hcn) v
@@ -124,7 +121,7 @@ theorem comm_V (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
       · intro x hx hx2; exact hM.inv_comp (Or.inl rfl) hx hx2
       · intro x hx hx2; exact hM.inv_comp hK ((hXP hx).2) hx2
       · intro x
-        exact mem_conjugate_iff
+        exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
       · exact (hs.S_pgroup hII).to_le ((inf_le_right : conjugate K₁ h ⊓ X ≤ X).trans
           ((hXP.trans inf_le_left)))
     have h4 : c * v * c⁻¹ * v⁻¹ ∈ conjugate K₁ h ⊓ X := ⟨h2, h3⟩
@@ -134,7 +131,7 @@ theorem comm_V (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
   ·
     have hvW : v ∈ Wsub S U := hs.V₁h_le_W hII hq hv
     have hzv : z * v = v * z := (Subgroup.mem_centralizer_iff.1 hvW.2) z hs.z_mem
-    rcases (M.mem_zpowers_of_sq hs.z_sq).1 hcz with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self hs.z_sq).1 hcz with rfl | rfl
     · simp
     · exact hzv
 

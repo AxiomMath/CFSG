@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1FusionNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem mem_centralizer_of_conj_eq {n : J ⧸ Subgroup.center J}
   obtain ⟨v, hv, rfl⟩ := hb.mem_e1EBar_iff.mp hs
   have h := d.conj_caseC3Word_of_e1E (wa := 32) (we := 2)
     (by rw [hnu, CaseC3BCD.caseC3Word_thirtytwo]) (by rw [hny, CaseC3BCD.caseC3Word_two])
-    (conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hn)) hv
+    (conj_iota_eq (d.normalizer_e1EBar_le hn)) hv
   rw [e1Act_facts.2.2 v hv] at h
   nth_rewrite 1 [← h]
   group
@@ -55,7 +57,7 @@ theorem exists_normalizer_conj_pair (htype : ∀ s ∈ (S : Subgroup J).map
       n * (u : J ⧸ Subgroup.center J) * n⁻¹ = A ∧ n * (y : J ⧸ Subgroup.center J) * n⁻¹ = B' := by
   have hb := d.caseC3BCD
   obtain ⟨n₁, hn₁, hn₁u⟩ := d.exists_normalizer_conj_of_mem_e1EBar htype hA hA1 hAz
-  have hn₁z := conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hn₁)
+  have hn₁z := conj_iota_eq (d.normalizer_e1EBar_le hn₁)
   have hu : (u : J ⧸ Subgroup.center J) = caseC3Word (Subgroup.center J) u m y x 32 :=
     CaseC3BCD.caseC3Word_thirtytwo.symm
   have hy : (y : J ⧸ Subgroup.center J) = caseC3Word (Subgroup.center J) u m y x 2 :=
@@ -129,7 +131,7 @@ theorem relIndex_centralizer_normalizer_e1EBar (htype : ∀ s ∈ (S : Subgroup 
       a ≠ 1 → a ≠ zb → (n * a * n⁻¹ ∈ E ∧ n * a * n⁻¹ ≠ 1 ∧ n * a * n⁻¹ ≠ zb) :=
     fun {n} hn {a} ha ha1 haz => by
       have hnz : n * zb * n⁻¹ = zb :=
-        conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le hn)
+        conj_iota_eq (d.normalizer_e1EBar_le hn)
       refine ⟨(Subgroup.mem_normalizer_iff.mp hn a).mp ha, fun h => ha1 ?_, fun h => haz ?_⟩
       · rw [show a = n⁻¹ * (n * a * n⁻¹) * n by group, h]
         group
@@ -139,7 +141,7 @@ theorem relIndex_centralizer_normalizer_e1EBar (htype : ∀ s ∈ (S : Subgroup 
   have hφ : ∀ n : N, X ((n : J ⧸ Subgroup.center J) * u * (n : J ⧸ Subgroup.center J)⁻¹,
       (n : J ⧸ Subgroup.center J) * y * (n : J ⧸ Subgroup.center J)⁻¹) := fun n => by
     have hnz : (n : J ⧸ Subgroup.center J) * zb * (n : J ⧸ Subgroup.center J)⁻¹ = zb :=
-      conj_self_of_mem_centralizer_singleton (d.normalizer_e1EBar_le n.2)
+      conj_iota_eq (d.normalizer_e1EBar_le n.2)
     refine ⟨hconj n.2 huE hu1 huz, hconj n.2 hyE hy1 hyz, fun h => hyu (mul_left_cancel
       (mul_right_cancel h)), fun h => hyuz (mul_left_cancel (mul_right_cancel (h.trans ?_)))⟩
     show (n : J ⧸ Subgroup.center J) * u * (n : J ⧸ Subgroup.center J)⁻¹ * zb =

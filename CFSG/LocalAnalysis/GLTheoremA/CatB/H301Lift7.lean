@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointCentral
 import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift3
+import CFSG.Shared.LocalAnalysis.GLTheoremB.Lemma99Setup
 
 public section
 

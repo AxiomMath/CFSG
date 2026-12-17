@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Sec
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Quo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -103,7 +104,7 @@ theorem sub_mem_of_inducesInner {L B : Subgroup G} (hcen : ∀ x ∈ L, (∀ y �
         have h0 : ρ c (ρ c y - y) - (ρ c y - y) = (2 : ℕ) • y - (2 : ℕ) • ρ c y := by
           rw [map_sub, hcc, two_nsmul, two_nsmul]
           abel
-        rw [h0, nsmul_two_eq_zero, nsmul_two_eq_zero, sub_zero]
+        rw [h0, k90ufp_two_nsmul, k90ufp_two_nsmul, sub_zero]
         exact Z.zero_mem
       rwa [hWe] at hy'
     · have hyW : y ∈ W := by rw [hWe]; exact hy

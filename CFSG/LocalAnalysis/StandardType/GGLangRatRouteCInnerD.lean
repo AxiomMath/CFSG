@@ -42,20 +42,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.HardMathSupport.Timmesfeld.Proving CFSG.RankThree.Lattice
   CFSG.LocalAnalysis.GLTheoremA.T171Sh
 
-theorem langRatRouteC_closure_le_componentWeylGroup
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
-    Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ Ψ, s = rootReflection γ} ≤ componentWeylGroup Ψ := by
-  rw [Subgroup.closure_le]
-  rintro _ ⟨γ, hγ, rfl⟩
-  obtain ⟨w, hw, β, hβ, rfl⟩ := exists_smul_simpleRoot hΨ hγ
-  obtain ⟨u, j, hu⟩ := isRoot_iff_exists_smul_single.1 (simpleRoots_isRoot hβ)
-  have h3 : rootReflection (w • β) = w * rootReflection β * w⁻¹ := by
-    rw [rootReflection_eq_conj (w := w * u) (j := j) (by rw [mul_smul, hu]),
-      rootReflection_eq_conj hu]
-    group
-  rw [SetLike.mem_coe, h3]
-  exact mul_mem (mul_mem hw (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw)
-
 theorem langRatRouteC_exists_cartanD_neg_one {n : ℕ} (hn : 3 ≤ n) (j : Fin n) :
     ∃ k : Fin n, CFSG.LieType.Universal.Spin.cartanD n j k = -1 := by
   have hj := j.2
@@ -132,7 +118,7 @@ theorem langRatRouteC_datumAt_innerD
   have hs1 : componentOrbitLength S.ρ Ψ = 1 := S.componentOrbitLength_eq_one_of_five_leT hT i h5'
   rw [hs1, Function.iterate_one] at hinner
   obtain ⟨w, hw, hρw⟩ := hinner
-  have hwW : w ∈ componentWeylGroup Ψ := langRatRouteC_closure_le_componentWeylGroup hΨ hw
+  have hwW : w ∈ componentWeylGroup Ψ := LieKnownR2.ExcPos.closure_rootReflection_le_componentWeylGroup hΨ hw
   have hv : w⁻¹ ∈ componentWeylGroup Ψ := inv_mem hwW
   have hid : ∀ γ ∈ Ψ, S.rhoTwist w⁻¹ γ = γ := fun γ hγ => by
     rw [S.rhoTwist_apply, hρw γ hγ, inv_smul_smul]
@@ -140,7 +126,7 @@ theorem langRatRouteC_datumAt_innerD
   have hpos : ∀ γ ∈ posRoots Ψ, S.rhoTwist w⁻¹ γ ∈ posRoots Ψ := fun γ hγ => by
     rw [hid γ hγ.1]; exact hγ
   have hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 :=
-    simplyLaced_of_five_le_rank (τ := τ) (by have := compRank_le Ψ; omega)
+    simplyLaced_of_five_le_rank (τ := τ) (by have := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ; omega)
   have hsl : ∀ β ∈ simpleRoots Ψ, iform β β = 2 := fun β hβ => by
     rw [← dotProduct_mulVec_eq_iform]
     exact rootForm_self hτ (hΨ.isRoot β (simpleRoots_subset hβ))
@@ -153,7 +139,7 @@ theorem langRatRouteC_datumAt_innerD
   obtain ⟨Q, hQT, hQG, hstep⟩ := S.exists_step_frobTwist_adjoint hq
   have hSC : ∀ T : Set (Fin τ.rank → ℤ),
       torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L := fun T =>
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hyC : y ∈ adjointGroup τ L := hSC Ψ hyZ
   have hFc : ∀ g, frobTwistGL τ L 2 e (y * Q) g = y * S.D.step g * y⁻¹ := by
     intro g
@@ -167,7 +153,7 @@ theorem langRatRouteC_datumAt_innerD
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = w⁻¹ := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ Ψ, (rootSubgroup τ L γ).map (frobTwistGL τ L 2 e (y * Q)) =
       rootSubgroup τ L (S.rhoTwist w⁻¹ γ) := by
@@ -178,7 +164,7 @@ theorem langRatRouteC_datumAt_innerD
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots Ψ, ∀ A : SL2 L,

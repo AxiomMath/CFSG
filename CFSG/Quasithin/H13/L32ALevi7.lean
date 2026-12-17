@@ -320,7 +320,7 @@ theorem cent_le_T {Y : Subgroup G} (hYK : Y ≤ K)
     intro j hj hjn hM g hg
     have hm : BinaryParabolic.graphFun (u₀⁻¹ * g * u₀) ∈ Lin.par 4 j := by
       have h1 : u₀⁻¹ * g * u₀ ∈ Lin.par 4 (4 - j) := by
-        have hu' := BinaryParabolic.unitriangular_le_flagStabilizer
+        have hu' := KG1297.unitriangular_le_flag
           (Set.Icc 1 (4 - 1) \ {4 - j}) hu₀
         exact mul_mem (mul_mem (inv_mem hu') hg) hu'
       have h2 := BinaryParabolic.map_graphAut_parabolic (n := 4) (j := 4 - j) (by omega)

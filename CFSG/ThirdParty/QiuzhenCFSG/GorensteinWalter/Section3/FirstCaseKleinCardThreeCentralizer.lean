@@ -44,9 +44,9 @@ public theorem firstCase_klein_card_three_subgroup_centralizes_U
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   have hxnorm : x ∈ Subgroup.normalizer (c.U : Set G) :=
-    (le_normalizer_of_isNormalIn hUnorm) (hXle hx)
+    (le_normalizer_of_isNormalIn_local hUnorm) (hXle hx)
   let ι : X →* Subgroup.normalizer (c.U : Set G) :=
-    { toFun := fun z => ⟨(z : G), (le_normalizer_of_isNormalIn hUnorm) (hXle z.2)⟩
+    { toFun := fun z => ⟨(z : G), (le_normalizer_of_isNormalIn_local hUnorm) (hXle z.2)⟩
       map_one' := by ext; simp
       map_mul' := by intro a b; ext; simp }
   let ρ : X →* MulAut c.U := (c.U.normalizerMonoidHom).comp ι

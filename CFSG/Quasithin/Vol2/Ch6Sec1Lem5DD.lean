@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DA
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DB
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DC
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5CentD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +25,7 @@ omit [Finite G] in
 theorem le_normalizer_cXU615 {T L H : Subgroup G} :
     borelL T L ⊔ H ≤ Subgroup.normalizer (cXU615 T L H : Set G) := fun _ hg =>
   Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_ch6 (le_normalizer_conjClosure _ _) hg⟩
+    ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of_le_normalizer (le_normalizer_conjClosure _ _) hg⟩
 
 omit [Finite G] in
 theorem cXU615_le_centralizer {T L H : Subgroup G} :
@@ -44,7 +46,7 @@ theorem false_of_closure_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n) {s 
   have hT2 : IsPGroup 2 T := h.sylow.1
   have hconj : ∀ g : G, (∀ y ∈ s, g * y * g⁻¹ ∈ Y) → g ∈ Subgroup.normalizer (Y : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem_ch6
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     induction hx using Subgroup.closure_induction with
     | mem x hx => exact hg x hx

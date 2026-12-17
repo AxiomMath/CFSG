@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRealKGThreeE6NonsplitReference
 public import CFSG.LocalAnalysis.StandardType.GGRealKGThreeE6NonsplitConjugation
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLayerGen
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -119,7 +121,7 @@ theorem ggKGRootDatumAt_e6QPlusThree
     have hap : a ^ 3 = 1 :=
       (CFSG.StandardType.ExcFrames.isElemAbelian_range_frame D.frame).2 a ha
     have hJperf : ⁅J, J⁆ = J :=
-      CFSG.LocalAnalysis.ComponentInitial.commutator_self_of_commutator_eq_top
+      commutator_self_eq_of_commutator_eq_top
         hcomp.2.2.1
     have : Finite (ModGL .E6 K) := finite_modGL
     have : Finite ↥(adjointGroup .E6 K) :=

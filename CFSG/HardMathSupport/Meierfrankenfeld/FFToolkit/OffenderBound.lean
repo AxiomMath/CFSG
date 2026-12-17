@@ -8,24 +8,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup.X1
 
-theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {L E : Subgroup G}
-    (hEN : E ≤ Subgroup.normalizer (L : Set G)) :
-    Nat.card ↥(L ⊔ E : Subgroup G) * Nat.card ↥(L ⊓ E : Subgroup G) =
-      Nat.card L * Nat.card E := by
-  rw [sup_comm, inf_comm, mul_comm (Nat.card L)]
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hEN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hEN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient E L hEN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf E)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf (E ⊔ L))
-  have h3 : Nat.card (L.subgroupOf E) = Nat.card (E ⊓ L : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective E.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (L.subgroupOf (E ⊔ L)) = Nat.card L :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem inf_centralizer_eq_bot_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut W)}
     (hirr : IsIrrOn L) (hEel : CFSG.Quasithin.IsElemAbelian2 E) :

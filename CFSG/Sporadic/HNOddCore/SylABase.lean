@@ -2,29 +2,22 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.FourPairBase
-public import CFSG.Sporadic.HNOddCore.PCheckBase
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.PCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.QCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.HNOddCore.QCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -93,12 +86,6 @@ theorem prep_pword_wordVal {n : ℕ} {S Sinv : Array (Array ℕ)} {g : ℕ → P
     · rw [ite_eq_right (by simpa using hpos)] at hlet
       rw [ite_eq_right hpos]
       exact prep_pcomp hlet (prep_pword_wordVal hS hSinv w hw')
-
-theorem prep_of_peq_right {n : ℕ} {t u : Array ℕ} {g : Perm (Fin n)} (h : peq n t u = true)
-    (hu : PRep n u g) : PRep n t g := fun x => by
-  have := allBelowN_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [this, hu x]
 
 def pbarPerm (i : ℕ) : Perm (Fin 800) := Monster.B.Co2.permOfArr 800 InvData.pgenPerms[i]!
 

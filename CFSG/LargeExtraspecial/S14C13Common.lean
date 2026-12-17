@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S14C13Cent
 public import CFSG.LargeExtraspecial.S14C13Simple
 public import CFSG.LargeExtraspecial.S14C10Schur
 public import CFSG.LargeExtraspecial.S8FusA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,12 +25,12 @@ theorem eq_one_or_eq_of_centralizes_Nbar {t : S.O} (hSt : Stage S g t)
     (hext : IsExtraspecialPGroup 2 (Nbar S g t)) {y : S.O} (hy : y ∈ Nbar S g t)
     (hyc : ∀ n ∈ Nbar S g t, y * n = n * y) : y = 1 ∨ y = t := by
   have haQ := hSt.hyp4.conj_mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hc : (⟨y, hy⟩ : Nbar S g t) ∈ center (Nbar S g t) := by
     rw [mem_center_iff]
     intro v
     exact Subtype.ext (hyc v v.2).symm
-  exact S8.eq_one_or_eq_of_mem_zpowers (mul_self_of_mem_Lbar S haQ hSt.mem)
+  exact mem_zpowers_involution (mul_self_of_mem_Lbar S haQ hSt.mem)
     (mem_zpowers_of_mem_center_Nbar hext htN hSt.ne_one
       (fun n hn => (commute_of_mem_Rbar haQ (Nbar_le_Rbar hn)).symm) hc)
 
@@ -41,7 +43,7 @@ theorem partA_simple (hCE : CentralExtInput.{0}) [IsSimpleGroup G] {t : S.O} {c 
   have haQ := hSt.hyp4.conj_mem
   have hCt := le_antisymm (Ct_le_Rbar hCE hSt hocc hext hc h7) (Rbar_le_Ct haQ)
   refine ⟨hCt, ?_⟩
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have : (Mbar0 S).Normal := timmesfeldFStar_normal S.Mbar
   have htop : Mbar0 S = ⊤ := eq_top_of_centralizer_le (Rbar_le_Mbar (Nbar_le_Rbar htN)) hF
     hext.1 htN hSt.ne_one (fun y hy hyc => eq_one_or_eq_of_centralizes_Nbar hSt hext hy hyc)

@@ -54,7 +54,7 @@ theorem IsPerm6.wclass_subset (h : IsPerm6 φ A H) (k : ℕ) : wclass φ k ⊆ (
 theorem IsPerm6.exists_wclass (h : IsPerm6 φ A H) {x : G} (hx : x ∈ A) :
     ∃ k, k ≤ 6 ∧ x ∈ wclass φ k := by
   obtain ⟨v, rfl⟩ := (h.mem_iff x).mp hx
-  exact ⟨vecWeight v, sec5b6_weight_le_six v, v, rfl, rfl⟩
+  exact ⟨vecWeight v, sec5b6_weight_le_six_aux v, v, rfl, rfl⟩
 
 theorem IsPerm6.exists_wclass_pos (h : IsPerm6 φ A H) {x : G} (hx : x ∈ A) (hx1 : x ≠ 1) :
     ∃ k, 1 ≤ k ∧ k ≤ 6 ∧ x ∈ wclass φ k := by
@@ -66,7 +66,7 @@ theorem IsPerm6.exists_wclass_pos (h : IsPerm6 φ A H) {x : G} (hx : x ∈ A) (h
     rcases Nat.eq_zero_or_pos (vecWeight v) with h0 | hp
     · exact absurd (eq_zero_of_vecWeight_eq_zero h0) hv0
     · exact hp
-  exact ⟨vecWeight v, hpos, sec5b6_weight_le_six v, v, rfl, rfl⟩
+  exact ⟨vecWeight v, hpos, sec5b6_weight_le_six_aux v, v, rfl, rfl⟩
 
 theorem IsPerm6.ncard_wclass (h : IsPerm6 φ A H) (k : ℕ) :
     (wclass φ k).ncard = Nat.choose 6 k := by
@@ -93,7 +93,7 @@ theorem IsPerm6.wclass_six (_h : IsPerm6 φ A H) : wclass φ 6 = {φ 1} := by
   ext x
   constructor
   · rintro ⟨v, hv, rfl⟩
-    rw [Set.mem_singleton_iff, sec5b6_eq_one_of_weight_six hv]
+    rw [Set.mem_singleton_iff, sec5b6_eq_one_of_weight_six_aux hv]
   · intro hx
     rw [Set.mem_singleton_iff] at hx
     subst hx

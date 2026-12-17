@@ -38,13 +38,13 @@ section Alt
 variable {V : Type} [CommGroup V] [Finite V]
 
 theorem exists_five_cycle {n : ℕ} (hn : 5 ≤ n) :
-    ∃ c : Equiv.Perm (Fin n), c.support.card = 5 ∧ c ^ 5 = 1 ∧ Equiv.Perm.sign c = 1 := by
+    ∃ c : Equiv.Perm (Fin n), c.supportFinset.card = 5 ∧ c ^ 5 = 1 ∧ Equiv.Perm.sign c = 1 := by
   classical
   let l : List (Fin n) := [⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩,
     ⟨4, by omega⟩]
   have hnd : l.Nodup := by simp [l, List.nodup_cons, Fin.ext_iff]
-  have hsupp : (List.formPerm l).support.card = 5 := by
-    rw [List.support_formPerm_of_nodup l hnd (fun x => by simp [l]),
+  have hsupp : (List.formPerm l).supportFinset.card = 5 := by
+    rw [List.supportFinset_formPerm_of_nodup l hnd (fun x => by simp [l]),
       List.toFinset_card_of_nodup hnd]
     rfl
   have hcyc : (List.formPerm l).IsCycle := List.isCycle_formPerm hnd (by simp [l])
@@ -80,7 +80,7 @@ theorem small16_of_natural_alt (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut
   have hsimple : IsSimpleGroup (alternatingGroup (Fin (2 * m + 1))) :=
     alternatingGroup.isSimpleGroup (by simpa using hn5)
   let S₀ : Set (alternatingGroup (Fin (2 * m + 1))) :=
-    {a | (a : Equiv.Perm (Fin (2 * m + 1))).support.card = 5 ∧ a ^ 5 = 1}
+    {a | (a : Equiv.Perm (Fin (2 * m + 1))).supportFinset.card = 5 ∧ a ^ 5 = 1}
   have hne : S₀.Nonempty := by
     obtain ⟨c, hc5, hcp, hcs⟩ := exists_five_cycle hn5
     refine ⟨⟨c, Equiv.Perm.mem_alternatingGroup.mpr hcs⟩, hc5, Subtype.ext ?_⟩
@@ -96,7 +96,7 @@ theorem small16_of_natural_alt (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut
     refine ⟨?_, by rw [conj_pow, ha.2]; group⟩
     have : ((b * a * b⁻¹ : alternatingGroup (Fin (2 * m + 1))) : Equiv.Perm (Fin (2 * m + 1))) =
         (b : Equiv.Perm _) * (a : Equiv.Perm _) * (b : Equiv.Perm _)⁻¹ := rfl
-    rw [this, Equiv.Perm.support_conj, Finset.card_map]
+    rw [this, Equiv.Perm.supportFinset_conj, Finset.card_map]
     exact ha.1
   have hpow : ∀ a ∈ S₀, a ^ 2 ∈ S₀ := by
     intro a ha
@@ -112,7 +112,7 @@ theorem small16_of_natural_alt (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut
       orderOf_eq_prime hap hne1
     have : ((a ^ 2 : alternatingGroup (Fin (2 * m + 1))) : Equiv.Perm (Fin (2 * m + 1))) =
         (a : Equiv.Perm _) ^ 2 := rfl
-    rw [this, Equiv.Perm.support_pow_coprime (by rw [hord]; decide)]
+    rw [this, Equiv.Perm.supportFinset_pow_coprime (by rw [hord]; decide)]
     exact ha.1
   have hgen := closure_pow_five_eq_top (yuTheta Y φ) hθs hθc hθ2 S₀ hne h1 hconj hpow
   refine small16_of_closure hperf _ hgen fun x hx => ⟨congrArg Subtype.val hx.1, ?_⟩

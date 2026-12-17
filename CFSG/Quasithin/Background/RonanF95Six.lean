@@ -53,7 +53,7 @@ theorem F95_six_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hVpU : Vp ≤ conjClosure Vp H := le_conjClosure Vp H
   have hVpgU : conjSub g⁻¹ Vp ≤ conjClosure Vp H := conjSub_inv_le_U hg hVpU
   have hPU : Vp ⊔ conjSub g⁻¹ Vp ≤ conjClosure Vp H := sup_le hVpU hVpgU
-  have hV₁g : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+  have hV₁g : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
   have hV₁Vpg : V₁ ≤ conjSub g⁻¹ Vp := by
     rw [← hV₁g]
     exact conjSub_mono _ h.V₁_le_Vp
@@ -112,14 +112,14 @@ theorem F95_six_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     have := isElemAbelian_pow_eq_one h.elemAbelian_Vp hx
     rwa [pow_two] at this
   have hXc : ∀ x ∈ Vp, ∀ x' ∈ Vp, x * x' = x' * x := fun x hx x' hx' =>
-    isElemAbelian_comm h.elemAbelian_Vp hx hx'
+    StandardType.a8nr_comm_of_mem h.elemAbelian_Vp hx hx'
   have hYabel : IsElemAbelian 2 (conjSub g⁻¹ Vp) := F7.isElemAbelian_conjSub h.elemAbelian_Vp
   have hYe : ∀ y ∈ conjSub g⁻¹ Vp, y * y = 1 := fun y hy => by
     have := isElemAbelian_pow_eq_one hYabel hy
     rwa [pow_two] at this
   have hYc : ∀ y ∈ conjSub g⁻¹ Vp, ∀ y' ∈ conjSub g⁻¹ Vp, y * y' = y' * y := fun y hy y' hy' =>
-    isElemAbelian_comm hYabel hy hy'
-  have hXYcard : Nat.card Vp = Nat.card (conjSub g⁻¹ Vp) := (card_conjSub _ _).symm
+    StandardType.a8nr_comm_of_mem hYabel hy hy'
+  have hXYcard : Nat.card Vp = Nat.card (conjSub g⁻¹ Vp) := (Loc442Q.card_conjSub_eq _ _).symm
   have hcard : Nat.card V₁ = 2 := h.card_V₁
   have hjpos : 0 < j := by omega
   have hcase' : (Nat.card Vp = 2 ^ 3 ∧ ∃ p ∈ Vp ⊔ conjSub g⁻¹ Vp, ∃ r ∈ Vp ⊔ conjSub g⁻¹ Vp,
@@ -170,12 +170,12 @@ theorem F95_six_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
       simpa using hX
     · right
       simpa using hX
-  have hgm := RonanF95.ggt_main (V₁ := V₁) (P := Vp ⊔ conjSub g⁻¹ Vp) (Xg := Vp)
+  have hgm := RonanF95.ggt_main_proof (V₁ := V₁) (P := Vp ⊔ conjSub g⁻¹ Vp) (Xg := Vp)
     (Yg := conjSub g⁻¹ Vp) (v := a₀) (i := g⁻¹ * a₀ * g) (hcard := hcard) (hV₁P := hV₁P)
     (hcen := hcen) (hsq := hsq) (hcomm := hcomm) (hvN := hvN) (hvN' := hvN') (hiN := hiN)
     (hiN' := hiN') (hv₁ := hv₁) (hi₁ := hi₁) (hv2 := ha₀₀) (hi2 := hi2) (hXP := hXP)
     (hYP := hYP) (hV₁X := h.V₁_le_Vp) (hV₁Y := hV₁Vpg) (hX1 := hD1) (hX2 := hD2) (hY1 := hD3)
-    (hY2 := hD4) (hXY := hXY) (hXYs := rfl) (hXe := hXe) (hXc := hXc) (hYe := hYe) (hYc := hYc)
+    (hY2 := hD4) (hXY := hXY) (hXYs := rfl) (hXe := hXe) (_hXc := hXc) (hYe := hYe) (_hYc := hYc)
     (hXYcard := hXYcard) (hnd := hnd) (hX := hXcases)
   have hnab : ∃ p ∈ Vp ⊔ conjSub g⁻¹ Vp, ∃ r ∈ Vp ⊔ conjSub g⁻¹ Vp, p * r ≠ r * p := by
     by_contra hab

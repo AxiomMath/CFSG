@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEvenNoComponent
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalOmega
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -35,7 +41,7 @@ theorem isComponent_lieModel_perfectCore {G : Type} [Group G] {H : Subgroup G} {
     (Subgroup.subgroupOfEquivOfLe (CFSG.Quasithin.perfectCore_le H)).trans e
   exact ⟨⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr eD).2 hXq,
     (CFSG.Quasithin.perfectCore_normal H).isSubnormal⟩,
-    LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hX⟩
+    LieModel.of_mulEquiv eD.symm hX⟩
 
 theorem false_of_component_of_statedSp {X : Type} [Group X]
     [Finite X] {F : Type} [Field F] [Finite F] {g r : ℕ} (hF : Nat.card F = 2 ^ g) (hg : 1 ≤ g)
@@ -64,15 +70,8 @@ theorem false_of_component_of_statedSp {X : Type} [Group X]
   have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   obtain ⟨htt, -, -⟩ := OmegaPilot.lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq
-    (Or.inl rfl) hDm (Or.inl (by decide)) (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX) rfl
+    (Or.inl rfl) hDm (Or.inl (by decide)) (LieModel.of_mulEquiv eD.symm hmX) rfl
   exact absurd htt (by decide)
-
-theorem fixedSubgroup_mulAut_conj_eq {G : Type*} [Group G] (z : G) :
-    fixedSubgroup (MulAut.conj z) = centralizer ({z} : Set G) := by
-  ext y
-  change z * y * z⁻¹ = y ↔ y ∈ centralizer ({z} : Set G)
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 end Components
 
@@ -80,14 +79,9 @@ section Model
 
 variable {F : Type} [Field F] [Finite F] {n f : ℕ}
 
-theorem statedClassicalModel_coordinatePlus (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f) (hn : 4 ≤ n) :
-    StatedClassicalModel (matrixProjectiveDerived (coordinateQuadPlus n F)) .POmegaPlus n 2 f :=
-  ⟨⟨Nat.prime_two, hf, hn⟩, F, inferInstance, inferInstance, hF,
-    ⟨(coordinatePlusWitnessEquiv F (MulEquiv.refl _)).symm⟩⟩
-
 theorem lieModel_coordinatePlus (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f) (hn : 4 ≤ n) :
     LieModel (matrixProjectiveDerived (coordinateQuadPlus n F)) .POmegaPlus n 2 f :=
-  Or.inl ⟨by decide, statedClassicalModel_coordinatePlus hf hF hn⟩
+  Or.inl ⟨by decide, OmegaPilot.statedClassicalModel_coordinatePlus hf hF hn⟩
 
 theorem isQuasisimple_coordinatePlus (hn : 3 ≤ n) :
     CFSG.IsQuasisimple (matrixProjectiveDerived (coordinateQuadPlus n F)) := by
@@ -100,7 +94,7 @@ theorem commutator_top_coordinatePlus (hn : 3 ≤ n) :
       (⊤ : Subgroup (matrixProjectiveDerived (coordinateQuadPlus n F)))⁆ = ⊤ := by
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F hn
   obtain ⟨hs, hnab⟩ := matrix_simple_nonabelian (by omega : 0 < 2 * n) hQ hT
-  exact commutator_top_of_isSimpleGroup hnab
+  exact SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hnab
 
 end Model
 
@@ -264,7 +258,7 @@ theorem exists_conj_eq_fieldAutT_of_plus (hn : 3 ≤ n)
     intro v
     have h1 := congrArg (fun F : QuadraticForm K (Fin (2 * n) → K) => F (matrixLinearIso M v))
       hagree
-    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h1
+    simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h1
     rw [Units.val_one, one_mul, h1]
   set Θ := CFSG.RankThree.PartOne.KCOrthogonalDescent.matrixProjectiveSimilarityEquiv
     (coordinateQuadPlus n K) (coordinateQuadPlus n K) M 1 hiso with hΘ
@@ -291,7 +285,7 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
     (hP : Nonempty (perfectCore (fixedSubgroup β) ≃* X)) :
     ∃ ψ : MulAut (matrixProjectiveDerived (coordinateQuadPlus n K)),
       ψ * β * ψ⁻¹ = fieldAutT (coordinateQuadPlus n K) σ (coordinateQuadPlus_fieldMap n σ) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n K (by omega)
   have hE := commutator_coordinateQuadPlus n K (by omega)
   have hβim : β ∈ matrixProjectiveImage (coordinateQuadPlus n K) := by
@@ -299,7 +293,7 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
     exact Subgroup.mem_top β
   obtain ⟨e₀⟩ := hP
   obtain ⟨hD, hDm⟩ := isComponent_lieModel_perfectCore hX hXq e₀
-  have hDp := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp := GH74.E2.isPComponent_two_of_component hD
   by_cases hβ1 : β = 1
   · exfalso
     subst hβ1
@@ -330,11 +324,11 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
       apply hcj
       rw [map_pow, hz, pow_two, hβ, map_one]
     have hfree := CatLeaf.involutionCentralizersComponentFree_orthogonal (Or.inl rfl)
-      (statedClassicalModel_coordinatePlus (n := n) hf hK (by omega))
+      (OmegaPilot.statedClassicalModel_coordinatePlus (n := n) hf hK (by omega))
     have heq : fixedSubgroup β = centralizer ({z} : Set _) := by
       rw [← hz]
-      exact fixedSubgroup_mulAut_conj_eq z
-    exact hfree z hz2 _ (CatLeaf.isComponent_map_mulEquiv (MulEquiv.subgroupCongr heq) hD)
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
+    exact hfree z hz2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' (MulEquiv.subgroupCongr heq) hD)
   rcases hright with hσ1 | ⟨hord, huniqσ, -⟩
   ·
     exfalso
@@ -358,7 +352,7 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
     · obtain ⟨Φ⟩ := hΦ
       exact false_of_component_of_statedSp hK hf (by omega : 3 ≤ n - 1)
         ((MulEquiv.subgroupCongr heq).trans Φ) hD hDm
-    · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch _
+    · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch _
         (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
           (MulEquiv.subgroupCongr heq) hDp)
   have hσS : σ = S.val.right := huniqσ σ hσ
@@ -384,7 +378,7 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
   ·
     exfalso
     obtain ⟨g', hg', hk'⟩ :=
-      F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := descentField S.val.right)
+      spFlag_card_eq_two_pow (K := descentField S.val.right)
     obtain ⟨eP⟩ := nonempty_mulEquiv_pairDescentDerived hf hK (by omega) hQ hT hE hβim hβ2 hinn
       hS hSβ hσ1 hDp
     have hreg := regular_coordinateQuadMinus n (descentField S.val.right) β' γ' (by omega) hroot
@@ -400,7 +394,7 @@ theorem exists_conj_eq_fieldAutT {σ : K ≃+* K} (hσ : orderOf σ = 2) (hn : 5
         ⟨(coordinateMinusWitnessEquiv _ (by omega) β' γ' (MulEquiv.refl _)).symm⟩⟩
     obtain ⟨htt, -, -⟩ := OmegaPilot.lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq
       (Or.inl rfl) hDm (Or.inl (by decide))
-      (LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans eM).symm hmM) rfl
+      (LieModel.of_mulEquiv (eP.trans eM).symm hmM) rfl
     exact absurd htt (by decide)
 
 end Descent

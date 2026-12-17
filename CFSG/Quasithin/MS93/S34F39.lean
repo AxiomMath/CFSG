@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S34FCore
 import CFSG.Quasithin.MS93.S4A39
 import CFSG.Quasithin.MS93.S33Crit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem triple_commutator_zm_eq_bot_flat (h : PUHyp M T L) (hU : IsSL3U M T L)
   have hb : 0 < critDist (puAmalgam h.le) := h.critDist_pos
   obtain ⟨n, F, _, _, φ, hcard, hφs, hφ⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hZQ : ∀ {δ}, IsMVtx (puAmalgam h.le) δ → (puAmalgam h.le).treeGraph.dist α δ = 2 →
       ZM (puAmalgam h.le) δ ≤ Qv (puAmalgam h.le) α := fun hδ hd =>
     zm_le_qv_of_dist_lt (puAmalgam h.le) hδ (by rw [tdist_comm]; omega)
@@ -47,7 +48,7 @@ theorem triple_commutator_zm_eq_bot_flat (h : PUHyp M T L) (hU : IsSL3U M T L)
     rw [eq_bot_iff]
     refine (Subgroup.commutator_mono hle le_rfl).trans ?_
     rw [Subgroup.commutator_comm, commutator_zm_qv (puAmalgam h.le) h20 hδ₃]
-  obtain ⟨x, hxX, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hXQ
+  obtain ⟨x, hxX, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hXQ
   have hcrit : ∀ {δ}, IsMVtx (puAmalgam h.le) δ → (puAmalgam h.le).treeGraph.dist α δ = 2 →
       ¬ ZM (puAmalgam h.le) δ ≤ Qv (puAmalgam h.le) δ₃ →
       IsCritical (puAmalgam h.le) δ δ₃ := by
@@ -122,7 +123,7 @@ theorem triple_commutator_zm_eq_bot_flat (h : PUHyp M T L) (hU : IsSL3U M T L)
     exact ⟨hQαβ ((hZQ hδ₁ hd₁) (hX1 hxX)), hxc⟩
   have hcomm : ⁅E₁, E₂⁆ ≤ E₁ ⊓ E₂ := by
     rw [hE₁, hE₂, natImage, natImage, ← Subgroup.map_commutator,
-      ← commutator_subgroupOf hZ₁K hZ₂K]
+      ← commutator_subgroupOf_insp hZ₁K hZ₂K]
     exact le_inf (Subgroup.map_mono fun _ hz => hX1 hz) (Subgroup.map_mono fun _ hz => hX2 hz)
   obtain ⟨x₀, hx₀⟩ := exists_conj_le_sStar hS2
   set c := (MulAut.conj x₀).toMonoidHom with hc

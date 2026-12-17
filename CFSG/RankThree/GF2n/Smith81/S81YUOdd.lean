@@ -27,20 +27,6 @@ private theorem s81yu_tvMat_eq (a : Fin 6 → F) (c : F) :
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.vecMulVec, Matrix.of_apply]
   ring
 
-private theorem s81yu_mul_self [CharP K 2] {g : GL (Fin 6) K} (hg : IsTransvec K g) :
-    g * g = 1 := by
-  apply Units.ext
-  have h := hg.1
-  set A : Matrix (Fin 6) (Fin 6) K := (g : Matrix (Fin 6) (Fin 6) K) with hA
-  have e : (A - 1) * (A - 1) = A * A - (A + A) + 1 := by noncomm_ring
-  have h2 : A + A = 0 := by rw [← two_smul K A, CharTwo.two_eq_zero, zero_smul]
-  have h1 : (1 : Matrix (Fin 6) (Fin 6) K) + 1 = 0 := by
-    rw [← two_smul K (1 : Matrix (Fin 6) (Fin 6) K), CharTwo.two_eq_zero, zero_smul]
-  rw [e, h2, sub_zero] at h
-  rw [Units.val_mul, Units.val_one]
-  calc A * A = (A * A + 1) + 1 := by rw [add_assoc, h1, add_zero]
-    _ = 1 := by rw [h, zero_add]
-
 theorem u6_herm_eq_zero_of_not_odd (hσ : IsUnitaryInvolution σ) (e : K ≃+* Fσ σ)
     {gx gy : SUid σ 6} (hx : IsTransvec F (gx : GL (Fin 6) F)) (hy : IsTransvec F (gy : GL (Fin 6) F))
     {a b : Fin 6 → F} {c d : F} (ha : a ≠ 0) (_hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0)
@@ -79,7 +65,7 @@ theorem u6_herm_eq_zero_of_not_odd (hσ : IsUnitaryInvolution σ) (e : K ≃+* F
     · exact hfb_ne h1
     · exact hga_ne h1
   have hpow4 : ((gx : GL (Fin 6) F) * (gy : GL (Fin 6) F)) ^ 4 ≠ 1 :=
-    fun h4 => hrho (by rw [h4, CFSG.RankThree.GF2n.Smith81.A5Cube.rho_one])
+    fun h4 => hrho (by rw [h4, A5Cube.rho_one_scr])
   have hndvd : ¬ orderOf ((gx : GL (Fin 6) F) * (gy : GL (Fin 6) F)) ∣ 4 :=
     fun hd4 => hpow4 (orderOf_dvd_iff_pow_eq_one.mp hd4)
   have hodd_gl : Odd (orderOf ((gx : GL (Fin 6) F) * (gy : GL (Fin 6) F))) := by
@@ -99,7 +85,7 @@ theorem u6_herm_eq_zero_of_not_odd (hσ : IsUnitaryInvolution σ) (e : K ≃+* F
   have hne_img : e3uWact σ e gx * e3uWact σ e gy ≠ 1 := by
     intro hprod
     have hgg1 : gy * gy = 1 :=
-      Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_one]; exact s81yu_mul_self hy)
+      Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_one]; exact isTransvec_mul_self hy)
     have hyy : e3uWact σ e gy * e3uWact σ e gy = 1 := by
       rw [← map_mul (e3uWact σ e) gy gy, hgg1, map_one]
     have heq : e3uWact σ e gx = e3uWact σ e gy :=

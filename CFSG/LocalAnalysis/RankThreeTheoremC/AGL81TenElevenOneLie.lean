@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneDisc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeCfg
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -166,7 +167,7 @@ theorem AGL81ElevenNineData.lie_of_not_centRankThreeAt (hKF : KFactTenElevenOneL
       (by norm_num) M hesc.maxTwoLocal_M.1
     rw [hS.rank] at h1
     exact h1
-  exact hKF _ (barM M L) hLn hd.block.component.2.2 (pCore_quotient_pCore_eq_bot' 2) hlist hrank
+  exact hKF _ (barM M L) hLn hd.block.component.2.2 (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2) hlist hrank
     (exists_bar_of_not_centRankThreeAt hc) (exists_bar_normal_index hNI)
 
 @[expose] def AGL81TenElevenOneLie (G : Type) [Group G] [Finite G] : Prop :=

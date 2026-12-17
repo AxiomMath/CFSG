@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc5S8Syl
 public import CFSG.Quasithin.EmptyFaithful.SBd3S8Enum
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
 
 public section
 
@@ -24,10 +25,10 @@ theorem gens_mem_Tstd : e1 ∈ SBd3S8.Tstd ∧ e2 ∈ SBd3S8.Tstd ∧ e3 ∈ SBd
 
 theorem gens_mem_alt : e1 ∈ alternatingGroup (Fin 8) ∧ e2 ∈ alternatingGroup (Fin 8) ∧
     e3 ∈ alternatingGroup (Fin 8) ∧ e4 ∈ alternatingGroup (Fin 8) :=
-  ⟨Equiv.Perm.mem_alternatingGroup.2 (sign_swap_mul_swap (by decide) (by decide)),
-    Equiv.Perm.mem_alternatingGroup.2 (sign_swap_mul_swap (by decide) (by decide)),
-    Equiv.Perm.mem_alternatingGroup.2 (sign_swap_mul_swap (by decide) (by decide)),
-    Equiv.Perm.mem_alternatingGroup.2 (sign_swap_mul_swap (by decide) (by decide))⟩
+  ⟨Equiv.Perm.mem_alternatingGroup.2 (LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)),
+    Equiv.Perm.mem_alternatingGroup.2 (LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)),
+    Equiv.Perm.mem_alternatingGroup.2 (LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide)),
+    Equiv.Perm.mem_alternatingGroup.2 (LocalAnalysis.GLTheoremA.CatB.sign_swap_mul_swap (by decide) (by decide))⟩
 
 theorem fix_P1 {T : Subgroup (Equiv.Perm (Fin 8))} {g : Equiv.Perm (Fin 8)}
     (hTg : T = B6.conjSub g SBd3S8.Tstd) {v : p4insporth_V8}

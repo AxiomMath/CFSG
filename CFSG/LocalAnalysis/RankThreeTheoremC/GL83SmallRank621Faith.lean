@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,22 +40,6 @@ private lemma faith_commute_of_commutator {G : Type*} [Group G] {T : Subgroup G}
       _ = t := by rw [hz3']; group
   exact mul_inv_eq_iff_eq_mul.1 h4
 
-private lemma faith_normal_centralizer {G : Type*} [Group G] {Y W : Subgroup G}
-    (hYW : Y ≤ normalizer (W : Set G)) :
-    ((centralizer (W : Set G)).subgroupOf Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [mem_subgroupOf, mem_centralizer_iff] at hn ⊢
-  intro w hw
-  have hg : (g : G)⁻¹ * w * (g : G) ∈ W := by
-    have := (mem_normalizer_iff.1 (hYW (inv_mem g.2)) w).1 hw
-    simpa using this
-  have h := hn _ hg
-  show w * ((g : G) * (n : G) * (g : G)⁻¹) = (g : G) * (n : G) * (g : G)⁻¹ * w
-  calc w * ((g : G) * (n : G) * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * w * (g : G)) * (n : G)) * (g : G)⁻¹ := by group
-    _ = (g : G) * ((n : G) * ((g : G)⁻¹ * w * (g : G))) * (g : G)⁻¹ := by rw [h]
-    _ = (g : G) * (n : G) * (g : G)⁻¹ * w := by group
-
 private lemma faith_z_centralizes {G : Type*} [Group G] [Finite G] {Y W : Subgroup G} {z : G}
     (hY : IsPGroup 3 Y) (hz1 : z ≠ 1) (hz3 : z ^ 3 = 1)
     (hcen : ∀ w ∈ Y, w ∈ centralizer (Y : Set G) → w ^ 3 = 1 → w ∈ zpowers z)
@@ -63,7 +48,7 @@ private lemma faith_z_centralizes {G : Type*} [Group G] [Finite G] {Y W : Subgro
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hyY, hy1, hyW⟩ := hy
-  have hN : ((centralizer (W : Set G)).subgroupOf Y).Normal := faith_normal_centralizer hYW
+  have hN : ((centralizer (W : Set G)).subgroupOf Y).Normal := off_normal_centralizer hYW
   have : Group.IsNilpotent Y := hY.isNilpotent
   have hNbot : (centralizer (W : Set G)).subgroupOf Y ≠ ⊥ := by
     intro h

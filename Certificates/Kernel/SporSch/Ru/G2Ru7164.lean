@@ -6,6 +6,8 @@ public import Certificates.Kernel.SporSch.Ru.G2Ru7164K
 public import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Monster.B.Co2.PermArr
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.SporSch.Ru.C2253P
 
 public section
 
@@ -64,12 +66,9 @@ theorem wordA_eq {S : Array (Array Nat)} {k : Nat} {G : Nat → Nat} (hs : S.siz
     rw [e, hlet.1, ih1, comp_eq hlet.2 ih2]
     exact ⟨rfl, P_pc hlet.2 ih2⟩
 
-theorem sg_binds : ruSGensA.size = 4 ∧ ∀ j < 4, ruSGensA[j]! = unpack 4060 12 (SG j) :=
-  ⟨by simp [ruSGensA, ruSWords], fun _ hj => sg_eq hj⟩
-
 theorem sw_eq {w : List Int} (hw : ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 4) :
     g2SW w = unpack 4060 12 (wK SG w) ∧ P (wK SG w) :=
-  wordA_eq sg_binds.1 sg_binds.2 perms.2.2 w hw
+  wordA_eq RuCe.sgBinds.1 RuCe.sgBinds.2 perms.2.2 w hw
 
 theorem cw_eq {w : List Int} (hw : ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 2) :
     CFSG.Quasithin.H13.KGRu.ruCW w = unpack 4060 12 (wK Cf w) ∧ P (wK Cf w) := by
@@ -188,18 +187,10 @@ theorem any_ofFn {m : Nat} (f : Fin m → Array Nat) (p : Array Nat → Bool) :
     rw [dite_eq_left hi'] at h
     exact ⟨i, by simpa using hi', by simpa using h⟩
 
-theorem any_congr_mem {l : List Nat} {f g : Nat → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
-
 theorem inW_eq {T : Nat} (hT : P T) : g2InW (unpack 4060 12 T) = inWK T := by
   unfold g2InW g2WArr inWK
   rw [any_ofFn]
-  apply any_congr_mem
+  apply CFSG.any_mem
   intro e he
   have he' := List.mem_range.1 he
   rw [dite_eq_left he', (wprod_eq e).1, eq_eq hT (wprod_eq e).2]
@@ -207,7 +198,7 @@ theorem inW_eq {T : Nat} (hT : P T) : g2InW (unpack 4060 12 T) = inWK T := by
 theorem inV_eq {T : Nat} (hT : P T) : g2InV (unpack 4060 12 T) = inVK T := by
   unfold g2InV g2VArr inVK
   rw [any_ofFn]
-  apply any_congr_mem
+  apply CFSG.any_mem
   intro e he
   have he' := List.mem_range.1 he
   rw [dite_eq_left he', (vprod_eq e).1, eq_eq hT (vprod_eq e).2]

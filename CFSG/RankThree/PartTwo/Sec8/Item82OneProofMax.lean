@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.KFacts.KS6OuterIndexProof
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec8.Outer
 public import CFSG.RankThree.PartTwo.Sec8.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,70 +20,6 @@ open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.KFacts
 section General
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_sup_zpowers {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    {y : G} (hy3 : y ^ 3 = 1) (hyA : ∀ x ∈ A, x * y = y * x) :
-    CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers y) := by
-  have hcomm : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x := fun x hx x' hx' =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨x', hx'⟩)
-  have hle : A ≤ Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact ((Commute.zpow_left (hyA x hx).symm k)).eq
-  have hyN : Subgroup.zpowers y ≤ Subgroup.normalizer (A : Set G) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-    intro x hx
-    exact hyA x hx
-  have hpair : ∀ z ∈ A ⊔ Subgroup.zpowers y, ∃ x ∈ A, ∃ k : ℤ, z = x * y ^ k := by
-    intro z hz
-    rw [sup_comm, ← SetLike.mem_coe,
-      Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers y) A hyN] at hz
-    obtain ⟨w, hw, x, hx, rfl⟩ := hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact ⟨x, hx, k, ((Commute.zpow_left (hyA x hx).symm k)).eq⟩
-  have hcomm' : ∀ z ∈ A ⊔ Subgroup.zpowers y, ∀ z' ∈ A ⊔ Subgroup.zpowers y, z * z' = z' * z := by
-    intro z hz z' hz'
-    obtain ⟨x, hx, k, rfl⟩ := hpair z hz
-    obtain ⟨x', hx', k', rfl⟩ := hpair z' hz'
-    have h1 : Commute x x' := hcomm x hx x' hx'
-    have h2 : Commute x (y ^ k') := (Commute.zpow_right (hyA x hx) k')
-    have h3 : Commute (y ^ k) x' := (Commute.zpow_left (hyA x' hx').symm k)
-    have h4 : Commute (y ^ k) (y ^ k') := Commute.zpow_zpow_self y k k'
-    exact ((h1.mul_right h2).mul_left (h3.mul_right h4)).eq
-  refine ⟨⟨⟨fun z z' => Subtype.ext (hcomm' z z.2 z' z'.2)⟩⟩, fun z hz => ?_⟩
-  obtain ⟨x, hx, k, rfl⟩ := hpair z hz
-  have hc : Commute x (y ^ k) := Commute.zpow_right (hyA x hx) k
-  rw [hc.mul_pow, hA.2 x hx, one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hy3, one_zpow]
-
-theorem mem_zpowers_pow_of_not_three_dvd {x : G} (hx3 : x ^ 3 = 1) {r : ℕ} (hr : ¬ 3 ∣ r) :
-    x ∈ Subgroup.zpowers (x ^ r) := by
-  have hr' : r % 3 = 1 ∨ r % 3 = 2 := by omega
-  have hxr : x ^ r = x ^ (r % 3) := by
-    conv_lhs => rw [← Nat.div_add_mod r 3, pow_add, pow_mul, hx3, one_pow, one_mul]
-  rcases hr' with h | h
-  · rw [hxr, h, pow_one]
-    exact Subgroup.mem_zpowers x
-  · rw [hxr, h]
-    have : x = (x ^ 2) ^ (2 : ℤ) := by
-      rw [zpow_ofNat, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hx3, one_mul, pow_one]
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨2, this.symm⟩
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun σ : MulAut G => σ g) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * x = x * g * x⁻¹ * x := by rw [h1]
-    _ = x * g := by group
 
 end General
 
@@ -143,7 +83,7 @@ theorem exists_inner_generator (h : Hyp81 G A c L a) (h27 : Nat.card A = 27)
   have hk : ∀ β ∈ Γ, ∃ k < 3, τ ^ k * β ∈ Inn := fun β hβ =>
     hcyc τ β (commute_of_mem_autThetaQuot hAe hτΓ hβ) (pow_three_of_mem_autThetaQuot hAe hτΓ)
       (pow_three_of_mem_autThetaQuot hAe hβ) hτout
-  have hle3 := card_le_three_mul_card_inf_of_forall_pow_mul_mem hτΓ hk
+  have hle3 := card_le_three_mul_card_inf_of_pow_mul_mem hτΓ hk
   rw [h9] at hle3
   have hdvd : Nat.card (Γ ⊓ Inn : Subgroup _) ∣ 9 := h9 ▸ Subgroup.card_dvd_of_le inf_le_left
   have hne9 : Nat.card (Γ ⊓ Inn : Subgroup _) ≠ 9 := by
@@ -193,7 +133,7 @@ theorem false_of_e9Closed (h : Hyp81 G A c L a) (h27 : Nat.card A = 27)
     (hE9 : E9Closed (barCentralizer (Subgroup.zpowers a) L)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAe := h.mem_partTwoF.1
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨x, hxΓ, hx1, hinner, hkpow⟩ := exists_inner_generator h h27 hAN hcyc
   set τ := thetaQuotMulAut L (compAction L ⟨a, hAN h.a_mem⟩) with hτ
   have hτΓ : τ ∈ autThetaQuot A L := mem_autThetaQuot_iff.mpr ⟨a, hAN h.a_mem, h.a_mem, rfl⟩
@@ -201,7 +141,7 @@ theorem false_of_e9Closed (h : Hyp81 G A c L a) (h27 : Nat.card A = 27)
   have hx1' : x ≠ 1 := fun h1 => hx1 (by rw [h1, map_one])
   have hτx : τ x = x := by
     apply hinj
-    rw [← mul_mulAutConj_mul_inv, (commute_of_mem_autThetaQuot hAe hτΓ hxΓ).eq,
+    rw [← Fischer.mul_conj_mul_inv, (commute_of_mem_autThetaQuot hAe hτΓ hxΓ).eq,
       mul_inv_cancel_right]
   have hbar : barCentralizer (Subgroup.zpowers a) L = autFix τ :=
     barCentralizer_zpowers_eq_autFix (hAN h.a_mem)
@@ -293,7 +233,7 @@ theorem false_of_e9Closed (h : Hyp81 G A c L a) (h27 : Nat.card A = 27)
     have hmem' : y ^ r ∈ Subgroup.zpowers x := by
       rw [← hy₂bar, ← hj']
       exact Subgroup.zpow_mem_zpowers x j
-    exact Subgroup.zpowers_le.mpr hmem' (mem_zpowers_pow_of_not_three_dvd hy3' hN3)
+    exact Subgroup.zpowers_le.mpr hmem' (mem_zpowers_pow hy3' hN3)
   have hB := isElemAbelian_sup_zpowers hAe (by simpa using congrArg Subtype.val hy₂3) hy₂A
   have hBA := h.mem_partTwoF.2.1 _ hB le_sup_left
   exact hy₂notA (hBA ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers (y₂ : G)))

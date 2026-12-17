@@ -36,7 +36,7 @@ theorem spinGenOn_odd3 :
   have hn3 : 3 ≤ 3 := le_rfl
   have he : 1 ≤ 1 := le_rfl
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : Module.finrank 𝔽₃ (Fin 3 ⊕ Fin 3 ⊕ Unit → 𝔽₃) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
@@ -47,7 +47,7 @@ theorem spinGenOn_odd3 :
   have hZ3 : ∀ c ∈ Subgroup.center (spinGroup (quadOdd 3 𝔽₃)), ¬ 3 ∣ orderOf c :=
     (powCop3_model (t := .POmegaOdd) (n := 3) trivial hadm (by decide) (by decide)).cop
   show SpinGenOn .POmegaOdd ⟨spinGroup (quadOdd 3 𝔽₃), oddDatum 3 𝔽₃⟩
-  exact spinGenOn_of_spin3 odd_gf3 card_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
+  exact spinGenOn_of_spin3 Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
     (range_spinAction_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) hZ3 (by omega)
     (fun F₁ F₂ h => by
       have := Asc77.finrank_eq_eight_of_proj hodd F₁ F₂ h
@@ -76,7 +76,7 @@ theorem spinGenOn_minus3 :
     (powCop3_model (t := .POmegaMinus) (n := 4) trivial hadm (by decide) (by decide)).cop
   show SpinGenOn .POmegaMinus ⟨spinGroup (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1
     (minusCoeffs 3 1).2), Twisted.minusDatum 4 (minusCoeffs_irr 3 1)⟩
-  exact spinGenOn_of_spin3 odd_gf3 card_gf3
+  exact spinGenOn_of_spin3 Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr 3 1))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1)) hZ3 (by omega)
@@ -109,10 +109,10 @@ theorem spinGenOn_d4_ord3 {H : Type} [Group H] [Finite H] {ψ : spinGroup Q₄ �
   have hR'c := cq.map_mem R' hpair.mem'
   have hRi := cq.inj R hpair.mem
   have hR'i := cq.inj R' hpair.mem'
-  obtain ⟨F₁, hF₁, hF₁', hθx, -⟩ := Q3TD.swap_of_twin_pair_ord3 odd_gf3
+  obtain ⟨F₁, hF₁, hF₁', hθx, -⟩ := Q3TD.swap_of_twin_pair_ord3 Quasithin.Ch3E213M.OLB.odd_card_gf3
     (fun z hz => hZ3 z (ker_spinAction_le_center Q₄ hz)) hRp hR'p hRc hR'c hRi hR'i hpair.ne
     hpair.hx hpair.hx2 hpair.hx1 hpair.hx' hpair.hx'2 hpair.hx'1 hord
-  exact spinGen_of_frame3 odd_gf3 card_gf3 (nondegenerate_polarBilin_quadPlus 4 _)
+  exact spinGen_of_frame3 Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3 (nondegenerate_polarBilin_quadPlus 4 _)
     (range_spinAction_quadPlus hn3) hZ3 (by omega) hpair.ker hlift F₁ hF₁ hF₁' hθx s hs hss hsR
     hsR'
 

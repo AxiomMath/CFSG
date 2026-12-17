@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltCent
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -77,13 +78,13 @@ theorem a7_fixed_perfect {K : Type} [Group K] [Finite K]
     exact e.injective h2
   obtain ⟨hsupp, -⟩ := involution_cycle_data hσ2
   have hc7 : 2 * σ.cycleType.card ≤ 7 := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   have hc1 : 1 ≤ σ.cycleType.card := by
     by_contra h
-    have : σ.support.card = 0 := by omega
-    exact hσ1 (Equiv.Perm.card_support_eq_zero.1 this)
+    have : σ.supportFinset.card = 0 := by omega
+    exact hσ1 (Equiv.Perm.card_supportFinset_eq_zero.1 this)
   let ι : K →* Perm (Fin 7) := (alternatingGroup (Fin 7)).subtype.comp e.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
   let P : Subgroup (Perm (Fin 7)) := Ω.map ι
@@ -102,11 +103,11 @@ theorem a7_fixed_perfect {K : Type} [Group K] [Finite K]
         = σ * ((e g : alternatingGroup (Fin 7)) : Perm (Fin 7)) * σ⁻¹ * σ := by rw [← h3]
       _ = σ * ((e g : alternatingGroup (Fin 7)) : Perm (Fin 7)) := by group
   have hfixsupp := perfect_fixes_support hσ2 (by omega) hP hPc
-  let F : Finset (Fin 7) := σ.supportᶜ
+  let F : Finset (Fin 7) := σ.supportFinsetᶜ
   have hPF : P ≤ symOn F := by
     intro x hx a ha
     apply hfixsupp x hx a
-    rw [← Equiv.Perm.mem_support]
+    rw [← Equiv.Perm.mem_supportFinset_iff]
     by_contra h
     exact ha (Finset.mem_compl.2 h)
   have hFcard : F.card = 7 - 2 * σ.cycleType.card := by

@@ -175,3 +175,340 @@ end TwoComponents
       (g : Matrix (Fin 50) (Fin 50) (ZMod 7)) = fusionDigitMatrix fusionHeGenBRows}
 
 end CFSG.Open
+
+end
+
+namespace CFSG.Goldschmidt.G310
+open CFSG.Open
+open scoped commutatorElement
+variable {X : Type*} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem _root_.CFSG.Holt.H78.fusionIsSylowIn_of_le_of_le {p : ℕ} {S Y Z : Subgroup X} (hS : fusionIsSylowIn p S Y)
+    (hSZ : S ≤ Z) (hZY : Z ≤ Y) : fusionIsSylowIn p S Z :=
+  ⟨hSZ, hS.2.1, fun Q hQZ hQ hSQ => hS.2.2 Q (hQZ.trans hZY) hQ hSQ⟩
+
+end CFSG.Goldschmidt.G310
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1424Steps
+
+public theorem sylow_of_fusionIsSylowIn {X : Type} [Group X] {p : ℕ} [Fact p.Prime] {T U : Subgroup X}
+    (h : CFSG.Open.fusionIsSylowIn p T U) :
+    ∃ P : Sylow p ↥U, (P : Subgroup ↥U) = T.subgroupOf U := by
+  obtain ⟨hTU, hT, hmax⟩ := h
+  refine ⟨⟨T.subgroupOf U, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
+  have h1 := hmax (Q.map U.subtype) (Subgroup.map_subtype_le Q) (hQ.map U.subtype) fun s hs =>
+    ⟨⟨s, hTU hs⟩, hTQ (show (⟨s, hTU hs⟩ : U) ∈ T.subgroupOf U from hs), rfl⟩
+  rw [← h1]
+  exact Subgroup.le_comap_map (f := U.subtype) Q
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1424Steps
+
+namespace CFSG.EvenSporadicStandard.M24Std.KForm.Mod
+
+public theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
+    CFSG.Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
+  unfold CFSG.Open.fusionOddCore CFSG.pPrimeCore
+  congr 1
+  ext K
+  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
+
+end CFSG.EvenSporadicStandard.M24Std.KForm.Mod
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem max65_fusionIsSylowIn_map_conj {f : ℕ} {D S : Subgroup G}
+    (hS : fusionIsSylowIn f S D) {g : G} (hg : g ∈ normalizer (D : Set G)) :
+    fusionIsSylowIn f (S.map (MulAut.conj g).toMonoidHom) D := by
+  obtain ⟨hSD, hSp, hmax⟩ := hS
+  have hg' : g⁻¹ ∈ normalizer (D : Set G) := inv_mem hg
+  refine ⟨?_, hSp.map _, ?_⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact (mem_normalizer_iff.mp hg y).mp (hSD hy)
+  · intro Q hQD hQp hSQ
+    have h1 : Q.map (MulAut.conj g⁻¹).toMonoidHom = S := by
+      refine hmax _ ?_ (hQp.map _) ?_
+      · rintro _ ⟨y, hy, rfl⟩
+        exact (mem_normalizer_iff.mp hg' y).mp (hQD hy)
+      · intro x hx
+        refine ⟨g * x * g⁻¹, hSQ ⟨x, hx, rfl⟩, ?_⟩
+        simp [mul_assoc]
+    rw [← h1, map_map]
+    have : ((MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) = MonoidHom.id G := by
+      ext x; simp [mul_assoc]
+    rw [this, map_id]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.EvenSporadicStandard.Fin76b
+open Subgroup
+open CFSG.Open
+
+public theorem fusionOddCoreOf_le {K : Type*} [Group K] (D : Subgroup K) : fusionOddCoreOf D ≤ D := by
+  rintro _ ⟨y, -, rfl⟩
+  exact y.2
+
+end CFSG.EvenSporadicStandard.Fin76b
+
+namespace CFSG.ComponentClassification.GrSLit
+open CFSG
+open Subgroup
+
+public theorem center_le_fusionZStar (H : Type*) [Group H] : center H ≤ Open.fusionZStar H := by
+  intro x hx
+  show QuotientGroup.mk' _ x ∈ center _
+  rw [Subgroup.mem_center_iff]
+  intro q
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
+  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
+
+end CFSG.ComponentClassification.GrSLit
+
+namespace CFSG.EvenSporadicStandard.Fin76b
+open Subgroup
+open CFSG.Open
+
+public theorem _root_.CFSG.EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
+    (hN : Odd (Nat.card N)) : N ≤ fusionOddCore X :=
+  le_sSup ⟨inferInstance, hN⟩
+
+end CFSG.EvenSporadicStandard.Fin76b
+
+namespace CFSG.ComponentClassification.GSThmB.CorC
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem fusionZStar_ne_top {K : Type*} [Group K]
+    (h : Nat.card (K ⧸ Open.fusionZStar K) ≠ 1) : Open.fusionZStar K ≠ ⊤ := by
+  intro htop
+  apply h
+  rw [htop]
+  exact Nat.card_eq_one_iff_unique.mpr ⟨QuotientGroup.subsingleton_quotient_top, inferInstance⟩
+
+end CFSG.ComponentClassification.GSThmB.CorC
+
+namespace CFSG.OddStandard.GH71
+open Subgroup
+open CFSG
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj {p : ℕ} {P N : Subgroup G} (hP : Open.fusionIsSylowIn p P N)
+    {g : G} (hg : g ∈ normalizer (N : Set G)) :
+    Open.fusionIsSylowIn p (P.map (MulAut.conj g).toMonoidHom) N := by
+  obtain ⟨hPN, hPp, hmax⟩ := hP
+  have hg' : g⁻¹ ∈ normalizer (N : Set G) := inv_mem hg
+  refine ⟨?_, hPp.map _, ?_⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact (mem_normalizer_iff.mp hg y).mp (hPN hy)
+  · intro Q hQN hQp hPQ
+    have h1 : Q.map (MulAut.conj g⁻¹).toMonoidHom = P := by
+      refine (hmax _ ?_ (hQp.map _) ?_).symm.symm
+      · rintro _ ⟨y, hy, rfl⟩
+        exact (mem_normalizer_iff.mp hg' y).mp (hQN hy)
+      · intro x hx
+        refine ⟨g * x * g⁻¹, hPQ ⟨x, hx, rfl⟩, ?_⟩
+        simp [mul_assoc]
+    rw [← h1, map_map]
+    have : ((MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) = MonoidHom.id G := by
+      ext x; simp [mul_assoc]
+    rw [this, map_id]
+
+end CFSG.OddStandard.GH71
+
+namespace CFSG.Goldschmidt.G310
+open CFSG.Open
+variable {X : Type*} [Group X]
+
+public theorem fusionIsSylowIn_subgroupOf {p : ℕ} {T L N : Subgroup X} (h : fusionIsSylowIn p T L)
+    (hLN : L ≤ N) : fusionIsSylowIn p (T.subgroupOf N) (L.subgroupOf N) := by
+  obtain ⟨hTL, hT, hmax⟩ := h
+  refine ⟨fun x hx => hTL hx, hT.comap_subtype, fun Q hQ hQp hTQ => ?_⟩
+  have hQL : Q.map N.subtype ≤ L := by
+    rintro _ ⟨q, hq, rfl⟩
+    exact hQ hq
+  have hTQ' : T ≤ Q.map N.subtype := fun t ht =>
+    ⟨⟨t, hLN (hTL ht)⟩, hTQ (show (⟨t, hLN (hTL ht)⟩ : N) ∈ T.subgroupOf N from ht), rfl⟩
+  have h1 := hmax _ hQL (hQp.map _) hTQ'
+  rw [← h1]
+  exact (Subgroup.comap_map_eq_self_of_injective N.subtype_injective Q).symm
+
+end CFSG.Goldschmidt.G310
+
+namespace CFSG.EvenSporadicStandard.M24Std.GenX
+open Subgroup
+open CFSG.Open
+
+public theorem fusionZStar_eq_bot_of {Y : Type} [Group Y] (hO : fusionOddCore Y = ⊥)
+    (hZ : ∀ y : Y, (∀ g : Y, g * y = y * g) → y = 1) : fusionZStar Y = ⊥ := by
+  refine eq_bot_iff.2 fun y hy => ?_
+  rw [mem_bot]
+  refine hZ y fun g => ?_
+  have h1 : QuotientGroup.mk' (fusionOddCore Y) y ∈ center (Y ⧸ fusionOddCore Y) := hy
+  rw [mem_center_iff] at h1
+  have h2 := h1 (QuotientGroup.mk' (fusionOddCore Y) g)
+  rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
+    QuotientGroup.eq, hO, mem_bot, inv_mul_eq_one] at h2
+  exact h2
+
+end CFSG.EvenSporadicStandard.M24Std.GenX
+
+namespace CFSG.ShultStronglyClosedTI
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem central_lift_model_transport {A B : Type*} [Group A] [Group B]
+    (e : A ≃* B) (hmodel : fusionIsBenderGroup B) : fusionIsBenderGroup A := by
+  rcases hmodel with ⟨f, hf, ⟨m⟩⟩ | ⟨f, hf, ⟨m⟩⟩ | ⟨a, ha, ⟨m⟩⟩
+  · exact Or.inl ⟨f, hf, ⟨e.trans m⟩⟩
+  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans m⟩⟩)
+  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans m⟩⟩)
+
+end CFSG.ShultStronglyClosedTI
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open CFSG.Open
+
+public theorem eq_bot_of_normal_odd_of_zStar {D : Type} [Group D] (hZ : fusionZStar D = ⊥)
+    (N : Subgroup D) (hN : N.Normal) (hodd : Odd (Nat.card N)) : N = ⊥ := by
+  have h1 : N ≤ fusionOddCore D :=
+    le_sSup (show N ∈ {N : Subgroup D | N.Normal ∧ Odd (Nat.card N)} from ⟨hN, hodd⟩)
+  have h2 : fusionOddCore D ≤ fusionZStar D := by
+    intro x hx
+    show QuotientGroup.mk' (fusionOddCore D) x ∈ Subgroup.center (D ⧸ fusionOddCore D)
+    rw [show QuotientGroup.mk' (fusionOddCore D) x = 1 from (QuotientGroup.eq_one_iff x).2 hx]
+    exact one_mem _
+  exact le_bot_iff.1 (h1.trans (h2.trans hZ.le))
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+namespace CFSG.Goldschmidt.TICrit
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem exists_fusionIsSylowIn {U X : Subgroup G} (hU : IsPGroup 2 U) (hUX : U ≤ X) :
+    ∃ T : Subgroup G, U ≤ T ∧ fusionIsSylowIn 2 T X := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, hP⟩ := (hU.comap_subtype (K := X)).exists_le_sylow
+  refine ⟨(P : Subgroup X).map X.subtype,
+    fun u hu => ⟨⟨u, hUX hu⟩, hP (show (⟨u, hUX hu⟩ : X) ∈ U.comap X.subtype from hu), rfl⟩,
+    Subgroup.map_subtype_le _, P.isPGroup.map _, fun Q hQX hQ hPQ => ?_⟩
+  have h1 : (Q.subgroupOf X : Subgroup X) = ↑P :=
+    (P.maximal_isPGroup.eq_of_ge hQ.comap_subtype (fun x hx => hPQ ⟨x, hx, rfl⟩))
+  refine le_antisymm (fun q hq => ⟨⟨q, hQX hq⟩, ?_, rfl⟩) hPQ
+  rw [← h1]
+  exact hq
+
+end CFSG.Goldschmidt.TICrit
+
+namespace CFSG.Holt.General
+
+public theorem _root_.CFSG.QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
+    (h : CFSG.Open.fusionIsBenderGroup X) : CFSG.Open.fusionIsBenderGroup Y := by
+  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
+  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
+  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
+  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
+
+end CFSG.Holt.General
+
+namespace CFSG.Quasithin.E2
+open CFSG.Open
+
+public theorem stronglyEmbedded_inf {Y : Type*} [Group Y] [Finite Y] {B H : Subgroup Y}
+    (hB : fusionStronglyEmbedded B) (hHB : ¬ H ≤ B) (hev : ∃ u ∈ H ⊓ B, orderOf u = 2) :
+    fusionStronglyEmbedded ((H ⊓ B).subgroupOf H) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro htop
+    rw [Subgroup.subgroupOf_eq_top] at htop
+    exact hHB (htop.trans inf_le_right)
+  · obtain ⟨u, hu, hu2⟩ := hev
+    have hmem : (⟨u, hu.1⟩ : H) ∈ (H ⊓ B).subgroupOf H := hu
+    have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
+    rw [Subgroup.orderOf_mk, hu2] at hdvd
+    exact even_iff_two_dvd.mpr hdvd
+  · intro g hg
+    have hgB : (g : Y) ∉ B := fun hgB => hg ⟨g.2, hgB⟩
+    have hodd := hB.2.2 (g : Y) hgB
+    have hle : ((((H ⊓ B).subgroupOf H) ⊓
+        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ≤
+        B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom := by
+      rintro _ ⟨y, ⟨hy1, hy2⟩, rfl⟩
+      refine ⟨hy1.2, ?_⟩
+      obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy2
+      refine Subgroup.mem_map.mpr ⟨(z : Y), hz.2, ?_⟩
+      simp
+    have hdvd : Nat.card ↥(((H ⊓ B).subgroupOf H ⊓
+        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ∣
+        Nat.card ↥(B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom) :=
+      Subgroup.card_dvd_of_le hle
+    rw [Subgroup.card_map_of_injective H.subtype_injective] at hdvd
+    exact hodd.of_dvd_nat hdvd
+
+end CFSG.Quasithin.E2
+
+namespace CFSG.Goldschmidt.SStarTransport
+open CFSG.Open
+open scoped Pointwise
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn {p : ℕ} {T X : Subgroup G} (h : fusionIsSylowIn p T X) :
+    ∃ P : Sylow p X, (P : Subgroup X) = T.subgroupOf X := by
+  obtain ⟨hTX, hT, hmax⟩ := h
+  refine ⟨⟨T.subgroupOf X, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
+  have h1 := hmax (Q.map X.subtype) (Subgroup.map_subtype_le Q) (hQ.map X.subtype) fun s hs =>
+    ⟨⟨s, hTX hs⟩, hTQ (show (⟨s, hTX hs⟩ : X) ∈ T.subgroupOf X from hs), rfl⟩
+  rw [← h1]
+  exact Subgroup.le_comap_map (f := X.subtype) Q
+
+end CFSG.Goldschmidt.SStarTransport
+
+namespace CFSG.Quasithin.GoldS146R
+open CFSG.Open
+
+public theorem _root_.CFSG.LargeExtraspecial.Asc22.fusionIsBenderGroup_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : fusionIsBenderGroup X) : fusionIsBenderGroup Y := by
+  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
+  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
+  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
+  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
+
+end CFSG.Quasithin.GoldS146R
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.F3
+open CFSG
+open Subgroup
+open scoped MatrixGroups
+
+public theorem mem_fusionZStar_of_mem_center {X : Type*} [Group X] {x : X} (hx : x ∈ center X) :
+    x ∈ Open.fusionZStar X := by
+  unfold Open.fusionZStar
+  rw [mem_comap, mem_center_iff]
+  intro g
+  obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
+  rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+    mem_center_iff.mp hx g₀]
+
+end CFSG.ComponentClassification.HarrisLit.T1.F3
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.I21.Excl
+open Subgroup
+open CFSG.Open
+
+public theorem _root_.CFSG.Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn {G : Type} [Group G] {M L : Subgroup G} (h : fusionIsSylowIn 2 M L) :
+    ∃ P : Sylow 2 L, (P : Subgroup L) = M.subgroupOf L := by
+  obtain ⟨hML, hM, hmax⟩ := h
+  refine ⟨⟨M.subgroupOf L, hM.comap_subtype, fun {Q} hQ hMQ => ?_⟩, rfl⟩
+  have h1 := hmax (Q.map L.subtype) (Subgroup.map_subtype_le Q) (hQ.map L.subtype)
+    fun s hs => ⟨⟨s, hML hs⟩, hMQ (show (⟨s, hML hs⟩ : L) ∈ M.subgroupOf L from hs), rfl⟩
+  rw [← h1]
+  exact le_of_eq (Subgroup.comap_map_eq_self_of_injective L.subtype_injective Q).symm
+
+end CFSG.LocalAnalysis.EvenBN.Tits.I21.Excl

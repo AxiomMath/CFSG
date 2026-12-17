@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -60,7 +62,7 @@ theorem D1Extremal.centralizer_le_of_reducedCentralizer (hext : D1Extremal p P M
     rwa [MonoidHom.map_zpowers] at h
   have hN : IsTwoLocal N := ⟨_, by rwa [Ne, Subgroup.zpowers_eq_bot], hj2G, rfl⟩
   have hCN : ∀ g : C, g ∈ Subgroup.centralizer ({j} : Set C) → (g : G) ∈ N := fun g hg =>
-    mem_normalizer_zpowers_of_mem_zpowers (by
+    mem_normalizer_zpowers_of_mem (by
       rw [show (g : G) * (j : G) * (g : G)⁻¹ = j by
         rw [← Subgroup.coe_mul, Subgroup.mem_centralizer_singleton_iff.mp hg, Subgroup.coe_mul,
           mul_inv_cancel_right]]
@@ -115,7 +117,7 @@ theorem D1CaseTwoData.card_inf_le (hd : D1CaseTwoData 3 P₃ M H R Rbar)
   have hZc : IsCyclic ((Rbar : Subgroup (H ⧸ OH)) ⊓ Subgroup.centralizer (L : Set (H ⧸ OH)) :
       Subgroup (H ⧸ OH)) := by
     by_contra hnc
-    have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp (by norm_num)
+    have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp (by norm_num)
       (Rbar.isPGroup.to_le inf_le_left) hnc
     have h1 := hd.cfg.red.pRank_inf_centralizer_le_one_of_not_le hL hLX
     omega

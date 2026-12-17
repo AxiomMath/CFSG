@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem exists_lt_apply_eq_pow {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
   refine ⟨m, ?_, fun s => ?_⟩
   · have h1 := Int.emod_lt_of_pos k hf0
     omega
-  · rw [← zpow_mod_orderOf, hord, ← hm, zpow_natCast, ringAut_pow_apply_of_frobenius hσ]
+  · rw [← zpow_mod_orderOf, hord, ← hm, zpow_natCast, pow_apply_eq_pow_of_frobenius hσ]
 
 theorem infE_ne_zero
     (i : Fin τ.rank) : infE τ K i ≠ 0 := by
@@ -85,7 +86,7 @@ theorem eq_one_of_conj_xUnit
       (Finsupp.single b 1) a = 0 := by
     intro a b
     let ε : Module.End K (RootModule τ K) →ₗ[K] K :=
-      (Finsupp.lapply a).comp (LinearMap.applyₗ (Finsupp.single b 1))
+      (FunLike.evalLinearMap K (RootModule τ K) a).comp (LinearMap.applyₗ (Finsupp.single b 1))
     set P : K[X] := ∑ k ∈ Finset.range (entryDegreeBound τ + 1),
       (C (ε ((y : Module.End K (RootModule τ K)) * xCoeff τ K i k)) * X ^ (k * ringChar K ^ m) -
         C (ε (xCoeff τ K i k * (y : Module.End K (RootModule τ K)))) * X ^ k) with hP

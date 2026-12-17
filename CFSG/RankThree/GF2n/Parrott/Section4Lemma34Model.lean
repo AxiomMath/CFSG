@@ -9,6 +9,7 @@ import CFSG.RankThree.GF2n.Parrott.SylowH
 import CFSG.RankThree.GF2n.Parrott.QA45SylowFacts
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.LocalAnalysis.UniquenessCase.UC6Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,13 +20,6 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-private theorem lemma34_exists_isSylowOf_ge {P K : Subgroup G} (hPK : P ≤ K)
-    (hP : IsPGroup 2 P) : ∃ T : Subgroup G, IsSylowOf 2 T K ∧ P ≤ T := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 omit [Finite G] in
 private theorem lemma34_isPGroup_sup_J (h : Tim79a.ParrottHyp z) {E : Subgroup G}
@@ -46,7 +40,7 @@ private theorem lemma34_mem_sup_J_iff_qH (h : Tim79a.ParrottHyp z) {E : Subgroup
   have hJN := J_le_normalizer_of_isParrottE h hE
   constructor
   · intro hx
-    obtain ⟨j, hj, e, he, hxe⟩ := lemma34_exists_mul_of_mem_sup hJN hx
+    obtain ⟨j, hj, e, he, hxe⟩ := mem_sup_decomp hJN hx
     refine (mem_imageQA45_iff D hE.1 _).mpr ⟨e, he, ?_⟩
     have hjJ : qH D ⟨j, J_le_H hj⟩ = 1 := (J_mem_iff D _).mp (Subgroup.mem_subgroupOf.mpr hj)
     have : x = ⟨j, J_le_H hj⟩ * ⟨e, hE.1 he⟩ := Subtype.ext hxe
@@ -201,7 +195,7 @@ theorem odd_relIndex_of_isParrottE (h : Tim79a.ParrottHyp z)
   have hMcard := lemma34_card_normalizer_inf_H hE
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (Subgroup.normalizer (E : Set G) ⊓ H z)
   have hfacM : (Nat.card ↥(Subgroup.normalizer (E : Set G) ⊓ H z)).factorization 2 = 17 := by
-    rw [hMcard, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hMcard, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
     simp

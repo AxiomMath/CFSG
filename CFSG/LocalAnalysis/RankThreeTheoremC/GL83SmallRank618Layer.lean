@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank618OneCase
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Good
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614PrimeDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,32 +19,12 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem layer618_isSimpleGroup_quotient {M : Type*} [Group M] {S : Subgroup M}
-    [S.Normal] (hS : S ≠ ⊤) (hmax : ∀ T : Subgroup M, T.Normal → S ≤ T → T = S ∨ T = ⊤) :
-    IsSimpleGroup (M ⧸ S) := by
-  have : Nontrivial (M ⧸ S) := by
-    obtain ⟨g, -, hg⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hS)
-    exact ⟨⟨QuotientGroup.mk g, 1, fun h => hg ((QuotientGroup.eq_one_iff g).1 h)⟩⟩
-  refine { eq_bot_or_eq_top_of_normal := fun T hT => ?_ }
-  have hle : S ≤ T.comap (QuotientGroup.mk' S) := fun x hx => by
-    simp [(QuotientGroup.eq_one_iff x).2 hx]
-  rcases hmax _ (hT.comap _) hle with h | h
-  · refine Or.inl (eq_bot_iff.2 fun t ht => ?_)
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
-    have : g ∈ T.comap (QuotientGroup.mk' S) := ht
-    rw [h] at this
-    exact (Subgroup.mem_bot).2 ((QuotientGroup.eq_one_iff g).2 this)
-  · refine Or.inr (eq_top_iff.2 fun t _ => ?_)
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
-    have : g ∈ T.comap (QuotientGroup.mk' S) := by rw [h]; exact mem_top g
-    exact this
-
 omit [Finite G] in
 private theorem layer618_isSimpleGroup_of_maximal {K Q : Subgroup G} (hQK : Q ≤ K)
     [(Q.subgroupOf K).Normal] (hlt : Q < K)
     (hmax : ∀ N : Subgroup G, N ≤ K → (N.subgroupOf K).Normal → Q ≤ N → N = Q ∨ N = K) :
     IsSimpleGroup (↥K ⧸ Q.subgroupOf K) := by
-  refine layer618_isSimpleGroup_quotient (S := Q.subgroupOf K) ?_ ?_
+  refine isSimpleGroup_quotient_of_maximal (S := Q.subgroupOf K) ?_ ?_
   · intro htop
     exact absurd (Subgroup.subgroupOf_eq_top.1 htop) (not_le_of_gt hlt)
   · intro T hT hST

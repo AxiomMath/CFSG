@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnC
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnStmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,10 +14,6 @@ section Twist
 
 variable {H : Type} [Group H] {K : Subgroup H} {n : ℕ}
 
-theorem conj_of_mem_center {G : Type*} [Group G] {c : G} (hc : c ∈ center G) (g : G) : g * c * g⁻¹ = c := by
-  rw [mem_center_iff] at hc
-  rw [hc g, mul_inv_cancel_right]
-
 theorem twist_ker (R : PermRep K n) (a : ↥K) :
     (R.π.comp (MulAut.conj a⁻¹).toMonoidHom).ker = R.π.ker := by
   ext x
@@ -24,7 +21,7 @@ theorem twist_ker (R : PermRep K n) (a : ↥K) :
   constructor
   · intro h
     have hc : (MulAut.conj a⁻¹) x ∈ center ↥K := R.cover.ker_le_center h
-    have h2 := conj_of_mem_center hc a
+    have h2 := conj_central hc a
     have h3 : a * ((MulAut.conj a⁻¹) x) * a⁻¹ = x := by
       rw [MulAut.conj_apply]; group
     rw [h3] at h2
@@ -32,7 +29,7 @@ theorem twist_ker (R : PermRep K n) (a : ↥K) :
     exact h
   · intro h
     have hc : x ∈ center ↥K := R.cover.ker_le_center h
-    rw [MulAut.conj_apply, conj_of_mem_center hc]
+    rw [MulAut.conj_apply, conj_central hc]
     exact h
 
 @[expose] def twist (R : PermRep K n) (a : ↥K) : PermRep K n where
@@ -170,8 +167,8 @@ theorem exists_cfg (hH : Hyp5B H K (m + 1)) {t : H} (ht : t ∈ K) (ht2 : orderO
     obtain ⟨j, hj⟩ : ∃ j, (R.ρ t).cycleType = Multiset.replicate j 2 := ⟨_, hrep⟩
     have hsum := Perm.sum_cycleType (R.ρ t)
     rw [hj, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have hsupp : (R.ρ t).support.card ≤ m + 1 := by
-      simpa using Finset.card_le_univ (R.ρ t).support
+    have hsupp : (R.ρ t).supportFinset.card ≤ m + 1 := by
+      simpa using Finset.card_le_univ (R.ρ t).supportFinset
     have hj5 : j ≤ 5 := by omega
     have hsgn := Perm.sign_of_cycleType (R.ρ t)
     rw [hj, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul, hσsign] at hsgn

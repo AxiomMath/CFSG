@@ -34,8 +34,8 @@ theorem A5.res1328a_of_c48W_A5
     (h_ASC48Statement_G : ∀ (G : Type) [Group G] [Finite G], CFSG.Quasithin.ASC48Statement G)
     (h_Gap437Sp4Z : CFSG.Quasithin.H13.Ch4.Gap437Sp4Z) :
     A5.Res1328a := by
-  have h_Stmt13_3_2_two := CFSG.Quasithin.H13.stmt13_3_2_two_of (h := h_Stmt13_3_2)
-  have h_Stmt13_3_2_three_fsu := CFSG.Quasithin.H13.stmt13_3_2_three_fsu_of (h := h_Stmt13_3_2)
+  have h_Stmt13_3_2_two := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 (h := h_Stmt13_3_2)
+  have h_Stmt13_3_2_three_fsu := U3.three_fsu_of_1332 (h := h_Stmt13_3_2)
   have h_Stmt13_3_2_three_A5 := CFSG.Quasithin.H13.A5.stmt13_3_2_three_A5_of (h1332 := h_Stmt13_3_2)
   have h_AsB51 := CFSG.Quasithin.B5.asB51_holds
   have h_Stmt5_1_2 := CFSG.Quasithin.H13.stmt5_1_2_of_asB51 (h331 := h_Stmt3_3_1) (h51 := h_AsB51)

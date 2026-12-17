@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Final12
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888HtM
+import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Star
 
 public section
 
@@ -39,7 +40,7 @@ theorem asc82Sec5Inputs12_of_inputs13 (h3 : Asc82Sec3Results)
   have h53 : Asc82Lemma53 := asc82Lemma53_of h3.l36 h52a h52b i.tab
   have h54 : Asc82Lemma54 := asc82Lemma54_of h3.l36 h3.l37 h52a h52b h53 i.tab
   have hy : Sec5B59Hyp := ⟨h3.l36, h3.l37, h52b, h53, i.tab, h54, i.l58b⟩
-  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_holds i.f510
+  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_proof i.f510
   exact
     { tab := i.tab
       tab56 := i.tab56

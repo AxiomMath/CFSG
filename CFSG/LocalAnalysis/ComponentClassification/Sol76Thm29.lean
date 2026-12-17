@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm12
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Cor15
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -54,28 +58,13 @@ theorem pPrimeCore_eq_bot_of_fStar (hsF : IsSimpleGroup (GeneralizedFitting.subg
     hOC.trans ((GeneralizedFitting.centralizer_le_fitting G).trans le_sup_left)
   exact le_bot_iff.mp (hFO ▸ le_inf hOF le_rfl)
 
-omit [Finite G] in
-theorem center_eq_bot_of_simple_nonab {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ a b : Q, a * b ≠ b * a) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with hc | hc
-  · exact hc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hb : b ∈ center Q := by rw [hc]; exact mem_top b
-    exact hab (mem_center_iff.mp hb a)
-
-omit [Finite G] in
-theorem open_isSubnormal_top {H : Subgroup G} (h : H.IsSubnormal) :
-    CFSG.Open.IsSubnormal H ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
 theorem solomonKStarOf_top_eq_bot_of_fStar (hsF : IsSimpleGroup (GeneralizedFitting.subgroup G))
     (hnF : ∃ a b : GeneralizedFitting.subgroup G, a * b ≠ b * a) :
     solomonKStarOf (⊤ : Subgroup G) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F := GeneralizedFitting.subgroup G with hF
   have hO := pPrimeCore_eq_bot_of_fStar hsF hnF
-  have hZF : center F = ⊥ := center_eq_bot_of_simple_nonab hnF
+  have hZF : center F = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnF
   apply le_antisymm _ bot_le
   refine iSup₂_le fun K hK => ?_
   exfalso
@@ -90,12 +79,12 @@ theorem solomonKStarOf_top_eq_bot_of_fStar (hsF : IsSimpleGroup (GeneralizedFitt
   have hKq : IsQuasisimple ↥K := LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot) hq
   have hKcomp : CFSG.Open.IsComponentOf K ⊤ :=
-    ⟨le_top, open_isSubnormal_top hsub, Group.isPerfect_def.mp hKq.1, hKq.2.1⟩
+    ⟨le_top, ClassicalInvolution.Q3.TL4.isSubnormal_open hsub, Group.isPerfect_def.mp hKq.1, hKq.2.1⟩
   have hKF : K ≤ F := (Layer.component_le hKcomp).trans le_sup_right
   have hFq : IsQuasisimple ↥F := (LocalCores.isQuasisimple_of_isSimpleGroup hnF).1
   have hKne : K ≠ ⊥ := Sol78.ne_bot_of_isPComponent' hKp
   have hKeq : K = F := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hFq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hFq
         (hsub.subgroupOf (K := F)) with h | h
     · refine le_antisymm hKF fun x hx => ?_
       have : (⟨x, hx⟩ : F) ∈ K.subgroupOf F := by rw [h]; trivial
@@ -128,49 +117,24 @@ theorem solomonKStarOf_top_eq_bot_of_fStar (hsF : IsSimpleGroup (GeneralizedFitt
   rw [hZF, mem_bot] at hxZ
   exact mem_bot.mpr (congrArg Subtype.val hxZ)
 
-omit [Finite G] in
-theorem eq_top_of_sup_center_eq_top' {Q : Type*} [Group Q] (hQ : commutator Q = ⊤)
-    {H : Subgroup Q} (h : H ⊔ center Q = ⊤) : H = ⊤ := by
-  rw [eq_top_iff, ← hQ, commutator_eq_closure, closure_le]
-  rintro _ ⟨a, b, rfl⟩
-  have ha : a ∈ H ⊔ center Q := by rw [h]; trivial
-  have hb : b ∈ H ⊔ center Q := by rw [h]; trivial
-  obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
-  obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-  have hc₁ := mem_center_iff.mp hz₁
-  have hc₂ := mem_center_iff.mp hz₂
-  have e : ⁅h₁ * z₁, h₂ * z₂⁆ = ⁅h₁, h₂⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc h₁ * z₁ * (h₂ * z₂) * (h₁ * z₁)⁻¹ * (h₂ * z₂)⁻¹
-        = h₁ * (z₁ * h₂) * z₂ * z₁⁻¹ * h₁⁻¹ * z₂⁻¹ * h₂⁻¹ := by group
-      _ = h₁ * (h₂ * z₁) * z₂ * z₁⁻¹ * h₁⁻¹ * z₂⁻¹ * h₂⁻¹ := by rw [hc₁ h₂]
-      _ = h₁ * h₂ * (z₁ * z₂ * z₁⁻¹) * h₁⁻¹ * z₂⁻¹ * h₂⁻¹ := by group
-      _ = h₁ * h₂ * z₂ * h₁⁻¹ * z₂⁻¹ * h₂⁻¹ := by
-          rw [show z₁ * z₂ * z₁⁻¹ = z₂ by rw [hc₂ z₁]; group]
-      _ = h₁ * h₂ * (z₂ * h₁⁻¹) * z₂⁻¹ * h₂⁻¹ := by group
-      _ = h₁ * h₂ * (h₁⁻¹ * z₂) * z₂⁻¹ * h₂⁻¹ := by rw [hc₂ h₁⁻¹]
-      _ = h₁ * h₂ * h₁⁻¹ * h₂⁻¹ := by group
-  rw [SetLike.mem_coe, e, commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hh₁ hh₂) (inv_mem hh₁)) (inv_mem hh₂)
-
 theorem sup_oddCoreIn_eq_of_fusionZStar {J M CJ CM : Subgroup G} (hJ : IsTwoComponentIn J CJ)
     (hM : IsTwoComponentIn M CM) (hJM : J ≤ M) (hJinv : ∃ b ∈ J, orderOf b = 2)
     (e : ↥M ⧸ Open.fusionZStar ↥M ≃* ↥J ⧸ Open.fusionZStar ↥J) : J ⊔ oddCoreIn M = M := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hJres, hJq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J CJ hJ.1).mp hJ.2
-  have hJperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJ.1 hJ.2
-  have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hM.1 hM.2
+  have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ.1 hJ.2
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM.1 hM.2
   set Z := Open.fusionZStar ↥M with hZ
   set ι : ↥J →* ↥M := Subgroup.inclusion hJM with hι
   set π₀ := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hπ₀
-  have hZcomap : Z = (center (↥M ⧸ pPrimeCore 2 ↥M)).comap π₀ := Sol78.fusionZStar_eq_comap _
+  have hZcomap : Z = (center (↥M ⧸ pPrimeCore 2 ↥M)).comap π₀ := GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore _
   set N₀ : Subgroup ↥J := Z.comap ι with hN₀
   have hN₀n : N₀.Normal := Subgroup.Normal.comap inferInstance ι
   set π₁ := QuotientGroup.mk' (pPrimeCore 2 ↥J) with hπ₁
   have hN₀' : (N₀.map π₁).Normal := hN₀n.map π₁ (QuotientGroup.mk'_surjective _)
   have hN₀Z : N₀ ≤ Open.fusionZStar ↥J := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hJq hN₀'.isSubnormal with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJq hN₀'.isSubnormal with
       htop | hcen
     · exfalso
       have hmem : ∀ x : ↥J, (∃ k : ℕ, orderOf x = 2 ^ k) → x ∈ N₀ := by
@@ -183,7 +147,7 @@ theorem sup_oddCoreIn_eq_of_fusionZStar {J M CJ CM : Subgroup G} (hJ : IsTwoComp
           rw [hdx, inv_mul_cancel]
         have hsup : x ∈ pPrimeCore 2 ↥J ⊔ N₀ := by
           rw [show x = d * (d⁻¹ * x) by group]
-          exact mul_mem (mem_sup_right hd) (mem_sup_left h1)
+          exact mul_mem (Subgroup.mem_sup_right hd) (Subgroup.mem_sup_left h1)
         exact mem_of_sup_odd (H := N₀) (pPrimeCore_coprime_card (p := 2) (G := ↥J)) hsup
           (k := k) (by rw [← hk, pow_orderOf_eq_one])
       have hN₀top : N₀ = ⊤ := by
@@ -208,7 +172,7 @@ theorem sup_oddCoreIn_eq_of_fusionZStar {J M CJ CM : Subgroup G} (hJ : IsTwoComp
       have h1 := orderOf_dvd_natCard (⟨b, hJO hbJ⟩ : oddCoreIn M)
       rw [Subgroup.orderOf_mk, hb2] at h1
       exact absurd (Nat.Coprime.eq_one_of_dvd (coprime_card_oddCoreIn M) h1) (by norm_num)
-    · rw [Sol78.fusionZStar_eq_comap]
+    · rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
       intro x hx
       exact hcen (mem_map_of_mem π₁ hx)
   set ψ : ↥J →* ↥M ⧸ Z := (QuotientGroup.mk' Z).comp ι with hψ
@@ -245,9 +209,9 @@ theorem sup_oddCoreIn_eq_of_fusionZStar {J M CJ CM : Subgroup G} (hJ : IsTwoComp
       exact hj
     rw [hZcomap, mem_comap] at hz
     rw [show m = ι j * ((ι j)⁻¹ * m) by group, map_mul]
-    exact mul_mem (mem_sup_left ⟨ι j, ⟨j, rfl⟩, rfl⟩) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ι j, ⟨j, rfl⟩, rfl⟩) (Subgroup.mem_sup_right hz)
   have hMp : Group.IsPerfect ↥M := Subgroup.isPerfect_iff.mpr hMperf
-  have hHtop : H = ⊤ := eq_top_of_sup_center_eq_top'
+  have hHtop : H = ⊤ := eq_top_of_sup_center
     (Group.isPerfect_def.mp inferInstance) hHZ
   refine le_antisymm (sup_le hJM (map_subtype_le _)) fun m hm => ?_
   have hm' : π₀ ⟨m, hm⟩ ∈ H := by rw [hHtop]; trivial
@@ -258,7 +222,7 @@ theorem sup_oddCoreIn_eq_of_fusionZStar {J M CJ CM : Subgroup G} (hJ : IsTwoComp
   have hmeq : m = (j : G) * (((ι j)⁻¹ * ⟨m, hm⟩ : ↥M) : G) := by
     simp [hι]
   rw [hmeq]
-  exact mul_mem (mem_sup_left j.2) (mem_sup_right ⟨_, ho, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left j.2) (Subgroup.mem_sup_right ⟨_, ho, rfl⟩)
 
 theorem eq_of_isQuasisimple_solomonLStarOf {N K₁ K₂ : Subgroup G}
     (hq : IsQuasisimple (solomonLStarOf N ⧸ pPrimeCore 2 (solomonLStarOf N)))
@@ -278,7 +242,7 @@ theorem eq_of_isQuasisimple_solomonLStarOf {N K₁ K₂ : Subgroup G}
       obtain ⟨h, -, -⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K D hK.1).mp hK.2
       exact h.map (QuotientGroup.mk'_surjective _)
     have hKq := isQuasisimple_image hK (pPrimeCore 2 ↥D) rfl
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hsub with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hsub with h | h
     · exact h
     · exfalso
       have hcen : ∀ y : ↥((K.subgroupOf D).map π), y ∈ center ↥((K.subgroupOf D).map π) :=
@@ -353,7 +317,7 @@ theorem exists_not_le_coreActionKernel {N J CJ : Subgroup G} (hJ : IsTwoComponen
       ¬ J ≤ coreActionKernel M := by
   by_contra hcon
   push Not at hcon
-  have hperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJ.1 hJ.2
+  have hperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ.1 hJ.2
   have hKN : solomonKStarOf N ≤ N := iSup₂_le fun K hK => hK.1.1
   have hJN' : J ≤ N := hJN.trans hKN
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥N) with hπ
@@ -427,7 +391,7 @@ theorem maximalTwoComponent_of_thm12 (h12 : Thm12Input) (hA : AschbacherRankOneI
   have hJs : J ∈ solomonKStar G := mem_solomonKStar_of_aschbacher hA hsF hnF hoF hJmax
   obtain ⟨⟨a, -, hJa, hJap⟩, -⟩ := hJgs
   have hJtc : IsTwoComponentIn J (centralizer ({a} : Set G)) := ⟨hJa, hJap⟩
-  have hperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJap
+  have hperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJap
   have hJinv : ∃ b ∈ J, orderOf b = 2 := by
     have h2' := h2
     rw [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_eq_pRank_top_subgroup] at h2'
@@ -493,7 +457,7 @@ theorem maximalTwoComponent_of_thm12 (h12 : Thm12Input) (hA : AschbacherRankOneI
       have hMJ : ∀ {L CL : Subgroup G}, IsTwoComponentIn L CL → IsSolomonMaximal L →
           (∃ b ∈ L, orderOf b = 2) → L ≤ C → L ≤ solomonKStarOf C → L ⊔ oddCoreIn M = M := by
         intro L CL hL hLmax hLinv hLC hLK
-        have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hL.1 hL.2
+        have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL.1 hL.2
         have hLM' : L ≤ M := hLM ▸ hLK.trans hKL
         have hequiv := solomonEquiv_of_not_le_coreActionKernel ht hL hLmax hLC (hLK.trans hKTL)
           hMS.1 (not_le_coreActionKernel_of_le hLM' hLperf hLinv)

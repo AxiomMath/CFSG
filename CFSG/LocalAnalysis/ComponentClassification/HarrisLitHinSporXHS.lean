@@ -13,7 +13,7 @@ open CFSG Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallO
 theorem hs_elem {r : ClassRow} (hr : r ∈ hsRows) :
     ∃ E : Subgroup (Equiv.Perm (Fin 3850)), E ≤ hsC r ∧ (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧
       (∀ a ∈ E, a ^ 2 = 1) ∧ (r.outer = false → 2 ^ 4 ≤ Nat.card E) ∧ 2 ^ 3 ≤ Nat.card E :=
-  Certificates.certificate22614 r hr
+  CertificateChecks.Batch22614.elem_all r hr
 
 theorem hinFor_spor_HS :
     HinFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y .HS := by

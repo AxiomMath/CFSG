@@ -4,6 +4,9 @@ public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,7 +20,7 @@ variable {G : Type*} [Group G]
 theorem le_normalizer_inSubgroup_of_characteristic {F : ∀ (K : Type _) [Group K], Subgroup K}
     {L : Subgroup G} (hF : (F L).Characteristic) :
     normalizer (L : Set G) ≤ normalizer ((CFSG.inSubgroup F L : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun g hg x hx => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
   set σ : MulAut L := L.normalizerMonoidHom ⟨g, hg⟩ with hσ
   have hmap := (characteristic_iff_map_eq.mp hF) σ
@@ -119,14 +122,14 @@ theorem coprime_two_commutator_centralizer_perfect_supplement [Finite G] {p : �
   obtain ⟨-, hDp⟩ := isSolvable_and_not_dvd_of_mul_two_group hp hp2 le_sup_left
     (sup_le le_normalizer hRN) hR2 le_sup_right hDdecNR hNs hNp
   have hBD : B ≤ normalizer (D : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun b hb x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun b hb x hx => ?_
     obtain ⟨n, hn, r, hr, rfl⟩ := hDdecNR x hx
     have e : b * (n * r) * b⁻¹ = (b * n * b⁻¹) * (b * r * b⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hBN hb) n).mp hn))
-      (mem_sup_right ((mem_normalizer_iff.mp (hBR hb) r).mp hr))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hBN hb) n).mp hn))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hBR hb) r).mp hr))
   have hLD : L ≤ normalizer (D : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun l hl x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun l hl x hx => ?_
     obtain ⟨n, hn, r, hr, rfl⟩ := hDdecNR x hx
     have hlr : ⁅l, r⁆ ∈ N := by
       have h := N.inv_mem (hRLθ (commutator_mem_commutator hr hl))
@@ -135,8 +138,8 @@ theorem coprime_two_commutator_centralizer_perfect_supplement [Finite G] {p : �
       rw [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hLN hl) n).mp hn))
-      (mem_sup_left hlr)) (mem_sup_right hr)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hLN hl) n).mp hn))
+      (Subgroup.mem_sup_left hlr)) (Subgroup.mem_sup_right hr)
   let : MulDistribMulAction B D := MulDistribMulAction.compHom D (Subgroup.inclusion hBD)
   have hsmulD : ∀ (b : B) (x : D), ((b • x : D) : G) = b * x * (b : G)⁻¹ := fun _ _ => rfl
   have hR' : IsPGroup 2 (R.subgroupOf D) :=
@@ -158,12 +161,12 @@ theorem coprime_two_commutator_centralizer_perfect_supplement [Finite G] {p : �
   have hP2 : IsPGroup 2 P := P₀.isPGroup.map D.subtype
   have hRP : R ≤ P := fun r hr => ⟨⟨r, (le_sup_right : R ≤ D) hr⟩, hRP₀ hr, rfl⟩
   have hBP : B ≤ normalizer (P : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun b hb x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun b hb x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨(⟨b, hb⟩ : B) • y, hP₀inv ⟨b, hb⟩ y hy, rfl⟩
   set T := P ⊓ N with hTdef
   have hTB : T ≤ centralizer (B : Set G) := hBcent T inf_le_right (hP2.to_le inf_le_left)
-    (le_normalizer_of_forall_conj_mem fun b hb x hx =>
+    (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun b hb x hx =>
       ⟨(mem_normalizer_iff.mp (hBP hb) x).mp hx.1, (mem_normalizer_iff.mp (hBN hb) x).mp hx.2⟩)
   have hPB : ⁅P, B⁆ = R := by
     refine le_antisymm ?_ (hRB ▸ commutator_mono hRP le_rfl)
@@ -185,13 +188,13 @@ theorem coprime_two_commutator_centralizer_perfect_supplement [Finite G] {p : �
   set M := L ⊓ normalizer (P : Set G) with hMdef
   have hLM : ∀ l ∈ L, ∃ n ∈ N, n * l ∈ M := by
     intro l hl
-    obtain ⟨d, hd, hdl⟩ := exists_mul_mem_normalizer_sylow P₀ (hLD hl)
+    obtain ⟨d, hd, hdl⟩ := exists_mul_mem_normalizer_of_sylow P₀ (hLD hl)
     obtain ⟨r, hr, n, hn, rfl⟩ := hDdecRN d hd
     refine ⟨n, hn, L.mul_mem (hNL hn) hl, ?_⟩
     have hr' : r⁻¹ ∈ normalizer (P : Set G) := le_normalizer (P.inv_mem (hRP hr))
     have h := mul_mem hr' hdl
     simpa [mul_assoc] using h
-  have hBM : B ≤ normalizer (M : Set G) := le_normalizer_of_forall_conj_mem fun b hb x hx =>
+  have hBM : B ≤ normalizer (M : Set G) := HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun b hb x hx =>
     ⟨(mem_normalizer_iff.mp (hBL hb) x).mp hx.1, (normalizer (P : Set G)).mul_mem
       ((normalizer (P : Set G)).mul_mem (hBP hb) hx.2) ((normalizer (P : Set G)).inv_mem (hBP hb))⟩
   have hcopBN : Nat.Coprime (Nat.card B) (Nat.card N) := by

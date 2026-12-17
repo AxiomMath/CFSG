@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,40 +51,12 @@ namespace CFSG.Certificates
 
 open Subgroup
 
-theorem perfect_hom_comm_trivial {G A : Type*} [Group G] [Group A] [IsMulCommutative A]
-    [Group.IsPerfect G] (f : G →* A) (g : G) : f g = 1 := by
-  have := Group.Abelianization.commutator_le_ker f
-  have hg : g ∈ commutator G := by simp
-  exact this hg
-
-theorem perfect_perm_trivial {G α : Type*} [Group G] [Group.IsPerfect G] [Finite α]
-    (hα : Nat.card α ≤ 4) (κ : G →* Equiv.Perm α) (g : G) : κ g = 1 := by
-  classical
-  have := Fintype.ofFinite α
-  have hsign : ∀ x, Equiv.Perm.sign (κ x) = 1 := fun x =>
-    perfect_hom_comm_trivial (Equiv.Perm.sign.comp κ) x
-  have hmem : ∀ x, κ x ∈ alternatingGroup α := fun x => by
-    rw [alternatingGroup, MonoidHom.mem_ker]; exact hsign x
-  let κ' : G →* alternatingGroup α := κ.codRestrict _ hmem
-  have hsolv : Group.IsSolvable (alternatingGroup α) := alternatingGroup.isSolvable hα
-  have hp : Group.IsPerfect κ'.range := Group.IsPerfect.range κ'
-  have hs : Group.IsSolvable κ'.range := inferInstance
-  by_contra hne
-  have hne' : κ' g ≠ 1 := by
-    intro h
-    apply hne
-    have := congrArg Subtype.val h
-    simpa [κ'] using this
-  have hnt : Nontrivial κ'.range :=
-    ⟨⟨⟨κ' g, g, rfl⟩, 1, fun h => hne' (congrArg Subtype.val h)⟩⟩
-  exact Group.IsPerfect.not_isSolvable κ'.range hs
-
 theorem normal_le_center_of_card_le_four {E : Type*} [Group E] [Group.IsPerfect E]
     (Q : Subgroup E) [Q.Normal] [Finite Q] (hQ : Nat.card Q ≤ 4) : Q ≤ Subgroup.center E := by
   intro q hq
   rw [Subgroup.mem_center_iff]
   intro g
-  have h := perfect_perm_trivial (G := E) (α := Q) hQ ((MulAut.toPerm Q).comp MulAut.conjNormal) g
+  have h := perfect_hom_perm_eq_one (G := E) (X := Q) hQ ((MulAut.toPerm Q).comp MulAut.conjNormal) g
   have h2 := congrArg (fun p : Equiv.Perm Q => ((p ⟨q, hq⟩ : Q) : E)) h
   have h3 : g * q * g⁻¹ = q := by
     have : (((MulAut.toPerm Q).comp MulAut.conjNormal) g) ⟨q, hq⟩ =
@@ -180,7 +154,7 @@ theorem perfect_cover_card_le
   have : Finite Q := inferInstance
   have hQc : Q ≤ Subgroup.center E := normal_le_center_of_card_le_four Q hQcard
   let ϕ : Sg →* Group.Abelianization Sg := Group.Abelianization.of
-  have hV' : ∀ g, MonoidHom.transfer ϕ g = 1 := perfect_hom_comm_trivial (MonoidHom.transfer ϕ)
+  have hV' : ∀ g, MonoidHom.transfer ϕ g = 1 := RankThree.PartTwo.Sec15.Wales154.eq_one_of_isPerfect (MonoidHom.transfer ϕ)
   have hsq : ∀ s : Sg, ϕ s ^ 2 = 1 := by
     intro s
     obtain ⟨f, rfl⟩ := π.rangeRestrict_surjective s

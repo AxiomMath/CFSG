@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Layer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -14,33 +16,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (IsMaxTwoInvariantIn IsTwoInvariantIn)
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem mem_normalizer_of_conj_mem {S : Subgroup Y} {g : Y} (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) :
-    g ∈ normalizer (S : Set Y) := by
-  have hsurj : Function.Surjective (fun s : S => (⟨g * s * g⁻¹, h s s.2⟩ : S)) := by
-    apply Finite.surjective_of_injective
-    intro a b hab
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using this)
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  obtain ⟨s, hs⟩ := hsurj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (s : Y) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hs
-  have hsy : (s : Y) = y := by simpa using h1
-  exact hsy ▸ s.2
-
-theorem mem_normalizer_sup' {A B : Subgroup Y} {g : Y} (hA : g ∈ normalizer (A : Set Y))
-    (hB : g ∈ normalizer (B : Set Y)) : g ∈ normalizer ((A ⊔ B : Subgroup Y) : Set Y) := by
-  have : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => Subgroup.mem_sup_left ((mem_normalizer_iff.mp hA a).mp ha))
-      (fun b hb => Subgroup.mem_sup_right ((mem_normalizer_iff.mp hB b).mp hb))
-  exact mem_normalizer_of_conj_mem fun s hs => this hs
-
-theorem π_congr {hZ : ∀ C : ComponentIndex Y, center C.1 = ⊥} (C : ComponentIndex Y) {x y : Y}
-    (h : x = y) (hx : x ∈ layer Y) (hy : y ∈ layer Y) : π hZ C x hx = π hZ C y hy := by
-  subst h
-  rfl
-
 theorem π_conj_fix {hZ : ∀ C : ComponentIndex Y, center C.1 = ⊥} {t : Y} (C : ComponentIndex Y)
     (ht : cjComp t C = C) {x : Y} (hx : x ∈ layer Y) :
     π hZ C (t * x * t⁻¹) (conj_mem_layer t hx) = t * π hZ C x hx * t⁻¹ := by
@@ -52,7 +27,7 @@ theorem π_commutator_fix {hZ : ∀ C : ComponentIndex Y, center C.1 = ⊥} {t :
     (C : ComponentIndex Y) (ht : cjComp t C = C) {g : Y} (hg : g ∈ layer Y)
     (hmem : ⁅t, g⁆ ∈ layer Y) : π hZ C ⁅t, g⁆ hmem = ⁅t, π hZ C g hg⁆ := by
   have e : ⁅t, g⁆ = (t * g * t⁻¹) * g⁻¹ := by rw [commutatorElement_def]
-  rw [π_congr C e hmem (mul_mem (conj_mem_layer t hg) (inv_mem hg)),
+  rw [Lemma213.π_congr C e hmem (mul_mem (conj_mem_layer t hg) (inv_mem hg)),
     π_mul C (conj_mem_layer t hg) (inv_mem hg), π_conj_fix C ht hg, π_inv C hg,
     commutatorElement_def]
 
@@ -163,7 +138,7 @@ theorem zcoord_mem_normalizer
     exact normalizer_commutator_ge_right T _ (mem_zpowers _)
   have hEC_z : ∀ C, z ∈ normalizer (EC C : Set Y) := by
     intro C
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     have heC : e ∈ C.1 := hEC_le C he
     rw [conj_eq_π (hZ := hZ) C hzL heC, ← hzc C]
     exact (mem_normalizer_iff.mp (hzc_norm C) e).mp he
@@ -171,7 +146,7 @@ theorem zcoord_mem_normalizer
   have hzc_x : ∀ C₁, x * zc C₁ * x⁻¹ = zc (cjComp x C₁) := by
     intro C₁
     have h := π_conj (hZ := hZ) x C₁ hzL
-    rw [π_congr (hZ := hZ) (cjComp x C₁) hxzx (conj_mem_layer x hzL) hzL] at h
+    rw [Lemma213.π_congr (hZ := hZ) (cjComp x C₁) hxzx (conj_mem_layer x hzL) hzL] at h
     simp only [hzc]
     exact h.symm
   have hx_EC : ∀ C₁, ∀ e ∈ EC C₁, x * e * x⁻¹ ∈ EC (cjComp x C₁) := by
@@ -224,13 +199,13 @@ theorem zcoord_mem_normalizer
     rw [hm, Nat.pow_add, pow_mul, hn C, one_pow]
   have hEs_T : T ≤ normalizer (Es : Set Y) := by
     intro t ht
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer t hel, fun C => ?_⟩
     rw [π_conj_fix C (hfix t ht C) hel]
     exact (mem_normalizer_iff.mp (hEC_normT C ht) _).mp (hEe C)
   have hEs_z : z ∈ normalizer (Es : Set Y) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer z hel, fun C => ?_⟩
     have h1 : π hZ C (z * e * z⁻¹) (conj_mem_layer z hel) =
@@ -239,7 +214,7 @@ theorem zcoord_mem_normalizer
     rw [h1, ← hzc C]
     exact (mem_normalizer_iff.mp (hzc_norm C) _).mp (hEe C)
   have hEs_x : x ∈ normalizer (Es : Set Y) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer x hel, fun C => ?_⟩
     have hC1 : cjComp x (cjComp x⁻¹ C) = C := by
@@ -250,8 +225,8 @@ theorem zcoord_mem_normalizer
     have := hx_EC (cjComp x⁻¹ C) _ (hEe (cjComp x⁻¹ C))
     rwa [hC1] at this
   have hQ2 : IsPGroup 2 (Es ⊔ T : Subgroup Y) := hEs_2.to_sup_of_normal_left' hT2 hEs_T
-  have hxQ := mem_normalizer_sup' hEs_x hxT
-  have hzQ := mem_normalizer_sup' hEs_z hzT
+  have hxQ := mem_normalizer_sup_of hEs_x hxT
+  have hzQ := mem_normalizer_sup_of hEs_z hzT
   have hBQ : zpowers x ⊔ zpowers z ≤ normalizer ((Es ⊔ T : Subgroup Y) : Set Y) :=
     sup_le (zpowers_le.mpr hxQ) (zpowers_le.mpr hzQ)
   have hQT : Es ⊔ T = T := hmax _ ⟨le_top, hQ2, hBQ⟩ le_sup_right
@@ -282,7 +257,7 @@ theorem exists_elemAbelian_of_coords
   have : Fact p.Prime := ⟨hp⟩
   have hzCp : ∀ C : ComponentIndex Y, (π hZ C z hzL) ^ p = 1 := fun C => by
     have h := π_pow (hZ := hZ) C hzL p
-    rw [π_congr (hZ := hZ) C hzp (pow_mem hzL p) (one_mem _), π_one] at h
+    rw [Lemma213.π_congr (hZ := hZ) C hzp (pow_mem hzL p) (one_mem _), π_one] at h
     exact h.symm
   have hord : ∀ C : ComponentIndex Y, orderOf (π hZ C z hzL) = p := fun C =>
     orderOf_eq_prime (hzCp C) (hne C)

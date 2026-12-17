@@ -4,6 +4,7 @@ public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec111Order
 public import CFSG.RankThree.GF2n.Stroth80.Sec114Alg
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Trans
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -178,7 +179,7 @@ private theorem Ctx.isPGroup_Kb_of_commute [(Q.subgroupOf M).Normal] (hc : Ctx M
       Subgroup.mem_map.mpr ⟨⟨t, htM⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
     have h1 := hcommKL z.1 z.2 _ hmem
     rw [← hg] at h1
-    exact (mk_commute_iff ⟨(g : G), g.2.1⟩ ⟨t, htM⟩).mp h1
+    exact (caseA2_commute_iff ⟨(g : G), g.2.1⟩ ⟨t, htM⟩).mp h1
   obtain ⟨k, hk⟩ := stroth_11_1b_ii hc hw g.2 hL
     (hc.comm_mem_Z_of_fix_commSpace h hφπ ha hline hgfix)
   refine ⟨k, Subtype.ext ?_⟩

@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166Proof
 public import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -84,10 +87,6 @@ theorem not_goodOrd_L2Three (k : ℕ) :
       generalize x ^ 2 = s at h5 hs
       omega
     · omega
-
-theorem card_alt (m : ℕ) (hm : 2 ≤ m) : Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem goodOrd_alt (m : ℕ) (hm : 5 ≤ m) : GoodOrd (m.factorial / 2) := by
   rcases Nat.lt_or_ge m 6 with h | h
@@ -188,7 +187,7 @@ theorem good_D (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 
   have hr4 : 4 ≤ r := hr
   have h12 : 3 ≤ r * (r - 1) :=
     le_trans (by norm_num) (Nat.mul_le_mul (by omega : 2 ≤ r) (by omega : 3 ≤ r - 1))
-  apply good_of_pow_dvd (f := q.exponent) _ (CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordD r (2 ^ q.exponent))
+  apply good_of_pow_dvd (f := q.exponent) _ (AGLEmbedding.pow_dvd_ordD r (2 ^ q.exponent))
   exact le_trans h12 (Nat.le_mul_of_pos_left _ q.exponent_pos)
 
 theorem good_twistedD (r : ℕ) (q : TauCeti.PrimePower)
@@ -201,28 +200,11 @@ theorem good_twistedD (r : ℕ) (q : TauCeti.PrimePower)
   rw [hd] at hB
   rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by omega) hB]
   apply good_of_pow_dvd (f := q.exponent) _
-    (CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedD r (2 ^ q.exponent))
+    (AGLEmbedding.pow_dvd_ordTwistedD r (2 ^ q.exponent))
   have hr4 : 4 ≤ r := hr
   have h12 : 3 ≤ r * (r - 1) :=
     le_trans (by norm_num) (Nat.mul_le_mul (by omega : 2 ≤ r) (by omega : 3 ≤ r - 1))
   exact le_trans h12 (Nat.le_mul_of_pos_left _ q.exponent_pos)
-
-theorem pow24_dvd_ordF4 (q : ℕ) : q ^ 24 ∣ CFSG.Open.ordF4 q :=
-  CFSG.EvenSmallLie.CatalogOrders.pow_lieExp_dvd (t := .F4) (n := 0) (by decide) q
-
-theorem pow120_dvd_ordE8 (q : ℕ) : q ^ 120 ∣ CFSG.Open.ordE8 q :=
-  CFSG.EvenSmallLie.CatalogOrders.pow_lieExp_dvd (t := .E8) (n := 0) (by decide) q
-
-theorem pow6_dvd_ordG2 (q : ℕ) : q ^ 6 ∣ CFSG.Open.ordG2 q :=
-  CFSG.EvenSmallLie.CatalogOrders.pow_lieExp_dvd (t := .G2) (n := 0) (by decide) q
-
-theorem pow12_dvd_ordTrialityD4 (q : ℕ) : q ^ 12 ∣ CFSG.Open.ordTrialityD4 q :=
-  CFSG.EvenSmallLie.CatalogOrders.pow_lieExp_dvd (t := .trialityD4) (n := 0) (by decide) q
-
-theorem pow12_dvd_ordTwistedF4 (q : ℕ) : q ^ 12 ∣ CFSG.Open.ordTwistedF4 q := by
-  unfold CFSG.Open.ordTwistedF4
-  exact ((((dvd_refl (q ^ 12)).mul_right (q ^ 6 + 1)).mul_right (q ^ 4 - 1)).mul_right
-    (q ^ 3 + 1)).mul_right (q - 1)
 
 theorem good_E6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E6 q).Valid) (hd : q.p = 2)
     {G : Type} [Group G] (e : G ≃* (TauCeti.CFSGIndex.lie ⟨.E6 q, hv⟩).Group) :
@@ -236,14 +218,14 @@ theorem good_F4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.F4 q).Valid
     GoodOrd (Nat.card G) := by
   rw [Nat.card_congr e.toEquiv, CFSG.AGLEmbedding.card_catGroup_F4_even (d := ⟨.F4 q, hv⟩) hd rfl]
   exact good_of_pow_dvd (f := q.exponent) (k := 24) (by have := q.exponent_pos; omega)
-    (pow24_dvd_ordF4 _)
+    (LargeExtraspecial.S12Insp4.pow_dvd_ordF4 _)
 
 theorem good_G2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid) (hd : q.p = 2)
     {G : Type} [Group G] (e : G ≃* (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group) :
     GoodOrd (Nat.card G) := by
   rw [Nat.card_congr e.toEquiv, CFSG.AGLEmbedding.card_catGroup_G2_even (d := ⟨.G2 q, hv⟩) hd rfl]
   exact good_of_pow_dvd (f := q.exponent) (k := 6) (by have := q.exponent_pos; omega)
-    (pow6_dvd_ordG2 _)
+    (AGLEmbedding.pow_dvd_ordG2 _)
 
 theorem good_trialityD4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
     (hd : q.p = 2) {G : Type} [Group G]
@@ -251,7 +233,7 @@ theorem good_trialityD4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.tri
   rw [Nat.card_congr e.toEquiv,
     CFSG.AGLEmbedding.card_catGroup_trialityD4_even (d := ⟨.trialityD4 q, hv⟩) hd rfl]
   exact good_of_pow_dvd (f := q.exponent) (k := 12) (by have := q.exponent_pos; omega)
-    (pow12_dvd_ordTrialityD4 _)
+    (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _)
 
 theorem good_E7 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E7 q).Valid) (hd : q.p = 2)
     {G : Type} [Group G] (e : G ≃* (TauCeti.CFSGIndex.lie ⟨.E7 q, hv⟩).Group) :
@@ -279,7 +261,7 @@ theorem good_E8 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E8 q).Valid
     CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hm
   rw [hc]
   exact good_of_pow_dvd (f := q.exponent) (k := 120) (by have := q.exponent_pos; omega)
-    (pow120_dvd_ordE8 _)
+    (LargeExtraspecial.S12Insp4.pow_dvd_ordE8 _)
 
 theorem good_twistedE6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid)
     (hd : q.p = 2) {G : Type} [Group G]
@@ -293,13 +275,13 @@ theorem good_twistedE6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twis
     CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hm
   rw [hc]
   exact good_of_pow_dvd (f := q.exponent) (k := 36) (by have := q.exponent_pos; omega)
-    (CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 (2 ^ q.exponent))
+    (StandardType.ggoPowDvdOrdTwistedE6 (2 ^ q.exponent))
 
 theorem good_suzuki (m : ℕ) (hv : (TauCeti.LieTypeIndex.suzuki m).Valid) {G : Type} [Group G]
     (e : G ≃* (TauCeti.CFSGIndex.lie ⟨.suzuki m, hv⟩).Group) : GoodOrd (Nat.card G) := by
   have hm1 : 1 ≤ m := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
-  have hS := CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv e
+  have hS := EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e
     (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   obtain ⟨-, -, hc⟩ := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_suzuki hS
   rw [hc]
@@ -320,7 +302,7 @@ theorem good_reeF4 (m : ℕ) (hv : (TauCeti.LieTypeIndex.reeF4 m).Valid) {G : Ty
   have hm1 : 1 ≤ m := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   rw [Nat.card_congr e.toEquiv, CFSG.AGLEmbedding.card_catGroup_reeF4 (d := ⟨.reeF4 m, hv⟩) rfl]
-  exact good_of_pow_dvd (f := 2 * m + 1) (k := 12) (by omega) (pow12_dvd_ordTwistedF4 _)
+  exact good_of_pow_dvd (f := 2 * m + 1) (k := 12) (by omega) (StandardType.SporadicShape.lr2os_pow_dvd_ordTwistedF4 _)
 
 theorem good_of_chev2 (d : TauCeti.ValidLieTypeIndex)
     (hd : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevIndexTwo d.1)
@@ -392,11 +374,11 @@ theorem l2ThreeNotChevTwoOrAlt_holds : L2ThreeNotChevTwoOrAlt := by
     rcases hC with ⟨d, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨d, hd, ⟨e⟩⟩
     · exact hY (good_of_chev2 d hd _ e)
     · apply hY
-      rw [Nat.card_congr e.toEquiv, card_alt n (by omega)]
+      rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)]
       exact goodOrd_alt n (by omega)
     · exact hY (good_of_small d _ e hd)
   · apply hY
-    rw [Nat.card_congr e.toEquiv, card_alt m (by omega)]
+    rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
     exact goodOrd_alt m hm
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts

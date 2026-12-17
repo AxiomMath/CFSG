@@ -15,23 +15,6 @@ section Transport
 
 variable {G : Type} [Group G]
 
-private theorem subgroupOf_inf' {X : Subgroup G} (A B : Subgroup G) :
-    (A ⊓ B).subgroupOf X = A.subgroupOf X ⊓ B.subgroupOf X := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
-private theorem mem_normalizer_subgroupOf_iff' {X U : Subgroup G} (hUX : U ≤ X) (y : ↥X) :
-    y ∈ Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (y : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUX, Subgroup.mem_subgroupOf]
-
-private theorem mem_normalizer_map_subtype_iff' {X : Subgroup G} (P : Subgroup ↥X) (y : ↥X) :
-    (y : G) ∈ Subgroup.normalizer ((P.map X.subtype : Subgroup G) : Set G) ↔
-      y ∈ Subgroup.normalizer (P : Set ↥X) := by
-  have hP : (P.map X.subtype).subgroupOf X = P :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective P
-  rw [← mem_normalizer_subgroupOf_iff' (Subgroup.map_subtype_le P), hP]
-
 private theorem map_subtype_conjugate {X : Subgroup G} (E : Subgroup ↥X) (x : ↥X) :
     (CFSG.conjugate E x).map X.subtype = conjSub ((x : G)⁻¹) (E.map X.subtype) := by
   ext y
@@ -62,7 +45,7 @@ theorem e27Sp4One_holds : E2.E27Sp4One := by
       exact cast h' hSp
     obtain ⟨f⟩ := hK6
     exact ⟨(Subgroup.subgroupOfEquivOfLe hKX).trans f⟩
-  have hS : IsSylowTwoOf (T.subgroupOf X) ⊤ := P5.isSylowTwoOf_subgroupOf_top hmp.isSylow
+  have hS : IsSylowTwoOf (T.subgroupOf X) ⊤ := isSylowTwoOf_top_subgroupOf hmp.isSylow
   have hC' : ∀ a : ↥X, (∀ x ∈ K.subgroupOf X, a * x = x * a) → a = 1 := by
     intro a ha
     have hmem : (a : G) ∈ X ⊓ Subgroup.centralizer (K : Set G) := by
@@ -77,15 +60,15 @@ theorem e27Sp4One_holds : E2.E27Sp4One := by
       Subgroup.normalizer (((T ⊓ K).subgroupOf X : Subgroup ↥X) : Set ↥X) :=
     Subgroup.subgroupOf_normalizer_eq hTKX
   have hSK : T.subgroupOf X ⊓ K.subgroupOf X = (T ⊓ K).subgroupOf X :=
-    (subgroupOf_inf' T K).symm
+    (inf_subgroupOf_eq T K).symm
   have hBorel : ∃ S₀ : Subgroup ↥X, IsSylowTwoOf S₀ (K.subgroupOf X) ∧
       M.subgroupOf X ⊓ K.subgroupOf X =
         K.subgroupOf X ⊓ Subgroup.normalizer (S₀ : Set ↥X) := by
     refine ⟨T.subgroupOf X ⊓ K.subgroupOf X,
       A4.isSylowTwoOf_inf_normal hS le_top
         (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge, ?_⟩
-    rw [hSK, ← hNX, ← subgroupOf_inf' (X := X) M K,
-      ← subgroupOf_inf' (X := X) K (Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G)), hMK]
+    rw [hSK, ← hNX, ← inf_subgroupOf_eq (X := X) M K,
+      ← inf_subgroupOf_eq (X := X) K (Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G)), hMK]
   have hdiag : ∀ P : Subgroup ↥X, IsMaxParabolic2 (K.subgroupOf X) P →
       K.subgroupOf X ⊓ Subgroup.normalizer ((T.subgroupOf X ⊓ K.subgroupOf X : Subgroup ↥X) :
         Set ↥X) ≤ P → ¬ T.subgroupOf X ≤ Subgroup.normalizer (P : Set ↥X) := by
@@ -94,16 +77,16 @@ theorem e27Sp4One_holds : E2.E27Sp4One := by
     · rintro g ⟨hgK, hgN⟩
       have hgN' : (⟨g, hKX hgK⟩ : ↥X) ∈
           Subgroup.normalizer (((T ⊓ K).subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-        (mem_normalizer_subgroupOf_iff' hTKX _).2 hgN
+        (kg7One_mem_normalizer_iff hTKX _).2 hgN
       exact ⟨⟨g, hKX hgK⟩, hle ⟨Subgroup.mem_subgroupOf.2 hgK, by rwa [hSK]⟩, rfl⟩
     · intro t ht
-      exact (mem_normalizer_map_subtype_iff' P ⟨t, hTX ht⟩).2
+      exact (E2.mem_normalizer_map_subtype_iff P ⟨t, hTX ht⟩).2
         (hSP (Subgroup.mem_subgroupOf.2 ht))
   have hEmap : (V.subgroupOf X).map X.subtype = V := Subgroup.map_subgroupOf_eq_of_le hVX
   have hSB : T.subgroupOf X ≤ M.subgroupOf X := fun x hx => hmp.le hx
   have hES : V.subgroupOf X ≤ T.subgroupOf X := fun x hx => h.le_T hx
   have hSE : T.subgroupOf X ≤ Subgroup.normalizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-    fun s hs => (mem_normalizer_map_subtype_iff' (V.subgroupOf X) s).1
+    fun s hs => (E2.mem_normalizer_map_subtype_iff (V.subgroupOf X) s).1
       (by rw [hEmap]; exact h.normal_T hs)
   have hE2 : ∀ x ∈ V.subgroupOf X, x * x = 1 := fun x hx =>
     Subtype.ext (by simpa [pow_two] using h.elem.2 (x : G) hx)

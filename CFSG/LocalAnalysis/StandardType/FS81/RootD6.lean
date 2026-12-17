@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.RootE8
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Fusion
 public import CFSG.LocalAnalysis.StandardType.FS81.RootFusionGen
 public import CFSG.Blueprint.ChevalleyRootGroups
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -50,33 +51,6 @@ private theorem two_dvd_card_adjoint_E7 :
   have hxo : orderOf x = 2 := orderOf_eq_prime hx2 hx1
   simpa [hxo] using orderOf_dvd_natCard x
 
-private theorem exists_sylow_center_involution (X : Type) [Group X] [Finite X]
-    (h2 : 2 ∣ Nat.card X) :
-    ∃ (P : Sylow 2 X) (t : X), t ∈ (P : Subgroup X) ∧
-      (∀ s ∈ (P : Subgroup X), s * t = t * s) ∧ orderOf t = 2 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 X) := inferInstance
-  have hfac : 0 < (Nat.card X).factorization 2 :=
-    Nat.Prime.factorization_pos_of_dvd Nat.prime_two Nat.card_pos.ne' h2
-  have hnt : Nontrivial (P : Subgroup X) := by
-    rw [← Finite.one_lt_card_iff_nontrivial, Sylow.card_eq_multiplicity P]
-    calc (2 : ℕ) = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (Nat.card X).factorization 2 := Nat.pow_le_pow_right (by norm_num) hfac
-  obtain ⟨c, hcZ, hc1⟩ : ∃ c ∈ Subgroup.center (P : Subgroup X), c ≠ 1 := by
-    obtain ⟨c, hc, hcn⟩ := _root_.IsConcreteLE.exists_of_lt (IsPGroup.bot_lt_center (P.isPGroup))
-    exact ⟨c, hc, fun h => hcn (by rw [Subgroup.mem_bot]; exact h)⟩
-  have hdvd : 2 ∣ orderOf c := IsPGroup.dvd_orderOf (P.isPGroup) hc1
-  have hZdvd : 2 ∣ Nat.card (Subgroup.center (P : Subgroup X)) := by
-    have h1 : orderOf (⟨c, hcZ⟩ : Subgroup.center (P : Subgroup X)) = orderOf c :=
-      (Subgroup.orderOf_coe ⟨c, hcZ⟩).symm
-    exact dvd_trans hdvd (h1 ▸ orderOf_dvd_natCard _)
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 2 hZdvd
-  refine ⟨P, (w : (P : Subgroup X)), w.1.2, ?_, ?_⟩
-  · intro x hx
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 w.2 ⟨x, hx⟩)
-  · exact (Subgroup.orderOf_coe w.1).trans ((Subgroup.orderOf_coe w).trans hw)
-
 private theorem exists_sylow_center_involution_top (G : Type) [Group G] [Finite G]
     (h2 : 2 ∣ Nat.card G) :
     ∃ (S : Subgroup G) (t : G), IsSylow2In S (⊤ : Subgroup G) ∧ t ∈ S ∧ orderOf t = 2 ∧
@@ -86,7 +60,7 @@ private theorem exists_sylow_center_involution_top (G : Type) [Group G] [Finite 
     rw [Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv]
     exact h2
   obtain ⟨P, t, htP, htcent, ht2⟩ :=
-    exists_sylow_center_involution ↥(⊤ : Subgroup G) h2'
+    exists_sylow_central_involution ↥(⊤ : Subgroup G) h2'
   refine ⟨(P : Subgroup ↥(⊤ : Subgroup G)).map (⊤ : Subgroup G).subtype,
     ((t : ↥(⊤ : Subgroup G)) : G), isSylow2In_map_subtype P, ?_, ?_, ?_, ?_⟩
   · exact Subgroup.mem_map_of_mem (⊤ : Subgroup G).subtype htP

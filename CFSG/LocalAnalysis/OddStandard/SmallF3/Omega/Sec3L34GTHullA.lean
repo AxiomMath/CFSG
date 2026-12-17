@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTOdd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

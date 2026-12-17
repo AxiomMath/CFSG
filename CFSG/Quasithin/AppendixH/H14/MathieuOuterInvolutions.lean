@@ -74,7 +74,7 @@ theorem exists_outer_involution_reps :
   intro α hα2 hαin
   have hδ' := inv_conj_mem NativeSporadic.M22 m22_delta_normalizes m22_delta_sq
   obtain ⟨g, hg, hαg⟩ := exists_eq_conj_of_outer NativeSporadic.M22 m22Delta
-    m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hαin
+    m22_delta_normalizes m22_delta_sq H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hαin
   let u : Equiv.Perm (Fin 22) := g * m22Delta
   have hαg' : ∀ h : NativeSporadic.M22,
       (α h : Equiv.Perm (Fin 22)) = u * (h : Equiv.Perm (Fin 22)) * u⁻¹ := by
@@ -100,7 +100,7 @@ theorem exists_outer_involution_reps :
       simp only [Subgroup.coe_mul]
       calc (z : Equiv.Perm (Fin 22)) * (u * u) = u * (u * z * u⁻¹) * u⁻¹ * (u * u) := by rw [hz]
         _ = u * u * z := by group
-    rw [m22_center_eq_bot', Subgroup.mem_bot] at hc
+    rw [H13.J4.center_M22, Subgroup.mem_bot] at hc
     exact congrArg Subtype.val hc
   have hu1 : u ≠ 1 := by
     intro h1

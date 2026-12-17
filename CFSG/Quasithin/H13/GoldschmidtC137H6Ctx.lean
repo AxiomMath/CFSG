@@ -70,7 +70,7 @@ theorem pCoreOf_le_centralizer : pCoreOf 2 L ≤ centralizer (V : Set G) := by
   have hO2 : pCoreOf 2 (autOn L V) = ⊥ :=
     C124.pCoreOf_autI_L_eq_bot h.hVe h.hred h.hLX h.hn
   have hle := InternalSec.pCore_le_ker_autOnHom hLN hO2
-  rw [C124.pCoreOf_eq_map_pCore]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   rintro _ ⟨y, hy, rfl⟩
   exact (InternalSec.mem_ker_autOnHom hLN y).1 (hle hy)
 

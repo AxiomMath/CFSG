@@ -22,7 +22,7 @@ theorem rootChar_eq_one_of_mem_charStabilizer_neg {τ : Tag} {L : Type} [Field L
     exact hw γ
   have hneg' : rootChar a (-γ) = (rootChar a γ)⁻¹ := by
     have e : -γ = (-1 : ℤ) • γ := by simp
-    rw [e, rootChar_zsmul, zpow_neg_one]
+    rw [e, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one]
   have h3 : rootChar a γ = (rootChar a γ)⁻¹ := h1.symm.trans hneg'
   have hsq : (rootChar a γ : L) ^ 2 = (1 : L) ^ 2 := by
     have h : rootChar a γ * rootChar a γ = 1 := by
@@ -40,7 +40,7 @@ theorem tag_simplyLaced_of_twistKind_twoD_rank_four {τ : Tag} {L : Type} [Field
     (h4 : compRank (componentRoots (rootCharHom a) i) = 4) :
     τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
   classical
-  have hle : 4 ≤ τ.rank := h4 ▸ compRank_le (componentRoots (rootCharHom a) i)
+  have hle : 4 ≤ τ.rank := h4 ▸ HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (componentRoots (rootCharHom a) i)
   rcases τ with _ | _ | _ | _ | _ | _
   · exact absurd hle (by norm_num [Tag.rank])
   ·
@@ -106,7 +106,7 @@ theorem tag_simplyLaced_of_twistKind_twoD_rank_four {τ : Tag} {L : Type} [Field
       rw [hji] at hδj
       exact hδΨ hδj
     have horth : ∀ γ ∈ Ψ, iform δ γ = 0 := fun γ hγ =>
-      iform_eq_zero_of_mem_componentRoots hjne hδj hγ
+      LieType.Chevalley.iform_eq_zero_of_ne_class hjne hδj hγ
     obtain ⟨m, hm, c, hc⟩ :=
       exists_zsmul_eq_sum_of_basis b hbasis δ
     have hsum : iform δ (∑ j, c j • b j) = 0 := by
@@ -117,7 +117,7 @@ theorem tag_simplyLaced_of_twistKind_twoD_rank_four {τ : Tag} {L : Type} [Field
     rw [hc] at hmul
     have hmzero : m * iform δ δ = 0 := hmul.symm.trans hsum
     have hδδ : iform δ δ = 0 := (mul_eq_zero.1 hmzero).resolve_left hm
-    exact hδroot.ne_zero (eq_zero_of_iform_self_eq_zero hδδ)
+    exact hδroot.ne_zero (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero hδδ)
   · exact Or.inl rfl
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr (Or.inl rfl))

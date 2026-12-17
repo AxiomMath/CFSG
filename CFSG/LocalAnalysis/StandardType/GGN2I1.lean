@@ -15,48 +15,6 @@ open CFSG CFSG.Assembly
 private theorem ltrn2i1a_inLambda2_D41 : LargeEvenInLambda2 (⟨.D, 4, 1⟩ : LargeEvenLabel) := by
   simp [LargeEvenInLambda2]
 
-private theorem ltrn2i1a_eq_D41_of_ggLabelIso {lab : LargeEvenLabel}
-    (hiso : GGLabelIso lab ⟨.D, 4, 1⟩) : lab = ⟨.D, 4, 1⟩ := by
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h
-  · exact absurd h.2.1 (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by simp)
-
-private theorem ltrn2i1a_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun f : MulAut G => f y) hx
-    rw [MulAut.one_apply, MulAut.conj_apply] at h
-    have h' : x * y = y * x := by
-      have := congrArg (fun t => t * x) h
-      simpa [mul_assoc] using this
-    exact h'.symm
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact hxc
-
-private theorem ltrn2i1a_isElemAbelian_range_of_comm {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    (hcomm : ∀ a b : X, a * b = b * a) (hexp : ∀ a : X, a ^ p = 1) (f : X →* Y) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a, rfl⟩⟩ := u
-    obtain ⟨_, ⟨b, rfl⟩⟩ := v
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, hcomm a b]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hexp a, map_one]
-
 private theorem ltrn2i1a_ggInducedAut_conj {X : Type*} [Group X] {R : Type} [Group R]
     (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
     ggInducedAut θ (MulAut.conj g : MulAut X) =
@@ -91,7 +49,7 @@ theorem ggI1PairRankOn_n2 :
       exact ⟨θ⟩) hraw
   have hiso := ggLabelRigidInput_holds lab ⟨.D, 4, 1⟩ (L ⧸ Subgroup.center L)
     hΛlab ltrn2i1a_inLambda2_D41 hhas_lab hhasL
-  have hlab : lab = ⟨.D, 4, 1⟩ := ltrn2i1a_eq_D41_of_ggLabelIso hiso
+  have hlab : lab = ⟨.D, 4, 1⟩ := UpD42Inn.eq_D41_of_ggLabelIso hiso
   subst hlab
   dsimp only [LargeEvenRawDatum, LargeEvenRecipeOmegaPlus] at hraw
   obtain ⟨k, hkfield, hkfin, hkcard, hQR⟩ := hraw
@@ -112,7 +70,7 @@ theorem ggI1PairRankOn_n2 :
   have hZR : Subgroup.center R = ⊥ := by
     rw [← Subgroup.map_center_eq θ, hZR₀, Subgroup.map_bot]
   have hconj_injR : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    ltrn2i1a_conj_injective hZR
+    conj_injective_of_center_bot hZR
   have hconjθ_inj :
       Function.Injective (fun s : R₀ => (MulAut.conj : R →* MulAut R) (θ s)) := by
     intro a b hab
@@ -160,7 +118,7 @@ theorem ggI1PairRankOn_n2 :
     apply ggInducedAut_injective_of_perfect hperf θ
     rw [map_one, hφspec yE, show φ yE = 1 from h1, map_one, map_one]
   have hF : IsElemAbelian 3 F :=
-    ltrn2i1a_isElemAbelian_range_of_comm
+    LocalAnalysis.UniquenessCase.PartTwo.s1614e3_isElemAbelian_range
       (fun a b => hEab.1.is_comm.comm a b)
       (fun a => Subtype.ext (by simpa using hEab.2 (a : MulAut L) a.2)) φ
   have hrF : r ∈ F := ⟨yE, rfl⟩
@@ -199,7 +157,7 @@ theorem ggI1PairRankOn_n2 :
       (↥(J.map q) ⧸ Subgroup.center ↥(J.map q)) := by
     obtain ⟨eJ⟩ := TableCRes.centerQuot_equiv_map_central (Z := Subgroup.center L) (J := J)
       le_rfl (show Group.IsPerfect ↥J from ⟨hcomp.2.2.1⟩)
-    exact ggHasLabel_of_mulEquiv eJ hhasJ
+    exact ggTP_hasLabel_of_mulEquiv eJ hhasJ
   have hFK : ∀ e ∈ F, ∀ j ∈ J.map q, e * j = j * e := by
     intro e he j hj
     obtain ⟨a, rfl⟩ := he

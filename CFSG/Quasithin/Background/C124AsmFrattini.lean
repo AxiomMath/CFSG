@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C124Core
 public import CFSG.Quasithin.Background.C124L2MP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 set_option linter.unusedSectionVars false
 
@@ -13,19 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {X V : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (V : Set G)) :
-    X ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro c
-    refine ⟨fun hc => ⟨X.mul_mem (X.mul_mem hx hc.1) (X.inv_mem hx),
-      conj_mem_centralizer_of_le hXN hx hc.2⟩, fun hc => ?_⟩
-    have h1 := conj_mem_centralizer_of_le hXN (X.inv_mem hx) hc.2
-    exact ⟨by simpa [mul_assoc] using X.mul_mem (X.mul_mem (X.inv_mem hx) hc.1) hx,
-      by simpa [mul_assoc] using h1⟩
 
 omit [Finite G] in
 theorem mul_inv_mem_centralizer {V : Subgroup G} {hV : IsElemAbelian 2 V} {a b : G}
@@ -62,8 +51,8 @@ theorem frattini_star {x : G} (hx : x ∈ X)
   have hSR : S ≤ R := E.baum_le_R
   have hSX : S ≤ X := hSR.trans E.R_le_X
   have hP₀R : P₀ ≤ R := sup_le E.QR hSR
-  have hCX : X ≤ Subgroup.normalizer (C : Set G) := le_normalizer_inf_centralizer E.hXN
-  have hQC : Q ≤ C := le_inf (pCoreOf_le 2 X) (pCoreOf_le_centralizer E.red)
+  have hCX : X ≤ Subgroup.normalizer (C : Set G) := normalizer_inf_centralizer E.hXN
+  have hQC : Q ≤ C := le_inf (pCoreOf_le 2 X) (H13.U3.pCoreOf_le_centralizer_of_reduced E.red)
   have hP₀C : P₀ ⊓ C = Q := by
     apply le_antisymm
     · intro y hy
@@ -74,7 +63,7 @@ theorem frattini_star {x : G} (hx : x ∈ X)
   have hP₀N : P₀ ≤ Subgroup.normalizer (C : Set G) := (hP₀R.trans E.R_le_X).trans hCX
   set K : Subgroup G := C ⊔ P₀ with hK
   have hKsyl : IsSylowTwoOf P₀ K :=
-    L2.isSylowTwoOf_sup_of_normalizing hP₀N (E.R_pGroup.to_le hP₀R) (by rw [hP₀C]; exact E.Csyl)
+    S151S4.sylow_sup_of_normalizes hP₀N (E.R_pGroup.to_le hP₀R) (by rw [hP₀C]; exact E.Csyl)
   have hconjS : ∀ (y : G) (hy : y ∈ X), convI hV ⟨y, E.hXN hy⟩ ∈
       Subgroup.normalizer (autI hV S : Set (MulAut (IntMod V hV))) →
       ∀ s ∈ S, y * s * y⁻¹ ∈ K := by
@@ -116,7 +105,7 @@ theorem frattini_star {x : G} (hx : x ∈ X)
         rfl
       rw [e]
       exact Subgroup.inv_mem _ hxn
-    apply mem_normalizer_of_conj
+    apply mem_normalizer_of_conj'
     · exact fun k hk => hnormK x hx hxn hk
     · intro k hk
       have := hnormK x⁻¹ (X.inv_mem hx) hxinv hk
@@ -127,7 +116,7 @@ theorem frattini_star {x : G} (hx : x ∈ X)
     rwa [hKx] at this
   obtain ⟨g, hgK, hgx⟩ := B6.isSylowTwoOf_exists_conj hKsyl hK2
   have hz : g⁻¹ * x ∈ Subgroup.normalizer (P₀ : Set G) := by
-    apply mem_normalizer_of_conj
+    apply mem_normalizer_of_conj'
     · intro y hy
       have h1 : x * y * x⁻¹ ∈ B6.conjSub x P₀ := by
         rw [B6.mem_conjSub]

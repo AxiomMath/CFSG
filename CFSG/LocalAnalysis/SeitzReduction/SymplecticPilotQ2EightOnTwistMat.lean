@@ -25,7 +25,7 @@ theorem on_reflect_conj_mem_commutator (v : V) {g : V ≃ₗ[K] V}
     group
   rw [e]
   exact Subgroup.mul_mem _ hg (Subgroup.commutator_mem_commutator
-    (Subgroup.inv_mem _ (on_commutator_le_self _ hg)) (reflect_mem_orthogonalGroup Q v))
+    (Subgroup.inv_mem _ (Subgroup.commutator_le_self _ hg)) (reflect_mem_orthogonalGroup Q v))
 
 end Lin
 
@@ -88,7 +88,7 @@ theorem on_eq_one_or_eq_of_commute_mat (hK : Nat.card K = 2) (Q : QuadraticForm 
     rw [hβe]
     have hgO : ((e A : ↥⁅TauCeti.QuadraticMap.orthogonalGroup Q,
         TauCeti.QuadraticMap.orthogonalGroup Q⁆) : (ι → K) ≃ₗ[K] (ι → K)) ∈
-          TauCeti.QuadraticMap.orthogonalGroup Q := on_commutator_le_self _ (e A).2
+          TauCeti.QuadraticMap.orthogonalGroup Q := Subgroup.commutator_le_self _ (e A).2
     have h1 := reflect_conj hgO v
     rw [hg] at h1
     calc reflect Q v * ((e A : ↥⁅TauCeti.QuadraticMap.orthogonalGroup Q,
@@ -112,7 +112,7 @@ theorem on_eq_one_or_eq_of_commute_mat (hK : Nat.card K = 2) (Q : QuadraticForm 
     rw [hh, hα'e, hα'e, hcomm, hβe]
   rcases eq_one_or_eq_conj_reflect_of_commute_conj
       (Ω := ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆)
-      hK hQ hdim' hv (on_commutator_le_self _)
+      hK hQ hdim' hv (Subgroup.commutator_le_self _)
       (fun hx hy => reflect_mul_reflect_mem_commutator hK hQ hdim' hx hy)
       (fun g hg => on_reflect_conj_mem_commutator v hg) α' hfix' hcomm' with h | h
   · left

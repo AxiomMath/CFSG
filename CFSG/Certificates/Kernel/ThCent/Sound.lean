@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.ThCent.Defs
 public import CFSG.Certificates.Kernel.Th.Spec.Rank24
 public import CFSG.Certificates.Kernel.Th.Spec.DceCore
 public import CFSG.Certificates.Kernel.Th.Gen.Wrap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -100,14 +105,6 @@ theorem ordRank_conj {o r σ τ : ℕ} {P Q : Matrix (Fin 24) (Fin 24) (ZMod 2)}
       exact IsUnit.of_mul_eq_one _ this
     rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hP, Matrix.rank_mul_eq_right_of_isUnit_det _ _ hQ]
 
-theorem natRec_add_eq_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_eq_sum F k, Finset.sum_range_succ, Nat.add_comm]
-
 theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
   | 0 => by simp [sumBelow]
@@ -118,7 +115,7 @@ theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f 
     have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
       change hi <<< 6 + l = _
       rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_eq_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
+    rw [e, Mols4.rec_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
     simp only [e2]
     exact Nat.add_comm _ _
 
@@ -162,29 +159,6 @@ theorem countSel_eq (R : ℕ → ℕ) {lo n hi : ℕ} (hn : n ≤ 64 * hi) :
     countSel R lo n hi = ((Finset.range n).filter fun i => selAt R lo i = true).card :=
   countGen (selAt R lo) hn
 
-theorem allRec_iff (f : ℕ → Bool) : ∀ m : ℕ,
-    Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m = true ↔
-      ∀ i < m, f i = true
-  | 0 => by simp
-  | m + 1 => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m) (f m) = true ↔ _
-    cases e : f m
-    · constructor
-      · intro h
-        exact (Bool.false_ne_true h).elim
-      · intro h
-        exact absurd (h m (by omega)) (by rw [e]; exact Bool.false_ne_true)
-    · change Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m = true ↔ _
-      rw [allRec_iff f m]
-      constructor
-      · intro h i hi
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-        · exact h i hi
-        · exact e
-      · intro h i hi
-        exact h i (by omega)
-
 theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true) (hm : m ≤ 64 * hi) :
     ∀ i < m, f i = true := by
   intro i him
@@ -208,10 +182,6 @@ theorem xor_bit {a b : ℕ} (ha : a < 2) (hb : b < 2) :
     ((a ^^^ b : ℕ) : ZMod 2) = a + b ∧ a ^^^ b < 2 := by
   interval_cases a <;> interval_cases b <;> decide
 
-theorem bit_eq (z k : ℕ) : Nat.land (Nat.shiftRight z k) 1 = (z.testBit k).toNat := by
-  change (z >>> k) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.toNat_testBit]
-
 theorem par24_step (z : ℕ) : ∀ n,
     ((Nat.rec (motive := fun _ => ℕ) (nat_lit 0)
       (fun k acc => Nat.xor acc (Nat.land (Nat.shiftRight z k) (nat_lit 1))) n : ℕ) : ZMod 2) =
@@ -224,7 +194,7 @@ theorem par24_step (z : ℕ) : ∀ n,
     have hb : (z.testBit n).toNat < 2 := by cases z.testBit n <;> decide
     obtain ⟨e1, e2⟩ := xor_bit ih2 hb
     change ((Nat.xor _ (Nat.land (Nat.shiftRight z n) 1) : ℕ) : ZMod 2) = _ ∧ Nat.xor _ _ < 2
-    rw [bit_eq]
+    rw [fld_bit]
     refine ⟨?_, e2⟩
     change ((_ ^^^ _ : ℕ) : ZMod 2) = _
     rw [e1, ih1, Finset.sum_range_succ]
@@ -381,7 +351,7 @@ theorem hint_mem {w j : ℕ} (h : hintH SV N w j = true) :
     rcases h with h | h
     · exact absurd h (by decide)
     obtain ⟨hjn, hlo, hhi⟩ : Nat.ble j N = true ∧ _ ∧ _ := by
-      rw [Spec.Dce.andB_iff, Spec.Dce.andB_iff] at h
+      rw [Spec.stAndB, Spec.stAndB] at h
       exact ⟨h.1, h.2.1, h.2.2⟩
     have hjN : j ≤ N := Nat.le_of_ble_eq_true hjn
     simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
@@ -402,7 +372,7 @@ theorem hint_mem {w j : ℕ} (h : hintH SV N w j = true) :
         have := sv_mono hinc (a := j) (b := k) hkj hk
         omega
   · unfold memH at em
-    rw [Spec.Dce.andB_iff] at em
+    rw [Spec.stAndB] at em
     simp only [true_iff]
     exact ⟨j, Nat.blt_eq.mp em.1, Nat.eq_of_beq_eq_true em.2⟩
 
@@ -431,9 +401,6 @@ theorem getN_eq (l : List ℕ) : ∀ p, p < l.length → getN l p = l.getD p 0 :
     if q % 3 = 0 then (if Matrix.vecMul u (Ps.getD (q / 3) 0) = 0 then 1 else 0) else
     if q % 3 = 1 then (Matrix.vecMul u B ⬝ᵥ Matrix.vecMul u (Ps.getD (q / 3) 0)).val else
     (if Matrix.vecMul u (Ps.getD (q / 3) 0) ∈ S then 1 else 0)
-
-theorem beqF {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
 
 theorem getD_map_toMat : ∀ (l : List ℕ) (p : ℕ), (l.map toMat).getD p 0 = toMat (l.getD p 0)
   | [], p => by simp [toMat_zero]
@@ -500,7 +467,7 @@ theorem comp_eq {SV : ℕ → ℕ} {N : ℕ} (hinc : ∀ k, k + 1 < N → SV k <
       exact Nat.beq_refl _
     rw [this, ite_eq_left hq3]
     exact codeF_eq hx FL
-  have hb : Nat.beq q (Nat.mul (nat_lit 3) (List.length Ps)) = false := beqF hq3
+  have hb : Nat.beq q (Nat.mul (nat_lit 3) (List.length Ps)) = false := nbeqF hq3
   rw [hb, ite_eq_right hq3]
   have hget : (Ps.map toMat).getD (q / 3) 0 = toMat (Ps.getD (q / 3) 0) := getD_map_toMat Ps _
   have hgN : getN Ps (Nat.div q (nat_lit 3)) = Ps.getD (q / 3) 0 := getN_eq' Ps _
@@ -526,14 +493,14 @@ theorem comp_eq {SV : ℕ → ℕ} {N : ℕ} (hinc : ∀ k, k + 1 < N → SV k <
   · rw [h0, ite_eq_left rfl]
     change eqB w 0 = _
     rw [eqB_vec (x := 0) (y := w) (by norm_num) hwl, toVec_zero']
-  have hb0 : Nat.beq (q % 3) (nat_lit 0) = false := beqF h0
+  have hb0 : Nat.beq (q % 3) (nat_lit 0) = false := nbeqF h0
   rw [hb0, ite_eq_right h0]
   by_cases h1 : q % 3 = 1
   · rw [h1, ite_eq_left rfl]
     change bf B x w = _
     have hc := bf_cast hx B w
     rw [← hc, ZMod.val_natCast, Nat.mod_eq_of_lt (bf_lt B x w)]
-  have hb1 : Nat.beq (q % 3) (nat_lit 1) = false := beqF h1
+  have hb1 : Nat.beq (q % 3) (nat_lit 1) = false := nbeqF h1
   rw [hb1, ite_eq_right h1]
   have h2 : q % 3 = 2 := by omega
   have hm := hint_mem hinc (hh' h2)
@@ -571,7 +538,7 @@ theorem diffOK_ne {SV R H1 : ℕ → ℕ} {N B : ℕ} {Ps FL : List ℕ} {i1 k :
   rw [Spec.Dce.orB_iff] at h
   rcases h with h | h
   · exact absurd (Nat.eq_of_beq_eq_true h) hs
-  rw [Spec.Dce.andB_iff, Spec.Dce.andB_iff, Spec.Dce.andB_iff] at h
+  rw [Spec.stAndB, Spec.stAndB, Spec.stAndB] at h
   obtain ⟨hle, h1, h2, h3⟩ := h
   have hq := Nat.le_of_ble_eq_true hle
   refine ⟨Nat.land (R k) 63, ?_⟩

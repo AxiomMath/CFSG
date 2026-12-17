@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Coord
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem Hyp.card_le_of_centralizes_conj
   have hE'c : D.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({d.t} : Set G) := by
     intro z hz
     rw [mem_centralizer_singleton_iff]
-    rw [mem_map_conj_iff, inv_inv] at hz
+    rw [ffTorus_mem_map_conj_iff, inv_inv] at hz
     have h1 := hDs _ hz
     rw [← hg] at h1
     calc z * d.t = g⁻¹ * (g * z * g⁻¹ * (g * d.t * g⁻¹)) * g := by group
@@ -38,13 +40,13 @@ theorem Hyp.card_le_of_centralizes_conj
   have hle : D.map (MulAut.conj (c * g⁻¹)).toMonoidHom ≤ d.P := by
     rintro _ ⟨y, hy, rfl⟩
     have hy' : g⁻¹ * y * g ∈ D.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [ffTorus_mem_map_conj_iff]
       simpa [mul_assoc] using hy
     have := hcP _ hy'
     have e : c * g⁻¹ * y * (c * g⁻¹)⁻¹ = c * (g⁻¹ * y * g) * c⁻¹ := by group
     simpa [MulAut.conj_apply, e] using this
   have hab := isElemAbelian_map_conj hDc hDsq (c * g⁻¹)
-  have hE := isElemAbelian_of_forall_two hab.1 hab.2
+  have hE := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hab.1 hab.2
   have := h.card_elem_le d hR hle hE
   rwa [card_map_conj] at this
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineOdd
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,7 +77,7 @@ theorem IH46.apply_mod_odd {n : ℕ} (IH : IH46 n) {G₁ T₁ S₁ Q₁ H₁ : S
   set S' := S₁.subgroupOf L with hS'def
   have hS' : SylowFrame G' T' S' := hS.subgroupOf
   have h43' := h43.subgroupOf
-  have htop : G' ⊔ T' = ⊤ := sup_subgroupOf_eq_top G₁ T₁
+  have htop : G' ⊔ T' = ⊤ := subgroupOf_sup_eq_top G₁ T₁
   have hTm : T'.map L.subtype = T₁ := by
     rw [hT'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTL]
   have hGm : G'.map L.subtype = G₁ := by
@@ -100,12 +102,12 @@ theorem IH46.apply_mod_odd {n : ℕ} (IH : IH46 n) {G₁ T₁ S₁ Q₁ H₁ : S
   have hO'G : O' ≤ G' := Subgroup.map_subtype_le _
   have hO'odd : Odd (Nat.card O') := by
     rw [hO', Subgroup.card_map_of_injective G'.subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hO'n : O'.Normal := by
     have : (CFSG.oddCore G').Characteristic := OddCore.characteristic _
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← htop]
-    exact sup_le (fun x hx => mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer hx))
-      (fun x hx => mem_normalizer_map_of_characteristic _ (hS'.toFrame.le_normalizer hx))
+    exact sup_le (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer hx))
+      (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (hS'.toFrame.le_normalizer hx))
   have hO'm : O'.map L.subtype = (CFSG.oddCore G₁).map G₁.subtype :=
     map_subtype_oddCore_subgroupOf hGL
   set π := QuotientGroup.mk' O' with hπ

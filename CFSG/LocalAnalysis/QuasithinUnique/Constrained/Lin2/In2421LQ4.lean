@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,7 +32,7 @@ theorem R_sq_mem_centerOf {r : G} (hr : r ∈ thompsonJ S) : r ^ 2 ∈ centerOf 
   have hUN : blockU L ≤ Subgroup.normalizer (conjR (blockU L) x : Set G) :=
     hUR.trans (E.R_le_normalizer_conjR_U hcfg hx)
   rw [hRU] at hr
-  obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer hVN).1 hr
+  obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hVN).1 hr
   have hu2 : u ^ 2 = 1 := hUe.2 u hu
   have hv2 : v ^ 2 = 1 := hVe.2 v hv
   have h1 : v * u * v⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.1 (hVN hv) u).1 hu
@@ -43,7 +46,7 @@ theorem R_sq_mem_centerOf {r : G} (hr : r ∈ thompsonJ S) : r ^ 2 ∈ centerOf 
 
 theorem mul_mem_S_of_not_mem_S {x t : G} (hx : x ∈ T) (hxS : x ∉ S) (ht : t ∈ T) (htS : t ∉ S) :
     x * t ∈ S := by
-  have := inv_mul_mem_of_relIndex_two (E.idxTS hcfg) (T.inv_mem hx) ht
+  have := index_two_inv_mul_mem (E.idxTS hcfg) (T.inv_mem hx) ht
     (fun h => hxS (by simpa using S.inv_mem h)) htS
   simpa using this
 
@@ -60,7 +63,7 @@ theorem swap_Ux {x t : G} (hx : x ∈ T) (hxS : x ∉ S) (ht : t ∈ T) (htS : t
   have hy' : x * y * x⁻¹ ∈ blockU L := mem_conjR.1 hy
   have hxi : x⁻¹ ∈ T := T.inv_mem hx
   have hxiS : x⁻¹ ∉ S := fun h => hxS (by simpa using S.inv_mem h)
-  have hti := inv_mul_mem_of_relIndex_two (E.idxTS hcfg) (T.inv_mem ht) hxi
+  have hti := index_two_inv_mul_mem (E.idxTS hcfg) (T.inv_mem ht) hxi
     (fun h => htS (by simpa using S.inv_mem h)) hxiS
   have hts : t * x⁻¹ ∈ S := by simpa using hti
   have := (Subgroup.mem_normalizer_iff.1 (E.S_le_normalizer_U hcfg hts) _).1 hy'
@@ -71,7 +74,7 @@ theorem inf_R_le_centerOf {x t : G} (hx : x ∈ T) (hxS : x ∉ S) (ht : t ∈ T
     {V : Subgroup G} (hV : IsElemAbelian 2 V) (htV : t ∈ V) :
     V ⊓ thompsonJ S ≤ centerOf (thompsonJ S) := by
   intro y hy
-  have hel : IsElemAbelian 2 (V ⊓ thompsonJ S) := IsElemAbelian.mono inf_le_left hV
+  have hel : IsElemAbelian 2 (V ⊓ thompsonJ S) := Fan86.Sigma3.elem_mono inf_le_left hV
   obtain ⟨hUe, hVe, hmax⟩ := E.elemU hcfg hx hxS
   obtain ⟨-, hUV⟩ := E.RUU hcfg hx hxS
   have hcomm : t * y * t⁻¹ = y := by
@@ -103,7 +106,7 @@ theorem exists_conjR_Z_of_mem (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hx
   have hy02 : (h * y * h⁻¹) ^ 2 = 1 := by
     have : (h * y * h⁻¹) ^ 2 = h * y ^ 2 * h⁻¹ := by simp only [pow_two]; group
     rw [this, hy2]; group
-  have hel := isElemAbelian_zpowers_of_sq_eq_one hy02
+  have hel := Setup.Campbell.isElemAbelian_zpowers hy02
   have hle : Subgroup.zpowers (h * y * h⁻¹) ≤ thompsonJ S := Subgroup.zpowers_le.2 hy0
   have hZℓ : ∀ ℓ ∈ L, conjR (lin2Z L (thompsonJ S)) ℓ ≤ blockU L := fun ℓ hℓ =>
     calc conjR (lin2Z L (thompsonJ S)) ℓ ≤ conjR (blockU L) ℓ := conjR_mono hZU ℓ

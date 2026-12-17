@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Defs
+import CFSG.Shared.Foundations.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem Dgrp_conjugate {A B : Subgroup G} (g : G) :
   · refine Dgrp_le fun B'' hB'' h'' => ?_
     have h0 : Rel B (conjugate B'' g⁻¹) := by
       have := h''.cj g⁻¹
-      rwa [conjugate_conjugate_inv] at this
+      rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
     have hmem : conjugate B'' g⁻¹ ∈ ConjCl A := ConjCl.cj hB'' g⁻¹
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) (le_Dgrp hmem h0)
     change conjugate (conjugate B'' g⁻¹) g ≤ conjugate (Dgrp A B) g at this
@@ -51,20 +53,6 @@ theorem normal_in_Dgrp {A B : Subgroup G} :
 theorem isCompIn_Dgrp {A B : Subgroup G} (hA : QS A) (hB : B ∈ ConjCl A) :
     IsCompIn B (Dgrp A B) :=
   isCompIn_of_normal (le_Dgrp hB (Rel.refl B)) normal_in_Dgrp (ConjCl.qs hA hB)
-
-theorem mem_normalizer_of_conjugate_eq {X : Subgroup G} {g : G} (h : conjugate X g = X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have := congrArg (fun Z : Subgroup G => x ∈ Z) h
-  simp only [mem_conjugate] at this
-  exact Eq.to_iff this.symm
-
-theorem conjugate_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (h : g ∈ Subgroup.normalizer (X : Set G)) : conjugate X g = X := by
-  ext x
-  rw [mem_conjugate]
-  exact (Subgroup.mem_normalizer_iff.1 h x).symm
 
 @[expose] def TrivCl (A : Subgroup G) : Prop := ∀ B ∈ ConjCl A, Rel A B → B = A
 
@@ -108,7 +96,7 @@ theorem isSubnormal_of_central_involution {A : Subgroup G} (hs : Star A) {a : G}
   have htop : Subgroup.centralizer ({a} : Set G) = ⊤ := by
     rw [eq_top_iff]
     intro x _
-    rw [mem_centralizer_single]
+    rw [sixK_mem_cent_iff]
     exact (Subgroup.mem_center_iff.1 hz x).symm
   have h := hs a ha hAa
   rw [htop] at h
@@ -157,7 +145,7 @@ theorem Dgrp_eq {A B B' : Subgroup G} (hA : QS A) (hs : Star A) (hB : B ∈ Conj
 
 theorem mem_normalizer_Dgrp_of_rel' {A B : Subgroup G} (hA : QS A) (hs : Star A) (hB : B ∈ ConjCl A)
     {g : G} (h : Rel B (conjugate B g)) : g ∈ Subgroup.normalizer (Dgrp A B : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply Glue.mem_normalizer_of_conjugate_eq'
   rw [Dgrp_conjugate]
   exact (Dgrp_eq hA hs hB (ConjCl.cj hB g) h).symm
 

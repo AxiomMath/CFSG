@@ -8,6 +8,7 @@ import CFSG.Quasithin.EmptyFaithful.S152Y05
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem mem_centralizer_of_conjNormal_div_mem_center [Finite G] {N : Subgroup G}
       rw [hcx, h1, hx, mul_one] at hpow
       exact hpow.symm
     have hc1 : c = 1 := by
-      have h := CFSG.Quasithin.eq_one_of_sq_eq_one_of_odd_card (H := Subgroup.center N) hZodd
+      have h := square_one_eq_one_of_odd_card (H := Subgroup.center N) hZodd
         (g := (⟨c, hc⟩ : Subgroup.center N)) (by apply Subtype.ext; simpa using hc2)
       exact congrArg Subtype.val h
     have hconj : (MulAut.conjNormal (H := N) a) x = x := by rw [← hcx, hc1, one_mul]

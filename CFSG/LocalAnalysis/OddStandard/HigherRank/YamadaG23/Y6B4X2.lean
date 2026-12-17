@@ -137,7 +137,7 @@ theorem y6b_exists_P (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5)
     ring
   have hfact : Nat.factorization (Nat.card ↥(y6bX c)) 2 = 12 := by
     rw [hXcard, Nat.factorization_mul (pow_ne_zero 12 (by norm_num)) hrel_ne]
-    simp only [Finsupp.add_apply, Nat.factorization_pow_self (p := 2) (n := 12) (by norm_num),
+    simp only [add_apply, Nat.factorization_pow_self (p := 2) (n := 12) (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotdvd, add_zero]
   let T3X : Subgroup ↥(y6bX c) := (y6bT3 c).subgroupOf (y6bX c)
   have hT3_le_X : y6bT3 c ≤ y6bX c := y6b_T3_le_X c hH hF hRT

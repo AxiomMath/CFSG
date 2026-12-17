@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourMod
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -136,7 +139,7 @@ theorem isSimpleGroup_of_sl2_four {M : Type*} [Group M] (e : M ≃* SL(2, Galois
 
 theorem card_sl2_four {M : Type*} [Group M] (e : M ≃* SL(2, GaloisField 2 2)) :
     Nat.card M = 60 := by
-  rw [Nat.card_congr e.toEquiv, card_SL2_eq, GaloisField.card 2 2 (by norm_num)]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, GaloisField.card 2 2 (by norm_num)]
   norm_num
 
 theorem l2_four_facts {Γ : Type} [Group Γ] {J Y₀ : Subgroup Γ} (hJY : J ≤ Y₀) (hJ4 : Nat.card J = 4)

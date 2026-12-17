@@ -25,12 +25,6 @@ private theorem perm_fix_five : ∀ σ : Equiv.Perm (Fin 5),
     (∀ u : Dsub 5, G6.permAct 5 σ u.1 = u.1) → σ = 1 := by
   decide +kernel
 
-private theorem allOnes_sq (n : ℕ) : G6.allOnes n * G6.allOnes n = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  show (1 : ZMod 2) + 1 = 0
-  decide +kernel
-
 private theorem allOnes_notMem {n : ℕ} (h : n = 3 ∨ n = 5) : G6.allOnes n ∉ G6.coreMod n := by
   intro hmem
   have h' : ∑ i : Fin n, Multiplicative.toAdd (G6.allOnes n) i = 0 := hmem
@@ -119,7 +113,7 @@ theorem natKer_eq_bot {n : ℕ} (h : n = 3 ∨ n = 5) : G6.natKer n = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   intro u hu
   have hnot := Delta.allOnes_notMem h
-  have hsq := Delta.allOnes_sq n
+  have hsq := Ch3z.allOnes_sq n
   have key : ∀ x ∈ Subgroup.zpowers (G6.allOnes n), x = 1 ∨ x = G6.allOnes n := by
     intro x hx
     rw [Subgroup.zpowers_eq_closure] at hx

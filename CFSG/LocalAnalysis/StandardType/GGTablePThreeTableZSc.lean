@@ -125,6 +125,9 @@ import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import Certificates.Certificate41501
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -143,39 +146,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalle
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open scoped MatrixGroups commutatorElement
 
-private theorem tzSc_ggHasLabel_of_centerQuotEquiv {G H : Type} [Group G] [Group H]
-    {X : Subgroup G} {Y : Subgroup H} {lab : LargeEvenLabel}
-    (θ : ↥X ⧸ Subgroup.center ↥X ≃* ↥Y ⧸ Subgroup.center ↥Y)
-    (h : GGHasLabel lab (↥X ⧸ Subgroup.center ↥X)) :
-    GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R' _ I F ⟨ψ⟩
-  exact ⟨θ.symm.trans ψ⟩
-
-private theorem tzSc_center_quot_eq_bot {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  obtain ⟨hperf, hsimple⟩ := hY
-  by_contra hne
-  have htop : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊤ :=
-    (hsimple.eq_bot_or_eq_top_of_normal _).resolve_left hne
-  have hcomm : commutator Y ≤ Subgroup.center Y := by
-    rw [commutator]
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    have h1 : (QuotientGroup.mk (⁅a, b⁆) : Y ⧸ Subgroup.center Y) = 1 := by
-      have hc := Subgroup.mem_center_iff.1 (htop ▸ Subgroup.mem_top (QuotientGroup.mk a))
-        (QuotientGroup.mk b)
-      rw [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
-        QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← hc]
-      group
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have hZ : Subgroup.center Y = ⊤ := top_le_iff.1 (hperf ▸ hcomm)
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Y ⧸ Subgroup.center Y)
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff y).2 (hZ ▸ Subgroup.mem_top y))
-
-private theorem twE6ScTableZ_aux
+public theorem twE6ScTableZ_aux
     (K : Type) [Field K] [Finite K] (σ : K ≃+* K) {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (hσ : ∀ c, σ c = c ^ (2 ^ n)) (h3 : 3 ∣ 2 ^ n + 1) :
     TwE6ScTableZAt K σ n := by
@@ -199,9 +170,9 @@ private theorem twE6ScTableZ_aux
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_three (by rw [ringChar.eq (AlgebraicClosure K) 2]; norm_num)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L
     (fun hG2 => absurd hG2 (by decide)) hT hap h1
   set Jbar : Subgroup ↥(twistedE6RootGroup K σ) := J.map π₀ with hJbardef
   have hJbar : CFSG.Open.IsComponentOf Jbar
@@ -214,7 +185,7 @@ private theorem twE6ScTableZ_aux
   let eι : ↥Jbar ≃* ↥(Jbar.map ι) := Subgroup.equivMapOfInjective Jbar ι hinj
   obtain ⟨hJperf, labJ, hlabJ, hrawJ⟩ := hJmark
   have hpropJ : labJ.tag = .twA ∧ labJ.rank = 2 ∧ labJ.n = 3 * n :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawJ)
   have hlabEq : labJ = (⟨.twA, 2, 3 * n⟩ : LargeEvenLabel) := by
     obtain ⟨t, l, m⟩ := labJ
@@ -246,7 +217,7 @@ private theorem twE6ScTableZ_aux
       QuotientGroup.congr (Subgroup.center ↥Jbar) (Subgroup.center ↥Ri)
         (eι.trans (MulEquiv.subgroupCongr hJbarR)) (Subgroup.map_center_eq _)
     rw [hlabEq] at hHasJ
-    exact tzSc_ggHasLabel_of_centerQuotEquiv (e1.trans e2) hHasJ
+    exact TwE6TwA2K.ggHasLabel_of_centerQuotEquiv (e1.trans e2) hHasJ
   have hΛ : LargeEvenInLambda2 (⟨.twA, 2, 3 * n⟩ : LargeEvenLabel) := by
     rw [← hlabEq]; exact hlabJ
   have h3q : 3 ∣ S.D.q + 1 := by rw [hSq]; exact h3
@@ -255,7 +226,7 @@ private theorem twE6ScTableZ_aux
     KSNotAll24.exists_unitary_frame_of_odd_orbit S h3L hT hap h1 i h6 (by rw [hs3]) h3q
   rw [hs3] at hπ
   obtain ⟨σQ, hσQ, f, hfR, hfker, hfperf, hfconj⟩ :=
-    tableZ_cube_norm S hn hSq hT hap i hs3 h6 hψ hΨ π hπ
+    tableZ_cube_norm_aux S hn hSq hT hap i hs3 h6 hψ hΨ π hπ
   obtain ⟨ζ, hζ9, hζ3, c₀, hc₀⟩ := tableZ_exists_diag_nine hn h3 σQ hσQ
   have hc₀' : (((c₀ : ↥(CFSG.RankThree.Classical2.fixSubgroup
         (stdUnitaryEquiv (ν := 3) σQ))) : SL(3, AlgebraicClosure K)) :
@@ -360,7 +331,7 @@ private theorem twE6ScTableZ_aux
         rwa [hρ₀range] at hmem
       rw [← Subgroup.comap_map_eq π₀ J]
       exact hx'
-    exact CFSG.StandardType.TableCRes.perfect_le_of_le_sup_center hρperf hle
+    exact ggTBJsudB_le_of_le_sup_center hρperf hle
   have hρge1 : J ≤ ρ.range := by
     have hle : J ≤ ρ.range ⊔ Subgroup.center ↥(TwistedE6.fixedGroup K σ.toRingHom) := by
       intro j hj
@@ -375,7 +346,7 @@ private theorem twE6ScTableZ_aux
       have hji : j = r * (r⁻¹ * j) := by group
       rw [hji]
       exact Subgroup.mul_mem_sup hr hZj
-    exact CFSG.StandardType.TableCRes.perfect_le_of_le_sup_center hJperf' hle
+    exact ggTBJsudB_le_of_le_sup_center hJperf' hle
   have hρrange : ρ.range = J := le_antisymm hρle1 hρge1
   have hc₀3 : c₀ ^ 3 ≠ 1 := by
     intro h
@@ -422,7 +393,7 @@ private theorem twE6ScTableZ_aux
         (stdUnitaryEquiv (ν := 3) σQ)) ⧸
         Subgroup.center ↥(CFSG.RankThree.Classical2.fixSubgroup
           (stdUnitaryEquiv (ν := 3) σQ))) = ⊥ :=
-      tzSc_center_quot_eq_bot (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+      HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native
         (hSUquasi hνQ))
     let eJ : (↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ)) ⧸
         Subgroup.center ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ))) ≃*
@@ -435,12 +406,6 @@ private theorem twE6ScTableZ_aux
   exact hcenterJ
 
 end Glue
-
-theorem twE6ScTableZ_holds
-    (K : Type) [Field K] [Finite K] (σ : K ≃+* K) {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = (2 ^ n) ^ 2) (hσ : ∀ c, σ c = c ^ (2 ^ n)) (h3 : 3 ∣ 2 ^ n + 1) :
-    TwE6ScTableZAt K σ n :=
-  twE6ScTableZ_aux K σ hn hK hσ h3
 
 end CFSG.StandardType.TablePThreeKG
 

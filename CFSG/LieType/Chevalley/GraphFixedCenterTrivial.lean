@@ -20,7 +20,7 @@ theorem end_ext_of_hVec_rootVec {f g : Module.End K (RootModule τ K)}
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rcases b with j | ⟨α, hα⟩
   · exact hh j
-  · rw [← rootVec_eq_single_of_isRoot hα]
+  · rw [← Chevalley.rootVec_eq_basisVec_of_isRoot hα]
     exact hr α hα
 
 theorem exists_torus_characters

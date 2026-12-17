@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4Cx
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Post
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -76,10 +78,10 @@ theorem cx_l3_module_F4 (h1222 : Stmt12_2_2_F4) [CFSG.GH74.QTGen4.Finite4 G] {T 
     rw [show (2 : ℕ) ^ 4 = 16 by norm_num] at hle ⊢
     omega
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hZ2]
   exact ⟨hV16, hGrs, hGr, binaryNaturalSL_of_card_sixteen
     (fun w : ↥V => Subtype.ext (by simpa using hf.sq w w.2)) hV16 hGrs hGr
-    (commV_autOn_eq_top hf.normalizes hf.commutator) hfixGr⟩
+    (Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator) hfixGr⟩
 
 theorem cx_g2_module_F4
     (h1222 : Stmt12_2_2_F4) [CFSG.GH74.QTGen4.Finite4 G] {T L V : Subgroup G} {z : G}
@@ -88,10 +90,10 @@ theorem cx_g2_module_F4
     IsSimpleGroup (autOn L V) ∧ G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
   obtain ⟨_, hcases⟩ := modules_cases_of_hyp1223_F4 h1222 hcx.hyp
   have hsU : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+    Evidence.isSimpleGroup_of_lieModel hU
   obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hf.normalizes hf.pCore hsU hf.notCent
   refine ⟨eA.isSimpleGroup, ?_⟩
-  rw [fixV_autOn_eq hf.normalizes]
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
   exact hcases.2.1 hU
 
 end CFSG.Quasithin.H13

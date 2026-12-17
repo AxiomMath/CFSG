@@ -20,6 +20,7 @@ import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import CFSG.Timmesfeld.Transvection.PresSp
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -177,7 +178,7 @@ end Config
 theorem ggHasLabel_C_of_mulEquiv_statedSp {X : Type} [Group X] {n f : ℕ} (hn : 2 ≤ n)
     (hf : 2 ≤ f) (e : X ≃* StatedSp n (GaloisField 2 f)) :
     GGHasLabel ⟨.C, n, f⟩ (X ⧸ Subgroup.center X) := by
-  apply ggHasLabel_C_of_statedClassicalModel
+  apply GGK0LQ.lqRecC_hasLabel_of_model
   have hZ : Subgroup.center X = ⊥ := by
     have h := CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (K := GaloisField 2 f)
       (n := n) (by omega)
@@ -191,7 +192,7 @@ theorem ggHasLabel_C_of_mulEquiv_statedSp {X : Type} [Group X] {n f : ℕ} (hn :
     rw [h, Subgroup.mem_bot] at hez
     rw [Subgroup.mem_bot]
     exact e.injective (hez.trans (map_one e).symm)
-  have hS := CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+  have hS := SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
     (K := GaloisField 2 f) n
   refine ⟨⟨Nat.prime_two, by omega, hn, fun h => ?_⟩, GaloisField 2 f, inferInstance,
     inferInstance, GaloisField.card 2 f (by omega), ⟨?_⟩⟩
@@ -293,7 +294,7 @@ theorem ggF4QGeFourS1Endpoint_of_frame (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
     rw [ggAutomizer_eq] at h1
     exact h1
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) CoxeterMatrix.F₄ e :=
     ⟨hF4W, he⟩
   have hInnL : GGInnerDiagOn Bs L := hcfg.1.2.2.1.1
@@ -413,7 +414,7 @@ theorem ggF4QGeFourS1Endpoint_of_frame (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
   have hWRA : GGWeylReflectionGroup p (ggAutomizer A Bs) := by
     have hWB : GGIsWeylMatrix (CoxeterMatrix.B 3) :=
       Or.inl ⟨3, Equiv.refl _, by omega,
-        Or.inr (Or.inl ⟨by norm_num, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
+        Or.inr (Or.inl ⟨by norm_num, (ggBCDE_reindex_refl _).symm⟩)⟩
     refine ⟨_, coxeterMatrix (ggU .PSp 3 f).D.isFiniteType, ?_, εA, hεA⟩
     rw [coxeterMatrix_PSp_three]
     exact hWB
@@ -473,7 +474,7 @@ theorem ggF4QGeFourOppSp_at (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
   obtain ⟨εL, hεL, -, -⟩ := hposL
   obtain ⟨e, he⟩ := hWF4
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p W CoxeterMatrix.F₄ e := ⟨hF4W, he⟩
   have hM : ∀ k l : Fin 3, (coxeterMatrix (ggU .PSp 3 f).D.isFiniteType)
       ((Equiv.refl (Fin 3)) k) ((Equiv.refl (Fin 3)) l) = CoxeterMatrix.B 3 k l := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.C2L.GomiMax
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG CFSG.ABGLocalTools CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.T2KSW
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_pow_odd_of_pow_two_pow {x : G} {b j : ℕ} (hb : Odd b) (h1 : x ^ b = 1)
-    (h2 : x ^ 2 ^ j = 1) : x = 1 := by
-  have hcop : Nat.Coprime b (2 ^ j) := Nat.Coprime.pow_right j (Nat.coprime_two_right.2 hb)
-  have h : orderOf x ∣ Nat.gcd b (2 ^ j) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [Nat.Coprime.gcd_eq_one hcop] at h
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h)
 
 theorem pow_mul_mul_pow_inv_eq {m o z : G} (hz : z = ⁅m, o⁆) (hzm : m * z = z * m) (k : ℕ) :
     m ^ k * o * (m ^ k)⁻¹ = z ^ k * o := by
@@ -46,7 +39,7 @@ theorem commute_of_odd_pow {Z O : Subgroup G} (hZ2 : IsPGroup 2 Z) {m : G} {b : 
     simpa using h3
   obtain ⟨j, hj⟩ := hZ2 ⟨⁅m, o⁆, hz⟩
   have h3 : ⁅m, o⁆ ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  exact commutatorElement_eq_one_iff_mul_comm.1 (eq_one_of_pow_odd_of_pow_two_pow hb h2 h3)
+  exact commutatorElement_eq_one_iff_mul_comm.1 (eq_one_of_odd_pow_of_two_pow hb h2 h3)
 
 @[expose] def centralizerMod (M Z O : Subgroup G) (hZ : ∀ z ∈ Z, ∀ m ∈ M, m * z = z * m) :
     Subgroup G where
@@ -99,14 +92,14 @@ theorem prop34_not_le {N S T : Subgroup G}
     exact (Subgroup.mem_centralizer_iff.1 (hle hm) z (Set.mem_singleton z)).symm
   have hZ2 : IsPGroup 2 ↥(S ⊓ Subgroup.centralizer (S : Set G)) :=
     hS.isPGroup.to_le inf_le_left
-  have hOM : oTwoIn (S ⊔ T) ≤ S ⊔ T := oTwoIn_le _
-  have hOn : S ⊔ T ≤ Subgroup.normalizer (oTwoIn (S ⊔ T) : Set G) := le_normalizer_oTwoIn _
-  have hOp : IsPGroup 2 (oTwoIn (S ⊔ T)) := isPGroup_oTwoIn _
-  have hOS : oTwoIn (S ⊔ T) ≤ S := le_of_isSylowOf_of_normal hSM hOM hOn hOp
-  have hOT : oTwoIn (S ⊔ T) ≤ T := le_of_isSylowOf_of_normal hTM hOM hOn hOp
+  have hOM : oTwoIn (S ⊔ T) ≤ S ⊔ T := SixThree.oTwoIn_le _
+  have hOn : S ⊔ T ≤ Subgroup.normalizer (oTwoIn (S ⊔ T) : Set G) := SixThree.le_normalizer_oTwoIn _
+  have hOp : IsPGroup 2 (oTwoIn (S ⊔ T)) := SixThree.isPGroup_oTwoIn _
+  have hOS : oTwoIn (S ⊔ T) ≤ S := T2K.le_of_isPGroup_normal hSM hOM hOn hOp
+  have hOT : oTwoIn (S ⊔ T) ≤ T := T2K.le_of_isPGroup_normal hTM hOM hOn hOp
   have hNO : oTwoIn N ≤ oTwoIn (S ⊔ T) :=
-    le_oTwoIn_of_normal ((oTwoIn_le_of_isSylowOf hS).trans le_sup_left)
-      (hMN.trans (le_normalizer_oTwoIn N)) (isPGroup_oTwoIn N)
+    le_oTwoIn_of_normal ((A78One.oTwoIn_le_of_isSylowOf hS).trans le_sup_left)
+      (hMN.trans (SixThree.le_normalizer_oTwoIn N)) (SixThree.isPGroup_oTwoIn N)
   have hcent : ∀ c ∈ S ⊔ T, (∀ o ∈ oTwoIn (S ⊔ T), c * o = o * c) → c ∈ oTwoIn (S ⊔ T) := by
     intro c hc hcO
     have hc' : c ∈ N ⊓ Subgroup.centralizer (oTwoIn N : Set G) :=
@@ -148,7 +141,7 @@ theorem prop34_not_le {N S T : Subgroup G}
     have hm'O : (c : G) ^ 2 ^ k ∈ oTwoIn (S ⊔ T) := hcent _ hm'C.1 hcomm
     obtain ⟨j, hj⟩ := hOp ⟨(c : G) ^ 2 ^ k, hm'O⟩
     have hj' : ((c : G) ^ 2 ^ k) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    have := eq_one_of_pow_odd_of_pow_two_pow hb hm'b hj'
+    have := eq_one_of_odd_pow_of_two_pow hb hm'b hj'
     simpa using this
   have hCO : C ≤ oTwoIn (S ⊔ T) := le_oTwoIn_of_normal hCM hCn hCp
   have hSC : S ≤ C := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327f
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -192,7 +195,7 @@ theorem mem_of_pow_three_of_mem_map {I : Type} [Group I] [Finite I]
     exact hlk
   set n := l⁻¹ * k with hndef
   have hkln : k = l * n := by rw [hndef]; group
-  obtain ⟨l'', hl'', he⟩ := pow_mem_mul_of_normalizes hl (hnorm hn) (3 ^ a)
+  obtain ⟨l'', hl'', he⟩ := exists_pow_eq_mul hl (hnorm hn) (3 ^ a)
   rw [← hkln, hka] at he
   have hna : n ^ 3 ^ a ∈ L' := by
     have : n ^ 3 ^ a = l''⁻¹ := by
@@ -239,7 +242,7 @@ theorem pCoreOf_H0_le_R1 {H : Subgroup G} (hTH : T ≤ H) {t : G} (ht : t ∈ T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTI : T ≤ S.H0 H := hTH.trans le_sup_right
   have hO2T : pCoreOf 2 (S.H0 H) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTI)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTI)
   have hO2G1 : pCoreOf 2 (S.H0 H) ≤ S.L1 ⊔ T := hO2T.trans le_sup_right
   have hG1I : S.L1 ⊔ T ≤ S.H0 H := sup_le (S.L1_le_borel_L.trans le_sup_left) hTI
   set P0 := (pCoreOf 2 (S.H0 H)).subgroupOf (S.L1 ⊔ T) with hP0
@@ -268,7 +271,7 @@ theorem mem_pCoreOf_H0_of_mem_pPrimeCore {H : Subgroup G} (hTH : T ≤ H)
   have hTI : T ≤ S.H0 H := hTH.trans le_sup_right
   have hsylO := htriple.isSylowTwoOf_pCore_pPrimeCore
   have hO2T : CFSG.Open.pCore 2 ↥(S.H0 H) ≤ T.subgroupOf (S.H0 H) := fun x hx =>
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTI) ⟨x, hx, rfl⟩
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTI) ⟨x, hx, rfl⟩
   have hmax := (A4.isSylowTwoOf_iff_maximal.mp hsylO).2.2
     ((T.subgroupOf (S.H0 H)) ⊓ CFSG.pPrimeCore 3 ↥(S.H0 H)) inf_le_right
     ((A4.isPGroup_subgroupOf_of_le hTI S.isPGroup_T).to_le inf_le_left) (le_inf hO2T hsylO.1)
@@ -348,7 +351,7 @@ theorem P_le_R1_of_dihedral (h331 : Stmt3_3_1)
     rintro ⟨_, ⟨g, hg, rfl⟩⟩
     exact ⟨⟨g, hg⟩, rfl⟩
   intro x hx
-  have hxT : x ∈ T := pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
+  have hxT : x ∈ T := F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
   have hxH : x ∈ H := hTH hxT
   have hxO : (⟨x, hxH⟩ : ↥H) ∈ oTwoUpper (⊤ : Subgroup ↥H) := by
     have h1 : x ∈ (oTwoUpper (⊤ : Subgroup ↥H)).map H.subtype := by

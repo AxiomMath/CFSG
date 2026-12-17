@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4LFam
 public import CFSG.ClassicalInvolution.Asc77.AscSPN11
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -37,11 +38,6 @@ theorem comap_sup_of_le {S U N : Submodule F V} (hUS : U ≤ S) (hNS : N ≤ S) 
   rw [Submodule.map_sup, Submodule.map_comap_subtype, Submodule.map_comap_subtype,
     Submodule.map_comap_subtype, inf_of_le_right hUS, inf_of_le_right hNS,
     inf_of_le_right (sup_le hUS hNS)]
-
-theorem elemOn_mono_S4L {S S' : Submodule F V} (h : S ≤ S') : elemOn Q S ≤ elemOn Q S' := by
-  rw [elemOn, Subgroup.closure_le]
-  rintro _ ⟨u, w, hu, hw, -, -, rfl⟩
-  exact eichler_mem_elemOn (h hu) (h hw)
 
 theorem elemOn_le_of_overlap_sub [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.card F))
     {S U N M : Submodule F V} (hS : PolarNondegOn Q S) (hUS : U ≤ S) (hNS : N ≤ S) (hMS : M ≤ S)
@@ -106,7 +102,7 @@ variable [Finite F] [FiniteDimensional F V] {w : Fin 6 → V}
 theorem elemOn_Sp_univ_le (hodd : Odd (Nat.card F)) (hw : IsON Q w) {H : Subgroup (V ≃ₗ[F] V)}
     (h₁ : elemOn Q (Sp w F {0, 1, 2, 3}) ≤ H) (h₂ : elemOn Q (Sp w F {2, 3, 4, 5}) ≤ H) :
     elemOn Q (Sp w F Finset.univ) ≤ H := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hU := polarNondegOn_Sp hw h2 ({0, 1, 3} : Finset (Fin 6))
   have hN := polarNondegOn_Sp hw h2 ({2} : Finset (Fin 6))
   have hM := polarNondegOn_Sp hw h2 ({4, 5} : Finset (Fin 6))
@@ -137,14 +133,14 @@ theorem elemOn_Sp_univ_le (hodd : Odd (Nat.card F)) (hw : IsON Q w) {H : Subgrou
   · right
     rw [finrank_Sp hw h2]; decide
   · rw [hUN]; exact h₁
-  · exact (elemOn_mono_S4L hNM).trans h₂
+  · exact (ModelFacts.Orth15.elemOn_mono hNM).trans h₂
 
 theorem elementaryGroup_le_of_pairs (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : 7 ≤ Module.finrank F V) (hw : IsON Q w) {H : Subgroup (V ≃ₗ[F] V)}
     (hHO : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q)
     (h₁ : elemOn Q (Sp w F {0, 1, 2, 3}) ≤ H) (h₂ : elemOn Q (Sp w F {2, 3, 4, 5}) ≤ H)
     (h₃ : elemOn Q (Sp w F {4, 5} ⊔ Cmp w Q) ≤ H) : elementaryGroup Q ≤ H := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hUN : Sp w F {0, 1, 2, 3} ⊔ Sp w F {4, 5} = Sp w F Finset.univ := by
     rw [Sp_sup, show ({0, 1, 2, 3} ∪ {4, 5} : Finset (Fin 6)) = Finset.univ from by decide]
   have horth : ∀ s : Finset (Fin 6), ∀ x ∈ Sp w F s, ∀ y ∈ Cmp w Q, polar Q x y = 0 :=

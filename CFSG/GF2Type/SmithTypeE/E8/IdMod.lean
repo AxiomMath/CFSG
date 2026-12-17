@@ -6,6 +6,7 @@ public import CFSG.GF2Type.SmithTypeE.E8.ModW0
 public import CFSG.GF2Type.SmithTypeE.E8.AbelQA
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverChevalley
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldChevalleyOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -30,8 +31,8 @@ theorem nonempty_mulEquiv_of_lieModel {H : Type} [Group H] (h : LieModel H .E7 0
     Nonempty (H ≃* ↥(adjointGroup .E7 (ZMod 2))) :=
   CFSG.ClassicalInvolution.Upgrade.untwistedChevalleyModel_unique
     (h.chevalleyExceptionalModel (by decide)).2
-    (CFSG.SignalizerFunctorTheorem.CatalogBridge.untwistedChevalleyModel_adjointGroup
-      (τ := .E7) (K := ZMod 2) (by simp))
+    (HardMathSupport.Dickson.Sec6.I923.untwisted_adjointGroup
+      (τ := .E7) (k := ZMod 2) (by simp))
 
 @[expose] noncomputable def QAg : Subgroup ↥(adjointGroup .E7 (ZMod 2)) :=
   QA.comap (adjointGroup .E7 (ZMod 2)).subtype
@@ -135,17 +136,6 @@ theorem mem_normalizer_QA_iff (s : ↥(adjointGroup .E7 (ZMod 2))) :
           mul_mem (mul_mem (inv_mem s.2) h1) s.2
         simpa [mul_assoc] using h2
 
-theorem mem_normalizer_map_iff {H K : Type*} [Group H] [Group K] (ψ : H ≃* K) (L : Subgroup H)
-    (m : H) : ψ m ∈ Subgroup.normalizer ((L.map ψ.toMonoidHom : Subgroup K) : Set K) ↔
-      m ∈ Subgroup.normalizer (L : Set H) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  simp only [Subgroup.mem_map_equiv, map_mul, map_inv, MulEquiv.symm_apply_apply]
-  constructor
-  · intro h x
-    simpa using h (ψ x)
-  · intro h k
-    exact h (ψ.symm k)
-
 theorem mem_cMbar_iff_psi (I : Inputs10) (hw : S.width = 28) (hU : LieModel S.Mbar .E7 0 2 1)
     {h₀ : G} (haQ : h₀ * S.z * h₀⁻¹ ∈ S.QG) (hne : h₀ * S.z * h₀⁻¹ ≠ S.z)
     (ψ : S.Mbar ≃* ↥(adjointGroup .E7 (ZMod 2))) (hψ : QAg = (Lp S h₀).map ψ.toMonoidHom)
@@ -232,7 +222,7 @@ theorem e7Y56_mem_W0 : (e7Y56 : Fin e7Data.d →₀ ZMod 2) ∈ W0 := by
   unfold e7Y56
   rw [Finsupp.single_apply, ite_eq_right]
   intro h
-  rw [← h] at hb
+  rw [h] at hb
   revert hb
   decide
 

@@ -7,8 +7,6 @@ public meta import CFSG.RankThree.PartTwo.Census.Sporadic.Co1W4Data
 public meta import Certificates.Data.CFSGNative.SectionRank.F2
 import all CFSG.Blueprint.NativeSporadic
 public import Certificates.Certificate8153
-public import Certificates.Certificate8154
-public import Certificates.Certificate3024
 public meta import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 
@@ -18,12 +16,9 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem co1W4_check : W4Data.check (ops2 24) co1W4 = true :=
-  Certificates.certificate8153
-
 theorem four_le_localRank_three_Co1 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Co1 :=
-  OpsSpec.four_le_localRank_three_of_w4Check (spec2 24) co1W4 co1W4_check rfl
+  OpsSpec.four_le_localRank_three_of_w4Check (spec2 24) co1W4 Certificates.certificate8153 rfl
 
 theorem excluded433_Co1 :
     Excluded433 (.sporadic .Co1) :=

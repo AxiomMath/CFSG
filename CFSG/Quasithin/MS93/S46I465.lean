@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46I461
 public import CFSG.Quasithin.MS93.ASIrr
 public import CFSG.Quasithin.MS93.Sec2Three
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -92,7 +94,7 @@ theorem gen23At_of {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     rintro _ ⟨k, hk, rfl⟩
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hk hxs) (Subgroup.inv_mem _ hk)
   have hCn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (C : Set _) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [hCdef, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     refine Subgroup.subset_closure ⟨g * k, Subgroup.mul_mem _ hg hk, ?_⟩
@@ -108,7 +110,7 @@ theorem gen23At_of {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
 
 theorem centHyp_of_gen23 : CentHyp (puAmalgam h.le) := by
   obtain ⟨β, hβ⟩ := exists_adj (puAmalgam h.le) (baseA _)
-  exact ms23_step1 _ h.hyp20 (isMVtx_baseA _) hβ (gen23At_of h hfull (isMVtx_baseA _) hβ)
+  exact ms23_step1 _ h.hyp20 (PU.isMVtx_baseA _) hβ (gen23At_of h hfull (PU.isMVtx_baseA _) hβ)
 
 omit hfull in
 theorem not_qv_le_qv_of_adj {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
@@ -128,16 +130,13 @@ theorem usup_le_uloc {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     (hαβ : (puAmalgam h.le).treeGraph.Adj α β) : Usup (puAmalgam h.le) α β ≤ Uloc h.le L α := by
   rw [usup_eq_commutator_uloc h hfull hα hαβ]
   exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((qv_le_stab_of_adj _ hαβ.symm).trans
-    (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α))
+    (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α))
 
 end Gen23
 
-theorem two_le_card_field {F : Type} [Field F] [Fintype F] : 2 ≤ Fintype.card F :=
-  Fintype.one_lt_card
-
 theorem card_field_lt_pow_three {F : Type} [Field F] [Fintype F] :
     Fintype.card F < Fintype.card F ^ 3 := by
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   calc Fintype.card F = Fintype.card F ^ 1 := (pow_one _).symm
     _ < Fintype.card F ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
 
@@ -168,17 +167,9 @@ theorem card_usup_eq_or {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
   · exact Or.inr rfl
 
 omit hφ in
-theorem card_usup_eq_card_usup {α β α₁ β₁ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
-    (hαβ : (puAmalgam h.le).treeGraph.Adj α β) (hα₁ : IsMVtx _ α₁)
-    (hα₁β₁ : (puAmalgam h.le).treeGraph.Adj α₁ β₁) :
-    Nat.card ↥(Usup (puAmalgam h.le) α₁ β₁) = Nat.card ↥(Usup (puAmalgam h.le) α β) := by
-  obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ hα hαβ hα₁ hα₁β₁
-  rw [usup_smul, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-omit hφ in
 theorem finite_usup {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     (hαβ : (puAmalgam h.le).treeGraph.Adj α β) : Finite ↥(Usup (puAmalgam h.le) α β) := by
-  have := finite_stab h hα
+  have := S310.finite_stab_of_isMVtx h hα
   refine Finite.of_injective _ (Subgroup.inclusion_injective (?_ : Usup _ α β ≤ stab _ α))
   rw [Usup, zv_of_isMVtx _ hα]
   exact (Subgroup.le_normalizer_iff_commutator_le_left.mp ((qv_le_stab_of_adj _ hαβ.symm).trans
@@ -233,7 +224,7 @@ theorem usup_not_normal {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     ¬ stab _ α ≤ Subgroup.normalizer (Usup (puAmalgam h.le) α β : Set _) := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   intro hn
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hα
   have hcard := hq α β hα hαβ
   rcases eq_or_eq_of_natural hψs statedSL3_transitive hψ bot_le (usup_le_uloc h hfull hα hαβ)
@@ -253,11 +244,11 @@ theorem stab_geo_two_le_normalizer_usup (hb4 : critDist (puAmalgam h.le) = 4)
   have hαβ := adj_geo_one_of_isCritical _ hb0 hc
   have hAT : Qv (puAmalgam h.le) (geo _ α α' 1) ≤
       Subgroup.normalizer (Usup (puAmalgam h.le) α (geo _ α α' 1) : Set _) := by
-    refine le_normalizer_of_map_conj_le fun t ht => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => ?_
     rw [Usup, zv_of_isMVtx _ hc.1, Subgroup.map_commutator,
-      map_conj_eq_of_mem_normalizer
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (stab_le_normalizer_zm _ α (qv_le_stab_of_adj _ hαβ.symm ht)),
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer ht)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer ht)]
   have hAc : ∀ δ' : Vtx (puAmalgam h.le), IsCritical (puAmalgam h.le) α δ' →
       geo _ α δ' 1 = geo _ α α' 1 →
         Usup (puAmalgam h.le) α (geo _ α α' 1) ≤ ⁅XM _ α, XM _ δ'⁆ := by
@@ -284,7 +275,7 @@ theorem usup_le_dloc (hb4 : critDist (puAmalgam h.le) = 4)
     (h464 α _ hc.1 hαβ).trans (zh_le_zm _ hβγ.symm)
   have hUQ : U ≤ Qv _ (geo (puAmalgam h.le) α α' 2) := hUZ.trans (zm_le_qv_self _ hγ hb0)
   have hn := stab_geo_two_le_normalizer_usup h hφ hC hq hb4 hc
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) (geo (puAmalgam h.le) α α' 2)
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) (geo (puAmalgam h.le) α α' 2)
   have hYn : stab _ (geo (puAmalgam h.le) α α' 2) ≤
       Subgroup.normalizer ((U ⊓ Uloc h.le L (geo _ α α' 2) : Subgroup _) : Set _) :=
     (le_inf hn hUn).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -359,11 +350,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
   (hC : CentHyp (puAmalgam h.le))
 include h hC
 
-omit hC in
-private theorem stab_le_normalizer_bloc₀ (δ : Vtx (puAmalgam h.le)) :
-    stab _ δ ≤ Subgroup.normalizer (Bloc h.le L δ : Set _) :=
-  le_normalizer_of_map_conj_le fun g hg => by rw [← bloc_smul h g δ, (mem_stab _).mp hg]
-
 theorem exists_offender_bloc (h43 : S43) (hmin : PUMin M T L) (hfull : IsSL3Full M T L)
     (hb4 : critDist (puAmalgam h.le) = 4)
     (h463 : ∀ x : Vtx (puAmalgam h.le), IsMVtx _ x → ⁅Vv (puAmalgam h.le) x, Vv _ x⁆ ≤ ZM _ x)
@@ -408,8 +394,8 @@ theorem exists_offender_bloc (h43 : S43) (hmin : PUMin M T L) (hfull : IsSL3Full
     hZαγ (h463 α hc.1 (sq_mem_commutator_vv h hb0 ha))
   have hcomα : ∀ a ∈ Vv (puAmalgam h.le) α, ∀ b ∈ Vv (puAmalgam h.le) α, ⁅a, b⁆ ∈ Qv _ γ :=
     fun a ha b hb' => hZαγ (h463 α hc.1 (Subgroup.commutator_mem_commutator ha hb'))
-  have hfinα := finite_stab h hc.1
-  have hfinγ := finite_stab h hγ
+  have hfinα := S310.finite_stab_of_isMVtx h hc.1
+  have hfinγ := S310.finite_stab_of_isMVtx h hγ
   have hβs : Qv (puAmalgam h.le) β ≤ stab _ α := qv_le_stab_of_adj _ hαβ.symm
   have hβs' : Qv (puAmalgam h.le) β ≤ stab _ γ := qv_le_stab_of_adj _ hβγ
   have hVγβ : Vv (puAmalgam h.le) γ ≤ Qv _ β :=
@@ -494,7 +480,7 @@ theorem card_usup_eq_sq (h43 : S43) (hmin : PUMin M T L) (hb4 : critDist (puAmal
   · exfalso
     have hq : ∀ δ ρ : Vtx (puAmalgam h.le), IsMVtx _ δ → (puAmalgam h.le).treeGraph.Adj δ ρ →
         Nat.card ↥(Usup (puAmalgam h.le) δ ρ) = Fintype.card F := fun δ ρ hδ hδρ =>
-      (card_usup_eq_card_usup h hα hαβ hδ hδρ).trans hq1
+      (S4A.card_usup_eq_of_edge h hα hαβ hδ hδρ).trans hq1
     have hb : 2 < critDist (puAmalgam h.le) := by omega
     obtain ⟨α', hc⟩ := exists_isCritical_of_isMVtx _ h.hyp20 hα
     have hcomm : ∀ x y : Vtx (puAmalgam h.le), IsMVtx _ x → IsMVtx _ y →
@@ -523,10 +509,10 @@ theorem card_uloc_inf_centralizer_qv
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hα
   have hTs : Qv (puAmalgam h.le) β ≤ stab _ α := qv_le_stab_of_adj _ hαβ.symm
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   have hU := card_eq_of_natural hψ
   rw [Nat.card_eq_fintype_card (α := F)] at hU
-  have hfinS := finite_stab h hα
+  have hfinS := S310.finite_stab_of_isMVtx h hα
   have hfinU : Finite ↥(Uloc h.le L α) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (puTrans_le_stab h.le _ α))
   set C := Uloc h.le L α ⊓ Subgroup.centralizer (Qv (puAmalgam h.le) β : Set _) with hCdef
@@ -554,25 +540,6 @@ theorem card_uloc_inf_centralizer_qv
   have hf2 := (Nat.pow_le_pow_iff_right (by omega)).mp h1
   have hf3 := (Nat.pow_lt_pow_iff_right (by omega)).mp h2
   rw [show Module.finrank F (fixN (natImage ψ (Qv (puAmalgam h.le) β))) = 2 by omega]
-
-omit h hφ in
-theorem relIndex_sup_of_le_of_comm {𝔾 : Type*} [Group 𝔾] {A B H K : Subgroup 𝔾}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hH : H ≤ A) (hK : K ≤ A)
-    (hKB : K ≤ B) : B.relIndex (H ⊔ K) = B.relIndex H := by
-  have hn : (B.subgroupOf A).Normal := ⟨fun n hn g => by
-    have e : g * n * g⁻¹ = n := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [hcomm g g.2 n n.2, mul_inv_cancel_right]
-    rw [e]
-    exact hn⟩
-  rw [← Subgroup.relIndex_subgroupOf (sup_le hH hK), ← Subgroup.relIndex_subgroupOf hH,
-    Subgroup.subgroupOf_sup hH hK,
-    ← Subgroup.relIndex_sup_right (H := H.subgroupOf A ⊔ K.subgroupOf A) (K := B.subgroupOf A),
-    ← Subgroup.relIndex_sup_right (H := H.subgroupOf A) (K := B.subgroupOf A)]
-  congr 1
-  rw [sup_assoc, sup_eq_right.mpr (show K.subgroupOf A ≤ B.subgroupOf A from fun x hx =>
-    Subgroup.mem_subgroupOf.mpr (hKB (Subgroup.mem_subgroupOf.mp hx)))]
 
 theorem relIndex_zh_zm
     (h464 : ∀ δ ρ : Vtx (puAmalgam h.le), IsMVtx _ δ → (puAmalgam h.le).treeGraph.Adj δ ρ →

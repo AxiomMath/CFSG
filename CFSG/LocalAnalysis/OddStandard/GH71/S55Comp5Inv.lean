@@ -32,7 +32,7 @@ theorem fixes_of_invariant {p : ℕ} [hp : Fact p.Prime] (hQ : ¬ p ∣ Nat.card
     (hd : Module.finrank K W ≤ 2) : ∀ v ∈ W, T *ᵥ v = v := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  let L : ↥W →ₗ[K] ↥W := (toLin' T).restrict (fun v hv => by rw [toLin'_apply]; exact hW v hv)
+  let L : ↥W →ₗ[K] ↥W := (toLin' T).restrict (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW v hv)
   let φ : Function.End ↥W := restrictEnd T W hW
   have hφp : φ ^ p ^ 1 = 1 := by
     funext v
@@ -74,7 +74,7 @@ theorem fixes_of_invariant {p : ℕ} [hp : Fact p.Prime] (hQ : ¬ p ∣ Nat.card
   have hvF : (⟨v, hv⟩ : ↥W) ∈ F := hFtop ▸ Submodule.mem_top
   have h1 := (LinearMap.mem_eqLocus).mp hvF
   have h2 := congrArg Subtype.val h1
-  simpa [L, toLin'_apply] using h2
+  simpa [L, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
 
 theorem eq_one_of_comm_involution {p : ℕ} [Fact p.Prime] (h2 : (2 : K) ≠ 0)
     (hQ : ¬ p ∣ Nat.card K) (hQ1 : ¬ p ∣ Nat.card K - 1) (hQ2 : ¬ p ∣ Nat.card K + 1)
@@ -84,11 +84,11 @@ theorem eq_one_of_comm_involution {p : ℕ} [Fact p.Prime] (h2 : (2 : K) ≠ 0)
   let Vm : Submodule K (Fin 3 → K) := LinearMap.ker (toLin' I + LinearMap.id)
   have memVp : ∀ v, v ∈ Vp ↔ I *ᵥ v = v := by
     intro v
-    simp only [Vp, LinearMap.mem_ker, LinearMap.sub_apply, toLin'_apply, LinearMap.id_apply,
+    simp only [Vp, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
       sub_eq_zero]
   have memVm : ∀ v, v ∈ Vm ↔ I *ᵥ v = -v := by
     intro v
-    simp only [Vm, LinearMap.mem_ker, LinearMap.add_apply, toLin'_apply, LinearMap.id_apply,
+    simp only [Vm, LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
       add_eq_zero_iff_eq_neg]
   have hII : ∀ v, I *ᵥ (I *ᵥ v) = v := fun v => by rw [mulVec_mulVec, hI, one_mulVec]
   have hTI' : ∀ v, T *ᵥ (I *ᵥ v) = I *ᵥ (T *ᵥ v) := fun v => by
@@ -114,21 +114,21 @@ theorem eq_one_of_comm_involution {p : ℕ} [Fact p.Prime] (h2 : (2 : K) ≠ 0)
     intro hb
     apply hI1
     apply toLin'.injective
-    rw [toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     refine LinearMap.ext fun v => ?_
     have hw : v - I *ᵥ v ∈ Vm := by rw [memVm, mulVec_sub, hII, neg_sub]
     rw [hb, Submodule.mem_bot, sub_eq_zero] at hw
-    rw [toLin'_apply, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, LinearMap.id_apply]
     exact hw.symm
   have hVp : Vp ≠ ⊥ := by
     intro hb
     apply hI2
     apply toLin'.injective
-    rw [map_neg, toLin'_one]
+    rw [map_neg, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     refine LinearMap.ext fun v => ?_
     have hw : I *ᵥ v + v ∈ Vp := by rw [memVp, mulVec_add, hII, add_comm]
     rw [hb, Submodule.mem_bot, add_eq_zero_iff_eq_neg] at hw
-    rw [toLin'_apply, LinearMap.neg_apply, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, LinearMap.neg_apply, LinearMap.id_apply]
     exact hw
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq Vp Vm
   rw [hinf, finrank_bot] at hsum
@@ -139,9 +139,9 @@ theorem eq_one_of_comm_involution {p : ℕ} [Fact p.Prime] (h2 : (2 : K) ≠ 0)
   have hfp := fixes_of_invariant hQ hQ1 hQ2 T hT Vp hVpT (by omega)
   have hfm := fixes_of_invariant hQ hQ1 hQ2 T hT Vm hVmT (by omega)
   apply toLin'.injective
-  rw [toLin'_one]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
   refine LinearMap.ext fun v => ?_
-  rw [toLin'_apply, LinearMap.id_apply]
+  rw [Matrix.mulVecLin_apply, LinearMap.id_apply]
   have ep : T *ᵥ (v + I *ᵥ v) = v + I *ᵥ v :=
     hfp _ ((memVp _).mpr (by rw [mulVec_add, hII, add_comm]))
   have em : T *ᵥ (v - I *ᵥ v) = v - I *ᵥ v :=

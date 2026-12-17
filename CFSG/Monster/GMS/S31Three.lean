@@ -4,6 +4,9 @@ public import CFSG.Monster.GMS.S31Two
 public import CFSG.Monster.GMS.Facts.LeechInvolutions
 import CFSG.Monster.GMS.F1Basic
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +58,7 @@ variable {a z₀ b z u : G} (h : TwoClasses a z₀ b z u)
 include h
 
 theorem orderOf_of_isConj {w : G} (hw : IsConj z₀ w) : orderOf w = 2 :=
-  (orderOf_eq_of_isConj hw).symm.trans h.orderOf_z₀
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw).symm.trans h.orderOf_z₀
 
 theorem card_centralizer [Finite G] {w : G} (hw : IsConj z₀ w) :
     Nat.card (Subgroup.centralizer ({w} : Set G)) = 2 ^ 46 * 1982582476875 :=
@@ -72,7 +75,7 @@ theorem isConj_or_isConj_of_mem_centralizer {a' t : G} (ha' : IsConj a a')
       _ = c⁻¹ * ((c * a * c⁻¹) * t) * c := by rw [ht]
       _ = a * (c⁻¹ * t * c) := by group
   have ht2' : orderOf (c⁻¹ * t * c) = 2 := by
-    rw [← ht2, ← orderOf_conj_eq c⁻¹ t, inv_inv]
+    rw [← ht2, ← orderOf_conj_aux c⁻¹ t, inv_inv]
   by_cases hta : c⁻¹ * t * c = a
   · left
     have : t = c * a * c⁻¹ := by rw [← hta]; group
@@ -104,7 +107,7 @@ theorem exists_conj {w x : G} (hw : IsConj z₀ w) (hx : IsConj a x) (hxw : x * 
       _ = c⁻¹ * ((c * a * c⁻¹) * w) * c := by rw [hxw']
       _ = a * (c⁻¹ * w * c) := by group
   have hw'2 : orderOf (c⁻¹ * w * c) = 2 := by
-    rw [← h.orderOf_of_isConj hw, ← orderOf_conj_eq c⁻¹ w, inv_inv]
+    rw [← h.orderOf_of_isConj hw, ← orderOf_conj_aux c⁻¹ w, inv_inv]
   have hw'a : c⁻¹ * w * c ≠ a := by
     intro e
     rw [e] at hw'
@@ -177,12 +180,12 @@ theorem exists_conj_mem_two [Finite G] {w : G} (hw : IsConj z₀ w)
   obtain ⟨c, hc⟩ := isConj_iff.mp (h.isConj_z.symm.trans hw)
   refine ⟨c, hc, ?_⟩
   subst hc
-  have ha2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_eq]; exact h.orderOf_a
-  have hz2 : orderOf (c * z * c⁻¹) = 2 := by rw [orderOf_conj_eq]; exact h.tableV.orderOf_z
-  refine hT.mem_two (h.card_centralizer hw) (ne_one_of_orderOf hz2)
-    (conj_mem_leechQ_conj h.mem_leechQ_z) (ne_one_of_orderOf ha2)
+  have ha2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_aux]; exact h.orderOf_a
+  have hz2 : orderOf (c * z * c⁻¹) = 2 := by rw [orderOf_conj_aux]; exact h.tableV.orderOf_z
+  refine hT.mem_two (h.card_centralizer hw) (fendel_ne_one hz2)
+    (conj_mem_leechQ_conj h.mem_leechQ_z) (fendel_ne_one ha2)
     (fun e => h.tableV.ne_z (mul_left_cancel (mul_right_cancel e)).symm)
-    (mul_self_eq_one_of_orderOf ha2) ?_
+    (mul_self_of_orderOf_eq_two ha2) ?_
   rw [card_centralizer_inf_conj, inf_comm]
   exact h.tableV.card_z
 
@@ -205,7 +208,7 @@ theorem isConj_of_mem_four [Finite G] {w : G} (hw : IsConj z₀ w)
   obtain ⟨c, hc, haT⟩ := h.exists_conj_mem_two hw hT
   have hTV := h.tableV.conj c
   rw [hc] at hTV
-  have ha2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_eq]; exact h.orderOf_a
+  have ha2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_aux]; exact h.orderOf_a
   have hacz : IsConj (c * a * c⁻¹) (c * a * c⁻¹ * w) := by
     refine (isConj_iff.mpr ⟨c, rfl⟩ : IsConj a (c * a * c⁻¹)).symm.trans
       (h.isConj_az.trans (isConj_iff.mpr ⟨c, ?_⟩))
@@ -218,10 +221,10 @@ theorem mem_four_of_isConj [Finite G] {w : G} (hw : IsConj z₀ w)
     (hT : LeechOrbits w T₂ T₃ T₄) {x : G} (hx : x ∈ leechQ w) (hxw : x ≠ w)
     (hx2B : IsConj z₀ x) : x ∈ T₄ := by
   have hx2 : orderOf x = 2 := h.orderOf_of_isConj hx2B
-  rcases hT.cover x hx (ne_one_of_orderOf hx2) hxw with h2 | h3 | h4
+  rcases hT.cover x hx (fendel_ne_one hx2) hxw with h2 | h3 | h4
   · exact absurd ((h.isConj_of_mem_two hw hT h2).trans hx2B.symm) h.not_isConj
-  · exact absurd ((hT.three x h3).symm.trans (mul_self_eq_one_of_orderOf hx2))
-      (ne_one_of_orderOf (h.orderOf_of_isConj hw))
+  · exact absurd ((hT.three x h3).symm.trans (mul_self_of_orderOf_eq_two hx2))
+      (fendel_ne_one (h.orderOf_of_isConj hw))
   · exact h4
 
 theorem orderOf_mul_eq_two_pow [Finite G] {w r x : G} (hrA : IsConj a r)
@@ -229,13 +232,13 @@ theorem orderOf_mul_eq_two_pow [Finite G] {w r x : G} (hrA : IsConj a r)
     (hxC : x ∈ Subgroup.centralizer ({w} : Set G)) (hr2 : orderOf r = 2) (hx2 : orderOf x = 2)
     (hno : ∀ y ∈ Subgroup.centralizer ({w} : Set G), y * x = x * y → ¬ IsConj a y) :
     ∃ k : ℕ, orderOf (r * x) = 2 ^ k := by
-  have hrr : r * r = 1 := mul_self_eq_one_of_orderOf hr2
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hx2
+  have hrr : r * r = 1 := mul_self_of_orderOf_eq_two hr2
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
   have hxA : ¬ IsConj a x := fun hax => hno x hxC rfl hax
   have heven : Even (orderOf (r * x)) := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
-    exact hxA (hrA.trans (isConj_of_involutions_of_odd_orderOf_mul hrr hxx hodd))
+    exact hxA (hrA.trans (CFSG.isConj_of_odd_orderOf_mul hrr hxx hodd))
   obtain ⟨k, hk⟩ := heven
   have hk' : orderOf (r * x) = 2 * k := by omega
   have hk0 : 0 < k := by
@@ -245,7 +248,7 @@ theorem orderOf_mul_eq_two_pow [Finite G] {w r x : G} (hrA : IsConj a r)
   have hz₁C : (r * x) ^ k ∈ Subgroup.centralizer ({w} : Set G) :=
     Subgroup.pow_mem _ (Subgroup.mul_mem _ hrC hxC) k
   generalize (r * x) ^ k = z₁ at hz₁C hz1 hz1ne hzr hzx hconj
-  have hz₁2 : orderOf z₁ = 2 := orderOf_eq_two_of_mul_self hz1 hz1ne
+  have hz₁2 : orderOf z₁ = 2 := orderOf_eq_two' hz1 hz1ne
   have hz₁B : IsConj z₀ z₁ := by
     rcases h.isConj_or_isConj_of_mem_centralizer hrA
       (Subgroup.mem_centralizer_singleton_iff.mpr hzr) hz₁2 with hA | hB
@@ -378,10 +381,10 @@ theorem orderOf_eq_two_mem_leechQ
   · exact Or.inl hxw
   right
   obtain ⟨T₂, T₃, T₄, hT⟩ := (h.leech w hw).exists_orbits
-  rcases hT.cover x hx (ne_one_of_orderOf hx2) hxw with h2 | h3 | h4
+  rcases hT.cover x hx (fendel_ne_one hx2) hxw with h2 | h3 | h4
   · exact Or.inl (h.isConj_of_mem_two hw hT h2)
-  · exact absurd ((hT.three x h3).symm.trans (mul_self_eq_one_of_orderOf hx2))
-      (ne_one_of_orderOf (h.orderOf_of_isConj hw))
+  · exact absurd ((hT.three x h3).symm.trans (mul_self_of_orderOf_eq_two hx2))
+      (fendel_ne_one (h.orderOf_of_isConj hw))
   · exact Or.inr (h.isConj_of_mem_four hw hT h4)
 
 theorem s31_four
@@ -392,7 +395,7 @@ theorem s31_four
   obtain ⟨b, z, u, h⟩ := exists_twoClasses hSLS hTV hL hG
   by_contra hno
   push Not at hno
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hx2
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
   have hxA : ¬ IsConj a x := fun hax => hno x hx rfl hax
   obtain ⟨T₂, T₃, T₄, hT⟩ := (h.leech w hw).exists_orbits
   by_cases hxQ : x ∈ leechQ w
@@ -404,9 +407,9 @@ theorem s31_four
     · refine hno a' ha'C ?_ ha'A
       rw [hxw]
       exact Subgroup.mem_centralizer_singleton_iff.mp ha'C
-    · rcases hT.cover x hxQ (ne_one_of_orderOf hx2) hxw with h2 | h3 | h4
+    · rcases hT.cover x hxQ (fendel_ne_one hx2) hxw with h2 | h3 | h4
       · exact hxA (h.isConj_of_mem_two hw hT h2)
-      · exact absurd ((hT.three x h3).symm.trans hxx) (ne_one_of_orderOf (h.orderOf_of_isConj hw))
+      · exact absurd ((hT.three x h3).symm.trans hxx) (fendel_ne_one (h.orderOf_of_isConj hw))
       · obtain ⟨q', hq'4, haq'4⟩ := hT.pair_c a' haT
         obtain ⟨g, hg, hgx⟩ := hT.trans_four q' hq'4 x h4
         have hyT : g * a' * g⁻¹ ∈ T₂ := hT.conj_two g hg a' haT
@@ -427,7 +430,7 @@ theorem s31_four
       calc c * a * c⁻¹ * (c * u * c⁻¹) = c * (a * u) * c⁻¹ := by group
         _ = c * (u * a) * c⁻¹ := by rw [hauC]
         _ = c * u * c⁻¹ * (c * a * c⁻¹) := by group
-    have hr₀2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_eq]; exact h.orderOf_a
+    have hr₀2 : orderOf (c * a * c⁻¹) = 2 := by rw [orderOf_conj_aux]; exact h.orderOf_a
     have hr₀Q : c * a * c⁻¹ ∉ leechQ w := by
       intro hQ
       rw [← hc, mem_leechQ_conj_iff] at hQ
@@ -443,7 +446,7 @@ theorem s31_four
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hr₀C) (Subgroup.inv_mem _ hg)
     have hrA : IsConj a (g * (c * a * c⁻¹) * g⁻¹) :=
       (isConj_iff.mpr ⟨c, rfl⟩).trans (isConj_iff.mpr ⟨g, rfl⟩)
-    obtain ⟨k, hk⟩ := h.orderOf_mul_eq_two_pow hrA hrC hx (by rw [orderOf_conj_eq]; exact hr₀2)
+    obtain ⟨k, hk⟩ := h.orderOf_mul_eq_two_pow hrA hrC hx (by rw [orderOf_conj_aux]; exact hr₀2)
       hx2 hno
     exact hord k hk
 
@@ -456,12 +459,12 @@ theorem s31_five
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
   obtain ⟨g, hg⟩ := hG.2.exists_conj_mem_centralizer hpg
   obtain ⟨y, -, hyx, hya⟩ := s31_four hSLS hTV hL hG hLI (IsConj.refl z₀) hg
-    (by rw [orderOf_conj_eq]; exact hx)
+    (by rw [orderOf_conj_aux]; exact hx)
   have hxy : g * x * g⁻¹ ∈ Subgroup.centralizer ({y} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hyx.symm
   have hxx : IsConj x (g * x * g⁻¹) := isConj_iff.mpr ⟨g, rfl⟩
   rcases isConj_or_isConj_of_mem_centralizer hSLS hTV hL hG hya hxy
-      (by rw [orderOf_conj_eq]; exact hx) with hA | hB
+      (by rw [orderOf_conj_aux]; exact hx) with hA | hB
   · exact Or.inl (hA.trans hxx.symm)
   · exact Or.inr (hB.trans hxx.symm)
 

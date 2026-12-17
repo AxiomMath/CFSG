@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Core2Aux
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45CommSub
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45XGen
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +28,7 @@ lemma exists_invariant_sylow_conjNormal {Γ : Type} [Group Γ] [Finite Γ]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime q) := ⟨hq⟩
   obtain ⟨Q, hQinv⟩ :=
-    CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+    exists_invariant
       (actor := ↥Dbar) (group := ↥Kbar) 3 q
       (IsPGroup.of_card (n := 1) (by rw [hD]; norm_num))
       ((Nat.prime_three.coprime_iff_not_dvd).mp hcop)

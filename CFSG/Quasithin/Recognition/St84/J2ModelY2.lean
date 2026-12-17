@@ -3,9 +3,11 @@ module
 public import CFSG.Quasithin.Recognition.St84.J2YPair
 public import CFSG.Quasithin.Recognition.St84.SemidirectRec
 public import CFSG.Quasithin.Recognition.St84.HeisF4Rigid
-public import Certificates.Certificate733001
 public import CFSG.Certificates.Kernel.SporSch.TblSound
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
+import Certificates.Kernel.Sporadic.OddCore.J2VtxF
+public import CFSG.Quasithin.Recognition.St84.J2VtxInputs
 
 public section
 
@@ -86,44 +88,38 @@ noncomputable def κHom : Q1M →* Equiv.Perm (Fin 315) where
     simp [κ, Em, Fm, commutatorElement_def, code_zero]
   map_mul' := by
     intro x y
-    have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-    have hb1 : b1OK = true := Certificates.certificate733001.2.2.2.2.1
-    exact (tblEq_iff_eq (rep_κT hb0 (x * y))
+    have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+    have hb1 : b1OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.1
+    exact (KS.Tbl.tblEq_iff_eq (rep_κT hb0 (x * y))
       (Rep.compT (rep_κT hb0 x) (rep_κT hb0 y))).mp (κT_mul hb1 x y)
 
 theorem κHom_injective : Function.Injective κHom := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb1 : b1OK = true := Certificates.certificate733001.2.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb1 : b1OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.1
   have key : ∀ z : Q1M, κHom z = 1 → z = 1 := by
     intro z hz
     by_contra hne
     have h2 : tblEq 315 (κT z) (idT 315) = true :=
-      (tblEq_iff_eq (rep_κT hb0 z) (Rep.idT (n := 315) (by norm_num))).mpr hz
+      (KS.Tbl.tblEq_iff_eq (rep_κT hb0 z) (Rep.idT (n := 315) (by norm_num))).mpr hz
     rw [κT_ne_one hb1 hne] at h2
     exact Bool.false_ne_true h2
   intro x y hxy
   have h1 : x * y⁻¹ = 1 := key _ (by rw [map_mul, map_inv, hxy, mul_inv_cancel])
   rwa [mul_inv_eq_one] at h1
 
-theorem code_one : ((1 : F4).code : ℕ) = 1 := rfl
-
-theorem code_zero : ((0 : F4).code : ℕ) = 0 := rfl
-
-theorem code_ω : (F4.ω.code : ℕ) = 2 := rfl
-
 theorem Em_zero : Em 0 = 1 := by
   unfold Em
-  rw [code_zero]
+  rw [CFSG.Fischer.code_zero]
   norm_num
 
 theorem Fm_zero : Fm 0 = 1 := by
   unfold Fm
-  rw [code_zero]
+  rw [CFSG.Fischer.code_zero]
   norm_num
 
 theorem Em_one : Em 1 = E1 := by
   unfold Em
-  rw [code_one]
+  rw [KD.G24B.code_one]
   norm_num
 
 theorem Em_ω : Em F4.ω = E2 := by
@@ -133,7 +129,7 @@ theorem Em_ω : Em F4.ω = E2 := by
 
 theorem Fm_one : Fm 1 = F1 := by
   unfold Fm
-  rw [code_one]
+  rw [KD.G24B.code_one]
   norm_num
 
 theorem Fm_ω : Fm F4.ω = F2 := by
@@ -182,7 +178,7 @@ theorem conj_of_conjGenOK {cT : Table}
     (hc : Rep 315 cT c) (hci : Rep 315 (invT 315 cT) c⁻¹)
     (hall : conjGenOK cT α = true) (q : Q1M) :
     c * κHom q * c⁻¹ = κHom (α q) := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   let φ : Q1M →* Equiv.Perm (Fin 315) := (MulAut.conj c).toMonoidHom.comp κHom
   let ψ : Q1M →* Equiv.Perm (Fin 315) := κHom.comp α.toMonoidHom
   have hφ : ∀ x, φ x = c * κHom x * c⁻¹ := fun x => MulAut.conj_apply c (κHom x)
@@ -190,57 +186,57 @@ theorem conj_of_conjGenOK {cT : Table}
   have hφψ : φ = ψ := by
     refine Heis.hom_ext ?_ ?_ ?_ ?_
     · simp only [hφ, hψ]
-      exact (tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 e1)) (rep_κT hb0 (α e1))).mp
+      exact (KS.Tbl.tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 e1)) (rep_κT hb0 (α e1))).mp
         (conjGenOK_spec hall (by simp [gensQ1M]))
     · simp only [hφ, hψ]
-      exact (tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 e2)) (rep_κT hb0 (α e2))).mp
+      exact (KS.Tbl.tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 e2)) (rep_κT hb0 (α e2))).mp
         (conjGenOK_spec hall (by simp [gensQ1M]))
     · simp only [hφ, hψ]
-      exact (tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 f1)) (rep_κT hb0 (α f1))).mp
+      exact (KS.Tbl.tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 f1)) (rep_κT hb0 (α f1))).mp
         (conjGenOK_spec hall (by simp [gensQ1M]))
     · simp only [hφ, hψ]
-      exact (tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 f2)) (rep_κT hb0 (α f2))).mp
+      exact (KS.Tbl.tblEq_iff_eq (rep_conjT hc hci (rep_κT hb0 f2)) (rep_κT hb0 (α f2))).mp
         (conjGenOK_spec hall (by simp [gensQ1M]))
   have hq := congrArg (fun f : Q1M →* Equiv.Perm (Fin 315) => f q) hφψ
   simpa only [hφ, hψ] using hq
 
 theorem bm_conj (q : Q1M) :
     bm * κHom q * bm⁻¹ = κHom (βM q) := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb2 : b2OK = true := Certificates.certificate733001.2.2.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb2 : b2OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.1
   exact conj_of_conjGenOK (rep_bmT hb0)
     (CFSG.KS.Tbl.invT_rep (by norm_num) (rep_bmT hb0)) (b2OK_bm hb2) q
 
 theorem rm_conj (q : Q1M) :
     rm * κHom q * rm⁻¹ = κHom (ρM q) := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb2 : b2OK = true := Certificates.certificate733001.2.2.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb2 : b2OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.1
   exact conj_of_conjGenOK (rep_rmT hb0)
     (CFSG.KS.Tbl.invT_rep (by norm_num) (rep_rmT hb0)) (b2OK_rm hb2) q
 
 theorem tm_conj (q : Q1M) :
     tm * κHom q * tm⁻¹ = κHom (τM q) := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb2 : b2OK = true := Certificates.certificate733001.2.2.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb2 : b2OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.1
   exact conj_of_conjGenOK (rep_tmT hb0)
     (CFSG.KS.Tbl.invT_rep (by norm_num) (rep_tmT hb0)) (b2OK_tm hb2) q
 
 theorem bm_pow_three : bm ^ 3 = 1 := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb3 : b3OK = true := Certificates.certificate733001.2.2.2.2.2.2.1
-  exact (tblEq_iff_eq (Rep.powT (n := 315) (by norm_num) (rep_bmT hb0) 3)
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb3 : b3OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.1
+  exact (KS.Tbl.tblEq_iff_eq (Rep.powT (n := 315) (by norm_num) (rep_bmT hb0) 3)
     (Rep.idT (n := 315) (by norm_num))).mp (bm_cube hb3)
 
 theorem tm_pow_two : tm ^ 2 = 1 := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb3 : b3OK = true := Certificates.certificate733001.2.2.2.2.2.2.1
-  exact (tblEq_iff_eq (Rep.powT (n := 315) (by norm_num) (rep_tmT hb0) 2)
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb3 : b3OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.1
+  exact (KS.Tbl.tblEq_iff_eq (Rep.powT (n := 315) (by norm_num) (rep_tmT hb0) 2)
     (Rep.idT (n := 315) (by norm_num))).mp (tm_square hb3)
 
 theorem tm_mul_bm : tm * bm = bm * tm := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
-  have hb3 : b3OK = true := Certificates.certificate733001.2.2.2.2.2.2.1
-  exact (tblEq_iff_eq (Rep.compT (rep_tmT hb0) (rep_bmT hb0))
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
+  have hb3 : b3OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.1
+  exact (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_tmT hb0) (rep_bmT hb0))
     (Rep.compT (rep_bmT hb0) (rep_tmT hb0))).mp (tm_bm_commute hb3)
 
 noncomputable def Q1m : Subgroup (Equiv.Perm (Fin 315)) :=
@@ -261,7 +257,7 @@ noncomputable def X2m : Subgroup (Equiv.Perm (Fin 315)) :=
 theorem permOK_T0m_list :
     ∀ g ∈ [e1T, e2T, f1T, f2T, tmT], permOK 315 g = true := by
   intro g hg
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl
   · exact e1T_permOK hb0
@@ -273,7 +269,7 @@ theorem permOK_T0m_list :
 theorem permOK_Am_list :
     ∀ g ∈ [rmT, bmT, tmT], permOK 315 g = true := by
   intro g hg
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl
   · exact rmT_permOK hb0
@@ -283,7 +279,7 @@ theorem permOK_Am_list :
 theorem permOK_X2m_list :
     ∀ g ∈ [e1T, e2T, f1T, f2T, rmT, bmT, tmT], permOK 315 g = true := by
   intro g hg
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact e1T_permOK hb0
@@ -347,7 +343,7 @@ theorem Q1m_le_T0m : Q1m ≤ T0m := by
 
 theorem permOK_j2C2Gens :
     ∀ g ∈ j2C2Gens, permOK 315 g = true := by
-  have h := j2_QOK
+  have h := CertificateChecks.KernelSpor.J2Loc.qok
   simp only [j2QOK, Bool.and_eq_true, beq_iff_eq] at h
   exact List.all_eq_true.mp h.1.1.1.2
 
@@ -359,37 +355,37 @@ theorem T0m_le_C2 :
   simp only [List.mem_toArray, List.mem_cons, List.not_mem_nil, or_false] at hT
   rcases hT with rfl | rfl | rfl | rfl | rfl
   · exact tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-      (e1T_permOK Certificates.certificate733001.2.2.2.1)
+      (e1T_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
   · exact tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-      (e2T_permOK Certificates.certificate733001.2.2.2.1)
+      (e2T_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
   · exact tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-      (f1T_permOK Certificates.certificate733001.2.2.2.1)
+      (f1T_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
   · exact tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-      (f2T_permOK Certificates.certificate733001.2.2.2.1)
+      (f2T_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
   · exact tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-      (tmT_permOK Certificates.certificate733001.2.2.2.1)
+      (tmT_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
 
 theorem bm_mem_C2 :
     bm ∈ genOf 315 j2C2Gens :=
   tp_wordTbl_mem (by norm_num) permOK_j2C2Gens (by decide)
-    (bmT_permOK Certificates.certificate733001.2.2.2.1)
+    (bmT_permOK CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1)
 
 theorem card_T0m : Nat.card T0m = 128 := by
   obtain ⟨h, -⟩ := enumOK_spec (n := 315) (cap := 200) (m := 128)
     (gs := [e1T, e2T, f1T, f2T, tmT]) (by norm_num) permOK_T0m_list
-    (enumOK_T0m Certificates.certificate733001.2.2.2.2.2.2.2.1)
+    (enumOK_T0m CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.2.1)
   exact h
 
 theorem card_Am : Nat.card Am = 18 := by
   obtain ⟨h, -⟩ := enumOK_spec (n := 315) (cap := 100) (m := 18)
     (gs := [rmT, bmT, tmT]) (by norm_num) permOK_Am_list
-    (enumOK_Am Certificates.certificate733001.2.2.2.2.2.2.2.1)
+    (enumOK_Am CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.2.1)
   exact h
 
 theorem card_X2m : Nat.card X2m = 1152 := by
   obtain ⟨h, -⟩ := enumOK_spec (n := 315) (cap := 3000) (m := 1152)
     (gs := [e1T, e2T, f1T, f2T, rmT, bmT, tmT]) (by norm_num) permOK_X2m_list
-    (enumOK_X2m Certificates.certificate733001.2.2.2.2.2.2.2.1)
+    (enumOK_X2m CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.2.1)
   exact h
 
 theorem tm_not_mem_Q1m : tm ∉ Q1m := by
@@ -411,7 +407,7 @@ theorem tm_not_mem_Q1m : tm ∉ Q1m := by
 
 theorem bm_mem_normalizer_T0m :
     bm ∈ Subgroup.normalizer (T0m : Set (Equiv.Perm (Fin 315))) := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   have hβ1 : bm * E1 * bm⁻¹ ∈ T0m := by
     have h := bm_conj e1
     rw [κHom_e1] at h
@@ -570,11 +566,11 @@ theorem C2_le_j2P :
 
 theorem X2m_le_j2P :
     X2m ≤ j2P := by
-  have hb0 : b0OK = true := Certificates.certificate733001.2.2.2.1
+  have hb0 : b0OK = true := CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.1
   have hC2 := C2_le_j2P
   have hrm : rm ∈ j2P :=
     (j2_groupData.sift (rmT ()) rm (rep_rmT hb0)).mp
-      (sift_rmT Certificates.certificate733001.2.2.2.2.2.2.2.2)
+      (sift_rmT CertificateChecks.KernelSpor.J2Vtx.j2vtx_all.2.2.2.2.2.2.2.2)
   unfold X2m
   rw [genOf, Subgroup.closure_le]
   rintro _ ⟨T, hT, rfl⟩
@@ -728,11 +724,6 @@ theorem card_subgroupOf_X2m :
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe X2m_le_j2P).toEquiv]
   exact card_X2m
 
-theorem card_Y2_J :
-    Nat.card (j2CtxA.Y 2) = 1152 := by
-  have h := j2A_card (j := 2) (by norm_num)
-  simpa using h
-
 theorem nonempty_X2m_equiv_Y2 :
     Nonempty (↥X2m ≃* ↥(j2CtxA.Y 2)) := by
   have hT0le : T0m.subgroupOf j2P ≤ X2m.subgroupOf j2P :=
@@ -746,7 +737,7 @@ theorem nonempty_X2m_equiv_Y2 :
     (T0m.subgroupOf j2P) sylow_T0m_subgroupOf j2CtxA.S j2A_sylow Z hT0le (j2CtxA.Y 2)
     (fun W hSW hc => by
       refine J2Y.eq_of_card (j := 2) (Or.inl rfl) hSW ?_
-      rw [hc, hZcard, card_Y2_J])
+      rw [hc, hZcard, CFSG.Quasithin.F112R.J2L.card_Y2])
   exact ⟨(Subgroup.subgroupOfEquivOfLe X2m_le_j2P).symm.trans e⟩
 
 theorem nonempty_Y2_equiv :

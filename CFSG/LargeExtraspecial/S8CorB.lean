@@ -59,10 +59,10 @@ theorem mem_sup_zpowers_iff {O : Subgroup Y} {t : Y} (htt : t * t = 1)
       exact Or.inr (by rw [htt]; exact O.one_mem))
     exact hle hy
   · rintro (hy | hy)
-    · exact mem_sup_left hy
+    · exact Subgroup.mem_sup_left hy
     · have e : y = (y * t) * t := by rw [mul_assoc, htt, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hy) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem inv_or_centralizes {O : Subgroup Y} [Finite O] (hO3 : Nat.card O ∣ 3) {l : Y}
     (hll : l * l = 1) (hlO : ∀ o ∈ O, l * o * l⁻¹ ∈ O) :
@@ -224,7 +224,7 @@ theorem le_zpowers_of_conj_mem {X : Subgroup Y} {t : Y} (htX : t ∈ X) (htt : t
   have hU₀n : ∀ x ∈ X, ∀ u ∈ U₀, x * u * x⁻¹ ∈ U₀ := by
     intro x hx u hu
     have hle : U₀ ≤ U₀.comap (MulAut.conj x).toMonoidHom := by
-      refine sup_le (fun o ho => mem_sup_left (hOn x hx o ho)) ?_
+      refine sup_le (fun o ho => Subgroup.mem_sup_left (hOn x hx o ho)) ?_
       rw [zpowers_le]
       exact hconj x hx
     exact hle hu
@@ -274,20 +274,20 @@ theorem le_zpowers_of_conj_mem {X : Subgroup Y} {t : Y} (htX : t ∈ X) (htt : t
     have hxt : x * t * x⁻¹ ∈ D₀ ⊔ zpowers t := by
       rcases hsplit l' hl' with h | h
       · exact absurd hl't (hO1 _ (mem_centralizer_iff.mpr fun o ho =>
-          hD₀C _ (hgen l' h) o (mem_sup_left ho)))
+          hD₀C _ (hgen l' h) o (Subgroup.mem_sup_left ho)))
       · have e : x * t * x⁻¹ = (x * (t * l') * x⁻¹) * (x * l' * x⁻¹) := by
           calc x * t * x⁻¹ = x * t * (l' * l') * x⁻¹ := by rw [hL2 l' hl', mul_one]
             _ = (x * (t * l') * x⁻¹) * (x * l' * x⁻¹) := by group
         rw [hl't] at e
         rw [e]
-        exact mul_mem (mem_sup_left (hgen _ h)) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (hgen _ h)) (Subgroup.mem_sup_right (mem_zpowers t))
     rcases hsplit l hl with h | h
-    · exact mem_sup_left (hgen l h)
+    · exact Subgroup.mem_sup_left (hgen l h)
     · have e : x * l * x⁻¹ = (x * t * x⁻¹) * (x * (t * l) * x⁻¹) := by
         calc x * l * x⁻¹ = x * (t * t) * l * x⁻¹ := by rw [htt, mul_one]
           _ = (x * t * x⁻¹) * (x * (t * l) * x⁻¹) := by group
       rw [e]
-      exact mul_mem hxt (mem_sup_left (hgen _ h))
+      exact mul_mem hxt (Subgroup.mem_sup_left (hgen _ h))
   have hD₀R : D₀ ≤ R := by
     rw [hD₀, closure_le]
     rintro _ ⟨x, hx, l, hl, rfl⟩
@@ -312,7 +312,7 @@ theorem le_zpowers_of_conj_mem {X : Subgroup Y} {t : Y} (htX : t ∈ X) (htt : t
       ⟨t, htL, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; exact hyt⟩
     refine hRcont (o * x) hyX htZ ⟨l, hl.1, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have hc := hD₀C _ (subset_closure ⟨x, hx, l, hl, rfl⟩) o (mem_sup_left hoO)
+    have hc := hD₀C _ (subset_closure ⟨x, hx, l, hl, rfl⟩) o (Subgroup.mem_sup_left hoO)
     calc o * x * l * (o * x)⁻¹ = o * (x * l * x⁻¹) * o⁻¹ := by group
       _ = x * l * x⁻¹ * o * o⁻¹ := by rw [← hc]
       _ = x * l * x⁻¹ := by group

@@ -15,15 +15,6 @@ open CFSG.ClassicalInvolution.Models.TwistedPairs (TwistedB2BlockPair)
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem T7Y.thm7A_of_chain23
-    (hconn : C21_14_Y_conn_W p f)
-    (hres : TwinSqOrth p) (h4 : Hyp22FourTwins p f) (hF : Hyp22Fuse p f)
-    (hgen22 : C22_8Gen p f) (hZ : Hyp22ZStarCu p f) (hchain22 : C22_chainSettingX p f)
-    (hchain23 : C23_chainX p f)
-    (hcore : C24_9_core p f) (hbig : C24_8_big p f) (hpair : C24_pair p f)
-    (h11 : C25_11 p f) (h16 : C25_16 p f) (h20 : C25_20_ex p f) : Thm7A p f :=
-  thm7A_of_inputs₁₃ hconn hres h4 hF hgen22 hZ hchain22 hchain23 hcore hbig hpair h11 h16 h20
-
 theorem T7Y.c23_3_of_chainX (hp2 : p ≠ 2) (hchain : C23_chainX p f) : C23_3 p f :=
   c23_3_of_inputsK (thmEWithSylow_of_nonToral f G2D4Models.g2NonToralGenerate_all)
     (c23_2_trans_proved p f) (c23_setupSetting_proved p f) c23_4X_proved c23_5X_type_proved

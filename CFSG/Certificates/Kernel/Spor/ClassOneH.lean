@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.HBfsClosed
 public import CFSG.Certificates.Kernel.SporSch.ClassOneSound
 public import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB2Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -118,7 +119,7 @@ theorem conjClosureH_one (_hn : n < 2 ^ 32)
   have hφ0 : φ 0 = g₀ := by
     have := hφ 0 rpos
     rw [rroot] at this
-    exact CFSG.KS.ClassOne.rep_unique this hx
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique this hx
   have hDcl : ∀ l < gens.size, ∀ y ∈ D, γ l * y * (γ l)⁻¹ ∈ D := by
     rintro l hl _ ⟨i, hi, rfl⟩
     obtain ⟨q, hq, e⟩ := rclose i hi l hl
@@ -135,12 +136,12 @@ theorem conjClosureH_one (_hn : n < 2 ^ 32)
       Set.ncard_coe_finset, Finset.card_range]
   refine ⟨?_, rinj, hsize, fun i hi => ⟨φ i, hφC i hi, hφ i hi⟩, fun y hy => ?_⟩
   · unfold conjTreeOK
-    simp only [Bool.and_eq_true, decide_eq_true_eq, allIn_eq_true]
-    refine ⟨⟨rpos, by rw [rroot]; exact CFSG.KS.ClassOne.tblEq_refl x⟩, fun k _ hk => ?_⟩
+    simp only [Bool.and_eq_true, decide_eq_true_eq, PK.mth_allIn_iff]
+    refine ⟨⟨rpos, by rw [rroot]; exact SporSch.ClsSpec.tblEq_self x⟩, fun k _ hk => ?_⟩
     obtain ⟨t1, t2, t3⟩ := rtree k (by omega) hk
     refine ⟨⟨t1, t2⟩, ?_⟩
     rw [← t3]
-    exact CFSG.KS.ClassOne.tblEq_refl _
+    exact SporSch.ClsSpec.tblEq_self _
   · obtain ⟨i, hi, rfl⟩ := hCD hy
     exact ⟨i, hi, hφ i hi⟩
 
@@ -183,7 +184,7 @@ theorem classCheckOf_one (hn : n < 2 ^ 32)
   simp only at htree hd hsize hin hall ⊢
   have hCinv : ∀ l < gens.size, ∀ y ∈ C, (γ l)⁻¹ * y * (γ l)⁻¹⁻¹ ∈ C := by
     intro l hl
-    have hcl := CFSG.KS.SporSch.ClsSpec.conj_closed (gs := {γ l}) (S := C)
+    have hcl := conj_closed (gs := {γ l}) (S := C)
       (fun g hg y hy => by rw [Set.mem_singleton_iff.1 hg]; exact hCcl l hl y hy)
     exact hcl _ (Subgroup.inv_mem _ (Subgroup.subset_closure rfl))
   unfold classCheckOf conjClosedH

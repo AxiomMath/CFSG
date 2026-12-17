@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846a
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -45,7 +46,7 @@ theorem two_le_pRank_centralizer_of_pRank_mulAut_le {M L : Subgroup G} (hLM : L 
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hKc
   obtain ⟨A, hAB₀, hAel, hAc⟩ := UC6S846.exists_card_p_sq hp (hBel.mono hB₀B) hB₀card
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L) ((hAB₀.trans (hB₀B.trans hBN)).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hAel.isPGroup hE (fun e he a ha => by

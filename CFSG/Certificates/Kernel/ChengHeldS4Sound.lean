@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.ChengHeldS4K
 public import CFSG.Certificates.Kernel.ChengHeldAutSound
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelSimple
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,14 +18,6 @@ open scoped commutatorElement
 section Group
 
 variable {H : Type} [Group H]
-
-theorem cmE_mul_right (a b c : H) : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem cmE_mul_left (a b c : H) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem conj_mem_closure {Y : Set H} (h : ∀ x : H, ∀ y ∈ Y, x * y * x⁻¹ ∈ closure Y) (x : H) :
     ∀ k ∈ closure Y, x * k * x⁻¹ ∈ closure Y := by
@@ -64,7 +58,7 @@ theorem comm_le_of_normal {X : Set H} {K : Subgroup H} (hconj : ∀ k ∈ K, ∀
   | one => intro b _; simp
   | mul a₁ a₂ _ _ ih₁ ih₂ =>
     intro b hb
-    rw [cmE_mul_left]
+    rw [commutatorElement_mul_left']
     exact mul_mem (hconj _ (ih₂ b hb) a₁) (ih₁ b hb)
   | inv a _ ih =>
     intro b hb
@@ -332,7 +326,7 @@ theorem filter_ord4 (R : Rep M H) (hN : M.N = n) (hm : ∀ _a b, M.m _a b = m _a
 
 theorem all_ord8 (R : Rep M H) (hN : M.N = n) (hm : ∀ _a b, M.m _a b = m _a b) (f : ℕ → Bool) :
     (elemsK n f).all (fun _a => M.ord _a != 8) = (elemsK n f).all fun _a => !o2K m _a 2 :=
-  all_congr' fun _a ha => ord_bne8 R hN hm (List.mem_range.1 (List.mem_filter.1 ha).1)
+  all_congr_mem fun _a ha => ord_bne8 R hN hm (List.mem_range.1 (List.mem_filter.1 ha).1)
 
 theorem bInter_get (A B : Array Bool) (i : ℕ) : (bInter A B)[i]! = (A[i]! && B[i]!) := by
   unfold bInter
@@ -352,9 +346,6 @@ theorem bUnion_get {A B : Array Bool} (h : B.size = A.size) (i : ℕ) :
   · rw [getElem!_neg _ _ (by simpa using hi), getElem!_neg A i hi,
       getElem!_neg B i (by rw [h]; exact hi)]
     rfl
-
-theorem bUnion_size' (A B : Array Bool) : (bUnion A B).size = A.size := by
-  simp [bUnion]
 
 theorem replicate_get (i : ℕ) : (Array.replicate n true)[i]! = decide (i < n) := by
   by_cases hi : i < n
@@ -434,7 +425,7 @@ theorem struct4OK_of {α K : ℕ} {ws : List ℕ} {ps qs : List (ℕ × ℕ)} (R
     ((bInter_size' _ _).trans sW) sZ3 (fun i => by rw [bInter_get, gW, gCW]) gZ3
   have bC := beq_bitmap sC sZ gC gZ
   have eU := elems_eq (B := bUnion (M.closure [g 0, g 1, g 2, g 3, g 4])
-      (M.closure [g 0, g 1, g 2, g 5, g 6])) ((bUnion_size' _ _).trans sR1)
+      (M.closure [g 0, g 1, g 2, g 5, g 6])) ((CFSG.OddStandard.ChengHeld.Model.Rep.bUnion_size _ _).trans sR1)
     (fun i => by rw [bUnion_get (sR2.trans sR1.symm), gR1, gR2])
   by_cases hα : α = 0
   · subst hα

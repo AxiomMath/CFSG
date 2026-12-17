@@ -4,10 +4,15 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofExcSpor
 import CFSG.RankThree.Asc83Table.Extraspecial
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
-import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Sporadic.Mathieu.M24
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+import Certificates.Certificate8019
+import Certificates.Data.CFSGNative.SectionRank.HeLocal
+meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -115,7 +120,7 @@ theorem m24_aut_pow_three
       Sec4.Item434AltPerm.factorization_three_pow_mul 3 (by norm_num)]
   have hout : Nat.card (Outer CFSG.Blueprint.NativeSporadic.M24) ≤ 2 := by
     have hinner : inner CFSG.Blueprint.NativeSporadic.M24 = ⊤ :=
-      CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+      CFSG.Sporadic.Schreier.inner_eq_top_of_card_le Sec21.Item21Early2Proof.center_nativeM24_eq_bot
         CFSG.Sporadic.Schreier.m24_mulAut_card
     change (inner CFSG.Blueprint.NativeSporadic.M24).index ≤ 2
     rw [hinner, Subgroup.index_top]
@@ -125,7 +130,7 @@ theorem m24_aut_pow_three
 
 theorem he_aut_pow_three
     (β : MulAut CFSG.Blueprint.NativeSporadic.He) (hβ : ∃ k : ℕ, β ^ 3 ^ k = 1) : β ^ 3 = 1 := by
-  obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, hcard, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, hcard, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.He := CFSG.Sporadic.He.isSimpleGroup_He
   have : Finite CFSG.Blueprint.NativeSporadic.He :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.He.card_He]; norm_num)
@@ -153,7 +158,7 @@ theorem sporAutPowThree : SporAutPowThree := by
     exact KS11Lie2Proof.aut_pow_three_eq_one_of_equiv
       (KS11Lie2Proof.isPerfect_of_isSimpleGroup hz) f e KS11Lie2Proof.m24_aut_pow_three β hβ
   · obtain ⟨f⟩ := hX
-    obtain ⟨x, y, -, -, -, hz, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, -, -, hz, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.He := CFSG.Sporadic.He.isSimpleGroup_He
     exact KS11Lie2Proof.aut_pow_three_eq_one_of_equiv
       (KS11Lie2Proof.isPerfect_of_isSimpleGroup hz) f e KS11Lie2Proof.he_aut_pow_three β hβ

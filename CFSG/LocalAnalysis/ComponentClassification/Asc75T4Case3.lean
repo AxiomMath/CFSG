@@ -64,9 +64,9 @@ theorem thm4Case3_subgroupOf {M Y : Subgroup G} (hYM : Y ≤ M) (h : Thm4Case3 (
     exact mul_mem (mul_mem (inv_mem g.2) h1) g.2
   have hmap : (rightConjugate (Y.subgroupOf M) g).map M.subtype = rightConjugate Y g := by
     rw [← AschbacherTheorem5.SectionSix.subgroupOf_rightConjugate,
-      map_subtype_subgroupOf_of_le hYg]
+      Subgroup.map_subgroupOf_eq_of_le hYg]
   refine ⟨g, g.2, fun h' => hg ((hN g).mpr h'), T.map M.subtype, map_subtype_le T, ?_, ?_, n, hn,
-    exists_surjective_map M.subtype M.subtype_injective (map_subtype_subgroupOf_of_le hYM) rfl
+    exists_surjective_map M.subtype M.subtype_injective (Subgroup.map_subgroupOf_eq_of_le hYM) rfl
       φ hφ hker⟩
   · rw [← hmap]
     exact (isSylowOf_map_subtype_iff M).mpr hT
@@ -81,7 +81,7 @@ theorem Thm4Case3.rightConjugate {Q : Subgroup G} (h : Thm4Case3 Q) (a : G) :
   have hf : Function.Injective f := (MulAut.conj a⁻¹).injective
   refine ⟨a⁻¹ * g * a, ?_, AschbacherTightEmbedding.rightConjugate T a, ?_, ?_, n, hn,
     exists_surjective_map f hf rfl rfl φ hφ hker⟩
-  · rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+  · rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
     simpa [mul_assoc] using hg
   · have h1 := AschbacherTheorem3.IsSylowOf.map hT f
     rwa [show (AschbacherTightEmbedding.rightConjugate Q g).map f =
@@ -91,7 +91,7 @@ theorem Thm4Case3.rightConjugate {Q : Subgroup G} (h : Thm4Case3 Q) (a : G) :
         a = _
       rw [rightConjugate_mul, rightConjugate_mul]
       group] at h1
-  · rw [← AschbacherTheorem3.rightConjugate_normalizer]
+  · rw [← AS81.rightConjugate_normalizer]
     exact map_mono hTN
 
 theorem not_thm4Case3_rightConjugate {Q : Subgroup G} (h : ¬ Thm4Case3 Q) (a : G) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUFour
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EULift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -229,7 +230,7 @@ theorem mem_centralizer_of_kernel {J : Subgroup H} (hJp : Group.IsPerfect J)
     obtain ⟨z₁, hz₁, he₁⟩ := hcJ ⟨j₁, hj₁⟩
     obtain ⟨z₂, hz₂, he₂⟩ := hcJ ⟨j₂, hj₂⟩
     have hJc : ⁅(⟨j₁, hj₁⟩ : J) * z₁, (⟨j₂, hj₂⟩ : J) * z₂⁆ = ⁅(⟨j₁, hj₁⟩ : J), ⟨j₂, hj₂⟩⁆ :=
-      commutatorElement_mul_central hz₁ hz₂
+      commutatorElement_mul_center hz₁ hz₂
     have hJc' := congrArg (fun x : J => (x : H)) hJc
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv] at hJc'
     have he₁' : j₁ * (z₁ : H) = b⁻¹ * j₁ * b := by rw [he₁, Subgroup.coe_mul]

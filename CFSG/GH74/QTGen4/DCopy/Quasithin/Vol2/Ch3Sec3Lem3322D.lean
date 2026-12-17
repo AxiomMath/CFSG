@@ -38,7 +38,7 @@ theorem mem_M_of_conj_eq_mul_F4 (h5 : Stmt3_3_5) (h7 : Stmt3_3_7) (h14 : Stmt3_3
           Subgroup.map_mono (lTheta_le_thetaOf h hTL hc he heZ)
       _ ≤ thetaOf ((lTheta L (e : G)).map f) := map_thetaOf_le _ f (MulAut.conj g).injective
       _ ≤ thetaOf (Subgroup.centralizer ({c' * (e : G)} : Set G)) := by
-          apply A7.theta_mono
+          apply S153D.thetaOf_mono
           rw [← hgz]
           exact (Subgroup.map_mono hLθz).trans (map_conj_centralizer_le g _)
       _ ≤ lTheta L e := hθ c' hc'Z hc'L
@@ -216,7 +216,7 @@ theorem exists_conj_eq_F4 (h5 : Stmt3_3_5) (h7 : Stmt3_3_7) (h14 : Stmt3_3_14_F4
         show d ^ 2 * b = b * d ^ 2
         calc d ^ 2 * b = d ^ 2 * b * (d ^ 2)⁻¹ * d ^ 2 := by group
           _ = b * d ^ 2 := by rw [hsq]
-      have h3 : d * b = b * d := (commute_of_sq hodd hcomm).eq
+      have h3 : d * b = b * d := (Sec1216Gen.commute_of_sq hodd hcomm).eq
       apply hdb
       rw [h3, mul_inv_cancel_right]
     ·

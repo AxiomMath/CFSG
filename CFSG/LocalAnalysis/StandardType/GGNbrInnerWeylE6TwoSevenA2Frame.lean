@@ -52,6 +52,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4B2QuarticDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
 public import CFSG.RankThree.E6.NativeTwoA2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -130,10 +131,6 @@ theorem e6FrameSubgroupConjHom_injective {G : Type*} [Group G] {H : Subgroup G} 
   have h' : (g : G) * (x : G) * (g : G)⁻¹ = (g : G) * (y : G) * (g : G)⁻¹ := by
     simpa only [e6FrameSubgroupConjHom_coe] using congrArg (fun z : H => (z : G)) h
   exact Subtype.ext (mul_left_cancel (mul_right_cancel h'))
-
-theorem e6FrameSubgroupCommute_of_coe {G : Type*} [Group G] {H : Subgroup G} {a b : H}
-    (h : Commute (a : G) (b : G)) : Commute a b :=
-  (commute_iff_eq a b).2 (Subtype.ext h.eq)
 
 theorem e6FrameConjMove_mem_support56 {K : Type} [Field K] [CharP K 2] {g : ModGL Tag.E6 K}
     (hg : g ∈ subsystemGroup Tag.E6 K e6Supp13) :
@@ -278,7 +275,7 @@ theorem e6FrameRho2_injective (K : Type) [Field K] :
 theorem e6FrameCommute01 (K : Type) [Field K] [CharP K 2]
     (A B : Matrix.SpecialLinearGroup (Fin 3) K) :
     Commute (e6FrameRho0 K A) (e6FrameRho1 K B) :=
-  e6FrameSubgroupCommute_of_coe (CFSG.RankThree.E6.commute_Q₁_Q₂ (e6FrameRho0_mem13 K A)
+  commute_of_val (CFSG.RankThree.E6.commute_Q₁_Q₂ (e6FrameRho0_mem13 K A)
     (e6FrameRho1_mem56 K B))
 
 theorem e6FrameCommute10 (K : Type) [Field K] [CharP K 2]
@@ -289,7 +286,7 @@ theorem e6FrameCommute10 (K : Type) [Field K] [CharP K 2]
 theorem e6FrameCommute02 (K : Type) [Field K] [CharP K 2]
     (A B : Matrix.SpecialLinearGroup (Fin 3) K) :
     Commute (e6FrameRho0 K A) (e6FrameRho2 K B) := by
-  apply e6FrameSubgroupCommute_of_coe
+  apply commute_of_val
   rw [e6FrameRho2_coe K B]
   exact (e6FrameConjWeyl_commutes13 (e6FrameRho0_mem13 K B) (e6FrameRho0_mem13 K A)).symm
 
@@ -301,7 +298,7 @@ theorem e6FrameCommute20 (K : Type) [Field K] [CharP K 2]
 theorem e6FrameCommute12 (K : Type) [Field K] [CharP K 2]
     (A B : Matrix.SpecialLinearGroup (Fin 3) K) :
     Commute (e6FrameRho1 K A) (e6FrameRho2 K B) := by
-  apply e6FrameSubgroupCommute_of_coe
+  apply commute_of_val
   rw [e6FrameRho2_coe K B]
   exact (e6FrameConjWeyl_commutes56 (e6FrameRho0_mem13 K B) (e6FrameRho1_mem56 K A)).symm
 

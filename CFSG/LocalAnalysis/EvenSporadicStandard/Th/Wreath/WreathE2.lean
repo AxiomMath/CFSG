@@ -41,14 +41,6 @@ private theorem w_one_add_self (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)
   change w (x + w x) = 0
   rw [map_add, w_apply_apply hD hww, VSub.add_self_apply]
 
-omit [Finite G] in
-private theorem w_vConj_apply (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)} {n : G}
-    (hn : n ∈ wComm hD w) (x : VSub hD) : w (vConj hD n x) = vConj hD n (w x) := by
-  calc w (vConj hD n x) = (w * vConj hD n) x := by
-        rw [AddMonoid.End.coe_mul]; rfl
-    _ = (vConj hD n * w) x := by rw [← hn.2]
-    _ = vConj hD n (w x) := by rw [AddMonoid.End.coe_mul]; rfl
-
 private def dFun (f σ : G) : G := f⁻¹ * σ * f * σ⁻¹
 
 omit [Finite G] in
@@ -115,7 +107,7 @@ private theorem one_add_w_vConj (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD
   rw [hx, map_add]
   have h1 : (1 + w) (vConj hD σ (w x)) = 0 := by
     apply one_add_w_eq_zero_of_w_eq_self hD
-    rw [w_vConj_apply hD hσw, w_apply_apply hD hww]
+    rw [w_conj_apply hD hσw, w_apply_apply hD hww]
   have h2 : (1 + w) (vConj hD σ ((1 + w) x)) = (1 + w) x := by
     have hfix : vConj hD σ ((1 + w) x) = (1 + w) x := by
       apply AbelianSub.ext
@@ -146,15 +138,6 @@ private theorem psi_one (hD : DHyp A Aa t D) (hQ : QHyp L A D t Q)
     show dFun f ((1 : ↥(wreathN₁ hD Q w)) : G) = 1
     simp [dFun]
   rw [h1, map_zero]
-
-private theorem nsmul_eq_self_of_odd {M : Type*} [AddMonoid M] (h2 : ∀ x : M, x + x = 0)
-    {m : ℕ} (hm : Odd m) (x : M) : m • x = x := by
-  obtain ⟨k, rfl⟩ := hm
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, add_nsmul, ih,
-      show (2 : ℕ) • x = 0 by rw [two_nsmul, h2], add_zero]
 
 omit [Finite G] in
 private theorem psi_odd (hD : DHyp A Aa t D) (hQ : QHyp L A D t Q)
@@ -395,7 +378,7 @@ private theorem kappa_mul (hD : DHyp A Aa t D) (hQ : QHyp L A D t Q)
     exact conj_mem_wFix_of_mem_wComm hD σ.2.1.2 hFixτ
   have hz : w (dSub hD hQ hf hf2 (σ * τ)) =
       w (dSub hD hQ hf hf2 σ) + vConj hD (σ : G) (w (dSub hD hQ hf hf2 τ)) := by
-    rw [dSub_mul, map_add, w_vConj_apply hD σ.2.1.2]
+    rw [dSub_mul, map_add, w_conj_apply hD σ.2.1.2]
   unfold kappa
   rw [hz, AbelianSub.val_add, hc₁.mul _ hFixσ _ hFixc,
     val_vConj_apply hD (QHyp.mem_normalizer_omega1 hD hQ σ.2.1.1) (w (dSub hD hQ hf hf2 τ)),
@@ -513,7 +496,7 @@ theorem exists_mul_mem_wreathE₂ (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub 
   have hw' : ∀ σ : ↥(wreathN₁ hD Q w), w (dSub hD hQ hf' hf'2 σ) =
       -A + w (dSub hD hQ hf hf2 σ) + vConj hD (σ : G) A := by
     intro σ
-    rw [hd'_sub, map_add, map_add, map_neg, w_vConj_apply hD σ.2.1.2, hwA]
+    rw [hd'_sub, map_add, map_add, map_neg, w_conj_apply hD σ.2.1.2, hwA]
   have hkappa_zero : ∀ σ : ↥(wreathN₁ hD Q w), kappa hD hQ hf' hf'2 c₁ σ = 0 := by
     intro σ
     have hFixAneg : a⁻¹ ∈ wFix hD w := (wFix hD w).inv_mem haV₁

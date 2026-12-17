@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1R0
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1L65
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.RankThree.PartTwo.Sec15.Item15Type
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,7 +38,7 @@ theorem inf_centralizer_eq_bot_of_isComponent_of_isSimple {Q : Type*} [Group Q]
     obtain ⟨a, b, hab⟩ := hYcomp.1.2.2
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    refine center_eq_bot_of_isSimpleGroup hsimple ⟨x, y, fun hxy => hab ?_⟩
+    refine sd_center_eq_bot_of_simple hsimple ⟨x, y, fun hxy => hab ?_⟩
     rw [← QuotientGroup.mk_mul (Subgroup.center Y) x y,
       ← QuotientGroup.mk_mul (Subgroup.center Y) y x, hxy]
   rw [eq_bot_iff]

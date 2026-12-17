@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSylowFiveSupport
 public import CFSG.CharacterTheory.BrauerLinearThree.TenCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -228,7 +230,7 @@ theorem exists_lift_data {G : Type} [Group G] [Finite G] (W H P : Subgroup G)
     have hv5 := pow_five_eq_one_of_pow_eq_one hv25 (hW15' _ hvW) (by norm_num)
     rw [hxv]
     exact P.mul_mem hx'P (hzwP (hW5 _ hvW hv5))
-  have hhN : h ∈ Subgroup.normalizer (P : Set G) := mem_normalizer_of_forall_conj_mem hconjP
+  have hhN : h ∈ Subgroup.normalizer (P : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hconjP
   have hhyP := hconjP y hyP
   have hy2P : y ^ 2 ∈ P := P.pow_mem hyP 2
   have hv₀P : (y ^ 2)⁻¹ * (h * y * h⁻¹) ∈ P := P.mul_mem (P.inv_mem hy2P) hhyP

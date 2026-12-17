@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrCover
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,11 +18,6 @@ theorem fa8fin_quat_partner (g : QuaternionGroup 2) (h1 : g ≠ 1)
     (h2 : g ≠ QuaternionGroup.a 2) :
     ∃ h : QuaternionGroup 2, h * g * h⁻¹ = QuaternionGroup.a 2 * g := by
   revert g
-  decide +kernel
-
-private lemma fa8fin_h_a2_central (y : QuaternionGroup 2) :
-    y * QuaternionGroup.a 2 = QuaternionGroup.a 2 * y := by
-  revert y
   decide +kernel
 
 private lemma fa8fin_h_eq_of_mem_zpowers {G : Type*} [Group G] {z w : G} (hz2 : z * z = 1)
@@ -65,7 +62,7 @@ private lemma fa8fin_h_factor_z {G : Type} [Group G] {Q P R : Subgroup G} {z : G
     intro x
     apply e.injective
     rw [map_mul, map_mul, hwdef, MulEquiv.apply_symm_apply]
-    exact fa8fin_h_a2_central (e x)
+    exact q8_a_two_comm (e x)
   have hwcent : ∀ x ∈ Q, x * (w : G) = (w : G) * x := by
     intro x hx
     have := Subgroup.mem_center_iff.mp hwcentQ (⟨x, hx⟩ : ↥Q)
@@ -148,23 +145,6 @@ private lemma fa8fin_h_single_partner {G : Type*} [Group G] {Q : Subgroup G} {z 
     rw [hh', hez]
   simpa [xg] using congrArg Subtype.val hQ
 
-private lemma fa8fin_h_mem_sup {G : Type*} [Group G] {Q₁ Q₂ : Subgroup G}
-    (hcomm : ∀ x ∈ Q₁, ∀ y ∈ Q₂, x * y = y * x) :
-    ∀ g ∈ Q₁ ⊔ Q₂, ∃ x ∈ Q₁, ∃ y ∈ Q₂, g = x * y := by
-  have hle : Q₁ ≤ Subgroup.centralizer (Q₂ : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (hcomm x hx y hy).symm
-  have hnorm : Q₁ ≤ Subgroup.normalizer (Q₂ : Set G) :=
-    hle.trans (Subgroup.centralizer_le_normalizer (Q₂ : Set G))
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ hnorm
-  intro g hg
-  have hg' : g ∈ (↑(Q₁ ⊔ Q₂) : Set G) := hg
-  rw [hcoe, Set.mem_mul] at hg'
-  obtain ⟨x, hx, y, hy, hxy⟩ := hg'
-  exact ⟨x, hx, y, hy, hxy.symm⟩
-
 private lemma fa8fin_h_center_mem {G : Type} [Group G] {R : Subgroup G} {z : G}
     (hz : centerIn R = zpowers z) : z ∈ R ∧ ∀ g ∈ R, g * z = z * g := by
   have hzR : z ∈ centerIn R := by
@@ -201,7 +181,7 @@ theorem fa8fin_partner {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
       (fun x hx y hy => (hcomm y hy x hx).symm) e₂
   refine ⟨hzR, hzcent, ?_, ?_⟩
   · intro g hg
-    obtain ⟨x, hx, y, hy, hxy⟩ := fa8fin_h_mem_sup hcomm g hg
+    obtain ⟨x, hx, y, hy, hxy⟩ := sup_eq_mul_of_comm hcomm g hg
     have hx' := fa8fin_h_sq hzQ1 e₁ hez1 x hx
     have hy' := fa8fin_h_sq hzQ2 e₂ hez2 y hy
     have hmul : (x * y) * (x * y) = (x * x) * (y * y) := by
@@ -215,7 +195,7 @@ theorem fa8fin_partner {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
     rw [hxy, hmul]
     exact hprod
   · intro g hg hg1 hgz
-    obtain ⟨x, hx, y, hy, hxy⟩ := fa8fin_h_mem_sup hcomm g hg
+    obtain ⟨x, hx, y, hy, hxy⟩ := sup_eq_mul_of_comm hcomm g hg
     by_cases hx0 : x = 1 ∨ x = z
     · have hxQ2 : x ∈ Q₂ := by
         rcases hx0 with rfl | rfl

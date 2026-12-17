@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.AUTSL.OmegaDickson
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrIso
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.S11d.OutOrthogonal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -102,11 +104,6 @@ end Refl
 
 section Decomp
 
-theorem aut_mul_conj_eq {P : Type*} [Group P] (φ : MulAut P) (y : P) :
-    φ * MulAut.conj y = MulAut.conj (φ y) * φ := by
-  have := aut_mul_conj_mul_inv φ y
-  rwa [mul_inv_eq_iff_eq_mul] at this
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 theorem exists_conj_mul_fieldAut (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -151,7 +148,7 @@ theorem exists_conj_mul_fieldAut (hnd : (QuadraticMap.polarBilin Q).Nondegenerat
     obtain ⟨C, rfl⟩ := matrixProjectiveProjection_surjective Q x
     exact matrixProjectiveConjugation_incl Q ⟨B'.val, hB'⟩ C
   have hφconj : ∀ y : matrixProjectiveDerived Q, Ψ (F σ₀) * MulAut.conj y =
-      MulAut.conj (Ψ (F σ₀) y) * Ψ (F σ₀) := fun y => aut_mul_conj_eq _ y
+      MulAut.conj (Ψ (F σ₀) y) * Ψ (F σ₀) := fun y => aut_mul_conj _ y
   by_cases hBΩ : B.val ∈ matrixDerived Q
   · refine ⟨Ψ (F σ₀) (matrixProjectiveProjection Q ⟨B.val, hBΩ⟩), σ₀, ?_⟩
     rw [hαΨ, hinner B hBΩ, hφconj]
@@ -208,7 +205,7 @@ theorem exists_conj_mul_fieldAut (hnd : (QuadraticMap.polarBilin Q).Nondegenerat
     have h2 : α = Ψ (F σ'') * MulAut.conj z⁻¹ := by
       rw [map_inv, hz]
       group
-    rw [h2, aut_mul_conj_eq]
+    rw [h2, aut_mul_conj]
 
 end Decomp
 

@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Vol2.F134LieF4
 public import CFSG.Quasithin.Vol2.F134LieD4
 public import CFSG.Quasithin.Vol2.F134LieG2
 public import CFSG.Quasithin.Vol2.F134LieOdd
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.QuasithinUnique
 theorem prop134E9He_holds :
     EmptyFaithfulMultiple.Prop134E9He :=
   P134.prop134E9He_of_facts Vol2Native.a36CoreForSQTKCat_proved Vol2Native.a37ForSQTKCat_proved
-    C129Native.a38ForSQTKCat_proved
+    H13.A7.a38ForSQTKCat_holds
     (P134.facts134E9He_of_rest_of_he ({ toFacts134E9Lie := { psl3Plus := P134.facts134E9_psl3Plus,
                                                              psu3Minus := P134.facts134E9_psu3Minus,
                                                              psl3Even := P134.facts134E9_psl3Even,

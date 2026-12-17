@@ -16,7 +16,6 @@ theorem c25050_regs : regsRowsM = runRows (cmRP3.map (unpackRK 24)).toArray extr
   rw [regsRowsM, progM, h, ← regsRows3, cm_regs3]
   rfl
 
-open Certificates in
 open CFSG.EvenSporadicStandard.TwoB.MW3 in
 theorem c25050 :
     commOK = true := by

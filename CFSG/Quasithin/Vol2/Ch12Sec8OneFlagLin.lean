@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,10 +51,6 @@ universe u
 @[expose] def tri (m : ℕ) : ℕ := ∑ i ∈ Finset.range m, i
 
 theorem tri_succ (m : ℕ) : tri (m + 1) = tri m + m := Finset.sum_range_succ _ _
-
-theorem zmod_two_eq_one {c : ZMod 2} (hc : c ≠ 0) : c = 1 := by
-  revert c hc
-  decide
 
 section
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]

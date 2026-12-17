@@ -61,7 +61,7 @@ theorem isElementaryAbelian_closure_n {n : ℕ} {x : Fin n → X} (hx : ∀ i, x
       a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val
       (mul_comm' (⟨a, ha⟩ : Subgroup.closure (Set.range x)) ⟨b, hb⟩)
-  rw [isElementaryAbelian_iff]
+  rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall]
   refine ⟨hab, fun a ha => ?_⟩
   induction ha using closure_induction with
   | mem _ h =>

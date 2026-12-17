@@ -5,6 +5,11 @@ public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.LocalAnalysis.GL83PartI.I713.Extension
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.KFactI713OutMain
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -74,46 +79,13 @@ theorem center_eq_bot (hcore : GLAPPrimeCore 3 X = ⊥)
   rw [hT] at h
   exact le_bot_iff.1 h
 
-theorem three_dvd_card (hcore : GLAPPrimeCore 3 X = ⊥) {J : Subgroup X}
-    (hJ : IsComponentOf J ⊤) : 3 ∣ Nat.card J := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_contra h
-  have hle := CFSG.GH74.GLS.le_pPrimeCore_of_subnormal 3
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hJ.2.1
-      Subgroup.IsSubnormal.top)
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h)
-  have hbot : J = ⊥ := le_bot_iff.1 (hle.trans (le_of_eq hcore))
-  have := CFSG.ComponentClassification.Quasisimple.nontrivial hJ.2.2
-  exact (Subgroup.nontrivial_iff_ne_bot J).1 inferInstance hbot
-
-omit [Finite X] in
-theorem eq_one_of_commute {J : Subgroup X} (hZ : Subgroup.center J = ⊥) {x : X} (hx : x ∈ J)
-    (hc : ∀ j ∈ J, j * x = x * j) : x = 1 := by
-  have h : (⟨x, hx⟩ : J) ∈ Subgroup.center J :=
-    Subgroup.mem_center_iff.2 fun g => Subtype.ext (hc g g.2)
-  rw [hZ, Subgroup.mem_bot] at h
-  exact congrArg Subtype.val h
-
 omit [Finite X] in
 theorem inf_eq_bot_of_le_center {J Q U : Subgroup X} (hZ : Subgroup.center J = ⊥)
     (hQZ : Q ≤ Subgroup.center X) (hUJ : U ≤ J) : Q ⊓ U = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxQ, hxU⟩
   rw [Subgroup.mem_bot]
-  exact eq_one_of_commute hZ (hUJ hxU) fun j _ => Subgroup.mem_center_iff.1 (hQZ hxQ) j
-
-omit [Finite X] in
-theorem normal_of_le_center {Q : Subgroup X} (hQZ : Q ≤ Subgroup.center X) : Q.Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_center_iff.1 (hQZ hn) g, mul_inv_cancel_right]
-    exact hn⟩
-
-omit [Finite X] in
-theorem card_map_eq_of_inf_eq_bot {Q U : Subgroup X} [Q.Normal] (h : Q ⊓ U = ⊥) :
-    Nat.card (U.map (QuotientGroup.mk' Q)) = Nat.card U := by
-  have h' := Subgroup.relIndex_mul_card (QuotientGroup.mk' Q).ker U
-  rw [Subgroup.relIndex_ker, QuotientGroup.ker_mk', h, Subgroup.card_bot, mul_one] at h'
-  exact h'
+  exact eq_one_of_center_eq_bot hZ (hUJ hxU) fun j _ => Subgroup.mem_center_iff.1 (hQZ hxQ) j
 
 structure LayerConfig (X : Type) [Group X] [Finite X] (Q : Subgroup X) : Prop where
   core : GLAPPrimeCore 3 X = ⊥
@@ -125,10 +97,10 @@ structure LayerConfig (X : Type) [Group X] [Finite X] (Q : Subgroup X) : Prop wh
 variable {Q : Subgroup X}
 
 theorem LayerConfig.exists_sylow (h : LayerConfig X Q) {U : Subgroup X} (hU : IsPGroup 3 U) :
-    haveI := normal_of_le_center h.central
+    haveI := normal_of_le_center' h.central
     ∃ S : Sylow 3 X, U ≤ S ∧ Q ≤ S ∧
       Nat.card ((S : Subgroup X).map (QuotientGroup.mk' Q)) = 3 := by
-  have := normal_of_le_center h.central
+  have := normal_of_le_center' h.central
   have hQp : IsPGroup 3 Q := IsPGroup.of_card (n := 2) (by rw [h.card9]; norm_num)
   obtain ⟨S, hS⟩ := (hU.to_sup_of_normal_right hQp).exists_le_sylow
   refine ⟨S, le_sup_left.trans hS, le_sup_right.trans hS, ?_⟩
@@ -140,7 +112,7 @@ theorem LayerConfig.exists_sylow (h : LayerConfig X Q) {U : Subgroup X} (hU : Is
 theorem LayerConfig.card_sylow (h : LayerConfig X Q) {J : Subgroup X} (hJ : IsComponentOf J ⊤)
     (T : Sylow 3 J) : Nat.card (T : Subgroup J) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := normal_of_le_center h.central
+  have := normal_of_le_center' h.central
   have hZ := center_eq_bot h.core h.ab hJ
   set T' := (T : Subgroup J).map J.subtype with hT'
   have hT'card : Nat.card T' = Nat.card (T : Subgroup J) :=
@@ -150,7 +122,7 @@ theorem LayerConfig.card_sylow (h : LayerConfig X Q) {J : Subgroup X} (hJ : IsCo
     hS3 ▸ Subgroup.card_le_of_le (Subgroup.map_mono hT'S)
   rw [card_map_eq_of_inf_eq_bot (inf_eq_bot_of_le_center hZ h.central
     (Subgroup.map_subtype_le _)), hT'card] at hle
-  have h3 := three_dvd_card h.core hJ
+  have h3 := Claims1110k.three_dvd_card_of_component h.core hJ
   rw [T.card_eq_multiplicity] at hle ⊢
   have hv : 1 ≤ (Nat.card J).factorization 3 :=
     (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_three Nat.card_pos.ne').1 h3
@@ -171,7 +143,7 @@ theorem LayerConfig.factorization_eq_one (h : LayerConfig X Q) {J : Subgroup X}
 theorem LayerConfig.component_eq (h : LayerConfig X Q) {J₁ J₂ : Subgroup X}
     (h₁ : IsComponentOf J₁ ⊤) (h₂ : IsComponentOf J₂ ⊤) : J₁ = J₂ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := normal_of_le_center h.central
+  have := normal_of_le_center' h.central
   by_contra hne
   have hZ₁ := center_eq_bot h.core h.ab h₁
   have hZ₂ := center_eq_bot h.core h.ab h₂
@@ -214,7 +186,7 @@ theorem LayerConfig.component_eq (h : LayerConfig X Q) {J₁ J₂ : Subgroup X}
   obtain ⟨t₂, ht₂1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hT₂ne
   obtain ⟨t₁, ht₁, q, hq, hqt⟩ := Subgroup.mem_sup_of_normal_right.1 (h₂le t₂.2)
   have ht₁1 : t₁ = 1 := by
-    refine eq_one_of_commute hZ₁ (hT₁J ht₁) fun j hj => ?_
+    refine eq_one_of_center_eq_bot hZ₁ (hT₁J ht₁) fun j hj => ?_
     have e : t₁ = (t₂ : X) * q⁻¹ := by rw [← hqt]; group
     have hj2 : j * (t₂ : X) = t₂ * j := (Subgroup.mem_centralizer_iff.1 (hc (hT₂J t₂.2)) j hj)
     rw [e]
@@ -495,7 +467,7 @@ theorem isSimpleGroup_of_center_eq_bot {X : Type} [Group X] {J : Subgroup X}
 omit [Finite Y] in
 theorem nonabelian_of_component {X : Type} [Group X] {J : Subgroup X} (hJ : IsComponentOf J ⊤)
     (hZ : Subgroup.center J = ⊥) : ∃ a b : J, a * b ≠ b * a :=
-  CFSG.KCore.nonabelian_of_mulEquiv ((QuotientGroup.quotientBot (G := J)).symm.trans
+  nonabelian_of_mulEquiv ((QuotientGroup.quotientBot (G := J)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hZ.symm))
     (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian J hJ.2.2)
 
@@ -640,7 +612,7 @@ theorem centralizerLayerInput_of_I_7_13_3 (hI : I_7_13_3) : Claims135b.Centraliz
   have hS27 : Nat.card (S : Subgroup C) = 27 := by
     rw [← Subgroup.card_map_of_injective C.subtype_injective, hS, h27]
   have hB₀C : B₀ ≤ Subgroup.normalizer (C : Set G) :=
-    hB₀N.trans (Lemma135.le_normalizer_centralizer_of_le le_rfl)
+    hB₀N.trans (le_normalizer_centralizer_of_le le_rfl)
   let β : B₀ →* MulAut C := C.normalizerMonoidHom.comp (Subgroup.inclusion hB₀C)
   have hB₀p : IsPGroup 3 B₀ := IsPGroup.of_card (n := 3) (by rw [hB₀c]; norm_num)
   obtain ⟨E, hE9, hle⟩ := layer_step hKC (hI 3 Nat.prime_three (by norm_num)) hQZ hQ9 S hSab

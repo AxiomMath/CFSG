@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddRootLocalQ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +104,7 @@ theorem Wof_eq_closure
   have hFQ : F ≤ Qof D d x := closure_prod_le_Qof D d x
   have hFE : F ≤ rootGroup D d := closure_prod_le_rootGroup D d x
   have hFW : F ≤ Wof D d x := le_inf hFE hFQ
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   have hrootsub : rootSet D d ⊆ ((F ⊔ S : Subgroup G) : Set G) :=
     rootSet_subset_closure_prod_sup h hd hx hdx hpx hC
   have hE : rootGroup D d ≤ F ⊔ S := by
@@ -149,7 +150,7 @@ private theorem compl_inf_normalizer_sylow_le_normalizer_rootSet (h : Hyp G D) {
       · intro g hg
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
         exact Subgroup.zpow_mem C hC.x_mem k
-      · exact isPGroup_two_zpowers_of_mul_self_eq_one hx2
+      · exact isPGroup_two_zpowers_of_mul_self hx2
     have hxS : x ∈ S := by rw [← hEq]; exact Subgroup.mem_zpowers x
     exact h.setup.oddT.ne_one hx (by rw [hbot] at hxS; exact Subgroup.mem_bot.mp hxS)
   have : Nontrivial ↥S := (Subgroup.nontrivial_iff_ne_bot S).mpr hSne
@@ -407,7 +408,7 @@ theorem Qof_le_normalizer
     {G : Type} [Group G] [Finite G] {D : Set G} (h : Hyp G D)
     {d x : G} (hd : d ∈ D) (hx : x ∈ D) (hdx : ¬ Commute d x) (hpx : PSL2Pair D d x) :
     Qof D d x ≤ Subgroup.normalizer (rootSet D d) := by
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   rw [Qof_eq_closure h hd hx hdx hpx hC, Subgroup.closure_le]
   rintro g ⟨c, hc, w, hw, rfl⟩
   exact (compl_conj_Wof_le_normalizer h hd hx hdx hpx hC hc)

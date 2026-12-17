@@ -30,7 +30,7 @@ theorem setting_of_contract (hq : 4 ≤ Nat.card K) (hBN : BN.IsAlt)
     (isLongRootElement_iff hnd).2 ⟨hρQ _, hfin, hsing⟩
   have hne : ρ (Tsp hBN v₀ c₀) ≠ 1 := by
     intro h
-    rw [h, movedSpace_one_eq_bot, finrank_bot] at hfin
+    rw [h, OmegaSiegel.movedSpace_one_bot, finrank_bot] at hfin
     exact absurd hfin (by norm_num)
   have hinj : Function.Injective ρ :=
     injective_of_apply_Tsp_ne_one hq hBN hBNnd (by omega) ρ hne

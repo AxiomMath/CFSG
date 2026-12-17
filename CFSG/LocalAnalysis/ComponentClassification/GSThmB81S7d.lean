@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S7c
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Eight
 
 variable {G : Type*} [Group G]
-
-theorem conj_zpow_eq (y x : G) (k : ℤ) : y * x ^ k * y⁻¹ = (y * x * y⁻¹) ^ k := by
-  simp
 
 theorem sq_zpow_eq (p : G) (s : ℤ) : (p ^ 2) ^ s = p ^ (2 * s) := by
   rw [← zpow_natCast, ← zpow_mul]
@@ -60,7 +58,7 @@ theorem P_dihedral_fusion (hFO : CF81FieldOrd) (hDg : CF81Diag) :
       calc d.p ^ (1 : ℤ) = y⁻¹ * (y * d.p * y⁻¹) * y := by rw [zpow_one]; group
         _ = y⁻¹ * d.p ^ k * y := by rw [hk]
         _ = y⁻¹ * d.p ^ k * y⁻¹⁻¹ := by rw [inv_inv]
-        _ = (y⁻¹ * d.p * y⁻¹⁻¹) ^ k := Eight.conj_zpow_eq y⁻¹ d.p k
+        _ = (y⁻¹ * d.p * y⁻¹⁻¹) ^ k := aux_LinesH_conj_zpow y⁻¹ d.p k
         _ = (d.p ^ l) ^ k := by rw [inv_inv, ← hl]
         _ = d.p ^ (l * k) := (zpow_mul d.p l k).symm
     rw [Eight.MC.Pres.zpow_eq_zpow_iff (p := d.p)] at h1
@@ -93,13 +91,13 @@ theorem P_dihedral_fusion (hFO : CF81FieldOrd) (hDg : CF81Diag) :
     obtain ⟨u, hu⟩ := hje
     obtain ⟨i, hi | hi⟩ := hP.mem_cases hπ₀
     · subst hi
-      rw [Eight.conj_zpow_eq, ← hk, ← zpow_mul, ← zpow_neg, ← zpow_add,
+      rw [aux_LinesH_conj_zpow, ← hk, ← zpow_mul, ← zpow_neg, ← zpow_add,
         show k * i + -i = 2 * (t * i) by rw [ht]; ring, ← Eight.sq_zpow_eq]
       exact zpow_mem (mem_zpowers _) _
     · subst hi
       rw [show y * (d.p ^ i * d.b) * y⁻¹ * (d.p ^ i * d.b)⁻¹ =
           y * d.p ^ i * y⁻¹ * (y * d.b * y⁻¹) * d.b⁻¹ * (d.p ^ i)⁻¹ by group,
-        Eight.conj_zpow_eq, ← hk, hj]
+        aux_LinesH_conj_zpow, ← hk, hj]
       have e : (d.p ^ k) ^ i * (d.p ^ j * d.b) * d.b⁻¹ * (d.p ^ i)⁻¹ =
           d.p ^ (k * i + j + -i) := by
         rw [← zpow_mul, ← zpow_neg]

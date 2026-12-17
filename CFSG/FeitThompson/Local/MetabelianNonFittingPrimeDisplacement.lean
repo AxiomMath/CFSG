@@ -9,6 +9,9 @@ import CFSG.FeitThompson.Foundations.SylowExistencePrimePower
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Local.SplitKernelRemovalExponentAbelianSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -36,13 +39,6 @@ theorem exists_pow_eq_of_natCard_eq_prime [Finite E] (hq : q.Prime) (hQ : Nat.ca
   have : x ∈ Subgroup.zpowers y := heq ▸ hx
   obtain ⟨n, hn⟩ := mem_powers_iff_mem_zpowers.2 this
   exact ⟨n, hn.symm⟩
-
-theorem normal_commutator_top_left (Q : Subgroup E) : (⁅(⊤ : Subgroup E), Q⁆).Normal := by
-  have h := Subgroup.normal_subgroupOf_commutator_sup (⊤ : Subgroup E) Q
-  rw [top_sup_eq] at h
-  have h2 := h.map (⊤ : Subgroup E).subtype
-    (by rw [← MonoidHom.range_eq_top, Subgroup.range_subtype])
-  rwa [Subgroup.subgroupOf_map_subtype, inf_top_eq] at h2
 
 theorem commutator_top_left_le_commutator (Q : Subgroup E) :
     ⁅(⊤ : Subgroup E), Q⁆ ≤ _root_.commutator E := by
@@ -161,7 +157,7 @@ theorem sup_centralizer_eq_top_of_commutator_le [Finite E] :
   have hDQn : (D ⊔ Q).Normal := normal_sup_of_commutator_le hDQ
   have hQsyl : Nat.card Q = q ^ (Nat.card (D ⊔ Q : Subgroup E)).factorization q := by
     have hcard : Nat.card (D ⊔ Q : Subgroup E) = q ^ 1 * Nat.card D := by
-      rw [natCard_sup_eq_mul_of_normal_of_inf_eq_bot (inf_eq_bot_of_not_dvd hq hQ hDq), hQ,
+      rw [Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.card_sup_eq_mul (inf_eq_bot_of_not_dvd hq hQ hDq), hQ,
         pow_one, mul_comm]
     rw [hQ, factorization_eq_of_eq_pow_mul hq hDq hcard, pow_one]
   have hfr : normalizer (Q : Set E) ⊔ (D ⊔ Q) = ⊤ :=

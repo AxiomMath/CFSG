@@ -24,7 +24,7 @@ theorem u33_rel {w : List (Fin 5 × Bool)} (hw : w ∈ u33PresRels) :
   rw [h2] at h1
   have h3 : (fun i : Fin 5 => (PresentedGroup.of i : U33G)) = fun i => u33GenPG i.val :=
     funext fun i => (u33GenPG_of i).symm
-  rw [h3, lift_mk'] at h1
+  rw [h3, ComponentClassification.GMS78.RuPi7.lift_mk_eq_wordProd] at h1
   exact h1
 
 theorem u33_rel_of {w : List (Fin 5 × Bool)} (hw : w ∈ u33PresRels) {l : List (ℕ × Bool)}
@@ -136,8 +136,6 @@ theorem u33_inf : Subgroup.closure ({u33GenPG 0, u33GenPG 1, u33GenPG 2, u33GenP
     Subgroup.closure ({u33GenPG 0, u33GenPG 1, u33GenPG 2} : Set U33G) := by
   rw [← u33Data_A, ← u33Data_B, inf_comm]
   exact u33Data.inf_AB
-
-theorem u33_finite : Finite U33G := u33Pres_finite_card_le.1
 
 theorem u33_isTwoLocalAmalgam : IsTwoLocalAmalgam u33Data.B u33Data.A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

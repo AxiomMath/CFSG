@@ -110,28 +110,28 @@ theorem mem_longRootGroupSU_iff_fix (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 
     {i : Su K p f n} (hI : suMat i * suMat i = 1) {x : Su K p f n} :
     x ∈ longRootGroupSU K p f (suMat i) ↔ ∀ w ∈ eigSpace (suMat i) 1, x • w = w :=
   commute_and_fix_iff_fix (isUnitaryInvolution_unitaryInvolution hK)
-    (two_ne_zero_of_charP_ne_two hp) hI
+    (RankThree.PartOne.Census3.two_ne_zero_of_charP hp) hI
 
 theorem IsLongRootSU2.mem_iff_fix (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn : 2 ≤ n}
     {L : Subgroup (Su K p f n)} {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i)
     {x : Su K p f n} : x ∈ L ↔ ∀ w ∈ fixSpaceSU i, x • w = w := by
-  rw [h.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp)]
+  rw [h.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp)]
   exact mem_longRootGroupSU_iff_fix hK hp h.coe_mul_self
 
 theorem IsLongRootSU2.isCompl (hp : p ≠ 2) {hn : 2 ≤ n} {L : Subgroup (Su K p f n)}
     {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i) : IsCompl (minusSpaceSU i) (fixSpaceSU i) :=
-  isCompl_eigSpace (two_ne_zero_of_charP_ne_two hp) h.coe_mul_self
+  isCompl_eigSpace (RankThree.PartOne.Census3.two_ne_zero_of_charP hp) h.coe_mul_self
 
 theorem IsLongRootSU2.perp_minusSpaceSU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     {hn : 2 ≤ n} {L : Subgroup (Su K p f n)} {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i) :
     perp (unitaryInvolution K p f) (minusSpaceSU i) = fixSpaceSU i :=
   perp_eigSpace_neg_one (isUnitaryInvolution_unitaryInvolution hK)
-    (two_ne_zero_of_charP_ne_two hp) i h.coe_mul_self
+    (RankThree.PartOne.Census3.two_ne_zero_of_charP hp) i h.coe_mul_self
 
 theorem IsLongRootSU2.nondeg_minusSpaceSU (hp : p ≠ 2) {hn : 2 ≤ n}
     {L : Subgroup (Su K p f n)} {i : Su K p f n} (h : IsLongRootSU2 K p f hn L i) :
     Nondeg (unitaryInvolution K p f) (minusSpaceSU i) :=
-  nondeg_eigSpace_neg_one (two_ne_zero_of_charP_ne_two hp) i h.coe_mul_self
+  nondeg_eigSpace_neg_one (RankThree.PartOne.Census3.two_ne_zero_of_charP hp) i h.coe_mul_self
 
 theorem orth_minusSpaceSU_of_le_fixSpaceSU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     {hn : 2 ≤ n} {L₂ : Subgroup (Su K p f n)} {i₁ i₂ : Su K p f n}
@@ -148,7 +148,7 @@ theorem IsLongRootSU2.exists_nondeg (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 
     ∃ V : Submodule K (Fin n → K), Nondeg (unitaryInvolution K p f) V ∧ finrank K V = 2 ∧
       ∀ x : Su K p f n, x ∈ L ↔ ∀ w ∈ perp (unitaryInvolution K p f) V, x • w = w :=
   ⟨minusSpaceSU i, h.nondeg_minusSpaceSU hp,
-    h.finrank_minusSpaceSU (two_ne_zero_of_charP_ne_two hp),
+    h.finrank_minusSpaceSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp),
     fun _ => by rw [h.perp_minusSpaceSU hK hp]; exact h.mem_iff_fix hK hp⟩
 
 theorem IsLongRootSU2.exists_isCompl (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn : 2 ≤ n}
@@ -158,7 +158,7 @@ theorem IsLongRootSU2.exists_isCompl (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠
       finrank K V = 2 ∧ ∀ x : Su K p f n,
         x ∈ L ↔ (∀ w ∈ W, x • w = w) ∧ ∀ v ∈ V, x • v ∈ V := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   refine ⟨minusSpaceSU i, fixSpaceSU i, h.isCompl hp, orth_eigSpace_neg_one_one h2 i,
     h.nondeg_minusSpaceSU hp, nondeg_eigSpace_one hσ h2 i h.coe_mul_self,
     h.finrank_minusSpaceSU h2, fun x => ?_⟩
@@ -171,7 +171,7 @@ theorem exists_isLongRootSU2_of_nondeg (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
     (hL : ∀ x : Su K p f n, x ∈ L ↔ ∀ w ∈ perp (unitaryInvolution K p f) V, x • w = w) :
     ∃ i : Su K p f n, IsLongRootSU2 K p f hn L i := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hVp : Nondeg (unitaryInvolution K p f) (perp (unitaryInvolution K p f) V) :=
     nondeg_herm_perp hσ hV
   have hdim : finrank K (perp (unitaryInvolution K p f) V) = n - 2 := by
@@ -210,7 +210,7 @@ theorem exists_isLongRootSU2_of_nondeg (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
       simp only [hidef, suMat_mul, suMat_rootInvSU]
     rw [minusSpaceSU, e, eigSpace_conj_aux (suMat_mul_suMat_inv g) (suMat_inv_mul_suMat g)]
     rintro _ ⟨u, hu, rfl⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     refine mulVec_mem_of_columns fun a ha => ?_
     have hlt : a.val < 2 := by
       by_contra hcon
@@ -258,7 +258,7 @@ theorem isLongRootSU2_range_blockEmb (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠
     IsLongRootSU2 K p f (by omega : 2 ≤ n) (blockEmb K p f n 2 j hj).range
       (blockEmb K p f n 2 j hj (negOneSU K p f)) := by
   have hσ := isUnitaryInvolution_unitaryInvolution hK
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   set i₀ : Su K p f n := blockEmb K p f n 2 j hj (negOneSU K p f) with hi₀
   have hI : suMat i₀ * suMat i₀ = 1 := by
     rw [← suMat_mul, hi₀, ← map_mul, negOneSU_mul_self, map_one, suMat_one]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09b
 import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,11 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def R912A5 (D : Data G) : Prop :=
   ∀ Y H D₃ S : Subgroup G, Hyp97 D Y H D₃ S → IsAlt (Bar2 (Opp 3 Y)) 5 → pCoreOf 2 Y ≠ ⊥ →
     CFSG.ABGLocalTools.IsSylowOf 2 S H ∧ pCoreOf 2 Y ∈ InvStar9 H Y 2
-
-omit [Finite G] in
-theorem opp_le_self (p : ℕ) (Y : Subgroup G) : Opp p Y ≤ Y := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  exact (closure_le Y).2 fun _ hx => hx.1
 
 theorem le_of_le_of_isSylowOf {X Y L S : Subgroup G} (hXL : X ≤ L) (hSL : S ≤ L)
     (hS : IsSylowOf 2 S Y) (hidx : ∃ k : ℕ, (X.subgroupOf Y).index = 2 ^ k) : Y ≤ L := by
@@ -51,20 +48,12 @@ theorem isSylowOf_of_inf_normalizer_le {S K L : Subgroup G} (hSK : S ≤ K)
       (hP.isPGroup.to_le inf_le_left)
   rcases hSP.lt_or_eq with hlt | heq
   · obtain ⟨x, hxP, hxS, hxN⟩ :=
-      CFSG.AGLEmbedding.exists_mem_normalizer_not_mem_of_lt_of_isPGroup hP.isPGroup hlt
+      RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hP.isPGroup hlt
     refine absurd ?_ hxS
     rw [← hPS]
     exact mem_inf.2 ⟨hxP, hxN⟩
   · rw [heq]
     exact hP
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_char {C S : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    normalizer (S : Set G) ≤ normalizer (C : Set G) := by
-  have := hchar
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S)
-  rwa [subgroupOf_map_subtype, inf_eq_left.2 hCS] at this
 
 theorem not_le_normalizer_of_hyp97 {D : Data G} (h910 : R910 D) (h9R5 : R9R5 D)
     {Y H D₃ S : Subgroup G} (hY : Hyp97 D Y H D₃ S) (hS : ¬ IsSylowOf 2 S H)

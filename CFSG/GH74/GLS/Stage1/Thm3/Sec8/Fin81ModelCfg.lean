@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81AutSL2
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPkg
 public import CFSG.GH74.GLS.Stage2.Final.ModelLayerBar
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Statements.Sec4
 
 public section
 
@@ -17,46 +20,6 @@ namespace ModelCfg
 
 variable {Gs : Type} [Group Gs] {q : ℕ} {z' : Gs} {E₁ E₂ : Subgroup Gs}
 
-theorem comm_of_comps [Finite Gs] (hc : LUComps Gs q z' E₁ E₂) :
-    ∀ a ∈ E₁, ∀ b ∈ E₂, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hc.comp₁
-  have h2 := hc.comp₂
-  rcases CFSG.LocalCores.distinct_components_commute h1.2 h2.2 with h | h
-  · exfalso
-    apply hc.ne
-    have := congrArg (fun H : Subgroup ↥(centralizer ({z'} : Set Gs)) =>
-      H.map (centralizer ({z'} : Set Gs)).subtype) h
-    simpa [Subgroup.map_subgroupOf_eq_of_le h1.1, Subgroup.map_subgroupOf_eq_of_le h2.1] using this
-  · have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have hx : (⟨a, h1.1 ha⟩ : ↥(centralizer ({z'} : Set Gs))) ∈
-        E₁.subgroupOf (centralizer ({z'} : Set Gs)) := ha
-    have hy : (⟨b, h2.1 hb⟩ : ↥(centralizer ({z'} : Set Gs))) ∈
-        E₂.subgroupOf (centralizer ({z'} : Set Gs)) := hb
-    have := Subgroup.mem_centralizer_iff.mp (hle hx) _ hy
-    exact (congrArg Subtype.val this).symm
-
-theorem z_mem_left (hc : LUComps Gs q z' E₁ E₂) : z' ∈ E₁ := by
-  have h : z' ∈ (center ↥E₁).map E₁.subtype := by
-    rw [hc.cen₁]; exact Subgroup.mem_zpowers z'
-  obtain ⟨x, -, hx⟩ := h
-  rw [← hx]; exact x.2
-
-theorem z_mem_right (hc : LUComps Gs q z' E₁ E₂) : z' ∈ E₂ := by
-  have h : z' ∈ (center ↥E₂).map E₂.subtype := by
-    rw [hc.cen₂]; exact Subgroup.mem_zpowers z'
-  obtain ⟨x, -, hx⟩ := h
-  rw [← hx]; exact x.2
-
-theorem mem_zpowers_of_central_left (hc : LUComps Gs q z' E₁ E₂) {x : Gs} (hx : x ∈ E₁)
-    (hcen : ∀ y ∈ E₁, x * y = y * x) : x ∈ zpowers z' := by
-  have hmem : (⟨x, hx⟩ : ↥E₁) ∈ center ↥E₁ := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcen g g.2).symm
-  have h : x ∈ (center ↥E₁).map E₁.subtype := ⟨_, hmem, rfl⟩
-  rwa [hc.cen₁] at h
-
 theorem mem_zpowers_of_central_right (hc : LUComps Gs q z' E₁ E₂) {x : Gs} (hx : x ∈ E₂)
     (hcen : ∀ y ∈ E₂, x * y = y * x) : x ∈ zpowers z' := by
   have hmem : (⟨x, hx⟩ : ↥E₂) ∈ center ↥E₂ := by
@@ -66,32 +29,9 @@ theorem mem_zpowers_of_central_right (hc : LUComps Gs q z' E₁ E₂) {x : Gs} (
   have h : x ∈ (center ↥E₂).map E₂.subtype := ⟨_, hmem, rfl⟩
   rwa [hc.cen₂] at h
 
-theorem inf_eq_zpowers [Finite Gs] (hc : LUComps Gs q z' E₁ E₂) : E₁ ⊓ E₂ = zpowers z' := by
-  apply le_antisymm
-  · intro x hx
-    exact mem_zpowers_of_central_left hc hx.1 fun y hy => (comm_of_comps hc y hy x hx.2).symm
-  · exact Subgroup.zpowers_le.mpr ⟨z_mem_left hc, z_mem_right hc⟩
-
 theorem card_inf_eq_two [Finite Gs] (hc : LUComps Gs q z' E₁ E₂) (hz : orderOf z' = 2) :
     Nat.card ↥(E₁ ⊓ E₂) = 2 := by
-  rw [inf_eq_zpowers hc, Nat.card_zpowers, hz]
-
-theorem Ez_le_centralizer (z : Gs) : IVK.Ez z ≤ centralizer ({z} : Set Gs) :=
-  Subgroup.map_subtype_le _
-
-theorem centralizer_le_normalizer_Ez (z : Gs) :
-    centralizer ({z} : Set Gs) ≤ normalizer ((IVK.Ez z : Subgroup Gs) : Set Gs) := by
-  have hn : ((IVK.Ez z).subgroupOf (centralizer ({z} : Set Gs))).Normal := by
-    have h : (IVK.Ez z).subgroupOf (centralizer ({z} : Set Gs)) =
-        layer ↥(centralizer ({z} : Set Gs)) := by
-      unfold IVK.Ez
-      rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective
-        (centralizer ({z} : Set Gs)).subtype_injective]
-    rw [h]
-    have : (layer ↥(centralizer ({z} : Set Gs))).Characteristic :=
-      CFSG.LocalCores.layer_characteristic
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Ez_le_centralizer z)).mp hn
+  rw [LUComps.inf_eq hc, Nat.card_zpowers, hz]
 
 theorem z_mem_of_center {S : Subgroup Gs}
     (hz : (center ↥S).map S.subtype = zpowers z') : z' ∈ S := by
@@ -113,33 +53,14 @@ theorem le_centralizer_of_center {S : Subgroup Gs}
     (hz : (center ↥S).map S.subtype = zpowers z') : S ≤ centralizer ({z'} : Set Gs) := by
   intro s hs
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact comm_of_center hz s hs
-
-theorem isSylowOf_of_le [Finite Gs] (S : Sylow 2 Gs) {K : Subgroup Gs}
-    (hSK : (S : Subgroup Gs) ≤ K) : CFSG.ABGLocalTools.IsSylowOf 2 (S : Subgroup Gs) K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htop : CFSG.ABGLocalTools.IsSylowOf 2 (S : Subgroup Gs) ⊤ := by
-    rw [CFSG.ABGLocalTools.isSylowOf_iff]
-    refine ⟨le_top, S.isPGroup, ?_⟩
-    rw [Subgroup.relIndex_top_right]
-    exact S.not_dvd_index
-  exact htop.of_le hSK le_top
+  exact CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg.comm_of_center hz s hs
 
 theorem isSylowOf_inf_Ez [Finite Gs] (S : Sylow 2 Gs) {z : Gs}
     (hS : (S : Subgroup Gs) ≤ centralizer ({z} : Set Gs)) :
     CFSG.ABGLocalTools.IsSylowOf 2 ((S : Subgroup Gs) ⊓ IVK.Ez z) (IVK.Ez z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (isSylowOf_of_le S hS).inf_of_le_normalizer (Ez_le_centralizer z)
-    (centralizer_le_normalizer_Ez z)
-
-theorem sup_le_normalizer_left {A B : Subgroup Gs} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ normalizer (A : Set Gs) := by
-  refine sup_le Subgroup.le_normalizer ?_
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer (A : Set Gs))
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact hcomm a ha b hb
+  exact (isSylowOf_of_le S hS).inf_of_le_normalizer (IVK.Lifted.Ez_le_centralizer z)
+    (IVK.Lifted.centralizer_le_normalizer_Ez z)
 
 theorem isSylowOf_inf_left [Finite Gs] (S : Sylow 2 Gs) {z : Gs}
     (hS : (S : Subgroup Gs) ≤ centralizer ({z} : Set Gs)) {A B : Subgroup Gs}
@@ -148,7 +69,7 @@ theorem isSylowOf_inf_left [Finite Gs] (S : Sylow 2 Gs) {z : Gs}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := isSylowOf_inf_Ez S hS
   rw [hE] at h
-  have h1 := h.inf_of_le_normalizer (N := A) le_sup_left (sup_le_normalizer_left hcomm)
+  have h1 := h.inf_of_le_normalizer (N := A) le_sup_left (le_normalizer_sup_of_commuting hcomm)
   have e : (A ⊔ B) ⊓ A = A := inf_eq_right.mpr le_sup_left
   rwa [inf_assoc, e] at h1
 
@@ -156,7 +77,7 @@ theorem card_sylow_eq_eight [Finite Gs] {A P : Subgroup Gs}
     (hP : CFSG.ABGLocalTools.IsSylowOf 2 P A) (hq8 : q % 8 = 3 ∨ q % 8 = 5)
     (hA : Nat.card ↥A = q * (q ^ 2 - 1)) : Nat.card ↥P = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [hP.card_eq, hA, factorization_two_card_sl2 q hq8]
+  rw [hP.card_eq, hA, factorization_two_mul_sq_sub_one q hq8]
   norm_num
 
 theorem nonempty_mulEquiv_SL2 {X : Subgroup Gs} (h : HasSL2Model ↥X (fun r => r = q))
@@ -202,7 +123,7 @@ theorem inf_sup_eq_sup_inf [Finite Gs] {S : Subgroup Gs} {A B : Subgroup Gs} {z 
   have h2 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hcomm).1
   rw [hAB, Nat.card_zpowers, hz, hA, hB] at h2
   have hpos : 0 < Nat.card ↥(A ⊔ B) := Nat.card_pos
-  have hm3 : (q * (q ^ 2 - 1)).factorization 2 = 3 := factorization_two_card_sl2 q hq8
+  have hm3 : (q * (q ^ 2 - 1)).factorization 2 = 3 := factorization_two_mul_sq_sub_one q hq8
   have hm0 : q * (q ^ 2 - 1) ≠ 0 := by
     intro h0
     rw [h0] at h2
@@ -226,7 +147,7 @@ theorem fusedCfg_of_fusedPkg {Gs : Type} [Group Gs] [Finite Gs] {q : ℕ} {ε : 
   have _h5 := h5
   have hc := hpkg.data.comps
   have hs := hpkg.data.syl
-  have hcomm := ModelCfg.comm_of_comps hc
+  have hcomm := LUComps.comm hc
   obtain ⟨e₁⟩ := ModelCfg.nonempty_mulEquiv_SL2 hc.sl₁ F hF
   obtain ⟨e₂⟩ := ModelCfg.nonempty_mulEquiv_SL2 hc.sl₂ F hF
   have hSC : (S' : Subgroup Gs) ≤ centralizer ({z'} : Set Gs) :=
@@ -246,19 +167,19 @@ theorem fusedCfg_of_fusedPkg {Gs : Type} [Group Gs] [Finite Gs] {q : ℕ} {ε : 
       e₂ := ⟨e₂⟩
       comm := hcomm
       card_inf := ModelCfg.card_inf_eq_two hc hs.z_inv
-      cen₁ := fun x hx hx' => Subgroup.zpowers_le.mpr (ModelCfg.z_mem_right hc)
+      cen₁ := fun x hx hx' => Subgroup.zpowers_le.mpr (LUComps.z_mem₂ hc)
         (ModelCfg.mem_zpowers_of_central_left hc hx hx')
-      cen₂ := fun x hx hx' => Subgroup.zpowers_le.mpr (ModelCfg.z_mem_left hc)
+      cen₂ := fun x hx hx' => Subgroup.zpowers_le.mpr (LUComps.z_mem₁ hc)
         (ModelCfg.mem_zpowers_of_central_right hc hx hx')
       pgroup := S'.isPGroup
       norm := by
         rw [← hpkg.layer]
-        exact hSC.trans (ModelCfg.centralizer_le_normalizer_Ez z')
+        exact hSC.trans (IVK.Lifted.centralizer_le_normalizer_Ez z')
       card₁ := hcard₁
       card₂ := hcard₂
-      prod := ModelCfg.inf_sup_eq_sup_inf hq8 hs.z_inv hzS hcomm (ModelCfg.inf_eq_zpowers hc) hE
+      prod := ModelCfg.inf_sup_eq_sup_inf hq8 hs.z_inv hzS hcomm (LUComps.inf_eq hc) hE
         hA₁ hA₂ hcard₁ hcard₂
-      z_ex := ⟨z', ⟨ModelCfg.z_mem_left hc, ModelCfg.z_mem_right hc⟩, hs.z_inv, hzS,
+      z_ex := ⟨z', ⟨LUComps.z_mem₁ hc, LUComps.z_mem₂ hc⟩, hs.z_inv, hzS,
         ModelCfg.comm_of_center hs.z_cen⟩ }
 
 theorem model_c1_equiv {Gs : Type} [Group Gs] [Finite Gs] {p f : ℕ} {ε : ℤ} {z' : Gs}
@@ -279,7 +200,7 @@ theorem model_c1_equiv {Gs : Type} [Group Gs] [Finite Gs] {p f : ℕ} {ε : ℤ}
     rw [hpkg.layer]
   rw [hX] at hint himg
   have hXC : E₁ ⊔ E₂ ⊔ (S' : Subgroup Gs) ≤ centralizer ({z'} : Set Gs) :=
-    sup_le (by rw [← hpkg.layer]; exact ModelCfg.Ez_le_centralizer z')
+    sup_le (by rw [← hpkg.layer]; exact IVK.Lifted.Ez_le_centralizer z')
       (ModelCfg.le_centralizer_of_center hpkg.data.syl.z_cen)
   let φ : ↥(E₁ ⊔ E₂ ⊔ (S' : Subgroup Gs)) →* CentralizerBar z' :=
     (CFSG.GH74.GLS.Stage2.Local.toBar z').comp (Subgroup.inclusion hXC)

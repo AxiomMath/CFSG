@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6A
 public import CFSG.Quasithin.EmptyFaithful.SzN31Mas
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -171,15 +172,6 @@ theorem exists_threePlanes (hirr : IsIrr Γ ⊤) {P : Subgroup (GLV V)}
     · exact ⟨g₃, hg₃, rfl⟩
 
 
-theorem not_three_dvd_two_pow_sub_one_of_odd {d : ℕ} (hd : Odd d) : ¬ 3 ∣ 2 ^ d - 1 := by
-  obtain ⟨k, rfl⟩ := hd
-  have h : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hpos : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-  generalize 2 ^ (2 * k + 1) = x at h hpos ⊢
-  omega
-
 theorem Ctx.simple_or_planes (hC : Ctx Γ A) :
     (∀ U : Submodule (ZMod 2) V, Invariant (CFSG.Open.pCoreOf 3 Γ) U → U = ⊥ ∨ U = ⊤) ∨
       ∃ W : Fin 3 → Submodule (ZMod 2) V, ThreePlanes Γ (CFSG.Open.pCoreOf 3 Γ) W := by
@@ -203,7 +195,7 @@ theorem Ctx.simple_or_planes (hC : Ctx Γ A) :
       exact (Submodule.mem_bot (ZMod 2)).1 hv')
   have heven : Even n := by
     by_contra h
-    exact not_three_dvd_two_pow_sub_one_of_odd (Nat.not_even_iff_odd.1 h) hdvd
+    exact not_three_dvd_two_pow_sub_one (Nat.not_even_iff_odd.1 h) hdvd
   have hnpos : 0 < n := by
     rw [← hWn]
     have : Module.Finite (ZMod 2) W := Module.Finite.of_finite

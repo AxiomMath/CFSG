@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA312AW
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentRu
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Quasithin.Vol2.Ch10SecA312AA
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_ru_psl32
   have htord : orderOf ((ψ (z ^ k) : ↥CFSG.Sporadic.RuSchreier.ruP) :
       Equiv.Perm (Fin 4060)) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hord]
-  have hcard := CFSG.QuasithinUnique.Id2519.MathNoLayer.ru_centralizer_card (ψ (z ^ k)).2 htord
+  have hcard := GH74.Generic.S45.ru_card_centralizer_involution (ψ (z ^ k)).2 htord
   have hinj : Nat.card ↥B ≤ Nat.card ↥(CFSG.Sporadic.RuSchreier.ruP ⊓
       Subgroup.centralizer {((ψ (z ^ k) : ↥CFSG.Sporadic.RuSchreier.ruP) :
         Equiv.Perm (Fin 4060))}) := by

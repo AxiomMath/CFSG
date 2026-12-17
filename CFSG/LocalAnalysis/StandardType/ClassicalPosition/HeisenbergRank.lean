@@ -2,18 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.HeisenbergDescent
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.HeisenbergInduction
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
-
-private lemma heisRk_natCast_ne_zero {K : Type} [Field K] {p : ℕ} (hp : (p : K) ≠ 0) :
-    (p : AlgebraicClosure K) ≠ 0 := by
-  intro h
-  apply hp
-  apply (algebraMap K (AlgebraicClosure K)).injective
-  rw [← map_natCast (algebraMap K (AlgebraicClosure K)) p] at h
-  simpa using h
 
 theorem dvd_and_card_le_of_not_commute_lifts {K : Type} [Field K] {N p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hp : (p : K) ≠ 0) (E : Subgroup (GL (Fin N) K))
@@ -21,7 +14,7 @@ theorem dvd_and_card_le_of_not_commute_lifts {K : Type} [Field K] {N p : ℕ} [F
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center (GL (Fin N) K))
     (hnc : ∃ a ∈ E, ∃ b ∈ E, a * b ≠ b * a) :
     p ∣ N ∧ Nat.card (E ⧸ (Subgroup.center (GL (Fin N) K)).subgroupOf E) ≤ p ^ (N / p + 1) := by
-  have hpF : (p : AlgebraicClosure K) ≠ 0 := heisRk_natCast_ne_zero hp
+  have hpF : (p : AlgebraicClosure K) ≠ 0 := tcPSL_natCast_ne_zero hp
   obtain ⟨φ, hφ_inj, hker⟩ := HeisRank.exists_rep_over (F := AlgebraicClosure K) E
   have hpow' : ∀ g : E, φ g ^ p ∈ HeisRank.scalarAut (AlgebraicClosure K)
       (Fin N → AlgebraicClosure K) := by
@@ -65,7 +58,7 @@ theorem card_le_of_commute_lifts {K : Type} [Field K] {N p : ℕ}
     (hpow : ∀ a ∈ E, a ^ p ∈ Subgroup.center (GL (Fin N) K))
     (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) :
     Nat.card (E ⧸ (Subgroup.center (GL (Fin N) K)).subgroupOf E) ≤ p ^ (N - 1) := by
-  have hpF : (p : AlgebraicClosure K) ≠ 0 := heisRk_natCast_ne_zero hp
+  have hpF : (p : AlgebraicClosure K) ≠ 0 := tcPSL_natCast_ne_zero hp
   obtain ⟨φ, hφ_inj, hker⟩ := HeisRank.exists_rep_over (F := AlgebraicClosure K) E
   have hpow' : ∀ g : E, φ g ^ p ∈ HeisRank.scalarAut (AlgebraicClosure K)
       (Fin N → AlgebraicClosure K) := by

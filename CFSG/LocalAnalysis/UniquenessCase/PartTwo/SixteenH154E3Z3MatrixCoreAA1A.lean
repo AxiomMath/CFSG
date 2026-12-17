@@ -13,6 +13,8 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorLinear
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -70,7 +72,7 @@ theorem s16h_e3_Z3MatrixCoreAA1A_scalar_card :
     have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
     exact Module.finite_of_finite (ZMod 2)
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top,
-    Nat.card_units, s16h_e3_z3_card_omegaField_eq_four]
+    Nat.card_units, GorensteinLyons.OrderThreeHermitian.natCard_omegaField]
 
 theorem s16h_e3_Z3MatrixCoreAA1A_normal_two_eq_bot_of_le_normal
     {G : Type*} [Group G] {D K : Subgroup G} (hDK : D ≤ K)
@@ -123,7 +125,7 @@ theorem s16h_e3_Z3MatrixCoreAA1A_card_SL :
   rw [← Nat.card_congr
     (Matrix.SpecialLinearGroup.toGLKerEquiv (n := Fin 3) (R := OmegaField)).toEquiv]
   rw [Matrix.card_SL (n := Fin 3) (R := OmegaField), hGL, Nat.card_units,
-    s16h_e3_z3_card_omegaField_eq_four]
+    GorensteinLyons.OrderThreeHermitian.natCard_omegaField]
   norm_num
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

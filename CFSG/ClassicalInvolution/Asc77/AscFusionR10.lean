@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR9
 import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 public import CFSG.ClassicalInvolution.Asc77.AscFusionB
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +25,7 @@ theorem exists_order_four_comm (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup 
   classical
   obtain ⟨φ, hφs, hφk⟩ := exists_chart_of_classical hK
   have hKz := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hK
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hodd
   have hzK : z ∈ K := hKz.mem
@@ -192,11 +194,6 @@ theorem exists_order_four_comm (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup 
       exact hm1ne h6
     · exact h5
 
-omit [Finite G] in
-theorem le_oddCoreOf_of_normal_odd {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M :=
-  CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd_gen hNM hn hodd
-
 theorem exists_classical_of_twin_pairs (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G} {z₀ : G}
     (h₀ : IsClassicalMember p f K₀ z₀) {K K' : Subgroup G} {z : G}
     (hK : K ∈ CoreAssembly.conjClass K₀) (hK' : K' ∈ CoreAssembly.conjClass K₀)
@@ -218,12 +215,12 @@ theorem exists_classical_of_twin_pairs (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ 
   have hK'M : K' ≤ M := le_sup_right
   set N : Subgroup G := oddCoreOf M with hN
   have hMN : ∀ m ∈ M, m ∈ Subgroup.normalizer (N : Set G) := fun m hm =>
-    mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hOK : oddCoreOf K ≤ N := by
-    refine le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKM) ?_ (oddCoreOf_odd_natCard K)
+    refine Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKM) ?_ (oddCoreOf_odd_natCard K)
     refine sup_le ?_ ?_
-    · exact fun m hm => mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
-    · exact fun m hm => mem_normalizer_oddCoreOf_of_mem_normalizer' (hK'N hm)
+    · exact fun m hm => mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
+    · exact fun m hm => mem_normalizer_oddCore_of_mem_normalizer (hK'N hm)
   have hcN : ∀ u ∈ K, ∀ w ∈ K', ⁅u, w⁆ ∈ N := fun u hu w hw =>
     hOK (hcomm (Subgroup.commutator_mem_commutator hu hw)).1
   have hcN' : ∀ w ∈ K', ∀ u ∈ K, ⁅w, u⁆ ∈ N := fun w hw u hu => by

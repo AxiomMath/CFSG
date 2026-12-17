@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemL
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Cover
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7E64Facts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,8 +60,8 @@ theorem exists_oddCore_conj_comm {X A : Subgroup G} (hAX : A ≤ X) (hA2 : IsPGr
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hxN)
   obtain ⟨T, hT, hxT⟩ :=
     IsSylow2In.exists_ge hx2 (le_sup_right : Subgroup.zpowers x ≤ M ⊔ Subgroup.zpowers x)
-  have hTM : IsSylow2In (T ⊓ M) M := Asc77.isSylow2In_inf_of_le_normalizer hT le_sup_left hHN
-  obtain ⟨a, haM, hAa⟩ := Asc77.exists_conj_of_isSylow2In hTM hA2 (le_sup_right : A ≤ M)
+  have hTM : IsSylow2In (T ⊓ M) M := Sec7.isSylow2In_inf_of_normal hT le_sup_left hHN
+  obtain ⟨a, haM, hAa⟩ := Sec7.exists_conj_le_of_isSylow2In hTM hA2 (le_sup_right : A ≤ M)
   have ha' : a ∈ ((A ⊔ O : Subgroup G) : Set G) := by
     rw [sup_comm]
     exact haM
@@ -86,7 +87,7 @@ theorem exists_oddCore_conj_comm {X A : Subgroup G} (hAX : A ≤ X) (hA2 : IsPGr
       group
     rw [e]
     exact O.mul_mem (O.mul_mem (O.mul_mem (O.inv_mem ho) hc2) (hcomm y hy)) (hxO o ho)
-  have h1 := Sec13.L94T.eq_one_of_isPGroup_of_odd hT.2.1 hOodd hcT hcO
+  have h1 := eq_one_of_two_odd hT.2.1 hOodd hcT hcO
   calc (o⁻¹ * y * o) * x = (o⁻¹ * y * o) * x * (o⁻¹ * y * o)⁻¹ * x⁻¹ * (x * (o⁻¹ * y * o)) := by
         group
     _ = x * (o⁻¹ * y * o) := by rw [h1, one_mul]
@@ -208,12 +209,12 @@ theorem p23_ll3_pairs (hc : P23Cfg n Y R S t K' W u e g) (hZd : P23ZData t u e Z
   have hgN : g ∈ Subgroup.normalizer (W : Set Y) :=
     (iSup₂_le fun X hX => hX.2 :
       (⨆ X ∈ DSet (Om R) W, X) ≤ Subgroup.normalizer (W : Set Y)) hd.hg
-  have hgE : conjSub g (rLayer (Om R) e) = rLayer (Om R) e := conjSub_rLayer_eq hΩ (hNe hgN)
+  have hgE : conjSub g (rLayer (Om R) e) = rLayer (Om R) e := TwinMu.Pf3.conjSub_rLayer hΩ (hNe hgN)
   have hB2 : IsPGroup 2 (R₁ ⊔ R₁' : Subgroup Y) := by
     have hN : R₁ ≤ Subgroup.normalizer (R₁' : Set Y) := fun x hx =>
       mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes hx hcomm)
-    exact IsPGroup.to_sup_of_normal_right' (F7C.isPGroup_of_mem_RSet hRD.1)
-      (F7C.isPGroup_of_mem_RSet hR'D.1) hN
+    exact IsPGroup.to_sup_of_normal_right' (Thm3Step.S5.isPGroup_two_of_mem_RSet hRD.1)
+      (Thm3Step.S5.isPGroup_two_of_mem_RSet hR'D.1) hN
   have hBE : R₁ ⊔ R₁' ≤ rLayer (Om R) e := sup_le hR₁E hR₁'E
   have hcov := p23_cover_f hc hZd hUZ hf hUf
   obtain ⟨m, hm, rfl⟩ := hf
@@ -522,7 +523,7 @@ theorem p23E7LL3_of_lemLId (hL : P23E7LemLId n) :
           ⟨r, hR'Y hr⟩ * ⟨f, hfY⟩ * (⟨r, hR'Y hr⟩ : ↥YU)⁻¹ * (⟨f, hfY⟩ : ↥YU)⁻¹ from rfl,
           map_mul, map_mul, map_mul, map_inv, map_inv, hrx.eq]
         group
-      obtain ⟨o, ho, hof⟩ := F7L3.exists_oddCore_conj_comm hR'Y (F7C.isPGroup_of_mem_RSet hR')
+      obtain ⟨o, ho, hof⟩ := F7L3.exists_oddCore_conj_comm hR'Y (Thm3Step.S5.isPGroup_two_of_mem_RSet hR')
         hfY hfp hcomm
       have hoY : o ∈ YU := oddCoreOf_le_self YU ho
       have hR'o : conjSub o⁻¹ R' ≤ rLayer (Om R) f := by

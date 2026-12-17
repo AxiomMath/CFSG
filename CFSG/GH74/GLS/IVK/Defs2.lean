@@ -187,3 +187,20 @@ variable {F : Type} [Field F]
 end Models
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Rest
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.IVK
+
+public theorem isLnEps_of_equiv {n : ℕ} {K K' : Type} [Group K] [Group K'] {ε : ℤ} {q : ℕ} (e : K ≃* K')
+    (h : IsLnEps n K ε q) : IsLnEps n K' ε q := by
+  rcases h with ⟨h1, F, i1, i2, hF, ⟨f⟩⟩ | ⟨h1, F, i1, i2, hF, ⟨f⟩⟩
+  · exact Or.inl ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
+  · exact Or.inr ⟨h1, F, i1, i2, hF, ⟨e.symm.trans f⟩⟩
+
+end CFSG.GH74.GLS.Stage4.Rest

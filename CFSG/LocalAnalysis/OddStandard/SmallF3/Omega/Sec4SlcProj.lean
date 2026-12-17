@@ -10,32 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-lemma sec4_mem_sup_of_commute {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) := by
-    rw [Subgroup.le_normalizer_iff]
-    intro a ha b hb
-    have h : a * b * a⁻¹ = b := by rw [hcomm a ha b hb]; group
-    rwa [h]
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  change x ∈ (↑(A ⊔ B) : Set G) at hx
-  rw [hset, Set.mem_mul] at hx
-  obtain ⟨a, ha, b, hb, hab⟩ := hx
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
-lemma sec4_natCard_sup_of_commute_of_inf_bot [Finite G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hbot : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : ↥A × ↥B → ↥(A ⊔ B) := fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective f := fun p q hpq =>
-    Subgroup.mul_injective_of_disjoint (disjoint_iff.mpr hbot) (congrArg Subtype.val hpq)
-  have hsurj : Function.Surjective f := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := sec4_mem_sup_of_commute hcomm hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext rfl⟩
-  rw [Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩).symm, Nat.card_prod]
-
 lemma sec4_isPGroup_inf_eq_bot_of_odd_orderOf [Finite G] {H K : Subgroup G}
     (hodd : ∀ x ∈ H, Odd (orderOf x)) (hK : IsPGroup 2 K) : H ⊓ K = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

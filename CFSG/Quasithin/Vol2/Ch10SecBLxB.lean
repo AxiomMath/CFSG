@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecBLxA
 public import CFSG.RankThree.PartOne.HNB.Tools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -130,7 +132,7 @@ theorem transfer_two {n : ℕ} (m : Mem T S X Y V b n)
       rw [inf_of_le_left hVR, h2V] at hm
       exact Nat.eq_of_mul_eq_mul_right hVpos hm
     have hbR : Subgroup.zpowers b ≤ Subgroup.normalizer (R : Set G) :=
-      le_sup_right.trans (A3.sup_le_normalizer_commutator (blockQ Y) (Subgroup.zpowers b))
+      le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized (blockQ Y) (Subgroup.zpowers b))
     have hbV : Subgroup.zpowers b ≤ Subgroup.normalizer (V : Set G) :=
       Subgroup.zpowers_le.mpr (m.nat.norm m.bY)
     have hRbV : ⁅R, Subgroup.zpowers b⁆ ≤ V := by
@@ -150,7 +152,7 @@ theorem transfer_two {n : ℕ} (m : Mem T S X Y V b n)
     have hsolv : Group.IsSolvable (blockQ Y) := by
       have := hQ2.isNilpotent
       infer_instance
-    have hcc := CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable
+    have hcc := GL83.commutator_double_eq_self
       (Subgroup.zpowers b) (blockQ Y) (Subgroup.zpowers_le.mpr (C1.le_normalizer_blockQ Y m.bY))
       hcop hsolv
     rw [← hR] at hcc
@@ -160,7 +162,7 @@ theorem transfer_two {n : ℕ} (m : Mem T S X Y V b n)
 
 omit [Finite G] in
 theorem commutator_le_inf {n : ℕ} (m : Mem T S X Y V b n) : ⁅S, Subgroup.zpowers b⁆ ≤ S ⊓ Y :=
-  le_inf (commutator_zpowers_le m.bS)
+  le_inf (commutator_zpowers_le_self m.bS)
     ((Subgroup.commutator_mono le_rfl (Subgroup.zpowers_le.mpr m.bY)).trans
       (Subgroup.le_normalizer_iff_commutator_le_right.mp m.SY))
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ47e
 public import CFSG.Quasithin.Recognition.RuTypeJ47Mat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Open CFSG.Quasithin
 
 theorem quaternion_comm_eq' : ((QuaternionGroup.xa 0 : QuaternionGroup 2) * .a 1)⁻¹ *
     (.a 1 * .xa 0) = .a 2 := by decide
-
-theorem quaternion_a_two_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
-theorem quaternion_a_two_sq : (QuaternionGroup.a 2 : QuaternionGroup 2) ^ 2 = 1 := by decide
 
 namespace RuDataM
 
@@ -107,7 +104,7 @@ theorem not_comm_T5 :
     · have h2 := congrArg Subtype.val (congrArg e.symm quaternion_a_two_sq)
       rwa [map_pow, map_one, Subgroup.coe_pow, Subgroup.coe_one] at h2
     · intro h0
-      apply quaternion_a_two_ne
+      apply q8_ne
       have h3 : e.symm (.a 2) = 1 := Subtype.ext (by rw [Subgroup.coe_one]; exact h0)
       rw [← map_one e.symm] at h3
       exact e.symm.injective h3

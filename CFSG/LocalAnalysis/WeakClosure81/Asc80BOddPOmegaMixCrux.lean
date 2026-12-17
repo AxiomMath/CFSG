@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
 import CFSG.SignalizerFunctorTheorem.NonLocal.OrthRat
 import CFSG.LieType.SeitzGeneration.OrthCommutator
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -27,15 +29,9 @@ private lemma map_mul_self {B : V →ₗ[K] V} {β : K} (h2 : (2 : K) ≠ 0)
     (hBsa : ∀ u w, polar Q (B u) w = polar Q u (B w)) (v : V) :
     Q (B v) = β * Q v := by
   have h : (2 : K) * Q (B v) = (2 : K) * (β * Q v) := by
-    rw [← polar_self_eq_two_mul, polar_map_mul_self hB2 hBsa, polar_self_eq_two_mul]
+    rw [← HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_map_mul_self hB2 hBsa, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   exact mul_left_cancel₀ h2 h
-
-omit [Finite K] [FiniteDimensional K V] in
-private lemma polar_map_invol {A : V →ₗ[K] V} (hAQ : ∀ v, Q (A v) = Q v) (u w : V) :
-    polar Q (A u) (A w) = polar Q u w := by
-  unfold QuadraticMap.polar
-  rw [← map_add, hAQ, hAQ, hAQ]
 
 omit [Finite K] [FiniteDimensional K V] in
 private lemma map_invol_eichler {A : V →ₗ[K] V} (hAQ : ∀ v, Q (A v) = Q v) (u w x : V) :
@@ -64,7 +60,7 @@ private lemma map_mul_self_eichler {B : V →ₗ[K] V} {β : K} (h2 : (2 : K) �
     rw [eichler_apply h.1 h.2, eichler_apply hBu hBw]
     simp only [map_sub, map_add, map_smul]
     rw [polar_smul_right_eq, polar_map_mul_self hB2 hBsa, polar_map_mul_self hB2 hBsa,
-      map_smul_eq_sq, map_mul_self h2 hB2 hBsa]
+      ClassicalGroups.Orthogonal.map_smul_eq_sq, map_mul_self h2 hB2 hBsa]
     simp only [smul_smul]
     have hc1 : β * polar Q x u * β⁻¹ = polar Q x u := by
       have h : β * polar Q x u * β⁻¹ = polar Q x u * (β * β⁻¹) := by ring
@@ -382,10 +378,10 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
       congr 1
       field_simp
     rw [hinv, hE3_def, map_mul_self_eichler h2 hβ0 hB2 hBsa u (γ • Bm u) x, hsub]
-    have hQγu : Q (γ • u) = 0 := by rw [map_smul_eq_sq, huQ, mul_zero]
+    have hQγu : Q (γ • u) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, huQ, mul_zero]
     have hpol : polar Q (Bm u) (γ • u) = 0 := by
       rw [polar_smul_right_eq, polar_comm Q (Bm u) u, huBm, mul_zero]
-    rw [CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap hBmuQ hQγu hpol,
+    rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hBmuQ hQγu hpol,
       eichler_smul_left]
     rw [show γ • (-(Bm u)) = -(γ • Bm u) by rw [smul_neg]]
   have hE3inv_comm : ∀ x, Bm (E3⁻¹ x) = E3 (Bm x) := by
@@ -420,14 +416,14 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
   set a : K := polar Q up u with ha_def
   set q : K := polar Q up (Bm u) with hq_def
   have haQ : a = 2 * Q up := by
-    rw [ha_def, ← hu_sum, polar_add_right, horth_up_um, add_zero, polar_self_eq_two_mul]
+    rw [ha_def, ← hu_sum, polar_add_right, horth_up_um, add_zero, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hqBm : q = polar Q up (Bm up) := by
     rw [hq_def, ← hu_sum, map_add, polar_add_right,
       horth up hupVp (Bm um) (hBmVm um humVm), add_zero]
   have hBmu_u : polar Q (Bm u) u = 0 := by rw [polar_comm]; exact huBm
-  have huu : polar Q u u = 0 := by rw [polar_self_eq_two_mul, huQ, mul_zero]
+  have huu : polar Q u u = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, huQ, mul_zero]
   have hBmu_Bmu : polar Q (Bm u) (Bm u) = 0 := by
-    rw [polar_self_eq_two_mul, hBQ, huQ, mul_zero]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hBQ, huQ, mul_zero]
     simp
   have hzBmu : polar Q z (Bm u) = 0 := by rw [polar_comm]; exact hBmuz
   have hstep1 : E3⁻¹ up = up - (γ * a) • Bm u + (γ * q) • u := by
@@ -436,7 +432,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
     rw [hinv, eichler_apply (u := u) (w := -(γ • Bm u)) (x := up) huQ
       (by rw [polar_neg_right, polar_smul_right_eq, huBm, mul_zero, neg_zero])]
     have hQw : Q (-(γ • Bm u)) = 0 := by
-      rw [QuadraticMap.map_neg, map_smul_eq_sq, hBQ, huQ]
+      rw [QuadraticMap.map_neg, ClassicalGroups.Orthogonal.map_smul_eq_sq, hBQ, huQ]
       simp
     have hpw : polar Q up (-(γ • Bm u)) = -(γ * q) := by
       rw [polar_neg_right, polar_smul_right_eq, ← hq_def]
@@ -448,13 +444,13 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
         (by rw [polar_smul_right_eq, huz, mul_zero])]
     have hpu : polar Q (up - (γ * a) • Bm u + (γ * q) • u) u = a := by
       rw [polar_add_left, polar_sub_left, ← ha_def, polar_smul_left_eq, polar_smul_left_eq,
-        polar_comm Q (Bm u) u, huBm, polar_self_eq_two_mul, huQ]
+        polar_comm Q (Bm u) u, huBm, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, huQ]
       ring
     have hpz : polar Q (up - (γ * a) • Bm u + (γ * q) • u) ((2 : K)⁻¹ • z) = 0 := by
       rw [polar_smul_right_eq, polar_add_left, polar_sub_left, hupz, polar_smul_left_eq,
         polar_smul_left_eq, hBmuz, huz]
       ring
-    have hQz2 : Q ((2 : K)⁻¹ • z) = (2 : K)⁻¹ ^ 2 * Q z := by rw [map_smul_eq_sq]
+    have hQz2 : Q ((2 : K)⁻¹ • z) = (2 : K)⁻¹ ^ 2 * Q z := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq]
     rw [hpu, hpz, hQz2]
     module
   have hstep3 : E2 (E1 (E3⁻¹ up)) = E1 (E3⁻¹ up) + (q * (2 * β)⁻¹) • Bm z
@@ -466,7 +462,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
       rw [hstep1]
       rw [polar_sub_left, polar_add_left, polar_add_left, polar_sub_left, ← hq_def,
         polar_smul_left_eq, polar_smul_left_eq, polar_smul_left_eq, polar_smul_left_eq,
-        polar_self_eq_two_mul, hBQ, huQ, huBm, hzBmu]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hBQ, huQ, huBm, hzBmu]
       ring
     have hpyz : polar Q (E3⁻¹ up + (a / 2) • z - ((2 : K)⁻¹ ^ 2 * Q z * a) • u)
         ((2 * β)⁻¹ • Bm z) = (2 * β)⁻¹ * (a / 2 * s) := by
@@ -476,7 +472,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
         polar_smul_left_eq, hBmu_Bmz, huBmz, hs_def]
       ring
     have hQbz : Q ((2 * β)⁻¹ • Bm z) = (2 * β)⁻¹ ^ 2 * (β * Q z) := by
-      rw [map_smul_eq_sq, hBQ]
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hBQ]
     rw [hpy, hpyz, hQbz]
     module
   set C1 : K := γ * q - (2 : K)⁻¹ ^ 2 * Q z * a with hC1_def
@@ -537,7 +533,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
       horth' um humVm (Bm up) (hBmVp up hupVp), ← hqBm] at h
     linear_combination h
   have hUm : polar Q um um = -a := by
-    rw [polar_self_eq_two_mul, hQum, haQ]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQum, haQ]
     ring
   have hdet : β * (polar Q um um) ^ 2 - (polar Q um (Bm um)) ^ 2 ≠ 0 := by
     rw [hUm, hBum, haQ]

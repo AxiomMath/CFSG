@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21AutFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinL2p
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -135,8 +137,8 @@ theorem odd_pair_psl2
   set H : Subgroup (PSL2 F) := Subgroup.zpowers a ⊔ Subgroup.zpowers b with hH
   have hHq : ∀ h ∈ H, h ^ q = 1 := by
     intro h hh
-    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute (A := Subgroup.zpowers a)
-      (B := Subgroup.zpowers b) (fun x hx y hy => by
+    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_comm (H := Subgroup.zpowers a)
+      (K := Subgroup.zpowers b) (fun x hx y hy => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         exact (hcommute.zpow_zpow i j).eq) hh

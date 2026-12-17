@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporNineSub
 import CFSG.LocalAnalysis.WeakClosure81.W18ASNineCF
 import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S37
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,7 +91,7 @@ theorem E_inf_L_ne_bot (h620 : m.C620) : m.E ⊓ m.L ≠ ⊥ := by
     rw [← inf_assoc, inf_of_le_left hEA]; exact hbot
   have hcomm : ∀ x ∈ m.E, ∀ y ∈ m.A ⊓ m.L, x * y = y * x := fun x hx y hy =>
     (m.isElemAbelian_A.1.is_comm.comm ⟨x, hEA hx⟩ ⟨y, hy.1⟩ |> congrArg Subtype.val)
-  have hcard := card_sup_of_commute_of_disjoint hcomm hdisj
+  have hcard := card_sup_of_comm hcomm hdisj
   rw [m.d.E_card, m.card_A_inf_L h620] at hcard
   have hle : Nat.card ↥(m.E ⊔ (m.A ⊓ m.L)) ≤ Nat.card ↥m.A :=
     Subgroup.card_le_of_le (sup_le hEA inf_le_left)

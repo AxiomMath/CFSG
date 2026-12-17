@@ -97,7 +97,7 @@ theorem y6_sylow_of_self_normalizing {G : Type} [Group G] [Finite G] {K C : Subg
       exact hEq (le_antisymm hCkP hPC)
     have : Group.IsNilpotent ↥(P : Subgroup ↥K) := IsPGroup.isNilpotent P.isPGroup
     have hNC := Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup ↥K))
-    obtain ⟨x, hx_norm, hx_not⟩ := _root_.IsConcreteLE.exists_of_lt (hNC H hHlt)
+    obtain ⟨x, hx_norm, hx_not⟩ := _root_.exists_mem_notMem_of_lt (hNC H hHlt)
     have hxK_norm : (x : ↥K) ∈ normalizer Ck := by
       have h1 : x ∈ (normalizer Ck).subgroupOf (P : Subgroup ↥K) := by
         rw [Subgroup.subgroupOf_normalizer_eq hCkP]

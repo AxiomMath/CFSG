@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenOuterTriA2
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -45,7 +47,7 @@ theorem compsNormal_triD4_field {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ' ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ' _ c
+    exact pow_apply_eq_pow_of_frobenius hφ' _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord', hff']; exact ⟨p, by ring⟩), hφord', hff',

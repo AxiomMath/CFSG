@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32b
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL31d
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem comm_z_of_mem_X {c : G} (hc : c ∈ D.X) : c * D.z = D.z * c :=
 
 theorem isSylowOf_z : IsSylowOf 2 ((D.S : Subgroup G) ⊓ centralizer ({D.z} : Set G))
     (centralizer ({D.z} : Set G)) :=
-  isSylowOf_inf_centralizer_of_le (isSylowOf_top D.S) D.S_le_centralizer_z
+  isSylowOf_inf_centralizer_of_le (CGT.Higman76.isSylowOf_coe_sylow D.S) D.S_le_centralizer_z
 
 theorem not_conj_x_z :
     ¬ ∃ g : G, g⁻¹ * D.x * g = D.z := by

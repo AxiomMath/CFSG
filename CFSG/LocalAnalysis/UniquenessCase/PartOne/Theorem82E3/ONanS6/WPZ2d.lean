@@ -71,23 +71,11 @@ variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
 variable (c : Ctx82E3 D) {P A : Subgroup G} {a : G}
 
-theorem rank_three_le
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
-    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3 := by
-  have hNP : Subgroup.normalizer (P : Set G) ≤ D.M :=
-    normalizer_sylow_le_M_of_onan c hON hP hNZ
-  have hPtop : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤ :=
-    isSylowOf_top_of_normalizer_le hP hNP
-  have h := CFSG.pRank_le_of_isSylowOf_le Nat.prime_three hPtop.le hPtop hP.le
-  rwa [c.pRank_three_M] at h
-
 theorem centerDescend_of_inner {A : Type*} [Group A] (β : MulAut A) {t : A}
     (ht : MulAut.conj t = β) :
     CFSG.RankThree.PartTwo.KFacts.centerDescend A β =
       MulAut.conj ((QuotientGroup.mk t : A ⧸ Subgroup.center A)) := by
-  rw [← ht, CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj]
+  rw [← ht, PartTwo.KFacts.centerDescend_conj]
 
 theorem centerDescend_inner_data {A : Type*} [Group A] (β : MulAut A) {t : A}
     (ht : MulAut.conj t = β) :
@@ -95,21 +83,12 @@ theorem centerDescend_inner_data {A : Type*} [Group A] (β : MulAut A) {t : A}
       CFSG.RankThree.PartTwo.KFacts.centerDescend A β = MulAut.conj v :=
   ⟨QuotientGroup.mk t, centerDescend_of_inner β ht⟩
 
-theorem conj_injective_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : Function.Injective (MulAut.conj : B →* MulAut B)) :
-    Function.Injective (MulAut.conj : A →* MulAut A) := by
-  intro a a' h
-  apply e.injective
-  apply hB
-  rw [← CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj e a,
-    ← CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj e a', h]
-
 omit [Finite G] in
 theorem conj_injective_J0 {J : Subgroup G} (e : J0 J ≃* CFSG.Blueprint.NativeSporadic.J2)
     (hconjJ2 : Function.Injective
       (MulAut.conj : CFSG.Blueprint.NativeSporadic.J2 →* MulAut _)) :
     Function.Injective (MulAut.conj : J0 J →* MulAut (J0 J)) :=
-  conj_injective_of_mulEquiv (A := J0 J) (B := CFSG.Blueprint.NativeSporadic.J2) e hconjJ2
+  conj_injective_of_mulEquiv (G := J0 J) (H := CFSG.Blueprint.NativeSporadic.J2) e hconjJ2
 
 theorem orderOf_eq_seven_of_conj {A : Type*} [Group A]
     (hconjA : Function.Injective (MulAut.conj : A →* MulAut A))
@@ -161,7 +140,7 @@ theorem inner_of_pow_seven_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A 
   obtain ⟨b, hb⟩ := hB (MulAut.congr e σ) hσ'
   refine ⟨e.symm b, ?_⟩
   apply (MulAut.congr e).injective
-  rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, MulEquiv.apply_symm_apply, hb]
+  rw [congr_mulAutConj, MulEquiv.apply_symm_apply, hb]
 
 theorem exists_noncentral_three_of_thetaComponent {C : Type} [Group C] [Finite C]
     {L : Subgroup C} (hL : L ∈ CFSG.RankThree.thetaComponents 3 C)

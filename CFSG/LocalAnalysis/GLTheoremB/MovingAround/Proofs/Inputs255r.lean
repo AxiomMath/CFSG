@@ -23,7 +23,7 @@ theorem sporNoChevTwoDown_of_census {p : ℕ} (hp : p.Prime) {name : TauCeti.Spo
   rintro S _ _ ⟨e⟩ s hs I hI hc
   obtain ⟨hI', ⟨eI⟩⟩ := Inputs1415.comp_transport hp (e.trans b.symm) hI
   exact hT _ (hC _ (by rw [MulEquiv.orderOf_eq, hs]) _ hI')
-    (CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eI hc)
+    (GLTheoremA.I141F.isChevSimple_congr' eI hc)
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs255r
 

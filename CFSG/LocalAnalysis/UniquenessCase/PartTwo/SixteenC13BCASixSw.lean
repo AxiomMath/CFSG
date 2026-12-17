@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCASixAux
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCASixConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,15 +57,15 @@ theorem s16c13bcA_six_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
     (hP2.to_le inf_le_left) (fun w hw => (Subgroup.mem_inf.1 hw).2)
     (fun w hw => by
       rw [hsup]
-      exact s16c13bcA_wTil_map_eq ⊥ V hV L
-        (s16c13bcA_map_eq_of_mem_normalizer (Subgroup.mem_inf.1 hw).2))
+      exact s16c13bc_wTil_map_eq ⊥ V hV L
+        (map_conj_eq_of_mem_normalizer' (Subgroup.mem_inf.1 hw).2))
   have hst : ∀ w ∈ barSub ⊥ V hV (E3.wClos V D.k D.T),
       (lBar ⊥ V hV L).map (MulAut.conj w).toMonoidHom = lBar ⊥ V hV L →
         (J₀.map (z ^ k).toMonoidHom).map w.toMonoidHom = J₀.map (z ^ k).toMonoidHom :=
-    fun w hw hwn => hkst w (Subgroup.mem_inf.2 ⟨hw, s16c13bcA_mem_normalizer_of_map_eq hwn⟩)
+    fun w hw hwn => hkst w (Subgroup.mem_inf.2 ⟨hw, mem_normalizer_of_map_conj_eq' hwn⟩)
   have hJW : J₀.map (z ^ k).toMonoidHom ≤ wTil ⊥ V hV L := hsup ▸ hkle
   obtain ⟨a, haJ, ha1, n, hn1, hnfix, hψn⟩ := s16c13bc_swap_fixed
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) hP2 htW (fun w hw => hpair w (hWM hw)) hsq
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) hP2 htW (fun w hw => hpair w (hWM hw)) hsq
     (fun w hw hwn => s16c13bc_conj_pair_stable htM htne hM2 (hWM hw) hwn) hJW hk0 hfixt
     (s16c13bcA_six_fixfree hfix₀ hzL k) hst
   obtain ⟨ψ, hψL, hψo, hψa⟩ := s16c13bcA_six_psi hψ₃ hzL haJ ha1

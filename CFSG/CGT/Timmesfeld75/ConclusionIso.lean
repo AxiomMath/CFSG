@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CGT.Timmesfeld75.NodeAux
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,29 +75,20 @@ theorem zStarCase_of_mulEquiv (e : H ≃* H') (h : ZStarCase H) : ZStarCase H' :
     exact Subgroup.mem_map_of_mem _ (h (e.symm x) (e.symm y))
   simpa using hmem
 
-theorem map_commutator_mulEquiv (e : H ≃* H') :
-    (commutator H).map e.toMonoidHom = commutator H' := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
 theorem isCoveringOfList_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
     IsCoveringOfList H → IsCoveringOfList H' := by
   rintro ⟨hperfect, Z, hZ, hnormal, hlist⟩
   have hnormal' : (Z.map e.toMonoidHom).Normal := hnormal.map _ e.surjective
   refine ⟨?_, Z.map e.toMonoidHom, ?_, hnormal', ?_⟩
-  · rw [← map_commutator_mulEquiv e, hperfect, Subgroup.map_top_of_surjective _ e.surjective]
+  · rw [← sk_map_commutator e, hperfect, Subgroup.map_top_of_surjective _ e.surjective]
   · exact (Subgroup.map_mono hZ).trans (Subgroup.map_center_le_center e.surjective)
   · exact ListGroup.of_mulEquiv (QuotientGroup.congr Z (Z.map e.toMonoidHom) e rfl) hlist
-
-theorem isElemAbelian_map_mulEquiv {p : ℕ} (e : H ≃* H') {E : Subgroup H}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map e.toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem conclusionFor_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
     ConclusionFor H → ConclusionFor H' := by
   rintro ⟨N, hN, habel, hcase⟩
   have hN' : (N.map e.toMonoidHom).Normal := hN.map _ e.surjective
-  refine ⟨N.map e.toMonoidHom, hN', isElemAbelian_map_mulEquiv e habel, ?_⟩
+  refine ⟨N.map e.toMonoidHom, hN', LocalAnalysis.GLTheoremA.S8.CoRows.isElemAbelian_map_equiv e habel, ?_⟩
   have φ : H ⧸ N ≃* H' ⧸ N.map e.toMonoidHom := QuotientGroup.congr N _ e rfl
   rcases hcase with h | h
   · exact Or.inl (zStarCase_of_mulEquiv φ h)

@@ -113,21 +113,6 @@ theorem ggLin_apply_ofMul_eq_iff (ι : Additive E ≃+ V) (ψ : MulAut E) (b c :
   rw [ggLin_apply_ofMul]
   exact ι.injective.eq_iff.trans Additive.ofMul.injective.eq_iff
 
-theorem exists_smul_ggLin_sub_eq_of_forall_mem_zpowers (ι : Additive E ≃+ V)
-    (hcomm : ∀ x y : E, x * y = y * x) {ψ : MulAut E} {a : E}
-    (hmod : ∀ b : E, b⁻¹ * ψ b ∈ Subgroup.zpowers a) (u : V) :
-    ∃ c : ZMod p, ggLin (p := p) ι ψ u - u = c • ι (Additive.ofMul a) := by
-  obtain ⟨b, rfl⟩ : ∃ b : Additive E, ι b = u := ι.surjective u
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hmod (Additive.toMul b))
-  refine ⟨(k : ZMod p), ?_⟩
-  have hψeq : ψ (Additive.toMul b) * (Additive.toMul b)⁻¹ = a ^ k := by
-    have h2 : ψ (Additive.toMul b) = Additive.toMul b * a ^ k := by rw [hk]; group
-    rw [h2]
-    rw [← (show Commute a (Additive.toMul b) from hcomm a (Additive.toMul b)).zpow_left k]
-    group
-  rw [show b = Additive.ofMul (Additive.toMul b) from (ofMul_toMul b).symm,
-    ggLin_apply_ofMul_sub, hψeq, ofMul_zpow, map_zsmul, Int.cast_smul_eq_zsmul (ZMod p)]
-
 end Linear
 
 section Image
@@ -185,3 +170,14 @@ theorem exists_mulEquiv_eq_mk_of_center_eq_bot {L P : Type*} [Group L] [Group P]
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+public theorem ggLinImage_bot {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G} {V : Type}
+    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) :
+    ggLinImage (p := p) ι (⊥ : Subgroup G) = ⊥ := by
+  ext v
+  rw [mem_ggLinImage]
+  simp
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement

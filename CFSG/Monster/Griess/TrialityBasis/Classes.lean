@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Griess.TrialityBasis.Labels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +11,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.Griess
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Subgroup
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 abbrev LtPair : Type := {p : Fin 24 × Fin 24 // p.1 < p.2}
 
@@ -426,3 +425,13 @@ theorem mk_rOct_eq_iff {d d' : OctadWord} {δ δ' : Finset (Fin 24)} (hδ : δ �
     rw [this]
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Griess.OctadInv
+
+public theorem four_dvd_card_octSupp (d : OctadWord) : 4 ∣ (octSupp d).card := by
+  rw [card_octSupp]
+  norm_num
+
+end CFSG.Monster.Griess.OctadInv

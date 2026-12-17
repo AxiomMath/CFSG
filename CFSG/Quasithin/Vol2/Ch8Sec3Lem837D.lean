@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Der6DMain
 public import CFSG.Quasithin.EmptyFaithful.S152He4Groups
 public import CFSG.Quasithin.EmptyFaithful.S152He4Inv
 public import CFSG.Quasithin.EmptyFaithful.S152He4Quot
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -27,7 +29,7 @@ open S152N
     change (if q = 1 then (p * p').1 else (p * p').2) =
       (if q = 1 then p.1 else p.2) *
         (if (1 : Multiplicative (ZMod 2))⁻¹ * q = 1 then p'.1 else p'.2)
-    rw [one_inv_mul_mz2]
+    rw [one_inv_mul]
     rcases mz2_cases q with rfl | rfl <;> simp
 
 theorem baseW_left (p : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) (q : Multiplicative (ZMod 2)) :
@@ -42,16 +44,6 @@ theorem isSolvable_W3 : Group.IsSolvable W3 := by
   rcases mz2_cases q with rfl | rfl
   · exact ite_eq_left rfl
   · exact ite_eq_right tq_ne_one
-
-theorem mul_comm_of_mem_Shat {a b : MulAut WMod} (ha : a ∈ Shat) (hb : b ∈ Shat) :
-    a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat hb)
-  have hab : (a * b)⁻¹ = a * b :=
-    inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat (Shat.mul_mem ha hb))
-  calc a * b = (a * b)⁻¹ := hab.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
 
 theorem isSolvable_stabE : Group.IsSolvable ↥stabE := by
   have : Group.IsSolvable W3 := isSolvable_W3
@@ -72,25 +64,6 @@ open scoped IsMulCommutative
 namespace Ch837
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_bot_of_perfect_of_isSolvable {Γ : Type*} [Group Γ] {B : Subgroup Γ}
-    (hB : ⁅B, B⁆ = B) [Group.IsSolvable B] : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
 
 theorem le_centralizer_of_perfect (h326 : Stmt3_2_6C)
     {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I) (hV : IsElemAbelian 2 (fsuV T I))

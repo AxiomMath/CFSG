@@ -3,6 +3,9 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -20,37 +23,13 @@ section Quadratic
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
-theorem eq_one_of_ne_zero_zmod2 {a : ZMod 2} (h : a ≠ 0) : a = 1 :=
-  (zmod2_cases a).resolve_left h
-
-theorem eq_zero_of_ne_one_zmod2 {a : ZMod 2} (h : a ≠ 1) : a = 0 :=
-  (zmod2_cases a).resolve_right h
-
-theorem polar_eq_zero_of_singular {U : Submodule (ZMod 2) V} (hUq : ∀ u ∈ U, q u = 0) {a b : V}
-    (ha : a ∈ U) (hb : b ∈ U) : polar q a b = 0 := by
-  rw [polar, hUq _ (U.add_mem ha hb), hUq a ha, hUq b hb, sub_zero, sub_zero]
-
 theorem le_orthogonal_of_singular {U : Submodule (ZMod 2) V} (hUq : ∀ u ∈ U, q u = 0) :
     U ≤ LinearMap.BilinForm.orthogonal q.polarBilin U := by
   intro x hx
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   intro n hn
   rw [polarBilin_apply_apply]
-  exact polar_eq_zero_of_singular hUq hn hx
-
-theorem eq_of_mem_of_finrank_le_one [FiniteDimensional (ZMod 2) V] {K : Submodule (ZMod 2) V}
-    (hK : finrank (ZMod 2) K ≤ 1) {a b : V} (ha : a ∈ K) (hb : b ∈ K) (ha0 : a ≠ 0)
-    (hb0 : b ≠ 0) : a = b := by
-  obtain ⟨v, hv⟩ := finrank_le_one_iff.mp hK
-  have key : ∀ x ∈ K, x ≠ 0 → x = (v : V) := by
-    intro x hx hx0
-    obtain ⟨c, hc⟩ := hv ⟨x, hx⟩
-    rcases zmod2_cases c with rfl | rfl
-    · rw [zero_smul] at hc
-      exact absurd (congrArg Subtype.val hc).symm hx0
-    · rw [one_smul] at hc
-      exact (congrArg Subtype.val hc).symm
-  rw [key a ha ha0, key b hb hb0]
+  exact polar_eq_zero_of_mem hUq hn hx
 
 theorem sup_span_eq_of_ne [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V}
     (hU2 : finrank (ZMod 2) U = 2) {a b : V} (ha : a ∈ U) (hb : b ∈ U) (ha0 : a ≠ 0)

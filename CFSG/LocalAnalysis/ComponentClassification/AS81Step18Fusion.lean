@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Fix
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFourGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +25,7 @@ theorem exists_isSylowOf_le_centralizer {N H K : Subgroup G} {t : G} (hHN : H �
   obtain ⟨a, haH, hat⟩ := AS76b.exists_conj_mem_of_isSylowOf hQ htH (n := 1)
     (by rw [pow_one]; exact ht)
   have hPH : IsSylowOf 2 (rightConjugate Q a) H := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hQ a
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hQ a
     rwa [(rightConjugate_eq_self_iff H a).mpr (le_normalizer haH)] at h
   have hPN : IsSylowOf 2 (rightConjugate Q a) N := by
     rw [isSylowOf_iff] at hPH ⊢
@@ -83,15 +87,6 @@ theorem relIndex_centralizer_eq_card_map (hφ : IsActionHom L M φ) {H : Subgrou
     (H ⊓ centralizer (L : Set G)).relIndex H =
       Nat.card ((H.subgroupOf (normalizer (L : Set G))).map φ) := by
   rw [inf_relIndex_left, ← relIndex_subgroupOf hH, ← ker_actionHom hφ, relIndex_ker]
-
-omit [Finite G] in
-theorem odd_orderOf_of_mem_inf (hZ : Odd (Nat.card (center ↥L))) {d : G} (hdL : d ∈ L)
-    (hdC : d ∈ centralizer (L : Set G)) : Odd (orderOf d) := by
-  have hdZ : (⟨d, hdL⟩ : ↥L) ∈ center ↥L :=
-    mem_center_iff.mpr fun y => Subtype.ext ((mem_centralizer_iff.mp hdC) y y.2)
-  have h1 := Subgroup.orderOf_dvd_natCard (center ↥L) hdZ
-  rw [Subgroup.orderOf_mk] at h1
-  exact hZ.of_dvd_nat h1
 
 omit [Finite G] in
 theorem orderOf_actionHom (hφ : IsActionHom L M φ)
@@ -236,21 +231,10 @@ theorem isSylowOf_range_actionHom_comp {P : Subgroup G} (hP : IsSylowOf 2 P ⊤)
     rw [isSylowOf_iff] at h1
     exact h1.2.2 (h2.trans (index_dvd_of_le hle))
 
-omit [Finite G] in
-theorem centerIn_eq_map_center' (A : Subgroup G) : centerIn A = (center ↥A).map A.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxA, hxC⟩
-    exact ⟨⟨x, hxA⟩, mem_center_iff.mpr fun y => Subtype.ext (mem_centralizer_iff.mp hxC y y.2),
-      rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_iff.mpr fun a ha =>
-      congrArg Subtype.val (mem_center_iff.mp hy ⟨a, ha⟩)⟩
-
 omit [Finite G] [Finite Ω] in
 theorem card_centerIn_eq_of_mulEquiv {A : Subgroup G} {B : Subgroup Ω} (e : ↥A ≃* ↥B) :
     Nat.card (centerIn A) = Nat.card (centerIn B) := by
-  rw [centerIn_eq_map_center', centerIn_eq_map_center', card_map_of_injective A.subtype_injective,
+  rw [Sec2.centerIn_eq_map, Sec2.centerIn_eq_map, card_map_of_injective A.subtype_injective,
     card_map_of_injective B.subtype_injective, ← map_center_eq e,
     card_map_of_injective e.injective]
 
@@ -408,7 +392,7 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
         have hk'N' : k' ∈ normalizer (N' : Set G) :=
           hN'n ⟨hk'L, mem_centralizer_singleton_iff.mpr hk't⟩
         rw [← hk'y]
-        refine AS76b.mem_normalizer_of_map_conj_le ?_
+        refine mem_normalizer_of_map_le ?_
         rintro _ ⟨_, ⟨n, hn, rfl⟩, rfl⟩
         refine ⟨⟨k', le_normalizer hk'L⟩ * n * ⟨k', le_normalizer hk'L⟩⁻¹, ?_, ?_⟩
         · replace hn : (n : G) ∈ N' := hn
@@ -451,7 +435,7 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
     · exact hPN.2.2 h
     · exact hNodd h
   have hS'G : IsSylowOf 2 (rightConjugate P g) ⊤ := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hPG g
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hPG g
     rwa [rightConjugate_top] at h
   have hPt' : P ≤ centralizer ({t} : Set G) := hPt
   have hS'z : rightConjugate P g ≤ centralizer ({z} : Set G) := by
@@ -463,7 +447,7 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
     have e' : z * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [ht]; group
     rw [e, e', h1.eq]
   have hS'L : rightConjugate P g ≤ normalizer (rightConjugate L g : Set G) :=
-    rightConjugate_le_normalizer_rightConjugate hPN.le g
+    AschbacherTheorem3.rightConjugate_le_normalizer hPN.le g
   exact rightConjugate_eq_of_sylow_le hz hzL
     (fun S' hS' hS'z => card_centerIn_of_fusionModel hD hφ hφT hCL hS' (hS'z.trans hzL))
     hS'G hS'z hS'L
@@ -497,7 +481,7 @@ theorem exists_mem_inf_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T)
     {R : Subgroup G} (hRN : R ≤ normalizer (L : Set G)) (hRe : IsElemAbelian 2 R)
     (hR4 : Nat.card R = 4) : ∃ r ∈ R ⊓ L, r ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hR2 : IsPGroup 2 R := isPGroup_two_of_isElemAbelian hRe
+  have hR2 : IsPGroup 2 R := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hRe
   have hinj := injective_actionHom_comp hφ hCL hR2 hRN
   have hcard : Nat.card (φ.comp (inclusion hRN)).range = 4 := by
     rw [← hR4]
@@ -505,7 +489,7 @@ theorem exists_mem_inf_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T)
   have hRT : (φ.comp (inclusion hRN)).range ≤ T := by
     rintro _ ⟨s, rfl⟩
     exact hφT ⟨_, rfl⟩
-  have hprod := card_sup_mul_card_inf (H := M) (R := (φ.comp (inclusion hRN)).range)
+  have hprod := card_sup_mul_card_inf_ch62 (A := M) (C := (φ.comp (inclusion hRN)).range)
     (hRT.trans hD.normal)
   have hsup : Nat.card (M ⊔ (φ.comp (inclusion hRN)).range : Subgroup Ω) ≤ 2 * Nat.card M :=
     (card_le_of_le (sup_le hD.le hRT)).trans hD.index
@@ -580,40 +564,12 @@ theorem not_mem_of_oddCore_eq_bot {C : Subgroup Ω} (hC : CFSG.oddCore ↥C = �
   have hn : (N'.subgroupOf C).Normal := (normal_subgroupOf_iff_le_normalizer hN'C).mpr hN'n
   have ho : Odd (Nat.card (N'.subgroupOf C)) := by
     rwa [Nat.card_congr (subgroupOfEquivOfLe hN'C).toEquiv]
-  have hle := SmallLocal.le_oddCore_of_normal_odd hn ho
+  have hle := UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hn ho
   rw [hC, le_bot_iff] at hle
   apply hx1
   have : (⟨x, hN'C hx⟩ : ↥C) ∈ N'.subgroupOf C := hx
   rw [hle, mem_bot] at this
   exact congrArg Subtype.val this
-
-omit [Finite Ω] in
-theorem map_conj_inf_centralizer_of_mem_normalizer {Γ : Subgroup Ω} {c : Ω}
-    (hc : c ∈ normalizer (Γ : Set Ω)) (t : Ω) :
-    (Γ ⊓ centralizer ({t} : Set Ω)).map (MulAut.conj c).toMonoidHom =
-      Γ ⊓ centralizer ({c * t * c⁻¹} : Set Ω) := by
-  ext y
-  rw [mem_map_equiv, MulAut.conj_symm_apply, mem_inf, mem_inf, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  have h1 : c⁻¹ * y * c ∈ Γ ↔ y ∈ Γ := by
-    rw [mem_normalizer_iff] at hc
-    rw [hc, show c * (c⁻¹ * y * c) * c⁻¹ = y by group]
-  rw [h1]
-  refine and_congr_right fun _ => ⟨fun h => ?_, fun h => ?_⟩
-  · calc y * (c * t * c⁻¹) = c * ((c⁻¹ * y * c) * t) * c⁻¹ := by group
-      _ = c * (t * (c⁻¹ * y * c)) * c⁻¹ := by rw [h]
-      _ = c * t * c⁻¹ * y := by group
-  · calc c⁻¹ * y * c * t = c⁻¹ * (y * (c * t * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * t * c⁻¹ * y) * c := by rw [h]
-      _ = t * (c⁻¹ * y * c) := by group
-
-omit [Finite Ω] in
-theorem card_inf_centralizer_conj_of_mem_normalizer {Γ : Subgroup Ω} {c : Ω}
-    (hc : c ∈ normalizer (Γ : Set Ω)) (t : Ω) :
-    Nat.card (Γ ⊓ centralizer ({c * t * c⁻¹} : Set Ω) : Subgroup Ω) =
-      Nat.card (Γ ⊓ centralizer ({t} : Set Ω) : Subgroup Ω) := by
-  rw [← map_conj_inf_centralizer_of_mem_normalizer hc t,
-    card_map_of_injective (MulAut.conj c).injective]
 
 omit [Finite Ω] in
 theorem relIndex_centralizer_mul_card (Y : Subgroup Ω) (σ : Ω) :

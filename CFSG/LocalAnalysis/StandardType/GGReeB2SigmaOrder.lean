@@ -10,6 +10,8 @@ public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -25,24 +27,6 @@ private theorem two_mul_half (e : ℕ) (he : Odd e) : ((e + 1) / 2) * 2 = e + 1 
   rw [hm]
   omega
 
-private theorem two_pow_e_eq_one (e : ℕ) (_he : Odd e) : (2 : ZMod (2 ^ e - 1)) ^ e = 1 := by
-  have hle : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-  calc (2 : ZMod (2 ^ e - 1)) ^ e = ((2 ^ e : ℕ) : ZMod (2 ^ e - 1)) := by
-        push_cast
-        ring
-    _ = (((2 ^ e - 1 : ℕ)) : ZMod (2 ^ e - 1)) + 1 := by
-        rw [← Nat.sub_add_cancel hle]
-        push_cast
-        ring
-    _ = 1 := by
-        rw [ZMod.natCast_self]
-        ring
-
-private theorem sum_range_two_pow (e : ℕ) :
-    ∑ i ∈ Finset.range e, 2 ^ i = 2 ^ e - 1 := by
-  rw [Nat.geomSum_eq (by omega : 2 ≤ 2) e]
-  simp
-
 private theorem bijective_add_two (e : ℕ) [NeZero e] :
     Function.Bijective (fun k : Fin e => k + 2) := by
   apply Function.Injective.bijective_of_finite
@@ -51,7 +35,7 @@ private theorem bijective_add_two (e : ℕ) [NeZero e] :
 
 theorem r_sq (e : ℕ) (he : Odd e) : r e ^ 2 = 2 := by
   have hh := two_mul_half e he
-  have h2 := two_pow_e_eq_one e he
+  have h2 := CFSG.two_pow_e_eq_one e he
   calc r e ^ 2 = (2 ^ ((e + 1) / 2)) ^ 2 := rfl
     _ = 2 ^ (((e + 1) / 2) * 2) := by rw [pow_mul]
     _ = 2 ^ (e + 1) := by rw [hh]
@@ -60,7 +44,7 @@ theorem r_sq (e : ℕ) (he : Odd e) : r e ^ 2 = 2 := by
     _ = 2 := by ring
 
 theorem r_pow_self (e : ℕ) (he : Odd e) : r e ^ e = 1 := by
-  have h2 := two_pow_e_eq_one e he
+  have h2 := CFSG.two_pow_e_eq_one e he
   calc r e ^ e = (2 ^ ((e + 1) / 2)) ^ e := rfl
     _ = 2 ^ (((e + 1) / 2) * e) := by rw [pow_mul]
     _ = 2 ^ (e * ((e + 1) / 2)) := by rw [Nat.mul_comm ((e + 1) / 2) e]
@@ -68,7 +52,7 @@ theorem r_pow_self (e : ℕ) (he : Odd e) : r e ^ e = 1 := by
     _ = 1 := by rw [h2, one_pow]
 
 theorem r_pow_eq (e : ℕ) (he : Odd e) [NeZero e] (k : Fin e) : r e ^ (k : ℕ) = 2 ^ (sig e k : ℕ) := by
-  have h2 := two_pow_e_eq_one e he
+  have h2 := CFSG.two_pow_e_eq_one e he
   calc r e ^ (k : ℕ) = (2 ^ ((e + 1) / 2)) ^ (k : ℕ) := rfl
     _ = 2 ^ (((e + 1) / 2) * (k : ℕ)) := by rw [pow_mul]
     _ = 2 ^ ((k : ℕ) * ((e + 1) / 2)) := by rw [Nat.mul_comm ((e + 1) / 2) (k : ℕ)]

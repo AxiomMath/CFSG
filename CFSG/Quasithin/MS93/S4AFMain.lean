@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S4AFAbs
 public import CFSG.Quasithin.MS93.S4AFSec
 public import CFSG.Quasithin.MS93.S4A431
 public import CFSG.Quasithin.MS93.S46Qj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -33,9 +35,9 @@ theorem sq_eq_one_of_mem_zv (hfull : IsSL3Full M T L) {ρ : Vtx (puAmalgam h.le)
     (hz : z ∈ Zv (puAmalgam h.le) ρ) : z ^ 2 = 1 := by
   by_cases hρ : IsMVtx (puAmalgam h.le) ρ
   · rw [zv_of_isMVtx _ hρ, ← xm_eq_zm h hfull hρ] at hz
-    exact sq_eq_one_of_mem_omegaOneCenterOf hz
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbomz_sq_eq_one hz
   · rw [zv_of_not_isMVtx _ hρ] at hz
-    exact sq_eq_one_of_mem_omegaOneCenterOf hz
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbomz_sq_eq_one hz
 
 theorem sq_mem_zm_of_mem_vv (hfull : IsSL3Full M T L) {δ : Vtx (puAmalgam h.le)}
     (hVc : ⁅Vv (puAmalgam h.le) δ, Vv (puAmalgam h.le) δ⁆ ≤ ZM (puAmalgam h.le) δ)
@@ -107,7 +109,7 @@ theorem not_commutator_ltil_le (hfull : IsSL3Full M T L) (hb : 2 < critDist (puA
   have hRn : stab (puAmalgam h.le) δ ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) δ, Qv (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn (stab_le_normalizer_qv _ δ))
+    (le_inf (CFSG.le_normalizer_commutator_of hVn (stab_le_normalizer_qv _ δ))
       (stab_le_normalizer_zm _ δ)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hRV : ⁅Vv (puAmalgam h.le) δ, Qv (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ ≤
       Vv (puAmalgam h.le) δ :=
@@ -211,7 +213,7 @@ theorem isC1_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAmalgam h.
     (zm_le_qv_geo_one _ h20 hb0 hc').trans (qv_le_stab_of_adj _ hδβ.symm)
   have hZV := zm_le_vv h hδ
   have hQs : Qv (puAmalgam h.le) δ ≤ stab _ δ := qv_le_stab _ δ
-  have : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
+  have : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥(Vv (puAmalgam h.le) δ) := Finite.of_injective _
     (Subgroup.inclusion_injective ((vv_le_qv h hb hδ).trans hQs))
   obtain ⟨ψ₀, hψ₀s, hψ₀⟩ := exists_natural_Uloc h hφ hδ
@@ -297,7 +299,7 @@ theorem isC1_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAmalgam h.
   have hi := fix_commV_ker h14 hSQ hsq hFn hX2 (toSL3 ψ₀) hψs hQ hQ2 ρ hLh hA2 hAc hqA hcomm hN
   obtain ⟨C, hKC, hCfix, hPC, hPiC, F', iF', fF', hFF', τ, β', hτs, hβ's, hβ'k, hβ'e⟩ :=
     natSplit_quot h14 hSQ hsq hFn hX2 (toSL3 ψ₀) hψs hQ ρ hA2 hAc hqA hcomm
-      (fun h' => hN ((G6.commV_mono (Subgroup.map_le_range ρ Lh)).trans h'))
+      (fun h' => hN ((H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Lh)).trans h'))
   have hKq := pre_commV hρ hπk hZV hπs hQs
   have hKP : pre π (commV ρ.range) =
       ⁅Vv (puAmalgam h.le) δ, stab (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ := by
@@ -322,7 +324,7 @@ theorem isC1_of_crit (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAmalgam h.
   · exact (specialLinearGroupEquivStatedSL 3 F').surjective.comp hτs
   · rw [← hKP, ← hKq]
     exact isSumOfNaturalModulesVia_pre hρ hπs (fun k x hx => commV_inv ρ k hx)
-      (G6.commV_mono (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
+      (H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
 
 end Vertex
 

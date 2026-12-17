@@ -119,7 +119,7 @@ theorem itP_eq (f : Nat → Nat) : ∀ (o x : Nat), itP f o x = f^[o] x
   | 0, _ => rfl
   | o + 1, x => by
     change strictN (f x) (itP f o) = f^[o + 1] x
-    rw [Raw.Orb.strictN_eq, itP_eq f o, Function.iterate_succ_apply]
+    rw [QMdlK.strictN_q, itP_eq f o, Function.iterate_succ_apply]
 
 theorem ordK_spec {w1 w2 : List Nat} (h : ordK w1 w2 = true) :
     (∀ l ∈ w1, l < 2) ∧ (∀ l ∈ w2, l < 2) ∧
@@ -144,7 +144,7 @@ theorem traceK_spec {UL w1 w2 p1 p2 : List Nat} (h : traceK UL w1 w2 p1 p2 = tru
 
 theorem PP_eq (p1 p2 : List Nat) (c j : Nat) : PP p1 p2 c j = if c = 0 then gD p1 j else gD p2 j := by
   unfold PP
-  rw [Raw.Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   by_cases hc : c = 0
   · rw [ite_eq_left (Nat.beq_eq.mpr hc), ite_eq_left hc]
   · rw [ite_eq_right (by intro e; exact hc (Nat.beq_eq.mp e)), ite_eq_right hc]
@@ -604,10 +604,6 @@ variable {G : Type*} [Group G] [MulAction G (Fin 3510)]
 theorem lvS_prod : ∏ i ∈ Finset.range 5, lvS i = 443520 := by
   simp only [Finset.prod_range_succ, Finset.prod_range_zero]
   decide
-
-theorem getD_mem {W : List (List Nat)} {c : Nat} (hc : c < W.length) : W.getD c [] ∈ W := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc, Option.getD_some]
-  exact List.getElem_mem hc
 
 theorem orbit_ge_of_chainK [Finite G] {UL w1 w2 p1 p2 : List Nat}
     {lvW : List (List (List Nat))} {lvO lvP lvG : List (List Nat)} (hul : ulK UL = true)

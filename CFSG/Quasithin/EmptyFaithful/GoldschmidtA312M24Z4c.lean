@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesExtra
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Glue
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Subs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBender
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -81,9 +84,9 @@ theorem rho4_range_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
 
 theorem rho4_range_perfect (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     perfectCore rho4.range = rho4.range := by
-  have := Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   rw [rho4_range_eq hM24Lat]
-  exact perfectCore_eq_self_of_perfect (Seven.perfect_of_equiv_simple Seven.slThree_nonabelian
+  exact perfectCore_eq_self_of_perfect (perfect_of_equiv_simple Seven.slThree_nonabelian
     (MonoidHom.ofInjective (Seven.rho_injective Seven.lab8)).symm)
 
 theorem exists_comm_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (ℕ × ℕ)}
@@ -94,8 +97,8 @@ theorem exists_comm_of_enum {gens : List G24} {L : List (List ℕ)} {par : List 
   obtain ⟨c, -, hc⟩ := hreach t ht
   obtain ⟨s, hs, hsc⟩ := hs
   obtain ⟨x, hx, rfl⟩ := hreach s hs
-  refine ⟨c, hc, x, hx, comm_eq_of_mul_eq ?_⟩
-  apply eq_of_tab_eq (n := 24)
+  refine ⟨c, hc, x, hx, comm_of_mul_eq ?_⟩
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_mul, tab_mul, tab_mul, htu, hc]
   exact hsc
 
@@ -113,11 +116,11 @@ theorem comm_z_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (ℕ 
   refine ⟨x, hx, ?_⟩
   rcases hsc with hsc | hsc
   · left
-    refine comm_eq_of_mul_eq (eq_of_tab_eq (n := 24) ?_)
+    refine comm_of_mul_eq (KC.ConjCount.eq_of_tab (n := 24) ?_)
     rw [tab_mul, tab_mul, tab_mul, htu]
     exact hsc
   · right
-    refine comm_eq_of_mul_eq (eq_of_tab_eq (n := 24) ?_)
+    refine comm_of_mul_eq (KC.ConjCount.eq_of_tab (n := 24) ?_)
     rw [tab_mul, tab_mul, tab_mul, tab_mul, htu, hzt]
     exact hsc
 
@@ -130,9 +133,9 @@ theorem V4_le_perfectCore (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat
   obtain ⟨c₂, hc₂T, hc₂⟩ := exists_comm_of_enum (gens := wordG m24Sg V4w)
     (by rw [V4g_tab]; exact V4_check.1) (tab_u4) hc2 hs2
   have hcc : ⁅c₁, c₂⁆ = z0 := by
-    refine comm_eq_of_mul_eq ?_
+    refine comm_of_mul_eq ?_
     rw [mul_assoc]
-    apply eq_of_tab_eq (n := 24)
+    apply KC.ConjCount.eq_of_tab (n := 24)
     rw [tab_mul, tab_mul, tab_mul, hc₁T, hc₂T, tab_z0]
     exact hz
   have := le_perfectCore_of_commutators_z (m24_S_isPGroup hM24Lat) hB (hY ▸ V4_le_Z4) (hY ▸ u4_mem)

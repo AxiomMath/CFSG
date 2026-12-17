@@ -324,3 +324,13 @@ theorem closure_le_frameRealized {N : Type*} [Group N] [MulAction N FrameVec]
   (Subgroup.closure_le _).2 hgen
 
 end CFSG.EvenSmallLie.OmegaEight
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight
+
+public theorem frameE_injective : Function.Injective frameE := by
+  have key : ∀ i j : Fin 8, frameE i = frameE j → i = j := by decide
+  exact fun i j h => key i j h
+
+end CFSG.EvenSmallLie.OmegaEight

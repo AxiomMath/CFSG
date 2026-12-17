@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthPrimePart
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowGeometry
 public import CFSG.Assembly.OrderReductions.PrimePart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ theorem generatedPairGrowth_distinguished_normalizes_triple_odd_core
     (beta : rightCosetSpace H) :
     z ∈ Subgroup.normalizer ((CFSG.oddCore (triplePointStabilizer H z beta)).map
       (triplePointStabilizer H z beta).subtype : Set G) := by
-  exact (generatedPairGrowth_normalizer_le_characteristic_image
+  exact (normalizer_le_normalizer_characteristic_map
     (triplePointStabilizer H z beta) (CFSG.oddCore (triplePointStabilizer H z beta))
     (CFSG.ComponentClassification.OddCore.characteristic _))
     (LocalCriterionTripleSylow.triple_stabilizer_normalized_by_distinguished h beta)

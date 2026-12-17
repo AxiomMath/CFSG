@@ -27,7 +27,7 @@ theorem knownRowThree_perfect {G : Type} [Group G] [Finite G]
   by_cases hp' : LieChar 3 (↥Y ⧸ Open.fusionZStar ↥Y)
   · obtain ⟨τ, n, f, hm⟩ := hp'
     obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥Y
-    exact .inl (.inl ⟨hY.2, τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩)
+    exact .inl (.inl ⟨hY.2, τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩)
   rcases hcat with ⟨q, -, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨t, n, r, f, hm⟩ | hex | hsp
   ·
     exfalso

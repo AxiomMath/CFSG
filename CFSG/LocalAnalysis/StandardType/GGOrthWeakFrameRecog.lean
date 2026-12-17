@@ -8,8 +8,6 @@ import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LieType.Universal.SpinOmega.Kernel
 import CFSG.RankThree.PartOne.S11d.OrthModels
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -65,12 +63,12 @@ import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.Walter.Defs
-import Certificates.Certificate1
 import Certificates.Certificate119
 import Certificates.Certificate122
-import Certificates.Certificate2
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -259,14 +257,6 @@ private theorem pos_of_card_eq_two_pow {F : Type} [Field F] [Finite F] {f : ℕ}
     omega
   · exact h
 
-private theorem irreducible_image {F L : Type} [Field F] [Field L] (e : F ≃+* L) {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
-    ∀ s : L, s ^ 2 + e b * s + e c ≠ 0 := by
-  intro s hs
-  refine hirr (e.symm s) ?_
-  have h := congrArg e.symm hs
-  simpa using h
-
 private theorem nonempty_orthDerived_quadMinus_coeffs {K : Type} [Field K] [Finite K] {n : ℕ}
     {b c b' c' : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hirr' : ∀ s : K, s ^ 2 + b' * s + c' ≠ 0) :
@@ -327,7 +317,7 @@ theorem nonempty_lieUniversal_minus_equiv_orthDerived {F : Type} [Field F] [Fini
     exact absurd (CFSG.GroupTheory.WeirSylow.IsPlusType.of_isometryEquiv isoP.symm
       (CFSG.GroupTheory.WeirSylow.isPlusType_quadPlus F r)) hminus
   obtain ⟨isoM⟩ := isoM
-  have hirrL := irreducible_image e hirr
+  have hirrL := ClassicalInvolution.Upgrade.irreducible_map e hirr
   obtain ⟨tr⟩ := nonempty_orthDerived_quadMinus_ringEquiv (K := F) (L := GaloisField 2 f) hr e
     hirr hirrL
   obtain ⟨co⟩ := nonempty_orthDerived_quadMinus_coeffs (K := GaloisField 2 f) (n := r)

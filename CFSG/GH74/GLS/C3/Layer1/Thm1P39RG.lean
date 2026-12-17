@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L3L34
 import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
 import CFSG.GH74.GLS.C3.Layer1.Th2P72cR5
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelLeaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,9 +29,9 @@ theorem exists_conj_centralizing [Finite G] {J V S₂ : Subgroup G} {f₁ x : G}
   set P : Subgroup G := V ⊓ J with hP
   have hVC : V ≤ centralizer ({f₁} : Set G) := hV.le
   have hCN : centralizer ({f₁} : Set G) ≤ normalizer ((J : Subgroup G) : Set G) :=
-    fun c hc => Thm1L3.mem_normalizer_of_conj_le (hJn c hc)
+    fun c hc => mem_normalizer_of_forall_conj_mem (hJn c hc)
   have hVN : V ≤ normalizer (P : Set G) := fun v hv =>
-    Thm1L3.mem_normalizer_of_conj_le fun p hp =>
+    mem_normalizer_of_forall_conj_mem fun p hp =>
       ⟨V.mul_mem (V.mul_mem hv hp.1) (V.inv_mem hv), hJn v (hVC hv) p hp.2⟩
   have hPsyl : IsSylowOf 2 P J :=
     hV.inf_of_le_normalizer hJC (fun c hc => hCN hc)
@@ -49,7 +51,7 @@ theorem exists_conj_centralizing [Finite G] {J V S₂ : Subgroup G} {f₁ x : G}
     exact (centralizer ({f₁} : Set G)).mul_mem
       ((centralizer ({f₁} : Set G)).mul_mem ((centralizer ({f₁} : Set G)).inv_mem hjC) hxC) hjC
   have hx₃N : j⁻¹ * x * j ∈ normalizer (P : Set G) :=
-    Thm1L3.mem_normalizer_of_conj_le fun p hp => by
+    mem_normalizer_of_forall_conj_mem fun p hp => by
       have := hx₃P p hp
       have e : (j⁻¹ * x * j) * p * (j⁻¹ * x * j)⁻¹ = p := by
         calc (j⁻¹ * x * j) * p * (j⁻¹ * x * j)⁻¹ = (p * (j⁻¹ * x * j)) * (j⁻¹ * x * j)⁻¹ := by
@@ -62,7 +64,7 @@ theorem exists_conj_centralizing [Finite G] {J V S₂ : Subgroup G} {f₁ x : G}
     calc (j⁻¹ * x * j) * (j⁻¹ * x * j) = j⁻¹ * (x * x) * j := by group
       _ = 1 := by rw [hx2]; group
   have hzp : IsPGroup 2 ↥(zpowers (j⁻¹ * x * j)) :=
-    Thm1.isPGroup_zpowers_of_pow_eq_one ⟨1, by simpa [sq] using hx₃2⟩
+    CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers ⟨1, by simpa [sq] using hx₃2⟩
   obtain ⟨V', hxV', hV'N, hV'p, hV'idx⟩ :=
     P34.exists_sylow_ge (N := Ns) (zpowers_le.2 hx₃Ns) hzp
   have hV' : IsSylowOf 2 V' Ns := isSylowOf_iff.2 ⟨hV'N, hV'p, hV'idx⟩
@@ -118,7 +120,7 @@ theorem pLayerOf_conj_ne_bot [Finite G] {J : Subgroup G} {f₁ x c : G}
       have := hJn c⁻¹ ((centralizer ({f₁} : Set G)).inv_mem hcC) y hy
       simpa [mul_assoc] using this
   have hcen : Subgroup.map (MulAut.conj c).toMonoidHom (centralizer ({x} : Set G)) =
-      centralizer ({c * x * c⁻¹} : Set G) := Stage1.Thm2.Recip.map_centralizer_singleton_conj x c
+      centralizer ({c * x * c⁻¹} : Set G) := map_centralizer_singleton_conj x c
   have heq : J ⊓ centralizer ({c * x * c⁻¹} : Set G) =
       Stage1.Thm3.Sec4.cmap c (J ⊓ centralizer ({x} : Set G)) := by
     rw [← hcen]

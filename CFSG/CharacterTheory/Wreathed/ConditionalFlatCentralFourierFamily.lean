@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCentralFourierRows
 public import CFSG.CharacterTheory.Wreathed.ConditionalFourierColumnsSections
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,7 +102,7 @@ theorem twisted_section_rows_family (basis : FiniteIrreducibleCharacterBasis G)
     have hζk := isPrimitiveRoot_pow_div hζ (by positivity) hdvd (by positivity)
     obtain ⟨w, hw1, hw2, hw3, hw4, hw5⟩ := twisted_section_rows basis ideal B hr1 hr
       (hgroup k hk) lamG ΦG ε M (hlocal k hk (hgroup k hk)) (C k)
-      (by rw [hC k, ← CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton]) lb ℓ hℓ
+      (by rw [hC k, ← centralizer_zpowers_om]) lb ℓ hℓ
       (hdata k hk lb ℓ hℓ) (hlam0 k hk) (hindep k hk) hζk
     refine ⟨w, fun χ t => ?_, hw2, hw3, hw4, hw5⟩
     have hle : Algebra.adjoin ℤ ({ζ ^ (2 ^ n / 2 ^ r)} : Set ℂ) ≤

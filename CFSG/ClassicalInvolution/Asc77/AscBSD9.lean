@@ -14,8 +14,7 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Models
 open CFSG.ClassicalInvolution.RouteD.Exotic (fundCorr_odd fundCorr_minus)
 open CFSG.ClassicalInvolution.RouteD (ModelFund)
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundPerfect_modelUniv)
-open CFSG.ClassicalInvolution.Asc77 (finrank_eq_eight_of_proj hproj_quadMinus
-  fund_noncentral_modelUniv)
+open CFSG.ClassicalInvolution.Asc77 (finrank_eq_eight_of_proj hproj_quadMinus)
 open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
 open scoped MatrixGroups
 
@@ -33,7 +32,7 @@ theorem fundTwoBound_odd_three : FundTwoBound p .POmegaOdd 3 := by
       Fintype.card_unit]
   have hperf := fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   have : Nontrivial (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField p e) :=
     Module.nontrivial_of_finrank_pos (R := GaloisField p e) (by omega)
@@ -54,7 +53,7 @@ theorem fundTwoBound_minus_four : FundTwoBound p .POmegaMinus 4 := by
       Fintype.card_fin]
   have hperf := fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   have : Nontrivial (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → GaloisField p e) :=
     Module.nontrivial_of_finrank_pos (R := GaloisField p e) (by omega)

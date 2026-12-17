@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.Milestones.CL_LIT_signalizer_functor_theorem
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 section Helpers
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {LB : Subgroup G → Subgroup G}
-
-theorem isKGroupCat_of_ne_top_of_kProper (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge)
-    (hK : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G) {X : Subgroup G} (hX : X ≠ ⊤) :
-    CFSG.SectionRank.IsKGroupCat X :=
-  ((KCore.KProperNonab.kGroupNonab CFSG.Assembly.inCatalog_isoInvariant hK X hX).mono_of_finite
-    hbridge).kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
-    CFSG.SectionRank.catalog_containsAbelianSimple
 
 theorem exists_eq_zpowers_of_mem_signalizerFunctorEk {S : Subgroup G}
     (hS : S ∈ CFSG.Open.signalizerFunctorEk 3 1 A) :
@@ -49,12 +43,6 @@ theorem zpowers_mem_signalizerFunctorEk (hA : IsE27 A) {a : G} (ha : a ∈ A) (h
   refine ⟨Subgroup.zpowers_le.mpr ha, ?_⟩
   rw [pow_one, Nat.card_zpowers]
   exact orderOf_eq_prime (hA.1.2 a ha) ha1
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq_singleton (b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer ({b} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 omit [Finite G] in
 theorem le_normalizer_centralizer_of_le (hAab : IsMulCommutative A) {S : Subgroup G}
@@ -99,7 +87,7 @@ theorem rank3II_14_6_of_item1443 (hA : IsE27 A)
   have hΘb : ∀ b : G, Θ (Subgroup.zpowers b) = delta A LB (Y ⊓ Subgroup.centralizer {b}) := by
     intro b
     show delta A LB (Y ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G)) = _
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers']
   have hΘQ : ∀ S ∈ CFSG.Open.signalizerFunctorEk 3 1 A, Θ S ∈ scriptQ A LB := by
     intro S hS
     obtain ⟨b, hb, hb1, rfl⟩ := exists_eq_zpowers_of_mem_signalizerFunctorEk hS
@@ -126,22 +114,22 @@ theorem rank3II_14_6_of_item1443 (hA : IsE27 A)
     (fun S _ => le_normalizer_delta _)
     (fun S hS S' hS' => le_delta
       (mem_scriptQ_of_le (hΘQ S hS) inf_le_left
-        (le_normalizer_inf (le_normalizer_delta _)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_delta _)
           (le_normalizer_centralizer_of_le hAab hS'.1)))
       (le_inf (inf_le_left.trans (hΘY S)) inf_le_right))
-    (fun S _ => isKGroupCat_of_ne_top_of_kProper CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge hK
+    (fun S _ => Sec20.isKGroupCat_of_ne_top CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge hK
       (hΘtop S))
   have hYW : Y = ⨆ (S : Subgroup G) (_ : S ∈ CFSG.Open.signalizerFunctorEk 3 1 A), Θ S := by
     refine le_antisymm ?_ (iSup₂_le fun S _ => hΘY S)
     conv_lhs => rw [hYΔ]
     refine sSup_le fun Q hQ => hWle Q hQ.1.1.2.2 fun S hS => ?_
     exact le_delta (mem_scriptQ_of_le hQ.1 inf_le_left
-      (le_normalizer_inf hQ.1.1.2.2 (le_normalizer_centralizer_of_le hAab hS.1)))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.1.2.2 (le_normalizer_centralizer_of_le hAab hS.1)))
       (inf_le_inf_right _ hQ.2)
   have hS := zpowers_mem_signalizerFunctorEk hA ha ha1
   refine ⟨?_, delta_inf_centralizer_mem h443 hY ha ha1⟩
   have h2 := hW _ hS
-  rw [← hYW, centralizer_zpowers_eq_singleton, hΘb] at h2
+  rw [← hYW, centralizer_zpowers', hΘb] at h2
   exact h2
 
 theorem item146_of_item1443 (hA : IsE27 A)

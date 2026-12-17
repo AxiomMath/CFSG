@@ -1,7 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Sylow
-public import Certificates.Certificate9547
+import Certificates.Kernel.G28.Glue9547
+import CFSG.Mathlib.Data.Nat.Init
 
 set_option linter.unusedSectionVars false
 
@@ -34,7 +35,7 @@ namespace G28Model
 
 theorem letterElt_xor (r : ℕ) {a b : ℕ} (ha : a < 8) (hb : b < 8) :
     M.letterElt (8 * r + (a ^^^ b)) = M.letterElt (8 * r + a) * M.letterElt (8 * r + b) := by
-  have hab : a ^^^ b < 8 := xor_lt8' ha hb
+  have hab : a ^^^ b < 8 := xor_lt8 ha hb
   have e1 : (8 * r + (a ^^^ b)) / 8 = r := by omega
   have e2 : (8 * r + (a ^^^ b)) % 8 = a ^^^ b := by omega
   have e3 : (8 * r + a) / 8 = r := by omega
@@ -42,7 +43,7 @@ theorem letterElt_xor (r : ℕ) {a b : ℕ} (ha : a < 8) (hb : b < 8) :
   have e5 : (8 * r + b) / 8 = r := by omega
   have e6 : (8 * r + b) % 8 = b := by omega
   simp only [letterElt, e1, e2, e3, e4, e5, e6]
-  rw [ofNat'_xor' ha hb, map_add]
+  rw [AGLEmbedding.KFactProofs.Sp48.ofNat_xor ha hb, map_add]
   exact xPar_add (F := rootOperatorFamily .G2) (rootVec r) _ _
 
 theorem wordElt_nil : M.wordElt [] = 1 := rfl
@@ -99,7 +100,7 @@ theorem gen_spec :
     targetN.size = targetSteps.size ∧
     ∀ m < targetSteps.size, (∀ i ∈ targetSteps[m]!, i < 30) ∧
       wordCode ((targetSteps[m]!).flatMap fun i => genW[i]!) = letterCode targetN[m]! :=
-  genOK_spec Certificates.certificate9547
+  genOK_spec Certificates.Kernel.G28.genOK9547
 
 theorem genElt_mem_fixedSet {k : ℕ} (hk : k < 30) : M.wordElt genW[k]! ∈ fixedSet M.E0 := by
   obtain ⟨-, -, -, ha, hb, -⟩ := gen_spec
@@ -244,14 +245,14 @@ theorem closure_fixedSet_E0 : Subgroup.closure (fixedSet M.E0) = ⊤ := by
     · have e : (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
           rootVec 5 := by
         rw [r5]
-        exact single_zero_eq_hexRoot
+        exact Timmesfeld.ARS.CaseH.Coords.single_zero_eq
       show xPar (rootOperatorFamily .G2) (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ _
       rw [e]
       exact hc 5 (by norm_num) c
     · have e : (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
           rootVec 0 := by
         rw [r0]
-        exact single_one_eq_hexRoot
+        exact Timmesfeld.ARS.CaseH.Coords.single_one_eq
       show xPar (rootOperatorFamily .G2) (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ _
       rw [e]
       exact hc 0 (by norm_num) c
@@ -260,14 +261,14 @@ theorem closure_fixedSet_E0 : Subgroup.closure (fixedSet M.E0) = ⊤ := by
     · have e : (-Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
           rootVec 11 := by
         rw [r11]
-        exact congrArg Neg.neg single_zero_eq_hexRoot
+        exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_zero_eq
       show xPar (rootOperatorFamily .G2) (-Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ _
       rw [e]
       exact hc 11 (by norm_num) c
     · have e : (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
           rootVec 6 := by
         rw [r6]
-        exact congrArg Neg.neg single_one_eq_hexRoot
+        exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_one_eq
       show xPar (rootOperatorFamily .G2) (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ _
       rw [e]
       exact hc 6 (by norm_num) c

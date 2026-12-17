@@ -32,7 +32,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -62,7 +61,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -95,10 +93,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -202,6 +198,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item420
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
 import CFSG.Walter.W67.W2Lemma26A
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -209,41 +207,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.GroupTheory Subgroup
 
-private theorem pCore_eq_bot_of_isL2 {X : Type} [Group X] [Finite X] {k : ℕ} (h : IsL2 X k) :
-    CFSG.pCore 2 X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq := NatParMax.isQuasisimple_of_isL2 h
-  have : IsSimpleGroup X := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two h
-  rcases (CFSG.pCore_normal (p := 2) (G := X)).eq_bot_or_eq_top with h1 | h1
-  · exact h1
-  · exfalso
-    have hp : IsPGroup 2 ↥(CFSG.pCore 2 X) := CFSG.pCore_isPGroup
-    rw [h1] at hp
-    have hp' : IsPGroup 2 X := hp.of_equiv Subgroup.topEquiv
-    have : Group.IsPerfect X := ⟨hq.1⟩
-    exact Group.IsPerfect.not_isNilpotent X hp'.isNilpotent
-
 private theorem nonempty_bar2_equiv_of_pCore_eq_bot {G Y : Type} [Group G] [Group Y]
     {X : Subgroup G} (ψ : ↥X ≃* Y) (hY : CFSG.pCore 2 Y = ⊥) : Nonempty (Bar2 X ≃* Y) := by
   have hX : CFSG.pCore 2 ↥X = ⊥ := by
     rw [← CFSG.pCore_map_iso 2 ψ.symm, hY, Subgroup.map_bot]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hX).trans (QuotientGroup.quotientBot.trans ψ)⟩
-
-private theorem map_conj_eq_of_mem_normalizer {W : Type} [CommGroup W]
-    {X : Subgroup (MulAut W)} {r : MulAut W} (hr : r ∈ normalizer (X : Set (MulAut W))) :
-    X.map (MulAut.conj r).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using
-      (Subgroup.mem_normalizer_iff.mp hr y).mp hy
-  · intro z hz
-    refine ⟨r⁻¹ * z * r, ?_, ?_⟩
-    · have h := (Subgroup.mem_normalizer_iff.mp ((normalizer (X : Set (MulAut W))).inv_mem hr) z).mp
-        hz
-      rw [inv_inv] at h
-      exact h
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 private theorem prodFirstFactor_trans_prodComm {X A B : Type} [Group X] [Group A] [Group B]
     (e : X ≃* A × B) : prodFirstFactor (e.trans (MulEquiv.prodComm)) = prodSecondFactor e := by
@@ -345,7 +313,7 @@ private theorem eq_of_factor_le [Finite W] {H R S P : Subgroup (MulAut W)} {k n 
       (MulEquiv.subgroupCongr hHinfP).trans
         (((prodFirstFactor e).equivMapOfInjective H.subtype H.subtype_injective).symm.trans
           (prodFirstFactorMulEquiv e))
-    obtain ⟨χ⟩ := nonempty_bar2_equiv_of_pCore_eq_bot ψ (pCore_eq_bot_of_isL2 hLA)
+    obtain ⟨χ⟩ := nonempty_bar2_equiv_of_pCore_eq_bot ψ (UC22.pCore_eq_bot_of_isL2 hLA)
     exact kNshape_holds _ _ n k hN (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv χ.symm hLA))
   ·
     push Not at hR1
@@ -353,20 +321,20 @@ private theorem eq_of_factor_le [Finite W] {H R S P : Subgroup (MulAut W)} {k n 
     have hcomp : IsComponentOf (((prodFirstFactor e).map H.subtype).map
         (MulAut.conj r).toMonoidHom) H := by
       have h := CFSG.Goldschmidt.G37.open_isComponentOf_map (MulAut.conj r) h₁
-      rwa [map_conj_eq_of_mem_normalizer (hRH hr)] at h
+      rwa [f4e_map_conj_eq (hRH hr)] at h
     have hH₂ : ((prodFirstFactor e).map H.subtype).map (MulAut.conj r).toMonoidHom =
         (prodSecondFactor e).map H.subtype :=
       (NatParMax.eq_factor_of_isComponentOf hH h₁ h₂ hcomp).resolve_left hne
     have hH₂P : (prodSecondFactor e).map H.subtype ≤ P := by
-      rw [← hH₂, ← map_conj_eq_of_mem_normalizer (hRP hr)]
+      rw [← hH₂, ← f4e_map_conj_eq (hRP hr)]
       exact Subgroup.map_mono hH₁P
     have hPeq : P = H := le_antisymm hPH (hH ▸ sup_le hH₁P hH₂P)
     have hHinf : Hinf P = H := by
       rw [hPeq]
-      exact le_antisymm (uc22p21c_Hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
+      exact le_antisymm (UC22.uc22s209_hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
     let ψ : ↥(Hinf P) ≃* A × B := (MulEquiv.subgroupCongr hHinf).trans e
     obtain ⟨χ⟩ := nonempty_bar2_equiv_of_pCore_eq_bot ψ
-      (KTabD.pCore_prod_eq_bot (pCore_eq_bot_of_isL2 hLA) (pCore_eq_bot_of_isL2 hLB))
+      (KTabD.pCore_prod_eq_bot (UC22.pCore_eq_bot_of_isL2 hLA) (UC22.pCore_eq_bot_of_isL2 hLB))
     exact kNshape_holds _ _ n k hN (Or.inr ⟨A, B, inferInstance, inferInstance, ⟨χ⟩, hLA, hLB⟩)
 
 theorem eq_of_omegaPlusFour [Finite W] {H R S P : Subgroup (MulAut W)} {k n : ℕ}
@@ -394,7 +362,7 @@ theorem eq_of_omegaPlusFour [Finite W] {H R S P : Subgroup (MulAut W)} {k n : �
     obtain ⟨-, K, hKf, hKfin, hKcard, hreal⟩ := hNat
     let : Field K := hKf
     have : Finite K := hKfin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     have h4 : 4 ≤ Nat.card K := by
       rw [hKcard]
       calc 4 = 2 ^ 2 := by norm_num
@@ -406,7 +374,7 @@ theorem eq_of_omegaPlusFour [Finite W] {H R S P : Subgroup (MulAut W)} {k n : �
       exact (KTabD.hinf_map_mulEquiv_eq_bot_iff φ _).mpr
         (Hinf_eq_bot_of_isSolvable KTabD.isSolvable_lineStab_statedOmegaPlus_two)
     rw [eq_bot_iff, ← hpt]
-    exact uc22p21c_le_Hinf ((uc22p21c_Hinf_le _).trans
+    exact uc22p21c_le_Hinf ((UC22.uc22s209_hinf_le _).trans
       (normalizer_sylow_le_stabilizer_fixedPointSubgroup H hS.toSylow)) (uc22p21c_Hinf_perfect _)
   have hA : ∀ (T : Sylow 2 A) (Q : Subgroup A), (T : Subgroup A) ≤ Q → Q ≠ ⊤ →
       Q ≤ normalizer (T : Set A) :=
@@ -429,7 +397,7 @@ theorem eq_of_omegaPlusFour [Finite W] {H R S P : Subgroup (MulAut W)} {k n : �
   · exfalso
     apply hPnot
     have hPN : P ≤ normalizer (S : Set (MulAut W)) := by
-      refine NatParMax.le_normalizer_of_subgroupOf_le hS.le hPH ?_
+      refine le_normalizer_of_subgroupOf_le hS.le hPH ?_
       rw [← IsSylowIn.coe_toSylow hS]
       exact hYle
     exact (le_inf hPH hPN).trans (NatParMax.inf_normalizer_le_inf_stabSub H S) |>.trans inf_le_right

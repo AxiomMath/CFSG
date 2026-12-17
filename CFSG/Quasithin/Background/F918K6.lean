@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.F918K1
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,7 +24,7 @@ theorem NSGroup.le_ffJ_of_offender (hB : B4Hyp G L) (hX : NSGroup ↥L) (hA : Is
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : ffJ G ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   by_contra hLH
   have hcomm := B1Red.commute_of_normal_not_le hqo
     (fun x hx l hl => (Subgroup.mem_normalizer_iff.mp (hGL (hHG hx)) l).mp hl)
@@ -36,7 +40,7 @@ theorem NSGroup.le_ffJ_of_offender (hB : B4Hyp G L) (hX : NSGroup ↥L) (hA : Is
       rw [Subgroup.mem_center_iff]
       intro l
       exact Subtype.ext (hcomm x hx l l.2).symm
-    rw [center_eq_bot_of_simple hX.noncomm, Subgroup.mem_bot] at hz
+    rw [center_eq_bot_of_nonabelian hX.noncomm, Subgroup.mem_bot] at hz
     exact congrArg Subtype.val hz
   obtain ⟨a, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hA.2.1
   exact ha1 (Subtype.ext (hHL a.1 (B19.le_ffJ hA a.2)))
@@ -71,7 +75,7 @@ theorem NSGroup.not_b42Conclusion
     · have hn1 : n = 1 := by omega
       subst hn1
       have h6 : Nat.card ↥L = 6 := by
-        rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hFc]
+        rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_two_pow hFc]
         norm_num
       rw [h6] at hcard
       have := hcard.ge
@@ -82,7 +86,7 @@ theorem NSGroup.not_b42Conclusion
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have h1 := one_le hFc
     have hcL : Nat.card ↥L = 2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
     rw [hcL] at hcard
     rcases Nat.lt_or_ge n 2 with h2 | h2
     · have hn1 : n = 1 := by omega
@@ -176,7 +180,7 @@ theorem NSGroup.not_b42Conclusion
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -185,24 +189,24 @@ theorem NSGroup.not_b42Conclusion
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     rcases hn with rfl | rfl
     · have hcL : Nat.card ↥L = 20160 := by
-        rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hF2]
+        rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_four hF2]
       rw [hcL] at hcard
       exact not_nsCard_of_dvd_smooth (a := 6) (b := 2) (c := 1) (d := 1) (by norm_num) hcard
     · have hcL : Nat.card ↥L = 9999360 := by
-        rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hF2]
+        rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five hF2]
       rw [hcL] at hcard
       exact not_nsCard_9999360 hcard
   ·
     have hd : Nat.card ↥L ∣ Nat.card ↥(StatedSL 4 (ZMod 2)) :=
       Subgroup.card_dvd_of_surjective hR.1
-    rw [card_statedSL, card_SL_four_two] at hd
+    rw [StatedAPI.card_statedSL, card_SL_four_two] at hd
     exact not_nsCard_of_dvd_smooth (a := 6) (b := 2) (c := 1) (d := 1)
       (by norm_num at hd ⊢; exact hd) hcard
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 5) (by norm_num)) π hR.1
     have hcL : Nat.card ↥L = 9999360 := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_two]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five_zmod_two]
     rw [hcL] at hcard
     exact not_nsCard_9999360 hcard
 

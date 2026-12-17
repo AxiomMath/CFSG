@@ -4,19 +4,14 @@ public import Certificates.Kernel.B3MK.Checks
 public import Certificates.Kernel.WEMK.Glue
 public import CFSG.Certificates.Kernel.B3MKSound
 public import CFSG.LocalAnalysis.StandardType.GGWitExcModelTransfer
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.StandardType.ZS.B3MK
 
 open Certificates.ExcModel Certificates.WEMK Certificates.B3MK CFSG.StandardType.ZS.WEMK CFSG.StandardType.ZS
-
-theorem orderOf_conj {G : Type*} [Group G] (a x : G) : orderOf (a * x * a⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using
-    (orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).toEquiv.injective x)
-
-theorem orderOf_conj' {G : Type*} [Group G] (a x : G) : orderOf (a⁻¹ * x * a) = orderOf x := by
-  simpa using orderOf_conj a⁻¹ x
 
 theorem mem_closure_four_conj_iff {G : Type*} [Group G] (a r₁ r₂ r₃ r₄ t : G) :
     t ∈ Subgroup.closure ({r₁, r₂, r₃, r₄} : Set G) ↔
@@ -257,12 +252,6 @@ theorem ord2_facts {G : Type*} [Group G] {y : G} (h : orderOf y = 2) : y ≠ 1 �
   rw [e, orderOf_one] at h
   exact absurd h (by norm_num)
 
-theorem ord4_facts {G : Type*} [Group G] {y : G} (h : orderOf y = 4) : y ^ 2 ≠ 1 ∧ y ^ 4 = 1 := by
-  refine ⟨fun e => ?_, by rw [← h]; exact pow_orderOf_eq_one y⟩
-  have := orderOf_dvd_of_pow_eq_one e
-  rw [h] at this
-  exact absurd this (by norm_num)
-
 theorem o2W_units {a b : ℕ} {x y : owEm_GL 4} (ha : wfW a = true) (hb : wfW b = true)
     (hx : (x : Mat 4) = decW a) (hy : (y : Mat 4) = decW b) (h : orderOf (x * y) = 2) : o2W a b = true := by
   obtain ⟨h1, h2⟩ := ord2_facts h
@@ -273,7 +262,7 @@ theorem o2W_units {a b : ℕ} {x y : owEm_GL 4} (ha : wfW a = true) (hb : wfW b 
 
 theorem o4W_units {a b : ℕ} {x y : owEm_GL 4} (ha : wfW a = true) (hb : wfW b = true)
     (hx : (x : Mat 4) = decW a) (hy : (y : Mat 4) = decW b) (h : orderOf (x * y) = 4) : o4W a b = true := by
-  obtain ⟨h1, h2⟩ := ord4_facts h
+  obtain ⟨h1, h2⟩ := sq_ne_pow_four_of_orderOf h
   apply o4W_of ha hb
   · rw [← hx, ← hy, ← Units.val_mul, ← Units.val_pow_eq_pow_val]
     exact fun e => h1 (Units.ext (by rw [e, Units.val_one]))
@@ -468,7 +457,7 @@ theorem norm_chain {M : Subgroup (owEm_GL 4)} {VW : List ℕ} {x0 : ℕ} {r0 : o
   have hr2' : IsReflMat (a⁻¹ * r₂ * a) := by simpa using owEm_isReflMat_conj r₂ a⁻¹ hr₂
   have ho : orderOf (r0 * (a⁻¹ * r₂ * a)) = 3 := by
     have : r0 * (a⁻¹ * r₂ * a) = a⁻¹ * (r₁ * r₂) * a := by rw [e1]; group
-    rw [this, orderOf_conj', h12]
+    rw [this, orderOf_conj_inv, h12]
   obtain ⟨c, hc, hcr0, hcv⟩ := hd.fix _ h2' hr2' ho
   have hbM : a * c⁻¹ ∈ M := mul_mem ha (inv_mem hc)
   have c1 : (a * c⁻¹)⁻¹ * r₁ * (a * c⁻¹) = r0 := by
@@ -484,12 +473,12 @@ theorem norm_chain {M : Subgroup (owEm_GL 4)} {VW : List ℕ} {x0 : ℕ} {r0 : o
     rw [← c1]
     have : (a * c⁻¹)⁻¹ * r₁ * (a * c⁻¹) * ((a * c⁻¹)⁻¹ * r₃ * (a * c⁻¹)) =
         (a * c⁻¹)⁻¹ * (r₁ * r₃) * (a * c⁻¹) := by group
-    rw [this, orderOf_conj', h13]
+    rw [this, orderOf_conj_inv, h13]
   have ho4 : orderOf (c * (a⁻¹ * r₂ * a) * c⁻¹ * ((a * c⁻¹)⁻¹ * r₃ * (a * c⁻¹))) = 4 := by
     rw [← c2]
     have : (a * c⁻¹)⁻¹ * r₂ * (a * c⁻¹) * ((a * c⁻¹)⁻¹ * r₃ * (a * c⁻¹)) =
         (a * c⁻¹)⁻¹ * (r₂ * r₃) * (a * c⁻¹) := by group
-    rw [this, orderOf_conj', h23]
+    rw [this, orderOf_conj_inv, h23]
   have hjJ : j ∈ J := chainsOK_sound hch j hj
     (o2W_units (hd.wf 0 hd.len) (hd.wf j hj) hd.val hjv ho2)
     (o4W_units (hd.wf x0 hd.x0lt) (hd.wf j hj) hR2v hjv ho4)
@@ -578,7 +567,7 @@ theorem n4_core {M : Subgroup (owEm_GL 4)} {r0 : owEm_GL 4} (hd : RowData M N4.V
         · rw [er3]; exact hd.wf 27 (by omega)
         · exact hd.wf k hk
         · rw [← hid, ((elemsOK_sound n4_close).2 N4.i0 (by omega)).1]
-          exact (elemsOK_sound n4_close).1 _ (getD_mem_of_lt (by omega))
+          exact (elemsOK_sound n4_close).1 _ (getD_mem (by omega))
       obtain ⟨-, hev'⟩ := evalW_spec _ _ _ _ (N4.mw.getD k (0, [])).2 _ hwfs
       rw [hev, decW_idW, mul_one] at hev'
       obtain ⟨g, hg, hgv⟩ := prod_mem_of (Subgroup.closure ({r0, R2, R3, x} : Set (owEm_GL 4)))
@@ -732,8 +721,8 @@ theorem ck51_core {M : Subgroup (owEm_GL 4)} {VW : List ℕ} {x0 : ℕ} {r0 : ow
     intro s i hi hs hn hmem
     obtain ⟨k, hk, hkv⟩ := hsub s hmem
     apply hn
-    rw [wfW_inj (hd.wf i hi) (hwfH _ (getD_mem_of_lt hk)) (hs.symm.trans hkv)]
-    exact getD_mem_of_lt hk
+    rw [wfW_inj (hd.wf i hi) (hwfH _ (getD_mem hk)) (hs.symm.trans hkv)]
+    exact getD_mem hk
   obtain ⟨wq, eq⟩ := lmul_spec w2 hr3
   obtain ⟨ww, ew⟩ := lmul_spec w0 wq
   obtain ⟨ww2, ew2⟩ := lmul_spec ww ww

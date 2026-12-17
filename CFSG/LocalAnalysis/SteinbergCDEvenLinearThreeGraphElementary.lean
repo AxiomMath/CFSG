@@ -54,7 +54,7 @@ theorem slFieldAut_mem_radical (σ : K ≃+* K) {A : Submodule K (Fin 3 → K)}
     intro v
     funext i
     have h1 := RingHom.map_mulVec (σ : K →+* K) N (fun j => σ.symm (v j)) i
-    simp only [RingEquiv.coe_toRingHom] at h1
+    simp only [RingHom.coe_coe] at h1
     rw [h1]
     congr 2
     funext j
@@ -117,13 +117,6 @@ theorem finrank_graphImage (h : GL (Fin 3) K) (σ : K ≃+* K) (A : Submodule K 
     exact this
   rw [← (Submodule.equivMapOfInjective _ hinj _).finrank_eq, finrank_dotOrth,
     coordImage_finrank]
-
-theorem scalars_pow_three {z : SpecialLinearGroup (Fin 3) K} (hz : z ∈ scalars 3 K) :
-    z ^ 3 = 1 := by
-  obtain ⟨c, hc, hz⟩ := mem_scalars.1 hz
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hz, Matrix.SpecialLinearGroup.coe_one, ← map_pow,
-    ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
 
 section Main
 
@@ -194,7 +187,7 @@ theorem projective_elementary (Ebar : Subgroup (projectiveSL 3 K))
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hA2
     have htop : (S₀ : Subgroup P).map f = ⊤ := by
       refine Subgroup.eq_top_of_card_eq _ ?_
-      rw [hQ, hn, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      rw [hQ, hn, Nat.factorization_pow, _root_.smul_apply, smul_eq_mul,
         Nat.Prime.factorization_self Nat.prime_two, mul_one]
     apply le_antisymm
     · rintro _ ⟨_, ⟨x, -, rfl⟩, rfl⟩

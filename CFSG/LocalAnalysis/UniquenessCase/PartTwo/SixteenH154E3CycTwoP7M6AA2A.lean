@@ -1,6 +1,6 @@
 module
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP7M6AA2AAA
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP7M6AA2AA
 
 public section
 
@@ -48,7 +48,7 @@ theorem s16h_e3_CycTwoP7M6A_isCharacteristicP
       UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G))) :
     CFSG.IsCharacteristicP 7 ↥(Mbar D.M V₀ V hV) := by
   obtain ⟨P, hPle, hPnorm, -, hPgrp, -, hPcent⟩ :=
-    s16h_e3_CycTwoP7M6A_normSylow_selfCent D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7 hm hbad
+    s16h_e3_CycTwoSevenAssembly_exists D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7 hm hbad
   exact s16h_e3_CycTwoP7M6A_isCharacteristicP_of_normalSylow hPle hPnorm hPgrp hPcent
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

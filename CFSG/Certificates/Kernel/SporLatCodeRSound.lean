@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SporLatCodeR
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtThreeDLocKer
 import Mathlib.Data.List.Sort
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 

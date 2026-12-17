@@ -22,6 +22,9 @@ import CFSG.LocalAnalysis.StandardType.ZS.ExcB3
 import CFSG.LocalAnalysis.StandardType.ZS.B3Chain
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBarBridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
+import CFSG.Shared.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 
 public section
 
@@ -39,36 +42,6 @@ section Config
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
   {𝒦 : Finset (Subgroup G)}
-
-omit [Finite G] in
-private theorem closure_range_simple_eq {ι : Type} {M : CoxeterMatrix ι}
-    {A : Subgroup (MulAut ↥Bs)} {e : M.Group ≃* ↥A} :
-    Subgroup.closure (Set.range fun i : ι => ((e (M.simple i) : ↥A) : MulAut ↥Bs)) = A := by
-  have h1 := map_closure_range_eq_of_simple M (A.subtype.comp e.toMonoidHom) M.simple
-    (A.subtype.comp e.toMonoidHom) (fun i => rfl)
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr e.surjective, Subgroup.map_top,
-    Subgroup.range_subtype, MonoidHom.map_closure, ← Set.range_comp] at h1
-  exact h1
-
-private theorem reflGenerated_ggAInf (hR : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {ι : Type}
-    {M : CoxeterMatrix ι} {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)}
-    (hP : GGCoxeterPres p (ggAutomizerJoin L Bs 𝒦) M e) :
-    GGReflGenerated p (ggAInf p B Bs x L D J) := by
-  have hgen := closure_range_simple_eq (A := ggAutomizerJoin L Bs 𝒦) (M := M) (e := e)
-  have hAle : ggAutomizerJoin L Bs 𝒦 ≤
-      Subgroup.closure {φ | φ ∈ ggAInf p B Bs x L D J ∧ GGIsReflection p φ} := by
-    rw [← hgen]
-    refine (Subgroup.closure_le _).mpr fun x hx => ?_
-    obtain ⟨i, rfl⟩ := hx
-    exact Subgroup.subset_closure
-      ⟨GGNbrSet.automizerJoin_le_ggAInf hR.2.2.2.1 (e (M.simple i)).2, hP.2 i⟩
-  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun φ hφ => hφ.1)
-  rw [ggAInf]
-  refine sup_le ?_ (iSup_le fun y => iSup_le fun K => iSup_le fun hN => ?_)
-  · exact le_sup_left.trans hAle
-  · rw [hR.2.1 y K hN]
-    exact (Subgroup.closure_le _).mpr fun φ hφ =>
-      Subgroup.subset_closure ⟨ggAutomizer_le_ggAInf_of_nbr hN hφ.1, hφ.2⟩
 
 omit [Finite G] in
 private theorem card_ggAutomizerJoin_of_bSignedFull [Fact p.Prime] (hp2 : p ≠ 2) {n : ℕ}
@@ -159,18 +132,6 @@ private theorem false_of_dCoordinateBlock [Fact p.Prime] (hp2 : p ≠ 2) {n : �
     exact Subgroup.mem_map_of_mem _ hφL
   exact sgnAut_not_mem_dCoordinateBlock hp2 i0 a hsgn
 
-private theorem permAut_mem_aPermutationFull {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    SpCoord.permAut (p := p) σ ∈ aPermutationFull n p := by
-  refine Equiv.Perm.swap_induction_on (motive := fun σ : Equiv.Perm (Fin n) =>
-    SpCoord.permAut (p := p) σ ∈ aPermutationFull n p) σ ?_ ?_
-  · change ggSpSigned_permAutHom p n 1 ∈ aPermutationFull n p
-    rw [map_one]
-    exact Subgroup.one_mem _
-  · intro f x y hxy hf
-    change ggSpSigned_permAutHom p n (Equiv.swap x y * f) ∈ aPermutationFull n p
-    rw [map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨x, y, hxy, rfl⟩) hf
-
 private theorem exists_signed_twist {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
     (b : Module.Basis (Fin n) (ZMod p) U) {i j : Fin n} (hij : i ≠ j) {c : (ZMod p)ˣ}
     (hc : (c : ZMod p) = 1 ∨ (c : ZMod p) = -1) :
@@ -198,7 +159,7 @@ private theorem exists_signed_twist {U : Type} [AddCommGroup U] [Module (ZMod p)
           exact Or.inr (by simp [ZS.pairUnit, hc1, Ne.symm hij])
         · exact Or.inl (by simp [ZS.pairUnit, hki, hkj])
   · intro k
-    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, ZS.wMon_diagMap_apply]
 
 omit [Finite G] in
 private theorem false_of_ggLin_eq_sign [Fact p.Prime] {n : ℕ}
@@ -389,7 +350,7 @@ private theorem reflGen_map_ggAInf
     (hP : GGCoxeterPres p (ggAutomizerJoin L Bs 𝒦) M e) :
     ZS.ReflGen p ((ggAInf p B Bs x L D J).map (ggLin (p := p) (bCoordIota eta))) := by
   unfold ZS.ReflGen
-  have h := reflGenerated_ggAInf hR hP
+  have h := GGSecFiveRouteCfg.reflGenerated_ggAInf hR hP
   unfold GGReflGenerated at h
   have hset : (ggLin (p := p) (bCoordIota eta) ''
       {φ | φ ∈ ggAInf p B Bs x L D J ∧ GGIsReflection p φ}) =
@@ -880,7 +841,7 @@ private theorem exists_fixed_basis_of_refl_form {U : Type} [AddCommGroup U] [Mod
       rw [Fintype.card_fin]
       norm_num
     obtain ⟨k, hki⟩ := Fintype.exists_ne_of_one_lt_card hcard i
-    exact ⟨k, by rw [ZS.diagMap_apply_basis, ite_eq_right hki]; simp⟩
+    exact ⟨k, by rw [ZS.wMon_diagMap_apply, ite_eq_right hki]; simp⟩
   · have hk : ∃ k : Fin 4, k ≠ i ∧ k ≠ j := by
       by_contra h
       simp only [not_exists, not_and, not_not] at h
@@ -897,8 +858,8 @@ private theorem exists_fixed_basis_of_refl_form {U : Type} [AddCommGroup U] [Mod
       omega
     obtain ⟨k, hki, hkj⟩ := hk
     exact ⟨k, by
-      rw [mul_apply_eq_comp, ZS.permMap_apply_basis,
-        Equiv.swap_apply_of_ne_of_ne hki hkj, ZS.diagMap_apply_basis]
+      rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply,
+        Equiv.swap_apply_of_ne_of_ne hki hkj, ZS.wMon_diagMap_apply]
       simp [ZS.pairUnit, hki, hkj]⟩
 
 private theorem coord_const_of_aPermutationFull (hR : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
@@ -974,7 +935,7 @@ theorem GGSecFiveRouteCfg.not_exists_refl_inv_of_aPermutationFull
         (Pi.basisFun (ZMod p) (Fin 4)).equivFun v k = 0 :=
       (eq_neg_iff_add_eq_zero).mp hcEq
     simpa [two_mul] using hsum
-  exact hv0 ((mul_eq_zero.mp h2).resolve_left (zmod_two_ne_zero hp2))
+  exact hv0 ((mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp2))
 
 private theorem permMap_swap_mul_sgn_mul_swap {a c : Fin 4} (hac : a ≠ c) :
     ZS.permMap p (Pi.basisFun (ZMod p) (Fin 4)) (Equiv.swap a c) *
@@ -1545,7 +1506,7 @@ private theorem ggAInf_le_of_bCoordinateBlock_N4 (hp2 : p ≠ 2)
   have hW : Nat.card (Subgroup.closure {r1, r2, r3, r4}) = 384 :=
     b3Chain_swap_card (p := p) hp2 hK
   have hle := b3Chain_N4_le_card (p := p) hp2 hR hK hLB hN hsK
-  have htmem := ZS.mem_closure_of_b3Chain_of_N4 (p := p) (A := A') hone hmod
+  have htmem := ZS.B3MK.b3_n4 (p := p) (A := A') hone hmod
     hr1A' hr2A' hr3A' hr4A' htA' hr1refl hr2refl hr3refl hr4refl htrefl
     h12' h23' h13' hW hle
   have htjoin : T s ∈ (ggAutomizerJoin L Bs 𝒦).map T := by
@@ -1575,7 +1536,7 @@ private theorem false_of_bCoordinateBlock_EN4 (hp2 : p ≠ 2)
     b3Chain_refl_order (p := p) eta hp2
   have hALmap := closure_b3Chain_eq_map_automizer (p := p) (i0 := i0) hLB
   obtain ⟨s1, hs1A, s2, hs2A, hs12, hs1refl, hs2refl, hc1, hc2, hs1not, hs2not⟩ :=
-    ZS.exists_two_refl_commute_not_mem_of_EN4 (p := p) (A := A') hone hmod
+    ZS.B3MK.b3_en4 (p := p) (A := A') hone hmod
       hr1A' hr2A' hr3A' hr1refl hr2refl hr3refl h12' h23' h13'
   have hz : (r1 * r2 * r3) ^ 3 = ZS.diagMap p b (fun j => if j = i0 then 1 else -1) := by
     rw [hr1, hr2, hr3]

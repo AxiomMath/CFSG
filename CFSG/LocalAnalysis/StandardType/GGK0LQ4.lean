@@ -39,7 +39,7 @@ theorem k0_fullFactor_a12
     (hj : A.row.D.orbits[j].lab = ⟨.A, 1, 1⟩) (hqs : A.row.D.orbits[j].qs = false) :
     Nonempty ((fullFactor A.setup A.iota A.a (P.repr j)) ≃* Equiv.Perm (Fin 3)) := by
   have hp : p.Prime := hpair.1
-  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall A.a_pow
+  have hTp : rootDiagUnit A.tau A.a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one A.a_pow
   have hτ : A.tau ≠ Tag.G2 := by
     have h : ∀ T : GGKacType, absTag T ≠ Tag.G2 := fun T => by cases T <;> simp [absTag]
     rw [← A.tau_eq]

@@ -18,29 +18,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Open CFSG.Open.StatedAPI
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlockEquivOne)
 
-private theorem typeSp_four_le_card {K : Type} [Field K] [Finite K]
-    (hq : CFSG.IsQuasisimple ↥(commutator (StatedSp 1 K))) : 4 ≤ Nat.card K := by
-  by_contra hlt
-  have h2 : 2 ≤ Nat.card K := Nat.succ_le_of_lt Finite.one_lt_card
-  have hcard : Nat.card K = 2 ∨ Nat.card K = 3 := by omega
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) K) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable K hcard
-  have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Matrix.SpecialLinearGroup.toGL :
-        Matrix.SpecialLinearGroup (Fin 2) K →* Matrix.GeneralLinearGroup (Fin 2) K))
-      Matrix.SpecialLinearGroup.toGL_injective
-  have : Group.IsSolvable (StatedSp 1 K) :=
-    Group.isSolvable_of_surjective (f := (longBlockEquivOne K).toMonoidHom)
-      (longBlockEquivOne K).surjective
-  have : Group.IsSolvable ↥(commutator (StatedSp 1 K)) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (commutator (StatedSp 1 K)).subtype) Subtype.val_injective
-  have : Group.IsPerfect ↥(commutator (StatedSp 1 K)) := hq.1
-  have : Nontrivial ↥(commutator (StatedSp 1 K)) :=
-    CFSG.LocalCores.isQuasisimple_nontrivial hq
-  exact Group.IsPerfect.not_isSolvable ↥(commutator (StatedSp 1 K)) inferInstance
-
 private theorem typeSp_group {n s : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n)
     (hq : CFSG.IsQuasisimple ↥(commutator (StatedSp s K))) :
@@ -78,7 +55,7 @@ private theorem typeSp_group {n s : ℕ} {K : Type} [Field K] [Finite K]
       have eTop : ↥(commutator (StatedSp 1 K)) ≃* StatedSp 1 K :=
         (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
       obtain ⟨eZc⟩ :=
-        CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eTop
+        psimple_equiv eTop
       obtain ⟨eZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sl 2
         (X := StatedSp 1 K) (longBlockEquivOne K).symm
       have eComb : ↥(commutator (StatedSp 1 K)) ⧸
@@ -119,7 +96,7 @@ private theorem typeSp_group {n s : ℕ} {K : Type} [Field K] [Finite K]
         have eTop : ↥(commutator (StatedSp s K)) ≃* StatedSp s K :=
           (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
         obtain ⟨eZc⟩ :=
-          CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eTop
+          psimple_equiv eTop
         have hchar : CharP K 2 := by
           have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
           exact charP_of_card_eq_prime_pow (f := n) (by

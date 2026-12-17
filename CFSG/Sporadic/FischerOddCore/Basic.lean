@@ -31,23 +31,11 @@ theorem oddCore_centralizer_eq_bot_of_mulEquiv (e : G ≃* H) {x : G}
     CFSG.oddCore (Subgroup.centralizer ({e x} : Set H)) = ⊥ :=
   oddCore_eq_bot_of_mulEquiv (centralizerMulEquiv e x) h
 
-theorem card_centralizer_mulEquiv (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) :=
-  (Nat.card_congr (centralizerMulEquiv e x).toEquiv).symm
-
 theorem oddCore_centralizer_eq_bot_of_isConj {x y : G} (hxy : IsConj x y)
     (h : CFSG.oddCore (Subgroup.centralizer ({x} : Set G)) = ⊥) :
     CFSG.oddCore (Subgroup.centralizer ({y} : Set G)) = ⊥ := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp hxy
   have e := oddCore_centralizer_eq_bot_of_mulEquiv (MulAut.conj c) h
-  rwa [MulAut.conj_apply] at e
-
-theorem card_centralizer_of_isConj {x y : G} (hxy : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({y} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hxy
-  have e := card_centralizer_mulEquiv (MulAut.conj c) x
   rwa [MulAut.conj_apply] at e
 
 theorem oddCore_eq_bot_of_quotient_isSimpleGroup [Finite G] (Z : Subgroup G) [Z.Normal]

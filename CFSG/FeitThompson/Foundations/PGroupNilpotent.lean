@@ -37,7 +37,7 @@ private theorem isNilpotent_aux {p : ℕ} (hp : p.Prime) (n : ℕ) :
       ·
         obtain ⟨z, hzc, hz⟩ := exists_mem_center_orderOf_eq hp hP ha
         have hNle : zpowers z ≤ center P := zpowers_le.mpr hzc
-        have : (zpowers z).Normal := normal_of_le_center hNle
+        have : (zpowers z).Normal := Subgroup.normal_of_le_center hNle
         have hz1 : z ≠ 1 := fun h => hp.one_lt.ne (by rw [← hz, h, orderOf_one])
         have hbot : ⊥ < zpowers z := by
           refine bot_lt_iff_ne_bot.mpr fun h => hz1 ?_

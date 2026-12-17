@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSolv
 public import CFSG.Quasithin.Background.C126MinPar
 public import CFSG.Quasithin.Background.C1PackC126Solv
 public import CFSG.Quasithin.Background.C118WeakPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_eq_singleton_of_transitive {V : Type*} [CommGroup V]
     by_cases h : L' = L
     · rw [h]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_commute (hcomm L' hL' L hL h)
+    · exact shift_le_normalizer_of_comm (hcomm L' hL' L hL h)
   obtain ⟨L₀, hL₀⟩ := hne
   refine ⟨L₀, Finset.eq_singleton_iff_unique_mem.2 ⟨hL₀, fun L hL => ?_⟩⟩
   obtain ⟨t, ht, htL⟩ := htrans L₀ hL₀ L hL
@@ -128,14 +130,14 @@ theorem exists_a3Block_gen_weak {C₁ C₂ H T M : Subgroup G} (hP : IsC118WeakP
   have hKU : twoResidual P ≤ H := hKP.trans hPU
   have hKblockU : IsBlock2 H (twoResidual P) :=
     ⟨hKblock.1, hKU, C1Pack.isSubnormal_twoResidual_lift hmin hsolvH hSyl hSP hPY⟩
-  have hJT : thompsonJ T ≤ P := (B6.thompsonJ_le_baum T).trans hSP
+  have hJT : thompsonJ T ≤ P := (C5.thompsonJ_le_baum' T).trans hSP
   have hKJ : ⁅twoResidual P, thompsonJ T⁆ = twoResidual P := by
     obtain ⟨-, hVel', hredP⟩ := conjClosure_isTwoReducedIn_of_charTwo hMinP.isSylow hFP
       (le_refl _)
     obtain ⟨L, hL, hnat⟩ := exists_single_block_gen hVel' hMinP hsolvP hredP hJP hbb
     obtain ⟨-, hKf, hcomm⟩ := C1Pack.isNatL2Section_fstarPre hVel' hredP.2.1 hL hnat
     have hJS : thompsonJ (baum T) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum T) inf_le_left
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' T) inf_le_left
     have hPV : ¬ P ≤ Subgroup.centralizer (VZ (baum T) P : Set G) := fun hle =>
       hJP ((B6.thompsonJ_le _).trans (hMinP.isSylow.1.trans hle))
     have hKC : ¬ twoResidual P ≤ Subgroup.centralizer (VZ (baum T) P : Set G) :=
@@ -149,7 +151,7 @@ theorem exists_a3Block_gen_weak {C₁ C₂ H T M : Subgroup G} (hP : IsC118WeakP
         ((le_normalizer_twoResidual P).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans
-        (MinParabolic.pCoreOf_le_centralizer hredP)
+        (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hredP)
     have hNC' : ¬ ⁅twoResidual P, thompsonJ T⁆ ≤ pCoreOf 2 (twoResidual P) := fun hle =>
       hNC (hle.trans hQK)
     have hJN : thompsonJ T ≤ Subgroup.normalizer (twoResidual P : Set G) :=
@@ -158,10 +160,10 @@ theorem exists_a3Block_gen_weak {C₁ C₂ H T M : Subgroup G} (hP : IsC118WeakP
       Subgroup.le_normalizer_iff_commutator_le_left.mp hJN
     have hLN : twoResidual P ≤ Subgroup.normalizer
         ((⁅twoResidual P, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left _ _
+      Subgroup.normalizer_commutator_ge_left _ _
     have hq : IsAltQuotient (twoResidual P) (pCoreOf 2 (twoResidual P)) 3 := by
       obtain ⟨α, hαs, hαk, -⟩ := hKalt
-      exact ⟨α, hαs, by rw [hαk, C1Pack.pCoreOf_subgroupOf_self]⟩
+      exact ⟨α, hαs, by rw [hαk, Quasithin.subgroupOf_pCoreOf_eq]⟩
     exact C1GN.isShort2_eq_of_isAltQuotient hKblock.1 (by decide) le_rfl hq hNL hLN hNC'
   have hUeq : H = T ⊔ conjClosure (twoResidual P) T := by
     apply le_antisymm
@@ -188,7 +190,7 @@ theorem concl1Gen_of_perfectCore_le_weak {C₁ C₂ H T M : Subgroup G}
   have hTH : T ≤ H := hT.1
   have hC1T : C₁ ≤ T := h1Z.trans ((Subgroup.closure_le T).mpr fun x hx => hx.1.1)
   have hC1cent : ∀ t ∈ T, ∀ c ∈ C₁, c * t = t * c := fun t ht c hc =>
-    ((Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenterOf_le_centerOf T (h1Z hc)).2 t ht)).symm
+    ((Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (h1Z hc)).2 t ht)).symm
   have hA1 : H ⊓ Subgroup.centralizer (C₁ : Set G) ≤ M := by
     refine hmin.le_of_lt (le_inf hTH fun t ht => Subgroup.mem_centralizer_iff.mpr fun c hc =>
       hC1cent t ht c hc) (lt_of_le_of_ne inf_le_left fun he => h1 ?_)

@@ -16,18 +16,6 @@ open CFSG.GH74.Uniqueness.Bender
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem qv_zero_eq' (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 0 = Q₁ := by
-  ext y
-  rw [mem_qv_iff]
-  simp [trackElt, trackPar]
-
-omit [Finite G] in
-private theorem qv_one_eq' (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 1 = Q₂ := by
-  ext y
-  rw [mem_qv_iff]
-  simp [trackElt, trackPar]
-
-omit [Finite G] in
 private theorem H_le_normalizer_win {P₁ P₂ H Q₁ Q₂ : Subgroup G} {x₁ x₂ : G}
     (T : TrackData P₁ P₂ H x₁ x₂) (hH₁ : H ≤ P₁) (hH₂ : H ≤ P₂)
     (hQ₁ : P₁ ≤ normalizer (Q₁ : Set G)) (hQ₂ : P₂ ≤ normalizer (Q₂ : Set G)) (a b : ℤ) :
@@ -139,8 +127,8 @@ theorem exists_conf_of_emb {L1 L2 S : Subgroup G} {a : ℕ}
   have hd₁O : d₁ ∉ pCoreOf 2 L1 := not_mem_of_isPGroup (pCoreOf_isPGroup 2 L1) ho₁ (by omega)
   have hd₂O : d₂ ∉ pCoreOf 2 L2 := not_mem_of_isPGroup (pCoreOf_isPGroup 2 L2) ho₂ (by omega)
   have T : TrackData (L1 ⊔ bigB L1 L2 S) (L2 ⊔ bigB L1 L2 S) (zpowers d₁ ⊔ zpowers d₂) x₁ x₂ :=
-    trackData_bigB hF ha hSz (by omega) hL2 hHB (mem_sup_left (mem_zpowers d₁))
-      (F1.borelOf_le L1 S hd₁) hd₁O (mem_sup_right (mem_zpowers d₂)) (F1.borelOf_le L2 S hd₂) hd₂O
+    trackData_bigB hF ha hSz (by omega) hL2 hHB (Subgroup.mem_sup_left (mem_zpowers d₁))
+      (F1.borelOf_le L1 S hd₁) hd₁O (Subgroup.mem_sup_right (mem_zpowers d₂)) (F1.borelOf_le L2 S hd₂) hd₂O
       hx₁ hx₁B hx₁H hx₂ hx₂B hx₂H
   have hHW := H_le_normalizer_win T (hHB.trans hBP₁) (hHB.trans hBP₂) hN₁Q hN₂Q
   have hpow₁ : d₁ ^ (2 ^ (2 * a + 1) - 1) = 1 := by rw [← ho₁]; exact pow_orderOf_eq_one d₁
@@ -190,29 +178,29 @@ theorem exists_conf_of_emb {L1 L2 S : Subgroup G} {a : ℕ}
     rfl, rfl, rfl, rfl⟩
   · intro m hm
     have hY : win (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) (pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) x₁ x₂ 1 m ≤ S :=
-      (win_le_qv le_rfl (by omega)).trans ((qv_one_eq' _ _ _ _).le.trans hQ₂S)
+      (win_le_qv le_rfl (by omega)).trans ((qv_one_eq _ _ _ _).le.trans hQ₂S)
     obtain ⟨d, hd, hidx, l, hl, hfac⟩ := baseS_of_emb hn hζ (k₀ := k₀) hQX hXS hsq eS eX hSN₁
       (hSB.trans hBX) hHN₁ (hHB.trans hBX) hY (hHW 1 m)
     have hw := win_sub_one_left (Q₁ := pCoreOf 2 (L1 ⊔ bigB L1 L2 S))
       (Q₂ := pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) (x₁ := x₁) (x₂ := x₂) (a := 1) (b := m) (by omega)
-    rw [sub_self, qv_zero_eq'] at hw
+    rw [sub_self, qv_zero] at hw
     refine ⟨d, hd, ?_, l, ?_, hfac⟩
-    · rw [dropS, qv_zero_eq']
+    · rw [dropS, qv_zero]
       exact hidx
     · rw [hw]
       exact hl
   · intro m hm
     have hY : win (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) (pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) x₁ x₂ (1 - m) 0 ≤
         S :=
-      (win_le_qv (by omega) le_rfl).trans ((qv_zero_eq' _ _ _ _).le.trans hQ₁S)
+      (win_le_qv (by omega) le_rfl).trans ((qv_zero _ _ _ _).le.trans hQ₁S)
     obtain ⟨d, hd, hidx, l, hl, hfac⟩ := baseL_of_emb (m₀ := m₀) hn0 hζ hk₀ eL hSN₂ hHN₂ hY
       (hHW (1 - m) 0)
     have hw := win_add_one_right (Q₁ := pCoreOf 2 (L1 ⊔ bigB L1 L2 S))
       (Q₂ := pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) (x₁ := x₁) (x₂ := x₂) (a := 1 - m) (b := 0)
       (by omega)
-    rw [zero_add, qv_one_eq'] at hw
+    rw [zero_add, qv_one_eq] at hw
     refine ⟨d, hd, ?_, l, ?_, hfac⟩
-    · rw [dropL, qv_one_eq']
+    · rw [dropL, qv_one_eq]
       exact hidx
     · rw [hw]
       exact hl

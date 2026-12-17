@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SpinFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.StandardType CFSG.StandardType.Triality CFSG.LieType.D4Small CFSG.LieType.SpinGeom
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open scoped Matrix
-
-private lemma sixteenC8SpinCent_zmod_two (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have h := CharTwo.natCast_cases (R := ZMod 2) a.val
-  rwa [ZMod.natCast_zmod_val a] at h
 
 theorem spinCent : ∀ c : MulAut SpinW, (∀ h ∈ spinH, c * h = h * c) → c = 1 := by
   intro c hc
@@ -109,7 +106,7 @@ theorem spinCent : ∀ c : MulAut SpinW, (∀ h ∈ spinH, c * h = h * c) → c 
       c (Multiplicative.ofAdd x) = Multiplicative.ofAdd x →
       c (Multiplicative.ofAdd (a • x)) = Multiplicative.ofAdd (a • x) := by
     intro a x hx
-    rcases sixteenC8SpinCent_zmod_two a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · simp
     · simpa using hx
   have hfix_all : ∀ v : Fin (2 * 4) → ZMod 2,

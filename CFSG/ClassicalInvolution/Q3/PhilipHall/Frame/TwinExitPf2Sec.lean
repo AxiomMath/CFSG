@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecBridge
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecMain
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf2Gen
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -150,14 +151,14 @@ theorem hasTwin_or_inO2 {n : ℕ} (h4 : Thm4RTwinBelow 3 n) {R : Subgroup Y} {S 
       (Subgroup.centralizer ({c} : Set Y))) ⧸ classicalInvolutionOddCore ↥(secH R c ⊔
         (TwinADescent.coreAt c K').subgroupOf (Subgroup.centralizer ({c} : Set Y)))) < n := by
     have hZ : Subgroup.center Y = ⊥ :=
-      InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+      TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
     have h1 := Nat.card_le_card_of_surjective
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(secH R c ⊔
         (TwinADescent.coreAt c K').subgroupOf (Subgroup.centralizer ({c} : Set Y)))))
       (QuotientGroup.mk'_surjective _)
     have h2 := Subgroup.card_le_card_group (secH R c ⊔ (TwinADescent.coreAt c K').subgroupOf
       (Subgroup.centralizer ({c} : Set Y)))
-    have h3 := TwinEdge.card_centralizer_lt_of_center hZ hc1
+    have h3 := card_centralizer_lt_of_center hZ hc1
     rw [← h.card]
     omega
   have h4X := thm4_famX h4 hΩ hc2' h2 hq hA

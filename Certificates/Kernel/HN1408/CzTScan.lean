@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.HN1408.CzTFacts
 public import Certificates.Kernel.HN1408.CzTCt
+import CFSG.Init.Prelude
 
 public section
 
@@ -46,7 +47,7 @@ theorem czScan_spec {T0 T1 : Nat → Nat} {F : Nat → Nat → Bool} (h : czScan
     ∀ i < 1280, ∀ j < 24, F (T0 i) (T1 j) = true := by
   intro i hi j hj
   have h1 := allN_spec h i hi
-  rw [strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq] at h1
   exact allN_spec h1 j hj
 
 theorem ev_eq {i j x : Nat} (hi : i < 1280) (hj : j < 24) (hx : x < 1408) :
@@ -80,7 +81,7 @@ theorem commB_of {A B H : Nat} {g h : Equiv.Perm (Fin 1408)}
 
 theorem isBase_of {g0 g1 v0 v1 : Nat} (h : isBase g0 g1 v0 v1 = true) : g0 = v0 ∧ g1 = v1 := by
   unfold isBase at h
-  obtain ⟨a, b⟩ := mkA h
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b⟩
 
 theorem base_eq (hP : Nat.card ↥P1408 = 177408000) {A B v0 v1 : Nat} {g v : Equiv.Perm (Fin 1408)}
@@ -100,11 +101,11 @@ theorem ctK_parts {T0 T1 : Nat → Nat} {H0 H1 H2 Ha Hz : Nat}
       czScan T0 T1 (ctRow H0 H1 H2 (pt Ha 0) (pt Ha 1) (pt Hz 0) (pt Hz 1) (pt (pc Ha Hz) 0)
         (pt (pc Ha Hz) 1)) = true := by
   unfold ctK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   exact ⟨a, b, c, d, f⟩
 
 theorem ctRow_of {H0 H1 H2 a0 a1 z0 z1 c0 c1 A B : Nat}
@@ -117,13 +118,13 @@ theorem ctRow_of {H0 H1 H2 a0 a1 z0 z1 c0 c1 A B : Nat}
       isBase (pt A (pt B 0)) (pt A (pt B 1)) z0 z1 = true ∨
       isBase (pt A (pt B 0)) (pt A (pt B 1)) c0 c1 = true := by
   unfold ctRow at h
-  simp only [strictB_app] at h
-  rcases mkIf h with ⟨-, h⟩ | ⟨hf, -⟩
-  · rcases mkIf h with ⟨e, -⟩ | ⟨-, h⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨hf, -⟩
+  · rcases bIf_cases h with ⟨e, -⟩ | ⟨-, h⟩
     · exact Or.inl e
-    rcases mkIf h with ⟨e, -⟩ | ⟨-, h⟩
+    rcases bIf_cases h with ⟨e, -⟩ | ⟨-, h⟩
     · exact Or.inr (Or.inl e)
-    rcases mkIf h with ⟨e, -⟩ | ⟨-, h⟩
+    rcases bIf_cases h with ⟨e, -⟩ | ⟨-, h⟩
     · exact Or.inr (Or.inr (Or.inl e))
     · exact Or.inr (Or.inr (Or.inr h))
   · rw [h0, h1, h2] at hf

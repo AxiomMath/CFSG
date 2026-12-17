@@ -28,20 +28,20 @@ namespace CFSG.Quasithin
 theorem d35InspB42_of_orbit (hA21 : AsA21SQTKSection) (h : D35InspOrbit) : D35InspB42 := by
   intro X _ _ Mb Tb Lb Vb A hZ hML hA hb42
   obtain ⟨hα, hβ⟩ := h X Mb Tb Lb Vb A hZ hML hA hb42
-  have hone : Vb.map (1 : MulAut X).toMonoidHom = Vb := mem_stabSub_iff_map_eq.mp (one_mem _)
+  have hone : Vb.map (1 : MulAut X).toMonoidHom = Vb := StabLat.mem_stabSub_iff_map.mp (one_mem _)
   have hst : ∀ s ∈ Tb, XMod.Iso ↥Mb (Vb.map s.toMonoidHom) Vb → s ∈ stabSub Vb := by
     intro s hs hiso
     have he := hZ.homog s hs 1 Tb.one_mem (by rwa [hone])
     rw [hone] at he
-    exact mem_stabSub_iff_map_eq.mpr he
+    exact StabLat.mem_stabSub_iff_map.mpr he
   have hpair : ∀ s ∈ Tb, ∀ r ∈ Tb,
       XMod.Iso ↥Mb (Vb.map s.toMonoidHom) (Vb.map r.toMonoidHom) → s⁻¹ * r ∈ stabSub Vb := by
     intro s hs r hr hiso
     have he := hZ.homog s hs r hr hiso
-    rw [mem_stabSub_iff_map_eq, map_mul_aut', ← he, ← map_mul_aut', inv_mul_cancel, hone]
+    rw [StabLat.mem_stabSub_iff_map, map_mul_aut', ← he, ← map_mul_aut', inv_mul_cancel, hone]
   have hns : ¬ Tb ≤ stabSub Vb := z35_not_le_stab hZ
   refine ⟨?_, fun _ => ?_⟩
-  · obtain ⟨t, ht, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hns
+  · obtain ⟨t, ht, htn⟩ := not_le_iff_exists_mem_notMem.mp hns
     refine (Subgroup.relIndex_eq_two_iff_exists_notMem_and'.mpr
       ⟨t, ht, fun h1 => htn (Subgroup.mem_inf.mp h1).2, fun b hb => ?_⟩).le
     rcases hα t⁻¹ (Tb.inv_mem ht) b hb with h1 | h1 | h1

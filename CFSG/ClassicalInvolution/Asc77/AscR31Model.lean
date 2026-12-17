@@ -28,14 +28,6 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockPair)
 variable {p f : ℕ} [Fact p.Prime]
 
 
-theorem surjective_hom_of_card_eq_one {G : Type} [Group G] {Ω : Set (Subgroup G)}
-    (D : LieSystemData p f G Ω) (hc : D.card = 1) (i : Fin D.card) :
-    Function.Surjective (D.hom i) := by
-  have hsub : Subsingleton (Fin D.card) := by rw [hc]; infer_instance
-  rw [← MonoidHom.range_eq_top, eq_top_iff]
-  calc (⊤ : Subgroup G) = ⨆ j, (D.hom j).range := D.generate.symm
-    _ ≤ (D.hom i).range := iSup_le fun j => by rw [Subsingleton.elim j i]
-
 
 theorem chainB3_aux (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {G : Type} [Group G]
     {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω)

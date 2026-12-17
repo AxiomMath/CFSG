@@ -59,7 +59,7 @@ theorem conj_carmichael_memLC {i j : CMI n} (hij : i.1 ≠ j.1) (ι : Fin 4 ↪ 
     · show carmichaelPerm j (ι 3) = ι 0
       rw [h3, h0, carmichaelPerm_apply, ite_eq_right (by omega), ite_eq_right (by omega),
         ite_eq_left rfl]
-  rw [memLC_eq'] at hx ⊢
+  rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq] at hx ⊢
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
   rw [ofPerm_conj_embed hσ]
   refine List.mem_map.mpr ⟨_, ?_, rfl⟩
@@ -75,9 +75,9 @@ theorem exists_memLC_mul_eq {i j : CMI n} (ι : Fin 4 ↪ Fin n)
       a * a' = ofPerm (carmichaelPerm i * carmichaelPerm j) := by
   obtain ⟨k, hk, k', hk', hkk⟩ := kk_d₂
   refine ⟨embed ι k, ?_, embed ι k', ?_, ?_⟩
-  · rw [memLC_eq']
+  · rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq]
     exact List.mem_map.mpr ⟨k, hk, rfl⟩
-  · rw [memLC_eq']
+  · rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq]
     exact List.mem_map.mpr ⟨k', hk', rfl⟩
   · rw [← map_mul, hkk, carmichaelPerm_mul]
     refine Wr.ext (funext fun x => ?_) ?_
@@ -205,7 +205,7 @@ theorem AEIdent.exists_section [Finite G] {P : Set (Subgroup G)} {n : ℕ} (hn :
     have hb12 : b₁ ≠ b₂ := fun h => memBar_true_ne_false hn α hα (by ext y; rw [hb₁, hb₂, h])
     obtain ⟨a, ha, a', ha', haa⟩ := exists_memLC_mul_eq (i := i) (j := j) ι rfl rfl rfl rfl
     have hcommW : a * a' = a' * a := by
-      rw [memLC_eq'] at ha ha'
+      rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq] at ha ha'
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ha
       obtain ⟨k', hk', rfl⟩ := List.mem_map.mp ha'
       exact comm_memK_memKStar ι _ ⟨k, hk, rfl⟩ _ ⟨k', hk', rfl⟩

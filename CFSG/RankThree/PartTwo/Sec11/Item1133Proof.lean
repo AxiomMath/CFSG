@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.FixedPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Sec9.Notation
 
 public section
 
@@ -12,21 +17,6 @@ open scoped commutatorElement
 namespace Item1133Proof
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_of_mem_closure {S : Set G} {K : Subgroup G} {y : G}
-    (hS : ∀ s ∈ S, y * s * y⁻¹ ∈ K) {z : G} (hz : z ∈ Subgroup.closure S) :
-    y * z * y⁻¹ ∈ K := by
-  induction hz using Subgroup.closure_induction with
-  | mem s hs => exact hS s hs
-  | one => simp
-  | mul z w _ _ hz hw =>
-    have e : y * (z * w) * y⁻¹ = (y * z * y⁻¹) * (y * w * y⁻¹) := by group
-    rw [e]
-    exact K.mul_mem hz hw
-  | inv z _ hz =>
-    have e : y * z⁻¹ * y⁻¹ = (y * z * y⁻¹)⁻¹ := by group
-    rw [e]
-    exact K.inv_mem hz
 
 theorem commutator_mem_of_mem_closure {S : Set G} {D : Subgroup G} {y : G}
     (hN : Subgroup.closure S ≤ Subgroup.normalizer (D : Set G)) (hS : ∀ s ∈ S, ⁅y, s⁆ ∈ D)
@@ -48,48 +38,6 @@ theorem commutator_mem_of_mem_closure {S : Set G} {D : Subgroup G} {y : G}
       group
     rw [e]
     exact hconj z⁻¹ (inv_mem hz') _ (D.inv_mem hz)
-
-theorem le_normalizer_of_commutator_le {P N : Subgroup G} (hNP : N ≤ P) (hPP : ⁅P, P⁆ ≤ N) :
-    P ≤ Subgroup.normalizer (N : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    have e : y * n * y⁻¹ = ⁅y, n⁆ * n := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact N.mul_mem (hPP (Subgroup.commutator_mem_commutator hy (hNP hn))) hn
-  · intro hn
-    have e : n = ⁅y⁻¹, y * n * y⁻¹⁆ * (y * n * y⁻¹) := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact N.mul_mem (hPP (Subgroup.commutator_mem_commutator (P.inv_mem hy) (hNP hn))) hn
-
-theorem commute_of_mem_zpowers {y z w : G} (h : y * z = z * y) (hw : w ∈ Subgroup.zpowers z) :
-    y * w = w * y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ((show Commute y z from h).zpow_right k).eq
-
-theorem mem_normalizer_zpowers_of_commute {y d : G} (h : y * d = d * y) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
-  have hc : Commute y d := h
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers d k
-  · intro hz
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-    have e : z = d ^ k := by
-      have e1 : z = y⁻¹ * (y * z * y⁻¹) * y := by group
-      rw [e1, ← hk, (hc.inv_left.zpow_right k).eq, inv_mul_cancel_right]
-    rw [e]
-    exact Subgroup.zpow_mem_zpowers d k
 
 theorem zpow_three_eq_one {c : G} (hc3 : c ^ 3 = 1) : c ^ (3 : ℤ) = 1 := by
   rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hc3]
@@ -261,7 +209,7 @@ theorem mem_closure_of_fixed (h : Config A P c a d x g u) {y : G} (hy : y ∈ P)
 theorem conj_u_mem_commutator (h : Config A P c a d x g u) {z : G} (hz : z ∈ ⁅P, P⁆) :
     u * z * u⁻¹ ∈ ⁅P, P⁆ := by
   rw [Subgroup.commutator_def] at hz
-  refine conj_mem_of_mem_closure ?_ hz
+  refine Sec21.Hering233i.conj_mem_of_mem_closure ?_ hz
   rintro _ ⟨p, hp, q, hq, rfl⟩
   have e : u * ⁅p, q⁆ * u⁻¹ = ⁅u * p * u⁻¹, u * q * u⁻¹⁆ := by
     simp only [commutatorElement_def]
@@ -279,7 +227,7 @@ theorem commutator_g_c_mem [Finite G] (h : Config A P c a d x g u) :
   have hcd' : ⁅g, c⁆ ∈ Subgroup.closure {c, d} := by
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ h.conj_g_c (Subgroup.inv_mem _ (Subgroup.subset_closure (by simp)))
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hcd'
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hcd'
   have hci : c ^ i ∈ Subgroup.closure {a, d} := by
     have e : c ^ i = ⁅g, c⁆ * (d ^ j)⁻¹ := by rw [hij, mul_inv_cancel_right]
     rw [e]
@@ -300,7 +248,7 @@ theorem g_d [Finite G] (h : Config A P c a d x g u) : g * d = d * g := by
   have hud : u * d * u⁻¹ ∈ Subgroup.closure {a, d} := by
     have := h.conj_u_mem_commutator hdPP
     rwa [h.commutator_eq] at this
-  obtain ⟨p, q, hpq⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair had hud
+  obtain ⟨p, q, hpq⟩ := exists_zpow_mul_zpow_of_mem_closure_pair had hud
   rw [zpow_eq_zpow_emod q (zpow_three_eq_one hd3)] at hpq
   have hq0 : 0 ≤ q % 3 := Int.emod_nonneg _ (by norm_num)
   have hq3 : q % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
@@ -353,7 +301,7 @@ theorem g_d [Finite G] (h : Config A P c a d x g u) : g * d = d * g := by
   ·
     obtain ⟨k, hk⟩ := h.g_pow
     have hgdPP : g * d * g⁻¹ ∈ Subgroup.closure {a, d} := by
-      have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator P P h.g_mem) d).mp hdPP
+      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left P P h.g_mem) d).mp hdPP
       rwa [h.commutator_eq] at this
     have hα := Sec12.conj_mul_inv_mem_zpowers_of_mem_closure had ha3 hd3 h.d_not_mem h.g_a hk
       hgdPP
@@ -388,9 +336,9 @@ theorem commutator_g_mem [Finite G] (h : Config A P c a d x g u) {y : G}
   refine commutator_mem_of_mem_closure ?_ ?_ hy
   · rw [Subgroup.closure_le]
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
-    exact ⟨mem_normalizer_zpowers_of_commute (h.mul_comm_A c h.c_mem d h.d_mem),
-      mem_normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
-      mem_normalizer_zpowers_of_commute rfl, mem_normalizer_zpowers_of_commute h.g_d⟩
+    exact ⟨normalizer_zpowers_of_commute (h.mul_comm_A c h.c_mem d h.d_mem),
+      normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
+      normalizer_zpowers_of_commute rfl, normalizer_zpowers_of_commute h.g_d⟩
   · intro z hz
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
     rcases hz with hz | hz | hz | hz <;> rw [hz]
@@ -426,7 +374,7 @@ theorem conj_u_mem_zpowers [Finite G] (h : Config A P c a d x g u) {z : G}
     exact hA hcA
   have hz' : z ∈ Subgroup.zpowers ⁅g, c⁆ := Subgroup.zpowers_le.mpr hdgc hz
   rw [Subgroup.zpowers_eq_closure] at hz'
-  refine conj_mem_of_mem_closure ?_ hz'
+  refine Sec21.Hering233i.conj_mem_of_mem_closure ?_ hz'
   rintro _ rfl
   exact hu_gc
 
@@ -479,7 +427,7 @@ theorem commutator_x_g_mem [Finite G] (h : Config A P c a d x g u) :
       v * g = g * v → ∀ n ∈ N, v * n * v⁻¹ ∈ N := by
     intro v hvA hva hvg n hn
     rw [hN] at hn
-    refine conj_mem_of_mem_closure ?_ hn
+    refine Sec21.Hering233i.conj_mem_of_mem_closure ?_ hn
     intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with hy | hy | hy | hy <;> rw [hy]
@@ -494,7 +442,7 @@ theorem commutator_x_g_mem [Finite G] (h : Config A P c a d x g u) :
     (Commute.inv_left h.u_g).eq
   have hug' : u * g * u⁻¹ = g := by rw [h.u_g, mul_inv_cancel_right]
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (N : Set G) :=
-    Subgroup.zpowers_le.mpr (le_normalizer_of_commutator_le hNP hPPN h.x_mem)
+    Subgroup.zpowers_le.mpr (le_normalizer_of_commutator_self hNP hPPN h.x_mem)
   have hPxN : P ≤ Subgroup.zpowers x ⊔ N := by
     refine h.le_closure.trans ?_
     rw [Subgroup.closure_le]
@@ -561,8 +509,8 @@ theorem commutator_x_g_mem [Finite G] (h : Config A P c a d x g u) :
         Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
       rw [Subgroup.closure_le]
       simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
-      exact ⟨mem_normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
-        mem_normalizer_zpowers_of_commute rfl⟩
+      exact ⟨normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
+        normalizer_zpowers_of_commute rfl⟩
     have hxw : ⁅x, ⁅x, g⁆⁆ ∈ Subgroup.zpowers d := by
       refine commutator_mem_of_mem_closure hadD ?_ hwPP
       intro z hz
@@ -582,7 +530,7 @@ theorem commutator_x_g_mem [Finite G] (h : Config A P c a d x g u) :
         exact Subgroup.mul_mem _ (h.conj_u_mem_zpowers (Subgroup.mem_zpowers d))
           (Subgroup.inv_mem _ (Subgroup.mem_zpowers d))
     have hx2D : x ^ (2 : ℤ) * ⁅n', g⁆ * (x ^ (2 : ℤ))⁻¹ ∈ Subgroup.zpowers d :=
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_zpowers_of_commute
+      (Subgroup.mem_normalizer_iff.mp (normalizer_zpowers_of_commute
         ((show Commute x d from h.x_d).zpow_left 2).eq) _).mp (hNg n' hn')
     have e : ⁅u, ⁅x, g⁆⁆ * ⁅x, g⁆ =
         (x ^ (2 : ℤ) * ⁅n', g⁆ * (x ^ (2 : ℤ))⁻¹) * (⁅x, ⁅x, g⁆⁆ * ⁅x, g⁆) * ⁅x, g⁆ := by
@@ -608,12 +556,12 @@ theorem false_of [Finite G] (h : Config A P c a d x g u) : False := by
   have hca : c * a = a * c := h.mul_comm_A c h.c_mem a h.a_mem
   have hle : ⁅P, P⁆ ≤ Subgroup.zpowers d := by
     refine (Subgroup.commutator_mono h.le_closure h.le_closure).trans
-      (commutator_closure_le ?_ ?_)
+      (commutator_le_of_gens ?_ ?_)
     · rw [Subgroup.closure_le]
       simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
-      exact ⟨mem_normalizer_zpowers_of_commute (h.mul_comm_A c h.c_mem d h.d_mem),
-        mem_normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
-        mem_normalizer_zpowers_of_commute h.x_d, mem_normalizer_zpowers_of_commute h.g_d⟩
+      exact ⟨normalizer_zpowers_of_commute (h.mul_comm_A c h.c_mem d h.d_mem),
+        normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem),
+        normalizer_zpowers_of_commute h.x_d, normalizer_zpowers_of_commute h.g_d⟩
     · intro y hy z hz
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy hz
       rcases hy with hy | hy | hy | hy <;> rcases hz with hz | hz | hz | hz <;> rw [hy, hz] <;>
@@ -642,25 +590,6 @@ end Item1133Proof
 
 section Main
 
-
-theorem Item1133Proof.le_R {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
-    {L : Subgroup G} {a : G} {R : Subgroup G} (h : Sec9.Hyp91 G A c L a R) : A ≤ R := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set K := Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ Subgroup.normalizer (A : Set G)
-  have hAe := h.mem_partTwoF.1
-  have hAK : A ≤ K := fun y hy =>
-    ⟨Item1133Proof.mem_normalizer_zpowers_of_commute
-      (congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨c, h.mem_A⟩)), Subgroup.le_normalizer hy⟩
-  have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
-  have hN : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr inf_le_right
-  obtain ⟨Q, hQ⟩ := h.isSylowOf_inf
-  have hle := @IsPGroup.le_sylow_of_normal 3 K _ _ hN (hA3.comap_subtype (K := K)) Q
-  intro y hy
-  have h1 : (⟨y, hAK hy⟩ : K) ∈ (Q : Subgroup K) := hle (Subgroup.mem_subgroupOf.mpr hy)
-  have h2 : y ∈ (Q : Subgroup K).map K.subtype := ⟨_, h1, rfl⟩
-  rw [hQ] at h2
-  exact h2.1
 
 theorem Item1133Proof.config_of_sec11Final {G : Type} [Group G] [Finite G] {A : Subgroup G}
     {c : G} {L : Subgroup G} {a : G} {R Y : Subgroup G} {d x s r g u : G}
@@ -710,7 +639,7 @@ theorem Item1133Proof.config_of_sec11Final {G : Type} [Group G] [Finite G] {A : 
       exact Subgroup.subset_closure (by simp)
   have hAP : A ≤ sec11P R g := hAR.trans hRP
   have hxA : x ∈ Subgroup.normalizer (A : Set G) := by
-    refine Item1133Proof.le_normalizer_of_commutator_le hAP ?_ (hRP hxRL.1)
+    refine le_normalizer_of_commutator_self hAP ?_ (hRP hxRL.1)
     rw [h.commutator_eq, Subgroup.closure_le]
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
     exact ⟨h.a_mem, hdAL.1⟩
@@ -724,7 +653,7 @@ theorem Item1133Proof.config_of_sec11Final {G : Type} [Group G] [Finite G] {A : 
     rw [e]
     exact L.mul_mem hxRL.2 h1
   have hgc1 : g * c ≠ c * g := fun hgc =>
-    h.g_not_mem (Item1133Proof.mem_normalizer_zpowers_of_commute hgc)
+    h.g_not_mem (normalizer_zpowers_of_commute hgc)
   exact
     { card_A := h.card_eq
       pow_three := hAexp

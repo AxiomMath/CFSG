@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeL12c
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,7 +75,7 @@ theorem map_K_eq_alternating [Finite G] (h : HSSetting z V) (φ : ↥(hsH z) →
     have : (5 : ℕ).factorial = 120 := rfl
     omega
   have hBn : B.Normal := Subgroup.normal_of_index_eq_two hBidx
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (X := A) (N := B)
+  have hprod := card_sup_mul_card_inf_of_normalizes (H := A) (N := B)
     (by rw [Subgroup.normalizer_eq_top_iff.mpr hBn]; exact le_top)
   have hsup : Nat.card ↥(A ⊔ B) ≤ 120 := by
     have := Subgroup.card_le_card_group (A ⊔ B)
@@ -165,7 +166,7 @@ theorem mem_Q_of_conj_mem_K [Finite G] (h : HSSetting z V) {g : G}
       rw [this]
       exact (hsZQ z).mul_mem ha h1
     · show a * (g * c * g⁻¹) * a⁻¹ * (g * c * g⁻¹)⁻¹ ∈ CFSG.conjugate (hsZQ z) g⁻¹
-      rw [mem_conjugate_iff', inv_inv]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       have h1 := (Subgroup.mem_normalizer_iff.mp (h.H_le_normalizer_ZQ (hconjH a ha)) c).mp hc
       have : g⁻¹ * (a * (g * c * g⁻¹) * a⁻¹ * (g * c * g⁻¹)⁻¹) * g =
           (g⁻¹ * a * g) * c * (g⁻¹ * a * g)⁻¹ * c⁻¹ := by group
@@ -193,7 +194,7 @@ theorem mem_Q_of_conj_mem_K [Finite G] (h : HSSetting z V) {g : G}
   ·
     have hEq := h.conjugate_ZQ_eq_of_ne_bot hmeet
     have hgzZ : g * z * g⁻¹ ∈ hsZQ z := by
-      rw [← hEq, mem_conjugate_iff', inv_inv]
+      rw [← hEq, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       have : g⁻¹ * (g * z * g⁻¹) * g = z := by group
       rw [this]
       exact h.z_mem_ZQ
@@ -201,7 +202,7 @@ theorem mem_Q_of_conj_mem_K [Finite G] (h : HSSetting z V) {g : G}
 
 theorem exists_isSylowTwoOf [Finite G] (_h : HSSetting z V) :
     ∃ T : Subgroup G, IsSylowTwoOf T (hsH z ⊓ hsM V) := by
-  obtain ⟨T, hT, -⟩ := exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ hsH z ⊓ hsM V)
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ hsH z ⊓ hsM V)
     IsPGroup.of_bot
   exact ⟨T, hT⟩
 

@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.L34Scan2
 public import CFSG.Certificates.Kernel.L34W.Tab42Sound
 public import CFSG.Certificates.Kernel.L34ScanSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import Certificates.Kernel.LocalComp.L34Para.Final
 
 public section
 
@@ -14,21 +15,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K C
 open CFSG.KC.L34W CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.KLie.CT (andB orB notB)
 
-theorem ex_of_notB_allN {n : Nat} {f : Nat → Bool} (h : CFSG.KLie.CT.notB (allN n f) = true) :
-    ∃ k < n, f k = false := by
-  rw [notB_iff] at h
-  by_contra hc
-  push Not at hc
-  have : allN n f = true := CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => by
-    have := hc k hk
-    cases e : f k
-    · exact absurd e this
-    · rfl
-  rw [this] at h
-  exact absurd h (by decide)
-
 theorem memL_spec {N x : Nat} {T : Nat → Nat} (h : memL N T x = true) : ∃ q < N, T q = x := by
-  obtain ⟨q, hq, h'⟩ := ex_of_notB_allN h
+  obtain ⟨q, hq, h'⟩ := CertificateChecks.KernelLC.L34Fix.exists_of_notB_allN h
   refine ⟨q, hq, Nat.eq_of_beq_eq_true ?_⟩
   cases e : Nat.beq (T q) x
   · rw [e] at h'
@@ -49,7 +37,7 @@ theorem ppowK_spec {x : Nat} (hx : Cn x) (P : Nat → Tab) (h0 : P 0 = idTab 42)
   | 0 => ⟨cn_pidn, h0.trans idTab42⟩
   | k + 1 => by
     obtain ⟨c, e⟩ := ppowK_spec hx P h0 hs k
-    rw [hs, e, comp_unpack' c hx, ppowK_succ]
+    rw [hs, e, KD.LQT.HO.comp_unp c hx, ppowK_succ]
     exact ⟨canonK_pcomp c hx, rfl⟩
 
 theorem wordK_eq {G : Nat → Nat} (hG : GensG G) (w : List Nat) :
@@ -63,12 +51,12 @@ theorem ncomm_of {x g : Nat} (hx : Cn x) (hg : Cn g) (h : CFSG.KLie.CT.notB (com
       true := by
   cases hb : (comp 42 (unpack 42 6 x) (unpack 42 6 g) == comp 42 (unpack 42 6 g) (unpack 42 6 x))
   · rfl
-  · rw [notB_iff, (commPt_iff hx hg).2 (beq_iff_eq.1 hb)] at h
+  · rw [U45.notB45, (commPt_iff hx hg).2 (beq_iff_eq.1 hb)] at h
     exact absurd h (by decide)
 
 theorem nbeq_of {p q : Nat} (hp : Cn p) (hq : Cn q) (h : CFSG.KLie.CT.notB (Nat.beq p q) = true) :
     (!(unpack 42 6 p == unpack 42 6 q)) = true := by
-  rw [beq_unpack hp hq, notB_iff.1 h]
+  rw [beq_unpack hp hq, U45.notB45.1 h]
   rfl
 
 theorem mem_pts {N : Nat} {T : Nat → Nat} {x : Tab} (hx : x ∈ (pts 42 6 N T).toList) :
@@ -83,12 +71,6 @@ theorem pts_mem {N i : Nat} {T : Nat → Nat} (hi : i < N) :
   rw [Array.mem_toList_iff, Array.mem_iff_getElem]
   exact ⟨i, by rw [size_pts]; exact hi, CFSG.KC.L34Scan.pts_getElem hi⟩
 
-theorem pts_toList_all {N : Nat} {T : Nat → Nat} {f : Tab → Bool}
-    (h : ∀ i < N, f (unpack 42 6 (T i)) = true) : (pts 42 6 N T).toList.all f = true :=
-  List.all_eq_true.2 fun x hx => by
-    obtain ⟨i, hi, rfl⟩ := mem_pts hx
-    exact h i hi
-
 theorem pts_toList_any {N : Nat} {T : Nat → Nat} {f : Tab → Bool}
     (h : ∃ i < N, f (unpack 42 6 (T i)) = true) : (pts 42 6 N T).toList.any f = true := by
   obtain ⟨i, hi, e⟩ := h
@@ -97,7 +79,7 @@ theorem pts_toList_any {N : Nat} {T : Nat → Nat} {f : Tab → Bool}
 theorem pts_all {N : Nat} {T : Nat → Nat} {f : Tab → Bool}
     (h : ∀ i < N, f (unpack 42 6 (T i)) = true) : (pts 42 6 N T).all f = true := by
   rw [← Array.all_toList]
-  exact pts_toList_all h
+  exact CertificateChecks.KernelLC.L34Graph.all_pts_toList h
 
 end CFSG.KC.L34Scan2
 

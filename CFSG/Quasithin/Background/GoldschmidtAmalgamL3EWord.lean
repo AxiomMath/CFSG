@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EGen
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -20,12 +24,6 @@ open scoped commutatorElement
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
 omit [Finite D] in
-theorem pw_mul {x y : D} (hxy : x * y = y * x) (e f e' f' : ℕ) :
-    (x ^ e * y ^ f) * (x ^ e' * y ^ f') = x ^ (e + e') * y ^ (f + f') := by
-  have h : Commute (y ^ f) (x ^ e') := Commute.pow_pow (show Commute y x from hxy.symm) f e'
-  rw [pow_add, pow_add, Commute.mul_mul_mul_comm h]
-
-omit [Finite D] in
 theorem pw_inv {x y : D} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) (e f : ℕ) :
     (x ^ e * y ^ f)⁻¹ = x ^ e * y ^ f := by
   have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
@@ -40,11 +38,11 @@ theorem pw_inv {x y : D} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
 
 theorem Ctx.comm_mul_W (c : Ctx A B z V) {x w w' : D} (hx : x ∈ Wsub A B V) (hw : w ∈ pCoreOf 2 A)
     (hw' : w' ∈ pCoreOf 2 A) : ⁅x, w * w'⁆ = ⁅x, w⁆ * ⁅x, w'⁆ :=
-  comm_mul_right_of_comm (c.V_comm (c.comm_W_Q hx hw') hw).symm
+  commutatorElement_mul_right_of_comm (c.V_comm (c.comm_W_Q hx hw') hw).symm
 
 theorem Ctx.comm_inv_W (c : Ctx A B z V) {x w : D} (hx : x ∈ Wsub A B V) (hw : w ∈ pCoreOf 2 A) :
     ⁅x, w⁻¹⁆ = ⁅x, w⁆⁻¹ := by
-  rw [comm_inv_right]
+  rw [commutatorElement_inv_right']
   have hV : ⁅x, w⁆⁻¹ ∈ V := V.inv_mem (c.comm_W_Q hx hw)
   have := c.conj_V hV ((pCoreOf 2 A).inv_mem hw)
   simpa using this
@@ -92,7 +90,7 @@ theorem nf_mul {w w' : D} (hw : w ∈ pCoreOf 2 A) (hw' : w' ∈ pCoreOf 2 A) (h
 theorem nf_V {v : D} (hv : v ∈ V) : NF g v := by
   have hvQ : v ∈ pCoreOf 2 A := c.U_le_Q (c.V_le_U hv)
   have hc : ∀ x ∈ pCoreOf 2 A, ⁅x, v⁆ = 1 := fun x hx =>
-    comm_eq_one_iff.mpr (c.V_comm hv hx).symm
+    commutatorElement_eq_one_iff_mul_comm.mpr (c.V_comm hv hx).symm
   exact ⟨0, 0, 0, by simp [hc _ g.u₀_mem_Q], by simp [hc _ g.u₁_mem_Q], by simp [hc _ g.u₂_mem_Q]⟩
 
 theorem nf_V_mul₀ {v : D} (hv : v ∈ V) : NF g (v * g.u₀) := by
@@ -126,7 +124,7 @@ theorem nf_of_mem_W {w : D} (hw : w ∈ Wsub A B V) : NF g w := by
     induction hw using Subgroup.closure_induction with
     | mem x hx =>
       obtain ⟨g', hg', u, hu, rfl⟩ := hx
-      refine ⟨pCoreOf_conj_mem hg' (c.U_le_Q hu), ?_⟩
+      refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hg' (c.U_le_Q hu), ?_⟩
       obtain ⟨v, hv, h | h | h | h⟩ := g.gen_form hg' hu <;> rw [h]
       · exact g.nf_V hv
       · exact g.nf_V_mul₀ hv
@@ -156,9 +154,9 @@ theorem mem_M_of_comm {q : D} (hq : q ∈ pCoreOf 2 A) (h0 : ⁅g.u₀, q⁆ = 1
     subst hy
     obtain ⟨v, hv, h | h | h | h⟩ := g.gen_form hg' hu <;> rw [h]
     · exact (c.V_comm hv hq).symm
-    · exact key v hv _ (comm_eq_one_iff.mp h0).symm
-    · exact key v hv _ (comm_eq_one_iff.mp h1).symm
-    · exact key v hv _ (comm_eq_one_iff.mp h2).symm
+    · exact key v hv _ (commutatorElement_eq_one_iff_mul_comm.mp h0).symm
+    · exact key v hv _ (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
+    · exact key v hv _ (commutatorElement_eq_one_iff_mul_comm.mp h2).symm
   intro w hw
   exact (Subgroup.mem_centralizer_iff.mp (hW hw) q (Set.mem_singleton q)).symm
 
@@ -169,7 +167,7 @@ theorem mem_K_of_comm0 {k : D} (hk : k ∈ pCoreOf 2 A) (h : ⁅g.u₀, k⁆ = 1
   obtain ⟨v, hv, e | e⟩ := g.U_form hu
   · subst e; exact c.V_comm hv hk
   · subst e
-    have h0 : g.u₀ * k = k * g.u₀ := comm_eq_one_iff.mp h
+    have h0 : g.u₀ * k = k * g.u₀ := commutatorElement_eq_one_iff_mul_comm.mp h
     calc v * g.u₀ * k = v * (g.u₀ * k) := by rw [mul_assoc]
       _ = v * (k * g.u₀) := by rw [h0]
       _ = (v * k) * g.u₀ := by rw [mul_assoc]
@@ -210,7 +208,7 @@ theorem Ctx.comm_Q_Q_M (c : Ctx A B z V) {x y : D} (hx : x ∈ pCoreOf 2 A)
     rw [h1, c.comm_mul_W hw hxy hyQ, c.comm_mul_W hw ((pCoreOf 2 A).mul_mem hx hy) hxQ,
       c.comm_mul_W hw hx hy, c.comm_inv_W hw hx, c.comm_inv_W hw hy, c.V_comm_V ha hb]
     group
-  exact comm_eq_one_iff.mp e
+  exact commutatorElement_eq_one_iff_mul_comm.mp e
 
 theorem Ctx.sq_Q_M (c : Ctx A B z V) {x : D} (hx : x ∈ pCoreOf 2 A) : x * x ∈ Msub A B V := by
   rw [c.mem_M_iff]
@@ -218,13 +216,13 @@ theorem Ctx.sq_Q_M (c : Ctx A B z V) {x : D} (hx : x ∈ pCoreOf 2 A) : x * x �
   have e : ⁅w, x * x⁆ = 1 := by
     rw [c.comm_mul_W hw hx hx]
     exact c.V_sq (c.comm_W_Q hw hx)
-  exact comm_eq_one_iff.mp e
+  exact commutatorElement_eq_one_iff_mul_comm.mp e
 
 omit [Finite D] in
 theorem Ctx.comm_W_M (c : Ctx A B z V) {w m : D} (hw : w ∈ Wsub A B V) (hm : m ∈ Msub A B V) :
     ⁅w, m⁆ = 1 := by
   rw [c.mem_M_iff] at hm
-  exact comm_eq_one_iff.mpr (hm.2 w hw)
+  exact commutatorElement_eq_one_iff_mul_comm.mpr (hm.2 w hw)
 
 end GoldAmL3E
 

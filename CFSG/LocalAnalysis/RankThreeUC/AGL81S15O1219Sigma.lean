@@ -11,12 +11,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -68,7 +64,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -111,15 +110,6 @@ theorem card_eq_of_cyclic_exp [Finite G] {p : ℕ} (hp : p.Prime) {Y : Subgroup 
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hy')
   · rw [hcard, h]
 
-theorem le_normalizer_of_forall {F Y : Subgroup G}
-    (h : ∀ f ∈ F, ∀ y ∈ Y, f * y * f⁻¹ ∈ Y) : F ≤ normalizer (Y : Set G) := by
-  intro f hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h f hf y hy, fun hy => ?_⟩
-  have := h f⁻¹ (F.inv_mem hf) _ hy
-  simpa [mul_assoc] using this
-
 theorem exists_elemAbelian_sq [Finite G] {p : ℕ} (hp : p.Prime) {X : Subgroup G}
     (hexp : ∀ x ∈ X, x ^ p = 1) (hnc : ¬ IsCyclic X) :
     ∃ E : Subgroup G, E ≤ X ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
@@ -150,7 +140,7 @@ theorem exists_elemAbelian_sq [Finite G] {p : ℕ} (hp : p.Prime) {X : Subgroup 
   have hE₀ : IsElemAbelian p (Subgroup.closure ({x, z} : Set G)) :=
     IsElemAbelian.closure_of_commute hcomm fun a ha => hexp a (hmem a ha)
   have hE₀X : Subgroup.closure ({x, z} : Set G) ≤ X := (Subgroup.closure_le X).2 hmem
-  obtain ⟨n, hn⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hE₀
+  obtain ⟨n, hn⟩ := KFactProofs.Campbell.sqtkRank_card_pow hp hE₀
   have hzE : zpowers z < Subgroup.closure ({x, z} : Set G) := by
     refine lt_of_le_of_ne (zpowers_le.mpr (Subgroup.subset_closure (by simp))) fun h => hxz ?_
     rw [h]
@@ -162,7 +152,7 @@ theorem exists_elemAbelian_sq [Finite G] {p : ℕ} (hp : p.Prime) {X : Subgroup 
       · exact absurd (orderOf_eq_one_iff.mp h) hz1
       · exact h
     rw [Nat.card_zpowers, hord]
-  have hlt := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hzE
+  have hlt := SignalizerFunctor.Helpers.subgroup_card_strict_mono hzE
   rw [hzcard, hn] at hlt
   have hn2 : 2 ≤ n := by
     by_contra! h
@@ -182,7 +172,7 @@ theorem card_of_mem_hyperplanes {q : ℕ} (hq : q.Prime) {F B : Subgroup G}
 theorem le_normalizer_inf_centralizer {p : ℕ} {F X B : Subgroup G} (hF : IsElemAbelian p F)
     (hBF : B ≤ F) (hFX : F ≤ normalizer (X : Set G)) :
     F ≤ normalizer ((X ⊓ centralizer (B : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall fun f hf y hy => ⟨?_, ?_⟩
+  refine le_normalizer_of_forall_conj fun f hf y hy => ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (hFX hf) y).mp hy.1
   · have hfC : f ∈ centralizer (B : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun h hh => hF.comm (hBF hh) hf
@@ -331,16 +321,16 @@ theorem card_sup_eq_sq [Finite G] {p : ℕ} (hp : p.Prime) {Y₁ Y₂ : Subgroup
     IsElemAbelian.sup_of_commute (isElemAbelian_of_card_prime hp h₁)
       (isElemAbelian_of_card_prime hp h₂) hcomm
   refine ⟨hE, ?_⟩
-  obtain ⟨n, hn⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hE
+  obtain ⟨n, hn⟩ := KFactProofs.Campbell.sqtkRank_card_pow hp hE
   have hlt' : Y₁ < Y₁ ⊔ Y₂ := by
     refine lt_of_le_of_ne le_sup_left fun h => hne ?_
     have hle : Y₂ ≤ Y₁ := h ▸ le_sup_right
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h₁, h₂])).symm
   have hlt : p < p ^ n := by
-    have := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt'
+    have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt'
     rwa [h₁, hn] at this
   have hle : p ^ n ≤ p ^ 2 := by
-    have := CFSG.GH74.Uniqueness.SU.SU1.card_sup_le_of_commute hcomm
+    have := natCard_sup_le_mul_of_commute hcomm
     rw [hn, h₁, h₂] at this
     rwa [sq]
   have h1 : n ≤ 2 := (Nat.pow_le_pow_iff_right hp.one_lt).mp hle
@@ -366,7 +356,7 @@ theorem diag_good [Finite G] {q p : ℕ} (hq : q.Prime) (hp : p.Prime)
   have hact : ∀ f : F, c₁ f = c₂ f → ∀ y ∈ Y₁ ⊔ Y₂,
       (f : G) * y * (f : G)⁻¹ = y ^ (((c₁ f : (ZMod p)ˣ) : ZMod p).val) := by
     intro f hf y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hcomm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hy
     have hfa := hc₁ f a (by rw [e₁]; exact ha)
     have hfb := hc₂ f b (by rw [e₂]; exact hb)
     rw [← hf] at hfb
@@ -389,7 +379,7 @@ theorem diag_good [Finite G] {q p : ℕ} (hq : q.Prime) (hp : p.Prime)
     Subgroup.card_map_of_injective F.subtype_injective
   have hK₀F : K₀ ≤ F := Subgroup.map_subtype_le _
   have hK₀e : IsElemAbelian q K₀ := CFSG.Open.IsElemAbelian.mono hF hK₀F
-  obtain ⟨j, hj⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hq hK₀e
+  obtain ⟨j, hj⟩ := KFactProofs.Campbell.sqtkRank_card_pow hq hK₀e
   have hj2 : 2 ≤ j := by
     have h := hker c
     rw [← hK₀card, hj] at h
@@ -437,7 +427,7 @@ theorem diag_good [Finite G] {q p : ℕ} (hq : q.Prime) (hp : p.Prime)
     have := Subgroup.orderOf_dvd_natCard (F ⊓ centralizer ((Y₁ ⊔ Y₂ : Subgroup G) : Set G)) hfE
     rw [hord] at this
     exact this
-  · refine le_inf (hKK₀.trans hK₀F) (le_normalizer_of_forall fun f hf a ha => ?_)
+  · refine le_inf (hKK₀.trans hK₀F) (le_normalizer_of_forall_conj fun f hf a ha => ?_)
     obtain ⟨v, hv⟩ := hK₀act f (hKK₀ hf) a (hAE ha)
     rw [hv]
     exact A.pow_mem ha v
@@ -456,7 +446,7 @@ theorem key_good [Finite G] {q p : ℕ} (hq : q.Prime) (hp : p.Prime) (hqp : q �
   set Z : Subgroup G := D ⊓ centralizer (D : Set G) with hZ
   have hZD : Z ≤ D := inf_le_left
   have hzZ : z ∈ Z := ⟨hzD, Subgroup.mem_centralizer_iff.mpr hzc⟩
-  have hFZ : F ≤ normalizer (Z : Set G) := le_normalizer_of_forall fun f hf y hy => by
+  have hFZ : F ≤ normalizer (Z : Set G) := le_normalizer_of_forall_conj fun f hf y hy => by
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hFD hf) y).mp hy.1,
       Subgroup.mem_centralizer_iff.mpr fun d hd => ?_⟩
     have h1 : f⁻¹ * d * f ∈ D := by

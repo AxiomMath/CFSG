@@ -70,15 +70,6 @@ theorem matAT_size : matAT.size = 781 := transposeW_size _ _ _
 
 theorem matBT_size : matBT.size = 781 := transposeW_size _ _ _
 
-theorem rowsWF_matF_form : RowsWF matF := by
-  intro x hx
-  unfold matF at hx
-  obtain ⟨i, rfl⟩ := Array.mem_ofFn.1 hx
-  exact ofTrits_wf (by norm_num) _
-
-theorem matF_size_form : matF.size = 781 := by
-  unfold matF; simp
-
 structure MatrixFacts : Prop where
   A_sq : mA * mA = 1
   B_cube : mB * (mB * mB) = 1
@@ -139,8 +130,6 @@ theorem matrixFacts_of (h : matrixChecks () = true) : MatrixFacts := by
   · have := congrArg (matW 781 781) (eq_of_eqRows hBF).2
     rwa [matW_mulW' (RowsWF.mulW rowsWF_matBT hFw) rowsWF_matB matB_size,
       matW_mulW' rowsWF_matBT hFw hFs, matW_matBT, matW_matB] at this
-
-private theorem zmod3_pow3_eq_one : ∀ x : ZMod 3, x ^ 3 = 1 → x = 1 := by decide
 
 private theorem zmod3_pow29_eq_one : ∀ x : ZMod 3, x ^ 29 = 1 → x = 1 := by decide
 

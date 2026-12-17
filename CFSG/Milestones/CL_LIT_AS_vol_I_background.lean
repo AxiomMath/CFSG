@@ -33,7 +33,6 @@ theorem _root_.CFSG.Milestones.cl_lit_as_vol_i_background_1
     (∃ m : ℕ, 2 * m ∣ f ∧ Nonempty (H ≃* PGL(2, GaloisField p m))) := by
   exact CFSG.Open.ASVolIRegistered.red_1 p f hf H
 
-
 end CFSG.Open
 
 namespace CFSG.Open
@@ -120,6 +119,7 @@ section
 theorem _root_.CFSG.Milestones.cl_lit_as_vol_i_background_partial
     : CFSG.ASVolI.Statement :=
   CFSG.ASVolI.statement_holds
+
 end
 
 section
@@ -127,6 +127,7 @@ section
 theorem _root_.CFSG.Milestones.cl_lit_as_vol_i_background
     : CFSG.ASVolI.Statement :=
   CFSG.ASVolI.statement_holds
+
 end
 
 end CFSG.Open

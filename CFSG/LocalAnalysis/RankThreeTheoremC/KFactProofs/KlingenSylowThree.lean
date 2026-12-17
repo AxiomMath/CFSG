@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU42Tools
 import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofSp62
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
+import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62Check
 
 public section
 
@@ -114,6 +115,6 @@ theorem kFactKlingenSylowNormalCyclic_three (d : TauCeti.ValidLieTypeIndex)
     exact KlingenSylowThree.card_le_three_of_wreath
       CFSG.RankThree.PartTwo.Sec4.Res417Four.wreathFacts_sp6
       CFSG.RankThree.PartTwo.Sec4.Res417Four.card_W6
-      CFSG.RankThree.PartTwo.Sec4.Res417Four.factorization_card_H6' (e.trans e₂) T hN hT hc
+      RankThree.PartTwo.Sec4.Item434SmallTwoIII.factorization_card_H6 (e.trans e₂) T hN hT hc
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs

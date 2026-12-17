@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem mem_range_conj_adjointE6_of_pow [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK 
   obtain ⟨g, a, hga⟩ := (hker _).1 hΘ1
   have hα : φ = MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
     eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-      rw [hga h, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+      rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
   obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime
     ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm hp3)) hp.one_lt
   rw [← pow_mul_eq_self_of_mod hk hφ, pow_mul]

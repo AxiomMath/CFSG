@@ -72,7 +72,7 @@ theorem d1CaseThreeKlingen3_of_residue3 (hmod : StmtKlingenModel) (hk : KFactKli
   have hKn : K.Normal := normal_of_forall_isComponentOf_eq hK huniq
   have hC := hcfg.centralizer_eq_bot hK huniq hcent hZ
   have hOut := hk.outer p hcfg.loc.ne_two d hd K ⟨eK⟩
-  obtain ⟨hKs, hKnab⟩ := simple_nonabelian_of_center_eq_bot hK hZ
+  obtain ⟨hKs, hKnab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   have hRK : (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) ≤ K := by
     have : Finite (MulAut K) := MulEquiv.finite_left
     intro x hx

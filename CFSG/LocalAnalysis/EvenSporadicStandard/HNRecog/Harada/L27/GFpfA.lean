@@ -22,10 +22,6 @@ private lemma coordElt_injective {G : Type*} [Group G] {ι : Elem2 6 →* G}
   have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
   simpa using congrArg Multiplicative.toAdd h
 
-private theorem add_self_eq_zero_V6 (x : V6) : x + x = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (x i)
-
 omit [Finite G] in
 theorem mem_zpowers_of_order_five (h : Setting25 G t z z₁ ι zv R0 F)
     (hn : n ∈ normalizer (ι.range : Set G)) (hnz : n * z₁ * n⁻¹ = z) {f : G}
@@ -81,7 +77,7 @@ theorem mem_zpowers_of_order_five (h : Setting25 G t z z₁ ι zv R0 F)
     · exact hh
   obtain ⟨a, ha0, hax⟩ := mem_Cgrp.mp hxC
   have hsq : coordElt ι a * coordElt ι a = 1 := by
-    rw [← coordElt_add, add_self_eq_zero_V6 a, coordElt_zero]
+    rw [← coordElt_add, v6_add_self a, coordElt_zero]
   have hinv : (coordElt ι a)⁻¹ = coordElt ι a := inv_eq_of_mul_eq_one_right hsq
   have hprod : f * x * f⁻¹ * x⁻¹ = coordElt ι (g a + a) := by
     rw [← hax, hgActs a, hinv, ← coordElt_add]

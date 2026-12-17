@@ -2,12 +2,18 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 public import CFSG.RankThree.PartOne.CTP.StrongPLinear
 public import Certificates.Certificate14954
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.LocalQT.SR.HeLocal
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -97,12 +103,12 @@ theorem hasNoncommPair_Th :
 
 theorem hasNoncommPair_HS :
     HasNoncommPair 5 NativeSporadic.HS := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := HS_sylow5_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   exact hasNoncommPair_of_cubic Nat.prime_five hx hy hz hc
 
 theorem hasNoncommPair_He :
     HasNoncommPair 7 NativeSporadic.He := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := He_sylow7_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
   exact hasNoncommPair_of_cubic (by norm_num) hx hy hz hc
 
 theorem hasNoncommPair_J4 :
@@ -112,7 +118,7 @@ theorem hasNoncommPair_J4 :
 
 theorem hasNoncommPair_Ru :
     HasNoncommPair 5 NativeSporadic.Ru := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := Ru_sylow5_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
   exact hasNoncommPair_of_cubic Nat.prime_five hx hy hz hc
 
 end CFSG.RankThree.PartOne.CTP

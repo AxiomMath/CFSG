@@ -18,30 +18,10 @@ open TableBExc.E6Three
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootDiagUnit_conj_mem_rootSpan_of_isRoot (a : Fin τ.rank → Kˣ)
-    {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) {x : ModGL τ K}
-    (hx : x ∈ rootSpan τ K S) :
-    rootDiagUnit τ a * x * (rootDiagUnit τ a)⁻¹ ∈ rootSpan τ K S := by
-  have hle : rootSpan τ K S ≤
-      (rootSpan τ K S).comap (MulAut.conj (rootDiagUnit τ a)).toMonoidHom := by
-    refine iSup₂_le fun α hα => (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨c, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      rootDiagUnit_conj_pinnedX a (hS α hα)]
-    exact (le_iSup₂ (f := fun β (_ : β ∈ S) => rootSubgroup τ K β) α hα)
-      (Subgroup.subset_closure ⟨_, rfl⟩)
-  exact hle hx
-
-theorem rootDiagUnit_conj_mem_posUnipotent (a : Fin τ.rank → Kˣ) {x : ModGL τ K}
-    (hx : x ∈ posUnipotent τ K) :
-    rootDiagUnit τ a * x * (rootDiagUnit τ a)⁻¹ ∈ posUnipotent τ K :=
-  rootDiagUnit_conj_mem_rootSpan_of_isRoot (τ := τ) (K := K) a
-    (S := {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}) (fun _ hα => hα.1) hx
-
 theorem rootDiagUnit_conj_mem_negUnipotent (a : Fin τ.rank → Kˣ) {x : ModGL τ K}
     (hx : x ∈ negUnipotent τ K) :
     rootDiagUnit τ a * x * (rootDiagUnit τ a)⁻¹ ∈ negUnipotent τ K :=
-  rootDiagUnit_conj_mem_rootSpan_of_isRoot (τ := τ) (K := K) a
+  LieType.AlgebraicGroups.conj_rootDiagUnit_mem_rootSpan (τ := τ) (k := K) a
     (S := {α : Fin τ.rank → ℤ | IsRoot τ α ∧ height α < 0}) (fun _ hα => hα.1) hx
 
 theorem hatAut_rootDiagUnit (a : Fin τ.rank → Kˣ) :
@@ -70,13 +50,13 @@ theorem hatAut_injective : Function.Injective (hatAut τ K) := by
     intro u hu
     have h1 : da⁻¹ * u * da ∈ posUnipotent τ K := by
       simpa [da, rootDiagUnit_inv] using
-        rootDiagUnit_conj_mem_posUnipotent (τ := τ) (K := K) a⁻¹ hu
+        rootDiagUnit_conj_mem_posUnipotent_of_rootSpan (τ := τ) (K := K) a⁻¹ hu
     rw [hconj_eq u (posUnipotent_le_adjointGroup hu)]
     exact h1
   have hUsurj : ∀ u ∈ posUnipotent τ K, ∃ v ∈ posUnipotent τ K, c * v * c⁻¹ = u := by
     intro u hu
     have hdaU : da * u * da⁻¹ ∈ posUnipotent τ K := by
-      simpa [da] using rootDiagUnit_conj_mem_posUnipotent (τ := τ) (K := K) a hu
+      simpa [da] using rootDiagUnit_conj_mem_posUnipotent_of_rootSpan (τ := τ) (K := K) a hu
     refine ⟨da * u * da⁻¹, hdaU, ?_⟩
     have h2 := hconj_eq _ (posUnipotent_le_adjointGroup hdaU)
     calc c * (da * u * da⁻¹) * c⁻¹ = da⁻¹ * (da * u * da⁻¹) * da := h2

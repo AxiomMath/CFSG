@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSLGraphAlgebra
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -8,34 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG.StandardType.ClassicalPosition Matrix
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private lemma pslB2a_mem_sup_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let T : Subgroup G :=
-    { carrier := {z | ∃ a ∈ A, ∃ b ∈ B, a * b = z}
-      mul_mem' := by
-        rintro z w ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        exact ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, by
-          calc (a1 * a2) * (b1 * b2) = a1 * (a2 * (b1 * b2)) := by rw [mul_assoc]
-            _ = a1 * ((a2 * b1) * b2) := by rw [mul_assoc]
-            _ = a1 * ((b1 * a2) * b2) := by rw [hcomm a2 ha2 b1 hb1]
-            _ = a1 * (b1 * (a2 * b2)) := by rw [mul_assoc]
-            _ = (a1 * b1) * (a2 * b2) := by rw [mul_assoc]⟩
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro z ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, by
-          rw [_root_.mul_inv_rev]
-          exact hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)⟩ }
-  have hAT : A ≤ T := fun z hz => ⟨z, hz, 1, B.one_mem, mul_one z⟩
-  have hBT : B ≤ T := fun z hz => ⟨1, A.one_mem, z, hz, one_mul z⟩
-  have hTAB : T ≤ A ⊔ B := fun z hz => by
-    obtain ⟨a, ha, b, hb, rfl⟩ := hz
-    exact Subgroup.mul_mem_sup ha hb
-  have hEq : A ⊔ B = T := le_antisymm (sup_le hAT hBT) hTAB
-  rw [hEq] at hx
-  exact hx
 
 private lemma pslB2a_sup_solvable {G : Type*} [Group G] (A B : Subgroup G)
     (hA : Group.IsSolvable ↥A) (hB : Group.IsSolvable ↥B)
@@ -60,7 +35,7 @@ private lemma pslB2a_sup_solvable {G : Type*} [Group G] (A B : Subgroup G)
           _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by rw [mul_assoc] }
   have hf : Function.Surjective f := by
     intro x
-    obtain ⟨a, ha, b, hb, hab⟩ := pslB2a_mem_sup_of_comm hcomm x.2
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm x.2
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
   exact Group.isSolvable_of_surjective hf
 
@@ -438,120 +413,6 @@ private lemma pslB2a_blocks_commute {n : ℕ} {K : Type} [Field K] {B : GL (Fin 
   apply Subtype.ext
   simpa only [Matrix.SpecialLinearGroup.coe_mul] using hxy
 
-private lemma pslB2a_exists_prod {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (G : Matrix ι ι F → Subgroup U)
-    (P : Finset (Matrix ι ι F))
-    (horth : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → p * q = 0)
-    (hfix : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * (1 - p) = 1 - p)
-    (hcomm : ∀ p ∈ P, ∀ x ∈ G p, (j x : Matrix ι ι F) * p = p * (j x : Matrix ι ι F))
-    (g : ∀ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) :
-    ∃ w : U, w ∈ (⨆ ε : {p // p ∈ P}, G (ε : Matrix ι ι F)) ∧
-      ∀ ε : {p // p ∈ P},
-        (j w : Matrix ι ι F) * (ε : Matrix ι ι F) =
-        (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) := by
-  classical
-  have key : ∀ sT : Finset {p // p ∈ P},
-      ∃ w ∈ (⨆ ε ∈ sT, G (ε : Matrix ι ι F)),
-        (∀ ε ∈ sT, (j w : Matrix ι ι F) * (ε : Matrix ι ι F) =
-          (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F)) ∧
-        (∀ ε : {p // p ∈ P}, ε ∉ sT →
-          (j w : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F)) := by
-    intro sT
-    induction sT using Finset.induction_on with
-    | empty =>
-        refine ⟨1, Subgroup.one_mem _, ?_, ?_⟩
-        · intro ε hε; simp at hε
-        · intro ε _; show (j 1 : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F)
-          rw [map_one, Units.val_one, Matrix.one_mul]
-    | insert a sT ha ih =>
-        obtain ⟨w, hw_mem, hw_in, hw_out⟩ := ih
-        have hga_fix : (j (g a) : Matrix ι ι F) * (1 - (a : Matrix ι ι F)) =
-            1 - (a : Matrix ι ι F) := hfix a a.2 (g a) (g a).2
-        have hga_fix_ne : ∀ ε : Matrix ι ι F, ε ∈ P → ε ≠ (a : Matrix ι ι F) →
-            (j (g a) : Matrix ι ι F) * ε = ε := by
-          intro ε hεP hne
-          have h1 : (1 - (a : Matrix ι ι F)) * ε = ε := by
-            rw [Matrix.sub_mul, Matrix.one_mul,
-              horth a a.2 ε hεP (fun h => hne h.symm), sub_zero]
-          calc (j (g a) : Matrix ι ι F) * ε
-              = (j (g a) : Matrix ι ι F) * ((1 - (a : Matrix ι ι F)) * ε) := by rw [h1]
-            _ = ((j (g a) : Matrix ι ι F) * (1 - (a : Matrix ι ι F))) * ε := by
-                rw [Matrix.mul_assoc]
-            _ = (1 - (a : Matrix ι ι F)) * ε := by rw [hga_fix]
-            _ = ε := h1
-        have hle_a : G (a : Matrix ι ι F) ≤ ⨆ p ∈ insert a sT, G (p : Matrix ι ι F) := by
-          apply le_iSup_of_le (f := fun p => ⨆ (_ : p ∈ insert a sT), G (p : Matrix ι ι F)) a
-          apply le_iSup_of_le (f := fun _ : a ∈ insert a sT =>
-            G (a : Matrix ι ι F)) (Finset.mem_insert_self a sT)
-          exact le_rfl
-        have hle_T : (⨆ p ∈ sT, G (p : Matrix ι ι F)) ≤
-            ⨆ p ∈ insert a sT, G (p : Matrix ι ι F) := by
-          apply iSup_le; intro p; apply iSup_le; intro hp
-          apply le_iSup_of_le (f := fun q =>
-            ⨆ (_ : q ∈ insert a sT), G (q : Matrix ι ι F)) p
-          apply le_iSup_of_le (f := fun _ : p ∈ insert a sT => G (p : Matrix ι ι F))
-            (Finset.mem_insert_of_mem hp)
-          exact le_rfl
-        refine ⟨(g a) * w, ?_, ?_, ?_⟩
-        · exact (⨆ p ∈ insert a sT, G (p : Matrix ι ι F)).mul_mem (hle_a (g a).2) (hle_T hw_mem)
-        · intro ε hε
-          rw [Finset.mem_insert] at hε
-          rcases hε with hεa | hε
-          · rw [hεa]
-            have hw_a : (j w : Matrix ι ι F) * (a : Matrix ι ι F) = (a : Matrix ι ι F) :=
-              hw_out a ha
-            rw [map_mul, Units.val_mul, Matrix.mul_assoc, hw_a]
-          · have hw_e := hw_in ε hε
-            have hcomm_e : (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) =
-                (ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F) := hcomm ε ε.2 (g ε) (g ε).2
-            have hga_e : (j (g a) : Matrix ι ι F) * (ε : Matrix ι ι F) = (ε : Matrix ι ι F) :=
-              hga_fix_ne (ε : Matrix ι ι F) ε.2 (fun hmat => ha (by
-                have hsub : ε = a := Subtype.ext hmat
-                exact hsub ▸ hε))
-            calc (j ((g a) * w) : Matrix ι ι F) * (ε : Matrix ι ι F)
-                = (j (g a) : Matrix ι ι F) *
-                    ((j w : Matrix ι ι F) * (ε : Matrix ι ι F)) := by
-                  rw [map_mul, Units.val_mul, Matrix.mul_assoc]
-              _ = (j (g a) : Matrix ι ι F) *
-                    ((j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F)) := by rw [hw_e]
-              _ = (j (g a) : Matrix ι ι F) *
-                    ((ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F)) := by rw [hcomm_e]
-              _ = ((j (g a) : Matrix ι ι F) * (ε : Matrix ι ι F)) *
-                    (j (g ε) : Matrix ι ι F) := by rw [Matrix.mul_assoc]
-              _ = (ε : Matrix ι ι F) * (j (g ε) : Matrix ι ι F) := by rw [hga_e]
-              _ = (j (g ε) : Matrix ι ι F) * (ε : Matrix ι ι F) := hcomm_e.symm
-        · intro ε hε
-          have hne : (ε : Matrix ι ι F) ≠ (a : Matrix ι ι F) := fun hmat =>
-            hε ((Subtype.ext hmat).symm ▸ Finset.mem_insert_self a sT)
-          have hw_e := hw_out ε (fun hmem => hε (Finset.mem_insert_of_mem hmem))
-          rw [map_mul, Units.val_mul, Matrix.mul_assoc, hw_e, hga_fix_ne (ε : Matrix ι ι F) ε.2 hne]
-  obtain ⟨w, hw_mem, hw_in, _⟩ := key Finset.univ
-  exact ⟨w, by simpa using hw_mem, fun ε => hw_in ε (Finset.mem_univ ε)⟩
-
-private lemma pslB2a_eq_of_blocks {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι] [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j)
-    (P : Finset (Matrix ι ι F)) (hPsum : ∑ p ∈ P, p = 1)
-    {x y : U}
-    (h : ∀ ε : {p // p ∈ P}, (j x : Matrix ι ι F) * (ε : Matrix ι ι F) =
-        (j y : Matrix ι ι F) * (ε : Matrix ι ι F)) :
-    x = y := by
-  apply hj
-  apply Units.ext
-  have hsum1 : (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) = 1 := by
-    rw [Finset.sum_coe_sort P (fun i : Matrix ι ι F => i), hPsum]
-  calc (j x : Matrix ι ι F)
-      = (j x : Matrix ι ι F) * 1 := (Matrix.mul_one _).symm
-    _ = (j x : Matrix ι ι F) * (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) := by
-        rw [hsum1]
-    _ = ∑ ε : {p : Matrix ι ι F // p ∈ P}, (j x : Matrix ι ι F) * (ε : Matrix ι ι F) := by
-        rw [Finset.mul_sum]
-    _ = ∑ ε : {p : Matrix ι ι F // p ∈ P}, (j y : Matrix ι ι F) * (ε : Matrix ι ι F) :=
-        Finset.sum_congr rfl (fun ε _ => h ε)
-    _ = (j y : Matrix ι ι F) * (∑ ε : {p : Matrix ι ι F // p ∈ P}, (ε : Matrix ι ι F)) := by
-        rw [Finset.mul_sum]
-    _ = (j y : Matrix ι ι F) * 1 := by rw [hsum1]
-    _ = (j y : Matrix ι ι F) := Matrix.mul_one _
-
 private lemma pslB2a_extMat_mul_self {n : ℕ} {K : Type} [Field K]
     (x : SpecialLinearGroup (Fin n) K) (e : Matrix (Fin n) (Fin n) K)
     (hidem : e * e = e) :
@@ -581,13 +442,13 @@ private lemma pslB2a_Phi_ker_le_join {n : ℕ} {K : Type} [Field K]
         (((hP.1 (e : Matrix (Fin n) (Fin n) K)).1 e.2).1)
         (((hP.1 (e : Matrix (Fin n) (Fin n) K)).1 e.2).2.1.eq)
         (pslB2a_C_comm_B x) (hdet e)⟩
-  obtain ⟨w, hw_mem, hw_eq⟩ := pslB2a_exists_prod (SpecialLinearGroup.toGL) (pslBlock B) P
+  obtain ⟨w, hw_mem, hw_eq⟩ := ggJSo1_exists_prod (SpecialLinearGroup.toGL) (pslBlock B) P
     hP.2.1
     (fun p hp y hy => pslB2a_mem_block_fix hy)
     (fun p hp y hy => pslB2a_comm_of_comm (pslB2a_mem_block_comm_B hy) p (((hP.1 p).1 hp).1))
     g
   have hwx : w = (x : SpecialLinearGroup (Fin n) K) := by
-    apply pslB2a_eq_of_blocks (SpecialLinearGroup.toGL) pslB2a_toGL_injective P hP.2.2
+    apply ggJS3_eq_of_blocks (SpecialLinearGroup.toGL) pslB2a_toGL_injective P hP.2.2
     intro e
     rw [hw_eq e]
     show pslB2a_extMat (x : SpecialLinearGroup (Fin n) K) (e : Matrix (Fin n) (Fin n) K) *

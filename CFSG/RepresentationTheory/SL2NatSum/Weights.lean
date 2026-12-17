@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -46,11 +47,6 @@ private lemma one_add_pow_lt_N {n l : ℕ} (hn : 3 ≤ n) (hl : l < n) :
     norm_num at h4
     omega
   omega
-
-private lemma natCast_inj_of_lt {N a b : ℕ} (ha : a < N) (hb : b < N)
-    (h : (a : ZMod N) = (b : ZMod N)) : a = b := by
-  have := congrArg ZMod.val h
-  rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at this
 
 private lemma natCast_sum_eq_zero {n s : ℕ} (hpos : 0 < s)
     (hlt : s < 2 * (2 ^ n - 1)) (h : (s : Z n) = 0) : s = 2 ^ n - 1 := by
@@ -127,7 +123,7 @@ private lemma one_add_pow_not_isTorusWt {n l : ℕ} (hn : 4 ≤ n) (hl0 : 0 < l)
   have hn2 : 2 ≤ n := by omega
   obtain ⟨m, hm_lt, hm | hm⟩ := (isTorusWt_iff (by omega) _).mp h
   · have hnat : 1 + 2 ^ l = 2 ^ m := by
-      apply natCast_inj_of_lt (one_add_pow_lt_N (by omega) hl) (pow_lt_N hn2 hm_lt)
+      apply twNat_eq (one_add_pow_lt_N (by omega) hl) (pow_lt_N hn2 hm_lt)
       push_cast; exact hm
     have hm0 : m ≠ 0 := by rintro rfl; have := Nat.two_pow_pos l; omega
     have ho : Odd (1 + 2 ^ l) :=
@@ -165,7 +161,7 @@ private lemma neg_one_add_pow_isTorusWt {n l : ℕ} (hn : 4 ≤ n) (hl : l < n)
     have hlt : 2 ^ m + 1 < 2 ^ n - 1 := by
       have := one_add_pow_lt_N (n := n) (l := m) (by omega) hm_lt; omega
     have hnat : 2 ^ l = 2 ^ m + 1 := by
-      apply natCast_inj_of_lt (pow_lt_N hn2 hl) hlt; push_cast; exact hm'
+      apply twNat_eq (pow_lt_N hn2 hl) hlt; push_cast; exact hm'
     exact Or.inl (pow_eq_pow_add_one_imp hn hl hm_lt hnat)
   · have hm' : (2 : Z n) ^ l + (2 : Z n) ^ m = 1 := by
       calc (2 : Z n) ^ l + (2 : Z n) ^ m =
@@ -338,6 +334,6 @@ theorem two_pow_succ_ne {n b c : ℕ} (hn : 2 ≤ n) (hb : b < n) (hc : c < n)
     exact hu.mul_right_cancel h
   apply hbc
   apply Nat.pow_right_injective (by norm_num : 2 ≤ (2 : ℕ))
-  exact natCast_inj_of_lt (pow_lt_N hn hb) (pow_lt_N hn hc) (by push_cast; exact hbc')
+  exact twNat_eq (pow_lt_N hn hb) (pow_lt_N hn hc) (by push_cast; exact hbc')
 
 end CFSG.RepresentationTheory.SL2NatSum

@@ -16,7 +16,7 @@ theorem sporadicBigCoverRank_of_groups (hSpM : Tables.Multiplier.SporadicMultipl
     (hMcL : BigCoverRankAt .McL) (hSuz : BigCoverRankAt .Suz) (hFi22 : BigCoverRankAt .Fi22)
     (hFi24 : BigCoverRankAt .Fi24Prime) : SporadicBigCoverRank := by
   intro L _ _ hq s hs ⟨e⟩ h3
-  have hdvd := card_center_dvd_sporadicMultiplierOrder hSpM hq s e
+  have hdvd := Solomon.Coordinator.card_center_dvd_mult hSpM hq s e
   have h6 : Nat.card (Subgroup.center L) ∣ 6 := by
     refine hdvd.trans ?_
     rcases hs with rfl | rfl | rfl | rfl <;> simp [Tables.Multiplier.sporadicMultiplierOrder]

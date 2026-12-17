@@ -44,10 +44,10 @@ theorem cent_x_eq_stabE : GW ⊓ centSub (Subgroup.zpowers (eW 0 0)) = stabE := 
     have h1' : x ∈ norm := by
       rw [GW_eq_norm] at h1
       exact h1
-    exact mem_stabE_iff.2 ⟨h1', mem_centSub_zpowers_iff.1 h2⟩
+    exact mem_stabE_iff.2 ⟨h1', H.Coc24.mem_centSub_zpowers.1 h2⟩
   · intro h
     obtain ⟨h1, h2⟩ := mem_stabE_iff.1 h
-    refine Subgroup.mem_inf.2 ⟨?_, mem_centSub_zpowers_iff.2 h2⟩
+    refine Subgroup.mem_inf.2 ⟨?_, H.Coc24.mem_centSub_zpowers.2 h2⟩
     rw [GW_eq_norm]
     exact h1
 

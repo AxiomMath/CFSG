@@ -62,7 +62,7 @@ theorem isTwoComponent_subgroupOf_of_perfect_of_le {C M : Subgroup W} (hMC : M �
     exact Group.IsPerfect.commutator_eq_top
   have hq' : CFSG.Open.IsQuasisimple
       ((M.subgroupOf C) ⧸ componentClassificationOddCore (M.subgroupOf C)) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore (M.subgroupOf C))
         (componentClassificationOddCore M) e (OddCore.equiv_invariant e)) hq
   exact isTwoComponent_of_perfect hsub' hperf' hq'
@@ -72,23 +72,6 @@ end TwoComponents
 section Conj
 
 variable {X : Type*} [Group X]
-
-theorem map_conj_eq_of_conj_mem (S : Subgroup X) (z : X) (h : ∀ x ∈ S, z * x * z⁻¹ ∈ S)
-    (h' : ∀ x ∈ S, z⁻¹ * x * z ∈ S) : S.map (MulAut.conj z).toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact h y hy
-  · intro hx
-    exact ⟨z⁻¹ * x * z, h' x hx, by simp [mul_assoc]⟩
-
-theorem fixedSubgroup_conj_eq_centralizer (z : X) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj z) =
-      Subgroup.centralizer ({z} : Set X) := by
-  ext m
-  change z * m * z⁻¹ = m ↔ m ∈ Subgroup.centralizer ({z} : Set X)
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 end Conj
 
@@ -197,7 +180,7 @@ theorem le_centralizer_of_not_le (hX : componentClassificationOddCore X = ⊥) {
     map_conj_eq_of_conj_mem R z (hRconj z hzE) (fun x hx => by
       simpa using hRconj z⁻¹ (E.inv_mem hzE) x hx)
   have hder := FixedCommutingProduct.derived_fixed K R hKR (MulAut.conj z) hKinv hRinv
-  rw [fixedSubgroup_conj_eq_centralizer] at hder
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hder
   have hLle : L ≤ (K ⊔ R) ⊓ C := le_inf (hlayer.trans hcover) hLC
   have hLderiv : L ≤ K ⊓ C ⊔ R ⊓ C := by
     have hself : ⁅L, L⁆ = L := by
@@ -207,10 +190,10 @@ theorem le_centralizer_of_not_le (hX : componentClassificationOddCore X = ⊥) {
       _ ≤ ⁅(K ⊔ R) ⊓ C, (K ⊔ R) ⊓ C⁆ := Subgroup.commutator_mono hLle hLle
       _ ≤ _ := hder
   have hKsub : IsSubnormal (K ⊓ C) C := by
-    have := isSubnormal_inf hK.1 C
+    have := IsSubnormal.inf hK.1 C
     rwa [top_inf_eq] at this
   have hRE : IsSubnormal R E := by
-    refine isSubnormal_of_normal_subgroupOf inf_le_left ?_
+    refine Quasithin.A3.subnormal_of_normal inf_le_left ?_
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro e he
     rw [Subgroup.mem_normalizer_iff]
@@ -220,9 +203,9 @@ theorem le_centralizer_of_not_le (hX : componentClassificationOddCore X = ⊥) {
     have e1 : e⁻¹ * (e * x * e⁻¹) * e⁻¹⁻¹ = x := by group
     rw [e1] at h2
     exact h2
-  have hEsub : IsSubnormal E ⊤ := isSubnormal_of_normal_subgroupOf le_top inferInstance
+  have hEsub : IsSubnormal E ⊤ := Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hRsub : IsSubnormal (R ⊓ C) C := by
-    have := isSubnormal_inf (isSubnormal_trans hRE hEsub) C
+    have := IsSubnormal.inf (IsSubnormal.trans hRE hEsub) C
     rwa [top_inf_eq] at this
   have hMsub' : IsSubnormal ((K ⊓ C).subgroupOf C) ⊤ :=
     (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff inf_le_right).mpr hKsub
@@ -282,7 +265,7 @@ theorem oddCore_le_normalizer_of_isTwoComponent {K : Subgroup W}
     (hK : TwoComponents.IsTwoComponent K) :
     componentClassificationOddCore W ≤ Subgroup.normalizer (K : Set W) := by
   have hOsub : IsSubnormal (componentClassificationOddCore W) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hKnt : ¬ K ≤ componentClassificationOddCore W := by
     intro h
     have hodd : Odd (Nat.card K) :=
@@ -416,7 +399,7 @@ theorem existsUnique_isTwoComponent_of_mem_twoLayer {z : W} {L : Subgroup W} (hz
     (hq : CFSG.Open.IsQuasisimple (L ⧸ componentClassificationOddCore L))
     (hlayer : L ≤ TwoLayer.subgroup W) :
     ∃! K : Subgroup W, TwoComponents.IsTwoComponent K ∧ L ≤ K := by
-  have hLC : L ≤ Subgroup.centralizer ({z} : Set W) := isSubnormal_le hsub
+  have hLC : L ≤ Subgroup.centralizer ({z} : Set W) := IsSubnormal.le hsub
   have hne : L ≠ ⊥ := fun h => by
     have : z ∈ (⊥ : Subgroup W) := h ▸ hzL
     have hz1 : z = 1 := Subgroup.mem_bot.mp this
@@ -438,7 +421,7 @@ theorem existsUnique_isTwoComponent_of_l2PrimeBalance (hLB : L2PrimeBalance) {W 
       Subgroup.centralizer ({z} : Set W) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hlayer : L ≤ TwoLayer.subgroup W :=
-    le_twoLayer_of_l2PrimeBalance hLB hA (by rw [hXz]; exact isSubnormal_le hsub)
+    le_twoLayer_of_l2PrimeBalance hLB hA (by rw [hXz]; exact IsSubnormal.le hsub)
       (by rw [hXz]; exact hsub) hperf hq
   exact existsUnique_isTwoComponent_of_mem_twoLayer hz hzL hperf hsub hq hlayer
 
@@ -464,7 +447,7 @@ theorem memberData_subgroupOf {Y L : Subgroup X} {z : X} (hz : orderOf z = 2) (h
     have : Group.IsPerfect (L.subgroupOf Y) :=
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
-  · exact Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore (L.subgroupOf Y))
         (componentClassificationOddCore L) e (OddCore.equiv_invariant e)) hq
   · have h := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf hsub Y
@@ -478,8 +461,8 @@ theorem exists_isTwoComponent_of_subgroup {Y L : Subgroup X} {z : X} (hz : order
     ∃ K : Subgroup X, K ≤ Y ∧ TwoComponents.IsTwoComponent (K.subgroupOf Y) ∧ L ≤ K := by
   obtain ⟨hzY, hzLY, hperfY, hqY, hsubY⟩ := memberData_subgroupOf hz hLY hzL hperf hsub hq
   obtain ⟨KY, hKY, hLKY⟩ := exists_isTwoComponent_of_mem_twoLayer hzY hzLY
-    (isSubnormal_le hsubY)
-    (isTwoComponent_subgroupOf_of_perfect_of_le (isSubnormal_le hsubY) hsubY hperfY hqY) hlayer
+    (IsSubnormal.le hsubY)
+    (isTwoComponent_subgroupOf_of_perfect_of_le (IsSubnormal.le hsubY) hsubY hperfY hqY) hlayer
   refine ⟨KY.map Y.subtype, Subgroup.map_subtype_le _, ?_, fun x hx => ?_⟩
   · have h : (KY.map Y.subtype).subgroupOf Y = KY :=
       Subgroup.comap_map_eq_self_of_injective Y.subtype_injective KY
@@ -512,7 +495,7 @@ theorem exists_isTwoComponent_of_le_centralizer (hLB : L2PrimeBalance) {G : Type
       TwoComponents.IsTwoComponent (K.subgroupOf (Subgroup.centralizer ({t} : Set G))) ∧
         L ≤ K := by
   refine exists_isTwoComponent_of_l2PrimeBalance_subgroup hLB hz hLt hzL hperf ?_ hq
-  have := isSubnormal_inf hsub (Subgroup.centralizer ({t} : Set G))
+  have := IsSubnormal.inf hsub (Subgroup.centralizer ({t} : Set G))
   rwa [inf_eq_left.mpr hLt] at this
 
 theorem eq_of_isTwoComponent_subgroup_of_perfect_le {Y K K' L : Subgroup X} (hKY : K ≤ Y)
@@ -570,7 +553,7 @@ theorem isQuasisimple_of_members_in_components (hO : componentClassificationOddC
     rw [eq_top_iff, ← hgen]
     exact iSup₂_le fun L hL => hall ⟨L, hL⟩
   rw [htop] at hK₀q
-  exact Components.quasisimple_of_equiv Subgroup.topEquiv.symm hK₀q
+  exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm hK₀q
 
 theorem isQuasisimple_of_members (hLB : L2PrimeBalance) {Y : Type} [Group Y] [Finite Y]
     (hO : componentClassificationOddCore Y = ⊥) {Λ : Set (Subgroup Y)} (hne : Λ.Nonempty)

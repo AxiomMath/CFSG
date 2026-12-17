@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.WreathedSupport
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -36,15 +38,6 @@ theorem orderOf_wreath_z (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) �
   rw [orderOf_wreathModelHom]
   exact (wreath_center_involution_and_quaternion_coordinates n hn).involution_orders.2.2.1
 
-theorem wreath_x_mem_modelCenter (S : Sylow 2 H) (e : (S : Subgroup H) ≃* Wreath (2 ^ n)) :
-    wreathModelHom S e (Original.x (2 ^ n)) ∈ modelCenter S e :=
-  ⟨_, (Original.Z _).pow_mem (Subgroup.mem_zpowers _) _, rfl⟩
-
-theorem modelCenter_le_sylow (S : Sylow 2 H) (e : (S : Subgroup H) ≃* Wreath (2 ^ n)) :
-    modelCenter S e ≤ (S : Subgroup H) := by
-  rintro _ ⟨w, -, rfl⟩
-  exact wreathModelHom_mem S e w
-
 variable [Finite H]
 
 theorem not_isConj_x_of_base_order_two (hn : 2 ≤ n) (S : Sylow 2 H)
@@ -56,7 +49,7 @@ theorem not_isConj_x_of_base_order_two (hn : 2 ≤ n) (S : Sylow 2 H)
     ¬ IsConj (wreathModelHom S e (Original.x (2 ^ n))) y := by
   intro hxy
   obtain ⟨c, hc⟩ := isConj_iff.mp hxy
-  have h := modelCenter_isolated_of_base_order_two hn S e hα (wreath_x_mem_modelCenter S e) c⁻¹
+  have h := modelCenter_isolated_of_base_order_two hn S e hα (CompatibleFamilies.x_mem_modelCenter S e) c⁻¹
     (by rw [inv_inv, hc]; exact hyS)
   rw [inv_inv, hc] at h
   exact hy h
@@ -82,10 +75,10 @@ theorem wreathedFusionQD_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H)
       (orderOf_wreath_x hn S e) hy)) (IsConj.refl _)
   baseIndex := by
     obtain ⟨eα⟩ := hα
-    rw [automizerIndex_modelBase, Nat.card_congr eα.toEquiv, card_perm_fin_three]
+    rw [automizerIndex_modelBase, Nat.card_congr eα.toEquiv, card_perm_three]
   quaternionIndex := by
     obtain ⟨eβ⟩ := hβ
-    rw [outerAutomizerIndex_modelV, Nat.card_congr eβ.toEquiv, card_perm_fin_three]
+    rw [outerAutomizerIndex_modelV, Nat.card_congr eβ.toEquiv, card_perm_three]
 
 theorem wreathedFusionQ_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) ≃* Wreath (2 ^ n))
     (hα : Nat.card (Subgroup.normalizer (modelBase S e : Set H) ⧸
@@ -117,7 +110,7 @@ theorem wreathedFusionQ_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) 
     rw [centerOf_eq_modelCenter hn S e] at hZ₀
     have hfix : ∀ c ∈ Z₀, ∀ g : H, g⁻¹ * c * g ∈ (S : Subgroup H) → g⁻¹ * c * g = c :=
       fun c hc g hg => modelCenter_isolated_of_base_order_two hn S e hα (hZ₀ hc) g hg
-    refine ⟨hZ₀.trans (modelCenter_le_sylow S e), fun g hg => ?_⟩
+    refine ⟨hZ₀.trans (BrauerWong.modelCenter_le_sylow S e), fun g hg => ?_⟩
     have hmem : ∀ c ∈ Z₀, g⁻¹ * c * g ∈ (S : Subgroup H) := by
       intro c hc
       apply hg
@@ -140,7 +133,7 @@ theorem wreathedFusionQ_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) 
     · exact not_isConj_x_of_base_order_two hn S e hα _ (wreathModelHom_mem S e _)
         (modelHom_x_ne_x2 S e (by omega)).symm
   · obtain ⟨eβ⟩ := hβ
-    rw [outerAutomizerIndex_modelV, Nat.card_congr eβ.toEquiv, card_perm_fin_three]
+    rw [outerAutomizerIndex_modelV, Nat.card_congr eβ.toEquiv, card_perm_three]
 
 theorem wreathedFusionD_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) ≃* Wreath (2 ^ n))
     (hα : Nonempty (Subgroup.normalizer (modelBase S e : Set H) ⧸
@@ -172,7 +165,7 @@ theorem wreathedFusionD_of (hn : 2 ≤ n) (S : Sylow 2 H) (e : (S : Subgroup H) 
       · exact Or.inr h.symm
     · exact not_isConj_swap_of_v_order_two hn S e hβ _ (BrauerWong.modelHom_x_mem_modelBase S e)
   · obtain ⟨eα⟩ := hα
-    rw [automizerIndex_modelBase, Nat.card_congr eα.toEquiv, card_perm_fin_three]
+    rw [automizerIndex_modelBase, Nat.card_congr eα.toEquiv, card_perm_three]
   · rw [outerAutomizerIndex_modelV]
     exact hβ
 

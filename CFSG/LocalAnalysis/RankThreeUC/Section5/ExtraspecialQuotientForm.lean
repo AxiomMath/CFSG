@@ -20,8 +20,8 @@ variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {P : Subgroup G}
 omit [Fact (⁅⁅P, P⁆, P⁆ = ⊥)] in
 private theorem comm_mul_left (h : ⁅⁅P, P⁆, P⁆ = ⊥) (x x' y : P) :
     ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  have hc := Subgroup.mem_center_iff.mp (commutator_mem_center h x' y) x
-  have hc2 := Subgroup.mem_center_iff.mp (commutator_mem_center h x' y) ⁅x, y⁆
+  have hc := Subgroup.mem_center_iff.mp (ProofSupport.PPartAnnihilation.comm_central h x' y) x
+  have hc2 := Subgroup.mem_center_iff.mp (ProofSupport.PPartAnnihilation.comm_central h x' y) ⁅x, y⁆
   have key : x' * y * x'⁻¹ = ⁅x', y⁆ * y := by simp [commutatorElement_def]
   calc ⁅x * x', y⁆ = x * (x' * y * x'⁻¹) * x⁻¹ * y⁻¹ := by
         simp [commutatorElement_def, mul_assoc]
@@ -38,7 +38,7 @@ private theorem comm_mul_right (h : ⁅⁅P, P⁆, P⁆ = ⊥) (x y y' : P) :
     _ = ⁅y', x⁆⁻¹ * ⁅y, x⁆⁻¹ := mul_inv_rev _ _
     _ = ⁅x, y'⁆ * ⁅x, y⁆ := by rw [← e, ← e]
     _ = _ := by
-      have := Subgroup.mem_center_iff.mp (commutator_mem_center h x y) ⁅x, y'⁆
+      have := Subgroup.mem_center_iff.mp (ProofSupport.PPartAnnihilation.comm_central h x y) ⁅x, y'⁆
       exact this
 
 section Construction
@@ -46,7 +46,7 @@ section Construction
 variable (ζ : Subgroup.center ↥P ≃* Multiplicative (ZMod p))
 
 @[expose] def cm (x y : P) : Subgroup.center ↥P :=
-  ⟨⁅x, y⁆, commutator_mem_center (Fact.out : ⁅⁅P, P⁆, P⁆ = ⊥) x y⟩
+  ⟨⁅x, y⁆, ProofSupport.PPartAnnihilation.comm_central (Fact.out : ⁅⁅P, P⁆, P⁆ = ⊥) x y⟩
 
 theorem cm_mul_left (x x' y : P) : cm (P := P) (x * x') y = cm x y * cm x' y :=
   Subtype.ext (comm_mul_left Fact.out x x' y)
@@ -149,8 +149,8 @@ theorem form_nondegenerate (a : Additive (Pbar P))
     rw [Subgroup.mem_center_iff]
     intro y
     have h1 := h (Additive.ofMul (QuotientGroup.mk y : Pbar P))
-    rw [form_spec ζ x y (commutator_mem_center Fact.out x y)] at h1
-    have h2 : ζ ⟨⁅x, y⁆, commutator_mem_center Fact.out x y⟩ = 1 := by
+    rw [form_spec ζ x y (ProofSupport.PPartAnnihilation.comm_central Fact.out x y)] at h1
+    have h2 : ζ ⟨⁅x, y⁆, ProofSupport.PPartAnnihilation.comm_central Fact.out x y⟩ = 1 := by
       simpa using h1
     have h3 := ζ.injective (h2.trans (map_one ζ).symm)
     have h4 : ⁅x, y⁆ = 1 := congrArg Subtype.val h3

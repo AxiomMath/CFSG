@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec1Main
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -14,13 +15,6 @@ section Lin
 
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
 
-omit [FiniteDimensional K E] in
-theorem jx_bilin_symm (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0) (halt : ∀ e, B e e = 0)
-    (a b : E) : B a b = B b a := by
-  have h := halt (a + b)
-  simp only [map_add, LinearMap.add_apply, halt a, halt b, zero_add, add_zero] at h
-  linear_combination h - B b a * hK2
-
 theorem jx_orth_bound (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0)
     (halt : ∀ e, B e e = 0) (hnd : ∀ e, (∀ f, B e f = 0) → e = 0)
     (N : E →ₗ[K] E) (hadj : ∀ a f, B a (N f) = B (N a) f) (W : Submodule K E)
@@ -29,7 +23,7 @@ theorem jx_orth_bound (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0)
     LinearMap.range N ≤ B.orthogonal W ∧
       Module.finrank K (B.orthogonal W) ≤ Module.finrank K (LinearMap.range N) + 1 := by
   have hnd' : B.Nondegenerate :=
-    ⟨hnd, fun e he => hnd e fun f => by rw [jx_bilin_symm B hK2 halt]; exact he f⟩
+    ⟨hnd, fun e he => hnd e fun f => by rw [B_symm B hK2 halt]; exact he f⟩
   have hrange : LinearMap.range N ≤ B.orthogonal W := by
     rintro _ ⟨e, rfl⟩
     refine LinearMap.BilinForm.mem_orthogonal_iff.mpr fun w hw => ?_

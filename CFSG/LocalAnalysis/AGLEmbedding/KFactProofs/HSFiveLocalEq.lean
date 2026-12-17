@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HeisLocal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveSound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,11 +41,11 @@ theorem HeisLocalEq.map [Finite X] {R : Subgroup X} (e : X ≃* Y) (h : HeisLoca
     (Subgroup.map_equiv_normalizer_eq R e).symm
   have hZmap : (R.map e.toMonoidHom ⊓ Subgroup.centralizer ((R.map e.toMonoidHom : Subgroup Y) :
       Set Y)) = (R ⊓ Subgroup.centralizer (R : Set X)).map e.toMonoidHom := by
-    rw [map_centralizer_equiv, Subgroup.map_inf _ _ _ e.injective]
+    rw [centralizer_map_mulEquiv_toMonoidHom, Subgroup.map_inf _ _ _ e.injective]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, e t, ?_, m, lam, k, hm, hlam, hk, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.injective, hcard]
   · intro g hg
-    rw [map_centralizer_equiv] at hg
+    rw [centralizer_map_mulEquiv_toMonoidHom] at hg
     obtain ⟨x, hx, rfl⟩ := hg
     exact ⟨x, hcent hx, rfl⟩
   · rw [hZmap, Subgroup.card_map_of_injective e.injective, hZ]
@@ -134,13 +135,13 @@ theorem heisLocalEq_of_heisDataEq {G R : Subgroup Q} {m lam e : ℕ}
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
     obtain ⟨z, hz, hzx⟩ := hpow x hx'
-    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa using hzx)⟩
+    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa [-SubmonoidClass.mk_pow] using hzx)⟩
     rw [hZsub]
     exact Subgroup.mem_subgroupOf.2 hz
   · intro x hx
     have hx' : (x : Q) ∈ R := Subgroup.mem_subgroupOf.1 hx
     obtain ⟨z, hz, hzx⟩ := hinv x hx'
-    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa using hzx)⟩
+    refine ⟨⟨z, hZG hz⟩, ?_, Subtype.ext (by simpa [-SubmonoidClass.mk_pow] using hzx)⟩
     rw [hZsub]
     exact Subgroup.mem_subgroupOf.2 hz
   · intro j hj0 hjm F hZF hFR hidx hn
@@ -158,7 +159,7 @@ theorem heisLocalEq_of_heisDataEq {G R : Subgroup Q} {m lam e : ℕ}
     refine Subgroup.mem_normalizer_fintype fun n hn' => ?_
     obtain ⟨y, hy, rfl⟩ := hn'
     refine ⟨_, (Subgroup.mem_normalizer_iff.1 hn y).1 hy, ?_⟩
-    simp
+    simp [-SubmonoidClass.mk_pow]
 
 end SubgroupOf
 

@@ -5,16 +5,15 @@ public import CFSG.Open.FusionDefs
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.Walter.Cited.OddQuotient
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup CFSG.Open
-
-theorem odd_natCard_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) :=
-  DisconnectedInvolutionGraph.Helpers.oddCore_odd
 
 theorem standardComponentOddCore_quotient_fusionOddCore_eq_bot (X : Type*) [Group X] [Finite X] :
     standardComponentOddCore (X ⧸ fusionOddCore X) = ⊥ := by
@@ -51,14 +50,14 @@ theorem centralizer_mk_fusionOddCore_eq {X : Type*} [Group X] [Finite X] {z : X}
   have htt : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   apply le_antisymm
   · have h := CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore X)
-      (odd_natCard_fusionOddCore X) htt
+      (CGT.Timmesfeld75.odd_card_fusionOddCore X) htt
     rw [hC, Subgroup.map_sup, MonoidHom.map_zpowers] at h
     exact h
   · refine sup_le ?_ (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
     rintro _ ⟨h, hh, rfl⟩
     rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (mem_centralizer_singleton_iff.1
-      (SeitzReduction.le_centralizer_of_mem_centralizer hz' hh)).eq
+      (le_centralizer_singleton_of_mem hz' hh)).eq
 
 theorem standardQuotient_of_normal {X : Type*} [Group X] [Finite X] {z : X} {H : Subgroup X}
     (hz : orderOf z = 2) (hH : IsSimpleGroup H) (hnab : ∃ a b : H, a * b ≠ b * a)
@@ -73,7 +72,7 @@ theorem standardQuotient_of_normal {X : Type*} [Group X] [Finite X] {z : X} {H :
         IsCyclic S) ∧
       Disjoint H (fusionOddCore X) ∧
       Nonempty (H.map (QuotientGroup.mk' (fusionOddCore X)) ≃* H) := by
-  obtain ⟨hHq, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hHq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   have hstd : standardComponentIsStandard (H.map (QuotientGroup.mk' (fusionOddCore X))) :=
     SeitzReduction.standardComponentIsStandard_map_oddCore hz hHt hHn hHq hsyl
   have hK2 : ∀ U : Subgroup (X ⧸ fusionOddCore X), IsPGroup 2 U →
@@ -99,9 +98,9 @@ theorem standardQuotient_of_centralizer_eq {X : Type*} [Group X] [Finite X] {z :
       centralizer ({QuotientGroup.mk' (fusionOddCore X) z} : Set (X ⧸ fusionOddCore X)) =
         H.map (QuotientGroup.mk' (fusionOddCore X)) ⊔
           zpowers (QuotientGroup.mk' (fusionOddCore X) z) := by
-  obtain ⟨-, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   obtain ⟨h1, h2, h3, h4, h5⟩ := standardQuotient_of_normal hz hH hnab
-    (SeitzReduction.le_centralizer_of_mem_centralizer hz')
+    (le_centralizer_singleton_of_mem hz')
     (subgroupOf_normal_of_centralizer_eq hC hz')
     (fun U hU hUle => card_le_two_of_centralizer_eq hz hZ hC hz' U hU (hUle.trans inf_le_right))
   exact ⟨h1, h2, h3, h4, h5, centralizer_mk_fusionOddCore_eq hz hC hz'⟩

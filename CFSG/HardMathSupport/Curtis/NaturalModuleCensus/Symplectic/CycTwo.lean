@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem false_of_cyc_torus [Finite K] {p : ℕ} (hp : p.Prime) {J : Subgroup (St
     · exact absurd rfl hab
   set Q : Subgroup (StatedSp r K) := Subgroup.closure {s, t} with hQ
   have hQp : ∀ g ∈ Q, g ^ p = 1 := fun g hg =>
-    CFSG.AGLEmbedding.ParabHub.pow_eq_one_of_mem_closure hS
+    pow_eq_one_of_mem_closure_of_pairwise_commute hS
       (fun a ha => by rcases ha with rfl | rfl <;> assumption) hg
   have hsQ : s ∈ Q := Subgroup.subset_closure (by simp)
   have htQ : t ∈ Q := Subgroup.subset_closure (by simp)

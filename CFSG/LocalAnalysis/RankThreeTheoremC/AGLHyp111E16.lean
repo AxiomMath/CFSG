@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2Ambient3
 public import CFSG.HardMathSupport.Solomon.Coordinator.B0TSylow
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3D
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -18,27 +24,11 @@ open CFSG.QuasiDihedralFusion CFSG.LocalAnalysis.RankThreeTheoremC
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isComponent_of_openComponent {Y : Type*} [Group Y] {L : Subgroup Y}
-    (h : CFSG.Open.IsComponentOf L ⊤) : CFSG.IsComponent L := by
-  obtain ⟨-, hsub, hperf, hsimple⟩ := h
-  have hP : Group.IsPerfect ↥L := ⟨hperf⟩
-  refine ⟨⟨hP, hsimple, ?_⟩, ?_⟩
-  · by_contra hcon
-    have : IsMulCommutative (↥L ⧸ Subgroup.center ↥L) :=
-      isMulCommutative_iff.2 fun a b => by_contra fun hne => hcon ⟨a, b, hne⟩
-    exact Group.IsPerfect.not_isMulCommutative (↥L ⧸ Subgroup.center ↥L) this
-  · have key : ∀ H K : Subgroup Y, CFSG.Open.IsSubnormal H K → K = ⊤ → H.IsSubnormal := by
-      intro H K h
-      induction h with
-      | refl H => rintro rfl; exact Subgroup.IsSubnormal.top
-      | step hHM hN _ ih => intro hK; exact Subgroup.IsSubnormal.step _ _ hHM (ih hK) hN
-    exact key L ⊤ hsub rfl
-
 theorem not_hasPrimeConstraint_of_component {X : Type} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] {L : Subgroup (X ⧸ primeComplementCore (G := X) p)}
     (hL : CFSG.Open.IsComponentOf L ⊤) : ¬ HasPrimeConstraint (G := X) p := by
   rintro ⟨N, hNn, hNp, hC⟩
-  have hc := isComponent_of_openComponent hL
+  have hc := fstar_isComponent_of_open hL
   have hLN : L ≤ N := by
     rcases CFSG.LocalCores.component_normal_subgroup hc hNn with h | h
     · exact h
@@ -86,18 +76,10 @@ theorem sylowK_of_sylow {p : ℕ} [Fact p.Prime] {H₀ Q₀ : Subgroup G}
   have hQS : Q₀.subgroupOf H₀ = S := by
     rw [← hS]
     exact Subgroup.comap_map_eq_self_of_injective H₀.subtype_injective _
-  have h := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal
+  have h := exists_sylow_inf_normal
     (S.mapSurjective (QuotientGroup.mk'_surjective (primeComplementCore (G := H₀) p))) K
   rw [Sylow.coe_mapSurjective, ← hQS] at h
   exact h
-
-theorem card_of_isLinThreeFour {K : Type} [Group K] (h : IsLinThreeFour K) :
-    Nat.card K = 20160 := by
-  obtain ⟨e⟩ := CFSG.AGLEmbedding.KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour h
-  have hk : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL hk
 
 variable (G) in
 @[expose] def AGL81TenOneExists : Prop :=
@@ -136,7 +118,7 @@ theorem card_d1KBar_of_isAltTwoP {p : ℕ} {M H : Subgroup G} (h : IsAltTwoP 3 (
   obtain ⟨e⟩ := h
   unfold d1Kappa
   rw [Nat.card_congr e.toEquiv]
-  exact card_alternatingGroup_six
+  exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem exists_l34_step_of_ascent_of_list (hKA : KFactNineThreeInvolvedA6L34)
     {M H H₀ : Subgroup G} (hc : Relation.TransGen (AGLAscentStep 3 M) H H₀)
@@ -147,7 +129,7 @@ theorem exists_l34_step_of_ascent_of_list (hKA : KFactNineThreeInvolvedA6L34)
   obtain ⟨e⟩ := hA
   have hcard : Nat.card (d1KBar 3 M H) = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_alternatingGroup_six
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   obtain ⟨-, -, -, -, -, -, -, hlt, -⟩ := id hs
   have hlt' : 360 < Nat.card (d1KBar 3 M H₁) := by
     have : d1Kappa 3 M H < d1Kappa 3 M H₁ := hlt
@@ -157,7 +139,7 @@ theorem exists_l34_step_of_ascent_of_list (hKA : KFactNineThreeInvolvedA6L34)
   · obtain ⟨e₁⟩ := hA₁
     have : Nat.card (d1KBar 3 M H₁) = 360 := by
       rw [Nat.card_congr e₁.toEquiv]
-      exact card_alternatingGroup_six
+      exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     omega
   · exact ⟨H₁, hs, hL₁⟩
 
@@ -228,7 +210,7 @@ theorem e16_of_base (h9 : AGL81NineCompetitorQ G) (h98 : AGL81NineEightTwo G)
       · exfalso
         have h1 := card_d1KBar_of_isAltTwoP hA
         unfold d1Kappa at h1
-        rw [card_of_isLinThreeFour hL₀] at h1
+        rw [AGLEmbedding.card_of_isLinThreeFour hL₀] at h1
         omega
       · refine Or.inr (exists_l34_step_of_ascent_of_list hKA hc hA hL₀ fun H₁ hs => ?_)
         obtain ⟨B', hB', hB'H, hH₁, hH₁M, hB'H₁, hcov, hlt, -⟩ := hs
@@ -258,21 +240,6 @@ theorem e16_of_escape (h9 : AGL81NineCompetitorQ G) (h98 : AGL81NineEightTwo G)
     (isAGLQ_of_escape he) he.le_H
     (he.three_le_pRank.trans (CFSG.SectionRank.pRank_mono he.prime.one_lt he.le_H)) hK
 
-theorem isSubnormal_inf {Y : Type*} [Group Y] {H T : Subgroup Y} (h : IsSubnormal H T)
-    (K : Subgroup Y) : IsSubnormal (H ⊓ K) (T ⊓ K) := by
-  induction h with
-  | refl H => exact IsSubnormal.refl _
-  | @step H M T hHM hn _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right K hHM) ⟨fun x hx g => ?_⟩ ih
-    have hxH : (x : Y) ∈ H := hx.1
-    have hxK : (x : Y) ∈ K := hx.2
-    have hgM : (g : Y) ∈ M := g.2.1
-    have hgK : (g : Y) ∈ K := g.2.2
-    refine ⟨?_, ?_⟩
-    · have := hn.conj_mem ⟨x, hHM hxH⟩ hxH ⟨g, hgM⟩
-      exact this
-    · exact K.mul_mem (K.mul_mem hgK hxK) (K.inv_mem hgK)
-
 theorem eq_of_isSubnormal_of_isSimpleGroup {Y : Type*} [Group Y] {L K : Subgroup Y}
     (h : IsSubnormal L K) (hK : IsSimpleGroup K) (hL : L ≠ ⊥) : L = K := by
   induction h with
@@ -285,15 +252,6 @@ theorem eq_of_isSubnormal_of_isSimpleGroup {Y : Type*} [Group Y] {L K : Subgroup
     · exact absurd (((Subgroup.subgroupOf_eq_bot).mp h).eq_bot_of_le hHM) hL
     · exact le_antisymm hHM ((Subgroup.subgroupOf_eq_top).mp h)
 
-theorem isSimpleGroup_of_isLinThreeFour' {K : Type} [Group K] (h : IsLinThreeFour K) :
-    IsSimpleGroup K := by
-  obtain ⟨e⟩ := CFSG.AGLEmbedding.KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour h
-  have hk : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num
-  have : IsSimpleGroup (ComponentInitial.LinearFlag.projectiveSL 3 (GaloisField 2 2)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.isSimpleGroup_projectiveSL_four hk
-  exact e.isSimpleGroup
-
 omit [Finite G] in
 theorem isComponentOf_d1KBar {p : ℕ} {M H : Subgroup G}
     (hK : ∃ L : Subgroup (H ⧸ primeComplementCore (G := H) p), IsComponentOf L ⊤ ∧
@@ -301,7 +259,7 @@ theorem isComponentOf_d1KBar {p : ℕ} {M H : Subgroup G}
     IsComponentOf (d1KBar p M H) ⊤ := by
   obtain ⟨L, hL, hLX⟩ := hK
   have hle := le_d1KBar hL hLX
-  have hsub := isSubnormal_inf hL.2.1 (d1KBar p M H)
+  have hsub := IsSubnormal.inf hL.2.1 (d1KBar p M H)
   rw [inf_eq_left.mpr hle, top_inf_eq] at hsub
   have hne : L ≠ ⊥ := by
     rintro rfl
@@ -319,6 +277,6 @@ theorem isComponentOf_d1KBar_of_isLinThreeFour {p : ℕ} {M H : Subgroup G}
     (hK : ∃ L : Subgroup (H ⧸ primeComplementCore (G := H) p), IsComponentOf L ⊤ ∧
       ¬ L ≤ d1X0 p M H) (hL : IsLinThreeFour (d1KBar p M H)) :
     IsComponentOf (d1KBar p M H) ⊤ :=
-  isComponentOf_d1KBar hK (isSimpleGroup_of_isLinThreeFour' hL)
+  isComponentOf_d1KBar hK (HardMathSupport.Meierfrankenfeld.L34Offender.isSimpleGroup_of_isLinThreeFour hL)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111

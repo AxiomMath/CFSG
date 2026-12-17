@@ -80,3 +80,14 @@ set_option compiler.extract_closed false in
   uYCheck && uCoverCheck && uLiftCheck
 
 end CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+end
+
+namespace CFSG.KC.U43P
+open CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+public theorem yEls_length (n : ℕ) : (yEls n).length = 27 := by
+  unfold yEls
+  simp
+
+end CFSG.KC.U43P

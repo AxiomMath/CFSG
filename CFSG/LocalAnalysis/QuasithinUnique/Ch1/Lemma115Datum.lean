@@ -86,14 +86,6 @@ section Translate
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z : G}
 
-theorem isSylowTwoOf_map_subtype (P : Sylow 2 L) :
-    IsSylowTwoOf ((P : Subgroup L).map L.subtype) L := by
-  refine ⟨Subgroup.map_subtype_le _, (P.isPGroup).map L.subtype, ?_⟩
-  have h : ((P : Subgroup L).map L.subtype).subgroupOf L = (P : Subgroup L) :=
-    Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-  rw [h]
-  exact P.not_dvd_index
-
 variable {α : ↥L ≃* ↥L} (hα : ∀ y : L, ((α y : L) : G) = z⁻¹ * (y : G) * z)
 
 omit [Finite G] in
@@ -109,7 +101,7 @@ theorem inducesTwoCentralInner_of_isTwoCentralInnerAut (h : IsTwoCentralInnerAut
     InducesTwoCentralInner z L := by
   obtain ⟨l, hl, ⟨x, hx⟩, P, hP⟩ := h
   refine ⟨l, l.2, fun y hy => ?_, ⟨x, x.2, fun hxz => hx (Subtype.ext ?_)⟩, _,
-    isSylowTwoOf_map_subtype P, ?_⟩
+    Fin253.isSylowTwoOf_map_subtype_sylow P, ?_⟩
   · rw [← hα ⟨y, hy⟩, hl ⟨y, hy⟩]
     rfl
   · rw [hα x]
@@ -201,7 +193,7 @@ end InvDatum
 theorem pCore_eq_center_of_isPGroup_center (hq : CFSG.IsQuasisimple L)
     (h2 : IsPGroup 2 (Subgroup.center L)) : CFSG.pCore 2 L = Subgroup.center L := by
   apply le_antisymm
-  · rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  · rcases LocalCores.quasisimple_normal_subgroups hq
       (N := CFSG.pCore 2 L) inferInstance with htop | hle
     · exfalso
       have hp : IsPGroup 2 L := by

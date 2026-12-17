@@ -32,7 +32,7 @@ theorem Pc_eq_pCore_cenOf (h : Hyp M V) :
       mem_normalizer_centralizer (h.le_normalizer hm)
     have hO2C_le_Q : inSubgroup (pCore 2) (cenOf V) ≤ inSubgroup (pCore 2) M :=
       CFSG.RankThree.GroupTheory.SteinbergBY.le_inSubgroup_pCore
-        (CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 (cenOf V))
+        (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (cenOf V))
         ((CFSG.RankThree.GroupTheory.SteinbergBY.inSubgroup_pCore_le 2 (cenOf V)).trans hCM)
         (hMnormC.trans
           (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore
@@ -53,13 +53,13 @@ theorem Pc_inf_eq_pCore_of_normal (h : Hyp M V) {X : Subgroup G} (hXn : X.Normal
         Subgroup.normalizer ((Pc M V ⊓ X : Subgroup G) : Set G) := by
       intro y hy
       obtain ⟨hyX, hyC⟩ := Subgroup.mem_inf.mp hy
-      exact mem_normalizer_inf
+      exact ABGLocalTools.mem_normalizer_inf
         (h.le_normalizer_Pc (centralizer_le_M h hyC))
         (by rw [Subgroup.normalizer_eq_top_iff.mpr hXn]; exact Subgroup.mem_top y)
     exact CFSG.RankThree.GroupTheory.SteinbergBY.le_inSubgroup_pCore h2 hle hnorm
   ·
     have hR2 : IsPGroup 2 ↥(inSubgroup (pCore 2) (X ⊓ cenOf V)) :=
-      CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 (X ⊓ cenOf V)
+      LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (X ⊓ cenOf V)
     have hR_le_C : inSubgroup (pCore 2) (X ⊓ cenOf V) ≤ cenOf V :=
       (CFSG.RankThree.GroupTheory.SteinbergBY.inSubgroup_pCore_le 2 (X ⊓ cenOf V)).trans
         inf_le_right
@@ -69,7 +69,7 @@ theorem Pc_inf_eq_pCore_of_normal (h : Hyp M V) {X : Subgroup G} (hXn : X.Normal
     have hC_le_Ninf : cenOf V ≤
         Subgroup.normalizer ((X ⊓ cenOf V : Subgroup G) : Set G) := by
       intro c hc
-      exact mem_normalizer_inf
+      exact ABGLocalTools.mem_normalizer_inf
         (by rw [Subgroup.normalizer_eq_top_iff.mpr hXn]; exact Subgroup.mem_top c)
         (Subgroup.le_normalizer hc)
     have hR_le_O2C : inSubgroup (pCore 2) (X ⊓ cenOf V) ≤
@@ -183,14 +183,14 @@ theorem unitaryConclusionPin_holds : UnitaryConclusionPin := by
     hPc_le_sup.trans (sup_le hRX_le_X hCX_le_X)
   have hRX_le_Pc : inSubgroup (pCore 2) (X ⊓ cenOf V) ≤ Pc M V := by
     have hR2 : IsPGroup 2 ↥(inSubgroup (pCore 2) (X ⊓ cenOf V)) :=
-      CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 (X ⊓ cenOf V)
+      LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (X ⊓ cenOf V)
     have hR_le_C : inSubgroup (pCore 2) (X ⊓ cenOf V) ≤ cenOf V :=
       (CFSG.RankThree.GroupTheory.SteinbergBY.inSubgroup_pCore_le 2 (X ⊓ cenOf V)).trans
         inf_le_right
     have hC_le_Ninf : cenOf V ≤
         Subgroup.normalizer ((X ⊓ cenOf V : Subgroup G) : Set G) := by
       intro c hc
-      exact mem_normalizer_inf
+      exact ABGLocalTools.mem_normalizer_inf
         (by rw [Subgroup.normalizer_eq_top_iff.mpr hXn]; exact Subgroup.mem_top c)
         (Subgroup.le_normalizer hc)
     have hR_le_O2C : inSubgroup (pCore 2) (X ⊓ cenOf V) ≤

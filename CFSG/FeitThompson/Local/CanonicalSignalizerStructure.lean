@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Local.SigmaOvergroupConjugacy
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 import CFSG.FeitThompson.Foundations.NormalHallContainsPiSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,9 +31,6 @@ variable {G : Type*} [Group G]
 
 theorem conjBy_eq_conjSub (Y : Subgroup G) (g : G) : conjBy Y g = conjSub g Y := by
   ext y; simp [mem_conjBy, mem_conjSub]
-
-theorem normalizer_coe_bot : normalizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
-  Subgroup.normalizer_eq_top_iff.2 inferInstance
 
 theorem mem_normalizer_of_conjSub_eq_self {M : Subgroup G} {c : G} (h : conjSub c M = M) :
     c ∈ normalizer (M : Set G) := by
@@ -223,7 +222,7 @@ theorem FTS_canonical_signalizer_structure
           have h := Subgroup.mul_mem_sup (Subgroup.mem_inf.2 ⟨hcrM, hcrC⟩) hrR
           rwa [show c * r⁻¹ * r = c by group] at h
         rwa [sup_comm] at hmem
-      · exact le_normalizer_of_normal_subgroupOf (sigmaSignalizer_le_centralizer x) hnorm
+      · exact le_normalizer_of_subgroupOf_normal (sigmaSignalizer_le_centralizer x) hnorm
       · rw [disjoint_iff]
         refine le_bot_iff.1 ?_
         calc sigmaSignalizer (G := G) x ⊓ (M ⊓ centralizer ({x} : Set G))

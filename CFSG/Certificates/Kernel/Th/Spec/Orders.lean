@@ -5,22 +5,13 @@ public import CFSG.Certificates.Kernel.Th.Gen.Orders
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.Kernel.Th.Spec.Big
 import CFSG.Certificates.Kernel.Th.Max3S.WordsBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.KC.Th.Spec.Orders
 
 open CFSG.KC.Th CFSG.KC.Th.Gen CFSG.KC.Th.Spec
-
-theorem dvd_card_units {M : Type*} [Monoid M] (S : Submonoid M) {g : M} (hg : g ∈ S) {p : ℕ}
-    (hp : p.Prime) (h1 : g ^ p = 1) (h2 : g ≠ 1) : p ∣ Nat.card Sˣ := by
-  have := Fact.mk hp
-  set x : S := ⟨g, hg⟩
-  have hx : x ^ p = 1 := Subtype.ext (by rw [SubmonoidClass.coe_pow]; exact h1)
-  have hu : IsUnit x := IsUnit.of_pow_eq_one hx hp.ne_zero
-  have hxo : orderOf x = p := orderOf_eq_prime hx (fun h => h2 (congrArg Subtype.val h))
-  have h3 := orderOf_dvd_natCard hu.unit
-  rwa [← orderOf_units, IsUnit.unit_spec, hxo] at h3
 
 variable {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE : ℕ}
 

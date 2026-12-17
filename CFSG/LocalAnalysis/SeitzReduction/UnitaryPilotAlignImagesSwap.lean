@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImages
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -130,7 +132,7 @@ theorem nonempty_swapNeighbourParam_rootTorus_of_nonempty [Finite G]
     Nonempty (SwapNeighbourParam e t (modelToG e (unitaryRootTorus h hab'))
       ({a', b'}ᶜ : Finset (Fin n))) := by
   obtain ⟨P⟩ := hP
-  obtain ⟨ρ, rfl, rfl⟩ := LinearPilot.exists_perm_apply_eq_apply_eq hab hab'
+  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_pair hab hab'
   have hX : (modelToG e (unitaryRootTorus h hab)).map
       (MulAut.conj ((e.symm (unitaryProj h n (permSU h ρ.symm)) : L) : G)).toMonoidHom =
         modelToG e (unitaryRootTorus h hab') := by

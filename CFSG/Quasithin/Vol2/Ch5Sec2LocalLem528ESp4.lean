@@ -10,10 +10,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Quasithin
 
 variable {F : Type} [Field F]
 
-theorem statedScalars_subgroupOf_statedSp_eq_bot [CharP F 2] :
-    (StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StatedSp 2 F) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
-
 theorem isPSp4_top [Finite F] {m : ℕ} (hm : 2 ≤ m) (hF : Nat.card F = 2 ^ m) :
     IsPSp4 2 m ↥(⊤ : Subgroup ↥(StatedSp 2 F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

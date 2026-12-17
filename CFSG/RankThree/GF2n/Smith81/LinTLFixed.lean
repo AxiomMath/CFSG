@@ -13,16 +13,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-private theorem isPGroup_LB_two (hc : Ctx M Q Z B) : IsPGroup 2 (LB M Q B) := by
-  intro l
-  have h2 : (l : G) ^ 2 ∈ Q := hc.sq_mem_Q_of_mem_LB l.2
-  obtain ⟨k, hk⟩ := CFSG.RankThree.GF2n.Smith81.isPGroup_Q' hc.hyp ⟨_, h2⟩
-  refine ⟨k + 1, Subtype.ext ?_⟩
-  have := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-  rw [pow_succ', pow_mul]
-  exact this
-
 theorem Ctx.inf_QB_inf_eq_of_fixed (hc : Ctx M Q Z B) {V : Subgroup G} (hZV : Z ≤ V)
     (hVn : LB M Q B ≤ Subgroup.normalizer (V : Set G)) (hBV : (B ⊔ Z) ⊓ V = Z)
     (h3 : ∀ y ∈ Q ⊓ QB B, (∀ l ∈ LB M Q B, ⁅y, l⁆ ∈ Z) → y ∈ B ⊔ Z) :
@@ -81,7 +71,7 @@ theorem Ctx.inf_QB_inf_eq_of_fixed (hc : Ctx M Q Z B) {V : Subgroup G} (hZV : Z 
     unfold LB
     exact sup_le hnQ hnM
   have hL2 : IsPGroup 2 (LB M Q B) := isPGroup_LB_two hc
-  have hS2 : IsPGroup 2 S := (CFSG.RankThree.GF2n.Smith81.isPGroup_Q' hc.hyp).to_le hSQ
+  have hS2 : IsPGroup 2 S := (isPGroup_Q hc.hyp).to_le hSQ
   let f : ↥(LB M Q B) → ↥S → ↥S := fun l x =>
     ⟨(l : G) * x * (l : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hnL l.2) x).mp x.2⟩
   have hf : ∀ (l : ↥(LB M Q B)) (a b : ↥S), a⁻¹ * b ∈ Z.subgroupOf S →

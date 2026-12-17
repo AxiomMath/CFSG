@@ -247,13 +247,13 @@ theorem exists_L0_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
   refine ⟨Q₀, hQ₀L0, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine le_antisymm (sup_le (zpowers_le.mpr hzL0) hQ₀L0) fun x hx => ?_
     rcases hdecomp x hx with h | h
-    · exact mem_sup_right h
+    · exact Subgroup.mem_sup_right h
     · have : x = S.z⁻¹ * (S.z * x) := by group
       rw [this]
-      exact mul_mem (mem_sup_left (inv_mem (mem_zpowers _))) (mem_sup_right h)
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem (mem_zpowers _))) (Subgroup.mem_sup_right h)
   · rw [disjoint_def]
     intro x hx hxQ
-    rcases (mem_zpowers_iff_of_mul_self S.z_mul_z).mp hx with h | h
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hx with h | h
     · exact h
     · exact absurd (h ▸ hxQ) hzQ₀
   · intro x hx
@@ -275,13 +275,15 @@ theorem exists_L0_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
       exact hyW
   · have hfin := LinearMap.BilinForm.IsAlt.finrank_orthogonal_span_pair_add_two
       T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
-      (by rw [polarBilin_apply_apply]; exact hpwz)
+      (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one
+        T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
+        (by rw [polarBilin_apply_apply]; exact hpwz)).ne_zero
     rw [T.finrank_Qt_eq_two_mul_width, S.width_conjBy] at hfin
     have hfin' : finrank (ZMod 2) W + 2 = 2 * S.width := hfin
     rw [T.card_clPre, T.card_submodule, show finrank (ZMod 2) W = 2 * (S.width - 1) by omega,
       pow_add, pow_one]
   · ext x
-    rw [mem_inf, mem_centralizer_iff, mem_zpowers_iff_of_mul_self (show a * a = 1 from T.z_mul_z)]
+    rw [mem_inf, mem_centralizer_iff, SectionRank.mem_zpowers_iff_eq_or_of_sq (show a * a = 1 from T.z_mul_z)]
     constructor
     · rintro ⟨hx, h⟩
       exact (hZ x hx).mp fun y hy => (h y hy).symm
@@ -297,7 +299,9 @@ theorem exists_L0_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
       (fun x hx => T.sq_eq_one_or_z hx.1) ?_
     have hfin := LinearMap.BilinForm.IsAlt.finrank_orthogonal_span_pair_add_two
       T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
-      (by rw [polarBilin_apply_apply]; exact hpwz)
+      (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one
+        T.polarBilin_isAlt (e := T.cl S.z) (f := T.cl w)
+        (by rw [polarBilin_apply_apply]; exact hpwz)).ne_zero
     rw [T.finrank_Qt_eq_two_mul_width, S.width_conjBy] at hfin
     have hfin' : finrank (ZMod 2) W + 2 = 2 * S.width := hfin
     have hWne : W ≠ ⊥ := fun h => by
@@ -481,3 +485,107 @@ theorem conj_L0_of_mem_QG_inf_Qa {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.AschTI
+open Subgroup
+variable {G : Type} [Group G] (S : Setting G)
+
+public theorem isPGroup_Qa (g : G) : IsPGroup 2 (S.Qa g) := (S.conjBy g).isPGroup_QG
+
+end CFSG.LargeExtraspecial.AschTI
+
+namespace CFSG.LargeExtraspecial.S4
+open Subgroup
+variable {G : Type*} [Group G] (S : Setting G) [Finite G]
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.Lbar_eq_of_conj_eq {g g' : G} (h : g * S.z * g⁻¹ = g' * S.z * g'⁻¹) :
+    S.Lbar g = S.Lbar g' := by
+  unfold Setting.Lbar Setting.L0
+  rw [S.Qa_eq_of_conj_eq h]
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.LargeExtraspecial.Setting
+open Subgroup
+variable {G : Type*} [Group G] (S : Setting G) [Finite G]
+
+omit [Finite G] in
+public theorem cl_conj_z_ne_zero {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z) :
+    S.cl (g * S.z * g⁻¹) ≠ 0 := by
+  intro h
+  rcases (S.cl_eq_zero_iff haQ).mp h with h1 | h1
+  · exact (S.conjBy g).z_ne_one h1
+  · exact hne h1
+
+end CFSG.LargeExtraspecial.Setting
+
+namespace CFSG.LargeExtraspecial.S4
+open Subgroup
+open QuadraticMap
+variable {G : Type*} [Group G] (S : Setting G) [Finite G]
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.q_cl_conj_z {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) : S.q (S.cl (g * S.z * g⁻¹)) = 0 :=
+  (S.q_cl_eq_zero_iff haQ).mpr (S.conjBy g).z_sq
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.LargeExtraspecial.S4
+open Subgroup
+variable {G : Type*} [Group G] (S : Setting G) [Finite G]
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.mem_Lbar_iff {g : G} {t : S.O} :
+    t ∈ S.Lbar g ↔ ∃ y : S.M, (y : G) ∈ S.L0 g ∧ S.ρ y = t := by
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨y, mem_subgroupOf.mp hy, rfl⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨y, mem_subgroupOf.mpr hy, rfl⟩
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.LargeExtraspecial.S4
+open Subgroup
+variable {G : Type*} [Group G] [Finite G] (S : Setting G)
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.Lbar_comm {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {x y : S.O} (hx : x ∈ S.Lbar g)
+    (hy : y ∈ S.Lbar g) : x * y = y * x := by
+  have := S.isElementaryAbelian_Lbar haQ
+  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := S.Lbar g)).comm ⟨x, hx⟩ ⟨y, hy⟩)
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open Subgroup
+open CFSG.LargeExtraspecial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem isPGroup_Lbar (S : Setting G) (g : G) : IsPGroup 2 (S.Lbar g) := by
+  have h1 : IsPGroup 2 (S.L0 g) := (S.conjBy g).isPGroup_QG.to_le (S.L0_le_Qa g)
+  have h2 : IsPGroup 2 ((S.L0 g).subgroupOf S.M) :=
+    h1.of_equiv (subgroupOfEquivOfLe (S.L0_le_M g)).symm
+  exact h2.map _
+
+end CFSG.GF2Type.SmithTypeE.L6
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open Subgroup
+open CFSG.LargeExtraspecial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem conj_mem_Lbar_of_commute (S : Setting G) {g m' : G} (hm'M : m' ∈ S.M)
+    (hm'x : Commute m' (g * S.z * g⁻¹)) {s : S.O} (hs : s ∈ S.Lbar g) :
+    S.ρ ⟨m', hm'M⟩ * s * (S.ρ ⟨m', hm'M⟩)⁻¹ ∈ S.Lbar g := by
+  obtain ⟨⟨k, hkM⟩, hkL, rfl⟩ := hs
+  have hkL' : k ∈ S.L0 g := mem_subgroupOf.mp hkL
+  have hcM : m' * k * m'⁻¹ ∈ S.M := S.M.mul_mem (S.M.mul_mem hm'M hkM) (S.M.inv_mem hm'M)
+  have hmL : m' * k * m'⁻¹ ∈ S.L0 g :=
+    ⟨(S.conjBy g).conj_mem_QG (mem_centralizer_singleton_iff.mpr hm'x.eq) hkL'.1, hcM⟩
+  refine ⟨⟨_, hcM⟩, mem_subgroupOf.mpr hmL, ?_⟩
+  rw [show (⟨m' * k * m'⁻¹, hcM⟩ : S.M) = ⟨m', hm'M⟩ * ⟨k, hkM⟩ * ⟨m', hm'M⟩⁻¹ from
+    Subtype.ext rfl, map_mul, map_mul, map_inv]
+
+end CFSG.GF2Type.SmithTypeE.L6

@@ -130,7 +130,7 @@ theorem classKill_conj_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.ra
       (pinnedX τ K δ g)⁻¹ * P * (pinnedX τ K δ g)⁻¹⁻¹ := by
     group
   rw [e2]
-  exact hnorm _ (inv_mem (classKill_pinnedX_mem hδ.1 g)) _ hP
+  exact hnorm _ (inv_mem (LieType.Chevalley.pinnedX_mem_rootSpan hδ.1 g)) _ hP
 
 theorem classKill_step_perp {J : Set (Fin τ.rank)} {i : Fin τ.rank} {R : Set (Fin τ.rank → ℤ)}
     (hR : ClassKillAdmissible τ J i R) {δ : Fin τ.rank → ℤ} (hδR : δ ∈ R)
@@ -174,7 +174,7 @@ theorem classKill_step_perp {J : Set (Fin τ.rank)} {i : Fin τ.rank} {R : Set (
     rw [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one]
     rfl
   rw [hprod] at hd
-  exact ⟨z * pinnedX τ K δ (d 0), mul_mem hz (classKill_pinnedX_mem hδperp _), _, hd,
+  exact ⟨z * pinnedX τ K δ (d 0), mul_mem hz (LieType.Chevalley.pinnedX_mem_rootSpan hδperp _), _, hd,
     by group⟩
 
 theorem classKill_step_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J)
@@ -199,11 +199,11 @@ theorem classKill_step_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.ra
     have hli : l ≠ i := fun h => hl (h ▸ hi)
     simp [Pi.single_eq_of_ne hli]
   have hAV : pinnedX τ K (Pi.single i 1) c ∈ rootSpan τ K (parabolicPosRoots τ J) :=
-    classKill_pinnedX_mem hαJ c
+    LieType.Chevalley.pinnedX_mem_rootSpan hαJ c
   have hzV : z ∈ rootSpan τ K (parabolicPosRoots τ J) :=
-    classKill_rootSpan_mono (S := classKillPerp τ J i) (fun δ hδ => hδ.1) hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset (A := classKillPerp τ J i) (fun δ hδ => hδ.1) hz
   have hzU : z ∈ rootSpan τ K (parabolicPosRoots τ J \ {Pi.single i 1}) :=
-    classKill_rootSpan_mono classKillPerp_subset hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset classKillPerp_subset hz
   have hRpos : ∀ β ∈ R, IsRoot τ β ∧ 0 < height β := fun β hβ => (hR.subset hβ).1.2
   have hRclosed : ∀ β ∈ R, ∀ γ ∈ R, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b → IsRoot τ (a • β + b • γ) →
       a • β + b • γ ∈ R := fun β hβ γ hγ a b ha hb hr =>
@@ -254,7 +254,7 @@ theorem classKill_step_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.ra
       v * m * v⁻¹ ∈ rootSpan τ K R' := fun v hv m hm =>
     classKill_conj_mem hR'sub hR'.ideal hv hm
   have hNV : rootSpan τ K R' ≤ rootSpan τ K (parabolicPosRoots τ J) :=
-    classKill_rootSpan_mono hR'sub
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset hR'sub
   have hbig : ∀ ε ∈ R, classKillDeg i δ < classKillDeg i ε → ε ∈ R' := by
     intro ε hε' hlt
     refine ⟨hε', fun h => ?_⟩
@@ -313,16 +313,16 @@ theorem classKill_step_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.ra
     rw [hn'def]
     group
   have hYV : ∀ g : K, pinnedX τ K δ g ∈ rootSpan τ K (parabolicPosRoots τ J) :=
-    classKill_pinnedX_mem hδJ
+    LieType.Chevalley.pinnedX_mem_rootSpan hδJ
   have hXV : ∀ e : K,
       pinnedX τ K (δ + Pi.single i 1) e ∈ rootSpan τ K (parabolicPosRoots τ J) :=
-    classKill_pinnedX_mem hεΨ.1
+    LieType.Chevalley.pinnedX_mem_rootSpan hεΨ.1
   have hYU : ∀ g : K,
       pinnedX τ K δ g ∈ rootSpan τ K (parabolicPosRoots τ J \ {Pi.single i 1}) :=
-    classKill_pinnedX_mem hδΨ
+    LieType.Chevalley.pinnedX_mem_rootSpan hδΨ
   have hXU : ∀ e : K, pinnedX τ K (δ + Pi.single i 1) e ∈
       rootSpan τ K (parabolicPosRoots τ J \ {Pi.single i 1}) :=
-    classKill_pinnedX_mem hεΨ
+    LieType.Chevalley.pinnedX_mem_rootSpan hεΨ
   have hAz := classKill_comm_perp hi hstr c hz
   have hconjY := classKill_conj_bottom hstr hnorm' hδΨ hδa hsub hq2 c
   have hAX := classKill_comm_add_single hi hstr hδΨ hδa c
@@ -347,12 +347,12 @@ theorem classKill_step_bottom [CharP K 2] {J : Set (Fin τ.rank)} {i : Fin τ.ra
     have e : z * z = (z * z * pinnedX τ K (δ + Pi.single i 1) (c * d 0)) *
         (pinnedX τ K (δ + Pi.single i 1) (c * d 0))⁻¹ := by group
     rw [e]
-    exact mul_mem (classKill_rootSpan_mono Set.sdiff_subset hzzw)
-      (inv_mem (classKill_pinnedX_mem hε _))
+    exact mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.sdiff_subset hzzw)
+      (inv_mem (LieType.Chevalley.pinnedX_mem_rootSpan hε _))
   have hzz' : z * z ∈ rootSpan τ K R' := by
     have h := classKill_rootSpan_inf_le_inter (S := classKillPerp τ J i) (T := R)
       (fun β hβ => hβ.1.2) classKillPerp_closed hRpos hRclosed (mul_mem hz hz) hzzR
-    refine classKill_rootSpan_mono ?_ h
+    refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ h
     rintro x ⟨hxP, hxR⟩
     refine ⟨hxR, fun h => ?_⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
@@ -480,7 +480,7 @@ theorem exists_conj_eq_mul_of_perp [CharP K 2] (J : Set (Fin τ.rank)) {i : Fin 
           ¬ IsRoot τ (δ + Pi.single i 1) ∧ ¬ IsRoot τ (δ - Pi.single i 1)},
         p * (pinnedX τ K (Pi.single i 1) c * u) * p⁻¹ = pinnedX τ K (Pi.single i 1) c * u'' := by
   obtain ⟨p, hp, u'', hu'', heq⟩ := exists_conj_eq_mul_of_classKillPerp J hi hstr hc hu h2
-  refine ⟨p, hp, u'', classKill_rootSpan_mono ?_ hu'', heq⟩
+  refine ⟨p, hp, u'', HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ hu'', heq⟩
   intro δ hδ
   exact ⟨hδ.1, not_isRoot_add_sub_of_classKillPair hi hstr hδ.1 hδ.2⟩
 

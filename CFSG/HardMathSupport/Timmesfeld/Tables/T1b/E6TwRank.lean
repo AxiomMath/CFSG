@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwSetup
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwElts
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwLift
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6TwTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -118,12 +120,6 @@ theorem twE6_field {r f : ℕ} (hr : r.Prime) (hf : 1 ≤ f) [Fintype K]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ (r ^ f) ^ 2 := Nat.pow_le_pow_left hq2 2
 
-theorem exists_orderOf_units {d : ℕ} (hd : d ∣ Nat.card K - 1) : ∃ x : Kˣ, orderOf x = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = Nat.card Kˣ := orderOf_eq_card_of_forall_mem_zpowers hg
-  rw [← Nat.card_units, ← hord] at hd
-  exact ⟨g ^ (orderOf g / d), orderOf_pow_orderOf_div (orderOf_pos g).ne' hd⟩
-
 omit [Finite K] in
 theorem units_map_eq_inv {q : ℕ} (hσ : ∀ c, σ c = c ^ q) {x : Kˣ} (hx : x ^ (q + 1) = 1) :
     Units.map (σ : K →* K) x = x⁻¹ := by
@@ -165,7 +161,7 @@ theorem six_le_pRank_of_cover_twE6 {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ r ^ f + 
   have hsq : (r ^ f) ^ 2 - 1 = (r ^ f + 1) * (r ^ f - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]
   have h3K : 3 ∣ Nat.card K - 1 := by rw [hK, hsq]; exact h3.mul_right _
-  obtain ⟨ω, hω⟩ := exists_orderOf_units (K := K) h3K
+  obtain ⟨ω, hω⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := K) h3K
   have hωq : ω ^ (r ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hω ▸ h3)
   have hθω := units_map_eq_inv σ hσ hωq
   have hω1 : ω * Units.map (σ : K →* K) ω = 1 := by rw [hθω, mul_inv_cancel]
@@ -231,7 +227,7 @@ theorem six_le_pRank_twE6 {f : ℕ} (hf : 1 ≤ f) (h9 : 9 ∣ r ^ f + 1)
   have hsq : (r ^ f) ^ 2 - 1 = (r ^ f + 1) * (r ^ f - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]
   have h9K : 9 ∣ Nat.card K - 1 := by rw [hK, hsq]; exact h9.mul_right _
-  obtain ⟨ξ, hξ⟩ := exists_orderOf_units (K := K) h9K
+  obtain ⟨ξ, hξ⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := K) h9K
   have hξq : ξ ^ (r ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hξ ▸ h9)
   have hθξ := units_map_eq_inv σ hσ hξq
   have hξ1 : ξ * Units.map (σ : K →* K) ξ = 1 := by rw [hθξ, mul_inv_cancel]

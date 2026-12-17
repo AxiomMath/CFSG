@@ -22,9 +22,9 @@ private theorem p0_lam_normalizes_Q (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     rw [Subgroup.mem_normalizer_iff]
     intro h
     constructor
-    · intro hh; exact (p0_normal_O t tau x₁ x₂).2 lam hlamM h hh
+    · intro hh; exact (L34.O_normal_M t tau x₁ x₂).2 lam hlamM h hh
     · intro hh
-      have hh' := (p0_normal_O t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * h * lam⁻¹) hh
+      have hh' := (L34.O_normal_M t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * h * lam⁻¹) hh
       simpa [mul_assoc] using hh'
   have hOmap : (ctxO t tau x₁ x₂).map (MulAut.conj lam) = ctxO t tau x₁ x₂ :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hlam_normO

@@ -89,7 +89,7 @@ theorem inE_of_inEV7
     {k i : Nat}
     (hk : k < 365211) (hi : i < 75735) (h : InEV (tvEquiv k) (wtV i)) : InE k i := by
   obtain ⟨x, hx⟩ := h
-  refine ⟨code32 x, code32_lt x, eq_of_decode32_eq ?_ (wt7_lt hi) ?_⟩
+  refine ⟨code32 x, code32_lt x, eq_of_decode32_eq ?_ (CFSG.GF2Type.SmithTypeE.DMod.wt_lt hi) ?_⟩
   · exact Nat.xor_lt_two_pow (n := 32) (applyCols_tv_lt hk _) (code32_lt x)
   · rw [decode32_xor, ← tvEquiv_decode hk, decode32_code32]
     exact hx.symm
@@ -99,7 +99,7 @@ theorem syn_of_inE_span7 {r : Nat} {D : Mf7Span} (hD : mf7SpanOK (tvCols r) D = 
   obtain ⟨c, hc, hce⟩ := h
   have hsp := (spanOK_parts hD).2.2
   rw [← hce]
-  exact syn_comm32 (size_tvCols r) (fun m hm => (hsp m hm).2.2) hc
+  exact syn_comm32 (CFSG.KD.SmithD6.tvCols_size r) (fun m hm => (hsp m hm).2.2) hc
 
 theorem applyWord_eq_foldr : ∀ (w : List Nat) (c : Nat),
     applyWord w c = w.foldr (fun r c => applyCols (tvCols r) c) c
@@ -212,7 +212,7 @@ theorem word7
   refine ⟨w'.map Fin.val, fun r hr => ?_, ?_⟩
   · obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hr
     exact ⟨r'.2, comm_code_of_relC r'.2 hk (hw' r' hr')⟩
-  · refine eq_of_decode32_eq (applyWord_lt7 _ hlt (wt7_lt hi₀)) (wt7_lt hi) ?_
+  · refine eq_of_decode32_eq (applyWord_lt7 _ hlt (CFSG.GF2Type.SmithTypeE.DMod.wt_lt hi₀)) (CFSG.GF2Type.SmithTypeE.DMod.wt_lt hi) ?_
     rw [applyWord_decode7]
     exact hw'e
 
@@ -257,7 +257,7 @@ theorem plane7
   simp only [e4f7ChkPlane, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne] at hP
   obtain ⟨⟨⟨⟨hfi, hfp⟩, e0⟩, e1⟩, hne⟩ := hP
   have hI0 : InE 0 e4f7FixIdx := by
-    refine ⟨wt e4f7FixPre, wt7_lt hfp, ?_⟩
+    refine ⟨wt e4f7FixPre, CFSG.GF2Type.SmithTypeE.DMod.wt_lt hfp, ?_⟩
     simpa only [mf7Ap_eq] using e0
   have e1' : applyCols (tvCols mf7Reps[4]!) (wt e4f7FixIdx) = wt e4f7FixIdx := by
     simpa only [mf7Ap_eq] using e1
@@ -285,7 +285,7 @@ theorem plane7
     rw [hGL, e] at h
     exact h
   refine ⟨j.val, j.isLt, hEk, ?_, ?_⟩
-  · refine eq_of_decode32_eq (applyCols_tv_lt hl (wt j.val)) (wt7_lt j.isLt) ?_
+  · refine eq_of_decode32_eq (applyCols_tv_lt hl (wt j.val)) (CFSG.GF2Type.SmithTypeE.DMod.wt_lt j.isLt) ?_
     rw [← tvEquiv_decode hl]
     exact hfixV
   · intro hEl

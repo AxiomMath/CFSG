@@ -41,12 +41,12 @@ theorem blockZ_eq_bot_of_solvable [Finite G] {L : Subgroup G}
   have hmemQ : ∀ x ∈ CFSG.pCore 2 L, (x : G) ∈ blockQ L := by
     intro x hx
     have h : (x : G) ∈ (CFSG.pCore 2 L).map L.subtype := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-    rw [← pCoreOf_eq_map] at h
+    rw [← Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore] at h
     exact h
   have hzQ : ∀ z ∈ blockQ L, ∃ x ∈ CFSG.pCore 2 L, (x : G) = z := by
     intro z hz
     have hz' : z ∈ (CFSG.pCore 2 L).map L.subtype := by
-      rw [← pCoreOf_eq_map]
+      rw [← Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore]
       exact hz
     obtain ⟨x, hx, hxz⟩ := Subgroup.mem_map.mp hz'
     exact ⟨x, hx, hxz⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagGateBlk
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -10,32 +12,6 @@ open Module CFSG.Monster.B.Geometry CFSG.LieType.Chevalley.CosetBuilding
   CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] {n m : ℕ} {d : List ℕ}
-
-private lemma q2cFG_finrank_span_image (b : Fin n → (Fin n → K))
-    (hb : LinearIndependent K b) (S : Finset (Fin n)) :
-    finrank K (Submodule.span K (b '' (S : Set (Fin n)))) = S.card := by
-  have hrange : Set.range (fun x : S => b x.1) = b '' (S : Set (Fin n)) := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩; exact ⟨x.1, x.2, rfl⟩
-    · rintro ⟨x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩
-  rw [← hrange, finrank_span_eq_card]
-  · exact Fintype.card_coe S
-  · exact hb.comp _ Subtype.val_injective
-
-private lemma q2cFG_card_filter_fin_lt {j : ℕ} (hj : j ≤ n) :
-    (Finset.univ.filter fun k : Fin n => k.val < j).card = j := by
-  have himage : (Finset.univ.filter fun k : Fin n => k.val < j) =
-      Finset.univ.image (fun r : Fin j => (⟨r.val, lt_of_lt_of_le r.isLt hj⟩ : Fin n)) := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro hk; exact ⟨⟨k.val, hk⟩, rfl⟩
-    · rintro ⟨r, -, rfl⟩; exact r.isLt
-  rw [himage, Finset.card_image_of_injective]
-  · simp
-  · intro a b h
-    exact Fin.ext (by simpa using congrArg Fin.val h)
 
 private lemma q2cFG_card_filter_perm (τ : Equiv.Perm (Fin n)) {j : ℕ} (hj : j ≤ n) :
     (Finset.univ.filter fun k : Fin n => (τ k).val < j).card = j := by
@@ -63,7 +39,7 @@ private theorem q2cFG_exists_vec (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ fa
   have hE' := hE
   simp only [farSet, Set.mem_ofPred_eq] at hE'
   have hb := q2cFG_blkFin_lt hd k
-  have hble := q2cFG_le_n hd hb
+  have hble := q2cFPt_le_last hd hb
   have hbr : q2cFG_r hd k = k.val + 1 + d.getD (q2cFG_blkFin hd k + 1) 0 - n := rfl
   have hwin := (q2cFG_blkFin_window hd k).1
   have hrpos := q2cFG_r_pos hd k
@@ -169,7 +145,7 @@ private theorem q2cFG_E_eq_span (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ far
     rw [show {k : Fin n | k.val < i} = ↑(Finset.univ.filter fun k : Fin n => k.val < i) by
       ext k; simp]
     rw [q2cFG_finrank_span_image _ (q2cFG_linIndep hd hE)]
-    exact q2cFG_card_filter_fin_lt hi
+    exact q2cFM_card_fin_lt hi
   exact (Submodule.eq_of_le_of_finrank_eq hle (by rw [hdim, E.dim i hi])).symm
 
 private noncomputable def q2cFG_x (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n d) :
@@ -201,8 +177,8 @@ private theorem q2cFG_blockU_last (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ f
     {b : ℕ} (hb : b + 1 < d.length) :
     blockU K n d E.E b (blockSize d b) = Vsub n (d.getD (b + 1) 0) := by
   have hmono := q2cFG_hmono hd b hb
-  have hle := q2cFG_le_n hd hb
-  have hleb : d.getD b 0 ≤ n := q2cFG_le_n hd (by omega)
+  have hle := q2cFPt_le_last hd hb
+  have hleb : d.getD b 0 ≤ n := q2cFPt_le_last hd (by omega)
   have hE' := hE
   simp only [farSet, Set.mem_ofPred_eq] at hE'
   have hfinA : finrank K ↥(E.E (n - d.getD b 0) ⊓ Vsub n (d.getD (b + 1) 0)) =
@@ -250,7 +226,7 @@ private theorem q2cFG_x_E (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n 
     {b r : ℕ} (hb : b + 1 < d.length) (hr : r ≤ blockSize d b) :
     (q2cFG_x hd hE).E (d.getD b 0 + r) = blockU K n d E.E b r := by
   have hmono := q2cFG_hmono hd b hb
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   have hr' : r ≤ d.getD (b + 1) 0 - d.getD b 0 := by simpa [blockSize] using hr
   have hdr : d.getD b 0 + r ≤ n := by
     have hbs : d.getD b 0 + blockSize d b = d.getD (b + 1) 0 := by
@@ -263,7 +239,7 @@ private theorem q2cFG_x_E (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n 
     have h := hE' (b + 1) hb (n - d.getD (b + 1) 0 + r) hc
     rw [h]; omega
   have hV : finrank K ↥(Vsub (K := K) n (d.getD b 0)) = d.getD b 0 :=
-    finrank_Vsub (q2cFG_le_n hd (by omega : b < d.length))
+    finrank_Vsub (q2cFPt_le_last hd (by omega : b < d.length))
   have hI : finrank K ↥((E.E (n - d.getD (b + 1) 0 + r) ⊓ Vsub n (d.getD (b + 1) 0)) ⊓
       Vsub n (d.getD b 0)) = 0 := by
     have heq : (E.E (n - d.getD (b + 1) 0 + r) ⊓ Vsub n (d.getD (b + 1) 0)) ⊓
@@ -289,10 +265,10 @@ private theorem q2cFG_x_E (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n 
     have hspec := q2cFG_r_spec hd k
     have hrp := q2cFG_r_pos hd k
     have hb' := q2cFG_blkFin_lt hd k
-    have hle' := q2cFG_le_n hd hb'
+    have hle' := q2cFPt_le_last hd hb'
     rcases lt_trichotomy (q2cFG_blkFin hd k) b with hlt | heq | hgt
     · refine Submodule.mem_sup_right (Vsub_mono (K := K) ?_ (q2cFG_b_mem_V hd hE k))
-      exact q2cFG_mono hd (show q2cFG_blkFin hd k + 1 ≤ b by omega) (by omega)
+      exact CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_getD_le hd (show q2cFG_blkFin hd k + 1 ≤ b by omega) (by omega)
     · refine Submodule.mem_sup_left (Submodule.mem_inf.mpr ⟨?_, ?_⟩)
       · apply E.mono ?_ (q2cFG_b_mem_E_succ hd hE k)
         rw [heq] at htau hspec
@@ -302,7 +278,7 @@ private theorem q2cFG_x_E (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n 
     · exfalso
       have hbs : d.getD b 0 + blockSize d b = d.getD (b + 1) 0 := by
         rw [blockSize]; exact Nat.add_sub_cancel' hmono
-      have hmono' := q2cFG_mono hd (show b + 1 ≤ q2cFG_blkFin hd k by omega) (by omega)
+      have hmono' := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_getD_le hd (show b + 1 ≤ q2cFG_blkFin hd k by omega) (by omega)
       rw [htau] at hk
       omega
   have hdimS : finrank K ↥((q2cFG_x hd hE).E (d.getD b 0 + r)) = d.getD b 0 + r := by
@@ -323,7 +299,7 @@ private theorem q2cFG_x_window (hd : IsCut n d) (k : Fin n) {b : ℕ}
   rw [q2cFG_tau_val hd k, hblk]
   have hspec := q2cFG_r_spec hd k
   rw [hblk] at hspec
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   omega
 
 theorem exists_gateFlag (hd : IsCut n d) {E : FlagK K n} (hE : E ∈ farSet n d) :

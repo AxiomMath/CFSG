@@ -22,6 +22,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneONan
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K3Holds
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
 import CFSG.HardMathSupport.Solomon.Coordinator.C25Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -316,17 +319,17 @@ theorem pcore_centralizer_le_theta_threeCore_of_frame'
       have hconjUG : CFSG.conjugate UG n.1 = UG := by
         dsimp [UG]
         change CFSG.conjugate (U.map H.subtype) (H.subtype n) = U.map H.subtype
-        rw [← CFSG.map_conjugate]
-        rw [CFSG.conjugate_eq_self_of_mem_normalizer hnU]
+        rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
+        rw [Quasithin.SteinbergBS.conjugate_of_mem_normalizer hnU]
       have hmemN : n.1 ∈ Subgroup.normalizer (UG : Set G) := by
         rw [Subgroup.mem_normalizer_iff]
         intro x
         constructor
         · intro hx
           have hxc : x ∈ CFSG.conjugate UG n.1 := by rw [hconjUG]; exact hx
-          exact (CFSG.mem_conjugate_iff UG n.1 x).mp hxc
+          exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' UG n.1 x).mp hxc
         · intro hx
-          have hxc : x ∈ CFSG.conjugate UG n.1 := (CFSG.mem_conjugate_iff UG n.1 x).mpr hx
+          have hxc : x ∈ CFSG.conjugate UG n.1 := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' UG n.1 x).mpr hx
           rwa [hconjUG] at hxc
       exact normalizer_le_M_of_weaklyClosed hWC hNZ hZU
         (hUGleTG.trans inf_le_left) hmemN
@@ -464,41 +467,6 @@ noncomputable abbrev pl7C0_wPL7 {D : Data G} (P : Subgroup G) (c : Ctx82E3 D) :
 noncomputable abbrev pl7T_wPL7 (P : Subgroup G) (e : G) : Subgroup G :=
   P ⊓ Subgroup.centralizer ({e} : Set G)
 
-omit [Finite G] in
-theorem pl7_center_map_eq_wPL7 (Q : Subgroup G) :
-    (Subgroup.center ↥Q).map Q.subtype = Q ⊓ Subgroup.centralizer (Q : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, ?_⟩
-    exact Subgroup.mem_centralizer_iff.mpr (fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩))
-  · rintro ⟨hxQ, hxC⟩
-    refine ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    exact Subgroup.mem_center_iff.mpr (fun y => Subtype.ext
-      ((Subgroup.mem_centralizer_iff.mp hxC) y y.2))
-
-theorem pl7_card_Lbar_wPL7
-    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    Nat.card c.Lbar = 3 * 460815505920 := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center c.Lbar)
-  obtain ⟨e⟩ := hON.2.2
-  have hq : Nat.card (c.Lbar ⧸ Subgroup.center c.Lbar) = 460815505920 := by
-    rw [Nat.card_congr e.toEquiv]
-    change Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920
-    exact CFSG.Sporadic.ON.card_ON_eq
-  rw [h, hq, hON.2.1]
-
-theorem pl7_factorization_card_Lbar_wPL7 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    (Nat.card c.Lbar).factorization 3 = 5 := by
-  rw [pl7_card_Lbar_wPL7 c hON]
-  have h : 3 * 460815505920 = 3 ^ 5 * 5689080320 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  norm_num
-
 theorem pl7_factorization_card_L_wPL7 (c : Ctx82E3 D)
     (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
     (Nat.card ↥c.L).factorization 3 = 5 := by
@@ -509,8 +477,8 @@ theorem pl7_factorization_card_L_wPL7 (c : Ctx82E3 D)
   have hcardL : Nat.card ↥c.L = Nat.card c.Lbar * Nat.card O :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup O
   rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero,
-    pl7_factorization_card_Lbar_wPL7 c hON]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero,
+    factorization_card_Lbar_wPL2 c hON]
 
 theorem pl7_card_Q_wPL7 (c : Ctx82E3 D)
     (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
@@ -529,7 +497,7 @@ theorem pl7_card_center_Q_wPL7
   have hcardmap : Nat.card (Subgroup.center ↥(pl7Q_wPL7 P c)) =
       Nat.card ↥((Subgroup.center ↥(pl7Q_wPL7 P c)).map (pl7Q_wPL7 P c).subtype) :=
     (Subgroup.card_map_of_injective (pl7Q_wPL7 P c).subtype_injective).symm
-  rw [hcardmap, pl7_center_map_eq_wPL7]
+  rw [hcardmap, map_center]
   simpa [zSub, pl7Q_wPL7] using c.card_inf_centralizer_of_onan hON hP
 
 theorem pl7_exp_Q_wPL7
@@ -552,7 +520,7 @@ theorem pl7_commutator_Q_wPL7
   have hQbar3 : IsPGroup 3 (QL.map π) := hQL3.map π
   obtain ⟨S, hSle⟩ := IsPGroup.exists_le_sylow hQbar3
   have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar :=
-    isHatON_lbar_of_onan_wPH2 c hON
+    isHatON_lbar_of_onan c hON
   have hcommS := (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds
     c.Lbar hHat S).2.2.1
   rw [Subgroup.commutator_le]
@@ -585,7 +553,7 @@ theorem pl7_e_not_center_Q_wPL7 (c : Ctx82E3 D)
   intro hcenter
   have hmem : e ∈ (Subgroup.center ↥(pl7Q_wPL7 P c)).map (pl7Q_wPL7 P c).subtype :=
     Subgroup.mem_map.mpr ⟨⟨e, he⟩, hcenter, rfl⟩
-  rw [pl7_center_map_eq_wPL7] at hmem
+  rw [map_center] at hmem
   exact heZ (by simpa [zSub, pl7Q_wPL7] using hmem)
 
 theorem pl7_card_centralizer_of_card_three_pow_five_wPL7 {Q : Type*} [Group Q] [Finite Q]
@@ -637,7 +605,7 @@ theorem pl7_card_centralizer_Q_wPL7
     have hamb : ⁅(a : G), (b : G)⁆ ∈ zSub P c.L :=
       pl7_commutator_Q_wPL7 c hON hP (Subgroup.commutator_mem_commutator a.2 b.2)
     rw [show zSub P c.L = (Subgroup.center ↥Q).map Q.subtype from
-      (pl7_center_map_eq_wPL7 Q).symm] at hamb
+      (map_center Q).symm] at hamb
     obtain ⟨z, hz, hzeq⟩ := Subgroup.mem_map.mp hamb
     have hEq : ⁅a, b⁆ = z := by
       apply Subtype.ext
@@ -812,7 +780,7 @@ theorem pl7_exists_E27_wPL7
     have hamb : ⁅(a : G), (b : G)⁆ ∈ zSub P c.L :=
       pl7_commutator_Q_wPL7 c hON hP (Subgroup.commutator_mem_commutator a.2 b.2)
     rw [show zSub P c.L = (Subgroup.center ↥Q).map Q.subtype from
-      (pl7_center_map_eq_wPL7 Q).symm] at hamb
+      (map_center Q).symm] at hamb
     obtain ⟨z, hz, hzeq⟩ := Subgroup.mem_map.mp hamb
     have hEq : ⁅a, b⁆ = z := by
       apply Subtype.ext
@@ -897,7 +865,7 @@ theorem pl7_mem_center_lbar_iff_wPL7
   · intro haZ
     have hzsub : (⟨a, ha.2⟩ : ↥c.L) ∈ (zSub P c.L).subgroupOf c.L :=
       Subgroup.mem_subgroupOf.mpr haZ
-    simpa [π, O] using map_zSub_le_center_of_onan c hON hP
+    simpa [π, O] using zSub_map_le_center c hON hP
       (Subgroup.mem_map.mpr ⟨⟨a, ha.2⟩, hzsub, rfl⟩)
 
 theorem pl7_P_le_sup_wPL7
@@ -917,7 +885,7 @@ theorem pl7_P_le_sup_wPL7
   have hφP3 : IsPGroup 3 φP := hPsub3.map φ
   have hφQ3 : IsPGroup 3 φQ := hQsub3.map φ
   have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar :=
-    isHatON_lbar_of_onan_wPH2 c hON
+    isHatON_lbar_of_onan c hON
   have hφPcard : Nat.card ↥φP ≤ 3 ^ 4 :=
     CFSG.HardMathSupport.Solomon.Coordinator.inputONAut_holds c.Lbar hHat φP hφP3
   have hQsub_card : Nat.card ↥Qsub = 3 ^ 5 := by
@@ -959,7 +927,7 @@ theorem pl7_P_le_sup_wPL7
       have hxL : (x : G) ∈ c.L := hxQ.2
       have hzsub : (⟨(x : G), hxL⟩ : ↥c.L) ∈ (zSub P c.L).subgroupOf c.L :=
         Subgroup.mem_subgroupOf.mpr hxZ
-      have hπcenter := map_zSub_le_center_of_onan c hON hP
+      have hπcenter := zSub_map_le_center c hON hP
         (Subgroup.mem_map.mpr ⟨⟨(x : G), hxL⟩, hzsub, rfl⟩)
       have hconj : MulAut.conj (QuotientGroup.mk (s := CFSG.Open.pCore 2 ↥c.L)
           ⟨(x : G), hxL⟩) = 1 := by
@@ -1053,7 +1021,7 @@ theorem pl7_zSub_le_C0_wPL7
       Subgroup.center c.Lbar := by
     have hzsub : (⟨z, hzL⟩ : ↥c.L) ∈ (zSub P c.L).subgroupOf c.L :=
       Subgroup.mem_subgroupOf.mpr hz
-    simpa using map_zSub_le_center_of_onan c hON hP
+    simpa using zSub_map_le_center c hON hP
       (Subgroup.mem_map.mpr ⟨⟨z, hzL⟩, hzsub, rfl⟩)
   have hzker : φ ⟨z, hzM⟩ = 1 := by
     rw [CFSG.GroupTheory.conjModPCore_apply_eq_conj_mk 2 c.L D.M

@@ -150,8 +150,8 @@ variable {G G' : Type*} [Group G] [Group G'] [Finite G]
 omit [Finite G] in
 theorem isSubnormal_comap_inf (ψ : G →* G') {A : Subgroup G} {J : Subgroup G'}
     (hJ : IsSubnormal J (A.map ψ)) : IsSubnormal (J.comap ψ ⊓ A) A := by
-  have h1 := isSubnormal_comap' ψ hJ
-  have h2 := isSubnormal_inf h1 A
+  have h1 := IsSubnormal.comap ψ hJ
+  have h2 := IsSubnormal.inf h1 A
   rwa [inf_eq_right.2 (Subgroup.le_comap_map ψ A)] at h2
 
 theorem glaPComponent_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A K : Subgroup G}
@@ -159,7 +159,7 @@ theorem glaPComponent_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A K : Subgr
     GLAPComponent p (A.map ψ) (K.map ψ) := by
   obtain ⟨hKA, hsn, hcomp, hmin⟩ := hK
   have hbar := lcEquiv_barX hp ψ A hker hKA
-  refine ⟨Subgroup.map_mono hKA, isSubnormal_map' ψ hsn, ?_, ?_⟩
+  refine ⟨Subgroup.map_mono hKA, IsSubnormal.map ψ hsn, ?_, ?_⟩
   · have := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (lcEquiv hp ψ A hker)
       (hcomp : IsComponentOf (barX p A K) ⊤)
     have htop : (⊤ : Subgroup (↥A ⧸ GLAPPrimeCore p ↥A)).map (lcMonoidHom hp ψ A hker) = ⊤ :=
@@ -173,9 +173,9 @@ theorem glaPComponent_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A K : Subgr
     have hJ'K : J' ≤ K := inf_le_right
     have hJ'sn : IsSubnormal J' A := by
       have h1 := isSubnormal_comap_inf ψ hJsn
-      have h3 := isSubnormal_inf h1 K
+      have h3 := IsSubnormal.inf h1 K
       rw [inf_assoc, inf_eq_right.2 hKA] at h3
-      exact isSubnormal_trans' h3 hsn
+      exact GLTheoremA.I142N.isSubnormal_trans' h3 hsn
     have hmapJ' : J'.map ψ = J := by
       refine le_antisymm ?_ ?_
       · rintro _ ⟨x, ⟨hxJ, -⟩, rfl⟩
@@ -216,7 +216,7 @@ theorem exists_glaPComponent_map_eq {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A
     (wellFounded_lt (α := Subgroup G)).has_min 𝒮 ⟨_, hS₀⟩
   have hSmap : S.map ψ = K' := by
     by_contra hne
-    exact hmin' (S.map ψ) (lt_of_le_of_ne hSK' hne) (isSubnormal_map' ψ hSsn) hSbar
+    exact hmin' (S.map ψ) (lt_of_le_of_ne hSK' hne) (IsSubnormal.map ψ hSsn) hSbar
   refine ⟨S, ⟨hSA, hSsn, ?_, ?_⟩, hSmap⟩
   · have e := lcEquiv_barX hp ψ A hker hSA
     rw [hSmap] at e
@@ -248,3 +248,128 @@ theorem exists_glaPComponent_map_eq {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A
 end Comp
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1114
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem top_layer_eq_bot {p : ℕ} (hp : p.Prime) (C : Subgroup G)
+    (h : GLAPLayer p C = ⊥) : GLAPLayer p (⊤ : Subgroup C) = ⊥ := by
+  have hle : GLAPLayer p (⊤ : Subgroup C) ≤ (GLAPLayer p C).comap C.subtype := by
+    unfold GLAPLayer
+    refine sSup_le fun J hJ => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup C) ⊓ C.subtype.ker)) := by
+      have : (⊤ : Subgroup C) ⊓ C.subtype.ker = ⊥ := by simp
+      rw [this, Subgroup.card_bot]
+      exact Nat.coprime_one_right p
+    have h1 := glaPComponent_map hp C.subtype hker hJ
+    have htop : (⊤ : Subgroup C).map C.subtype = C :=
+      le_antisymm (by rintro _ ⟨y, -, rfl⟩; exact y.2) fun y hy => ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
+    rw [htop] at h1
+    exact le_sSup h1
+  rw [h, MonoidHom.comap_bot, Subgroup.ker_subtype] at hle
+  exact le_bot_iff.1 hle
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1114
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem glaPComponent_top_subgroupOf {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
+    (hK : GLAPComponent p X K) : GLAPComponent p (⊤ : Subgroup ↥X) (K.subgroupOf X) := by
+  have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup ↥X) ⊓ X.subtype.ker)) := by
+    rw [top_inf_eq, Subgroup.ker_subtype, Subgroup.card_bot]
+    exact Nat.coprime_one_right p
+  have htop : (⊤ : Subgroup ↥X).map X.subtype = X :=
+    le_antisymm (by rintro _ ⟨y, -, rfl⟩; exact y.2) fun y hy => ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
+  have hK' : GLAPComponent p ((⊤ : Subgroup ↥X).map X.subtype) K := by
+    rw [htop]
+    exact hK
+  obtain ⟨K₀, hK₀, hmap⟩ := exists_glaPComponent_map_eq hp X.subtype hker hK'
+  have hK₀eq : K₀ = K.subgroupOf X := by
+    rw [← hmap]
+    exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective K₀).symm
+  rwa [← hK₀eq]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type*} {G' : Type*} [Group G] [Group G'] [Finite G]
+
+public theorem i145s_layer_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A : Subgroup G}
+    (hker : Nat.Coprime p (Nat.card ↥(A ⊓ ψ.ker))) :
+    GLAPLayer p (A.map ψ) = (GLAPLayer p A).map ψ := by
+  refine le_antisymm ?_ ?_
+  · refine sSup_le fun K' hK' => ?_
+    obtain ⟨K, hK, rfl⟩ := exists_glaPComponent_map_eq hp ψ hker hK'
+    exact Subgroup.map_mono (le_sSup hK)
+  · rw [Subgroup.map_le_iff_le_comap]
+    refine sSup_le fun K hK => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    exact le_sSup (glaPComponent_map hp ψ hker hK)
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem primeCoreOf_barX_le {Y U : Subgroup G} (hUY : U ≤ Y) :
+    GLAPPrimeCoreOf 3 (barX 3 Y U) ≤ barX 3 Y (GLAPPrimeCoreOf 3 U) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  set ψ : ↥Y →* ↥Y ⧸ GLAPPrimeCore 3 ↥Y := QuotientGroup.mk' (GLAPPrimeCore 3 ↥Y) with hψ
+  set A : Subgroup ↥Y := U.subgroupOf Y with hA
+  have hker : Nat.Coprime 3 (Nat.card ↥(A ⊓ ψ.ker)) := by
+    rw [hψ, QuotientGroup.ker_mk']
+    exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
+      CFSG.pPrimeCore_coprime_card
+  have hmap := glaPPrimeCore_map_subgroupMap Nat.prime_three ψ A hker
+  have hiso := glaPPrimeCore_map_iso 3 (Subgroup.subgroupOfEquivOfLe hUY)
+  rintro y ⟨x, hx, rfl⟩
+  have hx' : x ∈ (GLAPPrimeCore 3 ↥A).map (ψ.subgroupMap A) := by
+    rw [hmap]
+    exact hx
+  obtain ⟨u, hu, hux⟩ := hx'
+  have hu' : (Subgroup.subgroupOfEquivOfLe hUY) u ∈ GLAPPrimeCore 3 ↥U := by
+    rw [← hiso]
+    exact Subgroup.mem_map_of_mem _ hu
+  refine ⟨(u : ↥Y), ?_, ?_⟩
+  · refine (Subgroup.mem_subgroupOf).2 ?_
+    exact ⟨_, hu', rfl⟩
+  · rw [← hux]
+    rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop126b
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem glaPComponent_subgroupOf {p : ℕ} (hp : p.Prime) {A K Y : Subgroup G}
+    (hAY : A ≤ Y) (hK : GLAPComponent p A K) :
+    GLAPComponent p (A.subgroupOf Y) (K.subgroupOf Y) := by
+  have hker : Nat.Coprime p (Nat.card ↥(A.subgroupOf Y ⊓ Y.subtype.ker)) := by
+    rw [Subgroup.ker_subtype, inf_bot_eq, Subgroup.card_bot]
+    exact Nat.coprime_one_right p
+  have hK' : GLAPComponent p ((A.subgroupOf Y).map Y.subtype) K := by
+    rw [Subgroup.map_subgroupOf_eq_of_le hAY]
+    exact hK
+  obtain ⟨K₀, hK₀, hK₀map⟩ := exists_glaPComponent_map_eq hp Y.subtype hker hK'
+  have hsub : (K₀.map Y.subtype).subgroupOf Y = K₀ :=
+    Subgroup.comap_map_eq_self_of_injective Y.subtype_injective K₀
+  rw [hK₀map] at hsub
+  rw [hsub]
+  exact hK₀
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b

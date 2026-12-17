@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115dC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +33,7 @@ theorem Xi_le_KD [Finite G] (hs : Sec11dSet t z K1 K2 R) (hKi : Ki ≤ K1 ⊔ K2
 theorem Xi_decomp [Finite G] (hs : Sec11dSet t z K1 K2 R) (hKi : Ki ≤ K1 ⊔ K2) {x : G}
     (hx : x ∈ secKiD t z Ki (secD K1 K2 R)) :
     ∃ a ∈ Ki, ∃ n ∈ oddCoreIn (secK0 t z), x = n * a := by
-  obtain ⟨a, ha, n, hn, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨a, ha, n, hn, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun a ha b hb => hs.split.comm' hb (hKi ha)) hx.1
   exact ⟨a, ha, n, hn, hs.split.comm' hn (hKi ha)⟩
 
@@ -51,7 +52,7 @@ theorem Xi_lift [Finite G] (hρ : Sec11dRho t z K1 K2 R ρ) (hKi : Ki ≤ K1 ⊔
     (ha : a ∈ Ki) :
     ∃ x ∈ secKiD t z Ki (secD K1 K2 R), ∃ n ∈ oddCoreIn (secK0 t z), x = n * a := by
   obtain ⟨k, hk, n, hn, hkn⟩ := hρ.lift ⟨a, hKi ha⟩
-  refine ⟨k, ⟨?_, sec11c_oTwoRes_le _ hk⟩, n, hn, hkn⟩
+  refine ⟨k, ⟨?_, PspFrame.oTwoRes_le _ hk⟩, n, hn, hkn⟩
   rw [hkn]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hn) (Subgroup.mem_sup_left ha)
 
@@ -126,13 +127,13 @@ theorem isOuterOn [Finite G] (hρ : Sec11dRho t z K1 K2 R ρ) (hs : Sec11dSet t 
       ∀ y : ↥(K1 ⊔ K2), (y : G) ∈ K1 → ((ρ x1 y : ↥(K1 ⊔ K2)) : G) = k * y * k⁻¹) :
     IsOuterOn (x1 : G) (secKiD t z K1 (secD K1 K2 R)) (oddCoreIn (secKD (secD K1 K2 R))) := by
   refine ⟨?_, ?_⟩
-  · refine sec10A2_mem_normalizer_of_map_le fun x hx => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨a, ha, n, hn, hxe⟩ := hs.Xi_decomp le_sup_left hx
     have hxK : x ∈ secKD (secD K1 K2 R) := hs.Xi_le_KD le_sup_left hx
     obtain ⟨n', hn', hact⟩ := hρ.act x1 x n ⟨a, Subgroup.mem_sup_left ha⟩ hxK hn hxe
     have h1 : (x1 : G) * x * (x1 : G)⁻¹ ∈ secKD (secD K1 K2 R) :=
       (Subgroup.mem_normalizer_iff.mp (hs.RN x1.2) x).mp hxK
-    refine ⟨?_, sec11c_oTwoRes_le _ h1⟩
+    refine ⟨?_, PspFrame.oTwoRes_le _ h1⟩
     rw [hact]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hn')
       (Subgroup.mem_sup_left (hψ1 ⟨a, Subgroup.mem_sup_left ha⟩ ha))

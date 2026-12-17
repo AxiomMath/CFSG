@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.TitsOvergroupSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -127,7 +128,7 @@ theorem pairLetters_inv_rep (hS : Sound D S) (hinvs : invsOK D.n (repT D) (repI 
     ∀ j, TabRep (((pairLetters D (repT D)[i + 1]! (repI D)[i + 1]!).map (invTab D.n)).getD
         j (idTab D.n)) ((pairLetterVals D S ((pairReps D S).getD (i + 1) 1)).getD j 1)⁻¹ := by
   have hAl := pairLetters_rep hS hinvs hi
-  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hInv
+  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hInv
   exact CFSG.AGLEmbedding.MaxD2.inv_rep_of_check hAl hInv.1 hInv.2
 
 theorem pairG_le_pairClosure (hS : Sound D S) (hinvs : invsOK D.n (repT D) (repI D) = true)
@@ -136,11 +137,11 @@ theorem pairG_le_pairClosure (hS : Sound D S) (hinvs : invsOK D.n (repT D) (repI
   have hgen := h
   simp only [checkGen, Bool.and_eq_true, beq_iff_eq] at hgen
   obtain ⟨⟨-, -⟩, hall⟩ := hgen
-  rw [allBelow_eq_true] at hall
+  rw [KS.BfsReplay.allBelow_iff] at hall
   have hk' := hall i hi
   rw [show (D.kind[i]! != 0) = false by simp [hk]] at hk'
   rw [Bool.false_or] at hk'
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hk'
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hk'
   obtain ⟨-, hInvs, hwords⟩ := hk'
   have hAl := pairLetters_rep hS hinvs hi
   have hAli := pairLetters_inv_rep hS hinvs hi hInvs
@@ -179,7 +180,7 @@ theorem pairReps_mem_side (hS : Sound D S) (hSide : checkSide D = true)
     (h : checkSideMem D = true) {i k : ℕ} (hi : i < D.repW.length) (hk : D.kind[i]! = k + 1) :
     (pairReps D S).getD (i + 1) 1 ∈ pairSide D S k := by
   have hmem := h
-  simp only [checkSideMem, allBelow_eq_true] at hmem
+  simp only [checkSideMem, KS.BfsReplay.allBelow_iff] at hmem
   have hk' := hmem i hi
   rw [show (D.kind[i]! == 0) = false by simp [hk]] at hk'
   rw [Bool.false_or] at hk'
@@ -188,7 +189,7 @@ theorem pairReps_mem_side (hS : Sound D S) (hSide : checkSide D = true)
   have hk1 : D.kind[i]! - 1 = k := by omega
   rw [hk1] at hfound hklt
   have hSide' := hSide
-  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hSide'
+  simp only [checkSide, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hSide'
   obtain ⟨-, hSideAll⟩ := hSide'
   obtain ⟨henum, -⟩ := hSideAll k hklt
   have hrepT : TabRep ((repT D)[i + 1]!) ((pairReps D S).getD (i + 1) 1) := by
@@ -208,11 +209,11 @@ theorem pairSide_le_pairClosure (hS : Sound D S) (hinvs : invsOK D.n (repT D) (r
   have hgen := h
   simp only [checkSideGen, Bool.and_eq_true, beq_iff_eq] at hgen
   obtain ⟨-, hall⟩ := hgen
-  rw [allBelow_eq_true] at hall
+  rw [KS.BfsReplay.allBelow_iff] at hall
   have hk' := hall i hi
   rw [show (D.kind[i]! == 0) = false by simp [hk]] at hk'
   rw [Bool.false_or] at hk'
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allBelow_eq_true] at hk'
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hk'
   obtain ⟨⟨hklt, -⟩, hInvs, hwords⟩ := hk'
   have hk1 : D.kind[i]! - 1 = k := by omega
   rw [hk1] at hklt hwords
@@ -260,14 +261,14 @@ theorem pairN_le_normalizer_side (hS : Sound D S) (hSide : checkSide D = true)
     (h : checkSideNorm D = true) {k : ℕ} (hk : k < D.sideW.length) :
     pairN D S ≤ Subgroup.normalizer (pairSide D S k : Set (Equiv.Perm (Fin D.n))) := by
   have hNorm := h
-  simp only [checkSideNorm, allBelow_eq_true] at hNorm
+  simp only [checkSideNorm, KS.BfsReplay.allBelow_iff] at hNorm
   have hnk := hNorm k hk
   unfold pairN
   rw [Subgroup.closure_le]
   intro a ha
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
   have hj' : j < D.nW.length := by simpa using hj
-  refine CFSG.AGLEmbedding.MaxD2.mem_normalizer_of_conj_gens
+  refine mem_normalizer_closure
     (A := {g | g ∈ (D.sideW.getD k []).map (wordVal S)}) ?_
   intro s hs
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs

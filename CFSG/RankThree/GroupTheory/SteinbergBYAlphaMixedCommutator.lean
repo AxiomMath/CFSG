@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,15 +14,6 @@ open CFSG CFSG.RankThree.GroupTheory
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_isMulCommutative {A : Subgroup G} [IsMulCommutative A] {x y : G}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val ((IsMulCommutative.is_comm (M := A)).comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem orderOf_eq_of_isElementaryAbelian {p : ℕ} (hp : p.Prime) {A : Subgroup G}
-    [IsElementaryAbelian p A] {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) : orderOf a = p :=
-  have : Fact p.Prime := ⟨hp⟩
-  orderOf_eq_prime (elemPow_eq_one_of_isElementaryAbelian a ha) ha1
 
 theorem card_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) {A : Subgroup G}
     [IsElementaryAbelian p A] (hAcard : Nat.card A = p ^ 3) {a x : G} (ha : a ∈ A)
@@ -36,7 +30,7 @@ theorem card_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) {A : Subgroup G}
   have hle : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
     refine Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ ?_)
     rw [← centralizer_singleton_eq_centralizer_zpowers, Subgroup.mem_centralizer_singleton_iff]
-    exact mul_comm_of_isMulCommutative hx ha
+    exact suzPlane_mul_comm_of_mem hx ha
   have hcoe := Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle
   have hup : Nat.card S ≤ p ^ 2 := by
     have h := Set.natCard_mul_le (s := (Subgroup.zpowers a : Set G))
@@ -76,7 +70,7 @@ theorem alpha_local_mixed_commutator_bound {p : ℕ} (hp : p.Prime) {A : Subgrou
   set Ca := Subgroup.centralizer ({a} : Set G) with hCa
   set Cb := Subgroup.centralizer ({b} : Set G) with hCb
   have hACb : A ≤ Cb := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isMulCommutative hx hb)
+    Subgroup.mem_centralizer_singleton_iff.mpr (suzPlane_mul_comm_of_mem hx hb)
   have hT : inSubgroup (pCore 2) Ca ⊓ Cb ≤ inSubgroup (pCore 2) (Cb ⊓ Ca) := fun t ht =>
     inf_inSubgroup_pCore_le inf_le_right ⟨⟨ht.2, inSubgroup_pCore_le 2 Ca ht.1⟩, ht.1⟩
   rw [Subgroup.commutator_le]

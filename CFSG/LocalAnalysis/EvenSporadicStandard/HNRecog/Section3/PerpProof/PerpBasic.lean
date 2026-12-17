@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,39 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-theorem perp_orderOf_of_isConj_a {a z : G} (h : IsF5Type a z) {x : G} (hx : IsConj a x) :
-    orderOf x = 2 := by
-  obtain ⟨c, hc⟩ := hx
-  rw [← SemiconjBy.orderOf_eq (c : G) hc, h.orderOf_a]
-
-theorem perp_orderOf_of_isConj_z {a z : G} (h : IsF5Type a z) {x : G} (hx : IsConj z x) :
-    orderOf x = 2 := by
-  obtain ⟨c, hc⟩ := hx
-  rw [← SemiconjBy.orderOf_eq (c : G) hc, h.orderOf_z]
-
-theorem perp_orderOf_eq_four {x : G} (hx : orderOf (x ^ 2) = 2) : orderOf x = 4 := by
-  have h4 : x ^ 4 = 1 := by
-    have h : (x ^ 2) ^ 2 = 1 := by
-      have h' := pow_orderOf_eq_one (x ^ 2)
-      rw [hx] at h'
-      exact h'
-    show x ^ (2 * 2) = 1
-    rw [pow_mul]
-    exact h
-  have hdvd : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one h4
-  have hmem : orderOf x ∈ Nat.divisors 4 := Nat.mem_divisors.mpr ⟨hdvd, by norm_num⟩
-  have hdiv : Nat.divisors 4 = {1, 2, 4} := by decide
-  rw [hdiv] at hmem
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with h1 | h2 | h4'
-  · have hx1 : x = 1 := orderOf_eq_one_iff.mp h1
-    rw [hx1] at hx
-    simp at hx
-  · have hx2 : x ^ 2 = 1 := by rw [← h2]; exact pow_orderOf_eq_one x
-    rw [hx2, orderOf_one] at hx
-    norm_num at hx
-  · exact h4'
 
 theorem perp_orderOf_eq_six {x : G} (hx : orderOf (x ^ 3) = 2) (hne : orderOf x ≠ 2) :
     orderOf x = 6 := by
@@ -101,5 +69,13 @@ theorem perp_orderOf_row_five {a z b c : G} (h : IsF5Type a z) (hb : IsConj a b)
   have hab : a * b = c := by
     rw [hbc, ← mul_assoc, ← pow_two a, ha2, one_mul]
   exact hbase.2.2.2 hab.symm
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+open CFSG.EvenSporadicStandard.HNRecog
+variable {G : Type} [Group G] {a : G} {z : G}
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

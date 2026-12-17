@@ -11,6 +11,7 @@ public import CFSG.LargeExtraspecial.OutSix
 public import CFSG.GF2Type.ModelPSU
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,7 +28,7 @@ theorem center_pQuot_eq_bot_sp6two (hGA : CFSG.Open.GriessAllModelsStatement) {J
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 J)) (h : catalogIs (PSimple 3 J) S9.isSp6two) :
     Subgroup.center (PQuot 3 J) = ⊥ := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isSp6two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -36,7 +37,7 @@ theorem center_pQuot_eq_bot_sp6two (hGA : CFSG.Open.GriessAllModelsStatement) {J
     by_contra hne
     have : Nontrivial (Subgroup.center (PQuot 3 J)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
     exact false_of_pGroup_dvd Nat.prime_three
-      (CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J) hdvd
+      (l227_isPGroup_center_pQuot Nat.prime_three J) hdvd
       (by norm_num)
   · rw [h1, h2] at hm
     exact absurd hm.admissible.2.2.2 (by norm_num)
@@ -45,7 +46,7 @@ theorem center_pQuot_eq_bot_d4two (hGA : CFSG.Open.GriessAllModelsStatement) {J 
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 J)) (h : catalogIs (PSimple 3 J) S9.isD4two) :
     Subgroup.center (PQuot 3 J) = ⊥ := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isD4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm
@@ -54,7 +55,7 @@ theorem center_pQuot_eq_bot_d4two (hGA : CFSG.Open.GriessAllModelsStatement) {J 
   by_contra hne
   have : Nontrivial (Subgroup.center (PQuot 3 J)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
   exact false_of_pGroup_dvd Nat.prime_three
-    (CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J) hdvd
+    (l227_isPGroup_center_pQuot Nat.prime_three J) hdvd
     (by norm_num)
 
 theorem center_pQuot_eq_bot_list94 (hGA : CFSG.Open.GriessAllModelsStatement) {J : Subgroup G}
@@ -75,7 +76,7 @@ section Outer
 theorem not_three_dvd_outer_sp6two {S : Type} [Group S] (h : catalogIs S S9.isSp6two) :
     ¬ 3 ∣ Nat.card (Outer S) := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isSp6two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -90,9 +91,9 @@ theorem nonempty_equiv_timmesfeldPSU {S : Type} [Group S] (r : ℕ) (q : PrimePo
     (hv : (LieTypeIndex.twistedA r q).Valid) (hq2 : q.card = 2)
     (e : S ≃* ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
     Nonempty (S ≃* CFSG.Open.timmesfeldPSU (r + 1)) := by
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' r q hv e
+  have hm := lieModel_twistedA_pp r q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   have : Fintype K := Fintype.ofFinite K

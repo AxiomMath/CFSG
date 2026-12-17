@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.OneOne.FrameLift
 import TauCeti.Algebra.Group.Subgroup.TwoTorsionClosure
 import CFSG.OddTranspositions.PartThree.HalphaCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,18 +17,6 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 namespace ElevenOneHyp
 
 variable {hC : HypothesisC D}
-
-private theorem s11f4a_card_closure_le_comm {X : Type*} [CommGroup X] {ι : Type*}
-    (s : Finset ι) (f : ι → X) (hsq : ∀ i ∈ s, f i ^ 2 = 1) :
-    Nat.card (Subgroup.closure (f '' (↑s : Set ι))) ≤ 2 ^ s.card := by
-  have hset := Finset.closure_image_eq_image_powerset s f hsq
-  have hmain : ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard
-      ≤ 2 ^ s.card := by
-    calc ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard
-        ≤ ((↑s.powerset : Set (Finset ι))).ncard := Set.ncard_image_le s.powerset.finite_toSet
-      _ = 2 ^ s.card := by rw [Set.ncard_coe_finset, Finset.card_powerset]
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset]
-  exact hmain
 
 private theorem s11f4a_injOn_of_card_map_eq {X Y : Type*} [Group X] [Group Y] [Finite X]
     (f : X →* Y) (A : Subgroup X) (hcard : Nat.card (A.map f) = Nat.card A) :
@@ -142,7 +131,7 @@ private theorem s11f4a_frameLift_card {T : Sylow 2 (Halpha D hC.alpha)}
     · rintro ⟨y, ⟨j, hj, rfl⟩, rfl⟩
       exact ⟨j, hj, (hf_coe j hj).symm⟩
   have hupper : Nat.card CH ≤ 8 := by
-    have hle := s11f4a_card_closure_le_comm (Finset.univ.erase i) f hsq
+    have hle := s11y_card_closure_le_comm (Finset.univ.erase i) f hsq
     have hcard : (Finset.univ.erase i).card = 3 := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ i)]
       norm_num

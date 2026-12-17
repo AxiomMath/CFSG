@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherReducedWord
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBruhat
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -116,12 +117,12 @@ theorem exists_adjWord_of_preserves (I : Set ℕ) :
         exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [hx]; omega⟩
       obtain ⟨c, hc, hcx⟩ := Finset.mem_image.mp hxS
       have h1 : (σ⁻¹ x : ℕ) < i₀ := by
-        rw [← hcx, perm_inv_apply]
+        rw [← hcx, bk_inv_apply]
         exact (Finset.mem_filter.mp hc).2
       have h2 : i₀ ≤ (σ⁻¹ y : ℕ) := by
         by_contra hlt
         have := hσ i₀ hI (σ⁻¹ y) (not_le.mp hlt)
-        rw [perm_apply_inv] at this
+        rw [evenb_apply_inv_self] at this
         simp [hy] at this
       have h3 : (σ⁻¹ y : ℕ) < (σ⁻¹ x : ℕ) := hdesc
       omega
@@ -241,3 +242,45 @@ theorem subflag_stabilizer_generation (I : Set ℕ) :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.B414.M
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.Quasithin.H13.KGL34P.mem_stabilizer_flagSpace_one {A : SpecialLinearGroup (Fin 3) F} :
+    A ∈ stabilizer (flagSpace 3 F 1) ↔
+      (A : Matrix (Fin 3) (Fin 3) F) 1 0 = 0 ∧ (A : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 := by
+  constructor
+  · intro hA
+    have he : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 1 := by
+      rw [mem_flagSpace]
+      intro j hj
+      fin_cases j <;> simp_all
+    have h1 : (A : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 ∈ flagSpace 3 F 1 := by
+      rw [← mem_stabilizer.mp hA]
+      exact ⟨_, he, rfl⟩
+    rw [mem_flagSpace] at h1
+    have a1 := h1 1 (by simp)
+    have a2 := h1 2 (by simp)
+    simp only [Matrix.mulVec_single_one] at a1 a2
+    exact ⟨a1, a2⟩
+  · rintro ⟨h10, h20⟩
+    refine mem_stabilizer_of_map_le ?_
+    rintro _ ⟨v, hv, rfl⟩
+    have hv' := (mem_flagSpace).mp hv
+    rw [mem_flagSpace]
+    have hv1 := hv' 1 (by simp)
+    have hv2 := hv' 2 (by simp)
+    intro j hj
+    show ((A : Matrix (Fin 3) (Fin 3) F) *ᵥ v) j = 0
+    fin_cases j
+    · simp at hj
+    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hv1, hv2, h10]
+    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hv1, hv2, h20]
+
+end CFSG.Quasithin.H13.Ch4.B414.M

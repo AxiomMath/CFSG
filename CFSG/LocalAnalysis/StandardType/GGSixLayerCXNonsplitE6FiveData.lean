@@ -18,6 +18,7 @@ public import CFSG.RankThree.PartOne.KE.Basic
 public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public noncomputable section
 
@@ -51,17 +52,6 @@ theorem nonempty_mulEquiv_sl2_conj_range (P : GL (Fin 2) L) :
   exact ⟨(MonoidHom.ofInjective hSLinj).trans (Subgroup.equivMapOfInjective _ _ hPinj)⟩
 
 end SL2
-
-theorem isSolvable_SL_two_of_card_lt_four {E : Type} [Field E] [Finite E]
-    (h : Nat.card E < 4) : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have hcard : Nat.card E = 2 ∨ Nat.card E = 3 := by
-    have h2 : 1 < Nat.card E := Finite.one_lt_card
-    omega
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) E) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable E hcard
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 2) E →* _))
-    Matrix.SpecialLinearGroup.toGL_injective
 
 theorem a1_untwisted_structure
     (τ : Tag) (d : ℕ)
@@ -265,7 +255,7 @@ theorem E6_five_structure
       hnorm hZ hcent hX
     exact ⟨hK4, ⟨e0.trans e1⟩⟩
   · exfalso
-    have hsolSL : Group.IsSolvable SL(2, K) := isSolvable_SL_two_of_card_lt_four (not_le.1 hK4)
+    have hsolSL : Group.IsSolvable SL(2, K) := ClassicalInvolution.Upgrade.isSolvable_sl_two_of_card_lt (not_le.1 hK4)
     have : Group.IsSolvable ↥((SpecialLinearGroup.map (algebraMap K L)).range.map
         (conjSL (1 : GL (Fin 2) L))) :=
       Group.isSolvable_of_isSolvable_injective (f := e0.symm.toMonoidHom) e0.symm.injective

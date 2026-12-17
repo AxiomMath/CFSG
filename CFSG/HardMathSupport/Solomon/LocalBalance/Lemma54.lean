@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma24
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
 public import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -90,17 +91,6 @@ theorem IsThreeType.of_isFieldAutThree {Y : Type*} [Group Y] {α : MulAut Y}
   ∀ (K : Type) [Group K] [Finite K], CFSG.Open.IsQuasisimple K → ∀ α : MulAut K,
     IsFieldAutThree α → IsInnDiagThree α → α = 1
 
-theorem isElemAbelian_of_le' {p : ℕ} {A B : Subgroup G} (hB : IsElemAbelian p B) (h : A ≤ B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB h
-
-theorem exists_card_eq_pow [Finite G] {p : ℕ} (hp : p.Prime) {A : Subgroup G}
-    (hA : IsElemAbelian p A) : ∃ k, Nat.card A = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p A := fun x => ⟨1, by
-    apply Subtype.ext
-    simpa using hA.2 x x.2⟩
-  exact IsPGroup.iff_card.1 hpg
-
 theorem exists_mem_inf_ne_one [Finite G] {A D B : Subgroup G} (hAB : A ≤ B) (hDB : D ≤ B)
     (hcard : Nat.card B < Nat.card A * Nat.card D) : ∃ a ∈ A ⊓ D, a ≠ 1 := by
   by_contra hno
@@ -129,7 +119,7 @@ theorem exists_hyperplane [Finite G] {A N B : Subgroup G} (hBel : IsElemAbelian 
     (hBcard : Nat.card B = 3 ^ 4) (hNB : N ≤ B) (hAN : A ≤ N) {k : ℕ} (hk : Nat.card A = 3 ^ k)
     (hk3 : 3 ≤ k) : ∃ H : Subgroup G, H ≤ A ∧ Nat.card N = 3 * Nat.card H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three (isElemAbelian_of_le' hBel hNB)
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three (RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel hNB)
   have hkj : k ≤ j := by
     have hd : 3 ^ k ∣ 3 ^ j := hk ▸ hj ▸ Subgroup.card_dvd_of_le hAN
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 hd
@@ -202,40 +192,6 @@ theorem not_slob_of_le_lambdaOf [Finite G] {B : Subgroup G} {b : G} {L : Subgrou
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer.2 hbarle] at hperf
   exact barX_ne_bot_of_comp hL hperf.symm
 
-theorem conj_mem_gLAPPrimeCoreOf' {p : ℕ} {J : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G)) {y : G} (hy : y ∈ GLAPPrimeCoreOf p J) :
-    g * y * g⁻¹ ∈ GLAPPrimeCoreOf p J := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  refine ⟨J.normalizerMonoidHom ⟨g, hg⟩ y',
-    map_gLAPPrimeCore_le p (J.normalizerMonoidHom ⟨g, hg⟩) ⟨y', hy', rfl⟩, ?_⟩
-  rfl
-
-theorem mem_centralizerQuot_iff_barAut' (p : ℕ) {J : Subgroup G}
-    (g : ↥(Subgroup.normalizer (J : Set G))) :
-    (g : G) ∈ centralizerQuot J (GLAPPrimeCoreOf p J) ↔ barAut p J g = 1 := by
-  have hs : ∀ y : ↥J, ((J.normalizerMonoidHom g y : ↥J) : G) = g * y * (g : G)⁻¹ := fun _ => rfl
-  constructor
-  · rintro ⟨-, -, hc⟩
-    ext z
-    induction z using QuotientGroup.induction_on with | H y => ?_
-    rw [barAut_mk, MulAut.one_apply, eq_comm, QuotientGroup.eq]
-    have := hc (y : G)⁻¹ (J.inv_mem y.2)
-    refine (Subgroup.mem_map_iff_mem J.subtype_injective).1
-      (?_ : J.subtype _ ∈ GLAPPrimeCoreOf p J)
-    simpa [mul_assoc, hs] using this
-  · intro h
-    refine ⟨g.2, ?_, fun x hx => ?_⟩
-    · rw [Subgroup.mem_normalizer_iff]
-      intro y
-      refine ⟨fun hy => conj_mem_gLAPPrimeCoreOf' g.2 hy, fun hy => ?_⟩
-      have := conj_mem_gLAPPrimeCoreOf' (inv_mem g.2) hy
-      simpa [mul_assoc] using this
-    · have h1 := congrArg (fun φ => φ (QuotientGroup.mk (⟨x, hx⟩⁻¹ : ↥J))) h
-      simp only [barAut_mk, MulAut.one_apply] at h1
-      rw [eq_comm, QuotientGroup.eq] at h1
-      have h2 : J.subtype _ ∈ GLAPPrimeCoreOf p J := Subgroup.mem_map_of_mem J.subtype h1
-      simpa [mul_assoc, hs] using h2
-
 theorem card_map_barAut_of_kerB_eq_bot [Finite G] {p : ℕ} {D L : Subgroup G}
     (hDN : D ≤ Subgroup.normalizer (L : Set G)) (hker : kerB p D L = ⊥) :
     Nat.card ((D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L)) = Nat.card D := by
@@ -245,7 +201,7 @@ theorem card_map_barAut_of_kerB_eq_bot [Finite G] {p : ℕ} {D L : Subgroup G}
     rintro ⟨x, hx⟩ h
     have h1 : barAut p L x = 1 := h
     have hxD : (x : G) ∈ D := Subgroup.mem_subgroupOf.1 hx
-    have hmem : (x : G) ∈ kerB p D L := ⟨hxD, (mem_centralizerQuot_iff_barAut' p x).2 h1⟩
+    have hmem : (x : G) ∈ kerB p D L := ⟨hxD, (mem_centralizerQuot_iff_barAut p x).2 h1⟩
     rw [hker] at hmem
     exact Subtype.ext (Subtype.ext (Subgroup.mem_bot.1 hmem))
   rw [← MonoidHom.domRestrict_range]
@@ -263,7 +219,7 @@ theorem map_barAut_ne_bot {p : ℕ} {L X : Subgroup G} (hXN : X ≤ Subgroup.nor
         (barAut p L) := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hx)
     rw [hbot] at this
     exact Subgroup.mem_bot.1 this
-  have h2 := ((mem_centralizerQuot_iff_barAut' p ⟨x, hXN hx⟩).2 h1).2.2 ℓ hℓ
+  have h2 := ((mem_centralizerQuot_iff_barAut p ⟨x, hXN hx⟩).2 h1).2.2 ℓ hℓ
   rw [commutatorElement_def]
   exact h2
 
@@ -287,22 +243,17 @@ theorem gLADelta_le_centralizer {p : ℕ} {D : Subgroup G} {d : G} (hd : d ∈ D
   · simp only [GLADelta, Subgroup.mem_iInf] at hx
     exact Subgroup.map_subtype_le _ (hx d hd hd1)
 
-theorem isElemAbelian_top_subgroup {p : ℕ} {N : Subgroup G} (hN : IsElemAbelian p N) :
-    IsElemAbelian p (⊤ : Subgroup ↥N) :=
-  ⟨⟨⟨fun u v => Subtype.ext (Subtype.ext (elemAbelian_comm hN u.1.2 v.1.2))⟩⟩,
-    fun x _ => Subtype.ext (hN.2 x.1 x.2)⟩
-
 theorem pRank_top_eq [Finite G] {N : Subgroup G} (hN : IsElemAbelian 3 N) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥N) = CFSG.Open.pRank 3 N := by
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three hN
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hN
   rw [pRank_eq_of_card Nat.prime_three hN hj, pRank_eq_of_card Nat.prime_three
-    (isElemAbelian_top_subgroup hN) (by rw [Subgroup.card_top]; exact hj)]
+    (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN) (by rw [Subgroup.card_top]; exact hj)]
 
 theorem pRank_map_subtype [Finite G] {N : Subgroup G} {E : Subgroup ↥N} (hE : IsElemAbelian 3 E) :
     CFSG.Open.pRank 3 (E.map N.subtype) = CFSG.Open.pRank 3 E := by
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three hE
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hE
   rw [pRank_eq_of_card Nat.prime_three hE hj, pRank_eq_of_card Nat.prime_three
-    (isElemAbelian_map hE N.subtype)
+    (SectionRank.isElemAbelian_map hE N.subtype)
     (by rw [Subgroup.card_map_of_injective N.subtype_injective]; exact hj)]
 
 theorem exists_fixed_rep [Finite G] {L E : Subgroup G} (hE : IsElemAbelian 3 E) (ℓ0 : ↥L)
@@ -372,10 +323,10 @@ theorem gLAPPrimeCoreOf_le_gammaPrimeIn [Finite G] {L N : Subgroup G}
   let φ : ↥N →* MulAut ↥O := O.normalizerMonoidHom.comp (Subgroup.inclusion hNO)
   let _ : MulDistribMulAction ↥N ↥O := MulDistribMulAction.compHom ↥O φ
   have _ : CFSG.IsElementaryAbelian 3 ↥N :=
-    { is_comm := ⟨fun a b => Subtype.ext (elemAbelian_comm hN a.2 b.2)⟩
+    { is_comm := ⟨fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hN a.2 b.2)⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (hN.2 x x.2) }
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three hN
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hN
   have hj1 : 1 ≤ j := by rw [pRank_eq_of_card Nat.prime_three hN hj] at hN1; exact hN1
   have : Nontrivial ↥N := by
     refine Finite.one_lt_card_iff_nontrivial.1 ?_
@@ -399,8 +350,8 @@ theorem gLAPPrimeCoreOf_le_gammaPrimeIn [Finite G] {L N : Subgroup G}
   rintro _ ⟨x, hx, rfl⟩
   have hxL : (x : G) ∈ L := Subgroup.map_subtype_le _ x.2
   have hcard : Nat.card ↥B * 3 = Nat.card ↥N := by rw [← hB]; exact B.card_mul_index
-  have hBel : IsElemAbelian 3 B := isElemAbelian_of_le' (isElemAbelian_top_subgroup hN) le_top
-  obtain ⟨k, hk⟩ := exists_card_eq_pow Nat.prime_three hBel
+  have hBel : IsElemAbelian 3 B := RankThree.PartTwo.Sec5.isElemAbelian_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN) le_top
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hBel
   have hkj : k + 1 = j := by
     have h3 : 3 ^ (k + 1) = 3 ^ j := by rw [pow_succ, ← hk, hcard, hj]
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h3
@@ -435,8 +386,8 @@ theorem le_gammaPrimeIn_of_quotient [Finite G] {L N : Subgroup G}
     intro k hk
     obtain ⟨ℓ0, rfl⟩ := QuotientGroup.mk_surjective k
     have hEel : IsElemAbelian 3 E :=
-      isElemAbelian_of_le' (isElemAbelian_top_subgroup hN) le_top
-    have hE'el : IsElemAbelian 3 (E.map N.subtype) := isElemAbelian_map hEel N.subtype
+      RankThree.PartTwo.Sec5.isElemAbelian_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN) le_top
+    have hE'el : IsElemAbelian 3 (E.map N.subtype) := SectionRank.isElemAbelian_map hEel N.subtype
     have hE'L : E.map N.subtype ≤ Subgroup.normalizer (L : Set G) :=
       (Subgroup.map_subtype_le E).trans hNL
     obtain ⟨ℓ, hℓ, hfixℓ⟩ := exists_fixed_rep hE'el ℓ0 (fun e he hnorm => by
@@ -480,10 +431,10 @@ theorem isInGMinusOne_of_hyperplane (h2316 : Input23_16At3) (h224 : Input22_4)
     (hHfield : ∀ h ∈ H, InducesFieldAut 3 L h) : IsInGMinusOne 3 B L := by
   set N : Subgroup G' := B ⊓ Subgroup.normalizer (L : Set G') with hNdef
   have hNL : N ≤ Subgroup.normalizer (L : Set G') := inf_le_right
-  have hN : IsElemAbelian 3 N := isElemAbelian_of_le' hBel inf_le_left
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three hN
-  have hHel : IsElemAbelian 3 H := isElemAbelian_of_le' hN hH
-  obtain ⟨k, hk⟩ := exists_card_eq_pow Nat.prime_three hHel
+  have hN : IsElemAbelian 3 N := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel inf_le_left
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hN
+  have hHel : IsElemAbelian 3 H := RankThree.PartTwo.Sec5.isElemAbelian_of_le hN hH
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hHel
   have hkj : k + 1 = j := by
     have h3 : 3 ^ (k + 1) = 3 ^ j := by rw [pow_succ, mul_comm, ← hk, ← hHcard, hj]
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h3
@@ -494,7 +445,7 @@ theorem isInGMinusOne_of_hyperplane (h2316 : Input23_16At3) (h224 : Input22_4)
   have hH'card : Nat.card ↥H' = Nat.card ↥H :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv
   have hH'el : IsElemAbelian 3 H' :=
-    isElemAbelian_of_le' (isElemAbelian_top_subgroup hN) le_top
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN) le_top
   have hrkH' : CFSG.Open.pRank 3 (⊤ : Subgroup ↥N) - 1 ≤ CFSG.Open.pRank 3 H' := by
     rw [pRank_top_eq hN, pRank_eq_of_card Nat.prime_three hN hj,
       pRank_eq_of_card Nat.prime_three hH'el (hH'card.trans hk)]
@@ -513,7 +464,7 @@ theorem isInGMinusOne_of_hyperplane (h2316 : Input23_16At3) (h224 : Input22_4)
       have hT : IsThreeType (barOf 3 L) := IsThreeType.of_isFieldAutThree hfa hρ0
       have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hcomp
       exact h2316 (barOf 3 L) hq hT ↥N ρ
-        (isElemAbelian_top_subgroup hN)
+        (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN)
         ⟨H', by rw [hH'card, ← hHcard], fun h hh => by
           obtain ⟨_, hf⟩ := hHfield h.1 (Subgroup.mem_subgroupOf.1 hh)
           exact hf⟩
@@ -538,7 +489,7 @@ theorem false_of_branch_b (h191 : Input19_1_2) (h197 : Input19_7_3d)
   have hbD : b ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact elemAbelian_comm hBel (hDB hd) hb
+    exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
   obtain ⟨hnorm, hmain⟩ :=
     h191 G hS.nonabelian hS.kProper 3 Nat.prime_three D hDel hDne b hbD hb1 (hBel.2 b hb)
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hnorm L hcomp
@@ -555,7 +506,7 @@ theorem false_of_branch_b (h191 : Input19_1_2) (h197 : Input19_7_3d)
     rwa [inf_eq_right.2 hcomp.1] at h3
   obtain ⟨hker, hDN, himg⟩ := hmain L hcomp hnot'
   by_cases h1 : barAut 3 L ⟨a, haN⟩ = 1
-  · have hmem : a ∈ kerB 3 D L := ⟨haD, (mem_centralizerQuot_iff_barAut' 3 ⟨a, haN⟩).2 h1⟩
+  · have hmem : a ∈ kerB 3 D L := ⟨haD, (mem_centralizerQuot_iff_barAut 3 ⟨a, haN⟩).2 h1⟩
     rw [hker] at hmem
     exact ha1 (Subgroup.mem_bot.1 hmem)
   · have hT : IsThreeType (barOf 3 L) := IsThreeType.of_isFieldAutThree hfa h1
@@ -565,7 +516,7 @@ theorem false_of_branch_b (h191 : Input19_1_2) (h197 : Input19_7_3d)
     set Ht : Subgroup (MulAut (barOf 3 L)) :=
       ((X ⊔ L).subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut 3 L) with hHt
     have hDtE : IsEkIn 3 2 ⊤ Dt :=
-      ⟨le_top, isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by
+      ⟨le_top, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by
         rw [hDt, card_map_barAut_of_kerB_eq_bot hDN hker, hDcard]⟩
     have hinn : innerAut (barOf 3 L) ≤ Ht := innerAut_le_map (p := 3) (le_sup_right : L ≤ X ⊔ L)
     have hconjT : ∀ d ∈ D, ∀ t ∈ X ⊔ L, d * t * d⁻¹ ∈ X ⊔ L := by
@@ -616,12 +567,12 @@ theorem lemma54_of_inputs (h2316 : Lemma54Ns.Input23_16At3) (h224 : Lemma54Ns.In
     have := hB.1.2.1
     rwa [hC.2.1] at this
   have hBrank : CFSG.Open.pRank 3 B = 4 := pRank_eq_of_card Nat.prime_three hBel hBcard
-  have hAel : IsElemAbelian 3 A := Lemma54Ns.isElemAbelian_of_le' hBel hAB
-  obtain ⟨k, hk⟩ := Lemma54Ns.exists_card_eq_pow Nat.prime_three hAel
+  have hAel : IsElemAbelian 3 A := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel hAB
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hAel
   have hk3 : 3 ≤ k := (pRank_eq_of_card Nat.prime_three hAel hk) ▸ hrk3
   have hcomp := hL.1
   have hAN : ∀ a ∈ A, a ∈ Subgroup.normalizer (L : Set G) := fun a ha => (hA a ha).1
-  have hbC : B ≤ Subgroup.centralizer ({b} : Set G) := le_centralizer_of_mem hBel hb
+  have hbC : B ≤ Subgroup.centralizer ({b} : Set G) := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
   rcases hL.2 with ⟨hlam, hpsi⟩ | ⟨D, hD, hnot⟩
   ·
     have hnotslob := Lemma54Ns.not_slob_of_le_lambdaOf hcomp hlam

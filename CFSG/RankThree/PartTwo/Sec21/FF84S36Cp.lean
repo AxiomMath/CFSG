@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiT
 public import CFSG.LargeExtraspecial.S9FiveB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,41 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 open CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem S36_split_comm {Q₁ Q₂ : Subgroup G}
-    (hc : ∀ x ∈ Q₁, ∀ y ∈ Q₂, x * y = y * x) {x x' y y' : G} (hx : x ∈ Q₁) (hx' : x' ∈ Q₁)
-    (hy : y ∈ Q₂) (hy' : y' ∈ Q₂) :
-    x * y * (x' * y') * (x * y)⁻¹ * (x' * y')⁻¹ =
-      (x * x' * x⁻¹ * x'⁻¹) * (y * y' * y⁻¹ * y'⁻¹) := by
-  have hcQ : y * y' * y⁻¹ * y'⁻¹ ∈ Q₂ :=
-    Q₂.mul_mem (Q₂.mul_mem (Q₂.mul_mem hy hy') (Q₂.inv_mem hy)) (Q₂.inv_mem hy')
-  have e1 : y * x' = x' * y := (hc x' hx' y hy).symm
-  have e2 : x * y' = y' * x := hc x hx y' hy'
-  have e2' : y' * x⁻¹ = x⁻¹ * y' := by
-    calc y' * x⁻¹ = x⁻¹ * (x * y') * x⁻¹ := by group
-      _ = x⁻¹ * (y' * x) * x⁻¹ := by rw [e2]
-      _ = x⁻¹ * y' := by group
-  have e3 : x * (y * y' * y⁻¹ * y'⁻¹) = (y * y' * y⁻¹ * y'⁻¹) * x := hc x hx _ hcQ
-  have e3' : (y * y' * y⁻¹ * y'⁻¹) * x⁻¹ = x⁻¹ * (y * y' * y⁻¹ * y'⁻¹) := by
-    calc (y * y' * y⁻¹ * y'⁻¹) * x⁻¹ = x⁻¹ * (x * (y * y' * y⁻¹ * y'⁻¹)) * x⁻¹ := by group
-      _ = x⁻¹ * ((y * y' * y⁻¹ * y'⁻¹) * x) * x⁻¹ := by rw [e3]
-      _ = x⁻¹ * (y * y' * y⁻¹ * y'⁻¹) := by group
-  have e4 : x' * (y * y' * y⁻¹ * y'⁻¹) = (y * y' * y⁻¹ * y'⁻¹) * x' := hc x' hx' _ hcQ
-  have e4' : (y * y' * y⁻¹ * y'⁻¹) * x'⁻¹ = x'⁻¹ * (y * y' * y⁻¹ * y'⁻¹) := by
-    calc (y * y' * y⁻¹ * y'⁻¹) * x'⁻¹ = x'⁻¹ * (x' * (y * y' * y⁻¹ * y'⁻¹)) * x'⁻¹ := by group
-      _ = x'⁻¹ * ((y * y' * y⁻¹ * y'⁻¹) * x') * x'⁻¹ := by rw [e4]
-      _ = x'⁻¹ * (y * y' * y⁻¹ * y'⁻¹) := by group
-  calc x * y * (x' * y') * (x * y)⁻¹ * (x' * y')⁻¹
-      = x * (y * x') * y' * (y⁻¹ * x⁻¹) * (y'⁻¹ * x'⁻¹) := by group
-    _ = x * (x' * y) * y' * (y⁻¹ * x⁻¹) * (y'⁻¹ * x'⁻¹) := by rw [e1]
-    _ = x * x' * (y * y' * y⁻¹ * y'⁻¹) * (y' * x⁻¹) * (y'⁻¹ * x'⁻¹) := by group
-    _ = x * x' * (y * y' * y⁻¹ * y'⁻¹) * (x⁻¹ * y') * (y'⁻¹ * x'⁻¹) := by rw [e2']
-    _ = x * x' * ((y * y' * y⁻¹ * y'⁻¹) * x⁻¹) * x'⁻¹ := by group
-    _ = x * x' * (x⁻¹ * (y * y' * y⁻¹ * y'⁻¹)) * x'⁻¹ := by rw [e3']
-    _ = x * x' * x⁻¹ * ((y * y' * y⁻¹ * y'⁻¹) * x'⁻¹) := by group
-    _ = x * x' * x⁻¹ * (x'⁻¹ * (y * y' * y⁻¹ * y'⁻¹)) := by rw [e4']
-    _ = (x * x' * x⁻¹ * x'⁻¹) * (y * y' * y⁻¹ * y'⁻¹) := by group
 
 theorem S36_ext_central_product {t : G} {T Q₁ Q₂ : Subgroup G} (hTp : IsPGroup 2 T)
     (h₁ : ExtraspecialAt Q₁ t) (h₂ : ExtraspecialAt Q₂ t)
@@ -95,7 +62,7 @@ theorem S36_ext_central_product {t : G} {T Q₁ Q₂ : Subgroup G} (hTp : IsPGro
     rw [Nat.card_zpowers]; exact orderOf_eq_prime hτ2' hτ1
   have hmemZ : ∀ v : ↥T, (v : G) ∈ Subgroup.zpowers t → v ∈ Subgroup.zpowers τ := by
     intro v hv
-    rcases (S36_zpowers_two ht2 ht1 hv) with h | h
+    rcases (stepA_mem_zpowers_cases ht2 ht1 hv) with h | h
     · have hv1 : v = 1 := Subtype.ext h
       rw [hv1]; exact Subgroup.one_mem _
     · have hvτ : v = τ := Subtype.ext h
@@ -110,7 +77,7 @@ theorem S36_ext_central_product {t : G} {T Q₁ Q₂ : Subgroup G} (hTp : IsPGro
     intro g hg h hh
     obtain ⟨x, hx, y, hy, rfl⟩ := hT g hg
     obtain ⟨x', hx', y', hy', rfl⟩ := hT h hh
-    rw [S36_split_comm hc hx hx' hy hy']
+    rw [comm_hc hc hx hx' hy hy']
     apply Subgroup.mul_mem
     · rcases h₁.comm_mem x hx x' hx' with h | h
       · rw [h]; exact Subgroup.one_mem _
@@ -183,7 +150,7 @@ theorem S36_ext_central_product {t : G} {T Q₁ Q₂ : Subgroup G} (hTp : IsPGro
     have hle := Subgroup.card_le_of_le hQ1le
     rw [h₁.card_eq, hord] at hle
     norm_num at hle
-  exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hTp hτord hZc hcommT hsq hcent hnab
+  exact RonanF95.isExtraspecial_of_pairing hTp hτord hZc hcommT hsq hcent hnab
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S3
 

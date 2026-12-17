@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -20,14 +23,6 @@ omit [Finite D] in
 theorem le_pPrimeCore_of_normal {p : ℕ} {N : Subgroup D} [hN : N.Normal]
     (hc : Nat.Coprime p (Nat.card N)) : N ≤ CFSG.pPrimeCore p D :=
   le_sSup ⟨hN, hc⟩
-
-theorem pCore_le_pPrimeCore : Open.pCore 2 D ≤ CFSG.pPrimeCore 3 D := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (Open.pCore 2 D).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  refine le_pPrimeCore_of_normal ?_
-  obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup (G := D) 2).exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
 
 theorem inf_pPrimeCore_le_pCoreOf_left (h : IsGoldschmidtTriple G₁ G₂) :
     G₁ ⊓ CFSG.pPrimeCore 3 D ≤ pCoreOf 2 G₁ := by
@@ -54,7 +49,7 @@ theorem inf_pPrimeCore_eq_pCore_left (h : IsGoldschmidtTriple G₁ G₂) :
   have hT := inf_le_pCore_of_normal h h₁ h₂
   obtain ⟨e₁, e₂, -⟩ := ((tfae_inf_le_pCoreOf h hX).out 1 2).mp h₁
   rw [e₁, e₂]
-  exact le_antisymm hT (le_inf h.pCore_le_inf pCore_le_pPrimeCore)
+  exact le_antisymm hT (le_inf h.pCore_le_inf RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
 
 theorem inf_pPrimeCore_eq_pCore_right (h : IsGoldschmidtTriple G₁ G₂) :
     G₂ ⊓ CFSG.pPrimeCore 3 D = Open.pCore 2 D :=
@@ -65,7 +60,7 @@ theorem inf_inf_pPrimeCore_eq_pCore (h : IsGoldschmidtTriple G₁ G₂) :
   apply le_antisymm
   · rw [← inf_pPrimeCore_eq_pCore_left h]
     exact inf_le_inf_right _ inf_le_left
-  · exact le_inf h.pCore_le_inf pCore_le_pPrimeCore
+  · exact le_inf h.pCore_le_inf RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
 
 theorem isSylowTwoOf_pCore_pPrimeCore (h : IsGoldschmidtTriple G₁ G₂) :
     IsSylowTwoOf (Open.pCore 2 D) (CFSG.pPrimeCore 3 D) := by
@@ -78,7 +73,7 @@ theorem isSolvable_pPrimeCore (h : IsGoldschmidtTriple G₁ G₂) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := CFSG.pPrimeCore 3 D
   set Q := Open.pCore 2 D
-  have hQX : Q ≤ X := pCore_le_pPrimeCore
+  have hQX : Q ≤ X := RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hQn : (Q.subgroupOf X).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (le_top.trans
       (Subgroup.normalizer_eq_top_iff.mpr (CFSG.LieType.BorelTits.pCore_normal (G := D) 2)).ge)
@@ -181,12 +176,6 @@ theorem swap_mul_mul_inv_mul_eq_one (σ : Equiv.Perm (Fin 3)) (hσ : σ ^ 3 = 1)
   decide
 
 omit [Finite D] in
-theorem mulAut_comm_of_isCyclic {N : Type*} [Group N] [IsCyclic N] (a b : MulAut N) :
-    a * b = b * a := by
-  apply (IsCyclic.mulAutMulEquiv N).injective
-  rw [map_mul, map_mul, mul_comm]
-
-omit [Finite D] in
 theorem commute_of_isCyclic (h : IsGoldschmidtTriple G₁ G₂) {X : Subgroup D} [X.Normal]
     (hQ₂ : pCoreOf 2 G₂ = Open.pCore 2 D)
     (hcyc : IsCyclic ↥(X.map (QuotientGroup.mk' (Open.pCore 2 D)))) {d : D} (hd : d ∈ G₂)
@@ -278,7 +267,7 @@ theorem not_isCyclic_map_mk (h : IsGoldschmidtTriple G₁ G₂) {X : Subgroup D}
     have hnQ : n ∈ Q := (QuotientGroup.eq_one_iff n).mp (orderOf_eq_one_iff.mp h1)
     exact G₁.mul_mem hg ((h.pCore_le_inf.trans inf_le_left) hnQ)
   have hL : twoResidual G₂ ≤ G₁ := by
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     exact key x hx.1 (orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd h.symm hx.1 hx.2))
   have hG : G₂ ≤ G₁ := by
@@ -308,7 +297,7 @@ theorem goldschmidt_mod_pPrimeCore (h : IsGoldschmidtTriple G₁ G₂) :
   have e₁ := inf_pPrimeCore_eq_pCore_left h
   have e₂ := inf_pPrimeCore_eq_pCore_right h
   have eT := inf_inf_pPrimeCore_eq_pCore h
-  have hQX : Open.pCore 2 D ≤ CFSG.pPrimeCore 3 D := pCore_le_pPrimeCore
+  have hQX : Open.pCore 2 D ≤ CFSG.pPrimeCore 3 D := RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hO := pCore_quotient_pPrimeCore (D := D)
   have hcT : Nat.card ↥((G₁ ⊓ G₂).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 D))) =
       (Open.pCore 2 D).relIndex (G₁ ⊓ G₂) := by

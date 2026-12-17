@@ -47,7 +47,7 @@ theorem restrClosed_of_genMax (hA : GenMax (polB Q) (matrixDerived Q) p A) :
   intro W hWnd hWA c hc
   obtain ⟨c', hc', rfl⟩ := hc
   have hWA' : ∀ a ∈ A, ∀ w ∈ W, glin a w ∈ W := fun a ha w hw => by
-    rw [← matrixLinearIso_apply_eq_glin]
+    rw [← WitOmBlk.matrixLinearIso_apply]
     exact hWA _ ⟨a, ha, rfl⟩ w hw
   have hWnd' : SUTB.NondegOn (polB Q) W := fun m hm h0 => hWnd m hm fun n hn => by
     rw [← polB_apply]
@@ -55,10 +55,10 @@ theorem restrClosed_of_genMax (hA : GenMax (polB Q) (matrixDerived Q) p A) :
   obtain ⟨g, hgA, hgW, hgperp⟩ := hA.exists_mem_restrict hWnd' hWA' hc'
   refine ⟨matrixLinearIso g, ⟨g, hgA, rfl⟩, fun w hw => ?_, fun v hv => ?_⟩
   · change matrixLinearIso g w = matrixLinearIso c' w
-    rw [matrixLinearIso_apply_eq_glin, matrixLinearIso_apply_eq_glin]
+    rw [WitOmBlk.matrixLinearIso_apply, WitOmBlk.matrixLinearIso_apply]
     exact hgW w hw
   · change matrixLinearIso g v = v
-    rw [matrixLinearIso_apply_eq_glin]
+    rw [WitOmBlk.matrixLinearIso_apply]
     exact hgperp v (Submodule.mem_orthogonalBilin.mpr fun n hn => by
       rw [polB_apply]
       exact hv n hn)

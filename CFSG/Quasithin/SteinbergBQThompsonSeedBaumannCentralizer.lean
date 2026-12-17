@@ -17,14 +17,11 @@ theorem exists_elementary_card_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e
   exact ⟨A.map e.toMonoidHom, isElementaryAbelian_map hA _, by
     rw [Subgroup.card_map_of_injective e.injective, hc]⟩
 
-theorem pRank_congr_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :
-    CFSG.pRank p X = CFSG.pRank p Y := CFSG.pRank_congr_of_mulEquiv e p
-
 theorem map_mem_elemThompsonFamily_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     {p : ℕ} {A : Subgroup X} (hA : A ∈ elemThompsonFamily X p) :
     A.map e.toMonoidHom ∈ elemThompsonFamily Y p :=
   ⟨isElementaryAbelian_map hA.1 e.toMonoidHom, by
-    rw [Subgroup.card_map_of_injective e.injective, hA.2, pRank_congr_mulEquiv e p]⟩
+    rw [Subgroup.card_map_of_injective e.injective, hA.2, pRank_congr_of_mulEquiv e p]⟩
 
 theorem map_elemThompson_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :
     (elemThompson X p).map e.toMonoidHom = elemThompson Y p := by
@@ -114,7 +111,7 @@ theorem thompson_centralized_internal_seeds_have_normal_baumann_centralizer {H :
       E = (elemThompsonCenterTorsion C 2).map C.subtype ∧ V ≤ E ∧
       S = Subgroup.centralizer (E : Set H) ∧ S ≤ C ∧ S ≠ ⊥ ∧ S.Normal ∧ IsPGroup 2 S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hVc, hV2⟩ := isElementaryAbelian_iff.1 hV
+  obtain ⟨hVc, hV2⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hV
   have hJC' := hJC
   rw [hJ] at hJC'
   have hJ' : J = (elemThompson C 2).map C.subtype := by

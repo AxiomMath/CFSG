@@ -40,7 +40,7 @@ theorem eq_top_of_maxEleven
   classical
   by_contra hH
   obtain ⟨M, hMcoat, hHM⟩ :=
-    (@IsCoatomic.eq_top_or_exists_le_coatom (Subgroup X) _ _ (Finite.to_isCoatomic)
+    (@IsCoatomic.eq_top_or_exists_le_coatom (Subgroup X) _ _ inferInstance
       H).resolve_left hH
   have hLM : L ≤ M := hLH.trans hHM
   have hKM : K ≤ M := hKH.trans hHM

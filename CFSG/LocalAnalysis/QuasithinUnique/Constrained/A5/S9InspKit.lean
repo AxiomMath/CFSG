@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSwap
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,19 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.GH74.Uniqueness.SU.SU1
 section Index
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_relIndex_le_two [Finite G] {N X : Subgroup G} (hNX : N ≤ X)
-    (h : N.relIndex X ≤ 2) : X ≤ Subgroup.normalizer (N : Set G) := by
-  have hne : N.relIndex X ≠ 0 := by
-    unfold Subgroup.relIndex
-    exact Subgroup.index_ne_zero_of_finite
-  have h1 : N.relIndex X = 1 ∨ N.relIndex X = 2 := by omega
-  rcases h1 with h1 | h2
-  · have hXN : X ≤ N := Subgroup.relIndex_eq_one.mp h1
-    have : N = X := le_antisymm hNX hXN
-    rw [this]
-    exact Subgroup.le_normalizer
-  · exact DoubleA3.k32_le_normalizer_of_index_two hNX h2
 
 theorem sq_mem_of_relIndex_le_two [Finite G] {N X : Subgroup G} (hNX : N ≤ X)
     (h : N.relIndex X ≤ 2) {g : G} (hg : g ∈ X) : g * g ∈ N := by
@@ -113,11 +101,11 @@ theorem adjoin_involution [Finite G] {W : Subgroup G} {g : G} (hW : IsElemAbelia
     IsElemAbelian 2 (W ⊔ Subgroup.zpowers g) ∧
       Nat.card ↥(W ⊔ Subgroup.zpowers g) = 2 * Nat.card ↥W := by
   have hg2 : g ^ 2 = 1 := by rw [pow_two]; exact hg
-  have hz : IsElemAbelian 2 (Subgroup.zpowers g) := CFSG.Open.isElemAbelian_zpowers hg2
+  have hz : IsElemAbelian 2 (Subgroup.zpowers g) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg2
   have hcz : ∀ a ∈ W, ∀ b ∈ Subgroup.zpowers g, a * b = b * a := by
     rintro a ha _ ⟨n, rfl⟩
     exact ((Commute.zpow_right (hcomm a ha) n)).eq
-  refine ⟨IsElemAbelian.sup hW hz hcz, ?_⟩
+  refine ⟨IsElemAbelian.sup_of_commute hW hz hcz, ?_⟩
   have hg1 : g ≠ 1 := fun h => hgW (h ▸ W.one_mem)
   have hinf : W ⊓ Subgroup.zpowers g = ⊥ := by
     rw [eq_bot_iff]

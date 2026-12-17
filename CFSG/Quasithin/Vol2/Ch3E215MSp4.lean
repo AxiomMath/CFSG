@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E215MSp4E
 public import CFSG.Quasithin.Vol2.Ch3E215MDefs
 public import CFSG.Quasithin.Vol2.Ch3E213MP6AC
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem commutator_eq_bot_of_sp4 (h : E2.Pair X T M V g) (hchar : CharTwo X)
     (hJ : IsPGroup 2 ↥(kerIn M X))
     (hb : (V ⊓ B6.conjSub g V).relIndex (kerIn M X ⊓ V) ≤ Nat.card F₀ ^ 2) :
     ⁅kerIn M X ⊓ V, B6.conjSub g (kerIn M X ⊓ V)⁆ = ⊥ := by
-  obtain ⟨e, he, hq⟩ := CFSG.QuasithinUnique.Setup.X7b.exists_card_eq_two_pow (K := F₀)
+  obtain ⟨e, he, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := F₀)
   have hPZ : (V ⊓ B6.conjSub g V).relIndex ((kerIn M X ⊓ V) ⊔ B6.conjSub g (kerIn M X ⊓ V)) ≤
       2 ^ (4 * e) := by
     rw [relIndex_P_eq h]
@@ -93,7 +94,7 @@ theorem e215Concl_of_sp4Member {H : Subgroup G} {F₀ : Type} [Field F₀] [Fini
     [CharP F₀ 2] (hm : Sp4Member H T M V g F₀) : E215Concl H T M V := by
   have hdata := e215DataOf_of_sp4Member hm
   obtain ⟨hg, hpair, hc2, hne, -, ⟨ψ, hψs, hψk⟩, hVB⟩ := hm
-  obtain ⟨e, he1, hq⟩ := CFSG.QuasithinUnique.Setup.X7b.exists_card_eq_two_pow (K := F₀)
+  obtain ⟨e, he1, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := F₀)
   have hcard : (kerIn (M ⊓ Ch3n.pairI V g) (Ch3n.pairI V g)).relIndex (Ch3n.pairI V g) =
       Nat.card (antiSp F₀) := by
     rw [Subgroup.relIndex, Subgroup.index, ← hψk]

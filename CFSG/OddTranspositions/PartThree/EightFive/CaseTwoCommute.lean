@@ -20,7 +20,6 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 import CFSG.GroupTheory.CardSupInf
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.OddTranspositions.CommutatorSize

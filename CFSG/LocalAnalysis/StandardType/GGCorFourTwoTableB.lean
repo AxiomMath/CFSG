@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwo
 public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -127,7 +128,7 @@ theorem ggNoTransvection_of_on {G : Type} [Group G] [Finite G] (hK : GGKantorRed
         _ = x * (g : G) := by rw [h1]
     have hmem : Bs.normalizerMonoidHom g ∈ ggInduced (Subgroup.centralizer ({x} : Set G)) Bs :=
       mem_ggInduced_iff.mpr ⟨g, hgx, rfl⟩
-    exact hb (mem_zpowers_mk_of_coe_mem hxBs
+    exact hb (mem_zpowers_subtype hxBs
       (hcen G p B Bs x L D J ⟨hT, hBs, hstd⟩ hL _ hmem hψtv b))
   · refine hline G p B Bs x L D J ⟨hT, hBs, hstd⟩ hL (E.map Bs.subtype)
       (Subgroup.map_subtype_le E) ⟨⟨x, hxBs⟩, hxE, rfl⟩
@@ -167,5 +168,27 @@ theorem ggNoTransvectionInput_of_on
     (hLID G p B Bs x L D J hC (ggInnerDiagOnLab_of_cover hcov hC.1))
 
 end Consumers
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggMarkingAll_of_labelAll_guard {K : Type*} [Group K] {S : LargeEvenLabel → Prop}
+    {P' : LargeEvenLabel → LargeEvenRawCont}
+    (h : ∀ lab, LargeEvenInLambda2 lab → S lab → LargeEvenLabelAll lab (P' lab)) :
+    GGMarkingAll (K := K) fun lab R _ I F _ => S lab → P' lab R I F := by
+  intro Q hQ
+  obtain ⟨hX, lab, hlab, hraw⟩ := hQ
+  by_cases hs : S lab
+  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (h lab hlab hs _ hraw)⟩
+    rintro R _ I F ⟨⟨hsi, hna, θ, hθ⟩, hc⟩
+    exact ⟨hsi, hna, θ, hθ, fun _ => hc⟩
+  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
+    rintro R _ I F ⟨hsi, hna, θ, hθ⟩
+    exact ⟨hsi, hna, θ, hθ, fun h' => absurd h' hs⟩
 
 end CFSG.StandardType

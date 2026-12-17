@@ -26,8 +26,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.Timmesfeld.ARS.Sec5Ten
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -137,10 +137,6 @@ theorem IsDoubleCover.sq_eq_one
   rw [hπ.card_ker] at h
   exact congrArg Subtype.val h
 
-theorem eq_one_of_pow_two_of_pow_three {G : Type*} [Group G] {z : G} (h2 : z ^ 2 = 1)
-    (h3 : z ^ 3 = 1) : z = 1 := by
-  rw [show z = z ^ 3 * (z ^ 2)⁻¹ by group, h2, h3, inv_one, mul_one]
-
 theorem map_fst_fibre
     : (fibre π).map (MonoidHom.fst _ _) = ⊤ := by
   refine eq_top_iff.2 fun x _ => ?_
@@ -161,14 +157,14 @@ theorem commutator_fibre
     [Group.IsPerfect X] (hπ : IsDoubleCover π) :
     ⁅fibre π, fibre π⁆ = fibre π := by
   have := isPerfect_twistedE6Group
-  refine le_antisymm (commutator_self_le _) fun x hx => ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) fun x hx => ?_
   have hfst : (⁅fibre π, fibre π⁆).map (MonoidHom.fst _ _) = ⊤ := by
     rw [map_commutator, map_fst_fibre, commutator_top_eq_top]
   have hsnd : (⁅fibre π, fibre π⁆).map (MonoidHom.snd _ _) = ⊤ := by
     rw [map_commutator, map_snd_fibre hπ, commutator_top_eq_top]
   obtain ⟨y, hy, hyx⟩ : x.2 ∈ (⁅fibre π, fibre π⁆).map (MonoidHom.snd _ _) := hsnd ▸ mem_top _
   change y.2 = x.2 at hyx
-  have hyP : y ∈ fibre π := commutator_self_le _ hy
+  have hyP : y ∈ fibre π := Subgroup.commutator_le_self _ hy
   set z := x.1 * y.1⁻¹
   have hz : z ∈ π.ker := by
     have h1 : π x.1 = isogenyStd x.2 := hx
@@ -176,7 +172,7 @@ theorem commutator_fibre
     rw [MonoidHom.mem_ker, map_mul, map_inv, h1, h2, hyx, mul_inv_cancel]
   obtain ⟨w, hw, hwz⟩ : z ∈ (⁅fibre π, fibre π⁆).map (MonoidHom.fst _ _) := hfst ▸ mem_top _
   change w.1 = z at hwz
-  have hwP : w ∈ fibre π := commutator_self_le _ hw
+  have hwP : w ∈ fibre π := Subgroup.commutator_le_self _ hw
   have hn : w.2 ∈ isogenyStd.ker := by
     have h : π w.1 = isogenyStd w.2 := hwP
     rw [hwz, show π z = 1 from hz] at h
@@ -268,7 +264,7 @@ theorem fst_eq_one_iff
     have hz : (x : X × twistedE6Group 2 1).1 ∈ π.ker := by
       rw [MonoidHom.mem_ker, h]
       exact h1
-    refine eq_one_of_pow_two_of_pow_three (hπ.sq_eq_one hz) ?_
+    refine eq_one_of_sq_of_cube (hπ.sq_eq_one hz) ?_
     have := congrArg (fun y : fibre π => (y : X × twistedE6Group 2 1).1) h3
     simpa using this
 
@@ -351,7 +347,7 @@ theorem commutator_fibre34
   have hle := ker_le_commutator_comap_levi34 (fibreHom π) (fibreHom_surjective hπ)
     (ker_fibreHom_le_center hπ) (isPGroup_ker_fibreHom hπ)
   have hmap := map_commutator_comap_levi34 (fibreHom π) (fibreHom_surjective hπ)
-  refine le_antisymm (commutator_self_le _) fun y hy => ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) fun y hy => ?_
   obtain ⟨w, hw, hwy⟩ : fibreHom π y ∈ (⁅fibre34 π, fibre34 π⁆).map (fibreHom π) :=
     hmap ▸ hy
   have hk : w⁻¹ * y ∈ (fibreHom π).ker := by

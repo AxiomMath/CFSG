@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.TransportAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquiv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +24,7 @@ theorem HaradaFacts.of_mulEquiv (e : H ≃* K) {E : Subgroup H} {E' : Subgroup K
     { toTwoHSFacts := TwoHSFacts.of_mulEquiv e h.toTwoHSFacts
       harCore := harCoreData_of_mulEquiv e h.harCore
       isPGroup_S := isPGroup_map_mulEquiv e h.isPGroup_S
-      card_S := (card_map_mulEquiv e S).trans h.card_S
+      card_S := (LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e S).trans h.card_S
       injective_ι := e.injective.comp h.injective_ι
       ι_tv := by rw [MonoidHom.comp_apply, h.ι_tv]; rfl
       coords_z := by
@@ -36,7 +38,7 @@ theorem HaradaFacts.of_mulEquiv (e : H ≃* K) {E : Subgroup H} {E' : Subgroup K
         exact ⟨v, by rw [MonoidHom.comp_apply, hv]; rfl, hl, hq⟩
       mem_E_iff := fun v => by
         rw [MonoidHom.comp_apply]
-        exact (mem_map_iff e E _).trans (h.mem_E_iff v)
+        exact (mem_map_equiv_iff e E _).trans (h.mem_E_iff v)
       conj_E64 := by
         rw [range_comp_mulEquiv]
         exact conj_E64_map e h.conj_E64

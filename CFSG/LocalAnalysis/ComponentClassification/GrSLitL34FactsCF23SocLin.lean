@@ -40,12 +40,12 @@ theorem selector (h : Hyp N α J) {n e : ℕ} (hm : Blueprint.LieModel N .PSL n 
       (ρ : G →* MulAut (projectiveSL n K)) (c : GL (Fin n) K) (σ : K ≃+* K),
       Nat.card K = 2 ^ e ∧ Function.Injective ρ ∧ (∀ w : N, ρ w = MulAut.conj (φ w)) ∧
         (∀ t, σ t = t ^ 4) ∧ ρ α = conjAut n K c * fieldAut n K σ * (conjAut n K c)⁻¹ := by
-  obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := RestrictedStd.statedClassicalModel_of_lieModel_PSL hm
+  obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let φ : N ≃* projectiveSL n K := φ₀.trans (SymmetricLocal.statedProjEquivProjectiveSL n K)
   have hsrc : StatedClassicalModel (↥J ⧸ center ↥J) .PSL 2 3 1 ∨
       Nonempty (↥J ⧸ center ↥J ≃* alternatingGroup (Fin 7)) ∨
       StatedClassicalModel (↥J ⧸ center ↥J) .PSL 3 2 2 :=
-    Or.inr (Or.inr (RestrictedStd.statedClassicalModel_of_lieModel_PSL h.lie))
+    Or.inr (Or.inr (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h.lie))
   have hcomp : Assembly.IsComponentOf J (centralizer ({α} : Set G)) :=
     (isComponentOf_iff_isComponent_subgroupOf h.le_C).mpr h.component
   obtain ⟨ρ, hinj, hρW, -, -, -, -, c, hrows⟩ :=
@@ -65,7 +65,7 @@ theorem selector (h : Hyp N α J) {n e : ℕ} (hm : Blueprint.LieModel N .PSL n 
 theorem false_of_psl_five_two (h : Hyp N α J) (hm : Blueprint.LieModel N .PSL 5 2 1) : False := by
   have hcard : Nat.card N = 9999360 := by
     rw [(Timmesfeld.card_statedClassicalModel_two
-      (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm)).1 rfl]
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)).1 rfl]
     decide
   have hWalt := isEmpty_alt_of_card hcard
     (factorial_ne_of_lt (k := 10) (by decide) (by decide))
@@ -79,7 +79,7 @@ theorem field_form (h : Hyp N α J) (hm : Blueprint.LieModel N .PSL 3 2 4) :
         (∀ t, σ t = t ^ 4) ∧ ρ α = conjAut 3 K c * fieldAut 3 K σ * (conjAut 3 K c)⁻¹ := by
   have hcard : Nat.card N = 1425715200 := by
     rw [(Timmesfeld.card_statedClassicalModel_two
-      (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm)).1 rfl]
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)).1 rfl]
     decide
   have hWalt := isEmpty_alt_of_card hcard
     (factorial_ne_of_lt (k := 12) (by decide) (by decide))

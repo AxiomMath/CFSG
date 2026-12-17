@@ -30,7 +30,7 @@ theorem act_ker_le_pCore [Fintype Ω] (C : FamCtx K1 L2 S Zs Ω) (hodd : Odd (Fi
   · have hkmem : QuotientGroup.mk' O k ∈ K0.map (QuotientGroup.mk' O) :=
       Subgroup.mem_map_of_mem _ hk
     rw [hb, Subgroup.mem_bot] at hkmem
-    exact (CFSG.Quasithin.Background.Harris.R1.SplitAux.mem_pCoreOf_iff_mem_pCore k).mpr
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mpr
       ((QuotientGroup.eq_one_iff k).mp hkmem)
   · exfalso
     have hsup : K0 ⊔ O = ⊤ := by

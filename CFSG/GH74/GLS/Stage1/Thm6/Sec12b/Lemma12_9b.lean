@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9a
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,9 +30,9 @@ theorem dihData_of_dih {G : Type*} [Group G] [Finite G] {D T : Subgroup G} (hT :
     have hsub : (D : Set G) ⊆ ((({1, ρ, s, s * ρ} : Finset G)) : Set G) := by
       intro d hd
       obtain ⟨i, rfl | rfl⟩ := hel d hd
-      · rcases zpowers_sq_cases hρ2 (Subgroup.mem_zpowers_iff.2 ⟨i, rfl⟩) with e | e <;>
+      · rcases mem_zpowers_involution hρ2 (Subgroup.mem_zpowers_iff.2 ⟨i, rfl⟩) with e | e <;>
           simp [e]
-      · rcases zpowers_sq_cases hρ2 (Subgroup.mem_zpowers_iff.2 ⟨i, rfl⟩) with e | e <;>
+      · rcases mem_zpowers_involution hρ2 (Subgroup.mem_zpowers_iff.2 ⟨i, rfl⟩) with e | e <;>
           simp [e]
     have h1 := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     rw [Set.ncard_coe_finset] at h1
@@ -137,20 +139,20 @@ theorem exists_ph1 {a : G} (A : Ph0 G x z S T P a) :
         (H.EV_isElemAb2 hVP hV) (Ph0.EW_isElemAb2 H A hVP hV) (H.EV_card hVP hV)
         (Ph0.EW_card H A hVP hV hzV)
       exact Ph0.not_Tconj H A hVP hV (H.base.Rd_le_T hrRd) ((Ph0.EV_conj H A hzV).trans e)
-    obtain ⟨u, huW, huR⟩ := IsConcreteLE.not_le_iff_exists.1 hWnR
+    obtain ⟨u, huW, huR⟩ := not_le_iff_exists_mem_notMem.1 hWnR
     have hu2 : u * u = 1 := ((Ph0.W_isFour hV).1 u huW).1
     have huT : u ∈ T := Ph0.W_le_T H A hVP huW
     have huRd : u ∈ Rd := Ph0.W_le_Rd H A hVP hV huW
     have hmem : ∀ y ∈ P ⊔ Subgroup.zpowers u, y ∈ P ∨ ∃ p ∈ P, y = u * p := by
       intro y hy
       obtain ⟨a', ha', p, hp, rfl⟩ := mem_sup_zpowers_of_normalIn H.base.P_normal huT hy
-      rcases zpowers_sq_cases hu2 ha' with e | e
+      rcases mem_zpowers_involution hu2 ha' with e | e
       · left; rw [e, one_mul]; exact hp
       · right; exact ⟨p, hp, by rw [e]⟩
     have hinf : (P ⊔ Subgroup.zpowers u) ⊓ Subgroup.zpowers x = ⊥ := by
       rw [eq_bot_iff]
       rintro c ⟨hcP1, hcx⟩
-      rcases zpowers_sq_cases H.base.x_sq hcx with h1 | h1
+      rcases mem_zpowers_involution H.base.x_sq hcx with h1 | h1
       · rw [h1]; exact Subgroup.one_mem _
       · exfalso
         rw [h1] at hcP1

@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.YModel.Y432.CheckL
 import CFSG.Certificates.Kernel.YModel.Y432.CheckR
 import CFSG.Certificates.Kernel.YModel.Y432.CheckW
 import CFSG.Certificates.Kernel.YModel.Y432.CheckC
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -18,6 +19,7 @@ open CFSG.YGroups
 
 set_option maxRecDepth 100000
 
+set_option shiftLeft.threshold 1100000 in
 theorem y432_arrays_eq : y432Arrays = linesA (fun _ => 31673) 32 (fun c => signExt 31671 (CFSG.KD.YM432P.F c)) 10 := by
   have h := decBind_perms CFSG.KD.YM432P.ok
   rw [← charsOf_eq, ← CFSG.KD.YM432P.eq] at h
@@ -28,7 +30,7 @@ theorem y432_arrays_eq : y432Arrays = linesA (fun _ => 31673) 32 (fun c => signE
     exacts [Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e0, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e1, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e2, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e3, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e4, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e5, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e6, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e7, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e8, Nat.eq_of_beq_eq_true CFSG.KD.YMY432.e9])]
   refine withSign_linesA (n := 31671) (m := 10) (fun c hc => ?_) (by norm_num)
   interval_cases c
-  exacts [lt_of_blt CFSG.KD.YMY432.h0, lt_of_blt CFSG.KD.YMY432.h1, lt_of_blt CFSG.KD.YMY432.h2, lt_of_blt CFSG.KD.YMY432.h3, lt_of_blt CFSG.KD.YMY432.h4, lt_of_blt CFSG.KD.YMY432.h5, lt_of_blt CFSG.KD.YMY432.h6, lt_of_blt CFSG.KD.YMY432.h7, lt_of_blt CFSG.KD.YMY432.h8, lt_of_blt CFSG.KD.YMY432.h9]
+  exacts [CFSG.lt_of_blt CFSG.KD.YMY432.h0, CFSG.lt_of_blt CFSG.KD.YMY432.h1, CFSG.lt_of_blt CFSG.KD.YMY432.h2, CFSG.lt_of_blt CFSG.KD.YMY432.h3, CFSG.lt_of_blt CFSG.KD.YMY432.h4, CFSG.lt_of_blt CFSG.KD.YMY432.h5, CFSG.lt_of_blt CFSG.KD.YMY432.h6, CFSG.lt_of_blt CFSG.KD.YMY432.h7, CFSG.lt_of_blt CFSG.KD.YMY432.h8, CFSG.lt_of_blt CFSG.KD.YMY432.h9]
 
 theorem y432_let : ∀ c < 10, letOK 15 31673 ((fun c => signExt 31671 (CFSG.KD.YM432P.F c)) c) (CFSG.KD.YMY432.Nf c) = true := by
   intro c hc

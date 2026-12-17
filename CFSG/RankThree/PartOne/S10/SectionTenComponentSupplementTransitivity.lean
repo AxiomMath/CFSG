@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuotientKernelMonotonicity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -22,11 +23,11 @@ theorem section_ten_component_supplement_transitivity_of
   obtain ⟨a, haA, ha1, hJa⟩ := mem_thetaComponentFamily_iff.mp hJ
   obtain ⟨cK, hcKA, hcK1, hKc⟩ := mem_thetaComponentFamily_iff.mp hK
   obtain ⟨cL, hcLA, hcL1, hLc⟩ := mem_thetaComponentFamily_iff.mp hL
-  have hordA : orderOf a = p := EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp haA ha1
+  have hordA : orderOf a = p := SteinbergBY.orderOf_eq_of_isElementaryAbelian hp haA ha1
   have hordK : orderOf cK = p :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcKA hcK1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcKA hcK1
   have hordL : orderOf cL = p :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcLA hcL1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcLA hcL1
   have hacK : cK * a = a * cK := congrArg Subtype.val (hA.is_comm.comm ⟨cK, hcKA⟩ ⟨a, haA⟩)
   have hacL : cL * a = a * cL := congrArg Subtype.val (hA.is_comm.comm ⟨cL, hcLA⟩ ⟨a, haA⟩)
   have hAL : A ≤ Subgroup.normalizer (L : Set G) := hnorm.2 G hE p hp hp3 A hA L hL
@@ -45,7 +46,7 @@ theorem section_ten_component_supplement_transitivity_of
   obtain ⟨hLsup, PL', hPL', hPLeq⟩ := EmbeddingFixedResidual.fixed_residual_ambient hp hacL
     hord hLc (hAL haA) htrL
   have hHK : CFSG.IsKGroup (Subgroup.centralizer ({a} : Set G)) :=
-    hKP _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab ha1)
+    hKP _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab ha1)
   have hHE : evenRank (Subgroup.centralizer ({a} : Set G)) ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans hE
   obtain ⟨XK₀, hXK₀, hPKX⟩ := hemb hS _ hHK hHE p hp hp3 _
@@ -73,14 +74,14 @@ theorem section_ten_component_supplement_transitivity_of
     EmbeddingFixedResidual.eq_of_perfect_le_of_mem_thetaComponentsAt hp hXK hJa
       (EmbeddingFixedResidual.ne_bot_inSubgroup_perfectResidual_of_not_isSolvable hKJnotsol)
       (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
-      ((EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+      ((U4F.le_inSubgroup_perfectResidual_of_perfect
         (hVK.trans (inf_le_inf_left K hJC))
         (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)).trans hPKle)
       (hVK.trans inf_le_right)
   have hPKJ : inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({a} : Set G)) ≤ J :=
     hXKJ ▸ hPKle
   have hCMnotsol := EmbeddingFixedResidual.not_isSolvable_inf_centralizer hp
-    (inf_le_left : L ⊓ K ≤ L) hLK (hAL haA) (mem_normalizer_inf (hAL haA) (hAK haA)) hord hqL
+    (inf_le_left : L ⊓ K ≤ L) hLK (hAL haA) (mem_normalizer_inf_of_mem (hAL haA) (hAK haA)) hord hqL
     htrL
   have hCML : (L ⊓ K) ⊓ Subgroup.centralizer ({a} : Set G) ≤
       L ⊓ Subgroup.centralizer ({a} : Set G) := inf_le_inf_right _ inf_le_left
@@ -90,9 +91,9 @@ theorem section_ten_component_supplement_transitivity_of
     ((L ⊓ K) ⊓ Subgroup.centralizer ({a} : Set G))
   have hVLle : inSubgroup perfectResidual ((L ⊓ K) ⊓ Subgroup.centralizer ({a} : Set G)) ≤
       (L ⊓ K) ⊓ Subgroup.centralizer ({a} : Set G) := Subgroup.map_subtype_le _
-  have hVLPL := EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+  have hVLPL := U4F.le_inSubgroup_perfectResidual_of_perfect
     (hVLle.trans hCML) hVLperf
-  have hVLPK := EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+  have hVLPK := U4F.le_inSubgroup_perfectResidual_of_perfect
     (hVLle.trans hCMK) hVLperf
   have hXLJ : XL₀.map (Subgroup.centralizer ({a} : Set G)).subtype = J :=
     EmbeddingFixedResidual.eq_of_perfect_le_of_mem_thetaComponentsAt hp hXL hJa

@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamD4
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdx
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -129,7 +130,7 @@ theorem idxCoreAt_fieldActor_trialityD4 {q : TauCeti.PrimePower}
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality q.prime_p
       (by have := q.exponent_pos; omega) hK3
   set δc := φ ^ (3 * d) with hδcdef
-  have hδc : ∀ c, δc c = c ^ q.p ^ (3 * d) := fun c => ringAut_pow_apply_of_frobenius hφ _ c
+  have hδc : ∀ c, δc c = c ^ q.p ^ (3 * d) := fun c => pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [hδcdef, orderOf_pow_of_dvd (by have := hd0; omega : 3 * d ≠ 0)
       (by rw [hφord]; exact ⟨p, by rw [← hdp, mul_assoc]⟩), hφord]

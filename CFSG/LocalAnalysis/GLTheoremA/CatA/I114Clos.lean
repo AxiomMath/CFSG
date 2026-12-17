@@ -128,7 +128,7 @@ theorem le_glaPPrimeCoreOf_closureIn {p : ℕ} (hp : p.Prime) {X K B T : Subgrou
     have hn : (⟨t, hTX ht⟩ : ↥X) ∈ GLAPPrimeCore p ↥X := (QuotientGroup.eq_one_iff _).1 hmem
     exact Subgroup.mem_map.2 ⟨⟨t, hTX ht⟩, hn, rfl⟩
   intro t ht
-  exact CFSG.LocalAnalysis.GLTheoremB.inf_glaPPrimeCoreOf_le hp (closureIn_le_of_le hKX hBX)
+  exact HardMathSupport.Solomon.LocalBalance.Lemma55Ns.inf_gLAPPrimeCoreOf_le hp (closureIn_le_of_le hKX hBX)
     ⟨hTcl ht, hO ht⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.I114

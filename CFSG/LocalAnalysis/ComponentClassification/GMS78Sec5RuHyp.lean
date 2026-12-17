@@ -7,7 +7,6 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Perm
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5SzComm
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -32,11 +30,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -54,6 +49,14 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -125,7 +128,7 @@ theorem exists_vLikeHyp
     rintro s - h rfl
     exact h (by rw [show g⁻¹ * 1 * g = 1 by group, hφ1])
   have htwo : ∃ z ∈ E, ∃ z' ∈ E, z ≠ 0 ∧ z' ≠ 0 ∧ z ≠ z' := by
-    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_two_ne_one_of_four_le h4
+    obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := exists_ne_one_ne_of_four_le h4
     refine ⟨_, (hE _).mpr ⟨s₁, hs₁, rfl⟩, _, (hE _).mpr ⟨s₂, hs₂, rfl⟩,
       fun h => h1 (hφs0 _ hs₁ h), fun h => h2 (hφs0 _ hs₂ h), fun h => h12 ?_⟩
     have h3 : φ (g⁻¹ * (s₁ * s₂) * g) = 0 := by
@@ -147,10 +150,10 @@ theorem exists_vLikeHyp
     have hV : g⁻¹ * s * g ∈ gmsV L T := by
       have e : g⁻¹ * s * g = g⁻¹ * s * g * s'⁻¹ * s' := by group
       rw [e]
-      exact mul_mem (mem_sup_left hmem) (mem_sup_right hs')
+      exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hs')
     have hVg : g⁻¹ * s * g ∈ rightConjugate (gmsV L T) g := by
       rw [mem_rightConjugate_iff]
-      simpa [mul_assoc] using (mem_sup_right hs : s ∈ gmsV L T)
+      simpa [mul_assoc] using (Subgroup.mem_sup_right hs : s ∈ gmsV L T)
     have hA : g⁻¹ * s * g ∈ gmsA L T := by rw [← hVgV]; exact mem_inf.mpr ⟨hVg, hV⟩
     exact (hC.ker _ hsR).mpr hA
   have hsq : ∀ z ∈ E, VLike.sqMap a c e z = 0 := by
@@ -195,7 +198,7 @@ theorem exists_vLikeHyp
         _ = s * (g * w * g⁻¹) := by group
     have hT := hS.mem_T_of_commute_T₀ hR₂ hs (hs1 s hs hz0) (hgR' _ hw) hc1
     have hc2 : g * w * g⁻¹ * s' = s' * (g * w * g⁻¹) :=
-      mem_centralizer_iff.mp (hVC (mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
+      mem_centralizer_iff.mp (hVC (Subgroup.mem_sup_right hs')) _ (by rw [hS.eq_gmsW] at hT; exact hT)
     have e1 : g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ = 1 := by
       calc g⁻¹ * s' * g * w * (g⁻¹ * s' * g)⁻¹ * w⁻¹ =
           g⁻¹ * (s' * (g * w * g⁻¹) * s'⁻¹ * (g * w * g⁻¹)⁻¹) * g := by group
@@ -210,10 +213,10 @@ theorem exists_mem_normalizer_ne
     (hS : SzR G L T R a y d) (hNS : ¬ IsSylowOf 2 R (normalizer (R : Set G))) :
     ∃ g ∈ normalizer (R : Set G), rightConjugate (gmsV L T) g ≠ gmsV L T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS', hRS⟩ := AS76b.exists_isSylowOf_le (le_normalizer : R ≤ normalizer (R : Set G))
+  obtain ⟨S, hS', hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_normalizer : R ≤ normalizer (R : Set G))
     hS.isR.isPGroup
   have hne : R ≠ S := fun h => hNS (by subst h; exact hS')
-  obtain ⟨z, hzS, hzR⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hRS hne)
+  obtain ⟨z, hzS, hzR⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hRS hne)
   refine ⟨z, hS'.le hzS, fun hzV => hzR ?_⟩
   have hzN : z ∈ normalizer (gmsV L T : Set G) := (rightConjugate_eq_self_iff _ z).mp hzV
   have hle : R ⊔ zpowers z ≤ S := sup_le hRS (zpowers_le.mpr hzS)
@@ -223,7 +226,7 @@ theorem exists_mem_normalizer_ne
     sup_le hRV (zpowers_le.mpr hzN)
   have heq := hS.isSylowOf_normalizer.eq_of_le le_sup_left hsup hP
   rw [← heq]
-  exact mem_sup_right (mem_zpowers z)
+  exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem exists_special
     (hS : SzR G L T R 1 y d) (h34 : NoStronglyClosedAbelian G)

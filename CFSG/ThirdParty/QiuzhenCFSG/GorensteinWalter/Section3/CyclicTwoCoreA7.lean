@@ -129,7 +129,7 @@ public theorem B_eq_centralizer_U
     BenderGlauberman.S4_instNormalizesS
   apply le_antisymm
   · intro x hx
-    have hxU : x ∈ c.U := BenderGlauberman.mem_U_of_mem_B_s4 c hx
+    have hxU : x ∈ c.U := BenderGlauberman.mem_U_of_mem_B c hx
     have hxC : x ∈ Subgroup.centralizer ((c.S : Subgroup G) : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro s hs

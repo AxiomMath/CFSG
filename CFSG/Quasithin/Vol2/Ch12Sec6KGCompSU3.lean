@@ -118,7 +118,7 @@ theorem exists_su3_inv_of_involution {p : ℕ} {F : Type} [Field F] (hUF : Unita
     have hwZ' := hwZ
     rw [hZ, Subgroup.mem_subgroupOf] at hwZ'
     obtain ⟨u, hu⟩ := hwZ'
-    have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU (ν x * x).2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (ν x * x).2
     rw [← hu, Matrix.GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
       Finset.card_univ, Fintype.card_fin] at hdet
     have hu3 : u ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
@@ -177,7 +177,7 @@ theorem not_isSU3_two_of_isQuasisimple {X : Type} [Group X] (hX : CFSG.IsQuasisi
       (by rw [hF]; norm_num)
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [h216]; norm_num)
   have : Fintype X := Fintype.ofFinite X
-  apply CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hX
+  apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hX
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (p := 2) (q := 3)
     (a := 3) (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
     (by rw [← Nat.card_eq_fintype_card, h216]; norm_num)

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.A15Dihedral
 public import CFSG.Quasithin.Background.E6Nine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopPacket
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -15,29 +18,6 @@ open scoped IsMulCommutative
 namespace S1248
 
 variable {G : Type} [Group G]
-
-theorem sq_mem_of_mem_sup {X A : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
-    (hA2 : ∀ a ∈ A, a ^ 2 = 1) {x : G} (hx : x ∈ X ⊔ A) : x ^ 2 ∈ X := by
-  rw [sup_comm] at hx
-  have hx' : x ∈ ((A ⊔ X : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A X hAX] at hx'
-  obtain ⟨a, ha, y, hy, rfl⟩ := hx'
-  have hay : a * y * a⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.1 (hAX ha) y).1 hy
-  have hainv : a⁻¹ = a := by
-    rw [inv_eq_iff_mul_eq_one, ← sq, hA2 a ha]
-  have e : (a * y) ^ 2 = (a * y * a⁻¹) * y := by
-    rw [sq, hainv]
-    group
-  rw [e]
-  exact X.mul_mem hay hy
-
-theorem mem_zpowers_sq_of_odd {x : G} (hx : Odd (orderOf x)) :
-    x ∈ Subgroup.zpowers (x ^ 2) := by
-  obtain ⟨m, hm⟩ := hx
-  refine ⟨((m + 1 : ℕ) : ℤ), ?_⟩
-  simp only
-  rw [zpow_natCast, ← pow_mul, show 2 * (m + 1) = orderOf x + 1 by omega, pow_succ,
-    pow_orderOf_eq_one, one_mul]
 
 variable [Finite G]
 
@@ -72,7 +52,7 @@ theorem false_of_faithful_dihedral (hev : CFSG.Open.evenRank G ≤ 2) {p : ℕ} 
       rw [hr, Subgroup.orderOf_coe, MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
     have hrX : r ∈ X := by
       have h1 : r ^ 2 ∈ X := sq_mem_of_mem_sup hAX hA2 ((le_iSup Hs i).trans hle hrH)
-      exact (Subgroup.zpowers_le.2 h1) (mem_zpowers_sq_of_odd (hord ▸ hfam.odd i))
+      exact (Subgroup.zpowers_le.2 h1) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd (hord ▸ hfam.odd i))
     refine ⟨r, hrH, ?_⟩
     obtain ⟨k, hk⟩ := hX.exists_card_eq
     have hdvd : pr i ∣ p ^ k := by
@@ -120,7 +100,7 @@ theorem false_of_faithful_dihedral (hev : CFSG.Open.evenRank G ≤ 2) {p : ℕ} 
       CFSG.Open.pRank p (Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G)) :=
     CFSG.QuasithinUnique.Setup.Top.le_pRank_of_independent hp (fun i => Hs i.succ) hKN hcomm
       hind (fun i => hrot i.succ)
-  have h4 := A1b.pRank_le_evenRank hp hp2 hloc
+  have h4 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hloc
   omega
 
 theorem pRank_le_two_of_normalized (hev : CFSG.Open.evenRank G ≤ 2) {p : ℕ} (hp : p.Prime)
@@ -137,7 +117,7 @@ theorem pRank_le_two_of_normalized (hev : CFSG.Open.evenRank G ≤ 2) {p : ℕ} 
     have hXD : X ≤ Subgroup.normalizer (D : Set G) :=
       (Subgroup.le_centralizer_iff.2 inf_le_right).trans (Subgroup.centralizer_le_normalizer _)
     exact (CFSG.SectionRank.pRank_mono hp.one_lt hXD).trans
-      ((A1b.pRank_le_evenRank hp hp2 hloc).trans hev)
+      ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hloc).trans hev)
 
 theorem sixteen_le_card_V
     (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hpre : Pre1242) {T L V : Subgroup G}
@@ -158,8 +138,8 @@ theorem sixteen_le_card_V
       refine ⟨e.isSimpleGroup, ?_⟩
       rw [card_quot_of_sl_three ⟨e⟩]
       norm_num
-    · refine ⟨CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU, ?_⟩
-      rw [card_of_lieModel_psu_three_three hU]
+    · refine ⟨Evidence.isSimpleGroup_of_lieModel hU, ?_⟩
+      rw [LieModel.card_psu_three_three hU]
       norm_num
   have h4 := four_lt_relIndex_of_simple hLV hf.commutator hf.notCent hf.pCore hs h24
   have h1 := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (L : Set G)) V
@@ -204,7 +184,7 @@ theorem oddFinal1248_of
   have hcent := a126_one hLH (C2Nine.opResidual_eq_of_perfect hLp) hVH hVp hf.commutator hrank
     (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hVel)
   have hPO : P ≤ fusionOddCoreOf (Subgroup.normalizer (P : Set G)) :=
-    E6.le_oddCoreIn_of_odd Subgroup.le_normalizer le_rfl hPodd
+    QuasithinUnique.Out21.le_oddCoreIn' Subgroup.le_normalizer le_rfl hPodd
   exact hcent.trans (Subgroup.centralizer_le hPO)
 
 end CFSG.Quasithin.H13

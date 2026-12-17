@@ -45,7 +45,7 @@ private theorem monsterOrder_factorization_seven :
         59 * 71) := by
     unfold CFSG.Open.monsterOrder
     ring
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_seven, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

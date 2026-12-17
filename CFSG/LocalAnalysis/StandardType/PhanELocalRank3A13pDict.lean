@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanELocalClsT
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13pDef
 public import CFSG.LocalAnalysis.StandardType.PhanELocalHerm4
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -71,46 +72,6 @@ private theorem plb_mem_perpB_sup_of {x y u : Fin 4 → K} (hux : hh f x u = 0)
   simp only [hh_add_left, hh_smul_left]
   rw [hux, huy, hh_of_mem_Vsub_left (f := f) hv]
   ring
-
-omit [Finite K] [CharP K 2] in
-private theorem plb_inf_eq_bot_iff {A B : Submodule K (Fin 4 → K)} (hA : finrank K A = 1) :
-    A ⊓ B = ⊥ ↔ ¬ A ≤ B := by
-  constructor
-  · intro h hle
-    have hAle : A ≤ ⊥ := by
-      rw [← h]
-      exact le_inf le_rfl hle
-    have hbot : A = ⊥ := le_bot_iff.mp hAle
-    have hfin : finrank K A = 0 := by rw [hbot, finrank_bot]
-    omega
-  · intro h
-    by_contra hne
-    have hle1 : finrank K ↥(A ⊓ B) ≤ 1 := by
-      rw [← hA]
-      exact Submodule.finrank_mono inf_le_left
-    have hne1 : finrank K ↥(A ⊓ B) ≠ 1 := by
-      intro heq
-      have hAB : A ≤ B := by
-        have he : A ⊓ B = A :=
-          Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [heq, hA])
-        rw [← he]
-        exact inf_le_right
-      exact h hAB
-    have h0 : finrank K ↥(A ⊓ B) = 0 := by omega
-    exact hne (Submodule.finrank_eq_zero.mp h0)
-
-omit [Finite K] [CharP K 2] in
-theorem finrank_sup_sup_eq_three {a b t : Submodule K (Fin 4 → K)} (ha : BPt a) (hb : BPt b)
-    (ht : BPt t) (hab : a ≠ b) (htab : ¬ t ≤ a ⊔ b) :
-    finrank K ↥(a ⊔ b ⊔ t) = 3 := by
-  have ha' : a ≤ Vtail ∧ finrank K a = 1 := ha
-  have hb' : b ≤ Vtail ∧ finrank K b = 1 := hb
-  have ht' : t ≤ Vtail ∧ finrank K t = 1 := ht
-  have hab2 : finrank K ↥(a ⊔ b) = 2 := finrank_sup_of_ne_pts ha'.2 hb'.2 hab
-  have hdisj : Disjoint (a ⊔ b) t := by
-    rw [disjoint_iff, inf_comm]
-    exact (plb_inf_eq_bot_iff ht'.2).mpr htab
-  rw [finrank_sup_of_disjoint hdisj, hab2, ht'.2]
 
 theorem span_ne_of_gram_ne {x y : Fin 4 → K} (hg : gram f x y ≠ 0) :
     Submodule.span K {x} ≠ Submodule.span K {y} := by

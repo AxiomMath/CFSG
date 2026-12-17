@@ -78,3 +78,15 @@ theorem cont2_of_contentL {r : ℕ} {x y : Fin r → ℤ}
 end Lists
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+
+public theorem ofFn_foldr_reflectG_D4 (l : List (Fin 4)) (v : Fin Tag.D4.rank → ℤ) :
+    List.ofFn (l.foldr (reflect .D4) v) = l.foldr (reflectLG .D4) (List.ofFn v) :=
+  ofFn_foldr_reflectG (τ := .D4) l v
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4

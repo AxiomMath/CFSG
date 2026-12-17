@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183TwoShapeCard
 import CFSG.LocalAnalysis.SeitzReduction.CrossChar
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.CatLeaf
   (LieOrderFormulasInput lieOrderNumerator lieOrderDivisor)
 
-private theorem w183b5_mono (s a : ℕ) (h : s ≤ a) :
-    (s + 1) * (s * (s + 2)) ≤ (a + 1) * (a * (a + 2)) :=
-  Nat.mul_le_mul (by omega) (Nat.mul_le_mul h (by omega))
-
 private theorem w183b5_l2_arith {q M : ℕ} (hq : 11 ≤ q)
     (hM : q * ((q - 1) * (q + 1)) = 2 * M) (hc : Tail1812Orders M) : q = 25 := by
   obtain ⟨s, rfl⟩ : ∃ s, q = s + 1 := ⟨q - 1, by omega⟩
@@ -25,58 +22,58 @@ private theorem w183b5_l2_arith {q M : ℕ} (hq : 11 ≤ q)
   simp only [Tail1812Orders] at hc
   rcases hc with hc | hc | hc | hc | hc | hc | hc
   · rw [hc] at h'
-    have := w183b5_mono 10 s hs
+    have := mono_cube 10 s hs
     norm_num at this
     omega
   · rw [hc] at h'
     rcases le_or_gt s 48 with hle | hgt
-    · have := w183b5_mono s 48 hle
+    · have := mono_cube s 48 hle
       norm_num at this
       omega
     · have hge : 49 ≤ s := by omega
-      have := w183b5_mono 49 s hge
+      have := mono_cube 49 s hge
       norm_num at this
       omega
   · rw [hc] at h'
-    have := w183b5_mono 10 s hs
+    have := mono_cube 10 s hs
     norm_num at this
     omega
   · rw [hc] at h'
     rcases le_or_gt s 124 with hle | hgt
-    · have := w183b5_mono s 124 hle
+    · have := mono_cube s 124 hle
       norm_num at this
       omega
     · have hge : 125 ≤ s := by omega
-      have := w183b5_mono 125 s hge
+      have := mono_cube 125 s hge
       norm_num at this
       omega
   · rw [hc] at h'
     rcases le_or_gt s 24 with hle | hgt
     · by_contra hne
       have hs23 : s ≤ 23 := by omega
-      have := w183b5_mono s 23 hs23
+      have := mono_cube s 23 hs23
       norm_num at this
       omega
     · have hge : 25 ≤ s := by omega
-      have := w183b5_mono 25 s hge
+      have := mono_cube 25 s hge
       norm_num at this
       omega
   · rw [hc] at h'
     rcases le_or_gt s 209 with hle | hgt
-    · have := w183b5_mono s 209 hle
+    · have := mono_cube s 209 hle
       norm_num at this
       omega
     · have hge : 210 ≤ s := by omega
-      have := w183b5_mono 210 s hge
+      have := mono_cube 210 s hge
       norm_num at this
       omega
   · rw [hc] at h'
     rcases le_or_gt s 36 with hle | hgt
-    · have := w183b5_mono s 36 hle
+    · have := mono_cube s 36 hle
       norm_num at this
       omega
     · have hge : 37 ≤ s := by omega
-      have := w183b5_mono 37 s hge
+      have := mono_cube 37 s hge
       norm_num at this
       omega
 

@@ -84,7 +84,7 @@ private theorem le_normalizer_sup_sigmaSetCommuting (hS : Sec5Hyp M V) :
   intro m hm
   rw [mem_normalizer_iff_conjSubgroup_eq]
   have hVfix : conjSubgroup m V = V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
   have hWle : conjSubgroup m (⨆ X : sigmaSetCommuting M V, (X : Subgroup G)) ≤
       ⨆ X : sigmaSetCommuting M V, (X : Subgroup G) :=
     conjSubgroup_iSup_sigmaSetCommuting_le hS hm
@@ -98,7 +98,7 @@ private theorem le_normalizer_sup_sigmaSetCommuting (hS : Sec5Hyp M V) :
           conjSubgroup m (conjSubgroup m⁻¹ (⨆ X : sigmaSetCommuting M V, (X : Subgroup G))) := by
             rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
       _ ≤ conjSubgroup m (⨆ X : sigmaSetCommuting M V, (X : Subgroup G)) := conjSubgroup_mono hWle'
-  rw [conjSubgroup_sup, hVfix, hWfix]
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hVfix, hWfix]
 
 private theorem iSup_sigmaSetCommuting_le (hS : Sec5Hyp M V) :
     (⨆ X : sigmaSetCommuting M V, (X : Subgroup G)) ≤ V := by
@@ -130,7 +130,7 @@ theorem Sec5Hyp.exists_not_commute (hS : Sec5Hyp M V) {U : Subgroup G}
     refine le_bot_iff.mp ?_
     rw [← hUinf]
     exact le_inf le_rfl hUle
-  have hcard : Nat.card U = Nat.card V := by rw [hUg, card_conjSubgroup]
+  have hcard : Nat.card U = Nat.card V := by rw [hUg, Stroth80.natCard_conjSubgroup]
   rw [hUbot, Subgroup.card_bot] at hcard
   have h4 := h.four_le_card
   omega
@@ -150,8 +150,8 @@ theorem Sec5Hyp.card_orbit_Pc (hS : Sec5Hyp M V) {U : Subgroup G} (hU : U ∈ si
       (Pc M V ⊓ Subgroup.normalizer (U : Set G)).subgroupOf (Pc M V) := by
     ext p
     rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    exact ⟨fun h => ⟨p.2, conjSubgroup_eq_self_iff.mp h⟩,
-      fun h => conjSubgroup_eq_self_iff.mpr h.2⟩
+    exact ⟨fun h => ⟨p.2, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h⟩,
+      fun h => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h.2⟩
   have hstabcard : Nat.card ↥(MulAction.stabilizer ↥(Pc M V) U) =
       Nat.card ↥(Pc M V ⊓ Subgroup.centralizer (U : Set G)) := by
     rw [hstab_eq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv,

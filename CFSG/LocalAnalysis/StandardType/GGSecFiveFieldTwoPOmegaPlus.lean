@@ -18,6 +18,8 @@ public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.TransvPre
 import all CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEOmegaFourMinusPOmegaPlus
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPOmegaPlus
 import all CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpFPOmegaPlusFE
+import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -160,7 +162,7 @@ theorem false_of_dualPair_model {X : Type} [Group X] {σ : Type} [Fintype σ] [D
       have hsolA : Group.IsSolvable (ggU .PSL (0 + 1) f).K := by
         have : Subsingleton (ggU .PSL (0 + 1) f).K := hsub
         infer_instance
-      have : Group.IsSolvable ι.range := @FieldTwoPSp.isSolvable_range _ _ _ _ ι hsolA
+      have : Group.IsSolvable ι.range := @FeitThompson.isSolvable_range _ _ _ _ ι hsolA
       exact hns (hrange ▸ this)
     · have hadm : StatedLieAdmissible .PSL (r + 1) 2 f :=
         ⟨Nat.prime_two, hf, by omega, fun h => by have := (Prod.mk.inj h).2; omega,
@@ -168,7 +170,7 @@ theorem false_of_dualPair_model {X : Type} [Group X] {σ : Type} [Fintype σ] [D
       have hLM := RCKRP.irg_lieModel_quot (Or.inl rfl) hadm (ψ.comp ι) hrange' hker'
       exact hf1 (fieldTwo_typeDet hl hn1 hne hM (Or.inl rfl) hLM).1
   subst hf1
-  have hG := CFSG.StandardType.TableC.polarGram_isUnit_det _ hnd
+  have hG := polarGram_isUnit_det _ hnd
   obtain ⟨u, rfl⟩ := hsU
   exact hpair (formAdj_eq_self_of_blockDegree_lt_two_gf2 hG
     (CFSG.StandardType.TableC.spinMatrix_isometry _ u) he hdeg)
@@ -290,7 +292,7 @@ theorem siegelBlock_of_selfDual_model {X : Type} [Group X] {σ : Type} [Fintype 
         CFSG.AGLEmbedding.LeviBlock.spFlag_isSolvable_Sp (Or.inr ⟨rfl, hq2⟩)
       have hsolA : Group.IsSolvable (ggU .PSL 2 1).K :=
         Group.isSolvable_of_surjective (f := χ.symm.toMonoidHom) χ.symm.surjective
-      have : Group.IsSolvable ι.range := @FieldTwoPSp.isSolvable_range _ _ _ _ ι hsolA
+      have : Group.IsSolvable ι.range := @FeitThompson.isSolvable_range _ _ _ _ ι hsolA
       exact hns (hrange ▸ this)
     · have hq4 : 4 ≤ 2 ^ f := by
         calc 4 = 2 ^ 2 := by norm_num
@@ -468,7 +470,7 @@ theorem dualPair_one_false {X : Type} [Group X] {k f : ℕ} (hf : 1 ≤ f)
   obtain ⟨r, ι, -, -, -, hcent, hrange, -⟩ :=
     exists_blockModel_dualPair_POmegaPlus_explicit k f hf {s} hSU hS hodd he hpair hdeg hJe
   exact false_of_dualPair_model hf (Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f))
-    ψ hψ hl hn1 hne (FieldTwoPSp.not_isSolvable_of_isComponentOf hJe) hM ι hcent hrange s hsU he
+    ψ hψ hl hn1 hne (ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe) hM ι hcent hrange s hsU he
     hpair hdeg
 theorem selfDual_one {X : Type} [Group X] {k f : ℕ} (hf : 1 ≤ f)
     (ψ : ↥(spinGroup (Spin.quadPlus (k + 3) (GaloisField 2 f))) →* X)
@@ -499,7 +501,7 @@ theorem selfDual_one {X : Type} [Group X] {k f : ℕ} (hf : 1 ≤ f)
   obtain ⟨t', m, ι, β₀, hcase, hlong, hcent, hrange, a₁, a₂, b₁, b₂, hQ, h₁, h₂, h₀, hX, hX'⟩ :=
     exists_blockModel_selfDual_POmegaPlus_explicit k f hf S hSU hS hodd he hadj hdeg hnm hJe
   exact siegelBlock_of_selfDual_model hf ψ hψ hl hn1 hne
-    (FieldTwoPSp.not_isSolvable_of_isComponentOf hJe) hM ι
+    (ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe) hM ι
     (hcase.imp (fun h => ⟨h.1, h.2.1⟩) (fun h => ⟨h.1, h.2.1⟩)) hlong hcent hrange hQ h₁ h₂ h₀ hX hX'
 theorem selfDual_two {X : Type} [Group X] {k f : ℕ} (hf : 1 ≤ f)
     (ψ : ↥(spinGroup (Spin.quadPlus (k + 3) (GaloisField 2 f))) →* X)

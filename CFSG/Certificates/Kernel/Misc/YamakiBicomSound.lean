@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.YamakiBicom
 public import Certificates.Data.YamakiG3
 public import CFSG.Certificates.Kernel.Sp62Pk.Sound
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.KC.YamakiBicom
 open CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.KD.YamakiBicom CFSG.KC.Misc.Spec Matrix
 open CFSG.KD.Sp62 (MULF)
 open CFSG.KC.Sp62 (MULF_lt pkMat_MULF pkMat_inj)
-
-theorem bcPk_xor (a b : ℕ) : pkMat 6 (a ^^^ b) = pkMat 6 a + pkMat 6 b := by
-  ext i j
-  simp only [pkMat, Matrix.of_apply, Matrix.add_apply, Nat.testBit_xor]
-  cases a.testBit (6 * i.val + j.val) <;> cases b.testBit (6 * i.val + j.val) <;> decide
-
-theorem bcPk_zero : pkMat 6 0 = 0 := by
-  ext i j
-  simp [pkMat]
 
 theorem bcComm_iff (X g : ℕ) :
     bcComm X g = true ↔ pkMat 6 X * pkMat 6 g = pkMat 6 g * pkMat 6 X := by
@@ -197,15 +189,6 @@ theorem sum_sel (y : Fin 2 → Fin 3 ⊕ Fin 3 → ZMod 2) :
   | [], _ :: _, h, _ => by simp at h
   | _ :: _, [], h, _ => by simp at h
 
-theorem forall₂_mem {α β : Type} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ b ∈ l₂, ∃ a ∈ l₁, R a b
-  | _, _, .nil, _, hb => absurd hb List.not_mem_nil
-  | _, _, .cons (a := a) h t, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨a, List.mem_cons_self, h⟩
-    · obtain ⟨a', ha', h'⟩ := forall₂_mem t b hb
-      exact ⟨a', List.mem_cons_of_mem _ ha', h'⟩
-
 theorem bicomCommute_of {gs bs : List ℕ} {g8 : ℕ} (hlen : bcIdx.length = bs.length)
     (hB : ∀ q ∈ List.zip bcIdx bs, bicomMat (Pi.single q.1.1 (Pi.single q.1.2 1)) =
       (pkMat 6 q.2).submatrix finSumFinEquiv finSumFinEquiv)
@@ -223,7 +206,7 @@ theorem bicomCommute_of {gs bs : List ℕ} {g8 : ℕ} (hlen : bcIdx.length = bs.
   generalize bcSel (bcIdx.map fun p => decide (y p.1 p.2 = 1)) bs = X at hX hq
   have hall : ∀ g ∈ gs, pkMat 6 X * pkMat 6 g = pkMat 6 g * pkMat 6 X := by
     intro g hg
-    obtain ⟨i, hi, hig⟩ := forall₂_mem hG g hg
+    obtain ⟨i, hi, hig⟩ := fa_right hG g hg
     have h := hcomm i hi
     have hy : yamakiMat i = (pkMat 6 g).submatrix finSumFinEquiv finSumFinEquiv := by
       unfold yamakiMat

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec16.ResGapProofFiveSix
 public import CFSG.RankThree.PartTwo.Sec16.Item16TailEnd
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +35,7 @@ theorem false_of_commutator_action_c
   have hK2 : IsPGroup 2 K := hU2.to_le hKU
   have hCN : ∀ {Y : Subgroup G}, Y ≤ Subgroup.normalizer (U : Set G) →
       Y ≤ Subgroup.normalizer (Q : Set G) → Y ≤ N := fun h1 h2 =>
-    Proof169.le_normalizer_inf h1 (h2.trans (Proof169.normalizer_le_normalizer_centralizer Q))
+    le_normalizer_inf' h1 (h2.trans (normalizer_le_normalizer_CE Q))
   have hUN : U ≤ N := hCN Subgroup.le_normalizer hUQ
   have hXN : X ≤ N := hCN hXU hXQ
   have hQN : Q ≤ N :=
@@ -84,10 +87,10 @@ theorem false_of_commutator_action_c
     have hmem : (⟨u, hUN hu⟩ : ↥N) ∈ K' := hbot (Subgroup.mem_subgroupOf.mpr hu)
     exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hmem)).2
   have hUP' : U' ≤ Subgroup.normalizer (P' : Set _) :=
-    (Subgroup.map_mono (Proof169.subgroupOf_le_normalizer_subgroupOf hUQ)).trans
+    (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf hUQ)).trans
       (Subgroup.le_normalizer_map π)
   have hXP' : X' ≤ Subgroup.normalizer (P' : Set _) :=
-    (Subgroup.map_mono (Proof169.subgroupOf_le_normalizer_subgroupOf hXQ)).trans
+    (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf hXQ)).trans
       (Subgroup.le_normalizer_map π)
   have hQU : Q ⊓ U = ⊥ := (Subgroup.disjoint_of_coprime_natCard (by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
@@ -141,7 +144,7 @@ theorem false_of_commutator_action_c
         (Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K'))) := ⟨_, hT1, hT2, rfl⟩
     have hle : P' ⊓ Subgroup.centralizer ({ū} : Set _) ≤
         Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K')) :=
-      inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers ū)
+      inf_le_right.trans (ggCentralizer_le_normalizer_zpowers ū)
     have h1 := CFSG.RankThreeEvenClassification.Helpers.pRank_mono q hq hle
     have h2 : CFSG.Open.pRank q (Subgroup.normalizer (Subgroup.zpowers ū : Set (↥N ⧸ K'))) ≤
         CFSG.Assembly.RankThreeEven.localRank q (↥N ⧸ K') :=
@@ -165,7 +168,7 @@ theorem false_of_commutator_action_c
     rw [this, map_one]
   have hcU' : c' ∈ Subgroup.normalizer (U' : Set (↥N ⧸ K')) := by
     refine Subgroup.le_normalizer_map π ⟨⟨c, hcN⟩, ?_, rfl⟩
-    exact Proof169.subgroupOf_le_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcU)
+    exact subgroupOf_le_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcU)
       (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers c))
   have hcX' : ∀ y ∈ X', y * c' = c' * y := by
     rintro _ ⟨y, hy, rfl⟩

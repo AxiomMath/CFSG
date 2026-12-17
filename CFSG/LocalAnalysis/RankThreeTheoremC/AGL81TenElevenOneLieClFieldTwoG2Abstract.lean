@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClFieldTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResPairDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,14 +16,6 @@ open CFSG.Open Subgroup
 
 namespace LieClAut
 
-theorem isPGroup_zpowers_of_pow_three {Y : Type*} [Group Y] {x : Y} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
-  refine ⟨1, Subtype.ext ?_⟩
-  change (x ^ m) ^ 3 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem exists_commute_of_indepPair {Y : Type*} [Group Y] [Finite Y] {y₁ y₂ : Y}
     (hc : Commute y₁ y₂) (h1 : y₁ ^ 3 = 1) (h2 : y₂ ^ 3 = 1)
     (hind : ∀ i j : ℤ, y₁ ^ i * y₂ ^ j = 1 → (3 : ℤ) ∣ i ∧ (3 : ℤ) ∣ j)
@@ -27,15 +24,15 @@ theorem exists_commute_of_indepPair {Y : Type*} [Group Y] [Finite Y] {y₁ y₂ 
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hF : IsPGroup 3 ↥(zpowers y₁ ⊔ zpowers y₂ : Subgroup Y) := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three h1)
-      (isPGroup_zpowers_of_pow_three h2) ?_
+    refine IsPGroup.to_sup_of_normal_right' (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h1)
+      (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h2) ?_
     refine (zpowers_le).2 ((centralizer_le_normalizer _) ?_)
     rw [mem_centralizer_iff]
     intro w hw
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hw
     exact ((hc.zpow_right m).eq).symm
   obtain ⟨S, hS⟩ := hF.exists_le_sylow
-  obtain ⟨S', hS'⟩ := (isPGroup_zpowers_of_pow_three hz3).exists_le_sylow
+  obtain ⟨S', hS'⟩ := (GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hz3).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S S'
   have hconjS : ∀ x ∈ zpowers y₁ ⊔ zpowers y₂, g * x * g⁻¹ ∈ (S' : Subgroup Y) := by
     intro x hx
@@ -45,8 +42,8 @@ theorem exists_commute_of_indepPair {Y : Type*} [Group Y] [Finite Y] {y₁ y₂ 
     simpa using hmem
   set w₁ := g * y₁ * g⁻¹ with hw₁
   set w₂ := g * y₂ * g⁻¹ with hw₂
-  have hw₁S : w₁ ∈ (S' : Subgroup Y) := hconjS _ (mem_sup_left (mem_zpowers y₁))
-  have hw₂S : w₂ ∈ (S' : Subgroup Y) := hconjS _ (mem_sup_right (mem_zpowers y₂))
+  have hw₁S : w₁ ∈ (S' : Subgroup Y) := hconjS _ (Subgroup.mem_sup_left (mem_zpowers y₁))
+  have hw₂S : w₂ ∈ (S' : Subgroup Y) := hconjS _ (Subgroup.mem_sup_right (mem_zpowers y₂))
   have hzS : z ∈ (S' : Subgroup Y) := hS' (mem_zpowers z)
   have hpow : ∀ (y : Y) (i : ℤ), (g * y * g⁻¹) ^ i = g * y ^ i * g⁻¹ := fun y i => by
     rw [← MulAut.conj_apply, ← map_zpow, MulAut.conj_apply]
@@ -122,21 +119,6 @@ theorem three_le_pRank_of_commute {G : Type} [Group G] [Finite G] {H E : Subgrou
   intro a ha
   exact congrArg Subtype.val (hQab.1.is_comm.comm ⟨a, le_sup_left (a := E) ha⟩ ⟨q, hq⟩)
 
-theorem conj_apply_mul {X : Type*} [Group X] (β : MulAut X) (x : X) :
-    MulAut.conj (β x) * β = β * MulAut.conj x := by
-  ext y
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
-theorem isElemAbelian_zpowers {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    IsElemAbelian 3 (zpowers x) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨m, hm⟩ := mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := mem_zpowers_iff.1 b.2
-    change (a : G) * b = b * a
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isElemAbelian_card_of_pair {G : Type} [Group G] [Finite G] {y₁ y₂ : G}
     (hc : Commute y₁ y₂) (h1 : y₁ ^ 3 = 1) (h2 : y₂ ^ 3 = 1)
     (hind : ∀ i j : ℤ, y₁ ^ i * y₂ ^ j = 1 → (3 : ℤ) ∣ i ∧ (3 : ℤ) ∣ j) :
@@ -152,7 +134,7 @@ theorem isElemAbelian_card_of_pair {G : Type} [Group G] [Finite G] {y₁ y₂ : 
     obtain ⟨m, hm⟩ := mem_zpowers_iff.1 h
     have := (hind (-m) 1 (by rw [zpow_one, ← hm, ← zpow_add, neg_add_cancel, zpow_zero])).2
     omega
-  refine ⟨CFSG.RankThree.PartTwo.Sec4.isElemAbelian_sup_zpowers (isElemAbelian_zpowers h1) h2
+  refine ⟨CFSG.RankThree.PartTwo.Sec4.isElemAbelian_sup_zpowers (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube h1) h2
     hcomm, ?_⟩
   rw [CFSG.RankThree.PartTwo.Sec4.card_sup_zpowers_of_not_mem h2 hcomm hy₂, Nat.card_zpowers,
     orderOf_eq_prime h1 hy₁]
@@ -174,7 +156,7 @@ theorem three_le_pRank_of_fixesPair {X C : Type} [Group X] [Finite X] [Group C] 
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set I := (MulAut.conj : X →* MulAut X).range with hI
-  have hconj := conj_injective_of_center hc
+  have hconj := conj_injective_of_center_bot hc
   have hΦI : ∀ δ ∈ I, Φ δ = 1 := by
     rintro _ ⟨x, rfl⟩
     exact hΦ x

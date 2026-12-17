@@ -171,7 +171,7 @@ theorem exists_natural_Uloc (h : PUHyp M T L) (hφ : IsSL3FullVia M T L φ)
   have h1 := isSumOfNaturalModulesVia_map
     (isSumOfNaturalModulesVia_subgroupOf hnat le_rfl hUM) e hei
   have hstab : stab (puAmalgam h.le) (g • baseA _) = (M.subgroupOf M).map e := by
-    rw [stab_smul, puAmalgam.stab_baseA, imM, Subgroup.map_map]
+    rw [PU.stab_smul, puAmalgam.stab_baseA, imM, Subgroup.map_map]
   have hU : Uloc h.le L (g • baseA _) = ((Uq M T L).subgroupOf M).map e := by
     rw [Uloc, puTrans_smul_baseA hn, imM, Subgroup.map_map]
   have hbot : ((⊥ : Subgroup G).subgroupOf M).map e = ⊥ := by

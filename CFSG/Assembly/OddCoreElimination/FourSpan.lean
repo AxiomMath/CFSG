@@ -9,13 +9,6 @@ namespace CFSG.Assembly.Dichotomy
 
 variable {G : Type} [Group G]
 
-private theorem le_centralizer_of_isElemAbelian {p : ℕ} {V : Subgroup G}
-    (hV : IsElemAbelian p V) : V ≤ Subgroup.centralizer (V : Set G) := by
-  intro v hv
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  exact congrArg Subtype.val (hV.1.is_comm.comm (⟨w, hw⟩ : V) ⟨v, hv⟩)
-
 private theorem map_conj_eq_of_forall {V : Subgroup G} {g m : G}
     (hm : ∀ x ∈ V, g⁻¹ * x * g = m⁻¹ * x * m) :
     V.map (MulAut.conj m⁻¹).toMonoidHom = V.map (MulAut.conj g⁻¹).toMonoidHom := by
@@ -34,7 +27,7 @@ theorem fourSpanEqualization_of_nonisolated (hnon : NonisolatedConjugateStatemen
   · exact hV V hVS hVe hV4 h3
   have h2 : 2 ≤ pRank 2 ((S : Subgroup G) ⊓ Subgroup.centralizer (V : Set G)) :=
     CFSG.SectionRank.le_pRank (p := 2) one_lt_two
-      (le_inf hVS (le_centralizer_of_isElemAbelian hVe)) hVe (by rw [hV4]; norm_num)
+      (le_inf hVS (ComponentClassification.AS76b.le_centralizer_self_of_isElemAbelian hVe)) hVe (by rw [hV4]; norm_num)
   obtain ⟨g, hgS, hg3⟩ := hnon G hperf hrank S V hVS hVe hV4 (by omega)
   have hVge : IsElemAbelian 2 (V.map (MulAut.conj g⁻¹).toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hVe _

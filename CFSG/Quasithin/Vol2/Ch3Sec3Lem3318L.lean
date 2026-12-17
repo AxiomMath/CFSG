@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318K
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318G
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318J
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -103,7 +107,7 @@ theorem false_of_case2
   have hVT : vPlus L T ≤ T := (hred.1.trans inf_le_left).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hD.hyp.toSetup331.isSylowTwoOf)
   have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) := le_sup_left.trans hred.2.2.2.1
-  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := Ch3Sec3.commutator_le_left_of_le_normalizer hLV
+  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := commutator_le_left_of_le_normalizer hLV
   have hcommV : ∀ a ∈ vPlus L T, ∀ b ∈ vPlus L T, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hred.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hLnorm : (L.subgroupOf (L ⊔ T)).Normal :=
@@ -118,7 +122,7 @@ theorem false_of_case2
           (liftCore α (flagStabilizer 4 (ZMod 2) {3})) :=
       Subgroup.commutator_mono hOY₂ le_rfl
     have h2 : ⁅pCoreOf 2 L, liftCore α (flagStabilizer 4 (ZMod 2) {3})⁆ ≤ pCoreOf 2 L :=
-      Ch3Sec3.commutator_le_left_of_le_normalizer
+      commutator_le_left_of_le_normalizer
         ((liftCore_le α _).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L))
     exact (le_inf h1 h2).trans (hQW.le.trans hD.W₃_le_commV)
   have hY₁W := hD.le_C hY₂W
@@ -135,7 +139,7 @@ theorem false_of_case2
     (Subgroup.mem_normalizer_iff.mp (hDY hd) y).mp hy
   have hS₀ : IsSylowTwoOf (T ⊓ liftCore α (flagStabilizer 4 (ZMod 2) {1}))
       (liftCore α (flagStabilizer 4 (ZMod 2) {1})) :=
-    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo hD.hyp.sylow le_sup_right)
+    A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo hD.hyp.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer (hD.le_normalizer_Y {1}))
   have hU : ((T ⊓ liftCore α (flagStabilizer 4 (ZMod 2) {1})).subgroupOf
       (liftCore α (flagStabilizer 4 (ZMod 2) {1}))).map ψ = unitriangular 3 (ZMod 2) := by
@@ -197,7 +201,7 @@ theorem false_of_case2
     rw [← hθ, h1, MulAut.one_apply]
   have hWT : ⁅vPlus L T, L⁆ ≤ T := hWV.trans hVT
   have hWY : ⁅vPlus L T, L⁆ ≤ liftCore α (flagStabilizer 4 (ZMod 2) {1}) :=
-    hD.commV_le_commutator.trans (Ch3Sec3.commutator_le_right_of_le_normalizer
+    hD.commV_le_commutator.trans (commutator_le_right_of_le_normalizer
       (hWT.trans (hD.le_normalizer_Y {1})))
   have hWP : ⁅vPlus L T, L⁆ ≤ pCoreOf 2 (liftCore α (flagStabilizer 4 (ZMod 2) {1})) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWY
@@ -231,7 +235,7 @@ theorem false_of_case2
       rowOf ((α ⟨x, hPL hx⟩ : SpecialLinearGroup (Fin 4) (ZMod 2)) :
         Matrix (Fin 4) (Fin 4) (ZMod 2)) = 0 := by
     intro x hx hfix
-    apply MSY.fixed_eq_zero
+    apply fixed_eq_zero
     intro h
     obtain ⟨g, hg⟩ := exists_dualMat_eq h
     obtain ⟨y, hy⟩ := hψs g
@@ -416,7 +420,7 @@ theorem false_of_case2
     simp at h4
   have hN : L ⊔ T ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) :=
     sup_le hD.le_normalizer_commV fun t ht =>
-      Ch1Sec3.commutator_le_normalizer (Hyp331.le_normalizer_vPlus L T ht) (hD.TL ht)
+      mem_normalizer_commutator' (Hyp331.le_normalizer_vPlus L T ht) (hD.TL ht)
   exact Hyp331.not_le_normalizer hD.hyp h38 h39 hW1 (hD.commV_le.trans le_sup_left) hN hDN
 
 end Data

@@ -93,7 +93,7 @@ private theorem isThreeCycle_swap_0_7_mul_0_8 :
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [0, 8, 7]) (by decide) (by decide)).cycleType]
-  rw [show ((([0, 8, 7] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([0, 8, 7] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 private theorem isThreeCycle_swap_1_2_mul_1_4 :
     (swap 1 2 * swap 1 4 : Perm (Fin 9)).IsThreeCycle := by
@@ -102,7 +102,7 @@ private theorem isThreeCycle_swap_1_2_mul_1_4 :
     fin_cases x <;> decide +kernel]
   rw [IsThreeCycle]
   rw [(List.isCycle_formPerm (l := [1, 4, 2]) (by decide) (by decide)).cycleType]
-  rw [show ((([1, 4, 2] : List (Fin 9)).formPerm).support.card) = 3 by decide +kernel]
+  rw [show ((([1, 4, 2] : List (Fin 9)).formPerm).supportFinset.card) = 3 by decide +kernel]
 
 theorem cycleType_kap_tLetter :
     (Max3.InvRep.kap tLetter : Perm (Fin 9)).cycleType = {3, 3} := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.KD.CharPAux.Layer
 public import CFSG.GH74.GLS.Stage2.OddAut.RPData
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem radCent_of_pCharData {C : Type} [Group C] [Finite C] {p : ℕ} [Fact p.P
   have hQR : Q ≤ R := by
     rw [← hcore]
     exact le_pCoreOf p hQP hQn hQp
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   intro c hc
   have hcQ : ∀ q ∈ Q, (MulAut.conj c : MulAut C) q = q := by
     intro q hq

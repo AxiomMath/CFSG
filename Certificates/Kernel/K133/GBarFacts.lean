@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 public section
 
@@ -24,11 +25,6 @@ open CFSG.Monster.B.Co2 (allLt_iff)
 abbrev P9 (p : Nat) : Prop := PP 256 9 p
 
 theorem hsz : szOK 256 9 = true := by quickRfl
-
-theorem bq {a b : Nat} : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem bqf {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, bq]
 
 theorem gbN' : GB.N = 14400 := Nat.eq_of_beq_eq_true gbN
 
@@ -150,7 +146,7 @@ theorem mem_pts {x : Array Nat} (hx : x ∈ gbarCert.pts) : ∃ i < GB.N, x = un
   exact ⟨i, hi, rfl⟩
 
 theorem get_unpack {P m : Nat} (hm : m < 256) : (unpack 256 9 P)[m]! = ap9 P m :=
-  by rw [unpack_getElem!, ite_eq_left hm]; rfl
+  by rw [WordF.getElem!_unpack, ite_eq_left hm]; rfl
 
 theorem ap9_lt {P m : Nat} (hP : P9 P) (hm : m < 256) : ap9 P m < 256 := hP.2.1 m hm
 
@@ -179,10 +175,10 @@ theorem five_listed {i : Nat} (hi : i < GB.N) (hc : coverK i = true)
     (h5 : isFiveA 256 (unpack 256 9 (X i)) = true) :
     GB.P5 i < 624 ∧ GB.FI (GB.P5 i) = i := by
   rw [isFive_eq (pp_X hi)] at h5
-  simp only [Bool.and_eq_true, Bool.not_eq_true', bq, bqf] at h5
+  simp only [Bool.and_eq_true, Bool.not_eq_true', CFSG.beq_eq_true, CFSG.beqF_iff] at h5
   obtain ⟨h1, h2⟩ := h5
   unfold coverK at hc
-  simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, bq, bqf,
+  simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, CFSG.beq_eq_true, CFSG.beqF_iff,
     Bool.not_eq_true'] at hc
   rcases hc.1 with (h | h) | ⟨hq, hq'⟩
   · exact h
@@ -197,10 +193,10 @@ theorem two_listed {i : Nat} (hi : i < GB.N) (hc : coverK i = true)
     (h2 : isTwoA 256 (unpack 256 9 (X i)) = true) :
     GB.P2 i < 475 ∧ GB.WI (GB.P2 i) = i := by
   rw [isTwo_eq (pp_X hi)] at h2
-  simp only [Bool.and_eq_true, Bool.not_eq_true', bq, bqf] at h2
+  simp only [Bool.and_eq_true, Bool.not_eq_true', CFSG.beq_eq_true, CFSG.beqF_iff] at h2
   obtain ⟨h1, h3⟩ := h2
   unfold coverK at hc
-  simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, bq, bqf,
+  simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, CFSG.beq_eq_true, CFSG.beqF_iff,
     Bool.not_eq_true'] at hc
   rcases hc.2 with (h | h) | ⟨hq, hq'⟩
   · exact h
@@ -229,14 +225,14 @@ theorem nc_comm {P Q : Nat} (hP : P9 P) (hQ : P9 Q) (h : ncK P Q = true) :
   have hle : e < 256 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at he
     omega
-  rw [Bool.not_eq_true', bqf] at hne
+  rw [Bool.not_eq_true', CFSG.beqF_iff] at hne
   exact hne (hm e hle)
 
 theorem line_mem {k Q : Nat} (hk : k < 624) (hA : P9 (A k)) (hQ : P9 Q) (hl : lineK k Q = true) :
     memLineA 256 (unpack 256 9 (A k)) (unpack 256 9 Q) = true := by
   have hp := allN_spec pows k hk
   unfold powK at hp
-  simp only [Bool.and_eq_true, bq] at hp
+  simp only [Bool.and_eq_true, CFSG.beq_eq_true] at hp
   obtain ⟨⟨⟨-, e2⟩, e3⟩, e4⟩ := hp
   unfold memLineA
   rw [compA_PP hA hA, compA_PP hA (hA.mul hA), compA_PP hA (hA.mul (hA.mul hA)), idA_eq hsz,
@@ -260,7 +256,7 @@ theorem ff_free {P Q : Nat} (h : ffK P Q = true) :
   intro m hm
   have h' := allN_spec h m hm
   rw [get_unpack hm, get_unpack hm]
-  simpa [bq, bqf] using h'
+  simpa [CFSG.beq_eq_true, CFSG.beqF_iff] using h'
 
 theorem fz_free {P Q : Nat} (h : fzK P = true) :
     fixFreeA 256 (unpack 256 9 P) (unpack 256 9 Q) = true := by
@@ -271,7 +267,7 @@ theorem fz_free {P Q : Nat} (h : fzK P = true) :
   rw [get_unpack hm, get_unpack hm]
   by_cases e : m = 0
   · simp [e]
-  · have e' : ap9 P m ≠ m := by simpa [bq, bqf, e] using h'
+  · have e' : ap9 P m ≠ m := by simpa [CFSG.beq_eq_true, CFSG.beqF_iff, e] using h'
     simp [e, e']
 
 theorem cover_all {i : Nat} (hi : i < GB.N) : coverK i = true := by
@@ -308,9 +304,9 @@ theorem inU_spec {j k : Nat} (h : inU j k = true) :
   by_contra hc
   push Not at hc
   have : allBlk (GB.UO j) (fun t => !Nat.beq (GB.UV t) k) (GB.UO (j + 1) - GB.UO j) = true :=
-    allBlk_intro fun l hl => by
+    CFSG.KS.Raw.allBlk_of fun l hl => by
       have := hc l hl
-      simpa [bq, bqf] using this
+      simpa [CFSG.beq_eq_true, CFSG.beqF_iff] using this
   rw [this] at h
   simp at h
 

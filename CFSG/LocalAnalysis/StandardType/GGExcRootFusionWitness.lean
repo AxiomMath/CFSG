@@ -15,16 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
 
 section FusionWitness
 
-private theorem neg_mem_roots_lat {U' : Type} [Group U'] (Δ : UniversalRootDatum U')
-    {α : Fin Δ.rank → ℤ} (hα : α ∈ Δ.roots) : -α ∈ Δ.roots := by
-  rcases hα with h | h
-  · rcases h with ⟨w, i, rfl⟩
-    refine Or.inl ⟨w * (coxeterMatrix Δ.isFiniteType).toCoxeterSystem.simple i, i, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg]
-  · rcases h with ⟨w, i, hi, rfl⟩
-    refine Or.inr ⟨w * (coxeterMatrix Δ.isFiniteType).toCoxeterSystem.simple i, i, hi, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg, smul_neg]
-
 private theorem commute_rankOne_iSup (hcomm : GGRootGroupsCommute) (t : StatedLieTag)
     (n f : ℕ) (ht : GGExcFive t) {α : Fin (ggU t n f).D.rank → ℤ}
     (hα : α ∈ (ggU t n f).D.roots) (Z : Set (Fin (ggU t n f).D.rank → ℤ))

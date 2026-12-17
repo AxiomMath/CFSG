@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.G28.R2Sound
 import CFSG.Certificates.Kernel.Misc.PermClosSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -11,18 +15,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434G28 CFSG.Quasithin CFSG.KC.Misc.Clos CFS
 
 abbrev genMon (gens : List ℕ) : Submonoid (Matrix (Fin 6) (Fin 6) GF8) :=
   Submonoid.closure {x | ∃ g ∈ gens, dec2 g = x}
-
-theorem beqT {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem beqF {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (beqT.1 hb) h
-
-theorem getD_mem {gens : List ℕ} {j : ℕ} (hj : j < gens.length) : gens.getD j 0 ∈ gens := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
-  exact List.getElem_mem hj
 
 variable {gens : List ℕ} {N : ℕ} {E RG RP RC W IL TL CC : ℕ → ℕ}
 
@@ -36,19 +28,19 @@ theorem mem_of_tree (hG : ∀ j < gens.length, RG j = gens.getD j 0)
     cases k with
     | zero =>
       have h0 : Nat.beq (E 0) idK = true := ht 0 hk
-      rw [beqT.1 h0, dec2_idK]
+      rw [beq_eq_true.1 h0, dec2_idK]
       exact one_mem _
     | succ k =>
       have h : P.letB (RP (k + 1)) (fun r => P.letB (Nat.land r 16777215) fun p =>
           P.letB (Nat.shiftRight r 24) fun l => CFSG.KC.Ord.andB (Nat.blt p (k + 1))
             (CFSG.KC.Ord.andB (Nat.blt l gens.length) (Nat.beq (E (k + 1)) (m2K (E p) (RG l))))) =
           true := ht (k + 1) hk
-      rw [CFSG.KC.Misc.Clos.letB_eq, CFSG.KC.Misc.Clos.letB_eq, CFSG.KC.Misc.Clos.letB_eq] at h
-      obtain ⟨hp, h⟩ := CFSG.KC.Misc.Clos.andB_eq_true h
-      obtain ⟨hl, h⟩ := CFSG.KC.Misc.Clos.andB_eq_true h
+      rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+      obtain ⟨hp, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hl, h⟩ := KS.Mat3.andB_true3 h
       have hp' := Nat.blt_eq.mp hp
       have hl' := Nat.blt_eq.mp hl
-      rw [beqT.1 h, dec2_m2K, hG _ hl']
+      rw [beq_eq_true.1 h, dec2_m2K, hG _ hl']
       exact mul_mem (ih _ hp' (by omega)) (Submonoid.subset_closure ⟨_, getD_mem hl', rfl⟩)
 
 theorem exists_of_closed (hG : ∀ j < gens.length, RG j = gens.getD j 0) (hN : 0 < N)
@@ -62,10 +54,10 @@ theorem exists_of_closed (hG : ∀ j < gens.length, RG j = gens.getD j 0) (hN : 
     obtain ⟨g, hg, rfl⟩ := hy
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hg
     have h := (CFSG.KC.Misc.Clos.allN_iff _ _).1 (hc k hk) j hj
-    rw [CFSG.KC.Misc.Clos.letB_eq] at h
-    obtain ⟨h1, h2⟩ := CFSG.KC.Misc.Clos.andB_eq_true h
+    rw [Misc.E6Std.letB_eq'] at h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     refine ⟨_, Nat.blt_eq.mp h1, ?_⟩
-    rw [beqT.1 h2, dec2_m2K, hG j hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
+    rw [beq_eq_true.1 h2, dec2_m2K, hG j hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
       Option.getD_some]
 
 theorem powOK_spec {s w s2 s3 s7 s21 : ℕ} (h : powOK E IL TL N s w s2 s3 s7 s21 = true) :
@@ -78,10 +70,10 @@ theorem powOK_spec {s w s2 s3 s7 s21 : ℕ} (h : powOK E IL TL N s w s2 s3 s7 s2
   refine ⟨Nat.blt_eq.mp h1, fun e => ?_, fun e ne => ?_, fun e ne => ?_⟩
   · rw [e, Nat.beq_refl] at h2
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at h2
-    exact h2.imp beqT.1 beqT.1
-  · rw [e, Nat.beq_refl, beqF ne] at h3
+    exact h2.imp beq_eq_true.1 beq_eq_true.1
+  · rw [e, Nat.beq_refl, nbeqF ne] at h3
     simpa using h3
-  · rw [e, Nat.beq_refl, beqF ne] at h4
+  · rw [e, Nat.beq_refl, nbeqF ne] at h4
     simpa using h4
 
 theorem invOK_spec {s w : ℕ} (h : invOK E IL N s w = true) :
@@ -90,16 +82,13 @@ theorem invOK_spec {s w : ℕ} (h : invOK E IL N s w = true) :
   unfold invOK at h
   simp only [letB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6, h7⟩ := h
-  exact ⟨_, Nat.blt_eq.mp h1, beqT.1 h2, _, Nat.blt_eq.mp h3, _, Nat.blt_eq.mp h4, _,
-    Nat.blt_eq.mp h5, beqT.1 h6, beqT.1 h7⟩
+  exact ⟨_, Nat.blt_eq.mp h1, beq_eq_true.1 h2, _, Nat.blt_eq.mp h3, _, Nat.blt_eq.mp h4, _,
+    Nat.blt_eq.mp h5, beq_eq_true.1 h6, beq_eq_true.1 h7⟩
 
 theorem o3OK_spec {s w : ℕ} (h : o3OK TL s w = true) : ∃ ti < 728, TL ti = s := by
   unfold o3OK at h
   simp only [letB_eq, Bool.and_eq_true] at h
-  exact ⟨_, Nat.blt_eq.mp h.1, beqT.1 h.2⟩
-
-theorem code_eq {a b : ℕ} (ha : a < 2 ^ 36) (hb : b < 2 ^ 36) (h : dec2 a = dec2 b) : a = b :=
-  dec2_injective ha hb h
+  exact ⟨_, Nat.blt_eq.mp h.1, beq_eq_true.1 h.2⟩
 
 structure ElemFacts (R : Submonoid (Matrix (Fin 6) (Fin 6) GF8)) (N : ℕ) (E IL TL : ℕ → ℕ) :
     Prop where
@@ -127,13 +116,13 @@ theorem dec2_pow21 (s : ℕ) :
 
 theorem eq_one_iff {s : ℕ} (hs : s < 2 ^ 36) : dec2 s = 1 ↔ s = idK := by
   rw [← dec2_idK]
-  exact ⟨code_eq hs idK_lt, fun h => h ▸ rfl⟩
+  exact ⟨CFSG.RankThree.PartTwo.Sec4.Item434G28.dec2_injective hs idK_lt, fun h => h ▸ rfl⟩
 
 theorem elemFacts_of (hG : ∀ j < gens.length, RG j = gens.getD j 0) (hN : 0 < N)
     (ht : ∀ k < N, treeAt m2K idK RG gens.length E RP k = true)
     (hc : ∀ k < N, closedAt m2K RG gens.length N E RC k = true)
     (he : ∀ k < N, elemAt E W IL TL N k = true) : ElemFacts (genMon gens) N E IL TL := by
-  have h0 : E 0 = idK := beqT.1 (ht 0 hN)
+  have h0 : E 0 = idK := beq_eq_true.1 (ht 0 hN)
   have hmem := mem_of_tree hG ht
   have hex := exists_of_closed hG hN h0 hc
   have hk : ∀ k < N, _ := fun k hk => by
@@ -170,7 +159,7 @@ theorem elemFacts_of (hG : ∀ j < gens.length, RG j = gens.getD j 0) (hN : 0 < 
 
 theorem commK_of {a b : ℕ} (h : dec2 a * dec2 b = dec2 b * dec2 a) : commK a b = true := by
   unfold commK
-  rw [code_eq (m2K_lt a b) (m2K_lt b a) (by rw [dec2_m2K, dec2_m2K, h])]
+  rw [CFSG.RankThree.PartTwo.Sec4.Item434G28.dec2_injective (m2K_lt a b) (m2K_lt b a) (by rw [dec2_m2K, dec2_m2K, h])]
   exact Nat.beq_refl _
 
 theorem rep_facts {R : Submonoid (Matrix (Fin 6) (Fin 6) GF8)} {r : ℕ}
@@ -196,7 +185,7 @@ theorem rep_facts {R : Submonoid (Matrix (Fin 6) (Fin 6) GF8)} {r : ℕ}
     · rw [commK_of (by rw [hTL]; exact hte)] at h
       cases h
     · obtain ⟨m, hm, hb⟩ := (anyN_iff _ _).1 h
-      exact ⟨m, hm, by rw [← hTL, ← beqT.1 hb]⟩
+      exact ⟨m, hm, by rw [← hTL, ← beq_eq_true.1 hb]⟩
   refine ⟨fun e he u hu e3 e1 u3 u1 hue hue2 hte htu hue' => ?_,
     fun t' ht' e he e3 e1 t2 t1 htt' hte ht'e htt'c => ?_⟩
   · obtain ⟨me, hme, hCe⟩ := hCC e he e3 e1 hte
@@ -207,8 +196,8 @@ theorem rep_facts {R : Submonoid (Matrix (Fin 6) (Fin 6) GF8)} {r : ℕ}
     rw [letB_eq] at h'
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h'
     rcases h' with (h' | h') | h'
-    · exact hue (by rw [← hCu, ← hCe, beqT.1 h'])
-    · exact hue2 (by rw [← hCu, ← hCe, beqT.1 h', dec2_m2K])
+    · exact hue (by rw [← hCu, ← hCe, beq_eq_true.1 h'])
+    · exact hue2 (by rw [← hCu, ← hCe, beq_eq_true.1 h', dec2_m2K])
     · rw [commK_of (by rw [hCu, hCe]; exact hue')] at h'
       cases h'
   · obtain ⟨me, hme, hCe⟩ := hCC e he e3 e1 hte
@@ -217,7 +206,7 @@ theorem rep_facts {R : Submonoid (Matrix (Fin 6) (Fin 6) GF8)} {r : ℕ}
     rw [letB_eq] at h
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
     rcases h with (h | h) | h
-    · exact htt' (by rw [← hIL, beqT.1 h])
+    · exact htt' (by rw [← hIL, beq_eq_true.1 h])
     · rw [commK_of (by rw [hIL]; exact htt'c)] at h
       cases h
     · have h' := (allN_iff _ _).1 h me hme

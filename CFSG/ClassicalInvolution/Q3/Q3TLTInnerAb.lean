@@ -175,3 +175,15 @@ theorem forall_exists_centModO_iff_forall_exists_inner (ρ : C →* A) (O : Subg
 end Equiv
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+variable {G : Type} [Group G]
+
+public theorem exists_pow_two_pow_eq_one {P : Sylow 2 G} {y : G} (hy : y ∈ (P : Subgroup G)) :
+    ∃ k : ℕ, y ^ 2 ^ k = 1 := by
+  obtain ⟨k, hk⟩ := P.isPGroup ⟨y, hy⟩
+  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big

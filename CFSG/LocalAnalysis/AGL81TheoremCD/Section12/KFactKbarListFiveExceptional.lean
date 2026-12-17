@@ -62,7 +62,7 @@ theorem false_of_tits {K S : Type} [Group K] [Finite K] [Group S] [Finite S]
     constructor <;> simp
   let T := CFSG.LieType.SeitzGeneration.Cat ⟨.tits, hv⟩
   have hT : ReeTitsModel T .Tits 2 1 :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.lot_reeTitsModel_tits_of_index hv (MulEquiv.refl T)
+    HardMathSupport.Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv (MulEquiv.refl T)
   obtain ⟨a⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv K 2 1 hK
   obtain ⟨b⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv T 2 1 hT
   let ψ : S ≃* T := ((equiv_of_centerQuotient hq e).symm.trans a).trans b.symm

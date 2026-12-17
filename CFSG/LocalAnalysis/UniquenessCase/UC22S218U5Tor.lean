@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.HyperbolicData
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218U5Cov
 import CFSG.RankThree.CentralLiftU.UnitaryTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,16 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open Subgroup Matrix CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.RankThree.CentralLiftU (tcoord coe_tcoord_of_diag hypSU_eq_of_diag)
-
-private theorem u5t_dvd_sq (n : ℕ) : 2 ^ n + 1 ∣ 2 ^ (2 * n) - 1 := by
-  have h : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have e : 2 ^ (2 * n) = (2 ^ n) ^ 2 := by rw [← pow_mul, mul_comm]
-  rw [e]
-  generalize 2 ^ n = x at h ⊢
-  have h3 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ h
-  refine Dvd.intro_left (x - 1) ?_
-  zify [h, h3]
-  ring
 
 private theorem u5t_dvd25 {n : ℕ} (h5n : 5 ∣ n) (h5 : 5 ∣ 2 ^ n + 1) : 25 ∣ 2 ^ n + 1 := by
   have h1 : 2 ^ n % 25 = 2 ^ (n % 20) % 25 := by
@@ -43,14 +35,6 @@ private theorem u5t_coord_eq {t : ↥(hypTorus h 2 1)} {a : Fin 2 → Kˣ} {d : 
     u5t_coord h t = (a 0, a 1) :=
   Prod.ext (Units.ext (coe_tcoord_of_diag h 0 hm)) (Units.ext (coe_tcoord_of_diag h 1 hm))
 
-private theorem u5t_torus_d {a : Fin 2 → Kˣ} {d : Fin 1 → Kˣ} (hp : torusRatio h a d = 1)
-    (k : Fin 1) : (d k : K) = (∏ i, (a i : K) / h.bar (a i))⁻¹ := by
-  rw [torusRatio] at hp
-  have := eq_inv_of_mul_eq_one_right hp
-  rw [Fin.prod_univ_one] at this
-  rw [Fin.fin_one_eq_zero k]
-  exact this
-
 private theorem u5t_coord_injective : Function.Injective (u5t_coord h) := by
   intro t t' htt'
   obtain ⟨a, d, -, hp, hm⟩ := t.2
@@ -64,7 +48,7 @@ private theorem u5t_coord_injective : Function.Injective (u5t_coord h) := by
   refine Subtype.ext (hypSU_eq_of_diag h hm hm' (fun x => ?_) (fun k => ?_))
   · simp only [torusEntries, haa]
   · simp only [torusEntries]
-    rw [u5t_torus_d h hp k, u5t_torus_d h hp' k, haa]
+    rw [u5_torus_d h hp k, u5_torus_d h hp' k, haa]
 
 private theorem u5t_coord_surjective : Function.Surjective (u5t_coord h) := by
   rintro ⟨u, v⟩
@@ -108,7 +92,7 @@ private theorem u5t_tau_entries (x : Kˣ × Kˣ) :
   obtain ⟨a, d, -, hp, hm⟩ := t.2
   have hco : u5t_coord h t = (a 0, a 1) := u5t_coord_eq h hm
   have hx : u5t_coord h t = x := (u5t_torusEquiv h).apply_symm_apply x
-  refine ⟨a, d, ?_, ?_, fun k => u5t_torus_d h hp k, hm⟩
+  refine ⟨a, d, ?_, ?_, fun k => u5_torus_d h hp k, hm⟩
   · rw [← hx, hco]
   · rw [← hx, hco]
 
@@ -164,19 +148,6 @@ private theorem u5t_tau_diag_mem_scalars {c : Kˣ} (hc5 : c ^ 5 = 1) (h5 : 5 ∣
     exact hbar
   · apply Units.ext
     rw [hm, hent, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-
-private theorem u5t_exists_orderOf [Finite K] {d : ℕ} (hd : d ∣ Nat.card Kˣ) :
-    ∃ t : Kˣ, orderOf t = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hg' : orderOf g = Nat.card Kˣ := orderOf_eq_card_of_forall_mem_zpowers hg
-  obtain ⟨m, hm⟩ := hd
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card Kˣ := Nat.card_pos
-    omega
-  refine ⟨g ^ m, ?_⟩
-  rw [orderOf_pow_of_dvd hm0 (by rw [hg', hm]; exact Dvd.intro_left _ rfl), hg', hm,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
 
 end Torus
 
@@ -324,7 +295,7 @@ theorem uc22s218_u5_cover_pair_data (hαc : ∀ s, α s ∈ Subgroup.center X �
     exact hrn.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 (Dvd.intro_left 2 rfl)))
   obtain ⟨ζ5, hζ5⟩ := u5t_exists_orderOf (K := K) (d := 5) (by
     rw [hcard]
-    exact h5.trans (u5t_dvd_sq n))
+    exact h5.trans (two_pow_add_one_dvd_two_pow_two_mul_sub_one n))
   obtain ⟨hE, hEc⟩ := u5t_E0 ψ hψ hr hr5 hζr
   have hy5 : ψ (ζ5, 1) ^ 5 = 1 := by
     rw [← map_pow]
@@ -365,7 +336,7 @@ theorem uc22s218_u5_cover_commuting_pair
     by_cases hinj : Function.Injective α
     · obtain ⟨ζ5, hζ5⟩ := u5t_exists_orderOf (K := K) (d := 5) (by
         rw [hcard]
-        exact h5.trans (u5t_dvd_sq n))
+        exact h5.trans (two_pow_add_one_dvd_two_pow_two_mul_sub_one n))
       have hψinj : Function.Injective ψ := hinj.comp (u5t_tau_injective h)
       obtain ⟨hQ, hQc⟩ := u5t_torus_pair (by norm_num) ψ hζ5 fun i j hij => by
         have h1 := hψinj (hij.trans (map_one ψ).symm)
@@ -374,7 +345,7 @@ theorem uc22s218_u5_cover_commuting_pair
     · have h25 : 25 ∣ 2 ^ n + 1 := u5t_dvd25 (hcase.resolve_left hinj) h5
       obtain ⟨ξ, hξ⟩ := u5t_exists_orderOf (K := K) (d := 25) (by
         rw [hcard]
-        exact h25.trans (u5t_dvd_sq n))
+        exact h25.trans (two_pow_add_one_dvd_two_pow_two_mul_sub_one n))
       have hle := uc22s218_u5_scalars_le_ker h α hαc h5 hinj
       have hξ25 : ξ ^ 25 = 1 := by rw [← hξ]; exact pow_orderOf_eq_one ξ
       have hξ5 : (ξ ^ 5) ^ 5 = 1 := by rw [← pow_mul]; exact hξ25

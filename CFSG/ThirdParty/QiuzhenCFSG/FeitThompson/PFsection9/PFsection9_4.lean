@@ -4,6 +4,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_3
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 namespace CFSG
 end CFSG
@@ -82,18 +85,6 @@ private theorem nontrivial_of_mulEquiv_sec9
     apply hab
     simpa using congrArg e h⟩
 
-private theorem subgroupOf_map_subtype_eq_sec9
-    {G : Type u} [Group G] (M : Subgroup G) (C : Subgroup M) :
-    ((C.map M.subtype).subgroupOf M) = C := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hyC, hyx⟩
-    have hyxM : y = x := M.subtype_injective hyx
-    simpa [hyxM] using hyC
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 private theorem subgroupOf_subgroupOf_map_subtype_eq_sec9
     {G : Type u} [Group G] {M MF : Subgroup G} (hMFleM : MF ≤ M)
     (C : Subgroup M) (hC_le_MF : C ≤ MF.subgroupOf M) :
@@ -164,7 +155,7 @@ private theorem theorem_9_4_typeII_core_sec9
     simpa [Subgroup.mem_subgroupOf] using hC_le_MFsub hyC
   have hH0_normal_M : (H0.subgroupOf M).Normal := by
     have hH0sub_eq : H0.subgroupOf M = C := by
-      simpa [H0] using subgroupOf_map_subtype_eq_sec9 (G := G) M C
+      simpa [H0] using subgroupOf_subtype_map (Y := G) M C
     simpa [hH0sub_eq] using hCnormalM
   have hH0_normal_MF : (H0.subgroupOf MF).Normal := by
     let eMF : MF.subgroupOf M ≃* MF :=
@@ -310,7 +301,7 @@ private theorem theorem_9_4_typeIIIIV_prime_coprime_UW1_sec9
     have hsub :
         Nat.card (W2.subgroupOf MF) ∣ Nat.card MF :=
       Subgroup.card_subgroup_dvd_card (W2.subgroupOf MF)
-    simpa [natCard_subgroupOf_eq W2 MF hW2_le_MF] using hsub
+    simpa [rankThree_card_subgroupOf_eq W2 MF hW2_le_MF] using hsub
   exact Nat.Coprime.of_dvd_left hW2_dvd_MF hcop_MF_UW1
 
 private theorem theorem_9_4_typeIIIIV_pCore_coprime_U_sec9
@@ -333,7 +324,7 @@ private theorem theorem_9_4_typeIIIIV_pCore_coprime_U_sec9
         Nat.card (U.subgroupOf (U ⊔ W1 : Subgroup G)) ∣
           Nat.card (U ⊔ W1 : Subgroup G) :=
       Subgroup.card_subgroup_dvd_card (U.subgroupOf (U ⊔ W1 : Subgroup G))
-    simpa [natCard_subgroupOf_eq U (U ⊔ W1 : Subgroup G) le_sup_left] using hsub
+    simpa [rankThree_card_subgroupOf_eq U (U ⊔ W1 : Subgroup G) le_sup_left] using hsub
   exact Nat.Coprime.of_dvd_left hU_dvd_UW1 <|
     Nat.Coprime.of_dvd_right hpCore_dvd_MF hcop_MF_UW1.symm
 
@@ -785,7 +776,7 @@ private theorem theorem_9_4_typeIIIIV_liftedH0_subgroupOf_MF_eq_sec9
   have hsub :
       (((C.map P.subtype) ⊔ K).map MF.subtype).subgroupOf MF =
         (C.map P.subtype) ⊔ K :=
-    subgroupOf_map_subtype_eq_sec9 (G := G) MF ((C.map P.subtype) ⊔ K)
+    subgroupOf_subtype_map (Y := G) MF ((C.map P.subtype) ⊔ K)
   simpa [theorem_9_4_typeIIIIV_liftedH0_sec9, P, C, K] using hsub
 
 private theorem theorem_9_4_typeIIIIV_frattini_le_lifted_preimage_sec9
@@ -827,7 +818,7 @@ private theorem theorem_9_4_typeIIIIV_liftedH0_subgroupOf_MF_normal_sec9
     rcases hx with ⟨y, _hyC, rfl⟩
     exact y.property
   have hCmap_subgroupOf_P_eq : Cmap.subgroupOf P = C := by
-    simpa [Cmap] using subgroupOf_map_subtype_eq_sec9 (G := MF) P C
+    simpa [Cmap] using subgroupOf_subtype_map (Y := MF) P C
   have hCmap_subgroupOf_P_normal : (Cmap.subgroupOf P).Normal := by
     simpa [hCmap_subgroupOf_P_eq] using hC_normal
   have hP_le_norm_Cmap : P ≤ Subgroup.normalizer (Cmap : Set MF) :=
@@ -1069,23 +1060,6 @@ private theorem theorem_9_4_typeIIIIV_liftedH0_subgroupOf_M_normal_sec9
     (sup_le hMF_norm_H0 (le_sup_left.trans hUW1_norm_H0))
     (le_sup_right.trans hUW1_norm_H0)
 
-private theorem card_eq_one_of_isPGroup_of_coprime_sec9
-    {A : Type u} [Group A] [Finite A]
-    {p : ℕ} [Fact p.Prime]
-    (hA : IsPGroup p A) (hcop : Nat.Coprime p (Nat.card A)) :
-    Nat.card A = 1 := by
-  rcases hA.exists_card_eq with ⟨n, hn⟩
-  cases n with
-  | zero =>
-      simpa [Nat.card_eq_fintype_card] using hn
-  | succ n =>
-      have hpdvd : p ∣ Nat.card A := by
-        rw [hn]
-        exact ⟨p ^ n, by rw [pow_succ, mul_comm]⟩
-      have hnot : ¬ p ∣ Nat.card A :=
-        (Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).mp hcop
-      exact False.elim (hnot hpdvd)
-
 private theorem pCore_inf_pPrimeCore_eq_bot_sec9
     {Q : Type u} [Group Q] [Finite Q]
     (p : ℕ) [Fact p.Prime] :
@@ -1101,44 +1075,9 @@ private theorem pCore_inf_pPrimeCore_eq_bot_sec9
       (Subgroup.card_dvd_of_le (show I ≤ pPrimeCore p Q from inf_le_right))
       (pPrimeCore_coprime_card (G := Q) (p := p))
   have hcard : Nat.card I = 1 :=
-    card_eq_one_of_isPGroup_of_coprime_sec9 hI_p hI_cop
+    card_eq_one_of_isPGroup_of_coprime hI_p hI_cop
   have hI_bot : I = ⊥ := (Subgroup.card_eq_one (H := I)).1 hcard
   simpa [I] using hI_bot
-
-private theorem nilpotent_top_le_pCore_sup_pPrimeCore_sec9
-    {Q : Type u} [Group Q] [Finite Q]
-    {p : ℕ} [Fact p.Prime]
-    (hQnil : Group.IsNilpotent Q) :
-    (⊤ : Subgroup Q) ≤ pCore p Q ⊔ pPrimeCore p Q := by
-  classical
-  have : Group.IsNilpotent Q := hQnil
-  have hnilTop : Group.IsNilpotent (↥(⊤ : Subgroup Q)) := by
-    exact Group.nilpotent_of_mulEquiv
-      (G := Q) (G' := ↥(⊤ : Subgroup Q))
-      (Subgroup.topEquiv.symm : Q ≃* ↥(⊤ : Subgroup Q))
-  have hTop_le_iSup :
-      (⊤ : Subgroup Q) ≤ ⨆ q : (Nat.card Q).primeFactors.attach, pCore q.1 Q :=
-    normal_nilpotent_le_sup_pCore
-      (G := Q) (N := (⊤ : Subgroup Q)) (hN := inferInstance) hnilTop
-  refine hTop_le_iSup.trans ?_
-  refine iSup_le ?_
-  intro q
-  by_cases hqp : q.1 = p
-  · subst hqp
-    exact le_sup_left
-  · have hqprime : Nat.Prime q.1 := Nat.prime_of_mem_primeFactors q.1.2
-    let : Fact (Nat.Prime q.1) := ⟨hqprime⟩
-    obtain ⟨n, hn⟩ := (pCore_isPGroup (G := Q) (p := q.1)).exists_card_eq
-    have hcop : Nat.Coprime p (Nat.card (pCore q.1 Q)) := by
-      rw [hn]
-      have hpq : p ≠ q.1 := by
-        intro hpq'
-        exact hqp hpq'.symm
-      exact ((Nat.coprime_primes (Fact.out : Nat.Prime p) hqprime).2 hpq).pow_right n
-    exact
-      (le_sSup (show pCore q.1 Q ∈
-        {K : Subgroup Q | K.Normal ∧ Nat.Coprime p (Nat.card K)} from
-          ⟨inferInstance, hcop⟩)).trans le_sup_right
 
 private noncomputable def quotient_equiv_of_sup_eq_top_inf_eq_bot_sec9
     {G : Type u} [Group G]
@@ -1283,7 +1222,7 @@ private noncomputable def theorem_9_4_typeIIIIV_liftedH0_pCore_quotient_equiv_se
     simpa [P, C, Cmap, K] using hH_eq
   have htop_le_PK : (⊤ : Subgroup MF) ≤ P ⊔ K := by
     simpa [P, K] using
-      nilpotent_top_le_pCore_sup_pPrimeCore_sec9 (Q := MF) (p := p) hMFnil
+      GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := MF) (p := p) hMFnil
   have hPK_top : P ⊔ K = (⊤ : Subgroup MF) := top_unique htop_le_PK
   have hP_inf_K : P ⊓ K = ⊥ := by
     simpa [P, K] using pCore_inf_pPrimeCore_eq_bot_sec9 (Q := MF) p
@@ -1696,7 +1635,7 @@ private theorem theorem_9_4_typeIIIIV_liftedH0_source_sec9
           _hM2le, _hFitEq, _hFitLeD, _hW2le, _hW2cyc, _hW2ne,
           _hcentW1, _hnormX⟩
       have hU_le_M : U ≤ M :=
-        hUleD.trans (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+        hUleD.trans (section15_ambientDerived_le (G := G) (M := M))
       exact sup_le hU_le_M hW1_le_M
     refine
       { normal_K := by simpa [H0, p] using hH0_normal_M
@@ -1724,7 +1663,7 @@ private theorem theorem_9_4_typeIIIIV_liftedH0_source_sec9
       have hPK_top : P ⊔ K = (⊤ : Subgroup MF) := by
         exact top_unique (by
           simpa [P, K] using
-            nilpotent_top_le_pCore_sup_pPrimeCore_sec9 (Q := MF) (p := p) hMFnil)
+            GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := MF) (p := p) hMFnil)
       let NMF : Subgroup MF := N.comap (Subgroup.inclusion hMF_le_M)
       let NP : Subgroup P := NMF.subgroupOf P
       let L : Subgroup V := NP.map (QuotientGroup.mk' (frattini P))
@@ -2044,55 +1983,6 @@ private theorem theorem_9_4_typeIIIIV_maschke_frattini_source_sec9
       (by simpa [UW1, V, P] using hQcompl_nontriv_U)
 
 
-private theorem index_dvd_card_of_sup_eq_top_normal_sec9
-    {Q : Type u} [Group Q] [Finite Q]
-    {K U : Subgroup Q} [K.Normal]
-    (hKU : K ⊔ U = ⊤) :
-    U.index ∣ Nat.card K := by
-  have hrel_eq :
-      U.relIndex (U ⊔ K) = (U ⊓ K).relIndex K := by
-    have hK_rel :
-        K.relIndex (U ⊔ K) = (U ⊓ K).relIndex U := by
-      calc
-        K.relIndex (U ⊔ K) = K.relIndex U := by
-          simp
-        _ = (U ⊓ K).relIndex U := by
-          symm
-          simpa [inf_comm] using (Subgroup.inf_relIndex_left (H := U) (K := K))
-    have hmul :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-      calc
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-            (U ⊓ K).relIndex (U ⊔ K) := by
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := U) (L := U ⊔ K)
-              inf_le_left le_sup_left
-        _ = (U ⊓ K).relIndex K * K.relIndex (U ⊔ K) := by
-          symm
-          exact
-            Subgroup.relIndex_mul_relIndex (H := U ⊓ K) (K := K) (L := U ⊔ K)
-              inf_le_right le_sup_right
-        _ = (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-          rw [hK_rel]
-    have hrel_pos : 0 < (U ⊓ K).relIndex U := by
-      have hrel_ne_zero : (U ⊓ K).relIndex U ≠ 0 := by
-        dsimp [Subgroup.relIndex]
-        exact Subgroup.index_ne_zero_of_finite (H := (U ⊓ K).subgroupOf U)
-      exact Nat.pos_of_ne_zero hrel_ne_zero
-    have hmul' :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex U * (U ⊓ K).relIndex K := by
-      simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul
-    exact Nat.eq_of_mul_eq_mul_left hrel_pos hmul'
-  have hidx_eq : U.relIndex (U ⊔ K) = U.index := by
-    rw [show U ⊔ K = ⊤ by simpa [sup_comm] using hKU]
-    exact Subgroup.relIndex_top_right (H := U)
-  have hrel_dvd_cardK : U.relIndex (U ⊔ K) ∣ Nat.card K := by
-    rw [hrel_eq]
-    exact Subgroup.relIndex_dvd_card (H := U ⊓ K) (K := K)
-  simpa [hidx_eq] using hrel_dvd_cardK
-
 private theorem theorem_9_4_typeIIIIV_not_actsTrivially_pCore_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     (M MF U W1 W2 : Subgroup G)
@@ -2125,7 +2015,7 @@ private theorem theorem_9_4_typeIIIIV_not_actsTrivially_pCore_sec9
     exact congrArg Subtype.val hfix
   have htop_le_PK : (⊤ : Subgroup MF) ≤ P ⊔ K := by
     simpa [P, K, p] using
-      nilpotent_top_le_pCore_sup_pPrimeCore_sec9 (Q := MF) (p := p) hMFnil
+      GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := MF) (p := p) hMFnil
   have htop_le_CK : (⊤ : Subgroup MF) ≤ C ⊔ K :=
     htop_le_PK.trans (sup_le_sup_right hP_le_C K)
   have hCK_top : K ⊔ C = (⊤ : Subgroup MF) := by
@@ -2133,7 +2023,7 @@ private theorem theorem_9_4_typeIIIIV_not_actsTrivially_pCore_sec9
     exact top_unique htop_le_CK
   have hidx_dvd_K : C.index ∣ Nat.card K := by
     simpa [C, K] using
-      index_dvd_card_of_sup_eq_top_normal_sec9 (Q := MF) (K := K) (U := C) hCK_top
+      lemma106_index_dvd_card_of_sup_eq_top_normal (Q := MF) (K := K) (U := C) hCK_top
   have hcop_K : Nat.Coprime p (Nat.card K) := by
     simpa [K, p] using pPrimeCore_coprime_card (G := MF) (p := p)
   have hcop_idx : Nat.Coprime p C.index :=
@@ -2150,7 +2040,7 @@ private theorem theorem_9_4_typeIIIIV_not_actsTrivially_pCore_sec9
   have hcard_C :
       Nat.card C = Nat.card (subgroupCentralizerIn MF U) := by
     simp [C, hfixed_eq,
-      natCard_subgroupOf_eq (subgroupCentralizerIn MF U) MF hcent_le_MF]
+      rankThree_card_subgroupOf_eq (subgroupCentralizerIn MF U) MF hcent_le_MF]
   rcases theorem_9_4_typeIIIIV_pf93_facts_sec9 M MF U W1 W2 q h92 hIIIIV with
     ⟨hW2prime, _hUW1centralizer, p0, hp0, hcardMF⟩
   have hcardMF' :
@@ -2265,13 +2155,5 @@ public theorem theorem_9_4_source_core_sec9
       · exact Or.inl hIII
       · exact Or.inr hIV
     exact theorem_9_4_typeIIIIV_source_core_sec9 M MF U W1 W2 q h92 hIIIIV
-
-public theorem theorem_9_4
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 : Subgroup G)
-    (q : ℕ) :
-    hypothesis_9_2_statement M MF U W1 W2 q →
-      ∃ H0 : Subgroup G, ∃ p : Nat.Primes, hoReductionData M MF U W2 H0 p := by
-  exact theorem_9_4_source_core_sec9 M MF U W1 W2 q
 
 end CFSG.Section9

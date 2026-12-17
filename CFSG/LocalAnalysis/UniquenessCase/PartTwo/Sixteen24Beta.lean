@@ -29,7 +29,7 @@ theorem k_lt_betaN_of_case3 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.s
     (hc : Case167_3 D V₀ V hV L) : (D.k : ℕ∞) < betaN 0 D.M V := by
   have h154 : Hyp154 D V₀ V L := r16_63a_holds D hSg h22 h61 h127 h1217 V₀ V L hV hS (Or.inr hc)
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [hc.2.2.2]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [hc.2.2.2]; exact Set.mem_singleton 3)
   have hβ := s15_Thirteen_beta D h1217 h154 hV hS.ne_bot
   have hγ : 2 ≤ gamma15 D.M V₀ V hV L := two_le_gamma15 D h154.hyp151 hV hS.ne_bot
   have hlt : 1 < max (gamma15 D.M V₀ V hV L)
@@ -47,7 +47,7 @@ theorem k_lt_betaN_of_case8 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.s
     (h26 : R16_26 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV)
     (hc : Case167_8 D V₀ V hV L) : (D.k : ℕ∞) < betaN 0 D.M V := by
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [hc.2.2.1]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [hc.2.2.1]; exact Set.mem_singleton 3)
   rw [hk]
   exact lt_betaN_zero_of_mBarGT D hS.setting.hyp16.hyp125
     (R16_28_m_of_R16_26 D h26 V₀ V L hV hS hc)

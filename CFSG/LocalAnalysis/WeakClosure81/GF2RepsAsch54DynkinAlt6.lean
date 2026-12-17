@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -152,11 +153,6 @@ theorem normalizer_d0_le : normalizer (d0 : Set A6) ≤ p1 ⊓ p2 := by
     exact h
   obtain ⟨h1, h2⟩ := d0List_norm _ hn
   exact ⟨h1, mem_p2.mpr h2⟩
-
-theorem card_comap_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (K : Subgroup Y) :
-    Nat.card (K.comap e.toMonoidHom) = Nat.card K := by
-  rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
-    Subgroup.map_comap_eq_self_of_surjective e.surjective]
 
 theorem exists_two_isCoatom_of_alt6 {X : Type*} [Group X] [Finite X] (ψ : X ≃* A6)
     {D : Subgroup X} (hD : IsPGroup 2 D) (hDi : ¬ 2 ∣ D.index) :

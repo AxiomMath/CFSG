@@ -42,7 +42,7 @@ private theorem relPPrimeCore_centralizer_le (F : A10Frame c)
     refine (le_trans ?_ hΓ)
     rw [CFSG.Open.rankThreeGamma, CFSG.Open.GLBCore]
     exact le_sSup ⟨B', hB'A,
-      CFSG.LocalAnalysis.UniquenessCase.UCK.N588T.two_le_pRank_of_not_isCyclic
+      AGL81TheoremCD.Section12.two_le_pRank_three_of_not_isCyclic
         (F.elemAbelian.mono hB'A).isPGroup hB'nc, rfl⟩
   have hZp : ¬ 3 ∣ Nat.card
       (CFSG.Open.relPPrimeCore 3 (Subgroup.centralizer (B : Set G))) :=

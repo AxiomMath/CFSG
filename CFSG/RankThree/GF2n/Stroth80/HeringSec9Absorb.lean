@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec33Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -76,7 +77,7 @@ theorem eq_of_two_power_index {G : Type} [Group G] [Finite G] {R X Y D Q : Subgr
       have h2 := Subgroup.relIndex_mul_card (H := Q) (K := Y)
       rw [inf_eq_left.mpr hXR] at h1
       rw [inf_eq_left.mpr hQY] at h2
-      have hprod := card_sup_mul_card_inf_of_le_normalizer hYX
+      have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hYX
       rw [hXY, hQ] at hprod
       have hpos : 0 < Nat.card X * Nat.card Q := mul_pos Nat.card_pos Nat.card_pos
       refine Nat.eq_of_mul_eq_mul_right hpos ?_

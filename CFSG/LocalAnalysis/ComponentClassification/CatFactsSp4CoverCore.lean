@@ -124,12 +124,6 @@ theorem helpersOddCore_eq (M : Type*) [Group M] :
   ext N
   simp [Nat.coprime_two_left]
 
-theorem oddCore_eq_pPrimeCore' (M : Type*) [Group M] : CFSG.oddCore M = pPrimeCore 2 M := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 variable {M : Type*} [Group M] [Finite M]
 
 omit [Finite M] in
@@ -245,7 +239,7 @@ theorem center_quotient_ne_bot (hperf : Group.IsPerfect M) (heven : Even (Nat.ca
     have hBS := CFSG.BrauerSuzuki.brauer_suzuki (e + 2) (by omega) T
       ⟨by rw [Nat.add_sub_cancel]; exact φ.symm⟩ (t : M) t.2 (by rw [Subgroup.orderOf_coe, ht])
     have key := (mk_mem_center_iff _ _).mp hBS
-    simp only [oddCore_eq_pPrimeCore'] at key
+    simp only [BMCase.gmat_oddCore_eq_pPrimeCore_two] at key
     exact center_quotient_ne_bot_of (by rw [Subgroup.orderOf_coe, ht])
       ((mk_mem_center_iff _ _).mpr key)
 

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.J2Residue.KFacts
 public import CFSG.RankThree.PartTwo.J2Residue.Config
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.RankThree.PartTwo.J2Residue
 
 open CFSG CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-private lemma map_conj_subtype {G : Type} [Group G] {L : Subgroup G}
-    (T : Subgroup ↥L) (n : ↥L) :
-    (T.map (MulAut.conj n).toMonoidHom).map L.subtype =
-      (T.map L.subtype).map (MulAut.conj (n : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 private lemma injective_of_disjoint_ker {L' J : Type} [Group L'] [Group J]
     {f : L' →* J} {S P : Subgroup L'} (hker : f.ker = P) (hdisj : Disjoint S P) :
@@ -381,7 +376,7 @@ theorem J2Config.g1 (hG1 : KG1) {G : Type} [Group G] [Finite G] {L LB : Subgroup
       calc T₁.map (MulAut.conj (n' : G)).toMonoidHom
           = (T₁'.map (MulAut.conj n').toMonoidHom).map L.subtype := by
             rw [← hT₁map]
-            exact (map_conj_subtype T₁' n').symm
+            exact (map_subtype_map_conj T₁' n').symm
         _ = T₂'.map L.subtype := by rw [hconjT']
         _ = T₂ := hT₂map
     exact ⟨(n' : G), ⟨n'.2, hnD⟩, hnS, hconjT⟩

@@ -15,10 +15,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec5b_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
 private theorem sec5b_oddCore_le_normalizer_conj [Finite G] (h36 : Asc82Lemma36) {t : G}
     {L S : Subgroup G} {z : G} (hs : Sec5Ctx G t L S z) {g : G}
     (hg : g⁻¹ * t * g = t * z)
@@ -55,9 +51,9 @@ theorem sec5_oddCore_comm_conj (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36)
   have hQ₂ : twoCoreIn K₂ ≤ CFSG.conjugate L g :=
     sec5o_twoCoreIn_le_conj h34a h36 h52a hs hg hK₂ ⟨e₂⟩
   have hQ₁L : twoCoreIn K₁ ≤ L :=
-    (sec5b_twoCoreIn_le_self K₁).trans (hK₁.2.1.trans inf_le_left)
+    (twoCoreIn_le K₁).trans (hK₁.2.1.trans inf_le_left)
   have hQ₂L : twoCoreIn K₂ ≤ L :=
-    (sec5b_twoCoreIn_le_self K₂).trans (hK₂.2.1.trans inf_le_left)
+    (twoCoreIn_le K₂).trans (hK₂.2.1.trans inf_le_left)
   have hQleL : twoCoreIn K₁ ⊔ twoCoreIn K₂ ≤ L := sup_le hQ₁L hQ₂L
   have hQle : twoCoreIn K₁ ⊔ twoCoreIn K₂ ≤ CFSG.conjugate L g := sup_le hQ₁ hQ₂
   have hinf : (twoCoreIn K₁ ⊔ twoCoreIn K₂) ⊓ centerIn (CFSG.conjugate L g) = ⊥ :=
@@ -71,7 +67,7 @@ theorem sec5_oddCore_comm_conj (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36)
   have hcentL : oddCoreIn (centralizer ({t} : Set G)) ≤ centralizer (CFSG.conjugate L g : Set G) :=
     hQ G (CFSG.conjugate L g) (isOm6Z2_conjugate hΩ g) (twoCoreIn K₁) (twoCoreIn K₂)
       hQ₁ hQ₂ ⟨e₁⟩ ⟨e₂⟩ hcom hcard hinf (oddCoreIn (centralizer ({t} : Set G)))
-      (odd_card_oddCoreIn (centralizer ({t} : Set G))) hUnorm hUcent
+      (s888GT3_odd_card_oddCoreIn (centralizer ({t} : Set G))) hUnorm hUcent
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   exact Subgroup.le_centralizer_iff.mp hcentL
 

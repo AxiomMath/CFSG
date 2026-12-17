@@ -13,16 +13,9 @@ namespace CFSG.LargeExtraspecial.A2Mod
 open Module CFSG.Quasithin CFSG.LargeExtraspecial.S63 CFSG.RankThree.OrthogonalInvolutions
 open CFSG.Sporadic.SmallF2.Native
 
-theorem d4SqueezeCheckZ_eq_true : d4SqueezeCheckZ = true := Certificates.certificate21230
-
-theorem d4SqueezeCheckT_eq_true : d4SqueezeCheckT = true := Certificates.certificate21231
-
 theorem d4GenG_mul_self_of_gensOK (h : gensOK d4Gens = true) {k : ℕ} (hk : k < 8) :
     d4GenG k * d4GenG k = 1 :=
   (mul_self_of_gensOK (gs := d4Gens) (fun _ hk => repE_d4Gens hk) h k hk).2
-
-theorem d4Word_append (l₁ l₂ : List ℕ) : d4Word (l₁ ++ l₂) = d4Word l₁ * d4Word l₂ := by
-  simp only [d4Word, List.map_append, List.prod_append]
 
 theorem d4Word_reverse (hinv : ∀ k < 8, d4GenG k * d4GenG k = 1) {l : List ℕ}
     (hl : ∀ k ∈ l, k < 8) : d4Word l.reverse = (d4Word l)⁻¹ := by
@@ -105,12 +98,12 @@ theorem twelve_le_length_mul_finrank_commSpace {G : Type*} [Group G]
 theorem exists_conj_prod_d4z : ∃ l : List trialityGroup8, l.length = 4 ∧
     (l.map fun c => c * d4z * c⁻¹).prod ^ 13 = 1 ∧ (l.map fun c => c * d4z * c⁻¹).prod ≠ 1 :=
   exists_conj_prod_of_check (base := wordZ) (cs := d4zConjs) (by decide) (by decide)
-    d4SqueezeCheckZ_eq_true
+    Certificates.certificate21230
 
 theorem exists_conj_prod_d4t : ∃ l : List trialityGroup8, l.length = 2 ∧
     (l.map fun c => c * d4t * c⁻¹).prod ^ 13 = 1 ∧ (l.map fun c => c * d4t * c⁻¹).prod ≠ 1 :=
   exists_conj_prod_of_check (base := wordT) (cs := d4tConjs) (by decide) (by decide)
-    d4SqueezeCheckT_eq_true
+    Certificates.certificate21231
 
 theorem three_le_finrank_commSpace_d4z (ρ : trialityGroup8 →* (V ≃ₗ[ZMod 2] V))
     (hρ : Function.Injective ρ) : 3 ≤ finrank (ZMod 2) (commSpace (ρ d4z)) := by

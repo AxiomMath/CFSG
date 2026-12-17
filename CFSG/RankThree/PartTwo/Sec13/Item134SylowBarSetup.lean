@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -72,7 +77,7 @@ theorem center_quot (H : Base A c L d K) :
     Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
   obtain ⟨-, -, -, hJ2z⟩ := H.hspor
   obtain ⟨φ⟩ := H.quot
-  exact center_eq_bot_of_mulEquiv φ hJ2z
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
 
 theorem not_mem_L (H : Base A c L d K) : c ∉ L :=
   not_mem_of_center_eq_bot H.data H.center_quot
@@ -109,11 +114,6 @@ section Weak
 
 variable {L : Subgroup G}
 
-theorem eq_one_of_mem_theta_of_pow {x : ↥L} (hx : x ∈ aschbacherSolvableCore 3 ↥L) {k : ℕ}
-    (hk : x ^ 3 ^ k = 1) : x = 1 :=
-  eq_one_of_pow_three_pow_of_not_dvd
-    (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1 hx hk
-
 theorem zpowers_eq_of_central_of_quot_j2 (h415 : Sec4.Item4_15)
     (hJ2 : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
     {E : Subgroup G} (hE : IsPGroup 3 E) {d₁ d₂ : G} (h₁E : d₁ ∈ E) (h₂E : d₂ ∈ E)
@@ -136,7 +136,7 @@ theorem zpowers_eq_of_central_of_quot_j2 (h415 : Sec4.Item4_15)
   have hne : ∀ x : ↥L, (x : G) ∈ E → (x : G) ≠ 1 → π x ≠ 1 := fun x hx hx1 h => by
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
     obtain ⟨k, hk⟩ := h3 x hx
-    exact hx1 (congrArg Subtype.val (eq_one_of_mem_theta_of_pow h hk))
+    exact hx1 (congrArg Subtype.val (Sec11.eq_one_of_mem_theta_of_pow_eq_one h hk))
   have hcen : ∀ (x : ↥L), (∃ S : Sylow 3 ↥L, x ∈ (S : Subgroup ↥L) ∧
       (S : Subgroup ↥L) ≤ Subgroup.centralizer {x}) →
       ∃ S' : Sylow 3 (↥L ⧸ O), π x ∈ (S' : Subgroup (↥L ⧸ O)) ∧
@@ -163,7 +163,7 @@ theorem zpowers_eq_of_central_of_quot_j2 (h415 : Sec4.Item4_15)
     have hEz : ((⟨x, hxL⟩ : ↥L) ^ (-k) * ⟨y, hyL⟩ : ↥L).1 ∈ E := by
       simpa using E.mul_mem (E.zpow_mem hxE (-k)) hyE
     obtain ⟨j, hj⟩ := h3 _ hEz
-    have h1 := eq_one_of_mem_theta_of_pow hO hj
+    have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hO hj
     have h1' : x ^ (-k) * y = 1 := by simpa using congrArg Subtype.val h1
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
     calc x ^ k = x ^ k * (x ^ (-k) * y) := by rw [h1', mul_one]
@@ -269,7 +269,7 @@ theorem exists_sylowData (H : Base A c L d K) : ∃ S : Subgroup G, SylowData A 
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
     have hab' : ((⁅a, b⁆ : ↥(Sb : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L))) :
         ↥L ⧸ aschbacherSolvableCore 3 ↥L) ∈ Subgroup.zpowers (π ⟨d, hdL⟩) := by
-      rw [hZ, ← Sec14.map_subtype_center_eq]
+      rw [hZ, ← map_center]
       exact Subgroup.mem_map_of_mem _ hab
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hab'
     have hcomm : π (⟨x, hSL hx⟩ * ⟨y, hSL hy⟩ * ⟨x, hSL hx⟩⁻¹ * ⟨y, hSL hy⟩⁻¹) =

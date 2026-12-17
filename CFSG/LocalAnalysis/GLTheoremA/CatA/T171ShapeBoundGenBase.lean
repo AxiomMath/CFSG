@@ -12,10 +12,8 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Blocks.Defs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG
@@ -69,7 +67,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
@@ -89,7 +86,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -100,13 +96,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.PGroupFStar
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -120,7 +111,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -136,8 +126,21 @@ public import Certificates.Certificate98
 public import Certificates.Certificate99
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Walter.Bender1970.S1.FixedPointFree
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 

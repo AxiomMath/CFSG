@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoComm
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixHall
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,35 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem le_sup_zpowers_of_relIndex_eq_two {L K : Subgroup G} (_hLK : L ≤ K)
-    (h : L.relIndex K = 2) {a : G} (haK : a ∈ K) (haL : a ∉ L) :
-    K ≤ L ⊔ Subgroup.zpowers a := by
-  intro x hxK
-  have hKindex : (L.subgroupOf K).index = 2 := h
-  by_cases hxL : x ∈ L
-  · exact Subgroup.mem_sup_left hxL
-  · have hmul := Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) hKindex
-      (a := (⟨x, hxK⟩ : K)) (b := (⟨a, haK⟩ : K))
-    have hxa : x * a ∈ L := by
-      have : (⟨x, hxK⟩ : K) * (⟨a, haK⟩ : K) ∈ L.subgroupOf K := by
-        rw [hmul]
-        exact ⟨fun hx' => absurd (Subgroup.mem_subgroupOf.mp hx') hxL,
-          fun ha' => absurd (Subgroup.mem_subgroupOf.mp ha') haL⟩
-      exact Subgroup.mem_subgroupOf.mp this
-    have hmem : (x * a) * a⁻¹ ∈ L ⊔ Subgroup.zpowers a :=
-      (L ⊔ Subgroup.zpowers a).mul_mem (Subgroup.mem_sup_left hxa)
-        (Subgroup.mem_sup_right ((Subgroup.zpowers a).inv_mem (Subgroup.mem_zpowers a)))
-    rwa [show (x * a) * a⁻¹ = x by group] at hmem
-
-omit [Finite G] in
-private theorem relIndex_sup_of_le_normalizer {H N : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact (Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hH).toEquiv).symm
 
 structure IsHallCompl (V H E J X Y : Subgroup G) : Prop where
   iSub_le : iSub V H E ≤ Y
@@ -99,7 +72,7 @@ theorem Hyp76.relIndex_odd_of_isHallCompl (h : Hyp76 V H E J A X) {Y : Subgroup 
   have hXnormJ : X ≤ Subgroup.normalizer (J : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.le_X).1 inferInstance
   have hYN : Y ≤ Subgroup.normalizer (J : Set G) := hY.le_X.trans hXnormJ
-  have h1 : J.relIndex (Y ⊔ J) = J.relIndex Y := relIndex_sup_of_le_normalizer hYN
+  have h1 : J.relIndex (Y ⊔ J) = J.relIndex Y := relIndex_sup_right_of_le_normalizer hYN
   have h2 : J.relIndex X = J.relIndex Y := by
     rw [← hY.sup_J]
     exact h1
@@ -170,7 +143,7 @@ theorem Hyp76.exists_normalizing_member (h : Hyp76 V H E J A X) {Y : Subgroup G}
     rw [Subgroup.inf_relIndex_left]
     exact (h.relIndex_eq_two hU hUA).1
   have hsplit : U ≤ (U ⊓ J) ⊔ Subgroup.zpowers u' :=
-    le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu'U
+    s762C_le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu'U
       (fun hmem => hu'J (Subgroup.mem_inf.mp hmem).2)
   exact hsplit.trans (sup_le (inf_le_right.trans le_sup_right)
     (Subgroup.zpowers_le.mpr hu'U₁J))

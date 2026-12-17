@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c15Core
 public import CFSG.RankThree.SubgroupLists.SL3Involutions
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListLevi
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -123,11 +124,6 @@ theorem lineBlk_eq_one_iff (g : ↥(linePar p)) :
     rw [coe_lineBlk, hs]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [ulBlock, coe_uMat]
-
-theorem det_ne_zero_gl2 (A : GL (Fin 2) (ZMod p)) :
-    (A : Matrix (Fin 2) (Fin 2) (ZMod p)).det ≠ 0 := by
-  have := (Matrix.isUnit_iff_isUnit_det (A : Matrix (Fin 2) (Fin 2) (ZMod p))).mp A.isUnit
-  exact this.ne_zero
 
 @[expose] noncomputable def lineLevi (A : GL (Fin 2) (ZMod p)) : SL(3, ZMod p) :=
   ⟨!![(A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0, (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 1, 0;
@@ -311,11 +307,6 @@ theorem eq_uMat_of_betaOn_eq_one {K : Subgroup SL(3, ZMod p)} (hKP : K ≤ lineP
     ¬ Group.IsSolvable ↥M → ∀ g : GL (Fin 2) (ZMod p),
       (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 → g ∈ M
 
-theorem isSolvable_gl2_zmod_three : Group.IsSolvable (GL (Fin 2) (ZMod 3)) := by
-  refine isSolvable_of_card_two_three (a := 4) (b := 1) ?_
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
-
 theorem sylowCore_line (hR1 : GL2OddIndex) (hp2 : p ≠ 2) (M : Subgroup SL(3, ZMod p))
     (hM : M ≤ linePar p) (hodd : Odd M.index) :
     Group.IsSolvable ↥M ∨ IsLeviBlock p ↥(perfectCore M) := by
@@ -327,7 +318,7 @@ theorem sylowCore_line (hR1 : GL2OddIndex) (hp2 : p ≠ 2) (M : Subgroup SL(3, Z
   right
   have hp3 : p ≠ 3 := by
     rintro rfl
-    have := isSolvable_gl2_zmod_three
+    have := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res.isSolvable_gl_two_three
     exact hsolv inferInstance
   have hSL : ∀ g : GL (Fin 2) (ZMod p), (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 → g ∈ Mb :=
     hR1 p hp2 Mb (odd_index_map_lineBlk M hM hodd) hsolv

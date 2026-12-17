@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDLinOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,7 +35,7 @@ theorem slGL_scalar_apply {s : Matrix.SpecialLinearGroup (Fin n) K} (hs : s ∈ 
   refine ⟨(c : K), fun v => ?_⟩
   rw [coe_slGL, hc]
   ext i
-  simp [Matrix.toLin'_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.toLin'_apply', Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem scalars_eq_one_of_units_subsingleton (hK : ∀ c : Kˣ, c = 1)
     {s : Matrix.SpecialLinearGroup (Fin n) K} (hs : s ∈ scalars n K) : s = 1 := by
@@ -79,12 +81,6 @@ theorem units_pow_eq_one_of_not_dvd {E : Type*} [Field E] [Algebra K E] [Finite 
   rw [← h1]
   exact orderOf_dvd_natCard _
 
-theorem scalar_commute (c : Kˣ) (X : GL (Fin n) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) c * X = X * Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul]
-  exact Matrix.scalar_commute _ (fun _ => Commute.all _ _) _
-
 theorem scalar_eq_one_iff (hn : 0 < n) {c : Kˣ} :
     Matrix.GeneralLinearGroup.scalar (Fin n) c = 1 ↔ c = 1 := by
   constructor
@@ -103,10 +99,10 @@ theorem commutator_scalar_pow_eq_one (hn : 0 < n) {A B : GL (Fin n) K} {p : ℕ}
   have h1 : B * A * B⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin n) ζ * A := by
     rw [← hζ, inv_mul_cancel_right]
   have h2 : (B * A * B⁻¹) ^ p = B * A ^ p * B⁻¹ := conj_pow
-  rw [h1, (Commute.mul_pow (scalar_commute ζ A)), hA] at h2
+  rw [h1, (Commute.mul_pow (RankThree.UnitaryDescent.scalar_mul_comm ζ A)), hA] at h2
   have h3 : B * Matrix.GeneralLinearGroup.scalar (Fin n) c * B⁻¹ =
       Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-    rw [← scalar_commute c B, mul_assoc, mul_inv_cancel, mul_one]
+    rw [← RankThree.UnitaryDescent.scalar_mul_comm c B, mul_assoc, mul_inv_cancel, mul_one]
   rw [h3] at h2
   have h5 : Matrix.GeneralLinearGroup.scalar (Fin n) (ζ ^ p) * Matrix.GeneralLinearGroup.scalar (Fin n) c =
       1 * Matrix.GeneralLinearGroup.scalar (Fin n) c := by

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.TitsOver.Check
 public import CFSG.Certificates.Kernel.MaxD2.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.FusD2PermSound
 public import CFSG.Sporadic.Schreier.PairWords
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -32,7 +34,7 @@ theorem InH.mul {H : Subgroup (Equiv.Perm (Fin n))} {p q : Nat} (hp : InH H w p)
 
 theorem InH.one {H : Subgroup (Equiv.Perm (Fin n))} (hn : szOK n w = true) :
     InH H w (pidn n w) :=
-  ⟨pidn_canon hn, 1, H.one_mem, by rw [← id_u hn]; exact TabRep.idTab⟩
+  ⟨pidn_canon hn, 1, H.one_mem, by rw [← PEnum.idTab_unpack hn]; exact TabRep.idTab⟩
 
 theorem InH.eq_of_base {H : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat} {nb : Nat}
     {B : Nat → Nat} (hF : BaseFaithful H bs) (hB : BaseOK n nb B bs) {p q : Nat}
@@ -45,7 +47,7 @@ theorem InH.eq_of_base {H : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat} {nb :
     obtain ⟨s, hs, e⟩ := hB.2 x hx
     have h1 := hpg.apply x
     have h2 := hqg.apply x
-    rw [get_u x.isLt, ← e] at h1 h2
+    rw [SporSch.unpack_getT x.isLt, ← e] at h1 h2
     apply Fin.ext
     rw [← h1, ← h2]
     exact h s hs
@@ -55,50 +57,6 @@ theorem InH.eq_of_base {H : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat} {nb :
   rw [inv_mul_eq_one] at h1
   subst h1
   exact u_inj hp1 hq1 (hpg.tab_eq hqg)
-
-theorem lexLtK_iffB {a b c d : Nat} : lexLtK a b c d = true ↔ LexLt a b c d := by
-  unfold lexLtK LexLt
-  simp only [PK.bIf_eq, Nat.blt_eq, Nat.beq_eq]
-  by_cases h : a < c
-  · simp [h]
-  · simp [h]
-
-theorem inj_of_sortB {cnt : Nat} {T S SI : Nat → Nat}
-    (hS : ∀ i < cnt, S i < cnt ∧ SI (S i) = i ∧ (i + 1 < cnt → T (S i) < T (S (i + 1)))) :
-    ∀ a < cnt, ∀ b < cnt, T a = T b → a = b := by
-  have hmono : ∀ i j, i < j → j < cnt → T (S i) < T (S j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) ((hS j (by omega)).2.2 hj)
-      · subst h
-        exact (hS i (by omega)).2.2 hj
-  have hsurj : ∀ a < cnt, ∃ i < cnt, S i = a := by
-    classical
-    have himg : (Finset.range cnt).image S = Finset.range cnt := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-        exact Finset.mem_range.2 (hS i (Finset.mem_range.1 hi)).1
-      · rw [Finset.card_image_of_injOn]
-        intro i hi j hj e
-        have h1 := (hS i (Finset.mem_range.1 hi)).2.1
-        have h2 := (hS j (Finset.mem_range.1 hj)).2.1
-        rw [← h1, ← h2]
-        exact congrArg SI e
-    intro a ha
-    have : a ∈ (Finset.range cnt).image S := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := hsurj a ha
-  obtain ⟨j, hj, rfl⟩ := hsurj b hb
-  rcases Nat.lt_trichotomy i j with h | h | h
-  · exact absurd e (Nat.ne_of_lt (hmono i j h hj))
-  · rw [h]
-  · exact absurd e.symm (Nat.ne_of_lt (hmono j i h hi))
 
 theorem penumPtB_spec {m nw k cnt nb i : Nat} {G B T PL POS SRT SRI : Nat → Nat}
     (h : penumPtBK n w m nw G k cnt nb B T PL POS SRT SRI i = true) :
@@ -123,7 +81,7 @@ theorem penumPtB_spec {m nw k cnt nb i : Nat} {G B T PL POS SRT SRI : Nat → Na
     refine ⟨h1, h2, Nat.eq_of_beq_eq_true h3, fun hc => ?_⟩
     have hc' : Nat.succ i < cnt := hc
     simp only [hc', ↓reduceIte] at h4
-    exact lexLtK_iffB.1 h4
+    exact PEnum.lexLtK_iff'.1 h4
   · have hq := (PK.allN_iff.1 hpos) j hj
     simp only [PK.strictB_eq, Nat.mul_eq, Nat.add_eq, Bool.and_eq_true,
       Nat.blt_eq] at hq
@@ -139,7 +97,7 @@ theorem penumPtB_spec {m nw k cnt nb i : Nat} {G B T PL POS SRT SRI : Nat → Na
           Bool.eq_false_iff.2 fun h => h0 (Nat.eq_of_beq_eq_true h)
         rw [PK.bIf_eq, e] at h3
         intro hl
-        rw [← lexLtK_iffB] at hl
+        rw [← PEnum.lexLtK_iff'] at hl
         simp only [Bool.false_eq_true, ↓reduceIte, hl] at h3
   · rw [PK.strictB_eq] at hs
     simp only [PK.bIf_eq, Bool.and_eq_true, Nat.blt_eq] at hs
@@ -201,12 +159,12 @@ theorem penumBK_left_sound {H : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat}
     rw [(hgj j hj).1]
     exact comp_u (hgj j hj).2 ht
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortB (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2
   have R : Replay (leftStep n gens) k (idTab n) cnt (fun i => unpack n w (T i)) (parOf PL)
       (labOf PL) (fun h j => r32 POS (h * k + j)) := by
     refine ⟨hc0, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · change unpack n w (T 0) = idTab n
-      rw [hT0', ← id_u hn]
+      rw [hT0', ← PEnum.idTab_unpack hn]
     · unfold parOf
       rw [Nat.eq_of_beq_eq_true hPL0]
       rfl
@@ -282,7 +240,7 @@ theorem wordPt_eq {S : List (Equiv.Perm (Fin n))} {gs gi : Array Tab} {kL : Nat}
       exact (wordVal S wd ⟨x, hx⟩).isLt
     change strictN (wordPtK (letF Lf Li) wd x) (fun y => letF Lf Li (icode z) y) =
       (comp n _ (Certificates.FusD2Perm.wordT n gs gi wd))[x]!
-    rw [PK.strictN_eq, ih, comp_get hx]
+    rw [PK.strictN_eq, ih, KC.SuzI301Lin.comp_get hx]
     unfold letF
     rw [PK.nIf_eq, icode_div, icode_land]
     by_cases hz : 0 < z

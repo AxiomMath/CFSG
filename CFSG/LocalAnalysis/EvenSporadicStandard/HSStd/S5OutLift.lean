@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Rho3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Rho2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,39 +18,6 @@ open Subgroup Equiv
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {W X : Type} [Group W]
   [Group X] [Finite W]
-
-omit [Finite G] in
-theorem mem_of_central_two {C S : Subgroup G} (hSC : S ≤ C) (hS2 : IsPGroup 2 S)
-    (hSidx : ¬ 2 ∣ S.relIndex C) {t : G} (htC : t ∈ C) (ht2 : t * t = 1)
-    (hcen : ∀ c ∈ C, c * t = t * c) : t ∈ S := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set tC : ↥C := ⟨t, htC⟩ with htCdef
-  have htsq : tC * tC = 1 := Subtype.ext ht2
-  have hnorm : (zpowers tC).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hn
-    have hc : g * tC = tC * g := Subtype.ext (by simpa using hcen g.1 g.2)
-    have : g * tC ^ k * g⁻¹ = tC ^ k := by
-      rw [(Commute.zpow_right (show Commute g tC from hc) k).eq]
-      simp
-    rw [this]
-    exact zpow_mem_zpowers _ _
-  have hpt : IsPGroup 2 (zpowers tC) := by
-    have hdvd : orderOf tC ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact htsq)
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · refine IsPGroup.of_card (n := 0) ?_
-      rw [Nat.card_zpowers, h]
-      simp
-    · refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, h]
-      simp
-  have hSp : IsPGroup 2 (S.subgroupOf C) :=
-    IsPGroup.of_equiv hS2 (Subgroup.subgroupOfEquivOfLe hSC).symm
-  have hidx : ¬ 2 ∣ (S.subgroupOf C).index := hSidx
-  have hle := hpt.le_sylow_of_normal (hSp.toSylow hidx)
-  have htm : tC ∈ (hSp.toSylow hidx : Subgroup ↥C) := hle (mem_zpowers tC)
-  exact htm
 
 theorem outer_choice_abstract (D : AutModelData L W X)
     (hL : t ∈ centralizer (L : Set G)) (ht2 : t * t = 1) (htL : t ∉ L)
@@ -69,7 +41,7 @@ theorem outer_choice_abstract (D : AutModelData L W X)
   set C : Subgroup G := centralizer ({t} : Set G) with hCdef
   set N' : Subgroup G := L ⊔ zpowers t with hN'def
   have htC : t ∈ C := mem_centralizer_singleton_iff.2 rfl
-  have hLC : L ≤ C := le_centralizer_of_mem_centralizer hL
+  have hLC : L ≤ C := le_centralizer_singleton_of_mem hL
   have ht1 : t ≠ 1 := fun h => htL (h ▸ L.one_mem)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf t = 2 := orderOf_eq_prime (by rwa [pow_two]) ht1
@@ -85,7 +57,7 @@ theorem outer_choice_abstract (D : AutModelData L W X)
   have hzp : ∀ a : G, a ∈ zpowers t → a = 1 ∨ a = t := by
     intro a ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 ha
-    exact zpow_eq_one_or_self ht2 j
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j
   obtain ⟨htS, hSwp, hSwidx⟩ := sylow_range_rhoC D hL ht2 htL hC hker hidx hW S hSC hS2 hSidx
   set σ : S →* W := ρ.comp (Subgroup.inclusion hSC) with hσdef
   set zw : W := D.ι (D.θ ⟨z, hzL⟩) with hzw

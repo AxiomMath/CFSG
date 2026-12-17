@@ -5,10 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusFam
 public import CFSG.LieType.SeitzGeneration.ExcHigh.F4Two
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.RouteD.MultiModelGlue
 public import CFSG.ClassicalInvolution.RouteD.MultiStarStd
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -45,11 +43,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -81,15 +77,19 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -136,7 +136,7 @@ theorem factorization_sq_sub_one_of_orderOf_eq_two {p q : ℕ} (hp : p.Prime) (h
     intro h
     exact hnd (by rw [h]; exact dvd_zero p)
   have hq2 : q + 1 ≠ 0 := by omega
-  rw [hs, Nat.factorization_mul hq1 hq2, Finsupp.add_apply,
+  rw [hs, Nat.factorization_mul hq1 hq2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd]
   simp
 
@@ -152,7 +152,7 @@ theorem factorization_card_adjointGroup_F4_of_orderOf_eq_two (K : Type) [Field K
   obtain ⟨had, -⟩ := dvd_add_one_and_not_dvd_sub_one_of_orderOf_eq_two (p := p) hp hq2 he
   have hfac := factorization_sq_sub_one_of_orderOf_eq_two (p := p) hp hq2 he
   have hcard := CFSG.LieType.SeitzGeneration.ExcHigh.factorization_card_F4_of_dvd_add_one
-    (K := K) hp (five_le_of_three_lt hp hp3) had
+    (K := K) hp (five_le_of_prime hp hp3) had
   rw [hcard, hfac, Nat.mul_comm 4, pow_mul]
 
 theorem sylowTorus_F4_two (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -207,7 +207,7 @@ theorem sylowTorus_F4_two (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prim
       (Units.map (entrywiseHom Fr))) := by
     show IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem Tag.F4) L w) Fr)
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin Tag.F4.rank) (Fin Tag.F4.rank) ℤ :=
     M - (Nat.card K : ℤ) • (1 : Matrix (Fin Tag.F4.rank) (Fin Tag.F4.rank) ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval (Nat.card K : ℤ)).natAbs :=

@@ -7,6 +7,14 @@ public import CFSG.RankThree.GF2n.Tim77.Sec46
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.CGT.Timmesfeld75.BenderInputs6
 public import CFSG.RankThree.GF2n.Tim77.Sec47Gen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 namespace CFSG.RankThree.GF2n.Tim77
 
@@ -26,7 +34,7 @@ theorem sec47_inter_Q (h : Sec3Ctx A Abar S₀ B)
     (hS : ∀ b ∈ B, b ≠ 1 → Section3.IsSChoice A Abar S₀ B b)
     {z x : G} (hz : z ∈ Sec45Z A Abar B) (hxA : x ∈ conjSubgroup z A)
     (hxQ : x ∈ Sec45Q A Abar B) : x ∈ conjSubgroup z (Section3.A0 A Abar) := by
-  obtain ⟨x₀, hx₀, hx₀1⟩ := sec32a_exists_mem_ne_one h.setup.Lb_ne_bot
+  obtain ⟨x₀, hx₀, hx₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot h.setup.Lb_ne_bot
   have hB1 : (1 : G) ∈ B := B.one_mem
   have hTIz : IsTI (conjSubgroup z Abar) := by
     obtain ⟨g, hg⟩ := h.exists_abar_eq
@@ -46,7 +54,7 @@ theorem sec47_inter_Q (h : Sec3Ctx A Abar S₀ B)
     sec46_hNc h hS x hxQ _ hyQ
   have hN : x ∈ normalizer (conjSubgroup z Abar : Set G) :=
     mem_normalizer_of_commute_of_isTI hTIz hy hy1 hcomm
-  rw [h.a0_eq, sec41g_conj_inf_normalizer]
+  rw [h.a0_eq, sec41_conj_inf_normalizer]
   exact Subgroup.mem_inf.mpr ⟨hxA, hN⟩
 
 theorem sec47_comm_of_quot (h : Sec3Ctx A Abar S₀ B)
@@ -112,18 +120,6 @@ theorem sec47_le_comap {N T : Subgroup G} {g : G} (hT : ∀ t ∈ T, g * t * g�
   rw [Subgroup.mem_comap]
   exact hT t ht
 
-omit [Finite G] in
-theorem sec47_mem_normalizer_of_invol {N : Subgroup G} {g : G} (hg : g * g = 1)
-    (hN : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : g ∈ normalizer (N : Set G) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => hN x hx, fun hx => ?_⟩
-  have h2 := hN _ hx
-  have e : g * (g * x * g⁻¹) * g⁻¹ = x := by
-    rw [hinv]
-    calc g * (g * x * g) * g = (g * g) * x * (g * g) := by simp only [mul_assoc]
-      _ = x := by rw [hg, one_mul, mul_one]
-  rwa [e] at h2
-
 @[expose] def sec47P (A Abar B : Subgroup G) : Subgroup G :=
   ⨆ (y : G) (_ : y ∈ Sec45Z A Abar B ∧ conjSubgroup y A ≤ centralizer (A : Set G)),
     conjSubgroup y (Section3.A0 A Abar)
@@ -155,11 +151,6 @@ theorem sec47P_centralized_by (h : Sec3Ctx A Abar S₀ B)
     exact sec47P_comm h hS hy hyC he hw.1 hw.2 (conjSubgroup_mono h.setup.L_le hx)
   exact Subgroup.mem_centralizer_iff.mp (hP hx) e (Set.mem_singleton e)
 
-omit [Finite G] in
-theorem sec47_conj_eq_of_comm {g t : G} (h : g * t = t * g) : g * t * g⁻¹ = t := by
-  rw [h]
-  group
-
 theorem sec47P_comm_A (h : Sec3Ctx A Abar S₀ B)
     (_hS : ∀ b ∈ B, b ≠ 1 → Section3.IsSChoice A Abar S₀ B b)
     {α x : G} (hα : α ∈ A) (hx : x ∈ sec47P A Abar B) : α * x = x * α := by
@@ -178,7 +169,7 @@ theorem sec47_fam (h : Sec3Ctx A Abar S₀ B)
     ∃ y ∈ Sec45Z A Abar B, e ∈ conjSubgroup y A ∧ e ∉ conjSubgroup y (Section3.A0 A Abar) ∧
       conjSubgroup y A ≤ centralizer (A : Set G) := by
   obtain ⟨y, hy, a, ha, haA₀, rfl⟩ := sec41g_mem_D.mp he
-  refine ⟨y, hy, sec41g_mem_conj ha, sec41g_not_mem_conj haA₀, ?_⟩
+  refine ⟨y, hy, Stroth80.endgE_conj_mem ha, sec41g_not_mem_conj haA₀, ?_⟩
   have hα1 : α ∈ conjSubgroup (1 : G) A := by rw [conjSubgroup_one]; exact hα
   have hαA01 : α ∉ conjSubgroup (1 : G) (Section3.A0 A Abar) := by
     rw [conjSubgroup_one]; exact hαA₀
@@ -186,7 +177,7 @@ theorem sec47_fam (h : Sec3Ctx A Abar S₀ B)
     have e1 : y * a * y⁻¹ * α = α * (y * a * y⁻¹) := heα
     rw [e1, mul_inv_cancel]
     exact Subgroup.one_mem _
-  have hcomm := sec47_comm_of_quot h hS hy (Subgroup.one_mem _) (sec41g_mem_conj ha)
+  have hcomm := sec47_comm_of_quot h hS hy (Subgroup.one_mem _) (Stroth80.endgE_conj_mem ha)
     (sec41g_not_mem_conj haA₀) hα1 hαA01 hc
   simp only [conjSubgroup_one] at hcomm
   intro x hx
@@ -224,16 +215,16 @@ theorem sec47_normalizes_fam (h : Sec3Ctx A Abar S₀ B)
   have hA0N : Section3.A0 A Abar ≤ sec47N1 A Abar B h₀ := le_sup_left.trans le_sup_left
   have hhN : conjSubgroup h₀ (Section3.A0 A Abar) ≤ sec47N1 A Abar B h₀ := le_sup_right
   have hcA0 : ∀ t ∈ Section3.A0 A Abar, e * t * e⁻¹ = t := fun t ht =>
-    sec47_conj_eq_of_comm
+    conj_of_comm
       (Subgroup.mem_centralizer_iff.mp (hyC he) t (h.setup.L_le ht)).symm
   have hcP : ∀ t ∈ sec47P A Abar B, e * t * e⁻¹ = t := fun t ht =>
-    sec47_conj_eq_of_comm (sec47P_centralized_by h hS hy hyC he t ht)
+    conj_of_comm (sec47P_centralized_by h hS hy hyC he t ht)
   have hcH : ∀ t ∈ conjSubgroup h₀ (Section3.A0 A Abar),
       e * t * e⁻¹ ∈ sec47N1 A Abar B h₀ := by
     intro t ht
     by_cases hc : ∀ x ∈ conjSubgroup y A, ∀ v ∈ conjSubgroup h₀ A, x * v = v * x
     · have ht' : t ∈ conjSubgroup h₀ A := conjSubgroup_mono h.setup.L_le ht
-      rw [sec47_conj_eq_of_comm (hc e he t ht')]
+      rw [conj_of_comm (hc e he t ht')]
       exact hhN ht
     · have S := sec41g_prop24 h (sec46_hAN h hS) (sec46_hNc h hS) hy hh₀ hc
       have hM := S.sup_le_normalizer_M
@@ -247,7 +238,7 @@ theorem sec47_normalizes_fam (h : Sec3Ctx A Abar S₀ B)
       have hA₀le : conjSubgroup h₀ (Section3.A0 A Abar) ≤
           conjSubgroup y (Section3.A0 A Abar) ⊔ conjSubgroup h₀ (Section3.A0 A Abar) := le_sup_right
       exact hMN ((Subgroup.mem_normalizer_iff.mp hen t).mp (hA₀le ht))
-  apply sec47_mem_normalizer_of_invol hee
+  apply normalizer_of_stable hee
   have hsup : sec47N1 A Abar B h₀ ≤ (sec47N1 A Abar B h₀).comap (MulAut.conj e).toMonoidHom :=
     sup_le (sup_le (sec47_le_comap fun t ht => by rw [hcA0 t ht]; exact hA0N ht)
       (sec47_le_comap fun t ht => by rw [hcP t ht]; exact hPN ht))
@@ -262,15 +253,15 @@ theorem sec47_normalizes_alpha (h : Sec3Ctx A Abar S₀ B)
   have hA0N : Section3.A0 A Abar ≤ sec47N1 A Abar B h₀ := le_sup_left.trans le_sup_left
   have hhN : conjSubgroup h₀ (Section3.A0 A Abar) ≤ sec47N1 A Abar B h₀ := le_sup_right
   have hcA0 : ∀ t ∈ Section3.A0 A Abar, α * t * α⁻¹ = t := fun t ht =>
-    sec47_conj_eq_of_comm (h.setup.comm_A hα (h.setup.L_le ht))
+    conj_of_comm (h.setup.comm_A hα (h.setup.L_le ht))
   have hcP : ∀ t ∈ sec47P A Abar B, α * t * α⁻¹ = t := fun t ht =>
-    sec47_conj_eq_of_comm (sec47P_comm_A h hS hα ht)
+    conj_of_comm (sec47P_comm_A h hS hα ht)
   have hcH : ∀ t ∈ conjSubgroup h₀ (Section3.A0 A Abar),
       α * t * α⁻¹ ∈ sec47N1 A Abar B h₀ := by
     intro t ht
     by_cases hc : ∀ x ∈ A, ∀ v ∈ conjSubgroup h₀ A, x * v = v * x
     · have ht' : t ∈ conjSubgroup h₀ A := conjSubgroup_mono h.setup.L_le ht
-      rw [sec47_conj_eq_of_comm (hc α hα t ht')]
+      rw [conj_of_comm (hc α hα t ht')]
       exact hhN ht
     · have S := sec41g_prop24 h (sec46_hAN h hS) (sec46_hNc h hS) (Subgroup.one_mem _) hh₀
         (by simpa only [conjSubgroup_one] using hc)
@@ -285,7 +276,7 @@ theorem sec47_normalizes_alpha (h : Sec3Ctx A Abar S₀ B)
       have hA₀le : conjSubgroup h₀ (Section3.A0 A Abar) ≤
           Section3.A0 A Abar ⊔ conjSubgroup h₀ (Section3.A0 A Abar) := le_sup_right
       exact hMN ((Subgroup.mem_normalizer_iff.mp hen t).mp (hA₀le ht))
-  apply sec47_mem_normalizer_of_invol hαα
+  apply normalizer_of_stable hαα
   have hsup : sec47N1 A Abar B h₀ ≤ (sec47N1 A Abar B h₀).comap (MulAut.conj α).toMonoidHom :=
     sup_le (sup_le (sec47_le_comap fun t ht => by rw [hcA0 t ht]; exact hA0N ht)
       (sec47_le_comap fun t ht => by rw [hcP t ht]; exact hPN ht))
@@ -303,7 +294,7 @@ theorem sec47_normalizes_gamma (h : Sec3Ctx A Abar S₀ B)
     refine iSup_le fun w => iSup_le fun hw => ?_
     refine sec47_le_comap fun x hx => ?_
     by_cases hc2 : ∀ u ∈ conjSubgroup w A, ∀ v ∈ conjSubgroup h₀ A, u * v = v * u
-    · rw [sec47_conj_eq_of_comm (hc2 x (conjSubgroup_mono h.setup.L_le hx) γ hγ).symm]
+    · rw [conj_of_comm (hc2 x (conjSubgroup_mono h.setup.L_le hx) γ hγ).symm]
       exact hPN (sec47_conj_le_P hw.1 hw.2 hx)
     · have S := sec41g_prop24 h (sec46_hAN h hS) (sec46_hNc h hS) hw.1 hh₀ hc2
       have hM := S.sup_le_normalizer_M
@@ -320,7 +311,7 @@ theorem sec47_normalizes_gamma (h : Sec3Ctx A Abar S₀ B)
   have hA0c : Section3.A0 A Abar ≤ (sec47N1 A Abar B h₀).comap (MulAut.conj γ).toMonoidHom := by
     refine sec47_le_comap fun t ht => ?_
     by_cases hcA : ∀ x ∈ A, ∀ v ∈ conjSubgroup h₀ A, x * v = v * x
-    · rw [sec47_conj_eq_of_comm (hcA t (h.setup.L_le ht) γ hγ).symm]
+    · rw [conj_of_comm (hcA t (h.setup.L_le ht) γ hγ).symm]
       exact hA0N ht
     · have S := sec41g_prop24 h (sec46_hAN h hS) (sec46_hNc h hS) (Subgroup.one_mem _) hh₀
         (by simpa only [conjSubgroup_one] using hcA)
@@ -338,9 +329,9 @@ theorem sec47_normalizes_gamma (h : Sec3Ctx A Abar S₀ B)
       (sec47N1 A Abar B h₀).comap (MulAut.conj γ).toMonoidHom := by
     refine sec47_le_comap fun t ht => ?_
     have ht' : t ∈ conjSubgroup h₀ A := conjSubgroup_mono h.setup.L_le ht
-    rw [sec47_conj_eq_of_comm (sec47_comm_conj h hγ ht')]
+    rw [conj_of_comm (sec47_comm_conj h hγ ht')]
     exact hhN ht
-  apply sec47_mem_normalizer_of_invol hγγ
+  apply normalizer_of_stable hγγ
   have hsup : sec47N1 A Abar B h₀ ≤
       (sec47N1 A Abar B h₀).comap (MulAut.conj γ).toMonoidHom :=
     sup_le (sup_le hA0c hPc) hhc
@@ -507,10 +498,10 @@ theorem sec47_family_lift
     rw [e1]
     exact (Sec45Q A Abar B).inv_mem hQ'
   have hcomm := sec47_comm_of_quot h hS (y := z₁) (w := 1) z₁.2 (Subgroup.one_mem _)
-    (sec41g_mem_conj hα) (sec41g_not_mem_conj hαA₀)
+    (Stroth80.endgE_conj_mem hα) (sec41g_not_mem_conj hαA₀)
     (by rw [conjSubgroup_one]; exact hα) (by rw [conjSubgroup_one]; exact hαA₀) hc'
   refine ⟨e, hE, ?_, heZ, hφe⟩
-  have := hcomm e (sec41g_mem_conj hα) α (by rw [conjSubgroup_one]; exact hα)
+  have := hcomm e (Stroth80.endgE_conj_mem hα) α (by rw [conjSubgroup_one]; exact hα)
   exact this
 
 theorem sec47_gen_Z
@@ -721,7 +712,7 @@ theorem sec47_twist_contra
     rw [← hgβ]
     simp only [commutatorElement_def]
     group
-  obtain ⟨a₀, ha₀, ha₀1⟩ := sec32a_exists_mem_ne_one h.a0_ne_bot
+  obtain ⟨a₀, ha₀, ha₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot h.a0_ne_bot
   have ha₀Q : a₀ ∈ Sec45Q A Abar B := sec46_A0_le_Q A Abar B ha₀
   have hβa₀ : β * a₀ = a₀ * β := by
     have h1 : ⁅g, α⁆ * a₀ = a₀ * ⁅g, α⁆ := (htw _ hmM a₀ ha₀Q)
@@ -779,7 +770,7 @@ theorem sec47_Q_normalizes_N1 (h : Sec3Ctx A Abar S₀ B)
   intro q hq
   refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
   · have hxQ := sec47_N1_le_Q h hS hh₀ hx
-    rw [sec47_conj_eq_of_comm (sec46_hNc h hS q hq x hxQ)]
+    rw [conj_of_comm (sec46_hNc h hS q hq x hxQ)]
     exact hx
   · have hyQ := sec47_N1_le_Q h hS hh₀ hx
     have hcomm := sec46_hNc h hS (q⁻¹) ((Sec45Q A Abar B).inv_mem hq) _ hyQ
@@ -1043,7 +1034,7 @@ theorem sec47_R_index_le (h : Sec3Ctx A Abar S₀ B)
     apply Subtype.ext
     apply Subtype.ext
     exact h1
-  have hYA : Nat.card Y = Nat.card (Section3.A0 A Abar) := card_conjSubgroup h₀ _
+  have hYA : Nat.card Y = Nat.card (Section3.A0 A Abar) := Stroth80.natCard_conjSubgroup h₀ _
   calc RN.index ≤ U.index := hUR'
     _ ≤ Nat.card T := hU1
     _ ≤ Nat.card Y := hTY
@@ -1121,7 +1112,7 @@ theorem sec47_H_index_le (h : Sec3Ctx A Abar S₀ B)
   rw [hker, Subgroup.index_ker]
   calc Nat.card φ.range ≤ Nat.card (conjSubgroup h₀ (Section3.A0 A Abar) : Subgroup G) :=
         Subgroup.card_le_of_le hrange
-    _ = Nat.card (Section3.A0 A Abar) := card_conjSubgroup h₀ _
+    _ = Nat.card (Section3.A0 A Abar) := Stroth80.natCard_conjSubgroup h₀ _
 
 theorem sec47_index_inf_le {Γ : Type} [Group Γ] [Finite Γ] (R K : Subgroup Γ) (a : ℕ)
     (hR : R.index ≤ a) (hK : K.index ≤ a) : Nat.card (Γ ⧸ (R ⊓ K)) ≤ a ^ 2 := by
@@ -1168,7 +1159,7 @@ theorem sec47_commutator_le_of_central {K : Type} [Group K] (W : Subgroup K)
   set c2 := w2⁻¹ * k2 with hc2def
   have hk1 : k1 = w1 * c1 := by rw [hc1def]; group
   have hk2 : k2 = w2 * c2 := by rw [hc2def]; group
-  rw [hk1, hk2, sec47_commutatorElement_mul_mul_central hc1 hc2]
+  rw [hk1, hk2, sd_commutator_mul_central hc1 hc2]
   exact Subgroup.commutator_mem_commutator hw1 hw2
 
 theorem sec47_M_perf [hN : ((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B)).Normal]
@@ -1426,16 +1417,6 @@ theorem sec47_E_conj_B (h : Sec3Ctx A Abar S₀ B) {b e : G} (hb : b ∈ B)
   calc b * (y * a * y⁻¹) * b⁻¹ = (b * y * b⁻¹) * (b * a * b⁻¹) * (b * y * b⁻¹)⁻¹ := by group
     _ = (b * y * b⁻¹) * a * (b * y * b⁻¹)⁻¹ := by rw [hba]
 
-theorem sec47_aut_center {K : Type} [Group K] (e : MulAut K) (k : K)
-    (hk : k ∈ Subgroup.center K) : e k ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨g', rfl⟩ := e.surjective g
-  have hk' : ∀ y : K, y * k = k * y := fun y => Subgroup.mem_center_iff.mp hk y
-  have := congrArg e (hk' g')
-  simp only [map_mul] at this
-  exact this
-
 theorem sec47_top_elemAbelian {G : Type} [Group G] {H : Subgroup G}
     (hH : CFSG.Open.IsElemAbelian 2 H) : CFSG.Open.IsElemAbelian 2 (⊤ : Subgroup ↥H) := by
   refine ⟨⟨⟨fun x y => Subtype.ext (hH.1.is_comm.comm x.1 y.1)⟩⟩, ?_⟩
@@ -1504,7 +1485,7 @@ theorem sec47_sigma_inj
     (sec47Phi h) hY1
   have hY2 : ∀ b : ↥B, ∀ k ∈ Subgroup.center (sec47Kz A Abar B),
       σ₁ b k ∈ Subgroup.center (sec47Kz A Abar B) :=
-    fun b k hk => sec47_aut_center (σ₁ b) k hk
+    fun b k hk => center_invariant (σ₁ b) k hk
   obtain ⟨σ₂, hσ₂⟩ := sec47_quot_hom (Subgroup.center (sec47Kz A Abar B)) σ₁ hY2
   refine ⟨σ₂, ?_⟩
   rw [injective_iff_map_eq_one]
@@ -1560,19 +1541,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgro
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {A Abar S₀ B : Subgroup G}
-
-theorem sec47_comap_elemAbelian {X Y : Type} [Group X] [Group Y] {Z : Subgroup Y} {f : X →* Y}
-    (hf : Function.Injective f) (hZ : IsElemAbelian 2 Z) : IsElemAbelian 2 (Z.comap f) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · simp only [Subgroup.coe_mul, map_mul]
-    exact IsElemAbelian.comm hZ (Subgroup.mem_comap.mp x.2) (Subgroup.mem_comap.mp y.2)
-  · rw [map_pow, map_one]
-    exact hZ.2 _ (Subgroup.mem_comap.mp hx)
-
-omit [Finite G] in
-theorem sec47_subgroupOf_elemAbelian {Q Z : Subgroup G} (hQ : IsElemAbelian 2 Q) :
-    IsElemAbelian 2 (Q.subgroupOf Z) :=
-  sec47_comap_elemAbelian (f := Z.subtype) Subtype.val_injective hQ
 
 omit [Finite G] in
 theorem sec47_C_normal {Q Z : Subgroup G} :
@@ -1636,7 +1604,7 @@ theorem sec47_sz_facts {L : Type} [Group L] [Finite L] {k : ℕ} (hk : 1 ≤ k)
     (e : L ≃* CFSG.Open.Sz k) : IsSimpleGroup L ∧ Group.IsPerfect L := by
   have : IsSimpleGroup (CFSG.Open.Sz k) :=
     CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup (n := k) hk
-  have hpS := CFSG.SectionRank.suzukiMatrixGroup_isPerfect k (by omega)
+  have hpS := BenderSuzuki.External.suzukiMatrixGroup_isPerfect k (by omega)
   have : Group.IsPerfect (CFSG.Open.Sz k) :=
     Group.IsPerfect.ofSurjective
       (f := (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv k).symm.toMonoidHom)
@@ -1689,7 +1657,7 @@ theorem sec47_V_action
           (Sec45Z A Abar B)).subgroupOf ((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B))))) ∧
       ∃ y ∈ commutator (↥(Sec45Z A Abar B) ⧸ (Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B)),
         ρ y ≠ 1 := by
-  have hNel := sec47_subgroupOf_elemAbelian (Z := Sec45Z A Abar B)
+  have hNel := LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf (H := Sec45Z A Abar B)
     (sec46_Q_elemAbelian h hS)
   obtain ⟨ρ, hρ, hV⟩ := sec47_quot_action ((Sec45Q A Abar B).subgroupOf (Sec45Z A Abar B))
     ((Sec45Q A Abar B ⊓ Subgroup.centralizer (Sec45Z A Abar B : Set G)).subgroupOf
@@ -1733,7 +1701,7 @@ theorem sec47_core
     exact isElemAbelian_conj h.hyp.elemAbelian g
   have hBcard : Nat.card B = Nat.card A := by
     rw [hgB]
-    exact card_conjSubgroup g A
+    exact Stroth80.natCard_conjSubgroup g A
   have hA_rel : Nat.card A = 2 * Nat.card (Section3.A0 A Abar) := by
     have e1 := Subgroup.relIndex_mul_card (H := Section3.A0 A Abar) (K := A)
     rw [inf_eq_left.mpr hA0A, sec46_relIndex_A h hq] at e1

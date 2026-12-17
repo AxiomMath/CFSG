@@ -69,7 +69,7 @@ theorem exists_elemAbelian_pRank_three_of_a5Layer_unitary_le
     rw [hKn]
     exact hdiv
   obtain ⟨F₀, hF₀el, hF₀rank⟩ :=
-    exists_elemAbelian_pRank_three_of_a5Layer_unitary hℓ2 hK hfix ρ hρ hc hk hq hq2 hdiv'
+    exists_elemAbelian_pRank_three_of_fixSubgroup_unitary hℓ2 hK hfix ρ hρ hc hk hq hq2 hdiv'
   refine ⟨F₀.map J.subtype, hF₀el.map J.subtype, ?_, ?_, ?_⟩
   · exact (Subgroup.map_subtype_le F₀).trans hJx
   · exact (Subgroup.map_subtype_le F₀).trans Subgroup.le_normalizer

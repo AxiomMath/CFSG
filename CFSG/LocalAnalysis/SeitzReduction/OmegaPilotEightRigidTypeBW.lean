@@ -361,7 +361,7 @@ theorem spLeviDataE_typeC (hn : 3 ≤ n) (hq4 : 4 ≤ Nat.card K)
           (wallSingOne_sup_span (sNil s.val) hadj hNN hz h0 hy) _ (hXW₀ x x.2) (hXxs x x.2)
           (projRestrictHom hQ _ _ _ _ _ hXW₀ hW₁W₀ hπE hπU hπx hXxs x) fun u => ?_, add_comm]
         rw [projRestrictHom_apply, wallProj_apply]
-        simp only [LinearEquiv.coe_coe, sub_sub_cancel]
+        simp only [LinearEquiv.coe_toLinearMap, sub_sub_cancel]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
   refine spLeviDataE_of_wallChart hn hq4 fp hfp s hss hW hr _ hρ₁ h12 hs₁
     fun β hβE hβ m hm => ?_

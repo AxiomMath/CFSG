@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartFour.SeventeenFourPolar
 public import CFSG.OddTranspositions.PartFour.SpLineCount
 import CFSG.OddTranspositions.WidthSylow
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -125,10 +126,6 @@ theorem exists_lineMem_ncard_le_of_isSymplecticTransvection {X : Type} [Group X]
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
-theorem center_eq_bot_quotient_H (hC : HypothesisC D) :
-    Subgroup.center (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) = ⊥ :=
-  center_eq_bot_of_solvableRadical_eq_bot (solvableRadical_quotient_H hC)
-
 theorem imageClass_eq_setOf_isConj (hC : HypothesisC D)
     {s : Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)} (hs : s ∈ imageClass hC) :
     imageClass hC = {x | IsConj s x} := by
@@ -159,7 +156,7 @@ theorem blockLine_eq_insert_orbit_of_isSymplecticTransvection (h89 : PartThree.L
       ((fun x => cimg x β) '' (Malpha D hC.alpha : Set G)).ncard = 2 ^ f := by
   obtain ⟨v, hv, w, hw, hvw, hne, hcount⟩ :=
     exists_lineMem_ncard_le_of_isSymplecticTransvection
-      (center_eq_bot_quotient_H hC) hk hsp
+      (PartThree.center_Hbar_eq_bot hC) hk hsp
   rw [← imageClass_eq_setOf_isConj hC hs] at hv hw hne hcount
   exact blockLine_eq_insert_orbit_of_ncard_le h89 h113 hC hrad hW hn3 hMZ hHns
     hv hw hvw hne hcount hβ hm

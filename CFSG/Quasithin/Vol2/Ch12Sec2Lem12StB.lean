@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.C124AsmOrder
 public import CFSG.Quasithin.H13.VolIAltCoverG2
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitHatA6
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16Mod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem isSolvable_of_card_dvd_192 {X : Type} [Group X] [Finite X] (h : Nat.card
   obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp ha
   have hb' : b ∣ 3 ^ 1 := by rwa [pow_one]
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hb'
-  exact A312J2.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) hab.symm
+  exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hab.symm
 
 theorem isSolvable_of_card_dvd_24 {X : Type} [Group X] [Finite X] (h : Nat.card X ∣ 2 ^ 3 * 3) :
     Group.IsSolvable X :=
@@ -51,7 +52,7 @@ theorem commutator_eq (hLV : L ≤ Subgroup.normalizer (V : Set G)) {v : G}
     (hVL : V = ⁅V, oTwoUpper (L ⊓ Subgroup.centralizer ({v} : Set G))⁆) : ⁅V, L⁆ = V := by
   refine le_antisymm ?_ ?_
   · rw [Subgroup.commutator_comm]
-    exact Lem12.commutator_le_of_le_normalizer hLV
+    exact commutator_le_right_of_le_normalizer hLV
   · conv_lhs => rw [hVL]
     exact Subgroup.commutator_mono le_rfl ((oTwoUpper_le _).trans inf_le_left)
 
@@ -159,8 +160,8 @@ theorem simple_case_g2
   · exact isSimpleGroup_of_mem_centralizer hLV hV2 hq hO2 hirr hv hv1 hvL hK2 hVL
   exfalso
   have hsq : ∀ x : ↥V, x ^ 2 = 1 := fun x => Subtype.ext (by simpa using hV2 x x.2)
-  have hcomm := commV_autOn_eq_top hLV (commutator_eq hLV hVL)
-  have hfix := fixV_autOn_eq hLV
+  have hcomm := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV (commutator_eq hLV hVL)
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV
   have hdvd : Nat.card (autOn L V) ∣ 12096 := by
     obtain ⟨K, _, _, hK, π, hπ⟩ := hG2
     have hK2' : Nat.card K = 2 := by rw [hK, pow_one]

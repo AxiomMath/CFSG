@@ -99,12 +99,6 @@ theorem key5_flOf (f g : Fin 4 → ZMod 5) : key5 (flOf f) (flOf g) = flOf (keyV
   rw [getElem_flOf g, getElem_flOf f, getElem_flOf (keyV f g)]
   exact (val_keyV f g ⟨k, hk⟩).symm
 
-theorem ofFn_getD_eq5 {n : ℕ} {b : List ℤ} (hb : b.length = n) :
-    List.ofFn (fun i : Fin n => b.getD i 0) = b := by
-  refine List.ext_getElem (by simp [hb]) fun k h1 h2 => ?_
-  simp only [List.getElem_ofFn, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2,
-    Option.getD_some]
-
 theorem rr5_ofFn8 (v : Fin 8 → ℤ) : rr5 (List.ofFn v) = flOf (rrv v) := by
   have hlen : ∀ k, k < 4 → (e5Rows.getD k []).length = 8 := by decide
   refine List.ext_getElem (by simp [rr5, e5Rows, length_flOf]) fun k h1 h2 => ?_
@@ -113,7 +107,7 @@ theorem rr5_ofFn8 (v : Fin 8 → ℤ) : rr5 (List.ofFn v) = flOf (rrv v) := by
   have hdot : dotZ (e5Rows.getD k []) (List.ofFn v) =
       ∑ j : Fin 8, (e5Rows.getD k []).getD j 0 * v j := by
     have h := dotZ_ofFn (fun j : Fin 8 => (e5Rows.getD k []).getD j 0) v
-    rwa [ofFn_getD_eq5 (hlen k hk)] at h
+    rwa [CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ5.ofFn_getD_eq' (hlen k hk)] at h
   have hrrv : rrv v ⟨k, hk⟩ =
       ((∑ j : Fin 8, (e5Rows.getD k []).getD j 0 * v j : ℤ) : ZMod 5) := by
     simp [rrv, pairZ, E5]
@@ -260,7 +254,7 @@ theorem matVecL_ofFn (v : Fin Tag.E8.rank → ℤ) :
     have hd : dotZ (e8FourMat.getD k []) (List.ofFn v) =
         ∑ j : Fin Tag.E8.rank, (e8FourMat.getD k []).getD j 0 * v j := by
       have h := dotZ_ofFn (fun j : Fin Tag.E8.rank => (e8FourMat.getD k []).getD j 0) v
-      rwa [ofFn_getD_eq5 hrowk] at h
+      rwa [CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ5.ofFn_getD_eq' hrowk] at h
     have hRHS : (List.ofFn (e8PhiFourWeyl • v))[k]'h2 = (e8M *ᵥ v) ⟨k, hkr⟩ :=
       (List.getElem_ofFn h2).trans (congrFun (smul_e8PhiFourWeyl v) ⟨k, hkr⟩)
     have hLHS : (matVecL e8FourMat (List.ofFn v))[k]'h1 =

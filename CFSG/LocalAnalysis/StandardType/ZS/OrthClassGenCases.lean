@@ -189,7 +189,7 @@ theorem neg_mem_closure_classRefl_of_orthogonal [Module.Finite (ZMod p) U] (hp :
   have hfix : ∀ i j, i ≠ j → f i (b j) = b j := fun i j hij =>
     reflect_apply_of_polar_eq_zero (horth i j hij)
   have hneg : ∀ i, f i (b i) = - b i := fun i =>
-    CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.reflect_apply_vec_self
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq
       (by rw [hb i]; exact hc)
   obtain ⟨h1, _⟩ := ocg_list_prod_ofFn_apply f b hfix hneg
   have hspan' : Submodule.span (ZMod p) (Set.range b) = ⊤ := le_antisymm le_top hspan

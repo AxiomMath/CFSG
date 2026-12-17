@@ -42,8 +42,8 @@ theorem card_closure_pair_eq_two_mul_orderOf {u z : X} (hu : u * u = 1) (hz : z 
     apply le_antisymm
     · refine (closure_le _).mpr ?_
       intro x hx
-      have hu_mem : u ∈ zpowers (u * z) ⊔ zpowers u := mem_sup_right (mem_zpowers _)
-      have hr_mem : u * z ∈ zpowers (u * z) ⊔ zpowers u := mem_sup_left (mem_zpowers _)
+      have hu_mem : u ∈ zpowers (u * z) ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers _)
+      have hr_mem : u * z ∈ zpowers (u * z) ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers _)
       rcases hx with hx | hx
       · rw [hx]
         exact hu_mem

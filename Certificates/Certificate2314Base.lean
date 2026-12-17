@@ -13,7 +13,7 @@ open CFSG.Certificates Equiv Equiv.Perm Matrix
 
 namespace CertificateChecks.Batch2314
 
-private theorem dtCols_eq_0 : posWord8 B1enc B2enc dtWord = dtCols := by
+public theorem dtCols_eq_0 : posWord8 B1enc B2enc dtWord = dtCols := by
   decide +kernel
 
 end CertificateChecks.Batch2314

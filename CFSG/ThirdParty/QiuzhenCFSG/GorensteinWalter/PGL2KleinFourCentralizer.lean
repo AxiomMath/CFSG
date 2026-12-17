@@ -8,6 +8,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2TorusInvolutionDe
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourExceptionTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 namespace CFSG
 end CFSG
@@ -192,7 +194,7 @@ public theorem pgl2_no_kleinFour_centralizes_odd_cyclic
         have hs0I : IsInvolution s0 :=
           ⟨hs0ne, by simpa [pow_two] using hs0sq⟩
         obtain ⟨g, hgJ, hg⟩ :=
-          pgl2_inner_involutions_conjugate hK hcard htJ htI hs0J hs0I
+          inner_involutions_conjugate_in_derived hK hcard htJ htI hs0J hs0I
         exact pgl2_no_kleinFour_of_conjugate_torus_centralizer
           A V hAcyc hAne hAodd hVK hVcent htV U0 hU0cyc hw0U
             hw0sq hw0inv hcent0 (isConj_iff.mpr ⟨g, hg⟩)
@@ -228,11 +230,11 @@ public theorem pgl2_no_kleinFour_centralizes_odd_cyclic
         have hs0I : IsInvolution s0 :=
           ⟨hs0ne, by simpa [pow_two] using hs0sq⟩
         obtain ⟨g, hgJ, hg⟩ :=
-          pgl2_inner_involutions_conjugate hK hcard htJ htI hs0J hs0I
+          inner_involutions_conjugate_in_derived hK hcard htJ htI hs0J hs0I
         exact pgl2_no_kleinFour_of_conjugate_torus_centralizer
           A V hAcyc hAne hAodd hVK hVcent htV U0 hU0cyc hw0U
             hw0sq hw0inv hcent0 (isConj_iff.mpr ⟨g, hg⟩)
-    · obtain ⟨t, htV, htJ⟩ := IsConcreteLE.not_le_iff_exists.mp hVJ
+    · obtain ⟨t, htV, htJ⟩ := not_le_iff_exists_mem_notMem.mp hVJ
       have htne : t ≠ 1 := by
         intro htone
         apply htJ

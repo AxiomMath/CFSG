@@ -309,7 +309,7 @@ private theorem card_G : Nat.card G = 11232 := by
 private theorem fac13 : (Fintype.card G).factorization 13 = 1 := by
   rw [← Nat.card_eq_fintype_card, card_G]
   have h : 11232 = 13 * 864 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by decide : Nat.Prime 13),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 13 ∣ 864)]
 

@@ -220,3 +220,60 @@ end Embedding
 end FieldFour
 
 end CFSG.CharacterTheory.SteinbergBY
+
+end
+
+namespace CFSG.KC.B45M22
+open CFSG.CharacterTheory.SteinbergBY
+
+public theorem frob_ofPrime (x : ZMod 2) : FieldFour.frob (FieldFour.ofPrime x) = FieldFour.ofPrime x := by
+  rw [← RingHom.comp_apply, RingHom.ext_zmod (FieldFour.frob.comp FieldFour.ofPrime)
+    FieldFour.ofPrime]
+
+end CFSG.KC.B45M22
+
+namespace CFSG.Quasithin.HatA6
+open CFSG.CharacterTheory.SteinbergBY
+open scoped Matrix
+
+public theorem ff_add_im (x y : FieldFour) : (x + y).im = xor x.im y.im := rfl
+
+end CFSG.Quasithin.HatA6
+
+namespace CFSG.Quasithin.HatA6
+open CFSG.CharacterTheory.SteinbergBY
+open scoped Matrix
+
+public theorem ff_mul_re (x y : FieldFour) : (x * y).re = xor (x.re && y.re) (x.im && y.im) := rfl
+
+end CFSG.Quasithin.HatA6
+
+namespace CFSG.Quasithin.HatA6
+open CFSG.CharacterTheory.SteinbergBY
+open scoped Matrix
+
+public theorem ff_add_re (x y : FieldFour) : (x + y).re = xor x.re y.re := rfl
+
+end CFSG.Quasithin.HatA6
+
+namespace CFSG.Quasithin.HatA6
+open CFSG.CharacterTheory.SteinbergBY
+open scoped Matrix
+
+public theorem ff_mul_im (x y : FieldFour) :
+    (x * y).im = xor (xor (x.re && y.im) (x.im && y.re)) (x.im && y.im) := rfl
+
+end CFSG.Quasithin.HatA6
+
+namespace CFSG.Quasithin.H13.AS91
+open CFSG.CharacterTheory.SteinbergBY
+open CFSG.CharacterTheory.SteinbergBY.FieldFour
+open scoped Matrix
+
+public theorem matrix_eq_of_mulVec {A B : Matrix (Fin 6) (Fin 6) FieldFour} (hAB : ∀ x, A *ᵥ x = B *ᵥ x) :
+    A = B :=
+  Matrix.toLin'.injective (LinearMap.ext fun x => by
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      hAB])
+
+end CFSG.Quasithin.H13.AS91

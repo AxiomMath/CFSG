@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.F918H0
 public import CFSG.Quasithin.H13.VolIA38SLThree
 public import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.Quasithin.EmptyFaithful.A38cOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -67,11 +69,11 @@ theorem d36A38_holds : D36A38 := by
       simp at h1
     refine (a38Order_not_rankTwoOrder hcard ?_).elim
     refine Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, ?_⟩)))
-    rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_Sp4_pow hK, ordBC_two_two_pow hn,
+    rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_Sp4_pow hK, GroupTheory.ordBC_two_two_pow hn,
       ← pow_mul, ← pow_mul, mul_comm n 4, mul_comm n 2]
   ·
     have hs6 : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-      Vol2.Ch10.SecA.isSimpleGroup_alt (by norm_num)
+      QuasithinUnique.Bridge.alt_isSimple (by norm_num)
     have : IsSimpleGroup (FFModel.altDn 6).Gam := hs6
     have h360 := realizes_card_of_isSimpleGroup hreal
     have h360' : Nat.card ↥L = 360 := by
@@ -84,19 +86,19 @@ theorem d36A38_holds : D36A38 := by
     obtain ⟨e⟩ := realizes_nat_equiv hreal
     have hK' : Nat.card K = 2 := by simpa using hK
     exact (not_a38Order_20160 (by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_four_of_two hK'] at hcard
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL,
+        card_sl_four hK'] at hcard
       exact hcard)).elim
   ·
     obtain ⟨e⟩ := realizes_nat_equiv hreal
     have hK' : Nat.card K = 2 := by simpa using hK
     exact (not_a38Order_9999360 (by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_five_of_two hK'] at hcard
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL,
+        card_sl_five hK'] at hcard
       exact hcard)).elim
   ·
     have hs7 : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
-      Vol2.Ch10.SecA.isSimpleGroup_alt (by norm_num)
+      QuasithinUnique.Bridge.alt_isSimple (by norm_num)
     have : IsSimpleGroup (FFModel.a7Four α).Gam := hs7
     have h2520 := realizes_card_of_isSimpleGroup hreal
     have h2520' : Nat.card ↥L = 2520 := by

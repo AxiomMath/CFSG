@@ -84,7 +84,7 @@ theorem localCheck_parts :
 
 theorem mem_planeSub_of_testBit {j c : ℕ} (hc : c < 4096) (h : (wMask j).testBit c = true) :
     vecOfCode c ∈ planeSub j := by
-  rw [← testBit_wMask_iff, codeOf_vecOfCode hc]
+  rw [← testBit_wMask_iff, KC.Misc.Lines.codeOf_vecOfCode' hc]
   exact h
 
 theorem vecOfCode_normC (w : W) : vecOfCode (normC (codeOf w)) = normV w := by

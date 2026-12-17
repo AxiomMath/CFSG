@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12ZE
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.RankThree.PartOne.S10.PlaneCoreBounds
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

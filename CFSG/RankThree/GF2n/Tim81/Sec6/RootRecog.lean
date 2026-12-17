@@ -11,6 +11,7 @@ import CFSG.ClassicalGroups.UnitaryFlag.StatedBridge
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLift
 import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitClassical
 public import CFSG.Timmesfeld.Transvection.QTwoSU
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,14 +44,14 @@ private theorem exists_special_of_special_restrict_top {H : Type*} [Group H]
     refine (Timmesfeld.ARS.subgroupOf_inj_of_le le_top le_top).mp ?_
     calc C.subgroupOf ⊤ = ⁅A.subgroupOf ⊤, B.subgroupOf ⊤⁆ := hCeq
       _ = ⁅A, B⁆.subgroupOf ⊤ :=
-        Timmesfeld.ARS.Restrict.commutator_subgroupOf le_top le_top
+        rcs_commutator_subgroupOf le_top le_top
   refine ⟨?_, ?_, ?_⟩
   · rw [← hCAB]
     exact hC
-  · rw [Timmesfeld.ARS.Restrict.commutator_subgroupOf le_top le_top,
+  · rw [rcs_commutator_subgroupOf le_top le_top,
       commuting_subgroupOf_top] at hcA
     exact hcA
-  · rw [Timmesfeld.ARS.Restrict.commutator_subgroupOf le_top le_top,
+  · rw [rcs_commutator_subgroupOf le_top le_top,
       commuting_subgroupOf_top] at hcB
     exact hcB
 
@@ -143,7 +144,7 @@ theorem RootSetup.transvectionHyp (h : RootSetup X Δ f) (hPts : Tim90Points)
     have hcard := h.card_quotSub hA
     have h4 : 4 ≤ 2 ^ f := by
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num) h.two_le
+        _ ≤ 2 ^ f := pow_le_pow_right (by norm_num) h.two_le
     omega
 
 private theorem su_oddCentralSplit
@@ -269,7 +270,7 @@ theorem RootSetup.lift (h : RootSetup X Δ f) {S : Type} [Group S] [Finite S]
   obtain ⟨Ψ₀, hΨ₀⟩ := exists_lift_of_oddCentralSplit hS hπ hker hodd Φ
   have hMtop := range_sup_center_eq_top (X := X) hΦ hΨ₀
   have hM : Ψ₀.range = ⊤ :=
-    CFSG.Timmesfeld.Bridge.OddTransp.eq_top_of_sup_center_eq_top
+    eq_top_of_sup_center
       h.isPerfect.commutator_eq_top hMtop
   refine ⟨X.subtype.comp Ψ₀, ?_, ?_, ?_⟩
   · intro s hs
@@ -388,7 +389,7 @@ theorem RootSetup.recog
     obtain ⟨B, hB, rfl⟩ := hA
     rw [h.card_quotSub hB]
     calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num) h.two_le
+      _ ≤ 2 ^ f := pow_le_pow_right (by norm_num) h.two_le
   obtain ⟨f', hf', hcard', hconj'⟩ :=
     hT (quotY X) ⊤ (quotDelta X Δ) (fun _ _ => le_top)
       (transvectionHyp_restrict_top (h.transvectionHyp hPts hrank) h4)

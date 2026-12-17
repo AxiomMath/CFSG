@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -181,8 +183,6 @@ theorem s3_module_core (S W X : Subgroup Γ) (g u : Γ)
 theorem perm3_conj_inv : ∀ a b : Equiv.Perm (Fin 3), a ^ 2 = 1 → a ≠ 1 → b ^ 3 = 1 → b ≠ 1 →
     a * b * a⁻¹ * b = 1 := by decide
 
-theorem perm3_sign_pow : ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 → σ ^ 3 = 1 := by decide
-
 variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G}
 
 namespace Hyp1281Two
@@ -215,7 +215,7 @@ theorem pow_three_mem_pCoreOf_LT (h : Hyp1281Two G T M L) {x : G} (hx : x ∈ L)
     exact Int.units_pow_two _
   have hxN : (⟨x, hx⟩ : ↥L) ∈ N := by rw [htop]; exact Subgroup.mem_top _
   have h1 : Equiv.Perm.sign (h.phiS3 (ι ⟨x, hx⟩)) = 1 := hxN
-  have h2 : (h.phiS3 (ι ⟨x, hx⟩)) ^ 3 = 1 := perm3_sign_pow _ h1
+  have h2 : (h.phiS3 (ι ⟨x, hx⟩)) ^ 3 = 1 := perm_three_alternating_cube _ h1
   rw [← map_pow, ← map_pow] at h2
   exact (h.phiS3_eq_one_iff _).mp h2
 

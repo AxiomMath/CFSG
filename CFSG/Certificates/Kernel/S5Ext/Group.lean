@@ -69,8 +69,8 @@ theorem exists_conj_le {G : Type*} [Group G] [Finite G] {U S A : Subgroup G} {a 
     (hAU : A ≤ U) (hA : IsPGroup 2 A) : ∃ s ∈ U, ∀ x ∈ A, s⁻¹ * x * s ∈ S := by
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
   have hfac : (Nat.card U).factorization 2 = a := by
-    rw [hU, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [hU, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hm]
     simp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -6,6 +6,7 @@ public import CFSG.Assembly.OddCoreElimination.Coverage
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -15,23 +16,12 @@ open Subgroup CFSG.ComponentClassification
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_two_of_le {E B : Subgroup G} (hEB : E ≤ B)
-    (hB : CFSG.Assembly.IsElemAbelian 2 B) : CFSG.Assembly.IsElemAbelian 2 E :=
-  CFSG.Open.IsElemAbelian.mono hB hEB
-
-theorem isElemAbelian_two_subgroupOf {E H : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 2 E) :
-    CFSG.Assembly.IsElemAbelian 2 (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
-
-theorem orderOf_eq_two_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 2 E)
-    {x : G} (hx : x ∈ E) (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (hE.2 x hx) hx1
-
 theorem exists_card_eight_mem_of_isElemAbelian [Finite G] {B : Subgroup G}
     (hB : CFSG.Assembly.IsElemAbelian 2 B) (hB4 : 4 < Nat.card B) {t : G} (htB : t ∈ B)
     (ht : orderOf t = 2) :
     ∃ E : Subgroup G, E ≤ B ∧ CFSG.Assembly.IsElemAbelian 2 E ∧ Nat.card E = 8 ∧ t ∈ E := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hB).exists_card_eq
+  obtain ⟨k, hk⟩ := (Open.IsElemAbelian.isPGroup hB).exists_card_eq
   have hk3 : 3 ≤ k := by
     by_contra h
     have : 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -44,7 +34,7 @@ theorem exists_card_eight_mem_of_isElemAbelian [Finite G] {B : Subgroup G}
     exact ht
   obtain ⟨K₂, hK₂, hK₂t⟩ := Sylow.exists_subgroup_card_pow_succ (hdvd 2 (by norm_num)) ht'
   obtain ⟨K₃, hK₃, hK₃₂⟩ := Sylow.exists_subgroup_card_pow_succ (hdvd 3 le_rfl) hK₂
-  refine ⟨K₃.map B.subtype, map_subtype_le K₃, isElemAbelian_two_of_le (map_subtype_le K₃) hB,
+  refine ⟨K₃.map B.subtype, map_subtype_le K₃, WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le (map_subtype_le K₃) hB,
     ?_, ⟨t', hK₃₂ (hK₂t (mem_zpowers t')), rfl⟩⟩
   rw [card_map_of_injective B.subtype_injective, hK₃]
   norm_num
@@ -53,7 +43,7 @@ theorem exists_card_eight_le_of_isElemAbelian [Finite G] {A : Subgroup G}
     (hA : CFSG.Assembly.IsElemAbelian 2 A) (hA8 : 8 ≤ Nat.card A) :
     ∃ A₀ : Subgroup G, A₀ ≤ A ∧ Nat.card A₀ = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (Open.IsElemAbelian.isPGroup hA).exists_card_eq
   have hk3 : 3 ≤ k := by
     by_contra h
     have : 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -95,14 +85,14 @@ theorem selected_component_eight_group_derived_propagation {C : CFSG.Assembly.Gr
   set Cj := centralizer (J : Set G) with hCj
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨A₀, hA₀A, hA₀card⟩ := exists_card_eight_le_of_isElemAbelian hA hA8
-  have hA₀ : CFSG.Assembly.IsElemAbelian 2 A₀ := isElemAbelian_two_of_le hA₀A hA
+  have hA₀ : CFSG.Assembly.IsElemAbelian 2 A₀ := WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hA₀A hA
   have hA₀C : A₀ ≤ Cj := hA₀A.trans hAJ
   have hmain : ∀ E : Subgroup G, E ≤ Cj → CFSG.Assembly.IsElemAbelian 2 E → Nat.card E = 8 →
       ∀ t ∈ E, orderOf t = 2 → CFSG.Assembly.IsComponentOf J (centralizer ({t} : Set G)) := by
     intro E hEC hE hEcard t htE ht
-    obtain ⟨P, hP⟩ := (isPGroup_of_isElemAbelian (isElemAbelian_two_subgroupOf
+    obtain ⟨P, hP⟩ := (Open.IsElemAbelian.isPGroup (isElemAbelian_two_subgroupOf
       (H := Cj) hA₀)).exists_le_sylow
-    obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian (isElemAbelian_two_subgroupOf
+    obtain ⟨Q, hQ⟩ := (Open.IsElemAbelian.isPGroup (isElemAbelian_two_subgroupOf
       (H := Cj) hE)).exists_le_sylow
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Cj P Q
     set c : G := (g : G) with hcdef
@@ -156,7 +146,7 @@ theorem selected_component_eight_group_derived_propagation {C : CFSG.Assembly.Gr
         intro x hx hx1
         set W : Subgroup QG := path i.castSucc ⊓ path i.succ with hW
         have hWel : CFSG.Assembly.IsElemAbelian 2 W :=
-          isElemAbelian_two_of_le inf_le_right (hpath i.succ).1
+          WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_right (hpath i.succ).1
         refine known_four_group_eliminates_diagonal_pump hC hpump hK hB (U := W.map QG.subtype)
           ?_ (SectionRank.isElemAbelian_map hWel _) ?_ ?_ hmax (hQGC x.2) ?_ ?_
         · exact (map_subtype_le W).trans hQGC
@@ -165,7 +155,7 @@ theorem selected_component_eight_group_derived_propagation {C : CFSG.Assembly.Gr
         · rintro _ ⟨w, hw, rfl⟩ hw1
           exact ih w (mem_inf.1 hw).1 fun h => hw1 (by rw [h]; rfl)
         · rw [Subgroup.orderOf_coe]
-          exact orderOf_eq_two_of_isElemAbelian (hpath i.succ).1 hx hx1
+          exact Goldschmidt.G52.orderOf_eq_two_of_mem (hpath i.succ).1 hx hx1
         · rintro _ ⟨w, hw, rfl⟩
           rw [mem_centralizer_singleton_iff]
           exact congrArg (fun z : path i.succ => ((z : QG) : G))

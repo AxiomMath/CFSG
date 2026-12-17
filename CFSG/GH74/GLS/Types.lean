@@ -103,3 +103,19 @@ variable {G : Type*} [Group G]
 end Uniqueness
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer1.Back
+open Subgroup
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem inducedQuotAut_mk (K : Subgroup G) (N : Subgroup ↥K) [N.Characteristic]
+    (x : normalizer (K : Set G)) (k : ↥K) :
+    inducedQuotAut K N x (QuotientGroup.mk k) =
+      QuotientGroup.mk ⟨(x : G) * k * (x : G)⁻¹, (mem_normalizer_iff.1 x.2 k).1 k.2⟩ :=
+  rfl
+
+end CFSG.GH74.GLS.C3.Layer1.Back

@@ -12,8 +12,7 @@ namespace CFSG.ComponentClassification.CatLeafProof.X10Lin
 open CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatLeafProof.X10Sp (CentralModel)
 open CFSG.ComponentClassification.CatLeafProof (eq_commutator_of_isComponent
-  not_isComponent_of_isSolvable nonempty_centerQuotient_equiv_range ne_bot_of_isQuasisimple
-  nonempty_centerQuotient_equiv_projOrthDerived)
+  not_isComponent_of_isSolvable nonempty_centerQuotient_equiv_projOrthDerived)
 
 @[expose] def orthTuples (d e : ℕ) : Set (StatedLieTag × ℕ × ℕ) :=
   {x | (d = 3 ∧ x = (.PSL, 2, e)) ∨ (d = 4 ∧ (x = (.PSL, 2, e) ∨ x = (.PSL, 2, 2 * e))) ∨
@@ -49,13 +48,13 @@ theorem centralModel_quadPlus_three {K : Type} [Field K] [Finite K] {p e : ℕ} 
   have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 4 K (by norm_num)
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : IsQuasisimple (rhoGL (K := K)).range := LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hSL rhoGL (ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : M ⧸ Subgroup.center M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) K :=
     (QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm
   have hadm : StatedLieAdmissible .PSL 4 p e :=
     ⟨hp, he, by norm_num, fun h => by have := (Prod.mk.inj h).1; omega,
       fun h => by have := (Prod.mk.inj h).1; omega⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 4 K⟩⟩⟩)⟩
 
@@ -195,7 +194,7 @@ theorem centralModel_orthogonal_derived {k W : Type} [Field k] [Finite k] [AddCo
   have : IsSimpleGroup (ProjOrthDerived Q₀) :=
     (LieType.Simplicity.fam_classical_converse _ ⟨τ', n', p, e, hstated⟩).2.2
   obtain ⟨eP⟩ := nonempty_centerQuotient_equiv_projOrthDerived Q₀ hq
-  exact ⟨hq, τ', n', e, hT, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eP.symm
+  exact ⟨hq, τ', n', e, hT, hadm, Blueprint.LieModel.of_mulEquiv eP.symm
     (Or.inl ⟨htag, hstated⟩)⟩
 
 end Derived

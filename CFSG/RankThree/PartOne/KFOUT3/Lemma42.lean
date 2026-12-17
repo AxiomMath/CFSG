@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KFOUT3.LemmaF
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,17 +53,6 @@ theorem eps_false_of_iterate {ε : Bool} {m : ℕ} (hm : Odd m)
   have h5 := congrArg (fun b : Blk => b.1.1) h4
   simp [rho] at h5
 
-theorem commutatorElement_mul_mul_central' {H : Type*} [Group H] (a b : H) {z w : H}
-    (hz : z ∈ Subgroup.center H) (hw : w ∈ Subgroup.center H) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have h2 : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = ⁅a, b⁆ := by rw [h2, commutatorElement_def]
-
 theorem mem_centralizer_of_trivial_action {G : Type} [Group G] {J : Subgroup G}
     (hJ : Group.IsPerfect ↥J) {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G))
     (h : ∀ j : ↥J, (QuotientGroup.mk (jConj hg j) : ↥J ⧸ Subgroup.center ↥J) =
@@ -76,7 +66,7 @@ theorem mem_centralizer_of_trivial_action {G : Type} [Group G] {J : Subgroup G}
     have e2 : jConj hg b = b * (b⁻¹ * jConj hg b) := by group
     show jConj hg ⁅a, b⁆ = ⁅a, b⁆
     rw [show jConj hg ⁅a, b⁆ = ⁅jConj hg a, jConj hg b⁆ from map_commutatorElement
-      (jConj hg).toMonoidHom a b, e1, e2, commutatorElement_mul_mul_central' a b ha hb]
+      (jConj hg).toMonoidHom a b, e1, e2, comm_mul_central a b ha hb]
   have hF : F = ⊤ := by
     rw [eq_top_iff, ← hJ.commutator_eq_top]
     show ⁅(⊤ : Subgroup ↥J), (⊤ : Subgroup ↥J)⁆ ≤ F

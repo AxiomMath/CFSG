@@ -4,6 +4,8 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,11 +89,6 @@ theorem mem_cocycleSet [Fintype G] {y : G} {k : ℕ} :
   classical
   simp [cocycleSet]
 
-open Classical in
-theorem card_filter_mem [Fintype G] (H : Subgroup G) :
-    (Finset.univ.filter fun x : G => x ∈ H).card = Nat.card H := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 variable [Fintype G]
 
 theorem cocycleSet_succ_subset (h : CocycleData β N d Φ τ b) (k : ℕ) :
@@ -161,7 +158,7 @@ theorem card_fibre_le (h : CocycleData β N d Φ τ b) {k : ℕ} (hk : k < d) {y
   have hfib : ∀ a ∈ F.image g, (F.filter fun y => g y = a).card ≤ Nat.card (N (k + 1)) := by
     intro a ha
     obtain ⟨y₁, hy₁, rfl⟩ := Finset.mem_image.1 ha
-    rw [← card_filter_mem (N (k + 1))]
+    rw [← LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq (N (k + 1))]
     refine Finset.card_le_card_of_injOn (fun y => y₁⁻¹ * y) ?_ ?_
     · intro y hy
       have hyF := (Finset.mem_filter.1 hy)
@@ -203,7 +200,7 @@ theorem card_image_mul_le (h : CocycleData β N d Φ τ b) {k : ℕ} (hk : k < d
     intro c hc
     obtain ⟨y₀, hy₀, rfl⟩ := Finset.mem_image.1 hc
     have hy₀k : y₀ ∈ cocycleSet β N k := h.cocycleSet_succ_subset k hy₀
-    rw [← card_filter_mem (N k)]
+    rw [← LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq (N k)]
     refine Finset.card_le_card_of_injOn (fun n => y₀ * n) ?_ ?_
     · intro n hn'
       have hn'' : n ∈ N k := by simpa using hn'
@@ -242,7 +239,7 @@ open Classical in
 omit [∀ (k : ℕ), Finite (A k)] in
 theorem card_cocycleSet_zero (h : CocycleData β N d Φ τ b) :
     (cocycleSet β N 0).card = Nat.card (N 0) := by
-  rw [← card_filter_mem (N 0)]
+  rw [← LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq (N 0)]
   congr 1
   ext y
   simp only [mem_cocycleSet, Finset.mem_filter, Finset.mem_univ, true_and]

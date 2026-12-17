@@ -138,3 +138,120 @@ theorem exceptional_Lang_root_rank_one_data
   · rw [rootWeylSL2, rootWeylSL2, rootTorusSL2, nSL_one, nSL_eq_HSL_mul, map_mul]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.GH74.Generic
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Subgroup
+variable {K : Type} [Field K]
+
+public theorem rootSL2_mem_adjoint
+    (β : Fin Tag.G2.rank → ℤ) (A : SL2 K) :
+    rootSL2 .G2 K β A ∈ adjointGroup .G2 K :=
+  (exceptional_Lang_root_rank_one_data .G2 K β).2.2.2.2.1 A
+
+end CFSG.GH74.Generic
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {Ω : Type} [Field Ω]
+
+public theorem rootSL2_single_apply (τ : Tag) (i : Fin τ.rank) (A : SL2 Ω) :
+    rootSL2 τ Ω (Pi.single i 1) A = simpleRootSL2 τ Ω i A := by
+  rw [rootSL2_apply, pinnedData_single]
+  simp [pinnedWeyl, pinnedData_single]
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem g2f_simpleRootSL2_injective
+    {τ : Tag} {K : Type} [Field K]
+    (i : Fin τ.rank) : Function.Injective (simpleRootSL2 τ K i) := by
+  by_cases hK : ringChar K = 2
+  · rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
+    intro g hg
+    obtain ⟨l, hl, hgl⟩ :=
+      (exceptional_ordinary_rank_one_central_image τ K i).choose_spec.2.2.2.2.2.1 g hg
+    have : CharP K 2 := ringChar.eq_iff.mp hK
+    have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
+    have hl1 : (l : K) = 1 := by
+      have h0 : ((l : K) - 1) ^ 2 = 0 := by linear_combination hl - ((l : K) - 1) * h2
+      exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
+    rw [Subgroup.mem_bot]
+    ext a b
+    simp [hgl, hl1]
+  · exact simpleRootSL2_injective hK i
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.StandardType.TableBExcTwoFusion
+open CFSG.LieType.Chevalley
+variable {L : Type} [Field L]
+
+public theorem coe_nSL_one : ((nSL 1 : SL2 L) : Matrix (Fin 2) (Fin 2) L) = !![0, 1; -1, 0] := by
+  simp [nSL]
+
+end CFSG.StandardType.TableBExcTwoFusion
+
+namespace CFSG.ComponentClassification.Burgoyne.E2.TwE7
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.RankThree.PartOne.KD4T.rootSL2_single_apply' {τ : Tag} {M : Type} [Field M] (i : Fin τ.rank) (A : SL2 M) :
+    rootSL2 τ M (Pi.single i 1) A = simpleRootSL2 τ M i A := by
+  rw [rootSL2_apply, pinnedData_single]
+  simp [pinnedWeyl, pinnedData_single]
+
+end CFSG.ComponentClassification.Burgoyne.E2.TwE7
+
+namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding
+open CFSG.LieType.Chevalley
+variable {L : Type} [Field L]
+
+public theorem nSL_eq_uvu (c : Lˣ) :
+    nSL c = uSL (c : L) * vSL (-((c⁻¹ : Lˣ) : L)) * uSL (c : L) := by
+  have hc : (c : L) ≠ 0 := c.ne_zero
+  have hc' : ((c⁻¹ : Lˣ) : L) = (c : L)⁻¹ := by simp
+  apply Subtype.ext
+  rw [hc', Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding
+
+namespace CFSG.StandardType.TableBExcTwoFusion
+open CFSG.LieType.Chevalley
+variable {L : Type} [Field L]
+
+public theorem map_nSL_one (σ : L →+* L) : Matrix.SpecialLinearGroup.map σ (nSL 1) = nSL 1 := by
+  ext i j
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_nSL_one]
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.StandardType.TableBExcTwoFusion
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem rootSL2_single
+    (i : Fin τ.rank) :
+    rootSL2 τ L (Pi.single i 1) = simpleRootSL2 τ L i := by
+  ext A : 1
+  simp [rootSL2, pinnedWeyl, pinnedData_single]
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar

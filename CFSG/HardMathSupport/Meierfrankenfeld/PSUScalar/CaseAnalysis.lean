@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.WeylOrbitBounds
 public import CFSG.LieType.SpecialLinear.ExteriorModel.OrbitCount
 public import Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -117,7 +118,7 @@ theorem n_le_orbitSize {n : ℕ} {S : Finset (Fin n)} (hn : 2 ≤ n)
       exact Fin.ext h.symm
     exact le_choose (Nat.one_le_iff_ne_zero.mpr hj0) (by omega)
   · have h2 : 2 ≤ S.card := by
-      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       omega
     rw [orbitSize, card_rearr_topWt]
     have hb : ∀ i, 0 < blocks S i := fun i => blocks_pos hn0 (by simpa using h0) i
@@ -174,7 +175,7 @@ theorem two_le_movedOrbit {n : ℕ} {S : Finset (Fin n)} (hn : 2 ≤ n)
       Nat.choose_pos (by omega)
     omega
   · have h2 : 2 ≤ S.card := by
-      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       omega
     have hM := two_mul_two_mul_sub_three_le_movedOrbit hn h0 (by omega : 3 ≤ S.card + 1)
     have : 2 * (2 * n - 3) = 4 * n - 6 := by omega
@@ -235,7 +236,7 @@ theorem choose_two_le_orbitSize_of_nonnatural {n : ℕ} {S : Finset (Fin n)} (hn
     have hjn2 : (j : ℕ) ≤ n - 2 := by omega
     exact choose_two_le_choose hj2 hjn2
   · have h2 : 2 ≤ S.card := by
-      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       omega
     rw [orbitSize, card_rearr_topWt]
     have hb : ∀ i, 0 < blocks S i := fun i => blocks_pos hn0 (by simpa using h0) i
@@ -279,7 +280,7 @@ theorem two_mul_pred_le_movedOrbit_of_nonnatural {n : ℕ} {S : Finset (Fin n)} 
       · omega
     exact Nat.mul_le_mul_left 2 hle
   · have h2 : 2 ≤ S.card := by
-      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+      have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
       omega
     have hM := two_mul_two_mul_sub_three_le_movedOrbit hn h0 (by omega : 3 ≤ S.card + 1)
     omega
@@ -853,7 +854,7 @@ theorem false_of_scalar_bounds {n f r : ℕ} (hn : 5 ≤ n) (hf : 0 < f) (hr : r
       by_cases hc0 : (ε i₀).card = 0
       · exact absurd (Finset.card_eq_zero.mp hc0) hSne
       · have hcpos : 0 < (ε i₀).card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hSne)
+          Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hSne)
         rcases Nat.lt_or_ge (ε i₀).card 2 with hc1 | hc2
         ·
           have hcard1 : (ε i₀).card = 1 := by omega

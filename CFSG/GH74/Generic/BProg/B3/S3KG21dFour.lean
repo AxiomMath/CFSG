@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3KG21dPGL
 public import CFSG.GH74.Generic.BProg.B3.S3KG21dDesc
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -11,23 +14,6 @@ namespace CFSG.GH74.Generic.BProg.B3.S3KG
 open Matrix Subgroup CFSG.GorensteinWalter
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem eq_of_mul_self_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {a b : C}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hab
-  have hcard := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) two_pos
-  have hsub : ({1, a, b} : Finset C) ⊆ Finset.univ.filter (fun x : C => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> simp [sq, ha, hb]
-  have h3 : ({1, a, b} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem exists_ne_ne_one {G : Type*} [Group G] [Finite G] (h : 4 ≤ Nat.card G) :
     ∃ a b : G, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -52,24 +38,6 @@ theorem exists_ne_ne_one {G : Type*} [Group G] [Finite G] (h : 4 ≤ Nat.card G)
       Fintype.card_le_one_iff.mpr fun x y => by rw [hex x, hex y]
     omega
 
-theorem isCyclic_ringAut : IsCyclic (F ≃+* F) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
-  have hcardN : Nat.card F = ringChar F ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  obtain ⟨σ, -, -, htop, -, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
-      n.pos hcardN
-  exact ⟨σ, fun x => by rw [← Subgroup.mem_zpowers_iff, htop]; exact Subgroup.mem_top x⟩
-
-theorem finite_pGammaL2 : Finite (PGammaL2 F) := by
-  have : Finite (F ≃+* F) :=
-    Finite.of_injective (fun e : F ≃+* F => (e : F → F)) DFunLike.coe_injective
-  have : Finite (PGL2 F) :=
-    Finite.of_surjective (Matrix.ProjGenLinGroup.mk : GL (Fin 2) F → PGL2 F)
-      Matrix.ProjGenLinGroup.mk_surjective
-  exact Finite.of_injective (fun x : PGammaL2 F => (x.left, x.right))
-    fun x y h => SemidirectProduct.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
-
 omit [Finite F] in
 theorem mul_left_of_right_eq_one {a b : PGammaL2 F} (ha : a.right = 1) :
     (a * b).left = a.left * b.left := by
@@ -83,7 +51,7 @@ theorem exists_mem_psl (hF : ringChar F ≠ 2) (U : Subgroup (PGammaL2 F))
   have : Finite (PGammaL2 F) := finite_pGammaL2
   have : Finite (F ≃+* F) :=
     Finite.of_injective (fun e : F ≃+* F => (e : F → F)) DFunLike.coe_injective
-  have hidx := pgl2_psl2Range_index_eq_two F (isOddPrimePower_card hF)
+  have hidx := pgl2_psl2Range_index_eq_two F (ComponentClassification.AutL2Facts.isOddPrimePower_of_ringChar hF)
   by_contra hcon
   push Not at hcon
   have hinv : ∀ u ∈ U, u.right * u.right = 1 := fun u hu => by
@@ -107,7 +75,7 @@ theorem exists_mem_psl (hF : ringChar F ≠ 2) (U : Subgroup (PGammaL2 F))
     · exact ⟨b, b.2, hb1', hbr⟩
     refine ⟨a * b, mul_mem a.2 b.2, hab1, ?_⟩
     rw [SemidirectProduct.mul_right,
-      eq_of_mul_self_of_isCyclic (hinv a a.2) (hinv b b.2) har hbr, hinv b b.2]
+      eq_of_mul_self_eq_one_of_isCyclic (hinv a a.2) (hinv b b.2) har hbr, hinv b b.2]
   have hu₁H := hcon u₁ hu₁U hu₁1 hu₁r
   by_cases hall : ∀ u ∈ U, u.right = 1
   ·
@@ -135,7 +103,7 @@ theorem exists_inner_of_three_lt (hF : ringChar F ≠ 2) (h3 : 3 < Nat.card F)
     (h4 : 4 ≤ Nat.card V) :
     ∃ v ∈ V, v ≠ 1 ∧ ∃ s : Matrix.SpecialLinearGroup (Fin 2) F, v = MulAut.conj s := by
   have : Fintype F := Fintype.ofFinite F
-  have hK := isOddPrimePower_card hF
+  have hK := ComponentClassification.AutL2Facts.isOddPrimePower_of_ringChar hF
   obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
   have : Fact (ringChar F).Prime := ⟨hp⟩
   have hKcard : Nat.card F = ringChar F ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]

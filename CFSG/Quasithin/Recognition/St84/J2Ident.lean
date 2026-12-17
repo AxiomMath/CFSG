@@ -68,8 +68,8 @@ private theorem J2LocalData.card_parabolic_left [Finite G] {L1 L2 S : Subgroup G
   have hInfCard : Nat.card ↥(L1 ⊓ bigB L2 L1 S) = 128 := by
     rw [CFSG.Quasithin.bigB_comm L1 L2 S, F1.inf_bigB_eq_borelOf hR]
     exact card_borelOf_left hF h1 h2 hD
-  have h := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := bigB L2 L1 S) (K := L1) hBL1
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := bigB L2 L1 S) (B := L1) hBL1
   rw [inf_comm (bigB L2 L1 S) L1, hInfCard, hBcard, hcardL1,
     sup_comm (bigB L2 L1 S) L1] at h
   have h' : Nat.card ↥(L1 ⊔ bigB L2 L1 S) * 128 = 1152 * 128 := by

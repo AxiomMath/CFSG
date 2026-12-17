@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A7Exp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6Mod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6Good
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeDefs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -17,39 +18,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
-
-private theorem s16t3_eq_two_pow_mul_three_pow {n : ℕ} (hn : n ≠ 0)
-    (h : ∀ p : ℕ, p.Prime → p ∣ n → p = 2 ∨ p = 3) :
-    n = 2 ^ n.factorization 2 * 3 ^ n.factorization 3 := by
-  have hsupp : n.factorization.support ⊆ {2, 3} := by
-    intro q hq
-    rw [Nat.support_factorization, Nat.mem_primeFactors] at hq
-    obtain ⟨hqprime, hqdvd, -⟩ := hq
-    rcases h q hqprime hqdvd with h2 | h3
-    · exact Finset.mem_insert.2 (Or.inl h2)
-    · exact Finset.mem_insert.2 (Or.inr (Finset.mem_singleton.2 h3))
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [Finsupp.prod_of_support_subset _ hsupp _ fun _ _ => pow_zero _,
-    Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3)]
-
-omit [Finite G] in
-private theorem s16t3_subgroupOf_map_subtype {A B : Subgroup G} (hAB : A ≤ B)
-    (Y : Subgroup ↥A) :
-    (Y.map A.subtype).subgroupOf B = Y.map (Subgroup.inclusion hAB) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    exact ⟨y, hy, Subtype.ext (by simpa using hyx)⟩
-  · rintro ⟨y, hy, hyx⟩
-    exact ⟨y, hy, congrArg Subtype.val hyx⟩
-
-omit [Finite G] in
-private theorem s16t3_barSub_map_subtype {V₀ V S : Subgroup G} {hV : IsElemAbelian 2 V}
-    (hS : S ≤ stabTil V₀ V) (Y : Subgroup ↥S) :
-    barSub V₀ V hV (Y.map S.subtype) =
-      Y.map ((actTil V₀ V hV).comp (Subgroup.inclusion hS)) := by
-  unfold barSub
-  rw [s16t3_subgroupOf_map_subtype hS Y, Subgroup.map_map]
 
 theorem s16t3_exists_permuting_three_alt_six_k168
     (hset : Setting16 D V₀ V L) (h127 : R127 D) (h119 : F11.R119 D)

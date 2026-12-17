@@ -59,7 +59,7 @@ theorem fixesSylowOutside_primeFormP {K : Type} [Field K] {r f n : ℕ}
     exact h1
   have hσ : orderOf σ = p := orderOf_eq_prime hσp hσ1
   obtain ⟨hrf, -, -, -, -, M, hM⟩ :=
-    CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn hne hp (by omega)
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp (by omega)
       α hαord σ rfl hσ
   let δ := primeFormConjHom h (idGram K n) M
   have hδ : α = δ * primeFormFieldHom h hC σ * δ⁻¹ := by

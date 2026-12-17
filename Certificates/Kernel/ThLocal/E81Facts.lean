@@ -35,9 +35,9 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
           Z ∈ E := by
   have hk := CFSG.KD.ThS.k0
   have hreg := regs_elem ha hb
-  obtain ⟨-, hL⟩ := Dce.andB_iff.1 ch17305L
-  obtain ⟨-, hL⟩ := Dce.andB_iff.1 hL
-  obtain ⟨hpr, -⟩ := Dce.andB_iff.1 hL
+  obtain ⟨-, hL⟩ := Spec.stAndB.1 ch17305L
+  obtain ⟨-, hL⟩ := Spec.stAndB.1 hL
+  obtain ⟨hpr, -⟩ := Spec.stAndB.1 hL
   have hprs := SylowOrbit.regsIn_spec hpr
   have hex : ∀ k, ∃ u : G, k < 10 → φ u = pkMat (RB (regAt pr k)) := by
     intro k
@@ -60,14 +60,14 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
   have hconj : ∀ i j, i < j → j < 10 → (g i)⁻¹ * g j * g i ∈ SylowPc.pcSub g 10 (i + 1) :=
     fun i j hij hj => (hpc i j hij.le hj).2 hij
   have hup := SylowPc.pc_card_dvd φ hφ hk (by norm_num) (by norm_num) g hg hpw hrun
-  obtain ⟨hnb, hbl⟩ := Dce.andB_iff.1 ch17305G
+  obtain ⟨hnb, hbl⟩ := Spec.stAndB.1 ch17305G
   have hnb' : nb = 7 := Nat.eq_of_beq_eq_true hnb
   have hblk : ∀ b' < nb, SylowOrbit.BlockOK RB CFSG.KD.ThS.rm pr 10 3 bl b' := by
     intro b' hb'
     have h := ch17305Ball b' (lt_of_lt_of_eq hb' hnb')
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
-    obtain ⟨h3, h4⟩ := Dce.andB_iff.1 h2
-    obtain ⟨h5, h6⟩ := Dce.andB_iff.1 h4
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
+    obtain ⟨h3, h4⟩ := Spec.stAndB.1 h2
+    obtain ⟨h5, h6⟩ := Spec.stAndB.1 h4
     exact ⟨fun k => PTS (boff.getD b' 0 + k), btree.getD b' [], bsrt.getD b' [], _,
       lt_of_inLayout h1, h3, Nat.eq_of_beq_eq_true h5, rfl, Nat.eq_of_beq_eq_true h6⟩
   have hlow := SylowOrbit.pow_le_card_closure hk hφ hg hbl hblk
@@ -79,7 +79,7 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
       vecB CFSG.KD.ThS.rm (PTS (ooff + p)) (RB (regAt pr k)) =
         PTS (ooff + (tab.getD k []).getD p 0) := by
     intro k hk'
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 (ch17305Oall k hk')
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 (ch17305Oall k hk')
     have hlen : (tab.getD k []).length = 243 := by
       rw [← lenN_eq]
       exact Nat.eq_of_beq_eq_true h1
@@ -98,11 +98,11 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
       change pkVec (PTS (ooff + (tab.getD k []).getD p 0)) =
         Matrix.vecMul (pkVec (PTS (ooff + p))) (φ (g k))
       rw [← h3, pkVec_vecB hk, hg k hk'])
-  obtain ⟨hD, hD'⟩ := Dce.andB_iff.1 ch17305D
-  obtain ⟨-, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨-, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨ho0, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨ho1, ho2⟩ := Dce.andB_iff.1 hD'
+  obtain ⟨hD, hD'⟩ := Spec.stAndB.1 ch17305D
+  obtain ⟨-, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨-, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨ho0, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨ho1, ho2⟩ := Spec.stAndB.1 hD'
   have ho0' := Nat.blt_eq.mp ho0
   have ho1' := Nat.blt_eq.mp ho1
   have ho2' := Nat.blt_eq.mp ho2
@@ -125,12 +125,12 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
     c n r = true) => key3_spec hstep hinj ho0' ho1' ho2' hsurj hmove h
   have C3 := fun {n : ℕ} (h : cube3 (PM 0) (base.getD 0 0) (base.getD 1 0) (base.getD 2 0) n =
     true) => cube3_spec hstep hinj ho0' ho1' ho2' hsurj hmove h
-  obtain ⟨-, hzr⟩ := Dce.andB_iff.1 ch13650Z
-  obtain ⟨hzc, -⟩ := Dce.andB_iff.1 ch13650Z
+  obtain ⟨-, hzr⟩ := Spec.stAndB.1 ch13650Z
+  obtain ⟨hzc, -⟩ := Spec.stAndB.1 ch13650Z
   have hZg : Z = g 9 := by
     apply hφ
     rw [hZ, hg 9 (by norm_num), Nat.eq_of_beq_eq_true hzr]
-  obtain ⟨hz1, -⟩ := Dce.andB_iff.1 ch17305Z
+  obtain ⟨hz1, -⟩ := Spec.stAndB.1 ch17305Z
   have oZ : orderOf Z = 3 := ord3_spec hk hφ hZ hz1
   have hZ3 : Z ^ 3 = 1 := by rw [← oZ]; exact pow_orderOf_eq_one Z
   have hZ1 : Z ≠ 1 := by
@@ -152,7 +152,7 @@ theorem e81_facts {Z : G} (hZ : φ Z = pkMat (RB regZ)) :
       rintro _ ⟨k, hk', rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.2 (hzk k hk'.2)
     exact fun q hq => Subgroup.mem_centralizer_singleton_iff.1 (hle hq)
-  obtain ⟨hI1, -⟩ := Dce.andB_iff.1 ch17305I
+  obtain ⟨hI1, -⟩ := Spec.stAndB.1 ch17305I
   have hnr : lenN reps = 56 := Nat.eq_of_beq_eq_true hI1
   refine ⟨SylowPc.pcSub g 10 0, hcard, hZQ, hZ3, hZ1, hcent, fun s hs hs3 hsz => ?_⟩
   rw [hnr] at hconjQ

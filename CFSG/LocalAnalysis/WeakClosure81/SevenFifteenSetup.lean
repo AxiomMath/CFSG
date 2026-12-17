@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenCommI
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -54,46 +55,13 @@ private theorem relIndex_eq_two_of_forall {A B : Subgroup G}
     simpa using this
 
 omit [Finite G] in
-theorem inv_mul_mem_of_relIndex_eq_two {A B : Subgroup G} (hindex : A.relIndex B = 2)
-    {x y : G} (hx : x ∈ B) (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x⁻¹ * y ∈ A := by
-  have h2 : (A.subgroupOf B).index = 2 := hindex
-  have hN : (A.subgroupOf B).Normal := Subgroup.normal_of_index_eq_two h2
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp h2
-  have hxa : (⟨x, hx⟩ : ↥B) * a ∈ A.subgroupOf B := by
-    rcases ha ⟨x, hx⟩ with h | h
-    · exact h.1
-    · exact absurd (Subgroup.mem_subgroupOf.mp h.1) hxA
-  have hya : (⟨y, hy⟩ : ↥B) * a ∈ A.subgroupOf B := by
-    rcases ha ⟨y, hy⟩ with h | h
-    · exact h.1
-    · exact absurd (Subgroup.mem_subgroupOf.mp h.1) hyA
-  have hmem : (⟨y, hy⟩ : ↥B) * (⟨x, hx⟩ : ↥B)⁻¹ ∈ A.subgroupOf B := by
-    have h0 : (⟨y, hy⟩ : ↥B) * a * ((⟨x, hx⟩ : ↥B) * a)⁻¹ ∈ A.subgroupOf B :=
-      (A.subgroupOf B).mul_mem hya ((A.subgroupOf B).inv_mem hxa)
-    have h1 : (⟨y, hy⟩ : ↥B) * a * ((⟨x, hx⟩ : ↥B) * a)⁻¹ =
-        (⟨y, hy⟩ : ↥B) * (⟨x, hx⟩ : ↥B)⁻¹ := by group
-    rwa [h1] at h0
-  have h1 : y * x⁻¹ ∈ A := by
-    have := Subgroup.mem_subgroupOf.mp hmem
-    simpa using this
-  have hconj : (⟨x, hx⟩ : ↥B)⁻¹ * (⟨y * x⁻¹, B.mul_mem hy (B.inv_mem hx)⟩ : ↥B) *
-      (⟨x, hx⟩ : ↥B)⁻¹⁻¹ ∈ A.subgroupOf B :=
-    hN.conj_mem (⟨y * x⁻¹, B.mul_mem hy (B.inv_mem hx)⟩ : ↥B)
-      (Subgroup.mem_subgroupOf.mpr h1) (⟨x, hx⟩ : ↥B)⁻¹
-  have h3 : x⁻¹ * (y * x⁻¹) * x ∈ A := by
-    have := Subgroup.mem_subgroupOf.mp hconj
-    simpa using this
-  have h4 : x⁻¹ * y = x⁻¹ * (y * x⁻¹) * x := by group
-  rwa [h4]
-
-omit [Finite G] in
 theorem le_zpowers_sup_of_relIndex_eq_two {A V : Subgroup G} (_hAV : A ≤ V)
     (hindex : A.relIndex V = 2) {v : G} (hv : v ∈ V) (hvA : v ∉ A) :
     V ≤ Subgroup.zpowers v ⊔ A := by
   intro w hw
   by_cases hwA : w ∈ A
   · exact Subgroup.mem_sup_right hwA
-  · have h := inv_mul_mem_of_relIndex_eq_two hindex hv hw hvA hwA
+  · have h := inv_mul_mem_of_relIndex_two hindex hv hw hvA hwA
     have hvw : v * (v⁻¹ * w) = w := by group
     rw [← hvw]
     exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers v) h
@@ -146,8 +114,8 @@ theorem le_iSub_sup_commutator {V H E Q : Subgroup G}
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left Q V hVQ] at huK
     obtain ⟨q, hq, w, hw, rfl⟩ := huK
     have hqw2 : (q * w) * (q * w) = 1 :=
-      elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet hV hU) hu
-    have hw2 : w * w = 1 := elemAbelian_mul_self hV hw
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) hu
+    have hw2 : w * w = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hw
     have hcommwq : ⁅w, q⁆ ∈ T :=
       Subgroup.mem_sup_right (by
         rw [Subgroup.commutator_comm]
@@ -180,7 +148,7 @@ theorem le_iSub_sup_commutator {V H E Q : Subgroup G}
     have : w = t⁻¹ * (t * w) := by group
     rw [this]
     exact Q.mul_mem (Q.inv_mem (hTQ ht)) hq
-  have hw2 : w * w = 1 := elemAbelian_mul_self hV hw
+  have hw2 : w * w = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hw
   have hwI : w ∈ iSub V H E :=
     mem_of_mul_self_mem_of_odd_relIndex hodd hwQ (by rw [hw2]; exact (iSub V H E).one_mem)
   exact T.mul_mem ht (Subgroup.mem_sup_left hwI)
@@ -246,7 +214,7 @@ theorem relIndex_inf_iSub_eq_two_of_mem_omegaSet {V H E Q U : Subgroup G}
     refine le_antisymm ?_ (inf_le_inf le_rfl hIQ)
     intro u hu
     obtain ⟨huU, huQ⟩ := Subgroup.mem_inf.mp hu
-    have hu2 : u * u = 1 := elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet hV hU) huU
+    have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) huU
     exact Subgroup.mem_inf.mpr ⟨huU,
       mem_of_mul_self_mem_of_odd_relIndex hodd huQ (by rw [hu2]; exact (iSub V H E).one_mem)⟩
   have hUnotO : ¬ U ≤ pCoreOf 2 H := (mem_omegaSet.mp hU).choose_spec.2.2
@@ -267,7 +235,7 @@ theorem relIndex_inf_iSub_eq_two_of_mem_omegaSet {V H E Q U : Subgroup G}
   have hw₁I : w₁ ∉ iSub V H E := fun h => hu₁Q (Q.mul_mem (hIQ h) hq₁Q)
   have hw₂I : w₂ ∉ iSub V H E := fun h => hu₂Q (Q.mul_mem (hIQ h) hq₂Q)
   have hw : w₁⁻¹ * w₂ ∈ V ⊓ iSub V H E :=
-    inv_mul_mem_of_relIndex_eq_two hindex hw₁V hw₂V
+    inv_mul_mem_of_relIndex_two hindex hw₁V hw₂V
       (fun h => hw₁I h.2) (fun h => hw₂I h.2)
   have hprodU : (w₁ * q₁)⁻¹ * (w₂ * q₂) ∈ U := U.mul_mem (U.inv_mem hu₁U) hu₂U
   have hprodQ : (w₁ * q₁)⁻¹ * (w₂ * q₂) ∈ Q := by
@@ -282,7 +250,7 @@ theorem iSub_le_commutator_kSub {V H E : Subgroup G}
     (hU2 : ∀ U ∈ omegaSet V H E, (U ⊓ iSub V H E).relIndex U = 2) :
     iSub V H E ≤ ⁅iSub V H E, kSub V H E⁆ := by
   refine iSup₂_le fun U hU => ?_
-  have hUea : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet hV hU
+  have hUea : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet hV hU
   have hUTI : IsTI U := isTI_of_mem_omegaSet hU hTI
   have hOmH_U : ∀ W ∈ omegaSet U H E, W ≤ H := by
     intro W hW
@@ -336,7 +304,7 @@ theorem commutator_mem_iSub_of_mem_centralizer {V H E : Subgroup G}
     have h2 : y⁻¹ * b * y = v := by simp only [b]; group
     rwa [h2] at h1
   have ha : v⁻¹ * b ∈ V ⊓ iSub V H E :=
-    inv_mul_mem_of_relIndex_eq_two hindex hv hbV (fun h => hvI h.2) (fun h => hbI h.2)
+    inv_mul_mem_of_relIndex_two hindex hv hbV (fun h => hvI h.2) (fun h => hbI h.2)
   have hb_eq : b = v * (v⁻¹ * b) := by group
   have hcommvy : ⁅v, y⁆ = v * b⁻¹ := by simp only [commutatorElement_def, b]; group
   have h3 : v * b⁻¹ = v * (v⁻¹ * b)⁻¹ * v⁻¹ := by rw [hb_eq]; group

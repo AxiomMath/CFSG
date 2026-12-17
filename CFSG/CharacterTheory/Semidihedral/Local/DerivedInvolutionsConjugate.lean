@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizers
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.InvolutionCoverage
 public import CFSG.CharacterTheory.Semidihedral.FusionTypes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +57,7 @@ theorem semidihedral_derived_involutions_conjugate [Finite G] (n : ℕ) (hn : 4 
     obtain ⟨a, ha, hag⟩ := Subgroup.mem_map.mp hg
     have ha2 : orderOf a = 2 := by
       rw [← Subgroup.orderOf_coe, ← Subgroup.coe_subtype, hag,
-        ← conjugate_orderOf_eq (isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩), ht]
+        ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩), ht]
     have haz := rotation_involution_eq n hn f a ha ha2
     refine isConj_iff.mpr ⟨g⁻¹, ?_⟩
     rw [inv_inv]
@@ -63,6 +65,6 @@ theorem semidihedral_derived_involutions_conjugate [Finite G] (n : ℕ) (hn : 4 
     rw [← hag, haz]
     rfl
   refine ⟨hz2, hconj, fun hperfect t => ⟨fun ht => hconj t (hperfect ▸ Subgroup.mem_top t) ht,
-    fun h => (conjugate_orderOf_eq h).trans hz2⟩⟩
+    fun h => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).trans hz2⟩⟩
 
 end CFSG.Semidihedral.Local

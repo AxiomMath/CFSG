@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureStrict
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureStrictThetaGrowthKernelTransfer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureStrictThetaGrowthSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaNormalization
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem exists_full_sylow_and_normalized_orderZJ
       hadm.witness_noncentral
   have hTK : T ≤ K := (le_sup_left : T ≤ U).trans le_sup_right
   have hzK : z ∈ K := (le_sup_left : I ≤ K) hzI
-  have hrankK : 2 ≤ twoRank K := numeric_rank_two_of_four hfour
+  have hrankK : 2 ≤ twoRank K := ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four hfour
   have hWE : (CFSG.pPrimeCore p K).map K.subtype ≤ triplePointStabilizer H z beta :=
     hWconfined.trans (inf_le_right.trans inf_le_left)
   obtain ⟨S, hSQ⟩ := hSylowK Q

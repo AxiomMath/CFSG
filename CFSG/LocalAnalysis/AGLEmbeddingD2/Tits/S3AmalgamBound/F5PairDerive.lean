@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C118NoOuter
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Pair
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -36,23 +37,23 @@ theorem ffPairStep_of_groupStep (hN : D1NoXBlock) (hG : FFGroupStep) : FFPairSte
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   obtain ⟨C₁, C₂, h1, h1Z, h1char, h2, h2B, h2char, hall⟩ := theoremC118 G T hT.2.1 hT1
   have hZV : quasithinOmegaOneCenter T ≤ conjClosure (quasithinOmegaOneCenter T) M :=
     le_conjClosure _ M
-  have hC₁T : C₁ ≤ T := h1Z.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hC₁T : C₁ ≤ T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hC₂T : C₂ ≤ baum T := h2B
   have hC₁B : C₁ ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)
   refine ⟨C₁, C₂, h1, hT.2.1.to_le hC₁T, h2, hT.2.1.to_le (h2B.trans (C1GN.baum_le T)), ?_, ?_, ?_,
     ?_, ?_⟩
-  · exact (normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char)
+  · exact (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char)
   · exact (normalizer_le_normalizer_baum T).trans
-      (normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char)
+      (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char)
   · intro x hx
     have hxc : ∀ c ∈ C₁, c * x = x * c := fun c hc =>
       Subgroup.mem_centralizer_iff.1 hx.1 c (hZV (h1Z hc))
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 hxc)
-  · exact fun x hx => normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char hx.2
+  · exact fun x hx => CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char hx.2
   · intro L hL
     obtain ⟨H₀, hHM, hHL, hH3, hGcl, hblock⟩ := hG d G P M A H R Rbar K hc hstr hAll T hT hNT hU I
       hMN hcard hJM hSyl hperm hfam L hL

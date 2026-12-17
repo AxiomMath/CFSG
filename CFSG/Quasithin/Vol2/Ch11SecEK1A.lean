@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts5
 public import CFSG.Quasithin.Vol2.Ch10SecKHBC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,25 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 namespace EK1
 
 variable {Y : Type} [Group Y] {X S : Subgroup Y}
-
-theorem mem_normalizer_of_subgroupOf (hSX : S ≤ X) {d : ↥X}
-    (hd : d ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X)) :
-    (d : Y) ∈ Subgroup.normalizer (S : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hd ⊢
-  intro y
-  constructor
-  · intro hy
-    have h1 := (hd ⟨y, hSX hy⟩).mp (Subgroup.mem_subgroupOf.mpr hy)
-    rw [Subgroup.mem_subgroupOf] at h1
-    exact h1
-  · intro hy
-    have hyX : y ∈ X := by
-      have h1 : (d : Y)⁻¹ * ((d : Y) * y * (d : Y)⁻¹) * (d : Y) ∈ X :=
-        X.mul_mem (X.mul_mem (X.inv_mem d.2) (hSX hy)) d.2
-      simpa [mul_assoc] using h1
-    have h1 := (hd ⟨y, hyX⟩).mpr (Subgroup.mem_subgroupOf.mpr hy)
-    rw [Subgroup.mem_subgroupOf] at h1
-    exact h1
 
 theorem isSylowTwoOf_subgroupOf [Finite Y] (hS : IsSylowTwoOf S X) :
     IsSylowTwoOf (S.subgroupOf X) ⊤ := by
@@ -72,7 +54,7 @@ theorem factBorelNotTwo_holds : FactBorelNotTwo := by
   obtain ⟨d, hd, hdo⟩ :=
     Vol2.Ch10.SecB.factBorelCartan (↥X) m hm hY (S.subgroupOf X) (isSylowTwoOf_subgroupOf hS)
   have hdB : (d : Y) ∈ X ⊓ Subgroup.normalizer (S : Set Y) :=
-    ⟨d.2, mem_normalizer_of_subgroupOf hS.1 hd⟩
+    ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hd⟩
   obtain ⟨k, hk⟩ := h2 ⟨d, hdB⟩
   have h1 : orderOf (⟨d, hdB⟩ : ↥(X ⊓ Subgroup.normalizer (S : Set Y))) = 2 ^ m - 1 := by
     rw [← Subgroup.orderOf_coe, ← hdo]

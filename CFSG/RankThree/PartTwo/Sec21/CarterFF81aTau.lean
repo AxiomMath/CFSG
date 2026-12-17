@@ -25,7 +25,7 @@ theorem FF81Hyp.cen_B_inverting_involution (h : FF81Hyp b L)
     closure_four_eq b b₁ b₂ b₃
   have hcomm : ∀ x ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G),
       ∀ y ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G), x * y = y * x :=
-    fun x hx y hy => comm_of_isElemAb hE x hx y hy
+    fun x hx y hy => S59.comm_elemAb hE x hx y hy
   have hinv' : ∀ x ∈ ({b₁, b₂, b₃} : Set G), τ * x * τ⁻¹ = x⁻¹ := by
     rintro x (rfl | rfl | rfl)
     exacts [hinv.1, hinv.2.1, hinv.2.2]

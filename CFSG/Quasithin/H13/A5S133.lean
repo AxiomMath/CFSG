@@ -117,7 +117,7 @@ theorem exists_centralizer_conj (h1326 : Input1326Two) {v g : G} (hv : v ∈ V) 
       simpa using this
     calc l * g * v = (l : G) * (g * v * g⁻¹) * (l : G)⁻¹ * (l * g) := by group
       _ = v * (l * g) := by rw [hlv]
-  · rw [mul_inv_rev, conjSub_mul, conjSub_self_of_mem (Subgroup.inv_mem _ l.2)]
+  · rw [mul_inv_rev, conjSub_mul, zl_conjSub_eq (Subgroup.inv_mem _ l.2)]
 
 end Setting
 

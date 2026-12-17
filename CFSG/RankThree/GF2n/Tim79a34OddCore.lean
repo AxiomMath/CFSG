@@ -99,14 +99,14 @@ theorem pPrimeCore_inf_eq_bot_of_fitting {M : Subgroup G}
       exact (pPrimeCore 2 G).mul_mem hxO
         ((pPrimeCore_normal (p := 2) (G := G)).conj_mem _ ((pPrimeCore 2 G).inv_mem hxO) q)
     have h3 : x * q * x⁻¹ * q⁻¹ = 1 :=
-      CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hQ2 h1
+      Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 h1
         (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ h2))
     calc q * x = (x * q * x⁻¹ * q⁻¹)⁻¹ * (x * q) := by group
       _ = x * q := by rw [h3, inv_one, one_mul]
   have hxQ : x ∈ inSubgroup (pCore 2) M :=
     hCQ (Subgroup.mem_inf.mpr ⟨hxM, hxC⟩)
   exact Subgroup.mem_bot.mpr
-    (CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hQ2 hxQ
+    (Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hxQ
       (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ hxO)))
 
 theorem parrott_odd_false {M V Q P H : Subgroup G} {n : ℕ}

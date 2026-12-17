@@ -16,7 +16,7 @@ open CFSG.RankThree.PartOne.KFOUT3 (SL3 Tor diagSL mem_Tor_iff diagSL_mem_Tor co
 open CFSG.RankThree.PartTwo.Sec21.Item224KFactsProof.SL3Mat (cycMat cyc cyc_coe)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
 open CFSG.Quasithin.KGC31 (diagTorusA coe_diagHomA exists_conj_le_diagTorusA)
-open CFSG.RankThree.PartOne.N143 (exists_isZeta Tor_pow_eq_one)
+open CFSG.RankThree.PartOne.N143 (exists_isZeta)
 
 variable {K : Type} [Field K] {r : ℕ}
 
@@ -390,7 +390,7 @@ private lemma isPGroup_comap_Tor (p : ℕ) (α : MulAut (SL3 K)) :
   refine ⟨1, ?_⟩
   rw [pow_one]
   have hx : α (x : SL3 K) ∈ Tor p K := x.2
-  have hxt : (α (x : SL3 K)) ^ p = 1 := Tor_pow_eq_one hx
+  have hxt : (α (x : SL3 K)) ^ p = 1 := RankThree.PartOne.KFOUT3.Tor_pow_eq_one hx
   apply Subtype.ext
   change (x : SL3 K) ^ p = 1
   apply α.injective

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KS.ScalFiveBasic
 public import CFSG.RankThree.PartOne.KS.ScalFiveDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,21 +16,16 @@ section Sound
 variable {M V : Type} {O : Ops M V} {p d : ℕ} {Sp : OpsSpec O p d} {G : Type*} [Group G]
   {φ : G →* Matrix (Fin d) (Fin d) (ZMod p)}
 
-theorem eq_of_toMat (hφ : Function.Injective φ) {g h : G} {X Y : M} (hX : Sp.WF X)
-    (hY : Sp.WF Y) (hg : Sp.toMat X = φ g) (hh : Sp.toMat Y = φ h) (e : O.eq X Y = true) :
-    g = h :=
-  hφ (by rw [← hg, ← hh]; exact Sp.toMat_eq hX hY e)
-
 theorem powOK_sound (hφ : Function.Injective φ) {g : G} {X : M × M} (hg : Rep Sp φ g X) {e : ℕ}
     (h : powOK O X.1 e = true) : g ^ e = 1 := by
   obtain ⟨hw, -, ht, -⟩ := Rep.pow hg e
-  exact eq_of_toMat hφ hw Sp.one_wf ht (by rw [Sp.toMat_one, map_one]) h
+  exact HNFive.eq_of_toMat hφ hw Sp.one_wf ht (by rw [Sp.toMat_one, map_one]) h
 
 theorem commOK_sound (hφ : Function.Injective φ) {g h : G} {X Y : M × M} (hg : Rep Sp φ g X)
     (hh : Rep Sp φ h Y) (hc : commOK O X.1 Y.1 = true) : g * h = h * g := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.mul hg hh
   obtain ⟨hw2, -, ht2, -⟩ := Rep.mul hh hg
-  exact eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  exact HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
 
 theorem neOne_sound {g : G} {X : M × M} (hg : Rep Sp φ g X) {t : ℕ}
     (h : neOne O X.1 t = true) : g ≠ 1 := by
@@ -71,7 +67,7 @@ theorem bcomm_sound (hφ : Function.Injective φ) {g h z : G} {X Y Z : M × M} (
     (hc : O.eq (pBcomm O X Y) (O.pow Z.1 e) = true) : bcomm g h = z ^ e := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.mul (Rep.mul hg.inv hh.inv) (Rep.mul hg hh)
   obtain ⟨hw2, -, ht2, -⟩ := Rep.pow hz e
-  have := eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  have := HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
   rw [← this, bcomm, mul_assoc, mul_assoc]
 
 theorem bcomm_prodPow_sound (hφ : Function.Injective φ) {g h z : G} {X Y Z : M × M}
@@ -81,7 +77,7 @@ theorem bcomm_prodPow_sound (hφ : Function.Injective φ) {g h z : G} {X Y Z : M
     bcomm g h = (List.ofFn fun j => q j ^ a j).prod * z ^ c := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.mul (Rep.mul hg.inv hh.inv) (Rep.mul hg hh)
   obtain ⟨hw2, ht2⟩ := prodPow_sound hq hz a c
-  have := eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  have := HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
   rw [← this, bcomm, mul_assoc, mul_assoc]
 
 theorem conj_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q : Fin n → G} {X Z : M × M}
@@ -91,7 +87,7 @@ theorem conj_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q : Fin n 
     g⁻¹ * q i * g = (List.ofFn fun j => q j ^ a j).prod * z ^ c := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.mul (Rep.mul hg.inv (hq i)) hg
   obtain ⟨hw2, ht2⟩ := prodPow_sound hq hz a c
-  have := eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  have := HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
   rw [← this, mul_assoc]
 
 theorem conjScalar_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q : Fin n → G}
@@ -101,7 +97,7 @@ theorem conjScalar_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q : 
     g⁻¹ * q i * g = q i ^ e * z ^ c := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.mul (Rep.mul hg.inv (hq i)) hg
   obtain ⟨hw2, -, ht2, -⟩ := Rep.mul (Rep.pow (hq i) e) (Rep.pow hz c)
-  have := eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  have := HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
   rw [← this, mul_assoc]
 
 theorem pow_prodPow_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q : Fin n → G}
@@ -111,7 +107,7 @@ theorem pow_prodPow_sound (hφ : Function.Injective φ) {g z : G} {n : ℕ} {q :
     g ^ e = (List.ofFn fun j => q j ^ a j).prod * z ^ c := by
   obtain ⟨hw1, -, ht1, -⟩ := Rep.pow hg e
   obtain ⟨hw2, ht2⟩ := prodPow_sound hq hz a c
-  exact eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
+  exact HNFive.eq_of_toMat hφ hw1 hw2 ht1 ht2 hc
 
 end Sound
 
@@ -137,7 +133,7 @@ theorem relsOK_sound {n : ℕ} (D : Data n) {R : ℕ → G} {Rn : Array (M × M)
     (h : relsOK O D Rn = true) :
     ScalRel (fun j => R (D.iQ j)) (R D.iZ) (R D.iS) (R D.iT) D.Mm D.Sm i₀ j₀ D.cs
       (D.rT : ZMod 5) D.ct := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have hz := hR _ hZlt
   have hs := hR _ hSlt
   have ht := hR _ hTlt

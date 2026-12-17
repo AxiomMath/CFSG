@@ -203,3 +203,12 @@ theorem octFix_regular {O : Finset (Fin 24)} (hO : IsOctad O)
     rw [← hxg', hxg₀']
 
 end CFSG.ASVolI.AppH
+
+end
+
+namespace CFSG.ASVolI.AppH
+
+public theorem mem_octad0_iff {i : Fin 24} : i ∈ octad0 ↔ (i : ℕ) < 8 := by
+  simp [octad0]
+
+end CFSG.ASVolI.AppH

@@ -49,12 +49,6 @@ theorem a2_mul_a2 : nfMul (2, 0, 0, 0) (0, 2, 0, 0) = zNF := by decide +kernel
 
 theorem a2_mul_a2' : nfMul (2, 0, 0, 0) (2, 0, 0, 0) = (0, 0, 0, 0) := by decide +kernel
 
-theorem a2_ne_one : ((2, 0, 0, 0) : NF) ≠ (0, 0, 0, 0) := by decide +kernel
-
-theorem a2_ne_z : ((2, 0, 0, 0) : NF) ≠ zNF := by decide +kernel
-
-theorem pU_a2 : pU ((2, 0, 0, 0) : NF) := by decide +kernel
-
 theorem pH0_ij (i j : Fin 4) : pH0 ((i, j, 0, 0) : NF) := ⟨rfl, rfl⟩
 
 end CFSG.GH74.GLS.Stage1.Thm6.M12Facts

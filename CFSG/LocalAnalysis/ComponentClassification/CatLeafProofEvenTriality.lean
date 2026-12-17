@@ -67,7 +67,7 @@ theorem even_triality_outer_actual
   have hL := RankThree.PartOne.Sec66T.lieModel_graphFixedRootGroup_trialityD4 he1 hk'
     (fixSubfieldRestrict σ δ) (Or.inr hσ₀)
   exact ⟨hPsimp, e, ⟨Nat.prime_two, he1, rfl⟩,
-    LieType.CurtisTits.lieModel_of_mulEquiv (E.trans e₁.symm).symm hL⟩
+    LieModel.of_mulEquiv (E.trans e₁.symm).symm hL⟩
 
 theorem even_triality_outer_lieModel
     {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3)
@@ -84,7 +84,7 @@ theorem evenOuterFamilyInput_trialityD4
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.D4.tag M) := finite_modGL
@@ -93,7 +93,7 @@ theorem evenOuterFamilyInput_trialityD4
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', hadm', hL⟩ :=
     even_triality_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecALiftMain
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_natCoord (hyp : Ch10.Hyp10 G T L I) {n : ℕ} (h1 : Ch10.Case10_1
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hπinj : Function.Injective π := by
     rw [injective_iff_map_eq_one]
     intro γ hγ
@@ -60,7 +61,7 @@ theorem exists_natCoord (hyp : Ch10.Hyp10 G T L I) {n : ℕ} (h1 : Ch10.Case10_1
   have hP2 : IsPGroup 2 P := by
     have hle : autOn (T ⊓ L) (fsuUL T L I) ≤ autOn L (fsuUL T L I) := A4.autOn_mono inf_le_right
     have hQ2 : IsPGroup 2 Q' :=
-      (isPGroup_autOn hsylTL.2.1).of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
+      (H13.autOn_isPGroup hsylTL.2.1).of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
     exact hQ2.comap_of_injective eρ.toMonoidHom eρ.injective
   have hPidx : ¬ 2 ∣ P.index := by
     rw [hPdef, Subgroup.index_comap_of_surjective Q' eρ.surjective, hQ']

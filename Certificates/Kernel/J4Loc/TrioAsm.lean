@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4Loc.TrioChk
 public import Certificates.Kernel.J4Loc.I5Chk
 public import CFSG.Certificates.Kernel.J4Loc.TrioOctSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem k4174_letterRows : ∀ l < 6, (letterRows.getD l []).length = 11 := by
   intro l hl
   interval_cases l <;> rfl
 
-theorem k4174_I0 : TRI0 < 3795 := lt_of_blt (andB_true ch4174_v0).1
+theorem k4174_I0 : TRI0 < 3795 := CFSG.lt_of_blt (andB_true ch4174_v0).1
 
 theorem k4174_V0 : octF TRK TRI0 = V0F := by
   unfold octF
@@ -40,7 +41,7 @@ theorem k4177_oct_mem : ({0, 965, 1979, 1243, 165, 864, 1822, 1150} : Finset ℕ
   obtain ⟨-, h⟩ := andB_true h
   obtain ⟨h1, h2⟩ := andB_true h
   rw [k4174_trio_eq]
-  refine ⟨I5I, lt_of_blt h1, ?_⟩
+  refine ⟨I5I, CFSG.lt_of_blt h1, ?_⟩
   ext x
   unfold octF
   rw [List.mem_toFinset, mem_of_keyK_eq h2 x]

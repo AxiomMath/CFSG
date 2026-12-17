@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07Eq
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22u
 public import CFSG.RankThree.PartTwo.Sec11.Item116E2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +90,7 @@ theorem uc22p22u_no_critical (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6
   have hXC : X ≤ centralizer (V : Set G) := by rw [hVc]; exact inf_le_right
   have hO : pCoreOf 2 D.M ≤ X := by
     rw [hVc]
-    exact le_inf (uc22p21c_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
+    exact le_inf (uc22p20b_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
   have hYX : barPreimage D.M D₁ ≤ X := uc22p22u_barPreimage_le hO hD₁N
   have hYn := uc22p22u_barPreimage_normalizes (D := D₁)
   obtain ⟨P, hPsyl, hPbar, hPK⟩ := uc22p22u_exists_lift hr hr2 hD₁p
@@ -134,7 +136,7 @@ theorem uc22p22u_no_critical (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6
         rw [hcard]
         intro hd
         rcases (Nat.Prime.dvd_mul hp₁pr).1 hd with h | h
-        · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf D.M)
+        · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Quasithin.H13.I1277.pcore_isPGroup D.M)
           rw [hk] at h
           exact hp₁2 ((Nat.prime_dvd_prime_iff_eq hp₁pr Nat.prime_two).1 (hp₁pr.dvd_of_dvd_pow h))
         · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hD₁p
@@ -164,9 +166,9 @@ theorem uc22p22u_c116W (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 
   have hVc := uc22p22u_cTilde_bot D.M V
   have hn : D.M ≤ normalizer ((F11.CTilde D.M ⊥ V : Subgroup G) : Set G) := by
     rw [hVc]
-    exact uc22p22u_normalizes_cent hW.1.1.2.2.1
+    exact normalizer_inf_centralizer hW.1.1.2.2.1
   have hNn : (barImage D.M (F11.CTilde D.M ⊥ V)).Normal := uc22p22u_barImage_normal hn
-  have hQ2 : CFSG.pCore 2 (Bar2 D.M) = ⊥ := CFSG.RankThree.PartTwo.Sec11.pCore_quotient_pCore ↥D.M 2
+  have hQ2 : CFSG.pCore 2 (Bar2 D.M) = ⊥ := CGT.PushingUpLit.ThmOne.pCore_quotient_by_pCore_eq_bot ↥D.M 2
   have hcyc : IsCyclic ↥(CFSG.fittingSubgroup ↥(barImage D.M (F11.CTilde D.M ⊥ V))) :=
     uc22p22u_fitting_isCyclic _ hQ2 fun r hr hr2 D₁ hD₁n hD₁N hD₁p hnc hexp hcl =>
       haveI := hD₁n
@@ -177,7 +179,7 @@ theorem uc22p22u_c116W (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 
   have : IsCyclic ↥((CFSG.fittingSubgroup ↥(barImage D.M (F11.CTilde D.M ⊥ V))).map
       (barImage D.M (F11.CTilde D.M ⊥ V)).subtype) :=
     (uc22p22u_isCyclic_map_iff _ (Subgroup.subtype_injective _) _).2 hcyc
-  exact uc22p21c_commutator_le_centralizer_of_cyclic _
+  exact commutator_le_centralizer_of_isCyclic _
 
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -74,7 +74,7 @@ theorem card_J_inf_R {S X J : Subgroup G} {f : G} (hfA : f ∈ gmsA L T) (hf1 : 
       have haR := (mem_inf.mp ha).2
       have hbR := (mem_inf.mp hb).2
       rw [← hM.ker _ (mul_mem (inv_mem haR) hbR), hM.mul _ (inv_mem haR) _ hbR, hM.μ_inv haR]
-      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, RuQCode.nat_eq_of_xor_eq_zero⟩)
+      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, Nat.eq_of_xor_eq_zero⟩)
   rw [hparts.2.1, hM.card_gmsA] at h
   rw [h]
   norm_num

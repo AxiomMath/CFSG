@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13821e
 public import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.Quasithin.H13.Sp62Over
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -57,20 +58,6 @@ theorem tau_X1_not_conj : ∀ w : SL3.S, ∃ x : SL3.S,
 theorem tau_X2_not_conj : ∀ w : SL3.S, ∃ x : SL3.S,
     (InX2 x ∧ ¬ InX2 (w * tauFun x * w⁻¹)) ∨ (¬ InX2 x ∧ InX2 (w * tauFun x * w⁻¹)) := by
   decide +kernel
-
-theorem eq_of_card_dvd_two {A : Type*} [Group A] [Finite A] (h : Nat.card A ∣ 2) {x y : A}
-    (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  have hfin : Fintype A := Fintype.ofFinite A
-  have hle : Nat.card A ≤ 2 := Nat.le_of_dvd (by norm_num) h
-  have h3 : ({1, x, y} : Finset A).card ≤ Fintype.card A := Finset.card_le_univ _
-  have hcard : ({1, x, y} : Finset A).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx, Ne.symm hy⟩
-  rw [Nat.card_eq_fintype_card] at hle
-  omega
 
 theorem inner_of_preserves_gen (σ : MulAut SL3.S) (P : SL3.S → Prop)
     (hP : ∀ w : SL3.S, ∃ x : SL3.S,

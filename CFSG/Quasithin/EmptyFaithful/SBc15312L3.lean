@@ -5,13 +5,15 @@ public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.Quasithin.SteinbergBSResidualCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.Quasithin.EmptyFaithful.S153GExtra
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-open CFSG.QuasithinUnique.Setup.Family (GL32 center_GL32 slEquivGL)
+open CFSG.QuasithinUnique.Setup.Family (GL32 slEquivGL)
 open scoped commutatorElement
 
 namespace SBc
@@ -25,7 +27,7 @@ theorem eq_one_of_commute_of_equiv_GL32 (e : Q ≃* GL32) {q : Q} (hq : ∀ r : 
   have h : e q ∈ Subgroup.center GL32 := Subgroup.mem_center_iff.mpr fun g => by
     obtain ⟨r, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, hq r]
-  rw [center_GL32, Subgroup.mem_bot] at h
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at h
   exact e.injective (by rw [h, map_one])
 
 private theorem congr_conj (e : Q ≃* GL32) (q : Q) :
@@ -83,7 +85,7 @@ theorem inducesInner_of_equiv_GL32 {Yp L : Subgroup G} (hYN : Yp ≤ Subgroup.no
       ((l * ⟨x, hx⟩ * l⁻¹ : ↥L) : OTwoQuot L) := by
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     exact h1.symm
-  rw [QuotientGroup.eq_iff_div_mem, mem_pCore_iff'] at h2
+  rw [QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff] at h2
   simpa [div_eq_mul_inv, Subgroup.normalizerMonoidHom_apply_apply_coe] using h2
 
 end Action
@@ -99,7 +101,7 @@ theorem input15312TwoL3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15312
   have hYN : Yp ≤ Subgroup.normalizer (L : Set G) :=
     S153D.Yp_le_normalizer h37 h38 hh c.ctx.inH hLmem
   let e : OTwoQuot L ≃* GL32 :=
-    ((QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥L)).symm.trans eS).trans
+    ((QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥L)).symm.trans eS).trans
       ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod 2)).symm.trans
         (slEquivGL 3))
   have hcenterless : ∀ y ∈ L, (∀ l ∈ L, l * y * l⁻¹ * y⁻¹ ∈ pCoreOf 2 L) → y ∈ pCoreOf 2 L := by
@@ -108,9 +110,9 @@ theorem input15312TwoL3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15312
       refine eq_one_of_commute_of_equiv_GL32 e fun r => ?_
       obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective r
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq_iff_div_mem,
-        mem_pCore_iff']
+        szN4_mem_pCore_iff]
       simpa [div_eq_mul_inv, mul_assoc] using hy l l.2
-    exact (mem_pCore_iff' _).mp ((QuotientGroup.eq_one_iff _).mp h1)
+    exact (szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h1)
   have hinner : InducesInnerModO2153 Yp L := inducesInner_of_equiv_GL32 hYN hh.oTwoUpper_eq e
   have hexp : ∀ y ∈ Yp, Odd (orderOf y) → y ^ 3 = 1 := fun y hy ho =>
     pow_three_of_odd_of_struct c.facts.struct_Yp hy ho
@@ -126,7 +128,7 @@ theorem input15312TwoL3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15312
     have h2 := pRank_top_subtype (p := 3) L
     have hcard : Nat.card (OTwoQuot L) = 168 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+      exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
     have hle := CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd (X := OTwoQuot L)
       Nat.prime_three (by rw [hcard]; decide)
     rw [← h2, ← h1]

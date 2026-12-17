@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Defs
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private lemma w1369_zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 private noncomputable def w1369_dotPerm (m : ℕ) :
     G6.PermMod m →* G6.PermMod m →* Multiplicative (ZMod 2) :=
@@ -74,7 +70,7 @@ private lemma w1369_dotCore_self (m : ℕ) (x : ↥(G6.coreMod m)) :
         ∑ i, Multiplicative.toAdd (x : G6.PermMod m) i by
       apply Finset.sum_congr rfl
       intro i _
-      rcases w1369_zmod_two_eq_zero_or_one
+      rcases zmod2_cases
         (Multiplicative.toAdd (x : G6.PermMod m) i) with h | h <;> rw [h] <;> ring]
     exact G6.mem_coreMod.mp x.2
   rw [h, ofAdd_zero]
@@ -204,7 +200,7 @@ private lemma w1369_formQuot_nondegenerate (m : ℕ)
         rfl
       obtain ⟨j, hj⟩ := Function.ne_iff.mp hx_ne'
       have hj0 : Multiplicative.toAdd (x : G6.PermMod m) j = 0 := by
-        rcases w1369_zmod_two_eq_zero_or_one
+        rcases zmod2_cases
           (Multiplicative.toAdd (x : G6.PermMod m) j) with h | h
         · exact h
         · exact absurd h hj

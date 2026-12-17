@@ -68,20 +68,18 @@ theorem dichotomy (h : Hyp153 G T Mc M) {X : Subgroup G} (hTX : T ≤ X) (hXM : 
 
 theorem T_le_centralizer_Z (_h : Hyp153 G T Mc M) :
     T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)
+  Subgroup.le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
 
 theorem centralizer_VZ_le (_h : Hyp153 G T Mc M) :
     Subgroup.centralizer (VZ T M : Set G) ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
   Subgroup.centralizer_le (le_conjClosure _ _)
-
-theorem lemma_15_3_2_one (h : Hyp153 G T Mc M) : IsOFourPlusAction M (VZ T M) := h.ofour
 
 theorem lemma_15_3_2_two (h : Hyp153 G T Mc M) :
     quasithinOmegaOneCenter T = VZ T M ⊓ Subgroup.centralizer (T : Set G) ∧
       Nat.card (quasithinOmegaOneCenter T) = 2 := by
   have hZV : quasithinOmegaOneCenter T ≤ VZ T M := h.Z_le_VZ
   have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_right
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_right
   have hCZ : VZ T M ⊓ Subgroup.centralizer (T : Set G) ≤ quasithinOmegaOneCenter T := by
     intro v hv
     exact Subgroup.subset_closure ⟨⟨h.VZ_le_T hv.1, hv.2⟩, h.elemAbelian.2 v hv.1⟩

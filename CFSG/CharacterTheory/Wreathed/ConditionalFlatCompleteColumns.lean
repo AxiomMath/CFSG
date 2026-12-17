@@ -6,6 +6,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatTwistedBasesLocal
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -100,7 +102,7 @@ theorem fourier_exc_vanish (hζ : IsPrimitiveRoot ζ m) {M : ℕ} (hm : m = 2 * 
         · exact hj0 (neg_eq_zero.mp h)
         · apply hjM
           have h' : (j : ZMod m) = M := by rw [← hnM, ← h, neg_neg]
-          exact natCast_inj_of_lt hj'.2 (by omega) h'
+          exact twNat_eq hj'.2 (by omega) h'
       rw [ite_eq_right hne, ite_eq_right hjM]
       ring
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.mul_sum,

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.LinTLAbelian
 public import CFSG.RankThree.GF2n.Smith81.LinTLIndexTwo
 public import CFSG.RankThree.GF2n.Smith81.LinCoord
 public import CFSG.RankThree.GF2n.Stroth80.Sec34TailModule
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -177,7 +178,7 @@ theorem LinSetup.not_mixed_of_index_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q
       rw [h1] at hAV
       exact hAV
     obtain ⟨g, hg⟩ := hA.conj
-    have hcard : Nat.card Z ≤ Nat.card A := le_of_eq (by rw [hg, card_conjSubgroup])
+    have hcard : Nat.card Z ≤ Nat.card A := le_of_eq (by rw [hg, Stroth80.natCard_conjSubgroup])
     exact hA.ne (Subgroup.eq_of_le_of_card_ge (le_sup_left.trans hAZ.le) hcard)
   obtain ⟨u₁, hu₁W, u₂, hu₂W, husum⟩ := hsumE u
   have hu₁ne : u₁ ≠ 0 := by
@@ -199,7 +200,7 @@ theorem LinSetup.not_mixed_of_index_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q
   have hTQf : ∀ (t : ↥P) (e : M₀.E), M₀.Qf (Tₕ t e) = M₀.Qf e :=
     fun t e => hφQf ⟨(t : G), hPH t.2⟩ e
   have hTiso : ∀ (t : ↥P) (e f : M₀.E), M₀.B (Tₕ t e) (Tₕ t f) = M₀.B e f :=
-    fun t e f => polar_apply_apply_of_isometry M₀.B M₀.Qf M₀.Qf_add (Tₕ t) (hTQf t) e f
+    fun t e f => bf_map_map M₀.B M₀.Qf M₀.Qf_add (Tₕ t) (hTQf t) e f
   have hTQ1 : ∀ t : ↥P, (t : G) ∈ Q → Tₕ t = 1 :=
     fun t ht => (hφQ ⟨(t : G), hPH t.2⟩).mpr ht
   have hTW₁ : ∀ (t : ↥P) (e : M₀.E), e ∈ W₁ → Tₕ t e ∈ W₁ := by
@@ -354,7 +355,7 @@ theorem LinSetup.not_mixed (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂
     ¬ ((B ⊔ Z) ⊓ V₁ = Z ∧ (B ⊔ Z) ⊓ V₂ = Z) := by
   have hS2 := hS
   obtain ⟨_, _, _, -, _, -, -, -, -, -, -, -, -, hact₁, hact₂, -, -⟩ := hS2
-  have hLL : LB M Q B ≤ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B)
+  have hLL : LB M Q B ≤ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B)
   have hPi : ((LB M Q B).subgroupOf (LB M Q B)).index ≤ 2 := by
     rw [Subgroup.subgroupOf_self, Subgroup.index_top]
     norm_num

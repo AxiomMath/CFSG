@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.C1GNNotation
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 import CFSG.GroupTheory.SylowIntersectionControl.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ private lemma C₁_characteristic (c : GNPairChoice G)
     (hc (baum T) (hTp.to_le (C1GN.baum_le T)) (C1GN.baum_baum T) hbT).1
   have hC1B : c.C₁ T ≤ baum T :=
     (c.C₁_le_omegaOneCenterOf_baum hTp).trans
-      ((C1GN.omegaOneCenterOf_le_centerOf (baum T)).trans inf_le_left)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T)).trans inf_le_left)
   exact C1GN.characteristic_subgroupOf_trans (C1GN.baum_le T) hC1B
     (C1GN.characteristic_baum T) hC1charB
 
@@ -54,7 +55,7 @@ private lemma C₁_inf_omegaOneCenterOf_ne_bot (c : GNPairChoice G)
     Subgroup.normal_of_characteristic ((c.C₁ T).subgroupOf T)
   have hC1T : c.C₁ T ≤ T :=
     ((c.C₁_le_omegaOneCenterOf_baum hTp).trans
-      ((C1GN.omegaOneCenterOf_le_centerOf (baum T)).trans inf_le_left)).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum T)).trans inf_le_left)).trans
       (C1GN.baum_le T)
   have hne : (c.C₁ T).subgroupOf T ≠ ⊥ := by
     obtain ⟨x, hx⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (c.C₁_ne_bot hTp hT0)
@@ -121,7 +122,7 @@ private lemma exists_le_charNormalizers_of_mem_gomiD_centralizer
   have hSH : S ≤ H := by
     rw [hHeq]
     exact Subgroup.le_centralizer_iff.mpr
-      (inf_le_right.trans ((C1GN.omegaOneCenterOf_le_centerOf S).trans inf_le_right))
+      (inf_le_right.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans inf_le_right))
   obtain ⟨k, _, hmapT, hHfix⟩ := exists_conj_eq_of_sylow hS hT hSH hHsys
   have hCmap : (c.C₁ S ⊓ omegaOneCenterOf S).map (MulAut.conj k).toMonoidHom =
       c.C₁ T ⊓ omegaOneCenterOf T := by
@@ -130,10 +131,10 @@ private lemma exists_le_charNormalizers_of_mem_gomiD_centralizer
       hmapT]
   have hHeq' : H = Subgroup.centralizer
       ((c.C₁ T ⊓ omegaOneCenterOf T : Subgroup G) : Set G) := by
-    rw [← hHfix, hHeq, centralizer_map_mulEquiv, hCmap]
+    rw [← hHfix, hHeq, map_centralizer_mulAut, hCmap]
   refine ⟨Subgroup.normalizer ((c.C₁ T ⊓ omegaOneCenterOf T : Subgroup G) : Set G),
     ⟨_, C₁_inf_omegaOneCenterOf_ne_bot c hc hT.isPGroup hT0,
-      inf_le_right.trans (C1GN.omegaOneCenterOf_le_self T),
+      inf_le_right.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T),
       C₁_inf_omegaOneCenterOf_characteristic c hc hT.isPGroup hT0, rfl⟩, ?_⟩
   rw [hHeq']
   exact Subgroup.centralizer_le_normalizer _
@@ -198,7 +199,7 @@ theorem familyControlsFusion_charNormalizers (c : GNPairChoice G)
       · refine ⟨S.map (MulAut.conj g).toMonoidHom, ?_, Or.inl ?_⟩
         · have hm := isSylowOf_map_conj hS g
           rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at hm
-        · rw [hX, centralizer_map_mulEquiv, Subgroup.map_inf_eq _ _ _
+        · rw [hX, map_centralizer_mulAut, Subgroup.map_inf_eq _ _ _
             (MulAut.conj g).injective,
             ← c.C₁_map_conj hS.isPGroup g, omegaOneCenterOf_map_mulEquiv]
       · refine ⟨S.map (MulAut.conj g).toMonoidHom, ?_, Or.inr ?_⟩

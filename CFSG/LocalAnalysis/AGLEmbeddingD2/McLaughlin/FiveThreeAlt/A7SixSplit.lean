@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.AltCocycle
 public import CFSG.RankThree.PartTwo.Sec19.Item194Proof
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_2
 
 public section
 
@@ -86,9 +87,9 @@ theorem stab_fixes_lift (ρ : alternatingGroup (Fin 7) →* Module.End (ZMod 2) 
       (ρ (alternatingGroup.ofSubtype s g) n0 - n0)) fun g g' => by
       rw [map_mul (alternatingGroup.ofSubtype s) g g', hψmul _ _ (hfix g) (hfix g')]
       rfl
-  have hsupp : (a : Perm (Fin 7)).support ⊆ s := by
+  have hsupp : (a : Perm (Fin 7)).supportFinset ⊆ s := by
     intro i hi
-    rw [Perm.mem_support] at hi
+    rw [Perm.mem_supportFinset_iff] at hi
     simp only [hs, Finset.mem_compl, Finset.mem_singleton]
     exact fun h => hi (by rw [h]; exact ha)
   obtain ⟨g, hg⟩ := (alternatingGroup.mem_range_ofSubtype_iff s a).2 hsupp
@@ -108,10 +109,6 @@ theorem exists_alt_apply_zero (k : Fin 7) :
     obtain ⟨g, hg, -, hg0⟩ := exists_alt_fix_apply_eq (by norm_num : 5 ≤ 7) (k := p) (j := 0)
       (i := k) (Ne.symm hp0) (Ne.symm hpk)
     exact ⟨⟨g, hg⟩, hg0⟩
-
-theorem mem_evenWeight_iff (e : Fin 7 → ZMod 2) : e ∈ evenWeight 7 ↔ ∑ k, e k = 0 := by
-  rw [evenWeight, AddMonoidHom.mem_ker]
-  rfl
 
 theorem injective_of_natural_section
     (ρ : alternatingGroup (Fin 7) →* Module.End (ZMod 2) M) (N : AddSubgroup M)

@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -60,42 +61,6 @@ variable {z a : G}
   if x = a then 1 else if x = z * a then 2 else 0
 
 variable (hz : z * z = 1) (ha : a * a = 1) (hcomm : z * a = a * z)
-
-include hz ha hcomm in
-theorem mem_four_iff {x : G} :
-    x ∈ closure ({z, a} : Set G) ↔ x = 1 ∨ x = z ∨ x = a ∨ x = z * a := by
-  have e1 : z * (z * a) = a := by rw [← mul_assoc, hz, one_mul]
-  have e2 : a * (z * a) = z := by rw [← mul_assoc, ← hcomm, mul_assoc, ha, mul_one]
-  have e3 : z * a * z = a := by rw [hcomm, mul_assoc, hz, mul_one]
-  have e4 : z * a * a = z := by rw [mul_assoc, ha, mul_one]
-  have e5 : z * a * (z * a) = 1 := by rw [← mul_assoc, e3, ha]
-  have e6 : a * z = z * a := hcomm.symm
-  let V : Subgroup G :=
-    { carrier := {x | x = 1 ∨ x = z ∨ x = a ∨ x = z * a}
-      mul_mem' := by
-        rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-          simp [hz, ha, e1, e2, e3, e4, e5, e6]
-      one_mem' := Or.inl rfl
-      inv_mem' := by
-        rintro x (rfl | rfl | rfl | rfl)
-        · simp
-        · right; left; exact inv_eq_of_mul_eq_one_right hz
-        · right; right; left; exact inv_eq_of_mul_eq_one_right ha
-        · right; right; right; exact inv_eq_of_mul_eq_one_right e5 }
-  constructor
-  · intro hx
-    have hle : closure ({z, a} : Set G) ≤ V := by
-      rw [closure_le]
-      rintro y (rfl | rfl)
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hx
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (Set.mem_insert _ _)
-    · exact subset_closure (Set.mem_insert_of_mem _ rfl)
-    · exact mul_mem (subset_closure (Set.mem_insert _ _))
-        (subset_closure (Set.mem_insert_of_mem _ rfl))
 
 variable (hz1 : z ≠ 1) (ha1 : a ≠ 1) (hza : z ≠ a) [DecidableEq G]
 
@@ -448,10 +413,10 @@ theorem two_cyclic_four_roots_full_four_group_normalizer [Finite G] {z a : G}
     apply le_antisymm
     · rintro x ⟨hxN, hxz⟩
       rcases hfix0 _ ((hC_z ⟨x, hxN⟩).mpr hxz) with h | h
-      · exact mem_sup_left ((hψker ⟨x, hxN⟩).mp h)
+      · exact Subgroup.mem_sup_left ((hψker ⟨x, hxN⟩).mp h)
       · have h3 := (hψker (t'⁻¹ * ⟨x, hxN⟩)).mp (by rw [map_mul, map_inv, hψt, h, inv_mul_cancel])
         rw [show x = t * (t⁻¹ * x) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h3)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h3)
     · refine sup_le (fun c hc => ⟨hCN hc, hC_le_z hc⟩) ?_
       rw [zpowers_le]
       exact ⟨htN, mem_centralizer_singleton_iff.mpr htz⟩
@@ -460,10 +425,10 @@ theorem two_cyclic_four_roots_full_four_group_normalizer [Finite G] {z a : G}
     apply le_antisymm
     · rintro x ⟨hxN, hxa⟩
       rcases hfix1 _ ((hC_a ⟨x, hxN⟩).mpr hxa) with h | h
-      · exact mem_sup_left ((hψker ⟨x, hxN⟩).mp h)
+      · exact Subgroup.mem_sup_left ((hψker ⟨x, hxN⟩).mp h)
       · have h3 := (hψker (s'⁻¹ * ⟨x, hxN⟩)).mp (by rw [map_mul, map_inv, hψs, h, inv_mul_cancel])
         rw [show x = s * (s⁻¹ * x) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers s)) (mem_sup_left h3)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers s)) (Subgroup.mem_sup_left h3)
     · refine sup_le (fun c hc => ⟨hCN hc, hC_le_a hc⟩) ?_
       rw [zpowers_le]
       exact ⟨hsN, mem_centralizer_singleton_iff.mpr hsa⟩
@@ -507,11 +472,11 @@ theorem two_cyclic_four_roots_full_four_group_normalizer [Finite G] {z a : G}
     apply le_antisymm
     · rintro x ⟨hxQ, hxN⟩
       rcases hfix0 _ ((hC_z ⟨x, hxN⟩).mpr (hQz hxQ)) with h | h
-      · exact mem_sup_left ⟨hxQ, hC_le_a ((hψker ⟨x, hxN⟩).mp h)⟩
+      · exact Subgroup.mem_sup_left ⟨hxQ, hC_le_a ((hψker ⟨x, hxN⟩).mp h)⟩
       · have h3 := (hψker (t'⁻¹ * ⟨x, hxN⟩)).mp (by rw [map_mul, map_inv, hψt, h, inv_mul_cancel])
         rw [show x = t * (t⁻¹ * x) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers t))
-          (mem_sup_left (mem_inf.mpr ⟨Q.mul_mem (Q.inv_mem htQ) hxQ, hC_le_a h3⟩))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t))
+          (Subgroup.mem_sup_left (mem_inf.mpr ⟨Q.mul_mem (Q.inv_mem htQ) hxQ, hC_le_a h3⟩))
     · refine sup_le (fun x hx => ⟨hx.1, hCN (hCza x (hQz hx.1) hx.2)⟩) ?_
       rw [zpowers_le]
       exact ⟨htQ, htN⟩
@@ -532,11 +497,11 @@ theorem two_cyclic_four_roots_full_four_group_normalizer [Finite G] {z a : G}
     apply le_antisymm
     · rintro x ⟨hxR, hxN⟩
       rcases hfix1 _ ((hC_a ⟨x, hxN⟩).mpr (hRa hxR)) with h | h
-      · exact mem_sup_left ⟨hxR, hC_le_z ((hψker ⟨x, hxN⟩).mp h)⟩
+      · exact Subgroup.mem_sup_left ⟨hxR, hC_le_z ((hψker ⟨x, hxN⟩).mp h)⟩
       · have h3 := (hψker (s'⁻¹ * ⟨x, hxN⟩)).mp (by rw [map_mul, map_inv, hψs, h, inv_mul_cancel])
         rw [show x = s * (s⁻¹ * x) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers s))
-          (mem_sup_left (mem_inf.mpr ⟨R.mul_mem (R.inv_mem hsR) hxR, hC_le_z h3⟩))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers s))
+          (Subgroup.mem_sup_left (mem_inf.mpr ⟨R.mul_mem (R.inv_mem hsR) hxR, hC_le_z h3⟩))
     · refine sup_le (fun x hx => ⟨hx.1, hCN (hCza x hx.2 (hRa hx.1))⟩) ?_
       rw [zpowers_le]
       exact ⟨hsR, hsN⟩

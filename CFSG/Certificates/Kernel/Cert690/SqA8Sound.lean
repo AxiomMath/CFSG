@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Cert690.SqA8
 public import CFSG.Certificates.Kernel.Cert690.SqPassSound
 public import CFSG.Certificates.Kernel.Cert690.PglSound
 public import CFSG.Certificates.Kernel.Cert690.EnumSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem invOKL_spec (n : ℕ) : ∀ (E : List ℕ), invOKL n E = true →
   | [], _ => by simp
   | x :: E, h => by
     have h' : andK (Nat.beq (mulF x (invGo x n x)) oneF) (invOKL n E) = true := h
-    rw [andK_eq, Bool.and_eq_true, Nat.beq_eq] at h'
+    rw [gcAK, Bool.and_eq_true, Nat.beq_eq] at h'
     intro y hy
     rcases List.mem_cons.1 hy with rfl | hy
     · exact h'.1
@@ -29,9 +32,9 @@ theorem invBitsL_spec (M : ℕ) : ∀ (E : List ℕ) (j : ℕ), invBitsL M E j =
   | [], _, _ => by simp
   | x :: E, j, h => by
     have h' : andK (eqK (isInvF x) (bitK M j)) (invBitsL M E (j + 1)) = true := by
-      rw [← strictB_eq j (fun j => andK (eqK (isInvF x) (bitK M j)) (invBitsL M E (j + 1)))]
+      rw [← gcSB j (fun j => andK (eqK (isInvF x) (bitK M j)) (invBitsL M E (j + 1)))]
       exact h
-    rw [andK_eq, Bool.and_eq_true, eqK_eq, beq_iff_eq, bitK_eq] at h'
+    rw [gcAK, Bool.and_eq_true, eqK_eq, beq_iff_eq, bitK_eq] at h'
     intro i hi
     cases i with
     | zero => exact h'.1
@@ -41,7 +44,7 @@ theorem invBitsL_spec (M : ℕ) : ∀ (E : List ℕ) (j : ℕ), invBitsL M E j =
       omega
 
 theorem act_mul (a b v : ℕ) : Code.act (Code.mul a b) v = Code.act a (Code.act b v) := by
-  apply eq_of_testBit_lt' (n := 6) (lt_of_lt_of_eq (Code.act_lt _ _) (by norm_num))
+  apply eq_of_testBit_lt (n := 6) (lt_of_lt_of_eq (Code.act_lt _ _) (by norm_num))
     (lt_of_lt_of_eq (Code.act_lt _ _) (by norm_num))
   intro k hk
   apply Code.testBit_eq_of_bitZ_eq
@@ -280,16 +283,12 @@ variable {L : List ℕ} {P : List (ℕ × ℕ)} {T W1 W2 : IT} {M1 M2 r1 r2 : �
 include h
 
 omit h in
-theorem getE {i : ℕ} (hi : i < L.length) : L.toArray[i]! = L[i] := by
-  rw [List.getElem!_toArray, getElem!_pos L i hi]
-
-omit h in
 theorem getE_of {i x : ℕ} (hx : L[i]? = some x) : L.toArray[i]! = x := by
   have hi : i < L.length := by
     by_contra hc
     rw [List.getElem?_eq_none (by omega)] at hx
     exact absurd hx (by simp)
-  rw [CFSG.KC.C690.A8Hyp.getE hi]
+  rw [GL33.toArray_getElem! hi]
   rw [List.getElem?_eq_getElem hi, Option.some.injEq] at hx
   exact hx
 
@@ -333,11 +332,11 @@ theorem fc2 (i y : ℕ) : firstConj L.toArray (invsL L).toArray i r2 y =
 
 theorem idx1 : T.find r1 L.length = 1 := by
   have hi : 1 < L.length := by rw [h.len]; norm_num
-  rw [h.ix, ← h.e1, CFSG.KC.C690.A8Hyp.getE hi, h.nd.idxOf_getElem 1 hi]
+  rw [h.ix, ← h.e1, GL33.toArray_getElem! hi, h.nd.idxOf_getElem 1 hi]
 
 theorem idx2 : T.find r2 L.length = 2 := by
   have hi : 2 < L.length := by rw [h.len]; norm_num
-  rw [h.ix, ← h.e2, CFSG.KC.C690.A8Hyp.getE hi, h.nd.idxOf_getElem 2 hi]
+  rw [h.ix, ← h.e2, GL33.toArray_getElem! hi, h.nd.idxOf_getElem 2 hi]
 
 theorem m1_contains (y : ℕ) : (classMapOfReps L.toArray (invsL L).toArray #[r1]).contains y =
     M1.testBit (T.find y L.length) := by
@@ -408,15 +407,15 @@ theorem cm_get {g : ℕ} (hg : g ∈ involL L) : ∃ i k,
     rw [hik] at h0
     obtain ⟨rfl, j, hj, hk, hcj⟩ := firstConj_some h0
     rw [List.size_toArray] at hj
-    rw [CFSG.KC.C690.A8Hyp.getE hj] at hk
-    rw [CFSG.KC.C690.A8Hyp.getE hj, CFSG.KC.C690.A8Hyp.getI hj] at hcj
+    rw [GL33.toArray_getElem! hj] at hk
+    rw [GL33.toArray_getElem! hj, CFSG.KC.C690.A8Hyp.getI hj] at hcj
     exact ⟨by norm_num, j, hj, hk, hcj⟩
   | none =>
     rw [h0, Option.none_or] at hik
     obtain ⟨rfl, j, hj, hk, hcj⟩ := firstConj_some hik
     rw [List.size_toArray] at hj
-    rw [CFSG.KC.C690.A8Hyp.getE hj] at hk
-    rw [CFSG.KC.C690.A8Hyp.getE hj, CFSG.KC.C690.A8Hyp.getI hj] at hcj
+    rw [GL33.toArray_getElem! hj] at hk
+    rw [GL33.toArray_getElem! hj, CFSG.KC.C690.A8Hyp.getI hj] at hcj
     exact ⟨by norm_num, j, hj, hk, hcj⟩
 
 theorem invOK : a8InvolutionsOK (a8Data ()) = true := by
@@ -445,7 +444,7 @@ theorem s1 : a8S1Of (a8Data ()) = true := by
     rw [List.all_eq_true]
     intro i hi
     rw [List.mem_range, List.size_toArray] at hi
-    rw [CFSG.KC.C690.A8Hyp.getE hi, CFSG.KC.C690.A8Hyp.getI hi, beq_iff_eq]
+    rw [GL33.toArray_getElem! hi, CFSG.KC.C690.A8Hyp.getI hi, beq_iff_eq]
     exact h.mulInv (List.getElem_mem hi)
   unfold a8S1Of
   rw [a8_elems h.enum, a8_par h.enum, a8_inverses h.enum, h.eok, h.gens, hall]

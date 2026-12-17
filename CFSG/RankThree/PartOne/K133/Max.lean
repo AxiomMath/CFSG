@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S10.SectionTenNodesUnconditional
 import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -63,7 +65,7 @@ theorem card_autFixedInG {p : ℕ} {E : Subgroup G} {t : MulAut E} (hp : p.Prime
   have hME : autMovedInG E t ≤ E := Subgroup.map_subtype_le _
   have hcomm : ∀ x ∈ autFixedInG E t, ∀ y ∈ autMovedInG E t, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE.is_comm.comm ⟨x, hCE hx⟩ ⟨y, hME hy⟩)
-  have h1 := card_sup_of_commute_disjoint hcomm hdisj
+  have h1 := card_sup_eq_mul hcomm hdisj
   rw [← hsup, hcard, hM] at h1
   have hp0 : 0 < p := hp.pos
   have : p ^ 3 * p = Nat.card ↥(autFixedInG E t) * p := by
@@ -76,18 +78,11 @@ theorem autFixedInG_mem_admissible [Finite G] {p : ℕ} {E : Subgroup G} {t : Mu
     (hCK : autFixedInG E t ≤ Subgroup.centralizer (K : Set G)) (hKeven : Even (Nat.card K)) :
     autFixedInG E t ∈ admissibleTriples p E := by
   obtain ⟨S, hSK, hS1, hS2⟩ := exists_two_subgroup_of_even hKeven
-  refine ⟨Subgroup.map_subtype_le _, isElementaryAbelian_of_le hE (Subgroup.map_subtype_le _),
+  refine ⟨Subgroup.map_subtype_le _, AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _),
     hcardC, S, hS1, hS2, ?_⟩
   have h1 : autFixedInG E t ≤ Subgroup.centralizer (S : Set G) :=
     hCK.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hSK))
   exact h1.trans (Subgroup.centralizer_le_normalizer _)
-
-theorem sectionTenSetup_of_admissible [Finite G] {p : ℕ} {A : Subgroup G} {c : G}
-    {L E : Subgroup G} (h : Sec12Hyp G p A c L E) {B : Subgroup G} (hB : B ∈ admissibleTriples p E) :
-    SteinbergBM.SectionTenSetup G p B := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, -, -, -, h10⟩ := h.setup
-  obtain ⟨-, hBel, hBcard, S, hS1, hS2, hSB⟩ := hB
-  exact ⟨h1, h2, h3, h4, h5, h6, hBel, hBcard, ⟨S, hS1, hS2, hSB⟩, h10⟩
 
 theorem mem_thetaQuotientCentralizer_of_le_centralizer {p : ℕ} {A X : Subgroup G} {b : G}
     (hbA : b ∈ A) (hAX : A ≤ Subgroup.normalizer (X : Set G))
@@ -265,7 +260,7 @@ theorem kf133TwoNe_of_resMax (hS : SchreierFor InCatalog)
   have hJmaxC : J ∈ sectionTenStar p (autFixedInG E t) :=
     ⟨hJC, fun K' hK' hJK' => hJmax K' ⟨_, hCadm, hK'⟩ hJK'⟩
   obtain ⟨-, hcyc⟩ := section_ten_maximal_component_quotient_actor_kernel_cyclic hS G p
-    (autFixedInG E t) (sectionTenSetup_of_admissible h hCadm) J hJmaxC
+    (autFixedInG E t) (Sec12Hyp.setup_of_admissible h hCadm) J hJmaxC
   have hDJeq : thetaQuotientCentralizer p (autFixedInG E t) J = thetaQuotientCentralizer p E J := by
     ext x
     constructor
@@ -291,7 +286,7 @@ theorem kf133TwoNe_of_resMax (hS : SchreierFor InCatalog)
       rw [hDJb]
       exact hcb
     have hJL : sectionTenRel p J L :=
-      sectionTenRel_of_trivial_action_fix hS h hKq.1 (Sec125.ne_bot_of_isQuasisimple hKq)
+      sectionTenRel_of_trivial_action_fix hS h hKq.1 (Quasithin.S152V.ne_bot_of_quasisimple hKq)
         (hF13.kt_le L hF13.inZeroStar t ht htL K hK) hb1 hbE hJb hKJ
         hCE hKP (S13K.isKt_centralizes_fixed_theta hp hK hbC) (commutator_zpowers_le_theta hcD)
     exact ⟨L, hF13.inZeroStar, htrans I hIU J hJU' L hF13.inZeroStar.2.1 hIJ hJL⟩
@@ -300,7 +295,7 @@ theorem kf133TwoNe_of_resMax (hS : SchreierFor InCatalog)
     have hJB' := hJB
     obtain ⟨-, S, -, hS1, hS2, hSB, -⟩ := hJB'
     have hBadm : B ∈ admissibleTriples p E :=
-      ⟨hBE, isElementaryAbelian_of_le h.E_elem hBE, hBcard, S, hS1, hS2, hSB⟩
+      ⟨hBE, AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hBE, hBcard, S, hS1, hS2, hSB⟩
     exact ⟨J, ⟨⟨B, hBadm, hJB⟩, hJU', hJmax⟩, hIJ⟩
 
 end CFSG.RankThree.PartOne.K133

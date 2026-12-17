@@ -24,19 +24,19 @@ theorem cycleType_of_three (hα : Fintype.card α = 6) {σ : Perm α} (h3 : σ ^
   rw [hord] at hn
   have hsum := sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : σ.support.card ≤ 6 := hα ▸ σ.support.card_le_univ
+  have hle : σ.supportFinset.card ≤ 6 := hα ▸ σ.supportFinset.card_le_univ
   rcases (show n = 0 ∨ n = 1 by omega) with rfl | rfl
   · refine Or.inl ⟨hn, ?_⟩
     by_contra hcon
     push Not at hcon
-    have hs : σ.support = Finset.univ :=
-      Finset.eq_univ_of_forall fun a => mem_support.mpr (hcon a)
+    have hs : σ.supportFinset = Finset.univ :=
+      Finset.eq_univ_of_forall fun a => mem_supportFinset_iff.mpr (hcon a)
     rw [hs, Finset.card_univ, hα] at hsum
     omega
   · refine Or.inr ⟨hn, fun a => ?_⟩
-    have hs : σ.support = Finset.univ :=
+    have hs : σ.supportFinset = Finset.univ :=
       Finset.eq_univ_of_card _ (by rw [← hsum, hα])
-    exact mem_support.mp (hs ▸ Finset.mem_univ a)
+    exact mem_supportFinset_iff.mp (hs ▸ Finset.mem_univ a)
 
 theorem not_centralizer_le_alternating_of_three (hα : Fintype.card α = 6) {σ : Perm α}
     (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) :

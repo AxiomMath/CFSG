@@ -6,6 +6,11 @@ import CFSG.CGT.T75P.SylowSplit
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcE6OneVad
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenActPSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,11 +35,6 @@ theorem quot_transport {Ω : Type} [Group Ω] {S : Subgroup Ω} (hS : S.Normal) 
       (ψ.toMonoidHom.comp π) ⟨b * g * b⁻¹, hS.conj_mem _ g.2 b⟩ := by
   change ψ (Γ b (ψ.symm (ψ (π g)))) = ψ (π _)
   rw [MulEquiv.symm_apply_apply, hΓ]
-
-theorem ker_comp_mulEquiv {S X Y : Type*} [Group S] [Group X] [Group Y] (π : S →* X)
-    (ψ : X ≃* Y) : (ψ.toMonoidHom.comp π).ker = π.ker := by
-  ext g
-  simp [MonoidHom.mem_ker]
 
 theorem concA_of_actData_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Finite K]
     (hS : S.Normal) (hperf : ⁅S, S⁆ = S) (hcore : GLAPPrimeCore 3 ↥S = ⊥)
@@ -125,11 +125,11 @@ theorem concA_of_lift {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Fi
     rw [Subgroup.mem_bot]
     exact hbout k (by rw [hsk]; exact one_mem _)
   have hZc : Nat.card Z = Nat.card (Subgroup.zpowers s) := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ Z
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ Z
     rw [hZker, Subgroup.card_bot, mul_one, hZ, MonoidHom.map_zpowers, hb] at h
     exact h.symm
   have hMker : Nat.card ↥(M ⊓ Γ.ker) = 3 := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ M
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ M
     rw [hMΓ, card_vHyp hζo hζ, hMc] at h
     have h' : 3 ^ 5 * Nat.card ↥(M ⊓ Γ.ker) = 3 ^ 5 * 3 := by rw [h]; norm_num
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h'
@@ -139,7 +139,7 @@ theorem concA_of_lift {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Fi
     rw [← h]
     exact Nat.le_mul_of_pos_right _ Nat.card_pos
   have hB'ker : Nat.card ↥(B' ⊓ Γ.ker) = 3 := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B'
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B'
     rw [hcardV] at h
     have hle : Nat.card ↥(B' ⊓ Γ.ker) ≤ 3 := by
       have h2 : 3 ^ 5 * Nat.card (Subgroup.zpowers s) * Nat.card ↥(B' ⊓ Γ.ker) ≤
@@ -153,7 +153,7 @@ theorem concA_of_lift {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Fi
       exact Subgroup.card_le_of_le (inf_le_inf_right _ le_sup_left)
     omega
   have hB'c : 3 ^ 6 * Nat.card (Subgroup.zpowers s) ≤ Nat.card B' := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B'
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B'
     rw [hcardV, hB'ker] at h
     rw [← h]
     ring_nf
@@ -178,13 +178,13 @@ theorem concA_of_lift {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Fi
       ((Subgroup.zpowers_le).2 (Subgroup.mem_centralizer_singleton_iff.2 htb))
   have hB'T : B' ≤ Subgroup.normalizer (Subgroup.zpowers t : Set Ω) := by
     intro g hg
-    refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm
+    refine modelB_mem_normalizer_of_comm
       fun k hk => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hle hg)) n
   exact concA_of_concA_of_card_le hconc (hBle.trans hB'c)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one ht1)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq ht2) hB'T
+    (zpowers_ne_bot_of_ne_one ht1)
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2) hB'T
 
 theorem concA_of_vAd_image_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Finite K]
     (hK2 : ringChar K ≠ 2) (h3 : 3 ∣ Nat.card K - 1) (hS : S.Normal) (hperf : ⁅S, S⁆ = S)
@@ -210,7 +210,7 @@ theorem concA_of_vAd_image_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgro
   have hW := actData_of_diagAct_yHyp hK2 hζo hζ (RingEquiv.refl K) Γ'
     (by rw [hker']; exact hBC) hB4 hBV (by rw [hBV']; exact ⟨_, rfl⟩) (by rw [hBV']; exact ⟨_, rfl⟩)
   exact concA_of_actData_quot hS hperf hcore hB hBC (π := γ.toMonoidHom.comp π)
-    (γ.surjective.comp hπ) (by rw [ker_comp_mulEquiv]; exact hπZ) (quot_transport hS hΓ γ) hW
+    (γ.surjective.comp hπ) (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hπZ) (quot_transport hS hΓ γ) hW
 
 theorem concA_of_outer_elt_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} [Finite K]
     (hK2 : ringChar K ≠ 2) (h3 : 3 ∣ Nat.card K - 1) (hS : S.Normal) (hperf : ⁅S, S⁆ = S)
@@ -242,7 +242,7 @@ theorem concA_of_outer_elt_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgro
   set π₁ := ψ.toMonoidHom.comp π with hπ₁def
   set Γ₁ := (MulAut.conj ψ).toMonoidHom.comp Γ with hΓ₁def
   have hπ₁ : Function.Surjective π₁ := ψ.surjective.comp hπ
-  have hπ₁Z : π₁.ker ≤ Subgroup.center ↥S := by rw [hπ₁def, ker_comp_mulEquiv]; exact hπZ
+  have hπ₁Z : π₁.ker ≤ Subgroup.center ↥S := by rw [hπ₁def, EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hπZ
   have hΓ₁ := quot_transport hS hΓ ψ
   set s := entrywiseAdjointAut .E6 σ with hs
   have hΓ₁b : Γ₁ b = s := hψ
@@ -382,7 +382,7 @@ theorem concA_of_outer_elt_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgro
     exact concA_of_actData_quot hS hperf hcore hB hBC
       (π := (g : MulAut ↥(adjointGroup .E6 K)).toMonoidHom.comp π₁)
       ((g : MulAut ↥(adjointGroup .E6 K)).surjective.comp hπ₁)
-      (by rw [ker_comp_mulEquiv]; exact hπ₁Z) hΓ₂ hW
+      (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hπ₁Z) hΓ₂ hW
   ·
     have hĀ₁ := card_le_pow_five_of_not_le (hĀel.mono inf_le_left) h6
     refine concA_of_lift hK2 hS hperf hcore hB hπ₁ hπ₁Z hΓ₁ hker₁ hζo hζ hσζ hσ3 hbB hΓ₁b hbout ?_
@@ -480,7 +480,7 @@ theorem concA_badExcCore_E6_three_of_mod_one {p q : ℕ} (hp : p.Prime) (hp2 : p
   refine Or.inl (E6One.concA_E6_three_of_quot hK2 h3 hS hperf hcore hB hBC hB4
     (π := e₀.toMonoidHom.comp (chevQuotHom 3 S)) (e₀.surjective.comp (chevQuotHom_surjective 3 S))
     ?_ hΓ hΓker)
-  rw [E6One.ker_comp_mulEquiv]
+  rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]
   exact E6One.chevQuotHom_ker_le_center hcore
 
 end CFSG.LocalAnalysis.GLTheoremA.S267.BadExc

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicLinear
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma34
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-omit [Finite G] in
-theorem isElemAbelian_map {H : Type*} [Group H] (φ : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.map φ) := CFSG.SectionRank.isElemAbelian_map hE _
 
 theorem card_le_card_inf_centralizer_mul {V : Subgroup G} (hV : IsMulCommutative V) {w : G}
     (hwV : w ∈ normalizer (V : Set G)) :
@@ -86,7 +80,7 @@ variable {L T : Subgroup G}
 
 theorem mem_normalizer_T₁ (h : Sec3 G L T) {w : G} (hw : w ∈ T) :
     w ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-  mem_normalizer_inf (le_normalizer hw) (h.sylow.le hw)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hw) (h.sylow.le hw)
 
 theorem not_mem_sup_of_not_mem (h : Sec3 G L T) {w : G} (hw : w ∈ T)
     (hwV : w ∉ (T ⊓ L) ⊔ (T ⊓ centralizer (L : Set G))) : w ∉ L ⊔ centralizer (L : Set G) :=
@@ -111,7 +105,7 @@ theorem isElemAbelian_sup_of_psl2
     (e : rankTwoQuot L ≃* PSL(2, GaloisField 2 f)) :
     IsElemAbelian 2 ((T ⊓ L) ⊔ (T ⊓ centralizer (L : Set G))) := by
   have hZ := odd_card_center_of_psl2 h.hyp.standard.1.1 hf e
-  exact isElemAbelian_sup (isElemAbelian_of_psl2 hZ (by omega) e h.isSylowOf_T₁)
+  exact LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup (isElemAbelian_of_psl2 hZ (by omega) e h.isSylowOf_T₁)
     (h.isElemAbelian_T₀ hF)
     (fun t ht => mem_centralizer_iff.mpr fun x hx => mem_centralizer_iff.mp ht.2 x hx.2)
 
@@ -143,7 +137,7 @@ theorem eq_of_psl2 (h : Sec3 G L T)
   by_cases hle : E ≤ V
   · exact eq_of_le_of_card_ge hle hcard
   exfalso
-  obtain ⟨w, hwE, hwV⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨w, hwE, hwV⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hww : w * w = 1 := by rw [← sq]; exact hE.2 w hwE
   have hlt := h.two_mul_card_lt_of_psl2 hf e (hET hwE) hww hwV
   set X := V ⊓ centralizer ({w} : Set G) with hXdef
@@ -171,7 +165,7 @@ theorem eq_of_psl2 (h : Sec3 G L T)
       have hc : t * x = x * t := congrArg Subtype.val
         (hVel.1.is_comm.comm ⟨t, hT₁V ht⟩ ⟨x, hxV⟩)
       rwa [hc, mul_inv_cancel_right] at hx
-  have hprod := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hT₁N
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hT₁N
   rw [hT₁X] at hprod
   have hsupV : Nat.card (X ⊔ (T ⊓ L) : Subgroup G) ≤ Nat.card V :=
     card_le_of_le (sup_le inf_le_left hT₁V)

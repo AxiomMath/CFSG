@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +57,7 @@ theorem oddCoreIn_le_centralizer_of_separated (h32 : Lemma32FullFor 𝒜) (hG : 
     oddCoreIn (centralizer ({e} : Set G)) ≤ centralizer ({v} : Set G) := by
   set Oe := oddCoreIn (centralizer ({e} : Set G)) with hOe
   by_cases hv1 : v = 1
-  · rw [hv1, centralizer_singleton_one]
+  · rw [hv1, centralizer_one_eq_top]
     exact le_top
   have hFOe : F ≤ normalizer (Oe : Set G) := hFe.trans (le_normalizer_oddCoreIn _)
   have hgen := le_iSup_inf_centralizer_of_isKleinFour hF hFOe (coprime_card_oddCoreIn _)
@@ -63,8 +65,8 @@ theorem oddCoreIn_le_centralizer_of_separated (h32 : Lemma32FullFor 𝒜) (hG : 
   set Cf := centralizer ({f} : Set G) with hCf
   set Y := Oe ⊓ Cf with hY
   have hFc := comm_of_isKleinFour hF
-  have hf2 : orderOf f = 2 := orderOf_eq_two_of_isKleinFour hF hf hf1
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hF hv hv1
+  have hf2 : orderOf f = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf hf1
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hv hv1
   have hzv : zpowers v ≤ F := zpowers_le.mpr hv
   have hzvf : zpowers v ≤ Cf :=
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (hFc v hv f hf))
@@ -82,18 +84,18 @@ theorem oddCoreIn_le_centralizer_of_separated (h32 : Lemma32FullFor 𝒜) (hG : 
   have hYY : ⁅⁅Y, zpowers v⁆, zpowers v⁆ = ⁅Y, zpowers v⁆ :=
     CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hzv2 hYodd hzvY
   have hYV : ⁅Y, zpowers v⁆ ≤ Y :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y (zpowers v) hzvY
+    commutator_le_of_normalized Y (zpowers v) hzvY
   have hfe : f * e = e * f := mem_centralizer_singleton_iff.mp (hFe hf)
   have hO : ⁅Y, zpowers v⁆ ≤ oddCoreIn Cf :=
     le_oddCoreIn_of_pump h32 hG hN hK hK' hne (hFK' hf) hf2 heK he2 hfe (hzv.trans hFK') hzvf
-      (le_inf (hYV.trans inf_le_left) (hYV.trans inf_le_right)) (le_normalizer_commutator hzvY)
+      (le_inf (hYV.trans inf_le_left) (hYV.trans inf_le_right)) (normalizer_commutator_of_normalizes hzvY)
       hYY
   have hbot : ⁅Y, zpowers v⁆ = ⊥ := by
     rw [eq_bot_iff, ← hsep f hf hf1]
     intro x hx
     exact ⟨(hYV hx).1, hO hx⟩
   have hYc := commutator_eq_bot_iff_le_centralizer.mp hbot
-  rwa [centralizer_zpowers_eq] at hYc
+  rwa [centralizer_zpowers'] at hYc
 
 @[expose] def OddCoreSeparatedFor (𝒜 : Thm13Ambient) : Prop :=
   ∀ (G : Type) [Group G] [Finite G], 𝒜 G → ∀ N : Subgroup G, IsSolomonChoice N →
@@ -108,7 +110,7 @@ theorem lemma315bInputFor_of_separated (h32 : Lemma32FullFor 𝒜)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have he2 : orderOf e = 2 := orderOf_eq_prime (hB.2 e heB) he1
   have heK : e ∈ K := hBK heB
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   have hBQ : B ≤ coreActionKernel K' := hBK.trans (le_coreActionKernel_of_ne hK' hK hne.symm)
   set C' := K' ⊓ centralizer (B : Set G) with hC'
   have hVC' : V ≤ C' := hV.trans (map_subtype_le _)
@@ -132,7 +134,7 @@ theorem lemma315bInputFor_of_separated (h32 : Lemma32FullFor 𝒜)
     obtain ⟨F, hFC', hF, hvF⟩ := exists_isKleinFour_mem hC'2 (hVC' hv) hv2
     have h := oddCoreIn_le_centralizer_of_separated h32 hG hN hK hK' hne heK he2 hF
       (hFC'.trans inf_le_left) (hFC'.trans hC'e)
-      (fun f hf hf1 => hsepe f (hFC' hf) (orderOf_eq_two_of_isKleinFour hF hf hf1)) hvF hx
+      (fun f hf hf1 => hsepe f (hFC' hf) (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf hf1)) hvF hx
     exact (mem_centralizer_singleton_iff.mp h).symm
   ·
     obtain ⟨v, hv, hv1⟩ : ∃ v ∈ V, v ≠ 1 := by
@@ -147,9 +149,9 @@ theorem lemma315bInputFor_of_separated (h32 : Lemma32FullFor 𝒜)
       (mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp (hC'e (hVC' hv))).symm)
     have h := inf_inf_le_oddCoreIn h32 hG hN hK hK' hne hvK' hv2
       (zpowers_ne_bot_of_orderOf_eq_two he2)
-      (isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two he2)) (zpowers_le.mpr heK) hzev hV1 hVe
+      (Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf he2)) (zpowers_le.mpr heK) hzev hV1 hVe
       ((hVC'.trans inf_le_left).trans (le_coreActionKernel_of_ne hK hK' hne)) hVv
-    rw [centralizer_zpowers_eq] at h
+    rw [centralizer_zpowers'] at h
     rw [eq_bot_iff, ← hsepe v (hVC' hv) hv2]
     intro x hx
     have hxV : x ∈ centralizer (V : Set G) := map_subtype_le _ hx.2

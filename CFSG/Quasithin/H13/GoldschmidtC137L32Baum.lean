@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Off
 public import CFSG.Quasithin.H13.GoldschmidtC137Baum
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,14 +37,14 @@ include h
 
 theorem hLeq : CFSG.QuasithinUnique.Setup.oddOrderSubgroup X = L := by
   have hLX := h.hLX
-  have hperf : Group.IsPerfect ↥L := isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp h.hL)
+  have hperf : Group.IsPerfect ↥L := isPerfect_of_comm_eq_self (perfect_of_mem_cComp h.hL)
   apply le_antisymm
   · exact CFSG.QuasithinUnique.Setup.oddOrderSubgroup_le_of_pow_mem fun x hx =>
       C124.exists_pow_mem_of_prod hLX h.hn h.hT.1 h.hT.2.1 hx (h.hprod x hx)
   · calc L = CFSG.QuasithinUnique.Setup.oddOrderSubgroup L :=
         (CFSG.QuasithinUnique.Setup.Lift.oddOrderSubgroup_eq_of_perfect hperf).symm
       _ ≤ CFSG.QuasithinUnique.Setup.oddOrderSubgroup X :=
-        CFSG.QuasithinUnique.Setup.Lift.oddOrderSubgroup_mono hLX
+        Setup.Top.oddOrderSubgroup_mono hLX
 
 theorem hWR : W ≤ pCoreOf 2 P := (C124.le_pCoreOf_of_reduced h.hred).trans h.hQR
 
@@ -62,8 +64,8 @@ theorem hXC : X ≤ normalizer ((X ⊓ centralizer (W : Set G) : Subgroup G) : S
   rw [Subgroup.mem_normalizer_iff]
   intro c
   refine ⟨fun hc => ⟨X.mul_mem (X.mul_mem hx hc.1) (X.inv_mem hx),
-    C124.conj_mem_centralizer_of_le h.hXN hx hc.2⟩, fun hc => ?_⟩
-  have h1 := C124.conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hc.2
+    conj_mem_centralizer_of_le h.hXN hx hc.2⟩, fun hc => ?_⟩
+  have h1 := conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hc.2
   refine ⟨?_, ?_⟩
   · have := X.mul_mem (X.mul_mem (X.inv_mem hx) hc.1) hx
     simpa [mul_assoc] using this
@@ -73,7 +75,7 @@ theorem hQ_eq : pCoreOf 2 X = pCoreOf 2 (X ⊓ centralizer (W : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   apply le_antisymm
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X) (C124.pCoreOf_le_centralizer h.hred))
+      (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X) (pCoreOf_le_centralizer_of_reduced h.hred))
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -103,7 +105,7 @@ theorem hA2 :
       ((L ⊔ pCoreOf 2 P) ⊓ centralizer (W : Set G)) := by
   rw [← h.hb2102.2]
   refine isSylowTwoOf_of_le_of_le ?_ ?_ h.hb2102.1
-  · exact le_inf (h.hQR.trans le_sup_right) (C124.pCoreOf_le_centralizer h.hred)
+  · exact le_inf (h.hQR.trans le_sup_right) (pCoreOf_le_centralizer_of_reduced h.hred)
   · exact inf_le_inf_right _ (sup_le h.hLX (h.hRT.trans h.hT.1))
 
 theorem hA3 : L ≤ normalizer ((pCoreOf 2 P ⊓ centralizer (W : Set G) : Subgroup G) : Set G) := by
@@ -111,7 +113,7 @@ theorem hA3 : L ≤ normalizer ((pCoreOf 2 P ⊓ centralizer (W : Set G) : Subgr
   exact h.hLX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
 
 theorem hB : (L ⊓ centralizer (W : Set G)).subgroupOf X ≤ oTwoPhi (L.subgroupOf X) := by
-  rw [h.hL_inf_C, ← pCoreOf_subgroupOf_eq h.hLX]
+  rw [h.hL_inf_C, ← RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 h.hLX]
   exact pCoreOf_le_oTwoPhi _
 
 end L32Ctx

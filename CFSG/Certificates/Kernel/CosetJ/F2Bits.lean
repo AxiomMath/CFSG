@@ -8,6 +8,8 @@ public import Mathlib.Algebra.Order.Sub.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -23,14 +25,6 @@ theorem ind_and (a b : Bool) : ind (a && b) = ind a * ind b := by
 
 theorem ind_decide (p : Prop) [Decidable p] : ind (decide p) = if p then 1 else 0 := by
   by_cases h : p <;> simp [ind, h]
-
-theorem natXor_eq (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-
-theorem natMul_eq (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem natShiftLeft_eq (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
-
-theorem natAdd_eq (a b : ℕ) : Nat.add a b = a + b := rfl
 
 theorem ind_testBit_xorN (n : ℕ) (f : ℕ → ℕ) (k : ℕ) :
     ind ((xorN n f).testBit k) = ∑ q ∈ Finset.range n, ind ((f q).testBit k) := by
@@ -235,10 +229,6 @@ theorem e2_eq (i j : ℕ) : e2 i j = 2 ^ (11 * i + j) := by
   show 1 <<< (11 * i + j) = _
   exact Nat.one_shiftLeft _
 
-theorem natDiv_eq (a b : ℕ) : Nat.div a b = a / b := rfl
-
-theorem natMod_eq (a b : ℕ) : Nat.mod a b = a % b := rfl
-
 theorem div_eleven {i j : ℕ} (hj : j < 11) : (11 * i + j) / 11 = i := by omega
 
 theorem mod_eleven {i j : ℕ} (hj : j < 11) : (11 * i + j) % 11 = j := by omega
@@ -259,20 +249,20 @@ theorem e2_lt {i j : ℕ} (hi : i < 11) (hj : j < 11) : e2 i j < 2 ^ 121 := by
 
 theorem rowSym_lt {q : ℕ} (hq : q < 121) : rowSym q < 2 ^ 121 := by
   unfold rowSym
-  simp only [natDiv_eq, natMod_eq, natXor_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.raw_xor]
   exact Nat.xor_lt_two_pow (e2_lt (by omega) (Nat.mod_lt _ (by decide)))
     (e2_lt (Nat.mod_lt _ (by decide)) (by omega))
 
 theorem rowDiag_lt {q : ℕ} (hq : q < 121) : rowDiag q < 2 ^ 121 := by
   unfold rowDiag
-  simp only [natDiv_eq, natMod_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq]
   cases Nat.beq (q / 11) (q % 11)
   · exact Nat.two_pow_pos _
   · exact e2_lt (by omega) (Nat.mod_lt _ (by decide))
 
 theorem rowInv_lt (a : List ℕ) {q : ℕ} (hq : q < 121) : rowInv a q < 2 ^ 121 := by
   unfold rowInv
-  simp only [natDiv_eq, natMod_eq, natXor_eq, natMul_eq, natShiftLeft_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.raw_xor, CFSG.r_mul, CFSG.r_shl]
   refine Nat.xor_lt_two_pow (xorN_lt _ _ _ fun u hu => ?_) (e2_lt (by omega) (Nat.mod_lt _ (by decide)))
   have hu' : u < 11 := hu
   rw [mulBit_eq]
@@ -288,7 +278,7 @@ theorem ind_testBit_rowSym {i j k l : ℕ} (hi : i < 11) (hj : j < 11) (_hk : k 
     ind ((rowSym (11 * i + j)).testBit (11 * k + l)) =
       (if i = k ∧ j = l then 1 else 0) + (if j = k ∧ i = l then 1 else 0) := by
   unfold rowSym
-  simp only [natDiv_eq, natMod_eq, natXor_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.raw_xor]
   rw [div_eleven hj, mod_eleven hj, Nat.testBit_xor, ind_xor, e2_eq, e2_eq, Nat.testBit_two_pow,
     Nat.testBit_two_pow, ind_decide, ind_decide]
   simp only [idx_eq_iff hj hl, idx_eq_iff hi hl]
@@ -297,7 +287,7 @@ theorem ind_testBit_rowDiag {i j k l : ℕ} (hj : j < 11) (hl : l < 11) :
     ind ((rowDiag (11 * i + j)).testBit (11 * k + l)) =
       if (i = k ∧ j = l) ∧ i = j then 1 else 0 := by
   unfold rowDiag
-  simp only [natDiv_eq, natMod_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq]
   rw [div_eleven hj, mod_eleven hj]
   by_cases hij : i = j
   · have hb : Nat.beq i j = true := by rw [Nat.beq_eq]; exact hij
@@ -318,7 +308,7 @@ theorem ind_testBit_rowInv (a : List ℕ) {i j k l : ℕ} (_hi : i < 11) (hj : j
       ind ((a.getD i 0).testBit k) * ind ((a.getD j 0).testBit l) +
         (if i = k ∧ j = l then 1 else 0) := by
   unfold rowInv
-  simp only [natDiv_eq, natMod_eq, natXor_eq, natMul_eq, natShiftLeft_eq]
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.raw_xor, CFSG.r_mul, CFSG.r_shl]
   rw [div_eleven hj, mod_eleven hj, Nat.testBit_xor, ind_xor, e2_eq, Nat.testBit_two_pow, ind_decide,
     ind_testBit_xorN]
   simp only [idx_eq_iff hj hl]

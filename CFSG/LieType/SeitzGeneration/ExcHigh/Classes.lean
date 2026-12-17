@@ -52,21 +52,6 @@ open CFSG.Blueprint.Chevalley CFSG.TauCetiBridge TauCeti CFSG.Open CFSG.AGLEmbed
 @[expose] def SeitzExcHighTwE6Six : Prop :=
   SeitzExcHighClass IsTwistedE6Index LieTypeIndex.twistedE6 6
 
-theorem dvd_sub_one_of_orderOf_eq_one {p q : ℕ} (hq : 1 ≤ q)
-    (h : orderOf ((q : ℕ) : ZMod p) = 1) : p ∣ q - 1 := by
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hq, orderOf_eq_one_iff.1 h, Nat.cast_one, sub_self]
-
-theorem dvd_add_one_of_orderOf_eq_two {p q : ℕ} (hp : p.Prime)
-    (h : orderOf ((q : ℕ) : ZMod p) = 2) : p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : ((q : ZMod p)) ^ 2 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one _
-  have h1 : ((q : ZMod p)) ≠ 1 := fun h1 => by rw [h1, orderOf_one] at h; omega
-  have hm : ((q : ZMod p) - 1) * ((q : ZMod p) + 1) = 0 := by linear_combination h2
-  have hz : (q : ZMod p) + 1 = 0 := (mul_eq_zero.1 hm).resolve_left (sub_ne_zero.2 h1)
-  exact (ZMod.natCast_eq_zero_iff (q + 1) p).1 (by push_cast; exact hz)
-
 theorem seitzExcHighForAt_geFive_of_classes {c : PrimePower → LieTypeIndex}
     {X : PrimePower → Prop} {F : LieTypeIndex → Prop} {a : ℕ → ℕ} {S : ℕ → Prop}
     (hF : ∀ d, F d → ∃ q, d = c q ∧ X q) (hchar : ∀ q, (c q).characteristic = q.p)

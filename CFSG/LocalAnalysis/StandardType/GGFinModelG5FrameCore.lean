@@ -14,31 +14,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section FrameCore
 
-private theorem g5_list_prod_ofFn_mul_of_ne {G : Type*} [Group G] :
-    ∀ {n : ℕ} (f g : Fin n → G), (∀ i j, i ≠ j → Commute (f i) (g j)) →
-      (List.ofFn fun i => f i * g i).prod = (List.ofFn f).prod * (List.ofFn g).prod
-  | 0, _, _, _ => by simp
-  | n + 1, f, g, h => by
-    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.prod_cons, List.prod_cons,
-      List.prod_cons, g5_list_prod_ofFn_mul_of_ne (fun i => f i.succ) (fun i => g i.succ)
-        (fun i j hij => h i.succ j.succ fun e => hij (Fin.succ_injective _ e))]
-    have hc : Commute (g 0) (List.ofFn fun i => f i.succ).prod :=
-      Commute.list_prod_right _ _ fun x hx => by
-        obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hx
-        exact (h i.succ 0 (Fin.succ_ne_zero i)).symm
-    rw [mul_assoc, ← mul_assoc (g 0), hc.eq]
-    simp only [mul_assoc]
-
-private theorem g5_coe_nSL_one {K : Type} [Field K] :
-    ((nSL (1 : Kˣ) : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; -1, 0] := by
-  simp [nSL]
-
-private theorem g5_map_nSL_one {K : Type} [Field K] (σ : K →+* K) :
-    Matrix.SpecialLinearGroup.map σ (nSL (1 : Kˣ)) = nSL (1 : Kˣ) := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, g5_coe_nSL_one]
-  fin_cases i <;> fin_cases j <;> simp
-
 private theorem g5_list_prod_conj {G : Type*} [Group G] :
     ∀ {m : ℕ} (f : Fin m → G) (a : G) (i : Fin m),
       (∀ j k, j ≠ k → Commute (f j) (f k)) →
@@ -115,15 +90,15 @@ private theorem g5_rho_nSL_fixed
     (hγ : IsRoot τ γ) :
     Units.map (entrywiseHom σ) (rootSL2 τ GGL γ (nSL (1 : GGLˣ))) =
       rootSL2 τ GGL γ (nSL (1 : GGLˣ)) := by
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self σ,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL σ,
     CFSG.RankThree.Chevalley.baseChangeGL_rootSL2_of_charTwo (K := GGL) (L := GGL) σ hγ,
-    g5_map_nSL_one σ]
+    TableBExcTwoFusion.map_nSL_one σ]
 
 private theorem g5_canonicalRep_mem_monomialSubgroup
     {τ : Tag} (w : WeylGroup τ) :
     canonicalRep (coxeterSystem τ) GGL w ∈ monomialSubgroup τ GGL := by
   obtain ⟨ω, hω⟩ := (coxeterSystem τ).wordProd_surjective w
-  rw [← hω, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo]
+  rw [← hω, RankThree.PartOne.KE.qplus_canonicalRep_wordProd]
   exact Subgroup.list_prod_mem _ fun x hx => by
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
     exact weylElt_mem_monomialSubgroup i
@@ -139,11 +114,11 @@ private theorem g5_canonicalRep_fixed
     Units.map (entrywiseHom (frobenius GGL 2)) (canonicalRep (coxeterSystem τ) GGL w) =
       canonicalRep (coxeterSystem τ) GGL w := by
   obtain ⟨ω, hω⟩ := (coxeterSystem τ).wordProd_surjective w
-  rw [← hω, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo,
+  rw [← hω, RankThree.PartOne.KE.qplus_canonicalRep_wordProd,
     map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun i _ => ?_)
   show Units.map (entrywiseHom (frobenius GGL 2)) (weylElt τ GGL i 1) = weylElt τ GGL i 1
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self (frobenius GGL 2),
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (frobenius GGL 2),
     CFSG.RankThree.Chevalley.baseChangeGL_weylElt_one (frobenius GGL 2) i]
 
 private theorem g5_eq_one_of_monomial_of_frob2
@@ -265,7 +240,7 @@ theorem ggG5_frame_of_prod
       funext i
       simp only [Function.comp_apply]
       rw [ggG5_phi_rootSL2 ht f (hr i) (hgraph i) z, hz, map_mul]
-    rw [h2, g5_list_prod_ofFn_mul_of_ne _ _
+    rw [h2, ofFn_prod_mul_eq _ _
       (fun i j hij => hcomm i j hij z (nSL (1 : GGLˣ)))]
   have hN : Nn = canonicalRep (coxeterSystem (langTag t)) GGL w := by
     rw [hNndef, hwdef]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionClass
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Basic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -102,7 +104,7 @@ theorem conj_inv_not_mem_sup_zpowers (hset : StandardSetting G L)
         calc g⁻¹ * t * g = g⁻¹ * (g * t * g⁻¹) * g := by rw [h2]
           _ = t := by group
       rw [hs]
-      exact mem_sup_right (mem_zpowers t)
+      exact Subgroup.mem_sup_right (mem_zpowers t)
     have hw2 : w ^ 2 = 1 := by
       rw [sq, hw']
       calc t * (g * t * g⁻¹) * (t * (g * t * g⁻¹)) =
@@ -112,7 +114,7 @@ theorem conj_inv_not_mem_sup_zpowers (hset : StandardSetting G L)
         _ = 1 := by rw [htt]; group
     have hwo : orderOf w = 2 := orderOf_eq_prime hw2 hw1
     obtain ⟨P, hP, hwP, hPL, hPw⟩ := hperf w hwL hwo
-    have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_of_mem_centralizer htC)
+    have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_singleton_of_mem htC)
     have hPt' : P ≤ centralizer ({g⁻¹⁻¹ * t * g⁻¹} : Set G) := by
       intro p hp
       rw [inv_inv, hw]
@@ -126,7 +128,7 @@ theorem conj_inv_not_mem_sup_zpowers (hset : StandardSetting G L)
     apply hsL
     have he : g⁻¹ * t * g = l * t := by rw [hl', mul_assoc (g⁻¹ * t * g) t t, htt, mul_one]
     rw [he]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem outerFusionTwoCentral_of_twoCentralTwistedFusion (hset : StandardSetting G L)
     (hOut : Group.IsSolvable (Outer L)) (hZ : center L = ⊥)
@@ -172,7 +174,7 @@ theorem outerFusionTwoCentral_of_twoCentralTwistedFusion (hset : StandardSetting
   have hΘperf : ⁅Θ, Θ⁆ = Θ := by rw [hΘdef, ← map_commutator, ← map_commutator, hFperf]
   have hΘL : Θ ≤ L := map_subtype_le _
   have hΘt : Θ ≤ centralizer ({t} : Set G) :=
-    hΘL.trans (le_centralizer_of_mem_centralizer htC)
+    hΘL.trans (le_centralizer_singleton_of_mem htC)
   have hΘs : Θ ≤ centralizer ({s} : Set G) := by
     rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
     rw [mem_centralizer_singleton_iff]

@@ -20,11 +20,11 @@ abbrev posE (u : Matrix (Fin d) (Fin d) K) : Submodule K (Fin d → K) :=
   LinearMap.ker (Matrix.toLin' u - LinearMap.id)
 
 theorem mem_negE {u : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ negE u ↔ u *ᵥ v = -v := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact ⟨fun h => eq_neg_of_add_eq_zero_left h, fun h => by rw [h, neg_add_cancel]⟩
 
 theorem mem_posE {u : Matrix (Fin d) (Fin d) K} {v : Fin d → K} : v ∈ posE u ↔ u *ᵥ v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact sub_eq_zero
 
 theorem finrank_split (h2 : (2 : K) ≠ 0) {g : Matrix (Fin d) (Fin d) K} (hg : g * g = 1)
@@ -116,7 +116,7 @@ theorem exists_two_of_klein (h2 : (2 : K) ≠ 0) (hd : d ≤ 8) {u₁ u₂ : Mat
     finrank K (negE u₁) = 2 ∨ finrank K (negE u₂) = 2 ∨ finrank K (negE (u₁ * u₂)) = 2 := by
   obtain ⟨s₁, s₂, s₃⟩ := klein_dims h2 h₁ h₂ h12
   have hu₁ : ∀ v, Matrix.toLin' u₁ (Matrix.toLin' u₁ v) = v := fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, h₁, one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, h₁, one_mulVec]
   have hsum : finrank K (negE u₁) + finrank K (posE u₁) = d := by
     have h := CFSG.GH74.Generic.involution_finrank_add h2 (Matrix.toLin' u₁) hu₁
     rw [Module.finrank_fin_fun] at h
@@ -189,7 +189,7 @@ theorem similitude_pow_eq {R T : Matrix (Fin d) (Fin d) K} (hR : Rᵀ = R)
     μ ^ finrank K W = l ^ finrank K W ∧ IsSquare (l ^ finrank K W) := by
   set u : Module.Basis (Fin (finrank K W)) K W := Module.finBasisOfFinrankEq K W rfl with hu
   have hTW' : ∀ w ∈ W, Matrix.toLin' T w ∈ W := fun w hw => by
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hTW w hw
   set f : W →ₗ[K] W := (Matrix.toLin' T).restrict hTW' with hf
   set A := LinearMap.toMatrix u u f with hA
@@ -210,7 +210,7 @@ theorem similitude_pow_eq {R T : Matrix (Fin d) (Fin d) K} (hR : Rᵀ = R)
   have hff : f * f = l • LinearMap.id := by
     refine LinearMap.ext fun w => Subtype.ext ?_
     change Matrix.toLin' T (Matrix.toLin' T (w : Fin d → K)) = l • (w : Fin d → K)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact hT2 _ w.2
   have hA2 : A * A = l • (1 : Matrix (Fin (finrank K W)) (Fin (finrank K W)) K) := by
     rw [hA, ← LinearMap.toMatrix_mul, hff, map_smul, LinearMap.toMatrix_id]

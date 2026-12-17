@@ -102,10 +102,6 @@ theorem exists_mem_centralizer_of_fixed {Y M : Subgroup G} (hMY : M ≤ Y) {d : 
     rw [hN, Subgroup.mem_comap, map_mul, map_inv] at h3
     exact QuotientGroup.eq.mpr h3
 
-theorem imageModTheta_mono' {Y X X' : Subgroup G} (h : X ≤ X') :
-    imageModTheta Y X ≤ imageModTheta Y X' :=
-  Subgroup.map_mono fun _ hz => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hz))
-
 theorem imageModTheta_inf_centralizer_eq {Y M : Subgroup G} (hMY : M ≤ Y) {d : G}
     (hdY : d ∈ Subgroup.normalizer (Y : Set G)) (hdM : d ∈ Subgroup.normalizer (M : Set G))
     (hd3 : d ^ 3 = 1) :
@@ -115,9 +111,9 @@ theorem imageModTheta_inf_centralizer_eq {Y M : Subgroup G} (hMY : M ≤ Y) {d :
   ext yb
   constructor
   · intro h
-    refine ⟨imageModTheta_mono' inf_le_left h, ?_⟩
+    refine ⟨Item812Res11.imageModTheta_mono inf_le_left h, ?_⟩
     rw [← hC]
-    exact imageModTheta_mono' (inf_le_inf_right _ hMY) h
+    exact Item812Res11.imageModTheta_mono (inf_le_inf_right _ hMY) h
   · rintro ⟨hM, hCy⟩
     obtain ⟨⟨m, hmY⟩, hm, rfl⟩ := hM
     have hm' : m ∈ M := Subgroup.mem_subgroupOf.mp hm

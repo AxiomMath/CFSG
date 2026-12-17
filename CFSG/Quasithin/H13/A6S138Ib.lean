@@ -139,7 +139,7 @@ theorem exists_perm_even
     have h2 := hfix1 b'
     rw [ha'] at h1
     rw [hb'] at h2
-    rcases fix_ab _ (sum_eq_zero (φ onesE)) (congrArg Subtype.val h1)
+    rcases fix_ab _ (A6Coc.sum_eq_zero_of_mem (φ onesE)) (congrArg Subtype.val h1)
       (congrArg Subtype.val h2) with h | h
     · exfalso
       have h0 : φ onesE = φ 0 := by rw [map_zero]; exact Subtype.ext h
@@ -272,7 +272,7 @@ theorem exists_perm_even
     · exact ⟨⟨wt2v k.castSucc k.succ, wt2v_mem _ _ Fin.castSucc_lt_succ⟩,
         by rw [h, one_smul], hduad k _ rfl⟩
   have hχid : χ y = y := by
-    have hd := duad_decomp (y : Fin 6 → ZMod 2) (sum_eq_zero y)
+    have hd := duad_decomp (y : Fin 6 → ZMod 2) (A6Coc.sum_eq_zero_of_mem y)
     obtain ⟨u0, hu0, hχ0⟩ := hpart 0 ((y : Fin 6 → ZMod 2) 0)
     obtain ⟨u1, hu1, hχ1'⟩ := hpart 1 ((y : Fin 6 → ZMod 2) 0 + (y : Fin 6 → ZMod 2) 1)
     obtain ⟨u2, hu2, hχ2⟩ := hpart 2 ((y : Fin 6 → ZMod 2) 0 + (y : Fin 6 → ZMod 2) 1 +

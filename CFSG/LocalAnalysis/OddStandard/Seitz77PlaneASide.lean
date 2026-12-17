@@ -12,14 +12,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaximality
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionMain
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Thompson
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.Monster.Code.Weights
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -255,7 +257,7 @@ theorem Hyp.aSide {A : Subgroup G} (h : Hyp G A) (d : Datum A) {V₁ V₂ : Subg
     (hR : Radicals d.V V₁ V₂) {W : Subgroup G} (hW : W = V₁ ∨ W = V₂) : ASide A d.V W := by
   obtain ⟨hWV, hWe, hW16⟩ := hR.property hW
   exact aSide_of_l34 h.standard.1
-    (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h.model) h.odd
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h.model) h.odd
     d.V_isSylow hWV hWe hW16
 
 end ASideProof

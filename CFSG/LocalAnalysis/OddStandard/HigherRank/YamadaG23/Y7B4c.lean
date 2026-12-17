@@ -29,9 +29,9 @@ theorem y7b_X76_comm_SM5 (c : Ctx7 G L) (hb : B6Std c) :
       (fun m hm => (Subgroup.mem_normalizer_iff.mp hxM5 m).mp hm)
   have hAnB : AM5 c.e ≤ normalizer (BM5 c.e : Set G) :=
     le_trans (y7b_AM5_le_SM5 c)
-      (le_normalizer_of_relIndex_two (y7b_BM5_le_SM5 c hb5) (y7b_relIndex_BM5_SM5 c hb))
+      (le_normalizer_of_relIndex_two_aux (y7b_BM5_le_SM5 c hb5) (y7b_relIndex_BM5_SM5 c hb))
   rw [y7b_SM5_eq c hb5] at hw
-  obtain ⟨a, ha, b, hbm, rfl⟩ := (mem_sup_iff_exists_mul_of_le_normalizer hAnB).mp hw
+  obtain ⟨a, ha, b, hbm, rfl⟩ := (mem_sup_exists_mul_of_le_normalizer_aux hAnB).mp hw
   have hxa : ⁅x, a⁆ ∈ M5 c.e := hAM a ha
   have hxb : ⁅x, b⁆ ∈ M5 c.e := hBM b hbm
   have haN : a ∈ normalizer (M5 c.e : Set G) :=
@@ -64,13 +64,13 @@ theorem y7b_X76_inf_H_le_T (c : Ctx7 G L) (hb : B6Std c) :
   have hxAM : x ∈ normalizer (AM5 c.e : Set G) := y7b_X76_le_NAM5 c hb hxX
   have hxBM : x ∈ normalizer (BM5 c.e : Set G) := y7b_X76_le_NBM5 c hb hxX
   have hxA : x ∈ normalizer (c.s.fr.A : Set G) := by
-    have h := mem_normalizer_inf hxHn hxAM
+    have h := mem_normalizer_inf_of hxHn hxAM
     rwa [y7b_H_inf_AM5 c hb5] at h
   have hxB : x ∈ normalizer (c.s.fr.B : Set G) := by
-    have h := mem_normalizer_inf hxHn hxBM
+    have h := mem_normalizer_inf_of hxHn hxBM
     rwa [y7b_H_inf_BM5 c hb] at h
   have hxS : x ∈ normalizer (c.s.fr.S : Set G) := by
-    have h := mem_normalizer_sup hxA hxB
+    have h := b5_mem_normalizer_sup hxA hxB
     rwa [← y7b_S_eq_sup hb.hH] at h
   rw [← y7b_NH_S hb.hH]
   simpa only [normIn] using Subgroup.mem_inf.mpr ⟨hxH, hxS⟩

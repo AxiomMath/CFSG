@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522Y
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OrthFix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -15,14 +22,14 @@ theorem exists_eq_conj_of_coprime_six {X : Type} [Group X] (hX : LieModel X .PSL
     {φ : MulAut X} (hcop : Nat.Coprime (orderOf φ) 6) : ∃ x : X, φ = MulAut.conj x := by
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_lieModel hX
   have : CharP k 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card (n := 2)
+    char_two_of_card (n := 2)
       (by rw [hk]; norm_num)
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
   obtain ⟨Ψ, hΨ⟩ := LinearThreeFourOuter.exists_outerHom hσ hk
   have hker := LinearThreeFourOuter.ker_eq_range_conj hσ hk hΨ
   have hcardT : Nat.card (kˣ ⋊[LinearThreeFourOuter.inversionAction kˣ]
       (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) = 12 := by
-    rw [SemidirectProduct.card, LinearThreeFourOuter.card_units_eq_three hk, Nat.card_prod]
+    rw [SemidirectProduct.card, nat_card_units_of_card_four hk, Nat.card_prod]
     simp
   set φ' := MulAut.congr e φ with hφ'
   have hord' : orderOf φ' = orderOf φ := orderOf_injective (MulAut.congr e).toMonoidHom
@@ -62,14 +69,6 @@ theorem quotConjAut_of_mem {X : Subgroup G} (k : ↥X) :
   | H u =>
     rw [quotConjAut_mk, MulAut.conj_apply]
     rfl
-
-theorem le_normalizer_sup_of_le {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)]
 
 theorem normalizer_le_normalizer_closure_coprime (C : Subgroup G) :
     Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer
@@ -135,7 +134,7 @@ theorem mem_centralizerModO2_of_coprime_six (h5114 : Stmt5_1_14_first) (hF : L2T
     hTC.trans (normalizer_le_normalizer_closure_coprime C)
   set W := K ⊓ (X ⊔ CK) with hWdef
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_inf hTM (le_normalizer_sup_of_le hTX (hTM.trans hMCK))
+    le_normalizer_inf hTM (Ch4.CentK.le_normalizer_sup_centKU5 hTX (hTM.trans hMCK))
   have hWTH : W ⊔ T ≤ H := sup_le (inf_le_left.trans (oTwoUpper_le H)) hyp.hStar.1.1
   by_cases hWTM : W ⊔ T ≤ M
   ·
@@ -196,7 +195,7 @@ theorem mem_centralizerModO2_of_coprime_six (h5114 : Stmt5_1_14_first) (hF : L2T
     have hKW : K ≤ W := by
       refine (Subgroup.closure_le _).mpr ?_
       rintro x ⟨hxH, hxo⟩
-      exact mem_of_odd_of_mem_sup hh.sylow.1 hTW (by rw [heq]; exact hxH) hxo
+      exact odd_mem_of_sup hh.sylow.1 hTW (by rw [heq]; exact hxH) hxo
     have hKXC : K ≤ X ⊔ CK := hKW.trans inf_le_right
     have h9K : 9 ∣ Nat.card K := by
       obtain ⟨E, hE9, -, -⟩ := l34ElemNineFact _ s.hyp.l34
@@ -220,7 +219,7 @@ theorem mem_centralizerModO2_of_coprime_six (h5114 : Stmt5_1_14_first) (hF : L2T
     have hdvd1 : CK.relIndex (K ⊔ CK) ∣ CK.relIndex (X ⊔ CK) :=
       Dvd.intro _ (Subgroup.relIndex_mul_relIndex CK (K ⊔ CK) (X ⊔ CK) le_sup_right
         (sup_le hKXC le_sup_right))
-    rw [B6.relIndex_sup_eq_of_le_normalizer hKCK, B6.relIndex_sup_eq_of_le_normalizer hXCK]
+    rw [relIndex_sup_of_le_normalizer_ctl hKCK, relIndex_sup_of_le_normalizer_ctl hXCK]
       at hdvd1
     have hdvd2 : CK.relIndex X ∣ Nat.card X := Dvd.intro _ (CK.relIndex_mul_card X)
     exact s.not_nine_dvd_card h5114 hF h516 h521 hnot
@@ -261,7 +260,7 @@ theorem le_normalizer_X (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h510 : St
     rw [MulAut.conj_apply] at this
     rw [this]
     exact odd_orderOf_of_coprime_six hxo
-  exact mem_of_odd_of_mem_sup hQ2 hQX hmem hodd
+  exact odd_mem_of_sup hQ2 hQX hmem hodd
 
 end Setup521
 
@@ -291,7 +290,7 @@ theorem stmt5_1_22_one_X_of (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h510 
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
       ⟨pCoreOf 2 X, hne, pCoreOf_isPGroup 2 X, rfl⟩
-    obtain ⟨M', hM', hle'⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hXN := normalizer_le_normalizer_pCoreOf 2 X
     have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) := by
       rw [h.H_eq_sup]
@@ -316,8 +315,8 @@ theorem stmt5_1_22_one_X_of (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) (h510 
       rw [← hV₂def, hb'] at this
       exact Subgroup.mem_bot.mp this)
     have hloc : IsTwoLocal G₂ :=
-      ⟨V₂, hV₂ne, isPGroup_of_isElemAbelian s.isElemAbelian_V₂, rfl⟩
-    exact charTwo_of_le hh.qtke.2.1 S hT le_rfl ⟨hT, pCoreOf_ne_bot_of_isTwoLocal hloc⟩
+      ⟨V₂, hV₂ne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂, rfl⟩
+    exact charTwo_of_le hh.qtke.2.1 S hT le_rfl ⟨hT, NQCore.pCoreOf_ne_bot_of_isTwoLocal hloc⟩
   have hX1 : ∀ g ∈ C, Nat.Coprime (orderOf g) 6 → g = 1 := by
     intro g hgC hcop
     have hgX : g ∈ X := Subgroup.subset_closure ⟨hgC, hcop⟩

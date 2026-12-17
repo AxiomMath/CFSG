@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAmbModelBridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_fixedLine_b (hp : p = 3) (M : GGQTwoAmbModel p Bs x y L H) (hbas 
   classical
   have h2 : (2 : ZMod p) ≠ 0 := by
     have : CharP (ZMod p) 3 := by rw [← hp]; infer_instance
-    exact QTwoLin.two_ne_zero_of_charP_three
+    exact two_ne_zero_of_charP_three
   let Cp : Matrix M.ι M.ι (ZMod p) := Matrix.of fun i k => (M.cartan i k : ZMod p)
   have hdetCp : Cp.det ≠ 0 := by
     have hmap : Cp = (Int.castRingHom (ZMod p)).mapMatrix M.cartan := rfl

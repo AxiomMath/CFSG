@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.TrialityMatrix
 public import CFSG.Monster.Griess.TrilinearData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,10 +23,6 @@ noncomputable abbrev oddVec (c : C₀) (i : Fin 24) (k : Fin 3) : SpaceB :=
 
 theorem oddVec_mem_oddSpan (c : C₀) (i : Fin 24) (k : Fin 3) : oddVec c i k ∈ oddSpan k :=
   Submodule.subset_span ⟨(c, i), rfl⟩
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 theorem tauB_oddVec (c : C₀) (i : Fin 24) (k : Fin 3) :
     tauB (oddVec c i k) = oddVec c i (k + 1) :=
@@ -54,10 +51,6 @@ theorem oddVec_two (c : C₀) (i : Fin 24) :
   rw [← smul_tensor_eq]
   exact tbasis_odd_two c i
 
-theorem pair_mk_single (a : C) (i : Fin 24) :
-    pair a (Submodule.Quotient.mk (Pi.single i 1)) = (a : Fin 24 → ZMod 2) i := by
-  rw [pair_mk, dotProduct_single, mul_one]
-
 theorem μ₀_aOdd (a : C₀) (i : Fin 24) : μ₀ (aOdd a i) = mOdd a i := by
   rw [aOdd, map_add, map_smul, μ₀_coe, μ₀_ΩC, smul_eq_mul, mul_one, zero_add]
 
@@ -72,7 +65,7 @@ theorem coe_shift_aOdd (a b : C₀) (i : Fin 24) : (shift (aOdd a i) b : C) = (b
   rw [coe_shift, μ₀_aOdd, aOdd, add_assoc (b : C), add_assoc (a : C), add_self_C, add_zero]
 
 theorem shift_aOdd_eq_iff (a b c : C₀) (i : Fin 24) : shift (aOdd a i) b = c ↔ a + b + c = 0 := by
-  rw [add_eq_zero_iff' (M := C₀)]
+  rw [chv_add_eq_zero_iff_eq (V := C₀)]
   constructor
   · intro h
     apply Subtype.ext
@@ -92,15 +85,15 @@ theorem E_one_vecMul_rOdd (a b : C₀) (i : Fin 24) :
   rw [coe_rOdd, Spin.E, single_vecMul_qmatR, sgnR_rat, Spin.E]
   have hp : qPerm (aOdd a i) (thetaD (aOdd a i) + Submodule.Quotient.mk (Pi.single i 1)) (1, b) =
       (0, shift (aOdd a i) b) := by
-    rw [qPerm, pair_add_right, pair_ΩC_thetaD, pair_mk_single, coe_ΩC]
+    rw [qPerm, pair_add_right, pair_ΩC_thetaD, Visible.SignCompat.pair_single, coe_ΩC]
     rfl
   have hs : qSign 0 (aOdd a i) (thetaD (aOdd a i) + Submodule.Quotient.mk (Pi.single i 1)) (1, b) =
       θ a b + ((b : C) : Fin 24 → ZMod 2) i := by
-    rw [qSign, pair_add_right, pair_thetaD, pair_mk_single, θ_shift, θ_self, θ_aOdd, P_aOdd,
+    rw [qSign, pair_add_right, pair_thetaD, Visible.SignCompat.pair_single, θ_shift, θ_self, θ_aOdd, P_aOdd,
       μ₀_aOdd, coe_shift_aOdd, mOdd]
     simp only [Submodule.coe_add, Pi.add_apply]
     linear_combination (((a : C) : Fin 24 → ZMod 2) i + P ((a : C) : Fin 24 → ZMod 2)) *
-      two_eq_zero'
+      zmod_two_two
   rw [hp, hs]
 
 theorem E_one_vecMul_rOdd_dotProduct (a b c : C₀) (i : Fin 24) :
@@ -223,7 +216,7 @@ theorem T_oddVec_XYZ (a b c : C₀) (i j k : Fin 24) :
   by_cases h : a + b + c = 0
   · have hc : ((c : C) : Fin 24 → ZMod 2) j =
         ((a : C) : Fin 24 → ZMod 2) j + ((b : C) : Fin 24 → ZMod 2) j := by
-      rw [(add_eq_zero_iff' (M := C₀)).1 h]
+      rw [(chv_add_eq_zero_iff_eq (V := C₀)).1 h]
       rfl
     rw [ite_eq_left h, ite_eq_left h, hc]
     exact xyz_arith _ _ _ _ _ _ i j k (fun h' => by rw [h'])
@@ -233,14 +226,14 @@ theorem θ_add_left_self_add_P (a b : C) :
     θ (a + b) a + P (b : Fin 24 → ZMod 2) = θ a b + P ((a + b : C) : Fin 24 → ZMod 2) := by
   rw [θ_add_left, θ_self, Submodule.coe_add, P_add a.2 b.2, A_self_mid a.2 b.2,
     ← θ_add_θ_swap a b]
-  linear_combination (-θ a b) * two_eq_zero'
+  linear_combination (-θ a b) * zmod_two_two
 
 theorem xyzVal_cycle (a b c : C₀) (i j k : Fin 24) : xyzVal c a b k i j = xyzVal a b c i j k := by
   have hiff : c + a + b = 0 ↔ a + b + c = 0 := by rw [add_rotate]
   unfold xyzVal
   by_cases h : a + b + c = 0
   · rw [ite_eq_left (hiff.2 h), ite_eq_left h, xyzBracket_cycle]
-    obtain rfl := (add_eq_zero_iff' (M := C₀)).1 h
+    obtain rfl := (chv_add_eq_zero_iff_eq (V := C₀)).1 h
     refine congrArg (fun t : ZMod 2 => sgn t * xyzBracket i j k) ?_
     have e := θ_add_left_self_add_P (a : C) (b : C)
     simp only [Submodule.coe_add] at e ⊢

@@ -99,7 +99,7 @@ theorem Hyp167.lt_mSub_of_inf_centralizer_eq_bot
     intro x hx
     obtain ⟨hxB, hxE⟩ := Subgroup.mem_inf.1 hx
     have hxC : x ∈ centralizer (eSub V₀ X T : Set G) :=
-      Subgroup.mem_centralizer_iff.2 fun y hy => B2F.isElemAbelian_comm hE hy hxE
+      Subgroup.mem_centralizer_iff.2 fun y hy => RankThreeTheoremC.parity_comm hE hy hxE
     have hx' : x ∈ conjSubgroup V₀ g ⊓ centralizer (eSub V₀ X T : Set G) := ⟨hxB, hxC⟩
     rwa [hBC] at hx'
   have hK : kerMOf M X ≤ centralizer (eSub V₀ X T : Set G) :=
@@ -169,7 +169,7 @@ theorem Hyp167.lt_mSub_of_inf_centralizer_eq_bot
         Subgroup.normalizer ((S : Subgroup (KerQuot M X)) : Set (KerQuot M X)) :=
       hAM.trans (le_of_eq hSB)
     have hAS : kerQuotImg M X (conjSubgroup V g) ≤ (S : Subgroup (KerQuot M X)) :=
-      le_sylow_of_le_normalizer (isElemAbelian_kerQuotImg hA).isPGroup hAN
+      b12_TwelveSubgroup_le_sylow_of_le_normalizer (isElemAbelian_kerQuotImg hA).isPGroup hAN
     have hSp : (S : Subgroup (KerQuot M X)) ≤ pCoreOf 2 (kerQuotImg M X M) := by
       rw [hSB]
       exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2

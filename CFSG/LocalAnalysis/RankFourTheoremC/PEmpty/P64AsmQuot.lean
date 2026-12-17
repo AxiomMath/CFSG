@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreePrimeCore
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ}
 theorem isElemAbelian_of_injOn {A B : Type*} [Group A] [Group B] {φ : A →* B}
     {P E : Subgroup A} (h : Set.InjOn φ P) (hEP : E ≤ P) (hE : IsElemAbelian p (E.map φ)) :
     IsElemAbelian p E := by
-  rw [SU1.isElemAbelian_iff] at hE ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hE ⊢
   obtain ⟨hc, hp⟩ := hE
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
   · apply h (P.mul_mem (hEP ha) (hEP hb)) (P.mul_mem (hEP hb) (hEP ha))
@@ -76,12 +77,12 @@ theorem mem_map_of_mem_centralizer (hp : p.Prime) (O : Subgroup G) [O.Normal]
   have hSC : IsSCp p ⊤ B := by
     refine ⟨le_top, hBel, fun E _ hE hBE => ?_⟩
     refine le_antisymm (fun y hy => ?_) hBE
-    have hcomm := (SU1.isElemAbelian_iff.mp hE).1
+    have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
     have hyc : y ∈ centralizer (B : Set G) := by
       rw [mem_centralizer_iff]
       intro b hb
       exact hcomm b (hBE hb) y hy
-    exact hsc y hyc ((SU1.isElemAbelian_iff.mp hE).2 y hy)
+    exact hsc y hyc ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 y hy)
   have hN : ¬ p ∣ Nat.card O := (Nat.Prime.coprime_iff_not_dvd hp).mp hO
   have hSCb := isSCp_map_quotient O hN hSC
   intro y hy hyp
@@ -91,7 +92,7 @@ theorem mem_map_of_mem_centralizer (hp : p.Prime) (O : Subgroup G) [O.Normal]
     rintro a ha b ⟨n, rfl⟩
     exact (Commute.zpow_right (show Commute a y from (mem_centralizer_iff.mp hy) a ha) n).eq
   have hel : IsElemAbelian p (Bb ⊔ zpowers y) :=
-    SU1.IsElemAbelian.sup hSCb.2.1 (SU1.isElemAbelian_zpowers hyp) hcomm
+    IsElemAbelian.sup_of_commute hSCb.2.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) hcomm
   have h := hSCb.2.2 (Bb ⊔ zpowers y) le_top hel le_sup_left
   apply hyB
   rw [← h]
@@ -100,17 +101,6 @@ theorem mem_map_of_mem_centralizer (hp : p.Prime) (O : Subgroup G) [O.Normal]
 section Normalizer
 
 variable {A : Type} [Group A] [Finite A]
-
-omit [Finite A] in
-theorem normalizer_subgroupOf_le {X Y : Subgroup A} (S : Subgroup ↥X)
-    (h : normalizer ((S.map X.subtype : Subgroup A) : Set A) ⊓ X ≤ Y) :
-    normalizer (S : Set ↥X) ≤ Y.subgroupOf X := by
-  intro y hy
-  have hSX : S.map X.subtype ≤ X := Subgroup.map_subtype_le S
-  have e : (S.map X.subtype).subgroupOf X = S :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective S
-  rw [← e] at hy
-  exact h ⟨P64Free.mem_normalizer_of_mem_normalizer_subgroupOf hSX hy, y.2⟩
 
 end Normalizer
 

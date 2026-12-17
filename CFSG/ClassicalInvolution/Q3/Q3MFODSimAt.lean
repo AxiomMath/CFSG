@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.Q3.OddCoreCentral
 public import CFSG.ClassicalInvolution.Q3.Q3TIRed
 public import CFSG.ClassicalInvolution.Q3.Q3TJOrth
 public import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_similarity_plus4_of_family
       ∀ x : StatedOmega (StatedQuadPlus 4 𝔽₃), ∃ y : StatedOmega (StatedQuadPlus 4 𝔽₃),
         (y : GL (Fin 4 ⊕ Fin 4) 𝔽₃) = A * glFieldEquiv _ φ (x : GL _ 𝔽₃) * A⁻¹ ∧
           β (QuotientGroup.mk x) = QuotientGroup.mk y := by
-  have hK : Nat.card 𝔽₃ = 3 ^ 1 := by rw [ModelFacts.TG3.natCard_galoisField_three, pow_one]
+  have hK : Nat.card 𝔽₃ = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three, pow_one]
   have hT : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 𝔽₃)))
       .POmegaPlus 4 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl⟩, 𝔽₃, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩

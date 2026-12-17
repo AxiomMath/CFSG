@@ -18,10 +18,6 @@ section Nbr
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem le_oddCoreOf_of_normalizes_of_odd' {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M :=
-  CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd_gen hNM hn hodd
-
 theorem commutes_of_mem_omegaNbr3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers Ω)
     {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) : Commutes K J := by
   have hg : HypOmegaGen Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΩ
@@ -130,7 +126,7 @@ theorem commutes_of_mem_omegaNbr3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exac
           have := conj_mem_conjSub (n := x⁻¹) hhJ
           rw [hKnJ x⁻¹ (K.inv_mem hx), inv_inv] at this
           exact this
-    have hle : K ⊓ J ≤ oddCoreOf K := le_oddCoreOf_of_normalizes_of_odd' inf_le_left hn hodd
+    have hle : K ⊓ J ≤ oddCoreOf K := S1916.le_oddCoreOf_of_odd inf_le_left hn hodd
     rw [oddCoreOf_eq_bot_of_exact hex hK, le_bot_iff] at hle
     have hmem : ⁅k, j⁆ ∈ K ⊓ J := ⟨hcK, hcJ⟩
     rw [hle] at hmem
@@ -146,20 +142,6 @@ theorem mem_omegaNbr_of_le_centralizer3 (hΩ : HypOmegaModU (.sl2 3 1) Ω)
   have h8 := Sec6Gen.eight_le_of_mem_RSet hg hR
   exact ⟨hJ, hne, R, hR, hRJ.1, Sec6Gen.le_normalizer_of_le_centralizer hg hK hJ hne.symm hz hRJ.1
     hRJ.2.1 (by omega) (hRJ.1.trans hJc)⟩
-
-theorem commutes_of_twin3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers Ω)
-    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J) {z : G}
-    (hzK : IsUniqueInvolution K z) (hzJ : IsUniqueInvolution J z) : Commutes K J := by
-  have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hzK.sq) hzK.ne_one
-  have hdvd : 2 ∣ Nat.card ↥(K ⊓ J) := by
-    have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
-    rwa [hz2] at this
-  have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
-    rw [Nat.padicValNat_def]
-    exact one_le_multiplicity_of_dvd hN hdvd
-  obtain ⟨h2, h3⟩ := hΩ.omega4_commutes hex hK hJ hKJ
-  exact h3 (le_antisymm h2 h1)
 
 theorem nbhd_imp_of_twin3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers Ω)
     {K K' : Subgroup G} (hK' : K' ∈ Ω) {z : G} (hz : IsUniqueInvolution K z)

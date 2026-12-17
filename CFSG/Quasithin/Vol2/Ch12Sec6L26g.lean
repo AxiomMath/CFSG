@@ -40,15 +40,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.QuotientGroup
 
 public section
 
 namespace CFSG.Quasithin.H13.S126Y
 
 variable {Y : Type*} [Group Y]
-
-theorem pow_eq_pow_mod_five {y : Y} (hy : y ^ 5 = 1) (n : ℕ) : y ^ n = y ^ (n % 5) := by
-  conv_lhs => rw [← Nat.mod_add_div n 5, pow_add, pow_mul, hy, one_pow, mul_one]
 
 theorem fix_of_card_five [Finite Y] (W : Subgroup Y) (hW : Nat.card W = 5) (τ : MulAut Y)
     (hτW : ∀ w ∈ W, τ w ∈ W) (hτ3 : τ ^ 3 = 1) : ∀ w ∈ W, τ w = w := by
@@ -82,7 +81,7 @@ theorem fix_of_card_five [Finite Y] (W : Subgroup Y) (hW : Nat.card W = 5) (τ :
     rw [hm, hτn, hτn]
   rw [hτ3, MulAut.one_apply] at h3
   have h4 : w ^ (m * (m * m) % 5) = w ^ 1 := by
-    rw [← pow_eq_pow_mod_five (hW5 w hw), ← h3, pow_one]
+    rw [← pow_mod_five (hW5 w hw), ← h3, pow_one]
   have hm5 : m % 5 = 1 := by
     have h5 := pow_injOn_Iio_orderOf (x := w)
     rw [hord] at h5
@@ -92,7 +91,7 @@ theorem fix_of_card_five [Finite Y] (W : Subgroup Y) (hW : Nat.card W = 5) (τ :
     rw [hmm] at this
     have key : ∀ r : ℕ, r < 5 → r * (r * r) % 5 = 1 → r = 1 := by decide
     exact key _ (Nat.mod_lt _ (by norm_num)) this
-  rw [hm, pow_eq_pow_mod_five (hW5 w hw), hm5, pow_one]
+  rw [hm, pow_mod_five (hW5 w hw), hm5, pow_one]
 
 theorem card_eq_five_of [Finite Y] (hcard : Nat.card Y = 25) {W : Subgroup Y} (hbot : W ≠ ⊥)
     (htop : W ≠ ⊤) : Nat.card W = 5 := by
@@ -190,20 +189,6 @@ theorem inv_of_comm [Finite Y] (hcomm : ∀ a b : Y, a * b = b * a) (hcard : Nat
   obtain ⟨y, hy⟩ := hτ
   obtain ⟨a, ha, b, hb, rfl⟩ := hdec y
   exact hy (by rw [map_mul, hfp a ha, hfm b hb])
-
-theorem zpowers_eq_of_mem [Finite Y] {z c : Y} (hz5 : orderOf z = 5) (hc : c ∈ Subgroup.zpowers z)
-    (hc1 : c ≠ 1) : Subgroup.zpowers c = Subgroup.zpowers z := by
-  have hc5 : c ^ 5 = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hz5, pow_orderOf_eq_one,
-      one_zpow]
-  have hco : orderOf c = 5 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).mp (orderOf_dvd_of_pow_eq_one hc5) with
-      h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hc1
-    · exact h
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hc) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hz5, hco]
 
 theorem exists_conj_mul [Finite Y] {z : Y} (hzc : ∀ x, z * x = x * z) (hz5 : orderOf z = 5)
     (hcomm : ∀ a b : Y, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.zpowers z) {y : Y}
@@ -316,7 +301,7 @@ theorem eq_of_triv_mod [Finite Y] {z : Y} (hzc : ∀ x, z * x = x * z) (hz5 : or
   map_one' := by simp
   map_mul' g g' := by
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, ZMod.val_add]
-    rw [← pow_eq_pow_mod_five hy, ← pow_eq_pow_mod_five hz, pow_add, pow_add]
+    rw [← pow_mod_five hy, ← pow_mod_five hz, pow_add, pow_add]
     have hc : Commute (z ^ (Multiplicative.toAdd g).2.val) (y ^ (Multiplicative.toAdd g').1.val) :=
       (Commute.pow_pow (show Commute z y from hyz.symm) _ _)
     calc y ^ (Multiplicative.toAdd g).1.val * y ^ (Multiplicative.toAdd g').1.val *

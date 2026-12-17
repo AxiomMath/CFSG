@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithC27RJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem commutator_mem_pCoreOf_of_normalizer (hs : StarHyp R K V) {c n : G}
     rw [hs.pCore_eq_inf]
     refine ⟨R.mul_mem ((Subgroup.mem_normalizer_iff.1 hcR r).1 hr) (R.inv_mem hr), ?_⟩
     have hrC : r * c⁻¹ * r⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-      C124.conj_mem_centralizer_of_le hs.R_le_normalizer_V hr
+      conj_mem_centralizer_of_le hs.R_le_normalizer_V hr
         (Subgroup.inv_mem _ hc.2)
     have e : c * r * c⁻¹ * r⁻¹ = c * (r * c⁻¹ * r⁻¹) := by group
     rw [e]
@@ -40,7 +42,7 @@ theorem commutator_mem_pCoreOf_of_normalizer (hs : StarHyp R K V) {c n : G}
 theorem autOn_inf_normalizer_R (hs : StarHyp R K V) :
     autOn ((K ⊔ R) ⊓ Subgroup.normalizer (R : Set G)) V =
       autOn (K ⊔ R) V ⊓ Subgroup.normalizer (autOn R V : Set (MulAut ↥V)) := by
-  refine le_antisymm (le_inf (autOn_mono' inf_le_left) (autOn_le_normalizer_autOn inf_le_right))
+  refine le_antisymm (le_inf (autOn_mono' inf_le_left) (H13.autOn_le_normalizer_82 inf_le_right))
     ?_
   have hRC : IsSylowTwoOf (R ⊓ Subgroup.centralizer (V : Set G))
       ((K ⊔ R) ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -59,7 +61,7 @@ theorem pCore_autOn_inf_normalizer_R (hR : IsTwoRadicalIn (K ⊔ R) R) (hs : Sta
   set Phat : Subgroup G := ((A.comap (conjAct V)).map N.subtype) ⊓ Y with hPhat
   have hRY : R ≤ Y := le_inf le_sup_right Subgroup.le_normalizer
   refine le_antisymm ?_ (le_pCoreOf_of_le_normalizer 2 (autOn_mono' hRY)
-    (autOn_le_normalizer_autOn inf_le_right) (isPGroup_autOn hs.pgroup))
+    (H13.autOn_le_normalizer_82 inf_le_right) (isPGroup_autOn hs.pgroup))
   have hmem : ∀ {x : G}, x ∈ Phat ↔ x ∈ Y ∧ ∃ hx : x ∈ N, conjAct V ⟨x, hx⟩ ∈ A := by
     intro x
     constructor
@@ -75,7 +77,7 @@ theorem pCore_autOn_inf_normalizer_R (hR : IsTwoRadicalIn (K ⊔ R) R) (hs : Sta
     have hyN : y ∈ N := hYN hy
     have hyA : conjAct V ⟨y, hyN⟩ ∈ Subgroup.normalizer (A : Set (MulAut ↥V)) := by
       have h1 : conjAct V ⟨y, hyN⟩ ∈ Subgroup.normalizer (autOn Y V : Set (MulAut ↥V)) :=
-        autOn_le_normalizer_autOn (Y := Y) (L := Y) Subgroup.le_normalizer
+        H13.autOn_le_normalizer_82 (Y := Y) (L := Y) Subgroup.le_normalizer
           (mem_autOn_iff'.2 ⟨_, hy, rfl⟩)
       exact normalizer_le_normalizer_pCoreOf 2 _ h1
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
@@ -90,18 +92,18 @@ theorem pCore_autOn_inf_normalizer_R (hR : IsTwoRadicalIn (K ⊔ R) R) (hs : Sta
   have hQP : pCoreOf 2 (K ⊔ R) ≤ Phat := by
     intro x hx
     refine hmem.2 ⟨hQY hx, hYN (hQY hx), ?_⟩
-    rw [(conjAct_eq_one_iff' _).2 (hs.pCore_le_centralizer hx)]
+    rw [(a6br_conjAct_eq_one_iff _).2 (hs.pCore_le_centralizer hx)]
     exact A.one_mem
-  obtain ⟨T₀, hT₀, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ Phat)
+  obtain ⟨T₀, hT₀, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ Phat)
     (IsPGroup.of_card (n := 0) (by simp))
   have hQT : pCoreOf 2 (K ⊔ R) ≤ T₀ := by
     have h1 : pCoreOf 2 (K ⊔ R) ≤ pCoreOf 2 Phat :=
       le_pCoreOf_of_le_normalizer 2 hQP
         ((hPY.trans inf_le_left).trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
-    exact h1.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT₀)
+    exact h1.trans (pCoreOf_le_of_isSylowTwoOf hT₀)
   have hT₀C : IsSylowTwoOf (T₀ ⊓ Subgroup.centralizer (V : Set G))
       (Phat ⊓ Subgroup.centralizer (V : Set G)) := by
-    have := A4.isSylowTwoOf_inf_normal hT₀ inf_le_left (le_normalizer_inf_centralizer' hPN)
+    have := A4.isSylowTwoOf_inf_normal hT₀ inf_le_left (CFSG.le_normalizer_inf_centralizer' hPN)
     rwa [← inf_assoc, inf_eq_left.2 hT₀.1] at this
   have hsylstar : IsSylowTwoOf (autOn T₀ V) (autOn Phat V) :=
     (isSylowTwoOf_iff_autOn hPN hT₀.1 hT₀.2.1 hT₀C).1 hT₀
@@ -138,7 +140,7 @@ theorem pCore_autOn_inf_normalizer_R (hR : IsTwoRadicalIn (K ⊔ R) R) (hs : Sta
     have hcY : (t : G)⁻¹ * x ∈ Y := Y.mul_mem (Y.inv_mem htY) hxY
     have hcC : (t : G)⁻¹ * x ∈ Subgroup.centralizer (V : Set G) := by
       have h2 : conjAct V (t⁻¹ * ⟨x, hxN⟩) = 1 := by rw [map_mul, map_inv, hte, inv_mul_cancel]
-      exact (conjAct_eq_one_iff' _).1 h2
+      exact (a6br_conjAct_eq_one_iff _).1 h2
     have hzT : (t : G)⁻¹ * x ∈ Subgroup.normalizer (T₀ : Set G) := by
       refine Subgroup.mem_normalizer_fintype fun s hs' => ?_
       have hsY : s ∈ Y := hPY (hT₀.1 hs')

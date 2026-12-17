@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.S1277KSv
 public import CFSG.Certificates.Kernel.S1277KSigSound
 public import CFSG.Certificates.Kernel.S1277KCandSound
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSSurv
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -144,10 +146,6 @@ noncomputable def pSub (hR : R ≤ Sig 6 φ) {sl pl pi : List ℕ} (hpl : ∀ y 
       revert hinv
       simp [mulQ, appP, oneQ]
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem pkSet_mulQ (hR : R ≤ Sig 6 φ) {x y : ℕ} (hx : pkSet R x) (hy : pkSet R y) :
     pkSet R (mulQ x y) := by
   rw [mulQ_eq]
@@ -165,7 +163,7 @@ theorem wordQ_mem (hR : R ≤ Sig 6 φ) {gl : List ℕ} (hgl : ∀ g ∈ gl, pkS
       intro hw x hx
       change pkSet R (strictN (mulQ x (gl.getD j 0)) (List.rec (motive := fun _ => ℕ → ℕ)
         (fun x => x) (fun j _ ih x => strictN (mulQ x (gl.getD j 0)) ih) w))
-      rw [strictN_eq]
+      rw [QMdlK.strictN_q]
       refine ih (fun i hi => hw i (List.mem_cons_of_mem _ hi)) _ (pkSet_mulQ hR hx ?_)
       have hj := hw j List.mem_cons_self
       rw [List.getD_eq_getElem _ _ hj]
@@ -220,7 +218,7 @@ theorem not_witX (hR : R ≤ Sig 6 φ) {sl pl pi : List ℕ} (hpl : ∀ y ∈ pl
 theorem not_witQ (hR : R ≤ Sig 6 φ) {sl pl pi : List ℕ} (hpl : ∀ y ∈ pl, pkSet R y)
     (h : pChk sl pl pi = true) (h16 : ¬ 16 ∣ Nat.card R) {gl w : List ℕ}
     (hgl : ∀ g ∈ gl, pkSet R g) (hw : witQ pl gl w = true) : False := by
-  rw [witQ, Bool.and_eq_true, strictB_eq] at hw
+  rw [witQ, Bool.and_eq_true, KC.C690.gcSB] at hw
   exact not_witX hR hpl h h16
     (wordQ_mem hR hgl w fun j hj => by simpa using (allL_iff.1 hw.1) j hj) hw.2
 

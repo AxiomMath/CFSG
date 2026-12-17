@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22PartOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -111,7 +112,7 @@ theorem thm3Conclusion (h3 : AschbacherTheorem3.Theorem3Statement) {K J T R : Su
     exact (hJ.2 y hyJ).of_dvd_nat
       (Subgroup.card_dvd_of_le (inf_le_inf inf_le_left (Subgroup.map_mono inf_le_left)))
   have hSN := isSylowOf_sup_inf_normalizer hK hJ hKJ hfac hT hT1 hR hTR
-  exact thm3_bar h3 le_rfl (core_le K) Subgroup.le_normalizer hTK hTK hT2 hT1 hTKb inf_le_right
+  exact thm3_bar h3 le_rfl (AS76b.Lemma22Full.core_le K) Subgroup.le_normalizer hTK hTK hT2 hT1 hTKb inf_le_right
     hTP heven htight (isSylowOf_sup hR hT2 hTK hTR hTKb) le_sup_right hSN
     (relIndex_sup_inf_normalizer_le hK hJ hKJ hfac hT hT1 hR hTR)
 

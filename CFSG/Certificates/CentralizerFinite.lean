@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,23 +49,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_center_left {z : G} (hz : z ∈ center G) (g h : G) :
-    ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hzh : z * h = h * z := (mem_center_iff.mp hz h).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_assoc g z h, hzh]
-  group
-
-theorem commutatorElement_mul_center_right {z : G} (hz : z ∈ center G) (g h : G) :
-    ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  have hzg : z * g = g * z := (mem_center_iff.mp hz g).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have : g * (h * z) * g⁻¹ * (z⁻¹ * h⁻¹) = g * h * (z * g⁻¹) * z⁻¹ * h⁻¹ := by group
-  have hz' : z * g⁻¹ = g⁻¹ * z := by
-    have := (mem_center_iff.mp hz g⁻¹).symm
-    exact this
-  rw [this, hz']
-  group
 
 theorem finite_commutatorSet_of_finiteIndex_center [(center G).FiniteIndex] :
     Finite (commutatorSet G) := by
@@ -75,7 +60,7 @@ theorem finite_commutatorSet_of_finiteIndex_center [(center G).FiniteIndex] :
   obtain ⟨z, hz⟩ := QuotientGroup.mk_out_eq_mul (center G) g
   obtain ⟨w, hw⟩ := QuotientGroup.mk_out_eq_mul (center G) h
   simp only
-  rw [hz, hw, commutatorElement_mul_center_left z.2, commutatorElement_mul_center_right w.2]
+  rw [hz, hw, commutatorElement_mul_center_left z.2, commutator_mul_central_right w.2]
 
 theorem finite_of_centralizer_finiteIndex (a : G) (H : Subgroup G)
     (hH : H ≤ centralizer {a}) [H.FiniteIndex] (hN : normalClosure {a} = ⊤)

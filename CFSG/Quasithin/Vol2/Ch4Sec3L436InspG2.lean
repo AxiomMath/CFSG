@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspL3
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspG2Aut
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspNat
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 namespace CFSG.Quasithin.H13.Ch4
@@ -27,7 +28,7 @@ theorem insp436G2_holds :
     CFSG.Quasithin.Lie2Parabolic.exists_sylow_of_isMaxParabolic2 hP₀max
   obtain ⟨hn', L, _, _, _, hL, ⟨e⟩⟩ := CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_G2_model hG2
   have : Finite (ModGL Tag.G2 L) := finite_modGL
-  have hL4 := CFSG.Quasithin.H13.RootData.G2.four_le_card hL hn'
+  have hL4 := four_le_of_card hL hn'
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf
       ((posUnipotent Tag.G2 L).subgroupOf (adjointGroup Tag.G2 L)) ⊤ :=
     CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_subgroupOf_top

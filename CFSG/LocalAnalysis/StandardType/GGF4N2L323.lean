@@ -69,7 +69,6 @@ import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.RankThree.PartTwo.Sec4.T444.Step451
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank

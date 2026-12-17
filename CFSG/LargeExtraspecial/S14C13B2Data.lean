@@ -56,7 +56,7 @@ theorem nq_isCompl (D : B2Data S g ht) (hCE : CentralExtInput.{0}) (hSt : Stage 
 theorem finrank_nq (hSt : Stage S g t) (hocc : Config.omegaPlus8b.Occurs S g t)
     [NQHyp S g t] : finrank (ZMod 2) (NQ S g t) = 16 :=
   finrank_NQ_eq_of_card hSt.ne_one (mul_self_of_mem_Lbar S hSt.hyp4.conj_mem hSt.mem)
-    (S6.self_mem_Nbar hSt.hyp4 hSt.mem) (e := 16) hocc.2.2
+    (S5.mem_Nbar_self hSt.hyp4 hSt.mem) (e := 16) hocc.2.2
 
 theorem exists_wv (D : B2Data S g ht) (hCE : CentralExtInput.{0}) (hSt : Stage S g t)
     (hocc : Config.omegaPlus8b.Occurs S g t) :

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.Open.GilmanSolomonDefs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem pPrimeCoreOf_two_delta_le_centralizer (h : Sec17Std G A c L Y₀) (h146 
   have hOQ : O ∈ scriptQ A (lB A) := mem_scriptQ_of_le hTQ (pPrimeCoreOf_le 2 T) hAO
   have hOAle : ⁅O, A⁆ ≤ O := (Subgroup.le_normalizer_iff_commutator_le_left).mp hAO
   have hAOA : A ≤ Subgroup.normalizer ((⁅O, A⁆ : Subgroup G) : Set G) :=
-    fun a ha => CFSG.GH74.GLS.Balance.SolvComp.mem_normalizer_commutator
+    fun a ha => mem_normalizer_commutator_of_mem
       (hAO ha) (Subgroup.le_normalizer ha)
   have hOAQ : ⁅O, A⁆ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hOQ hOAle hAOA
   have hTR : T ≤ R := delta_le R

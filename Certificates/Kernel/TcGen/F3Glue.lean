@@ -11,6 +11,7 @@ public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Certificates.Kernel.OpsLayDerSound
 import all CFSG.Blueprint.NativeSporadic
 import CFSG.Certificates.Kernel.OpsLayFillSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem tc3T_of {c : Lay} {d A B : Nat} {LA LB : List Char} {sA sB : String}
     tcCheck (ops3 d) sA sB n prog D = true := by
   subst hrun
   obtain ⟨hm', hrA', hrB', h0', h1'⟩ := seeds_of_runL (C := ⟨n, prog, D.facts⟩) hc hp hd hA hB
-    hsA hsB hprog hrA hrB (all_of_chunks hmf hf) he
+    hsA hsB hprog hrA hrB (CFSG.all_of_groups hmf hf) he
   dsimp only at hrA' hrB' h0' h1'
   unfold tcCheck
   rw [hm', decide_eq_true hrA', decide_eq_true hrB', h0', h1', hw]
@@ -108,7 +109,7 @@ theorem cp3T_of {c : Lay} {d A B : Nat} {LA LB : List Char} {sA sB : String}
     cpCheck (ops3 d) sA sB n prog D = true := by
   subst hrun
   obtain ⟨hm', hrA', hrB', h0', h1'⟩ := seeds_of_runL (C := ⟨n, prog, D.facts⟩) hc hp hd hA hB
-    hsA hsB hprog hrA hrB (all_of_chunks hmf hf) he
+    hsA hsB hprog hrA hrB (CFSG.all_of_groups hmf hf) he
   dsimp only at hrA' hrB' h0' h1'
   unfold cpCheck
   rw [hm', decide_eq_true hrA', decide_eq_true hrB', h0', h1', hw]
@@ -264,12 +265,12 @@ theorem cpSplit : ONThree.cpProg = ONThree.cpProg.take 783 ++ derProg 2 ONThree.
   eq_of_opsEqB (by decide +kernel)
 
 theorem tcAll : tcFs.all (factL lay (T.SL.getD 11 []) ONThree.tcNregs) = true :=
-  all_of_chunks (m := 11) (k := 12) (by decide +kernel) fun i hi =>
+  CFSG.all_of_groups (m := 11) (k := 12) (by decide +kernel) fun i hi =>
     factsL_of_L1 lay_ok rfl decA decB LA_eq LB_eq (by decide +kernel) (run_of_symP tcSym)
       (K := List.range ONThree.tcNregs) (by decide +kernel) (tcFa_all i hi)
 
 theorem cpAll : cpFs.all (factL lay (C.SL.getD 11 []) ONThree.cpNregs) = true :=
-  all_of_chunks (m := 7) (k := 12) (by decide +kernel) fun i hi =>
+  CFSG.all_of_groups (m := 7) (k := 12) (by decide +kernel) fun i hi =>
     factsL_of_L1 lay_ok rfl decA decB LA_eq LB_eq (by decide +kernel) (run_of_symP cpSym)
       (K := List.range ONThree.cpNregs) (by decide +kernel) (cpFa_all i hi)
 

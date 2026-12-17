@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.LyBFS
 public import CFSG.Sporadic.Th.OrbitSpec
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 

@@ -124,7 +124,7 @@ theorem stdδ_mk_mul_of_mem_rankOne (g : K) {i : Fin D.rank} {l : K}
     (y := ((g * l : K) : K ⧸ borel D H))).mp hresid
 
 include hext in
-private theorem hmbRP_mem_residue_of_mem_leviM {I : Set (Fin D.rank)} (g : K) {l : K}
+public theorem hmbRP_mem_residue_of_mem_leviM {I : Set (Fin D.rank)} (g : K) {l : K}
     (hl : l ∈ leviM D I) :
     ((g * l : K) : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) I (g : K ⧸ borel D H) := by
   have hle : leviM D I = ⨆ i : I, rankOne D.rootGroup (i : Fin D.rank) := by
@@ -174,12 +174,6 @@ theorem residue_eq_image_leviM (I : Set (Fin D.rank)) (g : K) :
       · simpa only [mul_assoc] using hxeq.symm
   · rintro y ⟨l, hl, rfl⟩
     exact hmbRP_mem_residue_of_mem_leviM hct hext g hl
-
-include hext in
-theorem mk_mul_mem_residue_of_mem_leviM {I : Set (Fin D.rank)} (g : K) {l : K}
-    (hl : l ∈ leviM D I) :
-    ((g * l : K) : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) I (g : K ⧸ borel D H) :=
-  hmbRP_mem_residue_of_mem_leviM hct hext g hl
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Res
 

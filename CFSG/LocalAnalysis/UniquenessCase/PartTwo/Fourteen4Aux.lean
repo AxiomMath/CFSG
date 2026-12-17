@@ -8,6 +8,9 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -169,7 +172,7 @@ theorem exists_sylow_not_le {H I M X : Subgroup G} (hIH : I ≤ H) (hHI : H ≤ 
     rw [heq]
     exact Odd.of_dvd_nat hodd hdvd
   have htop : M.subgroupOf I = ⊤ := by
-    apply CFSG.OrderReductions.PrimePart.eq_top_of_contains_sylow_for_every_prime
+    apply eq_top_of_forall_prime_sylow_le
     intro p hp
     have : Fact p.Prime := ⟨hp⟩
     by_cases hp3 : p = 3
@@ -335,7 +338,7 @@ theorem lt_inf_normalizer {q : ℕ} (hq : q.Prime) {Q W : Subgroup G} (hQ : IsPG
     rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
     exact fun h => hWQ.not_ge h
   obtain ⟨⟨y, hyQ⟩, hy1, hy2⟩ :=
-    _root_.IsConcreteLE.exists_of_lt
+    _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (W.subgroupOf Q) h1)
   have hWQ' : W ≤ Q := hWQ.le
   have hy3 : y ∈ normalizer (W : Set G) := by
@@ -365,27 +368,6 @@ theorem rankThreePrimeCore_facts (H : Subgroup G) :
   refine ⟨hle, ?_, ?_⟩
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).1 (relPPrimeCore_normal hp H)
   · exact (Nat.Prime.coprime_iff_not_dvd hp).1 (coprime_card_relPPrimeCore hp H)
-
-theorem pCoreOf_ne_bot_of_fstar {H : Subgroup G} (hF : Fstar H = pCoreOf 2 H) (hH : H ≠ ⊥) :
-    pCoreOf 2 H ≠ ⊥ := by
-  intro h0
-  rw [h0] at hF
-  have h1 : CFSG.Open.genFittingFStar ↥H = ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).1 hF
-  have h2 := CFSG.Adapters.generalized_fitting_self_centralizing ↥H
-  rw [h1] at h2
-  apply hH
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : ↥H) ∈ Subgroup.centralizer ((⊥ : Subgroup ↥H) : Set ↥H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have : y = 1 := hy
-    rw [this]; simp
-  have := h2 hx'
-  have h3 : (⟨x, hx⟩ : ↥H) = 1 := by simpa using this
-  have h4 : x = 1 := congrArg Subtype.val h3
-  simp [h4]
 
 theorem exists_isMaxTwoLocal_ge_of_fstar {H : Subgroup G} (hF : Fstar H = pCoreOf 2 H)
     (hH : H ≠ ⊥) : ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by

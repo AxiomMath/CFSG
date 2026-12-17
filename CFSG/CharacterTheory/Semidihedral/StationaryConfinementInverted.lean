@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementSupport
 public import CFSG.CharacterTheory.Semidihedral.EscapingCentralizerStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,12 +76,6 @@ theorem le_ambient_core_of_normal_odd [Finite G] (H U : Subgroup G) (hUH : U ≤
     le_sSup ⟨hUknormal, Nat.coprime_two_left.mpr hUkodd⟩
   have h := Subgroup.map_mono (f := H.subtype) hUcore
   rwa [Subgroup.map_subgroupOf_eq_of_le hUH] at h
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem conj_inverted_iff {t v x : G} (hvt : v * t = t * v) :
     t * (v * x * v⁻¹) * t⁻¹ = (v * x * v⁻¹)⁻¹ ↔ t * x * t⁻¹ = x⁻¹ := by
@@ -210,12 +207,12 @@ theorem inverted_supplied_prime_order_normalizer_le
   have hVu : V ≤ H := by
     rw [hVdef, Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact mem_normalizer_zpowers_of_commute htu
-    · exact mem_normalizer_zpowers_of_conj (Or.inr hsu)
+    · exact normalizer_zpowers_of_commute htu
+    · exact ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (Or.inr hsu)
   obtain ⟨hJN, hJimage, hJY, -⟩ := localCentralizingLayer_facts n hn S0 f0 hG t s ht hnonab
     hcentral hnc p f hp hpodd hf hq.le hmodel hcov
   have hJH : (localCentralizingLayer t).map (C t).subtype ≤ H := fun j hj =>
-    mem_normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj huNa)
+    normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj huNa)
   have huR : u ∈ (CFSG.pPrimeCore 2 H).map H.subtype :=
     le_ambient_core_of_normal_odd H (Subgroup.zpowers u) (Subgroup.le_normalizer) le_rfl
       (by rw [Nat.card_zpowers]; exact huodd) (Subgroup.mem_zpowers u)
@@ -270,7 +267,7 @@ theorem inverted_supplied_prime_order_normalizer_le
     mem_normalizer_localFixedGroup (hVW hv)
       (Subgroup.mem_centralizer_singleton_iff.mp (hVs hv))
   have hVKs : V ≤ Subgroup.normalizer (Ks : Set G) :=
-    hVWs.trans (normalizer_le_normalizer_centralizer' Ws)
+    hVWs.trans (normalizer_le_centralizer_normalizer Ws)
   have hVDs : V ≤ Subgroup.normalizer (Ds : Set G) :=
     characteristic_subgroup_map_normalized V Ks hVKs (CFSG.pPrimeCore 2 Ks)
   have hVNs : V ≤ Subgroup.normalizer ((N s).map (C s).subtype : Set G) :=
@@ -294,7 +291,7 @@ theorem inverted_supplied_prime_order_normalizer_le
     StationaryOddLocalization.odd_card_sup_in_parent Ks Ds Us (Subgroup.map_subtype_le _)
       hUsK hDsnormal hDsodd hUsodd
   have hVM : V ≤ Subgroup.normalizer ((Ds ⊔ Us : Subgroup G) : Set G) := fun v hv =>
-    mem_normalizer_sup (hVDs hv) (hVUs hv)
+    mem_normalizer_sup' (hVDs hv) (hVUs hv)
   obtain ⟨g, -, hgt, hgs, -, -, -, -, -, -, -, -, -, -, -, -, hlocal, -⟩ :=
     original_all_stationary_covers_produce_same_parameter_local_data hGnonab n hn S0 f0
       t s ht hs hsC hts hnonab hcentral hnc p f hp hpodd hf hq.le hmodel hcov s (Or.inl rfl)
@@ -333,9 +330,9 @@ theorem inverted_supplied_prime_order_normalizer_le
     rw [h, Subgroup.mem_bot] at this
     exact this
   have hyH : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_commute hyu)
+    Subgroup.zpowers_le.mpr (normalizer_zpowers_of_commute hyu)
   have hty' : t ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) :=
-    mem_normalizer_zpowers_of_conj (Or.inr hty)
+    ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (Or.inr hty)
   have hyC := ((hloc (Subgroup.zpowers u) hzu (Subgroup.zpowers_le.mpr huP) hVu).1
     (Subgroup.zpowers y) hyH hyp hty').1 (Subgroup.mem_zpowers y)
   have hyt : t * y * t⁻¹ = y := by

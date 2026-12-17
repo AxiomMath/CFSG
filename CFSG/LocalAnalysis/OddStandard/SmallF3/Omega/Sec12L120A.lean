@@ -10,11 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
 
-omit [Finite G] in
-private theorem sec120_mem_P_iff {p : G} :
-    p ∈ secCMB t S L ↔ p ∈ secM t S L ∧ p ∈ centralizer (secB S L : Set G) := by
-  rw [secCMB, Subgroup.mem_inf]
-
 theorem sec120_t_not_mem_L (F : Sec12Frame t L S) : t ∉ L := by
   intro htL
   have hmem : t ∈ L ⊓ centralizer (L : Set G) := ⟨htL, F.htC⟩
@@ -27,7 +22,7 @@ theorem sec120_t_not_mem_L (F : Sec12Frame t L S) : t ∉ L := by
 theorem sec120_unique (F : Sec12Frame t L S) {E Q : Subgroup G}
     (hE : IsSylow2Of E (secCMB t S L)) (hQ : IsSylow2Of Q (secCMB t S L)) : Q = E := by
   obtain ⟨a, haP, ha⟩ := IsSylow2Of.exists_conj_mem hE hQ
-  have haM : a ∈ secM t S L := (sec120_mem_P_iff.mp haP).1
+  have haM : a ∈ secM t S L := (mem_secCMB_iff.mp haP).1
   have hnorm : a⁻¹ ∈ normalizer (E : Set G) :=
     sec12E_sylow_normal F hE ((secM t S L).inv_mem haM)
   have ha' : ∀ x : G, x ∈ E ↔ a⁻¹ * x * a ∈ E := by
@@ -47,7 +42,7 @@ theorem sec120_two_le_E (F : Sec12Frame t L S) {E : Subgroup G}
   have hzp : (zpowers p : Subgroup G) ≤ secCMB t S L := by
     rw [Subgroup.zpowers_le]
     exact hp
-  obtain ⟨Q, hQ, hle⟩ := exists_isSylow2Of_ge hP2 hzp
+  obtain ⟨Q, hQ, hle⟩ := sec68_exists_sylow_ge hP2 hzp
   have hQE : Q = E := sec120_unique F hE hQ
   have hpQ : p ∈ Q := hle (Subgroup.mem_zpowers p)
   rwa [hQE] at hpQ
@@ -177,7 +172,7 @@ theorem sec120_sq_mem_B (F : Sec12Frame t L S) {E : Subgroup G}
   rcases (sec12E_mem_A F).mp heeA with hB | ⟨b, hb, hb_eq⟩
   · exact hB
   · exfalso
-    have heB : e ∈ centralizer (secB S L : Set G) := (sec120_mem_P_iff.mp heP).2
+    have heB : e ∈ centralizer (secB S L : Set G) := (mem_secCMB_iff.mp heP).2
     have h1 : e * (t * b) = (t * b) * e := by rw [← hb_eq]; group
     have hbe : b * e = e * b := (Subgroup.mem_centralizer_iff.mp heB) b hb
     have het : e * t = t * e := by
@@ -219,7 +214,7 @@ theorem sec120_comm_mem_B (F : Sec12Frame t L S) {E : Subgroup G}
   have hw : (e * e') * (e * e') ∈ secB S L := sec120_sq_mem_B F hE hee'E
   have hmu : (e * e)⁻¹ ∈ secB S L := (secB S L).inv_mem hu
   have hmv : (e' * e')⁻¹ ∈ secB S L := (secB S L).inv_mem hv
-  have he'B : e' ∈ centralizer (secB S L : Set G) := (sec120_mem_P_iff.mp (hE.1 he')).2
+  have he'B : e' ∈ centralizer (secB S L : Set G) := (mem_secCMB_iff.mp (hE.1 he')).2
   have hc : e' * (e * e)⁻¹ = (e * e)⁻¹ * e' :=
     (((Subgroup.mem_centralizer_iff.mp he'B) ((e * e)⁻¹)) ((secB S L).inv_mem hu)).symm
   have heq : (e * e') * (e * e') * (e * e)⁻¹ * (e' * e')⁻¹

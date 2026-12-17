@@ -368,24 +368,6 @@ theorem stab_centralizes (Q N : Subgroup K) (hNQ : N ≤ Q) (hQ : IsPGroup 2 Q)
   have hc1 : c = 1 := orderOf_eq_one_iff.mp h3
   rw [hxg, hc1, mul_one]
 
-theorem conj_mem_inv_of_finite [Finite K] (P : Subgroup K) (x : K)
-    (h : ∀ g ∈ P, x * g * x⁻¹ ∈ P) : ∀ g ∈ P, x⁻¹ * g * x ∈ P := by
-  let f : P → P := fun g => ⟨x * (g : K) * x⁻¹, h (g : K) g.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h1 : x * (a : K) * x⁻¹ = x * (b : K) * x⁻¹ := congrArg Subtype.val hab
-    exact mul_left_cancel (mul_right_cancel h1)
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  intro g hg
-  obtain ⟨g', hg'⟩ := hsurj ⟨g, hg⟩
-  have hval : x * (g' : K) * x⁻¹ = g := congrArg Subtype.val hg'
-  have hgg : x⁻¹ * g * x = (g' : K) := by
-    rw [← hval]
-    group
-  rw [hgg]
-  exact g'.2
-
 theorem normalizes_of_sq (A : Subgroup K) (x : K) (m : ℕ) (hx : x ^ m = 1)
     (hm : Nat.Coprime m 2) (h : ∀ g ∈ A, x ^ 2 * g * (x ^ 2)⁻¹ ∈ A) :
     ∀ g ∈ A, x * g * x⁻¹ ∈ A := by

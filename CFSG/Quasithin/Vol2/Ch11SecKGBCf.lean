@@ -13,13 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
 variable {K : Type} [Field K]
 
-theorem torusHom_eq_lam_mul (t : Fin 2 → Kˣ) :
-    torusHom t = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by
-  rw [lam_sl2Diag, lam_sl2Diag, ← map_mul]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
 theorem lam_conj_sl2W (a : Kˣ) :
     lam (0 : Fin 2) sl2W * lam 0 (sl2Diag a) * (lam 0 sl2W)⁻¹ =
       (lam (0 : Fin 2) (sl2Diag a) : StatedSp 2 K)⁻¹ := by
@@ -50,10 +43,10 @@ theorem isPGroup_commutator_sp4 {Y : Type} [Group Y] [Finite Y]
   · intro x hx
     rw [hNU] at hx
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hx
-    obtain ⟨u, hu, t, ⟨s, rfl⟩, rfl⟩ := CFSG.QuasithinUnique.Setup.X7a.exists_unipotent_mul_torus hb
+    obtain ⟨u, hu, t, ⟨s, rfl⟩, rfl⟩ := LocalAnalysis.RankThreeUC.S15.exists_unipotent_mul_torus hb
     refine ⟨proj 2 K u, hU ▸ Subgroup.mem_map_of_mem _ hu, proj 2 K (torusHom s), ?_,
       map_mul _ _ _⟩
-    rw [torusHom_eq_lam_mul, map_mul]
+    rw [SecS.SWeyl.torusHom_eq_lam, map_mul]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨s 0, rfl⟩)
       (Subgroup.mem_sup_right ⟨s 1, rfl⟩)
   · rw [hNU]

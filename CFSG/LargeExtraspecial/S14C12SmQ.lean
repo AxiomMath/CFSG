@@ -108,10 +108,6 @@ theorem isReducible_of_commute (S : Setting G) (hw : 0 < S.width) {a : G} (ha : 
     | add v v' _ _ h1 h2 => rw [map_add]; exact W.add_mem h1 h2
     | smul c v _ h => rw [map_smul]; exact W.smul_mem c h
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_isConj (S : Setting G) {x : G} (hx : IsConj S.z x) : x * x = 1 := by
-  rw [← _root_.sq, ← S.orderOf_of_isConj hx, pow_orderOf_eq_one]
-
 theorem two_pow_dvd_card_timmesfeldPSU_twelve : 2 ^ 38 ∣ Nat.card (timmesfeldPSU 12) := by
   rw [Nat.card_congr ((timmesfeldPSUEquiv (n := 12) (by norm_num)).trans
     (ClassicalGroups.UnitaryFlag.unitaryPSUEquiv unitaryFieldData_two_one
@@ -147,8 +143,8 @@ theorem exists_isConj_orderOf_mul_eq_four [IsSimpleGroup G] (hAS : AschbacherSmi
         x * y = y * x := by
       intro x y hx hxQ hy hyQ
       by_contra hxy
-      exact hno ⟨x, y, hx, hy, orderOf_mul_eq_four S hxQ hyQ (mul_self_eq_one_of_isConj S hx)
-        (mul_self_eq_one_of_isConj S hy) hxy⟩
+      exact hno ⟨x, y, hx, hy, orderOf_mul_eq_four S hxQ hyQ (Setting.mul_self_of_isConj S hx)
+        (Setting.mul_self_of_isConj S hy) hxy⟩
     obtain ⟨e⟩ := hDW G S g (by omega) hgQ hne
       (isReducible_of_commute S (by omega) (isConj_iff.mpr ⟨g, rfl⟩) hgQ hne hcomm)
     have h66 : (Nat.card G).factorization 2 = (S.width + 2) * (S.width + 2 - 1) / 2 := by

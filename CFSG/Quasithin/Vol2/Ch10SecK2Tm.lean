@@ -19,7 +19,7 @@ variable {A B : Type} [Group A] [Group B] {f : A →* B}
 theorem comap_pCore_le_of_levi (hf : Function.Surjective f) (h4 : 4 ≤ Nat.card F)
     (e : A ⧸ CFSG.pCore 2 A ≃* Matrix.SpecialLinearGroup (Fin 2) F) (hB : ¬ IsPGroup 2 B) :
     (CFSG.pCore 2 B).comap f ≤ CFSG.pCore 2 A := by
-  have := C126.Nat.isSimpleGroup_sl2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   set N := (CFSG.pCore 2 B).comap f with hN
   have hNn : N.Normal := (CFSG.pCore_normal (p := 2) (G := B)).comap f
   set N' := (N.map (QuotientGroup.mk' (CFSG.pCore 2 A))).map e.toMonoidHom with hN'
@@ -96,23 +96,5 @@ theorem nonempty_levi_of_map (hf : Function.Surjective f) (h4 : 4 ≤ Nat.card F
     (QuotientGroup.quotientKerEquivOfSurjective g hg)).symm.trans e⟩
 
 end Levi
-
-theorem eq_of_card_sl2 {q q' : ℕ} (hq : 1 ≤ q) (hq' : 1 ≤ q')
-    (h : q * (q ^ 2 - 1) = q' * (q' ^ 2 - 1)) : q = q' := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have h2 : 1 ≤ q' ^ 2 := Nat.one_le_pow _ _ hq'
-  zify [h1, h2] at h
-  have ha : (1 : ℤ) ≤ q := by exact_mod_cast hq
-  have hb : (1 : ℤ) ≤ q' := by exact_mod_cast hq'
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have hlt' : (q : ℤ) < q' := by exact_mod_cast hlt
-    have hp : (0 : ℤ) < (q' - q) * (q' ^ 2 + q * q' + q ^ 2 - 1) :=
-      mul_pos (sub_pos.mpr hlt') (by nlinarith)
-    nlinarith
-  · have hgt' : (q' : ℤ) < q := by exact_mod_cast hgt
-    have hp : (0 : ℤ) < (q - q') * (q ^ 2 + q * q' + q' ^ 2 - 1) :=
-      mul_pos (sub_pos.mpr hgt') (by nlinarith)
-    nlinarith
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

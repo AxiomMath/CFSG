@@ -62,12 +62,6 @@ theorem U4Frame.E_mul_fm (fr : U4Frame h A E d) : E * U4Frame.fm h E d = 1 := by
     simp [HypIndex]
   exact (Matrix.mul_eq_one_comm_of_card_eq (HypIndex 2 0) (Fin 4) K hcard).mpr fr.fm_mul_E
 
-theorem hypGram_map_bar (h : UnitaryFieldData p f K) :
-    (hypGram 2 0 K).map h.bar = hypGram 2 0 K := by
-  ext a b
-  rw [Matrix.map_apply, hypGram_apply]
-  split_ifs <;> simp
-
 theorem U4Frame.A_mul_conj_E (fr : U4Frame h A E d) :
     (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K) * E.map h.bar = E := by
   ext a i

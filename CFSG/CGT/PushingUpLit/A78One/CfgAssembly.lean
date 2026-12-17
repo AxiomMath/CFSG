@@ -39,7 +39,7 @@ theorem natExt_of_endData (c : CexCtx L M n T T' x) (e : EndData L M n T T' x) :
   have hPmax : IsMaxElemAbelian T' (cexP L T) := (e.maxElem _).2 (Or.inl rfl)
   have hAmax : IsMaxElemAbelian T' (cj x⁻¹ (cexP L T)) := (e.maxElem _).2 (Or.inr rfl)
   have hcomm : ∀ a ∈ cexP L T, ∀ b ∈ cexP L T, a * b = b * a :=
-    fun a ha b hb => isElemAbelian_comm' e.elem ha hb
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm e.elem ha hb
   have hnt : ¬ cj x⁻¹ (cexP L T) ≤ Subgroup.centralizer (blockU L : Set G) := by
     intro hAC
     have h1 := le_inf hAmax.1 hAC
@@ -87,7 +87,7 @@ theorem natExt_of_endData (c : CexCtx L M n T T' x) (e : EndData L M n T T' x) :
         have h0 := c.inf_P
         rw [← h0] at ho
         exact ho.2
-      exact ⟨oTwoIn_le L ho, Subgroup.mem_centralizer_iff.2 fun p hp => hcomm p hp o hoP⟩
+      exact ⟨SixThree.oTwoIn_le L ho, Subgroup.mem_centralizer_iff.2 fun p hp => hcomm p hp o hoP⟩
 
 omit [Finite G] in
 theorem cj_eq_of_mem_normalizer {g : G} {H : Subgroup G}

@@ -63,7 +63,7 @@ theorem star_mixed (hSch : LBalance.SchreierSections Γ) {D : Subgroup Γ} {b c 
     rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
     have := CatalogueBPrimeJoin.pLayer_characteristic (G := ↥M) (p := 2)
     infer_instance
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hDL (Subgroup.map_subtype_le _) hsL
+  exact fj_isSubnormal_subgroupOf_trans hDL (Subgroup.map_subtype_le _) hsL
     hLn.isSubnormal
 
 theorem subnormal_partner_of_star

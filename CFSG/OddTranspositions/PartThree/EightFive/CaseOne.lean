@@ -8,12 +8,11 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 import CFSG.OddTranspositions.BlockAction2
 import CFSG.OddTranspositions.SecondKindCoset
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +56,7 @@ theorem conj_pCore_not_mem_alpha_mem_D_and_commute (hC : HypothesisC D)
     by_contra hnc
     have hodd : Odd (orderOf (a * u)) := hS.oddT.odd_of_not_commute haD htri_u.1 hnc
     have h1 : a * u = 1 :=
-      CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_isPGroup_of_odd
+      Quasithin.F53Push.eq_one_of_odd_of_mem
         (CFSG.pCore_isPGroup.map (localGroup D z).subtype) haup hodd
     have hau : a = u := by
       have h := congrArg (fun x : G => x * u) h1

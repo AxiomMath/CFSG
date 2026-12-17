@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.J1Props.Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,34 +54,6 @@ theorem card_normalizer_eq_mul {L : Type*} [Group L] (Q : Subgroup L) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (Subgroup.centralizer_le_normalizer (Q : Set L))).toEquiv]
 
-theorem normalizer_le_normalizer_centralizer {L : Type*} [Group L] (H : Subgroup L) :
-    Subgroup.normalizer (H : Set L) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (H : Set L) : Subgroup L) : Set L) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro y
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy h hh
-    have hh' : g⁻¹ * h * g ∈ H := (hg _).mpr (by
-      rw [show g * (g⁻¹ * h * g) * g⁻¹ = h by group]
-      exact hh)
-    calc h * (g * y * g⁻¹) = g * ((g⁻¹ * h * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * h * g)) * g⁻¹ := by rw [hy _ hh']
-      _ = g * y * g⁻¹ * h := by group
-  · intro hy h hh
-    have := hy _ ((hg h).mp hh)
-    have h2 : g * (h * y) * g⁻¹ = g * (y * h) * g⁻¹ := by
-      calc g * (h * y) * g⁻¹ = g * h * g⁻¹ * (g * y * g⁻¹) := by group
-        _ = g * y * g⁻¹ * (g * h * g⁻¹) := this
-        _ = g * (y * h) * g⁻¹ := by group
-    simpa using h2
-
-theorem centralizer_zpowers_eq {L : Type*} [Group L] (x : L) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup L) : Set L) =
-      Subgroup.centralizer ({x} : Set L) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem centralizer_sylow_eq
     {p : ℕ} [Fact p.Prime] (hp : p = 7 ∨ p = 11 ∨ p = 19)
     (P : Sylow p walterJ1) :
@@ -107,7 +80,7 @@ theorem centralizer_sylow_eq
     group
   set A := Subgroup.centralizer ({x} : Set walterJ1) with hA
   have hCP : Subgroup.centralizer ((P : Subgroup walterJ1) : Set walterJ1) = A := by
-    rw [hg, centralizer_zpowers_eq]
+    rw [hg, centralizer_zpowers_om]
   rw [hCP]
   have hPA : (P : Subgroup walterJ1) ≤ A := by
     rw [hg, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
@@ -132,7 +105,7 @@ theorem centralizer_sylow_eq
   have he : e ∣ k := by
     have hNP : Subgroup.normalizer ((P : Subgroup walterJ1) : Set walterJ1) ≤ N := by
       rw [hg]
-      exact normalizer_le_normalizer_centralizer _ |>.trans (by rw [centralizer_zpowers_eq])
+      exact normalizer_le_centralizer_normalizer _ |>.trans (by rw [centralizer_zpowers_om])
     have h1 := Subgroup.card_dvd_of_le hNP
     rw [card_normalizer_eq_mul, hk, hCP] at h1
     have hpos : 0 < Nat.card A := Nat.card_pos
@@ -223,12 +196,12 @@ theorem isSolvable_centralizer
     | (obtain ⟨u, hu, hXu⟩ := jankoHyp.exists_involution_of_card (Or.inl rfl) hX
        obtain ⟨-, A, -, -, -, hAC, -, -, hA2, -, habel, -⟩ :=
          jankoHyp.bender_4_1_of_centralizer (Or.inl rfl) hX hu hXu
-       rw [centralizer_zpowers_eq] at hAC hA2
+       rw [centralizer_zpowers_om] at hAC hA2
        exact isSolvable_of_abelian_index_two hAC habel hA2)
     | (obtain ⟨u, hu, hXu⟩ := jankoHyp.exists_involution_of_card (Or.inr rfl) hX
        obtain ⟨-, A, -, -, -, hAC, -, -, hA2, -, habel, -⟩ :=
          jankoHyp.bender_4_1_of_centralizer (Or.inr rfl) hX hu hXu
-       rw [centralizer_zpowers_eq] at hAC hA2
+       rw [centralizer_zpowers_om] at hAC hA2
        exact isSolvable_of_abelian_index_two hAC habel hA2)
     | (have hy30 : Nat.Coprime (orderOf y) 30 := by rw [hyo]; norm_num
        have hS : IsPGroup _ (Subgroup.zpowers y) := IsPGroup.of_card (n := 1) (by rw [hX, pow_one])

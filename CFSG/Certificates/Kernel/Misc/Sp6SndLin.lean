@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Misc.Sp6SndBase
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -12,21 +13,6 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O62 CFSG.KC.Misc.Sp6
 open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ xorBits_zero xorBits_lt)
 
-private theorem xorBits_xor' (n : ℕ) (f : ℕ → ℕ) (v w : ℕ) :
-    xorBits n f (v ^^^ w) = xorBits n f v ^^^ xorBits n f w := by
-  induction n with
-  | zero => simp [xorBits_zero]
-  | succ n ih =>
-    have hlc : ∀ x y z : ℕ, x ^^^ (y ^^^ z) = y ^^^ (x ^^^ z) := fun x y z => by
-      rw [← Nat.xor_assoc, Nat.xor_comm x y, Nat.xor_assoc]
-    have hrc : ∀ x y z : ℕ, (x ^^^ y) ^^^ z = (x ^^^ z) ^^^ y := fun x y z => by
-      rw [Nat.xor_assoc, Nat.xor_assoc, Nat.xor_comm y z]
-    have hsc : ∀ a x : ℕ, a ^^^ (a ^^^ x) = x := fun a x => by
-      rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-    rw [xorBits_succ, xorBits_succ, xorBits_succ, ih, Nat.testBit_xor]
-    cases v.testBit n <;> cases w.testBit n <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, hlc, hrc, hsc]
-
 private theorem xorBits_map {F : ℕ → ℕ} (hx : ∀ a b, F (a ^^^ b) = F a ^^^ F b) (h0 : F 0 = 0)
     (n : ℕ) (g : ℕ → ℕ) (v : ℕ) : xorBits n (fun j => F (g j)) v = F (xorBits n g v) := by
   induction n with
@@ -34,13 +20,6 @@ private theorem xorBits_map {F : ℕ → ℕ} (hx : ∀ a b, F (a ^^^ b) = F a ^
   | succ n ih =>
     rw [xorBits_succ, xorBits_succ, ih, hx]
     split_ifs <;> simp [h0]
-
-private theorem xorBits_congr_f {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j < n, f j = g j) (v : ℕ) :
-    xorBits n f v = xorBits n g v := by
-  induction n with
-  | zero => simp [xorBits_zero]
-  | succ n ih =>
-    rw [xorBits_succ, xorBits_succ, ih (fun j hj => h j (by omega)), h n (by omega)]
 
 private theorem xorBits_congr_v {n : ℕ} (f : ℕ → ℕ) {v w : ℕ}
     (h : ∀ j < n, v.testBit j = w.testBit j) : xorBits n f v = xorBits n f w := by
@@ -79,34 +58,18 @@ private theorem xorBits_lt' {n k : ℕ} {f : ℕ → ℕ} (hf : ∀ j < n, f j <
     · exact hf n (by omega)
     · exact Nat.two_pow_pos k
 
-theorem evalV_xor' (l : List ℕ) (v w : ℕ) : evalV l (v ^^^ w) = evalV l v ^^^ evalV l w :=
-  xorBits_xor' 6 _ v w
-
-theorem evalV_zero' (l : List ℕ) : evalV l 0 = 0 := by
-  have := evalV_xor' l 0 0
-  simp only [Nat.xor_self] at this
-  exact this
-
-theorem evalV_lt' {l : List ℕ} (hl : ∀ x ∈ l, x < 64) (v : ℕ) : evalV l v < 64 := by
-  have h := xorBits_lt (n := 6) (f := fun j => l.getD j 0) (fun j _ => by
-    rw [List.getD_eq_getElem?_getD]
-    rcases h : l[j]? with _ | a
-    · simp
-    · exact hl a (List.mem_of_getElem? h)) v
-  exact h
-
 private theorem getD_map_evalV (a b : List ℕ) (j : ℕ) :
     (b.map (evalV a)).getD j 0 = evalV a (b.getD j 0) := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
   rcases h : b[j]? with _ | x
-  · simp [List.getElem?_map, h, evalV_zero']
+  · simp [List.getElem?_map, h, Oq.evalV_zero]
   · simp [List.getElem?_map, h]
 
 theorem evalV_compT (a b : List ℕ) (v : ℕ) : evalV (compT a b) v = evalV a (evalV b v) := by
   calc evalV (compT a b) v = xorBits 6 (fun j => evalV a (b.getD j 0)) v :=
         xorBits_congr_f (fun j _ => getD_map_evalV a b j) v
     _ = evalV a (xorBits 6 (fun j => b.getD j 0) v) :=
-        xorBits_map (F := evalV a) (evalV_xor' a) (evalV_zero' a) 6 _ v
+        xorBits_map (F := evalV a) (LocalAnalysis.ComponentInitial.ChevSp6EpsOne.evalV_xor a) (Oq.evalV_zero a) 6 _ v
 
 theorem compT_assoc (a b c : List ℕ) : compT (compT a b) c = compT a (compT b c) := by
   unfold compT
@@ -213,7 +176,7 @@ private theorem lookT_tab3 {c₀ c₁ c₂ : ℕ} (h₀ : c₀ < 64) (h₁ : c�
   · simp only [hi, decide_true, Bool.true_and]
     have e : tab3 c₀ c₁ c₂ = (c₀ <<< 6 ||| c₁ <<< 12 ||| ((c₀ ^^^ c₁) <<< 18 ||| c₂ <<< 24)) |||
         ((c₀ ^^^ c₂) <<< 30 ||| (c₁ ^^^ c₂) <<< 36 ||| (c₀ ^^^ c₁ ^^^ c₂) <<< 42) := by
-      simp only [tab3, letN_eq]; rfl
+      simp only [tab3, KS.PK.letN_val]; rfl
     rw [e]
     obtain ⟨R, hR⟩ : ∃ R, xorBits 3 (fun j => [c₀, c₁, c₂].getD j 0) w = R := ⟨_, rfl⟩
     rw [hR]

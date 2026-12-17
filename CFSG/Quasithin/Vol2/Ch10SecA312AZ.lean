@@ -187,21 +187,21 @@ theorem tab_m23g : tab 23 m23g = m23gT := by
 theorem m23uPow_mul {e f : ℕ} (he : e < 16) (hf : f < 16) :
     m23uPow e * m23uPow f = m23uPow (e ^^^ f) := by
   have hef : e ^^^ f < 16 := Nat.xor_lt_two_pow (n := 4) he hf
-  apply eq_of_tab_eq (n := 23)
+  apply KC.ConjCount.eq_of_tab (n := 23)
   rw [tab_mul, tab_m23uPow he, tab_m23uPow hf, tab_m23uPow hef]
   exact m23Check_mul e (List.mem_range.2 he) f (List.mem_range.2 hf)
 
 theorem m23k_uPow {j e : ℕ} (hj : j < 4) (he : e < 16) :
     m23M j e < 16 ∧ m23k j * m23uPow e = m23uPow (m23M j e) * m23k j := by
   obtain ⟨hlt, h⟩ := m23Check_conj.1 j (List.mem_range.2 hj) e (List.mem_range.2 he)
-  refine ⟨hlt, eq_of_tab_eq (n := 23) ?_⟩
+  refine ⟨hlt, KC.ConjCount.eq_of_tab (n := 23) ?_⟩
   rw [tab_mul, tab_mul, tab_m23k hj, tab_m23uPow he, tab_m23uPow (show m23M j e < 16 from hlt)]
   exact h
 
 theorem m23g_uPow {e : ℕ} (he : e < 16) :
     m23G e < 16 ∧ m23g * m23uPow e = m23uPow (m23G e) * m23g := by
   obtain ⟨hlt, h⟩ := m23Check_conj.2 e (List.mem_range.2 he)
-  refine ⟨hlt, eq_of_tab_eq (n := 23) ?_⟩
+  refine ⟨hlt, KC.ConjCount.eq_of_tab (n := 23) ?_⟩
   rw [tab_mul, tab_mul, tab_m23g, tab_m23uPow he, tab_m23uPow (show m23G e < 16 from hlt)]
   exact h
 
@@ -214,7 +214,7 @@ theorem m23uPow_ne_one {e : ℕ} (he : e < 16) (he0 : e ≠ 0) : m23uPow e ≠ 1
   · exact h0 h'
 
 theorem m23uPow_two : m23uPow 2 = m23PermA := by
-  apply eq_of_tab_eq (n := 23)
+  apply KC.ConjCount.eq_of_tab (n := 23)
   rw [tab_m23uPow (by norm_num), m23Check_misc.2.1]
   decide
 
@@ -545,7 +545,7 @@ theorem m23_lift_injective
     {π : I →* X} (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center I)
     (hperf : ⁅(⊤ : Subgroup I), (⊤ : Subgroup I)⁆ = ⊤) : Function.Injective π := by
   have hZX : Subgroup.center X = ⊥ := by
-    rw [← Subgroup.map_center_eq e.symm, CFSG.Sporadic.Schreier.m23_center_eq_bot',
+    rw [← Subgroup.map_center_eq e.symm, ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot,
       Subgroup.map_bot]
   have hZI : Subgroup.center I ≤ π.ker := fun x hx => by
     have h : π x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun y => by
@@ -590,7 +590,7 @@ theorem card_pCoreOf_of_isExt_psl32 {X : Type} [Group X] [Finite X] {T B : Subgr
     Nat.card (pCoreOf 2 B) = 2 ^ n ∧ Nat.card ↥B = 2 ^ n * 168 := by
   obtain ⟨W, hWn, hW, hY⟩ := h
   have hW2 : IsPGroup 2 W := fun w => ⟨1, by rw [pow_one]; exact pow_eq_one_of_elemAbelian hW w⟩
-  have heq := pCore_eq_of_isSimpleGroup W hW2 (isSimpleGroup_of_stated hY)
+  have heq := SBd17.pCore_eq_of_simple_quotient W hW2 (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hY)
     (not_isPGroup_quotient hB W hW2)
   obtain ⟨eW⟩ := hW
   have hcardW : Nat.card W = 2 ^ n := by
@@ -600,7 +600,7 @@ theorem card_pCoreOf_of_isExt_psl32 {X : Type} [Group X] [Finite X] {T B : Subgr
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hY).1 rfl]
     decide
   refine ⟨?_, ?_⟩
-  · rw [pCoreOf_eq_map, heq, Subgroup.card_map_of_injective B.subtype_injective, hcardW]
+  · rw [C2A3Orbits.pCoreOf_eq_map_pCore, heq, Subgroup.card_map_of_injective B.subtype_injective, hcardW]
   · rw [Subgroup.card_eq_card_quotient_mul_card_subgroup W, hQ, hcardW, mul_comm]
 
 theorem a312ZCentRestM23_holds :

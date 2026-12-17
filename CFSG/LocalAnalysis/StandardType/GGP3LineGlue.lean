@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGReflNormLine
 public import CFSG.LocalAnalysis.StandardType.GGP3LineNormalizer
 public import CFSG.LocalAnalysis.StandardType.GGP3Witness
 public import CFSG.LocalAnalysis.StandardType.GGForkCells
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Basic
 
 public section
 
@@ -21,62 +23,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
       (fun i => (ρ i : ZMod p) -
           ((∑ i', ggSWordR X ψ (Pi.single k 1) i' * ∑ j, X i' j * ρ j : ℤ) : ZMod p) *
             (ggSWord X ψ (Pi.single k 1) i : ZMod p)) ≠ fun i => (r : ZMod p) * (v i : ZMod p)
-
-private theorem p3lg_gen_refl {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type}
-    {X : Matrix (Option Λ) (Option Λ) ℤ} {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V}
-    {α' : Option Λ → Module.Dual (ZMod p) V} {ι : Additive ↥Bs ≃+ V}
-    (hD : GGExtDatum ι X φ' h' α') (hp2 : p ≠ 2) (o : Option Λ) :
-    GGIsReflection p (φ' o) := by
-  have hfx : α' o (h' o) = 2 := by
-    rw [hD.pair o o, hD.diag o]
-    norm_num
-  exact ggIsReflection_of_eq_reflection hp2 ι hfx
-    (ggLin_eq_reflection ι hfx (hD.lin o))
-
-private theorem p3lg_prod_inv_eq_reverse_prod {M : Type} [Group M] (l : List M)
-    (h : ∀ x ∈ l, x⁻¹ = x) : l.prod⁻¹ = l.reverse.prod := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    rw [List.prod_cons, mul_inv_rev, List.reverse_cons, List.prod_append, List.prod_cons,
-      List.prod_nil, mul_one, h a (by simp), ih (fun x hx => h x (by simp [hx]))]
-
-private theorem p3lg_exists_word {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ} {Λ : Type}
-    {φ' : Option Λ → MulAut ↥Bs} (hgen : ∀ i : Λ, GGIsReflection p (φ' (some i)))
-    {w : MulAut ↥Bs} (hw : w ∈ Subgroup.closure (Set.range fun i : Λ => φ' (some i))) :
-    ∃ ψ : List Λ, w = (ψ.map fun i => φ' (some i)).prod := by
-  let K : Subgroup (MulAut ↥Bs) :=
-    { carrier := {w | ∃ ψ : List Λ, w = (ψ.map fun i => φ' (some i)).prod}
-      one_mem' := ⟨[], by simp⟩
-      mul_mem' := by
-        rintro x y ⟨ψ₁, rfl⟩ ⟨ψ₂, rfl⟩
-        exact ⟨ψ₁ ++ ψ₂, by rw [List.map_append, List.prod_append]⟩
-      inv_mem' := by
-        rintro x ⟨ψ, rfl⟩
-        have hself : ∀ z ∈ ψ.map (fun i => φ' (some i)), z⁻¹ = z := by
-          intro z hz
-          rw [List.mem_map] at hz
-          obtain ⟨i, -, rfl⟩ := hz
-          exact inv_eq_of_mul_eq_one_right (by simpa [pow_two] using (hgen i).1)
-        refine ⟨ψ.reverse, ?_⟩
-        rw [List.map_reverse, ← p3lg_prod_inv_eq_reverse_prod (ψ.map fun i => φ' (some i)) hself] }
-  have hle : Subgroup.closure (Set.range fun i : Λ => φ' (some i)) ≤ K := by
-    rw [Subgroup.closure_le]
-    rintro x ⟨i, rfl⟩
-    exact ⟨[i], by simp⟩
-  exact hle hw
-
-private theorem p3lg_coeff_unique {V : Type} [AddCommGroup V] {p : ℕ} [Module (ZMod p) V]
-    {Λ : Type} [Fintype Λ] {h' : Option Λ → V} (hind : LinearIndependent (ZMod p) h')
-    {a b : Option Λ → ZMod p} (h : ∑ j, a j • h' j = ∑ j, b j • h' j) : a = b := by
-  funext j
-  have h0 : ∑ i, (a - b) i • h' i = 0 := by
-    simp only [Pi.sub_apply, sub_smul]
-    rw [Finset.sum_sub_distrib, h, sub_self]
-  have h1 := (Fintype.linearIndependent_iff.mp hind (a - b)) h0 j
-  have h2 : a j - b j = 0 := by simpa [Pi.sub_apply] using h1
-  exact sub_eq_zero.mp h2
 
 private theorem p3lg_vec_mem_orbit {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G}
@@ -110,7 +56,7 @@ private theorem p3lg_orbit_mem_coroots {G : Type} [Group G] [Finite G] {p : ℕ}
     (m : Λ) :
     ∃ v ∈ ggLCoroots X, u (h' (some m)) = ∑ i, ((v i : ℤ) : ZMod p) • h' i := by
   have hgen : ∀ i : Λ, GGIsReflection p (φ' (some i)) :=
-    fun i => p3lg_gen_refl hD hp2 (some i)
+    fun i => latc_gen_refl hD hp2 (some i)
   have hmap : (Subgroup.closure (Set.range fun i : Λ => φ' (some i))).map (ggLin (p := p) ι) =
       Subgroup.closure (Set.range fun i : Λ => ggLin (p := p) ι (φ' (some i))) := by
     rw [MonoidHom.map_closure, ← Set.range_comp]
@@ -120,7 +66,7 @@ private theorem p3lg_orbit_mem_coroots {G : Type} [Group G] [Finite G] {p : ℕ}
     rw [hmap]
     exact hu
   obtain ⟨w, hw, hwmap⟩ := Subgroup.mem_map.mp hu'
-  obtain ⟨ψu, hψu⟩ := p3lg_exists_word (p := p) hgen hw
+  obtain ⟨ψu, hψu⟩ := latc_exists_word (p := p) hgen hw
   refine ⟨ggSWord X (ψu.map some) (Pi.single (some m) 1), ⟨ψu, m, rfl⟩, ?_⟩
   rw [← hwmap, hψu]
   have hm : (ψu.map fun j => φ' (some j)).prod = ((ψu.map some).map φ').prod := by
@@ -171,15 +117,6 @@ private theorem p3lg_sRefl_neg {N : Type} [Fintype N] [DecidableEq N] (X : Matri
   rw [hsum]
   ring
 
-private theorem p3lg_word_append {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
-    (l₁ l₂ : List N) (m : N → ℤ) :
-    ggSWord X (l₁ ++ l₂) m = ggSWord X l₁ (ggSWord X l₂ m) := by
-  induction l₁ with
-  | nil => rfl
-  | cons j l ih =>
-    show ggSRefl X j (ggSWord X (l ++ l₂) m) = ggSRefl X j (ggSWord X l (ggSWord X l₂ m))
-    rw [ih]
-
 private theorem p3lg_word_neg {N : Type} [Fintype N] [DecidableEq N] (X : Matrix N N ℤ)
     (l : List N) (m : N → ℤ) : ggSWord X l (-m) = -(ggSWord X l m) := by
   induction l with
@@ -210,7 +147,7 @@ private theorem p3lg_neg_mem_coroots {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {v : Option Λ → ℤ} (hv : v ∈ ggLCoroots X) : -v ∈ ggLCoroots X := by
   obtain ⟨ψ, i, rfl⟩ := hv
   refine ⟨ψ ++ [i], i, ?_⟩
-  rw [List.map_append, List.map_cons, List.map_nil, p3lg_word_append,
+  rw [List.map_append, List.map_cons, List.map_nil, afp_sWord_append,
     show ggSWord X [some i] (Pi.single (some i) 1) = -(Pi.single (some i) 1) from
       p3lg_sRefl_single X (hX i),
     p3lg_word_neg]
@@ -261,7 +198,7 @@ theorem ggFork_false_of_lineTest (ha₀ : GGLNoncyclicInput) {G : Type} [Group G
         ((∑ i', ggSWordR X ψ (Pi.single k 1) i' * ∑ j, X i' j * ρ j : ℤ) : ZMod p) *
           ((ggSWord X ψ (Pi.single k 1) i : ℤ) : ZMod p)) =
       fun i => r * ((v i : ℤ) : ZMod p) := by
-    apply p3lg_coeff_unique (p := p) hD.indep
+    apply latc_linearIndependent_coeff (p := p) hD.indep
     rw [← hact, hmain]
   exact htest v hv (Units.mk0 r hr) (by
     funext i

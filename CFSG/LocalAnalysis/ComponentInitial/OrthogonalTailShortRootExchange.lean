@@ -29,7 +29,7 @@ theorem mem_exchTorus {g : V ≃ₗ[K] V} :
 
 theorem map_span_singleton_of_apply_eq {g : V ≃ₗ[K] V} {x : V} {c : K} (hc : c ≠ 0)
     (hg : g x = c • x) : (K ∙ x).map (g : V →ₗ[K] V) = K ∙ x := by
-  rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hg,
+  rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hg,
     Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc)]
 
 section Weyl

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item462ProofCent
 import CFSG.RankThree.PartTwo.Sec4.Item423StepsProofConfig
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -102,15 +104,6 @@ theorem eight_le_card_of_isPGroup {T : Subgroup H} (hT : IsPGroup 2 T) (h5 : 5 �
   · interval_cases k <;> simp at h5
   · calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk3
-
-theorem conj_mem_sup {M : Type*} [Group M] {H₁ H₂ : Subgroup M} {g : M}
-    (h₁ : ∀ x ∈ H₁, g * x * g⁻¹ ∈ H₁) (h₂ : ∀ x ∈ H₂, g * x * g⁻¹ ∈ H₂) :
-    ∀ x ∈ H₁ ⊔ H₂, g * x * g⁻¹ ∈ H₁ ⊔ H₂ := by
-  have hle : H₁ ⊔ H₂ ≤ (H₁ ⊔ H₂).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · exact Subgroup.mem_sup_left (h₁ x hx)
-    · exact Subgroup.mem_sup_right (h₂ x hx)
-  exact fun x hx => hle hx
 
 end Count
 
@@ -211,7 +204,7 @@ theorem isPGroup_barImage {p : ℕ} {L X : Subgroup G} (hX : IsPGroup p X) :
 
 theorem isElemAbelian_barImage {p : ℕ} {L X : Subgroup G} (hX : IsElemAbelian p X) :
     IsElemAbelian p (barImage L X) := by
-  refine Sec4.Item462Proof.isElemAbelian_map' (barAct L) ?_
+  refine StandardType.ExcFrames.isElemAbelian_map_frame (barAct L) ?_
   refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
   · have h := hX.1.is_comm.comm (⟨((a : Subgroup.normalizer (L : Set G)) : G), a.2⟩ : X)
       ⟨((b : Subgroup.normalizer (L : Set G)) : G), b.2⟩
@@ -223,7 +216,7 @@ theorem card_barImage_mul {L X : Subgroup G} (hX : X ≤ Subgroup.normalizer (L 
     Nat.card (barImage L X) * Nat.card (X ⊓ Sec4.thetaQuotCentralizer L : Subgroup G) =
       Nat.card X := by
   set N := Subgroup.normalizer (L : Set G) with hN
-  have h := Sec4.Config423.card_map_mul_card_inf_ker (barAct L) (X.subgroupOf N)
+  have h := l2cr_su5t_card_map_mul_card_inf_ker (barAct L) (X.subgroupOf N)
   have hmap : ((X.subgroupOf N) ⊓ (barAct L).ker).map N.subtype =
       X ⊓ Sec4.thetaQuotCentralizer L := by
     rw [Subgroup.map_inf_eq _ _ N.subtype N.subtype_injective,
@@ -278,7 +271,7 @@ theorem exists_twoGroup_image (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L
       rw [hx]
       exact hEcomm c hcE b hb.1
   have hBX0 : B ≤ Subgroup.normalizer (X0 : Set G) :=
-    hBC'.trans (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 C')
+    hBC'.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C')
   have hX02 : IsPGroup 2 X0 := (CFSG.pCore_isPGroup).map C'.subtype
   have hB3 : IsPGroup 3 B := fun g =>
     ⟨1, Subtype.ext (by simpa using hEe.2 _ (Subgroup.mem_inf.mp g.2).1)⟩
@@ -312,8 +305,8 @@ theorem exists_twoGroup_image (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L
   have hEVc : ∀ e ∈ E, ∀ v ∈ V, e * v * e⁻¹ ∈ V := by
     intro e he v hv
     have hmap := map_lThreeV (MulAut.conj e) E U c
-    rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer he),
-      map_conj_eq_of_mem_normalizer (hEU he)] at hmap
+    rw [map_conj_eq_self (Subgroup.le_normalizer he),
+      map_conj_eq_self (hEU he)] at hmap
     have hce : (MulAut.conj e) c = c := by
       rw [MulAut.conj_apply, hEcomm e he c hcE, mul_inv_cancel_right]
     rw [hce, ← hV] at hmap
@@ -413,7 +406,7 @@ theorem TwoLocalSmallIn.of_injective {M N : Type} [Group M] [Group N] (hN : TwoL
         rwa [inv_inv] at h1
       · rw [map_mul, map_mul, map_inv, hx]
         group
-  have h := hN (T.map φ) (D.map φ) (hT.map φ) (Sec4.Item462Proof.isElemAbelian_map' φ hD)
+  have h := hN (T.map φ) (D.map φ) (hT.map φ) (StandardType.ExcFrames.isElemAbelian_map_frame φ hD)
     (by rw [Subgroup.card_map_of_injective hφ, hD9]) hDT'
   rwa [Subgroup.card_map_of_injective hφ] at h
 
@@ -494,3 +487,43 @@ theorem item211ResidualSmall_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
 end Certs
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item211LieProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open Item211Res2Proof
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec21.Hering214Even.barAct_of_mem_split {L : Subgroup G} {l : G} (hl : l ∈ L) :
+    barAct L ⟨l, Subgroup.le_normalizer hl⟩ = MulAut.conj ((⟨l, hl⟩ : L) : lBar L) := by
+  ext z
+  induction z using QuotientGroup.induction_on with
+  | H m =>
+    simp only [barAct, MonoidHom.comp_apply, Sec4.thetaQuotMulAut_mk, MulAut.conj_apply,
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv]
+    congr 1
+
+end CFSG.RankThree.PartTwo.Sec21.Item211LieProof
+
+namespace CFSG.RankThree.PartTwo.Sec21.Hering214Even
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open Item211Res2Proof
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem barAct_eq_conj_of_mem {L : Subgroup G} {y : G} (hy : y ∈ L)
+    (hyN : y ∈ Subgroup.normalizer (L : Set G)) :
+    barAct L ⟨y, hyN⟩ = MulAut.conj ((⟨y, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
+  ext q
+  induction q using QuotientGroup.induction_on with
+  | H w => rfl
+
+end CFSG.RankThree.PartTwo.Sec21.Hering214Even

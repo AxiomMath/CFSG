@@ -28,13 +28,6 @@ theorem isSylow2In_map_sylow {P : Subgroup G} (Q : Sylow 2 ↥P) :
     Q.maximal_isPGroup.eq_of_ge (hV'2.comap_subtype) hQV
   rw [← Subgroup.map_subgroupOf_eq_of_le hV'P, hcomap]
 
-theorem natCard_isSylow2In {V P : Subgroup G} (h : IsSylow2In V P) :
-    Nat.card V = 2 ^ (Nat.card P).factorization 2 := by
-  obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 ↥P))
-  have h1 := h.natCard_eq (isSylow2In_map_sylow Q)
-  rw [h1, Subgroup.card_map_of_injective P.subtype_injective]
-  exact Sylow.card_eq_multiplicity Q
-
 end GenericSylow
 
 variable {G : Type} [Group G] {F : Type} [Field F]
@@ -163,7 +156,7 @@ theorem natCard_isSylow2In_eq_natCard_sylow (Q : Sylow 2 SL(2, F)) {RL : Subgrou
         intro hd
         exact (Nat.not_even_iff_odd.mpr hOdd) (even_iff_two_dvd.mpr hd))
     simp [this]
-  rw [natCard_isSylow2In hRL, Sylow.card_eq_multiplicity Q, h3]
+  rw [AscL62.natCard_eq_pow_of_isSylow2In hRL, Sylow.card_eq_multiplicity Q, h3]
 
 
 omit [Finite F] in

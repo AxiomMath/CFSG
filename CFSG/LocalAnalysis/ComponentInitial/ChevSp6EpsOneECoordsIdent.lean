@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneECoordsPhi
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -13,9 +15,6 @@ local notation "𝕊" => {X : Matrix (Fin 3) (Fin 3) (ZMod 2) // X ∈ binarySym
 local notation "𝔽" => Fin 3 → ZMod 2
 
 variable {G : Type} [Group G]
-
-theorem card_M3 : Nat.card M₃ = 512 := by
-  simp [Nat.card_eq_fintype_card, Matrix]
 
 theorem sqS_zero : sqS (0 : 𝔽) = 0 :=
   Subtype.ext (zero_vecMulVec _)
@@ -126,7 +125,7 @@ theorem Phi_eq_one (h : ECBase τ lev z ν C E Jh cV) {B : M₃} (hB : Phi Jh cV
   have h2 : symPart B = 0 := h.τ_eq_one h1.symm
   have h3 : B + Bᵀ = 0 := congrArg Subtype.val h2
   have hsym : Bᵀ = B := by
-    calc Bᵀ = Bᵀ + (B + B) := by rw [two_eq_zero_mat, add_zero]
+    calc Bᵀ = Bᵀ + (B + B) := by rw [m3_add_self, add_zero]
       _ = B + (B + Bᵀ) := by abel
       _ = B := by rw [h3, add_zero]
   have h4 := h.Phi_sym ⟨B, hsym⟩

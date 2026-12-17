@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneColumns
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneRotationColumns
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneFourier
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualSimpleLayerExhaustionSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +82,7 @@ theorem rotation_two_part_not_conj_t (hn : 4 ≤ n) (ht : t = (fS (r n) : G) ^ 2
   rw [hc1, mul_one] at hac
   rw [hac] at hconj
   have h2 : orderOf ((fS (r n) : G) ^ v) = 2 := by
-    rw [conjugate_orderOf_eq hconj, orderOf_t fS hn ht]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, orderOf_t fS hn ht]
   apply noncentralRotation_sq_ne_one (by omega) fS v hv0 hv1
   have h3 := pow_orderOf_eq_one ((fS (r n) : G) ^ v)
   rwa [h2] at h3

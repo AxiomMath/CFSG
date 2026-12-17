@@ -21,13 +21,6 @@ theorem kleinFour_le_centralizer (T : Subgroup G) [IsKleinFour T] {x : G} (hxT :
   have h := (IsKleinFour.isMulCommutative (G := T)).is_comm.comm ⟨t, ht⟩ ⟨x, hxT⟩
   exact congrArg Subtype.val h
 
-theorem mem_normalizer_zpowers_of_inv {x v : G} (hv : x * v * x⁻¹ = v⁻¹) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [MonoidHom.map_zpowers]
-  change Subgroup.zpowers (x * v * x⁻¹) = _
-  rw [hv, Subgroup.zpowers_inv]
-
 theorem scalar_of_not_centralized [Finite G] (T : Subgroup G) [IsKleinFour T] (x y : G)
     (hxT : x ∈ T) (hyT : y ∈ T) (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) (hxy : x ≠ y)
     (R : Subgroup G)
@@ -98,7 +91,7 @@ theorem scalar_of_not_centralized [Finite G] (T : Subgroup G) [IsKleinFour T] (x
     have hBp : IsPGroup ell (Subgroup.zpowers (v : G)) :=
       hWp.to_le (Subgroup.zpowers_le.mpr v.property)
     have hBC := hloc ell hell hellR F hF hFR hFp hTF _ hBN hBp
-      (mem_normalizer_zpowers_of_inv hvinv)
+      (GroupTheory.mem_normalizer_zpowers_of_inv hvinv)
     exact prime_order_inverted_not_in_centralizer x (v : G) hell hellodd hord hvinv
       (hBC (Subgroup.mem_zpowers _))
   have hinv := inverted_of_trivial_fixed_subgroup x hx2 W hWodd hxW hFbot

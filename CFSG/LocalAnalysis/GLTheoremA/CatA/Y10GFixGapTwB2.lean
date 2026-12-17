@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapGlue
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRSz
 public import CFSG.LocalAnalysis.StandardType.GGRawAutRestSz
 public import CFSG.LieType.Ree.SuzukiPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -21,7 +24,7 @@ theorem szQuot_simple {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   obtain ⟨-, hnt, -⟩ := CFSG.LieType.Ree.suzuki_simple ha hK
   obtain ⟨-, hperf⟩ := CFSG.LieType.Ree.suzuki_perfect ha hK
   have hs : IsSimpleGroup (suzukiGroup a K) := (CFSG.LieType.Ree.suzuki_simple ha hK).2.2
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isPerfect (suzukiGroup a K)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial (suzukiGroup a K)
   refine ⟨e.isSimpleGroup, e.symm x, e.symm y, fun h => hxy ?_⟩
   simpa using congrArg e h
 
@@ -54,7 +57,7 @@ theorem fixGapTwB2_holds : FixGapTwB2 := by
       rw [hb0] at hk e
       have := szQuot_zero_isSolvable hk
       exact isSolvable_ggFixSub_of_subfieldGrp hD
-        (CFSG.SignalizerFunctorTheorem.NearModels.isSolvable_of_mulEquiv e)
+        (CFSG.isSolvable_of_mulEquiv' e)
     · right
       obtain ⟨hs0, hna0⟩ := szQuot_simple hb1 hk
       refine ⟨LargeEvenCenterQuot (LargeEvenSzGroup (((2 * a + 1) / p - 1) / 2) k), inferInstance,

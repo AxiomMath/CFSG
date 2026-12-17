@@ -11,13 +11,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem actsAs_pow {k : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L k α) (n : ℕ) :
-    ActsAs L (k ^ n) (α ^ n) := by
-  induction n with
-  | zero => simpa using actsAs_one L
-  | succ n ih => rw [pow_succ, pow_succ]; exact actsAs_mul L ih h
-
 private noncomputable def jOnCod {V : Subgroup G} (hV : V ≤ normalizer (L : Set G)) :
     ↥V →* ↥(jSub L V) :=
   (jOn L hV).codRestrict (jSub L V) fun x => by

@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.S146zY
 
 open CFSG.Assembly.LowTwoRank CFSG.Quasithin
 
-theorem card_eq_of_statedPSL_three_five {Y : Type} [Group Y]
-    (h : StatedClassicalModel Y .PSL 3 5 1) : Nat.card Y = 372000 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_five h
-
 theorem sl3_order_ne {q : ℕ} (hq : 2 ≤ q) : q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1) ≠ 1116000 := by
   by_cases h : q ≤ 5
   · interval_cases q <;> norm_num
@@ -61,16 +57,5 @@ theorem not_isSLEps3_of_card_eq {X : Type} [Group X] {s : Bool} {p e : ℕ} (hp 
   · obtain ⟨K, _, _, hK, ⟨eX⟩⟩ := h
     rw [Nat.card_congr eX.toEquiv, CFSG.SectionRank.OddCover.card_statedSL_three, hK] at hX
     exact sl3_order_ne hq hX
-
-theorem card_nativeM22_eq : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
-
-theorem card_alternatingGroup_fin_eq {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 end CFSG.Quasithin.S146zY

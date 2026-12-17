@@ -83,9 +83,9 @@ theorem IsDecP.exists_pCore_noncomm (S : Setting146 G T M) {PQ : Subgroup G}
   have hXinv : ∀ c : ↥H, conjSub (c : G) X = X := by
     intro c
     have h1 : conjSub (c : G) (conjClosure (VZ T M) H) = conjClosure (VZ T M) H :=
-      conjSub_eq_of_mem_normalizer (hHU c.2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU c.2)
     have h2 : conjSub (c : G) (pCoreOf 2 H) = pCoreOf 2 H :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H c.2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H c.2)
     rw [hX, conjSub_inf, h1, ← conjSub_centralizer, h2]
   have hz'X : z' ∈ X := ⟨hz'U, Subgroup.mem_centralizer_iff.mpr fun q hq => hall q hq⟩
   have hζC : clsU h91 hz'U ∈ Wsub h91 X := clsU_mem_Wsub h91 hz'U hz'X
@@ -114,7 +114,7 @@ theorem IsDecP.exists_pCore_noncomm (S : Setting146 G T M) {PQ : Subgroup G}
     omega
   obtain ⟨c, hcH₁, hcζ⟩ := h.exists_rot_of_card_four S hred h91 hcard hζ₁W hζ₁ne hw'W hw'1
   have hcinv : conjSub (c : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
   have hη : rhoH h91 c (clsU h91 hz'U) * (clsU h91 hz'U)⁻¹ = w' * (clsU h91 haU)⁻¹ := by
     rw [hζab, map_mul, hcζ, h.rho_fix_W₂ h91 c hcH₁ hζ₂W]
     group

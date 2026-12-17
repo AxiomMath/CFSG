@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.VolIAltCoverSixData
 public import CFSG.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -81,7 +82,7 @@ theorem card_Y_le [Finite V] : Nat.card C.Y ≤ 16 := by
       normalizer ((commMap (C.ρ a6c234)).range : Set V) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h64 := card_sup_mul_card_inf hN
+  have h64 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hpos : 0 < Nat.card ↥((commMap (C.ρ a6c012)).range ⊓ (commMap (C.ρ a6c234)).range) :=
     Nat.card_pos
   calc Nat.card C.Y ≤ Nat.card (commMap (C.ρ a6c012)).range *
@@ -96,7 +97,7 @@ theorem exists_mem_Y (q : DnQuot 6) : ∃ y ∈ C.Y, C.β y = q := by
   obtain ⟨v, hv⟩ := C.hβs (QuotientGroup.mk ⟨a, lifts012_mem a ha⟩)
   obtain ⟨w, hw⟩ := C.hβs (QuotientGroup.mk ⟨b, lifts234_mem b hb⟩)
   refine ⟨C.ρ a6c012 v * v⁻¹ * (C.ρ a6c234 w * w⁻¹),
-    mul_mem (mem_sup_left ⟨v, rfl⟩) (mem_sup_right ⟨w, rfl⟩), ?_⟩
+    mul_mem (Subgroup.mem_sup_left ⟨v, rfl⟩) (Subgroup.mem_sup_right ⟨w, rfl⟩), ?_⟩
   rw [C.β_comm2 a6c012 a6c234 _ _ hv hw]
   exact mk_eq_mk_iff_six.2 hm
 
@@ -128,13 +129,13 @@ theorem sup_Z [Finite V] : C.Y ⊔ C.Z = ⊤ := by
   rw [eq_top_iff]
   intro v _
   obtain ⟨y, hy, z, hz, rfl⟩ := C.exists_mul v
-  exact mul_mem (mem_sup_left hy) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hz)
 
 theorem card_eq [Finite V] : Nat.card V = 16 * Nat.card C.Z := by
   have hN : C.Y ≤ normalizer (C.Z : Set V) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [C.sup_Z, C.inf_Z, card_top, card_bot, mul_one, C.card_Y] at h
   exact h
 
@@ -236,7 +237,7 @@ theorem card_le [Finite V] : Nat.card V ≤ 32 := by
   have hN : C.Y ≤ normalizer (C.sY : Set V) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hsY : Nat.card C.sY = 16 := by
     show Nat.card ↥(C.Y.map (C.ρ a6s).toMonoidHom) = 16
     rw [card_map_of_injective (f := (C.ρ a6s).toMonoidHom) (C.ρ a6s).injective, C.card_Y]
@@ -262,8 +263,8 @@ theorem card_Z_le [Finite V] : Nat.card C.Z ≤ 2 := by
     show (if Multiplicative.toAdd (x : PermMod 6) 5 + Multiplicative.toAdd (y : PermMod 6) 5 = 0
       then (1 : V) else z) = (if Multiplicative.toAdd (x : PermMod 6) 5 = 0 then 1 else z) *
         (if Multiplicative.toAdd (y : PermMod 6) 5 = 0 then 1 else z)
-    rcases zmod_two_cases (Multiplicative.toAdd (x : PermMod 6) 5) with h1 | h1 <;>
-    rcases zmod_two_cases (Multiplicative.toAdd (y : PermMod 6) 5) with h2 | h2 <;>
+    rcases zmod2_cases (Multiplicative.toAdd (x : PermMod 6) 5) with h1 | h1 <;>
+    rcases zmod2_cases (Multiplicative.toAdd (y : PermMod 6) 5) with h2 | h2 <;>
     rw [h1, h2] <;> simp [hz, h11]
 
 theorem zpart_of_eq_zero (z : V) {x : ↥(coreMod 6)}
@@ -408,7 +409,7 @@ theorem mem_Es_e01 {z : V} (hz : z ∈ C.Z) (hz1 : z ≠ 1) (hzu : ∀ w ∈ C.Z
     obtain ⟨m, hm5, hm⟩ : ∃ m : ↥(coreMod 6), Multiplicative.toAdd (m : PermMod 6) 5 = 0 ∧
         (QuotientGroup.mk m : DnQuot 6) = C.β y := by
       obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (C.β y)
-      rcases zmod_two_cases (Multiplicative.toAdd (m : PermMod 6) 5) with h | h
+      rcases zmod2_cases (Multiplicative.toAdd (m : PermMod 6) 5) with h | h
       · exact ⟨m, h, hm⟩
       · refine ⟨m * ⟨allOnes 6, allOnes_six_mem⟩, ?_, ?_⟩
         · show Multiplicative.toAdd (m : PermMod 6) 5 + Multiplicative.toAdd (allOnes 6) 5 = 0

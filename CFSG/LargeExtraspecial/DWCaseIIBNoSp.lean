@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DWCaseIIBConfig
 public import CFSG.LargeExtraspecial.DWCaseIIBSL
 public import CFSG.LargeExtraspecial.DWCaseIIG
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -104,7 +106,7 @@ theorem IsHypFamily.eq_of_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       refine h.form_separating _ fun v => ?_
       have h1 : h.form (⟨c, hc⟩ : U) v = h.form (⟨c', hc'⟩ : U) v := by
         rw [h.form_apply, h.form_apply, h.hypFun_symm hc v.2, h.hypFun_symm hc' v.2]
-        rcases zmod2_dichotomy (hypFun H (v : V) c) with e | e
+        rcases zmod2_cases (hypFun H (v : V) c) with e | e
         · have hvc : (v : V) ∈ H c := (hypFun_eq_zero_iff hc0).mp e
           rw [e, (hypFun_eq_zero_iff hc'0).mpr (hH ▸ hvc)]
         · have hvc : (v : V) ∉ H c := (hypFun_eq_one_iff.mp e).2
@@ -243,14 +245,14 @@ theorem false_of_hyp (hA : MaxEA S A) (hM : S.M ≤ normalizer (A : Set G))
       hfam.eq_of_eq (cl_conj_mem_spanD hxQ) hcD hx0 hc0 hH
     exact hcS (by rw [hceq]; exact Submodule.mem_span_singleton_self _)
   ·
-    obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hleQ
+    obtain ⟨y, hy, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hleQ
     have hyG : y ∈ conjSub A g := hy.1
     have hyK : y ∈ conjSub A (repD S c) := hy.2
     have hyM : y ∈ S.M := hA.conjSub_le_M hM hxA hxz hyG
     have hdisj : ∀ u : S.Qt, u ∈ ZMod 2 ∙ S.cl (g * S.z * g⁻¹) →
         u ∈ ZMod 2 ∙ c → u = 0 := by
       intro u hu1 hu2
-      rw [mem_span_singleton_iff_two] at hu1 hu2
+      rw [mem_span_singleton_iff] at hu1 hu2
       rcases hu1 with rfl | rfl
       · rfl
       · rcases hu2 with h | h

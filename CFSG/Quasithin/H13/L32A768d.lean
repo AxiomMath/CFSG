@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A768c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem comm_kz_QH_mem {k q : G} (hk : k ∈ kz T V) (hq : q ∈ pCoreOf 2 (hz T
   have hqH : q ∈ hz T V := pCoreOf_le 2 _ hq
   have hle : kz T V ⊓ pCoreOf 2 (hz T V) ≤ pCoreOf 2 (kz T V) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
+      (fun x hx => mem_normalizer_inf_of (Subgroup.le_normalizer hx)
         (le_normalizer_pCoreOf 2 _ (hKH hx)))
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
   refine hle (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
@@ -97,7 +98,7 @@ theorem not_isShort2_kz (h13314 : A6.Stmt13_3_14) : ¬ IsShort2 (kz T V) := by
   obtain ⟨x, hx⟩ := hβs (Multiplicative.ofAdd ![1, 0])
   have hx0 : Multiplicative.toAdd (β x) ≠ 0 := by
     rw [hx, toAdd_ofAdd]
-    exact f4_e1_ne
+    exact CFSG.Quasithin.H13.L32A.e0_ne_zero
   have hkU : ∀ y : ↥(fsuU T V), (k : G) * y * (k : G)⁻¹ ∈ fsuU T V := fun y =>
     (Subgroup.mem_normalizer_iff.mp (C.H_le_normalizer_U (hKH k.2)) y).mp y.2
   set kx : ↥(fsuU T V) := ⟨_, hkU x⟩ with hkx
@@ -117,7 +118,7 @@ theorem not_isShort2_kz (h13314 : A6.Stmt13_3_14) : ¬ IsShort2 (kz T V) := by
   have hyO : (y : G) ∈ pCoreOf 2 (kz T V) := by
     have hle : kz T V ⊓ fsuU T V ≤ pCoreOf 2 (kz T V) :=
       le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+        (fun g hg => mem_normalizer_inf_of (Subgroup.le_normalizer hg)
           (C.H_le_normalizer_U (hKH hg)))
         (hUp.to_le inf_le_right)
     exact hle (Subgroup.mem_inf.mpr ⟨hyK, y.2⟩)

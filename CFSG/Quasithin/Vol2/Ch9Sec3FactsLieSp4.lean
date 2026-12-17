@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAltern
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -24,6 +23,8 @@ public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -103,7 +104,7 @@ theorem sp4BlockParabolicFact_holds : Sp4BlockParabolicFact := by
       θW.rangeRestrict_surjective, ?_, ?_⟩
     ·
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-        Sp4B.commutator_eq_top_of_perfect hperf]
+        Ch4.E443.F4411.commutator_eq_top_of_perfect hperf]
     ·
       intro N hN hnorm hN2
       set M := N.comap θL with hM
@@ -116,7 +117,7 @@ theorem sp4BlockParabolicFact_holds : Sp4BlockParabolicFact := by
         exact hker2.comap_of_injective _ (Subgroup.inclusion_injective hLX)
       have hM2 : IsPGroup 2 M := hN2.comap_of_ker_isPGroup θL hkerL
       have hMO : M ≤ CFSG.pCore 2 ↥L :=
-        CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hMn hM2
+        SteinbergCC.le_pCore_of_normal_of_isPGroup hMn hM2
       have hidx : N.relIndex θL.range = M.index := by
         rw [Subgroup.relIndex,
           ← Subgroup.index_comap_of_surjective _ θL.rangeRestrict_surjective]
@@ -136,12 +137,12 @@ theorem sp4BlockParabolicFact_holds : Sp4BlockParabolicFact := by
         · rintro ⟨w, hw, rfl⟩
           refine ⟨w.2, ?_⟩
           have : Subgroup.inclusion hWX w ∈ CFSG.pCore 2 ↥X := (hmemker _).mp hw
-          exact (CFSG.QuasithinUnique.Lin2.mem_pCoreOf_iff_mem_pCore _).mpr this
+          exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr this
         · rintro ⟨hxW, hxQ⟩
           refine ⟨⟨x, hxW⟩, ?_, rfl⟩
           rw [SetLike.mem_coe, MonoidHom.mem_ker, hθW, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
             hmemker]
-          exact (CFSG.QuasithinUnique.Lin2.mem_pCoreOf_iff_mem_pCore
+          exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523
             (Subgroup.inclusion hWX ⟨x, hxW⟩)).mp hxQ
       have hkc : Nat.card θW.ker = Nat.card ↥(W ⊓ pCoreOf 2 X) := by
         rw [← hk, Subgroup.card_map_of_injective W.subtype_injective]
@@ -173,7 +174,7 @@ theorem sp4BlockParabolicFact_holds : Sp4BlockParabolicFact := by
     have hker : ⁅w₀, l₀⁆ ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact hc
-    exact (CFSG.QuasithinUnique.Lin2.mem_pCoreOf_iff_mem_pCore ⁅w₀, l₀⁆).mpr
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⁅w₀, l₀⁆).mpr
       ((hmemker _).mp hker)
   change ⁅W, L⁆ ≤ ⁅pCoreOf 2 X, X⁆
   exact commutator_le_commutator_of_perfect (Subgroup.map_subtype_le _)

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSLFourCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicThree
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixInner
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -37,7 +41,7 @@ theorem exists_fixed_not_mem_of_sporadic {S : Type} [Group S] [Finite S]
     have h' : a' * b' = b' * a' :=
       Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul]; exact h)
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h']
-  have hinj := ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+  have hinj := conj_injective_of_simple hna
   obtain ⟨D', hD', hZ', hcard', hmap', hσD', htop', hidx'⟩ :=
     exists_component_of_not_sporadicFixed hinj hσ hK hfix eD hcon
   have hDcard : Nat.card D = 20160 := card_of_mulEquiv_SL_four hK eD
@@ -80,7 +84,7 @@ theorem exists_fixed_not_mem_of_sporadic {S : Type} [Group S] [Finite S]
     have h := UnitaryPilot.co1_fixed_card_quotient hS hna e hσ hD'
     rw [hcard'] at h
     norm_num at h
-  case Co2 => exact UnitaryPilot.co2_false_of_fixed_component hS hna e hσ hD'
+  case Co2 => exact false_of_co2_component hS hna e hσ hD'
   case Co3 =>
     rcases UnitaryPilot.co3_fixed_card_quotient hS hna e hσ hD' with h | h <;>
       rw [hcard'] at h <;> norm_num at h
@@ -124,7 +128,7 @@ theorem exists_fixed_not_mem_of_sporadic {S : Type} [Group S] [Finite S]
     · obtain ⟨u, rfl⟩ := hin
       have h := hFin u rfl
       rw [Nat.card_congr (MulEquiv.subgroupCongr
-        (fixedSubgroup_conj_eq_centralizerOf u)).toEquiv] at h
+        (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)).toEquiv] at h
       rcases hs_inner_card_centralizer e (horder u rfl) with h' | h' <;> rw [h'] at h <;>
         norm_num at h
     · obtain ⟨r, hr, ⟨φ⟩⟩ := hs_fixedSubgroup_rows e hσ
@@ -146,7 +150,7 @@ theorem exists_fixed_not_mem_of_sporadic {S : Type} [Group S] [Finite S]
         ComponentClassification.RestrictedStd.Spor.mcl_outer_comps e σ hσ2 hin _
           (LocalCores.isComponent_map_mulEquiv φ hD')
       have h' : Nat.card ((D'.map φ.toMonoidHom) ⧸ center (D'.map φ.toMonoidHom)) = 20160 := by
-        obtain ⟨ψ⟩ := nonempty_quotient_center_map_equiv φ D'
+        obtain ⟨ψ⟩ := quotientCenter_map_equiv φ D'
         rw [← Nat.card_congr ψ.toEquiv, hcard']
       rw [h] at h'
       norm_num at h'

@@ -6,6 +6,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54UMaxG2Pair
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem natCard_sup_zpowers_le_four {Q : Type} [Group Q] [Finite Q] {z u : Q} (h
   classical
   have hsub : ((Subgroup.zpowers z ⊔ Subgroup.zpowers u : Subgroup Q) : Set Q) ⊆
       (({1, z, u, z * u} : Finset Q) : Set Q) := fun x hx => by
-    rcases Asch80G2.mem_sup_zpowers hz hu hzu hx with h | h | h | h <;> simp [h]
+    rcases GH74.GLS.Stage2.Local.P27.mem_sup_zpowers_invol hz hu hzu hx with h | h | h | h <;> simp [h]
   calc Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers u)
       ≤ Nat.card ↥(({1, z, u, z * u} : Finset Q) : Set Q) := Nat.card_mono (Set.toFinite _) hsub
     _ = ({1, z, u, z * u} : Finset Q).card := by simp

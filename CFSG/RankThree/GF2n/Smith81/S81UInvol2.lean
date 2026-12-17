@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81UGen
 public import CFSG.RankThree.GF2n.Smith81.S81NModel2
 public import CFSG.RankThree.GF2n.Smith81.S81UPureComb
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.ULift
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,41 +23,18 @@ private theorem h86_tInv2_matrix : ((tInv2 F : GL (Fin 6) F) : Matrix (Fin 6) (F
     Matrix.transvection (0 : Fin 6) 1 1 * Matrix.transvection (2 : Fin 6) 3 1 := by
   simp only [tInv2, tInv1, Units.val_mul, transvGL_val]
 
-private theorem h86_tv_unitary (hσ : ∀ c, σ (σ c) = c) {a b : Fin 6} (hb : b = partner a)
-    {c : F} (hc : σ c = c) :
-    conjTr σ (Matrix.transvection a b c) * hypGram F * Matrix.transvection a b c = hypGram F := by
-  subst hb
-  exact transvection_long_unitary hσ a hc
-
-omit [CharP F 2] in
-private theorem h86_unitary_mul {A B : Matrix (Fin 6) (Fin 6) F}
-    (hA : conjTr σ A * hypGram F * A = hypGram F) (hB : conjTr σ B * hypGram F * B = hypGram F) :
-    conjTr σ (A * B) * hypGram F * (A * B) = hypGram F := by
-  rw [conjTr_mul]
-  calc conjTr σ B * conjTr σ A * hypGram F * (A * B)
-      = conjTr σ B * (conjTr σ A * hypGram F * A) * B := by simp only [Matrix.mul_assoc]
-    _ = conjTr σ B * hypGram F * B := by rw [hA]
-    _ = hypGram F := hB
-
 theorem tInv2_unitary (hσ : ∀ c, σ (σ c) = c) :
     conjTr σ ((tInv2 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) * hypGram F *
       ((tInv2 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) = hypGram F := by
   rw [h86_tInv2_matrix]
   exact h86_unitary_mul
-    (h86_tv_unitary hσ (a := (0 : Fin 6)) (b := 1) (by decide) (map_one σ))
-    (h86_tv_unitary hσ (a := (2 : Fin 6)) (b := 3) (by decide) (map_one σ))
+    (h80_tv_unitary hσ (a := (0 : Fin 6)) (b := 1) (by decide) (map_one σ))
+    (h80_tv_unitary hσ (a := (2 : Fin 6)) (b := 3) (by decide) (map_one σ))
 
 omit [CharP F 2] in
 theorem tInv2_det : ((tInv2 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).det = 1 := by
   rw [h86_tInv2_matrix, Matrix.det_mul, Matrix.det_transvection_of_ne (0 : Fin 6) 1 (by decide) 1,
     Matrix.det_transvection_of_ne (2 : Fin 6) 3 (by decide) 1, mul_one]
-
-private theorem h86_sq_pair {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-    _ = x * (x * y) * y := by rw [← hxy]
-    _ = x * x * (y * y) := by simp only [mul_assoc]
-    _ = 1 := by rw [hx, hy, one_mul]
 
 theorem tInv2_mul_self : tInv2 F * tInv2 F = 1 := by
   have h2 : (1 : F) + 1 = 0 := by rw [one_add_one_eq_two, CharTwo.two_eq_zero]
@@ -65,7 +46,7 @@ theorem tInv2_mul_self : tInv2 F * tInv2 F = 1 := by
     intro i j hij
     rw [transvGL_mul_same, h2, hz]
   unfold tInv2 tInv1
-  exact h86_sq_pair (hsq 0 1 (by decide)) (hsq 2 3 (by decide))
+  exact mul_mul_self_eq_one (hsq 0 1 (by decide)) (hsq 2 3 (by decide))
     (transvGL_commute 0 1 2 3 (by decide) (by decide) (by decide) (by decide) 1 1)
 
 @[expose] noncomputable def tSU2 (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) : SUid σ 6 :=
@@ -108,18 +89,6 @@ theorem adm2_cover (I : Set.powersetCard (Fin 6) 3) : ∃ a ∈ I.val, ∃ b, b 
   obtain ⟨a, ha, b, hb, h⟩ := h86_cover_key I.val (Set.powersetCard.mem_iff.mp I.property)
   exact ⟨a, ha, b, hb, h⟩
 
-private theorem h87_Nop_ub {a b : Fin 6} (hab : a ≠ b) (i j k i' j' k' : Fin 6)
-    (hij : i < j) (hjk : j < k) (hij' : i' < j') (hjk' : j' < k')
-    (hc : b ∈ ({i, j, k} : Finset (Fin 6))) (ha : a ∉ ({i, j, k} : Finset (Fin 6)))
-    (he : insert a (({i, j, k} : Finset (Fin 6)).erase b) = {i', j', k'}) :
-    Nop F a b hab (ub F i j k hij hjk) = ub F i' j' k' hij' hjk' := by
-  unfold ub
-  rw [Nop_cubeBasis]
-  split_ifs with h
-  · congr 1
-    exact Subtype.ext he
-  · exact (h ⟨hc, ha⟩).elim
-
 private theorem h87_mem_ker (j : Fin 12) : kerG2 F j ∈ LinearMap.ker (rho F (tInv2 F) - 1) := by
   rw [(ker_range_eq2 (K := F)).1]
   exact Submodule.subset_span (Set.mem_range_self j)
@@ -136,20 +105,20 @@ theorem covC2_gens : ∀ u ∈ Set.range (kerG2 F), u ∈ LinearMap.range (rho F
   fin_cases i
   · exact Or.inl (h87_mem_range 0)
   · exact Or.inr ⟨4, 5, by decide, by decide, kerG2 F 2, h87_mem_ker 2,
-      h87_Nop_ub (a := 4) (b := 5) (by decide) 0 1 5 0 1 4 (by decide) (by decide)
+      h81_Nop_ub (a := 4) (b := 5) (by decide) 0 1 5 0 1 4 (by decide) (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide)⟩
   · exact Or.inr ⟨5, 4, by decide, by decide, kerG2 F 1, h87_mem_ker 1,
-      h87_Nop_ub (a := 5) (b := 4) (by decide) 0 1 4 0 1 5 (by decide) (by decide)
+      h81_Nop_ub (a := 5) (b := 4) (by decide) 0 1 4 0 1 5 (by decide) (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide)⟩
   · exact Or.inl (h87_mem_range 1)
   · exact Or.inl (h87_mem_range 2)
   · exact Or.inl (h87_mem_range 3)
   · exact Or.inl (h87_mem_range 4)
   · exact Or.inr ⟨4, 5, by decide, by decide, kerG2 F 8, h87_mem_ker 8,
-      h87_Nop_ub (a := 4) (b := 5) (by decide) 2 3 5 2 3 4 (by decide) (by decide)
+      h81_Nop_ub (a := 4) (b := 5) (by decide) 2 3 5 2 3 4 (by decide) (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide)⟩
   · exact Or.inr ⟨5, 4, by decide, by decide, kerG2 F 7, h87_mem_ker 7,
-      h87_Nop_ub (a := 5) (b := 4) (by decide) 2 3 4 2 3 5 (by decide) (by decide)
+      h81_Nop_ub (a := 5) (b := 4) (by decide) 2 3 4 2 3 5 (by decide) (by decide)
         (by decide) (by decide) (by decide) (by decide) (by decide)⟩
   · exact Or.inl (h87_mem_range 5)
   · exact Or.inl (h87_mem_range 6)
@@ -220,11 +189,6 @@ theorem exists_norm_one_ne_one (hσ : IsUnitaryInvolution σ) : ∃ μ : F, σ �
     apply hc
     exact ((div_eq_one_iff_eq hsc0).mp h).symm
 
-omit [CharP F 2] in
-private theorem h89_ne_zero {μ : F} (hμ : σ μ * μ = 1) : μ ≠ 0 := by
-  rintro rfl
-  simp at hμ
-
 private theorem h89_ne_inv {μ : F} (hμ0 : μ ≠ 0) (hμ1 : μ ≠ 1) : μ ≠ μ⁻¹ := by
   intro h
   apply hμ1
@@ -238,10 +202,6 @@ private theorem h89_ne_inv {μ : F} (hμ0 : μ ≠ 0) (hμ1 : μ ≠ 1) : μ ≠
 omit [CharP F 2] in
 private theorem h89_one_ne_inv {ν : F} (hν1 : ν ≠ 1) : (1 : F) ≠ ν⁻¹ :=
   fun h => hν1 (inv_eq_one.mp h.symm)
-
-omit [CharP F 2] in
-private theorem h89_inv_ne_one {ν : F} (hν1 : ν ≠ 1) : ν⁻¹ ≠ 1 :=
-  fun h => hν1 (inv_eq_one.mp h)
 
 private theorem h89_posP2_adm (a b : Fin 6) (h : posP2 a b) : adm2 a b := by
   have key : ∀ a b : Fin 6, posP2 a b → adm2 a b := by
@@ -333,10 +293,6 @@ private theorem h89_B_det {ν : F} (hν0 : ν ≠ 0) :
   show 1 * 1 * 1 * 1 * ν * ν⁻¹ = 1
   linear_combination hinv
 
-private theorem h89_comm_mul {G : Type*} [Group G] {D x y : G} (hx : D * x = x * D)
-    (hy : D * y = y * D) : D * (x * y) = x * y * D := by
-  rw [← mul_assoc, hx, mul_assoc, hy, ← mul_assoc]
-
 private theorem h89_gen (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (t : SUid σ 6)
     (ht : (t : GL (Fin 6) F) = frameGL σ ω hω * tInv2 F * (frameGL σ ω hω)⁻¹)
     {a b : Fin 6} (hab : a ≠ b) (hb : b ≠ partner a) (hadm : adm2 a b)
@@ -350,7 +306,7 @@ private theorem h89_gen (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ �
     fun e => adm2_comm (partner b) (partner a) (partner_ne_partner hab) (adm2_pair a b hadm) e
   have hdx : (diagGL d hd : GL (Fin 6) F) * tInv2 F = tInv2 F * (diagGL d hd : GL (Fin 6) F) := by
     unfold tInv2 tInv1
-    exact h89_comm_mul (diagGL_commute_transvGL d hd 0 1 (by decide) 1 h01)
+    exact comm_mul_mul (diagGL_commute_transvGL d hd 0 1 (by decide) 1 h01)
       (diagGL_commute_transvGL d hd 2 3 (by decide) 1 h23)
   exact gShort_eq_comm hσ hω t (tInv2 F) ht hab hb hx hx' d hd hu hdet hdx hne c
 
@@ -381,9 +337,9 @@ theorem posP2_comm (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1
   · exact h89_gen hσ hω t ht hab hb hadm (![1, 1, 1, 1, ν, ν⁻¹]) (h89_B_ne hν0) (h89_B_hu hν hν0)
       (h89_B_det hν0) rfl rfl hν1 c
   · exact h89_gen hσ hω t ht hab hb hadm (![1, 1, 1, 1, ν, ν⁻¹]) (h89_B_ne hν0) (h89_B_hu hν hν0)
-      (h89_B_det hν0) rfl rfl (h89_inv_ne_one hν1) c
+      (h89_B_det hν0) rfl rfl (inv_ne_one' hν1) c
   · exact h89_gen hσ hω t ht hab hb hadm (![1, 1, 1, 1, ν, ν⁻¹]) (h89_B_ne hν0) (h89_B_hu hν hν0)
-      (h89_B_det hν0) rfl rfl (h89_inv_ne_one hν1) c
+      (h89_B_det hν0) rfl rfl (inv_ne_one' hν1) c
 
 theorem hpure2 : ∀ ξ ∈ LinearMap.range (rho F (tInv2 F) - 1),
     (∀ (a b : Fin 6) (hab : a ≠ b), posP2 a b → rho F (transvGL F a b hab 1) ξ = ξ) → IsPure F ξ := by

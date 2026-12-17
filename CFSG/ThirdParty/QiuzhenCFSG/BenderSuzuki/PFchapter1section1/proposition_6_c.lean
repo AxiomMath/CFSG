@@ -17,26 +17,6 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 6(c)
 -/
 
-private theorem proposition_6_c_exists_involution_of_even_card
-    {G : Type*} [Group G] [Finite G] (K : Subgroup G)
-    (hK_even : Even (Nat.card K)) :
-    ∃ u : G, u ∈ K ∧ IsInvolution u := by
-  classical
-  have htwo_dvd_card : 2 ∣ Nat.card K := even_iff_two_dvd.mp hK_even
-  obtain ⟨u, hu_order⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 htwo_dvd_card
-  refine ⟨u, u.property, ?_⟩
-  constructor
-  · intro hu_one
-    have horder_one : orderOf u = 1 := by
-      have : u = 1 := by
-        ext
-        exact hu_one
-      simp [this]
-    omega
-  · have hpow : u ^ 2 = 1 := by
-      simpa [hu_order] using pow_orderOf_eq_one u
-    exact congrArg Subtype.val hpow
-
 
 public theorem proposition_6_c
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]

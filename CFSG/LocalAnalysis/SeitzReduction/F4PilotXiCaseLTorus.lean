@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsCenter
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTU
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizeTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -20,36 +26,6 @@ local instance f4PilotXiCaseLTorusNeZeroRank : NeZero Tag.F4.rank := ⟨by decid
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem natCard_sup_eq_mul_of_le_normalizer {Q D : Subgroup X}
-    (hDQ : D ≤ normalizer (Q : Set X)) (hdisj : Q ⊓ D = ⊥) :
-    Nat.card (Q ⊔ D : Subgroup X) = Nat.card Q * Nat.card D := by
-  rw [← Nat.card_prod]
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun p : Q × D => (⟨(p.1 : X) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
-      (Q ⊔ D : Subgroup X))) ⟨fun p p' h => ?_, fun x => ?_⟩)).symm
-  · have h' : (p.1 : X) * p.2 = p'.1 * p'.2 := congrArg Subtype.val h
-    have hmem : (p'.1 : X)⁻¹ * p.1 ∈ Q ⊓ D := by
-      refine mem_inf.2 ⟨mul_mem (inv_mem p'.1.2) p.1.2, ?_⟩
-      have e : (p'.1 : X)⁻¹ * p.1 = p'.2 * (p.2 : X)⁻¹ := by
-        calc (p'.1 : X)⁻¹ * p.1 = (p'.1 : X)⁻¹ * (p.1 * p.2) * (p.2 : X)⁻¹ := by group
-          _ = (p'.1 : X)⁻¹ * (p'.1 * p'.2) * (p.2 : X)⁻¹ := by rw [h']
-          _ = p'.2 * (p.2 : X)⁻¹ := by group
-      rw [e]
-      exact mul_mem p'.2.2 (inv_mem p.2.2)
-    rw [hdisj, mem_bot] at hmem
-    have h1 : (p.1 : X) = p'.1 := by
-      calc (p.1 : X) = p'.1 * ((p'.1 : X)⁻¹ * p.1) := by group
-        _ = p'.1 := by rw [hmem, mul_one]
-    have h2 : (p.2 : X) = p'.2 := by
-      have := h'
-      rw [h1] at this
-      exact mul_left_cancel this
-    exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
-  · have hx : (x : X) ∈ ((Q ⊔ D : Subgroup X) : Set X) := x.2
-    rw [coe_mul_of_right_le_normalizer_left Q D hDQ] at hx
-    obtain ⟨a, ha, b, hb, hab⟩ := hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
 theorem exists_mem_map_conj_le_of_le_sup [Finite X] {p : ℕ} [hp : Fact p.Prime]
     {U T S : Subgroup X} (hU : IsPGroup p U) (hTU : T ≤ normalizer (U : Set X))
@@ -72,8 +48,8 @@ theorem exists_mem_map_conj_le_of_le_sup [Finite X] {p : ℕ} [hp : Fact p.Prime
   have hNsolv : Group.IsSolvable N := by
     have := hNp.isNilpotent
     infer_instance
-  have hcardN : Nat.card N = Nat.card U := card_subgroupOf_of_le hUF
-  have hcardF : Nat.card F = Nat.card U * Nat.card S := natCard_sup_eq_mul_of_le_normalizer hSN hUS
+  have hcardN : Nat.card N = Nat.card U := natCard_subgroupOf_eq_natCard_of_le hUF
+  have hcardF : Nat.card F = Nat.card U * Nat.card S := inv_card_sup hSN hUS
   have hindex : N.index = Nat.card S := by
     have h1 := N.card_mul_index
     rw [hcardN, hcardF] at h1
@@ -144,13 +120,6 @@ theorem eq_of_two_pow_dvd_of_dvd_two_pow {a k P R : ℕ} (hP : Odd P) (hR : Odd 
     (hcR.dvd_of_dvd_mul_right ((Dvd.intro P rfl).trans h2))
   omega
 
-theorem odd_two_pow_pow_sub_one {f j : ℕ} (hf : 1 ≤ f) (hj : 1 ≤ j) : Odd ((2 ^ f) ^ j - 1) := by
-  rw [← pow_mul]
-  have h1 : 1 ≤ 2 ^ (f * j) := Nat.one_le_two_pow
-  have hev : Even (2 ^ (f * j)) := (Nat.even_pow.2 ⟨even_two, by positivity⟩)
-  rcases hev with ⟨m, hm⟩
-  exact ⟨m - 1, by omega⟩
-
 theorem natCard_statedSp_three_eq (K : Type) [Field K] [Finite K] :
     Nat.card (StatedSp 3 K) = Nat.card K ^ 9 *
       ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1) * (Nat.card K ^ 6 - 1)) := by
@@ -158,30 +127,6 @@ theorem natCard_statedSp_three_eq (K : Type) [Field K] [Finite K] :
     show Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) by decide,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
   ring_nf
-
-theorem natCard_statedSp_two_eq (K : Type) [Field K] [Finite K] :
-    Nat.card (StatedSp 2 K) = Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two K
-
-theorem map_conj_centralizer_singleton {G : Type*} [Group G] (n a : G) :
-    (centralizer ({a} : Set G)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * a * n⁻¹} : Set G) := by
-  ext g
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    calc n * x * n⁻¹ * (n * a * n⁻¹) = n * (x * a) * n⁻¹ := by group
-      _ = n * (a * x) * n⁻¹ := by rw [hx]
-      _ = n * a * n⁻¹ * (n * x * n⁻¹) := by group
-  · intro h
-    refine ⟨n⁻¹ * g * n, ?_, by group⟩
-    calc n⁻¹ * g * n * a = n⁻¹ * (g * (n * a * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * a * n⁻¹) * g) * n := by rw [h]
-      _ = a * (n⁻¹ * g * n) := by group
-
-theorem natCard_centralizer_conj {G : Type*} [Group G] (n a : G) :
-    Nat.card (centralizer ({n * a * n⁻¹} : Set G)) = Nat.card (centralizer ({a} : Set G)) := by
-  rw [← map_conj_centralizer_singleton, card_map_of_injective (MulAut.conj n).injective]
 
 
 variable {K : Type} [Field K]
@@ -193,7 +138,7 @@ theorem exists_natCard_centralizer_yRep_eq [Finite K] [CharP K 2] (κ : TwoCentr
   obtain ⟨Q, hQ, hsup, hinf, hN⟩ := factF3 (K := K) κ
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hQ
   refine ⟨k, ?_⟩
-  rw [← hsup, natCard_sup_eq_mul_of_le_normalizer hN hinf, hk]
+  rw [← hsup, inv_card_sup hN hinf, hk]
 
 theorem pow_dvd_natCard_centralizer_yRep [Finite K] [CharP K 2] (κ : TwoCentral) :
     Nat.card K ^ 24 ∣ Nat.card (centralizer ({yRep K κ} : Set (adjointGroup .F4 K))) := by
@@ -201,7 +146,7 @@ theorem pow_dvd_natCard_centralizer_yRep [Finite K] [CharP K 2] (κ : TwoCentral
   set n := weylEltC K weylWordT
   have hUcard : Nat.card ((posUnipotent .F4 K).subgroupOf (adjointGroup .F4 K)) =
       Nat.card K ^ 24 := by
-    rw [card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent,
+    rw [natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent,
       CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4]
   have hle : ∀ z : adjointGroup .F4 K, (∀ u ∈ posUnipotent .F4 K, u * z = z * u) →
       Nat.card K ^ 24 ∣ Nat.card (centralizer ({z} : Set (adjointGroup .F4 K))) := by
@@ -230,9 +175,9 @@ theorem natCard_centralizer_yRep_eq_of_levi [Finite K] [CharP K 2] {f : ℕ} (hf
   obtain ⟨k, hk⟩ := exists_natCard_centralizer_yRep_eq (K := K) κ
   rw [hlevi] at hk
   set R := ((2 ^ f) ^ 12 - 1) * ((2 ^ f) ^ 8 - 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)
-  have hR : Odd R := (((odd_two_pow_pow_sub_one hf (by norm_num)).mul
-    (odd_two_pow_pow_sub_one hf (by norm_num))).mul (odd_two_pow_pow_sub_one hf (by norm_num))).mul
-      (odd_two_pow_pow_sub_one hf (by norm_num))
+  have hR : Odd R := (((odd_pow_sub_one_two_pow hf (by norm_num)).mul
+    (odd_pow_sub_one_two_pow hf (by norm_num))).mul (odd_pow_sub_one_two_pow hf (by norm_num))).mul
+      (odd_pow_sub_one_two_pow hf (by norm_num))
   have hk' : Nat.card (centralizer ({yRep K κ} : Set (adjointGroup .F4 K))) =
       2 ^ (k + f * m) * P := by
     rw [hk, pow_add, pow_mul, mul_assoc]
@@ -254,8 +199,8 @@ theorem natCard_centralizer_yRep_of_ne_tu [Finite K] [CharP K 2] {f : ℕ} (hf :
     Nat.card (centralizer ({yRep K κ} : Set (adjointGroup .F4 K))) =
       (2 ^ f) ^ 24 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1) * ((2 ^ f) ^ 6 - 1)) := by
   refine natCard_centralizer_yRep_eq_of_levi hf hK κ (m := 9)
-    (((odd_two_pow_pow_sub_one hf (by norm_num)).mul (odd_two_pow_pow_sub_one hf (by norm_num))).mul
-      (odd_two_pow_pow_sub_one hf (by norm_num))) ?_
+    (((odd_pow_sub_one_two_pow hf (by norm_num)).mul (odd_pow_sub_one_two_pow hf (by norm_num))).mul
+      (odd_pow_sub_one_two_pow hf (by norm_num))) ?_
   rw [natCard_levi_of_ne_tu K hκ, natCard_statedSp_three_eq, hK]
 
 theorem natCard_centralizer_yRep_tu [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤ f)
@@ -263,8 +208,8 @@ theorem natCard_centralizer_yRep_tu [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤
     Nat.card (centralizer ({yRep K .tu} : Set (adjointGroup .F4 K))) =
       (2 ^ f) ^ 24 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1)) := by
   refine natCard_centralizer_yRep_eq_of_levi hf hK .tu (m := 4)
-    ((odd_two_pow_pow_sub_one hf (by norm_num)).mul (odd_two_pow_pow_sub_one hf (by norm_num))) ?_
-  rw [natCard_levi_tu K, natCard_statedSp_two_eq, hK]
+    ((odd_pow_sub_one_two_pow hf (by norm_num)).mul (odd_pow_sub_one_two_pow hf (by norm_num))) ?_
+  rw [natCard_levi_tu K, LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two, hK]
 
 theorem not_dvd_natCard_centralizer_yRep_tu {K₁ K₂ : Type} [Field K₁] [Field K₂] [Finite K₁]
     [Finite K₂] [CharP K₁ 2] [CharP K₂ 2] {f : ℕ} (hf : 1 ≤ f) (hK₁ : Nat.card K₁ = 2 ^ f)
@@ -296,39 +241,6 @@ end Orders
 section Toral
 
 open ClassReps
-
-theorem mem_map_conj_iff' {G : Type*} [Group G] {P : Subgroup G} {g y : G} :
-    y ∈ P.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ P := by
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have e : g⁻¹ * (g * z * g⁻¹) * g = z := by group
-    rw [e]
-    exact hz
-  · intro h
-    exact ⟨_, h, by group⟩
-
-theorem conj_inv_mem_normalizer_of_mem_normalizer_map {G : Type*} [Group G] {P : Subgroup G}
-    {g s : G} (hs : s ∈ normalizer ((P.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) :
-    g⁻¹ * s * g ∈ normalizer (P : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  have h1 := (mem_normalizer_iff.1 hs) (g * h * g⁻¹)
-  rw [mem_map_conj_iff', mem_map_conj_iff'] at h1
-  have e1 : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-  have e2 : g⁻¹ * (s * (g * h * g⁻¹) * s⁻¹) * g = (g⁻¹ * s * g) * h * (g⁻¹ * s * g)⁻¹ := by group
-  rw [e1, e2] at h1
-  exact h1
-
-theorem conj_mem_normalizer_map_of_mem_normalizer {G : Type*} [Group G] {P : Subgroup G}
-    {g y : G} (hy : y ∈ normalizer (P : Set G)) :
-    g * y * g⁻¹ ∈ normalizer ((P.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  rw [mem_map_conj_iff', mem_map_conj_iff']
-  have e : g⁻¹ * (g * y * g⁻¹ * z * (g * y * g⁻¹)⁻¹) * g = y * (g⁻¹ * z * g) * y⁻¹ := by group
-  rw [e]
-  exact mem_normalizer_iff.1 hy _
 
 
 variable {K : Type} [Field K]
@@ -469,7 +381,7 @@ theorem exists_conj_leviTorus_of_mem_centralizer_sylow [Finite K] [CharP K 2]
     have hsU : s ∈ normalizer (((posUnipotentSylow (K := K) : Subgroup (adjointGroup .F4 K)).map
         (MulAut.conj g).toMonoidHom : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) :=
       hU ▸ hSU hs
-    have hsN := conj_inv_mem_normalizer_of_mem_normalizer_map hsU
+    have hsN := LocalAnalysis.ComponentInitial.Finkelstein1977.conj_inv_mem_normalizer_of_mem hsU
     have hmem : ((g⁻¹ * s * g : adjointGroup .F4 K) : ModGL .F4 K) ∈
         adjointGroup .F4 K ⊓ normalizer (posUnipotent .F4 K : Set (ModGL .F4 K)) :=
       ⟨(g⁻¹ * s * g).2, (coe_mem_normalizer_posUnipotent_iff _).2 hsN⟩
@@ -546,7 +458,7 @@ theorem exists_conj_leviTorus_of_mem_centralizer_sylow [Finite K] [CharP K 2]
       simp only [hy, Subgroup.coe_mul, Subgroup.coe_inv]
       exact mul_mem (mul_mem (inv_mem (le_normalizer hu)) (kerTorus_le_normalizer_posUnipotent γ hk))
         (le_normalizer hu)
-    have hyN' := conj_mem_normalizer_map_of_mem_normalizer (g := g)
+    have hyN' := conj_mem_normalizer_map_conj (g := g)
       ((coe_mem_normalizer_posUnipotent_iff y).1 hyN)
     rw [← hU] at hyN'
     have e : c⁻¹ * d * c = g * y * g⁻¹ := by

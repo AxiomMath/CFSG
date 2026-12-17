@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBTypeInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL2
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ open CFSG.ComponentClassification.Burgoyne.PSL (fixField fieldFixedSL range_map_
   map_fixField_injective gfLift fieldAut_mul_dualAut_proj unitarySL mem_unitarySL
   gfLift_eq_iff isQuasisimple_unitarySL)
 open CFSG.ComponentClassification.CatLeafProof.EndOddLin (slBlkR coe_slBlkR blkMatR blkMatR_mul
-  blkMatR_one blkMatR_castAdd blkMatR_natAdd coe_neg_one_SL2' QuatBlock quatBlock_map_of_sl2)
+  blkMatR_one blkMatR_castAdd blkMatR_natAdd QuatBlock quatBlock_map_of_sl2)
 open scoped MatrixGroups
 
 theorem ringChar_subfield_ne_two {K : Type*} [Field K] (hK : ringChar K ≠ 2) (L : Subfield K) :
@@ -59,7 +61,7 @@ theorem slBlkR_neg_one_not_mem_scalars {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
   refine not_mem_scalars_of_diag (i := Fin.castAdd m 0) (j := Fin.natAdd 2 ⟨0, hm⟩) ?_
   have e1 : ((slBlkR m (-1 : SL(2, K)) : SL(2 + m, K)) : Matrix (Fin (2 + m)) (Fin (2 + m)) K)
       (Fin.castAdd m 0) (Fin.castAdd m 0) = -1 := by
-    rw [coe_slBlkR, blkMatR_castAdd, coe_neg_one_SL2']
+    rw [coe_slBlkR, blkMatR_castAdd, coe_neg_one_sl2]
     simp
   have e2 : ((slBlkR m (-1 : SL(2, K)) : SL(2 + m, K)) : Matrix (Fin (2 + m)) (Fin (2 + m)) K)
       (Fin.natAdd 2 ⟨0, hm⟩) (Fin.natAdd 2 ⟨0, hm⟩) = 1 := by
@@ -92,7 +94,7 @@ theorem quatBlock_fieldFixed (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (σ : K ≃+
     refine not_mem_scalars_of_diag (i := Fin.castAdd m 0) (j := Fin.natAdd 2 ⟨0, hm⟩) ?_ hmem
     rw [MonoidHom.comp_apply, SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, Matrix.map_apply, coe_slBlkR, blkMatR_castAdd, blkMatR_natAdd,
-      coe_neg_one_SL2', Matrix.neg_apply, Matrix.one_apply_eq]
+      coe_neg_one_sl2, Matrix.neg_apply, Matrix.one_apply_eq]
     intro h
     apply h2
     rw [map_neg, map_one] at h
@@ -150,7 +152,7 @@ theorem quatBlock_unitarySL (hp2 : p ≠ 2) (hKe : Nat.card K = (p ^ e) ^ 2) (hn
   replace hση : σ η = -η := hση
   have hc : σ (-(η ^ 2)⁻¹) = -(η ^ 2)⁻¹ := by
     rw [map_neg, map_inv₀, map_pow, hση, neg_sq]
-  obtain ⟨a, b, hab⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares
     (ringChar_subfield_ne_two hK (fixField σ)) (⟨-(η ^ 2)⁻¹, hc⟩ : fixField σ)
   set s : K := (a : K) with hs
   set t : K := (b : K) with ht
@@ -195,7 +197,7 @@ theorem quatBlock_unitarySL (hp2 : p ≠ 2) (hKe : Nat.card K = (p ^ e) ^ 2) (hn
   have hy2 : y₂ ^ 2 = -1 := Subtype.ext (by rw [pow_two]; exact hYY)
   have hxy : x₂ * y₂ = -1 * (y₂ * x₂) := Subtype.ext (by
     change X * Y = ((-1 : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (Y * X)
-    rw [coe_neg_one_SL2', Matrix.neg_mul, Matrix.one_mul]
+    rw [coe_neg_one_sl2, Matrix.neg_mul, Matrix.one_mul]
     exact hXY)
   have hz2 : (-1 : SL(2, K)) ^ 2 = 1 := by rw [neg_one_sq]
   refine quatBlock_map_of_pair (isQuasisimple_unitarySL hp2 hKe hn)

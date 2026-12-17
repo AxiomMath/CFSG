@@ -77,7 +77,7 @@ theorem isWeaklyLocallyBalancedAbs_of_mulEquiv {p k : ℕ} (e : K ≃* K')
     (h : IsWeaklyLocallyBalancedAbs p k K') : IsWeaklyLocallyBalancedAbs p k K := by
   intro A hA D hD H hH hAH
   set φ : MulAut K ≃* MulAut K' := MulAut.congr e with hφ
-  have hA' : IsElemAbelian p (A.map φ.toMonoidHom) := i1910_isElemAbelian_map _ hA
+  have hA' : IsElemAbelian p (A.map φ.toMonoidHom) := StandardType.ggIE_isElemAbelian_map _ hA
   have hD' : IsEkIn p k (A.map φ.toMonoidHom) (D.map φ.toMonoidHom) :=
     isEkIn_map_mulEquiv p k φ hD
   have hH' : innerAut K' ≤ H.map φ.toMonoidHom := by

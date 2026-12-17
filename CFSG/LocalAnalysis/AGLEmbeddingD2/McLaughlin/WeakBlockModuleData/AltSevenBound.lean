@@ -12,7 +12,7 @@ theorem orderOf_ne_thirtyFive_perm_seven (g : Equiv.Perm (Fin 7)) : orderOf g �
   rw [← Equiv.Perm.lcm_cycleType] at h
   have hsum : g.cycleType.sum ≤ 7 := by
     rw [Equiv.Perm.sum_cycleType]
-    simpa using Finset.card_le_univ g.support
+    simpa using Finset.card_le_univ g.supportFinset
   have hmem : ∀ n ∈ g.cycleType, n = 5 ∨ n = 7 := by
     intro n hn
     have h2 := Equiv.Perm.two_le_of_mem_cycleType hn

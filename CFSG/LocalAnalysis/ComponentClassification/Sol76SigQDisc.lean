@@ -42,7 +42,7 @@ theorem solomonQTwoDisconnectedFor_of_sylow (hBig : QuasisimpleBigCenterRankThre
       CFSG.Open.properTwoGenCoreGamma (Tb : Subgroup (↥K ⧸ pPrimeCore 2 ↥K)) 2 = ⊤ := fun Tb =>
     gamma_eq_top_of_not_isSolomonI hBig (isQuasisimple_quotient_of_isPComponent hK.1.1 hK.1.2) hO
       (catalog_coreQuotient_of_mem_solomonKStar (kStarKProper_of_simpleAmbient hG) hK.1 hK.2)
-      (R12.isPGroup_center_of_pPrimeCore_eq_bot hO) h3' hI Tb
+      (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO) h3' hI Tb
   obtain ⟨S', hS'⟩ := exists_sylow_gamma_eq_top_of_mem_kStarComponents hr hK hK' hne h3 hΓK
   obtain ⟨E, F, hE, hES, hF, hFS, hEF⟩ := exists_not_reflTransGen_of_isTwoDisconnected S' hS' hdisc
   exact hI (hS G hG N hN hr K hK K' hK' hne hdisc h3 ⟨S', E, F, hE, hES, hF, hFS, hEF⟩)

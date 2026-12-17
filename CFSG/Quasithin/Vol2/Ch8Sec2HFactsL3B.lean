@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsL3
 public import CFSG.Quasithin.Background.HFL3Six
 public import CFSG.Quasithin.Background.HFL3Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,7 +15,7 @@ theorem hL3Nine82_holds : HL3Nine82 := by
   intro V _ _ L M hLM n hn hL
   obtain ⟨K, _, _, _, hK, e, hLe, hMN⟩ := exists_model_l3nine hLM hL
   have : Finite (L3Nine.HMod n K) := Finite.of_equiv V e.toEquiv
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hV : ∀ v : V, v ^ 2 = 1 := fun v => by
     have h := L3Nine.sq_eq_one_HMod (e v)
     rw [← map_pow] at h
@@ -118,12 +119,12 @@ theorem hL3Nine82_holds : HL3Nine82 := by
       exact (Subgroup.card_le_of_le hmap).trans h3
     have hyle : Subgroup.zpowers y ≤ M ⊓ centSub (fixV (Subgroup.zpowers y)) := by
       rw [Subgroup.zpowers_le]
-      exact ⟨hyM, mem_centSub.mpr fun v hv => H.mem_fixV_zpowers_iff.mp hv⟩
+      exact ⟨hyM, mem_centSub.mpr fun v hv => mem_fixV_zpowers_iff_apply.mp hv⟩
     have hy1 : y ≠ 1 := by
       intro h
       rw [h] at hy5
       have htop : fixV (Subgroup.zpowers (1 : MulAut V)) = ⊤ :=
-        eq_top_iff.2 fun v _ => H.mem_fixV_zpowers_iff.mpr rfl
+        eq_top_iff.2 fun v _ => mem_fixV_zpowers_iff_apply.mpr rfl
       rw [htop] at hy5
       have := hrkV ⊤
       rw [hy5] at this

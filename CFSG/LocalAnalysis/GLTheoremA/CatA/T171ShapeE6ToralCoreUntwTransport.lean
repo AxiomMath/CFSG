@@ -9,6 +9,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentral
 import CFSG.Assembly.LargeEvenGLABridge
 import CFSG.LieType.Automorphisms.SteinbergBLCompleteIndexTwo
 import CFSG.Assembly.OpenBridges
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,7 +29,7 @@ theorem e6ComponentCore_of_toralComponentAction
   classical
   have : Finite (TableBExc.RecipeGroup Tag.E6 K) := Finite.of_equiv _ θ.toEquiv
   have hdL : d ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem
   have hcomp : CFSG.Assembly.IsComponentOf J
       (L ⊓ Subgroup.centralizer ({d} : Set G)) :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hS.comp.1
@@ -36,7 +39,7 @@ theorem e6ComponentCore_of_toralComponentAction
   have hdesc := componentDescent_holds (G := G) (L := L)
     (R := TableBExc.RecipeGroup Tag.E6 K) hS.qs θ d hdL (e6RecipeConj wd) hd J hcomp hlayer
   have hbL : b ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.b_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.b_mem
   have hnorm := map_conjOn_image_of_normalizes θ hbL hS.b_norm hb
   have hwd3 : wd ^ 3 = 1 := e6wd_pow_three_eq_one hS hd
   have hwd1 : wd ≠ 1 := e6wd_ne_one hS hd
@@ -60,11 +63,11 @@ theorem e6LangTorusExit_of_componentCore
     CFSG.StandardType.TableBExc.center_recipeGroup_eq_bot (τ := Tag.E6) (K := K)
   have hι : Function.Injective (MulAut.conj :
       TableBExc.RecipeGroup Tag.E6 K →* MulAut (TableBExc.RecipeGroup Tag.E6 K)) :=
-    CFSG.LieType.Automorphisms.conj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   have hnat : ∀ x ∈ (J.subgroupOf L).map (piCenterQuot θ),
       MulAut.conj (e6RecipeConj wb x) =
         e6RecipeConj wb * MulAut.conj x * (e6RecipeConj wb)⁻¹ :=
-    fun x _ => (CFSG.LieType.Automorphisms.mulAut_conj_conj _ x).symm
+    fun x _ => (Fischer.mul_conj_mul_inv _ x).symm
   obtain ⟨e, he⟩ := componentDescentIndAut_of_conjOn_map (p := 3) (L := L) (J := J)
     (A := A) (d := d) (b := b)
     (ι := (MulAut.conj :

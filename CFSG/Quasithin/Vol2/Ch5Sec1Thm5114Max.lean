@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch5AssemblyClause
 public import CFSG.GH74.Orders.LieType
 public import CFSG.Timmesfeld.Final.Simple
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -40,36 +41,19 @@ theorem ordA_one_ne_20160' (m : ℕ) : ordA 1 m ≠ 20160 := by
       (Nat.le_div_iff_mul_le (by norm_num)).mpr (by omega)
     exact (Nat.lt_of_lt_of_le (Nat.lt_of_succ_le h2) h1).ne'
 
-theorem not_three_dvd_ordSuzuki {f : ℕ} (hf : Odd f) : ¬ 3 ∣ ordSuzuki (2 ^ f) := by
-  obtain ⟨a, rfl⟩ := hf
-  have h1 : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul]
-    simp [Nat.mul_mod, Nat.pow_mod]
-  unfold ordSuzuki
-  generalize 2 ^ (2 * a + 1) = q at h1 ⊢
-  have e1 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h1]
-  have e2 : (q ^ 2 + 1) % 3 = 2 := by omega
-  have e3 : (q - 1) % 3 = 1 := by omega
-  have : q ^ 2 * (q ^ 2 + 1) * (q - 1) % 3 = 2 := by
-    rw [Nat.mul_mod, Nat.mul_mod (q ^ 2), e1, e2, e3]
-  omega
-
 variable {X : Type} [Group X]
-
-theorem card_of_lieModel_PSL34 (hK : LieModel X .PSL 3 2 2) : Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (hK.statedClassicalModel (by decide))
 
 theorem not_lieModel_PSL2_of_PSL34 (hK : LieModel X .PSL 3 2 2) {k : ℕ}
     (h : LieModel X .PSL 2 2 k) : False := by
   have h1 := CFSG.GH74.card_of_lieModel_PSL (by norm_num) h
-  rw [card_of_lieModel_PSL34 hK] at h1
+  rw [ComponentClassification.SolMax.FiveCat.card_L3_4 hK] at h1
   exact ordA_one_ne_20160' _ h1.symm
 
 theorem not_suzukiModel_of_PSL34 (hK : LieModel X .PSL 3 2 2) {k : ℕ}
     (h : SuzukiModel X 2 k) : False := by
   obtain ⟨-, a, -, hf, hc⟩ := CFSG.GH74.card_of_suzukiModel h
-  rw [card_of_lieModel_PSL34 hK] at hc
-  apply not_three_dvd_ordSuzuki (f := k) ⟨a, hf⟩
+  rw [ComponentClassification.SolMax.FiveCat.card_L3_4 hK] at hc
+  apply LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow (f := k) ⟨a, hf⟩
   rw [← hc]
   norm_num
 
@@ -78,17 +62,6 @@ end Orders
 section General
 
 variable {G : Type} [Group G]
-
-theorem perfect_conjClosure {K₁ T : Subgroup G} (h : ⁅K₁, K₁⁆ = K₁) :
-    ⁅conjClosure K₁ T, conjClosure K₁ T⁆ = conjClosure K₁ T := by
-  refine le_antisymm (Subgroup.commutator_le_self _) ?_
-  refine conjClosure_le fun t ht z hz => ?_
-  have hmap : K₁.map (MulAut.conj t).toMonoidHom ≤ conjClosure K₁ T := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact mem_conjClosure ht hy
-  have hz' : t * z * t⁻¹ ∈ K₁.map (MulAut.conj t).toMonoidHom := ⟨z, hz, rfl⟩
-  rw [← h, Subgroup.map_commutator] at hz'
-  exact Subgroup.commutator_mono hmap hmap hz'
 
 end General
 
@@ -107,8 +80,8 @@ theorem isMaximalLocal_of_L34
   set K := oTwoUpper H with hKdef
   have hperf : ⁅K, K⁆ = K := by
     rw [hKeq]
-    exact perfect_conjClosure hK₁.2.1
-  have hs : IsSimpleGroup (O2Q K) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hK
+    exact L827X.LBCaseBGlue2.conjClosure_commutator_glue2 hK₁.2.1
+  have hs : IsSimpleGroup (O2Q K) := Evidence.isSimpleGroup_of_lieModel hK
   have hKH : K ≤ H := oTwoUpper_le H
   have hKn : (K.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr (le_normalizer_oTwoUpper H)

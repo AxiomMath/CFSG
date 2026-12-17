@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.SignCharacterCertificates
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public noncomputable section
 
@@ -141,10 +143,6 @@ theorem exists_vec3OfIndex (b : Fin τ.rank → ZMod 3) :
   rw [← h]
   simp [f]
 
-theorem getD_range_map' {α : Type*} (f : ℕ → α) (d : α) {n k : ℕ} (hk : k < n) :
-    ((List.range n).map f).getD k d = f k := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
 @[expose] def digits3 (τ : Tag) (n : ℕ) : List ℕ :=
   (List.range τ.rank).map fun j => n / 3 ^ j % 3
 
@@ -167,7 +165,7 @@ theorem length_negCartanRow (τ : Tag) (i : ℕ) : (negCartanRow τ i).length = 
   simp [negCartanRow]
 
 theorem negCartanRows_getD {i : ℕ} (hi : i < τ.rank) :
-    (negCartanRows τ).getD i [] = negCartanRow τ i := getD_range_map' _ _ hi
+    (negCartanRows τ).getD i [] = negCartanRow τ i := getD_map_range _ _ hi
 
 theorem length_reflL {i : ℕ} (hi : i < τ.rank) {b : List ℕ} (hb : b.length = τ.rank) :
     (reflL (negCartanRows τ) i b).length = τ.rank := by
@@ -408,34 +406,25 @@ theorem sum_zipWith_ofFn_left : ∀ {n : ℕ} (f : Fin n → ℤ) (b : List ℤ)
       rw [sum_zipWith_ofFn_left (fun j => f j.succ) b']
       simp [Fin.val_succ]
 
-theorem getD_map_natCast (l : List ℕ) (x : ℕ) :
-    (l.map fun y : ℕ => (y : ℤ)).getD x 0 = ((l.getD x 0 : ℕ) : ℤ) := by
-  induction l generalizing x with
-  | nil => simp
-  | cons a l ih =>
-    cases x with
-    | zero => rw [List.map_cons, List.getD_cons_zero, List.getD_cons_zero]
-    | succ x => rw [List.map_cons, List.getD_cons_succ, List.getD_cons_succ]; exact ih x
-
 section Tables
 
 variable (C : RootCertificate τ)
 
 theorem vecs_getD {β : ℕ} (hβ : β < C.roots.length) :
     (RootTables.ofCert C).vecs.getD β [] = List.ofFn (C.root β) :=
-  getD_range_map' _ _ hβ
+  getD_map_range _ _ hβ
 
 theorem hts_getD {k : ℕ} (hk : k < C.roots.length) :
     (RootTables.ofCert C).hts.getD k 0 = height (C.root k) :=
-  getD_range_map' _ _ hk
+  getD_map_range _ _ hk
 
 theorem imgs_getD {i : ℕ} (hi : i < τ.rank) {k : ℕ} (hk : k < C.roots.length) :
     ((RootTables.ofCert C).imgs.getD i []).getD k 0 = C.image k ⟨i, hi⟩ := by
   have h1 : (RootTables.ofCert C).imgs.getD i [] =
       (List.range C.roots.length).map fun k => C.table.getD k 0 / 256 ^ i % 256 :=
-    getD_range_map' (fun i => (List.range C.roots.length).map fun k => C.table.getD k 0 / 256 ^ i % 256)
+    getD_map_range (fun i => (List.range C.roots.length).map fun k => C.table.getD k 0 / 256 ^ i % 256)
       [] hi
-  rw [h1, getD_range_map' _ _ hk]
+  rw [h1, getD_map_range _ _ hk]
   rfl
 
 theorem imgL_eq {i : ℕ} (hi : i < τ.rank) {t : List ℕ} (ht : ∀ k ∈ t, k < C.roots.length) :
@@ -596,7 +585,7 @@ theorem chiTestL_of_pairing {t : List ℕ} {w : WeylGroup τ} (hrep : C.Represen
   simp only [triPairing, vec3] at hpair
   apply Int.emod_eq_zero_of_dvd
   have hgd : ∀ x : Fin τ.rank, (S.vec.map fun y : ℕ => (y : ℤ)).getD x 0 = ((S.vec.getD x 0 : ℕ) : ℤ) :=
-    fun x => getD_map_natCast S.vec x
+    fun x => getD_map_cast S.vec x
   simp only [hgd]
   have hcast : ((((∑ x : Fin τ.rank, C.root (t.getD j 0) x * ((S.vec.getD x 0 : ℕ) : ℤ)) -
       ((S.vec.getD j 0 : ℕ) : ℤ) : ℤ)) : ZMod 3) = 0 := by
@@ -648,3 +637,108 @@ theorem card_kernelPosStabilizer_le (hC : C.check = true) (hS : S.check C = true
 end StabCert3
 
 end CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+end
+
+namespace CFSG.KC.E6RegPair
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+variable {b : Fin Tag.E6.rank → ZMod 3}
+
+public theorem mem_charStabilizer_iff {w : WeylGroup .E6} :
+    w ∈ charStabilizer (triChar b) ↔ ∀ v, triPairing b (w • v) = triPairing b v := by
+  rw [mem_charStabilizer]
+  refine forall_congr' fun v => ?_
+  rw [triChar_apply, triChar_apply]
+  exact Z3.ofAdd_eq_ofAdd_iff
+
+end CFSG.KC.E6RegPair
+
+namespace CFSG.KC.E6O2
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+public theorem tp_smul_single (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
+    triPairing b (Pi.single j 1) = b j := by
+  have h := triPairing_zsmul_single b 1 j
+  rwa [one_smul, Int.cast_one, mul_one] at h
+
+end CFSG.KC.E6O2
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+public theorem twTriPairing_comb (a c : ZMod 3) (b₁ b₂ : Fin Tag.E6.rank → ZMod 3)
+    (x : Fin Tag.E6.rank → ℤ) :
+    triPairing (a • b₁ + c • b₂) x = a * triPairing b₁ x + c * triPairing b₂ x := by
+  simp only [triPairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
+    Finset.mul_sum, mul_assoc]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.LieType.Chevalley.E6Three.ModelKernel
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+set_option autoImplicit false
+
+public theorem triPairing_smul_left (c : ZMod 3) (a : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
+    triPairing (c • a) v = c * triPairing a v := by
+  simp only [triPairing, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
+end CFSG.LieType.Chevalley.E6Three.ModelKernel
+
+namespace CFSG.LieType.Chevalley.E6Three.ModelKernel
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+set_option autoImplicit false
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left (a b : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
+    triPairing (a + b) v = triPairing a v + triPairing b v := by
+  simp only [triPairing, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
+end CFSG.LieType.Chevalley.E6Three.ModelKernel
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+open scoped MatrixGroups Matrix Pointwise
+
+public theorem ncard_kernelRoots_triChar
+    (b : Fin Tag.E6.rank → ZMod 3) : (kernelRoots (triChar b)).ncard =
+      ((rootFinset Tag.E6).filter fun α => triPairing b α = 0).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext α
+  simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_rootFinset]
+  exact mem_kernelRoots_triChar
+
+end CFSG.StandardType.KG87B
+
+namespace CertificateChecks.KernelDirect.C13691
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+public theorem decodeT_succ (n r : ℕ) : decodeT (n + 1) r = r % 256 :: decodeT n (r / 256) := by
+  simp only [decodeT, List.range_succ_eq_map, List.map_cons, List.map_map]
+  congr 1
+  · simp
+  · refine List.map_congr_left fun j _ => ?_
+    simp [Nat.div_div_eq_div_mul, pow_succ']
+
+end CertificateChecks.KernelDirect.C13691
+
+namespace CFSG.LieType.Chevalley.E6Three.ModelKernel
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+set_option autoImplicit false
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_sub (e : Fin Tag.E6.rank → ZMod 3) (u v : Fin Tag.E6.rank → ℤ) :
+    triPairing e (u - v) = triPairing e u - triPairing e v := by
+  have h := triPairing_add e (u - v) v
+  rw [sub_add_cancel] at h
+  rw [h, add_sub_cancel_right]
+
+end CFSG.LieType.Chevalley.E6Three.ModelKernel

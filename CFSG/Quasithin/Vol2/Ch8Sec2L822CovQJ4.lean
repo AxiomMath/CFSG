@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovZ
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3ListNum
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3LzCore
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,7 +34,7 @@ theorem cover_Q_false_J4 (hJ4 : J4CoverFacts)
     have h1 : Nat.card φ.ker * Nat.card φ.range = Nat.card Kt := by
       rw [← Subgroup.index_ker φ, Subgroup.card_mul_index]
     have h2 : Nat.card φ.range = 60 := by
-      rw [MonoidHom.range_eq_top.2 hφs, Subgroup.card_top, card_alternatingGroup_five_kz3]
+      rw [MonoidHom.range_eq_top.2 hφs, Subgroup.card_top, card_alternatingGroup_fin_five]
     rw [← h1, h2]
     exact Dvd.dvd.mul_left (by norm_num) _
   have h5P : 5 ∣ Nat.card P := dvd_trans hK5 (Subgroup.card_dvd_of_le hd.KP)
@@ -71,7 +73,7 @@ theorem cover_Q_false_J4 (hJ4 : J4CoverFacts)
     intro b hb
     exact (le_sSup ⟨inferInstance, hp⟩ : ρB.ker ≤ CFSG.pCore 2 ↥B) hb
   have h1080 : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 1080 :=
-    CFSG.Quasithin.SmithC27.card_of_isHat_alt6 hd.Bhat
+    card_hat_six hd.Bhat
   have h27B : 27 ∣ Nat.card ↥B := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B), h1080]
     exact Dvd.dvd.mul_right (by norm_num) _
@@ -112,7 +114,7 @@ theorem cover_Q_false_J4 (hJ4 : J4CoverFacts)
     rw [MulEquiv.apply_symm_apply, hx]
   have hφ'y : φ' ⟨⟨yt, hyC⟩, hyK⟩ ≠ 1 := hφy0
   have hperf : ⁅(⊤ : Subgroup ↥(Kt.subgroupOf C)), (⊤ : Subgroup ↥(Kt.subgroupOf C))⁆ = ⊤ :=
-    kzTopCommutatorOfPerfect_kz3 hKperfC
+    perfect_top_subgroup hKperfC
   exact false_of_centrality_trap_cv (D := ↥C) (Kt.subgroupOf C) hperf φ' hφ's ⟨yt, hyC⟩ hyK
     hy3 hφ'y ρ hρk hnorm
 

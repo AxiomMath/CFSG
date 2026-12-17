@@ -3,6 +3,11 @@ module
 public import Certificates.Certificate17612
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.GF2Type.Smith1979.IdxFourModelBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.IdxFour.E0Chain
+import Certificates.Kernel.IdxFour.M0Coset
+import Certificates.Kernel.IdxFour.Sift
+import Certificates.Kernel.IdxFour.SkChain
 
 public section
 
@@ -24,7 +29,7 @@ theorem K2bar0_le_M0 :
 
 theorem x0_not_mem_K2bar0 :
     x0 ∉ K2bar0 :=
-  Certificates.certificate17611.2.2.2
+  KD.IF4R.sift17611.2.2.2
 
 theorem not_Lbar0_le_E0 :
     ¬ Lbar0 ≤ E0 := by
@@ -61,8 +66,8 @@ theorem relIndex_K2bar0 :
       omega
     · rw [mul_one] at hc
       omega
-  rw [card_M0] at hK
-  rw [hc, card_E0] at hK
+  rw [KD.IF4M.card_M0] at hK
+  rw [hc, KD.IF4E.card_E0] at hK
   have h4 : K2bar0.relIndex M0 * c = 4 := by
     have : 9797760 * (K2bar0.relIndex M0 * c) = 9797760 * 4 := by
       calc 9797760 * (K2bar0.relIndex M0 * c) = K2bar0.relIndex M0 * (9797760 * c) := by ring
@@ -75,14 +80,11 @@ theorem relIndex_K2bar0 :
 theorem card_K2bar0 :
     Nat.card K2bar0 = 19595520 := by
   have hK := Subgroup.relIndex_mul_card (H := K2bar0) (K := M0)
-  rw [inf_of_le_left K2bar0_le_M0, relIndex_K2bar0, card_M0] at hK
+  rw [inf_of_le_left K2bar0_le_M0, relIndex_K2bar0, KD.IF4M.card_M0] at hK
   omega
 
 theorem genGrp_skGens_le : genGrp skGens ≤ K2bar0 :=
-  Certificates.certificate17611.2.2.1
-
-theorem card_genGrp_skGens : Nat.card (genGrp skGens) = 256 :=
-  Certificates.certificate17612.1
+  KD.IF4R.sift17611.2.2.1
 
 theorem involution_conj_of_mem_S {s : V12 ≃ₗ[ZMod 2] V12}
     (hs : s ∈ genGrp skGens) (hss : s * s = 1) : ∃ h ∈ M0, h * s * h⁻¹ ∈ Lbar0 :=
@@ -103,7 +105,7 @@ theorem exists_conj_Lbar0_of_involution
   let SK : Subgroup ↥K2bar0 := (genGrp skGens).subgroupOf K2bar0
   have hSKcard : Nat.card SK = 2 ^ (Nat.card ↥K2bar0).factorization 2 := by
     have h1 : Nat.card SK = 256 := by
-      rw [card_subgroupOf_eq, inf_of_le_right hSle, card_genGrp_skGens]
+      rw [card_subgroupOf_eq_inf, inf_of_le_right hSle, KD.IF4K.card_S]
     rw [h1, hcardK, factorization_two_card]
     norm_num
   let S : Sylow 2 ↥K2bar0 := Sylow.ofCard SK hSKcard

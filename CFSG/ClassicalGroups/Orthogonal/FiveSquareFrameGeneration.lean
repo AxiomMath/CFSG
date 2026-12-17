@@ -56,7 +56,7 @@ theorem polar_single_of_ne (K : Type) [Field K] [CharP K 5] {i j : Fin 5} (h : i
 
 public theorem Q_nondegenerate (K : Type) [Field K] [CharP K 5] : (Q K).Nondegenerate := by
   let : Invertible (2 : K) := invertibleOfNonzero (two_ne_zero K)
-  exact QuadraticMap.nondegenerate_weightedSumSquares (w := (1 : Fin 5 → K))
+  exact (QuadraticMap.nondegenerate_weightedSumSquares_iff (w := (1 : Fin 5 → K))).mpr
     (fun _ => isRegular_one)
 
 public theorem polar_nondegenerate (K : Type) [Field K] [CharP K 5] :

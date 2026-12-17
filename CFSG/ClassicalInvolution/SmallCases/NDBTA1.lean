@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDB5dAct
 public import CFSG.Goldschmidt75.B1Perfect
 public import CFSG.LieType.HighestRoot.SL2Outer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,13 +58,6 @@ end Aut
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-theorem four_le_card_gf (hq : 5 ≤ p ^ f) : 4 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  omega
-
 theorem exists_action {P : Subgroup G} {t : G} (hP : IsClassicalMember p f P t) :
     ∃ ρ : Subgroup.normalizer (P : Set G) →* MulAut SL(2, GaloisField p f),
       ∀ g, ρ g = 1 → (g : G) ∈ trivialOnQuot P := by
@@ -80,15 +75,15 @@ theorem mem_trivialOnQuot_of_sl2_cent (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {P : Su
     (hσz : oddQuotMk z ⟨z, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ ∈ σ.range) :
     z ∈ trivialOnQuot P := by
   classical
-  have hF : Odd (Nat.card (GaloisField p f)) := WC.odd_card_galoisField hp2 hq
-  have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_card_gf hq
+  have hF : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
+  have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_natCard_galoisField hq
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   set O : Subgroup ↥C := componentClassificationOddCore ↥C with hO
   set π : ↥C →* OddQuot z := oddQuotMk z with hπ
   have hOodd : Odd (Nat.card O) := OddCore.odd_card ↥C
   set tC : ↥C := ⟨t, htC⟩ with htCdef
   set zC : ↥C := ⟨z, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with hzCdef
-  have ht2 : t * t = 1 := (isCentralInvolution_of_isClassicalMember hP).sq
+  have ht2 : t * t = 1 := (IsClassicalMember.isCentralInvolution hP).sq
   have htz : z * t = t * z := (Subgroup.mem_centralizer_singleton_iff.mp htC).symm
   have hzN : z ∈ Subgroup.normalizer (P : Set G) :=
     hCt (Subgroup.mem_centralizer_singleton_iff.mpr htz)
@@ -100,7 +95,7 @@ theorem mem_trivialOnQuot_of_sl2_cent (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {P : Su
     · rw [pow_two]
       exact Subtype.ext ht2
     · intro h
-      apply (isCentralInvolution_of_isClassicalMember hP).ne_one
+      apply (IsClassicalMember.isCentralInvolution hP).ne_one
       exact congrArg Subtype.val h
   have : Fact (IsPGroup 2 ↥T) := ⟨hT2⟩
   have hcop : Nat.Coprime 2 (Nat.card O) := Nat.coprime_two_left.mpr hOodd
@@ -153,7 +148,7 @@ theorem mem_trivialOnQuot_of_sl2_cent (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {P : Su
   set ρD : ↥D →* MulAut SL(2, GaloisField p f) := ρ.comp ι with hρD
   set I : Subgroup (MulAut SL(2, GaloisField p f)) := ρD.range with hI
   have hIperf : ⁅I, I⁆ = I := by
-    rw [hI, MonoidHom.range_eq_map, ← Subgroup.map_commutator, WC.commutator_top_of hDperf]
+    rw [hI, MonoidHom.range_eq_map, ← Subgroup.map_commutator, top_perfect hDperf]
   set Inn : Subgroup (MulAut SL(2, GaloisField p f)) :=
     (MulAut.conj : SL(2, GaloisField p f) →* MulAut SL(2, GaloisField p f)).range with hInn
   have hIInn : I ≤ Inn := by
@@ -228,7 +223,7 @@ theorem mem_trivialOnQuot_of_sl2_cent (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {P : Su
         exact hOodd.of_dvd_nat (Subgroup.card_dvd_of_le hle)
       have hIodd : Odd (Nat.card I) :=
         (hEodd.of_dvd_nat (E.card_map_dvd ρD)).of_dvd_nat (Subgroup.card_dvd_of_le hIE)
-      exact Goldschmidt75.eq_bot_of_perfect_of_odd hIperf hIodd
+      exact GH74.Generic.S45.eq_bot_of_perfect_of_odd hIperf hIodd
   set zN : Subgroup.normalizer (P : Set G) := ⟨z, hzN⟩ with hzNdef
   have hz1 : ρ zN = 1 := by
     rcases hdich with hI0 | hIinn

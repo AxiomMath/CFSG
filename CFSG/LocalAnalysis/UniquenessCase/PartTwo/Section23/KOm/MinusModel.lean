@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.Quasithin.Background.RealizesFaithful
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 
 public section
 
@@ -47,7 +48,7 @@ private lemma factorization_two_pow_mul_sub_one {n : ℕ} (hn : 2 ≤ n) :
   rw [← pow_mul, ← pow_mul]
   rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) h4ne]
   rw [Nat.factorization_pow]
-  rw [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  rw [add_apply, smul_apply, smul_eq_mul]
   rw [Nat.factorization_eq_zero_of_not_dvd hnotdvd, Nat.prime_two.factorization_self]
   simp only [Nat.mul_one, Nat.add_zero]
   ring

@@ -3,6 +3,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.Monster.B.TwoA.Sp8.DataBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -19,9 +20,6 @@ open CFSG.Monster CFSG.Monster.Code
 
 @[expose] def qForm : QuadraticForm (ZMod 2) (Fin 8 → ZMod 2) :=
   (Matrix.toBilin' qUpper).toQuadraticMap
-
-theorem zmod2_mul_self (x : ZMod 2) : x * x = x := by
-  fin_cases x <;> rfl
 
 theorem qUpper_term (v : Fin 8 → ZMod 2) (i j : Fin 8) :
     v i * qUpper i j * v j = (if i < j then gram0 i j * v i * v j else 0) +
@@ -111,8 +109,10 @@ theorem qPoly_minusP : ∀ x : Fin 8 → ZMod 2, qPoly (minusP.mulVec x) = qMinu
 
 @[expose] def minusEquiv : (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' minusPinv) (Matrix.toLin' minusP)
-    (by rw [← Matrix.toLin'_mul, minusPinv_mul_minusP, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, minusP_mul_minusPinv, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, minusPinv_mul_minusP,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, minusP_mul_minusPinv,
+      Matrix.mulVecLin_one])
 
 theorem quadMinus_funCongr (x : Fin 8 → ZMod 2) :
     CFSG.LieType.Universal.Spin.quadMinus 4 (ZMod 2) 1 1 (x ∘ minusCoords8) = qMinus8 x := by

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 
 public section
 
@@ -23,8 +25,8 @@ private theorem s136aConcl_layer_eq {D : Data G} {L K : Subgroup G} (hL : L ∈ 
     (hall : ∀ J : Subgroup (Bar2 D.M), CFSG.IsComponent J →
       J = barImage D.M L ∨ J = barImage D.M K) :
     CFSG.layer (Bar2 D.M) = barImage D.M L ⊔ barImage D.M K := by
-  refine le_antisymm ?_ (sup_le (CFSG.LocalCores.component_le_layer (s13_barImage_isComponent hL))
-    (CFSG.LocalCores.component_le_layer (s13_barImage_isComponent hK)))
+  refine le_antisymm ?_ (sup_le (CFSG.LocalCores.component_le_layer (UC22.uc22p22l_barImage_isComponent hL))
+    (CFSG.LocalCores.component_le_layer (UC22.uc22p22l_barImage_isComponent hK)))
   rw [CFSG.layer.eq_sSup]
   exact sSup_le fun J hJ => by
     rcases hall J hJ with h | h
@@ -36,12 +38,12 @@ private theorem s136aConcl_barImage_Lp {D : Data G} (hThin : ThinList13) (hS : S
     (hpL : p ∣ Nat.card ↥(barImage D.M L)) (hpK : p ∣ Nat.card ↥(barImage D.M K))
     (hlayer : CFSG.layer (Bar2 D.M) = barImage D.M L ⊔ barImage D.M K) :
     barImage D.M (F13.Lp D.M p) = barImage D.M L ⊔ barImage D.M K := by
-  have hcompL : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent hL
-  have hcompK : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hK
+  have hcompL : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent hL
+  have hcompK : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hK
   have hple : ∀ (J : Subgroup (Bar2 D.M)), IsSimpleGroup ↥J → CFSG.IsComponent J →
       p ∣ Nat.card ↥J → J ≤ CFSG.RankThree.PartOne.pElementSubgroup p (CFSG.layer (Bar2 D.M)) := by
     intro J hsimple hJ hpJ
-    obtain ⟨z, hzJ, hzord⟩ := s13_exists_element_of_dvd J hpp hpJ
+    obtain ⟨z, hzJ, hzord⟩ := f2_exists_elt J hpp hpJ
     have hz1 : z ≠ 1 := by
       rintro rfl
       rw [orderOf_one] at hzord
@@ -58,7 +60,7 @@ private theorem s136aConcl_barImage_Lp {D : Data G} (hThin : ThinList13) (hS : S
       CFSG.RankThree.PartOne.pElementSubgroup p (CFSG.layer (Bar2 D.M)) :=
     hple _ (s13_isSimple_barImage hThin D hS hK) hcompK hpK
   rw [s13_barImage_Lp D.M hpp]
-  exact le_antisymm ((s13_Bar13_opp_le p (CFSG.layer (Bar2 D.M))).trans (le_of_eq hlayer))
+  exact le_antisymm ((F09.opp_le_self p (CFSG.layer (Bar2 D.M))).trans (le_of_eq hlayer))
     (sup_le hLle hKle)
 
 private theorem s136aConcl_Lp_le_sup {D : Data G} (hThin : ThinList13) (hS : Setting13 D)
@@ -76,7 +78,7 @@ private theorem s136aConcl_Lp_le_sup {D : Data G} (hThin : ThinList13) (hS : Set
     exact Subgroup.sup_normal (H := L.subgroupOf D.M) (K := K.subgroupOf D.M)
       (hH := hS.hyp131.normal L hL) (hK := hS.hyp131.normal K hK)
   have hbarN : barImage D.M (L ⊔ K) = barImage D.M L ⊔ barImage D.M K :=
-    s13_barImage_sup hLM hKM
+    UC22.u4x_barImage_sup hLM hKM
   have hbarLp : barImage D.M (F13.Lp D.M p) = barImage D.M L ⊔ barImage D.M K :=
     s136aConcl_barImage_Lp hThin hS hpp hL hK hpL hpK hlayer
   have hLpEq : F13.Lp D.M p =
@@ -111,14 +113,14 @@ private theorem s136aConcl_hinf_le {D : Data G} {L K : Subgroup G} (hL : L ∈ c
         rwa [h] at hm'
       have h2 : (uc22p21cPi D.M) m ∈ (CFSG.perfectResidual ↥D.M).map (uc22p21cPi D.M) :=
         Subgroup.mem_map_of_mem _ hmP
-      rwa [uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective D.M)] at h2
+      rwa [GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective D.M)] at h2
     calc barImage D.M (Hinf D.M) ≤ CFSG.perfectResidual (Bar2 D.M) := h1
       _ = CFSG.layer (Bar2 D.M) := hperf
       _ = barImage D.M L ⊔ barImage D.M K := hlayer
       _ = barImage D.M (L ⊔ K) := hbar.symm
   have hsub : Hinf D.M ≤ (L ⊔ K) ⊔ pCoreOf 2 D.M := by
     intro x hx
-    have hxM : x ∈ D.M := uc22p21c_Hinf_le D.M hx
+    have hxM : x ∈ D.M := UC22.uc22s209_hinf_le D.M hx
     exact S17.mem_sup_pCoreOf_of_mem_barImage hxM
       (hbarHinf (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)))
   have hNnormM : D.M ≤ Subgroup.normalizer ((L ⊔ K : Subgroup G) : Set G) :=
@@ -161,7 +163,7 @@ private theorem s136aConcl_equiv {D : Data G} {p : ℕ} {L K : Subgroup G}
   have hLM : L ≤ F13.Lp D.M p := s13_le_of_mem_calC hL'
   have hKM : K ≤ F13.Lp D.M p := s13_le_of_mem_calC hK'
   have hsup : barImage (F13.Lp D.M p) L ⊔ barImage (F13.Lp D.M p) K = ⊤ := by
-    rw [← s13_barImage_sup hLM hKM, ← hLp, s13_barImage_self]
+    rw [← UC22.u4x_barImage_sup hLM hKM, ← hLp, s13_barImage_self]
   have hcomm : ∀ a ∈ barImage (F13.Lp D.M p) L, ∀ b ∈ barImage (F13.Lp D.M p) K,
       a * b = b * a := uc22p22l_barImage_commute hL' hK' hLK
   have hdisj : barImage (F13.Lp D.M p) L ⊓ barImage (F13.Lp D.M p) K = ⊥ :=
@@ -183,7 +185,7 @@ theorem s136a_hinf_eq_and_equiv (hThin : ThinList13) {D : Data G} (hS : Setting1
   have hlayer : CFSG.layer (Bar2 D.M) = barImage D.M L ⊔ barImage D.M K :=
     s136aConcl_layer_eq hL hK hall
   have hbarN : barImage D.M (L ⊔ K) = barImage D.M L ⊔ barImage D.M K :=
-    s13_barImage_sup hLM hKM
+    UC22.u4x_barImage_sup hLM hKM
   have hNnorm : ((L ⊔ K).subgroupOf D.M).Normal := by
     rw [Subgroup.subgroupOf_sup hLM hKM]
     exact Subgroup.sup_normal (H := L.subgroupOf D.M) (K := K.subgroupOf D.M)
@@ -201,7 +203,7 @@ theorem s136a_hinf_eq_and_equiv (hThin : ThinList13) {D : Data G} (hS : Setting1
     exact le_antisymm hHinf_le hle_Hinf
   have hZ : Subgroup.center (Bar2 L) = ⊥ := by
     have hsimple : IsSimpleGroup ↥(barImage D.M L) := s13_isSimple_barImage hThin D hS hL
-    obtain ⟨x, y, hxy⟩ := s13_Layer13_component_not_commutative (s13_barImage_isComponent hL)
+    obtain ⟨x, y, hxy⟩ := s13_Layer13_component_not_commutative (UC22.uc22p22l_barImage_isComponent hL)
     have hZbar : Subgroup.center ↥(barImage D.M L) = ⊥ :=
       (IsSimpleGroup.eq_bot_or_eq_top_of_normal
         (Subgroup.center ↥(barImage D.M L))).resolve_right fun h =>

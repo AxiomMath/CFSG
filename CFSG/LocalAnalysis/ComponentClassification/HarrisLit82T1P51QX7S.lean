@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXInv
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcSRE7Levi
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -49,27 +50,10 @@ theorem evenCent_of_centModel {X : Type} [Group X] {z : X} (hz : orderOf z = 2) 
   obtain ⟨ι, S, hS, hSe, hc, hi⟩ := h
   exact evenCent_of_mulEquiv hz Θ S hS hSe hc hi
 
-theorem fixedSubgroup_mulConj_eq_map {G : Type*} [Group G] (ψ β : MulAut G) :
-    fixedSubgroup (ψ * β * ψ⁻¹) = (fixedSubgroup β).map ψ.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    have hy' : ψ (β (ψ⁻¹ y)) = y := hy
-    refine ⟨ψ⁻¹ y, ?_, ?_⟩
-    · change β (ψ⁻¹ y) = ψ⁻¹ y
-      apply ψ.injective
-      rw [hy', MulAut.apply_inv_self]
-    · change ψ (ψ⁻¹ y) = y
-      exact MulAut.apply_inv_self G ψ y
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : β x = x := hx
-    change ψ (β (ψ⁻¹ (ψ x))) = ψ x
-    rw [MulAut.inv_apply_self, hx']
-
 @[expose] def fixedSubgroupMulConjEquiv {G : Type*} [Group G] (ψ β : MulAut G) :
     fixedSubgroup β ≃* fixedSubgroup (ψ * β * ψ⁻¹) :=
   ((fixedSubgroup β).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
-    (MulEquiv.subgroupCongr (fixedSubgroup_mulConj_eq_map ψ β).symm)
+    (MulEquiv.subgroupCongr (SeitzReduction.SymplecticPilot.fixedSubgroup_conj_eq_map ψ β).symm)
 
 variable {τ : Tag} {K : Type} [Field K]
 
@@ -84,7 +68,7 @@ theorem centModel_toral_single
     fun ψ => (componentRootSpan K (maskChar (signTupleBits c)) ψ).subgroupOf
       (toralCentralizer τ K c),
     fun ψ => isComponent_componentRootSpan_toral hK2 hK5 hc ψ,
-    fun ψ => Burgoyne.even_card_of_isQuasisimple
+    fun ψ => GH74.GLS.Prop27.even_card_of_quasisimple
       (isComponent_componentRootSpan_toral hK2 hK5 hc ψ).1,
     toral_rootFactors_centComm hK2 hK5 hc hW, toral_rootFactors_centInv hK2 hK5 hc hW hci⟩
 

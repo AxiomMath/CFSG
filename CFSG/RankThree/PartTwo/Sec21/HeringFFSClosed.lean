@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38AbsB
 public import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIU3EvenTools
 public import CFSG.RankThree.PartTwo.Sec8.Item82ProofPGU
 public import CFSG.Quasithin.Background.A1cA131Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -152,12 +155,12 @@ theorem ffs_main {G : Type} [Group G] [Finite G] {a : G} {A X : Subgroup G}
       have hz3 : (w * c * a * (w * c)⁻¹) ^ 3 = 1 := by
         rw [conj_pow, ha3]
         group
-      have := CFSG.LocalAnalysis.RankThreeTheoremC.mem_zpowers_of_isCyclic_of_pow_three hScyc
+      have := mem_zpowers_of_isCyclic hScyc
         haS hzS ha1 ha3 hz3
       rwa [hna] at this
     apply hW
     intro w hw
-    exact CFSG.RankThree.PartTwo.Sec18.mem_normalizer_zpowers_of_conj_mem189 (key w hw)
+    exact mem_normalizer_zpowers_of_conj (key w hw)
       (by simpa using key w⁻¹ (Subgroup.inv_mem _ hw))
 
 end CFSG.RankThree.PartTwo.Sec21

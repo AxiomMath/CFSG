@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.L3FUnitaryCount
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoU10
 public import CFSG.RankThree.PartTwo.Sec4.E27.L3FDecomp
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -94,7 +95,7 @@ theorem lineU_invariant [Finite K] (h3 : (3 : K) ≠ 0) (hq : 2 < p ^ f)
   obtain ⟨b, hb, a, rfl⟩ := exists_eq_mul_zpow_of_card hE hc
     (card_inf_psuConj_range_eq_nine h3 hq hE hc) hφE hφN x hx
   have hfix : ((psuConj h H * psuField h σ * (psuConj h H)⁻¹) ^ a) l = l :=
-    zpow_apply_eq_of_fixes (fieldLineU_fixes_lineU h h₀ hbar hq hk hl) a
+    zpow_fix_of (fieldLineU_fixes_lineU h h₀ hbar hq hk hl) a
   rw [MulAut.mul_apply, hfix]
   have hcomm : b * (psuConj h H * psuField h σ * (psuConj h H)⁻¹) =
       (psuConj h H * psuField h σ * (psuConj h H)⁻¹) * b := by

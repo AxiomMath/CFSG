@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KQ16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,8 +38,8 @@ theorem c13K_card_U (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
     Nat.card ↥(ctxU t tau x₁ x₂ lam) = 2 ^ 10 := by
   rw [card_eq_of_isSylowIn hc.U_sylow, hc.card_M]
   have h2 : (3 * 2 ^ 10 : ℕ).factorization 2 = 10 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   rw [h2]
@@ -64,7 +65,7 @@ theorem c13K_card_B (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
   have hinf : ctxQ t tau x₁ x₂ rho ⊓ closure ({tau, om} : Set G) = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     rintro x ⟨hxQ, hxK⟩
-    rcases c13K_mem_closure_pair htau2' hom2' htauom hxK with h | h | h | h
+    rcases mem_closure_pair_of_comm htau2' hom2' htauom hxK with h | h | h | h
     · exact h
     · exact absurd (h ▸ hxQ) (c13K_not_mem_Q hc).2.1
     · exact absurd (h ▸ hxQ) (c13K_om_not_mem_Q hc)

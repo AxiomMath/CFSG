@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelSplit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSmallFamilyOrbitBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -11,22 +12,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Spin
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
 open CatalogueBOrthogonalSmallFamilyOrbit
 open scoped Pointwise
-
-theorem subgroup_map_conjugate {G : Type*} [Group G] {J : Type*} [Group J]
-    (f : G →* J) (B : Subgroup G) (g : G) :
-    (B.map (MulAut.conj g).toMonoidHom).map f =
-      (B.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-    map_inv]
-
-theorem subgroup_map_conjugate_equiv {G : Type*} [Group G] {J : Type*} [Group J]
-    (e : G ≃* J) (B : Subgroup G) (g : G) :
-    (B.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (B.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom :=
-  subgroup_map_conjugate e.toMonoidHom B g
 
 variable (n : ℕ) (K : Type) [Field K]
 
@@ -80,7 +65,7 @@ theorem plusProjectiveFlagStabilizer_is_conjugate (hn : 3 ≤ n)
   refine ⟨(plusProjectiveEquiv n K hn).symm g, ?_⟩
   apply Subgroup.map_injective (f := (plusProjectiveEquiv n K hn).toMonoidHom)
     (plusProjectiveEquiv n K hn).injective
-  rw [subgroup_map_conjugate_equiv, MulEquiv.apply_symm_apply, plusProjectiveBorel_map,
+  rw [map_conj_map_mulEquiv, MulEquiv.apply_symm_apply, plusProjectiveBorel_map,
     plusProjectiveFlagStabilizer_map]
   exact hg
 
@@ -94,7 +79,7 @@ theorem plusProjectiveBorel_conjugate_is_flagStabilizer (hn : 3 ≤ n)
   refine ⟨F, hF, ?_⟩
   apply Subgroup.map_injective (f := (plusProjectiveEquiv n K hn).toMonoidHom)
     (plusProjectiveEquiv n K hn).injective
-  rw [subgroup_map_conjugate_equiv, plusProjectiveBorel_map, plusProjectiveFlagStabilizer_map]
+  rw [map_conj_map_mulEquiv, plusProjectiveBorel_map, plusProjectiveFlagStabilizer_map]
   exact hg
 
 theorem plusProjectiveBorel_conjugacyFamily (hn : 3 ≤ n) :
@@ -129,14 +114,14 @@ theorem plusProjectiveBorel_aut_conjugate [Finite K] (hn : 3 ≤ n)
       ((((flagStab n K).subgroupOf (orthElementaryGroup (quadPlus n K))).map
         (QuotientGroup.mk' (elemScalars n K))).map
           (MulAut.conj (plusProjectiveEquiv n K hn g)).toMonoidHom).map beta.toMonoidHom := by
-    rw [Subgroup.map_map, hp, ← Subgroup.map_map, subgroup_map_conjugate_equiv,
+    rw [Subgroup.map_map, hp, ← Subgroup.map_map, map_conj_map_mulEquiv,
       plusProjectiveBorel_map]
   have hR : ((plusProjectiveBorel n K).map
         (MulAut.conj ((plusProjectiveEquiv n K hn).symm h)).toMonoidHom).map
         (plusProjectiveEquiv n K hn).toMonoidHom =
       (((flagStab n K).subgroupOf (orthElementaryGroup (quadPlus n K))).map
         (QuotientGroup.mk' (elemScalars n K))).map (MulAut.conj h).toMonoidHom := by
-    rw [subgroup_map_conjugate_equiv, MulEquiv.apply_symm_apply, plusProjectiveBorel_map]
+    rw [map_conj_map_mulEquiv, MulEquiv.apply_symm_apply, plusProjectiveBorel_map]
   rw [hL, hR]
   exact hh
 

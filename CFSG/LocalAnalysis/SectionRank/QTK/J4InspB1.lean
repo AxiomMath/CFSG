@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.J4InspA6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharEven
 public import CFSG.LocalAnalysis.SectionRank.QTK.J4InspA4
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -16,7 +17,7 @@ theorem two_part_of_l34 {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissib
     lieSylowExponent t n * f = 6 := by
   have hT := CFSG.SeitzReduction.CrossChar.ordProj_two_eq_of_two hadm hM
   rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
-    CFSG.SeitzReduction.RankOne.LieOdd.ordProj_two_pow_mul_odd (by decide)] at hT
+    ordProj_two_pow_mul_odd (by decide)] at hT
   exact (Nat.pow_right_injective le_rfl hT).symm
 
 theorem sp6TwoOrder_holds :
@@ -33,7 +34,7 @@ theorem sp6TwoOrder_holds :
 theorem l34NotLeviFamily_holds :
     L34NotLeviFamily := by
   intro H _ hH hLevi
-  have hcard : Nat.card H = 20160 := CFSG.Quasithin.H13.A5.card_of_isPSL34 hH
+  have hcard : Nat.card H = 20160 := Quasithin.Ch1Four.card_of_isPSL_three_four hH
   unfold Char2LeviPred at hLevi
   rcases hLevi with ⟨a, ha⟩ | ⟨f, hf⟩ | ⟨a, ha⟩
   ·

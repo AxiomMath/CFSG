@@ -41,7 +41,7 @@ theorem prop27WM12_of_detail {z x : G} (hzc : IsCentralInvolution z) (hxC : x �
     have hsol' : Group.IsSolvable (↥K ⧸ pPrimeCore 2 ↥K) :=
       Group.isSolvable_of_surjective (f := (e₀.trans (IVK.L2.equivPSL F₀)).symm.toMonoidHom)
         (e₀.trans (IVK.L2.equivPSL F₀)).symm.surjective
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
       (TwoThin.isQuasisimple_hat hKc) hsol'
   have hKy : ∀ k ∈ K, y * k * y⁻¹ ∈ K := normalizes_of_pgl hq hq5 hKL2 hPGL
   have hxy : x * y = y * x := (Subgroup.mem_centralizer_singleton_iff.1 hyC).symm

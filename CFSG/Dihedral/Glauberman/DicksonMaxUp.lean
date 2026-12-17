@@ -8,6 +8,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Orders
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Maximal
 public import Certificates.Certificate43
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,18 +88,6 @@ namespace CFSG.Glauberman.Dickson.MaxUp
 open BenderSuzuki.MatrixGroups CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 open CFSG.GorensteinWalter
 
-theorem card_alternatingFour' : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem card_permFour : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem card_alternatingFive' : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem card_psl2_galoisField {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : m ≠ 0) :
     Nat.card (PSL2MatrixGroup (GaloisField p m)) = p ^ m * (p ^ (2 * m) - 1) / 2 := by
   have hK : Nat.card (GaloisField p m) = p ^ m := GaloisField.card p m hm
@@ -152,7 +148,7 @@ theorem overgroup_shapes (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
         (by rwa [Subgroup.orderOf_mk]) (by rwa [Subgroup.orderOf_mk])
       exact congrArg Subtype.val h
   · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨?_, ?_, ?_⟩)))
-    · rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+    · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     · intro x hx
       have := orderOf_dvd_of_equiv_alternating_four e ⟨x, hx⟩
       rwa [Subgroup.orderOf_mk] at this
@@ -162,12 +158,12 @@ theorem overgroup_shapes (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       · exact fun h => hy1 (congrArg Subtype.val h)
       · exact Subtype.ext (by simpa using hinv)
   · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h16, ?_, ?_⟩))))
-    · rw [Nat.card_congr e.toEquiv, card_permFour]
+    · rw [Nat.card_congr e.toEquiv, card_perm_four]
     · intro x hx
       have := orderOf_dvd_of_equiv_perm_four e ⟨x, hx⟩
       rwa [Subgroup.orderOf_mk] at this
   · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h5, ?_, ?_⟩)))))
-    · rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+    · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     · intro x hx
       have := orderOf_dvd_of_equiv_alternating_five e ⟨x, hx⟩
       rwa [Subgroup.orderOf_mk] at this
@@ -183,7 +179,7 @@ theorem overgroup_shapes (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       exact congrArg Subtype.val this
   · have hm0 : m ≠ 0 := by
       rintro rfl
-      exact BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+      exact huppert_II_8_27_field_exponent_ne_zero hF
         (zero_dvd_iff.mp hmf)
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨m, hm0, hmf, ?_, ?_⟩)))))))
@@ -194,7 +190,7 @@ theorem overgroup_shapes (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       exact h
   · have hm0 : m ≠ 0 := by
       rintro rfl
-      exact BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+      exact huppert_II_8_27_field_exponent_ne_zero hF
         (zero_dvd_iff.mp (by simpa using hmf))
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       ⟨m, hm0, hmf, ?_, ?_⟩)))))))
@@ -244,24 +240,19 @@ theorem coprime_half_add (hp2 : p ≠ 2) (hf0 : f ≠ 0) : Nat.Coprime p ((p ^ f
 
 theorem card_psl2_odd (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) :
     Nat.card (PSL2MatrixGroup F) = p ^ f * ((p ^ f) ^ 2 - 1) / 2 := by
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hodd : IsOddPrimePower (Nat.card F) :=
     ⟨p, f, hp.out, hp.out.odd_of_ne_two hp2, Nat.one_le_iff_ne_zero.mpr hf0, hF⟩
   rw [← hF]
   exact psl2_card_formula F hodd
 
-theorem card_lt_of_ne_top {G : Type*} [Group G] [Finite G] {K : Subgroup G} (hK : K ≠ ⊤) :
-    Nat.card K < Nat.card G := by
-  rw [← Subgroup.card_top (G := G)]
-  exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hK)
-
 theorem two_mul_le_of_psl2_shape (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
     {K : Subgroup (PSL2MatrixGroup F)} (hK : K ≠ ⊤) {m : ℕ} (hmf : m ∣ f)
     (hcard : Nat.card K = p ^ m * (p ^ (2 * m) - 1) / 2) : 2 * m ≤ f := by
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   apply two_mul_le_of_dvd_of_ne hmf _ hf0
   rintro rfl
-  have h := card_lt_of_ne_top hK
+  have h := natCard_lt_natCard_of_ne_top hK
   rw [hcard, card_psl2_odd hF hp2, ← pow_mul, mul_comm 2 m] at h
   exact lt_irrefl _ h
 
@@ -273,7 +264,7 @@ theorem no_overgroup_of_inverted
     (hnp : Nat.Coprime p n)
     (hcase : (n = (p ^ f - 1) / 2 ∧ 13 ≤ p ^ f) ∨ n = (p ^ f + 1) / 2) : False := by
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hp3 : 3 ≤ p := by have := hp'.two_le; omega
   have hodd : Odd (p ^ f) := (hp'.odd_of_ne_two hp2).pow
   obtain ⟨j, hj⟩ := hodd
@@ -401,7 +392,7 @@ theorem isCoatom_normalizer_splitTorus
   let : Fintype F := Fintype.ofFinite F
   have hF2 := ringChar_ne_two hF hp2
   have hq : Fintype.card F = p ^ f := by rw [← Nat.card_eq_fintype_card, hF]
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hq5 : 5 ≤ Fintype.card F := by omega
   have : IsCyclic (splitTorus F) := splitTorus_isCyclic
   obtain ⟨u, hu⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := splitTorus F)
@@ -434,17 +425,6 @@ open CFSG.GorensteinWalter CFSG.PSL2Table CFSG.Glauberman.Dickson.MaxStructure
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
 
-theorem eq_five_of_pow_eq_five {p f : ℕ} (hp : p.Prime) (h : p ^ f = 5) : p = 5 ∧ f = 1 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp5 : p = 5 := by
-    have hdvd : p ∣ 5 := h ▸ dvd_pow_self p hf0
-    exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp hdvd
-  subst hp5
-  have h' : 5 ^ f = 5 ^ 1 := by rw [h]; norm_num
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) h'⟩
-
 theorem isCoatom_normalizer_nonsplitTorus
     (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
     (hq5 : 5 ≤ p ^ f) (h7 : p ^ f ≠ 7) (h9 : p ^ f ≠ 9) {ν : F} (hν : ¬ IsSquare ν) :
@@ -453,7 +433,7 @@ theorem isCoatom_normalizer_nonsplitTorus
   let : Fintype F := Fintype.ofFinite F
   have hF2 := ringChar_ne_two hF hp2
   have hq : Fintype.card F = p ^ f := by rw [← Nat.card_eq_fintype_card, hF]
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hq5' : 5 ≤ Fintype.card F := by omega
   have : IsCyclic (nonsplitTorus ν) := nonsplitTorus_isCyclic hν
   obtain ⟨u, hu⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := nonsplitTorus ν)
@@ -484,7 +464,7 @@ theorem isCoatom_normalizer_nonsplitTorus
       have hodd' : Odd (p ^ f) := (hp.out.odd_of_ne_two hp2).pow
       obtain ⟨k, hk⟩ := hodd'
       omega
-    obtain ⟨rfl, rfl⟩ := eq_five_of_pow_eq_five hp.out hq5eq
+    obtain ⟨rfl, rfl⟩ := prime_pow_eq_five hp.out hq5eq
     have huK : (u : PSL2MatrixGroup F) ∈ K := hHK.le huN
     have hwK : w ∈ K := hHK.le hwN
     have hu3 : (u : PSL2MatrixGroup F) ^ 3 = 1 := by
@@ -506,7 +486,7 @@ theorem isCoatom_normalizer_nonsplitTorus
       rw [huord] at this
       norm_num at this
     have hHKcard : Nat.card _ < Nat.card K := Subgroup.card_lt_of_lt hHK
-    have hKG := card_lt_of_ne_top hK
+    have hKG := natCard_lt_natCard_of_ne_top hK
     have h60' : 5 ^ 1 * ((5 ^ 1) ^ 2 - 1) / 2 = 60 := by norm_num
     rw [card_psl2_odd hF hp2, h60'] at hKG
     have h6' : 2 * ((5 ^ 1 + 1) / 2) = 6 := by norm_num
@@ -632,7 +612,7 @@ theorem isCoatom_of_mulEquiv_alternatingFive
       (f = 2 ∧ (p ≡ 3 [MOD 10] ∨ p ≡ 7 [MOD 10])))
     {H : Subgroup (PSL2MatrixGroup F)} (e : H ≃* alternatingGroup (Fin 5)) : IsCoatom H := by
   have hp' := hp.out
-  have hH : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+  have hH : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   obtain ⟨x, hx, y, hy, hx3, hx1, hy3, hy1, hxy, hc1, hc2⟩ :=
     exists_pair_of_mulEquiv e alternatingFive_pair
   have hq9 : 9 ≤ p ^ f := by
@@ -695,13 +675,6 @@ open CFSG.GorensteinWalter CFSG.PSL2Table CFSG.Glauberman.Dickson.MaxStructure
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
 
-theorem sq_mod_sixteen_of_mod_eight {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) : p ^ 2 % 16 = 9 := by
-  have h := Nat.pow_mod p 2 16
-  have hlt : p % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  have h8 : p % 8 = (p % 16) % 8 := (Nat.mod_mod_of_dvd _ (by norm_num)).symm
-  rw [h]
-  interval_cases hr : p % 16 <;> omega
-
 theorem sq_mod_five_of_mod_ten {p : ℕ} (hp2 : p % 2 = 1) (h : p ^ 2 % 5 = 1) :
     p % 10 = 1 ∨ p % 10 = 9 := by
   have h' := Nat.pow_mod p 2 5
@@ -716,7 +689,7 @@ theorem isCoatom_of_mulEquiv_alternatingFour
     {H : Subgroup (PSL2MatrixGroup F)} (e : H ≃* alternatingGroup (Fin 4)) : IsCoatom H := by
   subst hf
   have hp' := hp.out
-  have hH : Nat.card H = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+  have hH : Nat.card H = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
   obtain ⟨x, hx, y, hy, hx3, hx1, hy3, hy1, hxy, hc1, hc2⟩ :=
     exists_pair_of_mulEquiv e alternatingFour_pair
   have hG : 12 < Nat.card (PSL2MatrixGroup F) := by
@@ -735,11 +708,11 @@ theorem isCoatom_of_mulEquiv_alternatingFour
     with h | ⟨h16, -⟩ | ⟨h5, h60⟩ | ⟨m, hm0, hmf, hcard⟩ | ⟨m, hm0, hmf, hcard⟩
   · omega
   · have h16' : (p ^ 1) ^ 2 % 16 = 1 := h16
-    rw [pow_one, sq_mod_sixteen_of_mod_eight (by rcases h8 with h | h <;> [left; right] <;>
+    rw [pow_one, sq_mod_sixteen (by rcases h8 with h | h <;> [left; right] <;>
       exact h)] at h16'
     omega
   · rcases h5 with rfl | h5
-    · have hKG := card_lt_of_ne_top hK
+    · have hKG := natCard_lt_natCard_of_ne_top hK
       rw [card_psl2_odd hF hp2, h60] at hKG
       norm_num at hKG
     · have h5' : (p ^ 1) ^ 2 % 5 = 1 := h5
@@ -755,7 +728,7 @@ theorem isCoatom_of_mulEquiv_permFour
     (hq5 : 5 ≤ p ^ f) (hf : f = 1)
     {H : Subgroup (PSL2MatrixGroup F)} (e : H ≃* Equiv.Perm (Fin 4)) : IsCoatom H := by
   subst hf
-  have hH : Nat.card H = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+  have hH : Nat.card H = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
   obtain ⟨x, hx, y, hy, hx3, hx1, hy3, hy1, hxy, hc1, hc2⟩ :=
     exists_pair_of_mulEquiv e permFour_pair
   have hG : 24 < Nat.card (PSL2MatrixGroup F) := by
@@ -789,10 +762,6 @@ open BenderSuzuki.MatrixGroups CFSG.ComponentClassification.AschbacherKnownGroup
 open CFSG.GorensteinWalter CFSG.PSL2Table CFSG.Glauberman.Dickson.MaxStructure
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
-
-omit hp in
-theorem two_dvd_pow_sub_one (hpodd : Odd p) (k : ℕ) : 2 ∣ p ^ k - 1 :=
-  (Nat.Odd.sub_odd hpodd.pow odd_one).two_dvd
 
 theorem coprime_pow_sub_one {k : ℕ} (hk : k ≠ 0) : Nat.Coprime p (p ^ k - 1) := by
   have h1 : 1 ≤ p ^ k := Nat.one_le_pow _ _ hp.out.pos
@@ -875,7 +844,7 @@ theorem isCoatom_of_mulEquiv_pgl2
     (e : H ≃* Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m)) : IsCoatom H := by
   have hp' := hp.out
   have hpodd : Odd p := hp'.odd_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hm0 : m ≠ 0 := by omega
   have hp3 : 3 ≤ p := by have := hp'.two_le; rcases hpodd with ⟨k, hk⟩; omega
   have hr3 : 3 ≤ p ^ m := le_trans hp3 (Nat.le_self_pow hm0 p)
@@ -982,24 +951,13 @@ open CFSG.GorensteinWalter CFSG.PSL2Table CFSG.Glauberman.Dickson.MaxStructure
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
 
-theorem eq_three_of_pow_eq_three {p m : ℕ} (hp : p.Prime) (h : p ^ m = 3) : p = 3 ∧ m = 1 := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp3 : p = 3 := by
-    have hdvd : p ∣ 3 := h ▸ dvd_pow_self p hm0
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hdvd
-  subst hp3
-  have h' : 3 ^ m = 3 ^ 1 := by rw [h]; norm_num
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) h'⟩
-
 theorem isCoatom_of_mulEquiv_psl2
     (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {m r : ℕ}
     (hr : r.Prime) (hr2 : r ≠ 2) (hf : f = m * r) {H : Subgroup (PSL2MatrixGroup F)}
     (e : H ≃* PSL2MatrixGroup (GaloisField p m)) : IsCoatom H := by
   have hp' := hp.out
   have hpodd : Odd p := hp'.odd_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hm0 : m ≠ 0 := by
     rintro rfl
     simp at hf
@@ -1058,7 +1016,7 @@ theorem isCoatom_of_mulEquiv_psl2
       have : 25 ≤ s ^ 2 := by nlinarith
       omega
     nlinarith
-  have hp3' : s = 3 → p = 3 ∧ m = 1 := fun h => eq_three_of_pow_eq_three hp' (hs ▸ h)
+  have hp3' : s = 3 → p = 3 ∧ m = 1 := fun h => eq_three_of_pow hp' (hs ▸ h)
   rcases overgroup_shapes hF hp2 K with
     ⟨⟨m', hm'⟩, -⟩ | ⟨⟨z, hzc, hz⟩, -⟩ | ⟨⟨z, hzc, hz⟩, -⟩ | ⟨h12, -⟩ | ⟨h16, h24, -⟩ |
       ⟨h5, h60, -⟩ | ⟨⟨m', t, hKc, ht⟩, -⟩ | ⟨m', hm'0, hm'f, hcard, -⟩ |

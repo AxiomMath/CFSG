@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,58 +12,6 @@ namespace CFSG.GH74.QTGen4.DSGen4
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
-
-private theorem dsa_le_normalizer_of_conj_mem {G : Type} [Group G] {H X : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) (g * x * g⁻¹) hx
-  simpa [mul_assoc] using this
-
-private theorem dsa_le_normalizer_commutator {G : Type} [Group G] {P Q L : Subgroup G}
-    (hQ : P ≤ Subgroup.normalizer (Q : Set G)) (hL : P ≤ Subgroup.normalizer (L : Set G)) :
-    P ≤ Subgroup.normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ P, ∀ x ∈ ⁅Q, L⁆, g * x * g⁻¹ ∈ ⁅Q, L⁆ := by
-    intro g hg
-    have hle : ⁅Q, L⁆ ≤ (⁅Q, L⁆).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro q hq l hl
-      rw [Subgroup.mem_comap]
-      have h1 : g * q * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hQ hg) q).mp hq
-      have h2 : g * l * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hL hg) l).mp hl
-      have e : (MulAut.conj g).toMonoidHom ⁅q, l⁆ = ⁅g * q * g⁻¹, g * l * g⁻¹⁆ :=
-        map_commutatorElement (MulAut.conj g).toMonoidHom q l
-      rw [e]
-      exact Subgroup.commutator_mem_commutator h1 h2
-    intro x hx
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g hg x
-  · intro hx
-    have h := key g⁻¹ (P.inv_mem hg) _ hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at h
-
-private theorem dsa_commutator_eq_top_of_quotient {H : Type} [Group H] (N : Subgroup H) [N.Normal]
-    (hN : N ≤ commutator H) (hq : commutator (H ⧸ N) = ⊤) : commutator H = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have hmap : (commutator H).map (QuotientGroup.mk' N) = commutator (H ⧸ N) := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
-  have hx : QuotientGroup.mk' N x ∈ (commutator H).map (QuotientGroup.mk' N) := by
-    rw [hmap, hq]
-    exact Subgroup.mem_top _
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-  have hyN : y⁻¹ * x ∈ N := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
-    exact hyx
-  simpa using (commutator H).mul_mem hy (hN hyN)
 
 theorem leafDSAVertex (hDSANoField : DSLeaf LeafDSANoField) (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender)
     (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini) (hZiStructure : DSLeaf LeafZiStructure)
@@ -81,7 +31,7 @@ theorem leafDSAVertex (hDSANoField : DSLeaf LeafDSANoField) (hDSACaseIOffender :
       (fun e he => hA.norm_L (hA.E_le he)) (fun l hl => hA.norm_E (hA.le hl))
   have hEL : ⁅dsZi L1 S, L1⁆ = dsZi L1 S := by
     rcases hA.irred ⁅dsZi L1 S, L1⁆ bot_le (hle.trans inf_le_left)
-        (dsa_le_normalizer_commutator hA.norm_E hA.norm_L) with h0 | h0
+        (le_normalizer_commutator_of hA.norm_E hA.norm_L) with h0 | h0
     · exact absurd h0 c1
     · exact h0
   have hEle : dsZi L1 S ≤ L1 := by
@@ -155,7 +105,7 @@ theorem leafDSAVertex (hDSANoField : DSLeaf LeafDSANoField) (hDSACaseIOffender :
       _ ≤ L1 := sup_le inf_le_right (by rw [hQE]; exact hEle)
   have hWP : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer
       ((dsZi L1 S ⊓ Subgroup.centralizer (L1 : Set G) : Subgroup G) : Set G) := by
-    refine dsa_le_normalizer_of_conj_mem fun g hg x hx => ?_
+    refine le_normalizer_of_conj fun g hg x hx => ?_
     obtain ⟨hxE, hxC⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hA.norm_E hg) x).mp hxE, ?_⟩
     rw [Subgroup.mem_centralizer_iff]

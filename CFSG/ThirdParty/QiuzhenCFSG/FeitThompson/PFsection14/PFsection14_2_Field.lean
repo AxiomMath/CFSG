@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_2_Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Mathlib.Algebra.CharP.CharAndCard
 
 namespace CFSG
 end CFSG

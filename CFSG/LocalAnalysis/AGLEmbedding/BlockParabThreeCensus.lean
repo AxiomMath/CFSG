@@ -12,6 +12,9 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -71,14 +74,6 @@ theorem BorelQuotient.exists_perfect_three_dvd (h : BorelQuotient D n H π M) {q
 
 end Quotient
 
-theorem four_le_two_pow_of_le {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
-theorem four_le_card_of_card_eq_two_pow {F : Type} {f : ℕ} (hcard : Nat.card F = 2 ^ f)
-    (hf : 2 ≤ f) : 4 ≤ Nat.card F :=
-  hcard ▸ four_le_two_pow_of_le hf
-
 theorem exists_perfect_three_dvd_of_model_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (h : StatedClassicalModel Y .PSL n 2 f) (hf : 2 ≤ f) (T : Sylow 2 Y) (J : Subgroup Y)
     (hNJ : Subgroup.normalizer ((T : Subgroup Y) : Set Y) ≤ J)
@@ -90,7 +85,7 @@ theorem exists_perfect_three_dvd_of_model_psl {Y : Type} [Group Y] [Finite Y] {n
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   exact (borelQuotient_sl ((projectiveSpecialLinearGroupEquivStatedProj (m + 1) F).trans
-    e.symm)).exists_perfect_three_dvd (four_le_card_of_card_eq_two_pow hcard hf) rankOneNode_sl
+    e.symm)).exists_perfect_three_dvd (four_le_of_card hcard hf) rankOneNode_sl
     (fun i => (hasSL2Node_sl i).hasOrderThree) T J hNJ hJ
 
 theorem exists_perfect_three_dvd_of_model_psp {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
@@ -102,7 +97,7 @@ theorem exists_perfect_three_dvd_of_model_psp {Y : Type} [Group Y] [Finite Y] {n
   have := Fintype.ofFinite F
   have : CharP F 2 :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  exact (borelQuotient_sp e).exists_perfect_three_dvd (four_le_card_of_card_eq_two_pow hcard hf)
+  exact (borelQuotient_sp e).exists_perfect_three_dvd (four_le_of_card hcard hf)
     rankOneNode_sp (fun i => (hasSL2Node_sp i).hasOrderThree) T J hNJ hJ
 
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits in
@@ -118,7 +113,7 @@ theorem exists_perfect_three_dvd_of_model_psu {Y : Type} [Group Y] [Finite Y] {n
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hcard
   have : Finite (SU (unitaryInvolution F 2 f) n) := Finite.of_injective _ Subtype.val_injective
   exact (borelQuotient_su hcard (by omega) ζ hζ e).exists_perfect_three_dvd
-    (four_le_two_pow_of_le hf) (rankOneNode_su hcard) (fun i => hasOrderThree_su hcard i) T J
+    (four_le_two_pow hf) (rankOneNode_su hcard) (fun i => hasOrderThree_su hcard i) T J
     hNJ hJ
 
 open CFSG.LieType.Universal.Spin in
@@ -136,7 +131,7 @@ theorem exists_perfect_three_dvd_of_model_pomegaPlus {Y : Type} [Group Y] [Finit
   have : Finite (spinGroup (quadPlus n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := n) (K := F))
   exact (borelQuotient_spinPlus hn3 e).exists_perfect_three_dvd
-    (four_le_card_of_card_eq_two_pow hcard hf) (rankOneNode_spinPlus hn3)
+    (four_le_of_card hcard hf) (rankOneNode_spinPlus hn3)
     (fun i => (hasSL2Node_spinPlus hn3 i).hasOrderThree) T J hNJ hJ
 
 open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted in
@@ -152,7 +147,7 @@ theorem exists_perfect_three_dvd_of_model_pomegaMinus {Y : Type} [Group Y] [Fini
   have : Finite (spinGroup (quadMinus n F b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
   refine (borelQuotient_spinMinus hirr hn e).exists_perfect_three_dvd
-    (four_le_card_of_card_eq_two_pow hcard hf) (fun i => ?_)
+    (four_le_of_card hcard hf) (fun i => ?_)
     (fun i => hasOrderThree_spinMinus hirr i) T J hNJ hJ
   by_cases hk : i.val + 1 < n - 1
   · exact rankOneNode_spinMinus_long hirr hk
@@ -201,7 +196,7 @@ theorem isClassicalOrG2IndexTwo_of_perfect_coprime {Y : Type} [Group Y] [Finite 
   | A r q =>
     change q.p = 2 at hd
     refine card_eq_two_of_not_two_le_exponent hd fun hf => hno ?_
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     exact exists_perfect_three_dvd_of_model_psl h hf T J hNJ hJ
   | twistedA r q =>
@@ -254,7 +249,7 @@ theorem isClassicalOrG2IndexTwo_of_perfect_coprime {Y : Type} [Group Y] [Finite 
       have h1 : 2 ^ q.exponent ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     exact exists_perfect_three_dvd_g2 (e.trans b.symm)
-      (by rw [hK, hcard]; exact four_le_two_pow_of_le hm) T J hNJ hJ
+      (by rw [hK, hcard]; exact four_le_two_pow hm) T J hNJ hJ
   | _ => exact hd.elim
 
 theorem kFactParabolicThreeCensus :
@@ -269,7 +264,7 @@ theorem kFactParabolicThreeCensus :
           (∃ q : TauCeti.PrimePower, q.card = 3 ∧ d.1 = .twistedA 2 q)) ∧
           Nonempty (Y ≃* (TauCeti.CFSGIndex.lie d).Group) := by
   intro Y _ _ hY T J hT hNJ hJ hperf
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   rcases hY with ⟨d, hd, ⟨e⟩⟩ | h2 | h3
   · exact Or.inl ⟨d, isClassicalOrG2IndexTwo_of_perfect_coprime d hd e T' J hNJ hJ hperf, ⟨e⟩⟩
   · exact Or.inr (Or.inl h2)

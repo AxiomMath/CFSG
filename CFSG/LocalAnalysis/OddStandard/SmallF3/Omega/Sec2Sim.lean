@@ -224,3 +224,57 @@ theorem projSimActO_projOrthToProjSim_toProj (s t : OGroup Q) :
   rw [projOrthToProjSim_toProj, projSimActO_mk, simAct_orthToSim]
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open TauCeti
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem orthToSim_simAct [FiniteDimensional (ZMod 3) V] (γ : simGroup Q) (t : OGroup Q) :
+    orthToSim Q (simAct Q γ t) = γ * orthToSim Q t * γ⁻¹ := by
+  apply Subtype.ext
+  apply LinearEquiv.ext
+  intro v
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_orthToSim, coe_simAct]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open TauCeti
+open CFSG.RankThree.OrthogonalInvolutions (commSpace mem_commSpace sub_mem_commSpace)
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem commSp_simAct [FiniteDimensional (ZMod 3) V] (γ : simGroup Q) (t : OGroup Q) :
+    commSp (simAct Q γ t) = (commSp t).map (γ : V →ₗ[ZMod 3] V) := by
+  change commSpace ((simAct Q γ t : OGroup Q) : V ≃ₗ[ZMod 3] V) =
+    (commSpace (t : V ≃ₗ[ZMod 3] V)).map (γ : V →ₗ[ZMod 3] V)
+  ext x
+  rw [mem_commSpace, Submodule.mem_map]
+  constructor
+  · rintro ⟨m, hm⟩
+    refine ⟨(t : V ≃ₗ[ZMod 3] V) ((γ : V ≃ₗ[ZMod 3] V).symm m) - (γ : V ≃ₗ[ZMod 3] V).symm m,
+      sub_mem_commSpace (t : V ≃ₗ[ZMod 3] V) _, ?_⟩
+    simpa only [map_sub, coe_simAct, mul_apply_eq_comp, LinearEquiv.coe_inv,
+      LinearEquiv.apply_symm_apply, LinearEquiv.coe_toLinearMap] using hm
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
+    refine ⟨(γ : V ≃ₗ[ZMod 3] V) v, ?_⟩
+    simp only [coe_simAct, mul_apply_eq_comp, LinearEquiv.coe_inv,
+      LinearEquiv.symm_apply_apply, map_sub, LinearEquiv.coe_toLinearMap]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open TauCeti
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public theorem invDim_simAct (γ : simGroup Q) (t : OGroup Q) :
+    invDim (simAct Q γ t) = invDim t := by
+  simp only [invDim]
+  rw [commSp_simAct]
+  exact LinearEquiv.finrank_map_eq _ _
+
+end CFSG.OddStandard.SmallF3.Omega

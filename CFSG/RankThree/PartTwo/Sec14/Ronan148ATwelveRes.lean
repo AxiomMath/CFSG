@@ -81,7 +81,7 @@ theorem step148HJA5J2Twelve_holds (h134 : Item134) (h48 : Sec4.Item4_8) :
   set dα := alpha148 A Y d hdA with hdαdef
   have hdα3 : dα ^ 3 = 1 := alpha148_pow_three hA3 hdA
   have hdα1 : dα ≠ 1 := fun h =>
-    hd1 (alpha148_injective hA3 hdA A.one_mem (h.trans Ronan148V.alpha148_one'.symm))
+    hd1 (alpha148_injective hA3 hdA A.one_mem (h.trans alpha148_one_eq.symm))
   have hzc : img148 A Y (Subgroup.zpowers d) = Subgroup.zpowers dα :=
     le_antisymm (img148_zpowers_le hdA) (Subgroup.zpowers_le.mpr
       (mem_img148_iff.mpr ⟨d, Subgroup.mem_sup_right hdA, Subgroup.mem_zpowers d, rfl⟩))

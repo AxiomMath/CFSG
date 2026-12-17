@@ -67,13 +67,13 @@ theorem chk_of {n : Nat} (hn : n = 128) [G : Group (Idx n)] (emb : ↥T5 →* Id
   exact E0.post0
 
 
-theorem chk0_true : chk0 = true := by
+public theorem chk0_true : chk0 = true := by
   have ho : sh0D.grp.one.v = 0 := by kc_decide_fv
   have hn : sh0D.n = 128 := rfl
   have hC : ∀ a : Idx sh0D.n, codeP16 (Sh0.subtype (sh0D.e a)) = cget E0.codesP 64 a.v := by
     intro a
     have he : sh0D.e a = sh0M.getD a.v 1 :=
-      mkTabData_e sh0M sh0Code sh0M_complete _ _ _ sh0_chk a
+      mkTabData_e sh0M sh0Code sh0M_complete _ _ _ Certificates.certificate5056 a
     rw [he]
     exact codes_of E0.codes_chk a.v_lt
   have hK := key_of (n := sh0D.n) (by rw [hn]; exact E0.key_chk)
@@ -98,16 +98,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.GLS in
-open CFSG.GH74.GLS.C3 in
-open CFSG.GH74.GLS.C3.Layer2 in
-open CFSG.GH74.GLS.C3.Layer2.L5 in
-open CFSG.GH74.GLS.C3.Layer2.L5.Fus in
-open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model in
-theorem certificate5142 :     chk0 = true := by
-  exact CertificateChecks.Batch5142.chk0_true
 
 end Certificates

@@ -3,12 +3,14 @@ module
 
 public import Certificates.Kernel.Sporadic.ON.Levels
 public import Certificates.Kernel.Sporadic.ON.Minus2124
-public import CFSG.Certificates.Kernel.Spor.ONMvSound
 public import CFSG.Sporadic.ON.Chain
 public import CFSG.Sporadic.Schreier.ONCheckChainInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.PointChainCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,22 +23,12 @@ open CFSG.Sporadic.ON CFSG.Sporadic.ON.Native CFSG.ONSchreier.Native CFSG.Monste
 
 @[expose] noncomputable def Pq (i : Nat) : Vec := vecOf (wOfK (key ONV.K i))
 
-theorem colsA_bind : (CFSG.Sporadic.ON.Native.colsA ()).size = 154 ∧ ONV.LA.length = 154 ∧
-    ∀ j < 154, (CFSG.Sporadic.ON.Native.colsA ())[j]! = wOfK (ONV.LA.getD j 0) := by
-  unfold CFSG.Sporadic.ON.Native.colsA rowsA
-  exact cols_of ONSeedA.eq colsAK (list_eq ONV.LA ONV.CA (allN_spec listA)) rfl
-
-theorem colsB_bind : (CFSG.Sporadic.ON.Native.colsB ()).size = 154 ∧ ONV.LB.length = 154 ∧
-    ∀ j < 154, (CFSG.Sporadic.ON.Native.colsB ())[j]! = wOfK (ONV.LB.getD j 0) := by
-  unfold CFSG.Sporadic.ON.Native.colsB rowsB
-  exact cols_of ONSeedB.eq colsBK (list_eq ONV.LB ONV.CB (allN_spec listB)) rfl
-
 theorem mv_facts {h : Nat} (hh : h < 245520) : tab ONV.A h < 245520 ∧ tab ONV.B h < 245520 ∧
     key ONV.K (tab ONV.A h) = mv ONV.LA (key ONV.K h) ∧
     key ONV.K (tab ONV.B h) = mv ONV.LB (key ONV.K h) := by
   have e := pt_of mvAll (fun _ => rfl) h hh
   unfold mvAt at e
-  simp only [strictB_eq'] at e
+  simp only [PackFld.strictB_eqP] at e
   obtain ⟨-, h1, h2, h3, h4⟩ := (by simpa only [bAnd_iff] using e :
     canon (key ONV.K h) = true ∧ Nat.blt (tab ONV.A h) 245520 = true ∧
     Nat.blt (tab ONV.B h) 245520 = true ∧
@@ -45,23 +37,23 @@ theorem mv_facts {h : Nat} (hh : h < 245520) : tab ONV.A h < 245520 ∧ tab ONV.
   exact ⟨Nat.blt_eq ▸ h1, Nat.blt_eq ▸ h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem ga_smul_Pq {i : Nat} (hi : i < 245520) : ga • Pq i = Pq (tab ONV.A i) := by
-  have hc := canon_key i hi
+  have hc := ONVec.canon_key i hi
   rw [smul_vec, mat_ga, ← toMat_rowsA, Pq, Pq, (mv_facts hi).2.2.1,
-    ← mv_sound colsA_bind (canon_of colsAK (list_eq ONV.LA ONV.CA (allN_spec listA))) hc]
+    ← mv_sound ONLine.colsA_eq (canon_of colsAK (list_eq ONV.LA ONV.CA (allN_spec listA))) hc]
   unfold CFSG.Sporadic.ON.Native.colsA
   exact (vecOf_mulVecT (rowsA ()) (wf_of_canon154 (canon_sound hc))).symm
 
 theorem gb_smul_Pq {i : Nat} (hi : i < 245520) : gb • Pq i = Pq (tab ONV.B i) := by
-  have hc := canon_key i hi
+  have hc := ONVec.canon_key i hi
   rw [smul_vec, mat_gb, ← toMat_rowsB, Pq, Pq, (mv_facts hi).2.2.2,
-    ← mv_sound colsB_bind (canon_of colsBK (list_eq ONV.LB ONV.CB (allN_spec listB))) hc]
+    ← mv_sound ONLine.colsB_eq (canon_of colsBK (list_eq ONV.LB ONV.CB (allN_spec listB))) hc]
   unfold CFSG.Sporadic.ON.Native.colsB
   exact (vecOf_mulVecT (rowsB ()) (wf_of_canon154 (canon_sound hc))).symm
 
 theorem Pq_injective {i j : Nat} (hi : i < 245520) (hj : j < 245520) (h : Pq i = Pq j) : i = j :=
   sort_distinct (pt_of sortAll fun _ => rfl) i hi j hj
-    (wOfK_inj (canon_key i hi) (canon_key j hj)
-      (vecOf_inj (canon_sound (canon_key i hi)) (canon_sound (canon_key j hj)) h))
+    (wOfK_inj (ONVec.canon_key i hi) (ONVec.canon_key j hj)
+      (vecOf_inj (canon_sound (ONVec.canon_key i hi)) (canon_sound (ONVec.canon_key j hj)) h))
 
 @[expose] noncomputable def qSet : Set Vec := Pq '' Set.Iio 245520
 
@@ -164,7 +156,7 @@ theorem facts2212 : pointChainOK nPts 2 CFSG.ONSchreier.qonStrongArrs CFSG.ONSch
   refine ⟨?_, orbit_sizes⟩
   obtain ⟨w1, w2, w3⟩ := words_ok
   unfold CFSG.ONSchreier.qonStrongArrs
-  refine pointChainOK_of_card ⟨by rw [w1]; norm_num, w2.1, w2.2, fun j hj h2 => (w3 j (by rw [w1] at hj; exact hj) h2).2.2⟩
+  refine PCC.pointChainOK_of_card' ⟨by rw [w1]; norm_num, w2.1, w2.2, fun j hj h2 => (w3 j (by rw [w1] at hj; exact hj) h2).2.2⟩
     ?_ ?_ ?_
   · intro j hj
     have hS := qon_SA

@@ -4,6 +4,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideOrbit
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem commute_conj_of_not_mem_normalizer {Λ : Subgroup Y} (hΛ : CFSG.IsCompo
   have hΛg : CFSG.IsComponent (Λ.map (MulAut.conj g).toMonoidHom) :=
     CFSG.LocalCores.isComponent_map_mulEquiv _ hΛ
   have hne : Λ.map (MulAut.conj g).toMonoidHom ≠ Λ := fun h =>
-    hg (mem_normalizer_of_map_conj_eq h)
+    hg (mem_normalizer_of_map_conj_eq_self h)
   exact (commute_of_ne hΛ hΛg hne b hb (g * a * g⁻¹) ⟨a, ha, rfl⟩).symm
 
 theorem commute_conj_pow {p : ℕ} (hp : p.Prime) {Λ : Subgroup Y} (hΛ : CFSG.IsComponent Λ)

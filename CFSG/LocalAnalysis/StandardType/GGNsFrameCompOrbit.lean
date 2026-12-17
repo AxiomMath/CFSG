@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNsFrameComp
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_orbW_decomp (H : UnitaryPrimaryData h.bar (stdHermForm h n) (toUn
     change stdHermForm h n (m₁ + m₂) (primaryProjection (Xe x) b v) = 0
     rw [map_add, LinearMap.add_apply, h1, h2, add_zero]
   · refine Submodule.sum_mem _ fun b _ => ?_
-    exact aeval_mem_of_inv (X := Xe x) hU _ hvU
+    exact SpNS.aeval_mem_of_forall_mem (z := Xe x) hU _ hvU
 
 end Orbit
 

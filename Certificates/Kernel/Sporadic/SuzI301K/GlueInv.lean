@@ -12,11 +12,9 @@ open CFSG.KC.Enum CFSG.KC.LinRep CFSG.KC.LinRepSound CFSG.KC.LinRepCheck CFSG.KC
 open CFSG.KC.SuzI301K CFSG.KD.SuzI301 CFSG.PSL3Four.Native CFSG.Sporadic.SuzI301
   CFSG.ComponentClassification.AS81.SuzB0
 
-theorem appW_lt' (a v : Nat) : appW a v < 64 := CFSG.KC.LinRepCheck.appW_lt a v
-
 theorem col_mulW (a b : Nat) {i : Nat} (hi : i < 6) : col (mulW a b) i = ev (col a) (col b i) := by
-  obtain ⟨e0, e1, e2, e3, e4, e5⟩ := col_w6 (appW_lt' a (c6 b 0)) (appW_lt' a (c6 b 1))
-    (appW_lt' a (c6 b 2)) (appW_lt' a (c6 b 3)) (appW_lt' a (c6 b 4)) (appW_lt' a (c6 b 5))
+  obtain ⟨e0, e1, e2, e3, e4, e5⟩ := col_w6 (CFSG.KC.LinRepCheck.appW_lt a (c6 b 0)) (CFSG.KC.LinRepCheck.appW_lt a (c6 b 1))
+    (CFSG.KC.LinRepCheck.appW_lt a (c6 b 2)) (CFSG.KC.LinRepCheck.appW_lt a (c6 b 3)) (CFSG.KC.LinRepCheck.appW_lt a (c6 b 4)) (CFSG.KC.LinRepCheck.appW_lt a (c6 b 5))
   have hm : mulW a b = w6 (appW a (c6 b 0)) (appW a (c6 b 1)) (appW a (c6 b 2)) (appW a (c6 b 3))
       (appW a (c6 b 4)) (appW a (c6 b 5)) := rfl
   rw [hm]
@@ -43,14 +41,12 @@ theorem w6_lt {x0 x1 x2 x3 x4 x5 : Nat} (h0 : x0 < 64) (h1 : x1 < 64) (h2 : x2 <
   omega
 
 theorem mulW_lt (a b : Nat) : mulW a b < 2 ^ 36 :=
-  w6_lt (appW_lt' _ _) (appW_lt' _ _) (appW_lt' _ _) (appW_lt' _ _) (appW_lt' _ _) (appW_lt' _ _)
+  w6_lt (CFSG.KC.LinRepCheck.appW_lt _ _) (CFSG.KC.LinRepCheck.appW_lt _ _) (CFSG.KC.LinRepCheck.appW_lt _ _) (CFSG.KC.LinRepCheck.appW_lt _ _) (CFSG.KC.LinRepCheck.appW_lt _ _) (CFSG.KC.LinRepCheck.appW_lt _ _)
 
 theorem col_big {w i : Nat} (hw : w < 2 ^ 36) (hi : 6 ≤ i) : col w i = 0 := by
   rw [col_eq]
   have hp : 2 ^ 36 ≤ 2 ^ (6 * i) := Nat.pow_le_pow_right (by norm_num) (by omega)
   rw [Nat.div_eq_of_lt (by omega)]
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem nB_eq (b : Bool) : nB b = !b := by cases b <;> rfl
 
@@ -69,7 +65,7 @@ theorem invW_sound {HL : Array Tab} {Y0 Y1 g iw : Nat} (hg : g < 2 ^ 36) (hs : 2
         rw [h6, he] at h
         exact h
       obtain ⟨-, h⟩ := band h'
-      simp only [strictB_eq', nB_eq, Bool.not_eq_true'] at h
+      simp only [CFSG.KS.PF.strictB_eqP, nB_eq, Bool.not_eq_true'] at h
       have hY : ∀ Y : Nat, (Y = Y0 ∨ Y = Y1) →
           ∃ k < HL.size, HL[k]! = linTab (col Y) := fun Y hY => by
         rcases hY with rfl | rfl
@@ -162,7 +158,7 @@ theorem inv_facts : ∀ k < 51840, invTest HLt (linTab (col (key (slot TB k)))) 
   unfold invK at ki
   have e := CFSG.KS.allN_spec ki k hk'
   beta_reduce at e
-  rw [strictB_eq'] at e
+  rw [CFSG.KS.PF.strictB_eqP] at e
   have e0 : Nat.add 0 k = k := Nat.zero_add k
   rw [e0] at e
   exact invW_sound (key_lt _) (by simp [HLt]) hl0 hl1 e
@@ -170,7 +166,7 @@ theorem inv_facts : ∀ k < 51840, invTest HLt (linTab (col (key (slot TB k)))) 
 theorem hl_cube : allBelow HLt.size (fun k => comp 64 HLt[k]! (comp 64 HLt[k]! HLt[k]!) == idTab 64) =
     true := by
   have hs : HLt.size = 2 := rfl
-  refine allBelow_true fun k hk => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
   rw [hs] at hk
   have hY : HLt[k]! = linTab (col (nthN HW k)) := by
     interval_cases k
@@ -178,7 +174,7 @@ theorem hl_cube : allBelow HLt.size (fun k => comp 64 HLt[k]! (comp 64 HLt[k]! H
     · exact hl1
   have e := CFSG.KS.allN_spec (hwK_spec kHW).2.2 k hk
   beta_reduce at e
-  rw [strictB_eq'] at e
+  rw [CFSG.KS.PF.strictB_eqP] at e
   have hc : ∀ i < 6, col (mulW (nthN HW k) (mulW (nthN HW k) (nthN HW k))) i = 2 ^ i := by
     rw [Nat.eq_of_beq_eq_true e]
     exact col_idW

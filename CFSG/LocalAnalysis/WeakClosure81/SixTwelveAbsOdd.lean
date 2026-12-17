@@ -3,13 +3,14 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwelveAbsDefs
 public import CFSG.GroupTheory.ConjFixedParity
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.CGT.Timmesfeld75 CFSG.Open
-open CFSG.RankThree.GF2n (conjSubgroup_mul card_conjSubgroup conjSubgroup_eq_self_iff)
+open CFSG.RankThree.GF2n (conjSubgroup_mul)
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
@@ -67,38 +68,6 @@ theorem exists_fixed_of_odd_ncard {P : Subgroup X} (hP : IsPGroup 2 P) {𝒜 : S
   obtain ⟨C, hCF⟩ := Set.nonempty_of_ncard_ne_zero hFne
   exact ⟨C, hCF.1, fun x hx => hCF.2 x hx⟩
 
-theorem exists_ne_one_centralizes {P W : Subgroup X} (hP : IsPGroup 2 P) (hW : IsPGroup 2 W)
-    (hW1 : W ≠ ⊥) (hPW : P ≤ Subgroup.normalizer (W : Set X)) :
-    ∃ b ∈ W, b ≠ 1 ∧ ∀ a ∈ P, a * b = b * a := by
-  classical
-  let Q : Subgroup X := W ⊔ P
-  have hQ : IsPGroup 2 Q := IsPGroup.to_sup_of_normal_left' hW hP hPW
-  have hWQ : W ≤ Q := le_sup_left
-  have hnormW : Q ≤ Subgroup.normalizer (W : Set X) := sup_le Subgroup.le_normalizer hPW
-  have : Finite ↥Q := Finite.of_injective (fun q : ↥Q => (q : X)) (fun a b h => Subtype.ext h)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hNormal : (W.subgroupOf Q).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWQ).mpr hnormW
-  have := hNormal
-  have hne : W.subgroupOf Q ≠ ⊥ := by
-    intro hbot
-    apply hW1
-    have hd : W ⊓ Q = ⊥ := disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp hbot)
-    rwa [inf_eq_left.mpr hWQ] at hd
-  obtain ⟨b, hb1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp
-      (Group.IsNilpotent.inf_center_ne_bot_of_normal (G := ↥Q) hne)
-  refine ⟨(b : X), Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp b.2).1, ?_, ?_⟩
-  · intro hbX1
-    exact hb1 (Subtype.ext (Subtype.ext (by simpa using hbX1)))
-  · intro a ha
-    have hPQ : P ≤ Q := le_sup_right
-    have haQ : a ∈ Q := hPQ ha
-    have hcomm : (⟨a, haQ⟩ : Q) * (b : ↥Q) = (b : ↥Q) * ⟨a, haQ⟩ :=
-      Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp b.2).2 ⟨a, haQ⟩
-    exact congrArg Subtype.val hcomm
-
 namespace Abs612
 
 variable {T T₁ Z E : Subgroup X}
@@ -108,12 +77,12 @@ theorem conjSubgroup_eq_of_le_normalizer (h : Abs612 T T₁ Z E) {y : X}
   have hW2 : IsPGroup 2 (conjSubgroup y T) := (h.elem_conj y).isPGroup
   have hW1 : conjSubgroup y T ≠ ⊥ := by
     intro hbot
-    have hcard := CFSG.RankThree.GF2n.card_conjSubgroup y T
+    have hcard := RankThree.GF2n.Stroth80.natCard_conjSubgroup y T
     rw [hbot, Subgroup.card_bot] at hcard
     have h4 := h.four_le
     omega
   obtain ⟨b, hbW, hb1, hbcomm⟩ :=
-    exists_ne_one_centralizes h.elem.isPGroup hW2 hW1 hy
+    exists_ne_one_mem_centralizer_of_normalizes h.elem.isPGroup hW2 hW1 hy
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h.ne_bot
   have haT : (a : X) ∈ T := a.2
   have haX1 : (a : X) ≠ 1 := fun hh => ha1 (Subtype.ext (by simpa using hh))
@@ -160,7 +129,7 @@ theorem exists_fixed_orbit_sup (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁)
     rw [hmap]
     exact sup_comm _ _
   have hsN : s ∈ Subgroup.normalizer ((T ⊔ conjSubgroup s T : Subgroup X) : Set X) :=
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mp hYconj
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hYconj
   have hodd : Odd (conjSubgroupOrbit (T ⊔ conjSubgroup s T) T).ncard :=
     h.odd_ncard_orbit le_sup_left
   obtain ⟨y₀, hy₀, hconj₀⟩ := hconj

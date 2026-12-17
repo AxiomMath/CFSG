@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Gap128OTwoHJCases
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Alg
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1E1
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.Sylow
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,7 +48,7 @@ theorem five_dvd_card_quotient {G : Type*} [Group G] [Finite G]
     (hS2 : IsPGroup 2 S) (hK'H : K' ≤ H) (hK'S : K' ≤ Subgroup.normalizer (S : Set G))
     (hperf : ⁅K', K'⁆ = K') (hsimp : IsSimpleGroup (K' ⧸ θ.subgroupOf K'))
     (hnt : ∃ k ∈ K', ∃ s ∈ S, k * s * k⁻¹ ≠ s) : 5 ∣ Nat.card (K' ⧸ θ.subgroupOf K') := by
-  have hperfK : ⁅(⊤ : Subgroup K'), (⊤ : Subgroup K')⁆ = ⊤ := pel_perfect_top hperf
+  have hperfK : ⁅(⊤ : Subgroup K'), (⊤ : Subgroup K')⁆ = ⊤ := top_perfect hperf
   have hperfQ : ⁅(⊤ : Subgroup (K' ⧸ θ.subgroupOf K')), (⊤ : Subgroup (K' ⧸ θ.subgroupOf K'))⁆ = ⊤ := by
     have h1 : Subgroup.map (QuotientGroup.mk' (θ.subgroupOf K')) ⁅(⊤ : Subgroup K'), (⊤ : Subgroup K')⁆ = ⊤ := by
       rw [hperfK, Subgroup.map_top_of_surjective (QuotientGroup.mk' (θ.subgroupOf K'))
@@ -70,7 +72,7 @@ theorem five_dvd_card_quotient {G : Type*} [Group G] [Finite G]
         Nat.prime_two Nat.prime_three (by norm_num) hsupp
     obtain ⟨d, hd⟩ := exists_ne (1 : K' ⧸ θ.subgroupOf K')
     have hd1 := pel_eq_one_of_solvable_perfect (D := ↥(⊤ : Subgroup (K' ⧸ θ.subgroupOf K')))
-      (pel_perfect_top hperfQ) ⟨d, Subgroup.mem_top d⟩
+      (top_perfect hperfQ) ⟨d, Subgroup.mem_top d⟩
     exact hd (congrArg Subtype.val hd1)
   have hr3 : 3 < r := by omega
   have hexists : ∃ x ∈ K', IsPGroup r (Subgroup.zpowers x) ∧ ∃ s ∈ S, x * s * x⁻¹ ≠ s := by

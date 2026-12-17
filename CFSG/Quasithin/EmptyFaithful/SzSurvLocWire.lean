@@ -33,6 +33,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzSurvLocQ1
 public import CFSG.Quasithin.EmptyFaithful.SzSurvLocQ2
 public import CFSG.Quasithin.EmptyFaithful.SzSurvLocJ2
 public import CFSG.Quasithin.EmptyFaithful.SzSurvLocZSNSet
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -164,7 +165,7 @@ theorem stageTheorem1427Field_of_leaves_R1PlusLoc
     (l34F98Impossible_of_inputs hA21 hG2c hB42 hB45 hD310) QA13a.l34NonabelianO2Y h209
     (lemma14215Core3_of_inputs h129
         (core3QuasiList_of_inputs H13.factMathieuOrders_holds Vol2.Ch11.SecA.factL2Parabolic_holds
-            h36 h312 h37 QuasithinUnique.Ch1.lemma115_3_List_proved lemma115OrdClass_holds
+            h36 h312 h37 QuasithinUnique.list115_proved lemma115OrdClass_holds
             l3InvCentSolvable_holds m22InvFiveFree_holds m23InvFiveFree_holds)
         (core3QuasiBig_of_parts hF318 h36 h38 core3BigExclusion_holds core3BigParabolic_holds)
         (core3QuasiSmall_of_inputs hF318 h36 h37 h38 h39 (lemma14215Step2_of_14209 h37 h38 h39 h209) h209 h128Four hL34).1

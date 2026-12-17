@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutL2
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -138,9 +139,9 @@ theorem false_of_statedSL_three (h : Config223 Y E D Kb m) {K : Type} [Field K] 
     (h3 : (3 : K) ≠ 0) (eY : Y ≃* CFSG.Assembly.LowTwoRank.StatedSL 3 K) : False := by
   set e := eY.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm
   refine h.false_of_hom ((descendAut 3 K).comp (MulAut.congr e).toMonoidHom)
-    (Sec4.descendAut_three_injective.comp (MulAut.congr e).injective) (fun y => ?_)
+    (Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e).injective) (fun y => ?_)
     (card_le_nine_inner_projectiveSL3 h3)
-  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj,
+  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, congr_mulAutConj,
     KFacts.descendAut_conj]
   exact ⟨_, rfl⟩
 
@@ -156,7 +157,7 @@ theorem false_of_statedSU_three (h : Config223 Y E D Kb m) {p f : ℕ} {K : Type
   refine h.false_of_hom φ ((MulAut.congr (KFacts.suCenterEquiv hU hq)).injective.comp
     (hinj.comp (MulAut.congr eY).injective)) (fun y => ?_) (card_le_nine_inner_unitaryPSU h3)
   simp only [φ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  rw [KFacts.congr_mulAutConj, KFacts.centerDescend_conj, KFacts.congr_mulAutConj]
+  rw [congr_mulAutConj, KFacts.centerDescend_conj, congr_mulAutConj]
   exact ⟨_, rfl⟩
 
 end Config223

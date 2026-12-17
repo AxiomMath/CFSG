@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.McL5Pairs.Checks
 public import Certificates.Kernel.MaxD2.McLP.Glue
 public import CFSG.Certificates.Kernel.McL5Pairs.Sound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -16,8 +17,6 @@ open CFSG.Certificates.Native (rawChainOK rawOrbitSizes)
 open CertificateChecks.KernelMaxD2.McLP
 
 theorem hc : HypsC mclFiveDataP KH := hypsH.toHypsBC.toHypsC
-
-theorem hn : szOK 275 9 = true := hc.hn
 
 theorem hU : perm275 (RE.G 0) (RGI 0) = true := (PK.allN_iff.1 k_rgi) 0 (by decide)
 theorem hV : perm275 (RE.G 1) (RGI 1) = true := (PK.allN_iff.1 k_rgi) 1 (by decide)
@@ -51,8 +50,8 @@ theorem b0_eq : b0 = #[unpack 275 9 (B0 0), unpack 275 9 (B0 1), unpack 275 9 (B
   have hr := hR 95 (by decide)
   have hg : ∀ j < 2, Cn 275 9 (RE.G j) := fun j hj => h_rg_canon hypsH hj
   unfold b0 pairGens excIdx
-  rw [hu, hv, hrep 95 (by decide), conjBy_u hn hr (hg 0 (by decide)),
-    conjBy_u hn hr (hg 1 (by decide)), e 0 (by decide), e 1 (by decide), e 2 (by decide),
+  rw [hu, hv, hrep 95 (by decide), conjBy_u CertificateChecks.KernelMaxD2.McLP.k_sz hr (hg 0 (by decide)),
+    conjBy_u CertificateChecks.KernelMaxD2.McLP.k_sz hr (hg 1 (by decide)), e 0 (by decide), e 1 (by decide), e 2 (by decide),
     e 3 (by decide), l4_0, l4_1, l4_2, l4_3]
 
 theorem hb0p : ∀ l < 4, perm275 (B0 l) (B0I l) = true := fun l hl => (PK.allN_iff.1 k_b0i) l hl
@@ -90,11 +89,11 @@ theorem hblk : ∀ k < 3, (blocks.getD k #[]).size = 4 ∧
     ∀ l < 4, (blocks.getD k #[])[l]! = unpack 275 9 (BK (4 * k + l)) := by
   intro k hk
   have hk' : k < (hs.map (blockGens b0)).size := by simpa [hs_size] using hk
-  rw [getD_get hk', map_get! _ (by simpa [hs_size] using hk)]
+  rw [getD_get hk', CFSG.map_get! _ (by simpa [hs_size] using hk)]
   refine ⟨by simp [blockGens, b0_size], fun l hl => ?_⟩
   unfold blockGens
-  rw [map_get! _ (by rw [b0_size]; exact hl), hb0 l hl, hs_get k hk,
-    conjBy_u hn (hhp k hk) (pc1 hn (hb0p l hl)), ← (blkK_spec k_blk k hk l hl).1]
+  rw [CFSG.map_get! _ (by rw [b0_size]; exact hl), hb0 l hl, hs_get k hk,
+    conjBy_u CertificateChecks.KernelMaxD2.McLP.k_sz (hhp k hk) (pc1 CertificateChecks.KernelMaxD2.McLP.k_sz (hb0p l hl)), ← (blkK_spec k_blk k hk l hl).1]
 
 theorem hns : ∀ j < 4, (nGens mclFiveDataP).getD j (idTab 275) = unpack 275 9 (NE.G j) :=
   fun j hj => by rw [getD_get (by rw [hngs]; exact hj)]; exact hng j hj
@@ -110,7 +109,7 @@ theorem t_pairs : pairWords.all (pairOK (rGens mclFiveDataP)[0]! (rGens mclFiveD
       List.all_eq_true.1 k_pw2 e h, List.all_eq_true.1 k_pw3 e h,
       List.all_eq_true.1 k_pw4 e h, List.all_eq_true.1 k_pw5 e h,
       List.all_eq_true.1 k_pw6 e h]
-  exact pairOK_of hn hU hV hrep hR hA hB hk
+  exact pairOK_of CertificateChecks.KernelMaxD2.McLP.k_sz hU hV hrep hR hA hB hk
 
 theorem t_acts : actWords.all (actOK blocks (nGens mclFiveDataP)) = true := by
   rw [List.all_eq_true]
@@ -119,7 +118,7 @@ theorem t_acts : actWords.all (actOK blocks (nGens mclFiveDataP)) = true := by
     simp only [actWords, List.mem_append] at he
     rcases he with h | h
     exacts [List.all_eq_true.1 k_act0 e h, List.all_eq_true.1 k_act1 e h]
-  exact actOK_of hn hblk hbkp hns hnp hk
+  exact actOK_of CertificateChecks.KernelMaxD2.McLP.k_sz hblk hbkp hns hnp hk
 
 theorem t_joins : joinWords.all (joinOK blocks) = true := by
   rw [List.all_eq_true]
@@ -127,13 +126,13 @@ theorem t_joins : joinWords.all (joinOK blocks) = true := by
   exact joinOK_of hblk hbkp hA hB (List.all_eq_true.1 k_join e he)
 
 theorem t_hasInvs : allBelow 3 (fun k => hasInv (hs.getD k (idTab 275))) = true := by
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   rw [getD_get (by rw [hs_size]; exact hk), hs_get k hk]
   exact hasInv_u (hhp k hk)
 
 theorem t_gens : allBelow 3 (fun k => gensOK (blocks.getD k #[])) = true := by
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   exact gensOK_u (hblk k hk).1 (hblk k hk).2 (fun l hl => hbkp _ (by omega))
 

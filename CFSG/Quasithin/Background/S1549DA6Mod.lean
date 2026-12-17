@@ -62,9 +62,9 @@ theorem not_sl_two_360 (hc : Nat.card ↥L = 360) {d : ℕ} (hd : d = 4 ∨ d = 
   have h1 := card_eq_of_nat_realizes1527d hπ
   rw [hc] at h1
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at h1
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at h1
     omega
-  · rw [card_statedSL_five_zmod1527d] at h1
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at h1
     omega
 
 theorem not_extSq_360 (hc : Nat.card ↥L = 360) {d : ℕ} (hd : d = 4 ∨ d = 5)
@@ -74,9 +74,9 @@ theorem not_extSq_360 (hc : Nat.card ↥L = 360) {d : ℕ} (hd : d = 4 ∨ d = 5
     (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
   rw [hc] at hcard
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at hcard
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at hcard
     omega
-  · rw [card_statedSL_five_zmod1527d] at hcard
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at hcard
     omega
 
 end Excl

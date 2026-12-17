@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseCo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCoreASevenNormalizerLayerEquality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLayerCentralizesSolvableNormalized
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -71,7 +72,7 @@ public theorem secondCase_a7_ambient_quotient_model
       exact odd_order_theorem ((pPrimeCore 2 M).map M.subtype) hoddmap
     have hnormLayer : componentLayerOf M ≤
         Subgroup.normalizer ((pPrimeCore 2 M).map M.subtype : Set G) :=
-      (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn hnorm)
+      (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn_local hnorm)
     have hcommLayer := componentLayerOf_centralizes_solvable_of_le_normalizer
       M ((pPrimeCore 2 M).map M.subtype)
         (Subgroup.map_subtype_le (pPrimeCore 2 M)) hsolv hnormLayer
@@ -109,7 +110,7 @@ public theorem secondCase_a7_ambient_quotient_model
     simpa [Ebar, q] using
       (a7_central_quotient_of_image_of_central_kernel
         (E.subgroupOf M)
-        (isQuasisimple_mulEquiv_local
+        (isQuasisimple_mulEquiv
           (Subgroup.subgroupOfEquivOfLe d.E_component.1).symm
           d.E_component.2.2)
         (pPrimeCore 2 M)

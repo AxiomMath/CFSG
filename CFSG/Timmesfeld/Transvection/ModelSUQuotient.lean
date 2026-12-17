@@ -39,7 +39,7 @@ theorem exists_mem_uLine_of_mem_normalizer_map_of_involutive [CharP F 2]
   have hvv : uForm σ v v = 0 := (uForm_mulVec σ g a a).trans haa
   have hTv : IsUTransGroup σ v (conjSub T g) := hT.conjSub g
   have hmap : (conjSub T g).map Φ = T.map Φ := by
-    rw [← conjSub_map]
+    rw [← CaseH.conjSub_map]
     ext y
     rw [mem_conjSub]
     exact (Subgroup.mem_normalizer_iff''.1 hk y).symm

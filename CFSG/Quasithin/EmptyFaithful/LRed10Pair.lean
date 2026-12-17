@@ -17,20 +17,6 @@ section Basic
 
 variable {W : Type*} [CommGroup W]
 
-theorem mem_commV_of_mem {L : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ L) {u : W}
-    (hu : u ∈ commV L) : x u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hu
-
-theorem mem_commV_of_commute {L : Subgroup (MulAut W)} {φ : MulAut W}
-    (hφ : ∀ x ∈ L, φ * x = x * φ) {u : W} (hu : u ∈ commV L) : φ u ∈ commV L :=
-  CFSG.Quasithin.apply_mem_commV_of_forall_commute hφ hu
-
-theorem commV_bot : commV (⊥ : Subgroup (MulAut W)) = ⊥ :=
-  CFSG.Quasithin.FixVLat.commV_bot
-
-theorem fixV_bot' : fixV (⊥ : Subgroup (MulAut W)) = ⊤ :=
-  CFSG.Quasithin.B1.fixV_bot
-
 structure BlkProp (L P : Subgroup (MulAut W)) : Prop where
   le : P ≤ L
   ineq : ∀ B : Subgroup (MulAut W), B ≤ P →
@@ -39,11 +25,11 @@ structure BlkProp (L P : Subgroup (MulAut W)) : Prop where
 
 theorem BlkProp.bot : BlkProp (⊥ : Subgroup (MulAut W)) ⊥ := by
   have h : fixV (⊥ : Subgroup (MulAut W)) ⊓ commV ⊥ = ⊥ := by
-    rw [commV_bot, inf_bot_eq]
+    rw [FixVLat.commV_bot, inf_bot_eq]
   refine ⟨le_rfl, fun B hB => ?_, ?_⟩
-  · rw [le_bot_iff.1 hB, h, commV_bot]
+  · rw [le_bot_iff.1 hB, h, FixVLat.commV_bot]
     simp [rk_bot]
-  · rw [h, commV_bot]
+  · rw [h, FixVLat.commV_bot]
     simp [rk_bot]
 
 structure Pair2 (L₁ L₂ P₁ P₂ Kst : Subgroup (MulAut W)) : Prop where
@@ -86,7 +72,7 @@ theorem Pair2.inf_X (h : Pair2 L₁ L₂ P₁ P₂ Kst) : (fixV Kst ⊔ commV L�
 
 theorem Pair2.triv₁ (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ : φ ∈ L₂) {u : W}
     (hu : u ∈ commV L₁) : φ u = u := by
-  have h1 : φ u ∈ commV L₁ := mem_commV_of_commute
+  have h1 : φ u ∈ commV L₁ := apply_mem_commV_of_forall_commute
     (fun x hx => (h.comm x hx φ hφ).symm) hu
   have h2 : φ u * u⁻¹ ∈ commV L₂ := Subgroup.subset_closure ⟨φ, hφ, u, rfl⟩
   have h3 : φ u * u⁻¹ ∈ commV L₁ := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hu)
@@ -96,7 +82,7 @@ theorem Pair2.triv₁ (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ :
 
 theorem Pair2.triv₂ (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ : φ ∈ L₁) {u : W}
     (hu : u ∈ commV L₂) : φ u = u := by
-  have h1 : φ u ∈ commV L₂ := mem_commV_of_commute
+  have h1 : φ u ∈ commV L₂ := apply_mem_commV_of_forall_commute
     (fun x hx => h.comm φ hφ x hx) hu
   have h2 : φ u * u⁻¹ ∈ commV L₁ := Subgroup.subset_closure ⟨φ, hφ, u, rfl⟩
   have h3 : φ u * u⁻¹ ∈ commV L₂ := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hu)
@@ -129,13 +115,13 @@ theorem Pair2.stab₁ (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ :
     (hu : u ∈ commV L₁) : φ u ∈ commV L₁ := by
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul hφ
   rw [MulAut.mul_apply, h.triv₁ (h.blk₂.le hb) hu]
-  exact mem_commV_of_mem (h.blk₁.le ha) hu
+  exact commV_apply_mem_of_mem (h.blk₁.le ha) hu
 
 theorem Pair2.stab₂ (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ : φ ∈ P₁ ⊔ P₂) {u : W}
     (hu : u ∈ commV L₂) : φ u ∈ commV L₂ := by
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul hφ
-  rw [MulAut.mul_apply, h.triv₂ (h.blk₁.le ha) (mem_commV_of_mem (h.blk₂.le hb) hu)]
-  exact mem_commV_of_mem (h.blk₂.le hb) hu
+  rw [MulAut.mul_apply, h.triv₂ (h.blk₁.le ha) (commV_apply_mem_of_mem (h.blk₂.le hb) hu)]
+  exact commV_apply_mem_of_mem (h.blk₂.le hb) hu
 
 theorem Pair2.stab_X (h : Pair2 L₁ L₂ P₁ P₂ Kst) {φ : MulAut W} (hφ : φ ∈ P₁ ⊔ P₂) {x : W}
     (hx : x ∈ fixV Kst ⊔ commV L₁) : φ x ∈ fixV Kst ⊔ commV L₁ := by
@@ -266,7 +252,7 @@ theorem Pair2.rk_fixV (h : Pair2 L₁ L₂ P₁ P₂ Kst) {B : Subgroup (MulAut 
 theorem Pair2.rk_total (h : Pair2 L₁ L₂ P₁ P₂ Kst) :
     rk W = rk ↥(fixV Kst) + rk ↥(commV L₁) + rk ↥(commV L₂) := by
   have := h.rk_fixV (B := ⊥) bot_le
-  rw [fixV_bot', top_inf_eq, top_inf_eq, top_inf_eq, rk_top] at this
+  rw [S146zU.UF0.fixV_bot, top_inf_eq, top_inf_eq, top_inf_eq, rk_top] at this
   exact this
 
 theorem Pair2.rk_le_projSub (h : Pair2 L₁ L₂ P₁ P₂ Kst) {B : Subgroup (MulAut W)}

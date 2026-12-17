@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 
 import Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -104,14 +105,10 @@ section CommutatorMap
 
 variable {X : Type*} [Group X] {I : Subgroup X}
 
-private theorem comm_mem {g : X} (hg : g ∈ normalizer (I : Set X)) {i : X} (hi : i ∈ I) :
-    g * i * g⁻¹ * i⁻¹ ∈ I :=
-  I.mul_mem ((mem_normalizer_iff.1 hg i).1 hi) (I.inv_mem hi)
-
 private def commMap (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g : X}
     (hg : g ∈ normalizer (I : Set X)) : I →* X :=
   MonoidHom.mk' (fun i => g * i * g⁻¹ * (i : X)⁻¹) fun i j => by
-    have hc := hI _ (comm_mem hg j.2) _ (I.inv_mem i.2)
+    have hc := hI _ (tcomm_mem hg j.2) _ (I.inv_mem i.2)
     calc g * ↑(i * j) * g⁻¹ * (↑(i * j) : X)⁻¹
         = g * i * g⁻¹ * ((g * j * g⁻¹ * (j : X)⁻¹) * (i : X)⁻¹) := by
           rw [Subgroup.coe_mul]; group
@@ -125,7 +122,7 @@ private theorem commMap_apply (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g 
 private theorem range_commMap_le (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g : X}
     (hg : g ∈ normalizer (I : Set X)) : (commMap hI hg).range ≤ I := by
   rintro _ ⟨i, rfl⟩
-  exact comm_mem hg i.2
+  exact tcomm_mem hg i.2
 
 private theorem natCard_range_commMap (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g : X}
     (hg : g ∈ normalizer (I : Set X)) :
@@ -151,7 +148,7 @@ private theorem conj_mem_sup (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g h
       rw [commMap_apply, commMap_apply]
       group
     · rintro _ ⟨j, rfl⟩
-      have hwI : commMap hI hh j ∈ I := comm_mem hh j.2
+      have hwI : commMap hI hh j ∈ I := tcomm_mem hh j.2
       change g * commMap hI hh j * g⁻¹ ∈ (commMap hI hg).range ⊔ (commMap hI hh).range
       have h : g * commMap hI hh j * g⁻¹ = commMap hI hg ⟨_, hwI⟩ * commMap hI hh j := by
         rw [commMap_apply hI hg ⟨_, hwI⟩]
@@ -159,17 +156,6 @@ private theorem conj_mem_sup (hI : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a) {g h
       rw [h]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right ⟨j, rfl⟩)
   exact key hw
-
-open scoped Pointwise in
-private theorem natCard_sup_le {R S : Subgroup X} (h : ∀ p ∈ R, ∀ q ∈ S, p * q = q * p) :
-    Nat.card ↥(R ⊔ S) ≤ Nat.card R * Nat.card S := by
-  have hRS : R ≤ centralizer (S : Set X) := fun p hp =>
-    mem_centralizer_iff.2 fun q hq => (h p hp q hq).symm
-  have hcoe : ((R ⊔ S : Subgroup X) : Set X) = (R : Set X) * S :=
-    coe_mul_of_left_le_normalizer_right R S (hRS.trans (centralizer_le_normalizer _))
-  calc Nat.card ↥(R ⊔ S) = Nat.card (((R ⊔ S : Subgroup X) : Set X)) := rfl
-    _ = Nat.card ((R : Set X) * S : Set X) := by rw [hcoe]
-    _ ≤ Nat.card (R : Set X) * Nat.card (S : Set X) := Set.natCard_mul_le
 
 private theorem exists_subgroup_of_relIndex_le (hI : Sec3.IsElemTwo I) {u v : X}
     (hu : u ∈ normalizer (I : Set X)) (hv : v ∈ normalizer (I : Set X)) {a b : ℕ}

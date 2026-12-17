@@ -14,7 +14,7 @@ variable {G : Type} [Group G] {T : Subgroup G} {n : ℕ}
 theorem odd_index_normalizer [Finite G] (hT : IsWC T) :
     Odd (Subgroup.normalizer (T : Set G)).index := by
   classical
-  obtain ⟨P, hTP⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨P, hTP⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have hPN : (P : Subgroup G) ≤ Subgroup.normalizer (T : Set G) := by
     intro s hs
     have h1 : conjSubgroup s T ≤ (P : Subgroup G) := by

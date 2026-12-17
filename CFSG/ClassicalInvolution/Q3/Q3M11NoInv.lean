@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3M11Sqrt
 public import CFSG.ClassicalInvolution.Q3.Q3NMM11
 public import CFSG.ClassicalInvolution.Q3.Q3T7SectA
 public import CFSG.ClassicalInvolution.Asc77.AscCX4A
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -63,7 +64,7 @@ theorem m11NoInverted_core {X : Type} [Group X]
   let ψ : ↥NativeSporadic.M11 →* X := Uniform.castHom hk (D.hom i)
   have hker : ψ.ker ≤ Subgroup.center ↥NativeSporadic.M11 :=
     Uniform.castHom_ker_le_center hk (D.hom i) (D.ker_le_center i)
-  have hcenter : Subgroup.center ↥NativeSporadic.M11 = ⊥ := center_m11_eq_bot m11Facts
+  have hcenter : Subgroup.center ↥NativeSporadic.M11 = ⊥ := center_m11_eq_bot MilestoneAssembly.m11Facts
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     exact le_bot_iff.mp (hker.trans hcenter.le)

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F7TwoInvSeed
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
 public import CFSG.LieType.Ree.LargeReeCenterTrivial
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -67,7 +68,7 @@ theorem invAutGenFam2F4 : InvAutGenFam2F4 := by
       (MulEquivClass.apply_mem_center_iff e).2 hx
     rw [large_Ree_fixed_group_center_trivial a K hKa, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.2 (e.injective (h1.trans (map_one e).symm))
-  have hs2 : s * s = 1 := mul_self_eq_one_of_conj_mul_self hZ (by rw [hs]; exact hφ2)
+  have hs2 : s * s = 1 := mul_self_eq_one_of_conj hZ (by rw [hs]; exact hφ2)
   have hs1 : s ≠ 1 := by
     rintro rfl
     exact hφ1 (by rw [← hs, map_one])

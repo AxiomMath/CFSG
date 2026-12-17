@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspFFL3
 public import CFSG.Quasithin.EmptyFaithful.A38c4Main
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -98,7 +99,7 @@ theorem two_le_pRank_sp4 {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F ^ 2 - 
     exact Dvd.dvd.mul_left hpF _
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' p hcard
   have hyp : y ^ p = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  refine CFSG.RankThree.PartOne.two_le_pRank_of_two_elements hp (e₁ := lam (0 : Fin 2) y)
+  refine two_le_pRank_of_commute_independent hp (e₁ := lam (0 : Fin 2) y)
     (e₂ := lam (1 : Fin 2) y) (commute_lam_lam (by decide) y y) ?_ ?_ ?_
   · rw [← map_pow, hyp, map_one]
   · rw [← map_pow, hyp, map_one]

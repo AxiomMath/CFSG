@@ -32,22 +32,13 @@ variable {K : Type u} [Field K] (sigma : K ≃+* K) {n : ℕ}
 theorem matrixForm_apply (A : Matrix (Fin n) (Fin n) K) (x y : Fin n → K) :
     matrixForm sigma A x y = herm sigma x (A *ᵥ y) := rfl
 
-theorem herm_matrix_adjoint (A : Matrix (Fin n) (Fin n) K) (x y : Fin n → K) :
-    herm sigma (A *ᵥ x) y = herm sigma x (conjTr sigma A *ᵥ y) := by
-  have hm : (fun i => sigma ((A *ᵥ x) i)) = A.map sigma *ᵥ fun i => sigma (x i) := by
-    funext i
-    simp [Matrix.mulVec, dotProduct, map_sum]
-  change (fun i => sigma ((A *ᵥ x) i)) ⬝ᵥ y =
-    (fun i => sigma (x i)) ⬝ᵥ (conjTr sigma A *ᵥ y)
-  rw [hm, dotProduct_comm, dotProduct_mulVec, dotProduct_comm, conjTr, mulVec_transpose]
-
 theorem matrixForm_isSymm (hsigma : sigma ^ 2 = 1)
     (A : Matrix (Fin n) (Fin n) K) (hA : conjTr sigma A = A) :
     (matrixForm sigma A).IsSymm where
   eq x y := by
     change sigma (herm sigma x (A *ᵥ y)) = herm sigma y (A *ᵥ x)
     rw [← herm_conj sigma (CatalogueBUnitaryNorm.involutive sigma hsigma),
-      herm_matrix_adjoint, hA]
+      RankThree.PartOne.KCOrthogonal.herm_mulVec_left, hA]
 
 theorem matrixForm_nondegenerate (A : GL (Fin n) K) :
     (matrixForm sigma (A : Matrix (Fin n) (Fin n) K)).Nondegenerate := by
@@ -71,7 +62,7 @@ theorem matrixForm_nondegenerate (A : GL (Fin n) K) :
 theorem matrixForm_mulVec (A B : Matrix (Fin n) (Fin n) K) (x y : Fin n → K) :
     matrixForm sigma A (B *ᵥ x) (B *ᵥ y) =
       herm sigma x ((conjTr sigma B * A * B) *ᵥ y) := by
-  simp only [matrixForm_apply, herm_matrix_adjoint, mulVec_mulVec, Matrix.mul_assoc]
+  simp only [matrixForm_apply, RankThree.PartOne.KCOrthogonal.herm_mulVec_left, mulVec_mulVec, Matrix.mul_assoc]
 
 theorem conjugateTranspose_involutive (hsigma : sigma ^ 2 = 1)
     (A : Matrix (Fin n) (Fin n) K) : conjTr sigma (conjTr sigma A) = A := by

@@ -92,17 +92,6 @@ theorem apply_eq_self_of_odd_degree [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 :
 
 end Field
 
-theorem odd_of_pow_mod_eight {p f : ℕ} (hp : Odd p) (h : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) :
-    Odd f := by
-  by_contra hf
-  obtain ⟨k, rfl⟩ := Nat.not_odd_iff_even.mp hf
-  have hn : Odd (p ^ k) := hp.pow
-  rw [show p ^ (k + k) = (p ^ k) ^ 2 by ring, Nat.pow_mod] at h
-  generalize p ^ k = n at h hn
-  have hodd : n % 2 = 1 := Nat.odd_iff.mp hn
-  rcases (by omega : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7) with h8 | h8 | h8 | h8 <;>
-    rw [h8] at h <;> norm_num at h
-
 theorem card_le_four_of_sq_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : Fact p.Prime]
     (hKcard : Nat.card K = p ^ f) (hp2 : p ≠ 2) (hf : Odd f) (h3 : 3 < Nat.card K)
     (A : Subgroup (MulAut (PSL2 K))) (hA : ∀ α ∈ A, α * α = 1) : Nat.card A ≤ 4 := by
@@ -140,9 +129,9 @@ theorem card_le_four_of_sq_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ} [h
       · rintro ⟨y, hy, rfl⟩
         exact hy
       · intro hx
-        refine ⟨x.left, ?_, (AschbacherKnownGroup.FactsL2.eq_inl_of_right_eq_one (hBr x hx)).symm⟩
+        refine ⟨x.left, ?_, (HSDihedral.Model.eq_inl_of_right (hBr x hx)).symm⟩
         change SemidirectProduct.inl x.left ∈ B
-        rw [← AschbacherKnownGroup.FactsL2.eq_inl_of_right_eq_one (hBr x hx)]
+        rw [← HSDihedral.Model.eq_inl_of_right (hBr x hx)]
         exact hx
     rw [← hmap, Subgroup.card_map_of_injective SemidirectProduct.inl_injective]
   have hB' : ∀ y ∈ B', y * y = 1 := by

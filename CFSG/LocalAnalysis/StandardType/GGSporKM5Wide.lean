@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKM5Comp
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMPreds
-public import Certificates.Certificate716201
 import CFSG.LocalAnalysis.StandardType.GGSporKM5Gmat
 import CFSG.LocalAnalysis.StandardType.GGSporKM5Comm
 import CFSG.LocalAnalysis.StandardType.GGSporKBMBridgeZ
 import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
 import CFSG.LocalAnalysis.StandardType.GGSporKCompConj
 import CFSG.LocalAnalysis.StandardType.GGSporKF1F4Conj
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveTData
 
 public section
 

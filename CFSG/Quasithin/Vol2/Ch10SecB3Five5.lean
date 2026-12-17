@@ -87,7 +87,7 @@ theorem isXSectionIso_of_inner {L W : Subgroup G} {s x₀ : G} (hx₀ : x₀ ∈
     IsXSectionIso L ⊥ W (CFSG.conjugate W s) := by
   set e : ↥W ≃* ↥(CFSG.conjugate W s) := (conjAct W ⟨x₀, hLW hx₀⟩).trans (conjEquiv W s)
   have he : ∀ a : ↥W, ((e a : ↥(CFSG.conjugate W s)) : G) = s⁻¹ * (x₀ * a * x₀⁻¹) * s :=
-    fun a => by rw [MulEquiv.trans_apply, conjEquiv_coe, conjAct_apply_coe]
+    fun a => by rw [MulEquiv.trans_apply, conjEquiv_coe, M22F.conjAct_apply_m22f]
   refine isXSectionIso_of_equiv e fun x hx a ha => ?_
   rw [he, he]
   set o := s * x * s⁻¹ * (x₀ * x * x₀⁻¹)⁻¹ with ho
@@ -160,7 +160,7 @@ theorem not_case_five (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) (h5 : Ca
       ← mkO2_mul, ← mkO2_mul]
   have hO : pCoreOf 2 L ≤ Subgroup.centralizer (W : Set G) :=
     (SecA.pCoreOf_le_centralizer_fsuVM c.h322 c.hyp).trans
-      (Subgroup.centralizer_le (hWU.trans (fsuUL_le' T L I)))
+      (Subgroup.centralizer_le (hWU.trans (SecA.fsuUL_le_fsuVM T L I)))
   exact hnot (isXSectionIso_of_inner hx₀ hLW hO hinner)
 
 end Ctx3

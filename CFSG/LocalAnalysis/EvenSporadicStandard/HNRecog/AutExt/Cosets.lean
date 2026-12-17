@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.GzBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Tau
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.MemQz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,11 +15,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private lemma mul_self_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  have h := pow_orderOf_eq_one x
-  rw [hx] at h
-  simpa [pow_two] using h
 
 private lemma mul_self_mul_self_of_comm {x y : G} (hcomm : y * x = x * y) (hx : x * x = 1)
     (hy : y * y = 1) : (x * y) * (x * y) = 1 := by
@@ -44,20 +42,20 @@ theorem involution_in_coset (h : F5Std a z) {w x y : G} (hw : IsConj z w) (hx : 
   have hxGxw : x ∈ Gx w := mem_Gx.mpr hcomm
   have hwGxx : w ∈ Gx x := mem_Gx.mpr hcomm.symm
   have hxord : orderOf x = 2 := h.orderOf_eq_two (Or.inl hx)
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hxord
-  have hww : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hF.typ.orderOf_z
+  have hxx : x * x = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two hxord
+  have hww : w * w = 1 := CFSG.mul_self_eq_one_of_orderOf_eq_two hF.typ.orderOf_z
   have hw2 : w ^ 2 = 1 := by rw [pow_two]; exact hww
   have hQz_le : Qz w ≤ Gx w := Subgroup.map_subtype_le _
   have hx_not_Qz : x ∉ Qz w := by
     intro hxQ
     have hxw : x ≠ w := by
       intro hxw
-      exact not_isConj_of_isF5Type h.iface h.typ ((hxw ▸ hx).trans hw.symm)
+      exact Section3.not_isConj_of_isF5Type' h.iface h.typ ((hxw ▸ hx).trans hw.symm)
     have hconj : IsConj x (w * x) := by
       have h1 : IsConj x (x * w) :=
         isConj_mul_of_mem_Qz hF.typ.cent_z hF.typ.orderOf_z hxord hxw hxQ
       simpa [← hcomm] using h1
-    exact not_isConj_of_isF5Type h.iface h.typ (hx.trans (hconj.trans hwx.symm))
+    exact Section3.not_isConj_of_isF5Type' h.iface h.typ (hx.trans (hconj.trans hwx.symm))
   have hyy : y * y = 1 := by
     have h := pow_orderOf_eq_one y
     rw [hy2] at h
@@ -83,7 +81,7 @@ theorem involution_in_coset (h : F5Std a z) {w x y : G} (hw : IsConj z w) (hx : 
       have hconj : IsConj x (w * x) := by
         refine isConj_iff.mpr ⟨q, ?_⟩
         rw [hqx, mul_assoc, hqinv2, ← hcomm]
-      exact not_isConj_of_isF5Type h.iface h.typ (hx.trans (hconj.trans hwx.symm))
+      exact Section3.not_isConj_of_isF5Type' h.iface h.typ (hx.trans (hconj.trans hwx.symm))
   have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hqq
   have hxq : x * q = q * x := by
     have h := congrArg (fun t => t * x) hxq_eq
@@ -138,13 +136,13 @@ theorem involution_in_coset (h : F5Std a z) {w x y : G} (hw : IsConj z w) (hx : 
       have hxConj_y : ¬ IsConj x y := fun hh => hay (hx.trans hh)
       have hxConj_yw : ¬ IsConj x (y * w) := fun hh => hayw (hx.trans hh)
       have hxConj_w : ¬ IsConj x w := fun hh =>
-        not_isConj_of_isF5Type h.iface h.typ (hx.trans (hh.trans hw.symm))
+        Section3.not_isConj_of_isF5Type' h.iface h.typ (hx.trans (hh.trans hw.symm))
       have hxConj_xw : ¬ IsConj x (x * w) := by
         intro hh
         have hz_xw : IsConj z (x * w) := by
           have h' := hwx
           rwa [hcomm] at h'
-        exact not_isConj_of_isF5Type h.iface h.typ (hx.trans (hh.trans hz_xw.symm))
+        exact Section3.not_isConj_of_isF5Type' h.iface h.typ (hx.trans (hh.trans hz_xw.symm))
       have hq_ne_one : q ≠ 1 := by
         intro hq1
         apply hay

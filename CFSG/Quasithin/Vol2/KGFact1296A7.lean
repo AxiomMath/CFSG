@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFact1296Red
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,24 +13,6 @@ namespace CFSG.Quasithin.H13.KG1296
 
 open Equiv Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem mem_zpowers_of_commute {c σ : Perm (Fin 7)} (hc : orderOf c = 7) (hσ : Commute σ c) :
-    σ ∈ Subgroup.zpowers c := by
-  classical
-  have hcyc : c.IsCycle := Perm.isCycle_of_prime_order' (by rw [hc]; norm_num)
-    (by rw [hc, Fintype.card_fin]; norm_num)
-  have hsupp : c.support = Finset.univ := by
-    have h := hcyc.orderOf
-    rw [hc] at h
-    exact Finset.eq_univ_of_card _ (by rw [← h, Fintype.card_fin])
-  obtain ⟨hc', hmem⟩ := hcyc.commute_iff.1 hσ
-  have h1 : Perm.ofSubtype (σ.subtypePerm hc') = σ :=
-    Perm.ofSubtype_subtypePerm hc' fun x _ => by rw [hsupp]; exact Finset.mem_univ x
-  rwa [h1] at hmem
 
 theorem eq_one_of_forall_fix {B : Subgroup (alternatingGroup (Fin 7))} (hB : Nat.card B = 168)
     {α : MulAut (alternatingGroup (Fin 7))} (hα : ∀ x ∈ B, α x = x) : α = 1 := by
@@ -43,7 +27,7 @@ theorem eq_one_of_forall_fix {B : Subgroup (alternatingGroup (Fin 7))} (hB : Nat
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥B) 7 (by rw [hB]; norm_num)
   have hc' : orderOf ((c : alternatingGroup (Fin 7)) : Perm (Fin 7)) = 7 := by
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hc]
-  have hσc := mem_zpowers_of_commute hc' (hcomm c c.2)
+  have hσc := CFSG.mem_zpowers_of_commute hc' (hcomm c c.2)
   by_contra hne
   have hσ1 : σ ≠ 1 := fun h => hne (by rw [h, map_one])
   have hσ7 : orderOf σ = 7 := by
@@ -53,7 +37,7 @@ theorem eq_one_of_forall_fix {B : Subgroup (alternatingGroup (Fin 7))} (hB : Nat
     · exact absurd (orderOf_eq_one_iff.1 h1) hσ1
     · exact h1
   have hBle : ∀ x ∈ B, ((x : alternatingGroup (Fin 7)) : Perm (Fin 7)) ∈ Subgroup.zpowers σ :=
-    fun x hx => mem_zpowers_of_commute hσ7 (hcomm x hx).symm
+    fun x hx => CFSG.mem_zpowers_of_commute hσ7 (hcomm x hx).symm
   have hinj : Function.Injective (fun x : ↥B =>
       (⟨((x : alternatingGroup (Fin 7)) : Perm (Fin 7)), hBle x x.2⟩ :
         ↥(Subgroup.zpowers σ))) :=
@@ -74,7 +58,7 @@ theorem pCoreOf_eq_bot_of_A7 {B : Subgroup (alternatingGroup (Fin 7))}
     decide
   obtain ⟨r, hr⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := ↥B))
   have hdvd : Nat.card B ∣ 168 * 15 := by
-    rw [show 168 * 15 = 2520 from rfl, ← card_alternatingGroup_seven]
+    rw [show 168 * 15 = 2520 from rfl, ← card_alt7]
     exact Subgroup.card_subgroup_dvd_card B
   rw [hcard, h168, hr] at hdvd
   have h15 : 2 ^ r ∣ 15 := Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd
@@ -114,7 +98,7 @@ theorem not_modO2_SL4_of_A7 {B : Subgroup (alternatingGroup (Fin 7))} :
   have h1 : Nat.card (ModO2 B) = 20160 := by
     rw [Nat.card_congr e.toEquiv, card_SL_eq (by norm_num), Nat.card_zmod]
     decide
-  have h2 : Nat.card B ≤ 2520 := card_alternatingGroup_seven ▸ Subgroup.card_le_card_group B
+  have h2 : Nat.card B ≤ 2520 := card_alt7 ▸ Subgroup.card_le_card_group B
   have h3 : 0 < Nat.card (CFSG.pCore 2 ↥B) := Nat.card_pos
   rw [hcard, h1] at h2
   omega

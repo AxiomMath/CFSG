@@ -3,27 +3,14 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingGe
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingJ3Cover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingMcL
-public import CFSG.Sporadic.SmallOddCore.McLIndexNine
 public import CFSG.Sporadic.Schreier.PairMcLFaithful
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2287
-public import Certificates.Certificate2288
-public import Certificates.Certificate3170
-public import Certificates.Certificate744101
-public import Certificates.Certificate744105
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingCo3
 public import CFSG.Sporadic.Th.IndexNine
 public import Certificates.Certificate1020
 public import Certificates.Certificate1021
 public import Certificates.Certificate1022
-public import Certificates.Certificate9013
 public import Certificates.Certificate687003
 public import Certificates.Certificate10088
 public import Certificates.Certificate10089
@@ -34,7 +21,6 @@ public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2321
 public import Certificates.Certificate2322
@@ -43,13 +29,11 @@ public import Certificates.Certificate2324
 public import Certificates.Certificate2325
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingCo2
 public import CFSG.Sporadic.Ly.IndexNine
-public import Certificates.Certificate744104
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
 public import CFSG.Monster.B.IndexNine
 public import CFSG.Monster.Existence.DLevelRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesInvariant
 public import CFSG.Sporadic.Fi23.IndexNine
-public import Certificates.Certificate744108
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingFi24
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreePermutingCo1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicThreeRankSmall
@@ -145,7 +129,6 @@ public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.D14Normal
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.F918H5
 public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.GoldschmidtS146RBend1
@@ -172,7 +155,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs2
 public import CFSG.Quasithin.H13.A5S136abP
 public import CFSG.Quasithin.H13.GoldschmidtI51Trans
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.Sp62Over
 public import CFSG.Quasithin.H13.Sp62Transport
 public import CFSG.Quasithin.Vol2.Ch10SecB4
@@ -215,19 +197,18 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Co1Patterson.GraphDefs
 public import CFSG.Sporadic.Co1Patterson.GraphFixDim
 public import CFSG.Sporadic.Co2I301.SpecSixAux
 public import CFSG.Sporadic.Fi23.IndexNineInputs
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Ly.IndexNineInputs
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
 public import CFSG.Sporadic.Schreier.Co3IndexNineInputs
 public import CFSG.Sporadic.SmallOddCore.McLIndexNineInputs
-public import CFSG.Sporadic.Suz
 public import Certificates.Certificate8160
+import Certificates.Kernel.McLThree.Glue
+public import Certificates.Certificate7014
 
 public section
 
@@ -263,7 +244,7 @@ theorem k_SporadicThreePermutingGe_four_holds : K_SporadicThreePermutingGe 4 := 
     · exact sporadicThreePermuting_McL hSyl
         (((QuotientGroup.quotientMulEquivOfEq (hZ1 h1)).trans
           QuotientGroup.quotientBot).symm.trans e)
-    · exact exists_permutes_of_indexThreePackage CFSG.Sporadic.SmallOddCore.mcl_index_three_package
+    · exact exists_permutes_of_indexThreePackage CertificateChecks.KernelSpor.McLThree.package744105
         h3' (e.trans CFSG.Sporadic.Schreier.mclPermEquiv) hSyl
   by_cases hCo3 : s = .Co3
   · subst hCo3

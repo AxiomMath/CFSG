@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylSys
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallE8
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -90,7 +91,7 @@ theorem ggF4_exists_family_of_typeA3B3 {G : Type} [Group G] {p : ℕ} {Bs : Subg
     exact ⟨b, hb_refl, h01, Or.inl h12, h02, hb_clo,
       by intro h; rw [h12] at h; norm_num at h⟩
   · have hPB : GGCoxeterPres p X (CoxeterMatrix.B 3) eB :=
-      ⟨CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 3 (by norm_num), hPB_refl⟩
+      ⟨TypeBDatum.tbT_isWeyl_B 3 (by norm_num), hPB_refl⟩
     obtain ⟨b, hb_refl, hb_ord, hb_clo⟩ := ggF4_presentation_family hcs hXJ hPB
     have h01 : orderOf (b 0 * b 1) = 3 := by
       simpa [CoxeterMatrix.A, CoxeterMatrix.B] using hb_ord 0 1

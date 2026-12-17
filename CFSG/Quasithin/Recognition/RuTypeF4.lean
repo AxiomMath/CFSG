@@ -122,3 +122,41 @@ theorem sq_sq : ∀ x : F4, (x ^ 2) ^ 2 = x := by decide
 end F4
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.Quasithin.H13.L14332
+
+public theorem f4_cases : ∀ c : RuType.F4, c = 0 ∨ c = 1 ∨ c = RuType.F4.ω ∨ c = 1 + RuType.F4.ω := by
+  decide
+
+end CFSG.Quasithin.H13.L14332
+
+namespace CFSG.Quasithin.H13.L14333
+open scoped commutatorElement MatrixGroups
+
+public theorem sl2_card_fix_of_sq : ∀ A : SL(2, RuType.F4), A ^ 2 = 1 → A ≠ 1 →
+    (Finset.univ.filter fun v : Fin 2 → RuType.F4 =>
+      (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = v).card = 4 := by
+  decide
+
+end CFSG.Quasithin.H13.L14333
+
+namespace CFSG.Quasithin.H13.L32A
+open CFSG.Quasithin.RuType
+open scoped MatrixGroups Pointwise
+
+public theorem sl24_fix_all : ∀ v : Fin 2 → F4,
+    (∀ A : SL(2, F4), (A : Matrix (Fin 2) (Fin 2) F4).mulVec v = v) → v = 0 := by
+  decide
+
+end CFSG.Quasithin.H13.L32A
+
+namespace CFSG.Quasithin.H13.L14333
+open scoped commutatorElement MatrixGroups
+
+public theorem sl2_exists_mulVec_eq : ∀ v w : Fin 2 → RuType.F4, v ≠ 0 → w ≠ 0 →
+    ∃ A : SL(2, RuType.F4), (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = w := by
+  decide
+
+end CFSG.Quasithin.H13.L14333

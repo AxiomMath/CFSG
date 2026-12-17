@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch7Lem734Mod
 public import CFSG.Quasithin.Vol2.Ch4Sec4Rem442
 public import CFSG.Quasithin.Background.E6TwentySevenMain
 public import CFSG.Quasithin.Vol2.Ch4Sec4HypPrime
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_le_two_mul_card_autI {V A : Subgroup G} (hV : IsElemAbelian 2 V)
   set C := A ⊓ Subgroup.centralizer (V : Set G) with hCdef
   have hc : ∀ c ∈ C, ∀ v ∈ V, c * v = v * c := fun c hc v hv =>
     (Subgroup.mem_centralizer_iff.1 hc.2 v hv).symm
-  have h1 := B2F.card_sup_mul_card_inf_of_commute hc
+  have h1 := card_sup_mul_card_inf_of_comm hc
   have h2 := card_autI_mul_card_inf hV hAN
   have h4 : Nat.card ↥(C ⊓ V) ≤ Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
@@ -179,23 +181,6 @@ theorem two_le_mParam_autI (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
     rw [← commutator_fsuV_fsuL0 hyp.fsu hN, Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact Subgroup.le_centralizer_iff.1 hLC
 
-omit [Finite G] in
-private theorem le_normalizer_conjugate_of {X J : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) (hXJ : X ≤ Subgroup.normalizer (J : Set G)) :
-    X ≤ Subgroup.normalizer (CFSG.conjugate J g : Set G) := by
-  have hmem : ∀ {K : Subgroup G} {x : G}, x ∈ CFSG.conjugate K g ↔ g * x * g⁻¹ ∈ K := by
-    intro K x
-    unfold CFSG.conjugate
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [hmem, hmem]
-  have hgl : g * l * g⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hg l).mp hl
-  have e : g * (l * x * l⁻¹) * g⁻¹ = (g * l * g⁻¹) * (g * x * g⁻¹) * (g * l * g⁻¹)⁻¹ := by group
-  rw [e]
-  exact Subgroup.mem_normalizer_iff.mp (hXJ hgl) _
-
 theorem not_fano_of_fixedPointFree (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I)
     (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G))
@@ -229,7 +214,7 @@ theorem not_fano_of_fixedPointFree (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I)
   ·
     have hItV : CFSG.conjugate I t ≤ fsuV T I := hsum ▸ le_sup_right
     have hItN : fsuL0 T L ≤ Subgroup.normalizer (CFSG.conjugate I t : Set G) :=
-      le_normalizer_conjugate_of (le_normalizer_conjClosure L T ht) hIN
+      le_normalizer_conjugate (le_normalizer_conjClosure L T ht) hIN
     have hsum' := InternalSec.sup_subgroupOf_eq_top hIV hItV hsum.symm
     have hinf' := InternalSec.inf_subgroupOf_eq_bot (V := fsuV T I) hinf
     have hct : Nat.card ↥(CFSG.conjugate I t) = Nat.card ↥I :=
@@ -267,8 +252,8 @@ theorem input8_1_2_of
   have hTM : T ≤ fsuM T L := le_sup_right.trans hU.1.2
   have hLM : L ≤ fsuM T L := le_sup_left.trans hU.1.2
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hTM.trans hML
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
-  have hTI := isTISetUnder_of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
+  have hTI := TI325.of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
   have hE := hypE61_of_ti h37 h38 h39 hmod h3228 hyp hTI
   have hCN : fsuM T L ⊓ Subgroup.centralizer (U : Set G) ≤
       Subgroup.normalizer (fsuV T I : Set G) := E6.inf_centralizer_le_normalizer_of_le hE hU1 hUV
@@ -301,7 +286,7 @@ theorem input8_1_2_of
     have hsup : (A ⊓ Subgroup.centralizer (fsuV T I : Set G)) ⊔ fsuV T I ≤
         fsuM T L ⊓ Subgroup.centralizer (U : Set G) := sup_le (inf_le_left.trans hAX) hVX
     have hsupel : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (fsuV T I : Set G)) ⊔ fsuV T I) :=
-      B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hAel) hV
+      B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hAel) hV
         fun c hc v hv => (Subgroup.mem_centralizer_iff.1 hc.2 v hv).symm
     have hcard := card_le_two_mul_card_autI hV hAel hAN (by
       have h1 := hAmax _ hsup hsupel

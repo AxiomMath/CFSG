@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NSet14Act
 public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.H13.L32NLem14332c
 public import CFSG.Quasithin.H13.L32NLem14332f
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -186,27 +187,10 @@ theorem mem_of_norm {U V₁ H V₂ : Subgroup G} {x w : G} (hUH : U ≤ H)
 
 end Norm
 
-theorem perm3_pow_six : ∀ s : Equiv.Perm (Fin 3), s ^ 6 = 1 := by decide
-
-theorem perm3_cube_mul : ∀ s t : Equiv.Perm (Fin 3), s ^ 3 = 1 → t ^ 3 = 1 → (s * t) ^ 3 = 1 := by
-  decide
-
-theorem perm3sq_cube_mul {s t : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)} (hs : s ^ 3 = 1)
-    (ht : t ^ 3 = 1) : (s * t) ^ 3 = 1 := by
-  have h1 : s.1 ^ 3 = 1 := by rw [← Prod.pow_fst, hs, Prod.fst_one]
-  have h2 : s.2 ^ 3 = 1 := by rw [← Prod.pow_snd, hs, Prod.snd_one]
-  have h3 : t.1 ^ 3 = 1 := by rw [← Prod.pow_fst, ht, Prod.fst_one]
-  have h4 : t.2 ^ 3 = 1 := by rw [← Prod.pow_snd, ht, Prod.snd_one]
-  refine Prod.ext ?_ ?_
-  · rw [Prod.pow_fst, Prod.fst_mul, Prod.fst_one]
-    exact perm3_cube_mul _ _ h1 h3
-  · rw [Prod.pow_snd, Prod.snd_mul, Prod.snd_one]
-    exact perm3_cube_mul _ _ h2 h4
-
 theorem perm3sq_cube_of_odd {s : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)} {m : ℕ} (hm : Odd m)
     (h : s ^ m = 1) : s ^ 3 = 1 := by
-  have h6 : s ^ 6 = 1 := Prod.ext (by rw [Prod.pow_fst, perm3_pow_six, Prod.fst_one])
-    (by rw [Prod.pow_snd, perm3_pow_six, Prod.snd_one])
+  have h6 : s ^ 6 = 1 := Prod.ext (by rw [Prod.pow_fst, perm_three_pow_six, Prod.fst_one])
+    (by rw [Prod.pow_snd, perm_three_pow_six, Prod.snd_one])
   have hodd : Odd (orderOf s) := Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one h)
   have key : ∀ n : ℕ, n ∣ 6 → Odd n → n ∣ 3 := by
     intro n hn hn'
@@ -462,7 +446,7 @@ theorem not_case_i (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12_
           _ = c := by rw [S.mul_self_V (mul_mem haV hbV), one_mul]
       rw [e1, e2, e3]
       exact hc
-  obtain ⟨w, hwZ, hwV₁⟩ := IsConcreteLE.exists_of_lt C.lt
+  obtain ⟨w, hwZ, hwV₁⟩ := exists_mem_notMem_of_lt C.lt
   have hwU : w ∈ fsuU T V := (Subgroup.mem_inf.mp hwZ).1
   exact hwV₁ (mem_of_norm (V₂ := V₂) C.U_le (l32nH_le_normalizer_fsuU T V) C.H_V1
     (fun u hu v hv => by simpa [commutatorElement_def] using C.comm u hu v hv)

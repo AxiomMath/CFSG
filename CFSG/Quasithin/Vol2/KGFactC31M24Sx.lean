@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M24Sext
 public import CFSG.Quasithin.Vol2.KGFactC31M24Q
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem not_isPGroup_alt6 : ¬ IsPGroup 2 ↥(alternatingGroup (Fin 6)) := by
   intro h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  rw [card_alt6] at hk
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 360)
   have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
   omega
@@ -123,7 +125,7 @@ theorem concl_sextet
     omega
   have hφk : Nat.card φ.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, card_alt6,
+    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
       hcq] at h1
     omega
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
@@ -136,7 +138,7 @@ theorem concl_sextet
       (QuotientGroup.mk'_surjective (R.subgroupOf M₀)), ← Subgroup.map_commutator,
       ← commutator_def, hcommM]
   have hhat : CFSG.Quasithin.IsHat (↥M₀ ⧸ R.subgroupOf M₀) ↥(alternatingGroup (Fin 6)) :=
-    isHat_of_surj (H13.alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
+    isHat_of_surj (alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
   have hO : pCoreOf 2 M₀ = R := pCoreOf_eq_of_surj hRM₀ h.hR2
     (QuotientGroup.mk' (R.subgroupOf M₀)) (QuotientGroup.mk'_surjective _)
     (QuotientGroup.ker_mk' _) (noNormalTwo_of_isHat hhat (noNormalTwo_of_simple not_isPGroup_alt6))

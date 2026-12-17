@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayers
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsRankFour
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_involution_lift_centralizer {a : G} {E : Subgroup G}
     rw [show (oddQuotMk a).ker = componentClassificationOddCore ↥C from QuotientGroup.ker_mk' _]
     exact OddCore.odd_card _
   have key := map_inf_centralizer_eq (oddQuotMk a) hker (E.subgroupOf C) ⊤
-    (isPGroup_two_of_sq_eq_one fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
+    (isPGroup_two_of_sq fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
     (fun x _ => by rw [Subgroup.mem_normalizer_iff]; simp)
   have hmem : z ∈ (⊤ : Subgroup ↥C).map (oddQuotMk a) ⊓
       Subgroup.centralizer ((E.subgroupOf C).map (oddQuotMk a) : Set (OddQuot a)) := by
@@ -122,7 +125,7 @@ theorem le_rankTwoSpan_of_mem_omegaStarH (hΩ : InClass p f Ω) (hF : FrameSideH
   obtain ⟨hLΩ, h, hh, a, haA, hLa⟩ := hLs
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember_conj_inv hLa
-  have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} := ⟨hconj _ _ hLΩ, le_centralizer hLa'⟩
+  have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} := ⟨hconj _ _ hLΩ, RouteD.le_centralizer_of_isClassicalMember hLa'⟩
   have hY : conjSub h⁻¹ L ≤ rankTwoSpan A :=
     (le_centralizingLayer hmem).trans (centralizingLayer_le_rankTwoSpan hconj hF.elem hF.card haA
       (hF.generation a haA hLa'.ne_one))
@@ -186,7 +189,7 @@ theorem exists_conj_of_inCommonComponent (hL : LocalHypotheses p f Ω A) {a : G}
   have hK''Y : conjSub w M ≤ centralizingLayer Ω {a} :=
     le_centralizingLayer (conjSub_mem_centralizingMembers hΩ hwC hM)
   have hU := mul_mem_oddCoreIn_of_modOddIn_eq hodd hz' hK'' (le_centralizingLayer hK) hK''Y hmod
-  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (sq_eq_one hK'') (sq_eq_one hz')
+  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (RouteD.mul_self_of_isClassicalMember hK'') (RouteD.mul_self_of_isClassicalMember hz')
     (odd_card_oddCoreIn _) hU
   have hoY : o ∈ centralizingLayer Ω {a} := oddCoreIn_le _ ho
   refine ⟨w⁻¹ * o⁻¹, mul_mem (inv_mem hwY) (inv_mem hoY), ?_⟩
@@ -215,10 +218,10 @@ theorem exists_fixed_involution_of_untouched (hp2 : p ≠ 2) (hΩ : InClass p f 
     exact (mk_comm_eq_iff (Y := Subgroup.centralizer ({a} : Set G)) (hAC hx) hkC).mp
       (hgen x hx (hAC hx) _ (hi (oddQuotMk_mem_modOdd hk hkC)))
   have hzC : z ∈ Subgroup.centralizer ({a} : Set G) := hK.2 hz.mem
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (sq_eq_one hz)
+  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hz)
   obtain ⟨n, hnN, hfix⟩ := exists_conj_fixed_of_isPGroup (A := A)
     (N := oddCoreIn (Subgroup.centralizer ({a} : Set G))) hApg
-    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (sq_eq_one hz)
+    (odd_card_oddCoreIn _) (fun x hx m hm => conj_mem_oddCoreIn (hAC hx) hm) (RouteD.mul_self_of_isClassicalMember hz)
     (fun m hm => conj_mem_oddCoreIn hzC hm) (by
       intro x hx
       have h1 := (oddCoreIn _).inv_mem (hcommN x hx z hz.mem)
@@ -235,7 +238,7 @@ theorem exists_fixed_involution_of_untouched (hp2 : p ≠ 2) (hΩ : InClass p f 
 
 omit [Finite G] in
 theorem frameSaturated_of_invSaturated (hA : InvSaturated A) : FrameSaturated p f Ω A :=
-  fun _ _ hMA _ hz => hA _ (sq_eq_one hz) (hMA hz.mem)
+  fun _ _ hMA _ hz => hA _ (RouteD.mul_self_of_isClassicalMember hz) (hMA hz.mem)
 
 theorem link_of_invSaturated (hL : LocalHypotheses p f Ω A)
     (hM : MemberFamily p f Ω A (frameFamily p f Ω A)) (hsat : InvSaturated A)
@@ -258,7 +261,7 @@ theorem link_of_invSaturated (hL : LocalHypotheses p f Ω A)
       hnc hMmem htouch hz
     have hz2 : (n * z * n⁻¹) * (n * z * n⁻¹) = 1 := by
       calc (n * z * n⁻¹) * (n * z * n⁻¹) = n * (z * z) * n⁻¹ := by group
-        _ = 1 := by rw [sq_eq_one hz]; group
+        _ = 1 := by rw [RouteD.mul_self_of_isClassicalMember hz]; group
     have hcent : n * z * n⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx

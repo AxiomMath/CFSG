@@ -9,6 +9,8 @@ import CFSG.GH74.GLS.LU.Local.FiveSL2
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.RankThree.PartTwo.Sec15.Item152StepsConf
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 
 public section
 
@@ -35,9 +37,6 @@ theorem characteristic_comap_mulEquiv {H K : Type*} [Group H] [Group K] (ψ : H 
   change ψ x ∈ D.comap τ.toMonoidHom ↔ ψ x ∈ D
   rw [h]
 
-theorem pRank_congr {H K : Type*} [Group H] [Group K] (e : H ≃* K) (p : ℕ) :
-    CFSG.pRank p H = CFSG.pRank p K := CFSG.pRank_congr_of_mulEquiv e p
-
 end Transport
 
 section Quotient
@@ -50,7 +49,7 @@ theorem eq_oddCore_of_sl25 {N₀ : Subgroup Q} [N₀.Normal] (hle : N₀ ≤ CFS
   set M := (CFSG.oddCore Q).map (QuotientGroup.mk' N₀) with hM
   have hMn : M.Normal := (CFSG.oddCore_normal Q).map _ (QuotientGroup.mk'_surjective N₀)
   have hModd : Odd (Nat.card M) :=
-    Odd.of_dvd_nat Sec10.odd_card_oddCore (Subgroup.card_map_dvd _ _)
+    Odd.of_dvd_nat SP.Local.zstar_odd_card_oddCore (Subgroup.card_map_dvd _ _)
   rcases CFSG.GH74.GLS.LU.Local.Five.sl2_five_normal_cases e.symm M with h | h | h
   · intro x hx
     have hmem : QuotientGroup.mk' N₀ x ∈ M := ⟨x, hx, rfl⟩
@@ -123,7 +122,7 @@ theorem exists_critical_data [Group.IsPerfect Q] (hO2 : CFSG.pCore 2 Q = ⊥)
   set D := D₀.map (CFSG.pCore p Q).subtype with hD
   have eD : D₀ ≃* D := D₀.equivMapOfInjective _ (CFSG.pCore p Q).subtype_injective
   have hrk2 : CFSG.pRank p D₀ ≤ 2 := by
-    rw [pRank_congr eD p]
+    rw [pRank_congr_of_mulEquiv eD p]
     exact hrank p hp hp3' D
   have hcard : p < Nat.card D₀ := by
     by_contra hle
@@ -263,11 +262,11 @@ theorem exists_pData152
   have : (Sec4.oTwoP p ↥X).Characteristic := oTwoP_characteristic p
   have hAO2p : A ≤ Subgroup.normalizer (O2p : Set G) :=
     hctx.norm_x.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := X) _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := X) _)
   have hO2p3 : ¬ 3 ∣ Nat.card O2p := by
     rw [hO2p, Subgroup.card_map_of_injective X.subtype_injective]
     exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mp (isPiSubgroup_oTwoP hp hp3')
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 p
+  obtain ⟨S, hS⟩ := exists_invariant 3 p
     hA3 hO2p3 (O2p.normalizerMonoidHom.comp (Subgroup.inclusion hAO2p))
   set R := (S : Subgroup O2p).map O2p.subtype with hR
   have hRO2p : R ≤ O2p := Subgroup.map_subtype_le _
@@ -314,7 +313,7 @@ theorem exists_pData152
       Subgroup.card_map_of_injective O2p.subtype_injective
     rw [hRcard, Sylow.card_eq_multiplicity, hO2pcard, hn,
       Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hp.ne_zero),
-      Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hp2
         ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))), zero_add]
   have hψsurj : ∀ y : CFSG.pCore p Q, ∃ r : R, ψ₀ r = y := by
@@ -340,7 +339,7 @@ theorem exists_pData152
     rw [hP, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective R.subtype_injective]
   have hPc : (D₀.comap ψ.toMonoidHom).Characteristic := characteristic_comap_mulEquiv ψ hD₀c
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    hAR.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := R) _)
+    hAR.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := R) _)
   have eP : P ≃* D₀ :=
     ((D₀.comap ψ.toMonoidHom).equivMapOfInjective R.subtype R.subtype_injective).symm.trans
       ((ψ.subgroupMap (D₀.comap ψ.toMonoidHom)).trans (MulEquiv.subgroupCongr
@@ -359,7 +358,7 @@ theorem exists_pData152
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     rw [map_mul, map_mul, map_commutatorElement]
     exact Subgroup.mem_center_iff.mp h1 (eP d)
-  have hPrk : CFSG.pRank p P = 2 := by rw [pRank_congr eP p, hrk]
+  have hPrk : CFSG.pRank p P = 2 := by rw [pRank_congr_of_mulEquiv eP p, hrk]
   have htype := (rank3II_3_2 hPp hPexp hPclass).1 hPrk
   have hcent : X ⊓ Subgroup.centralizer (P : Set G) ≤ oTwoOddIn X := by
     intro y hy

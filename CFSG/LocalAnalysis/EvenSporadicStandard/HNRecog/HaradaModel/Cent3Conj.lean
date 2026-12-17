@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,30 +38,6 @@ theorem tTH_conj_iff (a z z₁ g y : G) : tTH a z z₁ (g * y * g⁻¹) ↔ tTH 
   unfold tTH
   rw [isConj_conj_iff, isConj_conj_iff, isConj_conj_iff]
 
-private lemma mem_centralizer_conj_singleton_iff {c x w : G} :
-    w ∈ centralizer ({c * x * c⁻¹} : Set G) ↔ c⁻¹ * w * c ∈ centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc c⁻¹ * w * c * x = c⁻¹ * (w * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * w) * c := by rw [h]
-      _ = x * (c⁻¹ * w * c) := by group
-  · intro h
-    calc w * (c * x * c⁻¹) = c * (c⁻¹ * w * c * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * w * c)) * c⁻¹ := by rw [h]
-      _ = (c * x * c⁻¹) * w := by group
-
-private lemma conj_conj_apply (c d : G) : (MulAut.conj c⁻¹) ((MulAut.conj c) d) = d := by
-  simp only [MulAut.conj_apply]
-  group
-
-private lemma conj_conj_apply' (c d : G) : (MulAut.conj c) ((MulAut.conj c⁻¹) d) = d := by
-  simp only [MulAut.conj_apply]
-  group
-
-private lemma conjHom_injective (c : G) : Function.Injective (MulAut.conj c).toMonoidHom :=
-  fun _ _ h => (MulAut.conj c).injective h
-
 private lemma tT_set_conj (a z z₁ c x : G) :
     {w : G | w ∈ centralizer ({c * x * c⁻¹} : Set G) ∧ w ^ 2 = 1 ∧ w ≠ 1 ∧ tTH a z z₁ w} =
     (MulAut.conj c) ''
@@ -83,14 +60,14 @@ private lemma tT_set_conj (a z z₁ c x : G) :
     refine ⟨?_, ?_, ?_, ?_⟩
     · refine (mem_centralizer_conj_singleton_iff (c := c) (x := x)
         (w := (MulAut.conj c) u)).mpr ?_
-      have h : c⁻¹ * (MulAut.conj c) u * c = u := by simpa using conj_conj_apply c u
+      have h : c⁻¹ * (MulAut.conj c) u * c = u := by simpa using bmstm_conj_inv_conj_apply c u
       rw [h]
       exact huc
     · rw [← map_pow, hu2, map_one]
     · intro h
       exact hu1 (by
         have := congrArg (MulAut.conj c⁻¹) h
-        rw [conj_conj_apply] at this
+        rw [bmstm_conj_inv_conj_apply] at this
         simpa using this)
     · exact (tTH_conj_iff a z z₁ c u).mpr hut
 
@@ -107,7 +84,7 @@ theorem OddNormalAt.of_isConj {x y : G} (h : OddNormalAt x) (hxy : IsConj x y) :
   let φ : G →* G := (MulAut.conj c).toMonoidHom
   let ψ : G →* G := (MulAut.conj c⁻¹).toMonoidHom
   let N₀ : Subgroup G := N.map ψ
-  have hψinj : Function.Injective ψ := conjHom_injective c⁻¹
+  have hψinj : Function.Injective ψ := fc_conj_injective c⁻¹
   have hN₀le : N₀ ≤ centralizer ({x} : Set G) := by
     rintro _ ⟨n, hn, rfl⟩
     simpa [ψ, MulAut.conj_apply] using
@@ -118,11 +95,11 @@ theorem OddNormalAt.of_isConj {x y : G} (h : OddNormalAt x) (hxy : IsConj x y) :
     · apply hNnorm ((MulAut.conj c) d)
       · refine (mem_centralizer_conj_singleton_iff (c := c) (x := x)
           (w := (MulAut.conj c) d)).mpr ?_
-        have h : c⁻¹ * (MulAut.conj c) d * c = d := by simpa using conj_conj_apply c d
+        have h : c⁻¹ * (MulAut.conj c) d * c = d := by simpa using bmstm_conj_inv_conj_apply c d
         rw [h]
         exact hd
       · exact hn
-    · have h1 : ψ ((MulAut.conj c) d) = d := conj_conj_apply c d
+    · have h1 : ψ ((MulAut.conj c) d) = d := bmstm_conj_inv_conj_apply c d
       rw [map_mul, map_mul, map_inv, h1]
   have hN₀card : Nat.card N₀ = Nat.card N := by
     show Nat.card (N.map ψ) = Nat.card N
@@ -160,16 +137,16 @@ theorem Perfect60At.of_isConj {x y : G} (h : Perfect60At x) (hxy : IsConj x y) :
   · rintro _ ⟨m, hm, rfl⟩
     refine (mem_centralizer_conj_singleton_iff (c := c) (x := x)
       (w := (MulAut.conj c) m)).mpr ?_
-    have h : c⁻¹ * (MulAut.conj c) m * c = m := by simpa using conj_conj_apply c m
+    have h : c⁻¹ * (MulAut.conj c) m * c = m := by simpa using bmstm_conj_inv_conj_apply c m
     rw [h]
     exact hMle hm
   · rw [← Subgroup.map_commutator, hMcomm]
-  · rw [Subgroup.card_map_of_injective (f := φ) (conjHom_injective c)]
+  · rw [Subgroup.card_map_of_injective (f := φ) (fc_conj_injective c)]
     exact hMcard
   · have hz : zpowers (c * x * c⁻¹) = (zpowers x).map φ := by
       rw [MonoidHom.map_zpowers]
       rfl
-    rw [hz, ← Subgroup.map_inf M (zpowers x) φ (conjHom_injective c), hMinf, Subgroup.map_bot]
+    rw [hz, ← Subgroup.map_inf M (zpowers x) φ (fc_conj_injective c), hMinf, Subgroup.map_bot]
 
 theorem WCommAt.of_isConj {a z z₁ x y : G} (h : WCommAt a z z₁ x) (hxy : IsConj x y) :
     WCommAt a z z₁ y := by

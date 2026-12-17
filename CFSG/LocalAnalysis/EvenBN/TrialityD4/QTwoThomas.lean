@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Invariants
 import CFSG.LocalAnalysis.EvenBN.TrialityD4.Levi
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -165,8 +166,8 @@ theorem dvc_conj_x₁ (β : d.Γ) {y : X} (hy : y ∈ d.D) :
           d.tr (β * (d.dvc y).2.2.1)) := by
   obtain ⟨b, c, e, g, h, rfl⟩ := d.mem_D_coords hy
   rw [dvc_nf]
-  have e5 : d.x₁ β * d.x₅ g * (d.x₁ β)⁻¹ = d.x₅ g := mul_mul_inv_eq_of_commute (d.commute₁₅ β g)
-  have e6 : d.x₁ β * d.x₆ h * (d.x₁ β)⁻¹ = d.x₆ h := mul_mul_inv_eq_of_commute (d.commute₁₆ β h)
+  have e5 : d.x₁ β * d.x₅ g * (d.x₁ β)⁻¹ = d.x₅ g := twDec_conj_eq_of_commute (d.commute₁₅ β g)
+  have e6 : d.x₁ β * d.x₆ h * (d.x₁ β)⁻¹ = d.x₆ h := twDec_conj_eq_of_commute (d.commute₁₆ β h)
   have ec : ∀ z : X, d.x₁ β * z * (d.x₁ β)⁻¹ = ⁅d.x₁ β, z⁆ * z := fun z => by
     rw [commutatorElement_def]
     group

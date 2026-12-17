@@ -24,7 +24,7 @@ theorem eq_of_isPGroup_of_le_of_normalizer {G : Type*} [Group G] [Finite G] {p :
     have : (⟨x, hx⟩ : Q) ∈ P' := h ▸ Subgroup.mem_top _
     exact this
   obtain ⟨q, hqN, hqP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent P' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent P' hlt)
   apply hqP
   have hqNG : (q : G) ∈ Subgroup.normalizer (P : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_

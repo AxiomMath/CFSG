@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONLocalQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Parts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,7 +21,7 @@ open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
 theorem on_card_centralizer {Y : Type} [Group Y] (h : IsSporadic Y .ONan) {a : Y}
     (ha : orderOf a = 2) : Nat.card ↥(centralizer ({a} : Set Y)) = 161280 := by
   obtain ⟨e⟩ := on_equiv_Pv h
-  rw [card_centralizer_of_mulEquiv e a,
+  rw [card_centralizer_congr e a,
     pv_card_centralizer _ (by rw [MulEquiv.orderOf_eq]; exact ha)]
 
 theorem on_pinned_pair : ∃ (ut : Pv) (Kt : Subgroup Pv), ut * ut = 1 ∧ ut ≠ 1 ∧
@@ -31,7 +33,7 @@ theorem on_pinned_pair : ∃ (ut : Pv) (Kt : Subgroup Pv), ut * ut = 1 ∧ ut �
     have h1 : (k : Equiv.Perm (Fin N)) ∈ onM := onL_le_M (Subgroup.mem_subgroupOf.1 hk)
     rw [onM_eq_centralizer_z] at h1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 h1.2)
-  · rw [card_subgroupOf, inf_of_le_right hLP, card_onL]
+  · rw [card_subgroupOf_eq_inf, inf_of_le_right hLP, card_onL]
 
 theorem on_rowExists (H : Type) [Group H] (L : Subgroup H) (hcov : OddCover .ONan L) :
     ∃ (K : Subgroup H) (u : H), ONQ H L K u := by

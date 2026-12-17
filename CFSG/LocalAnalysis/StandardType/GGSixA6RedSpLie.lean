@@ -74,7 +74,7 @@ theorem ggA6_spLie {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
   have hadm : StatedLieAdmissible .PSp m 2 f :=
     ⟨Nat.prime_two, hf, by omega, hne⟩
   have hZ : Subgroup.center (StatedSp m F) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := m) (F := F) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (K := F) (by omega)
   have hmodel : StatedClassicalModel
       (StatedSp m F ⧸ Subgroup.center (StatedSp m F)) .PSp m 2 f :=
     CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient (n := m) (F := F)

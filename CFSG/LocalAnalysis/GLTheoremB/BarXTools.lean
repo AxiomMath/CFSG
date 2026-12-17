@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
 public import CFSG.LocalAnalysis.GLTheoremB.BlockDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Open
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    (C : Subgroup G) : IsElemAbelian p (E.subgroupOf C) := CFSG.Open.IsElemAbelian.subgroupOf hE C
 
 theorem injective_barX_comp {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsPGroup p E)
     (hEC : E ≤ C) :
@@ -41,7 +38,7 @@ theorem injective_barX_comp {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : Is
 omit [Finite G] in
 theorem isElemAbelian_barX {p : ℕ} {C B : Subgroup G} (hB : IsElemAbelian p B) :
     IsElemAbelian p (barX p C B) :=
-  CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hB C) _
+  CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf hB C) _
 
 theorem rank_barX_of_isPGroup {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsPGroup p E)
     (hEC : E ≤ C) : CFSG.Open.pRank p (barX p C E) = CFSG.Open.pRank p E := by
@@ -81,29 +78,6 @@ theorem exists_le_barX_eq {p : ℕ} (hp : p.Prime) {C B : Subgroup G} (hB : IsPG
         (B.subgroupOf C).subtype_injective, ← hEQ,
       pRank_map_eq_of_injective hp.one_lt f hfi]
 
-omit [Finite G] in
-theorem normalizer_subgroupOf_eq {C E : Subgroup G} (hEC : E ≤ C) :
-    Subgroup.normalizer ((E.subgroupOf C : Subgroup ↥C) : Set ↥C) =
-      (Subgroup.normalizer (E : Set G)).subgroupOf C := by
-  ext c
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have := (h ⟨g, hEC hg⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hg)
-      simpa [Subgroup.mem_subgroupOf] using this
-    · intro hg
-      have hgC : g ∈ C := by
-        have : (c : G) * g * (c : G)⁻¹ ∈ C := hEC hg
-        have := C.mul_mem (C.mul_mem (C.inv_mem c.2) this) c.2
-        simpa [mul_assoc] using this
-      have := (h ⟨g, hgC⟩).2 (by simpa [Subgroup.mem_subgroupOf] using hg)
-      simpa [Subgroup.mem_subgroupOf] using this
-  · intro h y
-    have := h (y : G)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem normalizer_barX_le {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsPGroup p E)
     (hEC : E ≤ C) :
     Subgroup.normalizer ((barX p C E : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C)) :
@@ -113,7 +87,7 @@ theorem normalizer_barX_le {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsP
   have hEp : IsPGroup p (E.subgroupOf C) := hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEC).symm
   have h := normalizer_map_quotient_le (GLAPPrimeCore p ↥C)
     ((Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card) hEp
-  rw [normalizer_subgroupOf_eq hEC] at h
+  rw [normalizer_subgroupOf hEC] at h
   exact h
 
 theorem le_of_barX_le_glbCore {p : ℕ} (hp : p.Prime) {C B M' L : Subgroup G} (k : ℕ)
@@ -243,3 +217,62 @@ theorem le_normalizer_alphaOf (p : ℕ) (M : Subgroup G) :
   rwa [gLBConj_gLBConj_inv] at h2
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_barX' {C E : Subgroup G} (hE : IsPGroup 3 E) (hEC : E ≤ C) :
+    Nat.card (barX 3 C E) = Nat.card E := by
+  set f := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)).comp (E.subgroupOf C).subtype with hf
+  have hfi := injective_barX_comp Nat.prime_three hE hEC
+  have hrange : f.range = barX 3 C E := by
+    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
+    rfl
+  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv.symm,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv]
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem isQuasisimple_quot_of_component {p : ℕ} (hp : p.Prime) {C L : Subgroup G}
+    (hL : GLAPComponent p C L) : CFSG.Open.IsQuasisimple (↥L ⧸ GLAPPrimeCore p ↥L) :=
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
+    (quotEquivBarX hp hL.1 hL.2.1).symm (show IsComponentOf (barX p C L) ⊤ from hL.2.2.1).2.2
+
+end CFSG.HardMathSupport.Solomon.LocalBalance
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem i224_card_barX {p : ℕ} (hp : p.Prime) {X E : Subgroup G} (hE : IsPGroup p E)
+    (hEX : E ≤ X) : Nat.card (barX p X E) = Nat.card E := by
+  set f := (QuotientGroup.mk' (GLAPPrimeCore p ↥X)).comp (E.subgroupOf X).subtype with hf
+  have hfi := injective_barX_comp hp hE hEX
+  have hrange : f.range = barX p X E := by
+    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
+    rfl
+  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv.symm,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv]
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b

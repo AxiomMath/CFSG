@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R1OddL3Inputs
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L125Cop
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L125W
 import CFSG.GH74.GLS.Stage2.OddAut.SL2OddNormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -135,7 +136,7 @@ theorem uc22s2112l3p_lift {L : Subgroup G} {b : G} (hb : b ∈ normalizer (L : S
   obtain ⟨φ, hφ, -⟩ := uc22s2112r34_exists_fixHom hb hbp hbN
   refine ⟨fun r hr => ?_, ?_⟩
   · have hY' : Nat.card Y = p * (p ^ 2 - 1) := by
-      rw [Nat.card_congr eY.toEquiv, CFSG.GH74.GLS.Stage2.OddAut.SL2Odd.card_sl2, Nat.card_zmod]
+      rw [Nat.card_congr eY.toEquiv, card_specialLinearGroup_two, Nat.card_zmod]
     exact (hr.trans (hY' ▸ Subgroup.card_dvd_of_le hY)).trans (Subgroup.card_dvd_of_surjective hφ)
   let ε : ZMod p ≃+* GaloisField p 1 := (GaloisField.equivZmodP p).symm.toRingEquiv
   let π : SL(2, ZMod p) →* PSL(2, GaloisField p 1) :=

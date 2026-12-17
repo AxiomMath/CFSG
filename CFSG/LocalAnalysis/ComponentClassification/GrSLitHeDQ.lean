@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeUComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,30 +13,6 @@ open scoped Pointwise
 namespace HeDQ
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem exists_mul_of_mem_sup {A B : Subgroup Q} (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    {k : Q} (hk : k ∈ A ⊔ B) : ∃ m ∈ A, ∃ n ∈ B, m * n = k := by
-  have hle : A ≤ normalizer (B : Set Q) := fun x hx => by
-    rw [mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [hAB x hx y hy, mul_inv_cancel_right]
-      exact hy
-    · intro hy
-      have h1 := hAB _ (inv_mem hx) _ hy
-      have h2 : y = x * y * x⁻¹ := by
-        calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-          _ = x * y * x⁻¹ * x⁻¹ * x := by rw [h1]
-          _ = x * y * x⁻¹ := by group
-      rw [h2]
-      exact hy
-  have hk' : k ∈ (A : Set Q) * (B : Set Q) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B hle]
-    exact hk
-  obtain ⟨m, hm, n, hn, hmn⟩ := Set.mem_mul.mp hk'
-  exact ⟨m, hm, n, hn, hmn⟩
 
 variable {A B : Subgroup Q} {α : Q}
 
@@ -75,7 +52,7 @@ theorem mem_range_iff (hα : α * α = 1) (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y
   have hainv : α⁻¹ = α := inv_eq_of_mul_eq_one_right hα
   constructor
   · rintro ⟨hk, hkα⟩
-    obtain ⟨m, hm, n, hn, rfl⟩ := exists_mul_of_mem_sup hAB hk
+    obtain ⟨m, hm, n, hn, rfl⟩ := exists_mul_of_mem_sup' hAB hk
     have hc : m * n * α = α * (m * n) := mem_centralizer_singleton_iff.mp hkα
     have h1 : (α * n * α⁻¹) * (α * m * α⁻¹) = m * n := by
       have h2 : (α * m * α⁻¹) * (α * n * α⁻¹) = m * n := by
@@ -103,7 +80,7 @@ theorem mem_range_iff (hα : α * α = 1) (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y
     exact ⟨⟨m, hm⟩, by rw [delta_apply, hn']⟩
   · rintro ⟨x, rfl⟩
     rw [delta_apply]
-    refine mem_inf.mpr ⟨mul_mem (mem_sup_left x.2) (mem_sup_right (hαA x x.2)), ?_⟩
+    refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (hαA x x.2)), ?_⟩
     rw [mem_centralizer_singleton_iff]
     have h := hAB x x.2 _ (hαA x x.2)
     calc (x : Q) * (α * x * α⁻¹) * α = (α * x * α⁻¹) * x * α := by rw [h]
@@ -184,7 +161,7 @@ theorem exists_central_involution (hα : α * α = 1) (hAB : ∀ x ∈ A, ∀ y 
       calc (α * x * α⁻¹) * b = α * ((x : Q) * (α⁻¹ * b * α)) * α⁻¹ := by group
         _ = α * ((α⁻¹ * b * α) * x) * α⁻¹ := by rw [h]
         _ = b * (α * x * α⁻¹) := by group
-    exact ⟨HeUC.commute_of_le_sup hxA hxB hg, HeUC.commute_of_le_sup hαxA hαxB hg⟩
+    exact ⟨commute_of_le_sup hxA hxB hg, commute_of_le_sup hαxA hαxB hg⟩
   refine ⟨fun v hv g hg => ?_, ?_⟩
   · obtain ⟨x, rfl, hx⟩ := hcen v hv
     obtain ⟨h1, h2⟩ := hcomm x hx g hg

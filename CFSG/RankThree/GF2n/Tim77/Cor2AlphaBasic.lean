@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim77.Cor2Hyp
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailLieStmts
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.RankThree.GF2n.Stroth80.Sec311Cover
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -14,27 +15,6 @@ open CFSG.RankThree.GF2n.Stroth80
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem tim77_conj_inv_conj (g : G) (W : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g W) = W := by
-  rw [← CFSG.RankThree.GF2n.conjSubgroup_mul, inv_mul_cancel,
-    CFSG.RankThree.GF2n.conjSubgroup_one]
-
-omit [Finite G] in
-theorem tim77_conj_conj_inv (g : G) (W : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ W) = W := by
-  rw [← CFSG.RankThree.GF2n.conjSubgroup_mul, mul_inv_cancel,
-    CFSG.RankThree.GF2n.conjSubgroup_one]
-
-omit [Finite G] in
-theorem tim77_conj_mono (g : G) {X Y : Subgroup G} (h : X ≤ Y) :
-    conjSubgroup g X ≤ conjSubgroup g Y :=
-  Subgroup.map_mono h
-
-omit [Finite G] in
-theorem tim77_conj_bot (g : G) : conjSubgroup g (⊥ : Subgroup G) = ⊥ :=
-  Subgroup.map_bot _
 
 omit [Finite G] in
 theorem tim77_commutator_conj (g : G) (X Y : Subgroup G) :
@@ -96,12 +76,12 @@ theorem normalizerIn_conj_ne_bot_of (g : G) {X Y : Subgroup G}
     intro e
     apply hz1
     exact Subtype.ext e
-  have hzY : conjSubgroup z Y = Y := CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr hzN
+  have hzY : conjSubgroup z Y = Y := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hzN
   have hN : conjSubgroup (g * z * g⁻¹) (conjSubgroup g Y) = conjSubgroup g Y := by
     rw [← CFSG.RankThree.GF2n.conjSubgroup_mul, show g * z * g⁻¹ * g = g * z by group,
       CFSG.RankThree.GF2n.conjSubgroup_mul, hzY]
   have hmem : g * z * g⁻¹ ∈ normalizerIn (conjSubgroup g X) (conjSubgroup g Y) := by
-    refine Subgroup.mem_inf.mpr ⟨?_, CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mp hN⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hN⟩
     rw [mem_conjSubgroup, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
     exact hzX
   rw [Subgroup.ne_bot_iff_exists_ne_one]
@@ -116,7 +96,7 @@ theorem normalizerIn_conj_ne_bot_iff (g : G) (X Y : Subgroup G) :
   constructor
   · intro h
     have h' := normalizerIn_conj_ne_bot_of g⁻¹ h
-    rwa [tim77_conj_inv_conj, tim77_conj_inv_conj] at h'
+    rwa [Tim78.EndHelp.conj_inv_conj, Tim78.EndHelp.conj_inv_conj] at h'
   · exact normalizerIn_conj_ne_bot_of g
 
 omit [Finite G] in
@@ -171,17 +151,17 @@ theorem wac_conj_le (A : Subgroup G) (g : G) :
   have hm : conjSubgroup (g⁻¹ * h * g) A ≤ Subgroup.centralizer (A : Set G) :=
     (le_centralizer_conj_iff g _ _).mp (by rw [e]; exact hh)
   rw [← e]
-  exact tim77_conj_mono g (conj_le_WAC hm)
+  exact Tim79a.tiPair_conj_mono g (conj_le_WAC hm)
 
 omit [Finite G] in
 theorem wac_conj (A : Subgroup G) (g : G) : WAC (conjSubgroup g A) = conjSubgroup g (WAC A) := by
   refine le_antisymm (wac_conj_le A g) ?_
   have h2 : WAC A ≤ conjSubgroup g⁻¹ (WAC (conjSubgroup g A)) := by
     have h := wac_conj_le (conjSubgroup g A) g⁻¹
-    rwa [tim77_conj_inv_conj] at h
+    rwa [Tim78.EndHelp.conj_inv_conj] at h
   calc conjSubgroup g (WAC A) ≤ conjSubgroup g (conjSubgroup g⁻¹ (WAC (conjSubgroup g A))) :=
-        tim77_conj_mono g h2
-    _ = WAC (conjSubgroup g A) := tim77_conj_conj_inv g _
+        Tim79a.tiPair_conj_mono g h2
+    _ = WAC (conjSubgroup g A) := sec414_conj_inv_conj g _
 
 theorem commute_of_mem_conj {A : Subgroup G} (hroot : IsRootType 2 A) {g h x y : G}
     (hx : x ∈ conjSubgroup g A) (hx1 : x ≠ 1) (hy : y ∈ conjSubgroup h A) (hy1 : y ≠ 1)
@@ -202,26 +182,6 @@ theorem commute_of_mem_conj {A : Subgroup G} (hroot : IsRootType 2 A) {g h x y :
   rw [hk] at hcomm
   intro a ha b hb
   exact (hcomm b hb a ha).symm
-
-omit [Finite G] in
-theorem tim77_commutator_mul_left {x x' y : G} (h : x * ⁅x', y⁆ = ⁅x', y⁆ * x) :
-    ⁅x * x', y⁆ = ⁅x', y⁆ * ⁅x, y⁆ := by
-  simp only [commutatorElement_def] at h ⊢
-  calc x * x' * y * (x * x')⁻¹ * y⁻¹
-      = x * (x' * y * x'⁻¹ * y⁻¹) * x⁻¹ * (x * y * x⁻¹ * y⁻¹) := by group
-    _ = (x' * y * x'⁻¹ * y⁻¹) * x * x⁻¹ * (x * y * x⁻¹ * y⁻¹) := by rw [h]
-    _ = (x' * y * x'⁻¹ * y⁻¹) * (x * y * x⁻¹ * y⁻¹) := by group
-
-omit [Finite G] in
-theorem tim77_commutator_mul_right {a b c : G} (h : b * ⁅a, c⁆ = ⁅a, c⁆ * b) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def] at h ⊢
-  have hbU : b * (a * c * a⁻¹ * c⁻¹) * b⁻¹ = a * c * a⁻¹ * c⁻¹ := by
-    rw [h]
-    group
-  calc a * (b * c) * a⁻¹ * (b * c)⁻¹
-      = (a * b * a⁻¹ * b⁻¹) * (b * (a * c * a⁻¹ * c⁻¹) * b⁻¹) := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * (a * c * a⁻¹ * c⁻¹) := by rw [hbU]
 
 theorem commutator_wac_eq {A : Subgroup G} (hA : IsElemAbelian 2 A) (_hTI : IsTI A)
     (hroot : IsRootType 2 A) (hW : ⁅WAC A, WAC A⁆ ≤ A) (hne : ⁅WAC A, WAC A⁆ ≠ ⊥) :
@@ -269,7 +229,7 @@ theorem commutator_wac_eq {A : Subgroup G} (hA : IsElemAbelian 2 A) (_hTI : IsTI
     by_contra hxne
     exact hxb (x : G) x.2 (fun e => hxne (Subtype.ext e)) h2
   have hcard : Nat.card A ≤ Nat.card ↥(⁅WAC A, WAC A⁆) := by
-    rw [← CFSG.RankThree.GF2n.card_conjSubgroup g A]
+    rw [← Stroth80.natCard_conjSubgroup g A]
     exact Nat.card_le_card_of_injective φ hφinj
   exact Subgroup.eq_of_le_of_card_ge hW hcard
 
@@ -344,7 +304,7 @@ theorem isConj_core {A : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : IsTI A)
           Subgroup.commutator_mono hWle hWle
         _ = conjSubgroup g A := hcomm_g
     have hAeq : A = conjSubgroup g A :=
-      Subgroup.eq_of_le_of_card_ge hAle (le_of_eq (CFSG.RankThree.GF2n.card_conjSubgroup g A))
+      Subgroup.eq_of_le_of_card_ge hAle (le_of_eq (Stroth80.natCard_conjSubgroup g A))
     exact hτA (by rw [hAeq]; exact hτ)
   have hmW : ∀ x ∈ conjSubgroup m A, x ∈ WAC A := fun x hx => conj_le_WAC hm hx
   have hτx : ∀ x ∈ conjSubgroup m A, ⁅τ, x⁆ ∈ A := fun x hx =>
@@ -363,7 +323,7 @@ theorem isConj_core {A : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : IsTI A)
     have hx1G : (x : G) ≠ 1 := fun e => hxne (Subtype.ext e)
     exact hx0τ (commute_of_mem_conj hroot x.2 hx1G hτ hτ1 h2.symm x0 hx0 τ hτ)
   have hφbij : Function.Bijective φ :=
-    hφinj.bijective_of_nat_card_le (le_of_eq (CFSG.RankThree.GF2n.card_conjSubgroup m A).symm)
+    hφinj.bijective_of_nat_card_le (le_of_eq (Stroth80.natCard_conjSubgroup m A).symm)
   intro b hb
   obtain ⟨x, hx⟩ := hφbij.2 ⟨b, hb⟩
   have hxb : ⁅τ, (x : G)⁆ = b := congrArg Subtype.val hx
@@ -384,13 +344,13 @@ theorem isConj_mul_of_not_mem {A : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : I
   have hroot' := isRootType_conj hroot k
   have hW' : ⁅WAC (conjSubgroup k A), WAC (conjSubgroup k A)⁆ ≤ conjSubgroup k A := by
     rw [wac_conj, tim77_commutator_conj]
-    exact tim77_conj_mono k hW
+    exact Tim79a.tiPair_conj_mono k hW
   have hne' : ⁅WAC (conjSubgroup k A), WAC (conjSubgroup k A)⁆ ≠ ⊥ := by
     rw [wac_conj, tim77_commutator_conj]
     intro h0
     apply hne
-    have e := tim77_conj_inv_conj k ⁅WAC A, WAC A⁆
-    rw [h0, tim77_conj_bot] at e
+    have e := Tim78.EndHelp.conj_inv_conj k ⁅WAC A, WAC A⁆
+    rw [h0, Tim79a.tiPair_conj_bot] at e
     exact e.symm
   have hk' : conjSubgroup (g * k⁻¹) (conjSubgroup k A) ≤
       Subgroup.centralizer ((conjSubgroup k A : Subgroup G) : Set G) := by

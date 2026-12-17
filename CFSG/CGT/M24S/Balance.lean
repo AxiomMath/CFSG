@@ -4,6 +4,7 @@ public import CFSG.CGT.M24S.Defs
 import CFSG.GroupTheory.ThompsonAxB
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,104 +15,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-private theorem mul_comm_of_mem {T : Subgroup G} (hT : IsElemAbelian 2 T) {a b : G}
-    (ha : a ∈ T) (hb : b ∈ T) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hT ha hb
-
-private theorem inv_eq_self_of_mem {T : Subgroup G} (hT : IsElemAbelian 2 T) {a : G}
-    (ha : a ∈ T) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hT.2 a ha)
-
-private theorem eq_one_of_sq_eq_one_of_odd {x : G} (h2 : x ^ 2 = 1) (hodd : Odd (orderOf x)) :
-    x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr even_two)
-
-private theorem isPGroup_of_isElemAbelian {T : Subgroup G} (hT : IsElemAbelian 2 T) :
-    IsPGroup 2 T := CFSG.Open.IsElemAbelian.isPGroup hT
-
-private theorem isPGroup_zpowers_of_sq_eq_one {b : G} (hb : b ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers b) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨1, Subtype.ext ?_⟩
-  change (b ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
-
-private theorem oddCoreOf_le (B : Subgroup G) : oddCoreOf B ≤ B :=
-  Subgroup.map_subtype_le _
-
-private theorem conj_mem_oddCoreOf {B : Subgroup G} {b q : G} (hb : b ∈ B)
-    (hq : q ∈ oddCoreOf B) : b * q * b⁻¹ ∈ oddCoreOf B := by
-  obtain ⟨q₀, hq₀, rfl⟩ := Subgroup.mem_map.mp hq
-  exact ⟨_, (CFSG.pPrimeCore_normal (p := 2) (G := B)).conj_mem q₀ hq₀ ⟨b, hb⟩, rfl⟩
-
 variable [Finite G]
 
 private theorem odd_card_oddCoreOf (B : Subgroup G) : Odd (Nat.card (oddCoreOf B)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [oddCoreOf, Subgroup.card_map_of_injective B.subtype_injective]
   exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := B))
-
-private theorem odd_orderOf_of_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : g ∈ oddCoreOf B) :
-    Odd (orderOf g) :=
-  (odd_card_oddCoreOf B).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hg)
-
-private theorem commute_of_thompson_A_times_B {Q B : Subgroup G} {c : G} (hQ : IsPGroup 2 Q)
-    (hB : IsPGroup 2 B) (hcQ : c ∈ Subgroup.normalizer (Q : Set G))
-    (hBQ : B ≤ Subgroup.normalizer (Q : Set G)) (hc : Odd (orderOf c))
-    (hcB : ∀ b ∈ B, c * b = b * c)
-    (hfix : ∀ q ∈ Q, (∀ b ∈ B, q * b = b * q) → c * q = q * c) :
-    ∀ q ∈ Q, c * q = q * c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A := Subgroup.zpowers c with hAdef
-  have hAQ : A ≤ Subgroup.normalizer (Q : Set G) := Subgroup.zpowers_le.mpr hcQ
-  let α : A →* MulAut Q := Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ)
-  let β : B →* MulAut Q := Q.normalizerMonoidHom.comp (Subgroup.inclusion hBQ)
-  have hα : ∀ (a : A) (q : Q), ((α a q : Q) : G) = (a : G) * q * (a : G)⁻¹ := fun _ _ => rfl
-  have hβ : ∀ (b : B) (q : Q), ((β b q : Q) : G) = (b : G) * q * (b : G)⁻¹ := fun _ _ => rfl
-  have hA2 : ¬ 2 ∣ Nat.card A := by
-    rw [hAdef, Nat.card_zpowers]
-    exact Nat.odd_iff.mp hc |> fun h => by omega
-  have hab : ∀ (a : A) (b : B), (a : G) * b = b * a := by
-    rintro ⟨a, ha⟩ ⟨b, hb⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    exact (Commute.zpow_left (hcB b hb) k).eq
-  have hcomm : ∀ a b, α a * β b = β b * α a := by
-    intro a b
-    ext q
-    simp only [MulAut.mul_apply]
-    rw [hα, hβ, hβ, hα]
-    calc (a : G) * ((b : G) * q * (b : G)⁻¹) * (a : G)⁻¹
-        = ((a : G) * b) * q * ((a : G) * b)⁻¹ := by group
-      _ = ((b : G) * a) * q * ((b : G) * a)⁻¹ := by rw [hab a b]
-      _ = (b : G) * ((a : G) * q * (a : G)⁻¹) * (b : G)⁻¹ := by group
-  have hfix' : ∀ a r, (∀ b, β b r = r) → α a r = r := by
-    rintro ⟨a, ha⟩ r hr
-    have hrB : ∀ b ∈ B, (r : G) * b = b * r := by
-      intro b hb
-      have h := congrArg Subtype.val (hr ⟨b, hb⟩)
-      rw [hβ] at h
-      calc (r : G) * b = b * r * b⁻¹ * b := by rw [h]
-        _ = b * r := by group
-    have hcr := hfix r r.2 hrB
-    apply Subtype.ext
-    rw [hα]
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    have : Commute (c ^ k) (r : G) := Commute.zpow_left hcr k
-    change c ^ k * r * (c ^ k)⁻¹ = r
-    rw [this.eq]
-    group
-  have h := CFSG.GroupTheory.thompson_A_times_B hQ hA2 hB α β hcomm hfix'
-  intro q hq
-  have hq' := congrArg (fun φ : MulAut Q => ((φ ⟨q, hq⟩ : Q) : G))
-    (h ⟨c, Subgroup.mem_zpowers c⟩)
-  rw [hα] at hq'
-  change c * q * c⁻¹ = ((1 : MulAut Q) ⟨q, hq⟩ : G) at hq'
-  rw [MulAut.one_apply] at hq'
-  calc c * q = c * q * c⁻¹ * c := by group
-    _ = q * c := by rw [hq']
 
 theorem four_le_card_inf_centralizer_of_sq_eq_one {T : Subgroup G} (hT : IsElemAbelian 2 T)
     (hcard : Nat.card T = 16) {v : G} (hv : v ∈ Subgroup.normalizer (T : Set G))
@@ -127,7 +36,7 @@ theorem four_le_card_inf_centralizer_of_sq_eq_one {T : Subgroup G} (hT : IsElemA
         rw [one_mul, mul_one, hvv])
       map_mul' := fun s t => Subtype.ext (by
         change (s : G) * t * (v * (s * t) * v) = s * (v * s * v) * (t * (v * t * v))
-        have hc := mul_comm_of_mem hT t.2 (hvT s s.2)
+        have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT t.2 (hvT s s.2)
         have h1 : v * ((s : G) * t) * v = (v * s * v) * (v * t * v) := by
           calc v * ((s : G) * t) * v = v * s * (v * v) * t * v := by rw [hvv]; group
             _ = (v * s * v) * (v * t * v) := by group
@@ -146,13 +55,13 @@ theorem four_le_card_inf_centralizer_of_sq_eq_one {T : Subgroup G} (hT : IsElemA
     have h1 : (t : G) * (v * t * v) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp ht)
     rw [Subgroup.mem_subgroupOf]
     apply hmemF
-    rw [eq_inv_of_mul_eq_one_right h1, inv_eq_self_of_mem hT t.2]
+    rw [eq_inv_of_mul_eq_one_right h1, OddStandard.SmallF3.Omega.local_u_inv hT t.2]
   have hrange : φ.range ≤ F.subgroupOf T := by
     rintro _ ⟨t, rfl⟩
     rw [Subgroup.mem_subgroupOf]
     apply hmemF
     change v * ((t : G) * (v * t * v)) * v = t * (v * t * v)
-    have hc := mul_comm_of_mem hT t.2 (hvT t t.2)
+    have hc := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT t.2 (hvT t t.2)
     calc v * ((t : G) * (v * t * v)) * v = v * ((v * t * v) * t) * v := by rw [hc]
       _ = (v * v) * t * v * t * v := by group
       _ = t * v * t * v := by rw [hvv, one_mul]
@@ -176,15 +85,15 @@ private theorem mem_oddCore_of_odd (hT : IsElemAbelian 2 T) (hL : LocalFacts T H
   set C := Subgroup.centralizer (T : Set G) with hC
   set K := oddCoreOf C with hK
   have hTC : T ≤ C := fun t ht => Subgroup.mem_centralizer_iff.mpr fun s hs =>
-    mul_comm_of_mem hT hs ht
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT hs ht
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := fun t ht =>
-    Subgroup.mem_normalizer_iff.mpr fun k => ⟨fun hk => conj_mem_oddCoreOf (hTC ht) hk,
-      fun hk => by simpa [mul_assoc] using conj_mem_oddCoreOf (C.inv_mem (hTC ht)) hk⟩
+    Subgroup.mem_normalizer_iff.mpr fun k => ⟨fun hk => Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem (hTC ht) hk,
+      fun hk => by simpa [mul_assoc] using Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem (C.inv_mem (hTC ht)) hk⟩
   have hcTK : c ∈ (T : Set G) * (K : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right T K hTK, ← hCT]
     exact hc
   obtain ⟨t, ht, k, hk, rfl⟩ := Set.mem_mul.mp hcTK
-  have htk : Commute t k := Subgroup.mem_centralizer_iff.mp (oddCoreOf_le C hk) t ht
+  have htk : Commute t k := Subgroup.mem_centralizer_iff.mp (A8S.oddCoreOf_le C hk) t ht
   obtain ⟨j, hj⟩ := hodd
   have h1 : t ^ orderOf (t * k) * k ^ orderOf (t * k) = 1 := by
     rw [← htk.mul_pow, pow_orderOf_eq_one]
@@ -193,7 +102,7 @@ private theorem mem_oddCore_of_odd (hT : IsElemAbelian 2 T) (hL : LocalFacts T H
   have htK : t ∈ K := by
     rw [← htm, eq_inv_of_mul_eq_one_left h1]
     exact K.inv_mem (K.pow_mem hk _)
-  rw [eq_one_of_sq_eq_one_of_odd (hT.2 t ht) (odd_orderOf_of_mem_oddCoreOf htK), one_mul]
+  rw [eq_one_of_sq_eq_one_of_odd (hT.2 t ht) (Holt.H78.FinalC.odd_orderOf_of_mem_oddCoreOf htK), one_mul]
   exact hk
 
 theorem le_oddCore_of_balance (h : Hyp T H) (hL : LocalFacts T H) {b : G}
@@ -207,8 +116,8 @@ theorem le_oddCore_of_balance (h : Hyp T H) (hL : LocalFacts T H) {b : G}
   have hcodd : Odd (orderOf c) := hW.of_dvd_nat (Subgroup.orderOf_dvd_natCard W hc)
   refine mem_oddCore_of_odd hT hL (Subgroup.mem_centralizer_iff.mpr fun t ht => ?_) hcodd
   have hcb : c * b = b * c := Subgroup.mem_centralizer_singleton_iff.mp (hWb hc)
-  refine (commute_of_thompson_A_times_B (B := Subgroup.zpowers b) (isPGroup_of_isElemAbelian hT)
-    (isPGroup_zpowers_of_sq_eq_one hb2) (hWT hc) (Subgroup.zpowers_le.mpr hb) hcodd
+  refine (LargeExtraspecial.AS35M.commute_of_thompson_AxB (B := Subgroup.zpowers b) (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hT)
+    (frattini_isPGroup_zpowers hb2) (hWT hc) (Subgroup.zpowers_le.mpr hb) hcodd
     (fun x hx => ?_) (fun q hq hqB => ?_) t ht).symm
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (Commute.zpow_right hcb k).eq
@@ -229,9 +138,9 @@ private theorem mem_normalizer_oddCore_of_commute (hL : LocalFacts T H) {y u : G
   have huC : u ∈ Subgroup.centralizer ({y} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hu
   rw [← hL.oddCore_eq y hy hy1]
-  refine Subgroup.mem_normalizer_iff.mpr fun k => ⟨fun hk => conj_mem_oddCoreOf huC hk,
+  refine Subgroup.mem_normalizer_iff.mpr fun k => ⟨fun hk => Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem huC hk,
     fun hk => ?_⟩
-  simpa [mul_assoc] using conj_mem_oddCoreOf (Subgroup.inv_mem _ huC) hk
+  simpa [mul_assoc] using Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem (Subgroup.inv_mem _ huC) hk
 
 theorem conjSubgroup_oddCore_eq_of_commute (h : Hyp T H) (hL : LocalFacts T H) {g x y : G}
     (hx : x ∈ T) (hx1 : x ≠ 1) (hy : y ∈ T) (hy1 : y ≠ 1)
@@ -249,7 +158,7 @@ theorem conjSubgroup_oddCore_eq_of_commute (h : Hyp T H) (hL : LocalFacts T H) {
     intro k hk
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hc : (g⁻¹ * k * g) * y = y * (g⁻¹ * k * g) :=
-      (Subgroup.mem_centralizer_iff.mp (oddCoreOf_le _ ((hmemKg k).mp hk)) y hy).symm
+      (Subgroup.mem_centralizer_iff.mp (A8S.oddCoreOf_le _ ((hmemKg k).mp hk)) y hy).symm
     calc k * y' = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by rw [hy']; group
       _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [hc]
       _ = y' * k := by rw [hy']; group
@@ -266,7 +175,7 @@ theorem conjSubgroup_oddCore_eq_of_commute (h : Hyp T H) (hL : LocalFacts T H) {
     rw [hmemKg, hmemKg, hn (g⁻¹ * k * g), he]
   set F := T ⊓ Subgroup.centralizer ({y'} : Set G) with hF
   have hFab : IsElemAbelian 2 F :=
-    ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_mem hT (Subgroup.mem_inf.mp a.2).1
+    ⟨⟨⟨fun a b => Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT (Subgroup.mem_inf.mp a.2).1
       (Subgroup.mem_inf.mp b.2).1)⟩⟩, fun a ha => hT.2 a (Subgroup.mem_inf.mp ha).1⟩
   have hF4 : 2 ^ 2 ≤ Nat.card F := by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
@@ -289,7 +198,7 @@ theorem conjSubgroup_oddCore_eq_of_commute (h : Hyp T H) (hL : LocalFacts T H) {
     · exact inf_le_left.trans hKgy
     · intro t ht hty w hw
       have htf : t ∈ Subgroup.centralizer ({f} : Set G) :=
-        Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_mem hT ht hfT)
+        Subgroup.mem_centralizer_singleton_iff.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT ht hfT)
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hNKg t hty) w).mp
         (Subgroup.mem_inf.mp hw).1, ?_⟩
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ htf (Subgroup.mem_inf.mp hw).2)

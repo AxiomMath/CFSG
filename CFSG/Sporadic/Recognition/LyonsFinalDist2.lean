@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2Inputs
 public import CFSG.Sporadic.Recognition.LyonsFinalFamiliesBase
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -13,10 +14,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Spo
 section Words
 
 variable {G : Type*} [Group G]
-
-theorem lift_mk_nil (g : Fin 6 → G) :
-    FreeGroup.lift g (FreeGroup.mk ([] : List (Fin 6 × Bool))) = 1 := by
-  rw [← FreeGroup.one_eq_mk, map_one]
 
 theorem lift_mk_cons (g : Fin 6 → G) (l : Fin 6 × Bool) (w : List (Fin 6 × Bool)) :
     FreeGroup.lift g (FreeGroup.mk (l :: w)) =

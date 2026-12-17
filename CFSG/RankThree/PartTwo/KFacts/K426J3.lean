@@ -1,10 +1,13 @@
 module
 
 public import Certificates.Certificate8058
-public import Certificates.Certificate8059
 public import CFSG.RankThree.PartTwo.KFacts.K426Cover
 public import CFSG.RankThree.PartTwo.KFacts.K426A6
 public import CFSG.Sporadic.Schreier.PairJ3Order
+import Certificates.Kernel.CosetW.Assembly
+import Certificates.Kernel.K426.J3TFacts
+public import CFSG.Certificates.CosetTableCompactPresented
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -40,11 +43,6 @@ theorem j3t_derived_check :
       detOK 6156 j3tDGens j3tG j3tWu j3tWv 1 = true :=
   Certificates.certificate8058.2.2
 
-theorem j3t_lift_check : cyclicCheckC j3tLiftRels [2] 4 2000 90 = true :=
-  Certificates.certificate8059
-
-theorem j3tKeys_lt : ∀ q ∈ j3tKeys, q < 6156 := by decide
-
 theorem mem_j3P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 6156)} (hG : Rep 6156 g G)
     (h : siftA 6156 PairJ3.levels PairJ3.baseArr 0 g = true) : G ∈ j3P := by
   rw [j3P_eq_original]
@@ -53,7 +51,7 @@ theorem mem_j3P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 6156)} (hG : Rep 61
 
 theorem factorization_card_j3P_three : (Nat.card j3P).factorization 3 = 5 := by
   rw [card_j3P, show (50232960 : ℕ) = 3 ^ 5 * 206720 by norm_num]
-  exact factorization_pow_mulG Nat.prime_three (by norm_num)
+  exact factorization_pow_mul Nat.prime_three (by norm_num)
 
 @[expose] noncomputable def j3tXA : Equiv.Perm (Fin 6156) := permOfArr 6156 j3tReps[0]!
 
@@ -70,14 +68,14 @@ theorem j3t_caseA :
       Nat.card (closure (permsA 6156 j3tCAGens)) = 1080 := by
   rw [j3P_eq_original]
   exact centralizer_eq_of_ptailOK' j3ChainArrays (by norm_num) PairJ3.chain_check.1
-    (rep_of_validA (j3tReps_spec (by norm_num)).1) j3tKeys_lt j3t_cases_check.1
+    (rep_of_validA (j3tReps_spec (by norm_num)).1) CertificateChecks.KernelK426J3.keys_lt j3t_cases_check.1
 
 theorem j3t_caseB :
     closure (permsA 6156 j3tCBGens) = centralizer {j3tXB} ⊓ j3P ∧
       Nat.card (closure (permsA 6156 j3tCBGens)) = 243 := by
   rw [j3P_eq_original]
   exact centralizer_eq_of_ptailOK' j3ChainArrays (by norm_num) PairJ3.chain_check.1
-    (rep_of_validA (j3tReps_spec (by norm_num)).1) j3tKeys_lt j3t_cases_check.2
+    (rep_of_validA (j3tReps_spec (by norm_num)).1) CertificateChecks.KernelK426J3.keys_lt j3t_cases_check.2
 
 set_option maxRecDepth 20000 in
 theorem j3t_fusion {x : Equiv.Perm (Fin 6156)} (hx : x ∈ j3P) (hxo : orderOf x = 3) :
@@ -87,14 +85,14 @@ theorem j3t_fusion {x : Equiv.Perm (Fin 6156)} (hx : x ∈ j3P) (hxo : orderOf x
     exact inf_le_right
   have hQcard :
       Nat.card (closure (permsA 6156 j3tCBGens)) = 3 ^ (Nat.card j3P).factorization 3 := by
-    rw [factorization_card_j3P_three, linesOK3_card j3tKeys_lt j3t_lines_check.1]
+    rw [factorization_card_j3P_three, linesOK3_card CertificateChecks.KernelK426J3.keys_lt j3t_lines_check.1]
     norm_num
   have hrec : ∀ j < 13, j3tRec.getD j 0 < 2 := fun j hj =>
     of_decide_eq_true (allLt_spec j3t_lines_check.2.2.2 hj)
   obtain ⟨k, hk, j, hj, e, he, rfl⟩ := exists_conj_rep hQ hQcard
     (fun j => permOfArr 6156 j3tLines[j]!) (fun c => permOfArr 6156 j3tReps[c]!)
     (fun j => permOfArr 6156 j3tTrans[j]!) (fun j => j3tRec.getD j 0) (r := 13)
-    (fun g hg hg3 => linesOK3_spec j3tKeys_lt j3t_lines_check.1 hg hg3)
+    (fun g hg hg3 => linesOK3_spec CertificateChecks.KernelK426J3.keys_lt j3t_lines_check.1 hg hg3)
     (fun j hj => transOK2_spec mem_j3P_of_sift
       (fun j hj => (j3tReps_spec (hrec j hj)).1)
       (fun j hj => (linesOK3_line j3t_lines_check.1 hj).1) j3t_lines_check.2.2.1 hj) hx hxo
@@ -157,19 +155,19 @@ theorem j3t_derived :
     ⁅(centralizer {j3tXA} ⊓ j3P : Subgroup (Equiv.Perm (Fin 6156))), centralizer {j3tXA} ⊓ j3P⁆ ≤
       closure (Set.range j3tD) ∧ Nat.card (closure (Set.range j3tD)) = 360 := by
   rw [← j3t_caseA.1, range_j3tD]
-  exact commutator_le_of_derivedLeOK j3tKeys_lt
+  exact commutator_le_of_derivedLeOK CertificateChecks.KernelK426J3.keys_lt
     (fun k hk => enumOK_gens_valid (centOKP_enum j3t_cases_check.1) hk) j3t_derived_check.1
 
 theorem evalW_wordPow {m : ℕ} {G : Type*} [Group G] (g : Fin m → G) (w : List (Fin m × Bool))
     (k : ℕ) : evalW g (wordPow w k) = evalW g w ^ k := by
   induction k with
-  | zero => simp [wordPow, evalW]
+  | zero => simp [wordPow, CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
   | succ k ih =>
     rw [pow_succ', ← ih, wordPow, wordPow, List.replicate_succ, List.flatten_cons, evalW_append]
 
 theorem evalW_single {m : ℕ} {G : Type*} [Group G] (g : Fin m → G) (i : Fin m) :
     evalW g [(i, true)] = g i := by
-  simp [evalW]
+  simp [CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
 
 theorem exists_lift_A6 {X G : Type*} [Group X] [Finite X] [Group G] (ρ : X →* G)
     (hker : ρ.ker ≤ center X) (hp : IsPGroup 3 ρ.ker) (h3 : ∀ z ∈ ρ.ker, z ^ 3 = 1)
@@ -304,7 +302,7 @@ theorem j3Cover_of_mulEquiv {G : Type*} [Mul G] (φ : G ≃* j3P) :
     exact hr
   obtain ⟨D₀, hD₀, hD₀card⟩ := exists_lift_A6 ρ hρker.le hZ3 h3 j3tD
     (fun i => hpre _ (j3tD_mem i)) (hpre _ j3tGPerm_mem) j3tD_rels j3t_det.1 j3t_det.2.1
-    j3t_det.2.2 (card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) j3t_lift_check)
+    j3t_det.2.2 (card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) CertificateChecks.CosetW.proof8059)
   have hD₀Z : D₀ ⊓ center X = ⊥ := by
     rw [← hρker]
     apply inf_ker_eq_bot_of_card_le
@@ -318,3 +316,20 @@ theorem j3CoverCentralizer : J3CoverCentralizer :=
   j3Cover_of_mulEquiv j3PermEquiv
 
 end CFSG.RankThree.PartTwo.KFacts.K426
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271
+open Subgroup
+open CFSG.RankThree.PartTwo.KFacts.K426
+open CFSG.Sporadic.Schreier
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem tabJ3_D_le : closure (Set.range j3tD) ≤ j3P := by
+  rw [closure_le]
+  rintro _ ⟨i, rfl⟩
+  exact j3tD_mem i
+
+end CFSG.HardMathSupport.Dickson.I271

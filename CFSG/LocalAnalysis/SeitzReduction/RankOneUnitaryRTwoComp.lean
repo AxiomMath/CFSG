@@ -185,7 +185,7 @@ theorem inf_centralizer_T₁ (hd : U3RTorus T₁ R₁ t d k) :
           _ = y * (z * (r * y')) := by group
           _ = y * y' * (z * r) := by rw [← h3, ← mul_assoc z, ← h2]; group
       exact mul_right_cancel h4
-    exact mul_mem (mul_mem (mem_sup_left (hc.le hyA)) (mem_sup_right hz)) (mem_sup_left hr)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hc.le hyA)) (Subgroup.mem_sup_right hz)) (Subgroup.mem_sup_left hr)
   · refine sup_le (le_inf hc.le_R₁ fun r hr => mem_centralizer_iff.mpr fun y hy =>
       hc.commute_T₁ h hd hy hr) (zpowers_le.mpr ⟨h.t_mem_R₁, h.t_comm⟩)
 

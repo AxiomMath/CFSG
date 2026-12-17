@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellUniOuter
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellUniCorner
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLCellFam
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -82,19 +87,10 @@ section Kernel
 
 variable {ℓ f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
 
-theorem conjHom_eq_one_iff (hn : 3 ≤ n) (A : primeFormUnitary h (idGram K n)) :
-    primeFormConjHom h (idGram K n) A = 1 ↔
-      ∃ c : Kˣ, h.norm (c : K) = 1 ∧
-        (A : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n) c := by
-  have key := primeFormPsi_eq_one_iff h (isPrimeFormGram_idGram (K := K) (n := n)) hn ⟨A, 1⟩
-  rw [primeFormPsi_apply, map_one, mul_one] at key
-  rw [key]
-  exact ⟨fun ⟨_, c, hc, hA⟩ => ⟨c, hc, hA⟩, fun ⟨c, hc, hA⟩ => ⟨rfl, c, hc, hA⟩⟩
-
 theorem conjHom_ker_central (hn : 3 ≤ n) (A : primeFormUnitary h (idGram K n))
     (hA : primeFormConjHom h (idGram K n) A = 1) (g : primeFormUnitary h (idGram K n)) :
     g * A = A * g := by
-  obtain ⟨c, -, hc⟩ := (conjHom_eq_one_iff h hn A).1 hA
+  obtain ⟨c, -, hc⟩ := (LieType.SeitzGeneration.OuterUnitaryWide.conjHom_eq_one_iff h hn A).1 hA
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hc]
   exact (CFSG.RankThree.UnitaryDescent.scalar_mul_comm c (g : GL (Fin n) K)).symm
@@ -116,7 +112,7 @@ theorem isCyclic_conjHom_ker [Finite K] (hn : 3 ≤ n) :
   let φ : ↥(primeFormConjHom h (idGram K n)).ker →* R :=
     ((primeFormUnitary h (idGram K n)).subtype.comp
       (primeFormConjHom h (idGram K n)).ker.subtype).codRestrict R (fun A => by
-        obtain ⟨c, -, hc⟩ := (conjHom_eq_one_iff h hn A.1).1 (MonoidHom.mem_ker.1 A.2)
+        obtain ⟨c, -, hc⟩ := (LieType.SeitzGeneration.OuterUnitaryWide.conjHom_eq_one_iff h hn A.1).1 (MonoidHom.mem_ker.1 A.2)
         exact ⟨c, hc.symm⟩)
   exact isCyclic_of_injective φ (fun a b hab => Subtype.ext (Subtype.ext (congrArg
     (fun t : R => (t : GL (Fin n) K)) hab)))
@@ -134,11 +130,6 @@ variable {ℓ f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
 @[reducible] noncomputable def fU (n : ℕ) :
     (K ≃+* K) →* MulAut (primeFormP h (idGram K n)) :=
   primeFormFieldHom h (isPrimeFormGram_idGram (K := K) (n := n))
-
-theorem aut_mul_conj_mul_inv {S : Type*} [Group S] (ζ : MulAut S) (x : S) :
-    ζ * MulAut.conj x * ζ⁻¹ = MulAut.conj (ζ x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem conjHom_gammaHatU (M e : primeFormUnitary h (idGram K n)) (σ : K ≃+* K) :
     cU h n (gammaHatU h M σ e) = MulAut.conj (cU h n M * fU h n σ) (cU h n e) := by
@@ -194,11 +185,11 @@ theorem map_conj_data [Finite K] (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)
     rintro _ ⟨a0, ha0, rfl⟩
     refine ⟨γ a0, hγE a0 ha0, ?_⟩
     rw [MulAut.conj_apply]
-    exact (aut_mul_conj_mul_inv γ a0).symm
+    exact (Fischer.mul_conj_mul_inv γ a0).symm
   have hnt' : ∃ x ∈ Ē', MulAut.conj γ x ≠ x := by
     obtain ⟨a0, ha0, hne'⟩ := hnt
     refine ⟨MulAut.conj a0, ⟨a0, ha0, rfl⟩, fun h' => hne' (hinj ?_)⟩
-    rw [MulAut.conj_apply, aut_mul_conj_mul_inv] at h'
+    rw [MulAut.conj_apply, Fischer.mul_conj_mul_inv] at h'
     exact h'
   exact ⟨hEc', hEp', hcard', hπE, hγE', hnt'⟩
 
@@ -239,7 +230,7 @@ theorem uni_step3 [Finite K] (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) {p
       cU h n (y * e * y⁻¹) = cU h n e := by
     intro e he
     obtain ⟨a0, ha0, h'⟩ := hπE' e he
-    rw [map_mul, map_mul, map_inv, h', aut_mul_conj_mul_inv, hζE a0 ha0]
+    rw [map_mul, map_mul, map_inv, h', Fischer.mul_conj_mul_inv, hζE a0 ha0]
   have hγy : gammaHatU h B σ y * y⁻¹ ∈ Subgroup.center (primeFormUnitary h (idGram K n)) := by
     apply conjHom_ker_le_center h hn
     rw [MonoidHom.mem_ker, map_mul, map_inv, hγ', mul_inv_eq_one, MulAut.conj_apply,
@@ -254,32 +245,6 @@ end Step3
 section Cases
 
 variable {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-
-theorem scalar_injective_fin {n : ℕ} {K : Type} [Field K] (hn : 0 < n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
-  intro a b h
-  apply Units.ext
-  have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this
-
-theorem not_elemAbelian_of_le_cyclic {A : Type*} [Group A] {p : ℕ} (hp : p.Prime)
-    (R E : Subgroup A) [Finite R] [IsCyclic R] (hER : E ≤ R) (hEp : ∀ x ∈ E, x ^ p = 1)
-    (hcard : Nat.card E = p ^ 4) : False := by
-  classical
-  have : Fintype R := Fintype.ofFinite R
-  have hle : Nat.card E ≤ Nat.card {a : R // a ^ p = 1} := by
-    refine Nat.card_le_card_of_injective
-      (fun a : E => (⟨⟨a.1, hER a.2⟩, Subtype.ext (hEp a.1 a.2)⟩ : {a : R // a ^ p = 1})) ?_
-    intro a b hab
-    apply Subtype.ext
-    exact congrArg (fun t : {a : R // a ^ p = 1} => ((t.1 : R) : A)) hab
-  have h2 : Nat.card {a : R // a ^ p = 1} ≤ p := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact IsCyclic.card_pow_eq_one_le hp.pos
-  rw [hcard] at hle
-  have : p ^ 1 < p ^ 4 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
-  rw [pow_one] at this
-  omega
 
 theorem exists_mul_eq_of_pow_scalar_irreducible (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) {c : Kˣ}
     (hc : ∀ b : K, b ^ p ≠ (c : K)) (y : primeFormUnitary h (idGram K n))
@@ -380,12 +345,12 @@ theorem uni_caseI_false [Finite K] (hn : 3 ≤ n) {p r k : ℕ}
   have hc0y : gammaHatU h B σ y = c0 * y := by rw [hc0, inv_mul_cancel_right]
   have hcy : c0 * y = y * c0 :=
     (conjHom_ker_central h hn c0 (MonoidHom.mem_ker.1 hγy_ker) y).symm
-  obtain ⟨d, -, hd⟩ := (conjHom_eq_one_iff h hn c0).1 (MonoidHom.mem_ker.1 hγy_ker)
+  obtain ⟨d, -, hd⟩ := (LieType.SeitzGeneration.OuterUnitaryWide.conjHom_eq_one_iff h hn c0).1 (MonoidHom.mem_ker.1 hγy_ker)
   have hc01 : c0 = 1 := by
     refine eq_one_of_gamma_smul hp hr hrne (gammaHatU h B σ) hγ'k y c0 hyp hcy hc0y ?_
     intro hcp
     have hdp : d ^ p = 1 := by
-      apply scalar_injective_fin hn0 (K := K)
+      apply scalar_injective_fin hn0 (F := K)
       rw [map_pow, ← hd, ← Subgroup.coe_pow, hcp, map_one]
       rfl
     have hfix : σ (d : K) = d :=
@@ -481,7 +446,7 @@ theorem uni_inner_false (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ 2 ^ f = 2)) {p r : �
     hcomm hnt
   obtain ⟨hEc', hEp', hcard', hπE, hγE', hnt'⟩ :=
     map_conj_data h hn hne Ē hE.1 hE.2 hcard _ hγE hnt
-  obtain ⟨c, hcn, hyc⟩ := (conjHom_eq_one_iff h hn (y ^ p)).1 (by rw [map_pow]; exact hζp)
+  obtain ⟨c, hcn, hyc⟩ := (LieType.SeitzGeneration.OuterUnitaryWide.conjHom_eq_one_iff h hn (y ^ p)).1 (by rw [map_pow]; exact hζp)
   have hyc' : (y : GL (Fin n) K) ^ p = GeneralLinearGroup.scalar (Fin n) c := by
     rw [← Subgroup.coe_pow]
     exact hyc
@@ -506,7 +471,7 @@ theorem uni_inner_false (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ 2 ^ f = 2)) {p r : �
       ⟨GeneralLinearGroup.scalar (Fin n) ν'⁻¹,
         scalar_mem_primeFormUnitary_one h ((pow_succ_eq_one_iff_norm h ν'⁻¹).1 hsn)⟩
     have hs1 : cU h n s = 1 :=
-      (conjHom_eq_one_iff h hn s).2 ⟨ν'⁻¹, (pow_succ_eq_one_iff_norm h ν'⁻¹).1 hsn, rfl⟩
+      (LieType.SeitzGeneration.OuterUnitaryWide.conjHom_eq_one_iff h hn s).2 ⟨ν'⁻¹, (pow_succ_eq_one_iff_norm h ν'⁻¹).1 hsn, rfl⟩
     have hy'p : (y * s) ^ p = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_pow, Subgroup.coe_mul, Subgroup.coe_one]

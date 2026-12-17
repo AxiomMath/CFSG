@@ -44,40 +44,40 @@ namespace GorensteinWalter.Support
 private lemma isThreeCycle_sq_mul_of_involution_support_inter_card_one
     {α : Type*} [Fintype α] [DecidableEq α] {σ τ : Equiv.Perm α}
     (hσSq : σ ^ 2 = 1) (hτSq : τ ^ 2 = 1)
-    (hInter : (σ.support ∩ τ.support).card = 1) :
+    (hInter : (σ.supportFinset ∩ τ.supportFinset).card = 1) :
     Equiv.Perm.IsThreeCycle ((σ * τ) ^ 2) := by
   obtain ⟨x, hxInter⟩ := Finset.card_eq_one.mp hInter
-  have hxBoth : x ∈ σ.support ∩ τ.support := by
+  have hxBoth : x ∈ σ.supportFinset ∩ τ.supportFinset := by
     rw [hxInter]
     simp
-  have hxσ : x ∈ σ.support := Finset.mem_inter.mp hxBoth |>.1
-  have hxτ : x ∈ τ.support := Finset.mem_inter.mp hxBoth |>.2
+  have hxσ : x ∈ σ.supportFinset := Finset.mem_inter.mp hxBoth |>.1
+  have hxτ : x ∈ τ.supportFinset := Finset.mem_inter.mp hxBoth |>.2
   have hσσ (y : α) : σ (σ y) = y := by
     have h := congrArg (fun f : Equiv.Perm α ↦ f y) hσSq
     simpa [pow_two] using h
   have hττ (y : α) : τ (τ y) = y := by
     have h := congrArg (fun f : Equiv.Perm α ↦ f y) hτSq
     simpa [pow_two] using h
-  have hUnique {y : α} (hyσ : y ∈ σ.support) (hyτ : y ∈ τ.support) : y = x := by
-    have hy : y ∈ σ.support ∩ τ.support := Finset.mem_inter.mpr ⟨hyσ, hyτ⟩
+  have hUnique {y : α} (hyσ : y ∈ σ.supportFinset) (hyτ : y ∈ τ.supportFinset) : y = x := by
+    have hy : y ∈ σ.supportFinset ∩ τ.supportFinset := Finset.mem_inter.mpr ⟨hyσ, hyτ⟩
     rw [hxInter] at hy
     simpa using hy
   let a := σ x
   let b := τ x
-  have haσ : a ∈ σ.support := by
-    exact Equiv.Perm.apply_mem_support.mpr hxσ
-  have hbτ : b ∈ τ.support := by
-    exact Equiv.Perm.apply_mem_support.mpr hxτ
-  have hax : a ≠ x := Equiv.Perm.mem_support.mp hxσ
-  have hbx : b ≠ x := Equiv.Perm.mem_support.mp hxτ
-  have haτ : a ∉ τ.support := by
+  have haσ : a ∈ σ.supportFinset := by
+    exact Equiv.Perm.apply_mem_supportFinset.mpr hxσ
+  have hbτ : b ∈ τ.supportFinset := by
+    exact Equiv.Perm.apply_mem_supportFinset.mpr hxτ
+  have hax : a ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hxσ
+  have hbx : b ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hxτ
+  have haτ : a ∉ τ.supportFinset := by
     intro haτ
     exact hax (hUnique haσ haτ)
-  have hbσ : b ∉ σ.support := by
+  have hbσ : b ∉ σ.supportFinset := by
     intro hbσ
     exact hbx (hUnique hbσ hbτ)
-  have hτa : τ a = a := Equiv.Perm.notMem_support.mp haτ
-  have hσb : σ b = b := Equiv.Perm.notMem_support.mp hbσ
+  have hτa : τ a = a := Equiv.Perm.notMem_supportFinset_iff.mp haτ
+  have hσb : σ b = b := Equiv.Perm.notMem_supportFinset_iff.mp hbσ
   have hab : a ≠ b := by
     intro hab
     apply hax
@@ -91,40 +91,40 @@ private lemma isThreeCycle_sq_mul_of_involution_support_inter_card_one
   have hκb : κ b = x := by
     simp [κ, pow_two, a, b, hττ, hτa, hσσ]
   have hκfix {y : α} (hyx : y ≠ x) (hya : y ≠ a) (hyb : y ≠ b) : κ y = y := by
-    by_cases hyσ : y ∈ σ.support
-    · have hyτ : y ∉ τ.support := by
+    by_cases hyσ : y ∈ σ.supportFinset
+    · have hyτ : y ∉ τ.supportFinset := by
         intro hyτ
         exact hyx (hUnique hyσ hyτ)
-      have hτy : τ y = y := Equiv.Perm.notMem_support.mp hyτ
-      have hστ : σ y ∉ τ.support := by
+      have hτy : τ y = y := Equiv.Perm.notMem_supportFinset_iff.mp hyτ
+      have hστ : σ y ∉ τ.supportFinset := by
         intro hστ
         have hσyx : σ y = x :=
-          hUnique (Equiv.Perm.apply_mem_support.mpr hyσ) hστ
+          hUnique (Equiv.Perm.apply_mem_supportFinset.mpr hyσ) hστ
         apply hya
         calc
           y = σ (σ y) := (hσσ y).symm
           _ = σ x := congrArg σ hσyx
           _ = a := rfl
-      have hτσ : τ (σ y) = σ y := Equiv.Perm.notMem_support.mp hστ
+      have hτσ : τ (σ y) = σ y := Equiv.Perm.notMem_supportFinset_iff.mp hστ
       simp [κ, pow_two, hτy, hτσ, hσσ]
-    · have hσy : σ y = y := Equiv.Perm.notMem_support.mp hyσ
-      by_cases hyτ : y ∈ τ.support
-      · have hτσ : τ y ∉ σ.support := by
+    · have hσy : σ y = y := Equiv.Perm.notMem_supportFinset_iff.mp hyσ
+      by_cases hyτ : y ∈ τ.supportFinset
+      · have hτσ : τ y ∉ σ.supportFinset := by
           intro hτσ
           have hτyx : τ y = x :=
-            hUnique hτσ (Equiv.Perm.apply_mem_support.mpr hyτ)
+            hUnique hτσ (Equiv.Perm.apply_mem_supportFinset.mpr hyτ)
           apply hyb
           calc
             y = τ (τ y) := (hττ y).symm
             _ = τ x := congrArg τ hτyx
             _ = b := rfl
-        have hστ : σ (τ y) = τ y := Equiv.Perm.notMem_support.mp hτσ
+        have hστ : σ (τ y) = τ y := Equiv.Perm.notMem_supportFinset_iff.mp hτσ
         simp [κ, pow_two, hσy, hστ, hττ]
-      · have hτy : τ y = y := Equiv.Perm.notMem_support.mp hyτ
+      · have hτy : τ y = y := Equiv.Perm.notMem_supportFinset_iff.mp hyτ
         simp [κ, pow_two, hσy, hτy]
-  have hκSupport : κ.support = {x, a, b} := by
+  have hκSupport : κ.supportFinset = {x, a, b} := by
     ext y
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     by_cases hyx : y = x
     · subst y
       simp [hκx, hax]
@@ -135,7 +135,7 @@ private lemma isThreeCycle_sq_mul_of_involution_support_inter_card_one
     · subst y
       simp [hκb, hbx, hbx.symm, hya]
     simp [hyx, hya, hyb, hκfix hyx hya hyb]
-  apply card_support_eq_three_iff.mp
+  apply card_supportFinset_eq_three_iff.mp
   rw [show (σ * τ) ^ 2 = κ from rfl, hκSupport]
   simp [hax, hbx, hab, Ne.symm]
 
@@ -145,7 +145,7 @@ lemma subgroup_eq_alternatingGroup_of_involution_support_inter_card_one
     (hAlternating : H ≤ alternatingGroup α) {σ τ : Equiv.Perm α}
     (hσMem : σ ∈ H) (hτMem : τ ∈ H)
     (hσSq : σ ^ 2 = 1) (hτSq : τ ^ 2 = 1)
-    (hInter : (σ.support ∩ τ.support).card = 1) :
+    (hInter : (σ.supportFinset ∩ τ.supportFinset).card = 1) :
     H = alternatingGroup α := by
   apply le_antisymm hAlternating
   apply Equiv.Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem

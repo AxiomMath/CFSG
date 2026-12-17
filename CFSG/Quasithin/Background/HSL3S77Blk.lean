@@ -55,12 +55,6 @@ theorem blk_one : blk 1 = 1 := by
 
 theorem coe_blkHom (g : stabE1) : (blkHom g : Matrix (Fin 2) (Fin 2) (ZMod 2)) = blk g := rfl
 
-theorem card_GL2 : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  have h2 : (∏ i : Fin 2, (Fintype.card (ZMod 2) ^ 2 - Fintype.card (ZMod 2) ^ (i : ℕ))) = 6 := by
-    rw [Fin.prod_univ_two, ZMod.card]
-    norm_num
-  exact (Matrix.card_GL_field (𝔽 := ZMod 2) 2).trans h2
-
 theorem entries_of_blk {g : SL32} (hg : act g e1 = e1) (hb : blk g = 1) :
     (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0 = 1 ∧ (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 0 = 0 ∧
       (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 0 = 0 ∧

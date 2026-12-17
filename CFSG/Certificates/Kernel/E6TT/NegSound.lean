@@ -112,7 +112,7 @@ theorem iterate_image_of_orbitLength {ρ : Equiv.Perm V6} {Ψ : Set V6} {L : ℕ
     (hL : componentOrbitLength ρ Ψ = L) (hpos : 0 < L) : (ρ : V6 → V6)^[L] '' Ψ = Ψ := by
   unfold componentOrbitLength at hL
   have hne : {s : ℕ | 0 < s ∧ (ρ : V6 → V6)^[s] '' Ψ = Ψ}.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     rw [h, Nat.sInf_empty] at hL
     omega

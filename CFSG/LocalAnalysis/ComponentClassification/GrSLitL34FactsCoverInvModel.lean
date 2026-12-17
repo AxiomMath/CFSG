@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEightsCon
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelGen
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCenterBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -71,7 +73,7 @@ theorem exists_inner_F
   have hE4K := (isElemTwo_zpowers h4sq).sup hKe fun x _ y hy => hKc x y hy
   have h8c : ∀ x ∈ zpowers (ilift l (8, 1, 0, 0)),
       ∀ y ∈ zpowers (ilift l (4, 1, 1, 1)) ⊔ K, x * y = y * x :=
-    commute_sup_right (commute_zpowers_zpowers hc48.symm) fun x _ y hy => hKc x y hy
+    commute_sup_right (zpowers_cross_comm hc48.symm) fun x _ y hy => hKc x y hy
   set F := zpowers (ilift l (8, 1, 0, 0)) ⊔ (zpowers (ilift l (4, 1, 1, 1)) ⊔ K) with hF
   have hFe : IsElemTwo F := (isElemTwo_zpowers h8sq).sup hE4K h8c
   have h4n : ilift l (4, 1, 1, 1) ∉ K := fun hm => by
@@ -89,11 +91,11 @@ theorem exists_inner_F
       (h.tg_mul_self_of_ilift (d := (4, 1, 1, 1)) (by decide) (by norm_num)) this
   have hcard : Nat.card F = 16 := by
     rw [hF, card_zpowers_sup_eq h8sq
-      (mem_normalizer_of_commute fun y hy => h8c _ (mem_zpowers _) y hy) h8n,
-      card_zpowers_sup_eq h4sq (mem_normalizer_of_commute fun y hy => hKc _ y hy) h4n, hK4]
+      (modelB_mem_normalizer_of_comm fun y hy => h8c _ (mem_zpowers _) y hy) h8n,
+      card_zpowers_sup_eq h4sq (modelB_mem_normalizer_of_comm fun y hy => hKc _ y hy) h4n, hK4]
   have hFK : F ⊓ q.ker = K := by
     refine le_antisymm (fun z hz => (hK z).2 ⟨(mem_inf.mp hz).2, hFe.2 z (mem_inf.mp hz).1⟩)
-      fun z hz => mem_inf.mpr ⟨mem_sup_right (mem_sup_right hz), ((hK z).1 hz).1⟩
+      fun z hz => mem_inf.mpr ⟨Subgroup.mem_sup_right (Subgroup.mem_sup_right hz), ((hK z).1 hz).1⟩
   refine ⟨F, hFe, hcard, by rw [hFK, hK4], ?_⟩
   have hc : ∀ y ∈ F, y * e₀ = e₀ * y := by
     rcases he₀ with he | he
@@ -104,7 +106,7 @@ theorem exists_inner_F
       have hzc := mem_center_iff.mp (h.ker_le hz)
       have he' : e₀ = ilift l (4, 1, 1, 1) * ((ilift l (4, 1, 1, 1))⁻¹ * e₀) := by group
       intro y hy
-      have hy4 := hFe.1 y hy _ (mem_sup_right (mem_sup_left (mem_zpowers _)))
+      have hy4 := hFe.1 y hy _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
       rw [he']
       generalize (ilift l (4, 1, 1, 1))⁻¹ * e₀ = w at hzc
       calc y * (ilift l (4, 1, 1, 1) * w) = (y * ilift l (4, 1, 1, 1)) * w := by group

@@ -17,16 +17,6 @@ section Act
 
 variable {τ : Tag} {p : ℕ}
 
-theorem weyl_smul_eq_sum (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ k, v k • (w • (Pi.single k 1 : Fin τ.rank → ℤ)) := by
-  conv_lhs => rw [pi_eq_sum_univ v]
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have e : (fun j => if k = j then (1 : ℤ) else 0) = Pi.single k 1 := by
-    funext j
-    simp [Pi.single_apply, eq_comm]
-  rw [e, smul_comm]
-
 variable (τ p) in
 @[expose] noncomputable def adAct (w : WeylGroup τ) (x : Fin τ.rank → ZMod p) :
     Fin τ.rank → ZMod p :=
@@ -40,7 +30,7 @@ theorem adAct_mul (w w' : WeylGroup τ) (x : Fin τ.rank → ZMod p) :
     adAct τ p (w * w') x = adAct τ p w (adAct τ p w' x) := by
   funext i
   simp only [adAct, mul_inv_rev, mul_smul]
-  rw [weyl_smul_eq_sum w'⁻¹ (w⁻¹ • Pi.single i 1)]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single w'⁻¹ (w⁻¹ • Pi.single i 1)]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul,
     Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -195,3 +185,57 @@ end Monomial
 end TableBExc.E6Three
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.NoOffRest
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open TableBExc.E6Three
+variable {τ : Tag} {p : ℕ}
+
+public theorem adAct_add (w : WeylGroup τ) (x y : Fin τ.rank → ZMod p) :
+    adAct τ p w (x + y) = adAct τ p w x + adAct τ p w y := by
+  funext i
+  simp only [adAct, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
+end CFSG.StandardType.NoOffRest
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open TableBExc.E6Three
+
+public theorem adAct_zero (u : WeylGroup Tag.E6) : adAct Tag.E6 3 u 0 = 0 := by
+  funext i
+  simp [adAct]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open TableBExc.E6Three
+
+public theorem _root_.CFSG.StandardType.KGL.kGL_adAct_smul (w : WeylGroup .E6) (c : ZMod 3) (x : Fin Tag.E6.rank → ZMod 3) :
+    adAct .E6 3 w (c • x) = c • adAct .E6 3 w x := by
+  funext i
+  simp only [adAct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+end CFSG.StandardType.E6ThreeModel
+
+namespace CFSG.StandardType.TableBExc.E6Three
+open scoped Matrix
+open CFSG.Blueprint.Chevalley
+
+public theorem adRefl_adRefl (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ZMod 3) :
+    adRefl Tag.E6 3 i (adRefl Tag.E6 3 i v) = v := by
+  funext k
+  simp only [adRefl, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  rw [RCKRP.rckIo_cartan_diag_E6 i]
+  norm_num
+  ring
+
+end CFSG.StandardType.TableBExc.E6Three

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,19 +15,6 @@ open scoped MatrixGroups
 section Fields
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem uc22p22qe_sum_two_squares (hodd : Odd (Nat.card F)) (c : F) : ∃ a b : F, a ^ 2 + b ^ 2 = c := by
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F % 2 = 1 := by
-    rw [Nat.card_eq_fintype_card] at hodd
-    exact Nat.odd_iff.1 hodd
-  have hf : (X ^ 2 - C c : F[X]).degree = 2 := by
-    rw [degree_sub_C (by rw [degree_X_pow]; exact_mod_cast two_pos)]
-    exact degree_X_pow 2
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic hf (degree_X_pow (R := F) 2) hcard
-  refine ⟨a, b, ?_⟩
-  simp only [eval_sub, eval_pow, eval_X, eval_C] at hab
-  linear_combination hab
 
 omit [Finite F] in
 theorem uc22p22qe_pow_unip (t : F) (k : ℕ) : mk (unip t) ^ k = mk (unip ((k : F) * t)) := by
@@ -82,7 +71,7 @@ theorem uc22p22qe_unipotent_irr (hodd : Odd (Nat.card F)) {W : Subgroup PSL(2, F
       rwa [mk_conj, diag_conj_unip, Units.val_mk0] at this
   refine le_antisymm hWU fun y hy => ?_
   obtain ⟨t, rfl⟩ := (mem_unipotent_iff_exists y).1 hy
-  obtain ⟨a, b, hab⟩ := uc22p22qe_sum_two_squares hodd (t * w⁻¹)
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_of_odd hodd (t * w⁻¹)
   have : t = a ^ 2 * w + b ^ 2 * w := by
     calc t = (t * w⁻¹) * w := by field_simp
       _ = a ^ 2 * w + b ^ 2 * w := by rw [← hab]; ring

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate9AEng
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,30 +18,6 @@ open scoped commutatorElement
 section Pure
 
 variable {G : Type} [Group G]
-
-theorem late_klein_trichE {z t : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (hzt : z * t = t * z)
-    {a ε₁ ε₂ : G} (ha : a = z ∨ a = t ∨ a = z * t)
-    (h₁ : ε₁ = 1 ∨ ε₁ = z ∨ ε₁ = t ∨ ε₁ = z * t) (h₂ : ε₂ = 1 ∨ ε₂ = z ∨ ε₂ = t ∨ ε₂ = z * t)
-    (h₂1 : ε₂ ≠ 1) (h₂a : ε₂ ≠ a) (h₁1 : ε₁ ≠ 1) (h₁a : ε₁ ≠ a) :
-    ε₁ = ε₂ ∨ ε₁ = ε₂ * a := by
-  have hzzt : z * (z * t) = t := by rw [← mul_assoc, hz2, one_mul]
-  have htzt : t * (z * t) = z := by rw [hzt, ← mul_assoc, ht2, one_mul]
-  have hztz : (z * t) * z = t := by rw [hzt, mul_assoc, hz2, mul_one]
-  have hztt : (z * t) * t = z := by rw [mul_assoc, ht2, mul_one]
-  rcases ha with ha | ha | ha <;> rcases h₁ with h₁ | h₁ | h₁ | h₁ <;>
-    rcases h₂ with h₂ | h₂ | h₂ | h₂ <;> subst ha h₁ h₂ <;>
-    first
-    | exact absurd rfl h₂1
-    | exact absurd rfl h₁1
-    | exact absurd rfl h₂a
-    | exact absurd rfl h₁a
-    | exact Or.inl rfl
-    | exact Or.inr rfl
-    | exact Or.inr hzt
-    | exact Or.inr hztz.symm
-    | exact Or.inr hztt.symm
-    | exact Or.inr hzzt.symm
-    | exact Or.inr htzt.symm
 
 end Pure
 
@@ -157,7 +134,7 @@ theorem Std20G.late_two_lines (d : Std20G K K' J S R R' W V z t)
         _ = b₁ * a₀ := hWc a₀ ha₀W b₁ hb₁
     rw [this, hzp hb₁a])
   right
-  rcases late_klein_trichE d.viol.hzK.sq d.viol.hzJ.sq hzt ha₀' e₁ e₂ h₂1 h₂a h₁1 h₁a
+  rcases late_klein_trich d.viol.hzK.sq d.viol.hzJ.sq hzt ha₀' e₁ e₂ h₂1 h₂a h₁1 h₁a
     with h | h
   · have : α = b₂ := mul_right_cancel h
     rw [this]

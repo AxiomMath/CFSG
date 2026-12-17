@@ -85,9 +85,9 @@ theorem plane_nontoral_normal_form
     group
   have hap : ∀ i, a i ^ p = 1 := by
     have h : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀)]
+      rw [SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀)]
     intro i
-    have := congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h) i
+    have := congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' h) i
     simpa using this
   set A' := A.map (MulAut.conj c).toMonoidHom with hA'
   have hA'mem : ∀ x ∈ A, c * x * c⁻¹ ∈ A' := fun x hx => ⟨x, hx, rfl⟩

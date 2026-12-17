@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Steps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem mem_of_isPGroup_of_odd_relIndex {S : Subgroup G} (hle : S ≤ centralize
   have hBS : zpowers t ≤ centralizer (S : Set G) := by
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun s hs => mem_centralizer_singleton_iff.1 (hle hs)
-  have hP := isPGroup_sup_of_le_centralizer h2 hB hBS
+  have hP := ThStd.isPGroup_sup_of_commute h2 hB hBS
   have hPC : S ⊔ zpowers t ≤ centralizer ({t} : Set G) :=
     sup_le hle (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   have hmul := relIndex_mul_relIndex S (S ⊔ zpowers t) _ le_sup_left hPC
@@ -29,7 +30,7 @@ theorem mem_of_isPGroup_of_odd_relIndex {S : Subgroup G} (hle : S ≤ centralize
   obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   rcases j with _ | j
   · rw [pow_zero] at hjeq
-    exact relIndex_eq_one.1 hjeq (mem_sup_right (mem_zpowers t))
+    exact relIndex_eq_one.1 hjeq (Subgroup.mem_sup_right (mem_zpowers t))
   · exfalso
     apply hidx
     rw [← hmul, hjeq]
@@ -83,16 +84,10 @@ theorem two_lt_card_inf {S : Subgroup G} (hin : centralizer ({t} : Set G) = L �
     Nat.mul_le_mul hrel hle2'
   omega
 
-theorem card_of_isSporadic_hs {Y : Type} [Group Y]
-    (h : IsSporadic Y .HS) : Nat.card Y = 44352000 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr (e : Y ≃* NativeSporadic.HS).toEquiv]
-  exact CFSG.Sporadic.HS.card_HS
-
 omit [Finite G] in
 theorem inf_centralizer_eq_bot_hs (hL : IsSporadic L .HS) :
     L ⊓ centralizer (L : Set G) = ⊥ := by
-  rw [← map_center_eq_inf_centralizer, center_eq_bot_of_isSporadic_hs hL, Subgroup.map_bot]
+  rw [← center_map_subtype_eq_inf_centralizer, center_eq_bot_of_isSporadic_hs hL, Subgroup.map_bot]
 
 section FusionData
 
@@ -105,7 +100,7 @@ theorem fusionData_conj_z (hf : HSFusionData L t S z n)
     (hL : IsSporadic L .HS) (htL : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
     (hin : centralizer ({t} : Set G) = L ⊔ zpowers t) : n * z * n⁻¹ = z := by
   have hLC := inf_centralizer_eq_bot_hs hL
-  have hL4 : 4 ∣ Nat.card L := by rw [card_of_isSporadic_hs hL]; norm_num
+  have hL4 : 4 ∣ Nat.card L := by rw [Outer.card_of_hs hL]; norm_num
   exact conj_eq_self_of_normalizer htL (hin ▸ hf.le) (fusionData_t_mem hf ht2) hf.pgroup hf.z2 hf.zc hf.nS
     (two_lt_card_inf hin htL hLC ht2 hf.le hf.pgroup hf.index hL4)
 

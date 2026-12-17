@@ -52,19 +52,6 @@ theorem chain_card {a m : Nat → Nat} {nb : Nat} (hm : ∀ i < nb, 0 < m i)
         _ ≤ _ := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h3)
     exact Nat.le_of_mul_le_mul_left h4 (hpos i hi.le)
 
-theorem parLt_of_forall {m chunks : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
-    parLt m chunks p = true := by
-  unfold parLt
-  simp only [List.all_map, List.all_eq_true, List.mem_range, Function.comp_apply]
-  intro c _
-  change allLt (m / chunks + 1) (fun k => !(decide (c * (m / chunks + 1) + k < m)) ||
-    p (c * (m / chunks + 1) + k)) = true
-  rw [allLt_iff]
-  intro k _
-  by_cases hk : c * (m / chunks + 1) + k < m
-  · simp [hk, h _ hk]
-  · simp [hk]
-
 structure Hd (n : Nat) (S : Array (Array Nat)) (base : Array Nat) (kO : Nat)
     (W : Array (List Int)) : Prop where
   kO_le : kO ≤ S.size
@@ -333,7 +320,7 @@ theorem schreierOK_level {i : Nat} (hi : i < base.size) (chunks : Nat) :
   change CFSG.Monster.B.Co2.Native.schreierOK n (rawLevels n S base) base i (rawSteps n S base i)
     (lev n S base i) chunks = true
   unfold CFSG.Monster.B.Co2.Native.schreierOK
-  apply parLt_of_forall
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro h hh
   rw [allLt_iff]
   intro j hj

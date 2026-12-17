@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.B433Alt.Sound
 public import CFSG.Certificates.Kernel.B433Alt.StLenWalk
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem tr_tpLoop_succ (RD RW : ℕ → ℕ) (i r m L acc : ℕ) :
         (B4A.andB (Nat.blt (L &&& ones 20) r) (B4A.andB (isStab (dKind (RD (L &&& ones 20))))
           (B4A.andB (Nat.beq (dN2 (RD (L &&& ones 20))) i)
             (Nat.blt (wLen (RW (L &&& ones 20))) 65536)))) := by
-  rw [tr_tpLoop_succ', stL_sN, stL_sN, stL_sN, stL_sN]
+  rw [tr_tpLoop_succ', B4A.sN_eq, B4A.sN_eq, B4A.sN_eq, B4A.sN_eq]
   rfl
 
 section
@@ -163,16 +165,6 @@ end
 
 section
 variable {LP RD RW PW : ℕ → ℕ} {N : ℕ}
-
-theorem tr_blt_true {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem tr_blt_false {a b : ℕ} (h : ¬a < b) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b
-  · rfl
-  · rw [Nat.blt_eq] at hb
-    exact absurd hb h
 
 theorem tr_brec_true (A B : WS) : Bool.rec (motive := fun _ => WS) A B true = B := rfl
 
@@ -276,21 +268,21 @@ variable {LP RD RW PW : ℕ → ℕ} {N : ℕ}
 theorem tr_trL_long {c s v : ℕ} (h : ¬wLen v < 2 ^ 24) :
     trL LP RD RW PW N c (s, v) = (wsMk (wsK s) 1 0, v) := by
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt (wLen v) 16777216) = _
-  rw [tr_blt_false (a := wLen v) (b := 16777216) (by omega)]
+  rw [blt_false (a := wLen v) (b := 16777216) (by omega)]
 
 theorem tr_trL_lt {c s v : ℕ} (h : wLen v < 2 ^ 24) (hc : c < 10) :
     trL LP RD RW PW N c (s, v) = (s, wCat v (wOne c)) := by
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt (wLen v) 16777216) = _
-  rw [tr_blt_true (a := wLen v) (b := 16777216) (by omega)]
+  rw [blt_t (a := wLen v) (b := 16777216) (by omega)]
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt c 10) = _
-  rw [tr_blt_true hc]
+  rw [blt_t hc]
 
 theorem tr_trL_big {c s v : ℕ} (h : wLen v < 2 ^ 24) (hc : 10 < c) :
     trL LP RD RW PW N c (s, v) = (wsMk (wsK s) 1 0, v) := by
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt (wLen v) 16777216) = _
-  rw [tr_blt_true (a := wLen v) (b := 16777216) (by omega)]
+  rw [blt_t (a := wLen v) (b := 16777216) (by omega)]
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt c 10) = _
-  rw [tr_blt_false (a := c) (b := 10) (by omega)]
+  rw [blt_false (a := c) (b := 10) (by omega)]
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.beq c 10) = _
   have hb : Nat.beq c 10 = false := by
     cases hb : Nat.beq c 10
@@ -302,7 +294,7 @@ theorem tr_trL_ten {s v s1 v1 : ℕ} (h : wLen v < 2 ^ 24)
     (h1 : trU LP RD RW PW N (s, v) = (s1, v1)) :
     trL LP RD RW PW N 10 (s, v) = trU LP RD RW PW N (s1, wCat v1 (wOne 7)) := by
   change Bool.rec (motive := fun _ => WS) _ _ (Nat.blt (wLen v) 16777216) = _
-  rw [tr_blt_true (a := wLen v) (b := 16777216) (by omega)]
+  rw [blt_t (a := wLen v) (b := 16777216) (by omega)]
   change Prod.rec (motive := fun _ => WS) (fun s x => sW s (fun s' => sW (wCat x (wOne 7))
     (fun x' => trU LP RD RW PW N (s', x')))) (trU LP RD RW PW N (s, v)) = _
   rw [h1]
@@ -440,7 +432,7 @@ theorem tr_sound {LP RD RW PW : ℕ → ℕ} {N : ℕ} {G : Type*} [Group G] (H 
   obtain ⟨sf, vf, hR⟩ : ∃ sf vf, trRun LP RD RW PW N w (wsMk k₀ 0 J, a₀) = (sf, vf) := ⟨_, _, rfl⟩
   have hR' : trRun LP RD RW PW N w (wsMk k₀ (nat_lit 0) J, a₀) = (sf, vf) := hR
   rw [hR'] at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.beq_eq] at h
   obtain ⟨hf, hk1, -, hone1⟩ := h
   obtain ⟨hvf, hlf, hrc⟩ := tr_trRun_spec hy w _ _ hs0 ha0 (by omega) (by rw [hR]; exact hf)
   rw [hR] at hvf hlf hrc

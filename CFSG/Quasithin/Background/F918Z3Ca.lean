@@ -3,6 +3,8 @@ module
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -11,16 +13,6 @@ namespace CFSG.Quasithin
 open scoped Matrix
 
 namespace InvolMat
-
-theorem add_self_eq_zero (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v]
-  have h : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
-  rw [show (2 : K) = 0 by simpa using h, zero_smul]
-
-theorem neg_eq_self (K : Type*) {V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
-    [Module K V] (v : V) : -v = v :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero K v)
 
 theorem card_matrix (F : Type) [Finite F] (d : ℕ) :
     Nat.card (Matrix (Fin d) (Fin d) F) = Nat.card F ^ (d * d) := by
@@ -43,8 +35,8 @@ theorem exists_split_of_forall_fixed {K V : Type*} [Field K] [CharP K 2] [AddCom
   have hNv : ∀ v, N v = f v + v := fun v => rfl
   have hNN : ∀ v, N (N v) = 0 := by
     intro v
-    have e1 : f v + f v = 0 := add_self_eq_zero K _
-    have e2 : v + v = 0 := add_self_eq_zero K _
+    have e1 : f v + f v = 0 := add_self_eq_zero_of_charTwo K _
+    have e2 : v + v = 0 := add_self_eq_zero_of_charTwo K _
     have : N (N v) - 0 = (f v + f v) + (v + v) := by
       simp only [hNv, map_add, hf]; abel
     rw [e1, e2] at this; simpa using this
@@ -85,8 +77,8 @@ theorem exists_split_of_forall_fixed {K V : Type*} [Field K] [CharP K 2] [AddCom
     intro x
     rw [h2, hNG (N x) ⟨x, rfl⟩]
   refine ⟨s, fun v => ?_⟩
-  have e1 : s v + s v = 0 := add_self_eq_zero K _
-  have e2 : v + v = 0 := add_self_eq_zero K _
+  have e1 : s v + s v = 0 := add_self_eq_zero_of_charTwo K _
+  have e2 : v + v = 0 := add_self_eq_zero_of_charTwo K _
   rw [hfN (s (f v)), hfN v, map_sub, map_sub, h3, h1, h2]
   have key : s v + (N v - (v - G (N v) + N v) - (G (N v) - s v)) - v =
       (s v + s v) - (v + v) := by
@@ -108,8 +100,8 @@ theorem sumHom_sumHom {F : Type} [Field F] [CharP F 2] {d : ℕ}
     {P Q : Matrix (Fin d) (Fin d) F} (hP : P * P = 1) (hQ : Q * Q = 1)
     (M : Matrix (Fin d) (Fin d) F) : sumHom P Q (sumHom P Q M) = 0 := by
   have hQt : Qᵀ * Qᵀ = 1 := by rw [← Matrix.transpose_mul, hQ, Matrix.transpose_one]
-  have e1 : M + M = 0 := add_self_eq_zero F M
-  have e2 : P * M * Qᵀ + P * M * Qᵀ = 0 := add_self_eq_zero F _
+  have e1 : M + M = 0 := add_self_eq_zero_of_charTwo F M
+  have e2 : P * M * Qᵀ + P * M * Qᵀ = 0 := add_self_eq_zero_of_charTwo F _
   have : sumHom P Q (sumHom P Q M) = (M + M) + (P * M * Qᵀ + P * M * Qᵀ) := by
     simp only [sumHom_apply, mul_add, add_mul]
     have h3 : P * (P * M * Qᵀ) * Qᵀ = M := by
@@ -165,8 +157,8 @@ theorem exists_split_of_free {F : Type} [Field F] [Finite F] [CharP F 2] {d : �
   have hNv : ∀ v, N v = f v + v := fun v => rfl
   have hNN : ∀ v, N (N v) = 0 := by
     intro v
-    have e1 : f v + f v = 0 := add_self_eq_zero F _
-    have e2 : v + v = 0 := add_self_eq_zero F _
+    have e1 : f v + f v = 0 := add_self_eq_zero_of_charTwo F _
+    have e2 : v + v = 0 := add_self_eq_zero_of_charTwo F _
     have : N (N v) - 0 = (f v + f v) + (v + v) := by
       simp only [hNv, map_add, hff]; abel
     rw [e1, e2] at this; simpa using this
@@ -198,7 +190,7 @@ theorem exists_split_of_free {F : Type} [Field F] [Finite F] [CharP F 2] {d : �
   refine ⟨LinearMap.toMatrix' s, ?_⟩
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  simp only [Matrix.toLin'_apply, Matrix.add_mulVec, ← Matrix.mulVec_mulVec,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, ← Matrix.mulVec_mulVec,
     LinearMap.toMatrix'_mulVec, Matrix.one_mulVec]
   have := hs v
   rwa [hfv, hfv] at this

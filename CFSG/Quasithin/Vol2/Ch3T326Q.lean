@@ -95,7 +95,7 @@ theorem case_d36 (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
   have htT : conjAct (conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G))) ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ ∈
       autOn T (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))) :=
-    Setup.mem_autOn_iff.mpr ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
   have hIlt : (CFSG.conjugate V₀ x).subgroupOf (conjClosure (conjClosure V₀ T)
         (Subgroup.normalizer (conjClosure L T : Set G))) <
       orbSup (autOn T (conjClosure (conjClosure V₀ T)

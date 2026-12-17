@@ -30,7 +30,7 @@ theorem setting_Y0 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hH'H : Y₀ ⊔ T ≤ H := sup_le hY₀H (Setting147.TH' S)
   have hV1T : fsuV1 T V ≤ T := (inf_le_left : fsuV1 T V ≤ V).trans S14.VT
@@ -64,7 +64,7 @@ theorem false_of_Y0 (h78 : Lemma14_7_8) (S : Setting147 G T L V H) (h1222 : Stmt
     intro q hq
     rw [MonoidHom.mem_ker]
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rw [← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
     exact hO (Subgroup.mem_subgroupOf.mp hq)
   let φ' := QuotientGroup.lift ((pCoreOf 2 Y₀).subgroupOf Y₀) φ hker
   have hle : oTwoUpper (⊤ : Subgroup (↥(Y₀ ⊔ T) ⧸ CFSG.pCore 2 ↥(Y₀ ⊔ T))) ≤ φ'.range := by
@@ -75,7 +75,7 @@ theorem false_of_Y0 (h78 : Lemma14_7_8) (S : Setting147 G T L V H) (h1222 : Stmt
     have h2 : (oTwoUpper (⊤ : Subgroup ↥(Y₀ ⊔ T))).map (Y₀ ⊔ T).subtype =
         oTwoUpper (Y₀ ⊔ T) := by
       rw [← oTwoUpper_map, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have h3 : oTwoUpper (Y₀ ⊔ T) ≤ Y₀ := oTwoUpper_sup_le_two' S.hyp.fsu.sylow.1 hTY₀
+    have h3 : oTwoUpper (Y₀ ⊔ T) ≤ Y₀ := oTwoUpper_sup_le_of_two S.hyp.fsu.sylow.1 hTY₀
     rw [h1]
     rintro _ ⟨h, hh, rfl⟩
     have hh' : (h : G) ∈ oTwoUpper (Y₀ ⊔ T) := by
@@ -108,11 +108,11 @@ theorem lemma14_7_9_of (h520 : Lemma14_5_20) (h78 : Lemma14_7_8) (h1222 : Stmt12
   · refine Or.inl (le_antisymm ?_ hl1Y)
     calc Y = oTwoUpper Y := hYO.symm
       _ = oTwoUpper (l1 T L V ⊔ pCoreOf 2 Y) := by rw [hsup]
-      _ ≤ l1 T L V := oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 Y)
+      _ ≤ l1 T L V := oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 Y)
           (((pCoreOf_le 2 Y).trans hYH).trans hHl1)
   · refine Or.inr ⟨hP, ?_, h1, hW, h2⟩
     rw [h1]
-    exact oTwoUpper_sup_pCoreOf_eq (pCoreOf_le_o2z Y) fun k hk => hYp k (o2z_le Y hk)
+    exact oTwoUpper_sup_pCoreOf_eq (pCoreOf_le_o2z Y) fun k hk => hYp k (R727.o2z_le Y hk)
   · exact (Setting147.false_of_Y0 h78 S h1222 h1332 h1334 hY₀H hl1Y₀ hTY₀ e hY₀M).elim
 
 end CFSG.Quasithin.H13.L32A

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUGraphFix
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphSymp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,8 +15,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.PSL (exists_eigen_of_commute_vecMulVec
-  vecMul_dotProduct_self_of_alt symTransv_mem unipSL coe_unipSL exists_vecMul_ne_zero
-  commutator_eq_self_of_isQuasisimple)
+  vecMul_dotProduct_self_of_alt symTransv_mem unipSL coe_unipSL exists_vecMul_ne_zero)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -64,8 +65,8 @@ theorem ClU.graphSymp_eq_one (hp2 : p ≠ 2) (hn : 4 ≤ n)
         (CatalogueBLinearHigherB.matrixForm_isAlt hF2 R hRalt)
         (CatalogueBLinearHigherB.matrixForm_nondegenerate R)
         (by rwa [Module.finrank_fin_fun])
-        (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two h.fixedField hF2))
-  have hperf : ⁅Ω, Ω⁆ = Ω := commutator_eq_self_of_isQuasisimple hI
+        (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic h.fixedField hF2))
+  have hperf : ⁅Ω, Ω⁆ = Ω := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hI
   have hΩ1 : Ω ≤ iso1 h R := by
     intro X hX
     refine Subgroup.mem_inf.2 ⟨hX, ?_⟩
@@ -79,7 +80,7 @@ theorem ClU.graphSymp_eq_one (hp2 : p ≠ 2) (hn : 4 ≤ n)
         μ • (R : Matrix (Fin n) (Fin n) h.fixedField) → ∀ X ∈ Ω, Y * X * Y⁻¹ ∈ Ω :=
     fun Y μ hμ hY X hX => conj_mem_isometryGroup_of_similitude hY hμ hX
   intro y hy
-  have hodd := ClSp.odd_orderOf_of_mem hYodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hYodd hy
   obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn3 hq y
   have hτm : τ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) τ) = 1 :=
     fieldAut_pow_eq_one h hn3 hq (pow_orderOf_eq_one _)

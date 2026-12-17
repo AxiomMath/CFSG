@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAutD
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviNonsplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,8 +74,8 @@ theorem neighbour_standard_E8 [Finite G] (hL : standardComponentIsStandard L) {t
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hDq : CFSG.Open.IsQuasisimple D := hDe ▸ isQuasisimple_open_map_e7Levi e
   exact F4Pilot.standard_inheritance_of_forall_fix_eq_one hL htC ht hK htX hD hDq
     (eq_one_of_fix_map_e7Levi e hDe hXc hYD hYodd)
@@ -102,8 +104,8 @@ theorem neighbour_standard_E8_of_centralizer_eq_sup [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E8 hL htC ht hK hKc e htX hYD hYodd ?_ hDe ?_
   · rw [hX, F4Pilot.map_subgroupOf_map_symm, hA]
   · rw [hX, F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hA hYD hYc isQuasisimple_e7Levi,
@@ -150,7 +152,7 @@ theorem centralizer_highRootSL2_subgroupOf_E8 [Finite K] [CharP K 2] :
     exact h'
   have ha1 : a = 1 := by
     apply Subtype.ext
-    rw [← hB, E6Pilot.eq_one_of_mem_center_SL2 hBc, map_one]
+    rw [← hB, ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hBc, map_one]
     rfl
   rw [ha1, one_mul]
   exact hd
@@ -178,15 +180,15 @@ theorem neighbour_standard_E8_nonsplit [Finite G] (hL : standardComponentIsStand
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E8 hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact neighbour_standard_E8_of_centralizer_eq_sup hL htC ht hK hKc e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
+    (le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
 
 theorem neighbour_standard_E8_of_le_highTorusLine [Finite G]
     (hL : standardComponentIsStandard L) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -213,8 +215,8 @@ theorem neighbour_standard_E8_of_le_highTorusLine [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E8_of_centralizer_eq_sup hL htC ht hK hKc e
     (E6Pilot.centralizer_eq_highTorusLine_sup_of_le (Or.inr (Or.inr rfl)) hc hAT hcA)
     E6Pilot.highTorusLine_subgroupOf_le_centralizer_perpLevi
@@ -244,7 +246,7 @@ theorem neighbour_standard_E8_highTorusLine [Finite G] (hL : standardComponentIs
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := by
     rw [hKc]
     calc 4 = 2 ^ 2 := by norm_num

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F918Z6Symm
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_ringHom_of_natural (hM : IsMatModel D X β ρ σ) {I : Subgroup V
       left_inv := fun x => by simp
       right_inv := fun w => by simp
       map_add' := fun x y => by simp }
-  have hstab := le_stabSub_of_invariant hIinv
+  have hstab := RonanD34.leStab_of_inv hIinv
   have hact : ∀ g : ↥D, ∃ γ : ↥Γ, ∀ x : ι → K,
       E.symm ((ρ g : Matrix (Fin d) (Fin d) F) *ᵥ E x) =
         ((γ : Matrix.GeneralLinearGroup ι K) : Matrix ι ι K) *ᵥ x := by
@@ -156,7 +157,7 @@ section Three
 
 theorem isPSL_three_two_of_equiv {G : Type} [Group G] {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) (e : G ≃* ↥(StatedSL 3 K)) : IsPSL 3 2 1 G := by
-  have hu := subsingleton_units_of_card_two hK
+  have hu := subsingleton_units_of_natCard_eq_two hK
   have hsc : StatedScalars (Fin 3) K = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     rintro _ ⟨c, rfl⟩
@@ -186,7 +187,7 @@ theorem natural_case (hZ : Z37 D X G T' s) {F : Type} [Field F] [Finite F] [Char
     obtain ⟨K, hKf, hKfin, hKc, ⟨eSL⟩⟩ := BinaryNaturalSL.exists_equiv h3
     have hK2 : Nat.card K = 2 := by simpa using hKc
     let eD : ↥D ≃* ↥(StatedSL 3 K) :=
-      (autSubEquivOfFaithful (le_stabSub_of_invariant hIinv) hfaith).trans eSL.symm
+      (autSubEquivOfFaithful (RonanD34.leStab_of_inv hIinv) hfaith).trans eSL.symm
     have hDpsl : IsPSL 3 2 1 ↥D := isPSL_three_two_of_equiv hK2 eD
     have hXpsl : IsPSL 3 2 1 ↥X :=
       isPSL_three_two_of_equiv hK2 ((conjEquivOfEq hZ.swapDX).symm.trans eD)

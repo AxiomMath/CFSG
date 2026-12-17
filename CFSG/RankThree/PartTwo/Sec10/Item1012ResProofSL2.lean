@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,19 +37,6 @@ theorem g3_ne_one (k : Type*) [CommRing k] [Nontrivial k] : g3 k ≠ 1 := by
   have h00 := congrArg
     (fun g : SpecialLinearGroup (Fin 2) k => (g : Matrix (Fin 2) (Fin 2) k) 0 0) h
   simp [g3] at h00
-
-theorem eq_one_of_mem_center_sl2 {k : Type*} [Field k] [CharP k 2]
-    {h : SpecialLinearGroup (Fin 2) k} (hc : h ∈ Subgroup.center (SpecialLinearGroup (Fin 2) k)) :
-    h = 1 := by
-  obtain ⟨r, hr2, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  rw [Fintype.card_fin] at hr2
-  have h2 : (2 : k) = 0 := CharP.cast_eq_zero k 2
-  have hr1 : r = 1 := by
-    have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp hsq)
-  have hh : (h : Matrix (Fin 2) (Fin 2) k) = 1 := by rw [← hr, hr1, map_one]
-  exact Matrix.SpecialLinearGroup.ext _ _ fun i j => by
-    rw [hh, Matrix.SpecialLinearGroup.coe_one]
 
 @[expose] def blk {K : Type*} [CommRing K] (X : Matrix (Fin 2) (Fin 2) K) :
     Matrix (Fin 3) (Fin 3) K :=
@@ -96,13 +86,6 @@ theorem eq_one_of_blkSL_mem_center {K : Type*} [Field K] {h : SpecialLinearGroup
   exact Matrix.SpecialLinearGroup.ext _ _ fun i j => by
     rw [hb, Matrix.SpecialLinearGroup.coe_one]
 
-theorem map_mem_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {x : A}
-    (hx : x ∈ Subgroup.center A) : φ x ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro b
-  obtain ⟨a, rfl⟩ := φ.surjective b
-  rw [← map_mul, ← map_mul, hx a]
-
 @[expose] def finFiveSix : Fin 5 ≃ {x : Fin 6 // x.val < 5} where
   toFun i := ⟨⟨i.val, by omega⟩, i.2⟩
   invFun x := ⟨x.1.val, x.2⟩
@@ -138,7 +121,7 @@ theorem exists_sl2_hom
       refine ⟨K, inferInstance, inferInstance, hK4, ρ, fun h1 => g3_ne_one K ?_, fun h hc => ?_⟩
       · apply blkSL_injective
         rw [← hφρ, h1, map_one, map_one]
-      · have hc' := map_mem_center_of_mulEquiv φ hc
+      · have hc' := mem_center_map φ hc
         rw [hφρ] at hc'
         rw [eq_one_of_blkSL_mem_center hc', map_one]
     · norm_num at h2
@@ -162,7 +145,7 @@ theorem exists_sl2_hom
         rw [map_one, map_one, map_one]
         exact hh
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact eq_one_of_mem_center_sl2 h1
+      exact eq_one_of_mem_center_sl2' h1
     set πT : T →* alternatingGroup (Fin 6) :=
       e6.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center T)) with hπT
     have hπTs : Function.Surjective πT :=

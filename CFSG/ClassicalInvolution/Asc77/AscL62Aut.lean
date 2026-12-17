@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
 public import CFSG.ClassicalInvolution.Asc77.AscL62Pair
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -336,7 +338,7 @@ theorem mulAut_involution_structure (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (β : MulAut SL(2, GaloisField p f)) (hβ : β * β = 1) :
     ∃ (G : GL (Fin 2) (GaloisField p f)) (σ : GaloisField p f ≃+* GaloisField p f),
       (∀ b, β b = semilinHom G σ b) ∧ σ * σ = 1 := by
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
@@ -489,7 +491,7 @@ theorem mulAut_involution_eq_one_of_mem (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   obtain ⟨G, σ, hβσ, hσ2⟩ := mulAut_involution_structure hp hq β hβ
   by_cases hσ : σ = 1
   · subst hσ
-    have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+    have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
     have hF2 : ringChar (GaloisField p f) ≠ 2 := by
       rw [ringChar.eq (GaloisField p f) p]
       exact hp
@@ -513,7 +515,7 @@ theorem mulAut_involution_eq_one_of_mem (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     have hconj := conj_eq_inv_of_not_mem hquat hzP' hCP hCc hCcard hb₀P hb₀C haC
     have haP : a ∈ (P : Subgroup SL(2, GaloisField p f)) := hCP haC
     have hcen : (-1 : SL(2, GaloisField p f)) * a = a * (-1) :=
-      (uniqueInvolution_comm hzP' haP).symm
+      (Q3.Sec13.comm_uniqueInvolution hzP' haP).symm
     have hz2 : (-1 : SL(2, GaloisField p f)) * -1 = 1 := hz.sq
     have hainv : a⁻¹ = (-1) * a := by
       apply inv_eq_of_mul_eq_one_right

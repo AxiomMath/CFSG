@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.GoodGroup
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.LocalGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,8 +33,8 @@ theorem census423_of_equiv_alpha {X M : Type} [Group X] [Finite X] [Group M] [Fi
   refine census423_of_alphaVanishes fun D hD hD9 => ?_
   have hE : CFSG.Assembly.IsElemAbelian 3 D := hD.prop
   refine alphaVanishes_of_mulEquiv e ?_
-  have hE' := isElemAbelian_map' e.toMonoidHom hE
-  refine h _ (comm_of_isElemAbelian hE') hE'.2 ?_
+  have hE' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map e.toMonoidHom hE
+  refine h _ (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hE') hE'.2 ?_
   rw [Subgroup.card_map_of_injective e.injective, hD9]
 
 theorem census423_of_data {X M : Type} [Group X] [Finite X] [Group M] [Finite M] [IsSimpleGroup M]
@@ -49,7 +50,7 @@ theorem census423_of_data {X M : Type} [Group X] [Finite X] [Group M] [Finite M]
 theorem rank2_of_pRank {X : Type} [Group X] [Finite X] (h : CFSG.pRank 3 X ≤ 2) : Rank2 X := by
   intro E hc hexp
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := card_pow_three hexp
+  obtain ⟨k, hk⟩ := card_three_pow hexp
   have hEA : CFSG.IsElementaryAbelian 3 E :=
     { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
       exponent_dvd_p := by

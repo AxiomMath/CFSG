@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenLift
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIClassicalConfig
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -48,7 +51,7 @@ theorem eq_of_psi_eq (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgro
     have h1 : b = a * (a⁻¹ * b) := by group
     rw [h1, hcomm.mul_pow, hak, one_mul] at hbk
     exact hbk
-  have h1 := RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hZ hz) hzk
+  have h1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ hz) hzk
   rw [inv_mul_eq_one] at h1
   exact h1
 
@@ -211,7 +214,7 @@ theorem commutator_leviLift : ⁅leviLift ψ S, leviLift ψ S⁆ = leviLift ψ S
     have e1 : a = l₁ * (l₁⁻¹ * a) := by group
     have e2 : b = l₂ * (l₂⁻¹ * b) := by group
     rw [e1, e2]
-    refine RankTwoL3Even.commutatorElement_mul_mul_of_commute ?_ ?_ ?_
+    refine comm_mul_comm ?_ ?_ ?_
     · exact (mem_centralizer_iff.1 hz₁.2 l₂ (leviLift_le hl₂)).symm
     · exact (mem_centralizer_iff.1 hz₂.2 l₁ (leviLift_le hl₁)).symm
     · exact mem_centralizer_iff.1 hz₂.2 _ hz₁.1
@@ -228,7 +231,7 @@ theorem mem_leviLift_of_pow [Finite G]
     calc a = a ^ e := (he3 a k hak).symm
       _ = (l * (l⁻¹ * a)) ^ e := by rw [mul_inv_cancel_left]
       _ = l ^ e * (l⁻¹ * a) ^ e := hcomm.mul_pow e
-      _ = l ^ e := by rw [he4 _ (RankTwoL3Even.odd_orderOf_of_mem hZ hz), mul_one]
+      _ = l ^ e := by rw [he4 _ (ABGTheoremB.odd_orderOf_of_mem hZ hz), mul_one]
   rw [h1]
   exact pow_mem hl e
 

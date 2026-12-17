@@ -27,8 +27,8 @@ theorem suzuki_no_inner_plane (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a + 1))
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (suzukiGroup a F) := inferInstance
   have hinj : Function.Injective (MulAut.conj : suzukiGroup a F →* MulAut (suzukiGroup a F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF)
   have e' : suzukiGroup a F ≃* GLASzGroup a F :=
     MulEquiv.subgroupCongr (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a F)
   have hsyl := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.suzuki_model_oddSylow_cyclic
@@ -42,7 +42,7 @@ theorem suzuki_no_inner_plane (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a + 1))
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hcyc := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.odd_commutative_subgroup_cyclic
     _ hodd hE₀.1 hsyl
-  have := CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hE₀
+  have := IsElemAbelian.isElementaryAbelian hE₀
   exact CFSG.IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard₀ hcyc
 
 theorem suzuki_prime_faithful (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a + 1)) {p : ℕ}
@@ -54,8 +54,8 @@ theorem suzuki_prime_faithful (ha : 1 ≤ a) (hF : Nat.card F = 2 ^ (2 * a + 1))
     (hcomm : g * szFieldAut a F σ = szFieldAut a F σ * g)
     (hfix : ∀ u ∈ (szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _), g u = u) : False := by
   have hinj : Function.Injective (MulAut.conj : suzukiGroup a F →* MulAut (suzukiGroup a F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF)
   have hp2 : p ≠ 2 := by omega
   set δ := szFieldAut a F σ with hδ
   by_cases hin : ∃ c : suzukiGroup a F, MulAut.conj c = g

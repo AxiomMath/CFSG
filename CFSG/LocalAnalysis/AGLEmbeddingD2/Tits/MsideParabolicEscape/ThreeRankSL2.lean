@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRankAny
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -17,7 +19,7 @@ theorem le_pRank_three_of_central_ker {G Y : Type*} [Group G] [Group Y] [Finite 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have key : ∀ i, ∀ g ∈ Subgroup.zpowers (Z i), Commute g (A i) → g = 1 := by
     intro i g hg hc
-    rcases eq_one_or_of_mem_zpowers_three (h3 i) hg with h | h | h
+    rcases mem_zpowers_cube (h3 i) hg with h | h | h
     · exact h
     · exact absurd (h ▸ hc) (h1 i)
     · exact absurd (h ▸ hc) (h2 i)

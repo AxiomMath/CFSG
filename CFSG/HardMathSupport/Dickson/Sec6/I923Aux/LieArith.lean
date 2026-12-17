@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharEven
 public import CFSG.HardMathSupport.Solomon.Proving.L2OrderUnique
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharOdd
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,9 +33,6 @@ theorem key_of_lt_pow {q C E N : ℕ} (hq : 2 ≤ q) (hC : C < q ^ E) (hx : 9 �
         _ ≤ q ^ (2 * N) := Nat.pow_le_pow_right (by omega) h3
         _ = (y + 9) ^ 2 := hsq.symm
     nlinarith
-
-theorem cop_of_lin {a b : ℕ} (u v : ℤ) (h : u * a + v * b = 1) : Nat.Coprime a b :=
-  Nat.isCoprime_iff_coprime.1 ⟨u, v, h⟩
 
 theorem isPrimePow_or_one {p k : ℕ} (hp : p.Prime) : p ^ k = 1 ∨ IsPrimePow (p ^ k) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
@@ -143,7 +143,7 @@ theorem cofactor_key {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissibl
       by_contra h
       exact hA ⟨rfl, by omega⟩
     have hC := prod_Icc_two_sub_one_lt hq1 hn
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     show 2 * (∏ i ∈ Icc 2 n, (q ^ i - 1)) < (q ^ (n * (n - 1) / 2) - 1) * (q ^ (n * (n - 1) / 2) - 2)
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
     simp only [show k + 3 - 1 = k + 2 by omega] at h2N hC ⊢
@@ -172,7 +172,7 @@ theorem cofactor_key {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissibl
   case PSU =>
     obtain ⟨-, -, hn, hn3q⟩ := hadm
     have hC := prod_psu_lt hq2 (by omega : 2 ≤ n)
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     show 2 * (∏ i ∈ Icc 2 n, (if Even i then q ^ i - 1 else q ^ i + 1)) <
       (q ^ (n * (n - 1) / 2) - 1) * (q ^ (n * (n - 1) / 2) - 2)
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
@@ -293,10 +293,10 @@ theorem cofactor_key {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissibl
           ≤ q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 6 * q ^ 2 := by
             gcongr
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq2 9
+            · exact pow_add_one_le hq2 9
             · exact Nat.sub_le _ _
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq2 5
+            · exact pow_add_one_le hq2 5
             · exact Nat.sub_le _ _
         _ = q ^ 44 := by ring
     exact key_exc hq2 hC (by simp [lieSylowExponent]) (by simp [lieSylowExponent])
@@ -305,9 +305,9 @@ theorem cofactor_key {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissibl
       show (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 17
       have h8 : q ^ 8 + q ^ 4 + 1 ≤ q ^ 9 := by
         have h4 : q ^ 4 + 1 ≤ q ^ 8 := by
-          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le_pow_succ hq2 4
+          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le hq2 4
           exact this.trans (Nat.pow_le_pow_right (by omega) (by norm_num))
-        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le_pow_succ hq2 8
+        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le hq2 8
         nlinarith [Nat.one_le_pow 8 q (by omega)]
       calc (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 9 * q ^ 6 * q ^ 2 := by
             gcongr <;> exact Nat.sub_le _ _
@@ -352,9 +352,9 @@ theorem cofactor_key {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissibl
       show (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 16
       calc (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 7 * q ^ 4 * q ^ 4 * q := by
             gcongr
-            · exact pow_add_one_le_pow_succ hq2 6
+            · exact pow_add_one_le hq2 6
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq2 3
+            · exact pow_add_one_le hq2 3
             · exact Nat.sub_le _ _
         _ = q ^ 16 := by ring
     exact key_exc hq2 hC (by simp [lieSylowExponent]) (by simp [lieSylowExponent])

@@ -17,18 +17,6 @@ variable {G : Type} [Group G] {E B : Subgroup G} {hBE : B ≤ E} {u : MulAut ↥
   {hfix : ∀ e : ↥E, u e = e ↔ (e : G) ∈ B} {A : Subgroup (MulAut ↥E)}
   {hAu : ∀ a ∈ A, a * u = u * a}
 
-theorem rel_map {M N : Type*} [Monoid M] [Monoid N] (f : M →* N) {x y : M} (h : Rel x y) :
-    Rel (f x) (f y) := by
-  unfold Certificates.Asc82NormA6.Rel at h ⊢
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [map_pow, map_one] using congrArg f h1
-  · simpa only [map_pow, map_one] using congrArg f h2
-  · simpa only [map_mul, map_pow, map_one] using congrArg f h3
-  · simpa only [map_mul, map_pow, map_one] using congrArg f h4
-  · simpa only [map_mul, map_pow, map_one] using congrArg f h5
-  · simpa only [map_mul, map_pow, map_one] using congrArg f h6
-
 theorem rel_of_injective {M N : Type*} [Monoid M] [Monoid N] (f : M →* N)
     (hf : Function.Injective f) {x y : M} (h : Rel (f x) (f y)) : Rel x y := by
   unfold Certificates.Asc82NormA6.Rel at h ⊢
@@ -82,7 +70,7 @@ theorem Frame.exists_frame
     rw [hσψ, hτψ]
     exact hAlt
   have hRelMat : Rel (blk (rho sigma) (Ufun aσ)) (blk (rho tau) (Ufun aτ)) := by
-    have h := rel_map ((matHom F.θ).comp A.subtype) hRelA
+    have h := t84Rel_map ((matHom F.θ).comp A.subtype) hRelA
     simpa only [MonoidHom.comp_apply, Subgroup.subtype_apply, hUσ, hUτ] using h
   obtain ⟨m, hmσ, hmτ⟩ := h1_vanish hRelMat
   have hσ_acts : Acts F.θ (aσ : MulAut ↥E) (Dm m (rho sigma)) := by

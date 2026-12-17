@@ -45,8 +45,8 @@ theorem commutator_fsuUL_eq_bot_six (hF : FactCommGL4) (h6 : Case10_1_1Six T L I
   obtain ⟨-, hab, hds, -⟩ := h6
   set V := fsuVM T L I with hVdef
   set U := fsuUL T L I with hUdef
-  have hUV := fsuUL_le' T L I
-  obtain ⟨c, hc, hcL'⟩ := IsConcreteLE.not_le_iff_exists.mp hcL
+  have hUV := SecA.fsuUL_le_fsuVM T L I
+  obtain ⟨c, hc, hcL'⟩ := not_le_iff_exists_mem_notMem.mp hcL
   rw [Subgroup.mem_centralizer_iff] at hcL'
   push Not at hcL'
   obtain ⟨l, hl, hlc⟩ := hcL'
@@ -88,19 +88,19 @@ theorem commutator_fsuUL_eq_bot_six (hF : FactCommGL4) (h6 : Case10_1_1Six T L I
   have key := hF ↥V (autOn L V) (autOn A V) (U.subgroupOf V) p hds hp hp2
     (not_dvd_card_autOn_L hp hp2 hpL V) (isPGroup_autOn hAp) (autOn_comm hcV')
     (fun x hx w hw => by
-      obtain ⟨a, ha, rfl⟩ := SecB.mem_autOn_iff.mp hx
-      rw [Subgroup.mem_subgroupOf, conjAct_apply_coe]
+      obtain ⟨a, ha, rfl⟩ := SecA.mem_autOn_iff'.mp hx
+      rw [Subgroup.mem_subgroupOf, M22F.conjAct_apply_m22f]
       exact (Subgroup.mem_normalizer_iff.mp (hAU ha) w).mp hw)
     ⟨⟨u, hUV huU⟩, huU, fun h => hu1 (congrArg Subtype.val h), fun x hx => by
-      obtain ⟨a, ha, rfl⟩ := SecB.mem_autOn_iff.mp hx
-      exact Subtype.ext (by rw [conjAct_apply_coe]; exact huA a ha)⟩
+      obtain ⟨a, ha, rfl⟩ := SecA.mem_autOn_iff'.mp hx
+      exact Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact huA a ha)⟩
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro w hw
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
-  have hx : conjAct V ⟨a, hAN ha⟩ ∈ autOn A V := SecB.mem_autOn_iff.mpr ⟨⟨a, hAN ha⟩, ha, rfl⟩
+  have hx : conjAct V ⟨a, hAN ha⟩ ∈ autOn A V := SecA.mem_autOn_iff'.mpr ⟨⟨a, hAN ha⟩, ha, rfl⟩
   have h1 := congrArg Subtype.val (key _ hx ⟨w, hUV hw⟩ hw)
-  rw [conjAct_apply_coe] at h1
+  rw [M22F.conjAct_apply_m22f] at h1
   calc a * w = a * w * a⁻¹ * a := by group
     _ = w * a := by rw [h1]
 

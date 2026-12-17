@@ -308,13 +308,13 @@ theorem blockNormalMat_toMatrix {K : Type} [Field K] {D : Type} [AddCommGroup D]
     · rw [map_zero]
       refine hγ.1 _ fun z => ?_
       have := hu (E.symm z)
-      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.apply_symm_apply] at this
       exact this
     · rw [map_zero]
       refine hγ.2 _ fun z => ?_
       have := hv (E.symm z)
-      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.apply_symm_apply] at this
       exact this
   obtain ⟨μ, hμc, hμ⟩ := h β₀ β₁ (fun u => halt₀ (E u)) (fun u => halt₁ (E u)) (hnd γ₀ hnd₀)
@@ -326,7 +326,7 @@ theorem blockNormalMat_toMatrix {K : Type} [Field K] {D : Type} [AddCommGroup D]
     exact LinearMap.ext fun u => hμc u
   · obtain ⟨u, rfl⟩ := E.surjective z
     obtain ⟨v, rfl⟩ := E.surjective z'
-    rw [hEμ, hEμ, ← e₁, LinearEquiv.coe_coe, hμ, e₀]
+    rw [hEμ, hEμ, ← e₁, LinearEquiv.coe_toLinearMap, hμ, e₀]
 
 end WitSpBlk
 

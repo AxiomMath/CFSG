@@ -7,7 +7,7 @@ public section
 namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open Subgroup CFSG.ComponentClassification
-open CFSG.OddStandard.SmallF3.HypA2 (TypU isSLTwoOver_of_mulEquiv)
+open CFSG.OddStandard.SmallF3.HypA2 (TypU)
 
 theorem a2lDatum_of_subgroup_component {G : Type} [Group G] (H : Subgroup G) [Finite H] {z : G}
     (hzH : z ∈ H) (hz : z * z = 1) (hz1 : z ≠ 1) {Q : Subgroup G} {q₀ : ℕ} (hodd : Odd q₀)
@@ -26,7 +26,7 @@ theorem a2lDatum_of_subgroup_component {G : Type} [Group G] (H : Subgroup G) [Fi
     exact hQs.comap H.subtype
   refine a2lDatum_of_block (P := H) (MonoidHom.id H) Function.surjective_id ?_ hodd h5 (t := t)
     (J := Q.subgroupOf H) (N := Q.subgroupOf H) (Subtype.ext hz) ?_ le_rfl hzQ ?_ hsub ?_
-    (fun x _ hx => hx) (isSLTwoOver_of_mulEquiv eJ.symm hN) (a2l_typU_of_mulEquiv eJ.symm hTU)
+    (fun x _ hx => hx) (HypA2.isSLTwoOver_of_iso eJ.symm hN) (a2l_typU_of_mulEquiv eJ.symm hTU)
   · intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.id_apply] at hx
     rw [hx]

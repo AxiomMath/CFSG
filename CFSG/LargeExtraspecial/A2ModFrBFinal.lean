@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrB4
 public import CFSG.LargeExtraspecial.A2ModFrB5
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,17 +15,6 @@ namespace CFSG.LargeExtraspecial.A2Mod.FrB
 
 open Module CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted
   CFSG.RankThree.OrthogonalInvolutions CFSG.Blueprint
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {d x : G} (hd : d * d = 1)
-    (hx : x ∈ Subgroup.zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hd
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem map_lr_eq_of_map_rootGroup {X : Type} [Group X] {n : ℕ} {K : Type} [Field K]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hK : Nat.card K = 2)
@@ -37,13 +29,13 @@ theorem map_lr_eq_of_map_rootGroup {X : Type} [Group X] {n : ℕ} {K : Type} [Fi
   have hx : Ψ (lr n b c (succ_ne_of_lt n hi₀) true false) ∈ Subgroup.zpowers d := by
     rw [← hmem]
     exact Subgroup.mem_map_of_mem Ψ ⟨_, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hd2 hx with h | h
+  rcases mem_zpowers_involution hd2 hx with h | h
   · exfalso
     have hdm : d ∈ ((minusFrame n b c).longRoot (succ_ne_of_lt n hi₀) true false).range.map Ψ := by
       rw [hmem]
       exact Subgroup.mem_zpowers d
     obtain ⟨_, ⟨a, rfl⟩, ha⟩ := Subgroup.mem_map.mp hdm
-    rcases eq_zero_or_eq_one hK (Multiplicative.toAdd a) with h0 | h0
+    rcases eq_zero_or_eq_one_of_card hK (Multiplicative.toAdd a) with h0 | h0
     · rw [show a = .ofAdd 0 from by rw [← h0]; rfl, ofAdd_zero, map_one, map_one] at ha
       exact hd1 ha.symm
     · rw [show a = .ofAdd 1 from by rw [← h0]; rfl] at ha

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZDefs
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Reduced
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GH74.Constrained
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -76,7 +77,7 @@ theorem starImg_normal {A : Subgroup G} (hA : (A.subgroupOf H).Normal) :
       (QuotientGroup.mk'_surjective _)
 
 omit [Finite G] in
-private theorem starImg_map_subtype (p : ℕ) (A : Subgroup ↥H) :
+public theorem starImg_map_subtype (p : ℕ) (A : Subgroup ↥H) :
     starImg p H (A.map H.subtype) =
       A.map (QuotientGroup.mk' (primeComplementCore (G := ↥H) p)) := by
   simp only [starImg, Subgroup.subgroupOf,

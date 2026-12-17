@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec17.Item1712StepsProofSeven
 public import CFSG.RankThree.PartTwo.Sec14.Item1411Strong
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -45,7 +47,7 @@ theorem pCoreOf_le_of_mem_scriptQ (h : Sec17Std G A c L Y₀) (h146 : Item146 A 
   set Z := S ⊔ K with hZ
   have hZ2 : IsPGroup 2 Z := IsPGroup.to_sup_of_normal_right' hS2 hK2 hSK
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_sup hSG.prop.1.1.1.2.2 hK.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hSG.prop.1.1.1.2.2 hK.1.2.2
   have hZ3 : IsPiSubgroup (piCompl 3) Z := (isPiSubgroup_piCompl_iff Nat.prime_three Z).mpr
     fun h3 => by
       rcases hZ2.card_eq_or_dvd with h1 | h2
@@ -101,10 +103,10 @@ theorem x1720_facts (h : Sec17Y1 G A c L Y₀ Y₁ S p P) :
       x1720 A Y₀ S L = delta A (lB A) (x1720 A Y₀ S L) := by
   have hSQ : S ∈ scriptQ A (lB A) := h.mem_qStar_two.prop.1.1
   have hASL : A ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hSQ.1.2.2 h.toSec13Data.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 h.toSec13Data.le_normalizer
   have hAD : A ≤ Subgroup.normalizer ((delta A (lB A) (cQuot Y₀) : Subgroup G) : Set G) :=
     le_normalizer_sSup fun Q hQ => hQ.1.1.2.2
-  refine ⟨le_normalizer_sup hAD hASL, le_antisymm (sup_le ?_ ?_) (delta_le _)⟩
+  refine ⟨Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAD hASL, le_antisymm (sup_le ?_ ?_) (delta_le _)⟩
   · calc delta A (lB A) (cQuot Y₀) = delta A (lB A) (delta A (lB A) (cQuot Y₀)) :=
           (delta_delta _).symm
       _ ≤ delta A (lB A) (x1720 A Y₀ S L) := delta_mono le_sup_left
@@ -204,16 +206,16 @@ theorem claim1718_of (hQ : Claim1718Quot) (hQ0 : Claim17Q0) (h146 : Item146S14)
   have hTN : T ≤ A ⊔ Y₀ := inf_le_right.trans le_sup_right
   have hT'Y : T' ≤ Y₀ :=
     calc T' ≤ Y₀.map (MulAut.conj w).toMonoidHom := Subgroup.map_mono inf_le_right
-      _ = Y₀ := Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hwY)
+      _ = Y₀ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hwY)
   have hT'N : T' ≤ A ⊔ Y₀ := hT'Y.trans le_sup_right
   have hKT : K ≤ T := le_inf hKS (CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀)
   have hKT' : K ≤ T' :=
     calc K = K.map (MulAut.conj w).toMonoidHom :=
-          (Late.map_conj_eq_of_mem_normalizer
+          (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
             (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₀ hwY)).symm
       _ ≤ T' := Subgroup.map_mono hKT
   have hne : imgY0 A Y₀ T' ≠ imgY0 A Y₀ T := fun heq =>
-    hwS (Sec14.mem_normalizer_of_map_conj_eq (Proof1712.eq_of_imgY0_eq hT'N hTN hKT' hKT heq))
+    hwS (mem_normalizer_of_map_conj_eq_self (Proof1712.eq_of_imgY0_eq hT'N hTN hKT' hKT heq))
   have h3 := hQ G A c L Y₀ Y₁ S p P h w hw hne
   rw [← Proof1712.imgY0_sup hTN hT'N] at h3
   have h3' : 3 ∣ Nat.card ↥(T ⊔ T') := h3.trans (Proof1712.card_imgY0_dvd (sup_le hTN hT'N))
@@ -244,7 +246,7 @@ theorem claim1720Le_of (hInner : Claim1720Inner) (hA10 : Claim1720A10) (hQ0 : Cl
     (Subgroup.le_normalizer.trans hs.normalizer_le).trans
       (HeadProof.normalizer_le_normalizer_cQuot Y₀)
   have hSC : S ⊓ cQuot Y₀ ≤ delta A (lB A) (cQuot Y₀) :=
-    le_delta (mem_scriptQ_of_le hSQ inf_le_left (Late.le_normalizer_inf hSQ.1.2.2 hAC))
+    le_delta (mem_scriptQ_of_le hSQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 hAC))
       inf_le_right
   have hKD : CFSG.Open.pCoreOf 2 Y₀ ≤ delta A (lB A) (cQuot Y₀) :=
     le_delta hKQ (Proof1712.pCoreOf_le_cQuot Y₀)
@@ -298,7 +300,7 @@ theorem Proof1712.not_three_dvd_delta_cQuot (hOdd : Claim1716Odd) {G : Type} [Gr
   have hzK := Proof1712.inf_cQuot_le_of_alternating_ten φ ⟨hAY hzA, delta_le _ hzD⟩
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀ ⟨z, hzK⟩
   have hk' : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hz1 : z = 1 := Step163Alt.eq_one_of_two_three (m := k) (n := 1) hk'
+  have hz1 : z = 1 := Quasithin.He9.WrH.eq_one_of_pow_two_three (m := k) (k := 1) hk'
     (by rw [pow_one, ← hz3]; exact pow_orderOf_eq_one z)
   rw [hz1, orderOf_one] at hz3
   omega
@@ -324,7 +326,7 @@ theorem claim1720Odd_of (hOdd : Claim1716Odd) (hQ0 : Claim17Q0) : Claim1720Odd :
         group
       rw [e]
       exact D.mul_mem (le_sSup hQ hq) (hKD hkK)
-    refine Sec14.mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
+    refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle ?_)
     rw [Subgroup.card_map_of_injective (MulAut.conj s).injective]
   have hdvd := card_sup_dvd_card_mul hSLD
   have hX : x1720 A Y₀ S L = (S ⊓ L) ⊔ D := sup_comm _ _

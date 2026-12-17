@@ -40,12 +40,6 @@ theorem mem_D8_iff {d : A7} : d ∈ D8 ↔ d ∈ D8list := by
   rw [← hkd]
   exact List.get_mem _ _
 
-theorem four_le_filter_D8list : ∀ σ : Perm (Fin 7), σ * σ = 1 →
-    σ * (sD : Perm (Fin 7)) * σ⁻¹ ∈ D8list.map (fun d : A7 => (d : Perm (Fin 7))) →
-    σ * (tD : Perm (Fin 7)) * σ⁻¹ ∈ D8list.map (fun d : A7 => (d : Perm (Fin 7))) →
-      4 ≤ (D8list.filter (fun d : A7 => decide ((d : Perm (Fin 7)) * σ = σ * d))).length :=
-  Certificates.certificate9321
-
 theorem four_le_card_D8 {σ : Perm (Fin 7)} (hσ : σ * σ = 1)
     (hs : ∃ d ∈ D8, (d : Perm (Fin 7)) = σ * (sD : Perm (Fin 7)) * σ⁻¹)
     (ht : ∃ d ∈ D8, (d : Perm (Fin 7)) = σ * (tD : Perm (Fin 7)) * σ⁻¹) :
@@ -54,7 +48,7 @@ theorem four_le_card_D8 {σ : Perm (Fin 7)} (hσ : σ * σ = 1)
       p ∈ D8list.map (fun d : A7 => (d : Perm (Fin 7))) := by
     rintro p ⟨d, hd, rfl⟩
     exact List.mem_map.mpr ⟨d, mem_D8_iff.mp hd, rfl⟩
-  have h4 := four_le_filter_D8list σ hσ (hmem hs) (hmem ht)
+  have h4 := CertificateChecks.Batch9321.four_le_filter_D8list σ hσ (hmem hs) (hmem ht)
   set S := D8list.filter (fun d : A7 => decide ((d : Perm (Fin 7)) * σ = σ * d)) with hS
   have hSnd : S.Nodup := D8list_nodup.filter _
   have hSmem : ∀ d ∈ S, d ∈ D8 ⊓ evenCentralizer σ := by

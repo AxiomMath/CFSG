@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -31,7 +34,7 @@ theorem exists_conj_decomp {x : G} (hx : z * (x * z * x⁻¹) ∈ centralizer (L
   have hc₀ : z * z' ∈ N ⊔ L1 := by rw [S.N_sup]; exact hx
   have hLN : ∀ l ∈ L1, ∀ y ∈ N, l * y * l⁻¹ ∈ N := fun l hl y hy =>
     S.N_norm l (mem_centralizer_iff.2 fun w hw => S.L1_comm w hw l hl) y hy
-  obtain ⟨n, hn, l, hl, hc₀eq⟩ := exists_mul_of_normalizes hLN hc₀
+  obtain ⟨n, hn, l, hl, hc₀eq⟩ := mem_sup_of_normalizes hLN hc₀
   have hzc : z * (z * z') * z⁻¹ = (z * z')⁻¹ := by
     have h1 : z' * z' = 1 := hz'2
     rw [hz'eq] at h1
@@ -75,7 +78,7 @@ theorem exists_conj_decomp {x : G} (hx : z * (x * z * x⁻¹) ∈ centralizer (L
     rcases Nat.even_or_odd (orderOf n) with he | ho
     · exact absurd (dvd_trans (even_iff_two_dvd.1 he) (Subgroup.orderOf_dvd_natCard N hn)) S.N_odd
     · exact ho
-  obtain ⟨j, hj⟩ := exists_sq_pow_of_odd hodd
+  obtain ⟨j, hj⟩ := exists_sq_eq_of_odd hodd
   have hmN : n ^ j ∈ N := Subgroup.pow_mem _ hn j
   have hzm : z * n ^ j = (n ^ j)⁻¹ * z := by
     have : z * n ^ j * z⁻¹ = (n ^ j)⁻¹ := by

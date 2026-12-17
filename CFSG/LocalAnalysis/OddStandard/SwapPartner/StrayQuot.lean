@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProdLemmas
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_inf_centralizer_map_le [Finite Y] (J : Subgroup Y) [J.Normal] (t : 
     rw [this]
     exact le_top
   have hcardP : Nat.card ↥P = Nat.card ↥B * Nat.card ↥Z := by
-    have h := card_comap_eq_of_le_range f B hB
+    have h := card_comap_eq f B hB
     rw [hker] at h
     exact h
   have hP_J : P ≤ J := by

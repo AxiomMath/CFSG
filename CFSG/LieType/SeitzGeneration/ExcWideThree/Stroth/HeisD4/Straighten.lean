@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Lift
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagGlue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -45,15 +46,6 @@ theorem q_eq_one_of_commutator {w w' : WeylGroup Tag.E6} {q : ZMod 3}
     rw [← e2, e3, one_mul]
   exact mul_right_cancel₀ hsh h4
 
-theorem pow_charStab_shift {w : WeylGroup Tag.E6} (hw : w ∈ charStabilizer (triChar b)) (n : ℕ) :
-    triPairing b (e6Shift (w ^ n)) = n * triPairing b (e6Shift w) := by
-  induction n with
-  | zero => simp [e6Shift_one, triPairing_zero]
-  | succ n ih =>
-    rw [pow_succ, triPairing_e6Shift_mul (pow_mem hw n), ih]
-    push_cast
-    ring
-
 theorem exists_pow_mul_mem_kernelWeylGroup {w w' : WeylGroup Tag.E6}
     (hw : w ∈ charStabilizer (triChar b)) (hw' : w' ∈ charStabilizer (triChar b))
     (hsh : triPairing b (e6Shift w) ≠ 0) :
@@ -74,17 +66,11 @@ abbrev heisM (a : Fin Tag.E6.rank → Lˣ) : Subgroup (ModGL Tag.E6 L) :=
   familyGroup (K := L) (fun _ : Unit => a)
 
 omit [IsAlgClosed L] in
-theorem familyKernel_unit (a : Fin Tag.E6.rank → Lˣ) :
-    familyKernel (fun _ : Unit => a) = rootCharKernel a := by
-  ext α
-  simp [familyKernel, rootCharKernel]
-
-omit [IsAlgClosed L] in
 theorem toralRootGroup_eq_heisM (a : Fin Tag.E6.rank → Lˣ) :
     toralRootGroup Tag.E6 L a = heisM a := by
   show torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (rootCharKernel a) =
     torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (familyKernel (fun _ : Unit => a))
-  rw [familyKernel_unit]
+  rw [HeisA.familyKernel_unit]
 
 omit [IsAlgClosed L] in
 theorem torus_le_heisM (a : Fin Tag.E6.rank → Lˣ) : torusGroup Tag.E6 L ≤ heisM a :=
@@ -93,7 +79,7 @@ theorem torus_le_heisM (a : Fin Tag.E6.rank → Lˣ) : torusGroup Tag.E6 L ≤ h
 omit [IsAlgClosed L] in
 theorem rootSpan_le_heisM (a : Fin Tag.E6.rank → Lˣ) :
     rootSpan Tag.E6 L (rootCharKernel a) ≤ heisM a := by
-  rw [← familyKernel_unit]
+  rw [← HeisA.familyKernel_unit]
   exact rootSpan_le_familyGroup _
 
 omit [IsAlgClosed L] in
@@ -122,7 +108,7 @@ theorem mem_heisM_of_mapsRootLines {a : Fin Tag.E6.rank → Lˣ} {g : ModGL Tag.
   have e := hgx.unique h1
   subst e
   have hx' := kernelReflectionGroup_le_closure a hx
-  rw [← familyKernel_unit] at hx'
+  rw [← HeisA.familyKernel_unit] at hx'
   exact mul_mem (torus_le_heisM a ht) (canonicalRep_closure_mem_familyGroup _ hx')
 
 theorem mem_kernelReflectionGroup_of_mapsRootLines {a : Fin Tag.E6.rank → Lˣ}
@@ -162,7 +148,7 @@ theorem triPairing_frob_rel {a : Fin Tag.E6.rank → Lˣ} {b3 : Fin Tag.E6.rank 
     triPairing b3 (w' • v) = (q : ZMod 3) * triPairing b3 v := by
   have hz : rootCharHom3 a (Multiplicative.ofAdd (w' • v - (q : ℤ) • v)) = 1 := by
     show rootChar a (w' • v - (q : ℤ) • v) = 1
-    rw [rootChar_sub, rootChar_zsmul, hrel v, zpow_natCast]
+    rw [rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hrel v, zpow_natCast]
     simp
   have h := (hker _).1 hz
   rw [triChar_apply, Z3.ofAdd_eq_one] at h
@@ -208,7 +194,7 @@ theorem commutator_mem_kernel {f : ℕ} {a b : Fin Tag.E6.rank → Lˣ} {w w' : 
     have : m' * y₀ * m'⁻¹ * y₀⁻¹ = m' * (y₀ * m'⁻¹ * y₀⁻¹) := by group
     rw [this]
     exact mul_mem hm'M ((Subgroup.mem_normalizer_iff.1 hy₀N _).1 (inv_mem hm'M))
-  have hFn : F nw = nw := E8Lift.units_map_entrywiseHom_canonicalRep _ w
+  have hFn : F nw = nw := RankThree.PartOne.KE.frobenius_canonicalRep _ w
   have hFd : F (rootDiagUnit Tag.E6 b) ∈ torusGroup Tag.E6 L := by
     rw [hF, entrywiseFrobGL_rootDiagUnit_eq_pow]
     exact rootDiagUnit_mem_torusGroup _

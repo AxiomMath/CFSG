@@ -23,10 +23,6 @@ namespace Res417Six
   ∀ (X : Type) [Group X] (f : ℕ), Odd f → ChevalleyExceptionalModel X .trialityD4 2 f →
     ∀ D : Subgroup X, ¬ IsDatum417 X D
 
-theorem modThree_false_of_odd {f : ℕ} (hf : Odd f) : ModThree false (2 ^ f) := by
-  show 2 ^ f % 3 = 2
-  exact (two_pow_mod_three f).2 hf
-
 theorem finite_of_G2_model {X : Type} [Group X] {f : ℕ}
     (hX : ChevalleyExceptionalModel X .G2 2 f) : Finite X := by
   obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := hX

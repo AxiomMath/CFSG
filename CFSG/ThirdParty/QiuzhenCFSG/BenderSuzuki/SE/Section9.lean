@@ -45,16 +45,6 @@ public theorem inf_normal_in_right
       hWprop.normal_in_M w d hw.1 (hDle hd)
   · exact D.mul_mem (D.mul_mem hd hw.2) (D.inv_mem hd)
 
-/-- Minimality eliminates any smaller normal supplement of the same `D`. -/
-public theorem eq_of_normalSupplement_le
-    {X : Type u} [Group X]
-    {M D W Q : Subgroup X}
-    (hW : IsMinimalNormalSupplement M D W)
-    (hQ : IsNormalSupplement M D Q)
-    (hQW : Q ≤ W) :
-    Q = W :=
-  hW.eq_of_le hQ hQW
-
 /-- A minimal normal supplement disjoint from `D` is already a normal
 complement inside `M`. -/
 public theorem isNormalComplementIn_of_disjoint
@@ -116,7 +106,7 @@ public theorem two_subgroup_le_of_odd
     simpa [hDMmap] using hmapdiv
   have hquotOdd : Odd (Nat.card (M ⧸ WM)) := by
     apply Odd.of_dvd_nat hDodd
-    simpa [DM, natCard_subgroupOf_eq D M hDle] using hdiv
+    simpa [DM, rankThree_card_subgroupOf_eq D M hDle] using hdiv
   let SM : Subgroup M := S.subgroupOf M
   have hSM2 : IsPGroup 2 SM :=
     hS2.of_equiv (Subgroup.subgroupOfEquivOfLe hSle).symm
@@ -223,7 +213,7 @@ public theorem le_pPrimeCore_normalizerIn_of_odd
     exact ((Nat.coprime_primes (Fact.out : Nat.Prime p)
       Nat.prime_two).2 hpne2).pow_right n
   have hSNWcop : Nat.Coprime p (Nat.card SNW) := by
-    simpa [SNW, natCard_subgroupOf_eq S NW hSNW] using hpcop
+    simpa [SNW, rankThree_card_subgroupOf_eq S NW hSNW] using hpcop
   have hcore : SNW ≤ pPrimeCore p NW :=
     le_sSup ⟨hSNWnormal, hSNWcop⟩
   intro s hs

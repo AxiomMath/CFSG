@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKCInGen
 import CFSG.GH74.Generic.GKFCover
 import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,24 +13,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.CoverThree
 open CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.ComponentClassification.PerfectAutomorphisms CFSG.ComponentClassification.CentralCover
   CFSG.Open
-
-theorem mem_of_pow_mem_of_pow_eq_one {G : Type*} [Group G] {H : Subgroup G} {x : G} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m ∈ H) (hn : x ^ n = 1) : x ∈ H := by
-  rcases Nat.lt_or_ge 1 n with hn1 | hn1
-  · obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hmn hn1
-    have h := Nat.div_add_mod (m * u) n
-    rw [hu] at h
-    have hx : x = (x ^ m) ^ u := by
-      rw [← pow_mul, ← h, pow_add, pow_mul, hn, one_pow, one_mul, pow_one]
-    rw [hx]
-    exact H.pow_mem hm u
-  · interval_cases n
-    · rw [Nat.coprime_zero_right] at hmn
-      subst hmn
-      simpa using hm
-    · simp at hn
-      rw [hn]
-      exact H.one_mem
 
 theorem kOutTwoGroup_of_isPGroup_outer {K : Type} [Group K] [Finite K]
     (hK : Open.IsQuasisimple K) (hOut : IsPGroup 2 (Outer (K ⧸ Subgroup.center K))) :
@@ -54,7 +37,7 @@ theorem kOutNormalSylow_three_of_kOutTwoGroup {K : Type} [Group K] [Finite K]
     have hs3 : s ^ (3 ^ a) = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
-    exact mem_of_pow_mem_of_pow_eq_one (Nat.Coprime.pow _ _ (by norm_num)) hb hs3
+    exact Quasithin.CommMod.mem_of_pow_mem (Nat.Coprime.pow _ _ (by norm_num)) hb hs3
   rw [sup_eq_left.mpr hle]
   exact innerNormal K
 
@@ -86,7 +69,7 @@ theorem kGenTwoModAb_of_small {K X : Type} [Group K] [Finite K] [Group X]
   have hEin : ∀ ε ∈ E, ε ∈ (MulAut.conj : K →* MulAut K).range := by
     intro ε hε
     obtain ⟨b, hb⟩ := hOut ε
-    exact mem_of_pow_mem_of_pow_eq_one (Nat.Coprime.pow_left _ (by norm_num)) hb (hEab.2 ε hε)
+    exact Quasithin.CommMod.mem_of_pow_mem (Nat.Coprime.pow_left _ (by norm_num)) hb (hEab.2 ε hε)
   set T : Subgroup K := E.comap (MulAut.conj : K →* MulAut K) with hT
   have hmemT : ∀ t : K, t ∈ T ↔ MulAut.conj t ∈ E := fun t => Iff.rfl
   have hcen : ∀ g : K, MulAut.conj g = 1 → g ∈ Subgroup.center K := by
@@ -174,15 +157,6 @@ theorem kGenTwoModAb_of_small {K X : Type} [Group K] [Finite K] [Group X]
     rw [QuotientGroup.ker_mk', hZ3]
   exact Sylow.ne_bot_of_dvd_card Cp hdvd hbot
 
-theorem mulAut_apply_mem_center {K : Type*} [Group K] (ε : MulAut K) {z : K}
-    (hz : z ∈ Subgroup.center K) : ε z ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  have h := hz (ε.symm g)
-  have h2 := congrArg ε h
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  exact h2
-
 theorem kGenTwoMod_of_seitz {K L : Type} [Group K] [Group L] (hperf : Group.IsPerfect K)
     (e : K ⧸ Subgroup.center K ≃* L)
     (hS : ∀ E' : Subgroup (MulAut L), IsElemAbelian 3 E' → Nat.card E' = 3 ^ 2 →
@@ -237,7 +211,7 @@ theorem kGenTwoMod_of_seitz {K L : Type} [Group K] [Group L] (hperf : Group.IsPe
       {k : K | ∃ ε ∈ E, ε ≠ 1 ∧ ε k * k⁻¹ ∈ Subgroup.center K} := by
     intro z hz
     obtain ⟨ε, hε, hε1⟩ := hE1
-    exact ⟨ε, hε, hε1, Subgroup.mul_mem _ (mulAut_apply_mem_center ε hz) (Subgroup.inv_mem _ hz)⟩
+    exact ⟨ε, hε, hε1, Subgroup.mul_mem _ (mulAut_mem_center ε hz) (Subgroup.inv_mem _ hz)⟩
   rw [eq_top_iff]
   intro k _
   obtain ⟨c, hc, hck⟩ : ∃ c ∈ Subgroup.closure

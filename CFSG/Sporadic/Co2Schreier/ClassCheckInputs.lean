@@ -1,10 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.Co2Schreier.ThirdCheckBase
 public import CFSG.Sporadic.Co2InvData
-public meta import CFSG.Sporadic.Co2Schreier.ThirdCheckBase
 public meta import CFSG.Sporadic.Co2InvData
+public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
+public meta import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
 
 public section
 

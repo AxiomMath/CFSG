@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRankForm
 import CFSG.LocalAnalysis.AGLEmbedding.OddCoreRankAux
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_isMulCommutative_extension (hs : s.Prime) (hD : ∀ d : D, d ^ s 
       (Subgroup.centralizer (T' : Set D)).index ≤
         (Subgroup.centralizer (T : Set D)).index * Nat.card (Subgroup.center D) := by
   have := Fact.mk hs
-  obtain ⟨x, hxC, hxT⟩ := IsConcreteLE.not_le_iff_exists.mp hT
+  obtain ⟨x, hxC, hxT⟩ := not_le_iff_exists_mem_notMem.mp hT
   refine ⟨T ⊔ Subgroup.zpowers x, isMulCommutative_sup_zpowers hxC, ?_, ?_⟩
   · refine prime_mul_card_le_of_lt (fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hD g)⟩) ?_
     refine lt_of_le_of_ne le_sup_left fun h => hxT ?_

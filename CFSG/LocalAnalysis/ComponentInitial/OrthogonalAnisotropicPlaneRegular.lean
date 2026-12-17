@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_not_mem_span_singleton {K V : Type*} [Field K] [AddCommGroup V] [
 theorem finite_anisotropic_plane_regular {K V : Type*} [Field K] [Finite K] [AddCommGroup V]
     [Module K V] (hV : 2 ≤ finrank K V) {Q : QuadraticForm K V} (hQ : ∀ x, x ≠ 0 → Q x ≠ 0) :
     (polarBilin Q).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   by_contra hv0
   by_cases h2 : (2 : K) = 0
   ·
@@ -47,7 +48,30 @@ theorem finite_anisotropic_plane_regular {K V : Type*} [Field K] [Finite K] [Add
     linear_combination (t * t * (s * s)) * h2
   ·
     have h := hv v
-    rw [polar_self_eq_two_mul] at h
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
     exact hQ v hv0 ((mul_eq_zero.1 h).resolve_left h2)
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open Module
+open CFSG.ClassicalGroups.Orthogonal
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem mcltf_scalars_subgroupOf_eq_bot [Nontrivial V] (H : Subgroup (V ≃ₗ[ZMod 2] V)) :
+    (scalars (ZMod 2) V).subgroupOf H = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  obtain ⟨c, hc⟩ := mem_scalars.mp (Subgroup.mem_subgroupOf.mp hg)
+  rw [Subgroup.mem_bot]
+  have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
+  rcases h01 c with rfl | rfl
+  · obtain ⟨v, hv⟩ := exists_ne (0 : V)
+    have h1 := hc ((g : V ≃ₗ[ZMod 2] V).symm v)
+    rw [LinearEquiv.apply_symm_apply, zero_smul] at h1
+    exact absurd h1 hv
+  · exact Subtype.ext (LinearEquiv.ext fun v => by rw [hc v, one_smul]; rfl)
+
+end CFSG.HardMathSupport.Solomon.Coordinator

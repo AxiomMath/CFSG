@@ -51,11 +51,6 @@ theorem heisUnit_unitri3 (a b : F) :
   fin_cases i <;> fin_cases j <;>
     simp [heisenbergMatrix, e0, rkFin] at h ⊢
 
-theorem heisenbergMatrix_entry3 (a b : F) :
-    heisenbergMatrix σ (0 : Fin 3) 1 a b 0 2 = b := by
-  have e0 : Fin.rev (0 : Fin 3) = 2 := rfl
-  simp [heisenbergMatrix, e0]
-
 theorem noncentralPair_su3 (hσ : ∀ c, σ (σ c) = c) {p : ℕ} [Fact p.Prime] [CharP F p]
     (hp : 3 ≤ p) (hex : ∀ a : F, σ a = a → ∃ c : F, c + σ c = a) {a' : F} (ha' : σ a' ≠ a') :
     NoncentralPair p (SU σ 3) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatCells
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 

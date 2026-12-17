@@ -27,7 +27,7 @@ theorem exists_mulEquiv_sl2_of_isSubnormal_isNaturalO4Plus {R : Subgroup (MulAut
   let Γ := CFSG.PGLModel.orthogonalPlus 2 K
   obtain ⟨π, hπ⟩ := hreal
   have hinj : Function.Injective π :=
-    RealizesVia.injective_of_faithful' (CFSG.Quasithin.FFModel.nat_faithful _) hπ
+    Quasithin.FFModel.RealizesVia.injective_of_faithful_on (CFSG.Quasithin.FFModel.nat_faithful _) hπ
   let eΓ : Γ ≃* ↥R := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   let TΓ : Subgroup Γ := (Kc.subgroupOf R).map eΓ.symm.toMonoidHom
   have hTΓsub : CFSG.Open.IsSubnormal TΓ ⊤ := by

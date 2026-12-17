@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUConj
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUVertex
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUGenC
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -44,7 +45,7 @@ theorem chainFrameHyp51t_of_endPos (h : ChainFrameEndPos p f) : ChainFrameHyp51t
   have hΩ := hs.hyp
   have hdd := hs.frame
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hdd.hz.ne_one
+    not_subset_center_of_ne_one hs.nonabelian hdd.hz.ne_one
   have hzB : z ∈ conjSub g (Subgroup.closure ({z, t, z'} : Set G)) := by
     have htB : t ∈ Subgroup.closure ({z, t, z'} : Set G) := Subgroup.subset_closure (by simp)
     have := conj_mem_conjSub (n := g) htB

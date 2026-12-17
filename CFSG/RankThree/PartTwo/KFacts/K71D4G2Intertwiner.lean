@@ -192,28 +192,28 @@ theorem g2ToD4Module_single (a : Label Tag.G2) (b : Label Tag.D4) :
   rw [g2ToD4Module, Finsupp.linearCombination_single, one_smul]
   rcases a with j | ⟨α, hα⟩
   · simp only
-    rw [← List.sum_toFinset _ (nodup_g2IndexOrbit j), Finsupp.finsetSum_apply]
+    rw [← List.sum_toFinset _ (nodup_g2IndexOrbit j), sum_apply]
     simp only [hVec_apply_eq]
     rcases b with i | β
     · simp only [Sum.inl.injEq, Finset.sum_ite_eq, List.mem_toFinset, mem_g2IndexOrbit_iff,
         d4LabelToG2]
     · simp [d4LabelToG2]
   · simp only
-    rw [Finsupp.finsetSum_apply]
+    rw [sum_apply]
     rcases b with i | ⟨β, hβ⟩
     · simp [rootVec_apply_inl, d4LabelToG2]
-    · simp only [rootVec_apply_inr, Finset.sum_ite_eq, Finset.mem_filter, mem_rootFinset.2 hβ,
+    · simp only [TauCetiBridge.GeckRoots.rootVec_apply_inr, Finset.sum_ite_eq, Finset.mem_filter, mem_rootFinset.2 hβ,
         true_and, d4LabelToG2, Sum.inr.injEq, Subtype.mk.injEq]
 
 theorem g2ToD4Module_apply (w : RootModule Tag.G2 K) (b : Label Tag.D4) :
     g2ToD4Module K w b = w (d4LabelToG2 b) := by
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add w w' hw hw' => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hw, hw']
+  | add w w' hw hw' => rw [map_add, add_apply, add_apply, hw, hw']
   | single a r =>
-    rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
-      g2ToD4Module_single, Finsupp.smul_apply, Finsupp.single_apply]
-    simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, eq_comm]
+    rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
+      g2ToD4Module_single, smul_apply]
+    simp only [Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
 theorem g2ToD4Module_injective : Function.Injective (g2ToD4Module K) := by
   intro w w' h
@@ -295,7 +295,7 @@ theorem g2ToD4Module_posVec {p : ℕ} (hp : p < dim Tag.G2) :
     have hnd : ((List.range Tag.D4.rootCertificate.roots.length).map
         Tag.D4.rootCertificate.root).Nodup :=
       (List.nodup_range).map_on fun x hx y hy hxy =>
-        rootCertificate_root_injOn (List.mem_range.1 hx) (List.mem_range.1 hy) hxy
+        LieType.Steinberg.Minuscule.MinData.root_injOn (List.mem_range.1 hx) (List.mem_range.1 hy) hxy
     rw [list_sum_map_filter, Finset.sum_filter, rootFinset, List.sum_toFinset _ hnd, List.map_map]
     congr 1
     refine List.map_congr_left fun k _ => ?_
@@ -327,10 +327,6 @@ theorem validVec_g2ToD4Vec (v : List (ℕ × ℤ)) : ValidVec Tag.D4 (g2ToD4Vec 
 theorem simpleRow_D4_all (j : Fin Tag.D4.rank) : simpleRow .D4 j = true := by
   fin_cases j
   exacts [d4_simpleRow_0, d4_simpleRow_1, d4_simpleRow_2, d4_simpleRow_3]
-
-theorem simpleRow_G2_all (j : Fin Tag.G2.rank) : simpleRow .G2 j = true := by
-  fin_cases j
-  exacts [g2_simpleRow_0, g2_simpleRow_1]
 
 @[expose] def d4OrbitLhs (y : Bool) (I : List (Fin Tag.D4.rank)) (n p : ℕ) : List (ℕ × ℤ) :=
   match I with
@@ -375,7 +371,7 @@ theorem g2ToD4Module_coeffOp (K : Type) [CommRing K] (y : Bool) (j : Fin Tag.G2.
     (hn : n < 4) (hp : p < dim Tag.G2) :
     g2ToD4Module K (coeffOp Tag.G2 K y j n (posVec Tag.G2 K p)) =
       vecOf Tag.D4 K (g2ToD4Vec (coeffVec .G2 y j n [(p, 1)])) := by
-  obtain ⟨e, hv⟩ := coeffOp_vecOf simpleRow_G2_all g2_allValid K y j hn (validVec_single hp)
+  obtain ⟨e, hv⟩ := coeffOp_vecOf LieType.Chevalley.simpleRow_G2 CertificateChecks.Batch75.g2_allValid K y j hn (validVec_single hp)
   rw [posVec_eq_vecOf_single, e, g2ToD4Module_vecOf K hv]
 
 theorem d4_coeffOp_comp_of_check_single (K : Type) [CommRing K] (h2 : (2 : K) = 0) {y : Bool}
@@ -387,7 +383,7 @@ theorem d4_coeffOp_comp_of_check_single (K : Type) [CommRing K] (h2 : (2 : K) = 
   have e := vecOf_eq_of_normalizeTwo_eq (τ := Tag.D4) (R := K) h2 (h p hp n (by omega))
   simp only [d4OrbitLhs, d4OrbitRhs, hn, ↓reduceIte] at e
   rw [LinearMap.comp_apply, LinearMap.comp_apply, g2ToD4Module_posVec K hp,
-    (coeffOp_vecOf simpleRow_D4_all d4_allValid K y i hn (validVec_g2ToD4Pos p)).1, e,
+    (coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i hn (validVec_g2ToD4Pos p)).1, e,
     g2ToD4Module_coeffOp K y j hn hp]
 
 theorem d4_coeffOp_comp_of_check_triple (K : Type) [CommRing K] (h2 : (2 : K) = 0) {y : Bool}
@@ -421,12 +417,12 @@ theorem d4_coeffOp_comp_of_check_triple (K : Type) [CommRing K] (h2 : (2 : K) = 
     · rw [ite_eq_left hc, ite_eq_left hc]
       have hk4 : k < 4 := by have := Finset.mem_range.1 hk; omega
       have hl4 : l < 4 := by have := Finset.mem_range.1 hl; omega
-      obtain ⟨e1, hv1⟩ := coeffOp_vecOf (k := n - (k + l)) simpleRow_D4_all d4_allValid K y i''
+      obtain ⟨e1, hv1⟩ := coeffOp_vecOf (k := n - (k + l)) simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i''
         (by omega) (validVec_g2ToD4Pos p)
-      obtain ⟨e2, hv2⟩ := coeffOp_vecOf simpleRow_D4_all d4_allValid K y i' hl4 hv1
+      obtain ⟨e2, hv2⟩ := coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i' hl4 hv1
       rw [LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         g2ToD4Module_posVec K hp, e1, e2,
-        (coeffOp_vecOf simpleRow_D4_all d4_allValid K y i hk4 hv2).1]
+        (coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i hk4 hv2).1]
     · rw [ite_eq_right hc, ite_eq_right hc]
       simp
   have hsum : ∑ k ∈ Finset.range 3, (∑ l ∈ Finset.range 3,

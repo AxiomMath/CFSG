@@ -131,9 +131,9 @@ theorem l7_5_2_proved : L7_5_2 p f := by
   intro hp hq G _ _ Ω hΩ W hW W' hW'
   obtain ⟨η, ⟨S₁, hη, hηi⟩, rfl⟩ := hW
   obtain ⟨β₀, ⟨S₂, hβ₀, hβ₀i⟩, rfl⟩ := hW'
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₂ S₁
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₂ S₁
   have hβ : conjSub g '' β₀ ∈ etaSet Ω (S₁ : Subgroup G) := by
-    have := conjSub_image_mem_etaSet hΩ.conjInvariant hβ₀ g
+    have := Disconnected.AschTight.Sec7.etaSet_conj hΩ.conjInvariant hβ₀ g
     rwa [hg] at this
   have hβi : ∀ s ∈ (S₁ : Subgroup G), ∀ U ∈ conjSub g '' β₀, conjSub s U ∈ conjSub g '' β₀ := by
     rintro s hs _ ⟨U, hU, rfl⟩

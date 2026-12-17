@@ -7,7 +7,7 @@ public section
 namespace CFSG.Quasithin.H13.T326
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-open T325 (V₀_le_V V_le_VM T_le_NV M_le_NVM isSylowTwoOf_of_le)
+open T325 (V₀_le_V V_le_VM T_le_NV M_le_NVM)
 
 variable {G : Type} [Group G]
 

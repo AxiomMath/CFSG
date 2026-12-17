@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterLocal
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusDickson
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,7 +19,7 @@ theorem map_subgroupOf_le_normalizer {G : Type*} [Group G] {K : Subgroup G} {H :
     (Y.subgroupOf K).map ψ ≤
       Subgroup.normalizer (((X.subgroupOf K).map ψ : Subgroup H) : Set H) := by
   rintro _ ⟨c, hc, rfl⟩
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨u, hu, rfl⟩
   refine ⟨c * u * c⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
   exact (Subgroup.mem_normalizer_iff.mp (hYX hc) (u : G)).mp hu
@@ -37,7 +40,7 @@ theorem mem_B_of_mem_ker_of_odd (h : EqualParameterData G t s₀ d d₁ J p f F 
       rcases hL.zpowers_t_cases k hk with hk1 | hkt
       · rw [hk1, mul_one, one_mul]
       · rw [hkt]; exact Subgroup.mem_centralizer_singleton_iff.mp (hL.B_le hb)
-  obtain ⟨b, hb, k, hk, rfl⟩ := exists_mul_of_mem_sup hBt hx
+  obtain ⟨b, hb, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hBt hx
   rcases hL.zpowers_t_cases k hk with hk1 | hkt
   · rw [hk1, mul_one]
     exact hb

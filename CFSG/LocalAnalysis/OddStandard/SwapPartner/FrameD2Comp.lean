@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Equiv Equiv.Perm Subgroup CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G]
-
-private lemma fixesSwapComm {σ : Perm (Fin 10)} {a b : Fin 10}
-    (ha : σ a = a) (hb : σ b = b) : σ * swap a b = swap a b * σ := by
-  rw [Equiv.mul_swap_eq_swap_mul, ha, hb]
 
 private lemma d0CommOfFixes01 {d₀ : G} {κ₁ : Perm (Fin 10) →* G}
     (e₀ : κ₁ (swap 0 1) = d₀) {σ : Perm (Fin 10)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneImg
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneGen
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProdLemmas
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +45,7 @@ theorem sup_inf_centralizer_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fiftee
   have hV0V : V₀ ≤ V := c.cex.hyp.h6.le
   have hUV : U ≤ V := c.cex.le
   have habel : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hx hy
+    RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hx hy
   have hCH : V ⊓ CH = U ⊔ V₀ := by
     rw [hCHdef]
     exact inf_centralizer_eq_sup h1 h5 h15 hS c
@@ -117,7 +118,7 @@ theorem sup_inf_centralizer_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fiftee
   have hcard_le : Nat.card U ≤ Nat.card U' := by
     have hcard := CFSG.OddStandard.AltStdSec.SwapPartner.card_le_card_inf_centralizer_mul
       (U ⊔ V₀) (conjSubgroup V₀ h) v₂ hcomm
-    rw [← hU'eq, E3.card_conjSubgroup, hcardUV] at hcard
+    rw [← hU'eq, S153E.card_conjSubgroup153, hcardUV] at hcard
     have : Nonempty ↥V₀ := ⟨⟨1, V₀.one_mem⟩⟩
     exact Nat.le_of_mul_le_mul_right hcard Nat.card_pos
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left le_sup_right) ?_
@@ -132,7 +133,7 @@ theorem eq_sup_zpowers_of_mem_centralizer (c : Cfg1620 M V₀ V U S R H g B) {b 
   refine c.min (R ⊔ Subgroup.zpowers y) hle ⟨le_sup_left, ?_, ?_⟩
   · intro hsub
     have hbR : b ∈ R := hb.1
-    have hbM : b ∈ M := cTilde_le_M M V₀ V hb.2.1
+    have hbM : b ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hb.2.1
     have hbyH : b * y * b⁻¹ ∈ R ⊔ Subgroup.zpowers y :=
       (R ⊔ Subgroup.zpowers y).mul_mem
         ((R ⊔ Subgroup.zpowers y).mul_mem (Subgroup.mem_sup_left hbR)
@@ -158,15 +159,6 @@ theorem eq_sup_zpowers_of_mem_centralizer (c : Cfg1620 M V₀ V U S R H g B) {b 
     exact hnot (hsub hmem)
   · intro x hx y hy
     exact c.mem.2.2 x (conjClosure_mono le_rfl hle hx) y (conjClosure_mono le_rfl hle hy)
-
-private theorem eq_one_of_odd_of_mul_self_eq_one {X : Type*} [Group X] {z : X}
-    (hz : z * z = 1) (ho : Odd (orderOf z)) : z = 1 := by
-  have h2 : z ^ 2 = 1 := by rwa [pow_two]
-  have hdvd : orderOf z ∣ 2 := orderOf_dvd_iff_pow_eq_one.2 h2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at ho
-    exact absurd ho (by norm_num)
 
 theorem img_eq_sup_zpowers (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
     (hS : Std15 G) (c : Cfg1620 M V₀ V U S R H g B)
@@ -219,7 +211,7 @@ theorem img_eq_sup_zpowers (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
         _ = t' * (t' * t) * t := by rw [← hcomm]
         _ = t' * t' * (t * t) := by group
         _ = 1 := by simp [ht'2, ht2]
-    exact hy1 (eq_one_of_odd_of_mul_self_eq_one hyy hyo)
+    exact hy1 (eq_one_of_odd_orderOf_of_mul_self hyy hyo)
   set U' : Subgroup G := (U ⊔ V₀) ⊓ centralizer (conjSubgroup V (hH : G) : Set G) with hU'def
   have hU'le : U' ≤ U ⊔ V₀ := by rw [hU'def]; exact inf_le_left
   have hU'inf : U' ⊓ V₀ = ⊥ := by
@@ -248,7 +240,7 @@ theorem img_eq_sup_zpowers (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
   have hVU' : V ≤ centralizer (U' : Set G) := by
     intro v hv
     refine Subgroup.mem_centralizer_iff.2 fun u hu => ?_
-    exact B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian
+    exact RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian
       (hU'le.trans (sup_le c.cex.le c.cex.hyp.h6.le) hu) hv
   have hVhU' : conjSubgroup V (hH : G) ≤ centralizer (U' : Set G) := by
     intro v hv
@@ -273,7 +265,7 @@ theorem img_eq_sup_zpowers (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
         have h2' : t * y * t⁻¹ = y := by rw [← hcomm]; group
         rwa [hty] at h2'
       simpa [h1'] using mul_inv_cancel y
-    exact hy1 (eq_one_of_odd_of_mul_self_eq_one hyy hyo)
+    exact hy1 (eq_one_of_odd_orderOf_of_mul_self hyy hyo)
   have hEq : R ⊔ Subgroup.zpowers (yH : G) = H :=
     eq_sup_zpowers_of_mem_centralizer c hb hyH hyM (by rw [hbU]; exact hy_cent)
   have hZpowH : Subgroup.zpowers (yH : G) ≤ H := Subgroup.zpowers_le.2 hyH

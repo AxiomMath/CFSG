@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,23 +23,13 @@ variable {G : Type} [Group G] [Finite G]
       normalizer (X : Set G) ≤ D.M → (n = 3 ∨ n = 3 * r) → X ∈ uniqueSet D.M
 
 omit [Finite G] in
-theorem mem_map_conj_inv {X : Subgroup G} (g z : G) :
-    z ∈ X.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * z * g⁻¹ ∈ X := by
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro h
-    exact ⟨g * z * g⁻¹, h, by group⟩
-
-omit [Finite G] in
 theorem conj_mem_normalizer_of_mem_normalizer_conj {X : Subgroup G} (g n : G)
     (hn : n ∈ normalizer ((X.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G)) :
     g * n * g⁻¹ ∈ normalizer (X : Set G) := by
   rw [Subgroup.mem_normalizer_iff] at hn ⊢
   intro x
   have h := hn (g⁻¹ * x * g)
-  rw [mem_map_conj_inv, mem_map_conj_inv] at h
+  rw [mem_conjMap_iff, mem_conjMap_iff] at h
   have e1 : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   have e2 : g * (n * (g⁻¹ * x * g) * n⁻¹) * g⁻¹ = g * n * g⁻¹ * x * (g * n * g⁻¹)⁻¹ := by group
   rw [e1, e2] at h

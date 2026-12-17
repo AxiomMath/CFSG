@@ -72,7 +72,7 @@ theorem exists_elemAbelian_sq_le_inf_normalizer (h : Case811Sylow c) {p : ℕ} (
   obtain ⟨u, huY, huord, huCent⟩ :=
     CFSG.Quasithin.exists_orderOf_eq_of_isPGroup_normalizer
       (P := Subgroup.zpowers y) (H := Y)
-      (CFSG.Open.isElemAbelian_zpowers hy_pow).isPGroup
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy_pow).isPGroup
       (Subgroup.zpowers_le.mpr hyN) hdvd
   have huy : u * y = y * u :=
     (Subgroup.mem_centralizer_iff.mp huCent y (Subgroup.mem_zpowers y)).symm
@@ -96,8 +96,8 @@ theorem exists_elemAbelian_sq_le_inf_normalizer (h : Case811Sylow c) {p : ℕ} (
     exact ((show Commute u y from huy).zpow_zpow m n).eq
   have hR_elem : CFSG.Open.IsElemAbelian p R :=
     CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers hu_pow)
-      (CFSG.Open.isElemAbelian_zpowers hy_pow) hcomm_uy
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu_pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy_pow) hcomm_uy
   have hinf : Subgroup.zpowers u ⊓ Subgroup.zpowers y = ⊥ :=
     CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.zpowers_inf_eq_bot hp hu_pow hu_not
   have hR_card : Nat.card R = p ^ 2 := by

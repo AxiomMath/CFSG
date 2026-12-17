@@ -30,7 +30,7 @@ theorem layer6_facts_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieT
   have hodd : p ^ e % 2 = 1 :=
     Nat.odd_iff.mp ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   rcases hcase with ⟨rfl, rfl, h4⟩ | ⟨rfl, rfl, h4⟩
-  · have h2 : (2 : GaloisField p e) ≠ 0 := C25W.two_ne_zero_gf (p := p) e hp2
+  · have h2 : (2 : GaloisField p e) ≠ 0 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
     have hsq : ¬ IsSquare (-1 : GaloisField p e) := by
       have : Fintype (GaloisField p e) := Fintype.ofFinite _
       rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card,

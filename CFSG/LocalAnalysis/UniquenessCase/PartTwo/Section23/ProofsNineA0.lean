@@ -88,7 +88,7 @@ private theorem exists_odd_prime_pCore_commutator {D : Data G}
   refine ⟨q, hqmem, ?_, hqcomm⟩
   rintro rfl
   refine hqcomm ?_
-  rw [uc22p20c_pCore_quotient_pCore]
+  rw [ASVolI.a1b4_pCore_quotient_pCore_eq_bot]
   simp
 
 private theorem sup_pCoreOf_eq_barPreimage {D : Data G} {E : Subgroup (Bar2 D.M)} {q : ℕ}
@@ -144,12 +144,12 @@ theorem s23_9_A0_of (D : Data G) (Ch : Choice2011 G) : S23_9_A0 D Ch := by
   let K : Subgroup G := Hinf (D.M ⊓ c.L)
   let Kbar : Subgroup (Bar2 D.M) := barImage D.M K
   have hcomm' : ⁅Kbar, CFSG.fittingSubgroup (Bar2 D.M)⁆ ≠ ⊥ := hcomm
-  have hKM : K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hKperf : ⁅K, K⁆ = K := uc22p21c_Hinf_perfect (D.M ⊓ c.L)
   have hKbarperf : ⁅Kbar, Kbar⁆ = Kbar := by
     dsimp only [Kbar, K]
     unfold barImage
-    rw [← Subgroup.map_commutator, CFSG.GroupTheory.commutator_subgroupOf_eq hKM hKM, hKperf]
+    rw [← Subgroup.map_commutator, qd46_commutator_subgroupOf hKM hKM, hKperf]
   obtain ⟨q, hqmem, hq2, hqcomm⟩ := exists_odd_prime_pCore_commutator hcomm'
   have hq : q.Prime := Nat.prime_of_mem_primeFactors hqmem
   have : Fact q.Prime := ⟨hq⟩
@@ -158,7 +158,7 @@ theorem s23_9_A0_of (D : Data G) (Ch : Choice2011 G) : S23_9_A0 D Ch := by
   have : E.Normal := hEnorm
   have : Fact (IsPGroup q ↥E) := ⟨hEp⟩
   obtain ⟨Q, hQsyl⟩ := CFSG.ABGLocalTools.exists_isSylowOf q (barPreimage D.M E)
-  have hQM : Q ≤ D.M := hQsyl.le.trans (uc22p21c_barPreimage_le D.M E)
+  have hQM : Q ≤ D.M := hQsyl.le.trans (PartTwo.s13_barPreimage_le D.M E)
   obtain ⟨hQbar, hQinf⟩ := uc22p22u_sylow_barPreimage hq hq2 hEp hQsyl
   have hprops := uc22p22u_lift_props (r := q) hQbar hQinf hQM
   have hQp : IsPGroup q ↥Q := hQsyl.isPGroup

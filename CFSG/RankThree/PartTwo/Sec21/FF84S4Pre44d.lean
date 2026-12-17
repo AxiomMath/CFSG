@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre44c
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Inputs
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre44dK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -156,7 +157,7 @@ theorem K_simple60 (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center ↥K))
       ⟨hinjq, QuotientGroup.mk'_surjective _⟩
   let eK : ↥K ≃* alternatingGroup (Fin 5) := eq0.trans e5
-  refine ⟨by rw [Nat.card_congr eK.toEquiv, card_alt5], ?_⟩
+  refine ⟨by rw [Nat.card_congr eK.toEquiv, card_alternatingGroup_fin_five], ?_⟩
   exact (MulEquiv.isSimpleGroup_congr eK).2 (alternatingGroup.isSimpleGroup (by simp))
 
 theorem CY_b₂_trivial (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
@@ -177,7 +178,7 @@ theorem CY_b₂_trivial (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
   have hYo : ∀ y ∈ Y, Nat.Coprime (orderOf y) 6 := fun y hy =>
     Nat.Coprime.coprime_dvd_left (Subgroup.orderOf_dvd_natCard Y hy) hYc
   have hYn : ∀ c ∈ Cen (b * b₁), ∀ y ∈ Y, c * y * c⁻¹ ∈ Y := fun c hc y hy =>
-    FF79.L14.Opp_conj_mem hc hy
+    FF79.m42_Opp_conj_mem hc hy
   have hn'b : n⁻¹ * b₁ * n = b := by rw [← hnb]; group
   have hn'b₁ : n⁻¹ * b₂ * n = b₁ := by rw [← hnb₁]; group
   have hn'b₂ : n⁻¹ * b * n = b₂ := by rw [← hnb₂]; group
@@ -188,7 +189,7 @@ theorem CY_b₂_trivial (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
       rw [hnb₂] at this
       exact this
     · rintro _ ⟨y, hy, rfl⟩
-      have := conj_mem_cen (g := n) (Opp_le 3 _ (Subgroup.mem_inf.1 hy).1)
+      have := conj_mem_cen (g := n) (FF79.L14.Opp_le 3 _ (Subgroup.mem_inf.1 hy).1)
       rwa [show n * (b * b₁) * n⁻¹ = b₁ * b₂ by
         calc n * (b * b₁) * n⁻¹ = (n * b * n⁻¹) * (n * b₁ * n⁻¹) := by group
           _ = b₁ * b₂ := by rw [hnb, hnb₁]] at this

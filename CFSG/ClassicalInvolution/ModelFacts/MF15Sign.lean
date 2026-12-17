@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.MF15Basic
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
 public import CFSG.LieType.Universal.IrreducibleQuadratic
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

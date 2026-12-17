@@ -2,17 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtSp4C2FldGcd
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M.Sp4C2
 
 variable {k : Type} [Field k]
-
-theorem eq_of_pow_two_pow_eq' [CharP k 2] {x y : k} {r : ℕ} (h : x ^ 2 ^ r = y ^ 2 ^ r) :
-    x = y := by
-  have h1 : (x - y) ^ 2 ^ r = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero r two_ne_zero) |>.mp h1)
 
 theorem twist_const {c₀ b₀ A B : k} (hc₀ : c₀ ≠ 0) (hb₀ : b₀ ≠ 0) (hA : A ≠ 0) (s r : ℕ) :
     ∃ D M : k, D ≠ 0 ∧ ∀ y y' : k, y ≠ 0 → c₀ * y' = A * (b₀ * y ^ 2 ^ s) ^ 2 ^ (r + 1) →
@@ -99,7 +95,7 @@ theorem twist_shape [CharP k 2] {n : ℕ} (hn : Nat.card k = 2 ^ n) {c₀ b₀ A
     obtain ⟨y₀', -, E1₀, E2₀⟩ := htw y₀ h₀
     have h3 : (y ^ (2 ^ (2 * s + 1) - 1)) ^ 2 ^ r = (y₀ ^ (2 ^ (2 * s + 1) - 1)) ^ 2 ^ r :=
       mul_left_cancel₀ hD ((hDM y y' hy0 E1 E2).trans (hDM y₀ y₀' n₀ E1₀ E2₀).symm)
-    exact eq_of_pow_two_pow_eq' h3
+    exact eq_of_pow_two_pow_eq h3
   have hY : ∀ y ∈ Y, ∃ f ∈ F₀, y = y₀ * f := by
     intro y hy
     by_cases hy0 : y = 0

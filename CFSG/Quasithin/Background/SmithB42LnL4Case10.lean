@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42LnL4Ident
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,15 +56,15 @@ theorem card_fixW4_conj (Y : Subgroup G4) (h : G4) :
 theorem card_fixW4_le {Y : Subgroup G4} {P : (Fin 6 → ZMod 2) → Prop} [DecidablePred P]
     (h : ∀ x : Fin 6 → ZMod 2, (∀ u ∈ Y, wedgeMat4 (u : 𝕄₄) *ᵥ x = x) → P x) :
     Nat.card (FixW4 Y) ≤ (Finset.univ.filter P).card := by
-  rw [← card_subtype_eq]
-  exact card_subtype_mono h
+  rw [← natCard_subtype_eq]
+  exact OddStandard.SmallF3.Omega.sec12J_card_subtype_le h
 
 theorem card_mul_fixW4_le {Y : Subgroup G4} (hc : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a)
     (h2 : ∀ a ∈ Y, a * a = 1) :
     Nat.card Y * Nat.card (FixW4 Y) ≤ 64 ∧
       (64 ≤ Nat.card Y * Nat.card (FixW4 Y) → Y ≠ ⊥ → Nat.card Y = 8) := by
   classical
-  obtain ⟨h, hh⟩ := exists_conj_le_U4 (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq Y h2)
+  obtain ⟨h, hh⟩ := exists_conj_le_U4 (isPGroup_two_of_forall_sq Y h2)
   set E := Y.map (MulAut.conj h).toMonoidHom with hE
   have hEc : Nat.card E = Nat.card Y :=
     Subgroup.card_map_of_injective (MulAut.conj h).injective
@@ -104,7 +107,7 @@ theorem card_mul_fixW4_le {Y : Subgroup G4} (hc : ∀ a ∈ Y, ∀ b ∈ Y, a * 
     rw [show ((uOf c : G4) : 𝕄₄) = up4 c from rfl, ← w4_eq_wedgeMat4] at h1
     exact h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq Y h2).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq Y h2).exists_card_eq
   have hk0 : k ≠ 0 := by
     rintro rfl
     apply hY1

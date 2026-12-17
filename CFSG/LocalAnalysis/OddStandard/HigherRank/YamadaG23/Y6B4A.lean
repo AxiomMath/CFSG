@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4Def
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54One
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -14,48 +16,8 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y6b_mem_sup_invol {K : Subgroup G} {u : G} (hu : u * u = 1)
-    (hK : ∀ k ∈ K, k * u = u * k) {x : G} :
-    x ∈ K ⊔ zpowers u ↔ ∃ k ∈ K, x = k ∨ x = k * u := by
-  have hu_inv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  let S : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, x = k ∨ x = k * u}
-      mul_mem' := by
-        rintro x y ⟨kx, hkx, hx | hx⟩ ⟨ky, hky, hy | hy⟩
-        · exact ⟨kx * ky, K.mul_mem hkx hky, Or.inl (by rw [hx, hy])⟩
-        · exact ⟨kx * ky, K.mul_mem hkx hky, Or.inr (by rw [hx, hy, ← mul_assoc])⟩
-        · exact ⟨kx * ky, K.mul_mem hkx hky,
-            Or.inr (by rw [hx, hy, mul_assoc, ← hK ky hky, ← mul_assoc])⟩
-        · exact ⟨kx * ky, K.mul_mem hkx hky, Or.inl (by
-            rw [hx, hy]
-            calc (kx * u) * (ky * u) = kx * ky * (u * u) :=
-                  Commute.mul_mul_mul_comm (show Commute u ky from (hK ky hky).symm) kx u
-              _ = kx * ky := by rw [hu, mul_one])⟩
-      one_mem' := ⟨1, K.one_mem, Or.inl rfl⟩
-      inv_mem' := by
-        rintro x ⟨k, hk, hx | hx⟩
-        · exact ⟨k⁻¹, K.inv_mem hk, Or.inl (by rw [hx])⟩
-        · exact ⟨k⁻¹, K.inv_mem hk,
-            Or.inr (by rw [hx, mul_inv_rev, hu_inv, hK k⁻¹ (K.inv_mem hk)])⟩ }
-  constructor
-  · intro hx
-    have hS : K ⊔ zpowers u ≤ S :=
-      sup_le (fun k hk => ⟨k, hk, Or.inl rfl⟩)
-        (Subgroup.zpowers_le.mpr (show u ∈ S from ⟨1, K.one_mem, Or.inr (one_mul u).symm⟩))
-    exact hS hx
-  · rintro ⟨k, hk, hx | hx⟩
-    · rw [hx]; exact Subgroup.mem_sup_left hk
-    · rw [hx]
-      exact Subgroup.mul_mem_sup hk (Subgroup.mem_zpowers u)
-
 theorem y6b_g_sq (c : Ctx5 G L) (hRT : c.s.R ≠ c.s.T) : c.g * c.g = 1 := by
   have h := (c.g_spec hRT).2.2.2.1
-  simpa [pow_two] using h
-
-theorem y6b_t_sq (c : Ctx5 G L) : c.s.t * c.s.t = 1 := by
-  have h := pow_orderOf_eq_one c.s.t
-  rw [c.s.t_order] at h
   simpa [pow_two] using h
 
 theorem y6b_g_mem_T (c : Ctx5 G L) (hRT : c.s.R ≠ c.s.T) : c.g ∈ c.s.T :=
@@ -251,7 +213,7 @@ theorem y6b_card_E16 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T
       apply y6b_g_not_mem_F c hH hRT
       rw [h2] at hxF
       simpa using hxF
-  have hformula := y6e_card_sup_mul_inf (H := Subgroup.zpowers c.g) (N := c.s.fr.F) hnorm
+  have hformula := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := Subgroup.zpowers c.g) (K := c.s.fr.F) hnorm
   rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, hgord, hF8] at hformula
   rw [y6bE16, sup_comm, hformula]
 
@@ -279,7 +241,7 @@ theorem y6b_card_E (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T) 
       apply y6b_t_not_mem_E16 c hH hRT
       rw [h2] at hxE
       simpa using hxE
-  have hformula := y6e_card_sup_mul_inf (H := Subgroup.zpowers c.s.t) (N := y6bE16 c) hnorm
+  have hformula := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := Subgroup.zpowers c.s.t) (K := y6bE16 c) hnorm
   rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, htord,
       y6b_card_E16 c hH hRT] at hformula
   rw [y6bE, sup_comm, hformula]

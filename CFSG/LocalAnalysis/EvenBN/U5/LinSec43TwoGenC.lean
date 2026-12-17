@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinSec43TwoGenA
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -121,7 +122,7 @@ theorem card_le_mul_card_inf [Finite G] {T D A₀ : Subgroup G} (hA₀T : A₀ �
     Nat.card A₀ ≤ m * Nat.card (A₀ ⊓ D : Subgroup G) := by
   have h1 : Nat.card (D ⊔ A₀ : Subgroup G) * Nat.card (D ⊓ A₀ : Subgroup G) =
       Nat.card D * Nat.card A₀ := by
-    exact Common.card_sup_mul_card_inf_eq hA₀D
+    exact GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hA₀D
   have h2 : Nat.card (D ⊔ A₀ : Subgroup G) ≤ Nat.card T :=
     Subgroup.card_le_of_le (sup_le hDT hA₀T)
   have hpos : 0 < Nat.card D := Nat.card_pos

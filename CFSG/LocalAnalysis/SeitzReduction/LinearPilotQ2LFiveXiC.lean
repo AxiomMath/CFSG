@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveXiA
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,25 +33,13 @@ theorem map_subgroupOf_normalizerMonoidHom {S H : Subgroup G} (hHS : H ≤ S) {g
     rw [normalizerMonoidHom_apply_apply_coe]
     simpa [MulAut.conj_apply] using hy
 
-theorem map_conj_le_of_le_of_mem_normalizer {S H : Subgroup G} (hHS : H ≤ S) {g : G}
-    (hg : g ∈ normalizer (S : Set G)) : H.map (MulAut.conj g).toMonoidHom ≤ S := by
-  rintro _ ⟨y, hyH, rfl⟩
-  exact (mem_normalizer_iff.1 hg y).1 (hHS hyH)
-
 theorem map_conj_eq_of_map_normalizerMonoidHom_eq {S H H' : Subgroup G} (hHS : H ≤ S)
     (hH'S : H' ≤ S) {g : G} (hg : g ∈ normalizer (S : Set G))
     (h : (H.subgroupOf S).map (S.normalizerMonoidHom ⟨g, hg⟩).toMonoidHom = H'.subgroupOf S) :
     H.map (MulAut.conj g).toMonoidHom = H' := by
   rw [map_subgroupOf_normalizerMonoidHom hHS hg, subgroupOf_inj,
-    inf_of_le_left (map_conj_le_of_le_of_mem_normalizer hHS hg), inf_of_le_left hH'S] at h
+    inf_of_le_left (map_conj_le_of_le hHS hg), inf_of_le_left hH'S] at h
   exact h
-
-theorem mem_normalizer_of_characteristic_of_le {S H : Subgroup G} (hHS : H ≤ S)
-    (hchar : (H.subgroupOf S).Characteristic) {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact map_conj_eq_of_map_normalizerMonoidHom_eq hHS hHS hg
-    (characteristic_iff_map_eq.1 hchar _)
 
 theorem mem_normalizer_map_conj_of_mul_comm {W : Subgroup G} {t d : G} (hdt : d * t = t * d)
     (htW : t ∈ normalizer (W : Set G)) :
@@ -66,7 +57,7 @@ theorem mem_normalizer_map_conj_of_mul_comm {W : Subgroup G} {t d : G} (hdt : d 
       _ = (t * d) * w * (t * d)⁻¹ := by rw [htd]
       _ = t * (d * w * d⁻¹) * t⁻¹ := by group
   · rintro ⟨w, hwW, hw⟩
-    refine ⟨t⁻¹ * w * t, inv_mul_mul_mem_of_mem_normalizer htW hwW, ?_⟩
+    refine ⟨t⁻¹ * w * t, inv_conj_mem_of_mem_normalizer htW hwW, ?_⟩
     calc d * (t⁻¹ * w * t) * d⁻¹ = (d * t⁻¹) * w * (t * d⁻¹) := by group
       _ = (t⁻¹ * d) * w * (d⁻¹ * t) := by rw [h1, h2]
       _ = t⁻¹ * (d * w * d⁻¹) * t := by group
@@ -88,7 +79,7 @@ theorem map_conj_eq_or_of_orbit [Finite G] {S₀ W : Subgroup G} {d g : G} (hWS 
       exact map_conj_eq_of_map_normalizerMonoidHom_eq hWS hWS hdS h) hdW
   · rw [map_subgroupOf_normalizerMonoidHom hWS hdS] at h
     exact Or.inr (map_conj_eq_of_map_normalizerMonoidHom_eq hWS
-      (map_conj_le_of_le_of_mem_normalizer hWS hdS) hgS h)
+      (map_conj_le_of_le hWS hdS) hgS h)
 
 theorem conj_mem_normalizer_of_orbit [Finite G] {S₀ W : Subgroup G} {t d s : G} (hWS : W ≤ S₀)
     (htW : t ∈ normalizer (W : Set G)) (hdt : d * t = t * d)
@@ -104,7 +95,7 @@ theorem conj_mem_normalizer_of_orbit [Finite G] {S₀ W : Subgroup G} {t d s : G
       exact htW
     · rw [h]
       exact mem_normalizer_map_conj_of_mul_comm hdt htW
-  refine mem_normalizer_of_conj_into_self fun w hw => ?_
+  refine mem_normalizer_of_conj_le_finite fun w hw => ?_
   have h1 : s⁻¹ * w * s ∈ W.map (MulAut.conj s⁻¹).toMonoidHom :=
     ⟨w, hw, by simp⟩
   obtain ⟨w', hw', heq⟩ := (mem_normalizer_iff.1 htX _).1 h1
@@ -201,7 +192,7 @@ theorem lFiveGraphMcBrideInput_of_char
     graphSylowData_wOne_facts hset hK e ht hKt c hW₁c hW₁2 hW₁t htN hLN hfield hdata
   obtain ⟨-, -, -, -, hdS₀, hdt, -, -⟩ := id hdata
   have hsS₀ : s ∈ normalizer (S₀ : Set G) :=
-    mem_normalizer_of_characteristic_of_le (le_sup_left.trans le_sup_left)
+    mem_normalizer_of_characteristic (le_sup_left.trans le_sup_left)
       (hC1 G L hset K hK e t ht hKt hgraph c W₁ hW₁c hW₁2 hW₁t htN hLN Kc hfield S₀ d hS₀ hdata)
       hsN
   exact not_mul_mem_of_orbit hW₁S₀ hS₀W htN hdt hdS₀ hdW hsS₀

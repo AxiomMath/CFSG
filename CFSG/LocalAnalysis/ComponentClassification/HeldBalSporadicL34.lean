@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOut
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3Main
 public import CFSG.LocalAnalysis.SteinbergBSONInvolutionLocalComponents
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RSporHS
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -19,31 +22,10 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.RestrictedStd CFSG.ComponentClassification.RestrictedStd.Spor
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem exists_mul_ne_mul_of_four_dvd {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (h4 : 4 ∣ Nat.card S) : ∃ a b : S, a * b ≠ b * a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hc
-  have hcomm : ∀ a b : S, a * b = b * a := fun a b => by
-    by_contra hab
-    exact hc ⟨a, b, hab⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := S) 2 (dvd_trans (by norm_num) h4)
-  have hN : (Subgroup.zpowers x).Normal :=
-    ⟨fun n hn g => by rw [hcomm g n, mul_inv_cancel_right]; exact hn⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h | h
-  · have hx1 : x = 1 := by
-      have hx' : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
-      rwa [h, Subgroup.mem_bot] at hx'
-    rw [hx1, orderOf_one] at hx
-    omega
-  · have hcard : Nat.card S = 2 := by
-      rw [← Subgroup.card_top (G := S), ← h, Nat.card_zpowers, hx]
-    rw [hcard] at h4
-    omega
-
 theorem exists_mul_ne_mul_of_isL34Type {S : Type} [Group S]
     [Finite S] [IsSimpleGroup S] {P : Subgroup S} (htype : IsL34Type (P ⧸ Open.fusionZStar P)) :
     ∃ a b : S, a * b ≠ b * a :=
-  exists_mul_ne_mul_of_four_dvd ((show 4 ∣ 20160 by norm_num).trans
+  exists_ne_comm_of_simple ((show 4 ∣ 20160 by norm_num).trans
     ((L34PF.dvd_card_of_isL34Type htype).trans (Subgroup.card_subgroup_dvd_card P)))
 
 theorem card_center_eq_one_of_suz
@@ -54,9 +36,9 @@ theorem card_center_eq_one_of_suz
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree CatalogueU.sporadicOddCoreFree_Suz hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_Suz hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
-  have hZS : center S = ⊥ := center_eq_bot_of_simple hna
+  have hZS : center S = ⊥ := center_eq_bot_of_nonabelian hna
   have hZ2 : IsPGroup 2 (center S) := by rw [hZS]; exact IsPGroup.of_bot
   let eS : S ⧸ center S ≃* NativeSporadic.Suz :=
     ((QuotientGroup.quotientMulEquivOfEq hZS).trans QuotientGroup.quotientBot).trans e
@@ -65,8 +47,8 @@ theorem card_center_eq_one_of_suz
   let f : ↥(P.subgroupOf (fixedSubgroup σ)) ⧸ center ↥(P.subgroupOf (fixedSubgroup σ)) ≃*
       ↥P ⧸ center ↥P := QuotientGroup.congr _ _ eP (Subgroup.map_center_eq eP)
   have hM : LieModel (↥P ⧸ center ↥P) .PSL 3 2 2 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (eZ.trans f) htype
-  have hc := GSThmB.cf24CenterGe S (L34PF.isQuasisimple_of_simple hna) hZ2 ⟨eS⟩ σ
+    LieModel.of_mulEquiv (eZ.trans f) htype
+  have hc := GSThmB.cf24CenterGe S (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna) hZ2 ⟨eS⟩ σ
     (MulEquiv.ext fun y => h.1 y) P (hfix ▸ h.2.1) (by rw [hfix]; exact hcomp) hM
   rw [hZS, le_bot_iff, map_eq_bot_iff_of_injective _ P.subtype_injective] at hc
   rw [hc, Subgroup.card_bot]
@@ -126,7 +108,7 @@ theorem card_center_eq_four_of_ON
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) h.ne_one
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree Sporadic.ONOddCore.sporadicOddCoreFree_ONan hna
+    (HarrisLit.N36.mulAut_oddCore_eq_bot Sporadic.ONOddCore.sporadicOddCoreFree_ONan hna
       e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   rcases exists_conj_or_not_mem_range σ with ⟨t, ht⟩ | hout'

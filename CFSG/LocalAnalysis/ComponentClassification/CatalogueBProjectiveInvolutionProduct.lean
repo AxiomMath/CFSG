@@ -86,3 +86,31 @@ theorem perfect_subnormal_eq_product
   · exact perfect_product_le_subnormal_overgroup L hL L le_rfl
 
 end CFSG.ComponentClassification.CatalogueBProjectiveInvolutionProduct
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.B5a
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.Common.isPerfect_sup_of_isPerfect {A C : Subgroup G} [Group.IsPerfect A] [Group.IsPerfect C] :
+    Group.IsPerfect ↥(A ⊔ C) := by
+  have hA : A ≤ ⁅A ⊔ C, A ⊔ C⁆ :=
+    (Subgroup.commutator_eq_self (H := A)).symm.le.trans (commutator_mono le_sup_left le_sup_left)
+  have hC : C ≤ ⁅A ⊔ C, A ⊔ C⁆ :=
+    (Subgroup.commutator_eq_self (H := C)).symm.le.trans
+      (commutator_mono le_sup_right le_sup_right)
+  exact Subgroup.isPerfect_iff.mpr (le_antisymm (commutator_le_self _) (sup_le hA hC))
+
+end CFSG.ComponentClassification.GSThmB.B5a
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven
+
+public theorem ksu3s_commutator_eq_self {J : Type} [Group J] (F : Subgroup J)
+    (hperf : Group.IsPerfect ↥F) : ⁅F, F⁆ = F := by
+  rw [← Subgroup.map_subtype_commutator F, Group.isPerfect_def.mp hperf, Subgroup.map_top,
+    Subgroup.range_subtype]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven

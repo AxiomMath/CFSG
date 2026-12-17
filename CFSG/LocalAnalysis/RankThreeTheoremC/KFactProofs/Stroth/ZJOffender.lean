@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJSetup
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.GlaubermanNiles
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem zj_pCore_le_gnC {S : Subgroup X} (hcore : CFSG.pCore 2 X ≤ S)
   have hh' : h ∈ CFSG.Quasithin.omegaOneCenterOf (CFSG.pCore 2 X) :=
     zjV_le_omegaOneCenter_pCore hcore hcent hh
   have hh2 : h ∈ centralizer (CFSG.pCore 2 X : Set X) :=
-    (Subgroup.mem_inf.mp (zj_omegaOneCenter_le_centerOf (CFSG.pCore 2 X) hh')).2
+    (Subgroup.mem_inf.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (CFSG.pCore 2 X) hh')).2
   exact (Subgroup.mem_centralizer_iff.mp hh2 y hy).symm
 
 theorem zj_exists_offender [Nontrivial X] {p : ℕ} {K S : Subgroup X} (hS2 : IsPGroup 2 S)
@@ -60,18 +61,6 @@ end Setup
 section Centralizer
 
 variable {X : Type*} [Group X]
-
-theorem zj_normal_centralizer (N : Subgroup X) [N.Normal] :
-    (Subgroup.centralizer (N : Set X)).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro h hh
-    have h' : g⁻¹ * h * g ∈ N := by
-      simpa using Subgroup.Normal.conj_mem h hh g⁻¹
-    have := hx _ h'
-    calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * h := by group⟩
 
 theorem zj_centralizes_of_commutator_ne {G : Type*} [Group G] {Q A : Subgroup G} [Q.Normal]
     (hQ : CFSG.IsQuasisimple ↥Q) (hne : ⁅Q, A⁆ ≠ Q) : ∀ a ∈ A, ∀ q ∈ Q, a * q = q * a := by
@@ -122,7 +111,7 @@ theorem mem_zjCentK {p : ℕ} {K : Subgroup X} {x : X} :
 instance zjCentK_normal (p : ℕ) (K : Subgroup X) [K.Normal] : (zjCentK p K).Normal := by
   have : (K.map (QuotientGroup.mk' (CFSG.pPrimeCore p X))).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  have := zj_normal_centralizer (K.map (QuotientGroup.mk' (CFSG.pPrimeCore p X)))
+  have := normal_centralizer_of_normal (K.map (QuotientGroup.mk' (CFSG.pPrimeCore p X)))
   unfold zjCentK
   exact Subgroup.Normal.comap inferInstance _
 
@@ -131,7 +120,7 @@ theorem zj_not_le_zjCentK {p : ℕ} {K : Subgroup X} (hK : CFSG.IsPComponent p K
     ¬ K ≤ zjCentK p K := by
   intro hle
   obtain ⟨K₀, hK₀, -, hmap, -⟩ := hK
-  have := zj_quasisimple_nontrivial hK₀.1
+  have := LocalCores.isQuasisimple_nontrivial hK₀.1
   have hK0bot : K₀ ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K₀).mp inferInstance
   apply hK0bot
   have hperf : ⁅K₀, K₀⁆ = K₀ := Subgroup.isPerfect_iff.mp hK₀.1.1

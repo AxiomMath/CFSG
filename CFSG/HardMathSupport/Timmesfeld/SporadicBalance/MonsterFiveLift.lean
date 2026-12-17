@@ -35,17 +35,11 @@ theorem lift_wordF_eq_rhsW (hpow : agreeAll powEqs = true) (v : Array ℕ) :
   have hk' := List.mem_range.1 hk
   simp only [hk', dite_true]
 
-theorem powEqs_of_relEqs (h : agreeAll relEqs = true) : agreeAll powEqs = true := by
-  unfold relEqs at h
-  unfold agreeAll at h ⊢
-  simp only [List.all_append, Bool.and_eq_true] at h ⊢
-  exact h.1.1
-
 theorem fiveRels (h : agreeAll relEqs = true) :
     ∀ r ∈ relSet 5 (pwF 9 fivePw) (cwF 9 fiveCw),
       FreeGroup.lift (fun i : Fin 9 => gw fiveGens[i.val]!) r = 1 := by
   have hall := agreeAll_sound h
-  have hpow := powEqs_of_relEqs h
+  have hpow := CertificateChecks.KernelKDenseP.MonFive.powEqs_ok h
   have hR := lift_wordF_eq_rhsW hpow
   intro r hr
   rcases hr with ⟨i, rfl⟩ | ⟨i, j, hij, rfl⟩
@@ -74,18 +68,12 @@ theorem fiveRels (h : agreeAll relEqs = true) :
     rw [hR, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
     exact this
 
-theorem agreeAll_append {l₁ l₂ : List (List Native.Gen × List Native.Gen)}
-    (h₁ : agreeAll l₁ = true) (h₂ : agreeAll l₂ = true) : agreeAll (l₁ ++ l₂) = true := by
-  unfold agreeAll at *
-  rw [List.all_append, h₁, h₂]
-  rfl
-
 theorem agreeAll_drop_split (l : List (List Native.Gen × List Native.Gen)) (a n : ℕ)
     (h₁ : agreeAll ((l.drop a).take n) = true) (h₂ : agreeAll (l.drop (a + n)) = true) :
     agreeAll (l.drop a) = true := by
   have e : l.drop a = (l.drop a).take n ++ (l.drop a).drop n := (List.take_append_drop n _).symm
   rw [e]
-  refine agreeAll_append h₁ ?_
+  refine CertificateChecks.KernelKDenseP.MonFive.agreeAll_app h₁ ?_
   rw [List.drop_drop]
   exact h₂
 

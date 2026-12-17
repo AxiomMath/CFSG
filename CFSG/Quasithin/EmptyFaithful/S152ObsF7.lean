@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152FinKLA
 public import CFSG.Quasithin.EmptyFaithful.S14113Layer
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,7 +23,7 @@ omit [Finite G] in
 theorem le_normalizer_inf_centralizer {K A V : Subgroup G}
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hKA : K ≤ Subgroup.normalizer (A : Set G)) :
     K ≤ Subgroup.normalizer ((A ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  refine S152Fin.le_normalizer_of_conj fun g hg x hx =>
+  refine CFSG.le_normalizer_of_conj fun g hg x hx =>
     ⟨(Subgroup.mem_normalizer_iff.mp (hKA hg) x).mp hx.1, ?_⟩
   refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
   have hv' : g⁻¹ * v * g ∈ V := by
@@ -69,7 +72,7 @@ theorem amalgamHypV_normalizer {T Mc M H : Subgroup G} (hs : Setting152 T Mc M) 
     le_inf hTM (S152Obs.le_normalizer_inf_centralizer (hTM.trans hMV) Subgroup.le_normalizer)
   have hSyl : IsSylowTwoOf T (M ⊓ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G)) :=
-    F7.isSylowTwoOf_mono_right (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM) hTN inf_le_left
+    F7.isSylowTwoOf_mono_right (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM) hTN inf_le_left
   refine ⟨⟨rfl, h1519.six_charTwo, hSyl, isSylowTwoOf_hStar hs hH, ?_⟩, h1519.six_reduced, ?_⟩
   ·
     by_contra hne
@@ -106,7 +109,7 @@ theorem amalgamHypV_normalizer {T Mc M H : Subgroup G} (hs : Setting152 T Mc M) 
 theorem stageObserveF7_of (h1515 : StageLemma1515) (hcT : InputCT152) : StageObserveF7 := by
   intro G _ _ T Mc M hs H hH
   have hTM : T ≤ M := hs.mf.1.1.2
-  refine ⟨⟨rfl, charTwo_of_inM hs.qtfe hs.mf.1.1, isSylowTwoOf_of_le151 hs.qtfe.sylow hTM,
+  refine ⟨⟨rfl, charTwo_of_inM hs.qtfe hs.mf.1.1, isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM,
     isSylowTwoOf_hStar hs hH, ?_⟩, (h1515 G T Mc M hs.qtfe hs.mf).reduced, hcT G T Mc M hs⟩
   by_contra hne
   obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hne

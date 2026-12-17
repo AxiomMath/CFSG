@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MFOSSpA
 public import CFSG.ClassicalInvolution.Q3.Q3MFOSAut
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 

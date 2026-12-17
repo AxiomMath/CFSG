@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompL3
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418SylowCenter
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -84,22 +88,6 @@ section Groups
 
 variable {G : Type*} [Group G]
 
-theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
-    (hM : IsPGroup p M) (P : Sylow p G) : ∃ x : G, ∀ m ∈ M, x * m * x⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hM.exists_le_sylow
-  obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨x, fun m hm => ?_⟩
-  rw [Sylow.coe_subgroup_smul]
-  exact Subgroup.smul_mem_pointwise_smul m (MulAut.conj x) (Q : Subgroup G) (hQ hm)
-
-theorem isPGroup_zpowers {p k : ℕ} {g : G} (hg : g ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨_, n, rfl⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hg,
-    _root_.one_zpow]
-
 theorem conj_commute_of_mem_center {P : Subgroup G} (z : ↥(Subgroup.center ↥P)) {x a : G}
     (ha : x * a * x⁻¹ ∈ P) :
     x⁻¹ * ((z : ↥P) : G) * x * a = a * (x⁻¹ * ((z : ↥P) : G) * x) := by
@@ -108,10 +96,6 @@ theorem conj_commute_of_mem_center {P : Subgroup G} (z : ↥(Subgroup.center ↥
   calc x⁻¹ * ((z : ↥P) : G) * x * a = x⁻¹ * (((z : ↥P) : G) * (x * a * x⁻¹)) * x := by group
     _ = x⁻¹ * ((x * a * x⁻¹) * ((z : ↥P) : G)) * x := by rw [h]
     _ = a * (x⁻¹ * ((z : ↥P) : G) * x) := by group
-
-theorem eq_one_of_pow_three (hG : IsPGroup 2 G) {z : G} (hz : z ^ 3 = 1) : z = 1 :=
-  orderOf_eq_one_iff.mp
-    ((hG.orderOf_coprime (n := 3) (by norm_num) z).eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hz))
 
 end Groups
 
@@ -324,7 +308,7 @@ theorem isCyclic_center_sylow {D : Type*} [Group D] [Finite D] {i : K} (hi : i ^
   have hR4' : ι R ^ 2 ^ 2 = 1 := by rw [← map_pow, show 2 ^ 2 = 4 from rfl, hR4, map_one]
   have hRu' : ι R * ι u * (ι R)⁻¹ = (ι u)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul, hRu, map_inv]
-  obtain ⟨x₁, hx₁⟩ := exists_conj_mem_sylow (isPGroup_zpowers hδ4') P
+  obtain ⟨x₁, hx₁⟩ := exists_conj_mem_sylow_of_isPGroup (isPGroup_zpowers_of_pow_pow_eq_one hδ4') P
   have hxδ : x₁ * ι δ * x₁⁻¹ ∈ (P : Subgroup D) := hx₁ _ (Subgroup.mem_zpowers _)
   have hnorm : Subgroup.zpowers (ι R) ≤
       Subgroup.normalizer (Subgroup.zpowers (ι u) : Set D) := by
@@ -333,8 +317,8 @@ theorem isCyclic_center_sylow {D : Type*} [Group D] [Finite D] {i : K} (hi : i ^
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
     rw [← conj_zpow, hRu']
     exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)) k
-  obtain ⟨x, hx⟩ := exists_conj_mem_sylow
-    (IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers hR4') (isPGroup_zpowers hu4') hnorm) P
+  obtain ⟨x, hx⟩ := exists_conj_mem_sylow_of_isPGroup
+    (IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_pow_eq_one hR4') (isPGroup_zpowers_of_pow_pow_eq_one hu4') hnorm) P
   have hxu : x * ι u * x⁻¹ ∈ (P : Subgroup D) :=
     hx _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   have hxR : x * ι R * x⁻¹ ∈ (P : Subgroup D) :=
@@ -384,7 +368,7 @@ theorem isCyclic_center_sylow {D : Type*} [Group D] [Finite D] {i : K} (hi : i ^
   refine isCyclic_of_injective_ringHom f ((injective_iff_map_eq_one f).mpr fun z hz => ?_)
   have h3 : E z ^ 3 = 1 := pow_three_eq_one_of_ratio hZ hdet (hE z) hz
   have hz3 : z ^ 3 = 1 := hEinj (by rw [map_pow, h3, map_one])
-  exact eq_one_of_pow_three (P.isPGroup.to_subgroup _) hz3
+  exact eq_one_of_pow_three_of_isPGroup (P.isPGroup.to_subgroup _) hz3
 
 section Models
 
@@ -396,7 +380,7 @@ theorem exists_diagonal_mem_statedSL {a b d : K} (h : a * b * d = 1) :
     rw [det_diagonal, Fin.prod_univ_three]
     simpa using h
   exact ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero _ (by rw [hd]; exact one_ne_zero),
-    mem_statedSL_of_det (by rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hd]),
+    FFC.SumNat.mem_statedSL_of_det_eq_one (by rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hd]),
     Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _⟩
 
 theorem exists_diagonal_mem_statedSU [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
@@ -442,14 +426,14 @@ theorem sylowCenterCyclicSLEps3_holds : SylowCenterCyclicSLEps3 := by
   have hp2 : p ≠ 2 := by rcases hp8 with h | h <;> omega
   have := Fintype.ofFinite K
   rcases h with ⟨hp4, hK, h⟩ | ⟨hp4, hK, h⟩
-  · have : CharP K p := charP_of_card (f := 1) (by rw [pow_one]; exact hK)
-    have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp hp2
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [pow_one]; exact hK)
+    have h2 : (2 : K) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     obtain ⟨i, hi⟩ : ∃ i : K, i ^ 2 = -1 := by
       obtain ⟨r, hr⟩ := (FiniteField.isSquare_neg_one_iff (F := K)).mpr
         (by rw [← Nat.card_eq_fintype_card, hK]; omega)
       exact ⟨r, by rw [sq, ← hr]⟩
     have hdet : ∀ A ∈ StatedSL 3 K, (A : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-      fun _ hA => det_eq_one_of_mem_statedSL hA
+      fun _ hA => H13.det_eq_one_of_mem_statedSL_ch615 hA
     have hδ := exists_diagonal_mem_statedSL (a := i) (b := i) (d := -1)
       (by linear_combination -hi)
     have hu := exists_diagonal_mem_statedSL (a := i) (b := -i) (d := 1)
@@ -458,8 +442,8 @@ theorem sylowCenterCyclicSLEps3_holds : SylowCenterCyclicSLEps3 := by
     · exact isCyclic_center_sylow hi h2 smul_one_of_mem_bot hdet hδ hu rotGL_mem_statedSL h P
     · exact isCyclic_center_sylow hi h2 smul_one_of_mem_statedScalars hdet hδ hu
         rotGL_mem_statedSL h P
-  · have : CharP K p := charP_of_card hK
-    have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp hp2
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
+    have h2 : (2 : K) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     obtain ⟨i, hi⟩ : ∃ i : K, i ^ 2 = -1 := by
       obtain ⟨r, hr⟩ := (FiniteField.isSquare_neg_one_iff (F := K)).mpr
         (by rw [← Nat.card_eq_fintype_card, hK, Nat.pow_mod, hp4]; norm_num)

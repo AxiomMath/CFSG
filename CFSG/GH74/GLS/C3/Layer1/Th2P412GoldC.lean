@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldTrans
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldX
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Loc
 public import CFSG.GH74.GLS.C3.Layer2.L4End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,7 +45,7 @@ theorem zpowers_le_S (h : TIData0 v Zs S E x) : zpowers v ≤ S := h.zpowers_le_
 
 theorem zpowers_normal (h : TIData0 v Zs S E x) : (zpowers v).Normal := by
   refine ⟨fun a ha g => ?_⟩
-  rcases (mem_zpowers_iff_of_mul_self h.v_sq).1 ha with h1 | h1
+  rcases (mem_zpowers_sq h.v_sq).1 ha with h1 | h1
   · rw [h1]; simp
   · have : g * v * g⁻¹ = v := by rw [h.v_comm g]; group
     rw [h1, this]; exact mem_zpowers _
@@ -185,7 +188,7 @@ theorem gold_normal_EO
       exact hNodd
     have hle : P ≤ zpowers v ⊔ pPrimeCore 2 C :=
       le_sup_pPrimeCore_of_central_sylow h.zpowers_le_center
-        (TIData.isPGroup_zpowers h.v_sq) hvP hodd
+        (isPGroup_zpowers_of_mul_self h.v_sq) hvP hodd
     have hcX : π₁ (c * e * c⁻¹) ∈ Q := by
       have := hQn.conj_mem (π₁ e) (hAQ ⟨e, he, rfl⟩) (π₁ c)
       simpa [map_mul, map_inv] using this

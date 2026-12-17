@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInLUComp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInLinTransComm
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamOutBase
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeGLMark
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -73,9 +74,9 @@ theorem innerCompNonShapeW_linear_charTwo :
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hDpow : LinearFlag.conjAut (r + 1) K D ^ p = 1 := by
     rw [← projConj_recipe D hD, ← map_pow,
       largeEvenInduces_pow_eq_one hdN hDind hdp, map_one]
@@ -83,7 +84,7 @@ theorem innerCompNonShapeW_linear_charTwo :
     rw [← projConj_recipe B hB, ← map_pow,
       largeEvenInduces_pow_eq_one hbN hBind hbp, map_one]
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hS.d_mem hS.b_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hS.d_mem hS.b_mem
   have hcomm_proj : TableB.projConj (LargeEvenSLGroup (Fin (r + 1)) K) ⟨D, hD⟩ *
       TableB.projConj (LargeEvenSLGroup (Fin (r + 1)) K) ⟨B, hB⟩ =
       TableB.projConj (LargeEvenSLGroup (Fin (r + 1)) K) ⟨B, hB⟩ *

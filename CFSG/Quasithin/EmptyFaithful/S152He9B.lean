@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He9Lc
 public import CFSG.Quasithin.EmptyFaithful.S152He9V
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oTwoUpper_sup_le {K P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G)) : oTwoUpper (K ⊔ P) ≤ K := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPK).1 hx
-  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
-  have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPK hp) (2 ^ k)
-  exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
 
 namespace Ctx15204
 
@@ -56,7 +49,7 @@ theorem Y_le_of_not_sylow {Lc : Subgroup G} (hLcG : Lc ≤ g0Of T Mc M K₁)
         obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPN).1 (hYZ hx)
         obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 Y) ⟨p, hp⟩
         have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-        obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPN hp) (2 ^ k)
+        obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hPN hp) (2 ^ k)
         exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
       rw [← yOf152_eq_oTwoUpper T Mc M] at hle
       exact fun x hx => (hle hx).2
@@ -71,7 +64,7 @@ theorem Y_le_of_not_sylow {Lc : Subgroup G} (hLcG : Lc ≤ g0Of T Mc M K₁)
     obtain ⟨y, hy, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hSN).1 hwYS
     obtain ⟨k, hk⟩ := c.S_pgroup ⟨s, hs⟩
     have hk' : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨y', hy', hxe⟩ := A4.exists_pow_mul_eq hy (hSN hs) (2 ^ k)
+    obtain ⟨y', hy', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSN hs) (2 ^ k)
     rw [hk', mul_one] at hxe
     have hy'L : y' ∈ Lc := by rw [← hxe]; exact Lc.pow_mem hwL _
     have hy'P : y' ∈ P := hYL ⟨hy', hy'L⟩
@@ -94,7 +87,7 @@ theorem Y_le_of_not_sylow {Lc : Subgroup G} (hLcG : Lc ≤ g0Of T Mc M K₁)
   have hsyl : IsSylowTwoOf (sOf T K₁ ⊓ Lc) Lc := A4.isSylowTwoOf_inf_normal hS hLcG hLN
   refine ⟨le_sup_left, R_isPGroup, ?_⟩
   have h1 : (rOf T Mc M K₁).relIndex (Lc ⊔ rOf T Mc M K₁) = (Lc ⊓ rOf T Mc M K₁).relIndex Lc :=
-    relIndex_sup_right hRN
+    burnsideF429_relIndex_sup hRN
   rw [sup_comm] at h1
   show ¬ 2 ∣ (rOf T Mc M K₁).relIndex (rOf T Mc M K₁ ⊔ Lc)
   rw [h1, hLR]
@@ -115,7 +108,7 @@ theorem false_of_commutator_le {Lc : Subgroup G} (hK : K₁ ≤ Lc) (hLcG : Lc �
     intro l hl
     apply A4.mem_normalizer_of_conj_mem
     intro x hx
-    refine S153D.conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => ?_) x hx
+    refine conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => ?_) x hx
     · have h1 : ⁅a, l⁆ ∈ O := hcomm (Subgroup.commutator_mem_commutator ha hl)
       have h2 : l * a * l⁻¹ = (⁅a, l⁆)⁻¹ * a := by
         simp only [commutatorElement_def]
@@ -124,7 +117,7 @@ theorem false_of_commutator_le {Lc : Subgroup G} (hK : K₁ ≤ Lc) (hLcG : Lc �
       exact (Y ⊔ O).mul_mem (Subgroup.mem_sup_right (O.inv_mem h1)) (Subgroup.mem_sup_left ha)
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hON (hLcG hl)) b).mp hb)
   have hYO : oTwoUpper (Y ⊔ O) = Y := by
-    apply le_antisymm (oTwoUpper_sup_le (pCoreOf_isPGroup 2 _) hOY)
+    apply le_antisymm (H13.L32A.oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 _) hOY)
     have hYo : Y = oTwoUpper Y := yOf152_eq_oTwoUpper T Mc M
     calc Y = oTwoUpper Y := hYo
       _ ≤ oTwoUpper (Y ⊔ O) :=

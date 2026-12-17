@@ -8,31 +8,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
 
-private lemma sec5b513_zeta_sq {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ K)
-    (hz2 : z * z = 1) : e ⟨z, hz⟩ * e ⟨z, hz⟩ = 1 := by
-  rw [← map_mul, ← map_one e]
-  congr 1
-  apply Subtype.ext
-  simpa using hz2
-
-private lemma sec5b513_zeta_ne_one {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ K)
-    (hz1 : z ≠ 1) : e ⟨z, hz⟩ ≠ 1 := by
-  intro hc
-  have hsub : (⟨z, hz⟩ : ↥K) = 1 := e.injective (by rw [hc, map_one])
-  exact hz1 (congrArg Subtype.val hsub)
-
-private lemma sec5b513_map_pow4_eq_one {K : Subgroup G} (e : ↥K ≃* SL23) {u : G} (hu : u ∈ K) :
-    (e ⟨u, hu⟩) ^ 4 = 1 ↔ u ^ 4 = 1 := by
-  constructor
-  · intro h
-    have hsub : (⟨u, hu⟩ : ↥K) ^ 4 = 1 := e.injective (by rw [map_pow, h, map_one])
-    simpa using congrArg Subtype.val hsub
-  · intro h
-    rw [← map_pow, ← map_one e]
-    congr 1
-    apply Subtype.ext
-    simpa using h
-
 theorem sec5b513_conj_of_sq {K : Subgroup G} (e : ↥K ≃* SL23) {z a b : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (ha : a ∈ K) (hb : b ∈ K) (ha2 : a * a = z)
     (hb2 : b * b = z) : ∃ u ∈ K, u⁻¹ * a * u = b := by

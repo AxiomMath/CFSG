@@ -9,6 +9,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PiCoreCharac
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.MinimalCounterexample
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -30,25 +31,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem lemma27II_exists_prime_order_subgroup_le_of_ne_bot
-    {G : Type u} [Group G] [Finite G] {P : Subgroup G} (hPne : P ≠ ⊥) :
-    ∃ p : Nat.Primes, ∃ R : Subgroup G, R ≤ P ∧ Nat.card R = p.val := by
-  classical
-  have hcard_ne_one : Nat.card P ≠ 1 := by
-    intro hcard
-    exact hPne ((Subgroup.eq_bot_iff_card (H := P)).2 hcard)
-  obtain ⟨p, hpprime, hpdiv⟩ := Nat.exists_prime_and_dvd hcard_ne_one
-  let : Fact p.Prime := ⟨hpprime⟩
-  obtain ⟨a, ha_order⟩ := exists_prime_orderOf_dvd_card' (G := P) p hpdiv
-  let R : Subgroup G := Subgroup.zpowers ((a : P) : G)
-  have hRleP : R ≤ P := Subgroup.zpowers_le.2 a.property
-  let q : Nat.Primes := ⟨p, hpprime⟩
-  have horderG : orderOf ((a : P) : G) = q.val := by
-    simpa [q, Subgroup.orderOf_coe] using ha_order
-  have hRcard : Nat.card R = q.val := by
-    simp [R, Nat.card_zpowers, horderG]
-  exact ⟨q, R, hRleP, hRcard⟩
 
 /-- Lemma 2.3(ii) in the Lemma 2.7 shape: with
 `π = π(F(Ĥ))`, the subgroup `F_{πᶜ}(M) = O_{πᶜ}(F(M))` avoids `Ĥ` and is
@@ -78,7 +60,7 @@ public theorem lemma_2_7_piCore_disjoint_and_inverted
       S hSF hSsub hCS hSM
   have hDdisj : D ⊓ c.Hhat = ⊥ := by
     by_contra hnebot
-    rcases lemma27II_exists_prime_order_subgroup_le_of_ne_bot hnebot with
+    rcases section13_exists_prime_order_subgroup_le_of_ne_bot hnebot with
       ⟨q, R, hRK, hRcard⟩
     have hRD : R ≤ D := hRK.trans inf_le_left
     have hRH : R ≤ c.Hhat := hRK.trans inf_le_right
@@ -87,7 +69,7 @@ public theorem lemma_2_7_piCore_disjoint_and_inverted
       simpa [F] using (fittingSubgroupOf_isNormalIn M).1
     have hFnil : Group.IsNilpotent (↑F) := by
       change Group.IsNilpotent (↑(fittingSubgroupOf M))
-      exact fittingSubgroupOf_isNilpotent M
+      exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent M
     have hRsubF : (R.subgroupOf F).IsSubnormal :=
       isSubnormal_of_nilpotent hFnil R hRF
     have hRsubM : (R.subgroupOf M).IsSubnormal :=
@@ -119,7 +101,7 @@ public theorem lemma_2_7_piCore_disjoint_and_inverted
         _ = 1 := by simp [hRbot]
     exact q.2.ne_one hqone
   have hDnormal : IsNormalIn D M := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := M) (F := F) (K := piCore πᶜ (↑F))
       (piCore_characteristic πᶜ)
       (by simpa [F] using fittingSubgroupOf_isNormalIn M)
@@ -127,6 +109,6 @@ public theorem lemma_2_7_piCore_disjoint_and_inverted
   refine ⟨hDdisj, ?_⟩
   intro htM
   exact involution_inverts_of_mem_normalizer_inf_Hhat_eq_bot c D
-    ((le_normalizer_of_isNormalIn hDnormal) htM) hDdisj
+    ((le_normalizer_of_isNormalIn_local hDnormal) htM) hDdisj
 
 end CFSG.GorensteinWalter

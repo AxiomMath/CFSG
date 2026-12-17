@@ -1,7 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item10Std
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 
@@ -12,17 +12,6 @@ open CFSG CFSG.ABGLocalTools
 section Lift
 
 variable {G : Type} [Group G] [Finite G] {K N : Subgroup G} {H : Type} [Group H] [Finite H]
-
-theorem factorization_two_mul {a b m : ℕ} (ha : Odd a) (hb : Odd b) :
-    (a * (2 ^ m * b)).factorization 2 = m := by
-  have ha0 : a ≠ 0 := ha.pos.ne'
-  have hb0 : b ≠ 0 := hb.pos.ne'
-  rw [Nat.factorization_mul ha0 (mul_ne_zero (pow_ne_zero _ two_ne_zero) hb0), Finsupp.add_apply,
-    Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hb0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (Nat.odd_iff.mp ha |> fun h => by omega),
-    Nat.factorization_eq_zero_of_not_dvd (Nat.odd_iff.mp hb |> fun h => by omega)]
-  simp
 
 variable (φ : K →* H)
 
@@ -110,7 +99,7 @@ theorem exists_lift_sylow (hφ : Function.Surjective φ)
     exact this.symm
   have hK2 : (Nat.card K).factorization 2 = m := by
     rw [hKcard]
-    exact factorization_two_mul hNodd hr
+    exact LocalAnalysis.AltEvenCenter.factorization_two_eq hNodd hr
   have hT'2 : IsPGroup 2 (T.subgroupOf K) := hT2.comap_subtype
   obtain ⟨Q, hTQ⟩ := hT'2.exists_le_sylow
   set P0 : Subgroup G := (Q : Subgroup K).map K.subtype with hP0def
@@ -160,7 +149,7 @@ theorem exists_lift_sylow (hφ : Function.Surjective φ)
     ring
   have hY2 : (Nat.card Y).factorization 2 = m := by
     rw [hYcard, show Nat.card N * 2 ^ m = Nat.card N * (2 ^ m * 1) by ring]
-    exact factorization_two_mul hNodd odd_one
+    exact LocalAnalysis.AltEvenCenter.factorization_two_eq hNodd odd_one
   have hEY : E ≤ Subgroup.normalizer (Y : Set G) := by
     intro e he
     have heK := hEK he

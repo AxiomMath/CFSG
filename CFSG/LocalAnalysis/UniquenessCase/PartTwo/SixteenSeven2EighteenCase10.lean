@@ -23,7 +23,7 @@ theorem s16c167_insp18_case10 (D : Data G) (hk : D.k = 1) {V L : Subgroup G}
   have hΔ : Δ = wConj D.M ⊥ V hV L := h910 (Or.inr h10')
   have hM : D.M ≤ normalizer (V : Set G) := hS.hyp16.hyp125.normalizer_eq.ge
   obtain ⟨hcyc, hrk, hs15, -, -⟩ := h10
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hdParam : dParam 3 = 2 := by
     unfold dParam
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

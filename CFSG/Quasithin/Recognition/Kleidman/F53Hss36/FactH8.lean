@@ -1,15 +1,13 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenCover
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
 namespace CFSG.Quasithin.Kleidman.F53Hss36
 
 open Equiv
-
-theorem even_pow_eight : ∀ y : Perm (Fin 5), Perm.sign y = 1 → y ^ 8 = 1 → y * y = 1 := by
-  decide +kernel
 
 theorem card_evenInvFix : ∀ p₀ : Fin 5,
     (Finset.univ.filter (fun y : Perm (Fin 5) => Perm.sign y = 1 ∧ y * y = 1 ∧ y p₀ = p₀)).card

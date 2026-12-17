@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4PerfApply
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.GH74.Generic.S45.LSporWit
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -43,7 +44,7 @@ theorem j3_inner_centralizer_data :
   refine ⟨?_, ?_⟩
   ·
     have hperf : ⁅j3C r, j3C r⁆ = j3C r := by
-      have hw := perfWit_of_all perfWit_j3_2A r hr hr0
+      have hw := perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j3 r hr hr0
       exact (perfWitOK_spec (by norm_num) hw).1
     have hCeq : centralizerIn j3P (tp 6156 r.rep) = j3C r := hCr.symm
     have h1 : ⁅centralizerIn j3P (tp 6156 r.rep), centralizerIn j3P (tp 6156 r.rep)⁆ =

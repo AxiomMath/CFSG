@@ -138,3 +138,42 @@ structure CertFacts : Prop where
   derSize₃ : derived₃.1.size = 1
 
 end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem g₆_mul_r₄ : g₆ * r₄ = r₄ * g₆ :=
+  ((tabRep_g₆.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₆)).1 (by decide)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem g₅_mul_r₄ : g₅ * r₄ = r₄ * g₅ :=
+  ((tabRep_g₅.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₅)).1 (by decide)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.ComponentClassification.PSL3Four.F4
+open Matrix
+
+public theorem _root_.CFSG.Sporadic.ONOddCore.det_GL_ne_zero (A : GL (Fin 3) F4) : (A : Matrix (Fin 3) (Fin 3) F4).det ≠ 0 := by
+  intro h
+  have h1 := congrArg Matrix.det A.mul_inv
+  rw [Matrix.det_mul, h, zero_mul, Matrix.det_one] at h1
+  exact zero_ne_one h1
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem g₄_mul_r₄ : g₄ * r₄ = r₄ * g₄ :=
+  ((tabRep_g₄.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₄)).1 (by decide)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC

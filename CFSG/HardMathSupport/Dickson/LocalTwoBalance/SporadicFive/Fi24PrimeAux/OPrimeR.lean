@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Five
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeTables
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem gLAPPrimeCoreOf_R_eq_bot_of_J {s : CFSG.Sporadic.Fi24.J} (hs : orderOf s
   obtain ⟨e, he, f, hf, h5e, he1, h5f, hcomm, hpow, hgraph⟩ := fi24Five_parts
   obtain ⟨g, a, ha, b, hb, hab, hw⟩ := exists_conj_sylow5 J he hf h5e he1 h5f hcomm hpow
     (m := 50208228367626468851712) (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num) (by norm_num) hs
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [CommutingPair.orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   obtain ⟨hT0, hT1, hT2⟩ := hgraph a ha b hb hab _ hw
   have hwoR : orderOf (jR (g⁻¹ * s * g)) = 5 := by
     rw [orderOf_injective jR CFSG.Sporadic.Fi24.jR_injective, hwo]
@@ -60,7 +61,7 @@ theorem gLAPPrimeCoreOf_R_eq_bot_of_J {s : CFSG.Sporadic.Fi24.J} (hs : orderOf s
   have hconj : (jR g)⁻¹ * jR s * jR g = jR (g⁻¹ * s * g) := by
     rw [map_mul, map_mul, map_inv]
   rw [hconj, hbot, Subgroup.mem_bot] at hx'
-  exact CommutingPair.eq_one_of_inv_mul_mul_eq_one hx'
+  exact conj_eq_one hx'
 
 theorem oPrimeCoreTrivialAt_R_five : OPrimeCoreTrivialAt 5 R := by
   intro r hr

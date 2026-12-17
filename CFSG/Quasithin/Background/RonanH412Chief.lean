@@ -273,7 +273,7 @@ theorem chief_step (hsq : ∀ a : A, a * a = 1) {ψ : A →* A} (hψ : ∀ a, ψ
   have sc : ∀ a b : A, a * (a * b) = b := fun a b => by rw [← mul_assoc, hsq, one_mul]
   have hinv : ∀ a : A, a⁻¹ = a := fun a => inv_eq_of_mul_eq_one_right (hsq a)
   have hXY' : X ≤ Y := hXY.le
-  obtain ⟨u, huY, huX⟩ := _root_.IsConcreteLE.exists_of_lt hXY
+  obtain ⟨u, huY, huX⟩ := _root_.exists_mem_notMem_of_lt hXY
   have hvY : ψ u ∈ Y := hYψ u huY
   have hwY : ψ (ψ u) ∈ Y := hYψ _ hvY
   by_cases hc : ψ u * u ∈ X

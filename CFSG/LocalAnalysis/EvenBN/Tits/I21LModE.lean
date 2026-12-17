@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LUna
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LCycAb
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -20,9 +21,6 @@ structure E25Hyp (J : Subgroup (V ≃ₗ[ZMod 2] V)) (a : V ≃ₗ[ZMod 2] V) : 
   mem : a ∈ J
   ord : orderOf a = 5
   fix : ∀ v : V, a v = v → v = 0
-
-theorem E25_eq_one_of_fix {g : V ≃ₗ[ZMod 2] V} (hg : ∀ v : V, g v = v) : g = 1 :=
-  LinearEquiv.ext hg
 
 theorem E25_exists_restr (J : Subgroup (V ≃ₗ[ZMod 2] V)) (M : Submodule (ZMod 2) V)
     (hM : ∀ g ∈ J, Stable g M) :
@@ -286,7 +284,7 @@ theorem E25_fix_eq (hH : E25Hyp J a) {K : Subgroup (V ≃ₗ[ZMod 2] V)} (hKJ : 
       rw [eq_bot_iff]
       intro g hg
       rw [Subgroup.mem_bot]
-      apply E25_eq_one_of_fix
+      apply eq_one_of_forall_apply_eq
       intro w
       have : w ∈ C := by rw [hC]; trivial
       exact this g hg
@@ -339,7 +337,7 @@ theorem E25_unique (hH : E25Hyp J a) {M₁ M₂ : Submodule (ZMod 2) V}
     rw [h1, finrank_bot] at this
     have h8 := hH.dim
     exact Submodule.eq_top_of_finrank_eq (by omega)
-  apply E25_eq_one_of_fix
+  apply eq_one_of_forall_apply_eq
   intro v
   have hv : v ∈ U ⊔ M₁ := by rw [hsup]; trivial
   obtain ⟨u, hu, m, hm, rfl⟩ := Submodule.mem_sup.mp hv
@@ -363,7 +361,7 @@ theorem E25_core (hH : E25Hyp J a) (hne : J ≠ Subgroup.zpowers a) :
     intro g hg
     rw [Subgroup.mem_bot]
     obtain ⟨h1, h2⟩ := hg
-    apply E25_eq_one_of_fix
+    apply eq_one_of_forall_apply_eq
     intro v
     have hv : v ∈ M₁ ⊔ M₂ := by rw [hc.sup_eq_top]; trivial
     obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := Submodule.mem_sup.mp hv
@@ -548,7 +546,7 @@ theorem module_E25_abs (H : HypM ρ x t z h)
           (fun u hu => (hst _ (E25_rho_mem_Jbar ρ x)).2 u hu)
           (fun u hu => e2 ▸ Submodule.mem_map_of_mem hu) (fun u _ hu => H.fix u hu) ht2
       have ht1 : ρ t = 1 := by
-        apply E25_eq_one_of_fix
+        apply eq_one_of_forall_apply_eq
         intro v
         have hv : v ∈ M₁ ⊔ M₂ := by rw [hc.sup_eq_top]; trivial
         obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := Submodule.mem_sup.mp hv

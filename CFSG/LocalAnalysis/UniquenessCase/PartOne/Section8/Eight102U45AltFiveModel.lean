@@ -4,6 +4,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K332Bridge
 import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -77,7 +80,7 @@ private theorem center_longSL_eq_bot {F : Type} [Field F] [Finite F] [CharP F 2]
   have : IsSimpleGroup (projSL 2 (GaloisField 2 b)) :=
     CFSG.RankThree.PartTwo.Sec21.isSimpleGroup_projSL_two hb2
   have : IsSimpleGroup (longSL (unitaryInvolution F 2 b)) := eL.isSimpleGroup
-  exact CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route.center_eq_bot_of_simple
+  exact center_eq_bot_of_simple'
     (inferInstance : IsSimpleGroup _)
     (CFSG.RankThree.PartTwo.Sec21.exists_not_commute_of_mulEquiv_projSL eL)
 
@@ -93,7 +96,7 @@ private theorem not_nonempty_derInf8_mulEquiv_projSL_two {X : Type} [Group X] [F
   have hna : ∃ a b : J, a * b ≠ b * a :=
     CFSG.RankThree.PartTwo.Sec21.exists_not_commute_of_mulEquiv_projSL eJ
   have hO : CFSG.pCore 2 ↥J = ⊥ :=
-    CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hna
+    CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hna
   obtain ⟨eBar⟩ : Nonempty (Bar2 J ≃* projSL 2 (GaloisField 2 n)) :=
     CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route.nonempty_projSL_of_lieModel hL
   let eJbar : Bar2 J ≃* J :=
@@ -339,7 +342,7 @@ theorem isCyclic_centralizer_inf_centralizer_derInf8_of_isL2 {X : Type} [Group X
     exact Subtype.ext (by simpa using congrArg Subtype.val h)
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_su (n := 4) (Or.inl rfl) d8Comb_four hF
     Nat.prime_three (by norm_num)
-    (CFSG.RankThree.PartTwo.Sec21.three_dvd_two_pow_sub_one hn)
+    (three_dvd_two_pow_sub_one_of_even hn)
     (ℓ.subgroupOf (SU σ 4)) hX3
   have hT : mapL (MulAut.conj g) ℓ ≤ d8Tor 3 F 4 := by
     rw [mapL_conj g hℓSU]

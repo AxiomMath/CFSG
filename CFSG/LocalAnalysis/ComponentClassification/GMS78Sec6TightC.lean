@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6SylowC
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6QuasiC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -13,14 +19,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 section General
 
 variable {Γ : Type} [Group Γ]
-
-theorem normalizer_le_normalizer_centralizer' (H : Subgroup Γ) :
-    normalizer (H : Set Γ) ≤ normalizer (centralizer (H : Set Γ) : Set Γ) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have h1 := centralizer_map_mulEquiv (MulAut.conj g) H
-  rw [MulEquiv.toMonoidHom_eq_coe] at h1
-  rw [← h1, hg]
 
 theorem two_dvd_card_of_mem {S : Subgroup Γ} {v : Γ} (hv : v ∈ S) (hv1 : v ≠ 1) {a : ℕ}
     (hva : v ^ 2 ^ a = 1) : 2 ∣ Nat.card S := by
@@ -44,7 +42,7 @@ theorem mem_normalizer_of_mem_normalizer_centralizer [Finite Γ] {X : Subgroup �
   have hXCY : X ≤ centralizer (Y : Set Γ) := fun x hx => mem_centralizer_iff.mpr fun y hy =>
     (mem_centralizer_iff.mp hy x hx).symm
   have hgCY : g ∈ normalizer (centralizer (Y : Set Γ) : Set Γ) :=
-    normalizer_le_normalizer_centralizer' Y hg
+    normalizer_le_normalizer_CE Y hg
   have h1 : X' ≤ normalizer (X : Set Γ) := by
     rintro _ ⟨x, hx, rfl⟩
     exact hXN ((mem_normalizer_iff.mp hgCY x).mp (hXCY hx))
@@ -58,11 +56,11 @@ theorem mem_normalizer_of_mem_normalizer_centralizer [Finite Γ] {X : Subgroup �
     intro y
     have e : g⁻¹ * (x * y * x⁻¹) * g = (g⁻¹ * x * g) * (g⁻¹ * y * g) * (g⁻¹ * x * g)⁻¹ := by
       group
-    rw [mem_map_conj_iff, mem_map_conj_iff, e]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj, e]
     exact mem_normalizer_iff.mp hxN _
   set D := X ⊓ X' with hDdef
   have hXD : X ≤ normalizer (D : Set Γ) := fun x hx =>
-    mem_normalizer_inf (le_normalizer hx) (h2 hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (h2 hx)
   set DX : Subgroup X := D.subgroupOf X
   have : DX.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hXD
   set πX := QuotientGroup.mk' (center X)
@@ -204,7 +202,7 @@ theorem centralizer_centralizer_le_normalizer
     have e : w₁ * t * w₁⁻¹ = (w₁ * t * w₁⁻¹ * t⁻¹) * t := by group
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [e]
-    exact mul_mem (mem_sup_left hO) (mem_sup_right ht)
+    exact mul_mem (Subgroup.mem_sup_left hO) (Subgroup.mem_sup_right ht)
   have hsyl' : IsSylowOf 2 (T₀'.map (MulAut.conj w₁).toMonoidHom) (O ⊔ T₀') := by
     refine isSylowOf_of_card hconj ?_
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj w₁).toMonoidHom)
@@ -215,7 +213,7 @@ theorem centralizer_centralizer_le_normalizer
     intro y
     have e : k⁻¹ * w₁ * y * (k⁻¹ * w₁)⁻¹ = k⁻¹ * (w₁ * y * w₁⁻¹) * k := by group
     have e2 : w₁⁻¹ * (w₁ * y * w₁⁻¹) * w₁ = y := by group
-    rw [e, ← hk, mem_map_conj_iff, e2]
+    rw [e, ← hk, gamma_le_of_le_lift_aux_mem_map_conj, e2]
   have hnG : ((k⁻¹ * w₁ : G₁) : G) ∈ normalizer (T₀ : Set G) := by
     have h1 : k⁻¹ * w₁ ∈ (normalizer (T₀ : Set G)).subgroupOf G₁ := by
       rw [subgroupOf_normalizer_eq hT₀G₁]
@@ -245,7 +243,7 @@ theorem gms61TightC :
   have hNN : normalizer (Yb : Set (u3G₁Bar K)) = normalizer (Xb : Set (u3G₁Bar K)) :=
     le_antisymm (fun g hg => mem_normalizer_of_mem_normalizer_centralizer hq
       (h3.centralizer_centralizer_le_normalizer hKL) hg)
-      (normalizer_le_normalizer_centralizer' Xb)
+      (normalizer_le_normalizer_CE Xb)
   refine ⟨fun gb hgb => ?_, hNN⟩
   by_contra hodd
   apply hgb
@@ -275,7 +273,7 @@ theorem gms61TightC :
     refine ⟨g⁻¹ * u * g, ?_, rfl⟩
     show π (g⁻¹ * u * g) ∈ Yb
     rw [map_mul, map_mul, map_inv, hπu]
-    exact (mem_map_conj_iff Yb (π g) ub).mp hubY'
+    exact (gamma_le_of_le_lift_aux_mem_map_conj Yb (π g) ub).mp hubY'
   have hzp : ∀ v : G, v ^ 2 ^ a = 1 → IsPGroup 2 (zpowers v) := by
     intro v hv
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hv)
@@ -303,7 +301,7 @@ theorem gms61TightC :
         (centralizer (L : Set G)).map
           (MulAut.conj ((c₁ * g * c₁'⁻¹ : G₁) : G)).toMonoidHom := by
       refine mem_inf.mpr ⟨(mem_inf.mp hv').2, ?_⟩
-      rw [mem_map_conj_iff]
+      rw [gamma_le_of_le_lift_aux_mem_map_conj]
       have e : ((c₁ * g * c₁'⁻¹ : G₁) : G)⁻¹ * ((c₁ : G) * u * (c₁ : G)⁻¹) *
           ((c₁ * g * c₁'⁻¹ : G₁) : G) = (c₁' : G) * ((g : G)⁻¹ * u * g) * (c₁' : G)⁻¹ := by
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]

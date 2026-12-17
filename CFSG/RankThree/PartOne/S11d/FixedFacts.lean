@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S11c.Sec66Conj
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocal
 import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,7 +15,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.RankThree.PartOne.Sec66T
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 open CFSG.RankThreeCoreUniqueness.Helpers (finite_perfectResidual_map_eq)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 @[expose] def TwoExc (p : ℕ) (T : Type) [Group T] : Prop :=
   LieModel T .twistedF4 0 2 p
@@ -22,10 +24,6 @@ structure FixedFacts (p : ℕ) {T : Type} [Group T] (α : MulAut T) : Prop where
   nonLocalized : NonLocalized (fixRes α)
   pElements : ∀ x ∈ fixSub α, (∃ k : ℕ, orderOf x = p ^ k) → x ∈ fixRes α
   twoElements : (∀ x ∈ fixSub α, (∃ k : ℕ, orderOf x = 2 ^ k) → x ∈ fixRes α) ∨ TwoExc p T
-
-theorem statedLieAdmissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
 
 @[expose] def FixModel (t : StatedLieTag) (n f₀ : ℕ) {T : Type} [Group T] (α : MulAut T) : Prop :=
   LieModel (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) t n 2 f₀ ∨
@@ -43,35 +41,9 @@ theorem admissible_of_fixModel {T : Type} [Group T] {t : StatedLieTag} {n f₀ :
     (h : FixModel t n f₀ α) :
     StatedLieAdmissible t n 2 f₀ ∨ (t = .twistedF4 ∧ n = 0 ∧ f₀ = 1) := by
   rcases h with h | ⟨ht, hn, hf1, -⟩
-  · exact Or.inl (statedLieAdmissible_of_lieModel h)
+  · exact Or.inl (LieModel.admissible h)
   · exact Or.inr ⟨ht, hn, hf1⟩
 
-theorem mem_zpowers_zpow_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {a : G}
-    (hap : a ^ p = 1) {s : ℤ} (hs : ¬ (p : ℤ) ∣ s) : a ∈ Subgroup.zpowers (a ^ s) := by
-  have hcop : IsCoprime s (p : ℤ) := by
-    rw [Int.isCoprime_iff_gcd_eq_one]
-    have : Nat.Coprime s.natAbs p := by
-      rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hp]
-      intro h
-      exact hs (Int.natCast_dvd.mpr h)
-    exact this
-  obtain ⟨x, y, hxy⟩ := hcop
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨x, ?_⟩
-  rw [← zpow_mul]
-  have h1 : s * x = 1 - y * p := by linarith
-  rw [h1, zpow_sub, zpow_one, mul_comm y, zpow_mul, zpow_natCast, hap, one_zpow, inv_one,
-    mul_one]
-
-
-theorem le_normalizer_of_conj_mem {X : Type*} [Group X] (C S : Subgroup X)
-    (h : ∀ x ∈ C, ∀ s ∈ S, x * s * x⁻¹ ∈ S) : C ≤ Subgroup.normalizer (S : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (C.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 theorem fixRes_le_fixSub {T : Type} [Group T] (α : MulAut T) : fixRes α ≤ fixSub α :=
   Subgroup.map_subtype_le _
@@ -101,7 +73,7 @@ theorem nonLocalized_of_map_eq {φ : T ≃* C} {W : Subgroup T} {N : Subgroup C}
       (f := (Subgroup.equivMapOfInjective S φ.toMonoidHom φ.injective).toMonoidHom)
       (Subgroup.equivMapOfInjective S φ.toMonoidHom φ.injective).surjective
   · rw [← h]
-    refine le_normalizer_of_conj_mem _ _ ?_
+    refine le_normalizer_of_forward _ _ ?_
     rintro _ ⟨x, hx, rfl⟩ _ ⟨s, hs, rfl⟩
     refine ⟨x * s * x⁻¹, ?_, by simp⟩
     exact (Subgroup.mem_normalizer_iff.mp (hle hx) s).mp hs
@@ -256,10 +228,10 @@ theorem fixedFacts_of_simple {p n f₀ : ℕ} {t : StatedLieTag} (φ : T ≃* C)
     (hX : LieModel X t n 2 f₀ ∨ (t = .twistedF4 ∧ n = 0 ∧ f₀ = 1 ∧ LieModel X .Tits 0 2 1)) :
     FixedFacts p α := by
   set N := fixSub (MulAut.congr φ α) with hN
-  have hperfX : Group.IsPerfect X := isPerfect_of_simple_nonabelian hnab
+  have hperfX : Group.IsPerfect X := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hNperf : Group.IsPerfect ↥N :=
     Group.IsPerfect.ofSurjective (f := eX.symm.toMonoidHom) eX.symm.surjective
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_simple' hnab
+  have hZ : Subgroup.center X = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hnorm : (N.subgroupOf N).Normal := by
     rw [Subgroup.subgroupOf_self]
     exact Subgroup.normal_top
@@ -278,8 +250,8 @@ theorem fixedFacts_of_simple {p n f₀ : ℕ} {t : StatedLieTag} (φ : T ≃* C)
   refine fixedFacts_of_iso φ α hM hf₀ N le_rfl hnorm hNperf hsolv hNL (fun x hx _ => hx)
     (Or.inl fun x hx _ => hx) ?_
   rcases hX with h | ⟨ht, hn, hf1, h⟩
-  · exact Or.inl (lieModel_of_mulEquiv eQ.symm h)
-  · exact Or.inr ⟨ht, hn, hf1, lieModel_of_mulEquiv eQ.symm h⟩
+  · exact Or.inl (LieModel.of_mulEquiv eQ.symm h)
+  · exact Or.inr ⟨ht, hn, hf1, LieModel.of_mulEquiv eQ.symm h⟩
 
 omit [Finite T] [Finite C] in
 theorem congr_noninner_prime {p : ℕ} (hp : p.Prime) (e : T ≃* C) {α : MulAut T}

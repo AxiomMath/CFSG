@@ -107,14 +107,14 @@ private lemma zs4o_support_coord {n : ℕ} {i j : Fin n} {c : ZMod p} (hij : j �
   ext k
   rw [Finsupp.mem_support_iff, Finset.mem_insert, Finset.mem_singleton]
   by_cases hki : k = i
-  · rw [hki, Finsupp.sub_apply, Finsupp.single_eq_of_ne (Ne.symm hij), Finsupp.single_eq_same,
+  · rw [hki, sub_apply, Finsupp.single_eq_of_ne (Ne.symm hij), Finsupp.single_eq_same,
       zero_sub, neg_ne_zero]
     simp
   · by_cases hkj : k = j
-    · rw [hkj, Finsupp.sub_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
+    · rw [hkj, sub_apply, Finsupp.single_eq_same, Finsupp.single_eq_of_ne hij,
         sub_zero]
       simp [hij, hc]
-    · rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hkj, Finsupp.single_eq_of_ne hki,
+    · rw [sub_apply, Finsupp.single_eq_of_ne hkj, Finsupp.single_eq_of_ne hki,
         sub_self]
       simp [hki, hkj]
 
@@ -1276,7 +1276,7 @@ private lemma zs4o_gmmn_one_fixes_sum [Module.Finite (ZMod p) U] {n' : ℕ}
     (p := fun z _ => z (∑ i, g i) = ∑ i, g i) ?_ ?_ ?_ ?_ hz
   · rintro x (⟨σ, rfl⟩ | hx)
     · rw [map_sum]
-      simp only [permMap_apply_basis]
+      simp only [HdRo7C.hdRo7CGenAux_permMap_apply]
       exact Fintype.sum_equiv σ (fun i => g (σ i)) (fun i => g i) (fun _ => rfl)
     · rw [Set.mem_singleton_iff] at hx
       subst hx

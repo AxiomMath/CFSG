@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentActionFourData
 public import CFSG.LocalAnalysis.ComponentClassification.QuasisimpleNormalizerCommutator
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -23,11 +24,6 @@ theorem commuting_involution_product_square (u v : G)
     (u * v) * (u * v) = u * (v * u) * v := by group
     _ = (u * u) * (v * v) := by rw [← hcommute.eq]; group
     _ = 1 := by rw [hu, hv, one_mul]
-
-theorem conjugation_product (u v x : G) :
-    MulAut.conj (u * v) x = MulAut.conj u (MulAut.conj v x) := by
-  rw [map_mul]
-  rfl
 
 theorem commuting_conjugation_product (u v x : G) (hcommute : Commute u v) :
     MulAut.conj (u * v) x = MulAut.conj v (MulAut.conj u x) := by

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47GraphEnd
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -86,7 +91,7 @@ theorem lemma35_L3U3 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
     exact absurd this (by norm_num)
   have hW := Lemma47.fourGroup_closure_pair hβ2 hσ.z_order (hσ.z_ne_beta i j)
     (mem_centralizer_singleton_iff.mp hzβ).symm
-  have hCW := Lemma47.centralizer_closure_pair (w ^ (orderOf w / 2) * t ^ i * z ^ j) z
+  have hCW := centralizer_closure_pair_eq_inf (w ^ (orderOf w / 2) * t ^ i * z ^ j) z
   have hJW : IsTwoComponentIn J (centralizer ((closure {w ^ (orderOf w / 2) * t ^ i * z ^ j, z} :
       Subgroup X) : Set X)) := by
     rw [hCW]; exact hJ
@@ -97,7 +102,7 @@ theorem lemma35_L3U3 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
     subset_closure (Set.mem_insert _ _)
   have hβz : w ^ (orderOf w / 2) * t ^ i * z ^ j ∉ zpowers z := by
     intro h1
-    rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order h1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hσ.z_order h1 with h1 | h1
     · rw [h1, orderOf_one] at hβ2; exact absurd hβ2 (by norm_num)
     · exact hσ.z_ne_beta i j h1.symm
   have hJW' : J ⊓ (closure {w ^ (orderOf w / 2) * t ^ i * z ^ j, z} : Subgroup X) ≠ ⊥ := by
@@ -112,10 +117,10 @@ theorem lemma35_L3U3 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
   have htz := hσ.t_mem_centralizer_z
   have hKt := map_conj_eq_of_isTwoComponentIn h219 h.config.orderOf_eq htz h44z hKc
   have hCK := isPGroup_quot_inf_centralizer h44z hKc.1
-  have htN := Lemma47.mem_normalizer_of_map_conj_eq hKt
+  have htN := mem_normalizer_of_map_conj_eq' hKt
   have ht2 : t * t = 1 := by rw [← sq, ← h.config.orderOf_eq, pow_orderOf_eq_one]
-  have hKK : ⁅K, K⁆ = K := Lemma47.commutator_self_eq_of_isPerfect hKc.2.2.1
-  obtain ⟨eZ⟩ := FooteLit.nonempty_fusionZStar_quotient_equiv ↥K
+  have hKK : ⁅K, K⁆ = K := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hKc.2.2.1
+  obtain ⟨eZ⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥K
   refine ⟨K, hKc, hJeq, hKβ, ?_⟩
   rcases hcases with ⟨-, hsl, hq, h16, hL⟩ | ⟨-, -, n, hn, -, -, ⟨e⟩⟩ | ⟨-, -, n, hn, -, -, ⟨e⟩⟩
   · exact ⟨hq, h16, hL, hsl⟩

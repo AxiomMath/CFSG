@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoAutomorphisms
 public import CFSG.LocalAnalysis.LargeEvenClassification.FrattiniKernelCount
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsFrattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,13 +45,6 @@ theorem cyclic_two_group_subgroup_contains_involution {G : Type*} [Group G] [Fin
     have heq := cyclic_two_group_involutions_unique d.val δ hvalOrder horder
     exact heq ▸ d.property
 
-theorem commutator_mul_central_right {G : Type*} [Group G] (a b c d : G)
-    (hc : ∀ g : G, Commute c g) (hd : ∀ g : G, Commute d g) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, (hc _).commutator_eq, mul_one,
-    commutatorElement_mul_right_eq_mul_conj, (hd a).symm.commutator_eq]
-  simp [mul_assoc]
-
 theorem cyclicTwo_shear_lift_normal_form (n : ℕ) (g : CyclicTwoAut n)
     (v w : ZMod 2) (hshear : cyclicTwoShearHom n g = Multiplicative.ofAdd (v, w)) :
     ∃ u : (ZMod (2 ^ (n + 2) * 2))ˣ,
@@ -76,7 +72,7 @@ theorem cyclicTwo_shear_lift_commutator (n : ℕ) (g h : CyclicTwoAut n)
   obtain ⟨v, hv⟩ := cyclicTwo_shear_lift_normal_form n h 0 1 hh
   rw [hu, hv]
   simp only [ZMod.val_one, ZMod.val_zero, pow_one, pow_zero, mul_one, one_mul]
-  rw [commutator_mul_central_right]
+  rw [commutator_mul_zpow_central]
   · exact cyclicTwoTauRho_commutator n
   · exact cyclicTwoScalar_central n u
   · exact cyclicTwoScalar_central n v
@@ -164,7 +160,7 @@ theorem cyclicTwo_three_generators_contains_delta (n : ℕ) (H : Subgroup (Cycli
   obtain ⟨u, hu⟩ := hscalar g (cyclicTwoTau n) hg
   obtain ⟨v, hv⟩ := hscalar h (cyclicTwoRho n) hh
   have hcommutator : ⁅g.val, h.val⁆ = cyclicTwoDelta n := by
-    rw [hu, hv, commutator_mul_central_right]
+    rw [hu, hv, commutator_mul_zpow_central]
     · exact cyclicTwoTauRho_commutator n
     · exact cyclicTwoScalar_central n u
     · exact cyclicTwoScalar_central n v

@@ -60,7 +60,7 @@ theorem lemma55_input23_26_of_inputs (hONG : UniquenessMaximal.InputONGroup) (hO
   refine le_antisymm ?_ ?_
   swap
   · exact iSup_le fun e => iSup_le fun _ => iSup_le fun _ =>
-      (i183_glaPLayer_le 3 _).trans inf_le_left
+      (Lemma210Ns.K1a_layer_le 3 _).trans inf_le_left
   refine hL.le.trans (iSup₂_le fun K hK => ?_)
   obtain ⟨hKc, hty⟩ := h𝒦 K hK
   have hKL : K ≤ L := hL ▸ (le_iSup₂ (f := fun K' (_ : K' ∈ 𝒦) => K') K hK)

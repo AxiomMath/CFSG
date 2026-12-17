@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,35 +20,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem mem_normalizer_of_conjugate_eq {L : Subgroup G} {s : G}
-    (h : CFSG.conjugate L s = L) : s ∈ normalizer (L : Set G) := by
-  have h2 : s⁻¹ ∈ normalizer (L : Set G) := by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact h
-  simpa using (Subgroup.inv_mem (normalizer (L : Set G)) h2)
-
-private theorem inF_of_ctrQ_dvd_of_inFStar [Finite G] {K : Subgroup G} (hK : InFStar K)
-    (hq : IsQuasisimple K) (hdvd : 25920 ∣ ctrQ K) : InF K := by
-  rcases ctrQ_cases_of_inFStar hK with
-    ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ |
-      ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩
-  · exact ⟨hq, Or.inl (Or.inl h)⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inl h))⟩
-  · rcases h with h | h
-    · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl h)))⟩
-    · exact ⟨hq, Or.inr h⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))⟩
-  · rw [hc] at hdvd
-    exact absurd hdvd (by decide +kernel)
-  · rw [hc] at hdvd
-    exact absurd hdvd (by decide +kernel)
-  · rw [hc] at hdvd
-    exact absurd hdvd (by decide +kernel)
-  · rw [hc] at hdvd
-    exact absurd hdvd (by decide +kernel)
-
 theorem asc82Lemma61_of (hsh : Asc82Shapes) (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     (hP : Asc82Tab6P) (hM : Asc82Tab6M) (hF : Asc82AutFacts) : Asc82Lemma61 := by
   intro G _ _ t L hS hL6 x hx2 hxt hX5
@@ -55,11 +27,11 @@ theorem asc82Lemma61_of (hsh : Asc82Shapes) (h36 : Asc82Lemma36) (h37 : Asc82Lem
   have hLP : IsOm6P L := ⟨hS.component.isQuasisimple, hL6⟩
   have hnorm : ∀ c ∈ centralizer ({t} : Set G), CFSG.conjugate L c = L :=
     conjugate_eq_self_of_lemma36 h36 hS
-  have hxN : x ∈ normalizer (L : Set G) := mem_normalizer_of_conjugate_eq (hnorm x hxt)
+  have hxN : x ∈ normalizer (L : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (hnorm x hxt)
   have hXL : IsComponentIn X (L ⊓ centralizer ({x} : Set G)) :=
     isComponentIn_layerCent (L := L) (s := x) (Or.inl hX5)
   have hXc : IsComponentIn X (centralizer ({t, x} : Set G)) := by
-    rw [centralizer_pair_eq_inf t x]
+    rw [l5_centralizer_pair t x]
     exact IsComponentIn.of_normal_inf_centralizer hS.component.le hnorm hXL
   have hcomm : t * x = x * t := (Subgroup.mem_centralizer_singleton_iff.mp hxt).symm
   have htCx : t ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr hcomm

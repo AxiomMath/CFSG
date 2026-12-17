@@ -73,7 +73,7 @@ theorem commute_rootElementsOf (hτ : NoG2 τ) {i j : Fin τ.rank} (hij : i ≠ 
       simp [hc]
     rw [this, mul_zero]
   have h0' : iform (-(Pi.single j 1) : Fin τ.rank → ℤ) (Pi.single i 1) = 0 := by
-    rw [iform_comm, iform_neg_right, iform_comm, h0, neg_zero]
+    rw [iform_comm, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm, h0, neg_zero]
   have hne1 : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ Pi.single i 1 :=
     single_ne_single_of_ne (Ne.symm hij)
   have hne2 : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ -Pi.single i 1 := single_ne_neg_single_of j i

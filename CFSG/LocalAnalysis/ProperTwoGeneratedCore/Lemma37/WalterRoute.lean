@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherAssembly
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly CFSG.BenderSuzuki.External
 open scoped MatrixGroups
 
 section Arithmetic
-
-theorem three_pow_odd_mod_five (m : ℕ) : 3 ^ (2 * m + 1) % 5 = 2 ∨ 3 ^ (2 * m + 1) % 5 = 3 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem not_five_dvd_ordRee (m : ℕ) : ¬ 5 ∣ ordRee (3 ^ (2 * m + 1)) := by
   have hp : Nat.Prime 5 := by norm_num

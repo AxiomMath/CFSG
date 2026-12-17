@@ -98,9 +98,9 @@ theorem A5.subset_pair_of_pRank_le_one {H : Subgroup X} (hrank : Open.pRank 2 H 
     have hvo : orderOf (w ^ k) = 2 := by
       rw [orderOf_pow_of_dvd hk0 ⟨2, by omega⟩, hk, ← two_mul,
         Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hk0)]
-    have hN : w ∈ normalizer (δ' : Set X) := conjugate_eq_iff_mem_normalizer.mp hfix
+    have hN : w ∈ normalizer (δ' : Set X) := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hfix
     exact hfree _ (H.pow_mem hwH k) hvo δ' hδ'
-      (conjugate_eq_iff_mem_normalizer.mpr (pow_mem hN k))
+      (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (pow_mem hN k))
   have hOfix : ∀ o ∈ O', ∀ δ' ∈ A, conjugate δ' o = δ' := by
     intro o ho δ' hδ'
     by_contra hne
@@ -112,7 +112,7 @@ theorem A5.subset_pair_of_pRank_le_one {H : Subgroup X} (hrank : Open.pRank 2 H 
       rw [e]
       exact O'.mul_mem hsO (hO'norm s₀ hs₀ _ (O'.inv_mem ho))
     have hfix : conjugate δ' (s * o⁻¹) = δ' := by
-      rw [← conjugate_conjugate, hsδ, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsδ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     exact hnofix (s * o⁻¹) (H.mul_mem hsH (H.inv_mem (hO'H ho))) hmO δ' hδ' hfix
   intro ζ hζ
   by_cases hζδ : ζ = δ
@@ -121,6 +121,6 @@ theorem A5.subset_pair_of_pRank_le_one {H : Subgroup X} (hrank : Open.pRank 2 H 
     show ζ = conjugate δ s₀
     obtain ⟨s, hsH, hso, hsδ⟩ := hswap δ hδ ζ hζ (Ne.symm hζδ)
     have hsO := hcoset s hsH hso
-    rw [← hsδ, show s = (s * s₀⁻¹) * s₀ by group, ← conjugate_conjugate, hOfix _ hsO δ hδ]
+    rw [← hsδ, show s = (s * s₀⁻¹) * s₀ by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hOfix _ hsO δ hδ]
 
 end CFSG.GH74.Uniqueness

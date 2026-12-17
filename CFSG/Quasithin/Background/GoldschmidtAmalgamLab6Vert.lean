@@ -60,10 +60,6 @@ structure GoodE (V V₂ : Subgroup D) (γ δ : CosetGeom (A ⊔ B) A B) : Prop w
   lab : ∃ w : D, (∀ x ∈ Fx V V₂ δ γ, x = 1 ∨ x = w) ∧
     ∀ g ∈ stab γ, g * w * g⁻¹ = w → g ∈ stab δ
 
-theorem relIndex_conjSub_eq (x : D) (K W : Subgroup D) :
-    (conjSub x K).relIndex (conjSub x W) = K.relIndex W :=
-  Subgroup.relIndex_map_map_of_injective K W (MulAut.conj x).injective
-
 section Transport
 
 variable (hA : A ≤ Subgroup.normalizer (V : Set D)) (hB : B ≤ Subgroup.normalizer (V₂ : Set D))

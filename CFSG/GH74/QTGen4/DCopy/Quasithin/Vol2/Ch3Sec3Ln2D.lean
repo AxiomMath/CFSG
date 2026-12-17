@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2D
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 namespace CFSG.Quasithin.H13.Ln2
@@ -32,7 +33,7 @@ theorem module_cases_F4
   have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   have hn3 : 3 ≤ n := by omega
   have hK : IsPSL n 2 1 ↥K :=
-    LRed4.isPSL_two_of_statedSL' hn3 (e.trans (statedSLEquivZModTwo (n := n) h2).symm)
+    R3c2.isPSL_two_of_statedSL hn3 (e.trans (statedSLEquivZModTwo (n := n) h2).symm)
   have hcard : Nat.card ↥K = Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr e.toEquiv
   have hred := Hyp331.vPlus_reduced h.toSetup331

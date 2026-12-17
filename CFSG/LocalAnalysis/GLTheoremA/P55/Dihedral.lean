@@ -197,7 +197,7 @@ theorem dihedralUsed : DihedralUsed := by
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hP
     rw [hm]
     exact (hp.odd_of_ne_two hp2).pow
-  have hUcomm : ∀ s ∈ U, ∀ u ∈ U, s * u = u * s := fun s hs u hu => isElemAbelian_commute hU hs hu
+  have hUcomm : ∀ s ∈ U, ∀ u ∈ U, s * u = u * s := fun s hs u hu => RankThreeUC.S15.tiPair_comm hU hs hu
   have hU2 : ∀ u ∈ U, u * u = 1 := fun u hu => by
     rw [← sq]
     exact hU.2 u hu

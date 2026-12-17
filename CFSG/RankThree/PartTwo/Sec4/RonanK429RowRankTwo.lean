@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSp
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedG2
 public import CFSG.Models.PGL
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +34,7 @@ theorem autNoE27_of_forall_inner {S : Type} [Group S]
     (hE : NoE27 S) : AutNoE27 S := by
   intro A hA
   have hAin : A ≤ (MulAut.conj : S →* MulAut S).range := fun a ha => hin a (hA.1.2 a ha)
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   set P := A.comap (MulAut.conj : S →* MulAut S) with hP
   have hmap : P.map (MulAut.conj : S →* MulAut S) = A := Subgroup.map_comap_eq_self hAin
   apply hE P
@@ -82,7 +85,7 @@ theorem rowSOf429_four_Sp (p : ℕ) [Fact p.Prime] (hp : 3 < p) :
   have hX : LieModel (projSp 2 (GaloisField p 1)) .PSp 2 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSp 2 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS429_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSp hadm hX
@@ -102,7 +105,7 @@ theorem rowSOf429_four_SL_of_mod_two (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSL 4 (GaloisField p 1)) .PSL 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSL 4 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS429_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSL hadm hX
@@ -123,7 +126,7 @@ theorem rowSOf429_four_SU_of_mod_one (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSU 4 p 1) .PSU 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSU 4 p 1) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS429_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundAt_PSU hadm hX
@@ -147,7 +150,7 @@ theorem rowSOf429_four_G2 :
       (Census.chevalleyExceptionalModel_G2_of_odd q hq (by omega))
     rwa [hqp, hqe] at h
   have hX : LieModel S .G2 0 p 1 := Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hs hna
+  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
   refine noCfgS429_of_autNoE27 (autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.E6Descent.outerFixedOrderBoundAt_G2 hM.1 hX

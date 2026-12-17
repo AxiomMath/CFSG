@@ -7,6 +7,8 @@ public import Certificates.Kernel.TwistDce3.ON.Walk
 public import Certificates.Kernel.ONCover.Glue24320
 public import CFSG.Certificates.Kernel.TwistDce2.ChainSound
 public import CFSG.Certificates.Kernel.TwistDce3.CoverSound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -21,8 +23,6 @@ open scoped commutatorElement
 
 abbrev onQ : Type := PG _ onCover1
 
-theorem onS_length : (subsetOf 4 [0, 1, 2]).length = 3 := by decide
-
 theorem rel_act {r : List (Fin (subsetOf 4 [0, 1, 2]).length × Bool)} (hr : r ∈ onCover1) :
     tableHom q_letters_ok (subsetOf 4 [0, 1, 2]).length (FreeGroup.mk r) = 1 := by
   have hr' : r ∈ CertificateChecks.KernelONCover.onCover1U :=
@@ -32,7 +32,7 @@ theorem rel_act {r : List (Fin (subsetOf 4 [0, 1, 2]).length × Bool)} (hr : r �
   obtain ⟨-, hfix⟩ := relsOK_sound q_rels_ok q_codes_len _ hc
   refine tableHom_mk_eq_one q_letters_ok q_inv_ok ?_ hfix
   intro l _
-  have : l.1.val < 3 := Nat.lt_of_lt_of_eq l.1.isLt onS_length
+  have : l.1.val < 3 := Nat.lt_of_lt_of_eq l.1.isLt ONCoverDce3.onS_length
   omega
 
 noncomputable def onRho : onQ →* (Equiv.Perm (Fin 57))ᵐᵒᵖ :=
@@ -60,7 +60,7 @@ theorem onPt_mul (a b : onQ) (p : ℕ) : onPt (a * b) p = onPt b (onPt a p) := b
   · simp [onPt, h]
 
 theorem j_lt {j : Fin (subsetOf 4 [0, 1, 2]).length} : j.val < 6 := by
-  have : j.val < 3 := Nat.lt_of_lt_of_eq j.isLt onS_length
+  have : j.val < 3 := Nat.lt_of_lt_of_eq j.isLt ONCoverDce3.onS_length
   omega
 
 theorem pt_of (j : Fin (subsetOf 4 [0, 1, 2]).length) {p : ℕ} (hp : p < 57) :
@@ -74,7 +74,7 @@ theorem pt_of_inv (j : Fin (subsetOf 4 [0, 1, 2]).length) {p : ℕ} (hp : p < 57
   exact tableGen_inv_apply q_letters_ok q_inv_ok (j_lt (j := j)) ⟨p, hp⟩
 
 @[expose] def onQGen (c : ℕ) : Fin (subsetOf 4 [0, 1, 2]).length :=
-  ⟨[0, 2, 1].getD (c / 2) 0 % 3, Nat.lt_of_lt_of_eq (Nat.mod_lt _ (by norm_num)) onS_length.symm⟩
+  ⟨[0, 2, 1].getD (c / 2) 0 % 3, Nat.lt_of_lt_of_eq (Nat.mod_lt _ (by norm_num)) ONCoverDce3.onS_length.symm⟩
 
 @[expose] noncomputable def xD (c : ℕ) : onQ :=
   if c < 6 then (if c % 2 = 0 then PresentedGroup.of (onQGen c) else (PresentedGroup.of (onQGen c))⁻¹)
@@ -126,7 +126,7 @@ theorem chain_ok : chainB FB 57 (getLL CW 0) (getLL CB 0) (getLL CS 0) (getLL CT
   have h := CFSG.Certificates.TwDce3.stabRange_sound stab_ok 0 (by norm_num)
   have e : CFSG.KC.LaneChain.getN CN 0 = 1876896 := by rw [ds_eq.2]; rfl
   rw [Nat.add_zero, e] at h
-  exact (CFSG.Certificates.TwDce2.Words.kandB_iff.1 h).2
+  exact (KC.KDenseP.rpAnd.1 h).2
 
 theorem pt_eq_one {q : onQ} (hq : ∀ i < NB, onPt q (CFSG.KC.TwDce.fld BS (16 * i) 65535) =
     CFSG.KC.TwDce.fld BS (16 * i) 65535) : q = 1 := by
@@ -159,21 +159,13 @@ theorem pt_eval : ∀ (w : List ℕ), (∀ c ∈ w, c < 12) → ∀ p < 57,
     rw [evalWord_cons, onPt_mul, ← hxD c hc p hp, List.foldl_cons, ← fb_eq c hc p hp]
     exact pt_eval w (fun d hd => hw d (List.mem_cons_of_mem _ hd)) _ (lt_ok c hc p hp)
 
-theorem lift_get_mk {m : ℕ} {rels : Set (FreeGroup (Fin m))} (S : List (Fin m))
-    (w : List (Fin S.length × Bool)) :
-    FreeGroup.lift (fun j => (PresentedGroup.of (S.get j) : PresentedGroup rels))
-      (FreeGroup.mk w) = PresentedGroup.mk rels (FreeGroup.mk (w.map fun l => (S.get l.1, l.2))) := by
-  rw [CFSG.Sporadic.Recognition.CoverTransfer.mk_eq_lift_of, FreeGroup.lift_mk, FreeGroup.lift_mk,
-    List.map_map]
-  rfl
-
 noncomputable def onPi : onQ →* onPC :=
   PresentedGroup.toGroup (f := fun j => (PresentedGroup.of ((subsetOf 4 [0, 1, 2]).get j) : onPC))
     (by
       intro x hx
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
       obtain ⟨u, hu, hur⟩ := List.mem_filterMap.1 hr
-      rw [lift_get_mk, map_renumber _ _ _ hur]
+      rw [HNDce2.lift_get_mk, map_renumber _ _ _ hur]
       exact PresentedGroup.one_of_mem (List.mem_map_of_mem hu))
 
 theorem get_qgen : ∀ c < 6, (subsetOf 4 [0, 1, 2]).get (onQGen c) = onHGen c := by decide
@@ -261,10 +253,6 @@ theorem relEl_sq {r : List (Fin 4 × Bool)} (hr : r ∈ onRels) : relEl r * relE
     relEl_one (mem_cover₂Words.2 (Or.inr (List.mem_map_of_mem (f := fun r => r ++ r) hr)))
   rwa [relEl, ← FreeGroup.mul_mk, map_mul] at h
 
-theorem conj_pow' {G : Type*} [Group G] (t g : G) : ∀ n : ℕ, (t⁻¹ * g * t) ^ n = t⁻¹ * g ^ n * t
-  | 0 => by simp
-  | n + 1 => by rw [pow_succ, conj_pow' t g n, pow_succ]; group
-
 theorem eq_one_of_sq_odd {G : Type*} [Group G] {a : G} (h2 : a * a = 1) (n : ℕ)
     (hn : a ^ (2 * n + 1) = 1) : a = 1 := by
   rw [pow_succ, pow_mul, sq, h2, one_pow, one_mul] at hn
@@ -301,7 +289,7 @@ theorem conj_u : onT⁻¹ * onU * onT = onU := by
   have h3 : (onU * a⁻¹) ^ 3 = a⁻¹ ^ 3 := by
     rw [(Commute.mul_pow hc 3), u_pow, one_mul]
   have h1 : a⁻¹ ^ 3 = 1 := by
-    rw [← h3, ← hs, conj_pow', u_pow]
+    rw [← h3, ← hs, Wreathed.BrauerWong.inv_conj_pow, u_pow]
     group
   have h2 : a⁻¹ * a⁻¹ = 1 := by
     rw [← mul_inv_rev, ha, relEl_sq relA_mem, inv_one]
@@ -332,7 +320,7 @@ theorem conj_y : onT⁻¹ * onY * onT = onY := by
   have hc : (onU * onY) * b⁻¹ = b⁻¹ * (onU * onY) := by
     rw [mul_assoc, hcy, ← mul_assoc, hcu, mul_assoc]
   have h7 : b⁻¹ ^ 7 = 1 := by
-    have := conj_pow' onT (onU * onY) 7
+    have := Wreathed.BrauerWong.inv_conj_pow onT (onU * onY) 7
     rw [hconj, Commute.mul_pow hc 7, uy_pow, one_mul] at this
     rw [this]
     group

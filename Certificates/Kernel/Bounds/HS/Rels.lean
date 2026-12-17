@@ -71,10 +71,6 @@ theorem rel_all : ∀ r, wWord (HSK.rel r) < 2 ^ (8 * wLen (HSK.rel r)) ∧
   · rw [rel_ge (by omega)]
     exact ⟨by decide, rfl⟩
 
-theorem swd_append {G : Type*} [Group G] (gen : ℕ → G) (l1 l2 : List (ℕ × Bool)) :
-    swd gen (l1 ++ l2) = swd gen l1 * swd gen l2 := by
-  simp only [swd, List.map_append, List.prod_append]
-
 @[expose] def rep (l : List (ℕ × Bool)) (n : ℕ) : List (ℕ × Bool) := (List.replicate n l).flatten
 
 theorem swd_rep {G : Type*} [Group G] (gen : ℕ → G) (l : List (ℕ × Bool)) (n : ℕ) :
@@ -82,7 +78,7 @@ theorem swd_rep {G : Type*} [Group G] (gen : ℕ → G) (l : List (ℕ × Bool))
   induction n with
   | zero => simp [rep, swd]
   | succ n ih =>
-    rw [rep, List.replicate_succ', List.flatten_append, ← rep, swd_append, ih, pow_succ]
+    rw [rep, List.replicate_succ', List.flatten_append, ← rep, KernelFi22.swd_append, ih, pow_succ]
     simp [swd]
 
 theorem swd_rel (w : List (ℕ × Bool)) (h : w ∈ HSK.relsLit) : swd tg w = 1 :=

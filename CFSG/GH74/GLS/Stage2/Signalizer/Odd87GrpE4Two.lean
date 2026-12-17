@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Zc
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpFinal
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -18,40 +21,6 @@ section
 variable {G : Type} [Group G] {z : G} {k : Kind}
 variable {A : Type} [Group A] [Finite A] {a : A} {p : ℕ} {X : Subgroup A}
 
-omit [Finite A] in
-theorem mem_map_conj_iff' {K : Subgroup A} {g y : A} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-omit [Finite A] in
-theorem map_conj_map_conj' (K : Subgroup A) (g h : A) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  ext y
-  rw [mem_map_conj_iff', mem_map_conj_iff', mem_map_conj_iff']
-  have : (g * h)⁻¹ * y * (g * h) = h⁻¹ * (g⁻¹ * y * g) * h := by group
-  rw [this]
-
-omit [Finite A] in
-theorem mem_normalizer_of_map_conj_eq' {K : Subgroup A} {g : A}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 := Subgroup.ext_iff.mp h (g * y * g⁻¹)
-  rw [mem_map_conj_iff'] at h1
-  have : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-  rw [this] at h1
-  exact h1
-
-omit [Finite A] in
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup A} {g : A} (h : g ∈ normalizer (K : Set A)) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  ext y
-  rw [mem_map_conj_iff']
-  have := (Subgroup.mem_normalizer_iff.mp (inv_mem h) y)
-  simpa [mul_assoc] using this.symm
-
 theorem E4Ctx.a_ne_one (c : E4Ctx G z A a p X) : a ≠ 1 := by
   intro h
   have := c.A4.comm
@@ -63,24 +32,6 @@ theorem hat_equiv_conj (J : Subgroup A) (g : A) :
     Nonempty (Hat (J.map (MulAut.conj g).toMonoidHom) ≃* Hat J) := by
   let e : ↥J ≃* ↥(J.map (MulAut.conj g).toMonoidHom) := Transport.subEquiv (MulAut.conj g) rfl
   exact ⟨(QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).symm⟩
-
-omit [Finite A] in
-theorem map_conj_one' (K : Subgroup A) : K.map (MulAut.conj (1 : A)).toMonoidHom = K := by
-  ext y
-  rw [mem_map_conj_iff']
-  simp
-
-omit [Finite A] in
-theorem mem_zpowers_involution {a : A} (h : a * a = 1) {y : A} (hy : y ∈ zpowers a) : y = 1 ∨ y = a := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  rcases Int.emod_two_eq_zero_or_one m with h0 | h1
-  · left
-    obtain ⟨t, ht⟩ : ∃ t : ℤ, m = 2 * t := ⟨m / 2, by omega⟩
-    rw [ht, zpow_mul, h2, one_zpow]
-  · right
-    obtain ⟨t, ht⟩ : ∃ t : ℤ, m = 2 * t + 1 := ⟨m / 2, by omega⟩
-    rw [ht, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem pPrimeCoreOf_le_centralizer {J : Subgroup A} (hJ : IsQuasisimple ↥J) :
     pPrimeCoreOf 2 J ≤ centralizer (J : Set A) := by
@@ -97,7 +48,7 @@ theorem centralizes_of_trivial_hat {J : Subgroup A} (hJ : IsComponent J) {a : A}
   have hle : ⁅J, zpowers a⁆ ≤ centralizer (J : Set A) := by
     rw [Subgroup.commutator_le]
     intro j hj y hy
-    rcases mem_zpowers_involution ha2 hy with rfl | rfl
+    rcases zpowers_cases ha2 hy with rfl | rfl
     · simp
     · rw [← commutatorElement_inv y j]
       refine inv_mem (pPrimeCoreOf_le_centralizer hJ.1 ?_)
@@ -112,13 +63,13 @@ theorem a_mem_normalizer_comp₂ (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J₁
     (hJ₁ : IsComponent J₁) (haJ₁ : a ∈ normalizer (J₁ : Set A)) (hJ₂ : IsComponent J₂) (hne : J₁ ≠ J₂) :
     a ∈ normalizer (J₂ : Set A) := by
   by_cases h2 : J₂.map (MulAut.conj a).toMonoidHom = J₂
-  · exact mem_normalizer_of_map_conj_eq' h2
+  · exact mem_normalizer_of_map_conj_eq_self h2
   · exfalso
-    have hJa : IsComponent (J₂.map (MulAut.conj a).toMonoidHom) := isComponent_conj hJ₂ a
+    have hJa : IsComponent (J₂.map (MulAut.conj a).toMonoidHom) := RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ₂ a
     by_cases h1 : J₂.map (MulAut.conj a).toMonoidHom = J₁
     · apply hne
       have h3 := congrArg (fun K => K.map (MulAut.conj a).toMonoidHom) h1
-      simp only [map_conj_map_conj', c.z2, map_conj_one', map_conj_eq_of_mem_normalizer haJ₁] at h3
+      simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, c.z2, conj_map_one, map_conj_eq_self haJ₁] at h3
       exact h3.symm
     · exact F.two A a c.sec J₁ J₂ _ hJ₁ hJ₂ hJa hne (Ne.symm h1) (fun h => h2 h.symm)
 
@@ -128,7 +79,7 @@ theorem commutator_conj_ne_bot {J₂ X : Subgroup A} {g : A}
   intro hb
   apply h
   have h1 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) hb
-  rw [Subgroup.map_commutator, map_conj_map_conj', mul_inv_cancel, map_conj_one', Subgroup.map_bot] at h1
+  rw [Subgroup.map_commutator, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one, Subgroup.map_bot] at h1
   exact h1
 
 theorem sl2_two (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J₁ : Subgroup A} (d₁ : SubData c J₁)
@@ -166,10 +117,10 @@ theorem sl2_two (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J₁ : Subgroup A} (d
           intro g
           by_contra hg
           have hne3 := commutator_conj_ne_bot hg
-          rcases hcomp2 _ (isComponent_conj hJ₂ g⁻¹) with h31 | h32
+          rcases hcomp2 _ (RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ₂ g⁻¹) with h31 | h32
           · apply hno g
             have h4 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h31
-            rw [map_conj_map_conj', mul_inv_cancel, map_conj_one'] at h4
+            rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one] at h4
             exact h4
           · exact hne3 (by rw [h32]; exact hJ₂X)
         have hcent : ncl X ≤ centralizer (J₂ : Set A) := by
@@ -228,14 +179,14 @@ theorem sl2_two (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J₁ : Subgroup A} (d
         obtain ⟨n, hn1, hLie, -⟩ := hc'
         obtain ⟨c', hc'J, hc'o⟩ := exists_involution_comp d₁.comp
         have hLieHat : LieModel (Hat J₂) .PSL 3 p n :=
-          Transport.lieModel_of_mulEquiv (secJ_equiv d₂.hyp).some hLie
+          LieModel.of_mulEquiv (secJ_equiv d₂.hyp).some hLie
         exact F.f3 A a c.sec J₂ hJ₂ p n c.A4.prime hn1
           (Or.inl ((c.A4.prime.odd_of_ne_two c.A4.odd).pow)) hLieHat c' hc'o (hcomm21 hc'J)
       · exfalso
         obtain ⟨-, -, hLie, -⟩ := hd
         obtain ⟨c', hc'J, hc'o⟩ := exists_involution_comp d₁.comp
         have hLieHat : LieModel (Hat J₂) .PSL 3 2 2 :=
-          Transport.lieModel_of_mulEquiv (secJ_equiv d₂.hyp).some hLie
+          LieModel.of_mulEquiv (secJ_equiv d₂.hyp).some hLie
         exact F.f3 A a c.sec J₂ hJ₂ 2 2 Nat.prime_two (by norm_num) (Or.inr (by norm_num)) hLieHat
           c' hc'o (hcomm21 hc'J)
   obtain ⟨y₂, hy₂, hy₂sq, hy₂4, hy₂z⟩ := key

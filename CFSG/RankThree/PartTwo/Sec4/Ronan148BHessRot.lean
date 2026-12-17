@@ -7,6 +7,7 @@ public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,16 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148B
 
 open Matrix
 open scoped MatrixGroups
-
-theorem mem_of_prime_dvd_prod {p : ℕ} (hp : p.Prime) :
-    ∀ (l : List ℕ), (∀ q ∈ l, q.Prime) → p ∣ l.prod → p ∈ l
-  | [], _, h => absurd (Nat.dvd_one.mp h) hp.one_lt.ne'
-  | q :: l, hl, h => by
-      rw [List.prod_cons] at h
-      rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-      · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (hl q (by simp))).mp h))
-      · exact List.mem_cons_of_mem _
-          (mem_of_prime_dvd_prod hp l (fun q hq => hl q (List.mem_cons_of_mem _ hq)) h)
 
 section Field
 

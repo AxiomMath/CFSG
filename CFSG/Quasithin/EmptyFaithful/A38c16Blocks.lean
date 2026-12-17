@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c16Mod
 public import CFSG.Quasithin.EmptyFaithful.A38c16BlocksClass
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +26,7 @@ variable {W : Type} [CommGroup W] {Γ K Kp : Subgroup (MulAut W)}
     exact ⟨γ * γ', classMap_mul hAut hΓ θ θp γ γ'⟩
   neg_mem' := by
     rintro _ ⟨γ, rfl⟩
-    exact ⟨γ, (neg_eq_of_add_eq_zero_right (classMap_add_self _)).symm⟩
+    exact ⟨γ, (neg_eq_of_add_eq_zero_right (qv_add_self _)).symm⟩
 
 theorem classMap_ne_zero_of_outer (hAut : SL3OutFacts) (hΓ : Case3Setting Γ K Kp)
     (θ : ↥K ≃* SL(3, ZMod 2)) (θp : ↥Kp ≃* SL(3, ZMod 2)) {s : MulAut W} (hs : s ∈ Γ)
@@ -77,7 +80,7 @@ theorem clsA_mem (hAut : SL3OutFacts) (hΓ : Case3Setting Γ K Kp) (θ : ↥K �
     exact ⟨a * b, clsA_mul hAut hΓ θ θp hAΓ a b⟩
   neg_mem' := by
     rintro _ ⟨a, rfl⟩
-    exact ⟨a, (neg_eq_of_add_eq_zero_right (classMap_add_self _)).symm⟩
+    exact ⟨a, (neg_eq_of_add_eq_zero_right (qv_add_self _)).symm⟩
 
 theorem qOf_le_piOf (hAut : SL3OutFacts) (hΓ : Case3Setting Γ K Kp) (θ : ↥K ≃* SL(3, ZMod 2))
     (θp : ↥Kp ≃* SL(3, ZMod 2)) {A : Subgroup (MulAut W)} (hAΓ : A ≤ Γ) :

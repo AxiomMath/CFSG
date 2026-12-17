@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinA7
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -17,7 +18,7 @@ theorem disjoint_of_isSwap {σ τ : Perm (Fin n)} (hσ : σ.IsSwap) (hτ : τ.Is
     (hc : σ * τ = τ * σ) (hne : σ ≠ τ) : Perm.Disjoint σ τ := by
   obtain ⟨a, b, hab, rfl⟩ := hσ
   obtain ⟨c, d, hcd, rfl⟩ := hτ
-  rw [disjoint_iff_disjoint_support, support_swap hab, support_swap hcd]
+  rw [disjoint_iff_disjoint_supportFinset, supportFinset_swap hab, supportFinset_swap hcd]
   have key : ∀ x y z : Fin n, x ≠ y → x ≠ z → y ≠ z →
       swap x y * swap x z ≠ swap x z * swap x y := by
     intro x y z hxy hxz hyz h
@@ -76,9 +77,9 @@ theorem exists_not_swap {U : Subgroup (Perm (Fin n))} (hU : IVK.IsFourSubgroup U
           _ = u := by rw [h, mul_one]
       · exact hsq _ (U.mul_mem huU hvU)
       · have hd := disjoint_of_isSwap hu hv (hcomm u huU v hvU) (Ne.symm hvu)
-        have h1 := hd.card_support_mul
-        rw [card_support_eq_two.mpr hu, card_support_eq_two.mpr hv,
-          card_support_eq_two.mpr hs] at h1
+        have h1 := hd.card_supportFinset_mul
+        rw [card_supportFinset_eq_two.mpr hu, card_supportFinset_eq_two.mpr hv,
+          card_supportFinset_eq_two.mpr hs] at h1
         omega
     · exact ⟨v, hvU, hv1, hsq v hvU, hv⟩
   · exact ⟨u, huU, hu1, hsq u huU, hu⟩
@@ -94,16 +95,16 @@ theorem noFourPerf_S8 : NoFourPerf (Perm (Fin 8)) := by
   obtain ⟨k, hk1, hsupp, hk8, hc⟩ := card_centralizer_of_prime Nat.prime_two hw2
   have hk2 : k ≠ 1 := by
     rintro rfl
-    exact hws (card_support_eq_two.mp hsupp)
+    exact hws (card_supportFinset_eq_two.mp hsupp)
   have hsol : Group.IsSolvable ↥(centralizer ({w} : Set (Perm (Fin 8)))) := by
     have hk4 : k ≤ 4 := by omega
     interval_cases k
     · omega
-    · exact isSolvable_of_card_eq_pow_mul_pow (a := 6) (b := 1) Nat.prime_two
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 6) (b := 1) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; decide)
-    · exact isSolvable_of_card_eq_pow_mul_pow (a := 5) (b := 1) Nat.prime_two
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 5) (b := 1) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; decide)
-    · exact isSolvable_of_card_eq_pow_mul_pow (a := 7) (b := 1) Nat.prime_two
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 7) (b := 1) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; decide)
   have hle : centralizer (U : Set (Perm (Fin 8))) ≤ centralizer ({w} : Set (Perm (Fin 8))) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hwU)

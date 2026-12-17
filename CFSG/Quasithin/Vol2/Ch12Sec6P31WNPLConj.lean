@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -8,9 +9,6 @@ namespace CFSG.Quasithin.H13.NPLConj
 
 open Equiv
 open scoped Pointwise
-
-theorem card_alt8 : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 :=
-  CFSG.Quasithin.H13.S126L1a.card_A8
 
 theorem exists_conj_A8 (H K : Subgroup ↥(alternatingGroup (Fin 8)))
     (hH : Nat.card H = 64) (hK : Nat.card K = 64) :

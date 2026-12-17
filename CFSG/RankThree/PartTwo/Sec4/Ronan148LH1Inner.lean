@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Cent
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LNA
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -195,7 +200,7 @@ theorem false_of_inner_cent {A L : Subgroup G} (hA : Late.IsE27 A)
       rho ⟨a, ha⟩ ∈ E ⊔ B) (Subgroup.mem_sup_right (hzB ⟨a, ha⟩))
     rwa [mul_inv_cancel_left] at hmem
   have hcard : Nat.card E * Nat.card B = 27 := by
-    rw [← Ronan148R.card_sup_of_commute_of_inf hEB hEBinf, hEBsup, hA27]
+    rw [← card_sup_of_commute_of_inf hEB hEBinf, hEBsup, hA27]
   have heE : e ∈ E := hrhoE d'
   have hE1 : Nat.card E ≠ 1 := by
     intro h
@@ -237,7 +242,7 @@ theorem false_of_inner_cent {A L : Subgroup G} (hA : Late.IsE27 A)
         _ = a * s := by group
     have hAs : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers s) :=
       CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hAel
-        (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hs3) (fun a ha y hy => by
+        (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hs3) (fun a ha y hy => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
           exact ((Commute.zpow_left (show Commute s a from hsA a ha) k)).eq.symm)
     have hsA' : s ∈ A := by
@@ -249,8 +254,8 @@ theorem false_of_inner_cent {A L : Subgroup G} (hA : Late.IsE27 A)
     exact ⟨hsA', hsL⟩
   ·
     have hEL : E ≤ L := inf_le_right
-    have hEel : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_mono inf_le_left hAel
-    have hBel : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_mono inf_le_left hAel
+    have hEel : CFSG.Assembly.IsElemAbelian 3 E := Sec19.SimsC198.isElemAbelian_of_le inf_le_left hAel
+    have hBel : CFSG.Assembly.IsElemAbelian 3 B := Sec19.SimsC198.isElemAbelian_of_le inf_le_left hAel
     have hEmax : ∀ F : Subgroup G, F ≤ L → CFSG.Assembly.IsElemAbelian 3 F → E ≤ F → F = E := by
       intro F hFL hF hEF'
       have hFB : CFSG.Assembly.IsElemAbelian 3 (F ⊔ B) :=
@@ -266,7 +271,7 @@ theorem false_of_inner_cent {A L : Subgroup G} (hA : Late.IsE27 A)
     obtain ⟨n, hnL, hnE, hne⟩ := hmove e heL he1 he3 hde E hEL hEel hE9 heE hEmax
     have hnA : n ∈ Subgroup.normalizer (A : Set G) := by
       rw [← hEBsup]
-      exact mem_normalizer_sup hnE (mem_normalizer_of_le_centralizer inf_le_right hnL)
+      exact mem_normalizer_sup_of_mem hnE (GH74.GLS.Th2SigHalf.mem_normalizer_of_le_centralizer inf_le_right hnL)
     have hnd := hN hnA
     have hconj : ∀ g ∈ L, g ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) →
         g * e * g⁻¹ ∈ Subgroup.zpowers e := by
@@ -329,7 +334,7 @@ theorem inv_of_invAt {e : G} (he : e ∈ L) (h : InvAt S (φ ⟨e, he⟩)) :
       ∃ t ∈ L, t ≠ 1 ∧ t ^ 2 = 1 ∧ ∀ b ∈ B, t * b = b * t := by
   intro B hBL hB heB
   obtain ⟨t', ht'1, ht'2, ht'B⟩ := h ((B.subgroupOf L).map φ.toMonoidHom)
-    (isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hB))
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hB))
     ⟨⟨e, he⟩, heB, rfl⟩
   refine ⟨(φ.symm t' : G), (φ.symm t').2, ?_, ?_, ?_⟩
   · intro h1
@@ -375,7 +380,7 @@ theorem move_of_moveAt {e : G} (he : e ∈ L) (h : MoveAt S (φ ⟨e, he⟩)) :
   intro E hEL hE hE9 heE hEmax
   set E' := (E.subgroupOf L).map φ.toMonoidHom with hE'
   have hE'el : CFSG.Assembly.IsElemAbelian 3 E' :=
-    isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hE)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hE)
   have hE'9 : Nat.card E' = 9 := by
     rw [hE', Subgroup.card_map_of_injective φ.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv, hE9]
@@ -385,7 +390,7 @@ theorem move_of_moveAt {e : G} (he : e ∈ L) (h : MoveAt S (φ ⟨e, he⟩)) :
     set F := (F'.map φ.symm.toMonoidHom).map L.subtype with hF
     have hFL : F ≤ L := Subgroup.map_subtype_le _
     have hFel : CFSG.Assembly.IsElemAbelian 3 F :=
-      isElemAbelian_map _ (isElemAbelian_map _ hF')
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF')
     have hEF : E ≤ F := fun x hx =>
       ⟨⟨x, hEL hx⟩, ⟨φ ⟨x, hEL hx⟩, hEF' ⟨⟨x, hEL hx⟩, hx, rfl⟩, φ.symm_apply_apply _⟩, rfl⟩
     have hFE := hEmax F hFL hFel hEF
@@ -397,13 +402,13 @@ theorem move_of_moveAt {e : G} (he : e ∈ L) (h : MoveAt S (φ ⟨e, he⟩)) :
   obtain ⟨n', hn', hn'z⟩ := h E' hE'el hE'9 heE' hE'max
   rw [hE', ← Subgroup.map_equiv_normalizer_eq] at hn'
   obtain ⟨m, hm, rfl⟩ := hn'
-  refine ⟨(m : G), m.2, mem_normalizer_of_subgroupOf hEL hm, fun hmz => hn'z ?_⟩
+  refine ⟨(m : G), m.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hEL hm, fun hmz => hn'z ?_⟩
   have hZc : (Subgroup.zpowers (⟨e, he⟩ : L)).map φ.toMonoidHom =
       Subgroup.zpowers (φ ⟨e, he⟩) := MonoidHom.map_zpowers _ _
   rw [← hZc, ← Subgroup.map_equiv_normalizer_eq]
   refine ⟨m, ?_, rfl⟩
-  rw [← zpowers_subgroupOf he]
-  exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr he) hmz
+  rw [← main_subgroupOf_zpowers he]
+  exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr he) hmz
 
 end Transport
 
@@ -416,7 +421,7 @@ end Transport
 theorem SylNineMove.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : SylNineMove Y) : SylNineMove X := by
   obtain ⟨E₀, hE₀, hE₀9, h27, ⟨t, ht1, ht2, htE⟩, hmv⟩ := h
-  refine ⟨E₀.map e.symm.toMonoidHom, isElemAbelian_map _ hE₀,
+  refine ⟨E₀.map e.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE₀,
     by rw [Subgroup.card_map_of_injective e.symm.injective, hE₀9],
     by rwa [Nat.card_congr e.toEquiv], ⟨e.symm t, ?_, ?_, ?_⟩, ?_⟩
   · rw [Ne, map_eq_one_iff _ e.symm.injective]
@@ -447,7 +452,7 @@ theorem at_of_sylNineMove {S : Type} [Group S] [Finite S] (h : SylNineMove S) (x
   obtain ⟨E₀, hE₀, hE₀9, h27, ⟨t, ht1, ht2, htE⟩, hmv⟩ := h
   have hfac : (Nat.card S).factorization 3 = 2 := by
     obtain ⟨m, hm⟩ : 9 ∣ Nat.card S := hE₀9 ▸ Subgroup.card_subgroup_dvd_card E₀
-    refine KFacts.KS21.factorization_three_eq (m := 2) (k := m) (by rw [hm]; norm_num) ?_
+    refine HardMathSupport.Foote.E27.factorization_three_of_eq (k := 2) (m := m) (by rw [hm]; norm_num) ?_
     rintro ⟨j, rfl⟩
     exact h27 ⟨j, by rw [hm]; ring⟩
   let P₀ : Sylow 3 S := Sylow.ofCard E₀ (by rw [hE₀9, hfac]; norm_num)
@@ -461,7 +466,7 @@ theorem at_of_sylNineMove {S : Type} [Group S] [Finite S] (h : SylNineMove S) (x
     congrArg Subtype.val (hE₀.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   refine ⟨?_, ?_, ?_⟩
   · intro B hB _
-    obtain ⟨g, hg⟩ := hconj B (KFacts.KS21.isPGroup_of_isElemAbelian hB)
+    obtain ⟨g, hg⟩ := hconj B (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB)
     refine ⟨g⁻¹ * t * g, ?_, ?_, ?_⟩
     · intro h1
       apply ht1
@@ -475,8 +480,8 @@ theorem at_of_sylNineMove {S : Type} [Group S] [Finite S] (h : SylNineMove S) (x
       calc g⁻¹ * t * g * b = g⁻¹ * (t * (g * b * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * b * g⁻¹) * t) * g := by rw [h1]
         _ = b * (g⁻¹ * t * g) := by group
-  · obtain ⟨g, hg⟩ := hconj (Subgroup.zpowers x) (KFacts.KS21.isPGroup_of_isElemAbelian
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hx3))
+  · obtain ⟨g, hg⟩ := hconj (Subgroup.zpowers x) (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3'
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx3))
     have hgx : g * x * g⁻¹ ∈ E₀ := hg ⟨x, Subgroup.mem_zpowers x, rfl⟩
     have hgx3 : (g * x * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hx3]; group
     have hgx1 : g * x * g⁻¹ ≠ 1 := by
@@ -490,7 +495,7 @@ theorem at_of_sylNineMove {S : Type} [Group S] [Finite S] (h : SylNineMove S) (x
       have h1 : Nat.card (Subgroup.zpowers (g * x * g⁻¹)) = Nat.card E₀ := by rw [heq]
       rw [Nat.card_zpowers, hE₀9, orderOf_eq_prime hgx3 hgx1] at h1
       norm_num at h1
-    obtain ⟨s₀, hs₀E, hs₀z⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s₀, hs₀E, hs₀z⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨g⁻¹ * s₀ * g, ?_, ?_, ?_⟩
     · have h1 := hE₀c s₀ hs₀E _ hgx
       calc g⁻¹ * s₀ * g * x = g⁻¹ * (s₀ * (g * x * g⁻¹)) * g := by group
@@ -505,7 +510,7 @@ theorem at_of_sylNineMove {S : Type} [Group S] [Finite S] (h : SylNineMove S) (x
       rw [conj_zpow, hk]
       group
   · intro E hE hE9 hxE _
-    obtain ⟨g, hg⟩ := hconj E (KFacts.KS21.isPGroup_of_isElemAbelian hE)
+    obtain ⟨g, hg⟩ := hconj E (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hE)
     have hgE : E.map (MulAut.conj g).toMonoidHom = E₀ := Subgroup.eq_of_le_of_card_ge hg
       (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hE9, hE₀9])
     have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =

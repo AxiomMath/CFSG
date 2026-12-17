@@ -14,7 +14,7 @@ omit [Finite X] in
 theorem map_conjNormal_oddCore (A : Subgroup X) (g : X) :
     (goldschmidtOddCore ↥(nc A)).map (MulAut.conjNormal g : MulAut ↥(nc A)).toMonoidHom =
       goldschmidtOddCore ↥(nc A) := by
-  rw [goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact CFSG.pPrimeCore_map_iso 2 _
 
 @[expose] noncomputable def rhoAut (A : Subgroup X) (g : X) : MulAut (Mbar A) :=

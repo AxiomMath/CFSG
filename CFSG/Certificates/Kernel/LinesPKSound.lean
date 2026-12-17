@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LinesPK
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.K426KSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -33,10 +34,10 @@ theorem linesOKG_of {p N r : ℕ} {gs xs : Array (Array ℕ)} {ps : List ℕ} {c
     exact h1 k hk
   · rw [hT k hk, eqA_id hw (hTp k hk), ← h2 k hk, anyNP_eq]
     congr 1
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro j hj
     rw [anyNP_eq, hx.2 j hj]
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro e _
     rw [pow_unpack' hw (hLp j hj), eqA_unpack' hw (hTp k hk) (permB_ppow hw (hLp j hj) e)]
     rfl
@@ -69,7 +70,7 @@ theorem transOKG_of {r : ℕ} {H L : Array (Array ℕ)} {rec : List ℕ} {RL : A
   rw [Bool.and_eq_true] at hj'
   have hm : rec.getD j 0 % r < r := Nat.mod_lt _ hr
   have hc : permB n w (cj n w (HC j) (LC (rec.getD j 0 % r))) = true :=
-    permB_pcomp hw hj'.1 (permB_pcomp hw (hLp _ hm) (permB_pinvS hw hj'.1))
+    Wit3.permB_mul hw hj'.1 (Wit3.permB_mul hw (hLp _ hm) (Wit3.permB_inv hw hj'.1))
   rw [hsift j hj, hH.2 j hj, validA_of hj'.1, hL.2 _ hm, hL.2 j hj,
     conj_unpack' hw hj'.1 (hLp _ hm)]
   change (true && true && eqA n (unpack n w (cj n w (HC j) (LC (rec.getD j 0 % r))))

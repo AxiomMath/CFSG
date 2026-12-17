@@ -13,6 +13,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalPrimarySummands
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

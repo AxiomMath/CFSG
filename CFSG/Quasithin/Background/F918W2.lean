@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.F918W1
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Bool.Basic_4
 
 public section
 
@@ -8,22 +13,12 @@ namespace CFSG.Quasithin.D35ValChk
 
 open scoped Matrix
 
-private theorem testBit_eq_mod (a k : Nat) : a.testBit k = decide ((a >>> k) % 2 = 1) := by
-  rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-
-private theorem bit_eq_ite (a k : Nat) : bit a k = if a.testBit k then 1 else 0 := by
-  simp only [bit, Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, testBit_eq_mod]
-  rcases Nat.mod_two_eq_zero_or_one (a >>> k) with h | h <;> simp [h]
-
 private theorem bit_le_one (a k : Nat) : bit a k ≤ 1 := by
   rw [bit_eq_ite]; split <;> decide
 
 private theorem testBit_bit_mul (r k x m : Nat) :
     (bit r k * x).testBit m = (r.testBit k && x.testBit m) := by
   rw [bit_eq_ite]; cases r.testBit k <;> simp
-
-private theorem testBit_lor (x y i : Nat) : (Nat.lor x y).testBit i = (x.testBit i || y.testBit i) :=
-  Nat.testBit_or x y i
 
 private theorem testBit_rowOf (a i j : Nat) :
     (rowOf a i).testBit j = (a.testBit (6 * i + j) && decide (j < 6)) := by
@@ -47,21 +42,11 @@ private theorem testBit_bmul (a b : Nat) {i j : Nat} (hi : i < 6) (hj : j < 6) :
   rcases i with _ | _ | _ | _ | _ | _ | i <;> rcases j with _ | _ | _ | _ | _ | _ | j <;> (try omega) <;>
     simp [-Nat.testBit_zero, bmul, testBit_vecMul, testBit_rowOf]
 
-private theorem ite_xor_zmod (x y : Bool) :
-    (if (x ^^ y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) + (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
-private theorem ite_and_zmod (x y : Bool) :
-    (if (x && y) = true then (1 : ZMod 2) else 0) =
-      (if x = true then 1 else 0) * (if y = true then 1 else 0) := by
-  cases x <;> cases y <;> decide
-
 theorem toM_bmul (a b : Nat) : toM (bmul a b) = toM a * toM b := by
   ext i j
   simp only [toM, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_six]
-  rw [testBit_bmul a b i.2 j.2, ite_xor_zmod, ite_xor_zmod, ite_xor_zmod, ite_xor_zmod, ite_xor_zmod,
-    ite_and_zmod, ite_and_zmod, ite_and_zmod, ite_and_zmod, ite_and_zmod, ite_and_zmod]
+  rw [testBit_bmul a b i.2 j.2, D35Chk.ite_xor_zmod, D35Chk.ite_xor_zmod, D35Chk.ite_xor_zmod, D35Chk.ite_xor_zmod, D35Chk.ite_xor_zmod,
+    D35Chk.ite_and_zmod, D35Chk.ite_and_zmod, D35Chk.ite_and_zmod, D35Chk.ite_and_zmod, D35Chk.ite_and_zmod, D35Chk.ite_and_zmod]
   rfl
 
 private theorem testBit_idm {i j : Nat} (hi : i < 6) (hj : j < 6) :
@@ -84,19 +69,6 @@ theorem toM_inj {a b : Nat} (ha : a < 2 ^ 36) (hb : b < 2 ^ 36) (h : toM a = toM
   · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) hk)),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hb (Nat.pow_le_pow_right (by decide) hk))]
 
-private theorem lor_lt {x y N : Nat} (hx : x < 2 ^ N) (hy : y < 2 ^ N) : Nat.lor x y < 2 ^ N :=
-  Nat.or_lt_two_pow hx hy
-
-private theorem xor_lt {x y N : Nat} (hx : x < 2 ^ N) (hy : y < 2 ^ N) : Nat.xor x y < 2 ^ N :=
-  Nat.xor_lt_two_pow hx hy
-
-private theorem shiftLeft_lt {x n s N : Nat} (hx : x < 2 ^ n) (h : n + s ≤ N) :
-    Nat.shiftLeft x s < 2 ^ N := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq]
-  calc x * 2 ^ s < 2 ^ n * 2 ^ s := Nat.mul_lt_mul_of_pos_right hx (Nat.two_pow_pos s)
-    _ = 2 ^ (n + s) := (Nat.pow_add 2 n s).symm
-    _ ≤ 2 ^ N := Nat.pow_le_pow_right (by decide) h
-
 private theorem bit_mul_le (c p x : Nat) : Nat.mul (bit c p) x ≤ x := by
   have := Nat.mul_le_mul_right x (bit_le_one c p)
   rwa [Nat.one_mul] at this
@@ -109,23 +81,23 @@ private theorem rowOf_lt (a i : Nat) : rowOf a i < 2 ^ 6 := by
 private theorem vecMul_lt (r b : Nat) : vecMul r b < 2 ^ 6 := by
   have h : ∀ k, Nat.mul (bit r k) (rowOf b k) < 2 ^ 6 := fun k =>
     Nat.lt_of_le_of_lt (bit_mul_le r k _) (rowOf_lt b k)
-  exact xor_lt (xor_lt (xor_lt (xor_lt (xor_lt (h 0) (h 1)) (h 2)) (h 3)) (h 4)) (h 5)
+  exact KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (h 0) (h 1)) (h 2)) (h 3)) (h 4)) (h 5)
 
 theorem bmul_lt (a b : Nat) : bmul a b < 2 ^ 36 := by
   have h := fun i => vecMul_lt (rowOf a i) b
   exact lor_lt (lor_lt (lor_lt (lor_lt (lor_lt
     (Nat.lt_of_lt_of_le (h 0) (Nat.pow_le_pow_right (by decide) (by decide)))
-    (shiftLeft_lt (h 1) (by decide))) (shiftLeft_lt (h 2) (by decide)))
-    (shiftLeft_lt (h 3) (by decide))) (shiftLeft_lt (h 4) (by decide))) (shiftLeft_lt (h 5) (by decide))
+    (D35Chk.shiftLeft_lt (h 1) (by decide))) (D35Chk.shiftLeft_lt (h 2) (by decide)))
+    (D35Chk.shiftLeft_lt (h 3) (by decide))) (D35Chk.shiftLeft_lt (h 4) (by decide))) (D35Chk.shiftLeft_lt (h 5) (by decide))
 
-private theorem kent_lt (a p : Nat) : kent a p < 4 := by
+public theorem kent_lt (a p : Nat) : kent a p < 4 := by
   have : kent a p < 2 ^ 2 := by
     unfold kent
     simp only [Nat.land_eq]
     exact Nat.and_lt_two_pow _ (by decide)
   simpa using this
 
-private theorem smul_lt_four : ∀ e < 4, ∀ f < 4, smul e f < 4 := by decide
+public theorem smul_lt_four : ∀ e < 4, ∀ f < 4, smul e f < 4 := by decide
 
 private def pat (e : Nat) : Nat := Nat.land (Nat.shiftRight blkTab (Nat.mul 8 e)) 255
 
@@ -139,14 +111,11 @@ theorem expand_lt (c : Nat) : expand c < 2 ^ 36 := by
   unfold expand
   exact lor_lt (lor_lt (lor_lt (lor_lt (lor_lt (lor_lt (lor_lt (lor_lt
     (Nat.lt_of_lt_of_le (h (kent c 0)) (Nat.pow_le_pow_right (by decide) (by decide)))
-    (shiftLeft_lt (h (kent c 2)) (by decide))) (shiftLeft_lt (h (kent c 4)) (by decide)))
-    (shiftLeft_lt (h (kent c 6)) (by decide)))
-    (shiftLeft_lt (h (kent c 8)) (by decide))) (shiftLeft_lt (h (kent c 10)) (by decide)))
-    (shiftLeft_lt (h (kent c 12)) (by decide)))
-    (shiftLeft_lt (h (kent c 14)) (by decide))) (shiftLeft_lt (h (kent c 16)) (by decide))
-
-private theorem lt_pow_of_lt {x a b : Nat} (hx : x < 2 ^ a) (h : a ≤ b) : x < 2 ^ b :=
-  Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide : 2 > 0) h)
+    (D35Chk.shiftLeft_lt (h (kent c 2)) (by decide))) (D35Chk.shiftLeft_lt (h (kent c 4)) (by decide)))
+    (D35Chk.shiftLeft_lt (h (kent c 6)) (by decide)))
+    (D35Chk.shiftLeft_lt (h (kent c 8)) (by decide))) (D35Chk.shiftLeft_lt (h (kent c 10)) (by decide)))
+    (D35Chk.shiftLeft_lt (h (kent c 12)) (by decide)))
+    (D35Chk.shiftLeft_lt (h (kent c 14)) (by decide))) (D35Chk.shiftLeft_lt (h (kent c 16)) (by decide))
 
 private theorem smul_lt64 (e v : Nat) : smul e v < 2 ^ 6 := by
   unfold smul
@@ -155,12 +124,12 @@ private theorem smul_lt64 (e v : Nat) : smul e v < 2 ^ 6 := by
 
 private theorem krowMul_lt (a s b : Nat) : krowMul a s b < 2 ^ 6 := by
   unfold krowMul
-  exact xor_lt (xor_lt (smul_lt64 _ _) (smul_lt64 _ _)) (smul_lt64 _ _)
+  exact KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (smul_lt64 _ _) (smul_lt64 _ _)) (smul_lt64 _ _)
 
 theorem kmul_lt (a b : Nat) : kmul a b < 2 ^ 18 := by
   unfold kmul
-  exact lor_lt (lor_lt (lt_pow_of_lt (krowMul_lt a 0 b) (by decide))
-    (shiftLeft_lt (krowMul_lt a 6 b) (by decide))) (shiftLeft_lt (krowMul_lt a 12 b) (by decide))
+  exact lor_lt (lor_lt (lt_pow_of (krowMul_lt a 0 b) (by decide))
+    (D35Chk.shiftLeft_lt (krowMul_lt a 6 b) (by decide))) (D35Chk.shiftLeft_lt (krowMul_lt a 12 b) (by decide))
 
 private theorem fmul_lt2 (e f : Nat) (he : e < 4) (hf : f < 4) : fmul e f < 2 ^ 2 := by
   have := smul_lt_four e he f hf
@@ -170,9 +139,9 @@ theorem kapply_lt (c v : Nat) : kapply c v < 2 ^ 6 := by
   have h : ∀ p q, fmul (kent c p) (kent v q) < 2 ^ 2 := fun p q => fmul_lt2 _ _ (kent_lt c p) (kent_lt v q)
   unfold kapply
   exact lor_lt (lor_lt
-    (lt_pow_of_lt (xor_lt (xor_lt (h _ _) (h _ _)) (h _ _)) (by decide))
-    (shiftLeft_lt (xor_lt (xor_lt (h _ _) (h _ _)) (h _ _)) (by decide)))
-    (shiftLeft_lt (xor_lt (xor_lt (h _ _) (h _ _)) (h _ _)) (by decide))
+    (lt_pow_of (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (h _ _) (h _ _)) (h _ _)) (by decide))
+    (D35Chk.shiftLeft_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (h _ _) (h _ _)) (h _ _)) (by decide)))
+    (D35Chk.shiftLeft_lt (KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (h _ _) (h _ _)) (h _ _)) (by decide))
 
 theorem vecOfBits_inj {v w : Nat} (hv : v < 64) (hw : w < 64) (h : vecOfBits v = vecOfBits w) : v = w := by
   apply Nat.eq_of_testBit_eq
@@ -191,7 +160,7 @@ theorem vecOfBits_surj (x : Fin 6 → ZMod 2) : ∃ v, v < 64 ∧ vecOfBits v = 
 
 theorem vecOfBits_xor (v w : Nat) : vecOfBits (Nat.xor v w) = vecOfBits v + vecOfBits w := by
   ext i
-  simp only [vecOfBits, Nat.xor_eq, Nat.testBit_xor, Pi.add_apply, ite_xor_zmod]
+  simp only [vecOfBits, Nat.xor_eq, Nat.testBit_xor, Pi.add_apply, D35Chk.ite_xor_zmod]
 
 private theorem bitSet_eq (s e : Nat) : bitSet s e = s.testBit e := by
   have h : bitSet s e = Nat.beq (bit s e) 1 := rfl
@@ -200,9 +169,6 @@ private theorem bitSet_eq (s e : Nat) : bitSet s e = s.testBit e := by
 
 theorem bitSet_land (m n v : Nat) : bitSet (Nat.land m n) v = (bitSet m v && bitSet n v) := by
   simp only [bitSet_eq, Nat.land_eq, Nat.testBit_and]
-
-private theorem testBit_shiftLeft_one (n k : Nat) : (Nat.shiftLeft 1 n).testBit k = decide (n = k) := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
 
 private theorem fixMask_foldl (c : Nat) (n init k : Nat) :
     ((List.range n).foldl
@@ -214,7 +180,7 @@ private theorem fixMask_foldl (c : Nat) (n init k : Nat) :
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     split
     · rename_i hc
-      rw [testBit_lor, ih, testBit_shiftLeft_one]
+      rw [tb_lor, ih, testBit_one_shiftLeft]
       by_cases hk : k = n
       · subst hk; simp [hc]
       · have h1 : decide (n = k) = false := by simp [Ne.symm hk]
@@ -289,7 +255,7 @@ private theorem testBit_expand (c m : Nat) (hm : m < 36) :
     (expand c).testBit m =
       (pat (kent c (6 * (m / 12) + 2 * ((m % 6) / 2)))).testBit (6 * ((m / 6) % 2) + m % 2) := by
   rw [expand_eq]
-  simp only [testBit_lor, Nat.shiftLeft_eq', Nat.testBit_shiftLeft]
+  simp only [tb_lor, Nat.shiftLeft_eq', Nat.testBit_shiftLeft]
   interval_cases m <;> simp [pat_testBit_of_ne]
 
 private theorem testBit_kent (a p t : Nat) (ht : t < 2) : (kent a p).testBit t = a.testBit (p + t) := by
@@ -334,7 +300,7 @@ private def rowK (e0 e1 e2 f0 f1 f2 : Nat) : Nat :=
 
 private theorem rowK_lt (e0 e1 e2 f0 f1 f2 : Nat) (h0 : e0 < 4) (h1 : e1 < 4) (h2 : e2 < 4) (g0 : f0 < 4)
     (g1 : f1 < 4) (g2 : f2 < 4) : rowK e0 e1 e2 f0 f1 f2 < 2 ^ 2 :=
-  xor_lt (xor_lt (fmul_lt2 _ _ h0 g0) (fmul_lt2 _ _ h1 g1)) (fmul_lt2 _ _ h2 g2)
+  KS.SporSch.Co1Rank.xor_lt (KS.SporSch.Co1Rank.xor_lt (fmul_lt2 _ _ h0 g0) (fmul_lt2 _ _ h1 g1)) (fmul_lt2 _ _ h2 g2)
 
 private theorem rowK_testBit_high (e0 e1 e2 f0 f1 f2 q : Nat) (h0 : e0 < 4) (h1 : e1 < 4) (h2 : e2 < 4)
     (g0 : f0 < 4) (g1 : f1 < 4) (g2 : f2 < 4) (hq : 2 ≤ q) : (rowK e0 e1 e2 f0 f1 f2).testBit q = false :=
@@ -350,7 +316,7 @@ private theorem testBit_kapply (c v i a : Nat) (hi : i < 3) (ha : a < 2) :
     (kapply c v).testBit (2 * i + a) =
       (rowK (kent c (6 * i)) (kent c (6 * i + 2)) (kent c (6 * i + 4)) (kent v 0) (kent v 2) (kent v 4)).testBit a := by
   rw [kapply_eq]
-  simp only [testBit_lor, Nat.shiftLeft_eq', Nat.testBit_shiftLeft]
+  simp only [tb_lor, Nat.shiftLeft_eq', Nat.testBit_shiftLeft]
   interval_cases i <;> interval_cases a <;> simp [kent_lt, rowK_testBit_high]
 
 private theorem key_entry : ∀ e < 4, ∀ f < 4, ∀ a < 2,
@@ -400,7 +366,7 @@ theorem toM_expand_mulVec (c v : Nat) : toM (expand c) *ᵥ vecOfBits v = vecOfB
   simp only [Nat.reduceDiv, Nat.reduceMod, Nat.mul_zero, Nat.reduceMul] at V0 V1 V2 V3 V4 V5
   simp only [T0, T1, T2, T3, T4, T5, V0, V1, V2, V3, V4, V5, testBit_kapply c v i a hi ha,
     key_row _ _ _ _ _ _ a (kent_lt c _) (kent_lt c _) (kent_lt c _) (kent_lt v _) (kent_lt v _) (kent_lt v _) ha,
-    ite_xor_zmod, ite_and_zmod]
+    D35Chk.ite_xor_zmod, D35Chk.ite_and_zmod]
   ring
 
 end CFSG.Quasithin.D35ValChk

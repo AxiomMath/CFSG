@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S3Qa
 public import CFSG.LargeExtraspecial.S3Two
 public import CFSG.LargeExtraspecial.OrthoF2Timmesfeld12
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,13 +22,6 @@ variable {G : Type*} [Group G] [Finite G] (S : Setting G)
 instance s12_instFiniteLinearEquiv : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) :=
   Finite.of_injective (fun e : S.Qt ≃ₗ[ZMod 2] S.Qt => (e : S.Qt → S.Qt))
     (fun _ _ h => LinearEquiv.ext (congrFun h))
-
-omit [Finite G] in
-theorem s12_Qa_mul (h g : G) : S.Qa (h * g) = (S.Qa g).map (MulAut.conj h).toMonoidHom := by
-  rw [S.Qa_eq_map, S.Qa_eq_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 theorem s12_map_conj_M {h : G} (hh : h ∈ S.M) : S.M.map (MulAut.conj h).toMonoidHom = S.M := by
@@ -115,26 +110,11 @@ theorem s12_Lbar_apply_sub_mem {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.
   exact S.cl_mem_clSub (S.s12_commutator_L0_mem hxQ hxa.symm hy)
     (S.commutator_mem_QG (S.L0_le_M g hy) hxQ)
 
-omit [Finite G] in
-theorem s12_exists_not_commute_of_extraspecial {P : Subgroup G} (h : IsExtraspecialPGroup 2 P) :
-    ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
-  by_contra hc
-  push Not at hc
-  have hbot : commutator P = ⊥ := by
-    rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [mem_centralizer_iff]
-    intro y _
-    exact Subtype.ext (hc _ y.2 _ x.2)
-  have h2 := h.2.2.2
-  rw [← h.2.1, hbot, card_bot] at h2
-  exact absurd h2 (by norm_num)
-
 theorem s12_exists_L0_commutator_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z)
     (hn : 2 ≤ S.width) :
     ∃ y₁ ∈ S.L0 g, ∃ y₂ ∈ S.L0 g, y₁ * y₂ * y₁⁻¹ * y₂⁻¹ = g * S.z * g⁻¹ := by
   obtain ⟨Q₀, hQ₀, -, -, -, -, -, hext⟩ := S.exists_L0_eq haQ hne
-  obtain ⟨x, hx, y, hy, hxy⟩ := s12_exists_not_commute_of_extraspecial (hext hn)
+  obtain ⟨x, hx, y, hy, hxy⟩ := S8.exists_mul_ne_of_extraspecial (hext hn)
   refine ⟨x, hQ₀ hx, y, hQ₀ hy, ?_⟩
   rcases (S.conjBy g).commutator_eq_one_or_z (S.L0_le_Qa g (hQ₀ hx))
     (S.L0_le_Qa g (hQ₀ hy)) with h | h
@@ -142,21 +122,6 @@ theorem s12_exists_L0_commutator_eq {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (h
       calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
         _ = y * x := by rw [h, one_mul]) hxy
   · exact h
-
-omit [Finite G] in
-theorem s12_commutator_mul_mul_of_commute {H : Type*} [Group H] {u v c d : H}
-    (hcu : Commute c u) (hcv : Commute c v) (hdu : Commute d u) (hdv : Commute d v)
-    (hcd : Commute c d) :
-    (c * u) * (d * v) * (c * u)⁻¹ * (d * v)⁻¹ = u * v * u⁻¹ * v⁻¹ := by
-  have h1 : Commute c (u * d * v * u⁻¹) := by
-    apply_rules [Commute.mul_right, Commute.inv_right]
-  have h2 : Commute d (v * u⁻¹ * v⁻¹) := by
-    apply_rules [Commute.mul_right, Commute.inv_right]
-  calc (c * u) * (d * v) * (c * u)⁻¹ * (d * v)⁻¹
-      = c * (u * d * v * u⁻¹) * c⁻¹ * (v⁻¹ * d⁻¹) := by group
-    _ = (u * d * v * u⁻¹) * (v⁻¹ * d⁻¹) := by rw [h1.eq]; group
-    _ = u * (d * (v * u⁻¹ * v⁻¹)) * d⁻¹ := by group
-    _ = u * v * u⁻¹ * v⁻¹ := by rw [h2.eq]; group
 
 theorem s12_commute_a_of_fixed {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z)
     (hn : 2 ≤ S.width) {x : G} (hxQ : x ∈ S.QG)
@@ -194,37 +159,11 @@ theorem s12_commute_a_of_fixed {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : 
     have e : x * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * x⁻¹ =
         (x * y₁ * x⁻¹) * (x * y₂ * x⁻¹) * (x * y₁ * x⁻¹)⁻¹ * (x * y₂ * x⁻¹)⁻¹ := by group
     rw [e, e₁, e₂]
-    exact s12_commutator_mul_mul_of_commute (hcomm c₁ hc₁ y₁ hy₁) (hcomm c₁ hc₁ y₂ hy₂)
+    exact comm_adjust (hcomm c₁ hc₁ y₁ hy₁) (hcomm c₁ hc₁ y₂ hy₂)
       (hcomm c₂ hc₂ y₁ hy₁) (hcomm c₂ hc₂ y₂ hy₂) hc₁₂
   rw [hy] at key
   calc x * (g * S.z * g⁻¹) = x * (g * S.z * g⁻¹) * x⁻¹ * x := by group
     _ = (g * S.z * g⁻¹) * x := by rw [key]
-
-omit [Finite G] in
-theorem s12_card_le_two_of_forall_eq {H : Type*} [Group H] [Finite H] (K : Subgroup H)
-    (h : ∀ x ∈ K, ∀ y ∈ K, x ≠ 1 → y ≠ 1 → x = y) : Nat.card K ≤ 2 := by
-  by_cases hb : ∃ x ∈ K, x ≠ 1
-  · obtain ⟨x, hx, hx1⟩ := hb
-    have hsub : (K : Set H) ⊆ {1, x} := by
-      intro y hy
-      by_cases hy1 : y = 1
-      · simp [hy1]
-      · simp [h y hy x hx hy1 hx1]
-    calc Nat.card K = (K : Set H).ncard := (Nat.card_coe_set_eq _)
-      _ ≤ ({1, x} : Set H).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({x} : Set H).ncard + 1 := Set.ncard_insert_le 1 {x}
-      _ = 2 := by rw [Set.ncard_singleton]
-  · push Not at hb
-    have : K = ⊥ := (Subgroup.eq_bot_iff_forall K).mpr hb
-    subst this
-    simp
-
-omit [Finite G] in
-theorem s12_conj_z_ne_one (g : G) : g * S.z * g⁻¹ ≠ 1 := by
-  intro h'
-  apply S.z_ne_one
-  calc S.z = g⁻¹ * (g * S.z * g⁻¹) * g := by group
-    _ = 1 := by rw [h']; group
 
 omit [Finite G] in
 theorem s12_mul_conj_z (h g : G) : h * g * S.z * (h * g)⁻¹ = h * (g * S.z * g⁻¹) * h⁻¹ := by group

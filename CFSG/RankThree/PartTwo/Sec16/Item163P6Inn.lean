@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS163P6
 import CFSG.RankThree.PartTwo.Sec16.Item163P6Shape
 import CFSG.GroupTheory.InnerNormalizedAutomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,7 +73,7 @@ theorem actL_mem_centralizer {D : Subgroup G} (hDL : D ≤ L)
     group
   have hmul : actL hLY hY hL g * MulAut.conj d =
       MulAut.conj d * actL hLY hY hL g := by
-    have h := CFSG.InnerNormalizedAutomorphisms.mul_conj_mul_inv_eq
+    have h := mul_conj_mul_inv
       (actL hLY hY hL g) d
     rw [hfix] at h
     calc actL hLY hY hL g * MulAut.conj d
@@ -226,7 +227,7 @@ theorem exists_actQ_eq_one_of_eq_sup
   have hT_eq : T = D'.map (MulAut.conj : ↥L →* MulAut ↥L) :=
     hC ↥L (isType163P6 h) E' (isElemAbelian_inf h) (card_inf_subgroupOf h)
       D' (isMaxInvTwo h) T hT2 hDT hTC hET
-  obtain ⟨r, hrR, hrD⟩ := _root_.IsConcreteLE.exists_of_lt hDR
+  obtain ⟨r, hrR, hrD⟩ := _root_.exists_mem_notMem_of_lt hDR
   have hrN : r ∈ N := hRY hrR
   have hψr_mem : ψ ⟨r, hrN⟩ ∈ T := by
     exact Subgroup.mem_map.mpr

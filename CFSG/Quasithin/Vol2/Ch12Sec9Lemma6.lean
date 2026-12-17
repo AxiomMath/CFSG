@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6One
 public import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,77 +36,7 @@ theorem exists_linearEquiv_extend_sub {K E : Type*} [Field K] [AddCommGroup E] [
       show (e u : E) + c - ((u : E) + c) = (e u : E) - u by abel]
     exact U.sub_mem (e u).2 u.2
 
-theorem succ_le_pRank_of_commute {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {E H : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) {r : ℕ} (hEcard : Nat.card E = p ^ r) {b : G}
-    (hbc : ∀ e ∈ E, Commute e b) (hbp : b ^ p = 1) (hbE : b ∉ E) (hEH : E ≤ H)
-    (hbH : b ∈ H) : r + 1 ≤ CFSG.Open.pRank p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hb1 : b ≠ 1 := fun h => hbE (h ▸ one_mem E)
-  have hbord : orderOf b = p := orderOf_eq_prime hbp hb1
-  have hcomm : ∀ (e : E) (c : Subgroup.zpowers b),
-      Commute (E.subtype e) ((Subgroup.zpowers b).subtype c) := by
-    rintro e ⟨c, k, rfl⟩
-    exact (hbc e e.2).zpow_right k
-  let f : E × Subgroup.zpowers b →* G :=
-    MonoidHom.noncommCoprod E.subtype (Subgroup.zpowers b).subtype hcomm
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨e, c⟩ hx
-    have hx' : (e : G) * c = 1 := hx
-    have hcE : (c : G) ∈ E := by
-      rw [eq_inv_of_mul_eq_one_right hx']
-      exact inv_mem e.2
-    have hc1 : c = 1 := by
-      by_contra hc
-      have htop := zpowers_eq_top_of_prime_card (G := Subgroup.zpowers b)
-        (by rw [Nat.card_zpowers, hbord]) hc
-      have hbmem : (⟨b, Subgroup.mem_zpowers b⟩ : Subgroup.zpowers b) ∈ Subgroup.zpowers c :=
-        htop ▸ Subgroup.mem_top _
-      obtain ⟨m, hm⟩ := hbmem
-      apply hbE
-      have : (c : G) ^ m = b := congrArg Subtype.val hm
-      rw [← this]
-      exact zpow_mem hcE m
-    rw [hc1, OneMemClass.coe_one, mul_one] at hx'
-    have he1 : e = 1 := Subtype.ext hx'
-    rw [he1, hc1]
-    rfl
-  have hEc := hE.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E × Subgroup.zpowers b) ?_ ?_ ?_
-    f hf ?_
-  · rintro ⟨e₁, c₁⟩ ⟨e₂, c₂⟩
-    refine Prod.ext (mul_comm' e₁ e₂) ?_
-    obtain ⟨c₁, k₁, rfl⟩ := c₁
-    obtain ⟨c₂, k₂, rfl⟩ := c₂
-    exact Subtype.ext (Commute.zpow_zpow_self b k₁ k₂).eq
-  · rintro ⟨e, c⟩
-    refine Prod.ext (Subtype.ext (hE.2 e e.2)) ?_
-    obtain ⟨c, k, rfl⟩ := c
-    apply Subtype.ext
-    change (b ^ k) ^ p = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-  · rw [Nat.card_prod, hEcard, Nat.card_zpowers, hbord, pow_succ]
-  · rintro _ ⟨⟨e, c⟩, rfl⟩
-    obtain ⟨c, k, rfl⟩ := c
-    exact H.mul_mem (hEH e.2) (zpow_mem hbH k)
-
 variable {G : Type} [Group G]
-
-theorem isKleinFour_of_card {W : Subgroup G} (hW : Nat.card W = 4) (hsq : ∀ w ∈ W, w ^ 2 = 1) :
-    IsKleinFour ↥W := by
-  refine ⟨hW, ?_⟩
-  have hdvd : Monoid.exponent ↥W ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun w => Subtype.ext (by simpa using hsq _ w.2)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
-  · exfalso
-    have : Finite ↥W := Nat.finite_of_card_ne_zero (by rw [hW]; norm_num)
-    have : Nontrivial ↥W := Finite.one_lt_card_iff_nontrivial.1 (by rw [hW]; norm_num)
-    obtain ⟨w, hw⟩ := exists_ne (1 : ↥W)
-    apply hw
-    have := Monoid.pow_exponent_eq_one w
-    rwa [h1, pow_one] at this
-  · exact h2
 
 theorem false_of_normal_card_two (E : Type) [Group E] [IsKleinFour E] {H : Subgroup (MulAut E)}
     (hN : H.Normal) (h2 : Nat.card H = 2) : False := by
@@ -151,7 +83,7 @@ theorem eq_bot_of_normal_of_isPGroup (E : Type) [Group E] [IsKleinFour E]
     exact (Finite.one_lt_card_iff_nontrivial.2 hnt).ne' hk
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
   have htop := eq_top_of_normal_of_orderOf E hN a.2 (by rw [Subgroup.orderOf_coe, ha])
-  have h6 := CFSG.kleinFour_automorphism_card E
+  have h6 := kleinFourAut_card E
   rw [htop, Subgroup.card_top, h6] at hk
   have h1 : (2 : ℕ) ^ k ≠ 6 := by
     intro h
@@ -159,23 +91,9 @@ theorem eq_bot_of_normal_of_isPGroup (E : Type) [Group E] [IsKleinFour E]
     exact absurd ((Nat.Prime.dvd_of_dvd_pow Nat.prime_three) this) (by norm_num)
   exact h1 hk.symm
 
-theorem autOn_le_normalizer {X M V : Subgroup G} (hMX : M ≤ Subgroup.normalizer (X : Set G)) :
-    autOn M V ≤ Subgroup.normalizer (autOn X V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hMX
-
 theorem conjAct_mem_autOn {X V : Subgroup G} {x : G} (hxX : x ∈ X)
     (hxN : x ∈ Subgroup.normalizer (V : Set G)) : conjAct V ⟨x, hxN⟩ ∈ autOn X V :=
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hxX)
-
-theorem le_p128 {T L V : Subgroup G} : T ≤ p128 T L V := fun t ht =>
-  Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right ht, Subgroup.mem_iInf.2 fun _ =>
-    Subgroup.mem_iInf.2 fun hY => by
-      obtain ⟨i, -, hYi⟩ := hY
-      exact hYi.2.2 ht⟩
-
-theorem p128_le_normalizer {T L V Y : Subgroup G} {i : ℕ} (hi : 2 ≤ i) (hY : IsTSub T V Y i) :
-    p128 T L V ≤ Subgroup.normalizer (Y : Set G) := fun _ hp =>
-  Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_inf.1 hp).2 Y) ⟨i, hi, hY⟩
 
 variable [Finite G]
 
@@ -286,10 +204,10 @@ theorem autOn_p128_eq_top (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
     autOn (p128 T L V) V₂ = ⊤ := by
   refine eq_top_iff.2 fun α _ => ?_
   obtain ⟨p, hp, hpα⟩ := exists_mem_p128 h1222 h hV₂ α
-  have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := p128_le_normalizer le_rfl hV₂ hp
+  have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := L128P.p128_le_normalizer le_rfl hV₂ hp
   refine Subgroup.mem_map.2 ⟨⟨p, hpN⟩, Subgroup.mem_subgroupOf.2 hp, ?_⟩
   ext x
-  rw [A1b.conjAct_coe]
+  rw [AutOn.coe_conjAct_apply]
   exact hpα x.1 x.2
 
 theorem isPGroup_p128_inf_centralizer (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
@@ -325,9 +243,9 @@ theorem isPGroup_p128_inf_centralizer (h1222 : Stmt12_2_2) {T L V : Subgroup G} 
       have hyC := ih (by omega) W hW
       set y := (x : G) ^ (2 ^ (i - 2)) with hy
       have hyW : y ∈ Subgroup.normalizer (W : Set G) :=
-        Subgroup.pow_mem _ (p128_le_normalizer hi hW hxP) _
+        Subgroup.pow_mem _ (L128P.p128_le_normalizer hi hW hxP) _
       have hyW' : y ∈ Subgroup.normalizer (W' : Set G) :=
-        Subgroup.pow_mem _ (p128_le_normalizer (by omega) hW' hxP) _
+        Subgroup.pow_mem _ (L128P.p128_le_normalizer (by omega) hW' hxP) _
       have hidx' : W.relIndex W' = 2 := by
         have h1 := Subgroup.relIndex_mul_card W W'
         rw [inf_eq_left.2 hWW', hW.2.1, hW'.2.1, pow_succ] at h1
@@ -406,21 +324,21 @@ theorem lemma12_9_6_of (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK
   set I₂ := conjClosure R G₂ with hI₂
   set P := p128 T L V with hP
   have hsq₂ : ∀ w ∈ V₂, w ^ 2 = 1 := fun w hw => hsq w (hV₂.1 hw)
-  have : IsKleinFour ↥V₂ := L1296.isKleinFour_of_card (by rw [hV₂.2.1]; norm_num) hsq₂
+  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four_ch62 (by rw [hV₂.2.1]; norm_num) hsq₂
   have hCG₁ : Subgroup.centralizer (V₂ : Set G) ≤ G₁ :=
     (Subgroup.centralizer_le hV₁₂).trans (Subgroup.centralizer_le_normalizer _)
   have hG₁R : G₁ ≤ Subgroup.normalizer (R : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hRT : R ≤ T :=
-    L1296.le_of_isPGroup hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hV₁.2.2.trans hG₁R)
-  have hTP : T ≤ P := L1296.le_p128
-  have hPG₂ : P ≤ G₂ := L1296.p128_le_normalizer le_rfl hV₂
+    le_of_le_normalizer_82 hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hV₁.2.2.trans hG₁R)
+  have hTP : T ≤ P := L128P.le_p128
+  have hPG₂ : P ≤ G₂ := L128P.p128_le_normalizer le_rfl hV₂
   have hG₂C : G₂ ≤ Subgroup.normalizer (Subgroup.centralizer (V₂ : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer' V₂
+    normalizer_le_normalizer_CE V₂
   have hfac : ∀ g ∈ G₂, ∃ p ∈ P, p⁻¹ * g ∈ Subgroup.centralizer (V₂ : Set G) := by
     intro g hg
     obtain ⟨p, hp, hpg⟩ := L1296.exists_mem_p128 h1222 h hV₂ (conjAct V₂ ⟨g, hg⟩)
     refine ⟨p, hp, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
-    have h1 : p * x * p⁻¹ = g * x * g⁻¹ := by rw [hpg x hx, A1b.conjAct_coe]
+    have h1 : p * x * p⁻¹ = g * x * g⁻¹ := by rw [hpg x hx, AutOn.coe_conjAct_apply]
     calc x * (p⁻¹ * g) = p⁻¹ * (p * x * p⁻¹) * g := by group
       _ = p⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
       _ = p⁻¹ * g * x := by group
@@ -435,7 +353,7 @@ theorem lemma12_9_6_of (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK
   have hG₂I : G₂ ≤ Subgroup.normalizer (I₂ : Set G) := le_normalizer_conjClosure R G₂
   have hPCp := L1296.isPGroup_p128_inf_centralizer h1222 h hV₂
   have hPCT : P ⊓ Subgroup.centralizer (V₂ : Set G) ≤ T := by
-    refine L1296.le_of_isPGroup hyp.sylow hPCp fun t ht => ?_
+    refine le_of_le_normalizer_82 hyp.sylow hPCp fun t ht => ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hTP ht),
       hG₂C (hV₂.2.2 ht)⟩
   have hAG₂ : autOn G₂ V₂ = ⊤ := eq_top_iff.2 ((L1296.autOn_p128_eq_top h1222 h hV₂).symm.le.trans
@@ -482,7 +400,7 @@ theorem lemma12_9_6_of (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hAtop]
       exact L1296.autOn_le_normalizer (LieType.BorelTits.le_normalizer_pCoreOf 2 I₂)
     have hbot := L1296.eq_bot_of_normal_of_isPGroup ↥V₂ hnorm
-      (isPGroup_autOn (LieType.BorelTits.pCoreOf_isPGroup 2 I₂))
+      (autOn_isPGroup (LieType.BorelTits.pCoreOf_isPGroup 2 I₂))
     intro x hx
     have hxN : x ∈ G₂ := hIG₂ (LieType.BorelTits.pCoreOf_le 2 I₂ hx)
     have h1 : conjAct V₂ ⟨x, hxN⟩ ∈ autOn (pCoreOf 2 I₂) V₂ := L1296.conjAct_mem_autOn hx hxN
@@ -614,7 +532,7 @@ theorem lemma12_9_6_of (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQTK
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hyb] at h1
     calc π e * yb = (yb * π e * yb⁻¹ * (π e)⁻¹)⁻¹ * (yb * π e) := by group
       _ = yb * π e := by rw [h1, inv_one, one_mul]
-  have hrankQ := L1296.succ_le_pRank_of_commute Nat.prime_three hĒ hĒcard
+  have hrankQ := ComponentClassification.FooteLit.succ_le_open_pRank_of_commute Nat.prime_three hĒ hĒcard
     (fun e he => Subgroup.mem_centralizer_iff.1 hybC e he) hyb3 hybE le_top
     (Subgroup.mem_top yb)
   have hNp : ¬ 3 ∣ Nat.card ↥(N.subgroupOf G₂) := by

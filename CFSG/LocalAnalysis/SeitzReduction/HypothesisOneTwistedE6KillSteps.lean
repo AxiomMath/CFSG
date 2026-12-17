@@ -22,10 +22,6 @@ variable {K : Type} [Field K]
     else pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) (σ c)
 
 
-theorem twKill_height_add (u v : Fin TwistTag.E6.tag.rank → ℤ) :
-    height (u + v) = height u + height v := by
-  simp [height, Finset.sum_add_distrib]
-
 theorem twKill_hstr (J : Set (Fin TwistTag.E6.tag.rank)) (i : Fin TwistTag.E6.tag.rank) :
     ∀ δ ∈ parabolicPosRoots TwistTag.E6.tag J,
       ¬IsRoot TwistTag.E6.tag (δ + (2 : ℤ) • Pi.single i 1) :=
@@ -38,12 +34,6 @@ theorem twKill_single_mem {J : Set (Fin TwistTag.E6.tag.rank)} {j : Fin TwistTag
   refine ⟨⟨isRoot_single _ j, fun l hl => ?_⟩, isRoot_single _ j, by rw [height_single]; omega⟩
   have hlj : l ≠ j := fun h => hl (h ▸ hj)
   simp [Pi.single_eq_of_ne hlj]
-
-theorem twKill_single_ne {i j : Fin TwistTag.E6.tag.rank} (h : i ≠ j) :
-    (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) ≠ Pi.single j 1 := fun e => by
-  have := congrFun e i
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne h] at this
-  exact one_ne_zero this
 
 theorem twKill_ne_neg {β γ : Fin TwistTag.E6.tag.rank → ℤ} (hβ : 0 < height β)
     (hγ : 0 < height γ) : β ≠ -γ := fun e => by
@@ -150,15 +140,15 @@ theorem twKillA_of_ne (σ : K →+* K) {i : Fin TwistTag.E6.tag.rank}
 theorem twKillA_mem (σ : K →+* K) {J : Set (Fin TwistTag.E6.tag.rank)}
     (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) {i : Fin TwistTag.E6.tag.rank} (hi : i ∈ J) (c : K) :
     twKillA σ i c ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) := by
-  refine mul_mem (classKill_pinnedX_mem (twKill_single_mem hi) c) ?_
+  refine mul_mem (LieType.Chevalley.pinnedX_mem_rootSpan (twKill_single_mem hi) c) ?_
   split_ifs
   · exact one_mem _
-  · exact classKill_pinnedX_mem (twKill_single_mem (hJ i hi)) _
+  · exact LieType.Chevalley.pinnedX_mem_rootSpan (twKill_single_mem (hJ i hi)) _
 
 theorem twKill_commute_pair {i : Fin TwistTag.E6.tag.rank} (h : TwistTag.E6.perm i ≠ i)
     (c d : K) : Commute (pinnedX TwistTag.E6.tag K (Pi.single i 1) c)
       (pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) d) :=
-  commute_pinnedX_of_not_isRoot_add_E6 (isRoot_single _ i) (isRoot_single _ _)
+  LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ i) (isRoot_single _ _)
     (twKill_single_ne (Ne.symm h))
     (twKill_ne_neg (by rw [height_single]; omega) (by rw [height_single]; omega))
     (twKill_not_isRoot_pair h) c d
@@ -196,9 +186,9 @@ theorem twKillA_comm_perp [CharP K 2] (σ : K →+* K) {J : Set (Fin TwistTag.E6
     {z : ModGL TwistTag.E6.tag K} (hz : z ∈ rootSpan TwistTag.E6.tag K (twKillPerp J i)) :
     twKillA σ i c * z = z * twKillA σ i c := by
   have hz1 : z ∈ rootSpan TwistTag.E6.tag K (classKillPerp TwistTag.E6.tag J i) :=
-    classKill_rootSpan_mono Set.inter_subset_left hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.inter_subset_left hz
   have hz2 : z ∈ rootSpan TwistTag.E6.tag K (classKillPerp TwistTag.E6.tag J (TwistTag.E6.perm i)) :=
-    classKill_rootSpan_mono Set.inter_subset_right hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.inter_subset_right hz
   have c1 := classKill_comm_perp hi (twKill_hstr J i) c hz1
   unfold twKillA
   split_ifs with h
@@ -243,11 +233,11 @@ theorem twKillA_string [CharP K 2] (σ : K →+* K) {J : Set (Fin TwistTag.E6.ta
     have hpos2 : 0 < height (δ + Pi.single i 1) := by omega
     have hBY : ∀ g : K, Commute (pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) (σ c))
         (pinnedX TwistTag.E6.tag K δ g) := fun g =>
-      commute_pinnedX_of_not_isRoot_add_E6 (isRoot_single _ _) hδr hne (twKill_ne_neg hpos1 hδp)
+      LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ _) hδr hne (twKill_ne_neg hpos1 hδp)
         (by rw [add_comm]; exact h1) _ _
     have hBX : ∀ e : K, Commute (pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) (σ c))
         (pinnedX TwistTag.E6.tag K (δ + Pi.single i 1) e) := fun e =>
-      commute_pinnedX_of_not_isRoot_add_E6 (isRoot_single _ _) hδa
+      LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ _) hδa
         (fun e' => by
           have h' := congrArg height e'
           rw [hhε, height_single] at h'
@@ -286,7 +276,7 @@ theorem twKill_commutator_mem {J : Set (Fin TwistTag.E6.tag.rank)}
     refine commutator_closure_le_of_le_normalizer
       (G₀ := rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J)) ?_ ?_ ?_ ?_
     · rw [← rootSpan_eq_closure]
-      exact classKill_rootSpan_mono hT
+      exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset hT
     · exact le_iSup₂_of_le (f := fun γ (_ : γ ∈ parabolicPosRoots TwistTag.E6.tag J) =>
         rootSubgroup TwistTag.E6.tag K γ) β hβ le_rfl
     · intro v hv

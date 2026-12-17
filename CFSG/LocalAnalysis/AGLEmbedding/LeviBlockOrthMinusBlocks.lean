@@ -34,14 +34,6 @@ theorem orthMinus_isQuasisimple_of_simple {S : Type} [Group S] [IsSimpleGroup S]
   obtain ⟨⟨hP, hs, -⟩, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup h
   exact ⟨⟨hP.commutator_eq_top, hs⟩, hZ⟩
 
-theorem orthMinus_not_isQuasisimple_of_comm {S : Type} [Group S] (h : ∀ x y : S, x * y = y * x) :
-    ¬ CFSG.Open.IsQuasisimple S := by
-  rintro ⟨-, hs⟩
-  obtain ⟨a, b, hab⟩ := (IsSimpleGroup.toNontrivial (G := S ⧸ Subgroup.center S)).exists_pair_ne
-  induction a using QuotientGroup.induction_on with | H x => ?_
-  induction b using QuotientGroup.induction_on with | H y => ?_
-  exact hab (QuotientGroup.eq.2 (Subgroup.mem_center_iff.2 fun z => h z _))
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
 
 theorem comm_orthResDer_zero (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -100,7 +92,7 @@ theorem card_specialLinear_range_of_sixty {f k : ℕ} (hK : Nat.card K = 2 ^ f)
     Nat.card ↥(Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin k) K →* GL (Fin k) K).range = 60 := by
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) k).symm hq)
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) k).symm hq)
   rw [card_range_toGL_quotient_center (by omega)] at h60
   obtain ⟨h1, h4⟩ := (ordA_eq_sixty_iff hK).1 h60
   obtain rfl : k = 2 := by omega

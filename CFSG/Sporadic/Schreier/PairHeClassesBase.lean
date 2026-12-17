@@ -3,8 +3,6 @@ module
 
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.PairHeCheck
-public import CFSG.Sporadic.Schreier.PairHeCountTwoBase
-public import CFSG.Sporadic.Schreier.PairHeTriple1Base
 public import CFSG.Sporadic.Schreier.PairCounts
 public import CFSG.Sporadic.Schreier.PairClassCover
 public import CFSG.Sporadic.HeldB.CertPChainData
@@ -18,6 +16,8 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.PairSchreier.Counts
 public import CFSG.Sporadic.Schreier.ImagePairs
 public import Mathlib
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import Certificates.Kernel.Sporadic.He.Order2112
 
 public noncomputable section
 
@@ -65,10 +65,6 @@ theorem he_gens :
   rw [e1, e2]
   exact ⟨rep_heGen hl2, rep_heGen_inv hl2, heGenPerm_mem_orig hl2⟩
 
-theorem he_cl_eq : PairHe.cl = [(PairHe.wA, PairHe.closureOf PairHe.wA),
-    (PairHe.wT, PairHe.closureOf PairHe.wT)] :=
-  rfl
-
 @[expose] def heT1 : Equiv.Perm (Fin 8330) := (heGenPerm 0 * heGenPerm 1 ^ 3) ^ 4
 
 theorem heT1_mem : heT1 ∈ heChain.originalSubgroup :=
@@ -79,15 +75,16 @@ theorem repW_hewT : RepW 8330 PairHe.wT heT1 := by
   have hp := repW_patW repW_hewA repW_hewB [false, true, true, true]
   have e : ([false, true, true, true].map fun b => if b then heGenPerm 1 else heGenPerm 0).prod =
       heGenPerm 0 * heGenPerm 1 ^ 3 := by
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, Bool.false_eq_true,
-      ↓reduceIte, mul_one, pow_succ, pow_zero, one_mul, mul_assoc]
+    simp -implicitDefEqProofs only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+      Bool.false_eq_true, ↓reduceIte, mul_one, pow_succ, pow_zero, one_mul, mul_assoc]
   rw [e] at hp
   have h4 := RepW.flatten (List.Forall₂.cons hp (List.Forall₂.cons hp (List.Forall₂.cons hp
     (List.Forall₂.cons hp List.Forall₂.nil))))
   have e4 : [heGenPerm 0 * heGenPerm 1 ^ 3, heGenPerm 0 * heGenPerm 1 ^ 3,
       heGenPerm 0 * heGenPerm 1 ^ 3, heGenPerm 0 * heGenPerm 1 ^ 3].reverse.prod = heT1 := by
-    simp only [heT1, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
-      List.prod_cons, List.prod_nil, mul_one, pow_succ, pow_zero, one_mul, mul_assoc]
+    simp -implicitDefEqProofs only [heT1, List.reverse_cons, List.reverse_nil, List.nil_append,
+      List.cons_append, List.prod_cons, List.prod_nil, mul_one, pow_succ, pow_zero, one_mul,
+      mul_assoc]
   rw [e4] at h4
   exact h4
 
@@ -101,7 +98,7 @@ theorem repW_hewT1 : RepW 8330 PairHe.wT1 heT1 :=
 theorem he_card_order (m : ℕ) (hm : 0 < m) :
     Nat.card {x : heChain.originalSubgroup // orderOf x = m} = countOrd PairHe.bs m heBlocks := by
   rw [card_orderOf_coe, countOrd_eq]
-  exact card_eq_countW heChainArrays (by norm_num) heChain_check.1 he_groups
+  exact card_eq_countW heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1 he_groups
     (Pr := fun g => orderOf g = m) fun w g hw hg => ordB_iff he_baseFaithful he_bs_lt hw hg hm
 
 theorem he_orderOf_of_word
@@ -118,7 +115,7 @@ theorem orderOf_heGenPerm_zero :
 theorem orderOf_heT1 :
     orderOf heT1 = 2 := by
   have h := PairHe.classes.1
-  rw [he_cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHeCheck.cl_eq] at h
   exact he_orderOf_of_word repW_hewT heT1_mem (by norm_num)
     (h (PairHe.wT, PairHe.closureOf PairHe.wT) (List.mem_cons_of_mem _ List.mem_cons_self))
 
@@ -139,7 +136,7 @@ theorem hePartners_rep
     (hx : x ∈ heChain.originalSubgroup) :
     hePartners x = countPair PairHe.bs 7 w PairHe.conds heBlocks := by
   rw [hePartners, countPair_eq]
-  exact card_eq_countW heChainArrays (by norm_num) heChain_check.1 he_groups
+  exact card_eq_countW heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1 he_groups
     (Pr := fun y => orderOf y = 7 ∧ PatRel PairHe.conds x y) fun y yg hy hyP => by
       rw [pairPred, Bool.and_eq_true, ordB_iff he_baseFaithful he_bs_lt hy hyP (by norm_num),
         condsOK_iff he_baseFaithful he_bs_lt hw hy hx hyP (by decide)]
@@ -188,7 +185,7 @@ theorem heInvols_nodup : heInvols.Nodup :=
 theorem he_closure_sizes :
     (PairHe.closureOf PairHe.wA).1.size = 24990 ∧ (PairHe.closureOf PairHe.wT).1.size = 187425 := by
   have h := PairHe.classes.2.2.2
-  rw [he_cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHeCheck.cl_eq] at h
   simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at h
   exact h
 
@@ -209,7 +206,7 @@ theorem he_closure_conj
   obtain ⟨nf, hnf, rfl⟩ := List.mem_map.1 he
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hnf
   rw [Array.length_toList] at hk
-  have := closureOK_spec heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
+  have := closureOK_spec heChainArrays (chainCheckFacts CertificateChecks.KernelSpor.He2112.facts.1) heChain_valid.1
     he_baseFaithful he_bs_lt he_gens hw hx₀ h k hk
   rw [getElem!_pos _ k hk] at this
   obtain ⟨-, d, hd, hde⟩ := this
@@ -218,14 +215,14 @@ theorem he_closure_conj
 theorem heE1_conj :
     ∀ e ∈ heE1, ∃ d ∈ heChain.originalSubgroup, e = d * heGenPerm 0 * d⁻¹ := by
   have h := PairHe.classes.2.1
-  rw [he_cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHeCheck.cl_eq] at h
   exact he_closure_conj repW_hewA (heGenPerm_mem_orig (by norm_num))
     (h (PairHe.wA, PairHe.closureOf PairHe.wA) List.mem_cons_self)
 
 theorem heE2_conj :
     ∀ e ∈ heE2, ∃ d ∈ heChain.originalSubgroup, e = d * heT1 * d⁻¹ := by
   have h := PairHe.classes.2.1
-  rw [he_cl_eq] at h
+  rw [CertificateChecks.KernelSporSch.PHeCheck.cl_eq] at h
   exact he_closure_conj repW_hewT heT1_mem
     (h (PairHe.wT, PairHe.closureOf PairHe.wT) (List.mem_cons_of_mem _ List.mem_cons_self))
 

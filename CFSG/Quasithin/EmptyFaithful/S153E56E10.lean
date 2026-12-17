@@ -86,13 +86,6 @@ theorem geo56_V_comm_E :
       quasithinOmegaOneCenter T ⊔ conjSubgroup (quasithinOmegaOneCenter T) y :=
   V_comm_E ⟨h113, c, hy, iJ, hrank⟩
 
-omit [Finite G] h113 cx c hy hrank in
-theorem geo56_EN :
-    Subgroup.normalizer
-        ((quasithinOmegaOneCenter T ⊔ conjSubgroup (quasithinOmegaOneCenter T) y : Subgroup G) :
-          Set G) ≤
-      Subgroup.normalizer ((Egp153 T M V₁ Mc y : Subgroup G) : Set G) := iJ.normal_E
-
 theorem concl56_comm_XF :
     ⁅Xgp153 T M V₁ Mc y, Fgp153 T M V₁ Mc y⁆ ≤ Egp153 T M V₁ Mc y := by
   have H : Hyps56 cx N₁ N₂ g s y := ⟨h113, c, hy, iJ, hrank⟩

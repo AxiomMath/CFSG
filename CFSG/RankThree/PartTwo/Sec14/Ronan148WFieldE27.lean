@@ -11,6 +11,7 @@ import CFSG.RankThree.Asc83Table.Automizer
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_two_local_model (hK : PiField π p f K) (hq : ModThree π (p ^ f)
 
 theorem kF148FieldE27 : KF148FieldE27 := by
   intro X _ _ p f _ hf hiso h9 h2 E hE hE27
-  obtain ⟨π, K, _, hK, hq, ⟨φX⟩⟩ := Sec13.exists_projImage_model hf hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φX⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hf hiso
   obtain ⟨B, hBE, hB9, T, hT, hT2, hBT⟩ := exists_two_local_model hK hq h9 h2
     (E.map (MulAut.congr φX).toMonoidHom) (hE.map _)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr φX).injective, hE27])

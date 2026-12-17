@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MTrans
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,11 +15,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-theorem ff6m_sq_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
 theorem ff6m_model_data (h : IsOm6M L) {s : G} (hs2 : orderOf s = 2)
     (hsn : s ∈ normalizer (L : Set G)) :
     ∃ (V : Type) (_ : AddCommGroup V) (_ : Module (ZMod 3) V) (_ : FiniteDimensional (ZMod 3) V)
@@ -28,7 +25,7 @@ theorem ff6m_model_data (h : IsOm6M L) {s : G} (hs2 : orderOf s = 2)
   obtain ⟨V, _, _, _, Q, hQ, e, hdim, hsgn⟩ := ff6m_exists_model h
   obtain ⟨x, hx⟩ := ff_exists_induces hQ (Or.inr ⟨hdim, Or.inr hsgn⟩) e hsn
   exact ⟨V, inferInstance, inferInstance, inferInstance, Q, hQ, e, x, hdim, hsgn, hx,
-    ff6m_induces_sq hQ (by omega) e hx (ff6m_sq_of_orderOf_eq_two hs2)⟩
+    ff6m_induces_sq hQ (by omega) e hx (mul_self_eq_one_of_orderOf_eq_two hs2)⟩
 
 section Cover
 
@@ -41,7 +38,7 @@ theorem ff6m_cover_of_model (h : IsOm6M L) {hQ : Q.Nondegenerate}
     (hs2 : orderOf s = 2) :
     ∃ ρ : ↥(L ⊓ centralizer ({s} : Set G)) →* ↥(ffFix hQ (by omega) x), OddCentralCover ρ := by
   obtain ⟨ρ, hρ, -⟩ := ff6m_exists_centCover hQ (by omega) e (ff6m_odd_center h) hs
-    (ff6m_sq_of_orderOf_eq_two hs2)
+    (mul_self_eq_one_of_orderOf_eq_two hs2)
   exact ⟨ρ, hρ⟩
 
 theorem ff6m_bot_of_solvable (h : IsOm6M L) {hQ : Q.Nondegenerate}

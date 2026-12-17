@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeakNbr
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

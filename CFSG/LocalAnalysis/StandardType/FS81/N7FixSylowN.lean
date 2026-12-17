@@ -1,14 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7FixSylowA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
 
 open scoped Matrix
-
-private lemma q2nN7_neg_eq_self_zmod3 : ∀ a : ZMod 3, -a = a → a = 0 := by decide
 
 private lemma q2nN7_exists_ne_zero_ne {i : Fin 8} (_hi : i ≠ 0) :
     ∃ j : Fin 8, j ≠ 0 ∧ j ≠ i := by
@@ -71,7 +71,7 @@ theorem eq_smul_e0_of_fixed {v : Fin 8 → ZMod 3} (hv : ∀ f ∈ S.F1, S.ρ f 
       simpa only [q2nN7_sgn_mulVec] using congrFun hfixv i
     have hnegi : -v i = v i := by
       simpa [Finset.mem_insert, Finset.mem_singleton] using hcoord
-    exact q2nN7_neg_eq_self_zmod3 (v i) hnegi
+    exact ggQ2x_neg_eq_self_zero (v i) hnegi
   refine ⟨v 0, ?_⟩
   funext i
   by_cases hi : i = 0

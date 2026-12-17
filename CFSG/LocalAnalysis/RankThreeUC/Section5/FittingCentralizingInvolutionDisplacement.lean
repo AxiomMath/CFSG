@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.Section5.DeltaTransitivity
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.CommRankDef
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -52,7 +53,7 @@ private theorem exists_component_not_centralized (hO2 : CFSG.pCore 2 G = ⊥) {t
     rw [Nat.card_zpowers, ht]
     simp
   have hle2 :=
-    CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting hP (Subgroup.zpowers_le.2 htF')
+    Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hP (Subgroup.zpowers_le.2 htF')
   rw [hO2] at hle2
   have ht1 : t = 1 := Subgroup.mem_bot.1 (hle2 (Subgroup.mem_zpowers t))
   rw [ht1, orderOf_one] at ht
@@ -77,7 +78,7 @@ theorem lt_commRank_of_centralizes_fittingSubgroup {p : ℕ} {P T B : Subgroup G
   have hS : Setting G p P T B := hc.oddPrimeClassTwoAction.setting
   have hF := hc.faithfulBinaryIrreducibleAction
   have : FiniteDimensional (ZMod 2) V :=
-    CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional.finiteDimensional_of_irreducible
+    finiteDimensional_of_irreducible
       ρ hF.irreducible
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hS.prime⟩

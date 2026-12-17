@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenFpf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,12 +16,6 @@ open Subgroup Equiv
 section Inner
 
 variable {X : Type*} [Group X]
-
-theorem hom_trivial_of_perfect {P : Type*} [Group P] (hP : commutator P = ⊤) {M : Type*}
-    [CommGroup M] (f : P →* M) (x : P) : f x = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f
-  rw [hP] at h
-  exact MonoidHom.mem_ker.1 (h (Subgroup.mem_top x))
 
 theorem exists_inner_hom {K P : Subgroup X} {m : ℕ} (hm5 : 5 ≤ m) (hm6 : m ≠ 6)
     (eK : ↥K ≃* alternatingGroup (Fin m)) (hP : ⁅P, P⁆ = P)
@@ -44,7 +41,7 @@ theorem exists_inner_hom {K P : Subgroup X} {m : ℕ} (hm5 : 5 ≤ m) (hm6 : m �
   have hsign : ∀ p, ϑ p ∈ alternatingGroup (Fin m) := by
     intro p
     rw [Perm.mem_alternatingGroup]
-    exact hom_trivial_of_perfect hperf.commutator_eq_top (Perm.sign.comp ϑ) p
+    exact ae8d_trivial_of_perfect hperf.commutator_eq_top (Perm.sign.comp ϑ) p
   let κ : ↥P →* ↥K := eK.symm.toMonoidHom.comp (ϑ.codRestrict (alternatingGroup (Fin m)) hsign)
   refine ⟨κ, fun p k => ?_⟩
   have h1 : ι (ϑ p) = (MulAut.congr eK) (φ p) := ι.apply_symm_apply _
@@ -164,22 +161,6 @@ section Toggle
 
 variable {X : Type*} [Group X]
 
-theorem map_conj_mul (p q : X) (K : Subgroup X) :
-    K.map (MulAut.conj (p * q)).toMonoidHom =
-      (K.map (MulAut.conj q).toMonoidHom).map (MulAut.conj p).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (K : Subgroup X) : K.map (MulAut.conj (1 : X)).toMonoidHom = K := by
-  ext x
-  simp
-
-theorem map_conj_inj (p : X) {A B : Subgroup X}
-    (h : A.map (MulAut.conj p).toMonoidHom = B.map (MulAut.conj p).toMonoidHom) : A = B :=
-  Subgroup.map_injective (MulAut.conj p).injective h
-
 theorem perfect_normalizes_of_two {K K' P : Subgroup X} (hne : K ≠ K') (hP : ⁅P, P⁆ = P)
     (hK : ∀ p ∈ P, K.map (MulAut.conj p).toMonoidHom = K ∨
       K.map (MulAut.conj p).toMonoidHom = K')
@@ -200,7 +181,7 @@ theorem perfect_normalizes_of_two {K K' P : Subgroup X} (hne : K ≠ K') (hP : �
     exact map_conj_inj p (h1.trans h.symm)
   have hmul : ∀ p ∈ P, ∀ q ∈ P, F (p * q) ↔ (F p ↔ F q) := by
     intro p hp q hq
-    have hpq : c (p * q) K = c p (c q K) := map_conj_mul p q K
+    have hpq : c (p * q) K = c p (c q K) := LieType.Chevalley.map_conj_mul p q K
     by_cases hfq : F q
     · have : c (p * q) K = c p K := by rw [hpq]; exact congrArg (c p) hfq
       simp only [F, this]
@@ -220,7 +201,7 @@ theorem perfect_normalizes_of_two {K K' P : Subgroup X} (hne : K ≠ K') (hP : �
           show c (p * q) K = K
           rw [hpq, h2.1, h3.2]
         tauto
-  have hone : F 1 := map_conj_one K
+  have hone : F 1 := map_conj_one' K
   have hinv : ∀ p ∈ P, F p⁻¹ ↔ F p := by
     intro p hp
     have := hmul p hp p⁻¹ (P.inv_mem hp)

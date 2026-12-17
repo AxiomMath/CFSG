@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLargeTorusCore
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,14 +88,14 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_large_torus {p : �
               ((P'⁻¹ : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) ∧
         omegaTorus P' ≤ (projHom (MonoidHom.id (GL (Fin p) F))).range ∧
         ∀ y ∈ detOneTorus P', ∀ hy : y ∈ (projHom (MonoidHom.id (GL (Fin p) F))).range,
-          rangeLift (conjAut p F) (MonoidHom.id _) (conjAut_eq_one_iff hp3) ⟨y, hy⟩ ∈ Inn := by
+          rangeLift (conjAut p F) (MonoidHom.id _) (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hp3) ⟨y, hy⟩ ∈ Inn := by
     intro P ζ _ hζ _ hP
     refine ⟨P, hP, fun y _ => hJ y, fun y hy hyJ => ?_⟩
     obtain ⟨f, hf, rfl⟩ := mem_detOneTorus hy
-    set X := P * TauCeti.diagGL (fun i => (f i : Fˣ)) * P⁻¹
+    set X := P * Matrix.GeneralLinearGroup.diagonal (fun i => (f i : Fˣ)) * P⁻¹
     have hXdet : (X : Matrix (Fin p) (Fin p) F).det = 1 := by
       rw [Units.val_mul, Units.val_mul, Matrix.coe_units_inv, det_conj P.isUnit,
-        TauCeti.diagGL_coe, det_diagonal]
+        Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal]
       exact hf
     have hlift : (⟨mk X, hyJ⟩ : (projHom (MonoidHom.id (GL (Fin p) F))).range) =
         (projHom (MonoidHom.id (GL (Fin p) F))).rangeRestrict X := rfl
@@ -105,7 +106,7 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_large_torus {p : �
     exact ⟨_, rfl⟩
   obtain ⟨U, hUC, hUab, hUp, hUcard, hchar, hnormal, hdU, hVrank, hΔ, hΔH⟩ :=
     large_torus_of_frame hp hp5 (conjAut p F) (MonoidHom.id _) Function.injective_id
-      (conjAut_eq_one_iff hp3) Inn hInnN hIN D hDL hDab hDp hcard hna hdD hd1 hAd hAdet hframe
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hp3) Inn hInnN hIN D hDL hDab hDp hcard hna hdD hd1 hAd hAdet hframe
   rw [← linearAutGroup_eq_range] at hUC hchar
   exact ⟨U, hUC, hUab, hUp, hUcard, hchar, hnormal, hdU, hVrank, hΔ, hΔH⟩
 

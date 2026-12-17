@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.SingularPairPerp
 public import CFSG.ClassicalGroups.Orthogonal.Lines
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_pair_in_perp_of_ne (hQ : (polarBilin Q').Nondegenerate)
     ∃ x₁ x₂ : ι → K, Q' x₁ = 0 ∧ Q' x₂ = 0 ∧ polar Q' x₁ x₂ = 1 ∧ polar Q' x₁ u = 0 ∧
       polar Q' x₁ w = 0 ∧ polar Q' x₂ u = 0 ∧ polar Q' x₂ w = 0 := by
   have hww : polar Q' w w = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   let U : Submodule K (ι → K) :=
     LinearMap.ker (polarBilin Q' u) ⊓ LinearMap.ker (polarBilin Q' w)
   have hmem : ∀ x, x ∈ U ↔ polar Q' u x = 0 ∧ polar Q' w x = 0 := by

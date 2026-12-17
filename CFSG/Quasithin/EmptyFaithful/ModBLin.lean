@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -80,32 +81,6 @@ section F4
 
 variable {F : Type} [Field F] [Fintype F]
 
-theorem f4_pow_three (hF : Fintype.card F = 4) {c : F} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [hF] at this
-
-theorem f4_exists_omega (hF : Fintype.card F = 4) : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype.card F ≤ 2 := by
-    have : (Finset.univ : Finset F) ⊆ {0, 1} := fun x _ => by
-      by_cases h0 : x = 0
-      · simp [h0]
-      · simp [hcon x h0]
-    calc Fintype.card F = (Finset.univ : Finset F).card := Finset.card_univ.symm
-      _ ≤ ({0, 1} : Finset F).card := Finset.card_le_card this
-      _ ≤ 2 := Finset.card_le_two
-  omega
-
-theorem f4_two_eq_zero (hF : Fintype.card F = 4) : (2 : F) = 0 := by
-  have h4 : (4 : F) = 0 := by
-    have := card_nsmul_eq_zero (G := F) (x := (1 : F))
-    rw [hF] at this
-    simpa using this
-  have : (2 : F) * 2 = 0 := by rw [← h4]; norm_num
-  exact mul_self_eq_zero.mp this
-
 end F4
 
 section Scalar
@@ -114,7 +89,7 @@ variable {F : Type} [Field F] [Fintype F]
 
 theorem f4_omega_sq (hF : Fintype.card F = 4) {ω : F} (h0 : ω ≠ 0) (h1 : ω ≠ 1) :
     ω ^ 2 + ω + 1 = 0 := by
-  have h3 := f4_pow_three hF h0
+  have h3 := pow_three_eq_one hF h0
   have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
     have : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
     rw [this, h3, sub_self]
@@ -135,7 +110,7 @@ theorem f4_cases (hF : Fintype.card F = 4) {c : F} (h0 : c ≠ 0) (h1 : c ≠ 1)
   by_contra hcon
   push Not at hcon
   obtain ⟨ht0, ht1, htc, htc1⟩ := hcon
-  have h2 : (2 : F) = 0 := f4_two_eq_zero hF
+  have h2 : (2 : F) = 0 := two_eq_zero_of_card_eq_four hF
   have hc1 : c + 1 ≠ 0 := by
     intro h
     apply h1
@@ -157,7 +132,7 @@ theorem eq_one_of_pow_two_pow (hF : Fintype.card F = 4) {l : F} {k : ℕ} (h : l
   have hl0 : l ≠ 0 := by
     rintro rfl
     simp at h
-  have h3 := f4_pow_three hF hl0
+  have h3 := pow_three_eq_one hF hl0
   have hd : orderOf l ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
   have hd3 : orderOf l ∣ 3 := orderOf_dvd_of_pow_eq_one h3
   have hc : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left _ (by norm_num)
@@ -191,7 +166,7 @@ theorem line_of_card_four (hF : Fintype.card F = 4) (A : AddSubgroup (Fin 3 → 
 
 theorem pow_eq_one_dvd_three (hF : Fintype.card F = 4) {μ : F} (h0 : μ ≠ 0) (h1 : μ ≠ 1) {d : ℕ}
     (h : μ ^ d = 1) : 3 ∣ d := by
-  have h3 := f4_pow_three hF h0
+  have h3 := pow_three_eq_one hF h0
   have hd : orderOf μ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
   rcases (Nat.dvd_prime Nat.prime_three).1 hd with h' | h'
   · exact absurd (orderOf_eq_one_iff.mp h') h1
@@ -209,12 +184,12 @@ theorem scalar_of_central (hF : Fintype.card F = 4) (N : Subgroup K) [N.Normal]
     (hperf : commutator (K ⧸ N) = ⊤) (ρ : K →* GL (Fin 3) F) (hN : ∀ n ∈ N, ρ n = 1)
     (z : K) (hz1 : ρ z ≠ 1) (hz3 : ρ z ^ 3 = 1) (hc : ∀ k, ρ z * ρ k = ρ k * ρ z) :
     ∃ c : F, c ≠ 0 ∧ c ≠ 1 ∧ ∀ v, (ρ z : Matrix (Fin 3) (Fin 3) F) *ᵥ v = c • v := by
-  obtain ⟨ω, hω0, hω1⟩ := f4_exists_omega hF
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hF
   have hω2 := f4_omega_sq hF hω0 hω1
-  have hω3 := f4_pow_three hF hω0
+  have hω3 := pow_three_eq_one hF hω0
   have h3 : (3 : F) = 1 := by
     have : (3 : F) = 2 + 1 := by norm_num
-    rw [this, f4_two_eq_zero hF, zero_add]
+    rw [this, two_eq_zero_of_card_eq_four hF, zero_add]
   set g : Matrix (Fin 3) (Fin 3) F := (ρ z : Matrix (Fin 3) (Fin 3) F) with hg
   have hg3 : ∀ v, g *ᵥ (g *ᵥ (g *ᵥ v)) = v := by
     intro v
@@ -309,7 +284,7 @@ theorem scalar_of_central (hF : Fintype.card F = 4) (N : Subgroup K) [N.Normal]
         hcycle hb hb' v (g *ᵥ v) (g *ᵥ (g *ᵥ v)) rfl rfl (hg3 v)
       apply Units.ext
       apply Matrix.toLin'.injective
-      exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply] using key v
+      exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using key v
     · refine ⟨ω ^ 2, hω'0, hω'1, fun v => ?_⟩
       exact (hEmem _ v).1 (by rw [ht']; trivial)
   · refine ⟨ω, hω0, hω1, fun v => ?_⟩
@@ -395,7 +370,7 @@ theorem commute_of_fixing (hF : Fintype.card F = 4) {S : Type*} [Group S] (hS : 
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simp only [Matrix.toLin'_apply, Units.val_mul, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_mul, ← Matrix.mulVec_mulVec]
   have e1 : (ρ t : Matrix (Fin 3) (Fin 3) F) *ᵥ x = x + ((ρ t : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x) := by
     abel
   have e2 : (ρ s : Matrix (Fin 3) (Fin 3) F) *ᵥ x = x + ((ρ s : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x) := by

@@ -12,12 +12,6 @@ namespace KD8ab
 
 open KD7
 
-theorem even_cases : ∀ e e₀ b : ZMod 8, dbit8 e = 0 → dbit8 e₀ = 0 → (b = 2 ∨ b = 6) →
-    e = e₀ ∨ e = 4 + e₀ ∨ e = b + e₀ ∨ e = 4 + b + e₀ := by decide
-
-theorem refl_inv_transl : ∀ e b : ZMod 8,
-    aff8 (-1) e * aff8 1 b * (aff8 (-1) e)⁻¹ = (aff8 1 b)⁻¹ := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -87,7 +81,7 @@ theorem card_B : Nat.card S.B = 8 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (z_sq S) (z_ne_one S)]
   have htz : t ∉ zpowers S.z := fun h => t_not_mem_L (A := A) (zpowers_le.mpr (z_mem_L S) h)
   have hzt : ElemAbelianTwo (zpowers S.z ⊔ zpowers t : Subgroup X) :=
-    Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) (L2K.t_sq (A := A))
+    HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) (L2K.t_sq (A := A))
       fun _ ha => comm_zpowers_z S A.t_mem_T ha
   have hk : S.k ∉ (zpowers S.z ⊔ zpowers t : Subgroup X) := by
     intro h
@@ -105,21 +99,16 @@ theorem card_B : Nat.card S.B = 8 := by
   rw [Sec7.card_sup_of_not_mem hzt C.k_sq hk hk', Sec7.card_sup_of_not_mem
     (elemAbelianTwo_z S) (L2K.t_sq (A := A)) htz (fun _ ha => comm_zpowers_z S A.t_mem_T ha), hz]
 
-theorem B_le_E (r : X) : S.B ≤ S.E r := by
-  rw [B_eq]
-  exact sup_le (sup_le (zpowers_le.mpr (Frame.z_mem_E r)) (zpowers_le.mpr (Frame.t_mem_E r)))
-    (zpowers_le.mpr (Frame.k_mem_E r))
-
 variable {S} in
 theorem frame_yF_not_mem_B (F : Frame S) : F.yF ∉ S.B := by
   intro h
   have hB : S.B ≤ (zpowers S.z ⊔ zpowers F.kF) ⊔ zpowers t := by
     rw [B_eq]
-    refine sup_le (sup_le (zpowers_le.mpr (mem_sup_left (mem_sup_left (mem_zpowers _))))
-      (zpowers_le.mpr (mem_sup_right (mem_zpowers _)))) (zpowers_le.mpr ?_)
+    refine sup_le (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))))
+      (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers _)))) (zpowers_le.mpr ?_)
     rcases F.k_eq with h' | h' <;> rw [h']
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_left (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
   rcases Sec7.mem_or_of_mem_sup F.elemAbelianTwo_zk (L2K.t_sq (A := A))
     (fun a ha => (B_comm_B S Frame.t_mem_B ((sup_le (zpowers_le.mpr Frame.z_mem_B)
       (zpowers_le.mpr F.kF_mem_B)) ha))) (hB h) with h1 | h1
@@ -139,10 +128,10 @@ theorem E_eq_B_sup (r : X) : S.E r = S.B ⊔ zpowers r := by
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left Frame.z_mem_B
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left Frame.t_mem_B
-    · exact mem_sup_left Frame.k_mem_B
+    · exact Subgroup.mem_sup_left Frame.z_mem_B
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left Frame.t_mem_B
+    · exact Subgroup.mem_sup_left Frame.k_mem_B
   · exact sup_le (B_le_E S r) (zpowers_le.mpr (Frame.yi_mem_E r))
 
 theorem card_E {r : X} (h : IsRefl S r) : Nat.card (S.E r) = 16 := by

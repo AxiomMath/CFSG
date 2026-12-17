@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepSetDict
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelChart
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKnownDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
 
 public section
 
@@ -36,10 +37,6 @@ private theorem iota_pt {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6} (v : V
     ι (Additive.ofMul (pt ι v)) = v := by
   simp [pt]
 
-private theorem xx_eq_single : xx = Pi.single 5 (1 : ZMod 3) := by
-  funext i
-  fin_cases i <;> simp [xx]
-
 omit [Finite G] in
 private theorem automizer_top_conj {Bs : Subgroup G} {φ : MulAut ↥Bs}
     (hφ : φ ∈ ggAutomizer ⊤ Bs) :
@@ -70,9 +67,6 @@ private theorem pt_mem_L {Bs L : Subgroup G} {x : G} {hxBs : x ∈ Bs}
   refine (hι.2.1 (pt ι v)).mpr ?_
   rwa [iota_pt v]
 
-private theorem setU_bil6_add (u v w : Vec6) : bil6 (u + v) w = bil6 u w + bil6 v w := by
-  simp only [bil6, add_dotProduct]
-
 private theorem setU_bil6_neg (u w : Vec6) : bil6 (-u) w = -bil6 u w := by
   simp only [bil6, neg_dotProduct]
 
@@ -86,9 +80,9 @@ private def setU {Bs : Subgroup G} (ι : Additive ↥Bs ≃+ Vec6) (wv : Vec6) :
     obtain ⟨ha1, ha2, ha3⟩ := ha
     obtain ⟨hb1, hb2, hb3⟩ := hb
     refine ⟨?_, ?_, ?_⟩
-    · rw [ofMul_mul, map_add, setU_bil6_add, ha1, hb1, add_zero]
-    · rw [ofMul_mul, map_add, setU_bil6_add, ha2, hb2, add_zero]
-    · rw [ofMul_mul, map_add, setU_bil6_add, ha3, hb3, add_zero]
+    · rw [ofMul_mul, map_add, bil6_add_left, ha1, hb1, add_zero]
+    · rw [ofMul_mul, map_add, bil6_add_left, ha2, hb2, add_zero]
+    · rw [ofMul_mul, map_add, bil6_add_left, ha3, hb3, add_zero]
   inv_mem' := by
     intro a ha
     obtain ⟨ha1, ha2, ha3⟩ := ha
@@ -132,7 +126,7 @@ private theorem u1_exists {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6} {φ 
     have h' := h (φ⁻¹ u)
     rwa [MulAut.apply_inv_self] at h'
   rw [hu]
-  exact (bil6_isometry hiso _ _).symm
+  exact (isometry_bil6 hiso _ _).symm
 
 omit [Finite G] in
 theorem ggE6Dep_setting_of_frame {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs) (hyBs : y ∈ Bs)

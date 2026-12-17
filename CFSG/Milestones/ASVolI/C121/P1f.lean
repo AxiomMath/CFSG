@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C121.P1e
 public import CFSG.Milestones.ASVolI.C121.P1d
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem charTwo_YS : CharTwo (Y ⊔ baum T) := by
 
 theorem omega_S_eq :
     omegaOneCenterOf (baum T) = omegaOneCenterOf (thompsonJ (burnsideC121_P X R T Y)) := by
-  rw [← c.baum_P, burnsideC121_omegaOneCenter_baum]
+  rw [← c.baum_P, C1Pack.omegaOneCenterOf_baum]
 
 omit [Finite Ω] in
 theorem YS_prod : ∀ x ∈ Y ⊔ baum T, ∃ y ∈ Y, ∃ s ∈ baum T, x = y * s := by
@@ -39,7 +40,7 @@ theorem YS_prod : ∀ x ∈ Y ⊔ baum T, ∃ y ∈ Y, ∃ s ∈ baum T, x = y *
   exact ⟨y, hy, s, hs, rfl⟩
 
 theorem pCore_Y_le_S (hSyl : IsSylowTwoOf (baum T) (Y ⊔ baum T)) : pCoreOf 2 Y ≤ baum T :=
-  (B6.pCoreOf_two_le_of_isSylowTwoOf
+  (Quasithin.pCoreOf_le_of_isSylowTwoOf
     (A4.isSylowTwoOf_inf_normal hSyl le_sup_left c.YS_le_normalizer)).trans inf_le_left
 
 include D
@@ -95,7 +96,7 @@ theorem hasNaturalFstar_n2 (h610 : B_6_10) (h123 : I_2_3) (hn : 2 ≤ n)
       have hO : pCoreOf 2 Y ≤ pCoreOf 2 H₁ :=
         le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYH₁)
           (c.YS_le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 Y)) (pCoreOf_isPGroup 2 Y)
-      exact hO.trans (C124.pCoreOf_le_centralizer hred₁)
+      exact hO.trans (H13.U3.pCoreOf_le_centralizer_of_reduced hred₁)
     · exact absurd (h ▸ inf_le_right) hYV₁
   set B : Subgroup Ω := ⁅W, Y⁆ ⊔ (E ⊓ Subgroup.centralizer (Y : Set Ω)) with hB
   have hEB : E ≤ B := by
@@ -123,7 +124,7 @@ theorem hasNaturalFstar_n2 (h610 : B_6_10) (h123 : I_2_3) (hn : 2 ≤ n)
     exact (Subgroup.mem_normalizer_iff.1 (hH₁B hh) z).1 (hEB hzE)
   have hES : E ≤ S := by
     rw [hE, ← c.omega_S_eq]
-    exact C1GN.omegaOneCenterOf_le_self S
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le S
   have hzN : E ⊓ Subgroup.centralizer (Y : Set Ω) ≤
       Subgroup.normalizer ((⁅W, Y⁆ : Subgroup Ω) : Set Ω) :=
     inf_le_left.trans (hES.trans ((CFSG.ASVolI.burnsideC121_YCtx.S_le_P.trans (CFSG.ASVolI.burnsideC121_YCtx.P_le_H (X := X) (R := R) (T := T) (Y := Y))).trans c.H_le_normalizer_commW))
@@ -144,7 +145,7 @@ theorem hasNaturalFstar_n2 (h610 : B_6_10) (h123 : I_2_3) (hn : 2 ≤ n)
   have hV₁Y : ⁅V₁, Y⁆ ≤ ⁅W, Y⁆ := (Subgroup.commutator_mono hV₁B le_rfl).trans hBY
   have hVL : ⁅V₁, Y⁆ ≠ ⊥ := fun h =>
     hYV₁ (Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h))
-  obtain ⟨-, -, hFstar₁, -⟩ := C124.B2_10_2 hV₁el hred₁ (B6.pCoreOf_two_le_of_isSylowTwoOf hSyl)
+  obtain ⟨-, -, hFstar₁, -⟩ := C124.B2_10_2 hV₁el hred₁ (Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl)
     le_rfl hSyl hYH₁ c.YS_le_normalizer c.YS_prod hVL (Or.inl (CFSG.ASVolI.burnsideC121_YCtx.isQuasisimple_quot D hn))
   have hfA : fstarAut H₁ V₁ = autOn Y V₁ := by
     unfold fstarAut
@@ -210,7 +211,7 @@ theorem hasNaturalFstar_n2 (h610 : B_6_10) (h123 : I_2_3) (hn : 2 ≤ n)
       apply Subtype.ext
       exact (convI_eq_one_iff hV₁el ⟨k, hKN k.2⟩).2 h
   have hα'r : α'.range = commutator SL(2, F) := by
-    rw [MonoidHom.range_eq_top.2 hα's, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+    rw [MonoidHom.range_eq_top.2 hα's, Vol2.KGNat.commutator_SL2_eq_top h4]
   have hVK : ⁅V₁, K⁆ ≤ ⁅W, Y⁆ := by
     rw [Subgroup.commutator_le]
     intro v hv k hk
@@ -256,7 +257,7 @@ theorem hasNaturalFstar_n2 (h610 : B_6_10) (h123 : I_2_3) (hn : 2 ≤ n)
         rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
         exact hle
       rw [CFSG.CGT.PushingUpLit.SixThree.commutator_commutator_eq c.noTwoQuotient
-        (B2F.isPGroup_of_isElemAbelian hV₁el) hYN₁] at h3
+        (G92.isPGroup_two_of_elem hV₁el) hYN₁] at h3
       exact hVL h3
     have hAtop := burnsideC121_sl2_irreducible A hAinv hAne
     intro x

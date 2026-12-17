@@ -1,20 +1,14 @@
 module
 
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.HeringUnitary
 
 open CFSG.Assembly.RankThreeEven (projSU)
-
-theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : (2 : ℕ) ^ m % 3 = 2 := by
-  obtain ⟨j, rfl⟩ := hm
-  induction j with
-  | zero => norm_num
-  | succ k ih =>
-    have e : (2 : ℕ) ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by ring
-    rw [e, Nat.mul_mod, ih]
 
 theorem exists_unit_cube_ne_one {m : ℕ} (hm : Odd m) :
     ∃ ω : (GaloisField 2 (2 * m))ˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
@@ -127,28 +121,12 @@ theorem mk_mem_projSU {m : ℕ} (g : Matrix.GeneralLinearGroup (Fin 3) (GaloisFi
   refine Subgroup.mem_map.mpr ⟨g, Subgroup.subset_closure ?_, rfl⟩
   exact ⟨hdet, hg⟩
 
-theorem mem_zpowers_three_cases {G : Type*} [Group G] {x y : G} (hx3 : x ^ 3 = 1)
-    (hx1 : x ≠ 1) (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h3 : ((orderOf x : ℕ) : ℤ) = 3 := by rw [hord]; norm_num
-  rw [← zpow_mod_orderOf, h3] at hk
-  have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk3 with h | h | h
-  · left
-    rw [← hk, h, zpow_zero]
-  · right; left
-    rw [← hk, h, zpow_one]
-  · right; right
-    simp [← hk, h]
-
 theorem exists_commuting_order_three_projSU {m : ℕ} (hm : Odd m) :
     ∃ x y : projSU 3 2 m, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x ≠ 1 ∧ x * y = y * x ∧
       y ∉ Subgroup.zpowers x := by
   obtain ⟨ω, hω3, hω1⟩ := exists_unit_cube_ne_one hm
   have hQ0 : (2 : ℕ) ^ m ≠ 0 := by positivity
-  have hQmod : (2 : ℕ) ^ m % 3 = 2 := two_pow_mod_three_of_odd hm
+  have hQmod : (2 : ℕ) ^ m % 3 = 2 := two_pow_mod_three_odd hm
   have hw3 : (ω : GaloisField 2 (2 * m)) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
   have hw1 : (ω : GaloisField 2 (2 * m)) ≠ 1 := fun h => hω1 (Units.val_eq_one.mp h)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,7 +111,7 @@ theorem not_inner_of_moves_normal (hcard : Nat.card Y = 168)
     (hαV : ∃ v ∈ V, α v ∉ V) : ¬ ∃ k : Y, ∀ y, α y = k * y * k⁻¹ := by
   rintro ⟨k, hk⟩
   have hkP : k ∈ normalizer (P : Set Y) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro a ha
     rw [← hk]
     exact hαP a ha
@@ -204,16 +206,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {T M H S L K : Subgroup G} {s x z₁ z₂ : G}
 
-theorem card_psl27 : Nat.card PSL(2, ZMod 7) = 168 := by
-  have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
-  have hF : ringChar (ZMod 7) ≠ 2 := by
-    rw [ZMod.ringChar_zmod_n]; norm_num
-  have h5 : 5 ≤ Fintype.card (ZMod 7) := by simp
-  have h := CFSG.QuasithinUnique.K1.psl2_card_mul_two hF h5
-  simp only [ZMod.card] at h
-  have h' : Nat.card PSL(2, ZMod 7) * 2 = 336 := h.trans (by norm_num)
-  omega
-
 omit [Finite G] in
 theorem A3A3K.blockU_ne_conjR_x [Finite G] (hK : A3A3K T M H S L s x z₁ z₂ K) :
     blockU L ≠ conjR (blockU L) x := by
@@ -250,7 +242,7 @@ theorem A3A3K.card_K_eq
     : Nat.card K = 168 := by
   obtain ⟨e⟩ := hK.nonempty_psl27 hD h27_1 hI hc
   rw [Nat.card_congr e.toEquiv]
-  exact card_psl27
+  exact CFSG.LocalAnalysis.ComponentInitial.card_PSL_two_zmod_seven
 
 theorem A3A3K.card_Ks_eq
     : Nat.card ↥(conjR K s) = 168 := by
@@ -265,7 +257,7 @@ theorem A3A3K.l2pData_Ks
 theorem A3A3K.card_sup_K_Ks
     : Nat.card ↥(K ⊔ conjR K s) = 168 * 168 := by
   have hN : K ≤ normalizer (conjR K s : Set G) :=
-    C5.le_normalizer_of_commute (hK.comm_K_Ks hD h27_1 hI hc)
+    shift_le_normalizer_of_comm (hK.comm_K_Ks hD h27_1 hI hc)
   have h := C5.card_sup_mul_card_inf_of_le_normalizer hN
   rw [hK.inf_K_Ks hD h27_1 hI hc, Subgroup.card_bot, mul_one, hK.card_Ks_eq hD h27_1 hI hc,
     hK.card_K_eq hD h27_1 hI hc] at h

@@ -32,7 +32,7 @@ theorem hasFixedThreePair_or_irred_lin {ℓ f : ℕ} [Finite K] [hℓ : Fact ℓ
   have hA3 : conjAut n K (A ^ 3) = 1 := by
     rw [map_pow, ← hβA]; exact hβ3
   obtain ⟨c, hcA⟩ :=
-    (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn (A ^ 3)).mp hA3
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn (A ^ 3)).mp hA3
   have hM3 : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ 3 =
       (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
     have e := congrArg (fun u : GL (Fin n) K => (u : Matrix (Fin n) (Fin n) K)) hcA
@@ -49,7 +49,7 @@ theorem hasFixedThreePair_or_irred_lin {ℓ f : ℕ} [Finite K] [hℓ : Fact ℓ
     set S : GL (Fin n) K := GeneralLinearGroup.scalar (Fin n) (Units.mk0 x⁻¹ (inv_ne_zero hx0))
       with hS
     have hS1 : conjAut n K S = 1 :=
-      (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn S).2 ⟨_, rfl⟩
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn S).2 ⟨_, rfl⟩
     have hA'm : ((S * A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         x⁻¹ • ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
       rw [Units.val_mul, hS, Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0]
@@ -68,7 +68,7 @@ theorem hasFixedThreePair_or_irred_lin {ℓ f : ℕ} [Finite K] [hℓ : Fact ℓ
       let X : Matrix.SpecialLinearGroup (Fin n) K := ⟨((S * A : GL (Fin n) K) : Matrix _ _ K), hd1⟩
       have hX : Matrix.SpecialLinearGroup.toGL X = S * A := Units.ext rfl
       have : β = MulAut.conj (proj n K X) := by
-        rw [← CFSG.LieType.SeitzGeneration.conjAut_toGL, hX]; exact hβA'
+        rw [← LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL, hX]; exact hβA'
       rw [this]
       exact ⟨proj n K X, rfl⟩
     refine Or.inl ?_

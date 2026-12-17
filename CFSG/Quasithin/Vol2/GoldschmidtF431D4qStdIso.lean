@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,12 +16,6 @@ set_option linter.unusedSectionVars false
 section Field
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {f : ℕ}
-
-theorem charP_two_of_card (hK : Nat.card K = (2 ^ f) ^ 3) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f * 3)
-    (by rw [← Nat.card_eq_fintype_card, hK, pow_mul])
 
 theorem sigma_cube (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ.toRingHom c = c ^ (2 ^ f))
     (c : K) : σ (σ (σ c)) = c := by
@@ -54,13 +49,13 @@ theorem exists_std_iso {f : ℕ} (hD : ChevalleyExceptionalModel D .trialityD4 2
   obtain ⟨c, hTD, hP⟩ := hS.pair e E.yam
   refine ⟨K, hF, hFin, σ, hf, hK, fun c => hσ c, e.trans (MulAut.conj c⁻¹), ?_, ?_⟩
   · rw [map_trans_eq, hTD]
-    exact map_conj_conj_inv _ c
+    exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv _ c
   · rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [map_trans_eq, map_trans_eq, h1, h2, map_conj_conj_inv, map_conj_conj_inv]
+      rw [map_trans_eq, map_trans_eq, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · right
-      rw [map_trans_eq, map_trans_eq, h1, h2, map_conj_conj_inv, map_conj_conj_inv]
+      rw [map_trans_eq, map_trans_eq, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
 
 end Iso

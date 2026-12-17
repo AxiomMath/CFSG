@@ -5,6 +5,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgFin
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltY
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Cbar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1Swap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem fl2_nine_false (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : cent
   have hs : cs s J ≠ J := fun h => hsN (cs_eq_iff_mem_normalizer.mp h)
   obtain ⟨hzJ, hzJ'⟩ := swap_zb hfr hJ hZ hsS hs
   have hJ' : IsComponent (cs s J) := isComponent_cs hJ s
-  have hcomm : ∀ a ∈ cs s J, ∀ b ∈ J, a * b = b * a := Gen.comm_of_ne_components hJ' hJ hs
+  have hcomm : ∀ a ∈ cs s J, ∀ b ∈ J, a * b = b * a := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hJ' hJ hs
   have hEbot : pPrimeCore 2 ↥(J ⊔ cs s J) = ⊥ :=
     pPrimeCore_eq_bot_of_invariant hfr (sup_invariant hfr hJ hs)
   have hEzb : J ⊔ cs s J ≤ centralizer ({zb} : Set A) := by
@@ -102,8 +104,8 @@ theorem fl2_nine_false (hfr : AFrame A zb Sb Vb) (hJ : IsComponent J) (hZ : cent
   rw [hinf, Subgroup.card_bot, mul_one, hPcard, hP'card] at hprod
   have hQc : ∀ x ∈ P ⊔ P', ∀ y ∈ P ⊔ P', x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := Odd87.exists_mul_of_mem_sup' hPP' hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := Odd87.exists_mul_of_mem_sup' hPP' hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPP' hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPP' hy
     calc a * b * (a' * b') = a * (b * a') * b' := by group
       _ = a * (a' * b) * b' := by rw [← hPP' a' ha' b hb]
       _ = (a * a') * (b * b') := by group

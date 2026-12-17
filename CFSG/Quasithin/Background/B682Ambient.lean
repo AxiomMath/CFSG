@@ -2,34 +2,14 @@ module
 
 public import CFSG.Quasithin.Background.E2Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique B6
-
-theorem mem_of_pows_mem_of_coprime {Y : Type*} [Group Y] {N : Subgroup Y} {x : Y} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m ∈ N) (hn : x ^ n ∈ N) : x ∈ N := by
-  have h := Nat.gcd_eq_gcd_ab m n
-  rw [hmn.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ m) ^ (Nat.gcdA m n) * (x ^ n) ^ (Nat.gcdB m n) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact N.mul_mem (N.zpow_mem hm _) (N.zpow_mem hn _)
-
-theorem card_eq_card_map_mul_inf_ker {Y Y' : Type*} [Group Y] [Group Y'] (f : Y →* Y')
-    (H : Subgroup Y) : Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.card_mul_index (f.domRestrict H).ker
-  rw [Subgroup.index_ker] at h
-  have h1 : (f.domRestrict H).range = H.map f := by
-    ext b
-    simp [Subgroup.mem_map]
-  have h3 : Nat.card ↥(f.domRestrict H).ker = Nat.card ↥(H ⊓ f.ker) := by
-    rw [MonoidHom.ker_domRestrict, ← Subgroup.card_map_of_injective H.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [h1, h3] at h
-  rw [← h, mul_comm]
 
 theorem isCyclic_of_pRank_le_one {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {H P : Subgroup Y} (hPH : P ≤ H) (hP : IsPGroup p ↥P)
@@ -111,7 +91,7 @@ theorem sylow_map_eq_pCore (h : MinParabolic (⊤ : Subgroup X) T M) (hsolv : Gr
     obtain ⟨k, hk⟩ := h2P y
     obtain ⟨a, ha⟩ := hP ⟨y, hy⟩
     have ha' : y ^ p ^ a = 1 := congrArg Subtype.val ha
-    refine mem_of_pows_mem_of_coprime (m := 2 ^ k) (n := p ^ a)
+    refine mem_of_pow_mem_of_pow_mem (a := 2 ^ k) (b := p ^ a)
       (Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))) hk ?_
     rw [← map_pow, ha', map_one]
     exact Op.one_mem
@@ -123,7 +103,7 @@ theorem sylow_map_eq_pCore (h : MinParabolic (⊤ : Subgroup X) T M) (hsolv : Gr
     rw [hn, hm]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   have hcP : Nat.card ↥(P.map φ) = Nat.card ↥P := by
-    have h1 := card_eq_card_map_mul_inf_ker φ P
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ P
     rw [(Subgroup.disjoint_of_coprime_natCard hcop).eq_bot, Subgroup.card_bot, mul_one] at h1
     exact h1.symm
   have hcOp : Nat.card ↥Op ≤ Nat.card ↥(P.map φ) := by

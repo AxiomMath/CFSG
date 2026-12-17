@@ -18,12 +18,6 @@ private theorem subtype_conj_comp (ht : t ∈ Bs) :
   simp [MulAut.conj_apply]
 
 omit [Finite G] in
-private theorem map_subtype_map_conj (ht : t ∈ Bs) (K : Subgroup ↥Bs) :
-    (K.map (MulAut.conj (⟨t, ht⟩ : ↥Bs)).toMonoidHom).map Bs.subtype =
-      (K.map Bs.subtype).map (MulAut.conj t).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map, subtype_conj_comp ht]
-
-omit [Finite G] in
 theorem layer_transfer (ht : t ∈ Bs) {J₀ : Subgroup G} (hJ₀ : J₀ ≤ Bs)
     (hI : CFSG.layer ↥Bs ⊓ centralizer ({(⟨t, ht⟩ : ↥Bs)} : Set ↥Bs) = J₀.subgroupOf Bs)
     (hdisj : CFSG.Blueprint.LieModel ↥(CFSG.layer ↥Bs) .PSL 4 2 2 ∨
@@ -68,8 +62,8 @@ theorem layer_transfer (ht : t ∈ Bs) {J₀ : Subgroup G} (hJ₀ : J₀ ≤ Bs)
     refine ⟨K₀.map Bs.subtype, ?_, ?_, ?_, ?_⟩
     · exact lieModel_of_mulEquiv_classical
         (Subgroup.equivMapOfInjective K₀ Bs.subtype hinj).symm (by decide) hK₀
-    · rw [hsup, Subgroup.map_sup, map_subtype_map_conj ht K₀]
-    · rw [← map_subtype_map_conj ht K₀, ← Subgroup.map_commutator, hcomm, Subgroup.map_bot]
-    · rw [← map_subtype_map_conj ht K₀, ← Subgroup.map_inf _ _ _ hinj, hint, Subgroup.map_bot]
+    · rw [hsup, Subgroup.map_sup, GH74.GLS.EvenCore.map_subtype_map_conj ht K₀]
+    · rw [← GH74.GLS.EvenCore.map_subtype_map_conj ht K₀, ← Subgroup.map_commutator, hcomm, Subgroup.map_bot]
+    · rw [← GH74.GLS.EvenCore.map_subtype_map_conj ht K₀, ← Subgroup.map_inf _ _ _ hinj, hint, Subgroup.map_bot]
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

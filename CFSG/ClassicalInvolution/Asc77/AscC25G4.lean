@@ -37,7 +37,7 @@ theorem twinCent6_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag)
       conjSub τ (R.map ψ) = R.map ψ ∧ conjSub τ (R'.map ψ) = R'.map ψ := by
   have he : 1 ≤ e := hadm.2.1
   rcases hcase with ⟨rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩
-  · have h2 : (2 : GaloisField p e) ≠ 0 := C25W.two_ne_zero_gf (p := p) e hp2
+  · have h2 : (2 : GaloisField p e) ≠ 0 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
     exact L4.twinCent6_psl4 h2 ψ hker
       (CFSG.ClassicalInvolution.RouteD.fundamentalSubgroups_psl_subset (m := 3) (by norm_num) hR)
       (CFSG.ClassicalInvolution.RouteD.fundamentalSubgroups_psl_subset (m := 3) (by norm_num)

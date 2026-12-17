@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.D4PlaneP
 import CFSG.Certificates.Kernel.D42KSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -205,10 +208,8 @@ theorem redP_xor (u v : Nat) : redP (u ^^^ v) = redP u ^^^ redP v := by
   simp only [Nat.testBit_xor]
   exact redF_xor _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-theorem toNat_lt (e : GF8) : e.toNat < 8 := e.val.isLt
-
 theorem testBit_toNat_hi (e : GF8) (i : Nat) (hi : 3 ≤ i) : e.toNat.testBit i = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (toNat_lt e)
+  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (RankThree.PartTwo.Sec4.Item434G28.toNat_lt' e)
     (Nat.pow_le_pow_right (by decide) hi : 2 ^ 3 ≤ 2 ^ i))
 
 theorem testBit_encE (v : Nat) (hv : v < 8) (n : Nat) :
@@ -232,7 +233,7 @@ theorem testBit_packL : ∀ (l : List GF8), l.length ≤ 64 → ∀ n : Nat,
   | e :: l, hl, n => by
     have hl' : l.length ≤ 63 := by simp at hl; omega
     have ih := testBit_packL l (by omega)
-    rw [packL, Nat.testBit_or, testBit_encE _ (toNat_lt e), Nat.testBit_shiftLeft]
+    rw [packL, Nat.testBit_or, testBit_encE _ (RankThree.PartTwo.Sec4.Item434G28.toNat_lt' e), Nat.testBit_shiftLeft]
     by_cases h : n % 64 = 0
     · rw [h, List.getD_cons_zero, decide_eq_true rfl, Bool.true_and]
       by_cases h0 : n = 0
@@ -357,22 +358,6 @@ theorem beq_pack {A B : Array GF8} (hA : A.size = 64) (hB : B.size = 64) :
   exact ⟨fun h => h ▸ rfl, packA_inj hA hB⟩
 
 theorem packA_oneArr : packA oneArr = oneP := by decide +kernel
-
-theorem all_congr_mem {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a (by simp), ih fun x hx => h x (by simp [hx])]
-
-theorem any_congr_mem {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.any_cons]
-    rw [h a (by simp), ih fun x hx => h x (by simp [hx])]
 
 theorem contains_pack (l : List (Array GF8)) (y : Array GF8) (hl : ∀ a ∈ l, a.size = 64)
     (hy : y.size = 64) : (l.map packA).contains (packA y) = l.contains y := by
@@ -537,7 +522,7 @@ theorem cover_eq (cs : List D4PlaneCert) :
     rw [Function.comp_apply, D4PlaneCert.elems, List.map_map]
     exact List.map_congr_left fun i _ => (packA_sylowElemAt i).symm
   rw [hOm, hEs, List.all_map]
-  refine all_congr_mem fun x hx => ?_
+  refine all_eq_of fun x hx => ?_
   simp only [Function.comp]
   rw [beq_pack (hOmS x hx) size_oneArr, packA_oneArr]
   refine congrArg (fun t => _ || t) ?_
@@ -546,7 +531,7 @@ theorem cover_eq (cs : List D4PlaneCert) :
     simp only [commutes, commP, Function.comp, beq_pack (size_mulArr _ _) (size_mulArr _ _),
       packA_mulArr]
   rw [List.filter_map, ← List.filter_congr hf, List.all_map]
-  refine all_congr_mem fun y hy => ?_
+  refine all_eq_of fun y hy => ?_
   have hyS : y.size = 64 := hOmS y (List.mem_filter.1 hy).1
   simp only [Function.comp]
   have e3 : [oneP, packA x, mulP (packA x) (packA x)] = [oneArr, x, mulArr x x].map packA := by
@@ -563,7 +548,7 @@ theorem cover_eq (cs : List D4PlaneCert) :
       exact size_mulArr _ _) hyS]
   refine congrArg (fun t => _ || t) ?_
   rw [List.any_map (f := List.map packA)]
-  refine any_congr_mem fun E hE => ?_
+  refine KTabPack.any_congr_mem fun E hE => ?_
   have hES : ∀ p ∈ E, p.size = 64 := by
     intro p hp
     obtain ⟨c, -, rfl⟩ := List.mem_map.1 hE
@@ -572,13 +557,13 @@ theorem cover_eq (cs : List D4PlaneCert) :
   simp only [Function.comp]
   rw [contains_pack E x hES (hOmS x hx), contains_pack E y hES hyS, List.all_map, ← map_planeSpan]
   refine congrArg (fun t => _ && t) ?_
-  refine all_congr_mem fun p hp => ?_
+  refine all_eq_of fun p hp => ?_
   simp only [Function.comp]
   rw [contains_pack _ _ (size_planeSpan x y) (hES p hp)]
 
 theorem pool_eq (c : D4PlaneCert) : c.poolOK = poolP ls (sylowElems.map packA) c := by
   unfold D4PlaneCert.poolOK poolP
-  refine all_congr_mem fun e _ => ?_
+  refine all_eq_of fun e _ => ?_
   simp only [commutes, commP, bne, beq_pack (size_mulArr _ _) (size_mulArr _ _),
     beq_pack (size_sylowElemAt _) size_oneArr, packA_mulArr, packA_oneArr, packA_sylowElemAt,
     packA_wordArr hL]
@@ -605,7 +590,7 @@ theorem target_eq (c : D4PlaneCert) : c.targetOK = targetP ls c := by
     rw [← packA_oneArr, List.getD_map]
     rfl
   rw [hpa]
-  refine all_congr_mem fun j _ => ?_
+  refine all_eq_of fun j _ => ?_
   rw [beq_pack (size_arrProd _) (size_letterArr _), packA_arrProd, packA_letterArr hL,
     List.map_map, hf]
 
@@ -619,7 +604,7 @@ theorem d4PlaneCheck_of {es : List Nat}
   rw [Bool.and_eq_true, cover_eq, hS]
   refine ⟨hC, ?_⟩
   rw [← hP]
-  refine all_congr_mem fun c _ => ?_
+  refine all_eq_of fun c _ => ?_
   rw [pool_eq hL, target_eq hL, hS]
 
 end Twin

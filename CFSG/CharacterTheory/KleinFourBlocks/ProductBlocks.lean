@@ -60,13 +60,6 @@ theorem blockOf_prod_of_signed (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
           (by ring)
       · simpa using localMaxIdeal_zero m hm
 
-theorem charP_two_of_two_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    (h2 : (2 : BlocksAlgInt) ∈ m) : CharP (BlocksAlgInt ⧸ m) 2 := by
-  have : Nontrivial (BlocksAlgInt ⧸ m) := Ideal.Quotient.nontrivial_iff.mpr hm.ne_top
-  refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
-  rw [← map_ofNat (Ideal.Quotient.mk m) 2]
-  exact Ideal.Quotient.eq_zero_iff_mem.mpr h2
-
 theorem le_map_sylow_of_normal {G : Type*} [Group G] {p : ℕ} {P : Subgroup G} [hPn : P.Normal]
     (hP : IsPGroup p P) {g : G} (hPg : P ≤ Subgroup.centralizer ({g} : Set G))
     (S : Sylow p (Subgroup.centralizer ({g} : Set G))) :

@@ -145,3 +145,26 @@ structure OddLie (p : ℕ) (T : Type) [Group T] (d : TauCeti.ValidLieTypeIndex) 
         GLAPLayer p (J ⊓ Subgroup.centralizer (E : Set Ω)) ≠ ⊥
 
 end CFSG.LocalAnalysis.GLTheoremA.S267.Gen
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen.GenHyp
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω] [Finite Ω] {Q : TauCeti.LieTypeIndex → Prop} {p : ℕ} {q : ℕ} {S : Subgroup Ω} {B : Subgroup Ω}
+
+public theorem centModSubgroup_eq (H : GenHyp Q p q S B) :
+    centModSubgroup p S = Subgroup.centralizer (S : Set Ω) := by
+  ext x
+  refine ⟨fun hx => Subgroup.mem_centralizer_iff.2 fun s hs => ?_,
+    fun hx => centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hx)⟩
+  have h := (mem_centModSubgroup.1 hx).2 s hs
+  have hbot : GLAPPrimeCoreOf p S = ⊥ := by
+    unfold GLAPPrimeCoreOf
+    rw [H.core, Subgroup.map_bot]
+  rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
+  exact h
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.Gen.GenHyp

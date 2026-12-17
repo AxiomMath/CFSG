@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinTwin39NotNormal
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineSylow
 public import CFSG.LocalAnalysis.EvenBN.Common.TwoElementary
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.LinLayer
 
 public noncomputable section
 
@@ -79,34 +81,11 @@ theorem mem_normalizer_secCenter (hLE : L ≤ normalizer (E : Set G)) {g : G}
   have h1 := secCenter_conj hLE (inv_mem hgL) (inv_mem hgE) hx
   simpa [mul_assoc] using h1
 
-theorem comm_mul_of_commute {m a b : G} (h : m * b = b * m) : ⁅m, a * b⁆ = ⁅m, a⁆ := by
-  have h1 : b * m * b⁻¹ = m := by rw [← h]; group
-  have h2 : b * m⁻¹ * b⁻¹ = m⁻¹ := by
-    calc b * m⁻¹ * b⁻¹ = (b * m * b⁻¹)⁻¹ := by group
-      _ = m⁻¹ := by rw [h1]
-  calc ⁅m, a * b⁆ = m * a * (b * m⁻¹ * b⁻¹) * a⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = m * a * m⁻¹ * a⁻¹ := by rw [h2]
-    _ = ⁅m, a⁆ := by simp only [commutatorElement_def]
-
 end SecCenter
 
 section Char
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_characteristic [Finite G] {S D : Subgroup G} (hDS : D ≤ S)
-    (hD : (D.subgroupOf S).Characteristic) {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer (D : Set G) := by
-  refine mem_normalizer_fintype fun x hx => ?_
-  set α : MulAut S := S.normalizerMonoidHom ⟨g, hg⟩ with hα
-  have hchar : (D.subgroupOf S).comap α.toMonoidHom = D.subgroupOf S := hD.fixed α
-  have hx' : (⟨x, hDS hx⟩ : S) ∈ D.subgroupOf S := hx
-  have h1 : (⟨x, hDS hx⟩ : S) ∈ (D.subgroupOf S).comap α.toMonoidHom := by rw [hchar]; exact hx'
-  have h2 : α ⟨x, hDS hx⟩ ∈ D.subgroupOf S := h1
-  have : ((α ⟨x, hDS hx⟩ : S) : G) = g * x * g⁻¹ := by simp [hα]
-  rw [← this]
-  exact h2
 
 theorem le_normalizer_of_inf_eq {R L S : Subgroup G} (hRL : R ≤ normalizer (L : Set G))
     (hS : R ⊓ L = S) : R ≤ normalizer (S : Set G) := by
@@ -130,18 +109,6 @@ namespace Data
 
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
-
-theorem lin43o_ker_central (hl : d.LinCtx) :
-    ∀ m ∈ (linπ hl).ker, ∀ x : d.M₂, x * m = m * x := by
-  intro k hk x
-  rw [MonoidHom.mem_ker] at hk
-  have hmem : (⟨(k : G), lin_M₂_le_H hl k.2⟩ : ↥d.s38dH) ∈ d.s38dO := by
-    have h2 := congrArg Subtype.val hk
-    exact (QuotientGroup.eq_one_iff _).1 h2
-  have hk' : (k : G) ∈ (s39a1O d).map (s39a1H d).subtype :=
-    Subgroup.mem_map.2 ⟨⟨(k : G), lin_M₂_le_H hl k.2⟩, hmem, rfl⟩
-  apply Subtype.ext
-  exact (hl.toCaseHyp.s39a1_odd (k : G) hk' (x : G) x.2).symm
 
 @[expose] def lin43oN (d : Data G h) : Subgroup G :=
   Lin43Out.secCenter (d.L₂_le_normalizer_E)
@@ -207,8 +174,8 @@ theorem lin43o_lieModel (hl : d.LinCtx) (k : d.Know12) [(d.lin43oN.subgroupOf d.
         exact hy
       obtain ⟨a, ha, b, hb, rfl⟩ := Common.exists_mul_of_le_normalizer hM₂N y hy'
       have hc : (b : G) * (m : G) = (m : G) * (b : G) :=
-        congrArg Subtype.val (lin43o_ker_central hl m hmk ⟨b, hb⟩)
-      rw [Lin43Out.comm_mul_of_commute hc.symm, commutatorElement_def]
+        congrArg Subtype.val (lins2a_ker_central hl m hmk ⟨b, hb⟩)
+      rw [comm_mul_of_commute hc.symm, commutatorElement_def]
       exact d.E.mul_mem ((mem_normalizer_iff.1 (hM₂N m.2) a).1 ha) (d.E.inv_mem ha)
     · intro hm
       have hcomm : ∀ m' : ↥d.M₂, (m : G) * (m' : G) = (m' : G) * (m : G) := by

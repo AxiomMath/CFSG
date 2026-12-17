@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootClosureL2Chief
 public import CFSG.Timmesfeld.Bridge.RootClosureThree
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem rootThreeL2Stmt_of (h1 : PSL2SylowCoordStmt) (h2 : L2TorusIrredStmt)
     group
   have hax' : ¬ Commute a x := by
     intro hc
-    have h' := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ha)
+    have h' := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one ha)
       (hD.mul_self_eq_one hx)).1 hc)
     rw [hax] at h'
     exact absurd h' (by decide)
@@ -89,7 +90,7 @@ theorem rootThreeL2Stmt_of (h1 : PSL2SylowCoordStmt) (h2 : L2TorusIrredStmt)
       rw [pow_succ', pow_mul, sq]
       exact h'
     rcases hD.2.1 t htD c hc with h2 | h4 | ho
-    · have htc : Commute t c := (commute_iff_mul_sq_eq_one ht2 hc2).2 (by
+    · have htc : Commute t c := (commute_iff_sq_eq_one ht2 hc2).2 (by
         rw [← h2]
         exact pow_orderOf_eq_one _)
       rw [commutatorElement_eq_one_iff_commute.2 htc]

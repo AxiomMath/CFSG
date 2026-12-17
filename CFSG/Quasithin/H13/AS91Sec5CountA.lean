@@ -130,7 +130,7 @@ theorem ncard_Aset_delta (i : Fin 5) {y : G ⧸ c.G1} (hy : y ∈ c.ptsL) (hyx :
   have hhx : h • c.x0 = c.x0 := c.smul_x0_of_mem hh1
   have hhl : h • c.l0 = c.l0 := by
     have : h ∈ stabilizer G c.l0 := by
-      rw [show stabilizer G c.l0 = c.G2 from stabilizer_mk_one c.G2]
+      rw [show stabilizer G c.l0 = c.G2 from MulAction.stabilizer_quotient c.G2]
       exact hh2
     exact MulAction.mem_stabilizer_iff.1 this
   have hy1 : h • y ∈ c.ptsL := by

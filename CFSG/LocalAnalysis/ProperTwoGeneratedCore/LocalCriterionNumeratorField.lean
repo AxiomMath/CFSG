@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorModel
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -14,12 +15,6 @@ open CFSG.BenderSuzuki.PFAppendixIII
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem binary_parameter_predecessor_odd (n : ℕ) (hn : n ≠ 0) :
-    Odd (2 ^ n - 1) := by
-  have hq : 1 ≤ 2 ^ n := Nat.one_le_pow n 2 (by decide)
-  have heven : Even (2 ^ n) := (show Even (2 : ℕ) from by decide).pow_of_ne_zero hn
-  exact (Nat.odd_sub' hq).mpr (by simpa using heven)
 
 theorem original_linear_first_index_and_parameter
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)

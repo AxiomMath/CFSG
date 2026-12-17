@@ -8,7 +8,6 @@ public import Certificates.Kernel.J3Ref.RecN
 public import Certificates.Kernel.Sporadic.OddCore.J3FourGen
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import CFSG.Certificates.Kernel.Common.ForallChunks
-public import CFSG.Certificates.Kernel.Spor.JoinSound
 
 public section
 
@@ -36,30 +35,16 @@ open CFSG.KS.MulH CFSG.KS.PEnumB CFSG.KS.Join CertificateChecks.KernelSpor
 #kc_forall_chunks nHS_all (fun k => nHS k = true) 45 CertificateChecks.KernelJ3Ref.nHS 1
 #kc_forall_chunks nCl_all (fun k => nCl k = true) 27 CertificateChecks.KernelJ3Ref.nCl 1
 
-theorem blocks_spec {f : Nat → Bool} {B N : Nat} (h : ∀ b < N, allBlk (Nat.mul b B) f B = true) :
-    ∀ i < N * B, f i = true := by
-  intro i hi
-  have hB : 0 < B := by
-    rcases Nat.eq_zero_or_pos B with h0 | h0
-    · subst h0
-      simp at hi
-    · exact h0
-  have hb : i / B < N := (Nat.div_lt_iff_lt_mul hB).2 hi
-  have := allBlk_spec (h _ hb) (i % B) (Nat.mod_lt i hB)
-  rwa [show Nat.add (Nat.mul (i / B) B) (i % B) = i by
-    simp only [Nat.add_eq, Nat.mul_eq]
-    exact Nat.div_add_mod' i B] at this
-
 theorem bounded_spec {f : Nat → Bool} {B N bound : Nat} (hN : bound ≤ N * B)
     (h : ∀ b < N, allBlk (Nat.mul b B) (fun c => bIf(Nat.blt c bound, f c, true)) B = true) :
     ∀ c < bound, f c = true := by
   intro c hc
-  have := blocks_spec h c (by omega)
+  have := ON.slice_pt h c (by omega)
   have e : Nat.blt c bound = true := Nat.blt_eq.mpr hc
   simpa [CFSG.KS.Raw.Orb.bIf_eq, e] using this
 
 theorem clsTbl_tab {k : Nat} (hk : k < 10) : clsTbl k = tabT (unpack 6156 13 (J3ClsP k)) := by
-  have h := hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 10) ClsT.all cls_join
+  have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 10) ClsT.all cls_join
     (by norm_num) k hk
   rw [← ClsT.eq] at h
   rw [← tabT_natArr (clsTbl k)]
@@ -120,9 +105,9 @@ theorem enum_of {k cnt m : Nat} {G GI GJ T PL POS SRT SRI HS HSI HV CL : Nat →
       exact hGI j h
     · rw [bothK_ge h]
       exact hGJ _ (by omega)
-  refine ⟨enumOK_of szOK_j3 hG hg (fun j hj => ⟨hgj j hj, (hGJ j hj).1⟩) hh hp hs'
+  refine ⟨enumOK_of CertificateChecks.KernelSporSch.J3KT.szOK' hG hg (fun j hj => ⟨hgj j hj, (hGJ j hj).1⟩) hh hp hs'
     (fun c hc' => findPtK_prod_of_B mj_faith hT hS hc' (hc c hc')) hm,
-    (mulH_sound szOK_j3 hG hg hh hp hs').1, hT⟩
+    (mulH_sound CertificateChecks.KernelSporSch.J3KT.szOK' hG hg hh hp hs').1, hT⟩
 
 end CertificateChecks.KernelJ3Ref
 

@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -113,10 +114,6 @@ theorem conjugateLinearCharacter_injective {D : Subgroup G} (n : Subgroup.normal
     Function.Injective (conjugateLinearCharacter n : (D →* ℂˣ) → (D →* ℂˣ)) := fun ω ω' h => by
   rw [← conjugateLinearCharacter_inv_cancel n ω, h,
     conjugateLinearCharacter_inv_cancel]
-
-theorem orderOf_inv_mul_mul (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective x
-  simpa using h
 
 theorem confined_odd_factor_gives_free_six_element_torus_character_orbit [Finite G]
     (S : Sylow 2 G) (t : G)
@@ -314,7 +311,7 @@ theorem confined_odd_factor_gives_free_six_element_torus_character_orbit [Finite
       calc x * (m⁻¹ * t * m) = m⁻¹ * ((m * x * m⁻¹) * t) * m := by group
         _ = m⁻¹ * (t * (m * x * m⁻¹)) * m := by rw [this]
         _ = (m⁻¹ * t * m) * x := by group
-    have hs2 : orderOf (m⁻¹ * t * m) = 2 := by rw [orderOf_inv_mul_mul, ht]
+    have hs2 : orderOf (m⁻¹ * t * m) = 2 := by rw [orderOf_conj_inv, ht]
     have hP : IsPGroup 2 ((S : Subgroup G) ⊔ Subgroup.zpowers (m⁻¹ * t * m) : Subgroup G) := by
       apply IsPGroup.to_sup_of_normal_right' S.isPGroup
       · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs2, pow_one])
@@ -544,7 +541,7 @@ theorem confined_odd_factor_gives_free_six_element_torus_character_orbit [Finite
       have hx := hVA ⟨a, hAD ha⟩ (Subgroup.mem_sup_right ha)
       refine hoddA ⟨(n : G)⁻¹ * a * n, inv_mul_mul_mem_of_mem_normalizer n ⟨a, hAD ha⟩⟩ hx ?_
       change Odd (orderOf ((n : G)⁻¹ * a * n))
-      rw [orderOf_inv_mul_mul]
+      rw [orderOf_conj_inv]
       exact Odd.of_dvd_nat hAodd (Subgroup.orderOf_dvd_natCard A ha)
     have hnA : (n : G) ∈ Subgroup.normalizer (A : Set G) := by
       have hle : A.map (MulAut.conj (n : G)⁻¹).toMonoidHom ≤ A := by

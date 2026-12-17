@@ -130,9 +130,9 @@ theorem s16fh_delta_lt_of_component
   · have hthin : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q (lBar ⊥ V hV L) ≤ 1 :=
       fun q hq hq2 => not_lt.1 fun hlt => hnt ⟨q, hq, hq2, hlt⟩
     have hCfg : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-      ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+      ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
     have hrows := s16fh_thin_rows hCfg
-    have hKW := hRows.1 (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    have hKW := hRows.1 (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (lBar ⊥ V hV L) hrows
     exact delta15_lt_of_fix_half D h.hyp151 hKW (by omega)
 

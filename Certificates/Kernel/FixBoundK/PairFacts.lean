@@ -19,25 +19,24 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
 public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Certificates.Kernel.Spor.PK.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 set_option maxRecDepth 400000
 
@@ -165,7 +164,7 @@ theorem src_all : ∀ s ≤ 751, srcOK IV RG CM B nB 1024 751 191 recS s (items 
   have h := srcAt_all s (by omega)
   have hlo : PairD.lo = 0 := rfl
   rw [srcAt] at h
-  simp only [TrivSound.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
   rw [hlo, Nat.add_eq, Nat.zero_add] at h
   have h2 := h.2
   rw [h.1] at h2

@@ -8,6 +8,8 @@ public import CFSG.RankThree.Chevalley.SteinbergCFOddCommutingSL2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LieType.Steinberg.CentralExt.G2ThreeMultiplier
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -72,13 +74,13 @@ theorem noR_two_of_FG2d (hr : r.Prime) (hr2 : r ≠ 2) (h : FG2d r Y) : NoR 2 Y 
   obtain ⟨f, hf, hm⟩ := h
   intro J _ _ hJ ⟨e⟩
   have hmJ : LieModel (J ⧸ center J) .G2 0 r f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+    LieModel.of_mulEquiv e.symm hm
   by_cases h5 : 5 ≤ r ^ f
   · rw [g2_center_eq_bot hJ hmJ h5, Subgroup.card_bot]
     norm_num
   · have h3 : r ^ f = 3 := by
       have hodd : Odd (r ^ f) := (hr.odd_of_ne_two hr2).pow
-      have := three_le_pow hr hr2 hf
+      have := three_le_prime_pow hr hr2 hf
       obtain ⟨m, hm⟩ := hodd
       omega
     obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := g2_model hmJ
@@ -132,10 +134,10 @@ theorem g2_comp5_block {p f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : p.Prime)
   obtain ⟨ι₁, ι₂, hι₁, hι₂, hc⟩ :=
     CFSG.RankThree.Chevalley.G2_two_commuting_faithful_SL2 K hch
   obtain ⟨k, hk1, hk2, hidx⟩ := index_mul_of_commute ι₁ ι₂ hι₁ hι₂ hc
-  have hk2' : k ≤ 2 := hk2.trans card_center_SL2_le
+  have hk2' : k ≤ 2 := hk2.trans card_center_SL_le_two
   set q := r ^ f with hqdef
   have hq1 : 1 ≤ q := Nat.one_le_pow _ _ hr.pos
-  have hq2 : 2 ≤ q := by have := three_le_pow hr hr2 hf; omega
+  have hq2 : 2 ≤ q := by have := three_le_prime_pow hr hr2 hf; omega
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK] at hidx
   have hind : (ι₁.range ⊔ ι₂.range).index = q ^ 4 * (q ^ 4 + q ^ 2 + 1) * k := by

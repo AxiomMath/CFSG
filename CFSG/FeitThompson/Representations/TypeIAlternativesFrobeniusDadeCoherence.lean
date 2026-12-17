@@ -13,6 +13,8 @@ import CFSG.FeitThompson.Representations.PGroupFrobeniusTISibleyCoherence
 import CFSG.FeitThompson.Representations.DadeMapPreservesGenChars
 import CFSG.FeitThompson.Representations.OddNormalInducedBlocksConjPairs
 import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -134,11 +136,11 @@ theorem normal_core : (hc.core).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer hc.le_left).2 hc.le_normalizer
 
 theorem isComplement'_core : (hc.core).IsComplement' hc.compl :=
-  SibleyPGroupCoherence.isComplement'_subgroupOf hc.le_left hc.le_right hc.le_normalizer
+  isComplement'_subgroupOf hc.le_left hc.le_right hc.le_normalizer
     hc.sup_eq hc.inf_eq_bot
 
 theorem core_ne_bot : hc.core ≠ ⊥ :=
-  SibleyNilpotentCoherence.subgroupOf_ne_bot hc.le_left hc.ne_bot_left
+  subgroupOf_ne_bot_of_ne_bot hc.le_left hc.ne_bot_left
 
 theorem compl_ne_bot : hc.compl ≠ ⊥ := by
   intro h

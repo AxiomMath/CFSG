@@ -19,50 +19,6 @@ open Matrix
 open scoped MatrixGroups commutatorElement
 
 
-private theorem a2Solv_frameRoots_eq_a2Roots_of_apply
-    {τ : Tag} {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ}
-    {α β : Fin τ.rank → ℤ} (hadd : ∀ i j k, σ i j + σ j k = σ i k)
-    (hneg : ∀ i j, σ j i = -σ i j) (h01 : σ 0 1 = α) (h12 : σ 1 2 = β) :
-    frameRoots σ = a2Roots α β := by
-  have e02 : σ 0 2 = σ 0 1 + σ 1 2 := (hadd 0 1 2).symm
-  have e10 : σ 1 0 = -σ 0 1 := hneg 0 1
-  have e21 : σ 2 1 = -σ 1 2 := hneg 1 2
-  have e20 : σ 2 0 = -σ 0 2 := hneg 0 2
-  ext r
-  simp only [frameRoots, a2Roots, Set.mem_ofPred_eq, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    fin_cases i <;> fin_cases j <;>
-      first | exact absurd rfl hij | simp [e02, e10, e21, e20, h01, h12]
-  · rintro (rfl | rfl | rfl | rfl | rfl | rfl)
-    · exact ⟨0, 1, by decide, h01.symm⟩
-    · exact ⟨1, 0, by decide, by rw [e10, h01]⟩
-    · exact ⟨1, 2, by decide, h12.symm⟩
-    · exact ⟨2, 1, by decide, by rw [e21, h12]⟩
-    · exact ⟨0, 2, by decide, by rw [e02, h01, h12]⟩
-    · exact ⟨2, 0, by decide, by rw [e20, e02, h01, h12]⟩
-
-private theorem a2Solv_exists_a2Frame
-    {L : Type} [Field L] {α β : Fin Tag.E6.rank → ℤ} (h : IsA2Pair α β) :
-    ∃ (ψ : SL(3, L) →* ModGL Tag.E6 L) (σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ),
-      CFSG.RankThree.PartOne.KF4.IsA2Frame ψ σ ∧ σ 0 1 = α ∧ σ 1 2 = β ∧
-        frameRoots σ = a2Roots α β := by
-  obtain ⟨v, h0, h2⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_weyl_a2Pair_E6 h
-  have hfr := (CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_frame (L := L)).transport v
-  let σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ := fun i j =>
-    v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 i j
-  have h01 : σ 0 1 = α := by
-    change v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 0 1 = α
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_01, h0]
-  have h12 : σ 1 2 = β := by
-    change v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 1 2 = β
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_12, h2]
-  have hroots : frameRoots σ = a2Roots α β :=
-    a2Solv_frameRoots_eq_a2Roots_of_apply hfr.add hfr.neg h01 h12
-  exact ⟨_, σ, hfr, h01, h12, hroots⟩
-
 theorem isSolvable_rationalComponent_of_a2
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀)
     (hq : S.D.q = 2) {a : Fin Tag.E6.rank → Lˣ} (hT : rootDiagUnit Tag.E6 a ∈ S.D.torus)

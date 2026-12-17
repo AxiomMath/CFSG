@@ -96,7 +96,7 @@ theorem psi_of_mem_rconj {k : G} (hk : k ∈ L) {v : G} (hv : v ∈ rconj V₁ k
   obtain ⟨c, hc⟩ := (S.D.line ⟨k * v * k⁻¹, h1⟩).1 hv
   have h2 := S.D.equiv ⟨k, hk⟩ ⟨v, hvV⟩
   have h3 : conjAct V ⟨k, S.D.hnorm hk⟩ ⟨v, hvV⟩ = ⟨k * v * k⁻¹, h1⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   rw [h3, natAct3_apply] at h2
   have h4 := congrArg Multiplicative.toAdd h2
   rw [toAdd_ofAdd, hc] at h4

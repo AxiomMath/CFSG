@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,31 +35,6 @@ variable {G : Type} [Group G]
 theorem innDiagOn_mono {p : ℕ} {A B L : Subgroup G} (hBA : B ≤ A) (h : InnDiagOn p A L) :
     InnDiagOn p B L :=
   ⟨hBA.trans h.1, Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ hh a ha => hh a (hBA ha)) h.2⟩
-
-theorem indAut_mul {p : ℕ} {L : Subgroup G} {g h : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    (hh : h ∈ Subgroup.normalizer (L : Set G)) :
-    indAut p L (g * h) (Subgroup.mul_mem _ hg hh) = indAut p L h hh * indAut p L g hg := by
-  unfold indAut
-  rw [← map_mul]
-  congr 1
-  apply Subtype.ext
-  simp
-
-theorem indAut_zpow {p : ℕ} {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) (k : ℤ) :
-    indAut p L (g ^ k) (Subgroup.zpow_mem _ hg k) = indAut p L g hg ^ k := by
-  unfold indAut
-  rw [← map_zpow]
-  congr 1
-  apply Subtype.ext
-  simp [zpow_neg]
-
-theorem indAut_pow_eq_one {p : ℕ} {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    (hgp : g ^ p = 1) : indAut p L g hg ^ p = 1 := by
-  unfold indAut
-  rw [← map_pow]
-  have h1 : (⟨g⁻¹, Subgroup.inv_mem _ hg⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ p = 1 :=
-    Subtype.ext (by simp [inv_pow, hgp])
-  rw [h1, map_one]
 
 theorem indAut_one {p : ℕ} {L : Subgroup G} : indAut p L 1 (Subgroup.one_mem _) = 1 := by
   unfold indAut
@@ -213,11 +192,11 @@ theorem t156_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A A₀ : Subgroup 
     intro a ha
     have h3 : indAut p S (a * b) (Subgroup.mul_mem _ (hAN ha) hbN) =
         indAut p S (b * a) (Subgroup.mul_mem _ hbN (hAN ha)) := indAut_congr (hcomm a ha b hbA) _ _
-    rw [indAut_mul (hAN ha) hbN, indAut_mul hbN (hAN ha)] at h3
+    rw [T158.t158i_indAut_mul (hAN ha) hbN, T158.t158i_indAut_mul hbN (hAN ha)] at h3
     rw [hx, ← map_mul, ← map_mul, ← h3]
   have hαp : ∀ a (ha : a ∈ A), MulAut.congr θ (indAut p S a (hAN ha)) ^ p = 1 := by
     intro a ha
-    rw [← map_pow, indAut_pow_eq_one (hAN ha) (hexp a ha), map_one]
+    rw [← map_pow, FP.indAut_pow_eq_one (hAN ha) (hexp a ha), map_one]
   let ψA₀ : ↥A₀ →* MulAut R :=
     (OutCyc.psiHom p S θ).comp (Subgroup.inclusion (hA₀A.trans hAN))
   have hψα : ∀ a : ↥A₀, ψA₀ a = (MulAut.congr θ (indAut p S a (hαN a a.2)))⁻¹ := by
@@ -297,10 +276,10 @@ theorem t156_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A A₀ : Subgroup 
     (hbig' _ r hrker)
   obtain ⟨r₀, rfl⟩ := hφinn
   have := hs₀
-  have hZ₀ : Subgroup.center R₀ = ⊥ := center_eq_bot_of_simple' hna₀
+  have hZ₀ : Subgroup.center R₀ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna₀
   have hr₀p : r₀ ^ p = 1 := by
     have h1 : (MulAut.conj r₀) ^ p = 1 := (isElemAbelian_range r hcommA₀ hexpA₀).2 _ hφE
-    apply mulAut_conj_injective hZ₀
+    apply conj_injective_of_center_bot hZ₀
     rw [map_pow, h1, map_one]
   have hr₀1 : r₀ ≠ 1 := fun h => hφ1 (by rw [h, map_one])
   have hpR₀ : p ∣ Nat.card R₀ := by
@@ -431,8 +410,8 @@ theorem t156_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A A₀ : Subgroup 
       have hbkN : b ^ k ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.zpow_mem _ hbN k
       have hsplit : indAut p S (a₀ * b ^ k) hcN = β ^ k * indAut p S a₀ (hαN a₀ ha₀) := by
         rw [indAut_congr rfl hcN (Subgroup.mul_mem _ (hαN a₀ ha₀) hbkN),
-          indAut_mul (hαN a₀ ha₀) hbkN, indAut_congr rfl hbkN (Subgroup.zpow_mem _ hbN k),
-          indAut_zpow hbN k]
+          T158.t158i_indAut_mul (hαN a₀ ha₀) hbkN, indAut_congr rfl hbkN (Subgroup.zpow_mem _ hbN k),
+          F151.sympTrans_indAut_zpow hbN k]
       have hfix₀ : ∀ e ∈ E, indAut p S a₀ (hαN a₀ ha₀) e = e := by
         intro e he
         have h1 := hfixE e he
@@ -458,7 +437,7 @@ theorem t156_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A A₀ : Subgroup 
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ⟨hA₀A ha₀, ha₀C⟩)
         (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers b k))
     · intro hcm
-      apply centMod_of_mem_centralizer
+      apply Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
       have h1 : Subgroup.zpowers b ≤ Subgroup.centralizer (J₀ : Set Ω) := by
         rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
         intro j hj
@@ -468,15 +447,15 @@ theorem t156_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A A₀ : Subgroup 
         rw [Subgroup.mem_centralizer_iff]
         intro j hj
         have h3 := (mem_centModSubgroup.1 hz.2).2 j (hJ₀X hj).1
-        rw [glaPPrimeCoreOf_eq_bot_p hcore, Subgroup.mem_bot,
+        rw [S2019.glaPPrimeCoreOf_eq_bot hcore, Subgroup.mem_bot,
           commutatorElement_eq_one_iff_mul_comm] at h3
         exact h3
       exact (sup_le h1 h2) hcm
   ·
     have hAJ : A ≤ Subgroup.normalizer (J₀ : Set Ω) := by
       intro a ha
-      have h1 := normalizes_inf_centralizer_singleton (hAN ha) (hcomm a ha b hbA)
-      have h2 := normalizes_glaPLayer (p := p) h1
+      have h1 := fiveCard_normalizer_inf (hAN ha) (hcomm a ha b hbA)
+      have h2 := HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (p := p) h1
       rw [← hIJ₀]
       exact h2
     refine ⟨hAJ, ?_⟩
@@ -540,7 +519,7 @@ theorem t156FactOmega_of_geom (hG : T156Geom) (p : ℕ) : T156FactOmega p := by
   have eP : PQuot p S ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   have hq : CFSG.Open.IsQuasisimple (PQuot p S) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eP.symm hSq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eP.symm hSq
   have hSc : GLAPComponent p S S := glaPComponent_self_p hSq hcore
   obtain ⟨A₀, hA₀A, hA₀inn, hcard, hA₀max⟩ := t156_split hp hp2 hq hchev hAN hexp hnt
   have hbA₀ : b ∉ A₀ := by
@@ -585,7 +564,7 @@ theorem t156FactOmega_of_geom (hG : T156Geom) (p : ℕ) : T156FactOmega p := by
   ·
     have hM := MI.marking_transport_family (fun a : Ω => indRel p S a) (A₀ : Set Ω)
       (Set.toFinite _) h₁ hF.2
-    have hM' := FP.canon_marking_and_labelAll_simple'
+    have hM' := I2015.largeEvenMarking_and_all
       (P' := fun lab R _ I F => GeomBody p lab R I F ∧ MI.RawInnBody p R I F) hall hM
     obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨hPF, hA₀P⟩, hGB, hRaw⟩ :=
       Canonical.largeEvenMarking_exists hM'
@@ -612,21 +591,21 @@ theorem t156FactOmega_of_geom (hG : T156Geom) (p : ℕ) : T156FactOmega p := by
       (CFSG.StandardType.ChevTwo.ys08_holds (PQuot 3 S) hq hchev)
     have hM := MI.marking_transport_family (fun a : Ω => indRel 3 S a) (A₀ : Set Ω)
       (Set.toFinite _) h₁ M₀
-    have hM' := FP.canon_marking_and_labelAll_simple'
+    have hM' := I2015.largeEvenMarking_and_all
       (P' := fun lab R _ I F => GeomBody 3 lab R I F ∧ MI.RawInnBody 3 R I F) hall hM
     obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨⟨-, hMM⟩, hA₀P⟩, hGB, hRaw⟩ :=
       Canonical.largeEvenMarking_exists hM'
     have : Finite R := Finite.of_equiv (PSimple 3 S) θ.toEquiv
     have htag : lab.tag = .triD4 := tag_triD4_of_isTD4 hMM hTD4 θ
     have hx3 : MulAut.congr θ (indAut 3 S b hbN) ^ 3 = 1 := by
-      rw [← map_pow, indAut_pow_eq_one hbN (hexp b hbA), map_one]
+      rw [← map_pow, FP.indAut_pow_eq_one hbN (hexp b hbA), map_one]
     have hxni : MulAut.congr θ (indAut 3 S b hbN) ∉ (MulAut.conj : R →* MulAut R).range := by
       rintro ⟨r, hr⟩
       apply hNI.2
       apply (indAut_mem_inner_iff hp hSc hbN).1
       refine ⟨θ.symm r, ?_⟩
       apply (MulAut.congr θ).injective
-      rw [MI.congr_conj, MulEquiv.apply_symm_apply, hr]
+      rw [congr_conj', MulEquiv.apply_symm_apply, hr]
     have hx2 : S10.twoPart (FP.fixNum (MulAut.congr θ (indAut 3 S b hbN))) =
         Nat.sqrt (S10.twoPart (Nat.card R)) := by
       have h1 := hG2 rfl hTD4

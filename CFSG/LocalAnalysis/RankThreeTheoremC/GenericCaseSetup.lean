@@ -29,7 +29,7 @@ theorem pPrimeCoreIn_centralizer_le (hS : Setting G) {p : ℕ} (hp : p ∈ rankT
     rw [CFSG.ABGTheoremB.pPrimeCoreIn, card_map_of_injective (centralizer _).subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd hprime).1 CFSG.pPrimeCore_coprime_card
   exact le_of_elemAbelian_normalizes hS hp hM (hA.trans inf_le_left) hAe hAc hcop
-    ((hA.trans inf_le_right).trans (CFSG.ABGTheoremB.le_normalizer_map_subtype _ _))
+    ((hA.trans inf_le_right).trans (le_normalizer_map_subtype' _ _))
 
 theorem centralizer_le_of_two_dvd_card_pPrimeCoreIn (hS : Setting G) (hD1 : TheoremD1 G)
     {p : ℕ} (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M : Subgroup G}
@@ -45,7 +45,7 @@ theorem centralizer_le_of_two_dvd_card_pPrimeCoreIn (hS : Setting G) (hD1 : Theo
   set Y : Subgroup G := CFSG.ABGTheoremB.pPrimeCoreIn p C with hY
   have : (CFSG.pPrimeCore p C).Normal := CFSG.pPrimeCore_normal
   have hYM : Y ≤ M := pPrimeCoreIn_centralizer_le hS hp hM h3
-  have hCY : C ≤ normalizer (Y : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype _ _
+  have hCY : C ≤ normalizer (Y : Set G) := le_normalizer_map_subtype' _ _
   have hYcop : Nat.Coprime p (Nat.card Y) := by
     rw [hY, CFSG.ABGTheoremB.pPrimeCoreIn, card_map_of_injective C.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card

@@ -31,7 +31,7 @@ theorem isElemAbelian_card_sup_zpowers_of_centralizer {p : ℕ} (hp : p.Prime)
     exact hay.zpow_right n
   have hea : CFSG.Open.IsElemAbelian p (E ⊔ Subgroup.zpowers y) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hE
-      (CFSG.Open.isElemAbelian_zpowers hyp) hcomm
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) hcomm
   have hnorm : Subgroup.zpowers y ≤ Subgroup.normalizer (E : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer (E : Set G) hyE)
   have hdisj : Disjoint E (Subgroup.zpowers y) := by

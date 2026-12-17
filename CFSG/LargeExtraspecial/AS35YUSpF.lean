@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YRFrameX
 public import CFSG.LargeExtraspecial.AS35YRFrameE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -17,11 +19,6 @@ namespace AS35YR
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
   {U : Submodule (ZMod 2) V}
 
-theorem zmod2_cases_YU (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  fin_cases x
-  · exact .inl rfl
-  · exact .inr rfl
-
 theorem exists_polar_zero_one_YU {x y : V} (hx : ∃ u ∈ U, polar q x u = 1)
     (hy : ∃ u ∈ U, polar q y u = 1) (hxy : ∃ u ∈ U, polar q (x + y) u = 1) :
     ∃ u ∈ U, polar q x u = 0 ∧ polar q y u = 1 := by
@@ -29,18 +26,18 @@ theorem exists_polar_zero_one_YU {x y : V} (hx : ∃ u ∈ U, polar q x u = 1)
   obtain ⟨u₂, hu₂, h₂⟩ := hy
   obtain ⟨u₃, hu₃, h₃⟩ := hxy
   rw [polar_add_left] at h₃
-  rcases zmod2_cases_YU (polar q x u₂) with e | e
+  rcases zmod2_cases (polar q x u₂) with e | e
   · exact ⟨u₂, hu₂, e, h₂⟩
-  rcases zmod2_cases_YU (polar q y u₁) with e' | e'
+  rcases zmod2_cases (polar q y u₁) with e' | e'
   · refine ⟨u₁ + u₂, U.add_mem hu₁ hu₂, ?_, ?_⟩
     · rw [polar_add_right, h₁, e]
       rfl
     · rw [polar_add_right, e', h₂, zero_add]
-  rcases zmod2_cases_YU (polar q x u₃) with e'' | e''
+  rcases zmod2_cases (polar q x u₃) with e'' | e''
   · refine ⟨u₃, hu₃, e'', ?_⟩
     rwa [e'', zero_add] at h₃
   · have hy3 : polar q y u₃ = 0 := by
-      rcases zmod2_cases_YU (polar q y u₃) with h | h
+      rcases zmod2_cases (polar q y u₃) with h | h
       · exact h
       · rw [e'', h] at h₃
         exact absurd h₃ (by decide)
@@ -52,7 +49,7 @@ theorem exists_polar_zero_one_YU {x y : V} (hx : ∃ u ∈ U, polar q x u = 1)
 theorem exists_singular_YU {r : V} (hr : q r = 1) (hrU' : r ∈ U)
     (hrU : ∀ u ∈ U, polar q u r = 0) {x : V} (hx : x ∈ U) :
     ∃ x' ∈ U, q x' = 0 ∧ ∀ u ∈ U, polar q u x' = polar q u x := by
-  rcases zmod2_cases_YU (q x) with h | h
+  rcases zmod2_cases (q x) with h | h
   · exact ⟨x, hx, h, fun _ _ => rfl⟩
   · refine ⟨x + r, U.add_mem hx hrU', ?_, fun u hu => ?_⟩
     · rw [QuadraticMap.map_add q, h, hr, hrU x hx]
@@ -64,7 +61,7 @@ theorem exists_polar_eq_one_of_rad_YU {r : V} (hr : q r = 1)
     (hx0 : x ≠ 0) (hqx : q x = 0) : ∃ u ∈ U, polar q x u = 1 := by
   by_contra hcon
   push Not at hcon
-  rcases hrad x hx fun u hu => (zmod2_cases_YU _).resolve_right (hcon u hu) with h | h
+  rcases hrad x hx fun u hu => (zmod2_cases _).resolve_right (hcon u hu) with h | h
   · exact hx0 h
   · rw [h, hr] at hqx
     exact one_ne_zero hqx
@@ -80,7 +77,7 @@ theorem exists_frame_in_YU {r : V} (hr : q r = 1) (hrU' : r ∈ U)
     intro h
     apply hne
     have := congrArg (· + b) h
-    simpa [add_assoc, add_self_YR] using this
+    simpa [add_assoc, f2_add_self] using this
   have qab : q (a + b) = 0 := by
     rw [QuadraticMap.map_add q, qa, qb, hab]
     rfl
@@ -97,7 +94,7 @@ theorem exists_frame_in_YU {r : V} (hr : q r = 1) (hrU' : r ∈ U)
   have hd₂b : polar q b d₂ = 0 := by rw [hd₂f b hbU, hd₁b]
   obtain ⟨c, hcU, hcq, hca, hcb, hcd⟩ : ∃ c ∈ U, q c = 0 ∧ polar q a c = 0 ∧
       polar q b c = 1 ∧ polar q c d₂ = 0 := by
-    rcases zmod2_cases_YU (polar q c₂ d₂) with h | h
+    rcases zmod2_cases (polar q c₂ d₂) with h | h
     · exact ⟨c₂, hc₂U, hc₂q, hc₂a, hc₂b, h⟩
     · refine ⟨c₂ + a, U.add_mem hc₂U haU, ?_, ?_, ?_, ?_⟩
       · rw [QuadraticMap.map_add q, hc₂q, qa, polar_comm, hc₂a]

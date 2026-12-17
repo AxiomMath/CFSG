@@ -27,15 +27,15 @@ open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
 
 open CFSG.Blueprint.Chevalley
 
-private theorem e7AdjData_checkTables : e7AdjData.checkTables = true := by decide +kernel
+public theorem e7AdjData_checkTables : e7AdjData.checkTables = true := by decide +kernel
 
-private theorem e7AdjData_checkSimple : e7AdjData.checkSimple = true := by decide +kernel
+public theorem e7AdjData_checkSimple : e7AdjData.checkSimple = true := by decide +kernel
 
-private theorem e7AdjData_checkPairNorm : e7AdjData.checkPairNorm = true := by decide +kernel
+public theorem e7AdjData_checkPairNorm : e7AdjData.checkPairNorm = true := by decide +kernel
 
-private theorem e7AdjData_nR : AdjData.nR .E7 = 126 := by decide +kernel
+public theorem e7AdjData_nR : AdjData.nR .E7 = 126 := by decide +kernel
 
-private theorem e7AdjData_checkPinned : e7AdjData.checkPinned = true := by decide +kernel
+public theorem e7AdjData_checkPinned : e7AdjData.checkPinned = true := by decide +kernel
 
 end CertificateChecks.Batch119
 

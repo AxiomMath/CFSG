@@ -46,38 +46,6 @@ theorem kz_le_centralizer_of_mem_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hc := ((show Commute (g * g) u from hg2).pow_left (m + 1)).eq
   rwa [hgm] at hc
 
-omit [Finite G] in
-theorem pCoreOf_centralizer_ne_bot {u : G} (hu1 : u ≠ 1) (hu2 : u * u = 1) :
-    pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ≠ ⊥ := by
-  have hle : Subgroup.zpowers u ≤ Subgroup.centralizer ({u} : Set G) :=
-    (Subgroup.zpowers_le).mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
-  have hN : Subgroup.centralizer ({u} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
-    intro g hg
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have hc : Commute g u := Subgroup.mem_centralizer_singleton_iff.mp hg
-    have hn : ∀ n : ℤ, g * u ^ n * g⁻¹ = u ^ n := fun n => by
-      rw [(hc.zpow_right n).eq, mul_inv_cancel_right]
-    constructor
-    · intro hx
-      obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact Subgroup.mem_zpowers_iff.mpr ⟨n, (hn n).symm⟩
-    · intro hx
-      obtain ⟨n, hxn⟩ := Subgroup.mem_zpowers_iff.mp hx
-      refine Subgroup.mem_zpowers_iff.mpr ⟨n, ?_⟩
-      have e : g * x * g⁻¹ = g * u ^ n * g⁻¹ := by rw [hn n]; exact hxn.symm
-      simpa using e.symm
-  have hp : IsPGroup 2 (Subgroup.zpowers u) := by
-    have h2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu2) hu1
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, h2, pow_one]
-  have hle' := le_pCoreOf_of_le_normalizer 2 hle hN hp
-  intro hb
-  apply hu1
-  have : u ∈ pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) := hle' (Subgroup.mem_zpowers u)
-  rwa [hb, Subgroup.mem_bot] at this
-
 theorem centralizer_le_hz_of_le_centralizer
     (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63) (h36 : A36ForSQTK)
     (h1434 : Lemma1434One) (h674 : Lemma14_7_67_four) {u : G} (hu : u ∈ u0 T V) (hu1 : u ≠ 1)
@@ -137,9 +105,9 @@ theorem conjSub_u0_eq_of_centralizer_le (h : Hyp147 G T L V) (hMod : StmtL32NMod
   have heq : conjSub g (kz T V) = kz T V :=
     Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm.le
-  have hgN : g ∈ Subgroup.normalizer (kz T V : Set G) := conjSub_eq_self_iff.mp heq
+  have hgN : g ∈ Subgroup.normalizer (kz T V : Set G) := ASVolI.burnsideF437_conjSub_eq_iff.mp heq
   rw [(h674 G T L V h).1] at hgN
-  exact conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 h hMod hgN)
+  exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 h hMod hgN)
 
 theorem normalizer_u0_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h674 : Lemma14_7_67_four) :
     Subgroup.normalizer (u0 T V : Set G) = hz T V := by
@@ -187,7 +155,7 @@ theorem lemma14_7_68_of_centralizer_le (hMod : StmtL32NModule) (h674 : Lemma14_7
     rw [mem_conjSub, inv_inv]
     exact hg
   have heq := conjSub_u0_eq_of_centralizer_le h hMod h674 hCz hmem
-  have hgN : g⁻¹ ∈ Subgroup.normalizer (u0 T V : Set G) := conjSub_eq_self_iff.mp heq
+  have hgN : g⁻¹ ∈ Subgroup.normalizer (u0 T V : Set G) := ASVolI.burnsideF437_conjSub_eq_iff.mp heq
   rw [normalizer_u0_eq h hMod h674] at hgN
   have hgH : g ∈ hz T V := by simpa using inv_mem hgN
   rw [(Subgroup.mem_centralizer_iff.mp hgH z hzV).symm, mul_inv_cancel_right]

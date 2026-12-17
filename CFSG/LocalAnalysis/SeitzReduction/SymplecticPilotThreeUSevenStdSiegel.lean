@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUFourAlign
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddSiegel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSevenEdge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -97,7 +100,7 @@ theorem injective_comp_rankOne_zero {F : Type} [Field F] [Finite F] [CharP F 2] 
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_center_iff.1 hxc y)
-  rw [center_SL_two_eq_bot_of_charTwo, mem_bot] at hex
+  rw [center_SL2_eq_bot', mem_bot] at hex
   exact eR.injective (hex.trans (map_one eR).symm)
 
 theorem map_rankOne_zero_le_pieceCore_zero_of_uodd_std {f : ℕ} (hf : 2 ≤ f)
@@ -145,7 +148,7 @@ theorem ordSL_two_sq_dvd_natCard_pieceCore_zero_of_uodd_std {f : ℕ} (hf : 2 �
     (map_rankOne_zero_le_pieceCore_zero_of_uodd_std hf hF hrange (fun x => hN1 x))
   rw [natCard_map_rankOne_zero hF hker, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     hF] at h1
-  rw [ordSL_two_eq]
+  rw [CFSG.SeitzReduction.F4Pilot.ordSL_two]
   exact h1
 
 end Piece
@@ -157,7 +160,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [
 theorem false_of_siegelSwapParam_of_uodd_std {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
     {e : L ≃* StatedSp 3 K} {t : G} (hn : SpThreeUOddNormalized e t f 2 false)
     (S : SiegelSwapParam e t) : False := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have hq : 4 ≤ 2 ^ f := four_le_two_pow hf
   have hK4 : 4 ≤ Nat.card K := hKc ▸ hq
   have h1 := ordSL_two_sq_dvd_natCard_pieceCore_zero_of_uodd_std hf hn
@@ -165,10 +168,10 @@ theorem false_of_siegelSwapParam_of_uodd_std {f : ℕ} (hKc : Nat.card K = 2 ^ f
   have hq2 : 16 ≤ (2 ^ f) ^ 2 := by nlinarith
   have hpos : 0 < ordSL 2 (2 ^ f) ^ 2 := by
     apply pow_pos
-    rw [ordSL_two_eq]
+    rw [CFSG.SeitzReduction.F4Pilot.ordSL_two]
     exact Nat.mul_pos (by omega) (by omega)
   have h2 := Nat.le_of_dvd hpos h1
-  have h3 := ctuf_ordSL_two_sq_lt (q := 2 ^ f) (by omega)
+  have h3 := CFSG.SeitzReduction.SymplecticPilot.ordSL_two_sq_lt_ordSL_two_sq (q := 2 ^ f) (by omega)
   omega
 
 theorem false_of_siegel_normal_of_uodd_std (hset : SeitzSetting G L) {f : ℕ}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaTwin
 public import CFSG.ClassicalInvolution.Asc77.WP2Stand
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem fusionAt_of_theoremIFirst (hz : IsClassicalMember p f K z) (h : TheoremI
     FusionAt K z := by
   intro _ J hJ t _ _ v hvJ hv2 hvnc hvz
   obtain ⟨b, rfl⟩ := CoreAssembly.single_class K J hJ
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz.subnormal
   have hk : b⁻¹ * v * b ∈ K := mem_conjSub_iff.mp hvJ
   have hk2 : IsPGroup 2 (Subgroup.zpowers (b⁻¹ * v * b)) := by
     have := isPGroup_zpowers_conj hv2 b⁻¹

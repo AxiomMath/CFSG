@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,15 +33,6 @@ theorem exists_involution_lift_of_odd {A : Type*} [Group A] {N : Subgroup A} [N.
     rw [h1, orderOf_one] at hg
     omega
   exact ⟨g ^ orderOf (g ^ 2), orderOf_eq_prime hsq hne, hmk⟩
-
-theorem exists_involution_lift_oddCore {A : Type*} [Group A] [Finite A] {ā : A ⧸ oddCore A}
-    (hā : orderOf ā = 2) : ∃ a : A, orderOf a = 2 ∧ (QuotientGroup.mk a : A ⧸ oddCore A) = ā := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (CFSG.oddCore A)) := by
-    rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := A)]
-    exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := A))
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective ā
-  exact exists_involution_lift_of_odd (N := oddCore A) hodd hā
 
 theorem isSubnormal_subgroupOf_of_normal {K A B : Subgroup G} (hKA : K ≤ A) (hAB : A ≤ B)
     (hK : (K.subgroupOf A).IsSubnormal) (hA : (A.subgroupOf B).Normal) :
@@ -82,23 +74,10 @@ private theorem sl2f3_comm_pow_four :
     ∀ a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), (a * b * a⁻¹ * b⁻¹) ^ 4 = 1 := by
   decide +kernel
 
-private theorem sl2f3_mul_pow_four :
-    ∀ a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 →
-      (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-private theorem sl2f3_exists_pow_four_ne : ∃ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3),
-    g ^ 4 ≠ 1 := by
-  decide +kernel
-
-private theorem sl2f3_exists_noncomm : ∃ a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3),
-    a * b ≠ b * a := by
-  decide +kernel
-
 private def q3 : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) where
   carrier := {g | g ^ 4 = 1}
   one_mem' := one_pow 4
-  mul_mem' := fun {a b} ha hb => sl2f3_mul_pow_four a b ha hb
+  mul_mem' := fun {a b} ha hb => kl_q8_mul a b ha hb
   inv_mem' := fun {a} ha => by
     have h : a ^ 4 = 1 := ha
     show a⁻¹ ^ 4 = 1
@@ -114,7 +93,7 @@ theorem not_isPerfect_sl2f3 :
     rw [commutatorElement_def]
     exact sl2f3_comm_pow_four a b
   rw [h1, top_le_iff] at h2
-  obtain ⟨g, hg⟩ := sl2f3_exists_pow_four_ne
+  obtain ⟨g, hg⟩ := sl2Three_exists_pow_four_ne
   exact hg (h2 ▸ Subgroup.mem_top g : g ∈ q3)
 
 theorem IsSL23Mod.not_isPerfect {Q : Type} [Group Q] (h : IsSL23Mod Q) :
@@ -131,22 +110,13 @@ theorem IsSL23Mod.exists_noncomm {Q : Type} [Group Q] (h : IsSL23Mod Q) :
   by_contra hcon
   push Not at hcon
   obtain ⟨e⟩ := h
-  obtain ⟨x, y, hxy⟩ := sl2f3_exists_noncomm
+  obtain ⟨x, y, hxy⟩ := sl23_exists_noncomm
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (e.symm x)
   obtain ⟨b, hb⟩ := QuotientGroup.mk_surjective (e.symm y)
   apply hxy
   have h1 : e (QuotientGroup.mk (a * b)) = e (QuotientGroup.mk (b * a)) := by rw [hcon a b]
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, map_mul, map_mul, ha, hb] at h1
   simpa using h1
-
-theorem subnormal_le_center_or_eq_top_of_isQuasisimple' {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) {N : Subgroup Q} (hN : N.IsSubnormal) :
-    N ≤ center Q ∨ N = ⊤ := by
-  rcases hN.lt_normal with htop | ⟨K, hKn, hNK, hKlt⟩
-  · exact Or.inr htop
-  · rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hKn with hKtop | hKc
-    · exact absurd hKtop hKlt.ne
-    · exact Or.inl (hNK.trans hKc)
 
 theorem exists_noncomm_of_sl23PocketIn {X K : Subgroup G} {y : G} (hX : CFSG.IsQuasisimple ↥X)
     (hK : Sl23PocketIn X y K) : ∃ a ∈ X, a * y ≠ y * a := by

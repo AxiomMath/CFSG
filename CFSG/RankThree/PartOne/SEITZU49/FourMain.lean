@@ -14,7 +14,7 @@ theorem gen49Four_holds : Gen49Four := by
   intro K _ _ _ hK z hz hnz M hM
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hz5 : z ^ 5 = 1 := by
-    rw [sigma_apply] at hz
+    rw [CTP.U5Four.sigma_omega] at hz
     linear_combination hz
   have hz1 : z ≠ 1 := by
     intro h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecOrthUnique
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecOrthCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -63,7 +64,7 @@ theorem pairConfig_orthogonalProj_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
     {K₁ K₂ : Subgroup (OrthogonalProj Q)} (hc : PairConfig _ x K₁ K₂) : False := by
   classical
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hℓ.odd_of_ne_two hℓ2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   set Z := omegaScalars Q with hZdef
   have hZ := omegaScalars_le_center Q
@@ -254,8 +255,8 @@ theorem pairConfig_orthogonalProj_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
     hℓ hℓ2 hf hK (by omega) Q hQ A dd 1 hsquare hsim hnonscalar
   obtain ⟨-, -, hsplit, -⟩ := hstr
   have hMne' : M₁.map κ ≠ M₂.map κ := fun h => hMne (map_injective hκ h)
-  have hN₁ := isPComponent_map_of_injective_normal κ hκ hM₁
-  have hN₂ := isPComponent_map_of_injective_normal κ hκ hM₂
+  have hN₁ := GSThmB.QPUAlt.isPComponent_map_of_injective κ hκ hM₁
+  have hN₂ := GSThmB.QPUAlt.isPComponent_map_of_injective κ hκ hM₂
   rcases mul_self_eq_one_iff.mp hcc with hc1 | hc1
   ·
     have hdd1 : (dd : K) = ((1 : Kˣ) : K) ^ 2 := by

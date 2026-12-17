@@ -3,29 +3,13 @@ module
 public import CFSG.Open.Defs
 import CFSG.Goldschmidt.Steps.G37CoreSetup
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 variable {G : Type*} [Group G]
-
-private theorem gf2_Comp_map_conj_self {Y : Subgroup G} {φ : G} (hφ : φ ∈ Y) :
-    Y.map (MulAut.conj φ).toMonoidHom = Y := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using
-      Y.mul_mem (Y.mul_mem hφ hy) (Y.inv_mem hφ)
-  · intro z hz
-    refine ⟨φ⁻¹ * z * φ, Y.mul_mem (Y.mul_mem (Y.inv_mem hφ) hz) hφ, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem isComponentOf_map_conj_of_mem {Y L : Subgroup G} (hL : CFSG.Open.IsComponentOf L Y)
-    {φ : G} (hφ : φ ∈ Y) :
-    CFSG.Open.IsComponentOf (L.map (MulAut.conj φ).toMonoidHom) Y := by
-  have h := CFSG.Goldschmidt.G37.open_isComponentOf_map (MulAut.conj φ) hL
-  rwa [gf2_Comp_map_conj_self hφ] at h
 
 theorem eq_or_commute_of_isComponentOf [Finite G] {Y K K' : Subgroup G}
     (hK : CFSG.Open.IsComponentOf K Y) (hK' : CFSG.Open.IsComponentOf K' Y) :
@@ -86,7 +70,7 @@ theorem commute_of_normal_of_not_le [Finite G] {Y L M H : Subgroup G}
     rw [hH]
     refine iSup₂_le fun φ hφ => ?_
     have hL' : CFSG.Open.IsComponentOf (L.map (MulAut.conj φ).toMonoidHom) Y :=
-      isComponentOf_map_conj_of_mem hL hφ
+      HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hL hφ
     rcases le_or_commute_of_isComponentOf_of_normal hL' hMY hMn with h | h
     · exfalso
       apply hLM
@@ -112,7 +96,7 @@ theorem conj_mem_of_eq_biSup_conj [Finite G] {Y L H : Subgroup G}
     rw [hH]
     refine iSup₂_le fun φ hφ => ?_
     have hL' : CFSG.Open.IsComponentOf (L.map (MulAut.conj φ).toMonoidHom) Y :=
-      isComponentOf_map_conj_of_mem hL hφ
+      HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hL hφ
     rcases eq_or_commute_of_isComponentOf hL' hL with h | h
     · rw [h]
       exact Subgroup.le_normalizer

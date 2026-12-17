@@ -246,3 +246,100 @@ theorem semilinMap_mem (A : GL ι F) (σ : F ≃+* F) : semilinMap A σ ∈ semi
 end SemilinMap
 
 end CFSG.LieType.ChevTwo.OppCl
+
+end
+
+namespace CFSG.LieType.ChevTwo.OppCl.FS
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
+
+public theorem perp_inv (Φ : ReflForm F V) (Rh : Subgroup (Equiv.Perm V))
+    (hiso : ∀ r ∈ Rh, SemiIso Φ r) (U : Submodule F V) (hU : ∀ r ∈ Rh, ∀ v ∈ U, r v ∈ U) :
+    ∀ r ∈ Rh, ∀ v ∈ Φ.perp U, r v ∈ Φ.perp U := by
+  intro r hr v hv w hw
+  obtain ⟨τ, hτ⟩ := hiso r hr
+  have hw' : r⁻¹ w ∈ U := hU r⁻¹ (inv_mem hr) w hw
+  have hrw : r (r⁻¹ w) = w := r.apply_symm_apply w
+  have h1 : Φ.β (r (r⁻¹ w)) (r v) = τ (Φ.β (r⁻¹ w) v) := hτ (r⁻¹ w) v
+  rw [hrw] at h1
+  rw [h1, hv (r⁻¹ w) hw', map_zero]
+
+end CFSG.LieType.ChevTwo.OppCl.FS
+
+namespace CFSG.LieType.ChevTwo.OppCl.FS
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
+
+public theorem semiIso_polar (Φ : QuadForm F V) {r : Equiv.Perm V} (hr : r ∈ semilinGroup F V)
+    (h : SemiIsoQ Φ r) : SemiIso Φ.polar r := by
+  obtain ⟨τ, hτ⟩ := h
+  have hadd : ∀ u v, r (u + v) = r u + r v := hr.1
+  have hpolar : ∀ x y, Φ.polar.β x y = Φ.Q (x + y) - Φ.Q x - Φ.Q y := by
+    intro x y
+    rw [Φ.Q_add x y]
+    ring
+  refine ⟨τ, fun u v => ?_⟩
+  rw [hpolar, hpolar, ← hadd, hτ, hτ, hτ, map_sub, map_sub]
+
+end CFSG.LieType.ChevTwo.OppCl.FS
+
+namespace CFSG.LieType.ChevTwo.OppCl.FormsCases
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
+
+public theorem semilin_sub {r : Equiv.Perm V} (hr : r ∈ semilinGroup F V) (u v : V) :
+    r (u - v) = r u - r v :=
+  map_sub (AddMonoidHom.mk' (fun v : V => r v) hr.1) u v
+
+end CFSG.LieType.ChevTwo.OppCl.FormsCases
+
+namespace CFSG.StandardType.SporadicShape
+open CFSG
+open CFSG.LieType.ChevTwo.OppCl
+
+public lemma lr2olb_induces_functional {F V H K : Type} [Field F] [AddCommGroup V] [Module F V]
+    [Group H] [Group K] (π : H →* K) (ρ : H →* Module.End F V)
+    (hπ : Function.Surjective π) (hρ : Function.Injective ρ)
+    {r : Equiv.Perm V} {α β : MulAut K} (hα : Induces π ρ r α) (hβ : Induces π ρ r β) :
+    α = β := by
+  apply MulEquiv.ext
+  intro k
+  obtain ⟨h, rfl⟩ := hπ k
+  obtain ⟨h', hh', hα'⟩ := hα.1 h
+  obtain ⟨h'', hh'', hβ'⟩ := hβ.1 h
+  have hρeq : ρ h' = ρ h'' := by
+    apply LinearMap.ext
+    intro v
+    obtain ⟨w, rfl⟩ := r.surjective v
+    rw [← hh' w, ← hh'' w]
+  have hh : h' = h'' := hρ hρeq
+  rw [hα', hβ', hh]
+
+end CFSG.StandardType.SporadicShape
+
+namespace CFSG.StandardType.SporadicShape
+
+public lemma lr2oom_semiIsoQ_tau_eq_one
+    {K V : Type} [Field K] [AddCommGroup V] [Module K V] [CharP K 2]
+    {Φ : CFSG.LieType.BorelTits.QuadForm K V} {r : Equiv.Perm V}
+    (hsmul : ∀ (c : K) (v : V), r (c • v) = c • r v)
+    (hP : CFSG.LieType.ChevTwo.OppCl.SemiIsoQ Φ r)
+    {v₀ : V} (hv₀ : Φ.Q v₀ ≠ 0) :
+    ∀ v, Φ.Q (r v) = Φ.Q v := by
+  obtain ⟨τ, hτ⟩ := hP
+  have hτv : τ (Φ.Q v₀) ≠ 0 := fun h => hv₀ (τ.injective (by rw [h, map_zero]))
+  have key : ∀ c : K, τ c = c := by
+    intro c
+    have h1 := hτ (c • v₀)
+    rw [hsmul c v₀, Φ.Q_smul c (r v₀), Φ.Q_smul c v₀, map_mul, map_pow, hτ v₀] at h1
+    have hc : c ^ 2 = τ c ^ 2 := mul_right_cancel₀ hτv h1
+    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
+    have hzero : ((c : K) - τ c) ^ 2 = 0 := by
+      have h : ((c : K) - τ c) ^ 2 = c ^ 2 + (τ c) ^ 2 := by
+        rw [sub_sq]
+        linear_combination (-(c * τ c)) * h2
+      rw [h, hc, ← two_mul, h2, zero_mul]
+    exact (sub_eq_zero.mp (sq_eq_zero_iff.mp hzero)).symm
+  intro v
+  rw [hτ v, key (Φ.Q v)]
+
+end CFSG.StandardType.SporadicShape

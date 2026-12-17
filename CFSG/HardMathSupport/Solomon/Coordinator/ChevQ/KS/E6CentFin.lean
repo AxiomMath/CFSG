@@ -56,7 +56,7 @@ private theorem basis_pow_nine :
     ∀ j : Fin Tag.E6.rank, gAct^[9] (Pi.single j 1) = Pi.single j 1 := by
   decide +kernel
 
-private theorem gAct_pow_nine_aux (x : Fin Tag.E6.rank → ZMod 3) : gAct^[9] x = x := by
+public theorem gAct_pow_nine_aux (x : Fin Tag.E6.rank → ZMod 3) : gAct^[9] x = x := by
   obtain ⟨g, hg⟩ : ∃ g : Module.End (ZMod 3) (Fin Tag.E6.rank → ZMod 3), ∀ y, g y = gAct y :=
     ⟨{ toFun := gAct, map_add' := gAct_add, map_smul' := fun c y => gAct_smul c y }, fun _ => rfl⟩
   have hfun : ⇑g = gAct := funext hg
@@ -66,15 +66,9 @@ private theorem gAct_pow_nine_aux (x : Fin Tag.E6.rank → ZMod 3) : gAct^[9] x 
   calc gAct^[9] x = (g ^ 9) x := by rw [pow_apply_eq_iterate, hfun]
     _ = x := by rw [hpow, one_apply_eq_self]
 
-private theorem gAct_eq_self_iff_aux :
+public theorem gAct_eq_self_iff_aux :
     ∀ x : Fin Tag.E6.rank → ZMod 3, gAct x = x ↔ ∃ c : ZMod 3, x = c • x0 := by
   decide +kernel
-
-theorem gAct_pow_nine (x : Fin Tag.E6.rank → ZMod 3) : gAct^[9] x = x :=
-  gAct_pow_nine_aux x
-
-theorem gAct_eq_self_iff (x : Fin Tag.E6.rank → ZMod 3) : gAct x = x ↔ ∃ c : ZMod 3, x = c • x0 :=
-  gAct_eq_self_iff_aux x
 
 end KSFourU
 

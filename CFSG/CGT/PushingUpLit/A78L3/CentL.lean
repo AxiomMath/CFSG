@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.A78L3.FieldT
 public import CFSG.CGT.PushingUpLit.A78L3.Base
 public import CFSG.CGT.PushingUpLit.T2K.Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,9 +31,9 @@ theorem exists_lift (hfJ' : f ∉ V ⊔ W) {M : Matrix.SpecialLinearGroup (Fin 2
   have hfL := h.T_le_L hf
   have hfV := h.T_le_V hf
   obtain ⟨l, hl, hlM⟩ := D.ρ_surj M
-  have hfl : f * l * f⁻¹ ∈ L := conj_mem_of_mem_normalizer hfL hl
+  have hfl : f * l * f⁻¹ ∈ L := conj_mem_of_mem_normalizer' hfL hl
   have hρ : D.ρ (f * l * f⁻¹) = D.ρ l := by
-    apply CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec
+    apply eq_of_forall_mulVec
     intro w
     have h1 := NatCoord.act_twist (D := D) hfL hfV hl (D.act f⁻¹ w)
     rw [NatCoord.act_act_inv hfV] at h1
@@ -55,7 +58,7 @@ theorem exists_lift (hfJ' : f ∉ V ⊔ W) {M : Matrix.SpecialLinearGroup (Fin 2
   have hwfix : D.act f (D.κ v₁) = D.κ v₁ := by rw [NatCoord.act_κ hv₁, hfv]
   obtain ⟨u, hu⟩ := exists_add_semInv_eq (h.exists_sig_ne D hf hfJ') (h.semInv D hf hff) hwfix
   have hu' := D.sec_mem u
-  have hfu : f * D.sec u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer hfV hu'
+  have hfu : f * D.sec u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer' hfV hu'
   have h4 : (f * D.sec u * f⁻¹) * v₁ = D.sec u := by
     refine D.κ_inj _ (mul_mem hfu hv₁) _ hu' ?_
     rw [D.κ_mul _ hfu _ hv₁, ← NatCoord.act_κ hu', D.κ_sec, ← hu]
@@ -74,7 +77,7 @@ include D in
 theorem cj_CV {k : G} (hk : k ∈ L ⊓ Subgroup.centralizer ({f} : Set G)) :
     cj k (V ⊓ Subgroup.centralizer ({f} : Set G)) = V ⊓ Subgroup.centralizer ({f} : Set G) := by
   have hkf : k * f = f * k := Subgroup.mem_centralizer_singleton_iff.1 hk.2
-  refine cj_eq_of_mem_normalizer_set (mem_normalizer_of_conj_le fun v hv => ?_)
+  refine cj_eq_of_mem_normalizer_set (od_mem_normalizer_of_conj_subset fun v hv => ?_)
   refine ⟨D.norm k hk.1 v hv.1, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   have hvf : v * f = f * v := Subgroup.mem_centralizer_singleton_iff.1 hv.2
   calc k * v * k⁻¹ * f = k * v * (k⁻¹ * f) := by group
@@ -106,7 +109,7 @@ theorem centL : T2CentL G L V (V ⊓ W) f e := by
     refine ⟨D.sec_mem w, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : D.κ (f * D.sec w * f⁻¹) = D.κ (D.sec w) := by
       rw [← NatCoord.act_κ (D.sec_mem w), D.κ_sec]; exact hw
-    have h2 := D.κ_inj _ (conj_mem_of_mem_normalizer hfV (D.sec_mem w)) _ (D.sec_mem w) h1
+    have h2 := D.κ_inj _ (conj_mem_of_mem_normalizer' hfV (D.sec_mem w)) _ (D.sec_mem w) h1
     calc D.sec w * f = f * D.sec w * f⁻¹ * f := by rw [h2]
       _ = f * D.sec w := by group
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -145,7 +148,7 @@ theorem centL : T2CentL G L V (V ⊓ W) f e := by
         _ = k * v₀ * k⁻¹ := by rw [h1]
     intro p hp
     have hpL : p ∈ L := (hP hp).1
-    refine (D.ρ_eq_one p hpL).1 (CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec fun w => ?_)
+    refine (D.ρ_eq_one p hpL).1 (eq_of_forall_mulVec fun w => ?_)
     obtain ⟨v₁, v₂, h1, h2, hdet⟩ := hb.exists_fixed_pair hσ
     have hd : det2 v₁ v₂ ≠ 0 := by
       simp only [det2]

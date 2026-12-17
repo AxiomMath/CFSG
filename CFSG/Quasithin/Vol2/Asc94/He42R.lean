@@ -50,10 +50,6 @@ private theorem he42r_fix_coset {y a : G} (hy : y ^ 3 = 1) {Q : Subgroup G}
   have hq'' : a⁻¹ * (y * (a * (q : G)) * y⁻¹) = (q : G) := congrArg Subtype.val hq'
   exact ⟨(q : G), q.2, inv_mul_eq_iff_eq_mul.mp hq''⟩
 
-private theorem he42r_gl2_left_fix :
-    ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, g.val * M = M → M = 0 := by
-  decide +kernel
-
 private theorem he42r_gl2_right_fix :
     ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, M * g.val.transpose = M → M = 0 := by
   decide +kernel
@@ -88,14 +84,9 @@ private theorem he42r_card_mul_of_decomp {Z R K : Subgroup G} (hZK : Z ≤ K) (h
   rw [Nat.card_prod] at h
   exact h.symm
 
-private theorem he42r_rhoG_mul (S : HeSetup G) {a b : G} (ha : a ∈ S.N) (hb : b ∈ S.N) :
-    S.rhoG (a * b) = S.rhoG a * S.rhoG b := by
-  rw [S.rhoG_of_mem ha, S.rhoG_of_mem hb, S.rhoG_of_mem (S.N.mul_mem ha hb)]
-  exact map_mul S.rho ⟨a, ha⟩ ⟨b, hb⟩
-
 private theorem he42r_rho_y3 (S : HeSetup G) {y₁ y₂ : G} (hY : YSpec S y₁ y₂) :
     S.rho ⟨y₁ * y₂, S.N.mul_mem hY.mem₁ hY.mem₂⟩ = (S.g, S.g) := by
-  rw [← S.rhoG_of_mem (S.N.mul_mem hY.mem₁ hY.mem₂), he42r_rhoG_mul S hY.mem₁ hY.mem₂,
+  rw [← S.rhoG_of_mem (S.N.mul_mem hY.mem₁ hY.mem₂), HeSetup.he42yf_rhoG_mul S hY.mem₁ hY.mem₂,
     hY.rho₁, hY.rho₂]
   simp
 
@@ -150,7 +141,7 @@ private theorem he42r_Z_comm_y1 (S : HeSetup G) {y₁ y₂ : G} (hY : YSpec S y�
   have hconj : y₁ * z * y₁⁻¹ = z := mul_inv_eq_iff_eq_mul.mpr hc.symm
   rw [hconj, hρ1] at hm
   simp only [Units.val_one, Matrix.transpose_one, mul_one] at hm
-  have h0 : S.m z = 0 := he42r_gl2_left_fix S.g hg3 hg1 (S.m z) hm.symm
+  have h0 : S.m z = 0 := he42v_fix S.g hg3 hg1 (S.m z) hm.symm
   exact S.hD.hT.minj z hz 1 (Subgroup.one_mem _) (by rw [S.hD.hT.m_one, h0])
 
 private theorem he42r_Z_comm_y2 (S : HeSetup G) {y₁ y₂ : G} (hY : YSpec S y₁ y₂) {z : G}

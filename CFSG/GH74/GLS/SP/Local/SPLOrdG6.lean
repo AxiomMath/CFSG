@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG5
 public import CFSG.GH74.GLS.SP.Local.SPLOrdOut
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -331,7 +334,7 @@ theorem inv_Ct_le_Chat (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {c 
     (hcC : c ∈ D.Ct) (hc2 : c * c = 1) : c ∈ D.Chat := by
   have hF := F_le_normalizer_Chat D hs hc
   rw [Ct_eq_Chat_sup_F D hc] at hcC
-  obtain ⟨k, hk, y, hyF, rfl⟩ := mem_sup_of_le_normalizer hF hcC
+  obtain ⟨k, hk, y, hyF, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hF hcC
   have hy2 : y * y ∈ D.Chat := by
     have e : y * y = (k * (y * k * y⁻¹))⁻¹ := by
       have h' : k * (y * k * y⁻¹) * (y * y) = 1 := by
@@ -364,7 +367,7 @@ theorem card_Chat (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) :
 
 theorem card_Ct (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) :
     Nat.card ↥D.Ct = Nat.card ↥D.I * (2 * D.d) * Nat.card ↥D.F := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (F_le_normalizer_Chat D hs hc)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (F_le_normalizer_Chat D hs hc)
   rw [inf_comm, F_inf_Chat D hs hc, Subgroup.card_bot, mul_one] at h
   rw [Ct_eq_Chat_sup_F D hc, h, card_Chat D hs hc]
 

@@ -63,8 +63,8 @@ theorem T4Hyp.commutes_of_le_proper (hD : ThmD1RBelow r (Nat.card G)) (h : T4Hyp
     · exact h.hyp.conjInvariant g J hJ
     · exact h.hyp.conjInvariant g L hL
   have hF : TightFam r G (CoreAssembly.conjClass J ∪ CoreAssembly.conjClass L) :=
-    h.toTightFam.sub hsub (conjInvariant_union (conjInvariant_conjClass J)
-      (conjInvariant_conjClass L))
+    h.toTightFam.sub hsub (conjInvariant_union (Asc77.conjInvariant_conjClass J)
+      (Asc77.conjInvariant_conjClass L))
   have hFH := hF.restrict H
   have hJm : J.subgroupOf H ∈
       restrictFamily (CoreAssembly.conjClass J ∪ CoreAssembly.conjClass L) H :=

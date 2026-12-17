@@ -10,6 +10,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146F16
 public import CFSG.Quasithin.EmptyFaithful.S146F17
 public import CFSG.Quasithin.EmptyFaithful.S146F20
 public import CFSG.Quasithin.EmptyFaithful.S146zHDih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem IsDecP.exists_decomp (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
   have hi₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₁.trans h.le)
   have hi₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₂.trans h.le)
   have hN12 : uHi T M H H₁ ≤ Subgroup.normalizer (uHi T M H H₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy => isElemAbelian_comm hUab (hi₁ hx) (hi₂ hy)
+    CFSG.q_normalizes_of_comm fun x hx y hy => StandardType.a8nr_comm_of_mem hUab (hi₁ hx) (hi₂ hy)
   have hmul : (↑(uHi T M H H₁ ⊔ uHi T M H H₂) : Set G) = ↑(uHi T M H H₁) * ↑(uHi T M H H₂) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN12
   have hk' : k ∈ (↑(uHi T M H H₁ ⊔ uHi T M H H₂) : Set G) := by
@@ -117,8 +119,8 @@ theorem IsDecP.normalizer_or_swap (S : Setting146 G T M) {PQ : Subgroup G} (hred
   have hx' : x ∈ (↑(H₀ ⊔ T) : Set G) := by rw [← h.eq]; exact hx
   rw [hmul] at hx'
   obtain ⟨y, hy, τ, hτ, rfl⟩ := hx'
-  have h₁ := conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred hy)
-  have h₂ := conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₂ S hred hy)
+  have h₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred hy)
+  have h₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₂ S hred hy)
   by_cases hτN : τ ∈ Subgroup.normalizer (H₁ : Set G)
   · left
     have hτ₁ : τ ∈ Subgroup.normalizer (uHi T M H H₁ : Set G) :=
@@ -128,8 +130,8 @@ theorem IsDecP.normalizer_or_swap (S : Setting146 G T M) {PQ : Subgroup G} (hred
         rw [h.inf_normalizer_swap_eq]; exact ⟨hτ, hτN⟩
       exact inf_normalizer_le_normalizer_uHi hTH H₂ this
     refine ⟨(Subgroup.normalizer (H₁ : Set G)).mul_mem (h.H₀_le_normalizer_H₁ hy) hτN, ?_, ?_⟩
-    · rw [conjSub_mul, conjSub_eq_of_mem_normalizer hτ₁, h₁]
-    · rw [conjSub_mul, conjSub_eq_of_mem_normalizer hτ₂, h₂]
+    · rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hτ₁, h₁]
+    · rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hτ₂, h₂]
   · right
     have hτN₂ : τ ∉ Subgroup.normalizer (H₂ : Set G) := by
       intro hh

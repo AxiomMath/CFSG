@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.E27Lie.Outer.ExcIndex
 public import CFSG.HardMathSupport.Lang.E27.E6Field
 public import CFSG.HardMathSupport.Lang.E27.TwistedE6Field
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_3
 
 public section
 
@@ -20,7 +21,7 @@ theorem e27LieOuterAutAt_E6 (hdiag : CFSG.HardMathSupport.Lang.E27.E6InnerDiagLo
   rintro K _ _ d hd ⟨e⟩ - u hu3 hout - hQ -
   obtain ⟨i, hv⟩ := d
   obtain ⟨q, rfl⟩ := hd
-  have hm := untwistedModel_of_bridgeAll
+  have hm := Dickson.I271.B3BLeaf.untwistedModel_of_all
     (CFSG.TauCetiBridge.Even.chevalleyBridgesAll).e6 q hv e
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   refine false_of_dvd_twentySeven u hQ (twentySeven_dvd_fixedSubgroup_of_untwistedModel ?_ hm u hu3
@@ -72,7 +73,7 @@ theorem e27LieOuterAutAt_twistedE6
   refine CFSG.HardMathSupport.Lang.E27.twentySeven_dvd_fixedSubgroup_twistedE6_of_innerDiag hdiag
     q.prime_p q.exponent_pos _ hK2 σ (fun c => hσ' c) (MulAut.congr θ u)
     (by rw [← map_pow, hu3, map_one]) fun hin => ?_
-  obtain ⟨k, hk⟩ := (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ u).1 hin
+  obtain ⟨k, hk⟩ := (Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ u).1 hin
   exact hout k hk.symm
 
 end

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFThetaSylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84HP1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

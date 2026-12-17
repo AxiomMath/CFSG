@@ -92,13 +92,6 @@ section Apply
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem isSubnormal_subgroupOf_top' {C K : Subgroup X} (h : IsSubnormal K C) :
-    (K.subgroupOf C).IsSubnormal := by
-  have := isSubnormal_subgroupOf h C
-  rw [Subgroup.subgroupOf_self] at this
-  exact Components.mathlib_subnormal_of_chain this Subgroup.IsSubnormal.top
-
 theorem wd_apply {Cg Tg Dg L : Subgroup X}
     (hCgT : ∀ c ∈ Cg, ∀ t ∈ Tg, c * t * c⁻¹ ∈ Tg)
     (hCgD : ∀ c ∈ Cg, ∀ d ∈ Dg, c * d * c⁻¹ ∈ Dg)
@@ -108,7 +101,7 @@ theorem wd_apply {Cg Tg Dg L : Subgroup X}
     (hLC : IsSubnormal L Cg) (φ : L →* SL(2, ZMod 3)) (hφ : Function.Surjective φ)
     (hV : ∀ x : L, (x : X) ∈ Dg → φ x = 1) (hU : ∀ x : L, (x : X) ∈ Tg → φ x ^ 2 = 1) :
     False := by
-  have hLle : L ≤ Cg := isSubnormal_le hLC
+  have hLle : L ≤ Cg := IsSubnormal.le hLC
   have hUn : (Tg.subgroupOf Cg).Normal := ⟨fun u hu c => by
     rw [Subgroup.mem_subgroupOf] at hu ⊢
     exact hCgT c c.2 u hu⟩

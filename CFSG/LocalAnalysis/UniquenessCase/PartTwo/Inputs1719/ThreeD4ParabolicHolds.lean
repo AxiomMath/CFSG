@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieD4
 public import CFSG.Quasithin.EmptyFaithful.S151CLG2F4Step
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.Quasithin.Background.RonanF918Four
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -118,9 +120,9 @@ theorem k_3D4ParabolicGen_holds :
     rw [card_orbitField_D4_orientation (r := 1) Nat.prime_two (by omega) hK (Or.inl rfl)
       (by simpa using hσ) fa1, orbit_card_fa1, pow_one]
   have h4₀ : ∃ s : Finset ↥(orbitField TwistTag.D4 K σ.toRingHom fa0), s.card = 4 :=
-    exists_finset_card_four (by rw [hcard₀]; exact four_le_pow_two (by omega))
+    exists_finset_card_four (by rw [hcard₀]; exact four_le_two_pow (by omega))
   have h4₁ : ∃ s : Finset ↥(orbitField TwistTag.D4 K σ.toRingHom fa1), s.card = 4 :=
-    exists_finset_card_four (by rw [hcard₁]; exact four_le_pow_two (by omega))
+    exists_finset_card_four (by rw [hcard₁]; exact four_le_two_pow (by omega))
   obtain ⟨ψ₀, hψ₀, hk₀⟩ := exists_levi_hom_fixed σ fa0 hU h4₀
   obtain ⟨ψ₁, hψ₁, hk₁⟩ := exists_levi_hom_fixed σ fa1 hU h4₁
   obtain ⟨g₀, hg₀, hgk₀⟩ := exists_hom_perfectCore_map φ.symm ⟨ψ₀, hψ₀, hk₀⟩
@@ -132,10 +134,10 @@ theorem k_3D4ParabolicGen_holds :
     ⟨↥(orbitField TwistTag.D4 K σ.toRingHom fa1), inferInstance, inferInstance,
       inferInstance, n, hcard₁, by omega, g₁, hg₁, hgk₁⟩
   have hL2₀ : IsL2 (Bar2 (perfectCore (Q fa0))) (3 * n) :=
-    CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    H13.T326.lieModel_of_isPSL
       (sl2_quotient hcard₀ (by omega) g₀ hg₀ hgk₀).1
   have hL2₁ : IsL2 (Bar2 (perfectCore (Q fa1))) n :=
-    CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    H13.T326.lieModel_of_isPSL
       (sl2_quotient hcard₁ (by omega) g₁ hg₁ hgk₁).1
   have hns : ∀ j : Fin 2, ¬ Group.IsSolvable ↥(perfectCore (Q (d4Index j))) := by
     intro j

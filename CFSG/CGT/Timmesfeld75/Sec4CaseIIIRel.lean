@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Config
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,13 +13,6 @@ open scoped commutatorElement
 section Cfg
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
-
-theorem eq_of_card_two_subgroup {K : Subgroup G} (h : Nat.card K = 2) {p q : G} (hp : p ∈ K)
-    (hq : q ∈ K) (hp1 : p ≠ 1) (hq1 : q ≠ 1) : p = q := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : K)).1 h
-  have h1 := huniq ⟨p, hp⟩ (fun h => hp1 (congrArg Subtype.val h))
-  have h2 := huniq ⟨q, hq⟩ (fun h => hq1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem Cfg.comm_ne_one (c : Cfg T T₁) {x y : G} (hx : x ∈ T) (hxL : x ∉ normIn T T₁)
     (hy : y ∈ normIn T₁ T) (hy1 : y ≠ 1) : ⁅x, y⁆ ≠ 1 := by
@@ -33,7 +27,7 @@ theorem Cfg.conj_mul_eq_of_card_two (c : Cfg T T₁) (hcard : Nat.card (normIn T
     {x y l : G} (hx : x ∈ T) (hxL : x ∉ normIn T T₁) (hy : y ∈ normIn T₁ T) (hy1 : y ≠ 1)
     (hl : l ∈ normIn T T₁) (hl1 : l ≠ 1) : x * y * x⁻¹ = l * y := by
   have hc : ⁅x, y⁆ ∈ normIn T T₁ := c.comm_mem_normIn hx hy
-  have heq : ⁅x, y⁆ = l := eq_of_card_two_subgroup hcard hc hl (c.comm_ne_one hx hxL hy hy1) hl1
+  have heq : ⁅x, y⁆ = l := CFSG.eq_of_card_two hcard hc hl (c.comm_ne_one hx hxL hy hy1) hl1
   calc x * y * x⁻¹ = ⁅x, y⁆ * y := by
         simp only [commutatorElement_def]
         group

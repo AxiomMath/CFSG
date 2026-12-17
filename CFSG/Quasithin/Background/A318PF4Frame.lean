@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A318PInn
 public import CFSG.Quasithin.Background.A318PQuotes
 public import CFSG.RankThree.PartTwo.KFacts.AutLargeRee
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_nine_gamma
   refine ⟨(E.subgroupOf (reeFixed ReeTag.F4 K a)).map ψ.toMonoidHom, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hinj, hcard]
   · exact CFSG.SectionRank.isElemAbelian_map
-      (CFSG.SectionRank.isElemAbelian_subgroupOf hEel _) ψ.toMonoidHom
+      (HardMathSupport.Timmesfeld.Tables.T1b.isElemAbelian_subgroupOf hEel _) ψ.toMonoidHom
   · rintro _ ⟨y, hy, rfl⟩
     apply Subtype.ext
     rw [coe_reeGammaFieldAut]

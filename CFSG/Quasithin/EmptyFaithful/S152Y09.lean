@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -45,23 +46,6 @@ namespace CFSG.Quasithin
 open scoped commutatorElement Pointwise
 
 variable {A : Type*} [Group A] {B : Type*} [Group B]
-
-theorem commutator_mul_central_left {a z b : A} (hzb : z * b = b * z) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : z * b * z⁻¹ = b := by rw [hzb]; group
-  simp only [commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
-
-theorem commutator_mul_central_right {a b w : A} (hwa : w * a = a * w) :
-    ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  have h : w * a⁻¹ * w⁻¹ = a⁻¹ := by
-    have : Commute w a := hwa
-    have h2 : w * a⁻¹ = a⁻¹ * w := this.inv_right.eq
-    rw [h2]; group
-  simp only [commutatorElement_def]
-  calc a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
 
 theorem abelian_of_generators (π : A →* B) {X : Subgroup A} {d₁ d₂ : A}
     (hd₁ : d₁ ∈ X ⊓ Subgroup.centralizer ((X ⊓ π.ker : Subgroup A) : Set A))
@@ -169,7 +153,7 @@ theorem abelian_of_eigenvectors (π : A →* B) {X R : Subgroup A} {ρ d₁ d₂
     hcen z₁ z₁N _ (D.mul_mem (D.inv_mem hd₂) w₂D)
   have hw₂d₁ : w₂ * d₁ = d₁ * w₂ := hcen w₂ w₂N d₁ hd₁
   have key : ⁅ρ * d₁ * ρ⁻¹, ρ * d₂ * ρ⁻¹⁆ = ⁅d₁, d₂⁻¹⁆ := by
-    rw [e₁, e₂, commutator_mul_central_left hz₁d₂, commutator_mul_central_right hw₂d₁]
+    rw [e₁, e₂, commutatorElement_mul_left_of_commute hz₁d₂, commutator_mul_right_of_commute hw₂d₁]
   have hinvc : ⁅d₁, d₂⁻¹⁆ = ⁅d₁, d₂⁆⁻¹ := by
     have hcomm : d₂ * ⁅d₁, d₂⁻¹⁆ = ⁅d₁, d₂⁻¹⁆ * d₂ := (hcen _ hc' d₂ hd₂).symm
     calc ⁅d₁, d₂⁻¹⁆ = d₂ * ⁅d₁, d₂⁻¹⁆ * d₂⁻¹ := by rw [hcomm]; group

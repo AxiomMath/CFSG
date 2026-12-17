@@ -8,23 +8,14 @@ namespace CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
 variable {G : Type*} [Group G]
 
-theorem le_oddCore_of_normal {N : Subgroup G} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ CFSG.oddCore G :=
-  le_sSup ⟨hN, hodd⟩
-
 theorem odd_card_oddCore [Finite G] : Odd (Nat.card (CFSG.oddCore G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore]
   exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
-theorem not_mem_oddCore_of_orderOf_eq_two [Finite G] {x : G} (hx : orderOf x = 2) :
-    x ∉ CFSG.oddCore G := fun hmem => by
-  have h2 : 2 ∣ Nat.card (CFSG.oddCore G) := hx ▸ Subgroup.orderOf_dvd_natCard _ hmem
-  exact (Nat.not_even_iff_odd.mpr odd_card_oddCore) (even_iff_two_dvd.mpr h2)
-
 theorem not_mem_oddCore_of_sq_eq_one [Finite G] {x : G} (hx1 : x ≠ 1) (hx2 : x ^ 2 = 1) :
     x ∉ CFSG.oddCore G :=
-  not_mem_oddCore_of_orderOf_eq_two (orderOf_eq_prime hx2 hx1)
+  Adapters.not_mem_oddCore_of_orderOf_eq_two (orderOf_eq_prime hx2 hx1)
 
 theorem oddCore_eq_bot_of_mulEquiv {H : Type*} [Group H] (e : G ≃* H)
     (hG : CFSG.oddCore G = ⊥) : CFSG.oddCore H = ⊥ := by
@@ -45,16 +36,36 @@ theorem oddCore_eq_bot_of_isSimpleGroup [Finite G] [IsSimpleGroup G] (heven : Ev
     rw [h, Subgroup.card_top] at hodd
     exact absurd heven (Nat.not_even_iff_odd.mpr hodd)
 
-theorem map_eq_one_of_commutator_eq_top {P S : Type*} [Group P] [Group S] [Group.IsSolvable S]
-    (hP : commutator P = ⊤) (φ : P →* S) (x : P) : φ x = 1 := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := S)
-  have hder : ∀ m, Subgroup.derivedSeries P m = ⊤ := by
-    intro m
-    induction m with
-    | zero => exact Subgroup.derivedSeries_zero P
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hP]
-  have hx : φ x ∈ (Subgroup.derivedSeries P n).map φ := ⟨x, by rw [hder]; trivial, rfl⟩
-  have := Subgroup.map_derivedSeries_le_derivedSeries φ n hx
-  rwa [hn, Subgroup.mem_bot] at this
+end CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
+
+end
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
 end CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog.OmegaRadical
+variable {M : Type*} [Group M]
+
+public theorem le_oddCore_of_normalized [Finite M] {Y S : Subgroup M} (hSY : S ≤ Y)
+    (hnorm : ∀ y ∈ Y, ∀ s ∈ S, y * s * y⁻¹ ∈ S) (hodd : Odd (Nat.card S)) :
+    S.subgroupOf Y ≤ CFSG.oddCore ↥Y := by
+  refine EvenCatalog.le_oddCore_of_normal ⟨fun s hs y => ?_⟩ ?_
+  · rw [Subgroup.mem_subgroupOf] at hs ⊢
+    exact hnorm y y.2 s hs
+  · rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSY).toEquiv]
+
+end CFSG.ComponentClassification.UnbalancedCatalog.OmegaRadical
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
+
+public theorem map_oddCore_le {G : Type*} [Group G] [Finite G] (φ : G ≃* G) :
+    (oddCore G).map φ.toMonoidHom ≤ oddCore G := by
+  apply le_oddCore_of_normal (Subgroup.Normal.map (oddCore_normal (G := G)) _ φ.surjective)
+  have hc : Nat.card ((oddCore G).map φ.toMonoidHom) = Nat.card (oddCore G) :=
+    Nat.card_congr ((oddCore G).equivMapOfInjective _ φ.injective).toEquiv.symm
+  rw [hc]
+  exact odd_card_oddCore
+
+end CFSG.OddStandard.SmallF3.Omega

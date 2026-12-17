@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Sec1Types
 public import CFSG.RankThree.GF2n.Stroth80.Sec26
 import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,33 +46,15 @@ section Conj
 variable [Finite G] {M Q Z X : Subgroup G} {x : G}
 
 omit [Finite G] in
-private theorem normalizer_conj_aux (g : G) (T : Subgroup G) :
-    Subgroup.normalizer (conjSubgroup g T : Set G) =
-      conjSubgroup g (Subgroup.normalizer (T : Set G)) :=
-  (Subgroup.map_normalizer_eq_of_bijective (f := (MulAut.conj g).toMonoidHom) T
-    (MulAut.conj g).bijective).symm
-
-omit [Finite G] in
-private theorem inSubgroup_gF_conj (N : Subgroup G) (g : G) :
-    inSubgroup generalizedFitting (conjSubgroup g N) =
-      conjSubgroup g (inSubgroup generalizedFitting N) := by
-  let e : ↥N ≃* ↥(conjSubgroup g N) := MulEquiv.subgroupMap (MulAut.conj g) N
-  have key := CFSG.WholeGroup.generalizedFitting_map_mulEquiv e
-  show (generalizedFitting ↥(conjSubgroup g N)).map (conjSubgroup g N).subtype =
-    ((generalizedFitting ↥N).map N.subtype).map (MulAut.conj g).toMonoidHom
-  rw [← key, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-omit [Finite G] in
 theorem normalizer_conj_eq (H : StrothHyp M Q Z) (g : G) :
     Subgroup.normalizer ((conjSubgroup g Z : Subgroup G) : Set G) = conjSubgroup g M := by
-  rw [normalizer_conj_aux, H.normalizer_Z.1]
+  rw [Stroth80.normalizer_conj_aux, H.normalizer_Z.1]
 
 omit [Finite G] in
 theorem QB_conj_eq (H : StrothHyp M Q Z) (g : G) :
     QB (conjSubgroup g Z) = conjSubgroup g Q := by
   unfold QB
-  rw [normalizer_conj_eq H g, inSubgroup_gF_conj]
+  rw [normalizer_conj_eq H g, Stroth80.inSubgroup_gF_conj]
   congr 1
   rw [H.hQ]
   unfold inSubgroup
@@ -234,7 +218,7 @@ variable [Finite G] {M Q Z X : Subgroup G} {x : G}
 
 omit [Finite G] in
 theorem Z_le_normalizer_X (h12 : Post12 M Q Z X) : Z ≤ Subgroup.normalizer (X : Set G) :=
-  le_normalizer_of_comm fun z hz _w hw => Subgroup.mem_centralizer_iff.mp (h12.1 hw).2 z hz
+  shift_le_normalizer_of_comm fun z hz _w hw => Subgroup.mem_centralizer_iff.mp (h12.1 hw).2 z hz
 
 theorem Lx_le_H0 (hs : Sit M Q Z X x) (h12 : Post12 M Q Z X) :
     Lx M X ≤ H0 M Z := by
@@ -428,5 +412,22 @@ theorem smith_1_16_of_post12 (hs : Sit M Q Z X x) (h12 : Post12 M Q Z X) {b : G}
     _ = (q * u)⁻¹ * (x * (b ^ 2 * z₀⁻¹ * ⁅q, b⁆)) * ((q * u)⁻¹)⁻¹ := by rw [h1, inv_inv]
 
 end Smith116
+
+end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+variable {G : Type} [Group G]
+
+public theorem exists_sit_of_isConj_T {M Q Z : Subgroup G} (H : StrothHyp M Q Z) {z x : G}
+    (hz : z ∈ Z) (hz1 : z ≠ 1) (hzx : IsConj z x) (hM : x ∈ M) (hQ : x ∉ Q) :
+    ∃ X : Subgroup G, Sit M Q Z X x := by
+  obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
+  exact ⟨_, Sit.of_conj H hz hz1 hM hQ⟩
 
 end CFSG.RankThree.GF2n.Smith81

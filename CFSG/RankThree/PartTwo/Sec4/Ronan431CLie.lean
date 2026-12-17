@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan431Open
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoOutHolds
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -48,7 +51,7 @@ theorem card_ne_two_three {n : ℕ} (hn : 1 ≤ n) (hn2 : 2 ≤ n) :
       (⟨2, n, Nat.prime_two, hn⟩ : TauCeti.PrimePower).card ≠ 3 ∧
       3 ≤ (⟨2, n, Nat.prime_two, hn⟩ : TauCeti.PrimePower).card := by
   rw [TauCeti.PrimePower.card_def]
-  have h4 : 4 ≤ 2 ^ n := Ronan148L.four_le_two_pow hn2
+  have h4 : 4 ≤ 2 ^ n := four_le_two_pow hn2
   change 2 ^ n ≠ 2 ∧ 2 ^ n ≠ 3 ∧ 3 ≤ 2 ^ n
   omega
 
@@ -113,7 +116,7 @@ theorem seven_Sp4_ne_three (hI : I1430LieTwoInn) :
     rw [Nat.card_congr e.toEquiv, CFSG.PGLModel.card_projSp_two_two]
     norm_num
   · have hv : (TauCeti.LieTypeIndex.B 2 ⟨2, n, Nat.prime_two, hn⟩).Valid :=
-      Ronan148L.valid_B_two (card_ne_two_three hn hn2).1 (card_ne_two_three hn hn2).2.1
+      valid_B_two (card_ne_two_three hn hn2).1 (card_ne_two_three hn hn2).2.1
     refine rowSOf431_of_lieTwo hI ⟨.B 2 _, hv⟩ (TauCeti.LieTypeIndex.characteristic_B 2 _)
       (nonempty_projSp_two_equiv_lieB2 hn hv) (fun ℓ hℓ h => ?_) (fun h => ?_)
     · obtain ⟨h2, -⟩ : 2 = ℓ ∧ (⟨2, n, Nat.prime_two, hn⟩ : TauCeti.PrimePower).card = 2 := h

@@ -47,7 +47,7 @@ theorem ETCtx3.attached_zero_false (c : ETCtx3 .POmegaPlus 6 Ω K z)
     (stdPair_data3 hw₁ hw₂ (hj.pair 1 2 (by decide))) (hj.commK 0) (hj.commK 1)
     (hj.commK 2) (hfix 1 (by decide)) (hfix 2 (by decide))
     (hj.comm 0 2 (by decide) (by decide) (by decide))
-    (commutes_symm (hj.commK 5)) (commutes_symm (hfix 5 (by decide)))
+    (Commutes.symm (hj.commK 5)) (Commutes.symm (hfix 5 (by decide)))
     (hj.comm 5 0 (by decide) (by decide) (by decide))
     (hj.comm 5 1 (by decide) (by decide) (by decide))
     (hj.comm 5 2 (by decide) (by decide) (by decide))
@@ -95,7 +95,7 @@ theorem ETCtx3.attached_twin_false (c : ETCtx3 .POmegaPlus 6 Ω K z)
     (Gaps.standardPair_involutions_commute two_ne_zero_gf3 hW c.hz.mem htβ.mem
       c.hz.orderOf_eq_two htβ.orderOf_eq_two).symm
     (Subgroup.mem_centralizer_singleton_iff.mp (hNt hwN.mem)).symm
-  exact hnc (commutes_symm (key.mpr hβN))
+  exact hnc (Commutes.symm (key.mpr hβN))
 
 end Config
 

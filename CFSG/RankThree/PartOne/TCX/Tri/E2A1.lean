@@ -121,7 +121,7 @@ theorem tri_a1_layer (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α₀
     rw [hm, pow_succ, pow_mul, pow_two, hJ, one_pow, one_mul]
   have hNJ : ∀ B : SL(2, L), n₀ ^ p * rootSL2 TwistTag.D4.tag L θ B * (n₀ ^ p)⁻¹ =
       rootSL2 TwistTag.D4.tag L θ (WSL * B * WSL⁻¹) := fun B => by
-    rw [pow_conj_rootSL2 hn₀J p B, hJpow WSL wsl_mul_self]
+    rw [pow_conj_rootSL2 hn₀J p B, hJpow WSL StandardType.ggKGTj_WSL_sq_one]
   have hPp : ∀ B : SL(2, L), triP L ^ p * rootSL2 TwistTag.D4.tag L θ B * (triP L ^ p)⁻¹ =
       rootSL2 TwistTag.D4.tag L θ B := fun B => by
     have := pow_conj_rootSL2 (n := triP L) (J₀ := 1)
@@ -150,7 +150,7 @@ theorem tri_a1_layer (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α₀
     rw [hFrdef, h1]
     have hsq : Matrix.SpecialLinearGroup.toGL (WSL : SL(2, L)) *
         Matrix.SpecialLinearGroup.toGL (WSL : SL(2, L)) = 1 := by
-      rw [← map_mul, wsl_mul_self, map_one]
+      rw [← map_mul, StandardType.ggKGTj_WSL_sq_one, map_one]
     obtain ⟨m, hm⟩ := hpo
     rw [hm, pow_succ, pow_mul, pow_two, hsq, one_pow, one_mul]
   have hX := a1_hX_of_J hMJ Fr hPK

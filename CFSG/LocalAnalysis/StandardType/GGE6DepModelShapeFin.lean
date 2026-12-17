@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelDefs
+import CFSG.Init.Prelude
 
 public section
 
@@ -70,7 +71,7 @@ private def closedM (N : ℕ) : Bool :=
 private theorem maxl_fact : ∀ N ∈ maxl, closedM N = true ∧
     (List.range 36).any (fun i => !N.testBit i) = true := by decide +kernel
 
-private theorem cjN_lt : ∀ a < 36, ∀ b < 36, cjN a b < 36 := by decide +kernel
+public theorem cjN_lt : ∀ a < 36, ∀ b < 36, cjN a b < 36 := by decide +kernel
 
 private def maskOfList (l : List ℕ) : ℕ := l.foldr (fun i acc => 2 ^ i ||| acc) 0
 
@@ -151,11 +152,6 @@ private theorem mem_ofMask (N i : ℕ) :
     i ∈ ofMask N ↔ i < 36 ∧ N.testBit i = true := by
   simp [ofMask, Finset.mem_filter, Finset.mem_range]
 
-private theorem or_right_of_not_true {b c : Bool} (h : (!b || c) = true) (hb : b = true) :
-    c = true := by
-  rw [hb] at h
-  simpa using h
-
 private theorem closedM_closed {N : ℕ} (h : closedM N = true) : CjClosed (ofMask N) := by
   intro a ha b hb
   rw [mem_ofMask] at ha hb ⊢
@@ -165,10 +161,10 @@ private theorem closedM_closed {N : ℕ} (h : closedM N = true) : CjClosed (ofMa
   unfold closedM at h
   rw [List.all_eq_true] at h
   have hall := h a (List.mem_range.mpr ha36)
-  have hinner := or_right_of_not_true hall hNa
+  have hinner := imp_of_or hall hNa
   rw [List.all_eq_true] at hinner
   have hall2 := hinner b (List.mem_range.mpr hb36)
-  exact or_right_of_not_true hall2 hNb
+  exact imp_of_or hall2 hNb
 
 private theorem ofMask_ne_range {N : ℕ} (hN : N ∈ maxl) : ofMask N ≠ Finset.range 36 := by
   intro hEq

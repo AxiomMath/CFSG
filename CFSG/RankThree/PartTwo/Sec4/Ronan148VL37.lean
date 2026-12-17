@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.Kit
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJRank
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -130,38 +134,10 @@ private lemma piPSL_sP_not_mem_zpowers : piPSL sP ∉ Subgroup.zpowers (piPSL sA
   rw [h1, mul_scalar_apply, sA_zpow_apply, zero_mul] at h10
   exact absurd h10 (by decide)
 
-private lemma pow_three_zpow {X : Type*} [Group X] {x : X} (hx : x ^ 3 = 1) (k : ℤ) :
-    (x ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-private lemma exists_mul_of_mem_sup {X : Type*} [Group X] {U V : Subgroup X}
-    (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) {s : X} (hs : s ∈ U ⊔ V) :
-    ∃ u ∈ U, ∃ v ∈ V, u * v = s := by
-  rw [Subgroup.sup_eq_closure] at hs
-  induction hs using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, V.one_mem, mul_one x⟩
-    · exact ⟨1, U.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, U.one_mem, 1, V.one_mem, mul_one 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨u₁, hu₁, v₁, hv₁, rfl⟩ := hx
-    obtain ⟨u₂, hu₂, v₂, hv₂, rfl⟩ := hy
-    refine ⟨u₁ * u₂, U.mul_mem hu₁ hu₂, v₁ * v₂, V.mul_mem hv₁ hv₂, ?_⟩
-    have h := hUV u₂ hu₂ v₁ hv₁
-    calc u₁ * u₂ * (v₁ * v₂) = u₁ * (u₂ * v₁) * v₂ := by group
-      _ = u₁ * (v₁ * u₂) * v₂ := by rw [h]
-      _ = u₁ * v₁ * (u₂ * v₂) := by group
-  | inv x _ ih =>
-    obtain ⟨u, hu, v, hv, rfl⟩ := ih
-    refine ⟨u⁻¹, U.inv_mem hu, v⁻¹, V.inv_mem hv, ?_⟩
-    rw [mul_inv_rev]
-    exact (show Commute u v from hUV u hu v hv).inv_inv.eq
-
 private lemma pow_three_of_mem_sup {X : Type*} [Group X] {U V : Subgroup X}
     (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hU : ∀ u ∈ U, u ^ 3 = 1)
     (hV : ∀ v ∈ V, v ^ 3 = 1) {s : X} (hs : s ∈ U ⊔ V) : s ^ 3 = 1 := by
-  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hUV hs
+  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm hUV hs
   rw [(show Commute u v from hUV u hu v hv).mul_pow, hU u hu, hV v hv, one_mul]
 
 private lemma pow_three_of_pow_nine {G : Type*} [Group G] [Finite G] {S : Subgroup G}
@@ -221,10 +197,10 @@ private lemma sylow_S_exp :
     exact ((show Commute (piPSL sA) (piPSL sP) from piPSL_comm_sA_sP).zpow_zpow k l).eq
   · intro u hu
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    exact pow_three_zpow piPSL_cube_sA k
+    exact zpow_pow_three piPSL_cube_sA k
   · intro v hv
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-    exact pow_three_zpow piPSL_cube_sP k
+    exact zpow_pow_three piPSL_cube_sP k
 
 theorem noNine_psl_three_seven :
     9 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 7)) ∧
@@ -244,23 +220,12 @@ theorem noNine_projSL_three_seven :
     have h3 := congrArg (⇑pslEquivProjSL) (hpow _ hy)
     rwa [map_pow, MulEquiv.apply_symm_apply, map_one] at h3
 
-private lemma center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G] {a b : G}
-    (hab : a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hc | hc
-  · exact hc
-  · exfalso
-    apply hab
-    have hb : b ∈ Subgroup.center G := by
-      rw [hc]
-      exact Subgroup.mem_top b
-    exact Subgroup.mem_center_iff.mp hb a
-
 theorem center_projSL_three_seven_eq_bot :
     Subgroup.center (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) = ⊥ := by
   have hs : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :=
     (MulEquiv.isSimpleGroup_congr pslEquivProjSL).mp isSimpleGroup_psl_three_seven
-  refine center_eq_bot_of_simple (a := pslEquivProjSL (piPSL sA))
-    (b := pslEquivProjSL (piPSL sU)) ?_
+  refine center_eq_bot_of_ne (x := pslEquivProjSL (piPSL sA))
+    (y := pslEquivProjSL (piPSL sU)) ?_
   intro h
   apply piPSL_not_comm
   apply pslEquivProjSL.injective

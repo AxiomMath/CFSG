@@ -30,12 +30,6 @@ private lemma cochar_neg {τ : Tag} {L : Type} [Field L] (v : Fin τ.rank → �
   funext i
   simp [cochar]
 
-private lemma neg_mem_familyKernel {τ : Tag} {L : Type} [Field L] {ι : Type}
-    (a : ι → Fin τ.rank → Lˣ) {γ : Fin τ.rank → ℤ} (hγ : γ ∈ familyKernel a) :
-    -γ ∈ familyKernel a := by
-  refine ⟨CFSG.LieType.Chevalley.IsRoot.neg hγ.1, fun i => ?_⟩
-  rw [show -γ = (-1 : ℤ) • γ by simp, C14IdxDet.rootChar_zsmul, hγ.2 i, one_zpow]
-
 private lemma rootDiagUnit_cochar_mem_sup_of_mem_closure {τ : Tag} {L : Type} [Field L]
     {ι : Type}
     (a : ι → Fin τ.rank → Lˣ) (c : Lˣ) {v : Fin τ.rank → ℤ}
@@ -52,14 +46,14 @@ private lemma rootDiagUnit_cochar_mem_sup_of_mem_closure {τ : Tag} {L : Type} [
       · obtain ⟨β, hβ, rfl⟩ := hx
         have hHSL : rootDiagUnit τ (cochar (C14Idx.corootVec β) c) =
             rootSL2 τ L β (HSL c) := by
-          rw [rootSL2_HSL_eq hβ.1 c]
+          rw [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hβ.1 c]
           congr 1
         rw [hHSL]
         exact Subgroup.mem_sup_right (rootSpan_mono (by
           intro γ hγ
           rcases hγ with rfl | rfl
           · exact hβ
-          · exact neg_mem_familyKernel a hβ)
+          · exact LieType.SeitzGeneration.ExcHighThree.neg_mem_familyKernel a hβ)
           (rootSL2_mem_rootSpan_pair hβ.1 (HSL c)))
   | zero =>
       simp [cochar_zero, rootDiagUnit_one]
@@ -123,18 +117,6 @@ private lemma rootDiagUnit_list_prod_eq {τ : Tag} {L : Type} [Field L]
     (List.ofFn (fun i => (rootDiagUnitHom τ L) (f i))).prod
   rw [MonoidHom.map_list_prod (rootDiagUnitHom τ L) (List.ofFn f), List.map_ofFn]
   rfl
-
-private theorem exists_mul_of_mem_torus_sup_rootSpan {τ : Tag} {L : Type} [Field L]
-    {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) {y : ModGL τ L}
-    (hy : y ∈ torusGroup τ L ⊔ rootSpan τ L S) :
-    ∃ t ∈ torusGroup τ L, ∃ q ∈ rootSpan τ L S, y = t * q := by
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup τ L) (rootSpan τ L S)
-    (torusGroup_le_normalizer_rootSpan hS)
-  have hy' : y ∈ ((torusGroup τ L ⊔ rootSpan τ L S : Subgroup (ModGL τ L)) :
-    Set (ModGL τ L)) := hy
-  rw [e] at hy'
-  obtain ⟨t, ht, q, hq, rfl⟩ := hy'
-  exact ⟨t, ht, q, hq, rfl⟩
 
 theorem exists_famZ_mul_rootSpan_eq {τ : Tag} {L : Type} [Field L] {ι : Type}
     [IsAlgClosed L]

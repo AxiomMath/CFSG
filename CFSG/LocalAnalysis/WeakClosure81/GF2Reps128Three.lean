@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Orbit
 public import CFSG.Quasithin.Vol2.Ch10SecC8H1A
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -34,7 +37,7 @@ theorem rkIdx_fixV_eq_rk_commSub {H : Subgroup (MulAut W)} (htop : (⨆ I ∈ ir
     (hUs : U.map s.toMonoidHom = U) (hs : ∀ I ∈ irrSet H, I ≠ U → ∀ w ∈ I, s w = w) :
     rkIdx (fixV (Subgroup.zpowers s)) =
       rk ↥(commSub (U.map (QuotientGroup.mk' C)) (Subgroup.zpowers (quotHom C ⟨s, hsC⟩))) := by
-  have hsU : s ∈ stabSub U := mem_stabSub_of_forall_mem fun u hu => by
+  have hsU : s ∈ stabSub U := Quasithin.suz_field_stab fun u hu => by
     rw [← hUs]
     exact ⟨u, hu, rfl⟩
   have hzU : ∀ x ∈ Subgroup.zpowers s, ∀ u ∈ U, x u ∈ U := fun x hx u hu =>
@@ -110,7 +113,7 @@ theorem commV_eq_of_le_centSub {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf
         rw [map_mul, mul_inv, mul_mul_mul_comm]
       rw [he]
       exact U.mul_mem ha hb
-  · calc U = commSub U L := (commSub_eq_self_of_not_le hL hH hU (self_mem_conjSet L Y) hLU).symm
+  · calc U = commSub U L := (commSub_eq_self_of_not_le hL hH hU (UniquenessCase.PartTwo.s15_T7_mem_conjSet_self L Y) hLU).symm
       _ ≤ commV R := by
         rw [commV_eq_commSub]
         exact commSub_mono le_top hLR
@@ -119,7 +122,7 @@ theorem isSubnormal_sup_zpowers {Y L : Subgroup (MulAut W)} (hL : IsComponentOf 
     {t : MulAut W} (ht : t ∈ Y) (ht2 : t * t = 1) (hmove : L.map (MulAut.conj t).toMonoidHom ≠ L) :
     IsSubnormal L (L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t) := by
   have hLtcomp : IsComponentOf (L.map (MulAut.conj t).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hL ht
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hL ht
   have hc := B69.components_mul_comm_of_ne hL hLtcomp (Ne.symm hmove)
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   set B := L ⊔ L.map (MulAut.conj t).toMonoidHom with hB
@@ -207,7 +210,7 @@ theorem map_conj_eq_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
     (L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t).map
         (MulAut.conj g).toMonoidHom = L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t := by
   obtain ⟨-, hLH, hHY, hn, -, -⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have ht2' : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
   have hUt := hfix U hU
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := ⟨t, ht, rfl⟩
@@ -215,8 +218,8 @@ theorem map_conj_eq_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
   have hLtU := not_commSub_map_conj_le hL hH ht hfix hU hLU
   have hRtriv := fun I (hI : I ∈ irrSet H) (hIU : I ≠ U) =>
     le_centSub_of_moves hD hW hL hH ht ht2 hfix hm hmove hU hLU hC0 hI hIU
-  have hHU : H ≤ stabSub U := B1.le_stabSub_of_invariant hU.2.2.1
-  have htU' : t ∈ stabSub U := CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hUt
+  have hHU : H ≤ stabSub U := Quasithin.le_stabSub_of_forall hU.2.2.1
+  have htU' : t ∈ stabSub U := UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hUt
   have hRU : L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t ≤ stabSub U :=
     sup_le (sup_le (hLH.trans hHU) (hLtH.trans hHU)) (Subgroup.zpowers_le.mpr htU')
   have hpair : ∀ X ∈ conjSet L Y, ¬ commSub U X ≤ fixV H →
@@ -228,7 +231,7 @@ theorem map_conj_eq_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
     · rw [h]
       exact le_sup_right
   set C := fixV H with hC
-  have hgU : g ∈ stabSub U := CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hUg
+  have hgU : g ∈ stabSub U := UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hUg
   have hUg' : U.map g⁻¹.toMonoidHom = U :=
     CFSG.Quasithin.map_eq_of_mem_stabSub ((stabSub U).inv_mem hgU)
   have hLg := not_commSub_le_map_conj hL hH hg hLU
@@ -237,7 +240,7 @@ theorem map_conj_eq_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
   rw [hUg] at hLtg
   have hLgc : L.map (MulAut.conj g).toMonoidHom ∈ conjSet L Y := ⟨g, hg, rfl⟩
   have hLtgc : (L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj g).toMonoidHom ∈
-      conjSet L Y := ⟨g * t, Y.mul_mem hg ht, CFSG.Quasithin.B19.map_conj_map_conj L g t⟩
+      conjSet L Y := ⟨g * t, Y.mul_mem hg ht, Asc81c.Pf.map_conj_map_conj L g t⟩
   set s := g * t * g⁻¹ with hs
   have hsY : s ∈ Y := Y.mul_mem (Y.mul_mem hg ht) (Y.inv_mem hg)
   have hsC : s ∈ stabSub C := hstab hsY
@@ -273,8 +276,8 @@ theorem map_conj_eq_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
       have h2 : (L.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj t).toMonoidHom =
           L.map (MulAut.conj g⁻¹).toMonoidHom := by
         have h3 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) h
-        rw [CFSG.Quasithin.B19.map_conj_map_conj] at h3
-        rw [CFSG.Quasithin.B19.map_conj_map_conj]
+        rw [Asc81c.Pf.map_conj_map_conj] at h3
+        rw [Asc81c.Pf.map_conj_map_conj]
         rwa [show g⁻¹ * s = t * g⁻¹ by rw [hs]; group] at h3
       rcases hunU _ hLgic hLgi with h4 | h4
       · rw [h4] at h2
@@ -335,10 +338,10 @@ theorem isDirSumOver_of_moves (hC0 : fixV H = ⊥) (htop : (⨆ I ∈ irrSet H, 
   have hUt := hfix U hU
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := ⟨t, ht, rfl⟩
   obtain ⟨-, hLtH, -⟩ := conjSet_facts hL hH hLt
-  have hHU : H ≤ stabSub U := B1.le_stabSub_of_invariant hU.2.2.1
+  have hHU : H ≤ stabSub U := Quasithin.le_stabSub_of_forall hU.2.2.1
   have hRU : L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t ≤ stabSub U :=
     sup_le (sup_le (hLH.trans hHU) (hLtH.trans hHU))
-      (Subgroup.zpowers_le.mpr (CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hUt))
+      (Subgroup.zpowers_le.mpr (UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hUt))
   have hcommR := commV_eq_of_le_centSub hL hH htop hU hLU (le_sup_left.trans le_sup_left) hRU
     fun I hI hIU => le_centSub_of_moves hD hW hL hH ht ht2 hfix hm hmove hU hLU hC0 hI hIU
   set R := L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t with hR
@@ -363,15 +366,15 @@ theorem isDirSumOver_of_moves (hC0 : fixV H = ⊥) (htop : (⨆ I ∈ irrSet H, 
       intro K hK k hk
       have hK' : K.map (MulAut.conj g₀⁻¹).toMonoidHom ∈ conjSet L Y := by
         obtain ⟨n, hn', rfl⟩ := hK
-        exact ⟨g₀⁻¹ * n, Y.mul_mem (Y.inv_mem hg₀) hn', CFSG.Quasithin.B19.map_conj_map_conj L _ _⟩
+        exact ⟨g₀⁻¹ * n, Y.mul_mem (Y.inv_mem hg₀) hn', Asc81c.Pf.map_conj_map_conj L _ _⟩
       have hKback : (K.map (MulAut.conj g₀⁻¹).toMonoidHom).map (MulAut.conj g₀).toMonoidHom =
           K := by
-        rw [CFSG.Quasithin.B19.map_conj_map_conj, mul_inv_cancel,
-          CFSG.Quasithin.Asc81c.Pf.map_conj_one]
+        rw [Asc81c.Pf.map_conj_map_conj, mul_inv_cancel,
+          map_conj_one_mulAut]
       by_cases hK'U : commSub U (K.map (MulAut.conj g₀⁻¹).toMonoidHom) ≤ fixV H
       ·
         have hKU : commSub (U.map g₀.toMonoidHom) K ≤ fixV H := by
-          rw [← hKback, commSub_map_conj, ← map_fixV_of_normalizes (hn g₀ hg₀) (hnorm' g₀ hg₀)]
+          rw [← hKback, UniquenessCase.PartTwo.s16e_two_commSub_map_conj, ← map_fixV_of_normalizes (hn g₀ hg₀) (hnorm' g₀ hg₀)]
           exact Subgroup.map_mono hK'U
         exact hcent hKU k hk v hv1'
       ·
@@ -405,7 +408,7 @@ theorem isDirSumOver_of_moves (hC0 : fixV H = ⊥) (htop : (⨆ I ∈ irrSet H, 
           rw [hXg, hX₀]
           calc R.map (MulAut.conj g).toMonoidHom
               = (R.map (MulAut.conj (g₀⁻¹ * g)).toMonoidHom).map (MulAut.conj g₀).toMonoidHom := by
-                rw [CFSG.Quasithin.B19.map_conj_map_conj, mul_inv_cancel_left]
+                rw [Asc81c.Pf.map_conj_map_conj, mul_inv_cancel_left]
             _ = R.map (MulAut.conj g₀).toMonoidHom := by rw [hR']
         have hv2' : v ∈ ⨆ (X : ↥(conjSet R Y)) (_ : X ≠ X₀), commV (X : Subgroup (MulAut W)) :=
           hv2
@@ -446,18 +449,18 @@ theorem isNaturalO4Plus_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
       Subgroup.zpowers t) (fixV H)) (U.map (QuotientGroup.mk' (fixV H)))) e) :
     IsNaturalO4Plus (L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t) e := by
   obtain ⟨-, hLH, hHY, hn, -, -⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have hUt := hfix U hU
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := ⟨t, ht, rfl⟩
   obtain ⟨-, hLtH, -⟩ := conjSet_facts hL hH hLt
-  have hHU : H ≤ stabSub U := B1.le_stabSub_of_invariant hU.2.2.1
+  have hHU : H ≤ stabSub U := Quasithin.le_stabSub_of_forall hU.2.2.1
   have hRtriv := fun I (hI : I ∈ irrSet H) (hIU : I ≠ U) =>
     le_centSub_of_moves hD hW hL hH ht ht2 hfix hm hmove hU hLU hC0 hI hIU
   set R := L ⊔ L.map (MulAut.conj t).toMonoidHom ⊔ Subgroup.zpowers t with hR
   have hRY : R ≤ Y := sup_le (sup_le hL.1 (hLtH.trans hHY)) (Subgroup.zpowers_le.mpr ht)
   have hRC : R ≤ stabSub (fixV H) := hRY.trans hstab
   have hRU : R ≤ stabSub U := sup_le (sup_le (hLH.trans hHU) (hLtH.trans hHU))
-    (Subgroup.zpowers_le.mpr (CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hUt))
+    (Subgroup.zpowers_le.mpr (UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hUt))
   have hcommR : commV R = U :=
     commV_eq_of_le_centSub hL hH htop hU hLU (le_sup_left.trans le_sup_left) hRU hRtriv
   have hfaith : ∀ r ∈ R, (∀ u ∈ U, r u = u) → r = 1 := fun r hr hrU =>
@@ -497,7 +500,7 @@ theorem isNaturalO4Plus_of_moves (hC0 : fixV H = ⊥) (hU0 : U ⊓ fixV H = ⊥)
     (autQuot_le_iff hRC).mpr fun r hr => mem_liftSub.mpr ⟨hRC hr, hRS r hr⟩
   have hcommUR : commSub U R = U :=
     le_antisymm (commSub_le_of_invariant fun r hr u hu => ((hRU hr) u).mpr hu)
-      ((commSub_eq_self_of_not_le hL hH hU (self_mem_conjSet L Y) hLU).symm.le.trans
+      ((commSub_eq_self_of_not_le hL hH hU (UniquenessCase.PartTwo.s15_T7_mem_conjSet_self L Y) hLU).symm.le.trans
         (commSub_mono le_rfl (le_sup_left.trans le_sup_left)))
   have hcomm₁ : commV (autSub (autQuot R (fixV H)) (U.map (QuotientGroup.mk' (fixV H)))) = ⊤ := by
     have h1 := commSub_eq_map_commV hRstab
@@ -577,7 +580,7 @@ theorem case_three_of_moves (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
   have hm' : rkIdx (fixV (Subgroup.zpowers t)) < dMinDeg ↥L := hmin ▸ hm
   have hUt := hfix U hU
   obtain ⟨h1, -, hHY, hn, hnorm, hne⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have ht2' : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
   have htop : (⨆ I ∈ irrSet H, I) = ⊤ :=
     ((w4Lem12_5_holds W hW Y hO hB H hne hHY hnorm).2 L hL h1).1.1

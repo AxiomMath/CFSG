@@ -10,12 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem exists_involution_decomposition [Finite G] {L : Subgroup G}
     (hΩ : LieModel (↥L ⧸ oddCore ↥L) .POmegaPlus 4 3 1) {s a c : G} (ha : a ∈ L)
     (hc : c ∈ centralizer (L : Set G)) (hs : s = a * c) (hs2 : s * s = 1) :
@@ -33,7 +27,7 @@ theorem exists_involution_decomposition [Finite G] {L : Subgroup G}
     simpa using (centralizer (L : Set G)).inv_mem h1
   have ha2L : a ^ 2 ∈ L := L.pow_mem ha 2
   let N := Nat.card (CFSG.oddCore ↥L)
-  have hNodd : Odd N := odd_card_oddCore' ↥L
+  have hNodd : Odd N := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L
   have hcenter : (⟨a ^ 2, ha2L⟩ : ↥L) ∈ Subgroup.center ↥L := by
     rw [Subgroup.mem_center_iff]
     intro y

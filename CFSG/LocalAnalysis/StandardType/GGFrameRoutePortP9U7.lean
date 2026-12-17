@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U6
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitarySemi
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -13,10 +16,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 
 variable {L : Type} [Group L] {F : Type} [Field F] {m : ℕ}
-
-private theorem p9u7a_permMatrix_apply (π : Equiv.Perm (Fin m)) (a b : Fin m) :
-    π.permMatrix F a b = if π a = b then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
 
 private lemma p9u7a_exists_diag_rootT (h : UnitaryFieldData 2 1 F) {ω : F}
     (hω : IsPrimitiveRoot ω 3) {a b : Fin m} (hab : a ≠ b) :
@@ -126,7 +125,7 @@ private lemma p9u7a_perm_conj_diag (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m)
       P ^ 2 = 1 ∧ (X * P * X⁻¹) ^ 2 = 1 ∧
       ((X * P * X⁻¹ * P : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) = (Y : GL (Fin m) F) ∧
       ((Y : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = diagonal (TypeA.rootT ω a b) := by
-  obtain ⟨k, hka, hkb⟩ := exists_not_mem_two hm a b
+  obtain ⟨k, hka, hkb⟩ := exists_ne_ne hm a b
   obtain ⟨X, hX⟩ := p9u7a_exists_diag_rootT h hω (Ne.symm hka)
   set P : ↥(unitarySU 2 1 F m) := permSU h (Equiv.swap a b) with hP
   have hP2 : P ^ 2 = 1 := by
@@ -221,7 +220,7 @@ private lemma p9u7a_diag_eq_of_swap (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m)
       (Equiv.swap a b).permMatrix F := by
     rw [hP, coe_permSU, coe_permGL_matrix, Equiv.swap_inv]
   have h := congrFun (congrFun hmat a) b
-  rw [hNdiag, Matrix.diagonal_mul, Matrix.mul_diagonal, hPmat, p9u7a_permMatrix_apply,
+  rw [hNdiag, Matrix.diagonal_mul, Matrix.mul_diagonal, hPmat, permMatrix_apply,
     Equiv.swap_apply_left, ite_eq_left rfl] at h
   simpa using h
 
@@ -273,7 +272,7 @@ theorem P9_U7a_eq_scalar_of_comm (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m) (N 
   have : CharP F 2 := h.charP
   obtain ⟨ω, hω⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot (ℓ := 2) (f := 1)
     (p := 3) (K := F) h (by norm_num) (by norm_num)
-  have hωne : ω ≠ ω⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hω (by norm_num) (by norm_num)
+  have hωne : ω ≠ ω⁻¹ := ne_inv_of_isPrimitiveRoot hω (by norm_num) (by norm_num)
   have hroot : ∀ a b : Fin m, a ≠ b →
       (N : Matrix (Fin m) (Fin m) F) * diagonal (TypeA.rootT ω a b) =
         diagonal (TypeA.rootT ω a b) * (N : Matrix (Fin m) (Fin m) F) :=
@@ -308,7 +307,7 @@ theorem P9_U7a_exists_perm_of_conj_diag (h : UnitaryFieldData 2 1 F) (_hm : 3 �
         diagonal (fun i => u (σ.symm i)) := by
   obtain ⟨ω, hω⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot (ℓ := 2) (f := 1)
     (p := 3) (K := F) h (by norm_num) (by norm_num)
-  have hωne : ω ≠ ω⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hω (by norm_num) (by norm_num)
+  have hωne : ω ≠ ω⁻¹ := ne_inv_of_isPrimitiveRoot hω (by norm_num) (by norm_num)
   obtain ⟨π, hπ⟩ := TypeA.exists_perm_mul_diagonal (d := m) (K := F) hωne g
     (fun i j hij => p9u7a_mono_hyp h g hg hω hij)
   refine ⟨π.symm, fun u => ?_⟩

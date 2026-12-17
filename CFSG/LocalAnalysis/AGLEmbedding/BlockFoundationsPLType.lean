@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPL
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 public import CFSG.RankThree.PartOne.S12.Sec154Fin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -12,31 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.
 open CFSG.RankThree.PartOne.Sec154Fin (klein4 isKlein pCore_s4)
 
 section TwoCore
-
-theorem eq_bot_of_normal_two_group_of_preprimitive {G X : Type*} [Group G] [Finite G]
-    [MulAction G X] [Finite X] [FaithfulSMul G X] (hprim : MulAction.IsPreprimitive G X)
-    (hX : ∀ j, Nat.card X ≠ 2 ^ j) {N : Subgroup G} [N.Normal] (hN : IsPGroup 2 N) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro n hn
-  rw [Subgroup.mem_bot]
-  apply eq_of_smul_eq_smul (α := X)
-  intro x
-  rw [one_smul]
-  have hB := MulAction.IsBlock.orbit_of_normal (G := G) (N := N) x
-  rcases hprim.isTrivialBlock_of_isBlock hB with hsub | huniv
-  · exact hsub (MulAction.mem_orbit x (⟨n, hn⟩ : N)) (MulAction.mem_orbit_self x)
-  · exfalso
-    have hcard : (MulAction.orbit N x).ncard = Nat.card X := by
-      rw [huniv, Set.ncard_univ]
-    have hdvd : (MulAction.orbit N x).ncard ∣ Nat.card N := by
-      rw [← MulAction.index_stabilizer N x]
-      exact Subgroup.index_dvd_card _
-    rw [hcard] at hdvd
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := hN.exists_card_eq
-    rw [hk] at hdvd
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-    exact hX j hj
 
 theorem pCore_perm_eq_bot (n : ℕ) (hn : ∀ j, n ≠ 2 ^ j) :
     CFSG.pCore 2 (Equiv.Perm (Fin n)) = ⊥ := by

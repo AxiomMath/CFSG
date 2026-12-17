@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Sporadic.Schreier.TitsBasic
 public import Certificates.Data.Kernel.Spor.Prim
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -24,9 +25,6 @@ theorem canonK_facts {n w nw p : Nat} (hp : canonK n w (mask w) nw p = true) :
   refine ⟨by simpa [Nat.blt_eq] using h1, ?_, by simpa using h3, fun i hi => ?_⟩
   · simpa [Nat.blt_eq, Nat.shiftLeft_eq] using h2
   · simpa [Nat.blt_eq] using allN_spec h4 i hi
-
-theorem unpack_getT {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem allN_eq_eqA {n : Nat} {f : Nat → Bool} {a b : Array Nat}
     (h : ∀ i < n, (f i = true ↔ a[i]! = b[i]!)) : allN n f = eqA n a b := by
@@ -118,9 +116,9 @@ theorem prod5_facts (hb : Binds n w PS kS 5 BP S base)
     have hi : i < n := by simpa [prod5, compA] using h1
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack] using hi), (hP i hi).1]
     unfold prod5 gpt
-    rw [CFSG.Monster.B.Co2.compA_get hi, E4 i hi, CFSG.Monster.B.Co2.compA_get (r4 i hi),
-      E3 _ (r4 i hi), CFSG.Monster.B.Co2.compA_get (r3 _ (r4 i hi)), E2 _ (r3 _ (r4 i hi)),
-      CFSG.Monster.B.Co2.compA_get (r2 _ (r3 _ (r4 i hi))), E1 _ (r2 _ (r3 _ (r4 i hi))),
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, E4 i hi, CertificateChecks.KernelSpor.OddCore.compA_get (r4 i hi),
+      E3 _ (r4 i hi), CertificateChecks.KernelSpor.OddCore.compA_get (r3 _ (r4 i hi)), E2 _ (r3 _ (r4 i hi)),
+      CertificateChecks.KernelSpor.OddCore.compA_get (r2 _ (r3 _ (r4 i hi))), E1 _ (r2 _ (r3 _ (r4 i hi))),
       E0 _ (r1 _ (r2 _ (r3 _ (r4 i hi))))]
 
 end Chain
@@ -172,7 +170,7 @@ theorem flatMap_ite {α β : Type} (f : α → β) (q : α → Bool) :
     split <;> rfl
 
 theorem hasBit_maskOf (C : List Nat) (k : Nat) : hasBit (maskOf C) k = decide (k ∈ C) := by
-  rw [Raw.Orb.hasBit_eq]
+  rw [PK.hasBit_eq]
   induction C with
   | nil => simp [maskOf]
   | cons c C ih =>
@@ -218,7 +216,7 @@ theorem prodCode_eq (n w m nw : Nat) (LR TR : Nat → Nat) (k : Nat) :
       (trAt n nw LR TR 2 (k / rcnt (LR 4) / rcnt (LR 3) % rcnt (LR 2)))
       (trAt n nw LR TR 3 (k / rcnt (LR 4) % rcnt (LR 3))) (trAt n nw LR TR 4 (k % rcnt (LR 4))) := by
   unfold prodCode
-  simp only [PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem code_facts {LR : Nat → Nat} {k : Nat} (hk : k < tot5 LR) :
@@ -378,7 +376,7 @@ theorem commPts_sound {n w G t0 t1 t2 t3 t4 : Nat}
   have eG : (unpack n w G)[i]! = pg w (mask w) G i := unpack_getT hi
   have eG' : (unpack n w G)[gpt w (mask w) t0 t1 t2 t3 t4 i]! =
       pg w (mask w) G (gpt w (mask w) t0 t1 t2 t3 t4 i) := unpack_getT (hP i hi).2
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hi, eG, (hP i hi).1,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hi, eG, (hP i hi).1,
     (hP _ (rG i hi)).1, eG', Nat.beq_eq]
 
 theorem eqPts_sound {n w Z t0 t1 t2 t3 t4 : Nat}
@@ -402,7 +400,7 @@ theorem sqPts_sound {n w t0 t1 t2 t3 t4 : Nat}
   obtain ⟨-, hP⟩ := gpt_facts h0 h1 h2 h3 h4
   unfold sqPts
   refine allN_eq_eqA fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.idA_get hi, (hP i hi).1,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CFSG.Monster.B.Co2.idA_get hi, (hP i hi).1,
     (hP _ (hP i hi).2).1, Nat.beq_eq]
 
 theorem sqGPts_sound {n w G t0 t1 t2 t3 t4 : Nat}
@@ -416,10 +414,10 @@ theorem sqGPts_sound {n w G t0 t1 t2 t3 t4 : Nat}
   obtain ⟨-, -, -, rG⟩ := canonK_facts hG
   have eC : ∀ j < n, (compA n (unpack n w (prod5K n w (mask w) t0 t1 t2 t3 t4))
       (unpack n w G))[j]! = gpt w (mask w) t0 t1 t2 t3 t4 (pg w (mask w) G j) := fun j hj => by
-    rw [CFSG.Monster.B.Co2.compA_get hj, unpack_getT hj, (hP _ (rG j hj)).1]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hj, unpack_getT hj, (hP _ (rG j hj)).1]
   unfold sqGPts
   refine allN_eq_eqA fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, eC i hi, eC _ (hP _ (rG i hi)).2,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, eC i hi, eC _ (hP _ (rG i hi)).2,
     CFSG.Monster.B.Co2.idA_get hi, strictB_eq, Nat.beq_eq]
 
 theorem conjPts_sound {n w T y t0 t1 t2 t3 t4 : Nat}
@@ -448,7 +446,7 @@ theorem conjPts_sound {n w T y t0 t1 t2 t3 t4 : Nat}
     obtain ⟨hri, hPr⟩ := hr i hi
     have e := allN_spec H _ hri
     rw [Nat.beq_eq, ← (hP _ hri).1, hPr] at e
-    rw [beq_iff_eq, CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hri,
+    rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hri,
       unpack_getT hri, (hP _ (rT _ hri)).1, unpack_getT hi]
     exact e
   · intro H
@@ -456,7 +454,7 @@ theorem conjPts_sound {n w T y t0 t1 t2 t3 t4 : Nat}
     have hj' := CFSG.Monster.B.Co2.isInvA_spec hg hj
     rw [(hP j hj).1] at hj'
     have e := H _ hj'.1
-    rw [beq_iff_eq, CFSG.Monster.B.Co2.compA_get hj'.1, hj'.2, CFSG.Monster.B.Co2.compA_get hj,
+    rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get hj'.1, hj'.2, CertificateChecks.KernelSpor.OddCore.compA_get hj,
       unpack_getT hj, (hP _ (rT j hj)).1, unpack_getT hj'.1] at e
     rw [Nat.beq_eq]
     exact e
@@ -478,7 +476,7 @@ theorem eq22_sound {n w x g : Nat} (hx : canonK n w (mask w) (n * w) x = true)
   refine allN_eq_eqA fun i hi => ?_
   have ex : (unpack n w x)[i]! = pg w (mask w) x i := unpack_getT hi
   have eg : (unpack n w g)[i]! = pg w (mask w) g i := unpack_getT hi
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hi, ex, eg,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hi, ex, eg,
     unpack_getT (rg i hi), unpack_getT (rx i hi), Nat.beq_eq]
 
 end CFSG.KS.SporSch

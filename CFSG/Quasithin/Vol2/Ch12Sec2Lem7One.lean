@@ -126,7 +126,7 @@ theorem stmt12_2_7_one (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1226 : Stmt12_2
   have hCN := Lem7.centralizer_le_normalizer h1226 hH hCZ hZV
   refine ⟨(isTwoReducedIn_iff_isPrimeReduced_subgroupOf.mp hU).2,
     hmin.inf_centralizer_eq_pCoreOf hU (not_le_centralizer_VZ hCZ hHs),
-    le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (MinParabolic.pCoreOf_le_centralizer hU), ?_⟩
+    le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hU), ?_⟩
   intro x hx
   rw [mem_kerIn]
   intro b hb

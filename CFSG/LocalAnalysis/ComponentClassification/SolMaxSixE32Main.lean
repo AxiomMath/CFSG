@@ -17,11 +17,11 @@ variable {X : Type} [Group X] [Finite X] {M : Subgroup X}
 
 theorem core_six {g : X} {J : Subgroup X} (Z : Ctx M θ ρ t s H Q)
     (hJ : SolAltLit.IsAltTwoComponent t J 9)
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)))
-    (hgs : g⁻¹ * t * g = s) (h6t : (rhoX ρ (g * t * g⁻¹)).support.card = 6) : False := by
+    (hgs : g⁻¹ * t * g = s) (h6t : (rhoX ρ (g * t * g⁻¹)).supportFinset.card = 6) : False := by
   classical
   obtain ⟨w₀, w₁, x, F⟩ := Z.exists_frame
   have hts : s * t = t * s := Z.hst
@@ -47,7 +47,7 @@ theorem core_six {g : X} {J : Subgroup X} (Z : Ctx M θ ρ t s H Q)
       _ = s * (s * t) * t := by rw [← hts]
       _ = (s * s) * (t * t) := by group
       _ = 1 := by rw [Z.hs2, Z.ht2, one_mul]
-  have hst6 : (rhoX ρ (s * t)).support.card = 6 := by
+  have hst6 : (rhoX ρ (s * t)).supportFinset.card = 6 := by
     rw [rhoX_mul Z.s_mem_N Z.t_mem_N, Z.hρs, Z.rho_t, mul_one]
     exact card_support_σ₀
   obtain ⟨r, hrC, hr⟩ := Z.fusion hstC hst2 hst6
@@ -85,7 +85,7 @@ theorem core_six {g : X} {J : Subgroup X} (Z : Ctx M θ ρ t s H Q)
     obtain ⟨c₂, -, hc₂⟩ := Z.fusion hbC' hb2' hb6'
     exact hts_conj.trans (isConj_iff.mpr ⟨c₂, hc₂⟩)
   obtain ⟨hzM, hz2, hz4⟩ := F.fourpoint_M
-  have hz4' : (ρ ⟨w₀ * w₁ * x, le_normalizer hzM⟩).support.card = 4 := by
+  have hz4' : (ρ ⟨w₀ * w₁ * x, le_normalizer hzM⟩).supportFinset.card = 4 := by
     rw [← rhoX_of_mem (le_normalizer hzM)]; exact hz4
   have hP2 : ¬ IsConj t (w₀ * w₁ * x) := fun h => by
     obtain ⟨y, hy⟩ := isConj_iff.mp h
@@ -133,8 +133,8 @@ theorem signalizerNineSixDihedralInput_holds : SignalizerNineSixDihedralInput :=
   obtain ⟨π, hπ⟩ := isConj_iff.mp (Perm.isConj_iff_cycleType_eq.mpr hct)
   obtain ⟨θ₀, ρ₀, hρ₀, hρ₀def⟩ := Sig36.E32.exists_normalize hρ π
   have hsupp : ∀ (x : X) (hx : x ∈ normalizer (M : Set X)),
-      (ρ₀ ⟨x, hx⟩).support.card = (ρ ⟨x, hx⟩).support.card := fun x hx => by
-    rw [hρ₀def, Perm.card_support_conj]
+      (ρ₀ ⟨x, hx⟩).supportFinset.card = (ρ ⟨x, hx⟩).supportFinset.card := fun x hx => by
+    rw [hρ₀def, Perm.card_supportFinset_conj]
   have hto : orderOf t = 2 := S₀.pair.1.1
   have ht2 : t * t = 1 := by rw [← sq, ← hto, pow_orderOf_eq_one]
   have ht1 : t ≠ 1 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41UA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +22,7 @@ theorem e17_no_big_elem {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E)
   have hE₁el : CFSG.Open.IsElemAbelian 2 E₁ := by
     rw [hE₁def]
     exact hE.mono inf_le_left
-  have hcardle := l41_card_le_sq_inf_cent hE hnorm ht2
+  have hcardle := Omega.local_card_le_sq_inf_cent hE hnorm ht2
   have h6 : 6 ≤ Nat.card E₁ := by
     rw [hE₁def]
     by_contra h
@@ -44,7 +46,7 @@ theorem e17_no_big_elem {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E)
     exact ht2
   have hord : orderOf t = 2 := orderOf_eq_prime htsq ht1
   have hE₂el : CFSG.Open.IsElemAbelian 2 (zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers htsq
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one htsq
   have hE₂card : Nat.card (zpowers t) = 2 := by
     rw [Nat.card_zpowers]
     exact hord
@@ -52,7 +54,7 @@ theorem e17_no_big_elem {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E)
     rw [eq_bot_iff]
     intro u hu
     obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.mp hu
-    rcases pt_eq_one_or_of_mem_zpowers hord hu2 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hord hu2 with rfl | rfl
     · exact Subgroup.one_mem _
     · exfalso
       rw [hE₁def] at hu1
@@ -66,7 +68,7 @@ theorem e17_no_big_elem {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E)
   have hEel : CFSG.Open.IsElemAbelian 2 (E₁ ⊔ zpowers t) :=
     hE₁el.sup_of_commute hE₂el hcomm
   have hEcard : 16 ≤ Nat.card ↥(E₁ ⊔ zpowers t) := by
-    have h1 := m11_card_mul_le_sup hinf
+    have h1 := sa_card_mul_le_sup hinf
     rw [hE₂card] at h1
     omega
   obtain ⟨K, hKE, hK16⟩ := exists_sub_card_sixteen hEel.isPGroup hEcard

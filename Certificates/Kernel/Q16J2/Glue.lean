@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Q16Q16KSound
 public import CFSG.Certificates.Kernel.Q16Q16KRes
 public import CFSG.Certificates.Kernel.Census.E16Sound
 import all Certificates.Kernel.Q16J2.Checks
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem q16J2_noQ16Q16 : NoQ16Q16 ↥sylowS := by
       omega
     refine ⟨_, ⟨k, hk', rfl⟩, fun i => ?_⟩
     beta_reduce
-    rw [SP.map_get _ _ (by omega : k < q16J2G.size)]
+    rw [CFSG.arr_map_get! _ _ (by omega : k < q16J2G.size)]
     exact hgen k hk' i
 
 end CertificateChecks.KernelQ16J2

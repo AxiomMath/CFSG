@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem bal207SzCyclic_of_aut (h : Bal207SzAut) : Bal207SzCyclic := by
   have hxN : x ∈ Subgroup.normalizer (K : Set X) := hBN hxB
   have hxp : x ^ 5 = 1 := hBel.2 x hxB
   set ψ := K.normalizerMonoidHom with hψdef
-  have hψ := rankAux_normalizerMonoidHom_apply K
+  have hψ := actN_mk_coe K
   have hαp : ψ ⟨x, hxN⟩ ^ 5 = 1 := by
     rw [← map_pow]
     have h1 : (⟨x, hxN⟩ : ↥(Subgroup.normalizer (K : Set X))) ^ 5 = 1 :=

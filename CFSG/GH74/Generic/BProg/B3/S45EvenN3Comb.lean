@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.S45.LAltDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,11 +13,6 @@ open Equiv Equiv.Perm Subgroup CFSG.GH74.Generic.S45.LAlt
 open scoped commutatorElement
 
 variable {n : ℕ}
-
-theorem swap_mul_swap_mem_alt {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin n) := by
-  rw [mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  simp
 
 theorem comm_swap_mul_swap {σ : Perm (Fin n)} {a b c d : Fin n} (ha : σ a = a) (hb : σ b = b)
     (hc : σ c = c) (hd : σ d = d) :
@@ -35,13 +33,6 @@ theorem conj_swap_mul_swap (σ : Perm (Fin n)) (a b c d : Fin n) :
 theorem comm_of_conj {σ g : Perm (Fin n)} (h : σ * g * σ⁻¹ = g) : g * σ = σ * g := by
   rw [mul_inv_eq_iff_eq_mul] at h
   exact h.symm
-
-theorem comm_three_cycles {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ⁅swap a b * swap b c, swap a b * swap b d⁆ = swap a b * swap c d := by
-  ext p
-  simp only [commutatorElement_def, Perm.mul_apply, swap_inv, mul_inv_rev, swap_apply_def]
-  grind
 
 theorem comm_delta {α : Type*} [DecidableEq α] {x x' y y' z z' : α} (h1 : x ≠ x') (h2 : x ≠ y) (h3 : x ≠ y') (h4 : x ≠ z)
     (h5 : x ≠ z') (h6 : x' ≠ y) (h7 : x' ≠ y') (h8 : x' ≠ z) (h9 : x' ≠ z') (h10 : y ≠ y')
@@ -81,7 +72,7 @@ theorem klein_of_four_fixed {σ : Perm (Fin n)} {a b c d : Fin n} (hab : a ≠ b
       u * v = v * u ∧ IsDblTransp u ∧ IsDblTransp v ∧ IsDblTransp (u * v) := by
   have hmem : ∀ {p q r : Fin n}, p ≠ q → q ≠ r → σ p = p → σ q = q → σ r = r →
       swap p q * swap q r ∈ centAlt σ := fun hpq hqr hp hq hr =>
-    mem_centAlt.2 ⟨swap_mul_swap_mem_alt hpq hqr, comm_swap_mul_swap hp hq hq hr⟩
+    mem_centAlt.2 ⟨swap_mul_swap_mem hpq hqr, comm_swap_mul_swap hp hq hq hr⟩
   have hbd' : b ≠ c := hbc
   refine ⟨swap a b * swap c d, swap a c * swap b d, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← comm_three_cycles hab hac had hbc hbd hcd]
@@ -101,7 +92,7 @@ theorem klein_of_four_fixed {σ : Perm (Fin n)} {a b c d : Fin n} (hab : a ≠ b
 theorem swap_pairs_mem_centAlt {σ : Perm (Fin n)} {p p' q q' : Fin n} (hpp : p ≠ p') (hqq : q ≠ q')
     (hp : σ p = p') (hp' : σ p' = p) (hq : σ q = q') (hq' : σ q' = q) :
     swap p p' * swap q q' ∈ centAlt σ := by
-  refine mem_centAlt.2 ⟨swap_mul_swap_mem_alt hpp hqq, comm_of_conj ?_⟩
+  refine mem_centAlt.2 ⟨swap_mul_swap_mem hpp hqq, comm_of_conj ?_⟩
   rw [conj_swap_mul_swap, hp, hp', hq, hq', swap_comm p' p, swap_comm q' q]
 
 theorem delta_mem_centAlt {σ : Perm (Fin n)} {p p' q q' r r' : Fin n} (hpp' : p ≠ p') (hpq : p ≠ q)
@@ -110,8 +101,8 @@ theorem delta_mem_centAlt {σ : Perm (Fin n)} {p p' q q' r r' : Fin n} (hpp' : p
     (hq'r' : q' ≠ r') (hrr' : r ≠ r') (hp : σ p = p') (hp' : σ p' = p) (hq : σ q = q')
     (hq' : σ q' = q) (hr : σ r = r') (hr' : σ r' = r) :
     (swap p q * swap q r) * (swap p' q' * swap q' r') ∈ centAlt σ := by
-  refine mem_centAlt.2 ⟨mul_mem (swap_mul_swap_mem_alt hpq hqr)
-    (swap_mul_swap_mem_alt hp'q' hq'r'), comm_of_conj ?_⟩
+  refine mem_centAlt.2 ⟨mul_mem (swap_mul_swap_mem hpq hqr)
+    (swap_mul_swap_mem hp'q' hq'r'), comm_of_conj ?_⟩
   rw [show σ * ((swap p q * swap q r) * (swap p' q' * swap q' r')) * σ⁻¹ =
       (σ * (swap p q * swap q r) * σ⁻¹) * (σ * (swap p' q' * swap q' r') * σ⁻¹) by group,
     conj_swap_mul_swap, conj_swap_mul_swap, hp, hp', hq, hq', hr, hr']

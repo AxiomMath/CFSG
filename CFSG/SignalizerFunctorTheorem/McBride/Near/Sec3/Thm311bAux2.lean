@@ -8,10 +8,21 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -56,7 +67,7 @@ theorem card_eq_mul_of_isCompl {A H K : Subgroup Γ} (hHA : H ≤ A) (hKA : K �
   have hsurj : Function.Surjective f := by
     rintro ⟨x, hx⟩
     rw [← hsup] at hx
-    obtain ⟨h, hh, k, hk, rfl⟩ := (mem_sup_iff_of_commute fun h hh k hk =>
+    obtain ⟨h, hh, k, hk, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun h hh k hk =>
       (show Commute h k from hcomm h hh k hk)).mp hx
     exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), rfl⟩
   rw [← Nat.card_prod]
@@ -101,7 +112,7 @@ theorem exists_efSetting (hyp : Lemma212.Hyp p A G) :
   have hcomm₁ : ∀ x ∈ E₁, ∀ y ∈ C₀, Commute x y := fun x hx y hy =>
     hcomm (hE₁A hx) (hC₀A hy)
   have hdecomp : ∀ x ∈ A₁, ∃ e ∈ E₁, ∃ c ∈ C₀, e * c = x := fun x hx =>
-    (mem_sup_iff_of_commute hcomm₁).mp hx
+    (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm₁).mp hx
   refine ⟨F, E₁, A₁, a, ⟨inf_le_left, hA₁A, le_sup_left, hE₁, hcardE₁, ?_, ?_, ?_, ?_, ?_⟩⟩
   ·
     refine eq_bot_iff.mpr fun x hx => ?_
@@ -122,7 +133,7 @@ theorem exists_efSetting (hyp : Lemma212.Hyp p A G) :
   ·
     refine le_antisymm (sup_le inf_le_left hA₁A) fun x hx => ?_
     rw [← hEC'] at hx
-    obtain ⟨e, he, c, hc, rfl⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨e, he, c, hc, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       hcomm (hEA hx) (hC₀A hy)).mp hx
     have heF : e ∈ F ⊔ E₁ := hgen e he
     have : e * c ∈ (F ⊔ E₁) ⊔ C₀ := Subgroup.mul_mem_sup heF hc
@@ -161,8 +172,8 @@ theorem orbitClosure_le_iSup
   have hJ' : J ∈ lcal (kOf G) := by rw [hyp.lcal_kOf]; exact hJ
   have hSA := hyp.semisimpleAction.orbit hJ'
   have hXle : orbitClosure J A ≤ kOf G :=
-    Lemma212.orbitClosure_le_of_normalizer (hyp.hK.le hJ) hyp.A_le_normalizer
-  have hA₁elem : IsElemAbelian p A₁ := Thm32.isElemAbelian_of_le hyp.near.elemAbelian h.A₁_le
+    Lemma27.orbitClosure_le_of_le_of_normalizes (hyp.hK.le hJ) hyp.A_le_normalizer
+  have hA₁elem : IsElemAbelian p A₁ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hyp.near.elemAbelian h.A₁_le
   have hAX : Admits A₁ (orbitClosure J A) := h.A₁_le.trans (Thm210.admits_orbitClosure J)
   have hcop : Nat.Coprime p (Nat.card (orbitClosure J A)) :=
     hyp.coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (hXle.trans (kOf_le G)))
@@ -179,7 +190,7 @@ theorem orbitClosure_le_iSup
         ∃ c ∈ A₁, D' = D.map (MulAut.conj c).toMonoidHom := by
     rintro _ ⟨b, hb, rfl⟩ _ ⟨b', hb', rfl⟩
     have hmem : b' * b⁻¹ ∈ F ⊔ A₁ := h.sup_eq ▸ mul_mem hb' (inv_mem hb)
-    obtain ⟨f, hf, c, hc, hfc⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨f, hf, c, hc, hfc⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       (show Commute x y from hyp.comm (h.F_le hx) (h.A₁_le hy))).mp hmem
     refine ⟨c, hc, ?_⟩
     have hJb : J.map (MulAut.conj b).toMonoidHom ∈ lcal G := hyp.A_perm_lcal hb hJ
@@ -188,20 +199,20 @@ theorem orbitClosure_le_iSup
     have hfix : ((J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj c).toMonoidHom).map
         (MulAut.conj f).toMonoidHom =
         (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj c).toMonoidHom :=
-      (Lemma212.mem_normalizer_iff_map_conj _ f).mp
+      (mem_normalizer_iff_map_eq _ f).mp
         (Subgroup.centralizer_le_normalizer _ (h.F_cen _ hJbc hf))
     calc J.map (MulAut.conj b').toMonoidHom
         = (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj (b' * b⁻¹)).toMonoidHom := by
-          rw [Thm210.map_conj_map_conj, inv_mul_cancel_right]
+          rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
       _ = (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj (f * c)).toMonoidHom := by
           rw [hfc]
       _ = ((J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj c).toMonoidHom).map
             (MulAut.conj f).toMonoidHom :=
-          (Thm210.map_conj_map_conj (J.map (MulAut.conj b).toMonoidHom) c f).symm
+          (Subgroup.map_conj_map_conj (J.map (MulAut.conj b).toMonoidHom) c f).symm
       _ = (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj c).toMonoidHom := hfix
   have hAS : IsASimple A₁ (orbitClosure J A) :=
     Lemma27.isASimple_of_isDirectProduct hL hD
-      ⟨J, 1, one_mem _, (Thm210.map_conj_one J).symm⟩ hAX htrans
+      ⟨J, 1, one_mem _, (map_conj_one' J).symm⟩ hAX htrans
   have hchief : IsChiefFactorOf (orbitClosure J A ⊔ A₁) (orbitClosure J A) ⊥ :=
     isChiefFactorOf_of_isASimple hAS
   rcases eq_or_eq_of_chief hp hA₁elem hAX hcop hOut h.E₁_le hchief with h1 | h2
@@ -248,7 +259,7 @@ theorem freeFamily_spec {p : ℕ} {A G F E₁ A₁ : Subgroup Γ} {a : Γ} [Fini
   · have hinf : E₁ ⊓ (F ⊔ V) = ⊥ := by
       refine eq_bot_iff.mpr fun x hx => ?_
       obtain ⟨hxE₁, hxB⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨f, hf, v, hv, hfv⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+      obtain ⟨f, hf, v, hv, hfv⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
         (show Commute x y from hcommA x (h.F_le hx) y (hVA hy))).mp hxB
       have hfA₁ : f ∈ A₁ := by
         have : f = x * v⁻¹ := by rw [← hfv]; group
@@ -273,7 +284,7 @@ theorem freeFamily_spec {p : ℕ} {A G F E₁ A₁ : Subgroup Γ} {a : Γ} [Fini
     rwa [h.card_E₁] at this
   · intro J hJ x hx
     obtain ⟨hxB, hxN⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨f, hf, v, hv, hfv⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+    obtain ⟨f, hf, v, hv, hfv⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
       (show Commute x y from hcommA x (h.F_le hx) y (hVA hy))).mp hxB
     have hfN : f ∈ Subgroup.normalizer (J : Set Γ) :=
       Subgroup.centralizer_le_normalizer _ (h.F_cen J hJ hf)
@@ -299,7 +310,7 @@ theorem exists_free_family (hyp : Lemma212.Hyp p A G) :
   obtain ⟨F, E₁, A₁, a, h⟩ := exists_efSetting hyp
   refine ⟨freeFamily F E₁ A₁, ?_, fun B hB => freeFamily_spec hyp h hB, ?_⟩
   · obtain ⟨V, hVA₁, hVE₁, hVsup⟩ := Lemma212.exists_complement_of_isElemAbelian hyp.near.prime
-      (Thm32.isElemAbelian_of_le hyp.near.elemAbelian h.A₁_le) h.E₁_le
+      (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hyp.near.elemAbelian h.A₁_le) h.E₁_le
     exact ⟨F ⊔ V, V, hVA₁, by rwa [inf_comm], by rwa [sup_comm], rfl⟩
   · calc kOf G = sSup (lcal G) := hyp.hK.sSup_eq.symm
       _ ≤ _ := sSup_le fun J hJ => (le_orbitClosure J A).trans (orbitClosure_le_iSup hyp h hJ)

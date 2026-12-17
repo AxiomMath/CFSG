@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.OddKernel.SectionRep
 public import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.RankThree.OddKernel.RankTwoActionsVanish
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -118,19 +119,19 @@ theorem factor_counts [FiniteDimensional K W] (h2 : (2 : K) ≠ 0) (α : Y →* 
   set σ := (α a).toLinearMap with hσdef
   set τ := (α b).toLinearMap with hτdef
   have hσ : ∀ w, σ (σ w) = w := fun w => by
-    simp only [hσdef, LinearEquiv.coe_coe]
+    simp only [hσdef, LinearEquiv.coe_toLinearMap]
     rw [← mul_apply_eq_comp, ← map_mul, ha, map_one]
     rfl
   have hτ : ∀ w, τ (τ w) = w := fun w => by
-    simp only [hτdef, LinearEquiv.coe_coe]
+    simp only [hτdef, LinearEquiv.coe_toLinearMap]
     rw [← mul_apply_eq_comp, ← map_mul, hb, map_one]
     rfl
   have hστ : ∀ w, σ (τ w) = τ (σ w) := fun w => by
-    simp only [hσdef, hτdef, LinearEquiv.coe_coe]
+    simp only [hσdef, hτdef, LinearEquiv.coe_toLinearMap]
     rw [← mul_apply_eq_comp, ← map_mul, hab, map_mul, mul_apply_eq_comp]
   have hcomp : (α (a * b)).toLinearMap = σ ∘ₗ τ := by
     ext w
-    simp only [hσdef, hτdef, LinearEquiv.coe_coe, LinearMap.comp_apply, map_mul,
+    simp only [hσdef, hτdef, LinearEquiv.coe_toLinearMap, LinearMap.comp_apply, map_mul,
       mul_apply_eq_comp]
   rw [hcomp] at hcab
   have hσU' : ∀ x ∈ U', σ x ∈ U' := fun x hx => hU' a x hx
@@ -174,7 +175,7 @@ theorem pGroup_trivial_on_factor {p : ℕ} [Fact p.Prime] [Finite Y] {P : Subgro
       _ = ρ (y * (y⁻¹ * x * y)) v := by group
       _ = ρ y (ρ (y⁻¹ * x * y) v) := by rw [map_mul]; rfl
       _ = ρ y v := by rw [hfix]
-  obtain ⟨w₀, hw₀U', hw₀U⟩ := IsConcreteLE.exists_of_lt h.2.2.1
+  obtain ⟨w₀, hw₀U', hw₀U⟩ := exists_mem_notMem_of_lt h.2.2.1
   have : Nontrivial (U' ⧸ U.comap U'.subtype) := by
     refine ⟨⟨Submodule.Quotient.mk ⟨w₀, hw₀U'⟩, 0, fun h0 => hw₀U ?_⟩⟩
     rwa [Submodule.Quotient.mk_eq_zero] at h0
@@ -391,7 +392,7 @@ theorem noncentral_critical_composition_factor_alternatives {p : ℕ} [hp : Fact
         ∀ t : Y, orderOf t = 2 → finrank (ZMod p) (fixSpace (α t).toLinearMap) = 2)) := by
   classical
   have hp2 : p ≠ 2 := by omega
-  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2K : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨n, c, hnc, hn, hc⟩ := hpair
   have hPodd : Odd (Nat.card P) := by
     obtain ⟨k, hk⟩ := hP.exists_card_eq

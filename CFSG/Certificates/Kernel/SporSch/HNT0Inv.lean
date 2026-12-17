@@ -4,6 +4,11 @@ public import CFSG.Certificates.Kernel.SporSch.HNT0Enum
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2DfsSound
 public import Certificates.Data.Kernel.SporSch.HNT0P
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs
 
 public section
 
@@ -16,20 +21,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.EnumBase CFSG.KS.PEnum CFSG.KS.BaseEq CFSG.KC.
   decide (i < m) && decide (j < m) && Nat.beq fld(AL i, j, 1) 1
 
 @[expose] def prT (PR : ℕ → ℕ) (i j : ℕ) : ℕ := fld(PR i, Nat.mul 10 j, 1023)
-
-theorem fldW_eq' (r o w : Nat) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  unfold fldW
-  change (r >>> o) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-theorem bit_eq (x k : ℕ) : fld(x, k, 1) = if x.testBit k then 1 else 0 := by
-  change (x >>> k) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ k) with h | h <;> simp [h]
-
-theorem bit_le (x k : ℕ) : fld(x, k, 1) = 0 ∨ fld(x, k, 1) = 1 := by
-  rw [bit_eq]
-  split <;> simp
 
 theorem pg8_lt (p j : ℕ) : pg 8 255 p j < 2 ^ 8 := by
   have h := CFSG.KS.PF.pg_lt 8 p j
@@ -123,17 +114,10 @@ theorem maskL_testBit : ∀ (l : List ℕ) (x : ℕ), (maskL l).testBit x = deci
       simp
     · simp [h, Ne.symm h]
 
-theorem allL_iff {ps : List ℕ} {f : ℕ → Bool} : allL ps f = true ↔ ∀ p ∈ ps, f p = true := by
-  induction ps with
-  | nil => simp [allL]
-  | cons q ps ih =>
-    change bAnd(f q, allL ps f) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
-
 theorem invK_iff {ps : List ℕ} {t : ℕ} : invK 8 255 ps t = true ↔
     (∀ p ∈ ps, pg 8 255 t (pg 8 255 t p) = p) ∧ ∃ p ∈ ps, pg 8 255 t p ≠ p := by
   unfold invK
-  rw [bAnd_eq, Bool.and_eq_true, sqFixK_iff, bIf_eq]
+  rw [KC.C690.gcBA, Bool.and_eq_true, sqFixK_iff, ON.bIfE]
   refine and_congr Iff.rfl ?_
   by_cases h : allL ps (fun p => Nat.beq (pg 8 255 t p) p) = true
   · rw [ite_eq_left h]
@@ -141,7 +125,7 @@ theorem invK_iff {ps : List ℕ} {t : ℕ} : invK 8 255 ps t = true ↔
     exact fun p hp => Nat.eq_of_beq_eq_true (allL_spec h p hp)
   · rw [ite_eq_right h]
     simp only [true_iff]
-    rw [allL_iff] at h
+    rw [CertificateChecks.KernelSpor.S8147.allL_iff] at h
     push Not at h
     obtain ⟨p, hp, e⟩ := h
     exact ⟨p, hp, fun h' => e (by rw [h']; exact Nat.beq_refl p)⟩
@@ -149,7 +133,7 @@ theorem invK_iff {ps : List ℕ} {t : ℕ} : invK 8 255 ps t = true ↔
 theorem censK_spec {ps : List ℕ} {T : ℕ → ℕ} {IM k : ℕ} (h : censK 8 255 ps T IM k = true) :
     IM.testBit k = true ↔ invK 8 255 ps (T k) = true := by
   unfold censK at h
-  rw [strictB_eq, strictB_eq, bIf_eq, bit_eq] at h
+  rw [KC.C690.gcSB, KC.C690.gcSB, ON.bIfE, ExcExtK.land_one_bit] at h
   by_cases hb : IM.testBit k = true <;> by_cases hi : invK 8 255 ps (T k) = true <;>
     simp [hb, hi, Nat.beq_eq] at h ⊢
 
@@ -162,7 +146,7 @@ theorem invLK_spec {ps : List ℕ} {N kw : ℕ} {T IL : ℕ → ℕ} {KB : ℕ} 
     change bAnd(Nat.ble lo x, bAnd(Nat.blt x N, strictB (T x) fun t =>
       bAnd(Nat.beq (IL a) t, bAnd(Nat.beq (fldW KB (Nat.mul kw a) kw) (keyL 8 255 ps t),
         invLK 8 255 ps N kw T IL KB l (Nat.succ a) (Nat.succ x))))) = true at h
-    simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, ble_eq, blt_eq, decide_eq_true_eq] at h
+    simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, ble_dec, blt_eq_decide, decide_eq_true_eq] at h
     obtain ⟨hlo, hN, hIL, hKB, hrest⟩ := h
     obtain ⟨hp, hb, hf⟩ := invLK_spec l (a + 1) (x + 1) hrest
     refine ⟨List.Pairwise.cons (fun y hy => (hb y hy).1) hp, ?_, fun i hi => ?_⟩
@@ -186,7 +170,7 @@ theorem pairK_spec {na np kw : ℕ} {IL : ℕ → ℕ} {KB a ta ka row pr b : �
     (¬ (b ≠ a ∧ appK 8 255 np ta (fldW KB (Nat.mul kw b) kw) = appK 8 255 np (IL b) ka) →
       fld(row, b, 1) = 0 ∧ fld(row, Nat.add 1024 b, 1) = 0 ∧ fld(pr, Nat.mul 10 b, 1023) = 0) := by
   unfold pairK at h
-  simp only [strictB_eq] at h
+  simp only [KC.C690.gcSB] at h
   have key : (b ≠ a ∧ appK 8 255 np ta (fldW KB (Nat.mul kw b) kw) = appK 8 255 np (IL b) ka) ↔
       (Nat.beq b a = false ∧ Nat.beq (appK 8 255 np ta (fldW KB (Nat.mul kw b) kw))
         (appK 8 255 np (IL b) ka) = true) := by
@@ -196,7 +180,7 @@ theorem pairK_spec {na np kw : ℕ} {IL : ℕ → ℕ} {KB a ta ka row pr b : �
   cases e1 : Nat.beq b a <;>
     cases e2 : Nat.beq (appK 8 255 np ta (fldW KB (Nat.mul kw b) kw)) (appK 8 255 np (IL b) ka) <;>
     rw [e1, e2] at h <;> dsimp only at h <;>
-    simp only [bAnd_eq, Bool.and_eq_true, beq_eq, blt_eq, decide_eq_true_eq] at h <;>
+    simp only [KC.C690.gcBA, Bool.and_eq_true, beq_eq, blt_eq_decide, decide_eq_true_eq] at h <;>
     simp only [Bool.false_eq_true, and_false, and_true, false_implies, not_false_eq_true,
       true_implies, not_true_eq_false, and_self] <;> first
     | (obtain ⟨h1, h2, h3, h4⟩ := h
@@ -214,7 +198,7 @@ theorem adjK_spec {na : ℕ} {ps : List ℕ} {IL AL PR : ℕ → ℕ} {KB a : �
     AL a < 2 ^ (1024 + na) ∧ ∀ b < na, pairK na 8 255 ps.length 24 IL KB a (IL a)
       (keyL 8 255 ps (IL a)) (AL a) (PR a) b = true := by
   unfold adjK at h
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at h
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at h
   obtain ⟨h1, -, -, h4⟩ := h
   have e : Nat.shiftLeft 1 (Nat.add 1024 na) = 2 ^ (1024 + na) := by
     change 1 <<< (1024 + na) = _
@@ -396,7 +380,7 @@ theorem EnumFacts.setting (hinj : ∀ k < N, ∀ l < N, ι k = ι l → k = l)
         unfold adjT
         simp only [Bool.and_eq_true, decide_eq_true_eq, beq_eq]
         exact ⟨⟨ha, hb'⟩, h1⟩
-      rcases bit_le (AL a) (Nat.add 1024 b) with e | e
+      rcases KLC.E8.bit01 (AL a) (Nat.add 1024 b) with e | e
       · rw [e]
         have : ¬ b < prT PR a b := fun hlt => absurd (h4.2 hlt) (by rw [e]; decide)
         simp [this]

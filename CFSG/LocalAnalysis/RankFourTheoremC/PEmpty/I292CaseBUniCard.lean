@@ -137,8 +137,8 @@ theorem factorization_card_primeFormUnitary {p : ℕ} (hp : p.Prime) (hp2 : p �
       have : (0 : ℤ) < ((r ^ f : ℕ) : ℤ) ^ i := by positivity
       linarith
   have hpow0 : (r ^ f) ^ (p * (p - 1) / 2) ≠ 0 := pow_ne_zero _ (by omega)
-  rw [hnat, Nat.factorization_mul hpow0 (Finset.prod_ne_zero_iff.2 hne), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.factorization_prod hne, _root_.Finsupp.coe_finsetSum,
+  rw [hnat, Nat.factorization_mul hpow0 (Finset.prod_ne_zero_iff.2 hne), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.factorization_prod hne, FunLike.coe_sum,
     Finset.sum_apply]
   have hz : (r ^ f).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hpq0
   rw [hz, smul_zero, zero_add]

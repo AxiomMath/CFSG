@@ -108,7 +108,7 @@ theorem exists_conj_eq_pow_card_su [Finite K] (P : Subgroup (LargeEvenSUGroup (F
   have hGmat :
       (G : Matrix (Fin d) (Fin d) K) = LinearMap.toMatrix' (T : (Fin d → K) →ₗ[K] _) := by
     rw [← hGT]
-    exact (LinearMap.toMatrix'_toLin' _).symm
+    exact (Matrix.toMatrix'_mulVecLin _).symm
   have hunit :
       ((G : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (G : Matrix (Fin d) (Fin d) K) = 1 := by
     have hT' : ∀ v w, hermForm h d ((T : (Fin d → K) →ₗ[K] (Fin d → K)) v)

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
 import CFSG.Walter.JRFacts
 import CFSG.ClassicalInvolution.Q3.OddCentralizerFree
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeWardKleidman
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -48,25 +50,6 @@ section Simple
 
 variable {G : Type} [Group G] [IsSimpleGroup G]
 
-theorem isQuasisimple_of_simple_nonabelian' (hnab : ∃ a b : G, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple G := by
-  have hZ : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
 theorem classicalInvolutionOddCore_eq_bot_of_simple [Finite G]
     (hnab : ∃ a b : G, a * b ≠ b * a) : classicalInvolutionOddCore G = ⊥ := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (classicalInvolutionOddCore G) with h | h
@@ -107,14 +90,14 @@ theorem false_of_isClassicalMember3_of_reeTitsModel {r e : ℕ}
   have hLnab : ∃ u v : ↥L, u * v ≠ v * u :=
     CFSG.Walter.exists_mul_ne_mul_of_mulEquiv_psl2 hE4 eL
   have hLq : CFSG.IsQuasisimple ↥L := CFSG.ClassicalInvolution.ModelFacts.native_isQuasisimple
-    (isQuasisimple_of_simple_nonabelian' hLnab)
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hK.subnormal
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hLnab)
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hK.subnormal
   have hz2 : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hK.orderOf_eq_two, pow_two] at this
   have hKL : K ⊓ L = ⊥ := by
     have hsub : IsSubnormal (K ⊓ L) L :=
-      CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf hK.subnormal hLC
+      IsSubnormal.inf_of_le hK.subnormal hLC
     rcases CFSG.ClassicalInvolution.ModelFacts.eq_or_le_center_of_isSubnormal hsub hLq with h | h
     · exfalso
       have hLK : L ≤ K := h ▸ inf_le_left
@@ -141,7 +124,7 @@ theorem false_of_isClassicalMember3_of_reeTitsModel {r e : ℕ}
       have hzb : Commute z b := (Subgroup.mem_centralizer_singleton_iff.mp (hLC hb)).symm
       exact (hzb.zpow_left n).eq
     have hkC' : k ∈ Subgroup.zpowers z ⊔ L := hsup ▸ hkC
-    obtain ⟨a, ha, l, hl, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hkC'
+    obtain ⟨a, ha, l, hl, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hkC'
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hcz : Commute (z ^ n) l := hcomm _ ha l hl
     have h1 : (z ^ n * l) * (z ^ n * l) = (z ^ n * z ^ n) * (l * l) :=
@@ -228,7 +211,7 @@ theorem smallUpgrade3_of_model (hfund : ClassicalIsFundamental3)
         exact hre h
       exact hpar t hFT n r e hr hr2 hadm hne G ψ hsurj hker K z hK
   · obtain ⟨e⟩ := hm11
-    refine m11Branch3 G _ hΛ (isQuasisimple_of_simple_nonabelian' hnab)
+    refine m11Branch3 G _ hΛ (LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab)
       (classicalInvolutionOddCore_eq_bot_of_simple hnab)
       ⟨(QuotientGroup.mk' _).comp e.symm.toMonoidHom, ?_⟩
     exact (QuotientGroup.mk'_surjective _).comp e.symm.surjective

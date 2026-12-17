@@ -59,7 +59,7 @@ theorem succ_le_twoLocalRank_of_threeRank {L : Subgroup G} {x : G} {T : Subgroup
       apply hx1
       rw [← hex, he1]
       rfl
-    obtain ⟨hab, hcard'⟩ := isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
+    obtain ⟨hab, hcard'⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
       (by rw [hE'card, hk]) hx3 hxE hcomm
     have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (T : Set G) := by
       rw [Subgroup.zpowers_le]
@@ -80,7 +80,7 @@ theorem ggTablePThree_twoGroup {B : Subgroup G} {x : G} {L : Subgroup G}
     exact hTB (by rw [h, Subgroup.commutator_bot_left])
   have hnc : ∃ S : Subgroup G, S ≤ L ∧ IsPGroup 3 S ∧ ¬ IsCyclic S := by
     refine ⟨E.map L.subtype, Subgroup.map_subtype_le E,
-      (isPGroup_of_isElemAbelian hE).map L.subtype, ?_⟩
+      (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).map L.subtype, ?_⟩
     intro hcyc
     let : IsCyclic (E.map L.subtype) := hcyc
     obtain ⟨e, he'⟩ := IsCyclic.exists_generator (α := E.map L.subtype)

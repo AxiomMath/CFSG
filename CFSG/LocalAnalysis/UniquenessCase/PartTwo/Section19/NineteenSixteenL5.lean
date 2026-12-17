@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeAltSeven
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeAltSevenSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenSixteenSetting
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofCensus194
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +51,7 @@ theorem p19_16_of_nineThreeFive
   have hnotSyl : ¬ IsSylowTwoOf (S ⊓ Dsub) Dsub := fun hs =>
     hnotX (h85 G H S Dsub hX hhyp hKc hs)
   have h86 : CFSG.AGLEmbedding.Asc81bEightSix :=
-    CFSG.AGLEmbedding.asc81bEightSix_of_bhs
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree
       CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hSL : S ≤ Subgroup.normalizer (Dsub : Set G) :=
     hKc.le_normalizer (h86 G H S hX hhyp _ hKc.component) hhyp.twoRadical.1
@@ -62,7 +65,7 @@ theorem p19_16_of_nineThreeFive
       ((ρ n u : ↥(blockU Dsub)) : G) = n * u * n⁻¹ := fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU Dsub))
     (fun a b => Subtype.ext (CFSG.QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (CFSG.QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU Dsub)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   set π : ↥Dsub →* ↥H ⧸ CFSG.pCore 2 ↥H :=
@@ -185,12 +188,12 @@ theorem p19_16_of_nineThreeFive
     { (inferInstance : Group ↥(blockU Dsub)) with
       mul_comm := fun a b =>
         Subtype.ext (CFSG.QuasithinUnique.C1.blockU_comm hsh a a.2 b
-          (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh b.2)) }
+          (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)) }
   have hO2LleH : pCoreOf 2 Dsub ≤ pCoreOf 2 H := by
     rw [← hKc.inf_twoCore]
     exact inf_le_right
   have hUleS : blockU Dsub ≤ S :=
-    (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh).trans
+    (H13.Ch4.G2Ru.blockU_le_blockQ hsh).trans
       (hO2LleH.trans hhyp.twoCore_le)
   have hCQ : (Dsub ⊔ S) ⊓ Subgroup.centralizer (blockU Dsub : Set G) ≤
       pCoreOf 2 (Dsub ⊔ S) := by
@@ -198,8 +201,8 @@ theorem p19_16_of_nineThreeFive
       (CFSG.AGLEmbedding.BlockInvThree.isPGroup_inf_centralizer_blockU hsh
         hhyp.twoRadical.isPGroup hSL)
     intro x hx
-    refine mem_normalizer_inf (Subgroup.le_normalizer hx) ?_
-    exact mem_normalizer_centralizer
+    refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) ?_
+    exact mem_normalizer_centralizer_of_mem
       (CFSG.QuasithinUnique.C1.mem_normalizer_blockU
         ((sup_le Subgroup.le_normalizer hSL) hx))
   obtain ⟨Aoff, hAmax, hAQ⟩ :=
@@ -231,7 +234,7 @@ theorem p19_16_of_nineThreeFive
     have hCAU2 : IsElemAbelian 2 CAU := hA2.mono inf_le_left
     have hUelem : IsElemAbelian 2 (blockU Dsub) :=
       ⟨⟨⟨fun a b => Subtype.ext (CFSG.QuasithinUnique.C1.blockU_comm hsh a a.2 b
-        (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh b.2))⟩⟩,
+        (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2))⟩⟩,
         fun x hx => CFSG.QuasithinUnique.C1.blockU_sq hsh x hx⟩
     have hcomm : ∀ a ∈ CAU, ∀ b ∈ blockU Dsub, a * b = b * a := fun a ha b hb =>
       (Subgroup.mem_centralizer_iff.mp ha.2 b hb).symm
@@ -252,7 +255,7 @@ theorem p19_16_of_nineThreeFive
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
         exact (CFSG.QuasithinUnique.C1.blockU_comm hsh x hx2 y
-          (CFSG.QuasithinUnique.C1.blockU_le_blockQ hsh hy)).symm
+          (H13.Ch4.G2Ru.blockU_le_blockQ hsh hy)).symm
     have hleCU : Aoff ⊓ blockU Dsub ≤ CU := by
       rintro x ⟨hx1, hx2⟩
       refine ⟨hx2, ?_⟩

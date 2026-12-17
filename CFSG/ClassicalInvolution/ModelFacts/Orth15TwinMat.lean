@@ -14,55 +14,6 @@ section Mat
 
 variable {F : Type} [Field F]
 
-theorem eq_one_or_neg_one_of_sq (h2 : (2 : F) ≠ 0) {A : Matrix (Fin 2) (Fin 2) F}
-    (hd : A.det = 1) (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have hA' := Matrix.eta_fin_two A
-  set a := A 0 0
-  set b := A 0 1
-  set c := A 1 0
-  set d := A 1 1
-  rw [hA'] at hA
-  simp only [Matrix.mul_fin_two] at hA
-  have e00 := congrFun (congrFun hA 0) 0
-  have e01 := congrFun (congrFun hA 0) 1
-  have e10 := congrFun (congrFun hA 1) 0
-  have e11 := congrFun (congrFun hA 1) 1
-  simp at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hd
-  have hd' : a * d - b * c = 1 := hd
-  by_cases hs : a + d = 0
-  · exfalso
-    apply h2
-    have hd0 : d = -a := by linear_combination hs
-    rw [hd0] at hd'
-    linear_combination (-1 : F) * hd' - e00
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right hs
-    rw [hb, hc] at e00 hd'
-    have haa : a * a = 1 := by simpa using e00
-    have had : a * d = 1 := by simpa using hd'
-    have hda : d = a := by
-      have h1 : a * (d - a) = 0 := by linear_combination had - haa
-      have ha0 : a ≠ 0 := by
-        intro h0
-        rw [h0] at had
-        simp at had
-      have := (mul_eq_zero.mp h1).resolve_left ha0
-      linear_combination this
-    rcases mul_self_eq_one_iff.mp haa with ha | ha
-    · left
-      rw [hA', hb, hc, hda, ha]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-    · right
-      rw [hA', hb, hc, hda, ha]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-
 theorem exists_smul_one_of_commute {P : Matrix (Fin 2) (Fin 2) F}
     (h : ∀ X : Matrix (Fin 2) (Fin 2) F, P * X = X * P) : ∃ a : F, P = a • 1 := by
   have hP := Matrix.eta_fin_two P
@@ -86,10 +37,6 @@ end Mat
 section Sigma
 
 variable {F : Type} [Field F]
-
-theorem sigmaLin_one : sigmaLin (1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sigmaLin_apply]
 
 end Sigma
 

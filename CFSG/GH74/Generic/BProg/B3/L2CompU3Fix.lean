@@ -139,7 +139,7 @@ theorem exists_fixed_unitary_D8 (hp : p ≠ 2) {A : GL (Fin 3) K} {φ : K ≃+* 
     (hcomp : (unitaryConjHom A φ hA).comp (unitaryConjHom A φ hA) = MonoidHom.id _) :
     ∃ c d : unitarySU p f K 3, unitaryConjHom A φ hA c = c ∧ unitaryConjHom A φ hA d = d ∧
       c ^ 2 ∉ unitaryScalars h 3 ∧ c ^ 4 = 1 ∧ d * d = 1 ∧ d * c * d = c ^ 3 := by
-  have h2 := two_ne_zero_of_ne h hp
+  have h2 := S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hφφ : φ * φ = 1 := by
     rcases hφ with rfl | hb
     · ext c

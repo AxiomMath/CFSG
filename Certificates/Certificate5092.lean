@@ -33,28 +33,28 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model C
 
 set_option maxRecDepth 100000
 
-private theorem a0_sq_0 : a0perm 5 * a0perm 5 = 1 := by
+public theorem a0_sq_0 : a0perm 5 * a0perm 5 = 1 := by
   decide +kernel
 
-private theorem sign_a0_1 : sign (a0perm 5) = 1 := by
+public theorem sign_a0_1 : sign (a0perm 5) = 1 := by
   decide +kernel
 
-private theorem a0_norm_T5_2 : ∀ t ∈ allT5, ∃ t' ∈ allT5, a0perm 5 * emb 5 t * (a0perm 5)⁻¹ = emb 5 t' := by
+public theorem a0_norm_T5_2 : ∀ t ∈ allT5, ∃ t' ∈ allT5, a0perm 5 * emb 5 t * (a0perm 5)⁻¹ = emb 5 t' := by
   decide +kernel
 
-private theorem a0_notin_T5_3 : ∀ t ∈ allT5, emb 5 t ≠ a0perm 5 := by
+public theorem a0_notin_T5_3 : ∀ t ∈ allT5, emb 5 t ≠ a0perm 5 := by
   decide +kernel
 
-private theorem a0_f1_4 : a0perm 5 * emb 5 f1 * (a0perm 5)⁻¹ = emb 5 e1 := by
+public theorem a0_f1_4 : a0perm 5 * emb 5 f1 * (a0perm 5)⁻¹ = emb 5 e1 := by
   decide +kernel
 
-private theorem S0l_facts_5 : S0l.length = 64 ∧ S0l.Nodup := by
+public theorem S0l_facts_5 : S0l.length = 64 ∧ S0l.Nodup := by
   decide +kernel
 
-private theorem class_check_6 : classAll S0l = true := by
+public theorem class_check_6 : classAll S0l = true := by
   decide +kernel
 
-private theorem cent_check_7 : centAll S0l allT5 = true := by
+public theorem cent_check_7 : centAll S0l allT5 = true := by
   decide +kernel
 
 end CertificateChecks.Batch5092

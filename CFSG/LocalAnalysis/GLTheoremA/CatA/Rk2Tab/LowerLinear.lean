@@ -23,6 +23,11 @@ public import CFSG.Quasithin.SteinbergBIEvenLinearThreeThreeSylowAction
 public import CFSG.Quasithin.SteinbergBIEvenSymplecticTwoThreeTriangular
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Core
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -261,7 +266,7 @@ theorem card_rootClassSubgroup [CharP F 2] {n : ℕ} (hn : 2 ≤ n) :
       QuotientGroup.ker_mk' _]
     exact rootSubgroupGL_subgroupOf_inf_scalars n hn
   rw [rootClassSubgroup,
-    CFSG.Quasithin.Ch1Sec3.card_map_of_inf_ker_eq_bot (φ := π) (P :=
+    card_map_of_inf_ker (φ := π) (P :=
       (rootSubgroupGL (F := F) n).subgroupOf (StatedSL n F)) hbot,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX_SL).toEquiv]
   exact card_rootSubgroupGL hn
@@ -381,7 +386,7 @@ theorem exists_elemAbelian_le_normalizer_statedProj_of (d r k : ℕ) [CharP F 2]
     have hDSL : IsElemAbelian r DSL := hDab.subgroupOf (StatedSL d F)
     exact hDSL.map π
   ·
-    rw [CFSG.Quasithin.Ch1Sec3.card_map_of_inf_ker_eq_bot (φ := π) (P := DSL) hDbot,
+    rw [card_map_of_inf_ker (φ := π) (P := DSL) hDbot,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hD_SL).toEquiv, hDcard]
   ·
     exact (Subgroup.map_mono hnorm).trans (Subgroup.le_normalizer_map π)
@@ -666,7 +671,7 @@ theorem exists_surjective_statedSL_of_model {K : Type} [Group K] [Finite K] {d :
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
   have hKperf : Group.IsPerfect K := hQ.1
   have : Group.IsPerfect (SpecialLinearGroup (Fin d) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hd
+    ClassicalModels.specialLinear_isPerfect_of_three_le hd
   have hSLperf : Group.IsPerfect ↥(StatedSL d F) :=
     Group.IsPerfect.ofSurjective
       (f := (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL d F).toMonoidHom)
@@ -1085,7 +1090,7 @@ theorem pslThreeDiag_mul_pslThreeBlock {F : Type} [Field F] [CharP F 2]
 theorem pslThreeSHom_range_le_normalizer {F : Type} [Field F] [CharP F 2] :
     (pslThreeSHom (F := F)).range ≤ Subgroup.normalizer
       ((pslThreeUHom (F := F)).range : Set (SpecialLinearGroup (Fin 2 ⊕ Fin 1) F)) := by
-  refine le_normalizer_of_conj_mem ?_
+  refine le_normalizer_of_conj ?_
   rintro _ ⟨a, rfl⟩ _ ⟨B, rfl⟩
   refine ⟨Multiplicative.ofAdd (threeCycleMat F ^ a.toAdd.val * B.toAdd), ?_⟩
   have hinv : ((pslThreeSHom (F := F) a)⁻¹ : SpecialLinearGroup (Fin 2 ⊕ Fin 1) F) =
@@ -1109,7 +1114,7 @@ theorem exists_elemAbelian_le_normalizer_PSL_three {F : Type} [Field F] [Finite 
   let E₀ : Subgroup (SpecialLinearGroup (Fin 2 ⊕ Fin 1) F) := (pslThreeSHom (F := F)).range
   let X₀ : Subgroup (SpecialLinearGroup (Fin 2 ⊕ Fin 1) F) := (pslThreeUHom (F := F)).range
   have hE : IsElemAbelian 3 E₀ := by
-    refine isElemAbelian_range (fun a => ?_) (pslThreeSHom (F := F))
+    refine AGLEmbedding.P1Lie.isElemAbelian_range (fun a => ?_) (pslThreeSHom (F := F))
     have hcard3 : Nat.card (Multiplicative (ZMod 3)) = 3 := by
       rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
     simpa [hcard3] using pow_card_eq_one' (x := a)
@@ -1271,7 +1276,7 @@ theorem rk2_low_a_ge (K : Type) [Group K] [Finite K] (lab : GLALabel)
     have hmult := card_hopfMultiplier_statedProj_eq_center hd3 hq h34'
     obtain ⟨φ, hφ, hφker⟩ := exists_surjective_statedSL_of_model hQ' e hd3 hmult
     obtain ⟨r, hr, hr2, -, hrd0⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one hn
+      exists_prime_ne_five_dvd_two_pow_sub_one hn
     have hrd : r ∣ Nat.card F - 1 := by rw [hcardF]; exact hrd0
     exact le_evenRank_of_surjective_statedSL_torus hr hr2 hrd hφ hφker
 
@@ -1535,7 +1540,7 @@ theorem rk2_low_d_three_ge (K : Type) [Group K] [Finite K] (lab : GLALabel)
     rw [Subgroup.card_eq_one.mp hk1] at hx
     exact hx
   obtain ⟨r, hr, hr2, -, hrd0⟩ :=
-    CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one hn
+    exists_prime_ne_five_dvd_two_pow_sub_one hn
   have hrd : r ∣ Nat.card F - 1 := by rw [hcardF]; exact hrd0
   exact le_evenRank_of_injective_statedSL_four hr hr2 hrd hinj
 
@@ -1708,7 +1713,7 @@ theorem exists_elemAbelian_le_normalizer_PSL_blocks [Finite K] (m : ℕ) {k : �
     rw [ha]
     simp
   have hE : IsElemAbelian 3 φ.range := by
-    refine isElemAbelian_range (fun a => ?_) φ
+    refine AGLEmbedding.P1Lie.isElemAbelian_range (fun a => ?_) φ
     apply Multiplicative.toAdd.injective
     rw [toAdd_pow, toAdd_one]
     funext b
@@ -1755,7 +1760,7 @@ theorem exists_elemAbelian_le_normalizer_PSL_blocks [Finite K] (m : ℕ) {k : �
     simp [Matrix.scalar_apply, kYMat, Matrix.one_apply, h01, Prod.mk.injEq] at this
   have hEnorm : φ.range ≤ Subgroup.normalizer (ψ.range : Set
       (SpecialLinearGroup (KBlockIdx k m) K)) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_conj ?_
     rintro _ ⟨a, rfl⟩ _ ⟨X, rfl⟩
     refine ⟨Multiplicative.ofAdd (threeCycleMat K ^ (a.toAdd 0).val * X.toAdd *
       threeCycleMat K ^ (-(a.toAdd 1)).val), ?_⟩

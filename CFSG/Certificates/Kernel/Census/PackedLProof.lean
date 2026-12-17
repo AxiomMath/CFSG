@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Census.PackedL
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -15,8 +16,6 @@ theorem strictLA_eq {β : Sort _} (l : List Nat) (k : List Nat → β) : strictL
     cases a with
     | zero => exact ih (fun t => k (0 :: t))
     | succ m => exact ih (fun t => k (m.succ :: t))
-
-theorem strictB_eqL (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem strictNA_eq {β : Sort _} (y : Nat) (k : Nat → β) : strictNA y k = k y := by
   cases y <;> rfl
@@ -37,10 +36,6 @@ theorem walkF_map (f : Nat → Nat → Bool) (g : Nat → Bool) (us cs : List Na
     cases cs with
     | nil => simp only [List.map_cons, walkF, walkAll, ih]
     | cons c cs => simp only [List.map_cons, walkF, walkAll, ih]
-
-theorem getElem!_eq_toList_getDL {α : Type _} [Inhabited α] (a : Array α) (i : Nat) :
-    a[i]! = a.toList.getD i default := by
-  rw [← Array.getElem!_toList, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
 
 theorem range_all_getElem! {α : Type _} [Inhabited α] (a : Array α) (g : Nat → Bool)
     (f : α → Bool) (h : ∀ k < a.size, g k = f a[k]!) : (List.range a.size).all g = a.toList.all f := by
@@ -68,9 +63,9 @@ theorem pmask_cons (b : Nat) (bs : List Nat) (m : Nat) :
   simp only [List.size_toArray, List.length_cons, List.range_succ_eq_map, List.filter_cons,
     List.filter_map]
   have hg : ∀ k, (⟨b :: bs⟩ : Array Nat)[k + 1]! = (⟨bs⟩ : Array Nat)[k]! := fun k => by
-    simp only [getElem!_eq_toList_getDL, List.getD_cons_succ]
+    simp only [getElem!_eq_toList_getD, List.getD_cons_succ]
   have h0 : (⟨b :: bs⟩ : Array Nat)[0]! = b := by
-    simp only [getElem!_eq_toList_getDL, List.getD_cons_zero]
+    simp only [getElem!_eq_toList_getD, List.getD_cons_zero]
   have hf : ((fun k => m.testBit k) ∘ Nat.succ) = fun k => (m / 2).testBit k := by
     funext k
     simp [Nat.testBit_add_one]
@@ -128,7 +123,7 @@ theorem pchildOK_eqL {nodes : Array NodeP} {cN : Array ArrCertP}
   by_cases hj : j < nodes.size
   · have hb : Nat.blt j nodes.size = true := by rw [Nat.blt_eq]; exact hj
     simp only [hb, Bool.true_and]
-    rw [← getElem!_eq_toList_getDL, hc j hj, hc i hi]
+    rw [← getElem!_eq_toList_getD, hc j hj, hc i hi]
     generalize nodes[j]! = nd
     cases nd with
     | mk bj wt ch =>
@@ -176,7 +171,7 @@ theorem pnodeL_eq {ps : List Nat} {inX outX : Nat → Bool} {allowPW allowInX al
     pnodeL n w ps inX outX allowPW allowInX allowU cS nodes wcs (pinvFl n w cS) i =
       pnodeOK n w ps inX outX allowPW allowInX allowU cS nodes cN wcs i := by
   unfold pnodeL pnodeOK
-  rw [strictB_eqL, ← getElem!_eq_toList_getDL, ← getElem!_eq_toList_getDL wcs, walk_eqL hc hi,
+  rw [C690.gcSB, ← getElem!_eq_toList_getD, ← getElem!_eq_toList_getD wcs, walk_eqL hc hi,
     hc i hi, pinvFl_eq]
   generalize nodes[i]! = nd
   cases nd with
@@ -189,8 +184,8 @@ theorem pnodeL2_eq {ps : List Nat} {inX outX : Nat → Bool} {allowPW allowInX a
     pnodeL2 n w ps inX outX allowPW allowInX allowU cS nodes wcs pfs (pinvFl n w cS) i =
       pnodeOK2 n w ps inX outX allowPW allowInX allowU cS nodes cN wcs pfs i := by
   unfold pnodeL2 pnodeOK2
-  rw [strictB_eqL, ← getElem!_eq_toList_getDL, ← getElem!_eq_toList_getDL wcs,
-    ← getElem!_eq_toList_getDL pfs, walk_eqL hc hi, hc i hi, pinvFl_eq]
+  rw [C690.gcSB, ← getElem!_eq_toList_getD, ← getElem!_eq_toList_getD wcs,
+    ← getElem!_eq_toList_getD pfs, walk_eqL hc hi, hc i hi, pinvFl_eq]
   generalize nodes[i]! = nd
   cases nd with
   | mk b wt ch => simp only [pnodeAtL, strictLA_eq, pmaskCert_mk]
@@ -207,7 +202,7 @@ theorem pnodeExcL_eq {ps : List Nat} {inX outX inW : Nat → Bool}
   rw [pnodeL_eq hc hi]
   congr 1
   unfold pexcAtL pchildrenOK
-  rw [strictB_eqL, ← getElem!_eq_toList_getDL, walk_eqL hc hi, hc i hi, pinvFl_eq]
+  rw [C690.gcSB, ← getElem!_eq_toList_getD, walk_eqL hc hi, hc i hi, pinvFl_eq]
   generalize nodes[i]! = nd
   cases nd with
   | mk b wt ch => simp only [strictLA_eq, pmaskCert_mk]

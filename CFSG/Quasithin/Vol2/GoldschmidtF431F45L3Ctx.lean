@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpModelLie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,10 +38,6 @@ theorem mem_autStab_of_map_eq {P : Subgroup D} {φ : MulAut D} (h : P.map φ.toM
     obtain ⟨z, hz, hzx⟩ := hx
     have : z = x := φ.injective hzx
     rwa [this] at hz
-
-theorem isYAmalgamPair_symm {TD P Q : Subgroup D} (h : IsYAmalgamPair TD P Q) :
-    IsYAmalgamPair TD Q P :=
-  ⟨h.1, h.2.1.symm, fun M => (h.2.2 M).trans or_comm⟩
 
 theorem exists_conj_stab [Finite D] {TD P Q : Subgroup D} (hY : IsYAmalgamPair TD P Q)
     {φ : MulAut D} (hφ : φ ∈ autStab P) :
@@ -118,7 +116,7 @@ theorem LieAmalgamExt.N1_le_inn_sup :
 theorem LieAmalgamExt.N2_le_inn_sup :
     A.N2 ≤ (MulAut.conj : D →* MulAut D).range ⊔ (A.N1 ⊓ A.N2) := by
   intro k hk
-  obtain ⟨u, hu, h2, h1⟩ := exists_conj_stab (isYAmalgamPair_symm A.yam) hk.2
+  obtain ⟨u, hu, h2, h1⟩ := exists_conj_stab (yamPair_symm A.yam) hk.2
   have hmem : (MulAut.conj u)⁻¹ * k ∈ A.Mbar := by
     refine A.Mbar.mul_mem (A.Mbar.inv_mem (A.inn_le ⟨u, rfl⟩)) hk.1
   have hk' : (MulAut.conj u)⁻¹ * k ∈ A.N1 ⊓ A.N2 := ⟨⟨hmem, h1⟩, ⟨hmem, h2⟩⟩
@@ -150,7 +148,7 @@ theorem conj_mem_autStab_iff (E : D ≃* X) {P : Subgroup D} {R : Subgroup X}
     ext g
     simp
   have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-    rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hc]
+    rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hc]
   rw [hPS, mem_autStab_iff_of_normalizer hcoreS]
   have h1 : (∀ x, x ∈ S ↔ MulAut.conj (E.symm y) x ∈ S) ↔
       E.symm y ∈ Subgroup.normalizer (S : Set D) := by
@@ -167,20 +165,6 @@ theorem conj_mem_autStab_iff (E : D ≃* X) {P : Subgroup D} {R : Subgroup X}
 theorem innHom_coe (A : LieAmalgamExt D) (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K)
     (E : D ≃* X) (y : X) : ((innHom A hgen E y : ↥A.K) : MulAut D) = MulAut.conj (E.symm y) :=
   rfl
-
-theorem conj_injective_of_center (hcen : Subgroup.center D = ⊥) :
-    Function.Injective (MulAut.conj : D →* MulAut D) := by
-  rw [injective_iff_map_eq_one]
-  intro d hd
-  have hdc : d ∈ Subgroup.center D := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut D => φ g) hd
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  rw [hcen] at hdc
-  exact Subgroup.mem_bot.mp hdc
 
 end Transport
 
@@ -201,7 +185,7 @@ theorem xdatum_of_inn (E : D ≃* X) (hgen : (MulAut.conj : D →* MulAut D).ran
     (disj : ∀ y z : X, y • v₁ ≠ z • v₂) (noadj1 : ∀ y z : X, ¬ ΓM.Adj (y • v₁) (z • v₁))
     (noadj2 : ∀ y z : X, ¬ ΓM.Adj (y • v₂) (z • v₂)) (adj12 : ΓM.Adj v₁ v₂) :
     XDatum (A.setting hfin pm hpm) (phiG0 A hfin pm hpm (innHom A hgen E)) ΓM v₁ v₂ := by
-  have hinj := conj_injective_of_center hcen
+  have hinj := conj_inj_of_center_bot hcen
   have hΦinj : Function.Injective (innHom A hgen E) := fun a b h => by
     have := congrArg (fun k : ↥A.K => (k : MulAut D)) h
     simp only [innHom_coe] at this
@@ -247,7 +231,7 @@ theorem xdatum_of_inn (E : D ≃* X) (hgen : (MulAut.conj : D →* MulAut D).ran
     · rintro ⟨x, rfl⟩
       exact (hΦr _).mp ⟨x, rfl⟩
   · intro g
-    have : ((MulAut.conj : D →* MulAut D).range).Normal := innRange_normal
+    have : ((MulAut.conj : D →* MulAut D).range).Normal := conj_range_normal
     obtain ⟨gk, hgk⟩ : ∃ gk : ↥A.K, gk = g.1 := ⟨g.1, rfl⟩
     have hg : (gk : MulAut D) ∈ (MulAut.conj : D →* MulAut D).range ⊔ (A.N1 ⊓ A.N2) :=
       LieAmalgamExt.K_le_inn_sup A gk.2

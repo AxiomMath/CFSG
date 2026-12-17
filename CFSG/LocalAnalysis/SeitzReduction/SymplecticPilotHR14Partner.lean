@@ -27,24 +27,12 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem normalizerMonoidHom_eq_conj_of_mem {H : Subgroup G} {y : G} (hy : y ∈ H)
-    (hyN : y ∈ normalizer (H : Set G)) :
-    H.normalizerMonoidHom ⟨y, hyN⟩ = MulAut.conj ⟨y, hy⟩ := by
-  ext z
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.conj_apply]
-  rfl
-
 theorem normalizerMonoidHom_mul' {H : Subgroup G} {a b : G} (ha : a ∈ normalizer (H : Set G))
     (hb : b ∈ normalizer (H : Set G)) (hab : a * b ∈ normalizer (H : Set G)) :
     H.normalizerMonoidHom ⟨a * b, hab⟩ =
       H.normalizerMonoidHom ⟨a, ha⟩ * H.normalizerMonoidHom ⟨b, hb⟩ := by
   rw [← map_mul]
   rfl
-
-theorem mulAut_mul_conj_eq_of_apply_eq {X : Type*} [Group X] {η : MulAut X} {x : X}
-    (hηx : η x = x) : η * MulAut.conj x = MulAut.conj x * η := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, hηx]
 
 theorem exists_conj_eq_of_normalizerMonoidHom_eq [Finite G] {H : Subgroup G}
     (hodd : Odd (Nat.card (centralizer (H : Set G)))) {u v : G} (hu : u * u = 1) (hv : v * v = 1)

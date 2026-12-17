@@ -136,7 +136,7 @@ theorem isFFStarOffender_zpowers {a : MulAut M} (haX : a ∈ X) (ha1 : a ≠ 1) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card ↥(Subgroup.zpowers a) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha2 ha1]
-  refine ⟨Subgroup.zpowers_le.2 haX, ?_, isElemAbelian2_zpowers ha2, fun B hB => ?_⟩
+  refine ⟨Subgroup.zpowers_le.2 haX, ?_, StabLat.isElemAbelian2_zpowers ha2, fun B hB => ?_⟩
   · intro h
     apply ha1
     have : a ∈ Subgroup.zpowers a := Subgroup.mem_zpowers a
@@ -145,7 +145,7 @@ theorem isFFStarOffender_zpowers {a : MulAut M} (haX : a ∈ X) (ha1 : a ≠ 1) 
   · have hdvd : Nat.card ↥B ∣ 2 := hcard ▸ Subgroup.card_dvd_of_le hB
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
     · have : B = ⊥ := Subgroup.card_eq_one.1 h
-      rw [this, B1.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul, hcard]
+      rw [this, S146zU.UF0.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul, hcard]
       exact hlow
     · have : B = Subgroup.zpowers a := Subgroup.eq_of_le_of_card_ge hB (by rw [h, hcard])
       rw [this]
@@ -188,7 +188,7 @@ theorem caseB_M {K Ab : Subgroup (MulAut M)} (hKX : K ≤ X) (hKperf : Group.IsP
     obtain ⟨π, hπ⟩ := hS
     rw [hfc] at hπ
     exact ⟨π, hπ⟩
-  have hinj : Function.Injective π := injective_of_faithful_sec (symDn_faithful (by norm_num)) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
   have hUinv : ∀ g ∈ X, ∀ u ∈ commV K, g u ∈ commV K := fun g hg u hu => hπ.2.2.2.1 ⟨g, hg⟩ u hu
   have hUX : commV K ⊓ fixV X = ⊥ := by
@@ -197,7 +197,7 @@ theorem caseB_M {K Ab : Subgroup (MulAut M)} (hKX : K ≤ X) (hKperf : Group.IsP
   obtain ⟨q, hqs, hqr, hqk, hqe⟩ : ∃ q : M →* G6.PermMod 5, (∀ w, q w ∈ G6.coreMod 5) ∧
       (∀ m ∈ G6.coreMod 5, ∃ w, q w = m) ∧ (∀ w, q w = 1 ↔ w ∈ fixV X) ∧
       ∀ (γ : Perm (Fin 5)) (w : M), q (((π γ : ↥X) : MulAut M) w) = G6.permAct 5 γ (q w) :=
-    exists_modelHom symDn_ker_five hπ hα hUX
+    exists_modelHom B42L2.symDn_five_ker hπ hα hUX
   have hMc := card_M_eq hqs hqr hqk
   obtain ⟨σ, hσs, haAb⟩ := exists_odd_of_perfect hKX hmin.1.1 hKperf hsup hinj hπs
   have hσ1 : σ ≠ 1 := by
@@ -238,7 +238,7 @@ theorem caseB_M {K Ab : Subgroup (MulAut M)} (hKX : K ≤ X) (hKperf : Group.IsP
     intro h
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨b, hbA, hb⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨b, hbA, hb⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hb1 : b ≠ 1 := fun h => hb (h ▸ Subgroup.one_mem _)
   have hab : ((π σ : ↥X) : MulAut M) ≠ b := fun h => hb (h ▸ Subgroup.mem_zpowers _)
   obtain ⟨τ, hτ⟩ := hπs ⟨b, hmin.1.1 hbA⟩
@@ -345,7 +345,7 @@ theorem caseB (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)} (hO2 : p
   have hAnL : A ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_commutator_eq hLA
   have hfLA : ∀ g ∈ L ⊔ A, (∀ v ∈ W0 L A, g v = v) → g = 1 := by
     intro g hg hgW
-    obtain ⟨l, hl, a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hg
+    obtain ⟨l, hl, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hg
     have hlK : resHom (W0 L A) ⟨l, hLU hl⟩ ∈ Kr L A := mem_autSub.2 ⟨⟨l, hLU hl⟩, hl, rfl⟩
     have haA : resHom (W0 L A) ⟨a, hAU ha⟩ ∈ Ar L A := mem_autSub.2 ⟨⟨a, hAU ha⟩, ha, rfl⟩
     have hprod : resHom (W0 L A) ⟨l, hLU hl⟩ * resHom (W0 L A) ⟨a, hAU ha⟩ = 1 := by
@@ -364,7 +364,7 @@ theorem caseB (hV : ∀ v : V, v ^ 2 = 1) {G A L : Subgroup (MulAut V)} (hO2 : p
     simp
   have e : ↥(L ⊔ A) ≃* ↥(Xr L A) := resEquiv hst hfLA
   obtain ⟨π, hπ⟩ := hS
-  have hinj : Function.Injective π := injective_of_faithful_sec (symDn_faithful (by norm_num)) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
   have eπ : Perm (Fin 5) ≃* ↥(Xr L A) := MulEquiv.ofBijective π ⟨hinj, hπs⟩
   refine ⟨⟨e.trans eπ.symm⟩, hcardA, ?_, ?_⟩

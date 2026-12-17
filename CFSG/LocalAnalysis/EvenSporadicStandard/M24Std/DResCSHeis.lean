@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSY
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 set_option linter.unusedSectionVars false
 
@@ -25,14 +27,14 @@ theorem inf_le_Z {x : Y} (hx1 : x ∈ S1) (hx2 : x ∈ S2) :
     x ∈ S1 ⊓ fusionOddCore Y ∧ x ∈ S2 ⊓ fusionOddCore Y := by
   constructor
   · have h1 : π1 ⟨x, hx1⟩ = 1 := by
-      refine alt6_central fun c => ?_
+      refine eq_one_of_forall_commute_alternatingGroup_six fun c => ?_
       obtain ⟨g, rfl⟩ := hS.q1.surj c
       have := hS.comm g g.2 x hx2
       rw [← map_mul, ← map_mul]
       exact congrArg π1 (Subtype.ext this.symm)
     exact (hS.q1.ker _).1 h1
   · have h1 : π2 ⟨x, hx2⟩ = 1 := by
-      refine alt6_central fun c => ?_
+      refine eq_one_of_forall_commute_alternatingGroup_six fun c => ?_
       obtain ⟨g, rfl⟩ := hS.q2.surj c
       have := hS.comm x hx1 g g.2
       rw [← map_mul, ← map_mul]
@@ -198,7 +200,7 @@ theorem heisenberg_pair
         ((S1 ⊓ fusionOddCore Y).inv_mem hξβ1)
     have hxa : ξβ⁻¹ * (t * rα * t⁻¹) = (t * rα * t⁻¹) * ξβ⁻¹ :=
       (hcen1 _ (hS.swap21 rα hrα) ξβ⁻¹ ((S1 ⊓ fusionOddCore Y).inv_mem hξβ1)).symm
-    rw [hsαe, hsβe, commutator_mul_central hxb hxx hxa]
+    rw [hsαe, hsβe, commutator_mul_commuting hxb hxx hxa]
     simp only [commutatorElement_def]
     group
   have hαβ : ⁅α, β⁆ = (t * ⁅rα, rβ⁆ * t⁻¹) * ⁅rα, rβ⁆ := by

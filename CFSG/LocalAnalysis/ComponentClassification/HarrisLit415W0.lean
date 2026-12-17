@@ -18,7 +18,7 @@ variable (hc : Config415 hs Kb₁ Kb₂ W z₁)
 include hc
 
 theorem t_mem_W : t ∈ W :=
-  hc.U_le (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  hc.U_le (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
 
 theorem T_le_W : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hc.U_le
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ private theorem s16f_normalizes_of_odd {M A : Subgroup (MulAut T)} {g : MulAut T
     (h.conj e he).resolve_left hne
   have hone : A.map (MulAut.conj (e ^ n)).toMonoidHom = A := by
     rw [hen]
-    exact s16n9b_map_conj_one A
+    exact map_conj_one_mulAut A
   have hBe : (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj e).toMonoidHom =
       A.map (MulAut.conj (e * g)).toMonoidHom := s16n9b_map_conj_map_conj A g e
   rcases h.conj (e * g) (M.mul_mem he h.mem) with h1 | h1
@@ -71,7 +72,7 @@ private theorem s16f_normalizes_conj {M A : Subgroup (MulAut T)} {g : MulAut T}
     apply h.ne
     have h2 : A.map (MulAut.conj φ⁻¹).toMonoidHom = A := by
       have := congrArg (fun X : Subgroup (MulAut T) => X.map (MulAut.conj φ⁻¹).toMonoidHom) hA
-      simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, s16n9b_map_conj_one] at this
+      simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at this
       exact this.symm
     calc A.map (MulAut.conj g).toMonoidHom
         = (A.map (MulAut.conj (φ * g)).toMonoidHom).map (MulAut.conj φ⁻¹).toMonoidHom := by
@@ -112,7 +113,7 @@ theorem s16f_pair_of_two (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   obtain ⟨x, y, hxy, hSxy⟩ := Set.ncard_eq_two.1 hS
   have hAS : barSub V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, X = (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16n9b_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one_mulAut _).symm⟩
   rw [hSxy] at hAS
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hAS
   obtain ⟨B, hBA, hSAB⟩ : ∃ B : Subgroup (MulAut (Vtil V₀ V hV)), B ≠ barSub V₀ V hV L ∧

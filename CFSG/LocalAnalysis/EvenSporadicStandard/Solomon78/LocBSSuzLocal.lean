@@ -159,7 +159,7 @@ theorem solomonLocal_suz {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u :
     exact hQ.2.2.2.2.2
   let eK' : ↥(K.subgroupOf L) ≃* ↥suzD := (Subgroup.subgroupOfEquivOfLe hKL).trans eK
   have hquasi : CFSG.Open.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv' eK'.symm (isQuasisimple_of_simple suzD_simple suzD_noncomm)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK'.symm (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple suzD_simple suzD_noncomm)
   have hu2 : orderOf (⟨u, hQ.1⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk, hQ.2.1]
   have huC : (⟨u, hQ.1⟩ : ↥L) ∈ Subgroup.centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
     refine Subgroup.mem_centralizer_iff.2 fun k hk => ?_

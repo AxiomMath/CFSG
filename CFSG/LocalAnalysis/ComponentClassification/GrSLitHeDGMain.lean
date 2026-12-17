@@ -61,12 +61,12 @@ theorem central_of_diagonal
   have hM'N' : ∀ m ∈ M', a' * m * a'⁻¹ ∈ N' := by
     intro m hm
     show a * (m : X) * a⁻¹ ∈ N
-    rw [hN, UnbalancedLayer.mem_conjugate_iff,
+    rw [hN, SolAltLit.mem_conjugate_iff_conj,
       show a * (a * (m : X) * a⁻¹) * a⁻¹ = (a * a) * m * (a * a)⁻¹ by group, haa]
     simpa using mem_subgroupOf.mp hm
   have hN'M' : ∀ n ∈ N', a' * n * a'⁻¹ ∈ M' := fun n hn => by
     show a * (n : X) * a⁻¹ ∈ M
-    exact UnbalancedLayer.mem_conjugate_iff.mp (mem_subgroupOf.mp hn)
+    exact SolAltLit.mem_conjugate_iff_conj.mp (mem_subgroupOf.mp hn)
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥C) with hπ
   set A := M'.map π with hA
   set Bq := N'.map π with hBq
@@ -74,8 +74,8 @@ theorem central_of_diagonal
   have hOQ : pPrimeCore 2 (↥C ⧸ pPrimeCore 2 ↥C) = ⊥ := pPrimeCore_quotient_pPrimeCore_eq_bot 2
   have hAp : IsPComponent 2 A := isPComponent_map hMp
   have hBp : IsPComponent 2 Bq := isPComponent_map hNp
-  have hAc := HeldFix.isComponent_of_isPComponent hOQ hAp
-  have hBc := HeldFix.isComponent_of_isPComponent hOQ hBp
+  have hAc := GSThmB.B5a.isComponent_of_isPComponent hOQ hAp
+  have hBc := GSThmB.B5a.isComponent_of_isPComponent hOQ hBp
   have hAB : A ≠ Bq := by
     intro h
     have h1 : M' = N' := GSThmB.OddQuot.eq_of_map_eq π GSThmB.OddQuot.not_two_dvd_card_ker
@@ -116,7 +116,7 @@ theorem central_of_diagonal
   have hEN : zpowers a' ≤ normalizer ((M' ⊔ N' : Subgroup ↥C) : Set ↥C) := by
     have hle : ∀ y ∈ M' ⊔ N', a' * y * a'⁻¹ ∈ M' ⊔ N' := by
       have h : M' ⊔ N' ≤ (M' ⊔ N').comap (MulAut.conj a').toMonoidHom :=
-        sup_le (fun m hm => mem_sup_right (hM'N' m hm)) (fun n hn => mem_sup_left (hN'M' n hn))
+        sup_le (fun m hm => Subgroup.mem_sup_right (hM'N' m hm)) (fun n hn => Subgroup.mem_sup_left (hN'M' n hn))
       intro y hy
       exact h hy
     rw [zpowers_le, mem_normalizer_iff]

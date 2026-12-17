@@ -32,7 +32,7 @@ theorem isRoot_wordAct (ω : List (Fin τ.rank)) {α : Fin τ.rank → ℤ} (hα
 
 theorem wordAct_eq_smul (ω : List (Fin τ.rank)) (α : Fin τ.rank → ℤ) :
     wordAct τ ω α = (coxeterSystem τ).wordProd ω • α :=
-  (wordProd_smul ω α).symm
+  (HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' ω α).symm
 
 theorem wordRep_conj_pinnedX (R : Type*) [CommRing R] (ω : List (Fin τ.rank))
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : R) :
@@ -266,13 +266,13 @@ theorem d4Triality_ne_one : d4Triality K ≠ 1 := by
   rw [xOp_apply_hVec, xOp_apply_hVec] at h1
   have e1 : d4Idx (d4Rho 0) = 2 := rfl
   have e0 : d4Idx 0 = 1 := rfl
-  rw [e1, e0, rootVec_eq_single_of_isRoot (isRoot_single _ _),
-    rootVec_eq_single_of_isRoot (isRoot_single _ _)] at h1
+  rw [e1, e0, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single _ _),
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single _ _)] at h1
   have hc1 : (Tag.E6.cartan 3 1).natAbs = 1 := by decide
   have hc2 : (Tag.E6.cartan 3 2).natAbs = 1 := by decide
-  have hne : (Sum.inr ⟨Pi.single 2 1, isRoot_single _ 2⟩ : Label Tag.E6) ≠
-      Sum.inr ⟨Pi.single 1 1, isRoot_single _ 1⟩ := by decide
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, hVec, Finsupp.single_apply, hc1, hc2,
+  have hne : (Sum.inr ⟨Pi.single 1 1, isRoot_single _ 1⟩ : Label Tag.E6) ≠
+      Sum.inr ⟨Pi.single 2 1, isRoot_single _ 2⟩ := by decide
+  simp only [add_apply, smul_apply, hVec, Finsupp.single_apply, hc1, hc2,
     reduceCtorEq, ite_false, ite_eq_right hne, ite_true, smul_eq_mul, mul_zero, mul_one, add_zero,
     zero_add, Nat.cast_one] at h1
   exact zero_ne_one h1

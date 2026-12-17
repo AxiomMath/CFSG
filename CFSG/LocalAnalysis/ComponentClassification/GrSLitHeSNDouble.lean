@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNHolt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,20 +92,10 @@ theorem conjugate_eq_conjugate_iff {K : Subgroup X} {g k : X} :
     conjugate K g = conjugate K k ↔ g * k⁻¹ ∈ normalizer (K : Set X) := by
   constructor
   · intro h
-    apply mem_normalizer_of_conjugate_eq
-    rw [← conjugate_conjugate, h, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
   · intro h
-    rw [show g = g * k⁻¹ * k by group, ← conjugate_conjugate, conjugate_eq_of_mem_normalizer h]
-
-theorem eq_zpowers_of_card_two {H : Subgroup X} (hH : Nat.card H = 2) {f : X} (hfH : f ∈ H)
-    (hf1 : f ≠ 1) : H = zpowers f := by
-  have hf2 : orderOf f = 2 := by
-    have h1 := Subgroup.orderOf_dvd_natCard H hfH
-    rw [hH] at h1
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hf1
-    · exact h
-  exact (eq_of_le_of_card_ge (zpowers_le.mpr hfH) (by rw [Nat.card_zpowers, hf2, hH])).symm
+    rw [show g = g * k⁻¹ * k by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer h]
 
 namespace Setting
 
@@ -114,8 +105,8 @@ include h
 theorem commute_conj {T : Subgroup X} (hT2 : IsPGroup 2 T) (hTM : T ≤ normalizer (W : Set X))
     {x y g k : X} (hx : x ∈ T ⊓ K) (hy : y ∈ T ⊓ K) (hg : g ∈ T) (hk : k ∈ T)
     (hne : conjugate K g ≠ conjugate K k) : Commute (g⁻¹ * x * g) (k⁻¹ * y * k) := by
-  have hgK := conj_mem_conjugate (mem_inf.mp hx).2 g
-  have hkK := conj_mem_conjugate (mem_inf.mp hy).2 k
+  have hgK := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_inf.mp hx).2 g
+  have hkK := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_inf.mp hy).2 k
   have hc := GrS5.commutator_le_inf_oddIn (conjugate_le_of_mem h.le_normalizer (hTM hg))
     (conjugate_le_of_mem h.le_normalizer (hTM hk))
     (isPComponent_conjugate_subgroupOf (hTM hg) h.isPComponent_K)
@@ -131,7 +122,7 @@ theorem commute_conj {T : Subgroup X} (hT2 : IsPGroup 2 T) (hTM : T ≤ normaliz
 theorem commute_conj_one {T : Subgroup X} (hT2 : IsPGroup 2 T)
     (hTM : T ≤ normalizer (W : Set X)) {x y k : X} (hx : x ∈ T ⊓ K) (hy : y ∈ T ⊓ K)
     (hk : k ∈ T) (hne : conjugate K k ≠ K) : Commute x (k⁻¹ * y * k) := by
-  have h1 := h.commute_conj hT2 hTM hx hy (one_mem T) hk (by rw [conjugate_one]; exact hne.symm)
+  have h1 := h.commute_conj hT2 hTM hx hy (one_mem T) hk (by rw [LiteratureLocal.conjugate_one']; exact hne.symm)
   rwa [inv_one, one_mul, mul_one] at h1
 
 theorem conj_mem_coreActionKernel {T : Subgroup X} (hTM : T ≤ normalizer (W : Set X))
@@ -139,7 +130,7 @@ theorem conj_mem_coreActionKernel {T : Subgroup X} (hTM : T ≤ normalizer (W : 
     k⁻¹ * x * k ∈ coreActionKernel K :=
   le_coreActionKernel_of_ne h.le_normalizer (conjugate_le_of_mem h.le_normalizer (hTM hk))
     h.isPComponent_K (isPComponent_conjugate_subgroupOf (hTM hk) h.isPComponent_K)
-    (Ne.symm hne) (conj_mem_conjugate hx k)
+    (Ne.symm hne) (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx k)
 
 end Setting
 

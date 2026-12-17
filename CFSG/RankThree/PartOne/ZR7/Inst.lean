@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.SP4GA.Lift
 public import CFSG.RankThree.PartOne.SP4GA.RSide
 import CFSG.RankThree.PartOne.KF.FratRows
 import CFSG.RankThree.PartOne.SP4C.Row7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG.RankThree.PartOne.K1214 CFSG.RankThree.PartOne.SP4GA
 open CFSG.RankThree.PartOne.S12K (LieRigidity3)
 
 variable {G : Type} [Group G]
-
-theorem comm_of_isCyclic_subgroup {H : Subgroup G} (hH : IsCyclic ↥H) :
-    ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := by
-  intro x hx y hy
-  let _ : CommGroup ↥H := IsCyclic.commGroup
-  exact congrArg Subtype.val (mul_comm (⟨x, hx⟩ : ↥H) ⟨y, hy⟩)
 
 theorem exists_mul_of_mem_sup {R Z : Subgroup G} (h : ∀ z ∈ Z, ∀ r ∈ R, z * r = r * z) {q : G}
     (hq : q ∈ Z ⊔ R) : ∃ x ∈ R, ∃ z ∈ Z, q = x * z := by
@@ -104,7 +99,7 @@ theorem clauses_of_base (ctx : Fus12Ctx G p A c L E)
   obtain ⟨f, hfP, hPf⟩ := hcd.P_gen
   have hRZ := hcd.ZR
   have hRab := hcd.R_ab
-  have hZab := comm_of_isCyclic_subgroup (H := Z) inferInstance
+  have hZab := comm_of_isCyclic_subgroup (W := Z) inferInstance
   have hRQ : R ≤ Q := by rw [hcd.Q_eq]; exact le_sup_right
   have hZQ : Z ≤ Q := by rw [hcd.Q_eq]; exact le_sup_left
   have hQRZ : ∀ q ∈ Q, ∃ x ∈ R, ∃ z ∈ Z, q = x * z := fun q hq =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassListE8Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -245,14 +246,6 @@ private lemma commutator_mul_right_of_commute {a b : ℕ} {L0 : List ℕ}
   rw [commutatorElement_mul_right_eq_mul_conj, Commute.commutator_eq hG]
   simp
 
-private lemma commutator_mem_of_mem {G : Type} [Group G] {H : Subgroup G} {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  have h1 : a * b ∈ H := mul_mem ha hb
-  have h2 : a⁻¹ ∈ H := inv_mem ha
-  have h3 : b⁻¹ ∈ H := inv_mem hb
-  exact mul_mem (mul_mem h1 h2) h3
-
 private lemma e8FrameProd_comm_main [CharP K 2] {H : Subgroup (ModGL .E8 K)}
     {a b p : ℕ} {L0 : List ℕ} (hs : sumB a b p = true)
     (hca : ∀ k ∈ L0, commB a k = true)
@@ -267,7 +260,7 @@ private lemma e8FrameProd_comm_main [CharP K 2] {H : Subgroup (ModGL .E8 K)}
     pinnedX_commutator_eq_frame (K := K) hs
   have hmem : ⁅pinnedX .E8 K (Tag.E8.rootCertificate.root a) 1,
         pinnedX .E8 K (Tag.E8.rootCertificate.root b) 1 * e8FrameProd K L0⁆ ∈ H :=
-    commutator_mem_of_mem hXa hXbG
+    comm_mem_T hXa hXbG
   rw [hmul_eq, hcomm_eq] at hmem
   exact hmem
 
@@ -603,7 +596,7 @@ private lemma pinnedX_single_mul_mem [CharP K 2] {H : Subgroup (ModGL .E8 K)}
     (hd : pinnedX .E8 K (-Pi.single m 1) d ∈ H) :
     pinnedX .E8 K (Pi.single j 1) (c * d) ∈ H := by
   have hmem : ⁅pinnedX .E8 K (Pi.single j 1 + Pi.single m 1) c,
-        pinnedX .E8 K (-Pi.single m 1) d⁆ ∈ H := commutator_mem_of_mem hc hd
+        pinnedX .E8 K (-Pi.single m 1) d⁆ ∈ H := comm_mem_T hc hd
   rwa [commutator_pinnedX_single_add hroot hne1 hne2] at hmem
 
 theorem adjointGroup_le_of_pinnedX_generator [CharP K 2] {H : Subgroup (ModGL .E8 K)}
@@ -617,7 +610,7 @@ theorem adjointGroup_le_of_pinnedX_generator [CharP K 2] {H : Subgroup (ModGL .E
   have hn : ∀ i, weylElt .E8 K i (1 : Kˣ) ∈ H := weylElt_one_mem hpos hneg
   obtain ⟨i0, hi0⟩ := exists_basis_of_pinnedX_mem hn hγ hμH
   have hi0' : pinnedX .E8 K (Tag.E8.rootCertificate.root (i0 : ℕ)) μ ∈ H := by
-    simpa [(CFSG.LieType.Chevalley.RootWalk.rootCertificate_basis_table (τ := .E8)).2.1 i0]
+    simpa [(Chevalley.cert_basis_table (τ := .E8)).2.1 i0]
       using hi0
   have hz : pinnedX .E8 K (Tag.E8.rootCertificate.root 0) μ ∈ H := by
     fin_cases i0
@@ -685,7 +678,7 @@ theorem adjointGroup_le_of_pinnedX_generator [CharP K 2] {H : Subgroup (ModGL .E
       · exact hk5
       · exact hk6
       · exact hk7
-    simpa [(CFSG.LieType.Chevalley.RootWalk.rootCertificate_basis_table (τ := .E8)).2.1 j]
+    simpa [(Chevalley.cert_basis_table (τ := .E8)).2.1 j]
       using h
   have hPμ : ∀ α, IsRoot .E8 α → pinnedX .E8 K α μ ∈ H :=
     pinnedX_mem_of_basis hn hbasis_all

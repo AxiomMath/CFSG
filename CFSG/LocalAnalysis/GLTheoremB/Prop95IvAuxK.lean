@@ -8,8 +8,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95IvAuxK
 
 open Equiv Equiv.Perm CFSG.Permutation.FinPack
 
-theorem h16 : 7 ≤ 16 := by norm_num
-
 @[expose] noncomputable def commK (c d : ℕ) : Bool := Nat.beq (mulK 7 c d) (mulK 7 d c)
 
 @[expose] noncomputable def q12 (c : ℕ) : Bool :=
@@ -30,15 +28,15 @@ theorem q12_walk : walkK 7 q12 7 0 0 0 = true := by decide +kernel
 theorem q34_walk : walkK 7 q34 7 0 0 0 = true := by decide +kernel
 
 theorem commK_iff {σ τ : Perm (Fin 7)} : commK (enc σ) (enc τ) = true ↔ σ * τ = τ * σ :=
-  comm_enc_iff h16
+  comm_enc_iff Quasithin.H13.VolI.A7WordsK.hn7
 
 theorem eq_iff_beq {σ τ : Perm (Fin 7)} {t : ℕ} (ht : enc τ = t) :
     σ = τ ↔ Nat.beq (enc σ) t = true := by
-  rw [← ht, beq_enc_iff h16]
+  rw [← ht, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7]
 
 theorem pow_iff_beq {σ : Perm (Fin 7)} {e : ℕ} (he : enc (1 : Perm (Fin 7)) = e) (k : ℕ) :
     σ ^ k = 1 ↔ Nat.beq (powK 7 e (enc σ) k) e = true := by
-  rw [← enc_pow h16 he, ← he, beq_enc_iff h16]
+  rw [← enc_pow Quasithin.H13.VolI.A7WordsK.hn7 he, ← he, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7]
 
 theorem pow_inv_K (a x y : Perm (Fin 7)) (ha : enc a = 106180641)
     (he : enc (1 : Perm (Fin 7)) = 106181136) (hx : enc x = 90391056) (hy : enc y = 70668816)
@@ -51,10 +49,10 @@ theorem pow_inv_K (a x y : Perm (Fin 7)) (ha : enc a = 106180641)
     exact commK_iff.symm
   rw [q12.eq_1] at h
   refine ⟨fun h1 h2 => ?_, fun h1 h2 h3 => ?_⟩
-  · rw [(sign_eq_one_iff_evenK h16 g).1 h1, hc.1 h2] at h
+  · rw [(sign_eq_one_iff_evenK Quasithin.H13.VolI.A7WordsK.hn7 g).1 h1, hc.1 h2] at h
     simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true] at h
     exact (pow_iff_beq he 6).2 h.1
-  · rw [(sign_eq_one_iff_evenK h16 g).1 h1, hc.1 h2, (pow_iff_beq he 2).1 h3] at h
+  · rw [(sign_eq_one_iff_evenK Quasithin.H13.VolI.A7WordsK.hn7 g).1 h1, hc.1 h2, (pow_iff_beq he 2).1 h3] at h
     simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.or_eq_true] at h
     rcases h.2 with ((e | e) | e) | e
     · exact Or.inl ((eq_iff_beq he).2 e)
@@ -64,18 +62,18 @@ theorem pow_inv_K (a x y : Perm (Fin 7)) (ha : enc a = 106180641)
 
 theorem three_K (a b : Perm (Fin 7)) (ha : enc a = 106180641) (ha2 : enc (a ^ 2) = 106180866)
     (hb : enc b = 104153616) (g : Perm (Fin 7)) :
-    (g.support.card = 3 → g * a = a * g → g = a ∨ g = a ^ 2 ∨ Disjoint a.support g.support) ∧
-      (g.support.card = 3 → Disjoint a.support g.support →
+    (g.supportFinset.card = 3 → g * a = a * g → g = a ∨ g = a ^ 2 ∨ Disjoint a.supportFinset g.supportFinset) ∧
+      (g.supportFinset.card = 3 → Disjoint a.supportFinset g.supportFinset →
         ∃ τ : Perm (Fin 7), τ * a = a * τ ∧ τ * g = b * τ) := by
   have h := walkK_sound q34_walk g
-  have hs : g.support.card = 3 ↔ Nat.beq (supK 7 (enc g)) 3 = true := by
-    rw [card_support_eq_supK h16, Nat.beq_eq]
+  have hs : g.supportFinset.card = 3 ↔ Nat.beq (supK 7 (enc g)) 3 = true := by
+    rw [card_support_eq_supK Quasithin.H13.VolI.A7WordsK.hn7, Nat.beq_eq]
   have hc : g * a = a * g ↔ commK (enc g) 106180641 = true := by
     rw [← ha]
     exact commK_iff.symm
-  have hd : Disjoint a.support g.support ↔ disjK 7 106180641 (enc g) = true := by
+  have hd : Disjoint a.supportFinset g.supportFinset ↔ disjK 7 106180641 (enc g) = true := by
     rw [← ha]
-    exact disjoint_support_iff h16 a g
+    exact disjoint_support_iff Quasithin.H13.VolI.A7WordsK.hn7 a g
   rw [q34.eq_1] at h
   refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_⟩
   · rw [hs.1 h1, hc.1 h2] at h
@@ -92,7 +90,7 @@ theorem three_K (a b : Perm (Fin 7)) (ha : enc a = 106180641) (ha2 : enc (a ^ 2)
     simp only [Bool.and_eq_true] at hτ
     obtain ⟨t1, t2⟩ := hτ
     rw [← ha] at t1
-    rw [← hb, ← enc_mul h16, ← enc_mul h16, beq_enc_iff h16] at t2
+    rw [← hb, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7] at t2
     exact ⟨τ, commK_iff.1 t1, t2⟩
 
 @[expose] noncomputable def qV (c : ℕ) : Bool :=
@@ -129,8 +127,8 @@ theorem gen_K {l₁ l₂ : List (Perm (Fin 7))} (he : enc (1 : Perm (Fin 7)) = 1
   intro v hv u₁ hu₁ u₂ hu₂ hne
   have hb := allK_iff.1 (allK_iff.1 (allK_iff.1 genB_check _ (mem_of_map h₁ hv)) _
     (mem_of_map h₂ hu₁)) _ (mem_of_map h₂ hu₂)
-  rw [beq_enc_false h16 hne, ← he] at hb
-  simp only [Bool.false_or, Bool.or_eq_true, ← enc_mul h16, beq_enc_iff h16] at hb
+  rw [beq_enc_false Quasithin.H13.VolI.A7WordsK.hn7 hne, ← he] at hb
+  simp only [Bool.false_or, Bool.or_eq_true, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7] at hb
   exact hb
 
 @[expose] noncomputable def cmK (w b bi : ℕ) : ℕ := mulK 7 (mulK 7 (mulK 7 w b) (invPK 7 w)) bi
@@ -146,7 +144,7 @@ theorem commB_check : commB = true := by decide +kernel
 
 theorem enc_comm (w b : Perm (Fin 7)) :
     enc (w * b * w⁻¹ * b⁻¹) = cmK (enc w) (enc b) (enc b⁻¹) := by
-  rw [cmK, enc_mul h16, enc_mul h16, enc_mul h16, enc_inv h16 w]
+  rw [cmK, enc_mul Quasithin.H13.VolI.A7WordsK.hn7, enc_mul Quasithin.H13.VolI.A7WordsK.hn7, enc_mul Quasithin.H13.VolI.A7WordsK.hn7, enc_inv Quasithin.H13.VolI.A7WordsK.hn7 w]
 
 theorem inV_iff {c : Perm (Fin 7)} (x y : Perm (Fin 7)) (hx : enc x = 90391056)
     (hy : enc y = 70668816) (hxy : enc (x * y) = 54878736) :

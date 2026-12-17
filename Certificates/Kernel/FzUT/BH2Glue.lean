@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.FzUT.BAssocGlue
 public import Certificates.Kernel.FzUT.BH2
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -10,15 +13,6 @@ namespace CFSG.KC.FzBMod
 open Certificates.FzBU CFSG.OddStandard.SmallF3.FritzII
 
 private theorem B {n m : Nat} (h : Nat.beq n m = true) : n = m := Nat.eq_of_beq_eq_true h
-
-theorem ne_of_beq_false {n m : Nat} (h : Nat.beq n m = false) : n ≠ m := fun e => by
-  rw [e, Nat.beq_refl] at h
-  cases h
-
-theorem beq_false_of_ne {n m : Nat} (h : n ≠ m) : Nat.beq n m = false := by
-  cases hb : Nat.beq n m
-  · rfl
-  · exact absurd (B hb) h
 
 def InC (c : Bool) (z x : Nat) : Prop := x < 1024 ∧ mulN c x z = mulN c z x
 
@@ -54,9 +48,9 @@ theorem embN_zero_iff {c : Bool} {ψ : Nat → Nat} (E : EmbN c ψ) {b : Nat} (h
     Nat.beq (ψ b) 0 = Nat.beq b 0 := by
   have h0 := inC_zero c (z := 832) (by norm_num)
   cases h1 : Nat.beq b 0
-  · have hb0 : b ≠ 0 := ne_of_beq_false h1
+  · have hb0 : b ≠ 0 := nbeq_ne h1
     have : ψ b ≠ 0 := fun h => hb0 (E.inj b 0 hb h0 (by rw [h, E.zero]))
-    exact beq_false_of_ne this
+    exact nbeqF this
   · rw [B h1, E.zero]
     rfl
 
@@ -79,9 +73,9 @@ theorem ordOK_map {c : Bool} {ψ : Nat → Nat} (E : EmbN c ψ) {a : Nat} (ha : 
 theorem beq_map {c : Bool} {ψ : Nat → Nat} (E : EmbN c ψ) {p q : Nat} (hp : InC c 832 p)
     (hq : InC c 832 q) : Nat.beq (ψ p) (ψ q) = Nat.beq p q := by
   cases h1 : Nat.beq p q
-  · have hpq : p ≠ q := ne_of_beq_false h1
+  · have hpq : p ≠ q := nbeq_ne h1
     have : ψ p ≠ ψ q := fun h => hpq (E.inj p q hp hq h)
-    exact beq_false_of_ne this
+    exact nbeqF this
   · rw [B h1]
     exact Nat.beq_refl _
 
@@ -95,13 +89,13 @@ theorem pairT_map {c : Bool} {ψ : Nat → Nat} (E : EmbN c ψ) {a b : Nat} (ha 
 theorem pick_map (f : Nat → Nat) (a b d e i : Nat) :
     pick (f a) (f b) (f d) (f e) i = f (pick a b d e i) := by
   unfold pick
-  simp only [nIf_eq]
+  simp only [SlpM.chk_nIf]
   split_ifs <;> rfl
 
 theorem pick_mem (P : Nat → Prop) {a b d e : Nat} (ha : P a) (hb : P b) (hd : P d) (he : P e)
     (i : Nat) : P (pick a b d e i) := by
   unfold pick
-  simp only [nIf_eq]
+  simp only [SlpM.chk_nIf]
   split_ifs <;> assumption
 
 theorem evY_map {c : Bool} {ψ : Nat → Nat} (E : EmbN c ψ) {a b d e : Nat} (ha : InC c 832 a)
@@ -218,12 +212,12 @@ theorem fzbH2_of (c : Bool) : ∀ ψ, FzbIsEmb c 832 ψ → fzbW0 (ψ 1) ∧ fzb
   have hL2 : h2L2 c D (φ D.g1) (φ D.g2) = true := by
     unfold h2L2
     rw [OK E' hX2 _ ho2, PT0 E' hX2 _ hp02, PT E' hX1 hX2 _ _ hp12]
-  rw [bIf_eq, ite_eq_left hL2] at hS2
+  rw [KS.Raw.Orb.bIf_eq, ite_eq_left hL2] at hS2
   have hS3 := (allL_iff _ _).mp hS2 _ (hSL _ (E'.mem _ hXt))
   have hL3 : h2L3 c D (φ D.g1) (φ D.g2) (φ 128) = true := by
     unfold h2L3
     rw [OK E' hXt _ ho3, PT0 E' hXt _ hp03, PT E' hX1 hXt _ _ hp13, PT E' hX2 hXt _ _ hp23]
-  rw [bIf_eq, ite_eq_left hL3] at hS3
+  rw [KS.Raw.Orb.bIf_eq, ite_eq_left hL3] at hS3
   unfold h2Leaf at hS3
   have ev := fun w => evY_map E' hXu hX1 hX2 hXt w
   rw [E'.u] at ev
@@ -231,7 +225,7 @@ theorem fzbH2_of (c : Bool) : ∀ ψ, FzbIsEmb c 832 ψ → fzbW0 (ψ 1) ∧ fzb
       (evY c 128 (φ D.g1) (φ D.g2) (φ 128) D.rb) = true := by
     rw [(ev D.ra).2, (ev D.rb).2, B hrel]
     exact Nat.beq_refl _
-  rw [bIf_eq, ite_eq_left hrel'] at hS3
+  rw [KS.Raw.Orb.bIf_eq, ite_eq_left hrel'] at hS3
   obtain ⟨hz, ht⟩ := bAnd_true hS3
   rw [(ev D.w1).2, B hw1] at hz
   have back : ∀ x, InC c 832 x → fzbW0 (φ x) → fzbW0 (ψ x) := fun x hx hW => by

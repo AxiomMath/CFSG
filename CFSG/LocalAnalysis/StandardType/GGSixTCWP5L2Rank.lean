@@ -35,21 +35,28 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-import Certificates.Certificate2022
-import Certificates.Certificate2022Base
-import Certificates.Certificate2121
-import Certificates.Certificate2122
-import Certificates.Certificate2123
-import Certificates.Certificate2202
-import Certificates.Certificate2214
 import Certificates.Certificate2215
 import Certificates.Certificate2217
-import Certificates.Certificate2283
-import Certificates.Certificate2288
 import Certificates.Certificate3084
-import Certificates.Certificate3171
-import Certificates.Certificate3171Base
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Sporadic.ONOddCore.LiftCountInputs
+import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Sporadic.Schreier.PairMcLPairs
+import CFSG.Sporadic.SmallOddCore.CountSplit
+import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+import CFSG.Sporadic.SmallOddCore.McL
+import CFSG.Sporadic.SmallOddCore.McLWords
+meta import CFSG.Sporadic.SmallOddCore.McLWords
+import Certificates.Data.CFSGNative.PSL3Four.Certificate
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -63,13 +70,6 @@ private theorem w5A_ringChar_galoisField_two_ne_three (n : ℕ) :
   have h2 : ringChar (GaloisField 2 n) = 2 := ringChar.eq _ 2
   omega
 
-private theorem w5A_four_le_card_galoisField_two {n : ℕ} (hn : 2 ≤ n) :
-    4 ≤ Nat.card (GaloisField 2 n) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [GaloisField.card 2 n (by omega)]
-  calc (4 : ℕ) = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem elemAbelian3_card_le_nine_of_aut_psl2 {R : Type} [Group R] {n : ℕ} (hn : 2 ≤ n)
     (hR : LieModel R .PSL 2 2 n) (E : Subgroup (MulAut R)) (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 9 := by
@@ -80,7 +80,7 @@ theorem elemAbelian3_card_le_nine_of_aut_psl2 {R : Type} [Group R] {n : ℕ} (hn
     Subgroup.card_map_of_injective (MulAut.congr e).injective
   have hBe : IsElemAbelian 3 B := hE.map (MulAut.congr e).toMonoidHom
   have hB9 := CFSG.RankThree.PartTwo.Sec4.Hering418L2.card_le_nine_of_mulAut_PSL2
-    (w5A_ringChar_galoisField_two_ne_three n) (w5A_four_le_card_galoisField_two hn) B hBe
+    (w5A_ringChar_galoisField_two_ne_three n) (ggSecFiveBFour_le_card_galois hn) B hBe
   rw [← hBcard]
   exact hB9
 

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Plumb
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Exp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Plumb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +34,7 @@ theorem ObstructionSetting.not_dvd_card_invariantTwoJoinIn_of_faithful (hS : Obs
   have hQ'H : Q' ≤ H := Subgroup.map_subtype_le Q
   have hQ'3 : IsPGroup 3 Q' := hQ3.map H.subtype
   have hDQ' : D ≤ normalizer (Q' : Set G) := fun g hg =>
-    thg_mem_normalizer_map (hDQ (show (⟨g, hDH hg⟩ : H) ∈ D.subgroupOf H from hg))
+    Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hDQ (show (⟨g, hDH hg⟩ : H) ∈ D.subgroupOf H from hg))
   have hfaith' : D ⊓ centralizer (Q' : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro d hd
@@ -73,7 +74,7 @@ theorem KFactSetting.zjFrameGe {n : ℕ} {p : ℕ} {P : Sylow p G} {M D R T H V 
     { pre := hS.obstruction.thompsonPreFrame hD1 hR h13 hp hd hopt hfacts
       exists_component := ?_
       sections := CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper H
-        (twoLocal_ne_top hS.nonab H hTwoLocal)
+        (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hTwoLocal)
       three := fun hp5 Q hQ3 hDQ hfaith =>
         hS.obstruction.not_dvd_card_invariantTwoJoinIn_of_faithful hD1 hp hR h13 hd hopt hp5 hQ3
           hDQ hfaith

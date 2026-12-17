@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08TwoNodeBasics
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 import CFSG.LocalAnalysis.StandardType.GGTableBBstar
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -16,28 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 variable {G : Type} [Group G]
-
-theorem ggQ2cn_exists_mul_zpow {X : Subgroup G} {u : G}
-    (huX : X ≤ Subgroup.centralizer ({u} : Set G)) {g : G}
-    (hg : g ∈ X ⊔ Subgroup.zpowers u) : ∃ c ∈ X, ∃ n : ℤ, g = c * u ^ n := by
-  have hcomm : ∀ c ∈ X, ∀ n : ℤ, u ^ n * c = c * u ^ n := fun c hc n =>
-    ((Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp (huX hc)) n).eq).symm
-  let H : Subgroup G :=
-    { carrier := {g | ∃ c ∈ X, ∃ n : ℤ, g = c * u ^ n}
-      mul_mem' := by
-        rintro _ _ ⟨c₁, hc₁, n₁, rfl⟩ ⟨c₂, hc₂, n₂, rfl⟩
-        refine ⟨c₁ * c₂, X.mul_mem hc₁ hc₂, n₁ + n₂, ?_⟩
-        rw [zpow_add, show c₁ * u ^ n₁ * (c₂ * u ^ n₂) = c₁ * (u ^ n₁ * c₂) * u ^ n₂ by
-          simp only [mul_assoc], hcomm c₂ hc₂ n₁]
-        simp only [mul_assoc]
-      one_mem' := ⟨1, X.one_mem, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨c, hc, n, rfl⟩
-        refine ⟨c⁻¹, X.inv_mem hc, -n, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, hcomm c⁻¹ (X.inv_mem hc) (-n)] }
-  have hXH : X ≤ H := fun c hc => ⟨c, hc, 0, by simp⟩
-  have huH : u ∈ H := ⟨1, X.one_mem, 1, by simp⟩
-  exact (sup_le hXH (Subgroup.zpowers_le.mpr huH)) hg
 
 theorem ggQ2cn_conj_mem {p : ℕ} {Bs X : Subgroup G} {u : G}
     (hN : Bs ≤ Subgroup.normalizer (X : Set G)) (hEA : IsElemAbelian p Bs)

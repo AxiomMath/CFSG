@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VF4SFrame
 public import CFSG.ClassicalInvolution.Q3.Q3VFrameTrans
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,8 +15,8 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution
   CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
   CFSG.ClassicalInvolution.Q3.Q3V.Lift
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (planeGroup IsHyperbolicPlane stdPlane
-  planeGroup_map_conj planeGroup_stdPlane mem_center_of_conj_mem_center isHyperbolicPlane_stdPlane
-  longBlock longBlock_injective longInv)
+  planeGroup_map_conj planeGroup_stdPlane isHyperbolicPlane_stdPlane longBlock longBlock_injective
+  longInv)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 
 local notation "F₃" => GaloisField 3 1
@@ -61,7 +63,7 @@ variable {m : ℕ} {G : Type} [Group G] {Ω : Set (Subgroup G)} {z : G}
   ψ := d.ψ.comp (MulAut.conj γ).toMonoidHom
   ker_le := fun x hx => by
     have h1 : γ * x * γ⁻¹ ∈ d.ψ.ker := hx
-    exact mem_center_of_conj_mem_center (d.ker_le h1)
+    exact mem_center_of_conj (d.ker_le h1)
   Q₀ := d.Q₀
   commutes := by
     rw [range_comp_conj]
@@ -89,7 +91,7 @@ variable {m : ℕ} {G : Type} [Group G] {Ω : Set (Subgroup G)} {z : G}
   mem := fun g => l.mem _
   ker_le := fun x hx => by
     have h1 : γ * x * γ⁻¹ ∈ l.Θ.ker := hx
-    exact mem_center_of_conj_mem_center (l.ker_le h1)
+    exact mem_center_of_conj (l.ker_le h1)
   comp_eq := MonoidHom.ext fun g => DFunLike.congr_fun l.comp_eq (γ * g * γ⁻¹)
   plane := fun P hP => by
     have hP' := Frame.isHyperbolicPlane_map γ hP
@@ -153,7 +155,7 @@ theorem eq_map_longInv_of_involution {X : Type*} [Group X] {Θ : StatedSp 3 F₃
     Lift.planeGroup_central_eq_oneR (by norm_num) (isHyperbolicPlane_stdPlane k) hrange
       (hker hmem)
   have hss : s * s = 1 := longBlock_injective k (h1.trans (map_one _).symm)
-  rcases sl2_sq_eq_one Q3Z.gf3_two_ne_zero hss with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self two_ne_zero_gf3 hss with h | h
   · exfalso
     subst h
     rw [map_one, map_one] at hw2

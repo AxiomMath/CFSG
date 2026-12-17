@@ -1,6 +1,6 @@
 module
+public import Certificates.Certificate589301
 
-public import CFSG.Quasithin.Vol2.KGFactJ4M4GenSpec
 
 public section
 
@@ -34,7 +34,7 @@ theorem eq_top_of_conj_closure {Γ : Type*} [Group Γ] [Finite Γ] {J : Subgroup
 
 theorem closure_w1_w2_c_eq_top :
     Subgroup.closure ({CFSG.Quasithin.KGJ4.w1, CFSG.Quasithin.KGJ4.w2, cElt} : Set G₀) = ⊤ := by
-  obtain ⟨-, -, -, -, gM, hga, hgb⟩ := chkGen_facts
+  obtain ⟨-, -, -, -, gM, hga, hgb⟩ := Certificates.certificate589301
   set K := Subgroup.closure ({CFSG.Quasithin.KGJ4.w1, CFSG.Quasithin.KGJ4.w2, cElt} : Set G₀)
   have hw₁ : CFSG.Quasithin.KGJ4.w1 ∈ K := Subgroup.subset_closure (by simp)
   have hw₂ : CFSG.Quasithin.KGJ4.w2 ∈ K := Subgroup.subset_closure (by simp)

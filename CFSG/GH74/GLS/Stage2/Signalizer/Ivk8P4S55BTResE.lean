@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResC2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCfg
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoDih
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,16 +58,16 @@ theorem exists_fixed_lift {x : A} (hxN : x ∈ normalizer (J : Set A)) (hx2 : x 
     · rw [QuotientGroup.eq]
       simp
   have : Fintype S := Fintype.ofFinite S
-  have hsupp := Equiv.Perm.two_dvd_card_support hσ2
-  have hne : σ.support ≠ Finset.univ := by
+  have hsupp := Equiv.Perm.two_dvd_card_supportFinset hσ2
+  have hne : σ.supportFinset ≠ Finset.univ := by
     intro hall
     rw [hall, Finset.card_univ, ← Nat.card_eq_fintype_card, hcard] at hsupp
     exact (Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr hsupp)
-  obtain ⟨c, hc⟩ : ∃ c, c ∉ σ.support := by
+  obtain ⟨c, hc⟩ : ∃ c, c ∉ σ.supportFinset := by
     by_contra hall
     push Not at hall
     exact hne (Finset.eq_univ_of_forall hall)
-  rw [Equiv.Perm.notMem_support] at hc
+  rw [Equiv.Perm.notMem_supportFinset_iff] at hc
   refine ⟨c.1, c.2, ?_⟩
   have h1 : ((f c.1 : ↥J) : A) = c.1 := congrArg (fun d : S => ((d.1 : ↥J) : A)) hc
   rw [hfc] at h1
@@ -127,7 +128,7 @@ theorem actYHom_mem_innerPart {Γ : Type} [Group Γ] {K : Subgroup Γ} [K.Normal
     (hy : y ∈ innerPart (K := K) P') : actYHom (K := K) γ y ∈ innerPart (K := K) P' := by
   obtain ⟨x, hx, hxy⟩ := mem_innerPart.mp hy
   refine mem_innerPart.mpr ⟨γ * x * γ⁻¹, (mem_normalizer_iff.mp hγ x).mp hx, ?_⟩
-  rw [map_mul, map_mul, map_inv, hxy, OFC.mul_conj_inv]
+  rw [map_mul, map_mul, map_inv, hxy, mul_conj_mul_inv]
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S T Tstar : Subgroup G} {p : ℕ}
   {H P : Subgroup G} {g : G} {X Y : Subgroup G} {t : G} {q : ℕ} {I Q₁ : Subgroup G}
@@ -172,7 +173,7 @@ theorem inf_centralizer_le {J : Subgroup (HBar H)}
       J ⊓ centralizer ({QuotientGroup.mk' (pPrimeCore 2 ↥H) ⟨w, hwH⟩} : Set (HBar H)) ≤
         centralizer (barIn H I : Set (HBar H)) := by
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-  · rw [L52Two.barIn_zpowers_eq H hwH, Subgroup.mem_centralizer_iff]
+  · rw [P34.barIn_zpowers H hwH, Subgroup.mem_centralizer_iff]
     rintro _ ⟨n, rfl⟩
     have hc := Subgroup.mem_centralizer_singleton_iff.mp hv.2
     exact (Commute.zpow_left (show Commute _ v from hc.symm) n).eq

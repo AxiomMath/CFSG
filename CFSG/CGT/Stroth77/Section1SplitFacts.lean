@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate778711
+import CFSG.Certificates.Kernel.Stroth77.SplitGroups
 
 public section
 
@@ -16,30 +17,27 @@ theorem closure_le_of_subset {gens : List Msp} {H : Subgroup Msp} (h : ∀ g ∈
     Subgroup.closure {g | g ∈ gens} ≤ H :=
   (Subgroup.closure_le H).2 fun g hg => h g hg
 
-theorem mem_of_mem_gens {gens : List Msp} {g : Msp} (h : g ∈ gens) :
-    g ∈ Subgroup.closure {g | g ∈ gens} := Subgroup.subset_closure h
-
 theorem Asp_le_Tsp : Asp ≤ Tsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensAsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensAsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 theorem Esp_le_Tsp : Esp ≤ Tsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensEsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensEsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 theorem Dsp_le_Tsp : Dsp ≤ Tsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensDsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensDsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 theorem AEsp_le_Tsp : AEsp ≤ Tsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensAEsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensAEsp, gensTsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 theorem Asp_le_AEsp : Asp ≤ AEsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensAsp, gensAEsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensAsp, gensAEsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 theorem Esp_le_AEsp : Esp ≤ AEsp := closure_le_of_subset fun g hg =>
-  mem_of_mem_gens (by simp only [gensEsp, gensAEsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
+  KC.Stroth77SP.gen_mem (by simp only [gensEsp, gensAEsp, List.mem_cons, List.not_mem_nil] at hg ⊢; tauto)
 
-theorem spX1_mem_Asp : spX1 ∈ Asp := mem_of_mem_gens (by simp [gensAsp])
-theorem spY1_mem_Asp : spY1 ∈ Asp := mem_of_mem_gens (by simp [gensAsp])
-theorem spX_mem_Asp : spX ∈ Asp := mem_of_mem_gens (by simp [gensAsp])
-theorem spY_mem_Asp : spY ∈ Asp := mem_of_mem_gens (by simp [gensAsp])
-theorem spW_mem_Asp : spW ∈ Asp := mem_of_mem_gens (by simp [gensAsp])
-theorem spUV_mem_Esp : spUV ∈ Esp := mem_of_mem_gens (by simp [gensEsp])
-theorem spT_mem_Esp : spT ∈ Esp := mem_of_mem_gens (by simp [gensEsp])
-theorem spU_mem_Dsp : spU ∈ Dsp := mem_of_mem_gens (by simp [gensDsp])
+theorem spX1_mem_Asp : spX1 ∈ Asp := KC.Stroth77SP.gen_mem (by simp [gensAsp])
+theorem spY1_mem_Asp : spY1 ∈ Asp := KC.Stroth77SP.gen_mem (by simp [gensAsp])
+theorem spX_mem_Asp : spX ∈ Asp := KC.Stroth77SP.gen_mem (by simp [gensAsp])
+theorem spY_mem_Asp : spY ∈ Asp := KC.Stroth77SP.gen_mem (by simp [gensAsp])
+theorem spW_mem_Asp : spW ∈ Asp := KC.Stroth77SP.gen_mem (by simp [gensAsp])
+theorem spUV_mem_Esp : spUV ∈ Esp := KC.Stroth77SP.gen_mem (by simp [gensEsp])
+theorem spT_mem_Esp : spT ∈ Esp := KC.Stroth77SP.gen_mem (by simp [gensEsp])
+theorem spU_mem_Dsp : spU ∈ Dsp := KC.Stroth77SP.gen_mem (by simp [gensDsp])
 
 theorem spBasis_mem_Asp (i : Fin 5) : spBasis i ∈ Asp := by
   fin_cases i
@@ -65,7 +63,7 @@ theorem Tsp_isSylow : ∃ S : Sylow 2 Msp, (S : Subgroup Msp) = Tsp := by
   refine ⟨Sylow.ofCard Tsp ?_, rfl⟩
   rw [card_Tsp, card_Msp]
   rw [show (11520 : ℕ) = 2 ^ 8 * 45 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+    add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 

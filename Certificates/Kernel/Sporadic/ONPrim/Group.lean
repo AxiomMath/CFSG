@@ -6,6 +6,7 @@ public import Certificates.Kernel.Sporadic.ONNQ.Final
 public import CFSG.Quasithin.Recognition.CertPermSimple
 public import CFSG.Sporadic.ONOddCore.PrimPt
 public import CFSG.Sporadic.Schreier.ONSchreierData
+import CFSG.Mathlib.GroupTheory.GroupAction.Primitive
 
 public section
 
@@ -173,7 +174,7 @@ theorem preprim : MulAction.IsPreprimitive Pl (Fin nL) := by
       rw [← card_lab i.isLt]
       congr 1
   have h0 : lab' 0 = 0 := Fin.ext (lab_primPt (i := 0) (by norm_num))
-  refine CFSG.Quasithin.isPreprimitive_of_suborbit_labels' (0 : Fin nL)
+  refine CFSG.isPreprimitive_of_labels (0 : Fin nL)
     (lineSubgroup.subgroupOf Pl) ?_ lab' ?_ ?_
   · intro h hh
     exact fix_zero h.1 (Subgroup.mem_subgroupOf.1 hh)

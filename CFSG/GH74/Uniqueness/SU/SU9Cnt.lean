@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU7Gen6
 public import CFSG.GH74.Uniqueness.SU.SU9Cfg
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -66,13 +71,6 @@ theorem cent_z_facts (h192 : Lemma192Stmt) (h194 : Lemma194Stmt) (hc : Ctx19 S U
     simp [Nat.factorial]
   rw [hcardC, Nat.card_congr e.toEquiv, hA5, hOcard]
 
-omit [Finite G] in
-theorem zpow_cases {v : G} (hv : v * v = 1) (k : ℤ) : v ^ k = 1 ∨ v ^ k = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two, hv]
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, hv2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
 structure Data (S : Sylow 2 G) (U : Subgroup G) (z : G) (A B : Subgroup G) (a : G) : Prop where
   ha : a ∈ A
   haU : a ∉ U
@@ -106,7 +104,7 @@ theorem isConj_z_iff (h191 : Lemma191Stmt) (hc : Ctx19 S U M V x z A B R) {a : G
 theorem orderOf_of_isConj_z (hc : Ctx19 S U M V x z A B R) {v : G} (hzv : IsConj z v) :
     orderOf v = 2 := by
   obtain ⟨c, hc'⟩ := isConj_iff.1 hzv
-  rw [← hc', Cfg.orderOf_conj']
+  rw [← hc', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact hc.conf.hz
 
 theorem mem_R_of_isConj_z (h191 : Lemma191Stmt) (h192 : Lemma192Stmt) (h194 : Lemma194Stmt)
@@ -119,7 +117,7 @@ theorem mem_R_of_isConj_z (h191 : Lemma191Stmt) (h192 : Lemma192Stmt) (h194 : Le
     mem_centralizer_singleton_iff.2 (hc.conf.z_center s hs)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hcC, hcS⟩ := CFSG.LyonsUnitaryFour.exists_conj_mem_sylow_of_le S hSC hvC ⟨1, hvv⟩
-  have hs2 : orderOf (c * v * c⁻¹) = 2 := by rw [Cfg.orderOf_conj']; exact hv2
+  have hs2 : orderOf (c * v * c⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hv2
   have hzs : IsConj z (c * v * c⁻¹) := hzv.trans (isConj_iff.2 ⟨c, rfl⟩)
   have hsR : c * v * c⁻¹ ∈ R := by
     rw [hc.c19.R_invol _ hs2]
@@ -277,8 +275,8 @@ theorem z_mem_zpowers_mul (hc : Ctx19 S U M V x z A B R) {v w : G}
     rcases hc.c19.invol y hyT hyo with h' | h'
     · exact hbw.1 h'
     · exact hbw.2 h'
-  have hp2 : IsPGroup 2 ↥(Tsub S U) := (S.isPGroup).to_le Cfg.T_le_S
-  obtain ⟨m, hm⟩ := Gen.exists_orderOf_eq_two_pow hp2 hyT
+  have hp2 : IsPGroup 2 ↥(Tsub S U) := (S.isPGroup).to_le Base.T_le_S
+  obtain ⟨m, hm⟩ := orderOf_two_pow_of_mem hp2 hyT
   have hm2 : 2 ≤ m := by
     by_contra hlt
     push Not at hlt
@@ -354,7 +352,7 @@ theorem r_a_eq (h191 : Lemma191Stmt) (hc : Ctx19 S U M V x z A B R) {a : G}
           _ = 1 := by rw [hvv, hww]; group
       have ha_eq : a = v * w := by
         obtain ⟨k, hk⟩ := mem_zpowers_iff.1 haz
-        rcases zpow_cases hvwsq k with h | h
+        rcases zpow_eq_one_or_eq hvwsq k with h | h
         · exact absurd (hk.symm.trans h) ha1
         · exact hk.symm.trans h
       have hvmem : v ∈ ({y : G | IsConj z y ∧ y * a = a * y}) :=

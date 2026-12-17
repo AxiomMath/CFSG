@@ -8,10 +8,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import Certificates.Certificate8171
 public import Certificates.Certificate8172
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 

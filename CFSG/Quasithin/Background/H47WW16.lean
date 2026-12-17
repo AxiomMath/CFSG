@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.H47WBase
 public import CFSG.Quasithin.Vol2.Ch9L34Norm16
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem rk_fixV_w16_le {t : MulAut (Wn 16)} (ht : t * t = 1) (ht1 : t ≠ 1)
     (hN : t ∈ Subgroup.normalizer (img16 : Set (MulAut (Wn 16)))) :
     rk ↥(fixV (Subgroup.zpowers t)) ≤ 10 := by
   obtain ⟨n, -, hn⟩ := exists_conj_le16 (A := Subgroup.zpowers t)
-    (Subgroup.zpowers_le.2 hN) (isPGroup_two_zpowers ht)
+    (Subgroup.zpowers_le.2 hN) (isPGroup_two_zpowers_of_mul_self ht)
   set t' : MulAut (Wn 16) := MulAut.conj n t with ht'def
   have ht' : t' * t' = 1 := by
     rw [ht'def, ← map_mul, ht, map_one]
@@ -33,7 +34,7 @@ theorem rk_fixV_w16_le {t : MulAut (Wn 16)} (ht : t * t = 1) (ht1 : t ≠ 1)
     rfl
   rw [hmapz] at hn
   obtain ⟨g, hg⟩ := CFSG.Quasithin.H13.Ch9.L34M.exists_conj_le rho16 sylSig
-    (B := Subgroup.zpowers t') hn (isPGroup_two_zpowers ht')
+    (B := Subgroup.zpowers t') hn (isPGroup_two_zpowers_of_mul_self ht')
   have hmem := hg (Subgroup.mem_map.2 ⟨t', Subgroup.mem_zpowers t', rfl⟩)
   obtain ⟨x, hx, hxe⟩ := Subgroup.mem_map.1 hmem
   rw [coe_sylSig] at hx

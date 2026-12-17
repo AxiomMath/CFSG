@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916C14
 public import CFSG.ClassicalInvolution.AschTight.S1916Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_mul_of_mem_sup [IsSimpleGroup G] (hd : Sec19Data p f K z S W) {s 
     ∃ a ∈ (S : Subgroup G) ⊓ sec19X K z, a⁻¹ * s ∈ (S : Subgroup G) ⊓ centralizerModOdd ⊤ K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨e⟩, hFcard, hF, h3⟩ := Hall196.exists_data_of_tightBranchD hd.tight
-  have : Finite (PGammaL2 (GaloisField p f)) := Hall196.finite_pGammaL2
+  have : Finite (PGammaL2 (GaloisField p f)) := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2
   have hNC := sd_normalizer_eq hd
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer (K : Set G) := hd.hSz.trans hNC.ge
   set Ψ := normalizerToPGammaL2Mod e hFcard hF h3 with hΨ
@@ -73,7 +75,7 @@ theorem mem_sup_cStar_of_isSemidihedral [IsSimpleGroup G] (hd : Sec19Data p f K 
   have hPK : P ≤ Subgroup.normalizer (K : Set G) :=
     sup_le (hR₁K.trans Subgroup.le_normalizer) (Subgroup.zpowers_le.mpr hsN)
   have hcardP : Nat.card P = 2 * Nat.card R₁ := by
-    have h1 := card_sup_mul_card_inf (A := R₁) (C := Subgroup.zpowers s)
+    have h1 := card_sup_mul_card_inf_ch62 (A := R₁) (C := Subgroup.zpowers s)
       (Subgroup.zpowers_le.mpr hsR)
     have hbot : R₁ ⊓ Subgroup.zpowers s = ⊥ := by
       rw [eq_bot_iff]
@@ -97,7 +99,7 @@ theorem mem_sup_cStar_of_isSemidihedral [IsSimpleGroup G] (hd : Sec19Data p f K 
     exact IsPGroup.of_card (n := k + 1) (by rw [hcardP, hk, pow_succ]; ring)
   have haN : a ∈ Subgroup.normalizer (K : Set G) := hPK haP
   have hcardinf : Nat.card R₁ ≤ 2 * Nat.card ↥(R₁ ⊓ Subgroup.zpowers a) := by
-    have h1 := card_sup_mul_card_inf (A := R₁) (C := Subgroup.zpowers a)
+    have h1 := card_sup_mul_card_inf_ch62 (A := R₁) (C := Subgroup.zpowers a)
       (Subgroup.zpowers_le.mpr (hPN haP))
     have h2 : Nat.card ↥(R₁ ⊔ Subgroup.zpowers a) ≤ Nat.card P :=
       Subgroup.card_le_of_le (sup_le le_sup_left (Subgroup.zpowers_le.mpr haP))

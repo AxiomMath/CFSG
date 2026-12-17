@@ -17,10 +17,6 @@ theorem isElemAbelian_map_congr (e : K ≃* L) {E : Subgroup (MulAut K)} (hE : I
     IsElemAbelian p (E.map (MulAut.congr e).toMonoidHom) :=
   CFSG.SectionRank.isElemAbelian_map hE _
 
-theorem card_map_congr (e : K ≃* L) (E : Subgroup (MulAut K)) :
-    Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.congr e).injective
-
 theorem closure_fixed_eq_top_of_map_congr (e : K ≃* L) (E : Subgroup (MulAut K))
     (h : Subgroup.closure
       {l : L | ∃ x ∈ E.map (MulAut.congr e).toMonoidHom, x ≠ 1 ∧ x l = l} = ⊤) :
@@ -41,9 +37,6 @@ theorem closure_fixed_eq_top_of_map_congr (e : K ≃* L) (E : Subgroup (MulAut K
       exact e.injective (by simpa using hxl)
   obtain ⟨k', hk', hkk⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_top (e k)))
   exact e.injective hkk ▸ hk'
-
-theorem card_outer_eq_of_mulEquiv (e : K ≃* L) : Nat.card (Outer K) = Nat.card (Outer L) :=
-  Nat.card_congr (equivalence e).toEquiv
 
 theorem le_range_conj_of_not_dvd_card_outer (hp : p.Prime) (hout : ¬ p ∣ Nat.card (Outer K))
     {E : Subgroup (MulAut K)} (hE : IsElemAbelian p E) :

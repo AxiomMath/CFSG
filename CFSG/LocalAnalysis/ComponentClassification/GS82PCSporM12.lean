@@ -17,7 +17,7 @@ theorem false_of_m12
   have hβ2 : β * β = 1 := MulEquiv.ext fun y => h.inv y
   have h60 := GH74.KGroups.TwoM12.card_le_sixty_of_fixed ⟨h.quasisimple, hZ, ⟨e⟩⟩ β hβ2 hβ1
     h.commutator_eq (fun x hx =>
-      (LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff).1 (h.le hx))
+      (CatFC.nfdc_mem_fixedSubgroup).1 (h.le hx))
   have h120 := h.card_ge
   omega
 

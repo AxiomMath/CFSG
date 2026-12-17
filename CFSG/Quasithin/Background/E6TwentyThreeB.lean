@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E6TwentyThreeKG
 public import CFSG.Quasithin.Background.E6EightStmt
 public import CFSG.Quasithin.Background.E6OneTwoFour
 public import CFSG.Quasithin.Background.C124AsmBlock
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -26,13 +27,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Alt
 
 variable {G : Type} [Group G]
-
-theorem card_quot_eq_sixty_of_altType {L : Subgroup G} (h5 : IsAltType L 5) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-  obtain ⟨α, hαs, hαk, -⟩ := h5
-  rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv,
-    Nat.card_eq_fintype_card]
-  decide
 
 theorem not_isPGroup_two_of_altType {L : Subgroup G} (h5 : IsAltType L 5) :
     ¬ IsPGroup 2 ↥L := by
@@ -73,7 +67,7 @@ theorem mem_cComp_of_hyperplane (h37 : Vol2Native.A37ForSQTKCat)
   have hHH₀ : Subgroup.centralizer (U : Set G) ≤ Subgroup.centralizer (U₀ : Set G) :=
     Subgroup.centralizer_le hU₀U
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hq : QTKECore G := qtkeCore_of_cat h.nonabelian h.qtke
   have hq1 : E3.mQuot U U₀ = 1 := by
     have h1 := E3.relIndex_eq_two_pow hU2 U₀
@@ -202,7 +196,7 @@ theorem mem_cComp_of_hyperplane (h37 : Vol2Native.A37ForSQTKCat)
     have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_right
     have hVH₀ : V ≤ Subgroup.centralizer (U₀ : Set G) := hVQ.trans hQH₀.1
     have hcore : CFSG.pPrimeCore 2 ↥(Subgroup.centralizer (U₀ : Set G)) = ⊥ :=
-      pPrimeCore_eq_bot_of_oddCoreIn' hO₀
+      c2aux_pPrimeCore_eq_bot hO₀
     have hQ2' : IsPGroup 2 (Q.subgroupOf (Subgroup.centralizer (U₀ : Set G))) :=
       hQH₀.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH₀.1).symm
     set P : Sylow 2 ↥(Subgroup.centralizer (U₀ : Set G)) := hQ2'.toSylow hQH₀.2.2 with hPdef
@@ -261,12 +255,12 @@ theorem e623A5Dichotomy_of (h311 : Theorem311Stmt) (h37 : Vol2Native.A37ForSQTKC
   by_cases hUt : CFSG.conjugate U t = U
   ·
     have htH : t ∈ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-      rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, BenderBranch.conjugate_centralizer, hUt]
+      rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ComponentClassification.GSLit.conjugate_centralizer, hUt]
     have hLt : IsBlock2 (Subgroup.centralizer (U : Set G)) (CFSG.conjugate L t) := by
       have h1 := Setup.Campbell.isBlock2_map_conj hL.1 t⁻¹
       have h2 : (Subgroup.centralizer (U : Set G)).map (MulAut.conj t⁻¹).toMonoidHom =
           Subgroup.centralizer (U : Set G) :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr htH
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htH
       rw [h2] at h1
       exact h1
     by_cases he : CFSG.conjugate L t = L
@@ -299,7 +293,7 @@ theorem e623A5Dichotomy_of (h311 : Theorem311Stmt) (h37 : Vol2Native.A37ForSQTKC
       intro he
       apply hUt
       have h1 := congrArg (fun S => CFSG.conjugate S t) he
-      simp only [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one]
+      simp only [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
         at h1
       exact h1.symm
     obtain ⟨hidx', hU₀1'⟩ := hcorank t⁻¹ (Subgroup.inv_mem _ htN) hUt'
@@ -315,8 +309,8 @@ theorem e623A5Dichotomy_of (h311 : Theorem311Stmt) (h37 : Vol2Native.A37ForSQTKC
           Subgroup.centralizer ((U ⊓ CFSG.conjugate U t : Subgroup G) : Set G) := by
         change CFSG.conjugate
           (Subgroup.centralizer ((U ⊓ CFSG.conjugate U t⁻¹ : Subgroup G) : Set G)) t = _
-        rw [BenderBranch.conjugate_centralizer, BenderBranch.conjugate_inf,
-          BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one, inf_comm]
+        rw [ComponentClassification.GSLit.conjugate_centralizer, LocalAnalysis.GorensteinLyons.conjugate_inf_wc,
+          H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one', inf_comm]
       rw [h2] at h1
       exact h1
     have hB : IsBlock2 (Subgroup.centralizer ((U ⊓ CFSG.conjugate U t : Subgroup G) : Set G)) L :=

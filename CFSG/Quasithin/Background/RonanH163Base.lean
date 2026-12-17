@@ -94,3 +94,16 @@ theorem R_g2 (m : ℕ) : R g2Elt (toW 10 m) = toW 10 (actC10 g2Arr m) :=
 @[expose] def U9 : Subgroup W10 := maskSub 10 b9
 
 end CFSG.Quasithin.RonanH163
+
+end
+
+namespace CFSG.Quasithin.RonanH154
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.RonanH143
+open CFSG.Quasithin.RonanH163
+open CFSG.Quasithin.H.Mathieu
+
+public theorem nq2Elt_zero_eq : nq2Elt 0 = 1 := Subtype.ext nq2Perm_zero
+
+end CFSG.Quasithin.RonanH154

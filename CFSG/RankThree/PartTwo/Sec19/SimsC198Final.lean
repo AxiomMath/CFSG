@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec19.SimsC198Descent
 import CFSG.RankThree.PartTwo.Sec19.Step1914E
 import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Mult
 import CFSG.Adapters.TauCetiExceptional.EvenD4
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -14,41 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private theorem odd_card_center_of_pCore_two_eq_bot {X : Type} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card (Subgroup.center X) :=
-    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center X) 2 h2
-  have hle : Subgroup.zpowers (z : X) ≤ Subgroup.center X :=
-    Subgroup.zpowers_le.mpr z.2
-  have : (Subgroup.zpowers (z : X)).Normal := Subgroup.normal_of_le_center hle
-  have hz' : orderOf (z : X) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  have hp : IsPGroup 2 (Subgroup.zpowers (z : X)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz', pow_one])
-  have hzle : Subgroup.zpowers (z : X) ≤ CFSG.pCore 2 X := le_sSup ⟨inferInstance, hp⟩
-  have hzb : (z : X) ∈ CFSG.pCore 2 X := hzle (Subgroup.mem_zpowers _)
-  rw [h, Subgroup.mem_bot] at hzb
-  rw [hzb, orderOf_one] at hz'
-  exact absurd hz' (by norm_num)
-
-private theorem theta_eq_pCore_two_of_simple {I : Type} [Group I] [Finite I]
-    [IsSimpleGroup (I ⧸ CFSG.pCore 2 I)] [Group.IsPerfect (I ⧸ CFSG.pCore 2 I)] :
-    aschbacherSolvableCore 3 I = CFSG.pCore 2 I := by
-  refine theta_eq_pCore_two_of_solvable fun N hN hs => ?_
-  have := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    subst h
-    have hsolv : Group.IsSolvable (I ⧸ CFSG.pCore 2 I) :=
-      Group.isSolvable_of_surjective
-        (f := ((Subgroup.topEquiv : (⊤ : Subgroup (I ⧸ CFSG.pCore 2 I)) ≃*
-          (I ⧸ CFSG.pCore 2 I)) : (⊤ : Subgroup (I ⧸ CFSG.pCore 2 I)) →* (I ⧸ CFSG.pCore 2 I)))
-        Subgroup.topEquiv.surjective
-    exact Group.IsPerfect.not_isSolvable (I ⧸ CFSG.pCore 2 I) hsolv
 
 private theorem congr_thetaQuotMulAut {K : Type} [Group K] [Finite K]
     (h : aschbacherSolvableCore 3 K = CFSG.pCore 2 K) (σ : MulAut K) :
@@ -95,7 +61,7 @@ theorem census198_of_main
   obtain ⟨F, _, _, σ, hF, hσ, ⟨eD⟩, ⟨eG⟩⟩ := exists_model hv hq2
   have hZ : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ :=
     CFSG.ComponentClassification.RankTwoExceptional.D4.center_eq_bot_of_d4 q.exponent_pos hF σ hσ
-      hX.quasisimple.1.commutator_eq_top (odd_card_center_of_pCore_two_eq_bot hX.pCore_two)
+      hX.quasisimple.1.commutator_eq_top (GroupTheory.odd_card_center_of_pCore hX.pCore_two)
       (e.trans eG)
   let εZ : K ⧸ CFSG.pCore 2 K ≃* (K ⧸ CFSG.pCore 2 K) ⧸ Subgroup.center (K ⧸ CFSG.pCore 2 K) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm

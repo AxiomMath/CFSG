@@ -30,9 +30,9 @@ theorem isCritical_smul_of_mem_stab (hb : 3 ≤ critDist X) {α α' : Vtx X}
     rw [dist_geo_right X (by omega), hd]
   have hkγ : k • geo X α α' 2 = geo X α α' 2 := (mem_stab X).mp hk
   have hkαγ : X.treeGraph.dist (k • α) (geo X α α' 2) = 2 := by
-    have := dist_smul X k α (geo X α α' 2)
+    have := PU.dist_smul X k α (geo X α α' 2)
     rwa [hkγ, hαγ] at this
-  have hkα : IsMVtx X (k • α) := (isMVtx_smul X k α).mpr hc.1
+  have hkα : IsMVtx X (k • α) := (PU.isMVtx_smul X k α).mpr hc.1
   have hdk : X.treeGraph.dist (k • α) α' = critDist X := by
     have t := dist_triangle X (k • α) (geo X α α' 2) α'
     by_contra hne
@@ -75,7 +75,7 @@ theorem exists_isSecD_smul {F : Type} [Field F] {γ : Vtx 𝔛}
         (C.map (MulAut.conj g).toMonoidHom) := by
   set e : 𝔘 →* 𝔘 := (MulAut.conj g).toMonoidHom
   have hei : Function.Injective e := (MulAut.conj g).injective
-  have hstab : stab 𝔛 (g • γ) = (stab 𝔛 γ).map e := stab_smul _ g γ
+  have hstab : stab 𝔛 (g • γ) = (stab 𝔛 γ).map e := PU.stab_smul _ g γ
   have hUeq : Uloc h.le L (g • γ) = (Uloc h.le L γ).map e := uloc_smul h g γ
   have hDeq : Dloc h.le L (g • γ) = (Dloc h.le L γ).map e := dloc_smul h g γ
   have hQeq : Qv 𝔛 (g • γ) = (Qv 𝔛 γ).map e := qv_smul _ g γ
@@ -85,7 +85,7 @@ theorem exists_isSecD_smul {F : Type} [Field F] {γ : Vtx 𝔛}
   have hW' := isSumOfNaturalModulesVia_map hs4 e hei
   set eK : ↥(stab 𝔛 (g • γ)) ≃* ↥((stab 𝔛 γ).map e) := MulEquiv.subgroupCongr hstab
   have hnU : stab 𝔛 (g • γ) ≤ Subgroup.normalizer (Uloc h.le L (g • γ) : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) _
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _
   have hnW : stab 𝔛 (g • γ) ≤ Subgroup.normalizer (W.map e : Set 𝔘) := by
     rw [hstab]
     exact hW'.1

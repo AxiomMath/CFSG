@@ -23,14 +23,14 @@ theorem w_facts {w : ℕ} (hw : ch725109w w = true) :
       (D.aB.getD w []).getD 2 [] = List.zipWith mmulK (D.a0B.getD w []) (D.a1B.getD w []) ∧
       (D.aB.getD w []).length = 3 ∧ (D.aS.getD w []).length = 3 ∧
       ∀ i < 3, spanK ((D.aB.getD w []).getD i []) = (D.aS.getD w []).getD i [] := by
-  obtain ⟨-, r⟩ := and2 hw
-  obtain ⟨-, r⟩ := and2 r
-  obtain ⟨c3, r⟩ := and2 r
-  obtain ⟨c4, r⟩ := and2 r
-  obtain ⟨c5, r⟩ := and2 r
-  obtain ⟨c6, r⟩ := and2 r
-  obtain ⟨c7, r⟩ := and2 r
-  obtain ⟨c8, -⟩ := and2 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 hw
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c3, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c4, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c5, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c6, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c7, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨c8, -⟩ := CFSG.KS.Mat3.andB_true3 r
   exact ⟨(listBeq_iff _ _).mp c3, (listBeq_iff _ _).mp c4, (listBeq_iff _ _).mp c5,
     Nat.eq_of_beq_eq_true c6, Nat.eq_of_beq_eq_true c7,
     fun i hi => (listBeq_iff _ _).mp ((allK_iff _ _).mp c8 i (List.mem_range.mpr hi))⟩
@@ -41,7 +41,7 @@ theorem tabs_aB {w : ℕ} (hw : ch725109w w = true) (hu : ch725109u w = true) {i
         (((D.aB.getD w []).getD i []).map fun u => glPerm (gD u)) ∧
       ∀ c ∈ (D.aB.getD w []).getD i [], unitK c = true := by
   obtain ⟨c3, c4, c5, -⟩ := w_facts hw
-  obtain ⟨u0, u1⟩ := and2 hu
+  obtain ⟨u0, u1⟩ := CFSG.KS.Mat3.andB_true3 hu
   have h0 := forall₂_of_tabsK u0
   have h1 := forall₂_of_tabsK u1
   rw [aB.eq_1]

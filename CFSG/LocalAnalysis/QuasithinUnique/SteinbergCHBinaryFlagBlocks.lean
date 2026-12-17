@@ -4,6 +4,7 @@ public import Mathlib.Algebra.CharP.CharAndCard
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
 public import Mathlib.Combinatorics.SimpleGraph.Init
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,13 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 namespace SteinbergCH
 
 variable {K : Type*} [Field K] {n : ℕ}
-
-theorem eq_one_of_ne_zero_of_card_two [Finite K] (hK : Nat.card K = 2) {x : K} (hx : x ≠ 0) :
-    x = 1 := by
-  have : Subsingleton Kˣ := by
-    have hcard : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-    exact (Nat.card_eq_one_iff_unique.1 hcard).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 x hx) 1)
 
 theorem charP_two_of_card_two [Finite K] (hK : Nat.card K = 2) : CharP K 2 := by
   have := Fintype.ofFinite K
@@ -35,21 +29,10 @@ theorem upperTriangular_eq_unitriangular_of_card_two [Finite K] (hK : Nat.card K
   have hdet : (A : Matrix (Fin n) (Fin n) K).det = ∏ j, (A : Matrix (Fin n) (Fin n) K) j j :=
     det_of_isUpperTriangular hA'
   rw [A.prop] at hdet
-  refine eq_one_of_ne_zero_of_card_two hK fun h0 => ?_
+  refine eq_one_of_ne_zero_of_card_eq_two hK fun h0 => ?_
   rw [Finset.prod_eq_zero (f := fun j => (A : Matrix (Fin n) (Fin n) K) j j)
     (Finset.mem_univ i) h0] at hdet
   exact one_ne_zero hdet
-
-theorem apply_eq_zero_of_mem_stabilizer {c : ℕ} {A : SpecialLinearGroup (Fin n) K}
-    (hA : A ∈ stabilizer (flagSpace n K c)) {i k : Fin n} (hk : (k : ℕ) < c)
-    (hi : c ≤ (i : ℕ)) : (A : Matrix (Fin n) (Fin n) K) i k = 0 := by
-  have h1 : (Pi.single k 1 : Fin n → K) ∈ flagSpace n K c :=
-    mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (fun h => by subst h; omega) _
-  have h2 : (A : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single k 1 ∈ flagSpace n K c := by
-    rw [← mem_stabilizer.mp hA]
-    exact Submodule.mem_map.mpr ⟨_, h1, rfl⟩
-  have h3 := mem_flagSpace.mp h2 i hi
-  rwa [mulVec_single_one, col_apply] at h3
 
 @[expose] def SameBlock (I : Set ℕ) (i j : ℕ) : Prop := ∀ c ∈ I, (c ≤ i ↔ c ≤ j)
 
@@ -71,14 +54,14 @@ theorem mul_apply_of_sameBlock {I : Set ℕ} {A B : SpecialLinearGroup (Fin n) K
   · have hkc : (k : ℕ) < c := by
       by_contra h
       exact hck (iff_of_true hci (by omega))
-    rw [apply_eq_zero_of_mem_stabilizer (mem_flagStabilizer.mp hA c hc) hkc hci, zero_mul]
+    rw [AGLEmbedding.ToralCensus.apply_eq_zero_of_mem_stabilizer_flagSpace (mem_flagStabilizer.mp hA c hc) hkc hci, zero_mul]
   · have hck' : c ≤ (k : ℕ) := by
       by_contra h
       exact hck (iff_of_false hci h)
     have hjc : (j : ℕ) < c := by
       have := (hij c hc).not.mp hci
       omega
-    rw [apply_eq_zero_of_mem_stabilizer (mem_flagStabilizer.mp hB c hc) hjc hck', mul_zero]
+    rw [AGLEmbedding.ToralCensus.apply_eq_zero_of_mem_stabilizer_flagSpace (mem_flagStabilizer.mp hB c hc) hjc hck', mul_zero]
 
 @[expose] def blockRadical (n : ℕ) (K : Type*) [Field K] (I : Set ℕ) :
     Subgroup (SpecialLinearGroup (Fin n) K) where
@@ -130,7 +113,7 @@ theorem blockRadical_le_unitriangular (I : Set ℕ) : blockRadical n K I ≤ uni
     have hkc : (k : ℕ) < c := by
       by_contra h1
       exact hck (iff_of_true hci (by omega))
-    exact apply_eq_zero_of_mem_stabilizer (mem_flagStabilizer.mp hA c hc) hkc hci
+    exact AGLEmbedding.ToralCensus.apply_eq_zero_of_mem_stabilizer_flagSpace (mem_flagStabilizer.mp hA c hc) hkc hci
 
 @[expose] def joinCuts (n : ℕ) (J : Set ℕ) : Set ℕ := {c | 1 ≤ c ∧ c < n ∧ c ∉ J}
 
@@ -283,7 +266,7 @@ theorem apply_self_eq_one_of_singleton [Finite K] (hK : Nat.card K = 2) {J : Set
     (hJ : ∀ x ∈ J, x + 1 ∉ J) {A : SpecialLinearGroup (Fin n) K}
     (hA : A ∈ flagStabilizer n K (joinCuts n J)) (i : Fin n) (hi : (i : ℕ) ∉ J)
     (hi1 : (i : ℕ) + 1 ∉ J) : (A : Matrix (Fin n) (Fin n) K) i i = 1 := by
-  refine eq_one_of_ne_zero_of_card_two hK fun h0 => ?_
+  refine eq_one_of_ne_zero_of_card_eq_two hK fun h0 => ?_
   have h1 := mul_apply_of_sameBlock hA (inv_mem hA) (sameBlock_refl _ i) (s := {i})
     fun k hk => by
       rw [sameBlock_joinCuts_iff hJ i.isLt k.isLt] at hk
@@ -368,7 +351,7 @@ theorem card_center_unitriangular [Finite K] (hK : Nat.card K = 2) (hn : 2 ≤ n
           single (⟨i, by omega⟩ : Fin n) ⟨i + 1, hi⟩ (1 : K) := by
     intro x hx i hi
     have hlt : (⟨i, by omega⟩ : Fin n) < ⟨i + 1, hi⟩ := Fin.lt_def.mpr (by simp)
-    have hc := Subgroup.mem_center_iff.mp hx ⟨_, transvection_mem_unitriangular hlt 1⟩
+    have hc := Subgroup.mem_center_iff.mp hx ⟨_, K1.transvection_mem_unitriangular hlt 1⟩
     have hm := congrArg (fun y : unitriangular n K =>
       ((y : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K)) hc
     simp only [Subgroup.coe_mul, SpecialLinearGroup.coe_mul,
@@ -419,7 +402,7 @@ theorem card_center_unitriangular [Finite K] (hK : Nat.card K = 2) (hn : 2 ≤ n
       · rw [hentry x x.2 a b hab hab', hentry y y.2 a b hab hab']
   have hsurj : Function.Surjective χ := by
     intro c
-    refine ⟨⟨⟨SpecialLinearGroup.transvection h01.ne c, transvection_mem_unitriangular h01 c⟩,
+    refine ⟨⟨⟨SpecialLinearGroup.transvection h01.ne c, K1.transvection_mem_unitriangular h01 c⟩,
       ?_⟩, ?_⟩
     · rw [Subgroup.mem_center_iff]
       intro y

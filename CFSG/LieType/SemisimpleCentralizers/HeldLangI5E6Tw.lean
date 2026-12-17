@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieI5CoverExcTwo
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwRank
 public import CFSG.LieType.SeitzGeneration.TwE6SubfieldInndiag
 public import CFSG.LieType.Chevalley.TwistedE6RootGroupPerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Lie CFSG.ComponentClassificati
   CFSG.LieType.Chevalley CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.HardMathSupport.Timmesfeld.Tables.T1b CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
   CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc CFSG.LieType.SeitzGeneration.TwE6Subfield
-
-theorem three_dvd_add_one_of_three_dvd_cube_add_one {c : ℕ} (h : 3 ∣ c ^ 3 + 1) : 3 ∣ c + 1 := by
-  have hx : c ^ 3 % 3 = c % 3 := by
-    have := Nat.mod_lt c (by norm_num : 3 > 0)
-    interval_cases hm3 : c % 3 <;> simp [Nat.pow_mod, hm3]
-  omega
 
 section Certificates
 
@@ -84,7 +79,7 @@ theorem kd264I5Universal_twE6 (q : TauCeti.PrimePower)
   have h3q₀ : 3 ∣ q₀.p ^ q₀.exponent + 1 := by
     rw [← TauCeti.PrimePower.card_def]
     rw [hqq] at h3q
-    exact three_dvd_add_one_of_three_dvd_cube_add_one h3q
+    exact uni_three_dvd_of_cube h3q
   have hJfix : ∀ x ∈ twFJ σ η, fieldActor σ η x = x := fun x hx => twFJ_le_twR σ η hx
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hΓ₀, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form q₀.prime_p q₀.exponent_pos

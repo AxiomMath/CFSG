@@ -24,9 +24,6 @@ theorem closure_gen : Subgroup.closure (Set.range gen) = ⊤ :=
   closure_range_eq_top (gen := gen) (closure_ab j3Data) (sA := [(0, true)]) (sB := [(2, true)])
     (by simp [FreeGroup.lift_mk, gen_zero]) (by simp [FreeGroup.lift_mk, gen_two])
 
-theorem card_J : Nat.card (J j3Data) = 50232960 := by
-  rw [← Nat.card_congr CFSG.Sporadic.Bridge.J3.nativeEquiv.toEquiv, CFSG.Sporadic.J3.card_J3]
-
 section Words
 
 variable (h : ∀ w ∈ checkWords, FreeGroup.lift gen (FreeGroup.mk w) = 1)

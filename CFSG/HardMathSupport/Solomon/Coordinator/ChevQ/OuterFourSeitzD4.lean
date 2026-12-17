@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzHyperGoodIn
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwF2Entry
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4TwoLines
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,21 +46,6 @@ theorem seitzHyperGamma_eq_top_of_congr (e : S ≃* T) {E : Subgroup (MulAut S)}
   CFSG.RankThree.PartTwo.Sec4.Res6L364.seitzHyperGamma_eq_top_of_map e
     (MulAut.congr e).toMonoidHom (fun a x => by simp [MulAut.congr_apply])
     (MulAut.congr e).injective h
-
-theorem exists_noncomm_of_not_prime [Finite S] [IsSimpleGroup S] (h : ¬ (Nat.card S).Prime) :
-    ∃ a b : S, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let : CommGroup S := { (inferInstance : Group S) with mul_comm := hc }
-  exact h IsSimpleGroup.prime_card
-
-theorem exists_noncomm_of_four_dvd [Finite S] [IsSimpleGroup S] (h : 4 ∣ Nat.card S) :
-    ∃ a b : S, a * b ≠ b * a := by
-  refine exists_noncomm_of_not_prime fun hp => ?_
-  rcases Nat.Prime.eq_one_or_self_of_dvd hp 4 h with h1 | h1
-  · omega
-  · rw [← h1] at hp
-    exact absurd hp (by decide)
 
 end Generic
 
@@ -121,10 +109,10 @@ theorem labelMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     have hα' := hα.permLattice hπ
     have h₁' : permLattice π α ≠ Pi.single (π i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice π α ≠ -Pi.single (π i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [xCoeff_rootVec_of_ne i k hα h₁ h₂, xCoeff_rootVec_of_ne (π i) k hα' h₁' h₂',
       map_smul, labelMap_apply_rootVec, permLattice_add_smul_single,
       stringDown_permLattice hπ]
@@ -148,10 +136,10 @@ theorem labelMap_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     have hα' := hα.permLattice hπ
     have h₁' : permLattice π α ≠ Pi.single (π i) 1 := by
       rw [← permLattice_single]
-      exact (permLattice_injective _).ne h₁
+      exact (ToralSign.permLattice_injective _).ne h₁
     have h₂' : permLattice π α ≠ -Pi.single (π i) 1 := by
       rw [← permLattice_neg_single]
-      exact (permLattice_injective _).ne h₂
+      exact (ToralSign.permLattice_injective _).ne h₂
     rw [yCoeff_rootVec_of_ne i k hα h₁ h₂, yCoeff_rootVec_of_ne (π i) k hα' h₁' h₂',
       map_smul, labelMap_apply_rootVec, permLattice_sub_smul_single,
       stringUp_permLattice hπ]
@@ -370,12 +358,6 @@ theorem valid_trialityD4_two : (TauCeti.LieTypeIndex.trialityD4 primePowerTwo).V
 @[expose] def trialityTwoIndex : TauCeti.ValidLieTypeIndex :=
   ⟨.trialityD4 primePowerTwo, valid_trialityD4_two⟩
 
-theorem commutator_self_eq_of_perfect {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator ↥H = ⊤) : ⁅H, H⁆ = H := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥H) ⊤ H.subtype
-  rw [← commutator_def, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1.symm
-
 theorem nonempty_fixed_d4Twist_equiv_cat [Finite K] (hK : Nat.card K = 2 ^ 3) (T : K ≃+* K)
     (hT : ∀ c, T c = c ^ 2) :
     Nonempty (↥(fixedSubgroup (d4Twist 1 T)) ≃*
@@ -389,7 +371,7 @@ theorem nonempty_fixed_d4Twist_equiv_cat [Finite K] (hK : Nat.card K = 2 ^ 3) (T
   have : CharP Ω 2 := charP_of_injective_algebraMap (algebraMap K Ω).injective 2
   obtain ⟨-, -, hHC, hsimp, hnc⟩ := triality_both_field_orientations_simple_full_ambient_fixed_group
     2 1 Nat.prime_two le_rfl K hK' Ω 1 (Or.inl rfl) T.toRingHom
-    (fun c => by rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hT]; norm_num)
+    (fun c => by rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hT]; norm_num)
     (frobenius Ω 2) (fun c => by rw [frobenius_def]; norm_num)
   set H := twistedFixedGroup TwistTag.D4 K T.toRingHom with hH
   set C := graphFixedRootGroup TwistTag.D4 K T.toRingHom with hC
@@ -409,14 +391,14 @@ theorem nonempty_fixed_d4Twist_equiv_cat [Finite K] (hK : Nat.card K = 2 ^ 3) (T
       exact hxy (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top y) x)
   have hperf : ⁅H, H⁆ = C := by
     rw [hHC]
-    exact commutator_self_eq_of_perfect hperfC
+    exact commutator_self_eq_of_commutator_eq_top hperfC
   obtain ⟨e2⟩ := nonempty_derivedCentralQuotient_equiv hperf hZ
   have hq2 : primePowerTwo.p = 2 := rfl
   obtain ⟨e3⟩ := CFSG.TauCetiBridge.Even.twistedBridgeEven_trialityD4 primePowerTwo
     valid_trialityD4_two hq2 K (by rw [hK, TauCeti.PrimePower.card_def]; norm_num [primePowerTwo,
       TwistTag.order]) T.toRingHom
     (fun c => by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hT, TauCeti.PrimePower.card_def]
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hT, TauCeti.PrimePower.card_def]
       norm_num [primePowerTwo])
   have e1 : ↥(fixedSubgroup (d4Twist 1 T)) ≃* H :=
     CFSG.HardMathSupport.Lang.E6Descent.fixedSubgroupTwistedEntrywiseAutOneEquiv TwistTag.D4 T
@@ -441,8 +423,7 @@ set_option linter.unusedSectionVars false
 
 
 open CFSG.LieType.SeitzGeneration.ExcWideThree CFSG.RankThree.PartOne.CTP
-open CFSG.RankThree.PartTwo.Sec4.E27 (mem_seitzHyperGamma_of_fixed conj_not_mem_zpowers
-  comm_of_isElemAbelian)
+open CFSG.RankThree.PartTwo.Sec4.E27 (mem_seitzHyperGamma_of_fixed conj_not_mem_zpowers)
 open CFSG.HardMathSupport.Lang.E6Descent (exists_frobenius_of_cube outer_cube_normal_form_cases
   cube_normal_form_sigma_cube mem_inner_of_normal_form_one)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
@@ -606,9 +587,9 @@ theorem fixed_graphField_le (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo) [Finit
       ((MulEquiv.subgroupCongr hF').trans e₀)
   have hfixk : ∀ k : AdjD4 K, MulAut.conj k ∈ E → γ k = k := by
     intro k hk
-    have hcomm := comm_of_isElemAbelian hE hγE hk
+    have hcomm := StandardType.a8nr_comm_of_mem hE hγE hk
     have h1 : MulAut.conj (γ k) * γ = MulAut.conj k * γ := by
-      rw [← mulAut_mul_conj]
+      rw [← aut_mul_conj]
       exact hcomm
     exact conj_injective_adjointD4 (mul_right_cancel h1)
   let k₁' : ↥R := ⟨k₁, hfixk k₁ h₁⟩
@@ -631,7 +612,7 @@ theorem fixed_graphField_le (hS2 : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo) [Finit
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
     · apply Subtype.ext
       apply hj
-      have := comm_of_isElemAbelian hE (hPE ⟨a, a.2, rfl⟩) (hPE ⟨b, b.2, rfl⟩)
+      have := StandardType.a8nr_comm_of_mem hE (hPE ⟨a, a.2, rfl⟩) (hPE ⟨b, b.2, rfl⟩)
       simpa only [Subgroup.coe_mul, map_mul] using this
     · apply hj
       rw [map_pow, map_one]
@@ -852,7 +833,7 @@ set_option linter.unusedSectionVars false
 
 open CFSG.LieType.SeitzGeneration.ExcWideThree
 open CFSG.HardMathSupport.Lang.E6Descent (exists_frobenius_of_cube outer_cube_normal_form_cases
-  exists_conj_eq_entrywiseAdjointAut_D4 sq_conj_mul_exactNormalAut d4Graph_zero)
+  exists_conj_eq_entrywiseAdjointAut_D4 sq_conj_mul_exactNormalAut)
 
 @[expose] def D4EightOuterCubes : Prop :=
   ∀ (K : Type) [Field K] [Finite K], Nat.card K = 2 ^ 3 →
@@ -897,7 +878,7 @@ theorem fieldAutD4_of_fieldType {S : Type} [Group S] {K : Type} [Field K] [Finit
   have hα : α ^ 3 = 1 := by rw [hαdef, ← map_pow, hφ3, map_one]
   obtain ⟨g, a, σ, ε, -, hσ3, ⟨hε0, hσ1⟩, hαeq⟩ := hF
   subst hε0
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ :=
     exists_frobenius_of_cube Nat.prime_two (by norm_num) K hK σ hσ3 hσ1
   have hconj : ∀ (β : MulAut ↥(adjointGroup Tag.D4 K)) (g' : ↥(adjointGroup Tag.D4 K))

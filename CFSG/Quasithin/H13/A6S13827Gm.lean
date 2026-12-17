@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13827Gl
 public import CFSG.Quasithin.H13.A6S13827Ge
 public import CFSG.Quasithin.H13.A6S13827Gk
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -70,10 +71,10 @@ theorem lem13827G2_of
   rw [← inf_assoc, inf_eq_left.2 hUV] at hc3
   have hVD : 2 ≤ (conjClosure V S.G1).relIndex D := by
     have h1 : (conjClosure V S.G1).relIndex D ≠ 1 := fun h => hn4 (Subgroup.relIndex_eq_one.1 h)
-    have h0 : (conjClosure V S.G1).relIndex D ≠ 0 := relIndex_ne_zero' _ _
+    have h0 : (conjClosure V S.G1).relIndex D ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     omega
   have hUγ : Nat.card (F8.Uγ S.V3 S.G1 (g : G)) = Nat.card (conjClosure S.V3 S.G1) :=
-    card_conjSub _ _
+    Loc442Q.card_conjSub_eq _ _
   have hcU := Subgroup.relIndex_mul_card (fsuV1 T V) (conjClosure S.V3 S.G1)
   rw [inf_eq_left.2 (hV1W.trans hWU.le), hF1.card_V₁,
     ← Subgroup.relIndex_mul_relIndex (fsuV1 T V) W (conjClosure S.V3 S.G1) hV1W hWU.le,

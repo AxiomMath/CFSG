@@ -46,7 +46,7 @@ theorem item153Main_of_ctx1514
     item134_holds item135_holds Ronan137H.item137_holds item142AllS14_holds
     Sec11.Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 Ronan148M.concl142S14_holds
     Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
-    Ronan149.item145BotS14_holds (item148HJS14_of_wired Ronan148M.item148S14_holds) h
+    Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) h
     (item152_of_ctx1514 h hctx)
 
 theorem y4CoreMemAt_of_ctx1514

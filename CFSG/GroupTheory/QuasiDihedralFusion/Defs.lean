@@ -216,3 +216,85 @@ variable (H) in
 end Classes
 
 end CFSG.QuasiDihedralFusion
+
+end
+
+namespace CFSG.ABGTheoremB.Setting
+open CFSG.QuasiDihedralFusion
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.ABGTheoremB.Setting.centerOf_eq_map_center' (X : Subgroup G) :
+    centerOf X = (Subgroup.center X).map X.subtype := by
+  ext g
+  constructor
+  · rintro ⟨hgX, hgC⟩
+    refine ⟨⟨g, hgX⟩, Subgroup.mem_center_iff.mpr fun h => Subtype.ext ?_, rfl⟩
+    exact ((Subgroup.mem_centralizer_iff.mp hgC) h h.2)
+  · rintro ⟨y, hy, rfl⟩
+    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
+
+end CFSG.ABGTheoremB.Setting
+
+namespace CFSG.ABGTheoremB
+open CFSG.QuasiDihedralFusion
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G]
+
+public theorem inf_centerOf_ne_bot_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {P M : Subgroup G}
+    (hP : IsPGroup p P) (hMP : M ≤ P) (hPM : P ≤ Subgroup.normalizer (M : Set G))
+    (hM : M ≠ ⊥) : M ⊓ centerOf P ≠ ⊥ := by
+  have : (M.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hMP).mpr hPM
+  have : Group.IsNilpotent P := hP.isNilpotent
+  have hM' : M.subgroupOf P ≠ ⊥ := by
+    intro h
+    apply hM
+    rw [← Subgroup.map_subgroupOf_eq_of_le hMP, h, Subgroup.map_bot]
+  obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
+    (Group.IsNilpotent.inf_center_ne_bot_of_normal hM')
+  rw [Subgroup.ne_bot_iff_exists_ne_one]
+  refine ⟨⟨z, hz.1, z.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩, fun h => hz1 ?_⟩
+  · exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz.2 ⟨g, hg⟩)
+  · have h' : (z : G) = 1 := congrArg Subtype.val h
+    exact Subtype.ext (Subtype.ext h')
+
+end CFSG.ABGTheoremB
+
+namespace CFSG.ABGTheoremB.Setting
+open CFSG.QuasiDihedralFusion
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem iv9uv_normalizer_le_normalizer_centerOf (H : Subgroup G) :
+    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (centerOf H : Set G) :=
+  (le_inf le_rfl ((Subgroup.normal_subgroupOf_iff_le_normalizer
+    (Subgroup.centralizer_le_normalizer _)).mp
+      (Subgroup.normal_subgroupOf_centralizer_normalizer _))).trans
+    Subgroup.inf_normalizer_le_normalizer_inf
+
+end CFSG.ABGTheoremB.Setting
+
+namespace CFSG.ABGTheoremB
+open CFSG.QuasiDihedralFusion
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G]
+
+public theorem centerOf_ne_bot_of_isPGroup [Finite G] {r : ℕ} [Fact r.Prime] {H : Subgroup G}
+    (hH : IsPGroup r H) (hne : H ≠ ⊥) : centerOf H ≠ ⊥ := by
+  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
+  obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hH.bot_lt_center.ne'
+  intro hbot
+  have hmem : ((z : H) : G) ∈ centerOf H := by
+    refine ⟨(z : H).2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
+    have := (Subgroup.mem_center_iff.mp z.2) ⟨h, hh⟩
+    exact congrArg Subtype.val this
+  rw [hbot, Subgroup.mem_bot] at hmem
+  exact hz1 (Subtype.ext (Subtype.ext hmem))
+
+end CFSG.ABGTheoremB

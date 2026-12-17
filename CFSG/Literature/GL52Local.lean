@@ -3,6 +3,8 @@ module
 public import CFSG.Literature.GL52LocalCheck
 public import CFSG.Literature.GL52Counts
 public import CFSG.Literature.GL52Group
+import Certificates.Kernel.Misc.GL52.LC
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -38,13 +40,13 @@ theorem commute_of_all {l : List G} {x : G} (h : l.all (fun g => cmtT (tbl g) (t
   exact fun g hg => commute_of_cmtT (h g hg)
 
 theorem orderOf_tau1
-    : orderOf glTau1 = 3 := orderOf_of_tbl (by norm_num) orders_check.2.2.1
+    : orderOf glTau1 = 3 := orderOf_of_tbl (by norm_num) CertificateChecks.KernelMisc.GL52L.orders_check.2.2.1
 theorem orderOf_tau2
-    : orderOf glTau2 = 3 := orderOf_of_tbl (by norm_num) orders_check.2.2.2.1
+    : orderOf glTau2 = 3 := orderOf_of_tbl (by norm_num) CertificateChecks.KernelMisc.GL52L.orders_check.2.2.2.1
 theorem fixCount_tau1
-    : fixCount glTau1 = 1 := by rw [fixCount_eq_fpT]; exact fix_check.2.2.1
+    : fixCount glTau1 = 1 := by rw [fixCount_eq_fpT]; exact CertificateChecks.KernelMisc.GL52L.fix_check.2.2.1
 theorem fixCount_tau2
-    : fixCount glTau2 = 7 := by rw [fixCount_eq_fpT]; exact fix_check.2.2.2
+    : fixCount glTau2 = 7 := by rw [fixCount_eq_fpT]; exact CertificateChecks.KernelMisc.GL52L.fix_check.2.2.2
 
 theorem inf_eq_bot_of_not_mem {x : G} {p : ℕ} (hp : p.Prime) (hx : orderOf x = p)
     {K : Subgroup G} (hK : x ∉ K) : Subgroup.zpowers x ⊓ K = ⊥ := by
@@ -106,16 +108,16 @@ theorem card_subK1 : Nat.card subK1 = 60 := by
 
 theorem card_subK2 : Nat.card subK2 = 168 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective homK2_injective).toEquiv]
-  exact CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two
+  exact card_gl32
 
 theorem tau1_structure :
     subK1 ≤ Subgroup.centralizer {glTau1} ∧ Subgroup.zpowers glTau1 ⊓ subK1 = ⊥ ∧
       Subgroup.zpowers glTau1 ⊔ subK1 = Subgroup.centralizer {glTau1} ∧
       Nonempty (subK1 ≃* alternatingGroup (Fin 5)) := by
   have hle : subK1 ≤ Subgroup.centralizer {glTau1} :=
-    lkHom_range_le_centralizer mulOK_K1 comm_check.2.1
+    lkHom_range_le_centralizer mulOK_K1 CertificateChecks.KernelMisc.GL52L.comm_check.2.1
   have hinf := inf_eq_bot_of_not_mem Nat.prime_three orderOf_tau1 tau1_not_mem
-  refine ⟨hle, hinf, sup_eq_of_card (zpowers_le_centralizer _) hle hinf ?_,
+  refine ⟨hle, hinf, LocalAnalysis.EvenBN.Common.sup_eq_of_inf_eq_bot_of_card_le (zpowers_le_centralizer _) hle hinf ?_,
     ⟨(MonoidHom.ofInjective homK1_injective).symm⟩⟩
   rw [card_centralizer_tau1, Nat.card_zpowers, orderOf_tau1, card_subK1]
 
@@ -125,10 +127,10 @@ theorem tau2_structure :
       Nonempty (subK2 ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 7)) ∧
       Nonempty (subK2 ≃* GL (Fin 3) (ZMod 2)) := by
   have hle : subK2 ≤ Subgroup.centralizer {glTau2} :=
-    lkHom_range_le_centralizer mulOK_K2 comm_check.2.2.1
+    lkHom_range_le_centralizer mulOK_K2 CertificateChecks.KernelMisc.GL52L.comm_check.2.2.1
   have hinf := inf_eq_bot_of_not_mem Nat.prime_three orderOf_tau2 tau2_not_mem
   obtain ⟨e⟩ := CFSG.LocalAnalysis.ComponentInitial.nonempty_GL_three_two_equiv_PSL_two_seven
-  refine ⟨hle, hinf, sup_eq_of_card (zpowers_le_centralizer _) hle hinf ?_,
+  refine ⟨hle, hinf, LocalAnalysis.EvenBN.Common.sup_eq_of_inf_eq_bot_of_card_le (zpowers_le_centralizer _) hle hinf ?_,
     ⟨(MonoidHom.ofInjective homK2_injective).symm.trans e⟩,
     ⟨(MonoidHom.ofInjective homK2_injective).symm⟩⟩
   rw [card_centralizer_tau2, Nat.card_zpowers, orderOf_tau2, card_subK2]

@@ -92,24 +92,24 @@ theorem ff6p_aut_cent_i1 (hc : FF6PCls) :
         ffTheta6P hQ hdim hsgn e ⟨(r : G), hrN⟩ * ffOmegaToSim hQ w =
           ffOmegaToSim hQ w * ffTheta6P hQ hdim hsgn e ⟨(r : G), hrN⟩ :=
       (ff6p_commute_img_iff hQ hdim hsgn hz e hrN hBL).mp hcommX
-    refine ff6p_cent_X hQ hdim hsgn h2 fr ?_ ?_
+    refine ffOutFF6PI1X_cent_X hQ hdim hsgn h2 fr ?_ ?_
     · intro b hb
       have hb' : b ∈ ffImg (ff6mPhi e) (XOut L s) := by
         rw [hX]
-        exact ff6p_B1p_mem_X hQ hdim hsgn h2 fr hb
+        exact ffOutFF6PI1X_B1p_mem_X hQ hdim hsgn h2 fr hb
       exact hcommθ b hb'
     · intro τ hτ hsτ
       have hτ' : omegaToProj hQ ⟨ffHat fr τ, ffHat_mem_omega hQ fr τ⟩ ∈
           ffImg (ff6mPhi e) (XOut L s) := by
         rw [hX]
-        exact ff6p_hat_mem_X hQ hdim hsgn h2 fr hτ hsτ
+        exact ffOutFF6PI1X_hat_mem_X hQ hdim hsgn h2 fr hτ hsτ
       exact hcommθ _ hτ'
   have hker : ρ.ker = (Subgroup.centralizer (L : Set G)).subgroupOf R := by
     ext r
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     exact ff6p_theta_eq_one_iff hL hQ hdim hsgn e (hR r.2).1
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker]
-  have hts_ne : ffTs fr ≠ 1 := ff_simHasType_ne_one (ffTs_hasType hQ fr)
+  have hts_ne : ffTs fr ≠ 1 := simHasType_ne_one (ffTs_hasType hQ fr)
   have hsub : (ρ.range : Set (ProjSim Q)) ⊆ ({1, ffTs fr} : Set (ProjSim Q)) := by
     intro x hx
     rcases hrange x hx with h | h <;> simp [h]

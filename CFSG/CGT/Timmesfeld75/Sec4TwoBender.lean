@@ -9,6 +9,8 @@ import CFSG.Models.BenderSuzuki
 public import CFSG.CGT.Timmesfeld75.Sec25
 public import CFSG.CGT.Timmesfeld75.SolvableCentral
 public import CFSG.CGT.Timmesfeld75.StrongClosureCentral
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -232,7 +234,7 @@ theorem bender_identification
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT'.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT'.1).exists_le_sylow
   have hZcard := card_eq_center_sylow_of_strongWC hB hT' hT'bot hTQ
   rw [hT'card] at hZcard
   rcases isBenderGroup_center_sylow_card hB Q with
@@ -243,7 +245,7 @@ theorem bender_identification
     subst hnf
     have hcardB : Nat.card (K ⧸ Subgroup.center K) = Nat.card X := by
       rw [Nat.card_congr e.toEquiv, hS.card_eq_mul,
-        CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (by omega)]
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     have hsurj : Function.Surjective ψ :=
       (hψinj.bijective_of_nat_card_le hcardB.le).2
     have hnormal : (ι.range).Normal := by

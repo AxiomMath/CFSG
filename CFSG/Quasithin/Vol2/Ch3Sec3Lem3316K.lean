@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316H
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,10 +41,10 @@ theorem sp4_module
     exact absurd hm (hnL2 m)
   · rcases h3 with ⟨⟨e'⟩, -⟩ | ⟨⟨e'⟩, -⟩
     · rw [hML] at e'
-      rw [Nat.card_congr e'.toEquiv, card_alt 5 (by norm_num)] at hN
+      rw [Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at hN
       norm_num [Nat.factorial] at hN
     · rw [hML] at e'
-      rw [Nat.card_congr e'.toEquiv, card_alt 7 (by norm_num)] at hN
+      rw [Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hN
       norm_num [Nat.factorial] at hN
   · rcases h4 with ⟨m, K', _, _, hK', ⟨e'⟩, -⟩ | ⟨m, K', _, _, hm, hK', ⟨-⟩, hmod⟩ | ⟨⟨e'⟩, -⟩ |
       ⟨m, K', _, _, hK', ⟨e'⟩, -⟩
@@ -59,7 +61,7 @@ theorem sp4_module
     · rw [hML] at hmod
       exact ⟨m, hmod⟩
     · rw [hML] at e'
-      rw [Nat.card_congr e'.toEquiv, card_alt 6 (by norm_num)] at hN
+      rw [Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hN
       norm_num [Nat.factorial] at hN
     · rw [hML] at e'
       rcases Nat.lt_or_ge m 2 with hm | hm
@@ -90,13 +92,13 @@ theorem sp4_module
         omega
   · obtain ⟨⟨e'⟩, -⟩ := h5
     rw [hML] at e'
-    rw [Nat.card_congr e'.toEquiv, card_alt 7 (by norm_num)] at hN
+    rw [Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hN
     norm_num [Nat.factorial] at hN
   · obtain ⟨-, hZ, ⟨e'⟩, -⟩ := h6
     rw [hML] at hZ e'
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center ↥(autOn L (vPlus L T)))
-    rw [Nat.card_congr e'.toEquiv, card_alt 6 (by norm_num), hZ, hN] at hcard
+    rw [Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num), hZ, hN] at hcard
     norm_num [Nat.factorial] at hcard
   · obtain ⟨m, hm, ⟨e'⟩, -⟩ := h7
     rw [hML] at e'

@@ -34,18 +34,6 @@ theorem hom_odd_trivial {N Q : Type} [Group N] [Group Q] (φ : N →* Q)
   rw [e, hj, show 2 * j + 1 + 1 = 2 * (j + 1) by ring, pow_mul, h2, one_pow]
 
 omit [Finite G] in
-theorem subgroupOf_normal_of_comm {Zs J : Subgroup G}
-    (hZc : ∀ x ∈ Zs, ∀ y ∈ Zs, x * y = y * x) : (J.subgroupOf Zs).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have e : ((g * n * g⁻¹ : ↥Zs) : G) = (n : G) := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [hZc (g : G) g.2 (n : G) n.2]
-      group
-    rw [e]
-    exact hn⟩
-
-omit [Finite G] in
 theorem hom_quot {K0 Zs J : Subgroup G} [hJn : (J.subgroupOf Zs).Normal]
     (hZc : ∀ x ∈ Zs, ∀ y ∈ Zs, x * y = y * x)
     (hKZ : ∀ k ∈ K0, ∀ z ∈ Zs, k * z * k⁻¹ ∈ Zs)

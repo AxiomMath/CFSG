@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamExcTL
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResKac
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -85,7 +87,7 @@ private theorem exc_untw_three_components_false {τ : Tag}
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp3 (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp3 (by rw [hℓL]; exact hpℓ.symm)
   exact exc_three_components_false hτ hKac (by exact_mod_cast hpL) S ι hinj hrange hT hap h1 β
     hconj hq8 hJ₁ hJ₂ hJ₃ h12 h13 h23 hL₁ hL₂ hL₃
 

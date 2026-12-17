@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Bridge.BSurj
+import Certificates.Kernel.BabyMonster.Five.Facts
 
 public section
 
@@ -35,6 +36,6 @@ theorem closure_eq_top_of_conj {H : Subgroup NativeSporadic.B}
     rw [heq]
     exact ⟨x, rfl⟩
   obtain ⟨y, hy, hyx⟩ := hx
-  rwa [← bGL_injective hyx]
+  rwa [← CertificateChecks.KernelBM.Five.bGL_injective hyx]
 
 end CFSG.Sporadic.Bridge.B

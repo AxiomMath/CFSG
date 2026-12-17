@@ -17,10 +17,6 @@ theorem toK_zero : toK 0 = 0 := rfl
 
 theorem toK_one : toK 1 = 1 := rfl
 
-theorem F4_cases (c : F4) : c = 0 ∨ c = 1 ∨ c = F4.ω ∨ c = F4.ω * F4.ω := by
-  revert c
-  decide
-
 theorem lab_injective : Function.Injective lab := by
   intro i j h
   by_cases hi : (i : ℕ) < 6 <;> by_cases hj : (j : ℕ) < 6
@@ -32,8 +28,8 @@ theorem lab_injective : Function.Injective lab := by
     exact absurd h Sum.inr_ne_inl
   · rw [lab_of_ge hi, lab_of_ge hj] at h
     have h' := congrArg Subtype.val (Sum.inr_injective h)
-    have hnd := e6Certificate_checkNodup
-    simp only [RootCertificate.checkNodup, decide_eq_true_eq, e6Certificate_length] at hnd
+    have hnd := CertificateChecks.Batch113.e6Certificate_checkNodup
+    simp only [RootCertificate.checkNodup, decide_eq_true_eq, LieType.Chevalley.C2E6Std.length_e6Certificate] at hnd
     have := List.inj_on_of_nodup_map hnd (List.mem_range.2 (by omega : (i : ℕ) - 6 < 72))
       (List.mem_range.2 (by omega : (j : ℕ) - 6 < 72)) (congrArg List.ofFn h')
     exact Fin.ext (by omega)

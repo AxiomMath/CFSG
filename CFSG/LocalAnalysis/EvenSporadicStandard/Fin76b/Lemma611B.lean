@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -223,7 +226,7 @@ theorem Theta4_surj {α : G} (hα : AlphaSpec S z t α) {ζ₀ : G} (hζ₀ : ZI
       · rw [h5]; exact one_mem _
       · rw [h5]; exact mem_zpowers t
     · intro hxt
-      rcases mem_zpowers_sq_eq_one h.t_sq hxt with h5 | h5
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hxt with h5 | h5
       · have hc' : ∀ e ∈ E, (x : G) * e * (x : G)⁻¹ * e⁻¹ = 1 := fun e he => by
           rw [h5]; simp
         refine Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_) (Prod.ext (Subtype.ext ?_)

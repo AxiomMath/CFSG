@@ -1,14 +1,14 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF
 
 open CFSG.ClassicalInvolution.Generic Equiv
-
-private theorem perm4_pow12 : ∀ u : Perm (Fin 4), u ^ 12 = 1 := by decide +kernel
 
 private theorem perm4_fix : ∀ u : Perm (Fin 4), u ≠ 1 → u ^ 3 = 1 →
     ∃ p, u p = p ∧ ∀ q, u q = q → q = p := by
@@ -32,7 +32,7 @@ private theorem perm4_cube {u : Perm (Fin 4)} {m : ℕ} (hm : Odd m) (hu : u ^ m
   have h24 : (u * u) ^ 12 = 1 := by
     calc (u * u) ^ 12 = u ^ (2 * 12) := by rw [← sq, ← pow_mul]
       _ = (u ^ 12) ^ 2 := pow_mul' u 2 12
-      _ = 1 := by rw [perm4_pow12 u, one_pow]
+      _ = 1 := by rw [perm4_pow_twelve u, one_pow]
   have h3 : u = (u * u) ^ (((j + 1) % 12 : ℕ)) := by
     calc u = (u * u) ^ (j + 1) := h2
       _ = (u * u) ^ (12 * ((j + 1) / 12) + (j + 1) % 12) := by rw [Nat.div_add_mod]
@@ -41,12 +41,6 @@ private theorem perm4_cube {u : Perm (Fin 4)} {m : ℕ} (hm : Odd m) (hu : u ^ m
   rcases perm4_odd u ⟨⟨(j + 1) % 12, Nat.mod_lt _ (by norm_num)⟩, h3⟩ with h | h
   · rw [h]; exact one_pow 3
   · exact h
-
-private theorem eq_one_of_sq_odd {X : Type*} [Group X] {x : X} {m : ℕ} (hm : Odd m) (h2 : x ^ 2 = 1)
-    (hx : x ^ m = 1) : x = 1 := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hx
-  exact hx
 
 theorem normalizes_of_odd_normal {Y : Type*} [Group Y] (M : Fin 4 → Subgroup Y)
     (hinj : Function.Injective M) (C : Subgroup Y)
@@ -144,12 +138,12 @@ theorem normalizes_of_odd_normal {Y : Type*} [Group Y] (M : Fin 4 → Subgroup Y
     have e : σ ⟨g * (c * g * c⁻¹), hNC hN1⟩ = u * v := by
       rw [hu, hvdef, ← map_mul]; rfl
     rw [e] at hum'
-    exact h2 (eq_one_of_sq_odd hm' h1 hum')
+    exact h2 (eq_one_of_sq_of_pow_odd hm' h1 hum')
   · have hN1 : g * (c * g * c⁻¹)⁻¹ ∈ N := N.mul_mem hg (N.inv_mem hg₂N)
     obtain ⟨m', hm', hum'⟩ := hodd' _ hN1
     have e : σ ⟨g * (c * g * c⁻¹)⁻¹, hNC hN1⟩ = u * v⁻¹ := by
       rw [hu, hvdef, ← map_inv, ← map_mul]; rfl
     rw [e] at hum'
-    exact h2 (eq_one_of_sq_odd hm' h1 hum')
+    exact h2 (eq_one_of_sq_of_pow_odd hm' h1 hum')
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF

@@ -219,7 +219,7 @@ theorem nonempty_perfectCore_centralizer_of_frame (hq : 4 ≤ Nat.card K) {α : 
       have hst : (Pi.single c t : Fin (2 * 4) → K) = t • Pi.single c 1 := by
         rw [← Pi.single_smul, smul_eq_mul, mul_one]
       obtain ⟨s, rfl⟩ := (plusIndexEquiv 4).surjective c
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [hst]
       simp only [map_smul]
       rw [hAE', hd, frameLin_plus_single, map_smul, hAE']

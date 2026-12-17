@@ -15,10 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.GH74.GL
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isRigidRankOneComp_conj {x : G} {K : Subgroup G} (h : IsRigidRankOneComp x K) (g : G) :
-    IsRigidRankOneComp (g * x * g⁻¹) (cmap g K) :=
-  ⟨isPRigid_cmap h.1 g, by rw [pRank_cmap]; exact h.2⟩
-
 omit [Finite G] in
 private theorem cmap_injective' (g : G) : Function.Injective (cmap g : Subgroup G → Subgroup G) :=
   fun H H' h => by

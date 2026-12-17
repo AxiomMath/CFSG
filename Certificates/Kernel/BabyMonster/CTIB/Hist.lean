@@ -4,6 +4,9 @@ public import Certificates.Kernel.BabyMonster.CTIB.QK
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQLin
 public import CFSG.Certificates.Kernel.CoPairSound
 public import Certificates.Kernel.BabyMonster.CTIB.InnerTab
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.BabyMonster.CTIB.CosetQStep
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -30,12 +33,6 @@ theorem bt_xor_left (a b c : ℕ) : bt (a ^^^ b) c = (bt a c ^^ bt b c) := by
 theorem bt_zero_right (a : ℕ) : bt a 0 = false := by
   simp only [bt, corr_zero_left, corr_zero_right, Bool.xor_false]
 
-theorem toNat_xor (a b : Bool) : (a ^^ b).toNat = a.toNat ^^^ b.toNat := by
-  cases a <;> cases b <;> rfl
-
-theorem toNat_inj {a b : Bool} (h : a.toNat = b.toNat) : a = b := by
-  cases a <;> cases b <;> simp_all
-
 theorem g_xor {k : ℕ} (_hk : k < 2) (a b : ℕ) :
     censusAct k (a ^^^ b) = censusAct k a ^^^ censusAct k b := by
   unfold censusAct CFSG.Monster.B.Max2.Native.act22
@@ -60,7 +57,7 @@ theorem g_lt {k : ℕ} (hk : k < 2) (v : ℕ) : censusAct k v < 2 ^ 22 := by
 @[expose] noncomputable def btB (a b : ℕ) : ℕ := Nat.xor (betaK LOq a b) (betaK LOq b a)
 
 theorem btB_eq (a b : ℕ) : btB a b = (bt a b).toNat := by
-  rw [btB, lo_eq, betaK_eq _ symG, betaK_eq _ symG, bt, toNat_xor]
+  rw [btB, lo_eq, betaK_eq _ symG, betaK_eq _ symG, bt, CFSG.KC.Trace6091.toNat_xor]
   rfl
 
 @[expose] noncomputable def btK : Bool :=
@@ -88,7 +85,7 @@ theorem bt_basis {k : ℕ} (hk : k < 2) {i j : ℕ} (hi : i < 22) (hj : j < 22) 
     bt (censusAct k (2 ^ i)) (censusAct k (2 ^ j)) = bt (2 ^ i) (2 ^ j) := by
   have h := allLt_true.1 (allLt_true.1 btK_ok i hi) j hj
   rw [Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at h
-  apply toNat_inj
+  apply CFSG.eq_of_toNatB
   rw [← btB_eq, ← btB_eq, g_pB hk, g_pB hk]
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · exact h.1
@@ -98,23 +95,23 @@ theorem bt_act {k : ℕ} (hk : k < 2) {a b : ℕ} (ha : a < 2 ^ 22) (hb : b < 2 
     bt (censusAct k a) (censusAct k b) = bt a b := by
   have add2 : ∀ x, ∀ u < 2 ^ 22, ∀ v < 2 ^ 22, (bt x (censusAct k (u ^^^ v))).toNat =
       (bt x (censusAct k u)).toNat ^^^ (bt x (censusAct k v)).toNat := fun x u _ v _ => by
-    rw [g_xor hk, bt_xor_right, toNat_xor]
+    rw [g_xor hk, bt_xor_right, CFSG.KC.Trace6091.toNat_xor]
   have add2' : ∀ x, ∀ u < 2 ^ 22, ∀ v < 2 ^ 22, (bt x (u ^^^ v)).toNat =
-      (bt x u).toNat ^^^ (bt x v).toNat := fun x u _ v _ => by rw [bt_xor_right, toNat_xor]
+      (bt x u).toNat ^^^ (bt x v).toNat := fun x u _ v _ => by rw [bt_xor_right, CFSG.KC.Trace6091.toNat_xor]
   have hj : ∀ j < 22, ∀ a < 2 ^ 22, bt (censusAct k a) (censusAct k (2 ^ j)) = bt a (2 ^ j) := by
     intro j hj a ha
-    apply toNat_inj
+    apply CFSG.eq_of_toNatB
     refine additive_ext (f := fun a => (bt (censusAct k a) (censusAct k (2 ^ j))).toNat)
       (f' := fun a => (bt a (2 ^ j)).toNat) (fun u _ v _ => ?_) (fun u _ v _ => ?_) ?_ ?_
       (fun i hi => ?_) ha
-    · simp only [g_xor hk, bt_xor_left, toNat_xor]
-    · simp only [bt_xor_left, toNat_xor]
+    · simp only [g_xor hk, bt_xor_left, CFSG.KC.Trace6091.toNat_xor]
+    · simp only [bt_xor_left, CFSG.KC.Trace6091.toNat_xor]
     · simp only [g_zero hk, bt_comm 0, bt_zero_right]
       rfl
     · simp only [bt_comm 0, bt_zero_right]
       rfl
     · simp only [bt_basis hk hi hj]
-  apply toNat_inj
+  apply CFSG.eq_of_toNatB
   refine additive_ext (f := fun b => (bt (censusAct k a) (censusAct k b)).toNat)
     (f' := fun b => (bt a b).toNat) (add2 _) (add2' _) ?_ ?_ (fun j hj' => ?_) hb
   · simp only [g_zero hk, bt_zero_right]
@@ -290,7 +287,7 @@ theorem pairOK_spec (hC : CensusLists) {r a e c : ℕ} (hc : c < 5) (h : pairOK 
       simp only [walkOK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hw
       rw [← hw.2, eWalk, rootsL_eq _ hk]
       exact reach_walk _ _ _
-    have hb' : bt r (eV a) = false := toNat_inj hb
+    have hb' : bt r (eV a) = false := CFSG.eq_of_toNatB hb
     rw [hv, Nat.xor_comm] at hmem
     simp only [Rc, hb', true_and, ne_eq, he, not_false_eq_true]
     exact ⟨fun h => (S_disj hC hk hc hmem h), fun h => h ▸ hmem⟩

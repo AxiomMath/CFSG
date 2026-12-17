@@ -6,66 +6,13 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusWeightsAlg
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusWeightsSingle
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQBinaryDigit
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusInvol
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Spin CFSG.LieType.RootSystem CFSG.Quasithin.SmithCurtis
-
-private theorem c2slomqnb_spinMatrix_apply {n : ℕ} {F : Type} [Field F]
-    (g : spinGroup (quadPlus n F)) (x y : Fin n ⊕ Fin n) :
-    (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x y =
-      spinAction (quadPlus n F) g (Pi.single y 1) x := by
-  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe]
-
-private theorem c2slomqnb_longCoroot_self {n : ℕ} (hn : 3 ≤ n) {m : Fin n} (hm : m.val = 0) :
-    longCoroot (rootIdxD n m) (rootIdxD' n m) true (rootSignD n m) m true = 1 := by
-  have h1 : m.val + 1 < n := by omega
-  rw [rootIdxD_of_lt n h1, rootIdxD'_of_lt n h1, rootSignD_of_lt n h1]
-  have hne : m ≠ (⟨m.val + 1, h1⟩ : Fin n) := by
-    intro h
-    have hv := congrArg Fin.val h
-    simp only at hv
-    omega
-  simp [longCoroot, hne]
-
-private lemma c2slomqnb_exists_wt_ne {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
-    [CharP F 2] {m : ℕ} (hm : m = Nat.card Fˣ) (hodd : Odd m) {k : Type} [Field k]
-    (ι : F →+* k) {ν ν' : Fin n → ZMod m} (hne : ν ≠ ν') :
-    ∃ h ∈ (omPlusCurtisDatum n F hn).H, omqPlusWt ι ν h ≠ omqPlusWt ι ν' h := by
-  by_contra h
-  apply hne
-  apply omq_omPlus_wt_injective (hn := hn) (hm := hm) hodd ι
-  intro g hg
-  by_contra hc
-  exact h ⟨g, hg, hc⟩
-
-private theorem c2slomqnb_finrank_range_conj {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (g y : G) :
-    Module.finrank k (LinearMap.range (ρ (g * y * g⁻¹) - 1)) =
-      Module.finrank k (LinearMap.range (ρ y - 1)) := by
-  have hconj : ρ (g * y * g⁻¹) - 1 = ρ g * (ρ y - 1) * ρ (g⁻¹) := by
-    rw [map_mul, map_mul]
-    have h2 : ρ g * ρ (g⁻¹) = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-    calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
-      _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
-  have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
-      one_apply_eq_self]⟩
-  have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
-      (LinearMap.range (ρ y - 1)).map (ρ g) := by
-    rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
-      (ρ g).comp ((ρ y - 1).comp (ρ (g⁻¹))) from rfl]
-    rw [LinearMap.range_comp, LinearMap.range_comp,
-      LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
-  have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-  have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-  let e : V ≃ₗ[k] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
-  rw [hconj, hrange]
-  exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
 
 theorem omq_omPlus_nonbinary_rank (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWeights) {n : ℕ}
     (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2] (hF4 : 4 ≤ Nat.card F)
@@ -120,7 +67,7 @@ theorem omq_omPlus_nonbinary_rank (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWe
       (spinMatrix (quadPlus n F) (torusD F hn node0 a) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inl node0) (Sum.inl node0) = (a : F) := by
     intro a
-    rw [c2slomqnb_spinMatrix_apply, ← plusVec_true n F node0, spinAction_torusD]
+    rw [c2slomqpw_spinMatrix_apply, ← plusVec_true n F node0, spinAction_torusD]
     have hlc : longCoroot (rootIdxD n node0) (rootIdxD' n node0) true (rootSignD n node0)
         node0 true = 1 := c2slomqnb_longCoroot_self hn (by simp [node0])
     rw [hlc, zpow_one]
@@ -268,7 +215,7 @@ theorem omq_omPlus_nonbinary_rank (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWe
     (omq_omPlus_wt_conj (hn := hn) (m := m) (hm := hm) (ι := ι) hxr hs να hh).1
   have h4 : 4 ≤ Module.finrank k (LinearMap.range (σ (D.nW x) - 1)) :=
     h2 (k := k) (V := V) σ D.H (D.nW x) hnorm 4 η wVec hwnz hchar hdistinct hmove
-  rw [← c2slomqnb_finrank_range_conj σ g' g, ← hxw]
+  rw [← finrank_range_rep_conj_sub_one σ g' g, ← hxw]
   exact h4
 
 end CFSG.LocalAnalysis.WeakClosure81

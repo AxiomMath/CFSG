@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrSixFrame
 import CFSG.LocalAnalysis.StandardType.GGQTwoDL1InvFixU
 import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrDefs
 import CFSG.Quasithin.EmptyFaithful.S152VR1
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -67,7 +68,7 @@ theorem Datum.mem_centralizer_of_chart {p : ℕ} {B Bs X Z : Subgroup G}
       (mem_img.2 ⟨⟨x, hxN⟩, hx, rfl⟩)
     rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, ← hc]
     group
-  have hα := CFSG.Quasithin.S152V.mulAut_eq_one_of_central hX
+  have hα := mulAut_eq_one_of_central hX
     (X.normalizerMonoidHom ⟨t, htN⟩) fun x => by
       have hc := hcomm x x.2
       have hcx := hD.Zcent _ hc x x.2

@@ -132,3 +132,29 @@ structure ClassData where
   d4BCheckOn D c3 P2 (zSet D P2)
 
 end CFSG.LargeExtraspecial.S63
+
+end
+
+namespace CFSG.LargeExtraspecial.S63
+
+public theorem lGens_size : lGens.size = 6 := rfl
+
+end CFSG.LargeExtraspecial.S63
+
+namespace CFSG.LargeExtraspecial.S63
+
+public theorem qGens_size : qGens.size = 8 := rfl
+
+end CFSG.LargeExtraspecial.S63
+
+namespace CFSG.LargeExtraspecial.S63
+
+public theorem cGens_size : cGens.size = 4 := rfl
+
+end CFSG.LargeExtraspecial.S63
+
+namespace CFSG.LargeExtraspecial.S63
+
+public theorem uGens_size : uGens.size = 4 := rfl
+
+end CFSG.LargeExtraspecial.S63

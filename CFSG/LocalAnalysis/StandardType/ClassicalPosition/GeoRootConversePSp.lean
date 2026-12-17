@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixPositionDefs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSp
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LieType.Universal.SymplecticExtras.Matrices
 
 public section
 
@@ -69,51 +72,6 @@ private theorem grcPSp_long_rootGroup_standard {n f : ℕ} {γ : Fin n → ℤ}
   rw [grcPSp_conj_one, Subgroup.map_id] at hX
   exact hX
 
-private theorem grcPSp_J_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    Matrix.transpose (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem grcPSp_J_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem grcPSp_mat_mul_inv {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (Symplectic.SpExtras.mat n F u) * (Symplectic.SpExtras.mat n F u⁻¹) = 1 := by
-  rw [← map_mul, mul_inv_cancel, map_one]
-
-private theorem grcPSp_mat_inv_mul {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (Symplectic.SpExtras.mat n F u⁻¹) * (Symplectic.SpExtras.mat n F u) = 1 := by
-  rw [← map_mul, inv_mul_cancel, map_one]
-
-private theorem grcPSp_mat_inv_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (Symplectic.SpExtras.mat n F u⁻¹) =
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        Matrix.transpose (Symplectic.SpExtras.mat n F u) *
-        (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-  have hsp : Matrix.transpose (Symplectic.SpExtras.mat n F u) *
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        (Symplectic.SpExtras.mat n F u) =
-      Matrix.fromBlocks 0 1 (-1) 0 :=
-    (CFSG.Open.StatedAPI.mem_statedSp_iff).1 u.2
-  have h2 : ((Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      Matrix.transpose (Symplectic.SpExtras.mat n F u) *
-      Matrix.fromBlocks 0 1 (-1) 0) *
-        (Symplectic.SpExtras.mat n F u) = 1 := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc,
-      ← Matrix.mul_assoc _ (Matrix.fromBlocks 0 1 (-1) 0), hsp, grcPSp_J_mul_self]
-  exact (left_inv_eq_right_inv h2 (grcPSp_mat_mul_inv u)).symm
-
 private theorem grcPSp_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) :
     Matrix.transpose (Symplectic.SpExtras.mat n F u⁻¹) *
@@ -124,7 +82,7 @@ private theorem grcPSp_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
         (Symplectic.SpExtras.mat n F u) *
         (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-    rw [grcPSp_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, grcPSp_J_transpose,
+    rw [gSpr_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, spBlockGram_transpose,
       Matrix.transpose_transpose]
     noncomm_ring
   rw [htrans]
@@ -134,26 +92,7 @@ private theorem grcPSp_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP
     Matrix.fromBlocks 0 1 (-1) 0 * Symplectic.SpExtras.mat n F u
   rw [Matrix.mul_assoc ((Matrix.fromBlocks 0 1 (-1) 0) *
       (Symplectic.SpExtras.mat n F u))
-      (Matrix.fromBlocks 0 1 (-1) 0), grcPSp_J_mul_self, Matrix.mul_one]
-
-private theorem grcPSp_conj_vecMulVec {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) (x y : Fin n ⊕ Fin n → F) (c : F)
-    (h : GL (Fin n ⊕ Fin n) F)
-    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = 1 + c • Matrix.vecMulVec x y) :
-    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • Matrix.vecMulVec
-        (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x)
-        (Matrix.vecMul y (Symplectic.SpExtras.mat n F u⁻¹)) := by
-  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
-      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
-  rw [Units.val_mul, Units.val_mul]
-  change (Symplectic.SpExtras.mat n F u) *
-      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (Symplectic.SpExtras.mat n F u⁻¹) = _
-  rw [hh]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, grcPSp_mat_mul_inv]
+      (Matrix.fromBlocks 0 1 (-1) 0), jMat_mul_self, Matrix.mul_one]
 
 private theorem grcPSp_conj_matTransvGroup_le {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) (v : Fin n ⊕ Fin n → F) :
@@ -170,7 +109,7 @@ private theorem grcPSp_conj_matTransvGroup_le {n : ℕ} {F : Type} [Field F] [Ch
   refine Subgroup.subset_closure ⟨c, ?_⟩
   change (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = _
-  rw [grcPSp_conj_vecMulVec u v (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
+  rw [gSpr_conj_vecMulVec u v (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) v) c h hc]
   congr 2
   rw [← Matrix.transpose_transpose (Symplectic.SpExtras.mat n F u⁻¹),
@@ -190,7 +129,7 @@ private theorem grcPSp_conj_matTransvGroup_gen {n : ℕ} {F : Type} [Field F] [C
     (v := Matrix.mulVec (Symplectic.SpExtras.mat n F u) v)
   have hveq : Matrix.mulVec (Symplectic.SpExtras.mat n F u⁻¹)
       (Matrix.mulVec (Symplectic.SpExtras.mat n F u) v) = v := by
-    rw [Matrix.mulVec_mulVec, grcPSp_mat_inv_mul, Matrix.one_mulVec]
+    rw [Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec]
   rw [hveq] at hle
   have hcomp : (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)).toMonoidHom.comp
       (MulAut.conj ((u⁻¹ : ↥(CFSG.Open.StatedSp n F)) :
@@ -246,34 +185,6 @@ private theorem grcPSp_short_rootGroup_standard {n f : ℕ} {γ : Fin n → ℤ}
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) b₂)
     h₁ h₂ h0ba h0ab
 
-private theorem grcPSp_vecMul_eq_transpose_mulVec {n : ℕ} {F : Type} [Field F]
-    (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (z : Fin n ⊕ Fin n → F) :
-    Matrix.vecMul z A = Matrix.mulVec (Matrix.transpose A) z := by
-  have h := Matrix.vecMul_transpose (A := Matrix.transpose A) z
-  rwa [Matrix.transpose_transpose] at h
-
-private theorem grcPSp_conj_add_vecMulVec {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) (x y x' y' : Fin n ⊕ Fin n → F) (c : F)
-    (h : GL (Fin n ⊕ Fin n) F)
-    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec x y + Matrix.vecMulVec x' y')) :
-    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec
-          (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x)
-          (Matrix.vecMul y (Symplectic.SpExtras.mat n F u⁻¹)) +
-        Matrix.vecMulVec (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x')
-          (Matrix.vecMul y' (Symplectic.SpExtras.mat n F u⁻¹))) := by
-  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
-      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
-  rw [Units.val_mul, Units.val_mul]
-  change (Symplectic.SpExtras.mat n F u) *
-      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (Symplectic.SpExtras.mat n F u⁻¹) = _
-  rw [hh]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, grcPSp_mat_mul_inv]
-
 private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) (x y : Fin n ⊕ Fin n → F) :
     (altSiegelGroup (Matrix.fromBlocks 0 1 (-1) 0 :
@@ -309,13 +220,13 @@ private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [C
           (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x) := by
       rw [← Matrix.transpose_transpose (Symplectic.SpExtras.mat n F u⁻¹),
         Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hJU, ← Matrix.mulVec_mulVec]
-    rw [grcPSp_conj_add_vecMulVec u x (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
+    rw [gSpr_conj_add_vecMulVec u x (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) y)
         y (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x) c h hc, e1, e2]
   · rintro ⟨c, hg⟩
     refine ⟨(MulAut.conj (u : GL (Fin n ⊕ Fin n) F))⁻¹ g, ⟨c, ?_⟩, ?_⟩
-    · have hle := grcPSp_conj_add_vecMulVec (u := u⁻¹)
+    · have hle := gSpr_conj_add_vecMulVec (u := u⁻¹)
           (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x)
           (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
@@ -329,7 +240,7 @@ private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [C
             GL (Fin n ⊕ Fin n) F) := (map_inv _ _).symm
       have e1 : Matrix.mulVec (Symplectic.SpExtras.mat n F u⁻¹)
           (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x) = x := by
-        rw [Matrix.mulVec_mulVec, grcPSp_mat_inv_mul, Matrix.one_mulVec]
+        rw [Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec]
       have e2 : Matrix.vecMul (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
             (Matrix.mulVec (Symplectic.SpExtras.mat n F u) y))
@@ -338,7 +249,7 @@ private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [C
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) y := by
         rw [show (Symplectic.SpExtras.mat n F (u⁻¹)⁻¹) =
             (Symplectic.SpExtras.mat n F u) from by rw [inv_inv],
-          grcPSp_vecMul_eq_transpose_mulVec (Symplectic.SpExtras.mat n F u),
+          gSpr_vecMul_eq_transpose_mulVec (Symplectic.SpExtras.mat n F u),
           Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
           show Matrix.transpose (Symplectic.SpExtras.mat n F u) *
             (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
@@ -347,7 +258,7 @@ private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [C
           (CFSG.Open.StatedAPI.mem_statedSp_iff).1 u.2]
       have e3 : Matrix.mulVec (Symplectic.SpExtras.mat n F u⁻¹)
           (Matrix.mulVec (Symplectic.SpExtras.mat n F u) y) = y := by
-        rw [Matrix.mulVec_mulVec, grcPSp_mat_inv_mul, Matrix.one_mulVec]
+        rw [Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec]
       have e4 : Matrix.vecMul (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
             (Matrix.mulVec (Symplectic.SpExtras.mat n F u) x))
@@ -356,7 +267,7 @@ private theorem grcPSp_conj_altSiegelGroup_gen {n : ℕ} {F : Type} [Field F] [C
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x := by
         rw [show (Symplectic.SpExtras.mat n F (u⁻¹)⁻¹) =
             (Symplectic.SpExtras.mat n F u) from by rw [inv_inv],
-          grcPSp_vecMul_eq_transpose_mulVec (Symplectic.SpExtras.mat n F u),
+          gSpr_vecMul_eq_transpose_mulVec (Symplectic.SpExtras.mat n F u),
           Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
           show Matrix.transpose (Symplectic.SpExtras.mat n F u) *
             (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
@@ -388,7 +299,7 @@ private theorem grcPSp_mat_mulVec_ne_zero {n f : ℕ}
   intro h
   apply hv
   have h' := congrArg (Matrix.mulVec (Symplectic.SpExtras.mat n (GaloisField 2 f) u⁻¹)) h
-  rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, grcPSp_mat_inv_mul, Matrix.one_mulVec] at h'
+  rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec] at h'
   exact h'
 
 private theorem grcPSp_dot_mulVec_assoc {n : ℕ} {F : Type} [Field F]
@@ -426,7 +337,7 @@ private theorem grcPSp_map_mulVec_preserves {n f : ℕ}
       rw [Matrix.ker_mulVecLin_eq_bot_iff]
       intro w hw
       have h' := congrArg (Matrix.mulVec (Symplectic.SpExtras.mat n (GaloisField 2 f) u⁻¹)) hw
-      rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, grcPSp_mat_inv_mul, Matrix.one_mulVec] at h'
+      rw [Matrix.mulVec_zero, Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec] at h'
       exact h'
     have h := hli.map' (Matrix.mulVecLin (Symplectic.SpExtras.mat n (GaloisField 2 f) u)) hker
     have hfun : (Matrix.mulVecLin (Symplectic.SpExtras.mat n (GaloisField 2 f) u)) ∘ ![a₁, a₂] =

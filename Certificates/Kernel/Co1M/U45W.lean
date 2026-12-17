@@ -8,6 +8,7 @@ public import Certificates.Kernel.Co1M.K45E
 public import Certificates.Kernel.Co1M.K39E
 public import CFSG.Monster.GMS.S365UKInputs
 public import CFSG.Certificates.Kernel.Co1M.U45Sound
+import CFSG.Init.Core
 
 public section
 
@@ -21,8 +22,6 @@ open CFSG.KC.Co1F2 CFSG.KC.SortTree CFSG.KC.U45 CFSG.KD.Co1M CFSG.Sporadic.Co1.M
 
 @[expose] noncomputable def u39 : UW := ⟨SI45, SE39, CE39⟩
 
-theorem u45_lt {a b c : ℕ} (h : a < b) (e : b = c) : a < c := e ▸ h
-
 theorem u45_slices : ∀ q < 179, st45S q = true := by
   intro q hq
   by_cases h0 : q < 60
@@ -31,10 +30,10 @@ theorem u45_slices : ∀ q < 179, st45S q = true := by
     change a + (q - a) = q
     omega
   by_cases h1 : q < 120
-  · have := ST45x1.all (q - 60) (u45_lt (b := 60) (by omega) rfl)
+  · have := ST45x1.all (q - 60) (Nat.lt_of_lt_of_eq (m := 60) (by omega) rfl)
     unfold st45F1 at this
     rwa [e 60 (by omega)] at this
-  · have := ST45x2.all (q - 120) (u45_lt (b := 59) (by omega) rfl)
+  · have := ST45x2.all (q - 120) (Nat.lt_of_lt_of_eq (m := 59) (by omega) rfl)
     unfold st45F2 at this
     rwa [e 120 (by omega)] at this
 
@@ -55,7 +54,7 @@ theorem u45_t4 {nw : ℕ} {L : List (List ℕ)} (h : t45K nw L = true) :
     ∀ e ∈ L, type4U (getL 0 e 2) = true ∧ type4U (getL 0 e (lastO nw)) = true := by
   intro e he
   have h' := (allE_iff _ _).1 h e he
-  rw [andB45] at h'
+  rw [CFSG.KC.SortTree.andB_true_iff] at h'
   unfold type4U
   rw [CertificateChecks.KernelCo1M.c73_t4, CertificateChecks.KernelCo1M.c73_t4]
   exact h'
@@ -70,7 +69,7 @@ theorem u45_t4L {nw : ℕ} {L M : List (List ℕ)} (hL : t45K nw L = true) (hM :
 theorem u45_hd {SE CE : List (List ℕ)} (h : hd45K SE CE = true) :
     eqL (headsE SE) SI45 = true ∧ incE CE 0 = true ∧ lenE CE = 759 := by
   unfold hd45K at h
-  rw [andB45, andB45, beq_iff] at h
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem u45_ok : UOK w73 1 u45 where

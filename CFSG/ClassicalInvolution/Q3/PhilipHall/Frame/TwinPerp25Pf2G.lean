@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC25W4
 public import CFSG.ClassicalInvolution.Asc77.AscC25H1
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +70,7 @@ theorem z_mem_zpowers_of_sq {y b : G} (hyz : y * y = z) (hz2 : z * z = 1)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   rcases Int.even_or_odd' k with ⟨k', hk | hk⟩
   · have h1 : y ^ k = z ^ k' := by rw [hk, zpow_mul, zpow_two, hyz]
-    rcases C25H.zpow_eq_one_or_self hz2 k' with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k' with h | h
     · exact absurd (h1.trans h) hb1
     · rw [h1, h]
       exact Subgroup.mem_zpowers z
@@ -97,7 +100,7 @@ theorem inFour_iff_mem_closure {a : G} (ha2 : a * a = 1) (hz2 : z * z = 1) (haz 
     · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
         (Subgroup.subset_closure (by simp))
   · intro h
-    exact C25Y.mem_closure_pair ha2 hz2 haz h
+    exact mem_closure_pair_of_comm ha2 hz2 haz h
 
 theorem conj_mem_closure_pair {a : G} {S : Sylow 2 G} (ha2 : a * a = 1) (hz2 : z * z = 1)
     (haz' : a * z = z * a)
@@ -106,7 +109,7 @@ theorem conj_mem_closure_pair {a : G} {S : Sylow 2 G} (ha2 : a * a = 1) (hz2 : z
     ∀ s ∈ (S : Subgroup G), ∀ g ∈ Subgroup.closure ({a, z} : Set G),
       s * g * s⁻¹ ∈ Subgroup.closure ({a, z} : Set G) := by
   intro s hs g hg
-  rcases C25Y.mem_closure_pair ha2 hz2 haz' hg with h | h | h | h
+  rcases mem_closure_pair_of_comm ha2 hz2 haz' hg with h | h | h | h
   · rw [h]
     simp
   · rw [h]

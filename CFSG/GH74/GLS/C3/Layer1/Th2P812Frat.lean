@@ -68,7 +68,7 @@ theorem mem_of_normalizes_sup [Finite G] {N M F : Subgroup G} (hFN : F ≤ N)
   have hNO : N ≤ normalizer (O : Set G) := fun n hn =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hn)
   have hSyl : IsSylowOf 2 F (F ⊔ O) :=
-    isSylowOf_sup_of_le_normalizer (Nat.coprime_two_left.2 (TwoThin.card_pPrimeCoreOf_odd N)) hF2
+    isSylowOf_sup_of_le_normalizer (Nat.coprime_two_left.2 (Stage2.Signalizer.L52Two.odd_card_O N)) hF2
       (hFN.trans hNO)
   have hconj : F.map (MulAut.conj y).toMonoidHom ≤ F ⊔ O := by
     rintro _ ⟨f, hf, rfl⟩

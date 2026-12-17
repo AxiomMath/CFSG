@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.HexWeights
 public import CFSG.GH74.GLS.Stage4.HexCScalar
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -278,7 +279,7 @@ theorem natPair_long (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4)
     rw [hφ₆_apply]; exact actsPos_conj_r12 R hn4
   have h62 : conjBy r₂⁻¹ (root (-6)) = root 6 := by simpa using R.act₂.2.1
   have hr2neg : ∀ z ∈ root (-6), r₂ * z * r₂⁻¹ ∈ root 6 := fun z hz =>
-    (mem_iff_conj_of_conjBy h62 z).1 hz
+    (iff_of_conjBy h62 z).1 hz
   have h22 : ∀ b ∈ root 2, r₂ * b * r₂⁻¹ ∈ root 4 := fun b hb => by
     have := (RGD2.mem_iff_r₂ R (i := 2) (by norm_num) (by norm_num) b).1 hb
     norm_num at this; exact this
@@ -393,17 +394,6 @@ theorem phi6_apply {F : Type*} [Field F] (r₁ r₂ : G) (φ : SL2 F →* G) (g 
   show (MulAut.conj (r₁ * r₂)) (φ g) = _
   rw [MulAut.conj_apply]
 
-theorem two_ne_zero_of_odd_card {F : Type*} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro h2
-  have := (FiniteField.even_card_iff_char_two (F := F)).1 h2
-  rw [Nat.card_eq_fintype_card] at h
-  obtain ⟨k, hk⟩ := h
-  omega
-
 theorem long_coords (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4)
     (hodd : Odd (Nat.card E.F))
     (hO : ∀ a ∈ root 1 ⊔ root (-1), ∀ b ∈ root 4 ⊔ root (-4), a * b = b * a)
@@ -437,7 +427,7 @@ theorem long_coords (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4)
     (E.conj r₂ hr₂N R.conj_H₂ hU2 hL2).hL
   have hφ₂D : ∀ t : E.Fˣ, φ₂ (sl2D t) ∈ H := fun t => R.conj_H₂ _ (E.hD t)
   have hφ₂inj : Function.Injective φ₂ := (MulAut.conj r₂).injective.comp E.inj
-  have hF2 : (2 : E.F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have hF2 : (2 : E.F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hD6 : ∀ t : E.Fˣ, phi6 r₁ r₂ E.φ (sl2D t) ∈ H := fun t => by
     rw [phi6_apply]; exact r12_conj_H R _ (E.hD t)
   have hscal : ∀ t : E.Fˣ, ∃ a : E.F, ∀ y : E.F,

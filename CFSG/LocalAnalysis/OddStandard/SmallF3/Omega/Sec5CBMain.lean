@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CBSwap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDMain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +34,7 @@ theorem asc82Lemma58b_of (hS : Asc82SchurU43) (h57 : Asc82Lemma57) (hF : Asc82Fa
   have hA : A = zpowers r ⊔ B := hR.A_eq
   have ht2 : orderOf t = 2 := hR.involution
   have htt : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
-  have hr2 : orderOf r = 2 := by rw [← hg, orderOf_conjugate_eq]; exact ht2
+  have hr2 : orderOf r = 2 := by rw [← hg, GF2Type.CenterFour.orderOf_conj_eq']; exact ht2
   have hOm : IsOm6Z2 L := hR.toSec5Ctx.toSec5Setting.isOm6Z2
   have htB : t ∈ B := hR.B_split.1
   have hBL : B ≤ L := fun b hb => (Subgroup.mem_inf.mp (hR.B_le hb)).1

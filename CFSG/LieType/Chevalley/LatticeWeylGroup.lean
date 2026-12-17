@@ -99,11 +99,6 @@ theorem borel_monomial_data
   · rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
     rfl
 
-theorem orderOf_simple_eq_two
-    (i : Fin τ.rank) : orderOf (simple τ i) = 2 :=
-  orderOf_eq_prime ((coxeterSystem τ).simple_sq i) fun h => by
-    simpa [h] using (coxeterSystem τ).length_simple i
-
 theorem orderOf_simple_mul_simple_eq
     (i j : Fin τ.rank) :
     orderOf (simple τ i * simple τ j) = TauCeti.coxeterOrder (τ.cartan i j * τ.cartan j i) := by
@@ -147,7 +142,7 @@ theorem finite_weyl_pair_orders :
     exact h2.symm
   · rw [hsimple]
     exact e.injective.comp (coxeterSystem τ).simple_injective
-  · rw [hsimple, Function.comp_apply, MulEquiv.orderOf_eq, orderOf_simple_eq_two]
+  · rw [hsimple, Function.comp_apply, MulEquiv.orderOf_eq, orderOf_simple]
   · have hmem := (isFiniteType_cartan τ).apply_mul_apply_mem_of_ne hij
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
     refine ⟨hmem, fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩ <;>

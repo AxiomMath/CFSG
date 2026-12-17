@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.E7FourStab
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLangTorus
 public import CFSG.LieType.Chevalley.TorusTupleLift
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,10 +40,10 @@ theorem exists_e7Four_classKernel_of_fixedCharTuples {A : Type*} [Group A] [Fini
   let χ : A →* Lˣ :=
     { toFun := fun a => rootChar (β a) r
       map_one' := by rw [map_one]; exact CTTorus.rootChar_one r
-      map_mul' := fun a b => by rw [map_mul, CTTorus.rootChar_mul] }
+      map_mul' := fun a b => by rw [map_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχp : ∀ a : A, χ a ^ p = 1 := fun a => by
     rw [← map_pow, hAp a, map_one]
-  obtain ⟨a₀, ha₀1, ha₀χ⟩ := exists_ne_one_ker_of_card_sq hp hA χ hχp
+  obtain ⟨a₀, ha₀1, ha₀χ⟩ := exists_ne_one_ker hp hA χ hχp
   refine ⟨a₀, ha₀1, ?_⟩
   have hrk : r ∈ rootCharKernel (β a₀) := ⟨hr, ha₀χ⟩
   rcases e7F4_kernel_structure Fr hFr hp hp3 hΦ (hfix a₀) (hβp a₀) (hβne a₀ ha₀1) with

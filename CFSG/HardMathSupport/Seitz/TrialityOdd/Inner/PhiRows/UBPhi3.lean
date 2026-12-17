@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBPlaneData
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBLines
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBKey
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.QPlusModel
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -23,28 +24,6 @@ open scoped MatrixGroups
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem exists_zpow_mul_zpow_of_mem_sup {z c x : G} (hzc : Commute z c)
-    (hx : x ∈ zpowers z ⊔ zpowers c) : ∃ i j : ℤ, x = z ^ i * c ^ j := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ i j : ℤ, g = z ^ i * c ^ j}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-        refine ⟨i + k, j + l, ?_⟩
-        rw [zpow_add, zpow_add]
-        have h : c ^ j * z ^ k = z ^ k * c ^ j := (hzc.symm.zpow_zpow j k).eq
-        calc z ^ i * c ^ j * (z ^ k * c ^ l) = z ^ i * (c ^ j * z ^ k) * c ^ l := by group
-          _ = z ^ i * (z ^ k * c ^ j) * c ^ l := by rw [h]
-          _ = z ^ i * z ^ k * (c ^ j * c ^ l) := by group
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, rfl⟩
-        refine ⟨-i, -j, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-        exact (hzc.symm.zpow_zpow (-j) (-i)).eq }
-  have hle : zpowers z ⊔ zpowers c ≤ S :=
-    sup_le (zpowers_le.2 ⟨1, 0, by simp⟩) (zpowers_le.2 ⟨0, 1, by simp⟩)
-  exact hle hx
 
 theorem exists_nat_pow_eq_zpow {g : G} {r : ℕ} (hr : 0 < r) (hg : orderOf g = r) (i : ℤ) :
     ∃ a : ℕ, g ^ i = g ^ a := by

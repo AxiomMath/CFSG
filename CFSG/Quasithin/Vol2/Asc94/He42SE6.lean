@@ -59,7 +59,7 @@ private theorem he42s6_P_le_J {P J : Subgroup G} (hJP : J ≤ P)
     (hP : IsPGroup 2 ↥P) (hfix : ∀ n ∈ P, n ∈ Subgroup.normalizer (J : Set G) → n ∈ J) :
     P ≤ J := by
   by_contra hPJ
-  obtain ⟨p, hpP, hpJ⟩ := IsConcreteLE.not_le_iff_exists.1 hPJ
+  obtain ⟨p, hpP, hpJ⟩ := not_le_iff_exists_mem_notMem.1 hPJ
   have : Group.IsNilpotent ↥P := hP.isNilpotent
   have hnc : ∀ H : Subgroup ↥P, H < ⊤ → H < Subgroup.normalizer (H : Set ↥P) :=
     Group.normalizerCondition_of_isNilpotent
@@ -69,7 +69,7 @@ private theorem he42s6_P_le_J {P J : Subgroup G} (hJP : J ≤ P)
       rw [h]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 hmem
-  obtain ⟨n, hnN, hnJ⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨n, hnN, hnJ⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hlt)
   have hnJ' : (n : G) ∉ J := fun h => hnJ (Subgroup.mem_subgroupOf.2 h)
   have hnorm : (n : G) ∈ Subgroup.normalizer (J : Set G) := by
     apply Subgroup.mem_normalizer_fintype

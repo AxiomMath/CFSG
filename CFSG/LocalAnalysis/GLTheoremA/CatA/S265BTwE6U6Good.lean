@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnGoodTorus
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStruct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -32,7 +34,7 @@ private theorem exists_sparse (D : Subgroup (Fin 6 → xunKˣ)) (hD : 3 ^ 4 ≤ 
       calc ζ * ζ = ζ * ζ⁻¹ := by rw [h]
         _ = 1 := mul_inv_cancel ζ
     calc ζ = ζ ^ 3 * (ζ * ζ)⁻¹ := by group
-      _ = 1 := by rw [Struct.units_pow_three xunK_card_four ζ, h2, inv_one, one_mul (1 : xunKˣ)]
+      _ = 1 := by rw [Quasithin.H13.Ch4.L4316.units_pow_three xunK_card_four ζ, h2, inv_one, one_mul (1 : xunKˣ)]
   let z : Bool → xunKˣ := fun b => cond b ζ ζ⁻¹
   have hz1 : ∀ b, z b ≠ 1 := fun b => by
     cases b
@@ -94,32 +96,32 @@ theorem exists_good_of_diag_conj (P : Subgroup (uU xunH 6)) (c : uU xunH 6)
   have hN1 : 1 ≤ 6 := by norm_num
   obtain ⟨Q, hQ⟩ : ∃ Q : Subgroup (GL (Fin 6) xunK),
       Q = (P.map (MulAut.conj c).toMonoidHom).map (uU xunH 6).subtype := ⟨_, rfl⟩
-  have hQle : Q ≤ (TauCeti.diagGL (k := xunK) (ι := Fin 6)).range := by
+  have hQle : Q ≤ (Matrix.GeneralLinearGroup.diagonal (R := xunK) (n := Fin 6)).range := by
     rw [hQ]
     rintro _ ⟨_, ⟨g, hg, rfl⟩, rfl⟩
     exact MonoidHom.mem_range.2 (TauCeti.mem_diagonalTorus_iff_exists_diagGL.1
       (TauCeti.mem_diagonalTorus_iff.2 (by intro i j hij; exact hc g hg i j hij)))
-  have hD : 3 ^ 4 ≤ Nat.card (Q.comap TauCeti.diagGL) := by
-    have h1 : (Q.comap TauCeti.diagGL).map TauCeti.diagGL = Q := by
+  have hD : 3 ^ 4 ≤ Nat.card (Q.comap Matrix.GeneralLinearGroup.diagonal) := by
+    have h1 : (Q.comap Matrix.GeneralLinearGroup.diagonal).map Matrix.GeneralLinearGroup.diagonal = Q := by
       rw [Subgroup.map_comap_eq]
       exact inf_eq_right.2 hQle
-    have h2 := Subgroup.card_map_of_injective (K := Q.comap TauCeti.diagGL)
-      TauCeti.diagGL_injective
+    have h2 := Subgroup.card_map_of_injective (K := Q.comap Matrix.GeneralLinearGroup.diagonal)
+      Matrix.GeneralLinearGroup.diagonal_injective
     rw [h1] at h2
     rw [← h2, hQ, Subgroup.card_map_of_injective (uU xunH 6).subtype_injective,
       Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact hcard
   obtain ⟨v, hvD, hv1, k, l, hkl⟩ := exists_sparse _ hD
-  have hvQ : TauCeti.diagGL v ∈ Q := hvD
+  have hvQ : Matrix.GeneralLinearGroup.diagonal v ∈ Q := hvD
   rw [hQ] at hvQ
   obtain ⟨_, ⟨g, hg, rfl⟩, hgv⟩ := hvQ
-  have hgv' : ((c * g * c⁻¹ : uU xunH 6) : GL (Fin 6) xunK) = TauCeti.diagGL v := hgv
+  have hgv' : ((c * g * c⁻¹ : uU xunH 6) : GL (Fin 6) xunK) = Matrix.GeneralLinearGroup.diagonal v := hgv
   obtain ⟨τ, hτk, hτl⟩ := exists_perm_away k l
   obtain ⟨π, hπ⟩ : ∃ π : uU xunH 6, (π : GL (Fin 6) xunK) = TauCeti.permutationGL τ :=
     ⟨⟨_, permGL_mem τ⟩, rfl⟩
   obtain ⟨x, hx⟩ : ∃ x : uU xunH 6, x = π * c := ⟨_, rfl⟩
   obtain ⟨w, hw⟩ : ∃ w : Fin 6 → xunKˣ, w = fun i => v (τ⁻¹ i) := ⟨_, rfl⟩
-  have hd' : ((x * g * x⁻¹ : uU xunH 6) : GL (Fin 6) xunK) = TauCeti.diagGL w := by
+  have hd' : ((x * g * x⁻¹ : uU xunH 6) : GL (Fin 6) xunK) = Matrix.GeneralLinearGroup.diagonal w := by
     have h1 : x * g * x⁻¹ = π * (c * g * c⁻¹) * π⁻¹ := by rw [hx]; group
     rw [h1]
     change (π : GL (Fin 6) xunK) * ((c * g * c⁻¹ : uU xunH 6) : GL (Fin 6) xunK) *
@@ -142,23 +144,23 @@ theorem exists_good_of_diag_conj (P : Subgroup (uU xunH 6)) (c : uU xunH 6)
     exact hv1 (funext h)
   have hjm : w (τ m) = v m := by simp only [hw, Equiv.Perm.coe_inv, Equiv.symm_apply_apply]
   have hpow : ∀ t ∈ Subgroup.zpowers (x * g * x⁻¹),
-      ∃ n : ℤ, (t : GL (Fin 6) xunK) = TauCeti.diagGL (w ^ n) := by
+      ∃ n : ℤ, (t : GL (Fin 6) xunK) = Matrix.GeneralLinearGroup.diagonal (w ^ n) := by
     intro t ht
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
     exact ⟨n, by rw [Subgroup.coe_zpow, hd', map_zpow]⟩
   have hdiag : ∀ t ∈ Subgroup.zpowers (x * g * x⁻¹), IsDiagU 6 (t : GL (Fin 6) xunK) := by
     intro t ht i j hij
     obtain ⟨n, hn⟩ := hpow t ht
-    rw [hn, TauCeti.diagGL_coe, Matrix.diagonal_apply_ne _ hij]
+    rw [hn, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_ne _ hij]
   have hfour : ∀ t ∈ Subgroup.zpowers (x * g * x⁻¹), ∀ j : Fin 6, (j : ℕ) < 4 →
       dgl (t : GL (Fin 6) xunK) j = dgl (t : GL (Fin 6) xunK) 0 := by
     intro t ht j hj
     obtain ⟨n, hn⟩ := hpow t ht
-    simp only [dgl, hn, TauCeti.diagGL_coe, Matrix.diagonal_apply_eq, Pi.pow_apply, hw4 j hj,
+    simp only [dgl, hn, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq, Pi.pow_apply, hw4 j hj,
       hw4 0 (by decide)]
   have hdgl : ∀ j, dgl ((x * g * x⁻¹ : uU xunH 6) : GL (Fin 6) xunK) j = (w j : xunK) := by
     intro j
-    simp only [dgl, hd', TauCeti.diagGL_coe, Matrix.diagonal_apply_eq]
+    simp only [dgl, hd', Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq]
   have hgood := isGood_of_torus hN1 (by norm_num) (0 : Fin 6) rfl _ hdiag hfour
     ⟨x * g * x⁻¹, Subgroup.mem_zpowers _, τ m, by
       rw [hdgl, hdgl, hjm, hw4 0 (by decide)]
@@ -173,7 +175,7 @@ theorem exists_good_of_diag_conj (P : Subgroup (uU xunH 6)) (c : uU xunH 6)
     have e1 := congrArg (fun A : GL (Fin 6) xunK => (A : Matrix (Fin 6) (Fin 6) xunK) (τ m) (τ m))
       hc'
     have e0 := congrArg (fun A : GL (Fin 6) xunK => (A : Matrix (Fin 6) (Fin 6) xunK) 0 0) hc'
-    simp only [TauCeti.diagGL_coe, Matrix.diagonal_apply_eq, Matrix.GeneralLinearGroup.coe_scalar,
+    simp only [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq, Matrix.GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply] at e1 e0
     apply hm
     calc v m = w (τ m) := hjm.symm
@@ -183,7 +185,7 @@ theorem exists_good_of_diag_conj (P : Subgroup (uU xunH 6)) (c : uU xunH 6)
     have h3 : (MulAut.congr (xunConj 6 hN1 x)).toMonoidHom (xunConj 6 hN1 g) =
         xunConj 6 hN1 (x * g * x⁻¹) := by
       rw [map_mul, map_mul, map_inv]
-      exact mulAut_congr_eq_conj (xunConj 6 hN1 x) (xunConj 6 hN1 g)
+      exact congr_self_eq (xunConj 6 hN1 x) (xunConj 6 hN1 g)
     rw [h3]
     exact hgood
 

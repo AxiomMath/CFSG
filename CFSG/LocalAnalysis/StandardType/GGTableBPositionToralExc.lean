@@ -18,16 +18,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley RecipeExcLang
 
-private theorem five_le_of_prime_ne_two_ne_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hp3 : p ≠ 3) : 5 ≤ p := by
-  by_contra h
-  have hlt : p < 5 := Nat.lt_of_not_le h
-  have h2 : 2 ≤ p := hp.two_le
-  interval_cases p
-  · exact hp2 rfl
-  · exact hp3 rfl
-  · exact (by norm_num : ¬ Nat.Prime 4) hp
-
 private theorem rootDiagUnit_mem_torusGroup_of_E7E8F4
     {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) (a : Fin τ.rank → Kˣ) :
@@ -51,7 +41,7 @@ private theorem range_inndiagConj_subset_conj_of_E7E8F4
   have hwmem : (w : ModGL τ K) ∈ adjointGroup τ K := by
     obtain ⟨b, j, hj, hwj⟩ := w.2
     rw [hwj]
-    exact mul_mem (CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (hfull b)) hj
+    exact mul_mem (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfull b)) hj
   have hconj : inndiagConj τ K w =
       MulAut.conj (⟨(w : ModGL τ K), hwmem⟩ : adjointGroup τ K) := by
     apply MulEquiv.ext
@@ -84,7 +74,7 @@ private theorem inndiagConj_mem_range_conj_E6
       exact mul_mem
         (mul_mem
           (mul_mem
-            (CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+            (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
               (TableBExc.rootDiagUnit_cube_mem_torusGroup_E6 b))
             (conj_rootDiagUnit_mem_adjointGroup (b⁻¹ ^ 2) hj))
           (conj_rootDiagUnit_mem_adjointGroup b⁻¹ hj))
@@ -142,7 +132,7 @@ theorem exists_position_conj_torusPow
       · subst hp3
         exact TableBF4.ggF4ToralRankInput_three hpq
       · exact TableBF4.ggF4ToralRankInput_of_five_le hp
-          (five_le_of_prime_ne_two_ne_three hp hp2 hp3) hpq
+          (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) hpq
     · intro e
       exact range_inndiagConj_subset_conj_of_E7E8F4 (Or.inr (Or.inr rfl)) (hP.2.2.2.1 e)
 

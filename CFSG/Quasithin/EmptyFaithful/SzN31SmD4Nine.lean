@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4Pre
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4Quad
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_fix_pointwise {P : Subgroup (V ≃ₗ[ZMod 2] V)} (hP : Nat.card 
     apply hwne
     rw [mul_apply_eq_comp, ← hw w hwW, CntLin.inv_apply_apply]
   have hc := Nat.card_le_card_of_injective f hinj
-  rw [hP, card_linearEquiv_two hW] at hc
+  rw [hP, card_linEquiv_two hW] at hc
   omega
 
 theorem exists_adapted_equiv {W₁ W₂ : Submodule (ZMod 2) V} (hc : IsCompl W₁ W₂)

@@ -304,7 +304,7 @@ theorem s16nt_l34_gen {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card
       ((P : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, 1, 0; 0, 0, 1; 1, 0, 0] ∧
       ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, 1, ω; 0, 1, 1; 0, 1, 0] ∧
       P ^ 3 = 1 ∧ B ^ 3 = 1 ∧ Subgroup.closure {P, B} = ⊤ := by
-  obtain ⟨ω, hω⟩ := w183_exists_omega (K := K) hK
+  obtain ⟨ω, hω⟩ := GLTheoremA.u42_exists_cube_root (K := K) hK
   refine ⟨ω, w183_P (K := K), w183_B ω, hω, ?_, ?_, ?_, ?_, ?_⟩
   · change ((w183_Pgl (K := K) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       !![0, 1, 0; 0, 0, 1; 1, 0, 0]

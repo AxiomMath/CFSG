@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BaseReduction
 public import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 

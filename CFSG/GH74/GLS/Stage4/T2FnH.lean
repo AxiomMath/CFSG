@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -37,7 +41,7 @@ theorem t2C_Y1 (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinter :
   have huw₂ := huw w₂ hw₂u
   have hcaseK : ∀ y ∈ K₁ ⊔ K₂, y * u = u * y → y ∈ H ∨ ∃ h ∈ H, y = h * (w₁ * w₂) := by
     intro y hy hyu
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm y).1 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm y).1 hy
     have ha' : u * a * u⁻¹ ∈ K₁ := hn₁ u huC a ha
     have hb' : u * b * u⁻¹ ∈ K₂ := hn₂ u huC b hb
     have hab : (u * a * u⁻¹) * (u * b * u⁻¹) = a * b := by
@@ -52,7 +56,7 @@ theorem t2C_Y1 (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinter :
           _ = b * (u * b * u⁻¹)⁻¹ := by group
       rw [h1]
       exact K₂.mul_mem hb (K₂.inv_mem hb')
-    rcases t2C_zpowers_cases hzz (hinter hmem) with h0 | h1
+    rcases zpowers_cases hzz (hinter hmem) with h0 | h1
     ·
       left
       have h0a : u * a * u⁻¹ = a := by
@@ -143,7 +147,7 @@ theorem t2C_Y1 (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinter :
   · exact hcaseK y hyK hyu
   ·
     have hys : y * s₀⁻¹ ∈ K₁ ⊔ K₂ :=
-      t2C_outer_coset hidx hyC (hHC hs₀H) hyK hs₀K
+      mul_inv_mem_of_relIndex_two hidx hyC (hHC hs₀H) hyK hs₀K
     have hs₀u : s₀ * u = u * s₀ := hHc s₀ hs₀H u huH
     have hs₀u' : s₀⁻¹ * u = u * s₀⁻¹ := by
       have : s₀⁻¹ * (s₀ * u) * s₀⁻¹ = s₀⁻¹ * (u * s₀) * s₀⁻¹ := by rw [hs₀u]
@@ -215,7 +219,7 @@ theorem t2C_normH
     exact ⟨(hH₂ _ hxK).2 (hfu' x hxu), hxK⟩
   have hfH₀ : ∀ x ∈ H₀, f * x * f⁻¹ ∈ H₀ := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm' x).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm' x).1 hx
     have e : f * (a * b) * f⁻¹ = (f * a * f⁻¹) * (f * b * f⁻¹) := by group
     rw [e]
     exact H₀.mul_mem (Subgroup.mem_sup_left (hfH₁ a ha)) (Subgroup.mem_sup_right (hfH₂ b hb))
@@ -239,7 +243,7 @@ theorem t2C_normH
   · exact hg hgH
   ·
     have hrel : ∀ x ∈ H, x ∉ H₀ → ∀ y ∈ H, y ∉ H₀ → x * y⁻¹ ∈ H₀ :=
-      fun x hx hx0 y hy hy0 => t2C_outer_coset hidx hx hy hx0 hy0
+      fun x hx hx0 y hy hy0 => mul_inv_mem_of_relIndex_two hidx hx hy hx0 hy0
     by_cases hh'₀ : h' ∈ H₀
     ·
       apply hw₀H

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.Inputs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.AutRankThree.GLThreeOf
 public import CFSG.RankThree.PartOne.KF.F1322OmegaSeven
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -34,13 +35,6 @@ private theorem isLowDimSimpleSection_statedSL (q : ℕ) [Fact q.Prime] :
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod q)).symm
     (Subgroup.map_center_eq _)⟩)
 
-private theorem isSimpleGroup_GL_three_two : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.ComponentInitial.nonempty_GL_three_two_equiv_PSL_two_seven
-  have : IsSimpleGroup PSL(2, ZMod 7) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; norm_num)
-  exact e.isSimpleGroup
-
 private theorem isLowDimSimpleSection_of_five_le (hB : CFSG.RankThree.PartOne.ExtBloomMitchell)
     {q : ℕ} [Fact q.Prime] (hq5 : 5 ≤ q) {Y : Subgroup (GL (Fin 3) (ZMod q))}
     (hY : CFSG.IsQuasisimple Y) (hirr : IsIrreducibleOn Y) :
@@ -58,7 +52,7 @@ private theorem isLowDimSimpleSection_of_five_le (hB : CFSG.RankThree.PartOne.Ex
     exact Or.inl (nonempty_quot_center_equiv hY e)
   · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (nonempty_quot_center_equiv hY e)))))
-  · have := isSimpleGroup_GL_three_two
+  · have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (nonempty_quot_center_equiv hY e)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hA6)))))

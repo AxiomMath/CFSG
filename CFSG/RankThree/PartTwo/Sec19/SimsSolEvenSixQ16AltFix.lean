@@ -156,7 +156,7 @@ theorem klein4_le_dZero : klein4 ({4, 5} : Finset (Fin 6))ᶜ ≤ dZero := by
   · exact b2_mem_dZero
   · exact dZero.mul_mem b1_mem_dZero b2_mem_dZero
 
-private theorem barInd_add_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
+public theorem barInd_add_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
     barInd A + barInd B = barInd (symmDiff A B) := by
   unfold barInd
   rw [← QuotientAddGroup.mk_add]
@@ -166,21 +166,21 @@ private theorem barInd_add_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
   by_cases hA : i ∈ A <;> by_cases hB : i ∈ B <;> simp [hA, hB]
   rfl
 
-private theorem barInd_sub_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
+public theorem barInd_sub_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
     barInd A - barInd B = barInd (symmDiff A B) := by
   have h : barInd B + barInd B = 0 := by
     rw [barInd_add_barInd_aux, symmDiff_self, Finset.bot_eq_empty, barInd_empty]
   rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right h, barInd_add_barInd_aux]
 
-private theorem barInd_eq_zero_iff_aux {I : Finset (Fin 6)} :
+public theorem barInd_eq_zero_iff_aux {I : Finset (Fin 6)} :
     barInd I = 0 ↔ I = ∅ ∨ I = Finset.univ := by
   rw [← barInd_empty (n := 6), barInd_eq_barInd_iff, Finset.compl_empty]
 
-private theorem barInd_eq_zBar_iff_aux {I : Finset (Fin 6)} :
+public theorem barInd_eq_zBar_iff_aux {I : Finset (Fin 6)} :
     barInd I = zBar ↔ I = {4, 5} ∨ I = {0, 1, 2, 3} := by
   rw [zBar, barInd_eq_barInd_iff, compl_45]
 
-private theorem exists_barInd_of_mem_range_aux {v : permBar 6}
+public theorem exists_barInd_of_mem_range_aux {v : permBar 6}
     (hv : v ∈ Set.range (heartToBar (n := 6))) :
     ∃ I : Finset (Fin 6), Even I.card ∧ v = barInd I := by
   obtain ⟨a, rfl⟩ := hv
@@ -196,7 +196,7 @@ private theorem exists_barInd_of_mem_range_aux {v : permBar 6}
   rw [Nat.even_iff]
   omega
 
-private theorem barInd_mem_range_aux {I : Finset (Fin 6)} (hI : Even I.card) :
+public theorem barInd_mem_range_aux {I : Finset (Fin 6)} (hI : Even I.card) :
     barInd I ∈ Set.range (heartToBar (n := 6)) := by
   have key : ∀ I : Finset (Fin 6), Even I.card → ∑ i, indVec I i = 0 := by decide +kernel
   have hx : indVec I ∈ evenWeight 6 := by

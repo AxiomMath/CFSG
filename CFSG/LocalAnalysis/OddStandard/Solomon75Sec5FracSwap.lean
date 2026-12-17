@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracEnd
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FracDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,19 +36,6 @@ theorem frac_map_conj_subgroupOf {C₀ : Subgroup X} {r : X} (hr : r ∈ C₀) (
     refine ⟨⟨a, haC⟩, ha, ?_⟩
     apply Subtype.ext
     simpa [MulAut.conj_apply] using hax
-
-omit [Finite X] in
-theorem eq_one_or_eq_of_mem_zpowers {u x : X} (hu : u * u = 1) (hx : x ∈ Subgroup.zpowers u) :
-    x = 1 ∨ x = u := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hu2 : u ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact hu
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' m
-  · left
-    rw [hk, zpow_mul, hu2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hu2, one_zpow, one_mul, zpow_one]
 
 theorem swap_witness_eq (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
     {A A' : Subgroup X} (hA : Sec5Comp X n (normalizer (Z : Set X)) A)
@@ -140,7 +130,7 @@ theorem swap_witness_eq (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
     have hnorm : Subgroup.zpowers u ≤ normalizer (pPrimeCoreOf 2 B : Set X) := by
       rw [Subgroup.zpowers_le]
       exact le_normalizer_oddCoreOf B hB.2.1
-    obtain ⟨o, ho, k, hk, hok⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+    obtain ⟨o, ho, k, hk, hok⟩ := (mem_sup_of_normalizing
       (pPrimeCoreOf 2 B) (Subgroup.zpowers u) (fun x hx => hnorm hx) w).1 hwsup
     have hkZ : k ∈ Z := (Subgroup.zpowers_le.2 huZ) hk
     have hoZ : o ∈ Z := by
@@ -150,7 +140,7 @@ theorem swap_witness_eq (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
     have ho1 : o = 1 :=
       eq_one_of_mem_of_mem_odd (oddCoreOf B) Z (odd_card_oddCoreOf B) h.isPGroup_Z hoZ ho
     rw [ho1, one_mul] at hok
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hk with hk1 | hk1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 hk with hk1 | hk1
     · exact hw1 (hok.symm.trans hk1)
     · have : u' = 1 := by
         have h2 : u * u' = u := hok.symm.trans hk1
@@ -187,7 +177,7 @@ theorem swap_witness_eq (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({tC} : Set ↥Cw)).map Cw.subtype =
       Cw ⊓ centralizer ({s} : Set X) := by
-    rw [centralizer_singleton_subgroup hsCw, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hsCw, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔXpc : IsPCompIn 2 (Cw ⊓ centralizer ({s} : Set X)) ΔX := by
     refine ⟨le_inf hΔXw hΔXs, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 Cw.subtype Cw.subtype_injective hΔt).2 hΔpc

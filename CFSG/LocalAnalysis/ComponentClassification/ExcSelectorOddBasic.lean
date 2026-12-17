@@ -41,7 +41,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2022
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LieType.AlgebraicGroups.OddG2F4E8AllInvolutionComponents
@@ -55,6 +54,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.LieType.Chevalley.GraphFixedRankOneImage
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -83,7 +85,7 @@ theorem not_smallType_of_subgroupEquiv {C' : Type} [Group C'] {F : Subgroup G}
     rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   set ψ : F →* C' := F'.subtype.comp e.toMonoidHom with hψ
   have hψi : Function.Injective ψ := Subtype.val_injective.comp e.injective
-  have h2 := isComponentOf_map_of_injective ψ hψi h1
+  have h2 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map ψ hψi h1
   have htop : (⊤ : Subgroup F).map ψ = F' := by
     rw [← MonoidHom.range_eq_map, hψ, MonoidHom.range_comp, MonoidHom.range_eq_top.2
       e.surjective, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -109,16 +111,6 @@ theorem not_smallType_of_center_eq_bot_of_sl2 [Finite F] (hF : ringChar F ≠ 2)
 
 variable {K : Type} [Field K]
 
-theorem ringChar_subfield_ne_two (hK : ringChar K ≠ 2) (S : Subfield K) : ringChar S ≠ 2 := by
-  intro h
-  have h0 : ((2 : ℕ) : S) = 0 := by
-    rw [← h]
-    exact ringChar.Nat.cast_ringChar
-  apply Ring.two_ne_zero hK
-  have := congrArg S.subtype h0
-  rw [map_natCast, map_zero] at this
-  exact_mod_cast this
-
 theorem adjointGroup_odd_not_smallType {τ : Tag} [Finite K] (hK : ringChar K ≠ 2) :
     ¬ SmallType (adjointGroup τ K) := by
   have i : Fin τ.rank := ⟨0, by cases τ <;> decide⟩
@@ -134,27 +126,6 @@ theorem sl2Map_injective {F' : Type} [Field F'] (f : F →+* F') :
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact f.injective this
 
-theorem orbitRankOneHom_E6_singleton_injective' (hK : ringChar K ≠ 2) (σ : K →+* K)
-    (a : Fin TwistTag.E6.foldedTag.rank) (ha : (TwistTag.E6.orbit a).card = 1) :
-    Function.Injective (orbitRankOneHom TwistTag.E6 K σ a) := by
-  obtain ⟨R, hRu, -, hRH, hRW, -, -, -, -, hRformula⟩ :=
-    exceptional_fixed_rank_one_central_image TwistTag.E6 K σ a
-  have hR : R = orbitRankOneHom TwistTag.E6 K σ a :=
-    SL2_hom_ext (fun s => by rw [hRu, orbitRankOneHom_uSL])
-      (fun u => by rw [hRH, orbitRankOneHom_HSL]) (by rw [hRW, orbitRankOneHom_WSL])
-  have hform : ∀ g, R g = simpleRootSL2 TwistTag.E6.tag K (TwistTag.E6.orbitMin a)
-      (Matrix.SpecialLinearGroup.map (orbitField TwistTag.E6 K σ a).subtype g) := by
-    intro g
-    rw [hRformula (simpleRootSL2 TwistTag.E6.tag K) (fun i c => simpleRootSL2_uSL i c)
-      (fun i u => simpleRootSL2_HSL i u) (fun i => simpleRootSL2_WSL i) g, ha]
-    simp only [List.range_one, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-      mul_one, pow_zero, Equiv.Perm.coe_one, id_eq]
-    rfl
-  rw [← hR]
-  intro A B hAB
-  rw [hform, hform] at hAB
-  exact sl2Map_injective _ (simpleRootSL2_injective hK _ hAB)
-
 theorem graphFixedRootGroup_E6_odd_not_smallType [Finite K] (hK : ringChar K ≠ 2)
     (σ : K →+* K) (hσ : Function.Surjective σ) :
     ¬ SmallType (graphFixedRootGroup TwistTag.E6 K σ) := by
@@ -163,7 +134,7 @@ theorem graphFixedRootGroup_E6_odd_not_smallType [Finite K] (hK : ringChar K ≠
   exact not_smallType_of_center_eq_bot_of_sl2 (ringChar_subfield_ne_two hK _)
     (center_graphFixedRootGroup_eq_bot hσ)
     ((orbitRankOneHom TwistTag.E6 K σ a).codRestrict _ fun A => range_orbitRankOneHom_le a ⟨A, rfl⟩)
-    (fun A B h => orbitRankOneHom_E6_singleton_injective' hK σ a ha (congrArg Subtype.val h))
+    (fun A B h => RankThree.Chevalley.orbitRankOneHom_E6_singleton_injective hK σ a ha (congrArg Subtype.val h))
 
 theorem graphFixedRootGroup_D4_odd_not_smallType [Finite K] (hK : ringChar K ≠ 2)
     (σ : K ≃+* K) (hσ : σ ^ 3 = 1) :

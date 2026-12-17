@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step312W
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentZ
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,7 +108,7 @@ theorem step312_concl (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H.ρ
       rw [hspan]
       exact D.cl_mem_clSub hw hwQ
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hcw
-    rcases Sec312.zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       exact Or.inl ((D.cl_eq_zero_iff hwQ).mp hc.symm)
     · rw [one_smul] at hc

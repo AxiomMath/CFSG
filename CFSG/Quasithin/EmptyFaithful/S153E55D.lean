@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E55C
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -15,14 +19,6 @@ namespace S153E55
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_comm {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {a : G}
-    (ha : a ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, x * y = a := by
-  have hle : Y ≤ Subgroup.normalizer (X : Set G) := le_sup_right.trans (sup_le_normalizer_left h)
-  have e := Subgroup.coe_mul_of_right_le_normalizer_left X Y hle
-  have ha' : a ∈ ((X ⊔ Y : Subgroup G) : Set G) := ha
-  rw [e] at ha'
-  exact ha'
 
 theorem conj_commute_on_center {A P : Subgroup G} (hAP : ∀ a ∈ A, ∀ p ∈ P, a * p = p * a)
     {y y' : G} (hc : y * y' * y⁻¹ * y'⁻¹ ∈ P) (hy : y ∈ Subgroup.normalizer (A : Set G))
@@ -54,7 +50,7 @@ theorem sq_eq_one_of_decomp [Finite G] {A V : Subgroup G}
   obtain ⟨hsup, -⟩ := CFSG.QuasithinUnique.Setup.Layer.coprime_abelian_decomp A
     (Subgroup.zpowers y₂) hAN hNab hcop
   have hdA : ∀ d ∈ ⁅A, Subgroup.zpowers y₂⁆, d ∈ A := fun d hd =>
-    CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hAN hd
+    comm_le_of_le_normalizer hAN hd
   have hcomm : ∀ x ∈ A ⊓ Subgroup.centralizer (↑(Subgroup.zpowers y₂) : Set G),
       ∀ d ∈ ⁅A, Subgroup.zpowers y₂⁆, x * d = d * x := fun x hx d hd => hAab x hx.1 d (hdA d hd)
   obtain ⟨e, he, d, hd, rfl⟩ := mem_sup_of_comm hcomm (hsup ▸ ha)
@@ -87,10 +83,6 @@ theorem sq_eq_one_of_decomp [Finite G] {A V : Subgroup G}
     _ = e * (e * d) * d := by rw [hAab d hdA' e heA]
     _ = (e * e) * (d * d) := by group
     _ = 1 := by rw [h1, h2, one_mul]
-
-theorem normalizer_le_normalizer_centerOf (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer ((centerOf P : Subgroup G) : Set G) :=
-  B2F.le_normalizer_inf le_rfl (B2F.normalizer_le_normalizer_centralizer P)
 
 theorem isElemAbelian_centerOf {P : Subgroup G} (h : ∀ a ∈ centerOf P, a * a = 1) :
     IsElemAbelian 2 (centerOf P) :=

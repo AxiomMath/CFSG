@@ -178,7 +178,7 @@ theorem fix_y24 : ∀ s, mat24 (toMat (xB s)) *ᵥ y24 = y24 := by decide +kerne
 theorem rep24_fix
     {x : Fin 24 → ZMod 2} (hx : x ∈ fixU rep24) : x = 0 ∨ x = y24 := by
   have hx' : ∀ s, mat24 (toMat (xB s)) *ᵥ x = x := fun s => by
-    rw [← rep24_of_inv (xM_eq_toMat s) (xE_mul_self s)]
+    rw [← rep24_of_inv (CertificateChecks.Batch17026.xM_eq_toMat_1 s) (CertificateChecks.Batch17000.xE_mul_self_0 s)]
     exact hx _ (xE_mem s)
   obtain ⟨c, rfl⟩ := eq_smul_of_rank rank_rep24 y24_ne fix_y24 hx'
   rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl
@@ -280,8 +280,8 @@ theorem rep24_Th_checks : ∀ s : Fin 4,
 
 theorem rep24_type (s : Fin 4) :
     Th rep24 s y24 = 0 ↔ J24 s = true := by
-  rw [Th_apply, map_mul, mul_apply_eq_comp, rep24_of_inv (yM_eq_toMat s) (yE_mul_self s),
-    rep24_of_inv (xM_eq_toMat s) (xE_mul_self s), rep24_Th_checks]
+  rw [Th_apply, map_mul, mul_apply_eq_comp, rep24_of_inv (CertificateChecks.Batch17026.yM_eq_toMat_2 s) (CertificateChecks.Batch17000.yE_mul_self_1 s),
+    rep24_of_inv (CertificateChecks.Batch17026.xM_eq_toMat_1 s) (CertificateChecks.Batch17000.xE_mul_self_0 s), rep24_Th_checks]
   cases J24 s
   · simp [y24_ne]
   · simp

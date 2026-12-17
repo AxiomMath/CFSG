@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32A58a
 public import CFSG.Quasithin.H13.L32AC33c
 public import CFSG.Quasithin.H13.L32AC47k
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.SteinbergBRAutGL32
 
 public section
 
@@ -50,15 +53,6 @@ theorem exists_comm_three_of_sylow [Finite Y] (E : Y ≃* A6.SL3.S) {P : Subgrou
     apply hu1
     rw [hus, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, h1, map_one]
 
-theorem eq_one_of_mem_of_commute {N : Subgroup Y} (hZ : Subgroup.center ↥N = ⊥) {z : Y}
-    (hzN : z ∈ N) (hz : ∀ n ∈ N, z * n = n * z) : z = 1 := by
-  have h1 : (⟨z, hzN⟩ : ↥N) ∈ Subgroup.center ↥N := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hz g g.2).symm
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact congrArg Subtype.val h1
-
 theorem exists_inner_of_gl32 {N : Subgroup Y} (E : ↥N ≃* GL32) {y : Y}
     (hyN : y ∈ Subgroup.normalizer (N : Set Y)) (hy3 : y ^ 3 = 1) :
     ∃ k ∈ N, k ^ 3 = 1 ∧ ∀ n ∈ N, y * n * y⁻¹ = k * n * k⁻¹ := by
@@ -72,7 +66,7 @@ theorem exists_inner_of_gl32 {N : Subgroup Y} (E : ↥N ≃* GL32) {y : Y}
       Subtype.ext (by simpa using hy3)
     show (MulAut.conjNormal (⟨y, hyN⟩ : ↥(Subgroup.normalizer (N : Set Y)))) ^ 3 = 1
     rw [← map_pow, h1, map_one]
-  obtain ⟨c, hc⟩ := G58.exists_conj_of_pow_three E' α hα3
+  obtain ⟨c, hc⟩ := A5.L32.exists_conj_of_pow_three E' α hα3
   refine ⟨((c : ↥(Subgroup.normalizer (N : Set Y))) : Y), Subgroup.mem_subgroupOf.mp c.2, ?_,
     fun n hn => ?_⟩
   · have hcen : c ^ 3 ∈ Subgroup.center ↥(N.subgroupOf (Subgroup.normalizer (N : Set Y))) := by
@@ -121,7 +115,7 @@ theorem eq_one_of_centralizes_two [Finite Y] (hm : Open.pRank 3 (⊤ : Subgroup 
   have hbn : Subgroup.zpowers (b' : Y) ≤ Subgroup.normalizer
       ((Subgroup.zpowers (a' : Y) : Subgroup Y) : Set Y) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem_fin fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     have h1 : Commute (b' : Y) ((a' : Y) ^ i) := (Commute.zpow_right hab.symm i)
     rw [h1.eq, mul_inv_cancel_right]
@@ -135,7 +129,7 @@ theorem eq_one_of_centralizes_two [Finite Y] (hm : Open.pRank 3 (⊤ : Subgroup 
     have hpN : p ∈ N₁ := (Subgroup.zpowers_le.mpr a'.2) hp
     have hqN : q ∈ N₂ := (Subgroup.zpowers_le.mpr b'.2) hq
     have hp1 : p = 1 := by
-      refine eq_one_of_mem_of_commute hZ₁ hpN fun n hn => ?_
+      refine eq_one_of_comm_of_center hZ₁ hpN fun n hn => ?_
       have h1 : p = y * q⁻¹ := by rw [hpq]; group
       have h2 : q⁻¹ * n = n * q⁻¹ := (hc n hn _ (inv_mem hqN)).symm
       calc p * n = y * (q⁻¹ * n) := by rw [h1]; group
@@ -145,12 +139,12 @@ theorem eq_one_of_centralizes_two [Finite Y] (hm : Open.pRank 3 (⊤ : Subgroup 
         _ = n * p := by rw [← h1]
     rw [hp1, one_mul] at hpq
     rw [hpq] at hy₂
-    exact hy1 (hpq.trans (eq_one_of_mem_of_commute hZ₂ hqN hy₂))
+    exact hy1 (hpq.trans (eq_one_of_comm_of_center hZ₂ hqN hy₂))
   · intro haC
-    exact ha1 (eq_one_of_mem_of_commute hZ₁ a'.2 fun n hn =>
+    exact ha1 (eq_one_of_comm_of_center hZ₁ a'.2 fun n hn =>
       (Subgroup.mem_centralizer_iff.mp haC n hn).symm)
   · intro hbC
-    exact hb1 (eq_one_of_mem_of_commute hZ₂ b'.2 fun n hn =>
+    exact hb1 (eq_one_of_comm_of_center hZ₂ b'.2 fun n hn =>
       (Subgroup.mem_centralizer_iff.mp hbC n hn).symm)
   · rw [hy3]
     exact one_mem _

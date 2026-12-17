@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.SimpleNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,43 +15,11 @@ variable {H : Type u} [Group H]
 
 section General
 
-theorem map_conj_centralizer_singleton (c z : H) :
-    (Subgroup.centralizer ({z} : Set H)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * z * c⁻¹} : Set H) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    calc c * w * c⁻¹ * (c * z * c⁻¹) = c * (w * z) * c⁻¹ := by group
-      _ = c * (z * w) * c⁻¹ := by rw [hw]
-      _ = c * z * c⁻¹ * (c * w * c⁻¹) := by group
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, by group⟩
-    calc c⁻¹ * y * c * z = c⁻¹ * (y * (c * z * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * z * c⁻¹ * y) * c := by rw [hy]
-      _ = z * (c⁻¹ * y * c) := by group
-
-theorem nonempty_centralizer_conj_equiv (c z : H) :
-    Nonempty (Subgroup.centralizer ({z} : Set H) ≃*
-      Subgroup.centralizer ({c * z * c⁻¹} : Set H)) :=
-  ⟨((Subgroup.centralizer ({z} : Set H)).equivMapOfInjective (MulAut.conj c).toMonoidHom
-    (MulAut.conj c).injective).trans
-      (MulEquiv.subgroupCongr (map_conj_centralizer_singleton c z))⟩
-
 theorem le_centralizer_of_mem_centerOf {S : Subgroup H} {z : H} (hz : z ∈ centerOf S) :
     S ≤ Subgroup.centralizer ({z} : Set H) := by
   intro s hs
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 s hs
-
-theorem mem_center_centralizer_singleton (z : H) :
-    (⟨z, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
-      Subgroup.centralizer ({z} : Set H)) ∈
-        Subgroup.center (Subgroup.centralizer ({z} : Set H)) := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.property)
 
 theorem eq_of_isConj_of_mem_center {G : Type*} [Group G] {y z : G}
     (hz : z ∈ Subgroup.center G) (h : IsConj y z) : y = z := by
@@ -60,24 +29,13 @@ theorem eq_of_isConj_of_mem_center {G : Type*} [Group G] {y z : G}
     group
   rw [hy, Subgroup.mem_center_iff.mp hz c⁻¹, mul_assoc, inv_mul_cancel, mul_one]
 
-theorem centralizer_subgroupOf {C V : Subgroup H} (hVC : V ≤ C) :
-    Subgroup.centralizer ((V.subgroupOf C : Subgroup C) : Set C) =
-      (Subgroup.centralizer (V : Set H)).subgroupOf C := by
-  ext c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    exact congrArg Subtype.val (h ⟨v, hVC hv⟩ hv)
-  · intro h w hw
-    exact Subtype.ext (h w hw)
-
 theorem outerAutomizerIndex_subgroupOf {C V : Subgroup H} (hVC : V ≤ C)
     (hN : Subgroup.normalizer (V : Set H) ≤ C) :
     outerAutomizerIndex (V.subgroupOf C) = outerAutomizerIndex V := by
   have hcent : Subgroup.centralizer (V : Set H) ≤ C :=
     (Subgroup.centralizer_le_normalizer _).trans hN
   unfold outerAutomizerIndex
-  rw [← Subgroup.subgroupOf_normalizer_eq hVC, centralizer_subgroupOf hVC,
+  rw [← Subgroup.subgroupOf_normalizer_eq hVC, subgroupOf_centralizer_eq hVC,
     ← Subgroup.subgroupOf_sup hVC hcent, Subgroup.relIndex_subgroupOf hN]
 
 end General
@@ -105,7 +63,7 @@ theorem semidihedral_centralizer_isQGroup (hH : IsQDGroup H) (hn : 4 ≤ n) (S :
   let SC : Sylow 2 C := S.subtype hSC
   let fC : SemidihedralGroup n ≃* SC := f.trans (Subgroup.subgroupOfEquivOfLe hSC).symm
   set ιC := FocalFusion.ambientHom n (SC : Subgroup C) fC with hιC
-  have hzcen : ιC (z n) ∈ Subgroup.center C := mem_center_centralizer_singleton (ι (z n))
+  have hzcen : ιC (z n) ∈ Subgroup.center C := self_mem_center_centralizer (ι (z n))
   have ha : ¬ IsConj (ιC (s n)) (ιC (z n)) := by
     intro h
     exact s_ne_z hn (FocalFusion.ambientHom_injective n _ fC
@@ -150,12 +108,12 @@ theorem wreathed_centralizer_isQGroup (hH : IsQDGroup H) (hn : 2 ≤ n) (S : Syl
   set C := Subgroup.centralizer ({z0} : Set H) with hC
   have hzS : z0 ∈ centerOf (S : Subgroup H) := by
     rw [centerOf_eq_modelCenter hn S e]
-    exact wreath_x_mem_modelCenter S e
+    exact CompatibleFamilies.x_mem_modelCenter S e
   have hSC : (S : Subgroup H) ≤ C := le_centralizer_of_mem_centerOf hzS
   let SC : Sylow 2 C := S.subtype hSC
   let eC : (SC : Subgroup C) ≃* Wreath (2 ^ n) := (Subgroup.subgroupOfEquivOfLe hSC).trans e
   have hzcen : wreathModelHom SC eC (Original.x (2 ^ n)) ∈ Subgroup.center C :=
-    mem_center_centralizer_singleton z0
+    self_mem_center_centralizer z0
   have ha : ¬ IsConj (wreathModelHom SC eC (Original.x2 (2 ^ n)))
       (wreathModelHom SC eC (Original.x (2 ^ n))) := by
     intro h
@@ -216,10 +174,10 @@ theorem IsQDGroup.centralizer_isQGroup (hH : IsQDGroup H) (x : H) (hx : orderOf 
         wreathed_centralizer_isQGroup hH hw.1 S e⟩
       apply le_centralizer_of_mem_centerOf
       rw [centerOf_eq_modelCenter hw.1 S e]
-      exact wreath_x_mem_modelCenter S e
+      exact CompatibleFamilies.x_mem_modelCenter S e
   obtain ⟨c, hc⟩ := isConj_iff.mp (hH.involutions_isConj z0 x hz0 hx)
   subst hc
-  obtain ⟨σ⟩ := nonempty_centralizer_conj_equiv c z0
+  obtain ⟨σ⟩ := gzNo_nonempty_centralizer_conj c z0
   exact ⟨IsQGroup.of_mulEquiv σ hQ, fun h hh => (hh.of_le S hSC).of_mulEquiv σ⟩
 
 end Main

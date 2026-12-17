@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsEleven
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem ten_four_rank {x : G} (hx : x ∈ rconj (centerOf (uA V V₁)) g)
   have hTmπ : ∀ u ∈ uA V V₁, Tm (D.π u) = D.π (x * u * x⁻¹ * u⁻¹) := by
     intro u hu
     have h1 : x * u * x⁻¹ * u⁻¹ ∈ uA V V₁ :=
-      (uA V V₁).mul_mem (HatU.conj_mem hxN hu) ((uA V V₁).inv_mem hu)
+      (uA V V₁).mul_mem (conj_mem_of_mem_normalizer' hxN hu) ((uA V V₁).inv_mem hu)
     have h2 := D.π_mul _ h1 u hu
     have e : x * u * x⁻¹ * u⁻¹ * u = x * u * x⁻¹ := by group
     rw [e] at h2
@@ -66,12 +68,12 @@ theorem ten_four_rank {x : G} (hx : x ∈ rconj (centerOf (uA V V₁)) g)
   have hπZV : ∀ y ∈ centerOf (uA V V₁) ⊔ V,
       D.π y ∈ Submodule.span (ZMod 2) {D.π a} := by
     intro y hy
-    obtain ⟨c, hc, v, hv, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-      (A := centerOf (uA V V₁)) (B := V)
+    obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup'
+      (H := centerOf (uA V V₁)) (K := V)
       (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.2 v (le_uA V V₁ hv)).symm) hy
     rw [D.π_mul c hc.1 v (le_uA V V₁ hv), (HatU.π_eq_zero_iff D hc.1).mpr hc, zero_add]
     rcases hcases v hv with h1 | h1 | h1 | h1
-    · rw [h1, HatU.π_one D]
+    · rw [h1, HatModelU.π_one D]
       exact Submodule.zero_mem _
     · rw [h1, hπz]
       exact Submodule.zero_mem _

@@ -4,13 +4,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFHeA
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4L2Inv
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax.FiveFL2
 
 open CFSG Subgroup CFSG.GorensteinWalter CFSG.ComponentClassification.AutL2Facts
-open CFSG.ComponentClassification.SolMax.FiveFHe (HasOddA card_eq_card_ker_mul)
+open CFSG.ComponentClassification.SolMax.FiveFHe (HasOddA)
 open CatalogueSchreierLinearTwo (semilinearAction semilinearAction_inr semilinearEquivAut)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
@@ -42,14 +45,14 @@ theorem card_eq_25_of_hasOddA (hpp : IsOddPrimePower (Nat.card F))
   let eLS : S ≃* L := S.equivMapOfInjective _ (fixedSubgroup α).subtype_injective
   have hLp : ⁅L, L⁆ = L := by rw [hLdef, ← map_commutator, hSp]
   have hLcard : Nat.card L = Nat.card ρ.ker * 60 := by
-    rw [← Nat.card_congr eLS.toEquiv, card_eq_card_ker_mul hρ, hA]
+    rw [← Nat.card_congr eLS.toEquiv, ABGLocalTools.card_eq_card_ker_mul_of_surjective hρ, hA]
   have hLb : L ≠ ⊥ := by
     intro h0
     rw [h0, card_bot] at hLcard
     have : 0 < Nat.card ρ.ker := Nat.card_pos
     omega
   have hfixL : ∀ y ∈ L, α y = y := fun y hy => hL hy
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hpp
+  have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hpp
   obtain ⟨g, hgα⟩ := (semilinearEquivAut F).surjective α
   have hgα' : semilinearAction F g = α := hgα
   have hgs : (semilinearEquivAut F).symm α = g := by
@@ -88,7 +91,7 @@ theorem card_eq_25_of_hasOddA (hpp : IsOddPrimePower (Nat.card F))
     exact incl_injective F (this.trans (map_one _).symm)
   refine ⟨?_, hr⟩
   have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hgg) hg1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hpp g hgo hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hpp g hgo hr
   have hσσ' : g.right * g.right = 1 := by
     have := congrArg SemidirectProduct.right hgg
     simpa using this
@@ -145,7 +148,7 @@ theorem card_eq_25_of_hasOddA (hpp : IsOddPrimePower (Nat.card F))
     exact (Nat.odd_pow_iff two_ne_zero).mp this
   have hN'card : Nat.card N' = Nat.card K₀ * (Nat.card K₀ ^ 2 - 1) / 2 := by
     rw [← Nat.card_congr (e₁.trans e₂).toEquiv,
-      psl2_card_formula K₀ (isOddPrimePower_of_odd_card K₀ hodd₀)]
+      psl2_card_formula K₀ (GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd K₀ hodd₀)]
   have hK₀3 : 3 ≤ Nat.card K₀ := by
     have h1 : 1 < Nat.card K₀ := Finite.one_lt_card
     obtain ⟨k, hk⟩ := hodd₀
@@ -178,7 +181,7 @@ theorem card_eq_25_of_hasOddA (hpp : IsOddPrimePower (Nat.card F))
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ρ.ker with h | h
     · rw [h, card_bot]
     · exfalso
-      have h1 := card_eq_card_ker_mul hρ
+      have h1 := ABGLocalTools.card_eq_card_ker_mul_of_surjective hρ
       rw [h, card_top, hA] at h1
       have : 0 < Nat.card S := Nat.card_pos
       omega

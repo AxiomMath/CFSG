@@ -14,7 +14,7 @@ theorem asc81bNineTwo_of (h : FFModuleTheorem) : Asc81bNineTwo := by
   have hSL := le_normalizer_of_isWeakSBlock hX hA hL
   let _ := blockVCommGroup S L
   have hV2 : ∀ v : ↥(blockV S L), v ^ 2 = 1 := fun v =>
-    Subtype.ext ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf
+    Subtype.ext ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian
       (pCoreOf 2 (L ⊔ S))).2 (v : G) v.2)
   have hFF := isFFModule_autOn_blockV hA hL hSL
   have hhyp := ffHyp_autOn hA hL hSL hX

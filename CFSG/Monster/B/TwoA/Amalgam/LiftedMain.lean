@@ -433,7 +433,7 @@ theorem exists_unitaryQuotient_of
   exists_flagQuotient_liftParabolic (P := Pc 0) (N := Nc 0)
     (by rw [ker_chamberRho, ker_chamberLeft_eq hker]) ha
     (injOn_coverProj_typesOff hpanel hres2 hres3 hsize ha 0) (Pc_le_Eam 0) (Nc_le_Pc 0 0)
-    (Nc_le_Bam 0) (Nc_zero ▸ cQ_mem_N1)
+    (Nc_le_Bam 0) (Nc_zero ▸ CFSG.Monster.B.TwoA.Sp8.cQ_mem_N1)
     (bijOn_liftParabolic_of hconn hpanel hres2 hres3 hsize hres hPi ha 0) rhoP1
     rhoP1_surjective fun g => by rw [← MonoidHom.mem_ker, ker_rhoP1, Subgroup.mem_subgroupOf]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B15P4Layer2Final
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import CFSG.Quasithin.H13.A5X1367d
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem isComponentOf_conj {X K : Subgroup (MulAut ↥S.Uv)} (hK : IsComponentOf
     rwa [show X.map (MulAut.conj g).toMonoidHom = X from hXg] at h
   · exact (CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (K.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)
-      (B1Red.isQuasisimple_of_open hq)) |> B1Red.isQuasisimple_to_open
+      (B1Red.isQuasisimple_of_open hq)) |> LocalAnalysis.GLTheoremA.T263.DX.open_of_native
 
 theorem JGv_le_centralizer
     (hcent : ∀ K, IsComponentOf K (autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv) →
@@ -102,7 +103,7 @@ theorem false_of_qs_normal_JGv
     {N : Subgroup (MulAut ↥S.Uv)} (hNJ : N ≤ S.JGv) (hNn : ∀ x ∈ S.JGv, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hq : CFSG.IsQuasisimple ↥N) : False := by
   have hNcomp : IsComponentOf N (autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv) := by
-    refine ⟨hNJ.trans S.JGv_le_GvS, ?_, B1Red.isQuasisimple_to_open hq⟩
+    refine ⟨hNJ.trans S.JGv_le_GvS, ?_, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
     have hJn : (N.subgroupOf S.JGv).Normal :=
       (Subgroup.normal_subgroupOf_iff hNJ).2 fun h k hh hk => hNn k hk h hh
     refine IsSubnormal.step hNJ hJn ?_
@@ -113,9 +114,9 @@ theorem false_of_qs_normal_JGv
   have hab : ⁅N, N⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact hNJ.trans hc
-  have hperf := S153L.comp_perfect_of_isQuasisimple hq
+  have hperf := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
   rw [hab] at hperf
-  exact SBc3.ne_bot_of_isQuasisimple hq hperf.symm
+  exact S152V.ne_bot_of_quasisimple hq hperf.symm
 
 end Setting
 

@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_normal_five_complement {X : Type*} [Group X] [Finite X]
   have hP0 : Nat.card (P0 : Subgroup X) = 5 := by
     rw [Sylow.card_eq_multiplicity P0, hXcard]
     have : (2 ^ b * 5).factorization 5 = 1 := by
-      rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
     rw [this, pow_one]
@@ -195,121 +196,6 @@ theorem card_le_four_of_faithful_of_card_five {X : Type*} [Group X] [Finite X] {
     exact mul_inv_eq_iff_eq_mul.mp h1
   have := Nat.card_le_card_of_injective φ hinj
   rwa [IsCyclic.card_mulAut, hP, Nat.totient_prime (by norm_num)] at this
-
-theorem nonempty_mulEquiv_dihedralGroup_of_cyclic_reflection {X : Type*} [Group X] [Finite X]
-    (C : Subgroup X) (hC : IsCyclic C) (w : X) (hw_not_mem : w ∉ C) (hw_sq : w * w = 1)
-    (hw_inv : ∀ c : X, c ∈ C → w * c * w⁻¹ = c⁻¹) (hindex : C.index = 2) :
-    Nonempty (X ≃* DihedralGroup (Nat.card C)) := by
-  classical
-  let e : Multiplicative (ZMod (Nat.card C)) ≃* C :=
-    zmodCyclicMulEquiv hC
-  let rot : ZMod (Nat.card C) → X := fun i =>
-    (e (Multiplicative.ofAdd i) : C)
-  have hrot_mem (i : ZMod (Nat.card C)) : rot i ∈ C :=
-    (e (Multiplicative.ofAdd i)).property
-  have hrot_add (i j : ZMod (Nat.card C)) :
-      rot (i + j) = rot i * rot j := by
-    exact congrArg Subtype.val (e.map_mul
-      (Multiplicative.ofAdd i) (Multiplicative.ofAdd j))
-  have hrot_neg (i : ZMod (Nat.card C)) :
-      rot (-i) = (rot i)⁻¹ := by
-    exact congrArg Subtype.val (e.map_inv (Multiplicative.ofAdd i))
-  have hrot_zero : rot 0 = 1 := by
-    exact congrArg Subtype.val e.map_one
-  have hw_inv_eq : w⁻¹ = w :=
-    (eq_inv_of_mul_eq_one_left hw_sq).symm
-  have hw_mul_rot (i : ZMod (Nat.card C)) :
-      w * rot i = rot (-i) * w := by
-    calc
-      w * rot i = (w * rot i * w⁻¹) * w := by
-        rw [hw_inv_eq, mul_assoc, hw_sq, mul_one]
-      _ = (rot i)⁻¹ * w := by rw [hw_inv (rot i) (hrot_mem i)]
-      _ = rot (-i) * w := by rw [hrot_neg]
-  have hrot_mul_w (i : ZMod (Nat.card C)) :
-      rot i * w = w * rot (-i) := by
-    calc
-      rot i * w = rot (-(-i)) * w := by rw [neg_neg]
-      _ = w * rot (-i) := (hw_mul_rot (-i)).symm
-  let hom : DihedralGroup (Nat.card C) →* X :=
-    { toFun := fun x => match x with
-        | DihedralGroup.r i => rot i
-        | DihedralGroup.sr i => w * rot i
-      map_one' := hrot_zero
-      map_mul' := by
-        rintro (i | i) (j | j)
-        · change rot (i + j) = rot i * rot j
-          exact hrot_add i j
-        · change w * rot (j - i) = rot i * (w * rot j)
-          calc
-            w * rot (j - i) = w * rot (-i + j) := by
-              rw [sub_eq_add_neg, add_comm]
-            _ = w * (rot (-i) * rot j) := by rw [hrot_add]
-            _ = (w * rot (-i)) * rot j := by rw [mul_assoc]
-            _ = (rot i * w) * rot j := by rw [hrot_mul_w]
-            _ = rot i * (w * rot j) := by rw [mul_assoc]
-        · change w * rot (i + j) = (w * rot i) * rot j
-          rw [hrot_add, mul_assoc]
-        · change rot (j - i) = (w * rot i) * (w * rot j)
-          calc
-            rot (j - i) = rot (-i + j) := by
-              rw [sub_eq_add_neg, add_comm]
-            _ = rot (-i) * rot j := hrot_add (-i) j
-            _ = (w * rot i) * (w * rot j) := by
-              calc
-                rot (-i) * rot j = (w * w) * (rot (-i) * rot j) := by
-                  rw [hw_sq, one_mul]
-                _ = (w * (w * rot (-i))) * rot j := by
-                  simp only [mul_assoc]
-                _ = (w * (rot i * w)) * rot j := by
-                  rw [hrot_mul_w]
-                _ = (w * rot i) * (w * rot j) := by
-                  simp only [mul_assoc] }
-  have hhom_injective : Function.Injective hom := by
-    rintro (i | i) (j | j) hij
-    · apply congrArg DihedralGroup.r
-      change rot i = rot j at hij
-      have heq : Multiplicative.ofAdd i = Multiplicative.ofAdd j := by
-        apply e.injective
-        apply Subtype.ext
-        exact hij
-      exact congrArg Multiplicative.toAdd heq
-    · exfalso
-      apply hw_not_mem
-      change rot i = w * rot j at hij
-      have hwrj : w * rot j ∈ C := by
-        rw [← hij]
-        exact hrot_mem i
-      exact (C.mul_mem_cancel_right (hrot_mem j)).mp hwrj
-    · exfalso
-      apply hw_not_mem
-      change w * rot i = rot j at hij
-      have hwri : w * rot i ∈ C := by
-        rw [hij]
-        exact hrot_mem j
-      exact (C.mul_mem_cancel_right (hrot_mem i)).mp hwri
-    · apply congrArg DihedralGroup.sr
-      change w * rot i = w * rot j at hij
-      have heq : Multiplicative.ofAdd i = Multiplicative.ofAdd j := by
-        apply e.injective
-        apply Subtype.ext
-        exact mul_left_cancel hij
-      exact congrArg Multiplicative.toAdd heq
-  have hhom_surjective : Function.Surjective hom := by
-    intro x
-    by_cases hx : x ∈ C
-    · obtain ⟨i, hi⟩ := e.surjective ⟨x, hx⟩
-      refine ⟨DihedralGroup.r i.toAdd, ?_⟩
-      exact congrArg Subtype.val hi
-    · have hxw : w * x ∈ C := by
-        rw [Subgroup.mul_mem_iff_of_index_two hindex]
-        simp [hw_not_mem, hx]
-      obtain ⟨i, hi⟩ := e.surjective ⟨w * x, hxw⟩
-      refine ⟨DihedralGroup.sr i.toAdd, ?_⟩
-      change w * rot i.toAdd = x
-      have hi' : rot i.toAdd = w * x := congrArg Subtype.val hi
-      rw [hi', ← mul_assoc, hw_sq, one_mul]
-  exact ⟨(MulEquiv.ofBijective hom
-    ⟨hhom_injective, hhom_surjective⟩).symm⟩
 
 
 theorem nonempty_mulEquiv_dihedralGroup_five {X : Type*} [Group X] [Finite X] {P S : Subgroup X}
@@ -411,7 +297,7 @@ private theorem nonempty_mulEquiv_hol_of_card_twenty {X : Type*} [Group X] [Fini
     rw [hX] at h1
     have h3 : (20 : ℕ).factorization 2 = 2 := by
       have : (20 : ℕ) = 2 ^ 2 * 5 := by norm_num
-      rw [this, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 5)]
     rw [h3] at h1

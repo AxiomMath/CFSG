@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylTorusCoord
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockPerm
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf SpJoin
 
 namespace GGHalf
-
-private theorem mulSingle_ofAdd_eq_pow_gen {p k : ℕ} [NeZero p] (i : Fin k) (c : ZMod p) :
-    (Pi.mulSingle i (Multiplicative.ofAdd c) : Fin k → Multiplicative (ZMod p)) =
-      Pi.mulSingle i (Multiplicative.ofAdd 1) ^ c.val := by
-  rw [← Pi.mulSingle_pow, ← ofAdd_nsmul]
-  congr 1
-  congr 1
-  rw [nsmul_eq_mul, mul_one, ZMod.natCast_zmod_val]
-
-private theorem hom_ext_mulSingle_gen {p k : ℕ} [NeZero p] {M : Type*} [Monoid M]
-    {F₁ F₂ : (Fin k → Multiplicative (ZMod p)) →* M}
-    (h : ∀ i, F₁ (Pi.mulSingle i (Multiplicative.ofAdd 1)) =
-              F₂ (Pi.mulSingle i (Multiplicative.ofAdd 1))) : F₁ = F₂ := by
-  refine MonoidHom.pi_ext fun i x => ?_
-  rw [← ofAdd_toAdd x, mulSingle_ofAdd_eq_pow_gen, map_pow, map_pow, h i]
 
 private theorem coordPerm_mulSingle_gen {p k : ℕ} (σ : Equiv.Perm (Fin k))
     (i : Fin k) (g : Multiplicative (ZMod p)) :
@@ -178,7 +164,7 @@ private theorem conj_coordPerm (n : ℕ)
         ((Subgroup.subtype (halfTorus n)).comp Φ.toMonoidHom)) =
       ((Subgroup.subtype (halfTorus n)).comp
         (Φ.toMonoidHom.comp (coordPermHom 3 ((n + 1) / 2) σ))) := by
-    refine hom_ext_mulSingle_gen (p := 3) fun i => ?_
+    refine SpCoord.hom_ext_mulSingle (p := 3) fun i => ?_
     have h1 : ((Φ (Pi.mulSingle i (Multiplicative.ofAdd 1)) : ↥(halfTorus n)) :
         SpecialLinearGroup (Fin (n + 1)) F2) = omegaBlock n (blk n i) := hΦ i
     have h2 : ((Φ (Pi.mulSingle (σ i) (Multiplicative.ofAdd 1)) : ↥(halfTorus n)) :
@@ -232,7 +218,7 @@ private theorem conj_coordInv (n : ℕ)
         ((Subgroup.subtype (halfTorus n)).comp Φ.toMonoidHom)) =
       ((Subgroup.subtype (halfTorus n)).comp
         (Φ.toMonoidHom.comp (coordInvHom 3 ((n + 1) / 2) j))) := by
-    refine hom_ext_mulSingle_gen (p := 3) fun i => ?_
+    refine SpCoord.hom_ext_mulSingle (p := 3) fun i => ?_
     by_cases hij : i = j
     · rw [hij]
       have h1 : ((Φ (Pi.mulSingle j (Multiplicative.ofAdd 1)) : ↥(halfTorus n)) :

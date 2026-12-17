@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.E2.Action
 public import CFSG.GH74.E2.Local
 public import CFSG.GH74.E2.CaseIINoComp
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

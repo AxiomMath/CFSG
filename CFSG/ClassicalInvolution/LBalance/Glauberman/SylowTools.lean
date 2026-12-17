@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -109,3 +110,74 @@ theorem isSylowOf_le_of_le_normalizer {T N H : Subgroup Ω} (hT : IsSylowOf p T 
 end SylowTools
 
 end CFSG.ClassicalInvolution.GlaubermanAut
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+open CFSG.ABGLocalTools in
+public theorem torA_frattini_ker {Γ Q : Type*} [Group Γ] [Finite Γ] [Group Q] {p : ℕ}
+    [Fact p.Prime]
+    (ψ : Γ →* Q) (hcop : Nat.Coprime p (Nat.card ψ.ker)) {T : Subgroup Γ} (hT : IsPGroup p T)
+    {j : Γ} (hj : ψ j ∈ Subgroup.normalizer ((T.map ψ : Subgroup Q) : Set Q)) :
+    ∃ n ∈ Subgroup.normalizer (T : Set Γ), ψ n = ψ j := by
+  classical
+  set K := ψ.ker with hK
+  set H : Subgroup Γ := K ⊔ T with hH
+  have hTH : IsSylowOf p T H := by
+    rw [isSylowOf_iff]
+    refine ⟨le_sup_right, hT, ?_⟩
+    rw [hH, relIndex_sup_eq_relIndex_of_normal K T]
+    intro hdvd
+    exact ((Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcop)
+      (hdvd.trans (Subgroup.index_dvd_card (T.subgroupOf K)))
+  set Tj : Subgroup Γ := T.map (MulAut.conj j).toMonoidHom with hTj
+  have hmemTj : ∀ y, y ∈ Tj ↔ j⁻¹ * y * j ∈ T := by
+    intro y
+    rw [hTj, Subgroup.mem_map_equiv]
+    simp [MulAut.conj_symm_apply]
+  have hTjH : Tj ≤ H := by
+    intro y hy
+    rw [hmemTj] at hy
+    have h1 : ψ y ∈ T.map ψ := by
+      have h2 := (Subgroup.mem_normalizer_iff.mp hj (ψ (j⁻¹ * y * j))).mp
+        (Subgroup.mem_map_of_mem ψ hy)
+      have e : ψ j * ψ (j⁻¹ * y * j) * (ψ j)⁻¹ = ψ y := by
+        rw [← map_inv, ← map_mul, ← map_mul]
+        congr 1
+        group
+      rwa [e] at h2
+    obtain ⟨t', ht', hψ⟩ := h1
+    have hk : y * t'⁻¹ ∈ K := by
+      rw [hK, MonoidHom.mem_ker, map_mul, map_inv, ← hψ, mul_inv_cancel]
+    have : y = (y * t'⁻¹) * t' := by group
+    rw [this]
+    exact Subgroup.mul_mem_sup hk ht'
+  have hcardTj : Nat.card Tj = Nat.card T :=
+    Subgroup.card_map_of_injective (MulAut.conj j).injective
+  have hTjS : IsSylowOf p Tj H := isSylowOf_of_card hTjH (by rw [hcardTj]; exact hTH.card_eq)
+  obtain ⟨x, hxH, hx⟩ := CFSG.ClassicalInvolution.GlaubermanAut.isSylowOf_exists_conj hTH hTjS
+  obtain ⟨k, hk, t, htT, hkt⟩ := Subgroup.mem_sup_of_normal_left.mp hxH
+  subst hkt
+  refine ⟨k⁻¹ * j, ?_, ?_⟩
+  · rw [Subgroup.mem_normalizer_iff]
+    intro y
+    have h1 : y ∈ T ↔ j * y * j⁻¹ ∈ Tj := by
+      rw [hmemTj]
+      have : j⁻¹ * (j * y * j⁻¹) * j = y := by group
+      rw [this]
+    have h2 : (j * y * j⁻¹ ∈ Tj) ↔ (k * t)⁻¹ * (j * y * j⁻¹) * (k * t) ∈ T := hx _
+    have h3 : (k * t)⁻¹ * (j * y * j⁻¹) * (k * t) =
+        t⁻¹ * ((k⁻¹ * j) * y * (k⁻¹ * j)⁻¹) * t := by group
+    have h4 : t⁻¹ * ((k⁻¹ * j) * y * (k⁻¹ * j)⁻¹) * t ∈ T ↔
+        (k⁻¹ * j) * y * (k⁻¹ * j)⁻¹ ∈ T := by
+      constructor
+      · intro h
+        have := T.mul_mem (T.mul_mem htT h) (T.inv_mem htT)
+        simpa [mul_assoc] using this
+      · intro h
+        exact T.mul_mem (T.mul_mem (T.inv_mem htT) h) htT
+    rw [h1, h2, h3, h4]
+  · rw [map_mul, map_inv, MonoidHom.mem_ker.mp hk, inv_one, one_mul]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

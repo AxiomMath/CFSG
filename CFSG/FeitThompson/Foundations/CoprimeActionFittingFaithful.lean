@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Foundations.FittingCharacteristicNilpotent
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Foundations.FaithfulCoprimeBaseCentralizer
 import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 open SemidirectProduct
 
@@ -21,11 +22,6 @@ variable {G A : Type*} [Group G] [Group A] {φ : A →* MulAut G}
 instance instFiniteSemidirectProduct [Finite G] [Finite A] : Finite (G ⋊[φ] A) :=
   Finite.of_equiv _ equivProd.symm
 
-theorem conj_inl (x : G ⋊[φ] A) (g : G) :
-    x * inl g * x⁻¹ = inl (x.left * φ x.right g * x.left⁻¹) := by
-  refine SemidirectProduct.ext ?_ ?_ <;>
-    simp [SemidirectProduct.mul_left, SemidirectProduct.mul_right, mul_assoc]
-
 theorem map_inl_normal_of_characteristic (H : Subgroup G) [H.Characteristic] :
     (H.map (inl : G →* G ⋊[φ] A)).Normal := by
   constructor
@@ -36,10 +32,6 @@ theorem map_inl_normal_of_characteristic (H : Subgroup G) [H.Characteristic] :
     Subgroup.characteristic_iff_map_eq.1 ‹H.Characteristic› (φ x.right) ▸
       Subgroup.mem_map_of_mem _ hg
   exact (Subgroup.normal_of_characteristic H).conj_mem _ h1 _
-
-theorem range_inl_normal : ((inl : G →* G ⋊[φ] A).range).Normal := by
-  rw [range_inl_eq_ker_rightHom]
-  exact (rightHom (φ := φ)).normal_ker
 
 theorem natCard_range_inl : Nat.card ((inl : G →* G ⋊[φ] A).range) = Nat.card G :=
   Nat.card_congr (MonoidHom.ofInjective (inl_injective (φ := φ))).toEquiv.symm
@@ -75,7 +67,7 @@ theorem le_range_inl_of_normal_of_isPGroup (hcop : (Nat.card G).Coprime (Nat.car
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
-      exact (Subgroup.commute_of_normal_of_disjoint N _ hN range_inl_normal hdisj x h hx hh).symm
+      exact (Subgroup.commute_of_normal_of_disjoint N _ hN CFSG.instNormalRangeInl hdisj x h hx hh).symm
     exact hcentral.trans (centralizer_range_inl_le_range_inl hcop hφ)
 
 theorem pCore_semidirectProduct_le_range_inl (hcop : (Nat.card G).Coprime (Nat.card A))

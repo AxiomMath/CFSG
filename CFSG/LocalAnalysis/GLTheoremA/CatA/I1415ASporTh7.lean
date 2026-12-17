@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -25,7 +26,7 @@ theorem acompOK_z7 : ACompOK 7 (slpJ a b prog7 24 * slpJ a b prog7 25 ^ 6) := by
   have : Finite J :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   intro I hI
-  obtain ⟨hs, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab hp7 hI
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp7 hI
   have := hs
   have hd : 7 * Nat.card (PSimple 7 I) ∣ 1176 :=
     card_centralizer_z7 ▸ prime_mul_card_pSimple_dvd_cent hp7 orderOf_z7 hI.1
@@ -45,7 +46,7 @@ theorem acompOK_seven_J (k : J) (hk : orderOf k = 7) : ACompOK 7 k := by
     (matJ_injective (by simp only [matJ_mul]; exact hcomm)) h7x h7y hx1 hpow
     (by rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)])
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)])
     (fun i j hi hj hij => by
       obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
       refine ⟨m, matJ_injective ?_⟩
@@ -71,9 +72,9 @@ theorem arow_Th_seven
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     have hcC : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.OddKernel.card_Th_eq
-    obtain ⟨a, c, hac⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-      (S := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
+      CFSG.Sporadic.Th.card_nativeTh_kernel
+    obtain ⟨a, c, hac⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+      (Q := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
     refine ⟨e a, e c, fun h => hac ?_⟩
     exact e.injective ((e.map_mul a c).trans (h.trans (e.map_mul c a).symm))
   have b : ↥CFSG.Sporadic.Th.J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=

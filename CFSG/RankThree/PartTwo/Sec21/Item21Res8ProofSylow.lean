@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2110Res3ProofTwoThree
 import CFSG.RankThree.SubgroupLists.ExtraspecialCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -22,11 +23,6 @@ namespace Item21Res8Proof
 
 open Subgroup
 
-theorem map_eq_one_of_isPerfect {X A : Type*} [Group X] [CommGroup A] [Group.IsPerfect X]
-    (f : X →* A) (x : X) : f x = 1 :=
-  Group.Abelianization.commutator_le_ker f
-    (by rw [Group.IsPerfect.commutator_eq_top]; exact mem_top x)
-
 theorem mem_commutator_of_mem_center {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
     (S : Sylow 3 X) {z : X} (hz : z ∈ center X) (hzS : z ∈ (S : Subgroup X)) :
     (⟨z, hzS⟩ : (S : Subgroup X)) ∈ commutator (S : Subgroup X) := by
@@ -37,7 +33,7 @@ theorem mem_commutator_of_mem_center {X : Type*} [Group X] [Finite X] [Group.IsP
     have hzk : z ^ k ∈ center X := pow_mem hz k
     rw [mem_center_iff.mp hzk g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : H →* Group.Abelianization H) z key
-  rw [map_eq_one_of_isPerfect] at h1
+  rw [eq_one_of_perfect] at h1
   have h2 : (⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : H) ∈ commutator H := by
     rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
@@ -58,13 +54,13 @@ def commLeftHom {P : Type*} [Group P] (hclass : commutator P ≤ center P) (v : 
     P →* P where
   toFun u := ⁅u, v⁆
   map_one' := by simp
-  map_mul' a b := SubgroupLists.commutatorElement_mul_left hclass a b v
+  map_mul' a b := commutatorElement_mul_left_of_commutator_le_center_local hclass a b v
 
 def commRightHom {P : Type*} [Group P] (hclass : commutator P ≤ center P) (u : P) :
     P →* P where
   toFun v := ⁅u, v⁆
   map_one' := by simp
-  map_mul' a b := SubgroupLists.commutatorElement_mul_right hclass u a b
+  map_mul' a b := commutatorElement_mul_right_of_commutator_le_center_local hclass u a b
 
 theorem exists_noncentral_of_card_quotient_dvd_nine {P : Type*} [Group P] [Finite P]
     (Z₀ : Subgroup P) [Z₀.Normal] (hZ₀ : Z₀ ≤ center P)
@@ -139,7 +135,7 @@ theorem exists_noncentral_of_card_quotient_dvd_nine {P : Type*} [Group P] [Finit
   set w := ⁅x, y⁆ with hw
   have hw1 : w ≠ 1 := fun h => hxy (commutatorElement_eq_one_iff_mul_comm.mp h)
   have hw3 : w ^ 3 = 1 := by
-    rw [hw, ← SubgroupLists.commutatorElement_pow_left hclass,
+    rw [hw, ← class_two_commutator_pow_left hclass,
       commutatorElement_eq_one_iff_mul_comm]
     exact (mem_center_iff.mp (hpow x) y).symm
   have hcardw : Nat.card (zpowers w) ≤ 3 := by
@@ -243,7 +239,7 @@ theorem exists_noncentral_of_card_quotient_dvd_nine {P : Type*} [Group P] [Finit
   let cube : P →* P :=
     { toFun := fun u => u ^ 3
       map_one' := one_pow 3
-      map_mul' := fun u v => SubgroupLists.mul_pow_prime_eq (by norm_num) hclass hpow u v }
+      map_mul' := fun u v => classTwo_pthPower_hom (by norm_num) hclass hpow u v }
   have hker : cube.ker ≤ center P := by
     intro u hu
     rw [MonoidHom.mem_ker] at hu

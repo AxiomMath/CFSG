@@ -45,7 +45,7 @@ section J1
 open CFSG.Walter CFSG.Open in
 theorem genLoc4_s5 {J : Type} [Group J] (h : QShape5 J) : GenLoc4 J := by
   obtain ⟨e⟩ := h
-  exact (genLoc_of_mulEquiv (e.trans walterJ1EquivNative.symm).symm genLoc_walterJ1).genLoc4
+  exact (GenLoc.of_mulEquiv (e.trans walterJ1EquivNative.symm).symm genLoc_walterJ1).genLoc4
 
 theorem s5 {J : Type} [Group J] [Finite J] (hq : IsQuasisimple J) (h : QShape5 J) :
     WeakSig2NormG4 J :=

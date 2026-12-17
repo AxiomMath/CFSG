@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -14,30 +15,6 @@ open scoped Matrix
 section Basic
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem form_comm_zero {u v : Fin r ⊕ Fin r → K} (h : spForm r K u v = 0) :
-    spForm r K v u = 0 := by
-  rw [← spForm_isAlt.neg_eq, h, neg_zero]
-
-theorem spTransvection_comm_of_form_zero {u v : Fin r ⊕ Fin r → K}
-    (h : spForm r K u v = 0) (s t : K) :
-    spTransvection u s * spTransvection v t = spTransvection v t * spTransvection u s := by
-  have h' := form_comm_zero h
-  apply spLin_injective
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection u s * spTransvection v t) y =
-    spEnd (spTransvection v t * spTransvection u s) y
-  rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, spEnd_spTransvection,
-    spEnd_spTransvection, spEnd_spTransvection, spEnd_spTransvection]
-  simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, h, h',
-    mul_zero, add_zero]
-  abel
-
-theorem form_self_zero (v : Fin r ⊕ Fin r → K) : spForm r K v v = 0 :=
-  spForm_isAlt.self_eq_zero v
-
-theorem form_neg_left (u v : Fin r ⊕ Fin r → K) : spForm r K v u = -spForm r K u v :=
-  (spForm_isAlt.neg_eq u v).symm
 
 variable {J : StatedSp r K}
 
@@ -179,7 +156,7 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
       rw [hJc₂, hc₂def]
       simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
         smul_eq_mul, form_self_zero]
-      rw [form_neg_left x₂ (spEnd J x₂), ← hν₂def]
+      rw [LieType.SeitzGeneration.RootPair.spForm_antisymm x₂ (spEnd J x₂), ← hν₂def]
       ring
     rw [h1, hab, div_mul_cancel₀ _ hν₂]
   have hc₂0 : c₂ ≠ 0 := by
@@ -194,7 +171,7 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
   have hωc : spForm r K c (spEnd J c) = 0 := by
     rw [hJc, hcdef]
     simp only [map_add, map_neg, LinearMap.add_apply]
-    rw [horth _ hJxP _ hJc₂P, horth' c₂ hc₂ x hx, form_neg_left x (spEnd J x), hνc₂, ← hνdef]
+    rw [horth _ hJxP _ hJc₂P, horth' c₂ hc₂ x hx, LieType.SeitzGeneration.RootPair.spForm_antisymm x (spEnd J x), hνc₂, ← hνdef]
     ring
   set T : StatedSp r K := spTransvection c 1 * spTransvection (spEnd J c) 1 with hT
   have hTJ : T ∈ Subgroup.centralizer ({J} : Set (StatedSp r K)) := by
@@ -205,7 +182,7 @@ theorem sp_gen (h2 : (2 : K) ≠ 0) (hno : ∀ a : K, a * a ≠ -1)
       rw [hJ c, ← neg_one_smul K c, spTransvection_smul]
       simp
     rw [e3] at e2
-    have hcomm := spTransvection_comm_of_form_zero hωc 1 1
+    have hcomm := LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hωc 1 1
     have h : J * T * J⁻¹ = T := by
       calc J * T * J⁻¹ = (J * spTransvection c 1 * J⁻¹) *
             (J * spTransvection (spEnd J c) 1 * J⁻¹) := by rw [hT]; group

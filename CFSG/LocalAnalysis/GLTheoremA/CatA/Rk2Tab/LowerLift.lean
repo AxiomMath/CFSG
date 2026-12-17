@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Lift
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedSylowContainment
 public import CFSG.ClassicalInvolution.Sp62Rec.FourLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -19,7 +21,7 @@ theorem le_evenRank_of_normalizer {G : Type} [Group G] [Finite G] {r k : ℕ}
     (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank r hr hr2 _
       ⟨X, hX, hX2, rfl⟩)
 
-private theorem exists_isElemAbelian_le_comap {G : Type} [Group G] [Finite G]
+public theorem exists_isElemAbelian_le_comap {G : Type} [Group G] [Finite G]
     {N : Subgroup G} [N.Normal] {r : ℕ} (hr : r.Prime) (hrN : ¬ r ∣ Nat.card N)
     {E : Subgroup (G ⧸ N)} (hE : IsElemAbelian r E) :
     ∃ B : Subgroup G, B ≤ E.comap (QuotientGroup.mk' N) ∧ IsElemAbelian r B ∧
@@ -43,7 +45,7 @@ private theorem exists_isElemAbelian_le_comap {G : Type} [Group G] [Finite G]
       rw [MonoidHom.range_eq_top.2 hα, Subgroup.card_top] at h
       exact h
     have h2 : Nat.card ↥(E.comap π) = Nat.card E * Nat.card N :=
-      CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk N E
+      card_comap_mk N E
     have hEpos : 0 < Nat.card E :=
       Nat.card_pos_iff.2 ⟨⟨1, E.one_mem⟩, inferInstance⟩
     rw [h2, mul_comm (Nat.card α.ker) (Nat.card E)] at h1
@@ -55,7 +57,7 @@ private theorem exists_isElemAbelian_le_comap {G : Type} [Group G] [Finite G]
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
     · apply Subtype.ext
       apply Subtype.ext
-      exact isElemAbelian_commute hE (a : ↥E).2 (b : ↥E).2
+      exact RankThreeUC.S15.tiPair_comm hE (a : ↥E).2 (b : ↥E).2
     · apply Subtype.ext
       simpa using hE.2 (x : ↥E).1 (x : ↥E).2
   obtain ⟨B, hBelem, hBcard⟩ := rk2_lift_elemAbelian hr α hα hker htop
@@ -77,7 +79,7 @@ theorem le_evenRank_of_quotient {G : Type} [Group G] [Finite G] {N : Subgroup G}
   set H : Subgroup G := X.comap π with hH
   have hcardH : Nat.card H = Nat.card X * Nat.card N := by
     rw [hH]
-    exact CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk N X
+    exact card_comap_mk N X
   obtain ⟨B, hBle, hBelem, hBcard⟩ := exists_isElemAbelian_le_comap hr hrN hE
   have hBcard' : Nat.card B = r ^ k := by
     rw [hBcard, hEcard]
@@ -95,7 +97,7 @@ theorem le_evenRank_of_quotient {G : Type} [Group G] [Finite G] {N : Subgroup G}
     · exact (hr.coprime_iff_not_dvd).2 hrN
   obtain ⟨S, -, hSnorm⟩ :=
     CFSG.SignalizerFunctor.Helpers.normalized_pgroup_actor_sylow_containing r 2 hr
-      Nat.prime_two B H ⊥ (isPGroup_of_isElemAbelian hBelem) hBnle hcoprime bot_le
+      Nat.prime_two B H ⊥ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBelem) hBnle hcoprime bot_le
       (IsPGroup.of_bot (p := 2)) (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have hP2 : IsPGroup 2 ((S : Subgroup H).map H.subtype) := S.isPGroup.map H.subtype
   have h2H : 2 ∣ Nat.card H := by

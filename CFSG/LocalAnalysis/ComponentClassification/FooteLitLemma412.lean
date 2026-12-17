@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Rooted
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndPair
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -33,7 +34,7 @@ theorem foote_lemma_4_12 (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     exists_mem_sup_of_isKleinFour h hFI (isFooteM_conjugate h hM g) hV hVN
   have hwD := hVD hwV
   exact hp.false_of_inner h h47 hST hAsc h2An hA5 hE8 hK hcalc hM hH hPE
-    (orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hwV) hw1) (mem_inf.mp hwD).1
+    (orderOf_eq_prime (kleinFour_sq hV hwV) hw1) (mem_inf.mp hwD).1
     (mem_centralizer_singleton_iff.mp (mem_inf.mp hwD).2) hwin
 
 end CFSG.ComponentClassification.FooteLit

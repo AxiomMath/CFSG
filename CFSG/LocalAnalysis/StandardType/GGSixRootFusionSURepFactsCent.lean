@@ -241,10 +241,6 @@ open CFSG.ClassicalGroups.UnitaryFlag (unitarySU mem_unitarySU_iff)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {a : ℕ}
 
-theorem bar_eq_unitaryInvolution (h : UnitaryFieldData 2 a F) (c : F) :
-    h.bar c = unitaryInvolution F 2 a c := by
-  rw [UnitaryFieldData.bar_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
-
 theorem blocks_of_mem_centralizer {g : SU (unitaryInvolution F 2 a) 6}
     (hg : g ∈ Subgroup.centralizer {ggInvSU (unitaryInvolution F 2 a) 6 3}) :
     (∀ i j, ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) (lo i) (hi j) = 0) ∧
@@ -272,7 +268,7 @@ theorem blockA_mem_unitarySU (h : UnitaryFieldData 2 a F) {g : SU (unitaryInvolu
         (blockA ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F)).map
           (unitaryInvolution F 2 a) := by
       ext i j
-      exact bar_eq_unitaryInvolution h _
+      exact RootDetectSU.bar_eq h _
     rw [hmap]
     exact blockA_unitary _ h1 h2 g.2.2
 
@@ -426,7 +422,7 @@ theorem deltaMat_mem_SU {A : GL (Fin 3) F} (hA : A ∈ unitarySU 2 a F 3) :
     have hmap : (A : Matrix (Fin 3) (Fin 3) F).map (unitaryInvolution F 2 a) =
         (A : Matrix (Fin 3) (Fin 3) F).map h.bar := by
       ext i j
-      exact (bar_eq_unitaryInvolution h _).symm
+      exact (RootDetectSU.bar_eq h _).symm
     rw [hmap, hu]
   · have e1 : ∑ k : Fin 3, unitaryInvolution F 2 a (deltaMat (A : Matrix (Fin 3) (Fin 3) F)
         (hi (Fin.rev k)) (lo i)) * deltaMat (A : Matrix (Fin 3) (Fin 3) F) (lo k) (lo j) = 0 :=
@@ -479,7 +475,7 @@ theorem uMat_mem_SU {X : Matrix (Fin 3) (Fin 3) F} (hX : X ∈ skewHermMatrices 
     ext i j
     simp [Matrix.one_apply]
   · have hXij := (mem_skewHermMatrices_iff h).mp hX i j
-    rw [bar_eq_unitaryInvolution h] at hXij
+    rw [RootDetectSU.bar_eq h] at hXij
     have e1 : ∑ k : Fin 3, unitaryInvolution F 2 a (uMat X (hi (Fin.rev k)) (lo i)) *
         uMat X (lo k) (lo j) = unitaryInvolution F 2 a (X j i) := by
       rw [Finset.sum_eq_single j]

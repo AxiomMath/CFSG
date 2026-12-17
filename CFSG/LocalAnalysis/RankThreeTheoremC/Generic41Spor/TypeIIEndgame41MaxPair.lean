@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41Aux
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -81,7 +83,7 @@ theorem eg41_exists_centralizer_ne_bot_of_sylow {p : ℕ} [Fact p.Prime] (hS : S
     have h3 : 3 ≤ Open.pRank p F := by omega
     exact hesc (le_of_three_le_pRank_inf hD1 hp hM hH2
       (h3.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hprime (le_inf hFH.le hFM))))
-  have hrk : Open.pRank p H ≤ 2 := (pRank_eq_of_isSylowOf3 hprime hFH) ▸ hrkF
+  have hrk : Open.pRank p H ≤ 2 := (RankFourTheoremC.pRank_eq_of_isSylowOf hprime hFH) ▸ hrkF
   obtain ⟨hFab, hwcF⟩ := hF F hFH hUF hFM hrkF
   have hyp := eg41_endgame_hyp hS hU0 hp hp2 hM hU hUc hUP hxU hx1 hC hHtop hUS hrk hFH hUF hFM
     hFab hwcF
@@ -209,7 +211,7 @@ theorem eg41_false_of_plane_maxpair {p : ℕ} [Fact p.Prime] (hS : Setting G) (h
     hp2 hUp hUM hOle hOM hOcop hL43' hS₁ hS₁M hTloc hint hSO
   have hS2 : IsPGroup 2 (S₁ ⊓ T : Subgroup G) := hS₁.1.to_inf_left
   have hUS : U ≤ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ T hS₁.2.1 hT.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ T hS₁.2.1 hT.2.1
   have hesc : ¬ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) ≤ M :=
     relative_pair_intersection_normalizer_escapes M S₁ T hS₁.1 hS₁M hTM hint
   have hdata : EndgameData p M U (S₁ ⊓ T) R₀ :=

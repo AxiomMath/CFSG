@@ -6,8 +6,12 @@ import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 import all Init.Data.String.Defs
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 import Batteries.Tactic.Init
+import Std.Data.String.ToNat
 import Mathlib.Tactic.SplitIfs
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
 
 public section
 
@@ -71,18 +75,6 @@ theorem toks_space {o : List Char} (ho : ∀ c ∈ o, c.isDigit = true) (r : Lis
       exact absurd h (by decide)) ' ' rfl r]
   cases o <;> rfl
 
-theorem toNat!_of {s : String} {v : Nat} (h : s.toNat? = some v) : s.toNat! = v := by
-  unfold String.toNat? String.Slice.toNat? at h
-  unfold String.toNat! String.Slice.toNat!
-  split at h
-  · next hn =>
-    rw [ite_eq_left hn]
-    exact Option.some.inj h
-  · exact absurd h (by simp)
-
-theorem ofList_isEmpty (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  rw [Bool.eq_iff_iff, String.isEmpty_iff, String.ofList_eq_empty_iff, List.isEmpty_iff]
-
 theorem foldl_pieces : ∀ (ps : List (List Char)) (acc : Array Nat),
     (∀ p ∈ ps, ∀ c ∈ p, c.isDigit = true) →
     (ps.map String.ofList).foldl (fun a t => if t.isEmpty then a else a.push t.toNat!) acc =
@@ -94,7 +86,7 @@ theorem foldl_pieces : ∀ (ps : List (List Char)) (acc : Array Nat),
     by_cases hp : p.isEmpty = true
     · rw [ite_eq_left hp, foldl_pieces ps acc h', List.filter_cons_of_neg (by simp [hp])]
     · rw [ite_eq_right hp, foldl_pieces ps _ h', List.filter_cons_of_pos (by simpa using hp),
-        List.map_cons, CFSG.KS.DecLines.toNat!_of (CFSG.KS.SporSch.LyTxt.toNat_digits
+        List.map_cons, KC.YModel.TextSem.toNat!_of (CFSG.KS.SporSch.LyTxt.toNat_digits
           (h p (List.mem_cons.2 (Or.inl rfl))) (by simpa using hp))]
       simp [val]
 
@@ -166,18 +158,12 @@ theorem rest_init (d : List Char) : rest d [] false = encodeL (lns d) := by
   · rw [List.filter_cons_of_neg (by simp [hr])]
     simp
 
-theorem band_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem emit_true {t : Nat} {T : List Nat} {k : List Nat → Bool} (h : emit t T k = true) :
     ∃ R, T = t :: R ∧ k R = true := by
   cases T with
   | nil => exact absurd h Bool.false_ne_true
   | cons a R =>
-    obtain ⟨h1, h2⟩ := band_true (a := Nat.beq a t) (b := k R) h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (a := Nat.beq a t) (b := k R) h
     exact ⟨R, by rw [Nat.eq_of_beq_eq_true h1], h2⟩
 
 theorem emitIf_true {b : Bool} {t : Nat} {T : List Nat} {k : List Nat → Bool}
@@ -218,9 +204,6 @@ theorem run_head (ch : Char) (cs : List Char) (ne : Bool) (T : List Nat) :
   cases Nat.beq ch.toNat 10 <;> cases ne <;> rfl
 
 theorem lf_of {ch : Char} (h : Nat.beq ch.toNat 10 = true) : ch = '\n' :=
-  CFSG.KS.SporSch.LyTxt.char_of_beq h (by decide)
-
-theorem sp_of {ch : Char} (h : Nat.beq ch.toNat 32 = true) : ch = ' ' :=
   CFSG.KS.SporSch.LyTxt.char_of_beq h (by decide)
 
 theorem ne_lf {ch : Char} (h : ¬ Nat.beq ch.toNat 10 = true) : (ch == '\n') = false := by

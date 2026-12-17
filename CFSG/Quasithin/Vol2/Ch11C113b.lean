@@ -5,6 +5,13 @@ public import CFSG.RankThree.PerfectCover.HopfFormula
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,30 +24,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem pCore_eq_open_core (p : ℕ) (K : Type*) [Group K] :
-    CFSG.pCore p K = CFSG.Open.pCore p K := (CFSG.Open.pCore_eq_pCore p K).symm
-
-theorem pCoreOf_subgroupOf (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
-
-theorem L_le_normalizer_blockQ (L : Subgroup G) :
-    L ≤ Subgroup.normalizer ((blockQ L : Subgroup G) : Set G) :=
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
-
-theorem blockQ_le (L : Subgroup G) : blockQ L ≤ L := by
-  rw [blockQ, pCoreOf]
-  exact Subgroup.map_subtype_le _
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hH, Subgroup.mem_normalizer_iff_map_conj_eq.mp hK]
-
-theorem L_le_normalizer_blockU (L : Subgroup G) :
-    L ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_commutator (L_le_normalizer_blockQ L hx) (Subgroup.le_normalizer hx)
-
 theorem blockU_le_blockQ (L : Subgroup G) : blockU L ≤ blockQ L := by
   rw [blockU, Subgroup.commutator_le]
   intro p hp l hl
@@ -50,17 +33,6 @@ theorem blockU_le_blockQ (L : Subgroup G) : blockU L ≤ blockQ L := by
   rw [commutatorElement_def]
   have h2 := Subgroup.mul_mem _ hp h1
   simpa [mul_assoc] using h2
-
-theorem commutator_mem_blockU {L : Subgroup G} {p l : G} (hp : p ∈ blockQ L) (hl : l ∈ L) :
-    p * l * p⁻¹ * l⁻¹ ∈ blockU L := by
-  have := Subgroup.commutator_mem_commutator hp hl
-  rwa [commutatorElement_def] at this
-
-theorem mem_normalizer_of_map_le [Finite G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge h
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_pow_eq_one_of_mem_blockQ [Finite G] {L : Subgroup G} {p : G}
     (hp : p ∈ blockQ L) : ∃ c : ℕ, p ^ 2 ^ c = 1 := by
@@ -74,7 +46,7 @@ theorem pCoreOf_eq_blockU_of_card_three [Finite G] {L : Subgroup G} (hL : IsShor
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set P := pCoreOf 2 L with hP
   set U := blockU L with hU
-  have hPL : P ≤ L := blockQ_le L
+  have hPL : P ≤ L := blockQ_le_L L
   have hUP : U ≤ P := blockU_le_blockQ L
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hcyc : IsCyclic (↥L ⧸ CFSG.pCore 2 ↥L) := isCyclic_of_prime_card h3
@@ -107,7 +79,7 @@ theorem pCoreOf_eq_blockU_of_card_three [Finite G] {L : Subgroup G} (hL : IsShor
     group
   set N : Subgroup G := Subgroup.zpowers (g : G) ⊔ U with hN
   have hNL : N ≤ L := sup_le ((Subgroup.zpowers_le).mpr g.2) (hUP.trans hPL)
-  have hgU : (g : G) ∈ Subgroup.normalizer (U : Set G) := L_le_normalizer_blockU L g.2
+  have hgU : (g : G) ∈ Subgroup.normalizer (U : Set G) := C1GN.le_normalizer_blockU' L g.2
   have hPN : ∀ p ∈ P, p ∈ Subgroup.normalizer (N : Set G) := by
     intro p hp
     have hpL : p ∈ L := hPL hp
@@ -115,7 +87,7 @@ theorem pCoreOf_eq_blockU_of_card_three [Finite G] {L : Subgroup G} (hL : IsShor
     rw [hN, Subgroup.map_sup]
     have hUmap : U.map (MulAut.conj p).toMonoidHom ≤ U := by
       rintro _ ⟨u, hu, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hpL) u).mp hu
+      exact (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hpL) u).mp hu
     refine sup_le ?_ (hUmap.trans le_sup_right)
     rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
     have hc := commutator_mem_blockU hp g.2
@@ -129,7 +101,7 @@ theorem pCoreOf_eq_blockU_of_card_three [Finite G] {L : Subgroup G} (hL : IsShor
     obtain ⟨i, hi⟩ := hdecomp l
     refine ⟨i, ?_⟩
     have : ((g⁻¹ ^ i * l : ↥L) : G) ∈ P := by
-      rw [hP, ← Subgroup.mem_subgroupOf, pCoreOf_subgroupOf]
+      rw [hP, ← Subgroup.mem_subgroupOf, subgroupOf_pCoreOf_eq]
       exact hi
     simpa using this
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := by
@@ -224,19 +196,19 @@ theorem exists_hopf_surjective [Finite G] {L : Subgroup G} (hL : IsShort2 L)
       (f : CFSG.Open.griessHopfMultiplier (↥L ⧸ CFSG.pCore 2 ↥L) →*
         ↥(pCoreOf 2 L) ⧸ (blockU L).subgroupOf (pCoreOf 2 L)), Function.Surjective f := by
   classical
-  have hPL : pCoreOf 2 L ≤ L := blockQ_le L
+  have hPL : pCoreOf 2 L ≤ L := blockQ_le_L L
   have hUP : blockU L ≤ pCoreOf 2 L := blockU_le_blockQ L
   have hU' : ((blockU L).subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (hUP.trans hPL)).mpr (L_le_normalizer_blockU L)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (hUP.trans hPL)).mpr (C1GN.le_normalizer_blockU' L)
   have hU'' : ((blockU L).subgroupOf (pCoreOf 2 L)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUP).mpr
-      (hPL.trans (L_le_normalizer_blockU L))
+      (hPL.trans (C1GN.le_normalizer_blockU' L))
   refine ⟨hU'', ?_⟩
   set U' := (blockU L).subgroupOf L with hU'def
   set U'' := (blockU L).subgroupOf (pCoreOf 2 L) with hU''def
   have hU'P : U' ≤ (CFSG.pCore 2 ↥L).comap (MonoidHom.id ↥L) := by
     intro x hx
-    rw [Subgroup.comap_id, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+    rw [Subgroup.comap_id, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
     exact hUP hx
   let q : ↥L ⧸ U' →* ↥L ⧸ CFSG.pCore 2 ↥L :=
     QuotientGroup.map U' (CFSG.pCore 2 ↥L) (MonoidHom.id ↥L) hU'P
@@ -254,7 +226,7 @@ theorem exists_hopf_surjective [Finite G] {L : Subgroup G} (hL : IsShort2 L)
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
     have hlP : (l : G) ∈ pCoreOf 2 L := by
       rw [MonoidHom.mem_ker, hqmk, QuotientGroup.eq_one_iff] at hx
-      rw [← Subgroup.mem_subgroupOf, pCoreOf_subgroupOf]
+      rw [← Subgroup.mem_subgroupOf, subgroupOf_pCoreOf_eq]
       exact hx
     rw [Subgroup.mem_center_iff]
     intro y
@@ -282,13 +254,13 @@ theorem exists_hopf_surjective [Finite G] {L : Subgroup G} (hL : IsShort2 L)
       obtain ⟨p, rfl⟩ := QuotientGroup.mk_surjective y
       rw [MonoidHom.mem_ker]
       show q (QuotientGroup.mk (ι p)) = 1
-      rw [hqmk, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+      rw [hqmk, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       exact p.2
     · intro hx
       obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
       have hlP : (l : G) ∈ pCoreOf 2 L := by
         rw [MonoidHom.mem_ker, hqmk, QuotientGroup.eq_one_iff] at hx
-        rw [← Subgroup.mem_subgroupOf, pCoreOf_subgroupOf]
+        rw [← Subgroup.mem_subgroupOf, subgroupOf_pCoreOf_eq]
         exact hx
       exact ⟨QuotientGroup.mk ⟨l, hlP⟩, rfl⟩
   let e : ↥(pCoreOf 2 L) ⧸ U'' ≃* ↥q.ker :=
@@ -306,22 +278,13 @@ variable {L T : Subgroup G}
 
 theorem dlt_def (g u : G) : dlt g u = g * u * g⁻¹ * u⁻¹ := rfl
 
-theorem blockU_comm (hL : IsShort2 L) {u v : G} (hu : u ∈ blockU L) (hv : v ∈ blockU L) :
-    u * v = v * u := by
-  have hv' : v ∈ Subgroup.centralizer ((blockQ L : Subgroup G) : Set G) := (hL.2.2.1.1 hv).2
-  exact (Subgroup.mem_centralizer_iff.mp hv' u (blockU_le_blockQ L hu))
-
-theorem blockU_sq (hL : IsShort2 L) {u : G} (hu : u ∈ blockU L) : u * u = 1 := by
-  have := hL.2.2.1.2 u hu
-  rwa [pow_two] at this
-
 theorem dlt_mul (hL : IsShort2 L) {g u v : G}
     (hg : g ∈ Subgroup.normalizer ((blockU L : Subgroup G) : Set G))
     (hu : u ∈ blockU L) (hv : v ∈ blockU L) : dlt g (u * v) = dlt g u * dlt g v := by
   have hgu : g * u * g⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.mp hg u).mp hu
   have hgv : g * v * g⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.mp hg v).mp hv
-  have hc1 := blockU_comm hL hgv (Subgroup.inv_mem _ hu)
-  have hc2 := blockU_comm hL (Subgroup.inv_mem _ hu) (Subgroup.inv_mem _ hv)
+  have hc1 := AppC.blockU_comm_blockU hL hgv (Subgroup.inv_mem _ hu)
+  have hc2 := AppC.blockU_comm_blockU hL (Subgroup.inv_mem _ hu) (Subgroup.inv_mem _ hv)
   simp only [dlt_def]
   calc g * (u * v) * g⁻¹ * (u * v)⁻¹ = (g * u * g⁻¹) * ((g * v * g⁻¹) * v⁻¹ * u⁻¹) := by group
     _ = (g * u * g⁻¹) * ((g * v * g⁻¹) * (u⁻¹ * v⁻¹)) := by
@@ -353,7 +316,7 @@ theorem dlt_sq (hL : IsShort2 L) {g u : G}
       group
     rw [h1, dlt_mul hL hg hd hu]
   rw [e3]
-  have hsq := blockU_sq hL hd
+  have hsq := H13.Omega4.blockU_mul_self hL hd
   calc dlt g (dlt g u) * dlt g u * (dlt g u * u) * u⁻¹ =
       dlt g (dlt g u) * (dlt g u * dlt g u) := by group
     _ = dlt g (dlt g u) := by rw [hsq, mul_one]
@@ -460,47 +423,18 @@ section QAction
 
 variable {L T : Subgroup G}
 
-theorem mem_normalizer_inf' {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH x, hK x]
-
-theorem mem_normalizer_centralizer' {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (H : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx h hh
-    have hh' : g⁻¹ * h * g ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) h).mp hh
-      simpa using this
-    have := hx _ hh'
-    calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * h := by group
-  · intro hx h hh
-    have hh' : g * h * g⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-    have := hx _ hh'
-    calc h * x = g⁻¹ * ((g * h * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * h * g⁻¹)) * g := by rw [this]
-      _ = x * h := by group
-
 theorem commutator_blockU_le (L : Subgroup G) : ⁅blockU L, L⁆ ≤ blockU L := by
   rw [Subgroup.commutator_le]
   intro u hu l hl
   have h1 : l * u⁻¹ * l⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) u⁻¹).mp (Subgroup.inv_mem _ hu)
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) u⁻¹).mp (Subgroup.inv_mem _ hu)
   rw [commutatorElement_def]
   have h2 := Subgroup.mul_mem _ hu h1
   simpa [mul_assoc] using h2
 
 theorem blockU_eq_commutator [Finite G] (hL : IsShort2 L) : blockU L = ⁅blockU L, L⁆ := by
   have hLU₂ : L ≤ Subgroup.normalizer ((⁅blockU L, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_commutator (L_le_normalizer_blockU L hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator_of_mem (C1GN.le_normalizer_blockU' L hx) (Subgroup.le_normalizer hx)
   have key := forall_mem_of_pow hL.1 (L_le_normalizer_blockQ L) hLU₂ (fun l hl => ⟨1, ?_⟩)
   · apply le_antisymm _ (commutator_blockU_le L)
     show ⁅blockQ L, L⁆ ≤ ⁅blockU L, L⁆
@@ -515,7 +449,7 @@ theorem blockU_eq_commutator [Finite G] (hL : IsShort2 L) : blockU L = ⁅blockU
       have := Subgroup.inv_mem _ (commutator_mem_blockU hp hl)
       rw [hd]
       simpa [mul_assoc] using this
-    have hd2 : d * d = 1 := blockU_sq hL hdU
+    have hd2 : d * d = 1 := H13.Omega4.blockU_mul_self hL hdU
     have hc : l * d * l⁻¹ * d⁻¹ ∈ ⁅blockU L, L⁆ := by
       have := Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hdU hl)
       rw [commutatorElement_def] at this
@@ -526,17 +460,13 @@ theorem blockU_eq_commutator [Finite G] (hL : IsShort2 L) : blockU L = ⁅blockU
     rw [e, hd2, mul_one]
     exact hc
 
-theorem sup_le_normalizer_L (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-  sup_le (fun _ hx => Subgroup.le_normalizer hx) hTL
-
 theorem sup_le_normalizer_blockQ (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     L ⊔ T ≤ Subgroup.normalizer ((blockQ L : Subgroup G) : Set G) :=
   (sup_le_normalizer_L hTL).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
 
 theorem sup_le_normalizer_blockU (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     L ⊔ T ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_commutator (sup_le_normalizer_blockQ hTL hx) (sup_le_normalizer_L hTL hx)
+  mem_normalizer_commutator_of_mem (sup_le_normalizer_blockQ hTL hx) (sup_le_normalizer_L hTL hx)
 
 theorem Q_le_sup (L T : Subgroup G) : pCoreOf 2 (L ⊔ T) ≤ L ⊔ T := by
   rw [pCoreOf]
@@ -560,7 +490,7 @@ theorem commutator_Q_mem_blockQ [Finite G] (hTL : T ≤ Subgroup.normalizer (L :
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
     intro x hx
-    exact mem_normalizer_inf' (hQN (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQN (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer hx)
   exact hle ⟨h2, h1⟩
 
 end QAction
@@ -575,8 +505,8 @@ theorem Q_le_normalizer_blockU (hTL : T ≤ Subgroup.normalizer (L : Set G)) {q 
 
 theorem Q_le_normalizer_blockZ (hTL : T ≤ Subgroup.normalizer (L : Set G)) {q : G}
     (hq : q ∈ pCoreOf 2 (L ⊔ T)) : q ∈ Subgroup.normalizer ((blockZ L : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (Q_le_normalizer_blockU hTL hq)
-    (mem_normalizer_centralizer' (sup_le_normalizer_L hTL (Q_le_sup L T hq)))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Q_le_normalizer_blockU hTL hq)
+    (mem_normalizer_centralizer_of_mem_normalizer (sup_le_normalizer_L hTL (Q_le_sup L T hq)))
 
 theorem dlt_conj [Finite G] (hL : IsShort2 L) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     {q l y : G}
@@ -587,7 +517,7 @@ theorem dlt_conj [Finite G] (hL : IsShort2 L) (hTL : T ≤ Subgroup.normalizer (
   have hqy : q * y * q⁻¹ ∈ blockU L :=
     (Subgroup.mem_normalizer_iff.mp (Q_le_normalizer_blockU hTL hq) y).mp hy
   set w := l * (q * y * q⁻¹) * l⁻¹ with hw
-  have hwU : w ∈ blockU L := (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) _).mp hqy
+  have hwU : w ∈ blockU L := (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) _).mp hqy
   have hvw : v * w = w * v :=
     Subgroup.mem_centralizer_iff.mp (hL.2.2.1.1 hwU).2 v hvP
   calc dlt q (l * y * l⁻¹) = v * w * v⁻¹ * (l * y * l⁻¹)⁻¹ := by
@@ -629,7 +559,7 @@ theorem dlt_mem_blockZ [Finite G] (hL : IsShort2 L) (hTL : T ≤ Subgroup.normal
     apply mem_normalizer_of_map_le
     rintro _ ⟨v, hv, rfl⟩
     have hlv : l * v * l⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) v).mp hv.1
+      (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) v).mp hv.1
     refine ⟨hlv, ?_⟩
     show dlt q (l * v * l⁻¹) ∈ blockZ L
     rw [dlt_conj hL hTL hq hl hv.1]
@@ -666,7 +596,7 @@ theorem Q_centralizes_blockU [Finite G] (hL : IsShort2 L)
     intro v hv l hl
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hlv : l * v⁻¹ * l⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) v⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) v⁻¹).mp
         (Subgroup.inv_mem _ hv)
     have hd : dlt q ⁅v, l⁆ = 1 := by
       have e : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by
@@ -695,7 +625,7 @@ theorem comm_mem_blockU (hL : IsShort2 L) (hTL : T ≤ Subgroup.normalizer (L : 
   have hLQ : L ≤ Subgroup.normalizer ((pCoreOf 2 (L ⊔ T) : Subgroup G) : Set G) :=
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-  refine forall_mem_of_pow hL.1 hLQ (L_le_normalizer_blockU L) fun l hl => ⟨b, fun x hx => ?_⟩
+  refine forall_mem_of_pow hL.1 hLQ (C1GN.le_normalizer_blockU' L) fun l hl => ⟨b, fun x hx => ?_⟩
   set d := l * x * l⁻¹ * x⁻¹ with hd
   have hdP : d ∈ blockQ L := by
     have := Subgroup.inv_mem _ (commutator_Q_mem_blockQ hTL hx hl)
@@ -717,7 +647,7 @@ theorem comm_mem_blockU (hL : IsShort2 L) (hTL : T ≤ Subgroup.normalizer (L : 
     | succ k ih =>
       obtain ⟨u, hu, huk⟩ := ih
       have hlu : l * u * l⁻¹ ∈ blockU L :=
-        (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) u).mp hu
+        (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) u).mp hu
       refine ⟨l * u * l⁻¹ * e ^ k, Subgroup.mul_mem _ hlu (Subgroup.pow_mem _ heU k), ?_⟩
       have h1 : l ^ (k + 1) * x * (l ^ (k + 1))⁻¹ = l * (l ^ k * x * (l ^ k)⁻¹) * l⁻¹ := by
         group
@@ -762,9 +692,9 @@ theorem comm_Q_blockQ_mem_blockZ (hL : IsShort2 L) (hTL : T ≤ Subgroup.normali
   have hpQ : p ∈ pCoreOf 2 (L ⊔ T) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((blockQ_le L).trans le_sup_left) (sup_le_normalizer_blockQ hTL)
+      ((blockQ_le_L L).trans le_sup_left) (sup_le_normalizer_blockQ hTL)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hp
-  refine ⟨comm_mem_blockU hL hTL p (blockQ_le L hp) q hq, ?_⟩
+  refine ⟨comm_mem_blockU hL hTL p (blockQ_le_L L hp) q hq, ?_⟩
   have h := commutator_Q_Q_le_centralizer hL hTL
     (Subgroup.commutator_mem_commutator hpQ hq)
   rwa [commutatorElement_def] at h
@@ -775,7 +705,7 @@ theorem centralizes_of_comm_mem_blockZ [Finite G] {L : Subgroup G} (hL : IsShort
     (hcomm : ∀ l ∈ L, l * x * l⁻¹ * x⁻¹ ∈ blockZ L) : ∀ l ∈ L, l * x = x * l := by
   have hZ : ∀ z ∈ blockZ L, ∀ l ∈ L, l * z = z * l := fun z hz l hl =>
     (Subgroup.mem_centralizer_iff.mp hz.2 l hl)
-  have hZsq : ∀ z ∈ blockZ L, z * z = 1 := fun z hz => blockU_sq hL hz.1
+  have hZsq : ∀ z ∈ blockZ L, z * z = 1 := fun z hz => H13.Omega4.blockU_mul_self hL hz.1
   let N : Subgroup ↥L := (Subgroup.centralizer ({x} : Set G)).subgroupOf L
   have hmemN : ∀ a : ↥L, a ∈ N ↔ (a : G) * x = x * a := by
     intro a
@@ -846,7 +776,7 @@ theorem cocyc_mul_left (hβa : ∀ (ℓ : ↥L) (u v : ↥(blockU L)), (v : G) =
   have h2 := comm_mem_blockU hL hTL l₂ l₂.2 q hq
   have h1 := comm_mem_blockU hL hTL l₁ l₁.2 q hq
   have h3 : (l₁ : G) * (l₂ * q * (l₂ : G)⁻¹ * q⁻¹) * (l₁ : G)⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L l₁.2) _).mp h2
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L l₁.2) _).mp h2
   have e : (⟨((l₁ * l₂ : ↥L) : G) * q * ((l₁ * l₂ : ↥L) : G)⁻¹ * q⁻¹,
       comm_mem_blockU hL hTL _ (l₁ * l₂).2 q hq⟩ : ↥(blockU L)) =
       ⟨(l₁ : G) * (l₂ * q * (l₂ : G)⁻¹ * q⁻¹) * (l₁ : G)⁻¹, h3⟩ *
@@ -863,7 +793,7 @@ theorem cocyc_eq_zero_of_mem (hβk : β.ker = (blockZ L).subgroupOf (blockU L)) 
     (hq : q ∈ pCoreOf 2 (L ⊔ T)) {o : ↥L} (ho : o ∈ CFSG.pCore 2 ↥L) :
     cocyc hL hTL β hq o = 0 := by
   have hoP : (o : G) ∈ blockQ L := by
-    rw [blockQ, ← Subgroup.mem_subgroupOf, pCoreOf_subgroupOf]
+    rw [blockQ, ← Subgroup.mem_subgroupOf, subgroupOf_pCoreOf_eq]
     exact ho
   have hZ := comm_Q_blockQ_mem_blockZ hL hTL hq hoP
   have hker : (⟨o * q * (o : G)⁻¹ * q⁻¹, comm_mem_blockU hL hTL o o.2 q hq⟩ :
@@ -901,7 +831,7 @@ theorem cocyc_of_mem_blockU (hβa : ∀ (ℓ : ↥L) (u v : ↥(blockU L)), (v :
     cocyc hL hTL β huQ l = ρ (QuotientGroup.mk l : ↥L ⧸ CFSG.pCore 2 ↥L)
       (Multiplicative.toAdd (β ⟨u, hu⟩)) - Multiplicative.toAdd (β ⟨u, hu⟩) := by
   have hlu : (l : G) * u * (l : G)⁻¹ ∈ blockU L :=
-    (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L l.2) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L l.2) u).mp hu
   have e : (⟨l * u * (l : G)⁻¹ * u⁻¹, comm_mem_blockU hL hTL l l.2 u huQ⟩ : ↥(blockU L)) =
       ⟨l * u * (l : G)⁻¹, hlu⟩ * (⟨u, hu⟩ : ↥(blockU L))⁻¹ := rfl
   have h1 := hβa l ⟨u, hu⟩ ⟨_, hlu⟩ rfl
@@ -968,7 +898,7 @@ theorem relIndex_le_two_pow_finrank_H1 [Finite G] {L T : Subgroup G}
   have hU2 : blockU L ≤ Q := by
     have hPQ : blockQ L ≤ Q :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-        ((blockQ_le L).trans le_sup_left) (sup_le_normalizer_blockQ hTL)
+        ((blockQ_le_L L).trans le_sup_left) (sup_le_normalizer_blockQ hTL)
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
     exact (blockU_le_blockQ L).trans hPQ
   have hQT : Q ≤ T := by

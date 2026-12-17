@@ -114,3 +114,52 @@ theorem central_p_subgroup_prime_core_quotient (Z : Subgroup G) [Z.Normal]
     exact hpZ
 
 end CFSG
+
+end
+
+namespace CFSG.ComponentClassification.GS82PumpInputs.DPrime
+
+public theorem nonempty_coreQuotEquiv_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
+    [Finite B] (f : A →* B) (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker)) :
+    Nonempty (A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hc : (pPrimeCore 2 B).comap f = pPrimeCore 2 A :=
+    (prime_complement_kernel_core_preimage f hf fun h =>
+      (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)).1
+  let g : A →* B ⧸ pPrimeCore 2 B := (QuotientGroup.mk' _).comp f
+  have hg : Function.Surjective g := (QuotientGroup.mk'_surjective _).comp hf
+  have hker : g.ker = pPrimeCore 2 A := by
+    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hc]
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective g hg)⟩
+
+end CFSG.ComponentClassification.GS82PumpInputs.DPrime
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29Quot
+open Subgroup
+open CFSG
+variable {A : Type*} {B : Type*} [Group A] [Group B] [Finite A] [Finite B]
+
+public theorem comap_pPrimeCore_of_odd_ker (φ : A →* B) (hφ : Function.Surjective φ)
+    (hk : Odd (Nat.card φ.ker)) :
+    (pPrimeCore 2 B).comap φ = pPrimeCore 2 A :=
+  (prime_complement_kernel_core_preimage (p := 2) φ hφ hk.not_two_dvd_nat).1
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29Quot
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.SubAbs
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pPrimeCore_quotient_eq_bot : pPrimeCore 2 (G ⧸ pPrimeCore 2 G) = ⊥ := by
+  have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 G)).ker := by
+    rw [QuotientGroup.ker_mk']
+    exact Nat.prime_two.coprime_iff_not_dvd.mp (pPrimeCore_coprime_card (p := 2) (G := G))
+  have h := (prime_complement_kernel_core_preimage (p := 2) (QuotientGroup.mk' (pPrimeCore 2 G))
+    (QuotientGroup.mk'_surjective _) hker).1
+  refine Subgroup.comap_injective (QuotientGroup.mk'_surjective (pPrimeCore 2 G)) ?_
+  rw [h, MonoidHom.comap_bot, QuotientGroup.ker_mk']
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.SubAbs

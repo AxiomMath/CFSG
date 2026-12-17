@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5KeySpanTrace
 public import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Trace
 
 public section
 
@@ -13,23 +16,6 @@ variable {K : Type*} [Field K] [Fintype K] [CharP K 2]
 section Frob
 
 variable {a : ℕ}
-
-omit [CharP K 2] in
-theorem pow_sigma_pow_theta (hK : Fintype.card K = 2 ^ (2 * a + 1)) (y : K) :
-    (y ^ 2 ^ a) ^ 2 ^ (a + 1) = y := by
-  rw [← pow_mul, ← pow_add, show a + (a + 1) = 2 * a + 1 by ring, ← hK]
-  exact FiniteField.pow_card y
-
-omit [CharP K 2] in
-theorem pow_theta_pow_sigma (hK : Fintype.card K = 2 ^ (2 * a + 1)) (y : K) :
-    (y ^ 2 ^ (a + 1)) ^ 2 ^ a = y := by
-  rw [← pow_mul, mul_comm, pow_mul, pow_sigma_pow_theta hK]
-
-omit [CharP K 2] in
-theorem pow_theta_pow_theta (hK : Fintype.card K = 2 ^ (2 * a + 1)) (y : K) :
-    (y ^ 2 ^ (a + 1)) ^ 2 ^ (a + 1) = y ^ 2 := by
-  rw [← pow_mul, ← pow_add, show a + 1 + (a + 1) = (2 * a + 1) + 1 by ring, pow_succ, pow_mul,
-    ← hK, FiniteField.pow_card]
 
 theorem trace_mul_pow_sigma [Algebra (ZMod 2) K] (hK : Fintype.card K = 2 ^ (2 * a + 1))
     (γ t : K) : Algebra.trace (ZMod 2) K (γ * t ^ 2 ^ a) =

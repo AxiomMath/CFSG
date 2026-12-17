@@ -125,16 +125,6 @@ theorem isSome_cmapS {es inv : Array (List ℕ)} {a x : List ℕ} :
       ∃ t < es.size, mulS (mulS (es.getD t []) a) (inv.getD t []) = x :=
   isSome_get?_range_foldl
 
-theorem cfoundS_spec {es : Array (List ℕ)} {m : Std.HashMap (List ℕ) ℕ} {a x : List ℕ}
-    (h : cfoundS es m a x = true) :
-    ∃ t < es.size, mulS (es.getD t []) a = mulS x (es.getD t []) := by
-  unfold cfoundS at h
-  split at h
-  · rename_i t _
-    simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-    exact ⟨t, h.1, h.2⟩
-  · exact absurd h Bool.false_ne_true
-
 theorem cfoundS_cmapS_iff {es inv : Array (List ℕ)} {a x : List ℕ}
     (hc : ∀ t < es.size, mulS (mulS (es.getD t []) a) (inv.getD t []) = x →
       mulS (es.getD t []) a = mulS x (es.getD t [])) :

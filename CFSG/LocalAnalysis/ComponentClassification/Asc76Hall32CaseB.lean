@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Basic
 public import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,7 +73,7 @@ theorem nonempty_mulEquiv_dihedral {P T : Subgroup G} (hP : IsPGroup 2 P) (hTP :
     rw [h, card_bot] at hT4
     norm_num at hT4
   obtain ⟨⟨z, hzmem⟩, hz1⟩ :=
-    ne_bot_iff_exists_ne_one.mp (CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hP hTP hPN hT1)
+    ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot' hP hTP hPN hT1)
   rw [mem_inf, mem_inf] at hzmem
   obtain ⟨hzT, -, hzC⟩ := hzmem
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
@@ -153,13 +154,13 @@ theorem nonempty_mulEquiv_dihedral {P T : Subgroup G} (hP : IsPGroup 2 P) (hTP :
     exact hau hc.eq
   have hgenG : P ≤ zpowers (a * u) ⊔ zpowers u := by
     set H := zpowers (a * u) ⊔ zpowers u with hHdef
-    have huH : u ∈ H := mem_sup_right (mem_zpowers u)
+    have huH : u ∈ H := Subgroup.mem_sup_right (mem_zpowers u)
     have haH : a ∈ H := by
-      have h := mul_mem (mem_sup_left (mem_zpowers (a * u)) : a * u ∈ H) (inv_mem huH)
+      have h := mul_mem (Subgroup.mem_sup_left (mem_zpowers (a * u)) : a * u ∈ H) (inv_mem huH)
       rwa [mul_inv_cancel_right] at h
     have hzH : z ∈ H := by
       rw [← hρ2]
-      exact pow_mem (mem_sup_left (mem_zpowers (a * u))) 2
+      exact pow_mem (Subgroup.mem_sup_left (mem_zpowers (a * u))) 2
     have hTH : T ≤ H := fun x hx => by
       rcases eq_or_of_card_four hT4 hTsq hzT haT hz1' ha1 haz hx with rfl | rfl | rfl | rfl
       · exact one_mem H

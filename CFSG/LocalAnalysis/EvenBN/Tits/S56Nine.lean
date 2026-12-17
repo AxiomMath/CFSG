@@ -91,7 +91,7 @@ theorem Hyp.s56_CQX_eq (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz₀Q 
     have hwx : d.x₅ * w = w * d.x₅ := mem_centralizer_iff.1 hwX d.x₅ (mem_zpowers _)
     have hwS := hd.s56_CQX_le_S h49 hz₀Q2 hε hdich hw
     rcases s56y_mem_sup_zpowers (A := d.E) hcen hz₀sq hwS with h | ⟨e, he, rfl⟩
-    · exact mem_sup_left (hd.s56_E_cent_x5 h hwx.symm)
+    · exact Subgroup.mem_sup_left (hd.s56_E_cent_x5 h hwx.symm)
     · have hex : e * d.x₅ = d.x₅ * e := by
         have h1 : z₀ * (d.x₅ * e) = z₀ * (e * d.x₅) := by
           calc z₀ * (d.x₅ * e) = (z₀ * d.x₅) * e := by group
@@ -101,7 +101,7 @@ theorem Hyp.s56_CQX_eq (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz₀Q 
             _ = z₀ * (e * d.x₅) := by group
         exact (mul_left_cancel h1).symm
       have he' := hd.s56_E_cent_x5 he hex
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left he')
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left he')
   · refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
     · refine mem_inf.2 ⟨hEQ hd.s56_z_mem_E, ?_⟩
       rw [mem_centralizer_iff]
@@ -125,7 +125,7 @@ theorem Hyp.s56_M_le_normalizer_S (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : 
   have hEQ := hd.s56_E_le_Q h49
   set S : Subgroup G := d.E ⊔ zpowers z₀ with hS
   have hES : d.E ≤ S := le_sup_left
-  have hz₀S : z₀ ∈ S := mem_sup_right (mem_zpowers _)
+  have hz₀S : z₀ ∈ S := Subgroup.mem_sup_right (mem_zpowers _)
   have hSmem : ∀ s ∈ S, s ∈ d.E ∨ ∃ e ∈ d.E, s = z₀ * e := fun s hs =>
     s56y_mem_sup_zpowers (A := d.E) hcen hz₀sq hs
   have hSQ : S ≤ d.s56Q := sup_le hEQ (zpowers_le.2 hz₀Q)

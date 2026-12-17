@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -104,14 +105,9 @@ theorem card_A5G : Nat.card A5G = 60 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   decide
 
-theorem factorization_two_pow_mul' (k n : ℕ) (hn : ¬ 2 ∣ n) : (2 ^ k * n).factorization 2 = k := by
-  have hn0 : n ≠ 0 := fun h => hn (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hn0]
-  simp [Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hn]
-
 theorem factorization_sixty : (Nat.card A5G).factorization 2 = 2 := by
   rw [card_A5G, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num]
-  exact factorization_two_pow_mul' 2 15 (by norm_num)
+  exact factorization_two_pow_mul 2 15 (by norm_num)
 
 @[expose] def V4' : Subgroup A5G := V4.subgroupOf (alternatingGroup (Fin 5))
 

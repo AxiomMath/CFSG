@@ -18,7 +18,7 @@ private theorem one_le_pRank_zpowers_of_prime_order {q : ℕ} [Fact q.Prime] {a 
     (haq : a ^ q = 1) (ha1 : a ≠ 1) :
     1 ≤ CFSG.Open.pRank q (Subgroup.zpowers a) := by
   have hel : CFSG.Open.IsElemAbelian q (Subgroup.zpowers a) :=
-    CFSG.Open.isElemAbelian_zpowers haq
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one haq
   have hcard : Nat.card (Subgroup.zpowers a) = q ^ 1 := by
     rw [Nat.card_zpowers, orderOf_eq_prime haq ha1, pow_one]
   exact CFSG.SectionRank.le_pRank (Fact.out : q.Prime).one_lt le_rfl hel hcard
@@ -37,7 +37,7 @@ theorem centralizer_le_of_rankThreeGamma_le {q : ℕ} [Fact q.Prime] {A M : Subg
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr ha
   have hN : Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) ≤
       CFSG.Open.rankThreeGamma 1 q A :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hzA
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hzA
       (one_le_pRank_zpowers_of_prime_order haq ha1)
   have hcent : Subgroup.centralizer ({a} : Set G) =
       Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
@@ -51,7 +51,7 @@ theorem IsStronglyPEmbedded.rankThreeGamma_one_le {p q : ℕ} [Fact p.Prime] [Fa
       Subgroup.normalizer (X : Set G) ≤ M ∧ p ∣ Nat.card (Subgroup.normalizer (X : Set G))) :
     CFSG.Open.rankThreeGamma 1 q A ≤ M := by
   classical
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine LocalAnalysis.UniqueFourCatalog.glbCore_le_of ?_
   intro B hBA hB
   have hqB : q ∣ Nat.card B := by
     obtain ⟨E, hEB, -, hEcard⟩ :=
@@ -117,10 +117,10 @@ theorem isStronglyPEmbedded_of_rankThreeGamma_le {q : ℕ} [Fact q.Prime] {M P A
     have ha1' : (a : G) ≠ 1 := fun h => ha1 (Subtype.ext h)
     have hzA : Subgroup.zpowers (a : G) ≤ A := Subgroup.zpowers_le.mpr haA
     exact CFSG.SectionRank.le_pRank (p := q) (Fact.out : q.Prime).one_lt hzA
-      (CFSG.Open.isElemAbelian_zpowers haq)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one haq)
       (by rw [Nat.card_zpowers, orderOf_eq_prime haq ha1', pow_one])
   have hN : Subgroup.normalizer (A : Set G) ≤ M :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (le_refl A) hAr).trans hΓ
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (le_refl A) hAr).trans hΓ
   exact CFSG.LocalAnalysis.StronglyEmbedded.isStronglyPEmbedded_of_weaklyClosed hM hPM hAP
     hA1 (fun a ha b hb => CFSG.Open.IsElemAbelian.comm hA ha hb)
     (fun g hg => map_conj_eq_of_forall_isElemAbelian_eq hA huniq g hg)

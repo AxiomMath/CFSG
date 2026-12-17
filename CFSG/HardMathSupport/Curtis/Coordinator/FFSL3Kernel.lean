@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.FFSL3Core
 public import CFSG.HardMathSupport.Curtis.Coordinator.FFSL3SQTK
 import CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux
 import CFSG.Quasithin.MS93.FFTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +42,7 @@ theorem ker_inf_center_eq_bot
   obtain ⟨q⟩ := StarAux.nonempty_quotientCenterEquiv_of_central_ker h hs hker hperf
   have hPSLK : IsPSL 3 2 f (↥K ⧸ Subgroup.center ↥K) := IsPSL.of_mulEquiv q hPSLB
   have hN : h.ker.map e.toMonoidHom ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 f)) := by
-    rw [← SmithC27.map_center_of_mulEquiv e]
+    rw [← center_map_mulEquiv e]
     exact Subgroup.map_mono hker
   have hker_eq : h.ker = Subgroup.center B := by
     rcases eq_bot_or_eq_center_of_le_center _ hN with h0 | h0
@@ -49,7 +50,7 @@ theorem ker_inf_center_eq_bot
       apply hne
       have : h.ker = ⊥ := (Subgroup.map_eq_bot_iff_of_injective h.ker e.injective).mp h0
       rw [this, bot_inf_eq]
-    · rw [← SmithC27.map_center_of_mulEquiv e] at h0
+    · rw [← center_map_mulEquiv e] at h0
       exact Subgroup.map_injective e.injective h0
   apply core_center_ne_bot h51 hV hB hf hPSLK
   rw [← StarAux.map_center_eq_center h hs hker hperf, ← hker_eq]

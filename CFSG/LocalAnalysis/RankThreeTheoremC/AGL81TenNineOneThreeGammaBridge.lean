@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCCoreGam
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeGamma
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28Generic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -15,29 +17,6 @@ namespace TenNineOneThree
 open Subgroup CFSG.Open CFSG.AGLEmbedding
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_comm {A C : Subgroup G} (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    {x : G} (hx : x ∈ A ⊔ C) : ∃ a ∈ A, ∃ c ∈ C, x = a * c := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ c ∈ C, x = a * c}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, c, hc, rfl⟩ ⟨a', ha', c', hc', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', c * c', C.mul_mem hc hc', ?_⟩
-        have : c * a' = a' * c := (hcomm a' ha' c hc).symm
-        calc a * c * (a' * c') = a * (c * a') * c' := by group
-          _ = a * (a' * c) * c' := by rw [this]
-          _ = a * a' * (c * c') := by group
-      one_mem' := ⟨1, A.one_mem, 1, C.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, c, hc, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-        have h1 : a * c = c * a := hcomm a ha c hc
-        calc (a * c)⁻¹ = (c * a)⁻¹ := by rw [h1]
-          _ = a⁻¹ * c⁻¹ := by group }
-  have hle : A ⊔ C ≤ S := sup_le (fun a ha => ⟨a, ha, 1, C.one_mem, by simp⟩)
-    (fun c hc => ⟨1, A.one_mem, c, hc, by simp⟩)
-  exact hle hx
 
 theorem exists_orderOf_three_of_ne_bot {X : Subgroup G} (hX : IsPGroup 3 X) (hX1 : X ≠ ⊥) :
     ∃ x ∈ X, orderOf x = 3 := by
@@ -130,7 +109,7 @@ theorem gammaZeroIn_map_of_directProd {P : Sylow 3 G} {M H₁ R₁ : Subgroup G}
         refine ⟨hAQ ha, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
         have hxQ := hR₂GQ hx
         rw [← hgen] at hxQ
-        obtain ⟨a', ha', c', hc', rfl⟩ := exists_mul_of_mem_sup_comm hcomm hxQ
+        obtain ⟨a', ha', c', hc', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hxQ
         have h1 : a * a' = a' * a :=
           congrArg Subtype.val (hAel.1.is_comm.comm (⟨a, ha⟩ : A) ⟨a', ha'⟩)
         have h2 : a * c' = c' * a := hcomm a ha c' hc'
@@ -145,11 +124,11 @@ theorem gammaZeroIn_map_of_directProd {P : Sylow 3 G} {M H₁ R₁ : Subgroup G}
             c ∈ R₂G ⊔ (Q' ⊓ centralizer (R₂G : Set G)) := by
           by_cases hCR : C ⊓ R₂G = ⊥
           · obtain ⟨c, hc, hc3⟩ := exists_orderOf_three_of_ne_bot (hQ'p.to_le hCQ) hC
-            refine ⟨c, hc, hc3, mem_sup_right ⟨hCQ hc, Subgroup.mem_centralizer_iff.mpr ?_⟩⟩
+            refine ⟨c, hc, hc3, Subgroup.mem_sup_right ⟨hCQ hc, Subgroup.mem_centralizer_iff.mpr ?_⟩⟩
             intro x hx
             have hxQ := hR₂GQ hx
             rw [← hgen] at hxQ
-            obtain ⟨a', ha', c', hc', rfl⟩ := exists_mul_of_mem_sup_comm hcomm hxQ
+            obtain ⟨a', ha', c', hc', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hxQ
             have hc'R : c' ∈ R₂G := by
               have : c' = a'⁻¹ * (a' * c') := by group
               rw [this]
@@ -162,7 +141,7 @@ theorem gammaZeroIn_map_of_directProd {P : Sylow 3 G} {M H₁ R₁ : Subgroup G}
             exact hcomm a' ha' c hc
           · obtain ⟨c, hc, hc3⟩ := exists_orderOf_three_of_ne_bot
               ((hQ'p.to_le hCQ).to_le inf_le_left) hCR
-            exact ⟨c, hc.1, hc3, mem_sup_left hc.2⟩
+            exact ⟨c, hc.1, hc3, Subgroup.mem_sup_left hc.2⟩
         have hcA : c ∉ A := by
           intro hcA
           have : c ∈ A ⊓ C := ⟨hcA, hcC⟩
@@ -179,14 +158,14 @@ theorem gammaZeroIn_map_of_directProd {P : Sylow 3 G} {M H₁ R₁ : Subgroup G}
         have ha1 : a ≠ 1 := fun h => haR (h ▸ R₂G.one_mem)
         have ha3 : orderOf a = 3 := orderOf_eq_prime (hAel.2 a haA) ha1
         obtain ⟨E, hER, hEel, hE9⟩ :=
-          GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic (by norm_num) hR₂Gp hR₂Gnc
+          Quasithin.A1c.exists_isElemAbelian_card_sq (by norm_num) hR₂Gp hR₂Gnc
         have haE : a ∉ E := fun h => haR (hER h)
         obtain ⟨hE27, hE27c⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hEel ha3
           (fun e he => Subgroup.mem_centralizer_iff.mp (hAcent a haA).2 e (hER he)) haE
         refine CFSG.AGLEmbedding.KFactProofs.G28.three_le_pRank_of_card_27 ?_ hE27
           (by rw [hE27c, hE9]; norm_num)
         exact sup_le (hER.trans le_sup_left) ((Subgroup.zpowers_le).mpr
-          (mem_sup_right (hAcent a haA)))
+          (Subgroup.mem_sup_right (hAcent a haA)))
   exact ⟨n, Subgroup.mem_subgroupOf.mpr hnM, rfl⟩
 
 end TenNineOneThree

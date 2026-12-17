@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AData
 
 public noncomputable section
 
@@ -16,31 +20,6 @@ section Generic
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem false_of_gen_transfer_one [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a)
-    {H K : Subgroup X} (hH : IsPGroup 2 H)
-    (hmax : ∀ R : Subgroup X, IsPGroup 2 R → H ≤ R → R = H) (hKH : K ≤ H)
-    (hKn : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K)
-    (habel : ∀ a ∈ H, ∀ b ∈ H, a * b * a⁻¹ * b⁻¹ ∈ K) {g : X} (hgH : g ∈ H) (hgK : g ∉ K)
-    (hgp : ∃ n : ℕ, g ^ 2 ^ n = 1)
-    (hfus : ∀ (m : ℤ) (a : X), a⁻¹ * g ^ m * a ∈ H → (g ^ m)⁻¹ * (a⁻¹ * g ^ m * a) ∈ K) :
-    False := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := sylowOfMax hH fun R hR hle => hmax R hR hle
-  have hindex : Nat.Coprime 2 H.index :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr P.not_dvd_index
-  have hKnormal : (K.subgroupOf H).Normal := by
-    rw [normal_subgroupOf_iff hKH]
-    intro k h hk hh
-    exact hKn h hh k hk
-  have hcomm : ⁅H, H⁆ ≤ K := by
-    rw [commutator_le]
-    intro a ha b hb
-    exact habel a ha b hb
-  have h1 := CFSG.Quasithin.generalized_thompson_transfer_one hindex ⟨hKH, hKnormal⟩ hcomm hgH
-    hgK hgp hfus
-  rw [commutator_eq_top hX] at h1
-  exact h1 (mem_top g)
-
 omit [Finite X] in
 theorem comm_mem_of_sup_zpowers {K : Subgroup X} {d : X} (hN : d ∈ normalizer (K : Set X))
     (hd2 : d ^ 2 ∈ K) {a b : X} (ha : a ∈ K ⊔ zpowers d) (hb : b ∈ K ⊔ zpowers d) :
@@ -48,17 +27,17 @@ theorem comm_mem_of_sup_zpowers {K : Subgroup X} {d : X} (hN : d ∈ normalizer 
   have hle : K ⊔ zpowers d ≤ normalizer (K : Set X) := sup_le le_normalizer (zpowers_le.mpr hN)
   have hdi : d⁻¹ ∈ normalizer (K : Set X) := inv_mem hN
   have hconj : ∀ {g k : X}, g ∈ K ⊔ zpowers d → k ∈ K → g * k * g⁻¹ ∈ K := fun hg hk =>
-    Sec7.conj_mem_of_mem_normalizer (hle hg) hk
-  rcases Sec7.mem_or_of_mem_sup_zpowers hN hd2 ha with ha' | ha' <;>
-    rcases Sec7.mem_or_of_mem_sup_zpowers hN hd2 hb with hb' | hb'
+    conj_mem_of_normalizer (hle hg) hk
+  rcases mem_or_of_mem_sup_zpowers hN hd2 ha with ha' | ha' <;>
+    rcases mem_or_of_mem_sup_zpowers hN hd2 hb with hb' | hb'
   · exact mul_mem (mul_mem (mul_mem ha' hb') (inv_mem ha')) (inv_mem hb')
   · rw [show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
     exact mul_mem ha' (hconj hb (inv_mem ha'))
   · exact mul_mem (hconj ha hb') (inv_mem hb')
   · rw [show a * b * a⁻¹ * b⁻¹ = (a * d⁻¹) * (d * (b * d⁻¹) * d⁻¹) *
       (d * (a * d⁻¹)⁻¹ * d⁻¹) * (b * d⁻¹)⁻¹ by group]
-    exact mul_mem (mul_mem (mul_mem ha' (Sec7.conj_mem_of_mem_normalizer hN hb'))
-      (Sec7.conj_mem_of_mem_normalizer hN (inv_mem ha'))) (inv_mem hb')
+    exact mul_mem (mul_mem (mul_mem ha' (conj_mem_of_normalizer hN hb'))
+      (conj_mem_of_normalizer hN (inv_mem ha'))) (inv_mem hb')
 
 end Generic
 
@@ -149,7 +128,7 @@ theorem conj_t_mem_R₂ (he : T.e = true) {y : X} (hy : y ∈ T.T₂) (hc : Conj
 theorem max_T₂ (he : T.e = true) {R : Subgroup X} (hR : IsPGroup 2 R) (hle : T.T₂ ≤ R) :
     R = T.T₂ :=
   eq_of_conj A T.Tp_le_T₂ T.Tp_le_centralizer T.card_T_le_Tp (fun _ _ _ h _ hh => by
-    have hy : h * t * h⁻¹ ∈ T.T₂ := Sec7.conj_mem_of_mem_normalizer hh T.t_mem_T₂
+    have hy : h * t * h⁻¹ ∈ T.T₂ := conj_mem_of_normalizer hh T.t_mem_T₂
     obtain ⟨r, hr, hre⟩ := T.exists_conj_R₂ (T.conj_t_mem_R₂ he hy ⟨h, rfl⟩) ⟨h, rfl⟩
     exact ⟨r, T.R₂_le_T₂ hr, hre⟩) hR hle
 
@@ -161,7 +140,7 @@ theorem not_conjTo_sq {r : X} (hr : r ∈ T.R₂) : ¬ ConjTo t (r * r) := by
   · obtain ⟨a, ha⟩ := H.mem_range_of_mem_S₁ h
     have hre : r = H.ι a * T.p := by rw [ha]; group
     obtain ⟨a', ha'⟩ := H.mem_range_of_mem_S₁
-      (Sec7.conj_mem_of_mem_normalizer T.p_mem_normalizer (H.ι_mem_S₁ a))
+      (conj_mem_of_normalizer T.p_mem_normalizer (H.ι_mem_S₁ a))
     have hsq : r * r = H.ι (a * a') := by
       rw [hre, map_mul, ha']
       calc H.ι a * T.p * (H.ι a * T.p) = H.ι a * (T.p * H.ι a * T.p⁻¹) * (T.p * T.p) := by
@@ -201,7 +180,7 @@ theorem inv_mul_mem_R₂ {x y : X} (hx : x ∈ T.T₂) (hxR : x ∉ T.R₂) (hy 
     (hyR : y ∉ T.R₂) : x⁻¹ * y ∈ T.R₂ := by
   have hx' := (T.mem_T₂ hx).resolve_left hxR
   have hy' := (T.mem_T₂ hy).resolve_left hyR
-  have h1 := Sec7.conj_mem_of_mem_normalizer (inv_mem T.d_mem_normalizer_R₂)
+  have h1 := conj_mem_of_normalizer (inv_mem T.d_mem_normalizer_R₂)
     (mul_mem (inv_mem hx') hy')
   rwa [show T.d⁻¹ * ((x * T.d⁻¹)⁻¹ * (y * T.d⁻¹)) * T.d⁻¹⁻¹ = x⁻¹ * y by group] at h1
 
@@ -210,7 +189,7 @@ theorem false_of_e_true [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a) (h
   have hN : T.T₂ ≤ normalizer (T.R₂ : Set X) :=
     sup_le le_normalizer (zpowers_le.mpr T.d_mem_normalizer_R₂)
   refine false_of_gen_transfer_one hX T.isPGroup_T₂ (fun R hR hle => T.max_T₂ he hR hle)
-    T.R₂_le_T₂ (fun h hh k hk => Sec7.conj_mem_of_mem_normalizer (hN hh) hk)
+    T.R₂_le_T₂ (fun h hh k hk => conj_mem_of_normalizer (hN hh) hk)
     (fun a ha b hb => comm_mem_of_sup_zpowers T.d_mem_normalizer_R₂
       (by rw [pow_two]; exact T.d_sq_mem_R₂) ha hb)
     T.d_mem_T₂ T.d_not_mem_R₂ ⟨2, by rw [show (2 : ℕ) ^ 2 = 4 from rfl]; exact T.d_pow_four⟩ ?_

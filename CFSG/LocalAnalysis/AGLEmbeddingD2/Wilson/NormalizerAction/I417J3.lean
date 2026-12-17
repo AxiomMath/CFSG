@@ -68,13 +68,13 @@ theorem item417InJ3Rest_holds :
   set K : Subgroup ↥L := ρ.range.comap (MulAut.conj : ↥L →* MulAut ↥L) with hK
   have hmemK : ∀ k : ↥L, k ∈ K ↔ MulAut.conj k ∈ ρ.range := fun k => Iff.rfl
   have hZK : Subgroup.center ↥L ≤ K := fun z hz => by
-    rw [hmemK, CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center.mpr hz]
+    rw [hmemK, conj_eq_one_iff_mem_center.mpr hz]
     exact ρ.range.one_mem
   set κ : K →* MulAut ↥L := (MulAut.conj : ↥L →* MulAut ↥L).comp K.subtype with hκ
   have hκker : κ.ker = (Subgroup.center ↥L).subgroupOf K := by
     ext ⟨k, hk⟩
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center (k := k)
+    exact conj_eq_one_iff_mem_center (x := k)
   have hκrange : κ.range = ρ.range := by
     ext σ
     constructor
@@ -104,12 +104,12 @@ theorem item417InJ3Rest_holds :
     rw [this, map_one]
   have hKcomm : ∀ x ∈ K, ∀ y ∈ K, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center ↥L := by
     intro x hx y hy
-    rw [← CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center, map_mul,
+    rw [← conj_eq_one_iff_mem_center, map_mul,
       map_mul, map_mul, map_inv, map_inv, hρcomm _ ((hmemK x).mp hx) _ ((hmemK y).mp hy),
       mul_inv_cancel_right, mul_inv_cancel]
   have hKcube : ∀ x ∈ K, x ^ 3 ∈ Subgroup.center ↥L := by
     intro x hx
-    rw [← CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center, map_pow]
+    rw [← conj_eq_one_iff_mem_center, map_pow]
     exact hρcube _ ((hmemK x).mp hx)
   have hAK : ∀ a ∈ A, ∃ k ∈ K, ∀ x : ↥L, (a : G) * x * (a : G)⁻¹ = k * x * (k : G)⁻¹ := by
     intro a ha
@@ -138,7 +138,7 @@ theorem item417InJ3Rest_holds :
         exact congrArg Subtype.val (hPc x hx y hy)
       · rintro _ ⟨x, hx, rfl⟩
         exact congrArg Subtype.val (hP3 x hx)
-    have hsup := isElemAbelian_sup_of_commute hAe hP'e (by
+    have hsup := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAe hP'e (by
       rintro a ha _ ⟨p, hp, rfl⟩
       exact hAcentral P hKP hPc a ha p hp)
     exact le_sup_right.trans (hmax.2 hsup le_sup_left)
@@ -199,7 +199,7 @@ theorem item417InJ3Rest_holds :
         exact ((hc.symm.zpow_right j).eq)
       set Pb : Subgroup (↥L ⧸ Subgroup.center ↥L) := K.map π ⊔ Subgroup.zpowers xb with hPb
       have hPb_ea : CFSG.Assembly.IsElemAbelian 3 Pb :=
-        isElemAbelian_sup_of_commute hKbar_ea hzp_ea hcomm
+        HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hKbar_ea hzp_ea hcomm
       have hxPb : xb ∈ Pb := Subgroup.mem_sup_right (Subgroup.mem_zpowers xb)
       have hKPb : K.map π ≤ Pb := le_sup_left
       have hPb27 : Nat.card Pb = 27 := by

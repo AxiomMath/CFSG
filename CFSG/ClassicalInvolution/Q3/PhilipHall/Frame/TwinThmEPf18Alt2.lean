@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.ClassicalInvolution.Q3.TL3T1
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AEC
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,20 +18,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 section Alt2
-
-theorem uniqueInvolution_central_of_mem {Y : Type} [Group Y] {K : Subgroup Y} {u : Y}
-    (hu : IsUniqueInvolution K u) {w : Y} (hw : w ∈ K) : w * u = u * w := by
-  have h1 : w * u * w⁻¹ ∈ K := K.mul_mem (K.mul_mem hw hu.mem) (K.inv_mem hw)
-  have h2 : (w * u * w⁻¹) * (w * u * w⁻¹) = 1 := by
-    calc (w * u * w⁻¹) * (w * u * w⁻¹) = w * (u * u) * w⁻¹ := by group
-      _ = 1 := by rw [hu.sq]; group
-  rcases hu.unique _ h1 h2 with h | h
-  · exfalso
-    apply hu.ne_one
-    have : u = w⁻¹ * (w * u * w⁻¹) * w := by group
-    rw [this, h]; group
-  · calc w * u = w * u * w⁻¹ * w := by group
-      _ = u * w := by rw [h]
 
 theorem alt2_of_fusion {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)}
     (hΩ : HypOmegaGen Δ) (htwo : ∀ L ∈ Δ, IsPGroup 2 L) {K : Subgroup Y} (hK : K ∈ Δ) {z t : Y}
@@ -66,15 +53,15 @@ theorem alt2_of_fusion {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)}
       hco (Subgroup.commutator_mem_commutator ha hb)
     have hb0 : ⁅a, b⁆ = 1 :=
       TwinExitPf12.eq_one_of_odd_orderOf_of_pGroup (htwo _ hKx) (oddCoreOf_le_self _ h0.1)
-        (TwinExitPf12.odd_orderOf_of_mem_odd (odd_natCard_oddCoreOf _) h0.1)
+        (TwinExitPf12.odd_orderOf_of_mem_odd (Asc77.oddCoreOf_odd_natCard _) h0.1)
     rw [commutatorElement_def] at hb0
     calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
       _ = b * a := by rw [hb0, one_mul]
   · intro w hw
     have hle : conjSub x K ⊔ conjSub x K'' ≤ Subgroup.centralizer ({z * t} : Set Y) := by
       refine sup_le (fun w hw => ?_) (fun w hw => ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (uniqueInvolution_central_of_mem h1 hw)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (uniqueInvolution_central_of_mem h2 hw)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.comm_uniqueInvolution h1 hw)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.comm_uniqueInvolution h2 hw)
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hw)
 
 end Alt2

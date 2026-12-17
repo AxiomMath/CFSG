@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6MainC
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313U
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6KFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -18,7 +23,7 @@ variable {H : Type} [Group H] [Finite H]
 
 theorem inf_standardComponentOddCore_eq_bot {P : Subgroup H} (hP : IsPGroup 2 P) :
     P ⊓ standardComponentOddCore H = ⊥ :=
-  two_subgroup_of_odd_eq_bot _ _ hP.to_inf_left odd_card_standardComponentOddCore' inf_le_right
+  two_in_odd_eq_bot _ _ hP.to_inf_left odd_card_standardComponentOddCore' inf_le_right
 
 theorem card_map_mk_of_isPGroup {P : Subgroup H} (hP : IsPGroup 2 P) :
     Nat.card (P.map (QuotientGroup.mk' (standardComponentOddCore H))) = Nat.card P := by
@@ -43,7 +48,7 @@ theorem isSylowOf_comap_map_mk {P : Subgroup H} (hP : IsPGroup 2 P) :
   set π := QuotientGroup.mk' (standardComponentOddCore H) with hπ
   rw [isSylowOf_iff]
   refine ⟨le_comap_map _ _, hP, ?_⟩
-  have hM := card_comap_of_surjective' π (QuotientGroup.mk'_surjective _) (P.map π)
+  have hM := ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective _) (P.map π)
   rw [card_map_mk_of_isPGroup hP, QuotientGroup.ker_mk'] at hM
   have hrel := Subgroup.relIndex_mul_card P ((P.map π).comap π)
   rw [inf_eq_left.mpr (le_comap_map _ _), hM] at hrel
@@ -63,13 +68,13 @@ theorem exists_isPGroup_map_eq {W : Subgroup H} (hW : IsPGroup 2 W)
   set π := QuotientGroup.mk' (standardComponentOddCore H) with hπ
   set M := Pb.comap π with hMdef
   have hWM : W ≤ M := fun w hw => hWP (mem_map_of_mem π hw)
-  obtain ⟨P, hP, hWP'⟩ := AS76b.exists_isSylowOf_le hWM hW
+  obtain ⟨P, hP, hWP'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hWM hW
   refine ⟨P, hWP', hP.isPGroup, ?_⟩
   have hle : P.map π ≤ Pb := map_le_iff_le_comap.mpr hP.le
   refine eq_of_le_of_card_ge hle ?_
   rw [card_map_mk_of_isPGroup hP.isPGroup]
   obtain ⟨a, ha⟩ := hPb.exists_card_eq
-  have hM := card_comap_of_surjective' π (QuotientGroup.mk'_surjective _) Pb
+  have hM := ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective _) Pb
   rw [QuotientGroup.ker_mk'] at hM
   have hrel := Subgroup.relIndex_mul_card P M
   rw [inf_eq_left.mpr hP.le] at hrel
@@ -143,14 +148,6 @@ theorem exists_conj_mem_of_map {A : Subgroup H} (hA : IsPGroup 2 A) {t : H}
   have h1 := hk _ (mem_zpowers _)
   simpa [mul_assoc] using h1
 
-omit [Finite H] in
-theorem isPGroup_zpowers_of_sq_eq_one {x : H} (hx : x ^ 2 = 1) : IsPGroup 2 (zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  show (x ^ n) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 end Lift
 
 variable {G : Type} [Group G] [Finite G]
@@ -194,7 +191,7 @@ theorem isSylowOf_gmsA_u3X₀_four (h3 : Sec3 G L T) (e : rankTwoQuot L ≃* PSU
   have hX : Nat.card (u3X₀ L K) = 60 * Nat.card (center (u3X₀ L K)) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥(u3X₀ L K))]
     congr 1
-    rw [Nat.card_congr eX.toEquiv, u3_card_SL2, GaloisField.card 2 2 (by norm_num)]
+    rw [Nat.card_congr eX.toEquiv, card_SL_two_D4, GaloisField.card 2 2 (by norm_num)]
     norm_num
   have hrel := Subgroup.relIndex_mul_card (gmsA L T) (u3X₀ L K)
   rw [inf_eq_left.mpr hAX, hX, hA4] at hrel
@@ -238,7 +235,7 @@ theorem not_conj_mem_oddQuotImageC_four
     rw [conj_pow, ← map_pow, ht'2, map_one, mul_one, mul_inv_cancel]
   have hsyl := isSylowOf_oddQuotImageC_four h3 e hKL hKo hKH
   obtain ⟨w, -, hw⟩ := exists_conj_le_of_isSylowOf hsyl (zpowers_le.mpr hmem)
-    (isPGroup_zpowers_of_sq_eq_one hub2)
+    (frattini_isPGroup_zpowers hub2)
   have hw' := hw _ (mem_zpowers _)
   have hA2 : IsPGroup 2 ((gmsA L T).subgroupOf G₁) := by
     have hp := (h3.isSylowOf_T₁.isPGroup.to_le (inf_le_left : gmsA L T ≤ T ⊓ L))
@@ -247,12 +244,12 @@ theorem not_conj_mem_oddQuotImageC_four
     have e1 : (w * xb) * π t' * (w * xb)⁻¹ = w * (xb * π t' * xb⁻¹) * w⁻¹ := by group
     rw [e1]
     exact hw'
-  obtain ⟨y, hy⟩ := exists_conj_mem_of_map hA2 (isPGroup_zpowers_of_sq_eq_one ht'2) hw''
+  obtain ⟨y, hy⟩ := exists_conj_mem_of_map hA2 (frattini_isPGroup_zpowers ht'2) hw''
   have hyA : (y : G) * t * (y : G)⁻¹ ∈ gmsA L T := hy
   have h313 := h3.lemma313_of_psu3 hF le_rfl e
   have hV : (y : G)⁻¹ * ((y : G) * t * (y : G)⁻¹) * (y : G)⁻¹⁻¹ ∈ gmsV L T := by
     rw [show (y : G)⁻¹ * ((y : G) * t * (y : G)⁻¹) * (y : G)⁻¹⁻¹ = t by group]
-    exact mem_sup_right ht
+    exact Subgroup.mem_sup_right ht
   have htA := h313.stronglyClosed _ hyA _ hV
   rw [show (y : G)⁻¹ * ((y : G) * t * (y : G)⁻¹) * (y : G)⁻¹⁻¹ = t by group] at htA
   have h1 : t ∈ (T ⊓ centralizer (L : Set G)) ⊓ gmsA L T := mem_inf.mpr ⟨ht, htA⟩
@@ -289,11 +286,11 @@ theorem oddQuotImageC_facts_four (h3 : Sec3 G L T)
       intro y
       obtain ⟨w, rfl⟩ := eX'.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-    rw [u3_center_SL2_eq_bot, mem_bot] at h1
+    rw [center_sl_eq_bot, mem_bot] at h1
     rw [mem_bot]
     exact eX'.injective (h1.trans (map_one eX').symm)
   have hSL60 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 60 := by
-    rw [u3_card_SL2, hF4]
+    rw [card_SL_two_D4, hF4]
     norm_num
   have heven : Even (Nat.card (rankTwoQuot X₀')) := by
     rw [Nat.card_congr eX'.toEquiv, hSL60]

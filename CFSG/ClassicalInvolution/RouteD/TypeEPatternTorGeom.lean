@@ -65,36 +65,6 @@ theorem exists_hypPair_perp_frames (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q
   exact ⟨P, (Submodule.mem_inf.mp hPe).1, (Submodule.mem_inf.mp hPf).1,
     (Submodule.mem_inf.mp hPe).2, (Submodule.mem_inf.mp hPf).2⟩
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem mem_perp_frame_iff (F : Models.OrthogonalPairs.Frame Q) {x : V} :
-    x ∈ F.perp ↔ polar Q x F.e₁ = 0 ∧ polar Q x F.f₁ = 0 ∧ polar Q x F.e₂ = 0 ∧
-      polar Q x F.f₂ = 0 := by
-  rw [Frame.mem_perp_iff, Frame.coords_apply]
-  constructor
-  · intro h
-    have h00 := congrFun (congrFun h 0) 0
-    have h01 := congrFun (congrFun h 0) 1
-    have h10 := congrFun (congrFun h 1) 0
-    have h11 := congrFun (congrFun h 1) 1
-    simp at h00 h01 h10 h11
-    exact ⟨h11, h00, h10, h01⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, h2, h3, h4]
-
-omit [FiniteDimensional K V] in
-theorem span_le_perp_of_orth (hodd : Odd (Nat.card K)) {F₁ F₂ : Models.OrthogonalPairs.Frame Q}
-    (h : ∀ x ∈ negSpace (F₁.La (-1)), ∀ y ∈ negSpace (F₂.La (-1)), polar Q x y = 0) :
-    F₂.span ≤ F₁.perp := by
-  have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  intro x hx
-  obtain ⟨Y, rfl⟩ := hx
-  rw [Frame.mem_perp_iff_forall_incl]
-  intro X
-  rw [polar_comm]
-  exact h _ (by rw [negSpace_La_neg_one h2]; exact ⟨X, rfl⟩) _
-    (by rw [negSpace_La_neg_one h2]; exact ⟨Y, rfl⟩)
-
 theorem exists_adjPerp_model (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : 11 ≤ Module.finrank K V) {S A : Subgroup (V ≃ₗ[K] V)} {iS iA : V ≃ₗ[K] V}
     (hS : IsFundamental Q S iS) (hA : IsFundamental Q A iA)
@@ -144,7 +114,7 @@ theorem exists_adjPerp_model (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
     have hc : Commutes FA.La.range T.frame12.La.range := by
       rintro _ ⟨A', rfl⟩ _ ⟨B, rfl⟩
       exact Frame.La_comm_of_orth horth' A' B
-    exact commutes_symm hc
+    exact Generic.Commutes.symm hc
 
 end Geometry
 
@@ -167,7 +137,7 @@ theorem adjPerp_model (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenera
     (hdim : 11 ≤ Module.finrank K V) : AdjPerp K (scalars K V) (fundSet Q) := by
   rintro A ⟨iA, hA⟩ B ⟨iB, hB⟩ hAB S ⟨iS, hS⟩ hSA hSB
   have horth := orth_of_cross hodd (by omega : 9 ≤ Module.finrank K V) hA hB hS hAB.1 hAB.2.1
-    (ModelInvComm.of_adj hAB).symm' (commutes_symm hSA) (commutes_symm hSB)
+    (ModelInvComm.of_adj hAB).symm' (Generic.Commutes.symm hSA) (Generic.Commutes.symm hSB)
   obtain ⟨N, hN, hlin, hc⟩ := exists_adjPerp_model hodd hQ hdim hS hA
     (fun x hx y hy => by rw [polar_comm]; exact horth y hy x hx)
   exact ⟨N, hN, hlin, hc⟩

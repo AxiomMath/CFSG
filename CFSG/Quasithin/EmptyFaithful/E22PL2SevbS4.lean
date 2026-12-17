@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Perm4Facts
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -49,21 +50,6 @@ theorem e22pl2sevb_perm4_aut_mem (α : MulAut (Equiv.Perm (Fin 4))) {σ : Equiv.
   have := e22pl2sevb_perm4_normal_eq _ hW hc
   rw [← this]
   exact Subgroup.mem_map_of_mem α.toMonoidHom hσ
-
-theorem e22pl2sevb_isKleinFour_of_card {G : Type*} [Group G] {V : Subgroup G}
-    (hc : Nat.card V = 4) (hsq : ∀ v ∈ V, v * v = 1) : IsKleinFour ↥V := by
-  refine ⟨hc, ?_⟩
-  have h2 : Monoid.exponent ↥V ∣ 2 := by
-    apply Monoid.exponent_dvd_of_forall_pow_eq_one
-    intro x
-    rw [pow_two]
-    exact Subtype.ext (hsq x x.2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exfalso
-    have : Finite ↥V := Nat.finite_of_card_ne_zero (by omega)
-    rw [Monoid.exp_eq_one_iff, ← Finite.card_le_one_iff_subsingleton] at h
-    omega
-  · exact h
 
 theorem e22pl2sevb_exists_kleinFour_normalizer {G : Type*} [Group G] (M : Subgroup G)
     (e : ↥M ≃* Equiv.Perm (Fin 4)) :
@@ -116,7 +102,7 @@ theorem e22pl2sevb_card_normalizer_dvd {G : Type*} [Group G] {V : Subgroup G}
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := V))).toEquiv]
     exact IsKleinFour.card_four
   have h3 : Nat.card V.normalizerMonoidHom.range ∣ 6 := by
-    rw [← CFSG.GorensteinWalter.kleinFourAut_card ↥V]
+    rw [← kleinFourAut_card ↥V]
     exact Subgroup.card_subgroup_dvd_card _
   rw [h2] at h1
   rw [← h1]

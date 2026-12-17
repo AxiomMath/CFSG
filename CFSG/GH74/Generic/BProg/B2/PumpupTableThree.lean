@@ -3,13 +3,14 @@ module
 public import CFSG.GH74.Generic.BProg.B2.PumpupTable
 public import CFSG.GH74.Generic.BProg.B2.ShapeOrders
 import CFSG.GH74.Generic.S3.L3ClassC2T2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.GH74.Generic.BProg.B2.PumpupTableThree
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
-open CFSG.GH74.Generic.BProg.B2.ShapeOrders (NotJ1Order prime_cases card_statedSL4 pow_six_dvd_psu4
+open CFSG.GH74.Generic.BProg.B2.ShapeOrders (NotJ1Order card_statedSL4 pow_six_dvd_psu4
   pow_three_dvd_ordA pow_three_dvd_ordTwistedA three_pow_nine_dvd_ordRee)
 open CFSG.Open (ordA ordTwistedA ordG2 ordRee)
 
@@ -123,7 +124,7 @@ theorem not_dvd_of_qShape3_three {Kt : Type} [Group Kt] (h : QShape3 Kt) {m : �
       have hge : 12130560 ≤ Nat.card Kt := by
         rcases hL with hL | hL
         · rw [card_of_lieModel_PSL (by norm_num) hL,
-            show 3 - 1 = 2 by norm_num, CFSG.GH74.Generic.S3.L3Ord.ordA_two]
+            show 3 - 1 = 2 by norm_num, Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
           norm_num
         · rw [card_of_lieModel_PSU (by norm_num) hp2 hL,
             show 3 - 1 = 2 by norm_num, CFSG.GH74.Generic.S3.L3Ord.ordTwistedA_two]
@@ -138,8 +139,6 @@ theorem smallOrder3_of_dvd {m : ℕ}
     (hdvd : m ∣ 2 ^ 10 * 3 ^ 8 * 5 ^ 4 * 7 * 11 * 13 * 17 * 19 * 23) (h3 : ¬ 3 ^ 7 ∣ m)
     (h5 : ¬ 5 ^ 3 ∣ m) (hlt : m < 12130560) : SmallOrder3 m :=
   ⟨h3, h5, prime_sq_not_dvd_of_dvd hdvd, hlt⟩
-
-theorem notJ1Order_of_not_dvd {m : ℕ} (h : ¬ 19 ∣ m) : NotJ1Order m := fun h' => h h'.2
 
 section Certified
 
@@ -173,35 +172,35 @@ theorem pumpup_l3three : PumpupEmpty (fun X _ => LieModel X .PSL 3 3 1) := by
   have hc := CFSG.GH74.card_of_lieModel_PSL (n := 3) (by norm_num) hS
   exact false_of_card_three hs (m := 5616) (hc.trans (by decide))
     (smallOrder3_of_dvd (m := 5616) (by decide) (by decide) (by decide) (by decide)) (by decide)
-    (notJ1Order_of_not_dvd (m := 5616) (by decide))
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 5616) (by decide))
 
 theorem pumpup_u3three : PumpupEmpty (fun X _ => LieModel X .PSU 3 3 1) := by
   intro N _ _ H t L hs hS
   have hc := CFSG.GH74.card_of_lieModel_PSU (n := 3) (by norm_num) (by norm_num) hS
   exact false_of_card_three hs (m := 6048) (hc.trans (by decide))
     (smallOrder3_of_dvd (m := 6048) (by decide) (by decide) (by decide) (by decide)) (by decide)
-    (notJ1Order_of_not_dvd (m := 6048) (by decide))
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 6048) (by decide))
 
 theorem pumpup_l4three : PumpupEmpty (fun X _ => LieModel X .PSL 4 3 1) := by
   intro N _ _ H t L hs hS
   have hc := CFSG.GH74.card_of_lieModel_PSL (n := 4) (by norm_num) hS
   exact false_of_card_three hs (m := 6065280) (hc.trans (by decide))
     (smallOrder3_of_dvd (m := 6065280) (by decide) (by decide) (by decide) (by decide)) (by decide)
-    (notJ1Order_of_not_dvd (m := 6065280) (by decide))
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 6065280) (by decide))
 
 theorem pumpup_u4three : PumpupEmpty (fun X _ => LieModel X .PSU 4 3 1) := by
   intro N _ _ H t L hs hS
   have hc := CFSG.GH74.card_of_lieModel_PSU (n := 4) (by norm_num) (by norm_num) hS
   exact false_of_card_three hs (m := 3265920) (hc.trans (by decide))
     (smallOrder3_of_dvd (m := 3265920) (by decide) (by decide) (by decide) (by decide)) (by decide)
-    (notJ1Order_of_not_dvd (m := 3265920) (by decide))
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 3265920) (by decide))
 
 theorem pumpup_g2three : PumpupEmpty (fun X _ => LieModel X .G2 0 3 1) := by
   intro N _ _ H t L hs hS
   have hc := CFSG.GH74.card_of_lieModel_G2 (n := 0) (p := 3) (by norm_num) hS
   exact false_of_card_three hs (m := 4245696) (hc.trans (by decide))
     (smallOrder3_of_dvd (m := 4245696) (by decide) (by decide) (by decide) (by decide)) (by decide)
-    (notJ1Order_of_not_dvd (m := 4245696) (by decide))
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 4245696) (by decide))
 
 end Certified
 

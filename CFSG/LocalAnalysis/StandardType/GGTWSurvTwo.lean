@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTWModel
 public import CFSG.LocalAnalysis.StandardType.GGTWPat2
 public import CFSG.LocalAnalysis.StandardType.GGTWPat1
 public import CFSG.LocalAnalysis.StandardType.GGTWKillXfer
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -15,42 +17,12 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nS2_refl_apply {p N : ℕ} (c f w : GGTWE p N) :
-    ggTWRefl c f w = w - ggTWdot f w • c := by
-  simp [ggTWRefl, ggDepARefl, ggDepAform, ggTWdot, ggDepAdot, LinearMap.smulRight_apply,
-    smul_eq_mul]
-
-private lemma l05nS2_dot_of_comp_symm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (φ : Module.Dual (ZMod p) V) (θ : V ≃ₗ[ZMod p] GGTWE p N) :
-    ∃ a : GGTWE p N, ∀ v : GGTWE p N, ggTWdot a v = φ (θ.symm v) := by
-  classical
-  refine ⟨fun i => φ (θ.symm.toLinearMap (fun j => if i = j then (1 : ZMod p) else 0)), ?_⟩
-  intro v
-  have hlin := LinearMap.pi_apply_eq_sum_univ (φ.comp θ.symm.toLinearMap) v
-  have hcomp : φ (θ.symm v) = (φ.comp θ.symm.toLinearMap) v := rfl
-  rw [hcomp, hlin]
-  simp only [ggTWdot, ggDepAdot, LinearMap.comp_apply, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [mul_comm]
-
 private lemma l05nS2_cartanA_mem (n : ℕ) (i j : Fin n) :
     CartanMatrix.A n i j = 2 ∨ CartanMatrix.A n i j = 0 ∨ CartanMatrix.A n i j = -1 := by
   by_cases hij : i = j
   · subst hij; exact Or.inl (by simp [CartanMatrix.A])
   · simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false]
     split_ifs <;> omega
-
-private lemma l05nS2_cartanA_eq_two {n : ℕ} {i j : Fin n}
-    (h : CartanMatrix.A n i j = 2) : i = j := by
-  by_contra hij
-  simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false] at h
-  split_ifs at h; omega
-
-private lemma l05nS2_reindex_trans {Γ Γ' Γ'' : Type*} (M : CoxeterMatrix Γ) (e : Γ ≃ Γ')
-    (e' : Γ' ≃ Γ'') : (M.reindex e).reindex e' = M.reindex (e.trans e') := by
-  ext a b
-  simp [CoxeterMatrix.reindex_apply, Equiv.trans_apply]
 
 private lemma l05nS2_intCartan_reindex {Γ Γ' : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
     (hC : GGIntCartan M C) (ee : Γ' ≃ Γ) :
@@ -79,14 +51,6 @@ private theorem l05nS2_ggHLRoots_congr {p : ℕ} {V : Type} [AddCommGroup V] [Mo
     · rwa [hr]
     · obtain ⟨i, hi⟩ : h' i' ∈ Set.range h := by rw [hh]; exact ⟨i', rfl⟩
       exact ⟨i, by rw [← hi]⟩
-
-private lemma l05nS2_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
-    ((2 : ℤ) : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : (p : ℤ) ∣ (2 : ℤ) := (ZMod.intCast_zmod_eq_zero_iff_dvd (2 : ℤ) p).mp h
-  have hle : (p : ℤ) ≤ 2 := Int.le_of_dvd (by norm_num) hdvd
-  have h3 : (3 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp
-  omega
 
 theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
     (hN : N = 5 ∨ N = 6 ∨ N = 7 ∨ N = 9 ∨ N = 10)
@@ -172,7 +136,7 @@ theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
   have hMK' : MK' = (CoxeterMatrix.A (N - 1)).reindex (eK.trans ee.symm) := by
     show MK.reindex ee.symm = _
     rw [heK]
-    exact l05nS2_reindex_trans (CoxeterMatrix.A (N - 1)) eK ee.symm
+    exact ggQ2_reindex_trans (CoxeterMatrix.A (N - 1)) eK ee.symm
   have hWK' : GGIsWeylMatrix MK' :=
     Or.inl ⟨N - 1, eK.trans ee.symm, by omega, Or.inl hMK'⟩
   have hCK' : GGIntCartan MK' CK' := l05nS2_intCartan_reindex hCK ee
@@ -214,23 +178,23 @@ theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
       have hb : CartanMatrix.A (N - 1) i.1 j.1 = 0 ∨
           CartanMatrix.A (N - 1) i.1 j.1 = -1 := by
         rcases l05nS2_cartanA_mem (N - 1) i.1 j.1 with h2 | h0 | hm1
-        · exact absurd (l05nS2_cartanA_eq_two h2) hij'
+        · exact absurd (l05nDP4_cartanA_eq_two h2) hij'
         · exact Or.inl h0
         · exact Or.inr hm1
       have h1c := hcast i j
       have h2c : ((CK' (Sum.inl j) (Sum.inl i) : ℤ) : ZMod p) =
           ((CartanMatrix.A (N - 1) i.1 j.1 : ℤ) : ZMod p) := by
-        rw [hcast j i, CFSG.ClassicalInvolution.ModelFacts.cartanA_symm (N - 1) j.1 i.1]
+        rw [hcast j i, cartanA_symm (N - 1) j.1 i.1]
       exact (ggTW_cast_cartan_pair hp hpair hb h1c h2c).1
   obtain ⟨a₁, a₂, c, c₂, ha12, hpat2, hpair2, hp12, hp21, hp11, hp22⟩ :=
     ggTW_pattern2 hN5 pos hcard hWK' hCK' ⟨eK.trans ee.symm, hMK'⟩ hJ'
   set ha1 : GGTWE p N := θ (h (Sum.inr a₁)) with ha1_def
   set ha2 : GGTWE p N := θ (h (Sum.inr a₂)) with ha2_def
-  obtain ⟨αa1, hαa1⟩ := l05nS2_dot_of_comp_symm (α (Sum.inr a₁)) θ
-  obtain ⟨αa2, hαa2⟩ := l05nS2_dot_of_comp_symm (α (Sum.inr a₂)) θ
+  obtain ⟨αa1, hαa1⟩ := l05nS1_dot_of_comp_symm (α (Sum.inr a₁)) θ
+  obtain ⟨αa2, hαa2⟩ := l05nS1_dot_of_comp_symm (α (Sum.inr a₂)) θ
   have hh_ne : ∀ c : Fin (N - 1), ggTWInJ N pos c.val → h (Sum.inl (e c)) ≠ 0 := by
     intro c _ hzero
-    have hp2 := l05nS2_two_ne_zero hp
+    have hp2 := l05nS1_two_ne_zero hp
     have hpair := hF.pair c c
     rw [hzero, map_zero] at hpair
     have hA : CartanMatrix.A (N - 1) c c = 2 := by simp [CartanMatrix.A]
@@ -238,7 +202,7 @@ theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
     exact hp2 (by simpa using hpair.symm)
   have ha_ne : ∀ a : Λa, h (Sum.inr a) ≠ 0 := by
     intro a hzero
-    have hp2 := l05nS2_two_ne_zero hp
+    have hp2 := l05nS1_two_ne_zero hp
     have hpair := hpairK (Sum.inr a) (Sum.inr a)
     simp only [Sum.map_inr, id_eq] at hpair
     rw [hzero, map_zero, hCK.1 (Sum.inr a)] at hpair
@@ -404,13 +368,13 @@ theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
     have h2 : α (Sum.inr a₁) v = ggTWdot αa1 (θ v) := by
       rw [hαa1 (θ v)]; simp
     rw [hr (Sum.inr a₁) v, map_sub, map_smul, h2, ← ha1_def]
-    exact (l05nS2_refl_apply ha1 αa1 (θ v)).symm
+    exact (l05nS1_refl_apply ha1 αa1 (θ v)).symm
   have hrefl2 : ∀ v, θ (r (Sum.inr a₂) v) = ggTWRefl ha2 αa2 (θ v) := by
     intro v
     have h2 : α (Sum.inr a₂) v = ggTWdot αa2 (θ v) := by
       rw [hαa2 (θ v)]; simp
     rw [hr (Sum.inr a₂) v, map_sub, map_smul, h2, ← ha2_def]
-    exact (l05nS2_refl_apply ha2 αa2 (θ v)).symm
+    exact (l05nS1_refl_apply ha2 αa2 (θ v)).symm
   let rF : Fin (N - 1) → V ≃ₗ[ZMod p] V := fun i => r (Sum.inl (e i))
   let news : Set (GGTWE p N × GGTWE p N) := {(ha1, αa1), (ha2, αa2)}
   let rN : GGTWE p N × GGTWE p N → V ≃ₗ[ZMod p] V := fun t =>
@@ -421,7 +385,7 @@ theorem ggTWSurv2_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
     have h2 : α (Sum.inl (e i)) v = ggTWdot (ggTWα p N i) (θ v) := hθα i v
     change θ (r (Sum.inl (e i)) v) = _
     rw [hr (Sum.inl (e i)) v, map_sub, map_smul, h2, hθh i]
-    exact (l05nS2_refl_apply (ggTWh p N i) (ggTWα p N i) (θ v)).symm
+    exact (l05nS1_refl_apply (ggTWh p N i) (ggTWα p N i) (θ v)).symm
   have hrN : ∀ t ∈ news, ∀ v, θ (rN t v) = ggTWRefl t.1 t.2 (θ v) := by
     intro t ht v
     simp only [news, Set.mem_insert_iff, Set.mem_singleton_iff] at ht

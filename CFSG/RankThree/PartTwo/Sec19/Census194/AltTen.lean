@@ -8,17 +8,15 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec19.Census194
 
 open CFSG.Open CFSG.EvenSmallLie.CatalogOrders CFSG.AGLEmbedding
-
-theorem exp_le_seven_of_two_pow_dvd {k : ℕ} (h : 2 ^ k ∣ 1814400) : k ≤ 7 := by
-  by_contra hk
-  have h8 : 2 ^ 8 ∣ 1814400 := (pow_dvd_pow 2 (by omega)).trans h
-  exact absurd h8 (by decide)
 
 theorem two_pow_mul_lieExp_dvd {t : StatedLieTag} {n f : ℕ} (hn : lieMin t ≤ n)
     (h : lieOrd t n (2 ^ f) = 1814400) : 2 ^ (f * lieExp t n) ∣ 1814400 := by
@@ -74,7 +72,7 @@ theorem alt10_false_PSL {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
   have hn : 2 ≤ n := hadm.2.2.1
   have hf : 1 ≤ f := hadm.2.1
   have h7 : f * ((n - 1) * n / 2) ≤ 7 :=
-    exp_le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSL) hn hord)
+    le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSL) hn hord)
   exact ordA_ne_alt10 hn hf h7 hord
 
 theorem alt10_false_PSU {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
@@ -85,7 +83,7 @@ theorem alt10_false_PSU {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
   have hn : 3 ≤ n := hadm.2.2.1
   have hf : 1 ≤ f := hadm.2.1
   have h7 : f * ((n - 1) * n / 2) ≤ 7 :=
-    exp_le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSU) hn hord)
+    le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSU) hn hord)
   exact ordTwistedA_ne_alt10 hn hf h7 hord
 
 theorem alt10_false_PSp {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
@@ -96,7 +94,7 @@ theorem alt10_false_PSp {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
   have hn : 2 ≤ n := hadm.2.2.1
   have hf : 1 ≤ f := hadm.2.1
   have h7 : f * (n * n) ≤ 7 :=
-    exp_le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSp) hn hord)
+    le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .PSp) hn hord)
   exact ordBC_ne_alt10 hn hf h7 hord
 
 theorem alt10_false_POmegaPlus {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
@@ -108,7 +106,7 @@ theorem alt10_false_POmegaPlus {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
   have hn : 4 ≤ n := hadm.2.2
   have hf : 1 ≤ f := hadm.2.1
   have h7 : f * (n * (n - 1)) ≤ 7 :=
-    exp_le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .POmegaPlus) hn hord)
+    le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .POmegaPlus) hn hord)
   exact orthogonal_false hn hf h7
 
 theorem alt10_false_POmegaMinus {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
@@ -120,7 +118,7 @@ theorem alt10_false_POmegaMinus {G : Type} [Group G] {n p f : ℕ} (hp : p = 2)
   have hn : 4 ≤ n := hadm.2.2
   have hf : 1 ≤ f := hadm.2.1
   have h7 : f * (n * (n - 1)) ≤ 7 :=
-    exp_le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .POmegaMinus) hn hord)
+    le_seven_of_two_pow_dvd (two_pow_mul_lieExp_dvd (t := .POmegaMinus) hn hord)
   exact orthogonal_false hn hf h7
 
 theorem alt10_false_of_classical_index
@@ -132,7 +130,7 @@ theorem alt10_false_of_classical_index
   cases idx
   case A r q =>
     have hp : q.p = 2 := hd
-    exact alt10_false_PSL hp (CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e) hG
+    exact alt10_false_PSL hp (HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e) hG
   case twistedA r q =>
     have hp : q.p = 2 := hd
     exact alt10_false_PSU hp (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e) hG
@@ -166,7 +164,7 @@ theorem alt_card_ne_alt10 {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8) :
 theorem alt10_false_A17 {Y : Type} [Group Y] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) (hq : q.card = 7)
     (e : Y ≃* (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) (hG : Nat.card Y = 1814400) : False := by
-  have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   have hord : lieOrd .PSL (1 + 1) (q.p ^ q.exponent) = 1814400 :=
     (card_eq_lieOrd_of_classical hm).symm.trans hG
   rw [← TauCeti.PrimePower.card_def, hq] at hord
@@ -189,7 +187,7 @@ theorem not_isClassicalTwoOrG2_alt_ten_of_G2_order
       Nat.card (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group ≠ 1814400) :
     ¬ IsClassicalTwoOrG2 (alternatingGroup (Fin 10)) := by
   have hY : Nat.card (alternatingGroup (Fin 10)) = 1814400 :=
-    CFSG.RankThree.PartTwo.Sec15.card_alternatingGroup_ten
+    card_alt_ten
   rintro (⟨⟨idx, hv⟩, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨⟨idx, hv⟩, hd, ⟨e⟩⟩)
   · exact alt10_false_of_classical_index hG2 idx hv hd e hY
   · exact alt_card_ne_alt10 hn ((Nat.card_congr e.toEquiv).symm.trans hY)
@@ -197,12 +195,6 @@ theorem not_isClassicalTwoOrG2_alt_ten_of_G2_order
     rcases hd with ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
     · exact alt10_false_A17 q hv hq e hY
     · exact alt10_false_U23 q hv hq e hY
-
-theorem four_le_of_two_pow {e : ℕ} (h : 3 ≤ 2 ^ e) : 4 ≤ 2 ^ e := by
-  rcases Nat.lt_or_ge e 2 with he | he
-  · interval_cases e <;> norm_num at h
-  · calc (4 : ℕ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
 
 theorem ordG2_ne_alt10 {x : ℕ} (hx : 4 ≤ x) : ordG2 x ≠ 1814400 := by
   have h6 : 4 ^ 6 ≤ x ^ 6 := Nat.pow_le_pow_left hx 6
@@ -226,7 +218,7 @@ theorem not_isClassicalTwoOrG2_alt_ten_of_G2_formula
   have hq : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hp]
   have h4 : 4 ≤ q.card := by
     rw [hq]
-    exact four_le_of_two_pow (by rw [← hq]; exact h3)
+    exact four_le_of_three_le_two_pow (by rw [← hq]; exact h3)
   exact ordG2_ne_alt10 h4
 
 theorem not_isClassicalTwoOrG2_alt_ten :

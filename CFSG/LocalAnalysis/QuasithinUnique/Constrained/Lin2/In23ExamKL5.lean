@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKAbs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigher
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,19 +21,6 @@ namespace L5Core
 section Perm
 
 variable {ι : Type*} [DecidableEq ι]
-
-theorem exists_perm_two {i j k l : ι} (hij : i ≠ j) (hkl : k ≠ l) :
-    ∃ π : Equiv.Perm ι, π i = k ∧ π j = l := by
-  have hne : Equiv.swap i k j ≠ k := by
-    intro h
-    apply hij
-    have := congrArg (Equiv.swap i k) h
-    rw [Equiv.swap_apply_self, Equiv.swap_apply_right] at this
-    exact this.symm
-  refine ⟨Equiv.swap (Equiv.swap i k j) l * Equiv.swap i k, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hne.symm hkl
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
 
 end Perm
 
@@ -88,7 +77,7 @@ theorem examExcludes_l5 : ExamExcludes FamL5 := by
     rw [map_eq_one_iff ψ ψ.injective, QuotientGroup.eq_one_iff]
   obtain ⟨S, hSU⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 5) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 5 F) ⊤ :=
-    hSU ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    hSU ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨R₀, A₀, hR₀U, hnorm, hcardR, -, -, -, -, hstrong⟩ :=
     habs.exists_Rprime θ hθsurj hθker.le (projUnitriangular 5 F) hU
   have hcardU : Nat.card (projUnitriangular 5 F) = 2 ^ 10 := by

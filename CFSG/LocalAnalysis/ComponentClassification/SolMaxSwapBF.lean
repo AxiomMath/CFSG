@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,11 +73,11 @@ theorem exists_side_involution (hs : Setting t J n e E D M) (hn : 9 ≤ n)
   have hf2 : f * f = 1 := by rw [← sq]; exact (card_sq_of_klein hd.Fk).2 f hf
   have hrK : r ∈ UnbalancedLayer.coreActionKernel M := hMtK hd.rM
   have hrNt : r ∈ normalizer (conjBy M t : Set X) := le_normalizer hd.rM
-  have he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
-    rw [hπ e₀ he₀J he₀N, Perm.card_support_conj]
+  have he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
+    rw [hπ e₀ he₀J he₀N, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
-  have he₀4t : (ρt ⟨e₀, he₀Nt⟩).support.card = 4 := by
-    rw [hπt e₀ he₀J he₀Nt, Perm.card_support_conj]
+  have he₀4t : (ρt ⟨e₀, he₀Nt⟩).supportFinset.card = 4 := by
+    rw [hπt e₀ he₀J he₀Nt, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
   set U := zpowers e₀ ⊔ zpowers r ⊔ zpowers f with hUdef
   have he₀f : e₀ ∈ centralizer ({f} : Set X) :=
@@ -85,14 +86,14 @@ theorem exists_side_involution (hs : Setting t J n e E D M) (hn : 9 ≤ n)
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp (hd.rF hf)).symm
   have hU2 : IsPGroup 2 ↥U := by
     refine IsPGroup.to_sup_of_normal_right' (IsPGroup.to_sup_of_normal_right'
-      (isPGroup_zpowers_of_mul_self he₀2) (isPGroup_zpowers_of_mul_self hd.r2) ?_)
-      (isPGroup_zpowers_of_mul_self hf2) ?_
+      (isPGroup_two_zpowers_of_mul_self he₀2) (isPGroup_two_zpowers_of_mul_self hd.r2) ?_)
+      (isPGroup_two_zpowers_of_mul_self hf2) ?_
     · rw [zpowers_le]
       refine centralizer_le_normalizer _ ?_
-      rw [centralizer_zpowers_eq' r]
+      rw [centralizer_zpowers' r]
       exact mem_centralizer_singleton_iff.mpr hd.re₀.symm
     · refine sup_le ?_ ?_ <;> rw [zpowers_le] <;> refine centralizer_le_normalizer _ ?_ <;>
-        rw [centralizer_zpowers_eq' f]
+        rw [centralizer_zpowers' f]
       · exact he₀f
       · exact hrf
   have hUM : U ≤ normalizer (M : Set X) :=
@@ -111,15 +112,15 @@ theorem exists_side_involution (hs : Setting t J n e E D M) (hn : 9 ≤ n)
     exact h1.of_dvd_nat (card_dvd_of_le hle)
   obtain ⟨a, haM, b, hbMt, hfab, ha2, hb2, hab, hUa, hUb⟩ :=
     exists_involution_decomp (fun z hz => (hMKt hz).1) hV hU2 hUM hUMt (hs.diag hfJ) hf2
-      (mem_sup_right (mem_zpowers f)) hUf
+      (Subgroup.mem_sup_right (mem_zpowers f)) hUf
   have hae₀ : a * e₀ = e₀ * a :=
-    (mem_centralizer_singleton_iff.mp (hUa (mem_sup_left (mem_sup_left (mem_zpowers e₀))))).symm
+    (mem_centralizer_singleton_iff.mp (hUa (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers e₀))))).symm
   have har : a * r = r * a :=
-    (mem_centralizer_singleton_iff.mp (hUa (mem_sup_left (mem_sup_right (mem_zpowers r))))).symm
+    (mem_centralizer_singleton_iff.mp (hUa (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers r))))).symm
   have hbe₀ : b * e₀ = e₀ * b :=
-    (mem_centralizer_singleton_iff.mp (hUb (mem_sup_left (mem_sup_left (mem_zpowers e₀))))).symm
+    (mem_centralizer_singleton_iff.mp (hUb (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers e₀))))).symm
   have hbr : b * r = r * b :=
-    (mem_centralizer_singleton_iff.mp (hUb (mem_sup_left (mem_sup_right (mem_zpowers r))))).symm
+    (mem_centralizer_singleton_iff.mp (hUb (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers r))))).symm
   have hρa : coreImage θ haM = ρ ⟨f, hfN⟩ := by
     have h1 := hρ.eq_one_of_mem_coreActionKernel (by omega) (hMtK hbMt)
     have h2 : (⟨f, hfN⟩ : ↥(normalizer (M : Set X))) =
@@ -157,11 +158,11 @@ theorem exists_side_involution (hs : Setting t J n e E D M) (hn : 9 ≤ n)
     have hxr : x ∈ centralizer ({r} : Set X) := (hBle hx).1
     have hxA : x ∈ normalizer (GSLit.fixedLayer M (zpowers e₀) : Set X) := by
       refine GSLit.mem_normalizer_fixedLayer hxM.1 (centralizer_le_normalizer _ ?_)
-      rw [centralizer_zpowers_eq' e₀]
+      rw [centralizer_zpowers' e₀]
       exact hxe₀
     have hxAr : x ∈ normalizer (fixA M e₀ r : Set X) := by
       refine GSLit.mem_normalizer_fixedLayer hxA (centralizer_le_normalizer _ ?_)
-      rw [centralizer_zpowers_eq' r]
+      rw [centralizer_zpowers' r]
       exact hxr
     have h1 : x * z * x⁻¹ * z⁻¹ ∈ fixA M e₀ r :=
       mul_mem ((mem_normalizer_iff.mp hxAr z).mp hz) (inv_mem hz)
@@ -171,7 +172,7 @@ theorem exists_side_involution (hs : Setting t J n e E D M) (hn : 9 ≤ n)
       have h4 := (mem_normalizer_iff.mp (le_normalizer_pPrimeCore (le_normalizer (hArM hz)))
         _).mp h3
       rwa [show z * (z⁻¹ * x * z * x⁻¹) * z⁻¹ = x * z * x⁻¹ * z⁻¹ by group] at h4
-    exact inf_pPrimeCore_le hArM ⟨h1, h2⟩
+    exact GSThmB.inf_oddCore_le hArM ⟨h1, h2⟩
   obtain ⟨hN₁xC, hN₁xpc⟩ := isPComponent_conj hN₁C hN₁pc he₀r
   obtain ⟨hK₁, hK₂⟩ := hK _ hBle hBpc hBA
   have hb₁ : b ∈ UnbalancedLayer.coreActionKernel N₁ := hK₁ hbB

@@ -74,7 +74,7 @@ theorem fan73b_at {α : V} (D : D10Set L α) (F : FanTree Γ G) (h71a : Fan71a F
     exact le_antisymm (Subgroup.relIndex_eq_one.1 h5) hWB
   ·
     have hc := L.isCentral α hα
-    have hzV : L.z α ∈ L.zGroup 2 α := P72.z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα
+    have hzV : L.z α ∈ L.zGroup 2 α := F87.z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα
     have hzC : L.z α ∈ D.calpha := by
       refine Subgroup.mem_inf.2 ⟨P72.z_mem_nbrStab h71c hα (by rw [SimpleGraph.dist_self]; omega),
         ?_⟩

@@ -24,6 +24,6 @@ theorem insp443'_of'
   have hKt : K ≠ ⊤ := fun h => hNt (top_le_iff.mp (h ▸ hKB))
   exact hI G T M L B Tp VB K hS hU hO hKB hNK hq hKM hVK hLK hcen
     (CoverB.qtkSimpleList_of_cover hS.hyp.qtke.2.2 hq
-      (isKGroupCat_of_kProper hS.hyp.qtke.1 hKt))
+      (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hS.hyp.qtke.1 hKt))
 
 end CFSG.SectionRank.QTK

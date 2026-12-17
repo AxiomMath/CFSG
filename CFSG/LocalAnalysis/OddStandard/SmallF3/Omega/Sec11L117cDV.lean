@@ -32,7 +32,7 @@ private theorem le_Csup (h : Sec11cProj G z D Q V) :
   intro v hv
   rw [Subgroup.mem_inf] at hv
   obtain ⟨hvV, hvDQ⟩ := hv
-  obtain ⟨d, hd, q, hq, hdq⟩ := exists_mul_of_mem_sup_of_commute h.DQ_comm hvDQ
+  obtain ⟨d, hd, q, hq, hdq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.DQ_comm hvDQ
   rw [Subgroup.mem_inf]
   refine ⟨hvV, ?_⟩
   have hdC : d ∈ D ⊓ (V ⊔ Q) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 import CFSG.RankThree.GroupTheory.SteinbergCDCentralizedSylowTwo
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -23,7 +24,7 @@ theorem vanishing_centralizes_plane_invariant_two_subgroups [Finite G] {p : ℕ}
   have : Fact p.Prime := ⟨hp⟩
   set C := Subgroup.centralizer ({c} : Set G) with hC
   set X := inSubgroup (aschbacherSolvableCore p) C with hX
-  have hBe : IsElementaryAbelian p B := SteinbergBM.isElementaryAbelian_of_le hAe hBA
+  have hBe : IsElementaryAbelian p B := IsElementaryAbelian.of_le hAe hBA
   obtain ⟨-, ⟨T, hT⟩, -⟩ := hvan A hAe hAcard B hBA hBcard c hcA hc1
   have hAC : A ≤ C := by
     intro a ha

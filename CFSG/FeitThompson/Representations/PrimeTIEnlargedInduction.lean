@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISupport
 import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 public import CFSG.FeitThompson.Representations.DadeIntegerIsometry
 import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem prodCharDiff_apply_eq_zero_of_notMem {z : Irr ↥W₁ × Irr ↥W₂} {x
   rw [h.coe_prodCharDiff]
   simp only [Pi.sub_apply]
   rw [hxe, hW.prodChar_apply_coe_right, hW.prodChar_apply_coe_right,
-    apply_one_eq_one_of_mem_Irr z.1.2]
+    Irr.apply_one_eq_one_of_isMulCommutative z.1.2]
   simp
 
 theorem prodCharDiff_mem_virtualChars (z : Irr ↥W₁ × Irr ↥W₂) :

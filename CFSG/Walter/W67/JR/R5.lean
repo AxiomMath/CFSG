@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.W67.JR.Ree
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -105,13 +107,13 @@ theorem r5
       exact hb1
     have hy : y ∈ B ⊔ Subgroup.zpowers w := by
       rw [← hKN _ hR hRne]
-      exact ⟨hyK, JT.mem_normalizer_zpowers_of_commute hyb⟩
+      exact ⟨hyK, normalizer_zpowers_of_commute hyb⟩
     rcases hU.conj_eq hy hb with ⟨hyB, -⟩ | ⟨-, hyinv⟩
     · exact hyB
     · exfalso
       rw [hyb, mul_inv_cancel_right] at hyinv
       exact inv_ne_self_of_odd (hbodd b hb) hb1 hyinv.symm
-  refine ⟨W, hW4.card_four, fun x hx => JT.mul_self_of_isKleinFour' hW4 hx, ?_, ?_, ?_⟩
+  refine ⟨W, hW4.card_four, fun x hx => mul_self_of_isKleinFour hW4 hx, ?_, ?_, ?_⟩
   ·
     apply le_antisymm
     · intro x hx
@@ -138,7 +140,7 @@ theorem r5
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxW, hxB⟩ := hx
-    have hx2 : x * x = 1 := JT.mul_self_of_isKleinFour' hW4 hxW
+    have hx2 : x * x = 1 := mul_self_of_isKleinFour hW4 hxW
     by_contra hx1
     exact inv_ne_self_of_odd (hbodd x hxB) hx1 (inv_eq_of_mul_eq_one_right hx2)
   ·

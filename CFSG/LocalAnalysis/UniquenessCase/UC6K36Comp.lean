@@ -13,35 +13,6 @@ section Subnormal
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem map_pPrimeCore_le_of_isSubnormal_of_prime {s : ℕ} [Fact s.Prime] {X : Subgroup G}
-    (hX : X.IsSubnormal) : (CFSG.pPrimeCore s X).map X.subtype ≤ CFSG.pPrimeCore s G := by
-  have key : ∀ {X Z : Subgroup G}, X ≤ Z → Z ≤ Subgroup.normalizer (X : Set G) →
-      (CFSG.pPrimeCore s X).map X.subtype ≤ (CFSG.pPrimeCore s Z).map Z.subtype := by
-    intro X Z hXZ hZN
-    have hLZ : (CFSG.pPrimeCore s X).map X.subtype ≤ Z := (Subgroup.map_subtype_le _).trans hXZ
-    have hle : ((CFSG.pPrimeCore s X).map X.subtype).subgroupOf Z ≤ CFSG.pPrimeCore s Z := by
-      apply le_sSup
-      refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using CFSG.Walter.conj_mem_map_of_characteristic (hZN z.2) hl
-      · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLZ).toEquiv,
-          Subgroup.card_map_of_injective X.subtype_injective]
-        exact CFSG.pPrimeCore_coprime_card
-    calc (CFSG.pPrimeCore s X).map X.subtype
-        = (((CFSG.pPrimeCore s X).map X.subtype).subgroupOf Z).map Z.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLZ).symm
-      _ ≤ (CFSG.pPrimeCore s Z).map Z.subtype := Subgroup.map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => CFSG.Walter.conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
-    · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-      exact Subgroup.mem_top g
-    · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-      exact CFSG.pPrimeCore_coprime_card
-  | step X Z hXZ hZ hN ih =>
-    exact (key hXZ ((Subgroup.normal_subgroupOf_iff_le_normalizer hXZ).mp hN)).trans ih
-
 end Subnormal
 
 section Quasisimple
@@ -152,22 +123,6 @@ end Norm
 section Normalizer
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_map_conj_eq {L : Subgroup G} {g : G}
-    (heq : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [heq] at this
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨x', hx', hxx⟩ := hx
-    have h3 : (MulAut.conj g) x' = (MulAut.conj g) x := by simpa [MulAut.conj_apply] using hxx
-    have h4 : x' = x := (MulAut.conj g).injective h3
-    rw [← h4]
-    exact hx'
 
 end Normalizer
 

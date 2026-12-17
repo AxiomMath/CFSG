@@ -79,10 +79,6 @@ theorem commutator_eq_of_isClassicalMember {L : Subgroup G} {z : G}
     (h : IsClassicalMember p f L z) : ⁅L, L⁆ = L :=
   Subgroup.isPerfect_iff.mp h.perfect
 
-theorem le_centralizer_of_isClassicalMember {L : Subgroup G} {z : G}
-    (h : IsClassicalMember p f L z) : L ≤ Subgroup.centralizer ({z} : Set G) :=
-  CFSG.ClassicalInvolution.isSubnormal_le h.subnormal
-
 theorem locImg_injOn [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f Ω) {x : G}
     (hP1 : LocalOddCentral Ω {x}) : Set.InjOn (locImg Ω x) (centralizingMembers Ω {x}) := by
   have hperf : ∀ L ∈ centralizingMembers Ω {x},
@@ -134,5 +130,18 @@ theorem ncard_centralizingMembers_conj {Ω : Set (Subgroup G)} (hΩ : ConjInvari
       D.rank i₁ = m + 1
 
 end Local
+
+end CFSG.ClassicalInvolution.RouteD
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.Open
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem locImg_sup {x : G} {A B : Subgroup G} (hA : A ≤ locLayer Ω x) (hB : B ≤ locLayer Ω x) :
+    locImg Ω x (A ⊔ B) = locImg Ω x A ⊔ locImg Ω x B := by
+  unfold locImg
+  rw [← Subgroup.map_sup, ← Subgroup.subgroupOf_sup hA hB]
 
 end CFSG.ClassicalInvolution.RouteD

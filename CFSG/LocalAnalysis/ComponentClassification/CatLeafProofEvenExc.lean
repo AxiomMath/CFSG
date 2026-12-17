@@ -25,7 +25,7 @@ theorem untwistedChevalleyModel_of_mulEquiv
 @[expose] def fixedSubgroupCongrEquiv {K C' : Type} [Group K] [Group C'] (e : K ≃* C')
     (α : MulAut K) : fixedSubgroup α ≃* fixedSubgroup (MulAut.congr e α) :=
   ((fixedSubgroup α).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (ExcSelector.fixedSubgroup_congr e α).symm)
+    (MulEquiv.subgroupCongr (CatFC.fixedSubgroup_congr_eq e α).symm)
 
 variable {F : Type} [Field F]
 
@@ -91,9 +91,9 @@ theorem evenOuterFamilyInput_E7_E8
       (t = .E7 ∧ τ = .E7 ∨ t = .E8 ∧ τ = .E8) ∧ UntwistedChevalleyModel K τ (2 ^ f) := by
     rcases ht with rfl | rfl
     · exact ⟨.E7, Or.inl rfl, Or.inl ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
     · exact ⟨.E8, Or.inr rfl, Or.inr ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hu
   have : Finite (ModGL τ F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -101,7 +101,7 @@ theorem evenOuterFamilyInput_E7_E8
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup τ F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, hs, ⟨Φ⟩⟩ := even_E7_E8_outer_fixed hτ hf hF β hβ2 hβo
   have : Finite (ModGL τ k) := finite_modGL
@@ -118,3 +118,27 @@ theorem evenOuterFamilyInput_E8
   evenOuterFamilyInput_E7_E8 (Or.inr rfl)
 
 end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
+open CFSG
+open Subgroup
+
+public theorem not_isPComponent_two_of_isCharacteristicP {C : Type*} [Group C] [Finite C]
+    (hC : IsCharacteristicP 2 C) (L : Subgroup C) : ¬ IsPComponent 2 L := by
+  intro hL
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hO : pPrimeCore 2 C = ⊥ := pPrimeCore_eq_bot_of_isCharacteristicP C 2 hC
+  obtain ⟨hs, -, hq⟩ :=
+    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 L).1 hL
+  have hcore : pPrimeCore 2 L = ⊥ := by
+    have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs
+    rw [hO, inf_bot_eq] at h1
+    exact (map_eq_bot_iff_of_injective _ L.subtype_injective).mp h1
+  have e : L ⧸ pPrimeCore 2 L ≃* L :=
+    (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
+  exact LieType.Chevalley.RootWeightDatum.not_isComponent_of_isCharacteristicP hC L
+    ⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq, hs⟩
+
+end CFSG.ComponentClassification.Foote5.OddLieCore.Exc

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1OddAux1
 import CFSG.LocalAnalysis.WeakClosure81.W18T189FourBridge
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,7 +27,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {Y T L L₁ L₂ A : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {i : ℕ}
 
-private theorem w183odd_oddShape_of_mulEquiv {X Z : Type} [Group X] [Group Z] (e : X ≃* Z)
+public theorem w183odd_oddShape_of_mulEquiv {X Z : Type} [Group X] [Group Z] (e : X ≃* Z)
     (h : OddShape X) : OddShape Z := by
   rcases h with ⟨p, f, hp, hp2, h9, hL2⟩ | ⟨p, hp, hp5, hL3 | hU3⟩
   · exact Or.inl ⟨p, f, hp, hp2, h9,
@@ -81,7 +82,7 @@ theorem br1_odd_core (h64o : Asch6_4Odd) (h65o : Asch6_5Odd) (hsimple : IsSimple
   have hnabL : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hnab
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (by simpa using congrArg Subtype.val h)⟩
-  have hcomp := w183odd_component_cover_of_simple hLY' hN hsimple hnabL
+  have hcomp := w183_component_cover_of_simple hLY' hN hsimple hnabL
   have hcard' : Nat.card ↥(A.subgroupOf Y') = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY').toEquiv, hcard]
   have hel' : IsElemAbelian 2 (A.subgroupOf Y') := hel.subgroupOf Y'
@@ -128,7 +129,7 @@ theorem br1_odd_core (h64o : Asch6_4Odd) (h65o : Asch6_5Odd) (hsimple : IsSimple
       omega
     have hodd : Odd (Nat.card ↥(Subgroup.center ↥(L.subgroupOf Y'))) := by
       have hcenter : Subgroup.center ↥(L.subgroupOf Y') = ⊥ :=
-        w183_center_eq_bot_of_simple hsimple' hnab'
+        center_eq_bot_of_simple' hsimple' hnab'
       rw [hcenter, Subgroup.card_bot]
       norm_num
     exact h65o ↥Y' (Multiplicative V) (multiplicative_sq_eq_one (W := V)) (repOf Y')
@@ -144,7 +145,7 @@ theorem br1_odd_core (h64o : Asch6_4Odd) (h65o : Asch6_5Odd) (hsimple : IsSimple
       omega
     have hodd : Odd (Nat.card ↥(Subgroup.center ↥(L.subgroupOf Y'))) := by
       have hcenter : Subgroup.center ↥(L.subgroupOf Y') = ⊥ :=
-        w183_center_eq_bot_of_simple hsimple' hnab'
+        center_eq_bot_of_simple' hsimple' hnab'
       rw [hcenter, Subgroup.card_bot]
       norm_num
     exact h65o ↥Y' (Multiplicative V) (multiplicative_sq_eq_one (W := V)) (repOf Y')
@@ -161,7 +162,7 @@ theorem br1_odd_false_one (h64o : Asch6_4Odd) (h65o : Asch6_5Odd) (h : Assumptio
   have hAY : A ≤ Y := h.le_G A hA
   have hel : IsElemAbelian 2 A := h.isElemAb A hA
   have hq : commSpace A (commSub A) = ⊥ := h.quadratic A hA
-  obtain ⟨B, hBA, hBcard⟩ := exists_subgroup_card_four (A := A) hel.isPGroup h4
+  obtain ⟨B, hBA, hBcard⟩ := exists_subgroup_card_four (B := A) hel.isPGroup h4
   have hBY : B ≤ Y := hBA.trans hAY
   have hBel : IsElemAbelian 2 B := hel.mono hBA
   have hBq : commSpace B (commSub B) = ⊥ :=

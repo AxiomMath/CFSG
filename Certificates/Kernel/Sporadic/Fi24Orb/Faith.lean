@@ -174,7 +174,7 @@ theorem pow29_mat {X : ℕ} (hX : Canon3 609961 X) :
   obtain ⟨c13, e13⟩ := hs.mul_sound _ _ c8 c5
   obtain ⟨-, e29⟩ := hs.mul_sound _ _ c16 c13
   unfold pow29
-  simp only [strictN_eq3]
+  simp only [CFSG.KS.Ord.strictN_eqO]
   rw [e29, e16, e13, e8, e5, e4, e2]
   exact pow_29 _
 
@@ -257,7 +257,7 @@ theorem orderOf_abJ : orderOf (aJ * bJ) = 29 := by
   exact orderOf_eq_prime abJ_pow abJ_ne
 
 theorem closure_aJ_bJ : Subgroup.closure ({aJ, bJ} : Set Jc) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     {g : GL (Fin 781) (ZMod 3) | g.val = CFSG.Sporadic.Fi24.mA ∨ g.val = CFSG.Sporadic.Fi24.mB}
   convert h using 2
   ext x

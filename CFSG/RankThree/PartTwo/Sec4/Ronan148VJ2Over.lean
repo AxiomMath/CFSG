@@ -1,7 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
-public import Certificates.Certificate148004
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentTree
+import Certificates.Kernel.Misc.Perm.Over148004G
+public import CFSG.RankThree.PartTwo.Sec4.Ronan148VJ2OverInputs
 
 public section
 
@@ -79,13 +82,6 @@ theorem wordA_mem {M' : Subgroup (Equiv.Perm (Fin 315))} {gs gi : Array (Array �
       rw [e]
       exact ⟨x⁻¹ * y, M'.mul_mem (M'.inv_mem hxM) hyM, rep_compA hxi hy⟩
 
-theorem rep_of_eqA_symm {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (hu : Rep n u g)
-    (h : eqA n t u = true) : Rep n t g := fun x => by
-  have := allLt_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [this]
-  exact hu x
-
 theorem exists_eqA_of_any {n : ℕ} {S : Array (Array ℕ)} {t : Array ℕ}
     (h : S.any (eqA n t) = true) : ∃ j < S.size, eqA n t S[j]! = true := by
   rw [Array.any_eq_true] at h
@@ -105,7 +101,7 @@ theorem over_parts :
       (∀ i < (zOrbit ()).size, inZ (zOrbit ())[i]! = true ∨
         coveredBy cCz.pts (mArrs.map fun m => conjA 315 m zArr) (zOrbit ())[i]! = true) ∧
       ∀ r < 8, wordsOK r = true := by
-  have h := Certificates.certificate148004
+  have h := CertificateChecks.KernelMisc.Over148004.over_ok
   simp only [overCheck, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allLt_iff,
     Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
@@ -137,7 +133,7 @@ theorem orbit_rep (g : Equiv.Perm (Fin 315)) (hg : g ∈ P) :
   obtain ⟨hva, hvb, -, -, -, -, -, h0, hz0, hcl, -, -⟩ := over_parts
   rw [P] at hg
   induction hg using Subgroup.closure_induction_left with
-  | one => exact ⟨0, h0, by simpa using rep_of_eqA_symm rep_z hz0⟩
+  | one => exact ⟨0, h0, by simpa using EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA rep_z hz0⟩
   | mul_left x hx y hy ih =>
     obtain ⟨i, hi, hr⟩ := ih
     have e : x * y * zJ.1 * (x * y)⁻¹ = x * (y * zJ.1 * y⁻¹) * x⁻¹ := by group

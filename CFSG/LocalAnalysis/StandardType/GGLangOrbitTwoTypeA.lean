@@ -12,13 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem orbitTwo_perm_eq_one_F4 (π : Equiv.Perm (Fin Tag.F4.rank))
-    (h : ∀ i j, Tag.F4.cartan (π i) (π j) = Tag.F4.cartan i j) : π = 1 := by
-  have key : ∀ π : Equiv.Perm (Fin Tag.F4.rank),
-      (∀ i j, tagCartanEntry .F4 (π i) (π j) = tagCartanEntry .F4 i j) → π = 1 := by
-    decide +kernel
-  exact key π h
-
 private theorem e6A1_compRank_pair (α : Fin Tag.E6.rank → ℤ) (hα : α ≠ 0) :
     compRank ({α, -α} : Set (Fin Tag.E6.rank → ℤ)) = 1 := by
   classical
@@ -315,7 +308,7 @@ theorem langOrbitTwo_data
         exact ⟨S.ρ δ, hρ1 δ hδ, hρρ δ hδ.1.1⟩
     have hE6 : τ = .E6 := by
       rcases hτ with rfl | h | rfl | rfl
-      · exact absurd (orbitTwo_perm_eq_one_F4 π hπ) hπ1
+      · exact absurd (perm_eq_one_of_cartan_F4 π hπ) hπ1
       · exact h
       · exact absurd (perm_eq_one_of_cartan_E7 π hπ) hπ1
       · exact absurd (perm_eq_one_of_cartan_E8 π hπ) hπ1

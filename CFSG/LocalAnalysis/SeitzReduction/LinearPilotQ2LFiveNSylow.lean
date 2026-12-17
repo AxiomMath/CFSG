@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGSyl
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveEEnd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem upperTriangular_eq_unitriangular_of_natCard_eq_two (hK : Nat.card K = 2)
   have hdet : ∏ j, (A : Matrix (Fin n) (Fin n) K) j j = 1 := by
     rw [← Matrix.det_of_isUpperTriangular (mem_upperTriangular_iff_isUpperTriangular.1 hA)]
     exact A.2
-  rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((A : Matrix (Fin n) (Fin n) K) i i) with h | h
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((A : Matrix (Fin n) (Fin n) K) i i) with h | h
   · rw [Finset.prod_eq_zero (f := fun j => (A : Matrix (Fin n) (Fin n) K) j j)
       (Finset.mem_univ i) h] at hdet
     exact absurd hdet zero_ne_one
@@ -61,8 +66,8 @@ theorem normalizer_le_of_isPGroup_of_card_eq [Finite K] [CharP K 2] (hK : Nat.ca
 theorem card_projectiveSL_five_of_card_two (hK : Nat.card K = 2) :
     Nat.card (projectiveSL 5 K) = 9999360 := by
   rw [← Nat.card_congr (Equiv.ofBijective (proj 5 K)
-    ⟨proj_injective_of_natCard_eq_two hK, proj_surjective 5 K⟩),
-    card_specialLinearGroup_five_of_card_two hK]
+    ⟨proj_injective_of_card_two hK, proj_surjective 5 K⟩),
+    RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_five hK]
 
 theorem pointRadical_inf_blockSL_compl_eq_bot (hK : Nat.card K = 2) {n : ℕ} (c : Fin n) :
     pointRadical (K := K) c ⊓ blockSL (K := K) ({c}ᶜ : Finset (Fin n)) = ⊥ := by
@@ -71,7 +76,7 @@ theorem pointRadical_inf_blockSL_compl_eq_bot (hK : Nat.card K = 2) {n : ℕ} (c
   obtain ⟨hxV, hxL⟩ := mem_inf.1 hx
   obtain ⟨r, -, rfl⟩ := mem_pointRadical_iff_exists_pointRadElem.1 hxV
   obtain ⟨B, hB, hBr⟩ := mem_blockSL.1 hxL
-  have hBr' := proj_injective_of_natCard_eq_two hK hBr
+  have hBr' := proj_injective_of_card_two hK hBr
   have hr : pointRadElem c r = 1 := by
     rw [← pointRadElem_update_eq c r 0]
     have h0 : Function.update r c 0 = 0 := by
@@ -165,7 +170,7 @@ theorem card_centralizer_eq_of_le_sup [Finite G] (hset : SeitzSetting G L) (hK :
     (zpowers_le).2 (mem_centralizer_singleton_iff.2 rfl)
   have heq : centralizer ({t} : Set G) = L ⊔ zpowers t := le_antisymm hle (sup_le hLt hzt)
   have hzL : zpowers t ≤ centralizer (L : Set G) := (zpowers_le).2 htC
-  rw [heq, card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hzL
+  rw [heq, card_sup_of_commute hzL
     (inf_zpowers_eq_bot hset.center_eq_bot htC ht), Nat.card_congr e.toEquiv,
     card_projectiveSL_five_of_card_two hK, Nat.card_zpowers, ht]
   norm_num

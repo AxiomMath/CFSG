@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Proposition111FixedProduct
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Proposition111Normalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG
 end CFSG
@@ -83,7 +85,7 @@ public theorem proposition_11_1
   have hVnormF : V ≤ Subgroup.normalizer (F : Set X) := by
     let : (fittingSubgroup V).Characteristic := fittingSubgroup_characteristic
     have hnorm :=
-      proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         V (fittingSubgroup V)
     exact V.le_normalizer.trans (by simpa [F, fittingSubgroupOf] using hnorm)
   have hPnormF : P ≤ Subgroup.normalizer (F : Set X) := by
@@ -91,7 +93,7 @@ public theorem proposition_11_1
     exact hPV.trans hVnormF
   have hPnormH : P ≤ Subgroup.normalizer (H : Set X) := by
     intro x hx
-    exact mem_normalizer_sup_of_mem_normalizers
+    exact mem_normalizer_sup'
       (hPnormF hx) (hPnormB1 hx)
   have hHmul : (H : Set X) = (F : Set X) * (B1 : Set X) := by
     simpa [H] using
@@ -182,7 +184,7 @@ public theorem proposition_11_1
       (by simpa [N, P, B1] using h115.normalizerIn_normalizes_BOne)
   have hNnormY : N ≤ Subgroup.normalizer (Y : Set X) := by
     simpa [Y, subgroupCentralizerIn] using
-      Subgroup.le_normalizer_inf hNnormM hNnormCentB1
+      section13_le_normalizer_inf hNnormM hNnormCentB1
   have hYM : Y ≤ M := by
     intro x hx
     exact hx.1

@@ -13,6 +13,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Abel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem ggF4Orig_fix_four {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
     refine ⟨x, ?_, ?_⟩
     · intro h0
       rw [h0, map_zero] at hfx
-      exact zmod_two_ne_zero hp2 hfx.symm
+      exact two_ne_zero_of_ne_two hp2 hfx.symm
     · rw [hTv x, hfx, two_smul]
       abel
   choose x hxne hxneg using hx
@@ -72,7 +73,7 @@ theorem ggF4Orig_fix_four {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
       calc x k + x k = -x k + x k := by rw [hk]
         _ = 0 := neg_add_cancel _
     have h3 : (2 : ZMod p) • x k = 0 := by rw [two_smul]; exact h2
-    exact hxne k ((smul_eq_zero.mp h3).resolve_left (zmod_two_ne_zero hp2))
+    exact hxne k ((smul_eq_zero.mp h3).resolve_left (two_ne_zero_of_ne_two hp2))
   have h1 : K 0 < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => hnegne 0 ?_
     rw [h]

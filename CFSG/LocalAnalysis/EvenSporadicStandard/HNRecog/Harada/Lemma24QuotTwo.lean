@@ -24,7 +24,7 @@ theorem card_two_subgroup_le_quot {Y : Type} [Group Y] [Finite Y] {a : Y} [(zpow
     have h32 : (3 : ℕ).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     rw [hquot, Nat.factorization_mul hQ0 (by norm_num : (3 : ℕ) ≠ 0),
-      Finsupp.add_apply, h32, add_zero]
+      add_apply, h32, add_zero]
   obtain ⟨T, hRT⟩ := hR.exists_le_sylow
   calc Nat.card R ≤ Nat.card T := Subgroup.card_le_of_le hRT
     _ = 2 ^ (Nat.card (Y ⧸ zpowers a)).factorization 2 := Sylow.card_eq_multiplicity T

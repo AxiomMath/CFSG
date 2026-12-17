@@ -234,16 +234,6 @@ section Literal
 
 variable {α β : Type*}
 
-theorem arr2_get0 [Inhabited α] (a b : α) : #[a, b][0]! = a := rfl
-
-theorem arr2_get1 [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
-
-theorem arr3_get0 [Inhabited α] (a b c : α) : #[a, b, c][0]! = a := rfl
-
-theorem arr3_get1 [Inhabited α] (a b c : α) : #[a, b, c][1]! = b := rfl
-
-theorem arr3_get2 [Inhabited α] (a b c : α) : #[a, b, c][2]! = c := rfl
-
 theorem arr2_map_get0 [Inhabited β] (f : α → β) (a b : α) : (#[a, b].map f)[0]! = f a := by
   simp
 

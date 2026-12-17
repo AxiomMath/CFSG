@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyEight
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.ComponentTorus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineEngine
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -67,7 +68,7 @@ theorem isA5xA5_bar2 {D : Data G} {L L' : Subgroup G} (c : Ctx1768 D L L') :
   have hLX : L ≤ X := le_sup_left.trans hXsup.symm.le
   have hL'X : L' ≤ X := le_sup_right.trans hXsup.symm.le
   obtain ⟨-, -, hC⟩ := conjSetOf_subset_calC_conjClosure c.hL
-  have hLXcal : L ∈ calC X := hC L (self_mem_conjSetOf D.M L)
+  have hLXcal : L ∈ calC X := hC L (PartOne.Section8.mem_conjSetOf_self D.M L)
   have hL'Xcal : L' ∈ calC X := hC L' c.hL'conj
   have hLnormL' : L' ≤ normalizer (L : Set G) :=
     uc22p22u_calC_normalizes hLXcal hL'Xcal c.hne.symm
@@ -88,7 +89,7 @@ theorem isA5xA5_bar2 {D : Data G} {L L' : Subgroup G} (c : Ctx1768 D L L') :
   have : A.Normal := hAn
   have : B.Normal := hBn
   have hjoin : A ⊔ B = ⊤ := by
-    have h1 : A ⊔ B = barImage X (L ⊔ L') := (s13_barImage_sup hLX hL'X).symm
+    have h1 : A ⊔ B = barImage X (L ⊔ L') := (UC22.u4x_barImage_sup hLX hL'X).symm
     rw [h1, ← hXsup, s13_barImage_self]
   have hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a :=
     uc22p22l_barImage_commute hLXcal hL'Xcal c.hne.symm
@@ -104,11 +105,11 @@ theorem isA5xA5_bar2 {D : Data G} {L L' : Subgroup G} (c : Ctx1768 D L L') :
   obtain ⟨eAlt⟩ := c.hAlt
   obtain ⟨eAlt'⟩ := c.hAlt'
   have hAz : Subgroup.center ↥A = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv (eA.symm.trans eAlt)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (eA.symm.trans eAlt)
       (alternatingGroup.center_eq_bot (by norm_num))
   have hdisj : A ⊓ B = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left A hBcent).trans_eq
-      (CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center hAz))
+      (inf_centralizer_eq_bot_of_center_eq_bot hAz))
   have hprod : ↥A × ↥B ≃* ↥(A ⊔ B) :=
     CFSG.Quasithin.Vol2.Ch10.SecE.prodEquivSup (P₁ := A) (P₂ := B) hcomm hdisj
   have eTop : ↥(A ⊔ B) ≃* Bar2 X :=
@@ -131,7 +132,7 @@ theorem five_dvd_card {D : Data G} {L L' : Subgroup G} (c : Ctx1768 D L L') :
   have h5bar : 5 ∣ Nat.card (Bar2 (conjClosure D.M L)) := by
     obtain ⟨e⟩ := c.isA5xA5_bar2
     rw [Nat.card_congr e.toEquiv, Nat.card_prod,
-      CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl.card_isAlt_five
+      s15_Three_card_alt_five
         (X := alternatingGroup (Fin 5)) ⟨MulEquiv.refl _⟩]
     norm_num
   have h5X : 5 ∣ Nat.card ↥(conjClosure D.M L) :=

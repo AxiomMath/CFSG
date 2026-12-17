@@ -5,12 +5,15 @@ public import Mathlib.GroupTheory.Solvable
 
 import CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape
 import CFSG.GH74.GLS.LU.Local.SL2Pure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Asch80G2
 
-open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (Shape mem_sup_of_commute mem_zpowers_of_sq)
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (Shape)
 open CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape (mem_E_or neg_one_ne_one₁)
 open scoped MatrixGroups commutatorElement
 
@@ -43,7 +46,7 @@ theorem shape_commute_of_centralizer₁ {K : Type} [Group K] {F₁ F₂ : Type} 
       S.e₁_z]
   have hnc : S.e₁ ⟨a, ha⟩ ∉ Subgroup.center SL(2, F₁) := fun hc =>
     neg_one_ne_one₁ S
-      (hsq.symm.trans (CFSG.GH74.GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hc))
+      (hsq.symm.trans (center_mul_self hc))
   have key : ∀ w : K, ∀ hw : w ∈ S.I₁, w * a = a * w →
       S.e₁ ⟨w, hw⟩ * S.e₁ ⟨a, ha⟩ = S.e₁ ⟨a, ha⟩ * S.e₁ ⟨w, hw⟩ := fun w hw hwa => by
     rw [← map_mul, ← map_mul]
@@ -77,7 +80,7 @@ theorem shape_conj_mul_cases {K : Type} [Group K] {F₁ F₂ : Type} [Field F₁
     refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha) ha', ?_⟩
     rw [hw]
     exact mul_mem hb (inv_mem hb')
-  rcases mem_zpowers_of_sq S.z_sq hmem with h | h
+  rcases zpowers_cases S.z_sq hmem with h | h
   · left
     calc x * a * x⁻¹ = a * (a⁻¹ * (x * a * x⁻¹)) := by group
       _ = a := by rw [h, mul_one]
@@ -145,8 +148,8 @@ theorem shape_commute_of_commute_mul {K : Type} [Group K] {F₁ F₂ : Type} [Fi
       _ = (b * x) * y := by rw [mul_assoc]
       _ = (x * b) * y := by rw [S.comm x hx b hb]
       _ = x * (b * y) := by rw [mul_assoc]
-  obtain ⟨x₁, hx₁, y₁, hy₁, rfl⟩ := mem_sup_of_commute S.comm hg
-  obtain ⟨x₂, hx₂, y₂, hy₂, rfl⟩ := mem_sup_of_commute S.comm hh
+  obtain ⟨x₁, hx₁, y₁, hy₁, rfl⟩ := exists_mul_of_mem_sup' S.comm hg
+  obtain ⟨x₂, hx₂, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup' S.comm hh
   have c₁ : Commute x₁ x₂ := shape_commute_of_centralizer₁ S ha haa hx₁ hx₂
     (key₁ x₁ y₁ hx₁ hy₁ hga) (key₁ x₂ y₂ hx₂ hy₂ hha)
   have c₂ : Commute y₁ y₂ := shape_commute_of_centralizer₂ S hb hbb hy₁ hy₂

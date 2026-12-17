@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CQ
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Bar
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFBList
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,16 +55,6 @@ theorem psi_surjective (hKYY : KY ≤ Y) (hred : IsTwoReducedIn Y U) :
   obtain ⟨k, rfl⟩ := InternalSec.autOnHom_surjective (hKYY.trans hred.2.1) x
   exact ⟨barMap hKYY k, psi_barMap hKYY hred k⟩
 
-theorem oddCore_characteristic' (X : Type*) [Group X] [Finite X] :
-    (CFSG.oddCore X).Characteristic := by
-  rw [Subgroup.characteristic_iff_le_comap]
-  intro φ
-  refine sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ⟨hN.1.map φ.toMonoidHom φ.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective φ.injective]
-  exact hN.2
-
 @[expose] noncomputable def rStar (hKYY : KY ≤ Y) (hred : IsTwoReducedIn Y U) :
     Subgroup (MulAut ↥U) :=
   ((CFSG.oddCore ↥(modO2Image Y KY)).map (psi hKYY hred)).map (autOn KY U).subtype
@@ -93,10 +86,10 @@ theorem le_normalizer_rStar [Finite G] (hKYY : KY ≤ Y) (hred : IsTwoReducedIn 
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKYY).mpr hYKY
   have hKYn : (modO2Image Y KY).Normal :=
     hnorm.map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) (QuotientGroup.mk'_surjective _)
-  have hchar := oddCore_characteristic' ↥(modO2Image Y KY)
+  have hchar := ClassicalInvolution.Q3.oddCore_characteristic_of_finite ↥(modO2Image Y KY)
   have key : ∀ x ∈ autOn Y U, ∀ r ∈ rStar hKYY hred, x * r * x⁻¹ ∈ rStar hKYY hred := by
     intro x hx r hr
-    obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     obtain ⟨s, ⟨o, ho, rfl⟩, rfl⟩ := hr
     obtain ⟨k, rfl⟩ := barMap_surjective hKYY o
     have hgk : (g : G) * k * (g : G)⁻¹ ∈ KY := (Subgroup.mem_normalizer_iff.mp (hYKY hgY) k).mp k.2
@@ -118,7 +111,7 @@ theorem le_normalizer_rStar [Finite G] (hKYY : KY ≤ Y) (hred : IsTwoReducedIn 
       conjAct U g * conjAct U (Subgroup.inclusion hKYN k) * (conjAct U g)⁻¹
     rw [← map_inv, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext rfl)
-  exact le_normalizer_of_conj key
+  exact LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem key
 
 end Psi
 
@@ -141,7 +134,7 @@ theorem commutator_le_centralizer_of_ffJ {S L Y W : Subgroup G} [IsMulCommutativ
       exact bot_le
     · have hoff : IsFFOffender Y W A := ⟨isMaxElemAbelian_of_isSylowTwoOf hSY hA, hAC⟩
       have hle : autOn A W ≤ ffJ (autOn Y W) :=
-        B6.le_ffJ (offenderImages_isFFStarOffender hWe hred.1 hred.2.1 ⟨A, hoff, rfl⟩)
+        B19.le_ffJ (offenderImages_isFFStarOffender hWe hred.1 hred.2.1 ⟨A, hoff, rfl⟩)
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
@@ -153,12 +146,12 @@ theorem commutator_le_centralizer_of_ffJ {S L Y W : Subgroup G} [IsMulCommutativ
     refine iSup₂_le fun A hA => ?_
     intro a ha
     have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-    exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+    exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
   rw [Subgroup.commutator_le]
   intro k hk j hj
   obtain ⟨g, hg, rfl⟩ := hJS' hj
   have hkN : k ∈ Subgroup.normalizer (W : Set G) := hred.2.1 (hLY hk)
-  have hkA : conjAct W ⟨k, hkN⟩ ∈ autOn L W := Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
+  have hkA : conjAct W ⟨k, hkN⟩ ∈ autOn L W := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
   have hc := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hg) _ hkA
   have h1 : conjAct W ⁅(⟨k, hkN⟩ : Subgroup.normalizer (W : Set G)), g⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -168,16 +161,6 @@ theorem commutator_le_centralizer_of_ffJ {S L Y W : Subgroup G} [IsMulCommutativ
 end Thompson
 
 section List
-
-theorem le_seven_of_dvd {p a b c d : ℕ} (hp : p.Prime) (h : p ∣ 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d) :
-    p ≤ 7 := by
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-    · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-      · exact (Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)).trans (by norm_num)
-      · exact (Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)).trans (by norm_num)
-    · exact (Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)).trans (by norm_num)
-  · exact Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
 
 theorem false_of_b56_prime {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList X)
     (hq : CFSG.IsQuasisimple X) (h60 : 60 ∣ Nat.card X) (h16 : ¬ 16 ∣ Nat.card X) {p : ℕ}
@@ -203,12 +186,12 @@ theorem false_of_b56_prime {X : Type} [Group X] [Finite X] (h : B56QuasisimpleLi
   · exact hle 3 2 1 0 (by rw [hc]; norm_num)
   · obtain ⟨e⟩ := he
     exact hle 3 2 1 1 (by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       decide)
   · exact hle 3 3 1 0 (by rw [hc]; norm_num)
   · obtain ⟨e⟩ := he4
     exact h16' 6 (by norm_num) 315 (by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
       norm_num)
   · exact h16' 10 (by norm_num) _ hc
 

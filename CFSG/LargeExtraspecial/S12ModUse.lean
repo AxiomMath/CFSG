@@ -31,7 +31,7 @@ theorem rootClass_Xbar12 {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
 
 theorem a2Action_Xbar12 (g : G) :
     A2Mod.A2Action (Subtype.val ⁻¹' S.Ebar12 g : Set (S.Xbar12 g)) S.q (S.actX12 g) :=
-  ⟨S.q_nondegenerate, psl_actX12_injective g, fun x v => psl_q_apply (x : S.O) v,
+  ⟨S.q_nondegenerate, psl_actX12_injective g, fun x v => GF2Type.Smith1979.W4O83.q_apply_O (x : S.O) v,
     fun _ hd => isTypeA_of_mem_Ebar12 hd⟩
 
 theorem psl_false_of_irred (hML : S12PSLModuleInputN) {g : G} {t : S.O} (hn : 5 ≤ S.width)

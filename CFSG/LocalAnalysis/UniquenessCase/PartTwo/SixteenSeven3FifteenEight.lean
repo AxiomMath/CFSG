@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
 public import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -143,16 +144,6 @@ theorem s16c167_exists_injective_aut_of_selfCentralizing {H : Type} [Group H] {F
     exact hxinf
   exact Subtype.ext (Subgroup.mem_bot.mp hxbot)
 
-private theorem s16c167_padicValNat_two_le_two {n : ℕ} (hpos : 0 < n) (h4 : n ≤ 4) :
-    padicValNat 2 n ≤ 2 := by
-  by_contra h
-  have h3 : 3 ≤ multiplicity 2 n := by
-    rw [← Nat.padicValNat_def]
-    exact not_le.1 h
-  have hdvd : 2 ^ 3 ∣ n := (Nat.pow_dvd_iff_le_multiplicity (p := 2) (by norm_num) hpos.ne').mpr h3
-  have h8 : 8 ≤ n := by simpa using Nat.le_of_dvd hpos hdvd
-  omega
-
 theorem s16c167_rk_le_two_of_case168_8 (D : Data G) {V₀ V : Subgroup G}
     (hV : IsElemAbelian 2 V) (h8 : Case168_8 D V₀ V hV)
     {X : Subgroup (MulAut (Vtil V₀ V hV))} (hXM : X ≤ Mbar D.M V₀ V hV)
@@ -164,7 +155,7 @@ theorem s16c167_rk_le_two_of_case168_8 (D : Data G) {V₀ V : Subgroup G}
   have : Finite ↥Mb := Subtype.finite
   have : F₀.Normal := CFSG.ClassicalInvolution.Q3.genFittingFStar_isNormal
   have hself : centralizer (F₀ : Set ↥Mb) ≤ F₀ :=
-    CFSG.Open.Thm.generalized_fitting_self_centralizing ↥Mb
+    Adapters.generalized_fitting_self_centralizing ↥Mb
   obtain ⟨e'⟩ := h8.1
   let e₀ : ↥F₀ ≃* Multiplicative (Fin 2 → ZMod 3) :=
     (Subgroup.equivMapOfInjective F₀ Mb.subtype Mb.subtype_injective).trans e'

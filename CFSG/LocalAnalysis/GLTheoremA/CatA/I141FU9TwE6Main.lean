@@ -14,21 +14,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup lieOrderBridge_holds)
 
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
-open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr' fixSubgroup_one_eq_top)
+open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr')
 
-
-private theorem twE6_exists_surjection {Γ : Type} [Group Γ] {K J : Subgroup Γ} (hJK : J ≤ K)
-    {T : Type} [Group T] (e : PSimple 3 K ≃* T) :
-    ∃ π : ↥J →* ↥((chevTransfer 3 K J).map e.toMonoidHom), Function.Surjective π ∧
-      ∀ j : ↥J, ((π j : ↥((chevTransfer 3 K J).map e.toMonoidHom)) : T) =
-        e (chevQuotHom 3 K (Subgroup.inclusion hJK j)) := by
-  refine ⟨((e.toMonoidHom.comp (chevQuotHom 3 K)).comp (Subgroup.inclusion hJK)).codRestrict _
-    (fun j => ?_), ?_, fun j => rfl⟩
-  · exact Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 j.2))
-  · rintro ⟨t, ht⟩
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 ht
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hs
-    exact ⟨⟨k, Subgroup.mem_subgroupOf.1 hk⟩, rfl⟩
 
 section Certs
 
@@ -73,10 +60,10 @@ theorem i141U9Fam_twE6Two_of (hB : TwE6U38Centre) (hC : TwE6CoverNoSU38) :
       have : Finite (TauCeti.CFSGIndex.lie ⟨.twistedE6 q, hv⟩).Group :=
         Finite.of_equiv _ e.toEquiv
       obtain ⟨hJp', hIc⟩ := u9_gf8_component hx hxN hq hJ ⟨.twistedE6 q, hv⟩ e hd2 hβ1
-      obtain ⟨π, hπ, hπval⟩ := twE6_exists_surjection hJK e
+      obtain ⟨π, hπ, hπval⟩ := exists_surjection_to_transfer hJK e
       obtain ⟨ι, -⟩ := u9_exists_pSimple_equiv_centerQuot Nat.prime_three
         (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ) hIc.2.2
-        (isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJp')) π hπ
+        (ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJp')) π hπ
       have hcardI : Nat.card (↥((chevTransfer 3 K J).map e.toMonoidHom) ⧸
           Subgroup.center ↥((chevTransfer 3 K J).map e.toMonoidHom)) = 5515776 := by
         rw [← Nat.card_congr ι.toEquiv]
@@ -88,7 +75,7 @@ theorem i141U9Fam_twE6Two_of (hB : TwE6U38Centre) (hC : TwE6CoverNoSU38) :
       have hQcat : catalogIs (PQuot 3 K ⧸ Subgroup.center (PQuot 3 K)) S9.isTE6two :=
         ⟨.lie ⟨.twistedE6 q, hv⟩, hi', ⟨e⟩⟩
       have hZ3 : IsPGroup 3 (Subgroup.center (PQuot 3 K)) :=
-        CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot
+        HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center
           Nat.prime_three (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3)
       let lam : ↥J →* PQuot 3 K := (pQuotHom 3 K).comp (Subgroup.inclusion hJK)
       have hlam : Nat.Coprime 3 (Nat.card lam.ker) := by

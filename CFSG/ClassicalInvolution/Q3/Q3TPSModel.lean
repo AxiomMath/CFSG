@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.RouteD.GapsAut
 public import CFSG.ClassicalInvolution.RouteD.LocalPair
 public import CFSG.ClassicalInvolution.Q3.Q3WADict
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -67,19 +68,15 @@ theorem exists_semilinear_lift3 {X : Type} [Group X]
   have := congrArg Subtype.val (hβ α hα x)
   exact this.symm
 
-theorem three_eq_zero_galoisField_three : (3 : F₃) = 0 := by
-  have := CharP.cast_eq_zero F₃ 3
-  simpa using this
-
 theorem sl2Upper_pow_three (c : F₃) : (sl2Upper c) ^ 3 = 1 := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
   rw [Matrix.SpecialLinearGroup.coe_pow]
   have key : c + c + c = 0 := by
-    rw [show c + c + c = 3 * c by ring, three_eq_zero_galoisField_three, zero_mul]
+    rw [show c + c + c = 3 * c by ring, three_eq_zero_three, zero_mul]
   have key' : c + (c + c) = 0 := by rw [← add_assoc]; exact key
   fin_cases i <;> fin_cases j
-  all_goals simp [pow_succ, CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.mul_apply,
+  all_goals simp [pow_succ, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply,
     Fin.sum_univ_two, mul_comm]
   exact key'
 
@@ -88,9 +85,9 @@ theorem sl2Lower_pow_three (c : F₃) : (sl2Lower c) ^ 3 = 1 := by
   intro i j
   rw [Matrix.SpecialLinearGroup.coe_pow]
   have key : c + c + c = 0 := by
-    rw [show c + c + c = 3 * c by ring, three_eq_zero_galoisField_three, zero_mul]
+    rw [show c + c + c = 3 * c by ring, three_eq_zero_three, zero_mul]
   fin_cases i <;> fin_cases j
-  all_goals simp [pow_succ, CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.mul_apply,
+  all_goals simp [pow_succ, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two, mul_comm]
   exact key
 
@@ -178,7 +175,7 @@ theorem exists_fixed_shortRoot3 {X : Type} [Group X]
         (by simp [mem_coords])
       have h2' := longBlock_injective (K := F₃) (n := 2) (1 : Fin 2) (h1.trans (map_one _).symm)
       have := congrArg (fun s : SL(2, F₃) => (s : Matrix (Fin 2) (Fin 2) F₃) 0 1) h2'
-      simp [CFSG.LieType.Steinberg.coe_sl2Upper] at this
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at this
     have hNtop := eq_top_of_normal_of_not_le_center3 hN
     intro x
     have : x ∈ N := by rw [hNtop]; trivial

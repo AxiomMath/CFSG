@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDes
 public import CFSG.Quasithin.Background.SmithCurtisBasic
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -95,7 +97,7 @@ theorem tensorRep_dElt_single {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι
           (algebraMap K k (z : K)) ^ (((2 ^ e i : ℕ) : ℤ) - 2 * (((x' i : ℕ) * 2 ^ e i : ℕ) : ℤ)) := by
         intro i
         rw [twistMat_dElt]
-        rcases fin2_cases (x' i) with h | h
+        rcases fin_two_cases (x' i) with h | h
         · simp only [h, Fin.val_zero, zero_mul, Nat.cast_zero, mul_zero, sub_zero, Fin.isValue,
             Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one]
           rw [zpow_natCast]
@@ -118,7 +120,7 @@ theorem tensorRep_dElt_single {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι
         unfold tmatE
         refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
         rw [twistMat_dElt]
-        rcases fin2_cases (x' i) with h | h <;> rcases fin2_cases (y0 i) with h' | h' <;>
+        rcases fin_two_cases (x' i) with h | h <;> rcases fin_two_cases (y0 i) with h' | h' <;>
           simp_all
       rw [this]
   · intro x _ hx

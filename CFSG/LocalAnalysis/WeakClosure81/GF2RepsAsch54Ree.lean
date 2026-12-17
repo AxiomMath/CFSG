@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Alm
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CF2a
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeSchreier
 import CFSG.Quasithin.Vol2.Ch11SecE3Sz
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 

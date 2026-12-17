@@ -12,12 +12,6 @@ open scoped commutatorElement
 
 variable {F : Type*} [Field F]
 
-theorem conjUnit_conjUnit_inv {n : ℕ} (P : GL (Fin n) F) (g : SpecialLinearGroup (Fin n) F) :
-    conjUnit P (conjUnit P⁻¹ g) = g := by
-  apply Subtype.ext
-  simp only [conjUnit_coe, Matrix.mul_assoc, inv_inv, Units.mul_inv, Matrix.mul_one]
-  rw [← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul]
-
 theorem diagSL_mul_diagSL_comm (a b d a' b' d' : F) (h : a * b * d = 1) (h' : a' * b' * d' = 1) :
     diagSL a b d h * diagSL a' b' d' h' = diagSL a' b' d' h' * diagSL a b d h := by
   apply Subtype.ext

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Normal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,17 +58,17 @@ namespace AhatData
 variable {n : ℕ} {K : Type} [Group K]
 
 theorem CoverSetup.Induces.exists_not_fixed_one {C : CoverSetup n K} (hn : 8 ≤ n) {α : MulAut K}
-    {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) (hk : σ.support.card = 2) :
+    {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) (hk : σ.supportFinset.card = 2) :
     ∃ y : K, C.ρ y * σ = σ * C.ρ y ∧ α y ≠ y := by
-  have hinv := involution_apply_apply hσ
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 (by omega : 0 < σ.support.card)
-  have haσ : σ a ≠ a := Equiv.Perm.mem_support.1 ha
-  have hF : 4 ≤ (σ.support)ᶜ.card := by
+  have hinv := sigma_sq_apply hσ
+  obtain ⟨a, ha⟩ := Finset.card_pos.1 (by omega : 0 < σ.supportFinset.card)
+  have haσ : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
+  have hF : 4 ≤ (σ.supportFinset)ᶜ.card := by
     rw [Finset.card_compl, hk, Fintype.card_fin]
     omega
   obtain ⟨c, d, -, -, hc, hd, -, -, hcd, -, -, -, -, -⟩ := exists_four_distinct _ hF
-  have hfx : ∀ x ∈ (σ.support)ᶜ, σ x = x := fun x hx => by
-    simpa [Perm.notMem_support] using hx
+  have hfx : ∀ x ∈ (σ.supportFinset)ᶜ, σ x = x := fun x hx => by
+    simpa [Perm.notMem_supportFinset_iff] using hx
   have hcσ : σ c = c := hfx c hc
   have hdσ : σ d = d := hfx d hd
   have hab : a ≠ σ a := haσ.symm
@@ -105,14 +107,14 @@ theorem CoverSetup.Induces.exists_not_fixed_one {C : CoverSetup n K} (hn : 8 ≤
   have hαu' : α u = u⁻¹ * (u * α u) := by group
   have hαv' : α v = v⁻¹ * (v * α v) := by group
   have hρx : C.ρ ⁅u, v⁆ = swap a (σ a) * swap c d := by
-    rw [map_commutatorElement, hu, hv, commutator_three_cycles hab hac had hbc hbd hcd]
+    rw [map_commutatorElement, hu, hv, comm_three_cycles hab hac had hbc hbd hcd]
   have hρw : C.ρ (v * u) = swap a d * swap (σ a) c := by
     rw [map_mul, hu, hv, three_cycle_prod_eq hab hac had hbc hbd hcd]
   refine ⟨⁅u, v⁆, ?_, ?_⟩
   · rw [hρx]
     have hA : swap a (σ a) * σ = σ * swap a (σ a) :=
       mem_centralizer_singleton_iff.1 (swap_mem_centralizer_involution hσ a)
-    have hB : σ * swap c d = swap c d * σ := mul_swap_comm_of_fixed hcσ hdσ
+    have hB : σ * swap c d = swap c d * σ := swap_comm_of_fixed hcσ hdσ
     calc swap a (σ a) * swap c d * σ = swap a (σ a) * (swap c d * σ) := mul_assoc _ _ _
       _ = swap a (σ a) * (σ * swap c d) := by rw [hB]
       _ = (swap a (σ a) * σ) * swap c d := (mul_assoc _ _ _).symm
@@ -121,7 +123,7 @@ theorem CoverSetup.Induces.exists_not_fixed_one {C : CoverSetup n K} (hn : 8 ≤
   · intro hαx
     have h1 : α ⁅u, v⁆ = (v * u)⁻¹ * ⁅u, v⁆ * (v * u) := by
       rw [map_commutatorElement, hαu', hαv',
-        CFSG.SectionRank.commutatorElement_mul_mem_center u⁻¹ v⁻¹ hcu hcv]
+        comm_mul_central u⁻¹ v⁻¹ hcu hcv]
       simp only [commutatorElement_def]
       group
     have h2 : ⁅⁅u, v⁆, v * u⁆ = 1 := by
@@ -176,7 +178,7 @@ theorem padicValNat_two_le_factorial {n k : ℕ} (hk : 2 * k ≤ n) :
 
 theorem CoverSetup.Induces.card_fixSub_pos [Finite K] {C : CoverSetup n K} (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k) :
     Nat.card (fixSub α) = 2 ^ (k - 1) * k.factorial * (n - 2 * k).factorial := by
   rcases Nat.lt_or_ge k 2 with h1 | h2
   · have hk' : k = 1 := by omega
@@ -186,12 +188,12 @@ theorem CoverSetup.Induces.card_fixSub_pos [Finite K] {C : CoverSetup n K} (hn :
 
 theorem CoverSetup.Induces.not_sylow_le_fixSub [Finite K] {C : CoverSetup n K} (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k) (T : Sylow 2 K) :
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k) (T : Sylow 2 K) :
     ¬ (T : Subgroup K) ≤ fixSub α := by
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hkn : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa [hk] using this
   have hcard := h.card_fixSub_pos hn hσ hk hk1
   have hdvd : Nat.card (T : Subgroup K) ∣ Nat.card (fixSub α) := Subgroup.card_dvd_of_le hle

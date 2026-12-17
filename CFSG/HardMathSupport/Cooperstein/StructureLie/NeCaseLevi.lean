@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Defs
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseFrattini
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_neY_of_barHom_mem_normalizer (hQ : pCoreOf 2 X ≤ S) (hLX : L ≤ X
     (hxL : (x : G) ∈ L)
     (hx : barHom X x ∈ Subgroup.normalizer (barM X (S ⊓ L) : Set (↥X ⧸ CFSG.pCore 2 ↥X))) :
     (x : G) ∈ neY S L := by
-  refine ⟨hxL, mem_normalizer_of_conj_mem (fun r hr => ?_) fun r hr => ?_⟩
+  refine ⟨hxL, mem_normalizer_of_conj' (fun r hr => ?_) fun r hr => ?_⟩
   · exact conj_mem_inf_of_barHom hQ hxL hx hr (hLX hr.2)
   · have hxL' : ((x⁻¹ : ↥X) : G) ∈ L := by simpa using L.inv_mem hxL
     have hx' : barHom X x⁻¹ ∈
@@ -81,7 +82,7 @@ theorem conj_mem_neYh (hLX : L ≤ X) {Yc : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X
 theorem mem_normalizer_neYh (hLX : L ≤ X) {Yc : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X)}
     (hN : barM X (neY S L) ≤ Subgroup.normalizer (Yc : Set (↥X ⧸ CFSG.pCore 2 ↥X)))
     {g : G} (hg : g ∈ neY S L) : g ∈ Subgroup.normalizer (neYh X S L Yc : Set G) :=
-  mem_normalizer_of_conj_mem_both (fun _ hh => conj_mem_neYh hLX hN hg hh)
+  mem_normalizer_of_both (fun _ hh => conj_mem_neYh hLX hN hg hh)
     (fun _ hh => by simpa using conj_mem_neYh hLX hN ((neY S L).inv_mem hg) hh)
 
 theorem normal_neYh_subgroupOf (hLX : L ≤ X) {Yc : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X)}

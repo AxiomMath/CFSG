@@ -16,11 +16,6 @@ namespace S127
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conjSubgroup_eq_of_mem {V : Subgroup G} {l : G}
-    (hl : l ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V l = V :=
-  conjSubgroup_eq_iff_mem_normalizer.2 hl
-
-omit [Finite G] in
 theorem conj_mem_conjSubgroup {V : Subgroup G} {g l b : G} (hb : b ∈ conjSubgroup V g) :
     l * b * l⁻¹ ∈ conjSubgroup V (g * l⁻¹) := by
   rw [mem_conjSubgroup_iff] at hb ⊢
@@ -57,7 +52,7 @@ theorem conj_z_or_t (h1222 : Stmt12_2_2) {T L V : Subgroup G} {t z : G}
 
 theorem pCoreOf_centralizer_le {T L V : Subgroup G} {t z : G} (hS : Setting1274 G T L V t z) :
     pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf ⟨hS.T_le_Gz, hS.hyp.hyp.sylow.1,
+  F53Push.pCoreOf_le_of_sylow ⟨hS.T_le_Gz, hS.hyp.hyp.sylow.1,
     fun h2 => hS.hyp.hyp.sylow.2 (h2.trans (Subgroup.relIndex_dvd_index_of_le hS.T_le_Gz))⟩
 
 theorem centralizer_t_le_normalizer (h9 : Lemma12_7_9) {T L V : Subgroup G} {t z : G}
@@ -80,7 +75,7 @@ theorem lemma12_7_22_one (h1222 : Stmt12_2_2) (h9 : Lemma12_7_9) (h11 : Lemma12_
   obtain ⟨⟨v, hv⟩, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hg
   obtain ⟨hvV, hvVg⟩ := Subgroup.mem_inf.1 hv
   have hv1' : v ≠ 1 := fun h => hv1 (Subtype.ext h)
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← le_centralizer_iff_comm]
+  rw [Subgroup.commutator_eq_bot_iff_le_centralizer, ← Subgroup.le_centralizer_iff]
   have hred : ∀ l ∈ L, conjSubgroup V (g * l⁻¹) ≤ Subgroup.centralizer (V : Set G) →
       conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) := by
     intro l hl h b hb
@@ -147,7 +142,7 @@ theorem lemma12_7_22_five (h1222 : Stmt12_2_2) (h9 : Lemma12_7_9) {T L V : Subgr
       unfold conjSubgroup
       rw [Subgroup.map_sup]
       congr 1
-      · exact conjSubgroup_eq_of_mem (hLV hl)
+      · exact LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self (hLV hl)
       · have := conjSubgroup_conjSubgroup V (g * l⁻¹) l
         unfold conjSubgroup at this
         rw [this, inv_mul_cancel_right]
@@ -197,7 +192,7 @@ theorem isUniqueM_centralizer (h331 : Stmt3_3_1) (h3228 : Stmt3_2_2_eight)
   have hVQ : V ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
     le_inf hVT fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy =>
       congrArg Subtype.val (hcomm.is_comm.comm (⟨y, hy⟩ : ↥V) ⟨x, hx⟩)
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G))
     ⟨T ⊓ Subgroup.centralizer (V : Set G), fun hb => hV1 (le_bot_iff.1 (hb ▸ hVQ)),
       hyp.sylow.1.to_le inf_le_left, rfl⟩

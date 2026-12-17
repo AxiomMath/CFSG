@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K534Module
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Tools
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -300,14 +302,14 @@ theorem l32_section_iso [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
   rcases hmod with hV | hD
   · have h3 : finrank (ZMod 2) Q = 3 := by
       have h1 := card_eq_of_modIso hV
-      rw [natCard_Vec3, CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank] at h1
+      rw [natCard_Vec3, QuasithinUnique.ONan.natCard_space] at h1
       have h2 : 2 ^ finrank (ZMod 2) Q = 2 ^ 3 := by rw [← h1]; norm_num
       exact Nat.pow_right_injective le_rfl h2
     obtain ⟨e, he⟩ := hV
     have hfV : Nat.card (fixVec3 (innImg L B eL)) =
         2 ^ finrank (ZMod 2) ↥(LocalAnalysis.CommutingFactor.fixedSub A) := by
       rw [← hyImg, ← natCard_fixedSub_of_modIso_repV ⟨e, he⟩, natCard_fixedSub_yRep_yImg eY hAY,
-        CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank]
+        QuasithinUnique.ONan.natCard_space]
     refine ⟨by omega, .inl ⟨⟨e, fun g v => ?_⟩, ?_⟩⟩
     · rw [he g v]
       exact (congrArg (fun f : Module.End (ZMod 2) Q => f (e v)) (hσg g)).symm
@@ -316,14 +318,14 @@ theorem l32_section_iso [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
       omega
   · have h3 : finrank (ZMod 2) Q = 3 := by
       have h1 := card_eq_of_modIso hD
-      rw [natCard_Vec3, CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank] at h1
+      rw [natCard_Vec3, QuasithinUnique.ONan.natCard_space] at h1
       have h2 : 2 ^ finrank (ZMod 2) Q = 2 ^ 3 := by rw [← h1]; norm_num
       exact Nat.pow_right_injective le_rfl h2
     obtain ⟨e, he⟩ := hD
     have hfD : Nat.card (fixDual3 (innImg L B eL)) =
         2 ^ finrank (ZMod 2) ↥(LocalAnalysis.CommutingFactor.fixedSub A) := by
       rw [← hyImg, ← natCard_fixedSub_of_modIso_repDual ⟨e, he⟩, natCard_fixedSub_yRep_yImg eY hAY,
-        CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank]
+        QuasithinUnique.ONan.natCard_space]
     refine ⟨by omega, .inr ⟨⟨e, fun g v => ?_⟩, ?_⟩⟩
     · rw [he g v]
       exact (congrArg (fun f : Module.End (ZMod 2) Q => f (e v)) (hσg g)).symm

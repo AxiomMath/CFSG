@@ -1,6 +1,9 @@
 module
 
-public import Certificates.Certificate55121
+import Certificates.Kernel.PermCent.U43QuatFinal
+public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1U0
+public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Q8
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Chain
 
 public section
 
@@ -12,7 +15,7 @@ open CFSG.ClassicalInvolution.Q3.TL4.E4C
 theorem mem_P :
     r0P ∈ P ∧ u0P ∈ P ∧ v0P ∈ P ∧ u1P ∈ P ∧ v1P ∈ P ∧ s01P ∈ P ∧ w0P ∈ P ∧
     y0P ∈ P ∧ ∀ c ∈ gamP, c ∈ P :=
-  Certificates.certificate55121.1
+  CertificateChecks.KernelPermCent.U43Quat.facts55121.1
 
 theorem rel_facts :
     r0P ≠ 1 ∧ r0P * r0P = 1 ∧ u0P * u0P = r0P ∧ (∀ x, x ∈ K0 ↔ x ∈ L0P) ∧
@@ -22,11 +25,11 @@ theorem rel_facts :
       w0P * r0P = r0P * w0P ∧ (∀ c ∈ gamP, conjSub c K0 = K0) ∧
       y0P * (y0P * y0P) = 1 ∧ y0P * d2P = d2P * y0P ∧ conjSub y0P K0 = K0 ∧
       y0P * u0P ≠ u0P * y0P :=
-  Certificates.certificate55121.2.1
+  CertificateChecks.KernelPermCent.U43Quat.facts55121.2.1
 
 theorem ident {K : Subgroup (Equiv.Perm (Fin 820))} (hd : Vtx.AmbientQuatDatum P K r0P) :
     K = K0 ∨ K = K1 :=
-  Certificates.certificate55121.2.2 K hd
+  CertificateChecks.KernelPermCent.U43Quat.facts55121.2.2 K hd
 
 theorem mem_K1_iff (x : Equiv.Perm (Fin 820)) : x ∈ K1 ↔ x ∈ L1P := rel_facts.2.2.2.2.2.1 x
 

@@ -78,20 +78,6 @@ theorem exists_rootDiagUnit_of_mem_torus_pow {L : Type} [Field L] [IsAlgClosed L
   have h2 : a ^ 3 = 1 := CFSG.LieType.Chevalley.rootDiagUnit_injective h1
   exact fun i => congrFun h2 i
 
-theorem pinnedX_mem_rootSpan {τ : Tag} {L : Type} [Field L] {S : Set (Fin τ.rank → ℤ)}
-    {γ : Fin τ.rank → ℤ} (hγ : γ ∈ S) (c : L) : pinnedX τ L γ c ∈ rootSpan τ L S := by
-  have h : pinnedX τ L γ c ∈ rootSubgroup τ L γ := mem_rootSubgroup.2 ⟨c, rfl⟩
-  exact (le_iSup₂_of_le (f := fun α (_ : α ∈ S) => rootSubgroup τ L α) γ hγ le_rfl) h
-
-theorem rootChar_eq_one_of_commute_pinnedX
-    {τ : Tag} {L : Type} [Field L] (b : Fin τ.rank → Lˣ) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) (h : Commute (rootDiagUnit τ b) (pinnedX τ L γ 1)) : rootChar b γ = 1 := by
-  have h1 := rootDiagUnit_conj_pinnedX b hγ (1 : L)
-  rw [h.eq, mul_inv_cancel_right] at h1
-  have h2 := pinnedX_injective τ L γ h1
-  rw [mul_one] at h2
-  exact Units.ext h2.symm
-
 private theorem not_commute_pinnedX_neg_E6
     {L : Type} [Field L] {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) :
     ¬ Commute (pinnedX Tag.E6 L β 1) (pinnedX Tag.E6 L (-β) 1) := by
@@ -148,7 +134,7 @@ theorem rootChar_eq_one_of_commute_rationalComponent (hq : 4 ≤ S.D.q)
   rintro _ ⟨k, δ, hδ, rfl⟩
   have hδk : δ ∈ kernelRoots (rootCharHom a) := hδ.1
   have h0 : rootChar b δ = 1 :=
-    rootChar_eq_one_of_commute_pinnedX b hδk.1 (hc _ (pinnedX_mem_rootSpan hδ 1))
+    LieType.Chevalley.rootChar_eq_one_of_commute_rootDiagUnit_pinnedX b hδk.1 (hc _ (LieType.Chevalley.pinnedX_mem_rootSpan hδ 1))
   induction k with
   | zero => simpa using h0
   | succ k ih =>
@@ -189,12 +175,12 @@ theorem rationalRoots_subset_of_eq (hq : 4 ≤ S.D.q) {a b : Fin Tag.E6.rank →
       Commute (pinnedX Tag.E6 L δ 1) x := by
     intro x hx
     rw [hij] at hx
-    exact hcom _ (pinnedX_mem_rootSpan hδc 1) _ (rationalComponent_le_rootSpan S j hx)
+    exact hcom _ (LieType.Chevalley.pinnedX_mem_rootSpan hδc 1) _ (rationalComponent_le_rootSpan S j hx)
   have hcX := commute_rootSpan_of_commute_component_anyT S (by decide) hTa i (by omega)
     (four_le_pow_orbitLength S hq hTa i) _ hX
   have hneg : -δ ∈ componentRoots (rootCharHom a) i :=
     (isRootComponent_componentRoots i).neg_mem δ hδ
-  exact not_commute_pinnedX_neg_E6 hδ.1.1 (hcX _ (pinnedX_mem_rootSpan hneg 1))
+  exact not_commute_pinnedX_neg_E6 hδ.1.1 (hcX _ (LieType.Chevalley.pinnedX_mem_rootSpan hneg 1))
 
 end Toral
 
@@ -216,7 +202,7 @@ theorem false_of_common_component_of_le_torus_E6 (hq : 4 ≤ S.D.q)
     obtain ⟨b', hbb', hb3⟩ := exists_rootDiagUnit_of_mem_torus_pow S (hD₁ hb) (hexp _ hb)
     obtain rfl := CFSG.LieType.Chevalley.rootDiagUnit_injective hbb'
     obtain ⟨j, hj, -⟩ := exists_eq_rationalComponent_of_isComponentOf S Nat.prime_three (hD₁ hb)
-      hb3 hb1 (langSetup_hTame S (hD₁ hb) hb3 hb1) (hJ _ hb hb1)
+      hb3 hb1 (Solomon.Coordinator.LieSemisimple.langSetup_tame S (hD₁ hb) hb3 hb1) (hJ _ hb hb1)
     exact ⟨j, hj⟩
   have hJc : ∀ y ∈ D₁, ∀ x ∈ J, Commute y x := by
     intro y hy x hx
@@ -488,7 +474,7 @@ theorem false_of_heisenberg_component_E6 (hq : 4 ≤ S.D.q) {a b : Fin Tag.E6.ra
     (hcomm : ∀ x ∈ J, Commute (u⁻¹ * (rootDiagUnit Tag.E6 b *
       canonicalRep (coxeterSystem Tag.E6) L w) * u) x) : False := by
   obtain ⟨i, hi, -⟩ := exists_eq_rationalComponent_of_isComponentOf S Nat.prime_three hT ha3 h1
-    (langSetup_hTame S hT ha3 h1) hJ
+    (Solomon.Coordinator.LieSemisimple.langSetup_tame S hT ha3 h1) hJ
   have hc := commute_rootSpan_of_commute_component_anyT S (by decide) hT i (by omega)
     (four_le_pow_orbitLength S hq hT i) _ (fun x hx => hcomm x (hi ▸ hx))
   have hN := rootSpan_kernel_le_normalizer i (inv_mem hu)
@@ -524,7 +510,7 @@ theorem false_of_heisenberg_component_E6 (hq : 4 ≤ S.D.q) {a b : Fin Tag.E6.ra
       pinnedX Tag.E6 L γ 1 *
         (rootDiagUnit Tag.E6 b * canonicalRep (coxeterSystem Tag.E6) L w)⁻¹ =
       pinnedX Tag.E6 L γ 1 := by
-    rw [(hc₀ _ (pinnedX_mem_rootSpan hγ 1)).eq, mul_inv_cancel_right]
+    rw [(hc₀ _ (LieType.Chevalley.pinnedX_mem_rootSpan hγ 1)).eq, mul_inv_cancel_right]
   have h4 : pinnedX Tag.E6 L γ 1 ∈ rootSubgroup Tag.E6 L (w • γ) := by
     rw [← h3, h2]
     exact mem_rootSubgroup.2 ⟨_, rfl⟩

@@ -135,9 +135,9 @@ namespace Ctx12
 
 variable (c : Ctx12 Z M)
 
-theorem t_mem_L : c.t ∈ c.L := mem_sup_left (mem_sup_right (mem_zpowers c.t))
+theorem t_mem_L : c.t ∈ c.L := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers c.t))
 
-theorem z_mem_L : c.z ∈ c.L := mem_sup_left (mem_sup_left (mem_zpowers c.z))
+theorem z_mem_L : c.z ∈ c.L := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers c.z))
 
 theorem kGrp_le_L : kGrp M c.t ≤ c.L := le_sup_right
 

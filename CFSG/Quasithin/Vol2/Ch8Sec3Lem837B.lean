@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +28,7 @@ theorem quotConj_eq_one_of_commutator_mem {K : Subgroup G}
       Subgroup.normalizerMonoidHom_apply_apply_coe K g k
     have h1 := h k k.2
     have h2 : ((K.normalizerMonoidHom g k : ↥K) * k⁻¹ : ↥K) ∈ CFSG.pCore 2 ↥K := by
-      rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
+      rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       simpa [hval] using h1
     have h3 := (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem _ (inv_mem h2)
       (K.normalizerMonoidHom g k)⁻¹
@@ -53,7 +55,7 @@ theorem mem_normalizer_of_mem_centralizerSection {M K X : Subgroup G} (hXK : X �
     · exact twoResidual_le_of_isTwoQuotient le_sup_left hRX
         (B6.isTwoQuotient_of_sup_eq hO2 hRX (sup_comm O X))
     · calc X = twoResidual X := hX.symm
-        _ ≤ twoResidual R := F6.twoResidual_mono le_sup_left
+        _ ≤ twoResidual R := E1.twoResidual_mono le_sup_left
   have key : ∀ d ∈ centralizerSection M K O, R ≤ R.comap (MulAut.conj d).toMonoidHom := by
     intro d hd
     obtain ⟨-, -, hdO, hdc⟩ := hd
@@ -66,7 +68,7 @@ theorem mem_normalizer_of_mem_centralizerSection {M K X : Subgroup G} (hXK : X �
     · change d * o * d⁻¹ ∈ R
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hdO o).mp ho)
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := by
-    refine B6.mem_normalizer_of_forall_mem (fun r hr => key c hc hr) (fun r hr => ?_)
+    refine r5e_mem_normalizer_of_conj (fun r hr => key c hc hr) (fun r hr => ?_)
     have := key c⁻¹ (Subgroup.inv_mem _ hc) hr
     simpa using this
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hcR ⊢
@@ -134,21 +136,6 @@ theorem pow_mem_of_outIsTwoGroup {Gz Kz : Subgroup G} (hKz : Kz ≤ Gz)
     (mem_centralizerSection_of_quotConj hcGz hcN hq)) (Subgroup.mem_sup_left k.2)
 
 omit [Finite G] in
-theorem le_normalizer_of_commutator_le {K K' : Subgroup G} (h : ⁅K, K'⁆ ≤ K) :
-    K' ≤ Subgroup.normalizer (K : Set G) := by
-  have key : ∀ y ∈ K', ∀ k ∈ K, y * k * y⁻¹ ∈ K := by
-    intro y hy k hk
-    have h1 : k * y * k⁻¹ * y⁻¹ ∈ K := by
-      have := h (Subgroup.commutator_mem_commutator hk hy)
-      rwa [commutatorElement_def] at this
-    have e : y * k * y⁻¹ = (k * y * k⁻¹ * y⁻¹)⁻¹ * k := by group
-    rw [e]
-    exact K.mul_mem (K.inv_mem h1) hk
-  intro y hy
-  exact B6.mem_normalizer_of_forall_mem (fun k hk => key y hy k hk)
-    (fun k hk => by simpa using key y⁻¹ (K'.inv_mem hy) k hk)
-
-omit [Finite G] in
 theorem quotConj_eq_one_of_mem_of_commutator {K K' : Subgroup G} (h : ⁅K, K'⁆ ≤ pCoreOf 2 K)
     {y : G} (hy : y ∈ K') (hyN : y ∈ Subgroup.normalizer (K : Set G)) :
     quotConj K ⟨y, hyN⟩ = 1 := by
@@ -175,7 +162,7 @@ theorem sq_mem_normalizer_of_pair {Gz K K' : Subgroup G} (hne : K ≠ K')
   have hinj : Function.Injective (conjByElt g) :=
     Subgroup.map_injective (MulAut.conj g).injective
   have hN : ∀ Y : Subgroup G, conjByElt (g ^ 2) Y = Y →
-      g ^ 2 ∈ Subgroup.normalizer (Y : Set G) := fun Y hY => A38.map_conj_eq_iff.mp hY
+      g ^ 2 ∈ Subgroup.normalizer (Y : Set G) := fun Y hY => LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hY
   obtain ⟨h1 | h1, h2 | h2⟩ := h g hg
   · exact absurd (hinj (h1.trans h2.symm)) hne
   · exact ⟨hN K (by rw [hsq, h1, h1]), hN K' (by rw [hsq, h2, h2])⟩
@@ -195,10 +182,10 @@ theorem pow_mem_of_pair {Gz K K' : Subgroup G} (hKGz : K ≤ Gz) (hK'Gz : K' ≤
   have hcomm' : ⁅K', K⁆ ≤ pCoreOf 2 K' := by
     rw [Subgroup.commutator_comm]
     exact hcomm.trans inf_le_right
-  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le
+  have hK'NK : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_commutator_le_self
     (hcomm.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K)))
   have hKNK' : K ≤ Subgroup.normalizer (K' : Set G) :=
-    le_normalizer_of_commutator_le (hcomm'.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K'))
+    le_normalizer_of_commutator_le_self (hcomm'.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K'))
   have hO₁ : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ K') :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
@@ -246,7 +233,7 @@ theorem pow_mem_of_pair {Gz K K' : Subgroup G} (hKGz : K ≤ Gz) (hK'Gz : K' ≤
   have hwC : w ∈ centralizerSection Gz (K ⊔ K') (pCoreOf 2 (K ⊔ K')) := by
     refine ⟨hwGz, hGzN hwGz,
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (hGzN hwGz), fun x hx => ?_⟩
-    have h1 := Ch838.commutator_mem_of_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
+    have h1 := comm_mem_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
       (fun d hd => hO₁ (hwv ▸ Ch838.commutator_mem_of_quotConj_eq_one hq₁ d hd))
       (fun d hd => hO₂ (hwv' ▸ Ch838.commutator_mem_of_quotConj_eq_one hq₂ d hd)) x hx
     have e : x * w * x⁻¹ * w⁻¹ = (w * x * w⁻¹ * x⁻¹)⁻¹ := by group

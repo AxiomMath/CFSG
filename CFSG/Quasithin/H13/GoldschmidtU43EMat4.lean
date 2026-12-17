@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EMat3
 public import CFSG.Quasithin.H13.GoldschmidtU43ENorm9
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -150,7 +151,7 @@ theorem ubar_vbar : S.ubar * S.vbar * S.ubar⁻¹ = S.vbar⁻¹ := by
   exact Subtype.ext h
 
 theorem vbar_pow_four : S.vbar ^ 4 = 1 := by
-  rw [u43_pow_four, S.vbar_sq, S.zbar_sq]
+  rw [pow_four_eq_mul, S.vbar_sq, S.zbar_sq]
 
 theorem vbar_sq_ne_one : S.vbar ^ 2 ≠ 1 := by
   rw [pow_two, S.vbar_sq]

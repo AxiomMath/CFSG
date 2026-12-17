@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFourHR8
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormal
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLiftLevi
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

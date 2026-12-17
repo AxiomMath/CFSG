@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InducedQuotInf
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S215KF7Use
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -144,7 +145,7 @@ theorem uc22s2112r34_inner_of_ne_two {D : Data G} {Ch : Choice2011 G} (hKF7 : KF
   have hp2Y : p ^ 2 ∣ Nat.card ↥Y := hEc ▸ Subgroup.card_dvd_of_le hEY
   have hpY : p ∣ Nat.card ↥Y := (dvd_pow_self p two_ne_zero).trans hp2Y
   have hrank : 2 ≤ Open.pRank p (signalizerFixedSubgroup (inducedBarInfAutHom L ⟨b, hb⟩)) :=
-    UC6S846.le_pRank' hp (hEY.trans hY) hEel hEc
+    GLTheoremA.S11.y10xE_le_pRank hp (hEY.trans hY) hEel hEc
   have := hYs
   refine uc22s2112r34_false_of_fixed_odd hKF7 hH c hL hpσ hMs hbB hb (hbr ▸ hr) (hbr ▸ hr2)
     hpN hrank hY ?_ (MonoidHom.id ↥Y) Function.surjective_id hpY ?_

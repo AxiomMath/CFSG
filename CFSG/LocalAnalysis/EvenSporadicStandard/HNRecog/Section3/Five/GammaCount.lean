@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitF
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Counting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Inverted
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,11 +16,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-private lemma mul_self_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  have h := pow_orderOf_eq_one x
-  rw [hx] at h
-  simpa [pow_two] using h
 
 private lemma card_Gx_eq_of_isF5Type (hI : TwoHSInterface) [Finite G] {a z : G} (h : IsF5Type a z) :
     Nat.card ↥(Gx a) = 177408000 := by

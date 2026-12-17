@@ -66,7 +66,7 @@ theorem field_not_isPGroup
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr h)))) he hk
   rw [hfix]
-  exact fun hP => hT (isPGroup_quot_of_equiv eJ hP)
+  exact fun hP => hT (isPGroup_quot_of_mulEquiv eJ hP)
 
 theorem ree_not_isPGroup
     {K : Type} [Field K] [Finite K] [CharP K F4.prime] {n : ℕ}
@@ -80,8 +80,8 @@ theorem ree_not_isPGroup
   rcases Nat.eq_zero_or_pos n with rfl | hn1
   · have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
     set D := _root_.commutator (reeFixed F4 K 0) with hD
-    have hs := ExcSelector.isSimpleGroup_commutator_reeFixed_tits hK2
-    have hidx := ExcSelector.index_commutator_reeFixed_tits_le hK2
+    have hs := Sporadic.Schreier.Tits.commutator_reeFixed_simple hK2
+    have hidx := RankThree.PartTwo.Sec8.Item8KFacts2Proof.index_commutator_tits_le hK2
     have hmul := Subgroup.card_mul_index D
     have h12 : 2 ^ 12 ∣ Nat.card D * D.index := by
       rw [hmul, ExcSelector.card_reeFixed_F4 hK]
@@ -97,7 +97,7 @@ theorem ree_not_isPGroup
     intro hP
     exact Ree.not_isPGroup_of_perfect_equiv (F := (⊤ : Subgroup (reeFixed F4 K 0))) le_top
       (MulEquiv.refl D) (commutator_eq_top_of_simple_of_four_dvd hs hD4)
-      ((by norm_num : (2 : ℕ) ∣ 4).trans hD4) (isPGroup_quot_of_equiv Subgroup.topEquiv.symm hP)
+      ((by norm_num : (2 : ℕ) ∣ 4).trans hD4) (isPGroup_quot_of_mulEquiv Subgroup.topEquiv.symm hP)
   · obtain ⟨hs, -⟩ := ExcSelector.reeFixed_F4_simple_not_smallType hn1 hK
     have hc4 : 4 ∣ Nat.card (reeFixed F4 K n) := by
       rw [ExcSelector.card_reeFixed_F4 hK]

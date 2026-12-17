@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V13
 public import CFSG.ClassicalInvolution.AschTight.S1911SecE
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -113,7 +114,7 @@ theorem fs_sectionData [IsSimpleGroup G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h9 :
       CITBelowU p e₀ (Nat.card G) := by
   obtain ⟨e₀, hfe, h5, hiso⟩ := fs_exists_quotEquiv hp hq h9 e hbN hb2 hσ1
   exact ⟨e₀, hfe, h5, fs_isClassicalMember hI hKz hconj hp hzb hiso,
-    fs_card_centralizer_lt hnc hb1, hbelow e₀ h5⟩
+    card_centralizer_lt hnc hb1, hbelow e₀ h5⟩
 
 theorem fs_lieSystemMod [IsSimpleGroup G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h9 : p ^ f ≠ 9)
     (hΩ : HypOmegaMod p f Ω) (hK : K ∈ Ω)

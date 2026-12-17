@@ -14,10 +14,6 @@ variable {V : Type*} [CommGroup V]
 
 namespace B6
 
-theorem isElemAbelian2_mono {A B : Subgroup (MulAut V)} (h : IsElemAbelian2 A) (hBA : B ≤ A) :
-    IsElemAbelian2 B :=
-  ⟨fun a ha b hb => h.1 a (hBA ha) b (hBA hb), fun a ha => h.2 a (hBA ha)⟩
-
 theorem isElemAbelian2_conjSub {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) (g : MulAut V) :
     IsElemAbelian2 (conjSub g A) := by
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
@@ -53,9 +49,6 @@ theorem exists_isFFStarOffender [Finite V] {X : Subgroup (MulAut V)} (h : IsFFMo
 
 theorem ffJ_le (X : Subgroup (MulAut V)) : ffJ X ≤ X := iSup₂_le fun _ hA => hA.1
 
-theorem le_ffJ {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) : A ≤ ffJ X :=
-  le_iSup₂ (f := fun (A : Subgroup (MulAut V)) (_ : IsFFStarOffender X A) => A) A hA
-
 theorem le_normalizer_ffJ (X : Subgroup (MulAut V)) :
     X ≤ Subgroup.normalizer (ffJ X : Set (MulAut V)) := by
   have key : ∀ g ∈ X, conjSub g (ffJ X) ≤ ffJ X := fun g hg => by
@@ -64,9 +57,6 @@ theorem le_normalizer_ffJ (X : Subgroup (MulAut V)) :
     exact iSup₂_le fun A hA => le_iSup₂_of_le _ (isFFStarOffender_conjSub hA hg) le_rfl
   intro g hg
   exact mem_normalizer_of_conjSub_le (key g hg) (key g⁻¹ (X.inv_mem hg))
-
-theorem isPGroup_two_of_isElemAbelian2 {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) :
-    IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa using h.2 g g.2)⟩
 
 end B6
 
@@ -82,9 +72,9 @@ theorem twoResidual_le_ffJ (h : MinParabolic X T M) (hO : pCoreOf 2 X = ⊥) (hF
     have : ffJ X ≤ pCoreOf 2 X := by
       refine iSup₂_le fun B hB => ?_
       exact h.le_pCoreOf_of_isPGroup_of_le_kerIn
-        (B6.isPGroup_two_of_isElemAbelian2 hB.2.2.1) ((B6.le_ffJ hB).trans hJ)
+        (IsElemAbelian2.isPGroup hB.2.2.1) ((B19.le_ffJ hB).trans hJ)
     rw [hO] at this
-    exact hA.2.1 (le_bot_iff.mp ((B6.le_ffJ hA).trans this))
+    exact hA.2.1 (le_bot_iff.mp ((B19.le_ffJ hA).trans this))
   · exact hK
 
 theorem eq_sup_ffJ (h : MinParabolic X T M) (hO : pCoreOf 2 X = ⊥) (hFF : IsFFModule X) :

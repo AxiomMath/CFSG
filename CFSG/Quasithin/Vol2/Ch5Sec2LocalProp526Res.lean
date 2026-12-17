@@ -8,6 +8,8 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExclNB
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Orient
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Rk2B
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Snd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,10 +20,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 section Amalgam
 
 variable {G : Type} [Group G] {Y : Type} [Group Y]
-
-theorem isYAmalgamPair_swap {T M₁ M₂ : Subgroup Y} (h : IsYAmalgamPair T M₁ M₂) :
-    IsYAmalgamPair T M₂ M₁ :=
-  ⟨h.1, h.2.1.symm, fun M => (h.2.2 M).trans or_comm⟩
 
 theorem irred_full_transport {G₁ : Subgroup G} {M : Subgroup Y} (e : ↥G₁ ≃* ↥M)
     (h2 : ∀ W : Subgroup Y, centerOf (pCoreOf 2 (perfectCore M)) ≤ W →
@@ -50,10 +48,10 @@ theorem irred_full_transport {G₁ : Subgroup G} {M : Subgroup Y} (e : ↥G₁ �
       Subgroup.normalizer ((W'.map G₁.subtype : Subgroup G) : Set G) := by
     rw [hGtop]
     exact hGW
-  rw [map_le_normalizer_map_iff _ hg] at hGW'
+  rw [SimsD1.TransGrp.le_normalizer_map_iff _ hg] at hGW'
   have hMW : M ≤ Subgroup.normalizer ((W'.map (M.subtype.comp e.toMonoidHom) : Subgroup Y) :
       Set Y) := by
-    have h := (map_le_normalizer_map_iff _ hf _ _).mpr hGW'
+    have h := (SimsD1.TransGrp.le_normalizer_map_iff _ hf _ _).mpr hGW'
     rw [hMtop] at h
     exact h
   rcases h2 (W'.map (M.subtype.comp e.toMonoidHom))
@@ -79,7 +77,7 @@ theorem irred_full_of_amalgam_g2
     · omega
     · exact h2
   exact irred_full_transport φ.φ1 (NQCat.G2Rad.parabolic_irred_full hf hY'
-    (isSpecialPow_model φ.φ1 hsp) (isYAmalgamPair_swap hpair))
+    (isSpecialPow_model φ.φ1 hsp) (F431.yamPair_symm hpair))
 
 theorem irred_full_of_amalgam_u4 {G₁ G₂ : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
     (h : IsAmalgamOfGroup (RankTwoAmalgam.ofSubgroups G₁ G₂) (IsLieOverTwo .PSU 4 f) ∨
@@ -91,9 +89,9 @@ theorem irred_full_of_amalgam_u4 {G₁ G₂ : Subgroup G} {f : ℕ} (hf : 2 ≤ 
   rcases h with ⟨Y, _, hY, T, M₁, M₂, hpair, ⟨φ⟩⟩ |
       ⟨Y₀, _, Y, _, ι, hY₀, hι, hidx, T, M₁, M₂, hpair, ⟨φ⟩⟩
   · exact irred_full_transport φ.φ1 (U4Par.parabolic_irred_full hf (Or.inl hY)
-      (isYAmalgamPair_swap hpair) (isSpecialPow_model φ.φ1 hsp))
+      (F431.yamPair_symm hpair) (isSpecialPow_model φ.φ1 hsp))
   · exact irred_full_transport φ.φ1 (U4Par.parabolic_irred_full hf
-      (Or.inr ⟨Y₀, inferInstance, ι, hY₀, hι, hidx⟩) (isYAmalgamPair_swap hpair)
+      (Or.inr ⟨Y₀, inferInstance, ι, hY₀, hι, hidx⟩) (F431.yamPair_symm hpair)
       (isSpecialPow_model φ.φ1 hsp))
 
 end Amalgam
@@ -182,8 +180,8 @@ theorem stmt5_2_6_L2K_rank2_res_of
     NQCat.G2Rad.mem_normalizer_centerOf
       (normalizer_le_normalizer_pCoreOf 2 L₂ ((sup_le Subgroup.le_normalizer hBN) hg))
   have hWN : L₂ ⊔ B' ≤ Subgroup.normalizer ((R₀ ⊔ centerOf Q : Subgroup G) : Set G) :=
-    Rk2.le_normalizer_sup hG1R₀ hQZ
-  have hcZ : Nat.card ↥(centerOf Q) = 2 ^ f := by rw [card_centerOf_eq, hsp.2.2]
+    Ch4.CentK.le_normalizer_sup_centKU5 hG1R₀ hQZ
+  have hcZ : Nat.card ↥(centerOf Q) = 2 ^ f := by rw [l32n_card_centerOf, hsp.2.2]
   have hcQ : Nat.card ↥Q = 2 ^ (5 * f) := by
     rw [hsp.2.1, ← pow_mul]
     ring_nf
@@ -197,7 +195,7 @@ theorem stmt5_2_6_L2K_rank2_res_of
   ·
     have hRZ : R₀ ≤ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) := fun g hg =>
       NQCat.G2Rad.mem_normalizer_centerOf (Subgroup.le_normalizer (hR₀Q hg))
-    have hprod := Sec526.card_sup_mul_card_inf_of_normalizes hRZ
+    have hprod := L32A.TJ1.card_sup_mul_card_inf hRZ
     rw [hW, hcQ, hcard, hcZ] at hprod
     have hpos : 0 < Nat.card ↥(R₀ ⊓ centerOf Q) := Nat.card_pos
     have hle : 2 ^ (5 * f) ≤ 2 ^ (3 * f) * 2 ^ f := by

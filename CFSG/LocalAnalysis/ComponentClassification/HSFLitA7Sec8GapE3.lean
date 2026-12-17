@@ -89,10 +89,10 @@ theorem conj_E₂_le :
     intro g hg
     simp only [MB.e3gens, List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · rw [A.ι₂_z]; exact mem_sup_left (z_mem_E0 _ _)
-    · rw [A.ι₂_zu]; exact mem_sup_left (yi_mem_E0 _ _)
-    · rw [A.ι₂_zk]; exact mem_sup_left (ki_mem_E0 _ _)
-    · rw [map_mul, A.ι₂_t, ← hw]; exact mem_sup_right (mem_zpowers _)
+    · rw [A.ι₂_z]; exact Subgroup.mem_sup_left (z_mem_E0 _ _)
+    · rw [A.ι₂_zu]; exact Subgroup.mem_sup_left (yi_mem_E0 _ _)
+    · rw [A.ι₂_zk]; exact Subgroup.mem_sup_left (ki_mem_E0 _ _)
+    · rw [map_mul, A.ι₂_t, ← hw]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have hconj : ∀ x : MB, A.D₂.w₂ * A.ι₂ x * A.D₂.w₂⁻¹ = A.ι₂ (MB.w₂ * x * MB.w₂⁻¹) := by
     intro x; rw [map_mul, map_mul, map_inv, A.ι₂_w₂]
   rw [A7Base.Frame.E₂, A7Base.E, MonoidHom.map_closure, closure_le]

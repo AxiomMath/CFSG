@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.Sec48U4qMod
 public import CFSG.Quasithin.Background.A1cA133
 public import CFSG.GroupTheory.SectionLemmas
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -93,7 +94,7 @@ theorem commutator_Q0_eq (B : X.U4qBase) : ⁅X.Q 0, X.Q 0⁆ = X.Z 0 := by
     intro k hk
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change conjSub k ⁅X.Q 0, X.Q 0⁆ = ⁅X.Q 0, X.Q 0⁆
-    rw [← conjSub_commutator, CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer (hKQ0 hk)]
+    rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKQ0 hk)]
   have hUle : ⁅X.Q 0, X.Q 0⁆ ≤
       pCoreOf 2 (X.arcStab (-2) ((-2 : ℤ) + ((4 : ℕ) : ℤ))) := by
     have h' : (-2 : ℤ) + ((4 : ℕ) : ℤ) = 2 := by norm_num
@@ -129,8 +130,8 @@ private theorem exists_mem_relCent_of_centerOf_ne (_B : X.U4qBase)
   have hDfin : Finite ↥(X.Q 0 ⊔ X.Q 1) :=
     Finite.of_injective (Subgroup.inclusion hDleG0) (Subgroup.inclusion_injective hDleG0)
   have hD2 : IsPGroup 2 ↥(X.Q 0 ⊔ X.Q 1) := by
-    have hQ0 : IsPGroup 2 ↥(X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
-    have hQ1 : IsPGroup 2 ↥(X.Q 1) := pCoreOf_isPGroup' (X.Gi 1)
+    have hQ0 : IsPGroup 2 ↥(X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
+    have hQ1 : IsPGroup 2 ↥(X.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
     exact IsPGroup.to_sup_of_normal_left' hQ0 hQ1
       (hQ1G0.trans (by simpa [Setup.Q] using
         CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0)))
@@ -209,7 +210,7 @@ theorem centerOf_Q0 (B : X.U4qBase) : centerOf (X.Q 0) = X.Z 0 := by
 
 theorem isSpecialPGroup_Q0 (B : X.U4qBase) : IsSpecialPGroup 2 ↥(X.Q 0) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+  have hP : IsPGroup 2 ↥(X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have : Fact (IsPGroup 2 ↥(X.Q 0)) := ⟨hP⟩
   have : Finite ↥(X.Q 0) := finite_of_le_stabilizer X.hyp (H := X.Q 0) (X.Q_le_Gi 0)
   have hcent := centerOf_Q0 B

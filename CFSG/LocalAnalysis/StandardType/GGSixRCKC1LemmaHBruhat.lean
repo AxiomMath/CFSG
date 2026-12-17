@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LemmaHDefs
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2HighestRootNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,7 +54,7 @@ private theorem rckJB123_mem_normalizer_of_conj_pinnedX
     rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hθ.1 a, hwθ]
   have hnN : canonicalRep (coxeterSystem τ) K w ∈
       Subgroup.normalizer (rootSubgroup τ K (highRoot τ) : Set (ModGL τ K)) :=
-    mem_normalizer_of_forall_mul_eq fun y hy => by
+    mem_normalizer_of_commutes fun y hy => by
       obtain ⟨a, rfl⟩ := mem_rootSubgroup.1 hy
       calc canonicalRep (coxeterSystem τ) K w * pinnedX τ K (highRoot τ) a
           = (canonicalRep (coxeterSystem τ) K w * pinnedX τ K (highRoot τ) a *

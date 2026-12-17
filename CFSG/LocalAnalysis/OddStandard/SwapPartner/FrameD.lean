@@ -11,7 +11,7 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern CFSG.OddSt
 
 variable {G : Type} [Group G] [Finite G] {z : G} {ι : Perm (Fin 10) →* G}
 
-private theorem cD₀_conj_inv (σ : Perm (Fin 10)) :
+public theorem cD₀_conj_inv (σ : Perm (Fin 10)) :
     cD₀ * (cD₀ * σ * cD₀⁻¹) * cD₀⁻¹ = σ := by
   have hinv : cD₀⁻¹ * cD₀⁻¹ = 1 := by
     rw [← mul_inv_rev cD₀ cD₀, cD₀_mul_self, inv_one]
@@ -25,7 +25,7 @@ private theorem sign_conj_cD₀ (σ : Perm (Fin 10)) :
     rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, h] <;>
     simp
 
-private theorem mem_stab2_cD₀_conj {σ : Perm (Fin 10)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :
+public theorem mem_stab2_cD₀_conj {σ : Perm (Fin 10)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :
     cD₀ * σ * cD₀⁻¹ ∈ stab2 8 9 := by
   rw [mem_stab2]
   have hinv : cD₀⁻¹ = cD₀ := inv_eq_of_mul_eq_one_right cD₀_mul_self

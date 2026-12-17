@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Q27D4Parts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,24 +19,11 @@ theorem exists_q8_mul_y0 : ∀ g : SL(2, ZMod 3), ∃ k : SL(2, ZMod 3), k ^ 4 =
     (g = k ∨ g = k * y0 ∨ g = k * (y0 * y0)) := by
   decide +kernel
 
-theorem eq_of_comm_q8 : ∀ g : SL(2, ZMod 3), (∀ k : SL(2, ZMod 3), k ^ 4 = 1 → g * k = k * g) →
-    g = 1 ∨ g = -1 := by
-  decide +kernel
-
 theorem eq_y0_of_conj : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 →
     (∀ k : SL(2, ZMod 3), k ^ 4 = 1 → x * k * x⁻¹ = y0 * k * y0⁻¹) → x = y0 := by
   decide +kernel
 
-theorem eq_of_mul_self : ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by
-  decide +kernel
-
 theorem neg_one_pow_four : (-1 : SL(2, ZMod 3)) ^ 4 = 1 := by
-  decide +kernel
-
-theorem neg_one_ne_one : (-1 : SL(2, ZMod 3)) ≠ 1 := by
-  decide +kernel
-
-theorem neg_one_mul_self : (-1 : SL(2, ZMod 3)) * (-1) = 1 := by
   decide +kernel
 
 theorem conj_pow_four {g k : SL(2, ZMod 3)} (hk : k ^ 4 = 1) : (g * k * g⁻¹) ^ 4 = 1 := by
@@ -87,7 +75,7 @@ theorem fixes_of_fixes_q8 (hO : InvolutionOddCoreTrivial Y) (ι : SL(2, ZMod 3) 
   set a := ι (-1) with ha
   set y := ι y0 with hy
   have haa : a * a = 1 := by rw [ha, ← map_mul, neg_one_mul_self, map_one]
-  have ha1 : a ≠ 1 := fun h => neg_one_ne_one (hι (h.trans (map_one ι).symm))
+  have ha1 : a ≠ 1 := fun h => sl23_neg_one_ne_one (hι (h.trans (map_one ι).symm))
   have hβa : β a = a := hβ _ neg_one_pow_four
   set c := y⁻¹ * β y with hc
   have hβy : β y = y * c := by rw [hc]; group
@@ -160,7 +148,7 @@ theorem fixes_of_fixes_q8 (hO : InvolutionOddCoreTrivial Y) (ι : SL(2, ZMod 3) 
         _ = ι k * (g * c * g⁻¹) * (c ^ j)⁻¹ := by rw [hgcR k]
         _ = ι k * (g * c * g⁻¹ * (c ^ j)⁻¹) := by simp only [mul_assoc]
     have hgc3 : (g * c * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hc3, mul_one, mul_inv_cancel]
-    rcases eq_of_comm_q8 _ hxx with h | h
+    rcases ComponentClassification.RankTwoOddLie.sl2Three_centralizer_Q_aux _ hxx with h | h
     · rw [hgc, h, map_one, one_mul]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers c) j
     · exfalso

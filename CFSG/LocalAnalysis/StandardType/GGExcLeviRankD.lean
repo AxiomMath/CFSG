@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankBase
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -86,7 +87,7 @@ theorem card_le_pow_rkOmPlus_subsystemGroup_e8D {l : ℕ} (hl : 4 ≤ l)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, -, hK⟩ := FiniteField.card K 2
   have hKn : Nat.card K = 2 ^ (n : ℕ) := by rw [← Fintype.card_eq_nat_card]; exact hK
-  have hn : 1 ≤ (n : ℕ) := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hKn
+  have hn : 1 ≤ (n : ℕ) := one_le_of_card_field hKn
   obtain ⟨O, C, hE'⟩ := exists_e8_chevalleyExtras K
   obtain ⟨ρ, hρ, hcomm, hψ⟩ := exists_levi_frame hE' rfl ι hadj hnadj
   have hadm : StatedLieAdmissible .POmegaPlus l 2 (n : ℕ) := ⟨Nat.prime_two, hn, hl⟩
@@ -115,7 +116,7 @@ theorem card_le_pow_rkOmPlus_subsystemGroup_e8D {l : ℕ} (hl : 4 ≤ l)
   have hEmap : E ≤ Ψ.range.map (adjointGroup Tag.E8 K).subtype := by
     rw [hrange, map_subtype_iSup_rankOne ι]
     exact hE
-  exact card_le_pow_of_le_map_subtype hp hS hEmap hEel
+  exact LocalAnalysis.GLTheoremA.card_le_pow_of_le_map_subtype hp hS hEmap hEel
 
 theorem card_le_pow_three_subsystemGroup_e8D7 {K : Type} [Field K] [Finite K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : 3 ≤ CFSG.StandardType.OrdPNS.ordQ K p)

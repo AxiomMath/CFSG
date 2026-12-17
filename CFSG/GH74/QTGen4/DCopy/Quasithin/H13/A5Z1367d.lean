@@ -41,7 +41,7 @@ theorem card_LvS_le_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4) :
   have hQS : ((Q.map φ).map (autOn S.Lv S.Uv).subtype) ≤ autOn S.Lv S.Uv ⊓ autOn S.Tv S.Uv := by
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     refine ⟨(φ x).2, S.autOn_LvQ_le_TvS_F4 h1222 h517 ?_⟩
-    refine Setup.mem_autOn_iff.2 ⟨⟨x, hLU x.2⟩, Subgroup.mem_subgroupOf.mp hx, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨x, hLU x.2⟩, Subgroup.mem_subgroupOf.mp hx, ?_⟩
     rfl
   have h1 := Subgroup.card_mul_index (Q.map φ)
   have h2 : Nat.card ↥(Q.map φ) ≤ Nat.card ↥(autOn S.Lv S.Uv ⊓ autOn S.Tv S.Uv) := by

@@ -15,7 +15,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -23,7 +22,6 @@ import CFSG.Combinatorics.AperiodicOppositeComponents
 import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 import CFSG.Combinatorics.OuterLayerPredecessors
 import CFSG.GH74.BNPair.Defs
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.L2.F1
 import CFSG.GH74.GLS.Stage2.Local.Statements
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
@@ -56,14 +54,12 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsFiveK
 import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 import CFSG.Models.Transport
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
@@ -93,6 +89,8 @@ import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

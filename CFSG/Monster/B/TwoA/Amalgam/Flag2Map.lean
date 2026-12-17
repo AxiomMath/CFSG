@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.Flag2Plane
 public import CFSG.Monster.B.TwoA.Amalgam.Kernels
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -129,13 +130,13 @@ theorem mem_E3_cases
   · right
     have h1 := Par2.mem_Vhat_of_psiW (zhatE * ⟨x, hE⟩) (by
       rw [psiW_mul, psiW_zhat, h0]
-      exact .inl (Par2.two_add_self sW))
+      exact .inl (Unitary.add_self_W sW))
     rwa [Subgroup.coe_mul, coe_zhatE] at h1
   · right
     have h1 := Par2.mem_Vhat_of_psiW (zhatE * ⟨x, hE⟩) (by
       rw [psiW_mul, psiW_zhat, h0]
       right
-      rw [add_comm wFr sW, ← add_assoc, Par2.two_add_self, zero_add])
+      rw [add_comm wFr sW, ← add_assoc, Unitary.add_self_W, zero_add])
     rwa [Subgroup.coe_mul, coe_zhatE] at h1
 
 theorem eq_of_cQ_mul_mem_E3
@@ -178,7 +179,7 @@ theorem mem_K3_iff
     · exact h3
   · intro hq
     rw [hq] at hb
-    refine mem_normalizer_of_closure ?_
+    refine mem_normalizer_closure ?_
     rintro _ (rfl | rfl | rfl)
     · exact Vhat_le_E3 (conj_mem_Vhat (mem_Ntwo_of_Pc_one h) xhat_mem_Vhat)
     · exact Vhat_le_E3 (conj_mem_Vhat (mem_Ntwo_of_Pc_one h) yhat_mem_Vhat)

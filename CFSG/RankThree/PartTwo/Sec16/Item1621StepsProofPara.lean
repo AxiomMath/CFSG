@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item138N
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail23
 import CFSG.RankThree.PartTwo.Sec15.NoModNine
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.LieType.SteinbergBRMulEquivCores
 
 public section
 
@@ -43,21 +44,12 @@ namespace Proof1623Para
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_perfectResidual_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (perfectResidual A).map e.toMonoidHom = perfectResidual B := by
-  unfold perfectResidual
-  rw [Subgroup.map_iInf _ e.injective]
-  congr 1
-  ext1 n
-  exact Subgroup.map_derivedSeries_eq e.surjective n
-
-omit [Finite G] in
 theorem inSubgroup_perfectResidual_map {Y : Type} [Group Y] {ι : Y →* G}
     (hι : Function.Injective ι) (H : Subgroup Y) :
     inSubgroup perfectResidual (H.map ι) = (inSubgroup perfectResidual H).map ι := by
   set e := H.equivMapOfInjective ι hι with he
   unfold inSubgroup
-  rw [← map_perfectResidual_of_mulEquiv e, Subgroup.map_map, Subgroup.map_map]
+  rw [← LieType.SteinbergBR.perfectResidual_map_equiv e, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 theorem inf_normalizer_map_eq {Y : Type} [Group Y] [Finite Y] {ι : Y →* G}

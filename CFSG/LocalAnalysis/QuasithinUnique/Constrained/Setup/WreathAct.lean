@@ -91,21 +91,6 @@ end Cube
 
 section Sylow
 
-theorem isSylowTwoOf_map_hom {G K : Type*} [Group G] [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
 theorem twoPart_eq_two_pow_of_card_six {G : Type*} [Group G] {X : Subgroup G} {n : ℕ}
     (h : Nat.card X = 6 ^ n) : twoPart X = 2 ^ n := by
   unfold twoPart
@@ -138,7 +123,7 @@ theorem exists_isCoordProduct_of_sylow (hF : PlaneFamily I) {T : Subgroup (MulAu
     ∃ t : ∀ i, MulAut ↥(I i), IsCoordProduct I T Finset.univ t := by
   classical
   have := hF.finite_W
-  have : Finite (MulAut W) := finite_mulAut_of_finite
+  have : Finite (MulAut W) := finite_mulAut_z
   have hTB : T ≤ baseGp I := hT.1
   have hcardT : Nat.card T = 2 ^ Fintype.card ι := by
     rw [(isSylowTwoOf_iff.mp hT).2.2, twoPart_eq_two_pow_of_card_six (card_baseGp hF)]
@@ -149,7 +134,7 @@ theorem exists_isCoordProduct_of_sylow (hF : PlaneFamily I) {T : Subgroup (MulAu
   let Ti : ∀ i, Subgroup (MulAut ↥(I i)) := fun i => T'.map (resPlane I i)
   have hTi : ∀ i, Nat.card (Ti i) = 2 := by
     intro i
-    have hsyl := isSylowTwoOf_map_hom hT (resPlane I i)
+    have hsyl := Quasithin.A38c7.isSylowTwoOf_map_hom_range hT (resPlane I i)
     have hrange : (resPlane I i).range = ⊤ := MonoidHom.range_eq_top.mpr (resPlane_surjective_single hF i)
     have hc := (isSylowTwoOf_iff.mp hsyl).2.2
     rw [hrange] at hc
@@ -599,8 +584,8 @@ theorem isSylowTwoOf_inf_of_prod {H N S : Subgroup G} (hS : IsSylowTwoOf S H) (h
     have hf : Function.Bijective f := by
       constructor
       · intro a b
-        induction a using Quotient.inductionOn' with | _ a => ?_
-        induction b using Quotient.inductionOn' with | _ b => ?_
+        induction a using Quotient.inductionOn with | _ a => ?_
+        induction b using Quotient.inductionOn with | _ b => ?_
         intro hab
         have h1 : (⟨(a : G), hNH a.2⟩ : H)⁻¹ * ⟨(b : G), hNH b.2⟩ ∈ S.subgroupOf H :=
           QuotientGroup.leftRel_apply.mp (Quotient.exact' hab)
@@ -609,7 +594,7 @@ theorem isSylowTwoOf_inf_of_prod {H N S : Subgroup G} (hS : IsSylowTwoOf S H) (h
         refine Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp h1, ?_⟩
         exact N.mul_mem (N.inv_mem a.2) b.2
       · intro q
-        induction q using Quotient.inductionOn' with | _ h => ?_
+        induction q using Quotient.inductionOn with | _ h => ?_
         obtain ⟨n, hn, s, hs, hh⟩ := hprod h h.2
         refine ⟨Quotient.mk'' ⟨n, hn⟩, ?_⟩
         show Quotient.mk'' (⟨n, hNH hn⟩ : H) = Quotient.mk'' h
@@ -627,23 +612,6 @@ theorem isSylowTwoOf_inf_of_prod {H N S : Subgroup G} (hS : IsSylowTwoOf S H) (h
     exact (Nat.card_congr (Equiv.ofBijective f hf))
   rw [key]
   exact hS.2.2
-
-theorem card_map_mul_card_inf_ker {K : Type*} [Group K] (ρ : G →* K) (A : Subgroup G) :
-    Nat.card (A.map ρ) * Nat.card ↥(A ⊓ ρ.ker) = Nat.card A := by
-  let f : ↥A →* K := ρ.comp A.subtype
-  have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker] at h1
-  have hrange : f.range = A.map ρ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ↥f.ker = Nat.card ↥(A ⊓ ρ.ker) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1 : G), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [hrange, hker] at h1
-  rw [mul_comm]
-  exact h1
 
 end SylowAux
 

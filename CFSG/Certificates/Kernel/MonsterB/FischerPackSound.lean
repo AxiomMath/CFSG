@@ -19,19 +19,15 @@ theorem fget_xor (a b i w : Nat) : fget (a ^^^ b) i w = fget a i w ^^^ fget b i 
   simp only [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, Nat.testBit_xor]
   cases decide (j < w) <;> simp
 
-theorem fget_zero (i w : Nat) : fget 0 i w = 0 := by
-  rw [fget_eq']
-  simp
-
 theorem fget_vecMulL (c w : Nat) : ∀ (R : List Nat) (v : Nat),
     fget (vecMulL R v) c w = vecMulL (R.map fun r => fget r c w) v
   | [], v => by
-    rw [List.map_nil, vecMulL_nil, fget_zero]
+    rw [List.map_nil, vecMulL_nil, Co1Fix.fget_zero]
   | r :: R, v => by
     rw [List.map_cons, vecMulL_cons, vecMulL_cons, fget_xor, fget_vecMulL c w R]
     by_cases hb : v.testBit 0
     · rw [ite_eq_left hb, ite_eq_left hb]
-    · rw [ite_eq_right hb, ite_eq_right hb, fget_zero]
+    · rw [ite_eq_right hb, ite_eq_right hb, Co1Fix.fget_zero]
 
 theorem fget_big {M w n m : Nat} (hM : M < 2 ^ (w * n)) (hm : n ≤ m) : fget M m w = 0 := by
   rw [fget_eq']

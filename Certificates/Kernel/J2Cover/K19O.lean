@@ -3,10 +3,12 @@ module
 
 public import Certificates.Kernel.J2Cover.AutChains
 public import Certificates.Kernel.J2Cover.OddData
-public import CFSG.Certificates.Kernel.J2OddSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.J2CoverSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Certificates.Kernel.J2CoverSnd.Chain
+import CFSG.Certificates.Kernel.J2Odd.Sound
+public import Certificates.Data.Kernel.J2Odd
 
 public section
 
@@ -28,22 +30,22 @@ theorem kOddCOU : oddK 315 9 21 (prodList 315 9 2 COU.LR COU.TR fun _ => true) O
 
 theorem oddC2B : oddWitnessOK 315 15
     (filterProducts 315 allTrue (chainTables 315 cent2BStrong cent2BBase) (idT 315) []) = true := by
-  obtain ⟨e, c⟩ := prodList_sound (f := allTrue) (fk := fun _ => true) c2B_binds c2B_perm C2B.hl fun _ _ => rfl
+  obtain ⟨e, c⟩ := Snd.prodList_sound' (f := allTrue) (fk := fun _ => true) c2B_binds c2B_perm C2B.hl fun _ _ => rfl
   rw [e]
-  exact oddK_sound (by decide) c kOddC2B
+  exact Pf.oddK_sound' (by decide) c kOddC2B
 
 theorem oddC2A : oddWitnessOK 315 15
     (filterProducts 315 allTrue (chainTables 315 cent2AStrong cent2ABase) (idT 315) []) = true := by
-  obtain ⟨e, c⟩ := prodList_sound (f := allTrue) (fk := fun _ => true) c2A_binds c2A_perm C2A.hl fun _ _ => rfl
+  obtain ⟨e, c⟩ := Snd.prodList_sound' (f := allTrue) (fk := fun _ => true) c2A_binds c2A_perm C2A.hl fun _ _ => rfl
   rw [e]
-  exact oddK_sound (by decide) c kOddC2A
+  exact Pf.oddK_sound' (by decide) c kOddC2A
 
 theorem oddCOU : oddWitnessOK 315 21
     (filterProducts 315 allTrue (chainTables 315 centOuterStrong centOuterBase) (idT 315) []) =
       true := by
-  obtain ⟨e, c⟩ := prodList_sound (f := allTrue) (fk := fun _ => true) cOu_binds cOu_perm COU.hl fun _ _ => rfl
+  obtain ⟨e, c⟩ := Snd.prodList_sound' (f := allTrue) (fk := fun _ => true) cOu_binds cOu_perm COU.hl fun _ _ => rfl
   rw [e]
-  exact oddK_sound (by decide) c kOddCOU
+  exact Pf.oddK_sound' (by decide) c kOddCOU
 
 end CertificateChecks.KernelJ2Cover
 

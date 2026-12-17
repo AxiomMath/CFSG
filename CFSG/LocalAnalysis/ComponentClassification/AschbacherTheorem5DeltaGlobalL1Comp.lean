@@ -23,7 +23,7 @@ theorem component_le_or_commute {K M : Subgroup X} (hK : IsComponentOf K ⊤)
   have hN : N.Normal := ⟨fun n hn k => by
     rw [hNdef, Subgroup.mem_subgroupOf] at hn ⊢
     simpa using (Subgroup.mem_normalizer_iff.mp (hKM k.2) n).mp hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK.2.2 N with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2 N with
     hc | ht
   · right
     have hMKle : ⁅M, K⁆ ≤ M ⊓ K := by

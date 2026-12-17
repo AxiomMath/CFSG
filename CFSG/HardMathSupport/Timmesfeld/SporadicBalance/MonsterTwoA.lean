@@ -7,6 +7,10 @@ public import CFSG.Sporadic.Fi23.Simple
 public import CFSG.Sporadic.HN
 public import CFSG.Milestones.FAM_Th_simplicity
 public import CFSG.RankThree.OddKernel.SporadicKernelTh
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,10 +22,6 @@ open CFSG.Open CFSG.Monster.Existence CFSG.HardMathSupport.Timmesfeld.Proving
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_eq_of_isConj' {u v : G} (h : IsConj u v) : orderOf u = orderOf v := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact SemiconjBy.orderOf_eq c (show c * u = v * c by rw [← hc]; group)
 
 theorem gLAPPrimeCoreOf_eq_bot_of_isSimpleGroup {p : ℕ} (hp : p.Prime) {H : Subgroup G}
     (hH : IsSimpleGroup ↥H) (hpH : p ∣ Nat.card H) : GLAPPrimeCoreOf p H = ⊥ := by
@@ -84,12 +84,12 @@ theorem twoA_data_of_existence (hE : MonsterExistenceStatement G) :
       norm_num [twoBCentralizerOrder, monsterBabyOrder] at h2
   · intro x y hx hy
     obtain ⟨i, hi⟩ := hcov x y hx hy
-    rw [orderOf_eq_of_isConj' hi, hord i]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hi, hord i]
     fin_cases i <;> simp [suborbitClassOrder]
   · intro α β hα hβ
     obtain ⟨i, hi⟩ := hcov α β hα hβ
     refine ⟨i, ?_, hshape α β i hα hβ hi⟩
-    rw [← hord i, orderOf_eq_of_isConj' hi]
+    rw [← hord i, EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hi]
 
 theorem gLAPPrimeCoreOf_eq_bot_of_twoPointShape
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgroup G}
@@ -116,7 +116,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_twoPointShape
     have hs : IsSimpleGroup ↥H := @MulEquiv.isSimpleGroup ↥H _ CFSG.Blueprint.NativeSporadic.Th
       Units.instGroup CFSG.Milestones.fam_th_simplicity e
     refine gLAPPrimeCoreOf_eq_bot_of_isSimpleGroup hp hs ?_
-    rw [Nat.card_congr e.toEquiv, CFSG.RankThree.OddKernel.card_Th_eq]
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Th.card_nativeTh_kernel]
     norm_num
   · simp [suborbitClassOrder] at hi
     exact absurd (hi ▸ hp) (by norm_num)
@@ -207,20 +207,11 @@ theorem oPrimeCoreTrivialAt_of_uninverted
   · exact gLAPPrimeCoreOf_eq_bot_of_invertedByTwoA hE hp hp2 hs hinv
   · exact h s hs hinv
 
-theorem natCard_centralizer_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (a : K) :
-    Nat.card ↥(Subgroup.centralizer ({e a} : Set K')) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set K)) := by
-  have hc := map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ a
-  rw [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at hc
-  rw [show e.toMonoidHom a = e a from rfl] at hc
-  rw [← hc]
-  exact Subgroup.card_map_of_injective e.injective
-
 theorem InvertedByTwoA.map {G' : Type} [Group G'] (e : G ≃* G') {s : G} (h : InvertedByTwoA s) :
     InvertedByTwoA (e s) := by
   obtain ⟨α, hα, hc, hi⟩ := h
   refine ⟨e α, by rw [MulEquiv.orderOf_eq]; exact hα, ?_, ?_⟩
-  · rw [natCard_centralizer_mulEquiv]
+  · rw [card_centralizer_equiv]
     exact hc
   · rw [← map_inv, ← map_mul, ← map_mul, ← map_inv, hi]
 
@@ -230,7 +221,7 @@ theorem gLAPPrimeCoreOf_centralizer_eq_bot_of_mulEquiv {K K' : Type*} [Group K] 
     GLAPPrimeCoreOf p (Subgroup.centralizer ({s} : Set K)) = ⊥ := by
   have hmap := map_glaPPrimeCoreOf_of_injective p e.toMonoidHom e.injective
     (Subgroup.centralizer ({s} : Set K))
-  have hc := map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ s
+  have hc := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ s
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at hc
   rw [hc] at hmap
   have h'' : (GLAPPrimeCoreOf p (Subgroup.centralizer ({s} : Set K))).map e.toMonoidHom = ⊥ := by

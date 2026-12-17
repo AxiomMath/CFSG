@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,12 +18,12 @@ open CFSG.KC.HNA CFSG.KC.HNA.DceS CFSG.Certificates CFSG.KM24.Words
 
 theorem byte_eq (w i : ℕ) : byte w i = w / 2 ^ (8 * i) % 256 := by
   change Nat.land (w >>> (8 * i)) 255 = _
-  rw [land_255, Nat.shiftRight_eq_div_pow]
+  rw [CFSG.land_255, Nat.shiftRight_eq_div_pow]
 
 theorem letCode_lt (p : ℕ × Bool) : letCode p < 256 := by
   obtain ⟨g, b⟩ := p
   change Nat.land _ 255 < 256
-  rw [land_255]
+  rw [CFSG.land_255]
   exact Nat.mod_lt _ (by norm_num)
 
 theorem byte_cons0 (c v : ℕ) (hc : c < 256) : byte (Nat.lor c (Nat.shiftLeft v 8)) 0 = c := by

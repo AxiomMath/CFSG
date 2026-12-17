@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.NormalBetaSylowControlsFittingPrimes
 import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
 import CFSG.FeitThompson.Local.KappaGlobalPairExhaustion
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 namespace CFSG.FeitThompson.Prep03
 
@@ -253,7 +254,7 @@ theorem FNI_kappa_candidate_family_common_factors
         isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore T) r
           (Nat.mem_primeFactors.2 ⟨hr, hrdvd.trans (Subgroup.card_dvd_of_le hATS),
             Nat.card_pos.ne'⟩)
-      exact hout r hrmem (by rw [← hg, sigmaPrimes_prep03_conjSub]; exact hrT)
+      exact hout r hrmem (by rw [← hg, Prep03.sigmaPrimes_conjSub]; exact hrT)
 
 end
 

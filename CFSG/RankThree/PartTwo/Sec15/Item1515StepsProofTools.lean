@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Late.Transitivity
 public import CFSG.RankThree.PartTwo.Sec15.Item157
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 section Generic
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem card_quotient_le_of_le {N M : Subgroup X} (h : N ≤ M) :
-    Nat.card (X ⧸ M) ≤ Nat.card (X ⧸ N) :=
-  Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
-    (Subgroup.index_dvd_of_le h)
 
 theorem surjective_of_coprime_ker {Q : Type*} [Group Q] [Finite Q] (f : X →* Q)
     (hker : Nat.Coprime 3 (Nat.card f.ker))
@@ -123,7 +119,7 @@ theorem eq_inf_sup_of_le_sup {Y M L O O' : Subgroup G} (hYres : Y = oPrimeResidu
   set N := (M ⊓ L) ⊔ O with hNdef
   have hNY : N ≤ Y := sup_le (inf_le_left.trans hMY) hOY
   have hMN : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_sup (Late.le_normalizer_inf Subgroup.le_normalizer hML) (hMY.trans hYO)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hML) (hMY.trans hYO)
   have hON : O ≤ Subgroup.normalizer (N : Set G) := (le_sup_right : O ≤ N).trans
     Subgroup.le_normalizer
   have hYN : Y ≤ Subgroup.normalizer (N : Set G) := hY.trans (sup_le hON hMN)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKleinTwo
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,12 +29,6 @@ variable {G : Type} [Group G]
       Nat.card ↥(Subgroup.centralizer ({b} : Set G)) = 2 * monsterBabyOrder ∧
       Nat.card ↥(Subgroup.centralizer ({a * b} : Set G)) = 2 * monsterBabyOrder
 
-theorem natCard_centralizer_conj' (c a : G) :
-    Nat.card ↥(Subgroup.centralizer ({c * a * c⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set G)) := by
-  have := natCard_centralizer_mulEquiv (MulAut.conj c) a
-  simpa [MulAut.conj_apply] using this
-
 theorem TwoATwoCommuting.of_mulEquiv {G' : Type} [Group G'] (e : G ≃* G') {p : ℕ}
     (h : TwoATwoCommuting p G') : TwoATwoCommuting p G := by
   intro s hs hn
@@ -56,9 +51,9 @@ theorem TwoATwoCommuting.of_mulEquiv {G' : Type} [Group G'] (e : G ≃* G') {p :
     exact hab
   · intro h
     exact hne (by simpa using congrArg e h)
-  · rw [natCard_centralizer_mulEquiv e.symm a]
+  · rw [card_centralizer_equiv e.symm a]
     exact hca
-  · rw [natCard_centralizer_mulEquiv e.symm b]
+  · rw [card_centralizer_equiv e.symm b]
     exact hcb
 
 theorem TwoAPureKlein.of_mulEquiv {G' : Type} [Group G'] (e : G ≃* G') {p : ℕ}
@@ -83,11 +78,11 @@ theorem TwoAPureKlein.of_mulEquiv {G' : Type} [Group G'] (e : G ≃* G') {p : �
     exact hab
   · intro h
     exact hne (by simpa using congrArg e h)
-  · rw [natCard_centralizer_mulEquiv e.symm a]
+  · rw [card_centralizer_equiv e.symm a]
     exact hca
-  · rw [natCard_centralizer_mulEquiv e.symm b]
+  · rw [card_centralizer_equiv e.symm b]
     exact hcb
-  · rw [← map_mul, natCard_centralizer_mulEquiv e.symm (a * b)]
+  · rw [← map_mul, card_centralizer_equiv e.symm (a * b)]
     exact hcab
 
 theorem uninvertedOPrimeTrivial_of_twoATwoCommuting (hE : MonsterExistenceStatement G) {p : ℕ}

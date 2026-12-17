@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Orbit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -188,7 +190,7 @@ theorem FormInv.alternating_of_symm [Finite V] {K : Subgroup (GLV V)} (hirr : Is
       apply hx0
       have : x ∈ N := by
         show f x x = 0
-        rcases g12_eq_zero_or_one (f x x) with h0 | h1
+        rcases zmod2_cases (f x x) with h0 | h1
         · exact h0
         · exact absurd h1 hne
       rw [h] at this
@@ -198,7 +200,7 @@ theorem FormInv.alternating_of_symm [Finite V] {K : Subgroup (GLV V)} (hirr : Is
       apply hy0
       have : y ∈ N := by
         show f y y = 0
-        rcases g12_eq_zero_or_one (f y y) with h0 | h1
+        rcases zmod2_cases (f y y) with h0 | h1
         · exact h0
         · exact absurd h1 hne
       rw [h] at this
@@ -210,14 +212,12 @@ theorem FormInv.alternating_of_symm [Finite V] {K : Subgroup (GLV V)} (hirr : Is
     rw [h] at hxy
     have hxy' : x + y = 0 := by simpa using hxy
     apply hyx
-    calc y = y + (x + x) := by rw [g12_vadd_self, add_zero]
+    calc y = y + (x + x) := by rw [add_self_V, add_zero]
       _ = (x + y) + x := by abel
       _ = x := by rw [hxy', zero_add]
   · intro x
     have : x ∈ N := by rw [h]; trivial
     exact this
-
-theorem g12_eq_of_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
 
 theorem g12_exists_symplectic_form [Finite V] {K Q : Subgroup (GLV V)} (hirr : IsIrr K ⊤)
@@ -233,7 +233,7 @@ theorem g12_exists_symplectic_form [Finite V] {K Q : Subgroup (GLV V)} (hirr : I
     · refine ⟨f0, hf0, hf0i, fun x y => ?_⟩
       have := LinearMap.congr_fun₂ h x y
       simp only [LinearMap.add_apply, g12FormT_apply, LinearMap.zero_apply] at this
-      exact g12_eq_of_add_eq_zero _ _ this
+      exact zmod_two_eq_of_add _ _ this
     · exact ⟨f0 + g12FormT f0, h, hf0i.add hf0i.g12FormT, g12FormT_add_symm f0⟩
   have hfin : Finite (LinearMap.BilinForm (ZMod 2) V) := finite_bilinForm
   have : Finite (SymmInv K) := Subtype.finite
@@ -252,7 +252,7 @@ theorem g12_exists_symplectic_form [Finite V] {K Q : Subgroup (GLV V)} (hirr : I
       ext x y
       have h2 := LinearMap.congr_fun₂ this x y
       simp only [LinearMap.add_apply] at h2
-      exact g12_eq_zero_of_eq_add _ _ h2.symm
+      exact ClassicalInvolution.Q3.Sec13.Polar.Cfg9.p8b_add_eq_self _ _ h2.symm
   let z0 : SymmInv K := ⟨0, formInv_zero K, fun _ _ => rfl⟩
   obtain ⟨⟨f, hf⟩, hfix, hne⟩ := hG.exists_fixed_point_of_prime_dvd_card_of_fixed_point (SymmInv K)
     hdvd (a := z0) (MulAction.mem_fixedPoints.2 fun g => Subtype.ext (g12FormAct_zero (g : GLV V)))

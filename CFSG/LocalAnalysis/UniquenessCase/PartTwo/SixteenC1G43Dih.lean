@@ -2,29 +2,16 @@ module
 
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 public import CFSG.GH74.SmallRanks.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
-private lemma s16c1G43_conj_pow_s {Λ : Type} [Group Λ] {s t : Λ} (hs : s * s = 1)
-    (ht : t * t = 1) (k : ℕ) : s * (s * t) ^ k * s = ((s * t) ^ k)⁻¹ := by
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hconj : s * (s * t) * s⁻¹ = (s * t)⁻¹ := by
-    rw [hsi, ← mul_assoc s s t, hs, one_mul, mul_inv_rev, hsi, hti]
-  have h : (s * (s * t) * s⁻¹) ^ (k : ℤ) = s * (s * t) ^ (k : ℤ) * s⁻¹ :=
-    conj_zpow (a := s) (b := s * t) (i := (k : ℤ))
-  rw [hconj] at h
-  rw [inv_zpow] at h
-  rw [zpow_natCast] at h
-  rw [hsi] at h
-  exact h.symm
-
 private lemma s16c1G43_conj_pow_s' {Λ : Type} [Group Λ] {s t : Λ} (hs : s * s = 1)
     (ht : t * t = 1) (k : ℕ) :
     ((s * t) ^ k)⁻¹ * s * (s * t) ^ k = s * (s * t) ^ (2 * k) := by
-  have hB := s16c1G43_conj_pow_s hs ht k
+  have hB := conj_pow_of_dihedral hs ht k
   calc ((s * t) ^ k)⁻¹ * s * (s * t) ^ k
       = (s * (s * t) ^ k * s) * s * (s * t) ^ k := by rw [← hB]
     _ = s * (s * t) ^ k * (s * s) * (s * t) ^ k := by group
@@ -82,7 +69,7 @@ theorem s16c1G43_dih {Λ : Type} [Group Λ] [Finite Λ] {s t : Λ} (hs : s * s =
     have hz_inv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
     have hz_inv' : ((s * t) ^ k)⁻¹ = (s * t) ^ k := by rw [← hz_def]; exact hz_inv
     have hsz : s * z * s = z := by
-      rw [hz_def, s16c1G43_conj_pow_s hs ht k, hz_inv']
+      rw [hz_def, conj_pow_of_dihedral hs ht k, hz_inv']
     have hcomm_sz : s * z = z * s := by
       apply mul_right_cancel (b := s)
       rw [hsz, mul_assoc, hs, mul_one]

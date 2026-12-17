@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Normalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,22 +15,6 @@ section Perfect
 
 variable {L : Type*} [Group L]
 
-theorem commutator_mul_center_right {a b z : L} (hz : z ∈ Subgroup.center L) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have h1 : z * a⁻¹ * z⁻¹ = a⁻¹ := by rw [← hz' a⁻¹]; group
-  calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = ⁅a, b⁆ := by rw [h1, commutatorElement_def]
-
-theorem commutator_mul_center_left {a b z : L} (hz : z ∈ Subgroup.center L) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have h1 : z * b * z⁻¹ = b := by rw [← hz' b]; group
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = ⁅a, b⁆ := by rw [h1, commutatorElement_def]
-
 theorem eq_top_of_sup_center_eq_top (hperf : Group.IsPerfect L) {J : Subgroup L}
     (h : J ⊔ Subgroup.center L = ⊤) : J = ⊤ := by
   have hcomm : commutator L ≤ J := by
@@ -38,7 +24,7 @@ theorem eq_top_of_sup_center_eq_top (hperf : Group.IsPerfect L) {J : Subgroup L}
     have h2 : g₂ ∈ J ⊔ Subgroup.center L := by rw [h]; exact hg₂
     obtain ⟨j₁, hj₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h1
     obtain ⟨j₂, hj₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h2
-    rw [commutator_mul_center_left hz₁, commutator_mul_center_right hz₂, commutatorElement_def]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂, commutatorElement_def]
     exact J.mul_mem (J.mul_mem (J.mul_mem hj₁ hj₂) (J.inv_mem hj₁)) (J.inv_mem hj₂)
   rw [eq_top_iff, ← hperf.commutator_eq_top]
   exact hcomm
@@ -108,7 +94,7 @@ theorem card_le_index_pow_of_generation {L : Subgroup (MulAut W)} (hperf : Group
       List.replicate cs.length (fixV (Subgroup.zpowers b)).index := by
     rw [hbs, List.map_map, ← hlen, List.map_eq_replicate_iff]
     intro x hx
-    exact index_fixV_conj (x : MulAut W) b
+    exact HatM22.index_fixV_conj (x : MulAut W) b
   rw [hrep, List.prod_replicate]
 
 theorem two_pow_le_index_sq_of_dihedral (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)}
@@ -145,7 +131,7 @@ theorem two_pow_le_index_sq_of_dihedral (hW : ∀ w : W, w * w = 1) {L : Subgrou
   have h3 : (fixV (Subgroup.zpowers (u : MulAut W))).index ≤
       (fixV (Subgroup.zpowers b)).index * (fixV (Subgroup.zpowers b)).index := by
     have := index_fixV_mul_le b ((c' : MulAut W) * b * (c' : MulAut W)⁻¹)
-    rw [index_fixV_conj] at this
+    rw [HatM22.index_fixV_conj] at this
     simpa [hu, ht] using this
   rw [sq]
   exact h1.trans (h2.trans h3)
@@ -239,7 +225,7 @@ theorem exclusion_of_autInner_le (hW : ∀ w : W, w * w = 1) {L E : Subgroup (Mu
   have h2 := hrank b (hEL hbE) hb1' hb2
   have h3 : (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := by
     apply Subgroup.index_antitone
-    apply fixV_anti
+    apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
     rw [Subgroup.zpowers_le]
     exact hbE
   have h4 : 2 ^ (ρ - r) * Nat.card E ≤ (fixV E).index := by

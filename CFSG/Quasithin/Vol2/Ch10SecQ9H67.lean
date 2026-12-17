@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKITa
 public import CFSG.Quasithin.EmptyFaithful.A38c14HatM22
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,33 +22,12 @@ namespace M22Block
 
 abbrev Agrp : Subgroup ↥Mgrp := (Subgroup.closure {g | g ∈ p5Gens}).subgroupOf Mgrp
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem isQuasisimple_Mgrp :
-    CFSG.IsQuasisimple ↥Mgrp := by
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M22 :=
-    CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
-  have : IsSimpleGroup ↥Mgrp := (MulEquiv.subgroupCongr mGens_closure).isSimpleGroup
-  refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ?_).1
-  by_contra h
-  push Not at h
-  let _ : CommGroup ↥Mgrp := { (inferInstance : Group ↥Mgrp) with mul_comm := h }
-  have hp := IsSimpleGroup.prime_card (α := ↥Mgrp)
-  rw [card_Mgrp] at hp
-  norm_num at hp
-
 theorem card_eq {Y : Type} [Group Y] {B : Subgroup Y}
     (h1 : IsElemAbelianOfRank 2 4 ↥(CFSG.pCore 2 ↥B)) (h2 : IsAlt 5 (ModO2 B)) :
     Nat.card ↥B = 960 := by
   obtain ⟨e⟩ := h2
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B), Nat.card_congr e.toEquiv,
-    card_alt5, card_of_isE2 h1]
+    card_alternatingGroup_fin_five, H13.Ch4.L4314Row.card_isE2 h1]
   norm_num
 
 theorem eq_or_card (hq : CFSG.IsQuasisimple ↥Mgrp)
@@ -103,14 +86,14 @@ theorem eq_or_card (hq : CFSG.IsQuasisimple ↥Mgrp)
     have hcomm : ⁅Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]},
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]}⁆ ≤
           Subgroup.closure {g | g ∈ p5Gens} :=
-      commutator_le_of_card_eq_two_mul hAL (by rw [hcardj, hAcard])
+      commutator_le_of_card_two_mul hAL (by rw [hcardj, hAcard])
     have hperf : ⁅Subgroup.closure {g | g ∈ p5Gens}, Subgroup.closure {g | g ∈ p5Gens}⁆ =
         Subgroup.closure {g | g ∈ p5Gens} := perfect_of_perfOK (rawIsEnc 22) perf5_ok
-    have hsimple := Seven.alt5_simple
+    have hsimple := isSimpleGroup_alt5
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt5_nonabelian V hVc hVsq hVcard e
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian V hVc hVsq hVcard e
     have hBc : Nat.card ↥B = 960 := by
-      have := card_of_isExt_alt card_alt5 hext
+      have := card_of_isExt_alt card_alternatingGroup_fin_five hext
       omega
     have hAM : Subgroup.closure {g | g ∈ p5Gens} ≤ Mgrp := hAL.trans hLM
     have hle : B ≤ Agrp := by
@@ -141,14 +124,14 @@ theorem eq_or_card (hq : CFSG.IsQuasisimple ↥Mgrp)
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[3]}⁆ ≤
           Subgroup.closure {g | g ∈ l6Gens} := by
       rw [← hLA]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     have hperf : ⁅Subgroup.closure {g | g ∈ l6Gens}, Subgroup.closure {g | g ∈ l6Gens}⁆ =
         Subgroup.closure {g | g ∈ l6Gens} := perfect_of_perfOK (rawIsEnc 22) perf6_ok
-    have hsimple := Seven.alt6_simple
+    have hsimple := isSimpleGroup_alt6
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt6_nonabelian V hVc hVsq hVcard e
+      LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian V hVc hVsq hVcard e
     right
-    have := card_of_isExt_alt card_alt6 hext
+    have := card_of_isExt_alt CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six hext
     omega
   ·
     have h443520 : cert.sizes.getD 4 0 = 443520 := rfl
@@ -221,7 +204,7 @@ theorem kgMathieuNatBlock_holds :
       have h1 : e2 (QuotientGroup.mk x) = 1 := hx
       rwa [e2.map_eq_one_iff, QuotientGroup.eq_one_iff] at h1
   have hTb : IsSylowTwoOf (T.map π) ⊤ := A312.isSylowTwoOf_top_map π hπ hT
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hTb isSylowTwoOf_Ugrp
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hTb isSylowTwoOf_Ugrp
   have key : ∀ B ∈ lFamily T, Nat.card ↥B = 960 →
       (B.map π).map (MulAut.conj g).toMonoidHom = M22Block.Agrp := by
     intro B hB hBc

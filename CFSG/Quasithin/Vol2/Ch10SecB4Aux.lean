@@ -12,7 +12,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -22,11 +21,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -44,7 +41,9 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import CFSG.Walter.J1
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -78,7 +77,7 @@ theorem conjClosure_eq_sup_of_ncard [Finite G] {H T L : Subgroup G} (hTH : T ≤
     · rw [h] at hrl; exact Subgroup.mem_sup_left hrl
     · rw [h] at hrl; exact Subgroup.mem_sup_right hrl
   · intro x hx
-    rw [SecA.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     simpa [mul_assoc] using mem_conjClosure (T.inv_mem hs) hx
 
 theorem le_of_isSimpleGroup [Finite G] {H L K : Subgroup G} (hL : L ∈ cComp H)
@@ -110,7 +109,7 @@ theorem le_of_isSimpleGroup [Finite G] {H L K : Subgroup G} (hL : L ∈ cComp H)
     have hk' : ((n : ↥L)⁻¹ * ⟨l, hl⟩) ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have hqN : ((n : G)⁻¹ * l) ∈ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) :=
       hLK (L.mul_mem (L.inv_mem n.2) hl)
-    obtain ⟨n', hn', hpow⟩ := A4.exists_pow_mul_eq (Subgroup.mem_subgroupOf.mp hn) hqN (2 ^ k)
+    obtain ⟨n', hn', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (Subgroup.mem_subgroupOf.mp hn) hqN (2 ^ k)
     have hk'' : ((n : G)⁻¹ * l) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk'
       simpa using this
@@ -131,18 +130,5 @@ theorem sl_two_of_model {Q : Type} [Group Q] {n : ℕ}
   have : CharP K 2 := CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow Nat.prime_two hK
   exact ⟨hf, K, inferInstance, inferInstance, hK,
     ⟨e.trans (QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)⟩⟩
-
-theorem psl_two_of_model {Q : Type} [Group Q] {q : ℕ} (hq : q.Prime)
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Q .PSL 2 q 1) :
-    Nonempty (Q ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod q)) := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = Fintype.card (ZMod q) := by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, hK, pow_one]
-  let r : K ≃+* ZMod q := FiniteField.ringEquivOfCardEq hcard
-  exact ⟨(e.trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans
-      (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv r (Fin 2))⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

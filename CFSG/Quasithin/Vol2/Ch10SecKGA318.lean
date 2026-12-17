@@ -18,10 +18,10 @@ namespace C10KG
 
 variable {K : Type} [Field K]
 
-export CFSG.Open.StatedCenterThree (card_rootsOfUnity_three card_center_statedSL_three
-  eq_diagonal_of_commute cyc3 cyc3_mul_transpose transpose_mul_cyc3 cyc3GL
-  eq_of_diagonal_commute_cyc3 cyc3GL_mem diagGL diagGL_mem scalar_mem two_le_of_card_eq_sq
-  sq_sub_one_eq exists_orderOf_eq card_center_statedSU_three)
+export CFSG.Open.StatedCenterThree (card_rootsOfUnity_three card_center_statedSL_three cyc3
+  cyc3_mul_transpose transpose_mul_cyc3 cyc3GL eq_of_diagonal_commute_cyc3 cyc3GL_mem diagGL
+  diagGL_mem scalar_mem two_le_of_card_eq_sq sq_sub_one_eq exists_orderOf_eq
+  card_center_statedSU_three)
 
 theorem det_eq_one_of_mem_statedSU {q : ℕ} {A : GL (Fin 3) K} (hA : A ∈ StatedSU 3 q K) :
     (A : Matrix (Fin 3) (Fin 3) K).det = 1 :=

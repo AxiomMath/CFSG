@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsG44Levi
 public import CFSG.Quasithin.Background.SimsG45Basis
 public import CFSG.Quasithin.Background.SimsG45Transv
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,7 +60,7 @@ theorem commSpace_symplTransv {w : V} (hw : w ≠ 0) {μ : F} (hμ : μ ≠ 0) :
     commSpace (symplTransv B halt w μ) = F ∙ w := by
   ext x
   change x ∈ LinearMap.range ((symplTransv B halt w μ : V →ₗ[F] V) - LinearMap.id) ↔ _
-  simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     symplTransv_apply, add_sub_cancel_left, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨y, rfl⟩
@@ -78,7 +79,7 @@ theorem symplTransv_isTransv {w : V} (hw : w ≠ 0) {μ : F} (hμ : μ ≠ 0) :
     rw [commSpace] at h
     rw [h, finrank_span_singleton hw]
   · refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       symplTransv_apply, add_sub_cancel_left, LinearMap.zero_apply, LinearMap.map_smul₂, halt w,
       smul_eq_mul, mul_zero, zero_smul]
 
@@ -200,8 +201,9 @@ theorem mat_isoAntiSp_symplTransv (w : V) (μ : F)
       CFSG.ComponentClassification.CatalogueBAlternatingIsometry.isometryGroup B) (i j : Fin 4) :
     mat (SimsG45.isoAntiSp B b hb ⟨symplTransv B halt w μ, hI⟩) i j =
       (if j = i then 1 else 0) + μ * B (b j) w * b.repr w i := by
-  rw [mat_isoAntiSp, symplTransv_apply, map_add, map_smul, b.repr_self, Finsupp.add_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  rw [mat_isoAntiSp, symplTransv_apply, map_add, map_smul, b.repr_self, add_apply,
+    smul_apply, Finsupp.single_apply, smul_eq_mul]
+  simp only [@eq_comm _ i]
 
 theorem isoAntiSp_symplTransv_zero (μ : F) (hI) :
     SimsG45.isoAntiSp B b hb ⟨symplTransv B halt (b 0) μ, hI⟩ = aElt 0 μ := by
@@ -320,17 +322,6 @@ section Transport
     rw [← map_mul]
     rfl)
 
-theorem mem_center_iff_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    g ∈ Subgroup.center G ↔ e g ∈ Subgroup.center H := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h x]
-  · intro h x
-    apply e.injective
-    rw [map_mul, map_mul, h (e x)]
-
 end Transport
 
 section RootGroup
@@ -430,7 +421,7 @@ theorem pointScalar_eq_one_iff {u v₀ : V} (hv₀ : B v₀ u = 1) (g : ↥(poin
 theorem mem_pointStab_of_apply_eq {u : V} {g : V ≃ₗ[F] V} (hg : g ∈ spGroup B) (hgu : g u = u) :
     g ∈ pointStab B u := by
   refine ⟨hg, ?_⟩
-  rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hgu]
+  rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hgu]
 
 variable [Finite F] [CharP F 2] (hnd : ∀ x, (∀ y, B x y = 0) → x = 0)
   (b : Module.Basis (Fin 4) F V) (hb : ∀ i j, B (b i) (b j) = if i.val + j.val = 3 then 1 else 0)
@@ -453,7 +444,7 @@ theorem xHat_eq_twoPrimeResidualOf {d : V ≃ₗ[F] V} {u : V} (hu : u ≠ 0) (h
     rw [Nat.card_units] at h1
     refine Odd.of_dvd_nat ?_ h1
     have hpos : 0 < Nat.card F := Nat.card_pos
-    obtain ⟨k, hk⟩ := two_dvd_natCard F
+    obtain ⟨k, hk⟩ := RankThree.GF2n.Stroth80.endgJ_two_dvd_card F
     exact ⟨k - 1, by omega⟩
   apply le_antisymm
   · rw [xHat, twoPrimeResidualOf, Subgroup.closure_le]
@@ -504,7 +495,7 @@ theorem center_xHat {d : V ≃ₗ[F] V} {u : V} (hu : u ≠ 0) (hb0 : b 0 = u) {
     Subgroup.center ↥(xHat B d) = (rootGroupHat B d).subgroupOf (xHat B d) := by
   ext g
   rw [Subgroup.mem_subgroupOf, mem_rootGroupHat_iff B halt hnd hu hcomm,
-    mem_center_iff_of_mulEquiv (xHatEquiv B halt hnd b hb hb0 hc hdv), center_rootC₂,
+    mem_center_equiv_iff (xHatEquiv B halt hnd b hb hb0 hc hdv), center_rootC₂,
     Subgroup.mem_subgroupOf]
   change SimsG45.isoAntiSp B b hb ⟨g, _⟩ ∈ rootU₂ F ↔ _
   have h1 : ∀ μ : F, SimsG45.isoAntiSp B b hb

@@ -75,14 +75,6 @@ theorem normalizer_le_normalizer_perfRes [Finite G] (H : Subgroup G) :
       simpa using h1
     rwa [← this]
 
-theorem eq_bot_of_perfect_of_odd [Finite G] {P : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (hodd : Odd (Nat.card P)) : P = ⊥ := by
-  have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  have hsol : Group.IsSolvable P := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  by_contra hne
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  exact Group.IsPerfect.not_isSolvable P hsol
-
 theorem le_of_perfect_of_odd_index [Finite G] {L W : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hWL : (W.subgroupOf L).Normal) (hodd : Odd (W.subgroupOf L).index) : L ≤ W := by
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hL

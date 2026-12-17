@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.K133C.MatrixModel
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.KC.LinearNoninnerPlaneInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,19 +17,6 @@ namespace CFSG.RankThree.PartOne.K133C
 open CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne.K133
   CFSG.RankThree.PartOne.OutStructure CFSG.RankThree.PartOne.S13K
 open CFSG.RankThree.PartOne.Census3 (IsoLie)
-
-theorem center_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center X := h1 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ StatedSL n K) : (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
 
 theorem good_of_model_PSL {X : Type} [Group X] [Finite X] {n m p : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4)
     (hZ : Subgroup.center X = ⊥) (h : StatedClassicalModel X .PSL n 2 m) (hp : p.Prime)
@@ -42,8 +33,8 @@ theorem good_of_model_PSL {X : Type} [Group X] [Finite X] {n m p : ℕ} (hn3 : 3
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   refine movingPlane_of_matrix_model (StatedSL n K) e hp (d := n) ?_ (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) ?_ hP hc
   · intro c hcM
-    have h1 := det_eq_one_of_mem_statedSL hcM
-    have h2 := KCLinPlane.det_scalar_gl_units (n := n) (K := K) c
+    have h1 := Open.StatedAPI.det_of_mem_statedSL hcM
+    have h2 := ggK1Al_det_scalar_units (N := n) (K := K) c
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one]
     rw [← Matrix.GeneralLinearGroup.val_det_apply, h2] at h1
@@ -60,16 +51,16 @@ theorem kf133ResMaxAt_leaf7_three (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF13
     KF133ResMaxAt (leaf7 3) := by
   refine KF133ResMaxAt.of_goodRes hTypes fun X _ _ _ hne hX p hp h5 => ?_
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   rw [hq2] at hmod
-  exact (good_of_model_PSL (by norm_num) (by norm_num) (center_bot_of_simple hne) hmod hp h5).goodRes
+  exact (good_of_model_PSL (by norm_num) (by norm_num) (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hmod hp h5).goodRes
 
 theorem kf133ResMaxAt_leaf8_zero (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132Types r) :
     KF133ResMaxAt (leaf8 0) := by
   refine KF133ResMaxAt.of_goodRes hTypes fun X _ _ _ hne hX p hp h5 => ?_
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   rw [hq2] at hmod
-  exact (good_of_model_PSL (by norm_num) (by norm_num) (center_bot_of_simple hne) hmod hp h5).goodRes
+  exact (good_of_model_PSL (by norm_num) (by norm_num) (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hmod hp h5).goodRes
 
 end CFSG.RankThree.PartOne.K133C

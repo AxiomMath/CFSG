@@ -57,7 +57,7 @@ theorem rckTwoD_graph_labelled
       (S.iform_rhoTwist v) hmaps hpos hinvol hne
     exact ⟨hτ, hs1, v, hv, hmaps, hpos, hG, 4, le_rfl, ε, hε⟩
   · have h5 : 5 ≤ compRank Ψ := by omega
-    have hτ := simplyLaced_of_five_le_rank (h5.trans (compRank_le Ψ))
+    have hτ := simplyLaced_of_five_le_rank (h5.trans (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ))
     have hs1 := S.componentOrbitLength_eq_one_of_five_leT hT i h5
     obtain ⟨v, hv, hmaps, hpos, hG, m, hm, ε, hε⟩ := exists_graphTwist_labelled S hT i hk h5
     exact ⟨hτ, hs1, v, hv, hmaps, hpos, hG, m, by omega, ε, hε⟩

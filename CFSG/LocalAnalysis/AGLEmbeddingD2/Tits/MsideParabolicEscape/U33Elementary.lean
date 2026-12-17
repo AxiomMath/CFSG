@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33Pair
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,13 +14,6 @@ open Matrix
 variable {F : Type} [Field F] [Finite F]
 
 abbrev mat (g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F := (g : Matrix (Fin 3) (Fin 3) F)
-
-theorem two_ne_zero_of_charP (hF : Nat.card F = 9) : (2 : F) ≠ 0 := by
-  have := charP_three hF
-  intro h
-  have : ((2 : ℕ) : F) = 0 := by simpa using h
-  have := (CharP.cast_eq_zero_iff F 3 2).mp this
-  omega
 
 omit [Finite F] in
 theorem adj_eq_neg_of_sq_zero (σ : F →+* F) (X : Matrix (Fin 3) (Fin 3) F)
@@ -56,7 +51,7 @@ theorem exists_regular_of_elemAbelian (hF : Nat.card F = 9) (Q : Subgroup ↥(SU
     ∃ y ∈ Q, (mat (y : GL (Fin 3) F) - 1) ^ 2 ≠ 0 := by
   by_contra hcon
   push Not at hcon
-  have := charP_three hF
+  have := charP_three_of_card_nine hF
   set σ : F →+* F := frob hF with hσ
   obtain ⟨x, hxQ, hx1⟩ : ∃ x ∈ Q, x ≠ 1 := by
     by_contra h
@@ -103,7 +98,7 @@ theorem exists_regular_of_elemAbelian (hF : Nat.card F = 9) (Q : Subgroup ↥(SU
   rw [hxyν, pow_two, sq_sum_commute ν μ hνμc hν2 hμ2] at hxy2
   have hνμ : ν * μ = 0 := by
     rcases smul_eq_zero.mp hxy2 with h | h
-    · exact absurd h (two_ne_zero_of_charP hF)
+    · exact absurd h (two_ne_zero_of_card_nine hF)
     · exact h
   have hν0 : ν ≠ 0 := by
     intro h

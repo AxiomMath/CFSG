@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -192,7 +195,6 @@ theorem fixingSubgroup_N (hBY : HighWittSubfieldSemilinearPointwiseCentralizer)
     simpa using (fieldAutT_apply_iff S t).mpr ht
 
 
-open CFSG.RankThree.PartOne.KCOrthogonalD4 (mulAut_conj_conj conj_injective_of_trivial_center)
 open CFSG.RankThree.LocalRank
   (aschbacherSolvableCore solvable_prime_complement_core_characterization)
 open CFSG.ComponentClassification (OuterAutomorphisms.inner)
@@ -208,7 +210,7 @@ theorem core_trivial (hBY : HighWittSubfieldSemilinearPointwiseCentralizer)
         ({fieldAutT Q σ S.hQσ} : Set (MulAut (matrixProjectiveDerived Q)))) = ⊥ := by
   have hd : 0 < d := three_le_of_totallySingular k S.hT₀
   have hcenter := center_matrix_eq_bot hd S.hnd S.hT
-  have hinj := conj_injective_of_trivial_center hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   set a := fieldAutT Q σ S.hQσ with ha
   set N := subfieldFixedGroup k Q₀ Q with hN
   set C := B ⊓ Subgroup.centralizer ({a} : Set (MulAut (matrixProjectiveDerived Q))) with hC
@@ -223,7 +225,7 @@ theorem core_trivial (hBY : HighWittSubfieldSemilinearPointwiseCentralizer)
     intro n hn
     refine Subgroup.mem_inf.mpr ⟨hB ⟨n, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : a * MulAut.conj n * a⁻¹ = MulAut.conj (a n) := mulAut_conj_conj a n
+    have h1 : a * MulAut.conj n * a⁻¹ = MulAut.conj (a n) := Fischer.mul_conj_mul_inv a n
     rw [(fieldAutT_apply_iff S n).mpr hn] at h1
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   let R : Subgroup (matrixProjectiveDerived Q) :=
@@ -267,7 +269,7 @@ theorem core_trivial (hBY : HighWittSubfieldSemilinearPointwiseCentralizer)
       have h4 : (MulAut.conj ((c : MulAut (matrixProjectiveDerived Q)) n * n⁻¹) :
           MulAut (matrixProjectiveDerived Q)) = (c : MulAut (matrixProjectiveDerived Q)) *
           (MulAut.conj n * (c : MulAut (matrixProjectiveDerived Q))⁻¹ * (MulAut.conj n)⁻¹) := by
-        rw [map_mul, map_inv, ← mulAut_conj_conj]
+        rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
         group
       rw [Subgroup.mem_comap, h4]
       exact h3
@@ -298,3 +300,71 @@ theorem core_trivial (hBY : HighWittSubfieldSemilinearPointwiseCentralizer)
 end Centralizer
 
 end CFSG.RankThree.PartOne.KCOrthogonalSubfield
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.PumpDefChar
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KCOrthogonalSubfield
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110m.congr_eq_fieldAutT_d4cls {G : Type} [Group G] {K : Type} [Field K] [Finite K]
+    {k : Subfield K} {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {Q' : QuadraticForm K (Fin d → K)}
+    {Q₀' : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ} (S : SubfieldSetup k Q₀' Q' σ p)
+    (e : G ≃* matrixProjectiveDerived Q) (β : MulAut G) (U : similarityPairs Q)
+    (hUβ : matrixProjectiveConjugationHom Q U = MulAut.congr e β)
+    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q') (g' : similarityPairs Q')
+    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
+    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
+      matrixProjectiveConjugationHom Q' g' (Θ x)) :
+    MulAut.congr (e.trans Θ) β = fieldAutT Q' σ S.hQσ := by
+  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
+  refine MulEquiv.ext fun x => ?_
+  have h1 : (MulAut.congr (e.trans Θ) β) x = Θ ((MulAut.congr e β) (Θ.symm x)) := rfl
+  rw [h1, ← hUβ, hΘ, MulEquiv.apply_symm_apply, hg']
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.PumpDefChar
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.RankThree.PartOne.KCOrthogonalSubfield
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ}
+
+omit [Finite K] in
+public theorem congr_trans_eq_fieldAutT {G : Type} [Group G]
+    {Q Q' : QuadraticForm K (Fin d → K)} (S : SubfieldSetup k Q₀ Q' σ p)
+    (φ : G ≃* matrixProjectiveDerived Q) (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
+    (β : MulAut G) (U : similarityPairs Q)
+    (hU : matrixProjectiveConjugationHom Q U = MulAut.congr φ β) (g' : similarityPairs Q')
+    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
+    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
+      matrixProjectiveConjugationHom Q' g' (Θ x)) :
+    MulAut.congr (φ.trans Θ) β = fieldAutT Q' σ S.hQσ := by
+  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
+  refine MulEquiv.ext fun x => ?_
+  have h1 : (MulAut.congr (φ.trans Θ) β) x =
+      Θ (matrixProjectiveConjugationHom Q U (Θ.symm x)) := by
+    rw [hU, MulAut.congr_apply, MulAut.congr_apply]
+    rfl
+  rw [h1, hΘ, MulEquiv.apply_symm_apply, hg']
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.HardMathSupport.Lang.UnitaryAutomorphisms
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.RankThree.PartOne.KCOrthogonalSubfield
+variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)} {Q' : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
+
+omit [Finite K] in
+public theorem matrixProjectiveConjugationHom_eq_fieldAutT (S : SubfieldSetup k Q₀ Q' σ p)
+    (g' : similarityPairs Q') (hl : g'.val.left = 1) (hr : g'.val.right = σ) :
+    matrixProjectiveConjugationHom Q' g' = fieldAutT Q' σ S.hQσ := by
+  unfold fieldAutT
+  refine CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter.matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar Q' (g := g')
+    (h := fieldPair Q' σ S.hQσ) 1 ?_ hr
+  rw [hl, fieldPair_left]
+  simp
+
+end CFSG.HardMathSupport.Lang.UnitaryAutomorphisms

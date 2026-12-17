@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.ListWCL2
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
 public import CFSG.CGT.Timmesfeld75.ListWCAlt
 public import CFSG.CGT.Timmesfeld75.ListWCAlt9
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem listWCIdentification_of_mathieu (hM : WCOrderConj CFSG.Blueprint.NativeS
     · rcases (show m = 2 ∨ 3 ≤ m by omega) with rfl | hm3
       · exact (psl2_wc hmod hS hS1).2
       · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-        have : CharP K 2 := charP_two_of_card hK
+        have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
         exact hS.transitive_of_isConj (lin_wc hm3 e hS hS1).2.2
     · exact (psu3_wc hs hmod hS hS1).2
     · exact (sz_wc hmod hS hS1).2
@@ -63,7 +64,7 @@ theorem listWCIdentification_of_mathieu (hM : WCOrderConj CFSG.Blueprint.NativeS
     fun s hs hmod => (psu3_wc hs hmod hS hS1).1, ?_,
     fun h => (wcOrderConj_of_mathieu hM h S hS h4).1⟩
   · intro m f hm K hF hFin hK e
-    have : CharP K 2 := charP_two_of_card hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hcard, hid, -⟩ := lin_wc hm e hS hS1
     exact ⟨by rw [hcard, hK, ← pow_mul], hid⟩
   · rintro k hk6 hk9 ⟨e⟩

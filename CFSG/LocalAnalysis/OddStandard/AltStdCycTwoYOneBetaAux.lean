@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoYOneAlpha
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -13,28 +15,6 @@ section Proj
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem normalizer_le_normalizer_centralizer (J : Subgroup X) :
-    normalizer (J : Set X) ≤ normalizer (centralizer (J : Set X) : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  have key : ∀ g ∈ normalizer (J : Set X), ∀ c ∈ centralizer (J : Set X),
-      g * c * g⁻¹ ∈ centralizer (J : Set X) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro j hj
-    have hj' : g⁻¹ * j * g ∈ J := by
-      have := (mem_normalizer_iff.1 (inv_mem hg) j).1 hj
-      simpa using this
-    have h1 := mem_centralizer_iff.1 hc _ hj'
-    calc j * (g * c * g⁻¹) = g * ((g⁻¹ * j * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * j * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * j := by group
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ h
-  simpa [mul_assoc] using this
-
-omit [Finite X] in
 theorem le_centralizer_of_proj {J D P : Subgroup X} [Group.IsPerfect P]
     (hPJ : P ≤ normalizer (J : Set X)) (hDJ : D ≤ normalizer (J : Set X))
     (hDC : D ⊓ centralizer (J : Set X) = ⊥)
@@ -44,7 +24,7 @@ theorem le_centralizer_of_proj {J D P : Subgroup X} [Group.IsPerfect P]
       Q = ⊥) :
     P ≤ centralizer (J : Set X) := by
   classical
-  have hNC := normalizer_le_normalizer_centralizer J
+  have hNC := normalizer_le_normalizer_CE J
   have huniq : ∀ x : X, ∀ d ∈ D, ∀ d' ∈ D, x * d⁻¹ ∈ centralizer (J : Set X) →
       x * d'⁻¹ ∈ centralizer (J : Set X) → d = d' := by
     intro x d hd d' hd' h1 h2
@@ -141,7 +121,7 @@ theorem LocalDatum.inf_centralizer_eq_bot (h : LocalDatum t D Ω) (η : D ≃* a
     {J : Subgroup X} (hDJ : D ≤ normalizer (J : Set X)) (hne : ⁅D, J⁆ ≠ ⊥) :
     D ⊓ centralizer (J : Set X) = ⊥ := by
   have := h.isSimpleGroup η
-  have hNC := normalizer_le_normalizer_centralizer J
+  have hNC := normalizer_le_normalizer_CE J
   have hn : ((D ⊓ centralizer (J : Set X)).subgroupOf D).Normal := by
     refine ⟨fun c hc d => ?_⟩
     have hc' : (c : X) ∈ D ⊓ centralizer (J : Set X) := hc
@@ -456,10 +436,10 @@ theorem layer_le_of_balance {H : Subgroup G} (hO : CFSG.oddCore H = ⊥) {a : G}
       exact (CFSG.Assembly.IsSubnormal.iff_subgroupOf hKC).1 h1
   have hbal := ClassicalInvolution.l2PrimeBalance H A hAp
   have hpp : CFSG.pPrimeCore 2 H = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO
   rw [ClassicalInvolution.LBalanceProof.pLayer_eq_layer_of_pPrimeCore_eq_bot hpp] at hbal
   have h2 : (K.subgroupOf H).subgroupOf C ≤ CFSG.pLayer C 2 :=
-    le_sSup (CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hK1)
+    le_sSup (GH74.E2.isPComponent_two_of_component hK1)
   have h3 := (Subgroup.map_mono (f := C.subtype) h2).trans hbal
   rwa [Subgroup.map_subgroupOf_eq_of_le hKC] at h3
 
@@ -582,11 +562,11 @@ theorem mem_fixFin_dtrans (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd :
     exact dtrans_apply_of_ne h1 h2 h3 h4
 
 theorem support_card_dtrans (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    ((dtrans a b c d hab hcd : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4 := by
-  have h : ((dtrans a b c d hab hcd : alternatingGroup (Fin n)) : Perm (Fin n)).support =
+    ((dtrans a b c d hab hcd : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4 := by
+  have h : ((dtrans a b c d hab hcd : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset =
       {a, b, c, d} := by
     ext x
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     simp only [Finset.mem_insert, Finset.mem_singleton]
     constructor
     · intro hx
@@ -647,11 +627,11 @@ theorem orderOf_dtE₂ (hn : 8 ≤ n) : orderOf (dtE₂ hn) = 2 :=
   orderOf_dtrans (by simp) (by simp) (by simp) (by simp)
 
 theorem support_card_dtE (hn : 8 ≤ n) :
-    ((dtE hn : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4 :=
+    ((dtE hn : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4 :=
   support_card_dtrans (by simp) (by simp) (by simp) (by simp)
 
 theorem support_card_dtE₂ (hn : 8 ≤ n) :
-    ((dtE₂ hn : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4 :=
+    ((dtE₂ hn : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4 :=
   support_card_dtrans (by simp) (by simp) (by simp) (by simp)
 
 @[expose] noncomputable def invE (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) : L :=

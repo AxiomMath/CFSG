@@ -16,6 +16,8 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNAl
 import all CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.RankOne
 import CFSG.CGT.T75G.Sec68Insp
 import CFSG.LocalAnalysis.SteinbergBNLinearTwoOuterInvolutionRigidity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -50,7 +52,7 @@ theorem not_nParamSingle_of_isG2 {X : Type} [Group X] {k n : ℕ} (h : IsG2 X k)
       · exact (Nat.le_of_dvd (by positivity) hdvd).trans (by omega)
     · rw [ordG2]
       simpa [mul_assoc] using dvd_mul_of_dvd_right (dvd_mul_of_dvd_right
-        (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_two_pow_sq_sub_one k)
+        (three_dvd_sq_sub_one k)
         ((2 ^ k) ^ 6 - 1)) ((2 ^ k) ^ 6)
   refine not_nParamSingle_of_lowOrder hlow hZ (fun f hf hX => ?_) (fun f hf hX => ?_)
   · have hq : Nat.card (X ⧸ Subgroup.center X) = Nat.card X := by
@@ -65,7 +67,7 @@ theorem isL2_bar2_perfectCore_parabolic_g2 {K : Type} [Field K] [Finite K] [Char
       {CFSG.QuasithinUnique.Setup.X6.g2Index j}).subgroupOf
         (CFSG.Blueprint.Chevalley.adjointGroup .G2 K)))) n := by
   have hK4 : ∃ s : Finset K, s.card = 4 := by
-    refine exists_finset_card_four ?_
+    refine exists_finset_card_four_of_le ?_
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -93,7 +95,7 @@ theorem nParam_eq_of_isG2_parabolic {G : Type} [Group G] [Finite G] {L P : Subgr
   have he : 2 ≤ e := (CFSG.LocalAnalysis.EvenBN.G2.lieModel_G2_params hS).2
   let : Field K := hKf
   let : Finite K := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hmodGL : Finite (ModGL .G2 K) := finite_modGL
   set ψ : ↥L ≃* ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := φ with hψ
   set Pa : Subgroup ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :=
@@ -109,7 +111,7 @@ theorem nParam_eq_of_isG2_parabolic {G : Type} [Group G] [Finite G] {L P : Subgr
       (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv (χ₂.trans χ₁.symm) h))
   have hparA : IsParabolic2 (⊤ : Subgroup ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K)) Pa := by
     obtain ⟨S, hSN⟩ := hpar.map ψ.toMonoidHom ψ.surjective
-    exact ⟨le_top, S, CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S,
+    exact ⟨le_top, S, H13.L32A.C.SkPf.isSylowTwoOf_sylow S,
       inf_le_right.trans hSN⟩
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf
       ((posUnipotent .G2 K).subgroupOf (CFSG.Blueprint.Chevalley.adjointGroup .G2 K)) ⊤ :=
@@ -121,7 +123,7 @@ theorem nParam_eq_of_isG2_parabolic {G : Type} [Group G] [Finite G] {L P : Subgr
       refine le_antisymm hPL (Subgroup.subgroupOf_eq_top.mp ?_)
       rw [hPa', htop, Subgroup.map_top_of_surjective _ ψ.symm.surjective]
     rw [hPL'] at hN
-    have hsimpleL : IsSimpleGroup ↥L := uc22p22r_lieModel_isSimple_G2 hS
+    have hsimpleL : IsSimpleGroup ↥L := EvenBN.G2.isSimpleGroup_of_lieModel_G2 hS
     have hqAdj : CFSG.IsQuasisimple
         ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := by
       refine CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (K := K) ?_

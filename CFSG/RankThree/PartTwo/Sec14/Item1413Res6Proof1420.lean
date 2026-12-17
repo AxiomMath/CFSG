@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3Proof1419
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3Proof1420
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +42,7 @@ theorem step1420A7TwoR_of_c
     Or.inl ⟨φ⟩
   have hcL : c ∉ L := not_mem_of_type hD (type_four_of_three htype)
   obtain ⟨h9, hAa⟩ := facts_of_type h131 hD hcL (hnPGL c L hD ⟨φ⟩)
-  have h3 : 3 ∣ Nat.card L := three_dvd_card_of_card_inf h9
+  have h3 : 3 ∣ Nat.card L := three_dvd_card_L h9
   have h2' := h2
   obtain ⟨-, -, hcard, horb, -⟩ := h2'
   obtain ⟨R, hR'⟩ := Proof1413Res2.exists_mem_scriptQPiStar A L (lB A) (piOf 2)
@@ -73,7 +76,7 @@ theorem step1420A7TwoR_of_c
     have h2 : Subgroup.zpowers (w * c * w⁻¹) = Subgroup.zpowers e := by
       rw [hew, MonoidHom.map_zpowers]
       rfl
-    rwa [lA_eq_of_zpowers_eq h2] at h1
+    rwa [Sec13.lA_congr h2] at h1
   set Le := L.map (MulAut.conj w).toMonoidHom with hLedef
   obtain ⟨χ⟩ := nonempty_thetaQuot_map_conj L w
   have hA7e : Nonempty (↥Le ⧸ aschbacherSolvableCore 3 ↥Le ≃* alternatingGroup (Fin 7)) :=
@@ -86,7 +89,7 @@ theorem step1420A7TwoR_of_c
     Or.inl hA7e
   have heLe : e ∉ Le := not_mem_of_type hDe (type_four_of_three htypee)
   obtain ⟨h9e, hAae⟩ := facts_of_type h131 hDe heLe (hnPGL e Le hDe hA7e)
-  have h3e : 3 ∣ Nat.card Le := three_dvd_card_of_card_inf h9e
+  have h3e : 3 ∣ Nat.card Le := three_dvd_card_L h9e
   obtain ⟨S, hS', hRS⟩ := Proof1413.exists_scriptQPiStar_top hR'.prop
   have hSR : S ≠ R := fun h => hRnot (h ▸ hS')
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hS'.prop.1.1.1.2.2
@@ -97,12 +100,12 @@ theorem step1420A7TwoR_of_c
   have hScR : S ⊓ Subgroup.centralizer ({c} : Set G) ≤ R := by
     have hle := le_of_le_centralizer_gammaC h1413 h142 hbot hR hfail hcΓ hL h3 hAa
       (inf_le_right : S ⊓ Subgroup.centralizer ({c} : Set G) ≤ _)
-      (le_normalizer_inf hAS (hAcent c hcA)) (hS2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hAcent c hcA)) (hS2.to_le inf_le_left)
     have hmem := Proof1413Res2.mem_scriptQPi_of_concl142 h142 hR.toSec14Std hcΓ.1 hL hle
-      (le_normalizer_inf hAS (hAcent c hcA)) (hS2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hAcent c hcA)) (hS2.to_le inf_le_left)
     exact (hR'.eq_of_le hmem (le_inf hRS hRc)).symm.le
   have hSeR : S ⊓ Subgroup.centralizer ({e} : Set G) ≤ R := by
-    have hAQ := le_normalizer_inf hAS (hAcent e heA)
+    have hAQ := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hAcent e heA)
     have hQ2 : IsPGroup 2 (S ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) :=
       hS2.to_le inf_le_left
     have hle := le_of_le_centralizer_gammaC h1413 h142 hbot hR hfail heΓ hLe h3e hAae
@@ -133,7 +136,7 @@ theorem step1420A7TwoR_of_c
     by_contra hall
     push Not at hall
     apply hSR
-    refine le_antisymm (le_of_forall_hyperplane hA hAS (not_three_dvd_of_isPGroup_two hS2)
+    refine le_antisymm (le_of_forall_hyperplane hA hAS (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2)
       fun D hD hSD => ?_) hRS
     by_cases hcD : c ∈ D
     · exact (inf_le_inf_left S (Subgroup.centralizer_le

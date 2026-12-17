@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainRows
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem false_of_e8Work_of_inputs (hGLS : GLS3OddLieAutComponentsInput)
     [Finite K₂] [CharP K₂ 2] {σ : K₂ ≃+* K₂} {f : ℕ} (hq : QuadraticFrobenius K₂ σ f)
     (e : L ≃* adjointGroup .E8 (fixSubfield σ)) {t : G} (hw : E8Work L (fixSubfield σ) t f) :
     False := by
-  have : CharP (fixSubfield σ) 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hw.card_eq
   rcases Nat.lt_or_ge f 2 with hf1 | hf2
   · obtain rfl : f = 1 := by have := hw.one_le; omega
     exact h2 G L (fixSubfield σ) e t hw

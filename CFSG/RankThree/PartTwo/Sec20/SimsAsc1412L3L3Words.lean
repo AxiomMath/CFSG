@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutClass
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -20,10 +22,6 @@ private theorem det_one_add_smul_vecMulVec (u w : Fin 3 → F) (c : F) :
   rw [Matrix.det_fin_three]
   simp [Matrix.vecMulVec_apply, dotProduct, Fin.sum_univ_succ]
   ring
-
-private theorem vecMulVec_mul_self_of_dotProduct_eq_zero {u w : Fin 3 → F} (h : w ⬝ᵥ u = 0) :
-    Matrix.vecMulVec u w * Matrix.vecMulVec u w = 0 := by
-  rw [Matrix.vecMulVec_mul_vecMulVec, h, zero_smul, Matrix.vecMulVec_zero]
 
 private theorem exists_ne_mul_ne_zero {u w : Fin 3 → F} (hu : u ≠ 0) (hw : w ≠ 0)
     (h : w ⬝ᵥ u = 0) : ∃ i j : Fin 3, i ≠ j ∧ u i * w j ≠ 0 := by
@@ -173,7 +171,7 @@ private theorem exists_word_conjAut_dualAut {p : ℕ} [Fact p.Prime] [Fintype F]
   set N : Matrix (Fin 3) (Fin 3) F := Matrix.vecMulVec u w with hN
   have hdet : ∀ c : F, (1 + c • N).det = 1 := fun c => by
     rw [hN, det_one_add_smul_vecMulVec, huw, mul_zero, add_zero]
-  have hN2 : N * N = 0 := vecMulVec_mul_self_of_dotProduct_eq_zero huw
+  have hN2 : N * N = 0 := vecMulVec_mul_self huw
   have hANB : (A : Matrix (Fin 3) (Fin 3) F) * Nᵀ * B = N := by
     rw [hN, Matrix.transpose_vecMulVec, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, hAw, huB]
   have hoff : ∃ i j : Fin 3, i ≠ j ∧ N i j ≠ 0 := by
@@ -273,7 +271,7 @@ private theorem exists_word_conj_of_sq_eq_one {p : ℕ} [Fact p.Prime] (hp : (p 
   set N : Matrix (Fin 3) (Fin 3) F := Matrix.vecMulVec u w with hN
   have hdet : ∀ c : F, (1 + c • N).det = 1 := fun c => by
     rw [hN, det_one_add_smul_vecMulVec, huw, mul_zero, add_zero]
-  have hN2 : N * N = 0 := vecMulVec_mul_self_of_dotProduct_eq_zero huw
+  have hN2 : N * N = 0 := vecMulVec_mul_self huw
   have hSN : S₀ * N = r • N := by
     rw [hN, Matrix.mul_vecMulVec, hSu, Matrix.smul_vecMulVec]
   have hNS : N * S₀ = (-r) • N := by
@@ -321,7 +319,7 @@ theorem exists_dvd_orderOf_mul_inv_projectiveSL3 {F : Type} [Field F] [Finite F]
     have hβs : β = MulAut.conj g⁻¹ := by
       ext x
       rw [hg x, MulAut.conj_apply, inv_inv]
-    have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := F) (n := 3) le_rfl
+    have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := F) (n := 3) le_rfl
     have hs2 : g⁻¹ ^ 2 = 1 := by
       have hc : MulAut.conj (g⁻¹ ^ 2) = 1 := by rw [map_pow, ← hβs, ← hβ, pow_orderOf_eq_one]
       have hmem : g⁻¹ ^ 2 ∈ Subgroup.center (projectiveSL 3 F) := by

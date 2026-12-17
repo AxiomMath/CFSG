@@ -40,7 +40,7 @@ theorem generatedPairGrowth_sylow_intersection_normal
     simpa only [Subgroup.index_eq_card] using N.card_mul_index
   have hPfac := congrArg (fun n : ℕ => n.factorization p) hPcard
   have hGfac := congrArg (fun n : ℕ => n.factorization p) hGcard
-  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at hPfac hGfac
+  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at hPfac hGfac
   have heQ : (Nat.card (Q : Subgroup (G ⧸ N))).factorization p =
       (Nat.card (G ⧸ N)).factorization p := by
     rw [Q.card_eq_multiplicity, Nat.factorization_pow_self hp]

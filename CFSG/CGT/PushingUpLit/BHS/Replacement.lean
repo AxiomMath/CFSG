@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Quasithin.Background.G6PGroup
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -72,82 +74,10 @@ theorem commSet_empty (A : Subgroup (MulAut V)) : commSet A ∅ = ⊥ := by
   rintro w ⟨a, ha, s, hs, rfl⟩
   exact absurd hs (Set.notMem_empty s)
 
-theorem mem_fixV_iff_le {X : Subgroup (MulAut V)} {v : V} :
-    v ∈ fixV X ↔ X ≤ MulAction.stabilizer (MulAut V) v := by
-  constructor
-  · intro h x hx
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h x hx
-  · intro h x hx
-    have := h hx
-    rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
-theorem fixV_sup (X Y : Subgroup (MulAut V)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
-
 
 section Commuting
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup' {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : G}
-    (hg : g ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hXN : X ≤ Subgroup.normalizer (Y : Set G) := fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn
-      have : x * n * x⁻¹ = n := by rw [h x hx n hn]; group
-      rwa [this]
-    · intro hn
-      have h1 := h x hx _ hn
-      have : x * n * x⁻¹ = n := by
-        have h2 : x * (x * n * x⁻¹) = x * n := by rw [h1]; group
-        exact mul_left_cancel h2
-      rwa [this] at hn
-  have hg' : g ∈ (↑(X ⊔ Y) : Set G) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right X Y hXN] at hg'
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg'
-  exact ⟨x, hx, y, hy, rfl⟩
-
-theorem card_sup_mul_card_inf' [Finite G] {X Y : Subgroup G}
-    (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    Nat.card (X ⊔ Y : Subgroup G) * Nat.card (X ⊓ Y : Subgroup G) = Nat.card X * Nat.card Y := by
-  let φ : X × Y →* G := X.subtype.noncommCoprod Y.subtype (fun x y => h x x.2 y y.2)
-  have hφ : ∀ (x : X) (y : Y), φ (x, y) = (x : G) * y := fun x y =>
-    MonoidHom.noncommCoprod_apply _ _ _ _
-  have hrange : φ.range = X ⊔ Y := by
-    ext g
-    constructor
-    · rintro ⟨⟨x, y⟩, rfl⟩
-      rw [hφ]
-      exact Subgroup.mul_mem_sup x.2 y.2
-    · intro hg
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup' h hg
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), hφ _ _⟩
-  have hker : Nat.card φ.ker = Nat.card (X ⊓ Y : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun k => ⟨(k.1.1 : G), k.1.1.2, by
-          have h1 : (k.1.1 : G) * k.1.2 = 1 := by
-            have := k.2
-            rwa [MonoidHom.mem_ker, hφ] at this
-          have h2 : (k.1.1 : G) = (k.1.2 : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-          rw [h2]
-          exact Y.inv_mem k.1.2.2⟩
-        invFun := fun g => ⟨(⟨g, g.2.1⟩, ⟨(g : G)⁻¹, Y.inv_mem g.2.2⟩), by
-          rw [MonoidHom.mem_ker, hφ]
-          exact mul_inv_cancel _⟩
-        left_inv := fun k => by
-          refine Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext ?_))
-          have h1 : (k.1.1 : G) * k.1.2 = 1 := by
-            have := k.2
-            rwa [MonoidHom.mem_ker, hφ] at this
-          exact inv_eq_of_mul_eq_one_right h1
-        right_inv := fun g => Subtype.ext rfl }
-  have h := Subgroup.card_ker_mul_card_range φ
-  rw [hrange, hker, Nat.card_prod] at h
-  rw [mul_comm]
-  exact h
 
 end Commuting
 
@@ -327,16 +257,16 @@ theorem repl_union [Finite V] (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
   have hunion : cenIn A (commSet A (S ∪ T)) = A₁ ⊓ A₂ := cenIn_union A S T
   rw [Repl, hunion]
   have hAcard : Nat.card ↥(A₁ ⊔ A₂) * Nat.card ↥(A₁ ⊓ A₂) = Nat.card A₁ * Nat.card A₂ :=
-    card_sup_mul_card_inf' hcomm
+    card_sup_mul_card_inf_of_forall_commute hcomm
   have hWcard : Nat.card ↥(fixV A₁ ⊔ fixV A₂) * Nat.card ↥(fixV A₁ ⊓ fixV A₂) =
       Nat.card (fixV A₁) * Nat.card (fixV A₂) :=
-    card_sup_mul_card_inf' (fun x _ y _ => mul_comm x y)
+    card_sup_mul_card_inf_of_forall_commute (fun x _ y _ => mul_comm x y)
   have hw1 : Nat.card A₁ * Nat.card (fixV A₁) = wt A := hS.1
   have hw2 : Nat.card A₂ * Nat.card (fixV A₂) = wt A := hT.1
   have hsupA : Nat.card ↥(A₁ ⊔ A₂) * Nat.card ↥(fixV A₁ ⊓ fixV A₂) ≤ wt A := by
     have := hmax _ (sup_le hA₁ hA₂)
     unfold wt at this
-    rwa [fixV_sup] at this
+    rwa [RankThree.S4Free.Stell.fixV_sup_eq_inf] at this
   have hNpos : 0 < wt A := Nat.mul_pos Nat.card_pos Nat.card_pos
   have key : wt A * wt A ≤ wt A * (Nat.card ↥(A₁ ⊓ A₂) * Nat.card ↥(fixV A₁ ⊔ fixV A₂)) := by
     calc wt A * wt A = (Nat.card A₁ * Nat.card (fixV A₁)) * (Nat.card A₂ * Nat.card (fixV A₂)) := by
@@ -389,7 +319,7 @@ theorem replacement [Finite V] (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
   have h : Repl A Set.univ := repl_of_finite hc hmax Set.finite_univ
   rw [Repl, commSet_univ] at h
   refine ⟨h.1, h.2, ?_⟩
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   intro c hcA v
   have hcen : c ∈ cenIn A (commSet A Set.univ) := by rwa [commSet_univ]
   exact cen_comm_mem_fixV hc hcen (Set.mem_univ v)
@@ -414,7 +344,7 @@ theorem commV_eq_bot_of_sup_eq_top [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A : S
   set W : Subgroup V := commV A with hW
   have hWinv : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W := by
     intro a ha w hw
-    have h1 : a w * w⁻¹ ∈ commV A := G6.mem_commV_of_mem ha w
+    have h1 : a w * w⁻¹ ∈ commV A := AGLEmbeddingD2.GN.mem_commV_gen' ha w
     have h2 : a w = (a w * w⁻¹) * w := by rw [inv_mul_cancel_right]
     rw [h2]
     exact W.mul_mem h1 hw
@@ -439,7 +369,7 @@ theorem commV_eq_bot_of_sup_eq_top [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A : S
       rw [Subgroup.closure_le]
       rintro _ ⟨a, ha, u, hu, rfl⟩
       refine ⟨(ρ ⟨a, ha⟩) ⟨u, hu⟩ * ⟨u, hu⟩⁻¹,
-        G6.mem_commV_of_mem (X := K) (x := ρ ⟨a, ha⟩) (MonoidHom.mem_range.2 ⟨⟨a, ha⟩, rfl⟩)
+        AGLEmbeddingD2.GN.mem_commV_gen' (X := K) (g := ρ ⟨a, ha⟩) (MonoidHom.mem_range.2 ⟨⟨a, ha⟩, rfl⟩)
           ⟨u, hu⟩, rfl⟩
     refine eq_top_iff.2 fun w _ => ?_
     obtain ⟨x, hx, hxw⟩ := hle (hWle w.2)
@@ -450,7 +380,7 @@ theorem commV_eq_bot_of_sup_eq_top [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A : S
     intro htop
     apply hne
     have hbot : commV (⊥ : Subgroup (MulAut W)) ≤ ⊥ := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       intro x hx w
       rw [Subgroup.mem_bot] at hx
       subst hx
@@ -484,12 +414,12 @@ theorem commV_eq_bot_iff {A : Subgroup (MulAut V)} : commV A = ⊥ ↔ A = ⊥ :
   · intro h
     refine (Subgroup.eq_bot_iff_forall A).2 fun a ha => ?_
     refine MulEquiv.ext fun v => ?_
-    have h1 : a v * v⁻¹ ∈ commV A := G6.mem_commV_of_mem ha v
+    have h1 : a v * v⁻¹ ∈ commV A := AGLEmbeddingD2.GN.mem_commV_gen' ha v
     rw [h, Subgroup.mem_bot, mul_inv_eq_one] at h1
     rw [h1]
     rfl
   · rintro rfl
-    rw [eq_bot_iff, G6.commV_le_iff]
+    rw [eq_bot_iff, FixVLat.commV_le_iff]
     intro x hx v
     rw [Subgroup.mem_bot] at hx
     subst hx
@@ -508,14 +438,14 @@ theorem timmesfeld_replacement [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {A : Subgr
   · have h1 : fixV (cenIn A (commOn U A)) = ⊤ := by
       rw [eq_top_iff]
       intro v _ c hcc
-      have h2 : c v * v⁻¹ ∈ commV (cenIn A (commOn U A)) := G6.mem_commV_of_mem hcc v
+      have h2 : c v * v⁻¹ ∈ commV (cenIn A (commOn U A)) := AGLEmbeddingD2.GN.mem_commV_gen' hcc v
       rw [hbot, Subgroup.mem_bot, mul_inv_eq_one] at h2
       exact h2
     have hUle : commOn U A ≤ commV A := by
       unfold commOn commSet
       rw [Subgroup.closure_le]
       rintro _ ⟨a, ha, u, _, rfl⟩
-      exact G6.mem_commV_of_mem ha u
+      exact AGLEmbeddingD2.GN.mem_commV_gen' ha u
     have h3 : commV A ⊔ fixV A = ⊤ :=
       eq_top_iff.2 (h1 ▸ hfix ▸ sup_le_sup_right hUle _)
     exact hne (commV_eq_bot_of_sup_eq_top hV hA.1.2 h3)

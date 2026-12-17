@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckC
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import Certificates.Certificate124
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckB
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -174,7 +175,7 @@ theorem ident_ambient {K : Subgroup (Equiv.Perm (Fin 36))} {s : Equiv.Perm (Fin 
     rcases h with h | h <;> exact List.not_mem_nil ((h 1).mp (Subgroup.one_mem _))
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl
-  · obtain ⟨d, -, hdK⟩ := ident_at sp6_cent_check₁ (by rw [sp6CentQ1, certificate_originalSubgroup])
+  · obtain ⟨d, -, hdK⟩ := ident_at CertificateChecks.KernelLC.Sp6J.cent1 (by rw [sp6CentQ1, certificate_originalSubgroup])
       exists_word_of_mem_map (hCQ _ _ sp6_cent_spec₁.1) h1 (by simp) hd₁
     exact absurd hdK (hempty d)
   · have hW : ∀ c ∈ W (), c ∈ sp6CentQ2.originalSubgroup := by
@@ -184,7 +185,7 @@ theorem ident_ambient {K : Subgroup (Equiv.Perm (Fin 36))} {s : Equiv.Perm (Fin 
       refine Subgroup.subset_closure ?_
       rw [List.getD_eq_getElem _ _ (by simp [sp6CentGens2])]
       exact List.getElem_mem _
-    obtain ⟨d, hdX, hdK⟩ := ident_at sp6_cent_check₂
+    obtain ⟨d, hdX, hdK⟩ := ident_at CertificateChecks.KernelLC.Sp6J.cent2
       (by rw [sp6CentQ2, certificate_originalSubgroup]) exists_word_of_mem_map
       (hCQ _ _ sp6_cent_spec₂.1) h2 hW hd₁
     rcases hdK with hdK | hdK
@@ -204,10 +205,10 @@ theorem ident_ambient {K : Subgroup (Equiv.Perm (Fin 36))} {s : Equiv.Perm (Fin 
         rwa [← hxy]
       · intro hx
         exact ⟨x, hx, rfl⟩
-  · obtain ⟨d, -, hdK⟩ := ident_at sp6_cent_check₃ (by rw [sp6CentQ3, certificate_originalSubgroup])
+  · obtain ⟨d, -, hdK⟩ := ident_at CertificateChecks.KernelLC.Sp6J.cent3 (by rw [sp6CentQ3, certificate_originalSubgroup])
       exists_word_of_mem_map (hCQ _ _ sp6_cent_spec₃.1) h3 (by simp) hd₁
     exact absurd hdK (hempty d)
-  · obtain ⟨d, -, hdK⟩ := ident_at sp6_cent_check₄ (by rw [sp6CentQ4, certificate_originalSubgroup])
+  · obtain ⟨d, -, hdK⟩ := ident_at CertificateChecks.KernelLC.Sp6J.cent4 (by rw [sp6CentQ4, certificate_originalSubgroup])
       exists_word_of_mem_map (hCQ _ _ sp6_cent_spec₄.1) h4 (by simp) hd₁
     exact absurd hdK (hempty d)
 

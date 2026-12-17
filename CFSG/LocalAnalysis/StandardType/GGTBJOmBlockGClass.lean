@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmClass
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryPairing
 public import CFSG.RankThree.PartOne.KC.OrthogonalReciprocal
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

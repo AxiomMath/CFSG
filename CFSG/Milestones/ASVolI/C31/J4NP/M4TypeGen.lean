@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictJ
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Om
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,12 +29,12 @@ theorem burnsideJ4NP_verdictW_of_char
   have hW := burnsideJ4NP_W_eq_map_conj hA hAZ hWA
   have hC : Subgroup.centralizer (burnsideJ4NP_W R : Set J) =
       K.map (MulAut.conj c).toMonoidHom := by
-    rw [hW, burnsideJ4NP_centralizer_map_conj, hK]
+    rw [hW, centralizer_map_conj_eq_map_centralizer, hK]
   have hRK : R ≤ K.map (MulAut.conj c).toMonoidHom := hC ▸ burnsideJ4NP_R_le_centralizer_W R
   have hNR : Subgroup.normalizer (R : Set J) ≤
       Subgroup.normalizer ((K.map (MulAut.conj c).toMonoidHom : Subgroup J) : Set J) := by
     rw [← burnsideJ4NP_normalizer_W hR, ← hC]
-    exact burnsideJ4NP_normalizer_le_normalizer_centralizer _
+    exact normalizer_le_centralizer_normalizer _
   have hReq : R = K.map (MulAut.conj c).toMonoidHom :=
     le_antisymm hRK (hR.core _ (hK2.map _) hNR)
   have hNF' : Subgroup.normalizer (R : Set J) ≤
@@ -42,10 +44,10 @@ theorem burnsideJ4NP_verdictW_of_char
   have hmax := hR.max _ (hF2.map _) (burnsideJ4KW_map_conj_ne_bot hF1 c) hNF'
   have hg' : c * g * c⁻¹ ∈ Subgroup.normalizer
       ((F.map (MulAut.conj c).toMonoidHom : Subgroup J) : Set J) := by
-    rw [burnsideJ4NP_normalizer_map_conj, burnsideJ4NP_mem_map_conj]
+    rw [burnsideJ4NP_normalizer_map_conj, mem_map_conj_iff']
     simpa [mul_assoc] using hgF
   rw [hmax, ← burnsideJ4NP_normalizer_W hR, hW, burnsideJ4NP_normalizer_map_conj,
-    burnsideJ4NP_mem_map_conj] at hg'
+    mem_map_conj_iff'] at hg'
   exact hgW (by simpa [mul_assoc] using hg')
 
 theorem burnsideJ4NP_verdictW_of_core
@@ -61,16 +63,16 @@ theorem burnsideJ4NP_verdictW_of_core
       Subgroup.normalizer ((C.map (MulAut.conj c).toMonoidHom : Subgroup J) : Set J) := by
     rw [← burnsideJ4NP_normalizer_W hR, hW, burnsideJ4NP_normalizer_map_conj,
       burnsideJ4NP_normalizer_map_conj]
-    exact Subgroup.map_mono (hNY.trans (burnsideJ4NP_normalizer_le_normalizer_centralizer Y₀))
+    exact Subgroup.map_mono (hNY.trans (normalizer_le_centralizer_normalizer Y₀))
   have hCR := hR.core _ (hC2.map _) hNR
   have hRC : R ≤ (Subgroup.centralizer (W₀ : Set J)).map (MulAut.conj c).toMonoidHom := by
-    rw [← burnsideJ4NP_centralizer_map_conj, ← hW]
+    rw [← centralizer_map_conj_eq_map_centralizer, ← hW]
     exact burnsideJ4NP_R_le_centralizer_W R
   have hmem : c * h * c⁻¹ ∈ C.map (MulAut.conj c).toMonoidHom := by
-    rw [burnsideJ4NP_mem_map_conj]
+    rw [mem_map_conj_iff']
     simpa [mul_assoc] using hhY
   have h2 := hRC (hCR hmem)
-  rw [burnsideJ4NP_mem_map_conj] at h2
+  rw [mem_map_conj_iff'] at h2
   exact hhW (by simpa [mul_assoc] using h2)
 
 @[expose] def burnsideJ4NP_classSet (K : Subgroup J) (m : ℕ) : Set J :=
@@ -81,7 +83,7 @@ theorem burnsideJ4NP_inf_centralizer_map_conj {K : Subgroup J} {n : J}
     (K ⊓ Subgroup.centralizer {t}).map (MulAut.conj n).toMonoidHom =
       K ⊓ Subgroup.centralizer {n * t * n⁻¹} := by
   ext x
-  rw [burnsideJ4NP_mem_map_conj, Subgroup.mem_inf, Subgroup.mem_inf,
+  rw [mem_map_conj_iff', Subgroup.mem_inf, Subgroup.mem_inf,
     Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   have hK : n⁻¹ * x * n ∈ K ↔ x ∈ K := by
     have := (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n))

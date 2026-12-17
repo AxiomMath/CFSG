@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneBranch
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOddCoreReduction
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -12,21 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pRank_subgroup_mono {H K : Subgroup G} (h : H ≤ K) :
-    CFSG.pRank 2 ↥H ≤ CFSG.pRank 2 ↥K := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top,
-    ← SectionRank.pRank_eq_pRank_top_subgroup, ← SectionRank.pRank_eq_pRank_top_subgroup]
-  exact SectionRank.pRank_mono one_lt_two h
-
-theorem pRank_le_one_of_card_le_two {Y : Type*} [Group Y] [Finite Y] (h : Nat.card Y ≤ 2) :
-    CFSG.pRank 2 Y ≤ 1 := by
-  apply csSup_le'
-  rintro r ⟨E, -, hcard⟩
-  have h1 : 2 ^ r ≤ 2 ^ 1 := by
-    rw [← hcard, pow_one]
-    exact (Subgroup.card_le_card_group E).trans h
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
 
 theorem pRank_le_one_of_sylow_eq_zpowers {Y : Subgroup G} {u : G} (hu : orderOf u = 2)
     (huY : u ∈ Y) (P : Sylow 2 ↥Y) (hP : (P : Subgroup Y) = (zpowers u).subgroupOf Y) :
@@ -105,7 +92,7 @@ theorem componentsLift_of_normal {H : Subgroup G} (hH : H.Normal) : ComponentsLi
   obtain ⟨hs, h2, h3⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K _ hKC).mp hK
   exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K _ (hKC.trans inf_le_left)).mpr
-    ⟨isSubnormal_subgroupOf_trans_of_le hKC inf_le_left hs hn.isSubnormal, h2, h3⟩
+    ⟨isSubnormal_subgroupOf_trans' hKC inf_le_left hs hn.isSubnormal, h2, h3⟩
 
 theorem isPComponent_top_of_isPComponent {G₀ : Subgroup G} (hG₀ : IsPComponent 2 G₀) :
     IsPComponent 2 (⊤ : Subgroup ↥G₀) := by
@@ -129,7 +116,7 @@ theorem nonempty_quotient_equiv_fusionZStar (hGA : TBLit.GriessMultipliersAllMod
     by_contra hZ
     have := pRank_le_one_of_center_ne_bot hBq hfam hZ2 hZ
     omega
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥B
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥B
   exact ⟨(e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)).symm⟩
 
 end CFSG.ComponentClassification.FooteLit

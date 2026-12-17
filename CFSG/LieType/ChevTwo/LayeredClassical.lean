@@ -12,27 +12,14 @@ public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoverSU3
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeDiagParTw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorOmega
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
 namespace CFSG.LieType.ChevTwo
 
 open CFSG.Open Matrix
-
-private theorem four_le_card_of_charP_two_of_ne_two (E : Type) [Field E] [Fintype E]
-    [CharP E 2] (h : Fintype.card E ≠ 2) : 4 ≤ Fintype.card E := by
-  obtain ⟨n, -, hn⟩ := FiniteField.card E 2
-  have h2 : 2 ≤ Fintype.card E := Fintype.one_lt_card
-  rw [hn] at h h2 ⊢
-  have hn2 : 2 ≤ (n : ℕ) := by
-    by_contra hlt
-    have hle : (n : ℕ) ≤ 1 := by omega
-    have hp2 : 2 ^ (n : ℕ) ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hle
-    simp only [pow_one] at hp2
-    have hge3 : 3 ≤ 2 ^ (n : ℕ) := by omega
-    omega
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) hn2
 
 theorem isChevTwoLayered_specialLinear (n : Type) [Fintype n] [DecidableEq n]
     (E : Type) [Field E] [Fintype E] [CharP E 2] :
@@ -60,8 +47,8 @@ theorem isChevTwoLayered_specialLinear (n : Type) [Fintype n] [DecidableEq n]
       let e2n : n ≃ Fin 2 := Fintype.equivFinOfCardEq hcardn
       let ere2 : Matrix.SpecialLinearGroup n E ≃* Matrix.SpecialLinearGroup (Fin 2) E :=
         CFSG.RankThree.PartOne.KFCL.BlockSL.reindexSL e2n
-      obtain ⟨e2⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm
-        (F := E) (by rwa [Nat.card_eq_fintype_card])
+      obtain ⟨e2⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two
+        (K := E) (by rwa [Nat.card_eq_fintype_card])
       have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
       have hsolv2 : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) :=
         Group.isSolvable_of_isSolvable_injective (f := e2.toMonoidHom) e2.injective
@@ -165,7 +152,7 @@ theorem isChevTwoLayered_statedSU (m q : ℕ) (K : Type) [Field K] [Fintype K] [
     omega
   have hKq : Nat.card K = q ^ 2 := by rwa [Nat.card_eq_fintype_card]
   obtain ⟨hp, f, hf, hqf⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.prime_ringChar_and_eq_pow_of_card_sq
+    SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq
       K q hKq hq2
   have hring : ringChar K = 2 := ringChar.eq K 2
   have hqpow : q = 2 ^ f := by rw [hring] at hqf; exact hqf

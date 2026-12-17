@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB51LnAut
 public import CFSG.Quasithin.Background.SmithB51LnSum
 public import CFSG.Quasithin.Background.B4HypCore
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 
@@ -28,10 +29,6 @@ theorem exists_statedSL_of_model {X : Type} [Group X] (hZ : Subgroup.center X = 
     ((e₂.trans (specialLinearGroupEquivStatedSL n K)).trans ι.symm))⟩
 
 variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
-
-theorem le_G_core (h : B4HypCore G L) : L ≤ G := by
-  rw [h.1]
-  exact quasithinGenFitting_le G
 
 theorem le_G (h : B4Hyp G L) : L ≤ G :=
   le_G_core h.core

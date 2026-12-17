@@ -5,6 +5,8 @@ public import Certificates.Data.L43TwinQ8
 public import CFSG.Certificates.Kernel.U43Pk.Sound
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -19,7 +21,7 @@ theorem dec_size (P : ℕ) : (dec P).size = 33 := by simp [dec]
 
 theorem dec_get (P : ℕ) {k : ℕ} (hk : k < 33) : (dec P)[k]! = dg P k := by
   unfold dec
-  rw [CFSG.KS.U43Pk.ofFn_get _ hk]
+  rw [getElem!_ofFn_nat _ hk]
 
 theorem eq_dec {x : Array ℕ} {P : ℕ} (hs : x.size = 33) (h : ∀ k < 33, x[k]! = dg P k) :
     x = dec P := by
@@ -120,18 +122,6 @@ theorem one_dec : eltOne 4 = dec ONEQ := by decide +kernel
 
 theorem mone_dec : eltMinusOne 4 = dec MONEQ := by decide +kernel
 
-theorem allC {l : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ l, f x = g x) : l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a (by simp), ih fun x hx => h x (by simp [hx])]
-
-theorem findC {l : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ l, f x = g x) : l.find? f = l.find? g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.find?_cons, List.find?_cons, h a (by simp), ih fun x hx => h x (by simp [hx])]
-
 theorem eq_dec' (P Q : ℕ) : eltEq 4 (dec P) (dec Q) = eqQ P Q := by
   have hA : ∀ k ∈ List.range 16, ((dec P)[k]! % 3 == (dec Q)[k]! % 3) =
       (dg P k % 3 == dg Q k % 3) := fun k hk => by
@@ -143,7 +133,7 @@ theorem eq_dec' (P Q : ℕ) : eltEq 4 (dec P) (dec Q) = eqQ P Q := by
     rw [dec_get P (by omega), dec_get Q (by omega)]
   unfold eltEq eqQ eE
   simp only [Nat.reduceMul]
-  rw [dec_get P (by norm_num), dec_get Q (by norm_num), allC hA, allC hN]
+  rw [dec_get P (by norm_num), dec_get Q (by norm_num), all_congr_mem hA, all_congr_mem hN]
 
 theorem fnz_dec (P : ℕ) : firstNZ 4 (dec P) = fnzQ P := by
   have hF : ∀ k ∈ List.range 16, ((dec P)[k]! % 3 != 0) = (dg P k % 3 != 0) := fun k hk => by
@@ -151,7 +141,7 @@ theorem fnz_dec (P : ℕ) : firstNZ 4 (dec P) = fnzQ P := by
     rw [dec_get P (by omega)]
   unfold firstNZ fnzQ
   simp only [Nat.reduceMul]
-  rw [findC hF]
+  rw [find?_congr' hF]
   cases hf : (List.range 16).find? (fun k => dg P k % 3 != 0) with
   | none => rfl
   | some k =>
@@ -195,11 +185,11 @@ theorem valid_dec (P : ℕ) : eltValid 4 (dec P) = validQ P := by
       sumLt 4 (fun l => eA 4 (dec P) i l * eB 4 (dec P) j l) % 3 == if i == j then 1 else 0) =
       ((List.range 4).all fun j =>
         sum4 (fun l => dg P (4 * i + l) * dg P (16 + (4 * j + l))) % 3 ==
-          if i == j then 1 else 0) := fun i hi => allC fun j hj => by
+          if i == j then 1 else 0) := fun i hi => all_congr_mem fun j hj => by
     rw [List.mem_range] at hi hj
     rw [sumLt_four]
     simp (disch := omega) only [eA, eB, sum4, dec_get, Nat.reduceMul]
-  rw [dec_get P (by norm_num), allC hD, allC hS]
+  rw [dec_get P (by norm_num), all_congr_mem hD, all_congr_mem hS]
 
 theorem conj_dec (S X : ℕ) : eltConj 4 (dec S) (dec X) = dec (conjQ S X) := by
   unfold eltConj conjQ
@@ -238,16 +228,16 @@ theorem ptQ_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA L
         (i + 1 ≠ N → posQ n PA LA i < posQ n PA LA (i + 1))) := by
   unfold ptQ at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := CFSG.KS.U43Pk.bAnd_spec h
-  obtain ⟨h2, h⟩ := CFSG.KS.U43Pk.bAnd_spec h
-  obtain ⟨h3, h4⟩ := CFSG.KS.U43Pk.bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun k hk => ?_, fun hi => ?_, fun hi => ?_⟩
   · have e := CFSG.KC.Pack.allBlk_spec h3 k hk
     rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq] at e
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec e
-    obtain ⟨e2, e3⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Nat.eq_of_beq_eq_true e2, ?_⟩
-    rw [CFSG.KS.U43Pk.bIf_eq] at e3
+    rw [ON.bIfE] at e3
     by_cases h0 : E i k = 0
     · exact Or.inl h0
     · have hb : Nat.beq (E i k) 0 = false :=
@@ -256,19 +246,19 @@ theorem ptQ_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA L
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
       exact Or.inr (Nat.le_of_ble_eq_true e3)
   · subst hi
-    rw [CFSG.KS.U43Pk.bIf_eq] at h4
+    rw [ON.bIfE] at h4
     simp only [Nat.beq_refl, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec h4
-    obtain ⟨e2, e3⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3⟩
   · have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h => hi (Nat.eq_of_beq_eq_true h)
-    rw [CFSG.KS.U43Pk.bIf_eq, hb] at h4
+    rw [ON.bIfE, hb] at h4
     simp only [Bool.false_eq_true, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec h4
-    obtain ⟨e2, e⟩ := CFSG.KS.U43Pk.bAnd_spec e
-    obtain ⟨e3, e4⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e3, e4⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Eq.mp Nat.blt_eq e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
-    rw [CFSG.KS.U43Pk.bIf_eq] at e4
+    rw [ON.bIfE] at e4
     have hb' : Nat.beq (Nat.succ i) N = false :=
       Bool.eq_false_iff.2 fun h => hi' (Nat.eq_of_beq_eq_true h)
     rw [hb'] at e4
@@ -278,7 +268,7 @@ theorem ptQ_spec {n N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PA L
 theorem act_dec (gens : Array (Array ℕ)) {k G P : ℕ} (hG : gens[k]! = dec G) :
     locAct 4 gens k (dec P) = dec (actQ G P) := by
   unfold locAct actQ
-  rw [hG, mul_dec, norm_dec, CFSG.KC.Pack.strictN_eq]
+  rw [hG, mul_dec, norm_dec, QMdlK.strictN_q]
 
 theorem tables_of {n N : ℕ} {gens : Array (Array ℕ)} {G T : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
     {PA LA SO SOI : ℕ → ℕ} (hN : 2 ≤ N) (hG : ∀ k < n, gens[k]! = dec (G k))

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActCQ
 public import CFSG.LocalAnalysis.StandardType.GGExcSmallCompOrderCard
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcData
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem centerQuotientHom_mem_innAutDerived_inner_of_untwist
       group
     have hstep : iterHom S.D.step s (y * (z * x * z⁻¹) * y⁻¹) =
         y * iterHom S.D.step s (z * x * z⁻¹) * y⁻¹ := by
-      rw [map_mul, map_mul, map_inv, iterHom_eq_self_of_fixed hyF s]
+      rw [map_mul, map_mul, map_inv, HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s]
     calc g * frobGL σ x * g⁻¹
         = g * (z⁻¹ * H * z) * g⁻¹ := by rw [hfx]
       _ = y₁ * (z⁻¹ * H * z) * y₁⁻¹ := (hgconj _ hHconj).symm
@@ -193,7 +194,7 @@ theorem centerQuotientHom_mem_innAutDerived_inner_of_untwist
     rw [e2, ← h1]
     exact huZ
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.exists_unit_sq_ne_one_alg
+    exists_unit_sq_ne_one_alg
   have hθY : ∀ g' g'' : ModGL τ L,
       g' ∈ rootSpan τ L (componentRoots (rootCharHom a) i) →
       g'' ∈ rootSpan τ L (componentRoots (rootCharHom a) i) →

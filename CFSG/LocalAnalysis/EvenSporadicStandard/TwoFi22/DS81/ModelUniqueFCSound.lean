@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFCFamily
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFCSpec
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem fcCard_fixSet_le {ms : Array (Array Nat)}
   have hxN := hZN x hx
   have h2 := congrArg Fin.val (hv _ (mem_fcMaps.2 ⟨x, hx, rfl⟩))
   rw [fn_val (hmsN x hxN)] at h2
-  rw [fcGetElem!_map _ _ hxN, fcAct_getElem! v.isLt]
+  rw [arr_map_get! _ _ hxN, fcAct_getElem! v.isLt]
   exact h2
 
 theorem exists_fcIdx_of_mem {rows ms : Array (Array Nat)} {x : Nat}

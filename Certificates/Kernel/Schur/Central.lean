@@ -58,13 +58,6 @@ theorem mem_zpowers_iff_sign {z g : E} (hz2 : z * z = 1) :
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers z
 
-theorem zpowers_normal {z : E} (hz : ∀ g, z * g = g * z) : (Subgroup.zpowers z).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := hn
-  have hc : Commute g (z ^ k) := (Commute.zpow_left (hz g) k).symm
-  rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
-  exact Subgroup.zpow_mem_zpowers z k
-
 theorem sign_comm {z s : E} (hz : ∀ g, z * g = g * z) (hs : IsSign z s) (g : E) :
     s * g = g * s := by
   rcases hs with h | h <;> rw [h]

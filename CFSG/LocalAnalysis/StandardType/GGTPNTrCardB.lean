@@ -9,19 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem tpcb_isElemAbelian_range {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    (hcomm : ∀ a b : X, a * b = b * a) (hexp : ∀ a : X, a ^ p = 1) (f : X →* Y) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha⟩ := MonoidHom.mem_range.mp u.2
-    obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp v.2
-    apply Subtype.ext
-    change u.1 * v.1 = v.1 * u.1
-    rw [← ha, ← hb, ← map_mul, ← map_mul, hcomm a b]
-  · intro x hx
-    obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
-    rw [← map_pow, hexp a, map_one]
-
 theorem ggTPNTrCardB_holds : GGTPNTrCardB := by
   intro G _ _ p B Bs x L D J y K hc _hL _hK hn hN
   let h : B ≤ Subgroup.normalizer (K : Set G) := hc.2.1.1.trans hN
@@ -43,7 +30,7 @@ theorem ggTPNTrCardB_holds : GGTPNTrCardB := by
   have hφ_apply : ∀ (b : ↥B) (k : ↥K),
       ((φ b k : ↥K) : G) = (b : G) * (k : G) * (b : G)⁻¹ := by
     intro b k
-    exact normalizerMonoidHom_apply_coe (X := K) (s := (b : G)) (h b.2) k
+    exact GGRootNorm.coe_normalizerMonoidHom (K := K) (g := (b : G)) (h b.2) k
   have hker_mem : ∀ b : ↥B, φ b = 1 → (b : G) ∈ Subgroup.zpowers y := by
     intro b hb
     have hcent : (b : G) ∈ Subgroup.centralizer (K : Set G) := by
@@ -120,7 +107,7 @@ theorem ggTPNTrRankB_holds : GGTPNTrRankB := by
     rw [ggAutsOf]
   have hA : IsElemAbelian p (ggAutsOf K B h) := by
     rw [hAeq]
-    exact tpcb_isElemAbelian_range (fun a b => hBel.1.is_comm.comm a b)
+    exact LocalAnalysis.UniquenessCase.PartTwo.s1614e3_isElemAbelian_range (fun a b => hBel.1.is_comm.comm a b)
       (fun a => Subtype.ext (by simpa using hBel.2 a a.2)) fB
   have hApg : IsPGroup p (ggAutsOf K B h) := CFSG.Open.IsElemAbelian.isPGroup hA
   obtain ⟨m, hm⟩ := hApg.exists_card_eq
@@ -217,7 +204,7 @@ theorem ggTPNTrRankB_holds : GGTPNTrRankB := by
         obtain ⟨e₀, he₀, rfl⟩ := he
         exact Subgroup.mem_centralizer_singleton_iff.mp (hyKc e₀.2)
       obtain ⟨hEGy_el, hEGy_card⟩ :=
-        isElemAbelian_sup_zpowers_of_card hp hEGel hEGcard hypow hyEG hcomm_y
+        LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hEGel hEGcard hypow hyEG hcomm_y
       have hEGy_le_N : EG ⊔ Subgroup.zpowers y ≤ Subgroup.normalizer (PG : Set G) :=
         sup_le hEG_le_N hFG_le_N
       have hle := le_twoLocalRank_of_normalizes hp hPGne hPG2 hEGy_el hEGy_le_N

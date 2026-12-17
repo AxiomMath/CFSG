@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S15K.KF158A
 public import CFSG.RankThree.PartOne.S15K.CovAt
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,7 +41,7 @@ theorem s4_conj {R : Type*} [Group R] (σ : R ≃* Perm (Fin 4)) (D : Set R)
     (ht : t ∈ D) : ∃ x : R, s = x * t * x⁻¹ := by
   obtain ⟨i, j, hij, hσt⟩ := s4_swap σ D hconj hsq hne1 hF2 ht
   obtain ⟨k, l, hkl, hσs⟩ := s4_swap σ D hconj hsq hne1 hF2 hs
-  obtain ⟨g, hg⟩ := perm4_swap_conj i j k l hij hkl
+  obtain ⟨g, hg⟩ := okCl_exists_conj_swap i j k l hij hkl
   refine ⟨σ.symm g, σ.injective ?_⟩
   rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hσs, hσt]
   exact hg.symm

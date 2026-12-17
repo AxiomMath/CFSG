@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoUnitary
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNISpPrimary
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNISpSelfDualCoordAux
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNISpVecMap
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -110,9 +113,9 @@ theorem kgfniSp_selfDualBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2]
       apply AdjoinRoot.mk_eq_zero.mp
       rw [map_sub, AdjoinRoot.mk_X, map_one, hroot1, sub_self]
     exact hane1 (eq_of_monic_of_associated (monic_of_mem_primaryFactors ha)
-      CFSG.RankThree.Classical.monic_X_sub_one
+      monic_X_sub_one
       ((irreducible_of_mem_primaryFactors ha).associated_of_dvd
-        CFSG.RankThree.Classical.irreducible_X_sub_one hdvdX))
+        irreducible_X_sub_one hdvdX))
   have : Fact (Irreducible a) := ⟨irreducible_of_mem_primaryFactors ha⟩
   have h0 : a.coeff 0 ≠ 0 := H.coeff_zero_ne ha
   obtain ⟨d, hd, hσd⟩ := exists_rootInv_eq_pow h0 hrec hsq2

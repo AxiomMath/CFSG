@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333e
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -56,7 +59,7 @@ theorem exists_conj_eq_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T
     rw [h1, natAct3_apply, hlA, hA]
     rfl
   have h3 := congrArg Subtype.val (D'.ψ.injective h2)
-  rwa [conjAct_coe_apply] at h3
+  rwa [AutOn.coe_conjAct_apply] at h3
 
 theorem exists_inv_mul_mem_H_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V))
     {m : G} (hm : m ∈ Subgroup.normalizer (L : Set G)) : ∃ l ∈ L, l⁻¹ * m ∈ l32nH T V := by
@@ -125,7 +128,7 @@ theorem card_img_T_F4 (hTS : QuasithinUnique.IsSylowTwoOf T (l32nH T V)) :
     exact Odd.of_dvd_nat (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hTS.2.2)) h
   have h := Subgroup.card_mul_index ((T.subgroupOf (l32nH T V)).map (imgHom D))
   rw [hk, c.card_img_H_F4] at h
-  have hk3 : k = 3 := two_pow_eq_of_mul_odd hodd (by decide : Odd 15)
+  have hk3 : k = 3 := eq_of_pow_mul_odd hodd (by decide : Odd 15)
     (h.trans (by norm_num))
   rw [hk, hk3]
   norm_num
@@ -304,11 +307,11 @@ theorem centralizer_L_eq_bot_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l
     exact hw
   have hTC : T ≤ Subgroup.normalizer (C₁ : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer ht, normalizer_le_normalizer_centralizer'' L (c.T_le_normL_F4 ht)⟩
+      ⟨Subgroup.le_normalizer ht, normalizer_le_centralizer_normalizer L (c.T_le_normL_F4 ht)⟩
   have hloc : IsTwoLocal (Subgroup.normalizer (C₁ : Set G)) :=
     ⟨C₁, hne, c.ctx.T2.to_le inf_le_left, rfl⟩
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge hloc
-  have hM'eq := ((stmt13_3_2_two_of_stmt13_3_2_F4 S.h1332) G T L c.ctx.hyp.hyp.h13 L
+  obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
+  have hM'eq := ((stmt13_3_2_two_of_F4 S.h1332) G T L c.ctx.hyp.hyp.h13 L
     c.ctx.hyp.hyp.h13.faithful).2.2.2 M' hM' ((sup_le hLC hTC).trans hNM')
   have hKM : K ≤ Subgroup.normalizer (L : Set G) := hM'eq ▸ (hKC.trans hNM')
   have hKH : K ≤ l32nH T V := le_of_mem_cComp c.comp

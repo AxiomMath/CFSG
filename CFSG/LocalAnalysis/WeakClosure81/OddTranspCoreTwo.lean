@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartII.Herm.Graph
 public import CFSG.CGT.PushingUpLit.BHSSym.Coxeter
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,9 +19,6 @@ variable {Y : Type} [Group Y]
     e₁ * e₂ = e₂ * e₁ ∧ e₁ * e₃ = e₃ * e₁ ∧ e₂ * e₃ = e₃ * e₂ ∧
     e₁ ≠ e₂ ∧ e₁ ≠ e₃ ∧ e₂ ≠ e₃
 
-private theorem orderOf_conj_inv (g x : Y) : orderOf (g⁻¹ * x * g) = orderOf x :=
-  (SemiconjBy.orderOf_eq g⁻¹ (by unfold SemiconjBy; group)).symm
-
 theorem hasCoreStar_of_center {t c x y z : Y} (hc : IsConj t c) (hx : IsConj t x)
     (hy : IsConj t y) (hz : IsConj t z) (ox : orderOf (c * x) = 3) (oy : orderOf (c * y) = 3)
     (oz : orderOf (c * z) = 3) (cxy : x * y = y * x) (cxz : x * z = z * x)
@@ -29,7 +27,7 @@ theorem hasCoreStar_of_center {t c x y z : Y} (hc : IsConj t c) (hx : IsConj t x
   have hconj : ∀ w : Y, IsConj t w → IsConj t (g⁻¹ * w * g) := fun w hw =>
     hw.trans (isConj_iff.mpr ⟨g⁻¹, by group⟩)
   have hord : ∀ w : Y, orderOf (t * (g⁻¹ * w * g)) = orderOf (c * w) := fun w => by
-    rw [show t * (g⁻¹ * w * g) = g⁻¹ * (c * w) * g by rw [← hg]; group, orderOf_conj_inv]
+    rw [show t * (g⁻¹ * w * g) = g⁻¹ * (c * w) * g by rw [← hg]; group, orderOf_kconj]
   have hcomm : ∀ u v : Y, u * v = v * u → (g⁻¹ * u * g) * (g⁻¹ * v * g) =
       (g⁻¹ * v * g) * (g⁻¹ * u * g) := fun u v h => by
     rw [show (g⁻¹ * u * g) * (g⁻¹ * v * g) = g⁻¹ * (u * v) * g by group, h]; group

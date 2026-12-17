@@ -2,9 +2,15 @@ module
 
 public import Certificates.Kernel.Fi23K.Card
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import CFSG.Sporadic.Presentation.Fi23
 public import Certificates.Kernel.Fi23K.Chain
 public import Certificates.Kernel.Sporadic.Fi23Br.Words
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Common
+public import CFSG.Sporadic.Presentation.Fi23Inputs
+public import Certificates.Certificate9111
+public import Mathlib
+public meta import Mathlib
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 
@@ -84,7 +90,7 @@ theorem range_phiX : phiX.range = Xc := by
     exact h
 
 theorem card_Xc : Nat.card Xc ≤ 4089470473293004800 := by
-  obtain ⟨hf, hc⟩ := CFSG.Sporadic.Presentation.Fi23.finite_card_le
+  obtain ⟨hf, hc⟩ := Certificates.certificate9111
   have hf' : Finite (PresentedGroup P23.relatorSet) := hf
   rw [← range_phiX]
   exact (Nat.card_le_card_of_surjective _ phiX.rangeRestrict_surjective).trans hc

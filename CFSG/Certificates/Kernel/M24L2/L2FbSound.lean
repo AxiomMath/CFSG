@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Certificates.Kernel.M24L2.L2FaSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem normK_tabC (L : List Nat) (p q x : Nat) :
 theorem kleinPre_tabC {x : Nat} (hx : x < 2 ^ 20) :
     (mkCtx ()).kleinPre (tabC x) = kleinPreK x := by
   unfold Ctx8.kleinPre kleinPreK
-  rw [compT_tabC, idT_beq (mulC_lt x x), b0T_eq, commT_tabC', isTt_tabC hx, compT_tabC,
+  rw [compT_tabC, idT_beq (mulC_lt x x), b0T_eq, commT_tabC, isTt_tabC hx, compT_tabC,
     isTt_tabC (mulC_lt b0C x), beq_tabC hx b0C_lt]
 
 theorem kleinCheap_tabC (x : Nat) : (mkCtx ()).kleinCheap (tabC x) = kleinCheapK x := by
@@ -49,14 +50,14 @@ theorem kleinCheap_tabC (x : Nat) : (mkCtx ()).kleinCheap (tabC x) = kleinCheapK
     rw [ctx_tt_tabC (range16 hk), kList_tabC, b0T_eq, normK_tabC]
   have e2 : ∀ k ∈ List.range 16, commT (mkCtx ()).tt[k]! b0T = commK (ttC k) b0C := by
     intro k hk
-    rw [ctx_tt_tabC (range16 hk), b0T_eq, commT_tabC']
+    rw [ctx_tt_tabC (range16 hk), b0T_eq, commT_tabC]
   have e3 : ∀ k ∈ List.range 16, commT (mkCtx ()).tt[k]! (tabC x) = commK (ttC k) x := by
     intro k hk
-    rw [ctx_tt_tabC (range16 hk), commT_tabC']
+    rw [ctx_tt_tabC (range16 hk), commT_tabC]
   have e4 : ∀ k ∈ List.range 16,
       commT (mkCtx ()).tt[k]! (compT 16 b0T (tabC x)) = commK (ttC k) (mulC b0C x) := by
     intro k hk
-    rw [ctx_tt_tabC (range16 hk), b0T_eq, compT_tabC, commT_tabC']
+    rw [ctx_tt_tabC (range16 hk), b0T_eq, compT_tabC, commT_tabC]
   have hC : (List.range 16).countP (fun k =>
       normK (kList (tabC x)) b0T (tabC x) (mkCtx ()).tt[k]!) =
       (List.range 16).countP (fun k => normKK (kListC x) b0C x (ttC k)) :=
@@ -65,13 +66,13 @@ theorem kleinCheap_tabC (x : Nat) : (mkCtx ()).kleinCheap (tabC x) = kleinCheapK
       (mkCtx ()).tt[k]!) || (commT (mkCtx ()).tt[k]! b0T && commT (mkCtx ()).tt[k]! (tabC x))) =
       ((List.range 16).all fun k => !(normKK (kListC x) b0C x (ttC k)) ||
         (commK (ttC k) b0C && commK (ttC k) x)) :=
-    all_mem_congr fun k hk => by rw [e1 k hk, e2 k hk, e3 k hk]
+    all_eq_of fun k hk => by rw [e1 k hk, e2 k hk, e3 k hk]
   have hB : ((List.range 16).all fun k => !(commT (mkCtx ()).tt[k]! b0T ||
       commT (mkCtx ()).tt[k]! (tabC x) || commT (mkCtx ()).tt[k]! (compT 16 b0T (tabC x))) ||
       normK (kList (tabC x)) b0T (tabC x) (mkCtx ()).tt[k]!) =
       ((List.range 16).all fun k => !(commK (ttC k) b0C || commK (ttC k) x ||
         commK (ttC k) (mulC b0C x)) || normKK (kListC x) b0C x (ttC k)) :=
-    all_mem_congr fun k hk => by rw [e1 k hk, e2 k hk, e3 k hk, e4 k hk]
+    all_eq_of fun k hk => by rw [e1 k hk, e2 k hk, e3 k hk, e4 k hk]
   rw [hC, hA, hB]
 
 theorem contains_tabC (L : List Nat) (hL : ∀ a ∈ L, a < 2 ^ 20) {x : Nat} (hx : x < 2 ^ 20) :
@@ -97,7 +98,7 @@ theorem isBt_tabC {x : Nat} (hx : x < 2 ^ 20) : isBt (tabC x) = isBtK x := by
 
 theorem refutes_tabC (x y : Nat) : refutes (tabC x) (tabC y) = refutesK x y := by
   unfold refutes refutesK
-  rw [b0T_eq, commT_tabC', commT_tabC', compT_tabC, commT_tabC', kList_tabC, normK_tabC]
+  rw [b0T_eq, commT_tabC, commT_tabC, compT_tabC, commT_tabC, kList_tabC, normK_tabC]
 
 theorem fbM_spec {G : Nat} {W : List (Nat × Nat)} {m : Nat} (h : fbM G W m = true) :
     ∀ v < 16, fbBody G W (v + 16 * m) = true := by

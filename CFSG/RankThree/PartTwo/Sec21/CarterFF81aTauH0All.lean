@@ -32,7 +32,7 @@ theorem FF81Hyp.exists_inverting_involution_of_inverting (h : FF81Hyp b L)
     norm_num at hB₁_card
   have hcomm : ∀ x ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G),
       ∀ y ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G), x * y = y * x :=
-    fun x hx y hy => comm_of_isElemAb hE x hx y hy
+    fun x hx y hy => S59.comm_elemAb hE x hx y hy
   have hinvB : ∀ x ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G), n * x * n⁻¹ = x⁻¹ :=
     fun x hx => conj_eq_inv_of_closure hcomm (by
       rintro x (rfl | rfl | rfl)

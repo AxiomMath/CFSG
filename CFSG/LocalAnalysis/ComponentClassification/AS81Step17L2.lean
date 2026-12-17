@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step17Odd
 public import CFSG.LocalAnalysis.ComponentClassification.AS81SL2Rigid
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Cent
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -30,10 +36,10 @@ theorem mem_oddCoreIn_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
   set a := (Nat.card K).factorization 2 with ha
   have han : a ≤ n := factorization_le_of_caseD hK hg hT hTN hY hn0 φ hφ hker
   have hRa : Nat.card R = 2 ^ a := hR.card_eq
-  have hK₂K : K₂ ≤ K := oUpperTwoPrime_le K
+  have hK₂K : K₂ ≤ K := oUpper_le' K
   have hK₂Y : K₂ ≤ Y := by
     rw [hY]
-    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨mem_sup_left hx, k, hk⟩
+    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨Subgroup.mem_sup_left hx, k, hk⟩
   have hR2 : ∀ r ∈ R, r ^ 2 = 1 := fun r hr => hRe.2 r hr
   have hRc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hRe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -55,7 +61,7 @@ theorem mem_oddCoreIn_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
     intro y hy
     have h2 : (φ y).2 = 1 := by simpa [ψ] using hy
     ext1
-    · exact sq_eq_one_multiplicative _
+    · exact sq_eq_one_pi _
     · simp [h2]
   have hL : IsSimpleGroup PSL(2, GaloisField 2 n) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
@@ -63,9 +69,9 @@ theorem mem_oddCoreIn_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
   have hcardL : Nat.card PSL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Walter.psl2_even_card hn0
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   have hK₂n : (K₂.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (oUpperTwoPrime_le _)).trans
+    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (oUpper_le' _)).trans
       ((sup_le le_normalizer hTN).trans (normalizer_le_normalizer_oUpperTwoPrime K)))
   have hJn : ((K₂.subgroupOf Y).map ψ).Normal := hK₂n.map ψ hψ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K₂.subgroupOf Y).map ψ) with hJ | hJ
@@ -223,7 +229,7 @@ theorem mem_oddCoreIn_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
   have hDK : D ≤ K := fun k hk => hk.1
   have hDn : K ≤ normalizer (D : Set G) := by
     intro y hy
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨k, ⟨hk, hk'⟩, rfl⟩
     refine ⟨K.mul_mem (K.mul_mem hy hk) (K.inv_mem hy), fun x hx => ?_⟩
     have hyx : y⁻¹ * x * y ∈ K₂ := by
@@ -308,7 +314,7 @@ theorem le_oddCoreIn_of_le_normalizer (h4 : Asc75Theorem4) {K R Y : Subgroup G}
   have hRL : R ≤ L := le_sup_right
   have hYN : Y ≤ normalizer (L : Set G) := by
     refine le_of_forall_inf_centralizer_le
-      (CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one hRe.2)
+      (LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one hRe.2)
       hR4
       (fun h2 => (Nat.not_even_iff_odd.mpr hY) (even_iff_two_dvd.mpr h2)) hRY ?_
     intro r hr hr1 y hy

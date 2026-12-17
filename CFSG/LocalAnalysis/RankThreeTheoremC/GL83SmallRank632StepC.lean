@@ -11,27 +11,13 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem stepC_pRank_top_le {q : ℕ} (hq : 1 < q) (M : Subgroup G) :
-    CFSG.Open.pRank q (⊤ : Subgroup ↥M) ≤ CFSG.Open.pRank q M := by
-  have h := CFSG.SectionRank.pRank_le_map hq M.subtype M.subtype_injective ⊤
-  rwa [Subgroup.map_top, Subgroup.range_subtype] at h
-
-private theorem stepC_pRank_centralizer_le {M : Subgroup G} {x : G} (hxM : x ∈ M) {k : ℕ}
-    (h : CFSG.Open.pRank 3 (centralizer ({x} : Set G)) ≤ k) :
-    CFSG.Open.pRank 3 (centralizer ({(⟨x, hxM⟩ : ↥M)} : Set ↥M)) ≤ k := by
-  refine le_trans (CFSG.SectionRank.pRank_le_map (by norm_num) M.subtype M.subtype_injective _)
-    (le_trans (CFSG.SectionRank.pRank_mono (by norm_num) ?_) h)
-  rintro _ ⟨c, hc, rfl⟩
-  exact mem_centralizer_singleton_iff.mpr
-    (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc))
-
 theorem isSolvable_quotient_of_kfact (hK : SmallRankConstraintKFact3) (hS : Setting G)
     (hU0 : FullCoreLocal G) {P : Sylow 3 G} {M : Subgroup G}
     (hs : SmallRankSituation G 3 P M) {x : G} (hx : SmallRankPoint P M x)
     (e : (P : Subgroup G) ≃* (Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3))) :
     Group.IsSolvable (↥M ⧸ primeComplementCore (G := ↥M) 3) := by
   have := hS.simple
-  have hMtop : M ≠ ⊤ := twoLocal_ne_top hS.nonab M hs.isCoreMaxLocal.1.1
+  have hMtop : M ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hs.isCoreMaxLocal.1.1
   have hPM : (P : Subgroup G) ≤ M :=
     (sylow_le_of_isCoreMaxLocal hS hs.mem_sigmaA hs.isCoreMaxLocal).1
   have hCx : CFSG.Open.pRank 3 (centralizer ({x} : Set G)) ≤ 2 := by

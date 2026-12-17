@@ -33,7 +33,7 @@ theorem isPSp4_quot_center {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n) (h : Is
         QuotientGroup.mk'_surjective _⟩
   have hc : Subgroup.center ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) = ⊥ := by
     rw [CFSG.LieType.Universal.Symplectic.center_eq]
-    exact CFSG.QuasithinUnique.Vol2Native.A312L.spScalars_eq_bot
+    exact RankThree.PartTwo.KFacts.spScalars_eq_bot
   have hcX : Subgroup.center X = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -63,7 +63,7 @@ theorem insp436Sp4_of (hG2 : Insp436G2) (hD4 : Insp436D4) (hF4 : Insp436F4)
     have hn' : n' = n := by
       have hc1 := F420.card_of_statedPSL_two_two hpsl
       have hc2 := F420.card_of_statedPSL_two_two
-        (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie)
       rw [← hLeq] at hc1
       exact two_pow_mul_four_pow_injective (hc1.symm.trans hc2)
     subst hn'

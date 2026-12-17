@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspConjN
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 
 open Matrix CFSG.LocalAnalysis.UniquenessCase.UCK.Insp CFSG.LieType.Universal.Unitary
 open scoped MatrixGroups
-
-theorem l3_exists_orderOf_eq {H : Type*} [Group H] [Finite H] [IsCyclic H] {N : ℕ}
-    (hN : N ∣ Nat.card H) : ∃ g : H, orderOf g = N := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := H)
-  exact ⟨g ^ (orderOf g / N), orderOf_pow_orderOf_div (by rw [hg]; exact Nat.card_pos.ne')
-    (by rw [hg]; exact hN)⟩
 
 theorem l3_coprime_singer {q : ℕ} (hq : q % 3 = 2) : Nat.Coprime (q - 1) (q ^ 2 + q + 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
@@ -41,7 +37,7 @@ theorem l3_exists_model_L (hq : Nat.card F % 3 = 2) :
     obtain ⟨k, hk⟩ : ∃ k, Nat.card F = k + 1 := ⟨Nat.card F - 1, by omega⟩
     rw [hk, Nat.add_sub_cancel]
     exact Nat.sub_eq_of_eq_add (by ring)
-  obtain ⟨w, hw⟩ := l3_exists_orderOf_eq hdvd
+  obtain ⟨w, hw⟩ := exists_orderOf_eq_of_dvd_natCard hdvd
   have hwpow : (w : L3 F p) ^ (Nat.card F ^ 2 + Nat.card F + 1) = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← hw, pow_orderOf_eq_one, Units.val_one]
   set Φ : Matrix (Fin 3) (Fin 3) F := TL F p (frobL F p) with hΦ
@@ -148,7 +144,7 @@ theorem l3_exists_model_U (σ : F ≃+* F) (hσ : ∀ c : F, σ c = c ^ p ^ f)
       orderOf Z = (p ^ f) ^ 2 - p ^ f + 1 ∧ (Z : Matrix (Fin 3) (Fin 3) F).det = 1 ∧
       Φ * Z = (Z : Matrix (Fin 3) (Fin 3) F) ^ Nat.card F * Φ := by
   set Q := p ^ f with hQdef
-  have hQ2 : 2 ≤ Q := two_le_of_card_eq_sq hK
+  have hQ2 : 2 ≤ Q := two_le_of_card_sq hK
   set N := Q ^ 2 - Q + 1 with hN
   have hβK := betaL_algebraMap σ hσ hK
   have hββ := betaL_betaL hK
@@ -171,7 +167,7 @@ theorem l3_exists_model_U (σ : F ≃+* F) (hσ : ∀ c : F, σ c = c ^ p ^ f)
       ring
     rw [e, hN3]
     exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
-  obtain ⟨w, hw⟩ := l3_exists_orderOf_eq hdvd
+  obtain ⟨w, hw⟩ := exists_orderOf_eq_of_dvd_natCard hdvd
   have hwpow : (w : L3 F p) ^ N = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← hw, pow_orderOf_eq_one, Units.val_one]
   have hβw : β (w : L3 F p) * (w : L3 F p) = 1 := by

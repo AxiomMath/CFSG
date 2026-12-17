@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg3b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.Fan86
 
 variable {H : Type*} [Group H]
-
-theorem P5Ids.p3_conj_pow (x a : H) (n : ℕ) : x⁻¹ * a ^ n * x = (x⁻¹ * a * x) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, pow_succ, ← ih]; group
 
 variable {x w za : H} {y z : Fin 5 → H} {xb t w2 ub : H} {zm ym za' : Fin 3 → H} {e₁ e₂ : ℕ}
   (h : P5Ids w za y z xb t w2 ub zm ym za' e₁ e₂) (hR : P1Rel x w za y z)
@@ -26,7 +22,7 @@ theorem p3_dual :
     rw [← h.xw]; exact conj_dual h.xb_t w
   rw [h.p3_w2t hR] at key
   rw [← key]
-  simp only [conj_mul', p3_conj_pow, h.xz, h.xy, h.xa, h.xub, Fin.reduceAdd]
+  simp only [conj_mul_distrib, inv_mul_pow_mul, h.xz, h.xy, h.xa, h.xub, Fin.reduceAdd]
   simp only [mul_assoc]
 
 theorem p3_w2x :
@@ -61,7 +57,7 @@ theorem p3_conj_w2x :
       xb⁻¹ * (w * w2 * zm 2 * zm 0 * ym 2 * ub * za' 0 ^ (e₁ + e₂ + 1)) * xb := by
     rw [h.p3_w2x hR]
   refine h3.symm.trans (h4.trans ?_)
-  simp only [conj_mul', p3_conj_pow, h.xz, h.xy, h.xa, h.xub, h.xw, Fin.reduceAdd]
+  simp only [conj_mul_distrib, inv_mul_pow_mul, h.xz, h.xy, h.xa, h.xub, h.xw, Fin.reduceAdd]
   rw [h.p3_w2x hR]
 
 theorem exp_eq (hz2 : z 2 ≠ 1) : e₁ = e₂ := by

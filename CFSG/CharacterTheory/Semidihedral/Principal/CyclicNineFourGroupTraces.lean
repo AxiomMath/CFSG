@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.AlternatingFourFiveTraces
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -168,7 +169,7 @@ theorem cyclic_nine_four_group_rational_character_mod_thirty_six
       (CFSG.LyonsUnitaryFour.subgroupAverage_idempotent θ.representation V)
       (finiteOrderEigenprojection_idempotent 9
         (Units.mk0 ((9 : ℕ) : ℂ) (Nat.cast_ne_zero.mpr h9.ne')) μ rfl hμ9 _ hT9)
-    obtain ⟨n, hn⟩ := AlternatingFourFive.trace_idempotent_natural _ hidem
+    obtain ⟨n, hn⟩ := trace_idempotent_nat _ hidem
     refine ⟨n, ?_⟩
     rw [hT, ← trace_subgroupAverage_mul_eigenprojection θ V c 9 h9 μ k hμ, hn]
   choose N hN using hnat

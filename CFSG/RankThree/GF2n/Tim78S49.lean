@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Tim78S48Defs
 public import CFSG.RankThree.GF2n.Tim78S4Conj
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.GF2n.Tim78S46
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,24 +26,8 @@ theorem mem_conj_inv_mul_iff {g h x : G} {U : Subgroup G} :
 theorem card_sup_of_comm [Finite G] {X Y : Subgroup G} (hXY : X ⊓ Y = ⊥)
     (hcomm : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
     Nat.card (X ⊔ Y : Subgroup G) = Nat.card X * Nat.card Y := by
-  have := PartTwo.Sec6.card_sup_mul_card_inf (X := X) (N := Y) (le_normalizer_of_comm hcomm)
+  have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := X) (N := Y) (shift_le_normalizer_of_comm hcomm)
   rwa [hXY, Subgroup.card_bot, mul_one] at this
-
-theorem comm_sup_of_comm {X Y : Subgroup G} (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a)
-    (hY : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    ∀ a ∈ X ⊔ Y, ∀ b ∈ X ⊔ Y, a * b = b * a := by
-  intro a ha b hb
-  have hYX : Y ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_comm fun y hy x hx => (hXY x hx y hy).symm
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hYX ha
-  obtain ⟨x', hx', y', hy', rfl⟩ := exists_mul_of_mem_sup hYX hb
-  calc x * y * (x' * y') = x * (y * x') * y' := by group
-    _ = x * (x' * y) * y' := by rw [hXY x' hx' y hy]
-    _ = (x * x') * (y * y') := by group
-    _ = (x' * x) * (y' * y) := by rw [hX x hx x' hx', hY y hy y' hy']
-    _ = x' * (x * y') * y := by group
-    _ = x' * (y' * x) * y := by rw [hXY x hx y' hy']
-    _ = x' * y' * (x * y) := by group
 
 namespace Hyp4
 
@@ -51,7 +39,7 @@ theorem conj_ne_bot (g : G) : conjSubgroup g B ≠ ⊥ := by
   intro h
   apply H.B_ne_bot
   apply Subgroup.eq_bot_of_card_eq
-  have := card_conjSubgroup g B
+  have := Stroth80.natCard_conjSubgroup g B
   rw [h, Subgroup.card_bot] at this
   exact this.symm
 
@@ -65,17 +53,10 @@ theorem conj_inf_Q_ne_bot {g : G} (hg : conjSubgroup g B ≤ Q) : conjSubgroup g
   rw [inf_of_le_left hg]
   exact H.conj_ne_bot g
 
-theorem inf_eq_bot_of_conj_ne {e f : G} (h : conjSubgroup e B ≠ conjSubgroup f B) :
-    conjSubgroup e B ⊓ conjSubgroup f B = ⊥ := by
-  have e1 : conjSubgroup f B = conjSubgroup (f * e⁻¹) (conjSubgroup e B) := by
-    rw [← conjSubgroup_mul, inv_mul_cancel_right]
-  rw [e1] at h ⊢
-  exact inf_conjSubgroup_eq_bot_of_isTI (isTI_conjSubgroup H.ti e) fun h' => h h'.symm
-
 omit [Finite G] in
 theorem conj_comm {g a b : G} (ha : a ∈ conjSubgroup g B) (hb : b ∈ conjSubgroup g B) :
     a * b = b * a :=
-  comm_of_isElemAbelian (isElemAbelian_conjSubgroup H.elemAb g) ha hb
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_conjSubgroup H.elemAb g) ha hb
 
 omit [Finite G] in
 theorem conj_sq {g a : G} (ha : a ∈ conjSubgroup g B) : a * a = 1 := by
@@ -240,14 +221,14 @@ theorem tim78_4_9 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hBE1 : B ⊓ conjSubgroup g B = ⊥ := inf_conjSubgroup_eq_bot_of_isTI H.ti hgB
   have hU12 : ∀ a ∈ conjSubgroup g B ⊔ conjSubgroup h B, ∀ b ∈ conjSubgroup g B ⊔ conjSubgroup h B,
       a * b = b * a :=
-    comm_sup_of_comm (fun a ha b hb => H.conj_comm ha hb) (fun a ha b hb => H.conj_comm ha hb)
+    comm_sup_of (fun a ha b hb => H.conj_comm ha hb) (fun a ha b hb => H.conj_comm ha hb)
       hcomm
   have hcardU : Nat.card (conjSubgroup g B ⊔ conjSubgroup h B : Subgroup G) =
       Nat.card B * Nat.card B := by
-    rw [card_sup_of_comm hinf hcomm, card_conjSubgroup, card_conjSubgroup]
+    rw [card_sup_of_comm hinf hcomm, Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup]
   have hcardBE : Nat.card (B ⊔ conjSubgroup g B : Subgroup G) = Nat.card B * Nat.card B := by
     rw [card_sup_of_comm hBE1 (fun b hb e he => H.center_Q hb (H.P_le_Q (hg he))),
-      card_conjSubgroup]
+      Stroth80.natCard_conjSubgroup]
   have hE2P : conjSubgroup h B ≤ conjSubgroup g P :=
     H.conj_le_conj_P hCen hU h48 hg hh hgB hhB hcomm
   obtain ⟨x, hxP, a, ha, e, he, hae⟩ := H.exists_member_not_comm hg hgB
@@ -278,7 +259,7 @@ theorem tim78_4_9 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
         (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
     exact Subtype.ext (mul_left_cancel (h2.trans (H.conj_sq u.2).symm)).symm
   have hθsurj : Function.Surjective θ :=
-    (hθinj.bijective_of_nat_card_le (by rw [card_conjSubgroup])).2
+    (hθinj.bijective_of_nat_card_le (by rw [Stroth80.natCard_conjSubgroup])).2
   obtain ⟨u0, hu0, hu01⟩ := H.exists_ne_one_mem_conj h
   obtain ⟨e1, he1⟩ := hθsurj ⟨⁅u0, a⁆, H.commutator_mem (H.P_le_Q (hh hu0)) (H.P_le_Q haP)⟩
   have he1' : ⁅(e1 : G), a⁆ = ⁅u0, a⁆ := congrArg Subtype.val he1

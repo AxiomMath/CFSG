@@ -40,19 +40,11 @@ theorem of_classicalEven
   · exact Or.inl ⟨6, by norm_num, h6⟩
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h, h8, h6⟩)))))
 
-theorem lieModel_of_statedClassicalModel {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedClassicalModel Q t n p f) : LieModel Q t n p f := by
-  refine Or.inl ⟨?_, h⟩
-  cases t with
-  | PSL | PSU | PSp | POmegaOdd | POmegaPlus | POmegaMinus => decide
-  | G2 | F4 | E6 | E7 | E8 | twistedE6 | trialityD4
-  | twistedB2 | twistedG2 | twistedF4 | Tits => exact h.2.elim
-
 theorem of_classical {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel Q t n p f) :
     RankTwoRoute Q := by
   have hadm := h.1
   by_cases hp2 : p ≠ 2
-  · exact of_oddLieType ⟨t, n, p, f, hadm.1, hp2, hadm, lieModel_of_statedClassicalModel h⟩
+  · exact of_oddLieType ⟨t, n, p, f, hadm.1, hp2, hadm, HardMathSupport.Foote.FamilyReduction.lieModel_of_classical h⟩
   rw [not_not] at hp2
   subst hp2
   obtain ⟨-, hf1, hcond⟩ := hadm
@@ -69,13 +61,13 @@ theorem of_classical {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel 
         · obtain rfl : f = 2 := by omega
           exact Or.inl ⟨5, le_rfl,
             CFSG.LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model Q
-              (lieModel_of_statedClassicalModel h)⟩
+              (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical h)⟩
         · exact Or.inr (Or.inl (Or.inl ⟨f, hf3, h⟩))
       ·
         rcases Nat.lt_or_ge f 2 with hf2 | hf2
         · obtain rfl : f = 1 := by omega
           have h7 := CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism Q
-            (lieModel_of_statedClassicalModel h)
+            (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical h)
           refine of_oddLieType ⟨.PSL, 2, 7, 1, Nat.prime_seven, by norm_num,
             ⟨Nat.prime_seven, le_rfl, ?_⟩, h7⟩
           decide

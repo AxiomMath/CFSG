@@ -6,6 +6,7 @@ import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 import CFSG.GroupTheory.SylowInfNormal
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiComponents
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,10 +28,6 @@ theorem le_normalizer_orbitClosure (Q U : Subgroup G) :
   refine mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
   · simpa using key u hu hx
   · simpa [mul_assoc] using key u⁻¹ (inv_mem hu) hx
-
-private theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp
 
 private theorem map_conj_eq_self_of_le {A Q U : Subgroup G}
     (hUQ : U ⊓ normalizer (A : Set G) ≤ normalizer (Q : Set G)) {z : G} (hz : z ∈ U)
@@ -98,7 +95,7 @@ private theorem mem_map_conj_of_mem_normalizer (hQ : A ⊓ normalizer (Q : Set G
   change Q.map (MulAut.conj a).toMonoidHom = Q
   have h := congrArg (Subgroup.map (MulAut.conj u⁻¹).toMonoidHom) hcQ
   rwa [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj,
-    show u⁻¹ * (u * a * u⁻¹) * u = a by group, inv_mul_cancel, map_conj_one] at h
+    show u⁻¹ * (u * a * u⁻¹) * u = a by group, inv_mul_cancel, conj_map_one] at h
 
 private theorem conj_eq_coord_conj (hN : IsDirectProduct S N) {B : Subgroup G} (hB : B ∈ S)
     {n : G} (hn : n ∈ N) {q : G} (hq : q ∈ B) :
@@ -189,7 +186,7 @@ theorem isSylowTwoOf_sylow_inf_normalizer [N.Normal] (hGN : IsPGroup 2 (G ⧸ N)
     obtain ⟨u, hu, z, hz, rfl⟩ := hy'
     have huA : u ∈ normalizer (A : Set G) := by
       simpa using mul_mem hy (inv_mem (hNA hz))
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hu, huA⟩)) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hu, huA⟩)) (Subgroup.mem_sup_right hz)
   have hXN : X ⊓ N = N ⊓ U := by
     change ((U : Subgroup G) ⊓ normalizer (A : Set G)) ⊓ N = N ⊓ U
     rw [inf_assoc, inf_eq_right.mpr hNA, inf_comm]
@@ -199,11 +196,6 @@ theorem isSylowTwoOf_sylow_inf_normalizer [N.Normal] (hGN : IsPGroup 2 (G ⧸ N)
   change ¬ 2 ∣ X.relIndex (normalizer (A : Set G))
   rw [h]
   exact hUN.2.2
-
-omit [Finite G] in
-private theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K :=
-  mem_normalizer_iff_map_conj_eq.mp hg
 
 omit [Finite G] in
 private theorem map_conj_inf_of_map_conj_eq (K B : Subgroup G) {g : G}
@@ -259,7 +251,7 @@ private theorem exists_le_normalizer_map_conj [N.Normal] (hGN : IsPGroup 2 (G �
   obtain ⟨s, hs, n, hn, hsn⟩ := hg'
   change s * n = g⁻¹ at hsn
   have hU : (U : Subgroup G).map (MulAut.conj s⁻¹).toMonoidHom = U :=
-    map_conj_eq_of_mem_normalizer (le_normalizer (inv_mem hs))
+    map_conj_eq_self (le_normalizer (inv_mem hs))
   refine ⟨n⁻¹, inv_mem hn, ?_⟩
   calc H ≤ T := hHT
     _ = (U : Subgroup G).map (MulAut.conj (n⁻¹ * s⁻¹)).toMonoidHom := by
@@ -292,7 +284,7 @@ private theorem exists_mem_map_conj_inf_eq (hN : IsDirectProduct S N)
       have hPk : P₀ ⊓ A.map (MulAut.conj k).toMonoidHom =
           (P₀ ⊓ A).map (MulAut.conj k).toMonoidHom := by
         rw [map_inf_eq _ _ (MulAut.conj k).toMonoidHom (MulAut.conj k).injective,
-          map_conj_eq_of_mem_normalizer (hHP hk)]
+          map_conj_eq_self (hHP hk)]
       rw [hPk, hPA', Subgroup.map_conj_map_conj Q a k,
         Subgroup.map_conj_map_conj Q (k * a) (k * a⁻¹ * k⁻¹),
         show k * a⁻¹ * k⁻¹ * (k * a) = k by group]
@@ -303,12 +295,12 @@ private theorem exists_mem_map_conj_inf_eq (hN : IsDirectProduct S N)
   have hpart : ∀ B ∈ S, P₀.map (MulAut.conj c).toMonoidHom ⊓ B =
       (P₀ ⊓ B).map (MulAut.conj (f B)).toMonoidHom := fun B hB => by
     rw [← map_conj_inf_of_map_conj_eq P₀ B
-        (map_conj_eq_of_mem_normalizer (hN.le_normalizer hB hc)),
+        (map_conj_eq_self (hN.le_normalizer hB hc)),
       map_conj_eq_map_conj_coord hN hB hc (inf_le_right : P₀ ⊓ B ≤ B), hcf B hB]
   refine ⟨c, hc, fun h hh => ?_, fun B hB hn => ?_⟩
   · rw [hpart _ (hSG h A hA)]
     exact hforb _ (hSG h A hA) h hh rfl
-  · rw [hpart B hB, hfoff B hB hn, map_conj_one]
+  · rw [hpart B hB, hfoff B hB hn, conj_map_one]
 
 omit [Finite G] in
 private theorem le_normalizer_of_inf_eq {H P₀ P' : Subgroup G}
@@ -332,19 +324,19 @@ private theorem le_normalizer_of_inf_eq {H P₀ P' : Subgroup G}
       rintro ⟨k, hk, hkB⟩
       refine hex ⟨h⁻¹ * k, mul_mem (inv_mem hh) hk, ?_⟩
       rw [← Subgroup.map_conj_map_conj A k h⁻¹, hkB, Subgroup.map_conj_map_conj, inv_mul_cancel,
-        map_conj_one]
+        conj_map_one]
     calc (P' ⊓ B).map (MulAut.conj h).toMonoidHom
         = (P₀ ⊓ B).map (MulAut.conj h).toMonoidHom := by rw [hoff B hB hex]
       _ = P₀ ⊓ B.map (MulAut.conj h).toMonoidHom := by
         rw [map_inf_eq _ _ (MulAut.conj h).toMonoidHom (MulAut.conj h).injective,
-          map_conj_eq_of_mem_normalizer (hHP hh)]
+          map_conj_eq_self (hHP hh)]
       _ = P' ⊓ B.map (MulAut.conj h).toMonoidHom := (hoff _ (hSG h B hB) hB').symm
       _ ≤ P' := inf_le_left
   intro h hh
   rw [mem_normalizer_iff_map_conj_eq]
   refine le_antisymm (key h hh) ?_
   have h' := map_mono (f := (MulAut.conj h).toMonoidHom) (key h⁻¹ (inv_mem hh))
-  rwa [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one] at h'
+  rwa [Subgroup.map_conj_map_conj, mul_inv_cancel, conj_map_one] at h'
 
 private theorem map_conj_orbitClosure_props [N.Normal] (hN : IsDirectProduct S N)
     (hSG : ∀ g : G, ∀ J ∈ S, J.map (MulAut.conj g).toMonoidHom ∈ S) (hA : A ∈ S)
@@ -361,11 +353,11 @@ private theorem map_conj_orbitClosure_props [N.Normal] (hN : IsDirectProduct S N
       A.map (MulAut.conj u).toMonoidHom = Q.map (MulAut.conj (y * u)).toMonoidHom := by
     intro u hu
     rw [← map_conj_inf_of_map_conj_eq (orbitClosure Q U) _
-        (map_conj_eq_of_mem_normalizer (hN.le_normalizer (hSG u A hA) hy)),
+        (map_conj_eq_self (hN.le_normalizer (hSG u A hA) hy)),
       orbitClosure_inf_map_conj hN hSG hA hQA hUQ hu, Subgroup.map_conj_map_conj]
   refine ⟨h1, map_conj_orbitClosure_le fun u hu => le_sSup ⟨_, hSG u A hA, (h1 u hu).symm⟩, ?_⟩
   have hNy : N.map (MulAut.conj y).toMonoidHom = N :=
-    map_conj_eq_of_mem_normalizer (by rw [normalizer_eq_top]; exact mem_top y)
+    map_conj_eq_self (by rw [normalizer_eq_top]; exact mem_top y)
   calc N ⊓ normalizer (((orbitClosure Q U).map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G)
       = (N ⊓ normalizer (orbitClosure Q U : Set G)).map (MulAut.conj y).toMonoidHom := by
         rw [map_inf_eq _ _ (MulAut.conj y).toMonoidHom (MulAut.conj y).injective, hNy,
@@ -416,14 +408,14 @@ theorem exists_odd_index_inf_eq [N.Normal] (hN : IsDirectProduct S N)
   obtain ⟨T, hT, hTQ⟩ := hTQ
   obtain ⟨R, hTR⟩ := hT.2.1.exists_le_sylow
   have hRQ : (R : Subgroup G) ⊓ normalizer (A : Set G) ≤ normalizer (Q : Set G) :=
-    (PermSylowTwo.le_of_isSylowTwoOf_of_isPGroup hT (le_inf hTR hT.1) inf_le_right
+    (Quasithin.H13.NQCore.le_of_sylowTwo hT (le_inf hTR hT.1) inf_le_right
       (R.isPGroup.to_le inf_le_left)).trans hTQ
   have hRS : ∀ B ∈ S, ∃ u ∈ (R : Subgroup G), A.map (MulAut.conj u).toMonoidHom = B :=
     fun B hB => exists_mem_sylow_map_conj_eq hGN R (hN.le_normalizer hA) (hS B hB)
   obtain ⟨x, hx, hHx⟩ :=
     exists_le_normalizer_map_conj hGN R (le_normalizer_orbitClosure Q R) hH
   have hxA := (map_conj_orbitClosure_props hN hSG hA hRS hQA hQ hRQ hx).1 1 (one_mem _)
-  rw [map_conj_one, mul_one] at hxA
+  rw [conj_map_one, mul_one] at hxA
   obtain ⟨c, hc, horb, hoff⟩ := exists_mem_map_conj_inf_eq hN hSG hA hQA hHQ hHx hx hxA
   rw [Subgroup.map_conj_map_conj (orbitClosure Q (R : Subgroup G)) x c] at horb hoff
   obtain ⟨hPu, hPle, hPN⟩ :=
@@ -434,10 +426,10 @@ theorem exists_odd_index_inf_eq [N.Normal] (hN : IsDirectProduct S N)
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp fun h => R.not_dvd_index
       (h.trans (index_dvd_of_le (le_normalizer_orbitClosure Q R))))
   · have h := horb 1 (one_mem H)
-    rwa [map_conj_one, map_conj_one] at h
+    rwa [conj_map_one, conj_map_one] at h
   · obtain ⟨u, hu, rfl⟩ := hRS B hB
     refine ⟨c * x * u, ?_, hPu u hu⟩
     rw [← Subgroup.map_conj_map_conj A u (c * x)]
-    exact map_conj_eq_of_mem_normalizer (hN.le_normalizer hB (mul_mem hc hx))
+    exact map_conj_eq_self (hN.le_normalizer hB (mul_mem hc hx))
 
 end CFSG.GroupTheory

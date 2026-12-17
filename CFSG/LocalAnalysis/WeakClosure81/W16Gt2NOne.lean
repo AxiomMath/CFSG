@@ -29,7 +29,7 @@ theorem conjSubgroup_le_inf_cTilde (h1 : W16One G) (hS : Std15 G)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex)
+    exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex)
       (le_conjClosure (U ⊔ V₀) H (Subgroup.mem_sup_right hw)) (hYI hx)
   exact le_inf hYR (le_inf hYC hYcent)
 
@@ -42,7 +42,7 @@ theorem exists_comm_eq_of_conjSubgroup (h1 : W16One G) (hS : Std15 G)
     change conjSubgroup V₀ g ≤ F11.CTilde M V₀ V ⊓ centralizer (V₀ : Set G)
     exact (conjSubgroup_le_inf_cTilde h1 hS c).trans inf_le_right
   have hmem : ∀ x : ↥Y, (x : G) * v * (x : G)⁻¹ * v⁻¹ ∈ V₀ := fun x =>
-    (FourteenTwo.mem_cTilde_iff_comm.1 (hYA x.2).1).2.2 v hv
+    (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hYA x.2).1).2.2 v hv
   let f : ↥Y → ↥V₀ := fun x => ⟨(x : G) * v * (x : G)⁻¹ * v⁻¹, hmem x⟩
   have hinj : Function.Injective f := by
     intro x y hxy
@@ -82,7 +82,7 @@ theorem exists_comm_eq_of_conjSubgroup (h1 : W16One G) (hS : Std15 G)
       exact hvU hv_mem
   have hcard : Nat.card ↥V₀ ≤ Nat.card ↥Y := by
     change Nat.card ↥V₀ ≤ Nat.card ↥(conjSubgroup V₀ g)
-    exact (E3.card_conjSubgroup V₀ g).symm.le
+    exact (S153E.card_conjSubgroup153 V₀ g).symm.le
   have hbij : Function.Bijective f := hinj.bijective_of_nat_card_le hcard
   obtain ⟨x, hx⟩ := hbij.2 ⟨w, hw⟩
   exact ⟨x.1, x.2, by simpa [f] using congrArg Subtype.val hx⟩
@@ -142,7 +142,7 @@ theorem conjSubgroup_sup_eq (c : Cfg1620 M V₀ V U S R H g B) {b : G}
     intro y hy x hx
     have hxV : x ∈ V := (sup_le c.cex.le c.cex.hyp.h6.le) hx
     have hcomm : y * x * y⁻¹ * x⁻¹ ∈ V₀ :=
-      (FourteenTwo.mem_cTilde_iff_comm.1 hy).2.2 x hxV
+      (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hy).2.2 x hxV
     have hmem : (y * x * y⁻¹ * x⁻¹) * x ∈ U ⊔ V₀ :=
       (U ⊔ V₀).mul_mem (Subgroup.mem_sup_right hcomm) hx
     rw [show (y * x * y⁻¹ * x⁻¹) * x = y * x * y⁻¹ by group] at hmem

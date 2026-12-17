@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +47,7 @@ theorem uc22pwlie_ConclAt.of_mulEquiv {Ep : ∀ (Y : Type) [Group Y], Subgroup Y
     have h3 : ψ g (e.symm y) ∈ (E' ⊔ U.map e.toMonoidHom).map e.symm.toMonoidHom := by
       rw [Subgroup.mem_map_equiv]
       simpa using h2
-    rwa [Subgroup.map_sup, uc22pwlie_map_map_symm] at h3
+    rwa [Subgroup.map_sup, map_symm_map_equiv] at h3
   · rintro g x hx
     have hx' : e x ∈ oPi {p | p.Prime ∧ p ∣ 2 ^ m' - 1} E' := uc22pwlie_oPi_le_comap e _ E' hx
     have h1 := hE'α g (e x) hx'

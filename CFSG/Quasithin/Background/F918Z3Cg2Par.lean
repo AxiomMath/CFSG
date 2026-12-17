@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z3Cb
 public import CFSG.Quasithin.Background.F918Z6Symm
 public import CFSG.Quasithin.Background.F918Z3Ca
 public import CFSG.Quasithin.Background.F918Z3D
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.Quasithin
 open scoped Matrix
 
 namespace Z3Cg2
-
-theorem exists_card_eq_two_pow (F : Type) [Field F] [Finite F] [CharP F 2] :
-    ∃ e : ℕ, Nat.card F = 2 ^ e := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 section Params
 
@@ -30,7 +25,7 @@ theorem params_of_orth [CharP F 2] (hd : 3 ≤ d) (hM : IsMatModel D X β ρ σ)
     (hI0 : I ≠ ⊥) (hIinv : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (hImin : ∀ U ≤ I, (∀ y ∈ D, ∀ v ∈ U, y v ∈ U) → U = ⊥ ∨ U = I) {a : ℕ}
     (hO : OrthMinusData D I a) : d = 4 ∧ Nat.card F = 2 ^ a := by
-  obtain ⟨e, he⟩ := exists_card_eq_two_pow F
+  obtain ⟨e, he⟩ := RankThree.GF2n.Stroth80.endgK_card_eq_two_pow F
   obtain ⟨F₀, _, _, _, hcard, hcomm⟩ := hO.scalars
   have hae : a ∣ e := Z3D.dvd_of_smul_comm hM hI0 hIinv hImin hcomm hcard he
   obtain ⟨k, rfl⟩ := hae
@@ -68,15 +63,10 @@ theorem card_V_orth (β : V ≃* Multiplicative (Matrix (Fin d) (Fin d) F)) {a :
 
 end Params
 
-theorem isPSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n p f : ℕ}
-    (h : IsPSL n p f Y) : IsPSL n p f X := by
-  obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e.trans e'⟩⟩
-
 theorem isPSL_X {V : Type} [CommGroup V] {D X : Subgroup (MulAut V)} {s : MulAut V}
     (hDX : X = D.map (MulAut.conj s).toMonoidHom) {n p f : ℕ} (h : IsPSL n p f ↥D) :
     IsPSL n p f ↥X :=
-  isPSL_of_mulEquiv (conjEquivOfEq hDX).symm h
+  SmithD37.isPSL_transfer (conjEquivOfEq hDX).symm h
 
 end Z3Cg2
 

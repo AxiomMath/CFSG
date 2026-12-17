@@ -5,6 +5,7 @@ import CFSG.RankThree.Transfer.PGroup
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem rootLieFacts_psu (hLie : SpPSULieFacts) {L : Type} [Group L] [Finite L] 
     (hm : 4 ≤ m) (hL : IsPSUGp L m n) {R Sy : Subgroup L} (hR : IsUnitaryRootGroup L m n R)
     (hSy : ∃ P : Sylow 2 L, (P : Subgroup L) = Sy) (hRSy : Sy ≤ Subgroup.normalizer (R : Set L))
     (hle : R ≤ Sy) : RootLieFacts L R Sy 2 where
-  center := center_eq_bot_of_isPSUGp hm hL
+  center := wc85ex_center_eq_bot_of_isPSUGp hm hL
   out α β hα hβ hcomm _ _ hα' hβ' := hLie.out L m n hm (Or.inr hL) α β hα hβ hcomm hα' hβ'
   fix α g hg hg2 hα hc hS hR' hX :=
     hLie.fix L m n R Sy (Or.inr ⟨hm, hL, hR, hSy, hRSy, hle⟩) α g hg hg2 hα hc hS hR' hX
@@ -136,15 +137,6 @@ private theorem w85g_sq_eq_one_of_conj_eq {L : Type} [Group L] (hZ : Subgroup.ce
     exact this.symm
   rwa [hZ, Subgroup.mem_bot] at hc
 
-private theorem w85g_comm_of_exp {U : Type} [Group U] (hexp : ∀ u : U, u * u = 1) :
-    ∀ u v : U, u * v = v * u := by
-  intro u v
-  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right (hexp u)
-  have hv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hexp v)
-  calc u * v = (u * v)⁻¹ := (inv_eq_of_mul_eq_one_right (hexp (u * v))).symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by rw [hu, hv]
-
 private theorem w85g_mem_sylow_of_conj_eq {L : Type} [Group L] [Finite L]
     {Sy : Subgroup L} (hSyl : ∃ P : Sylow 2 L, (P : Subgroup L) = Sy)
     (hZ : Subgroup.center L = ⊥) {U : Type} [Group U] (α : U →* MulAut L)
@@ -164,7 +156,7 @@ private theorem w85g_exists_inner_of_two_lt_card {L : Type} [Group L] [Finite L]
     (hU : 2 < Nat.card U) :
     ∃ u₀ : U, u₀ ≠ 1 ∧ α u₀ ∈ (MulAut.conj : L →* MulAut L).range := by
   by_contra h
-  have hcomm : ∀ u v : U, u * v = v * u := w85g_comm_of_exp hexp
+  have hcomm : ∀ u v : U, u * v = v * u := exp_two_comm hexp
   have houter : ∀ w : U, w ≠ 1 → α w ∉ (MulAut.conj : L →* MulAut L).range := by
     intro w hw hmem
     exact h ⟨w, hw, hmem⟩
@@ -210,7 +202,7 @@ private theorem w85g_steps_four_five_core {L : Type} [Group L] [Finite L]
     · refine hL.fix (α u) g₀ hg₀_sy (w85g_sq_eq_one_of_conj_eq hL.center α hexp hg₀) ?_ ?_
         (hSy u) (hR u) ?_
       · rw [← map_mul, hexp u, map_one]
-      · rw [hg₀, ← map_mul, ← map_mul, w85g_comm_of_exp hexp u u₀]
+      · rw [hg₀, ← map_mul, ← map_mul, exp_two_comm hexp u u₀]
       · intro X hX
         rw [← w85g_map_conj_eq_iff_conjSubgroup, hg₀]
         exact ⟨fun h => hstar u hu X hX h u₀, fun h => hstar u₀ hu₀ne X hX h u⟩

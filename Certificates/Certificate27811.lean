@@ -5,6 +5,8 @@ import Certificates.Kernel.Sporadic.OddCore.F1K27811
 import Certificates.Kernel.Sporadic.OddCore.J2CnF
 import Certificates.Kernel.Sporadic.OddCore.J3PGGlue
 import Certificates.Kernel.SporSch.J3K426.Sift
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 namespace CertificateChecks.Batch27811
 
@@ -13,19 +15,8 @@ open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCo
 open CFSG.Monster.B.Co2.Native CFSG.EvenSporadicStandard.Fin76b.S16 CFSG.Sporadic.Schreier.Native
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.F27811
 
-theorem strictN_id (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_id (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem pows (n w P : Nat) : Pows n w P (ppw n w P) :=
-  ⟨rfl, fun e => strictN_id (ppw n w P e) (fun q => pcomp n w (mask w) P q)⟩
-
-theorem not_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
+  ⟨rfl, fun e => PF.strictN_eqP (ppw n w P e) (fun q => pcomp n w (mask w) P q)⟩
 
 theorem f1_of {n w t r u : Nat} {sr su : Bool} {sift : Table → Bool} (hn : n < 2 ^ 32)
     (h : f1K n w t r u sr su = true) (ht : permOK n (tabT (unpack n w t)) = true)
@@ -33,7 +24,7 @@ theorem f1_of {n w t r u : Nat} {sr su : Bool} {sift : Table → Bool} (hn : n <
     (hsu : su = true → sift (tabT (unpack n w u)) = true) :
     f1Check n sift (tabT (unpack n w t)) (tabT (unpack n w r)) (tabT (unpack n w u)) = true := by
   unfold f1K at h
-  rw [strictB_id] at h
+  rw [Raw.strictB_eq] at h
   simp only [bAnd_iff] at h
   obtain ⟨hsz, hci, hct, hcr, hcu, hcri, hir, hiu, sr', su', crt, cut, r8, r4, uu, uru, hall⟩ := h
   have hid : idT n = tabT (unpack n w (pidn n w)) := by rw [idT_tabT, idA_eq hsz]
@@ -50,12 +41,12 @@ theorem f1_of {n w t r u : Nat} {sr su : Bool} {sift : Table → Bool} (hn : n <
     tblEq_unpack (canonK_pcomp (canonK_pcomp hcu hcr) hcu) hcri]
   simp only [pw, te]
   simp only [ht, permOK_unpack hcr hir, permOK_unpack hcu hiu, hsr sr', hsu su', crt, cut, r8,
-    not_of_bIf r4, uu, invOK_unpack hcr hcri hir, uru, hall, Bool.not_false, Bool.and_self]
+    MaxD2.bnot_e r4, uu, invOK_unpack hcr hcri hir, uru, hall, Bool.not_false, Bool.and_self]
 
 theorem f1K_canon {n w t r u : Nat} {sr su : Bool} (h : f1K n w t r u sr su = true) :
     canonK n w (mask w) (n * w) r = true ∧ canonK n w (mask w) (n * w) u = true := by
   unfold f1K at h
-  rw [strictB_id] at h
+  rw [Raw.strictB_eq] at h
   simp only [bAnd_iff] at h
   exact ⟨h.2.2.2.1, h.2.2.2.2.1⟩
 
@@ -68,7 +59,7 @@ theorem j2Tb_eq {k : Nat} (hk : k < 14) : j2Tb k = tabT (unpack 315 9 (TS16J2T.F
 
 theorem j3Tb_eq {k : Nat} (hk : k < 13) : j3Tb k = tabT (unpack 6156 13 (TS16J3P k)) := by
   have h : natArr (j3Tb k) = unpack 6156 13 (TS16J3P k) := by
-    have h := CFSG.KS.Join.hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13)
+    have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13)
       TS16J3T.all ts16_join (by norm_num) k hk
     rw [← TS16J3T.eq] at h
     exact h

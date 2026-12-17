@@ -4,6 +4,8 @@ module
 public import CFSG.Quasithin.Background.C1GNA7Base
 public import CFSG.Quasithin.Background.C1GNInputs
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,23 +17,6 @@ open scoped commutatorElement
 namespace C1GN
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem thompsonJ_le_baum (T : Subgroup G) : thompsonJ T ≤ baum T := by
-  refine le_inf (thompsonJ_le T) ?_
-  intro j hj
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  exact (Subgroup.mem_centralizer_iff.1 (omegaOneCenterOf_le_centerOf (thompsonJ T) he).2 j hj).symm
-
-omit [Finite G] in
-theorem conjSub_le_of_mem {M K : Subgroup G} {t : G} (ht : t ∈ M) (hK : K ≤ M) :
-    B6.conjSub t K ≤ M := by
-  intro x hx
-  have h : t⁻¹ * x * t ∈ K := B6.mem_conjSub.1 hx
-  have h2 : t * (t⁻¹ * x * t) * t⁻¹ ∈ M := M.mul_mem (M.mul_mem ht (hK h)) (M.inv_mem ht)
-  have h3 : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
-  rwa [h3] at h2
 
 omit [Finite G] in
 theorem conjClosure_eq_iSup {T : Subgroup G} {r : ℕ} (K : Fin r → Subgroup G)
@@ -63,15 +48,6 @@ theorem isChiBlock_of_isChi0Block {X U K : Subgroup G} (hX : IsBlock2 X K) (h : 
   · exact Or.inl h
   · exact Or.inr ⟨3, by decide, le_rfl, h⟩
   · exact Or.inr ⟨5, by decide, by norm_num, h⟩
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {L J : Subgroup G}
-    (hJ : J ≤ Subgroup.normalizer (L : Set G)) : ⁅L, J⁆ ≤ L := by
-  refine Subgroup.commutator_le.2 fun l hl j hj => ?_
-  have h1 : j * l⁻¹ * j⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hJ hj) l⁻¹).1 (L.inv_mem hl)
-  have h2 : ⁅l, j⁆ = l * (j * l⁻¹ * j⁻¹) := by simp only [commutatorElement_def]; group
-  rw [h2]
-  exact L.mul_mem hl h1
 
 theorem isTwoReducedIn_VZ {X T : Subgroup G} (hX : CharTwo X) (hT : IsSylowTwoOf T X) :
     IsTwoReducedIn X (VZ T X) :=
@@ -138,9 +114,9 @@ theorem exists_chiBlock_of_chi0Block {C₁ C₂ : Subgroup G → Subgroup G}
     have hbaum : baum T ≤ Subgroup.normalizer (L : Set G) :=
       h116 X T (VZ T X) L hX (isTwoReducedIn_VZ hX hT) hT hLchi hnotLJ
     have hJN : thompsonJ T ≤ Subgroup.normalizer (L : Set G) := (thompsonJ_le_baum T).trans hbaum
-    have hNL : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_of_le_normalizer hJN
+    have hNL : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_left_of_le_normalizer hJN
     have hLN : L ≤ Subgroup.normalizer ((⁅L, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left L (thompsonJ T)
+      Subgroup.normalizer_commutator_ge_left L (thompsonJ T)
     have hEq : ⁅L, thompsonJ T⁆ = L :=
       isShort2_eq_of_isAltQuotient hLblock.1 hm hm3 hmL hNL hLN hnotLJ
     exact ⟨L, hLchi, hEq, hKL, fun hLM => hKM (hKL.trans hLM)⟩

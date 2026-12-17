@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.BTupISound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
 
 public section
 
@@ -474,9 +475,6 @@ theorem bor4_iff (a b c d : Bool) :
       a = true ∨ b = true ∨ c = true ∨ d = true := by
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
-theorem bor2_iff (a b : Bool) : bIf(a, true, b) = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem card_fin5 (P : Fin 5 → Prop) (f : Nat → Bool) (hf : ∀ k : Fin 5, f k.val = true ↔ P k) :
     Nat.card {k : Fin 5 // P k} = btCntN 5 f := by
   classical
@@ -686,7 +684,7 @@ theorem f11_of (R : Rec X K) (hI : invK K 15 = true) (hV : vK K VP = true)
     · rw [card_fin5 _ _ hn]
       exact Nat.eq_of_beq_eq_true hcnt
     · have ty := tb_el R hy60
-      rw [CFSG.KS.Raw.Orb.strictB_eq, bor2_iff, tb_beq_iff (tb_cmpT ty tx) (tb_cmpT tx ty),
+      rw [CFSG.KS.Raw.Orb.strictB_eq, CFSG.bIfT_iff, tb_beq_iff (tb_cmpT ty tx) (tb_cmpT tx ty),
         tb_beq_iff (tb_cmpT ty tx) (tb_cmpT (tb_cmpT tx tx) ty)] at hyc
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul,
         Subgroup.coe_inv, ← hsx, conj_iff, pow_two]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcE78
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalTwisted
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -113,7 +115,7 @@ theorem exists_conj_into_complement [Finite K] {τ : Tag} [Finite (ModGL τ K)]
     rintro _ ⟨q, hq, rfl⟩
     exact hQP hq
   have hPN : Ppar ≤ Subgroup.normalizer (Qrad : Set (GamL τ K)) := by
-    refine le_normalizer_of_conj_mem fun s hs y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs y hy => ?_
     obtain ⟨q, hq, rfl⟩ := hy
     rw [conj_inl]
     refine ⟨conjAct τ K s q, ?_, rfl⟩

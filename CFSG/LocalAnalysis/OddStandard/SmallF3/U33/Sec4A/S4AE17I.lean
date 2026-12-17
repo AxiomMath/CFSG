@@ -20,11 +20,6 @@ private theorem map_conj_centralizes {E : Subgroup G} {a c : G}
   have key := congrArg (MulAut.conj c) (h d hd)
   simpa only [map_mul, MulEquiv.coe_toMonoidHom] using key
 
-omit [Finite G] in
-private theorem mem_conj_map {E : Subgroup G} {c a : G} (ha : a ∈ E) :
-    c * a * c⁻¹ ∈ E.map (MulAut.conj c).toMonoidHom :=
-  (mem_map_conj (g := c) (E := E)).mpr ⟨a, ha, rfl⟩
-
 theorem e17_no_gamma (h : L41GPh16 t L S x₁ x₂ lam rho) {γ : G} {E : Subgroup G}
     (hE : E ≤ centralizer ({lam * t} : Set G)) (hE2 : IsPGroup 2 E) (h32 : 32 ≤ Nat.card E)
     (hγE : γ ∈ E) (hcomm : ∀ e ∈ E, e * γ = γ * e) : γ ^ 4 = 1 := by
@@ -65,7 +60,7 @@ theorem e17_no_gamma (h : L41GPh16 t L S x₁ x₂ lam rho) {γ : G} {E : Subgro
       _ = Nat.card E := Subgroup.card_map_of_injective (MulAut.conj g₀⁻¹).injective
   let w : G := MulAut.conj k (MulAut.conj g₀⁻¹ γ)
   have hwE'' : w ∈ E'' :=
-    mem_conj_map (E := E') (c := k) (mem_conj_map (E := E) (c := g₀⁻¹) hγE)
+    conj_mem_conj_map (E := E') (g := k) (conj_mem_conj_map (E := E) (g := g₀⁻¹) hγE)
   have hwS : w ∈ S := hE''S hwE''
   have hE'comm : ∀ e ∈ E', e * MulAut.conj g₀⁻¹ γ = MulAut.conj g₀⁻¹ γ * e := by
     have hmain := map_conj_centralizes (E := E) (a := γ) (c := g₀⁻¹) hcomm

@@ -6,6 +6,11 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OneCls
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt41
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cls
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93L4G
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -52,35 +57,6 @@ theorem KindFactorAll.card_dvd {k : Kind} {Y : Type} [Group Y] (h : KindFactorAl
     exact (hs.card_dvd).trans ((card_alt_dvd_factorial n (by omega)).trans
       (Nat.factorial_dvd_factorial (by omega)))
 
-theorem exists_mul_of_mem_sup' {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
 theorem isSection_of_commuting_sup {B : Type*} [Group B] {Y : Type*} [Group Y] [IsSimpleGroup Y]
     {L₁ L₂ : Subgroup B} (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
     (h : IsSection Y ↥(L₁ ⊔ L₂)) : IsSection Y ↥L₁ ∨ IsSection Y ↥L₂ := by
@@ -115,7 +91,7 @@ theorem isSection_of_commuting_sup {B : Type*} [Group B] {Y : Type*} [Group Y] [
       (Subgroup.inclusion (le_sup_right : L₂ ≤ L₁ ⊔ L₂))) ?_ h2
     intro q
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm w.2
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm w.2
     refine ⟨⟨b, hb⟩, ?_⟩
     show (QuotientGroup.mk (⟨b, Subgroup.mem_sup_right hb⟩ : ↥(L₁ ⊔ L₂)) : ↥(L₁ ⊔ L₂) ⧸ L₁.subgroupOf (L₁ ⊔ L₂)) = _
     have hw : w = (⟨a, Subgroup.mem_sup_left ha⟩ : ↥(L₁ ⊔ L₂)) * ⟨b, Subgroup.mem_sup_right hb⟩ := Subtype.ext hab
@@ -123,21 +99,6 @@ theorem isSection_of_commuting_sup {B : Type*} [Group B] {Y : Type*} [Group Y] [
     have : (QuotientGroup.mk (⟨a, Subgroup.mem_sup_left ha⟩ : ↥(L₁ ⊔ L₂)) : ↥(L₁ ⊔ L₂) ⧸ L₁.subgroupOf (L₁ ⊔ L₂)) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr ha)
     rw [this, one_mul]
-
-theorem isSolvable_sup_of_commute {B : Type*} [Group B] {A C : Subgroup B}
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) [Group.IsSolvable ↥A] [Group.IsSolvable ↥C] :
-    Group.IsSolvable ↥(A ⊔ C) := by
-  let f : ↥A × ↥C →* B := (A.subtype).noncommCoprod C.subtype (fun a c => hcomm a a.2 c c.2)
-  have hrange : f.range = A ⊔ C := by
-    apply le_antisymm
-    · rintro _ ⟨⟨a, c⟩, rfl⟩
-      exact Subgroup.mul_mem_sup a.2 c.2
-    · intro x hx
-      obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm hx
-      exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), rfl⟩
-  have : Group.IsSolvable ↥f.range := Group.isSolvable_of_surjective f.rangeRestrict_surjective
-  rw [← hrange]
-  exact this
 
 section Bar
 
@@ -177,28 +138,6 @@ theorem isSection_alt_of_cover {z : G} {n : ℕ} (hc : IsDoubleCoverOfAlt (Centr
   rcases h.dichotomy (center (CentralizerBar z)) with h1 | h2
   · exact absurd (h1.isSolvable inferInstance) hns
   · exact IsSection.of_equiv e.symm h2
-
-theorem isSolvable_cbar_m12 {z : G} {S : Subgroup G} (h : Stage1M12 G z S) :
-    Group.IsSolvable (CentralizerBar z) := by
-  obtain ⟨A, B, hprod, ⟨eA⟩, ⟨eB⟩, -⟩ := h.W_shape
-  obtain ⟨hsup, hcomm, -⟩ := hprod
-  obtain ⟨hWn, ⟨eq⟩⟩ := h.quot
-  have hQ8 : Group.IsSolvable (QuaternionGroup 2) := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hp : IsPGroup 2 (QuaternionGroup 2) :=
-      IsPGroup.of_card (n := 3) (by rw [Nat.card_eq_fintype_card, QuaternionGroup.card]; norm_num)
-    have := hp.isNilpotent
-    infer_instance
-  have hA : Group.IsSolvable ↥A := Group.isSolvable_of_isSolvable_injective (f := eA.toMonoidHom) eA.injective
-  have hB : Group.IsSolvable ↥B := Group.isSolvable_of_isSolvable_injective (f := eB.toMonoidHom) eB.injective
-  have hW : Group.IsSolvable ↥(WBar z) := by
-    rw [← hsup]
-    exact isSolvable_sup_of_commute hcomm
-  have := hWn
-  have hP3 : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
-  have hq : Group.IsSolvable (CentralizerBar z ⧸ WBar z) :=
-    Group.isSolvable_of_isSolvable_injective (f := eq.toMonoidHom) eq.injective
-  exact Group.isSolvable_of_ker_le_range (WBar z).subtype (QuotientGroup.mk' (WBar z)) (by simp)
 
 end Bar
 
@@ -253,29 +192,6 @@ theorem kindFactor_of_section_sec {G : Type} [Group G] [Finite G] {z : G}
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem cenConj_nonempty {z x : G} (c : G) (hc : c * z * c⁻¹ = x) :
-    Nonempty (↥(centralizer ({z} : Set G)) ≃* ↥(centralizer ({x} : Set G))) := by
-  have hmem : ∀ g : G, g ∈ centralizer ({z} : Set G) → c * g * c⁻¹ ∈ centralizer ({x} : Set G) := by
-    intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← hc]
-    calc c * g * c⁻¹ * (c * z * c⁻¹) = c * (g * z) * c⁻¹ := by group
-      _ = c * (z * g) * c⁻¹ := by rw [hg]
-      _ = c * z * c⁻¹ * (c * g * c⁻¹) := by group
-  have hmem' : ∀ g : G, g ∈ centralizer ({x} : Set G) → c⁻¹ * g * c ∈ centralizer ({z} : Set G) := by
-    intro g hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← hc] at hg
-    have : g * (c * z * c⁻¹) = (c * z * c⁻¹) * g := hg
-    calc c⁻¹ * g * c * z = c⁻¹ * (g * (c * z * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * z * c⁻¹) * g) * c := by rw [this]
-      _ = z * (c⁻¹ * g * c) := by group
-  exact ⟨{ toFun := fun g => ⟨c * g * c⁻¹, hmem g g.2⟩
-           invFun := fun g => ⟨c⁻¹ * g * c, hmem' g g.2⟩
-           left_inv := fun g => Subtype.ext (by simp [mul_assoc])
-           right_inv := fun g => Subtype.ext (by simp [mul_assoc])
-           map_mul' := fun g h => Subtype.ext (by simp [mul_assoc]) }⟩
 
 end Conj
 
@@ -444,3 +360,38 @@ theorem layerBar_kindFactor (hInv : InvSec) {G : Type} [Group G] [Finite G] {z :
   exact hInv G z k S hctx x hxord (↥K ⧸ center ↥K) hns h3
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.EL3
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage12
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+public theorem kindFactorAll_of_equiv {k : Kind} {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
+    (h : KindFactorAll k Y) : KindFactorAll k T := by
+  have hL2 : IVK.IsL2 Y (fun r => Odd r ∧ 5 ≤ r) → IVK.IsL2 T (fun r => Odd r ∧ 5 ≤ r) := by
+    rintro ⟨F, hF, hFin, hP, ⟨f⟩⟩
+    exact ⟨F, hF, hFin, hP, ⟨e.symm.trans f⟩⟩
+  have hSec : ∀ {B : Type} [Group B], IsSection Y B → IsSection T B := by
+    rintro B _ ⟨U, φ, hφ⟩
+    exact ⟨U, e.toMonoidHom.comp φ, e.surjective.comp hφ⟩
+  cases k with
+  | g2 => exact hL2 h
+  | psp4 => exact hL2 h
+  | m12 => exact hL2 h
+  | l4 ε =>
+    rcases h with h | h
+    · exact Or.inl (hL2 h)
+    · exact Or.inr (hSec h)
+  | mcl =>
+    obtain ⟨n, h1, h2, h3⟩ := h
+    exact ⟨n, h1, h2, hSec h3⟩
+  | ly =>
+    obtain ⟨n, h1, h2, h3⟩ := h
+    exact ⟨n, h1, h2, hSec h3⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.EL3

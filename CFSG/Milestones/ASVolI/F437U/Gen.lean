@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompE
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Milestones.ASVolI.F437.Defs
 public import CFSG.Quasithin.H13.U4ParRecog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,10 +29,6 @@ variable {X : Type} [Group X]
 
 theorem burnsideF437U_mem_fix {γ : X →* X} {x : X} : x ∈ burnsideF437U_fix γ ↔ γ x = x :=
   Iff.rfl
-
-theorem burnsideF437U_mem_map_conj {H : Subgroup X} {a y : X} :
-    y ∈ H.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * y * a ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem burnsideF437U_act_mul_fix (γ : X →* X) {a s : X} (hs : γ s = s) (x : X) :
     (a * s) * γ ((a * s)⁻¹ * x * (a * s)) * (a * s)⁻¹ = a * γ (a⁻¹ * x * a) * a⁻¹ := by
@@ -69,7 +66,7 @@ theorem burnsideF437U_cenIn_map (φ : X →* E) (hφ : Function.Injective φ) (�
   · rintro ⟨⟨y, hy, rfl⟩, hc0⟩
     have hc : φ y * fb = fb * φ y := Subgroup.mem_centralizer_singleton_iff.mp hc0
     refine ⟨y, Subgroup.mem_inf.mpr ⟨hy, ?_⟩, rfl⟩
-    rw [burnsideF437U_mem_map_conj, burnsideF437U_mem_fix]
+    rw [mem_conj_map, burnsideF437U_mem_fix]
     have e1 : fb * φ y * fb⁻¹ = φ y := by
       rw [← hc]
       group
@@ -80,7 +77,7 @@ theorem burnsideF437U_cenIn_map (φ : X →* E) (hφ : Function.Injective φ) (�
   · rintro ⟨y, hyQF, rfl⟩
     obtain ⟨hy, hyF⟩ := Subgroup.mem_inf.mp hyQF
     refine ⟨⟨y, hy, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [burnsideF437U_mem_map_conj, burnsideF437U_mem_fix] at hyF
+    rw [mem_conj_map, burnsideF437U_mem_fix] at hyF
     have e1 : fb * φ y * fb⁻¹ = φ y := by
       rw [hact, hyF]
       congr 1
@@ -92,7 +89,7 @@ theorem burnsideF437U_inf_map_conj (γ : X →* X) {Q : Subgroup X} {c : X} (hc 
     Q ⊓ (burnsideF437U_fix γ).map (MulAut.conj c).toMonoidHom =
       (burnsideF437U_fix γ ⊓ Q).map (MulAut.conj c).toMonoidHom := by
   ext y
-  rw [Subgroup.mem_inf, burnsideF437U_mem_map_conj, burnsideF437U_mem_map_conj, Subgroup.mem_inf]
+  rw [Subgroup.mem_inf, mem_conj_map, mem_conj_map, Subgroup.mem_inf]
   constructor
   · rintro ⟨hyQ, hyF⟩
     exact ⟨hyF, Q.mul_mem (Q.mul_mem (Q.inv_mem hc) hyQ) hc⟩
@@ -136,7 +133,7 @@ theorem burnsideF437U_reduce [Finite X] (γ : X →* X) {P₁ P₂ : Subgroup X}
   obtain ⟨s, hsF, hs⟩ := CFSG.Quasithin.S143.InspW2.exists_conj_le_sylow hR' hS₀ inf_le_right
   refine ⟨s, hsF, hreg _ ?_⟩
   have h1 := hs u₀ ⟨hu₀, hu₀γ⟩
-  rw [burnsideF437U_mem_map_conj] at h1
+  rw [mem_conj_map] at h1
   have e : a * s * u₀ * (a * s)⁻¹ = a⁻¹⁻¹ * (s * u₀ * s⁻¹) * a⁻¹ := by group
   rw [e]
   exact h1.1
@@ -268,7 +265,7 @@ theorem burnsideF437U_fixedFacts_of_model [Finite E] [Finite X] {Gp M₁ M₂ : 
     have hNi := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (P₁ ⊓ P₂) ((P₁ ⊓ P₂).inv_mem hg')
     have hgU : U.map (MulAut.conj g').toMonoidHom = U := by
       ext y
-      rw [burnsideF437U_mem_map_conj]
+      rw [mem_conj_map]
       constructor
       · intro hy
         have := (Subgroup.mem_normalizer_iff.mp hN (g'⁻¹ * y * g')).mp hy

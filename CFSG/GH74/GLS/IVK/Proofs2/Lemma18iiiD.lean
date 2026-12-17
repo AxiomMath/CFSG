@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -15,12 +18,6 @@ open scoped MatrixGroups commutatorElement Pointwise
 section Matrices
 
 variable {F : Type} [Field F]
-
-theorem sq_eq (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem det_comm_eq (A B : SL(2, F)) :
     ((A : Matrix (Fin 2) (Fin 2) F) * B - B * A).det =
@@ -71,7 +68,7 @@ theorem natCast_eq_zero_of_pow {C : SL(2, F)} {ε : F} (hε : ε ^ 2 = 1)
     (k : F) = 0 := by
   set M : Matrix (Fin 2) (Fin 2) F := (C : Matrix (Fin 2) (Fin 2) F) with hM
   have hdet : M.det = 1 := C.2
-  have hCH := sq_eq M
+  have hCH := fin_two_mul_self M
   rw [hdet, hτ] at hCH
   set N : Matrix (Fin 2) (Fin 2) F := M - ε • 1 with hN
   have hMN : M = ε • 1 + N := by rw [hN]; abel
@@ -134,7 +131,7 @@ theorem trace_eq_of_pow {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (C 
   have hdetN : N.det = 0 := by
     have h1 : N.det ^ p = 0 := by rw [← Matrix.det_pow, hNp, Matrix.det_zero]
     exact pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.1 h1
-  have hCHN := sq_eq N
+  have hCHN := fin_two_mul_self N
   rw [hdetN, zero_smul, sub_zero] at hCHN
   have hpowN : ∀ n : ℕ, N ^ (n + 1) = (N.trace ^ n) • N := by
     intro n
@@ -152,7 +149,7 @@ theorem trace_eq_of_pow {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (C 
     · have h' : N.trace = 0 := (pow_eq_zero_iff hk0).1 h
       rw [hCHN, h', zero_smul]
     · rw [h, zero_mul]
-  have hCHM := sq_eq M
+  have hCHM := fin_two_mul_self M
   rw [hdet] at hCHM
   have h2 : N * N = M * M - (2 * ε) • M + (ε ^ 2) • (1 : Matrix (Fin 2) (Fin 2) F) := by
     rw [hN]
@@ -309,14 +306,6 @@ theorem dihedral_odd_commute {n : ℕ} (x y : DihedralGroup n) (hx : Odd (orderO
   obtain ⟨j, rfl⟩ := hr y hy
   simp [DihedralGroup.r_mul_r, add_comm]
 
-theorem alt4_pow (x : alternatingGroup (Fin 4)) : x ^ 2 = 1 ∨ x ^ 3 = 1 := by
-  revert x
-  decide
-
-theorem alt5_pow (x : alternatingGroup (Fin 5)) : x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
-  revert x
-  decide +kernel
-
 theorem not_index_two {Q : Type*} [Group Q] (a b : Q) (ha : Odd (orderOf a)) (hb : Odd (orderOf b))
     (N : Subgroup ↥(Subgroup.closure ({a, b} : Set Q))) (hN : N.index = 2) : False := by
   have hodd : ∀ g : Q, Odd (orderOf g) → ∀ hg : g ∈ Subgroup.closure ({a, b} : Set Q),
@@ -346,28 +335,6 @@ theorem not_index_two {Q : Type*} [Group Q] (a b : Q) (ha : Odd (orderOf a)) (hb
       rw [this]; exact hb'
   rw [htop, Subgroup.index_top] at hN
   omega
-
-theorem commutator_mem_of_sup_cyclic {G : Type*} [Group G] (E C : Subgroup G) [E.Normal]
-    (hC : IsCyclic C) (hsup : E ⊔ C = ⊤) (x y : G) : ⁅x, y⁆ ∈ E := by
-  have hmem : ∀ x : G, ∃ c ∈ C, (x : G ⧸ E) = (c : G ⧸ E) := by
-    intro x
-    have hx : x ∈ (E : Set G) * (C : Set G) := by
-      rw [← Subgroup.normal_mul, hsup]
-      exact Set.mem_univ x
-    obtain ⟨e, he, c, hc, rfl⟩ := hx
-    refine ⟨c, hc, ?_⟩
-    rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff e).mpr he, one_mul]
-  have hcyc : IsCyclic (G ⧸ E) :=
-    isCyclic_of_surjective ((QuotientGroup.mk' E).comp C.subtype) (by
-      intro q
-      obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨c, hc, h⟩ := hmem m
-      exact ⟨⟨c, hc⟩, h.symm⟩)
-  have hcomm := (IsCyclic.isMulCommutative (α := G ⧸ E)).is_comm.comm
-  rw [← QuotientGroup.eq_one_iff]
-  change (QuotientGroup.mk' E) ⁅x, y⁆ = 1
-  rw [map_commutatorElement, commutatorElement_def,
-    hcomm (QuotientGroup.mk' E x) (QuotientGroup.mk' E y), mul_inv_cancel_right, mul_inv_cancel]
 
 end Groups
 
@@ -443,7 +410,7 @@ theorem closure_pair_iso
         omega
       exact ⟨1, one_dvd _, ⟨e.trans e5.symm⟩⟩
     · exfalso
-      rcases alt5_pow (e x') with h | h | h
+      rcases alt_five_orders (e x') with h | h | h
       · apply hx2
         have : x' ^ 2 = 1 := e.injective (by rw [map_pow, map_one]; exact h)
         exact congrArg Subtype.val this

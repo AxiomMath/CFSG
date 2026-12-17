@@ -1,6 +1,14 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterCheck
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 
 public section
 
@@ -11,7 +19,7 @@ open CFSG.Sporadic.Schreier.Native CFSG.ComponentClassification.OuterAutomorphis
 
 theorem m22_delta_normalizes :
     ∀ h ∈ NativeSporadic.M22, m22Delta * h * m22Delta⁻¹ ∈ NativeSporadic.M22 := by
-  obtain ⟨-, hsa, hsb, -⟩ := m22_outer_delta
+  obtain ⟨-, hsa, hsb, -⟩ := CertificateChecks.KernelSporSch.M22OC.delta
   have hsift := (m22Certificate.schreier_chain_order m22Certificate_check).2.2.2.1
   refine conj_mem_of_closure m22_eq ?_
   intro s hs
@@ -23,7 +31,7 @@ theorem m22_delta_normalizes :
     exact (hsift _).1 hsb
 
 theorem m22_delta_sq : m22Delta * m22Delta ∈ NativeSporadic.M22 := by
-  rw [m22_outer_delta.1]
+  rw [CertificateChecks.KernelSporSch.M22OC.delta.1]
   exact one_mem _
 
 theorem m22_delta_outer :
@@ -31,7 +39,7 @@ theorem m22_delta_outer :
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   rw [← m22Certificate_originalSubgroup]
   exact not_centralizes_of_count hn m22Certificate m22Certificate_check
-    (m22_gens_mem _ (by simp)) (m22_gens_mem _ (by simp)) m22_outer_delta.2.2.2
+    (m22_gens_mem _ (by simp)) (m22_gens_mem _ (by simp)) CertificateChecks.KernelSporSch.M22OC.delta.2.2.2
 
 abbrev m22OutRep1 : Equiv.Perm (Fin 22) := m22OutReps.getD 0 1
 
@@ -51,8 +59,8 @@ theorem m22_out_rep_data1 :
       Nat.card m22OutCentQ1.originalSubgroup = 320 ∧
       OddWitness m22OutCentQ1.originalSubgroup 5 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m22_outer_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m22_outer_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M22OC.ocent1
   refine ⟨?_, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · rw [m22OutRep1_eq, ← mul_assoc, m22Certificate_originalSubgroup]
     exact inv_conj_mem _ m22_delta_normalizes m22_delta_sq _
@@ -71,8 +79,8 @@ theorem m22_out_rep_data2 :
       Nat.card m22OutCentQ2.originalSubgroup = 1344 ∧
       OddWitness m22OutCentQ2.originalSubgroup 21 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m22_outer_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m22_outer_cent2
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M22OC.ocent2
   refine ⟨?_, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · rw [m22OutRep2_eq, ← mul_assoc, m22Certificate_originalSubgroup]
     exact inv_conj_mem _ m22_delta_normalizes m22_delta_sq _
@@ -91,7 +99,7 @@ theorem m22_outer_witness :
       OddWitness (centralizerIn NativeSporadic.M22 u) mu := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_outer_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, hKw1⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, hKw2⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -116,14 +124,46 @@ theorem m22_outer_witness :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · refine ⟨hK1, ?_, by rw [hKc1]; norm_num, hKw1⟩
-      rw [hsz.1, hKc1, m22Certificate_originalSubgroup, m22_card]
+      rw [hsz.1, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
     · refine ⟨hK2, ?_, by rw [hKc2]; norm_num, hKw2⟩
-      rw [hsz.2, hKc2, m22Certificate_originalSubgroup, m22_card]
+      rw [hsz.2, hKc2, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem m22_outer_oddCore
     (α : MulAut NativeSporadic.M22) (hα2 : α * α = 1)
     (hα : α ∉ inner NativeSporadic.M22) : CFSG.oddCore (fixSub α) = ⊥ :=
   outer_oddCore_eq_bot NativeSporadic.M22 m22Delta m22_delta_normalizes m22_delta_sq
-    m22_center_eq_bot' m22_delta_outer m22_mulAut_card m22_outer_witness α hα2 hα
+    Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card m22_outer_witness α hα2 hα
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X1
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Mathieu
+open CFSG.Blueprint
+open CFSG.Certificates
+
+public theorem m22_outer_cover'
+    : ∀ u : Equiv.Perm (Fin 22), m22Delta⁻¹ * u ∈ NativeSporadic.M22 →
+    orderOf u = 2 → ∃ r ∈ m22OutReps, ∃ c ∈ NativeSporadic.M22, u = c * r * c⁻¹ := by
+  have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
+  have hQ : ValidSchreier m22Certificate := m22Certificate_check
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
+  obtain ⟨hr1, hro1, -, -, -⟩ := m22_out_rep_data1
+  obtain ⟨hr2, hro2, -, -, -⟩ := m22_out_rep_data2
+  have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
+  have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
+  have hg₀ : ∀ h ∈ m22Certificate.originalSubgroup,
+      m22Delta⁻¹ * h * m22Delta ∈ m22Certificate.originalSubgroup := by
+    rw [m22Certificate_originalSubgroup]
+    exact inv_conj_mem _ m22_delta_normalizes m22_delta_sq
+  rw [← m22Certificate_originalSubgroup]
+  exact (exists_conj_of_repsOK hn m22Certificate hQ (pairTables_spec hn hA hB) m22Delta hg₀
+    (by norm_num) m22OutReps (fun r hr => by
+      rw [m22OutReps_eq] at hr
+      rcases List.mem_pair.1 hr with rfl | rfl
+      · exact ⟨hr1, hro1⟩
+      · exact ⟨hr2, hro2⟩) 2000 hok).1
+
+end CFSG.QuasithinUnique.Setup.X1

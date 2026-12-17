@@ -105,7 +105,7 @@ theorem mk_hPair_snd (i : Fin 24) :
       rw [hPair_xi, alpha_of_xiSign hk, genRecord_word_xi]
       show (QuotientGroup.mk (xiO * gO (toC 1)) : OLq) = Co2.frameWordQ [0, 3]
       rw [QuotientGroup.mk_mul, Co2.frameWordQ, Co2.frameWordQ, Co2.frameWordQ, mul_one,
-        toC_one_eq, show (0 : ℤ).toNat = 0 from rfl, show (3 : ℤ).toNat = 3 from rfl,
+        YGroups.Y443.toC_one, show (0 : ℤ).toNat = 0 from rfl, show (3 : ℤ).toNat = 3 from rfl,
         frameQ_eq_of_lt (by norm_num), frameQ_eq_of_lt (by norm_num), frameGen_zero,
         frameGen_of_ge (by norm_num) (by norm_num)]
       rfl

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPositionHolds
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAutTorus
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Field
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -93,7 +95,7 @@ theorem neighbour_data_2E6_X (hset : SeitzSetting G L) (hf2 : 2 ≤ f) (hk : Nat
   obtain ⟨X', D', hX', hD', -, -, hDXt, -, hlie, -⟩ :=
     exists_neighbour_standard_2E6_X hset hf2 hk hK hσ e htC ht
   subst hX hDe hX' hD'
-  exact ⟨hXne, F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple
+  exact ⟨hXne, centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne, hDXt.trans inf_le_left,
     (neighbour_layer_2E6_X hf2 hk hK hσ e rfl rfl).2, hZD, hlie⟩
 
@@ -124,7 +126,7 @@ theorem neighbour_data_2E6_Y (hset : SeitzSetting G L) (hf2 : 2 ≤ f) (hk : Nat
   obtain ⟨X', D', hX', hD', -, -, hDXt, -, hlie, -⟩ :=
     exists_neighbour_standard_2E6_Y hset hf2 hk hK hσ e htC ht
   subst hX hDe hX' hD'
-  exact ⟨hXne, F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple
+  exact ⟨hXne, centralizer_ne_top_of_ne_bot hset.standardSetting.simple
       hset.standardSetting.nonab hXne, hDXt.trans inf_le_left,
     (neighbour_layer_2E6_Y hf2 hk hK hσ e rfl rfl).2, hZD, hlie⟩
 

@@ -5,6 +5,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSe
 import CFSG.CharacterTheory.Wreathed.InvertedOddCyclingLiftSupport
 import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizers
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsCycle
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,119 +22,12 @@ section Ring
 
 variable {R : Type*} [Ring R]
 
-private theorem ring_cycle {a b : R} (ha : a * a = -1) (hb : b * b = -1)
-    (hab : a * b = -(b * a)) :
-    (1 + a) * (1 + b) * a = b * ((1 + a) * (1 + b)) ∧
-      (1 + a) * (1 + b) * b = a * b * ((1 + a) * (1 + b)) := by
-  have hba : b * a = -(a * b) := by rw [hab, neg_neg]
-  have haba : a * b * a = b := by
-    rw [mul_assoc, hba, mul_neg, ← mul_assoc, ha, neg_mul, one_mul, neg_neg]
-  have hbab : b * a * b = a := by
-    rw [hba, neg_mul, mul_assoc, hb, mul_neg, mul_one, neg_neg]
-  constructor
-  · have e1 : (1 + a) * (1 + b) * a = a + b * a + a * a + a * b * a := by noncomm_ring
-    have e2 : b * ((1 + a) * (1 + b)) = b + b * a + b * b + b * a * b := by noncomm_ring
-    rw [e1, e2, ha, hb, haba, hbab]
-    abel
-  · have e1 : (1 + a) * (1 + b) * b = b + b * b + a * b + a * (b * b) := by noncomm_ring
-    have e2 : a * b * ((1 + a) * (1 + b)) =
-        a * b + a * b * a + a * (b * b) + a * b * a * b := by noncomm_ring
-    rw [e1, e2, hb, haba, hb]
-    abel
-
 end Ring
 
 section Matrix
 
 variable {F : Type*} [Field F]
 
-private theorem mul_self_fin_two (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
-private theorem det_one_add_fin_two (A : Matrix (Fin 2) (Fin 2) F) :
-    (1 + A).det = 1 + A.trace + A.det := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two]
-  ring
-
-private theorem trace_eq_zero_of_mul_self_eq_neg_one {A : Matrix (Fin 2) (Fin 2) F}
-    (hA : A * A = -1) (hdet : A.det = 1) : A.trace = 0 := by
-  have h := mul_self_fin_two A
-  rw [hA, hdet, one_smul] at h
-  have h' : A.trace • A = 0 := by
-    have h2 := congrArg (· + (1 : Matrix (Fin 2) (Fin 2) F)) h
-    simpa using h2.symm
-  by_contra htr
-  have hA0 : A = 0 := by
-    have h3 := congrArg ((A.trace)⁻¹ • ·) h'
-    simpa [smul_smul, inv_mul_cancel₀ htr] using h3
-  rw [hA0, Matrix.det_zero] at hdet
-  exact zero_ne_one hdet
-
-private theorem exists_sl2_cycle (h2 : (2 : F) ≠ 0) (a b : SpecialLinearGroup (Fin 2) F)
-    (ha : (a : Matrix (Fin 2) (Fin 2) F) * a = -1) (hb : (b : Matrix (Fin 2) (Fin 2) F) * b = -1)
-    (hab : (a : Matrix (Fin 2) (Fin 2) F) * b = -((b : Matrix (Fin 2) (Fin 2) F) * a)) :
-    ∃ w : SpecialLinearGroup (Fin 2) F, w * a = b * w ∧ w * b = a * b * w := by
-  set M : Matrix (Fin 2) (Fin 2) F :=
-    (1 + (a : Matrix (Fin 2) (Fin 2) F)) * (1 + (b : Matrix (Fin 2) (Fin 2) F)) with hM
-  have hdetM : M.det = 4 := by
-    rw [hM, Matrix.det_mul, det_one_add_fin_two, det_one_add_fin_two,
-      trace_eq_zero_of_mul_self_eq_neg_one ha a.2, trace_eq_zero_of_mul_self_eq_neg_one hb b.2,
-      a.2, b.2]
-    norm_num
-  have hdet : ((2 : F)⁻¹ • M).det = 1 := by
-    rw [Matrix.det_smul, Fintype.card_fin, hdetM]
-    field_simp
-    norm_num
-  obtain ⟨h1, h2'⟩ := ring_cycle ha hb hab
-  refine ⟨⟨(2 : F)⁻¹ • M, hdet⟩, ?_, ?_⟩
-  · apply Subtype.ext
-    change (2 : F)⁻¹ • M * (a : Matrix (Fin 2) (Fin 2) F) =
-      (b : Matrix (Fin 2) (Fin 2) F) * ((2 : F)⁻¹ • M)
-    rw [Matrix.smul_mul, Matrix.mul_smul, hM, h1]
-  · apply Subtype.ext
-    change (2 : F)⁻¹ • M * (b : Matrix (Fin 2) (Fin 2) F) =
-      (a : Matrix (Fin 2) (Fin 2) F) * b * ((2 : F)⁻¹ • M)
-    rw [Matrix.smul_mul, Matrix.mul_smul, hM, h2']
-
-
-private theorem coe_eq_one_or_neg_one_of_mem_center {c : SpecialLinearGroup (Fin 2) F}
-    (hc : c ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) :
-    (c : Matrix (Fin 2) (Fin 2) F) = 1 ∨ (c : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  obtain ⟨r, hr, hrc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  rw [Fintype.card_fin] at hr
-  rcases sq_eq_one_iff.mp hr with rfl | rfl
-  · left
-    rw [← hrc, map_one]
-  · right
-    rw [← hrc, map_neg, map_one]
-
-private theorem coe_mul_self_eq_neg_one (h2 : (2 : F) ≠ 0) {a : SpecialLinearGroup (Fin 2) F}
-    (h1 : (a : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) ≠ 1)
-    (hsq : (a : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) *
-      (a : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) = 1) :
-    (a : Matrix (Fin 2) (Fin 2) F) * a = -1 := by
-  have hmem : a * a ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) :=
-    (QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_mul]; exact hsq)
-  rcases coe_eq_one_or_neg_one_of_mem_center hmem with h | h
-  · exfalso
-    have hxx : a * a = 1 := Subtype.ext (by rw [Matrix.SpecialLinearGroup.coe_mul]; simpa using h)
-    have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_left hxx
-    rcases CFSG.Semidihedral.OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self F h2 a hinv
-      with rfl | rfl
-    · exact h1 rfl
-    · exact h1 ((QuotientGroup.eq_one_iff _).mpr
-        (CFSG.Semidihedral.OddFieldSL2.minusIdentity_mem_center F))
-  · rw [Matrix.SpecialLinearGroup.coe_mul] at h
-    exact h
-
-private theorem exists_psl2_cycle (h2 : (2 : F) ≠ 0)
-    {v₁ v₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F} (h₁ : v₁ ≠ 1) (h₂ : v₂ ≠ 1)
-    (h₁₂ : v₁ ≠ v₂) (hv₁ : v₁ * v₁ = 1) (hv₂ : v₂ * v₂ = 1) (hc : v₁ * v₂ = v₂ * v₁) :
-    ∃ w, w * v₁ * w⁻¹ = v₂ ∧ w * v₂ * w⁻¹ = v₁ * v₂ :=
-  CFSG.QuasithinUnique.Unc25K1.exists_psl2_cycle h2 h₁ h₂ h₁₂ hv₁ hv₂ hc
 
 
 end Matrix
@@ -181,77 +78,6 @@ end FourGroup
 
 section Elements
 
-private theorem isOddPrimePower_card_of_odd {F : Type*} [Field F] [Finite F]
-    (hF : Odd (Nat.card F)) :
-    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
-  have hcard' : Nat.card F = ringChar F ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  refine ⟨ringChar F, n, hp, ?_, n.pos, hcard'⟩
-  rw [hcard'] at hF
-  exact (Nat.odd_pow_iff n.ne_zero).mp hF
-
-private theorem not_mem_of_orderOf_eq_two {G : Type*} [Group G] {W : Subgroup G}
-    (hW : Odd (Nat.card W)) {t : G} (ht : orderOf t = 2) : t ∉ W := by
-  intro htW
-  have h := orderOf_dvd_natCard (⟨t, htW⟩ : W)
-  rw [Subgroup.orderOf_mk, ht] at h
-  exact (Nat.not_even_iff_odd.mpr hW) (even_iff_two_dvd.mpr h)
-
-private theorem eq_one_or_eq_of_mem_zpowers {P : Type*} [Group P] {x g : P} (hx : orderOf x = 2)
-    (hg : g ∈ Subgroup.zpowers x) : g = 1 ∨ g = x := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, hx]
-  rcases Int.emod_two_eq_zero_or_one i with h | h <;> rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h]
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (zpow_one x)
-
-private theorem isKleinFour_of_card_four' {X : Type*} [Group X] [Finite X] (h4 : Nat.card X = 4)
-    (hsq : ∀ x : X, x * x = 1) : IsKleinFour X := by
-  refine ⟨h4, ?_⟩
-  have hdvd : Monoid.exponent X ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by rw [pow_two]; exact hsq x
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · exfalso
-    have hsub : Subsingleton X := Monoid.exp_eq_one_iff.mp h1
-    have := Nat.card_unique (α := X)
-    omega
-  · exact h1
-
-private theorem mem_of_index_eq_two_of_odd {X : Type*} [Group X] {K : Subgroup X}
-    (hK : K.index = 2) {h : X} (hh : Odd (orderOf h)) : h ∈ K := by
-  obtain ⟨k, hk⟩ := hh
-  have heq : h = h ^ (k + 1) * h ^ (k + 1) := by
-    rw [← pow_add, show k + 1 + (k + 1) = orderOf h + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [heq]
-  exact Subgroup.mul_self_mem_of_index_two hK _
-
-private theorem exists_isSylowOf_ge' {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {Q K : Subgroup X} (hQ : IsPGroup p Q) (hQK : Q ≤ K) :
-    ∃ S : Subgroup X, CFSG.ABGLocalTools.IsSylowOf p S K ∧ Q ≤ S := by
-  obtain ⟨P, hP⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩, fun q hq => ⟨⟨q, hQK hq⟩, hP hq, rfl⟩⟩
-
-private theorem exists_two_part_mul_odd {X : Type*} [Group X] [Finite X] (c : X) :
-    ∃ a ∈ Subgroup.zpowers c, ∃ b ∈ Subgroup.zpowers c, c = a * b ∧
-      (∃ k : ℕ, a ^ 2 ^ k = 1) ∧ Odd (orderOf b) := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have hbez := Nat.gcd_eq_gcd_ab (2 ^ k) m
-  rw [hcop.gcd_eq_one, Nat.cast_one] at hbez
-  set x := Nat.gcdA (2 ^ k) m
-  set y := Nat.gcdB (2 ^ k) m
-  refine ⟨c ^ ((m : ℤ) * y), ⟨_, rfl⟩, c ^ ((2 ^ k : ℕ) * x : ℤ), ⟨_, rfl⟩, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← _root_.zpow_add, add_comm, ← hbez, zpow_one]
-  · rw [← zpow_natCast, ← _root_.zpow_mul, show ((m : ℤ) * y) * ((2 ^ k : ℕ) : ℤ) =
-        ((orderOf c : ℕ) : ℤ) * y by rw [hkm]; push_cast; ring, _root_.zpow_mul, zpow_natCast,
-      pow_orderOf_eq_one, _root_.one_zpow]
-  · refine hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one ?_)
-    rw [← zpow_natCast, ← _root_.zpow_mul, show ((2 ^ k : ℕ) * x : ℤ) * (m : ℤ) =
-        ((orderOf c : ℕ) : ℤ) * x by rw [hkm]; push_cast; ring, _root_.zpow_mul, zpow_natCast,
-      pow_orderOf_eq_one, _root_.one_zpow]
-
 end Elements
 
 namespace Setting
@@ -285,9 +111,9 @@ private theorem exists_image_four_group (hσ : σ.IsValid) {J W : Subgroup G} {F
     rw [hv₂def, ← map_mul]
     exact (hker _).mpr (by change σ.x₂ * σ.x₂ ∈ W; rw [hx₂1]; exact W.one_mem)
   have hv₁1 : v₁ ≠ 1 := fun h =>
-    not_mem_of_orderOf_eq_two hWodd hσ.x_order ((hker _).mp h)
+    Goldschmidt.LemmaX.not_mem_of_odd_card hWodd hσ.x_order ((hker _).mp h)
   have hv₂1 : v₂ ≠ 1 := fun h =>
-    not_mem_of_orderOf_eq_two hWodd hσ.x₂_order ((hker _).mp h)
+    Goldschmidt.LemmaX.not_mem_of_odd_card hWodd hσ.x₂_order ((hker _).mp h)
   have hc : v₁ * v₂ = v₂ * v₁ := by
     rw [hv₁def, hv₂def, ← map_mul, ← map_mul]
     congr 1
@@ -305,7 +131,7 @@ private theorem exists_image_four_group (hσ : σ.IsValid) {J W : Subgroup G} {F
         calc σ.x = σ.x * (σ.x₂ * σ.x₂) := by rw [hx₂1, mul_one]
           _ = (σ.x * σ.x₂) * σ.x₂ := by rw [mul_assoc]
           _ = σ.x₂ := by rw [h1, one_mul]
-    exact not_mem_of_orderOf_eq_two hWodd hord hmem
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card hWodd hord hmem
   set V : Subgroup (CFSG.GorensteinWalter.PSL2 F) := Subgroup.closure {v₁, v₂} with hVdef
   have hord₁ : orderOf v₁ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hv₁sq) hv₁1
   have hord₂ : orderOf v₂ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hv₂sq) hv₂1
@@ -313,13 +139,13 @@ private theorem exists_image_four_group (hσ : σ.IsValid) {J W : Subgroup G} {F
     refine CFSG.Wreathed.isKleinFour_closure_pair hord₁ hord₂ hc ?_
     rw [Subgroup.disjoint_def]
     intro y h1 h2
-    rcases eq_one_or_eq_of_mem_zpowers hord₁ h1 with h | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hord₁ h1 with h | rfl
     · exact h
-    rcases eq_one_or_eq_of_mem_zpowers hord₂ h2 with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hord₂ h2 with h | h
     · exact h
     · exact absurd h h₁₂
   have hCV : Subgroup.centralizer (V : Set (CFSG.GorensteinWalter.PSL2 F)) = V :=
-    CFSG.GorensteinWalter.psl2_kleinFour_centralizer_eq_self F (isOddPrimePower_card_of_odd hFodd)
+    CFSG.GorensteinWalter.psl2_kleinFour_centralizer_eq_self F (ABGLocalTools.isOddPrimePower_card hFodd)
       V hV4
   have hVcomm : ∀ u ∈ V, ∀ v ∈ V, u * v = v * u := by
     intro u hu v hv
@@ -346,7 +172,7 @@ private theorem exists_image_four_group (hσ : σ.IsValid) {J W : Subgroup G} {F
     intro v hv
     obtain ⟨j, hj, rfl⟩ := hle hv
     exact ⟨j, hj, rfl⟩
-  obtain ⟨w, hw₁, hw₂⟩ := exists_psl2_cycle h2F hv₁1 hv₂1 h₁₂ hv₁sq hv₂sq hc
+  obtain ⟨w, hw₁, hw₂⟩ := QuasithinUnique.Unc25K1.exists_psl2_cycle h2F hv₁1 hv₂1 h₁₂ hv₁sq hv₂sq hc
   obtain ⟨hwN, hw3, hwC⟩ := cycle_props hv₂sq hc h₁₂ hw₁ hw₂
   have hTW : σ.T ⊔ W = (V.comap ψ).map J.subtype := by
     apply le_antisymm
@@ -528,9 +354,9 @@ private theorem isKleinFour_T' (hσ : σ.IsValid) : IsKleinFour σ.T := by
   refine CFSG.Wreathed.isKleinFour_closure_pair hσ.x_order hσ.x₂_order hσ.commute ?_
   rw [Subgroup.disjoint_def]
   intro g h1 h2
-  rcases eq_one_or_eq_of_mem_zpowers hσ.x_order h1 with h | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hσ.x_order h1 with h | rfl
   · exact h
-  rcases eq_one_or_eq_of_mem_zpowers hσ.x₂_order h2 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hσ.x₂_order h2 with h | h
   · exact h
   · exact absurd h hσ.x_ne_x₂
 
@@ -543,7 +369,7 @@ theorem inf_centralizer_T_le_of_linearType_nine (hσ : σ.IsValid) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFodd : Odd (Nat.card F) := by rw [hF9]; decide
   have hF3 : 3 < Nat.card F := by rw [hF9]; norm_num
-  have hFpp := isOddPrimePower_card_of_odd hFodd
+  have hFpp := ABGLocalTools.isOddPrimePower_card hFodd
   have hOodd : Odd (Nat.card O) := odd_card_oddCoreIn H
   have hker : ∀ l : L, ψ l = 1 ↔ (l : G) ∈ O := fun l => by
     rw [← MonoidHom.mem_ker, hψker, Subgroup.mem_subgroupOf]
@@ -828,7 +654,7 @@ theorem inf_centralizer_T_le_of_linearType_nine (hσ : σ.IsValid) :
       sup_le (Subgroup.zpowers_le.mpr hu'TO) Subgroup.le_normalizer
     have hu2 : IsPGroup 2 (Subgroup.zpowers u') :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu'o, pow_one])
-    obtain ⟨S', hS', huS'⟩ := exists_isSylowOf_ge' hu2 (le_sup_left :
+    obtain ⟨S', hS', huS'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hu2 (le_sup_left :
       Subgroup.zpowers u' ≤ Subgroup.zpowers u' ⊔ (σ.T ⊔ O))
     set T₂ := S' ⊓ (σ.T ⊔ O) with hT₂def
     have hT₂syl : CFSG.ABGLocalTools.IsSylowOf 2 T₂ (σ.T ⊔ O) :=
@@ -886,14 +712,14 @@ theorem inf_centralizer_T_le_of_linearType_nine (hσ : σ.IsValid) :
             rw [h]
         _ = ψ ⟨u', hu'L⟩ * ψ l := by group
     rw [hcenter, Subgroup.mem_bot] at hcent
-    exact not_mem_of_orderOf_eq_two hOodd hu'o ((hker _).mp hcent)
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card hOodd hu'o ((hker _).mp hcent)
   have hB : ∀ y ∈ H, y ∈ Subgroup.centralizer (σ.T : Set G) → Odd (orderOf y) → y ∈ O := by
     intro y hyH hyC hyodd
     have h1 := hBΦ ⟨y, hyH⟩ hyC (by rwa [Subgroup.orderOf_mk])
     have hK₁O : Φ.ker ≤ CFSG.oddCore H := le_sSup ⟨inferInstance, hK₁odd⟩
     exact ⟨⟨y, hyH⟩, hK₁O h1, rfl⟩
   intro c hc
-  obtain ⟨a, ha, b, hb, rfl, ha2, hbodd⟩ := exists_two_part_mul_odd c
+  obtain ⟨a, ha, b, hb, rfl, ha2, hbodd⟩ := exists_two_mul_odd c
   have haHC : a ∈ H ⊓ Subgroup.centralizer (σ.T : Set G) := (Subgroup.zpowers_le.mpr hc) ha
   have hbHC : b ∈ H ⊓ Subgroup.centralizer (σ.T : Set G) := (Subgroup.zpowers_le.mpr hc) hb
   exact Subgroup.mul_mem_sup (hA σ.T (hTL.trans hLH) hT4 a haHC.1 haHC.2 ha2)

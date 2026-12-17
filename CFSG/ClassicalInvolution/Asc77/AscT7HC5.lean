@@ -99,8 +99,8 @@ theorem c23_4X_of_tsf (hTSF : TwinSquareFact p) : C23_4X p f := by
     hWab z hd.hzW (u * e) (W.mul_mem hd.huW heW.1)
   have hbK : b ∈ K := hR.1 hbR
   have hb'K' : b' ∈ K' := hR'.1 hb'R'
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbK hb4
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'K' hb'4
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbK hb4
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'K' hb'4
   have hzc : ∀ x ∈ K, z * x = x * z := fun x hx => hz.commute_of_mem hx
   have hzKe : z ∈ exactCore e K := (isUniqueInvolution_exactCore hp hΩ hcpg hKt hz).mem
   obtain ⟨b₁, hb₁, ob₁, hub₁, hbc⟩ : ∃ b₁ ∈ exactCore e K, b₁ * b₁ = z ∧ u = b₁ * b' ∧
@@ -157,7 +157,7 @@ theorem c23_4X_of_tsf (hTSF : TwinSquareFact p) : C23_4X p f := by
     intro hsub
     obtain ⟨x, -, y, -, hxy⟩ := hQ.exists_not_commute
     have hecen : e ∈ Subgroup.center G := hsub (Set.mem_singleton e)
-    exact hd.he1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hecen g'))
+    exact hd.he1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hecen g'))
   have hperp : KPerp Ω K = {K, K'} := hs.perp
   have hperp' : KPerp Ω K' = {K', K} := by
     rw [hs.perp_of_twin hs.hK', Set.pair_comm]

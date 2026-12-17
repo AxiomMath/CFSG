@@ -68,10 +68,6 @@ section Bar
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem not_three_dvd_card_aschbacherSolvableCore (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
-  (solvable_prime_complement_core_characterization (H := L) Nat.prime_three).2.2.1
-
 theorem imageModTheta_centralizer_eq {d : G} (hd : d ∈ Subgroup.normalizer (L : Set G))
     (hd3 : ∃ j : ℕ, d ^ 3 ^ j = 1) :
     Sec8.imageModTheta L (L ⊓ Subgroup.centralizer {d}) =
@@ -128,11 +124,6 @@ theorem imageModTheta_centralizer_eq {d : G} (hd : d ∈ Subgroup.normalizer (L 
     change d * (y' : G) * d⁻¹ = y' at h1
     calc (y' : G) * d = d * (y' : G) * d⁻¹ * d := by rw [h1]
       _ = d * y' := by group
-
-theorem perfectResidual_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (perfectResidual A).map e.toMonoidHom = perfectResidual B := by
-  rw [perfectResidual, perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 theorem map_inSubgroup_perfectResidual {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (X : Subgroup A) :

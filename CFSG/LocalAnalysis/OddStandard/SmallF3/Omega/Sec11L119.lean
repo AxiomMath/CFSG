@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L119B
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,7 +14,7 @@ theorem asc82Lemma119_of (hp : Asc82Pre11) (r : Asc82Res11a) (h117 : Asc82Lemma1
   intro G _ _ t L S z K1 K2 T R hctx
   have hRH : R ≤ centralizer ({z} : Set G) :=
     hctx.sylowR.1.trans (sec11_normalizer_Q_le_centralizer_z hp hctx.toSec10Ctx)
-  obtain ⟨R', hR', hRR'⟩ := exists_isSylow2Of_ge hctx.sylowR.2.1 hRH
+  obtain ⟨R', hR', hRR'⟩ := sec68_exists_sylow_ge hctx.sylowR.2.1 hRH
   have hEq : R' = R := by
     by_contra hne
     obtain ⟨y, hyR', hyR, hyN⟩ := sec11_exists_normalizing_of_lt hR'.2.1 hRR' (Ne.symm hne)

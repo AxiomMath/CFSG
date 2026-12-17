@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CyclicTwoAutomorphism
 public import CFSG.GroupTheory.AutomorphismRestrictionKernel
 public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,8 +15,8 @@ open scoped Classical
   toFun e := if e = 0 then 0 else (2 * l : ℕ)
   map_zero' := by simp
   map_add' e f := by
-    rcases swap_exponent_cases e with rfl | rfl <;>
-      rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · simp
     · simp
     · simp
@@ -25,13 +26,13 @@ open scoped Classical
 
 theorem halfCoordinate_cases (l : ℕ) (e : ZMod 2) :
     halfCoordinate l e = 0 ∨ halfCoordinate l e = (2 * l : ℕ) := by
-  rcases swap_exponent_cases e with rfl | rfl <;> simp [halfCoordinate]
+  rcases zmod2_cases e with rfl | rfl <;> simp [halfCoordinate]
 
 theorem halfCoordinate_injective (l : ℕ) (hl : 0 < l) :
     Function.Injective (halfCoordinate l) := by
   intro e f h
-  rcases swap_exponent_cases e with rfl | rfl <;>
-    rcases swap_exponent_cases f with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl <;>
+    rcases zmod2_cases f with rfl | rfl
   · rfl
   · exact False.elim (half_quarter_ne_zero l hl (by simpa [halfCoordinate] using h.symm))
   · exact False.elim (half_quarter_ne_zero l hl (by simpa [halfCoordinate] using h))
@@ -137,7 +138,7 @@ instance smallBase_normal (l : ℕ) : (smallBase l).Normal := by
   change element (4 * l) a b e ∈ smallBase l at hg
   rcases (element_mem_smallBase _ _ _ _).mp hg with ⟨rfl, hd⟩
   obtain ⟨⟨u, v, f⟩, rfl⟩ := (coordinateEquiv (4 * l)).symm.surjective c
-  rcases swap_exponent_cases f with rfl | rfl
+  rcases zmod2_cases f with rfl | rfl
   · change element (4 * l) u v 0 * element (4 * l) a b 0 *
       (element (4 * l) u v 0)⁻¹ ∈ smallBase l
     rw [conjugate_base_by_base]
@@ -330,7 +331,7 @@ theorem smallOutside_odd_base_characteristic (l : ℕ) (hl : 0 < l)
 theorem smallOutsideSwap_surjective (l : ℕ) (i j : ZMod (4 * l)) :
     Function.Surjective (smallOutsideSwap l i j) := by
   intro c
-  rcases swap_coordinate_cases c with rfl | rfl
+  rcases mul_two_cases c with rfl | rfl
   · exact ⟨1, map_one _⟩
   · exact ⟨⟨element (4 * l) i j 1, Subgroup.subset_closure (by simp)⟩, rfl⟩
 

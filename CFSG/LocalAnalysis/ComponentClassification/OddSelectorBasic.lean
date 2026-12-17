@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -11,36 +13,6 @@ open Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.UnbalancingL
 section Center
 
 variable {H L : Type*} [Group H] [Group L]
-
-theorem mem_center_of_map_mem_center [Group.IsPerfect H] (σ : H →* L) (hσ : σ.ker ≤ center H)
-    {x : H} (hx : σ x ∈ center L) : x ∈ center H := by
-  have hcomm : ∀ g : H, x * g * x⁻¹ * g⁻¹ ∈ center H := fun g => hσ (by
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv,
-      (mem_center_iff.mp hx (σ g)).symm]
-    group)
-  let c : H →* center H :=
-    { toFun := fun g => ⟨x * g * x⁻¹ * g⁻¹, hcomm g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun g h => Subtype.ext (by
-        have hh := mem_center_iff.mp (hcomm h) g⁻¹
-        change x * (g * h) * x⁻¹ * (g * h)⁻¹ =
-          x * g * x⁻¹ * g⁻¹ * (x * h * x⁻¹ * h⁻¹)
-        calc x * (g * h) * x⁻¹ * (g * h)⁻¹ =
-              x * g * x⁻¹ * ((x * h * x⁻¹ * h⁻¹) * g⁻¹) := by group
-          _ = x * g * x⁻¹ * (g⁻¹ * (x * h * x⁻¹ * h⁻¹)) := by rw [hh]
-          _ = x * g * x⁻¹ * g⁻¹ * (x * h * x⁻¹ * h⁻¹) := by group) }
-  have hc : ∀ g, c g = 1 := by
-    intro g
-    have hg : g ∈ commutator H := Group.IsPerfect.mem_commutator
-    exact Group.Abelianization.commutator_le_ker c hg
-  rw [mem_center_iff]
-  intro g
-  have h1 := congrArg Subtype.val (hc g)
-  change x * g * x⁻¹ * g⁻¹ = 1 at h1
-  have h2 : x * g = g * x := by
-    calc x * g = x * g * x⁻¹ * g⁻¹ * (g * x) := by group
-      _ = g * x := by rw [h1, one_mul]
-  exact h2.symm
 
 theorem injective_restrict_center [Group.IsPerfect H] (σ : H →* L) (hσ : σ.ker ≤ center H)
     {U : Subgroup H} (hU : U ⊓ center H = ⊥) :
@@ -84,7 +56,7 @@ theorem not_prime_cube_dvd {l a : ℕ} (hl : l.Prime) (hl2 : l ≠ 2) :
 theorem isEmpty_alternating_seven_of_dvd {X : Type} [Group X] {l : ℕ} (hl : l.Prime)
     (hl2 : l ≠ 2) (h : l ^ 3 ∣ Nat.card X) : IsEmpty (X ≃* alternatingGroup (Fin 7)) := by
   refine ⟨fun e => ?_⟩
-  rw [Nat.card_congr e.toEquiv, card_alternating_seven,
+  rw [Nat.card_congr e.toEquiv, card_alt7,
     show (2520 : ℕ) = 2 ^ 3 * 3 ^ 2 * 5 * 7 by norm_num] at h
   exact not_prime_cube_dvd hl hl2 h
 
@@ -131,7 +103,7 @@ theorem not_small_source_of_cover [Group.IsPerfect H] (σ : H →* L) (hσ : σ.
   set eU := MonoidHom.ofInjective hUi
   have : IsElementaryAbelian 2
       (((QuotientGroup.mk' (center L)).comp σ).comp E.subtype).range :=
-    isElementaryAbelian_of_mulEquiv eE
+    Quasithin.H13.NQRigid.isElementaryAbelian_congr eE
   have hE' : 4 < Nat.card (((QuotientGroup.mk' (center L)).comp σ).comp E.subtype).range := by
     rw [← Nat.card_congr eE.toEquiv]
     omega

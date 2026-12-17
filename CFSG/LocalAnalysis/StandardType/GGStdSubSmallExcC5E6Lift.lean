@@ -27,16 +27,6 @@ section Char
 
 variable {L : Type} [Field L]
 
-theorem iform_eq_sum_single_right (x v : Fin Tag.E6.rank → ℤ) :
-    iform x v = ∑ j, v j * iform x (Pi.single j 1) := by
-  have h : ∀ j, iform x (Pi.single j 1) = ∑ i, x i * Tag.E6.symmetrizedCartan i j := fun j => by
-    simp [iform, Pi.single_apply]
-  calc iform x v = ∑ i, ∑ j, x i * Tag.E6.symmetrizedCartan i j * v j := rfl
-    _ = ∑ j, ∑ i, x i * Tag.E6.symmetrizedCartan i j * v j := Finset.sum_comm
-    _ = ∑ j, v j * iform x (Pi.single j 1) := Finset.sum_congr rfl fun j _ => by
-        rw [h j, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun i _ => by ring
-
 @[expose] def hChar (x : Fin Tag.E6.rank → ℤ) (l : Lˣ) : Fin Tag.E6.rank → Lˣ :=
   fun j => l ^ iform x (Pi.single j 1)
 
@@ -46,10 +36,6 @@ theorem rootChar_hChar (x v : Fin Tag.E6.rank → ℤ) (l : Lˣ) :
   refine Finset.prod_congr rfl fun j _ => ?_
   simp only [hChar]
   rw [← zpow_mul, mul_comm]
-
-theorem rootChar_mul_left (a b : Fin Tag.E6.rank → Lˣ) (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
 end Char
 
@@ -140,8 +126,8 @@ variable
 theorem rootSL2_bE6_commute {i j : Fin 4} (hij : i ≠ j) (A B : SL2 L) :
     Commute (rootSL2 .E6 L (bE6 i) A) (rootSL2 .E6 L (bE6 j) B) :=
   exceptional_Lang_strongly_orthogonal_root_rank_one_commutation .E6 L (isRoot_bE6 i)
-    (isRoot_bE6 j) (iform_bE6 i j hij).1 (not_isRoot_of_isRootB (isRootB_add_bE6 i j hij).1)
-    (by rw [sub_eq_add_neg]; exact not_isRoot_of_isRootB (isRootB_add_bE6 i j hij).2.1)
+    (isRoot_bE6 j) (iform_bE6 i j hij).1 (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (isRootB_add_bE6 i j hij).1)
+    (by rw [sub_eq_add_neg]; exact HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (isRootB_add_bE6 i j hij).2.1)
     _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
 
 theorem conj_rootSL2_bE6_of_ne {i j : Fin 4} (h : i ≠ j) (P X : SL2 L) :
@@ -170,7 +156,7 @@ theorem exists_inv_mul_map_uvSL_mul_eq_HSL {K : Type} [Field K] [Finite K] [Char
     simp at h00
   have hA : orderOf (uSL (1 : K) * vSL 1) = Nat.card K + 1 := by
     rw [hK]
-    exact orderOf_eq_prime (uvSL_pow_three h2) hA1
+    exact orderOf_eq_prime (E6GraphRootSL2.uSL_mul_vSL_pow_three h2) hA1
   obtain ⟨l, P, -, hl1, hl3, hP⟩ := F4Pilot.exists_inv_mul_map_mul_eq_HSL hA
   have hl3' : l ^ 3 = 1 := by
     rw [hK] at hl3

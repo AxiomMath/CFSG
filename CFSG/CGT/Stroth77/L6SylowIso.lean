@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.L6SylowIsoModel
 public import CFSG.CGT.Stroth77.TypePredicates
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -231,7 +232,7 @@ theorem nonempty_mulEquiv_sModel_of_type201 {S : Type} [Group S] [Finite S] {D :
     have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hK'
     obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
     obtain ⟨hxK, hxZ⟩ := Subgroup.mem_inf.1 hx
-    rw [center_SModel (by omega), mem_zpowers_of_mul_self_eq_one (zS_mul_zS _)] at hxZ
+    rw [center_SModel (by omega), mem_zpowers_iff_of_mul_self (zS_mul_zS _)] at hxZ
     have hxz : x = zS (m + 2) := by
       rcases hxZ with h | h
       · exact absurd (Subtype.ext h) hx1

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.R9Plane
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.FratRows
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -199,8 +200,8 @@ theorem kf1212LayerRow9 (hZ : PSUFourEvenCenterTrivial) : KF1212LayerRow 9 := by
     simp only at this
     omega
   · rw [hU.card, ← pow_mul, mul_comm]
-  · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKM)
-    obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv
+  · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKM)
+    obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv
       (MonoidHom.ofInjective (blk93_injective hU)).symm
     exact ⟨eqv.trans (e₃.trans (e₄.trans
       (QuotientGroup.quotientMulEquivOfEq (isQuasisimple_unitarySU_three hU hf2).2)))⟩

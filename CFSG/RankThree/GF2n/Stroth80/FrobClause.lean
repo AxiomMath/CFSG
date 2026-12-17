@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Conclusion
 public import CFSG.RankThree.GF2n.Stroth80.FieldModelFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -91,7 +92,7 @@ theorem stroth_frobClause [Finite G] {M Q Z : Subgroup G}
         have hk' : τ ^ orderOf (QuotientGroup.mk τ' : ↥M ⧸ (H0 M Z).subgroupOf M) ∈ H0 M Z := hk
         obtain ⟨z₀, hz₀, hz₀1⟩ := D.γ_surj 1
         have e1 := gamma_pow_conj (fun v hv =>
-          (Tim79.mem_iff_conj_of_normalizer (hMZ τ hτM) v).mp hv) hγ hz₀
+          (conclC_conj_mem (hMZ τ hτM) v).mp hv) hγ hz₀
           (orderOf (QuotientGroup.mk τ' : ↥M ⧸ (H0 M Z).subgroupOf M))
         have e2 : τ ^ orderOf (QuotientGroup.mk τ' : ↥M ⧸ (H0 M Z).subgroupOf M) * z₀ *
             (τ ^ orderOf (QuotientGroup.mk τ' : ↥M ⧸ (H0 M Z).subgroupOf M))⁻¹ = z₀ := by

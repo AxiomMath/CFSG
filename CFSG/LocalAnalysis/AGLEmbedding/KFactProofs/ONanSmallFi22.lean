@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFam
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Seed.Fi22
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem sylowSq_of_isFi22
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   intro T
   have h := card_of_isFi22 hs hK
-  exact card_sylow_eq_pow_of_card_eq (k := 2) (m := 2582470066176) (by rw [h]; norm_num)
+  exact sylow_card_of (n := 2) (m := 2582470066176) (by rw [h]; norm_num)
     (by norm_num) T
 
 end CFSG.AGLEmbedding.KFactProofs.SmallIdent

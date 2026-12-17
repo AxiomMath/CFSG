@@ -22,13 +22,6 @@ private theorem FlipColl.symm {p q : Submodule K (Fin n ⊕ Fin n → K)}
     (h : FlipColl σ p q) : FlipColl σ q p :=
   ⟨h.1.symm, by rw [sup_comm]; exact h.2⟩
 
-private theorem polar_eq_zero_of_qSing {W : Submodule K (Fin n ⊕ Fin n → K)}
-    (hW : QSing W) {u v : Fin n ⊕ Fin n → K} (hu : u ∈ W) (hv : v ∈ W) :
-    polar (quadPlus n K) u v = 0 := by
-  have h := QuadraticMap.map_add (quadPlus n K) u v
-  rw [hW u hu, hW v hv, hW (u + v) (W.add_mem hu hv)] at h
-  simpa using h.symm
-
 private theorem exists_point_le_qPerp (hσ : IsUnitaryInvolution σ)
     {N : Submodule K (Fin n ⊕ Fin n → K)} (hN : QNondeg N) (hP : QPlus N)
     (hdim : n ≤ Module.finrank K ↥(qPerp n K N))

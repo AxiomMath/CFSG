@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoLeavesCent
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12A6Num
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,27 +19,6 @@ theorem quasithinO2QuotientIso_of_mulEquiv {G G' H : Type*} [Group G] [Group G']
   rw [← MonoidHom.comap_ker, hk, Subgroup.comap_equiv_eq_map_symm']
   exact CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
 
-theorem centralizer_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set G') := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hw.map e
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    simpa using hy.map e.symm
-
-theorem card_centralizer_conj {G : Type*} [Group G] (c x : G) :
-    Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  rw [← MulAut.conj_apply, ← centralizer_map_mulEquiv,
-    Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 @[expose] def J1Prop (G : Type*) [Group G] (z : G) : Prop :=
   ∀ x : G, orderOf x = 2 → 2 ^ 20 ∣ Nat.card (Subgroup.centralizer ({x} : Set G)) → IsConj x z
 
@@ -46,7 +26,7 @@ theorem conj_of_mulEquiv {X G : Type} [Group X] [Group G] (e : X ≃* G) {z : G}
     (h : J1Prop G z) : J1Prop X (e.symm z) := by
   intro x hx hc
   have h1 := h (e x) (by rw [MulEquiv.orderOf_eq]; exact hx) (by
-    rw [← centralizer_map_mulEquiv, Subgroup.card_map_of_injective e.injective]
+    rw [← map_centralizer_singleton_eq, Subgroup.card_map_of_injective e.injective]
     exact hc)
   obtain ⟨c, hc'⟩ := isConj_iff.mp h1
   refine isConj_iff.mpr ⟨e.symm c, e.injective ?_⟩
@@ -60,15 +40,8 @@ theorem noA6_of_mulEquiv {X G : Type} [Group X] [Group G] (e : X ≃* G) {z : G}
   intro Y hYC hY
   refine h (Y.map e.toMonoidHom) ?_
     (quasithinO2QuotientIso_of_mulEquiv (Y.equivMapOfInjective e.toMonoidHom e.injective) hY)
-  rw [← MulEquiv.apply_symm_apply e z, ← centralizer_map_mulEquiv]
+  rw [← MulEquiv.apply_symm_apply e z, ← map_centralizer_singleton_eq]
   exact Subgroup.map_mono hYC
-
-theorem isConj_of_conj_eq {G : Type*} [Group G] {x z w g g' : G} (hg : g * x * g⁻¹ = w)
-    (hg' : g' * z * g'⁻¹ = w) : IsConj x z := by
-  refine isConj_iff.mpr ⟨g'⁻¹ * g, ?_⟩
-  calc g'⁻¹ * g * x * (g'⁻¹ * g)⁻¹ = g'⁻¹ * (g * x * g⁻¹) * g' := by group
-    _ = g'⁻¹ * (g' * z * g'⁻¹) * g' := by rw [hg, hg']
-    _ = z := by group
 
 theorem mul_ne_of_commutator_ne_one {G : Type*} [Group G] {a b c : G}
     (hc : c = a⁻¹ * b⁻¹ * a * b) (h1 : c ≠ 1) : a * b ≠ b * a := by
@@ -76,10 +49,6 @@ theorem mul_ne_of_commutator_ne_one {G : Type*} [Group G] {a b c : G}
   apply h1
   rw [hc, mul_assoc, h]
   group
-
-theorem mk_mul_ne {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H)
-    (h : a * b ≠ b * a) : (⟨a, ha⟩ : ↥H) * ⟨b, hb⟩ ≠ ⟨b, hb⟩ * ⟨a, ha⟩ := fun h' =>
-  h (congrArg Subtype.val h')
 
 theorem card_lt_of_conj_of_noA6 {X : Type} [Group X] [Finite X] (z : X) (hJ1 : J1Prop X z)
     (hL : ∀ Y : Subgroup X, Y ≤ Subgroup.centralizer ({z} : Set X) →

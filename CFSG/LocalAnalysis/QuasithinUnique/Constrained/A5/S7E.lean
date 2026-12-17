@@ -56,12 +56,12 @@ theorem pi_embR (r : RP) (hr : isEven r.1) : C.D.π (X.embR r hr) = r.2 := X.pi_
 @[expose] noncomputable def huHom
     : DihedralGroup 4 × Equiv.Perm (Fin 4) →* ↥H :=
   MonoidHom.noncommCoprod
-    (X.rhom dtab (fun x => (dtab_fix x).2) dtab_one dmul)
-    (X.rhom ptab (fun x => (ptab_fix x).2) ptab_one pmul)
+    (X.rhom dtab (fun x => (dtab_fix x).2) CertificateChecks.Batch17037.dtab_one_1 CertificateChecks.Batch17037.dmul_0)
+    (X.rhom ptab (fun x => (ptab_fix x).2) CertificateChecks.Batch17037.ptab_one_4 pmul)
     (fun d s => by
       show X.embR (dtab d) _ * X.embR (ptab s) _ = X.embR (ptab s) _ * X.embR (dtab d) _
       rw [X.embR_mul, X.embR_mul]
-      exact X.embR_congr (dpcomm d s) _ _)
+      exact X.embR_congr (CertificateChecks.Batch17037.dpcomm_5 d s) _ _)
 
 theorem huHom_apply (x : DihedralGroup 4 × Equiv.Perm (Fin 4)) :
     X.huHom x = X.embR (rmul (dtab x.1) (ptab x.2))
@@ -78,7 +78,7 @@ theorem huHom_inj : Function.Injective X.huHom := by
   obtain ⟨h1, h2⟩ := X.emb_inj h0
   have hr : rmul (dtab d) (ptab s) = rone :=
     Prod.ext (congrArg Subtype.val h1) h2
-  obtain ⟨hd, hs⟩ := dp_kernel d s hr
+  obtain ⟨hd, hs⟩ := CertificateChecks.Batch17037.dp_kernel_8 d s hr
   rw [hd, hs]
   rfl
 
@@ -98,7 +98,7 @@ theorem huHom_surj {h : ↥H} (hh : (h : G) ∈ centralizerElem C.u0) :
     ∃ x, X.huHom x = h := by
   have hfix : vact (C.D.π h) g1w = g1w := (X.mem_cent_iff h).mp hh
   have hσ : pact (C.D.π h) g1 = g1 := congrArg Subtype.val hfix
-  obtain ⟨d, s, hds⟩ := dp_cover (X.cw h).1 (X.cw h).2 (C.D.π h) hσ
+  obtain ⟨d, s, hds⟩ := CertificateChecks.Batch17037.dp_cover_9 (X.cw h).1 (X.cw h).2 (C.D.π h) hσ
   refine ⟨(d, s), ?_⟩
   rw [X.huHom_apply]
   have : X.embR (rmul (dtab d) (ptab s)) (isEven_rmul (dtab_fix d).2 (ptab_fix s).2) =

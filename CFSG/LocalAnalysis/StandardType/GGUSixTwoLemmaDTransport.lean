@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLemmaC
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTransvectionNormalizer
 public import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -626,7 +628,7 @@ theorem eq_or_eq_of_le_pCoreOf_conj_inf_centralizer [Finite G] [Finite K] (hG : 
   have hXU_norm : XU ≤ Subgroup.normalizer (YU : Set U) := by
     have h := Subgroup.map_mono (f := ψ.toMonoidHom) hX'M_NY
     rwa [Subgroup.map_normalizer_eq_of_bijective YM ψ.bijective] at h
-  have hkey := eq_or_eq_of_le_pCoreOf_centralizer_tZero hS.card_K
+  have hkey := TvCore.eq_or_eq_of_le_pCoreOf_centralizer_tZero hS.card_K
     (X := XU) (Y := YU) hXU_le hXU_card hXU_Q hYU_z hYU_le hXU_norm
   rcases hkey with hz | hQ
   · left
@@ -780,7 +782,7 @@ theorem centralizer_inf_pCoreOf_conj_inf_centralizer [Finite G] [Finite K] (hG :
     exact h
   have hcentM : (Subgroup.centralizer ({t} : Set G)).subgroupOf M =
       Subgroup.centralizer ({⟨t, htM⟩} : Set ↥M) :=
-    CFSG.GroupTheory.centralizer_subgroupOf_singleton htM
+    subgroupOf_centralizer_singleton htM
   have hcentMmap : ((Subgroup.centralizer ({t} : Set G)).subgroupOf M).map φe.toMonoidHom =
       Subgroup.centralizer ({u} : Set U) := by
     rw [hcentM, CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv φe

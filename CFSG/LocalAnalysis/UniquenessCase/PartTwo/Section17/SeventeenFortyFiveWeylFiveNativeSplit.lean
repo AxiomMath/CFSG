@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.KGD.D4Weyl
 import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
 import CFSG.LieType.OutStructureOrthNorm
 import CFSG.Quasithin.Vol2.F134LieG2Power
+import CFSG.Shared.Monster.B.Geometry.F4Weyl
+import CFSG.Shared.RankThree.PartOne.K133H.G2Plane
 
 public section
 
@@ -94,7 +96,7 @@ theorem weylFive_native_split
       (Subgroup.mem_subgroupOf.1 hx) (y : ModGL τ K) (Subgroup.mem_subgroupOf.1 hy)
   have hW : ¬ 31 ∣ Nat.card (WeylGroup τ) := by
     rcases hτ with rfl | rfl | rfl
-    · exact CFSG.LocalAnalysis.RankFourTheoremC.crossExc_not_dvd_card_weylGroup_G2
+    · exact GLTheoremA.T171Sh.not_dvd_card_weylGroup_G2
         (p := 31) (by norm_num) (by norm_num)
     · exact CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 (p := 31)
         (by norm_num) (by norm_num)
@@ -234,7 +236,7 @@ theorem weylFive_native_split
     intro y hy
     have hyT : (y : ModGL τ K) ∈ torusGroup τ K :=
       Subgroup.mem_subgroupOf.1 (hP₀D hy)
-    exact CFSG.Quasithin.F134.LieG2.units_map_entrywiseHom_eq_pow (σ := σ.toRingHom)
+    exact Quasithin.F134.LieD4.units_map_entrywiseHom_eq_pow (δ := σ.toRingHom)
       (m := S) hσS (torusGroup_le_diagonalGroup hyT)
   let u : ModGL τ K := (c : ModGL τ K)⁻¹ * (z : ModGL τ K) * g * d *
     ε (c : ModGL τ K) * d⁻¹

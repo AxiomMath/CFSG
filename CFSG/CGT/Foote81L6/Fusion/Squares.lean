@@ -8,9 +8,6 @@ namespace CFSG.CGT.Foote81L6
 
 open Subgroup DihedralGroup
 
-private theorem zc_succ_eq' (k : ℕ) : zc (k + 1) = r ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) := by
-  rw [← rho_pow (by omega : 1 ≤ k + 1), r_one_pow, Nat.add_sub_cancel]
-
 theorem mul_self_eq_one_or_zc {a : ℕ} (ha : 1 ≤ a) {d : DihedralGroup (2 ^ a)}
     (h : d * d * (d * d) = 1) : d * d = 1 ∨ d * d = zc a := by
   obtain ⟨k, rfl⟩ : ∃ k, a = k + 1 := ⟨a - 1, by omega⟩
@@ -20,7 +17,7 @@ theorem mul_self_eq_one_or_zc {a : ℕ} (ha : 1 ≤ a) {d : DihedralGroup (2 ^ a
     · left
       rw [r_mul_r, h0, r_zero]
     · right
-      rw [r_mul_r, hh, zc_succ_eq']
+      rw [r_mul_r, hh, FooteCore.zc_succ_eq]
   · left
     rw [sr_mul_sr, sub_self, r_zero]
 
@@ -71,8 +68,8 @@ theorem B₁_iso_apply_b₁ (e : ↥D.B₁ ≃* DihedralGroup (2 ^ (n - 1))) :
 theorem mul_self_eq_one_or_a {x : G} (hx : x ∈ D.A) (h : x * x * (x * x) = 1) :
     x * x = 1 ∨ x * x = D.a := by
   obtain ⟨e⟩ := D.At_iso
-  have hd : e ⟨x, mem_sup_left hx⟩ * e ⟨x, mem_sup_left hx⟩ *
-      (e ⟨x, mem_sup_left hx⟩ * e ⟨x, mem_sup_left hx⟩) = 1 := by
+  have hd : e ⟨x, Subgroup.mem_sup_left hx⟩ * e ⟨x, Subgroup.mem_sup_left hx⟩ *
+      (e ⟨x, Subgroup.mem_sup_left hx⟩ * e ⟨x, Subgroup.mem_sup_left hx⟩) = 1 := by
     rw [← map_mul, ← map_mul, ← e.map_one]
     exact congrArg e (Subtype.ext h)
   rcases mul_self_eq_one_or_zc D.one_le_m hd with h1 | h1
@@ -119,7 +116,7 @@ theorem mul_self_mem_Zab {v : G} (hv : v ∈ D.T₁) (h4 : v * v * (v * v) = 1) 
       y * (y₀ * y₁) * (y * (y₀ * y₁)) = (y * y) * ((y₀ * y₀) * (y₁ * y₁)) := by
     intro y y₀ y₁ hy hy₀ hy₁
     have hc : y * (y₀ * y₁) = (y₀ * y₁) * y :=
-      D.A_comm_B₀B₁ y hy _ (mul_mem (mem_sup_left hy₀) (mem_sup_right hy₁))
+      D.A_comm_B₀B₁ y hy _ (mul_mem (Subgroup.mem_sup_left hy₀) (Subgroup.mem_sup_right hy₁))
     have hc' : y₀ * y₁ = y₁ * y₀ := D.B₀_comm_B₁ y₀ hy₀ y₁ hy₁
     calc y * (y₀ * y₁) * (y * (y₀ * y₁)) = y * ((y₀ * y₁) * y) * (y₀ * y₁) := by group
       _ = y * (y * (y₀ * y₁)) * (y₀ * y₁) := by rw [← hc]
@@ -129,8 +126,8 @@ theorem mul_self_mem_Zab {v : G} (hv : v ∈ D.T₁) (h4 : v * v * (v * v) = 1) 
   rw [hsq hx hw₀ hw₁] at h4 ⊢
   rw [hsq (mul_mem hx hx) (mul_mem hw₀ hw₀) (mul_mem hw₁ hw₁)] at h4
   obtain ⟨hx4, hw4⟩ := D.mul_eq_one_T₀ (mul_mem (mul_mem hx hx) (mul_mem hx hx))
-    (D.B₀B₁_le_B (mul_mem (mem_sup_left (mul_mem (mul_mem hw₀ hw₀) (mul_mem hw₀ hw₀)))
-      (mem_sup_right (mul_mem (mul_mem hw₁ hw₁) (mul_mem hw₁ hw₁))))) h4
+    (D.B₀B₁_le_B (mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem hw₀ hw₀) (mul_mem hw₀ hw₀)))
+      (Subgroup.mem_sup_right (mul_mem (mul_mem hw₁ hw₁) (mul_mem hw₁ hw₁))))) h4
   obtain ⟨hw04, hw14⟩ := D.mul_eq_one_B₀B₁ (mul_mem (mul_mem hw₀ hw₀) (mul_mem hw₀ hw₀))
     (mul_mem (mul_mem hw₁ hw₁) (mul_mem hw₁ hw₁)) hw4
   have ha : D.a ∈ D.Zab := subset_closure (Set.mem_insert _ _)

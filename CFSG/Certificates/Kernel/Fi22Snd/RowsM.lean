@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Fi22Nbr3153M
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
 public import CFSG.Certificates.Kernel.Spor.PinvSSound
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -15,7 +17,7 @@ theorem imgOK_of_M {n d g x : Nat} {R M S : Nat → Nat}
     (h : imgOKM n d g R M x = true) : imgOK n d g R M x = true := by
   unfold imgOKM at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h2
   have hy : pg (nat_lit 12) (nat_lit 4095) g x < n := Nat.le_of_ble_eq_true h1
   have hrx := hrow x hx
@@ -36,7 +38,7 @@ theorem imgOK_of_M {n d g x : Nat} {R M S : Nat → Nat}
     rw [List.length_map, row_length, row_length])
   unfold imgOK
   rw [CFSG.KC.Pack.strictB_eq]
-  refine CFSG.KC.Pack.band_iff.2 ⟨h1, ?_⟩
+  refine band_true.2 ⟨h1, ?_⟩
   rw [CFSG.KC.Pack.strictB_eq]
   refine Nat.beq_eq.mpr (Nat.eq_of_testBit_eq fun q => ?_)
   rw [imgMaskK_testBit (row_d_lt hrx), row_mask hry]

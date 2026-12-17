@@ -11,12 +11,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem isEvenVec_add_vec {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v)
-    (hw : IsEvenVec w) : IsEvenVec (v + w) := by
-  unfold IsEvenVec
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
 theorem exists_natMod_lift_of_hom {V K B H : Subgroup G} (f : G → G) (hKV : K ≤ V)
     (hVK : V ≤ normalizer (K : Set G)) (hHV : H ≤ normalizer (V : Set G))
     (hHK : H ≤ normalizer (K : Set G)) (hfB : ∀ v ∈ V, f v ∈ B)
@@ -57,7 +51,7 @@ theorem exists_natMod_lift_of_hom {V K B H : Subgroup G} (f : G → G) (hKV : K 
     intro h σ hσ hh v hv
     have hmem1 : h * φ' v * h⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.mp (hHV hh) (φ' v)).1 (hφ'V v hv)
-    have hev : IsEvenVec (permVec σ v) := isEvenVec_permVec σ hv
+    have hev : IsEvenVec (permVec σ v) := permVec_even σ hv
     have hmem2 : φ' (permVec σ v) ∈ V := hφ'V (permVec σ v) hev
     apply hdiff (h * φ' v * h⁻¹) hmem1 (φ' (permVec σ v)) hmem2
     calc f (h * φ' v * h⁻¹) = h * f (φ' v) * h⁻¹ := hconj h hh (φ' v) (hφ'V v hv)
@@ -69,12 +63,12 @@ theorem exists_natMod_lift_of_hom {V K B H : Subgroup G} (f : G → G) (hKV : K 
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKV).2 hVK
   · intro v w hv hw
     apply hdiff (φ' v * φ' w) (V.mul_mem (hφ'V v hv) (hφ'V w hw))
-      (φ' (v + w)) (hφ'V (v + w) (isEvenVec_add_vec hv hw))
+      (φ' (v + w)) (hφ'V (v + w) (sec1011_isEvenVec_add hv hw))
     calc f (φ' v * φ' w) = f (φ' v) * f (φ' w) :=
           hmul (φ' v) (hφ'V v hv) (φ' w) (hφ'V w hw)
       _ = φ v * φ w := by rw [hφ'f v hv, hφ'f w hw]
       _ = φ (v + w) := (hperm.1 v w hv hw).symm
-      _ = f (φ' (v + w)) := (hφ'f (v + w) (isEvenVec_add_vec hv hw)).symm
+      _ = f (φ' (v + w)) := (hφ'f (v + w) (sec1011_isEvenVec_add hv hw)).symm
   · intro v hv
     have h3 : φ v = 1 ↔ v = 0 := by
       constructor

@@ -5,6 +5,10 @@ import all CFSG.LocalAnalysis.StandardType.ZS.MonomialDMax
 public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtH3
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -161,21 +165,6 @@ private theorem zs4d_eq_one_of_smul_eq (f : Module.Basis (Fin l) (ZMod p) U) {a 
   have h1 := congrArg (fun v => f.repr v a) h
   simpa using h1
 
-private theorem zs4d_neg_one_ne_one (hp : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  intro h
-  rcases (ZMod.neg_one_eq_one_iff (n := p)).mp h with h1 | h1
-  · exact (Fact.out : p.Prime).one_lt.ne' h1
-  · exact hp h1
-
-private theorem zs4d_exists_ne_ne (hl : 3 ≤ l) (a b : Fin l) : ∃ k : Fin l, k ≠ a ∧ k ≠ b := by
-  by_contra h
-  push Not at h
-  have h0 := h ⟨0, by omega⟩
-  have h1 := h ⟨1, by omega⟩
-  have h2 := h ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
-
 private theorem zs4d_exists_enum {m : ℕ} (hm : l = m + 1) (i : Fin l) :
     ∃ s : Fin m → Fin l, Function.Injective s ∧ Set.range s = {j | j ≠ i} ∧
       ∀ τ : Equiv.Perm (Fin m), ∃ σ : Equiv.Perm (Fin l), σ i = i ∧ ∀ k, s (τ k) = σ (s k) := by
@@ -197,28 +186,12 @@ private theorem zs4d_twist_apply (f : Module.Basis (Fin l) (ZMod p) U) (a b k : 
     (c : (ZMod p)ˣ) :
     (diagMap p f (pairUnit p a b c) * permMap p f (Equiv.swap a b)) (f k) =
       (pairUnit p a b c (Equiv.swap a b k) : ZMod p) • f (Equiv.swap a b k) := by
-  rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
-
-private theorem zs4d_twist_apply_of_ne (f : Module.Basis (Fin l) (ZMod p) U) {a b k : Fin l}
-    (hka : k ≠ a) (hkb : k ≠ b) (c : (ZMod p)ˣ) :
-    (diagMap p f (pairUnit p a b c) * permMap p f (Equiv.swap a b)) (f k) = f k := by
-  rw [zs4d_twist_apply, Equiv.swap_apply_of_ne_of_ne hka hkb]
-  simp [pairUnit, hka, hkb]
+  rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
 
 private theorem zs4d_sign_apply_of_ne (f : Module.Basis (Fin l) (ZMod p) U) {j k : Fin l}
     (hjk : j ≠ k) :
     diagMap p f (fun m => if m = k then (-1 : (ZMod p)ˣ) else 1) (f j) = f j := by
-  rw [diagMap_apply_basis, ite_eq_right hjk, Units.val_one, one_smul]
-
-private theorem zs4d_ne_of_swap_eq {a b k : Fin l} (hab : a ≠ b) (h : Equiv.swap a b k = k) :
-    k ≠ a ∧ k ≠ b := by
-  constructor
-  · rintro rfl
-    rw [Equiv.swap_apply_left] at h
-    exact hab h.symm
-  · rintro rfl
-    rw [Equiv.swap_apply_right] at h
-    exact hab h
+  rw [wMon_diagMap_apply, ite_eq_right hjk, Units.val_one, one_smul]
 
 private theorem zs4d_twist_fix_ne (f : Module.Basis (Fin l) (ZMod p) U) {a b i : Fin l}
     (hab : a ≠ b) {c : (ZMod p)ˣ}
@@ -232,10 +205,10 @@ private theorem zs4d_twist_fix_ne (f : Module.Basis (Fin l) (ZMod p) U) {a b i :
 private theorem zs4d_sign_fix_ne (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U) {k i : Fin l}
     (h : diagMap p f (fun m => if m = k then (-1 : (ZMod p)ˣ) else 1) (f i) = f i) : k ≠ i := by
   rintro rfl
-  rw [diagMap_apply_basis, ite_eq_left rfl] at h
+  rw [wMon_diagMap_apply, ite_eq_left rfl] at h
   have h1 : ((-1 : (ZMod p)ˣ) : ZMod p) = 1 := zs4d_eq_one_of_smul_eq f h
   rw [Units.val_neg, Units.val_one] at h1
-  exact zs4d_neg_one_ne_one hp h1
+  exact nt1_neg_one_ne_one hp h1
 
 private theorem zs4d_twist_mem_gmmn (f : Module.Basis (Fin l) (ZMod p) U) {j₀ j₁ : Fin l}
     (hi : j₀ ≠ j₁) {ζ c : (ZMod p)ˣ} {a b : Fin l} (hab : a ≠ b) (hc : c ∈ Subgroup.zpowers ζ) :
@@ -255,7 +228,7 @@ private theorem zs4d_monomial (f : Module.Basis (Fin l) (ZMod p) U) (d : Fin l �
     ∃ (σ' : Equiv.Perm (Fin l)) (c : Fin l → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, (diagMap p f d * permMap p f σ) (f i) = c i • f (σ' i) :=
   ⟨σ, fun i => (d (σ i) : ZMod p), fun _ => Units.ne_zero _, fun i => by
-    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]⟩
 
 private theorem zs4d_shape_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U)
     {j₀ j₁ : Fin l} (hi : j₀ ≠ j₁) {ζ : (ZMod p)ˣ} {x : U ≃ₗ[ZMod p] U}
@@ -298,10 +271,6 @@ private theorem zs4d_shape (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U) 
       Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) hc, rfl⟩
   · exact zs4d_shape_g2mmn hp f hi hx hxr
 
-private theorem zs4d_orderOf_mul_comm {G : Type*} [Group G] (x y : G) :
-    orderOf (x * y) = orderOf (y * x) :=
-  SemiconjBy.orderOf_eq y (by simp [SemiconjBy, mul_assoc])
-
 private theorem zs4d_pow_mul_comm {G : Type*} [Group G] {x y : G} {m : ℕ}
     (h : (y * x) ^ m = 1) : (x * y) ^ m = 1 := by
   rw [show x * y = x * (y * x) * x⁻¹ by group, conj_pow, h, mul_one, mul_inv_cancel]
@@ -324,7 +293,7 @@ private theorem zs4d_tw_tw (f : Module.Basis (Fin l) (ZMod p) U) {a b a' b' : Fi
       diagMap p f (pairUnit p a b c * (pairUnit p a' b' c' ∘ (Equiv.swap a b).symm))) := by
   by_cases hτ : Equiv.swap a b = Equiv.swap a' b'
   · refine Or.inr ⟨hτ, ?_⟩
-    rw [zsmd_mul_diagMap_permMap, ← hτ, Equiv.swap_mul_self, zsmd_permMap_one, mul_one]
+    rw [mul_diagMap_permMap, ← hτ, Equiv.swap_mul_self, permMap_one, mul_one]
   refine Or.inl ?_
   by_cases hcase : a = a' ∨ a = b' ∨ b = a' ∨ b = b'
   · rcases hcase with h | h | h | h
@@ -384,7 +353,7 @@ private theorem zs4d_pair_sign (f : Module.Basis (Fin l) (ZMod p) U) {C : Subgro
   rcases zs4d_sg_tw f k hab c with h | ⟨hk, h⟩
   · exact Or.inl (le_trans (orderOf_le_of_pow_eq_one (by norm_num) h) (by norm_num))
   refine Or.inr ⟨a, b, hab, fun m hma hmb => ⟨zs4d_sign_apply_of_ne f ?_,
-    zs4d_twist_apply_of_ne f hma hmb c⟩, h⟩
+    twist_apply_basis_of_ne f hma hmb c⟩, h⟩
   rcases hk with rfl | rfl
   · exact hma
   · exact hmb
@@ -408,19 +377,19 @@ private theorem zs4d_pair (f : Module.Basis (Fin l) (ZMod p) U) {C : Subgroup (Z
     · exact Or.inr ⟨a, b, hab, hfix, Or.inl ⟨⟨k, Or.inl rfl⟩, h4⟩⟩
   rcases hy with ⟨k, rfl⟩ | ⟨a', b', hab', c', hc', rfl⟩
   · rcases zs4d_pair_sign f k (Or.inr ⟨a, b, hab, c, hc, rfl⟩) with h | ⟨a₂, b₂, hab₂, hfix, h4⟩
-    · exact Or.inl (by rw [zs4d_orderOf_mul_comm]; exact h)
+    · exact Or.inl (by rw [burnsideF4n_orderOf_mul_comm]; exact h)
     · exact Or.inr ⟨a₂, b₂, hab₂, fun m hm1 hm2 => (hfix m hm1 hm2).symm,
         Or.inl ⟨⟨k, Or.inr rfl⟩, zs4d_pow_mul_comm h4⟩⟩
   rcases zs4d_tw_tw f hab hab' c c' with h | ⟨hτ, hxy⟩
   · exact Or.inl h
-  refine Or.inr ⟨a, b, hab, fun k hka hkb => ⟨zs4d_twist_apply_of_ne f hka hkb c, ?_⟩,
+  refine Or.inr ⟨a, b, hab, fun k hka hkb => ⟨twist_apply_basis_of_ne f hka hkb c, ?_⟩,
     Or.inr ⟨_, fun k => C.mul_mem (zs4d_pairUnit_mem hc a b k)
       (zs4d_pairUnit_mem hc' a' b' _), hxy⟩⟩
   have hk' : Equiv.swap a' b' k = k := by
     rw [← hτ]
     exact Equiv.swap_apply_of_ne_of_ne hka hkb
   obtain ⟨h1, h2⟩ := zs4d_ne_of_swap_eq hab' hk'
-  exact zs4d_twist_apply_of_ne f h1 h2 c'
+  exact twist_apply_basis_of_ne f h1 h2 c'
 
 private theorem zs4d_exists_diag_perm (f : Module.Basis (Fin l) (ZMod p) U) {j₀ j₁ : Fin l}
     (hi : j₀ ≠ j₁) {ζ : (ZMod p)ˣ} {A : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -453,7 +422,7 @@ private theorem zs4d_commutatorSpace_stab_le (f : Module.Basis (Fin l) (ZMod p) 
   obtain ⟨d, σ, rfl⟩ := zs4d_exists_diag_perm f hi hA hbA
   have hbi' : (diagMap p f d * permMap p f σ) (f i) = f i := hbi
   have happ : ∀ j, (diagMap p f d * permMap p f σ) (f j) = (d (σ j) : ZMod p) • f (σ j) :=
-    fun j => by rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    fun j => by rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   have hσ : σ i = i := zs4d_eq_of_smul_eq f (Units.ne_zero _) ((happ i).symm.trans hbi')
   refine zs4d_sub_mem_of_basis f _ fun j => ?_
   by_cases hj : j = i
@@ -473,26 +442,26 @@ private theorem zs4d_sep (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U) {j
   rcases hA with ⟨rfl, hζ⟩ | rfl
   · refine ⟨diagMap p f (pairUnit p a b ζ),
       diagMap_pairUnit_mem_gmmn f hi hab (Subgroup.mem_zpowers ζ), ?_,
-      fun k => ⟨_, diagMap_apply_basis f _ k⟩, ζ, ((ζ⁻¹ : (ZMod p)ˣ) : ZMod p), ?_, ?_, ?_, ?_⟩
-    · rw [diagMap_apply_basis]
+      fun k => ⟨_, wMon_diagMap_apply f _ k⟩, ζ, ((ζ⁻¹ : (ZMod p)ˣ) : ZMod p), ?_, ?_, ?_, ?_⟩
+    · rw [wMon_diagMap_apply]
       simp [pairUnit, Ne.symm hai, Ne.symm hbi]
     · intro h
       exact hζ (by rw [Units.val_eq_one.mp h, one_mul])
     · intro h
       exact hζ (mul_eq_one_iff_eq_inv.mpr (Units.ext h))
-    · rw [diagMap_apply_basis]
+    · rw [wMon_diagMap_apply]
       simp [pairUnit]
-    · rw [diagMap_apply_basis]
+    · rw [wMon_diagMap_apply]
       show ((if b = a then ζ else if b = b then ζ⁻¹ else 1 : (ZMod p)ˣ) : ZMod p) • f b = _
       rw [ite_eq_right (Ne.symm hab), ite_eq_left rfl]
   · refine ⟨diagMap p f (fun j => if j = a then (-1 : (ZMod p)ˣ) else 1),
       diagMap_signMap_mem_g2mmn f hi ζ a, zs4d_sign_apply_of_ne f (Ne.symm hai),
-      fun k => ⟨_, diagMap_apply_basis f _ k⟩, ((-1 : (ZMod p)ˣ) : ZMod p), 1, ?_, ?_, ?_, ?_⟩
+      fun k => ⟨_, wMon_diagMap_apply f _ k⟩, ((-1 : (ZMod p)ˣ) : ZMod p), 1, ?_, ?_, ?_, ?_⟩
     · rw [Units.val_neg, Units.val_one]
-      exact zs4d_neg_one_ne_one hp
+      exact nt1_neg_one_ne_one hp
     · rw [Units.val_neg, Units.val_one]
-      exact zs4d_neg_one_ne_one hp
-    · rw [diagMap_apply_basis, ite_eq_left rfl]
+      exact nt1_neg_one_ne_one hp
+    · rw [wMon_diagMap_apply, ite_eq_left rfl]
     · rw [one_smul]
       exact zs4d_sign_apply_of_ne f (Ne.symm hab)
 
@@ -505,7 +474,7 @@ private theorem zs4d_commutatorSpace_stab (hp : p ≠ 2) (f : Module.Basis (Fin 
   refine le_antisymm (zs4d_commutatorSpace_stab_le f hi (hA.imp And.left id) i) ?_
   rw [Submodule.span_le]
   rintro _ ⟨j, hj, rfl⟩
-  obtain ⟨m, hmi, hmj⟩ := zs4d_exists_ne_ne hl i j
+  obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hl i j
   obtain ⟨u, huA, hui, -, c, -, hc1, -, huj, -⟩ := zs4d_sep hp f hi hA (Ne.symm hmj) hj hmi
   have hmem : u (f j) - f j ∈ HardMathSupport.Kantor79.commutatorSpace
       (A ⊓ MulAction.stabilizer (U ≃ₗ[ZMod p] U) (f i)) :=
@@ -530,8 +499,8 @@ private theorem zs4d_irred_stab (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p
     refine ⟨permMap p f (Equiv.swap a b), Subgroup.mem_inf.mpr ⟨?_, ?_⟩, 1, one_ne_zero, ?_⟩
     · rcases hA with ⟨rfl, -⟩ | rfl <;> exact Subgroup.subset_closure (Or.inl ⟨_, rfl⟩)
     · show permMap p f (Equiv.swap a b) (f i) = f i
-      rw [permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm ha) (Ne.symm hb)]
-    · rw [permMap_apply_basis, Equiv.swap_apply_left, one_smul]
+      rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm ha) (Ne.symm hb)]
+    · rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, one_smul]
 
 private theorem zs4d_stab_eq_fixRefl (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U)
     {j₀ j₁ : Fin l} (hi : j₀ ≠ j₁) {ζ : (ZMod p)ˣ} {A : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -574,11 +543,6 @@ private theorem zs4d_pairUnit_left (a b : Fin l) (c : (ZMod p)ˣ) : pairUnit p a
   unfold pairUnit
   rw [ite_eq_left rfl]
 
-private theorem zs4d_pairUnit_right {a b : Fin l} (hab : a ≠ b) (c : (ZMod p)ˣ) :
-    pairUnit p a b c b = c⁻¹ := by
-  unfold pairUnit
-  rw [ite_eq_right (Ne.symm hab), ite_eq_left rfl]
-
 private theorem zs4d_exists_orderOf_five (f : Module.Basis (Fin l) (ZMod p) U)
     {δ : Fin l → (ZMod p)ˣ} (h : orderOf (diagMap p f δ) = 5) : ∃ k, orderOf (δ k) = 5 := by
   have h5 : diagMap p f (δ ^ 5) = 1 := by rw [← zsmd_diagMap_pow, ← h, pow_orderOf_eq_one]
@@ -586,7 +550,7 @@ private theorem zs4d_exists_orderOf_five (f : Module.Basis (Fin l) (ZMod p) U)
   push Not at hne
   have h1 : ∀ k, δ k = 1 := fun k => by
     have h2 : diagMap p f (δ ^ 5) (f k) = f k := by rw [h5]; rfl
-    rw [diagMap_apply_basis] at h2
+    rw [wMon_diagMap_apply] at h2
     have h3 : δ k ^ 5 = 1 := Units.ext (by simpa using zs4d_eq_one_of_smul_eq f h2)
     rcases (Nat.dvd_prime (by norm_num)).mp (orderOf_dvd_of_pow_eq_one h3) with h4 | h4
     · exact orderOf_eq_one_iff.mp h4
@@ -688,7 +652,7 @@ private theorem zs4d_restrict_eq {i : Fin l}
   refine g.ext' fun k => Subtype.ext ?_
   change t (g k : U) = _
   rw [hg k, hr (s k)]
-  simp only [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis,
+  simp only [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply,
     Submodule.coe_smul, Function.comp_apply]
   rw [hg (τ k), hτ k]
 
@@ -704,7 +668,7 @@ private theorem zs4d_lift_mem {i : Fin l}
     rw [← hr]
     rfl
   have hfix : t (e i : U) = e i := by
-    rw [hact, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, hσ, hδ,
+    rw [hact, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply, hσ, hδ,
       Units.val_one, one_smul]
   have ht : t ∈ basisStab X e i := Subgroup.mem_inf.mpr ⟨htX, hfix⟩
   exact ⟨⟨t, ht⟩, zs4d_restrict_eq hg ht hτ hact⟩
@@ -730,8 +694,8 @@ private theorem zs4d_diag_mem {i : Fin l}
     (hδ : δ i = 1) (hb : diagMap p e δ ∈ movedGroup X) :
     diagMap p g (δ ∘ s) ∈ movedGroup (basisStab X e i) := by
   have h := zs4d_lift_mem hg (σ := 1) (τ := 1) (fun _ => rfl) hδ rfl
-    (by rwa [zsmd_permMap_one, mul_one])
-  rwa [zsmd_permMap_one, mul_one] at h
+    (by rwa [permMap_one, mul_one])
+  rwa [permMap_one, mul_one] at h
 
 private theorem zs4d_gmmn_le (hi : j₀ ≠ j₁) (hX : movedGroup X = gmmn p e j₀ j₁ ζ) {i : Fin l}
     {g : Module.Basis (Fin m) (ZMod p)
@@ -827,8 +791,8 @@ private theorem zs4d_restrict_sign (hp : p ≠ 2) {i : Fin l}
   obtain ⟨k', rfl⟩ : k ∈ Set.range s := by rw [hrange]; exact zs4d_sign_fix_ne hp e hfix
   refine ⟨k', ?_⟩
   have hr' : ∀ j, t (e j : U) = ((diagMap p e (fun j => if j = s k' then -1 else 1) *
-      permMap p e 1) (e j) : U) := fun j => by rw [zsmd_permMap_one, mul_one]; exact hr j
-  rw [zs4d_restrict_eq hg ht (τ := 1) (fun _ => rfl) hr', zsmd_permMap_one, mul_one,
+      permMap p e 1) (e j) : U) := fun j => by rw [permMap_one, mul_one]; exact hr j
+  rw [zs4d_restrict_eq hg ht (τ := 1) (fun _ => rfl) hr', permMap_one, mul_one,
     zs4d_sign_comp hsinj]
 
 private theorem zs4d_le_gmmn (hp : p ≠ 2) (hs : SplitSupport X l) (hi : j₀ ≠ j₁)
@@ -907,7 +871,7 @@ private theorem zs4d_exists_perm_lift
     rcases hA with h | h <;> rw [h] <;> exact Subgroup.subset_closure (Or.inl ⟨σ, rfl⟩)
   obtain ⟨⟨w, hw⟩, hr⟩ := MonoidHom.mem_range.mp hmem
   refine ⟨w, hw, fun k => ?_⟩
-  rw [← permMap_apply_basis, ← hr]
+  rw [← HdRo7C.hdRo7CGenAux_permMap_apply, ← hr]
   rfl
 
 private theorem zs4d_exists_fix_pair (hp : p ≠ 2) (hs : SplitSupport X l) (hi : j₀ ≠ j₁)
@@ -925,7 +889,7 @@ private theorem zs4d_exists_fix_pair (hp : p ≠ 2) (hs : SplitSupport X l) (hi 
       (zs4d_shape hp e hi hA hym (isRefl_restrictHom_of_isRefl hs hyr)) with
     h | ⟨a, b, -, hfix, -⟩
   · omega
-  obtain ⟨k, hka, hkb⟩ := zs4d_exists_ne_ne hl a b
+  obtain ⟨k, hka, hkb⟩ := exists_ne_ne hl a b
   exact ⟨k, congrArg Subtype.val (hfix k hka hkb).1, congrArg Subtype.val (hfix k hka hkb).2⟩
 
 private theorem zs4d_dmax_basisStab (hp : p ≠ 2) (hs : SplitSupport X l) (hi : j₀ ≠ j₁)
@@ -976,10 +940,10 @@ private theorem zs4d_twist_lift {a b : Fin l} {c : (ZMod p)ˣ} (hab : a ≠ b)
     rw [← hr]
     rfl
   refine ⟨w, hw, ?_, ?_, fun k hka hkb => ?_⟩
-  · rw [hwv, zs4d_twist_apply, Equiv.swap_apply_left, zs4d_pairUnit_right hab,
+  · rw [hwv, zs4d_twist_apply, Equiv.swap_apply_left, pairUnit_apply_right hab,
       Units.val_inv_eq_inv_val, Submodule.coe_smul]
   · rw [hwv, zs4d_twist_apply, Equiv.swap_apply_right, zs4d_pairUnit_left, Submodule.coe_smul]
-  · rw [hwv, zs4d_twist_apply_of_ne e hka hkb]
+  · rw [hwv, twist_apply_basis_of_ne e hka hkb]
 
 private theorem zs4d_exists_fix (hp : p ≠ 2) (hs : SplitSupport X l) (hi : j₀ ≠ j₁)
     (hA : movedGroup X = gmmn p e j₀ j₁ ζ ∨ movedGroup X = g2mmn p e j₀ j₁ ζ) (hl : 3 ≤ l)
@@ -992,10 +956,10 @@ private theorem zs4d_exists_fix (hp : p ≠ 2) (hs : SplitSupport X l) (hi : j�
     exact ⟨m, congrArg Subtype.val hm⟩
   rcases zs4d_shape hp e hi hA hxm (isRefl_restrictHom_of_isRefl hs hxr) with
     ⟨k, hk⟩ | ⟨a, b, -, c, -, hc⟩
-  · obtain ⟨m, hm, -⟩ := zs4d_exists_ne_ne hl k k
+  · obtain ⟨m, hm, -⟩ := exists_ne_ne hl k k
     exact ⟨m, by rw [hk]; exact zs4d_sign_apply_of_ne e hm⟩
-  · obtain ⟨m, hma, hmb⟩ := zs4d_exists_ne_ne hl a b
-    exact ⟨m, by rw [hc]; exact zs4d_twist_apply_of_ne e hma hmb c⟩
+  · obtain ⟨m, hma, hmb⟩ := exists_ne_ne hl a b
+    exact ⟨m, by rw [hc]; exact twist_apply_basis_of_ne e hma hmb c⟩
 
 private theorem zs4d_mem_of_conj {K : Subgroup (U ≃ₗ[ZMod p] U)} {i m : Fin l}
     (hK : basisStab X e i ≤ K) {w t : U ≃ₗ[ZMod p] U} (hwX : w ∈ X) (hwK : w ∈ K)
@@ -1024,41 +988,9 @@ end Coordinate
 
 section Spaces
 
-private theorem zs4d_commutatorSpace_mono {A B : Subgroup (U ≃ₗ[ZMod p] U)} (h : A ≤ B) :
-    HardMathSupport.Kantor79.commutatorSpace A ≤ HardMathSupport.Kantor79.commutatorSpace B :=
-  commutatorSpace_le_iff.mpr fun g hg v => commutatorSpace_le_iff.mp le_rfl g (h hg) v
-
-private theorem zs4d_commutatorSpace_sup_le {A B : Subgroup (U ≃ₗ[ZMod p] U)}
-    {W : Submodule (ZMod p) U} (hA : HardMathSupport.Kantor79.commutatorSpace A ≤ W)
-    (hB : HardMathSupport.Kantor79.commutatorSpace B ≤ W) :
-    HardMathSupport.Kantor79.commutatorSpace (A ⊔ B) ≤ W := by
-  let P : Subgroup (U ≃ₗ[ZMod p] U) :=
-    { carrier := {g | ∀ v, g v - v ∈ W}
-      mul_mem' := by
-        intro x y hx hy v
-        rw [mul_apply_eq_comp, ← sub_add_sub_cancel _ (y v)]
-        exact W.add_mem (hx (y v)) (hy v)
-      one_mem' := by
-        intro v
-        simp
-      inv_mem' := by
-        intro x hx v
-        have h := W.neg_mem (hx (x⁻¹ v))
-        rwa [neg_sub, show x (x⁻¹ v) = v from x.apply_symm_apply v] at h }
-  have hAP : A ≤ P := fun g hg v => commutatorSpace_le_iff.mp hA g hg v
-  have hBP : B ≤ P := fun g hg v => commutatorSpace_le_iff.mp hB g hg v
-  exact commutatorSpace_le_iff.mpr fun g hg v => sup_le hAP hBP hg v
-
 private theorem zs4d_irred_of_le {A B : Subgroup (U ≃ₗ[ZMod p] U)} {W : Submodule (ZMod p) U}
     (hAB : A ≤ B) (h : IrredOnSection A ⊥ W) : IrredOnSection B ⊥ W :=
   fun X h1 h2 h3 => h X h1 h2 fun g hg => h3 g (hAB hg)
-
-private theorem zs4d_reflGen_sup {A B : Subgroup (U ≃ₗ[ZMod p] U)} (hA : ReflGen p A)
-    (hB : ReflGen p B) : ReflGen p (A ⊔ B) :=
-  le_antisymm (sup_le
-      ((Eq.le hA).trans (Subgroup.closure_mono fun _ ht => ⟨Subgroup.mem_sup_left ht.1, ht.2⟩))
-      ((Eq.le hB).trans (Subgroup.closure_mono fun _ ht => ⟨Subgroup.mem_sup_right ht.1, ht.2⟩)))
-    ((Subgroup.closure_le _).mpr fun _ ht => ht.1)
 
 private theorem zs4d_reflGen_closure {K : Subgroup (U ≃ₗ[ZMod p] U)} {a : U ≃ₗ[ZMod p] U}
     (har : IsRefl p a) (hK : ReflGen p K) :
@@ -1068,13 +1000,6 @@ private theorem zs4d_reflGen_closure {K : Subgroup (U ≃ₗ[ZMod p] U)} {a : U 
     ((Subgroup.closure_le _).mpr fun _ ht => ht.1)
   exact (Eq.le hK).trans (Subgroup.closure_mono fun _ ht =>
     ⟨Subgroup.subset_closure (Set.mem_insert_of_mem _ ht.1), ht.2⟩)
-
-private theorem zs4d_finrank_centralizerSpace [Module.Finite (ZMod p) U]
-    {X : Subgroup (U ≃ₗ[ZMod p] U)} {l : ℕ} (hs : SplitSupport X l) :
-    Module.finrank (ZMod p) (centralizerSpace X) = Module.finrank (ZMod p) U - l := by
-  have h := Submodule.finrank_add_eq_of_isCompl hs.1
-  have h1 := hs.2.1
-  omega
 
 private theorem zs4d_exists_sigma {L : ℕ} (hL : L = 3) (i : Fin L) :
     ∃ σ : Fin 3 ≃ Fin L, σ 2 = i := by
@@ -1215,7 +1140,7 @@ theorem eq_basisStab_of_le (hp : p ≠ 2) (S : ImpExtStd G H d e j₀ j₁ ζ)
   have hC : centralizerSpace K = centralizerSpace (basisStab H e i) :=
     Submodule.eq_of_le_of_finrank_eq
       (fun v hv => mem_centralizerSpace.mpr fun h hh => mem_centralizerSpace.mp hv h (hle hh))
-      (by rw [zs4d_finrank_centralizerSpace hKs, zs4d_finrank_centralizerSpace hHs])
+      (by rw [finrank_centralizerSpace_eq_of_splitSupport hKs, finrank_centralizerSpace_eq_of_splitSupport hHs])
   have hei : ((e i : HardMathSupport.Kantor79.commutatorSpace H) : U) ∈ centralizerSpace K := by
     rw [hC]
     exact mem_centralizerSpace.mpr fun h hh => (Subgroup.mem_inf.mp hh).2
@@ -1474,7 +1399,7 @@ private theorem zs4d_exists_lam_H (hp : p ≠ 2) (S : ImpExtStd G H d e j₀ j�
       (A := movedGroup H) (fun x hx hxr => zs4d_shape_g2mmn hp e S.ne (h ▸ hx) hxr) hpair
     exact ⟨_, lam, hlC, hl, fun a b c hab hc => h ▸ zs4d_twist_mem_g2mmn e S.ne hab hc⟩
 
-private theorem zs4d_exists_basis4 (S : ImpExtStd G H d e j₀ j₁ ζ)
+public theorem zs4d_exists_basis4 (S : ImpExtStd G H d e j₀ j₁ ζ)
     (hn : Module.finrank (ZMod p) U = 4) (σ : Fin 3 ≃ Fin (Module.finrank (ZMod p) U - 1)) :
     ∃ f : Module.Basis (Fin 4) (ZMod p) U,
       (∀ t : Fin 3, f t.castSucc = e (σ t)) ∧ f 3 ∈ centralizerSpace H := by

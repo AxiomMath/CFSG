@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Sp62Rec.Generation
 public import CFSG.ClassicalInvolution.Sp62Rec.CE
 public import CFSG.ClassicalInvolution.Sp62Rec.NA
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1CE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,25 +13,6 @@ namespace CFSG.ClassicalInvolution.Sp62Rec
 
 open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamaki
   CFSG.ClassicalInvolution.Balance CFSG.Open
-
-theorem mem_iff_of_map_subgroupOf_eq {M N : Type} [Group M] [Group N] {H P : Subgroup M}
-    {K S : Subgroup N} (φ : ↥H ≃* ↥K)
-    (hφ : (P.subgroupOf H).map φ.toMonoidHom = S.subgroupOf K) (x : M) (hx : x ∈ H) :
-    x ∈ P ↔ ((φ ⟨x, hx⟩ : ↥K) : N) ∈ S := by
-  constructor
-  · intro hxP
-    have h1 : φ ⟨x, hx⟩ ∈ (P.subgroupOf H).map φ.toMonoidHom :=
-      Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hxP)
-    rw [hφ] at h1
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hS
-    have h1 : φ ⟨x, hx⟩ ∈ S.subgroupOf K := Subgroup.mem_subgroupOf.mpr hS
-    rw [← hφ] at h1
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp h1
-    have hyx : y = ⟨x, hx⟩ := φ.injective hyeq
-    have hy' : (y : M) ∈ P := Subgroup.mem_subgroupOf.mp hy
-    rw [hyx] at hy'
-    exact hy'
 
 
 variable {G : Type} [Group G] [Finite G] {z e : G} {E B : Subgroup G} {T : Sylow 2 G}
@@ -54,7 +36,7 @@ theorem E8ZPkg.lieModel_of_E0 (P : E8ZPkg z e E B T A X)
   have hgen := P.sup_normalizer_centralizer_eq_top hCEz.le P.e_mul_self hnA hne
   have hTH : (T : Subgroup G) ≤ Subgroup.centralizer ({e} : Set G) := P.T_le.trans P.B_le
   have hrig := not_isConj_hhat_symm_pi12_pi3 T θ hTH
-    (fun x hx => mem_iff_of_map_subgroupOf_eq θ hθT x hx)
+    (fun x hx => mem_iff_of_map_eq_na θ hθT x hx)
   have hαe : θ.symm ⟨alpha, S0_le_Hhat alpha_mem_S0⟩ =
       ⟨e, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩ := by
     rw [MulEquiv.symm_apply_eq]

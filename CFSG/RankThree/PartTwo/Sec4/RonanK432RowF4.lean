@@ -1,7 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Refine
-public import Certificates.Certificate428003
+public import Certificates.Kernel.F4Planes.WitGlue
 
 public section
 
@@ -24,7 +24,7 @@ theorem listRowOf_f4_two_of_cert : ListRowOf (TauCeti.CFSGIndex.lie f4TwoIndex).
     exact h.trans (by norm_num [CFSG.Open.ordF4])
   have : Finite (adjointGroup ReeTag.F4.tag K) :=
     Nat.finite_of_card_ne_zero (by rw [hG]; norm_num)
-  have hall := Certificates.certificate428003 K hK
+  have hall := KC.F4Planes.wit3_F42 K hK
   exact ListRow.of_mulEquiv φ.symm (listRow_of_wit3 hall)
 
 end Row

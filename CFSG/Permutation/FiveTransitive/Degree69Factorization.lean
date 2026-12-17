@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Permutation.FiveTransitive.Degree69FactorizationArithmetic
 public import CFSG.Permutation.FiveTransitive.Degree69FiveFree
 public import CFSG.Permutation.FiveTransitive.Degree69LargePrimeFree
 public import CFSG.Permutation.FiveTransitive.HighDegreeHallReduction
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -35,7 +35,7 @@ theorem card_exponents
       intro he; subst p
       exact Degree69SevenFree.not_dvd_five_fixer P hcard h5 hnotAlt s hs hd
     interval_cases p <;> norm_num at *
-  obtain ⟨a,b,hH⟩ := Degree69FactorizationArithmetic.factor_exponents Nat.card_pos.ne' hprimes
+  obtain ⟨a,b,hH⟩ := factor_exponents Nat.card_pos.ne' hprimes
   have heven := Research.HighDegreeHallReduction.even_card_fixingSubgroup_of_five_transitive
     X P (by omega) h5 s hs
   have ha0 : 1 ≤ a := by

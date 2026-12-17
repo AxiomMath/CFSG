@@ -15,6 +15,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Abs
 public import CFSG.Sporadic.ThSchreier.AutCore
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -33,13 +34,10 @@ theorem hn : (11 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem valid : ValidSchreier m11Certificate := chainK_valid chainQ (by decide) (by decide)
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem prep_word {wd : List ℤ} {P : ℕ} (h : bAnd(abOK wd, Nat.beq (abWordK 11 4 (mask 4)
     (pidn 11 4) (M11Q.S 0) (M11Q.SI 0) (M11Q.S 1) (M11Q.SI 1) wd) P) = true) :
     PRep 11 4 P (evalCodes [m11gA, m11gB] wd) :=
-  prep_of_imageList (img_word (and_of_bAnd h).1 (and_of_bAnd h).2)
+  prep_of_imageList (img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2)
 
 theorem orig_eq : m11Certificate.originalSubgroup =
     Subgroup.closure ({m11gA, m11gB} : Set (Equiv.Perm (Fin 11))) := by
@@ -84,16 +82,6 @@ theorem forall₂_words {ws : List (List ℤ)} {OG : List ℕ} (hl : OG.length =
   rw [e1, e2]
   exact prep_word (allN_spec h i hi)
 
-theorem elems_of_blocks {f : Nat → Bool} {c nb : Nat} (hc : c ≤ nb * 256)
-    (h : ∀ s < nb, allBlk (s * 256) f 256 = true) : ∀ k < c, f k = true := by
-  intro k hk
-  have hs : k / 256 < nb := by omega
-  have := allBlk_spec (h (k / 256) hs) (k % 256) (Nat.mod_lt _ (by norm_num))
-  have e : Nat.add (k / 256 * 256) (k % 256) = k := by
-    change k / 256 * 256 + k % 256 = k
-    omega
-  rwa [e] at this
-
 abbrev u : Equiv.Perm (Fin 11) := m11InvReps.getD 0 1
 
 theorem pU : PRep 11 4 U u := by
@@ -109,7 +97,7 @@ theorem huK : u ∈ m11Certificate.originalSubgroup := by
 
 theorem uSq' : u * u = 1 := by
   have h := uSq
-  rw [beq_eq_decide (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
+  rw [CFSG.KS.SporSch.MOC.beq_prep (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
     (PF.pcomp_shr _ _ hn (by norm_num)) (PF.pidn_shr (by norm_num) (by norm_num))] at h
   exact of_decide_eq_true h
 
@@ -126,7 +114,7 @@ theorem clsCK : ClsOK 11 4 tA tB 2 400 M11WCK := by
   intro j hj
   have hj1 : j < 1 := by simpa [M11WCK] using hj
   interval_cases j
-  exact ⟨M11WCK.h0, elems_of_blocks (by decide) M11WCK.hb0, fun i hi => absurd hi (by omega)⟩
+  exact ⟨M11WCK.h0, M12OC.elems_of_blocks (by decide) M11WCK.hb0, fun i hi => absurd hi (by omega)⟩
 
 theorem hcov : ∀ s, (1 : Equiv.Perm (Fin 11))⁻¹ * s ∈ m11Certificate.originalSubgroup →
     orderOf s = 2 → ∃ r ∈ m11InvReps, ∃ c ∈ m11Certificate.originalSubgroup, s = c * r * c⁻¹ := by
@@ -207,7 +195,7 @@ theorem chainH : ChainK 11 4 hGens MathieuC3.m11ChainWords (#v[2, 0] : Vector (F
   have hj3 : j < 3 := by simpa [hGens, MathieuC3.m11Words] using hj
   rw [getD_map_eval]
   have h := allN_spec bH j hj3
-  exact img_word (and_of_bAnd h).1 (and_of_bAnd h).2
+  exact img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2
 
 abbrev HQ : RawSchreierDatum 11 :=
   certificate (by decide) hGens MathieuC3.m11ChainWords #v[2, 0] (by decide)

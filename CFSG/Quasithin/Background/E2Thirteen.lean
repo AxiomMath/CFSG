@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.Quasithin.Background.B2FactorizationBaumannVar
 public import CFSG.Quasithin.Background.E2Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,15 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits B2F
 namespace E2
 
 variable {G : Type*} [Group G]
-
-omit [Group G] in
-theorem eq_one_of_odd_orderOf_of_pow_two_pow {M' : Type*} [Monoid M'] {y : M'}
-    (hy : Odd (orderOf y)) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : Nat.Coprime (orderOf y) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hy)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.Coprime.eq_one_of_dvd h2 h1
 
 theorem commute_of_odd_of_commutator {y x : G} (hy : Odd (orderOf y))
     (hc : y * (y * x * y⁻¹ * x⁻¹) = (y * x * y⁻¹ * x⁻¹) * y)
@@ -58,11 +52,6 @@ theorem commute_of_odd_of_commutator {y x : G} (hy : Odd (orderOf y))
   have h4 : y * x * y⁻¹ * x⁻¹ = 1 := h3
   calc y * x = (y * x * y⁻¹ * x⁻¹) * (x * y) := by group
     _ = x * y := by rw [h4, one_mul]
-
-theorem exists_pow_two_pow_eq_one {T : Subgroup G} (hT : IsPGroup 2 T) {t : G} (ht : t ∈ T) :
-    ∃ k : ℕ, t ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem cjSub_sup (g : G) (A B : Subgroup G) : cjSub g (A ⊔ B) = cjSub g A ⊔ cjSub g B :=
   Subgroup.map_sup A B _
@@ -154,13 +143,6 @@ theorem conj_commutator_of_mul_self {x y : G} (hx : x * x = 1) :
     _ = x * y * x⁻¹ * y⁻¹ := by rw [h1]
     _ = (y * x * y⁻¹ * x⁻¹)⁻¹ := by group
 
-theorem conj_eq_inv_of_mem_zpowers {x z w : G} (hz : x * z * x⁻¹ = z⁻¹)
-    (hw : w ∈ Subgroup.zpowers z) : x * w * x⁻¹ = w⁻¹ := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have := map_zpow (MulAut.conj x) z m
-  simp only [MulAut.conj_apply] at this
-  rw [this, hz, inv_zpow]
-
 theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic H T M)
     (hsolv : Group.IsSolvable H) (hVT : V ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set G))
     (hV : IsElemAbelian 2 V) (hVQ : ¬ V ≤ pCoreOf 2 H) :
@@ -172,7 +154,7 @@ theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic
   set Q := pCoreOf 2 H with hQdef
   set K := twoResidual H with hKdef
   have hKH : K ≤ H := twoResidual_le H
-  have hQT : Q ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hQH : Q ≤ H := pCoreOf_le 2 H
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 H
   have hVH : V ≤ H := hVT.trans hT.1
@@ -183,7 +165,7 @@ theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic
     have hWT : V ⊔ Q ≤ T := sup_le hVT hQT
     have hWH : V ⊔ Q ≤ H := hWT.trans hT.1
     have hTW : T ≤ Subgroup.normalizer ((V ⊔ Q : Subgroup G) : Set G) :=
-      B2F.le_normalizer_sup hTV (hT.1.trans hHQ)
+      A1a.le_normalizer_sup hTV (hT.1.trans hHQ)
     have hKW : K ≤ Subgroup.normalizer ((V ⊔ Q : Subgroup G) : Set G) := by
       intro k hk
       refine mem_normalizer_sup_of_comm (hHQ (hKH hk)) (fun v hv => ?_) (fun v hv => ?_)
@@ -226,7 +208,7 @@ theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic
       show π a' * π b' = π b' * π a'
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (isElemAbelian_comm hV ha' hb')
+      exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hV ha' hb')
     · obtain ⟨a', ha', rfl⟩ := ha
       rw [← map_pow]
       have : a' ^ 2 = 1 := Subtype.ext (by simpa using hV.2 _ ha')
@@ -259,7 +241,7 @@ theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic
     have hn' : π a₂ ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
     have hodd : Odd (orderOf (π a₂)) :=
       Odd.of_dvd_nat (Odd.pow (hpp.odd_of_ne_two hp2)) (orderOf_dvd_of_pow_eq_one hn')
-    exact eq_one_of_odd_orderOf_of_pow_two_pow hodd (by rw [← map_pow, hk, map_one])
+    exact eq_one_of_odd_of_pow hodd (by rw [← map_pow, hk, map_one])
   have hπb₁ : π b₁ = π z₀ := by rw [hz₀eq, map_mul, hπa₂, mul_one]
   have hπz₀ : π z₀ ≠ 1 := by
     intro h1
@@ -314,7 +296,7 @@ theorem exists_dihedral_pair [Finite G] {H T M V : Subgroup G} (h : MinParabolic
   · rintro _ ⟨huV, w, hw, rfl⟩
     have hwB : π w ∈ Bb := hw
     have c1 : Commute (π y) (π w) := (Subgroup.mem_centralizer_iff.1 hybC _ hwB).symm
-    have c2 : Commute (π a) (π w) := isElemAbelian_comm hVbel ⟨a, haV, rfl⟩ (hBV hwB)
+    have c2 : Commute (π a) (π w) := LocalAnalysis.RankThreeTheoremC.parity_comm hVbel ⟨a, haV, rfl⟩ (hBV hwB)
     have hcomm : π b₁ * π w = π w * π b₁ := by
       rw [hπb₁, hz₀]
       simp only [map_mul, map_inv]
@@ -332,5 +314,19 @@ theorem conj_mem_normalizer_cjSub {X : Subgroup G} {g : G} (z : G)
     cjSub_eq_of_mem_normalizer hg]
 
 end E2
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_eq_cjSub (t : G) (K : Subgroup G) : B6.conjSub t K = cjSub t K := by
+  ext x
+  rw [B6.mem_conjSub, mem_cjSub]
 
 end CFSG.Quasithin

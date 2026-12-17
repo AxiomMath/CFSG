@@ -7,12 +7,6 @@ public section
 
 namespace CFSG.Quasithin.A312J2
 
-theorem isSolvable_of_card_pq {G : Type} [Group G] [Finite G] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
-  let _ : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 theorem isSolvable_of_card_dvd_sixty {G : Type} [Group G] [Finite G] (hdvd : Nat.card G ∣ 60)
     (hlt : Nat.card G < 60) : Group.IsSolvable G := by
   have hmem : Nat.card G ∈ Nat.divisors 60 := Nat.mem_divisors.mpr ⟨hdvd, by norm_num⟩
@@ -20,25 +14,25 @@ theorem isSolvable_of_card_dvd_sixty {G : Type} [Group G] [Finite G] (hdvd : Nat
   rw [h2] at hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h | h | h | h | h | h | h | h | h | h | h | h
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 0) (b := 0)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 0) (b := 0)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 0)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 0)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 0) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 0) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 0)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 0)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_five (by norm_num) (a := 0) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_five (by norm_num) (a := 0) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_five (by norm_num) (a := 1) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_five (by norm_num) (a := 1) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_three Nat.prime_five (by norm_num) (a := 1) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_three Nat.prime_five (by norm_num) (a := 1) (b := 1)
       (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_five (by norm_num) (a := 2) (b := 1)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_five (by norm_num) (a := 2) (b := 1)
       (by rw [h]; norm_num)
   · have : IsZGroup G := IsZGroup.of_squarefree (by rw [h]; decide +kernel)
     infer_instance

@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A6S1385b
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -19,25 +20,12 @@ theorem pow_sixty_perm : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 → σ ^ 60 = 1
   rw [← orderOf_dvd_iff_pow_eq_one, ← Equiv.Perm.lcm_cycleType, Multiset.lcm_dvd]
   intro n hn
   have h1 := Equiv.Perm.two_le_of_mem_cycleType hn
-  have h2 : n ≤ 6 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
+  have h2 : n ≤ 6 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
     ((Finset.card_le_univ _).trans_eq (Fintype.card_fin 6))
   interval_cases n <;> norm_num
 
 theorem pow_sixty (x : alternatingGroup (Fin 6)) : x ^ 60 = 1 :=
   Subtype.ext (by simpa using pow_sixty_perm x (Perm.mem_alternatingGroup.1 x.2))
-
-theorem card_le_factorial_index' {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    {M : Subgroup X} (hM : M ≠ ⊤) : Nat.card X ≤ M.index.factorial := by
-  have hcore : M.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ M.normalCore_le)) hM
-  have hinj : Function.Injective (MulAction.toPermHom X (X ⧸ M)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  have : Finite (X ⧸ M) := inferInstance
-  calc Nat.card X ≤ Nat.card (Perm (X ⧸ M)) := Nat.card_le_card_of_injective _ hinj
-    _ = (Nat.card (X ⧸ M)).factorial := Nat.card_perm
-    _ = M.index.factorial := by rw [Subgroup.index]
 
 theorem card_eq_24 {P D : Subgroup (alternatingGroup (Fin 6))} (hP : P ≠ ⊤) (hDP : D ≤ P)
     (hD : Nat.card D = 8) {x : alternatingGroup (Fin 6)} (hxP : x ∈ P) (hx3 : x ^ 3 = 1)
@@ -56,7 +44,7 @@ theorem card_eq_24 {P D : Subgroup (alternatingGroup (Fin 6))} (hP : P ≠ ⊤) 
     rw [← this]
     exact orderOf_dvd_natCard _
   have hdvd : Nat.card P ∣ 360 := by rw [← hA]; exact Subgroup.card_subgroup_dvd_card P
-  have hidx := card_le_factorial_index' hP
+  have hidx := card_le_factorial_index hP
   rw [hA] at hidx
   have hmul := Subgroup.card_mul_index P
   rw [hA] at hmul

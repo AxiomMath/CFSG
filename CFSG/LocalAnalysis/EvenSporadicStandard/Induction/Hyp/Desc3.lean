@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Desc2
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,67 +13,6 @@ open Subgroup Relation CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.S
 
 variable {H : Type} [Group H] [Finite H] {N : Subgroup H} {IsK : GroupClass}
   {S Up Lo : List TauCeti.SporadicName} {R : GroupClass}
-
-theorem odd_ker_of_isK {A K Y : Type*} [Group A] [Finite A] [Group K] [Group Y] [Finite Y]
-    (π : A →* K) (σ : K →* Y) (hπ : Function.Surjective π) (hσ : Function.Surjective σ)
-    (hY : CFSG.oddCore Y = ⊥) (hA : Nonempty ((A ⧸ CFSG.oddCore A) ≃* Y)) :
-    Odd (Nat.card σ.ker) := by
-  obtain ⟨e⟩ := hA
-  let τ : A →* Y := σ.comp π
-  have hτ : Function.Surjective τ := hσ.comp hπ
-  have hOA : Odd (Nat.card (CFSG.oddCore A)) := odd_card_oddCore' A
-  have hle : CFSG.oddCore A ≤ τ.ker := by
-    intro x hx
-    rw [MonoidHom.mem_ker]
-    have hn : (Subgroup.map τ (CFSG.oddCore A)).Normal := Subgroup.Normal.map inferInstance τ hτ
-    have hodd : Odd (Nat.card (Subgroup.map τ (CFSG.oddCore A))) :=
-      hOA.of_dvd_nat (Subgroup.card_dvd_of_surjective (MonoidHom.subgroupMap_surjective τ _))
-    have := le_oddCore_of_normal_odd hn hodd ⟨x, hx, rfl⟩
-    rw [hY, Subgroup.mem_bot] at this
-    exact this
-  have hcard : Nat.card τ.ker = Nat.card (CFSG.oddCore A) := by
-    have h1 : Nat.card τ.ker * Nat.card τ.range = Nat.card A := Subgroup.card_ker_mul_card_range τ
-    have h2 : Nat.card τ.range = Nat.card Y := by
-      rw [MonoidHom.range_eq_top_of_surjective τ hτ, Subgroup.card_top]
-    have h3 : Nat.card (A ⧸ CFSG.oddCore A) * Nat.card (CFSG.oddCore A) = Nat.card A :=
-      (Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore A)).symm
-    have h4 : Nat.card (A ⧸ CFSG.oddCore A) = Nat.card Y := Nat.card_congr e.toEquiv
-    rw [h2] at h1
-    rw [h4] at h3
-    have hpos : 0 < Nat.card Y := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h1, mul_comm, h3])
-  have hker : σ.ker = Subgroup.map π τ.ker := by
-    ext k
-    constructor
-    · intro hk
-      obtain ⟨a, rfl⟩ := hπ k
-      exact ⟨a, hk, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact ha
-  rw [hker]
-  exact (hcard ▸ hOA).of_dvd_nat (Subgroup.card_dvd_of_surjective
-    (MonoidHom.subgroupMap_surjective π _))
-
-theorem isK_quot_of_cover (hKiso : IsK.IsoInv)
-    (hquot : ∀ (X : Type) [Group X], IsK X → IsK (X ⧸ CFSG.oddCore X))
-    (hiso : ∀ (X Y : Type) [Group X] [Group Y], IsK X → IsK Y → CFSG.oddCore X = ⊥ →
-      CFSG.oddCore Y = ⊥ → Nonempty (X ≃* Y))
-    {A K : Type} [Group A] [Finite A] [Group K] (π : A →* K) (hπ : Function.Surjective π)
-    (hA : IsK (A ⧸ CFSG.oddCore A)) {Y : Type} [Group Y] (σ : K →* Y)
-    (hσ : Function.Surjective σ) (hY : IsK Y) : IsK (K ⧸ CFSG.oddCore K) := by
-  have : Finite Y := Finite.of_surjective (σ.comp π) (hσ.comp hπ)
-  have : Finite K := Finite.of_surjective π hπ
-  let σ' : K →* Y ⧸ CFSG.oddCore Y := (QuotientGroup.mk' (CFSG.oddCore Y)).comp σ
-  have hσ' : Function.Surjective σ' := (QuotientGroup.mk'_surjective _).comp hσ
-  have hY' : IsK (Y ⧸ CFSG.oddCore Y) := hquot Y hY
-  have hYo : CFSG.oddCore (Y ⧸ CFSG.oddCore Y) = ⊥ := oddCore_quotient_eq_bot
-  obtain ⟨eA⟩ := hiso _ _ hA hY' oddCore_quotient_eq_bot hYo
-  have hodd := odd_ker_of_isK π σ' hπ hσ' hYo ⟨eA⟩
-  obtain ⟨e⟩ := oddQuot_equiv_of_surj σ' hσ' hodd
-  have eY : ((Y ⧸ CFSG.oddCore Y) ⧸ CFSG.oddCore (Y ⧸ CFSG.oddCore Y)) ≃*
-      (Y ⧸ CFSG.oddCore Y) :=
-    (QuotientGroup.quotientMulEquivOfEq hYo).trans QuotientGroup.quotientBot
-  exact hKiso _ _ (e.trans eY).symm hY'
 
 structure DescCtx (H : Type) [Group H] [Finite H] (N : Subgroup H) (IsK : GroupClass)
     (S Up Lo : List TauCeti.SporadicName) (R : GroupClass) : Prop where
@@ -83,12 +25,6 @@ structure DescCtx (H : Type) [Group H] [Finite H] (N : Subgroup H) (IsK : GroupC
   hN : FStarSimple N
   hidx : N.index ≤ 2
   hkp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog H
-
-omit [Finite H] in
-theorem inL_of_transGen {A Y : Subgroup H} (h : TransGen Lt A Y) : InL Y := by
-  induction h with
-  | single h => exact lt_inL_right h
-  | tail _ h _ => exact lt_inL_right h
 
 theorem false_of_lo_link5b (ih : BelowSec (Sol78PredS (S ++ Up ++ Lo)) H)
     (hUp : NoUp Up H) (rc : ReachFacts IsK S Up Lo R) (hpair : LoPair IsK S Up Lo R)
@@ -104,12 +40,12 @@ theorem false_of_lo_link5b (ih : BelowSec (Sol78PredS (S ++ Up ++ Lo)) H)
   obtain ⟨hincl, -⟩ := hch.incl i hi him
   have hLq : CFSG.IsQuasisimple ↥(L i) := hLc.isQuasisimple
   have hPq : CFSG.IsQuasisimple ↥(L (i - 1)) := hLp.isQuasisimple
-  have hLL : InL (L i) := chain_inL hch hT hi him
+  have hLL : InL (L i) := Fi.Eng.chain_inL hch hT hi him
   have hLne : L i ≠ N := inL_ne_of_fStarSimple hN hLL
   have hLk : InL (L (i - 1)) := by
     rcases Nat.eq_zero_or_pos (i - 1) with h | h
     · rw [h]; exact hL0
-    · exact chain_inL hch hT h (by omega)
+    · exact Fi.Eng.chain_inL hch hT h (by omega)
   have hne : L (i - 1) ≠ L i := fun h => by
     have := hch.inj (i - 1) (by omega) i him h
     omega
@@ -246,11 +182,11 @@ theorem typeL_of_reach (c : DescCtx H N IsK S Up Lo R) {K₁ : Subgroup H} (hK�
     have hne : cqCard A ≠ cqCard Y := by
       intro heq
       obtain ⟨π, hπ, hk⟩ := hcov heq
-      have : Group.IsPerfect ↥Y := (inL_of_transGen hAY).isQuasisimple.1
+      have : Group.IsPerfect ↥Y := (Fi.Eng.inL_of_transGen hAY).isQuasisimple.1
       obtain ⟨e⟩ := cqEquiv_of_cover π hπ hk
       exact hnot ⟨e.symm⟩
     have hltY : cqCard A < cqCard Y := lt_of_le_of_ne hle hne
-    have hYH := cqCard_le_card Y
+    have hYH := Fi.Eng.cqCard_le_card Y
     have hTY := ihd (Nat.card H - cqCard Y) (by omega) Y rfl hKY (by omega)
     exact typeL_of_transGen c.junction c.ih c.hUp c.rc c.hKiso c.hN c.hidx c.hkp hK₁L hK₁ hR hAY
       hKA hlt hTY

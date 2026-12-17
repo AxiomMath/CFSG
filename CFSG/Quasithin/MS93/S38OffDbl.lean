@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.ML3Bridge
 public import CFSG.Quasithin.MS93.S38PU
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Grp
 public import CFSG.Quasithin.MS93.SkItems
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -171,10 +173,6 @@ variable [Finite G] {M T L : Subgroup G} {K : Type} [Field K] [Finite K]
   {α : ↥L →* ↥(StatedSL 3 K)}
   {β : ↥(Uq M T L) ≃* Multiplicative (Fin 2 → Fin 3 → K)}
 
-theorem T_le_normalizer_Uq (h : PUHyp M T L) :
-    T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-  h.le.trans (le_normalizer_Uq h.le_normalizer)
-
 theorem L_le_normalizer_Uq (h : PUHyp M T L) :
     L ≤ Subgroup.normalizer (Uq M T L : Set G) :=
   h.L_le.trans (le_normalizer_Uq h.le_normalizer)
@@ -183,7 +181,7 @@ omit [Finite K] in
 theorem cG_eq_one_iff_mem_pCoreOf (h : PUHyp M T L) (β : ↥(Uq M T L) ≃*
     Multiplicative (Fin 2 → Fin 3 → K)) {t : G} (htT : t ∈ T) :
     cG β t = 1 ↔ t ∈ pCoreOf 2 M := by
-  rw [cG_eq_one_iff β (T_le_normalizer_Uq h htT)]
+  rw [cG_eq_one_iff β (S36.T_le_normalizer_Uq h htT)]
   constructor
   · intro ht
     refine h.mem_pCoreOf_of_comm_Uq htT fun u hu => ?_
@@ -195,13 +193,13 @@ theorem cG_eq_one_iff_mem_pCoreOf (h : PUHyp M T L) (β : ↥(Uq M T L) ≃*
   · intro hq
     refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
     exact (Subgroup.mem_centralizer_iff.mp
-      ((PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) (h.Uq_le_Xq hu)).2) t hq).symm
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) (h.Uq_le_Xq hu)).2) t hq).symm
 
 omit [Finite K] in
 theorem relIndex_pCoreOf_eq_card_cImg (h : PUHyp M T L)
     (β : ↥(Uq M T L) ≃* Multiplicative (Fin 2 → Fin 3 → K)) {F : Subgroup G} (hFT : F ≤ T) :
     (pCoreOf 2 M).relIndex F = Nat.card (cImg β F) := by
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (T_le_normalizer_Uq h)
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (S36.T_le_normalizer_Uq h)
   let φ : ↥F →* Equiv.Perm (Fin 2 → Fin 3 → K) := (cHom β).comp (Subgroup.inclusion hFN)
   have hφ : ∀ x : ↥F, φ x = cG β x := fun x => (cG_of_mem β (hFN x.2)).symm
   have hker : φ.ker = (pCoreOf 2 M).subgroupOf F := by
@@ -223,7 +221,7 @@ theorem cImg_hyps (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M T L) α β)
     (hα : Function.Surjective α) {F : Subgroup G} (hFT : F ≤ T) (hF : IsElemAbelian 2 F) :
     cImg β F ≤ addPerms K ∧ (∀ e ∈ cImg β F, NormalizesDact ⇑e) ∧
       (∀ e ∈ cImg β F, ∀ f ∈ cImg β F, e * f = f * e) ∧ ∀ e ∈ cImg β F, e * e = 1 := by
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (T_le_normalizer_Uq h)
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (S36.T_le_normalizer_Uq h)
   have hcomm : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hF.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -246,7 +244,7 @@ theorem relIndex_le_relIndex_Uq [CharP K 2] (h : PUHyp M T L)
     (hβ : IsDblCoord L (Uq M T L) α β) (hα : Function.Surjective α) {F : Subgroup G}
     (hFT : F ≤ T) (hF : IsElemAbelian 2 F) :
     (pCoreOf 2 M).relIndex F ≤ (Subgroup.centralizer (F : Set G)).relIndex (Uq M T L) := by
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (T_le_normalizer_Uq h)
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (S36.T_le_normalizer_Uq h)
   obtain ⟨hadd, hn, hc, hinv⟩ := cImg_hyps h hβ hα hFT hF
   have hbound := (card_mul_card_fixPts_le hadd hn hc hinv).1
   have hmul := Subgroup.relIndex_mul_card (Subgroup.centralizer (F : Set G)) (Uq M T L)
@@ -266,7 +264,7 @@ theorem offImg_of_isXOff [CharP K 2] (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M
       Nat.card ((cImg β F).comap dHom) = Nat.card K ^ 2 ∧
       Module.finrank K (fixN ((cImg β F).comap dHom)) = 2 := by
   obtain ⟨hFT, hFel, hFQ, hoff⟩ := hF
-  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (T_le_normalizer_Uq h)
+  have hFN : F ≤ Subgroup.normalizer (Uq M T L : Set G) := hFT.trans (S36.T_le_normalizer_Uq h)
   obtain ⟨hadd, hn, hc, hinv⟩ := cImg_hyps h hβ hα hFT hFel
   obtain ⟨-, heq⟩ := card_mul_card_fixPts_le hadd hn hc hinv
   have hidx := relIndex_pCoreOf_eq_card_cImg h β hFT
@@ -310,7 +308,7 @@ theorem offImg_of_isXOff [CharP K 2] (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M
     rw [← card_fixPts_map_dHom, hAE, hfix4]
   have hfinrank : Module.finrank K (fixN ((cImg β F).comap dHom)) = 2 := by
     rw [card_fixN, ← pow_mul] at hfixA
-    have h4 := Nat.pow_right_injective (two_le_card_field (F := K)) hfixA
+    have h4 := Nat.pow_right_injective (two_le_card_field (K := K)) hfixA
     omega
   have hA2 : ∀ g ∈ (cImg β F).comap dHom, g * g = 1 := by
     intro g hg
@@ -323,7 +321,7 @@ omit [Finite K] in
 theorem isPGroup_comap_dHom_cImg (h : PUHyp M T L)
     (β : ↥(Uq M T L) ≃* Multiplicative (Fin 2 → Fin 3 → K)) :
     IsPGroup 2 ((cImg β T).comap (dHom : SL3 K →* Equiv.Perm (Fin 2 → Fin 3 → K))) :=
-  ((h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe (T_le_normalizer_Uq h)).symm).map
+  ((h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe (S36.T_le_normalizer_Uq h)).symm).map
     (cHom β)).comap_of_injective _ dHom_injective
 
 theorem le_sup_of_isXOff [CharP K 2] (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M T L) α β)
@@ -331,7 +329,7 @@ theorem le_sup_of_isXOff [CharP K 2] (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M
     (hF₂ : IsXOff M T F₂) : F₂ ≤ F₁ ⊔ pCoreOf 2 M := by
   obtain ⟨-, -, hd₁, h2₁, hc₁, hf₁⟩ := offImg_of_isXOff h hβ hα hF₁
   obtain ⟨-, -, hd₂, h2₂, hc₂, hf₂⟩ := offImg_of_isXOff h hβ hα hF₂
-  have hTN := T_le_normalizer_Uq h
+  have hTN := S36.T_le_normalizer_Uq h
   have hA := eq_of_le_of_isPGroup (isPGroup_comap_dHom_cImg h β)
     (Subgroup.comap_mono (cImg_mono β hTN hF₁.1)) (Subgroup.comap_mono (cImg_mono β hTN hF₂.1))
     h2₁ h2₂ hc₁ hc₂ hf₁ hf₂
@@ -353,11 +351,11 @@ omit [Finite K] in
 theorem mem_pCoreOf_of_commute (h : PUHyp M T L) (hβ : IsDblCoord L (Uq M T L) α β) {t : G}
     (htT : t ∈ T) (ht : ∀ X : SL3 K, cG β t * dHom X = dHom X * cG β t) :
     t ∈ pCoreOf 2 M := by
-  have hTN := T_le_normalizer_Uq h
+  have hTN := S36.T_le_normalizer_Uq h
   have hLN := L_le_normalizer_Uq h
   obtain ⟨e, he⟩ := h.isPGroup ⟨t, htT⟩
   refine h.mem_pCoreOf_of_rel (D := Subgroup.centralizer (Uq M T L : Set G))
-    (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
     (h.not_le_centralizer_of_Uq_le le_rfl) (h.le htT)
     ⟨e, by simpa using congrArg Subtype.val he⟩ fun l hl => ?_
   have hlN := hLN hl
@@ -376,7 +374,7 @@ theorem mem_sup_of_mem_centralizer [CharP K 2] (h : PUHyp M T L)
     (hF : IsXOff M T F) {y : G} (hyT : y ∈ T) (hyC : y ∈ Subgroup.centralizer (F : Set G)) :
     y ∈ F ⊔ pCoreOf 2 M := by
   obtain ⟨-, -, -, h2, hcard, hfix⟩ := offImg_of_isXOff h hβ hα hF
-  have hTN := T_le_normalizer_Uq h
+  have hTN := S36.T_le_normalizer_Uq h
   have hFN := hF.1.trans hTN
   have hLN := L_le_normalizer_Uq h
   have hn := normalizesDact_cG hβ hα hLN (hTN hyT) (h.le_normalizer (h.le hyT))

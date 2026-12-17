@@ -234,7 +234,7 @@ theorem card_spGroup_le [NeZero p] (hp : 3 ≤ p) : Nat.card (spGroup p) ≤ 48 
   apply Subtype.ext
   apply LinearEquiv.toLinearMap_injective
   refine (Pi.basisFun (ZMod p) (Fin 3)).ext fun k => ?_
-  simp only [Pi.basisFun_apply, LinearEquiv.coe_coe]
+  simp only [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap]
   rw [hg k, hg' k, hεeq k]
 
 theorem reflLin_mem_spGroup (ρ : Root) : reflLin p ρ ∈ spGroup p := by

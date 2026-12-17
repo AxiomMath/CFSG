@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I155XBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem coset_conj_zpowers {x z : G} {p : ℕ} (hp : 0 < p) (hx : x ^ p = 1) {N 
     ∀ g ∈ Subgroup.zpowers x, z⁻¹ * (g * z * g⁻¹) ∈ N := by
   intro g hg
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hg
-  obtain ⟨n, hnp, hkn⟩ := exists_nat_pow_eq hp hx k
+  obtain ⟨n, hnp, hkn⟩ := fzc_sy3_zpow_lt hp hx k
   have hg' : g = x ^ n := by rw [← hk]; exact hkn
   have hinv : g⁻¹ = x ^ (p - n) := by
     rw [hg']

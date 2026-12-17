@@ -11,8 +11,6 @@ namespace CFSG.QuasithinUnique.SQTK
 
 open TauCeti
 
-private theorem presentation_eq : SporadicName.HS.presentation = Sporadic.hsPresentation := rfl
-
 /-- The group presented by the ATLAS presentation of `HS` is simple: it is isomorphic to the
 native group `Blueprint.NativeSporadic.HS`, whose simplicity is
 `CFSG.Sporadic.HS.isSimpleGroup_HS`. This is a global instance (rather than a local hypothesis of
@@ -27,8 +25,8 @@ theorem nonempty_mulEquiv_carrier_HS :
   have : Nontrivial CFSG.Sporadic.Bridge.HS.JD :=
     nontrivial_of_two_le_natCard (by norm_num) CFSG.Sporadic.Bridge.HS.le_card_J
   obtain ⟨e⟩ := nonempty_mulEquiv_of_relators_two SporadicName.HS.presentation
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.HS.generatorCount_eq)
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.HS.relators_eval)
+    (by rw [SporadicName.presentation_HS]; exact TauCeti.Sporadic.hsPresentation_generatorCount)
+    (by rw [SporadicName.presentation_HS]; exact Certificates.certificate9209)
     (CFSG.Sporadic.SmallF2.closure_ab CFSG.Sporadic.HS.Native.hsData)
   exact ⟨e.trans CFSG.Sporadic.Bridge.HS.nativeEquiv.symm⟩
 

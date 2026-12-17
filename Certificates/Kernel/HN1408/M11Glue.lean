@@ -14,6 +14,8 @@ public import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.PEnumRSound
 import CFSG.Certificates.Kernel.Spor.PEnumBSound
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -32,22 +34,9 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 #kc_forall_chunks oA_all (fun s => oA s = true) 8 CFSG.KD.HN1408.oA 1
 #kc_forall_chunks bA_all (fun s => m11BaseA s = true) 1 CFSG.KD.HN1408.m11BaseA 1
 
-theorem mkA {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := (bAnd_iff _ _).1 h
-
-theorem mkIf {c a b : Bool} (h : bIf(c, a, b) = true) :
-    (c = true ∧ a = true) ∨ (c = false ∧ b = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem mkNot {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
 theorem mkAndNot {a b : Bool} (h : bAnd(a, bIf(b, false, true)) = true) : (a && !b) = true := by
-  obtain ⟨h1, h2⟩ := mkA h
-  rw [h1, mkNot h2]
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  rw [h1, MaxD2.bnot_e h2]
   rfl
 
 theorem headM_spec {ws : List (List Nat)} {k m cnt : Nat} {G GI GJ T PL : Nat → Nat}
@@ -57,13 +46,13 @@ theorem headM_spec {ws : List (List Nat)} {k m cnt : Nat} {G GI GJ T PL : Nat �
       invEqK 1408 11 (mask 11) (1408 * 11) (GI j) (GJ j) = true) ∧ cnt = m ∧
       penumHdK idK cnt 1000000 T PL = true := by
   unfold headM at h
-  obtain ⟨h1, h2⟩ := mkA h
-  obtain ⟨h3, h4⟩ := mkA h2
-  obtain ⟨h5, h6⟩ := mkA h4
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h5, h6⟩ := SporSch.Pf.band_t h4
   refine ⟨Nat.eq_of_beq_eq_true h1, fun j hj => ?_, Nat.eq_of_beq_eq_true h5, h6⟩
-  obtain ⟨a, h8⟩ := mkA (allN_spec h3 j hj)
-  obtain ⟨b, h9⟩ := mkA h8
-  obtain ⟨c, d⟩ := mkA h9
+  obtain ⟨a, h8⟩ := SporSch.Pf.band_t (allN_spec h3 j hj)
+  obtain ⟨b, h9⟩ := SporSch.Pf.band_t h8
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h9
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c, d⟩
 
 abbrev RecM (ws : List (List Nat)) (m cnt : Nat) (T PL : Nat → Nat) : Prop :=
@@ -117,7 +106,7 @@ theorem wF : tabW fix5B.rep = tabT (unpack 1408 11 (WK fix5B.rep)) ∧ Cn (WK fi
 
 theorem inv_of {j : Nat} (hj : j < 7) : Cn (MInv j) ∧
     invEqK 1408 11 (mask 11) (1408 * 11) (WK (invWs.getD j [])) (MInv j) = true :=
-  mkA (allN_spec kInv j hj)
+  SporSch.Pf.band_t (allN_spec kInv j hj)
 
 theorem inv_w {w : List Nat} {j : Nat} (hj : j < 7) (hw : invWs.getD j [] = w) :
     invEqK 1408 11 (mask 11) (1408 * 11) (WK w) (MInv j) = true := by
@@ -139,7 +128,7 @@ theorem invN : invT 1408 (tabW n1Word) = tabT (unpack 1408 11 (MInv 2)) := by
 theorem memW {w : List Nat} {j : Nat} (hj : j < 5)
     (hw : [i0Word, rho0Word, ck2Word, ck3Word, ck4Word].getD j [] = w) (hl : lettersOK w = true) :
     memT 1408 (subgroupList invCap [y0Word, vWord]) (tabW w) = true := by
-  obtain ⟨a, b⟩ := mkA (allN_spec kW j hj)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec kW j hj)
   rw [recA.2.1, (tabW_eq hl).1]
   refine memT_of (Nat.blt_eq.mp a) ?_
   rw [tblEq_eq (tabW_eq hl).2 (recA.2.2 _ (Nat.blt_eq.mp a)), Nat.eq_of_beq_eq_true b, hw]
@@ -155,7 +144,7 @@ theorem mkV : primeOrderOK 11 (tabW vWord) = true := by
 
 theorem mkYV : commTT 1408 (tabW y0Word) (tabW vWord) = false := by
   rw [wY.1, wV.1, commTT_eq wY.2 wV.2]
-  exact mkNot kYV
+  exact MaxD2.bnot_e kYV
 
 theorem mkIY : invOK 1408 (tabW y0Word) (invT 1408 (tabW y0Word)) = true := by
   rw [invY, wY.1]
@@ -193,10 +182,10 @@ theorem mkJ_spec {J W : Nat} (hJ : Cn J) (h : jK (WK n1Word) (MInv 2) (WK y0Word
     m11JOK (idT 1408) (tabW n1Word) (invT 1408 (tabW n1Word)) (powsT (tabW y0Word))
       (subgroupList invCap [y0Word, vWord]) (tabT (unpack 1408 11 J)) = true := by
   unfold jK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   unfold m11JOK
-  rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
-  · obtain ⟨a, b⟩ := mkA h
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
+  · obtain ⟨a, b⟩ := SporSch.Pf.band_t h
     have hm : memT 1408 (subgroupList invCap [y0Word, vWord]) (tabT (unpack 1408 11 J)) = true := by
       rw [recA.2.1]
       refine memT_of (Nat.blt_eq.mp a) ?_
@@ -204,8 +193,8 @@ theorem mkJ_spec {J W : Nat} (hJ : Cn J) (h : jK (WK n1Word) (MInv 2) (WK y0Word
       exact Nat.beq_refl _
     rw [hm]
     simp
-  rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
-  · obtain ⟨a, b⟩ := mkA h
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
+  · obtain ⟨a, b⟩ := SporSch.Pf.band_t h
     have hI := (inv_of (j := 2) (by decide)).1
     have hC : Cn (pc (pc (WK n1Word) J) (MInv 2)) := canonK_pcomp (canonK_pcomp wN.2 hJ) hI
     have hm : memT 1408 (subgroupList invCap [y0Word, vWord])
@@ -218,7 +207,7 @@ theorem mkJ_spec {J W : Nat} (hJ : Cn J) (h : jK (WK n1Word) (MInv 2) (WK y0Word
       exact Nat.beq_refl _
     rw [hm]
     simp
-  obtain ⟨a, b⟩ := mkA h
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h
   have hk : f16 W 1 < 6 := Nat.blt_eq.mp a
   have hp : m11Probes.any (fun p => !ordInS (idT 1408)
       (probeT (powsT (tabW y0Word)) (tabT (unpack 1408 11 J)) p)) = true := by

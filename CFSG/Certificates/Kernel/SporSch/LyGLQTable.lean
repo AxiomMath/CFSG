@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LyGLQSound
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -10,82 +11,6 @@ namespace CFSG.KS.SporSch.LyGLQ
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.LySyl CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.Th.Native
-
-theorem allBlk_intro' {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
-    (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-    rw [h len (Nat.lt_succ_self len), allBlk_intro' fun l hl => h l (by omega)]
-
-theorem rec_blocks_intro' {f : Nat → Bool} : ∀ {q : Nat},
-    (∀ h < q, allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-        (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q = true
-  | 0, _ => rfl
-  | q + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q)
-      (allBlk (Nat.shiftLeft q (nat_lit 6)) f (nat_lit 64)) = true
-    rw [h q (Nat.lt_succ_self q), rec_blocks_intro' fun l hl => h l (by omega)]
-
-theorem allN_iff' {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  refine ⟨allN_spec, fun h => ?_⟩
-  have e6 : ∀ x : Nat, Nat.shiftLeft x (nat_lit 6) = x * 64 := fun x => by
-    change x <<< 6 = x * 64
-    rw [Nat.shiftLeft_eq]
-  have e64 : Nat.shiftRight n (nat_lit 6) = n / 64 := by
-    change n >>> 6 = n / 64
-    rw [Nat.shiftRight_eq_div_pow]
-  have er : Nat.land n (nat_lit 63) = n % 64 := by
-    change n &&& (2 ^ 6 - 1) = n % 2 ^ 6
-    exact Nat.and_two_pow_sub_one_eq_mod n 6
-  change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) (Nat.shiftRight n (nat_lit 6)))
-      (allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
-        (Nat.land n (nat_lit 63))) = true
-  have h1 : allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
-      (Nat.land n (nat_lit 63)) = true := by
-    refine allBlk_intro' fun l hl => h _ ?_
-    rw [er] at hl
-    rw [e6, e64]
-    simp only [Nat.add_eq]
-    omega
-  have h2 := rec_blocks_intro' (f := f) (q := Nat.shiftRight n (nat_lit 6)) fun q hq => by
-    refine allBlk_intro' fun l hl => h _ ?_
-    rw [e64] at hq
-    rw [e6]
-    simp only [Nat.add_eq]
-    have : l < 64 := hl
-    omega
-  rw [h1, h2]
-
-theorem allIn_iff {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hlo hhi
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' hlo] using this
-  · rintro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
-
-theorem lenL_len : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_len L)
-
-theorem getW_eq : ∀ (W : List (List Nat)) (t : Nat), getW W t = W.getD t []
-  | [], _ => by simp [getW]
-  | _ :: _, 0 => rfl
-  | _ :: W, t + 1 => by
-    rw [List.getD_cons_succ, ← getW_eq W t]
-    rfl
 
 theorem eqL_eq : ∀ (a b : List Nat), eqL a b = true → a = b
   | [], [], _ => rfl
@@ -121,7 +46,7 @@ theorem words_facts {MT : Nat → Nat} {W : List (List Nat)} (h : wordsK MT W = 
   obtain ⟨_, h4⟩ := (bAnd_iff _ _).1 h3
   refine ⟨?_, eqL_eq _ _ h2, fun x hx => ?_⟩
   · have e := Nat.eq_of_beq_eq_true h1
-    rwa [lenL_len, List.length_map] at e
+    rwa [ksGWlenL, List.length_map] at e
   · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (allN_spec h4 x hx)
     exact ⟨Nat.eq_of_beq_eq_true a, let3_mem _ b⟩
 
@@ -134,7 +59,7 @@ theorem gen_assoc {k : Nat} (hk : k < 3) {a b : Nat} (hA : a < 256) (hB : b < 25
     tmK MT (tmK MT (b8 gK k) a) b = tmK MT (b8 gK k) (tmK MT a b) := by
   have c := allN_spec ha k hk
   unfold assocQ at c
-  simp only [LyLoop.strictB_eqB] at c
+  simp only [KC.C690.gcSB] at c
   exact Nat.eq_of_beq_eq_true (allN_spec (allN_spec c a hA) b hB)
 
 include hid ha in
@@ -249,7 +174,7 @@ theorem fK_b8 (MT : Nat → Nat) (W : List (List Nat)) (y x : Nat) :
     b8 (fK MT W y) x = evK MT y (getW W x) := by
   have e : fK MT W y = fKR MT y W 0 0 := rfl
   rw [e, fKR_eq MT y W 0 0 (by decide), Nat.pow_zero, Nat.zero_add, Nat.one_mul, pkW_b8,
-    getW_eq]
+    ksGWgetW]
 
 theorem pick_unpk {y k : Nat} (hk : k < 3) : pickY (unpk y) k = b8 y k := by
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl <;> rfl
@@ -262,7 +187,7 @@ theorem evalY_eq {MT : Nat → Nat} {y : Nat} (w : List Nat) (hw : ∀ k ∈ w, 
 
 theorem arr_get {W : List (List Nat)} (hl : W.length = 256) {x : Nat} (hx : x < 256) :
     W.toArray[x]! = getW W x := by
-  rw [getElem!_pos _ x (by simpa [hl] using hx), List.getElem_toArray, getW_eq,
+  rw [getElem!_pos _ x (by simpa [hl] using hx), List.getElem_toArray, ksGWgetW,
     List.getD_eq_getElem]
 
 theorem fm_get {MT : Nat → Nat} {W : List (List Nat)} (hl : W.length = 256)
@@ -284,10 +209,10 @@ theorem hom_of_crit {y : Nat} (h : critK MT W y = true) :
   obtain ⟨hl, h0, hW⟩ := words_facts hw
   have hW3 : ∀ x < 256, ∀ k ∈ getW W x, k < 3 := fun x hx => (hW x hx).2
   unfold critK at h
-  rw [LyLoop.strictB_eqB] at h
+  rw [KC.C690.gcSB] at h
   unfold critF at h
   obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 h
-  simp only [LyLoop.strictB_eqB, fK_b8] at c1 c2
+  simp only [KC.C690.gcSB, fK_b8] at c1 c2
   have hgen : ∀ k < 3, ∀ x < 256, evK MT y (getW W (tmK MT (b8 gK k) x)) =
       tmK MT (b8 y k) (evK MT y (getW W x)) := fun k hk x hx =>
     Nat.eq_of_beq_eq_true (allN_spec (allN_spec c2 k hk) x hx)
@@ -295,7 +220,7 @@ theorem hom_of_crit {y : Nat} (h : critK MT W y = true) :
   have hom := fun {a b : Nat} (hA : a < 256) (hB : b < 256) =>
     hom_all hid ha hW hf0 (fun x _ => evK_lt MT y _) hgen hA hB
   unfold isHomT
-  simp only [Bool.and_eq_true, allIn_iff]
+  simp only [Bool.and_eq_true, PK.mth_allIn_iff]
   refine ⟨⟨fun x _ hx => ?_, fun x hx1 hx => ?_⟩, fun a _ hA b _ hB => ?_⟩
   · rw [fm_get hl hW3 y hx]
     exact decide_eq_true (evK_lt _ _ _)
@@ -315,7 +240,7 @@ theorem genT_of_hom {y : Nat} (h1 : getW W 1 = [0]) (h3 : getW W 3 = [1]) (h5 : 
   obtain ⟨hl, _, hW⟩ := words_facts hw
   have hW3 : ∀ x < 256, ∀ k ∈ getW W x, k < 3 := fun x hx => (hW x hx).2
   unfold isHomT at h
-  simp only [Bool.and_eq_true, allIn_iff] at h
+  simp only [Bool.and_eq_true, PK.mth_allIn_iff] at h
   have hom : ∀ a < 256, ∀ b < 256, evK MT y (getW W (tmK MT a b)) =
       tmK MT (evK MT y (getW W a)) (evK MT y (getW W b)) := fun a hA b hB => by
     have c := h.2 a (Nat.zero_le _) hA b (Nat.zero_le _) hB
@@ -329,7 +254,7 @@ theorem genT_of_hom {y : Nat} (h1 : getW W 1 = [0]) (h3 : getW W 3 = [1]) (h5 : 
     · exact h5
   intro t ht
   unfold genT
-  simp only [LyLoop.strictB_eqB]
+  simp only [KC.C690.gcSB]
   have ek : Nat.shiftRight t 8 = t / 256 := by
     change t >>> 8 = t / 2 ^ 8
     rw [Nat.shiftRight_eq_div_pow]
@@ -386,7 +311,7 @@ theorem pairsK_mem {MT : Nat → Nat} {p : Nat} (hp : p ∈ pairsK MT) :
     (b8 p 0, b8 p 1) ∈ glqPairs (TBL MT 256) := by
   unfold pairsK at hp
   simp only [List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_range,
-    LyLoop.bAnd_eqP, Bool.and_eq_true] at hp
+    KC.C690.gcBA, Bool.and_eq_true] at hp
   obtain ⟨a, ⟨haR, ha1, ha2⟩, b, ⟨⟨hbR, hb1, hb2⟩, hab, hc⟩, rfl⟩ := hp
   obtain ⟨e0, e1⟩ := b8_pair haR hbR
   rw [e0, e1]
@@ -436,7 +361,7 @@ theorem table_ok {MT : Nat → Nat} {SG : Nat} {W : List (List Nat)} {A : List N
       rfl
     apply Bool.eq_iff_iff.mpr
     unfold isInvoT invoF
-    rw [allIn_iff, allN_iff']
+    rw [PK.mth_allIn_iff, Raw.Orb.allN_iff]
     constructor
     · intro h x hx
       rw [← e x hx]
@@ -447,7 +372,7 @@ theorem table_ok {MT : Nat → Nat} {SG : Nat} {W : List (List Nat)} {A : List N
   obtain ⟨hcnt, hfix⟩ := invo_sound hinvo
   unfold glqWithTable glqWithWords glqChecks
   rw [hWs, hA]
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_iff, List.length_map, List.size_toArray,
+  simp only [Bool.and_eq_true, beq_iff_eq, PK.mth_allIn_iff, List.length_map, List.size_toArray,
     List.filter_map, List.all_map, List.all_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨hl, fun x _ hx => ?_⟩, fun x _ hx => ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [arr_get hl hx]
@@ -460,7 +385,7 @@ theorem table_ok {MT : Nat → Nat} {SG : Nat} {W : List (List Nat)} {A : List N
     exact h3
   · rw [arr_get hl (by decide)]
     exact h5
-  · exact (lenL_len A).symm.trans (Nat.eq_of_beq_eq_true halen)
+  · exact (ksGWlenL A).symm.trans (Nat.eq_of_beq_eq_true halen)
   · have hf : A.filter ((fun y => isInvoT (fmapY (TBL MT 256) W.toArray y)) ∘ unpk) =
         A.filter (fun y => invoF (fK MT W y)) := List.filter_congr fun y _ => hinv y
     exact (congrArg List.length hf).trans hcnt

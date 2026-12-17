@@ -23,6 +23,11 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThree
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -36,34 +41,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 
 
-private theorem exc_cat_twoPart_aux1 {k j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) :
-    Odd ((2 ^ k) ^ j - 1) :=
-  CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hk hj
-
-private theorem exc_cat_twoPart_aux2 {a x : ℕ} (hx : Odd x) :
-    padicValNat 2 (2 ^ a * x) = a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
-    Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd
-      (fun hd => Nat.not_even_iff_odd.2 hx (even_iff_two_dvd.2 hd)), Nat.add_zero]
-
 private theorem exc_cat_twoPart_aux3 {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     padicValNat 2 (orderD n (2 ^ k)) = k * (n * (n - 1)) := by
   rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_two]
   exact CFSG.SeitzReduction.OmegaPilot.factorization_two_ordD hk hn
-
-private theorem exc_cat_twoPart_aux4 (k : ℕ) (hk : 1 ≤ k) :
-    orderA 3 (2 ^ k) =
-      (2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 4 - 1))) := by
-  have hodd : Odd ((2 ^ k) - 1) := by
-    simpa using exc_cat_twoPart_aux1 (k := k) (j := 1) hk le_rfl
-  have hg : Nat.gcd 4 ((2 ^ k) - 1) = 1 :=
-    Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hodd)
-  unfold orderA
-  rw [hg, Nat.div_one]
-  have hI : Finset.Icc 2 (3 + 1) = {2, 3, 4} := by decide
-  rw [hI, Finset.prod_insert (by decide), Finset.prod_pair (by decide)]
 
 private theorem exc_cat_twoPart_aux5 {k : ℕ} (hk : 1 ≤ k) :
     padicValNat 2 (orderA 3 (2 ^ k)) = k * (3 * (3 - 1)) := by
@@ -72,10 +53,10 @@ private theorem exc_cat_twoPart_aux5 {k : ℕ} (hk : 1 ≤ k) :
     rw [← pow_mul]
     ring
   rw [hpow]
-  have hA : Odd ((2 ^ k) ^ 2 - 1) := exc_cat_twoPart_aux1 hk (by norm_num)
-  have hB : Odd ((2 ^ k) ^ 3 - 1) := exc_cat_twoPart_aux1 hk (by norm_num)
-  have hC : Odd ((2 ^ k) ^ 4 - 1) := exc_cat_twoPart_aux1 hk (by norm_num)
-  rw [exc_cat_twoPart_aux2 (a := 6 * k) (hA.mul (hB.mul hC))]
+  have hA : Odd ((2 ^ k) ^ 2 - 1) := odd_pow_sub_one_two_pow hk (by norm_num)
+  have hB : Odd ((2 ^ k) ^ 3 - 1) := odd_pow_sub_one_two_pow hk (by norm_num)
+  have hC : Odd ((2 ^ k) ^ 4 - 1) := odd_pow_sub_one_two_pow hk (by norm_num)
+  rw [padicValNat_two_pow_mul_odd (a := 6 * k) (hA.mul (hB.mul hC))]
   ring
 
 private theorem exc_cat_twoPart_aux6 {G : Type} [Group G] [Finite G] {n k : ℕ} (hn : 1 ≤ n)
@@ -139,19 +120,6 @@ theorem exc_cat_twoPart {G : Type} [Group G] [Finite G] {n k : ℕ} (_hn : Odd n
   · exact exc_cat_twoPart_aux6 (by omega) hk e h1
   · exact exc_cat_twoPart_aux7 hk hk1 hn3' e h2
 
-private theorem exc_cat_pRank_le_aux1 {q : TauCeti.PrimePower} {k : ℕ} (h : q.card = 2 ^ k) :
-    q.p = 2 ∧ q.exponent = k := by
-  have h' : q.p ^ q.exponent = 2 ^ k := q.card_def.symm.trans h
-  have hp2 : q.p = 2 := by
-    have hdvd : q.p ∣ 2 ^ k := by
-      rw [← h']
-      exact dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
-  have hexp : q.exponent = k := by
-    rw [hp2] at h'
-    exact Nat.pow_right_injective (a := 2) (by norm_num) h'
-  exact ⟨hp2, hexp⟩
-
 private theorem exc_cat_pRank_le_aux2 {G : Type} [Group G] [Finite G] {p n k : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hn : Odd n) (hn4 : 4 ≤ n) (hpk : p ∣ 2 ^ k + 1)
     (hm : CFSG.Open.StatedClassicalModel G .POmegaPlus n 2 k) :
@@ -175,7 +143,7 @@ private theorem exc_cat_pRank_le_aux2 {G : Type} [Group G] [Finite G] {p n k : �
       hpF1.trans (by simpa using Odd.nat_add_dvd_pow_add_pow (Nat.card F) 1 hn)
     exact_mod_cast h2
   have hord : orderOf (Nat.card F : ZMod p) = 2 :=
-    CFSG.StandardType.OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpF1
+    orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpF1
   rw [ite_eq_left hcond, hord, ite_eq_left (by norm_num : Even (2 : ℕ)),
     Nat.mul_div_cancel_left (n - 1) (by norm_num : 0 < 2)]
 
@@ -207,7 +175,7 @@ private theorem exc_cat_pRank_le_aux4 {G : Type} [Group G] [Finite G] {p n k r :
   simp only [isOmPA, isOmP, onLie] at hi
   rcases hi with ⟨hrn, hq2k⟩ | hbad
   · subst r
-    obtain ⟨hqp, hqk⟩ := exc_cat_pRank_le_aux1 hq2k
+    obtain ⟨hqp, hqk⟩ := primePower_two_of_card_eq hq2k
     have hn4 : 4 ≤ n := by
       simpa using ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
     have hmodel : CFSG.Models.LieModel G .POmegaPlus n 2 k := by
@@ -232,7 +200,7 @@ private theorem exc_cat_pRank_le_aux5 {G : Type} [Group G] [Finite G] {p n k r :
   have hln' : r + 1 = 4 ∧ q.card = 2 ^ k := by
     simpa [isLnA, onLie, isLnEps, isAltN] using hln
   obtain ⟨hr, hq2k⟩ := hln'
-  obtain ⟨hqp, hqk⟩ := exc_cat_pRank_le_aux1 hq2k
+  obtain ⟨hqp, hqk⟩ := primePower_two_of_card_eq hq2k
   have hmodel : CFSG.Models.LieModel G .PSL 4 2 k := by
     have h0 := CFSG.Models.lieModel_A r q hv e
     rw [hr, hqp, hqk] at h0

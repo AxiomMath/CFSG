@@ -34,8 +34,8 @@ theorem exists_elemAbelian_cube_of_four_le {p : ℕ} [hp : Fact p.Prime] (P : Sy
 theorem plane_le_Pxc {p : ℕ} {P : Sylow p A} {X : Subgroup A} {x z : A}
     (h : Plane65 p P X x z) : zpowers x ⊔ zpowers z ≤ Pxc (P : Subgroup A) x := by
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup A) := h.plane.isIsolatedPlane.1
-  have hxP : x ∈ (P : Subgroup A) := hBP (mem_sup_left (mem_zpowers x))
-  have hzP : z ∈ (P : Subgroup A) := hBP (mem_sup_right (mem_zpowers z))
+  have hxP : x ∈ (P : Subgroup A) := hBP (Subgroup.mem_sup_left (mem_zpowers x))
+  have hzP : z ∈ (P : Subgroup A) := hBP (Subgroup.mem_sup_right (mem_zpowers z))
   refine sup_le (zpowers_le.mpr (mem_Pxc.mpr ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩)) ?_
   refine zpowers_le.mpr (mem_Pxc.mpr ⟨hzP, mem_centralizer_singleton_iff.mpr ?_⟩)
   exact (mem_centralizer_iff.mp h.z_central x hxP).symm
@@ -60,7 +60,7 @@ theorem x_not_mem_frattini_Pxc {p : ℕ} {P : Sylow p A} {X : Subgroup A} {x z :
   classical
   have hprime := h.prime
   have : Fact p.Prime := ⟨hprime⟩
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
   have hxPx : x ∈ Pxc (P : Subgroup A) x := plane_le_Pxc h hxB
   have hxP : x ∈ (P : Subgroup A) := (mem_Pxc.mp hxPx).1
   have hPxP : Pxc (P : Subgroup A) x ≤ (P : Subgroup A) := fun y hy => (mem_Pxc.mp hy).1
@@ -119,7 +119,7 @@ theorem comm_Pxc_sub {p : ℕ} {P : Sylow p A} {X : Subgroup A} {x z : A}
   classical
   have hprime := h.prime
   have : Fact p.Prime := ⟨hprime⟩
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
   have hxPx : x ∈ Pxc (P : Subgroup A) x := plane_le_Pxc h hxB
   have hxcent : ∀ g : ↥(Pxc (P : Subgroup A) x), g * ⟨x, hxPx⟩ = ⟨x, hxPx⟩ * g := by
     intro g
@@ -139,7 +139,7 @@ theorem comm_Pxc_sub {p : ℕ} {P : Sylow p A} {X : Subgroup A} {x z : A}
   have hDne : D ≠ ⊥ := by
     intro hbot
     rw [hbot, bot_sup_eq] at hDtop
-    have hzPx : z ∈ Pxc (P : Subgroup A) x := plane_le_Pxc h (mem_sup_right (mem_zpowers z))
+    have hzPx : z ∈ Pxc (P : Subgroup A) x := plane_le_Pxc h (Subgroup.mem_sup_right (mem_zpowers z))
     have hz' : (⟨z, hzPx⟩ : ↥(Pxc (P : Subgroup A) x)) ∈
         zpowers (⟨x, hxPx⟩ : ↥(Pxc (P : Subgroup A) x)) := by
       rw [hDtop]

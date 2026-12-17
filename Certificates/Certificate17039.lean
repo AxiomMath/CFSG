@@ -13,13 +13,13 @@ namespace CertificateChecks.Batch17039
 
 open CFSG CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.M12AmalAut CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 
-private theorem bA_eq_m12A1_0 :  bA = m12A1  := by
+public theorem bA_eq_m12A1_0 :  bA = m12A1  := by
   decide +kernel
 
-private theorem bB_eq_m12B1_1 :  bB = m12B1  := by
+public theorem bB_eq_m12B1_1 :  bB = m12B1  := by
   decide +kernel
 
-private theorem bS_eq_m12Sigma_2 :  bS = m12Sigma  := by
+public theorem bS_eq_m12Sigma_2 :  bS = m12Sigma  := by
   decide +kernel
 
 end CertificateChecks.Batch17039

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,14 +18,14 @@ theorem perm_five_eq_one {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (hΩ : Finty
   rw [hc] at hcyc
   have hsum : σ.cycleType.sum = 2 * c := by
     rw [hcyc]; simp [mul_comm]
-  have hsupp : σ.support.card = 2 * c := by rw [← Equiv.Perm.sum_cycleType, hsum]
-  have hsub : σ.support ⊆ (Finset.univ \ {p, q}) := by
+  have hsupp : σ.supportFinset.card = 2 * c := by rw [← Equiv.Perm.sum_cycleType, hsum]
+  have hsub : σ.supportFinset ⊆ (Finset.univ \ {p, q}) := by
     intro x hx
     simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton, not_or]
     refine ⟨fun hxp => ?_, fun hxq => ?_⟩
-    · subst hxp; exact (Equiv.Perm.mem_support.mp hx) hp
-    · subst hxq; exact (Equiv.Perm.mem_support.mp hx) hq
+    · subst hxp; exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hp
+    · subst hxq; exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hq
   have hcard : (Finset.univ \ {p, q} : Finset Ω).card = 3 := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, hΩ,
       Finset.card_pair hpq]
@@ -503,24 +504,6 @@ structure FiveData (V K N T R A U : Subgroup G) : Prop where
   u_gen : ∀ k ∈ K, ∀ v ∈ V, k * v * k⁻¹ ∈ U
   u_cent : ∀ a ∈ A, a ≠ 1 →
     U ⊓ Subgroup.centralizer (A : Set G) = U ⊓ Subgroup.centralizer ({a} : Set G)
-
-theorem mem_normalizer_inf_normalizer {K V : Subgroup G} {a : G}
-    (haK : a ∈ Subgroup.normalizer (K : Set G)) (haV : a ∈ Subgroup.normalizer (V : Set G)) :
-    a ∈ Subgroup.normalizer ((K ⊓ Subgroup.normalizer (V : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxK, hxV⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp haK x).1 hxK, ?_⟩
-    exact (Subgroup.normalizer (V : Set G)).mul_mem
-      ((Subgroup.normalizer (V : Set G)).mul_mem haV hxV)
-      ((Subgroup.normalizer (V : Set G)).inv_mem haV)
-  · rintro ⟨h1, h2⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp haK x).2 h1, ?_⟩
-    have := (Subgroup.normalizer (V : Set G)).mul_mem
-      ((Subgroup.normalizer (V : Set G)).mul_mem ((Subgroup.normalizer (V : Set G)).inv_mem haV)
-        h2) haV
-    simpa [mul_assoc] using this
 
 theorem exists_two_ne_one {A : Subgroup G} (h : Nat.card A = 4) :
     ∃ a ∈ A, a ≠ 1 ∧ ∃ b ∈ A, b ≠ 1 ∧ a ≠ b := by

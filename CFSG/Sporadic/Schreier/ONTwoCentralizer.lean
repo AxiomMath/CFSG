@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.ONInvolution
 public import CFSG.Sporadic.Schreier.ONIntersection
 public import CFSG.Sporadic.Schreier.ONFirstCentralizer
+import Certificates.Kernel.Sporadic.ON3.Final
 
 public noncomputable section
 
@@ -16,18 +17,18 @@ theorem prep_t :
 
 theorem ont_mem_M :
     ont ∈ onM := by
-  have h := mFacts.mem prep_t (evalS_mem _) qt_cert.2.2.2.2.1
+  have h := mFacts.mem prep_t (evalS_mem _) CertificateChecks.KernelSpor.ON3.qt_part.2.2.2.2.1
   rwa [onMChain_sub] at h
 
 theorem ont_eq :
     ont = onc * onz * onc⁻¹ :=
-  eq_of_peq prep_t (prep_conj prep_onc prep_onc_inv prep_z) qt_cert.2.2.2.2.2.1
+  eq_of_peq prep_t (prep_conj prep_onc prep_onc_inv prep_z) CertificateChecks.KernelSpor.ON3.qt_part.2.2.2.2.2.1
 
 theorem ont_ne_z :
     ont ≠ onz := by
   intro h
   have h1 : peq nPts tArr zArr = true := (peq_iff prep_t prep_z).2 h
-  rw [qt_cert.2.2.2.2.2.2.1] at h1
+  rw [CertificateChecks.KernelSpor.ON3.qt_part.2.2.2.2.2.2.1] at h1
   exact absurd h1 (by decide)
 
 theorem orderOf_ont :
@@ -40,15 +41,12 @@ theorem orderOf_ont :
   calc onz = onc⁻¹ * (onc * onz * onc⁻¹) * onc := by group
     _ = 1 := by rw [h]; group
 
-theorem onc_mem_P :
-    onc ∈ Pv := evalS_mem _
-
 theorem onM1_eq_centralizer_t :
     onM1 = Pv ⊓ Subgroup.centralizer {ont} := by
   ext x
   rw [mem_M1_iff, onM_eq_centralizer_z, Subgroup.mem_inf, Subgroup.mem_inf,
     Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ont_eq]
-  have hc := onc_mem_P
+  have hc := CFSG.ONSchreier.onc_mem
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨?_, ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf5Std
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24H01
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7F0
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -235,7 +236,7 @@ theorem exists_data {K K' : Subgroup G} {z : G}
   have hu1 : u ≠ 1 := by
     intro h
     have : x₁ ^ m = x₂ ^ m := mul_inv_eq_one.mp h
-    exact Hat2A7S.T7X.not_mem_inf_of_orderOf_four hΩ hK hK' hKK' hu4' (this ▸ hmem₁)
+    exact A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK' hKK' hu4' (this ▸ hmem₁)
       (K'.pow_mem k₂ m)
   have huz : u ≠ z := by
     intro h
@@ -243,7 +244,7 @@ theorem exists_data {K K' : Subgroup G} {z : G}
     have h2 : (x₂ ^ m)⁻¹ ∈ K := by
       rw [h1]
       exact K.mul_mem (K.inv_mem hmem₁) hz.mem
-    exact Hat2A7S.T7X.not_mem_inf_of_orderOf_four hΩ hK hK' hKK'
+    exact A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK' hKK'
       (by rw [orderOf_inv]; exact hu4') h2 hmem₂
   obtain ⟨y, hy⟩ := S4.exists_conj_of_mem he (T7D.imgQ_mem F.ρ) (T7D.imgQ_mem F.ρ₃)
   obtain ⟨g, hgM, hyg⟩ := T7E.exists_mem_MGrp_of_mem_muGroup y
@@ -298,5 +299,27 @@ theorem p23Setup (n : ℕ) : P23Setup n := by
   exact exists_data hs hstd.hW hstd.hS4 hE hstd.htW
 
 end Setup
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y} {K' : Subgroup Y} {W : Subgroup Y} {u : Y} {e : Y} {g : Y}
+
+public theorem hs_of_cfg (hc : P23Cfg n Y R S t K' W u e g) :
+    CFSG.ClassicalInvolution.Q8P.Asc77.Hyp23Setting (Om R) (tightCore R) K' t := by
+  have hC := CoreData.of_S hc.std.perp.core
+  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
+  exact ⟨CFSG.ClassicalInvolution.Q8P.ascStand_of_twinCore hC, hc.std.perp.disc, hz, hc.std.hK',
+    hc.std.hne, hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23

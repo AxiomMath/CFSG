@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1YComp
 import CFSG.LocalAnalysis.GLTheoremB.Lemma99Setup
 import CFSG.Walter.AStar.Subnormal
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -69,11 +72,6 @@ theorem k631a_mk_comm {x y : G} (hx : x ∈ X) (hy : y ∈ X) (hc : ⁅x, y⁆ �
   map_commutatorElement (QuotientGroup.mk' (GLAPPrimeCore f ↥X)) ⟨x, hx⟩ ⟨y, hy⟩
 
 omit [Finite G] in
-theorem k631a_comm_mem {x y : G} (hx : x ∈ X) (hy : y ∈ X) : ⁅x, y⁆ ∈ X := by
-  rw [commutatorElement_def]
-  exact X.mul_mem (X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)) (X.inv_mem hy)
-
-omit [Finite G] in
 theorem k631a_mem_triv_iff {J : Subgroup G} (hJX : J ≤ X) {q : G} (hq : q ∈ X)
     (hqJ : q ∈ normalizer (J : Set G)) :
     q ∈ k631Triv (GLAPPrimeCoreOf f X) J ↔
@@ -81,23 +79,18 @@ theorem k631a_mem_triv_iff {J : Subgroup G} (hJX : J ≤ X) {q : G} (hq : q ∈ 
   have hqO : q ∈ normalizer (GLAPPrimeCoreOf f X : Set G) := le_normalizer_glaPPrimeCoreOf f X hq
   refine ⟨fun ⟨_, _, hc⟩ j hj => ?_, fun hc => ⟨hqO, hqJ, fun j hj => ?_⟩⟩
   · obtain ⟨y, hyX, hyJ, rfl⟩ := k631a_mem_barX.1 hj
-    have h1 := (k631a_mem_core_iff (k631a_comm_mem hq hyX)).1 (hc y hyJ)
+    have h1 := (k631a_mem_core_iff (comm_mem_T hq hyX)).1 (hc y hyJ)
     rw [k631a_mk_comm hq hyX] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 h1
   · have hjX := hJX hj
-    rw [k631a_mem_core_iff (k631a_comm_mem hq hjX), k631a_mk_comm hq hjX]
+    rw [k631a_mem_core_iff (comm_mem_T hq hjX), k631a_mk_comm hq hjX]
     exact commutatorElement_eq_one_iff_mul_comm.2 (hc _ (k631a_mk_mem_barX hjX hj))
-
-omit [Finite G] in
-theorem k631a_isComponent_barX {J : Subgroup G} (hJ : GLAPComponent f X J) :
-    IsComponent (barX f X J) :=
-  (CFSG.isComponent_iff_open _).2 hJ.2.2.1
 
 theorem k631a_normalized (h : k631aHyp f X Q) {J : Subgroup G} (hJ : GLAPComponent f X J) :
     Q ≤ normalizer (J : Set G) := by
   intro q hq
   have hqX : q ∈ X := h.le hq
-  have hN := k631a_normalizes (k631a_bhyp_barX h) (k631a_isComponent_barX hJ)
+  have hN := k631a_normalizes (k631a_bhyp_barX h) (HardMathSupport.Solomon.Coordinator.InDelta.barX_isComponent hJ)
     (k631a_mk_mem_barX (K := Q) hqX hq)
   exact mem_normalizer_of_barX_normalizes h.prime le_rfl hJ hqX (Subgroup.le_normalizer hqX) hN
 
@@ -108,9 +101,9 @@ theorem k631a_sylow_comp (h : k631aHyp f X Q) {J : Subgroup G} (hJ : GLAPCompone
     h.pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe h.le).symm
   let S : Sylow f ↥X := hQ'p.toSylow h.sylow
   have hJsn : (J.subgroupOf X).IsSubnormal := by
-    have h1 := isSubnormal_comap' X.subtype hJ.2.1
+    have h1 := Open.IsSubnormal.comap X.subtype hJ.2.1
     rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at h1
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h1
+    exact IsSubnormal.mathlib h1
       Subgroup.IsSubnormal.top
   obtain ⟨P', hP'⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S hJsn
   let e : ↥(J.subgroupOf X) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJ.1

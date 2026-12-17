@@ -148,7 +148,7 @@ private theorem isCoherent_aux (hc : IsSubcoherent S tau R) [K.Normal] [Group.Is
       (Set.union_subset ((kerLayerIndFam_mono hMA).trans hMS)
         ((kerLayerIndFam_mono hMB).trans hMS)) hcohA hthrR
     refine ih B hBn hMB (hBA.le.trans hAH1) ?_ hcohB
-    have := natCard_lt_natCard_of_lt hBA
+    have := Subgroup.card_lt_of_lt hBA
     omega
 
 theorem isCoherent_kerLayerIndFam_of_isNilpotent_quotient (hc : IsSubcoherent S tau R)

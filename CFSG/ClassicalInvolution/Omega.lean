@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Reduction
 public import CFSG.LocalAnalysis.ComponentClassification.TwoComponentInteraction
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,18 +38,6 @@ theorem iUnion_omegaAt (J : Subgroup G) (z : G) : (⋃ a : G, omegaAt J z a) = c
   rw [Set.mem_iUnion]
   exact mem_conjugateSet_iff_exists_mem_omegaAt.symm
 
-private theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj 1).toMonoidHom = J :=
-  map_conj_eq_iff_mem_normalizer.mpr (Subgroup.one_mem _)
-
-private theorem map_map_conj_eq (J : Subgroup G) (a b : G) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  show b * (a * x * a⁻¹) * b⁻¹ = b * a * x * (b * a)⁻¹
-  group
-
 theorem omegaAt_nonempty_iff {J : Subgroup G} {z a : G} :
     (omegaAt J z a).Nonempty ↔ IsConj z a := by
   constructor
@@ -57,7 +48,7 @@ theorem omegaAt_nonempty_iff {J : Subgroup G} {z a : G} :
     exact ⟨_, c⁻¹, rfl, by rw [← hc, inv_inv]⟩
 
 theorem self_mem_omegaAt (J : Subgroup G) (z : G) : J ∈ omegaAt J z z :=
-  ⟨1, by rw [inv_one, map_conj_one], by rw [inv_one, one_mul, mul_one]⟩
+  ⟨1, by rw [inv_one, LieType.Steinberg.map_conj_one], by rw [inv_one, one_mul, mul_one]⟩
 
 theorem omegaAt_eq_orbit {J : Subgroup G} {z a : G} {A₀ : Subgroup G} (hA₀ : A₀ ∈ omegaAt J z a) :
     omegaAt J z a =
@@ -74,10 +65,10 @@ theorem omegaAt_eq_orbit {J : Subgroup G} {z a : G} {A₀ : Subgroup G} (hA₀ :
       have e1 : g⁻¹ * g₀ * h = g⁻¹ * z * g₀ := by rw [← hg₀]; group
       have e2 : h * (g⁻¹ * g₀) = g⁻¹ * z * g₀ := by rw [← hg]; group
       exact e2.trans e1.symm
-    · rw [map_map_conj_eq, mul_inv_cancel_right]
+    · rw [Subgroup.map_conj_map_conj, mul_inv_cancel_right]
   · rintro ⟨c, hc, rfl⟩
     refine ⟨g₀ * c⁻¹, ?_, ?_⟩
-    · rw [map_map_conj_eq, mul_inv_rev, inv_inv]
+    · rw [Subgroup.map_conj_map_conj, mul_inv_rev, inv_inv]
     · have hca : a * c = c * a := Subgroup.mem_centralizer_iff.mp hc a rfl
       calc (g₀ * c⁻¹)⁻¹ * z * (g₀ * c⁻¹) = c * (g₀⁻¹ * z * g₀) * c⁻¹ := by group
         _ = c * a * c⁻¹ := by rw [hg₀]
@@ -108,7 +99,7 @@ theorem map_conj_mem_omegaAt_self {J : Subgroup G} {z c : G}
 theorem mem_of_mem_omegaAt {J : Subgroup G} {z a : G} (hzJ : z ∈ J) {A : Subgroup G}
     (hA : A ∈ omegaAt J z a) : a ∈ A := by
   obtain ⟨g, rfl, rfl⟩ := hA
-  refine mem_map_conj_iff.mpr ?_
+  refine CGT.Foote81L6.TStruct.mem_map_conj.mpr ?_
   have h : (g⁻¹)⁻¹ * (g⁻¹ * z * g) * g⁻¹ = z := by group
   rw [h]
   exact hzJ
@@ -118,7 +109,7 @@ theorem le_centralizer_of_mem_omegaAt {J : Subgroup G} {z a : G}
     A ≤ Subgroup.centralizer ({a} : Set G) := by
   obtain ⟨g, rfl, rfl⟩ := hA
   have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hJ
-  rwa [map_conj_centralizer_singleton, inv_inv] at this
+  rwa [map_conj_cen, inv_inv] at this
 
 theorem omegaAt_eq_of_mem {J : Subgroup G} {z a : G} {A : Subgroup G} (hA : A ∈ omegaAt J z a)
     (b : G) : omegaAt A a b = omegaAt J z b := by
@@ -127,13 +118,13 @@ theorem omegaAt_eq_of_mem {J : Subgroup G} {z a : G} {A : Subgroup G} (hA : A �
   constructor
   · rintro ⟨h, rfl, hh⟩
     refine ⟨g * h, ?_, ?_⟩
-    · rw [map_map_conj_eq, mul_inv_rev]
+    · rw [Subgroup.map_conj_map_conj, mul_inv_rev]
     · rw [← hh]
       group
   · rintro ⟨k, rfl, hk⟩
     refine ⟨g⁻¹ * k, ?_, ?_⟩
     · have : (g⁻¹ * k)⁻¹ * g⁻¹ = k⁻¹ := by group
-      rw [map_map_conj_eq, this]
+      rw [Subgroup.map_conj_map_conj, this]
     · rw [← hk]
       group
 
@@ -160,7 +151,7 @@ theorem mem_omegaAt_iff_of_unique_involution (hzJ : z ∈ J) (hz : orderOf z = 2
   · intro hA
     refine ⟨omegaAt_subset_conjugateSet J z a hA, mem_of_mem_omegaAt hzJ hA, ?_⟩
     obtain ⟨g, rfl, rfl⟩ := hA
-    simpa [hz] using orderOf_conj_eq g⁻¹ z
+    simpa [hz] using Monster.GMS.orderOf_conj_aux g⁻¹ z
   · rintro ⟨⟨g, rfl⟩, ha, ha2⟩
     exact ⟨g, rfl, (eq_of_mem_map_conj_inv_of_unique_involution hU ha ha2).symm⟩
 
@@ -296,7 +287,7 @@ theorem eq_of_orderOf_eq_two_of_isSubnormal_quaternion_sylow (hzJ : z ∈ J) (hz
     (hJ : IsSubnormal J (Subgroup.centralizer ({z} : Set G))) (S : Sylow 2 J)
     (hS : ∃ r : ℕ, 3 ≤ r ∧ Nonempty ((S : Subgroup J) ≃* QuaternionGroup (2 ^ (r - 2)))) :
     ∀ t ∈ J, orderOf t = 2 → t = z :=
-  (unique_involution_of_quaternion_sylow hzJ hz (isSubnormal_le hJ) S hS).1
+  (unique_involution_of_quaternion_sylow hzJ hz (IsSubnormal.le hJ) S hS).1
 
 omit [Finite G] in
 theorem unique_involution_map_conj (hzJ : z ∈ J) (hz : orderOf z = 2)
@@ -368,28 +359,17 @@ private theorem isSubnormal_subgroupOf_top {J X : Subgroup G} (h : IsSubnormal J
       exact (Subgroup.normal_subgroupOf_iff hHM).mp hN x y hx hy
   simpa using key h
 
-private theorem isQuasisimple_map_conj {J : Subgroup G} (hJ : IsQuasisimple J) (g : G) :
-    IsQuasisimple (J.map (MulAut.conj g).toMonoidHom) :=
-  Components.quasisimple_of_equiv
-    (J.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm hJ
-
-private theorem subgroupOf_ne_of_ne {X A B : Subgroup G} (hAX : A ≤ X) (hBX : B ≤ X)
-    (hne : A ≠ B) : A.subgroupOf X ≠ B.subgroupOf X := fun h => hne (by
-  have := congrArg (Subgroup.map X.subtype) h
-  simpa only [Subgroup.map_subgroupOf_eq_of_le hAX, Subgroup.map_subgroupOf_eq_of_le hBX] using
-    this)
-
 theorem commute_of_isSubnormal_of_isQuasisimple [Finite G] {X A B : Subgroup G}
     (hA : IsSubnormal A X) (hB : IsSubnormal B X) (hAq : IsQuasisimple A)
     (hBq : IsQuasisimple B) (hne : A ≠ B) : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x := by
-  have hAX := isSubnormal_le hA
-  have hBX := isSubnormal_le hB
+  have hAX := IsSubnormal.le hA
+  have hBX := IsSubnormal.le hB
   have hcomp : ∀ {C : Subgroup G}, C ≤ X → IsSubnormal C X → IsQuasisimple C →
       IsComponentOf (C.subgroupOf X) ⊤ := fun hCX hC hq =>
     ⟨le_top, isSubnormal_subgroupOf_top hC,
-      Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hCX) hq⟩
+      Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hCX) hq⟩
   have hcomm := LocalComponents.commute_of_ne (A.subgroupOf X) (B.subgroupOf X)
-    (hcomp hAX hA hAq) (hcomp hBX hB hBq) (subgroupOf_ne_of_ne hAX hBX hne)
+    (hcomp hAX hA hAq) (hcomp hBX hB hBq) (FeitThompson.subgroupOf_ne_of_ne hAX hBX hne)
   intro x hx y hy
   have hx' : (⟨x, hAX hx⟩ : X) ∈ A.subgroupOf X := hx
   have := Subgroup.mem_centralizer_iff.mp
@@ -410,7 +390,7 @@ variable {J : Subgroup G} {z : G}
 private theorem isQuasisimple_of_mem_omegaAt (hq : IsQuasisimple J) {A : Subgroup G} {a : G}
     (hA : A ∈ omegaAt J z a) : IsQuasisimple A := by
   obtain ⟨g, rfl, -⟩ := hA
-  exact isQuasisimple_map_conj hq g⁻¹
+  exact SeitzReduction.LinearPilot.isQuasisimple_map_conj hq g⁻¹
 
 theorem commute_of_mem_omegaAt_of_isQuasisimple [Finite G]
     (hJ : IsSubnormal J (Subgroup.centralizer ({z} : Set G))) (hq : IsQuasisimple J)
@@ -446,11 +426,11 @@ theorem twins_inf [Finite G] (hzJ : z ∈ J) (hz : orderOf z = 2)
     Subgroup.mem_inf.mpr ⟨mem_of_mem_omegaAt hzJ hA, mem_of_mem_omegaAt hzJ hB⟩
   have ha2 : orderOf a = 2 := by
     obtain ⟨g, -, rfl⟩ := hA
-    simpa [hz] using orderOf_conj_eq g⁻¹ z
+    simpa [hz] using Monster.GMS.orderOf_conj_aux g⁻¹ z
   have hcard : Nat.card A = Nat.card B :=
     (natCard_of_mem_omegaAt hA).trans (natCard_of_mem_omegaAt hB).symm
-  have hAC := le_centralizer_of_mem_omegaAt (isSubnormal_le hJ) hA
-  have hBC := le_centralizer_of_mem_omegaAt (isSubnormal_le hJ) hB
+  have hAC := le_centralizer_of_mem_omegaAt (IsSubnormal.le hJ) hA
+  have hBC := le_centralizer_of_mem_omegaAt (IsSubnormal.le hJ) hB
   refine ⟨hmem, ?_, ?_, ?_, ?_, ?_⟩
   · have := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [ha2] at this
@@ -464,9 +444,9 @@ theorem twins_inf [Finite G] (hzJ : z ∈ J) (hz : orderOf z = 2)
       rw [← h]
       exact inf_le_left
     exact (Subgroup.eq_of_le_of_card_ge hBA hcard.le).symm
-  · have := isSubnormal_inf (isSubnormal_of_mem_omegaAt hJ hB) A
+  · have := IsSubnormal.inf (isSubnormal_of_mem_omegaAt hJ hB) A
     rwa [inf_comm B A, inf_of_le_right hAC] at this
-  · have := isSubnormal_inf (isSubnormal_of_mem_omegaAt hJ hA) B
+  · have := IsSubnormal.inf (isSubnormal_of_mem_omegaAt hJ hA) B
     rwa [inf_of_le_right hBC] at this
 
 end Twins
@@ -504,7 +484,7 @@ theorem isTwoComponent_of_mem_omegaAt
   obtain ⟨g, rfl, rfl⟩ := hA
   have h := (isTwoComponent_subgroupOf_map_iff (MulAut.conj g⁻¹)
     (Subgroup.centralizer ({z} : Set G)) J).mpr hJ
-  rwa [map_conj_centralizer_singleton, inv_inv] at h
+  rwa [map_conj_cen, inv_inv] at h
 
 omit [Finite G] in
 private theorem map_oddCore_subgroupOf {X A : Subgroup G} (hAX : A ≤ X) :
@@ -523,7 +503,7 @@ theorem twoComponents_interaction {X A B : Subgroup G} (hAX : A ≤ X) (hBX : B 
         (classicalInvolutionOddCore B).map B.subtype ∧
       ⁅A, B⁆ ≤ (classicalInvolutionOddCore X).map X.subtype := by
   obtain ⟨h1, h2, h3⟩ := TwoComponentInteraction.mutual_normalization_core_commutation _ _ hA hB
-    (subgroupOf_ne_of_ne hAX hBX hne)
+    (FeitThompson.subgroupOf_ne_of_ne hAX hBX hne)
   have hmap : ⁅A, B⁆ = (⁅A.subgroupOf X, B.subgroupOf X⁆).map X.subtype := by
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAX,
       Subgroup.map_subgroupOf_eq_of_le hBX]
@@ -569,8 +549,8 @@ theorem twins_self_of_isTwoComponent (hJle : J ≤ Subgroup.centralizer ({z} : S
 theorem isTwoComponent_subgroupOf_of_perfect {J X : Subgroup G} (hJX : IsSubnormal J X)
     (hperf : commutator J = ⊤) (hq : IsQuasisimple (J ⧸ classicalInvolutionOddCore J)) :
     TwoComponents.IsTwoComponent (J.subgroupOf X) := by
-  refine (TwoComponentTransport.subgroupOf_iff J X (isSubnormal_le hJX)).mpr ⟨?_, ?_, hq⟩
-  · exact Components.mathlib_subnormal_of_chain (isSubnormal_subgroupOf_top hJX)
+  refine (TwoComponentTransport.subgroupOf_iff J X (IsSubnormal.le hJX)).mpr ⟨?_, ?_, hq⟩
+  · exact IsSubnormal.mathlib (isSubnormal_subgroupOf_top hJX)
       Subgroup.IsSubnormal.top
   · have : Group.IsPerfect J := ⟨hperf⟩
     have : (TwoResidual.subgroup J).Characteristic := TwoResidual.characteristic J
@@ -591,7 +571,7 @@ theorem twins_of_perfect (hJ : IsSubnormal J (Subgroup.centralizer ({z} : Set G)
         (classicalInvolutionOddCore B).map B.subtype ∧
       ⁅A, B⁆ ≤ (classicalInvolutionOddCore (Subgroup.centralizer ({a} : Set G))).map
         (Subgroup.centralizer ({a} : Set G)).subtype :=
-  twins_of_isTwoComponent (isSubnormal_le hJ) (isTwoComponent_subgroupOf_of_perfect hJ hperf hq)
+  twins_of_isTwoComponent (IsSubnormal.le hJ) (isTwoComponent_subgroupOf_of_perfect hJ hperf hq)
     hA hB hne
 
 theorem twins_self_of_perfect (hJ : IsSubnormal J (Subgroup.centralizer ({z} : Set G)))
@@ -602,7 +582,7 @@ theorem twins_self_of_perfect (hJ : IsSubnormal J (Subgroup.centralizer ({z} : S
         (classicalInvolutionOddCore A).map A.subtype ∧
       ⁅J, A⁆ ≤ (classicalInvolutionOddCore (Subgroup.centralizer ({z} : Set G))).map
         (Subgroup.centralizer ({z} : Set G)).subtype :=
-  twins_self_of_isTwoComponent (isSubnormal_le hJ)
+  twins_self_of_isTwoComponent (IsSubnormal.le hJ)
     (isTwoComponent_subgroupOf_of_perfect hJ hperf hq) hA hne
 
 end TwoComponentTwins
@@ -644,7 +624,7 @@ theorem isFrame_singleton_iff_isConj (hz : orderOf z = 2) {a : G} :
   rw [isFrame_singleton_iff, omegaAt_nonempty_iff]
   refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc, orderOf_conj_eq, hz]
+  rw [← hc, Monster.GMS.orderOf_conj_aux, hz]
 
 theorem IsFrame.orderOf_eq_two {s : Finset G} (h : IsFrame z J s) {a : G} (ha : a ∈ s) :
     orderOf a = 2 := by
@@ -697,7 +677,7 @@ theorem exists_isFrame_of_tuple (hz : orderOf z = 2) {n : ℕ} {g : Fin n → G}
   · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
   · intro b hb
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hb
-    refine ⟨by simpa [a, hz] using orderOf_conj_eq (g i)⁻¹ z, ?_⟩
+    refine ⟨by simpa [a, hz] using Monster.GMS.orderOf_conj_aux (g i)⁻¹ z, ?_⟩
     rw [hAa i]
     exact ⟨g i, rfl, rfl⟩
   · intro b hb c hc hbc x hx y hy
@@ -738,3 +718,23 @@ theorem IsFrame.exists_commutingAdj (hzJ : z ∈ J) (hz : orderOf z = 2)
 end Frames
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.Open
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSolvable_of_twoGroup_oddCore {M : Subgroup G}
+    (h : IsPGroup 2 (↥M ⧸ classicalInvolutionOddCore ↥M)) : Group.IsSolvable ↥M := by
+  have hq : Group.IsSolvable (↥M ⧸ classicalInvolutionOddCore ↥M) := by
+    have : Group.IsNilpotent (↥M ⧸ classicalInvolutionOddCore ↥M) := h.isNilpotent
+    infer_instance
+  have ho : Group.IsSolvable ↥(classicalInvolutionOddCore ↥M) :=
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card ↥M)
+  exact Group.isSolvable_of_ker_le_range (classicalInvolutionOddCore ↥M).subtype
+    (QuotientGroup.mk' (classicalInvolutionOddCore ↥M))
+    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

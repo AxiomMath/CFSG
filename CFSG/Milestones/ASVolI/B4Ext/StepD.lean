@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.B4Ext.StepN
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -232,9 +233,9 @@ theorem burnsideB49x_kstepD (hdim : 4 ≤ finrank (ZMod 2) ↥(LinearMap.ker φ)
     simp only [coboundaryA_apply, he'] at this
     exact this.symm
   · rw [(burnsideB49x_eblocks_sub (φ := φ) (w₀ := w₀) _ _).2.1, burnsideB49x_eR_muD, hbR]
-    rw [show burnsideB49x_eR φ w₀ (δ k') = _ from hr k', two_sub]
+    rw [show burnsideB49x_eR φ w₀ (δ k') = _ from hr k', e_sub]
   · rw [(burnsideB49x_eblocks_sub (φ := φ) (w₀ := w₀) _ _).2.2.1, burnsideB49x_eC_muD, hbC]
-    rw [show burnsideB49x_eC φ w₀ (δ k') = _ from hc k', two_sub]
+    rw [show burnsideB49x_eC φ w₀ (δ k') = _ from hc k', e_sub]
   · rw [(burnsideB49x_eblocks_sub (φ := φ) (w₀ := w₀) _ _).2.2.2, burnsideB49x_eA_muD, hbA, hA k', sub_self]
 
 end KEquivD

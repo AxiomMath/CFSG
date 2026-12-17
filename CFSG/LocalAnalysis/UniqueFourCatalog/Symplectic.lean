@@ -36,7 +36,7 @@ theorem closureTop_of_PSp {G : Type} [Group G] [IsSimpleGroup G] {n : ℕ} (hn :
 theorem not_uniqueFour_of_statedPSp {G : Type} [Group G] [Finite G] (hS : Standing4 G) {n f : ℕ}
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSp n 2 f) : ¬ uniqueFourUnique G := by
   obtain ⟨⟨-, -, hn, -⟩, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have hC : CharP K 2 := CFSG.LocalAnalysis.RankThreeUC.charP_two_of_card hcard
+  have hC : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   have hSimple : IsSimpleGroup G := hS.simple
   exact not_uniqueFour_of_closureTop hS (closureTop_of_PSp (by omega) e)
 

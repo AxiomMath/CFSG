@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.KGLangTorALinLift
 import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeAFrame
 import CFSG.LocalAnalysis.StandardType.KGLangS1ALinWeight
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,41 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
-
-private theorem kgLangS1ALinCoreAux_toGL_map {d : ℕ} {F F' : Type} [Field F] [Field F']
-    (f : F →+* F') (g : Matrix.SpecialLinearGroup (Fin d) F) :
-    (Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.map f g) : GL (Fin d) F') =
-      Matrix.GeneralLinearGroup.map f (Matrix.SpecialLinearGroup.toGL g) := Units.ext rfl
-
-private theorem kgLangS1ALinCoreAux_map_slConjugation {d : ℕ} {F : Type} [Field F]
-    (σ : F ≃+* F) (A : GL (Fin d) F) (g : Matrix.SpecialLinearGroup (Fin d) F) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom
-        (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F A g) =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F
-        (Matrix.GeneralLinearGroup.map (σ : F →+* F) A)
-        (Matrix.SpecialLinearGroup.map σ.toRingHom g) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  conv_lhs =>
-    rw [kgLangS1ALinCoreAux_toGL_map,
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-      map_mul, map_mul, map_inv]
-  conv_rhs =>
-    rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-      kgLangS1ALinCoreAux_toGL_map]
-  rfl
-
-private theorem kgLangS1ALinCoreAux_prod_zpow_eq_zpow_sum {ι G : Type*} [CommGroup G]
-    (s : Finset ι) (y : G) (e : ι → ℤ) :
-    s.prod (fun i => y ^ e i) = y ^ s.sum e := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-      rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, ← zpow_add]
-
-private theorem kgLangS1ALinCoreAux_zpow_pow_eq_one {G : Type*} [Group G] (u : G) {p : ℕ}
-    (hp : u ^ p = 1) (n : ℤ) : (u ^ n) ^ p = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hp, one_zpow]
 
 private def kgLangS1ALinCoreAux_diagElt {d : ℕ} {F : Type} [Field F]
     (w : Fin d → Fˣ) (hw : ∏ i, w i = 1) : Matrix.SpecialLinearGroup (Fin d) F :=
@@ -102,32 +71,6 @@ private theorem kgLangS1ALinCoreAux_map_diagElt_mul {d : ℕ} {F : Type} [Field 
   · rw [Matrix.diagonal_apply_ne _ hij, map_zero, Matrix.diagonal_mul_diagonal,
       Matrix.diagonal_apply_ne _ hij]
 
-private theorem kgLangS1ALinCoreAux_blockScalar_commute {d : ℕ} {F : Type} [Field F]
-    {a : Fin d → ℤ} {w : Fin d → F} {D E : GL (Fin d) F}
-    (hD : ∀ i j, a i ≠ a j → (D : Matrix (Fin d) (Fin d) F) i j = 0)
-    (hE : (E : Matrix (Fin d) (Fin d) F) = Matrix.diagonal w)
-    (hw : ∀ i j, a i = a j → w i = w j) :
-    D * E = E * D := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hE]
-  ext i j
-  have h1 : ((D : Matrix (Fin d) (Fin d) F) * Matrix.diagonal w) i j =
-      (D : Matrix (Fin d) (Fin d) F) i j * w j := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single j]
-    · rw [Matrix.diagonal_apply_eq]
-    · intro k _ hk; rw [Matrix.diagonal_apply_ne _ hk, mul_zero]
-    · intro hj; exact absurd (Finset.mem_univ j) hj
-  have h2 : (Matrix.diagonal w * (D : Matrix (Fin d) (Fin d) F)) i j =
-      w i * (D : Matrix (Fin d) (Fin d) F) i j := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single i]
-    · rw [Matrix.diagonal_apply_eq]
-    · intro k _ hk; rw [Matrix.diagonal_apply_ne _ (Ne.symm hk), zero_mul]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  rw [h1, h2]
-  by_cases hij : a i = a j
-  · rw [hw i j hij, mul_comm]
-  · rw [hD i j hij, zero_mul, mul_zero]
-
 theorem kgLangS1A_lin_core {d n p : ℕ} {F : Type} [Field F] [Finite F] (hp : p.Prime)
     (hp2 : p ≠ 2) (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n) (hd : d = p ∨ d = 2 * p)
     {σ : F ≃+* F} (hσ : orderOf σ = p)
@@ -172,7 +115,7 @@ theorem kgLangS1A_lin_core {d n p : ℕ} {F : Type} [Field F] [Finite F] (hp : p
     obtain ⟨k, hk⟩ := hpdvdn
     rw [hq₀, hk, Nat.mul_div_right k hp.pos, ← pow_mul, mul_comm]
   have hpq0 : p ∣ q₀ - 1 := by
-    apply NbrLangTypeA.dvd_sub_one_of_dvd_pow_sub_one hp hq₀1
+    apply dvd_sub_one_of_dvd_pow_sub_one hp hq₀1
     rwa [← h2np]
   have hpF₀ : p ∣ Nat.card (semilinearFixedSubfield σ) - 1 := by
     rw [hF0q]
@@ -239,7 +182,7 @@ theorem kgLangS1A_lin_core {d n p : ℕ} {F : Type} [Field F] [Finite F] (hp : p
   have he_fixed : Matrix.SpecialLinearGroup.map σ.toRingHom e = e := by
     show Matrix.SpecialLinearGroup.map σ.toRingHom
       (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F Â⁻¹ D_e) = e
-    rw [kgLangS1ALinCoreAux_map_slConjugation]
+    rw [kgLangTorALinCoreAux_map_slConjugation]
     rw [map_inv, hσÂ]
     rw [kgLangS1ALinCoreAux_map_diagElt_of_fixed σ we hwe hwe_fixed]
   have he_notcenter : e ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin d) F) := by
@@ -292,7 +235,7 @@ theorem kgLangS1A_lin_core {d n p : ℕ} {F : Type} [Field F] [Finite F] (hp : p
   have hsσ' : Matrix.SpecialLinearGroup.map σ.toRingHom s = s * e := by
     show Matrix.SpecialLinearGroup.map σ.toRingHom
       (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d F Â⁻¹ D_s) = s * e
-    rw [kgLangS1ALinCoreAux_map_slConjugation]
+    rw [kgLangTorALinCoreAux_map_slConjugation]
     rw [map_inv, hσÂ]
     rw [hσDs]
     rw [map_mul]

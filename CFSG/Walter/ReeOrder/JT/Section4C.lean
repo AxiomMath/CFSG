@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section4A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -33,14 +35,8 @@ theorem relIndex_inf_centralizer_dvd_six {V : Subgroup X} (hV : IsKleinFour V)
       ext v
       change (n : X) * v * (n : X)⁻¹ = v
       rw [(Subgroup.mem_centralizer_iff.mp hn.2 v v.2).symm, mul_inv_cancel_right]
-  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, ← PSL2Facts.card_mulAut_of_isKleinFour V]
+  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, ← kleinFourAut_card V]
   exact Subgroup.card_subgroup_dvd_card _
-
-omit [Finite X] in
-theorem centralizer_subgroupOf_normalizer_normal (H : Subgroup X) :
-    ((Subgroup.centralizer (H : Set X)).subgroupOf (Subgroup.normalizer (H : Set X))).Normal := by
-  rw [← Subgroup.normalizerMonoidHom_ker]
-  exact MonoidHom.normal_ker _
 
 end General
 
@@ -62,7 +58,7 @@ theorem exists_mem_normalizer_T_orderOf_three :
     inf_le_right hV
   obtain ⟨g, hg⟩ := (lemma_2_1 h hp).2.2.2.2.2 _ s.T hV s.four
   refine ⟨g * z * g⁻¹, ?_, by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hz3], ?_⟩
-  · refine mem_normalizer_of_conj_mem fun x hx => ?_
+  · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rw [← hg] at hx ⊢
     obtain ⟨y, hy, rfl⟩ := hx
     refine ⟨z * y * z⁻¹, (Subgroup.mem_normalizer_iff.mp hzN y).mp hy, ?_⟩
@@ -184,7 +180,7 @@ theorem exists_mu :
   have hxN : (x : G) ∈ Subgroup.normalizer (s.T : Set G) := s.centralizer_T_le_normalizer_T x.2
   have hμ₁T : μ₁ ∈ Subgroup.normalizer (s.T : Set G) := Subgroup.mul_mem _ hxN hμ₀N
   have hμ₁S : μ₁ ∈ Subgroup.normalizer ((s.S : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hz : (⟨μ₀ * y * μ₀⁻¹, hconjC _ hμ₀N _ (s.S_le_centralizer_T hy)⟩ :
         Subgroup.centralizer (s.T : Set G)) ∈ ((μ₀ • s.S).subtype hS'C : Subgroup _) := by
       rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf]
@@ -199,7 +195,7 @@ theorem exists_mu :
     have : μ₀ = (x : G)⁻¹ * μ₁ := by simp only [μ₁]; group
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ x.2) h1)
-  have hnorm := centralizer_subgroupOf_normalizer_normal s.T
+  have hnorm := centralizer_normal_normalizer s.T
   have h3 : μ₁ ^ 3 ∈ Subgroup.centralizer (s.T : Set G) := by
     have := Subgroup.pow_index_mem ((Subgroup.centralizer (s.T : Set G)).subgroupOf
       (Subgroup.normalizer (s.T : Set G))) (⟨μ₁, hμ₁T⟩ : Subgroup.normalizer (s.T : Set G))

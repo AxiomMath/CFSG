@@ -18,20 +18,6 @@ open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.PhilipHall.Quaterni
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 open scoped commutatorElement
 
-theorem card_centralizer_lt_of_center {G : Type} [Group G] [Finite G]
-    (hZ : Subgroup.center G = ⊥) {c : G} (hc1 : c ≠ 1) :
-    Nat.card ↥(Subgroup.centralizer ({c} : Set G)) < Nat.card G := by
-  have hne : Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
-    intro htop
-    apply hc1
-    have hcZ : c ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
-      Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-    rwa [hZ, Subgroup.mem_bot] at hcZ
-  have h3 := Subgroup.card_le_card_group (Subgroup.centralizer ({c} : Set G))
-  have h4 : Nat.card ↥(Subgroup.centralizer ({c} : Set G)) ≠ Nat.card G :=
-    fun h => hne ((Subgroup.card_eq_iff_eq_top _).mp h)
-  omega
-
 section Outcome
 
 variable {Y : Type} [Group Y] [Finite Y]

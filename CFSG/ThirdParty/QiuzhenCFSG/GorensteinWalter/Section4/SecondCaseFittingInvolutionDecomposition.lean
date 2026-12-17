@@ -31,27 +31,6 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- Membership in `centralizerIn X s`, unfolded as membership in `X` plus
-fixing `s` by conjugation. -/
-private theorem mem_centralizerIn_local {G : Type u} [Group G]
-    (X : Subgroup G) (s x : G) :
-    x ∈ centralizerIn X s ↔ x ∈ X ∧ s * x * s⁻¹ = x := by
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    have hcomm : s * x = x * s :=
-      (Subgroup.mem_centralizer_iff.mp hx.2) s (by simp)
-    rw [hcomm]
-    group
-  · rintro ⟨hxX, hxfix⟩
-    refine ⟨hxX, ?_⟩
-    change x ∈ Subgroup.centralizer ({s} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hzs : z = s := by simpa using hz
-    rw [hzs]
-    exact mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hxfix)
-
 /-- Section 4, equation (3): the involution decomposition restricts to the
 Fitting subgroup of `U`, producing `K0 = F(U) ∩ K`, `F = F(U) ∩ B =
 C_{F(U) ∩ M}(s)`, and `F(U) ∩ M = K0 ⊔ F`.  The ambient and component Sylow
@@ -189,17 +168,17 @@ public theorem secondCase_fitting_involution_decomposition
     · intro hxF
       have hxB : x ∈ B := hxF.2
       have hxfix : sG * x * sG⁻¹ = x :=
-        (mem_centralizerIn_local X sG x).mp (by simpa [hB_def] using hxB) |>.2
+        (mem_centralizerIn_iff X sG x).mp (by simpa [hB_def] using hxB) |>.2
       have hxM : x ∈ w.M :=
-        (mem_centralizerIn_local X sG x).mp (by simpa [hB_def] using hxB) |>.1 |>.2
-      exact (mem_centralizerIn_local Y sG x).mpr ⟨⟨hxF.1, hxM⟩, hxfix⟩
+        (mem_centralizerIn_iff X sG x).mp (by simpa [hB_def] using hxB) |>.1 |>.2
+      exact (mem_centralizerIn_iff Y sG x).mpr ⟨⟨hxF.1, hxM⟩, hxfix⟩
     · intro hxC
-      have hxY : x ∈ Y := (mem_centralizerIn_local Y sG x).mp hxC |>.1
+      have hxY : x ∈ Y := (mem_centralizerIn_iff Y sG x).mp hxC |>.1
       have hxfix : sG * x * sG⁻¹ = x :=
-        (mem_centralizerIn_local Y sG x).mp hxC |>.2
+        (mem_centralizerIn_iff Y sG x).mp hxC |>.2
       have hxU : x ∈ c.U := fittingSubgroupOf_le c.U hxY.1
       have hxB : x ∈ B := by
-        simpa [hB_def] using (mem_centralizerIn_local X sG x).mpr
+        simpa [hB_def] using (mem_centralizerIn_iff X sG x).mpr
           ⟨Subgroup.mem_inf.mpr ⟨hxU, hxY.2⟩, hxfix⟩
       exact Subgroup.mem_inf.mpr ⟨hxY.1, hxB⟩
   -- `K0 ⊔ F = Y` by Fact 1.5(ii)/(iii), exactly as for `K ⊔ B = X`
@@ -212,13 +191,13 @@ public theorem secondCase_fitting_involution_decomposition
     exact this.1
   have hF_le_Y : F ≤ Y := by
     intro x hx
-    exact (mem_centralizerIn_local Y sG x).mp (by simpa [hF_eq] using hx) |>.1
+    exact (mem_centralizerIn_iff Y sG x).mp (by simpa [hF_eq] using hx) |>.1
   have hK0normal : IsNormalIn K0 Y :=
     (fact_1_5_iii_inverted_subgroup_abelian_normal (X := Y) (s := sG)
       hsIG hcopY hsY (I := K0) hK0_carrier).2.1
   have hF_le_NK0 : F ≤ Subgroup.normalizer (K0 : Set G) := by
     intro f hf
-    exact le_normalizer_of_isNormalIn hK0normal (hF_le_Y hf)
+    exact le_normalizer_of_isNormalIn_local hK0normal (hF_le_Y hf)
   have hcarrier : (↑(K0 ⊔ F) : Set G) = (K0 : Set G) * (F : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K0 F hF_le_NK0
   have hFK0_eq : (F : Set G) * (K0 : Set G) = (K0 : Set G) * (F : Set G) :=

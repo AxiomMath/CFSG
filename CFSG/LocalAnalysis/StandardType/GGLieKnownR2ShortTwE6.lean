@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Norm
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Center
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Irr
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2HighestRootCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,19 +56,19 @@ private lemma irreducibility_map_mulAut {K : Type} [Group K] (e : MulAut K)
   have hVcen : ggCenterOf Q ≤ V.map e.symm.toMonoidHom := by
     have h1 : (ggCenterOf Q).map e.toMonoidHom ≤ V := by rw [← hcen]; exact hZV
     have h2 := Subgroup.map_mono (f := e.symm.toMonoidHom) h1
-    rwa [GGRootNorm.map_symm_map e (ggCenterOf Q)] at h2
+    rwa [map_symm_map_mulEquiv e (ggCenterOf Q)] at h2
   have hVle : V.map e.symm.toMonoidHom ≤ Q := by
     have h2 := Subgroup.map_mono (f := e.symm.toMonoidHom) hVQ
-    rwa [GGRootNorm.map_symm_map e Q] at h2
+    rwa [map_symm_map_mulEquiv e Q] at h2
   have hVnorm : Subgroup.normalizer (R : Set K) ≤
       Subgroup.normalizer ((V.map e.symm.toMonoidHom : Subgroup K) : Set K) := by
     have h1 : (Subgroup.normalizer (R : Set K)).map e.toMonoidHom ≤
         Subgroup.normalizer (V : Set K) := by
-      rw [← GGRootNorm.normalizer_map_mulEquiv e R]
+      rw [← normalizer_map_equiv e R]
       exact hNV
     have h2 := Subgroup.map_mono (f := e.symm.toMonoidHom) h1
-    rw [GGRootNorm.map_symm_map e (Subgroup.normalizer (R : Set K)),
-        ← GGRootNorm.normalizer_map_mulEquiv e.symm V] at h2
+    rw [map_symm_map_mulEquiv e (Subgroup.normalizer (R : Set K)),
+        ← normalizer_map_equiv e.symm V] at h2
     exact h2
   have hV' := h (V.map e.symm.toMonoidHom) hVcen hVle hVnorm
   have hVmap : (V.map e.symm.toMonoidHom).map e.toMonoidHom = V :=

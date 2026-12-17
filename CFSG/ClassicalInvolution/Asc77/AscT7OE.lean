@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7OD
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -27,7 +28,7 @@ theorem layerData_frame (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (e : ↥(elementaryGroup Q) →* X) (hker : KerScalar Q e) [e.range.Normal] :
     LayerData e.range ⊥ (e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩)
       (img e (elemOn Q fr.span ⊔ elemOn Q fr.perp)) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have D : LocalData e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩ fr.span fr.perp :=
     ⟨splitInv_frame fr hQ, hker, span_ne_bot fr, perp_ne_bot fr hV⟩
   have layS := layerGenOn_of_regular hodd h5 D.split.ndS

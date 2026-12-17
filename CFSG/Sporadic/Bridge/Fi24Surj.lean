@@ -1,20 +1,17 @@
 module
 
 public import CFSG.Sporadic.Fi24.Simple
-public import CFSG.Sporadic.Presentation.Fi24PrimeExact
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.Bridge.Fi24Data
 public meta import CFSG.Sporadic.Bridge.Fi24Data
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Certificate9113
-public import Certificates.Certificate9207
-public import Certificates.Certificate1016
 public import CFSG.Sporadic.Bridge.HomSurj
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
+import Certificates.Kernel.Fi24.Bridge
 
 public section
 
@@ -29,17 +26,14 @@ theorem bridge_x :
       (∀ v ∈ Sporadic.fi24PrimePresentation.relatorLetters, wordProd x v = 1) ∧
       ∀ g : GL (Fin 781) (ZMod 3), g.val = mA ∨ g.val = mB →
         g ∈ Subgroup.closure (x '' Set.Iio 11) :=
-  Certificates.certificate9207
-
-theorem generatorCount_eq : Sporadic.fi24PrimePresentation.generatorCount = 11 := by
-  simp
+  CertificateChecks.KernelSpor.Fi24Img.bridge_x
 
 theorem closure_le_range {x : ℕ → GL (Fin 781) (ZMod 3)}
     (hrel : ∀ v ∈ Sporadic.fi24PrimePresentation.relatorLetters, wordProd x v = 1) :
     Subgroup.closure (x '' Set.Iio 11) ≤ (presHom _ x hrel).range := by
   rw [Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact ⟨presGen _ k, presHom_presGen _ _ _ (by rw [generatorCount_eq]; exact hk)⟩
+  exact ⟨presGen _ k, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact hk)⟩
 
 theorem bridge_hom :
     ∃ φ : Sporadic.fi24PrimePresentation.Group →* GL (Fin 781) (ZMod 3),
@@ -75,7 +69,7 @@ theorem nonempty_mulEquiv_of_card_le
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Fi24prime ≃* SporadicName.Fi24Prime.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Fi24Prime.finite_card_le_exact.1
-    Presentation.Fi24Prime.finite_card_le_exact.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelFi24.fi24Prime.1
+    CertificateChecks.KernelFi24.fi24Prime.2
 
 end CFSG.Sporadic.Bridge.Fi24

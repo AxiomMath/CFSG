@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.Wit5EDict
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.Wit5ESpec
+import Certificates.Kernel.HN1408.W441875Glue
 
 public section
 
@@ -33,7 +33,7 @@ theorem wit5e_holds : Wit5E := by
     have := congrArg Ψ e2
     rwa [map_mul, map_mul, hΨt'] at this
   have haA : In2A (Ψ ⟨a, ha⟩) := (hΨ.isConj_a_iff hat ⟨a, ha⟩).1 (IsConj.refl a)
-  have hmodel := wit5e_model (natCard_P1408_of_F5Std h) _ _ haA hac hxc
+  have hmodel := KD.HN1408.W441875.wit5e_modelK (natCard_P1408_of_F5Std h) _ _ haA hac hxc
   have hΨt'' : Ψ.symm pZ₁ = ⟨t', ht't⟩ := (MulEquiv.symm_apply_eq Ψ).2 hΨt'.symm
   let f : ↥P1408 →* G := (Gx t).subtype.comp Ψ.symm.toMonoidHom
   have hf : ∀ p, f p = (Ψ.symm p : G) := fun p => rfl

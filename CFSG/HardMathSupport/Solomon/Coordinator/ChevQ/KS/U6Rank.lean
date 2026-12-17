@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6Fixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
 
 public section
 
@@ -11,15 +14,6 @@ namespace KSFourU
 open CFSG.Open CFSG.HardMathSupport.Dickson.I271 Bal209F4Aux OuterFourInAux
 
 section Count
-
-theorem isElemAbelian_zpowers_of_cube {X : Type} [Group X] {x : X} (hx : x ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine CFSG.Open.IsElemAbelian.closure_of_commute ?_ ?_
-  · rintro a rfl b rfl
-    rfl
-  · rintro a rfl
-    exact hx
 
 theorem pRank_add_four_le_of_torus {X : Type} [Group X] [Finite X] {K B J U T : Subgroup X}
     {x : X} (hBel : CFSG.Open.IsElemAbelian 3 B) (hx : x ∈ B) (hxI : ¬ InnerAt K x)
@@ -40,7 +34,7 @@ theorem pRank_add_four_le_of_torus {X : Type} [Group X] [Finite X] {K B J U T : 
   set D : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X) with hD
   have hDel : CFSG.Open.IsElemAbelian 3 D := CFSG.Open.IsElemAbelian.mono hBel inf_le_left
   have hDcard : Nat.card D = 3 ^ CFSG.Open.pRank 3 D :=
-    Bal209TwoAux.card_eq_pow_pRank Nat.prime_three hDel
+    LocalAnalysis.GLTheoremB.MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hDel
   have hTK : T ≤ K := hTJ.trans hJK
   have hTD : ∀ a ∈ T, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 a (hTK ha)
@@ -54,7 +48,7 @@ theorem pRank_add_four_le_of_torus {X : Type} [Group X] [Finite X] {K B J U T : 
   have hTDel : CFSG.Open.IsElemAbelian 3 (T ⊔ D) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hTel hDel hTD
   have hTDcard : Nat.card ↥(T ⊔ D) = 3 ^ (3 + CFSG.Open.pRank 3 D) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i224_card_sup hTD hTDbot, hTcard, hDcard,
+    rw [card_sup_of_comm hTD hTDbot, hTcard, hDcard,
       pow_add]
   have hTDx : T ⊔ D ≤ Subgroup.centralizer ({x} : Set X) := by
     refine sup_le (fun t ht => ?_) (fun d hd => ?_)
@@ -90,15 +84,15 @@ theorem pRank_add_four_le_of_torus {X : Type} [Group X] [Finite X] {K B J U T : 
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
   have hWcard : Nat.card ↥((T ⊔ D) ⊔ Subgroup.zpowers x) =
       3 ^ (CFSG.Open.pRank 3 D + 4) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i224_card_sup hWcomm hWbot, hTDcard, hxcard,
+    rw [card_sup_of_comm hWcomm hWbot, hTDcard, hxcard,
       show CFSG.Open.pRank 3 D + 4 = (3 + CFSG.Open.pRank 3 D) + 1 by omega, pow_succ]
   have hWel : CFSG.Open.IsElemAbelian 3 ((T ⊔ D) ⊔ Subgroup.zpowers x) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hTDel (isElemAbelian_zpowers_of_cube hx3) hWcomm
+    CFSG.Open.IsElemAbelian.sup_of_commute hTDel (LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3) hWcomm
   have hWN : (T ⊔ D) ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (U : Set X) := by
     refine sup_le (sup_le hTN (fun d hd => ?_)) (Subgroup.zpowers_le.2 ?_)
-    · exact Bal209TwoAux.mem_normalizer_of_mem_centralizer (hUJ.trans hJK)
+    · exact OddStandard.AltStdSmall4.mem_normalizer_of_mem_centralizer (hUJ.trans hJK)
         (Subgroup.mem_inf.1 hd).2
-    · refine Bal209TwoAux.mem_normalizer_of_mem_centralizer hUJ ?_
+    · refine OddStandard.AltStdSmall4.mem_normalizer_of_mem_centralizer hUJ ?_
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
       exact Subgroup.mem_centralizer_singleton_iff.1 (hJx hj)

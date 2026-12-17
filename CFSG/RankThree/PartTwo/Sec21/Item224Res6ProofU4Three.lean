@@ -28,7 +28,7 @@ theorem exists_hyp_perp (hn : 4 ≤ n) {a b : Fin n → K} (haa : (uF h n).β a 
       (uF h n).β a c = 0 ∧ (uF h n).β b c = 0 ∧ (uF h n).β a d = 0 ∧ (uF h n).β b d = 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hba : (uF h n).β b a = 1 := uF_swap_one h hab
-  have hK := card_sq_of_unitary h
+  have hK := HardMathSupport.Curtis.UnitaryLevi.card_unitary h
   obtain ⟨c, hc0, hcc, hac, hbc⟩ : ∃ c : Fin n → K, c ≠ 0 ∧ (uF h n).β c c = 0 ∧
       (uF h n).β a c = 0 ∧ (uF h n).β b c = 0 := by
     obtain ⟨u₁, hu₁0, hu₁⟩ := exists_ne_zero_perp h (m := 2) (by omega) ![a, b]
@@ -298,9 +298,9 @@ theorem exists_commuting_three (hf : Even f) (hn : 4 ≤ n) {X : GL (Fin n) K} (
     push Not at hall
     apply hX1
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hall, Units.val_one, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hall, Units.val_one, Matrix.one_mulVec]
   obtain ⟨c, d, hcc, hdd, hcd, hcomm, hzc, u, hzu, hMu, hMMu⟩ :=
     exists_zMat h hMiso hM3 hω hω1 hσω hn hv
   refine ⟨zGL h hω hcd, zGL_mem h hω hσω hcc hdd hcd, zGL_pow_three h hω hcc hdd hcd, ?_, ?_, ?_,

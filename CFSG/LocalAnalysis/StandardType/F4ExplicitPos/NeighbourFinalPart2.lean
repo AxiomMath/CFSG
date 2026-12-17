@@ -55,7 +55,7 @@ theorem f4_neighbour_actual
     (hgen : Subgroup.closure ({x, d} : Set X) = D)
     (coord : D → Fin Tag.F4.rank → (F4Omega f)ˣ)
     (hcoord : ∀ d0 : D, ThetaF4 (L := F4Omega f) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-        (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+        (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
         (f4_exists_inner_correction_hH hH) g0 (Subgroup.inclusion (hH_DB hH) d0) =
         rootDiagUnit .F4 (coord d0))
     (hcoord_pow : ∀ (d0 : D) (j : Fin Tag.F4.rank), coord d0 j ^ p = 1)
@@ -64,21 +64,21 @@ theorem f4_neighbour_actual
     (hfix : ∀ b : B₁,
         (langDatumF4 (K := GaloisField 2 f) (L := F4Omega f) Fr hFr w hg0C hg0).step
           (ThetaF4 (L := F4Omega f) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-            (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+            (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
             (f4_exists_inner_correction_hH hH) g0 b) =
         ThetaF4 (L := F4Omega f) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
           (f4_exists_inner_correction_hH hH) g0 b)
     {iJ : KernelComponent (jointChar (coord ⟨x, hH_xD hH⟩) (coord ⟨d, hdD⟩))}
     (hJattach : CFSG.Assembly.IsComponentOf
         ((J.subgroupOf G₀).map (etaF4 (L := F4Omega f) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0))
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0))
         ((langDatumF4 (K := GaloisField 2 f) (L := F4Omega f) Fr hFr w hg0C hg0).Γ ⊓
           Subgroup.centralizer
             ({rootDiagUnit .F4 (coord ⟨x, hH_xD hH⟩), rootDiagUnit .F4 (coord ⟨d, hdD⟩)} :
               Set (ModGL .F4 (F4Omega f)))))
     (hJorbit : ((J.subgroupOf G₀).map (etaF4 (L := F4Omega f) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0)) ≤
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0)) ≤
         rootSpan .F4 (F4Omega f)
           (ratOrbit (fun u => ρ u)
             (componentRoots (jointChar (coord ⟨x, hH_xD hH⟩) (coord ⟨d, hdD⟩)) iJ)))
@@ -89,10 +89,10 @@ theorem f4_neighbour_actual
         (jointChar (coord ⟨x, hH_xD hH⟩) (coord ⟨d, hdD⟩)))
     {R : Subgroup X} (hRJ : R ≤ J)
     (hcard : Nat.card ((R.subgroupOf G₀).map (etaF4 (L := F4Omega f) ψ G₀ (hH_range hH)
-          (hH_ker hH) (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0)) =
+          (hH_ker hH) (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0)) =
         Nat.card (GaloisField 2 f))
     (hRcurve : (R.subgroupOf G₀).map (etaF4 (L := F4Omega f) ψ G₀ (hH_range hH) (hH_ker hH)
-          (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0) ≤
+          (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0) ≤
         (rootSubgroup Tag.F4 (F4Omega f) α).map (MulAut.conj wD).toMonoidHom)
     {e : X} (he : e ∈ D) (_he1 : e ≠ 1)
     {K : Subgroup X} (hKG : K ≤ G₀)
@@ -109,15 +109,15 @@ theorem f4_neighbour_actual
     langDatumF4 (K := GaloisField 2 f) (L := F4Omega f) Fr hFr w hg0C hg0
   let Θ : B₁ →* ModGL .F4 (F4Omega f) :=
     ThetaF4 (L := F4Omega f) ψ G₀ B₁ (hH_range hH) (hH_ker hH)
-      (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) (hH_BN hH)
+      (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) (hH_BN hH)
       (f4_exists_inner_correction_hH hH) g0
   let η : G₀ →* ModGL .F4 (F4Omega f) :=
     etaF4 (L := F4Omega f) ψ G₀ (hH_range hH) (hH_ker hH)
-      (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0
+      (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0
   have hη : Function.Injective η :=
     SelectedPairAmbient.etaF4_injective_local (f := f) (Ω := F4Omega f)
       ψ G₀ (hH_range hH) (hH_ker hH)
-      (center_adjointGroup_f4_charTwo_eq_bot (k := GaloisField 2 f)) g0
+      (CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot (K := GaloisField 2 f)) g0
   have hηrange : (η.comp (Subgroup.inclusion hKG)).range = (K.subgroupOf G₀).map η := by
     rw [MonoidHom.range_comp, Subgroup.inclusion_range]
   obtain hcentral | ⟨ie, hKorbit, hKabs, hrank, hneD, hne⟩ :=
@@ -186,7 +186,7 @@ theorem f4_neighbour_actual
     have hJnonabel : ∃ y ∈ (J.subgroupOf G₀).map η, ∃ z ∈ (J.subgroupOf G₀).map η,
         y * z ≠ z * y := by
       obtain ⟨a, b, hab⟩ :=
-        JointOrbitSelection.exists_noncomm_of_isQuasisimple hJattach.2.2
+        LieCore.ggLieCentOrbit_exists_noncomm_of_isQuasisimple hJattach.2.2
       exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
     have hKle : (J.subgroupOf G₀).map η ≤ (K.subgroupOf G₀).map η :=
       Subgroup.map_mono (Subgroup.comap_mono hJK)

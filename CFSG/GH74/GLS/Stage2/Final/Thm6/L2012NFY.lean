@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFModel
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Fus3
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFOuter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,16 +91,6 @@ theorem outerOK_of_pgl [Finite Y] {L : Subgroup Y} {t : Y} {r : ℕ} (hodd : Odd
     exact (QuotientGroup.quotientMulEquivOfEq (by rw [hZ])).trans e₁
   have := outer_of_pgl e hodd' h3' ht ht2 hcL hcc hc1Y hn₂ hPGL₂
   exact ⟨ht, ht2, this.1, F, hF, hFin, e, hodd', h3', hFr', this.2⟩
-
-omit [Group Y] in
-theorem eq_one_of_sq_odd_nf {X : Type} [Group X] {y : X} (h2 : y * y = 1) (hodd : Odd (orderOf y)) : y = 1 := by
-  have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  have h3 : Odd (orderOf y) := hodd
-  have : orderOf y = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-    · exact h
-    · rw [h] at h3; exact absurd h3 (by decide)
-  exact orderOf_eq_one_iff.1 this
 
 end Outer
 
@@ -303,19 +294,19 @@ theorem yo_embed (hp : Pair L₁ L₂ r r) (hp' : Pair L₂ L₁ r r)
     have hb₂ : b ∈ L₂ := by
       have := he₁ b hbL
       rwa [hbe] at this
-    exact eq_one_of_sq_odd_nf (hp.sq_of_mem_inf ⟨hbL, hb₂⟩) (hBodd b hb)
+    exact eq_one_of_mul_self_of_odd_orderOf (hp.sq_of_mem_inf ⟨hbL, hb₂⟩) (hBodd b hb)
   have hact := B_act hO hBodd hBN hBt hBn hBL
   obtain ⟨hcyc, -⟩ := hO.cyclic_card
   set T : Subgroup Y := L₁ ⊓ centralizer ({t} : Set Y) with hT
   set X : Subgroup Y := pPrimeCoreOf 2 T with hX
   have hXT : X ≤ T := Subgroup.map_subtype_le _
   have hXK : X ≤ L₁ := fun x hx => (hXT hx).1
-  have hXodd : ∀ x ∈ X, Odd (orderOf x) := fun x hx => CFSG.GH74.GLS.Stage2.Final.Thm6.L20.odd_orderOf_of_mem_pPrimeCoreOf (F := T) hx
+  have hXodd : ∀ x ∈ X, Odd (orderOf x) := fun x hx => LU.Local.odd_orderOf_pPrimeCoreOf (X := T) hx
   refine exists_inj_hom hXK ?_ ?_ ?_
   · intro k hk hc
     have hkL : k ∈ L₁ := hXK hk
     have hk2 : k ∈ L₂ := hp.cen hkL (fun c hc' => (hc c hc').symm)
-    exact eq_one_of_sq_odd_nf (hp.sq_of_mem_inf ⟨hkL, hk2⟩) (hXodd k hk)
+    exact eq_one_of_mul_self_of_odd_orderOf (hp.sq_of_mem_inf ⟨hkL, hk2⟩) (hXodd k hk)
   · intro b hb
     obtain ⟨k, hkL, hkodd, hkt, hkact⟩ := hact b hb
     exact ⟨k, odd_mem_pPrimeCoreOf hcyc ⟨hkL, Subgroup.mem_centralizer_singleton_iff.2 hkt⟩ hkodd, hkact⟩

@@ -373,7 +373,7 @@ theorem actual_K_card_twD5
   have hrow : GGTBTorRowAt 3 (⟨.twD, 5, 1⟩ : LargeEvenLabel)
       (5 - ggTorEnn 3 (⟨.twD, 5, 1⟩ : LargeEvenLabel))
       (ggTorMpm 3 (⟨.twD, 5, 1⟩ : LargeEvenLabel)) 5
-      (CartanMatrix.D 5) (ggCoxeterMatrixD 5) :=
+      ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD 5) :=
     GGTBTorRowAt.d (Or.inr ⟨rfl, by norm_num, by norm_num⟩)
   obtain ⟨r', m', N', C', M', hP, hcard⟩ := actual_K_card_of_torRow hH hΛ hHas hrow
     (P := fun _ _ _ _ M => Nat.card M.Group = 1920) (by
@@ -619,7 +619,7 @@ theorem kOnlyE6_alpha_y_zero
     rw [hL j j, hCK.1 j]
     norm_num
   rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero (p := 3) (by norm_num))
+  exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two (p := 3) (by norm_num))
 
 
 open CFSG.Assembly
@@ -1211,7 +1211,7 @@ theorem GGResHyp.K_only_E6_independent_join
     (hind : LinearIndependent (ZMod p) h) :
     GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) := by
   subst hp3
-  have hAll : LR6E6All := lr6E6All_of_certificate
+  have hAll : LR6E6All := Certificates.certificate708604
   have hAKcard : Nat.card ↥(ggAutomizer K Bs) = 51840 :=
     ggE6K_card_AK e hMK fK
   have hy : y ∈ Bs := hH.1.2.1.1 hH.2.2.2.2.1.1.2.1

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UCK47
 import CFSG.LocalAnalysis.UniquenessCase.UC6G.S28
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -105,7 +106,7 @@ theorem uc22s2114r3f_two_le_pRank_centralizer {L B : Subgroup G}
     exact isCyclic_of_surjective ((QuotientGroup.mk' _).subgroupMap Q)
       ((QuotientGroup.mk' _).subgroupMap_surjective Q)
   obtain ⟨D, hDQ, hD, hDc⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 (hQp.map L.subtype) hQc
+    Quasithin.A1c.exists_isElemAbelian_card_sq hp2 (hQp.map L.subtype) hQc
   refine CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt (hDQ.trans ?_) hD hDc
   rintro _ ⟨y, hy, rfl⟩
   refine Subgroup.mem_inf.2 ⟨y.2, Subgroup.mem_centralizer_iff.2 fun b hb => ?_⟩

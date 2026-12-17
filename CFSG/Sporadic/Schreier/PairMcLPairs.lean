@@ -1,8 +1,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairMcLOrder
-public import CFSG.Sporadic.Schreier.PairMcLCountTwo
-public import CFSG.Sporadic.Schreier.PairMcLCountFive
 public import CFSG.Sporadic.Schreier.PairMcLTotal
 public import CFSG.Sporadic.Schreier.PairCounts
 public import CFSG.Sporadic.Schreier.Outer
@@ -13,6 +11,10 @@ public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.Sporadic.Schreier.PairOuterPat
 public import CFSG.Sporadic.Schreier.PairOneClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.PairBT.McLSylCount5K
+import Certificates.Kernel.SporSch.PairBT.McLSylCountK
+import Certificates.Kernel.SporSch.PairBT.McLSylFactsK
 
 public noncomputable section
 
@@ -74,7 +76,7 @@ theorem mcl_card_pairsW {conds : List (List Bool × ℕ)} (hconds : ∀ c ∈ co
       (orderOf y = 5 ∧ PatRel conds x y) := fun c x y => by
     rw [patRel_conj, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
   have h2 : Nat.card {x : H // orderOf x = 2} = 22275 := by
-    rw [mcl_card_order 2 (by norm_num), PairMcL.count_two]
+    rw [mcl_card_order 2 (by norm_num), CertificateChecks.KernelSporSch.McLSylK.facts2243]
   have hcl : Nat.card {x : H // IsConj x₀ x} = 22275 := by
     have key : ∀ (K : Subgroup (Equiv.Perm (Fin 275))), K = mclP → ∀ hm : mclGen 0 ∈ K,
         Nat.card {x : K // IsConj (⟨mclGen 0, hm⟩ : K) x} = 22275 := by
@@ -99,7 +101,7 @@ theorem mcl_card_pairsW {conds : List (List Bool × ℕ)} (hconds : ∀ c ∈ co
 theorem mcl_card_pairs :
     Nat.card {p : mclChain.originalSubgroup × mclChain.originalSubgroup // orderOf p.1 = 2 ∧
       orderOf p.2 = 5 ∧ PatRel PairMcL.conds p.1 p.2} = 48498912000 := by
-  rw [mcl_card_pairsW (by decide), PairMcL.total]
+  rw [mcl_card_pairsW (by decide), CertificateChecks.KernelSporSch.McLSylK.facts2245]
 
 theorem AT_McL_image_pair_count :
     orderOf (mclGen 0) = 2 ∧ orderOf (mclGen 1) = 5 ∧ orderOf (mclGen 0 * mclGen 1) = 11 ∧
@@ -120,8 +122,8 @@ theorem AT_McL_image_pair_count :
       exact ⟨h1, h2, (patRel_comm_iff h1 h2 (by norm_num) 11 5).1 h3⟩
   have h2 := mcl_card_order 2 (by norm_num)
   have h5 := mcl_card_order 5 (by norm_num)
-  rw [PairMcL.count_two] at h2
-  rw [PairMcL.count_five] at h5
+  rw [CertificateChecks.KernelSporSch.McLSylK.facts2243] at h2
+  rw [CertificateChecks.KernelSporSch.McLSylK.facts2242] at h5
   rw [← mclP_eq_original] at h2 h5 hT
   exact ⟨mcl_word_orders.1, mcl_word_orders.2.1, mcl_word_orders.2.2.1, mcl_word_orders.2.2.2,
     h2, h5, hT⟩
@@ -138,7 +140,7 @@ theorem AT_McL_Schreier :
     isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.McL.fam_mcl_simplicity.2.2 mclPermEquiv
   have : Finite Blueprint.NativeSporadic.McL := CFSG.Sporadic.McL.fam_mcl_simplicity.1
   have hgen : Subgroup.closure ({mcla0, mcla1} : Set mclP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   have ha' : orderOf mcla0 = 2 := by rw [← Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf mcla1 = 5 := by rw [← Subgroup.orderOf_coe]; exact hb
   have hab' : orderOf (mcla0 * mcla1) = 11 := by rw [← Subgroup.orderOf_coe]; exact hab

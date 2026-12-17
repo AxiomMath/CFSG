@@ -2,6 +2,7 @@ module
 
 import CFSG.Certificates.Kernel.OrbRow.PRepFacts
 public import Certificates.Kernel.PropA.JFacts
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -46,14 +47,14 @@ theorem pa450010_prepK : PRep 28 5 (pa450010G5K 0) pa450010k0 ∧
   have h := pa450010_G5_k
   rw [bAnd_eq, Bool.and_eq_true] at h
   have hk : PRep 28 5 (pa450010G5K 0) pa450010k0 := pa450010_root (b := false) (by norm_num) h.1
-  exact ⟨hk, CFSG.KC.OrbGroup.prep_inv hk h.2⟩
+  exact ⟨hk, SporSch.MOC.prep_inv_of_permOK hk h.2⟩
 
 theorem pa450010_k0x : pa450010k0 * pa450010x * pa450010k0⁻¹ = pa450010x * pa450010z0 := by
   have hl := prep_pcomp (by norm_num) (prep_pcomp (by norm_num) pa450010_prepK.1 pa450010_prepX)
     pa450010_prepK.2
   have hr := prep_pcomp (by norm_num) pa450010_prepX pa450010_prepZ
   rw [Nat.eq_of_beq_eq_true pa450010_G5_kx] at hl
-  exact CFSG.KC.OrbGroup.prep_eq hl hr
+  exact Suz27216.suzPrep_eq hl hr
 
 theorem pa450010_prepG5 : (∀ h < 4, PRep 28 5 (pa450010G5S h) (pa450010g5 h)) ∧
     ∀ h < 4, PRep 28 5 (pa450010G5SI h) (pa450010g5 h)⁻¹ := by
@@ -74,7 +75,7 @@ theorem pa450010_prepG5 : (∀ h < 4, PRep 28 5 (pa450010G5S h) (pa450010g5 h)) 
     · rw [Nat.eq_of_beq_eq_true h3]
       exact prep_pcomp (by norm_num) (prep_pcomp (by norm_num) pa450010_prepK.1
         (hJ 1 (by norm_num))) pa450010_prepK.2
-  exact ⟨hS, fun i hi => CFSG.KC.OrbGroup.prep_inv (hS i hi) (allN_iff.1 hp i hi)⟩
+  exact ⟨hS, fun i hi => SporSch.MOC.prep_inv_of_permOK (hS i hi) (allN_iff.1 hp i hi)⟩
 
 theorem pa450010_G5_0 : pa450010Jg ⊔ pa450010Jg.map (MulAut.conj pa450010k0).toMonoidHom = D28 := by
   have hk : pa450010k0 ∈ D28 := pa450010wv_memD false _
@@ -106,9 +107,9 @@ theorem pa450010_G5_0 : pa450010Jg ⊔ pa450010Jg.map (MulAut.conj pa450010k0).t
     change closure ({pA, pB} : Set (Perm (Fin 28))) ≤ _
     rw [closure_le]
     rintro _ (rfl | rfl)
-    · rw [CFSG.KC.OrbGroup.prep_eq hA' hA]
+    · rw [Suz27216.suzPrep_eq hA' hA]
       exact hcl (Quiver.SchreierGraph.evalWord_mem_closure _ _)
-    · rw [CFSG.KC.OrbGroup.prep_eq hB' hB]
+    · rw [Suz27216.suzPrep_eq hB' hB]
       exact hcl (Quiver.SchreierGraph.evalWord_mem_closure _ _)
 
 theorem pa450010_ZJ_class {z : Perm (Fin 28)} (hz : z ∈ pa450010Jg) (h1 : z ≠ 1)
@@ -130,14 +131,14 @@ theorem pa450010_ZJ_class {z : Perm (Fin 28)} (hz : z ∈ pa450010Jg) (h1 : z �
   have hne : pa450010J.T i ≠ pidn 28 5 := by
     intro e
     rw [e] at hTi
-    exact h1 (CFSG.KC.OrbGroup.prep_eq hTi hid)
+    exact h1 (Suz27216.suzPrep_eq hTi hid)
   obtain ⟨r, hr, hq, hrT⟩ := sqCoverK_spec pa450010_ZJ_cover i hi (Or.inl hsq) hne hne
   simp only [List.mem_singleton] at hr
   subst hr
   dsimp only at hq hrT
   have hcq := hc _ hq
   rw [hrT] at hcq
-  rw [CFSG.KC.OrbGroup.prep_eq hTi hcq]
+  rw [Suz27216.suzPrep_eq hTi hcq]
   exact (hcls _).2 ⟨_, hq, rfl⟩
 
 theorem pa450010_G5 : ∀ z ∈ jOf D28 pa450010x, z ≠ 1 →

@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardClosure
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityAlternating
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthRestrict
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -69,7 +70,7 @@ private theorem restrictToPlane_injective (hB : B.IsAlt) (hBn : B.Nondegenerate)
   intro x y hxy
   refine Subtype.ext (Gsp.ext' fun v => ?_)
   obtain ⟨p, hp, w, hw, rfl⟩ :=
-    exists_add_eq (LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate
+    exists_add_of_isCompl (LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate
       hB.isRefl hUn).symm v
   have hxw : (x : Gsp B).app w = (y : Gsp B).app w := by
     have h := congrArg (fun f : Gsp (B.restrict U) => (f.app ⟨w, hw⟩ : U)) hxy

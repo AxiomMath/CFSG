@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,15 +14,6 @@ open Subgroup Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.Om
 open CFSG.Quasithin
 
 variable {G : Type*} [Group G]
-
-theorem commutator_eq_top_of_simple (hG : IsSimpleGroup G) (hnab : ∃ x y : G, x * y ≠ y * x) :
-    commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnab
-    rw [commutator_def, commutator_eq_bot_iff_le_centralizer] at h
-    exact hxy (mem_centralizer_iff.1 (h (mem_top y)) x (mem_top x))
-  · exact h
 
 namespace Setting
 
@@ -95,9 +90,6 @@ theorem a_comm_TH [Finite G] {x : G} (hx : x ∈ U ⊔ zpowers c) : a * x = x * 
   · exact ((show Commute a u from hS.a_central_U hu).mul_right hat).eq
   · exact ((show Commute a u from hS.a_central_U hu).mul_right (hac.mul_right hat)).eq
 
-omit hS in
-theorem t_mem_K : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-
 theorem mul_self_ne_conj {x g : G} (hx : x ∈ U ⊔ zpowers t) : x * x ≠ g * t * g⁻¹ := by
   intro h
   have := hS.mul_self_mem_U hx
@@ -106,21 +98,21 @@ theorem mul_self_ne_conj {x g : G} (hx : x ∈ U ⊔ zpowers t) : x * x ≠ g * 
 
 theorem inv_mul_mem_K {x : G} (hx : x ∈ U ⊔ zpowers c) (hxK : x ∉ U ⊔ zpowers t) :
     c⁻¹ * x ∈ U ⊔ zpowers t ∧ (c * t)⁻¹ * x ∈ U ⊔ zpowers t := by
-  have htK : t ∈ U ⊔ zpowers t := t_mem_K
+  have htK : t ∈ U ⊔ zpowers t := t_mem_sup
   obtain ⟨u, hu, rfl | rfl | rfl | rfl⟩ := hS.mem_TH_iff.1 hx
-  · exact absurd (mem_sup_left hu) hxK
+  · exact absurd (Subgroup.mem_sup_left hu) hxK
   · have h1 : c⁻¹ * u * c ∈ U := by simpa using hS.c_inv_conj_mem_U hu
     refine ⟨?_, ?_⟩
-    · rw [← mul_assoc]; exact mem_sup_left h1
+    · rw [← mul_assoc]; exact Subgroup.mem_sup_left h1
     · rw [show (c * t)⁻¹ * (u * c) = t⁻¹ * (c⁻¹ * u * c) by group]
-      exact mul_mem (inv_mem htK) (mem_sup_left h1)
-  · exact absurd (mul_mem (mem_sup_left hu) htK) hxK
+      exact mul_mem (inv_mem htK) (Subgroup.mem_sup_left h1)
+  · exact absurd (mul_mem (Subgroup.mem_sup_left hu) htK) hxK
   · have h1 : c⁻¹ * u * c ∈ U := by simpa using hS.c_inv_conj_mem_U hu
     refine ⟨?_, ?_⟩
     · rw [show c⁻¹ * (u * (c * t)) = c⁻¹ * u * c * t by group]
-      exact mul_mem (mem_sup_left h1) htK
+      exact mul_mem (Subgroup.mem_sup_left h1) htK
     · rw [show (c * t)⁻¹ * (u * (c * t)) = t⁻¹ * (c⁻¹ * u * c) * t by group]
-      exact mul_mem (mul_mem (inv_mem htK) (mem_sup_left h1)) htK
+      exact mul_mem (mul_mem (inv_mem htK) (Subgroup.mem_sup_left h1)) htK
 
 theorem c_t_mul_c_t : c * t * (c * t) = t := by
   calc c * t * (c * t) = c * (t * c) * t := by group
@@ -138,7 +130,7 @@ theorem TH_ne_sylow [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ x y : G, x * y
   have hrel := hS.relIndex_K_TH
   have hmain := generalized_thompson_transfer_one (p := 2) (H := U ⊔ zpowers c)
     (K := U ⊔ zpowers t) hindex ⟨hS.K_le_TH, normal_subgroupOf_of_relIndex_eq_two hrel⟩
-    (commutator_le_of_relIndex_eq_two hrel) (g := c) c_mem_TH hS.c_not_mem_K
+    (commutator_le_of_relIndex_eq_two hrel) (g := c) x_mem_E hS.c_not_mem_K
     ⟨2, by norm_num [hS.shape.c_pow_four]⟩ (by
       intro m b hb
       rcases hS.mem_zpowers_c.1 (zpow_mem (mem_zpowers c) m) with h | h | h | h <;>
@@ -151,13 +143,13 @@ theorem TH_ne_sylow [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ x y : G, x * y
       · have hx2 : b⁻¹ * t * b * (b⁻¹ * t * b) = 1 := by
           rw [show b⁻¹ * t * b * (b⁻¹ * t * b) = b⁻¹ * (t * t) * b by group, hS.shape.mul_self]
           group
-        exact mul_mem (inv_mem t_mem_K) (hS.mem_K_of_mul_self hb hx2)
+        exact mul_mem (inv_mem t_mem_sup) (hS.mem_K_of_mul_self hb hx2)
       · have hxK : b⁻¹ * (c * t) * b ∉ U ⊔ zpowers t := fun hK =>
           hS.mul_self_ne_conj (g := b⁻¹) hK (by
             rw [inv_inv, show b⁻¹ * (c * t) * b * (b⁻¹ * (c * t) * b) =
               b⁻¹ * (c * t * (c * t)) * b by group, hS.c_t_mul_c_t])
         exact (hS.inv_mul_mem_K hb hxK).2)
-  rw [commutator_eq_top_of_simple hG hnab] at hmain
+  rw [ssexc_commutator_eq_top_of_simple hG hnab] at hmain
   exact hmain (mem_top c)
 
 omit hS in
@@ -176,21 +168,21 @@ theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ x y : G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS'⟩ := hS.isPGroup_TH.exists_le_sylow
   have hlt : U ⊔ zpowers c < S := lt_of_le_of_ne hS' (fun h => hS.TH_ne_sylow hG hnab S h.symm)
-  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_not_mem S.isPGroup hlt
+  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_ssub_twoGroup S.isPGroup hlt
   have hnt : n * t ≠ t * n := by
     intro hnt
     have hVS : U ⊔ zpowers c ⊔ zpowers n ≤ S := sup_le hS' (zpowers_le.2 hnS)
     have hV := hS.data.sylow (U ⊔ zpowers c ⊔ zpowers n)
       (sup_le hS.TH_le_centralizer (zpowers_le.2 (mem_centralizer_singleton_iff.2 hnt)))
       (S.isPGroup.to_le hVS) le_sup_left
-    exact hnTH (hV ▸ mem_sup_right (mem_zpowers n))
+    exact hnTH (hV ▸ Subgroup.mem_sup_right (mem_zpowers n))
   have htc : ∀ x ∈ U ⊔ zpowers c, t * x = x * t := fun x hx =>
     (mem_centralizer_singleton_iff.1 (hS.TH_le_centralizer hx)).symm
   have hcen : ∀ z, (∀ x ∈ U ⊔ zpowers c, z * x = x * z) →
       n * z * n⁻¹ = 1 ∨ n * z * n⁻¹ = a ∨ n * z * n⁻¹ = t ∨ n * z * n⁻¹ = t * a := by
     intro z hz
     have h := fun x hx => conj_central hnN hz (x := x) hx
-    exact hS.eq_of_commute (h t hS.t_mem_TH) fun x hx => h x (mem_sup_left hx)
+    exact hS.eq_of_commute (h t hS.t_mem_TH) fun x hx => h x (Subgroup.mem_sup_left hx)
   have hT1 := hS.shape.conj_not_mem hS.rad.odd
   have hta : n * t * n⁻¹ = t * a := by
     rcases hcen t htc with h | h | h | h

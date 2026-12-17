@@ -131,7 +131,7 @@ theorem sixfourteen_n3_first_reduction {W : Type} [CommGroup W] [Finite W]
   have hd_ne : d ≠ 1 := by
     intro h
     exact hdDne (Subtype.ext h)
-  have hDpg : IsPGroup 2 D := E3.isPGroup_of_isElemAbelian2 hElem
+  have hDpg : IsPGroup 2 D := IsElemAbelian2.isPGroup hElem
 
   have hfix_of_mem : ∀ d : MulAut W, d ∈ D → d ≠ 1 → fixV (Subgroup.zpowers d) = Y := by
     intro d hdD hd_ne

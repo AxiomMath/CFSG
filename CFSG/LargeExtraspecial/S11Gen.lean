@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6Basic
 public import CFSG.LargeExtraspecial.S6EightB
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,7 +71,7 @@ theorem polar_sub_eq_q {s : T.O} (v : T.Qt) :
     rw [polar, add_sub_cancel, hiso]
     ring
   rw [h1]
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one (T.q ((s : T.Qt ≃ₗ[ZMod 2] T.Qt) v - v)) with h | h <;>
+  rcases A2Mod.zmodTwo_eq_zero_or_one (T.q ((s : T.Qt ≃ₗ[ZMod 2] T.Qt) v - v)) with h | h <;>
     rw [h] <;> decide
 
 theorem exists_conj_of_mem_commQt {τ u α : G} (hτM : τ ∈ T.M) (hτu : τ = u * T.z * u⁻¹)

@@ -90,7 +90,7 @@ theorem commutator_eq_V₀ (h : Hyp65 n M V₀ V g)
     exact hC (Subgroup.mem_centralizer_singleton_iff.2 h3)
   have hbij : Function.Bijective φ := by
     refine hinj.bijective_of_nat_card_le ?_
-    exact (E3.card_conjSubgroup V₀ g).ge
+    exact (S153E.card_conjSubgroup153 V₀ g).ge
   intro v₀ hv₀
   obtain ⟨w, hw⟩ := hbij.2 ⟨v₀, hv₀⟩
   have hw' : ⁅a, (w : G)⁆ = v₀ := congrArg Subtype.val hw

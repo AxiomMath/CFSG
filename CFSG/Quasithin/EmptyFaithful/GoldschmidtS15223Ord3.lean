@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +14,6 @@ variable {G : Type} [Group G]
 
 @[expose] def GenByOrderThree (X : Subgroup G) : Prop :=
   X ≤ Subgroup.closure {x : G | x ∈ X ∧ orderOf x = 3}
-
-theorem orderOf_conj_eq_ord3 (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa using h
 
 theorem GenByOrderThree.eq_oPrimeResidualOf {X : Subgroup G} (h : GenByOrderThree X) :
     X = oPrimeResidualOf 3 X := by
@@ -31,7 +29,7 @@ theorem GenByOrderThree.conj_mem {Y Y' : Subgroup G} {g : G} (hg : ∀ y ∈ Y, 
   clear hx
   induction hx' using Subgroup.closure_induction with
   | mem x hx =>
-    exact Subgroup.subset_closure ⟨hg x hx.1, by rw [orderOf_conj_eq_ord3]; exact hx.2⟩
+    exact Subgroup.subset_closure ⟨hg x hx.1, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx.2⟩
   | one => simp
   | mul a b _ _ ha hb => simpa [mul_assoc] using mul_mem ha hb
   | inv a _ ha => simpa [mul_assoc] using inv_mem ha
@@ -52,7 +50,7 @@ theorem conj_mem_closure_orderThree {Y : Subgroup G} {g : G} (hg : g ∈ Y) {x :
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     exact Subgroup.subset_closure
-      ⟨Y.mul_mem (Y.mul_mem hg hx.1) (Y.inv_mem hg), by rw [orderOf_conj_eq_ord3]; exact hx.2⟩
+      ⟨Y.mul_mem (Y.mul_mem hg hx.1) (Y.inv_mem hg), by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx.2⟩
   | one => simp
   | mul a b _ _ ha hb => simpa [mul_assoc] using mul_mem ha hb
   | inv a _ ha => simpa [mul_assoc] using inv_mem ha

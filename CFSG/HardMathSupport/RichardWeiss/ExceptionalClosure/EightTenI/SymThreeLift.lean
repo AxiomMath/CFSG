@@ -2,12 +2,19 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.EightTenI.SymThreeCommutator
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.EightTenI.A4Of
-public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.PerfectCommAbelian
 public import CFSG.HardMathSupport.RichardWeiss.Proving.SymThreeCore
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Local
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.KerThetaTwoCore
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Reduction
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.CGT.PushingUpLit.BHS6.SixFour
+public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderMax
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.PerfectCommutator
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,15 +34,15 @@ theorem asc81bHyp_of_sylow {X S Y : Subgroup G} (hA : Asc81bHyp X S) (hYX : Y �
     (hSY : S ≤ Y) (hSyl : ¬ 2 ∣ (S.subgroupOf Y).index) : Asc81bHyp Y S := by
   have hS2 : IsPGroup 2 S := hA.twoRadical.isPGroup
   refine ⟨⟨hSY, hA.twoRadical.2.1, ?_⟩,
-    CFSG.AGLEmbedding.charTwo_of_twoCore_le hA.charTwo (hA.twoCore_le.trans hSY) hYX,
-    Coordinator.cgsIn_eq_of_le hA hYX⟩
+    CGT.PushingUpLit.BHS.two_two_core hA.charTwo (hA.twoCore_le.trans hSY) hYX,
+    AGLEmbedding.Asc81bHyp.cgsIn_eq_of_le hA hYX⟩
   have hSn : S ≤ Y ⊓ Subgroup.normalizer (S : Set G) := le_inf hSY Subgroup.le_normalizer
   have hSP : S ≤ pCoreOf 2 (Y ⊓ Subgroup.normalizer (S : Set G)) :=
-    le_pCoreOf_of_le_normalizer hSn inf_le_right hS2
+    StandardType.ggLe_pCoreOf_two hSn inf_le_right hS2
   refine le_antisymm hSP ?_
   set P := pCoreOf 2 (Y ⊓ Subgroup.normalizer (S : Set G)) with hP
-  have hPY : P ≤ Y := (pCoreOf_le_self _).trans inf_le_left
-  have hP2 : IsPGroup 2 ↥P := isPGroup_pCoreOf _
+  have hPY : P ≤ Y := (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _).trans inf_le_left
+  have hP2 : IsPGroup 2 ↥P := Quasithin.H13.I1277.pcore_isPGroup _
   have hmul := Subgroup.relIndex_mul_relIndex S P Y hSP hPY
   obtain ⟨n, hn⟩ := hP2.index (S.subgroupOf P)
   have hrel : S.relIndex P = 2 ^ n := hn
@@ -48,8 +55,6 @@ theorem asc81bHyp_of_sylow {X S Y : Subgroup G} (hA : Asc81bHyp X S) (hYX : Y �
     exact h2
   rw [hn0, pow_zero] at hrel
   exact Subgroup.relIndex_eq_one.mp hrel
-
-theorem perm3_pow_six (g : Equiv.Perm (Fin 3)) : g ^ 6 = 1 := by revert g; decide
 
 omit [Finite G] in
 theorem exists_involution_barM {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
@@ -81,7 +86,7 @@ theorem exists_involution_barM {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
     rw [← map_pow, hsk, map_one]
   have h6 : (QuotientGroup.mk' (CFSG.pCore 2 ↥Y) s) ^ 6 = 1 := by
     apply e.injective
-    rw [map_pow, perm3_pow_six, map_one]
+    rw [map_pow, perm_three_pow_six, map_one]
   have h2 := pow_gcd_eq_one.mpr ⟨h1, h6⟩
   have hg : Nat.gcd (2 ^ k) 6 ∣ 2 := by
     have hc : Nat.Coprime (Nat.gcd (2 ^ k) 6) 3 := by
@@ -89,11 +94,6 @@ theorem exists_involution_barM {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
       exact Nat.Coprime.pow_left k (by norm_num)
     exact hc.dvd_of_dvd_mul_right (by simpa using Nat.gcd_dvd_right (2 ^ k) 6)
   exact (orderOf_dvd_iff_pow_eq_one.mp (Nat.dvd_trans (orderOf_dvd_of_pow_eq_one h2) hg))
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf' {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
 
 theorem commutator_pCore_le_blockV_of_sym3_lift
     (h84 : Asc81bEightFour) {X S L Y : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
@@ -119,7 +119,7 @@ theorem commutator_pCore_le_blockV_of_sym3_lift
     (R := barM Y S) hrR hr1 hr2
   rcases h84 G Y S hKY hAY with h | ⟨A, hAY', hAsub, ⟨e4⟩⟩
   · exact absurd h hnot
-  have hsub : (A.subgroupOf Y).IsSubnormal := isSubnormal_subgroupOf' hAsub
+  have hsub : (A.subgroupOf Y).IsSubnormal := ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hAsub
   have hidx : ∃ k : ℕ, (A.subgroupOf Y).index = 2 ^ k := by
     have hpc : (CFSG.pCore 2 ↥Y).index = 6 := by
       have : (CFSG.pCore 2 ↥Y).index = Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := rfl
@@ -142,7 +142,7 @@ theorem commutator_pCore_le_blockV_of_sym3_lift
   have hZ : Subgroup.center ↥(barM (L ⊔ S) L) = ⊥ := by
     let eq := CFSG.HardMathSupport.Cooperstein.Proving.barMEquiv hL.le
       (le_sup_left : L ≤ L ⊔ S) (Coordinator.inf_pCoreOf_eq_inf_pCoreOf_sup hA hL hSL)
-    have h1 := CFSG.HardMathSupport.Cooperstein.Proving.card_center_eq_of_mulEquiv eq
+    have h1 := LocalAnalysis.GLTheoremA.Y10F.card_center_congr eq
     rw [hcen, Subgroup.card_bot] at h1
     exact Subgroup.eq_bot_of_card_eq _ h1
   set M : Subgroup G := L ⊔ S with hMdef
@@ -173,7 +173,7 @@ theorem commutator_pCore_le_blockV_of_sym3_lift
     commutator_eq_of_isSubnormal hI hQ₄ hAY' hsub hVY hYV hV2 hAV
   have hQ₄V : Q₄ ≤ V := by
     rw [← hcommV]
-    exact commutator_le_of_le_normalizer' (fun a ha => hYV (hAY' ha))
+    exact commutator_le_left_of_le_normalizer (fun a ha => hYV (hAY' ha))
   refine commutator_pCore_le_blockV_of_elt hX hA hL hcen hyL (k := 0) (by simpa using hyQ) ?_
   intro q hq
   simp only [pow_zero, pow_one]

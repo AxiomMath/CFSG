@@ -31,7 +31,7 @@ theorem exists_letter_moving {v : Fin τ.rank → ℤ} {l : List (Fin τ.rank)}
     (h : (coxeterSystem τ).wordProd l • v ≠ v) : ∃ j ∈ l, reflect τ j v ≠ v := by
   by_contra hcon
   push Not at hcon
-  exact h (by rw [wordProd_smul_foldr]; exact foldr_reflect_eq_of_fix hcon)
+  exact h (by rw [CurtisExc.wordProd_smul']; exact foldr_reflect_eq_of_fix hcon)
 
 end Words
 
@@ -55,7 +55,7 @@ theorem card_le_finrank_of_words {k : Type} [Field k] [Finite k] [CharP k 2] [Al
   have hfw : ∀ i, foldedWeylEquiv TwistTag.E6 (w i) • v = (L.get i).foldr (reflect TwistTag.E6.foldedTag) v :=
     fun i => by
       show foldedWeylEquiv TwistTag.E6 ((relCs TwistTag.E6).wordProd (L.get i)) • v = _
-      rw [relCs_wordProd, wordProd_smul_foldr]
+      rw [relCs_wordProd, CurtisExc.wordProd_smul']
   have hinj : ∀ i j : Fin L.length, i ≠ j →
       foldedWeylEquiv TwistTag.E6 (w i) • v ≠ foldedWeylEquiv TwistTag.E6 (w j) • v := by
     intro i j hij h

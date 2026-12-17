@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
 public import CFSG.FeitThompson.Representations.ConjugatePairsDisjointBlocksCoherence
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.ExteriorImageProportionalCentralCoefficients
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -368,13 +369,6 @@ theorem exists_addMonoidHom_isometry_of_gram_eq
 variable {L G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
   {S : Finset (L → ℂ)} {tau : (L → ℂ) → G → ℂ} {R : (L → ℂ) → Finset (G → ℂ)}
 
-omit [Fintype L] in
-theorem mem_intSpanZeroAtOne_of_mem_charSpanZero {T : Set (L → ℂ)}
-    (hTS : T ⊆ (S : Set (L → ℂ))) {f : L → ℂ} (hf : f ∈ charSpanZero T) :
-    f ∈ intSpanZeroAtOne (S : Set (L → ℂ)) :=
-  mem_intSpanZeroAtOne.2
-    ⟨Submodule.span_mono hTS (mem_charSpanZero.1 hf).1, (mem_charSpanZero.1 hf).2⟩
-
 theorem tau_mem_virtualChars (hc : IsSubcoherent S tau R) {f : L → ℂ}
     (hf : f ∈ intSpanZeroAtOne (S : Set (L → ℂ))) : tau f ∈ virtualChars G :=
   mem_virtualChars_of_mem_span_Irr
@@ -396,7 +390,7 @@ theorem cfInner_tau_tau (hc : IsSubcoherent S tau R) {f g : L → ℂ}
     (hf : f ∈ intSpanZeroAtOne (S : Set (L → ℂ)))
     (hg : g ∈ intSpanZeroAtOne (S : Set (L → ℂ))) :
     cfInner (tau f) (tau g) = cfInner f g := by
-  rw [← charInner_eq_cfInner, ← charInner_eq_cfInner]
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner, ← CoherentAntirealBlock.charInner_eq_cfInner]
   exact hc.charInner_tau_tau f hf g hg
 
 omit [Group L] [Fintype L] [Fintype G] in
@@ -821,7 +815,7 @@ theorem exists_projection_of_mem_Q {lam : L → ℂ} (hlam : lam ∈ Q) :
       (mem_intSpanZeroAtOne.2 (mem_charSpanZero.1 hv))
   have hcfS : ∀ {χ χ' : L → ℂ}, χ ∈ S → χ' ∈ S → χ ≠ χ' → cfInner χ χ' = 0 := by
     intro χ χ' hχ hχ' hne
-    rw [← charInner_eq_cfInner]
+    rw [← CoherentAntirealBlock.charInner_eq_cfInner]
     exact hcfg.subcoherent.charInner_eq_zero χ hχ χ' hχ' hne
   have hneS13 : ∀ {χ χ' : L → ℂ}, χ ∈ S1 → χ' ∈ S3 → χ ≠ χ' := fun hχ hχ' h =>
     (Finset.disjoint_left.1 hcfg.disjoint hχ) (h ▸ hχ')
@@ -1022,7 +1016,7 @@ theorem exists_isCoherentWith_insert_pair {lam : L → ℂ} (hlam : lam ∈ Q) :
   have hslamne : star lam ≠ lam := hcfg.subcoherent.star_ne lam (hcfg.Q_subset_S hlam)
   have hcfS : ∀ {χ χ' : L → ℂ}, χ ∈ S → χ' ∈ S → χ ≠ χ' → cfInner χ χ' = 0 := by
     intro χ χ' hχ hχ' hne
-    rw [← charInner_eq_cfInner]
+    rw [← CoherentAntirealBlock.charInner_eq_cfInner]
     exact hcfg.subcoherent.charInner_eq_zero χ hχ χ' hχ' hne
   have hmemS : ∀ {χ χ' : L → ℂ}, χ ∈ S → χ' ∈ S → χ 1 = χ' 1 →
       χ - χ' ∈ charSpanZero (S : Set (L → ℂ)) := fun hχ hχ' hd =>

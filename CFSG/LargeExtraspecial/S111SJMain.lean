@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJSet
 public import CFSG.LargeExtraspecial.S111SJBenE
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +107,7 @@ theorem layerCfg_of' (hy : Hyp S g) (hirr : ¬ S.IsReducible) (h4 : 4 ≤ S.widt
       fstar_inv := fun v hv2 hv => eq_one_of_mem_centralizer_fstar hv2 (by rwa [hF] at hv)
       fstar_cent := ?_
       L_sq := fun x hx => Subtype.ext (S4.mul_self_of_mem_Lbar S haQ (mem_subgroupOf.mp hx))
-      L_comm := fun x hx y hy' => Subtype.ext (S4.Lbar_comm S haQ (mem_subgroupOf.mp hx)
+      L_comm := fun x hx y hy' => Subtype.ext (Setting.Lbar_comm S haQ (mem_subgroupOf.mp hx)
         (mem_subgroupOf.mp hy'))
       L_faith := fun x hx hxE => hfaith (mem_subgroupOf.mp hx) hxE
       four_le := h4
@@ -117,7 +118,7 @@ theorem layerCfg_of' (hy : Hyp S g) (hirr : ¬ S.IsReducible) (h4 : 4 ≤ S.widt
       rho_inj := S.O.subtype_injective.comp S.Mbar.subtype_injective
       finrank_eq := S.finrank_Qt_eq_two_mul_width
       irr := ?_
-      a_ne := cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
+      a_ne := Setting.cl_conj_z_ne_zero S haQ hy.hyp4.conj_ne
       a_fix := fun x hx => (hfix _).mpr (Submodule.mem_span_singleton_self _) x
         (mem_subgroupOf.mp hx)
       fix_eq := ?_ }
@@ -133,7 +134,7 @@ theorem layerCfg_of' (hy : Hyp S g) (hirr : ¬ S.IsReducible) (h4 : 4 ≤ S.widt
   · intro v hv
     have h1 := (hfix v).mp fun x hx => hv ⟨x, S.Lbar_le_Mbar g hx⟩ (mem_subgroupOf.mpr hx)
     obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp h1
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · left
       exact zero_smul _ _
     · right
@@ -152,7 +153,7 @@ theorem layerCfg_of (hy : Hyp S g) (hirr : ¬ S.IsReducible) (h6 : 6 ≤ S.width
 theorem shultF6ResidualE_of :
     ShultF6ResidualE := by
   intro G _ _ _ S g hy hirr h6 hT P t ht ht1 htP htc hab hWP hcl hGo h55 hni hmove
-  have := S5.timmesfeldOddCore_normal S.Mbar
+  have := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar
   have htK : t ∈ normalClosure (wcl t : Set S.Mbar) :=
     subset_normalClosure (self_mem_wcl t)
   have hEK := le_of_not_commute h55.2.1 htK hmove

@@ -12,6 +12,10 @@ import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -23,18 +27,6 @@ open CFSG.Assembly.RankThreeEven (localRank projSU)
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem centralizer_ne_top_of_theoremFourHyp (hG : TheoremFourHyp G) {c : G} (hc : c ≠ 1) :
-    Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
-  intro hCt
-  have hcZ : c ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => by
-    have hg : g ∈ Subgroup.centralizer ({c} : Set G) := hCt ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  rcases hG.isSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hcZ
-    exact hc hcZ
-  · obtain ⟨a, b, hab⟩ := hG.nonabelian
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
 
 theorem localRank_quot_add_one_le_of_centralizes (L : Subgroup G) (N : Subgroup L) [N.Normal]
     (hN : ¬ 3 ∣ Nat.card N) {z : G} (hz : z ∈ Subgroup.centralizer (L : Set G))
@@ -317,10 +309,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_center_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-
 theorem Sec12Std.false_of_cover {A L : Subgroup G} {c : G} (h : Sec12Std G A c L)
     (hK : KFacts.KS12CoverExclusion)
     (hq : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L))
@@ -349,7 +337,7 @@ theorem item122_of (h41 : Sec4.Item4_1) (h43 : Sec4.Item4_3)
   intro G _ _ A c L h
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer ({c} : Set G) with hCdef
-  have hCtop := centralizer_ne_top_of_theoremFourHyp h.toTheoremFourHyp h.ne_one
+  have hCtop := Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp h.ne_one
   have hS4 : SectionFourHyp C := h.toTheoremFourHyp.sectionFourHyp hCtop
   have hLc := h.le_centralizer
   have hc3 := h.orderOf_c
@@ -366,7 +354,7 @@ theorem item122_of (h41 : Sec4.Item4_1) (h43 : Sec4.Item4_3)
   have hZ3' : IsPGroup 3 (Subgroup.center X') := Sec4.Census.isPGroup_center_thetaQuotient L'
   have h3Z : 3 ∣ Nat.card (Subgroup.center X) := three_dvd_card_center_thetaQuot h.mem_L hLc hc3
   have hZeq : Nat.card (Subgroup.center X') = Nat.card (Subgroup.center X) :=
-    card_center_eq_of_mulEquiv eX
+    card_center_congr eX
   have h3Z' : 3 ∣ Nat.card (Subgroup.center X') := hZeq ▸ h3Z
   have hZne : Subgroup.center X' ≠ ⊥ := fun h0 => by
     rw [h0, Subgroup.card_bot] at h3Z'
@@ -391,7 +379,7 @@ theorem item122_of (h41 : Sec4.Item4_1) (h43 : Sec4.Item4_3)
     have hbd := Sec4.Census.two_or_le_two_of_isoLThreePi
       (Sec4.Census.sectionFourHyp_quotient_center h41 hX'S hX'q) he hL3
     have hEps := hcov.slThree X' hX'q hZ3' hZne p e he hbd hL3
-    exact Sec13.isSLThreePi_of_mulEquiv eX
+    exact Sec19.SimsC198.iso_isSLThreePi eX
       ⟨p ^ e, KFacts.isSLThreePiAt_of_isSLThreeEpsAt he hEps hq hZne⟩
   ·
     have h3 := hZ3eq (hcov.centerThree X' hX'q hZ3' (Or.inl hA6))
@@ -449,46 +437,11 @@ end Main
 
 section Center
 
-theorem card_center_eq_three_of_isSLThreePi {X : Type} [Group X] (hX : Sec4.IsSLThreePi X) :
-    Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨q, K, _, _, hcase⟩ := hX
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hp⟩
-  have hnc : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rcases hcase with ⟨hK, hq, ⟨e⟩⟩ | ⟨hK, hq, ⟨e⟩⟩
-  · have hpf : Sec4.PiField true (ringChar K) n K := ⟨hp, n.2, hnc⟩
-    have hq' : Sec4.ModThree true (ringChar K ^ (n : ℕ)) := by
-      change ringChar K ^ (n : ℕ) % 3 = 1
-      rw [← hnc, hK]
-      exact hq
-    rw [card_center_eq_of_mulEquiv e]
-    exact KFacts.card_center_slPi hpf hq'
-  · have hqd : q ∣ ringChar K ^ (n : ℕ) := ⟨q, by rw [← hnc, hK, sq]⟩
-    obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hp).mp hqd
-    have hm1 : 1 ≤ m := by
-      rcases Nat.eq_zero_or_pos m with h0 | h0
-      · rw [h0, pow_zero] at hm
-        rw [hm] at hq
-        norm_num at hq
-      · exact h0
-    have hpf : Sec4.PiField false (ringChar K) m K := ⟨hp, hm1, by
-      rw [hK, hm]
-      rfl⟩
-    have hq' : Sec4.ModThree false (ringChar K ^ m) := by
-      change ringChar K ^ m % 3 = 2
-      rw [← hm]
-      exact hq
-    rw [card_center_eq_of_mulEquiv e]
-    have h := KFacts.card_center_slPi hpf hq'
-    rw [← hm] at h
-    exact h
-
 theorem card_center_thetaQuot_eq_three_of_item122 (h122 : Item122) {G : Type} [Group G]
     [Finite G] {A L : Subgroup G} {c : G} (h : Sec12Std G A c L) :
     Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
   rcases h122 G A c L h with hSL | hA6 | hA7 | hM22
-  · exact card_center_eq_three_of_isSLThreePi hSL
+  · exact Sec13.card_center_of_isSLThreePi hSL
   · exact hA6.1
   · exact hA7.1
   · exact hM22.1

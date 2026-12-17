@@ -45,7 +45,7 @@ theorem radicalOutcome_of_isSymplecticTransvection (hZ : Subgroup.center Y = ⊥
     dsimp [b]
     rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hb₀]
   have hinj : Function.Injective (RootPair.spSL2Hom hab) :=
-    spPlane_spSL2Hom_injective hab
+    StandardType.FieldTwoPSp.spSL2Hom_injective hab
   let Φ₂ : Matrix.SpecialLinearGroup (Fin 2) F →* Y :=
     Φ.symm.toMonoidHom.comp (RootPair.spSL2Hom hab)
   have hΦ₂inj : Function.Injective Φ₂ := Φ.symm.injective.comp hinj
@@ -121,7 +121,7 @@ theorem radicalOutcome_of_isUnitaryTransvection (hZ : Subgroup.center Y = ⊥) {
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (fixSub σ)) :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo h4
+    isSimpleGroup_SL_two_of_charTwo h4
   have hker : Φ.ker = ⊥ := by
     have hnormal : Φ.ker.Normal := MonoidHom.normal_ker Φ
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Φ.ker with hbot | htop

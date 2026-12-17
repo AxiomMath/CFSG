@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
 import CFSG.Quasithin.Background.A4V
 import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin Subgroup
 open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-private theorem le_normalizer_gomiV_goc (G : Subgroup Ω) :
-    G ≤ Subgroup.normalizer (gomiV G : Set Ω) :=
-  (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G).trans
-    (CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 G))
 
 private def gocD_goc (G : Subgroup Ω) : Subgroup Ω where
   carrier := {x | x ∈ G ∧ x ∈ Subgroup.centralizer (gomiV G : Set Ω) ∧
@@ -94,13 +89,13 @@ private theorem gocD_isPGroup_goc (G : Subgroup Ω) (hchar : CharTwo G) :
 omit [Finite Ω] in
 private theorem gocD_normal_goc (G : Subgroup Ω) :
     G ≤ Subgroup.normalizer (gocD_goc G : Set Ω) := by
-  have hGV : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := le_normalizer_gomiV_goc G
+  have hGV : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := charPair_le_normalizer_gomiV G
   have hGQ : G ≤ Subgroup.normalizer (pCoreOf 2 G : Set Ω) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G
   have key : ∀ a ∈ G, ∀ x ∈ gocD_goc G, a * x * a⁻¹ ∈ gocD_goc G := by
     rintro a ha x ⟨hxG, hxC, hxQ⟩
     refine ⟨G.mul_mem (G.mul_mem ha hxG) (G.inv_mem ha),
-      CFSG.Quasithin.B6.conj_mem_centralizer_of_mem_normalizer (hGV ha) hxC,
+      conj_mem_centralizer_of_mem_normalizer (hGV ha) hxC,
       fun q hq => ?_⟩
     have hq' : a⁻¹ * q * a ∈ pCoreOf 2 G :=
       (Subgroup.mem_normalizer_iff''.mp (hGQ ha) q).mp hq
@@ -165,6 +160,6 @@ theorem thompsonJ_eq_of_thompsonJ_le {G S T : Subgroup Ω} (hS : IsSylowTwoOf S 
     Subgroup.eq_of_le_of_card_ge (H := thompsonJ S) (K := thompsonJ S') hJle
       (le_of_eq hcard)
   have hJ' : thompsonJ S' ≤ T := hJS.symm.le.trans hJ
-  exact (CFSG.Quasithin.B6.thompsonJ_eq_of_le (S := S') (R := T) hJ' hTS').trans hJS.symm
+  exact (GammaExtra.thompsonJ_eq_of_le (S := S') (R := T) hJ' hTS').trans hJS.symm
 
 end CFSG.GroupTheory

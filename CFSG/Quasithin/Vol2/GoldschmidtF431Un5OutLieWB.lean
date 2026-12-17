@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieSet
 public import CFSG.LocalAnalysis.EvenBN.U5.Model
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieFld
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -14,39 +15,22 @@ open scoped commutatorElement
 
 variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
 
-include hK in
-theorem un5w_two : (2 : K) = 0 := by
-  have := hK.charP
-  exact_mod_cast CharP.cast_eq_zero K 2
-
-theorem un5w_fieldP_conj_innM (σ : K ≃+* K) (g : hypSU hK 2 1) :
-    fieldP hK σ * innM hK g * (fieldP hK σ)⁻¹ = innM hK (fieldAut hK σ g) := by
-  have := aut5_mul_cj5_mul_inv hK (fieldP hK σ) (hypProj hK 2 1 g)
-  rw [fieldP_apply] at this
-  exact this
-
 theorem un5w_fieldP_comm_innM (σ : K ≃+* K) {g : hypSU hK 2 1} (hg : fieldAut hK σ g = g) :
     fieldP hK σ * innM hK g = innM hK g * fieldP hK σ := by
-  have := un5w_fieldP_conj_innM hK σ g
+  have := un5tg_fieldP_innM hK σ g
   rw [hg] at this
   exact mul_inv_eq_iff_eq_mul.1 this
-
-theorem un5w_mat_fieldAut (σ : K ≃+* K) (g : hypSU hK 2 1) :
-    mat (fieldAut hK σ g) = (mat g).map σ := rfl
 
 theorem un5w_fieldAut_vSU (σ : K ≃+* K) {Y : Matrix (Fin 2) (Fin 2) K} (hY : IsHerm hK Y)
     (hσ : ∀ i j, σ (Y i j) = Y i j) : fieldAut hK σ (vSU hK Y hY) = vSU hK Y hY := by
   apply mat_injective
-  rw [un5w_mat_fieldAut, mat_vSU hY]
+  rw [un5c_mat_fieldAut, mat_vSU hY]
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
     simp [oddUni, hσ, Matrix.one_apply, apply_ite σ]
 
 theorem un5w_fieldAut_z₁SU (σ : K ≃+* K) : fieldAut hK σ (z₁SU hK) = z₁SU hK :=
   un5w_fieldAut_vSU hK σ _ (fun i j => by fin_cases i <;> fin_cases j <;> simp)
-
-theorem un5w_det (s : K) : (!![1, s; 0, 1] : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  simp [Matrix.det_fin_two]
 
 theorem un5w_isUnit_det (s : K) : IsUnit (!![1, s; 0, 1] : Matrix (Fin 2) (Fin 2) K).det := by
   rw [un5w_det]
@@ -93,7 +77,7 @@ theorem un5w_fieldAut_lev {s : K} (hs : hK.bar s = s) :
     fieldAut hK (bar5 hK) (lev (hK := hK) !![1, s; 0, 1] (un5w_isUnit_det s)) =
       lev (hK := hK) !![1, s; 0, 1] (un5w_isUnit_det s) := by
   apply mat_injective
-  rw [un5w_mat_fieldAut, un5w_mat_lev]
+  rw [un5c_mat_fieldAut, un5w_mat_lev]
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
     simp [oddDiag, un5w_barInvT hK hs, fld5_bar_apply] <;>
@@ -115,7 +99,7 @@ theorem un5w_mat_comm {s t : K} (hs : hK.bar s = s) (ht : hK.bar t = t) :
   have hm : (!![1, s; 0, 1] : Matrix (Fin 2) (Fin 2) K).map hK.bar = !![1, s; 0, 1] := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hs]
-  have h3 := un5w_two hK
+  have h3 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h hK
   rw [commutatorElement_def, mat_mul, h1, h2, mat_vSU hY, oddUni_mul]
   simp only [mulVec_zero, smul_zero, zero_add, hm]
   congr 1

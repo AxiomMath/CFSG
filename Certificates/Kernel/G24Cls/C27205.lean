@@ -57,12 +57,12 @@ theorem gens_ex : ∀ j < 16, ∃ g ∈ twoBD, PtRep (SG j) g := by
   | _ j ih =>
     intro hj
     rcases (by omega : j = 0 ∨ j = 1 ∨ 2 ≤ j) with rfl | rfl | h2
-    · refine ⟨xBar, hxD, fun x => ?_⟩
+    · refine ⟨xBar, CFSG.Sporadic.Co1Block.xBar_mem, fun x => ?_⟩
       rw [ptEqK_spec k0 x x.2]
-      exact ptX x
-    · refine ⟨yBar, hyD, fun x => ?_⟩
+      exact Out27204.ptX x
+    · refine ⟨yBar, CFSG.Sporadic.Co1Block.yBar_mem, fun x => ?_⟩
       rw [ptEqK_spec k1 x x.2]
-      exact ptY x
+      exact Out27204.ptY x
     · obtain ⟨ha, hb, hp⟩ := slpK_spec kslp j h2 hj
       obtain ⟨ga, hgaD, hga⟩ := ih _ ha (by omega)
       obtain ⟨gb, hgbD, hgb⟩ := ih _ hb (by omega)
@@ -131,8 +131,8 @@ theorem rigid_facts :
         have h1 := Nat.eq_of_beq_eq_true (allN_spec h x hx)
         rw [wpB_eq hBB, hS] at h1
         exact Fin.ext h1)
-  have hx := hword WX 847 _ xBar ptX hxD kw.1
-  have hy := hword WY 24 _ yBar ptY hyD kw.2
+  have hx := hword WX 847 _ xBar Out27204.ptX CFSG.Sporadic.Co1Block.xBar_mem kw.1
+  have hy := hword WY 24 _ yBar Out27204.ptY CFSG.Sporadic.Co1Block.yBar_mem kw.2
   have hgen : Subgroup.closure (b '' {j | j < 4}) = twoBD := by
     have hmem : ∀ j < 4, b j ∈ Subgroup.closure (b '' {j | j < 4}) := fun j hj =>
       Subgroup.subset_closure ⟨j, hj, rfl⟩

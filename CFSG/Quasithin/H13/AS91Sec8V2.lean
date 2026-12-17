@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.AS91Sec5Line
 public import CFSG.Quasithin.H13.AS91Sec8Defs
 public import CFSG.Quasithin.H13.AS91Sec8FixOctHolds
 public import CFSG.Quasithin.H13.AS91Sec8KDer
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_conj_eq_of_mulEquiv
   have hinnerN : CFSG.ComponentClassification.OuterAutomorphisms.inner
       ↥CFSG.Blueprint.NativeSporadic.M24 = ⊤ :=
     CFSG.Sporadic.Schreier.inner_eq_top_of_card_le
-      CFSG.Sporadic.Schreier.m24_center_eq_bot' CFSG.Sporadic.Schreier.m24_mulAut_card
+      RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot CFSG.Sporadic.Schreier.m24_mulAut_card
   have hθ : θ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥M24g := by
     have hmap : (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥M24g).map
         (MulAut.congr e).toMonoidHom =

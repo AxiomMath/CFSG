@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,33 +62,6 @@ theorem exists_commuting_prime_elem {G : Type*} [Group G] [Finite G] {Xb Pb : Su
     simp only [Subgroup.coe_mul] at h2
     rw [← hce, ← hde]
     exact h2.symm
-
-theorem mul_mem_of_index_le_two {G : Type*} [Group G] [Finite G] {Xb Q : Subgroup G}
-    (hXQ : Xb ≤ Q) (hcard : Nat.card Q ≤ 2 * Nat.card Xb) {a b : G} (ha : a ∈ Q) (hb : b ∈ Q)
-    (ha' : a ∉ Xb) (hb' : b ∉ Xb) : a * b ∈ Xb := by
-  set H : Subgroup Q := Xb.subgroupOf Q with hH
-  have hHcard : Nat.card H = Nat.card Xb :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXQ).toEquiv
-  have h1 := Subgroup.card_mul_index H
-  rw [hHcard] at h1
-  have hpos : 0 < Nat.card Xb := Nat.card_pos
-  have hidx : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hle : H.index ≤ 2 := by
-    by_contra hcon
-    push Not at hcon
-    have : 2 * Nat.card Xb < Nat.card Xb * H.index := by nlinarith
-    omega
-  have hne1 : H.index ≠ 1 := by
-    intro h
-    have htop : H = ⊤ := Subgroup.index_eq_one.1 h
-    have : (⟨a, ha⟩ : Q) ∈ H := htop ▸ Subgroup.mem_top _
-    exact ha' (Subgroup.mem_subgroupOf.1 this)
-  have h2 : H.index = 2 := by omega
-  have hmul := Subgroup.mul_mem_iff_of_index_two (a := (⟨a, ha⟩ : Q)) (b := (⟨b, hb⟩ : Q)) h2
-  have haH : (⟨a, ha⟩ : Q) ∉ H := fun h => ha' (Subgroup.mem_subgroupOf.1 h)
-  have hbH : (⟨b, hb⟩ : Q) ∉ H := fun h => hb' (Subgroup.mem_subgroupOf.1 h)
-  have : (⟨a, ha⟩ * ⟨b, hb⟩ : Q) ∈ H := hmul.2 ⟨fun h => absurd h haH, fun h => absurd h hbH⟩
-  exact Subgroup.mem_subgroupOf.1 this
 
 section Balance
 
@@ -153,7 +127,7 @@ theorem no_odd_of_balance [Finite K] (hn : 8 ≤ n) (hn' : n ≤ 11) {rmin : ℕ
     obtain ⟨w₁, hw₁, w₂, hw₂, hwit₁, hwit₂, hwit₁₂⟩ :=
       (hbal.conj g) e he1 r hr (hPbarr r hr hrdvd) her
     have hnot : ∀ w ∈ X.map C.ρ, ¬ Wit e w := fun w hw hwit => hwit (hecomm w hw)
-    have h12 := mul_mem_of_index_le_two hXQ hcardQ hw₁ hw₂ (fun h => hnot w₁ h hwit₁)
+    have h12 := mul_mem_of_card_le hXQ hcardQ hw₁ hw₂ (fun h => hnot w₁ h hwit₁)
       (fun h => hnot w₂ h hwit₂)
     exact (hnot _ h12 hwit₁₂).elim
 
@@ -168,7 +142,7 @@ theorem exists_central_comm (C : CoverSetup n K) (hn : 8 ≤ n) {w : K}
     ∃ y : K, ⁅w, y⁆ ∈ center K ∧ ⁅w, y⁆ ≠ 1 := by
   obtain ⟨a₁, b₁, a₂, b₂, h12, h1b1, h1b2, h2b1, h2b2, hbb, e1, e2, e3, e4⟩ :=
     exists_swap_pairs (C.π w).2 h2 h1
-  obtain ⟨y, hy⟩ := C.exists_ρ_eq (sign_swap_mul_swap h12 hbb)
+  obtain ⟨y, hy⟩ := C.exists_ρ_eq (AltStdSmall4.sign_swap_mul_swap h12 hbb)
   refine ⟨y, ?_, commutator_ne_one_of_doubleCover hn C.hX C.surj C.ker h12 h1b1 h1b2 h2b1 h2b2
     hbb e1 e2 e3 e4 hy⟩
   rw [← C.ρ_eq_one_iff, map_commutatorElement, hy]

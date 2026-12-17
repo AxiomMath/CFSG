@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassYRoots
 import CFSG.Mathlib.Decide.FinFun
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -125,9 +126,6 @@ structure YRootTable where
 @[expose] def yStepFun (tab : Fin 10 → ℕ) (t : ZMod 2) (v : Fin 10 → ZMod 2) :
     Fin 10 → ZMod 2 :=
   fun k => v k + if tab k < 10 then t * v (Fin.ofNat 10 (tab k)) else 0
-
-theorem yFinOfNat_eq {n : ℕ} (h : n < 10) : (Fin.ofNat 10 n) = ⟨n, h⟩ :=
-  Fin.ext (Nat.mod_eq_of_lt h)
 
 @[expose] def yTableOf (α : Fin Tag.E7.rank → ℤ) : Fin 10 → ℕ :=
   fun k => if (yVec k - α ∈ yPsi) ∧ α ≠ yVec k - α then yPsi.idxOf (yVec k - α) % 10 else 10

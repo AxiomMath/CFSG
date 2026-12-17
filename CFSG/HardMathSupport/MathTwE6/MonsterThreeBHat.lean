@@ -1,8 +1,11 @@
 module
 
-public import CFSG.HardMathSupport.MathTwE6.MonsterThreeBAut
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Fischer.Classification.Recognition.PSU6
+public import CFSG.HardMathSupport.MathTwE6.M3BIrrCheck
+public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.AltDown
 
 public section
 
@@ -18,7 +21,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem card_mulAut_dvd_of_perfect {X : Type} [Group X] [Finite X] (hX : commutator X = ⊤) :
     Nat.card (MulAut X) ∣ Nat.card (MulAut (X ⧸ Subgroup.center X)) := by
-  have := finite_mulAut (X ⧸ Subgroup.center X)
+  have := finite_mulAut_of_finite (X ⧸ Subgroup.center X)
   exact Subgroup.card_dvd_of_injective _
     (CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot_injective_of_perfect hX)
 

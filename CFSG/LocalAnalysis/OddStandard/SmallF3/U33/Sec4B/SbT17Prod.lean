@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-private lemma mul_injective_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) :
-    Function.Injective (fun p : ↥A × ↥B => ((p.1 : G) * (p.2 : G))) := by
-  rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ heq
-  change a * b = a' * b' at heq
-  have hmem : (a' : G)⁻¹ * a = b' * b⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * b⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * b') * b⁻¹ := by rw [heq]
-      _ = b' * b⁻¹ := by group
-  have hmemA : (a' : G)⁻¹ * a ∈ A := A.mul_mem (A.inv_mem ha') ha
-  have hmemB : (a' : G)⁻¹ * a ∈ B := by rw [hmem]; exact B.mul_mem hb' (B.inv_mem hb)
-  have hbot : (a' : G)⁻¹ * a ∈ (⊥ : Subgroup G) := by
-    rw [← hAB]; exact ⟨hmemA, hmemB⟩
-  have h1 : a = a' := (inv_mul_eq_one.mp (Subgroup.mem_bot.mp hbot)).symm
-  have h2 : b = b' := by
-    rw [h1] at heq
-    exact mul_left_cancel heq
-  exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
 
 theorem mem_sup_iff_of_normalizes {H K : Subgroup G} (hK : ∀ k ∈ K, ∀ h ∈ H, k * h * k⁻¹ ∈ H)
     {x : G} : x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
@@ -56,7 +39,7 @@ theorem card_sup_eq_mul [Finite G] {H K : Subgroup G}
     fun p => ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
   have hinj : Function.Injective f := by
     intro p q hp
-    exact mul_injective_of_inf_eq_bot (A := H) (B := K) hHK (congrArg Subtype.val hp)
+    exact mul_injective_of_inf_eq_bot (S := H) (Z := K) hHK (congrArg Subtype.val hp)
   have hsurj : Function.Surjective f := by
     intro x
     obtain ⟨h, hh, k, hk, hx⟩ := (mem_sup_iff_of_normalizes hK).mp x.2
@@ -72,7 +55,7 @@ theorem exists_mul_of_card_eq [Finite G] {A B C : Subgroup G} (hA : A ≤ C) (hB
     fun p => ⟨(p.1 : G) * (p.2 : G), C.mul_mem (hA p.1.2) (hB p.2.2)⟩
   have hinj : Function.Injective g := by
     intro p q hp
-    exact mul_injective_of_inf_eq_bot (A := A) (B := B) hAB (congrArg Subtype.val hp)
+    exact mul_injective_of_inf_eq_bot (S := A) (Z := B) hAB (congrArg Subtype.val hp)
   have hle : Nat.card ↥C ≤ Nat.card (↥A × ↥B) := by
     rw [Nat.card_prod]; exact hcard.ge
   have hsurj : Function.Surjective g := (hinj.bijective_of_nat_card_le hle).2

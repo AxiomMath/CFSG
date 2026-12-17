@@ -44,16 +44,13 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Quasithin.Background.C1PackS15368
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2TwoProofDefs
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S151ZC
 public import CFSG.Quasithin.EmptyFaithful.S151cA2
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
@@ -92,7 +89,6 @@ public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -106,9 +102,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.M11
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -204,7 +200,7 @@ theorem perfDeltaMap_eq (L : Subgroup G) (A : Subgroup (Bar2 L)) (hAlt : IsAlt �
   have hperfA : Group.IsPerfect ↥A := by
     obtain ⟨e⟩ := hAlt
     have : Group.IsPerfect ↥(alternatingGroup (Fin 5)) :=
-      ⟨CFSG.GroupTheory.AlternatingFive.commutator_eq_top⟩
+      ⟨commutator_alt_five⟩
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have : Group.IsPerfect ↥A := hperfA
   have hperfTop : Group.IsPerfect ↥(⊤ : Subgroup ↥A) :=
@@ -556,7 +552,7 @@ theorem memberDelta_inFSq (D : Data G) {L : Subgroup G}
   have hAltBar : IsAlt (Bar2 (perfDelta L A)) 5 := perfDelta_bar2_alt L A hAlt
   have hL2 : IsL2 (Bar2 (perfDelta L A)) 2 := by
     obtain ⟨e⟩ := hAltBar
-    exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+    exact OddStandard.Seitz77.lieModel_of_alt e
   have hKn : ((perfDelta L A).subgroupOf (memberDelta D L A)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (le_sup_left : perfDelta L A ≤
       perfDelta L A ⊔ D.T)).mpr (sup_le (Subgroup.le_normalizer) hQN)

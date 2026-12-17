@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,17 +18,8 @@ open CFSG.Quasithin
 
 variable {W : Type} [CommGroup W] {K : Subgroup (MulAut W)} {Z : Subgroup W}
 
-theorem le_stabSub_of_stableUnder (hZK : StableUnder K Z) : K ≤ stabSub Z := by
-  intro x hx u
-  constructor
-  · intro hxu
-    have hx' : x⁻¹ ∈ K := K.inv_mem hx
-    simpa using hZK x⁻¹ hx' (x u) hxu
-  · intro hu
-    exact hZK x hx u hu
-
 @[expose] def toAutQuot (hZK : StableUnder K Z) : ↥K →* ↥(autQuot K Z) :=
-  ((quotHom Z).comp (Subgroup.inclusion (le_stabSub_of_stableUnder hZK))).codRestrict
+  ((quotHom Z).comp (Subgroup.inclusion (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hZK))).codRestrict
     (autQuot K Z) fun x => Subgroup.mem_map.mpr ⟨Subgroup.inclusion _ x, x.2, rfl⟩
 
 theorem toAutQuot_apply_mk (hZK : StableUnder K Z) (x : ↥K) (w : W) :
@@ -49,7 +41,7 @@ theorem mul_self_eq_one_of_mem_ker_toAutQuot (hW : ∀ w : W, w ^ 2 = 1) (hZK : 
   apply Subtype.ext
   apply MulEquiv.ext
   intro w
-  have hxq : quotHom Z (Subgroup.inclusion (le_stabSub_of_stableUnder hZK) x) = 1 :=
+  have hxq : quotHom Z (Subgroup.inclusion (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hZK) x) = 1 :=
     congrArg Subtype.val ((MonoidHom.mem_ker).mp hx)
   have hmem : (x : MulAut W) w * w⁻¹ ∈ Z := by
     have h1 := congrArg (fun f : MulAut (W ⧸ Z) => f (QuotientGroup.mk w)) hxq
@@ -97,7 +89,7 @@ theorem fixV_zpowers_eq (hZK : StableUnder K Z) (hZ : Z ≤ fixV K) {x : ↥K}
     rw [mem_fixV]
     intro y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact CFSG.Quasithin.Asc81c.Pf.zpow_apply_eq
+    exact zpow_apply_eq_of_apply_eq
       ((mem_fixV.mp (hZ hz)) (x : MulAut W) x.2) i
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.SU3H1

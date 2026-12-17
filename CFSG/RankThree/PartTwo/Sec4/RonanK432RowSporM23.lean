@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M23
 public import CFSG.Quasithin.Background.A318POutCheap
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import Certificates.Kernel.M23Cent3.Final
 
 public section
 
@@ -32,18 +33,13 @@ theorem m23ClassWit_facts :
       m23ClassWit * m23ClassRep * m23ClassWit⁻¹ ≠ 1 := by
   decide +kernel
 
-theorem m23_conj_rep
-    (t : Equiv.Perm (Fin 23)) (ht : t ∈ NativeSporadic.M23) (ht3 : orderOf t = 3) :
-    ∃ g ∈ NativeSporadic.M23, t = g * CFSG.Sporadic.Th.wordG letG xW * g⁻¹ :=
-  m23_cover t ht ht3
-
 theorem m23_conj_rep_sub
     (z : NativeSporadic.M23) (hz : orderOf z = 3) :
     ∃ h : NativeSporadic.M23, z = h * m23ClassRep * h⁻¹ := by
   have hz' : orderOf (z : Equiv.Perm (Fin 23)) = 3 := by
     rw [Subgroup.orderOf_coe]
     exact hz
-  obtain ⟨g, hg, hgz⟩ := m23_conj_rep (z : Equiv.Perm (Fin 23)) z.2 hz'
+  obtain ⟨g, hg, hgz⟩ := KD.M23Cent3.m23_conj_x (z : Equiv.Perm (Fin 23)) z.2 hz'
   exact ⟨⟨g, hg⟩, Subtype.ext hgz⟩
 
 theorem listRow_m23 :

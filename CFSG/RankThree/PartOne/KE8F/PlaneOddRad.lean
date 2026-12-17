@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.NativeCyclicAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,7 +30,7 @@ theorem inner_core_card_odd {C : Type*} [Group C] [Finite C] {p : ℕ} (hp : p.P
         (MulAut.conj : C →* MulAut C).range)) := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
@@ -129,7 +130,7 @@ theorem planeLocalCoreOdd_of_odd_radicals {C : Type*} [Group C] [Finite C] {p : 
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
         B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
     obtain ⟨S, hS⟩ : ∃ S : Subgroup (MulAut C), S = inSubgroup (aschbacherSolvableCore p) M :=

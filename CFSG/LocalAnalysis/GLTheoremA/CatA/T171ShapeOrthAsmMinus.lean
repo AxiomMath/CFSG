@@ -16,6 +16,7 @@ import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ConstrainedGen
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAlt
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsHatSixCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -54,11 +55,11 @@ theorem orthCompMatrixAnalysisMinus_of (hD : ComponentDescentIndAut)
     OrthCompMatrixAnalysisMinus := by
   intro G _ _ p L J A d b m n K _ _ b₀ c₀ x y θ hS hKcard hm4 hbc hx hy hxp hyp hxy hbz hbJ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hx1 : x ≠ 1 := by
     rintro rfl
     have hx' : LargeEvenInduces θ (conjRel d)
@@ -129,7 +130,7 @@ theorem orthCompMatrixAnalysisMinus_of (hD : ComponentDescentIndAut)
       exact hmem'
     have hinnerJ : CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J b hS.b_norm ∈
         CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple p J) :=
-      (congr_mem_inner_iff e _).mp hinner'
+      (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e _).mp hinner'
     exact (CFSG.LocalAnalysis.GLTheoremA.MI.indAut_mem_inner_iff hS.prime hS.pcomp
       hS.b_norm).mp hinnerJ
 
@@ -141,7 +142,7 @@ theorem orthComponentBlockAnalysisMinus_of_generic
   intro m n p K _ _ b₀ c₀ hKcard hm4 hbc hp hp2 x y hxp hyp hxy hx1 J hcomp hN
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hm1' : 0 < m - 1 := by omega
   have hQ : (QuadraticMap.polarBilin (quadMinus m K b₀ c₀)).Nondegenerate :=
     CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite m K hbc

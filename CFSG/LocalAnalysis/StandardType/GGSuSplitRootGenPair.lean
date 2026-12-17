@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenTorus
 public import CFSG.Assembly.Defs
 public import TauCeti.LinearAlgebra.Matrix.Diagonal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -16,19 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 variable {n r ε p : ℕ} {K : Type} [Field K]
 
-private theorem ne_inv_self_of_isPrimitiveRoot {ζ : K} (hζ : IsPrimitiveRoot ζ p) (hp : p.Prime)
-    (hp2 : p ≠ 2) : ζ ≠ ζ⁻¹ := by
-  intro h
-  have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
-  have h2 : ζ ^ 2 = 1 := by
-    have hmul : ζ * ζ = 1 := by
-      simpa only [← h] using mul_inv_cancel₀ hζ0
-    simpa [pow_two] using hmul
-  have hdvd : p ∣ 2 := (hζ.pow_eq_one_iff_dvd 2).mp h2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp2 h1
-
 private theorem exists_splitEntries_ne {ζ : K} (hζ : IsPrimitiveRoot ζ p) (hp : p.Prime)
     (hp2 : p ≠ 2) {i j : Fin r} (hij : i ≠ j) (hε : ε ≤ 1) {a b : HypIndex r ε}
     (hab : a ≠ b)
@@ -39,7 +28,7 @@ private theorem exists_splitEntries_ne {ζ : K} (hζ : IsPrimitiveRoot ζ p) (hp
       splitEntries (ε := ε) ζ t a ≠ splitEntries (ε := ε) ζ t b := by
   have : Fact (1 < p) := ⟨hp.one_lt⟩
   have hζ1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
-  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_self_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζinv1 : ζ⁻¹ ≠ 1 := by simpa [inv_eq_one] using hζ1
   let T0 : Fin r → ZMod p := Pi.single i 1 + Pi.single j 1
   have hT0i : T0 i = 1 := by
@@ -424,42 +413,6 @@ theorem leviSU_injective (h : UnitaryFieldData 2 n K) :
   have := congrFun (congrFun hmat (.inl a)) (.inl b)
   simpa [Matrix.SpecialLinearGroup.coe_GL_coe_matrix] using this
 
-private theorem diag2n_mem_coordBlockSL {d : ℕ} {k : Type} [Field k] {J : Finset (Fin d)}
-    {i j : Fin d} (hij : i ≠ j) (hi : i ∈ J) (hj : j ∈ J) {a : k} (ha : a ≠ 0) :
-    Matrix.SpecialLinearGroup.diag2n hij a ha ∈ CFSG.RankThree.CALinearPlane.coordBlockSL k J := by
-  rw [CFSG.RankThree.CALinearPlane.mem_coordBlockSL_iff]
-  intro r s hrs
-  rw [Matrix.SpecialLinearGroup.diag2n_coe, Matrix.diagonal_apply]
-  by_cases h : r = s
-  · have hrJ : r ∉ J := by
-      rcases hrs with h1 | h1
-      · exact h1
-      · rwa [← h] at h1
-    have hri : r ≠ i := fun hri => hrJ (by rw [hri]; exact hi)
-    have hrj : r ≠ j := fun hrj => hrJ (by rw [hrj]; exact hj)
-    rw [ite_eq_left h, ite_eq_left h]
-    simp [hri, hrj]
-  · rw [ite_eq_right h, ite_eq_right h]
-
-private theorem diag2n_pow_eq_one {d : ℕ} {k : Type} [Field k] {i j : Fin d} (hij : i ≠ j)
-    {a : k} (ha : a ≠ 0) {m : ℕ} (ham : a ^ m = 1) :
-    Matrix.SpecialLinearGroup.diag2n hij a ha ^ m = 1 := by
-  apply Subtype.ext
-  ext r s
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.diag2n_coe,
-    Matrix.diagonal_pow, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply,
-    Matrix.diagonal_apply, Pi.pow_apply]
-  by_cases hrs : r = s
-  · rw [ite_eq_left hrs, ite_eq_left hrs]
-    by_cases hri : r = i
-    · rw [ite_eq_left hri]
-      exact ham
-    · rw [ite_eq_right hri]
-      by_cases hrj : r = j
-      · rw [ite_eq_left hrj, inv_pow, ham, inv_one]
-      · rw [ite_eq_right hrj, one_pow]
-  · rw [ite_eq_right hrs, ite_eq_right hrs]
-
 theorem isComponentOf_pairBlock (h : UnitaryFieldData 2 n K) (hp : p.Prime) (hp2 : p ≠ 2)
     {ζ : K} (hζ : IsPrimitiveRoot ζ p)
     {τ : Multiplicative (Fin r → ZMod p) →* hypSU h r ε} (hτ : IsSplitTorus h ζ τ) (hε : ε ≤ 1)
@@ -819,7 +772,7 @@ theorem dvd_card_pairBlock (h : UnitaryFieldData 2 n K) (hp : p.Prime) {ζ : K}
   set D₁ : SpecialLinearGroup (Fin r) K := Matrix.SpecialLinearGroup.diag2n hij ζ hζ0 with hD1
   have hD1_mem : D₁ ∈ CFSG.RankThree.CALinearPlane.coordBlockSL K ({i, j} : Finset (Fin r)) := by
     rw [hD1]
-    exact diag2n_mem_coordBlockSL hij (by simp) (by simp) hζ0
+    exact TypeA.diag2n_mem_coordBlockSL hij (by simp) (by simp) hζ0
   have hD1_pow : D₁ ^ p = 1 := by
     rw [hD1]
     exact diag2n_pow_eq_one hij hζ0 hζ.pow_eq_one

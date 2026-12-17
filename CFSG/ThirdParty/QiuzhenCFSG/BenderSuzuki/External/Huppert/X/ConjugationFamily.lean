@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
 
 namespace CFSG
 end CFSG
@@ -79,17 +80,6 @@ subgroup back by two conjugators, their intersection is strictly larger than
     {G : Type u} [Group G] (P A : Subgroup G) (a b : G) : Prop :=
   Relation.ReflTransGen (HuppertAdjacent P A) a b
 
-private theorem rightConjugate_rightConjugate
-    {G : Type u} [Group G] (H : Subgroup G) (a b : G) :
-    rightConjugate (rightConjugate H a) b =
-      rightConjugate H (a * b) := by
-  simp [rightConjugate, Subgroup.conjBy_conjBy, mul_inv_rev]
-
-private theorem rightConjugate_one
-    {G : Type u} [Group G] (H : Subgroup G) :
-    rightConjugate H 1 = H := by
-  simp [rightConjugate, Subgroup.conjBy_one]
-
 private theorem rightConjugate_le_iff
     {G : Type u} [Group G] {H K : Subgroup G} {g : G} :
     rightConjugate H g ≤ K ↔ H ≤ K.conjBy g := by
@@ -104,95 +94,17 @@ private theorem rightConjugate_le_iff
       simpa [MulAut.conj_apply] using hzy
     simpa [MulAut.conj_apply, ← hyEq, mul_assoc] using hz
 
-private theorem conjBy_eq_self_of_mem_normalizer
-    {G : Type u} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.conjBy g = H := by
-  apply le_antisymm
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).1 hy
-  · intro x hx
-    have hginv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hg
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    simpa only [inv_inv] using
-      (Subgroup.mem_normalizer_iff.mp hginv x).1 hx
-
-private theorem rightConjugate_eq_self_of_mem_normalizer
-    {G : Type u} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    rightConjugate H g = H := by
-  exact conjBy_eq_self_of_mem_normalizer
-    ((Subgroup.normalizer (H : Set G)).inv_mem hg)
-
-private theorem normalizer_conjBy
-    {G : Type u} [Group G] (H : Subgroup G) (g : G) :
-    Subgroup.normalizer (H.conjBy g : Set G) =
-      (Subgroup.normalizer (H : Set G)).conjBy g := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.map_normalizer_eq_of_bijective H
-      (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).bijective).symm
-
-private theorem centralizer_conjBy
-    {G : Type u} [Group G] (H : Subgroup G) (g : G) :
-    (Subgroup.centralizer (H : Set G)).conjBy g =
-      Subgroup.centralizer (H.conjBy g : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
-    have hcomm := hy w hw
-    have := congrArg (fun t : G ↦ g * t * g⁻¹) hcomm
-    simpa [mul_assoc] using this
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, ?_, by
-      simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hyg : g * y * g⁻¹ ∈ H.conjBy g :=
-      Subgroup.mem_map.mpr ⟨y, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have hcomm := hx (g * y * g⁻¹) hyg
-    have := congrArg (fun t : G ↦ g⁻¹ * t * g) hcomm
-    simpa [mul_assoc] using this
-
-private theorem mem_normalizer_of_conjBy_eq
-    {G : Type u} [Group G] {H : Subgroup G} {g : G}
-    (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      exact Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by simpa [hg] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * y * g⁻¹ = g * x * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx]
-        _ = y := by simp [mul_assoc]
-    simpa [hxy] using hy
-
 private theorem normalizer_le_normalizer_sup_centralizer
     {G : Type u} [Group G] (U : Subgroup G) :
     Subgroup.normalizer (U : Set G) ≤
       Subgroup.normalizer
         ((U ⊔ Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) := by
   intro n hn
-  have hnU : U.conjBy n = U := conjBy_eq_self_of_mem_normalizer hn
+  have hnU : U.conjBy n = U := conjBy_eq_of_mem_normalizer_local hn
   have hnC : (Subgroup.centralizer (U : Set G)).conjBy n =
       Subgroup.centralizer (U : Set G) := by
-    rw [centralizer_conjBy, hnU]
-  apply mem_normalizer_of_conjBy_eq
+    rw [section14_centralizer_conjBy, hnU]
+  apply mem_normalizer_of_conjBy_eq_local
   rw [Subgroup.conjBy,
     Subgroup.map_sup U (Subgroup.centralizer (U : Set G))
       (MulAut.conj n).toMonoidHom]
@@ -247,7 +159,7 @@ private theorem HuppertExtremal.exists_sylow_normalizer
     calc
       Nat.card NPN = Nat.card NP := by
         dsimp [NPN]
-        rw [natCard_subgroupOf_eq NP N (by simp [NP, N])]
+        rw [rankThree_card_subgroupOf_eq NP N (by simp [NP, N])]
       _ = p ^ (Nat.card NP).factorization p :=
         section8_card_eq_prime_pow_factorization_of_isPGroup hNPp
       _ = p ^ (Nat.card N).factorization p := by
@@ -355,7 +267,7 @@ private theorem HuppertExtremal.exists_centralizer_adjustment
   change (S : Subgroup K).map K.subtype = L at hSmap
   have hLhK : rightConjugate L h ≤ K := by
     exact (Subgroup.map_mono hLK).trans_eq
-      (rightConjugate_eq_self_of_mem_normalizer hKnorm)
+      (PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hKnorm)
   let LhK : Subgroup K := (rightConjugate L h).subgroupOf K
   have hcardLS : Nat.card L = Nat.card (S : Subgroup K) := by
     rw [← hSmap]
@@ -364,7 +276,7 @@ private theorem HuppertExtremal.exists_centralizer_adjustment
   have hcardLhK : Nat.card LhK = p ^ (Nat.card K).factorization p := by
     calc
       Nat.card LhK = Nat.card (rightConjugate L h) := by
-        simpa [LhK] using natCard_subgroupOf_eq
+        simpa [LhK] using rankThree_card_subgroupOf_eq
           (rightConjugate L h) K hLhK
       _ = Nat.card L := by
         simpa [rightConjugate, Subgroup.conjBy] using
@@ -408,19 +320,12 @@ private theorem HuppertExtremal.exists_centralizer_adjustment
   have hyNorm : y ∈ Subgroup.normalizer (L : Set G) :=
     Subgroup.le_normalizer hyL
   have hLwz : rightConjugate L w = rightConjugate L z := by
-    rw [← hyz, ← rightConjugate_rightConjugate,
-      rightConjugate_eq_self_of_mem_normalizer hyNorm]
+    rw [← hyz, ← PFchapter1section1.rightConjugate_rightConjugate,
+      PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hyNorm]
   refine ⟨z, hzC, ?_⟩
-  rw [← rightConjugate_rightConjugate, hLhW, hLwz,
-    rightConjugate_rightConjugate]
-  rw [mul_inv_cancel, rightConjugate_one]
-
-private theorem natCard_conjBy_eq
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) (g : G) :
-    Nat.card (H.conjBy g) = Nat.card H := by
-  simpa [Subgroup.conjBy] using
-    Subgroup.card_map_of_injective (K := H)
-      (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
+  rw [← PFchapter1section1.rightConjugate_rightConjugate, hLhW, hLwz,
+    PFchapter1section1.rightConjugate_rightConjugate]
+  rw [mul_inv_cancel, PFchapter2.chapter2_claim17_rightConjugate_one]
 
 private theorem exists_larger_normalizer_pSubgroup
     {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -459,7 +364,7 @@ private theorem exists_larger_normalizer_pSubgroup
   have hPR₁lt : P < R₁ := by
     apply lt_of_le_of_ne hPR₁
     intro hPR₁eq
-    obtain ⟨y, hyNR, hyPR⟩ := _root_.IsConcreteLE.exists_of_lt hPRnorm
+    obtain ⟨y, hyNR, hyPR⟩ := _root_.exists_mem_notMem_of_lt hPRnorm
     apply hyPR
     have hyR₁ : (y : G) ∈ R₁ :=
       Subgroup.mem_map.mpr ⟨y, hyNR, rfl⟩
@@ -486,13 +391,13 @@ private theorem HuppertAdjacent.mul_left_of_mem_normalizer
     (hab : HuppertAdjacent P A a b) :
     HuppertAdjacent P A (c * a) (c * b) := by
   have hAc : rightConjugate A c = A :=
-    rightConjugate_eq_self_of_mem_normalizer hc
+    PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hc
   have hAconj : A.conjBy c = A :=
-    conjBy_eq_self_of_mem_normalizer hc
+    conjBy_eq_of_mem_normalizer_local hc
   refine ⟨?_, ?_, ?_⟩
-  · rw [← rightConjugate_rightConjugate, hAc]
+  · rw [← PFchapter1section1.rightConjugate_rightConjugate, hAc]
     exact hab.1
-  · rw [← rightConjugate_rightConjugate, hAc]
+  · rw [← PFchapter1section1.rightConjugate_rightConjugate, hAc]
     exact hab.2.1
   · have hlt :=
       (Subgroup.map_lt_map_iff_of_injective
@@ -616,12 +521,12 @@ private theorem exists_extremal_representative
     have hlt := (Subgroup.map_lt_map_iff_of_injective
       (f := (MulAut.conj c).toMonoidHom) (MulAut.conj c).injective).2 hAVP
     change A.conjBy c < VP.conjBy c at hlt
-    rw [conjBy_eq_self_of_mem_normalizer hcA] at hlt
+    rw [conjBy_eq_of_mem_normalizer_local hcA] at hlt
     exact hlt
   have hbc : HuppertRelated (P : Subgroup G) A b c := by
     apply Relation.ReflTransGen.single
     refine ⟨hAb, ?_, ?_⟩
-    · rw [rightConjugate_eq_self_of_mem_normalizer hcA]
+    · rw [PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hcA]
       exact hAP.le
     · exact lt_of_lt_of_le hAVPc (le_inf (by
         rw [hPb]
@@ -690,14 +595,14 @@ public theorem HuppertConjugationDecomposition.result_le
     (h : HuppertConjugationDecomposition P family A g) :
     rightConjugate A g ≤ P := by
   induction h with
-  | one => simpa [rightConjugate_one] using hAP
+  | one => simpa [PFchapter2.chapter2_claim17_rightConjugate_one] using hAP
   | @tail g0 h0 U hprev _ hUP hcur hn ih =>
-      rw [← rightConjugate_rightConjugate]
+      rw [← PFchapter1section1.rightConjugate_rightConjugate]
       have hle := Subgroup.map_mono
         (f := (MulAut.conj h0⁻¹).toMonoidHom) hcur
       change rightConjugate (rightConjugate A g0) h0 ≤
         rightConjugate U h0 at hle
-      rw [rightConjugate_eq_self_of_mem_normalizer hn] at hle
+      rw [PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hn] at hle
       exact hle.trans hUP
 
 public theorem HuppertConjugationDecomposition.mono
@@ -723,7 +628,7 @@ public theorem HuppertConjugationDecomposition.trans
   | one => simpa using hg
   | @tail k t U hprev hU hUP hcur hn ih =>
       have hcur' : rightConjugate A (g * k) ≤ U := by
-        simpa [rightConjugate_rightConjugate] using hcur
+        simpa [PFchapter1section1.rightConjugate_rightConjugate] using hcur
       simpa [mul_assoc] using
         (HuppertConjugationDecomposition.tail ih hU hUP hcur' hn)
 
@@ -734,14 +639,14 @@ public theorem HuppertCentricConjugationDecomposition.result_le
     (h : HuppertCentricConjugationDecomposition P family A g) :
     rightConjugate A g ≤ P := by
   induction h with
-  | one => simpa [rightConjugate_one] using hAP
+  | one => simpa [PFchapter2.chapter2_claim17_rightConjugate_one] using hAP
   | @tail g0 h0 U hprev _ hUP hcur hn _ ih =>
-      rw [← rightConjugate_rightConjugate]
+      rw [← PFchapter1section1.rightConjugate_rightConjugate]
       have hle := Subgroup.map_mono
         (f := (MulAut.conj h0⁻¹).toMonoidHom) hcur
       change rightConjugate (rightConjugate A g0) h0 ≤
         rightConjugate U h0 at hle
-      rw [rightConjugate_eq_self_of_mem_normalizer hn] at hle
+      rw [PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hn] at hle
       exact hle.trans hUP
 
 public theorem HuppertCentricConjugationDecomposition.mono
@@ -767,7 +672,7 @@ public theorem HuppertCentricConjugationDecomposition.trans
   | one => simpa using hg
   | @tail k t U hprev hU hUP hcur hn hcent ih =>
       have hcur' : rightConjugate A (g * k) ≤ U := by
-        simpa [rightConjugate_rightConjugate] using hcur
+        simpa [PFchapter1section1.rightConjugate_rightConjugate] using hcur
       simpa [mul_assoc] using
         (HuppertCentricConjugationDecomposition.tail
           ih hU hUP hcur' hn hcent)
@@ -821,7 +726,7 @@ private theorem HuppertConjugationDecomposition.centric_of_larger
             (f := (MulAut.conj h⁻¹).toMonoidHom) hcur
           change rightConjugate (rightConjugate A g₀) h ≤
             rightConjugate U h at hmap
-          rw [rightConjugate_eq_self_of_mem_normalizer hn] at hmap
+          rw [PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hn] at hmap
           exact hmap
         have hcurhz : rightConjugate
             (rightConjugate (rightConjugate A g₀) h) z⁻¹ ≤ U := by
@@ -831,11 +736,11 @@ private theorem HuppertConjugationDecomposition.centric_of_larger
               (rightConjugate (rightConjugate A g₀) h) z⁻¹ ≤
             rightConjugate U z⁻¹ := by
             simpa [rightConjugate, Subgroup.conjBy] using hmap
-          rw [rightConjugate_eq_self_of_mem_normalizer
+          rw [PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer
             ((Subgroup.normalizer (U : Set G)).inv_mem hzNorm)] at hmap'
           exact hmap'
         have hcur' : rightConjugate A (g₀ * (h * z⁻¹)) ≤ U := by
-          simpa [rightConjugate_rightConjugate, mul_assoc] using hcurhz
+          simpa [PFchapter1section1.rightConjugate_rightConjugate, mul_assoc] using hcurhz
         have hmid := HuppertCentricConjugationDecomposition.trans ih hB0large
         have htail := HuppertCentricConjugationDecomposition.tail hmid
           hUext hUP hcur' hzNorm (Or.inr hzC)
@@ -870,7 +775,7 @@ private theorem HuppertAdjacent.decomposition_of_larger
     exact h.trans_eq (Subgroup.conjBy_inv P x)
   have hBconj : rightConjugate B (x⁻¹ * y) ≤ P := by
     change rightConjugate (rightConjugate I x) (x⁻¹ * y) ≤ P
-    rw [rightConjugate_rightConjugate]
+    rw [PFchapter1section1.rightConjugate_rightConjugate]
     simp only [mul_inv_cancel_left]
     change I.conjBy y⁻¹ ≤ P
     have hIright : I ≤ P.conjBy y := by
@@ -906,7 +811,7 @@ private theorem HuppertRelated.decomposition_of_larger
       have hstep := HuppertAdjacent.decomposition_of_larger hzy hlarger
       have hstep' : HuppertConjugationDecomposition P family
           (rightConjugate (rightConjugate A x) (x⁻¹ * z)) (z⁻¹ * y) := by
-        rw [rightConjugate_rightConjugate]
+        rw [PFchapter1section1.rightConjugate_rightConjugate]
         simp only [mul_inv_cancel_left]
         exact hstep
       have hcomp := HuppertConjugationDecomposition.trans ih hstep'
@@ -940,7 +845,7 @@ public theorem HuppertExtremal.conjugation_decomposition
         le_of_eq (natCard_conjBy_eq (P : Subgroup G) g⁻¹).symm
     have hginv : g⁻¹ ∈
         Subgroup.normalizer (((P : Subgroup G) : Set G)) := by
-      apply mem_normalizer_of_conjBy_eq
+      apply mem_normalizer_of_conjBy_eq_local
       exact hfix
     have hgnorm : g ∈
         Subgroup.normalizer (((P : Subgroup G) : Set G)) := by
@@ -951,7 +856,7 @@ public theorem HuppertExtremal.conjugation_decomposition
         (P := (P : Subgroup G)) (family := HuppertExtremal P)
         (A := (P : Subgroup G)))
       (huppertExtremal_sylow P) le_rfl
-      (by simp [rightConjugate_one]) hgnorm
+      (by simp [PFchapter2.chapter2_claim17_rightConjugate_one]) hgnorm
     simpa using htail
   · have hAlt : A < (P : Subgroup G) := lt_of_le_of_ne hAP hAeq
     have hlarger : ∀ B : Subgroup G, Nat.card A < Nat.card B →
@@ -976,19 +881,19 @@ public theorem HuppertExtremal.conjugation_decomposition
       simpa [d] using hcb.mul_left_of_mem_normalizer hcinv
     have hd : HuppertConjugationDecomposition (P : Subgroup G)
         (HuppertExtremal P) A d := by
-      simpa [rightConjugate_one] using
+      simpa [PFchapter2.chapter2_claim17_rightConjugate_one] using
         (HuppertRelated.decomposition_of_larger hcd hlarger)
     have hcinv : c⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
       (Subgroup.normalizer (A : Set G)).inv_mem hc
     have hAd : rightConjugate A d = U := by
       change rightConjugate A (c⁻¹ * b) = rightConjugate A b
-      rw [← rightConjugate_rightConjugate,
-        rightConjugate_eq_self_of_mem_normalizer hcinv]
+      rw [← PFchapter1section1.rightConjugate_rightConjugate,
+        PFchapter1section1.rightConjugate_eq_self_of_mem_normalizer hcinv]
     let f : G := d⁻¹ * c * d
     have hfnorm : f ∈ Subgroup.normalizer (U : Set G) := by
-      apply mem_normalizer_of_conjBy_eq
+      apply mem_normalizer_of_conjBy_eq_local
       have hcfix : A.conjBy c = A :=
-        conjBy_eq_self_of_mem_normalizer hc
+        conjBy_eq_of_mem_normalizer_local hc
       change (rightConjugate A b).conjBy (d⁻¹ * c * d) =
         rightConjugate A b
       have hdb : rightConjugate A d = rightConjugate A b := by

@@ -109,7 +109,7 @@ theorem commutator_le_oTwoIn_of_isMaxElemAbelian {V Y X T B : Subgroup L} [V.Nor
     have h2 : conjAct V ⟨x, hXV hx⟩ ∈ autOn X V := mem_autOn_iff.mpr ⟨⟨x, hXV hx⟩, hx, rfl⟩
     have h3 := Subgroup.commutator_mem_commutator h2 h1
     rw [hbot, Subgroup.mem_bot, ← map_commutatorElement] at h3
-    have h4 := (conjAct_eq_one_iff V _).mp h3
+    have h4 := (Quasithin.conjAct_eq_one_iff''' V _).mp h3
     rw [← commutatorElement_inv x a]
     exact (Subgroup.centralizer (V : Set L)).inv_mem h4
 

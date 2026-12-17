@@ -12,25 +12,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hsol
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact hperf.commutator_eq_top
-  rw [htop] at hn
-  have hall : ∀ x : Q, x = 1 := fun x => mem_bot.1 (hn ▸ mem_top x)
-  apply hab
-  induction a using QuotientGroup.induction_on with | H a => ?_
-  induction b using QuotientGroup.induction_on with | H b => ?_
-  rw [hall a, hall b]
-
 theorem quasisimple_rank_one_unique_central_involution {Q : Type*} [Group Q] [Finite Q]
     (hQ : CFSG.IsQuasisimple Q) (hr : CFSG.pRank 2 Q ≤ 1) :
     Even (Nat.card Q) ∧ (∃! z : Q, orderOf z = 2) ∧
@@ -41,7 +22,7 @@ theorem quasisimple_rank_one_unique_central_involution {Q : Type*} [Group Q] [Fi
   have hperf : Group.IsPerfect Q := hQ.1
   have heven : Even (Nat.card Q) := by
     by_contra hodd
-    exact not_isSolvable_of_isQuasisimple hQ
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQ
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.1 hodd))
   have hquat := perfect_rank_one_Sylow_quaternion heven hr
   let T : Sylow 2 Q := default
@@ -61,7 +42,7 @@ theorem quasisimple_rank_one_unique_central_involution {Q : Type*} [Group Q] [Fi
     rw [htdef, ← h2, MulEquiv.symm_apply_apply]
   obtain ⟨-, hcen⟩ := CFSG.Adapters.brauer_suzuki n hn T ⟨e⟩ t htT ht2
   have hOcen : CFSG.oddCore Q ≤ center Q := by
-    rcases quasisimple_normal_subgroups hQ (inferInstance : (CFSG.oddCore Q).Normal) with
+    rcases LocalCores.quasisimple_normal_subgroups hQ (inferInstance : (CFSG.oddCore Q).Normal) with
       h | h
     · exact absurd (h ▸ mem_top t) (CFSG.Adapters.not_mem_oddCore_of_orderOf_eq_two ht2)
     · exact h

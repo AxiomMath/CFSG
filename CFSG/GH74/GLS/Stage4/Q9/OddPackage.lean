@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.Q9.OddCore
 public import CFSG.GH74.GLS.Stage4.Q9.VSupport
 public import CFSG.GH74.GLS.Stage4.Q9.Rigidity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,35 +22,6 @@ private theorem conj_mem_centralizer {a x c : G} (hx : x ∈ centralizer ({a} : 
   calc c * x * c⁻¹ * (c * a * c⁻¹) = c * (x * a) * c⁻¹ := by group
     _ = c * (a * x) * c⁻¹ := by rw [hx]
     _ = c * a * c⁻¹ * (c * x * c⁻¹) := by group
-
-private theorem card_centralizer_eq_of_isConj {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  refine Nat.card_congr
-    { toFun := fun x => ⟨c * x * c⁻¹, conj_mem_centralizer x.2⟩
-      invFun := fun y => ⟨c⁻¹ * y * c, ?_⟩
-      left_inv := fun x => ?_
-      right_inv := fun y => ?_ }
-  · have := conj_mem_centralizer (c := c⁻¹) y.2
-    have e : c⁻¹ * (c * a * c⁻¹) * c⁻¹⁻¹ = a := by group
-    rw [e, inv_inv] at this
-    exact this
-  · apply Subtype.ext
-    show c⁻¹ * (c * (x : G) * c⁻¹) * c = x
-    group
-  · apply Subtype.ext
-    show c * (c⁻¹ * (y : G) * c) * c⁻¹ = y
-    group
-
-private theorem orderOf_mul_eq_two_of_commute {z u : G} (hz : orderOf z = 2) (hu : orderOf u = 2)
-    (hzu : z * u = u * z) (hne : z ≠ u) : orderOf (z * u) = 2 := by
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  have hu2 : u ^ 2 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-  have hc : Commute z u := hzu
-  refine orderOf_eq_prime ?_ ?_
-  · rw [hc.mul_pow, hz2, hu2, one_mul]
-  · intro h1
-    exact mul_notMem_of_orderOf_eq_two hz hu hne (by simp [h1])
 
 end OddCorePackage
 
@@ -109,12 +82,12 @@ theorem oddcore_package {G : Type*} [Group G] [Finite G] {z u : G} (hz : orderOf
     rcases hv with h | h | h <;> rw [h]
     · exact hz
     · exact hu
-    · exact orderOf_mul_eq_two_of_commute hz hu hzu hne
+    · exact IVK.orderOf_mul_of_commute hz hu hzu hne
   have hdvd : ∀ v : G, orderOf v = 2 →
       Nat.card ↥(O ⊓ Subgroup.centralizer ({v} : Set G)) ∣
         Nat.card (Subgroup.centralizer ({z} : Set G)) := by
     intro v hv
-    rw [card_centralizer_eq_of_isConj (hone v hv)]
+    rw [natCard_centralizer_eq_of_isConj (hone v hv)]
     exact Subgroup.card_dvd_of_le inf_le_right
   have hπ : ∀ v ∈ ({z, u, z * u} : Set G), ∀ r : ℕ, r.Prime →
       r ∣ Nat.card ↥(O ⊓ Subgroup.centralizer ({v} : Set G)) → r = 3 ∨ r = 5 := by
@@ -133,7 +106,7 @@ theorem oddcore_package {G : Type*} [Group G] [Finite G] {z u : G} (hz : orderOf
     exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr (hdvd v hv) 5
   exact ⟨O, hOA, hOnorm, hOodd, hOfac, hOmax, huO,
     odd_prime_support hz hu hzu hne O hOodd hOz huO (fun r => r = 3 ∨ r = 5) hπ,
-    h5 z hz, h5 u hu, h5 (z * u) (orderOf_mul_eq_two_of_commute hz hu hzu hne)⟩
+    h5 z hz, h5 u hu, h5 (z * u) (IVK.orderOf_mul_of_commute hz hu hzu hne)⟩
 
 theorem sl2_nine_odd_normal_trivial {G : Type*} [Group G] (K N : Subgroup G) (hNK : N ≤ K)
     (hN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hodd : Odd (Nat.card N))

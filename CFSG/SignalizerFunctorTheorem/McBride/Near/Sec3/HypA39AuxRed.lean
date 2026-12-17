@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -164,7 +165,7 @@ theorem admits_L (c : Red p H A D D₁ D₂ E L R) : Admits (D ⊔ A) L := c.DA_
 
 theorem admits_R_G (c : Red p H A D D₁ D₂ E L R) : Admits (H ⊔ A) R := by
   rw [c.hR]
-  exact c.admits_H_G.inf (c.hLG.trans (HypAAux.normalizer_le_normalizer_centralizer L))
+  exact c.admits_H_G.inf (c.hLG.trans (normalizer_le_centralizer_normalizer L))
 
 theorem admits_R (c : Red p H A D D₁ D₂ E L R) : Admits (D ⊔ A) R := c.DA_le_G.trans c.admits_R_G
 

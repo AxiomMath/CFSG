@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.SymLayer
 public import CFSG.GH74.Generic.Lifting
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,7 +93,7 @@ theorem ι_eq_of_xbar (hy : orderOf y = 2) {z : ↥S}
       _ = D.ι z * (D.ι z * y) * y := by rw [hcomm]
       _ = (D.ι z * D.ι z) * (y * y) := by group
       _ = 1 := by rw [hl2, hy2]; group
-  have hP : IsPGroup 2 (zpowers u) := isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hu2)
+  have hP : IsPGroup 2 (zpowers u) := GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hu2)
   have h1 := eq_one_of_isPGroup_of_mem_pPrimeCore hP (Subgroup.mem_zpowers _) hmem
   have h3 := congrArg Subtype.val h1
   simp only [hu, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] at h3

@@ -1,13 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterDiag
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.GH74.KGroups.PSLN
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCentPGL
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -15,20 +17,13 @@ namespace CFSG.ComponentClassification.HarrisLit.Hin
 
 open CFSG Subgroup GorensteinWalter AutL2Facts CatalogueSchreierLinearTwo
 
-theorem commutator_self_eq_of_isPerfect' {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) : ⁅H, H⁆ = H := by
-  have h := congrArg (Subgroup.map H.subtype) hH.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 theorem le_perfectResidual_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
     (hH : Group.IsPerfect H) : H ≤ perfectResidual G := by
   refine le_iInf fun n => ?_
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect' hH]
+    rw [Subgroup.derivedSeries_succ, ← RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hH]
     exact Subgroup.commutator_mono ih ih
 
 section Odd
@@ -41,7 +36,7 @@ theorem eq_one_of_commute_psl2
     (hc : ∀ l ∈ L, Matrix.ProjectiveSpecialLinearGroup.toPGL l * c =
       c * Matrix.ProjectiveSpecialLinearGroup.toPGL l) : c = 1 := by
   classical
-  have := isSimpleGroup_of_lieModel_psl2 hL
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hL
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥L) := inferInstance
   obtain ⟨k, hk, ⟨eS⟩⟩ := hasDihedralSylowTwo_of_lieModel_psl2 hp2 hL S
   obtain ⟨W, -, hW⟩ := exists_kleinFour_le_of_dihedral_subgroup_mulEquiv (S : Subgroup ↥L) hk eS
@@ -113,7 +108,7 @@ theorem card_eq_of_field {Y : Type} [Group Y] [Finite Y]
     have h1 := congrArg SemidirectProduct.right hsq
     rw [pow_two, SemidirectProduct.mul_right, ← pow_two, SemidirectProduct.one_right] at h1
     exact orderOf_eq_prime h1 hr
-  obtain ⟨C₁, hC₁⟩ := exists_conj_inr_of_involution hodd g hg2 hr
+  obtain ⟨C₁, hC₁⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd g hg2 hr
   set h : PGammaL2 F := SemidirectProduct.inl C₁
   let E : Y ≃* PSL2 F := e.trans (semilinearAction F h⁻¹)
   have hE : ∀ y, E (τ y) = psl2FieldAut F σ (E y) := by
@@ -136,7 +131,7 @@ theorem card_eq_of_field {Y : Type} [Group Y] [Finite Y]
   have hK₀odd' : Odd (Nat.card K₀) := by
     rw [hcard] at hFodd
     exact Nat.Odd.of_mul_left (by rwa [← pow_two])
-  have hK₀odd : IsOddPrimePower (Nat.card K₀) := isOddPrimePower_of_odd_card _ hK₀odd'
+  have hK₀odd : IsOddPrimePower (Nat.card K₀) := GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd _ hK₀odd'
   set C := fixedPoints τ with hCdef
   have hmemC : ∀ y : Y, y ∈ C ↔ E y ∈ fieldCent σ := by
     intro y

@@ -14,33 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 
-private theorem s16h_ubar_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private theorem s16h_ubar_openPRank_map_mulEquiv {X Y : Type*} [Group X] [Group Y]
-    [Finite X] [Finite Y] (e : X ≃* Y) (p : ℕ) (H : Subgroup X) :
-    CFSG.Open.pRank p (H.map e.toMonoidHom) = CFSG.Open.pRank p H := by
-  have h1 := CFSG.pRank_congr_of_mulEquiv
-    (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective) p
-  simp only [CFSG.SectionRank.pRank_coe_eq_openPRank] at h1
-  exact h1.symm
-
-private theorem s16h_ubar_openPRank_subgroupOf_eq {X : Type*} [Group X] [Finite X] {p : ℕ}
-    {H K : Subgroup X} (h : H ≤ K) :
-    CFSG.Open.pRank p (H.subgroupOf K) = CFSG.Open.pRank p H := by
-  have h1 := CFSG.pRank_congr_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h) p
-  simp only [CFSG.SectionRank.pRank_coe_eq_openPRank] at h1
-  exact h1
-
 theorem s16h_uniqueMax_cent_of_bar_pRank (D : Data G) (hSig : UC6S846.SigmaStd D)
     (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (h77 : F07.R77Eq D) (h869 : F08.R869 D)
     (h111 : F11.R111 D) (h112 : F11.R112 D) (hThin : ThinList13)
@@ -87,7 +60,7 @@ theorem s16h_uniqueMax_cent_of_bar_pRank (D : Data G) (hSig : UC6S846.SigmaStd D
   have hcommmap : ((⁅Mbar D.M V₀ V hV, Mbar D.M V₀ V hV⁆).subgroupOf
         (Mbar D.M V₀ V hV)).map e.symm.toMonoidHom =
       ⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)), ⊤⁆ := by
-    rw [s16h_ubar_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
+    rw [s16e_core_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
       MonoidHom.range_eq_top.mpr e.symm.surjective]
   have hXc : Xbar ≤ ⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)), ⊤⁆ := by
     rw [hXbar]
@@ -111,7 +84,7 @@ theorem s16h_uniqueMax_cent_of_bar_pRank (D : Data G) (hSig : UC6S846.SigmaStd D
     calc CFSG.Open.pRank p (Xbar ⊓ F11.barImage11 D.M V₀ V (F11.CElt D.M V₀ v))
         = CFSG.Open.pRank p ((Xbar ⊓
             F11.barImage11 D.M V₀ V (F11.CElt D.M V₀ v)).map e.toMonoidHom) :=
-          (s16h_ubar_openPRank_map_mulEquiv e p _).symm
+          (openPRank_map_mulEquiv e p _).symm
       _ = CFSG.Open.pRank p ((X.subgroupOf (Mbar D.M V₀ V hV)) ⊓
             (barSub V₀ V hV (F11.CElt D.M V₀ v)).subgroupOf (Mbar D.M V₀ V hV)) := by
             rw [hAmap]
@@ -119,7 +92,7 @@ theorem s16h_uniqueMax_cent_of_bar_pRank (D : Data G) (hSig : UC6S846.SigmaStd D
             barSub V₀ V hV (F11.CElt D.M V₀ v)).subgroupOf (Mbar D.M V₀ V hV)) := by
             rw [hsub]
       _ = CFSG.Open.pRank p (X ⊓ barSub V₀ V hV (F11.CElt D.M V₀ v)) :=
-          s16h_ubar_openPRank_subgroupOf_eq (p := p) (fun x hx => hXM hx.1)
+          openPRank_subgroupOf_eq (p := p) (fun x hx => hXM hx.1)
   have hrank' : 1 < CFSG.Open.pRank p (Xbar ⊓
       F11.barImage11 D.M V₀ V (F11.CElt D.M V₀ v)) := hpA.symm ▸ hrank
   have : Fact p.Prime := ⟨hp⟩
@@ -128,7 +101,7 @@ theorem s16h_uniqueMax_cent_of_bar_pRank (D : Data G) (hSig : UC6S846.SigmaStd D
       ((Q : Subgroup ↥(F11.O2p p D.M)).map (F11.O2p p D.M).subtype) (F11.O2p p D.M) :=
     ⟨Q, rfl⟩
   exact s16h_uniqueMax_cent_of_pRank D hSig h61 h63 h77 h869 h111 h112 hThin hCyc
-    (Hyp125.hyp11 h127 h.hyp125) (s16c34_card_v0_le_four D h) hσ hp hp2 hP hXab hXc hvV
+    (Hyp125.hyp11 h127 h.hyp125) (c23_card_v0_le_four D h) hσ hp hp2 hP hXab hXc hvV
     hvV₀ hrank'
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

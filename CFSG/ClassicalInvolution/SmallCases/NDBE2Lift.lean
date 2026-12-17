@@ -223,11 +223,11 @@ theorem ExoticCtx.exists_lift {K : Subgroup G} {z : G} (C : ExoticCtx p f K z) :
   have hw₃bar : oddQuotMk z ⟨y₃ * w₀ * y₃⁻¹, hw₃C⟩ = C.psi C.i₁ (x₀ * (k * x₀ * k⁻¹)) := by
     rw [Exotic.oddQuotMk_conj' hy₃C hw₀C, hy₃k, ← hx₀, ← map_inv, ← map_mul, ← map_mul,
       hk.sq_conj]
-  have hw₀sq : w₀ * w₀ = 1 := (isCentralInvolution_of_isClassicalMember hw₀).sq
+  have hw₀sq : w₀ * w₀ = 1 := (IsClassicalMember.isCentralInvolution hw₀).sq
   have hw₂sq : y₂ * w₀ * y₂⁻¹ * (y₂ * w₀ * y₂⁻¹) = 1 :=
-    (isCentralInvolution_of_isClassicalMember hw₂).sq
+    (IsClassicalMember.isCentralInvolution hw₂).sq
   have hw₃sq : y₃ * w₀ * y₃⁻¹ * (y₃ * w₀ * y₃⁻¹) = 1 :=
-    (isCentralInvolution_of_isClassicalMember hw₃).sq
+    (IsClassicalMember.isCentralInvolution hw₃).sq
   have hcomm : oddQuotMk z ⟨w₀, hw₀C⟩ * oddQuotMk z ⟨y₂ * w₀ * y₂⁻¹, hw₂C⟩ =
       oddQuotMk z ⟨y₂ * w₀ * y₂⁻¹, hw₂C⟩ * oddQuotMk z ⟨w₀, hw₀C⟩ := by
     rw [← hx₀, hw₂bar, ← map_mul, ← map_mul, hk.comm]
@@ -255,9 +255,9 @@ theorem ExoticCtx.exists_lift {K : Subgroup G} {z : G} (C : ExoticCtx p f K z) :
     exactCore_le_exactLayer hN₃ (C.X.involution_mem_exactCore hN₃ hw₃)
   have htz'Y := mul_mem htY hz'Y
   have htsq : o₁ * w₀ * o₁⁻¹ * (o₁ * w₀ * o₁⁻¹) = 1 :=
-    (isCentralInvolution_of_isClassicalMember hJt).sq
+    (IsClassicalMember.isCentralInvolution hJt).sq
   have hz'sq : o₂ * (y₂ * w₀ * y₂⁻¹) * o₂⁻¹ * (o₂ * (y₂ * w₀ * y₂⁻¹) * o₂⁻¹) = 1 :=
-    (isCentralInvolution_of_isClassicalMember hK'z').sq
+    (IsClassicalMember.isCentralInvolution hK'z').sq
   have htz'sq : o₁ * w₀ * o₁⁻¹ * (o₂ * (y₂ * w₀ * y₂⁻¹) * o₂⁻¹) *
       (o₁ * w₀ * o₁⁻¹ * (o₂ * (y₂ * w₀ * y₂⁻¹) * o₂⁻¹)) = 1 := by
     rw [show o₁ * w₀ * o₁⁻¹ * (o₂ * (y₂ * w₀ * y₂⁻¹) * o₂⁻¹) *

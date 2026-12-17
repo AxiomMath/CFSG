@@ -12,27 +12,17 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem w16g_iso_pOnePlusTwo {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  have : CFSG.IsExtraspecial p X := hX
-  refine ⟨isExtraspecial_of_mulEquiv e.symm, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hc
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_pow, hp x, map_one]
-
 private theorem w16g_map_pOnePlusTwo_iff {p : ℕ} {G N : Type} [Group G] [Group N]
     (f : G →* N) (hf : Function.Injective f) (H : Subgroup G) :
     IsPOnePlusTwo p ↥(H.map f) ↔ IsPOnePlusTwo p ↥H :=
-  ⟨fun h => w16g_iso_pOnePlusTwo (Subgroup.equivMapOfInjective H f hf).symm h,
-   fun h => w16g_iso_pOnePlusTwo (Subgroup.equivMapOfInjective H f hf) h⟩
+  ⟨fun h => W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.equivMapOfInjective H f hf).symm h,
+   fun h => W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.equivMapOfInjective H f hf) h⟩
 
 private theorem w16g_subgroupOf_pOnePlusTwo_iff {p : ℕ} {G : Type} [Group G]
     {H K : Subgroup G} (h : H ≤ K) :
     IsPOnePlusTwo p ↥(H.subgroupOf K) ↔ IsPOnePlusTwo p ↥H :=
-  ⟨fun hh => w16g_iso_pOnePlusTwo (Subgroup.subgroupOfEquivOfLe h) hh,
-   fun hh => w16g_iso_pOnePlusTwo (Subgroup.subgroupOfEquivOfLe h).symm hh⟩
+  ⟨fun hh => W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.subgroupOfEquivOfLe h) hh,
+   fun hh => W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.subgroupOfEquivOfLe h).symm hh⟩
 
 private theorem w16g_card_isZ3_81 {X : Type} [Group X]
     (h : IsZ3TimesPOnePlusTwo X ∨ IsZ3WrZ3 X) : Nat.card X = 81 := by

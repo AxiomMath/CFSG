@@ -37,15 +37,6 @@ private theorem chi_apply (x : Vec) (γ : Fin Tag.E6.rank → ℤ) :
         (∑ k : Fin Tag.E6.rank, ((γ k : ℤ) : ZMod 3) * ((x.getD k.val 0 : ℤ) : ZMod 3)) :=
   rfl
 
-private theorem getD_ofFn (γ : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    (List.ofFn γ).getD i.val 0 = γ i := by
-  rw [List.getD_eq_getElem (l := List.ofFn γ) (n := i.val) (d := 0) (by simp)]
-  rw [List.getElem_ofFn]
-
-private theorem length_ofFn_six (γ : Fin Tag.E6.rank → ℤ) : (List.ofFn γ).length = 6 := by
-  rw [List.length_ofFn]
-  rfl
-
 private theorem ofFn_getD_any {α : Type*} (x : List α) (hx : x.length = 6) (d : α) :
     List.ofFn (fun i : Fin Tag.E6.rank => x.getD i.val d) = x := by
   apply List.ext_getElem
@@ -54,14 +45,6 @@ private theorem ofFn_getD_any {α : Type*} (x : List α) (hx : x.length = 6) (d 
   · intro i h1 h2
     rw [List.getElem_ofFn]
     simpa using List.getD_eq_getElem (l := x) (n := i) (d := d) h2
-
-private theorem cartan_getD (i j : Fin Tag.E6.rank) :
-    Tag.E6.cartan i j = (cartan.getD i.val []).getD j.val 0 := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-private theorem cartan_getD_length (i : Fin Tag.E6.rank) :
-    (cartan.getD i.val []).length = 6 := by
-  fin_cases i <;> decide +kernel
 
 private theorem lib_iform_of_getD (a b : Vec) (ha : a.length = 6) (hb : b.length = 6) :
     CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6)
@@ -85,10 +68,10 @@ private theorem lib_iform_of_getD (a b : Vec) (ha : a.length = 6) (hb : b.length
       dot (List.ofFn fb) (cartan.getD i.val []) =
         ∑ j : Fin Tag.E6.rank, fb j * Tag.E6.cartan i j := by
     intro i
-    conv_lhs => rw [← ofFn_getD_any (cartan.getD i.val []) (cartan_getD_length i) 0]
+    conv_lhs => rw [← ofFn_getD_any (cartan.getD i.val []) (length_row i) 0]
     rw [dot_ofFn]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [cartan_getD]
+    rw [cartan_eq_row]
   have hchk : iform (List.ofFn fa) (List.ofFn fb) =
       ∑ i : Fin Tag.E6.rank, fa i * (∑ j : Fin Tag.E6.rank, fb j * Tag.E6.cartan i j) := by
     rw [iform, hmap, dot_ofFn]
@@ -104,25 +87,12 @@ private theorem lib_iform_of_list (γ γ' : Fin Tag.E6.rank → ℤ) :
     CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6) γ γ' =
       iform (List.ofFn γ) (List.ofFn γ') := by
   have hγ : γ = fun i : Fin Tag.E6.rank => (List.ofFn γ).getD i.val 0 := by
-    funext i; rw [getD_ofFn]
+    funext i; rw [KC.E6Syl3.getD_ofFn6]
   have hγ' : γ' = fun i : Fin Tag.E6.rank => (List.ofFn γ').getD i.val 0 := by
-    funext i; rw [getD_ofFn]
+    funext i; rw [KC.E6Syl3.getD_ofFn6]
   conv_lhs => rw [hγ, hγ']
   exact lib_iform_of_getD (List.ofFn γ) (List.ofFn γ')
     (length_ofFn_six γ) (length_ofFn_six γ')
-
-private theorem symm_symm (i j : Fin Tag.E6.rank) :
-    Tag.E6.symmetrizedCartan i j = Tag.E6.symmetrizedCartan j i := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-private theorem lib_iform_comm (γ γ' : Fin Tag.E6.rank → ℤ) :
-    CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6) γ γ' =
-      CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6) γ' γ := by
-  simp only [CFSG.LieType.Steinberg.Adjoint.iform]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  rw [symm_symm b a]
-  ring
 
 private theorem iform_ofFn_comm (γ γ' : Fin Tag.E6.rank → ℤ) :
     iform (List.ofFn γ) (List.ofFn γ') = iform (List.ofFn γ') (List.ofFn γ) := by
@@ -150,7 +120,7 @@ private def cstep (K : List Vec) (a : Vec) (p : List Vec × List Vec) :
 private theorem classStep_eq (K acc frontier : List Vec) :
     classStep K acc frontier = (frontier.foldl (fun p a => cstep K a p) (acc, [])).2 := rfl
 
-private theorem classAux_succ (fuel : Nat) (K acc frontier : List Vec) :
+public theorem classAux_succ (fuel : Nat) (K acc frontier : List Vec) :
     classAux (fuel + 1) K acc frontier =
       (if (classStep K acc frontier).isEmpty then acc
        else classAux fuel K (acc ++ classStep K acc frontier) (classStep K acc frontier)) := rfl
@@ -195,7 +165,7 @@ private def new1aD5 : List Vec :=
 
 private def lD5 : List Vec := xD5 :: new0D5 ++ new1aD5
 
-private theorem kerRoots_repD5_length : (kerRoots repD5).length = 40 := by
+public theorem kerRoots_repD5_length : (kerRoots repD5).length = 40 := by
   decide +kernel
 
 private theorem classStep_repD5_1 :
@@ -325,7 +295,7 @@ private theorem classesCoverK_eq_true (k : Fin 5) :
   · exact classes_facts_repA5.2.2.2
   · exact classesCoverK_repD5
 
-private theorem classes_facts (k : Fin 5) :
+public theorem classes_facts (k : Fin 5) :
     (∀ l ∈ classes (reps.getD k []),
         l.Nodup ∧ (∀ x ∈ l, x.length = 6) ∧ l ≠ [] ∧
         (∀ x ∈ l, x ∈ kerRoots (reps.getD k [])) ∧
@@ -570,9 +540,9 @@ private theorem componentRoots_eq_classSet (K : List Vec)
           (List.ofFn α) hmem)
     have hsub := eqvGen_subtype_of_classRel K χ hA hlen hcon hβK hαK
     have htoβ : toRoot K χ hA hlen (List.ofFn β) hβK = ⟨β, hβ⟩ :=
-      Subtype.ext (funext fun i => getD_ofFn β i)
+      Subtype.ext (funext fun i => KC.E6Syl3.getD_ofFn6 β i)
     have htoα : toRoot K χ hA hlen (List.ofFn α) hαK = ⟨α, hα⟩ :=
-      Subtype.ext (funext fun i => getD_ofFn α i)
+      Subtype.ext (funext fun i => KC.E6Syl3.getD_ofFn6 α i)
     refine ⟨hβ, ?_⟩
     rw [← htoβ, ← htoα]
     exact Quotient.sound hsub
@@ -668,7 +638,7 @@ theorem classSet_ncard (k : Fin 5) (l : List Vec) (hl : l ∈ classes (reps.getD
     simp only [classSet, Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, List.mem_toFinset]
     constructor
     · intro hγ
-      exact ⟨List.ofFn γ, hγ, funext fun i => getD_ofFn γ i⟩
+      exact ⟨List.ofFn γ, hγ, funext fun i => KC.E6Syl3.getD_ofFn6 γ i⟩
     · rintro ⟨x, hx, rfl⟩
       rwa [ofFn_getD x (hlen x hx)]
   have hinj : Set.InjOn (fun x : Vec => fun i : Fin Tag.E6.rank => x.getD i.val 0)

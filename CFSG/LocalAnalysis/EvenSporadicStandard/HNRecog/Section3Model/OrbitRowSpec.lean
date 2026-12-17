@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.OrbitRowDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,7 +143,7 @@ theorem orbRowOK_spec_closure {cap : ℕ} {kg : List (List ℕ)} {wy : List ℕ}
   have hSnodup : (S.1.toList.map (tablePerm 1408)).Nodup :=
     nodup_of_hkeysDistinct (forall₂_tablePerm hSrep) hSdist
   have hn_le : r.n ≤ Nat.card S0 := by
-    have := length_le_card_of_nodup hSnodup fun x hx => by
+    have := card_ge_of_nodup hSnodup fun x hx => by
       obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hSrep hx
       exact hSmem k hk
     rwa [List.length_map, Array.length_toList, hSsize] at this

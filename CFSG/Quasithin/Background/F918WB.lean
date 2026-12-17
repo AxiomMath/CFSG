@@ -12,19 +12,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Quasithin.D35ValChk Matrix
 
-private theorem expand_kid : expand kid = idm := by decide
-
-private theorem toM_expand_kid : toM (expand kid) = 1 := by
-  rw [expand_kid, toM_idm]
-
-private theorem toM_expand_kmul {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18) :
-    toM (expand (kmul a b)) = toM (expand a) * toM (expand b) := by
-  rw [expand_kmul ha hb, toM_bmul]
-
-private theorem code_inj {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18)
-    (h : toM (expand a) = toM (expand b)) : a = b :=
-  expand_inj ha hb (toM_inj (expand_lt a) (expand_lt b) h)
-
 private theorem conj_cancel {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
     {A B X Y : Matrix n n R} (h : B * A = 1) (e : A * X * B = A * Y * B) : X = Y := by
   calc X = (B * A) * X * (B * A) := by rw [h, Matrix.one_mul, Matrix.mul_one]
@@ -41,7 +28,7 @@ private theorem card_G0_ge (hF : D35Facts) : 1080 ≤ Nat.card G0 := by
   have hinj : Function.Injective f := by
     intro i j h
     have : gl.get i = gl.get j :=
-      code_inj (hF.gl_lt _ (List.get_mem _ _)) (hF.gl_lt _ (List.get_mem _ _)) (by rw [← hf i, ← hf j, h])
+      D35ValChk.code_inj (hF.gl_lt _ (List.get_mem _ _)) (hF.gl_lt _ (List.get_mem _ _)) (by rw [← hf i, ← hf j, h])
     exact (List.nodup_iff_injective_get.mp hF.gl_nodup) this
   have := Nat.card_le_card_of_injective f hinj
   simpa [hF.gl_length] using this
@@ -59,10 +46,10 @@ private theorem exists_rho1 {K : Type} [Field K] (C : KCoding K)
     { toFun := fun γ => toM Ψ * toM (expand (C.mc (((γ : ↥Γ) : Matrix.GeneralLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K))) * toM Ψ'
       map_one' := by
-        simp only [Subgroup.coe_one, Units.val_one, C.mc_one, toM_expand_kid, Matrix.mul_one]
+        simp only [Subgroup.coe_one, Units.val_one, C.mc_one, D35ValChk.toM_expand_kid, Matrix.mul_one]
         exact hΨ
       map_mul' := fun a b => by
-        simp only [Subgroup.coe_mul, Units.val_mul, C.mc_mul, toM_expand_kmul (C.mc_lt _) (C.mc_lt _)]
+        simp only [Subgroup.coe_mul, Units.val_mul, C.mc_mul, D35ValChk.toM_expand_kmul (C.mc_lt _) (C.mc_lt _)]
         calc toM Ψ * (toM (expand (C.mc (((a : ↥Γ) : Matrix.GeneralLinearGroup (Fin 3) K) :
               Matrix (Fin 3) (Fin 3) K))) * toM (expand (C.mc (((b : ↥Γ) : Matrix.GeneralLinearGroup (Fin 3) K) :
               Matrix (Fin 3) (Fin 3) K)))) * toM Ψ'
@@ -133,7 +120,7 @@ theorem valentiner_transfer (hF : D35Facts) {K : Type} [Field K] [Finite K]
         ((ρ1 δ : Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) := by rw [h]
     rw [hρ1, hρ1] at hm
     have hc := conj_cancel hΨ' hm
-    have := code_inj (C.mc_lt _) (C.mc_lt _) hc
+    have := D35ValChk.code_inj (C.mc_lt _) (C.mc_lt _) hc
     exact Subtype.ext (Units.ext (C.mc_inj this))
   have hs' : s = 0 ∨ s = 1 := by omega
   have hS : ρ1 '' ({x₁, x₂, x₃} : Set ↥Γ) = {g : Matrix.GeneralLinearGroup (Fin 6) (ZMod 2) |

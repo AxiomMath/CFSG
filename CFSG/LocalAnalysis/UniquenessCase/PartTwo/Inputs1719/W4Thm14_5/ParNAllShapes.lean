@@ -8,6 +8,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeOneABound
 import all CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.NaturalClassicalQuasisimple
 import all CFSG.Timmesfeld.Orders.Distinct
 import CFSG.LieType.SemisimpleCentralizers.HeldSLFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -122,7 +123,7 @@ theorem not_isQuasisimple_of_mulEquiv_prod {X A B : Type} [Group X] [Group A] [G
   let eBot : ((A × B) ⧸ Subgroup.center (A × B)) ≃* A × B :=
     (QuotientGroup.quotientMulEquivOfEq hZAB).trans QuotientGroup.quotientBot
   have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  exact CFSG.LocalAnalysis.EvenBN.U5.not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
+  exact not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
     ((eQ.trans eBot).symm.isSimpleGroup)
 
 theorem not_nParamSingle_of_mulEquiv_prod {X A B : Type} [Group X] [Group A] [Group B]
@@ -131,7 +132,7 @@ theorem not_nParamSingle_of_mulEquiv_prod {X A B : Type} [Group X] [Group A] [Gr
   have : Nontrivial A := IsSimpleGroup.toNontrivial
   have : Nontrivial B := IsSimpleGroup.toNontrivial
   have hns : ¬ IsSimpleGroup X := fun hX =>
-    CFSG.LocalAnalysis.EvenBN.U5.not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
+    not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
       ((MulEquiv.isSimpleGroup_congr e).mp hX)
   have hnq := not_isQuasisimple_of_mulEquiv_prod hAnc hBnc e
   rintro (hSz | hL2 | hSU3 | hSL3 | hSp4)

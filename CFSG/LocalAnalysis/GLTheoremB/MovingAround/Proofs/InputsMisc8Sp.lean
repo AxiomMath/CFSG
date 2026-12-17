@@ -40,9 +40,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -82,6 +80,8 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -371,18 +371,10 @@ theorem exists_eq_Estd {E : Subgroup (GL V₄ (ZMod 3))} (hEU : E ≤ U0)
   rw [← hij, ← uG_combo]
   exact E.mul_mem (E.pow_mem hxE _) (E.pow_mem hyE _)
 
-theorem card_Sp43 : Nat.card (StatedSp 2 (ZMod 3)) = 51840 :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three
-
-theorem factorization_51840_three : (51840 : ℕ).factorization 3 = 4 := by
-  rw [show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 @[expose] noncomputable def sylU0 : Sylow 3 (StatedSp 2 (ZMod 3)) :=
   Sylow.ofCard (U0.subgroupOf (StatedSp 2 (ZMod 3))) (by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe U0_le_statedSp).toEquiv, card_U0, card_Sp43,
-      factorization_51840_three]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe U0_le_statedSp).toEquiv, card_U0, ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three,
+      factorization_51840]
     norm_num)
 
 theorem coe_sylU0 : (sylU0 : Subgroup (StatedSp 2 (ZMod 3))) = U0.subgroupOf (StatedSp 2 (ZMod 3)) :=
@@ -632,7 +624,7 @@ theorem eq_one_of_commute_tG {y : GL V₄ (ZMod 3)} (hyt : y * tG = tG * y) (hy3
   set W := LinearMap.ker (Matrix.toLin' N) with hW
   have hWt : ∀ w ∈ W, tM *ᵥ w ∈ W := by
     intro w hw
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     have hyt' : (y : M4) * tM = tM * (y : M4) := by
       have := congrArg Units.val hyt
       simpa [coe_tG] using this
@@ -643,7 +635,7 @@ theorem eq_one_of_commute_tG {y : GL V₄ (ZMod 3)} (hyt : y * tG = tG * y) (hy3
   · exfalso
     have hinj : Function.Injective (Matrix.toLin' N) := LinearMap.ker_eq_bot.mp h
     have hinj3 : Function.Injective (Matrix.toLin' (N ^ 3)) := by
-      rw [pow_succ, pow_two, Matrix.toLin'_mul, Matrix.toLin'_mul]
+      rw [pow_succ, pow_two, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
       exact (hinj.comp hinj).comp hinj
     rw [hN3, map_zero] at hinj3
     have := @hinj3 (Pi.single (Sum.inl 0) 1) 0 (by simp)
@@ -1517,29 +1509,6 @@ theorem isQuasisimple_CA0 : CFSG.Open.IsQuasisimple CA0 := by
 
 end Theta
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center Q)))
-    with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem card_center_CA0_le : Nat.card (Subgroup.center CA0) ≤ 2 := by
   rw [← Nat.card_congr (Subgroup.centerCongr CA0Equiv).toEquiv,
     Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv]
@@ -1584,10 +1553,10 @@ theorem false_of_card_45_90 {K : Subgroup (GL V₄ (ZMod 3))} (ht : tG ∈ K)
   have hfac : (Nat.card K).factorization 5 = 1 := by
     rcases hc with h | h <;> rw [h]
     · rw [show (45 : ℕ) = 5 ^ 1 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     · rw [show (90 : ℕ) = 5 ^ 1 * 18 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   set P : Sylow 5 K := Sylow.ofCard (Subgroup.zpowers t') (by rw [Nat.card_zpowers, hot, hfac,
     pow_one]) with hP
@@ -1660,7 +1629,7 @@ theorem eq_CA0_of_le {K : Subgroup (GL V₄ (ZMod 3))} (hK : K ≤ CA0) (ht : tG
     refine le_antisymm hK fun x hx => ?_
     have : (⟨x, hx⟩ : CA0) ∈ K' := h ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
-  rcases normal_eq_top_or_le_center isQuasisimple_CA0 (Subgroup.normalCore_normal K') with
+  rcases Claims139.quasisimple_normal isQuasisimple_CA0 (Subgroup.normalCore_normal K') with
     hct | hcz
   · exact hK'top (eq_top_iff.mpr (hct ▸ Subgroup.normalCore_le K'))
   · have hidx := Subgroup.index_normalCore_dvd_factorial_index K'
@@ -1698,15 +1667,6 @@ section OPrime
 
 open CFSG.GH74.GLS (oPrimeResidual)
 
-theorem oRes_normal (Y : Type*) [Group Y] : (oPrimeResidual 3 Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hle : (oPrimeResidual 3 Y).map (MulAut.conj g).toMonoidHom ≤ oPrimeResidual 3 Y := by
-    rw [oPrimeResidual, MonoidHom.map_closure]
-    apply Subgroup.closure_mono
-    rintro _ ⟨x, ⟨k, hk⟩, rfl⟩
-    exact ⟨k, by simp [MulAut.conj_apply, conj_pow, hk]⟩
-  exact hle ⟨n, hn, rfl⟩
-
 theorem not_three_dvd_index_oRes (Y : Type*) [Group Y] [Finite Y] :
     ¬ 3 ∣ (oPrimeResidual 3 Y).index := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -1738,8 +1698,6 @@ section Classification
 open CFSG.GH74.GLS (oPrimeResidual)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (gsp multiplier ker_multiplier)
 
-theorem units_zmod_three' : ∀ u : (ZMod 3)ˣ, u = 1 ∨ u = -1 := by decide
-
 theorem mem_statedSp_of_pow {x : GL V₄ (ZMod 3)} (hx : x ∈ gsp 2 (ZMod 3)) {k : ℕ}
     (hk : x ^ (3 ^ k) = 1) : x ∈ StatedSp 2 (ZMod 3) := by
   set μ := multiplier 2 (ZMod 3) ⟨x, hx⟩ with hμ
@@ -1748,7 +1706,7 @@ theorem mem_statedSp_of_pow {x : GL V₄ (ZMod 3)} (hx : x ∈ gsp 2 (ZMod 3)) {
     have : (⟨x, hx⟩ : gsp 2 (ZMod 3)) ^ (3 ^ k) = 1 := Subtype.ext (by simpa using hk)
     rw [this, map_one]
   have hμ1 : μ = 1 := by
-    rcases units_zmod_three' μ with h | h
+    rcases units_three μ with h | h
     · exact h
     · rw [h, Odd.neg_one_pow (Odd.pow (by decide))] at hμk
       exact absurd hμk (by decide)
@@ -1761,7 +1719,7 @@ theorem card_gsp_dvd : Nat.card (gsp 2 (ZMod 3)) ∣ 103680 := by
   rw [ker_multiplier,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.statedSp_le_gsp (r := 2)
-        (K := ZMod 3))).toEquiv, card_Sp43] at h
+        (K := ZMod 3))).toEquiv, ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three] at h
   have hr : Nat.card (multiplier 2 (ZMod 3)).range ∣ 2 := by
     have := Subgroup.card_subgroup_dvd_card (multiplier 2 (ZMod 3)).range
     rwa [Nat.card_units, Nat.card_zmod] at this
@@ -1808,11 +1766,6 @@ theorem isElemAbelian_mono {E F : Subgroup (GL V₄ (ZMod 3))} (hE : CFSG.Open.I
   have := congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hFE x.2⟩ : E) ⟨y, hFE y.2⟩)
   simpa using this
 
-theorem factorization_51840_five : (51840 : ℕ).factorization 5 = 1 := by
-  rw [show (51840 : ℕ) = 5 ^ 1 * 10368 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem exists_conj_eq_tG {s : GL V₄ (ZMod 3)} (hsS : s ∈ StatedSp 2 (ZMod 3))
     (hs : orderOf s = 5) : ∃ g ∈ StatedSp 2 (ZMod 3), ∃ z : ℤ, g * s ^ z * g⁻¹ = tG := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -1821,7 +1774,7 @@ theorem exists_conj_eq_tG {s : GL V₄ (ZMod 3)} (hsS : s ∈ StatedSp 2 (ZMod 3
   have hc : ∀ x : StatedSp 2 (ZMod 3), orderOf x = 5 →
       Nat.card (Subgroup.zpowers x) = 5 ^ (Nat.card (StatedSp 2 (ZMod 3))).factorization 5 := by
     intro x hx
-    rw [Nat.card_zpowers, hx, card_Sp43, factorization_51840_five, pow_one]
+    rw [Nat.card_zpowers, hx, ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three, factorization_E6_five, pow_one]
   have hs' : orderOf s' = 5 := by rw [← Subgroup.orderOf_coe]; exact hs
   have ht' : orderOf t' = 5 := by rw [← Subgroup.orderOf_coe]; exact orderOf_tG
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (StatedSp 2 (ZMod 3))
@@ -1862,7 +1815,7 @@ theorem sp_le_or_equiv_CA0 {H : Subgroup (GL V₄ (ZMod 3))} (hHg : H ≤ gsp 2 
   have hK5 : 5 ∣ Nat.card K := by
     by_contra h5
     apply hKns
-    have hd : Nat.card K ∣ 51840 := card_Sp43 ▸ Subgroup.card_dvd_of_le hKS
+    have hd : Nat.card K ∣ 51840 := ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three ▸ Subgroup.card_dvd_of_le hKS
     refine isSolvable_of_card_dvd (a := 7) (b := 4) Nat.prime_two Nat.prime_three ?_
     have hcop : Nat.Coprime (Nat.card K) 5 :=
       Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr h5)

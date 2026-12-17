@@ -68,7 +68,7 @@ theorem oddCore_exactLayer_u_eq_bot
     (Q3T8.Asc77.isClassicalMember_of_twin hΩ hK'Ω hzK').toQ3 (by norm_num)
   have hO : classicalInvolutionOddCore ↥(Subgroup.centralizer ({u} : Set G)) = ⊥ :=
     oddCore_centralizer_eq_bot_of_twins hΩ.conjInvariant hex hKΩ hK'Ω hs.hz hzK' hs.hne.symm hV
-      (hR.1 haR) (hR'.1 hbR') haa hbb hu hd.hu1 (Q3T7S23.twins_commute_of_exact hs hex) hMK hMK'
+      (hR.1 haR) (hR'.1 hbR') haa hbb hu hd.hu1 (Q3T8.Asc77.T7Z.twin_commutes hs hex) hMK hMK'
       hα.1 hGen
   exact Q3T8.Asc77.ExactLayer.oddCore_exactLayer_eq_bot_of_centralizer hΩ.conjInvariant hO
 

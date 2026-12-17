@@ -46,7 +46,7 @@ theorem conj_mem_mul_centralizer_of_autOn_normalizes {V X Y : Subgroup Γ}
     rw [map_mul, map_mul, map_inv]
   have hxm : conjAct V x' = conjAct V m := by rw [hx', hm]
   have key : ∀ u : ↥V, (x' : Γ) * u * (x' : Γ)⁻¹ = (m : Γ) * u * (m : Γ)⁻¹ := fun u => by
-    rw [← conjAct_apply' V x' u, ← conjAct_apply' V m u, hxm]
+    rw [← AutOn.coe_conjAct_apply V x' u, ← AutOn.coe_conjAct_apply V m u, hxm]
   have hmcoe : (m : Γ) = y * x * y⁻¹ := rfl
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
@@ -70,7 +70,7 @@ theorem offender_le_normalizer_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T
   classical
   set V₀ : Subgroup Γ := omegaOneCenterOf (pCoreOf 2 G) with hV₀def
   have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_omegaOneCenter_pCoreOf G
-  have hGV : G ≤ Subgroup.normalizer (V₀ : Set Γ) := le_normalizer_omegaOneCenter_pCoreOf G
+  have hGV : G ≤ Subgroup.normalizer (V₀ : Set Γ) := AGLEmbedding.L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two G
   have hV₀Q : V₀ ≤ pCoreOf 2 G := omegaOneCenter_le_pCoreOf G
   have hSG : S ≤ G := hS.1
   have hAS : A ≤ S := hA.1
@@ -185,7 +185,7 @@ theorem offender_le_normalizer_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T
       exact pCoreOf_ne_bot hE (charTwo_of_isBTBlock hG hT hE) h7
     · exact hFE
   intro a ha
-  exact mem_normalizer_of_conjSub_le (key a ha) (key a⁻¹ (A.inv_mem ha))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key a ha) (key a⁻¹ (A.inv_mem ha))
 
 theorem thompsonJ_le_normalizer_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     (hE : IsBTBlock G T E) (hsub : CFSG.Open.IsSubnormal E G) (hS : IsSylowOf 2 S G) :

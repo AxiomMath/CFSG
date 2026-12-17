@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLCtK3
 public import CFSG.GH74.GLS.SP.Local.SPLCtNC
 public import CFSG.GH74.GLS.SP.Local.SPLCtQuot
 public import CFSG.GH74.GLS.SP.Local.SPLCtXN
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -151,7 +153,7 @@ theorem splLeafCtStd_of_inputs (hK1 : SPLInPumpStd) (hK2 : SPLInCenIStd) :
     intro w hw
     rw [hx'2]
     obtain ⟨i, hi, a, ha, hwe⟩ :=
-      mem_sup_of_commute (fun i hi a ha => (hA.AI_comm a ha i hi).symm) hw
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun i hi a ha => (hA.AI_comm a ha i hi).symm) hw
     rw [hwe]
     calc x ^ 2 * (i * a) = (x ^ 2 * i) * a := by group
       _ = (i * x ^ 2) * a := by rw [hx2cenI i hi]

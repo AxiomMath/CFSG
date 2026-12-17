@@ -12,11 +12,6 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.TauCetiBridge
 
-theorem nonempty_derivedCentralQuotient_equiv {G : Type} [Group G] (H C : Subgroup G)
-    (h : ⁅H, H⁆ = C) (hZ : Subgroup.center C = ⊥) : Nonempty (DerivedCentralQuotient H ≃* C) := by
-  subst h
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
-
 section Generic
 
 
@@ -39,7 +34,7 @@ theorem seitzExcParabolicFor_twisted (t : TwistTag) (c : TauCeti.PrimePower → 
     rw [← hord]
     exact pow_orderOf_eq_one σ
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [TauCeti.PrimePower.card_def]
     exact hσ'' x
@@ -47,7 +42,7 @@ theorem seitzExcParabolicFor_twisted (t : TwistTag) (c : TauCeti.PrimePower → 
   have hperf := finite_fixed_root_group_perfect t q.prime_p q.exponent_pos K hK σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e : Cat ⟨c q, hv⟩ ≃* ↥(graphFixedRootGroup t K σ.toRingHom) := φ.symm.trans ψ
   have hsimple : IsSimpleGroup (Cat ⟨c q, hv⟩) :=
     hS q hv _ ⟨K, inferInstance, inferInstance, hK, σ.toRingHom, hσ'', ⟨φ.symm⟩⟩

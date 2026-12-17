@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvEdgeCentralizer
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,24 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.F53 CFSG.Quasithin.CosetGeom CFSG.L
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem quot_mem_of_relIndex_two {N T : Subgroup G} (h : N.relIndex T = 2) {u v : G}
-    (hu : u ∈ T) (hv : v ∈ T) (hun : u ∉ N) (hvn : v ∉ N) : u⁻¹ * v ∈ N := by
-  have h2 : (N.subgroupOf T).index = 2 := h
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff'.mp h2
-  have hu' := ha ⟨u, hu⟩
-  have hv' := ha ⟨v, hv⟩
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at hu' hv'
-  have hau : (a : G) * u ∈ N := by
-    unfold Xor at hu'
-    tauto
-  have hav : (a : G) * v ∈ N := by
-    unfold Xor at hv'
-    tauto
-  have e : u⁻¹ * v = ((a : G) * u)⁻¹ * ((a : G) * v) := by group
-  rw [e]
-  exact N.mul_mem (N.inv_mem hau) hav
 
 omit [Finite G] in
 theorem conj_eq_of_le_centerOf {P L : Subgroup G} (h : L ≤ centerOf P) {x l : G}
@@ -57,7 +41,7 @@ theorem mem_Zv_of_sign_centralizes {H M S : Subgroup G} (hA : F53Amalgam H M S)
     intro t ht
     by_cases htN : t ∈ Qv ℓ
     · exact hcent t htN
-    · have hn : q⁻¹ * t ∈ Qv ℓ := quot_mem_of_relIndex_two hidx hqT ht hqN htN
+    · have hn : q⁻¹ * t ∈ Qv ℓ := inv_mul_mem_of_relIndex_two hidx hqT ht hqN htN
       have hcn := hcent (q⁻¹ * t) hn
       have hqc2 : q * c = c * q := by
         calc q * c = (q * c * q⁻¹) * q := by group
@@ -103,7 +87,7 @@ theorem comm_Zv_Qv_mem_Zv {H M S : Subgroup G} (hA : F53Amalgam H M S) {β ℓ :
     have hq2 : q * q ∈ Qv ℓ := by
       have h1 : q⁻¹ ∈ stab ℓ ⊓ stab β := inv_mem hqT
       have h2 : q⁻¹ ∉ Qv ℓ := fun h => hqN (by simpa using (Qv ℓ).inv_mem h)
-      have h3 := quot_mem_of_relIndex_two hidx hqT h1 hqN h2
+      have h3 := inv_mul_mem_of_relIndex_two hidx hqT h1 hqN h2
       have e : q * q = (q⁻¹ * q⁻¹)⁻¹ := by simp
       rw [e]
       exact (Qv ℓ).inv_mem h3

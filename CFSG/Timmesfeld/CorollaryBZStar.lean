@@ -35,6 +35,6 @@ theorem zStar_case {X : Type} [Group X] [Finite X] {t : X} (ht : orderOf t = 2)
     have h1 : g * t * g⁻¹ * t⁻¹ ∈ N ⊓ normalClosure ({t} : Set X) :=
       mem_inf.mpr ⟨hN g, mul_mem (cls_subset t hx) (inv_mem htU)⟩
     rw [show g * t * g⁻¹ = g * t * g⁻¹ * t⁻¹ * t by group]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers t))
 
 end CFSG.Timmesfeld.CorB

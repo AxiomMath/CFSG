@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesPlan2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,20 +9,12 @@ namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
-theorem centralizer_le_normalizer_zpowers' {G : Type} [Group G] (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  intro x hx
-  have hfc : x ∈ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp hx)
-  exact Subgroup.centralizer_le_normalizer _ hfc
-
 theorem s1n_holds (h45 : Sec4.Item4_5) : S1N := by
   intro G _ _ A c L E F a b R Y hY Q hQ3 hQC
   obtain ⟨-, hbo, -⟩ := Sec13.zpowers_mem_omegaA_iff.mp hY.hD.zpowers_mem_omegaA
   have hb3 : orderOf b = 3 := by rwa [Nat.card_zpowers] at hbo
   exact Sec12.le_normalizer_of_mem_thetaComponentsAt h45 hY.hD.toTheoremFourHyp hb3
-    hY.hD.mem_thetaComponentsAt hQ3 (hQC.trans (centralizer_le_normalizer_zpowers' b))
+    hY.hD.mem_thetaComponentsAt hQ3 (hQC.trans (ggCentralizer_le_normalizer_zpowers b))
 
 theorem s2e_holds (h45 : Sec4.Item4_5) : S2e := by
   intro G _ _ A c L E F a b R Y hY v v' ρ hvL hv'C hv'L hρ3 hρΘ
@@ -46,7 +39,7 @@ theorem s2e_holds (h45 : Sec4.Item4_5) : S2e := by
     rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hρ3, one_zpow]
   have hρN : ρ ∈ Subgroup.normalizer (L : Set G) :=
     Sec12.le_normalizer_of_mem_thetaComponentsAt h45 hD.toTheoremFourHyp hD.orderOf_eq hL hρ3'
-      (Subgroup.zpowers_le.mpr (centralizer_le_normalizer_zpowers' c hρC)) (Subgroup.mem_zpowers ρ)
+      (Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers c hρC)) (Subgroup.mem_zpowers ρ)
   refine ⟨hρN, ?_⟩
   set w : G := v⁻¹ * ρ with hw
   have hwN : w ∈ Subgroup.normalizer (L : Set G) :=

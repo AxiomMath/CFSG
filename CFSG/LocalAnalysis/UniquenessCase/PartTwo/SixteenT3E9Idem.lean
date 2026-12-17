@@ -3,18 +3,13 @@ module
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.LocalAnalysis.StandardType.ElementaryAbelianNineLines
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16t_idem_inv_eq_self {T : Type*} [CommGroup T] (hT : ∀ t : T, t ^ 2 = 1)
-    (t : T) : t⁻¹ = t := by
-  have h := hT t
-  rw [pow_two, mul_eq_one_iff_eq_inv] at h
-  exact h.symm
 
 private def s16t_idem_norm {T : Type*} [CommGroup T] (a : MulAut T) : T →* T where
   toFun t := t * a t * a (a t)
@@ -60,23 +55,6 @@ private theorem s16t_idem_norm_eq_one_of_mem_commV {T : Type*} [CommGroup T] {a 
   · intro p _ hp
     rw [map_inv, hp, inv_one]
 
-private theorem s16t_idem_commV_inf_fixV_eq_bot {T : Type*} [CommGroup T]
-    (hT : ∀ t : T, t ^ 2 = 1) {a : MulAut T} (ha : a ^ 3 = 1) :
-    commV (Subgroup.zpowers a) ⊓ fixV (Subgroup.zpowers a) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  rintro w ⟨hw1, hw2⟩
-  have h1 : s16t_idem_norm a w = 1 := s16t_idem_norm_eq_one_of_mem_commV ha hw1
-  have h2 : s16t_idem_norm a w = w := by
-    rw [s16t_idem_norm_apply]
-    have haw : a w = w := mem_fixV_zpowers_iff_apply.mp hw2
-    have haw2 : a (a w) = w := by rw [haw, haw]
-    rw [haw2, haw]
-    calc w * w * w = w ^ 2 * w := by rw [pow_two]
-      _ = 1 * w := by rw [hT w]
-      _ = w := one_mul w
-  rw [h2] at h1
-  exact h1
-
 private theorem s16t_idem_trace {T : Type*} [CommGroup T] {a : MulAut T} (ha : a ^ 3 = 1)
     {U : Subgroup T} (hUa : ∀ w ∈ U, a w ∈ U) (hfpf : ∀ w ∈ U, a w = w → w = 1)
     {w : T} (hw : w ∈ U) : w * a w * a (a w) = 1 := by
@@ -109,9 +87,9 @@ private theorem s16t_idem_mem_commV_of_fpf {T : Type*} [CommGroup T]
   have h3 : c v * c (c v) = v := by
     have h2' : v * (c v * c (c v)) = 1 := by rw [← mul_assoc]; exact h2
     have := eq_inv_of_mul_eq_one_right h2'
-    rwa [s16t_idem_inv_eq_self hT v] at this
+    rwa [inv_eq_self_of hT v] at this
   have h4 : z (c v) * (c v)⁻¹ = v := by
-    rw [h1, s16t_idem_inv_eq_self hT (c v), mul_comm, h3]
+    rw [h1, inv_eq_self_of hT (c v), mul_comm, h3]
   rw [← h4]
   exact Subgroup.subset_closure ⟨z, Subgroup.mem_zpowers z, c v, rfl⟩
 
@@ -236,7 +214,7 @@ theorem s16t_fixV_le_commV_of_inv {T : Type} [CommGroup T] (hT : ∀ t : T, t ^ 
     intro t ht hat
     have hmem : t ∈ commV (Subgroup.zpowers a) ⊓ fixV (Subgroup.zpowers a) :=
       ⟨ht, mem_fixV_zpowers_iff_apply.mpr hat⟩
-    rw [s16t_idem_commV_inf_fixV_eq_bot hT ha, Subgroup.mem_bot] at hmem
+    rw [H13.commV_inf_fixV_ch615 hT ha, Subgroup.mem_bot] at hmem
     exact hmem
   have hb_fixV_a : ∀ t ∈ fixV (Subgroup.zpowers a), b t ∈ fixV (Subgroup.zpowers a) := by
     intro t ht
@@ -273,7 +251,7 @@ theorem s16t_fixV_le_commV_of_inv {T : Type} [CommGroup T] (hT : ∀ t : T, t ^ 
         Subgroup.subset_closure ⟨a * a, haa, c, rfl⟩
       rwa [MulAut.mul_apply] at h
     have hrepr : w = (a c * c⁻¹) * (a (a c) * c⁻¹) := by
-      rw [hw_def, hv_def, s16t_idem_norm_apply, s16t_idem_inv_eq_self hT c]
+      rw [hw_def, hv_def, s16t_idem_norm_apply, inv_eq_self_of hT c]
       ac_rfl
     rw [hrepr]
     exact mul_mem hmem1 hmem2

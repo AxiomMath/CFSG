@@ -11,6 +11,8 @@ public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import Certificates.Kernel.Misc.HypBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +30,7 @@ attribute [local irreducible] CFSG.F4.Native.uPts CFSG.F4.Native.uPos ptIdx uVec
   perpLists lineTab lamTab gWords hypEnum
 
 theorem hypFacts : HypFacts := by
-  have h := hyp_certificate
+  have h := KD.Misc.Hyp.hyp_true
   unfold hypCertificate hypChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
@@ -40,7 +42,7 @@ theorem word_facts {x : ℕ} (hx : x < 693) :
   have h := hypFacts.words
   unfold wordsOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  have h1 := (allIn_eq_true.1 h.2) x (Nat.zero_le _) hx
+  have h1 := (KS.PK.mth_allIn_iff.1 h.2) x (Nat.zero_le _) hx
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h1
   exact ⟨h1.1.1, h1.1.2, h1.2⟩
 
@@ -71,7 +73,7 @@ theorem lamSel_get_lt {i : ℕ} (hi : i < 5) :
   have h := hypFacts.lam
   unfold lamOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.1.1.2) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h.1.1.2) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq] at this
   exact ⟨this.1.1, this.1.2, this.2⟩
 
@@ -82,14 +84,14 @@ theorem lam_facts {j : ℕ} (hj : j < 1024) :
   have h := hypFacts.lam
   unfold lamOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  have h1 := (allIn_eq_true.1 h.2) j (Nat.zero_le _) hj
+  have h1 := (KS.PK.mth_allIn_iff.1 h.2) j (Nat.zero_le _) hj
   simp only [Bool.and_eq_true] at h1
   obtain ⟨⟨h0, hsub⟩, hline⟩ := h1
   refine ⟨h0, fun z hz hzj => ?_, fun y hy hpy hy0 => ?_⟩
-  · have := (allIn_eq_true.1 hsub) z (Nat.zero_le _) hz
+  · have := (KS.PK.mth_allIn_iff.1 hsub) z (Nat.zero_le _) hz
     rw [hzj, Bool.not_true, Bool.false_or] at this
     exact this
-  · have := (allIn_eq_true.1 hline) y (Nat.zero_le _) hy
+  · have := (KS.PK.mth_allIn_iff.1 hline) y (Nat.zero_le _) hy
     have hy0' : (y == 0) = false := beq_eq_false_iff_ne.2 hy0
     rw [hpy, hy0', Bool.not_true, Bool.false_or, Bool.false_or, Array.any_eq_true'] at this
     obtain ⟨z, hz, hzz⟩ := this
@@ -181,7 +183,7 @@ theorem localOK_of_isClosedHyperoval
   have hO' : IsClosedHyperoval (⇑(gx x)⁻¹ '' O) := hO.image_of_mem hgi
   have hinv : (gx x)⁻¹ x = 0 := by
     calc (gx x)⁻¹ x = (gx x)⁻¹ (gx x 0) := by rw [gx_zero]
-      _ = 0 := perm_inv_apply_self _ _
+      _ = 0 := pinv_apply_self _ _
   have h0 : (0 : Fin 693) ∈ ⇑(gx x)⁻¹ '' O := ⟨x, hx, hinv⟩
   obtain ⟨j, hj, hjz⟩ := exists_lam_of_zero_mem hO' h0
   refine ⟨j, hj, fun y hy => ?_⟩

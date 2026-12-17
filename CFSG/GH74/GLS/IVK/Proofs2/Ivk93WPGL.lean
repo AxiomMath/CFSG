@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93L52
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93W
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -89,7 +93,7 @@ theorem ivk93w_blockData_of_first {F : Type} [Field F] [Finite F] {n : ℕ}
     (ordinaryCentralizerProjection_kernel_eq_scalar A).le
   refine ⟨A, r, s, e, L, hA, hne, hinv, hr, hs, hrs, hscal, hL, h2r, he, hLM, hBle, ?_⟩
   obtain ⟨φ₁⟩ := ivk93l_equiv_fst e he
-  obtain ⟨ψ⟩ := ivk93l_equiv_map (ordinaryCentralizerProjection A)
+  obtain ⟨ψ⟩ := nonempty_mulEquiv_map (ordinaryCentralizerProjection A)
     (ivk93l_inf_ker_fst hs e (ordinaryCentralizerScalar A) hscal _ hker he)
   exact ⟨φ₁.trans (ψ.trans ((MulEquiv.subgroupCongr hLM).trans
     ((Subgroup.subgroupOfEquivOfLe hBle).trans
@@ -220,7 +224,7 @@ theorem ivk93w_primeResidual_eq_top {G : Type*} [Group G] [Finite G] (p : ℕ) [
     (hquasisimple : CFSG.IsQuasisimple G) (hdvd : p ∣ Nat.card G) : primeResidual p G = ⊤ := by
   let : (primeResidual p G).Characteristic := primeResidual_characteristic p G
   have hnative := CatalogueBAlternating.quasisimple_iff_native.mp hquasisimple
-  rcases Quasisimple.normal_le_center_or_eq_top hnative (primeResidual p G) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hnative (primeResidual p G) with
     hcentral | htop
   · exfalso
     let : Group.IsPerfect G := hquasisimple.1
@@ -252,7 +256,7 @@ theorem ivk93w_isPComponent_of_normal {X : Type*} [Group X] [Finite X] (N : Subg
   refine (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 N).2
     ⟨hN.isSubnormal, ivk93w_primeResidual_eq_top 2 hq hdvd, ?_⟩
   have hnative := CatalogueBAlternating.quasisimple_iff_native.mp hq
-  rcases Quasisimple.normal_le_center_or_eq_top hnative (pPrimeCore 2 N) with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hnative (pPrimeCore 2 N) with hc | htop
   · exact CatalogueBAlternating.quasisimple_iff_native.mpr
       (Quasisimple.central_quotient hnative _ hc)
   · exfalso
@@ -354,7 +358,7 @@ theorem ivk93w_isPCompIn_comap {F : Type} [Field F] [Finite F] {n : ℕ}
     · intro hz
       rw [commute_iff_eq]
       simpa [hex] using congrArg Subtype.val hz.eq
-  rw [h1, h2, ← map_centralizer_singleton_equiv e x] at h
+  rw [h1, h2, ← map_centralizer_singleton_eq e x] at h
   exact ⟨⟨hLC, (isPComponent_subgroupOf_map_iff e hLC).mpr h⟩, hLT⟩
 
 
@@ -540,14 +544,14 @@ theorem Ivk93W.five_le_of_equiv_sl2 {J : Type} [Group J] [Finite J] {x : J} {q :
   have h1 : Nat.card ↥B = Nat.card F * (Nat.card F ^ 2 - 1) := by
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F]
   have h2 := h.card_ge
-  have h3 := sl2_card_mono (show Nat.card F ≤ 4 by omega)
+  have h3 := mul_sq_sub_one_mono (show Nat.card F ≤ 4 by omega)
   norm_num at h3
   omega
 
 theorem Ivk93W.false_of_psl_four_five {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     {n : ℕ} (hn : n = 4 ∨ n = 5) {x : StatedProj (StatedSL n F)} {q : ℕ}
     {B : Subgroup (StatedProj (StatedSL n F))} (h : Ivk93W x q B) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   obtain ⟨A, r, s, e, L, hA, hne, hinv, hr, hs, hrs, hscal, hL, h2r, he, hLM, hBle, ⟨ψ⟩⟩ :=
     h.blockData h2 (by omega)
   by_cases hr3 : 3 ≤ r

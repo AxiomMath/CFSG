@@ -26,7 +26,7 @@ theorem r4_136_holds (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R1
     rw [ht, orderOf_one] at ht2
     exact absurd ht2 (by decide)
   obtain ⟨Lbar, hC⟩ := h136 (Vtil V₀ V h.hyp125.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
     (Mbar D.M V₀ V h.hyp125.isElemAbelian)
     (isKGroup_mbar D h.hyp125.isElemAbelian hMs)
     (fun _ hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D h.hyp125 hP hN h2)

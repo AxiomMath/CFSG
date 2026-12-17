@@ -37,8 +37,8 @@ theorem odd_higher_linear_involution_fixed_p_components (n : ℕ) (K : Type u) [
     obtain ⟨hne', hsq'⟩ := congr_involution (nativeEquiv n K) hne hsq
     rw [h] at hne' hsq'
     exact fixed_pComponent_quasisimple_of_congr (nativeEquiv n K) h r
-      (CatalogueBLinearSemilinear.odd_linear_semilinear_involution_fixed_p_components n K
-        (by omega) (odd_card_of_ringChar_ne_two K hodd) (Or.inl hn) A σ hne' hsq' r hr)
+      (CatalogueBLinearSemilinear.semilinear_involution_fixed_pComponent_quasisimple n K
+        (by omega) (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hodd) (Or.inl hn) A σ hne' hsq' r hr)
   · by_cases hσ : σ = 1
     ·
       subst hσ

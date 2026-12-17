@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42LnL5Tv
 public import CFSG.Quasithin.Background.SmithB42LnL5Curtis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

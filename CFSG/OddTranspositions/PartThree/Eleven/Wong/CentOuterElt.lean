@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentDiagA5
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import CFSG.GH74.GLS.SP.GenOrder
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -242,7 +243,7 @@ theorem outer_dihedral {s : G} (hs : s = D.a * D.w ∨ s = D.a * D.w * D.v) :
     have hnorm : closure {s, D.t} ≤ normalizer (D.A : Set G) :=
       (le_sup_right : closure {s, D.t} ≤ D.A ⊔ closure {s, D.t}).trans
         (hsup_le.trans (D.second_centralizer_card_and_diagonal_normal).2.1)
-    rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hnorm hinf, hcard_A, hcard_K]
+    rw [inv_card_sup hnorm hinf, hcard_A, hcard_K]
   have hsup : D.X = D.A ⊔ closure {s, D.t} :=
     (Subgroup.eq_of_le_of_card_ge hsup_le
       (by rw [hsup_card, (D.second_centralizer_card_and_diagonal_normal).1])).symm

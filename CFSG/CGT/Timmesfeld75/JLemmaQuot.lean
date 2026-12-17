@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.JLemmaRoot
 public import CFSG.CGT.Timmesfeld75.PaperSteps
 public import CFSG.CGT.Timmesfeld75.Sec5NineGen
 public import CFSG.CGT.Timmesfeld75.TheoremA1
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,22 +17,6 @@ section Quotient
 
 variable {R : Type} [Group R] [Finite R]
 
-omit [Finite R] in
-theorem normal_pGroup_quot_pCore_eq_bot (P : Subgroup (R ⧸ CFSG.pCore 2 R)) (hP : P.Normal)
-    (hP2 : IsPGroup 2 P) : P = ⊥ := by
-  have hPc : IsPGroup 2 (P.comap (QuotientGroup.mk' (CFSG.pCore 2 R))) := by
-    refine hP2.comap_of_ker_isPGroup _ ?_
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have hPn : (P.comap (QuotientGroup.mk' (CFSG.pCore 2 R))).Normal := hP.comap _
-  have hle : P.comap (QuotientGroup.mk' (CFSG.pCore 2 R)) ≤ CFSG.pCore 2 R :=
-    le_sSup ⟨hPn, hPc⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff k).2 (hle (Subgroup.mem_comap.2 hx))
-
 theorem exists_not_comm_quot_pCore {T : Subgroup R} (hT : IsWC T)
     (hcl : Subgroup.normalClosure (T : Set R) = ⊤)
     (h4 : 4 ≤ Nat.card (T.map (QuotientGroup.mk' (CFSG.pCore 2 R)))) :
@@ -41,7 +26,7 @@ theorem exists_not_comm_quot_pCore {T : Subgroup R} (hT : IsWC T)
   have hT₁ := isWC_map_pCore hT hcl
   have hnorm : (T.map (QuotientGroup.mk' (CFSG.pCore 2 R))).Normal :=
     ⟨fun n _ g => by rwa [show g * n * g⁻¹ = n by rw [hcomm g n, mul_inv_cancel_right]]⟩
-  have hbot := normal_pGroup_quot_pCore_eq_bot _ hnorm (isPGroup_two_of_isElemAbelian hT₁.1)
+  have hbot := normal_pGroup_quot_pCore_eq_bot _ hnorm (Quasithin.G92.isPGroup_two_of_elem hT₁.1)
   rw [hbot, Subgroup.card_bot] at h4
   omega
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleField
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleSteps
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -56,15 +59,15 @@ theorem linear_socle_pure_graph_setup (ha : orderOf a = 2)
   set β := conjAut n K C * dualAut n K with hβ
   have hρa' : ρ a = χ * β * χ⁻¹ := by rw [hρa, hconj]
   have hCa : centralizer {ρ a} = (centralizer {β}).map (MulAut.conj χ).toMonoidHom := by
-    rw [hρa', map_conj_centralizer_singleton']
+    rw [hρa', map_conj_cen]
   have hW : W.map ρ = inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ = inner (projectiveSL n K) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (inner (projectiveSL n K) ⊓ centralizer {ρ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg] at this
   have hY : (inner (projectiveSL n K) ⊓ centralizer {ρ a}).map (MulAut.conj χ⁻¹).toMonoidHom =
       inner (projectiveSL n K) ⊓ centralizer {β} := by
@@ -96,7 +99,7 @@ theorem linear_socle_pure_graph_setup (ha : orderOf a = 2)
           (le_inf hRinn hRC) (fun x hx => mem_normalizer_of_normal_subgroupOf hRC hRnormal hx.2)
           (fun r hr => ?_) (fun x hx hxc => ?_) _
           ((isComponentOf_iff_isComponent_subgroupOf hL₀.1).mp hL₀)
-        · obtain ⟨k, hk⟩ := hRp ⟨r, mem_sup_left hr⟩
+        · obtain ⟨k, hk⟩ := hRp ⟨r, Subgroup.mem_sup_left hr⟩
           exact ⟨k, by simpa using congrArg Subtype.val hk⟩
         · have hxm : x ∈ centralizer {dualAut n K} ⊓ centralizer
               (((NonalternatingRadical.radicalGroup (K := K) (⟨0, by omega⟩ : Fin n)).map
@@ -145,22 +148,6 @@ theorem isSolvable_matrixIsometryGroup_one_of_card_two {k : Type} [Field k] [Fin
       (oneRestrictEquiv (k := k) hn).toMonoidHom)
     ((Matrix.SpecialLinearGroup.toGL_injective.comp eSL.injective).comp
       (oneRestrictEquiv (k := k) hn).injective)
-
-theorem ringEquiv_eq_one_of_card_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2)
-    (τ : k ≃+* k) : τ = 1 := by
-  classical
-  have := Fintype.ofFinite k
-  have hk2 : Fintype.card k = 2 := by rw [← Nat.card_eq_fintype_card, hk]
-  have huniv : (Finset.univ : Finset k) = {0, 1} :=
-    (Finset.eq_univ_of_card {0, 1} (by rw [Finset.card_pair zero_ne_one, hk2])).symm
-  refine RingEquiv.ext fun x => ?_
-  have hx : x ∈ ({0, 1} : Finset k) := huniv ▸ Finset.mem_univ x
-  rw [Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl
-  · rw [map_zero]
-    rfl
-  · rw [map_one]
-    rfl
 
 theorem linear_socle_pure_graph_case [Finite A] (ha : orderOf a = 2)
     (hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a})) (hn : 3 ≤ n) (he : 1 ≤ e)
@@ -271,7 +258,7 @@ theorem linear_socle_pure_graph_case [Finite A] (ha : orderOf a = 2)
         ⟨oneRestrictEquiv hr, oneRestrictEquiv_apply hr⟩, Or.inl ⟨hn3, he2, hp5, hf1, hPSL,
           hCset, hSp1, hSL, hback _ hXc, ⟨eSL⟩⟩⟩
     · have hfield : ∀ τ : K ≃+* K, fieldAut n K τ = 1 := fun τ => by
-        rw [ringEquiv_eq_one_of_card_two (by rw [hK, he1, pow_one]) τ, map_one]
+        rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one (by rw [hK, he1, pow_one]) τ, map_one]
       have hCset' : (centralizer {dualAut n K} : Set (MulAut (projectiveSL n K))) =
           {α | ∃ g ∈ matrixIsometryGroup ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K),
             ∃ ε : ℕ, ε ≤ 1 ∧ α = conjAut n K g * dualAut n K ^ ε} := by

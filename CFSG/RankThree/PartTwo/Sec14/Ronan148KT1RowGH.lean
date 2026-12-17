@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.Ree
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallRee
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -232,7 +233,7 @@ theorem rowOf143_ree27 (hr : (TauCeti.LieTypeIndex.reeG2 1).Valid) :
   have hN : Nat.card S =
       (3 ^ (2 * 1 + 1)) ^ 3 * ((3 ^ (2 * 1 + 1)) ^ 3 + 1) * (3 ^ (2 * 1 + 1) - 1) := by
     rw [Nat.card_congr φ.toEquiv, Nat.card_congr ψ.toEquiv,
-      CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq hK]
+      SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 hK]
   have hREE : CFSG.Blueprint.ReeTitsModel S .twistedG2 3 (2 * 1 + 1) :=
     CFSG.RankThree.PartOne.CTP.reeTitsModel_reeG2 1 ⟨hr, ⟨φ⟩⟩
   have hL : CFSG.Blueprint.LieModel S .twistedG2 0 3 3 :=

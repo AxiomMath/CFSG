@@ -35,7 +35,7 @@ theorem Sec6Ctx.conj_normalizer (hc : Sec6Ctx T T₁ n m) {k : G}
     have := normIn_conj k T₁ T
     rwa [mem_normalizer_iff_conjSubgroup_eq.1 hk] at this
   refine ⟨hc.hy.conj_normalizer hk, hc.hS, hc.hI, ?_, hc.hT, ?_⟩
-  · rw [hL, card_conjSubgroup]
+  · rw [hL, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hc.hq
   · have hcase := hc.hcase
     unfold Sec6Case at hcase ⊢
@@ -49,7 +49,7 @@ theorem Sec63Cfg.conj_normalizer (c : Sec63Cfg T T₁ n m x T₃) {k : G}
   hx := c.hx
   hxT := c.hxT
   small := by
-    rw [normIn_conjSubgroup_of_mem_normalizer hk T₁, card_conjSubgroup]
+    rw [normIn_conjSubgroup_of_mem_normalizer hk T₁, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact c.small
   conj := c.conj
   mem := c.mem
@@ -63,10 +63,10 @@ theorem Sec63Cfg.exists_conj_pGroup_sup (c : Sec63Cfg T T₁ n m x T₃) :
   obtain ⟨x₀, hx₀⟩ := hP.conj
   have hA : IsPGroup 2 (normIn T₃ T) := by
     have : IsElemAbelian 2 T₃ := hg ▸ isElemAbelian_conjSubgroup hP.wc.1 g
-    exact (isPGroup_two_of_isElemAbelian this).to_le (normIn_le _ _)
+    exact (Quasithin.G92.isPGroup_two_of_elem this).to_le (normIn_le _ _)
   have hB : IsPGroup 2 (normIn T₁ T) := by
     have : IsElemAbelian 2 T₁ := hx₀ ▸ isElemAbelian_conjSubgroup hP.wc.1 x₀
-    exact (isPGroup_two_of_isElemAbelian this).to_le (normIn_le _ _)
+    exact (Quasithin.G92.isPGroup_two_of_elem this).to_le (normIn_le _ _)
   obtain ⟨U, hU, -, hAU, k, hk, hkU⟩ := exists_pGroup_containing_conjSubgroup
     (C := Subgroup.normalizer (T : Set G)) hA hB inf_le_right inf_le_right
   refine ⟨k, hk, hU.to_le (sup_le hAU ?_)⟩

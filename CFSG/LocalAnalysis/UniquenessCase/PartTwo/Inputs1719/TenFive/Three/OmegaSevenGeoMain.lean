@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.OmegaS
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.OmegaSevenGeoWitt
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.OmegaSevenGeoInvol
 public import CFSG.ClassicalGroups.Orthogonal.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -56,11 +57,6 @@ private lemma omSevenGM_induced_eq {K : Type} [Field K]
   rw [hβ₁, hβ₂]
   have hy : y₁ = y₂ := Subtype.ext (by rw [hy₁, hy₂, hB])
   rw [hy]
-
-private lemma omSevenGM_congr_conj {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (g : G) : MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 private lemma omSevenGM_congr_symm {G H : Type} [Group G] [Group H]
     (e : G ≃* H) (φ : MulAut G) (y : H) :
@@ -227,7 +223,7 @@ theorem omegaSevenInvolData_holds : OmegaSevenInvolData := by
     have hτP_congr : τP = MulAut.conj gP * σP * (MulAut.conj gP)⁻¹ := by
       show MulAut.congr e (MulAut.conj gS * σ * (MulAut.conj gS)⁻¹) =
         MulAut.conj gP * σP * (MulAut.conj gP)⁻¹
-      rw [map_mul, map_mul, map_inv, omSevenGM_congr_conj e gS, hgS]
+      rw [map_mul, map_mul, map_inv, congr_conj' e gS, hgS]
     have hτP_ind : omSevenGM_Induced A' τP := by
       rw [hτP_congr]
       exact omSevenGM_induced_conj A σP gΩ hσP_ind

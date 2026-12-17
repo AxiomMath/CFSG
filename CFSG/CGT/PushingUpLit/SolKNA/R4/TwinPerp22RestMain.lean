@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22RestLayer
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.NormalE2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22ZStar
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf17Exit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -57,7 +58,7 @@ theorem hyp51B_of_three_twins (hr : 4 ≤ r) (hNo : NoQ16E4) (hList : SmallListR
     (d : A7T22.Hyp22G (CoreAssembly.conjClass (tightCore R)) K K' K₃ t u₁ u₂ u₃) :
     Hyp51 (Subgroup.closure ({u₁ * u₂, t, u₂ * u₃} : Set Y)) := by
   refine ⟨d.isElemAbelian_B, d.natCard_B, fun c hc hc1 => ?_⟩
-  have hzB : t ∈ Subgroup.closure ({u₁ * u₂, t, u₂ * u₃} : Set Y) := T7B.mem_closure_snd
+  have hzB : t ∈ Subgroup.closure ({u₁ * u₂, t, u₂ * u₃} : Set Y) := mem_closure_snd
   by_cases hcz : c = t
   · rw [hcz]
     exact Perp22.hyp51At_vertex_z d

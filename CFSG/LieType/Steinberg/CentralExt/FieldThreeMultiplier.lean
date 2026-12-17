@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.E6E7Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.SpinTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,12 +39,6 @@ theorem exists_even_odd {ι : Type*} [Fintype ι] [DecidableEq ι] {u v : ι →
 
 variable {τ : Tag}
 
-theorem two_ne_zero_of_card_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    (2 : K) ≠ 0 := fun h0 => by
-  have hev := (SpinTorus.two_eq_zero_iff_even_card).1 h0
-  rw [hK] at hev
-  exact absurd hev (by decide)
-
 theorem neg_one_ne_one_of_card_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
     (-1 : Kˣ) ≠ 1 := fun h => by
   apply two_ne_zero_of_card_three hK
@@ -56,33 +51,6 @@ theorem cartanCoord_sub (γ δ : Fin τ.rank → ℤ) (i : Fin τ.rank) :
   simp only [cartanCoord, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
 section Parity
-
-theorem two_dvd_iform_self (v : Fin τ.rank → ℤ) : 2 ∣ iform v v := by
-  have key : ((iform v v : ℤ) : ZMod 2) = 0 := by
-    simp only [iform, Int.cast_sum, Int.cast_mul]
-    rw [← Finset.sum_product']
-    refine Finset.sum_involution (fun p _ => (p.2, p.1)) ?_ ?_ ?_ ?_
-    · rintro ⟨i, j⟩ -
-      simp only
-      rw [symmetrizedCartan_symm τ j i]
-      ring_nf
-      have h2 : (2 : ZMod 2) = 0 := by decide
-      rw [show ((v i : ZMod 2) * ((τ.symmetrizedCartan i j : ℤ) : ZMod 2) * (v j : ZMod 2) * 2) = 0 by
-        rw [h2, mul_zero]]
-    · rintro ⟨i, j⟩ - hne heq
-      simp only [Prod.mk.injEq] at heq
-      obtain ⟨rfl, -⟩ := heq
-      apply hne
-      simp only
-      rw [symmetrizedCartan_apply, Tag.cartan_self]
-      push_cast
-      have h2 : (2 : ZMod 2) = 0 := by decide
-      rw [h2, mul_zero, mul_zero, zero_mul]
-    · intro _ _
-      exact Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-    · intro _ _
-      rfl
-  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1 key
 
 open Matrix in
 theorem exists_sep_neg_one {k : Type} [Field k] (h2 : (2 : k) ≠ 0)

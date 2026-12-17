@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.TwoA.Fischer.AffineCayleyOrbits
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +22,7 @@ theorem not_commute_conj_of_orderOf {L : Type*} [Group L] {t a : L} (ht : t * t 
   have h3' : (t * a) ^ 3 = 1 := by
     rw [← h3]
     exact pow_orderOf_eq_one _
-  have hbraid := braid_of_pow_three_eq_one ht ha h3'
+  have hbraid := braid_of_order_three ht ha h3'
   rw [inv_eq_of_mul_eq_one_right ha, hbraid] at hc
   have h1 : t * (t * a * t) = a * t := by rw [← mul_assoc, ← mul_assoc, ht, one_mul]
   have h2 : t * a * t * t = t * a := by rw [mul_assoc, ht, mul_one]
@@ -47,8 +49,8 @@ theorem commute_conj_of_pow_four {L : Type*} [Group L] {t u : L} (ht : t * t = 1
 theorem commute_conj_mul_of_pow_three {L : Type*} [Group L] {t a b : L} (ht : t * t = 1)
     (ha : a * a = 1) (hb : b * b = 1) (hab : Commute a b) (h3a : (t * a) ^ 3 = 1)
     (h3b : (t * b) ^ 3 = 1) : Commute t (a * b * t * (a * b)⁻¹) := by
-  have h4 := pow_four_eq_one_of_braid ha hb ht hab.eq (braid_of_pow_three_eq_one ht ha h3a)
-    (braid_of_pow_three_eq_one ht hb h3b)
+  have h4 := pow_four_eq_one_of_braid ha hb ht hab.eq (braid_of_order_three ht ha h3a)
+    (braid_of_order_three ht hb h3b)
   have hu : a * b * (a * b) = 1 := by
     rw [show a * b * (a * b) = a * (b * a) * b by group, ← hab.eq,
       show a * (a * b) * b = a * a * (b * b) by group, ha, hb, one_mul]
@@ -67,7 +69,7 @@ variable (hS : IsFischerSlice act lab Y)
 include hS
 
 theorem lab_mul_self {y : V} (hy : y ∈ Y) : lab y * lab y = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two (hS.orderOf_lab y hy)
+  mul_self_of_orderOf_eq_two (hS.orderOf_lab y hy)
 
 theorem orderOf_lab_mul_of_mem_omega {C : Set V} (hC : IsSliceMaxClique lab Y C) {x : V}
     (hx : x ∈ hexadFiber lab Y C ∅) {a : V} (ha : a ∈ C) : orderOf (lab x * lab a) = 3 := by
@@ -189,7 +191,7 @@ theorem act_lab_eq_act_lab {x : V} (hx : x ∈ hexadFiber lab Y C ∅) {a : V} (
     (hS.mapsTo _ (lab_mem_sliceGroup haY) x hx.1) ?_
   rw [hS.lab_act, hS.lab_act, inv_eq_of_mul_eq_one_right (hS.lab_mul_self hx.1),
     inv_eq_of_mul_eq_one_right (hS.lab_mul_self haY)]
-  exact (braid_of_pow_three_eq_one (hS.lab_mul_self hx.1) (hS.lab_mul_self haY)
+  exact (braid_of_order_three (hS.lab_mul_self hx.1) (hS.lab_mul_self haY)
     (hS.pow_three_lab_mul_of_mem_omega hC hx ha)).symm
 
 omit [CFSG.IsElementaryAbelian 2 (Subgroup.closure (lab '' C))] in

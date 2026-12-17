@@ -22,14 +22,6 @@ theorem card_map_subgroupOf_dvd {Lb P : Subgroup Q} (hPL : P ≤ Lb) :
   rwa [show Nat.card (P.subgroupOf Lb) = Nat.card P from
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPL).toEquiv] at h
 
-theorem mem_normalizer_inf {A B : Subgroup Q} {x : Q}
-    (hA : x ∈ Subgroup.normalizer (A : Set Q)) (hB : x ∈ Subgroup.normalizer (B : Set Q)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  exact ⟨fun hy => ⟨(hA y).mp hy.1, (hB y).mp hy.2⟩,
-    fun hy => ⟨(hA y).mpr hy.1, (hB y).mpr hy.2⟩⟩
-
 theorem not_three_dvd_index_of_card {A J : Subgroup Q} (hAJ : A ≤ J) (hA : Nat.card A = 9)
     (hJ : ¬ 27 ∣ Nat.card J) : ¬ 3 ∣ (A.subgroupOf J).index := by
   intro h3

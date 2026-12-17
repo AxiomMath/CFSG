@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NormalizerGeometry
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankTransport
 public import CFSG.Assembly.OrderReductions.InvolutionGraph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.OrderReductions.InvolutionGraph
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_one (U : Subgroup G) :
-    U.map (MulAut.conj (1 : G)).toMonoidHom = U := by
-  have hhom : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, one_mul, inv_one, mul_one,
-      MonoidHom.id_apply]
-  rw [hhom, Subgroup.map_id]
 
 @[expose] def conjugateInvolutions (U : Subgroup G) : Set G :=
   Group.conjugatesOfSet ((U : Set G) \ {1})
@@ -66,15 +59,15 @@ theorem distinct_conjugates_inf_eq_bot (U : Subgroup G) (hTI : fusionIsTI U)
   apply Subgroup.map_injective (f := (MulAut.conj a⁻¹).toMonoidHom)
     (MulAut.conj a⁻¹).injective
   rw [Subgroup.map_inf _ _ _ (MulAut.conj a⁻¹).injective,
-    map_conj_map_conj, map_conj_map_conj, inv_mul_cancel]
-  rw [map_conj_one, Subgroup.map_bot]
+    Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel]
+  rw [map_conj_one', Subgroup.map_bot]
   apply hTI (a⁻¹ * b)
   intro heq
   apply hne
   apply Subgroup.map_injective (f := (MulAut.conj a⁻¹).toMonoidHom)
     (MulAut.conj a⁻¹).injective
-  rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel]
-  simpa only [map_conj_one] using heq.symm
+  rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel]
+  simpa only [map_conj_one'] using heq.symm
 
 theorem conjugates_eq_of_common_nonidentity (U : Subgroup G) (hTI : fusionIsTI U)
     (a b : G) {x : G} (hxne : x ≠ 1)
@@ -117,21 +110,21 @@ theorem conjugates_eq_of_normalizing_member (T : Sylow 2 G) (U : Subgroup G)
   let e := MulAut.conj a⁻¹
   have hxU : e x ∈ U := by
     have hmem := Subgroup.mem_map_of_mem e.toMonoidHom hxa
-    rw [map_conj_map_conj, inv_mul_cancel] at hmem
-    rw [map_conj_one] at hmem
+    rw [Subgroup.map_conj_map_conj, inv_mul_cancel] at hmem
+    rw [map_conj_one'] at hmem
     exact hmem
   have hxne' : e x ≠ 1 := fun h => hxne (e.injective (h.trans (map_one e).symm))
   have hxn' : e x ∈ Subgroup.normalizer
       (U.map (MulAut.conj (a⁻¹ * b)).toMonoidHom : Set G) := by
     have hmem := Subgroup.mem_map_of_mem e.toMonoidHom hxn
     rw [Subgroup.map_equiv_normalizer_eq] at hmem
-    rw [map_conj_map_conj] at hmem
+    rw [Subgroup.map_conj_map_conj] at hmem
     exact hmem
   have heq := conjugate_eq_of_mem_normalizer T U hUT hUel hclosed hTI hxU hxne'
     (a⁻¹ * b) hxn'
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel]
-  simpa only [map_conj_one] using heq.symm
+  rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel]
+  simpa only [map_conj_one'] using heq.symm
 
 theorem conjugateInvolutions_inter_normalizer (T : Sylow 2 G) (U : Subgroup G)
     (hUT : U ≤ (T : Subgroup G)) (hUel : IsElemAbelian 2 U)
@@ -144,13 +137,13 @@ theorem conjugateInvolutions_inter_normalizer (T : Sylow 2 G) (U : Subgroup G)
     obtain ⟨g, hxg, hxne⟩ := (mem_conjugateInvolutions_iff U).mp hxD
     have hxN' : x ∈ Subgroup.normalizer
         (U.map (MulAut.conj (1 : G)).toMonoidHom : Set G) := by
-      rw [map_conj_one]
+      rw [map_conj_one']
       exact hxN
     have heq := conjugates_eq_of_normalizing_member T U hUT hUel hclosed hTI g 1
       hxg hxne hxN'
     have hxU : x ∈ U := by
       rw [heq] at hxg
-      simpa only [map_conj_one] using hxg
+      simpa only [map_conj_one'] using hxg
     exact ⟨hxU, by simpa only [Set.mem_singleton_iff] using hxne⟩
   · rintro ⟨hxU, hxne⟩
     exact ⟨Group.subset_conjugatesOfSet ⟨hxU, hxne⟩, U.le_normalizer hxU⟩
@@ -171,13 +164,13 @@ theorem conjugates_eq_of_commuting_members (T : Sylow 2 G) (U : Subgroup G)
       (MulAut.conj y).toMonoidHom := by
     rw [← hfixed]
     exact Subgroup.mem_map_of_mem (MulAut.conj y).toMonoidHom hxa
-  rw [map_conj_map_conj] at hxya
+  rw [Subgroup.map_conj_map_conj] at hxya
   have hnormalizes : y ∈ Subgroup.normalizer
       (U.map (MulAut.conj a).toMonoidHom : Set G) := by
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     change (U.map (MulAut.conj a).toMonoidHom).map (MulAut.conj y).toMonoidHom =
       U.map (MulAut.conj a).toMonoidHom
-    rw [map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     exact (conjugates_eq_of_common_nonidentity U hTI a (y * a) hxne hxa hxya).symm
   exact (conjugates_eq_of_normalizing_member T U hUT hUel hclosed hTI b a
     hyb hyne hnormalizes).symm
@@ -311,11 +304,11 @@ theorem normalizer_in_distinct_conjugate_eq_bot (T : Sylow 2 G) (U : Subgroup G)
   by_contra hne
   have hxN : (x : G) ∈ Subgroup.normalizer
       (U.map (MulAut.conj (1 : G)).toMonoidHom : Set G) := by
-    rw [map_conj_one]
+    rw [map_conj_one']
     exact hx
   have heq := conjugates_eq_of_normalizing_member T U hUT hUel hclosed hTI g 1
     x.property hne hxN
-  exact hg (by simpa only [map_conj_one] using heq)
+  exact hg (by simpa only [map_conj_one'] using heq)
 
 theorem conjugateCommutingGraph_not_preconnected (T : Sylow 2 G) (U : Subgroup G)
     (hUT : U ≤ (T : Subgroup G)) (hU : U ≠ ⊥) (hUel : IsElemAbelian 2 U)
@@ -337,9 +330,9 @@ theorem conjugateCommutingGraph_not_preconnected (T : Sylow 2 G) (U : Subgroup G
       (conjugateCommutingGraph_reachable_iff T U hUT hUel hclosed hTI _ _).mp hreached
     have ha : U.map (MulAut.conj a).toMonoidHom = U := by
       have hz1 : (z : G) ∈ U.map (MulAut.conj (1 : G)).toMonoidHom :=
-        (map_conj_one U).symm ▸ z.property
+        (map_conj_one' U).symm ▸ z.property
       have heq := conjugates_eq_of_common_nonidentity U hTI a 1 hzneG hza hz1
-      simpa only [map_conj_one] using heq
+      simpa only [map_conj_one'] using heq
     have hzg : z' ∈ U.map (MulAut.conj g).toMonoidHom :=
       Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom z.property
     have hz'ne : z' ≠ 1 := by

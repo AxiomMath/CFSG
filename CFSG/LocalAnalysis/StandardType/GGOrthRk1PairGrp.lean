@@ -9,16 +9,8 @@ public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Plane
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Pairs
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
@@ -31,6 +23,11 @@ public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartOne.S12.Hyp
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -128,21 +125,6 @@ section Blocks
 
 variable {K K' : Type} [Field K] [Finite K] [CharP K 2] [Field K'] [Finite K'] [CharP K' 2] {f : ℕ}
 
-private theorem q2cO4g_sl2_closure_involutions_eq_top {F : Type} [Field F] [CharP F 2] :
-    Subgroup.closure {g : Matrix.SpecialLinearGroup (Fin 2) F | g ^ 2 = 1} = ⊤ := by
-  rw [eq_top_iff]
-  rw [← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
-    (K := F) (ι := Fin 2)]
-  refine Subgroup.closure_mono ?_
-  rintro g ⟨t, rfl⟩
-  obtain ⟨i, j, hij, c⟩ := t
-  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
-  change (Matrix.SpecialLinearGroup.transvection hij c) ^ 2 = 1
-  have h := Matrix.SpecialLinearGroup.transvection_add (F := F) hij c c
-  rw [CharTwo.add_self_eq_zero, Matrix.SpecialLinearGroup.transvection_coeff_zero] at h
-  rw [pow_two]
-  exact h.symm
-
 theorem embSUid_range_closure (hf : Nat.card K = 2 ^ f) (hK' : Nat.card K' = (2 ^ f) ^ 2)
     (c : Fin 3) :
     Subgroup.closure {g : SUid (unitaryInvolution K' 2 f) 3 |
@@ -167,7 +149,7 @@ theorem embSUid_range_closure (hf : Nat.card K = 2 ^ f) (hK' : Nat.card K' = (2 
         rw [← map_pow, ht, map_one]
     rw [hset, ← MonoidHom.map_closure (e.symm : Matrix.SpecialLinearGroup (Fin 2) K →*
       SUid (unitaryInvolution K' 2 f) 2) {g : Matrix.SpecialLinearGroup (Fin 2) K | g ^ 2 = 1}]
-    rw [q2cO4g_sl2_closure_involutions_eq_top]
+    rw [sl2_closure_involutions_eq_top]
     exact Subgroup.map_top_of_surjective _ e.symm.surjective
   let ι := embSUid (unitaryInvolution K' 2 f) c
   change Subgroup.closure {g : SUid (unitaryInvolution K' 2 f) 3 |

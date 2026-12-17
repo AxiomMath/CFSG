@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf10U1
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_conj_of_transitive (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subg
       (((TwinADescent.coreAt c M).subgroupOf C).subgroupOf X).map (QuotientGroup.mk' N₀) := by
     rw [AscQuot.map_conjSub]
     exact hy
-  obtain ⟨n, hn, hn'⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd
+  obtain ⟨n, hn, hn'⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd
     (hΛ.conjInvariant x _ hBΛ) hMΛ himg
   rw [← conjSub_mul] at hn'
   exact ⟨_, ⟨_, (n * x).2, rfl⟩, eq_conjSub_of_hull_eq hΩ hc2 hB hM (n * x) hn'⟩
@@ -63,7 +64,7 @@ theorem normalizer_le_normalizer_alpha_of_mem_dComp
   have hNK : Subgroup.normalizer (K : Set Y) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) := fun g hg =>
     hs.centralizer_le hf
-      (T7A.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
+      (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
   intro m hm
   have hmK : x₀⁻¹ * m * x₀ ∈ Subgroup.normalizer (K : Set Y) := by
     rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, conjSub_mul, hx₀,

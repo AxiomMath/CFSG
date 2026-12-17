@@ -91,7 +91,7 @@ theorem sec8_caseB (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
   have hV₁K : ∀ (c : GaloisField 2 nn) (e : M₀.E), e ∈ M₀.img (Sec8V1 M Q Z B t r) →
       c • e ∈ M₀.img (Sec8V1 M Q Z B t r) :=
     fun c e he => (hAmem _).mp (A.smul_mem c ((hAmem e).mpr he))
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZV₁ : Z ≤ Sec8V1 M Q Z B t r := sec8_Z_le_V1 hc t r
   have hV₁Q : Sec8V1 M Q Z B t r ≤ Q := sec8_V1_le_Q hc t r
   have hVV₁ : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r := by
@@ -107,8 +107,8 @@ theorem sec8_caseB (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     sec8_inter_smul_closed (hc := hc) hglob θ ψ hθ hZV₁ hV₁Q hV₁K hgi
   have hgBZ : conjSubgroup g B ⊔ Z = B ⊔ Z := by
     have h1 := (hc.mem_normalizer_LB_iff' hs5.width hs5.n_gt hs5.noA2 hgM).mp hgL
-    have h2 : conjSubgroup g (B ⊔ Z : Subgroup G) = B ⊔ Z := conjSubgroup_eq_self_iff.mpr h1
-    rwa [conjSubgroup_sup', hc.conj_Z_eq hgM] at h2
+    have h2 : conjSubgroup g (B ⊔ Z : Subgroup G) = B ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h1
+    rwa [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hgM] at h2
   have huD₀ : ∃ d : ↥(Vt M (LB M Q B) B Z t), (d : G) ∈ D₀ ∧ secVec ψ d = u := by
     obtain ⟨b, hbB, hbu⟩ := (hBiff u).mpr ⟨1, (one_smul K u).symm⟩
     refine ⟨b, Subgroup.mem_inf.mpr ⟨b.2, ?_⟩, hbu⟩
@@ -146,7 +146,7 @@ theorem sec8_caseB (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
   have hS₀ : ∀ l ∈ LB M Q B, l ∈ S₀ ↔ ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅v, l⁆ ∈ D₀ :=
     fun l hl => ⟨fun h => h.2, fun h => ⟨hl, h⟩⟩
   set S : Subgroup G := conjSubgroup g S₀ with hSdef
-  have hgLeq : conjSubgroup g (LB M Q B) = LB M Q B := conjSubgroup_eq_self_iff.mpr hgL
+  have hgLeq : conjSubgroup g (LB M Q B) = LB M Q B := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgL
   have hSL : S ≤ LB M Q B := by
     have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hS₀L
     rw [← hgLeq]
@@ -179,13 +179,13 @@ theorem sec8_caseB (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
   have h2 := sec8_card_isotropic_sub hpts ht hSL hS_iso
   have h4 := sec8_card_index hpts ht _ (sec8_isSecMod_psi hpts ψ hψ) hZD₀ hD₀V hDK₀ huD₀ hDu₀
     hS₀L hS₀
-  have h3 : Nat.card ↥S₀ = Nat.card ↥S := (card_conjSubgroup g S₀).symm
+  have h3 : Nat.card ↥S₀ = Nat.card ↥S := (natCard_conjSubgroup g S₀).symm
   have h5 : Nat.card Z ^ (m + 1) ≤ Nat.card ↥D₀ := by
     have e1 : conjSubgroup g D₀ = conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓
         Sec8V1 M Q Z B t r := by
       rw [hD₀, conjSubgroup_inf, ← CFSG.RankThree.GF2n.conjSubgroup_mul, mul_inv_cancel,
         CFSG.RankThree.GF2n.conjSubgroup_one]
-    have e2 : Nat.card ↥D₀ = Nat.card ↥(conjSubgroup g D₀) := (card_conjSubgroup g D₀).symm
+    have e2 : Nat.card ↥D₀ = Nat.card ↥(conjSubgroup g D₀) := (natCard_conjSubgroup g D₀).symm
     rw [e2, e1, inf_comm]
     exact hcard
   have hq : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
@@ -224,7 +224,7 @@ theorem sec8_caseA_large (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   have hgLmem : ∀ l ∈ LB M Q B, g * l * g⁻¹ ∈ LB M Q B :=
     fun l hl => (Subgroup.mem_normalizer_iff.mp hgL l).mp hl
   obtain ⟨K, fK, finK, hchar, φ, hn, ψ, u, u', hpts, -⟩ := sec8_natdata h34 hRoot hs hr hmSp
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZg : conjSubgroup g⁻¹ Z = Z := hc.conj_Z_eq hgi
   have hcomm : ∀ l ∈ LB M Q B, ∀ v ∈ Vt M (LB M Q B) B Z t,
       ⁅v, l⁆ ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t) := by
@@ -255,7 +255,7 @@ theorem sec8_caseA_large (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
       CFSG.RankThree.GF2n.conjSubgroup_one]
   have e2 : Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ conjSubgroup g⁻¹ (Vt M (LB M Q B) B Z t)) =
       Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t)) := by
-    rw [← card_conjSubgroup g, e1, inf_comm]
+    rw [← natCard_conjSubgroup g, e1, inf_comm]
   rw [← e2]
   refine lt_of_lt_of_le ?_ hcard
   have hm := hpts.two_le

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourFiveD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem mSet_conjSub_self {P M A : Subgroup (MulAut V)} {g : MulAut V} (hg : g �
     exact ⟨⟨p * g, P.mul_mem hp hg, (conjSub_mul p g M).symm⟩, hle⟩
   · rintro ⟨⟨q, hq, rfl⟩, hle⟩
     refine ⟨⟨q * g⁻¹, P.mul_mem hq (P.inv_mem hg), ?_⟩, hle⟩
-    rw [conjSub_mul, FourTwoTools.conjSub_inv_conjSub]
+    rw [conjSub_mul, E1.conjSub_inv_left_cancel]
 
 omit [Finite V] in
 theorem lamSet_conjSub_self {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAut V))}
@@ -50,7 +52,7 @@ theorem four_sixteen {P : Subgroup (MulAut V)}
   obtain ⟨g, hg, L, hL, hAL, hAg, hLg⟩ := four_twelve h.toHyp42 hV hA hAc
   have hL' := hL
   obtain ⟨-, ⟨n, hn1, hSL⟩, -, -⟩ := hL'
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 (h.elemAb A hA)
+  have hA2 : IsPGroup 2 A := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h.elemAb A hA)
   obtain ⟨T', hAT', hT'⟩ := h.toHyp42.exists_conj hg hA2 hAg
   have h' : Hyp43 P D T' (conjSub g M) := { toHyp42 := hT', max := h.max }
   set N : Subgroup (MulAut V) := Subgroup.centralizer (A : Set (MulAut V)) ⊓ P with hN
@@ -69,9 +71,9 @@ theorem four_sixteen {P : Subgroup (MulAut V)}
     ⟨Subgroup.mem_centralizer_iff.2 fun a ha => hE₂2.1.1 a (hAE₂ ha) x hx,
       (iSup₂_le fun Y hY => h.le Y hY.1 : E₂ ≤ P) hx⟩
   obtain ⟨S₁, hS₁, hE₂S₁⟩ :=
-    Glauberman.exists_isSylowOf_ge (isPGroup_of_isElemAbelian2 hE₂2.1) hE₂N
+    Glauberman.exists_isSylowOf_ge (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hE₂2.1) hE₂N
   obtain ⟨k, hkN, hk⟩ := Glauberman.exists_conj_le_of_isSylowOf hS₁
-    (isPGroup_of_isElemAbelian2 hAB) hABN
+    (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hAB) hABN
   have hkP : k ∈ P := hkN.2
   have hkc : k ∈ Subgroup.centralizer (A : Set (MulAut V)) := hkN.1
   have hkc' : k⁻¹ ∈ Subgroup.centralizer (A : Set (MulAut V)) :=
@@ -81,7 +83,7 @@ theorem four_sixteen {P : Subgroup (MulAut V)}
   have hkA' : conjSub k⁻¹ A = A :=
     conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer (A : Set (MulAut V)) hkc')
   have hsupk : conjSub k (A ⊔ B) = A ⊔ conjSub k B := by
-    rw [conjSub_sup, hkA]
+    rw [RonanE111.wr_conjSub_sup, hkA]
   have hd : dInter D S₁ = dInter D T' :=
     h'.toHyp42.dInter_eq_of_le (hS₁.1.trans hNP) hS₁.2.1 fun Y hY => (hE₂T Y hY).trans hE₂S₁
   have hk' : conjSub k (A ⊔ B) ≤ S₁ := hk
@@ -95,10 +97,10 @@ theorem four_sixteen {P : Subgroup (MulAut V)}
     rwa [hd] at this
   by_cases hXA : conjSub k X = A
   · left
-    rw [← FourTwoTools.conjSub_inv_conjSub k X, hXA, hkA']
+    rw [← E1.conjSub_inv_left_cancel k X, hXA, hkA']
   · right
     have hBA' : conjSub k B ≠ A := fun e => hBA (by
-      rw [← FourTwoTools.conjSub_inv_conjSub k B, e, hkA'])
+      rw [← E1.conjSub_inv_left_cancel k B, e, hkA'])
     have hL'' : L ∈ lamSet P D (conjSub g M) := by
       rw [lamSet_conjSub_self hg]
       exact hL
@@ -118,7 +120,7 @@ theorem four_sixteen {P : Subgroup (MulAut V)}
     have hXle : conjSub k X ≤ conjSub k B := by
       intro x hx
       have hx' : x ∈ A ⊔ conjSub k B := hsupk ▸ conjSub_mono k hXAB hx
-      obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup' hcommA hx'
+      obtain ⟨a, ha, b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommA hx'
       have hac : ∀ l ∈ L, l * a = a * l := by
         intro l hl
         have e1 := hc2 l hl (a * b') hx

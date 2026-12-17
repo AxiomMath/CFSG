@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.RankThree.PartOne.N143.HighEvenU
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.LocalAnalysis.RankThreeUC.K37HDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.RankThree.PartTwo.Sec4.Census
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.Assembly.LowTwoRank
 open TauCeti
-
-private theorem card_eq_two_aux {q : PrimePower} (h : q.card = 2) : q.p = 2 ∧ q.exponent = 1 := by
-  rw [PrimePower.card_def] at h
-  have hp : q.p ∣ 2 := by
-    have : q.p ∣ q.p ^ q.exponent := dvd_pow_self q.p q.exponent_pos.ne'
-    rw [h] at this
-    exact this
-  have hp2 : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hp
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h
-  have : (2 : ℕ) ^ q.exponent = 2 ^ 1 := by rw [h]; norm_num
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) this
 
 theorem k37Rest₂Two_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : K37Rest₂Two := by
   intro X _ _ K E S hs hO
@@ -45,7 +34,7 @@ theorem k37Rest₂Two_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : K37
     · have := hrange'.2
       omega
     · omega
-  obtain ⟨hp2, hf1⟩ := card_eq_two_aux hq2
+  obtain ⟨hp2, hf1⟩ := primePower_card_two hq2
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hU := CFSG.RankThree.PartTwo.Census.unitaryFieldData_galoisField q.p q.exponent
     q.exponent_pos

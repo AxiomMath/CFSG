@@ -16,7 +16,7 @@ variable {n : ℕ} {K : Type} [Group K]
 
 theorem AhatData.CoverSetup.center_le_of_doubleCover (C : CoverSetup n K) {σ : Perm (Fin n)}
     {D : Subgroup K} (hD : D.map C.ρ = altFixOf σ) {f : ℕ} (hDc : IsDoubleCoverOfAlt ↥D f)
-    (hf : f = n - σ.support.card) (hf2 : 2 ≤ f) : center K ≤ D := by
+    (hf : f = n - σ.supportFinset.card) (hf2 : 2 ≤ f) : center K ≤ D := by
   intro w hw
   by_contra hwD
   have hw1 : w ≠ 1 := fun h => hwD (h ▸ D.one_mem)
@@ -37,7 +37,7 @@ theorem AhatData.CoverSetup.center_le_of_doubleCover (C : CoverSetup n K) {σ : 
   have hcard : Nat.card ↥D = Nat.card ↥(altFixOf σ) := by
     rw [← hrange]
     exact Nat.card_congr (Equiv.ofInjective φ hinj)
-  have h1 := card_doubleCover hf2 hDc
+  have h1 := cn_card_of_dc hf2 hDc
   have h2 := card_altFixOf_mul_two σ (by omega)
   rw [← hf] at h2
   have h3 := Nat.factorial_pos f
@@ -119,7 +119,7 @@ theorem StdPair.two_le_transCount (M : AhatModel G n L) (M' : AhatModel G n L') 
   have hm0 : transCount σ ≠ 0 := by
     intro h0
     rw [h0] at hsupp
-    exact hσ1 (Equiv.Perm.card_support_eq_zero.1 (by omega))
+    exact hσ1 (Equiv.Perm.card_supportFinset_eq_zero.1 (by omega))
   have hm1 : transCount σ = 1 := by omega
   rw [hm1] at hsupp
   have hf : 5 ≤ n - 2 * 1 := by omega

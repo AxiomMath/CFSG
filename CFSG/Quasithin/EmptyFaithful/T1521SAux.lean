@@ -13,16 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem conjJoin_le_of_le {S K P : Subgroup G} (hK : K ≤ P) (hS : S ≤ P) : conjJoin S K ≤ P := by
-  refine iSup_le fun s => ?_
-  rintro _ ⟨x, hx, rfl⟩
-  simpa using P.mul_mem (P.mul_mem (hS s.2) (hK hx)) (P.inv_mem (hS s.2))
-
-theorem le_conjJoin {S K : Subgroup G} : K ≤ conjJoin S K := by
-  intro x hx
-  refine Subgroup.mem_iSup_of_mem (⟨1, S.one_mem⟩ : S) ?_
-  exact ⟨x, hx, by simp⟩
-
 theorem mem_normalizer_conjJoin_of_orbits {X S L : Subgroup G} (hSX : S ≤ X)
     (horb : conjSubgroupsBy X L = conjSubgroupsBy S L) {y : G} (hy : y ∈ X) :
     y ∈ Subgroup.normalizer (conjJoin S L : Set G) := by
@@ -51,11 +41,6 @@ theorem mem_normalizer_conjJoin_of_orbits {X S L : Subgroup G} (hSX : S ≤ X)
   refine ⟨fun hh => key y hy h hh, fun hh => ?_⟩
   have := key y⁻¹ (X.inv_mem hy) _ hh
   simpa [mul_assoc] using this
-
-theorem oTwoUpper_oTwoUpper1521 (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2
 
 variable [Finite G]
 

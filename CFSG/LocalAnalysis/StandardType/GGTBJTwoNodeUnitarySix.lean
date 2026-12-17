@@ -248,7 +248,7 @@ theorem exists_centralizer_subgroup_of_unitary_six_side
     J ≤ X ∧ Bs ≤ Subgroup.normalizer (J : Set G) ∧
       ∃ C : Subgroup G, C ≤ Bs ∧ IsComponentOf J (X ⊓ Subgroup.centralizer (C : Set G)) := by
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hH.2.2.1.1
+    ggInnerDiagOn_le_normalizer hH.2.2.1.1
   have hBs : IsElemAbelian 3 Bs := hH.1.tableB_facts.2.1
   have hNJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub (fun a ha b hb =>

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Rep
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainBasic
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreOrthRows
 public import CFSG.LocalAnalysis.StandardType.FS81.HMCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 

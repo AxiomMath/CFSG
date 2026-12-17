@@ -34,48 +34,6 @@ end Orbit
 
 variable {G : Type} [Group G]
 
-private theorem quad_pi_one {Q Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
-    (M₀ : Tim79.QuadModel Q Z K γ) : M₀.π 1 = 0 := by
-  have h := M₀.π_mul 1 Q.one_mem 1 Q.one_mem
-  rw [mul_one] at h
-  exact left_eq_add.mp h
-
-private theorem quad_pi_inv {Q Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
-    (M₀ : Tim79.QuadModel Q Z K γ) {x : G} (hx : x ∈ Q) : M₀.π x⁻¹ = -M₀.π x := by
-  have h := M₀.π_mul x hx x⁻¹ (Q.inv_mem hx)
-  rw [mul_inv_cancel, quad_pi_one] at h
-  exact (neg_eq_of_add_eq_zero_right h.symm).symm
-
-private theorem commutatorElement_mul_of_commute {z₁ z₂ r₁ r₂ : G} (h11 : Commute z₁ r₁)
-    (h12 : Commute z₁ r₂) (h21 : Commute z₂ r₁) (h22 : Commute z₂ r₂) (hzz : Commute z₁ z₂) :
-    ⁅z₁ * r₁, z₂ * r₂⁆ = ⁅r₁, r₂⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have e1 : z₁ * r₁ * (z₂ * r₂) * (r₁⁻¹ * z₁⁻¹) * (r₂⁻¹ * z₂⁻¹) =
-      (z₁ * z₂ * z₁⁻¹ * z₂⁻¹) * (r₁ * r₂ * r₁⁻¹ * r₂⁻¹) := by
-    have a1 : r₁ * z₂ = z₂ * r₁ := h21.eq.symm
-    have a2 : r₂ * z₁⁻¹ = z₁⁻¹ * r₂ := (h12.inv_left).eq.symm
-    have a3 : r₁ * z₁⁻¹ = z₁⁻¹ * r₁ := (h11.inv_left).eq.symm
-    have a4 : r₁⁻¹ * z₁⁻¹ = z₁⁻¹ * r₁⁻¹ := (h11.inv_inv).eq.symm
-    have a5 : r₂⁻¹ * z₂⁻¹ = z₂⁻¹ * r₂⁻¹ := (h22.inv_inv).eq.symm
-    have a6 : r₁⁻¹ * z₂⁻¹ = z₂⁻¹ * r₁⁻¹ := (h21.inv_inv).eq.symm
-    have a7 : r₂ * z₂⁻¹ = z₂⁻¹ * r₂ := (h22.inv_left).eq.symm
-    have a8 : r₁ * z₂⁻¹ = z₂⁻¹ * r₁ := (h21.inv_left).eq.symm
-    calc z₁ * r₁ * (z₂ * r₂) * (r₁⁻¹ * z₁⁻¹) * (r₂⁻¹ * z₂⁻¹)
-        = z₁ * (r₁ * z₂) * r₂ * (r₁⁻¹ * z₁⁻¹) * (r₂⁻¹ * z₂⁻¹) := by group
-      _ = z₁ * z₂ * r₁ * r₂ * (z₁⁻¹ * r₁⁻¹) * (z₂⁻¹ * r₂⁻¹) := by
-          rw [a1, a4, a5]; group
-      _ = z₁ * z₂ * (r₁ * (r₂ * z₁⁻¹)) * r₁⁻¹ * z₂⁻¹ * r₂⁻¹ := by group
-      _ = z₁ * z₂ * (r₁ * z₁⁻¹) * r₂ * r₁⁻¹ * z₂⁻¹ * r₂⁻¹ := by rw [a2]; group
-      _ = z₁ * z₂ * z₁⁻¹ * r₁ * r₂ * (r₁⁻¹ * z₂⁻¹) * r₂⁻¹ := by rw [a3]; group
-      _ = z₁ * z₂ * z₁⁻¹ * r₁ * (r₂ * z₂⁻¹) * r₁⁻¹ * r₂⁻¹ := by rw [a6]; group
-      _ = z₁ * z₂ * z₁⁻¹ * (r₁ * z₂⁻¹) * r₂ * r₁⁻¹ * r₂⁻¹ := by rw [a7]; group
-      _ = (z₁ * z₂ * z₁⁻¹ * z₂⁻¹) * (r₁ * r₂ * r₁⁻¹ * r₂⁻¹) := by rw [a8]; group
-  rw [e1]
-  have hz : z₁ * z₂ * z₁⁻¹ * z₂⁻¹ = 1 := by
-    rw [hzz.eq]
-    group
-  rw [hz, one_mul]
-
 theorem genByB_of_uniform_E3L [Finite G]
     (hFE1 : Smith24E3LUniformStatement) {M Q Z B : Subgroup G}
     (IH : Smith1981Below (Nat.card G)) (hc : SmithECfg M Q Z B) (h3L : InCaseE3L M Q Z B)
@@ -114,7 +72,7 @@ theorem genByB_of_uniform_E3L [Finite G]
       rw [d.equivariant s b (hB'.le hb), hbv', map_smul]
       congr 1
       rw [show (φ s) (g₀ (p0 K)) = ((φ s) * g₀) (p0 K) from rfl, hs, inv_mul_cancel_right]
-    | zero => exact ⟨1, R.one_mem, by rw [quad_pi_one, map_zero]⟩
+    | zero => exact ⟨1, R.one_mem, by rw [Tim79.QuadModel.pi_one, map_zero]⟩
     | add v₁ v₂ _ _ h₁ h₂ =>
       obtain ⟨r₁, hr₁, e₁⟩ := h₁
       obtain ⟨r₂, hr₂, e₂⟩ := h₂
@@ -125,7 +83,7 @@ theorem genByB_of_uniform_E3L [Finite G]
     obtain ⟨r, hr, e⟩ := hsurj (ψ (M₀.π x))
     refine ⟨r, hr, (M₀.π_ker _ (Q.mul_mem hx (Q.inv_mem (hRQ hr)))).mp ?_⟩
     have e' : M₀.π r = M₀.π x := ψ.injective e
-    rw [M₀.π_mul x hx r⁻¹ (Q.inv_mem (hRQ hr)), quad_pi_inv M₀ (hRQ hr), e', add_neg_cancel]
+    rw [M₀.π_mul x hx r⁻¹ (Q.inv_mem (hRQ hr)), Tim79.QuadModel.pi_inv M₀ (hRQ hr), e', add_neg_cancel]
   have hZc : ∀ z ∈ Z, ∀ y ∈ Q, Commute z y := by
     intro z hz y hy
     have hz' : z ∈ cen Q := hc.ctx.hyp.hZ ▸ hz
@@ -142,7 +100,7 @@ theorem genByB_of_uniform_E3L [Finite G]
     obtain ⟨rb, hrb, hzb⟩ := hZR b hb
     have e : ⁅a, b⁆ = ⁅(a * ra⁻¹) * ra, (b * rb⁻¹) * rb⁆ := by
       rw [inv_mul_cancel_right, inv_mul_cancel_right]
-    rw [e, commutatorElement_mul_of_commute (hZc _ hza _ (hRQ hra)) (hZc _ hza _ (hRQ hrb))
+    rw [e, pt_commutator_mul (hZc _ hza _ (hRQ hra)) (hZc _ hza _ (hRQ hrb))
       (hZc _ hzb _ (hRQ hra)) (hZc _ hzb _ (hRQ hrb)) (hZc _ hza _ (hZQ hzb))]
     exact Subgroup.commutator_mem_commutator hra hrb |> fun h => (Subgroup.commutator_le_self R h)
   refine le_antisymm ?_ hRQ

@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,41 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w16g_commSub_map_conj (g : MulAut W) (J : Subgroup W)
-    (A : Subgroup (MulAut W)) :
-    commSub (J.map g.toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) =
-      (commSub J A).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x', ⟨x, hx, rfl⟩, w', ⟨w, hw, rfl⟩, rfl⟩
-    refine ⟨x w * w⁻¹, ⟨x, hx, w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨c₀, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-    refine ⟨(MulAut.conj g).toMonoidHom x, ⟨x, hx, rfl⟩, g w, ⟨w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-
-omit [Finite W] in
-private theorem w16g_map_conj_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map (g⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : (g⁻¹).toMonoidHom.comp g.toMonoidHom = MonoidHom.id W := by
-    ext w
-    exact MulEquiv.symm_apply_apply g w
-  rw [h, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16g_map_conj_inv' (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : g.toMonoidHom.comp (g⁻¹).toMonoidHom = MonoidHom.id W := by
-    ext w
-    exact MulEquiv.apply_symm_apply g w
-  rw [h, Subgroup.map_id]
 
 omit [Finite W] in
 private theorem w16g_commute_of_commutator_eq_bot {A C : Subgroup (MulAut W)}
@@ -64,22 +32,6 @@ private theorem w16g_conj_mem_of_commutator_eq_bot {A C : Subgroup (MulAut W)}
   exact hc
 
 omit [Finite W] in
-private theorem w16g_centralizer_sup (A B : Subgroup (MulAut W)) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup (MulAut W)) : Set (MulAut W)) =
-      Subgroup.centralizer (A : Set (MulAut W)) ⊓
-        Subgroup.centralizer (B : Set (MulAut W)) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun y hy => h y (Or.inl hy), fun y hy => h y (Or.inr hy)⟩
-  · rintro ⟨h1, h2⟩ y (hy | hy)
-    · exact h1 y hy
-    · exact h2 y hy
-
-omit [Finite W] in
 private theorem w16g_commutator_sup_eq_bot {A B C : Subgroup (MulAut W)}
     (hAC : ⁅A, C⁆ = ⊥) (hBC : ⁅B, C⁆ = ⊥) : ⁅A ⊔ B, C⁆ = ⊥ := by
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -95,15 +47,6 @@ private theorem w16g_commutator_sup_sup_eq_bot {A B C D : Subgroup (MulAut W)}
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hBC))
     (sup_le (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hAD)
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hBD))
-
-omit [Finite W] in
-private theorem w16g_commutator_sup_sup_self {A B : Subgroup (MulAut W)}
-    (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (Subgroup.commutator_le_of_le le_rfl le_rfl) (sup_le ?_ ?_)
-  · calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 omit [Finite W] in
 private theorem w16g_commSub_top_ne_bot {H : Subgroup (MulAut W)} (hH : H ≠ ⊥) :
@@ -143,16 +86,16 @@ private theorem w16g_isComponentOf_map_conj {A B : Subgroup (MulAut W)} (e : Mul
     (h : IsComponentOf A B) :
     IsComponentOf (A.map (MulAut.conj e).toMonoidHom) (B.map (MulAut.conj e).toMonoidHom) :=
   ⟨Subgroup.map_mono h.1,
-    CFSG.ComponentClassification.Components.chain_map (MulAut.conj e).toMonoidHom h.2.1,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    GLTheoremA.I142N.isSubnormal_map (MulAut.conj e).toMonoidHom h.2.1,
+    Open.IsQuasisimple.of_mulEquiv
       (A.equivMapOfInjective (MulAut.conj e).toMonoidHom (MulAut.conj e).injective).symm h.2.2⟩
 
 omit [Finite W] in
 private theorem w16g_isComponentOf_subgroupOf_top {A Y : Subgroup (MulAut W)}
     (hA : IsComponentOf A Y) : IsComponentOf (A.subgroupOf Y) ⊤ := by
-  refine ⟨le_top, ?_, CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  refine ⟨le_top, ?_, Open.IsQuasisimple.of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe hA.1) hA.2.2⟩
-  exact CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hA.2.1.subgroupOf
+  exact IsSubnormal.of_mathlib hA.2.1.subgroupOf
 
 private theorem w16g_commutator_eq_bot_of_components {Y A B : Subgroup (MulAut W)}
     (hA : IsComponentOf A Y) (hB : IsComponentOf B Y) (hne : A ≠ B) : ⁅A, B⁆ = ⊥ := by
@@ -199,16 +142,16 @@ private theorem w16g_isIrrOn_map_conj {X : Subgroup (MulAut W)} {U : Subgroup W}
       simp [MulAut.mul_apply]
     have hJ'le : J.map (g⁻¹).toMonoidHom ≤ U := by
       have hmono := Subgroup.map_mono (f := (g⁻¹).toMonoidHom) hJle
-      rwa [w16g_map_conj_inv] at hmono
+      rwa [w16g_map_map_inv] at hmono
     rcases hirr (J.map (g⁻¹).toMonoidHom) hJ'stab bot_le hJ'le with h | h
     · left
       have h' : (J.map (g⁻¹).toMonoidHom).map g.toMonoidHom = (⊥ : Subgroup W) := by
         rw [h, Subgroup.map_bot]
-      rwa [w16g_map_conj_inv'] at h'
+      rwa [w16g_map_map_inv'] at h'
     · right
       have h' : (J.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U.map g.toMonoidHom := by
         rw [h]
-      rwa [w16g_map_conj_inv'] at h'
+      rwa [w16g_map_map_inv'] at h'
 
 omit [Finite W] in
 private theorem w16g_factor_commSub_eq {H K₁ K₂ : Subgroup (MulAut W)}
@@ -242,7 +185,7 @@ private theorem w16g_shared_factor_false (hW : ∀ w : W, w * w = 1)
     (hAne : A ≠ ⊥) (hCne : C ≠ ⊥)
     (hirrAB : IsIrrOn (A ⊔ B) (commSub ⊤ (A ⊔ B)) ⊥)
     (hirrAC : IsIrrOn (A ⊔ C) (commSub ⊤ (A ⊔ C)) ⊥) : False := by
-  have hLperf : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := w16g_commutator_sup_sup_self hAperf hBperf
+  have hLperf : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := w16f_commutator_sup_sup_self hAperf hBperf
   have hWfix : commSub ⊤ (A ⊔ B) ⊓ fixV (A ⊔ B) = ⊥ :=
     w16g_inf_fixV_commSub_eq_bot hLperf hirrAB
   have hWA : commSub ⊤ A = commSub ⊤ (A ⊔ B) :=
@@ -339,17 +282,17 @@ theorem s134_clause_one (hW : ∀ w : W, w * w = 1) {Y K : Subgroup (MulAut W)}
   have hK'gne : K'g ≠ ⊥ :=
     K'g.nontrivial_iff_ne_bot.mp
       (CFSG.ComponentClassification.Quasisimple.nontrivial hK'g_comp.2.2)
-  have hLperf : ⁅L, L⁆ = L := w16g_commutator_sup_sup_self hKperf hK'perf
+  have hLperf : ⁅L, L⁆ = L := w16f_commutator_sup_sup_self hKperf hK'perf
   have hLg_eq : Lg = Kg ⊔ K'g := by
     dsimp only [Lg, Kg, K'g, L, K']
     rw [Subgroup.map_sup]
   have hLgperf : ⁅Lg, Lg⁆ = Lg := by
     rw [hLg_eq]
-    exact w16g_commutator_sup_sup_self hKgperf hK'gperf
+    exact w16f_commutator_sup_sup_self hKgperf hK'gperf
   have hW'g_eq : W'g = commSub ⊤ Lg := by
     change (commSub ⊤ L).map g.toMonoidHom =
       commSub ⊤ (L.map (MulAut.conj g).toMonoidHom)
-    rw [← w16g_commSub_map_conj g ⊤ L, Subgroup.map_top_of_surjective g.toMonoidHom g.surjective]
+    rw [← UniquenessCase.PartTwo.s16e_two_commSub_map_conj g ⊤ L, Subgroup.map_top_of_surjective g.toMonoidHom g.surjective]
   have hIrG : IsIrrOn Lg W'g ⊥ := w16g_isIrrOn_map_conj hirrL g
   have hIrG' : IsIrrOn (Kg ⊔ K'g) (commSub ⊤ (Kg ⊔ K'g)) ⊥ := by
     rw [← hLg_eq, ← hW'g_eq]

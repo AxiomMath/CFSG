@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CHom
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassLb
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -132,11 +134,6 @@ section Good
 
 variable [Finite K] {p f : ℕ}
 
-theorem charP_of_card (hp : p.Prime) (hK : Nat.card K = p ^ f) : CharP K p := by
-  have := Fintype.ofFinite K
-  have : Fact p.Prime := ⟨hp⟩
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem exists_finset_four (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h3 : p ^ f ≠ 3) : ∃ s : Finset K, s.card = 4 := by
   have := Fintype.ofFinite K
@@ -154,7 +151,7 @@ theorem exists_finset_four (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^
 theorem elementary_good (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (n : ℕ) :
     closure (LinearGroups.elementarySet n K) = ⊤ ∧
       ∀ s ∈ LinearGroups.elementarySet n K, Odd (orderOf s) := by
-  have := charP_of_card hp hK
+  have := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hK
   exact ⟨LinearGroups.special_linear_elementary_generation,
     fun s hs => odd_orderOf_of_mem_elementarySet hp hp2 hs⟩
 
@@ -183,8 +180,5 @@ theorem hgood_SL2SL2 (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
     exact Or.inl isPerfect_prod
 
 end Good
-
-theorem perfect_SL3 : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-  LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
 
 end CFSG.ComponentClassification.GSThmB.Cent516

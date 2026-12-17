@@ -66,7 +66,7 @@ private theorem not_isCyclic_inf_centralizer_of_sylowNoncyclic {G : Type} [Group
   let f : ↥Q →* Bar2 L := (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)
   have hf : Function.Injective f := injective_comp_subgroupOf_mk' hQL hQO2
   have hr : f.range = (Q.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=
-    range_comp_subgroupOf_mk' hQL
+    UC22.uc22r3e5c_bar2_map_range hQL
   have hSf : ∀ s : Bar2 L, s ∈ (S : Subgroup (Bar2 L)) ↔ ∃ x : ↥Q, f x = s := by
     intro s
     rw [hS, ← hr]

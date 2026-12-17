@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 import CFSG.Adapters.GeneralizedFittingTop
+import CFSG.Shared.Adapters.GeneralizedFittingTop
 
 public section
 
@@ -18,12 +19,6 @@ open scoped commutatorElement
 
 section Helpers
 
-private theorem isComponentOf_conjSub_top {Y : Type*} [Group Y] {L : Subgroup Y}
-    (hL : Open.IsComponentOf L ⊤) (t : Y) : Open.IsComponentOf (B6.conjSub t L) ⊤ :=
-  (CFSG.Adapters.isComponentOf_top_iff _).2
-    (CFSG.GorensteinWalter.fstar_isComponentOf_conjugateSubgroup_of_mem
-      ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) t (Subgroup.mem_top t))
-
 private theorem conjSub_le_centralizer_of_not_mem_normalizer {Y : Type*} [Group Y] [Finite Y]
     {L : Subgroup Y} (hL : Open.IsComponentOf L ⊤) {t : Y}
     (ht : t ∉ Subgroup.normalizer (L : Set Y)) :
@@ -32,7 +27,7 @@ private theorem conjSub_le_centralizer_of_not_mem_normalizer {Y : Type*} [Group 
     ht (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
     (CFSG.GorensteinWalter.component_commute_of_ne
-      ((CFSG.Adapters.isComponentOf_top_iff _).1 (isComponentOf_conjSub_top hL t))
+      ((CFSG.Adapters.isComponentOf_top_iff _).1 (AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL t))
       ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) hne)
 
 end Helpers

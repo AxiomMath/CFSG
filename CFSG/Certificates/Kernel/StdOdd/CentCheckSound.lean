@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.StdOdd.ChainSound
 public import Certificates.Data.Kernel.StdOdd.ChainRef
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -32,8 +33,6 @@ theorem lenN_splitPl (N bw w k : ℕ) : lenN (splitPl N bw w k) = k := by
 
 theorem lenN_vecsPl (vs : List ℕ) : lenN (vecsPl vs) = 156 := lenN_recL _ 156 0
 
-theorem one_testBit (n : ℕ) : Nat.testBit 1 n = decide (0 = n) := Nat.testBit_two_pow (n := 0) (m := n)
-
 theorem vecsRow_bit (c i : ℕ) : ∀ (vs : List ℕ) (r acc : ℕ),
     (List.rec (motive := fun _ => Nat → Nat → Nat) (fun _ acc => acc)
       (fun v _ ih r acc =>
@@ -47,7 +46,7 @@ theorem vecsRow_bit (c i : ℕ) : ∀ (vs : List ℕ) (r acc : ℕ),
         forceN (Nat.lor acc (Nat.shiftLeft (Nat.land (Nat.shiftRight v c) 1) r)) (ih (Nat.succ r)))
       vs (r + 1))).testBit i = _
     rw [forceN_eq, vecsRow_bit c i vs (r + 1), Nat.testBit_or, Nat.testBit_shiftLeft,
-      Nat.testBit_and, Nat.testBit_shiftRight, one_testBit, List.length_cons, Bool.or_assoc]
+      Nat.testBit_and, Nat.testBit_shiftRight, tbUT_one, List.length_cons, Bool.or_assoc]
     congr 1
     rcases Nat.lt_trichotomy i r with h | rfl | h
     · simp [show ¬ r ≤ i by omega, show ¬ r + 1 ≤ i by omega]

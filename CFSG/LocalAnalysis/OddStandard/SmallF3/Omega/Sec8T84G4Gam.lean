@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AS
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G4Lm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G4Tw
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -74,7 +77,7 @@ theorem sec8t84g_gamma_two (F : Sec8T84Base) (hSw : Sec8T84OuterSwaps)
   have hkL : k ∈ centralizer (L : Set G) := by
     rcases hk with hk1 | hk1 <;> rw [hk1]
     · exact one_mem _
-    · exact sec8t84g4_mem_centralizer_of_le hLC
+    · exact mem_centralizer_of_le_centralizer hLC
   have hkz : k ∈ zpowers t := by
     rcases hk with hk1 | hk1 <;> rw [hk1]
     · exact one_mem _
@@ -107,11 +110,11 @@ theorem sec8t84g_gamma_two (F : Sec8T84Base) (hSw : Sec8T84OuterSwaps)
   have hdE : k * r ∈ normalizer (E : Set G) := h.T_syl.1 (hTle hdT)
   obtain ⟨hdV1, hdV2, hdF1, hdF2⟩ := sec8t84g4_norm_VF D _ hdT
   have hdE0 : k * r ∈ normalizer ((F1 ⊔ F2 : Subgroup G) : Set G) :=
-    sec8t84g4_mem_normalizer_sup hdF1 hdF2
+    mem_normalizer_sup_of_mem hdF1 hdF2
   have hdU1 : k * r ∈ normalizer ((V1 ⊔ F1 : Subgroup G) : Set G) :=
-    sec8t84g4_mem_normalizer_sup hdV1 hdF1
+    mem_normalizer_sup_of_mem hdV1 hdF1
   have hdU2 : k * r ∈ normalizer ((V2 ⊔ F2 : Subgroup G) : Set G) :=
-    sec8t84g4_mem_normalizer_sup hdV2 hdF2
+    mem_normalizer_sup_of_mem hdV2 hdF2
   have hE1' : E.map (MulAut.conj (γ * (k * r))).toMonoidHom = F1 ⊔ F2 := by
     rw [sec8t84g4_map_conj_mul hdE]
     exact hE1

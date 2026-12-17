@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.ComponentClassification.CatFactsL4U4
 namespace AltCent
 
 open CFSG Subgroup Equiv Equiv.Perm
-
-theorem comm_swap_of_fix {m : ℕ} {i j : Fin m} {x : Perm (Fin m)} (hi : x i = i) (hj : x j = j) :
-    x * swap i j = swap i j * x := by
-  rw [mul_swap_eq_swap_mul, hi, hj]
 
 theorem false_of_swap {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal] {n : ℕ}
     (hn : n = 5 ∨ n = 6 ∨ n = 7) (eN : ↥N ≃* alternatingGroup (Fin (n + 4))) (hm5 : 5 ≤ n + 4)
@@ -37,9 +35,9 @@ theorem false_of_swap {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal
     rintro _ ⟨y, hy, rfl⟩
     exact hcommα (hJα hy)
   have hXfix := fixes_support_of_perfect hXp hXπ
-    (by rw [support_swap hij, Finset.card_pair hij]; norm_num)
+    (by rw [supportFinset_swap hij, Finset.card_pair hij]; norm_num)
   have hXA' : X ≤ A' := fun x hx => mem_altOff
-    (fun a ha => hXfix x hx a (by rwa [support_swap hij]))
+    (fun a ha => hXfix x hx a (by rwa [supportFinset_swap hij]))
     (le_alternatingGroup_of_perfect hXp hx)
   set A₀ : Subgroup G := A'.comap ψ ⊓ C with hA₀
   have hJA₀ : J ≤ A₀ := fun x hx => ⟨hXA' ⟨x, hx, rfl⟩, hJα hx⟩
@@ -55,7 +53,7 @@ theorem false_of_swap {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal
     rw [mem_centralizer_singleton_iff]
     apply hψinj
     rw [map_mul, map_mul, hπ, hn₀]
-    exact comm_swap_of_fix (apply_eq_of_mem_altOff hy (a := i) (by simp))
+    exact cbz_comm_swap (apply_eq_of_mem_altOff hy (a := i) (by simp))
       (apply_eq_of_mem_altOff hy (a := j) (by simp))
   have hA₀map : A₀.map ψ = A' := le_antisymm (map_le_iff_le_comap.mpr inf_le_left) hA'le
   have hA₀simple : IsSimpleGroup ↥A₀ := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Q3.Q3NFClosure
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -132,7 +133,7 @@ theorem component_cases_exact {Φ : Set (Subgroup G)} (hΦ : SecData3 c Φ)
     (hx : x ∈ (sectionQuotientHom hN).range) (hy : y ∈ L) (hxy : x * y ≠ y * x) :
     ∃ k, L = ((sectionQuotientHom hN).comp (D.hom k)).range ∧ D.kind k ≠ CompData.sl23 := by
   have hθ := sectionQuotientHom_injective hN
-  let Dec := explicitDec ModelFacts.modelClauseZero m11Facts D (sectionQuotientHom hN) hθ
+  let Dec := explicitDec ModelFacts.modelClauseZero MilestoneAssembly.m11Facts D (sectionQuotientHom hN) hθ
     (by
       rintro _ ⟨_, ⟨K, hK, hKY, rfl⟩, rfl⟩
       exact localFamily_not_le_center hΦ hK.1)

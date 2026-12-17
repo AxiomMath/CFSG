@@ -146,7 +146,7 @@ theorem exists_trans_split (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.card K =
   have hd₀S : d₀ ∈ KS11Lie4Proof.d4ShortSL2 K σ.toRingHom := by
     rw [KS11Lie4Proof.d4ShortSL2, Subgroup.mem_comap]
     change trialityTorusHom σ (ω, 1) ∈ _
-    rw [trialityTorusHom_one_right]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst]
     exact trialityOuterTorus_mem_range hσ3 ω
   have hc₀S : c₀ ∈ centralizer ((KS11Lie4Proof.d4ShortSL2 K σ.toRingHom :
       Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
@@ -169,7 +169,7 @@ theorem exists_trans_split (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.card K =
       fin_cases i <;> simp [d4Tuple, Pi.mulSingle_apply, n2] <;> rfl
     rw [triEmb_apply]
     change baseChangeGL (algebraMap K L) (trialityTorusHom σ (ω, ζ ^ 2)) ∈ thetaPair L
-    rw [htup, baseChangeGL_rootDiagUnit]
+    rw [htup, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     convert thetaHom_mem_thetaPair (HSL (Units.map (algebraMap K L).toMonoidHom ω)) using 1
     rw [thetaHom_HSL]
     congr 1

@@ -119,7 +119,7 @@ theorem cos_of {i : Nat} (h2 : 2 ≤ i) (h9 : i ≤ 9) :
   have h := allN_spec kCos (i - 2) (by omega)
   rw [show Nat.add (i - 2) 2 = i by change i - 2 + 2 = i; omega] at h
   unfold cosK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   simp only [bAnd_iff] at h
   have hk := Nat.blt_eq.mp h.1
   exact memCos_of (inF (i := i) (by omega)).1
@@ -231,21 +231,6 @@ theorem slAll {K L N : Nat} {P : Nat → Bool} (hN : N ≤ L * K)
     · exact h0
   have hs : i / L < K := Nat.div_lt_of_lt_mul (by omega)
   exact slK_spec (h _ hs) i (Nat.mul_div_le i L) (by
-    have := Nat.lt_mul_div_succ i hL
-    change i < L * (i / L) + L
-    rw [Nat.mul_succ] at this
-    exact this) hi
-
-theorem peAll {n w m nw k K L N : Nat} {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat}
-    (hN : N ≤ L * K) (h : ∀ s < K, penumSlK n w m nw conj G GI k N T PL POS SRT SRI (Nat.mul L s) L =
-      true) : ∀ i < N, penumPtK n w m nw conj G GI k N T PL POS SRT SRI i = true := by
-  intro i hi
-  have hL : 0 < L := by
-    rcases Nat.eq_zero_or_pos L with h0 | h0
-    · rw [h0, Nat.zero_mul] at hN; omega
-    · exact h0
-  have hs : i / L < K := Nat.div_lt_of_lt_mul (by omega)
-  exact penumSl_spec (h _ hs) i (Nat.mul_div_le i L) (by
     have := Nat.lt_mul_div_succ i hL
     change i < L * (i / L) + L
     rw [Nat.mul_succ] at this
@@ -473,7 +458,7 @@ theorem coverP_spec {NC NQ lo len : Nat} {C Q W : Nat → Nat}
   unfold coverP at h
   rw [List.all_eq_true] at h
   have h5 := h (i - lo) (List.mem_range.2 (by omega))
-  rw [CFSG.KC.BfsPin.strictB_app, show Nat.add lo (i - lo) = i by change lo + (i - lo) = i; omega]
+  rw [CFSG.KS.Raw.strictB_eq, show Nat.add lo (i - lo) = i by change lo + (i - lo) = i; omega]
     at h5
   rw [show Nat.blt i NC = true from Nat.blt_eq.mpr h3, h4] at h5
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h5

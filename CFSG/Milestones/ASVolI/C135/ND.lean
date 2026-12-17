@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Milestones.ASVolI.C135.NC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,8 +14,7 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
-open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q c134Q_le mem_normalizer_centralizer_of_mem
-  dact mem_pCoreOf_iff')
+open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q c134Q_le dact)
 open CFSG.Quasithin.H13.Ch4.C135 (cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
   dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf commutator_mem_Q)
 open scoped Matrix commutatorElement Pointwise
@@ -41,14 +44,6 @@ theorem burnsideC135_sq_of_commute {a w : G} (h : Commute w a) (hw : w * w = 1) 
     _ = (w * w) * (a * a) := by group
     _ = a * a := by rw [hw, one_mul]
 
-theorem burnsideC135_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf] at hA hB ⊢
-  exact and_congr (hA x) (hB x)
-
 variable [Finite G]
 
 namespace burnsideC135_H1
@@ -62,14 +57,14 @@ include H
 omit [CharP F 2] in
 theorem normV : X ≤ Subgroup.normalizer
     ((pCoreOf 2 X ⊓ Subgroup.centralizer (burnsideC135_Wc β 1 : Set G) : Subgroup G) : Set G) :=
-  fun _ hx => burnsideC135_mem_normalizer_inf (le_normalizer_pCoreOf 2 X hx)
-    (mem_normalizer_centralizer_of_mem (H.normW hx))
+  fun _ hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 X hx)
+    (mem_normalizer_centralizer_of_mem_normalizer (H.normW hx))
 
 theorem W₁_le_V : burnsideC135_Wc β 1 ≤
     pCoreOf 2 X ⊓ Subgroup.centralizer (burnsideC135_Wc β 1 : Set G) := by
   obtain ⟨hsq₁, -⟩ := burnsideC135_W_sq H.dsg
   exact fun w hw => ⟨H.Q_le (burnsideC135_Wc_le 1 hw),
-    Subgroup.mem_centralizer_iff.mpr fun w' hw' => burnsideC135_comm_of_sq hsq₁ hw' hw⟩
+    Subgroup.mem_centralizer_iff.mpr fun w' hw' => four_comm hsq₁ hw' hw⟩
 
 theorem mem_W₁_of_commute {q : G} (hq : q ∈ c134Q X L)
     (hqc : q ∈ Subgroup.centralizer (burnsideC135_Wc β 1 : Set G)) : q ∈ burnsideC135_Wc β 1 := by
@@ -102,8 +97,8 @@ theorem mem_W₁_of_commute {q : G} (hq : q ∈ c134Q X L)
       have h2 : ((w : ↥(c134Q X L)) : G) * q * ((w : ↥(c134Q X L)) : G)⁻¹ * q⁻¹ = 1 := by
         rw [Subgroup.mem_centralizer_iff.mp hqc _ hwW]
         group
-      rw [hq12, comm_mul_right' (CFSG.ASVolI.burnsideC135_H1.U_comm' hU hq₁Q),
-        burnsideC135_comm_of_sq hsq₁ hwW hq₁W] at h2
+      rw [hq12, comm_mul_of_comm (CFSG.ASVolI.burnsideC135_H1.U_comm' hU hq₁Q),
+        four_comm hsq₁ hwW hq₁W] at h2
       simpa using h2
     have h2 := H.uc_comm hwW hq₂W
     rw [h1, hwc, hq₂c] at h2
@@ -160,7 +155,7 @@ theorem isElemAbelian_V : IsElemAbelian 2
       have h2 : l * (v * v' * v⁻¹ * v'⁻¹) * l⁻¹ = v * v' * v⁻¹ * v'⁻¹ := by
         rw [e, hconj hv hl, hconj hv' hl]
         exact burnsideC135_comm_of_commute (hcomW hv hw) (hcomW hv' hw) (hcomW hv hw')
-          (hcomW hv' hw') (burnsideC135_comm_of_sq hsq₁ hw hw')
+          (hcomW hv' hw') (four_comm hsq₁ hw hw')
       calc l * (v * v' * v⁻¹ * v'⁻¹) = (l * (v * v' * v⁻¹ * v'⁻¹) * l⁻¹) * l := by group
         _ = v * v' * v⁻¹ * v'⁻¹ * l := by rw [h2]
     rw [H.cent] at hmem
@@ -267,7 +262,7 @@ theorem exists_mul_mem_E {v : G}
       rfl
     have h2 := hDw _ hmul
     rw [h1] at h2
-    rw [← h2, comm_mul_right' (CFSG.ASVolI.burnsideC135_H1.U_comm' (htriv _ (hsQ y')) (hsQ y)),
+    rw [← h2, comm_mul_of_comm (CFSG.ASVolI.burnsideC135_H1.U_comm' (htriv _ (hsQ y')) (hsQ y)),
       burnsideC135_uc_mul (htriv _ (hsQ y)) (htriv _ (hsQ y'))]
   have hrel : ∀ γ : Matrix.SpecialLinearGroup (Fin 3) F, ∃ x : Fin 3 → F, ∀ y,
       (γ : Matrix (Fin 3) (Fin 3) F) *ᵥ D ((γ : Matrix (Fin 3) (Fin 3) F)ᵀ *ᵥ y) =
@@ -337,7 +332,7 @@ theorem exists_mul_mem_E {v : G}
   have hW₁ : ∀ q ∈ burnsideC135_Wc β 1, q * (v * w₀) = (v * w₀) * q := by
     intro q hq
     have h1 : q * v = v * q := Subgroup.mem_centralizer_iff.mp hv.2 q hq
-    have h2 : q * w₀ = w₀ * q := burnsideC135_comm_of_sq hsq₁ hq hw₀W
+    have h2 : q * w₀ = w₀ * q := four_comm hsq₁ hq hw₀W
     calc q * (v * w₀) = (q * v) * w₀ := by group
       _ = v * (q * w₀) := by rw [h1]; group
       _ = (v * w₀) * q := by rw [h2]; group
@@ -362,8 +357,8 @@ theorem E_le_V : pCoreOf 2 X ⊓ Subgroup.centralizer (c134Q X L : Set G) ≤
 omit [CharP F 2] in
 theorem normE : X ≤ Subgroup.normalizer
     ((pCoreOf 2 X ⊓ Subgroup.centralizer (c134Q X L : Set G) : Subgroup G) : Set G) :=
-  fun _ hx => burnsideC135_mem_normalizer_inf (le_normalizer_pCoreOf 2 X hx)
-    (mem_normalizer_centralizer_of_mem (H.normQ hx))
+  fun _ hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 X hx)
+    (mem_normalizer_centralizer_of_mem_normalizer (H.normQ hx))
 
 theorem T_comm_E {t e : G} (ht : t ∈ pCoreOf 2 X)
     (he : e ∈ pCoreOf 2 X ⊓ Subgroup.centralizer (c134Q X L : Set G)) : t * e = e * t := by
@@ -421,7 +416,7 @@ theorem mem_U_of_commute {e l : G}
     intro a ha
     have h1 : a ∈ (slNat α).ker := ha
     rw [burnsideC135_slNat_ker H.surj] at h1
-    have h2 : (a : G) ∈ pCoreOf 2 L := (mem_pCoreOf_iff' a).mpr h1
+    have h2 : (a : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h1
     have h3 : (a : G) ∈ pCoreOf 2 X := MS93.pCoreOf_le_pCoreOf_of_le_normalizer H.le H.normL h2
     have h4 := H.T_comm_E h3 he
     funext i

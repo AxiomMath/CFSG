@@ -4,16 +4,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.Milestones.CL_LIT_SQTK_simple_listBase
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.Family
 
 open CFSG.Quasithin CFSG.SectionRank CFSG.Blueprint CFSG.Assembly.LowTwoRank
-
-theorem isSQTKCat_of_le {G : Type} [Group G] [Finite G] {H L : Subgroup G} (hLH : L ≤ H)
-    (hH : IsSQTKCat ↥H) : IsSQTKCat ↥L :=
-  CFSG.SectionRank.IsSQTKCat.of_le hLH hH
 
 theorem ResidualFamily.of_alt_six {S : Type} [Group S]
     (h : Nonempty (S ≃* alternatingGroup (Fin 6))) : ResidualFamily S := Or.inl h
@@ -51,7 +48,7 @@ theorem familyRestriction
   have hLH : L ≤ H := hL.1
   have hLay : ActorLayer V H T M := hlayer V H T M E hFF hns
   have hZodd : Odd (Nat.card (Subgroup.center ↥L)) := hLay.odd_card_center hL
-  have hSQTK_L : IsSQTKCat ↥L := isSQTKCat_of_le hLH hSQTK
+  have hSQTK_L : IsSQTKCat ↥L := IsSQTKCat.of_le hLH hSQTK
   have hstep : CatalogStepConclusion ↥L := catalogStepHyp ↥L hquasi hSQTK_L hZodd
   have hSQT_S : CFSG.IsStronglyQuasithin (CQ L) := hstep.2 (Subgroup.center ↥L) le_rfl
   refine ⟨?_, hstep.1, hSQT_S⟩
@@ -90,7 +87,7 @@ theorem familyRestriction
       have h3 := hodd V H T M E hFF hns hSQTK L hL p hp hp2 t n f hmod
       rcases h3 with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
       · exact (premise5 (alternating_five_of_model_five hmod)).elim
-      · exact ResidualFamily.of_alt_six (alternating_six_of_model_nine hmod)
+      · exact ResidualFamily.of_alt_six (Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hmod)
       · exact ResidualFamily.of_psu_three_three hmod
     rcases hodd' with ⟨f, -, hmod⟩ | hmod | hmod
     · exact hsmall _ _ _ hmod

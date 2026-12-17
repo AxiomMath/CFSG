@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryRoots
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -185,13 +186,6 @@ end Mult
 
 section Core
 
-theorem ctuSieg_map_commutatorElement_eq_one {G M : Type*} [Group G] [CommMonoid M] (χ : G →* M)
-    (a b : G) : χ ⁅a, b⁆ = 1 := by
-  have ha : χ a * χ a⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have hb : χ b * χ b⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  rw [commutatorElement_def, map_mul, map_mul, map_mul, mul_right_comm (χ a) (χ b) (χ a⁻¹),
-    mul_assoc (χ a * χ a⁻¹), ha, hb, one_mul]
-
 variable {K F : Type} [Field K] [Field F] [Finite F] [CharP K 2] [CharP F 2] {f : ℕ}
   {ι : K →+* F} {hι : ∀ c, unitaryInvolution F 2 f (ι c) = ι c}
 
@@ -237,8 +231,8 @@ theorem perfectCore_centralizer_ctuEmbed_siegelTorus_eq (hF : Nat.card F = (2 ^ 
         Subgroup.commutator_le]
       intro g₁ hg₁ g₂ hg₂
       refine ⟨⁅(⟨g₁, hg₁⟩ : C), (⟨g₂, hg₂⟩ : C)⁆, ⟨?_, ?_⟩, rfl⟩
-      · exact (MonoidHom.mem_ker).2 (ctuSieg_map_commutatorElement_eq_one _ _ _)
-      · exact (MonoidHom.mem_ker).2 (ctuSieg_map_commutatorElement_eq_one _ _ _)
+      · exact (MonoidHom.mem_ker).2 (map_commutator_eq_one _ _ _)
+      · exact (MonoidHom.mem_ker).2 (map_commutator_eq_one _ _ _)
     intro x hx
     obtain ⟨⟨x', hx'⟩, ⟨h1, h2⟩, rfl⟩ := hle hx
     refine ⟨hx', ?_, ?_⟩

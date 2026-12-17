@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivKind
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCBase
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMModQm
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordFullTorus2
+import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAuxQm
 
 public section
 
@@ -46,7 +47,7 @@ theorem qTwoLMDivF_fullW {G : Type} [Group G] [Finite G] {B Bs L D J : Subgroup 
   have hord : orderOf x = 3 := orderOf_eq_prime (hBs.2.1.2 x hx) hS.2.2.1
   have hsurj := qTwoLMDivF_phi_surjective (by omega) hperf hU hU.card hδ hord
     (qTwoLMSkel_div_ker hG hBs hN) hx hcard
-    (qTwoLMSkel_isQmModel_card (qTwoLMDivF_isQmModel hFrameL.m))
+    (qTwoLMH_card_of_qmodel (qTwoLMDivF_isQmModel hFrameL.m))
   exact ⟨qTwoLMDivF_theta (by omega) hperf hU hU.card hδ hsurj,
     fun n hn => qTwoLMDivF_weyl_norm (by omega) hperf hU hU.card hδ hsurj n hn,
     fun σ => qTwoLMDivF_weyl_ind (by omega) hperf hU hU.card hδ hsurj σ⟩

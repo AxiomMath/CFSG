@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.RootCharacterKernelProduct
 public import CFSG.LieType.Chevalley.ToralCentralizerBruhat
 public import CFSG.LocalAnalysis.StandardType.GGTBJReflLemma
 public import Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -52,13 +54,6 @@ private theorem ggTBJ_aux_sum {R : Type} [CommRing R] (β : Fin 4 → ℤ) (v w 
   simp only [e, Finset.sum_sub_distrib, ← Finset.mul_sum, h]
   ring
 
-private theorem ggTBJ_aux_inv {R : Type} [CommRing R] (a x v : R) : a - x * v - (-x) * v = a := by
-  ring
-
-private theorem ggTBJ_aux_add {R : Type} [CommRing R] (a b x y v : R) :
-    a + b - (x + y) * v = (a - x * v) + (b - y * v) := by
-  ring
-
 theorem ggTBJFun_sub_smul_vec (p : ℕ) [Fact p.Prime] {β : Fin 4 → ℤ}
     (h : ggTBJFun p β (ggTBJVec p β) = 2) (w : Fin 4 → ZMod p) :
     ggTBJFun p β (fun i => w i - ggTBJFun p β w * ggTBJVec p β i) = - ggTBJFun p β w := by
@@ -79,19 +74,19 @@ theorem ggTBJFun_sub_smul_vec (p : ℕ) [Fact p.Prime] {β : Fin 4 → ℤ}
         funext i
         simp only [toAdd_ofAdd]
         rw [ggTBJFun_sub_smul_vec p h]
-        exact ggTBJ_aux_inv _ _ _
+        exact ggTBJ_refl_aux_inv _ _ _
       right_inv := fun f => by
         apply Multiplicative.toAdd.injective
         funext i
         simp only [toAdd_ofAdd]
         rw [ggTBJFun_sub_smul_vec p h]
-        exact ggTBJ_aux_inv _ _ _
+        exact ggTBJ_refl_aux_inv _ _ _
       map_mul' := fun f g => by
         apply Multiplicative.toAdd.injective
         funext i
         simp only [toAdd_mul, toAdd_ofAdd, Pi.add_apply]
         rw [ggTBJFun_add]
-        exact ggTBJ_aux_add _ _ _ _ _ }
+        exact ggTBJXAux_add _ _ _ _ _ }
   else 1
 
 theorem ggTBJReflAut_apply (p : ℕ) [Fact p.Prime] {β : Fin 4 → ℤ}

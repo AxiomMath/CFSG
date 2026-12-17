@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K89SOdd
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K89SCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem normalizer_inf_sup_le (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable)
       rw [this]
       exact N.mul_mem h4 (N.inv_mem (hYN t.2))
     have hres := core_S hCat hF2 hY ha₀ T hT (Nat.card ↥I) ↥I rfl
-      (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hK I) hI3 ρ J hJ hfix ⟨i, hi⟩ key
+      (Open.IsKGroup.subgroup hK I) hI3 ρ J hJ hfix ⟨i, hi⟩ key
     exact N.mul_mem (Subgroup.mem_subgroupOf.mp hres).2 hm
   rintro g ⟨hg, hgH⟩
   have hnH : n ∈ I ⊔ N := (le_sup_right : N ≤ I ⊔ N) hnN
@@ -145,22 +146,9 @@ theorem normalizer_inf_sup_le (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable)
   rw [e]
   exact N.mul_mem (N.mul_mem (N.inv_mem hnN) this) hnN
 
-theorem mem_map_conj_inv {K : Type*} [Group K] (Sb : Subgroup K) (c y : K) :
-    y ∈ Sb.map (MulAut.conj c⁻¹).toMonoidHom ↔ c * y * c⁻¹ ∈ Sb := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hz
-  · intro hy
-    exact ⟨c * y * c⁻¹, hy, by simp [mul_assoc]⟩
-
 theorem conj_map_apply {K L : Type*} [Group K] [Group L] (f : K →* L) (x z : K) :
     (MulAut.conj (f x)⁻¹ : MulAut L) (f z) = f (x⁻¹ * z * x) := by
   simp [map_mul, map_inv]
-
-theorem conj_id_one {K : Type*} [Group K] (k z : K) : k⁻¹ * (k * z * k⁻¹) * k = z := by group
-
-theorem conj_id_two {K : Type*} [Group K] (c k z : K) :
-    c * (k * z * k⁻¹) * c⁻¹ = c * k * z * (c * k)⁻¹ := by group
 
 theorem normalizer_le_of_spe (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable)
     (hF1 : KFactL32SimpleNormalizerAll) (hF2 : KFactL32OddFix) (G : Type) [Group G] [Finite G]
@@ -263,7 +251,7 @@ theorem normalizer_le_of_spe (hCat : CFSG.AGLEmbedding.CatalogOuterSolvable)
       exact N.mul_mem (N.mul_mem hn (hSN h1)) (N.inv_mem hn)
     set c : Red X0 I := redMk X0 I ⟨x, hx⟩ with hc
     set S1 : Subgroup (Red X0 I) := Sb.map (MulAut.conj c⁻¹).toMonoidHom with hS1
-    have hmem1 : ∀ y, y ∈ S1 ↔ c * y * c⁻¹ ∈ Sb := fun y => mem_map_conj_inv Sb c y
+    have hmem1 : ∀ y, y ∈ S1 ↔ c * y * c⁻¹ ∈ Sb := fun y => ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff Sb c y
     have hS1W : S1 ≤ redW X0 H := by
       rintro _ ⟨z, hz, rfl⟩
       obtain ⟨st, hst, rfl⟩ := Subgroup.mem_map.mp hz

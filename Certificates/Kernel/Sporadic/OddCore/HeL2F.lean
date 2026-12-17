@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.OddCore.HeL2
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.OfFn
 
 public section
 
@@ -72,16 +74,6 @@ theorem r_enum : heREnum = penumRec 42 6 HRE.cnt HRE.T HRE.PL ∧
     enumOK 42 heRGens (penumRec 42 6 HRE.cnt HRE.T HRE.PL) = true :=
   penumK_left_sound (cap := 64) idc.2.2 r_ok r_hd (fun _ hi => r_pt hi)
 
-theorem comp42 {p q : Nat} (hp : canonK 42 6 (mask 6) (42 * 6) p = true)
-    (hq : canonK 42 6 (mask 6) (42 * 6) q = true) :
-    comp 42 (unpack 42 6 p) (unpack 42 6 q) = unpack 42 6 (pcomp 42 6 (mask 6) p q) :=
-  compA_unpack hp hq
-
-theorem rec_get {cnt i : Nat} {T PL : Nat → Nat} (hi : i < cnt) :
-    (penumRec 42 6 cnt T PL).tabs[i]! = unpack 42 6 (T i) := by
-  rw [getElem!_pos _ i (by simp [penumRec, hi])]
-  simp [penumRec]
-
 theorem normal : normalOK 42 (penumRec 42 6 HRE.cnt HRE.T HRE.PL).tabs heXTabs heXInvs heRGens =
     true := by
   unfold normalOK
@@ -97,7 +89,7 @@ theorem normal : normalOK 42 (penumRec 42 6 HRE.cnt HRE.T HRE.PL).tabs heXTabs h
     obtain ⟨-, -, hci, hpi⟩ := xp hk9
     simp only [Bool.and_eq_true, beq_iff_eq]
     rw [xi_get hk9, (x_get hk9).1]
-    refine ⟨unpack_size _ _ _, ?_⟩
+    refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
     rw [comp42 hci (x_get hk9).2, idTab_eq]
     rw [Nat.eq_of_beq_eq_true hpi]
   · unfold allBelow
@@ -109,7 +101,7 @@ theorem normal : normalOK 42 (penumRec 42 6 HRE.cnt HRE.T HRE.PL).tabs heXTabs h
     have hi6 : i < 6 := by simpa [heRGens] using List.mem_range.1 hi
     have hn := allN_spec (allN_spec r_norm j hj9) i hi6
     obtain ⟨n1, n2⟩ := (bAnd_iff _ _).1 hn
-    rw [strictB_app'] at n1 n2
+    rw [CFSG.KC.C690.gcSB] at n1 n2
     obtain ⟨q1, e1⟩ := (bAnd_iff _ _).1 n1
     obtain ⟨q2, e2⟩ := (bAnd_iff _ _).1 n2
     have hg := (r_ok.2 i hi6)
@@ -125,7 +117,7 @@ theorem normal : normalOK 42 (penumRec 42 6 HRE.cnt HRE.T HRE.PL).tabs heXTabs h
 theorem cent_count :
     ((penumRec 42 6 HXE.cnt HXE.T HXE.PL).tabs.toList.filter (commAll 42 heRGens)).length = 64 := by
   simp only [penumRec, Array.toList_ofFn]
-  rw [ofFn_range (m := HXE.cnt) (f := fun i => unpack 42 6 (HXE.T i)), List.filter_map,
+  rw [CFSG.ofFn_range (n := HXE.cnt) (g := fun i => unpack 42 6 (HXE.T i)), List.filter_map,
     List.length_map, ← List.countP_eq_length_filter]
   have e : HXE.cnt = 64 * 168 := rfl
   rw [e]
@@ -138,7 +130,7 @@ theorem cent_count :
   have hct := penumPt_canon (x_pt ht')
   unfold commAll allBelow
   simp only [Function.comp_apply]
-  rw [all_range_iff, allN_iff]
+  rw [CFSG.range_all_iff, allN_iff]
   have hs : heRGens.size = 6 := rfl
   rw [hs]
   refine forall_congr' fun g => imp_congr_right fun hg => ?_
@@ -162,7 +154,7 @@ theorem facts2276 :
     simp [heXTabs]
   rw [e, (x_get hj).1]
   obtain ⟨p1, p2, -, -⟩ := xp hj
-  refine ⟨?_, unpack_size _ _ _⟩
+  refine ⟨?_, SporSch.RuOrbKS.unpack_sizeR _ _ _⟩
   unfold permChk
   rw [(invEqK_sound p1).1, (invEqK_sound p1).2, (invEqK_sound p2).2]
   rfl

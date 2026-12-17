@@ -49,7 +49,7 @@ theorem res822CoverV_holds
   intro G _ _ T L I hyp h731 h821 hc hrow hrowM hnot hcover H hH hVH L' N hstep hnc
   classical
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hMeq : fsuM T L = Subgroup.normalizer (L : Set G) := by
     show Subgroup.normalizer (fsuL0 T L : Set G) = _
     rw [hL0]
@@ -102,11 +102,11 @@ theorem res822CoverV_holds
     lemma319SixGood_of_residual hC58 h317 hB69 hB1 (six6TwoIndex_of hB69 hB1)
   have hO2H : pCoreOf 2 L ≤ H := cov_pCoreL_le_H hyp.fsu.sylow hTL hH.1.1
   have hM23 : Nat.card CFSG.Blueprint.NativeSporadic.M23 = 10200960 :=
-    CFSG.OddStandard.Solomon75.card_nativeM23
+    Sporadic.Schreier.m23_card
   have hcardJ4 : Nat.card CFSG.Blueprint.NativeSporadic.J4 = 86775571046077562880 :=
     CFSG.Sporadic.J4.card_J4
   have hcardM22 : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 :=
-    CFSG.RankThree.PartTwo.Sec4.Item426.card_M22
+    Sporadic.Mathieu.card_M22
   have hcontra : ((∃ _ : (L'.subgroupOf N).Normal,
         QuotIsoWith H (cSecIn H L' N) (thompsonJ H) (Equiv.Perm (Fin 5)) (Equiv.Perm (Fin 5)) ∧
           NaturalSn 5 H L' N) ∨
@@ -186,7 +186,7 @@ theorem res822CoverV_holds
         exact not_nine_dvd_120_mul_cov hKer
       exact cov_gz_false h37 h38 h39 h36 h312 hov24 hovHe hJ4 hM23 hcardJ4 hcardM22 hyp.fsu.qtke
         hyp.fsu.simple hyp.fsu.nonabelian hz1 hz2 hHz hTz hH.1.1 hTM
-        (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTz) hLzG hTLz hLzF hLzperf hLzq hy'H
+        (isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz) hLzG hTLz hLzF hLzperf hLzq hy'H
         hy'M hy'Lz hy'3G hy'1 hcomm hmp θ hθs hθJ hθy' hH9
     ·
       set ψ := chiefPsi (Setting.hHL hstep) (Setting.hHN hstep) with hψdef

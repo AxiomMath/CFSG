@@ -54,12 +54,12 @@ theorem Setting146.conj_mem_inf_of_normalizes (S : Setting146 G T M) (hB : HypB1
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hK₁G : K₁ ≤ mcOf T := le_of_mem_cComp hK₁
   have hcomm : ⁅K₂, K₁⁆ ≤ pCoreOf 2 (mcOf T) :=
-    (cComp_ne_commutator_le_solvRad hK₂ hK₁ hne).trans (solvRad_le_pCoreOf_of_oddCore (hB _ hG))
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20e_comm_le_solvRad hK₂ hK₁ hne).trans (solvRad_le_pCoreOf_of_oddCore (hB _ hG))
   have h3 : K₁ ⊓ pCoreOf 2 (mcOf T) ≤ pCoreOf 2 K₁ := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
       ((pCoreOf_isPGroup 2 (mcOf T)).to_le inf_le_right)
     intro k hk
-    exact F7.mem_normalizer_inf (Subgroup.le_normalizer hk)
+    exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hk)
       (le_normalizer_pCoreOf 2 (mcOf T) (hK₁G hk))
   have hOT : pCoreOf 2 K₁ ≤ T ⊓ K₁ := S.pCoreOf_le_inf hK₁
   have hcm : k₂ * d * k₂⁻¹ * d⁻¹ ∈ T ⊓ K₁ := by
@@ -96,17 +96,17 @@ theorem Setting146.normalizer_of_pair (S : Setting146 G T M) {K Kt : Subgroup G}
   · intro x hx
     have hxH : x ∈ mcOf T := le_of_mem_cComp hKt hx
     rcases hcomps _ (map_conj_mem_cComp hK hxH) with h | h
-    · exact mem_normalizer_of_conjSub_eq h
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h
     · exfalso
-      have h2 : conjSub x Kt = Kt := conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hx)
+      have h2 : conjSub x Kt = Kt := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hx)
       exact hne (hinj x _ _ (h.trans h2.symm)).symm
   · intro x hx
     have hxH : x ∈ mcOf T := le_of_mem_cComp hK hx
     rcases hcomps _ (map_conj_mem_cComp hKt hxH) with h | h
     · exfalso
-      have h2 : conjSub x K = K := conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hx)
+      have h2 : conjSub x K = K := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hx)
       exact hne (hinj x _ _ (h.trans h2.symm))
-    · exact mem_normalizer_of_conjSub_eq h
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h
 
 omit [Finite G] in
 theorem le_centralizer_U₁_of_ne {K Kp U₁ U₂ : Subgroup G} {s : G}
@@ -182,7 +182,7 @@ theorem input14624U3_of_A6 (hA6 : U1A6Res) : Input14624U3 := by
         · exact ⟨hN⟩
       set Kt := conjSub t K with hKt_def
       have hKt : Kt ∈ cComp (mcOf T) := map_conj_mem_cComp hK (hTH ht)
-      have hKtK : Kt ≠ K := fun h => htn (A38.map_conj_eq_iff.mp h)
+      have hKtK : Kt ≠ K := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
       have hcomps : ∀ L ∈ cComp (mcOf T), L = K ∨ L = Kt := fun L hL =>
         cComp_eq_of_le_sup hL hK hKt
           (hper ▸ le_perfectCore_of_perfect (le_of_mem_cComp hL) (perfect_of_mem_cComp hL))

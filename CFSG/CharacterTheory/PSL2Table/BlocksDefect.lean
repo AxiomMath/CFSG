@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BlockBasics.Defects
 public import CFSG.CharacterTheory.PSL2Table.Blocks
 public import CFSG.CharacterTheory.PSL2Table.DirectProduct
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,13 +17,6 @@ open CFSG CFSG.BrauerThirdMainTheorem.Helpers CFSG.DirectProduct
 section General
 
 variable (m : Ideal BlocksAlgInt)
-
-theorem charP_two (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) ∈ m) :
-    CharP (BlocksAlgInt ⧸ m) 2 := by
-  have := Ideal.Quotient.nontrivial_iff.mpr hm.ne_top
-  rw [CharP.charP_iff_prime_eq_zero Nat.prime_two, ← map_natCast (Ideal.Quotient.mk m) 2,
-    Ideal.Quotient.eq_zero_iff_mem]
-  exact_mod_cast h2
 
 theorem intCast_not_mem_localMaxIdeal (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) ∈ m) {n : ℤ}
     (hn : Odd n) : (n : ℂ) ∉ BlocksLocalMaxIdeal m := by
@@ -49,26 +44,6 @@ theorem pow_mem_localRing (hm : m.IsMaximal) {x : ℂ} (hx : x ∈ BlocksLocalRi
     rw [pow_succ]
     exact localRing_mul m hm ih hx
 
-theorem card_sylow_two_of_card {G : Type} [Group G] [Finite G] {a N : ℕ} (hN : Odd N)
-    (hG : Nat.card G = 2 ^ a * N) (P : Sylow 2 G) : Nat.card P = 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp P.isPGroup
-  have hlow : 2 ^ a ∣ Nat.card P :=
-    P.pow_dvd_card_of_pow_dvd_card (by rw [hG]; exact Dvd.intro N rfl)
-  have hup : Nat.card P ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
-  rw [hn] at hlow hup ⊢
-  have h1 : a ≤ n := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp hlow
-  have h2 : n ≤ a := by
-    by_contra hlt
-    push Not at hlt
-    have hdvd : 2 ^ a * 2 ∣ 2 ^ a * N := by
-      rw [← hG, ← pow_succ]
-      exact (pow_dvd_pow 2 hlt).trans hup
-    have := Nat.dvd_of_mul_dvd_mul_left (by positivity) hdvd
-    obtain ⟨c, hc⟩ := hN
-    omega
-  rw [le_antisymm h2 h1]
-
 theorem mk_conj_eq {G : Type} [Group G] (g h : G) :
     ConjClasses.mk (h * g * h⁻¹) = ConjClasses.mk g :=
   ConjClasses.mk_eq_mk_iff_isConj.mpr (isConj_iff.mpr ⟨h, rfl⟩).symm
@@ -76,8 +51,8 @@ theorem mk_conj_eq {G : Type} [Group G] (g h : G) :
 theorem card_centralizer_eq_of_mk_eq {G : Type} [Group G] [Finite G] {e e' : G}
     (h : ConjClasses.mk e' = ConjClasses.mk e) :
     Nat.card (Subgroup.centralizer {e'}) = Nat.card (Subgroup.centralizer {e}) := by
-  have h1 := card_carrier_mul_card_centralizer e
-  have h2 := card_carrier_mul_card_centralizer e'
+  have h1 := card_conjClass_carrier_mul_card_centralizer e
+  have h2 := card_conjClass_carrier_mul_card_centralizer e'
   rw [h] at h2
   have hpos : 0 < Nat.card (ConjClasses.mk e).carrier :=
     Nat.card_pos_iff.mpr ⟨⟨⟨e, ConjClasses.mem_carrier_mk⟩⟩, inferInstance⟩
@@ -85,7 +60,7 @@ theorem card_centralizer_eq_of_mk_eq {G : Type} [Group G] [Finite G] {e e' : G}
 
 theorem card_centralizer_one {G : Type} [Group G] [Finite G] :
     Nat.card (Subgroup.centralizer {(1 : G)}) = Nat.card G := by
-  have h := card_carrier_mul_card_centralizer (1 : G)
+  have h := card_conjClass_carrier_mul_card_centralizer (1 : G)
   rwa [card_carrier_one, one_mul] at h
 
 theorem card_classDefect {G : Type} [Group G] [Finite G] {e : G} {D : Subgroup G}
@@ -136,7 +111,7 @@ theorem exists_trace_not_mem (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) ∈ m) 
     exact hzn
   have hzInt : IsIntegral ℤ (β y : ℂ) :=
     IsIntegral.of_pow (n := 4 * j + 2) (by omega) (by rw [hzn]; exact isIntegral_one)
-  have hzR := integral_mem_localRing m hm hzInt
+  have hzR := BlockSectionOrthogonality.Helpers.integral_mem_localRing m hm hzInt
   have hz0 : (β y : ℂ) ≠ 0 := Units.ne_zero _
   refine ⟨y ^ 2, fun h => hz4 ?_, ?_⟩
   · have := congrArg (fun a => (β a : ℂ)) h
@@ -262,7 +237,7 @@ omit [DecidableEq F] in
 theorem card_carrier_unip_complex (hF : ringChar F ≠ 2) {t : F} (ht : t ≠ 0) :
     (Nat.card (ConjClasses.mk (mk (unip t) : PSL(2, F))).carrier : ℂ) =
       ((Fintype.card F : ℂ) ^ 2 - 1) / 2 := by
-  have h := card_carrier_mul_card_centralizer (mk (unip t) : PSL(2, F))
+  have h := card_conjClass_carrier_mul_card_centralizer (mk (unip t) : PSL(2, F))
   rw [card_centralizer_unip hF ht] at h
   have hc := congrArg (Nat.cast : ℕ → ℂ) h
   push_cast at hc
@@ -275,7 +250,7 @@ theorem card_carrier_split_complex (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.c
     {x : PSL(2, F)} (hx : x ∈ splitTorus F) (hx1 : x ≠ 1) (hx2 : x ^ 2 ≠ 1) :
     (Nat.card (ConjClasses.mk x).carrier : ℂ) =
       (Fintype.card F : ℂ) * ((Fintype.card F : ℂ) + 1) := by
-  have h := card_carrier_mul_card_centralizer x
+  have h := card_conjClass_carrier_mul_card_centralizer x
   rw [card_centralizer_splitTorus hF hq hx hx1, ite_eq_right hx2] at h
   have hc := congrArg (Nat.cast : ℕ → ℂ) h
   push_cast at hc
@@ -291,7 +266,7 @@ theorem card_carrier_nonsplit_complex (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintyp
     (hx2 : x ^ 2 ≠ 1) :
     (Nat.card (ConjClasses.mk x).carrier : ℂ) =
       (Fintype.card F : ℂ) * ((Fintype.card F : ℂ) - 1) := by
-  have h := card_carrier_mul_card_centralizer x
+  have h := card_conjClass_carrier_mul_card_centralizer x
   rw [card_centralizer_nonsplitTorus hF hq hν hx hx1, ite_eq_right hx2] at h
   have hc := congrArg (Nat.cast : ℕ → ℂ) h
   push_cast at hc
@@ -315,7 +290,7 @@ theorem psl2_blockDefects_of_mod_eight_eq_three (hF : ringChar F ≠ 2) (hq : 5 
       (∃ D, blockDefect 2 m (discrete β) D) ∧
         ∀ D, blockDefect 2 m (discrete β) D → Nat.card D = 2) := by
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card F = 8 * k + 3 := ⟨Fintype.card F / 8, by omega⟩
-  have := charP_two m hm h2
+  have := KleinFourBlocks.charP_two_of_two_mem m hm h2
   have := hm
   have h2' : ((2 : ℕ) : BlocksAlgInt) ∈ m := by exact_mod_cast h2
   have h2ne : (2 : F) ≠ 0 := Ring.two_ne_zero hF
@@ -433,7 +408,7 @@ theorem psl2_blockDefects_of_mod_eight_eq_five (hF : ringChar F ≠ 2) (hq : 5 �
       (∃ D, blockDefect 2 m (principal α) D) ∧
         ∀ D, blockDefect 2 m (principal α) D → Nat.card D = 2) := by
   obtain ⟨k, hk⟩ : ∃ k, Fintype.card F = 8 * k + 5 := ⟨Fintype.card F / 8, by omega⟩
-  have := charP_two m hm h2
+  have := KleinFourBlocks.charP_two_of_two_mem m hm h2
   have := hm
   have h2' : ((2 : ℕ) : BlocksAlgInt) ∈ m := by exact_mod_cast h2
   have h2ne : (2 : F) ≠ 0 := Ring.two_ne_zero hF
@@ -547,7 +522,7 @@ theorem prod_psl2_principalBlockDefect (hF : ringChar F ≠ 2) (hq : 5 ≤ Finty
       (∀ χ ∈ BlocksPrincipalBlock m (Z × PSL(2, F)), blockDefect 2 m χ D) ↔
         ∃ P : Sylow 2 (Z × PSL(2, F)), (P : Subgroup (Z × PSL(2, F))) = D) ∧
     (∀ P : Sylow 2 (Z × PSL(2, F)), Nat.card P = 8 ∧ ∀ x ∈ P, x ^ 2 = 1) := by
-  have := charP_two m hm h2
+  have := KleinFourBlocks.charP_two_of_two_mem m hm h2
   have := hm
   exact ⟨(CFSG.BlockBasics.principal_block_defect 2 Nat.prime_two m (Z × PSL(2, F))).1,
     sylow_two_prod_psl2 hF hq hν h8 hZ⟩

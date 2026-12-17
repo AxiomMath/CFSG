@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CrossSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

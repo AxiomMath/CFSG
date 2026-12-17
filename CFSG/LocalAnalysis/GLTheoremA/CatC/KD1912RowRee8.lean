@@ -14,6 +14,8 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -120,14 +122,14 @@ theorem oddCoreFact_three_reeGamma_one {K : Type} [Field K] [Finite K]
     rcases reeF4_inner_or_field (a := 1) (by norm_num) hK Nat.prime_three hα3 hα1 with
       ⟨y, rfl, hy3, hy1⟩ | ⟨σ, g, hσ, rfl⟩
     ·
-      rw [fixSubgroup_conj]
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       obtain ⟨eSU⟩ := centralizer_mulEquiv_unitarySU 1 K hK y (orderOf_eq_prime hy3 hy1)
       have hF : Nat.card (GaloisField 2 (2 * (2 * 1 + 1))) = (2 ^ 3) ^ 2 := by
         rw [GaloisField.card 2 _ (by norm_num)]
         norm_num
       have hqSU : CFSG.Open.IsQuasisimple
           (CFSG.Open.StatedSU 3 (2 ^ 3) (GaloisField 2 (2 * (2 * 1 + 1)))) :=
-        CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+        T263.DX.open_of_native
           (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three
             (F := GaloisField 2 (2 * (2 * 1 + 1))) (f := 3) hF (by norm_num)).1
       have hq : CFSG.Open.IsQuasisimple
@@ -139,7 +141,7 @@ theorem oddCoreFact_three_reeGamma_one {K : Type} [Field K] [Finite K]
         exact CFSG.Open.StatedCenterThree.card_center_statedSU_three (q := 8) hF (by norm_num)
       have hO : CFSG.pPrimeCore 3
           ↥(Subgroup.centralizer ({y} : Set (ReeTag.F4.reeGamma K 1))) = ⊥ :=
-        CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.glaPPrimeCore_eq_bot_of_quasisimple
+        Lemma27Ns.j_core_bot
           hq hZcard
       rw [gLAPPrimeCoreOf_eq_bot_iff_pPrimeCore.mpr hO, Subgroup.card_bot]
       exact odd_one
@@ -154,7 +156,7 @@ theorem oddCoreFact_three_reeGamma_one {K : Type} [Field K] [Finite K]
       have hk2 : Nat.card (CFSG.LieType.Chevalley.fixSubfield σ) = 2 := by
         simpa using hkcard
       obtain ⟨b', hkcard', hchar', ⟨eC⟩⟩ :=
-        exists_fixSubgroup_fieldAut_equiv' (a := 1) hK Nat.prime_three (by norm_num) σ hσ
+        HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv (a := 1) hK Nat.prime_three (by norm_num) σ hσ
       have := hchar'
       have hb0' : b' = 0 := by
         have h1 : 2 ^ (2 * b' + 1) = 2 ^ 1 := by

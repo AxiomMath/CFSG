@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harris.B
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2A6
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqEvenClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqEvenExc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,11 +17,6 @@ open Subgroup CFSG CFSG.Open CFSG.Blueprint CFSG.ComponentClassification.CatFC
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput)
 
-
-theorem card_statedSp_two_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
-    Nat.card (StatedSp 2 k) = 720 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hk]
-  decide
 
 variable {G : Type} [Group G] [Finite G] {S : Subgroup G} [S.Normal] {t : G}
 
@@ -35,9 +31,9 @@ theorem even_inner_false (h : Cfg G S t)
     simp [MulAut.conjNormal_apply, MulAut.conj_apply, z]
   have hfix : fixedSubgroup (MulAut.conjNormal t : MulAut ↥S) = centralizer ({z} : Set ↥S) := by
     rw [hσeq]
-    exact CFSG.SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf z
+    exact ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
   obtain ⟨e⟩ := commutator_fixed_equiv h ζ
-  obtain ⟨c⟩ := commutator_equiv_of_mulEquiv (MulEquiv.subgroupCongr hfix)
+  obtain ⟨c⟩ := nonempty_commutator_mulEquiv (MulEquiv.subgroupCongr hfix)
   have : (commutator ↥(centralizer ({z} : Set ↥S))).Normal := Subgroup.commutator_normal ⊤ ⊤
   exact CFSG.ComponentClassification.CatLeaf.involutionCentralizersComponentFree_of_evenLieType
     heven z hz _ (isComponent_of_alt6 _ (c.symm.trans e))
@@ -60,7 +56,7 @@ theorem even_outer_false (hO : LieOrderFormulasInput)
       Nonempty (↥(fixedSubgroup (MulAut.conjNormal t : MulAut ↥S)) ≃* StatedSp 2 k) →
         OuterKlein (MulAut.conjNormal t : MulAut ↥S) := by
     intro k _ _ hk ⟨Φ⟩
-    exact outerKlein_of_card_le h ζ (by rw [Nat.card_congr Φ.toEquiv, card_statedSp_two_two hk])
+    exact outerKlein_of_card_le h ζ (by rw [Nat.card_congr Φ.toEquiv, Quasithin.S153M.card_statedSp_two_of_two hk])
   cases tag
   · refine a6sq_even_PSL_core hO hadm hm hσ hout hC hC' fun hn45 he k _ _ hk hΦ => ?_
     have hKl := hklein k hk hΦ
@@ -90,9 +86,9 @@ theorem even_outer_false (hO : LieOrderFormulasInput)
   · exact a6sq_even_E7_E8 hO (Or.inr rfl) hadm hm hσ hout hC hC'
   · exact a6sq_even_twistedE6 hO hadm hm hσ hout hC hC'
   · exact a6sq_even_trialityD4 hO hadm hm hσ hout hC hC'
-  · exact a6sq_even_twistedB2 hadm hm hσ hout
+  · exact M24Std.KForm.Mod.z2s6_even_twistedB2 hadm hm hσ hout
   · exact absurd hadm.2.2.2.1 (by norm_num)
-  · exact a6sq_even_twistedF4 hadm hm hσ hout
-  · exact a6sq_even_Tits hadm hm hσ hout
+  · exact M24Std.KForm.Mod.z2s6_even_twistedF4 hadm hm hσ hout
+  · exact M24Std.KForm.Mod.z2s6_even_Tits hadm hm hσ hout
 
 end CFSG.EvenSporadicStandard.HSStd.InvCent.Harris

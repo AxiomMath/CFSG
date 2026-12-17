@@ -19,6 +19,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +44,7 @@ theorem tcjDatum_innDiagKind_of_can {R : Type} [Group R] {lab : LargeEvenLabel}
       (fun R' _ I' _ => ∃ e : R ≃* R', ∀ φ, φ ∈ I → MulAut.congr e φ ∈ I')) :
     ∀ φ ∈ I, InnDiagKind R lab φ := by
   intro φ hφ
-  have hZ : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hZ : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hperf : commutator R = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator R) with h | h
     · exfalso
@@ -143,18 +146,6 @@ theorem tcjDatum_finite_twistedH
       (CFSG.Blueprint.twistedFixedGroup t K σ)) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
   exact Finite.of_equiv _ e.symm.toEquiv
-
-theorem tcjDatum_charP_two_of_card {K : Type} [Field K] [Finite K] {m : ℕ}
-    (h : Nat.card K = 2 ^ m) : CharP K 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hc⟩ := CharP.exists K
-  obtain ⟨k, hp, hk⟩ := FiniteField.card K p
-  have hcard : Fintype.card K = 2 ^ m := by rw [← Nat.card_eq_fintype_card]; exact h
-  have hdvd : p ∣ 2 ^ m := by rw [← hcard, hk]; exact dvd_pow_self p (PNat.ne_zero k)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hc
 
 @[expose] def TCJSimple : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (S : Type) [Group S] [Finite S] (lab : LargeEvenLabel)
@@ -409,7 +400,7 @@ theorem ggTCJ_datum_marking {lab : LargeEvenLabel}
     obtain ⟨K, hf, hfin, hK, hQ⟩ := hQ
     refine ⟨K, hf, hfin, hK, hQ, ?_⟩
     have : Finite K := hfin
-    have : CharP K 2 := tcjDatum_charP_two_of_card (by rw [hK, pow_mul])
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, pow_mul])
     refine tcjDatum_prop_of_can hlab
       (tcjDatum_finite_twistedH CFSG.Blueprint.Chevalley.TwistTag.E6 n K
         (iterateFrobenius K 2 n)
@@ -423,7 +414,7 @@ theorem ggTCJ_datum_marking {lab : LargeEvenLabel}
     obtain ⟨K, hf, hfin, hK, hQ⟩ := hQ
     refine ⟨K, hf, hfin, hK, hQ, ?_⟩
     have : Finite K := hfin
-    have : CharP K 2 := tcjDatum_charP_two_of_card (by rw [hK, pow_mul])
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, pow_mul])
     refine tcjDatum_prop_of_can hlab
       (tcjDatum_finite_twistedH CFSG.Blueprint.Chevalley.TwistTag.D4 n K
         (iterateFrobenius K 2 n)
@@ -536,7 +527,7 @@ theorem ggTCJKnown_of_simple
   have : Finite R := hqP.2.1
   have hRsimple : IsSimpleGroup R := (hqP.2.2 hna).1
   have hRinn : InnDiagKind R lab φ := (hqP.2.2 hna).2 φ hφI
-  have hRcenter : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hRcenter : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hpow : ∀ n : ℕ, ∀ l : L', (φ ^ n) (ψ l) = ψ ((e ^ n) l) := by
     intro n
     induction n with
@@ -554,7 +545,7 @@ theorem ggTCJKnown_of_simple
     h p hp hp2 R lab φ (J.map ψ) hlab hRcenter hRinn hφp
       (ggTCJ_descent ψ hψ hker e φ hφind J hJ).1
   exact ⟨labJ, hlabJ, hdvd,
-    ggHasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some.symm hhas⟩
+    ggTP_hasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some.symm hhas⟩
 
 theorem tcj_ggFixSub_eq_fixSubgroup {S : Type} [Group S] (α : MulAut S) :
     ggFixSub α = fixSubgroup α := by

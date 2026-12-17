@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,28 +31,28 @@ theorem exists_isSylowOf_ge [Finite G] [Fact p.Prime] {Q R : Subgroup G} (hQ : I
   refine ⟨(T' : Subgroup R).map R.subtype, ⟨T', rfl⟩, fun q hq => ?_⟩
   exact ⟨⟨q, hQR hq⟩, hT' (show (⟨q, hQR hq⟩ : R) ∈ Q.subgroupOf R from hq), rfl⟩
 
-theorem mem_normalizer_of_conj_mem [Finite G] {K : Subgroup G} {x : G}
-    (h : ∀ y ∈ K, x * y * x⁻¹ ∈ K) : x ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  set c : K → K := fun k => ⟨x * k * x⁻¹, h k k.2⟩
-  have hc : Function.Injective c := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [c, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨k, hk⟩ := Finite.surjective_of_injective hc ⟨_, hy⟩
-  have := congrArg Subtype.val hk
-  simp only [c, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact k.2
-
-theorem mem_normalizer_sup_zpowers [Finite G] {A : Subgroup G} {t x : G}
-    (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A ⊔ zpowers t) (ht : x * t * x⁻¹ ∈ A ⊔ zpowers t) :
-    x ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
-  have hle : A ⊔ zpowers t ≤ (A ⊔ zpowers t).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun a ha => hA a ha) (zpowers_le.mpr ht)
-  exact hle hy
-
 end CFSG.EvenSmallLie.UnitarySix.YamadaInputs
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem ne_bot_inf_of_isSylowOf_of_three_dvd {O P S : Subgroup G}
+    (hSyl : CFSG.ABGLocalTools.IsSylowOf 3 S P) (hOP : O ≤ P)
+    (hPN : P ≤ Subgroup.normalizer (O : Set G)) (hdvd : 3 ∣ Nat.card O) :
+    S ⊓ O ≠ ⊥ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hSylO : CFSG.ABGLocalTools.IsSylowOf 3 (S ⊓ O) O :=
+    hSyl.inf_of_le_normalizer hOP hPN
+  have hk : 0 < (Nat.card O).factorization 3 :=
+    Nat.Prime.factorization_pos_of_dvd Nat.prime_three Nat.card_pos.ne' hdvd
+  intro hbot
+  have h1 : 3 ^ (Nat.card O).factorization 3 = 1 := by
+    rw [← hSylO.card_eq, hbot, Subgroup.card_bot]
+  have h2 : 3 ≤ 3 ^ (Nat.card O).factorization 3 :=
+    Nat.le_self_pow (Nat.pos_iff_ne_zero.mp hk) 3
+  omega
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

@@ -17,17 +17,6 @@ section BigIdentQP
 
 variable {G : Type} [Group G]
 
-theorem bigIdent_mbar_commute {M Q : Subgroup G} (hQ : Q = inSubgroup (pCore 2) M) {x y : ↥M}
-    (h : ⁅(x : G), (y : G)⁆ ∈ Q) : (x : Mbar M) * (y : Mbar M) = (y : Mbar M) * (x : Mbar M) := by
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq_iff_div_mem,
-    Subgroup.mem_subgroupOf]
-  have e : (((x * y) / (y * x) : ↥M) : G) = ⁅(x : G), (y : G)⁆ := by
-    simp only [div_eq_mul_inv, _root_.mul_inv_rev, Subgroup.coe_mul, Subgroup.coe_inv,
-      commutatorElement_def]
-    group
-  rw [e, ← hQ]
-  exact h
-
 end BigIdentQP
 
 theorem bigIdent_exists_mul_CQ (hZ : Sec34CentreTrivialStatement) (hN : BigNaturalStatement)
@@ -66,7 +55,7 @@ theorem bigIdent_exists_mul_CQ (hZ : Sec34CentreTrivialStatement) (hN : BigNatur
     rintro rb ⟨r, hr, rfl⟩
     have hrXC := Subgroup.mem_subgroupOf.mp hr
     obtain ⟨hrX, hrC⟩ := Subgroup.mem_inf.mp hrXC
-    refine bigIdent_mbar_commute hQM ?_
+    refine bigLe_mk_comm hQM ?_
     have hW1 := bigIdent_comm_mem_W hZ hN G M V Q P H hH hyM hycW hrX
     have hW2 : ⁅(r : G), y⁆ ∈ wOf V H := by
       rw [← commutatorElement_inv]

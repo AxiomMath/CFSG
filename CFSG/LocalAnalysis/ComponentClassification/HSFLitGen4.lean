@@ -2,27 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.UFrontierCoreBranches
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Blueprint Assembly.LowTwoRank
-
-private theorem oddLieType_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel G t n p f) (hp : p.Prime) (hp2 : p ≠ 2) (_ht : t ≠ .twistedB2) :
-    OddLieType G :=
-  ⟨t, n, p, f, hp, hp2, CFSG.Blueprint.LieModel.admissible h, h⟩
-
-private theorem ne_two_of_pow_mod_four {p f : ℕ} (hf : 1 ≤ f)
-    (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) : p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rcases g with _ | g
-  · simp at h
-  · have : 2 ^ (g + 1 + 1) = 4 * 2 ^ g := by ring
-    rw [this] at h
-    omega
 
 theorem oddLieType_of_gen4
     (hGH : UFrontier.GH74ModelsInput)
@@ -47,14 +33,14 @@ theorem oddLieType_of_gen4
     ⟨p, f, hp, hp2, hf, h1⟩ | ⟨f, h1⟩ | ⟨p, f, hp, hp2, hf, -, h1⟩ | ⟨p, f, hp, hp2, hf, -, h1⟩ |
     ⟨p, f, hp, hf, hm, h1⟩ | ⟨p, f, hp, hf, hm, h1⟩ | h1 | ⟨n, hn, hn', h1⟩ | h1
   · rcases h1 with h1 | h1
-    · exact oddLieType_of_lieModel h1 hp hp2 (by decide)
-    · exact oddLieType_of_lieModel h1 hp hp2 (by decide)
-  · exact oddLieType_of_lieModel h1 hp hp2 (by decide)
-  · exact oddLieType_of_lieModel h1 Nat.prime_three (by norm_num) (by decide)
-  · exact oddLieType_of_lieModel h1 hp hp2 (by decide)
-  · exact oddLieType_of_lieModel h1 hp hp2 (by decide)
-  · exact oddLieType_of_lieModel h1 hp (ne_two_of_pow_mod_four hf (Or.inl hm)) (by decide)
-  · exact oddLieType_of_lieModel h1 hp (ne_two_of_pow_mod_four hf (Or.inr hm)) (by decide)
+    · exact OddStandard.oddLieType_of_lieModel_odd h1 hp hp2 (by decide)
+    · exact OddStandard.oddLieType_of_lieModel_odd h1 hp hp2 (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 hp hp2 (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 Nat.prime_three (by norm_num) (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 hp hp2 (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 hp hp2 (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 hp (ne_two_of_pow_mod_four hf (Or.inl hm)) (by decide)
+  · exact OddStandard.oddLieType_of_lieModel_odd h1 hp (ne_two_of_pow_mod_four hf (Or.inr hm)) (by decide)
   · exact (h.false_of_excluded (hEven X h1 t h.orderOf_eq)).elim
   · obtain ⟨e⟩ := h1
     exact (h.false_of_mulEquiv_alternating e).elim

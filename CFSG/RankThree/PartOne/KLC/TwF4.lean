@@ -17,7 +17,6 @@ public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A2Family
@@ -30,6 +29,7 @@ public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -109,22 +109,9 @@ end PRank
 
 section Casts
 
-theorem int_dvd_sub_one {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) : (p : ℤ) ∣ (q : ℤ) - 1 := by
-  have := Int.natCast_dvd_natCast.2 h
-  rwa [Nat.cast_sub hq, Nat.cast_one] at this
-
-theorem int_dvd_sub_add_one {p q r : ℕ} (hr : r ≤ q) (h : p ∣ q - r + 1) :
-    (p : ℤ) ∣ (q : ℤ) - r + 1 := by
-  have := Int.natCast_dvd_natCast.2 h
-  rwa [Nat.cast_add, Nat.cast_sub hr, Nat.cast_one] at this
-
 end Casts
 
 section Main
-
-theorem reeModel_of_lieModel {T : Type} [Group T] {n f : ℕ}
-    (hM : LieModel T .twistedF4 n 2 f) : n = 0 ∧ ReeTitsModel T .twistedF4 2 f :=
-  CFSG.Blueprint.LieModel.reeTitsModel hM (by decide)
 
 theorem lieGoodComponentFixT_twistedF4_of :
     LieGoodComponentFixT .twistedF4 := by
@@ -184,10 +171,6 @@ theorem lieGoodComponentFixT_twistedF4_of :
       omega
   · exact hsix (Or.inl h4)
   · exact hsix (Or.inr h5)
-
-theorem lieGoodComponentFixT_twistedF4 :
-    LieGoodComponentFixT .twistedF4 := by
-  exact lieGoodComponentFixT_twistedF4_of
 
 end Main
 

@@ -39,7 +39,7 @@ theorem sporadicAutInner_of_residual_F4
     refine autInner_of_equiv_of_outer_card e (m := 443520) (S := ({320, 1344} : Set ℕ)) ?_ ?_ ?_
       β hβ hP
     · rw [Nat.card_congr e.toEquiv]
-      exact m22_card
+      exact CFSG.Sporadic.Mathieu.card_M22
     · intro c hc k i hk hki
       have hc' : c = 320 ∨ c = 1344 := by simpa using hc
       have hk8 : 2 ^ k ≤ 1344 := by

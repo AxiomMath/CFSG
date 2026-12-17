@@ -53,10 +53,6 @@ theorem Setting.inf_pCore_le (c : Setting T M H K) : pCoreOf 2 H ⊓ K ≤ pCore
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (c.le_H hk), Subgroup.le_normalizer hk⟩
 
-omit [Finite G] in
-theorem mem_pCore_of_mem_pCoreOf {e : ↥K} (h : (e : G) ∈ pCoreOf 2 K) :
-    e ∈ CFSG.Open.pCore 2 ↥K := (CFSG.mem_openPCoreOf_iff_open e).mp h
-
 theorem Setting.exists_cover (c : Setting T M H K) :
     ∃ π : OTwoQuot K →* ↥(E2.star (H ⊓ M) H K), Function.Surjective π ∧
       π.ker ≤ Subgroup.center (OTwoQuot K) ∧ ∀ x ∈ π.ker, Odd (orderOf x) := by
@@ -76,7 +72,7 @@ theorem Setting.exists_cover (c : Setting T M H K) :
     intro g
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective g
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-    apply mem_pCore_of_mem_pCoreOf
+    apply E2.BorelLift.mem_pCore_of_coe
     have h1 := ((c.ker _).mp (inv_mem hy)).2 ((y' : G)⁻¹)
       (Subgroup.mem_sup_left (inv_mem y'.2))
     have h2 : (y : G)⁻¹ * (y' : G)⁻¹ * (y : G)⁻¹⁻¹ * (y' : G)⁻¹⁻¹ ∈ K :=

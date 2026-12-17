@@ -223,7 +223,7 @@ theorem false_of_abelian_chief (D : Data G) {A₁ A₂ B H R : Subgroup G}
   have hρK : ∃ k ∈ K.subgroupOf L, ρL k ≠ 1 := by
     by_contra hcon
     push Not at hcon
-    obtain ⟨x, hxR, hxY⟩ := _root_.IsConcreteLE.exists_of_lt hYR
+    obtain ⟨x, hxR, hxY⟩ := _root_.exists_mem_notMem_of_lt hYR
     have hxY' : x ∈ Y := hfixA₁ x hxR fun a ha => by
       have h1 : ρHgrp ⟨a, hA₁H ha⟩ = 1 := by
         have h2 := hcon ⟨a, hA₁K.trans hKL ha⟩ (hA₁K ha)

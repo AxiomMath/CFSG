@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveOut
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveSp4Out
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Act
+import CFSG.Mathlib.Algebra.Algebra.Tower
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -14,20 +17,10 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem finite_ringEquiv_sp4 : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
-
-omit [Finite K] in
-theorem fixed_of_mem_zpowers_sp4 {σ τ : K ≃+* K} (hτ : τ ∈ Subgroup.zpowers σ) {y : K}
-    (hy : σ y = y) : τ y = y := by
-  have hstab : Subgroup.zpowers σ ≤ MulAction.stabilizer (K ≃+* K) y :=
-    (Subgroup.zpowers_le (H := MulAction.stabilizer (K ≃+* K) y)).mpr hy
-  exact hstab hτ
-
 theorem card_twistedFixed_le_sp4 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     {σ : K ≃+* K} (hσ : σ ≠ 1) {t : K} (ht : t ≠ 0) :
     Nat.card {x : K // t * σ x = x} ≤ 2 ^ (n / 2) := by
-  have : Finite (K ≃+* K) := finite_ringEquiv_sp4
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨-, -, -, -, -, h⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hn hK
@@ -56,7 +49,7 @@ theorem card_twistedFixed_le_sp4 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^
       have : x / x0 ∈ (S0 : Set K) := by
         rw [hS0]
         intro τ hτ
-        exact fixed_of_mem_zpowers_sp4 hτ hfix
+        exact fixed_of_mem_zpowers hτ hfix
       exact this
     have hinj : Function.Injective
         (fun x : {x : K // t * σ x = x} => (⟨x.1 / x0, hmem x⟩ : S0)) := by

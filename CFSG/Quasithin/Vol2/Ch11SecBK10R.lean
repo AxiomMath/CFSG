@@ -14,15 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-omit [Field K] in
-theorem not_three_dvd_of_even (hf : Even f) : ¬ 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h1 : 2 ^ (k + k) % 3 = 1 := by
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (k + k) = N at h1 ⊢
-  omega
-
 theorem hq_of_even (h : UnitaryFieldData 2 f K) (hf : Even f) :
     ¬(2 * 1 + 1 = 3 ∧ 2 ^ f = 2) := by
   rintro ⟨-, h2⟩
@@ -95,17 +86,6 @@ theorem trace_mul_torus {u : Kˣ} {t g : hypSU h 1 1}
     Finset.sum_singleton]
   simp only [torusEntries, Units.val_one]
   ring
-
-theorem isSylowTwoOf_hyp (h : UnitaryFieldData 2 f K) :
-    QuasithinUnique.IsSylowTwoOf (hypProjUnitriangular h 1 1) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite K := h.finite
-  obtain ⟨-, -, -, -, ⟨Q, hQ⟩, -, -⟩ := unitary_order_and_Sylow h (r := 1) (ε := 1) le_rfl le_rfl
-  rw [← hQ]
-  refine ⟨le_top, Q.isPGroup, ?_⟩
-  change ¬ 2 ∣ (Q : Subgroup (hypPSU h 1 1)).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact Q.not_dvd_index
 
 end BK10.U3
 

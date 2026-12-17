@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Assemble
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,7 +18,7 @@ theorem card_centralizer_of_fixed
     (hfix : ∃ p, (v : Equiv.Perm (Fin 4060)) p = p) :
     Nat.card (centralizer ({v} : Set ruP)) = 245760 := by
   rcases FactsA.isConj_ruZ'_or_ruA0' hv with h | h
-  · rw [← FactsA.card_centralizer_eq_of_isConj h]
+  · rw [← natCard_centralizer_eq_of_isConj h]
     exact FactsA.card_centralizer_ruZ'
   · exfalso
     obtain ⟨c, rfl⟩ := isConj_iff.1 h

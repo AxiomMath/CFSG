@@ -24,7 +24,7 @@ theorem step1523KY4R_of_read (h143 : Concl143S14) (hK : Step1523KReadY4) : Step1
   have hAK : A ≤ Subgroup.normalizer ((k1523 A d : Subgroup G) : Set G) := hK4.1.2
   have hAZ : A ≤ Subgroup.normalizer ((oPrimeResidualOf 3 (Y ⊓ k1523 A d) : Subgroup G) :
       Set G) :=
-    Proof1515Res.le_normalizer_oRes3 (Late.le_normalizer_inf hY4.1.2 hAK)
+    Proof1515Res.le_normalizer_oRes3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY4.1.2 hAK)
   have hKΔ : k1523 A d ≤ delta A (lB A) (Subgroup.centralizer {d}) :=
     oPrimeResidualOf_le_self 3 _
   have hmem : ∀ R : Subgroup G, R ≤ oPrimeResidualOf 3 (Y ⊓ k1523 A d) → ¬ 3 ∣ Nat.card R →

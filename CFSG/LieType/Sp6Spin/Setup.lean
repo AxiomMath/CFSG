@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.TorusWeights.RootOp
 public import CFSG.LieType.Sp6Spin.Sp6
 public import CFSG.LieType.Sp6Spin.Orbits
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -187,7 +188,7 @@ theorem weight_trichotomy :
     (∃ x : ZMod (Nat.card Kˣ), x ≠ 0 ∧
       ∀ a, S.mult a = if ∀ i, a i = x ∨ a i = -x then 1 else 0) := by
   have : NeZero (Nat.card Kˣ) := ⟨Nat.card_pos.ne'⟩
-  exact weight_cases (N := Nat.card Kˣ) (odd_natCard_units (K := K)) S.mult
+  exact weight_cases (N := Nat.card Kˣ) (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K)) S.mult
     S.mult_swap S.mult_neg S.sum_mult
 
 theorem nondeg' (v : V) (h : ∀ w, polar S.Q v w = 0) : v = 0 :=

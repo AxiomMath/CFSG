@@ -18,6 +18,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsHatSixCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.ONFacts
+import CFSG.Mathlib.FieldTheory.Perfect
 
 @[expose] public section
 
@@ -513,7 +514,7 @@ theorem f4_noninner_fifth_power_field_conjugacy
   have hring : ((frobeniusEquiv K 2) ^ d).toRingHom = iterateFrobenius K 2 d := by
     ext c
     change ((frobeniusEquiv K 2) ^ d) c = iterateFrobenius K 2 d c
-    rw [CFSG.LocalAnalysis.EvenBN.G2.frobeniusEquiv_pow_apply, iterateFrobenius_def]
+    rw [frobeniusEquiv_pow_apply, iterateFrobenius_def]
   have hDrest : D.toMonoidHom = f4FrobTwist (K := K) d := by
     apply MonoidHom.ext
     intro a

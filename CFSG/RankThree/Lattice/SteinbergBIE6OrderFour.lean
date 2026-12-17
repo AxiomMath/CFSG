@@ -252,7 +252,7 @@ theorem e6F4_conj_smul (ω : List (Fin 6)) (x : Fin Tag.E6.rank → ℤ) :
     ((coxeterSystem Tag.E6).wordProd (e6Word ω) * e6F4U *
       ((coxeterSystem Tag.E6).wordProd (e6Word ω))⁻¹) • x =
       (e6Word (e6F4ConjWord ω)).foldr (reflect Tag.E6) x := by
-  rw [e6F4U_eq, wordProd_conj_e6, wordProd_smul]
+  rw [e6F4U_eq, wordProd_conj_e6, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 theorem e6F4_rep_of_checks {z : Fin Tag.E6.rank → ZMod 5} (ω : List (Fin 6))
@@ -272,7 +272,7 @@ theorem e6F4_rep_of_checks {z : Fin Tag.E6.rank → ZMod 5} (ω : List (Fin 6))
   have hrel : ∀ y, charVal e6F4ZJ (a • y) = charVal z y := fun y => by
     rw [charVal_smul_eq_sum, charVal]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [ha, wordProd_smul, hχ j]
+    rw [ha, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hχ j]
   have himg : (a • ·) '' rootKernel z = parabolicRoots Tag.E6 support134 := by
     rw [image_rootKernel_of_charVal hrel, rootKernel_e6F4ZJ]
   obtain ⟨hstab, hcard⟩ := dualWeylStabilizer_e6F4ZJ

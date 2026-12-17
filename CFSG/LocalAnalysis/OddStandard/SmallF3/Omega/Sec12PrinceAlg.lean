@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -18,9 +20,6 @@ private def u (a : Fin 5) : Fin 5 → ZMod 2 := (fun _ : Fin 5 => 1) + evec5 a
 private lemma p_self (a : Fin 5) : p a a = 0 :=
   CharTwo.add_self_eq_zero (evec5 a)
 
-private lemma isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
 private lemma isEvenVec_p_unfolded : ∀ a b : Fin 5, (∑ i, p a b i = 0) := by
   decide +kernel
 
@@ -29,14 +28,6 @@ private lemma isEvenVec_p (a b : Fin 5) : IsEvenVec (p a b) := isEvenVec_p_unfol
 private lemma u_add_u : ∀ a b : Fin 5, u a + u b = p a b := by
   decide +kernel
 
-private lemma permVec_add (σ : Equiv.Perm (Fin 5)) (v w : Fin 5 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := by
-  funext i; simp [permVec, Pi.add_apply]
-
-private lemma permVec_zero (σ : Equiv.Perm (Fin 5)) :
-    permVec σ (0 : Fin 5 → ZMod 2) = 0 := by
-  funext i; simp [permVec]
-
 private lemma permVec_evec5 (σ : Equiv.Perm (Fin 5)) (i : Fin 5) :
     permVec σ (evec5 i) = evec5 (σ i) := by
   funext l
@@ -44,7 +35,7 @@ private lemma permVec_evec5 (σ : Equiv.Perm (Fin 5)) (i : Fin 5) :
 
 private lemma permVec_p (σ : Equiv.Perm (Fin 5)) (a b : Fin 5) :
     permVec σ (p a b) = p (σ a) (σ b) := by
-  simp [p, permVec_add, permVec_evec5]
+  simp [p, s8d_permVec_add, permVec_evec5]
 
 private lemma permVec_const (σ : Equiv.Perm (Fin 5)) (c : ZMod 2) :
     permVec σ (fun _ : Fin 5 => c) = fun _ => c := by
@@ -53,26 +44,12 @@ private lemma permVec_const (σ : Equiv.Perm (Fin 5)) (c : ZMod 2) :
 private lemma permVec_u (σ : Equiv.Perm (Fin 5)) (a : Fin 5) :
     permVec σ (u a) = u (σ a) := by
   simp only [u]
-  rw [permVec_add, permVec_const, permVec_evec5]
-
-private lemma alt_one_transitive_aux :
-    ∀ i a : Fin 5, ∃ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 ∧ σ i = a := by
-  decide +kernel
+  rw [s8d_permVec_add, permVec_const, permVec_evec5]
 
 private lemma alt_one_transitive (i a : Fin 5) :
     ∃ σ ∈ alternatingGroup (Fin 5), σ i = a := by
-  obtain ⟨σ, hσ, hσi⟩ := alt_one_transitive_aux i a
+  obtain ⟨σ, hσ, hσi⟩ := exists_even_map i a
   exact ⟨σ, Equiv.Perm.mem_alternatingGroup.mpr hσ, hσi⟩
-
-private lemma alt_two_transitive_aux :
-    ∀ i j a b : Fin 5, i ≠ j → a ≠ b →
-      ∃ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 ∧ σ i = a ∧ σ j = b := by
-  decide +kernel
-
-private lemma alt_two_transitive (i j a b : Fin 5) (hij : i ≠ j) (hab : a ≠ b) :
-    ∃ σ ∈ alternatingGroup (Fin 5), σ i = a ∧ σ j = b := by
-  obtain ⟨σ, hσ, hσa, hσb⟩ := alt_two_transitive_aux i j a b hij hab
-  exact ⟨σ, Equiv.Perm.mem_alternatingGroup.mpr hσ, hσa, hσb⟩
 
 private lemma evenVec_nonzero_cases :
     ∀ v : Fin 5 → ZMod 2, (∑ i, v i = 0) → v ≠ 0 →
@@ -151,7 +128,7 @@ theorem prince_endo (s : (Fin 5 → ZMod 2) → (Fin 5 → ZMod 2))
     (hequi : ∀ σ ∈ alternatingGroup (Fin 5), ∀ v, IsEvenVec v →
       s (permVec σ v) = permVec σ (s v)) :
     (∀ v, IsEvenVec v → s v = 0) ∨ (∀ v, IsEvenVec v → s v = v) := by
-  have hz : IsEvenVec (0 : Fin 5 → ZMod 2) := isEvenVec_zero
+  have hz : IsEvenVec (0 : Fin 5 → ZMod 2) := kl_even_zero
   have hs0 : s 0 = 0 := by
     have h := hadd 0 0 hz hz
     rw [add_zero] at h
@@ -173,7 +150,7 @@ theorem prince_endo (s : (Fin 5 → ZMod 2) → (Fin 5 → ZMod 2))
       · subst hab; rw [p_self, hs0]
       · obtain ⟨σ, hσ, hσa, hσb⟩ := alt_two_transitive 0 1 a b (by decide) hab
         have hpa : p a b = permVec σ (p 0 1) := by rw [permVec_p, hσa, hσb]
-        rw [hpa, hequi σ hσ (p 0 1) hp01, hu0, permVec_zero]
+        rw [hpa, hequi σ hσ (p 0 1) hp01, hu0, s8d_permVec_zero]
     intro v hv
     obtain ⟨a, b, c, d, rfl⟩ := evenVec_two_pairs v hv
     rw [hadd (p a b) (p c d) (isEvenVec_p a b) (isEvenVec_p c d), hsp a b, hsp c d,

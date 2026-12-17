@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +46,7 @@ theorem le_of_forall_cover
   have h3L : 3 ∣ Nat.card L := three_dvd_card_of_mem_lA h h.zpowers_mem_omegaA h.mem_lA
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
   have hOL : O ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have hLH : L ≤ H := hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hLH : L ≤ H := hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := normalizer_zpowers_le_normalizer_L h h3L
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
     hHL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
@@ -70,7 +72,7 @@ theorem le_of_forall_cover
   have hsQ : T₀ ⊔ O ∈ scriptQPi A (lB A) H (piOf 2) :=
     ⟨⟨mem_scriptQ_of_concl142 h142 h.zpowers_mem_omegaA ⟨hsH,
       (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr hs3,
-      le_normalizer_sup hT₀.prop.1.1.1.2.2 hAO⟩, hsH⟩,
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hT₀.prop.1.1.1.2.2 hAO⟩, hsH⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hs2⟩
   have hOT : O ≤ T₀ := le_sup_right.trans (hT₀.2 hsQ le_sup_left)
   obtain ⟨S', hT₀S', hS'⟩ := Finite.exists_le_maximal
@@ -86,8 +88,8 @@ theorem le_of_forall_cover
   have hwc : w ∈ H := by
     have hcw := (map_conj_mem_omegaA_iff hwA).mpr h.zpowers_mem_omegaA
     rw [hΩ, Set.mem_singleton_iff] at hcw
-    exact mem_normalizer_of_map_conj_eq hcw
-  have hwL : L.map (MulAut.conj w).toMonoidHom = L := Late.map_conj_eq_of_mem_normalizer (hHL hwc)
+    exact mem_normalizer_of_map_conj_eq_self hcw
+  have hwL : L.map (MulAut.conj w).toMonoidHom = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHL hwc)
   have hcovw : L = (L ⊓ Y') ⊔ O := hcov w hwA hwL
   have hLN : L ≤ Subgroup.normalizer (Y' : Set G) :=
     calc L = (L ⊓ Y') ⊔ O := hcovw
@@ -107,9 +109,9 @@ theorem le_of_forall_cover
     (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt)
     (isSimpleGroup_lBar_of_sec15R h) hLN h3
   have hLw : L.map (MulAut.conj w⁻¹).toMonoidHom = L :=
-    Late.map_conj_eq_of_mem_normalizer (inv_mem (hHL hwc))
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem (hHL hwc))
   have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hLY'
-  rwa [hLw, hY'def, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one] at this
+  rwa [hLw, hY'def, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at this
 
 theorem le_of_cover_of_omegaA_eq_singleton
     {A : Subgroup G} {c : G}

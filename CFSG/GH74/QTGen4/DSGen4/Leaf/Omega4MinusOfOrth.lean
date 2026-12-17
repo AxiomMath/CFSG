@@ -23,9 +23,6 @@ theorem omega_y0_ne_one : y0 ≠ 1 := by
 
 theorem omega_bN_ne_one : Certificates.A5GL42.bN ≠ 1 := by decide
 
-theorem omega_bN_cube : Certificates.A5GL42.bN * Certificates.A5GL42.bN * Certificates.A5GL42.bN = 1 := by
-  decide
-
 theorem omega_hvec_fixO : ∀ v : Fin 4 → ZMod 2, Certificates.A5GL42.aO *ᵥ v = v →
     Certificates.A5GL42.bO *ᵥ v = v → v = 0 := by
   decide
@@ -41,7 +38,7 @@ theorem omega_excl_natural {g b : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hF : Certifi
     apply hv0
     apply Matrix.mulVec_injective_iff_isUnit.mpr hg
     rw [h, Matrix.mulVec_zero]
-  exact hgv (hF.fixN _ hF.gens.2.1 omega_bN_ne_one omega_bN_cube _ hfixv)
+  exact hgv (hF.fixN _ hF.gens.2.1 omega_bN_ne_one Lin2C.bN_cube _ hfixv)
 
 theorem omega_units_conj_eq {U : (Matrix (Fin 4) (Fin 4) (ZMod 2))ˣ} {A B : Matrix (Fin 4) (Fin 4) (ZMod 2)}
     (h : (U : Matrix (Fin 4) (Fin 4) (ZMod 2)) * A = B * U) :
@@ -54,7 +51,7 @@ theorem leafOmega4MinusOfOrth (_hFaithfulA5 : DSLeaf LeafFaithfulA5)
     (_hAlt5OfOrth : DSLeaf LeafAlt5OfOrth) : LeafOmega4MinusOfOrth := by
   intro G _ _ L hq hc he hn hnat
   classical
-  have hF : Certificates.A5GL42.Facts := a5Facts
+  have hF : Certificates.A5GL42.Facts := Certificates.certificate320030
   have hpre : A5Pre L L (pCoreOf 2 L) ⊥ := omega_a5Pre_self hq hc he hn
   rcases hpre.exists_model' with ⟨hN, -⟩ | ⟨-, ⟨M⟩⟩
   · exact absurd hN hnat
@@ -83,7 +80,7 @@ theorem leafOmega4MinusOfOrth (_hFaithfulA5 : DSLeaf LeafFaithfulA5)
   let RA : Alt5 →* GL (Fin 4) (ZMod 2) := RQ.comp e.symm.toMonoidHom
   let MQ : oTwoQuot ↥L →* GL (Fin 4) (ZMod 2) :=
     QuotientGroup.lift (CFSG.pCore 2 ↥L) F.M
-      (fun x hx => MonoidHom.mem_ker.mpr ((hMker x).mpr ((omega_mem_pCore_iff x).mp hx)))
+      (fun x hx => MonoidHom.mem_ker.mpr ((hMker x).mpr ((Quasithin.szN4_mem_pCore_iff x).mp hx)))
   let ψ : Alt5 →* GL (Fin 4) (ZMod 2) := MQ.comp e.symm.toMonoidHom
   have hψl : ∀ l : ↥L, ψ (e (QuotientGroup.mk l)) = F.M l := by
     intro l
@@ -104,7 +101,7 @@ theorem leafOmega4MinusOfOrth (_hFaithfulA5 : DSLeaf LeafFaithfulA5)
     obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (e.symm σ)
     have hσe : σ = e (QuotientGroup.mk m) := by rw [hm, MulEquiv.apply_symm_apply]
     rw [hσe, hψl] at hσ
-    rw [hσe, (QuotientGroup.eq_one_iff m).mpr ((omega_mem_pCore_iff m).mpr ((hMker m).mp hσ)),
+    rw [hσe, (QuotientGroup.eq_one_iff m).mpr ((Quasithin.szN4_mem_pCore_iff m).mpr ((hMker m).mp hσ)),
       map_one]
   have hRA_ne : ∃ σ : Alt5, RA σ ≠ 1 := by
     obtain ⟨ℓt, hℓt⟩ := hαsurj transvSL

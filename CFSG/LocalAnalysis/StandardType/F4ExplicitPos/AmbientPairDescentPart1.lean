@@ -41,45 +41,12 @@ section No117Roots
 
 open CFSG.LieType.RootSystem
 
-theorem roots_eq_setOf_isRoot_no117 {τ : Tag} (hA : TauCeti.IsFiniteType τ.cartan) :
-    CFSG.LieType.RootSystem.roots hA ∅ = {γ | IsRoot τ γ} := by
-  ext γ
-  constructor
-  · rintro (⟨w, i, rfl⟩ | ⟨w, i, hi, -⟩)
-    · obtain ⟨ω, rfl⟩ := (coxeterMatrix hA).toCoxeterSystem.wordProd_surjective w
-      induction ω with
-      | nil => simpa using IsRoot.basis i
-      | cons j ω ih =>
-        rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, weylAction_simple,
-          reflection_apply]
-        exact IsRoot.reflect j ih
-    · exact absurd hi (Set.notMem_empty i)
-  · intro h
-    induction h with
-    | basis j => exact Or.inl ⟨1, j, by simp⟩
-    | @reflect i v _ ih =>
-      rcases ih with ⟨w, j, hw⟩ | ⟨w, j, hj, -⟩
-      · refine Or.inl ⟨(coxeterMatrix hA).toCoxeterSystem.simple i * w, j, ?_⟩
-        rw [weylAction_mul_apply, ← hw, weylAction_simple, reflection_apply]
-        rfl
-      · exact absurd hj (Set.notMem_empty j)
-
-theorem adjDatum_roots_no117
-    (F : RootOperatorFamily τ) (K : Type) [Field K] :
-    (adjDatum F K).roots = {γ | IsRoot τ γ} :=
-  roots_eq_setOf_isRoot_no117 (τ := τ) (isFiniteType_cartan τ)
-
 theorem mem_adjDatum_roots_no117
     (F : RootOperatorFamily τ) (K : Type) [Field K]
     {γ : Fin τ.rank → ℤ} :
     γ ∈ (adjDatum F K).roots ↔ IsRoot τ γ := by
-  rw [adjDatum_roots_no117 F K]
+  rw [LieType.Steinberg.Adjoint.adjDatum_roots F K]
   rfl
-
-theorem eq_one_of_isRoot_nsmul_no117 {γ : Fin τ.rank → ℤ} {n : ℕ}
-    (h : IsRoot τ (n • γ)) : n = 1 := by
-  have e : (n • γ : Fin τ.rank → ℤ) = (n : ℤ) • γ := (Nat.cast_smul_eq_nsmul ℤ n γ).symm
-  rcases h.eq_one_or_neg_one_of_eq_smul e with h1 | h1 <;> omega
 
 end No117Roots
 

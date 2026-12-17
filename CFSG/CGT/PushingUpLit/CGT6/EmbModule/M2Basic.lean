@@ -8,14 +8,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG.Quasithin
 
-theorem eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] [Group.IsPerfect G]
-    (f : G →* A) (g : G) : f g = 1 := by
-  have h : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range :=
-    Group.IsPerfect.subsingleton_of_isMulCommutative (G := f.range)
-  have h1 : (⟨f g, g, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
-
 abbrev zmodModuleOfSq {V : Type*} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1) :
     Module (ZMod 2) (Additive V) :=
   AddCommGroup.zmodModule fun x => by
@@ -53,25 +45,6 @@ theorem exists_hom_ne_one {V : Type*} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1) 
   · intro h
     apply hφ
     exact Multiplicative.ofAdd.injective h
-
-theorem exists_hom_section {U N : Type*} [CommGroup U] [CommGroup N] (hU : ∀ u : U, u ^ 2 = 1)
-    (hN : ∀ x : N, x ^ 2 = 1) (β : U →* N) (hβ : Function.Surjective β) :
-    ∃ s : N →* U, ∀ x, β (s x) = x := by
-  let _ : Module (ZMod 2) (Additive U) := zmodModuleOfSq hU
-  let _ : Module (ZMod 2) (Additive N) := zmodModuleOfSq hN
-  let f : Additive U →ₗ[ZMod 2] Additive N :=
-    AddMonoidHom.toZModLinearMap 2 (MonoidHom.toAdditive β)
-  have hf : LinearMap.range f = ⊤ := by
-    rw [LinearMap.range_eq_top]
-    intro y
-    obtain ⟨u, hu⟩ := hβ (Additive.toMul y)
-    exact ⟨Additive.ofMul u, congrArg Additive.ofMul hu⟩
-  obtain ⟨g, hg⟩ := LinearMap.exists_rightInverse_of_surjective f hf
-  refine ⟨{ toFun := fun x => Additive.toMul (g (Additive.ofMul x))
-            map_one' := by simp
-            map_mul' := fun x y => by simp }, fun x => ?_⟩
-  have h := LinearMap.congr_fun hg (Additive.ofMul x)
-  exact congrArg Additive.toMul h
 
 theorem fixV_le_commV {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
     {G : Subgroup (MulAut V)}

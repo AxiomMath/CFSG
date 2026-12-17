@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
 public import CFSG.ClassicalInvolution.Q3.Q3TLLin
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
 import TauCeti.Algebra.Group.Units.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -88,9 +90,9 @@ theorem pmList_map_ne_zero {m : ℕ} {P : Fin m → HypPair Q} (a : V) (ha : a �
     Q a ≠ 0 := by
   simp only [pmList, List.mem_append, List.mem_map] at ha
   rcases ha with ⟨i, -, rfl⟩ | ⟨i, -, rfl⟩
-  · rw [map_hypPair_add_smul]
+  · rw [LieType.Universal.Spin.map_hyp]
     exact one_ne_zero
-  · rw [map_hypPair_add_smul]
+  · rw [LieType.Universal.Spin.map_hyp]
     exact neg_ne_zero.2 one_ne_zero
 
 omit [FiniteDimensional K V] in
@@ -126,14 +128,14 @@ theorem pmList_prod_map {m : ℕ} {P : Fin m → HypPair Q} : ((pmList P).map Q)
   have h1 : (List.map (⇑Q ∘ fun i => (P i).e + (1 : K) • (P i).f) (List.finRange m)).prod = 1 := by
     refine List.prod_eq_one fun x hx => ?_
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-    exact map_hypPair_add_smul (P i) 1
+    exact LieType.Universal.Spin.map_hyp (P i) 1
   have h2 : (List.map (⇑Q ∘ fun i => (P i).e + (-1 : K) • (P i).f) (List.finRange m)).prod =
       (-1) ^ m := by
     have : List.map (⇑Q ∘ fun i => (P i).e + (-1 : K) • (P i).f) (List.finRange m) =
         List.replicate m (-1 : K) := by
       refine List.eq_replicate_iff.2 ⟨by simp, fun x hx => ?_⟩
       obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-      exact map_hypPair_add_smul (P i) (-1)
+      exact LieType.Universal.Spin.map_hyp (P i) (-1)
     rw [this, List.prod_replicate]
   rw [h1, h2, one_mul]
 
@@ -167,7 +169,7 @@ theorem eq_prod_reflect_hypList (h2 : (2 : K) ≠ 0) {i : V ≃ₗ[K] V}
     | add x y _ _ hx hy => rw [map_add, hx, hy, neg_add]
     | smul c x _ hx => rw [map_smul, hx, smul_neg]
   refine LinearEquiv.ext fun x => ?_
-  obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl' (isCompl_plusSp_minusSp h2 hii) x
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_decomp_of_isCompl (isCompl_plusSp_minusSp h2 hii) x
   have hfix : (l.map (reflect Q)).prod u = u :=
     CFSG.ClassicalInvolution.prod_map_reflect_apply_of_forall_polar_eq_zero fun a ha => by
       rw [polar_comm]

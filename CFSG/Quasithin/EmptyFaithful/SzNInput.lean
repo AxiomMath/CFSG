@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153H34
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -17,26 +18,6 @@ namespace S153H
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-private theorem isSQTKCat_of_le_szn (hLI : L ≤ I) (hI : CFSG.SectionRank.IsSQTKCat ↥I) :
-    CFSG.SectionRank.IsSQTKCat ↥L :=
-  CFSG.SectionRank.IsSQTKCat.of_le hLI hI
-
-private theorem isPGroup_two_center_szn (hc : centerOf L = pCoreOf 2 L) :
-    IsPGroup 2 ↥(Subgroup.center ↥L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro z
-  have hz : ((z : ↥L) : G) ∈ pCoreOf 2 L := by
-    rw [← hc]
-    refine ⟨(z : ↥L).2, ?_⟩
-    show ((z : ↥L) : G) ∈ Subgroup.centralizer (L : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨g, hg⟩)
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨((z : ↥L) : G), hz⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg Subtype.val hk
-  simpa using this
-
 theorem isSQTKCat_quotient_center (c : CtxComp T Mc M V₁ V₂ Yp I t)
     (hL : Concl15333 T M V₁ Yp I L) :
     CFSG.SectionRank.IsSQTKCat (↥L ⧸ Subgroup.center ↥L) := by
@@ -45,7 +26,7 @@ theorem isSQTKCat_quotient_center (c : CtxComp T Mc M V₁ V₂ Yp I t)
   have hI : CFSG.SectionRank.IsSQTKCat ↥I :=
     (qtkeCore_of_cat hq.nonabelian hq.qtke).1 I c.inH.1.2
   have hLI : L ≤ I := le_of_mem_cComp hL.mem
-  have hL' := isSQTKCat_of_le_szn hLI hI
+  have hL' := SectionRank.IsSQTKCat.of_le hLI hI
   exact ⟨(CFSG.SectionRank.isStronglyQuasithin_quotient_two_group_iff (Subgroup.center ↥L)
       (isPGroup_two_center_szn hL.center_eq)).mpr hL'.1,
     CFSG.SectionRank.IsKGroupCat.quotient hL'.2 (Subgroup.center ↥L)⟩
@@ -81,7 +62,7 @@ theorem input15334_of_named_inputs_sqtk (hSz3 : Input34SuzukiThreeSQTK) (hBo : I
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 3 hdvd
     have hxG : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx]
-    refine hr (CFSG.Quasithin.le_pRank (by norm_num : Nat.Prime 3)
+    refine hr (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (by norm_num : Nat.Prime 3)
       (Subgroup.zpowers_le.mpr x.2) (k := 1) ⟨?_, ?_⟩ ?_)
     · exact ⟨⟨fun a b => by
         obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2

@@ -43,7 +43,7 @@ theorem exists_pi_M {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W E
     rw [Subgroup.coe_mul_of_left_le_normalizer_right (MGrp Ω W) (OCW W)
       (hMn.trans (Asc77.Thompson.normalizer_le_normalizer_OCW W))] at hmem
     obtain ⟨a, ha, c, hc, rfl⟩ := hmem
-    have hcN : c ∈ Subgroup.normalizer (W : Set G) := Asc77.Thompson.OCW_le_normalizer W hc
+    have hcN : c ∈ Subgroup.normalizer (W : Set G) := Sec7.OCW_le_normalizer W hc
     refine ⟨⟨a, ha⟩, Subtype.ext ?_⟩
     show ψ₀ ⟨a, ha⟩ = (q : NQuot (W ⊔ OCW W))
     rw [hq, Asc77.Thompson.piG_mul (hMn ha) hcN,
@@ -68,7 +68,7 @@ theorem exists_pi_M {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W E
         rintro _ ⟨x, hx, rfl⟩
         exact hx
       rw [h1]
-      exact (odd_natCard_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le h2)
+      exact (Asc77.oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.card_dvd_of_le h2)
     let Q4 : Subgroup (Equiv.Perm (Fin 4)) := B.map (φ.toMonoidHom.comp ψ)
     have : Q4.Normal := Subgroup.Normal.map hBn _ (φ.surjective.comp hψs)
     have hQodd : Odd (Nat.card Q4) := hBodd.of_dvd_nat (Subgroup.card_map_dvd _ _)

@@ -46,11 +46,6 @@ theorem NormalTwoDichotomy.map {G : Type} [Group G] {S : Type} [Group S] {X : Su
     rw [this, map_one]
     exact Subgroup.one_mem _
 
-theorem conjSub_eq_of_normal' {G : Type} [Group G] {L : Subgroup G} [L.Normal] (g : G) :
-    A1b.conjSub g L = L := by
-  rw [A1b.conjSub_eq_iff_mem_normalizer, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-  exact Subgroup.mem_top g
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem not_isE_of_le_pCoreOf {j : ℕ} {H T A K : Subgroup G} (hAO : A ≤ pCoreOf 2 K)
@@ -65,7 +60,7 @@ theorem not_isE_of_le_pCoreOf {j : ℕ} {H T A K : Subgroup G} (hAO : A ≤ pCor
     exact hAO'
   have hbarR : E1.barRad ↥K (A.subgroupOf K) = ⊥ := by
     rw [E1.barRad, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hAO'.trans E3.pCore_two_le_solvableRadical
+    exact hAO'.trans Timmesfeld.Bridge.pCore_le_solvableRadical
   rcases hrank with ⟨⟨p, -, -, -, -, -, h2⟩, -⟩ | ⟨hE2, -⟩
   · rw [hbar2, Subgroup.card_bot] at h2
     exact absurd h2 (by norm_num)
@@ -130,7 +125,7 @@ theorem le_nParam_of_normalTwo_model {T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
   have hTsyl : IsSylowIn 2 T ⊤ := ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
   have hO2 : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥ := fun N hN h2 =>
     le_bot_iff.mp ((CFSG.LieType.BorelTits.le_pCore 2 hN h2).trans
-      (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le))
+      (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le))
   set θ : S →* G := L.subtype.comp e.symm.toMonoidHom with hθdef
   have hθi : Function.Injective θ := L.subtype_injective.comp e.symm.injective
   have hθr : θ.range = L := by
@@ -144,14 +139,14 @@ theorem le_nParam_of_normalTwo_model {T : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
   have := hAS.normal
   have hθ'r : θ'.range = L := by
     rw [hθ'def, MonoidHom.range_comp, hθr]
-    exact conjSub_eq_of_normal' g
+    exact Sp4.conjSub_eq_of_normal g
   have hAeq : A1b.conjSub g (X.map θ) = X.map θ' := by
     rw [A1b.conjSub, Subgroup.map_map]
   rw [hAeq] at hg
   have hcard : Nat.card (X.map θ') ≥ 2 ^ n := by
     rw [Subgroup.card_map_of_injective hθ'i]
     exact hXcard
-  refine le_nParam_of_normalTwo (L := L) hn hTsyl hO2 hg ?_ (E1.isElemAbelian_map' θ' hXel)
+  refine le_nParam_of_normalTwo (L := L) hn hTsyl hO2 hg ?_ (SignalizerFunctorTheorem.Quadratic.lift_elem_map θ' hXel)
     ?_ hcard ?_
   · rw [← hθ'r]
     exact Subgroup.map_le_range _ _
@@ -167,11 +162,6 @@ theorem mem_conjSub_inv_iff {c x : G} {P : Subgroup G} :
     x ∈ A1b.conjSub c⁻¹ P ↔ c * x * c⁻¹ ∈ P := by
   rw [A1b.mem_conjSub_iff]
   simp
-
-omit [Finite G] in
-theorem conjSub_inf (g : G) (X Y : Subgroup G) :
-    A1b.conjSub g (X ⊓ Y) = A1b.conjSub g X ⊓ A1b.conjSub g Y :=
-  Subgroup.map_inf _ _ _ (MulAut.conj g).injective
 
 omit [Finite G] in
 theorem conjSub_bot (g : G) : A1b.conjSub g (⊥ : Subgroup G) = ⊥ :=
@@ -231,7 +221,7 @@ theorem normalTwo_of_BT (hBT : CFSG.LieType.BorelTits.Holds G 2)
     have hdich : A ⊓ pCoreOf 2 P = ⊥ ∨ A ≤ pCoreOf 2 P := by
       rcases hA₁ _ hHO with h0 | h0
       · left
-        rw [← A1b.conjSub_inj c⁻¹, conjSub_inf, conjSub_bot, hcA, ← hO, ← hbO, ← conjSub_inf, h0,
+        rw [← A1b.conjSub_inj c⁻¹, E2.E22N.plumb_conj_inf, conjSub_bot, hcA, ← hO, ← hbO, ← E2.E22N.plumb_conj_inf, h0,
           conjSub_bot]
       · right
         rw [← A1b.conjSub_le_conjSub_iff c⁻¹, hcA, ← hO]
@@ -278,7 +268,7 @@ theorem normalTwo_of_BT_bruhat (hBT : CFSG.LieType.BorelTits.Holds G 2)
     rcases hdich _ hO' with h | h
     · left
       have := congrArg (A1b.conjSub n) h
-      rw [conjSub_inf, ← A1b.conjSub_mul, mul_inv_cancel, A1b.conjSub_one, conjSub_bot] at this
+      rw [E2.E22N.plumb_conj_inf, ← A1b.conjSub_mul, mul_inv_cancel, A1b.conjSub_one, conjSub_bot] at this
       exact this
     · right
       have := A1b.conjSub_mono n h

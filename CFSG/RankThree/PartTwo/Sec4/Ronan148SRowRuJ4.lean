@@ -11,11 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148S
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec4.RonanK429
 
-theorem isElementaryAbelian_of_isElemAbelian {L : Type} [Group L] {p : ℕ} {B : Subgroup L}
-    (h : CFSG.Assembly.IsElemAbelian p B) : CFSG.IsElementaryAbelian p B :=
-  CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.2
-    ⟨fun a ha b hb => congrArg Subtype.val (h.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩), h.2⟩
-
 theorem exists_move_of_automizer {S : Type} [Group S] [Finite S] {B : Subgroup S}
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (hB9 : Nat.card B = 9)
     (hA : Nonempty (CFSG.RankThree.Asc83Table.Automizer B ≃* CFSG.RankThree.Asc83Table.GL23))
@@ -183,15 +178,15 @@ theorem ru_automizer_all
   obtain ⟨e⟩ := hL
   obtain ⟨-, -, h₃⟩ := CFSG.RankThree.Asc83Table.ex27_transport
     (CFSG.RankThree.Asc83Table.Ru.facts.x_cube (CFSG.SectionRank.spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.y_cube (CFSG.SectionRank.spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_x (CFSG.SectionRank.spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_y (CFSG.SectionRank.spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     (CFSG.RankThree.Asc83Table.Ru.facts.z_ne (CFSG.SectionRank.spec2fr 28)
-      CFSG.RankThree.Asc83Table.Ru.ru_check)
+      Certificates.certificate8003)
     CFSG.RankThree.Asc83Table.Ru.factorization_card (e : L ≃* Blueprint.NativeSporadic.Ru)
   intro B _ hB9
   obtain ⟨i, ⟨f⟩⟩ := h₃ B hB9
@@ -205,15 +200,15 @@ theorem j4_automizer_all
   obtain ⟨e⟩ := hL
   obtain ⟨-, -, h₃⟩ := CFSG.RankThree.Asc83Table.ex27_transport
     (CFSG.RankThree.Asc83Table.J4.facts.x_cube (CFSG.SectionRank.spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.y_cube (CFSG.SectionRank.spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_x (CFSG.SectionRank.spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_y (CFSG.SectionRank.spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     (CFSG.RankThree.Asc83Table.J4.facts.z_ne (CFSG.SectionRank.spec2fr 112)
-      CFSG.RankThree.Asc83Table.J4.j4_check)
+      Certificates.certificate8002)
     CFSG.RankThree.Asc83Table.J4.factorization_card (e : L ≃* Blueprint.NativeSporadic.J4)
   intro B _ hB9
   obtain ⟨i, ⟨f⟩⟩ := h₃ B hB9
@@ -308,14 +303,14 @@ theorem e9Move_of_ru
     (hS : Blueprint.NativeSporadic.IsSporadic S .Ru) : E9Move S := by
   intro E hE hE9 s hs hs1
   exact exists_move_of_automizer hE hE9
-    (ru_automizer_all hS E (isElementaryAbelian_of_isElemAbelian hE) hE9) hs hs1
+    (ru_automizer_all hS E (StandardType.ggIsElementaryAbelian hE) hE9) hs hs1
 
 theorem e9Move_of_j4
     {S : Type} [Group S] [Finite S]
     (hS : Blueprint.NativeSporadic.IsSporadic S .J4) : E9Move S := by
   intro E hE hE9 s hs hs1
   exact exists_move_of_automizer hE hE9
-    (j4_automizer_all hS E (isElementaryAbelian_of_isElemAbelian hE) hE9) hs hs1
+    (j4_automizer_all hS E (StandardType.ggIsElementaryAbelian hE) hE9) hs hs1
 
 theorem rowOf425_ru
     : RowOf425 (Spor .Ru) := by

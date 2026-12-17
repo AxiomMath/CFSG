@@ -2,6 +2,10 @@ module
 
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,29 +14,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem nonabelian_simple_center_eq_bot
-    {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ first second : G, first * second ≠ second * first) :
-    Subgroup.center G = ⊥ := by
-  rcases CFSG.eq_bot_or_eq_top_of_normal (Subgroup.center G) inferInstance with
-    hbottom | htop
-  · exact hbottom
-  · obtain ⟨first, second, hdistinct⟩ := hnonab
-    exact False.elim (hdistinct
-      (Subgroup.mem_center_iff.mp (htop ▸ Subgroup.mem_top second) first))
-
-theorem nonabelian_simple_isPerfect
-    {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ first second : G, first * second ≠ second * first) :
-    Group.IsPerfect G := by
-  apply Group.isPerfect_def.mpr
-  rcases CFSG.eq_bot_or_eq_top_of_normal (commutator G) inferInstance with
-    hbottom | htop
-  · have hcommutative := (commutator_eq_bot_iff G).mp hbottom
-    obtain ⟨first, second, hdistinct⟩ := hnonab
-    exact False.elim (hdistinct (isMulCommutative_iff.mp hcommutative first second))
-  · exact htop
 
 theorem commutator_sup_central_eq
     {G : Type*} [Group G] (normalGroup centralGroup : Subgroup G)
@@ -59,18 +40,6 @@ theorem commutator_sup_central_eq
   simpa only [mul_one, mul_inv_cancel_right] using
     Subgroup.commutator_mem_commutator hfirstNormal hsecondNormal
 
-theorem surjective_perfect_image_derived_sup_kernel_eq_top
-    {G Image : Type*} [Group G] [Group Image] [Group.IsPerfect Image]
-    (homomorphism : G →* Image) (hsurjective : Function.Surjective homomorphism) :
-    commutator G ⊔ homomorphism.ker = ⊤ := by
-  have hmap : Subgroup.map homomorphism (commutator G) = ⊤ := by
-    rw [commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective homomorphism hsurjective,
-      ← commutator_def, Group.IsPerfect.commutator_eq_top]
-  have hcomap := Subgroup.comap_map_eq homomorphism (commutator G)
-  rw [hmap, Subgroup.comap_top] at hcomap
-  exact hcomap.symm
-
 theorem central_extension_perfect_derived
     {G Image : Type*} [Group G] [Group Image] [Group.IsPerfect Image]
     (homomorphism : G →* Image) (hsurjective : Function.Surjective homomorphism)
@@ -78,18 +47,9 @@ theorem central_extension_perfect_derived
     Group.IsPerfect (commutator G) := by
   apply Subgroup.isPerfect_iff.mpr
   have hequal := commutator_sup_central_eq (commutator G) homomorphism.ker inferInstance hcentral
-  rw [surjective_perfect_image_derived_sup_kernel_eq_top homomorphism hsurjective,
+  rw [central_lift_derived_sup_kernel homomorphism hsurjective,
     ← commutator_def] at hequal
   exact hequal.symm
-
-theorem surjective_perfect_image_derived_surjective
-    {G Image : Type*} [Group G] [Group Image] [Group.IsPerfect Image]
-    (homomorphism : G →* Image) (hsurjective : Function.Surjective homomorphism) :
-    Function.Surjective (homomorphism.comp (commutator G).subtype) := by
-  apply MonoidHom.range_eq_top.mp
-  rw [MonoidHom.range_comp, Subgroup.range_subtype, commutator_def,
-    Subgroup.map_commutator, Subgroup.map_top_of_surjective homomorphism hsurjective,
-    ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem surjective_centerless_image_center_eq_kernel
     {G Image : Type*} [Group G] [Group Image]
@@ -115,7 +75,7 @@ theorem perfect_central_extension_simple_image_quasisimple
     IsQuasisimple G := by
   refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
   have hcenter := surjective_centerless_image_center_eq_kernel homomorphism hsurjective hcentral
-    (nonabelian_simple_center_eq_bot hnonab)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)
   let quotientEquiv :=
     (QuotientGroup.quotientMulEquivOfEq hcenter).trans
       (QuotientGroup.quotientKerEquivOfSurjective homomorphism hsurjective)
@@ -128,10 +88,10 @@ theorem central_extension_nonabelian_simple_derived_quasisimple
     (hnonab : ∃ first second : Image, first * second ≠ second * first) :
     IsQuasisimple (commutator G) ∧
       Function.Surjective (homomorphism.comp (commutator G).subtype) := by
-  let : Group.IsPerfect Image := nonabelian_simple_isPerfect hnonab
+  let : Group.IsPerfect Image := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnonab
   let : Group.IsPerfect (commutator G) := central_extension_perfect_derived
     homomorphism hsurjective hcentral
-  have hderivedSurjective := surjective_perfect_image_derived_surjective homomorphism hsurjective
+  have hderivedSurjective := surjective_comp_commutator_subtype homomorphism hsurjective
   have hderivedCentral : (homomorphism.comp (commutator G).subtype).ker ≤
       Subgroup.center (commutator G) := by
     intro element helement

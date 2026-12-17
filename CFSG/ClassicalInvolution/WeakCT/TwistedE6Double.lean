@@ -126,7 +126,7 @@ theorem phi4_injective [Finite k] {Φ : SL(4, k) →* e6Data_valid.minGroup k}
     rw [show Φ (blockSL2 k 3 0 (tv 0 1 1)) = e6Rank1 k (nd 2) (tv 0 1 1) from
       DFunLike.congr_fun h0 _]
     intro h
-    exact tv_zero_one_one_ne_one (e6Rank1_injective (nd 2) (h.trans (map_one _).symm))
+    exact tv01_ne_one (e6Rank1_injective (nd 2) (h.trans (map_one _).symm))
   have hker : g ∈ Subgroup.center SL(4, k) :=
     ker_le_center_of_isQuasisimple (SpecialLinear.isQuasisimple 3 k (by norm_num))
       ⟨_, hne⟩ hg

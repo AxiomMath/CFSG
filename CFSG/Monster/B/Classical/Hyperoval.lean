@@ -25,38 +25,27 @@ theorem mem_hyperovals {A : Finset (Fin 21)} : A ∈ hyperovals ↔ IsHyperoval 
 
 @[expose] def leastMask : Fin 3 → ℕ := ![1656, 2740, 3276]
 
-theorem mask_ofMask_orbMasks :
-    ∀ i : Fin 3, ∀ m ∈ orbMasks i, mask (ofMask m : Finset (Fin 21)) = m :=
-  Certificates.certificate16042.1
-
 theorem mem_O
     {i : Fin 3} {A : Finset (Fin 21)} : A ∈ O i ↔ mask A ∈ orbMasks i := by
   simp only [O, List.mem_toFinset, List.mem_map]
   constructor
   · rintro ⟨m, hm, rfl⟩
-    rwa [mask_ofMask_orbMasks i m hm]
+    rwa [CertificateChecks.Batch16042.mask_ofMask_orbMasks_0 i m hm]
   · intro h
     exact ⟨_, h, ofMask_mask A⟩
-
-theorem orbMasks_nodup : ∀ i : Fin 3, (orbMasks i).Nodup :=
-  Certificates.certificate16042.2.1
 
 theorem card_O (i : Fin 3) : (O i).card = 56 := by
   rw [O, List.toFinset_card_of_nodup]
   · rw [List.length_map]
     exact Certificates.certificate16042.2.2.1 i
-  · refine (orbMasks_nodup i).map_on fun m hm n hn h => ?_
-    rw [← mask_ofMask_orbMasks i m hm, ← mask_ofMask_orbMasks i n hn, h]
-
-theorem orbMasks_disjoint :
-    ∀ i j : Fin 3, i ≠ j → ∀ m ∈ orbMasks i, m ∉ orbMasks j :=
-  Certificates.certificate16042.2.2.2.1
+  · refine (CertificateChecks.Batch16042.orbMasks_nodup_1 i).map_on fun m hm n hn h => ?_
+    rw [← CertificateChecks.Batch16042.mask_ofMask_orbMasks_0 i m hm, ← CertificateChecks.Batch16042.mask_ofMask_orbMasks_0 i n hn, h]
 
 theorem disjoint_O
     {i j : Fin 3} (h : i ≠ j) : Disjoint (O i) (O j) := by
   rw [Finset.disjoint_left]
   intro A hi hj
-  exact orbMasks_disjoint i j h _ (mem_O.1 hi) (mem_O.1 hj)
+  exact CertificateChecks.Batch16042.orbMasks_disjoint_3 i j h _ (mem_O.1 hi) (mem_O.1 hj)
 
 theorem O_ne {i j : Fin 3} (h : i ≠ j) : O i ≠ O j := by
   intro he

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AO
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AV
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AW
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.CTEvenResidual
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,7 +39,7 @@ theorem y6f4a_false_of_gData
   let C : Subgroup G := centralizer ({g} : Set G)
   have hcd : Y6CData (y6f4aG g) (y6f4aT g t hd.comm) (P.subgroupOf C) (M.subgroupOf C) :=
     y6f4a_cData_of_gData hd
-  have hne : centralizer ({g} : Set G) ≠ ⊤ := y6f4a_centralizer_ne_top hnonab hg1
+  have hne : centralizer ({g} : Set G) ≠ ⊤ := centralizer_ne_top hnonab hg1
   let Y := ↥C ⧸ zpowers (y6f4aG g)
   have hKY : CFSG.SectionRank.IsKGroupCat Y := y6f4a_isKGroupCat_Y hKP hne
   have hOY : CFSG.Open.standardComponentOddCore Y = ⊥ :=

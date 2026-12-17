@@ -23,7 +23,7 @@ theorem extOK_d1 : extOK d1T.length d1SlpA = true := by
 
 theorem repE : RepT 22 CFSG.Sporadic.Co2Cert.co2PackedVecs
     (CFSG.Sporadic.Co2Schreier.extendArrs (d1Base ()) d1SlpA) d1E :=
-  repT_extend good V_size mmK_eq I22_eq _ repB extOK_d1
+  repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ repB extOK_d1
 
 theorem stage_of {st : D1Stage} {P : ℕ → ℕ} (h : stageK st P = true) :
     d1StageOK (slpFinal (d1Base ()) d1SlpA) st = true := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VHomology
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.RankThree.Classical.SemilinearFixedBasis
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -160,20 +161,13 @@ theorem map_mem_elationLine {v : Fin 3 → F} {ρ : F ≃+* F} {a : F}
 
 end CharTwo
 
-theorem apply_apply_apply_of_orderOf_eq_three {τ : F ≃+* F} (hτ : orderOf τ = 3) (x : F) :
-    τ (τ (τ x)) = x := by
-  have h := pow_orderOf_eq_one τ
-  rw [hτ] at h
-  have h1 := congrArg (fun f : F ≃+* F => f x) h
-  simpa [pow_succ] using h1
-
 theorem norm_eq_one_of_map_eq_smul {τ : F ≃+* F} (hτ : orderOf τ = 3) {v : Fin 3 → F}
     (hv : v ≠ 0) {a : F} (hτv : ∀ i, τ (v i) = a * v i) : a * τ a * τ (τ a) = 1 := by
   obtain ⟨i₀, hi₀⟩ : ∃ i, v i ≠ 0 := by
     by_contra hcon
     push Not at hcon
     exact hv (funext hcon)
-  have h1 := apply_apply_apply_of_orderOf_eq_three hτ (v i₀)
+  have h1 := sigma_cube hτ (v i₀)
   rw [hτv, map_mul, hτv, map_mul, map_mul, hτv] at h1
   apply mul_right_cancel₀ hi₀
   linear_combination h1
@@ -189,7 +183,7 @@ theorem exists_fixed_perp {τ : F ≃+* F} (hτ : orderOf τ = 3) {v : Fin 3 →
     rintro rfl
     rw [zero_mul, zero_mul] at hb
     exact zero_ne_one hb
-  have hτ3 := apply_apply_apply_of_orderOf_eq_three hτ
+  have hτ3 := sigma_cube hτ
   let M : (Fin 3 → F) ≃+ (Fin 3 → F) :=
     { toFun := fun y i => b * τ (y i)
       invFun := fun y i => τ.symm (b⁻¹ * y i)

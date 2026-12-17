@@ -10,6 +10,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -127,11 +130,11 @@ theorem exists_act : ∃ α : centralizer ({S.t} : Set G) →* MulAut (adjointGr
     · rintro ⟨x, hx⟩
       refine ⟨S.ι.symm x, (MulAut.congr S.ι).injective ?_⟩
       change _ = MulAut.congr S.ι (θ h) at hx
-      rw [Setup.congr_conj, MulEquiv.apply_symm_apply, hx]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply, hx]
     · rintro ⟨q, hq⟩
       exact ⟨S.ι q, by
         change MulAut.conj (S.ι q) = MulAut.congr S.ι (θ h)
-        rw [hq, Setup.congr_conj]⟩
+        rw [hq, congr_conj_eq]⟩
 
 noncomputable def act : centralizer ({S.t} : Set G) →* MulAut (adjointGroup .G2 K) :=
   S.exists_act.choose
@@ -159,9 +162,9 @@ theorem act_of_mem (l : L) :
 
 include S in
 theorem ringEquiv_mul_comm (σ τ : K ≃+* K) : σ * τ = τ * σ := by
-  have h1 := ringEquiv_mul_self S.card_field σ
-  have h2 := ringEquiv_mul_self S.card_field τ
-  have h3 := ringEquiv_mul_self S.card_field (σ * τ)
+  have h1 := OddStandard.Seitz77.ringAut_mul_self_eq_one S.card_field σ
+  have h2 := OddStandard.Seitz77.ringAut_mul_self_eq_one S.card_field τ
+  have h3 := OddStandard.Seitz77.ringAut_mul_self_eq_one S.card_field (σ * τ)
   have hσ : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right h1
   have hτ : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right h2
   have h4 : (σ * τ)⁻¹ = σ * τ := inv_eq_of_mul_eq_one_right h3

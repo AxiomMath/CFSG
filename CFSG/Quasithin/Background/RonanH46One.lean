@@ -28,7 +28,7 @@ theorem part1 (hK : Nat.card K = (2 ^ 1) ^ 2) {M : Subgroup (MulAut (HMod 1 K))}
     intro h
     rw [h] at hfix
     have htop : fixV (Subgroup.zpowers (1 : MulAut (HMod 1 K))) = ⊤ :=
-      eq_top_iff.2 fun v _ => CFSG.Quasithin.mem_fixV_zpowers_iff.mpr rfl
+      eq_top_iff.2 fun v _ => mem_fixV_zpowers_iff_apply.mpr rfl
     rw [htop, Subgroup.card_top, hV] at hfix
     norm_num at hfix
   have hbound := CFSG.Quasithin.H.L3Nine.card_centSub_fixV_le hK (hMN hyM) hodd hfix

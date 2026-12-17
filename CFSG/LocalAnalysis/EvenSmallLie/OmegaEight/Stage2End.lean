@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Transfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -115,7 +117,7 @@ theorem rhoG_conj_mul_self (h : Stage2Hyp M t TH W φ) {g : G} (hgN : g * t * g�
   rw [← rhoG_mul hgN hgN, h.conj_mul_self, rhoG_one]
 
 theorem isPGroup_W_sup (h : Stage2Hyp M t TH W φ) : IsPGroup 2 (W ⊔ TH : Subgroup G) :=
-  IsPGroup.to_sup_of_normal_left' (isPGroup_of_sq_eq_one fun _ hx => W_mem_sq φ hx)
+  IsPGroup.to_sup_of_normal_left' (isPGroup_of_mul_self fun _ hx => W_mem_sq φ hx)
     h.TH_pgroup h.TH_le_normalizer
 
 theorem exists_lift [Finite G] (h : Stage2Hyp M t TH W φ) {S : Subgroup GL12}

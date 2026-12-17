@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46Fin
 public import CFSG.Quasithin.MS93.S46I465
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,32 +17,11 @@ section Transport
 
 variable {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
 
-theorem relIndex_imM {K K' : Subgroup G} (hK' : K' ≤ M) :
-    (imM hTM K).relIndex (imM hTM K') = K.relIndex K' := by
-  rw [imM, imM, Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
-    Subgroup.relIndex_subgroupOf hK']
-
 end Transport
 
 section Index
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-omit [Finite G] in
-theorem sq_eq_one_of_mem_Xq {x : G} (hx : x ∈ Xq M) : x ^ 2 = 1 := by
-  have hle : Xq M ≤ centerOf (pCoreOf 2 M) := PU.omegaOneCenterOf_le_centerOf _
-  have hmem : ∀ y ∈ Subgroup.closure {y | y ∈ centerOf (pCoreOf 2 M) ∧ y ^ 2 = 1}, y ∈ Xq M :=
-    fun y hy => hy
-  have hx' : x ∈ Subgroup.closure {y | y ∈ centerOf (pCoreOf 2 M) ∧ y ^ 2 = 1} := hx
-  clear hx
-  induction hx' using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    have hab : a * b = b * a :=
-      Subgroup.mem_centralizer_iff.mp (hle (hmem b hb)).2 a (hle (hmem a ha)).1
-    rw [(Commute.mul_pow hab 2), iha, ihb, one_mul]
-  | inv a _ iha => rw [inv_pow, iha, inv_one]
 
 theorem relIndex_Uq_inf_centralizer (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : IsSL3FullVia M T L φ) :
@@ -50,10 +30,10 @@ theorem relIndex_Uq_inf_centralizer (h : PUHyp M T L) {F : Type} [Field F] [Fint
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨-, hZM, hXZ, -⟩ := s41_holds G M T L h hfull
   have hX : Xq M = Zq M L ⊔ Uq M T L := hφ.2.2.1
-  have hXT : Xq M ≤ T := (PU.omegaOneCenterOf_le _).trans h.pCore_le
+  have hXT : Xq M ≤ T := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans h.pCore_le
   have hcomm : ∀ x ∈ Xq M, ∀ y ∈ Xq M, x * y = y * x := fun x hx y hy =>
-    Subgroup.mem_centralizer_iff.mp (PU.omegaOneCenterOf_le_centerOf _ hy).2 x
-      (PU.omegaOneCenterOf_le_centerOf _ hx).1
+    Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hy).2 x
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).1
   have hUX : Uq M T L ≤ Xq M := hX ▸ le_sup_right
   have hZX : Zq M L ≤ Xq M := inf_le_left
   have hZT : Zq M L ≤ omegaOneCenterOf T := by
@@ -63,7 +43,7 @@ theorem relIndex_Uq_inf_centralizer (h : PUHyp M T L) {F : Type} [Field F] [Fint
   have hinf : omegaOneCenterOf T ⊓ Uq M T L =
       Uq M T L ⊓ Subgroup.centralizer (T : Set G) := by
     apply le_antisymm
-    · exact le_inf inf_le_right (inf_le_left.trans ((PU.omegaOneCenterOf_le_centerOf T).trans
+    · exact le_inf inf_le_right (inf_le_left.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T).trans
         inf_le_right))
     · rintro u ⟨huU, huc⟩
       exact ⟨Subgroup.subset_closure ⟨⟨hXT (hUX huU), huc⟩, sq_eq_one_of_mem_Xq (hUX huU)⟩, huU⟩
@@ -111,15 +91,15 @@ theorem case11_of_i46sCfg (h465 : I465) (h466a : I466a) {G : Type} [Group G] [Fi
     (h : PUHyp M T L) (hmin : PUMin M T L) (hb4 : critDist (puAmalgam h.le) = 4)
     (hφ : IsSL3FullVia M T L φ) (hS : I46SCfg M T L φ) : MS93Case11 (Vq M L) T L := by
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hA := isMVtx_baseA (puAmalgam h.le)
+  have hA := PU.isMVtx_baseA (puAmalgam h.le)
   have hT : (pCoreOf 2 M).relIndex T = Fintype.card F ^ 2 := by
     have := h466a G M T L F φ ⟨h, hmin, hb4, hφ⟩ _ _ hA hab
     rwa [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, puAmalgam.qv_baseB,
-      relIndex_imM h.le h.le] at this
+      S33.relIndex_imM h.le h.le] at this
   have hU : (Uq M T L ⊓ Subgroup.centralizer (T : Set G)).relIndex (Uq M T L) =
       Fintype.card F := by
     have := (h465 G M T L F φ ⟨h, hmin, hb4, hφ⟩ _ _ hA hab).2.1
-    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, relIndex_imM h.le (normalClosureIn_le _ _),
+    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S33.relIndex_imM h.le (normalClosureIn_le _ _),
       ← relIndex_Uq_inf_centralizer h hφ] at this
   obtain ⟨ψ₀, hψ₀, hU₀, hZ₀, W₁, W₂, hW₁, hW₂, hinf, hsup, h₁, h₂⟩ :=
     hS ⟨h, hmin, hb4, hφ⟩ _ hA

@@ -51,13 +51,13 @@ theorem eq_zero_of_forall_div_pow_mem {x : ℚ} (h : ∀ k : ℕ, x / (p : ℚ) 
 @[expose] def LatP (k : ℕ) : AddSubgroup SpaceB where
   carrier := {v | ∀ i, basisB.repr v i / (p : ℚ) ^ k ∈ ratLocal p}
   add_mem' {u v} hu hv i := by
-    rw [map_add, Finsupp.add_apply, add_div]
+    rw [map_add, add_apply, add_div]
     exact add_mem (hu i) (hv i)
   zero_mem' i := by
-    rw [map_zero, Finsupp.zero_apply, zero_div]
+    rw [map_zero, zero_apply, zero_div]
     exact zero_mem _
   neg_mem' {v} hv i := by
-    rw [map_neg, Finsupp.neg_apply, neg_div]
+    rw [map_neg, neg_apply, neg_div]
     exact neg_mem (hv i)
 
 variable {p}
@@ -67,13 +67,13 @@ theorem mem_LatP {k : ℕ} {v : SpaceB} :
 
 theorem mem_LatP_iff_smul {k : ℕ} {v : SpaceB} :
     v ∈ LatP p k ↔ ((p : ℚ) ^ k)⁻¹ • v ∈ LatP p 0 := by
-  simp only [mem_LatP, map_smul, Finsupp.smul_apply, smul_eq_mul, pow_zero, div_one]
+  simp only [mem_LatP, map_smul, smul_apply, smul_eq_mul, pow_zero, div_one]
   refine forall_congr' fun i => ?_
   rw [div_eq_inv_mul]
 
 theorem smul_mem_LatP {r : ℚ} (hr : r ∈ ratLocal p) {k : ℕ} {v : SpaceB} (hv : v ∈ LatP p k) :
     r • v ∈ LatP p k := fun i => by
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_div_assoc]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_div_assoc]
   exact mul_mem hr (hv i)
 
 theorem LatP_anti {j k : ℕ} (hjk : j ≤ k) : LatP p k ≤ LatP p j := fun v hv i => by
@@ -99,16 +99,16 @@ theorem mem_LatP_zero_of_mem_BR (hp2 : p ≠ 2) {v : SpaceB} (hv : v ∈ BR) : v
       · exact zero_mem _
     | zero =>
       intro i
-      rw [map_zero, Finsupp.zero_apply]
+      rw [map_zero, zero_apply]
       exact zero_mem _
     | add x y _ _ hx hy =>
       intro i
-      rw [map_add, Finsupp.add_apply]
+      rw [map_add, add_apply]
       exact add_mem (hx i) (hy i)
     | smul a x _ hx =>
       intro i
       change basisB.repr ((a : ℚ) • x) i ∈ dyadic
-      rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+      rw [map_smul, smul_apply, smul_eq_mul]
       exact mul_mem a.2 (hx i)
   intro i
   rw [pow_zero, div_one]
@@ -149,7 +149,7 @@ theorem gmul_mem_LatP (hp2 : p ≠ 2) {j k : ℕ} {u v : SpaceB} (hu : u ∈ Lat
 
 theorem eq_zero_of_forall_mem_LatP {v : SpaceB} (h : ∀ k, v ∈ LatP p k) : v = 0 := by
   refine basisB.repr.injective (Finsupp.ext fun i => ?_)
-  rw [map_zero, Finsupp.zero_apply]
+  rw [map_zero, zero_apply]
   exact eq_zero_of_forall_div_pow_mem p fun k => h k i
 
 end CFSG.Monster.Griess.ModP

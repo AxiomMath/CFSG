@@ -46,3 +46,29 @@ end Vocabulary
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggTP_corootPt_of_orth_left {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
+    {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {a b : ↥Bs} (h : GGCorootOrth p A a b) :
+    GGCorootPt p A a := by
+  obtain ⟨_, φ, hφA, _, _, hφrefl, hφc, _⟩ := h
+  refine ⟨?_, φ, hφA, hφrefl, hφc⟩
+  rintro rfl
+  have hfix : ∀ x : ↥Bs, φ x = x := by
+    intro x
+    have hx := hφc x
+    rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hx
+    exact mul_inv_eq_one.mp hx
+  have hcard : Nat.card {x : ↥Bs // φ x = x} = Nat.card ↥Bs :=
+    Nat.card_congr (Equiv.subtypeUnivEquiv (fun x : ↥Bs => hfix x))
+  have : Nonempty ↥Bs := ⟨1⟩
+  have hp1 : p = 1 := by
+    apply Nat.mul_left_cancel (Nat.card_pos (α := ↥Bs))
+    calc Nat.card ↥Bs * p = Nat.card {x : ↥Bs // φ x = x} * p := by rw [hcard]
+      _ = Nat.card ↥Bs := hφrefl.2
+      _ = Nat.card ↥Bs * 1 := by rw [mul_one]
+  have hp2 : 2 ≤ p := hp.two_le
+  omega
+
+end CFSG.StandardType

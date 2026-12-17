@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -347,51 +350,10 @@ end Induced
 
 section Invariance
 
-theorem map_center_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hx
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg e (hx (e.symm z))
-    simpa using this
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro z
-    have := congrArg e.symm (hy (e z))
-    simpa using this
-
-theorem map_commutator_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (commutator X).map e.toMonoidHom = commutator Y := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem map_frattini_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (frattini X).map e.toMonoidHom = frattini Y := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective (φ := e.toMonoidHom) e.surjective
-  · intro y hy
-    have h :=
-      frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective hy
-    exact ⟨e.symm y, h, by simp⟩
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsExtraspecialPGroup p X) : IsExtraspecialPGroup p Y := by
-  obtain ⟨hp, hc, hf, hz⟩ := h
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← map_commutator_mulEquiv e, ← map_center_mulEquiv e, hc]
-  · rw [← map_frattini_mulEquiv e, ← map_center_mulEquiv e, hf]
-  · rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective, hz]
-
 theorem isHeisThree_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : Sec4.IsHeisThree X) : Sec4.IsHeisThree Y := by
   obtain ⟨hx, hc, hexp⟩ := h
-  exact ⟨isExtraspecialPGroup_of_mulEquiv e hx, by rw [← Nat.card_congr e.toEquiv, hc],
+  exact ⟨PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e hx, by rw [← Nat.card_congr e.toEquiv, hc],
     by rw [← Monoid.exponent_eq_of_mulEquiv e, hexp]⟩
 
 theorem isHeisCentral_of_mulEquiv {X X' Y Y' : Type} [Group X] [Group X'] [Group Y] [Group Y']
@@ -405,20 +367,6 @@ theorem isHeisCentral_of_mulEquiv {X X' Y Y' : Type} [Group X] [Group X'] [Group
   · exact ⟨(V.equivMapOfInjective _ e.injective).symm.trans (eV.trans f)⟩
   · rw [← Subgroup.map_inf_eq U V e.toMonoidHom e.injective,
       Subgroup.card_map_of_injective e.injective, hcard]
-
-theorem isTripleCover_of_mulEquiv {X X' Y : Type*} [Group X] [Group X'] [Group Y]
-    (e : X ≃* X') (h : Sec4.IsTripleCover X Y) : Sec4.IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  refine ⟨by rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard],
-    ⟨(QuotientGroup.congr _ _ e (map_center_mulEquiv e)).symm.trans φ⟩⟩
-
-theorem isSLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    (h : Sec4.IsSLThreePi X) : Sec4.IsSLThreePi X' := by
-  obtain ⟨q, K, _, _, h⟩ := h
-  refine ⟨q, K, inferInstance, inferInstance, ?_⟩
-  rcases h with ⟨h1, h2, ⟨φ⟩⟩ | ⟨h1, h2, ⟨φ⟩⟩
-  · exact Or.inl ⟨h1, h2, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr ⟨h1, h2, ⟨e.symm.trans φ⟩⟩
 
 theorem isZ3LThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
     (h : Sec8.IsZ3LThreePi X) : Sec8.IsZ3LThreePi X' := by
@@ -440,7 +388,7 @@ theorem isSLThreePiTwo_of_mulEquiv {X X' : Type} [Group X] [Group X'] (φ : X �
   set L₁ := L₀.map φ.toMonoidHom with hL₁
   have hL₁n : L₁.Normal := hL.map φ.toMonoidHom φ.surjective
   set ψ : L₀ ≃* L₁ := L₀.equivMapOfInjective _ φ.injective with hψ
-  refine ⟨L₁, hL₁n, φ u, φ a, isSLThreePi_of_mulEquiv ψ hSL, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+  refine ⟨L₁, hL₁n, φ u, φ a, Sec19.SimsC198.iso_isSLThreePi ψ hSL, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     π, p, f, K, inferInstance, hK, hq, ψ.symm.trans e, y, hy, hy3, fun z => ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
     have := Subgroup.mem_centralizer_iff.mp hu z hz

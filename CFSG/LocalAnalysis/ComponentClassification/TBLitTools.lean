@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitAction
 public import CFSG.GroupTheory.PCore.CommutingBalance
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -10,26 +16,6 @@ namespace CFSG.ComponentClassification.TBLit
 
 open CFSG Subgroup CFSG.Blueprint
 open scoped commutatorElement Pointwise
-
-theorem mulAut_eq_one_of_forall_mem_center {Q : Type*} [Group Q] [Group.IsPerfect Q]
-    (σ : MulAut Q) (h : ∀ q : Q, q⁻¹ * σ q ∈ center Q) : σ = 1 := by
-  let f : Q →* center Q :=
-    { toFun := fun q => ⟨q⁻¹ * σ q, h q⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun q r => Subtype.ext (by
-        have hc := mem_center_iff.mp (h q) r⁻¹
-        simp only [map_mul, mul_inv_rev, Subgroup.coe_mul]
-        calc r⁻¹ * q⁻¹ * (σ q * σ r) = r⁻¹ * (q⁻¹ * σ q) * σ r := by group
-          _ = q⁻¹ * σ q * r⁻¹ * σ r := by rw [hc]
-          _ = q⁻¹ * σ q * (r⁻¹ * σ r) := by group) }
-  have hker : f.ker = ⊤ := by
-    rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := Q)]
-    exact Group.Abelianization.commutator_le_ker f
-  refine MulEquiv.ext fun q => ?_
-  have hq : f q = 1 := MonoidHom.mem_ker.mp (hker ▸ mem_top q)
-  have h1 : q⁻¹ * σ q = 1 := congrArg Subtype.val hq
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.mp h1).symm
 
 variable {X : Type*} [Group X]
 
@@ -56,7 +42,7 @@ theorem forall_mem_oddCoreIn_of_forall_mem_zStarIn {K : Subgroup X}
     (h : ∀ k ∈ K, ⁅k, g⁆ ∈ zStarIn K) : ∀ k ∈ K, ⁅k, g⁆ ∈ oddCoreIn K := by
   have : Group.IsPerfect (K ⧸ pPrimeCore 2 K) := hK.1
   apply (oddQuotAction_eq_one_iff (⟨g, hg⟩ : normalizer (K : Set X))).mp
-  apply mulAut_eq_one_of_forall_mem_center
+  apply RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
   intro q
   induction q using QuotientGroup.induction_on with
   | H k =>
@@ -70,54 +56,21 @@ theorem forall_mem_oddCoreIn_of_forall_mem_zStarIn {K : Subgroup X}
     rw [← hzval]
     exact hz
 
-theorem commutator_le_of_le_normalizer {K H : Subgroup X} (hH : H ≤ normalizer (K : Set X)) :
-    ⁅K, H⁆ ≤ K := by
-  rw [commutator_le]
-  intro k hk h hh
-  have h2 : h * k⁻¹ * h⁻¹ ∈ K := (mem_normalizer_iff.mp (hH hh) k⁻¹).mp (inv_mem hk)
-  have h4 : ⁅k, h⁆ = k * (h * k⁻¹ * h⁻¹) := by rw [commutatorElement_def]; group
-  rw [h4]
-  exact mul_mem hk h2
-
-theorem le_normalizer_commutator (K H : Subgroup X) :
-    K ≤ normalizer ((⁅K, H⁆ : Subgroup X) : Set X) := by
-  have key : ∀ k' ∈ K, ⁅K, H⁆ ≤ ⁅K, H⁆.comap (MulAut.conj k').toMonoidHom := by
-    intro k' hk'
-    rw [Subgroup.commutator_def, closure_le]
-    rintro _ ⟨k, hk, h, hh, rfl⟩
-    change k' * ⁅k, h⁆ * k'⁻¹ ∈ ⁅K, H⁆
-    have heq : k' * ⁅k, h⁆ * k'⁻¹ = ⁅k' * k, h⁆ * ⁅k', h⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [heq]
-    exact mul_mem (commutator_mem_commutator (mul_mem hk' hk) hh)
-      (inv_mem (commutator_mem_commutator hk' hh))
-  intro k' hk'
-  rw [mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact key k' hk' hn
-  · intro hn
-    have h1 := key k'⁻¹ (inv_mem hk') hn
-    change k'⁻¹ * (k' * n * k'⁻¹) * k'⁻¹⁻¹ ∈ ⁅K, H⁆ at h1
-    rwa [show k'⁻¹ * (k' * n * k'⁻¹) * k'⁻¹⁻¹ = n by group] at h1
-
 theorem commutator_eq_self_of_exists [Finite X] {K H : Subgroup X}
     (hgen : CatalogueBPrimeJoin.primeResidual 2 K = ⊤) (hK : IsQuasisimple (K ⧸ pPrimeCore 2 K))
     (hH : H ≤ normalizer (K : Set X)) (hnt : ∃ h ∈ H, ∃ k ∈ K, ⁅k, h⁆ ∉ oddCoreIn K) :
     ⁅K, H⁆ = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := ⁅K, H⁆ with hNdef
-  have hNK : N ≤ K := commutator_le_of_le_normalizer hH
+  have hNK : N ≤ K := comm_le_of_le_normalizer hH
   set N' := N.subgroupOf K with hN'
   have hN'n : N'.Normal := by
     rw [hN', normal_subgroupOf_iff hNK]
     intro n k hn hk
-    exact (mem_normalizer_iff.mp (le_normalizer_commutator K H hk) n).mp hn
+    exact (mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K H hk) n).mp hn
   set q := QuotientGroup.mk' (pPrimeCore 2 K) with hq
   have hNbar : (N'.map q).Normal := hN'n.map q (QuotientGroup.mk'_surjective _)
-  rcases Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       (CatalogueBAlternating.quasisimple_iff_native.mp hK) (N'.map q) with hc | htop
   ·
     exfalso
@@ -187,7 +140,7 @@ theorem forall_mem_oddCoreIn_of_le [Finite X] {S M : Subgroup X} (hSM : S ≤ M)
   have hSn : S ≤ normalizer ((oddCoreIn M : Subgroup X) : Set X) :=
     hSM.trans (le_normalizer.trans (normalizer_le_normalizer_oddCoreIn M))
   refine inf_le_oddCoreIn (odd_card_oddCoreIn M) hSn (mem_inf.mpr ⟨?_, h s (hSM hs)⟩)
-  exact commutator_le_of_le_normalizer (zpowers_le.mpr hgS)
+  exact comm_le_of_le_normalizer (zpowers_le.mpr hgS)
     (commutator_mem_commutator hs (mem_zpowers g))
 
 theorem forall_commutator_mem_iff {J O : Subgroup X} {t : X} (ht : t ∈ normalizer (J : Set X)) :
@@ -236,23 +189,6 @@ theorem mem_of_eq_mul_of_odd {S : Subgroup X} {w s o : X} (hw : w ^ 2 = 1) (hs :
   rw [← h1]
   exact pow_mem hs _
 
-theorem eq_one_or_eq_of_mem_zpowers {a g : X} (ha : a ^ 2 = 1) (hg : g ∈ zpowers a) :
-    g = 1 ∨ g = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ← pow_two, ha, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ← pow_two, ha, one_zpow, one_mul, zpow_one]
-
-theorem isPGroup_zpowers_of_sq_eq_one {a : X} (ha : a ^ 2 = 1) : IsPGroup 2 (zpowers a) :=
-  fun g => ⟨1, by
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]
-    rcases eq_one_or_eq_of_mem_zpowers ha g.2 with h | h
-    · rw [h, one_pow]
-    · rw [h, ha]⟩
-
 theorem exists_involution_lift [Finite X] {A N : Subgroup X} (hNA : N ≤ A)
     (hN : (N.subgroupOf A).Normal) (hNodd : Odd (Nat.card N)) {a : X} (ha : a ^ 2 = 1)
     (haN : a ∈ normalizer (N : Set X)) {z : X} (hzA : z ∈ A) (hz2 : z ^ 2 ∈ N) (hzN : z ∉ N)
@@ -267,7 +203,7 @@ theorem exists_involution_lift [Finite X] {A N : Subgroup X} (hNA : N ≤ A)
   have hinv : ∀ (g : zpowers a), ∀ x : X, z⁻¹ * x ∈ N → z⁻¹ * α g x ∈ N := by
     intro g x hx
     rw [hα]
-    rcases eq_one_or_eq_of_mem_zpowers ha g.2 with h | h
+    rcases mem_zpowers_of_sq ha g.2 with h | h
     · rw [h, one_mul, inv_one, mul_one]
       exact hx
     · rw [h]
@@ -276,7 +212,7 @@ theorem exists_involution_lift [Finite X] {A N : Subgroup X} (hNA : N ≤ A)
       rw [heq]
       exact mul_mem hza h1
   obtain ⟨c, hc, hfix⟩ := (Semidihedral.Principal.coprime_invariant_coset_fixed 2
-    (isPGroup_zpowers_of_sq_eq_one ha) α N hcop z).2 hinv
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ha) α N hcop z).2 hinv
   have hca : c * a = a * c := by
     have h1 := hfix ⟨a, mem_zpowers a⟩
     rw [hα] at h1

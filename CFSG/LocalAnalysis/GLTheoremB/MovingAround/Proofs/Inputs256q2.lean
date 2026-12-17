@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256q
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256p2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -17,7 +20,7 @@ theorem statedClassicalModel_D_gf4 {S : Type} [Group S] {r : ℕ} {q : TauCeti.P
     (hv : (TauCeti.LieTypeIndex.D r q).Valid) (hq4 : q.card = 4)
     (eS : S ≃* (TauCeti.CFSGIndex.lie ⟨.D r q, hv⟩).Group) :
     StatedClassicalModel S .POmegaPlus r 2 2 := by
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   obtain ⟨hadm, hSC | ⟨h0, -⟩⟩ := CFSG.Models.lieModel_D r q hv eS
   · rw [hp2, he2] at hSC
@@ -29,7 +32,7 @@ theorem statedClassicalModel_twistedD_gf4 {S : Type} [Group S] {r : ℕ} {q : Ta
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) (hq4 : q.card = 4)
     (eS : S ≃* (TauCeti.CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group) :
     StatedClassicalModel S .POmegaMinus r 2 2 := by
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   obtain ⟨hadm, hSC | ⟨h0, -⟩⟩ := CFSG.Models.lieModel_twistedD r q hv eS
   · rw [hp2, he2] at hSC
@@ -71,7 +74,7 @@ theorem mem_inner_of_orthIdxGF4 {S : Type} [Group S] [Finite S] {d : TauCeti.Val
     β ∈ (MulAut.conj : S →* MulAut S).range := by
   have hβ3 : β ^ 3 = 1 := hβ ▸ pow_orderOf_eq_one β
   obtain ⟨r, q, hdq, hq4⟩ := hd
-  obtain ⟨hp2, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, -⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   have hd2 : d.1.characteristic = 2 := by
     rcases hdq with h | h <;> rw [h]
@@ -104,7 +107,7 @@ theorem mem_inner_of_orthIdxGF4 {S : Type} [Group S] [Finite S] {d : TauCeti.Val
           (coordinateQuadPlus r K)) := (mem_innAutDerived_congr _).mpr hmem
     obtain ⟨g, hg⟩ := hinner 3 Nat.prime_three (by norm_num) _ h1
       (by rw [← map_pow, hβ3, map_one])
-    obtain ⟨a, ha⟩ := Inputs256p.exists_conj_eq_of_conj_eq_mulAutCongr _ hg
+    obtain ⟨a, ha⟩ := exists_conj_eq_of_conj_eq_mulAutCongr _ hg
     exact ⟨a, ha⟩
   · simp only at hdq
     subst hdq
@@ -122,7 +125,7 @@ theorem mem_inner_of_orthIdxGF4 {S : Type} [Group S] [Finite S] {d : TauCeti.Val
           (coordinateQuadMinus r K hn1 b c)) := (mem_innAutDerived_congr _).mpr hmem
     obtain ⟨g, hg⟩ := hinner 3 Nat.prime_three (by norm_num) _ h1
       (by rw [← map_pow, hβ3, map_one])
-    obtain ⟨a, ha⟩ := Inputs256p.exists_conj_eq_of_conj_eq_mulAutCongr _ hg
+    obtain ⟨a, ha⟩ := exists_conj_eq_of_conj_eq_mulAutCongr _ hg
     exact ⟨a, ha⟩
 
 theorem twoEltLayerOn_orthNoD4 :
@@ -216,43 +219,6 @@ theorem twoEltInPerfect_projImage_glPi_four {F : Type} [Field F] [Finite F]
       simpa [Matrix.GeneralLinearGroup.val_det_apply] using congrArg Units.val hdet
     exact ⟨A, Subgroup.subset_closure hdet', hA⟩
 
-theorem ringEquiv_sq_eq_one_of_card_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
-    (σ : F ≃+* F) : σ ^ 2 = 1 := by
-  classical
-  have := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_of_card_eq_prime_pow (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hcard : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hF]
-  have key : ∀ x : F, σ x = x ∨ σ x = x + 1 := by
-    intro x
-    have hx4 : x ^ 4 = x := by
-      have := FiniteField.pow_card x
-      rwa [hcard] at this
-    have hy : (x ^ 2 + x) * (x ^ 2 + x - 1) = 0 := by
-      linear_combination hx4 + x ^ 3 * h2
-    have hσy : σ x ^ 2 + σ x = x ^ 2 + x := by
-      rcases mul_eq_zero.mp hy with h | h
-      · have h' := congrArg σ h
-        rw [map_add, map_pow, map_zero] at h'
-        rw [h', h]
-      · have h' := congrArg σ (sub_eq_zero.mp h)
-        rw [map_add, map_pow, map_one] at h'
-        rw [h', sub_eq_zero.mp h]
-    have h0 : (σ x - x) * (σ x - x - 1) = 0 := by
-      linear_combination hσy + (x ^ 2 + x - σ x - σ x * x) * h2
-    rcases mul_eq_zero.mp h0 with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · right
-      linear_combination h
-  refine RingEquiv.ext fun x => ?_
-  show σ (σ x) = x
-  rcases key x with h | h
-  · rw [h, h]
-  · rw [h, map_add, map_one, h]
-    linear_combination h2
-
 end PGLThree
 
 section Triality
@@ -317,7 +283,7 @@ theorem twoEltInPerfect_fixSubgroup_d4_noninner_four {S : Type} [Group S]
   have hα : MulAut.congr e₂ β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma _ hα
   have hσ1 : σ = 1 := by
-    have h2 := ringEquiv_sq_eq_one_of_card_four (by rw [hF]; norm_num) σ
+    have h2 := ringEquiv_sq_eq_one (by rw [hF]; norm_num) σ
     calc σ = σ ^ 3 * (σ ^ 2)⁻¹ := by group
       _ = 1 := by rw [hσ3, h2]; group
   subst hσ1
@@ -337,7 +303,7 @@ theorem twoEltInPerfect_fixSubgroup_d4_noninner_four {S : Type} [Group S]
   · exfalso
     rw [hd0, mul_one] at hαeq
     obtain ⟨h, hh⟩ := d4_inner_of_diag hchar g a (hαeq ▸ hα)
-    obtain ⟨b, hb⟩ := Inputs256p.exists_conj_eq_of_conj_eq_mulAutCongr e₂ (hh.symm.trans hαeq.symm)
+    obtain ⟨b, hb⟩ := exists_conj_eq_of_conj_eq_mulAutCongr e₂ (hh.symm.trans hαeq.symm)
     exact hinn ⟨b, hb⟩
   · exact hT (Or.inl rfl) hαeq
   · exact hT (Or.inr rfl) hαeq
@@ -357,7 +323,7 @@ theorem twoElement_mem_glaLayer_triality_outer_four {S : Type} [Group S]
     (hβ : orderOf β = 3) (hinn : β ∉ (MulAut.conj : S →* MulAut S).range) {s : S} (hs : β s = s)
     {m : ℕ} (hsm : s ^ 2 ^ m = 1) : s ∈ GLALayer (fixSubgroup β) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   obtain ⟨F, _, _, σ, hF, hσ, -, ⟨eF⟩⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
@@ -368,7 +334,7 @@ theorem twoElement_mem_glaLayer_triality_outer_four {S : Type} [Group S]
   have hφ : MulAut.congr e' β ∉ (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 F σ.toRingHom) →*
       MulAut ↥(graphFixedRootGroup TwistTag.D4 F σ.toRingHom)).range := by
     rintro ⟨y, hy⟩
-    exact hinn (Inputs256p.exists_conj_eq_of_conj_eq_mulAutCongr e' hy)
+    exact hinn (exists_conj_eq_of_conj_eq_mulAutCongr e' hy)
   have hL : PerfectInLayer β := perfectInLayer_of_congr e' β
     (D4Dual.perfectInLayer_triality_outer_three (ℓ := 2) (f := 2) (by norm_num) (by norm_num) hF σ hσ
       _ hφ3 hφ)

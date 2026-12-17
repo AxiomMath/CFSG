@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316Lab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -433,18 +434,6 @@ theorem lt_of_natEig {C₁ C₂ : Subgroup G} {a : F} (h : IsNatEigSection K x �
   have h1 : k * c * k⁻¹ ∈ C₂ := (Subgroup.mem_normalizer_iff.mp (hKC hk) c).mp hc
   exact C₂.mul_mem h1 (C₂.inv_mem hc)
 
-theorem le_normalizer_bot (A : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := fun g _ => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl
-    group
-  · intro h1
-    calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-      _ = 1 := by rw [h1]; group
-
 end L4316
 
 namespace Setting4315
@@ -504,7 +493,7 @@ theorem exists_labSeries_R₂ (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC
   have hQ₂₃ : Q₂ ≤ Q₃ := L4316.qSub_mono L4316.wSub₂_le_wSub₃
   have hQ₃Q : Q₃ ≤ q4311 I K := L4316.qSub_le _ _ _
   obtain ⟨l₀, hl₀, hl₀n⟩ := L4316.exists_isLabSeries_central (Y := Y) (x := y ^ j)
-    (α₀ := s.leviS) bot_le (L4316.le_normalizer_bot ZS) (L4316.le_normalizer_bot Y) hYZ
+    (α₀ := s.leviS) bot_le (le_normalizer_bot ZS) (le_normalizer_bot Y) hYZ
     (fun k hk z hz => by
       have hc := Subgroup.mem_centralizer_iff.mp (s.KZ_cent (s.K₂_le_KZ hk)) z hz
       rw [Subgroup.mem_bot, ← hc, mul_inv_cancel_right, mul_inv_cancel])

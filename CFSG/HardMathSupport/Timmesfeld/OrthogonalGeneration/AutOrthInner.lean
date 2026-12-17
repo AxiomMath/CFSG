@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,22 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter (linearConjugationHom)
 section Core
 
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem eq_zero_or_eq_one_of_natCard_two [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  by_contra hx
-  push Not at hx
-  have h3 : ({0, 1, x} : Finset K).card ≤ Fintype.card K := Finset.card_le_univ _
-  rw [Finset.card_insert_of_notMem (by simp [hx.1.symm]), Finset.card_insert_of_notMem
-    (by simp [hx.2.symm]), Finset.card_singleton] at h3
-  omega
-
-theorem fieldAut_subsingleton [Finite K] (hK : Nat.card K = 2) : Subsingleton (K ≃+* K) :=
-  ⟨fun σ τ => RingEquiv.ext fun x => by
-    rcases eq_zero_or_eq_one_of_natCard_two hK x with rfl | rfl <;> simp⟩
 
 theorem inner_of_gates [Finite K] (hK : Nat.card K = 2) (Q : QuadraticForm K (Fin d → K))
     (hG : OrthogonalGates Q 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.SeitzGeneration.ExcTorusRankTw
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_6
 
 public section
 
@@ -12,20 +14,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld.DefChar
   CFSG.LieType.SeitzGeneration CFSG.Blueprint.Chevalley CFSG.TauCetiBridge
-
-theorem orderOf_natCast_zmod_five {n : ℕ} (hn : ¬ 5 ∣ n) :
-    orderOf ((n : ℕ) : ZMod 5) = 1 ∨ orderOf ((n : ℕ) : ZMod 5) = 2 ∨
-      orderOf ((n : ℕ) : ZMod 5) = 4 := by
-  have h0 : ((n : ℕ) : ZMod 5) ≠ 0 := fun h => hn ((ZMod.natCast_eq_zero_iff n 5).1 h)
-  have h4 : ((n : ℕ) : ZMod 5) ^ 4 = 1 := by
-    generalize ((n : ℕ) : ZMod 5) = x at h0 ⊢
-    revert x
-    decide
-  have hd := orderOf_dvd_of_pow_eq_one h4
-  have hle := Nat.le_of_dvd (by norm_num) hd
-  have hpos : 0 < orderOf ((n : ℕ) : ZMod 5) := orderOf_pos_iff.2 (isOfFinOrder_iff_pow_eq_one.2
-    ⟨4, by norm_num, h4⟩)
-  interval_cases h : orderOf ((n : ℕ) : ZMod 5) <;> simp_all
 
 theorem five_dvd_sq_sub_one_iff {n : ℕ} (hn : ¬ 5 ∣ n) :
     5 ∣ n ^ 2 - 1 ↔ orderOf ((n : ℕ) : ZMod 5) = 1 ∨ orderOf ((n : ℕ) : ZMod 5) = 2 := by
@@ -59,12 +47,12 @@ theorem crossCharInnerAt_E8_of_split
 theorem three_le_degCount_E8_of_three_or_five {p n : ℕ} (hp : p = 3 ∨ p = 5) (hn : ¬ p ∣ n) :
     3 ≤ degCount Tag.E8 (orderOf ((n : ℕ) : ZMod p)) := by
   rcases hp with rfl | rfl
-  · rcases orderOf_natCast_zmod_three hn with h | h <;> rw [h] <;> decide
-  · rcases orderOf_natCast_zmod_five hn with h | h | h <;> rw [h] <;> decide
+  · rcases orderOf_natCast_three hn with h | h <;> rw [h] <;> decide
+  · rcases LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.orderOf_five_cases hn with h | h | h <;> rw [h] <;> decide
 
 theorem three_le_degCount_E7_of_three {n : ℕ} (hn : ¬ 3 ∣ n) :
     3 ≤ degCount Tag.E7 (orderOf ((n : ℕ) : ZMod 3)) := by
-  rcases orderOf_natCast_zmod_three hn with h | h <;> rw [h] <;> decide
+  rcases orderOf_natCast_three hn with h | h <;> rw [h] <;> decide
 
 theorem crossCharInnerAt_E7_of_split
     (h3 : CrossCharInnerAt .E7 fun _ p => p = 3)
@@ -81,7 +69,7 @@ theorem crossCharInnerAt_E7_of_split
   have hpq : 5 ≠ q.p := fun h => hc (by rw [hq]; simp [h])
   have hn := not_dvd_card_of_ne hp hpq
   rw [five_dvd_sq_sub_one_iff hn]
-  rcases orderOf_natCast_zmod_five hn with h | h | h
+  rcases LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.orderOf_five_cases hn with h | h | h
   · exact Or.inl h
   · exact Or.inr h
   · rw [h] at hcnt
@@ -104,7 +92,7 @@ theorem crossCharInnerAt_E6_of_split
     have hpq : 5 ≠ q.p := fun h => hc (by rw [hq]; simp [h])
     have hn := not_dvd_card_of_ne hp hpq
     rw [five_dvd_sq_sub_one_iff hn]
-    rcases orderOf_natCast_zmod_five hn with h | h | h
+    rcases LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.orderOf_five_cases hn with h | h | h
     · exact Or.inl h
     · exact Or.inr h
     · rw [h] at hcnt
@@ -128,7 +116,7 @@ theorem crossCharInnerAt_twistedE6_of_split
     have hpq : 5 ≠ q.p := fun h => hc (by rw [hq]; simp [h])
     have hn := not_dvd_card_of_ne hp hpq
     rw [five_dvd_sq_sub_one_iff hn]
-    rcases orderOf_natCast_zmod_five hn with h | h | h
+    rcases LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.orderOf_five_cases hn with h | h | h
     · exact Or.inl h
     · exact Or.inr h
     · rw [h] at hcnt

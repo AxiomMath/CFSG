@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Fus
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,20 +35,10 @@ theorem le_rLayer {x : G} {R : Subgroup G} (hR : R ∈ RSet Ω)
   unfold rLayer
   exact le_iSup₂_of_le R hR (le_iSup_of_le hRx le_rfl)
 
-theorem le_rLayerSub {V R : Subgroup G} (hR : R ∈ RSet Ω)
-    (hRV : R ≤ Subgroup.centralizer (V : Set G)) : R ≤ rLayerSub Ω V := by
-  unfold rLayerSub
-  exact le_iSup₂_of_le R hR (le_iSup_of_le hRV le_rfl)
-
-theorem isPGroup_of_mem_RSet {R : Subgroup G} (hR : R ∈ RSet Ω) : IsPGroup 2 R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨J, -, P, rfl⟩ := hR
-  exact P.isPGroup.map _
-
 theorem mem_normalizer_rLayer (hΩ : HypOmegaGen Ω) {x g : G}
     (hg : g ∈ Subgroup.centralizer ({x} : Set G)) :
     g ∈ Subgroup.normalizer (rLayer Ω x : Set G) := by
-  have hE := conjSub_rLayer_eq hΩ hg
+  have hE := TwinMu.Pf3.conjSub_rLayer hΩ hg
   rw [Subgroup.mem_normalizer_iff]
   intro h
   constructor
@@ -70,12 +61,12 @@ theorem rLayer_le_cover (hΩ : HypOmegaGen Ω) {x : G} {V : Subgroup G} (hV2 : I
   set E := rLayer Ω x with hEdef
   set O := oddCoreOf E with hOdef
   have hOE : O ≤ E := oddCoreOf_le_self E
-  have hOodd : Odd (Nat.card O) := odd_natCard_oddCoreOf E
+  have hOodd : Odd (Nat.card O) := Asc77.oddCoreOf_odd_natCard E
   have key : ∀ R ∈ RSet Ω, R ≤ Subgroup.centralizer ({x} : Set G) →
       R ≤ O ⊔ (E ⊓ rLayerSub Ω V) := by
     intro R hR hRx
     have hRE : R ≤ E := le_rLayer hR hRx
-    have hR2 : IsPGroup 2 R := isPGroup_of_mem_RSet hR
+    have hR2 : IsPGroup 2 R := Thm3Step.S5.isPGroup_two_of_mem_RSet hR
     have hRN : R ≤ Subgroup.normalizer (O : Set G) :=
       hRE.trans (Sec7.le_normalizer_oddCoreOf E)
     set M := O ⊔ R with hMdef
@@ -102,8 +93,8 @@ theorem rLayer_le_cover (hΩ : HypOmegaGen Ω) {x : G} {V : Subgroup G} (hV2 : I
     have hHN : M ⊔ V ≤ Subgroup.normalizer (M : Set G) := sup_le Subgroup.le_normalizer hVNM
     obtain ⟨T, hT, hVT⟩ := IsSylow2In.exists_ge hV2 (le_sup_right : V ≤ M ⊔ V)
     have hTM : IsSylow2In (T ⊓ M) M :=
-      Asc77.isSylow2In_inf_of_le_normalizer hT le_sup_left hHN
-    obtain ⟨a, haM, hRa⟩ := Asc77.exists_conj_of_isSylow2In hTM hR2 (le_sup_right : R ≤ M)
+      Sec7.isSylow2In_inf_of_normal hT le_sup_left hHN
+    obtain ⟨a, haM, hRa⟩ := Sec7.exists_conj_le_of_isSylow2In hTM hR2 (le_sup_right : R ≤ M)
     have ha' : a ∈ ((R ⊔ O : Subgroup G) : Set G) := by
       rw [sup_comm]
       exact haM
@@ -133,7 +124,7 @@ theorem rLayer_le_cover (hΩ : HypOmegaGen Ω) {x : G} {V : Subgroup G} (hV2 : I
       have hvT : v ∈ T := hVT hv
       have hcT : v * z * v⁻¹ * z⁻¹ ∈ T :=
         T.mul_mem (T.mul_mem (T.mul_mem hvT hzT) (T.inv_mem hvT)) (T.inv_mem hzT)
-      have h1 := Sec13.L94T.eq_one_of_isPGroup_of_odd hT.2.1 hOodd hcT hcO
+      have h1 := eq_one_of_two_odd hT.2.1 hOodd hcT hcO
       have h2 : v * z = z * v := by
         have := congrArg (· * (z * v)) h1
         simpa [mul_assoc] using this

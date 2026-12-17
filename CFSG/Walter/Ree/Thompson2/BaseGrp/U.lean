@@ -1,30 +1,13 @@
 module
 
 public import CFSG.Walter.Ree.Thompson2.BaseGrp.Real
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Walter.Ree.T2.BaseGrp
 
 open CFSG.Walter.Ward
-
-theorem pow_odd_inv {G : Type*} [Group G] {x c : G} (hx : x * c * x⁻¹ = c⁻¹) (m : ℕ) :
-    x ^ (2 * m + 1) * c * (x ^ (2 * m + 1))⁻¹ = c⁻¹ := by
-  have hx2 : x ^ 2 * c * (x ^ 2)⁻¹ = c := by
-    calc x ^ 2 * c * (x ^ 2)⁻¹ = x * (x * c * x⁻¹) * x⁻¹ := by rw [sq]; group
-      _ = c := by rw [hx, show x * c⁻¹ * x⁻¹ = (x * c * x⁻¹)⁻¹ by group, hx, inv_inv]
-  have hpow : ∀ m : ℕ, x ^ (2 * m) * c * (x ^ (2 * m))⁻¹ = c := by
-    intro m
-    induction m with
-    | zero => group
-    | succ m ih =>
-      calc x ^ (2 * (m + 1)) * c * (x ^ (2 * (m + 1)))⁻¹
-          = x ^ 2 * (x ^ (2 * m) * c * (x ^ (2 * m))⁻¹) * (x ^ 2)⁻¹ := by
-            rw [show 2 * (m + 1) = 2 + 2 * m by ring, pow_add]; group
-        _ = c := by rw [ih, hx2]
-  calc x ^ (2 * m + 1) * c * (x ^ (2 * m + 1))⁻¹
-      = x * (x ^ (2 * m) * c * (x ^ (2 * m))⁻¹) * x⁻¹ := by rw [pow_succ']; group
-    _ = c⁻¹ := by rw [hpow, hx]
 
 namespace Ctx
 

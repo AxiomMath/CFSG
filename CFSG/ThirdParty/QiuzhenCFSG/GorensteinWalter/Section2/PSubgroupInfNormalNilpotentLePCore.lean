@@ -58,7 +58,7 @@ public theorem pSubgroup_inf_normal_nilpotent_le_pCore
         (pCore_characteristic (p := p)) hFinTop)
   have hPnormal : P.Normal :=
     (Subgroup.normalizer_eq_top_iff).mp
-      (top_le_iff.mp (le_normalizer_of_isNormalIn hPnormalInTop))
+      (top_le_iff.mp (le_normalizer_of_isNormalIn_local hPnormalInTop))
   have hPp : IsPGroup p P := by
     simpa [P] using
       (IsPGroup.map (p := p) (H := pCore p F)

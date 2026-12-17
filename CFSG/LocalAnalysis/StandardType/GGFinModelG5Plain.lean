@@ -284,7 +284,7 @@ theorem ggG5_plain_mem_range
           intro a b ha hb
           change canonicalRep (coxeterSystem TwistTag.E6.tag) GGL (a * b) ∈
             (ggIota .twistedE6 n f hf).range
-          rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+          rw [KG87B.canonicalRep_mul_two]
           exact Subgroup.mul_mem _ ha hb
         inv_mem' := by
           intro a ha
@@ -446,7 +446,7 @@ theorem ggG5_plain_mem_range
           ((coxeterSystem TwistTag.E6.tag).simple (2 : Fin 6) *
             (coxeterSystem TwistTag.E6.tag).simple (4 : Fin 6)) ∈
             (ggIota .twistedE6 n f hf).range
-        rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+        rw [KG87B.canonicalRep_mul_two,
           show canonicalRep (coxeterSystem TwistTag.E6.tag) GGL
               ((coxeterSystem TwistTag.E6.tag).simple (2 : Fin 6)) =
               weylElt (langTag .twistedE6) GGL (2 : Fin 6) 1 from
@@ -465,7 +465,7 @@ theorem ggG5_plain_mem_range
           ((coxeterSystem TwistTag.E6.tag).simple (0 : Fin 6) *
             (coxeterSystem TwistTag.E6.tag).simple (5 : Fin 6)) ∈
             (ggIota .twistedE6 n f hf).range
-        rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+        rw [KG87B.canonicalRep_mul_two,
           show canonicalRep (coxeterSystem TwistTag.E6.tag) GGL
               ((coxeterSystem TwistTag.E6.tag).simple (0 : Fin 6)) =
               weylElt (langTag .twistedE6) GGL (0 : Fin 6) 1 from

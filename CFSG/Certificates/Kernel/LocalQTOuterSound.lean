@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LocalQT.Outer
 public import CFSG.Certificates.Kernel.LocalQTWordSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PermCheck
+import CFSG.Init.Core
 
 public section
 
@@ -19,7 +20,7 @@ theorem outer_sound {n : ℕ} (S : List (Perm (Fin n))) (r : Perm (Fin n))
   subst hS hr
   have hc : (codeP : Perm (Fin n) → ℕ) = P.code := rfl
   unfold outerC at hk
-  rw [P.andB_iff, P.andB_iff, P.letB_eq] at hk
+  rw [P.andB_iff, P.andB_iff, Misc.E6Std.letB_eq'] at hk
   obtain ⟨hn, hl, hk⟩ := hk
   have hn : n ≤ 32 := Nat.le_of_ble_eq_true hn
   have hev : ∀ (L : List (Perm (Fin n))) (w : List ℤ),
@@ -64,7 +65,7 @@ theorem outer_sound {n : ℕ} (S : List (Perm (Fin n))) (r : Perm (Fin n))
       change Nat.succ _ = _
       rw [ih]
       rfl
-  rw [P.beq_iff, hlen] at hl
+  rw [beq_eq_true, hlen] at hl
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.length_map]
   exact ⟨hl, hk⟩
 

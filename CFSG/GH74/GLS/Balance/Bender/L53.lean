@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Balance.Bender.L53Core
 public import CFSG.GH74.GLS.Balance.Bender.ExtSylow
 public import CFSG.GH74.GLS.Balance.PStarComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -191,7 +194,7 @@ theorem ext_gamma {Y : Type} [Group Y] [Finite Y]
             exact this
           · have h1 := X₀.mul_mem (X₀.mul_mem (X₀.inv_mem hc.1) hwX) hc.1
             simpa [mul_assoc] using h1
-      obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_of_le_normalizer hX₀norm).mp hx2
+      obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_of_le_normalizer_he_kz hX₀norm).mp hx2
       have hcP : c ∈ centralizer ((P ⊔ R : Subgroup Y) : Set Y) := by
         have h1 : P ⊔ R ≤ centralizer ({c} : Set Y) := by
           refine sup_le (fun u hu => ?_) (fun r hr => ?_)
@@ -348,14 +351,6 @@ theorem mem_normalizer_oResOf {G : Type} [Group G] {X : Subgroup G} {g : G}
   have := conj_mem_oResOf (Subgroup.inv_mem _ hg) h
   simpa [mul_assoc] using this
 
-omit [Fact p.Prime] in
-theorem mem_normalizer_inf' {G : Type} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro w
-  exact and_congr (hA w) (hB w)
-
 end CFSG.GH74.GLS.Balance.BenderExt
 
 namespace CFSG.GH74.GLS.Balance
@@ -386,7 +381,7 @@ theorem bender_l53_uncond (p : ℕ) [Fact p.Prime] : BenderL53 p := by
     rw [MonoidHom.mem_ker, hπ₀, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     rfl
   have hNnorm : N ≤ normalizer ((N ⊓ X' : Subgroup G) : Set G) := fun n hn =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hn) (hXX' (hNX hn))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (hXX' (hNX hn))
   have hS : CFSG.ABGLocalTools.IsSylowOf p P N := isSylowIn_iff_isSylowOf.mp hP
   have hS' : CFSG.ABGLocalTools.IsSylowOf p (P ⊓ (N ⊓ X')) (N ⊓ X') :=
     hS.inf_of_le_normalizer inf_le_left hNnorm
@@ -410,7 +405,7 @@ theorem bender_l53_uncond (p : ℕ) [Fact p.Prime] : BenderL53 p := by
     have hy : (y : G) ∈ oResOf p N ⊔ (X ⊓ centralizer (P : Set G)) := h3 y.2
     have hnorm : (X ⊓ centralizer (P : Set G)) ≤ normalizer ((oResOf p N : Subgroup G) : Set G) :=
       inf_le_left.trans hXL
-    obtain ⟨o, ho, d, hd, hod⟩ := (mem_sup_of_le_normalizer hnorm).mp hy
+    obtain ⟨o, ho, d, hd, hod⟩ := (mem_sup_of_le_normalizer_he_kz hnorm).mp hy
     have hoX' : o ∈ X' := hLX' ho
     have hdX' : d ∈ X' := by
       have : d = o⁻¹ * (y : G) := by rw [← hod]; group

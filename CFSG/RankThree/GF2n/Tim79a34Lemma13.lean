@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34Local
 public import CFSG.RankThree.GF2n.Tim79a34Natural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.RankThree.GF2n.Tim79a
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.Transvection
   CFSG.Timmesfeld.Transvection.ModelRank CFSG.LieType.Universal.Symplectic
 open scoped commutatorElement
-
-theorem l13_eq_of_natCard_two {K : Type} [Group K] {S : Subgroup K} (hS : Nat.card S = 2)
-    {y z : K} (hy : y ∈ S) (hz : z ∈ S) (hy1 : y ≠ 1) (hz1 : z ≠ 1) : y = z := by
-  obtain ⟨u, -, hu⟩ := (Nat.card_eq_two_iff' (1 : S)).mp hS
-  have h1 : (⟨y, hy⟩ : S) = u := hu _ (fun h => hy1 (congrArg Subtype.val h))
-  have h2 : (⟨z, hz⟩ : S) = u := hu _ (fun h => hz1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem l13_natCard_eq_two_mul {K : Type} [Group K] {M C : Subgroup K} (hCM : C ≤ M) {b : K}
     (hbM : b ∈ M) (hbC : b ∉ C) (hdich : ∀ g ∈ M, g ∈ C ∨ b⁻¹ * g ∈ C) :
@@ -59,7 +54,7 @@ theorem lemma13_holds (hN : NaturalModuleStatement) (h11b : Lemma11bStatement)
   have hWcomm : ∀ x ∈ wOf V H, ∀ y ∈ wOf V H, x * y = y * x :=
     fun x hx y hy => elemAbelian_mul_comm hc.wOf_isElemAbelian hx hy
   have hWsq : ∀ x ∈ wOf V H, x * x = 1 :=
-    fun x hx => elemAbelian_mul_self hc.wOf_isElemAbelian hx
+    fun x hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.wOf_isElemAbelian hx
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
     fun x hx y hy => elemAbelian_mul_comm hc.elemAb hx hy
   have haG2 : aG * aG = 1 := hWsq aG haG_W
@@ -70,7 +65,7 @@ theorem lemma13_holds (hN : NaturalModuleStatement) (h11b : Lemma11bStatement)
     intro x hxV hxW
     by_cases h1 : x = 1
     · exact Or.inl h1
-    · exact Or.inr (l13_eq_of_natCard_two hVWcard (Subgroup.mem_inf.mpr ⟨hxV, hxW⟩)
+    · exact Or.inr (eq_of_card_two hVWcard (Subgroup.mem_inf.mpr ⟨hxV, hxW⟩)
         (Subgroup.mem_inf.mpr ⟨haG_V, haG_W⟩) h1 haG1)
   have hVcos : ∀ x ∈ V, x ∉ wOf V H → x = v ∨ x = v * aG := by
     intro x hxV hxW
@@ -78,7 +73,7 @@ theorem lemma13_holds (hN : NaturalModuleStatement) (h11b : Lemma11bStatement)
     have hvH : v ∈ H := hVH hvV
     have hxS : piBar V H ⟨x, hxH⟩ ∈ barOf V H V := mem_barOf_iff.mpr ⟨⟨x, hxH⟩, hxV, rfl⟩
     have hvS : piBar V H ⟨v, hvH⟩ ∈ barOf V H V := mem_barOf_iff.mpr ⟨⟨v, hvH⟩, hvV, rfl⟩
-    have hS := l13_eq_of_natCard_two hbarcard hxS hvS
+    have hS := eq_of_card_two hbarcard hxS hvS
       (fun h => hxW ((piBar_eq_one_iff ⟨x, hxH⟩).mp h))
       (fun h => hvW ((piBar_eq_one_iff ⟨v, hvH⟩).mp h))
     have hq : (⟨x, hxH⟩ : ↥H)⁻¹ * ⟨v, hvH⟩ ∈ (wOf V H).subgroupOf H := QuotientGroup.eq.mp hS
@@ -109,7 +104,7 @@ theorem lemma13_holds (hN : NaturalModuleStatement) (h11b : Lemma11bStatement)
       apply haG1
       calc aG = g⁻¹ * (g * aG * g⁻¹) * g := by group
         _ = 1 := by rw [h, mul_one, inv_mul_cancel]
-    exact l13_eq_of_natCard_two hVWcard hmem (Subgroup.mem_inf.mpr ⟨haG_V, haG_W⟩) hne haG1
+    exact eq_of_card_two hVWcard hmem (Subgroup.mem_inf.mpr ⟨haG_V, haG_W⟩) hne haG1
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : Fin n ⊕ Fin n → GaloisField 2 1, CaseM.spForm a b₀ = 1 := by
     obtain ⟨y, hy⟩ := CFSG.Timmesfeld.Transvection.ModelRank.exists_spForm_ne_zero ha
     exact ⟨(CaseM.spForm a y)⁻¹ • y, by

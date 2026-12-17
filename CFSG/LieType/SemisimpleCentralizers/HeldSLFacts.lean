@@ -144,11 +144,6 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem isComponentOf_map_of_injective (f : G →* H) (hf : Function.Injective f) {L K : Subgroup G}
-    (h : IsComponentOf L K) : IsComponentOf (L.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map f h.2.1,
-    (CFSG.Open.IsQuasisimple.congr (L.equivMapOfInjective f hf)).1 h.2.2⟩
-
 theorem isComponentOf_of_map_injective (f : G →* H) (hf : Function.Injective f) {L K : Subgroup G}
     (h : IsComponentOf (L.map f) (K.map f)) : IsComponentOf L K := by
   refine ⟨(Subgroup.map_le_map_iff_of_injective hf).1 h.1, ?_,

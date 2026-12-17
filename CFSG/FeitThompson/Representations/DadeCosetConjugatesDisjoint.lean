@@ -19,7 +19,7 @@ theorem conjInv_image_conjInv_image (S : Set G) (g k : G) :
     (fun x => k⁻¹ * x * k) '' ((fun x => g⁻¹ * x * g) '' S)
       = (fun x => (g * k)⁻¹ * x * (g * k)) '' S := by
   rw [Set.image_image]
-  exact Set.image_congr' (fun x => by group)
+  exact Set.image_congr' rfl (fun x => by group)
 
 namespace IsDadeData
 

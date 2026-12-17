@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KFR4.DerivedLe
 public import CFSG.RankThree.PartOne.KFR4.BlkProps
 public import CFSG.RankThree.PartOne.KFR4.B3Refl
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,9 +34,6 @@ omit [Module.Finite K E] in
 theorem tor_injective {a b : Fin 3 → ZMod p} (h : tor S a = tor S b) : a = b :=
   Multiplicative.toAdd.injective (torHom_injective S h)
 
-omit [Module.Finite K E] in
-theorem tor_mem_Tstd (a : Fin 3 → ZMod p) : tor S a ∈ Tstd S := ⟨Multiplicative.ofAdd a, rfl⟩
-
 theorem mem_hypS_std {ρ : Root} {x : ↥(Om S.D)} :
     x ∈ hypS (cStd S) ρ ↔ (x : Vs K E ≃ₗ[K] Vs K E) ∈ hypA S ρ := by
   rw [mem_hypS]
@@ -46,7 +44,7 @@ theorem mem_hypS_std {ρ : Root} {x : ↥(Om S.D)} :
     have hT : x ∈ TS S := by
       show (x : Vs K E ≃ₗ[K] Vs K E) ∈ Tstd S
       rw [← hax]
-      exact tor_mem_Tstd S a
+      exact DLe.tor_mem_Tstd' S a
     refine ⟨hT, ?_⟩
     have h1 := coe_eq_tor S ⟨x, hT⟩
     have h2 : a = lin (cStd S) ⟨x, hT⟩ := tor_injective S (hax.trans h1)
@@ -76,7 +74,7 @@ theorem block_simple_sub (ρ : Root) (N : Subgroup ↥(Om S.D))
 theorem block_perfect_sub (ρ : Root) :
     ⁅(Block S.D ρ).subgroupOf (Om S.D), (Block S.D ρ).subgroupOf (Om S.D)⁆ =
       (Block S.D ρ).subgroupOf (Om S.D) :=
-  commutator_subgroupOf_eq' (block_le_Om S ρ) (block_perfect_std S ρ)
+  commutator_subgroupOf_self (block_le_Om S ρ) (Blk.commutator_block S ρ)
 
 theorem block_cent_sub (ρ : Root) :
     (Block S.D ρ).subgroupOf (Om S.D) ≤ Subgroup.centralizer (hypS (cStd S) ρ : Set ↥(Om S.D)) := by
@@ -168,7 +166,7 @@ theorem realize_sub (σ : Root) :
       rw [reflLin_reflLin] at h3
       exact (mul_left_cancel (mul_right_cancel (h3.trans hyy.symm))).symm
     rw [h2]
-    exact tor_mem_Tstd S _
+    exact DLe.tor_mem_Tstd' S _
 
 @[expose] noncomputable def stdB3Data : B3Data p (TS S) where
   c := cStd S

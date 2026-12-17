@@ -87,7 +87,7 @@ theorem rL_tv01 (c : fixedSubfield K 2 f) :
       (Multiplicative.ofAdd (toTraceZero c)) := by
   refine Subtype.ext (Units.ext ?_)
   rw [coe_longRootHom, toAdd_ofAdd, rL, MonoidHom.comp_apply, coe_embSU4, coe_lbSU4,
-    coe_tv (by decide)]
+    ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, Fin.rev, lowIdx]
@@ -97,7 +97,7 @@ theorem rL_tv10 (c : fixedSubfield K 2 f) :
       (rev_ne_rev_rev (lowIdx_ne_rev k2 k2)) (Multiplicative.ofAdd (toTraceZero c)) := by
   refine Subtype.ext (Units.ext ?_)
   rw [coe_longRootHom, toAdd_ofAdd, rL, MonoidHom.comp_apply, coe_embSU4, coe_lbSU4,
-    coe_tv (by decide)]
+    ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [blockMat_apply, embMid, hypMat, longRootMatrix, toTraceZero, Fin.rev, lowIdx]

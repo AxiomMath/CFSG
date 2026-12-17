@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNorm
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNormal
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Factors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,17 +46,6 @@ theorem fc_exists_order_three {T K : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylo
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := T) 3 (fc_dvd_card hT hK)
   exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-omit [Finite G] in
-theorem fc_le_normalizer_inf {K : Subgroup G} (hQ : Q ≤ normalizer (K : Set G)) :
-    Q ≤ normalizer ((Q ⊓ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp ((Subgroup.le_normalizer (H := Q)) hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp (hQ hg) x
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
 
 theorem fc_card_closure_pair {a₁ a₂ : G} (h₁ : orderOf a₁ = 3) (h₂ : orderOf a₂ = 3)
     (hc : a₁ * a₂ = a₂ * a₁) (hn : a₂ ∉ Subgroup.zpowers a₁) :
@@ -127,7 +119,7 @@ theorem K2Setup.le_of_commute (h : K2Setup G Y Q) {N K₁ K₂ : Subgroup G} (hN
     have hd := fc_dvd_card hT h3
     rw [hbot, Subgroup.card_bot] at hd
     exact absurd (Nat.le_of_dvd one_pos hd) (by norm_num)
-  have hY := h.normalizer_le_of_normal inf_le_left (fc_le_normalizer_inf hQ₂) hTne
+  have hY := h.normalizer_le_of_normal inf_le_left (le_normalizer_inf_of_le_normalizer hQ₂) hTne
   exact hK₁.trans ((centralizer_le (fun x hx => (Subgroup.mem_inf.mp hx).2)).trans
     ((centralizer_le_normalizer _).trans hY))
 
@@ -363,19 +355,6 @@ section Cards
 variable {G : Type} [Group G] [Finite G] {Y Q : Subgroup G}
 
 omit [Finite G] in
-private lemma fcc_conj_mul (x y : G) :
-    (MulAut.conj (x * y)).toMonoidHom =
-      (MulAut.conj x).toMonoidHom.comp (MulAut.conj y).toMonoidHom := by
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private lemma fcc_map_conj_mul (K : Subgroup G) (x y : G) :
-    K.map (MulAut.conj (x * y)).toMonoidHom =
-      (K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [fcc_conj_mul, Subgroup.map_map]
-
-omit [Finite G] in
 private lemma fcc_odd_fix (X Z : Subgroup G) (hXZ : X ≠ Z)
     (h1 : ∀ g : G, X.map (MulAut.conj g).toMonoidHom = X ∨ X.map (MulAut.conj g).toMonoidHom = Z)
     (h2 : ∀ g : G, Z.map (MulAut.conj g).toMonoidHom = X ∨ Z.map (MulAut.conj g).toMonoidHom = Z)
@@ -389,7 +368,7 @@ private lemma fcc_odd_fix (X Z : Subgroup G) (hXZ : X ≠ Z)
     · exact absurd (Subgroup.map_injective (f := (MulAut.conj g).toMonoidHom)
         (MulAut.conj g).injective (hgXZ.trans h.symm)) hXZ
   have hsq : X.map (MulAut.conj (g * g)).toMonoidHom = X := by
-    rw [fcc_map_conj_mul, hgXZ, hgZX]
+    rw [conj_map_mul, hgXZ, hgZX]
   have hodd : ∀ n : ℕ, X.map (MulAut.conj (g ^ (2 * n + 1))).toMonoidHom = Z := by
     intro n
     induction n with
@@ -397,7 +376,7 @@ private lemma fcc_odd_fix (X Z : Subgroup G) (hXZ : X ≠ Z)
     | succ n ih =>
       have e : g ^ (2 * (n + 1) + 1) = g ^ (2 * n + 1) * (g * g) := by
         rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring, pow_add g (2 * n + 1) 2, sq]
-      rw [e, fcc_map_conj_mul, hsq, ih]
+      rw [e, conj_map_mul, hsq, ih]
   have h := hodd m
   rw [hg, show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G from
     MonoidHom.ext fun z => by simp, Subgroup.map_id] at h

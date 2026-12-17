@@ -25,7 +25,7 @@ structure Hyp78 (V H E J L : Subgroup G) : Prop extends Hyp73 V H E J where
 section General
 
 omit [Finite G] in
-private theorem relIndex_conjSubgroup_eq (A B : Subgroup G) (k : G) :
+public theorem relIndex_conjSubgroup_eq (A B : Subgroup G) (k : G) :
     (conjSubgroup A k).relIndex (conjSubgroup B k) = A.relIndex B := by
   simp only [CFSG.Quasithin.conjSubgroup]
   exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj k⁻¹).injective
@@ -78,7 +78,7 @@ theorem commutator_le_of_two_lt_relIndex {V H E J L N : Subgroup G} (h : Hyp73 V
         ((h.omega_le U hUΩ).trans hJnormH)).trans (inf_normalizer_le_normalizer_sup N J)
     have hUR : ⁅U, N ⊔ J⁆ ≤ J :=
       seven_three_five (V := U) (H := H) (E := E) (J := J) (R := N ⊔ J)
-        (isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ)
+        (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUΩ)
         (isTI_of_mem_omegaSet hUΩ h.ti) h.abelian h.le h.normal
         (by rw [omegaSet_eq_of_mem hUΩ]; exact hUΩ)
         (by rw [omegaSet_eq_of_mem hUΩ]; exact h.omega_le)
@@ -159,7 +159,7 @@ theorem seven_eight_commutator_conj_eq_bot {V H E J L : Subgroup G} (h : Hyp78 V
   have hLnormQ : L ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
   have hVp : IsPGroup 2 V :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h.elemAbelian
+    G92.isPGroup_two_of_elem h.elemAbelian
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L
   have hVQp : IsPGroup 2 (V ⊔ Q : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hVp hQp (h.left_le.trans hLnormQ)
@@ -198,5 +198,33 @@ theorem seven_eight_commutator_conj_eq_bot {V H E J L : Subgroup G} (h : Hyp78 V
   exact (hcomm u hu v hv).symm
 
 end General
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.WeakClosure81.SevenK
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem Hyp78.relIndex_eq_two_of_mem_omegaSet {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
+    (hV2 : J.relIndex V = 2) {U : Subgroup G} (hU : U ∈ omegaSet V H E) :
+    J.relIndex U = 2 := by
+  obtain ⟨k, hkK, rfl⟩ := h.transitive U hU
+  have hKleH : kSub V H E ≤ H := kSub_le_of_forall_le h.omega_le
+  have hkH : k ∈ H := hKleH hkK
+  have hJleH : J ≤ H := h.pcore_le.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
+  have hJnormH : H ≤ Subgroup.normalizer (J : Set G) :=
+    le_normalizer_of_subgroupOf_normal hJleH h.jnormal
+  have hJk : conjSubgroup J k = J :=
+    conjSubgroup_eq_iff_mem_normalizer.mpr (hJnormH hkH)
+  have hstep : (conjSubgroup J k).relIndex (conjSubgroup V k) = J.relIndex V :=
+    relIndex_conjSubgroup_eq J V k
+  rwa [hJk, hV2] at hstep
 
 end CFSG.LocalAnalysis.WeakClosure81

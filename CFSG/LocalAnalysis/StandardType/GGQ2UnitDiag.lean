@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2UnitFrameDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimOne
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -116,23 +118,17 @@ theorem diagOf_mem_unitarySU (h : UnitaryFieldData 2 1 K) {w : UnitRaw.W N}
   rw [hbar]
   exact diagOf_unitary ζ w
 
-private theorem card_multiplicative_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
-private theorem card_units_of_card_four (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
-
 theorem exists_injective_zeta (hK : Nat.card K = 4) :
     ∃ ζ : Multiplicative (ZMod 3) →* Kˣ, Function.Injective ζ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let e := mulEquivOfPrimeCardEq (p := 3) card_multiplicative_zmod_three
-    (card_units_of_card_four hK)
+  let e := mulEquivOfPrimeCardEq (p := 3) wreath_card_zmod_three
+    (card_units_four hK)
   exact ⟨e.toMonoidHom, e.injective⟩
 
 theorem zeta_surjective [Finite K] (hK : Nat.card K = 4) (hζ : Function.Injective ζ) :
     Function.Surjective ζ :=
   (hζ.bijective_of_nat_card_le (by
-    rw [card_units_of_card_four hK, card_multiplicative_zmod_three])).2
+    rw [card_units_four hK, wreath_card_zmod_three])).2
 
 theorem exists_diagOf_eq (hζ : Function.Surjective ζ) (D : GL (Fin N) K)
     (hD : (D : Matrix (Fin N) (Fin N) K).IsDiag) : ∃ w : UnitRaw.W N, diagOf ζ w = D := by

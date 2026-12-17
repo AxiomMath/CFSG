@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Background.Harris.L2.Main
 public import CFSG.Quasithin.Background.Harris.L2.Natural
 public import CFSG.Quasithin.Background.Harris.L2.OmegaMinus
 public import CFSG.Quasithin.Background.Harris.L2.Steinberg8
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldNaturalAction

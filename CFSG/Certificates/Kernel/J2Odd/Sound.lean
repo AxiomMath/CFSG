@@ -7,6 +7,7 @@ public import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
 import CFSG.Certificates.Kernel.Child3Reps
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts_2
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.KC.J2Odd.Pf
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.Child3 CFSG.KC.J2Enum
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.ComponentClassification.J2Cover
-
-private theorem strictB_o (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem itP_succ (f : Nat → Nat) (k p : Nat) : itP f (k + 1) p = f (itP f k p) :=
-  PF.strictN_eqP _ _
 
 private theorem apPowW_itP {n : Nat} {W : List Table} {f : Nat → Nat}
     (hW : ∀ q < n, apW W q = f q) (hf : ∀ q < n, f q < n) {p : Nat} (hp : p < n) :
@@ -35,7 +30,7 @@ private theorem powFixW_false {n : Nat} {W : List Table} {f : Nat → Nat} {m p 
     (hm : Nat.beq (itP f m p) p = false) : powFixW n W m = false := by
   rw [Bool.eq_false_iff]
   intro h
-  rw [powFixW, CFSG.Sporadic.Th.allIn_eq_true] at h
+  rw [powFixW, PK.mth_allIn_iff] at h
   have := h p (Nat.zero_le _) hp
   rw [beq_iff_eq, (apPowW_itP hW hf hp m).1] at this
   rw [this] at hm
@@ -52,13 +47,13 @@ private theorem permOK_facts {n w p q : Nat} (h : permOK n w (mask w) (n * w) p 
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   intro j hj
   have := allN_spec h j hj
-  rw [strictB_o] at this
+  rw [PF.strictB_eqP] at this
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 this
   exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
 
 private theorem mem_of_permOK {n w : Nat} {L : List Nat} {k i : Nat} (hn : 1 < n)
     (h : permOK n w (mask w) (n * w) (lget L k) i = true) : lget L k ∈ L := by
-  rw [lget_eq] at h ⊢
+  rw [E3.lget_eq3] at h ⊢
   by_cases hk : k < L.length
   · rw [List.getD_eq_getElem _ _ hk]
     exact List.getElem_mem hk
@@ -98,7 +93,7 @@ private theorem inv_facts {n w h i : Nat} (hn : n < 2 ^ 32)
     obtain ⟨q, hq⟩ := Finite.surjective_of_injective gi ⟨r, hr⟩
     exact ⟨q, q.2, congrArg Fin.val hq⟩
   refine ⟨fun q hq => ⟨ha q hq, (hf q hq).1⟩, ?_, fun r hr => ?_⟩
-  · rw [invOK, CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [invOK, PK.mth_allIn_iff]
     intro q _ hq
     rw [beq_iff_eq, hinv q hq]
   · obtain ⟨q, hq, rfl⟩ := hsurj r hr
@@ -124,7 +119,7 @@ private theorem oddOne_sound {n w m : Nat} {L : List Nat} {X e : Nat} (hn : 1 < 
   have hXa : ∀ q < n, ap (tabP n w X) q = pg w (mask w) X q := fun q hq =>
     ap_tabP hq (by have := hXr q hq; omega)
   unfold oddOne at h
-  simp only [strictB_o] at h
+  simp only [PF.strictB_eqP] at h
   generalize Nat.land e 3 = t at h
   generalize Nat.land (Nat.shiftRight e 2) 511 = p at h
   generalize hk1 : Nat.land (Nat.shiftRight e 11) 2047 = k1 at h
@@ -202,7 +197,7 @@ private theorem oddOne_sound {n w m : Nat} {L : List Nat} {X e : Nat} (hn : 1 < 
   · rw [h0] at h
     have hXe : X = pidn n w := Nat.eq_of_beq_eq_true h
     left; left; left
-    rw [tblEq, CFSG.Sporadic.Th.allIn_eq_true]
+    rw [tblEq, PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hXa i hi, hXe, PF.pg_pidn hn24 hw hi, ap_idT hn32 hi]
 

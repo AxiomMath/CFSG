@@ -41,7 +41,7 @@ theorem orderSuzuki_dvd_Sp64 {m : ℕ} (hm : 1 ≤ m)
 theorem exists_conj_mem_A0_sp {s : Sp} (hs3 : s ^ 3 = 1) : ∃ x : Sp, x * s * x⁻¹ ∈ A0 := by
   obtain ⟨T, hTe, hfuse⟩ := hasFusionTarget_Sp
   obtain ⟨y, hy⟩ := hfuse A0 isElemAbelian_A0
-  obtain ⟨z, hz⟩ := hfuse _ (CFSG.Open.isElemAbelian_zpowers hs3)
+  obtain ⟨z, hz⟩ := hfuse _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs3)
   have hT27 : Nat.card T ≤ 3 ^ 3 := maxEA_Sp.1 T hTe
   have hyT : A0.map (MulAut.conj y).toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hy (by
@@ -58,10 +58,6 @@ theorem exists_conj_mem_A0_sp {s : Sp} (hs3 : s ^ 3 = 1) : ∃ x : Sp, x * s * x
       _ = a := by group
   rw [e]
   exact ha
-
-theorem card_F4_eq : Nat.card F4 = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem eq_one_of_commute_A0_pow_thirteen (v : Multiplicative (Fin 3 → ZMod 3))
     (hv : δ v ≠ 1) (g : Sp) (hg : g * δ v = δ v * g) (h13 : g ^ 13 = 1) : g = 1 := by
@@ -93,7 +89,7 @@ theorem eq_one_of_commute_A0_pow_thirteen (v : Multiplicative (Fin 3 → ZMod 3)
     have := congrArg mat hg
     simp only [mat, Subgroup.coe_mul, Units.val_mul] at this
     exact this.symm
-  have hall := sp_trivial_of_commute_pow_thirteen' card_F4_eq hB13 hB1 hb3 hAB
+  have hall := sp_trivial_of_commute_pow_thirteen' CFSG.RankThree.PartTwo.KFacts.KS21.Sp64.card_F4 hB13 hB1 hb3 hAB
   have hb1 : b = 1 := funext hall
   rw [hδ, hb1, map_one]
 

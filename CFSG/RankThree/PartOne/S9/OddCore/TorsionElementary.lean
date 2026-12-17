@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.S9.OddCore.TorsionModule
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PGroups.MaximalNormalElementaryCentralizer
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFrattiniGeneratorBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -13,10 +17,6 @@ namespace CFSG.RankThree.PartOne.Torsion37
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem le_normalizer_of_normal {G : Type*} [Group G] (R Y : Subgroup G) [hY : Y.Normal] :
-    R ≤ Subgroup.normalizer (Y : Set G) :=
-  le_normalizer_of_forall fun _ _ y hy => hY.conj_mem y hy _
 
 theorem omegaOne_eq_of_elementary
     (hET32 : ExtraspecialThirtyTwoFixedRankTwoAction) (hPG2C : PGOddSecondCenterPrimeTorsion)
@@ -65,7 +65,7 @@ theorem omegaOne_eq_of_elementary
     rintro _ ⟨y, ⟨-, hyc⟩, rfl⟩ x hx
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hyc ⟨x, hx⟩)
   have hRY : R ≤ Subgroup.normalizer (Y : Set G) := by
-    refine le_normalizer_of_forall fun r hr y hy => ?_
+    refine le_normalizer_of_forall_conj fun r hr y hy => ?_
     have hyD := hYD hy
     have hryD : r * y * r⁻¹ ∈ D := hDn.conj_mem y hyD r
     have hryQ : r * y * r⁻¹ ∈ Q := hDQ hryD
@@ -93,7 +93,7 @@ theorem omegaOne_eq_of_elementary
   have : Wq.Characteristic := hWchar
   set W : Subgroup G := Wq.map Q.subtype with hW
   have hWn : W.Normal :=
-    CFSG.LocalAnalysis.GorensteinLyons.map_subtype_normal_of_characteristic Q Wq
+    normal_map_subtype_of_characteristic Q Wq
   have hWQ : W ≤ Q := Subgroup.map_subtype_le Wq
   have hWexp : ∀ x ∈ W, x ^ q = 1 := by
     rintro _ ⟨w, hw, rfl⟩
@@ -120,7 +120,7 @@ theorem omegaOne_eq_of_elementary
       CFSG.pRank q ↥(W ⊓ Subgroup.centralizer ({r} : Set G)) ≤ 2 := fun r hr hr1 =>
     (OddCore37.pRank_le_of_le hq (inf_le_inf_right _ hWQ)).trans (hrank r hr hr1)
   obtain ⟨-, -, hshape⟩ := fixedRankTwo_of_order_five hET32 hq hq2 hq5 hA hAR hR hR32 ha
-    (sup_le (le_normalizer_of_normal R W) (le_normalizer_of_normal A W)) (hQp.to_le hWQ)
+    (sup_le (FeitThompson.le_normalizer_of_normal R W) (FeitThompson.le_normalizer_of_normal A W)) (hQp.to_le hWQ)
     hWexp hWclass hRW hrankW
   have hWD : W = D := by
     refine le_antisymm ?_ hDW

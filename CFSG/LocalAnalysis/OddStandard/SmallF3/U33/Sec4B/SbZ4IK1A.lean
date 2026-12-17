@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IK1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IS0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IK0A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,11 +17,6 @@ variable {H : Type*} [Group H] [Finite H]
 namespace ZIKData
 
 variable {Q Y V V' B K : Subgroup H} {ρ : H}
-
-omit [Finite H] in
-private lemma z4ik1a_rho_conj_rho (ρ x : H) :
-    ρ * (ρ * x * ρ⁻¹) * ρ⁻¹ = ρ ^ 2 * x * (ρ ^ 2)⁻¹ := by
-  rw [pow_two, mul_inv_rev]; group
 
 omit [Finite H] in
 private lemma z4ik1a_rho_conj_rho_sq (h : ZIKData Q Y V V' B K ρ) (x : H) :
@@ -55,12 +51,12 @@ theorem nondeg (h : ZIKData Q Y V V' B K ρ) {β q : H} (hβ : β ∈ K) (hβQ :
   have hq2Q : q2 ∈ Q := by
     rw [hq2]
     have h' := h.rho_norm_Q q1 hq1Q
-    rwa [hq1, z4ik1a_rho_conj_rho] at h'
+    rwa [hq1, conj_conj_eq_sq] at h'
   have hβ1K : β1 ∈ K := by rw [hβ1]; exact h.rho_norm_K β hβ
   have hβ2K : β2 ∈ K := by
     rw [hβ2]
     have h' := h.rho_norm_K β1 hβ1K
-    rwa [hβ1, z4ik1a_rho_conj_rho] at h'
+    rwa [hβ1, conj_conj_eq_sq] at h'
   have hy0 : q * q1 * q2 ∈ Y := by
     rw [hq1, hq2]
     refine z4i_norm3_mem h.rho_pow_three h.Y_le_Q ?_ h.rho_norm_Y h.rho_norm_Q h.fpf_QY hq
@@ -110,7 +106,7 @@ theorem nondeg (h : ZIKData Q Y V V' B K ρ) {β q : H} (hβ : β ∈ K) (hβQ :
   have hXa1 : ρ ^ 2 * ⁅β, q1⁆ * (ρ ^ 2)⁻¹ = ⁅β, q1⁆ := by
     have h' := z4ik1a_rho_conj_rho_sq h ⁅β, q1⁆
     rw [hXeqW] at h'
-    exact (z4ik1a_rho_conj_rho ρ ⁅β, q1⁆).symm.trans h'
+    exact (conj_conj_eq_sq ρ ⁅β, q1⁆).symm.trans h'
   have ha1fix : ρ * ⁅β, q1⁆ * ρ⁻¹ = ⁅β, q1⁆ := hXeqW.symm.trans hXa1
   have ha1V : ⁅β, q1⁆ ∈ V := h.comm_KQ β hβ q1 hq1Q
   have ha1 : ⁅β, q1⁆ = 1 := h.rho_fpf_Q _ (h.V_le_Q ha1V) ha1fix

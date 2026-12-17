@@ -26,25 +26,6 @@ namespace ModDataE
 
 variable {J E : Subgroup G} (M : ModDataE J E)
 
-omit [Finite G] in
-private theorem sp_inj_of_le {S T : Subgroup G} (hS : S ≤ E) (hT : T ≤ E)
-    (h : M.sp S = M.sp T) : S = T := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    have hx' : M.ι x ∈ M.sp S := ⟨x, ⟨hx, hS hx⟩, rfl⟩
-    rw [h] at hx'
-    obtain ⟨y, hy, hyι⟩ := hx'
-    have hxy : x = y := M.ι_injOn (hS hx) hy.2 hyι.symm
-    rw [hxy]
-    exact hy.1
-  · intro x hx
-    have hx' : M.ι x ∈ M.sp T := ⟨x, ⟨hx, hT hx⟩, rfl⟩
-    rw [← h] at hx'
-    obtain ⟨y, hy, hyι⟩ := hx'
-    have hxy : x = y := M.ι_injOn (hT hx) hy.2 hyι.symm
-    rw [hxy]
-    exact hy.1
-
 end ModDataE
 
 namespace Cfg1620
@@ -199,7 +180,7 @@ private theorem hat_quadratic (h1 : W16One G) (_h5 : W16Five G) (_h15 : W16Fifte
   exact le_of_eq ((Subgroup.commutator_eq_bot_iff_le_centralizer).mpr fun y hy => by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact B2F.isElemAbelian_comm
+    exact RankThreeTheoremC.parity_comm
       (E3.isElemAbelian_conjSubgroup c.cex.hyp.h6.elemAbelian x) hz
       (E3.conjSubgroup_mono_left x c.cex.hyp.h6.le hy))
 
@@ -278,7 +259,7 @@ theorem hatVA_le_fixSub (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (h
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  exact B2F.isElemAbelian_comm
+  exact RankThreeTheoremC.parity_comm
     (E3.isElemAbelian_conjSubgroup c.cex.hyp.h6.elemAbelian x) hz
     (E3.conjSubgroup_mono_left x c.cex.hyp.h6.le hy)
 

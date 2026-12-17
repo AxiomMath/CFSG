@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftXEmbed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +31,7 @@ theorem thompsonJ_subgroupOf {X R : Subgroup G} (hRX : R ≤ X) :
 
 theorem oddOrderSubgroup_top_eq_subgroupOf (X : Subgroup G) :
     oddOrderSubgroup (⊤ : Subgroup ↥X) = (oddOrderSubgroup X).subgroupOf X := by
-  rw [← map_oddOrderSubgroup_top X]
+  rw [← C58.map_oddOrderSubgroup_top X]
   exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective _).symm
 
 theorem autOn_le_top_iff {X R V : Subgroup G} (hVX : V ≤ X) (hX : X ≤ Subgroup.normalizer (V : Set G))
@@ -42,33 +44,6 @@ theorem autOn_le_top_iff {X R V : Subgroup G} (hVX : V ≤ X) (hX : X ≤ Subgro
     autOn_subgroupOf hVX hX (oddOrderSubgroup_le X),
     Subgroup.map_le_map_iff_of_injective (autEmbed hVX).injective]
 
-theorem charTwo_top {X : Subgroup G} (h : CharTwo X) : CharTwo (⊤ : Subgroup ↥X) := by
-  intro x hx
-  have hmap : (pCoreOf 2 (⊤ : Subgroup ↥X)).map X.subtype = pCoreOf 2 X := by
-    rw [CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_map_subtype 2 X ⊤, map_top_subtype]
-  have hx1 : (x : G) ∈ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-    rw [← hmap]
-    refine Subgroup.mem_centralizer_iff.2 ?_
-    rintro _ ⟨y, hy, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 hx.2 y hy)
-  have hx2 : (x : G) ∈ pCoreOf 2 X := h ⟨x.2, hx1⟩
-  rw [← hmap] at hx2
-  obtain ⟨y, hy, hyx⟩ := hx2
-  have : y = x := Subtype.ext hyx
-  exact this ▸ hy
-
-theorem characteristic_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {H : Subgroup A}
-    (h : H.Characteristic) : (H.map e.toMonoidHom).Characteristic := by
-  refine Subgroup.characteristic_iff_map_eq.2 fun φ => ?_
-  have h1 := Subgroup.characteristic_iff_map_eq.1 h ((e.trans φ).trans e.symm)
-  calc (H.map e.toMonoidHom).map φ.toMonoidHom =
-        (H.map ((e.trans φ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp
-    _ = H.map e.toMonoidHom := by rw [h1]
-
 theorem noChar_top {X R : Subgroup G} (hRX : R ≤ X)
     (h : ∀ Rc : Subgroup G, Rc ≠ ⊥ → Rc ≤ baum R → (Rc.subgroupOf (baum R)).Characteristic →
       ¬ X ≤ Subgroup.normalizer (Rc : Set G)) :
@@ -77,7 +52,7 @@ theorem noChar_top {X R : Subgroup G} (hRX : R ≤ X)
       ¬ (⊤ : Subgroup ↥X) ≤ Subgroup.normalizer (Rc : Set ↥X) := by
   intro Rc hne hle hchar htop
   have hS : (baum (R.subgroupOf X)).map X.subtype = baum R := by
-    rw [← baum_map_of_injective X.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hRX]
+    rw [← MS93.S51.baum_map_inj X.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hRX]
   set S' := baum (R.subgroupOf X) with hS'
   let f : ↥S' ≃* ↥(baum R) :=
     (S'.equivMapOfInjective X.subtype X.subtype_injective).trans (MulEquiv.subgroupCongr hS)
@@ -137,7 +112,7 @@ theorem evenSL2Setting_top {X R M V : Subgroup G} {n : ℕ} {F : Type} [Field F]
       show ¬ 2 ∣ (R.subgroupOf X).relIndex ⊤
       rw [Subgroup.relIndex_top_right]
       exact hS.sylow.2.2⟩
-  refine ⟨hS.two_le, hS.card_eq, hT', ?_, ⟨?_, ?_, ?_⟩, isTwoReducedIn_top_subgroupOf hred, ?_, ?_, ?_⟩
+  refine ⟨hS.two_le, hS.card_eq, hT', ?_, ⟨?_, ?_, ?_⟩, C58.isTwoReducedIn_top_subgroupOf hred, ?_, ?_, ?_⟩
   · intro hn
     apply hS.not_normal
     have h1 := (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).1 hn
@@ -151,7 +126,7 @@ theorem evenSL2Setting_top {X R M V : Subgroup G} {n : ℕ} {F : Type} [Field F]
       rwa [Subgroup.map_subgroupOf_eq_of_le hRX] at this
     have h2 : Y.map X.subtype < X := by
       have := (Subgroup.map_lt_map_iff_of_injective X.subtype_injective).2 hY
-      rwa [map_top_subtype] at this
+      rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
     intro y hy
     exact hS.max.2.2 _ h1 h2 ⟨y, hy, rfl⟩
   ·

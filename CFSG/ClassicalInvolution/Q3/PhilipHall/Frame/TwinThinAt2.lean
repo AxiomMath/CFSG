@@ -23,7 +23,7 @@ theorem twinThinInput_of_thinAEAt {n : ℕ} (hA : CIT3Below n) (hP : TL4.TightBe
   obtain ⟨hodd, hmem, -, hs⟩ := twinConnPreludeOut_proved n hA hP _ _ _ _ h hconn
   classical
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hK₀ : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
     CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := Q8Datum.isUniqueInvolution_core h.datum

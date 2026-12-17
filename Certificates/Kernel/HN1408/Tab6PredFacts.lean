@@ -16,7 +16,7 @@ theorem repC_powK {X : Nat} {x : Equiv.Perm (Fin 1408)} (hX : RepC X x) :
     ∀ e, RepC (powK X e) (x ^ e)
   | 0 => by
     rw [pow_zero]
-    exact repC_idK
+    exact Cent3.repC_idK
   | e + 1 => by
     rw [pow_succ']
     exact repC_pc hX (repC_powK hX e)
@@ -107,7 +107,7 @@ theorem tab6_row1 : IsConj (wordP wordZ) (wordP wordAZ * (tab6Row 1).rowP wordAZ
 
 theorem tab6_row2 : orderOf (wordP wordAZ * (tab6Row 2).rowP wordAZ) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 2) 3) repC_idK ch441694_p2e)
+  exact orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 2) 3) Cent3.repC_idK ch441694_p2e)
     (ne_one_of_movesK (repC_x 2) ch441694_p2m))
 
 theorem order4 {x : Equiv.Perm (Fin 1408)} (e4 : x ^ 4 = 1) (n2 : x ^ 2 ≠ 1) : orderOf x = 4 := by
@@ -119,7 +119,7 @@ theorem order4 {x : Equiv.Perm (Fin 1408)} (e4 : x ^ 4 = 1) (n2 : x ^ 2 ≠ 1) :
 
 theorem tab6_row3 : orderOf (wordP wordAZ * (tab6Row 3).rowP wordAZ) = 4 ∧
     IsConj (wordP wordZ) ((wordP wordAZ * (tab6Row 3).rowP wordAZ) ^ 2) := by
-  refine ⟨orderOf_P (order4 (eq_of_beq (repC_powK (repC_x 3) 4) repC_idK ch441694_p3e)
+  refine ⟨orderOf_P (order4 (eq_of_beq (repC_powK (repC_x 3) 4) Cent3.repC_idK ch441694_p3e)
     (ne_one_of_movesK (repC_powK (repC_x 3) 2) ch441694_p3m)), isConj_of_eq (w := tab6W3) ?_⟩
   rw [pow_coe]
   exact conj_of_conjK (w := tab6W3) (by decide) (by decide) (repC_word (by decide))
@@ -127,7 +127,7 @@ theorem tab6_row3 : orderOf (wordP wordAZ * (tab6Row 3).rowP wordAZ) = 4 ∧
 
 theorem tab6_row4 : orderOf (wordP wordAZ * (tab6Row 4).rowP wordAZ) = 4 ∧
     IsConj (wordP wordAZ) ((wordP wordAZ * (tab6Row 4).rowP wordAZ) ^ 2) := by
-  refine ⟨orderOf_P (order4 (eq_of_beq (repC_powK (repC_x 4) 4) repC_idK ch441694_p4e)
+  refine ⟨orderOf_P (order4 (eq_of_beq (repC_powK (repC_x 4) 4) Cent3.repC_idK ch441694_p4e)
     (ne_one_of_movesK (repC_powK (repC_x 4) 2) ch441694_p4m)), isConj_of_eq (w := tab6W4) ?_⟩
   rw [pow_coe]
   exact conj_of_conjK (w := tab6W4) (by decide) (by decide) (repC_word (by decide))
@@ -136,7 +136,7 @@ theorem tab6_row4 : orderOf (wordP wordAZ * (tab6Row 4).rowP wordAZ) = 4 ∧
 theorem tab6_row5 : orderOf (wordP wordAZ * (tab6Row 5).rowP wordAZ) = 5 ∧
     IsConj (wordP fix5C.rep) (wordP wordAZ * (tab6Row 5).rowP wordAZ) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine ⟨orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 5) 5) repC_idK ch441694_p5e)
+  refine ⟨orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 5) 5) Cent3.repC_idK ch441694_p5e)
     (ne_one_of_movesK (repC_x 5) ch441694_p5m)), isConj_of_eq (w := tab6W5) ?_⟩
   exact conj_of_conjK (w := tab6W5) (by decide) (by decide) (repC_word (by decide))
     (repC_x 5) ch441694_p5c
@@ -144,14 +144,14 @@ theorem tab6_row5 : orderOf (wordP wordAZ * (tab6Row 5).rowP wordAZ) = 5 ∧
 theorem tab6_row6 : orderOf (wordP wordAZ * (tab6Row 6).rowP wordAZ) = 5 ∧
     IsConj (wordP fix5B.rep) (wordP wordAZ * (tab6Row 6).rowP wordAZ) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine ⟨orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 6) 5) repC_idK ch441694_p6e)
+  refine ⟨orderOf_P (orderOf_eq_prime (eq_of_beq (repC_powK (repC_x 6) 5) Cent3.repC_idK ch441694_p6e)
     (ne_one_of_movesK (repC_x 6) ch441694_p6m)), isConj_of_eq (w := tab6W6) ?_⟩
   exact conj_of_conjK (w := tab6W6) (by decide) (by decide) (repC_word (by decide))
     (repC_x 6) ch441694_p6c
 
 theorem tab6_row7 : orderOf (wordP wordAZ * (tab6Row 7).rowP wordAZ) = 6 ∧
     IsConj (wordP wordAZ) ((wordP wordAZ * (tab6Row 7).rowP wordAZ) ^ 3) := by
-  refine ⟨orderOf_P (orderOf_six (eq_of_beq (repC_powK (repC_x 7) 6) repC_idK ch441694_p7e)
+  refine ⟨orderOf_P (orderOf_six (eq_of_beq (repC_powK (repC_x 7) 6) Cent3.repC_idK ch441694_p7e)
     (ne_one_of_movesK (repC_powK (repC_x 7) 2) ch441694_p7m2)
     (ne_one_of_movesK (repC_powK (repC_x 7) 3) ch441694_p7m3)), isConj_of_eq (w := tab6W7) ?_⟩
   rw [pow_coe]

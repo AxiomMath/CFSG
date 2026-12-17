@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144ILabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14SporRows1
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,21 +17,14 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10F (HasLabel centerQuotAut centerQuotAut_mk
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind FieldKind)
 open CFSG.LocalAnalysis.GLTheoremA.K144 (I144Cat I144Inner)
 
-theorem exists_label_of_hasLabel {X : Type} [Group X] {T : GLALabel → Prop} (h : HasLabel X T) :
-    ∃ lab : GLALabel, T lab ∧ HasLabel X (· = lab) := by
-  obtain ⟨hX, lab, hlam, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hT⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  exact ⟨lab, hT, hX, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
 theorem i144Cat_label_cases {X : Type} [Group X] (hX : CFSG.Open.IsQuasisimple X)
     (h : catalogIs (X ⧸ Subgroup.center X) I144Cat) :
     ∃ labJ : GLALabel, (labJ = ⟨.twA, 3, 1⟩ ∨ labJ = ⟨.twA, 4, 1⟩ ∨ labJ = ⟨.B, 3, 1⟩) ∧
       HasLabel X (· = labJ) := by
-  have hq := isQuasisimple_of_openQuasisimple hX
+  have hq := Quasithin.E2.isQuasisimple_of_open hX
   obtain ⟨i, hi, he⟩ := h
   rcases hi with hU4 | hU5 | hSp
-  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex_of_catalogIs_onLie ⟨i, hU4, he⟩
+  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex ⟨i, hU4, he⟩
     cases d with
     | twistedA r q =>
       rcases r with _ | _ | _ | _ | r
@@ -40,7 +35,7 @@ theorem i144Cat_label_cases {X : Type} [Group X] (hX : CFSG.Open.IsQuasisimple X
           Y10F.hasLabel_of_statedClassicalModel_PSU hq (statedClassicalModel_psu_two hP e)⟩
       · exact hP.elim
     | _ => exact hP.elim
-  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex_of_catalogIs_onLie ⟨i, hU5, he⟩
+  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex ⟨i, hU5, he⟩
     cases d with
     | twistedA r q =>
       rcases r with _ | _ | _ | _ | _ | r
@@ -52,7 +47,7 @@ theorem i144Cat_label_cases {X : Type} [Group X] (hX : CFSG.Open.IsQuasisimple X
           Y10F.hasLabel_of_statedClassicalModel_PSU hq (statedClassicalModel_psu_two hP e)⟩
       · exact hP.elim
     | _ => exact hP.elim
-  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex_of_catalogIs_onLie ⟨i, hSp, he⟩
+  · obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex ⟨i, hSp, he⟩
     cases d with
     | B r q =>
       rcases r with _ | _ | _ | _ | r
@@ -68,20 +63,6 @@ theorem quotCenterEquivOfBot_symm_apply {S : Type} [Group S] (h : Subgroup.cente
     (CanonInn.quotCenterEquivOfBot h).symm s = QuotientGroup.mk s := by
   rw [MulEquiv.symm_apply_eq, CanonInn.quotCenterEquivOfBot_mk]
 
-theorem i144Inner_of_innDiagKind {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K)
-    {α : MulAut K} {labK : GLALabel}
-    (h : InnDiagKind (K ⧸ Subgroup.center K) labK (centerQuotAut K α)) : I144Inner K α := by
-  have hcen := center_centerQuot_eq_bot hK
-  obtain ⟨-, lab, hlam, hraw⟩ := h
-  refine ⟨hK.1, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
-  rintro R _ I F ⟨hs, hna, θ, -, u, hu, hind⟩
-  refine ⟨hs, hna, (CanonInn.quotCenterEquivOfBot hcen).symm.trans θ, u, hu, ?_⟩
-  intro l l' hll'
-  subst hll'
-  rw [MulEquiv.trans_apply, MulEquiv.trans_apply, quotCenterEquivOfBot_symm_apply,
-    quotCenterEquivOfBot_symm_apply]
-  exact hind (QuotientGroup.mk l) (QuotientGroup.mk (α l)) (centerQuotAut_mk K α l).symm
-
 section Lang
 
 
@@ -91,7 +72,7 @@ theorem primeField_of_fieldKind {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimp
     GLAMarking K fun lab _ _ I F θ =>
       GLAPrimeField 3 lab I F (GLAInduces θ fun x y => α x = y) := by
   have hcen := center_centerQuot_eq_bot hK
-  have h' := FP.canon_marking_and_labelAll_simple' (P' := FP.TransportFacts 3)
+  have h' := I2015.largeEvenMarking_and_all (P' := FP.TransportFacts 3)
     (fun lab hlab => FP.canonTransportFacts Nat.prime_three (by norm_num) hlab) h
   obtain ⟨-, lab, hlam, hraw⟩ := h'
   refine ⟨hK.1, lab, hlam, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
@@ -132,7 +113,7 @@ theorem card_of_i144Cat {X : Type} [Group X] [Finite X] (h : catalogIs X I144Cat
     Nat.card X = 25920 ∨ Nat.card X = 13685760 ∨ Nat.card X = 1451520 := by
   obtain ⟨i, hi, he⟩ := h
   rcases hi with h1 | h2 | h3
-  · exact Or.inl (I1431Z.card_eq_of_u4two ⟨i, h1, he⟩)
+  · exact Or.inl (CatB.U48.card_of_isU4two ⟨i, h1, he⟩)
   · exact Or.inr (Or.inl (K14Spor.card_u5two ⟨i, h2, he⟩))
   · exact Or.inr (Or.inr (K14Spor.card_sp6two ⟨i, h3, he⟩))
 

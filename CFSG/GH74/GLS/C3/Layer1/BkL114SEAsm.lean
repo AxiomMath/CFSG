@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkSEAbs
 public import CFSG.GH74.GLS.C3.Layer1.BkL114SE
 public import CFSG.GH74.GLS.C3.Layer1.BkW5Coord
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -115,34 +116,6 @@ section GLevel2
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
 
-omit [Finite G] in
-theorem card_centralizer_conj' (c g : G) :
-    Nat.card (centralizer ({c⁻¹ * g * c} : Set G)) = Nat.card (centralizer ({g} : Set G)) := by
-  have h : (centralizer ({g} : Set G)).map (MulAut.conj c⁻¹).toMonoidHom =
-      centralizer ({c⁻¹ * g * c} : Set G) := by
-    ext y
-    simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
-      mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨d, hd, rfl⟩
-      calc c⁻¹ * d * c * (c⁻¹ * g * c) = c⁻¹ * (d * g) * c := by group
-        _ = c⁻¹ * (g * d) * c := by rw [hd]
-        _ = _ := by group
-    · intro hc
-      refine ⟨c * y * c⁻¹, ?_, by group⟩
-      calc c * y * c⁻¹ * g = c * (y * (c⁻¹ * g * c)) * c⁻¹ := by group
-        _ = c * ((c⁻¹ * g * c) * y) * c⁻¹ := by rw [hc]
-        _ = _ := by group
-  rw [← h, card_map_of_injective (MulAut.conj c⁻¹).injective]
-
-omit [Finite G] in
-theorem card_centralizer_of_isConj' {x y : G} (h : IsConj x y) :
-    Nat.card (centralizer ({x} : Set G)) = Nat.card (centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  have := card_centralizer_conj' c⁻¹ x
-  rw [inv_inv] at this
-  exact this.symm
-
 theorem not_isConj_x_v (h : IsAConfigW n x K T Q S a) (hS : S = T ⊔ zpowers a)
     (hz : a * x * a⁻¹ ∈ T ⊓ K) : ¬ IsConj x (x * (a * x * a⁻¹)) := by
   intro hc
@@ -151,7 +124,7 @@ theorem not_isConj_x_v (h : IsAConfigW n x K T Q S a) (hS : S = T ⊔ zpowers a)
     mem_centralizer_singleton_iff.2 (v_central_S h hS hz s hs)
   have hSv : IsSylowOf 2 S (centralizer ({x * (a * x * a⁻¹)} : Set G)) :=
     h.sylowS.of_le hSle le_top
-  have hcard := card_centralizer_of_isConj' hc
+  have hcard := ASVolI.burnsideF4ja_card_centralizer_of_isConj hc
   have hS1 := hSv.card_eq
   have hT1 := h.sylowT.card_eq
   rw [← hcard] at hS1
@@ -215,7 +188,7 @@ theorem alt_two_part_five : (Nat.card (alternatingGroup (Fin (5 + 4)))).factoriz
   have h : Nat.card (alternatingGroup (Fin (5 + 4))) = 2 ^ 6 * 2835 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 2835 by norm_num)]
 
@@ -223,7 +196,7 @@ theorem alt_two_part_seven : (Nat.card (alternatingGroup (Fin (7 + 4)))).factori
   have h : Nat.card (alternatingGroup (Fin (7 + 4))) = 2 ^ 7 * 155925 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 155925 by norm_num)]
 
@@ -250,27 +223,8 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
 
 omit [Finite G] in
-theorem mem_normalizer_pPrimeCoreOf' {X : Subgroup G} {c : G} (hc : c ∈ X) :
-    c ∈ normalizer ((pPrimeCoreOf 2 X : Subgroup G) : Set G) := by
-  have hN : (pPrimeCore 2 ↥X).Normal := inferInstance
-  rw [mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    exact Subgroup.mem_map.mpr ⟨⟨c, hc⟩ * a' * ⟨c, hc⟩⁻¹, hN.conj_mem a' ha' ⟨c, hc⟩, rfl⟩
-  · intro ha
-    obtain ⟨a', ha', hae⟩ := Subgroup.mem_map.mp ha
-    refine Subgroup.mem_map.mpr ⟨⟨c, hc⟩⁻¹ * a' * ⟨c, hc⟩, ?_, ?_⟩
-    · simpa using hN.conj_mem a' ha' ⟨c, hc⟩⁻¹
-    · have : (a' : G) = c * a * c⁻¹ := hae
-      show (c⁻¹ * (a' : G) * c) = a
-      rw [this]
-      group
-
-omit [Finite G] in
 theorem centralizer_le_NW (x : G) : centralizer ({x} : Set G) ≤ NW x := fun _ hc =>
-  mem_normalizer_pPrimeCoreOf' hc
+  Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hc
 
 omit [Finite G] in
 theorem W_le_NW (x : G) : pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤ NW x := by
@@ -293,7 +247,7 @@ theorem mem_pPrimeCore_of_mem_W {x w : G}
     unfold pPrimeCoreOf
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact pPrimeCore_coprime_card
-  exact le_pPrimeCore_of_normal_coprime hnorm hcard (Subgroup.mem_subgroupOf.2 hw)
+  exact LocalAnalysis.ComponentInitial.le_pPrimeCore hnorm hcard (Subgroup.mem_subgroupOf.2 hw)
 
 theorem commutator_mem_W (h : IsAConfigW n x K T Q S a) {k q : G} (hk : k ∈ K) (hq : q ∈ Q) :
     ⁅k, q⁆ ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G)) := by
@@ -311,22 +265,6 @@ theorem piO_comm_of_commutator_mem {M : Type} [Group M] {a b : M}
   have h1 : piO M ⁅a, b⁆ = 1 := (QuotientGroup.eq_one_iff _).2 hab
   rw [map_commutatorElement] at h1
   exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
-omit [Finite G] in
-theorem mem_of_conj_conj {N : Subgroup G} {y : G} (hy : centralizer ({y} : Set G) ≤ N) {t : G}
-    {c d g : G} (hcN : c ∈ N) (hdN : d ∈ N) (hc : c * y * c⁻¹ = t)
-    (hd : d * y * d⁻¹ = g⁻¹ * t * g) : g ∈ N := by
-  have hm : d⁻¹ * g⁻¹ * c ∈ centralizer ({y} : Set G) := by
-    rw [mem_centralizer_singleton_iff]
-    calc d⁻¹ * g⁻¹ * c * y = (d⁻¹ * g⁻¹ * c * y * c⁻¹ * g * d) * (d⁻¹ * g⁻¹ * c) := by group
-      _ = (d⁻¹ * (g⁻¹ * (c * y * c⁻¹) * g) * d) * (d⁻¹ * g⁻¹ * c) := by group
-      _ = (d⁻¹ * (g⁻¹ * t * g) * d) * (d⁻¹ * g⁻¹ * c) := by rw [hc]
-      _ = (d⁻¹ * (d * y * d⁻¹) * d) * (d⁻¹ * g⁻¹ * c) := by rw [hd]
-      _ = y * (d⁻¹ * g⁻¹ * c) := by group
-  have h2 := hy hm
-  have : g = c * (d⁻¹ * g⁻¹ * c)⁻¹ * d⁻¹ := by group
-  rw [this]
-  exact N.mul_mem (N.mul_mem hcN (N.inv_mem h2)) (N.inv_mem hdN)
 
 theorem exists_conj_mem_of_isSylowOf {M : Type*} [Group M] [Finite M] {P : Subgroup M}
     (hP : IsSylowOf 2 P ⊤) {t : M} (ht : t * t = 1) : ∃ g : M, g * t * g⁻¹ ∈ P := by
@@ -366,9 +304,6 @@ abbrev NWbar {G : Type} [Group G] (x : G) : Type _ := ↥(NW x) ⧸ pPrimeCore 2
       a * x * a⁻¹ ∈ T ⊓ K → a ∈ NW x → pPrimeCore 2 ↥(centralizer ({x} : Set G)) ≠ ⊥ →
         ∃ (H : Subgroup (NWbar x)) (e : ↥H ≃* alternatingGroup (Fin (n + 4))), H.IsSubnormal ∧
           toNWbar x K ≤ H ∧ ((toNWbar x K).subgroupOf H).map e.toMonoidHom = stdAlt n
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (c t : G) : orderOf (c * t * c⁻¹) = orderOf t :=
-  (SemiconjBy.orderOf_eq c (by change c * t = c * t * c⁻¹ * c; group)).symm
 
 end Assembly
 

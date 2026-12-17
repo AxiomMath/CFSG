@@ -2,7 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Linear
 import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFacts
-import CFSG.Foundations
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
@@ -12,10 +11,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -23,7 +20,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -32,10 +28,12 @@ import CFSG.Quasithin.Background.E1Twelve
 import CFSG.Quasithin.Background.E3Cent
 import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
 import Certificates.Certificate43
+import CFSG.Foundations.Catalog
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

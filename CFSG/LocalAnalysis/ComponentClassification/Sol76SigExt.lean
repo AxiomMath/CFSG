@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigMain
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,13 +18,6 @@ variable {G : Type} [Group G] [Finite G] {N K K' : Subgroup G}
 
 omit [Finite G] in
 theorem le_of_mem_kStarComponents (hK : K ∈ kStarComponents N) : K ≤ N := hK.1.1
-
-omit [Finite G] in
-theorem isPGroup_of_sq_eq_one {B : Subgroup G} (hB : ∀ x ∈ B, x ^ 2 = 1) : IsPGroup 2 B := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  exact hB x x.2
 
 theorem exists_sq_eq_one_card_eight_le {X : Subgroup G} (h3 : 3 ≤ CFSG.Open.pRank 2 X) :
     ∃ A : Subgroup G, A ≤ X ∧ (∀ x ∈ A, x ^ 2 = 1) ∧ Nat.card A = 8 := by
@@ -39,12 +36,12 @@ theorem exists_sigPair_of_le (hK : K ∈ kStarComponents N) (hK' : K' ∈ kStarC
     (hB2 : ∀ x ∈ B, x ^ 2 = 1) (hB8 : Nat.card B = 8) (hE : IsKleinFour E) (hEB : E ≤ B)
     (hEK : E ≤ K) {f : G} (hfK' : f ∈ K') (hf2 : orderOf f = 2)
     (hBf : B ≤ centralizer ({f} : Set G)) : ∃ V : Subgroup G, SigPair N K K' V B ∧ f ∈ V := by
-  have hrank := two_le_pRank_inf_centralizer hK' (isPGroup_of_sq_eq_one hB2) hBQ
+  have hrank := two_le_pRank_inf_centralizer hK' (OddStandard.Solomon75.isPGroup_two_of_sq hB2) hBQ
   have hfC : f ∈ K' ⊓ centralizer (B : Set G) :=
     ⟨hfK', mem_centralizer_iff.mpr fun b hb => mem_centralizer_singleton_iff.mp (hBf hb)⟩
   obtain ⟨V, hVX, hV, hfV⟩ := exists_isKleinFour_mem hrank hfC hf2
   refine ⟨V, ⟨hK, hK', hne, hV, hVX.trans inf_le_left, hBQ, ?_,
-    ⟨FooteLit.isMulCommutative_of_sq_eq_one hB2, hB2⟩, hB8, hBN, E, hE, hEB, hEK⟩, hfV⟩
+    ⟨isMulCommutative_of_sq_eq_one hB2, hB2⟩, hB8, hBN, E, hE, hEB, hEK⟩, hfV⟩
   intro b hb
   rw [mem_centralizer_iff]
   intro v hv
@@ -57,7 +54,7 @@ theorem exists_sigPair_of_isKleinFour (hK : K ∈ kStarComponents N)
     (hx2 : orderOf x = 2) (hxE : x ∉ E) (hEx : E ≤ centralizer ({x} : Set G))
     (hxt : x * t = t * x) :
     ∃ V : Subgroup G, SigPair N K K' V (E ⊔ zpowers x) ∧ t ∈ V := by
-  obtain ⟨hB2, hB8⟩ := FooteLit.sup_zpowers_spec hE hxE (Sig.sq_eq_one_of_orderOf_eq_two hx2)
+  obtain ⟨hB2, hB8⟩ := FooteLit.sup_zpowers_spec hE hxE (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hx2)
     fun w hw => mem_centralizer_singleton_iff.mp (hEx hw)
   exact exists_sigPair_of_le hK hK' hne
     (sup_le (hEK.trans (le_coreActionKernel_of_ne hK' hK hne.symm)) (zpowers_le.mpr hxQ))
@@ -74,7 +71,7 @@ theorem exists_sigPair_of_three_le_pRank (hK : K ∈ kStarComponents N)
   have hAe : ∀ a ∈ A, a * e = e * a := fun a ha =>
     mem_centralizer_singleton_iff.mp (hAX ha).1.2
   obtain ⟨B, hB2, hB8, heB, hBle⟩ :=
-    FooteLit.exists_card_eight_mem hA2 hA8 (Sig.sq_eq_one_of_orderOf_eq_two he2) hAe
+    FooteLit.exists_card_eight_mem hA2 hA8 (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf he2) hAe
   have hBK : B ≤ K ⊓ centralizer ({f} : Set G) := by
     refine hBle.trans (sup_le (hAX.trans (le_inf (inf_le_left.trans inf_le_left) inf_le_right))
       ?_)
@@ -93,17 +90,17 @@ theorem exists_sigPair_of_not_mem (hK : K ∈ kStarComponents N) (hK' : K' ∈ k
     (hbQ' : b ∈ coreActionKernel K') (hb2 : orderOf b = 2) (hbK : b ∉ K)
     (hbe : b * e = e * b) (hbf : b * f = f * b) :
     ∃ V B : Subgroup G, SigPair N K K' V B ∧ f ∈ V ∧ e ∈ B := by
-  have hb2' := Sig.sq_eq_one_of_orderOf_eq_two hb2
-  have hf2' := Sig.sq_eq_one_of_orderOf_eq_two hf2
+  have hb2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2
+  have hf2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hf2
   have hT2 : ∀ x ∈ zpowers b ⊔ zpowers f, x ^ 2 = 1 :=
-    FooteLit.sq_eq_one_of_mem_sup (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers hb2' hy)
-      (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
+    FooteLit.sq_eq_one_of_mem_sup (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers hb2' hy)
+      (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow hbf i j).eq
   have hTQ : zpowers b ⊔ zpowers f ≤ coreActionKernel K :=
     sup_le (zpowers_le.mpr hbQ) (zpowers_le.mpr (le_coreActionKernel_of_ne hK hK' hne hfK'))
-  have hrank := two_le_pRank_inf_centralizer hK (isPGroup_of_sq_eq_one hT2) hTQ
+  have hrank := two_le_pRank_inf_centralizer hK (OddStandard.Solomon75.isPGroup_two_of_sq hT2) hTQ
   have hTe : zpowers b ⊔ zpowers f ≤ centralizer ({e} : Set G) :=
     sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hbe))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hfe))
@@ -125,17 +122,17 @@ theorem exists_involution_commute_of_le_normalizer {C : Subgroup G} {e f : G}
     (heC : e ∈ normalizer (C : Set G)) (hfC : f ∈ normalizer (C : Set G))
     (hC : Even (Nat.card C)) :
     ∃ b ∈ C, orderOf b = 2 ∧ b * e = e * b ∧ b * f = f * b := by
-  have he2' := Sig.sq_eq_one_of_orderOf_eq_two he2
-  have hf2' := Sig.sq_eq_one_of_orderOf_eq_two hf2
+  have he2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf he2
+  have hf2' := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hf2
   have hP2 : ∀ x ∈ zpowers e ⊔ zpowers f, x ^ 2 = 1 :=
-    FooteLit.sq_eq_one_of_mem_sup (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers he2' hy)
-      (fun y hy => FooteLit.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
+    FooteLit.sq_eq_one_of_mem_sup (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers he2' hy)
+      (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers hf2' hy) fun x hx y hy => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow hfe.symm i j).eq
   obtain ⟨b, hbC, hb2, hbP⟩ :=
     CFSG.GroupTheory.exists_involution_commute_of_isPGroup_le_normalizer
-      (isPGroup_of_sq_eq_one hP2) (sup_le (zpowers_le.mpr heC) (zpowers_le.mpr hfC)) hC
+      (OddStandard.Solomon75.isPGroup_two_of_sq hP2) (sup_le (zpowers_le.mpr heC) (zpowers_le.mpr hfC)) hC
   exact ⟨b, hbC, hb2, (hbP e (Subgroup.mem_sup_left (mem_zpowers e))).symm,
     (hbP f (Subgroup.mem_sup_right (mem_zpowers f))).symm⟩
 

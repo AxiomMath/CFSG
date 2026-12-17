@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwAutBalance
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6Three
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTest
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +49,7 @@ theorem rigid_of_conj_testSet (S : LangSetup τ L p) {K : Type} [Field K] [Finit
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = S.D.g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') S.D.g0 := ⟨_, rfl⟩
@@ -129,7 +130,7 @@ theorem rigid_twistedE6_of_testSet (S : LangSetup TwistTag.E6.tag L p) (hd : S.D
         (algebraMap K L).comp σ.toRingHom := RingHom.ext fun c => by
       change iterateFrobenius L r f (algebraMap K L c) = algebraMap K L (σ c)
       rw [iterateFrobenius_def, hσK, map_pow]
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   have hshift : ∀ x : S.Γ, Units.map (entrywiseHom (iterateFrobenius L r f))
       (x : ModGL TwistTag.E6.tag L) = u * x * u⁻¹ := by
@@ -306,7 +307,7 @@ theorem twistedE6Three_langTorusPlaneBalanceInndiag (hsub : LangSubnormalT)
     CFSG.LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective)
   have hinj : Function.Injective (MulAut.conj : S.Γ →* MulAut S.Γ) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv φ.symm hC
+    conj_injective_of_mulEquiv φ.symm hC
   have := S.finite_Γ
   have hcinj := twistedE6InndiagConj_injective hℓ hf hK σ hσ
   have hH' : innerAut S.Γ ≤ H.map ψ.toMonoidHom := by

@@ -19,6 +19,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.RankThree.PartOne.KE.CTLangData
 public import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +47,7 @@ theorem F4_exists_rootChar_mulSingle_ne_one_of_ne_two
     refine ⟨i, fun h1 => hi ?_⟩
     rw [rootChar_mulSingle_eq_zpow, ← orderOf_dvd_iff_zpow_eq_one, hζ] at h1
     exact_mod_cast h1
-  · have h5 := five_le_of_prime_of_three_lt hp (by have := hp.two_le; omega)
+  · have h5 := five_le_of_prime hp (by have := hp.two_le; omega)
     exact F4_exists_rootChar_mulSingle_ne_one (by omega) hζ hα
 
 theorem F4_adjointGroup_inf_centralizer_torusPow_of_ne_two
@@ -163,7 +165,7 @@ theorem exists_eq_mul_canonicalRep_of_mem_normalizer_torusPow
       inv_one, mul_one, MulAut.one_apply]))
   map_mul' w w' := MulEquiv.ext fun v => Subtype.ext (Subtype.ext (by
     simp only [MulAut.mul_apply, ggConjAut_apply, Subgroup.coe_mul, Subgroup.coe_inv,
-      EvenF4QPlus.canonicalRep_mul_of_charTwo]
+      KG87B.canonicalRep_mul_two]
     group))
 
 theorem coe_weylTorusAut_apply
@@ -296,7 +298,7 @@ theorem isReflection_weylTorusAut_simple
       simp only [coe_weylTorusAut_apply, coe_torusPowCoordEquiv] at h2
       have h3 := (rootDiagUnit_eq_conj_canonicalRep_iff _ _ _).1 h2.symm u
       rw [rootChar_pow_val_eq hζ, rootChar_pow_val_eq hζ] at h3
-      exact eq_of_pow_val_eq_pow_val hζ h3
+      exact eq_of_pow_val_eq hζ h3
   have hcard : Nat.card {v : ↥(TableBF4.torusPow M p) //
       weylTorusAut M p (simple .F4 i) v = v} =
       Nat.card {x : Fin Tag.F4.rank → ZMod p // x i = 0} :=
@@ -370,7 +372,7 @@ theorem ggAutomizer_torusPow_F4
   rw [ggAutomizer_torusPow_eq_range hp hp2 hpM hW]
   refine ⟨?_, ?_, fun e he => ?_⟩
   · rw [← Nat.card_congr (MonoidHom.ofInjective (weylTorusAut_injective hp hp2 hpM)).toEquiv,
-      CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+      Monster.B.Geometry.card_f4WeylGroup]
     decide
   · have hrange : (weylTorusAut M p).range =
         Subgroup.closure (weylTorusAut M p '' Set.range (simple .F4)) := by

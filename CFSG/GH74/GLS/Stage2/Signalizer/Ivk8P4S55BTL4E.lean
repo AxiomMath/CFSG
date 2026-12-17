@@ -55,13 +55,13 @@ theorem exists_conj_diag4 (hK : ringChar F ≠ 2) {B : GL (Fin 4) F} (hB : B * B
   refine ⟨P, ?_⟩
   rw [hPD, hD]
   ext a c
-  rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-    Finsupp.smul_apply, Finsupp.single_apply]
+  rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+    _root_.smul_apply, Finsupp.single_apply]
   simp only [diag4, diagonal_apply, hk]
   by_cases hac : a = c
   · subst hac
     simp
-  · simp [hac, Ne.symm hac]
+  · simp [hac]
 
 theorem trace_eq_zero_of_finrank (hK : ringChar F ≠ 2) {B : GL (Fin 4) F} (hB : B * B = 1)
     (hk : finrank F (LinearMap.ker (toLin' B.val - 1)) = 2) :

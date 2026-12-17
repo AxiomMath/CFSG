@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallL33
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallU33
+import Certificates.Kernel.PermCent.KL33Glue
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.MF163
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3.TA3
 open CFSG.ClassicalInvolution.Q3.TA3.Check CFSG.GH74.KGroups
-
-theorem tightActs3_of_good {Y : Type} [Group Y] {R : Subgroup Y} {t : Y}
-    (h : GoodThreeElement R t) : TightActs3 R t := by
-  obtain ⟨x, k, hx, hk, hr, -⟩ := h
-  exact ⟨x, k, hx, hk, hr⟩
 
 section L33
 
@@ -35,7 +31,7 @@ theorem good_l33
   · have hXP : QP.originalSubgroup = X := Subgroup.eq_of_le_of_card_ge hPX (by rw [hk, hP])
     subst hXP
     refine good_of_goodCheck (ι := QP.originalSubgroup.subtype) Subtype.val_injective
-      (fun m => ?_) l33_check_9741 hd hc.1
+      (fun m => ?_) Certificates.certificate9741 hd hc.1
     rw [mem_elemsT QP QP_ok m]
     exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
   · have hXA' : X = QA.originalSubgroup := Subgroup.eq_of_le_of_card_ge hXA (by rw [hk, hA])
@@ -52,14 +48,7 @@ theorem good_l33
     have hNtop : N ≠ ⊤ := fun h => by
       rw [h, Subgroup.index_top] at hidx
       omega
-    exact good_of_goodOrInner hN hNtop hd hc (l33_goodOrInner t hd.order)
-
-theorem l33_P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
-  rw [QP_closure, l33_QA_closure]
-  exact Subgroup.closure_mono fun x hx => by
-    rcases hx with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
+    exact good_of_goodOrInner hN hNtop hd hc (Certificates.Kernel.PkCV.L33R.Glue.l33_goodOrInner t hd.order)
 
 theorem tightActs3_of_l33
     {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal]
@@ -67,21 +56,21 @@ theorem tightActs3_of_l33
     {R : Subgroup Y} {S : Sylow 2 R} {t : Y} (hd : TightDatum R S t) (hc : TightCls Y R S t) :
     TightActs3 R t := by
   obtain ⟨M, hMP, hMA⟩ := autModel (MulEquiv.refl QP.originalSubgroup)
-  have hPA : M.P ≤ M.A := by rw [hMP, hMA]; exact l33_P_le_A
+  have hPA : M.P ≤ M.A := by rw [hMP, hMA]; exact Certificates.Kernel.PkCV.L33R.Glue.QP_le_QA
   let E := MonoidHom.ofInjective (realize_injective N eK M hC)
   obtain ⟨S', hSS, hS₀⟩ := exists_sylow_map_equiv E S
   have h1 : QP.originalSubgroup ≤ (realize N eK M).range :=
     hMP.symm.le.trans (le_realize_range N eK M hPA)
   have h2 : (realize N eK M).range ≤ QA.originalSubgroup :=
     (realize_range_le N eK M).trans hMA.le
-  exact tightActs3_of_good (GoodThreeElement.of_map_equiv E (good_l33 _ h1 h2
+  exact acts3_of_good (GoodThreeElement.of_map_equiv E (good_l33 _ h1 h2
     (TightDatum.map_equiv E hd hSS hS₀) (TightCls.map_equiv E hc hSS)))
 
 theorem tightActs3_of_equiv_l33
     {Y : Type} [Group Y] [Finite Y] (e : Y ≃* QP.originalSubgroup) {R : Subgroup Y}
     {S : Sylow 2 R} {t : Y} (hd : TightDatum R S t) (hc : TightCls Y R S t) : TightActs3 R t := by
-  refine tightActs3_of_good (good_of_goodCheck (ι := QP.originalSubgroup.subtype.comp
-    e.toMonoidHom) (Subtype.val_injective.comp e.injective) (fun m => ?_) l33_check_9741 hd hc.1)
+  refine acts3_of_good (good_of_goodCheck (ι := QP.originalSubgroup.subtype.comp
+    e.toMonoidHom) (Subtype.val_injective.comp e.injective) (fun m => ?_) Certificates.certificate9741 hd hc.1)
   rw [mem_elemsT QP QP_ok m]
   exact ⟨fun hm => ⟨e.symm ⟨m, hm⟩, by simp⟩, fun ⟨y, hy⟩ => hy ▸ (e y).2⟩
 
@@ -94,8 +83,8 @@ open CFSG.GH74.KGroups.U33
 theorem tightActs3_of_equiv_u33
     {Y : Type} [Group Y] [Finite Y] (e : Y ≃* QP.originalSubgroup) {R : Subgroup Y}
     {S : Sylow 2 R} {t : Y} (hd : TightDatum R S t) (hc : TightCls Y R S t) : TightActs3 R t := by
-  refine tightActs3_of_good (good_of_goodCheck (ι := QP.originalSubgroup.subtype.comp
-    e.toMonoidHom) (Subtype.val_injective.comp e.injective) (fun m => ?_) u33_check_9743 hd hc.1)
+  refine acts3_of_good (good_of_goodCheck (ι := QP.originalSubgroup.subtype.comp
+    e.toMonoidHom) (Subtype.val_injective.comp e.injective) (fun m => ?_) Certificates.certificate9743 hd hc.1)
   rw [mem_elemsT QP QP_ok m]
   exact ⟨fun hm => ⟨e.symm ⟨m, hm⟩, by simp⟩, fun ⟨y, hy⟩ => hy ▸ (e y).2⟩
 

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofDiag
 public import CFSG.RankThree.PartOne.KLR.TwistClosure
 public import CFSG.LieType.AlgebraicGroups.SupportedNativeLang
 public import CFSG.RankThree.PartOne.KLR.TwistPerm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -340,7 +341,7 @@ omit [IsAlgClosed L] in
 theorem nW_mul_fext (hF : IsReeFrob a F) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2 *
         Fext F (canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2) = negRep L := by
-  rw [hF.fext_canonicalRep, ← qplus_canonicalRep_mul, wPhi2_mul_weylPerm]
+  rw [hF.fext_canonicalRep, ← StandardType.KG87B.canonicalRep_mul_two, wPhi2_mul_weylPerm]
   rfl
 
 omit [IsAlgClosed L] in
@@ -530,10 +531,6 @@ theorem twistMap_mem_torusGroup (hF : IsReeFrob a F) {t : ModGL ReeTag.F4.tag L}
     exact hFt
   exact (Subgroup.mem_normalizer_iff.1 (canonicalRep_mem_normalizer wPhi2) _).1 h1
 
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 omit [CharP L 2] [IsAlgClosed L] in
 theorem pow_two_pow_odd_of_pow_three {u : Lˣ} (hu : u ^ 3 = 1) (a : ℕ) :
     u ^ (2 ^ (2 * a + 1)) = u⁻¹ := by
@@ -549,7 +546,7 @@ theorem twistMap_twistMap_of_torsion (hF : IsReeFrob a F)
         (twistMap F (canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2)
           (rootDiagUnit ReeTag.F4.tag c)) = rootDiagUnit ReeTag.F4.tag c := by
   have hcG : rootDiagUnit ReeTag.F4.tag c ∈ adjointGroup ReeTag.F4.tag L :=
-    torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup c)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup c)
   rw [twistMap_twistMap hF hsq hcG]
   have hFr : entrywiseFrobGL ReeTag.F4.tag L 2 (2 * a + 1) (rootDiagUnit ReeTag.F4.tag c) =
       rootDiagUnit ReeTag.F4.tag c⁻¹ := by
@@ -646,13 +643,6 @@ theorem exists_torsion_tuple {t : ModGL ReeTag.F4.tag L} (ht : t ∈ torusGroup 
     rw [rootDiagUnit_one, ← ht3]
     exact (rootDiagUnit_pow' c 3).symm
   exact congrFun (rootDiagUnit_injective h1) i
-
-omit [CharP L 2] [IsAlgClosed L] in
-theorem torus_comm {s t : ModGL ReeTag.F4.tag L} (hs : s ∈ torusGroup ReeTag.F4.tag L)
-    (ht : t ∈ torusGroup ReeTag.F4.tag L) : s * t = t * s := by
-  obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hs
-  obtain ⟨d, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 omit [CharP L 2] [IsAlgClosed L] in
 theorem rootDiagUnit_pow_three {b : Fin ReeTag.F4.tag.rank → Lˣ} (hb3 : ∀ i, b i ^ 3 = 1) :
@@ -806,8 +796,8 @@ theorem exists_conj_torsion (hF : IsReeFrob a F)
     exact twistMap_mem_torusGroup hF htH
   have hhH : t * F' t * ε ∈ torusGroup ReeTag.F4.tag L := mul_mem (mul_mem htH hFtH) hεH
   have hh3 : (t * F' t * ε) ^ 3 = 1 := by
-    have c1 : Commute t (F' t) := torus_comm htH hFtH
-    have c2 : Commute (t * F' t) ε := torus_comm (mul_mem htH hFtH) hεH
+    have c1 : Commute t (F' t) := PartOne.SEITZQ1.q1_torusGroup_mul_comm htH hFtH
+    have c2 : Commute (t * F' t) ε := PartOne.SEITZQ1.q1_torusGroup_mul_comm (mul_mem htH hFtH) hεH
     rw [c2.mul_pow, c1.mul_pow, ht3, ← tpow htG, ht3, hε3, hF', twistMap_one]
     group
   obtain ⟨ct, hct3, hct⟩ := exists_torsion_tuple htH ht3
@@ -817,9 +807,9 @@ theorem exists_conj_torsion (hF : IsReeFrob a F)
   obtain ⟨c, hc3, hc⟩ := exists_torsion_tuple hhH hh3
   refine ⟨c, hc3, ?_, ?_⟩
   · rw [← hc]
-    refine ⟨torusGroup_le_adjointGroup' hhH, ?_⟩
+    refine ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hhH, ?_⟩
     change F' (t * F' t * ε) = t * F' t * ε
-    rw [tmul (mul_mem htG hFtG) hεG, tmul htG hFtG, hFFt, hFε, torus_comm hFtH htH]
+    rw [tmul (mul_mem htG hFtG) hεG, tmul htG hFtG, hFFt, hFε, PartOne.SEITZQ1.q1_torusGroup_mul_comm hFtH htH]
   · rw [← hc, hyε]
     calc (p * F' p)⁻¹ * (x * (F' x * ε)) * (p * F' p) =
         (p * F' p)⁻¹ * (x * F' x) * (ε * (p * F' p)) := by group

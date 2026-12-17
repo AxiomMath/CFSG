@@ -91,3 +91,12 @@ set_option compiler.extract_closed false in
   (List.range 729).all pairRow
 
 end CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+end
+
+namespace CFSG.KC.U43
+open CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+public theorem els_size (a b : List ℕ) : (pElemsOf (zaList a) b).size = 27 := rfl
+
+end CFSG.KC.U43

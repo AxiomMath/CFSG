@@ -4,7 +4,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6WeylFixBase
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OutStep
-public import Certificates.Certificate13603
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.E6Syl.Glue
 
 public section
 
@@ -14,11 +15,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.AGLEmbedding.R3 CFSG.O
   CFSG.HardMathSupport.Timmesfeld.SporadicRank CFSG.SectionRank
 open scoped Matrix Pointwise
 
-theorem e6SylCheck_true : e6SylCheck () = true :=
-  Certificates.certificate13603
-
 theorem e6SylFacts : E6SylFacts :=
-  e6SylFacts_of_check e6SylCheck_true
+  e6SylFacts_of_check Certificates.Kernel.E6Syl.e6SylCheck_eq_true
 
 section Syl
 
@@ -194,7 +192,7 @@ theorem card_e6Fix_mul_card_le
   have hp : IsPGroup 3 F := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hF.2 g g.2)⟩
   obtain ⟨Q, hFQ⟩ := hp.exists_le_sylow
   let P : Sylow 3 (WeylGroup Tag.E6) := Sylow.ofCard e6Syl
-    (by rw [card_e6Syl, card_weylGroup_E6', factorization_51840]; norm_num)
+    (by rw [card_e6Syl, card_weylGroup_E6, factorization_51840]; norm_num)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (WeylGroup Tag.E6) Q P
   have hle : F.map (MulAut.conj g).toMonoidHom ≤ e6Syl := by
     rintro _ ⟨x, hx, rfl⟩

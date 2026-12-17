@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveBlockOK
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexFiveTower
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexOrthPlus
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 
@@ -128,7 +129,7 @@ theorem blockOKP_orthLeviBlock_inl {p : ℕ} [OddPrime p] (l : Fin s)
   · exact absurd hbot hne
   · exact blockOK_gl_slP (p := p) _ (by omega)
   · exact blockOK_gl_slP (p := p) _ (two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq))
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq))
 
 theorem commutator_range_le_pi_orthLeviBlockZ (hd : OrthCuts r d) (hr : 3 ≤ r)
     (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) (hm0 : r - d (Fin.last s) = 0) :

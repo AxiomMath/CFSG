@@ -59,7 +59,7 @@ theorem notSp6Components_psl_field {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K]
       (CatalogueBHigherLinearField.fixedField K σ)) .PSL n 2 (f / 2) :=
     ⟨hadm, CatalogueBHigherLinearField.fixedField K σ, inferInstance, inferInstance, hcardk,
       ⟨projectiveSpecialLinearGroupEquivStatedProj n _⟩⟩
-  exact ⟨.PSL, n, f / 2, Or.inl (by decide), hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨.PSL, n, f / 2, Or.inl (by decide), hadm, LieModel.of_mulEquiv
     ((P.equivMapOfInjective Ψ'.toMonoidHom Ψ'.injective).trans E).symm
     (Or.inl ⟨by decide, hstated⟩), fun h => absurd h.1 (by decide)⟩
 
@@ -110,7 +110,7 @@ theorem notSp6Components_psl_graphField {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fie
   obtain ⟨eQ⟩ := CatLeafProof.nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n) hunitary
   have hstated : StatedClassicalModel (StatedProj (StatedSU n (2 ^ (f / 2)) K)) .PSU n 2
       (f / 2) := ⟨hadm, K, inferInstance, inferInstance, hunitary, ⟨MulEquiv.refl _⟩⟩
-  exact ⟨.PSU, n, f / 2, Or.inl (by decide), hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨.PSU, n, f / 2, Or.inl (by decide), hadm, LieModel.of_mulEquiv
     (((P.equivMapOfInjective Ψt.toMonoidHom Ψt.injective).trans E).trans eQ).symm
     (Or.inl ⟨by decide, hstated⟩), fun h => absurd h.1 (by decide)⟩
 
@@ -192,7 +192,7 @@ theorem psl_outer_fixed {J : Type} [Group J] {n e : ℕ} (hadm : StatedLieAdmiss
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβ2 : MulAut.congr eJ α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr eJ α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr eJ α = γ →
       SpFixedOrNotSp6 (fixedSubgroup γ) (fun r g => g = e ∧ (n = 2 * r ∨ n = 2 * r + 1)) →

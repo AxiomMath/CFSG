@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7ModelData
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7SqB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ omit [Finite G] in
 theorem a_mem : d.pt 1 ∈ Vn d.δ₀ := d.pt_mem_V0 (one_mem S5Syl)
 
 omit [Finite G] in
-theorem b_mem : d.pt S5g ∈ Vn d.δ₀ := d.pt_mem_V0 S5g_mem_S5Syl
+theorem b_mem : d.pt S5g ∈ Vn d.δ₀ := d.pt_mem_V0 Kleidman.F53Hss36.S5g_mem
 
 theorem a_not_mem (hy : Hyp S ρ) : d.pt 1 ∉ Zv ρ := d.pt_not_mem hy 1
 
@@ -53,7 +54,7 @@ theorem Vn_le (hy : Hyp S ρ) : Vn d.δ₀ ≤ Zv ρ ⊔ Subgroup.closure {d.pt 
     (d.ab_not_mem hy)
 
 theorem Yv_eq (hy : Hyp S ρ) : Yv d.δ₀ = Y0.map d.D.φ := by
-  rw [hy.hs.Yv_eq_comm_comm hy.hA hy.h26 (hy.vtype_nbr d.hδ₀) (nbrs_symm d.hδ₀),
+  rw [hy.hs.Yv_eq_comm_comm hy.hA hy.h26 (hy.vtype_nbr d.hδ₀) (S42B1.nbrs_symm d.hδ₀),
     d.D.comm_comm_eq]
   rfl
 
@@ -154,7 +155,7 @@ theorem Vst_le (hy : Hyp S ρ) : Vst d.δ₀ ≤ Subgroup.closure {d.pt 1 * d.pt
   have hainv : (d.pt 1)⁻¹ = d.pt 1 := inv_eq_of_mul_eq_one_right (hy.Vn_sq ha)
   rw [Vst, Subgroup.commutator_le]
   intro v hv q hq
-  have hρδ : ρ ∈ nbrs d.δ₀ := nbrs_symm d.hδ₀
+  have hρδ : ρ ∈ nbrs d.δ₀ := S42B1.nbrs_symm d.hδ₀
   have hqρ : q ∈ stab ρ := Qv_le_stab_of_mem_nbrs hy.hA hρδ hq
   have hqδ : q ∈ stab d.δ₀ := pCoreOf_le 2 _ hq
   have hqV : ∀ w ∈ Vn d.δ₀, ⁅w, q⁆ ∈ Vn d.δ₀ := fun w hw => by
@@ -172,7 +173,7 @@ theorem Vst_le (hy : Hyp S ρ) : Vst d.δ₀ ≤ Subgroup.closure {d.pt 1 * d.pt
       mul_mem' := by
         rintro w w' ⟨hw, hwP⟩ ⟨hw', hwP'⟩
         refine ⟨(Vn _).mul_mem hw hw', ?_⟩
-        rw [comm_mul_left_eq, hy.Vn_comm hw (hqV w' hw'), mul_inv_cancel_right]
+        rw [commutatorElement_mul_left', hy.Vn_comm hw (hqV w' hw'), mul_inv_cancel_right]
         exact P.mul_mem hwP' hwP
       inv_mem' := by
         rintro w ⟨hw, hwP⟩
@@ -180,7 +181,7 @@ theorem Vst_le (hy : Hyp S ρ) : Vst d.δ₀ ≤ Subgroup.closure {d.pt 1 * d.pt
         rw [comm_inv_left_eq, hy.Vn_comm ((Vn _).inv_mem hw) ((Vn _).inv_mem (hqV w hw)),
           inv_mul_cancel_right]
         exact P.inv_mem hwP }
-  have hZN : Zv ρ ≤ N := fun z hz => ⟨Sit43.Zv_le_Vn d.hδ₀ hz, hZP (by
+  have hZN : Zv ρ ≤ N := fun z hz => ⟨F53B3.O2.Zv_mu_le_Vn d.hδ₀ hz, hZP (by
     have e : ⁅z, q⁆ = z * (q * z⁻¹ * q⁻¹) := by rw [commutatorElement_def]; group
     rw [e]
     exact (Zv ρ).mul_mem hz (hy.conj_mem_Zv hqρ ((Zv ρ).inv_mem hz)))⟩
@@ -206,9 +207,9 @@ theorem exists_data {ρ : Geo H M} (hy : Hyp S ρ) : Nonempty (Data ρ) := by
   obtain ⟨δ₀, hδ₀⟩ := hy.hs.exists_adj hy.hA
   obtain ⟨D⟩ := hy.hs.exists_dict hy.hA hδ₀
   have hδv := hy.vtype_nbr hδ₀
-  have hρδ : ρ ∈ nbrs δ₀ := nbrs_symm hδ₀
+  have hρδ : ρ ∈ nbrs δ₀ := S42B1.nbrs_symm hδ₀
   have hg₀ : (dictLift D S5g : G) ∈ stab ρ ⊓ stab δ₀ :=
-    (D.mem_S_iff (dictLift D S5g)).mpr (by rw [ψ_dictLift]; exact S5g_mem_S5Syl)
+    (D.mem_S_iff (dictLift D S5g)).mpr (by rw [ψ_dictLift]; exact Kleidman.F53Hss36.S5g_mem)
   have hg₀C : (dictLift D S5g : G) ∉ Subgroup.centralizer (Yv δ₀ : Set G) := by
     intro hC
     have h1 : (dictLift D S5g : G) ∈ (stab ρ ⊓ stab δ₀) ⊓

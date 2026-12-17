@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsSing
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma46W
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Fixed
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrDihedralWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -15,11 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem subgroupOf_map_subtype_eq' {M : Subgroup X} (L : Subgroup M) :
-    (L.map M.subtype).subgroupOf M = L := by
-  rw [← comap_subtype, comap_map_eq_self_of_injective M.subtype_injective]
 
 omit [Finite X] in
 theorem self_le_normalizer_oddIn (M : Subgroup X) :
@@ -34,33 +33,15 @@ theorem conj_mem_oddIn_of_mem_normalizer {K : Subgroup X} {g o : X}
   have hKK₁ : K ≤ K₁ := le_sup_left
   have hK₁N : K₁ ≤ normalizer (K : Set X) := sup_le le_normalizer (zpowers_le.mpr hg)
   have h1 : oddIn K ≤ oddIn K₁ := map_pPrimeCore_le_of_le_normalizer hKK₁ hK₁N
-  have h2 : g * o * g⁻¹ ∈ oddIn K₁ := conj_mem_oddIn (mem_sup_right (mem_zpowers g)) (h1 ho)
+  have h2 : g * o * g⁻¹ ∈ oddIn K₁ := conj_mem_oddIn (Subgroup.mem_sup_right (mem_zpowers g)) (h1 ho)
   have h3 : g * o * g⁻¹ ∈ K := (mem_normalizer_iff.mp hg o).mp (map_subtype_le _ ho)
   exact GrS5.inf_oddIn_le_oddIn hKK₁ (mem_inf.mpr ⟨h2, h3⟩)
-
-theorem not_odd_card_of_isPComponent {C J : Subgroup X} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) : ¬ Odd (Nat.card J) := by
-  intro hodd
-  apply not_le_coreActionKernel_self hJC hJ
-  have htop : (⊤ : Subgroup J) ≤ pPrimeCore 2 J :=
-    le_pPrimeCore_of_normal_of_odd inferInstance (by rwa [card_top])
-  intro g hg
-  refine mem_coreActionKernel.mpr ⟨le_normalizer hg, fun j hj => ?_⟩
-  exact ⟨⟨j⁻¹ * g⁻¹ * j * g, mul_mem (mul_mem (mul_mem (inv_mem hj) (inv_mem hg)) hj) hg⟩,
-    htop (mem_top _), rfl⟩
-
-omit [Finite X] in
-theorem isPerfect_subgroupOf {J M : Subgroup X} (hJM : J ≤ M) (hJ : ⁅J, J⁆ = J) :
-    Group.IsPerfect ↥(J.subgroupOf M) := by
-  have h2 : Group.IsPerfect ↥J := (Subgroup.isPerfect_iff (H := J)).mpr hJ
-  exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hJM).symm.toMonoidHom)
-    (subgroupOfEquivOfLe hJM).symm.surjective
 
 theorem le_normalizer_of_isPComponent {J H : Subgroup X}
     (hT : ∀ g : X, ¬ ⁅J, conjugate J g⁆ ≤ oddIn J ⊓ oddIn (conjugate J g))
     (hJH : J ≤ H) (hJ : IsPComponent 2 (J.subgroupOf H)) : H ≤ normalizer (J : Set X) := by
   intro c hc
-  apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   by_contra hne
   exact hT c (GrS5.commutator_le_inf_oddIn hJH (conjugate_le_of_mem hJH hc) hJ
     (isPComponent_conjugate_subgroupOf hc hJ) fun h => hne h.symm)
@@ -70,7 +51,7 @@ theorem oddIn_le_normalizer_of_isPComponent {K M : Subgroup X} (hKM : K ≤ M)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro x hx
   obtain ⟨m, hm, rfl⟩ := hx
-  exact mem_normalizer_of_subgroupOf hKM (pPrimeCore_le_normalizer hK hm)
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hKM (pPrimeCore_le_normalizer hK hm)
 
 theorem le_of_sup_oddIn_eq {J K M : Subgroup X} (hJM : J ≤ M) (hKM : K ≤ M)
     (hK : IsPComponent 2 (K.subgroupOf M)) (hJ : ⁅J, J⁆ = J)
@@ -79,10 +60,10 @@ theorem le_of_sup_oddIn_eq {J K M : Subgroup X} (hJM : J ≤ M) (hKM : K ≤ M)
   have hR : Odd (Nat.card (pPrimeCore 2 M)) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hTKR : J.subgroupOf M ≤ K.subgroupOf M ⊔ pPrimeCore 2 M := by
     intro y hy
-    have hy' : (y : X) ∈ K ⊔ oddIn M := hsup ▸ mem_sup_left hy
+    have hy' : (y : X) ∈ K ⊔ oddIn M := hsup ▸ Subgroup.mem_sup_left hy
     have h1 : y ∈ (K ⊔ oddIn M).subgroupOf M := hy'
     unfold oddIn at h1
-    rwa [subgroupOf_sup hKM (map_subtype_le _), subgroupOf_map_subtype_eq'] at h1
+    rwa [subgroupOf_sup hKM (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h1
   intro j hj
   exact le_of_perfect_le_sup_of_odd hR (pPrimeCore_le_normalizer hK)
     (isPerfect_subgroupOf hJM hJ) hTKR (show (⟨j, hJM hj⟩ : M) ∈ J.subgroupOf M from hj)
@@ -90,7 +71,7 @@ theorem le_of_sup_oddIn_eq {J K M : Subgroup X} (hJM : J ≤ M) (hKM : K ≤ M)
 theorem eq_sup_oddIn_of_sup_eq {J K M : Subgroup X} (hJK : J ≤ K) (hKM : K ≤ M)
     (hsup : J ⊔ oddIn M = K ⊔ oddIn M) : K = J ⊔ oddIn K := by
   refine le_antisymm (fun k hk => ?_) (sup_le hJK (map_subtype_le _))
-  have hk' : k ∈ J ⊔ oddIn M := hsup ▸ mem_sup_left hk
+  have hk' : k ∈ J ⊔ oddIn M := hsup ▸ Subgroup.mem_sup_left hk
   have hJN : J ≤ normalizer ((oddIn M : Subgroup X) : Set X) :=
     (hJK.trans hKM).trans (self_le_normalizer_oddIn M)
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hJN] at hk'
@@ -121,10 +102,10 @@ theorem oddIn_le_oddIn_of_eq_sup {J K : Subgroup X} (hJK : J ≤ K) (hKJ : K = J
         have hc : o * (x * o⁻¹ * x⁻¹) ∈ oddIn K := mul_mem ho (conj_mem_oddIn hxK (inv_mem ho))
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [show o * x * o⁻¹ = (o * (x * o⁻¹ * x⁻¹)) * x by group]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left hx)
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hx)
       · rintro _ ⟨x, hx, rfl⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right (conj_mem_oddIn (map_subtype_le _ ho) hx)
+        exact Subgroup.mem_sup_right (conj_mem_oddIn (map_subtype_le _ ho) hx)
     intro o ho
     rw [mem_normalizer_iff_map_conj_eq]
     exact eq_of_le_of_card_ge (hmap o ho)
@@ -132,8 +113,8 @@ theorem oddIn_le_oddIn_of_eq_sup {J K : Subgroup X} (hJK : J ≤ K) (hKJ : K = J
   have hKN : K ≤ normalizer (N : Set X) := by
     rw [hKJ]
     exact sup_le hJN hON
-  have hoddJ : Odd (Nat.card (oddIn J)) := odd_card_map_pPrimeCore J
-  have hoddK : Odd (Nat.card (oddIn K)) := odd_card_map_pPrimeCore K
+  have hoddJ : Odd (Nat.card (oddIn J)) := UnbalancedGS.odd_card_map_pPrimeCore_two J
+  have hoddK : Odd (Nat.card (oddIn K)) := UnbalancedGS.odd_card_map_pPrimeCore_two K
   have hcard := card_sup_mul_inf_eq_mul_of_normalizes
     (hOJK.trans (self_le_normalizer_oddIn K))
   have hoddN : Odd (Nat.card N) :=
@@ -142,9 +123,9 @@ theorem oddIn_le_oddIn_of_eq_sup {J K : Subgroup X} (hJK : J ≤ K) (hKJ : K = J
     (normal_subgroupOf_iff_le_normalizer hNK).mpr hKN
   have hNodd : Odd (Nat.card (N.subgroupOf K)) := by
     rwa [Nat.card_congr (subgroupOfEquivOfLe hNK).toEquiv]
-  have hle := le_pPrimeCore_of_normal_of_odd hNn hNodd
+  have hle := UnbalancedGS.le_pPrimeCore_two_of_normal_odd hNn hNodd
   intro x hx
-  have hxN : x ∈ N := mem_sup_left hx
+  have hxN : x ∈ N := Subgroup.mem_sup_left hx
   exact ⟨⟨x, hNK hxN⟩, hle (show (⟨x, hNK hxN⟩ : K) ∈ N.subgroupOf K from hxN), rfl⟩
 
 theorem fstar_facts_of_gsMaximalSetting {a : X} {J : Subgroup X} (h : GSMaximalSetting X a J) :
@@ -217,7 +198,7 @@ theorem conjugate_eq_of_le_centralizer (hMax : MaximalTwoComponentInput) {a : X}
     intro y hy
     have h1 : y ∈ (oddIn C ⊔ J).subgroupOf C := hle hy
     unfold oddIn at h1
-    rwa [subgroupOf_sup (map_subtype_le _) h.le_centralizer, subgroupOf_map_subtype_eq',
+    rwa [subgroupOf_sup (map_subtype_le _) h.le_centralizer, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq,
       sup_comm] at h1
   have h1 := le_of_perfect_le_sup_of_odd hR (pPrimeCore_le_normalizer h.isPComponent)
     (isPerfect_subgroupOf hg hJg) hTKR
@@ -274,14 +255,14 @@ theorem mem_coreActionKernel_of_singleComponentSetting_of_mem
       (isPComponent_conjugate_subgroupOf haM hs.isPComponent_K) fun e => hne e.symm
     have hJK' : J ≤ conjugate K a := fun y hy => by
       have hya : y * a = a * y := mem_centralizer_singleton_iff.mp (h.le_centralizer hy)
-      rw [UnbalancedLayer.mem_conjugate_iff, ← hya, mul_inv_cancel_right]
+      rw [SolAltLit.mem_conjugate_iff_conj, ← hya, mul_inv_cancel_right]
       exact hJK hy
     have hJO : J ≤ oddIn K := by
       rw [← commutator_eq_self_of_gsMaximalSetting h]
       exact (commutator_mono hJK hJK').trans (hc.trans inf_le_left)
-    exact not_odd_card_of_isPComponent h.le_centralizer h.isPComponent
-      (Odd.of_dvd_nat (odd_card_map_pPrimeCore K) (card_dvd_of_le hJO))
-  have haN : a ∈ normalizer (K : Set X) := UnbalancedLayer.mem_normalizer_of_conjugate_eq hKa
+    exact HeDB.not_odd_card h.le_centralizer h.isPComponent
+      (Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two K) (card_dvd_of_le hJO))
+  have haN : a ∈ normalizer (K : Set X) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   refine mem_coreActionKernel.mpr ⟨haN, fun k hk => ?_⟩
   have hset : ((K : Subgroup X) : Set X) = (J : Set X) * (oddIn K : Set X) := by
     conv_lhs => rw [eq_sup_oddIn_of_singleComponentSetting hs]
@@ -321,5 +302,41 @@ theorem normalizer_eq_of_eq (hMax : MaximalTwoComponentInput)
     (not_commutator_le_of_gsMaximalSetting hMax hs.toGSMaximalSetting) hJM hJc
 
 end Setting
+
+end CFSG.ComponentClassification.GrSLit.GrS4
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.GrS4
+open CFSG
+open Subgroup
+open scoped Pointwise
+variable {X : Type} [Group X] [Finite X]
+
+public theorem isSylowTwoIn_of_le_oddIn_sup {S N M : Subgroup X} (hS : IsSylowTwoIn S N) (hNM : N ≤ M)
+    (hMO : M ≤ oddIn M ⊔ N) : IsSylowTwoIn S M := by
+  have hSN : S ≤ N := hS.1
+  refine isSylowTwoIn_of_not_dvd (hSN.trans hNM) (isPGroup_of_isSylowTwoIn hS) ?_
+  rw [← relIndex_mul_relIndex S N M hSN hNM]
+  have h1 := not_two_dvd_relIndex_of_isSylowTwoIn hS
+  have hO : Odd (Nat.card (oddIn M)) := UnbalancedGS.odd_card_map_pPrimeCore_two M
+  have hMeq : M = N ⊔ oddIn M :=
+    le_antisymm (hMO.trans (by rw [sup_comm])) (sup_le hNM (map_subtype_le _))
+  have e1 := relIndex_mul_card (H := N) (K := M)
+  rw [inf_eq_left.mpr hNM] at e1
+  have e2 := card_sup_mul_inf_eq_mul_of_normalizes (hNM.trans (self_le_normalizer_oddIn M))
+  rw [← hMeq, ← e1] at e2
+  have hNpos : 0 < Nat.card N := Nat.card_pos
+  have e3 : N.relIndex M * Nat.card ↥(N ⊓ oddIn M) = Nat.card (oddIn M) := by
+    apply Nat.eq_of_mul_eq_mul_left hNpos
+    calc Nat.card N * (N.relIndex M * Nat.card ↥(N ⊓ oddIn M))
+        = N.relIndex M * Nat.card N * Nat.card ↥(N ⊓ oddIn M) := by ring
+      _ = Nat.card N * Nat.card (oddIn M) := e2
+  have h2 : ¬ 2 ∣ N.relIndex M := fun h =>
+    (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr (h.trans (Dvd.intro _ e3)))
+  intro h
+  rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h with h' | h'
+  · exact h1 h'
+  · exact h2 h'
 
 end CFSG.ComponentClassification.GrSLit.GrS4

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Monster.Existence.Compat.Centralizers
-public import CFSG.Sporadic.B
 public import CFSG.Monster.Existence.AssemblyHS
 public import CFSG.Monster.Existence.BabyOrder
 
@@ -25,6 +24,6 @@ theorem compat_one_of_stroth
     monster_existence_clauses_one_two_of_stroth hStroth
   exact ⟨MGriess, inferInstance, hfin, hsimple, hcard, tGriess, xGriess,
     isF1Type_of_canonical ha hz (hA _ (IsConj.refl _)) (hB' _ (IsConj.refl _))
-      CFSG.Sporadic.B.fam_b_simplicity card_nativeB, hnc, hinv⟩
+      CFSG.Monster.B.isSimpleGroup_B card_nativeB, hnc, hinv⟩
 
 end CFSG.Monster.Existence.Compat

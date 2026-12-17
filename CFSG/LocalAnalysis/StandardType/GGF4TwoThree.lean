@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLeviToral
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.CompSLOB
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
@@ -51,21 +50,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -111,25 +105,14 @@ public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -155,6 +138,19 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -197,12 +193,12 @@ private lemma ltqF4_comp_statement {K : Type} [Field K] [Finite K] (hK : Nat.car
     (fun X _ => ∃ labJ : LargeEvenLabel, labJ ∈ [⟨.C, 3, 1⟩] ∧ GGHasLabel labJ X)
     (fun X Y _ _ ex h => ?_) ?_ J hJ
   · obtain ⟨labJ, hmem, hlab⟩ := h
-    exact ⟨labJ, hmem, ggHasLabel_of_mulEquiv ex hlab⟩
+    exact ⟨labJ, hmem, ggTP_hasLabel_of_mulEquiv ex hlab⟩
   · intro hφp Kcomp hKcomp
     have hKsub : Subsingleton Kˣ := by
       have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
       exact (Nat.card_eq_one_iff_unique.mp h1).1
-    obtain ⟨r, hr⟩ := (chevIDImage_subset_inn_of_subsingleton
+    obtain ⟨r, hr⟩ := (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two
       (A := LargeEvenCartanF4) (H := LargeEvenChevH LargeEvenCartanF4 K false)) hφI
     let eR : LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanF4 K false) ≃*
         ↥(adjointGroup Tag.F4 K) := TableBExc.recipeEquiv .F4 K
@@ -216,7 +212,7 @@ private lemma ltqF4_comp_statement {K : Type} [Field K] [Finite K] (hK : Nat.car
     have hφ1 : φ ≠ 1 := by
       intro hphi
       apply he1
-      refine CFSG.HardMathSupport.Dickson.Bal207.mulAut_eq_one_of_forall_mem_center hperf e ?_
+      refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hperf e ?_
       intro y
       apply hker
       rw [MonoidHom.mem_ker, map_mul, map_inv]
@@ -278,7 +274,7 @@ private lemma ltqF4_comp_statement {K : Type} [Field K] [Finite K] (hK : Nat.car
     let eL : ↥Kcomp ≃* ↥L := Kcomp.equivMapOfInjective
       (eR : _ →* ↥(adjointGroup Tag.F4 K)) eR.injective
     exact ⟨⟨.C, 3, 1⟩, by simp,
-      ggHasLabel_of_mulEquiv
+      ggTP_hasLabel_of_mulEquiv
         (CFSG.HardMathSupport.Dickson.Bal207.centerQuotientCongr eL).symm hlabelL⟩
 
 theorem ggF4TwoThreeComp_holds :

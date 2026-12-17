@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P64H
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64E
 public import CFSG.GH74.GLS.C3.Layer1.Th2PumpTerm
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64D
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +20,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem Obstr52.not_mem_J {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B b J)
     (hb2 : orderOf b = 2) : b ∉ J := by
   intro hbJ
-  exact h.ne_one (PumpTerm.eq_one_of_mem_of_cSec h.centerlessBar hbJ (mem_CxK_self' h.comp.1).2 hb2)
+  exact h.ne_one (PumpTerm.eq_one_of_mem_of_cSec h.centerlessBar hbJ (Generic.BProg.mem_CxK_self h.comp.1).2 hb2)
 
 theorem Obstr52.eq_of_actOn_eq_one {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B b J)
     (hb2 : orderOf b = 2) (hN2 : twoPartCard (CxK b J) = 2)
@@ -49,7 +51,7 @@ theorem Obstr52.card_ker_actOn {B : Subgroup G} {b : G} {J : Subgroup G} (h : Ob
   set φ := actOn e₇ hWN with hφ
   have hbk : (⟨b, hbW⟩ : ↥W) ∈ φ.ker := by
     show φ ⟨b, hbW⟩ = 1
-    exact (actOn_eq_one_iff e₇ hWN hbW).2 (mem_CxK_self' h.comp.1).2
+    exact (actOn_eq_one_iff e₇ hWN hbW).2 (Generic.BProg.mem_CxK_self h.comp.1).2
   have hle : Nat.card φ.ker ≤ 2 := by
     have hk2 : IsPGroup 2 ↥(φ.ker.map W.subtype) := (hW2.to_subgroup φ.ker).map W.subtype
     have hkle : φ.ker.map W.subtype ≤ CxK b J := by
@@ -160,7 +162,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
     obtain ⟨a₁, a₂, hne, rfl⟩ := ht
     exact Equiv.Perm.sign_swap hne
   have ht1 : t ≠ 1 := ht.isCycle.ne_one
-  have htr : t ∈ F ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htr : t ∈ F ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rw [← hrange] at htr
   obtain ⟨⟨t₀, ht₀B⟩, ht₀⟩ := htr
   have ht₀V : t₀ ∈ V := hBV ht₀B
@@ -173,7 +175,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
     have : (⟨t₀, ht₀V⟩ : ↥V) = 1 := Subtype.ext h1
     rw [this, map_one]
   have ht₀o : orderOf t₀ = 2 := orderOf_eq_prime (by rw [sq]; exact ht₀sq) ht₀1
-  have hbψ : ψ ⟨b, hbV⟩ = 1 := (actOn_eq_one_iff e₇ hVN hbV).2 (mem_CxK_self' h.comp.1).2
+  have hbψ : ψ ⟨b, hbV⟩ = 1 := (actOn_eq_one_iff e₇ hVN hbV).2 (Generic.BProg.mem_CxK_self h.comp.1).2
   have hψJ : ∀ (g : G) (hg : g ∈ V ⊓ J),
       ψ ⟨g, hg.1⟩ = ((e₇ (QuotientGroup.mk (⟨g, hg.2⟩ : ↥J))) : Perm (Fin 7)) := fun g hg =>
     (actOn_apply e₇ hVN hg.1).trans (a7Act_of_mem e₇ hg.2)
@@ -209,7 +211,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
   have hZ₀V : Z₀ ≤ V := sup_le (zpowers_le.2 ht₀V) (zpowers_le.2 hbV)
   have hZP : ∀ z ∈ Z₀, ∀ p ∈ V ⊓ J, z * p = p * z := by
     intro z hz p hp
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute hcZ hz
+    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcZ hz
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hu
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hw
     have h1 : t₀ ^ m * p = p * t₀ ^ m :=
@@ -223,7 +225,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
       _ = p * (t₀ ^ m * b ^ n) := by rw [mul_assoc]
   have hcommk : ∀ k ∈ zpowers t₀, ∀ m ∈ Z₀, m * k = k * m := by
     intro k hk m hm
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute hcZ hm
+    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcZ hm
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
     obtain ⟨l, rfl⟩ := mem_zpowers_iff.1 hk
     have h1 : t₀ ^ i * t₀ ^ l = t₀ ^ l * t₀ ^ i := (Commute.zpow_zpow_self t₀ i l).eq
@@ -237,11 +239,11 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
     have hkd : zpowers t₀ ⊓ zpowers b = ⊥ := by
       refine eq_bot_iff.2 fun z hz => ?_
       rw [Subgroup.mem_bot]
-      rcases mem_zpowers_two ht₀o hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ht₀o hz.1 with h0 | h0
       · exact h0
       · exfalso
         rw [h0] at hz
-        rcases mem_zpowers_two hb2 hz.2 with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_two hb2 hz.2 with h1 | h1
         · exact ht₀1 h1
         · apply ht1
           rw [← ht₀ψ]
@@ -251,23 +253,23 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
     have hcard := card_mul_card_inf_eq (M := Z₀) (K := zpowers t₀) (D := zpowers b)
       le_sup_left le_sup_right (fun m hm k hk => by
         rw [show m * k * m⁻¹ = k by rw [hcommk k hk m hm, mul_inv_cancel_right]]
-        exact hk) (fun m hm => exists_mul_of_mem_sup_of_commute hcZ hm)
+        exact hk) (fun m hm => exists_mul_of_mem_sup_of_comm hcZ hm)
     rw [hkd, Subgroup.card_bot, Nat.card_zpowers, Nat.card_zpowers, ht₀o, hb2] at hcard
     omega
   have hψz : ∀ (z : G) (hzV : z ∈ V), z ∈ Z₀ → ψ ⟨z, hzV⟩ = 1 ∨ ψ ⟨z, hzV⟩ = t := by
     intro z hzV hz
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute hcZ hz
-    have hu' : u ∈ V := hZ₀V (mem_sup_left hu)
-    have hw' : w ∈ V := hZ₀V (mem_sup_right hw)
+    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcZ hz
+    have hu' : u ∈ V := hZ₀V (Subgroup.mem_sup_left hu)
+    have hw' : w ∈ V := hZ₀V (Subgroup.mem_sup_right hw)
     have hmul : (⟨u * w, hzV⟩ : ↥V) = ⟨u, hu'⟩ * ⟨w, hw'⟩ := rfl
     have hψw : ψ ⟨w, hw'⟩ = 1 := by
-      rcases mem_zpowers_two hb2 hw with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hw with h0 | h0
       · have : (⟨w, hw'⟩ : ↥V) = 1 := Subtype.ext h0
         rw [this, map_one]
       · have : (⟨w, hw'⟩ : ↥V) = ⟨b, hbV⟩ := Subtype.ext h0
         rw [this]; exact hbψ
     rw [hmul, map_mul, hψw, mul_one]
-    rcases mem_zpowers_two ht₀o hu with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two ht₀o hu with h0 | h0
     · left
       have : (⟨u, hu'⟩ : ↥V) = 1 := Subtype.ext h0
       rw [this, map_one]
@@ -290,7 +292,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
   have hM₂card : Nat.card ↥M₂ * 1 = Nat.card ↥(V ⊓ J) * 4 := by
     have hcard := card_mul_card_inf_eq (M := M₂) (K := V ⊓ J) (D := Z₀) le_sup_left le_sup_right
       (fun m hm k hk => by
-        obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hZP' hm
+        obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm hZP' hm
         have hzk : z * k = k * z := hZP z hz k hk
         have : p * z * k * (p * z)⁻¹ = p * k * p⁻¹ := by
           calc p * z * k * (p * z)⁻¹ = p * (z * k) * z⁻¹ * p⁻¹ := by group
@@ -298,7 +300,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
             _ = p * k * p⁻¹ := by group
         rw [this]
         exact (V ⊓ J).mul_mem ((V ⊓ J).mul_mem hp hk) ((V ⊓ J).inv_mem hp))
-      (fun m hm => exists_mul_of_mem_sup_of_commute hZP' hm)
+      (fun m hm => exists_mul_of_mem_sup_of_comm hZP' hm)
     rw [hPZ, Subgroup.card_bot, hZ₀card] at hcard
     exact hcard
   set J₁ : Subgroup G := J ⊓ centralizer ({x} : Set G) with hJ₁
@@ -356,7 +358,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
   have ht₀V' : ∀ v ∈ V, t₀ * v = v * t₀ := by
     intro v hv
     have hv' : v ∈ M₂ := hM₂V' ▸ hv
-    obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hZP' hv'
+    obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm hZP' hv'
     have h1 : t₀ * p = p * t₀ := ht₀p p hp
     have h2 : t₀ * z = z * t₀ := (hcommk t₀ (mem_zpowers t₀) z hz).symm
     calc t₀ * (p * z) = (t₀ * p) * z := by rw [mul_assoc]
@@ -369,7 +371,7 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
     rw [ht₀ψ]
     exact ht
   · intro z hz v hv
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute hcZ hz
+    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm hcZ hz
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
     have h1 : t₀ ^ i * v = v * t₀ ^ i := (Commute.zpow_left (show Commute t₀ v from ht₀V' v hv) i).eq
@@ -382,26 +384,11 @@ theorem Obstr52.V_split {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B
       _ = v * (t₀ ^ i * b ^ j) := by rw [mul_assoc]
   · intro v hv
     have hv' : v ∈ M₂ := hM₂V' ▸ hv
-    obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hZP' hv'
+    obtain ⟨p, hp, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm hZP' hv'
     exact ⟨p, hp, z, hz, rfl⟩
   · rcases hψz z hzV hz with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (h1.trans ht₀ψ.symm)
-
-theorem commutator_mul_right_comm {H : Type*} [Group H] {a w z : H} (hzw : z * w = w * z) :
-    ⁅a * z, w⁆ = ⁅a, w⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * z * w * (z⁻¹ * a⁻¹) * w⁻¹ = a * (z * w) * z⁻¹ * a⁻¹ * w⁻¹ := by group
-    _ = a * (w * z) * z⁻¹ * a⁻¹ * w⁻¹ := by rw [hzw]
-    _ = a * w * a⁻¹ * w⁻¹ := by group
-
-theorem commutator_mul_left_comm {H : Type*} [Group H] {w a z : H} (hzw : z * w = w * z) :
-    ⁅w, a * z⁆ = ⁅w, a⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  have h1 : z * w⁻¹ = w⁻¹ * z := (Commute.inv_right (show Commute z w from hzw)).eq
-  calc w * (a * z) * w⁻¹ * (z⁻¹ * a⁻¹) = w * a * (z * w⁻¹) * z⁻¹ * a⁻¹ := by group
-    _ = w * a * (w⁻¹ * z) * z⁻¹ * a⁻¹ := by rw [h1]
-    _ = w * a * w⁻¹ * a⁻¹ := by group
 
 theorem Obstr52.exists_swap_of_bad {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B b J)
     (hG4 : pRank 2 G ≤ 4) (hB : CFSG.IsElementaryAbelian 2 ↥B)
@@ -449,7 +436,7 @@ theorem Obstr52.exists_swap_of_bad {B : Subgroup G} {b : G} {J : Subgroup G} (h 
         _ = p' * (z * z') := by rw [mul_assoc]
         _ = p' * (z' * z) := by rw [hzz']
         _ = (p' * z') * z := by rw [mul_assoc]
-    rw [commutator_mul_right_comm hzw, commutator_mul_left_comm hz'p]
+    rw [commutator_mul_left_of_commute hzw, commutator_mul_right_of_commute hz'p]
   have hcP : ⁅p, p'⁆ ∈ P₁ := by
     rw [commutatorElement_def]
     exact P₁.mul_mem (P₁.mul_mem (P₁.mul_mem hp hp') (P₁.inv_mem hp)) (P₁.inv_mem hp')
@@ -478,7 +465,7 @@ theorem Obstr52.exists_swap_of_bad {B : Subgroup G} {b : G} {J : Subgroup G} (h 
       apply Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hcZ)
       rw [Nat.card_zpowers, hord, hcen2]
     rw [← hz'] at hg
-    exact mem_zpowers_two hord hg
+    exact eq_one_or_eq_of_mem_zpowers_two hord hg
   have hNP : ∀ n ∈ P₁, n ∈ C₀ → n = 1 := by
     intro n hnP hnC
     by_contra hn1

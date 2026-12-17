@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenFree
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -15,30 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma b15_W15ElevenDichInv_zpow_eq_one_or_self {v : G} (hv : v * v = 1) (n : ℤ) :
-    v ^ n = 1 ∨ v ^ n = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hv]
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, hv2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private lemma b15_W15ElevenDichInv_mul_comm_of_mem {I : Subgroup G} (hI : IsElemAbelian 2 I)
-    {x y : G} (hx : x ∈ I) (hy : y ∈ I) : x * y = y * x := by
-  have : IsMulCommutative I := hI.1
-  simpa using congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : I) (⟨y, hy⟩ : I))
-
-omit [Finite G] in
-private lemma b15_W15ElevenDichInv_inv_eq_of_mem {I : Subgroup G} (hI : IsElemAbelian 2 I)
-    {x : G} (hx : x ∈ I) : x⁻¹ = x := by
-  have h := hI.2 x hx
-  rw [pow_two] at h
-  exact inv_eq_of_mul_eq_one_right h
-
-omit [Finite G] in
 theorem commutator_zpowers_le_inf_centralizer_of_mul_self {I : Subgroup G}
     (hI : IsElemAbelian 2 I) {a : G} (haN : a ∈ normalizer (I : Set G)) (ha : a * a = 1) :
     ⁅I, zpowers a⁆ ≤ I ⊓ centralizer ({a} : Set G) := by
@@ -46,7 +24,7 @@ theorem commutator_zpowers_le_inf_centralizer_of_mul_self {I : Subgroup G}
   rw [Subgroup.commutator_le]
   intro i hi g hg
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rcases b15_W15ElevenDichInv_zpow_eq_one_or_self ha n with hn | hn
+  rcases zpow_eq_one_or_eq ha n with hn | hn
   · rw [hn]
     simp
   · rw [hn]
@@ -54,7 +32,7 @@ theorem commutator_zpowers_le_inf_centralizer_of_mul_self {I : Subgroup G}
     have hj_eq : j = a * i * a⁻¹ := rfl
     have hj : j ∈ I := (Subgroup.mem_normalizer_iff.mp haN i).mp hi
     have ha_inv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-    have hji : j * i = i * j := b15_W15ElevenDichInv_mul_comm_of_mem hI hj hi
+    have hji : j * i = i * j := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hI hj hi
     have hija : a * j * a⁻¹ = i := by
       rw [hj_eq, ha_inv]
       calc a * (a * i * a) * a = (a * a) * i * (a * a) := by group
@@ -72,7 +50,7 @@ theorem commutator_zpowers_le_inf_centralizer_of_mul_self {I : Subgroup G}
     have hcommut : ⁅i, a⁆ = i * j := by
       rw [commutatorElement_def]
       simp only [hj_eq]
-      rw [b15_W15ElevenDichInv_inv_eq_of_mem hI hi, ha_inv]
+      rw [OddStandard.SmallF3.Omega.local_u_inv hI hi, ha_inv]
       group
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · rw [hcommut]
@@ -114,7 +92,7 @@ theorem card_inf_centralizer_mul_card_commutator_zpowers {I : Subgroup G}
         rw [hφ_coe i, Subgroup.coe_one] at h
         exact h
       have h2 : a * (i : G) * a⁻¹ = (i : G) := by
-        rw [← inv_eq_of_mul_eq_one_right h1, b15_W15ElevenDichInv_inv_eq_of_mem hI i.2]
+        rw [← inv_eq_of_mul_eq_one_right h1, OddStandard.SmallF3.Omega.local_u_inv hI i.2]
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
         calc (i : G) * a = (a * (i : G) * a⁻¹) * a := by rw [h2]
           _ = a * (i : G) := by group)
@@ -137,7 +115,7 @@ theorem card_inf_centralizer_mul_card_commutator_zpowers {I : Subgroup G}
       obtain ⟨i, rfl⟩ := MonoidHom.mem_range.mp hy
       have hcoe : ((φ i : I) : G) = ⁅(i : G), a⁆ := by
         rw [hφ_coe, commutatorElement_def,
-          b15_W15ElevenDichInv_inv_eq_of_mem hI i.2, ha_inv]
+          OddStandard.SmallF3.Omega.local_u_inv hI i.2, ha_inv]
         group
       change ((φ i : I) : G) ∈ ⁅I, zpowers a⁆
       rw [hcoe]
@@ -145,7 +123,7 @@ theorem card_inf_centralizer_mul_card_commutator_zpowers {I : Subgroup G}
     · rw [Subgroup.commutator_le]
       intro x hx g hg
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      rcases b15_W15ElevenDichInv_zpow_eq_one_or_self ha n with hn | hn
+      rcases zpow_eq_one_or_eq ha n with hn | hn
       · rw [hn]
         have h1 : ⁅x, (1 : G)⁆ = 1 := by rw [commutatorElement_def]; simp
         rw [h1]
@@ -154,7 +132,7 @@ theorem card_inf_centralizer_mul_card_commutator_zpowers {I : Subgroup G}
         refine Subgroup.mem_map.mpr ⟨φ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩, ?_⟩
         show ((φ ⟨x, hx⟩ : I) : G) = ⁅x, a⁆
         rw [hφ_coe, commutatorElement_def,
-          b15_W15ElevenDichInv_inv_eq_of_mem hI hx, ha_inv]
+          OddStandard.SmallF3.Omega.local_u_inv hI hx, ha_inv]
         group
   have hcard_ker : Nat.card ↥φ.ker = Nat.card ↥(I ⊓ centralizer ({a} : Set G)) := by
     have h1 := Subgroup.card_map_of_injective (K := φ.ker) (f := I.subtype) I.subtype_injective
@@ -216,7 +194,7 @@ theorem inf_centralizer_le_commutator_of_inv_mod {I : Subgroup G} (hI : IsElemAb
     have hvI : z ^ 2 * u * (z ^ 2)⁻¹ ∈ I :=
       (Subgroup.mem_normalizer_iff.mp hz2N u).mp hu
     have hcomm : i₁ * (z ^ 2 * u * (z ^ 2)⁻¹) * i₁⁻¹ = z ^ 2 * u * (z ^ 2)⁻¹ := by
-      have h := b15_W15ElevenDichInv_mul_comm_of_mem hI hi1I hvI
+      have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hI hi1I hvI
       calc i₁ * (z ^ 2 * u * (z ^ 2)⁻¹) * i₁⁻¹
           = (i₁ * (z ^ 2 * u * (z ^ 2)⁻¹)) * i₁⁻¹ := rfl
         _ = ((z ^ 2 * u * (z ^ 2)⁻¹) * i₁) * i₁⁻¹ := by rw [h]

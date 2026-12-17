@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1980Orth.W4SigmaLoc
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaQa
 public import CFSG.GF2Type.Smith1980Orth.W4Pre
 public import CFSG.GF2Type.Smith1980Orth.W4Irr
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,13 +18,6 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.
   CFSG.GroupTheory.GLnTwoSplitting CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
-
-theorem W4Sigma.card_M_eq_card_QG_mul_card_Mbar (S : Setting G) :
-    Nat.card S.M = Nat.card S.QG * Nat.card S.Mbar := by
-  rw [card_eq_card_quotient_mul_card_subgroup S.ρ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange S.ρ).toEquiv, S.ker_ρ, mul_comm,
-    S.card_QG_eq_card_Q]
-  rfl
 
 theorem OrthData.card_Mbar_le_of_width_eq_four (O : OrthData S) (hw : S.width = 4) :
     Nat.card S.Mbar ≤ 720 := by
@@ -143,7 +137,7 @@ theorem card_V_inf_Qa (hw : S.width = 4)
         by_contra h
         push Not at h
         exact hβ0 (LinearMap.ext h)
-      have hy1 := OrthoF2.zmod2_eq_one_of_ne_zero hy
+      have hy1 := zmod_two_eq_one hy
       rw [LinearMap.range_eq_top]
       intro c
       exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩
@@ -534,7 +528,7 @@ theorem false_of_pgl25Case (hw : S.width = 4)
     refine ⟨q, hq, fun v => ?_⟩
     rw [hqφ v (heVmem v), ← hφ (W4Sigma.ElemAb.vec v), hπ v]
   have hcardM : Nat.card S.M ≤ 368640 := by
-    rw [W4Sigma.card_M_eq_card_QG_mul_card_Mbar S, S.card_QG_eq_card_Q, S.card_Q_eq, hw]
+    rw [AS62.card_M_eq_card_QG_mul S, S.card_QG_eq_card_Q, S.card_Q_eq, hw]
     omega
   exact W4Sigma.SigmaEnd.false (S := S) (A := eA) (V := eV) (x := x) (u := u)
     { V_le := by rw [heV, heA]; exact hVA

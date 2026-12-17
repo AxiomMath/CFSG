@@ -27,15 +27,12 @@ theorem k3063 : ok3063 X2 PLP = true := by quickRfl
 
 theorem neg3063 : notB (ok3063 (pw2 (nat_lit 2773)) PLP) = true := by quickRfl
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem anyN_iff (n : ℕ) (f : ℕ → Bool) : anyN n f = true ↔ ∃ i < n, f i = true := by
   induction n with
   | zero => simp [anyN]
   | succ n ih =>
     change orB (f n) (anyN n f) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih]
+    rw [CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · exact ⟨n, Nat.lt_succ_self n, h⟩
@@ -65,7 +62,7 @@ theorem planes_e2 : PlanesAt X2 1 (vec6 16) := by
 
 theorem fixed_iff {X i : ℕ} {v : V6} (hX : PlanesAt X i v) {p : ℕ} (hp : p < 891) :
     expand ⟨p, hp⟩ v = v ↔ bit (planeD X (rowP PLP p)) i = false := by
-  rw [bit_eq, Bool.eq_false_iff, ne_eq, planeD_bit hX, expand_eq hp, not_not]
+  rw [CFSG.KC.F2Mat.bit_eq_testBit, Bool.eq_false_iff, ne_eq, planeD_bit hX, expand_eq hp, not_not]
 
 theorem rowP_coord {p : ℕ} (hp : p < 891) (a : Fin 3) :
     planeRow ⟨p, hp⟩ a 5 ≠ 0 ↔ Nat.blt 0 (fget (rowP PLP p a) 5 2) = true := by
@@ -84,7 +81,7 @@ theorem spec {p : ℕ} (hp : p < 891) :
   unfold ok3063 at h
   rw [allN_iff] at h
   have h' := h p hp
-  simp only [andB_eq, orB_eq, notB_eq, Bool.and_eq_true] at h'
+  simp only [KernelCo1B.andB_eq_and, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_eq_true] at h'
   exact h'
 
 theorem planes_through_H :

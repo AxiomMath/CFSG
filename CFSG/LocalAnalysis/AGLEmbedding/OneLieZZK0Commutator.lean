@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0Sylow
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

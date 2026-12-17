@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.D4Three.NormalForm
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -72,7 +73,7 @@ theorem exists_odd_normal_form (hK : ringChar K = 2) {m : ℕ} (hm : Odd m)
   obtain ⟨π, hπ⟩ := exists_perm_map_simple hA
   have hcart := cartan_perm_eq_D4 (K := K) (fun i => (hπ i).1)
   have hβm : β ^ m = MulAut.conj (((List.range m).map fun i => (β ^ i) c).prod)⁻¹ := by
-    have h1 := conj_mul_pow c β m
+    have h1 := conj_mul_pow_aut c β m
     have h2 : MulAut.conj (((List.range m).map fun i => (β ^ i) c).prod) * β ^ m = 1 := by
       rw [← h1, hα]
     rw [eq_inv_of_mul_eq_one_right h2, map_inv]

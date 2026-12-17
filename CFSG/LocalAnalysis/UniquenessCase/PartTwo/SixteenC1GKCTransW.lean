@@ -56,17 +56,6 @@ private theorem s16c1c_mem_commV_zpowers {W : Type} [CommGroup W] {a : MulAut W}
   rw [CFSG.Quasithin.commV, hgen, Subgroup.closure_eq]
   rfl
 
-private theorem s16c1c_mem_fixV_zpowers {W : Type} [CommGroup W] (a : MulAut W) (w : W) :
-    w ∈ CFSG.Quasithin.fixV (Subgroup.zpowers a) ↔ a w = w := by
-  rw [CFSG.Quasithin.mem_fixV]
-  constructor
-  · intro h
-    exact h a (Subgroup.mem_zpowers a)
-  · intro h x hx
-    have hs : a • w = w := by simpa [MulAut.smul_def] using h
-    have hxw : x • w = w := smul_eq_self_of_mem_zpowers hx hs
-    simpa [MulAut.smul_def] using hxw
-
 theorem s16c1c_card_commV_kappa {W : Type} [CommGroup W] (β : W ≃* Multiplicative V₀)
     {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ^ 2 = 1) {w₀ : V₀} (hw₀ : w₀ ≠ 0)
     (h1 : ∀ u, g u - u = 0 ∨ g u - u = w₀) (h2 : ∃ u, g u - u = w₀) :
@@ -140,11 +129,11 @@ theorem s16c1c_fixV_sup_kappa {W : Type} [CommGroup W] (β : W ≃* Multiplicati
   obtain ⟨u₁, hu₁, hu₂⟩ := h (Multiplicative.toAdd (β w))
   refine ⟨β.symm (Multiplicative.ofAdd u₁), ?_,
     β.symm (Multiplicative.ofAdd (Multiplicative.toAdd (β w) - u₁)), ?_, ?_⟩
-  · rw [s16c1c_mem_fixV_zpowers]
+  · rw [s16h_mem_fixV_zpowers_iff]
     apply β.injective
     rw [s16c1G_kappa_apply]
     simp [hu₁]
-  · rw [s16c1c_mem_fixV_zpowers]
+  · rw [s16h_mem_fixV_zpowers_iff]
     apply β.injective
     rw [s16c1G_kappa_apply]
     simp [hu₂]

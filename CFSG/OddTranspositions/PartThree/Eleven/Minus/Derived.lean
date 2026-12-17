@@ -2,6 +2,8 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Minus.Perm
 public import Certificates.Certificate1383008
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts2
 
 public section
 
@@ -21,10 +23,6 @@ private theorem derived_check_parts :
   simp only [minusDerivedCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
-private theorem gens_check : minusLGensCheck () = true := derived_check_parts.1
-
-private theorem enum_check : minusLEnumCheck (minusLEnum ()) = true := derived_check_parts.2.1
-
 private theorem refl_check : minusLReflCheck (minusLEnum ()) = true := derived_check_parts.2.2.2.1
 
 private theorem central_check : minusLCentralCheck (minusEnum ()) = true :=
@@ -33,70 +31,55 @@ private theorem central_check : minusLCentralCheck (minusEnum ()) = true :=
 private theorem trans_check : minusLTransCheck (minusEnum ()) = true :=
   derived_check_parts.2.2.2.2.2.1
 
-private theorem local_check : minusLLocalCheck (minusLEnum ()) = true :=
-  derived_check_parts.2.2.2.2.2.2
-
 private theorem class_fact : ∃ e : Fin minusLSizes.size ≃ ConjClasses minusLPerm,
     (∀ l, Nat.card (e l).carrier = minusLSizes[l.val]!) ∧
       ∃ l₀ : Fin minusLSizes.size, l₀.val = 0 ∧ e l₀ = ConjClasses.mk 1 :=
   Certificates.certificate1383008.2
 
-private theorem minusBase_lt : ∀ p ∈ minusBase, p < 65 := by simp [minusBase]
-
-private theorem table_valid {i : ℕ} (hi : i < 65) : validA 65 minusTable[i]! = true := by
-  have h := Certificates.certificate1383006.1
-  simp only [minusTableCheck, Bool.and_eq_true] at h
-  exact allLt_spec h.1.1.1.2 (i := i) hi
-
 private theorem gens_size : minusLGens.size = 5 := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1.1.1.1.1
 
 private theorem gens_valid {k : ℕ} (hk : k < 5) : validA 65 minusLGens[k]! = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact allLt_spec h.1.1.1.1.1.2 (i := k) hk
 
 private theorem gens_eqA0 :
     eqA 65 minusLGens[0]! (compA 65 minusTable[0]! minusTable[1]!) = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact h.1.1.1.1.2
 
 private theorem gens_eqA1 :
     eqA 65 minusLGens[1]! (compA 65 minusTable[0]! minusTable[3]!) = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact h.1.1.1.2
 
 private theorem gens_eqA2 :
     eqA 65 minusLGens[2]! (compA 65 minusTable[0]! minusTable[4]!) = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact h.1.1.2
 
 private theorem gens_eqA3 :
     eqA 65 minusLGens[3]! (compA 65 minusTable[0]! minusTable[10]!) = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact h.1.2
 
 private theorem gens_eqA4 :
     eqA 65 minusLGens[4]! (compA 65 minusTable[0]! minusTable[11]!) = true := by
-  have h := gens_check
+  have h := CertificateChecks.KernelMinusL.gens_ok
   simp only [minusLGensCheck, Bool.and_eq_true] at h
   exact h.2
 
 private theorem enumOK_minusL : enumOK 65 minusLGens minusBase (minusLEnum ()) = true := by
-  have h := enum_check
+  have h := CertificateChecks.KernelMinusL.enum_ok
   simp only [minusLEnumCheck, Bool.and_eq_true] at h
   exact h.1
-
-private theorem enum_size : (minusLEnum ()).pts.size = 7800 := by
-  have h := enum_check
-  simp only [minusLEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.2
 
 private theorem refl_eq_check {j i : ℕ} (hj : j < (minusLEnum ()).pts.size) (hi : i < 65) :
     eqA 65 ((minusLEnum ()).pts[j]!) minusTable[i]! = false := by
@@ -300,7 +283,7 @@ private theorem gens_mem (k : Fin 5) : permOfArr 65 minusLGens[k.val]! ∈ minus
     Subgroup.subset_closure ⟨i, rfl⟩
   have hrep (j : Fin 65) : Rep 65 minusTable[j.val]! (minusRefl j) := by
     simp only [minusRefl]
-    exact rep_of_validA (table_valid j.isLt)
+    exact rep_of_validA (minusPerm_valid j.isLt)
   fin_cases k
   · have hr : Rep 65 minusLGens[0]! (permOfArr 65 minusLGens[0]!) :=
       rep_of_validA (gens_valid (by norm_num))
@@ -346,8 +329,8 @@ theorem minusLPerm_le_minusPerm : minusLPerm ≤ minusPerm := by
 
 theorem card_minusLPerm : Nat.card minusLPerm = 7800 := by
   obtain ⟨-, hcard, -⟩ := enumOK_spec (n := 65) (gs := minusLGens) (ps := minusBase)
-    (c := minusLEnum ()) minusBase_lt enumOK_minusL
-  rw [minusLPerm, hcard, enum_size]
+    (c := minusLEnum ()) CertificateChecks.KernelMinusEnum.keysM enumOK_minusL
+  rw [minusLPerm, hcard, CertificateChecks.KernelMinusL.ptsSize]
 
 theorem card_minusL : Nat.card minusL = 7800 := by
   rw [minusL]
@@ -393,14 +376,14 @@ theorem isSimpleGroup_minusL : IsSimpleGroup minusL := by
 theorem minusRefl_not_mem_minusLPerm (i : Fin 65) : minusRefl i ∉ minusLPerm := by
   intro hmem
   obtain ⟨hmem', -, hval⟩ := enumOK_spec (n := 65) (gs := minusLGens) (ps := minusBase)
-    (c := minusLEnum ()) minusBase_lt enumOK_minusL
+    (c := minusLEnum ()) CertificateChecks.KernelMinusEnum.keysM enumOK_minusL
   obtain ⟨j, hj, hjeq⟩ := (hmem' (minusRefl i)).1 hmem
   have hfalse := refl_eq_check hj i.isLt
   have hr : Rep 65 ((minusLEnum ()).pts[j]!) (permOfArr 65 ((minusLEnum ()).pts[j]!)) :=
     rep_of_validA (hval j hj)
   have hc : Rep 65 minusTable[i.val]! (minusRefl i) := by
     simp only [minusRefl]
-    exact rep_of_validA (table_valid i.isLt)
+    exact rep_of_validA (minusPerm_valid i.isLt)
   have htrue : eqA 65 ((minusLEnum ()).pts[j]!) minusTable[i.val]! = true :=
     (eqA_iff hr hc).2 hjeq
   rw [htrue] at hfalse
@@ -490,12 +473,12 @@ private theorem local_mem_of_any {arr : Array ℕ}
     (hany : (minusLEnum ()).pts.toList.any (eqA 65 arr) = true)
     (hval : validA 65 arr = true) : permOfArr 65 arr ∈ minusLPerm :=
   enumOK_mem_of_any (n := 65) (gs := minusLGens) (ps := minusBase) (c := minusLEnum ())
-    minusBase_lt enumOK_minusL (rep_of_validA hval) hany
+    CertificateChecks.KernelMinusEnum.keysM enumOK_minusL (rep_of_validA hval) hany
 
 theorem minusLocal_mem : permOfArr 65 minusSylowA ∈ minusLPerm ∧
     permOfArr 65 minusSylowB ∈ minusLPerm ∧
     permOfArr 65 minusA5Gens[0]! ∈ minusLPerm ∧ permOfArr 65 minusA5Gens[1]! ∈ minusLPerm := by
-  have h := local_check
+  have h := CertificateChecks.KernelMinusL.local_ok
   simp only [minusLLocalCheck, Bool.and_eq_true] at h
   exact ⟨local_mem_of_any h.1.1.1.1.1.1.1 h.1.1.1.2,
     local_mem_of_any h.1.1.1.1.1.1.2 h.1.1.2,

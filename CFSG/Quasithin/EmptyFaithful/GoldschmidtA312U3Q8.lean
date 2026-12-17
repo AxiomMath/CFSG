@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,12 +14,6 @@ open scoped MatrixGroups
 section TwoByTwo
 
 variable {F : Type*} [Field F]
-
-theorem fin_two_mul_self' (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem trace_eq_zero_of_anticomm {A B : Matrix (Fin 2) (Fin 2) F}
     (hA : ∀ s : F, A ≠ s • 1)
@@ -56,7 +51,7 @@ theorem trace_eq_zero_of_anticomm {A B : Matrix (Fin 2) (Fin 2) F}
 theorem trace_eq_zero_of_inverts {A B : Matrix (Fin 2) (Fin 2) F}
     (hA : A.det ≠ 0) (hB : B.det ≠ 0) (hA2 : ∀ s : F, A * A ≠ s • (1 : Matrix (Fin 2) (Fin 2) F))
     {κ : F} (h : A * B * A = κ • B) : B.trace = 0 := by
-  have ch := fin_two_mul_self' A
+  have ch := cayley_hamilton_two A
   have ht : A.trace ≠ 0 := by
     intro h0
     apply hA2 (-A.det)
@@ -144,7 +139,7 @@ theorem gl2_sq_mem_center (I J : GL (Fin 2) F)
   have htr := trace_eq_zero_of_inverts hdI hdJ hI2 hABA
   rw [gl2_mem_center_iff]
   refine ⟨-(J : Matrix (Fin 2) (Fin 2) F).det, ?_⟩
-  rw [pow_two, Units.val_mul, fin_two_mul_self', htr, zero_smul, zero_sub, neg_smul]
+  rw [pow_two, Units.val_mul, cayley_hamilton_two, htr, zero_smul, zero_sub, neg_smul]
 
 end PGL
 

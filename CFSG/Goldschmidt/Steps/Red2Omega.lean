@@ -36,7 +36,7 @@ private theorem N23_R8 (h17 : S_N17) {G : Type} [Group G] [Finite G] {S : Sylow 
   have hAKcomm : IsMulCommutative AK := isMulCommutative_subgroupOf hA.comm K
   have hgen : Subgroup.normalClosure (AK : Set K) = ⊤ := by
     have := Subgroup.normalClosure_normal (s := (AK : Set K))
-    rcases Quasisimple.normal_le_center_or_eq_top hK.2.2 (Subgroup.normalClosure (AK : Set K))
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2 (Subgroup.normalClosure (AK : Set K))
       with hc | ht
     · exfalso
       apply hKA
@@ -102,7 +102,7 @@ theorem N23_of (h17 : S_N17) (h19 : S_N19) : S_N23 := by
   have hQn : Q.Normal := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal 2
   have hfin : 𝒦.Finite := Set.toFinite 𝒦
   have hcomm : ∀ K ∈ 𝒦, ∀ L ∈ 𝒦, K ≠ L → K ≤ Subgroup.centralizer (L : Set G) :=
-    fun K hK L hL hne => component_le_centralizer hK hL hne
+    fun K hK L hL hne => AGLEmbedding.le_centralizer_of_component_ne hK hL hne
   have h19' := fun K (hK : K ∈ 𝒦) => h19 G S A hA.le hA.comm hA.closed hA.gen K hK
   have hnorm : ∀ K ∈ 𝒦, K.Normal := fun K hK => (h19' K hK).1
   have hR8 := fun K (hK : K ∈ 𝒦) => N23_R8 h17 hA hIH hK (hnorm K hK) (h19' K hK).2

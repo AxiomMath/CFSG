@@ -5,6 +5,7 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.SimpleGroupReductions
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -16,43 +17,6 @@ open scoped commutatorElement
 section Product
 
 variable {G : Type*} [Group G]
-
-omit [Group G] in
-theorem card_subgroupOf_eq {G : Type*} [Group G] {A T : Subgroup G} (h : A ≤ T) :
-    Nat.card ↥(A.subgroupOf T) = Nat.card ↥A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem card_sup_mul_card_inf [Finite G] {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  set T := A ⊔ B with hT
-  have hAT : A ≤ T := le_sup_left
-  have hBT : B ≤ T := le_sup_right
-  have hnorm : (A.subgroupOf T).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAT]
-    exact sup_le le_normalizer hB
-  have h1 := CFSG.ABGLocalTools.relIndex_sup_eq_relIndex_of_normal (A.subgroupOf T)
-    (B.subgroupOf T)
-  have hsup : A.subgroupOf T ⊔ B.subgroupOf T = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hAT hBT]
-    exact Subgroup.subgroupOf_self T
-  rw [hsup, Subgroup.relIndex_top_right] at h1
-  have h2 := Subgroup.card_mul_index (B.subgroupOf T)
-  have h3 := Subgroup.relIndex_mul_card (B.subgroupOf T) (A.subgroupOf T)
-  have h4 : (B.subgroupOf T) ⊓ (A.subgroupOf T) = (B ⊓ A).subgroupOf T := by
-    ext z
-    simp [Subgroup.mem_subgroupOf]
-  rw [h4, card_subgroupOf_eq (inf_le_left.trans hBT), card_subgroupOf_eq hAT] at h3
-  rw [card_subgroupOf_eq hBT] at h2
-  have h5 : Nat.card ↥(B ⊓ A) = Nat.card ↥(A ⊓ B) := by rw [inf_comm]
-  rw [h5] at h3
-  have h6 : Nat.card ↥T = Nat.card ↥B * (B.subgroupOf T).index := by
-    rw [← h2]
-  rw [h6, h1]
-  calc Nat.card ↥B * (B.subgroupOf T).relIndex (A.subgroupOf T) * Nat.card ↥(A ⊓ B)
-      = Nat.card ↥B * ((B.subgroupOf T).relIndex (A.subgroupOf T) * Nat.card ↥(A ⊓ B)) := by
-        rw [mul_assoc]
-    _ = Nat.card ↥B * Nat.card ↥A := by rw [h3]
-    _ = Nat.card ↥A * Nat.card ↥B := mul_comm _ _
 
 
 theorem factorization_lt_of_sup [Finite G] {A B C Q : Subgroup G}
@@ -74,7 +38,7 @@ theorem factorization_lt_of_sup [Finite G] {A B C Q : Subgroup G}
       rw [pow_succ]
       linarith
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
-  have hprod := card_sup_mul_card_inf hB
+  have hprod := ShultStronglyClosedTI.UnitaryExcluded.card_sup_mul_card_inf hB
   rw [hd, hβ] at hprod
   have h1 : 2 ^ (b + 2 + β) ∣ Nat.card ↥(A ⊔ B) * 2 ^ d := by
     rw [hprod, pow_add]
@@ -159,7 +123,7 @@ theorem eq_of_normalizes_of_central {L : Subgroup H} (hL : ⁅L, L⁆ = L) {w : 
       simp only [commutatorElement_def]
       group
     have hk : ⁅l₁ * z₁, l₂ * z₂⁆ = ⁅l₁, l₂⁆ := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_eq_mul
+      rw [commutatorElement_mul_mul_eq_mul
         (hz₁c l₁ hl₁).symm (hz₂c l₁ hl₁).symm (hz₁c l₂ hl₂).symm (hz₂c l₂ hl₂).symm]
       have : ⁅z₁, z₂⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hz₁c z₂ hz₂L)
       rw [this, mul_one]

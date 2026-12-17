@@ -128,3 +128,48 @@ structure Sp4Loc (G : Type) [Group G] [Finite G] (L L₂ V V₂ Z Z₂ J T S M M
   coords : Sp4Coords G J V V₂ Z Z₂ (GaloisField 2 e)
 
 end CFSG.CGT.PushingUpLit.A78Sp4
+
+end
+
+namespace CFSG.CGT.PushingUpLit.A78Sp4
+variable {G : Type} [Group G]
+
+public theorem mem_cj_iff (g : G) (H : Subgroup G) (x : G) : x ∈ cj g H ↔ g⁻¹ * x * g ∈ H := by
+  show x ∈ H.map (MulAut.conj g).toMonoidHom ↔ _
+  rw [Subgroup.mem_map_equiv]
+  simp [MulAut.conj_symm_apply]
+
+end CFSG.CGT.PushingUpLit.A78Sp4
+
+namespace CFSG.CGT.PushingUpLit.A78Sp4
+variable {G : Type} [Group G]
+
+public theorem mul_mem_cj (g : G) {H : Subgroup G} {x : G} (hx : x ∈ H) : g * x * g⁻¹ ∈ cj g H :=
+  Subgroup.mem_map.2 ⟨x, hx, rfl⟩
+
+end CFSG.CGT.PushingUpLit.A78Sp4
+
+namespace CFSG.CGT.PushingUpLit.A78Sp4
+variable {G : Type} [Group G]
+
+public theorem card_cj (g : G) (H : Subgroup G) : Nat.card (cj g H) = Nat.card H :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.CGT.PushingUpLit.A78Sp4
+
+namespace CFSG.CGT.PushingUpLit.A78Sp4
+variable {G : Type} [Group G]
+
+public theorem cj_mono (g : G) {H K : Subgroup G} (h : H ≤ K) : cj g H ≤ cj g K :=
+  Subgroup.map_mono h
+
+end CFSG.CGT.PushingUpLit.A78Sp4
+
+namespace CFSG.CGT.PushingUpLit.A78Sp4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem cj_sup_eq (g : G) (A B : Subgroup G) : cj g (A ⊔ B) = cj g A ⊔ cj g B :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.CGT.PushingUpLit.A78Sp4

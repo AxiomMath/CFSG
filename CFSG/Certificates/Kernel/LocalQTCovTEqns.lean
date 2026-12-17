@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalQTCovTElts
 public import CFSG.Certificates.Kernel.LocalQTCovEqns
 public import CFSG.Certificates.Kernel.LocalQTCovPerm
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -20,12 +22,12 @@ private theorem tab_word (v : Nat) : (ofCT d).tab.word v = (d.words.getD v []).m
 private theorem tab_tgt (v : Nat) (i : Fin 2) :
     (ofCT d).tab.tgt v i = d.tgt.getD (2 * v + i) 0 := by
   show d.tgt.toArray[2 * v + (i : Nat)]! = _
-  exact CFSG.KC.LQT.Cov.Perm.arr_get d.tgt (2 * v + i)
+  exact arr_get d.tgt (2 * v + i)
 
 private theorem tab_back (v : Nat) (i : Fin 2) :
     (ofCT d).tab.back v i = d.back.getD (2 * v + i) 0 := by
   show d.back.toArray[2 * v + (i : Nat)]! = _
-  exact CFSG.KC.LQT.Cov.Perm.arr_get d.back (2 * v + i)
+  exact arr_get d.back (2 * v + i)
 
 private theorem words_lt (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) (k : Nat) :
     ∀ l ∈ d.words.getD k [], l < 2 := by
@@ -92,18 +94,6 @@ private theorem walkT_eq (v : Nat) (w : List (Nat × Bool)) (hw : ∀ l ∈ w, l
         (ofCT d).tab.walkEnd v (w.map cvL)) :=
   walkF_eq w hw 0 v
 
-private theorem foldl_xor (es : List Nat) (a : Nat) :
-    es.foldl (fun f e => f ^^^ 2 ^ e) a = a ^^^ formK es := by
-  induction es generalizing a with
-  | nil => exact (Nat.xor_zero a).symm
-  | cons e es ih =>
-    rw [List.foldl_cons, ih]
-    change (a ^^^ 2 ^ e) ^^^ formK es = a ^^^ (2 ^ e ^^^ formK es)
-    rw [Nat.xor_assoc]
-
-private theorem formK_eq (es : List Nat) : formK es = formOf es := by
-  rw [formOf, foldl_xor, Nat.zero_xor]
-
 private theorem map_posK (W : List Nat) : (posK W).map cvL = posW (W.map fo) := by
   simp only [posK, posW, cvL, List.map_map, Function.comp_def]
 
@@ -144,7 +134,7 @@ private theorem map_substT (vs : List Nat) (ρ : List (Nat × Bool)) :
   congr 1
   refine List.map_congr_left fun p _ => ?_
   obtain ⟨j, s⟩ := p
-  simp only [Function.comp_apply, getElem!_eq_getD, tab_word, getRG_rowsG, getK_getD]
+  simp only [Function.comp_apply, getElem!_getD, tab_word, getRG_rowsG, getK_getD]
   cases s
   · exact map_invWK _
   · exact map_posK _
@@ -276,7 +266,7 @@ private theorem rel_trans (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
       Nat.beq (walkT (rowsG d.tgt) (rowsG d.back) (getRG (rowsG d.tgt) j 0)
         (wTK (d := d) (cvE p))).2 (getRG (rowsG d.tgt) j 0)] = true at hb
     rw [walkT_eq (d := d) _ _ hwl, walkT_eq (d := d) _ _ hwl, map_wTK, ← h0] at hb
-    simp only [allBs_cons, allBs_nil, Bool.and_true,
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true,
       Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hb
     change (decide (0 < d.nV) && decide ((ofCT d).tab.tgt 0 j < d.nV) &&
       ((ofCT d).tab.walkEnd 0 (wTN (d := d) p) == 0) &&
@@ -290,7 +280,7 @@ private def toBlk (b : List Int × List Nat × List Nat × List (List (Nat × Bo
 private theorem blocks_get (b : Nat) :
     (ofCT d).blocks[b]! = toBlk (getK d.blocks b ([], [], [], [])) := by
   change (d.blocks.map toBlk)[b]! = _
-  rw [getElem!_eq_getD, getK_getD]
+  rw [getElem!_getD, getK_getD]
   exact List.getD_map d.blocks (([] : List Int), ([] : List Nat), ([] : List Nat),
     ([] : List (List (Nat × Bool)))) toBlk
 
@@ -316,7 +306,7 @@ private theorem rel_fus (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
       ((List.range (ofCT d).blocks.length).flatMap fun b =>
         ((ofCT d).blocks[b]!).rhos.map fun ρ => Eqn.fus b ρ) := by
   have hlen : (ofCT d).blocks.length = CFSG.KC.LQT.Syl.lenK d.blocks := by
-    rw [CFSG.KC.LQT.Cov.Perm.slenK_eq]
+    rw [Eqns.lenK_eq]
     exact List.length_map _
   rw [hlen, List.flatMap_def]
   refine List.rel_flatten (forall₂_map_map fun b _ => ?_)
@@ -336,7 +326,7 @@ private theorem rel_fus (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
       formOf ((ofCT d).tab.walkEdges 0 (substW (ofCT d).tab (fun j => bl.2.1[j]!) ρ)) ^^^
         formOf ((ofCT d).tab.walkEdges 0 (substW (ofCT d).tab (fun j => bl.2.2.1[j]!) ρ)) ^^^
           formOf (ρ.map fun p => 2 * d.nV + 32 * b + p.1)
-    rw [hA, hB, formK_eq]
+    rw [hA, hB, Eqns.formK_eq]
     rfl
   · change CFSG.KC.LQT.S.allBs [Nat.blt b (CFSG.KC.LQT.Syl.lenK d.blocks),
       CFSG.KC.LQT.P.allL (ρ.map fun p => p.1) (fun j =>
@@ -344,14 +334,14 @@ private theorem rel_fus (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
       Nat.beq (walkT (rowsG d.tgt) (rowsG d.back) 0 (substT (rowsG d.words) bl.2.1 ρ)).2 0,
       Nat.beq (walkT (rowsG d.tgt) (rowsG d.back) 0 (substT (rowsG d.words) bl.2.2.1 ρ)).2 0] = true at hb
     rw [hA, hB] at hb
-    simp only [allBs_cons, allBs_nil, Bool.and_true,
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true,
       Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, allL_eq,
-      List.all_map, List.all_eq_true, Function.comp_apply, CFSG.KC.LQT.Cov.Perm.slenK_eq] at hb
+      List.all_map, List.all_eq_true, Function.comp_apply, Eqns.lenK_eq] at hb
     change (decide (b < (ofCT d).blocks.length) &&
       ρ.all (fun p => decide (p.1 < bl.2.1.length)) &&
       ((ofCT d).tab.walkEnd 0 (substW (ofCT d).tab (fun j => bl.2.1[j]!) ρ) == 0) &&
       ((ofCT d).tab.walkEnd 0 (substW (ofCT d).tab (fun j => bl.2.2.1[j]!) ρ) == 0)) = true
-    rw [hlen, CFSG.KC.LQT.Cov.Perm.slenK_eq]
+    rw [hlen, Eqns.lenK_eq]
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true]
     exact ⟨⟨⟨hb.1, hb.2.1⟩, hb.2.2.1⟩, hb.2.2.2⟩
 
@@ -385,7 +375,7 @@ private theorem pkGT_eq {R : List (List Nat)} (hR : okRT R = true) (i : Nat) :
     | nil => exact fun _ h => absurd h List.not_mem_nil
     | cons r R ih =>
       change CFSG.KC.Ord.andB _ (okRT R) = true at hR
-      rw [CFSG.KC.LQT.Cov.Parse.andB_eq', Bool.and_eq_true] at hR
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hR
       intro r' hr'
       rcases List.mem_cons.1 hr' with rfl | hr'
       · exact hR.1
@@ -413,7 +403,7 @@ theorem walkGT_eq (TG TB : List (List Nat)) (v : Nat) (w : List (Nat × Bool)) :
   unfold walkGT
   cases hok : CFSG.KC.Ord.andB (okRT TG) (okRT TB)
   · rfl
-  · rw [CFSG.KC.LQT.Cov.Parse.andB_eq', Bool.and_eq_true] at hok
+  · rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hok
     have hs : stepPT (packRT TG) (packRT TB) = stepT TG TB := by
       funext v l
       obtain ⟨i, s⟩ := l
@@ -472,24 +462,6 @@ private theorem eqnsT_rel (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
     List.Forall₂ (Rel (d := d)) (eqnsOT d (rowsG d.words) (rowsG d.tgt) (rowsG d.back))
       (ofCT d).eqns :=
   List.rel_append (List.rel_append (rel_tree hw) (rel_trans hw)) (rel_fus hw)
-
-private theorem map_eq_of_forall₂ {α β γ : Type} {f : α → γ} {g : β → γ} {R : α → β → Prop}
-    (hR : ∀ a b, R a b → f a = g b) {l₁ : List α} {l₂ : List β} (h : List.Forall₂ R l₁ l₂) :
-    l₁.map f = l₂.map g := by
-  induction h with
-  | nil => rfl
-  | cons h _ ih => rw [List.map_cons, List.map_cons, hR _ _ h, ih]
-
-private theorem forall_of_forall₂ {α β : Type} {P : α → Prop} {Q : β → Prop}
-    {R : α → β → Prop} (hR : ∀ a b, R a b → P a → Q b) {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) (hP : ∀ a ∈ l₁, P a) : ∀ b ∈ l₂, Q b := by
-  induction h with
-  | nil => exact fun _ hb => absurd hb List.not_mem_nil
-  | cons h _ ih =>
-    intro b hb
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact hR _ _ h (hP _ List.mem_cons_self)
-    · exact ih (fun a ha => hP a (List.mem_cons_of_mem _ ha)) b hb
 
 theorem eqnsT_forms {d : CT} (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 2) :
     (eqnsT d (rowsG d.words) (rowsG d.tgt) (rowsG d.back)).map Prod.snd = (ofCT d).forms := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.D4RC.Lines
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -269,7 +270,7 @@ theorem rce_card_sylow_inf (Ln : RceLines F S c E) [Fact p.Prime] (k : Fin 4) :
     exact rcy_ordProj_card F.hε hp F.hp3 hq2 F.hpd (rcl_card_rclQ F k)
   have hr0 : ((S : Subgroup 𝒞[K, σ]) ⊓ rclPx (Ln.sp k)).relIndex (rclPx (Ln.sp k)) ≠ 0 :=
     fun h0 => hidx (h0 ▸ dvd_zero p)
-  rw [← hrel, hm, Nat.factorization_mul hr0 (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+  rw [← hrel, hm, Nat.factorization_mul hr0 (pow_ne_zero _ hp.ne_zero), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hidx, hp.factorization_pow, Finsupp.single_eq_same,
     zero_add] at hPp
   rw [hm, hPp]

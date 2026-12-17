@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Lin
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,18 +15,6 @@ open CFSG.RankThree.PartTwo.Sec19.Item19Res2Proof
 open CFSG.Open
 open Matrix
 
-theorem comm_of_isElemAbelian {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem isElemAbelian_map {G H : Type} [Group G] [Group H] (f : G →* H) {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, comm_of_isElemAbelian hE ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
 theorem isElemAbelian_of_map_injective {G H : Type} [Group G] [Group H] (f : G →* H)
     (hf : Function.Injective f) {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p (E.map f)) :
     IsElemAbelian p E := by
@@ -32,7 +22,7 @@ theorem isElemAbelian_of_map_injective {G H : Type} [Group G] [Group H] (f : G �
   · intro a ha b hb
     apply hf
     rw [map_mul, map_mul]
-    exact comm_of_isElemAbelian hE ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
+    exact RankThreeUC.S15.tiPair_comm hE ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
   · intro x hx
     apply hf
     rw [map_pow, map_one]
@@ -90,9 +80,6 @@ theorem plane_proj_coord {K : Type} [Field K] {i : Fin 2} {X : Matrix (Fin 2) (F
     linear_combination (v (Sum.inl i)) * e00 + (v (Sum.inr i)) * e01 - (v (Sum.inl i)) * h2
   · simp only [Pi.add_apply, mulVec_pairMat_inl, mulVec_pairMat_inr]
     linear_combination (v (Sum.inl i)) * e10 + (v (Sum.inr i)) * e11 - (v (Sum.inr i)) * h2
-
-theorem mem_planes {i j : Fin 2} (hij : i ≠ j) (m : Fin 2) : m = i ∨ m = j := by
-  fin_cases i <;> fin_cases j <;> fin_cases m <;> simp_all
 
 theorem sum_split {K : Type} [Field K] {i j : Fin 2} (hij : i ≠ j) (v : Fin 2 ⊕ Fin 2 → K) :
     v = (fun k => if k = Sum.inl i ∨ k = Sum.inr i then v k else 0) +
@@ -164,13 +151,13 @@ theorem card_le_three_of_normalizes {K : Type} [Field K] [Finite K] [CharP K 2]
   push Not at hlt
   obtain ⟨S, hS⟩ := exists_sylow_le_range_slPair (K := K)
   have hEp : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow' S hEp
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow S hEp
   obtain ⟨E', hE'def⟩ : ∃ E' : Subgroup (StatedSp 2 K),
       E' = E.map (MulAut.conj c).toMonoidHom := ⟨_, rfl⟩
   obtain ⟨T', hT'def⟩ : ∃ T' : Subgroup (StatedSp 2 K),
       T' = T.map (MulAut.conj c).toMonoidHom := ⟨_, rfl⟩
   have hinj : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
-  have hE' : IsElemAbelian 3 E' := by rw [hE'def]; exact isElemAbelian_map _ hE
+  have hE' : IsElemAbelian 3 E' := by rw [hE'def]; exact GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map _ hE
   have hcardE' : Nat.card E' = Nat.card E := by
     rw [hE'def]; exact Subgroup.card_map_of_injective hinj
   have hE'le : E' ≤ (slPair K).range := by rw [hE'def]; exact hc.trans hS
@@ -232,7 +219,7 @@ theorem card_le_three_of_normalizes {K : Type} [Field K] [Finite K] [CharP K 2]
       exact mul_inv_eq_one.1 (Prod.ext hp hq)
     have h1 : Nat.card Ê ≤ Nat.card (Ê.map (MonoidHom.snd _ _)) :=
       Nat.card_le_card_of_injective _ hinj
-    have h2' := card_le_three_of_elemAbelian_sl2 (isElemAbelian_map (MonoidHom.snd _ _) hÊab)
+    have h2' := card_le_three_of_elemAbelian_sl2 (GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map (MonoidHom.snd _ _) hÊab)
     omega
   have hYex : ∃ y : Matrix.SpecialLinearGroup (Fin 2) K, y ≠ 1 ∧
       ((1 : Matrix.SpecialLinearGroup (Fin 2) K), y) ∈ Ê := by
@@ -258,7 +245,7 @@ theorem card_le_three_of_normalizes {K : Type} [Field K] [Finite K] [CharP K 2]
       exact mul_inv_eq_one.1 (Prod.ext hp hq)
     have h1 : Nat.card Ê ≤ Nat.card (Ê.map (MonoidHom.fst _ _)) :=
       Nat.card_le_card_of_injective _ hinj
-    have h2' := card_le_three_of_elemAbelian_sl2 (isElemAbelian_map (MonoidHom.fst _ _) hÊab)
+    have h2' := card_le_three_of_elemAbelian_sl2 (GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map (MonoidHom.fst _ _) hÊab)
     omega
   obtain ⟨x, hx1, hxmem⟩ := hXex
   obtain ⟨y, hy1, hymem⟩ := hYex

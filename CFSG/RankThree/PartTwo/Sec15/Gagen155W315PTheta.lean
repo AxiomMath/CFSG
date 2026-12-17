@@ -80,7 +80,7 @@ theorem theta_w155_eq_and_mem_comp3In {A M W : Subgroup G} {LB : Subgroup G → 
     · refine CFSG.RankThree.PartTwo.Sec17.Proof171Steps.oPrimeResidual_eq_top_of_mulEquiv φ ?_
       have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
         alternatingGroup.isSimpleGroup (by simp)
-      refine CFSG.RankThree.PartTwo.Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup ?_
+      refine Sec21.Item222Proof.oPrimeResidual_three_eq_top ?_
       rw [nat_card_alternatingGroup, Nat.card_fin]
       norm_num [Nat.factorial]
     · exact CFSG.RankThree.PartTwo.Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isTripleCover hT
@@ -124,7 +124,7 @@ theorem w155_quot_facts {A M W : Subgroup G} [(ker148 A M).Normal] (hWM : W ≤ 
     (QuotientGroup.quotientMulEquivOfEq hθO2eq).symm.trans e
   rcases htype with ⟨⟨φ⟩⟩ | ⟨hT, -⟩
   · exact Or.inl ⟨hqIso.trans φ⟩
-  · exact Or.inr ⟨CFSG.RankThree.PartTwo.Sec4.Item426.isTripleCover_of_mulEquiv hqIso.symm hT,
+  · exact Or.inr ⟨KFacts.KS14.isTripleCover_congr hqIso.symm hT,
       hq2⟩
 
 end Proof155P

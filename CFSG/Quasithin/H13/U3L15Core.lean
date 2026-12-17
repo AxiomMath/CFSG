@@ -7,6 +7,15 @@ public import CFSG.Quasithin.Background.A1bTransvection
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,29 +25,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem isKleinFour_of_card_four' {S : Type*} [Group S] (hc : Nat.card S = 4)
-    (hsq : ∀ s : S, s * s = 1) : IsKleinFour S := by
-  refine ⟨hc, ?_⟩
-  have hpow : ∀ s : S, s ^ 2 = 1 := fun s => by rw [pow_two]; exact hsq s
-  have hdvd : Monoid.exponent S ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one hpow
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exfalso
-    have : Subsingleton S := Monoid.exp_eq_one_iff.mp h1
-    have := Nat.card_unique (α := S)
-    omega
-  · exact h2
-
-theorem pow_mem_mul_of_normalizes' {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ normalizer (L : Set G)) (n : ℕ) : ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have htn : t ^ n ∈ normalizer (L : Set G) := pow_mem ht n
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), L.mul_mem hl' ((mem_normalizer_iff.1 htn l).1 hl), ?_⟩
-    rw [pow_succ, he]
-    group
 
 theorem mem_of_pow_two_pow_mem {K : Subgroup G} {x : G} {k m : ℕ} (hk : x ^ 2 ^ k ∈ K)
     (hm : Odd m) (hxm : x ^ m = 1) : x ∈ K := by
@@ -62,40 +48,9 @@ theorem oTwoRes_sup_le' [Finite G] {A Q : Subgroup G} (hQ : IsPGroup 2 Q)
     rw [← Subgroup.orderOf_coe] at hk
     rw [← hk]
     exact pow_orderOf_eq_one q
-  obtain ⟨a', ha', he⟩ := pow_mem_mul_of_normalizes' ha (hQA hq) (2 ^ k)
+  obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (hQA hq) (2 ^ k)
   have h1 : (a * q) ^ 2 ^ k ∈ A := by rw [he, hq2, mul_one]; exact ha'
   exact mem_of_pow_two_pow_mem h1 hm hym
-
-theorem oTwoRes_mono' {X Y : Subgroup G} (h : X ≤ Y) : oTwoRes X ≤ oTwoRes Y := by
-  rw [oTwoRes, Subgroup.closure_le]
-  rintro x ⟨hx, m, hm, hxm⟩
-  exact Subgroup.subset_closure ⟨h hx, m, hm, hxm⟩
-
-theorem commutatorElement_mul_center {H : Type*} [Group H] (a b c : H) (hc : c ∈ center H) :
-    ⁅a * c, b⁆ = ⁅a, b⁆ := by
-  have hc' := Subgroup.mem_center_iff.mp hc
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_assoc a c b, ← hc' b]
-  group
-
-theorem eq_top_of_sup_center_eq_top' {H : Type*} [Group H] (hH : commutator H = ⊤)
-    {M : Subgroup H} (h : M ⊔ Subgroup.center H = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← hH, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨m', hm', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have e1 : ⁅m * z, m' * z'⁆ = ⁅m, m'⁆ := by
-    rw [commutatorElement_mul_center _ _ _ hz, ← commutatorElement_inv,
-      commutatorElement_mul_center _ _ _ hz', commutatorElement_inv]
-  rw [e1, commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
-
-theorem exists_two_pow_eq_one [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) {g : G}
-    (hg : g ∈ P) : ∃ k : ℕ, g ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨g, hg⟩
-  refine ⟨k, ?_⟩
-  rw [← Subgroup.orderOf_coe] at hk
-  rw [← hk]
-  exact pow_orderOf_eq_one g
 
 theorem isPGroup_two_of_forall' [Finite G] {K : Subgroup G}
     (h : ∀ c ∈ K, ∃ k : ℕ, c ^ 2 ^ k = 1) : IsPGroup 2 K := by
@@ -104,28 +59,6 @@ theorem isPGroup_two_of_forall' [Finite G] {K : Subgroup G}
   refine ⟨k, ?_⟩
   apply Subtype.ext
   simpa using hk
-
-theorem perm3_sq_or_cube (π : Equiv.Perm (Fin 3)) : π ^ 2 = 1 ∨ π ^ 3 = 1 := by
-  revert π
-  decide
-
-theorem perm3_cube_of_odd {π : Equiv.Perm (Fin 3)} {m : ℕ} (hm : Odd m) (h : π ^ m = 1) :
-    π ^ 3 = 1 := by
-  rcases perm3_sq_or_cube π with h2 | h3
-  · have hcop : Nat.Coprime (orderOf π) m :=
-      Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h2) (Nat.coprime_two_left.2 hm)
-    have h1 : orderOf π = 1 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one h)
-    rw [orderOf_eq_one_iff.1 h1, one_pow]
-  · exact h3
-
-theorem perm3_sq_of_two_pow {π : Equiv.Perm (Fin 3)} {k : ℕ} (h : π ^ 2 ^ k = 1) : π ^ 2 = 1 := by
-  rcases perm3_sq_or_cube π with h2 | h3
-  · exact h2
-  · have hcop : Nat.Coprime (orderOf π) (2 ^ k) :=
-      Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h3)
-        (Nat.Coprime.pow_right k (by norm_num))
-    have h1 : orderOf π = 1 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one h)
-    rw [orderOf_eq_one_iff.1 h1, one_pow]
 
 theorem perm3_conj_inv {π τ : Equiv.Perm (Fin 3)} (hπ : π ^ 3 = 1) (hτ : τ ^ 2 = 1)
     (hτ1 : τ ≠ 1) : τ * π⁻¹ * τ⁻¹ = π := by
@@ -159,35 +92,6 @@ theorem psiV2_eq_one_iff {g : normalizer (W : Set G)} :
 
 end Psi
 
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [mem_inf, mem_inf]
-  exact and_congr (hA x) (hB x)
-
-theorem mem_normalizer_centralizer {W : Subgroup G} {g : G} (hg : g ∈ normalizer (W : Set G)) :
-    g ∈ normalizer (centralizer (W : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (W : Set G), ∀ c ∈ centralizer (W : Set G),
-      g * c * g⁻¹ ∈ centralizer (W : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro w hw
-    have hw' : g⁻¹ * w * g ∈ W := by
-      have := (mem_normalizer_iff.1 (inv_mem hg) w).1 hw
-      simpa using this
-    have := hc _ hw'
-    calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [this]
-      _ = g * c * g⁻¹ * w := by group
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key g hg c
-  · intro h
-    have := key g⁻¹ (inv_mem hg) _ h
-    simpa [mul_assoc] using this
-
 theorem mem_reducedAggregate' [Finite G] {E : Subgroup G} {v : G}
     (hv : v ∈ reducedAggregate E) :
     v ∈ pCoreOf 2 E ∧ (∀ k ∈ pCoreOf 2 E, k * v = v * k) ∧ v ^ 2 = 1 := by
@@ -206,7 +110,7 @@ theorem mem_reducedAggregate' [Finite G] {E : Subgroup G} {v : G}
     simpa using this
 
 theorem coe_mem_pCoreOf_iff {p : ℕ} {H : Subgroup G} {h : ↥H} :
-    (h : G) ∈ pCoreOf p H ↔ h ∈ CFSG.pCore p ↥H := CFSG.mem_openPCoreOf_iff h
+    (h : G) ∈ pCoreOf p H ↔ h ∈ CFSG.pCore p ↥H := RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff h
 
 theorem sup_pCoreOf_eq_of_quasisimple {L N : Subgroup G}
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) (hNL : N ≤ L)
@@ -250,8 +154,8 @@ theorem sup_pCoreOf_eq_of_quasisimple {L N : Subgroup G}
         rw [map_mul, map_inv, he, inv_mul_cancel]
       have : q = n' * (n'⁻¹ * q) := by group
       rw [this]
-      exact mul_mem (mem_sup_left hn') (mem_sup_right hz)
-    have hN' : N' = ⊤ := eq_top_of_sup_center_eq_top' hq.1.commutator_eq_top hsup
+      exact mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_right hz)
+    have hN' : N' = ⊤ := eq_top_of_sup_center hq.1.commutator_eq_top hsup
     intro l hl
     have hlq : π ⟨l, hl⟩ ∈ N' := by rw [hN']; exact mem_top _
     obtain ⟨n, hn, he⟩ := mem_map.1 hlq
@@ -264,7 +168,7 @@ theorem sup_pCoreOf_eq_of_quasisimple {L N : Subgroup G}
       rw [Subgroup.coe_mul, Subgroup.coe_inv]
       group
     rw [this]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.1 hn)) (mem_sup_right hk')
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.1 hn)) (Subgroup.mem_sup_right hk')
 
 theorem normalizer_le_normalizer_oTwoRes (H : Subgroup G) :
     normalizer (H : Set G) ≤ normalizer (oTwoRes H : Set G) := by
@@ -286,14 +190,6 @@ theorem normalizer_le_normalizer_oTwoRes (H : Subgroup G) :
   · intro h
     have := key g⁻¹ (inv_mem hg) _ h
     simpa [mul_assoc] using this
-
-theorem eq_one_of_two_pow_three_pow {c : G} {j k : ℕ} (h2 : c ^ 2 ^ j = 1) (h3 : c ^ 3 ^ k = 1) :
-    c = 1 := by
-  have hc : Nat.Coprime (2 ^ j) (3 ^ k) := Nat.Coprime.pow j k (by norm_num)
-  have h1 : orderOf c ∣ 1 := by
-    have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-    rwa [hc.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h1)
 
 structure Core15 (G : Type) [Group G] [Finite G] (T L V V₂ X : Subgroup G) : Prop where
   h13 : QTH13 G T L
@@ -325,7 +221,7 @@ theorem comm_V {a b : G} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a :=
   ((mem_reducedAggregate' (S.irr.1 hb)).2.1 a (mem_reducedAggregate' (S.irr.1 ha)).1)
 
 theorem isEA : CFSG.IsElementaryAbelian 2 V :=
-  BlueprintB2.isElementaryAbelian_iff.2 ⟨fun _ ha _ hb => S.comm_V ha hb, fun _ hv => S.sq_V hv⟩
+  RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨fun _ ha _ hb => S.comm_V ha hb, fun _ hv => S.sq_V hv⟩
 
 theorem L_le_NV : L ≤ normalizer (V : Set G) := S.irr.2.2.1
 
@@ -349,7 +245,7 @@ theorem T_le_G1 : T ≤ A6.g1 T V := by
     rw [quasithinOmegaOneCenter, closure_le]
     rintro z ⟨hz, -⟩
     exact hz.2
-  refine mem_normalizer_inf (S.T_le_NV ht) ?_
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.T_le_NV ht) ?_
   rw [mem_normalizer_iff]
   intro x
   constructor
@@ -370,7 +266,7 @@ theorem sylow_G1 : IsSylowTwoOf T (A6.g1 T V) := by
   rw [← Subgroup.relIndex_mul_index S.T_le_G1]
   exact Dvd.dvd.mul_right h2 _
 
-theorem Q1_le_T : pCoreOf 2 (A6.g1 T V) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.sylow_G1
+theorem Q1_le_T : pCoreOf 2 (A6.g1 T V) ≤ T := F53Push.pCoreOf_le_of_sylow S.sylow_G1
 
 omit S in
 theorem isP_Q1 : IsPGroup 2 (pCoreOf 2 (A6.g1 T V)) := by
@@ -422,7 +318,7 @@ theorem decomp {g : G} (hg : g ∈ normalizer (V₂ : Set G)) :
   obtain ⟨i, j, hij⟩ := perm3_gen hσ3 hσ1 hτ2 hτ1 (S.psi ⟨g, hg⟩)
   let a : normalizer (V₂ : Set G) := ⟨x₀, hxN⟩ ^ (i : ℕ) * ⟨q₀, hqN⟩ ^ (j : ℕ)
   refine ⟨x₀ ^ (i : ℕ) * q₀ ^ (j : ℕ),
-    mul_mem (mem_sup_left (pow_mem hx _)) (mem_sup_right (pow_mem hq _)), ?_⟩
+    mul_mem (Subgroup.mem_sup_left (pow_mem hx _)) (Subgroup.mem_sup_right (pow_mem hq _)), ?_⟩
   have h1 : S.psi (a⁻¹ * ⟨g, hg⟩) = 1 := by
     rw [map_mul, map_inv, hij]
     simp only [a, map_mul, map_pow]
@@ -439,7 +335,7 @@ theorem I2_le :
     (mem_normalizer_iff.1 (S.CV2_le_NQ1 hc) q).1 hq
   have : h * q * h⁻¹ = y * ((y⁻¹ * h) * q * (y⁻¹ * h)⁻¹) * y⁻¹ := by group
   rw [this]
-  exact mul_mem (mul_mem hy (mem_sup_right hcq)) (inv_mem hy)
+  exact mul_mem (mul_mem hy (Subgroup.mem_sup_right hcq)) (inv_mem hy)
 
 theorem X_le_I2 : X ≤ conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer (V₂ : Set G)) := by
   set I₂ := conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer (V₂ : Set G)) with hI₂
@@ -481,10 +377,10 @@ theorem X_le_I2 : X ≤ conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer (V₂ : 
   set y := x * w with hy
   have hyX : y ∈ X := hxw.1
   have hyK : y ∈ normalizer ((X ⊓ I₂ : Subgroup G) : Set G) :=
-    mem_normalizer_inf (le_normalizer hyX) (hNI (mul_mem hxN hwN))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hyX) (hNI (mul_mem hxN hwN))
   have hl : y * w⁻¹ * y⁻¹ ∈ X ⊓ I₂ :=
     (mem_normalizer_iff.1 hyK w⁻¹).1 (inv_mem ⟨hwX, hwI⟩)
-  obtain ⟨l', hl', he⟩ := pow_mem_mul_of_normalizes' hl hyK (2 ^ k')
+  obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl hyK (2 ^ k')
   have hxe : y * w⁻¹ * y⁻¹ * y = x := by rw [hy]; group
   rw [hxe, hk', mul_one] at he
   have hxK : x ∈ X ⊓ I₂ := mem_of_pow_two_pow_mem (he ▸ hl') hm hxm
@@ -505,7 +401,7 @@ theorem oTwoRes_I2 :
   rw [S.I2_eq]
   refine le_antisymm (oTwoRes_sup_le' isP_Q1 S.Q1_le_NX) ?_
   calc X = oTwoRes X := S.X_res.symm
-    _ ≤ oTwoRes (X ⊔ pCoreOf 2 (A6.g1 T V)) := oTwoRes_mono' le_sup_left
+    _ ≤ oTwoRes (X ⊔ pCoreOf 2 (A6.g1 T V)) := ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
 
 theorem NV2_le_NX : normalizer (V₂ : Set G) ≤ normalizer (X : Set G) := by
   have h := (le_normalizer_conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer (V₂ : Set G))).trans
@@ -521,7 +417,7 @@ theorem isP_CI2 : IsPGroup 2 ↥(conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer
   have hgm : g ∈ (X : Set G) * (pCoreOf 2 (A6.g1 T V) : Set G) := by rw [← hmul]; exact hgI
   obtain ⟨a, ha, q, hq, rfl⟩ := hgm
   obtain ⟨b, hb⟩ := exists_two_pow_eq_one isP_Q1 hq
-  obtain ⟨a', ha', he⟩ := pow_mem_mul_of_normalizes' ha (S.Q1_le_NX hq) (2 ^ b)
+  obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (S.Q1_le_NX hq) (2 ^ b)
   rw [hb, mul_one] at he
   have hm : (a * q) ^ 2 ^ b ∈ X ⊓ centralizer (V₂ : Set G) := ⟨he ▸ ha', pow_mem hg.2 _⟩
   obtain ⟨c, hc⟩ := exists_two_pow_eq_one S.X_ker hm
@@ -535,7 +431,7 @@ theorem CI2_eq : conjClosure (pCoreOf 2 (A6.g1 T V)) (normalizer (V₂ : Set G))
   apply le_antisymm
   · refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ S.isP_CI2
     intro g hg
-    exact mem_normalizer_inf (le_normalizer hg) (mem_normalizer_centralizer (S.I2_le_NV2 hg))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (S.I2_le_NV2 hg))
   · intro g hg
     have hgI : g ∈ I₂ := LieType.BorelTits.pCoreOf_le 2 _ hg
     refine ⟨hgI, ?_⟩
@@ -625,7 +521,7 @@ theorem pRank_CV2_open : CFSG.Open.pRank 3 (centralizer (V₂ : Set G)) ≤ 1 :=
   have hBX : B ≤ normalizer (X : Set G) := sup_le le_normalizer hE'X
   have hBN : B ≤ normalizer (V₂ : Set G) := sup_le S.X_le_NV2 (hE'C.trans hCN)
   obtain ⟨x₀, hx, hx3, hxc, -⟩ := S.exists_x0_q0
-  have hxB : x₀ ∈ B := mem_sup_left hx
+  have hxB : x₀ ∈ B := Subgroup.mem_sup_left hx
   have hpE : IsPGroup 3 (E'.subgroupOf B) :=
     hE'3.of_equiv (Subgroup.subgroupOfEquivOfLe le_sup_right).symm
   obtain ⟨P, hP⟩ := IsPGroup.exists_le_sylow hpE
@@ -652,12 +548,12 @@ theorem pRank_CV2_open : CFSG.Open.pRank 3 (centralizer (V₂ : Set G)) ≤ 1 :=
   have hpc : p ∉ centralizer (V₂ : Set G) := by
     intro h
     apply hxc
-    have := (mem_normalizer_iff.1 (mem_normalizer_centralizer (inv_mem (hBN b.2))) p).1 h
+    have := (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (inv_mem (hBN b.2))) p).1 h
     simpa [hp, mul_assoc] using this
   have hp3 : p ^ 3 = 1 := by rw [hp, conj_pow, hx3]; group
   have hcomm : ∀ e ∈ E', p * e = e * p := by
     intro e he
-    have heB : e ∈ B := mem_sup_right he
+    have heB : e ∈ B := Subgroup.mem_sup_right he
     have heP : (⟨e, heB⟩ : ↥B) ∈ (P : Subgroup ↥B) := hP (by rw [mem_subgroupOf]; exact he)
     set c := p * e * p⁻¹ * e⁻¹ with hc
     have hcX : c ∈ X ⊓ centralizer (V₂ : Set G) := by
@@ -666,11 +562,11 @@ theorem pRank_CV2_open : CFSG.Open.pRank 3 (centralizer (V₂ : Set G)) ≤ 1 :=
         rw [show c = p * (e * p⁻¹ * e⁻¹) by rw [hc]; group]
         exact mul_mem hpX h1
       · have h1 : p * e * p⁻¹ ∈ centralizer (V₂ : Set G) :=
-          (mem_normalizer_iff.1 (mem_normalizer_centralizer hpN) e).1 (hE'C he)
+          (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer hpN) e).1 (hE'C he)
         exact mul_mem h1 (inv_mem (hE'C he))
-    have hcP : (⟨p, mem_sup_left hpX⟩ : ↥B) * ⟨e, heB⟩ * ⟨p, mem_sup_left hpX⟩⁻¹ *
+    have hcP : (⟨p, Subgroup.mem_sup_left hpX⟩ : ↥B) * ⟨e, heB⟩ * ⟨p, Subgroup.mem_sup_left hpX⟩⁻¹ *
         ⟨e, heB⟩⁻¹ ∈ (P : Subgroup ↥B) := by
-      have hpP : (⟨p, mem_sup_left hpX⟩ : ↥B) ∈ (P : Subgroup ↥B) := by
+      have hpP : (⟨p, Subgroup.mem_sup_left hpX⟩ : ↥B) ∈ (P : Subgroup ↥B) := by
         convert hbx using 1
       exact mul_mem (mul_mem (mul_mem hpP heP) (inv_mem hpP)) (inv_mem heP)
     obtain ⟨k, hk⟩ := P.isPGroup ⟨_, hcP⟩
@@ -678,7 +574,7 @@ theorem pRank_CV2_open : CFSG.Open.pRank 3 (centralizer (V₂ : Set G)) ≤ 1 :=
       have := congrArg (fun z : ↥(P : Subgroup ↥B) => ((z : ↥B) : G)) hk
       simpa [hc] using this
     obtain ⟨j, hj⟩ := exists_two_pow_eq_one S.X_ker hcX
-    have hc1 := eq_one_of_two_pow_three_pow hj hk'
+    have hc1 := Vol2.Ch10.SecC.KRS.eq_one_of_two_three hj hk'
     rw [hc] at hc1
     calc p * e = (p * e * p⁻¹ * e⁻¹) * (e * p) := by group
       _ = e * p := by rw [hc1, one_mul]
@@ -755,7 +651,7 @@ theorem pRank_CV2_open : CFSG.Open.pRank 3 (centralizer (V₂ : Set G)) ≤ 1 :=
     norm_num at this
   have hV2p : IsPGroup 2 V₂ := IsPGroup.of_card (n := 2) (by rw [S.card_V2]; norm_num)
   have hloc : IsTwoLocal (normalizer (V₂ : Set G)) := ⟨V₂, hV2ne, hV2p, rfl⟩
-  have hev := A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hloc
+  have hev := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hloc
   have hq : CFSG.Open.evenRank G ≤ 2 := S.h13.qtke.2.2
   omega
 
@@ -786,7 +682,7 @@ theorem CV3_le_NL {V₃ : Subgroup G} (h23 : V₂ ≤ V₃) (h3V : V₃ ≤ V)
       mem_inf.2 ⟨mul_mem (inv_mem haL) hl, hCV (by simpa using h2)⟩
     have : l = a * ((a : G)⁻¹ * l) := by group
     rw [this]
-    exact mul_mem ha (mem_sup_right h3)
+    exact mul_mem ha (Subgroup.mem_sup_right h3)
   set N := conjClosure X (L ⊓ normalizer (V₃ : Set G)) with hN
   have hNL : N ≤ L := conjClosure_le fun n hn x hx =>
     mul_mem (mul_mem hn.1 (S.X_le_L hx)) (inv_mem hn.1)
@@ -807,7 +703,7 @@ theorem CV3_le_NL {V₃ : Subgroup G} (h23 : V₂ ≤ V₃) (h3V : V₃ ≤ V)
       exact hx
     obtain ⟨a, ha, o, ho, rfl⟩ := hxm
     obtain ⟨k, hk⟩ := exists_two_pow_eq_one (LieType.BorelTits.pCoreOf_isPGroup 2 L) ho
-    obtain ⟨a', ha', he⟩ := pow_mem_mul_of_normalizes' ha (hOL ho) (2 ^ k)
+    obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (hOL ho) (2 ^ k)
     rw [hk, mul_one] at he
     exact ⟨k, he ▸ ha'⟩
   have hCX : centralizer (V₃ : Set G) ≤ normalizer (X : Set G) :=
@@ -818,7 +714,7 @@ theorem CV3_le_NL {V₃ : Subgroup G} (h23 : V₂ ≤ V₃) (h3V : V₃ ≤ V)
     have hle : N ≤ N.comap (MulAut.conj c).toMonoidHom := conjClosure_le fun n hn x hx => by
       change c * (n * x * n⁻¹) * c⁻¹ ∈ N
       have hc' : n⁻¹ * c * n ∈ centralizer (V₃ : Set G) := by
-        have := (mem_normalizer_iff.1 (mem_normalizer_centralizer (inv_mem hn.2)) c).1 hc
+        have := (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (inv_mem hn.2)) c).1 hc
         simpa using this
       have hx' : (n⁻¹ * c * n) * x * (n⁻¹ * c * n)⁻¹ ∈ X :=
         (mem_normalizer_iff.1 (hCX hc') x).1 hx

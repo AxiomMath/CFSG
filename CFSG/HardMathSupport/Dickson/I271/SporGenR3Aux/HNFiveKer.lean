@@ -109,25 +109,14 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Transi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -148,7 +137,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -182,11 +170,7 @@ public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -195,17 +179,8 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -213,13 +188,22 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -258,22 +242,6 @@ theorem HNMovedIn.map (φ : G ≃* G) {C : Subgroup G} (h : HNMovedIn C) :
   · exact (orderOf_injective φ.toMonoidHom φ.injective s).trans hso
   · exact fun h => hne (φ.injective (by simpa only [map_mul] using h))
 
-theorem map_centralizer_conj (c x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * x * c⁻¹} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc y * (c * x * c⁻¹) = c * ((c⁻¹ * y * c) * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * y * c)) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * y := by group
-  · intro h
-    calc c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * y) * c := by rw [h]
-      _ = x * (c⁻¹ * y * c) := by group
-
 theorem HNMovedIn.of_isConj {x z : G} (h : IsConj x z)
     (hx : HNMovedIn (Subgroup.centralizer ({x} : Set G))) :
     HNMovedIn (Subgroup.centralizer ({z} : Set G)) := by
@@ -308,21 +276,6 @@ end Moved
 
 section Matrices
 
-theorem matJ_mul (g h : JH) : matJ (g * h) = matJ g * matJ h := rfl
-
-theorem matJ_one : matJ (1 : JH) = 1 := rfl
-
-theorem matJ_pow (g : JH) (n : ℕ) : matJ (g ^ n) = matJ g ^ n := by
-  induction n with
-  | zero => exact matJ_one
-  | succ n ih => rw [pow_succ, matJ_mul, ih, pow_succ]
-
-theorem matJ_inv_mul (g : JH) : matJ g⁻¹ * matJ g = 1 := by
-  rw [← matJ_mul, inv_mul_cancel, matJ_one]
-
-theorem matJ_mul_inv (g : JH) : matJ g * matJ g⁻¹ = 1 := by
-  rw [← matJ_mul, mul_inv_cancel, matJ_one]
-
 end Matrices
 
 section Ker
@@ -335,7 +288,7 @@ theorem comm_T {y c : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set JH))
     (w : Fin 133 → ZMod 5) :
     matJ c *ᵥ ((matJ y - 1) *ᵥ w) = (matJ y - 1) *ᵥ (matJ c *ᵥ w) := by
   have h := Subgroup.mem_centralizer_singleton_iff.1 hc
-  have hm : matJ c * matJ y = matJ y * matJ c := by rw [← matJ_mul, ← matJ_mul, h]
+  have hm : matJ c * matJ y = matJ y * matJ c := by rw [← CFSG.Sporadic.HNSchreier.matJ_mul, ← CFSG.Sporadic.HNSchreier.matJ_mul, h]
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, mul_sub, sub_mul, mul_one, one_mul, hm]
 
 theorem comm_T2 {y c : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set JH))
@@ -347,7 +300,7 @@ theorem comm_T2 {y c : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set JH))
 theorem actsTrivM2_one (y : JH) : ActsTrivM2 y 1 := by
   intro v _
   refine ⟨0, ?_⟩
-  rw [matJ_one, sub_self, Matrix.zero_mulVec, Matrix.mulVec_zero, Matrix.mulVec_zero]
+  rw [CFSG.Sporadic.HNSchreier.matJ_one, sub_self, Matrix.zero_mulVec, Matrix.mulVec_zero, Matrix.mulVec_zero]
 
 theorem actsTrivM2_mul {y c d : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set JH))
     (hcA : ActsTrivM2 y c) (hdA : ActsTrivM2 y d) : ActsTrivM2 y (c * d) := by
@@ -356,7 +309,7 @@ theorem actsTrivM2_mul {y c d : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set 
   obtain ⟨w₂, h₂⟩ := hcA v hv
   refine ⟨matJ c *ᵥ w₁ + w₂, ?_⟩
   have e : matJ (c * d) - 1 = matJ c * (matJ d - 1) + (matJ c - 1) := by
-    rw [matJ_mul]
+    rw [CFSG.Sporadic.HNSchreier.matJ_mul]
     noncomm_ring
   rw [e, Matrix.add_mulVec, ← Matrix.mulVec_mulVec, h₁, h₂, comm_T2 hc, Matrix.mulVec_add,
     Matrix.mulVec_add]
@@ -367,7 +320,7 @@ theorem actsTrivM2_inv {y c : JH} (hc : c ∈ Subgroup.centralizer ({y} : Set JH
   obtain ⟨w, hw⟩ := hcA v hv
   refine ⟨-(matJ c⁻¹ *ᵥ w), ?_⟩
   have e : matJ c⁻¹ - 1 = -(matJ c⁻¹ * (matJ c - 1)) := by
-    rw [mul_sub, mul_one, matJ_inv_mul, neg_sub]
+    rw [mul_sub, mul_one, CFSG.Sporadic.HNSchreier.matJ_inv_mul, neg_sub]
   rw [e, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, hw, comm_T2 (Subgroup.inv_mem _ hc),
     Matrix.mulVec_neg, Matrix.mulVec_neg]
 
@@ -379,8 +332,8 @@ theorem actsTrivM2_conj {y c g : JH} (hg : g ∈ Subgroup.centralizer ({y} : Set
   obtain ⟨w, hw⟩ := hcA _ hv'
   refine ⟨matJ g *ᵥ w, ?_⟩
   have e : matJ (g * c * g⁻¹) - 1 = matJ g * ((matJ c - 1) * matJ g⁻¹) := by
-    have h1 := matJ_mul_inv g
-    rw [matJ_mul, matJ_mul]
+    have h1 := CFSG.Sporadic.HNSchreier.matJ_mul_inv g
+    rw [CFSG.Sporadic.HNSchreier.matJ_mul, CFSG.Sporadic.HNSchreier.matJ_mul]
     calc matJ g * matJ c * matJ g⁻¹ - 1 = matJ g * matJ c * matJ g⁻¹ - matJ g * matJ g⁻¹ := by
           rw [h1]
       _ = matJ g * ((matJ c - 1) * matJ g⁻¹) := by noncomm_ring

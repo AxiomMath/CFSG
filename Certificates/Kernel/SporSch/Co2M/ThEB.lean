@@ -99,7 +99,7 @@ theorem te_conjOK : conjOK teGA tePis 1024 (leftEnum teQA 1024) = true :=
   conjOK_of vok te_qrecs te_qgens (le_refl 1024) te_gA_size te_hcr
     (fun i hi k hk => by
       rw [te_pis_get i hi]
-      exact CFSG.KC.Misc.PairCount.unpack_get hk)
+      exact SporSch.unpack_getT hk)
     te_qconj_all
 
 theorem te_qmat_spec {i : ℕ} (hi : i < 10) : mmK (TQG i) (TQG i) = I22 ∧
@@ -118,18 +118,18 @@ theorem te_qinv {i : ℕ} (hi : i < 10) : isInvA 2300 teQA[i]! (invCand 2300 teQ
 theorem te_qsq {i : ℕ} (hi : i < 10) :
     eqA 2300 (compA 2300 teQA[i]! teQA[i]!) (idA 2300) = true := by
   have h := (rep_compA good (te_qRepG hi) (te_qRepG hi)).1
-  rw [V_size, ← mmK_eq, (te_qmat_spec hi).1, ← idA_eq] at h
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← mmK_eq, (te_qmat_spec hi).1, ← idA_eq] at h
   rw [h]
-  exact eqA_self _ _
+  exact CFSG.KC.B0SuzK.eqA_self _ _
 
 theorem te_qcomm {i j : ℕ} (hi : i < 10) (hj : j < 10) :
     eqA 2300 (compA 2300 teQA[i]! teQA[j]!) (compA 2300 teQA[j]! teQA[i]!) = true := by
   have h1 := (rep_compA good (te_qRepG hi) (te_qRepG hj)).1
   have h2 := (rep_compA good (te_qRepG hj) (te_qRepG hi)).1
-  rw [V_size, ← mmK_eq, (te_qmat_spec hi).2 j hj] at h1
-  rw [V_size, ← mmK_eq] at h2
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← mmK_eq, (te_qmat_spec hi).2 j hj] at h1
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← mmK_eq] at h2
   rw [h1, h2]
-  exact eqA_self _ _
+  exact CFSG.KC.B0SuzK.eqA_self _ _
 
 theorem te_qmats : allLt 10 (fun i => isInvA 2300 teQA[i]! (invCand 2300 teQA[i]!) &&
     eqA 2300 (compA 2300 teQA[i]! teQA[i]!) (idA 2300) &&

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Rep
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLevi
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
+import CFSG.Shared.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -18,11 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem e7Psi_pinnedElt {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) (c : K) :
-    e7Psi K (pinnedElt .E7 β c) = e7Data_valid.xm K β c :=
-  (e7Equiv (K := K)).symm_apply_eq.2
-    (Subtype.ext (CFSG.SeitzReduction.E8Pilot.coe_e7Isogeny_xm hβ c).symm)
-
 theorem e7Rep56_pinnedElt {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) (c : K) :
     e7Rep56 K (pinnedElt .E7 β c) = 1 + c • e7Data.rootOp K β := by
   rw [e7Rep56, pullRep_apply, e7Psi_pinnedElt hβ, minRep_xm]
@@ -31,11 +27,6 @@ theorem e7Rep56_pinnedElt_apply {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot 
     (v : Fin e7Data.d →₀ K) : e7Rep56 K (pinnedElt .E7 β c) v = v + c • e7Data.rootOp K β v := by
   rw [e7Rep56_pinnedElt hβ]
   simp
-
-theorem cartan_e7_symm : ∀ i j : Fin 7, (Tag.E7).cartan i j = (Tag.E7).cartan j i := by
-  intro i j
-  simp only [Tag.cartan, Tag.cartanE]
-  fin_cases i <;> fin_cases j <;> decide
 
 set_option maxRecDepth 20000 in
 theorem rootOp_single_cases {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
@@ -48,7 +39,7 @@ theorem rootOp_single_cases {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 
   · right
     refine ⟨h, ?_⟩
     have hne : e7Data.rootOp K β (Finsupp.single a 1) ≠ 0 :=
-      (e7Data_valid.rootOp_single_ne_zero_iff cartan_e7_symm hβ a).2 h
+      (e7Data_valid.rootOp_single_ne_zero_iff CFSG.ClassicalInvolution.ModelFacts.cartanE7_symm hβ a).2 h
     rcases e7Data_valid.isSignedMap_rootOp (R := K) hβ a with h0 | ⟨b, hb, hs⟩
     · exact absurd h0 hne
     · refine ⟨b, hb, ?_⟩
@@ -58,7 +49,7 @@ theorem rootOp_single_cases {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 
   · left
     refine ⟨h, ?_⟩
     by_contra hne
-    exact h ((e7Data_valid.rootOp_single_ne_zero_iff cartan_e7_symm hβ a).1 hne)
+    exact h ((e7Data_valid.rootOp_single_ne_zero_iff CFSG.ClassicalInvolution.ModelFacts.cartanE7_symm hβ a).1 hne)
 
 open Classical in
 @[expose] def e7Shift (β : Fin (Tag.rank .E7) → ℤ) (a : Fin e7Data.d) : Fin e7Data.d :=
@@ -125,3 +116,31 @@ theorem e7Rep56_nWC_single (w : WeylGroup .E7) (a : Fin e7Data.d) :
   rw [h, e7Rep56_prod_nC_single]
 
 end CFSG.GF2Type.SmithTypeE.E8
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E8.F
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Quasithin.SmithCurtis
+open CFSG.Quasithin.SmithCurtis.Chev
+open CFSG.SeitzReduction
+open CFSG.SeitzReduction.EPilot
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem nWC_mul_xtheta_mul_inv (w : WeylGroup .E7) :
+    nWC .E7 (ZMod 2) w * pinnedElt .E7 (highRoot .E7) (1 : ZMod 2) * (nWC .E7 (ZMod 2) w)⁻¹ =
+      pinnedElt .E7 (w • highRoot .E7) (1 : ZMod 2) := by
+  obtain ⟨ε, hε, h⟩ :=
+    exists_canonicalRep_mul_pinnedX_mul_inv (ZMod 2) w (isRoot_highRoot .E7)
+  have hε1 : ε = 1 := by
+    have key : ∀ e : ZMod 2, e * e = 1 → e = 1 := by decide
+    exact key ε hε
+  refine Subtype.ext ?_
+  have h1 := h 1
+  rw [hε1, one_mul] at h1
+  exact h1
+
+end CFSG.GF2Type.SmithTypeE.E8.F

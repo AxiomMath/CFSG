@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPGL
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -51,13 +52,6 @@ theorem det_diagGL148 {K : Type} [Field K] (t : Kˣ) : GeneralLinearGroup.det (d
   rw [det_diagonal, Fin.prod_univ_three]
   simp
 
-theorem det_scalar148 {K : Type} [Field K] (u : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) u) = u ^ 3 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, scalar_apply,
-    det_diagonal, Fin.prod_univ_three, Units.val_pow_eq_pow_val]
-  ring
-
 theorem exists_detPow_data_glPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
     (hK : Sec4.PiField π p f K) (hmod : Sec4.ModThree π (p ^ f)) :
     ∃ m : ℕ, (∀ A ∈ Sec4.glPi π 3 (p ^ f) K, A ∈ Subgroup.center (GL (Fin 3) K) →
@@ -78,7 +72,7 @@ theorem exists_detPow_data_glPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
     · intro A _ hA
       rw [GeneralLinearGroup.center_eq_range_scalar] at hA
       obtain ⟨u, rfl⟩ := hA
-      rw [det_scalar148, ← pow_mul, show 3 * ((p ^ f - 1) / 3) = Nat.card Kˣ by omega]
+      rw [det_scalar_three, ← pow_mul, show 3 * ((p ^ f - 1) / 3) = Nat.card Kˣ by omega]
       exact pow_card_eq_one'
     · intro A _
       rw [show 3 * ((p ^ f - 1) / 3) = Nat.card Kˣ by omega]
@@ -115,7 +109,7 @@ theorem exists_detPow_data_glPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
         ← diagonal_one] at hA
       have hu : hU.bar (u : K) * u = 1 := congrFun (diagonal_injective hA) 0
       rw [hbar, ← pow_succ] at hu
-      rw [det_scalar148, ← pow_mul, show 3 * ((p ^ f + 1) / 3) = p ^ f + 1 by omega]
+      rw [det_scalar_three, ← pow_mul, show 3 * ((p ^ f + 1) / 3) = p ^ f + 1 by omega]
       apply Units.ext
       rw [Units.val_pow_eq_pow_val, Units.val_one]
       exact hu

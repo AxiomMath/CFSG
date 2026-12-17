@@ -1,7 +1,7 @@
 module
 
 public import CFSG.GroupTheory.PrimeSqDvdCard
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
 
 public section
 

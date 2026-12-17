@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33t
 public import CFSG.Quasithin.Background.C126A5Lift6
 public import CFSG.Quasithin.Background.B5NonInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -29,7 +35,7 @@ theorem conjSub_inv_ne {t : G} (htK : t ∉ Subgroup.normalizer (K : Set G)) :
     K ≠ conjSub t⁻¹ K := by
   intro h
   apply htK
-  have h' : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq h.symm
+  have h' : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq152 h.symm
   simpa using Subgroup.inv_mem _ h'
 
 end Components
@@ -39,35 +45,15 @@ section Star
 variable {T L H K : Subgroup G}
 
 omit [Finite G] in
-theorem star_mono {X Y : Subgroup G} (h : X ≤ Y) : S126.star H X ≤ S126.star H Y := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
-
-omit [Finite G] in
 theorem star_card_K (h2 : Case2 T L H K) : Nat.card ↥(S126.star H K) = 60 := by
   obtain ⟨-, ⟨e⟩, -, -, -, -⟩ := h2
-  rw [Nat.card_congr e.toEquiv, S126.card_alternatingGroup_five]
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 omit [Finite G] in
 theorem star_card_K0 (h2 : Case2 T L H K) :
     Nat.card ↥(S126.star H (conjClosure K T)) = 3600 := by
   obtain ⟨-, -, ⟨e⟩, -, -, -⟩ := h2
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, S126.card_alternatingGroup_five]
-
-theorem isSimpleGroup_alt5 : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem exists_noncomm_alt5 : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a :=
-  CFSG.Quasithin.C126.A5.exists_not_comm_alt_five
-
-theorem center_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX
-    have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab ((Subgroup.mem_center_iff.1 hb a))
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
 
 omit [Finite G] in
 theorem isSimpleGroup_star_K (h2 : Case2 T L H K) : IsSimpleGroup ↥(S126.star H K) := by
@@ -121,7 +107,7 @@ omit [Finite G] in
 theorem nonabelian_star_K (h2 : Case2 T L H K) :
     ∃ a b : ↥(S126.star H K), a * b ≠ b * a := by
   obtain ⟨-, ⟨e⟩, -, -, -, -⟩ := h2
-  obtain ⟨a, b, hab⟩ := exists_noncomm_alt5
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 omit [Finite G] in
@@ -149,7 +135,7 @@ theorem inf_star_K_K2 (h2 : Case2 T L H K) {t : G} (ht : t ∈ T) (hKc : K ∈ c
     intro g
     exact Subtype.ext (hcomm g g.2 x hxB)
   have := isSimpleGroup_star_K h2
-  have hz := center_eq_bot_of_simple (nonabelian_star_K h2) ▸ hc
+  have hz := center_eq_bot_of_nonabelian (nonabelian_star_K h2) ▸ hc
   rw [Subgroup.mem_bot] at hz
   exact Subgroup.mem_bot.2 (congrArg Subtype.val hz)
 
@@ -158,7 +144,7 @@ theorem sup_star_K_K2 (h2 : Case2 T L H K) {t : G} (ht : t ∈ T) (hKc : K ∈ c
     S126.star H K ⊔ S126.star H (conjSub t⁻¹ K) = S126.star H (conjClosure K T) := by
   have hle : S126.star H K ⊔ S126.star H (conjSub t⁻¹ K) ≤ S126.star H (conjClosure K T) :=
     sup_le (star_mono (le_conjClosure K T)) (star_mono (conjSub_inv_le_conjClosure ht))
-  have hc := card_sup_of_commute (commute_star_K_K2 h2 ht hKc hTH htK)
+  have hc := OddStandard.card_sup_of_commute (commute_star_K_K2 h2 ht hKc hTH htK)
     (inf_star_K_K2 h2 ht hKc hTH htK)
   apply Subgroup.eq_of_le_of_card_ge hle
   rw [hc, star_card_K h2, star_card_K2 h2 ht hTH, star_card_K0 h2]
@@ -247,7 +233,7 @@ theorem conj_eq_or_of_sup {Q : Type} [Group Q] [Finite Q] {A B C : Subgroup Q}
         rw [Subgroup.mem_center_iff]
         intro g
         exact Subtype.ext (hcent g g.2).symm
-      rw [center_eq_bot_of_simple hBnon, Subgroup.mem_bot] at hz
+      rw [center_eq_bot_of_nonabelian hBnon, Subgroup.mem_bot] at hz
       have hb1 : (b₁ : Q) = 1 := congrArg Subtype.val hz
       rw [← hab, hb1, mul_one]
       exact a₁.2
@@ -282,47 +268,6 @@ theorem conj_star_K_eq_or {T L H K : Subgroup G} (h2 : Case2 T L H K) {t : G} (h
     (normal_star_K0 hK0) (isSimpleGroup_star_K2 h2 ht hTH) (nonabelian_star_K2 h2 ht hTH)
     (star_card_K h2) (star_card_K2 h2 ht hTH) x
 
-omit [Finite G] in
-theorem mem_normalizer_inv_mul_of_map_eq {Q : Type} [Group Q] {S : Subgroup Q} {x y : Q}
-    (h : S.map (MulAut.conj x).toMonoidHom = S.map (MulAut.conj y).toMonoidHom) :
-    y⁻¹ * x ∈ Subgroup.normalizer (S : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have h1 : x * g * x⁻¹ ∈ S.map (MulAut.conj y).toMonoidHom := by
-      rw [← h]; exact Subgroup.mem_map.2 ⟨g, hg, rfl⟩
-    obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.1 h1
-    have hse' : y * s * y⁻¹ = x * g * x⁻¹ := by simpa [MulAut.conj_apply] using hse
-    have e : y⁻¹ * x * g * (y⁻¹ * x)⁻¹ = s := by
-      calc y⁻¹ * x * g * (y⁻¹ * x)⁻¹ = y⁻¹ * (x * g * x⁻¹) * y := by group
-        _ = y⁻¹ * (y * s * y⁻¹) * y := by rw [hse']
-        _ = s := by group
-    rw [e]
-    exact hs
-  · intro hg
-    have h1 : (MulAut.conj y) (y⁻¹ * x * g * (y⁻¹ * x)⁻¹) ∈ S.map (MulAut.conj y).toMonoidHom :=
-      Subgroup.mem_map.2 ⟨_, hg, rfl⟩
-    rw [← h] at h1
-    obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.1 h1
-    have e2 : y * (y⁻¹ * x * g * (y⁻¹ * x)⁻¹) * y⁻¹ = x * g * x⁻¹ := by group
-    have hse2 : x * s * x⁻¹ = y * (y⁻¹ * x * g * (y⁻¹ * x)⁻¹) * y⁻¹ := hse
-    have hse' : x * s * x⁻¹ = x * g * x⁻¹ := by
-      rw [hse2, e2]
-    have hsg : s = g := mul_left_cancel (mul_right_cancel hse')
-    rw [← hsg]
-    exact hs
-
-omit [Finite G] in
-theorem map_conj_one {Q : Type} [Group Q] (S : Subgroup Q) :
-    S.map (MulAut.conj (1 : Q)).toMonoidHom = S := by
-  ext q
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply] using ha
-  · intro hq
-    exact ⟨q, hq, by simp⟩
-
 theorem perm_star_K {T L H K : Subgroup G} (h2 : Case2 T L H K) {t : G} (ht : t ∈ T)
     (hKc : K ∈ cComp H) (hTH : T ≤ H) (htK : t ∉ Subgroup.normalizer (K : Set G))
     (hK0 : H ≤ Subgroup.normalizer (conjClosure K T : Set G)) (x : S126.HStar H) :
@@ -331,11 +276,11 @@ theorem perm_star_K {T L H K : Subgroup G} (h2 : Case2 T L H K) {t : G} (ht : t 
         Subgroup.normalizer (S126.star H K : Set (S126.HStar H)) := by
   rcases conj_star_K_eq_or h2 ht hKc hTH htK hK0 x with h | h
   · left
-    have := mem_normalizer_inv_mul_of_map_eq (x := x) (y := 1)
-      (by rw [h, map_conj_one])
+    have := mem_normalizer_inv_mul_of_map_eq (a := x) (a' := 1)
+      (by rw [h, conj_map_one])
     simpa using this
   · right
-    exact mem_normalizer_inv_mul_of_map_eq (x := x) (y := (QuotientGroup.mk ⟨t⁻¹, H.inv_mem (hTH ht)⟩ : S126.HStar H))
+    exact mem_normalizer_inv_mul_of_map_eq (a := x) (a' := (QuotientGroup.mk ⟨t⁻¹, H.inv_mem (hTH ht)⟩ : S126.HStar H))
       (h.trans (by rw [star_conjSub_eq_map ht hTH]))
 
 omit [Finite G] in
@@ -379,7 +324,7 @@ theorem layer_star_K0 {T L H K : Subgroup G} (h2 : Case2 T L H K) :
   let : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := isSimpleGroup_alt5
   have : ∀ _ : Fin 2, IsSimpleGroup ↥(alternatingGroup (Fin 5)) := fun _ => inferInstance
   exact CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Fin 2) (S := fun _ => alternatingGroup (Fin 5))
-    (fun _ => exists_noncomm_alt5) (e.trans (pairMulEquiv _))
+    (fun _ => RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian) (e.trans (pairMulEquiv _))
 
 theorem sqtkGroup_HStar (hA21 : AsA21SQTKSection) {T L H K : Subgroup G} (hSQ : SQTKGroup ↥H)
     (h2 : Case2 T L H K) (hK0 : H ≤ Subgroup.normalizer (conjClosure K T : Set G)) :

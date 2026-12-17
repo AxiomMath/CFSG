@@ -85,7 +85,7 @@ private theorem exists_eigenbasis_of_cube_inj (d : Fin 3 → K) (hd : Function.I
   have hli : LinearIndependent K (fun j : Fin 3 => fun r => cubeProj a (d j) r (ι j)) := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' a) d hd _ fun j => ?_
     refine ⟨?_, hι j⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact heig j
   refine ⟨Matrix.of fun r j => cubeProj a (d j) r (ι j), ?_, ?_⟩
   · rw [← Matrix.isUnit_iff_isUnit_det]

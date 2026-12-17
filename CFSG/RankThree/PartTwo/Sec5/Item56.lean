@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec5.Item55
 import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
+import CFSG.Mathlib.Data.Finset.Sum
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,17 +34,6 @@ structure IsNormalFourGroup (A S U : Subgroup G) : Prop where
   le_normalizer_left : S ≤ Subgroup.normalizer (U : Set G)
   le_normalizer_right : A ≤ Subgroup.normalizer (U : Set G)
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {w y : G} (hw : orderOf w = 2)
-    (hy : y ∈ Subgroup.zpowers w) : y = 1 ∨ y = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hw]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show k % ((2 : ℕ) : ℤ) = 0 by exact_mod_cast h, zpow_zero]
-  · right
-    rw [show k % ((2 : ℕ) : ℤ) = 1 by exact_mod_cast h, zpow_one]
-
 theorem le_centralizer_of_card_eq_two {A W : Subgroup G} (hW : Nat.card W = 2)
     (hAW : A ≤ Subgroup.normalizer (W : Set G)) : W ≤ Subgroup.centralizer (A : Set G) := by
   obtain ⟨w, hwW, hw1, rfl⟩ := exists_eq_zpowers_of_card_eq_prime Nat.prime_two hW
@@ -48,23 +42,10 @@ theorem le_centralizer_of_card_eq_two {A W : Subgroup G} (hW : Nat.card W = 2)
   intro a ha
   have hconj : a * w * a⁻¹ ∈ Subgroup.zpowers w :=
     (Subgroup.mem_normalizer_iff.mp (hAW ha) w).mp hwW
-  rcases eq_one_or_eq_of_mem_zpowers hord hconj with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hord hconj with h1 | h1
   · exact absurd (by simpa using h1) hw1
   · calc a * w = a * w * a⁻¹ * a := by group
       _ = w * a := by rw [h1]
-
-omit [Finite G] in
-theorem isKleinFour_of_isElemAbelian {U : Subgroup G} (hU : CFSG.Assembly.IsElemAbelian 2 U)
-    (hU4 : Nat.card U = 4) : IsKleinFour U := by
-  refine ⟨hU4, ?_⟩
-  have hdvd : Monoid.exponent U ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-    Subtype.ext (by simpa using hU.2 x x.2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · have : Subsingleton U := Monoid.exp_eq_one_iff.mp h
-    have := Finite.card_le_one_iff_subsingleton.mpr this
-    rw [hU4] at this
-    norm_num at this
-  · exact h
 
 omit [Finite G] in
 theorem eq_mul_of_fourGroup {U : Subgroup G} (hU : CFSG.Assembly.IsElemAbelian 2 U)
@@ -141,38 +122,6 @@ theorem mem_centralizer_of_fourGroup {U : Subgroup G} (hU : CFSG.Assembly.IsElem
         _ = v * w := by rw [hgv', hgw]
   calc x * g = g * x * g⁻¹ * g := by rw [hx']
     _ = g * x := by group
-
-theorem card_filter_pow_two_pow_le {B : Type*} [Group B] [Fintype B] [DecidableEq B]
-    (hcomm : ∀ a b : B, a * b = b * a)
-    (h1 : (Finset.univ.filter fun x : B => x ^ 2 = 1).card ≤ 2) (j : ℕ) :
-    (Finset.univ.filter fun x : B => x ^ 2 ^ j = 1).card ≤ 2 ^ j := by
-  induction j with
-  | zero =>
-    rw [pow_zero]
-    refine le_of_eq ?_
-    rw [Finset.card_eq_one]
-    exact ⟨1, by ext x; simp⟩
-  | succ j ih =>
-    set T := Finset.univ.filter fun x : B => x ^ 2 ^ (j + 1) = 1
-    have himg : T.image (fun x => x ^ 2) ⊆ Finset.univ.filter fun x : B => x ^ 2 ^ j = 1 := by
-      intro y hy
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-      rw [← pow_mul, ← pow_succ']
-      exact hx
-    have hfib : ∀ y ∈ T.image (fun x => x ^ 2), (T.filter fun x => x ^ 2 = y).card ≤ 2 := by
-      intro y hy
-      obtain ⟨x₀, -, rfl⟩ := Finset.mem_image.mp hy
-      refine le_trans ?_ h1
-      refine Finset.card_le_card_of_injOn (fun x => x * x₀⁻¹) ?_ ?_
-      · intro x hx
-        simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hx ⊢
-        rw [Commute.mul_pow (hcomm x x₀⁻¹), hx.2, inv_pow, mul_inv_cancel]
-      · intro x _ y _ hxy
-        simpa using hxy
-    calc T.card ≤ 2 * (T.image fun x => x ^ 2).card := Finset.card_le_mul_card_image T 2 hfib
-      _ ≤ 2 * 2 ^ j := Nat.mul_le_mul_left 2 ((Finset.card_le_card himg).trans ih)
-      _ = 2 ^ (j + 1) := by rw [pow_succ, mul_comm]
 
 theorem isCyclic_of_card_sq_eq_one_le {B : Type*} [Group B] [Finite B] (hB : IsPGroup 2 B)
     (hcomm : ∀ a b : B, a * b = b * a) (h1 : Nat.card {x : B // x ^ 2 = 1} ≤ 2) :
@@ -406,7 +355,7 @@ theorem le_centralizer_fourGroup (h : SectionFiveHyp A S)
   have hAK : A ≤ Subgroup.normalizer
       ((U ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hU.le_normalizer_right ha, normalizer_le_normalizer_centralizer S (h.le_normalizer ha)⟩
+      ⟨hU.le_normalizer_right ha, normalizer_le_centralizer_normalizer S (h.le_normalizer ha)⟩
   have hKdvd : Nat.card (U ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) ∣ 2 ^ 2 := by
     have := Subgroup.card_dvd_of_le (inf_le_left : U ⊓ Subgroup.centralizer (S : Set G) ≤ U)
     rwa [hU.card_eq] at this
@@ -446,7 +395,7 @@ theorem rank3II_5_6_of_ih (h : SectionFiveHyp A S)
       push Not at hlt
       rw [hk] at hV4
       interval_cases k <;> norm_num at hV4
-    have h1 := le_pRank_of_elemAbelian Nat.prime_two (le_inf hVS hVA) hVel hk
+    have h1 := HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_two (le_inf hVS hVA) hVel hk
     have h2 := rank3II_5_4 h
     omega
   obtain ⟨U, ⟨hUV, hAU, hUA⟩, hmin⟩ := Source.exists_minimal_subgroup
@@ -477,7 +426,7 @@ theorem rank3II_5_6_of_ih (h : SectionFiveHyp A S)
   obtain ⟨m, hm⟩ := (hS2.to_le hUS).exists_card_eq
   have hm2 : m ≤ 2 := by
     have h55 := rank3II_5_5 h hHA (by rw [hH9]; norm_num)
-    have := le_pRank_of_elemAbelian Nat.prime_two (le_inf hUS hUH) hUel hm
+    have := HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_two (le_inf hUS hUH) hUel hm
     omega
   have hU4 : Nat.card U = 4 := by
     interval_cases m
@@ -513,7 +462,7 @@ theorem rank3II_5_6_of_ih (h : SectionFiveHyp A S)
         intro x hx
         exact Subgroup.subset_closure ⟨hUN hx, hUel.2 x hx⟩
       have hΩU := (Subgroup.eq_of_le_of_card_ge hUΩ (by rw [hΩ4, hU4])).symm
-      obtain ⟨g, hg, hgN⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer_of_lt hS2 hNS)
+      obtain ⟨g, hg, hgN⟩ := exists_mem_notMem_of_lt (lt_inf_normalizer_of_lt hS2 hNS)
       apply hgN
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hg).1, ?_⟩
       rw [← hΩU]

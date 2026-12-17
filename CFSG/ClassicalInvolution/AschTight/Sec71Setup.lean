@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_dData [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmeg
   have hWK := Sec7.le_normalizer_of_mem_DSet hp hq hΩ habel h611 hW hR hK hRK
   have hW2 := Sec7.isPGroup_of_mem_WSet hW
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (Sec7.isPGroup_of_mem_RSet hR.1) hW2
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hR.1) hW2
     hR.2).exists_le_sylow
   have h8 := hΩ.eight_le_of_mem_RSet hp hR.1
   have hKS₁ : 2 < Nat.card ↥(K ⊓ (S₁ : Subgroup G)) := by
@@ -93,7 +95,7 @@ theorem exists_dData [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmeg
   have hKWU := Sec7.mem_USet_of_mem_etaG hη hKWη
   have hKW2 : IsPGroup 2 ↥(K ⊓ W) := hW2.to_le inf_le_right
   have hRN : R ≤ Subgroup.normalizer ((K ⊓ W : Subgroup G) : Set G) := fun x hx =>
-    Sec7.mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
   have hKWR : K ⊓ W ≤ R := by
     have := hRsyl.2.2 (R ⊔ (K ⊓ W)) (sup_le hRK inf_le_left)
       (IsPGroup.to_sup_of_normal_right' hRsyl.2.1 hKW2 hRN) le_sup_left
@@ -164,9 +166,6 @@ theorem OCW_inf_eq_bot [Finite G] {W : Subgroup G} (hW2 : IsPGroup 2 W) : OCW W 
   exact (Subgroup.mem_bot).mpr (eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard _) hx.1
     (hW2.to_le (Subgroup.zpowers_le.mpr hx.2)))
 
-theorem OCW_le_centralizer (W : Subgroup G) : OCW W ≤ Subgroup.centralizer (W : Set G) :=
-  oddCoreOf_le_self _
-
 namespace DData
 
 variable {W R K : Subgroup G} {u r z : G}
@@ -185,8 +184,8 @@ theorem inf_normalizer_le [Finite G] (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W
   have hHO : K ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (K ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => mem_normalizer_oddCoreOf_of_mem_normalizer
-      (Sec7.mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (Sec7.normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (K ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hd.le hd.memD.2, hd.sylow.2.1, fun V' hV'H hV'2 hRV' =>
       hd.sylow.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩

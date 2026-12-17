@@ -9,6 +9,9 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,15 +21,10 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.Sporadic.Schreier.Tits
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 open CFSG.ComponentClassification.UnbalancedCatalog
   (large_Ree_full_inner_field_automorphism_normal_form)
-
-theorem reeF4_valid {b : ℕ} (hb : 1 ≤ b) : (TauCeti.LieTypeIndex.reeF4 b).Valid := by
-  refine (TauCeti.LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
-  · simpa [TauCeti.LieTypeIndex.inStandardRange_iff] using hb
-  · simp [TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
 
 theorem tits_valid : TauCeti.LieTypeIndex.tits.Valid := by
   refine (TauCeti.LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
@@ -73,40 +71,13 @@ theorem commutator_reeGamma_F4_zero_data {k : Type} [Field k] [Finite k]
   have := titsD_nontrivial
   exact bot_ne_top hcen
 
-theorem exists_fixSubgroup_fieldAut_equiv' {a : ℕ} {K : Type} [Field K] [Finite K]
-    [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (σ : K ≃+* K) (hσ : orderOf σ = p) :
-    ∃ (b : ℕ) (_ : Nat.card (fixSubfield σ) = 2 ^ (2 * b + 1))
-      (_ : CharP (fixSubfield σ) ReeTag.F4.prime),
-      Nonempty (↥(fixSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) ≃*
-        ↥(ReeTag.F4.reeGamma (fixSubfield σ) b)) := by
-  classical
-  obtain ⟨b, -, hkcard, hfixed⟩ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 σ hσ
-  have : Finite (fixSubfield σ) := Subtype.finite
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP (fixSubfield σ) ReeTag.F4.prime := by
-    have : Fintype (fixSubfield σ) := Fintype.ofFinite _
-    exact charP_of_card_eq_prime_pow (f := 2 * b + 1) (by
-      rw [← Nat.card_eq_fintype_card, hkcard]
-      rfl)
-  have := hchar
-  have hFix : fixSubgroup (ReeTag.F4.reeGammaFieldAut K a σ) =
-      (ReeTag.F4.reeGammaFieldAut K a σ).toMonoidHom.eqLocus (MonoidHom.id _) := rfl
-  refine ⟨b, hkcard, hchar, ⟨?_⟩⟩
-  exact (((fixSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)).equivMapOfInjective
-      (ReeTag.F4.reeGamma K a).subtype (ReeTag.F4.reeGamma K a).subtype_injective).trans
-      (MulEquiv.subgroupCongr (by rw [hFix]; exact hfixed))).trans
-    ((ReeTag.F4.reeGamma (fixSubfield σ) b).equivMapOfInjective _
-      (baseChangeGL_injective (τ := ReeTag.F4.tag) (fixSubfield σ).subtype)).symm
-
 theorem srtOut_fieldAut_F4 {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (σ : K ≃+* K)
     (hσ : orderOf σ = p) : SRTOut 2 (ReeTag.F4.reeGammaFieldAut K a σ) := by
   classical
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
-  obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ := exists_fixSubgroup_fieldAut_equiv' hK hp hp2 σ hσ
+  obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ := exists_fixSubgroup_fieldAut_equiv hK hp hp2 σ hσ
   have := hchar
   have : Finite (fixSubfield σ) := Subtype.finite
   have : Finite (ModGL ReeTag.F4.tag (fixSubfield σ)) := finite_modGL
@@ -126,7 +97,7 @@ theorem srtOut_fieldAut_F4 {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K Re
       CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.reeGamma_equiv_cat_of_card hb
         hv hkcard
     have hs : IsSimpleGroup ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+      StandardType.gff_isSimpleGroup_reeGamma hb hkcard
     have hperf : commutator (ReeTag.F4.reeGamma (fixSubfield σ) b) = ⊤ :=
       ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hkcard
     have hnc : ∃ x y : ↥(ReeTag.F4.reeGamma (fixSubfield σ) b), x * y ≠ y * x := by
@@ -163,7 +134,7 @@ theorem srtOut_reeGamma_F4_inner_three {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fiel
     (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hF'card (by omega)).1
   let E : ↥(fixSubgroup (MulAut.conj y)) ≃*
       ↥(StatedSU 3 (2 ^ (2 * a + 1)) (GaloisField 2 (2 * (2 * a + 1)))) :=
-    (MulEquiv.subgroupCongr (fixSubgroup_conj y)).trans e
+    (MulEquiv.subgroupCongr (b3Lie_fixSubgroup_conj y)).trans e
   have hmq : ((3 : ℕ), 2 ^ (2 * a + 1)) ≠ ((3 : ℕ), 2) := by
     intro h
     have h2 : 2 ^ (2 * a + 1) = 2 := (Prod.mk.inj h).2
@@ -183,7 +154,7 @@ theorem srtOut_reeGamma_F4_inner_three {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fiel
     QuotientGroup.congr _ _ E (Subgroup.map_center_eq E)
   refine srtOut_of_derived (MulAut.conj y) (N := fixSubgroup (MulAut.conj y)) le_rfl
     (by rw [Subgroup.subgroupOf_self]; exact le_top)
-    (CFSG.Open.IsQuasisimple.of_mulEquiv E (LieSemisimple.open_isQuasisimple hq))
+    (CFSG.Open.IsQuasisimple.of_mulEquiv E (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq))
     (LieFactorData.of_mulEquiv E.symm hFD) fun _ => ?_
   exact ⟨fun f => (suAltSixFacts_holds (GaloisField 2 (2 * (2 * a + 1))) 3 (2 ^ (2 * a + 1))
     hF'fcard (by norm_num)).false (hg.symm.trans f)⟩

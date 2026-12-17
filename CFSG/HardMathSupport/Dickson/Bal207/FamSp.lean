@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.SpShape
 public import CFSG.HardMathSupport.Dickson.Bal207.Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem bal207PlusFamClauses_of_compShape_b2 {G : ∀ (S : Type) [Group S], MulA
       rw [ctx.scp.2.1.2 a haB]
       exact one_mem _
     exact compShape_lift hT ctx.prime ctx.comp.2.2 e hS (ctx.norm haB) hap
-      (not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1) hJ
+      (not_mem_centralizer_of_faithful ctx.disj haA ha1) hJ
   have hBJ : ∀ a ∈ A, a ≠ 1 → ∀ J : Subgroup X,
       GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set X)) J →
         B ≤ Subgroup.normalizer (J : Set X) := by

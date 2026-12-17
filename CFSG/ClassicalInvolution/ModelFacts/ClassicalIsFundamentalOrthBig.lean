@@ -68,11 +68,11 @@ theorem false_of_finrank_minus_ge_eight [Finite F] [FiniteDimensional F V]
       _ = (⁅O', O'⁆).map ext := (Subgroup.map_commutator _ _ _).symm
       _ = B := by rw [hOE]
   have hAsub : IsSubnormal A B := by
-    have := isSubnormal_inf hsub hBT
+    have := IsSubnormal.inf_of_le hsub hBT
     rwa [inf_eq_left.mpr hAB] at this
   set A₀ := A.comap ext with hA₀
   have hA₀sub : IsSubnormal A₀ E' := by
-    have := isSubnormal_comap ext hAsub
+    have := IsSubnormal.comap ext hAsub
     rwa [hB, Subgroup.comap_map_eq_self_of_injective hinj] at this
   have hperfE' : Group.IsPerfect E' := ⟨commutator_elementaryGroup_eq_top' hQ' hT₃ hT₃Q⟩
   have hqE' : CFSG.IsQuasisimple E' := by

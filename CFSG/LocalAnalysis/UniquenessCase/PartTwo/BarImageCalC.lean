@@ -24,7 +24,7 @@ theorem barImage_component_of_calC {D : Data G} {L : Subgroup G} (hL : L ∈ cal
   have hHM : L ⊔ D.T ≤ D.M := sup_le hL.1.le D.sylowM.le
   have hsub : CFSG.Open.IsSubnormal L (L ⊔ D.T) :=
     CFSG.Quasithin.A3.subnormal_of_le_of_le hL.1 le_sup_left hHM
-  exact PartTwo.s13_barImage_isComponent (M := L ⊔ D.T) (L := L) ⟨hsub, hL.2.1, hL.2.2⟩
+  exact UC22.uc22p22l_barImage_isComponent (L := L ⊔ D.T) (K := L) ⟨hsub, hL.2.1, hL.2.2⟩
 
 theorem barImage_T_sylow_of_calC {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M) :
     IsSylowIn 2 (UC22.barImage (L ⊔ D.T) D.T) ⊤ := by
@@ -37,7 +37,7 @@ theorem orbitClosure_sup_of_calC {D : Data G} {L : Subgroup G} (_hL : L ∈ calC
     orbitClosure (UC22.barImage (L ⊔ D.T) L) (UC22.barImage (L ⊔ D.T) D.T) ⊔
         UC22.barImage (L ⊔ D.T) D.T = ⊤ := by
   have hgen : UC22.barImage (L ⊔ D.T) L ⊔ UC22.barImage (L ⊔ D.T) D.T = ⊤ := by
-    have h := PartTwo.s13_barImage_sup (M := L ⊔ D.T) (A := L) (B := D.T)
+    have h := UC22.u4x_barImage_sup (M := L ⊔ D.T) (L := L) (K := D.T)
       le_sup_left le_sup_right
     rw [PartTwo.s13_barImage_self] at h
     exact h.symm
@@ -85,14 +85,14 @@ theorem center_barImage_eq_bot_of_isSubnormal {M L : Subgroup G}
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact hcenterM
     have h3 : ⁅(l : G), (y : G)⁆ ∈ pCoreOf 2 M :=
-      (CFSG.mem_openPCoreOf_iff ⁅l, ⟨(y : G), hLM y.2⟩⁆).mpr h2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⁅l, ⟨(y : G), hLM y.2⟩⁆).mpr h2
     have hmemL : ⁅(l : G), (y : G)⁆ ∈ L :=
       commutator_le_self L (Subgroup.commutator_mem_commutator hlL y.2)
     have h4 : ⁅(l : G), (y : G)⁆ ∈ pCoreOf 2 L := by
       rw [CFSG.pCoreOf_eq_inf_pCoreOf_of_isSubnormal hsn]
       exact ⟨hmemL, h3⟩
     have h5 : (⁅lL, y⁆ : ↥L) ∈ CFSG.pCore 2 ↥L := by
-      rw [← CFSG.mem_openPCoreOf_iff]
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
       change ⁅(l : G), (y : G)⁆ ∈ pCoreOf 2 L
       exact h4
     have h6 : (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (⁅lL, y⁆) = 1 := by
@@ -103,7 +103,7 @@ theorem center_barImage_eq_bot_of_isSubnormal {M L : Subgroup G}
     exact h6.symm
   rw [hZ] at hzbar
   have hlO2 : (l : G) ∈ pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff lL).mpr
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff lL).mpr
       ((QuotientGroup.eq_one_iff lL).mp (Subgroup.mem_bot.mp hzbar))
   have hlO2M : (l : G) ∈ pCoreOf 2 M := by
     rw [CFSG.pCoreOf_eq_inf_pCoreOf_of_isSubnormal hsn] at hlO2
@@ -113,7 +113,7 @@ theorem center_barImage_eq_bot_of_isSubnormal {M L : Subgroup G}
   rw [← hz_eq]
   change (QuotientGroup.mk l : Bar2 M) = 1
   rw [QuotientGroup.eq_one_iff]
-  exact (CFSG.mem_openPCoreOf_iff l).mp hlO2M
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff l).mp hlO2M
 
 end Generic
 

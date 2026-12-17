@@ -53,7 +53,7 @@ omit [FiniteDimensional K E] in
 private theorem symm_phi (g : X) : ((φ g).symm : E →ₗ[K] E) = (φ g⁻¹ : E →ₗ[K] E) := by
   refine LinearMap.ext fun x => ?_
   apply (φ g).injective
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
     ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
@@ -206,7 +206,7 @@ theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
       refine ⟨hTth ▸ Submodule.mem_map_of_mem hv, LinearMap.mem_ker.mpr ?_⟩
       rw [hψ'def, LinearEquiv.conj_apply_apply] at hψ'v
       have e : (φ h⁻¹).symm v = φ h v := by
-        rw [← LinearEquiv.coe_coe, symm_phi, inv_inv]
+        rw [← LinearEquiv.coe_toLinearMap, symm_phi, inv_inv]
         rfl
       rw [e] at hψ'v
       exact (LinearEquiv.map_eq_zero_iff _).mp hψ'v
@@ -253,7 +253,7 @@ theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
   have hgu : φ g' (φ (h⁻¹ * z * h)⁻¹ v) = φ (h⁻¹ * z * h) (φ (h⁻¹ * z * h)⁻¹ v) := by
     have h1 := congrArg Subtype.val (hκ ⟨_, huV⟩)
     simp only [Submodule.coe_sub, Submodule.coe_smul, LinearMap.coe_restrict_apply, hT,
-      LinearEquiv.coe_coe] at h1
+      LinearEquiv.coe_toLinearMap] at h1
     rw [hz']
     exact sub_eq_iff_eq_add'.mp h1
   rw [map_mul, mul_apply_eq_comp, hgu, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -11,13 +13,6 @@ open Subgroup
 section General
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_eq_of_mem_sup {W T : Subgroup G} (hTW : T ≤ normalizer (W : Set G)) {x : G}
-    (hx : x ∈ W ⊔ T) : ∃ w ∈ W, ∃ τ ∈ T, w * τ = x := by
-  have hx' : x ∈ ((W ⊔ T : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left W T hTW] at hx'
-  obtain ⟨w, hw, τ, hτ, rfl⟩ := hx'
-  exact ⟨w, hw, τ, hτ, rfl⟩
 
 theorem eq_one_or_eq_of_mem_zpowers {t z : G} (htt : t * t = 1) (hz : z ∈ zpowers t) :
     1 = z ∨ t = z := by
@@ -32,7 +27,7 @@ theorem eq_one_or_eq_of_mem_zpowers {t z : G} (htt : t * t = 1) (hz : z ∈ zpow
 theorem exists_eq_or_eq_mul_of_mem_sup_zpowers {U : Subgroup G} {t v : G} (htt : t * t = 1)
     (htU : zpowers t ≤ normalizer (U : Set G)) (hv : v ∈ U ⊔ zpowers t) :
     ∃ u ∈ U, u = v ∨ u * t = v := by
-  obtain ⟨u, hu, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup htU hv
+  obtain ⟨u, hu, z, hz, rfl⟩ := linodd_mem_sup_decomp htU hv
   rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
   · exact ⟨u, hu, Or.inl (mul_one u).symm⟩
   · exact ⟨u, hu, Or.inr rfl⟩
@@ -55,25 +50,12 @@ theorem orderOf_le_of_ne_one [Finite G] {t y : G} (htt : t * t = 1) (hy : y ≠ 
   have h4 : 0 < orderOf y := orderOf_pos y
   omega
 
-theorem not_exists_normal_index_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by
-  rintro ⟨N, hN, hidx⟩
-  rcases hN.eq_bot_or_eq_top with rfl | rfl
-  · rw [index_bot] at hidx
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic G := isCyclic_of_prime_card hidx
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hc : IsMulCommutative G := inferInstance
-    exact hab (hc.is_comm.comm a b)
-  · rw [index_top] at hidx
-    exact absurd hidx (by norm_num)
-
 theorem relIndex_sup_zpowers_eq_two {W : Subgroup G} {t : G} (htW : t ∉ W)
     (htN : t ∈ normalizer (W : Set G)) (htt : t * t = 1) :
     W.relIndex (W ⊔ zpowers t) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
-  obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup (zpowers_le.mpr htN) hb
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  obtain ⟨w, hw, z, hz, rfl⟩ := linodd_mem_sup_decomp (zpowers_le.mpr htN) hb
   rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
   · rw [mul_one]
     exact Or.inr ⟨hw, fun h => htW (by simpa using mul_mem (inv_mem hw) h)⟩
@@ -169,11 +151,11 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
       intro w hw k u hu
       have e : w * (X ^ k * u) = (w * (X ^ k * u * (X ^ k)⁻¹)) * X ^ k := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mul_mem hw (hUW (hconjU _ (pow_mem hXT k) u hu))))
-        (mem_sup_right (pow_mem (mem_zpowers X) k))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem hw (hUW (hconjU _ (pow_mem hXT k) u hu))))
+        (Subgroup.mem_sup_right (pow_mem (mem_zpowers X) k))
     have htM : t ∉ W ⊔ zpowers X := by
       intro htM
-      obtain ⟨w, hw, z, hz, hwz⟩ := exists_mul_eq_of_mem_sup hXN htM
+      obtain ⟨w, hw, z, hz, hwz⟩ := linodd_mem_sup_decomp hXN htM
       obtain ⟨i, rfl⟩ := mem_powers_iff_mem_zpowers.mpr hz
       have hwT : w ∈ T := by
         have e : w = t * (X ^ i)⁻¹ := by rw [← hwz]; group
@@ -183,7 +165,7 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
       have hXiV : X ^ i ∈ U ⊔ zpowers t := by
         have e : X ^ i = w⁻¹ * t := by rw [← hwz]; group
         rw [e]
-        exact mul_mem (mem_sup_left (inv_mem hwU)) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (inv_mem hwU)) (Subgroup.mem_sup_right (mem_zpowers t))
       obtain ⟨r, hr⟩ := (hpowV i).mp hXiV
       have hXiU : X ^ i ∈ U := by
         rw [hr, pow_mul]
@@ -192,7 +174,7 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
     have hrel : (W ⊔ zpowers X).relIndex (W ⊔ T) = 2 := by
       rw [relIndex_eq_two_iff]
       refine ⟨t, htS, fun b hb => ?_⟩
-      obtain ⟨w, hw, τ, hτ, rfl⟩ := exists_mul_eq_of_mem_sup hTW hb
+      obtain ⟨w, hw, τ, hτ, rfl⟩ := linodd_mem_sup_decomp hTW hb
       obtain ⟨k, v, hv, rfl⟩ := hdec τ hτ
       obtain ⟨u, hu, rfl | rfl⟩ := exists_eq_or_eq_mul_of_mem_sup_zpowers htt htU hv
       · have hm := hbM w hw k u hu
@@ -213,13 +195,13 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
     · exact h1 g hgW
     · refine h3 _ (hMS hg) ?_ ?_ g rfl
       · intro hy
-        obtain ⟨w, hw, z, hz, hwz⟩ := exists_mul_eq_of_mem_sup (zpowers_le.mpr (hTW htT)) hy
+        obtain ⟨w, hw, z, hz, hwz⟩ := linodd_mem_sup_decomp (zpowers_le.mpr (hTW htT)) hy
         rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
         · exact hgW (by rw [← hwz, mul_one]; exact hw)
         · apply htM
           have e : t = w⁻¹ * (g⁻¹ * t * g) := by rw [← hwz]; group
           rw [e]
-          exact mul_mem (mem_sup_left (inv_mem hw)) hg
+          exact mul_mem (Subgroup.mem_sup_left (inv_mem hw)) hg
       · calc g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
           _ = 1 := by rw [htt]; group
   ·
@@ -236,7 +218,7 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
     have hXW : ∀ m : ℕ, X ^ m ∈ W → 2 * d ∣ m := by
       intro m hm
       have hmU : X ^ m ∈ U := hWT ▸ mem_inf.mpr ⟨hm, pow_mem hXT m⟩
-      obtain ⟨r, rfl⟩ := (hpowV m).mp (mem_sup_left hmU)
+      obtain ⟨r, rfl⟩ := (hpowV m).mp (Subgroup.mem_sup_left hmU)
       rcases Nat.even_or_odd r with ⟨s, rfl⟩ | ⟨s, rfl⟩
       · exact ⟨s, by ring⟩
       · exfalso
@@ -253,12 +235,12 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
       exact pow_mem (mem_zpowers _) s
     have hMdec : ∀ y ∈ W ⊔ zpowers (X ^ 2), ∃ w ∈ W, ∃ i : ℕ, y = w * X ^ (2 * i) := by
       intro y hy
-      obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup hX2N hy
+      obtain ⟨w, hw, z, hz, rfl⟩ := linodd_mem_sup_decomp hX2N hy
       obtain ⟨i, rfl⟩ := mem_powers_iff_mem_zpowers.mpr hz
       exact ⟨w, hw, i, by rw [pow_mul]⟩
     have hSdec : ∀ y ∈ W ⊔ T, ∃ w ∈ W, ∃ j : ℕ, y = w * X ^ j := by
       intro y hy
-      obtain ⟨w, hw, τ, hτ, rfl⟩ := exists_mul_eq_of_mem_sup hTW hy
+      obtain ⟨w, hw, τ, hτ, rfl⟩ := linodd_mem_sup_decomp hTW hy
       obtain ⟨k, v, hv, rfl⟩ := hdec τ hτ
       obtain ⟨u, hu, rfl | rfl⟩ := exists_eq_or_eq_mul_of_mem_sup_zpowers htt htU hv
       · refine ⟨w * (X ^ k * u * (X ^ k)⁻¹), mul_mem hw (hUW (hconjU _ (pow_mem hXT k) u hu)), k,
@@ -288,13 +270,13 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
       obtain ⟨w, hw, j, rfl⟩ := hSdec b hb
       rcases Nat.even_or_odd j with ⟨s, rfl⟩ | ⟨s, rfl⟩
       · have hm : w * X ^ (s + s) ∈ W ⊔ zpowers (X ^ 2) :=
-          mul_mem (mem_sup_left hw) (mem_sup_right (hev s))
+          mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (hev s))
         refine Or.inr ⟨hm, fun h => hXM ?_⟩
         have h' := mul_mem (inv_mem hm) h
         rwa [inv_mul_cancel_left] at h'
       · have hm : w * X ^ (2 * s + 1) * X ∈ W ⊔ zpowers (X ^ 2) := by
           rw [mul_assoc, ← pow_succ, show 2 * s + 1 + 1 = (s + 1) + (s + 1) by ring]
-          exact mul_mem (mem_sup_left hw) (mem_sup_right (hev (s + 1)))
+          exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (hev (s + 1)))
         refine Or.inl ⟨hm, fun h => hXM ?_⟩
         have h' := mul_mem (inv_mem h) hm
         rwa [inv_mul_cancel_left] at h'
@@ -303,7 +285,7 @@ theorem exists_normal_index_two_of_ending {W T U : Subgroup G} {t : G}
       obtain ⟨w, hw, j, rfl⟩ := hSdec y hy
       have hjodd : Odd j := by
         rcases Nat.even_or_odd j with ⟨s, rfl⟩ | h
-        · exact absurd (mul_mem (mem_sup_left hw) (mem_sup_right (hev s))) hyM
+        · exact absurd (mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (hev s))) hyM
         · exact h
       have hXo : orderOf X ≤ 2 * d := Nat.le_of_dvd (by omega) (orderOf_dvd_of_pow_eq_one hX2d)
       obtain ⟨w', hw', hpow⟩ := exists_pow_mul_pow_eq (hTW hXT) hw j (orderOf (w * X ^ j))
@@ -339,28 +321,6 @@ end Transfer
 section Squares
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem eq_of_sq_eq_one_of_isCyclic {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] {z₁ z₂ : Q}
-    (h₁ : z₁ ^ 2 = 1) (h₂ : z₂ ^ 2 = 1) (h₁1 : z₁ ≠ 1) (h₂1 : z₂ ≠ 1) : z₁ = z₂ := by
-  classical
-  let _ : Fintype Q := Fintype.ofFinite Q
-  by_contra hne
-  have hle := IsCyclic.card_pow_eq_one_le (α := Q) (n := 2) (by norm_num)
-  have hsub : ({1, z₁, z₂} : Finset Q) ⊆ Finset.univ.filter (fun a : Q => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact h₁
-    · exact h₂
-  have h3 : ({1, z₁, z₂} : Finset Q).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hne]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm h₁1, Ne.symm h₂1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem sq_eq_sq_of_isCyclic_quotient {T V : Subgroup G} [(V.subgroupOf T).Normal] (hcyc : IsCyclic (T ⧸ V.subgroupOf T))
     (hV2 : ∀ v ∈ V, v * v = 1) {a b : G} (ha : a ∈ T) (hb : b ∈ T) (hab : a * b = b * a)
@@ -454,7 +414,7 @@ theorem sq_eq_sq_of_isSylow {K T : Subgroup G}
     exact (hab'.zpow_left k).eq
   have hH4 : ∀ h ∈ H, h ^ 4 = 1 := by
     intro h hh
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_eq_of_mem_sup hab'N hh
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := linodd_mem_sup_decomp hab'N hh
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx₁
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hx₂
     have ha4' : a' ^ 4 = 1 := Subtype.ext ha4
@@ -475,8 +435,8 @@ theorem sq_eq_sq_of_isSylow {K T : Subgroup G}
     have h1 := hmem z hz
     rw [hP, mem_subgroupOf] at h1
     simpa using h1
-  have ha' := hT' a' (mem_sup_left (mem_zpowers a'))
-  have hb' := hT' b' (mem_sup_right (mem_zpowers b'))
+  have ha' := hT' a' (Subgroup.mem_sup_left (mem_zpowers a'))
+  have hb' := hT' b' (Subgroup.mem_sup_right (mem_zpowers b'))
   have hconj4 : ∀ x : G, x ^ 4 = 1 → ((c : G) * x * (c : G)⁻¹) ^ 4 = 1 := fun x hx => by
     rw [conj_pow, hx, mul_one, mul_inv_cancel]
   have hconj2 : ∀ x : G, x ^ 2 ≠ 1 → ((c : G) * x * (c : G)⁻¹) ^ 2 ≠ 1 := fun x hx h => by

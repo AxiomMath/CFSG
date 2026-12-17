@@ -19,17 +19,16 @@ public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -115,10 +114,10 @@ theorem not_sq_five_dvd_card_CJ_three
     CFSG.Sporadic.HNSchreier.card_CJ_s3
   rcases (CFSG.Sporadic.HNSchreier.order_three_classes w).1 hw with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← hc, card_centralizer_conj, h544]
+    rw [← hc, natCard_centralizer_conj, h544]
     norm_num
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← hc, card_centralizer_conj, h29160]
+    rw [← hc, natCard_centralizer_conj, h29160]
     norm_num
 
 theorem hnFiveRest_of_orders

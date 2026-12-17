@@ -88,11 +88,6 @@ theorem w10_mul_comm_22_sd4 (x y : Wn 10) : x * y = y * x := mul_comm x y
 
 theorem w10_inv_inv_22_sd4 (x : Wn 10) : x⁻¹⁻¹ = x := inv_inv x
 
-theorem toW10_inv22_sd4 (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m := by
-  have h := toW_xor 10 m m
-  rw [Nat.xor_self, toW_zero] at h
-  exact inv_eq_of_mul_eq_one_right h.symm
-
 section Group22
 
 noncomputable def rhoA22_sd4 : MulAut (Wn 10) := rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩
@@ -158,13 +153,13 @@ def Sst22_sd4 : Subgroup (MulAut (Wn 10)) where
 theorem rhoA22_mem_Sst_sd4 : rhoA22_sd4 ∈ Sst22_sd4 := by
   intro v
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
-  rw [rhoA22_act_sd4, toW10_inv22_sd4, ← toW_xor]
+  rw [rhoA22_act_sd4, RonanH154.ftc_inv_self, ← toW_xor]
   exact toW_mem_maskSub (c_gen_mask22_sd4 m hm).1
 
 theorem rhoB22_mem_Sst_sd4 : rhoB22_sd4 ∈ Sst22_sd4 := by
   intro v
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
-  rw [rhoB22_act_sd4, toW10_inv22_sd4, ← toW_xor]
+  rw [rhoB22_act_sd4, RonanH154.ftc_inv_self, ← toW_xor]
   exact toW_mem_maskSub (c_gen_mask22_sd4 m hm).2
 
 theorem rhoA22_mem_P_sd4 : rhoA22_sd4 ∈ imgC hbQ :=
@@ -217,12 +212,12 @@ theorem comm_le_M22_sd4 : comm_sd4 (imgC hbQ) ≤ maskSub 10 N0L22_sd4 := by
 theorem gen_mem_comm22_sd4 (i : ℕ) : toW 10 (actM cA22_sd4 (2 ^ i) ^^^ 2 ^ i) ∈ comm_sd4 (imgC hbQ) := by
   have h1 : rhoA22_sd4 (toW 10 (2 ^ i)) * (toW 10 (2 ^ i))⁻¹ ∈ comm_sd4 (imgC hbQ) :=
     Subgroup.subset_closure ⟨rhoA22_sd4, rhoA22_mem_P_sd4, toW 10 (2 ^ i), rfl⟩
-  rwa [rhoA22_act_sd4, toW10_inv22_sd4, ← toW_xor] at h1
+  rwa [rhoA22_act_sd4, RonanH154.ftc_inv_self, ← toW_xor] at h1
 
 theorem genB_mem_comm22_sd4 (i : ℕ) : toW 10 (actM cB22_sd4 (2 ^ i) ^^^ 2 ^ i) ∈ comm_sd4 (imgC hbQ) := by
   have h1 : rhoB22_sd4 (toW 10 (2 ^ i)) * (toW 10 (2 ^ i))⁻¹ ∈ comm_sd4 (imgC hbQ) :=
     Subgroup.subset_closure ⟨rhoB22_sd4, rhoB22_mem_P_sd4, toW 10 (2 ^ i), rfl⟩
-  rwa [rhoB22_act_sd4, toW10_inv22_sd4, ← toW_xor] at h1
+  rwa [rhoB22_act_sd4, RonanH154.ftc_inv_self, ← toW_xor] at h1
 
 theorem combos_mem_sub22_sd4 (H : Subgroup (Wn 10)) :
     ∀ (l : List ℕ), (∀ a ∈ l, toW 10 a ∈ H) → ∀ m ∈ combos l, toW 10 m ∈ H
@@ -266,7 +261,7 @@ theorem irr22_sd4 (C : Subgroup (Wn 10)) (hUC : UC ≤ C) (hCM : C ≤ maskSub 1
   · exact Or.inl hCU
   right
   have hlt : UC < C := lt_of_le_of_ne hUC (Ne.symm hCU)
-  obtain ⟨c, hcC, hcU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨c, hcC, hcU⟩ := _root_.exists_mem_notMem_of_lt hlt
   obtain ⟨m, hm, rfl⟩ := hCM hcC
   have hmU : m ∉ combos hbU0Basis := fun h => hcU (toW_mem_maskSub h)
   obtain ⟨r, hr, hmr⟩ := c_red22_sd4 m hm hmU
@@ -320,7 +315,7 @@ theorem nonab22_sd4 : ∃ p ∈ imgC hbQ, ∃ q ∈ imgC hbQ, ∃ n ∈ maskSub 
   have hlt2 : ∀ m, actM cBi22_sd4 m < 2 ^ 10 := fun m => actM_lt c_lt_cBi22_sd4 m
   rw [e1]
   simp only [MulAut.mul_apply]
-  rw [rhoA22_inv_sd4 3 h3, rhoB22_inv_sd4 _ (hlt1 3), rhoA22_act_sd4, rhoB22_act_sd4, toW10_inv22_sd4, ← toW_xor]
+  rw [rhoA22_inv_sd4 3 h3, rhoB22_inv_sd4 _ (hlt1 3), rhoA22_act_sd4, rhoB22_act_sd4, RonanH154.ftc_inv_self, ← toW_xor]
   intro h
   obtain ⟨m, hm, hmk⟩ := h
   have hm_eq := toW_inj (combos_lt hbU0Basis_lt m hm) c_nonab22_lt_sd4 hmk

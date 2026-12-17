@@ -15,24 +15,14 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 namespace TwistedDiag
 
 
-theorem weyl_smul_neg (w : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
-    w • (-x) = -(w • x) := by
-  rw [← weylMatrix_mulVec, Matrix.mulVec_neg, weylMatrix_mulVec]
-
 theorem permLattice_neg' (x : Fin Tag.E6.rank → ℤ) :
     permLattice e6Rho (-x) = -(permLattice e6Rho x) := rfl
 
-theorem permLattice_permLattice' (x : Fin Tag.E6.rank → ℤ) :
-    permLattice e6Rho (permLattice e6Rho x) = x := by
-  funext i
-  simp only [permLattice, Function.comp_apply]
-  rw [CFSG.RankThree.E6.e6Rho_symm, show e6Rho (e6Rho i) = i by revert i; decide]
-
 theorem twE6W0_smul_smul (x : Fin Tag.E6.rank → ℤ) : twE6W0 • (twE6W0 • x) = x := by
-  rw [twE6W0_smul, twE6W0_smul, permLattice_neg', neg_neg, permLattice_permLattice']
+  rw [twE6W0_smul, twE6W0_smul, permLattice_neg', neg_neg, CFSG.RankThree.E6.permLattice_e6Rho_e6Rho]
 
 theorem twE6W0_mul_self : twE6W0 * twE6W0 = 1 :=
-  eq_of_smul_single_eq fun j => by
+  LieType.Chevalley.ext_single fun j => by
     rw [mul_smul, twE6W0_smul_smul, one_smul]
 
 theorem twE6W0_inv : twE6W0⁻¹ = twE6W0 := inv_eq_of_mul_eq_one_right twE6W0_mul_self
@@ -45,21 +35,17 @@ theorem delta_smul_permLattice (w : WeylGroup Tag.E6) (v : Fin Tag.E6.rank → �
 
 theorem w0_mul_delta_mul_w0_inv (w : WeylGroup Tag.E6) :
     twE6W0 * delta w * twE6W0⁻¹ = w :=
-  eq_of_smul_single_eq fun j => by
+  LieType.Chevalley.ext_single fun j => by
     rw [twE6W0_inv, mul_smul, mul_smul]
     generalize (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = x
     calc twE6W0 • (delta w • (twE6W0 • x)) = twE6W0 • (delta w • (-(permLattice e6Rho x))) := by
           rw [twE6W0_smul x]
       _ = twE6W0 • (-(permLattice e6Rho (w • x))) := by
-          rw [weyl_smul_neg, delta_smul_permLattice]
+          rw [Solomon.Coordinator.ChevQ.E6Three.twLine_weyl_smul_neg, delta_smul_permLattice]
       _ = w • x := by
-          rw [twE6W0_smul, permLattice_neg', neg_neg, permLattice_permLattice']
+          rw [twE6W0_smul, permLattice_neg', neg_neg, CFSG.RankThree.E6.permLattice_e6Rho_e6Rho]
 
 variable {Ω : Type} [Field Ω] (Fr : Ω →+* Ω)
-
-theorem canonicalRep_mem_monomial (w : WeylGroup Tag.E6) :
-    canonicalRep (coxeterSystem Tag.E6) Ω w ∈ monomialSubgroup Tag.E6 Ω :=
-  Subgroup.mem_sup_right (canonicalRep_mem_closure _ _ w)
 
 theorem n0_mem_monomial : n0 Ω ∈ monomialSubgroup Tag.E6 Ω := canonicalRep_mem_monomial _
 
@@ -159,7 +145,7 @@ theorem card_monomial_thetaFixed [IsAlgClosed Ω] {q : ℕ} (hFr : ∀ c, Fr c =
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ρN.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρN hsurj).toEquiv, hkerN,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTle).toEquiv, natCard_thetaTorus hq,
-    CFSG.RankThree.E6.card_weylGroup_E6] at h1
+    Timmesfeld.Tables.T1b.card_weylGroup_E6] at h1
   rw [h1]
   ring
 

@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFitting
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Open.SplitBNPair
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.FFC7G
@@ -33,12 +32,11 @@ public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BlockSolvableTransfer
 import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseRadical
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -52,20 +50,16 @@ section Bar
 
 variable {G : Type} [Group G]
 
-theorem barM_mono {X A B : Subgroup G} (h : A ≤ B) : barM X A ≤ barM X B := fun γ hγ => by
-  obtain ⟨x, hx, rfl⟩ := mem_barM_iff.mp hγ
-  exact barHom_mem_barM (h hx)
-
 theorem isSubnormal_barM {X A K : Subgroup G} (h : IsSubnormal A K) (hK : K ≤ X) :
     IsSubnormal (barM X A) (barM X K) := by
   induction h with
   | refl => exact IsSubnormal.refl _
   | @step H M K hle hN hMK ih =>
     have hMX : M ≤ X := (A3.subnormal_le hMK).trans hK
-    refine IsSubnormal.step (barM_mono hle) ?_ (ih hK)
+    refine IsSubnormal.step (AGLEmbedding.barM_mono hle) ?_ (ih hK)
     have hM : M ≤ Subgroup.normalizer (H : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (barM_mono hle)]
+    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (AGLEmbedding.barM_mono hle)]
     intro γ hγ
     obtain ⟨x, hx, rfl⟩ := mem_barM_iff.mp hγ
     exact barHom_mem_normalizer_of_mem (hM hx)
@@ -73,29 +67,6 @@ theorem isSubnormal_barM {X A K : Subgroup G} (h : IsSubnormal A K) (hK : K ≤ 
 end Bar
 
 section Equiv
-
-theorem nonempty_mulEquiv_of_ker_eq {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* B)
-    (g : A →* C) (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (hk : f.ker = g.ker) : Nonempty (B ≃* C) :=
-  ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq hk).trans
-      (QuotientGroup.quotientKerEquivOfSurjective g hg))⟩
-
-theorem open_isQuasisimple_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (h : CFSG.Open.IsQuasisimple H) : CFSG.Open.IsQuasisimple K := by
-  obtain ⟨hc, hs⟩ := h
-  refine ⟨?_, ?_⟩
-  · have h1 : (commutator H).map e.toMonoidHom = commutator K := by
-      simp only [commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-    rw [← h1, hc, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-  · exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center H) (Subgroup.center K) e
-        (Subgroup.map_center_eq e))).mp hs
-
-theorem open_isQuasisimple_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 end Equiv
 
@@ -151,12 +122,6 @@ theorem comm_mul_central_right (r z w : Γ) (h : z * w = w * z) : ⁅r * z, w⁆
   calc ⁅r * z, w⁆ = r * (z * w * z⁻¹) * r⁻¹ * w⁻¹ := by simp only [commutatorElement_def]; group
     _ = ⁅r, w⁆ := by rw [h1]; simp only [commutatorElement_def]
 
-theorem comm_mul_central_left (a b z : Γ) (h : z * a = a * z) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h1 : z * a⁻¹ * z⁻¹ = a⁻¹ := ((show Commute z a from h).inv_right).mul_inv_cancel
-  calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h1]; simp only [commutatorElement_def]
-
 theorem perfect_eq_bot_of_decomp [Finite Γ] {L R K : Subgroup Γ} (hR : IsPGroup 2 R) (hRL : R ≤ L)
     (hK : ⁅K, K⁆ = K) (hdec : ∀ k ∈ K, k ∈ R ⊔ centerIn L) : K = ⊥ := by
   have hKR : K ≤ R := by
@@ -168,7 +133,7 @@ theorem perfect_eq_bot_of_decomp [Finite Γ] {L R K : Subgroup Γ} (hR : IsPGrou
     have e1 : ⁅r * z, r' * z'⁆ = ⁅r, r' * z'⁆ :=
       comm_mul_central_right r z _ ((mem_centerIn hz).2 _ hr'z')
     have e2 : ⁅r, r' * z'⁆ = ⁅r, r'⁆ :=
-      comm_mul_central_left r r' z' ((mem_centerIn hz').2 r (hRL hr))
+      ed_comm_right r r' z' ((mem_centerIn hz').2 r (hRL hr))
     have hc : ⁅r, r'⁆ ∈ R := by
       simpa [commutatorElement_def] using
         R.mul_mem (R.mul_mem (R.mul_mem hr hr') (R.inv_mem hr)) (R.inv_mem hr')

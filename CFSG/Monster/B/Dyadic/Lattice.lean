@@ -4,8 +4,10 @@ public import CFSG.Monster.B.Dyadic.Data
 public import Mathlib.LinearAlgebra.FreeModule.ModN
 public import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
 public import Mathlib.Algebra.BigOperators.Field
-public import Certificates.Certificate3106
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Two
+import Certificates.Kernel.BabyMonster.Conj
+import Certificates.Kernel.BabyMonster.Facts3106
 
 public section
 
@@ -42,10 +44,6 @@ theorem Bq_diag
   push_cast
   rw [e]
   field_simp
-
-theorem list_sum_range (f : ℕ → ℕ) : ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by rw [List.sum_range_succ, Finset.sum_range_succ, list_sum_range f n]
 
 theorem diag_stats :
     (List.range 8).map (expCountOf diagExpK) = [0, 12, 284, 993, 1782, 1035, 243, 22] ∧
@@ -297,20 +295,13 @@ theorem Bzq_isUpperTriangular :
   change (Bz i j : ℚ) = 0
   rw [← Bmat_apply, Bmat_lower (show j < i from h), Int.cast_zero]
 
-theorem isUnit_det_Bzq : IsUnit Bzq.det := by
-  rw [Matrix.det_of_isUpperTriangular Bzq_isUpperTriangular]
-  refine isUnit_iff_ne_zero.2 (Finset.prod_ne_zero_iff.2 fun i _ => ?_)
-  change (Bz i i : ℚ) ≠ 0
-  rw [← Bmat_apply, Bmat_diag]
-  positivity
-
 theorem Cnum_mul_Bzq (g : Fin 26) : Cnum g * Bzq = Bzq * Mq g := by
-  rw [Cnum, Matrix.mul_assoc (Bzq * Mq g), Matrix.nonsing_inv_mul (A := Bzq) isUnit_det_Bzq,
+  rw [Cnum, Matrix.mul_assoc (Bzq * Mq g), Matrix.nonsing_inv_mul (A := Bzq) CertificateChecks.KernelBM.Dy.bzq_unit,
     Matrix.mul_one]
 
 theorem Cnum_num (g : Fin 26) (i t : Fin 4371) :
     ((Cnum g i t).num : ℚ) = Cnum g i t :=
-  Rat.intCast_num_of_den_eq_one (Certificates.certificate3106 g i t)
+  Rat.intCast_num_of_den_eq_one (CertificateChecks.KernelBM.Dy.fact3106_of g i t)
 
 theorem ell_image
     (g : Fin 26) (N : V →ₗ[ℚ] V)

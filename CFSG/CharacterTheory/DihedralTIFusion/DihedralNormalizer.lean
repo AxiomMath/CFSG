@@ -44,15 +44,6 @@ namespace CFSG.DihedralTIFusion
 
 variable {G : Type*} [Group G] {W : Subgroup G} {u : G}
 
-theorem eq_one_of_mul_self_eq_one_of_odd (hWodd : Odd (Nat.card W)) {w : G} (hw : w ∈ W)
-    (hww : w * w = 1) : w = 1 := by
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hww)
-  have hW : orderOf w ∣ Nat.card W := Subgroup.orderOf_dvd_natCard W hw
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hW
-    exact absurd (even_iff_two_dvd.mpr hW) (Nat.not_even_iff_odd.mpr hWodd)
-
 theorem exists_mul_self_eq_of_odd (hWodd : Odd (Nat.card W)) {w : G} (hw : w ∈ W) :
     ∃ v ∈ W, v * v = w := by
   obtain ⟨k, hk⟩ := hWodd

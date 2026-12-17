@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.Quasithin.SmithC27
 open CFSG.Quasithin
 
 section Alt6
-
-theorem card_of_isHat_alt6 {Γ : Type} [Group Γ] (hΓ : IsHat Γ ↥(alternatingGroup (Fin 6))) :
-    Nat.card Γ = 1080 := by
-  obtain ⟨-, hZ, ⟨e⟩⟩ := hΓ
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Γ),
-    Nat.card_congr e.toEquiv, CFSG.QuasithinUnique.Setup.X3.card_alt6, hZ]
 
 theorem index_cases_of_alt6 {Γ : Type*} [Group Γ] (e : Γ ≃* ↥(alternatingGroup (Fin 6)))
     (P : Subgroup Γ) : P.index = 1 ∨ (6 ≤ P.index ∧ P.index ≠ 9) := by
@@ -86,8 +81,8 @@ theorem eq_one_of_fixSub_eq_top {ρ : Γ →* Matrix.GeneralLinearGroup (Fin 3) 
   have hx : ∀ x : Fin 3 → F,
       ((ρ t : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec x = x :=
     fun x => (h ▸ Submodule.mem_top : x ∈ fixSub ρ T) t ht
-  refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => ?_))
-  rw [Matrix.toLin'_apply, hx, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+  refine Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_))
+  rw [Matrix.mulVecLin_apply, hx, Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 @[expose] def stabGL (W : Submodule F (Fin 3 → F)) :
     Subgroup (Matrix.GeneralLinearGroup (Fin 3) F) where

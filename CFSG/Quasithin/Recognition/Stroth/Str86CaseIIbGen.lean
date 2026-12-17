@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModChief
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOneNat2
 public import CFSG.LocalAnalysis.WeakClosure81.TwoConjugateL2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +26,7 @@ theorem relIndex_le_of_inf_centralizer_le {V N L C : Subgroup G}
     rw [inf_comm] at h
     exact h.symm
   have hrelCN : N.relIndex C ≤ N.relIndex V :=
-    Subgroup.relIndex_le_of_le_right hCV (D15Proof.relIndex_ne_zero N V)
+    Subgroup.relIndex_le_of_le_right hCV (relIndex_ne_zero_of_finite' N V)
   have hcardIn : Nat.card ↥(C ⊓ N) ≤ Nat.card ↥L := Subgroup.card_le_of_le hCNL
   have hineq : Nat.card ↥C ≤ N.relIndex V * Nat.card ↥L := by
     rw [hCcard]
@@ -51,7 +52,7 @@ theorem relIndex_le_of_inf_centralizer_le {V N L C : Subgroup G}
       _ = Nat.card ↥V := h2
       _ ≤ C.relIndex V * (N.relIndex V * Nat.card ↥L) := h1
   exact Nat.le_of_mul_le_mul_right h3
-    (Nat.mul_pos (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero N V)) Nat.card_pos)
+    (Nat.mul_pos (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' N V)) Nat.card_pos)
 
 theorem str86_caseIIb_generation
     {L1 L2 S : Subgroup G} (hF : F112HypW L1 L2 S)
@@ -79,7 +80,7 @@ theorem str86_caseIIb_generation
     exact str86_isL2Quot_u3H hF hL2
   have hQcore : pCore 2 ↥H = Q.subgroupOf H := by
     ext x
-    rw [CFSG.Quasithin.F1.mem_pCore_iff_coe,
+    rw [A38c8.mem_pCore_iff_coe',
       show pCoreOf 2 H = Q from by rw [hH, hQ]; exact str86_pCoreOf_u3H hF]
     rfl
   let π : ↥H →* oTwoQuot ↥H := QuotientGroup.mk' (pCore 2 ↥H)
@@ -212,7 +213,7 @@ theorem str86_caseIIb_sq_le_relIndex
   have hQZ : Q ≤ Subgroup.centralizer (Z : Set G) := by
     rw [hQ, hZ]
     exact SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
-  have hZH : Z ≤ H := (omegaOneCenterOf_le Q).trans hQH
+  have hZH : Z ≤ H := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Q).trans hQH
   have hZnorm : H ≤ Subgroup.normalizer (Z : Set G) := by
     rw [hH, hZ]
     exact str86_z2_normal_u3H L1 L2 S
@@ -260,7 +261,7 @@ theorem str86_caseIIb_sq_le_relIndex
     exact SmithC27.isElemAbelian_omegaOneCenterOf Q
   have hZleQ : Z ≤ Q := by
     rw [hZ, hQ]
-    exact omegaOneCenterOf_le (Q2 L1 L2 S)
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)
   have hsecZ : CFSG.Quasithin.F53Mod.IsSec H ⊥ Z :=
     { le := bot_le
       normN := hZnorm

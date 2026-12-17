@@ -4,8 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Model
 import all CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRows
 public import CFSG.Quasithin.Background.F1Amalgam
-public import Certificates.Certificate40701
 public import CFSG.Quasithin.Background.F2Equiv
+import Certificates.Kernel.J2Dc.LatD
+public import Certificates.Data.J2Y9K
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat CFSG.Quasit
 
 theorem row_eq {j : ℕ} (hj : j < 5) :
     defaultRow 7 j2LatD j2OtD j = J2Y9K.mems.getD j ⟨0, 0, 0⟩ := by
-  have hm := Certificates.certificate40701.1.2
+  have hm := KD.J2Dc.j2D_y9.1.2
   calc defaultRow 7 j2LatD j2OtD j
       = ((List.range 5).map (defaultRow 7 j2LatD j2OtD)).getD j ⟨0, 0, 0⟩ := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
@@ -26,7 +27,7 @@ theorem row_eq {j : ℕ} (hj : j < 5) :
 
 theorem memStmt_Y {j : ℕ} (hj : j < 5) : MemStmt (j2CtxA.Y j) (J2Y9K.mems.getD j ⟨0, 0, 0⟩) := by
   have hJ : j2CtxA.J = 5 := j2A_J
-  have h := j2CtxA.memStmt_default (Ot := j2OtD) Certificates.certificate40701.1.1
+  have h := j2CtxA.memStmt_default (Ot := j2OtD) KD.J2Dc.j2D_y9.1.1
     (j := j) (by omega)
   have hrow : defaultRow j2CtxA.k j2CtxA.D j2OtD j = J2Y9K.mems.getD j ⟨0, 0, 0⟩ := row_eq hj
   rwa [hrow] at h
@@ -43,11 +44,11 @@ theorem card_pCoreOf_Y3 : Nat.card (pCoreOf 2 (j2CtxA.Y 3)) = 2 ^ 5 :=
 
 theorem Y4_le_Y2 : j2CtxA.Y 4 ≤ j2CtxA.Y 2 := by
   have hJ : j2CtxA.J = 5 := j2A_J
-  exact j2CtxA.gensIn_le (by omega) (by omega) Certificates.certificate40701.2.1
+  exact j2CtxA.gensIn_le (by omega) (by omega) KD.J2Dc.j2D_y9.2.1
 
 theorem Y1_le_Y3 : j2CtxA.Y 1 ≤ j2CtxA.Y 3 := by
   have hJ : j2CtxA.J = 5 := j2A_J
-  exact j2CtxA.gensIn_le (by omega) (by omega) Certificates.certificate40701.2.2
+  exact j2CtxA.gensIn_le (by omega) (by omega) KD.J2Dc.j2D_y9.2.2
 
 theorem overgroup {Z : Subgroup ↥CFSG.Sporadic.J2.J} (hSZ : j2CtxA.S ≤ Z) :
     Z = ⊤ ∨ ∃ j < 5, Z = j2CtxA.Y j ∧ Nat.card Z = (#[1, 3, 9, 15, 3] : Array ℕ)[j]! * 2 ^ 7 := by

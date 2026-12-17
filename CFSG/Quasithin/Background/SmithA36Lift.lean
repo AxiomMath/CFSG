@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +13,6 @@ open scoped commutatorElement
 section InvolutionLift
 
 variable {E G : Type*} [Group E] [Group G] {π : E →* G}
-
-theorem eq_one_of_sq_eq_one_of_odd {z : E} (hz : z ^ 2 = 1) (hodd : Odd (orderOf z)) : z = 1 := by
-  by_contra h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [orderOf_eq_prime hz h] at hodd
-  exact Nat.not_odd_iff_even.mpr even_two hodd
 
 theorem exists_lift_sq_eq_one (hodd : ∀ z ∈ π.ker, Odd (orderOf z)) {y : E} (hy : π y ^ 2 = 1) :
     ∃ x : E, π x = π y ∧ x ^ 2 = 1 := by

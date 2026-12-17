@@ -129,3 +129,19 @@ abbrev sp6Rep4 : Equiv.Perm (Fin 36) := sp6InvReps.getD 3 1
     (reps.map toTable).all (ordTest 36 4)
 
 end CFSG.EvenSmallLie.Sp6
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W.Sp62S
+open CFSG
+open CFSG.Certificates
+open CFSG.Sporadic.Schreier
+open CFSG.EvenSmallLie.Sp6
+
+public theorem valid_of_centCheck {Q : RawSchreierDatum 36} {c : ℕ}
+    {gs reps : List (Equiv.Perm (Fin 36))} {r : Equiv.Perm (Fin 36)}
+    (h : centCheck Q c gs reps r = true) : ValidSchreier Q := by
+  simp only [centCheck, Bool.and_eq_true] at h
+  exact h.1.1.1.1.1
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W.Sp62S

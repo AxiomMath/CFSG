@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.GroupTheory.SolvableHallNodes
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_conj_mem_of_odd_card {G : Type*} [Group G] [Finite G] {N D D₃ A
   have hNB : N ≤ B := le_sup_left
   have hAB : A ≤ B := le_sup_right
   have hBcard : Nat.card B = Nat.card N * Nat.card A :=
-    card_sup_eq_mul_of_le_normalizer
+    LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot
       (by rw [Subgroup.normalizer_eq_top]; exact le_top) hNA
   let N' : Subgroup B := N.subgroupOf B
   let A' : Subgroup B := A.subgroupOf B

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1320.RowData
 public import CFSG.RankThree.PartOne.K1320.Assemble
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -69,11 +70,11 @@ theorem kf1320U'_of_inputs
   refine ⟨kZero p E t₁, kZero p E t₂, kZero p E t₃, kfKt_of_kfAt hKA₁, kfKt_of_kfAt hKA₂,
     kfKt_of_kfAt hKA₃, ?_, ?_, ?_⟩
   · exact chain_comm_clause hS h133 hDist h hF hF13 hT hEA hn8 hz hch hw hs₁ hs₁L hA1 hKA₃
-      (hpf.trans (S13K.two_pow_sub_one_dvd_mul f 2))
+      (hpf.trans (two_pow_sub_one_dvd f 2))
   · exact chain_pair_L3 hGA hS h133 h hF hF13 hT hEA hn8 hz hch hKA₂
       (PAIR22.pairLift_of_kfAt hKA₃)
   · have hLmod : StatedClassicalModel ↥L .PSU 4 2 f :=
-      statedClassicalModel_of_equiv
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot) hmodel
     exact chain_sup_model hw hgen hLmod
 

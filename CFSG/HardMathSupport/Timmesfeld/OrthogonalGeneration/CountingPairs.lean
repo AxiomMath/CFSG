@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.CountingZeros
 public import CFSG.ClassicalGroups.Orthogonal.FixedHypPair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -15,17 +18,6 @@ section Pairs
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-lemma zmod2_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a; decide
-
-lemma add_self_zmod2 (g : V) : g + g = 0 := by
-  rw [← two_smul (ZMod 2) g]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-lemma map_add_eq (f e : V) : Q (f + e) = Q f + Q e + polar Q f e := by
-  rw [polar]; ring
-
 section Fiber
 
 variable [Fintype V]
@@ -35,7 +27,7 @@ lemma four_mul_card_fiber (hQ : (polarBilin Q).Nondegenerate) {e : V} (he0 : e �
     4 * (univ.filter fun f => Q f = 0 ∧ polar Q e f = 1).card = Fintype.card V := by
   classical
   obtain ⟨g, hg⟩ := exists_polar_ne_zero hQ he0
-  have hg1 : polar Q e g = 1 := zmod2_eq_one_of_ne_zero hg
+  have hg1 : polar Q e g = 1 := zmod_two_eq_one hg
   set S0 := univ.filter fun f : V => polar Q e f = 0 with hS0
   set S1 := univ.filter fun f : V => polar Q e f = 1 with hS1
   have hcard : Fintype.card V = S0.card + S1.card := by
@@ -48,7 +40,7 @@ lemma four_mul_card_fiber (hQ : (polarBilin Q).Nondegenerate) {e : V} (he0 : e �
       constructor
       · intro h
         by_contra h'
-        exact h (zmod2_eq_one_of_ne_zero h')
+        exact h (zmod_two_eq_one h')
       · intro h h'
         rw [h] at h'
         exact absurd h' (by decide)
@@ -66,7 +58,7 @@ lemma four_mul_card_fiber (hQ : (polarBilin Q).Nondegenerate) {e : V} (he0 : e �
       · simp only [hS0, hS1, mem_filter, mem_univ, true_and] at hb ⊢
         rw [polar_add_right, hb, hg1]
         decide
-      · rw [add_assoc, add_self_zmod2, add_zero]
+      · rw [add_assoc, f2_add_self, add_zero]
   have hA : (univ.filter fun f => Q f = 0 ∧ polar Q e f = 1) = S1.filter fun f => Q f = 0 := by
     ext f
     simp only [hS1, mem_filter, mem_univ, true_and]
@@ -92,10 +84,10 @@ lemma four_mul_card_fiber (hQ : (polarBilin Q).Nondegenerate) {e : V} (he0 : e �
         · rw [polar_add_right, h1, polar_self_eq_zero heQ]
           simp
         · rw [map_add_eq, heQ, polar_comm, h1]
-          have h2' : Q b = 1 := zmod2_eq_one_of_ne_zero h2
+          have h2' : Q b = 1 := zmod_two_eq_one h2
           rw [h2']
           decide
-      · rw [add_assoc, add_self_zmod2, add_zero]
+      · rw [add_assoc, f2_add_self, add_zero]
   rw [hA]
   omega
 

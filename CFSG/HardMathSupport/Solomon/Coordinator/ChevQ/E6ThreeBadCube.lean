@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCoreAssembly
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofWeylWord
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 

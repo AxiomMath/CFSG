@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12a
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input185
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -64,7 +68,7 @@ theorem centralizer_le_layerJoin (h : Input185.Input7_10_1) {p : ℕ} [hp : Fact
   set Y : Subgroup X := Lemma114Layer.layerOf X ⊔ CFSG.pCore p X with hYdef
   set T : Subgroup X := (S : Subgroup X) ⊓ Y with hTdef
   have hBN : B ≤ Subgroup.normalizer (T : Set X) := by
-    refine Lemma114Layer.le_normalizer_of_conj fun w hw y hy => ?_
+    refine W_le_normalizer_of fun w hw y hy => ?_
     obtain ⟨hyS, hyY⟩ := Subgroup.mem_inf.1 hy
     exact Subgroup.mem_inf.2 ⟨(S : Subgroup X).mul_mem ((S : Subgroup X).mul_mem (hBS hw) hyS)
       ((S : Subgroup X).inv_mem (hBS hw)), hYn.conj_mem y hyY w⟩
@@ -108,7 +112,7 @@ theorem centralizer_le_layerJoin (h : Input185.Input7_10_1) {p : ℕ} [hp : Fact
       rw [Subgroup.mem_centralizer_iff]
       intro t ht
       exact (Subgroup.mem_centralizer_iff.1
-        (CFSG.LocalAnalysis.GLTheoremA.lstar_glaPPrimeCoreOf_le p _ hx)) t (hTB ht)
+        (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hx)) t (hTB ht)
     have hSE : CFSG.Open.fusionIsSylowIn p ((S : Subgroup X) ⊓ Lemma114Layer.layerOf X)
         (Lemma114Layer.layerOf X) :=
       CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.Input18.fusion_inf_normal hSsyl le_top inferInstance
@@ -153,7 +157,7 @@ theorem centralizer_le_layerJoin (h : Input185.Input7_10_1) {p : ℕ} [hp : Fact
     ·
       intro x hx hxQ
       have hxC : x ∈ Subgroup.centralizer (B : Set X) :=
-        CFSG.LocalAnalysis.GLTheoremA.lstar_glaPPrimeCoreOf_le p _ hx
+        HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hx
       have hxR : R ≤ Subgroup.centralizer ({x} : Set X) := by
         refine sup_le (fun q hq => Subgroup.mem_centralizer_singleton_iff.2 ?_)
           (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 ?_)
@@ -169,14 +173,14 @@ theorem centralizer_le_layerJoin (h : Input185.Input7_10_1) {p : ℕ} [hp : Fact
               GLAPPrimeCoreOf p (Subgroup.centralizer (B : Set X)) ⊓ Subgroup.centralizer (R : Set X) := by
         intro g hg n hn
         obtain ⟨hnD, hnA⟩ := Subgroup.mem_inf.1 hn
-        refine Subgroup.mem_inf.2 ⟨?_, Input185.conj_mem_centralizer hg hnA⟩
+        refine Subgroup.mem_inf.2 ⟨?_, pgc_conj_mem_centralizer hg hnA⟩
         have hgN := CFSG.LocalAnalysis.GLTheoremA.lstar_normalizer_centralizer (p := p)
           (Subgroup.centralizer_le_normalizer _ (hAB hg))
         exact (Subgroup.mem_normalizer_iff.1 hgN n).1 hnD
       have hANorm : Subgroup.centralizer (R : Set X) ≤ Subgroup.normalizer
           ((GLAPPrimeCoreOf p (Subgroup.centralizer (B : Set X)) ⊓ Subgroup.centralizer (R : Set X) :
             Subgroup X) : Set X) :=
-        Lemma114Layer.le_normalizer_of_conj fun g hg n hn => hNA g hg n hn
+        W_le_normalizer_of fun g hg n hn => hNA g hg n hn
       have hsub : IsSubnormal
           (GLAPPrimeCoreOf p (Subgroup.centralizer (B : Set X)) ⊓ Subgroup.centralizer (R : Set X))
           (Subgroup.centralizer (R : Set X)) :=
@@ -221,7 +225,7 @@ theorem barX_core_centralizer_le {p : ℕ} [hp : Fact p.Prime] {X B : Subgroup G
       GLAPPrimeCoreOf p (Subgroup.centralizer ((barX p X B : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
         Set (↥X ⧸ GLAPPrimeCore p ↥X))) := by
   set W := GLAPPrimeCoreOf p (X ⊓ Subgroup.centralizer (B : Set G)) with hW
-  have hWC : W ≤ X ⊓ Subgroup.centralizer (B : Set G) := Lemma114Layer.glaPPrimeCoreOf_le_self p _
+  have hWC : W ≤ X ⊓ Subgroup.centralizer (B : Set G) := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _
   have hWX : W ≤ X := hWC.trans inf_le_left
   have hWK : barX p X W ≤ Subgroup.centralizer ((barX p X B : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
       Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
@@ -233,7 +237,7 @@ theorem barX_core_centralizer_le {p : ℕ} [hp : Fact p.Prime] {X B : Subgroup G
       Subgroup.normalizer ((barX p X W : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
         Set (↥X ⧸ GLAPPrimeCore p ↥X)) :=
     (CFSG.HardMathSupport.Solomon.Coordinator.i183_centralizer_barX_le hp.out hBX hB).trans
-      (barX_le_normalizer (Lemma114Layer.le_normalizer_glaPPrimeCoreOf p _))
+      (barX_le_normalizer (GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p _))
   have hcop : Nat.Coprime p (Nat.card ↥(barX p X W)) :=
     Lemma114Full.l114f_coprime_barX hWX
       ((Nat.Prime.coprime_iff_not_dvd hp.out).1 (Lemma114Layer.coprime_card_glaPPrimeCoreOf _))
@@ -261,7 +265,7 @@ theorem core_centralizer_barX_le {p : ℕ} [hp : Fact p.Prime] {X Q : Subgroup G
         (Lemma114Layer.coprime_card_glaPPrimeCoreOf _)
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) h1
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := by
-    apply Lemma114Layer.le_normalizer_of_conj
+    apply W_le_normalizer_of
     intro w hw y hy
     obtain ⟨hyH, y', hy', hyy'⟩ := hy
     refine ⟨H.mul_mem (H.mul_mem hw hyH) (H.inv_mem hw), ?_⟩
@@ -269,13 +273,13 @@ theorem core_centralizer_barX_le {p : ℕ} [hp : Fact p.Prime] {X Q : Subgroup G
     · show QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨w, hw.1⟩ * y' * (⟨w, hw.1⟩ : ↥X)⁻¹) ∈ Vb
       rw [map_mul, map_mul, map_inv]
       have hwc := mk_mem_centralizer_barX (p := p) (X := X) (Q := Q) (w := (⟨w, hw.1⟩ : ↥X)) hw.2
-      exact (Subgroup.mem_normalizer_iff.1 (Lemma114Layer.le_normalizer_glaPPrimeCoreOf p _ hwc) _).1 hy'
+      exact (Subgroup.mem_normalizer_iff.1 (GLTheoremA.S3.le_normalizer_glaPPrimeCoreOf' p _ hwc) _).1 hy'
     · rw [← hyy']
       simp
   have hVcore : V ≤ GLAPPrimeCoreOf p H :=
     Lemma114Layer.le_glaPPrimeCoreOf_of_normal' inf_le_left hHN hcopV
   intro z hz
-  have hzC := Lemma114Layer.glaPPrimeCoreOf_le_self p _ hz
+  have hzC := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hz
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1
     (CFSG.HardMathSupport.Solomon.Coordinator.i183_centralizer_barX_le hp.out hQX hQ hzC)
   exact Subgroup.mem_map.2 ⟨c, Subgroup.mem_subgroupOf.2
@@ -319,7 +323,7 @@ theorem isSylowIn_barX {p : ℕ} [hp : Fact p.Prime] {X L Q : Subgroup G} (hLX :
       have hxL : (x : G) ∈ L := hQ.1 (Subgroup.mem_subgroupOf.1 hx)
       exact Subgroup.mem_map.2 ⟨barMap p hLX ⟨x, hxL⟩, Subgroup.mem_map.2 ⟨⟨x, hxL⟩,
         Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.1 hx), rfl⟩, rfl⟩
-  refine ⟨Lemma114Full.l114f_barX_mono hQ.1,
+  refine ⟨Lemma129.barX_mono129 hQ.1,
     Lemma114Full.l114f_isPGroup_barX (hQ.1.trans hLX) hQ.2.1, ?_⟩
   intro R hRL hRp hQR
   have hR' : IsPGroup p ↥(R.subgroupOf (barX p X L)) :=
@@ -338,11 +342,11 @@ theorem layerOf_quot_eq {p : ℕ} (X : Subgroup G) :
   apply le_antisymm
   · refine sSup_le fun K hK => ?_
     obtain ⟨L, hL, rfl⟩ := exists_glaPComponent_barX_eq (p := p) X hK
-    exact Lemma114Full.l114f_barX_mono (le_sSup hL : L ≤ GLAPLayer p X)
-  · rw [CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff
-      (CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le p X)]
+    exact Lemma129.barX_mono129 (le_sSup hL : L ≤ GLAPLayer p X)
+  · rw [Prop95Parts.barX_le_iff
+      (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p X)]
     refine sSup_le fun L hL => ?_
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_le_iff (hL : GLAPComponent p X L).1]
+    rw [← Prop95Parts.barX_le_iff (hL : GLAPComponent p X L).1]
     exact le_sSup (hL : GLAPComponent p X L).2.2.1
 
 omit [Finite G] in
@@ -365,50 +369,33 @@ theorem sylowCore_le_lstar {p : ℕ} {X Q : Subgroup G} (hQ : IsSylowIn p (GLAPL
 theorem layerJoin_le_barX_lstar {p : ℕ} [hp : Fact p.Prime] (X : Subgroup G) :
     Input185.layerJoin p (↥X ⧸ GLAPPrimeCore p ↥X) ≤ barX p X (Lstar p X) := by
   obtain ⟨Q₀, hQ₀⟩ := exists_isSylowIn (p := p) (GLAPLayer p X)
-  have hLX : GLAPLayer p X ≤ X := CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le p X
+  have hLX : GLAPLayer p X ≤ X := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p X
   have hQ₀X : Q₀ ≤ X := hQ₀.1.trans hLX
   have hQb : IsSylowIn p (Lemma114Layer.layerOf (↥X ⧸ GLAPPrimeCore p ↥X)) (barX p X Q₀) := by
     rw [layerOf_quot_eq]
     exact isSylowIn_barX hLX hQ₀
   refine (Input185.layer_join_sylow_eq hQb).le.trans (sup_le ?_ ?_)
   · rw [layerOf_quot_eq]
-    exact Lemma114Full.l114f_barX_mono (layer_le_lstar p X)
+    exact Lemma129.barX_mono129 (layer_le_lstar p X)
   · exact (core_centralizer_barX_le hQ₀X hQ₀.2.1).trans
-      (Lemma114Full.l114f_barX_mono (sylowCore_le_lstar hQ₀))
+      (Lemma129.barX_mono129 (sylowCore_le_lstar hQ₀))
 
 theorem core_centralizer_le_lstar (h : Input185.Input7_10_1) {p : ℕ} [hp : Fact p.Prime]
     {X B : Subgroup G} (hK : CFSG.Open.IsKGroup ↥X) (hBX : B ≤ X) (hB : IsPGroup p ↥B) :
     GLAPPrimeCoreOf p (X ⊓ Subgroup.centralizer (B : Set G)) ≤ Lstar p X := by
   have hKb : CFSG.Open.IsKGroup (↥X ⧸ GLAPPrimeCore p ↥X) :=
-    Lemma114Full.isKGroup_quotient_pPrime hK
+    isKGroup_barX_quotient hK
   have hOb : GLAPPrimeCore p (↥X ⧸ GLAPPrimeCore p ↥X) = ⊥ :=
     glaPPrimeCore_quotient_eq_bot hp.out
   have hBb : IsPGroup p ↥(barX p X B) := Lemma114Full.l114f_isPGroup_barX hBX hB
   have h35 := centralizer_le_layerJoin h hKb hOb _ (barX p X B) hBb rfl
   have hchain := (barX_core_centralizer_le hBX hB).trans (h35.trans (layerJoin_le_barX_lstar X))
   intro x hx
-  have hxX : x ∈ X := (Lemma114Layer.glaPPrimeCoreOf_le_self p _ hx).1
+  have hxX : x ∈ X := (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hx).1
   have hmk : QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨x, hxX⟩ : ↥X) ∈ barX p X (Lstar p X) :=
     hchain (Subgroup.mem_map.2 ⟨⟨x, hxX⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩)
   have hsup := CFSG.HardMathSupport.Solomon.Coordinator.i183_mem_sup_of_mk_mem hmk
   exact (sup_le le_rfl (core_le_lstar p X)) hsup
-
-omit [Finite G] in
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
-  · intro z hz
-    obtain ⟨hzA, hzB⟩ := Subgroup.mem_inf.1 hz
-    have hAz : A ≤ Subgroup.centralizer ({z} : Set G) := fun a ha =>
-      Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hzA a ha)
-    have hBz : B ≤ Subgroup.centralizer ({z} : Set G) := fun b hb =>
-      Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hzB b hb)
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact Subgroup.mem_centralizer_singleton_iff.1 (sup_le hAz hBz hb)
 
 theorem lstar_inf_centralizer_le
     (hS : CFSG.ComponentClassification.CatalogueRelativeB.CatalogueSchreier)
@@ -426,7 +413,7 @@ theorem lstar_inf_centralizer_le
           Subgroup.centralizer (R : Set G)) ≤ Lstar p X := by
     intro R hR
     have hRY : R ≤ X ⊓ Subgroup.centralizer (Q : Set G) :=
-      hR.1.trans (CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le p _)
+      hR.1.trans (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p _)
     have hRX : R ≤ X := hRY.trans inf_le_left
     have hcomm : ∀ a ∈ Q, ∀ b ∈ R, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 (hRY hb).2 a ha
@@ -434,7 +421,7 @@ theorem lstar_inf_centralizer_le
     have hBX : Q ⊔ R ≤ X := sup_le hQX hRX
     have hYR : X ⊓ Subgroup.centralizer (Q : Set G) ⊓ Subgroup.centralizer (R : Set G) =
         X ⊓ Subgroup.centralizer ((Q ⊔ R : Subgroup G) : Set G) := by
-      rw [centralizer_sup_eq, inf_assoc]
+      rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, inf_assoc]
     rw [hYR]
     exact core_centralizer_le_lstar h hK hBX hBp
   exact sup_le (sup_le hB hA) (iSup₂_le hC)
@@ -450,7 +437,7 @@ theorem input18_5_of_schreier_I710 (hS : CFSG.ComponentClassification.CatalogueR
       Subgroup.centralizer ({d} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have key := lstar_inf_centralizer_le hS h hK (Subgroup.zpowers_le.2 hdX)
-    (Lemma114Full.l114f_isPGroup_zpowers hdp)
+    (l114f_isPGroup_zpowers hdp)
   rwa [hcz] at key
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input185Proof

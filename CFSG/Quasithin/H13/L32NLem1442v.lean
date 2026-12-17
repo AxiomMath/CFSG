@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem1442t
 public import CFSG.Quasithin.H13.L32NLem1442u
 public import CFSG.Quasithin.H13.L32NLem1442r
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -13,12 +14,7 @@ open Matrix Equiv Equiv.Perm Mat8Cert L1442M G9MCert L1442U
 theorem closure_S3 :
     Subgroup.closure ({finRotate 3, swap (0 : Fin 3) 1} : Set (Perm (Fin 3))) = ⊤ :=
   closure_prime_cycle_swap (by rw [Fintype.card_fin]; exact Nat.prime_three) isCycle_finRotate
-    support_finRotate ⟨0, 1, by decide, rfl⟩
-
-theorem closure_S5 :
-    Subgroup.closure ({finRotate 5, swap (0 : Fin 5) 1} : Set (Perm (Fin 5))) = ⊤ :=
-  closure_prime_cycle_swap (by rw [Fintype.card_fin]; exact Nat.prime_five) isCycle_finRotate
-    support_finRotate ⟨0, 1, by decide, rfl⟩
+    supportFinset_finRotate ⟨0, 1, by decide, rfl⟩
 
 @[expose] def a5a : alternatingGroup (Fin 5) :=
   ⟨swap 0 1 * swap 2 3, by rw [mem_alternatingGroup]; decide⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Three
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FiLocalGraph
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFi22Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem fi23_local_d_five {s : J} (hs : orderOf s = 5) (hsd : s * d = d * s) (x 
   have hs₀5 : s₀ ^ 5 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hs5)
   have hdd : dCd * dCd = 1 := Subtype.ext d_sq
   have hker : ∀ u : Cd, rho u = 1 → u = 1 ∨ u = dCd := fun u hu =>
-    eq_one_or_eq_of_mem_zpowers hdd (by rw [← ker_rho]; exact hu)
+    mem_zpowers_involution hdd (by rw [← ker_rho]; exact hu)
   obtain ⟨t, ht⟩ := MonoidHom.mem_range.1
     (show rho s₀ ∈ pi22.range by rw [← range_rho]; exact MonoidHom.mem_range.2 ⟨s₀, rfl⟩)
   have ht5 : t ^ 5 = 1 := by

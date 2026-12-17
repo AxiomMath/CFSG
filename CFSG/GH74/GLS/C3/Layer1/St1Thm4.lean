@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 public import CFSG.GH74.GLS.Bg.Rank
 public import CFSG.GH74.GLS.TwoThin.ClassCongr
 public import CFSG.LieType.Catalog.Realization
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -66,15 +68,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_pRank_of_elem {H B : Subgroup G} (hBH : B ≤ H) (hB : CFSG.IsElementaryAbelian 2 ↥B)
     {k : ℕ} (hk : Nat.card ↥B = 2 ^ k) : k ≤ pRank 2 ↥H := by
   have := hB
-  rw [Bg.pRank_subgroup_eq_open]
+  rw [SectionRank.pRank_coe_eq_openPRank]
   exact CFSG.SectionRank.le_pRank one_lt_two hBH
-    ⟨inferInstance, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩ hk
-
-theorem le_pRank_group_of_elem {B : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B)
-    {k : ℕ} (hk : Nat.card ↥B = 2 ^ k) : k ≤ pRank 2 G := by
-  have := hB
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.le_pRank one_lt_two le_top
     ⟨inferInstance, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩ hk
 
 theorem IsEStar.isStar2 {A : Subgroup G} (hA : IsEStar A) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
@@ -143,26 +138,6 @@ end EStar
 
 section Thm4
 
-theorem isElementaryAbelian_bot {X : Type} [Group X] : CFSG.IsElementaryAbelian 2 ↥(⊥ : Subgroup X) :=
-  { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (by
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.mem_bot.mp a.2, Subgroup.mem_bot.mp b.2])⟩⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-      Subtype.ext (by
-        rw [Subgroup.coe_pow, Subgroup.mem_bot.mp x.2, one_pow, Subgroup.coe_one]) }
-
-theorem center_eq_bot_of_simple_quasisimple {Q : Type} [Group Q] (hs : IsSimpleGroup Q)
-    (hq : CFSG.IsQuasisimple Q) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    have hx : x ∈ center Q := h ▸ Subgroup.mem_top x
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    exact congrArg _ (Subgroup.mem_center_iff.mp hx y).symm
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem false_of_unbalancing_estar
@@ -224,7 +199,7 @@ theorem false_of_unbalancing_estar
       have hsimple : IsSimpleGroup (kBar J') := by
         obtain ⟨p, f, hp, hf, hP, hL⟩ := hL29'
         exact (CFSG.LieType.Catalog.lieModel_finite_simple _ _ _ _ _ hL).2.2
-      have hcen : center (kBar J') = ⊥ := center_eq_bot_of_simple_quasisimple hsimple hU2'.1
+      have hcen : center (kBar J') = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hU2'.1
       refine hL34 G hG.gen4 z J' hJ'u.1.1 hJ'u.1.2 ⟨hl34, ?_, ?_⟩
       · rw [hcen]; exact isElementaryAbelian_bot
       · rw [hcen, Subgroup.card_bot]; norm_num

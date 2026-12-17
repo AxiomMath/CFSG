@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4X
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -28,10 +29,6 @@ section Vec
 
 variable {U : Matrix (Fin 4) (Fin 4) F}
 
-theorem mulVec_mulVec_of_sq_neg_one (hU : U * U = -1) (v : Fin 4 → F) :
-    U *ᵥ (U *ᵥ v) = -v := by
-  rw [Matrix.mulVec_mulVec, hU, Matrix.neg_mulVec, Matrix.one_mulVec]
-
 theorem eq_zero_of_smul_add_smul_mulVec (hns : ¬ ∃ i : F, i * i = -1) (hU : U * U = -1)
     {v : Fin 4 → F} (hv : v ≠ 0) {a b : F} (h : a • v + b • (U *ᵥ v) = 0) :
     a = 0 ∧ b = 0 := by
@@ -39,7 +36,7 @@ theorem eq_zero_of_smul_add_smul_mulVec (hns : ¬ ∃ i : F, i * i = -1) (hU : U
     have h2 : a • (a • v + b • (U *ᵥ v)) - b • (U *ᵥ (a • v + b • (U *ᵥ v))) = 0 := by
       rw [h, Matrix.mulVec_zero, smul_zero, smul_zero, sub_zero]
     rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul,
-      mulVec_mulVec_of_sq_neg_one hU] at h2
+      mulVec_sq hU] at h2
     rw [← h2]
     module
   rcases smul_eq_zero.mp h1 with h3 | h3
@@ -83,7 +80,7 @@ theorem independent_of_basis (hns : ¬ ∃ i : F, i * i = -1) (hU : U * U = -1) 
       rw [hvec, Matrix.mulVec_zero, smul_zero, smul_zero, sub_zero]
     rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul,
       Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_smul,
-      mulVec_mulVec_of_sq_neg_one hU, mulVec_mulVec_of_sq_neg_one hU] at h3
+      mulVec_sq hU, mulVec_sq hU] at h3
     have h4 : (c * c + d * d) • v₂ =
         (-(c * a + d * b)) • v₁ + (-(c * b - d * a)) • (U *ᵥ v₁) := by
       linear_combination (norm := module) h3
@@ -148,11 +145,11 @@ theorem mul_basisMat_eq {U : Matrix (Fin 4) (Fin 4) F} (hU : U * U = -1) (v₁ v
     rw [hJ]; ext i; fin_cases i <;> simp
   fin_cases j
   · simp only [Fin.zero_eta, hP0, hJ0, Matrix.mulVec_neg, hP1, neg_neg]
-  · simp only [Fin.mk_one, hP1, hJ1, hP0, Matrix.mulVec_neg, mulVec_mulVec_of_sq_neg_one hU,
+  · simp only [Fin.mk_one, hP1, hJ1, hP0, Matrix.mulVec_neg, mulVec_sq hU,
       neg_neg]
   · simp only [Fin.reduceFinMk, Fin.isValue, hP2, hJ2, Matrix.mulVec_neg, hP3, neg_neg]
   · simp only [Fin.reduceFinMk, Fin.isValue, hP3, hJ3, hP2, Matrix.mulVec_neg,
-      mulVec_mulVec_of_sq_neg_one hU, neg_neg]
+      mulVec_sq hU, neg_neg]
 
 theorem exists_conj_u0_sl4 [Finite F] (hns : ¬ ∃ i : F, i * i = -1) (u : SL(4, F))
     (hu : u * u = zneg F) : ∃ g : SL(4, F), g * u0 F * g⁻¹ = u := by

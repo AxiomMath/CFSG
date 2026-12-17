@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem eichler_sub_smul_left {u s y : V} (θ : K) (hu : Q u = 0) (hs : Q s = 0)
     ring
   have hyw₀ : polar Q y (-(θ • (y + Q y • u))) = -(2 * θ * Q y) := by
     rw [polar_neg_right, polar_smul_right_eq, polar_add_right, polar_smul_right_eq, hyu,
-      polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   have hw₀u : polar Q (-(θ • (y + Q y • u))) u = 0 := by rw [polar_comm]; exact huw₀
   have hw₀y : polar Q (-(θ • (y + Q y • u))) y = -(2 * θ * Q y) := by

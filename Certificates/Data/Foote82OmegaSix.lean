@@ -98,3 +98,12 @@ open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki
   CFSG.CGT.Foote82.FoxH1.foxCheck2 64 (genA6 ()) relators
 
 end CFSG.CGT.Foote82.OmegaSix
+
+end
+
+namespace CFSG.KC.OmegaSix
+open CFSG.CGT.Foote82.OmegaSix
+
+public theorem relators_lt : ∀ w ∈ relators, ∀ i ∈ w, i < 2 := by decide
+
+end CFSG.KC.OmegaSix

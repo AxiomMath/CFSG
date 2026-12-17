@@ -144,7 +144,7 @@ theorem normalizer_fixedA2Torus_support_long
       (X : Module.End Ω (RootModule .E6 Ω)) (Finsupp.single b 1) a)
       (eq_mul_of_mul_inv_eq (hθ' s u))
     simp only [Units.val_mul, mul_apply_eq_comp] at e
-    rw [hdiag (diagTuple s u) b, map_smul, Finsupp.smul_apply, smul_eq_mul] at e
+    rw [hdiag (diagTuple s u) b, map_smul, smul_apply, smul_eq_mul] at e
     rw [CFSG.HardMathSupport.C14IdxDet.rootDiagUnit_apply_apply
       (diagTuple (θ₁ s u) (θ₂ s u)) (R' (Finsupp.single b 1)) a] at e
     rw [rootChar_diagTuple s u b,

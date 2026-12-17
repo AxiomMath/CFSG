@@ -83,7 +83,7 @@ theorem exists_e6TorusWord_scalars [IsAlgClosed L] (s : Fin Tag.E6.rank → Lˣ)
   refine ⟨_, hTs, fun k c => ⟨?_, ?_⟩⟩
   · rw [← pinnedX_single, ← pinnedX_single, conj_pinnedX_of_mem_torusGroup hT (isRoot_single _ _),
       torusRootChar_supportedTorusHom _ a (isRoot_single _ _)]
-    simp only [pair_single_eq]
+    simp only [LieType.Chevalley.sum_cartan_mul_pi_single]
     rw [ha k]
   · rw [← pinnedX_neg_single, ← pinnedX_neg_single,
       conj_pinnedX_of_mem_torusGroup hT (isRoot_neg_single _ _),

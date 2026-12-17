@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicEndgame
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM12EndTests
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +94,7 @@ theorem m12_cent_check_spec {S : Array (Array ℕ)}
     have h1 := allLt_spec hgen hi
     rw [Bool.and_eq_true] at h1
     refine mem_inf.mpr ⟨m12InR_iff hk hch (hrg i hi) h1.1, mem_centralizer_iff.mpr fun y hy => ?_⟩
-    refine commute_of_mem_closure (S := permsA 24 e0) (T := {permOfArr 24 cw[i]!})
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure (S := permsA 24 e0) (T := {permOfArr 24 cw[i]!})
       (fun g hg c hc => ?_) hy (subset_closure rfl)
     rw [Set.mem_singleton_iff] at hc
     rw [hc]
@@ -177,7 +179,7 @@ theorem exists_lift_commute (hψ : IsActionHom A X ψ) (hZ : Odd (Nat.card (cent
       _ = (a⁻¹ * t * a * t)⁻¹ := by
           rw [mul_inv_rev, mul_inv_rev, mul_inv_rev, htinv, inv_inv]
           group
-  obtain ⟨m, hm⟩ := J2End.odd_orderOf_of_mem hZ hdA hdK
+  obtain ⟨m, hm⟩ := odd_orderOf_of_mem_inf hZ hdA hdK
   set k := m + 1 with hk
   have hd2k : d ^ (2 * k) = d := by
     rw [show 2 * k = orderOf d + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
@@ -223,7 +225,7 @@ theorem mem_of_odd_orderOf {M : Type} [Group M] [Finite M] {N Q : Subgroup M}
   have h3 : z ^ orderOf z ∈ N := by
     rw [pow_orderOf_eq_one]
     exact one_mem N
-  exact Asc76.Sec5.mem_of_pow_mem_of_pow_mem h3 h2
+  exact Quasithin.H13.mem_of_pow_mem_of_coprime_5113 h3 h2
     (Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd))
 
 end CFSG.ComponentClassification.RankTwoSporadic.M12

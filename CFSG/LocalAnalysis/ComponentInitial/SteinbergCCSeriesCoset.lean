@@ -5,6 +5,8 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -83,7 +85,7 @@ theorem elementary_series_involution_coset_conjugacy {G : Type*} [Group G] [Fini
       exact hconj w hw hx2
     · rintro ⟨w, hw, rfl⟩
       refine ⟨⟨a⁻¹ * w⁻¹ * a * w,
-        W.mul_mem (inv_mul_mul_mem_of_mem_normalizer haW (W.inv_mem hw)) hw, by group⟩, ?_⟩
+        W.mul_mem (Quasithin.Asc94.conj_mem_of_normalizer haW (W.inv_mem hw)) hw, by group⟩, ?_⟩
       have h := MulEquiv.orderOf_eq (MulAut.conj w⁻¹) a
       rw [MulAut.conj_apply, inv_inv] at h
       rw [h, ha]

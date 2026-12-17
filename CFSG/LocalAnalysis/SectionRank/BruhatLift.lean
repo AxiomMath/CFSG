@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -269,7 +270,7 @@ theorem mem_range_invLiftHom (n : E) (T : Subgroup G) [IsCyclic T]
 omit hπ hC in
 theorem eq_one_of_mem_ker_of_eq_inv {c : E} (hc : c ∈ π.ker) (h : c = c⁻¹) : c = 1 := by
   have h2 : c ^ 2 = 1 := by rw [sq]; nth_rewrite 2 [h]; exact mul_inv_cancel c
-  exact OddCover.eq_one_of_sq_eq_one_of_odd h2 (OddCover.odd_orderOf_of_mem hodd hc)
+  exact eq_one_of_sq_eq_one_of_odd h2 (OddCover.odd_orderOf_of_mem hodd hc)
 
 omit hπ in
 theorem conj_eq_mul_of_inverted {n x y : E} (hn : n * n = 1)

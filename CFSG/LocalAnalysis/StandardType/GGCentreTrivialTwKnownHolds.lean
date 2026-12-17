@@ -6,9 +6,12 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrCenterPCyclicHolds
 public import CFSG.Evidence.TimmesfeldAGLModels
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Evidence.TimmesfeldAGL
 public import CFSG.Sporadic.J2
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Evidence.TimmesfeldAGLInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -180,37 +183,6 @@ theorem gctt_of_markedModel {lab : LargeEvenLabel}
     (QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hs)
   exact gctt_centre_bot hperf e hM hT hb
-
-private theorem gctt_markedModel_twisted {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .twA ∨ lab.tag = .twD) :
-    LargeEvenLabelAll lab fun R _ _ _ => MarkedModel lab R := by
-  intro Q hQ
-  obtain ⟨t, l, n⟩ := lab
-  obtain ⟨hn, hl⟩ := hlab
-  dsimp only at h hn hl
-  rcases h with rfl | rfl
-  · obtain ⟨hl1, hl2⟩ := hl
-    dsimp only [LargeEvenRawDatum, MarkedModel, markTag, markRank, markChar, markDeg] at hQ ⊢
-    refine recipeUnitary_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-    refine Or.inl ⟨by decide, statedClassicalModel_unitary (l + 1) n hK
-      ⟨Nat.prime_two, hn, by omega, fun h => ?_⟩⟩
-    simp only [Prod.mk.injEq] at h
-    have := four_le_two_pow (hl2 (by omega))
-    omega
-  · dsimp only [LargeEvenRawDatum, MarkedModel, markTag, markRank, markChar, markDeg] at hQ ⊢
-    split_ifs at hQ ⊢ with h2 h3
-    · refine recipeLinear_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-      have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-      have h4 := four_le_two_pow (n := 2 * n) (by omega)
-      exact Or.inl ⟨by decide, statedClassicalModel_linear 2 (2 * n) hK'
-        ⟨Nat.prime_two, by omega, le_rfl, fun h => by simp only [Prod.mk.injEq] at h; omega,
-          fun h => by simp only [Prod.mk.injEq] at h; omega⟩⟩
-    · refine recipeUnitary_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-      exact Or.inl ⟨by decide, statedClassicalModel_unitary 4 n hK
-        ⟨Nat.prime_two, hn, by omega, by simp⟩⟩
-    · refine recipeOmegaMinus_imp (fun K _ _ hK b c hbc I F hq => ⟨hq, ?_⟩) hQ
-      exact Or.inl ⟨by decide, statedClassicalModel_omegaMinus l n hK b c hbc
-        ⟨Nat.prime_two, hn, by omega⟩⟩
 
 theorem ggCentreTrivialTwKnown_holds :
     GGCentreTrivialTwKnown := by

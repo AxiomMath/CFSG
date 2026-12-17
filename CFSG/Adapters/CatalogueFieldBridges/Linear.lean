@@ -55,7 +55,7 @@ theorem nonempty_projectiveSL_four_mulEquiv_alternating_eight {k : Type} [Field 
     [Finite k] (hk : Nat.card k = 2) :
     Nonempty (projectiveSL 4 k ≃* alternatingGroup (Fin 8)) := by
   have hk2 : Nat.card k = 2 ^ 1 := by rw [hk]; norm_num
-  obtain ⟨e⟩ := CFSG.CGT.PushingUpLit.CGT6.nonempty_mulEquiv_alt_eight_of_psl_four_two
+  obtain ⟨e⟩ := Quasithin.He4.nonempty_mulEquiv_alt8
     ⟨⟨Nat.prime_two, le_rfl, by norm_num, by simp, by simp⟩, k, inferInstance, inferInstance,
       hk2, ⟨(LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 k).symm.trans
         (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 k)⟩⟩

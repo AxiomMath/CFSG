@@ -18,21 +18,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-/-- `U = O(H)` is normal in `H = C_G(t)`. -/
-private theorem centralizerSetup_U_isNormalIn_H
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : IsNormalIn c.U c.H := by
-  refine ⟨?_, ?_⟩
-  · exact Subgroup.map_subtype_le (pPrimeCore 2 c.H)
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨p, hp, rfl⟩
-    have hconj : (⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹ ∈
-        pPrimeCore 2 c.H :=
-      (pPrimeCore_normal (p := 2) (G := c.H)).conj_mem
-        p hp (⟨h, hh⟩ : ↥c.H)
-    exact Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹, hconj, by simp⟩
-
 /-- Repairs the source's "as we can choose `g ∈ N_H(K₀F)`" (L691): an
 element of `H` which normalizes `F(U) ∩ M` but lies outside `M`.  If
 `F(U) ≤ M`, then `F(U) ∩ M = F(U)` is normal in `H`, so `H ∖ M` supplies
@@ -48,7 +33,7 @@ public theorem secondCase_exists_conjugator_not_mem_M
       g ∉ w.M := by
   classical
   by_cases hFU_le_M : fittingSubgroupOf c.U ≤ w.M
-  · have hU_normalH : IsNormalIn c.U c.H := centralizerSetup_U_isNormalIn_H c
+  · have hU_normalH : IsNormalIn c.U c.H := U_isNormalIn_H c
     have hFUnormalH : IsNormalIn (fittingSubgroupOf c.U) c.H := by
       change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.H
       exact map_characteristic_isNormalIn_of_isNormalIn
@@ -60,7 +45,7 @@ public theorem secondCase_exists_conjugator_not_mem_M
     refine ⟨g, ?_, hgnotM⟩
     have hEq : fittingSubgroupOf c.U ⊓ w.M = fittingSubgroupOf c.U :=
       (inf_eq_left.mpr hFU_le_M)
-    simpa [hEq] using (le_normalizer_of_isNormalIn hFUnormalH hgH)
+    simpa [hEq] using (le_normalizer_of_isNormalIn_local hFUnormalH hgH)
   · let D : Subgroup G := fittingSubgroupOf c.U ⊓ w.M
     have hDleFU : D ≤ fittingSubgroupOf c.U := by
       exact inf_le_left

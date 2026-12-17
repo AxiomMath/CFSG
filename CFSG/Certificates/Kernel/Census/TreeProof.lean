@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Census.ConjProof
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjT
 public import Certificates.Data.Kernel.Census.PackedTree
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem nodeOKT_of (hid : ∀ i < n, at' w (pid n w) i = i) {ps : List Nat}
   unfold pnodeOKT at h
   simp only [Bool.and_eq_true, Bool.or_eq_true] at h
   obtain ⟨hE, hrest⟩ := h
-  have hni : (d.nodes.map (NodeP.toMain n w))[i]! = (d.nodes[i]!).toMain n w := map_get _ _ hi
+  have hni : (d.nodes.map (NodeP.toMain n w))[i]! = (d.nodes[i]!).toMain n w := arr_map_get! _ _ hi
   have hbi : ((d.nodes[i]!).toMain n w).basis = (d.nodes[i]!).basis.map (unpackP n w) := rfl
   have hwi : ((d.nodes[i]!).toMain n w).wit = (d.nodes[i]!).wit.toMain n w := rfl
   have hcN := cN_canon G C.basis i

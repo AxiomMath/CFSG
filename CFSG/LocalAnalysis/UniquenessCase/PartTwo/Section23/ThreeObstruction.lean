@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeWeakClosu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeTransvections
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.AmbientBridge
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticTransvection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,14 +72,14 @@ theorem eq_tv_of_fixes_hyperplane
       rw [htop v hv]; trivial)
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
   have hc : c = 1 := by
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one c with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with h0 | h1
     · exfalso
       rw [h0, zero_smul, add_zero] at htz
       exact htvW (by rw [← htz]; exact hu)
     · exact h1
   rw [hc, one_smul] at htz
   refine ⟨u, hu, ?_⟩
-  refine tv_ext fun x => congrArg (fun f : V →ₗ[ZMod 2] V => f x) ?_
+  refine i285_ext fun x => congrArg (fun f : V →ₗ[ZMod 2] V => f x) ?_
   refine LinearMap.ext_on (s := (W : Set V) ∪ {v}) ?_ ?_
   · rw [Submodule.span_union, Submodule.span_eq W, htop v hv]
   · rintro y (hy | hy)
@@ -95,7 +97,7 @@ theorem isF2Transvection_conj
       (x : V →ₗ[ZMod 2] V) (((x⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         V →ₗ[ZMod 2] V) v) = v :=
     fun x v =>
-      CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticTransvection.gl_apply_inv_apply x v
+      gl_apply_inv_apply x v
   have hinv' : ∀ (x : LinearMap.GeneralLinearGroup (ZMod 2) V) (v : V),
       ((x⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
         ((x : V →ₗ[ZMod 2] V) v) = v := by
@@ -776,7 +778,7 @@ private theorem obstruction_K_subnormal (_c : Ctx23L D Ch) (hU : IsElemAbelian 2
     (CFSG.Open.IsSubnormal.iff_subgroupOf (imgGL_mono hU hA hY hAY)).mpr (hEq ▸ hmapM)
   rwa [hMtop] at hsubImg
 
-private theorem U0_le_U (c : Ctx23L D Ch) : c.U0 ≤ D.U :=
+public theorem U0_le_U (c : Ctx23L D Ch) : c.U0 ≤ D.U :=
   uc22p22v_conjClosure_le (inf_le_right.trans (le_normalizer_uCore D.M D.T)) (Data.Z_le_U D)
 
 private theorem obstruction_centralizes_of_bot (hU : IsElemAbelian 2 D.U)

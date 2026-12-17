@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CoreRestrict
 public import CFSG.ClassicalInvolution.Asc77.AscT7HC4
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Section
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15STrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,29 +22,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_eq_two_of_card {U R : Subgroup G} (hUR : U ≤ R)
-    (h : Nat.card R = 2 * Nat.card U) : U.relIndex R = 2 := by
-  have h1 := Subgroup.relIndex_mul_card U R
-  rw [inf_eq_left.mpr hUR, h] at h1
-  have h2 : U.relIndex R * Nat.card U = 2 * Nat.card U := by
-    rw [h1]
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h2
-
-omit [Finite G] in
-theorem mem_USet_restrict_of_sylow {Φ : Set (Subgroup G)} {Y J R U : Subgroup G} (hJ : J ∈ Φ)
-    (hJY : J ≤ Y) (hR : IsSylow2In R J) (hUR : U ≤ R) (hcyc : IsCyclic ↥U)
-    (hidx : U.relIndex R = 2) : U.subgroupOf Y ∈ USet (restrictFamily Φ Y) := by
-  have hRY : R ≤ Y := hR.1.trans hJY
-  have hUY : U ≤ Y := hUR.trans hRY
-  have hrel' : (U.subgroupOf Y).relIndex (R.subgroupOf Y) = 2 := by
-    have h2 := Subgroup.relIndex_map_map_of_injective (U.subgroupOf Y) (R.subgroupOf Y)
-      Y.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le hUY, Subgroup.map_subgroupOf_eq_of_le hRY] at h2
-    rw [← h2]
-    exact hidx
-  exact ⟨R.subgroupOf Y, mem_RSet_restrict hJ hJY hR, Subgroup.subgroupOf_mono Y hUR,
-    (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hUY)).mpr hcyc, hrel'⟩
 
 theorem mem_normalizer_exactCore {M : Subgroup G} {c g : G}
     (hgM : g ∈ Subgroup.normalizer (M : Set G)) (hgc : g ∈ Subgroup.centralizer ({c} : Set G)) :
@@ -150,7 +129,7 @@ theorem exists_aViol_exactPair (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
       rwa [Subgroup.map_subgroupOf_eq_of_le hJY] at h1
     have hRN : R'.map (exLayer Ω c).subtype ≤
         Subgroup.normalizer ((exactCore c M : Subgroup G) : Set G) := by
-      have h1 := map_le_normalizer_map hR'N
+      have h1 := normalizer_map_subtype hR'N
       rwa [Subgroup.map_subgroupOf_eq_of_le hKY] at h1
     have hRz : R'.map (exLayer Ω c).subtype ≤ Subgroup.centralizer ({zM} : Set G) :=
       T3.le_centralizer_of_le_normalizer' hzM hRN
@@ -203,3 +182,67 @@ theorem exists_aViol_exactPair (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
 end Main
 
 end CFSG.ClassicalInvolution.Asc77.AscAET
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Perp23.Three
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem mem_USet_restrict_of_le_free {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {Y' L U : Subgroup Y}
+    (hU : U ∈ USet Ω) (hL : L ∈ Ω) (hLY : L ≤ Y') (hUL : U ≤ L) :
+    U.subgroupOf Y' ∈ USet (restrictFamily Ω Y') := by
+  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
+  obtain ⟨R, hR, hUR, hcyc, hidx⟩ := hU
+  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
+  have hJL : L = J := Sec6Gen.eq_of_le_of_le hΩ hL hJ (hRJ.2.1.to_le hUR) h4 hUL (hUR.trans hRJ.1)
+  subst hJL
+  exact AscAET.mem_USet_restrict_of_sylow hL hLY hRJ hUR hcyc hidx
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Perp23.Three
+
+namespace CFSG.ClassicalInvolution.NDB.D4
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3
+open CFSG.ClassicalInvolution.Asc77.AscAET
+open CFSG.ClassicalInvolution.Asc77.ExactLayer
+open CFSG.ClassicalInvolution.Balance
+open CFSG.ClassicalInvolution.Balance.Bootstrap
+variable {p : ℕ} {f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem false_of_aViol_of_tags (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {c : G}
+    (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (D₀ : LocalLieSystemAt p f (exactFamily Ω c) c)
+    (htag : ∀ i, D₀.tag i ≠ .G2 ∧ D₀.tag i ≠ .trialityD4) {M J : Subgroup G} {zM zJ : G}
+    (hM : M ∈ Ω) (hv : AViol Ω M J zM zJ) (hMc : c ∈ trivialOnQuot M)
+    (hJc : c ∈ trivialOnQuot J) : False := by
+  obtain ⟨zK, zL, hv'⟩ := exists_aViol_exactPair hp hq hΩ hc2 hM hv hMc hJc
+  have hΛ : HypOmegaMod p f
+      (restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c)) :=
+    hypOmegaMod_restrictFamily_congr (centMembers_exactFamily Ω c).symm rfl
+      (hypOmegaMod_exactPair hp hq hΩ hc2)
+  have hKt : M ∈ tqMembers Ω c := ⟨hM, hMc⟩
+  have hKcm : exactCore c M ∈ centralizingMembers (exactFamily Ω c) {c} :=
+    ⟨exactCore_mem_exactFamily hKt, exactCore_le_centralizer c M⟩
+  have hKY : exactCore c M ≤ exLayer Ω c := le_centLayer hKcm
+  have hK : (exactCore c M).subgroupOf (exLayer Ω c) ∈
+      restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c) :=
+    subgroupOf_mem_restrictFamily hKcm hKY
+  obtain ⟨a, hQ⟩ := T3Typed.quotViol_of_aViol hp hq hΛ hK hv'
+  have hs : SecData p f c (exactFamily Ω c) :=
+    secData_exactFamily hΩ.conjInvariant hΩ.classical hc2 ⟨M, hKt⟩
+  let D : OmegaLie p f (secFam Ω c) := LieSystemData.toOmegaLie D₀ (omegaGen_secFam hs)
+  have hΦ : HypOmegaMod p f (secFam Ω c) := hypOmegaMod_secFam hp hq hΩ hc2
+  obtain ⟨i, R, S, hR, hS, hKR, hJS⟩ := T3Typed.QuotViol.exists_components D hQ
+  rw [hKR, hJS] at hQ
+  exact T3Typed.QuotViol.false_of_classical hp hq hΦ D (htag i).1 (htag i).2 hR hS hQ
+
+end CFSG.ClassicalInvolution.NDB.D4

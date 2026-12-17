@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 import CFSG.LocalAnalysis.ComponentClassification.Components
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -30,7 +31,7 @@ private theorem ngk_pow_three (h : NGKData X P z D) : z ^ 3 = 1 := by
 private theorem ngk_exists_sylow_inf (P : Sylow 3 X) {K : Subgroup X} (hK : IsComponentOf K ⊤) :
     ∃ T : Sylow 3 K, (T : Subgroup K).map K.subtype = (P : Subgroup X) ⊓ K :=
   CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
 
 private theorem ngk_exists_inf_of_center_eq_bot (h : NGKData X P z D) {K : Subgroup X}
@@ -209,7 +210,7 @@ theorem NGKData.exists_inf_order_three (h : NGKData X P z D)
   have hnle : ¬ E ≤ zpowers (⟨z, hzK⟩ : K) := fun hle =>
     absurd (Subgroup.card_le_of_le hle) (by
       rw [Nat.card_zpowers, Subgroup.orderOf_mk, h.ord]; omega)
-  obtain ⟨d, hdE, hdz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨d, hdE, hdz⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hd1 : d ≠ 1 := fun h1 => hdz (h1 ▸ one_mem _)
   have hd3 : orderOf d = 3 := orderOf_eq_prime (hE.2 d hdE) hd1
   refine ⟨(d : X), ?_, ?_, ?_⟩

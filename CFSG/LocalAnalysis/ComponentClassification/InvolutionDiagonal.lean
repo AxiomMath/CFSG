@@ -129,7 +129,7 @@ theorem fixed_quasisimple {G : Type*} [Group G] (factor : Subgroup G) [factor.No
     CFSG.Open.IsQuasisimple
       ↥((factor ⊔ factor.map automorphism.toMonoidHom) ⊓
         FixedCommutingProduct.fixedSubgroup automorphism) :=
-  Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (equivalence factor automorphism hinvolutive hcommutes hdisjoint).symm
       (Quasisimple.simple_of_perfect factor)
 

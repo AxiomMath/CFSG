@@ -94,7 +94,7 @@ theorem mem_fixV_zpowers_iff_fixW {V : Type} [CommGroup V] (ρ : ↥M24g →* Mu
       simpa using hk.symm
     rw [hγ', map_zpow rhoM24 (⟨y, hy⟩ : ↥AutPerm) k]
     exact (mem_fixV (X := Subgroup.zpowers (rhoM24 ⟨y, hy⟩))).1
-      (CFSG.Quasithin.mem_fixV_zpowers_iff.2 h) ((rhoM24 ⟨y, hy⟩) ^ k)
+      (Quasithin.mem_fixV_zpowers_iff_apply.2 h) ((rhoM24 ⟨y, hy⟩) ^ k)
       (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩)
 
 theorem card_fixV_zpowers {V : Type} [CommGroup V] (ρ : ↥M24g →* MulAut V) (e : V ≃* W11)

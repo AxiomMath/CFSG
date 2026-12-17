@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.Quotient
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 @[expose] public section
 
@@ -168,7 +169,7 @@ theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
           exact haQ (Subgroup.mem_center_iff.mpr h)
         have hcomm_ne : ⁅y, a⁆ ≠ 1 :=
           fun h => hy (commutatorElement_eq_one_iff_mul_comm.mp h)
-        have hcomm_c : ⁅y, a⁆ ∈ Subgroup.center Q := commutatorElement_mem_center hE y a
+        have hcomm_c : ⁅y, a⁆ ∈ Subgroup.center Q := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hE y a
         have hcomm_eq : ⁅y, a⁆ = a * b⁻¹ :=
           eq_of_mem_center hE hcomm_c hzmem hcomm_ne hzc
         have hya : y * a * y⁻¹ = (a * b⁻¹) * a := by

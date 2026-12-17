@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.K518HRkGrp
 public import CFSG.GH74.Uniqueness.Bender.FrameTorus
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
 
 public section
 
@@ -150,10 +151,6 @@ section Center
 
 variable {f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData 2 f F)
 
-private theorem finRotate3_symm_zero : (finRotate 3).symm 0 = 2 := by decide
-private theorem finRotate3_symm_one : (finRotate 3).symm 1 = 0 := by decide
-private theorem finRotate3_symm_two : (finRotate 3).symm 2 = 1 := by decide
-
 private theorem rotElt_inv_mul_torElt_mul (u : diagTorus (f := f) (F := F)) :
     (rotElt h)⁻¹ * torElt h u * rotElt h = torElt h (permTor (finRotate 3) u) := by
   have h1 := rotElt_mul_torElt_mul_inv h (permTor (finRotate 3) u)
@@ -181,8 +178,8 @@ private theorem eq_of_torElt_mem_center (u : diagTorus (f := f) (F := F))
   have e1 := h4 1
   have e2 := h4 2
   rw [finRotate3_symm_zero] at e0
-  rw [finRotate3_symm_one] at e1
-  rw [finRotate3_symm_two] at e2
+  rw [finRotate_symm_one] at e1
+  rw [finRotate_symm_two] at e2
   exact ⟨e1, e2⟩
 
 private theorem torElt_mem_center_of_eq (u : diagTorus (f := f) (F := F)) (h01 : u.1 0 = u.1 1)

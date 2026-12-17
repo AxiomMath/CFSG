@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerFrame
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -124,7 +127,7 @@ theorem diag_sq_mem {g : X} (hg : Diag x e₂ e₃ g) :
     calc y * (g * g) = ((g * g) * y * (g * g)⁻¹) * (g * g) := by rw [hy]
       _ = g * g * y := by group
   have hle : Qf x e₂ e₃ ≤ centralizer ({g * g} : Set X) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.Q_le_of_mem (key x h1.sq) (key e₂ h2.sq) (key e₃ h3.sq)
+    Tri.Q_le_of_mem (key x h1.sq) (key e₂ h2.sq) (key e₃ h3.sq)
   rw [mem_centralizer_iff]
   intro q hq
   exact mem_centralizer_singleton_iff.mp (hle hq)
@@ -132,7 +135,7 @@ theorem diag_sq_mem {g : X} (hg : Diag x e₂ e₃ g) :
 omit h in
 theorem mono_mem_normalizer {g : X} (hg : Mono x e₂ e₃ g) :
     g ∈ normalizer ((Qf x e₂ e₃ : Subgroup X) : Set X) := by
-  apply GL83P3A6Core.mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_le
   rw [Subgroup.map_le_iff_le_comap]
   have hPM : ∀ y a : X, a ∈ Qf x e₂ e₃ → PM (g * y * g⁻¹) a →
       y ∈ (Qf x e₂ e₃).comap (MulAut.conj g).toMonoidHom := by
@@ -143,8 +146,8 @@ theorem mono_mem_normalizer {g : X} (hg : Mono x e₂ e₃ g) :
     · exact ha
     · exact inv_mem ha
   rcases hg with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
-  · exact CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.Q_le_of_mem (hPM x x (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)) h1) (hPM e₂ e₂ CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₂_mem h2) (hPM e₃ e₃ CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₃_mem h3)
-  · exact CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.Q_le_of_mem (hPM x x (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)) h1) (hPM e₂ e₃ CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₃_mem h2) (hPM e₃ e₂ CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.e₂_mem h3)
+  · exact Tri.Q_le_of_mem (hPM x x (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)) h1) (hPM e₂ e₂ Tri.e₂_mem h2) (hPM e₃ e₃ Tri.e₃_mem h3)
+  · exact Tri.Q_le_of_mem (hPM x x (Tri.x_mem (x := x) (e₂ := e₂) (e₃ := e₃)) h1) (hPM e₂ e₃ Tri.e₃_mem h2) (hPM e₃ e₂ Tri.e₂_mem h3)
 
 omit h in
 theorem monoSub_le : monoSub x e₂ e₃ ≤ normalizer ((Qf x e₂ e₃ : Subgroup X) : Set X) :=
@@ -225,21 +228,21 @@ theorem comm_not_mem {τ₁ τ₂ : X}
     CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.mono_mem_normalizer h.d_mono
   have hs := h.frame3.sv_sq
   have s1 : τ₂⁻¹ * qel x e₂ e₃ (0, 1, 0) * τ₂ = qel x e₂ e₃ (0, 1, 0) := by
-    rw [(XFrame.conj_eq_of_inv_mul_mem hdN h₂ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.qel_mem _)).2, h.d_inv_conj,
+    rw [(XFrame.conj_eq_of_inv_mul_mem hdN h₂ (Tri.qel_mem _)).2, h.d_inv_conj,
       show ((-0, 1, -0) : Vec) = (0, 1, 0) by decide]
   have s2 : τ₁⁻¹ * qel x e₂ e₃ (0, 1, 0) * τ₁ = qel x e₂ e₃ (0, 0, -(s : ZMod 3)) := by
-    rw [(XFrame.conj_eq_of_inv_mul_mem hρN h₁ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.qel_mem _)).2, h.ρ_inv_conj]
+    rw [(XFrame.conj_eq_of_inv_mul_mem hρN h₁ (Tri.qel_mem _)).2, h.ρ_inv_conj]
     have hv : ∀ σ : ZMod 3, ((0, σ * 0, -(σ * 1)) : Vec) = (0, 0, -σ) := by decide
     rw [hv]
   have s3 : τ₂ * qel x e₂ e₃ (0, 0, -(s : ZMod 3)) * τ₂⁻¹ = qel x e₂ e₃ (0, 0, (s : ZMod 3)) := by
-    rw [(XFrame.conj_eq_of_inv_mul_mem hdN h₂ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.qel_mem _)).1, h.d_conj]
+    rw [(XFrame.conj_eq_of_inv_mul_mem hdN h₂ (Tri.qel_mem _)).1, h.d_conj]
     have hv : ∀ σ : ZMod 3, ((-0, 0, - -σ) : Vec) = (0, 0, σ) := by decide
     rw [hv]
   have s4 : τ₁ * qel x e₂ e₃ (0, 0, (s : ZMod 3)) * τ₁⁻¹ = qel x e₂ e₃ (0, -1, 0) := by
-    rw [(XFrame.conj_eq_of_inv_mul_mem hρN h₁ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.qel_mem _)).1, h.frame3.conj_ρ]
+    rw [(XFrame.conj_eq_of_inv_mul_mem hρN h₁ (Tri.qel_mem _)).1, h.frame3.conj_ρ]
     have hv : ∀ σ : ZMod 3, σ * σ = 1 → ((0, -(σ * σ), σ * 0) : Vec) = (0, -1, 0) := by decide
     rw [hv _ hs]
-  have hcomm := (mem_centralizer_iff.mp hc) _ (CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.qel_mem (0, 1, 0))
+  have hcomm := (mem_centralizer_iff.mp hc) _ (Tri.qel_mem (0, 1, 0))
   have hfix : (τ₁ * τ₂ * τ₁⁻¹ * τ₂⁻¹) * qel x e₂ e₃ (0, 1, 0) *
       (τ₁ * τ₂ * τ₁⁻¹ * τ₂⁻¹)⁻¹ = qel x e₂ e₃ (0, 1, 0) := by
     rw [← hcomm]; group
@@ -265,7 +268,7 @@ theorem exists_sylow_comm (S : Subgroup X)
     refine ⟨fun k hk g => ?_⟩
     rw [hK, mem_subgroupOf] at hk ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_centralizer_aux (hSmN g.2) hk
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSmN g.2) hk
   have h4 : ∀ g : ↥Sm, g ^ 4 ∈ K := by
     intro g
     have hsq := CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.diag_sq_mem (Mono.sq g.2)
@@ -320,7 +323,7 @@ theorem exists_sylow_comm (S : Subgroup X)
       k * ((k⁻¹ * τ₁ * k) * (k⁻¹ * τ₂ * k) * (k⁻¹ * τ₁ * k)⁻¹ * (k⁻¹ * τ₂ * k)⁻¹) * k⁻¹ := by
     group
   rw [e]
-  exact conj_mem_centralizer_aux hkN hmem
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hkN hmem
 
 end XFrame
 

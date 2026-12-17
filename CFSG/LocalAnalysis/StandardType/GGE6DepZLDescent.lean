@@ -15,25 +15,6 @@ variable {R : Type} [Group R] {L' : Type} [Group L'] [Finite L']
 
 
 
-private lemma twoSub_eq_one_of_odd {G : Type} [Group G] [Finite G]
-    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G}
-    (hz : z ∈ twoSub N hN) (hodd : Odd (orderOf z)) : z = 1 := by
-  rw [mem_twoSub] at hz
-  have hdvd : orderOf z ∣ 2 ^ Nat.card G := orderOf_dvd_of_pow_eq_one hz.2
-  have hcop : Nat.Coprime (orderOf z) (2 ^ Nat.card G) :=
-    (hodd.coprime_two_right).pow_right (Nat.card G)
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hdvd)
-
-private lemma twoSub_eq_one_of_odd_pow {G : Type} [Group G] [Finite G]
-    {N : Subgroup G} (hN : N ≤ Subgroup.center G) {z : G} {m : ℕ}
-    (hz : z ∈ twoSub N hN) (hm : Odd m) (hzm : z ^ m = 1) : z = 1 :=
-  twoSub_eq_one_of_odd hN hz (hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hzm))
-
-private lemma odd_orderOf_mul_of_commute {G : Type} [Group G] {s t : G}
-    (h : Commute s t) (hs : Odd (orderOf s)) (ht : Odd (orderOf t)) :
-    Odd (orderOf (s * t)) :=
-  (Nat.odd_mul.mpr ⟨hs, ht⟩).of_dvd_nat h.orderOf_mul_dvd_mul_orderOf
-
 theorem zl_model_descent {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L')
     (hZ : ψ.ker = Subgroup.center L') (hperf : commutator L' = ⊤)
     {A : Subgroup (MulAut L')} (hA : CFSG.Open.IsElemAbelian 3 A)
@@ -90,7 +71,7 @@ theorem zl_model_descent {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L')
           (s * t * s⁻¹ * t⁻¹) ^ orderOf t := by
         rw [hct.mul_pow, pow_orderOf_eq_one, mul_one]
       rw [← hmul, h2, h1]
-    have hc1 : s * t * s⁻¹ * t⁻¹ = 1 := twoSub_eq_one_of_odd_pow hker hc htodd hcm
+    have hc1 : s * t * s⁻¹ * t⁻¹ = 1 := E6ThreeModel.twoSub_eq_one_of_odd_pow hker hc htodd hcm
     have hconj : s * t * s⁻¹ = t := by rw [← h2, hc1, one_mul]
     have := congrArg (fun x => x * s) hconj
     simpa using this
@@ -101,7 +82,7 @@ theorem zl_model_descent {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L')
         rintro s t ⟨hs, hso⟩ ⟨ht, hto⟩
         refine ⟨?_, ?_⟩
         · rw [QuotientGroup.mk_mul]; exact Tb.mul_mem hs ht
-        · exact odd_orderOf_mul_of_commute ((commute_iff_eq _ _).mpr (hPcomm s t hs ht hto)) hso hto
+        · exact GH74.GLS.Stage2.Final.Thm6.L208g2.odd_orderOf_mul_of_commute ((commute_iff_eq _ _).mpr (hPcomm s t hs ht hto)) hso hto
       inv_mem' := by
         rintro s ⟨hs, hso⟩
         refine ⟨?_, ?_⟩
@@ -110,7 +91,7 @@ theorem zl_model_descent {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L')
   have hSmem : ∀ x, x ∈ S ↔ (x : L' ⧸ Z2) ∈ Tb ∧ Odd (orderOf x) := fun _ => Iff.rfl
   have hSbot : ∀ x ∈ S, x ∈ Z2 → x = 1 := by
     intro x hx hxz
-    exact twoSub_eq_one_of_odd hker hxz ((hSmem x).mp hx).2
+    exact E6ThreeModel.twoSub_eq_one_of_odd hker hxz ((hSmem x).mp hx).2
   have hlift : ∀ tb ∈ Tb, ∃ t ∈ S, (t : L' ⧸ Z2) = tb := by
     intro tb htb
     have hrodd : Odd (orderOf tb) := hTbodd tb htb
@@ -326,7 +307,7 @@ theorem zl_model_descent {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.center L')
       apply le_antisymm _ bot_le
       intro z hz
       rw [Subgroup.mem_bot]
-      exact twoSub_eq_one_of_odd hker hz
+      exact E6ThreeModel.twoSub_eq_one_of_odd hker hz
         (hkodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard ψ.ker hz.1))
     have hsq : ∀ i, w i * w i = 1 := by
       intro i

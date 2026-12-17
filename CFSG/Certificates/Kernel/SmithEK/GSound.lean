@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.SmithEKG
 public import CFSG.LargeExtraspecial.SMod20BasicCheck
 public import CFSG.Certificates.Kernel.SmithEK.MSound
 public import CFSG.Certificates.Kernel.SmithEK.TvSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -40,19 +45,6 @@ theorem testBit_formRow (u j : Nat) : ∀ (Bs : List Nat) (b : Nat),
         (bif u.testBit (b ^^^ 1) then B else 0) ^^^ formRow u Bs (b + 1) := rfl
     rw [e, Nat.testBit_xor, testBit_formRow u j Bs (b + 1), List.map_cons, fxB]
     cases u.testBit (b ^^^ 1) <;> simp
-
-theorem xor_one_even (s : Nat) : (2 * s) ^^^ 1 = 2 * s + 1 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor]
-  rcases i with _ | i
-  · have h0 : (2 * s) % 2 = 0 := by omega
-    have h1 : (2 * s + 1) % 2 = 1 := by omega
-    simp [Nat.testBit_zero, h0, h1]
-  · have h0 : (2 * s) / 2 = s := by omega
-    have h1 : (2 * s + 1) / 2 = s := by omega
-    rw [Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ, h0, h1]
-    simp
 
 theorem xor_one_odd (s : Nat) : (2 * s + 1) ^^^ 1 = 2 * s := by
   apply Nat.eq_of_testBit_eq
@@ -102,13 +94,13 @@ theorem fB_planes {L : List Nat} {j : Nat} (hj : j < L.length) (u : Nat) :
 
 theorem planePtsArr_get {i : Nat} (hi : i < 891) : planePtsArr[i]! = planePts i := by
   unfold planePtsArr
-  exact CFSG.SmithL6.Kernel.ofFn_get! _ hi
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem inPlane_eq {pts P : List Nat} (hpts : uPts () = pts.toArray) (hlen : pts.length = 693)
     (hP : ∀ i < 891, P.getD i 0 = ptBits (wMask i) pts) {k a : Nat} (hk : k < 891)
     (ha : a < 693) : inPlane k a = (P.getD k 0).testBit a := by
   rw [hP k hk, testBit_ptBits, hlen]
-  simp only [inPlane, maskArr_get hk, hpts, CFSG.SmithL6.Kernel.get0]
+  simp only [inPlane, maskArr_get hk, hpts, get!_nat]
   simp [ha]
 
 theorem mask_lt {pts P : List Nat} (hlen : pts.length = 693)
@@ -255,7 +247,7 @@ theorem chkFormInv_of {C : List (List Nat)} (hT : ∀ k, tvArr[k]! = (C.getD k [
     rw [List.getD_eq_getElem _ _ (by omega)]
     exact List.getElem_mem _
   have hr := formColsK_sound _ _ _ (h _ hmem) a (by rw [hc k hk]; exact ha)
-  rw [hT k, getElem!_toArray, getElem!_toArray]
+  rw [hT k, arr_get, arr_get]
   have hbl : b < (C.getD k []).length := by rw [hc k hk]; exact hb
   rw [fB_planes hbl, hr, ← idCols_get ha, ← idCols_get hb,
     fB_planes (by rw [idCols_length]; exact hb)]

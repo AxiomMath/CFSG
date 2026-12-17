@@ -36,7 +36,7 @@ variable (c : Ctx G M H E Q)
 
 theorem exists_setting1417 {p : ℕ} (hp : p ∈ sigmaSet G M) {d : G} (hd : d ∈ kSub 3 M H ⊓ M)
     (hd3 : orderOf d = 3)
-    (hs : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card ≤ 6)
+    (hs : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card ≤ 6)
     (hrank : 2 ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer ({d} : Set G))) :
     ∃ Q' F' : Subgroup G,
       O1217.Setting1417 G M Q' (Subgroup.centralizer ({d} : Set G)) F' p := by
@@ -147,7 +147,7 @@ private lemma centralizer_le_normalizer_image_relPPrimeCore (c : Ctx G M H E Q) 
 
 private lemma exists_perfect_meets_image_bot (c : Ctx G M H E Q) {p : ℕ} {d : G}
     (hd : d ∈ kSub 3 M H ⊓ M) (hd3 : orderOf d = 3)
-    (hs3 : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3)
+    (hs3 : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3)
     {Q' F' : Subgroup G} (s : O1217.Setting1417 G M Q' (cent d) F' p) :
     ∃ P : Subgroup (alternatingGroup (Fin 11)),
       P ≤ a11TwoSetStab 9 10 ⊓ Subgroup.centralizer ({c.φ ⟨d, hd.1⟩}) ∧
@@ -220,7 +220,7 @@ private lemma exists_map_derivedSeries_le_image_relPPrimeCore (c : Ctx G M H E Q
 
 private lemma not_isSolvable_starImg (c : Ctx G M H E Q) {p : ℕ} {d : G}
     (hd : d ∈ kSub 3 M H ⊓ M) (hd3 : orderOf d = 3)
-    (hs3 : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3)
+    (hs3 : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3)
     {Q' F' : Subgroup G} (s : O1217.Setting1417 G M Q' (cent d) F' p) :
     ¬ Group.IsSolvable ↥(starImg p (cent d) (cent d ⊓ M)) := by
   intro hNsolv
@@ -248,7 +248,7 @@ private lemma not_isSolvable_starImg (c : Ctx G M H E Q) {p : ℕ} {d : G}
 theorem pRank_le_one_of_card_support_eq_three (h1 : NineFourTwoSigmaGen)
     (hKF : KFactNineFourStronglyEmbedded) {p : ℕ}
     (hp : p ∈ sigmaSet G M) {d : G} (hd : d ∈ kSub 3 M H ⊓ M) (hd3 : orderOf d = 3)
-    (hs : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3) :
+    (hs : ((c.φ ⟨d, hd.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3) :
     CFSG.Open.pRank p (M ⊓ Subgroup.centralizer ({d} : Set G)) ≤ 1 := by
   by_contra hle
   have hrank : 2 ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer ({d} : Set G)) := by omega

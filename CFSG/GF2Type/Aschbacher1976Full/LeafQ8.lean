@@ -34,7 +34,7 @@ theorem false_of_quaternion_sylow {G : Type} [Group G] [Finite G] [IsSimpleGroup
     (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : orderOf z = 2) (S : Sylow 2 G)
     (hzS : z ∈ (S : Subgroup G)) {n : ℕ} (hn : 3 ≤ n)
     (hq : Nonempty (↥(S : Subgroup G) ≃* QuaternionGroup (2 ^ (n - 2)))) : False := by
-  have hmem := CFSG.Milestones.brauer_suzuki n hn S hq z hzS hz
+  have hmem := BrauerSuzuki.brauer_suzuki n hn S hq z hzS hz
   have hodd : oddCore G = ⊥ := by
     refine eq_bot_iff.mpr (sSup_le fun N ⟨hN, hNodd⟩ => ?_)
     have := hN
@@ -61,11 +61,6 @@ theorem false_of_quaternion_sylow {G : Type} [Group G] [Finite G] [IsSimpleGroup
     rwa [hcenter, Subgroup.mem_bot] at this
   rw [hz1, orderOf_one] at hz
   omega
-
-theorem isSporadic_M11 {X : Type} [Group X] (e : X ≃* Assembly.LowTwoRank.StatedM11) :
-    NativeSporadic.IsSporadic X .M11 :=
-  ⟨e.trans (MulEquiv.subgroupCongr
-    CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)⟩
 
 end LeafQ8
 

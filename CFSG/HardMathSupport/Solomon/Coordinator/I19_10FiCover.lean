@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Proving.CentralSylowCommutator
 public import CFSG.HardMathSupport.Solomon.Proving.CommutatorScalar
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,43 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
 variable {Y : Type*} [Group Y]
-
-theorem isPGroup_center_of_pPrimeCore_eq_bot [Finite Y] {p : ℕ} (hp : p.Prime)
-    (h : CFSG.Open.GLAPPrimeCore p Y = ⊥) : IsPGroup p (Subgroup.center Y) := by
-  intro z
-  obtain ⟨a, m, hpm, hn⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos (z : Y)).ne' p hp.ne_one
-  refine ⟨a, Subtype.ext ?_⟩
-  obtain ⟨y, hy⟩ : ∃ y : Y, y = (z : Y) ^ p ^ a := ⟨_, rfl⟩
-  have hyc : y ∈ Subgroup.center Y := hy ▸ Subgroup.pow_mem _ z.2 _
-  have hym : y ^ m = 1 := by rw [hy, ← pow_mul, ← hn, pow_orderOf_eq_one]
-  have hcop : Nat.Coprime p (Nat.card (Subgroup.zpowers y)) := by
-    rw [Nat.card_zpowers]
-    exact Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hym)
-      ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm)
-  have hN : (Subgroup.zpowers y).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hnc : n ∈ Subgroup.center Y := (Subgroup.zpowers_le.2 hyc) hn
-    rw [Subgroup.mem_center_iff.1 hnc g, mul_inv_cancel_right]
-    exact hn
-  have hle : Subgroup.zpowers y ≤ CFSG.Open.GLAPPrimeCore p Y := le_sSup ⟨hN, hcop⟩
-  rw [h] at hle
-  have h1 : y = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers y))
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hy, h1]
-
-theorem commutatorElement_pow_left_of_mem_center {x y : Y} (hc : ⁅x, y⁆ ∈ Subgroup.center Y)
-    (n : ℕ) : ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcn : ⁅x, y⁆ ^ n ∈ Subgroup.center Y := Subgroup.pow_mem _ hc n
-    calc ⁅x ^ (n + 1), y⁆ = x * ⁅x ^ n, y⁆ * (y * x⁻¹ * y⁻¹) := by
-          simp only [commutatorElement_def, pow_succ']
-          group
-      _ = ⁅x, y⁆ ^ n * (x * y * x⁻¹ * y⁻¹) := by
-          rw [ih, Subgroup.mem_center_iff.1 hcn x]
-          simp only [mul_assoc]
-      _ = ⁅x, y⁆ ^ (n + 1) := by rw [pow_succ, commutatorElement_def]
 
 theorem center_eq_bot_of_sylow_scalar {K : Type*} [Group K] [Finite Y]
     (hY : commutator Y = ⊤) (hZ : IsPGroup 5 (Subgroup.center Y)) (f : Y →* K)

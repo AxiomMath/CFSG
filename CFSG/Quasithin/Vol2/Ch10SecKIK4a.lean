@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
 public import CFSG.Quasithin.Vol2.Ch11SecA11SL2
 public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,15 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem pCore_le_subgroupOf_oTwoZIn (J : Subgroup G) :
-    CFSG.pCore 2 ↥J ≤ (oTwoZIn J).subgroupOf J := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf]
-  refine ⟨x, ?_, rfl⟩
-  show QuotientGroup.mk' (CFSG.pCore 2 ↥J) x ∈ Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J)
-  rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
-  exact Subgroup.one_mem _
 
 theorem exists_quot_surj {J : Subgroup G} (hA : IsAltQuotient J (oTwoZIn J) 7) :
     ∃ ψ : ↥J ⧸ CFSG.pCore 2 ↥J →* ↥(alternatingGroup (Fin 7)), Function.Surjective ψ := by
@@ -38,10 +32,6 @@ theorem exists_surj {J : Subgroup G} (hA : IsAltQuotient J (oTwoZIn J) 7) {S : T
     (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
   exact ⟨ψ.comp e.symm.toMonoidHom, hψ.comp e.symm.surjective⟩
-
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [SecA.card_alt 7 (by norm_num)]
-  decide
 
 theorem card_eq_of_simple {S : Type*} [Group S] (hS : IsSimpleGroup S)
     (ψ : S →* ↥(alternatingGroup (Fin 7))) (hψ : Function.Surjective ψ) : Nat.card S = 2520 := by
@@ -99,7 +89,7 @@ theorem shape_of_block {H J : Subgroup G} (hA : IsAltQuotient J (oTwoZIn J) 7)
       have hd := Subgroup.card_dvd_of_surjective hψ
       rw [card_alt7, SecA.card_alt 3 (by norm_num)] at hd
       norm_num [Nat.factorial] at hd
-    · have h1 := card_eq_of_simple (SecA.isSimpleGroup_alt hm5) ψ hψ
+    · have h1 := card_eq_of_simple (Bridge.alt_isSimple hm5) ψ hψ
       rw [SecA.card_alt m (by omega)] at h1
       have hm7 := eq_seven_of_factorial h1
       subst hm7
@@ -125,27 +115,13 @@ theorem exists_alpha {J : Subgroup G} (h : IsAltType J 7 ∨ CFSG.Quasithin.IsEx
   · exact ⟨α, hαs, hαk⟩
   · exact hα
 
-theorem pCoreOf_le_centralizer {H J V : Subgroup G} (hred : IsTwoReducedIn H V) (hJH : J ≤ H)
-    (hHJ : H ≤ Subgroup.normalizer (J : Set G)) :
-    pCoreOf 2 J ≤ Subgroup.centralizer (V : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : pCoreOf 2 J ≤ H := (CFSG.LieType.BorelTits.pCoreOf_le 2 J).trans hJH
-  have hN : H ≤ Subgroup.normalizer (pCoreOf 2 J : Set G) :=
-    hHJ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J)
-  refine hred.2.2.2 _ hle hN fun d hd => ?_
-  obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J) ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  rw [this]
-  exact Subgroup.one_mem _
-
 theorem inf_centralizer_eq_pCoreOf {H J V : Subgroup G} (hred : IsTwoReducedIn H V)
     (hJH : J ≤ H) (hHJ : H ≤ Subgroup.normalizer (J : Set G))
     (hJN : J ≤ Subgroup.normalizer (V : Set G)) (hJV : ¬ J ≤ Subgroup.centralizer (V : Set G))
     (α : ↥J →* ↥(alternatingGroup (Fin 7))) (hαs : Function.Surjective α)
     (hαk : α.ker = CFSG.pCore 2 ↥J) :
     J ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 J := by
-  have hO := pCoreOf_le_centralizer hred hJH hHJ
+  have hO := Ch11.SecB.pCoreOf_le_centralizer_of_isTwoReducedIn hred hJH hHJ
   refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 J) hO)
   set K := (J ⊓ Subgroup.centralizer (V : Set G)).subgroupOf J with hK
   have hKn : K.Normal := by
@@ -176,7 +152,7 @@ theorem inf_centralizer_eq_pCoreOf {H J V : Subgroup G} (hred : IsTwoReducedIn H
     have h1 : α ⟨x, hx.1⟩ ∈ K.map α := ⟨_, hxK, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
     have h2 : (⟨x, hx.1⟩ : ↥J) ∈ CFSG.pCore 2 ↥J := hαk ▸ MonoidHom.mem_ker.2 h1
-    exact (C1Pack.coe_mem_pCoreOf_iff J _).2 h2
+    exact (H13.U3.GC137.mem_pCoreOf_iff_gc J _).2 h2
   · exfalso
     apply hJV
     intro j hj
@@ -184,7 +160,7 @@ theorem inf_centralizer_eq_pCoreOf {H J V : Subgroup G} (hred : IsTwoReducedIn H
     obtain ⟨k, hk, hkj⟩ := h1
     have h2 : k⁻¹ * ⟨j, hj⟩ ∈ CFSG.pCore 2 ↥J := by
       rw [← hαk, MonoidHom.mem_ker, map_mul, map_inv, hkj, inv_mul_cancel]
-    have h3 := hO ((C1Pack.coe_mem_pCoreOf_iff J _).2 h2)
+    have h3 := hO ((H13.U3.GC137.mem_pCoreOf_iff_gc J _).2 h2)
     have hk' : (k : G) ∈ J ⊓ Subgroup.centralizer (V : Set G) := Subgroup.mem_subgroupOf.1 hk
     have e1 : j = (k : G) * ((k⁻¹ * ⟨j, hj⟩ : ↥J) : G) := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]

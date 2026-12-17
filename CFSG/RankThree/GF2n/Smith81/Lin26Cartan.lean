@@ -151,8 +151,8 @@ theorem RestModel.homology_of_torus' (R : RestModel M Q Z n V₁ V₂) (hn : 2 �
     rw [← hh.act v hvQ] at h1
     exact (R.M₀.mem_img_iff R.ZV₂ (conj_mem_Q H hh.mem hvQ)).mp ((R.memW₂ _).mp h1)
   have hV₂N : x ∈ Subgroup.normalizer (V₂ : Set G) := by
-    refine conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge ?_ (by
-      rw [card_conjSubgroup]))
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge ?_ (by
+      rw [Stroth80.natCard_conjSubgroup]))
     intro y hy
     rw [mem_conjSubgroup] at hy
     have h1 := hV₂n _ hy

@@ -22,7 +22,7 @@ theorem weakBlockSet_nonempty
   have : IsSimpleGroup G := h.cstar.simple
   have hmaxH : GLBIsMaxTwoLocal H := by
     refine ⟨h.H_twoLocal, fun K hK hHK => h.H_mem_H2Star.2 K ?_ hHK⟩
-    refine ⟨twoLocal_ne_top h.cstar.nonab K hK, h.Q_le_H.trans hHK, ?_, ?_⟩
+    refine ⟨RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab K hK, h.Q_le_H.trans hHK, ?_, ?_⟩
     · exact fun hKM => h.not_H_le_M (hHK.trans hKM)
     · exact h.cstar.charTwo K hK
   have hSleM : pCoreOf 2 H ≤ M := by
@@ -42,7 +42,7 @@ theorem weakBlockSet_nonempty
           exact h.pCore_two_inter⟩
       charTwo := h.cstar.charTwo M h.maxLocal.1
       cgs := by rw [maxTwoLocal_cgsIn_eq_inf hmaxH M, hNH] }
-  have hMtop : M ≠ ⊤ := twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+  have hMtop : M ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
   have hD2 : CFSG.AGLEmbeddingD2.NoXBlockFor G :=

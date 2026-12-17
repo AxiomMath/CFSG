@@ -30,7 +30,7 @@ theorem eq_of_component_statedSp {k : Type} [Field k] [Finite k] {j : ℕ} (hj :
     have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl (Or.inr hk2)
       (Or.inr hk3)
     have hq := LocalCores.isQuasisimple_of_mulEquiv e hSL
-    obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq hM
+    obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hq hM
     let φ : (⊤ : Subgroup (StatedSp 1 k)) ≃* SpecialLinearGroup (Fin 2) k :=
       Subgroup.topEquiv.trans e.symm
     let E : (⊤ : Subgroup (StatedSp 1 k)) ⧸ center (⊤ : Subgroup (StatedSp 1 k)) ≃*
@@ -52,7 +52,7 @@ theorem eq_of_component_isometryGroup {k W : Type} [Field k] [Finite k] [AddComm
   obtain ⟨m, hdm, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   obtain ⟨e⟩ := OutcomeLocal.nonempty_altIsometry_mulEquiv_statedSp B hB hnd hdm
   have hM' := LocalCores.isComponent_map_mulEquiv e hM
-  have hM'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hM'm := LinearPilot.lieModel_quotient_center_congr
     (M.equivMapOfInjective e.toMonoidHom e.injective) hMm
   obtain ⟨h1, h2⟩ := eq_of_component_statedSp hj hk (by omega) hM' hM'm
   exact ⟨h2, by omega⟩

@@ -3,18 +3,19 @@ module
 public import CFSG.LocalAnalysis.GH72.Vocabulary
 public import CFSG.CGT.Foote81L6.TStruct.DihSub
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup DihedralGroup
-open CFSG.CGT.Foote81L6 (zc zc_mul_self zc_ne_one zc_comm mem_sup_iff_of_le_normalizer
-  le_normalizer_of_comm card_sup_of_le_normalizer)
+open CFSG.CGT.Foote81L6 (zc zc_mul_self zc_ne_one zc_comm)
 open CFSG.CGT.Foote81L6.TStruct (IsFourIn ElemBound ElemBound.sup elemBound_of_dihedral
-  isElemAbelian_two_iff mul_self_of_mem_sup eq_and_eq_of_mul_eq_mul eq_sup_inf_of_card
-  isFourIn_liftSub_dihFour symm_zc_eq symm_zc_mem_four mem_liftSub zc_mem_dihFour
-  sr_mem_dihFour r_eq_of_mul_self)
+  mul_self_of_mem_sup eq_and_eq_of_mul_eq_mul eq_sup_inf_of_card isFourIn_liftSub_dihFour symm_zc_eq
+  symm_zc_mem_four mem_liftSub zc_mem_dihFour sr_mem_dihFour r_eq_of_mul_self)
 
 variable {G : Type*} [Group G]
 
@@ -125,7 +126,7 @@ theorem exists_sup_eq_of_mulEquiv_prod {H₁ H₂ : Type*} [Group H₁] [Group H
     rw [Prod.mk.eta, MulEquiv.symm_apply_apply] at key
     have key' : f₁ (e ⟨x, hx⟩).1 * f₂ (e ⟨x, hx⟩).2 = x := key
     rw [← key']
-    exact mul_mem (mem_sup_left ⟨_, rfl⟩) (mem_sup_right ⟨_, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right ⟨_, rfl⟩)
   · rw [eq_bot_iff]
     rintro x ⟨⟨h₁, rfl⟩, ⟨h₂, hh⟩⟩
     have h12 : MonoidHom.inr H₁ H₂ h₂ = MonoidHom.inl H₁ H₂ h₁ :=
@@ -162,7 +163,7 @@ theorem isDih₂ : IsDih S₂ := isDih_of_isDihNonab hd.dih₂
 
 theorem mem_iff {g : G} : g ∈ S ↔ ∃ x ∈ S₁, ∃ y ∈ S₂, g = x * y := by
   rw [← hd.sup_eq]
-  exact mem_sup_iff_of_le_normalizer (le_normalizer_of_comm fun x hx y hy => hd.comm hx hy)
+  exact SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute fun x hx y hy => hd.comm hx hy)
 
 theorem eq_and_eq {x x' y y' : G} (hx : x ∈ S₁) (hx' : x' ∈ S₁) (hy : y ∈ S₂) (hy' : y' ∈ S₂)
     (h : x * y = x' * y') : x = x' ∧ y = y' :=
@@ -208,18 +209,18 @@ theorem elemBound : ElemBound S 16 := by
 
 theorem card_le_sixteen {E : Subgroup G} (hE : E ≤ S) (hE2 : CFSG.Open.IsElemAbelian 2 E) :
     Nat.card E ≤ 16 :=
-  hd.elemBound E hE (isElemAbelian_two_iff.1 hE2)
+  hd.elemBound E hE (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hE2)
 
 theorem isE16_sup {V₁ V₂ : Subgroup G} (h₁ : IsFourIn S₁ V₁) (h₂ : IsFourIn S₂ V₂) :
     IsE16 (V₁ ⊔ V₂) := by
   have hc : ∀ x ∈ V₁, ∀ y ∈ V₂, x * y = y * x := fun x hx y hy => hd.comm (h₁.1 hx) (h₂.1 hy)
-  refine ⟨isElemAbelian_two_iff.2 fun g hg => mul_self_of_mem_sup h₁.2.1 h₂.2.1 hc hg, ?_⟩
-  rw [card_sup_of_le_normalizer (le_normalizer_of_comm hc)
+  refine ⟨KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 fun g hg => mul_self_of_mem_sup h₁.2.1 h₂.2.1 hc hg, ?_⟩
+  rw [inv_card_sup (le_normalizer_of_elementwise_commute hc)
     (eq_bot_iff.2 ((inf_le_inf h₁.1 h₂.1).trans hd.inf_eq.le)), h₁.2.2, h₂.2.2]
 
 theorem e16_split {A : Subgroup G} (hAS : A ≤ S) (hA : IsE16 A) :
     A = (A ⊓ S₁) ⊔ (A ⊓ S₂) ∧ IsFourIn S₁ (A ⊓ S₁) ∧ IsFourIn S₂ (A ⊓ S₂) := by
-  have hA2 : ∀ x ∈ A, x * x = 1 := isElemAbelian_two_iff.1 hA.1
+  have hA2 : ∀ x ∈ A, x * x = 1 := KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1
   have := hd.dih₁.finite
   have := hd.isDih₂.finite
   obtain ⟨hsplit, h₁, h₂⟩ := eq_sup_inf_of_card (k₁ := 4) (k₂ := 4)
@@ -252,3 +253,56 @@ theorem dd_e16_split (S S₁ S₂ : Subgroup G) (hd : DDDecomp S S₁ S₂) (A :
     fun z hzS hzc _ => hd.center_le hAS hA hzS hzc⟩
 
 end CFSG.GH72
+
+end
+
+namespace CFSG.GH72.Sec4Setting
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
+
+public theorem S_le_C_z₂ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₂ := by
+  rw [← 𝔖.decomp.sup_eq]
+  refine sup_le (fun x hx => ?_) 𝔖.hz₂.2.2
+  rw [mem_centralizer_singleton_iff]
+  exact 𝔖.decomp.comm hx 𝔖.hz₂.1
+
+end CFSG.GH72.Sec4Setting
+
+namespace CFSG.GH72.G4c
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
+
+public theorem _root_.CFSG.GH72.Sec4Setting.z_mul_z_spec : 𝔖.z₁ * 𝔖.z₂ ∈ 𝔖.S₁ ⊔ 𝔖.S₂ ∧ 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₁ ∧ 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₂ ∧
+    orderOf (𝔖.z₁ * 𝔖.z₂) = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨h₁, ho₁, -⟩ := 𝔖.hz₁
+  obtain ⟨h₂, ho₂, -⟩ := 𝔖.hz₂
+  have hne : ∀ {z : G}, z ∈ 𝔖.S₁ → z ∈ 𝔖.S₂ → orderOf z = 2 → False := by
+    intro z hz₁ hz₂ hz
+    have : z ∈ 𝔖.S₁ ⊓ 𝔖.S₂ := ⟨hz₁, hz₂⟩
+    rw [𝔖.decomp.inf_eq, mem_bot] at this
+    rw [this, orderOf_one] at hz
+    exact absurd hz (by norm_num)
+  have hn₁ : 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₁ := fun h =>
+    hne (by simpa using 𝔖.S₁.mul_mem (𝔖.S₁.inv_mem h₁) h) h₂ ho₂
+  have hn₂ : 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₂ := fun h =>
+    hne h₁ (by simpa using 𝔖.S₂.mul_mem h (𝔖.S₂.inv_mem h₂)) ho₁
+  refine ⟨mul_mem_sup h₁ h₂, hn₁, hn₂, orderOf_eq_prime ?_ fun h => hn₁ (h ▸ one_mem _)⟩
+  have hs : ∀ {z : G}, orderOf z = 2 → z * z = 1 := fun hz => by
+    rw [← pow_two, ← hz, pow_orderOf_eq_one]
+  rw [pow_two]
+  exact (𝔖.decomp.mul_self_iff h₁ h₂).mpr ⟨hs ho₁, hs ho₂⟩
+
+end CFSG.GH72.G4c
+
+namespace CFSG.GH72.G4c
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
+
+public theorem _root_.CFSG.GH72.Sec4Setting.S_le_C_z₁z₂ : (𝔖.S : Subgroup G) ≤ C (𝔖.z₁ * 𝔖.z₂) := fun _s hs =>
+  mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp (Sec4Setting.S_le_C_z₁ 𝔖 hs)).mul_right
+      (mem_centralizer_singleton_iff.mp (Sec4Setting.S_le_C_z₂ 𝔖 hs)))
+
+end CFSG.GH72.G4c

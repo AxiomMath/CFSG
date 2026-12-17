@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,12 +57,6 @@ theorem burnsideF411a_isPGroup_hypUnitriangular (h : UnitaryFieldData p f K) {r 
   IsPGroup.of_card (n := f * ((2 * r + ε) * (2 * r + ε - 1) / 2))
     (by rw [card_hypUnitriangular h hε, pow_mul])
 
-theorem burnsideF411a_hyp_intertwine_aux {ι : Type*} [Fintype ι] [DecidableEq ι] {A : GL ι K}
-    {X Y : Matrix ι ι K}
-    (h : (A : Matrix ι ι K) * X * ((A⁻¹ : GL ι K) : Matrix ι ι K) = Y) :
-    (A : Matrix ι ι K) * X = Y * (A : Matrix ι ι K) := by
-  rw [← h, Matrix.mul_assoc _ ((A⁻¹ : GL ι K) : Matrix ι ι K), Units.inv_mul, Matrix.mul_one]
-
 theorem burnsideF411a_hyp_intertwine (h : UnitaryFieldData p f K) {r ε : ℕ} (hr : 1 ≤ r)
     (hε : ε ≤ 1) (α : MulAut (hypPSU h r ε))
     (hα : ∀ x ∈ hypProjUnitriangular h r ε, α x = x) (σ : K ≃+* K) (A : GL (HypIndex r ε) K)
@@ -87,7 +82,7 @@ theorem burnsideF411a_hyp_intertwine (h : UnitaryFieldData p f K) {r ε : ℕ} (
   have h1 := congrArg (fun x : hypSU h r ε =>
     ((x : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K)) heq
   simp only [Units.val_mul, coe_glAut] at h1
-  exact burnsideF411a_hyp_intertwine_aux h1
+  exact burnsideF411a_sp_intertwine h1
 
 theorem burnsideF411a_hyp_det_of_unitri {r ε : ℕ} {M : Matrix (HypIndex r ε) (HypIndex r ε) K}
     (hM : M.BlockTriangular fullPos) (hd : ∀ a, M a a = 1) : M.det = 1 := by

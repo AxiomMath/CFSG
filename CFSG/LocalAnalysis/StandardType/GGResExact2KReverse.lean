@@ -22,7 +22,7 @@ private theorem ggResKRevAux_pi_ker {p : ℕ} [Fact p.Prime] {ι' : Type} [Finty
     (N : Subgroup (MulAut E)) (hgen : N = Subgroup.closure (Set.range φ)) :
     (LinearMap.pi α).ker = ggFixedSubmodule (p := p) ι N := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hh : ∀ i, h i ≠ 0 := by
     intro i hi
     apply h2
@@ -433,7 +433,7 @@ theorem ggResK_fixedLine_of_twE6_card_six
   have hKy : K ≤ Subgroup.centralizer ({y} : Set G) := hNbr.1.2.2.2.1
   have hyBs : y ∈ Bs := hH.1.2.1.1 hyB
   have hyfix : ∀ φ ∈ ggAutomizer K Bs, φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-    ggResI_automizer_fix hyBs hKy
+    ggResII_automizer_fix hyBs hKy
   obtain ⟨Λ, i1, i2, S, Λa, i3, i4, ML, CL, MK, CK, V, i5, i6, ι, φ, h, α,
     hS, ha1, ha3, hML, hCL, hMK, hCK, htyp, hlin, hrefl, hpair, hpairK,
     hsel, hfull, hother, hgenK, hgenL, hc, hgenJ⟩ := hD
@@ -474,7 +474,7 @@ theorem ggResK_fixedLine_of_twE6_card_six
     exact LinearMap.mem_range.mpr ⟨h (Sum.inl j), (hcol j).symm⟩
   have hrank_le : Matrix.rank (CL.map (Int.castRingHom (ZMod 3))) ≤
       Module.finrank (ZMod 3) F.range := by
-    rw [Matrix.rank_eq_finrank_span_cols (CL.map (Int.castRingHom (ZMod 3)))]
+    rw [← Matrix.finrank_span_range_col (CL.map (Int.castRingHom (ZMod 3)))]
     exact Submodule.finrank_mono hspan_le
   have hkerdim : Module.finrank (ZMod 3) (LinearMap.ker F) ≤ 1 := by
     have hrn := F.finrank_range_add_finrank_ker

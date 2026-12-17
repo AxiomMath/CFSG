@@ -2,6 +2,9 @@ module
 
 import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTheta
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,7 +30,7 @@ theorem commute_of_mem_zpowers_of_pow_three {c y : G} (hc3 : c ^ 3 = 1) {k : ℕ
     (hy : y ^ (3 ^ k) = 1) (hyc : y * c * y⁻¹ ∈ zpowers c) : y * c = c * y := by
   by_cases hc1 : c = 1
   · rw [hc1, mul_one, one_mul]
-  rcases Item2113Res2Proof.mem_zpowers_cube hc3 hyc with h | h | h
+  rcases mem_zpowers_of_pow_three hc3 hyc with h | h | h
   · exfalso
     apply hc1
     calc c = y⁻¹ * (y * c * y⁻¹) * y := by group
@@ -35,7 +38,7 @@ theorem commute_of_mem_zpowers_of_pow_three {c y : G} (hc3 : c ^ 3 = 1) {k : ℕ
   · calc y * c = y * c * y⁻¹ * y := by group
       _ = c * y := by rw [h]
   · exfalso
-    have hinv : y * c * y⁻¹ = c⁻¹ := h.trans (Item2113Res2Proof.sq_eq_inv_of_cube hc3)
+    have hinv : y * c * y⁻¹ = c⁻¹ := h.trans (pow_two_eq_inv hc3)
     have hy2 : y ^ 2 * c * (y ^ 2)⁻¹ = c := by
       calc y ^ 2 * c * (y ^ 2)⁻¹ = y * (y * c * y⁻¹) * y⁻¹ := by rw [pow_two]; group
         _ = y * c⁻¹ * y⁻¹ := by rw [hinv]
@@ -135,33 +138,6 @@ theorem commutator_mem_theta_of_ne {M K K' : Subgroup G}
     exact h3
   exact ⟨_, h4, rfl⟩
 
-theorem exists_invariant_sylowOf {p : ℕ} [Fact p.Prime] {J E : Subgroup G}
-    (hEN : E ≤ normalizer (J : Set G)) (hEp : IsPGroup p E) :
-    ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P J ∧ E ≤ normalizer (P : Set G) := by
-  classical
-  set W : Subgroup G := J ⊔ E with hW
-  have hJW : J ≤ W := le_sup_left
-  have hEW : E ≤ W := le_sup_right
-  have hWN : W ≤ normalizer (J : Set G) := sup_le le_normalizer hEN
-  have hE' : IsPGroup p (E.subgroupOf W) := hEp.comap_subtype
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  set S : Subgroup G := (Q : Subgroup W).map W.subtype with hS
-  have hSW : CFSG.ABGLocalTools.IsSylowOf p S W := ⟨Q, rfl⟩
-  have hES : E ≤ S := by
-    intro e he
-    exact ⟨⟨e, hEW he⟩, hQ (Subgroup.mem_subgroupOf.mpr he), rfl⟩
-  refine ⟨S ⊓ J, hSW.inf_of_le_normalizer hJW hWN, ?_⟩
-  intro e he
-  rw [mem_normalizer_iff]
-  intro x
-  have h1 := (mem_normalizer_iff.mp (le_normalizer (hES he)) x)
-  have h2 := (mem_normalizer_iff.mp (hEN he) x)
-  constructor
-  · rintro ⟨hxS, hxJ⟩
-    exact ⟨h1.mp hxS, h2.mp hxJ⟩
-  · rintro ⟨hxS, hxJ⟩
-    exact ⟨h1.mpr hxS, h2.mpr hxJ⟩
-
 section TwoThree
 
 
@@ -197,7 +173,7 @@ theorem centA_eq (h45 : Sec4.Item4_5) {A E U L : Subgroup G} {c : G}
   have hcard3 : Nat.card (zpowers d) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hd3 hd1]
   have hlt : zpowers d < zpowers c ⊔ zpowers d := lt_of_le_of_ne le_sup_right fun h =>
-    hcd (h ▸ mem_sup_left (mem_zpowers c))
+    hcd (h ▸ Subgroup.mem_sup_left (mem_zpowers c))
   have hgt : 3 < Nat.card (zpowers c ⊔ zpowers d : Subgroup G) := by
     rw [← hcard3]
     exact card_lt_of_lt hlt
@@ -238,9 +214,9 @@ theorem item2110TwoThree_of (h45 : Sec4.Item4_5) (hJ : Item2110JThetaI)
     rw [← map_subgroupOf_eq_of_le hJ'M, ← map_subgroupOf_eq_of_le hJ₀M, h])
   have hmax : ∀ x : G, x ^ 3 = 1 → (∀ a ∈ A, a * x = x * a) → x ∈ A := by
     intro x hx3 hxA
-    have hab := Sec15.isElemAbelian_sup_zpowers hAe hx3 hxA
+    have hab := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hAe hx3 hxA
     have heq := hAmax _ hab le_sup_left
-    exact heq ▸ mem_sup_right (mem_zpowers x)
+    exact heq ▸ Subgroup.mem_sup_right (mem_zpowers x)
   have hAN : A ≤ normalizer (J' : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hpair.standing.toTheoremFourHyp hAe hdA hd1
       J' hJ'
@@ -268,7 +244,7 @@ theorem item2110TwoThree_of (h45 : Sec4.Item4_5) (hJ : Item2110JThetaI)
       have hmA : y * a * y⁻¹ * a⁻¹ ∈ A :=
         A.mul_mem ((mem_normalizer_iff.mp hyA a).mp haA) (A.inv_mem haA)
       have h1 : y * a * y⁻¹ * a⁻¹ ∈ A ⊓ inSubgroup (aschbacherSolvableCore 3) M := ⟨hmA, hθ⟩
-      rw [Sec12.inf_inSubgroup_theta_eq_bot hAp, mem_bot] at h1
+      rw [Sec6.Res611E81.inf_theta_eq_bot hAp, mem_bot] at h1
       calc y * a = y * a * y⁻¹ * a⁻¹ * (a * y) := by group
         _ = a * y := by rw [h1, one_mul]
     have hCy : A ≤ centralizer ({y} : Set G) := by
@@ -301,8 +277,8 @@ theorem item2110TwoThree_of (h45 : Sec4.Item4_5) (hJ : Item2110JThetaI)
   have hS'C := le_centralizer_of_normalizer le_sup_left hR3 hA3 hmax hRc
   obtain ⟨s, hsS, hs3, t, htS, hst⟩ := hKF G hpair.standing d hd1 hd3 J' hJ' hdJ' S' ⟨Q, hQ⟩
   have hsA : s ∈ A := hmax s hs3 fun a ha =>
-    (hS'C s (mem_sup_right hsS) a ha).symm
-  exact hst (hS'C t (mem_sup_right htS) s hsA).symm
+    (hS'C s (Subgroup.mem_sup_right hsS) a ha).symm
+  exact hst (hS'C t (Subgroup.mem_sup_right htS) s hsA).symm
 
 end TwoThree
 

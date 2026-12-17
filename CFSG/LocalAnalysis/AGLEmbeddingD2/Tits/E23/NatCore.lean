@@ -28,10 +28,6 @@ theorem isSylowOf_eq_of_le {B Y E : Subgroup Γ} (hB : IsSylowOf 2 B E) (hY : Is
   rw [hj0, pow_zero] at hj
   exact le_antisymm (Subgroup.relIndex_eq_one.1 hj) hBY
 
-theorem mem_commV_of_mem {W : Type*} [CommGroup W] {E : Subgroup (MulAut W)} {e : MulAut W}
-    (he : e ∈ E) {w : W} (hw : w ∈ commV E) : e w ∈ commV E :=
-  CFSG.Quasithin.commV_apply_mem_of_mem he hw
-
 end Sylow
 
 section Abstract
@@ -63,7 +59,7 @@ theorem inf_mem_offSet_and_le {E : Subgroup (MulAut V)} (hE : E ∈ ℰ) :
   obtain ⟨t, htT, rfl⟩ := hF.trans E₀ hE₀ E hE
   have htP : t ∈ P := h.minpar.le_M.trans h.minpar.lt_P.le htT
   have hBc : conjSub t B₀ ∈ Hyp51.offSet P := h43.conj_mem B₀ hB₀ t htP
-  have hXc : conjSub t X = X := conjSub_eq_of_mem_normalizer' (hTX htT)
+  have hXc : conjSub t X = X := CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer (hTX htT)
   have hBX : conjSub t B₀ ≤ X := hXc ▸ conjSub_mono _ hB₀X
   have hBE : conjSub t B₀ ≤ conjSub t E₀ := conjSub_mono _ hB₀E₀
   rw [inf_eq_of_mem_offSet h hsyl hE hBc hBE (hBX.trans hXT)]
@@ -182,7 +178,7 @@ theorem mem_of_fixV
             rwa [hnorm E hE] at this
           exact E.mul_mem h1 (E.inv_mem he)
         have hz1 := hfaith E hE _ hz fun w hw => by
-          have ha : e⁻¹ w ∈ commV E := mem_commV_of_mem (E.inv_mem he) hw
+          have ha : e⁻¹ w ∈ commV E := Quasithin.commV_apply_mem_of_mem (E.inv_mem he) hw
           have h1 : y⁻¹ (e⁻¹ w) * (e⁻¹ w)⁻¹ ∈ fixV E := by
             have := htriv E hE _ (hcomm' E hE _ ha)
             rw [show y (y⁻¹ (e⁻¹ w)) = e⁻¹ w by simp] at this
@@ -248,7 +244,7 @@ theorem mem_of_fixV
     rw [hy1]
     exact X.one_mem
   ·
-    obtain ⟨E, hE, hEy⟩ := Set.nonempty_iff_ne_empty.2 hS
+    obtain ⟨E, hE, hEy⟩ := Set.ne_empty_iff_nonempty.1 hS
     obtain ⟨u, ⟨huT, huE⟩, hu⟩ := hagree E hE y hyT (hnorm E hE) fun w hw hwf =>
       hy w (mem_fixV_X h hV hF hsyl hXT hTX hX₀ hXgen hE hw hwf)
     have huX : u ∈ X := (inf_mem_offSet_and_le h hV hF hsyl hXT hTX hX₀ hE).2 ⟨huT, huE⟩

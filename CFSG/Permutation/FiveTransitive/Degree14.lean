@@ -197,7 +197,7 @@ private theorem stabilizer_factor_cases_after_sylow_thirteen
       rw [S.card_eq_multiplicity, hPcard]
       rw [show 240240 = 13 * 18480 by norm_num, Nat.mul_assoc,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+        add_apply, (show Nat.Prime 13 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
@@ -218,7 +218,7 @@ private theorem stabilizer_factor_cases_after_sylow_thirteen
       Equiv.Perm.isCycle_of_prime_order' hgprime (by
         rw [hcard, hgorder]
         norm_num)
-    have hgsupport : g.support.card = 13 := by
+    have hgsupport : g.supportFinset.card = 13 := by
       rw [← hgcycle.orderOf, hgorder]
     have hcentralizerPerm :
         Nat.card (Subgroup.centralizer
@@ -318,7 +318,7 @@ private theorem stabilizer_factor_eight_impossible_by_sylow_eleven
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 240240 = 11 * 21840 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -339,7 +339,7 @@ private theorem stabilizer_factor_eight_impossible_by_sylow_eleven
     Equiv.Perm.isCycle_of_prime_order' hgprime (by
       rw [hcard, hgorder]
       norm_num)
-  have hgsupport : g.support.card = 11 := by
+  have hgsupport : g.supportFinset.card = 11 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -465,7 +465,7 @@ private theorem sylow_eleven_centralizer_card_eq_eleven_of_not_alternating
     Equiv.Perm.isCycle_of_prime_order' hgprime (by
       rw [hcard, hgorder]
       norm_num)
-  have hgsupport : g.support.card = 11 := by
+  have hgsupport : g.supportFinset.card = 11 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -530,9 +530,9 @@ private theorem sylow_eleven_centralizer_card_eq_eleven_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 3 := by
+    have hsuppCard : w.supportFinset.card ≤ 3 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
         _ = 3 := by
           rw [Finset.card_compl, hgsupport, hcard]
@@ -579,7 +579,7 @@ private theorem stabilizer_factor_eq_two_after_sylow_eleven
       rw [S.card_eq_multiplicity, hPcard]
       rw [show 240240 = 11 * 21840 by norm_num, Nat.mul_assoc,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+        add_apply, (show Nat.Prime 11 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
@@ -710,7 +710,7 @@ private theorem sylow_thirteen_normalizer_le_centralizer_of_factor_two
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 240240 = 13 * 18480 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -731,7 +731,7 @@ private theorem sylow_thirteen_normalizer_le_centralizer_of_factor_two
     Equiv.Perm.isCycle_of_prime_order' hgprime (by
       rw [hcard, hgorder]
       norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -861,7 +861,7 @@ theorem alternatingGroup_le_of_five_transitive_of_card_eq_fourteen
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 240240 = 13 * 18480 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+      add_apply, (show Nat.Prime 13 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

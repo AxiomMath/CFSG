@@ -45,8 +45,8 @@ theorem cover_of_cases123 (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁ V�
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    refine ⟨fun hy => S153D.conj_mem_centerOf (hLQ hx) hy, fun hy => ?_⟩
-    have := S153D.conj_mem_centerOf (hLQ (L.inv_mem hx)) hy
+    refine ⟨fun hy => F112R.St84.u4q_conj_mem_centerOf (hLQ hx) hy, fun hy => ?_⟩
+    have := F112R.St84.u4q_conj_mem_centerOf (hLQ (L.inv_mem hx)) hy
     simpa [mul_assoc] using this
   have hWc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hx.2 y hy.1).symm

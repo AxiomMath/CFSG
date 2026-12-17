@@ -98,7 +98,7 @@ theorem ivk73_u3 {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) :
     Ivk73Empty (fun X _ => LieModel X .PSU 3 p f) := by
   intro N _ _ L K Q h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
   exact h.false_of_comp_mem (uni3_hOut hp2 hst) (comp_mem_uni hp hp2 h5 hst)
 
 end CFSG.GH74.GLS.IVK

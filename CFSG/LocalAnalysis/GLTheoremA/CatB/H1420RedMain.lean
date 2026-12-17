@@ -61,7 +61,7 @@ theorem exists_core_of_modelA {p z : ℕ} {s : TauCeti.SporadicName} (hp : p.Pri
     rw [← inf_centralizer_eq_of_le_sup hyD hKa hDle]; exact hI
   have hy : y ∈ Subgroup.normalizer (K : Set Q) := hN hyD
   have hyp : y ^ p = 1 := hD.2 y hyD
-  have hap : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hap : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJne : chevTransfer p K I₀ ≠ ⊤ := chevTransfer_ne_top p hq.1 hnot
   have hJc := glaPComponent_chevTransfer hp hy hap hI'
   have : IsSimpleGroup (PSimple p K) := hq.2

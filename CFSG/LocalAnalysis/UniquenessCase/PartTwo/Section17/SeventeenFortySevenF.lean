@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3TorusInvolution
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20n
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20yd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -91,7 +92,7 @@ theorem s17_47_exists_T0_of_borel {D : Data G} {L : Subgroup G} {n r : ℕ}
   have hTS : D.T ≤ normalizer ((D.T ⊓ L : Subgroup G) : Set G) :=
     uc22p20u_T_le_normalizer_inf D hTL
   have hcoe : ((E ⊔ D.T : Subgroup G) : Set G) = (E : Set G) * (D.T : Set G) :=
-    uc22p20n_coe_sup_of_perm hperm
+    coe_sup_of_mul_comm hperm
   refine ⟨commutatorCentralizerIn D.T (D.T ⊓ L) E hTS, commutatorCentralizerIn_le _ _ _ hTS,
     le_normalizer_commutatorCentralizerIn hTS hEN (le_normalizer_sup_inf_of_permutes hEL hTL hcoe),
     le_normalizer_commutatorCentralizerIn_of_le hTS inf_le_left hEN, ?_⟩

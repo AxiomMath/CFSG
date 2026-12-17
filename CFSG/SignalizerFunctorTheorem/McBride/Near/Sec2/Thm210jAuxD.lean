@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,7 +140,7 @@ theorem Thm210.exists_conj_map_fixedNormalizer
     Subgroup.equivMapOfInjective J₀ φ.toMonoidHom φ.injective
   have hbound : ∀ P : Subgroup (MulAut ↥(J₀.map φ.toMonoidHom)), IsPGroup p P → Nat.card P ∣ p :=
     fun P hP => near_aut_pSubgroup_card_dvd hJ₁ P hP
-  have hfe : orderOf (MulAut.congr e f) = p := by rw [orderOf_congr, hf]
+  have hfe : orderOf (MulAut.congr e f) = p := by rw [gdf_orderOf_congr, hf]
   obtain ⟨g, hg⟩ := exists_fixed_conj hJ₁.prime hbound hf' hfe
   have hM : fixedNormalizer f' = ((fixedNormalizer f).map e.toMonoidHom).map g.toMonoidHom := by
     rw [fixedNormalizer_eq_of_fixed_eq hg, fixedNormalizer_congr, fixedNormalizer_congr]
@@ -220,7 +221,7 @@ theorem Thm210.exists_frame_map {X : Type*} [Group X] {ι : H →* X} (hι : Fun
       ((fixedNormalizer f₀).map J₀.subtype).map ι =
         (fixedNormalizer f).map (J₀.map ι).subtype := by
   let e₁ : ↥J₀ ≃* ↥(J₀.map ι) := Subgroup.equivMapOfInjective J₀ ι hι
-  refine ⟨MulAut.congr e₁.symm f, by rw [orderOf_congr, hf], ?_⟩
+  refine ⟨MulAut.congr e₁.symm f, by rw [gdf_orderOf_congr, hf], ?_⟩
   rw [fixedNormalizer_congr, Subgroup.map_map, Subgroup.map_map]
   congr 1
   ext z

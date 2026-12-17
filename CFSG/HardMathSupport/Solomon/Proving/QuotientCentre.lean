@@ -3,31 +3,13 @@ module
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Proving
 
 variable {H : Type} [Group H]
-
-theorem mk_commute_iff_commutator_mem (Z : Subgroup H) [Z.Normal] (g h : H) :
-    (QuotientGroup.mk g : H ⧸ Z) * QuotientGroup.mk h
-        = QuotientGroup.mk h * QuotientGroup.mk g ↔
-      g * h * g⁻¹ * h⁻¹ ∈ Z := by
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-  have key : g * h * g⁻¹ * h⁻¹ = (g * h) * ((g * h)⁻¹ * (h * g))⁻¹ * (g * h)⁻¹ := by
-    group
-  rw [key]
-  constructor
-  · intro hk
-    exact (inferInstance : Z.Normal).conj_mem _ (Z.inv_mem hk) _
-  · intro hy
-    have h1 := (inferInstance : Z.Normal).conj_mem _ hy (g * h)⁻¹
-    have e : (g * h)⁻¹ * ((g * h) * ((g * h)⁻¹ * (h * g))⁻¹ * (g * h)⁻¹) * ((g * h)⁻¹)⁻¹
-        = ((g * h)⁻¹ * (h * g))⁻¹ := by
-      group
-    have h2 := Z.inv_mem h1
-    rwa [e, inv_inv] at h2
 
 theorem center_quotient_eq_bot_of_generators (Z : Subgroup H) [Z.Normal] (S : Set H)
     (hZ : ∀ g : H, (∀ s ∈ S, g * s * g⁻¹ * s⁻¹ ∈ Z) → g ∈ Z) :

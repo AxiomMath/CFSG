@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -8,21 +9,6 @@ namespace CFSG.Timmesfeld.Bridge
 
 open CFSG.Timmesfeld
 open scoped Pointwise
-
-theorem two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (hle : H ≤ K)
-    (hne : H ≠ K) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
-  have hK : 0 < Nat.card K := Nat.card_pos
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    omega
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hm
-    exact hne (Subgroup.eq_of_le_of_card_ge hle hm.le)
-  rw [hm, mul_comm]
-  exact Nat.mul_le_mul_left _ (by omega)
 
 namespace TwoLocalSetting
 
@@ -281,7 +267,7 @@ theorem two_pow_mul_card_centralizer_le [DecidableEq G] {a : G} (ha : a ∈ D) {
       rw [S.commute_mul_left_iff ha (hM x hxP') (hM x₀ hx₀) (hM x hxP')] at hcx
       exact hnc x₀ hx₀ x hxP' (Ne.symm hxx₀) (hcx.1 (Commute.refl x))
     have h2 : 2 * Nat.card K' ≤ Nat.card K :=
-      two_mul_card_le_of_lt hle fun h => hw' (h ▸ hw)
+      two_mul_card_le_of_le_of_ne hle fun h => hw' (h ▸ hw)
     rw [Finset.card_insert_of_notMem hxF, pow_succ]
     calc 2 ^ F.card * 2 * Nat.card K' = 2 ^ F.card * (2 * Nat.card K') := by ring
       _ ≤ 2 ^ F.card * Nat.card K := Nat.mul_le_mul_left _ h2

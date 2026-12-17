@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21d
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22finA
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -72,7 +74,7 @@ theorem uc22r899c3_comm_mem_pCoreOf_map_conj {M K : Subgroup G} {c g : G} (hgM :
     ∀ k ∈ K.map (MulAut.conj g).toMonoidHom, c * k * c⁻¹ * k⁻¹ ∈ pCoreOf 2 M := by
   rintro _ ⟨k, hk, rfl⟩
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   have h1 := (Subgroup.mem_normalizer_iff.1 (hMO hgM) _).1 (h k hk)
   have h3 : g⁻¹ * c⁻¹ = c⁻¹ * g⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hcg]
   have e : c * (g * k * g⁻¹) * c⁻¹ * (g * k * g⁻¹)⁻¹ = g * (c * k * c⁻¹ * k⁻¹) * g⁻¹ :=

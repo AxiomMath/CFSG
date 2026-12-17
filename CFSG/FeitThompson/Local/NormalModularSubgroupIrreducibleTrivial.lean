@@ -5,6 +5,7 @@ public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.FieldTheory.Finite.GaloisField
 import CFSG.FeitThompson.Foundations.PGroupFixedPointCongruence
 import CFSG.FeitThompson.Representations.CommutingOperatorFiniteScalarField
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -75,7 +76,7 @@ theorem invariants_comp_subtype_ne_bot [FiniteDimensional (ZMod p) V] [Nontrivia
 
 theorem le_ker_of_isIrreducible [FiniteDimensional (ZMod p) V] [U.Normal]
     (hU : Nat.card U = p ^ a) (hirr : ρ.IsIrreducible) : U ≤ ρ.ker := by
-  have : Nontrivial V := haveI := hirr; nontrivial_of_isIrreducible ρ
+  have : Nontrivial V := haveI := hirr; irreducible_module_nontrivial ρ
   have htop : invariantsSubrepresentation ρ U = ⊤ :=
     (eq_bot_or_eq_top (invariantsSubrepresentation ρ U)).resolve_left fun h =>
       invariants_comp_subtype_ne_bot hU (congrArg Subrepresentation.toSubmodule h)

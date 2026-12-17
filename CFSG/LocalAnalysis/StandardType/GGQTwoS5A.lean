@@ -1,24 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open Module
-
-private lemma ggQ2sa_A_self (n : ℕ) (i : Fin n) : CartanMatrix.A n i i = 2 := by
-  simp [CartanMatrix.A]
-
-private lemma ggQ2sa_A_adj (n : ℕ) {i j : Fin n} (hne : i ≠ j)
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) : CartanMatrix.A n i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hne, ite_eq_left h]
-
-private lemma ggQ2sa_A_other (n : ℕ) {i j : Fin n} (hne : i ≠ j)
-    (h1 : i.val + 1 ≠ j.val) (h2 : j.val + 1 ≠ i.val) : CartanMatrix.A n i j = 0 := by
-  simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hne,
-    ite_eq_right (show ¬ (i.val + 1 = j.val ∨ j.val + 1 = i.val) from fun h => h.elim h1 h2)]
 
 private lemma ggQ2sa_classify (m : ℕ) (hm : 3 ≤ m)
     (π' : Equiv.Perm (Fin m)) (μ' : Fin m → ZMod 3) (hμ : ∀ i, μ' i ≠ 0)
@@ -33,7 +22,7 @@ private lemma ggQ2sa_classify (m : ℕ) (hm : 3 ≤ m)
     have hne : i ≠ j := by
       rintro rfl
       rcases hij with h | h <;> omega
-    have hA : CartanMatrix.A m i j = -1 := ggQ2sa_A_adj m hne hij
+    have hA : CartanMatrix.A m i j = -1 := ggHAM_A_offdiag m hne hij
     have hAc : ((CartanMatrix.A m i j : ℤ) : ZMod 3) = -1 := by rw [hA]; exact Int.cast_negSucc 0
     have hpne : π' i ≠ π' j := fun hh => hne (π'.injective hh)
     by_contra hcon
@@ -54,8 +43,8 @@ private lemma ggQ2sa_classify (m : ℕ) (hm : 3 ≤ m)
       rintro rfl
       rcases hij with h | h <;> omega
     have hpne : π' i ≠ π' j := fun hh => hne (π'.injective hh)
-    have hA : CartanMatrix.A m i j = -1 := ggQ2sa_A_adj m hne hij
-    have hA' : CartanMatrix.A m (π' i) (π' j) = -1 := ggQ2sa_A_adj m hpne (hadj i j hij)
+    have hA : CartanMatrix.A m i j = -1 := ggHAM_A_offdiag m hne hij
+    have hA' : CartanMatrix.A m (π' i) (π' j) = -1 := ggHAM_A_offdiag m hpne (hadj i j hij)
     have hAc : ((CartanMatrix.A m i j : ℤ) : ZMod 3) = -1 := by rw [hA]; exact Int.cast_negSucc 0
     have hA'c : ((CartanMatrix.A m (π' i) (π' j) : ℤ) : ZMod 3) = -1 := by
       rw [hA']; exact Int.cast_negSucc 0
@@ -267,7 +256,7 @@ private lemma ggQ2sa_R_sum_range (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // 
         (⟨k - 1, hkm1⟩ : Fin m).val + 1 = (⟨k, hk⟩ : Fin m).val :=
       Or.inr (by simp only; omega)
     have hAc : ggQ2sa_Ac m k (k - 1) = -1 := by
-      rw [ggQ2sa_Ac_pos m hk hkm1, ggQ2sa_A_adj m hne hadj]
+      rw [ggQ2sa_Ac_pos m hk hkm1, ggHAM_A_offdiag m hne hadj]
       exact Int.cast_negSucc 0
     rw [hAc]
     rw [show (-1 : ZMod 3) • ggQ2sa_H D f k = - ggQ2sa_H D f k from
@@ -322,7 +311,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
         have h1 : ggQ2sa_R D f k (ggQ2sa_H D f k) = - ggQ2sa_H D f k := by
           rw [ggQ2sa_R_H D f hf hkm hkm]
           have hAc : ggQ2sa_Ac m k k = 2 := by
-            rw [ggQ2sa_Ac_pos m hkm hkm, ggQ2sa_A_self]
+            rw [ggQ2sa_Ac_pos m hkm hkm, ggQ2xKDa_coeff_self]
             norm_num
           rw [hAc]
           rw [show (2 : ZMod 3) • ggQ2sa_H D f k =
@@ -338,7 +327,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
             omega
           have hAc : ggQ2sa_Ac m k (k - 1) = -1 := by
             rw [ggQ2sa_Ac_pos m hkm hkm1,
-              ggQ2sa_A_adj m hne (Or.inr (by simp only; omega))]
+              ggHAM_A_offdiag m hne (Or.inr (by simp only; omega))]
             exact Int.cast_negSucc 0
           rw [hAc]
           rw [show (-1 : ZMod 3) • ggQ2sa_H D f k = - ggQ2sa_H D f k from
@@ -358,7 +347,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
         change ggQ2sa_R D f 0 (ggQ2sa_H D f 0) = - ∑ j ∈ Finset.range 1, ggQ2sa_H D f j
         rw [ggQ2sa_R_H D f hf (by omega) (by omega)]
         have hAc : ggQ2sa_Ac m 0 0 = 2 := by
-          rw [ggQ2sa_Ac_pos m (by omega) (by omega), ggQ2sa_A_self]
+          rw [ggQ2sa_Ac_pos m (by omega) (by omega), ggQ2xKDa_coeff_self]
           norm_num
         rw [hAc, Finset.sum_range_one]
         rw [show (2 : ZMod 3) • ggQ2sa_H D f 0 =
@@ -379,7 +368,7 @@ private lemma ggQ2sa_T_facts (D : GGQ2Lin 3) {m : ℕ} (f : Fin m ≃ {k // k �
         omega
       have hAc : ggQ2sa_Ac m k (k + 1) = -1 := by
         rw [ggQ2sa_Ac_pos m (by omega) hkm,
-          ggQ2sa_A_adj m hne (Or.inl (by simp only))]
+          ggHAM_A_offdiag m hne (Or.inl (by simp only))]
         exact Int.cast_negSucc 0
       rw [hAc]
       rw [show (-1 : ZMod 3) • ggQ2sa_H D f k = - ggQ2sa_H D f k from

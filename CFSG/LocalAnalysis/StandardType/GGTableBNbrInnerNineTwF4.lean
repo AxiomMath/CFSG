@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestVac
 public import CFSG.LocalAnalysis.StandardType.GGTwistedF4Diag
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,7 +57,7 @@ theorem factorization_twF4_eq_of_dvd_sub {q p : ℕ} (hp : p.Prime) (hp2 : p ≠
     exact mul_ne_zero (by omega) (by omega)
   have hR0 : R ≠ 0 := fun h => hR (h ▸ dvd_zero p)
   rw [e, Nat.factorization_mul (mul_ne_zero hA hA) hR0, Nat.factorization_mul hA hA,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hR, add_zero]
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hR, add_zero]
 
 section TwF4
 
@@ -131,7 +132,7 @@ theorem largeEvenLabelAll_card_lt_twF4_sub {p : ℕ} {lab : LargeEvenLabel} (hp 
   refine ⟨K, i1, i2, hK, hq, fun X hXI hX => ?_⟩
   have : CharP K ReeTag.F4.prime := charP_two_of_card hK
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_twF4_equiv ha K hK
-  have hZ := TableBExcSmallRest.center_eq_bot_of_mulEquiv e
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e
     (ReeTag.large_Ree_fixed_group_center_trivial _ K hK)
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K)) :=

@@ -16,7 +16,7 @@ theorem card_ker_dvd_three {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite
     (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤)
     (hodd : Odd (Nat.card ψ.ker)) : Nat.card ψ.ker ∣ 3 := by
   have hZR := TwE6Delta.center_recipeR_eq_bot hn hK
-  have hkc : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hZR
+  have hkc : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hZR
   obtain ⟨hcf1, hcf2⟩ := TwE6DD2.center_facts hn hK hψ hker hperf
   have hoddZ : Odd (Nat.card (Subgroup.center L')) := by rw [← hkc]; exact hodd
   have : Finite (Subgroup.center L') := inferInstance

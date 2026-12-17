@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S13472A
 public import CFSG.Quasithin.H13.U3S1347P4G
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -142,7 +144,7 @@ theorem sigma_fix_iff (D : Data2 S H₁ H₂) (h : ↥(H₁ ⊔ H₂)) (w : ↥(
 theorem sigma_fix_Z (D : Data2 S H₁ H₂) {g : SL3.S} (hg : g ∈ SL3.P0) {w : ↥(v0Of T H₁ H₂)}
     (hw : (w : G) ∈ quasithinOmegaOneCenter T) : D.σ g w = w := by
   obtain ⟨t, ht, rfl⟩ : g ∈ (T.subgroupOf (H₁ ⊔ H₂)).map D.ψ := D.hTψ ▸ hg
-  exact D.sigma_fix (mem_centralizer_iff.1 (s134_Z_le_center T hw).2 _ (mem_subgroupOf.1 ht))
+  exact D.sigma_fix (mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hw).2 _ (mem_subgroupOf.1 ht))
 
 theorem sigma_fix_x (D : Data2 S H₁ H₂) {g : SL3.S} (hg : g ∈ SL3.X1) : D.σ g D.x = D.x := by
   obtain ⟨h, hh, rfl⟩ : g ∈ (D.Hp.subgroupOf (H₁ ⊔ H₂)).map D.ψ := D.hpX ▸ hg
@@ -238,7 +240,7 @@ theorem isTwo_of_comm_xy (D : Data2 S H₁ H₂) {k : G} (hk : k ∈ D.K₀)
     rw [SL3.card_P0] at this
     exact congrArg Subtype.val this
   have hk8 : ((⟨k, hkH⟩ ^ 8 : ↥(H₁ ⊔ H₂)) : G) ∈ pCoreOf 2 (H₁ ⊔ H₂) :=
-    (map_eq_one_iff_of_ker D.hker _).1 (by rw [map_pow, h8])
+    (SBc17.map_eq_one_iff_mem_pCoreOf D.hker _).1 (by rw [map_pow, h8])
   obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 (H₁ ⊔ H₂)) ⟨_, hk8⟩
   refine ⟨m + 3, ?_⟩
   have h1 := congrArg Subtype.val hm
@@ -261,16 +263,6 @@ theorem g3X2_mem : g3X2 ∈ SL3.X2 := by
 theorem g3X1_pow : g3X1 ^ 3 = 1 ∧ g3X1 ≠ 1 := by decide +kernel
 
 theorem g3X2_pow : g3X2 ^ 3 = 1 ∧ g3X2 ≠ 1 := by decide +kernel
-
-theorem pow_two_pow_ne_one {Γ : Type*} [Group Γ] {γ : Γ} (h3 : γ ^ 3 = 1) (h1 : γ ≠ 1)
-    (n : ℕ) : γ ^ 2 ^ n ≠ 1 := by
-  intro h2
-  apply h1
-  have hd : orderOf γ ∣ Nat.gcd 3 (2 ^ n) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right _ (by norm_num)
-  rw [hcop.gcd_eq_one, Nat.dvd_one] at hd
-  exact orderOf_eq_one_iff.1 hd
 
 theorem pow_ne_one_of_lift (D : Data2 S H₁ H₂) {γ : SL3.S} (h3 : γ ^ 3 = 1) (h1 : γ ≠ 1)
     {k : ↥(H₁ ⊔ H₂)} (hk : D.ψ k = γ) (n : ℕ) : (k : G) ^ 2 ^ n ≠ 1 := by
@@ -298,9 +290,9 @@ theorem mem_Z_of_fixed (D : Data2 S H₁ H₂) {w : G} (hw : w ∈ v0Of T H₁ H
   obtain ⟨k, hk, hkt⟩ := D.exists_mem_K (D.ψ ⟨t, D.hH₀.1 ht⟩)
   have hkt' : ((k * (⟨t, D.hH₀.1 ht⟩ : ↥(H₁ ⊔ H₂))⁻¹ : ↥(H₁ ⊔ H₂)) : G) ∈
       pCoreOf 2 (H₁ ⊔ H₂) :=
-    (map_eq_one_iff_of_ker D.hker _).1 (by rw [map_mul, map_inv, hkt, mul_inv_cancel])
+    (SBc17.map_eq_one_iff_mem_pCoreOf D.hker _).1 (by rw [map_mul, map_inv, hkt, mul_inv_cancel])
   have hkT : (k : G) ∈ T := by
-    have h1 := pCoreOf_two_le_of_isSylowTwoOf D.sylow hkt'
+    have h1 := F53Push.pCoreOf_le_of_sylow D.sylow hkt'
     have h2 : (k : G) = ((k * (⟨t, D.hH₀.1 ht⟩ : ↥(H₁ ⊔ H₂))⁻¹ : ↥(H₁ ⊔ H₂)) : G) * t := by
       simp
     rw [h2]
@@ -310,7 +302,7 @@ theorem mem_Z_of_fixed (D : Data2 S H₁ H₂) {w : G} (hw : w ∈ v0Of T H₁ H
   exact (D.sigma_fix_iff _ _).1 h1
 
 theorem center_SL3 : Subgroup.center SL3.S = ⊥ := by
-  have := HSType.isSimpleGroup_SL_three_two
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center SL3.S) with h | h
   · exact h
   · exfalso
@@ -329,11 +321,11 @@ theorem mem_pCoreOf_of_comm (D : Data2 S H₁ H₂) {a : G} (ha : a ∈ H₁ ⊔
     have h0 : ((⟨a, ha⟩ * k * (⟨a, ha⟩ : ↥(H₁ ⊔ H₂))⁻¹ * k⁻¹ : ↥(H₁ ⊔ H₂)) : G) ∈
         pCoreOf 2 (H₁ ⊔ H₂) := by
       simpa using hc k hk
-    have h1 := (map_eq_one_iff_of_ker D.hker _).2 h0
+    have h1 := (SBc17.map_eq_one_iff_mem_pCoreOf D.hker _).2 h0
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
     exact h1.symm
   rw [center_SL3, mem_bot] at hψa
-  exact (map_eq_one_iff_of_ker D.hker _).1 hψa
+  exact (SBc17.map_eq_one_iff_mem_pCoreOf D.hker _).1 hψa
 
 theorem noFF (D : Data2 S H₁ H₂) {A : Subgroup G} (hAT : A ≤ T) (hAe : IsElemAbelian 2 A)
     (hAC : ¬ A ≤ centralizer (v0Of T H₁ H₂ : Set G)) :
@@ -372,7 +364,7 @@ theorem noFF (D : Data2 S H₁ H₂) {A : Subgroup G} (hAT : A ≤ T) (hAe : IsE
         mem_map_of_mem _ (mem_subgroupOf.2 ha)
       rw [hb, mem_bot] at this
       exact this
-    have := (map_eq_one_iff_of_ker D.hker _).1 h1
+    have := (SBc17.map_eq_one_iff_mem_pCoreOf D.hker _).1 h1
     rw [← D.hcent] at this
     exact this.2
   have hA'2 : ∀ a ∈ (A.subgroupOf (H₁ ⊔ H₂)).map D.ψ, a * a = 1 := by
@@ -384,7 +376,7 @@ theorem noFF (D : Data2 S H₁ H₂) {A : Subgroup G} (hAT : A ≤ T) (hAe : IsE
     rw [show a * a = 1 from Subtype.ext this, map_one]
   have hcardA : Nat.card ↥((A.subgroupOf (H₁ ⊔ H₂)).map D.ψ) =
       (A ⊓ centralizer (v0Of T H₁ H₂ : Set G)).relIndex A := by
-    rw [← relIndex_ker, D.hker, ← pCoreOf_subgroupOf_eq_pCore,
+    rw [← relIndex_ker, D.hker, ← subgroupOf_pCoreOf_eq,
       relIndex_subgroupOf hAH, ← D.hcent, inf_comm A, ← inf_relIndex_right]
     congr 1
     rw [inf_comm (H₁ ⊔ H₂), inf_assoc, inf_eq_right.2 hAH]

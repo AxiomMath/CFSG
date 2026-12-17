@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Data
 public import CFSG.Quasithin.Vol2.Ch10SecECase1b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,21 +21,6 @@ theorem mem_vFour_of_normalizes : ∀ σ : Perm (Fin 5), Perm.sign σ = 1 →
 theorem card_vFour : vFour.card = 4 := by decide
 
 theorem rA_mem_vFour : rA ∈ vFour := by decide
-
-theorem isSylowTwoOf_map_range'' {G W : Type*} [Group G] [Group W] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* W) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
 
 theorem mem_alternatingGroup_of_mem_oTwoUpper {W : Type*} [CommGroup W] {K : Subgroup (MulAut W)}
     (θ : ↥K ≃* Perm (Fin 5)) {x : MulAut W} (hx : x ∈ oTwoUpper K) :
@@ -67,10 +53,6 @@ theorem mem_alternatingGroup_of_mem_oTwoUpper {W : Type*} [CommGroup W] {K : Sub
     have e : (⟨a⁻¹, hai⟩ : ↥K) = (⟨a, oTwoUpper_le K ha⟩)⁻¹ := rfl
     rw [e, map_inv]
     exact Subgroup.inv_mem _ (iha _)
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem card_eq_four_of_sylow {X : Type*} [Group X] [Finite X] {P Q : Subgroup X}
     (hPQ : IsSylowTwoOf P Q) (hQ : Nat.card Q = 60) : Nat.card P = 4 := by
@@ -114,11 +96,11 @@ theorem card_autI_inf_L
       exact ⟨Subgroup.inclusion hLN l, Subgroup.mem_subgroupOf.mp hl, rfl⟩
     · rintro ⟨g, hg, rfl⟩
       exact ⟨⟨g, hg.2⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
-  have hsyl := isSylowTwoOf_map_range'' (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1) ρ
+  have hsyl := A38c7.isSylowTwoOf_map_hom_range (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1) ρ
   rw [e1, e2] at hsyl
   obtain ⟨⟨eA⟩, -⟩ := h2
   refine card_eq_four_of_sylow hsyl ?_
-  rw [card_autI_L h37 h38 h322 hyp, Nat.card_congr eA.toEquiv, card_alt_five]
+  rw [card_autI_L h37 h38 h322 hyp, Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five]
 
 theorem conj_mem_autI_thompsonJ (hyp : Hyp10 G T L I)
     {g p : MulAut (IntMod (fsuVM T L I) (SecA.isElemAbelian_fsuVM hyp))}

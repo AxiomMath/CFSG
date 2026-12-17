@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,14 +15,10 @@ section Stated
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
 
-theorem unit_pow_card_sub_one [Finite F] (u : Fˣ) : u ^ (Nat.card F - 1) = 1 := by
-  rw [← Nat.card_units]
-  exact pow_card_eq_one'
-
 theorem statedScalars_pow_eq_one [Finite F] {g : GL ι F} (hg : g ∈ StatedScalars ι F) :
     g ^ (Nat.card F - 1) = 1 := by
   obtain ⟨u, rfl⟩ := hg
-  rw [← map_pow, unit_pow_card_sub_one, map_one]
+  rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]
 
 theorem mk_eq_one_mem_center (H : Subgroup (GL ι F)) {x : H}
     (hx : (QuotientGroup.mk' ((StatedScalars ι F).subgroupOf H)) x = 1) :
@@ -62,3 +59,20 @@ theorem borelQuotient_of_stated [Finite F] [CharP F 2] {H : Subgroup (GL ι F)} 
 end Stated
 
 end CFSG.AGLEmbedding.ParabHub
+
+end
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
+open CFSG.AGLEmbedding.ParabHub
+open CFSG.LieType.Universal
+open scoped commutatorElement
+variable {K : Type} {Y : Type} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y}
+
+omit [Finite K] [Finite Y] in
+public theorem borelQuotient_torus_eq_bot (h : BorelQuotient D n H π 1) (k : Fin D.rank) : H k = ⊥ := by
+  refine eq_bot_iff.2 fun g hg => ?_
+  have := h.torus_pow k g hg
+  rw [pow_one] at this
+  exact this
+
+end CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank

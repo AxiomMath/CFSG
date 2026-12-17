@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixFivePumpup
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridge
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenCentJLieKnown
 import CFSG.LocalAnalysis.StandardType.GGSixCtxKnownSupply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -53,7 +54,7 @@ theorem GGSixCtxV2.kd_cases' (hPU : GGPumpupInput) (h : GGSixCtxV2 p B Bs x L D 
       have hnb := isNeighborOf_of_ggNbr hDJ hnbr
       obtain ⟨hAc, -⟩ := isComponentOf_of_isNeighborOf h.stdType hnb
       have hKH : IsComponentOf _ (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) :=
-        CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hAc
+        IsComponentOf.of_le_of_le hAc
           (le_inf (le_ggG0_of_neighbor hnbr) hAc.1) inf_le_right
       rw [ggKd_eq_of_le_component hKH hJq hJA]
       exact ⟨hAc, largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial)
@@ -93,7 +94,7 @@ theorem GGSixCtxV2.ggCommutator_le_of_known (hctx : GGSixCtxV2 p B Bs x L D J Δ
   have hrC : ∀ K : Subgroup G, J ≤ K → r ∉ Subgroup.centralizer (K : Set G) := fun K hJK hrK =>
     hrZ (Subgroup.centralizer_le hJK hrK)
   set P := pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) with hPdef
-  have hP2 : IsPGroup 2 P := ggPCoreOf_two_isPGroup _
+  have hP2 : IsPGroup 2 P := Quasithin.H13.I1277.pcore_isPGroup _
   have hPr : P ≤ Subgroup.centralizer ({r} : Set G) := Subgroup.map_subtype_le _
   have hDcomm : ∀ a ∈ D, ∀ c ∈ D, a * c = c * a := fun a ha c hc =>
     congrArg Subtype.val (hctx.d_elem.1.is_comm.comm (⟨a, ha⟩ : ↥D) ⟨c, hc⟩)
@@ -104,16 +105,16 @@ theorem GGSixCtxV2.ggCommutator_le_of_known (hctx : GGSixCtxV2 p B Bs x L D J Δ
   have hDe : D ≤ Subgroup.centralizer ({e} : Set G) := fun b hb =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hDcomm b hb e he)
   have hDP : ∀ b ∈ D, b ∈ Subgroup.normalizer (P : Set G) := fun b hb =>
-    mem_normalizer_pCoreOf (hDr hb)
+    ggMem_normalizer_pCoreOf (hDr hb)
   have hVr : ∀ v ∈ V, v * r = r * v := fun v hv =>
     congrArg Subtype.val (hV2.1.is_comm.comm (⟨v, hv⟩ : ↥V) ⟨r, hrV⟩)
   have hVP : ∀ v ∈ V, v ∈ Subgroup.normalizer (P : Set G) := fun v hv =>
-    mem_normalizer_pCoreOf (Subgroup.mem_centralizer_singleton_iff.mpr (hVr v hv))
+    ggMem_normalizer_pCoreOf (Subgroup.mem_centralizer_singleton_iff.mpr (hVr v hv))
   set Ye := P ⊓ Subgroup.centralizer ({e} : Set G) with hYe
   have hYe2 : IsPGroup 2 Ye := hP2.to_le inf_le_left
   have hYer : Ye ≤ Subgroup.centralizer ({r} : Set G) := inf_le_left.trans hPr
   have hDYe : D ≤ Subgroup.normalizer (Ye : Set G) := fun b hb =>
-    ggMemNormalizerInf (hDP b hb) (Subgroup.le_normalizer (hDe hb))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDP b hb) (Subgroup.le_normalizer (hDe hb))
   have hfix : ∀ y ∈ Ye, (∀ b ∈ D, b * y * b⁻¹ = y) → ∀ v ∈ V,
       v * y * v⁻¹ * y⁻¹ ∈ Subgroup.zpowers r := by
     intro y hy hfx
@@ -137,7 +138,7 @@ theorem GGSixCtxV2.ggCommutator_le_of_known (hctx : GGSixCtxV2 p B Bs x L D J Δ
       ggMem_normalizer_of_component hJc hrJ (hrC J le_rfl)
         (Subgroup.le_normalizer (Subgroup.mem_inf.mp hz).2) (hzr z hz)
     have hY₁c : ∀ c ∈ J, c * r = r * c → c ∈ Subgroup.normalizer (Y₁ : Set G) := fun c hc hcr =>
-      ggMemNormalizerInf (mem_normalizer_pCoreOf (Subgroup.mem_centralizer_singleton_iff.mpr hcr))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ggMem_normalizer_pCoreOf (Subgroup.mem_centralizer_singleton_iff.mpr hcr))
         (Subgroup.le_normalizer (hJD hc))
     have hY₁r : Y₁ ≤ Subgroup.centralizer ({r} : Set G) := inf_le_left.trans hPr
     have hT := ggFixed_mem_commModR hr2 hrJ hP2 hZJ hVJ hVP inf_le_left hY₁J hY₁r
@@ -159,7 +160,7 @@ theorem GGSixCtxV2.ggCommutator_le_of_known (hctx : GGSixCtxV2 p B Bs x L D J Δ
     ·
       have hJK : J ≤ ggKd p B x L D J e := le_ggKd p B x L D J e
       have hKe : IsComponentOf (ggKd p B x L D J e) (ggG0 p B x L D J ⊓ Subgroup.centralizer {e}) :=
-        CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKc
+        IsComponentOf.of_le_of_le hKc
           (le_inf (hctx.ggKd_le_ggG0 he) hKc.1) inf_le_right
       have hYeK : Ye ≤ Subgroup.normalizer (ggKd p B x L D J e : Set G) := fun z hz =>
         ggMem_normalizer_of_component hKc (hJK hrJ) (hrC _ hJK)
@@ -170,7 +171,7 @@ theorem GGSixCtxV2.ggCommutator_le_of_known (hctx : GGSixCtxV2 p B Bs x L D J Δ
           (Subgroup.le_normalizer (hDe hb)) (hDC b hb)
       have hKY : ggKd p B x L D J e ⊓ Subgroup.centralizer ({r} : Set G) ≤
           Subgroup.normalizer (Ye : Set G) := fun n hn =>
-        ggMemNormalizerInf (mem_normalizer_pCoreOf (Subgroup.mem_inf.mp hn).2)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ggMem_normalizer_pCoreOf (Subgroup.mem_inf.mp hn).2)
           (Subgroup.le_normalizer (hctx.ggKd_le_centralizer he (Subgroup.mem_inf.mp hn).1))
       have hbodd : Odd (orderOf b) := by
         have hdvd : orderOf b ∣ p := orderOf_dvd_of_pow_eq_one (hctx.d_elem.2 b hb)
@@ -229,7 +230,7 @@ theorem ggSixPCompRootCommInput_of_known (hK : GGSixRootCommKnown) (hK3 : GGOutT
   have hLx : ∃ x' ∈ D, x' ≠ 1 ∧
       IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x'}) :=
     ⟨x, hctx.x_mem_d, hctx.sstar.2.2.1,
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hctx.sstar.2.2.2.1
+      IsComponentOf.of_le_of_le hctx.sstar.2.2.2.1
         (le_inf hLG₀ hctx.sstar.2.2.2.1.1) inf_le_right⟩
   obtain ⟨V, r, hrV, hVJ, hV2, hV4, hrZ, hconj, hK1, hK2⟩ :=
     hK G t n f ψ p (ggG0 p B x L D J) Bs B D J L hpres hodd hp hctx.ne_two hBsE hBBs

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Cyclic
+import CFSG.Shared.Open.Defs_2
 
 public section
 

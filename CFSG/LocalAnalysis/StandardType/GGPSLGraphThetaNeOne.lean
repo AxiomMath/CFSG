@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSLGraphAlgebra
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -63,29 +64,6 @@ private lemma pslB1_chat_top {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 
       ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   rw [hcomm, Matrix.mul_assoc, hBBinv, Matrix.mul_one]
-
-private lemma pslB1_exists_third {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) :
-    ∃ l : Fin n, l ≠ i ∧ l ≠ j := by
-  by_contra h
-  have h' : ∀ l : Fin n, l = i ∨ l = j := by
-    intro l
-    by_cases hli : l = i
-    · exact Or.inl hli
-    · by_cases hlj : l = j
-      · exact Or.inr hlj
-      · exact absurd ⟨l, hli, hlj⟩ h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {i, j} := by
-    intro x _
-    rcases h' x with hx | hx
-    · exact Finset.mem_insert.mpr (Or.inl hx)
-    · exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hx))
-  have hcard : (Finset.univ : Finset (Fin n)).card ≤ 2 := by
-    refine le_trans (Finset.card_le_card hsub) ?_
-    have hle := Finset.card_insert_le i ({j} : Finset (Fin n))
-    simp only [Finset.card_singleton] at hle
-    omega
-  simp only [Finset.card_univ, Fintype.card_fin] at hcard
-  omega
 
 private lemma pslB1_formAdj_single {n : ℕ} {K : Type} [Field K]
     (G : Matrix (Fin n) (Fin n) K) (i j : Fin n) (a : K) :
@@ -174,7 +152,7 @@ private lemma pslB1_row_support {n : ℕ} {K : Type} [Field K]
         (d : K) • (x : Matrix (Fin n) (Fin n) K))
     (i j : Fin n) (hij : i ≠ j) :
     ∀ b : Fin n, b ≠ j → G i b = 0 := by
-  obtain ⟨l, hli, hlj⟩ := pslB1_exists_third hn i j
+  obtain ⟨l, hli, hlj⟩ := exists_ne_ne hn i j
   let x : SpecialLinearGroup (Fin n) K :=
     ⟨Matrix.transvection i j 1, Matrix.det_transvection_of_ne i j hij 1⟩
   obtain ⟨d, hd⟩ := hall x

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S143ID
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.Quasithin.EmptyFaithful.S143IC
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -14,11 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 namespace S143
 
 section Util
-
-theorem isSylowTwoOf_of_le_of_sylow {G : Type} [Group G] {T H : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) : IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
 
 end Util
 
@@ -38,7 +36,7 @@ theorem Counter.exists_commutator_of_conj_mem_qOf (hQ : qOf T = uOfL22 T M ⊔ d
   have hDN : dOf T M ≤ Subgroup.normalizer (uOfL22 T M : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hx).2
   obtain ⟨u, hu, d, hd, hud⟩ :=
-    (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hDN).1 hζ
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hζ
   have hdc : ∀ a ∈ uOfL22 T M, a * d = d * a := fun a ha =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hd).2 a ha
   have hZcen : ∀ x ∈ quasithinOmegaOneCenter T, ∀ w ∈ uOfL22 T M, x * w = w * x :=
@@ -152,7 +150,7 @@ theorem Counter.not_mem_rq_sup_oTwoUpper {s : G} (hsT : s ∈ T) (hsRQ : s ∉ r
   have hKN : rOf T M ⊔ qOf T ≤ Subgroup.normalizer (oTwoUpper (mcOf T) : Set G) := fun x hx =>
     normalizer_le_normalizer_oTwoUpper (mcOf T) (Subgroup.le_normalizer (hTH (hRQT hx)))
   rw [sup_comm] at hs
-  obtain ⟨κ, hκ, ρ, hρ, hsκρ⟩ := (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hKN).1 hs
+  obtain ⟨κ, hκ, ρ, hρ, hsκρ⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKN).1 hs
   have hκT : κ ∈ T := by
     have : κ = s * ρ⁻¹ := by rw [hsκρ]; group
     rw [this]
@@ -168,16 +166,16 @@ theorem Counter.commutator_mem_rq_sup_oTwoUpper (hidx : (rOf T M ⊔ qOf T).relI
   set K := oTwoUpper (mcOf T) with hK
   set N₀ := (rOf T M ⊔ qOf T) ⊔ K with hN₀
   have hTH : T ≤ mcOf T := c.h1281.almostSpecialHyp_g1.T_le_H
-  have hTsyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_le_of_sylow c.hyp.sylow hTH
+  have hTsyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_isSylowTwo c.hyp.sylow hTH
   have hHeq : T ⊔ K = mcOf T := by
     have := sup_twoResidual_eq hTsyl
-    rwa [F6.twoResidual_eq_oTwoUpper] at this
+    rwa [H13.twoResidual_eq_oTwoUpper_bridge] at this
   have hTN : T ≤ Subgroup.normalizer (K : Set G) := fun x hx =>
     normalizer_le_normalizer_oTwoUpper (mcOf T) (Subgroup.le_normalizer (hTH hx))
   have hdecomp : ∀ w ∈ mcOf T, ∃ k ∈ K, ∃ x ∈ T, w = k * x := by
     intro w hw
     rw [← hHeq, sup_comm] at hw
-    exact (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hTN).1 hw
+    exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hw
   have hKconj : ∀ w ∈ mcOf T, ∀ k ∈ K, w * k * w⁻¹ ∈ K := fun w hw k hk =>
     conj_mem_oTwoUpper (Subgroup.le_normalizer hw) hk
   obtain ⟨k₁, hk₁, x₁, hx₁, rfl⟩ := hdecomp a ha

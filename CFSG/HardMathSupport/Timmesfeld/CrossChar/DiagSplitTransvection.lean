@@ -75,10 +75,10 @@ theorem transvection_mem_blockImage_gl (M P : GL (Fin n) F)
   have hAuj' : (M : Matrix (Fin n) (Fin n) F).mulVec uj = μ • uj := by rw [hd]; exact hAuj
   have hmemi : ui ∈ primaryComponent x (X - C μ) := by
     rw [mem_primaryComponent]
-    simp [hx, Matrix.toLin'_apply, hAui']
+    simp [hx, Matrix.toLin'_apply', hAui']
   have hmemj : uj ∈ primaryComponent x (X - C μ) := by
     rw [mem_primaryComponent]
-    simp [hx, Matrix.toLin'_apply, hAuj']
+    simp [hx, Matrix.toLin'_apply', hAuj']
   have hX : (X - C μ : F[X]) ∈ primaryFactors x :=
     mem_primaryFactors_of_ne_zero (irreducible_X_sub_C μ) (monic_X_sub_C μ) hui0 hmemi
   have : Fact (Irreducible (X - C μ : F[X])) := ⟨irreducible_X_sub_C μ⟩
@@ -147,16 +147,17 @@ theorem transvection_mem_blockImage_gl (M P : GL (Fin n) F)
       Matrix.zero_mul, Matrix.mul_zero]
   set β : Module.End F (Fin n → F) := Matrix.toLin' Bm with hβdef
   have hcomm : β * x = x * β := by
-    rw [hβdef, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      ← Matrix.toLin'_mul, hcommM]
+    rw [hβdef, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply' Bm,
+      Matrix.toLin'_apply' (M : Matrix (Fin n) (Fin n) F), ← Matrix.mulVecLin_mul,
+      ← Matrix.mulVecLin_mul, hcommM]
   have hβ : β ∈ commutant x := (mem_commutant x).2 hcomm
   have hββ : β * β = 0 := by
-    rw [hβdef, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hBB, map_zero]
+    rw [hβdef, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hBB, Matrix.mulVecLin_zero]
   have hβv : ∀ v, β v = (c * (P : Matrix (Fin n) (Fin n) F).mulVec v j) • ui := by
     intro v
     have hui : ui = ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).mulVec (Pi.single i 1) := by
       rw [← hPui, Matrix.mulVec_mulVec, hPP, Matrix.one_mulVec]
-    rw [hβdef, Matrix.toLin'_apply, hBm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hE,
+    rw [hβdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hBm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hE,
       single_mulVec, hui, ← Matrix.mulVec_smul]
     congr 1
     ext r
@@ -201,7 +202,8 @@ theorem transvection_mem_blockImage_gl (M P : GL (Fin n) F)
     refine LinearMap.ext fun v => ?_
     rw [hgbv v]
     change Matrix.toLin' (s : Matrix (Fin n) (Fin n) F) v = v + β v
-    rw [hsm, Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec, hβdef, Matrix.toLin'_apply]
+    rw [hsm, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec, hβdef,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [hgs]
   exact hgb
 

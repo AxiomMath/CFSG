@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KFR4.FrmJoint
 public import CFSG.RankThree.PartOne.KFR4.Std
 public import CFSG.RankThree.PartOne.S11d.OrthModels
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -118,11 +119,11 @@ theorem exists_frame_data (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K 
         LinearMap.eqLocus g.1.toLinearMap h.1.toLinearMap := by
       refine sup_le (fun w hw => ?_) (iSup_le fun i => ?_)
       · rw [LinearMap.mem_eqLocus]
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [H.apply_eq_of_mem_W_zero g.2 hw, H.apply_eq_of_mem_W_zero h.2 hw]
       · rintro _ ⟨z, rfl⟩
         rw [LinearMap.mem_eqLocus]
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [hchar, hchar, hgh]
     exact Subtype.ext (LinearEquiv.ext fun v => LinearMap.mem_eqLocus.1 (hle (hspan' v)))
   have hI3 : 3 ≤ Fintype.card I := by

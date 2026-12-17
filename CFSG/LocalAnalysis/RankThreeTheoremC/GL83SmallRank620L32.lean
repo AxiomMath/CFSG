@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
 
 public section
 
@@ -37,20 +39,6 @@ private theorem eq_one_of_commute_of_orderOf_eq_three {l s : GL32} (hl : orderOf
     eq_one_of_commute_l₀ hc0 (by rw [conj_pow, hs2]; group)
   calc s = g⁻¹ * (g * s * g⁻¹) * g := by group
     _ = 1 := by rw [h1]; group
-
-private theorem card_modEq_three_of_iterate {α : Type*} [Finite α] (f : α → α)
-    (hf : ∀ a, f (f (f a)) = a) : Nat.card α ≡ Nat.card {a // f a = a} [MOD 3] := by
-  classical
-  have := Fintype.ofFinite α
-  have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have key := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    funext a
-    exact hf a)
-  rw [Nat.card_eq_fintype_card]
-  have h : Nat.card {a // f a = a} = Fintype.card (Function.fixedPoints f) :=
-    (Nat.card_eq_fintype_card (α := Function.fixedPoints f))
-  rw [h]
-  exact key
 
 private theorem eq_one_of_commute_of_isPGroup {N : Subgroup GL32} (hN : IsPGroup 2 N) {l v : GL32}
     (hl : orderOf l = 3) (hv : v ∈ N) (hc : v * l = l * v) : v = 1 := by
@@ -90,18 +78,12 @@ private theorem card_modEq_one_of_normalized {N : Subgroup GL32} {l : GL32} (hl 
     rw [Nat.card_eq_one_iff_unique]
     refine ⟨⟨fun x y => Subtype.ext ((hfix1 x x.2).trans (hfix1 y y.2).symm)⟩, ⟨⟨1, ?_⟩⟩⟩
     exact Subtype.ext (by show l * 1 * l⁻¹ = 1; group)
-  have hmod := card_modEq_three_of_iterate f hf
+  have hmod := fixed_modEq f hf
   rwa [hcard] at hmod
-
-private theorem isSimpleGroup_GL32_of_psl : IsSimpleGroup GL32 := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-      (Or.inl le_rfl)).2.1
-  exact pslEquiv.symm.isSimpleGroup
 
 private theorem normalizer_ne_top_of_card_four {V : Subgroup GL32} (hcard : Nat.card V = 4) :
     normalizer (V : Set GL32) ≠ ⊤ := fun h => by
-  have := isSimpleGroup_GL32_of_psl
+  have := HardMathSupport.Meierfrankenfeld.AGL81.I542.isSimpleGroup_gl32
   have : V.Normal := normalizer_eq_top_iff.1 h
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal V with hb | ht
   · rw [hb, Subgroup.card_bot] at hcard

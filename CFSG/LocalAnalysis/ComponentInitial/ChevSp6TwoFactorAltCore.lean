@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorAltModel
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorLayer
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBKSp6LagrangianAlternatingExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSp6EvenLinearAmbientExclusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -190,7 +194,7 @@ theorem alt8_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
         rw [MonoidHom.mem_ker, map_mul, map_inv, hkx, inv_mul_cancel]
       rw [hπker] at h1
       rw [show x = k * (k⁻¹ * x) by group]
-      exact mul_mem (mem_sup_right hk) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left h1)
     · intro hx
       rw [← SetLike.mem_coe] at hx
       have hKn' : ((layK C).subgroupOf X).Normal := ⟨fun n hn g => by
@@ -301,7 +305,7 @@ theorem alt8_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
       omega
   have hindex : ¬ 2 ∣ X.index := SteinbergBM.not_two_dvd_index_normalizer hC2 hCab huniq
   have hCzcard : Nat.card (centralizer ({z} : Set G)) = 2903040 := by
-    rw [← hLz, BinarySymplecticSix.card_sup_eq_mul (zpowers_le.2 hzL) hinf, Nat.card_zpowers, hz,
+    rw [← hLz, card_sup_of_commute (zpowers_le.2 hzL) hinf, Nat.card_zpowers, hz,
       SteinbergBM.card_L φ he]
   have hrank : ∀ P : Subgroup G, P ≤ centralizer ({z} : Set G) →
       (∀ x ∈ P, ∀ y ∈ P, x * y = y * x) → (∀ x ∈ P, x * x = 1) → Nat.card P ≤ 128 :=
@@ -355,14 +359,14 @@ theorem alt8_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
     intro x hu hodd
     rw [DegreeEight.subVal_of_mem χX hu]
     set u : X := ⟨_, hu⟩ with hudef
-    rcases mult_two_cases (χX u) with h | h
+    rcases zmodTwo_cases (χX u) with h | h
     · exfalso
       have hu2 : u * u = 1 := Subtype.ext (by
         change x * z * x⁻¹ * (x * z * x⁻¹) = 1
         rw [show x * z * x⁻¹ * (x * z * x⁻¹) = x * (z * z) * x⁻¹ by group, hzz, mul_one,
           mul_inv_cancel])
       have hCu : Nat.card (centralizer ({(u : G)} : Set G)) = 2903040 := by
-        rw [SteinbergBM.card_centralizer_conj, hCzcard]
+        rw [nat_card_centralizer_conj, hCzcard]
       by_cases huC : (u : G) ∈ C
       ·
         set E := C.map (MulAut.conj x⁻¹).toMonoidHom with hE

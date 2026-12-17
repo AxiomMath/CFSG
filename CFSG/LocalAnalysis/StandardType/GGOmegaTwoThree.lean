@@ -13,17 +13,11 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem om6_labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P)
-    (hPP : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F) :
-    LargeEvenLabelAll lab P' := fun Q hQ =>
-  largeEvenRawDatum_mono (fun R _ I F ⟨hq, hp⟩ => ⟨hq, hPP R I F hp⟩) (h Q hQ)
-
 private theorem om6_labelAll_torusLiftFour_twD6 :
     LargeEvenLabelAll ⟨.twD, 6, 1⟩ fun R _ _ _ => GGTorusLift 3 4 R := by
   have h : GGOrthRestLabel 3 (⟨.twD, 6, 1⟩ : LargeEvenLabel) :=
     ⟨by norm_num, Or.inl ⟨rfl, by norm_num⟩⟩
-  exact om6_labelAll_mono
+  exact ta4_labelAll_mono
     (OrthRest.labelAll ggOrthRestTorusLiftInput_holds Nat.prime_three h)
     fun R _ _ _ hP => ggTorusLift_mono Nat.prime_three hP.2 (by norm_num)
 

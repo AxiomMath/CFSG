@@ -157,3 +157,107 @@ variable {V : Type*} [CommGroup V]
 end TwistedPred
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.OE2
+
+public theorem _root_.CFSG.ASVolI.burnsideI16h_zornR_le (K : Type) [Field K] [CharP K 2] : zornR K ≤ zornO0 K := by
+  rintro x ⟨c, hc⟩
+  show (Multiplicative.toAdd x).1 + (Multiplicative.toAdd x).2.2.2 = 0
+  rw [hc]
+  exact CharTwo.add_self_eq_zero c
+
+end CFSG.Quasithin.Vol2.Ch11.OE2
+
+namespace CFSG.Quasithin.G64
+open CFSG.Open
+open CFSG.Quasithin
+open scoped Matrix
+variable {F : Type} [Field F]
+
+public theorem mem_zornR {x : Multiplicative (quasithinZorn F)} :
+    x ∈ zornR F ↔ ∃ c : F, Multiplicative.toAdd x = (c, 0, 0, c) :=
+  Iff.rfl
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+
+public theorem card_zornR (K : Type) [Field K] : Nat.card ↥(zornR K) = Nat.card K := by
+  refine (Nat.card_congr (Equiv.ofBijective
+    (fun c : K => (⟨Multiplicative.ofAdd (c, 0, 0, c), ⟨c, rfl⟩⟩ : ↥(zornR K))) ⟨?_, ?_⟩)).symm
+  · intro c d hcd
+    have h1 := congrArg (fun x : ↥(zornR K) => (Multiplicative.toAdd
+      (x : Multiplicative (quasithinZorn K))).1) hcd
+    simpa using h1
+  · rintro ⟨x, c, hc⟩
+    refine ⟨c, Subtype.ext ?_⟩
+    show Multiplicative.ofAdd (c, 0, 0, c) = x
+    rw [← hc]
+    rfl
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.S125Nat
+
+public theorem extSqAct_one (γ : ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) :
+    extSqAct (ZMod 2) 4 γ 1 = 1 := by
+  show Multiplicative.ofAdd (exteriorPower.map 2 _ (Multiplicative.toAdd 1)) = 1
+  rw [toAdd_one, map_zero]
+  rfl
+
+end CFSG.Quasithin.H13.S125Nat
+
+namespace CFSG.Quasithin.G64
+open CFSG.Open
+open CFSG.Quasithin
+open scoped Matrix
+variable {F : Type} [Field F]
+
+public theorem mem_zornO0 {x : Multiplicative (quasithinZorn F)} :
+    x ∈ zornO0 F ↔ (Multiplicative.toAdd x).1 + (Multiplicative.toAdd x).2.2.2 = 0 :=
+  Iff.rfl
+
+end CFSG.Quasithin.G64
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+
+public theorem _root_.CFSG.Quasithin.H13.U3.card_zornO0 (K : Type) [Field K] [Finite K] :
+    Nat.card ↥(zornO0 K) = Nat.card K ^ 7 := by
+  let e : ↥(zornO0 K) ≃ K × (Fin 3 → K) × (Fin 3 → K) :=
+    { toFun := fun x => ((Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1,
+        (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).2.1,
+        (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).2.2.1)
+      invFun := fun y => ⟨Multiplicative.ofAdd (y.1, y.2.1, y.2.2, -y.1), by
+        show y.1 + -y.1 = 0
+        exact add_neg_cancel _⟩
+      left_inv := fun x => by
+        have hx : (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1 +
+            (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).2.2.2 = 0 := x.2
+        apply Subtype.ext
+        apply Multiplicative.toAdd.injective
+        simp only [toAdd_ofAdd]
+        ext <;> simp [eq_neg_of_add_eq_zero_right hx]
+      right_inv := fun y => rfl }
+  rw [Nat.card_congr e, Nat.card_prod, Nat.card_prod, Nat.card_fun, Nat.card_fin]
+  ring
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.Herm
+open Matrix
+open CFSG.Quasithin
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem frobPow_transpose (a : ℕ) (M : Matrix (Fin 2) (Fin 2) F) :
+    frobPow a Mᵀ = (frobPow a M)ᵀ := by
+  ext i j
+  simp [frobPow]
+
+end CFSG.Quasithin.H13.Herm

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E6TwThreeCore
 public import CFSG.RankThree.PartOne.KE.NativeCyclicTwisted
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -163,7 +164,7 @@ theorem twPhi3_actor {ℓ f : ℕ} (hℓ : ℓ.Prime) (K : Type) [Field K] [Fini
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hIntinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    KE.conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (twistedE6RootGroup K σ) :=
     A.comap (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : twistedE6RootGroup K σ →*

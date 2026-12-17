@@ -73,7 +73,7 @@ theorem pumpUp_quotient_component
     exact ⟨⟨w, hw⟩, rfl⟩
   let e : ↥W ≃* ↥(W.map π) := MulEquiv.ofBijective φ ⟨hφinj, hφsurj⟩
   have hJquasi : CFSG.Open.IsQuasisimple ↥(W.map π) :=
-    CFSG.LocalAnalysis.GLTheoremA.I142N.isQuasisimple_of_mulEquiv' e.symm h.W_comp.2.2
+    Open.IsQuasisimple.of_mulEquiv e.symm h.W_comp.2.2
   have h3W : 3 ∣ Nat.card W := by
     have hcard : Nat.card W = 13685760 :=
       CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two

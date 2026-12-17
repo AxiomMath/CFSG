@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S412Cen
 import CFSG.RankThree.GF2n.Tim78S4Closing
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -100,7 +102,7 @@ theorem core_exists_member_C (hCen : BenderCenterInput) (hU : UnitaryTwoGenerati
         exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right
           (H.core_cen_mem_B hmut hCen hU hhP hEB hfac hc he he1 hec.symm))
   have hcommP : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := fun a ha b hb =>
-    comm_sup_of_comm (fun a ha b hb => H.conj_comm ha hb) (fun a ha b hb => H.B_comm ha hb)
+    comm_sup_of (fun a ha b hb => H.conj_comm ha hb) (fun a ha b hb => H.B_comm ha hb)
       (fun a ha b hb => (H.center_Q hb (H.P_le_Q (hhP ha))).symm) a (hPle ha) b (hPle hb)
   have hPB : P ≤ B := fun p hp => H.center_P_le_B p hp fun p' hp' => hcommP p hp p' hp'
   exact not_lt_of_ge hPB H.B_lt_P
@@ -133,7 +135,7 @@ theorem core_match (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {
     have h4 : (s : G)⁻¹ * (s' : G) ∈ B ⊓ conjSubgroup k B := ⟨h3, hmem⟩
     rw [inf_conjSubgroup_eq_bot_of_isTI H.ti hkB, Subgroup.mem_bot, inv_mul_eq_one] at h4
     exact Subtype.ext h4
-  have hcard : Nat.card B ≤ Nat.card (conjSubgroup k B) := (card_conjSubgroup k B).symm.le
+  have hcard : Nat.card B ≤ Nat.card (conjSubgroup k B) := (Stroth80.natCard_conjSubgroup k B).symm.le
   have hbij := hf.bijective_of_nat_card_le hcard
   obtain ⟨s, hs⟩ := hbij.2 ⟨⁅y, e₀⁆, hmut.outer.pfull y hy e₀ (hhP he₀)⟩
   exact ⟨s, s.2, congrArg Subtype.val hs⟩

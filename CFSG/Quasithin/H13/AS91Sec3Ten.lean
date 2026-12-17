@@ -252,7 +252,7 @@ theorem ten310_base {p π : ℕ} (hp : p < 3795)
 
 theorem piCheck_base {p : ℕ} (hp : p < 3795) (hd : Delta (trioFin 0) (trioFin p) 3) :
     Native.piCheck (Native.trioSexts ()) 0 p = true := by
-  have h : Native.stmt310Check () = true := Certificates.certificate89014
+  have h : Native.stmt310Check () = true := CertificateChecks.Batch89014.check_holds
   simp only [Native.stmt310Check, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     bne_iff_ne, ne_eq] at h
   rcases h p hp with h1 | h1

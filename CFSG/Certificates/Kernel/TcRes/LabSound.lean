@@ -44,6 +44,9 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -63,41 +66,6 @@ theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y
 
 theorem brecN_eq (f t : ℕ) (b : Bool) : Bool.rec (motive := fun _ => ℕ) f t b = cond b t f := by
   cases b <;> rfl
-
-theorem brecB_eq (f t : Bool) (b : Bool) :
-    Bool.rec (motive := fun _ => Bool) f t b = cond b t f := by
-  cases b <;> rfl
-
-theorem nbeq_eq (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_eq]
-
-theorem nble_eq (a b : ℕ) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, Nat.ble_eq, decide_eq_true_eq]
-
-theorem nblt_eq (a b : ℕ) : Nat.blt a b = decide (a < b) := by
-  change Nat.ble (a + 1) b = _
-  rw [nble_eq]
-  rfl
-
-theorem nadd_eq (a b : ℕ) : Nat.add a b = a + b := rfl
-
-theorem nmul_eq (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem nsub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
-
-theorem nmod_eq (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-theorem npow_eq (a b : ℕ) : Nat.pow a b = a ^ b := rfl
-
-theorem ndiv_eq (a b : ℕ) : Nat.div a b = a / b := rfl
-
-theorem any_congr' {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.any_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 theorem allLt_iff (c : ℕ) (p : ℕ → Bool) : allLt c p = true ↔ ∀ m < c, p m = true := by
   induction c with
@@ -130,10 +98,6 @@ theorem anyLt_iff (c : ℕ) (p : ℕ → Bool) : anyLt c p = true ↔ ∃ m < c,
 
 theorem land15 (x : ℕ) : Nat.land x 15 = x % 16 := Nat.and_two_pow_sub_one_eq_mod x 4
 
-theorem land255 (x : ℕ) : Nat.land x 255 = x % 256 := Nat.and_two_pow_sub_one_eq_mod x 8
-
-theorem shr_eq (x k : ℕ) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
 @[expose] def tkTg : TcrTg → ℕ
   | .A => 0 | .twA => 1 | .D => 2 | .twD => 3 | .E6 => 4 | .E7 => 5 | .E8 => 6 | .twE6 => 7
   | .triD4 => 8
@@ -158,7 +122,7 @@ theorem tkTg_inj {t t' : TcrTg} (h : tkTg t = tkTg t') : t = t' := by
 theorem lab_dec {t r n : ℕ} (ht : t < 16) (hr : r < 16) :
     Nat.land (lab t r n) 15 = t ∧ Nat.land (Nat.shiftRight (lab t r n) 4) 15 = r ∧
       Nat.shiftRight (lab t r n) 8 = n := by
-  simp only [lab, land15, shr_eq, nadd_eq, nmul_eq]
+  simp only [lab, land15, sh_div, CFSG.r_add, CFSG.r_mul]
   refine ⟨by omega, by omega, by omega⟩
 
 theorem tkLab_dec {l : TcrLab} (hl : l.r < 16) :
@@ -181,14 +145,14 @@ theorem tkLab_inj {l l' : TcrLab} (hl : l.r < 16) (hl' : l'.r < 16) (h : tkLab l
 
 theorem tkLab_lt {l : TcrLab} (hl : l.r < 16) (hn : l.n < 2 ^ 31) : tkLab l < NOLAB := by
   have := tkTg_lt l.t
-  simp only [tkLab, lab, NOLAB, nadd_eq, nmul_eq]
+  simp only [tkLab, lab, NOLAB, CFSG.r_add, CFSG.r_mul]
   omega
 
 theorem compLab_eq (r N k n : ℕ) :
     compLab r N k n = tkLab (tcrComponentLabel r N (tkKind k) n) := by
   rcases k with _ | _ | _ | k
-  · simp only [compLab, brecN_eq, nbeq_eq, tkKind, tcrComponentLabel, Nat.succ_eq_add_one,
-      nmul_eq, nsub_eq]
+  · simp only [compLab, brecN_eq, cen_beq, tkKind, tcrComponentLabel, Nat.succ_eq_add_one,
+      CFSG.r_mul, CFSG.r_sub]
     by_cases h1 : N = r * (r + 1)
     · rw [ite_eq_left h1, decide_eq_true h1]
       rfl
@@ -206,9 +170,9 @@ theorem compLab_eq (r N k n : ℕ) :
       rfl
     rw [ite_eq_right h4, decide_eq_false h4]
     rfl
-  · simp [compLab, brecN_eq, nbeq_eq, tkKind, tcrComponentLabel, tkLab, tkTg]
-  · simp [compLab, brecN_eq, nbeq_eq, tkKind, tcrComponentLabel, tkLab, tkTg]
-  · simp only [compLab, brecN_eq, nbeq_eq, tkKind, tcrComponentLabel]
+  · simp [compLab, brecN_eq, cen_beq, tkKind, tcrComponentLabel, tkLab, tkTg]
+  · simp [compLab, brecN_eq, cen_beq, tkKind, tcrComponentLabel, tkLab, tkTg]
+  · simp only [compLab, brecN_eq, cen_beq, tkKind, tcrComponentLabel]
     by_cases h3 : r = 6
     · rw [ite_eq_left h3, decide_eq_true h3]
       rfl
@@ -221,9 +185,9 @@ theorem extraLab_eq {l : TcrLab} (hl : l.r < 16) : extraLab (tkLab l) = tkEx l :
   obtain ⟨a1, a2, a3⟩ := tkLab_dec hl
   obtain ⟨t, r, n⟩ := l
   simp only at a1 a2 a3 hl
-  simp only [extraLab, strictN_eq, a1, a2, a3, brecN_eq, nbeq_eq, andB_eq]
+  simp only [extraLab, strictN_eq, a1, a2, a3, brecN_eq, cen_beq, andB_eq]
   cases t <;> simp only [tkTg, tkEx, tcrLabelClass] <;> (try split_ifs) <;>
-    simp_all [tkLab, tkTg, ndiv_eq, nmod_eq]
+    simp_all [tkLab, tkTg, CFSG.ndiv_eq, CFSG.nmod_eq]
 
 theorem mem_class {l m : TcrLab} (hm : m ∈ tcrLabelClass l) :
     (m = l ∨ m.r ≤ 3) ∧ m.n ≤ 2 * l.n := by
@@ -240,7 +204,7 @@ theorem class_eq (l : TcrLab) :
 
 theorem anyLab_eq (p : ℕ → Bool) {l : TcrLab} (hl : l.r < 16) (hn : l.n < 2 ^ 30) :
     anyLab p (tkLab l) = (tcrLabelClass l).any fun m => p (tkLab m) := by
-  rw [anyLab, strictB_eq, extraLab_eq hl, orB_eq, andB_eq, notB_eq, nbeq_eq]
+  rw [anyLab, strictB_eq, extraLab_eq hl, orB_eq, andB_eq, notB_eq, cen_beq]
   conv_rhs => rw [class_eq l]
   cases hx : (tcrLabelClass l).tail.head? with
   | none => simp [tkEx, hx]
@@ -261,23 +225,23 @@ theorem split3_eq {l : TcrLab} (hl : l.r < 16) : split3 (tkLab l) = tcrSplitT 3 
   rw [split3, strictB_eq, strictB_eq, a1, a3]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tcrSplitT, tcrUntw, untw, m3, p3, tkTg, orB_eq, andB_eq, notB_eq, nbeq_eq,
-    nble_eq, nmod_eq]; tauto
+  cases t <;> simp [tcrSplitT, tcrUntw, untw, m3, p3, tkTg, orB_eq, andB_eq, notB_eq, cen_beq,
+    ble_dec, CFSG.nmod_eq]; tauto
 
 theorem half3_eq {l : TcrLab} (hl : l.r < 16) : half3 (tkLab l) = tcrHalfSplitT 3 l := by
   obtain ⟨a1, a2, a3⟩ := tkLab_dec hl
   rw [half3, strictB_eq, strictB_eq, strictB_eq, a1, a2, a3, tcrHalfSplitT, ← split3_eq hl]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tkTg, orB_eq, andB_eq, nbeq_eq, m3, p3, nmod_eq]
+  cases t <;> simp [tkTg, orB_eq, andB_eq, cen_beq, m3, p3, CFSG.nmod_eq]
 
 theorem splitP_eq (p : ℕ) {l : TcrLab} (hl : l.r < 16) : splitP p (tkLab l) = tcrSplitT p l := by
   obtain ⟨a1, -, a3⟩ := tkLab_dec hl
   rw [splitP, strictB_eq, strictB_eq, a1, a3]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tcrSplitT, tcrUntw, untw, mP, pP, tkTg, orB_eq, andB_eq, notB_eq, nbeq_eq,
-    nble_eq, nmod_eq]; tauto
+  cases t <;> simp [tcrSplitT, tcrUntw, untw, mP, pP, tkTg, orB_eq, andB_eq, notB_eq, cen_beq,
+    ble_dec, CFSG.nmod_eq]; tauto
 
 theorem halfP_eq (p : ℕ) {l : TcrLab} (hl : l.r < 16) :
     halfP p (tkLab l) = tcrHalfSplitT p l := by
@@ -285,14 +249,14 @@ theorem halfP_eq (p : ℕ) {l : TcrLab} (hl : l.r < 16) :
   rw [halfP, strictB_eq, strictB_eq, strictB_eq, a1, a2, a3, tcrHalfSplitT, ← splitP_eq p hl]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tkTg, orB_eq, andB_eq, nbeq_eq, mP, pP, nmod_eq]; tauto
+  cases t <;> simp [tkTg, orB_eq, andB_eq, cen_beq, mP, pP, CFSG.nmod_eq]; tauto
 
 theorem meets_eq {a b : TcrLab} (ha : a.r < 16) (han : a.n < 2 ^ 30) (hb : b.r < 16)
     (hbn : b.n < 2 ^ 30) :
     meets (tkLab a) (tkLab b) =
       (tcrLabelClass a).any fun l => (tcrLabelClass b).contains l := by
   rw [meets, strictB_eq, extraLab_eq hb, anyLab_eq _ ha han]
-  apply any_congr'
+  apply List.any_congr_mem
   intro m hm
   have hmr := class_r ha hm
   have hmn : m.n < 2 ^ 31 := by have := (mem_class hm).2; omega
@@ -300,7 +264,7 @@ theorem meets_eq {a b : TcrLab} (ha : a.r < 16) (han : a.n < 2 ^ 30) (hb : b.r <
   cases hx : (tcrLabelClass b).tail.head? with
   | none =>
     have hne : tkLab m ≠ NOLAB := (tkLab_lt hmr hmn).ne
-    simp only [tkEx, hx, Option.map_none, Option.getD_none, Option.toList_none, orB_eq, nbeq_eq]
+    simp only [tkEx, hx, Option.map_none, Option.getD_none, Option.toList_none, orB_eq, cen_beq]
     simp only [List.contains_cons, List.contains_nil, Bool.or_false, hne, decide_false,
       Bool.or_false]
     by_cases h : m = b
@@ -312,7 +276,7 @@ theorem meets_eq {a b : TcrLab} (ha : a.r < 16) (han : a.n < 2 ^ 30) (hb : b.r <
       rw [class_eq b, hx]
       simp
     have hcr := class_r hb hc
-    simp only [tkEx, hx, Option.map_some, Option.getD_some, Option.toList_some, orB_eq, nbeq_eq]
+    simp only [tkEx, hx, Option.map_some, Option.getD_some, Option.toList_some, orB_eq, cen_beq]
     have e1 : (tkLab m = tkLab b) ↔ m = b :=
       ⟨tkLab_inj hmr hb, fun h => h ▸ rfl⟩
     have e2 : (tkLab m = tkLab c) ↔ m = c :=
@@ -355,7 +319,7 @@ theorem anyLab_labOf (q : ℕ → Bool) (q' : TcrLab → Bool)
     anyLab q (labOf d f) = (tcrLabsOf (tkCd d) f).any q' := by
   obtain ⟨h1, h2⟩ := labOf_valid d f hf
   rw [labOf_eq, anyLab_eq q h1 h2, tcrLabsOf_tkCd]
-  exact any_congr' fun m hm => hq m (class_r h1 hm)
+  exact List.any_congr_mem fun m hm => hq m (class_r h1 hm)
 
 theorem meets_labOf (a b f : ℕ) (hf : f ≤ 3) :
     meets (labOf a f) (labOf b f) =
@@ -370,7 +334,7 @@ theorem meets_labOf (a b f : ℕ) (hf : f ≤ 3) :
 
 theorem allowed_imp {bl f dJ dx : ℕ} (h : allowed bl f dJ dx = true) :
     tcrAllowedC1 (c1Eps bl) f (tkCd dJ) (tkCd dx) = true := by
-  simp only [allowed, brecB_eq, nbeq_eq, andB_eq, orB_eq] at h
+  simp only [allowed, brecB_eq, cen_beq, andB_eq, orB_eq] at h
   by_cases h0 : bl = 0
   · subst h0
     simp only [decide_true, _root_.Bool.cond_true, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true] at h
@@ -394,7 +358,7 @@ theorem jok_spec {bl psJ dJ : ℕ} {ps ds : ℕ → ℕ} (h : jok bl psJ dJ ps d
       tcrAllowedC1 (c1Eps bl) f (tkCd dJ) (tkCd (ds x)) = true := by
   intro f hf x hx hps hsp hoth
   have hX : jokX bl f psJ dJ ps ds x = true := by
-    simp only [jok, brecB_eq, nbeq_eq, andB_eq] at h
+    simp only [jok, brecB_eq, cen_beq, andB_eq] at h
     by_cases h2 : bl = 2
     · subst h2
       simp only [c1Flags, ite_true, List.mem_singleton] at hf
@@ -409,7 +373,7 @@ theorem jok_spec {bl psJ dJ : ℕ} {ps ds : ℕ → ℕ} (h : jok bl psJ dJ ps d
   have hf3 : f ≤ 3 := by
     unfold c1Flags at hf
     split_ifs at hf <;> simp at hf <;> omega
-  simp only [jokX, strictB_eq, orB_eq, notB_eq, andB_eq, nbeq_eq] at hX
+  simp only [jokX, strictB_eq, orB_eq, notB_eq, andB_eq, cen_beq] at hX
   rw [anyLab_labOf split3 (tcrSplitT 3) (fun l hl => split3_eq hl) _ _ hf3, hsp] at hX
   have hall : allLt 4 (fun y => decide (y = x) ||
       (meets (labOf (ds y) f) (labOf dJ f) || anyLab half3 (labOf (ds y) f))) = true := by
@@ -460,7 +424,7 @@ theorem anyLabK_eq (q : ℕ → Bool) (q' : TcrLab → Bool)
   congr 1
   obtain ⟨h1, h2⟩ := labK_valid d k f hf
   rw [labK_eq, anyLab_eq q h1 h2]
-  exact any_congr' fun m hm => hq m (class_r h1 hm)
+  exact List.any_congr_mem fun m hm => hq m (class_r h1 hm)
 
 theorem meetsK_eq (a b f : ℕ) (hf : f ≤ 5) :
     meetsK a b f = (tcrLabsOf (tkCd5 a) f).any fun l => (tcrLabsOf (tkCd5 b) f).contains l := by
@@ -523,7 +487,7 @@ theorem jok5_spec {s psJ dJ : ℕ} {ps ds fs : ℕ → ℕ} (hfs : ∀ y < 6, fs
         (tcrLabsOf (tkCd5 (ds y)) f).any (tcrHalfSplitT 5) = true) → False := by
   intro f hf x hx hps hsp hoth
   obtain ⟨fi, hfi, hX⟩ : ∃ fi, fi < 3 ∧ f = 2 * fi + 1 ∧ jok5X f fi psJ dJ ps ds fs x = true := by
-    simp only [jok5, brecB_eq, nbeq_eq, andB_eq] at h
+    simp only [jok5, brecB_eq, cen_beq, andB_eq] at h
     by_cases h1 : s = 1
     · subst h1
       simp only [c2Flags, ite_true, List.mem_singleton] at hf
@@ -555,7 +519,7 @@ theorem jok5_spec {s psJ dJ : ℕ} {ps ds fs : ℕ → ℕ} (hfs : ∀ y < 6, fs
     · exact e1
     · exact e3
     · exact e5
-  simp only [jok5X, notB_eq, andB_eq, orB_eq, nbeq_eq, nmul_eq, Bool.not_eq_true',
+  simp only [jok5X, notB_eq, andB_eq, orB_eq, cen_beq, CFSG.r_mul, Bool.not_eq_true',
     Bool.and_eq_false_iff] at hX
   rcases hX with hX | hX | hX
   · simp [hps] at hX

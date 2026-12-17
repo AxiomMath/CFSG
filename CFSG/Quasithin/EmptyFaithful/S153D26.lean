@@ -43,8 +43,8 @@ theorem isSolvable_of_le_Y153 (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {X 
 theorem isSolvable_Yp_sup' (h113 : StageLemma14113) (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
     Group.IsSolvable ↥(Yp ⊔ Sgp153 T V₁) := by
   have hSs : Group.IsSolvable ↥(Sgp153 T V₁) :=
-    F1.isSolvable_of_isPGroup_two (h.hyp.qtfe.sylow.1.to_le inf_le_left)
-  exact F1.isSolvable_sup_of_le_normalizer (isSolvable_of_le_Y153 h113 h.hyp h.Yp_le_Y153) hSs
+    H13.S126T2.isSolvable_of_isPGroup (h.hyp.qtfe.sylow.1.to_le inf_le_left)
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (isSolvable_of_le_Y153 h113 h.hyp h.Yp_le_Y153) hSs
     (Sgp153_le_normalizer_Yp h)
 
 theorem comm_eq_of_quasisimple' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
@@ -64,7 +64,7 @@ theorem comm_eq_of_quasisimple' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hKn : (⁅L, Yp⁆.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).mpr
       (Subgroup.normalizer_commutator_ge_left L Yp)
-  have hKsub : IsSubnormal ⁅L, Yp⁆ L := A4.subnormal_of_normal hKL hKn
+  have hKsub : IsSubnormal ⁅L, Yp⁆ L := A3.subnormal_of_normal hKL hKn
   have hKrad : ⁅L, Yp⁆ ≤ solvRad L := le_solvRad_of_subnormal_lt hLI hKsub hlt
   have : Group.IsSolvable ↥(solvRad L) := solvRad_isSolvable L
   have hKsolv : Group.IsSolvable ↥⁅L, Yp⁆ :=
@@ -72,7 +72,7 @@ theorem comm_eq_of_quasisimple' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   set A : Subgroup (MulAut ↥(UI153 T I)) := autOn L (UI153 T I) with hA
   set B : Subgroup (MulAut ↥(UI153 T I)) := autOn Yp (UI153 T I) with hB
   have hBA : B ≤ Subgroup.normalizer (A : Set (MulAut ↥(UI153 T I))) :=
-    autOn_le_normalizer_autOn hYU hLU hYL
+    Setup.Lift.autOn_le_normalizer_autOn hYU hLU hYL
   have hcomm : ⁅A, B⁆ = autOn ⁅L, Yp⁆ (UI153 T I) := (autOn_commutator hLU hYU).symm
   have hABA : ⁅A, B⁆ ≤ A := Subgroup.le_normalizer_iff_commutator_le_left.mp hBA
   have hNn : (⁅A, B⁆.subgroupOf A).Normal :=
@@ -83,7 +83,7 @@ theorem comm_eq_of_quasisimple' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     exact isSolvable_autOn (hKL.trans hLU) hKsolv
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hLq hNn with htop | hcen
   · have hAle : A ≤ ⁅A, B⁆ := Subgroup.subgroupOf_eq_top.mp htop
-    exact not_isSolvable_of_isQuasisimple hLq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAle))
   · have hcent : ⁅A, B⁆ ≤ Subgroup.centralizer (A : Set (MulAut ↥(UI153 T I))) := by
       intro x hx
@@ -142,14 +142,14 @@ theorem lemma_15_3_26_three (h113 : StageLemma14113) (hin : Input15326Two)
   have hFH : Facts15325 T Mc M V₁ V₂ Yp H := hFall H hctx.inH
   obtain ⟨L, hLc, -, -, hLq, -⟩ := hin G T Mc M V₁ V₂ Yp H t hctx hFH
   have hHs : Group.IsSolvable ↥H :=
-    F1.isSolvable_sup_of_le_normalizer hXs (isSolvable_Yp_sup' h113 c.hyp) hXn
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hXs (isSolvable_Yp_sup' h113 c.hyp) hXn
   have hLH : L ≤ H := (le_of_mem_cComp hLc).trans (thompsonJ_le_self H)
   have hHU : H ≤ Subgroup.normalizer (UI153 T H : Set G) := le_normalizer_conjClosure _ H
   have hAs : Group.IsSolvable ↥(autOn H (UI153 T H)) := isSolvable_autOn hHU hHs
   have hAL : Group.IsSolvable ↥(autOn L (UI153 T H)) :=
     Group.isSolvable_of_isSolvable_injective
       (Subgroup.inclusion_injective (autOn_le_autOn (UI153 T H) hLH))
-  exact not_isSolvable_of_isQuasisimple hLq hAL
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq hAL
 
 end S153D
 

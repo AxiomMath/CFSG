@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevToolsY
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem l227InnerHom_conj (p : ℕ) {K J : Subgroup G} (hJK : J ≤ K) {g : G}
     (j : ↥J) :
     chevAut p K ⟨g, hg⟩ * l227InnerHom p K J hJK j * (chevAut p K ⟨g, hg⟩)⁻¹ =
       l227InnerHom p K J hJK ⟨g * j * g⁻¹, (Subgroup.mem_normalizer_iff.1 hgJ j).1 j.2⟩ := by
-  rw [l227InnerHom_apply, chevToolsY_mulAut_conj_conj, l227InnerHom_apply, chevAut_chevQuotHom]
+  rw [l227InnerHom_apply, mul_conj_mul_inv, l227InnerHom_apply, chevAut_chevQuotHom]
   rfl
 
 omit [Finite G] in

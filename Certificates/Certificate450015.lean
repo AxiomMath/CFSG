@@ -25,8 +25,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M12Std.SolomonK.P12 in
-theorem certificate450015 : p12Check 12 () = true :=
-  CertificateChecks.Batch450015.p12_check_12
-
 end Certificates

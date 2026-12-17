@@ -18,7 +18,6 @@ public import CFSG.LargeExtraspecial.AS35KCo2
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -45,7 +44,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCen
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.Literature.FSmithTheorem2
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
@@ -54,10 +52,8 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import Certificates.Certificate10091Base
 
 public section
 

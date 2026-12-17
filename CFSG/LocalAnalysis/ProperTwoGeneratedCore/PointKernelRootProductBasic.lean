@@ -15,15 +15,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem relIndex_le_two_of_forall {X Y : Subgroup G} {a : G} (ha : a ∈ X)
-    (h : ∀ b ∈ X, b ∈ Y ∨ a⁻¹ * b ∈ Y) : Y.relIndex X ≤ 2 := by
-  have hdvd : (Y.subgroupOf X).index ∣ 2 := by
-    refine Subgroup.index_dvd_two_iff'.mpr ⟨(⟨a, ha⟩ : X)⁻¹, fun b => ?_⟩
-    rcases h b b.2 with hb | hb
-    · exact Or.inr (Subgroup.mem_subgroupOf.mpr hb)
-    · exact Or.inl (Subgroup.mem_subgroupOf.mpr (by simpa using hb))
-  exact Nat.le_of_dvd two_pos hdvd
-
 theorem eq_of_inv_mul_mem_of_central_odd {L : Type*} [Group L] [Finite L] {Z : Subgroup L}
     (hZ : Z ≤ Subgroup.center L) (hodd : Odd (Nat.card Z)) {x y : L} {m n : ℕ}
     (hx : x ^ 2 ^ m = 1) (hy : y ^ 2 ^ n = 1) (hxy : x⁻¹ * y ∈ Z) : x = y := by
@@ -38,19 +29,6 @@ theorem eq_of_inv_mul_mem_of_central_odd {L : Type*} [Group L] [Finite L] {Z : S
     (orderOf_dvd_of_pow_eq_one hpow)
   rw [orderOf_eq_one_iff] at hone
   rw [hyc, hone, mul_one]
-
-theorem mem_sylow_of_mem_normalizer {J : Type*} [Group J] (S : Sylow 2 J) {y : J}
-    (hy : y ∈ Subgroup.normalizer ((S : Subgroup J) : Set J)) {k : ℕ} (hk : y ^ 2 ^ k = 1) :
-    y ∈ (S : Subgroup J) := by
-  have hP : IsPGroup 2 (Subgroup.zpowers y) := by
-    rintro ⟨_, n, rfl⟩
-    refine ⟨k, Subtype.ext ?_⟩
-    change (y ^ n) ^ 2 ^ k = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  have hmem : y ∈ Subgroup.zpowers y ⊓ (S : Subgroup J) := by
-    rw [← hP.inf_normalizer_sylow S]
-    exact ⟨Subgroup.mem_zpowers y, hy⟩
-  exact hmem.2
 
 theorem centralizer_conj_mem_hull (z w : G) {x l : G}
     (hx : x ∈ Subgroup.centralizer ({w} : Set G)) (hl : l ∈ localInvolutionPointHull z w) :

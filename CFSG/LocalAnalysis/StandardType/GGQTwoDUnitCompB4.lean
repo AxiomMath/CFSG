@@ -9,17 +9,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG CFSG.ClassicalInvolution.Phan
 
-private theorem qtwoDB7_b4_ggTorusLift_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R]
-    [Group R'] (e : R ≃* R') (h : GGTorusLift p r R') : GGTorusLift p r R := by
-  intro L' _ _ ψ hψ hker hperf
-  have hker' : (e.toMonoidHom.comp ψ).ker = ψ.ker := by
-    ext l
-    simp only [MonoidHom.mem_ker, MonoidHom.comp_apply]
-    exact e.map_eq_one_iff
-  obtain ⟨U, E, hU, hU2, hEU, hE, hcard, hEker⟩ :=
-    h L' (e.toMonoidHom.comp ψ) (e.surjective.comp hψ) (hker' ▸ hker) hperf
-  exact ⟨U, E, hU, hU2, hEU, hE, hcard, hker' ▸ hEker⟩
-
 theorem qtwoDB7_torusLift_quot
     {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
     (hF0 : Nat.card F0 = 4) {d : ℕ} (hd : 5 ≤ d) {Jb : Type} [Group Jb]
@@ -38,10 +27,10 @@ theorem qtwoDB7_torusLift_quot
       CFSG.Open.StatedProj (CFSG.Open.StatedSU d (2 ^ 1) F0) :=
     (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr
         (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK d))
-        (CFSG.LieType.Universal.Unitary.map_center_mulEquiv _)).trans
+        (ComponentClassification.OuterAutomorphisms.center_map_equiv _)).trans
       (QuotientGroup.quotientMulEquivOfEq
         (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK hd3 hdq).2)
-  exact qtwoDB7_b4_ggTorusLift_of_mulEquiv (e := e.trans e1) hlift
+  exact TableBF4.ggTorusLift_of_mulEquiv (e := e.trans e1) hlift
 
 theorem qtwoDB7_three_dvd_su
     {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
@@ -54,7 +43,7 @@ theorem qtwoDB7_three_dvd_su
     have : d = 3 := (Prod.mk.inj h).1
     omega
   have hquasi : CFSG.IsQuasisimple (Su F0 2 1 d) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    LocalCores.isQuasisimple_of_mulEquiv
       (MulEquiv.subgroupCongr
         (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK d)).symm
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK hd3 hdq).1

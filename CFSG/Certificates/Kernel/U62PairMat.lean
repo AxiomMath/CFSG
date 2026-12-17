@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.U62.Pair
 public import CFSG.Certificates.Kernel.F4MatSound
 import all CFSG.Fischer.F4
 public import CFSG.Fischer.UnitaryPerm
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.KC.U62P.Snd
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.F4M.Aux CFSG.Fischer CFSG.F4.Native Matrix
 
 theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem fget_eq (X i w : ℕ) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem testBit_fget (X i w n : ℕ) :
-    (fget X i w).testBit n = (decide (n < w) && X.testBit (i * w + n)) := by
-  rw [fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
 
 theorem testBit_omB_zero (m M : ℕ) : (omB m M).testBit 0 = (M.testBit 1 && m.testBit 0) := by
   unfold omB
@@ -234,18 +227,10 @@ theorem fget2_nIf (c : Bool) (x j : ℕ) : fget (nIf(c, x, 0)) j 2 = nIf(c, fget
   · simp [fget]
   · rfl
 
-theorem bit_eq (X i : ℕ) : bit X i = X.testBit i := by
-  have h1 : (X >>> i) &&& 1 = X / 2 ^ i % 2 := by
-    rw [Nat.shiftRight_eq_div_pow]
-    exact Nat.and_two_pow_sub_one_eq_mod _ 1
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [h1, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem fget_fget12 (P i j : ℕ) (hj : j < 6) : fget (fget P i 12) j 2 = fget P (6 * i + j) 2 := by
   apply Nat.eq_of_testBit_eq
   intro n
-  rw [testBit_fget2, testBit_fget, testBit_fget2]
+  rw [testBit_fget2, GMS.S17.testBit_fget, testBit_fget2]
   by_cases hn : n < 2
   · have : 2 * j + n < 12 := by omega
     simp only [hn, this, decide_true, Bool.true_and]
@@ -283,7 +268,7 @@ theorem fget_shift {w c : ℕ} (hc : c < 2 ^ w) (n t : ℕ) :
   apply Nat.eq_of_testBit_eq
   intro b
   change (fget (c <<< (w * n)) t w).testBit b = _
-  rw [testBit_fget, Nat.testBit_shiftLeft]
+  rw [GMS.S17.testBit_fget, Nat.testBit_shiftLeft]
   by_cases hb : b < w
   · rcases lt_trichotomy t n with htn | rfl | htn
     · have : w * t + b < w * n := by nlinarith
@@ -309,7 +294,7 @@ theorem fget_lor {w : ℕ} (a b t : ℕ) : fget (Nat.lor a b) t w = Nat.lor (fge
   apply Nat.eq_of_testBit_eq
   intro n
   change (fget (a ||| b) t w).testBit n = ((fget a t w) ||| (fget b t w)).testBit n
-  rw [testBit_fget, Nat.testBit_or, Nat.testBit_or, testBit_fget, testBit_fget]
+  rw [GMS.S17.testBit_fget, Nat.testBit_or, Nat.testBit_or, GMS.S17.testBit_fget, GMS.S17.testBit_fget]
   cases decide (n < w) <;> simp
 
 theorem fget_orN {w : ℕ} {c : ℕ → ℕ} (h : ∀ k, c k < 2 ^ w) (n t : ℕ) :
@@ -397,7 +382,7 @@ theorem xorN_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ i < n, f i = g i) : xo
     rw [xorN_succ, xorN_succ, h n (Nat.lt_succ_self n), ih (fun i hi => h i (Nat.lt_succ_of_lt hi))]
 
 theorem testBit_fget12 (X m : ℕ) : X.testBit m = (fget X (m / 12) 12).testBit (m % 12) := by
-  rw [testBit_fget, decide_eq_true (Nat.mod_lt m (by norm_num)), Bool.true_and]
+  rw [GMS.S17.testBit_fget, decide_eq_true (Nat.mod_lt m (by norm_num)), Bool.true_and]
   congr 1
   omega
 
@@ -408,14 +393,14 @@ theorem fget_land12 (a b t w : ℕ) : fget (Nat.land a b) t w = Nat.land (fget a
   apply Nat.eq_of_testBit_eq
   intro n
   change (fget (a &&& b) t w).testBit n = ((fget a t w) &&& (fget b t w)).testBit n
-  rw [testBit_fget, Nat.testBit_and, Nat.testBit_and, testBit_fget, testBit_fget]
+  rw [GMS.S17.testBit_fget, Nat.testBit_and, Nat.testBit_and, GMS.S17.testBit_fget, GMS.S17.testBit_fget]
   cases decide (n < w) <;> simp
 
 theorem fget_xor12 (a b t w : ℕ) : fget (Nat.xor a b) t w = Nat.xor (fget a t w) (fget b t w) := by
   apply Nat.eq_of_testBit_eq
   intro n
   change (fget (a ^^^ b) t w).testBit n = ((fget a t w) ^^^ (fget b t w)).testBit n
-  rw [testBit_fget, Nat.testBit_xor, Nat.testBit_xor, testBit_fget, testBit_fget]
+  rw [GMS.S17.testBit_fget, Nat.testBit_xor, Nat.testBit_xor, GMS.S17.testBit_fget, GMS.S17.testBit_fget]
   cases decide (n < w) <;> simp
 
 theorem fget12_xorN (f : ℕ → ℕ) (j : ℕ) :
@@ -432,8 +417,6 @@ theorem xorN0_eq_fn : ∀ n, xorN n (fun _ => 0) = 0
     rw [xorN_succ, xorN0_eq_fn n]
     rfl
 
-theorem orN0_eq (f : ℕ → ℕ) : orN 0 f = 0 := rfl
-
 theorem MSK12_eq : MSK12 = orN 6 (fun i => Nat.shiftLeft 1 (Nat.mul 12 i)) := by decide +kernel
 
 set_option maxRecDepth 100000 in
@@ -447,10 +430,10 @@ theorem fget_mulMSK {c : ℕ} (hc : c < 2 ^ 12) (t : ℕ) :
 theorem land1_fget (x t : ℕ) : Nat.land (fget x t 12) 1 = nIf(bit x (Nat.mul 12 t), 1, 0) := by
   have h : Nat.land (fget x t 12) 1 = x / 2 ^ (Nat.mul 12 t) % 2 := by
     change fget x t 12 &&& 1 = _
-    rw [Nat.and_one_is_mod, fget_eq, Nat.shiftRight_eq_div_pow, Nat.mod_mod_of_dvd _ (by norm_num),
+    rw [Nat.and_one_is_mod, U6.Snd.fget_eq, Nat.shiftRight_eq_div_pow, Nat.mod_mod_of_dvd _ (by norm_num),
       Nat.mul_comm]
     rfl
-  rw [h, bit_eq, Nat.testBit_eq_decide_div_mod_eq]
+  rw [h, F2Mat.bit_eq_testBit, Nat.testBit_eq_decide_div_mod_eq]
   rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ (Nat.mul 12 t)) with h | h <;> rw [h] <;> rfl
 
 theorem nIf_lt12 (b : Bool) {c : ℕ} (hc : c < 2 ^ 12) : nIf(b, c, 0) < 2 ^ 12 := by
@@ -486,13 +469,13 @@ theorem land_nIf4095 (b : Bool) {c : ℕ} (hc : c < 2 ^ 12) :
       Nat.mod_eq_of_lt hc]
 
 theorem bit_shiftRight (A s j : ℕ) : bit (Nat.shiftRight A s) j = bit A (s + j) := by
-  rw [bit_eq, bit_eq]
+  rw [F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit]
   exact Nat.testBit_shiftRight A
 
 theorem mulK_eq (A B : ℕ) :
     mulK A B = orN 6 (fun i => Nat.shiftLeft (rowK A B i) (Nat.mul 12 i)) := by
   unfold mulK
-  rw [strictN_eq, strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   apply eq_of_fget12
   intro t
   rw [fget12_xorN, fget_orN (w := 12) (c := fun i => rowK A B i) (fun i => rowK_lt A B i) 6 t]
@@ -527,7 +510,7 @@ theorem mulK_lt (A B : ℕ) : mulK A B < 2 ^ 72 := by
   exact orN_lt (w := 12) (c := fun i => rowK A B i) (fun i => rowK_lt A B i) 6
 
 theorem fld12_eq (B k : ℕ) : Nat.land (Nat.shiftRight B (Nat.mul 12 k)) 4095 = fget B k 12 := by
-  rw [fget_eq]
+  rw [U6.Snd.fget_eq]
   change (B >>> (12 * k)) &&& 4095 = _
   rw [show (4095 : ℕ) = 2 ^ 12 - 1 by norm_num, Nat.and_two_pow_sub_one_eq_mod, Nat.mul_comm]
 
@@ -545,7 +528,7 @@ theorem ent_mulK (A B i j : ℕ) (hi : i < 6) (hj : j < 6) :
   apply xorN_congr
   intro k hk
   rw [fget2_xor, fget2_nIf, fget2_nIf, fld12_eq, fld12_eq, fget_fget12 _ _ _ hj,
-    fget_fget12 _ _ _ hj, bit_eq, bit_eq]
+    fget_fget12 _ _ _ hj, F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit]
   have e1 : (ent A i k).testBit 0 = A.testBit (12 * i + 2 * k) := by
     change (fget A (6 * i + k) 2).testBit 0 = _
     rw [testBit_fget2_zero]
@@ -571,7 +554,7 @@ theorem decM_mulK (A B : ℕ) : decM (mulK A B) = decM A * decM B := by
   ext i j
   rw [← cF4_ent (mulK A B), ← cF4_ent (mmul A B), ent_mulK A B i j i.2 j.2]
   unfold mmul
-  rw [strictN_eq, strictN_eq, cF4_ent_mk]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, cF4_ent_mk]
 
 theorem decM_invK (M : ℕ) : decM (invK M) = ((decM M).map fun a => a ^ 2)ᵀ := by
   unfold invK
@@ -588,7 +571,7 @@ theorem vecOfCode_apply (c : ℕ) (i : Fin 6) : vecOfCode c i = cF4 (fget c i 2)
 theorem ent_tvK (v i j : ℕ) (hi : i < 6) (hj : j < 6) :
     ent (tvK v) i j = Nat.xor (ent ONE i j) (fm (fget v i 2) (sqC (fget v j 2))) := by
   unfold tvK
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   change fget (Nat.xor ONE _) (6 * i + j) 2 = _
   rw [fget2_xor]
   congr 1
@@ -614,7 +597,7 @@ theorem decM_tvK (v : ℕ) : decM (tvK v) = tvM (vecOfCode v) := by
 theorem mvK_eq (M x : ℕ) : mvK M x = orN 6 (fun i => Nat.shiftLeft
     (xorN 6 fun j => fm (ent M i j) (fget x j 2)) (Nat.mul 2 i)) := by
   unfold mvK
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem mvK_lt (M x : ℕ) : mvK M x < 2 ^ 12 := by
   rw [mvK_eq]
@@ -651,13 +634,6 @@ theorem vecOfCode_barV (v : ℕ) : vecOfCode (barV v) = fun i => (vecOfCode v i)
   change cF4 (fget (barB LOV v) i 2) = _
   rw [fget_barB isMask_LOV, ite_eq_left (by have := i.2; omega), ← cF4_sq (fget2_lt _ _)]
 
-theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [orB]
-
-theorem cF4_inj {c d : ℕ} (hc : c < 4) (hd : d < 4) (h : cF4 c = cF4 d) : c = d := by
-  have h2 : c % 4 = d % 4 := congrArg (fun x : F4 => x.code.val) h
-  rwa [Nat.mod_eq_of_lt hc, Nat.mod_eq_of_lt hd] at h2
-
 theorem decM_inj {A B : ℕ} (hA : A < 2 ^ 72) (hB : B < 2 ^ 72) (h : decM A = decM B) : A = B := by
   have hent : ∀ k < 36, fget A k 2 = fget B k 2 := by
     intro k hk
@@ -687,19 +663,15 @@ theorem eqP_eq (A B : ℕ) : eqP A B = orB (Nat.beq A B)
   unfold eqP
   rw [strictB_eq, strictB_eq, strictB_eq]
 
-theorem omega_ne : (F4.ω : F4) ≠ 0 := by decide
-
 theorem omega_sq_ne : (F4.ω : F4) * F4.ω ≠ 0 := by decide
 
-theorem F4_cases : ∀ c : F4, c ≠ 0 → c = 1 ∨ c = F4.ω ∨ c = F4.ω * F4.ω := by decide
-
 theorem eqP_sound {A B : ℕ} (h : eqP A B = true) : ProjEq A B := by
-  rw [eqP_eq, orB_eq_true, orB_eq_true] at h
+  rw [eqP_eq, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73] at h
   rcases h with h | h | h
   · rw [Nat.beq_eq] at h
     exact ⟨1, one_ne_zero, by rw [h, one_smul]⟩
   · rw [Nat.beq_eq] at h
-    exact ⟨F4.ω, omega_ne, by rw [h, decM_omK]⟩
+    exact ⟨F4.ω, CFSG.LinearGroups.F4_ω_ne_zero, by rw [h, decM_omK]⟩
   · rw [Nat.beq_eq] at h
     refine ⟨F4.ω * F4.ω, omega_sq_ne, ?_⟩
     rw [h, decM_omK, decM_omK, smul_smul]
@@ -707,8 +679,8 @@ theorem eqP_sound {A B : ℕ} (h : eqP A B = true) : ProjEq A B := by
 theorem eqP_complete {A B : ℕ} (hA : A < 2 ^ 72) (hB : B < 2 ^ 72) (h : ProjEq A B) :
     eqP A B = true := by
   obtain ⟨c, hc, hAB⟩ := h
-  rw [eqP_eq, orB_eq_true, orB_eq_true]
-  rcases F4_cases c hc with rfl | rfl | rfl
+  rw [eqP_eq, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73]
+  rcases LocalAnalysis.EvenBN.UnitaryFiveTwo.F4_unit_cases c hc with rfl | rfl | rfl
   · left
     rw [Nat.beq_eq]
     exact decM_inj hA hB (by rw [hAB, one_smul])
@@ -730,17 +702,17 @@ theorem eqV_eq (u v : ℕ) : eqV u v = orB (Nat.beq u v)
 
 theorem vecOfCode_inj {u v : ℕ} (hu : u < 2 ^ 12) (hv : v < 2 ^ 12)
     (h : vecOfCode u = vecOfCode v) : u = v := by
-  have h1 := codeOf_vecOfCode (c := u) (by simpa using hu)
-  have h2 := codeOf_vecOfCode (c := v) (by simpa using hv)
+  have h1 := Misc.Lines.codeOf_vecOfCode' (c := u) (by simpa using hu)
+  have h2 := Misc.Lines.codeOf_vecOfCode' (c := v) (by simpa using hv)
   rw [← h1, ← h2, h]
 
 theorem eqV_sound {u v : ℕ} (h : eqV u v = true) : ProjVec u v := by
-  rw [eqV_eq, orB_eq_true, orB_eq_true] at h
+  rw [eqV_eq, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73] at h
   rcases h with h | h | h
   · rw [Nat.beq_eq] at h
     exact ⟨1, one_ne_zero, by rw [h, one_smul]⟩
   · rw [Nat.beq_eq] at h
-    exact ⟨F4.ω, omega_ne, by rw [h, vecOfCode_omV]⟩
+    exact ⟨F4.ω, CFSG.LinearGroups.F4_ω_ne_zero, by rw [h, vecOfCode_omV]⟩
   · rw [Nat.beq_eq] at h
     refine ⟨F4.ω * F4.ω, omega_sq_ne, ?_⟩
     rw [h, vecOfCode_omV, vecOfCode_omV, smul_smul]
@@ -748,8 +720,8 @@ theorem eqV_sound {u v : ℕ} (h : eqV u v = true) : ProjVec u v := by
 theorem eqV_complete {u v : ℕ} (hu : u < 2 ^ 12) (hv : v < 2 ^ 12) (h : ProjVec u v) :
     eqV u v = true := by
   obtain ⟨c, hc, huv⟩ := h
-  rw [eqV_eq, orB_eq_true, orB_eq_true]
-  rcases F4_cases c hc with rfl | rfl | rfl
+  rw [eqV_eq, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73]
+  rcases LocalAnalysis.EvenBN.UnitaryFiveTwo.F4_unit_cases c hc with rfl | rfl | rfl
   · left
     rw [Nat.beq_eq]
     exact vecOfCode_inj hu hv (by rw [huv, one_smul])
@@ -776,7 +748,7 @@ theorem minK_eq (a b : ℕ) : minK a b = min a b := by
 
 theorem keyK_eq (M : ℕ) : keyK M = min M (min (omK M) (omK (omK M))) := by
   unfold keyK
-  rw [strictN_eq, strictN_eq, minK_eq, minK_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, minK_eq, minK_eq]
 
 theorem omK_cube {N : ℕ} (hN : N < 2 ^ 72) : omK (omK (omK N)) = N := by
   apply decM_inj (omK_lt _) hN
@@ -787,7 +759,7 @@ theorem omK_cube {N : ℕ} (hN : N < 2 ^ 72) : omK (omK (omK N)) = N := by
 theorem keyK_class {M N : ℕ} (hM : M < 2 ^ 72) (hN : N < 2 ^ 72) (h : ProjEq M N) :
     keyK M = keyK N := by
   have h1 := eqP_complete hM hN h
-  rw [eqP_eq, orB_eq_true, orB_eq_true] at h1
+  rw [eqP_eq, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73] at h1
   have h3 := omK_cube hN
   rw [keyK_eq, keyK_eq]
   rcases h1 with h1 | h1 | h1
@@ -803,3 +775,11 @@ theorem keyK_class {M N : ℕ} (hM : M < 2 ^ 72) (hN : N < 2 ^ 72) (h : ProjEq M
 end CFSG.KC.U62P.Snd
 
 end
+
+namespace CertificateChecks.KernelO8F
+
+public theorem fget_lt8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 < 2 ^ 8 := by
+  rw [CFSG.KC.U6.Snd.fget_eq]
+  exact Nat.mod_lt _ (Nat.two_pow_pos 8)
+
+end CertificateChecks.KernelO8F

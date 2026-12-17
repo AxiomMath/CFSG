@@ -37,16 +37,6 @@ theorem eleven_of_eq (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) {U : 
   subst hU
   exact ⟨S.eleven_one hg, (S.eleven_two hg).1, S.eleven_four hg⟩
 
-theorem g111_of_eq (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) {U : Subgroup G}
-    (hU : uA V V₁ = U) (D : HatModelU U) (hU4 : 4 < (centerOf U).relIndex U) {a : G} (haV : a ∈ V)
-    (haZ : a ∉ V₁) :
-    G111Hyp D.B (D.img (Subgroup.normalizer (V₁ : Set G))) (D.π a)
-      (D.hat (U ⊓ Subgroup.centralizer (V : Set G) ⊓
-        rconj (U ⊓ Subgroup.centralizer (V : Set G)) g))
-      (D.img (rconj (U ⊓ Subgroup.centralizer (V : Set G)) g)) (D.img (rconj (centerOf U) g)) := by
-  subst hU
-  exact S.twelve_three hg D hU4 haV haZ
-
 theorem hat_of_g111 {V' : Type} [AddCommGroup V'] [Module (ZMod 2) V'] [Finite V']
     {B : LinearMap.BilinForm (ZMod 2) V'} {Γ X X₀ : Subgroup (V' ≃ₗ[ZMod 2] V')} {v₁ : V'}
     {W : Submodule (ZMod 2) V'} (h : G111Hyp B Γ v₁ W X X₀) :

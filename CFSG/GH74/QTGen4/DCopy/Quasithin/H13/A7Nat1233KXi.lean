@@ -41,7 +41,7 @@ theorem oddPre_le_centralizer_F4 (h3214 : Stmt3_2_14_F4) (hs : IsSimpleGroup G)
     rw [← primeReducedAggregate_map_subtype_eq_twoReducedJoin,
       Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.le_centralizer_iff]
     exact (hXP.trans (oddPre_le_solvableRadical K T)).trans hR
-  have htfae := a4_11 hchar (A4.oTwoUpper_oTwoUpper P).symm hXsub
+  have htfae := a4_11 hchar (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm hXsub
     (noncentral_oTwoUpper_oddPre K T)
   have h13 : IsXf X ↔ ⁅twoReducedJoin (K ⊔ T), X⁆ ≠ ⊥ := htfae.out 1 3
   have hnXf : ¬ IsXf X := fun hXf => h13.mp hXf hXR
@@ -50,7 +50,7 @@ theorem oddPre_le_centralizer_F4 (h3214 : Stmt3_2_14_F4) (hs : IsSimpleGroup G)
     · rw [hX1]
       exact bot_le
     have hXc : IsXClass X :=
-      ⟨hX1, (A4.oTwoUpper_oTwoUpper P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
+      ⟨hX1, (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P).symm, A4.charTwo_of_subnormal hXsub hchar⟩
     have hVY : VY X = ⊥ := by
       by_contra hne
       exact hnXf ⟨hXc, hne⟩
@@ -67,6 +67,6 @@ theorem oddPre_le_centralizer_F4 (h3214 : Stmt3_2_14_F4) (hs : IsSimpleGroup G)
     rw [mem_centralizer_iff]
     intro w hw
     exact (mem_centralizer_iff.1 (A4.centerOf_le_centralizer _
-      (A4.omegaOneCenterOf_le_centerOf _ hw)) _ hmem).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw)) _ hmem).symm
 
 end CFSG.Quasithin.H13.A7

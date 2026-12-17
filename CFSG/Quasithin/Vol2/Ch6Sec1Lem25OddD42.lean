@@ -46,42 +46,27 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.H13.OddSyl
 
 open CFSG.QuasithinUnique CFSG.Quasithin
-
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hmap : H.map (MulAut.conj g).toMonoidHom = H := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact h x hx
-    · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← hmap] at hx
-  obtain ⟨z, hz, hzx⟩ := hx
-  have hzx' : g * z * g⁻¹ = g * x * g⁻¹ := hzx
-  have hzeq : z = x := mul_left_cancel (mul_right_cancel hzx')
-  exact hzeq ▸ hz
 
 open CFSG.LocalAnalysis.EvenBN.TrialityD4
 open scoped Pointwise
@@ -180,7 +165,7 @@ private theorem eq_seven_of_data [Finite X] (d : TrialityD4Data X q) (hq : q = 2
       rw [← hαS]
       exact ⟨y, hy, rfl⟩
     have hgN : g ∈ Subgroup.normalizer (d.S : Set X) := by
-      refine mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have h1 : α ((d.φ ^ m).symm x) = g * x * g⁻¹ := by
         rw [hgk, MulAut.mul_apply, MulEquiv.apply_symm_apply, MulAut.conj_apply]
       rw [← h1]
@@ -271,6 +256,6 @@ theorem oddSylowD42_holds :
     rw [← h2, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
       MulAut.smul_def, MulAut.conj_inv_apply]
   subst hd'S
-  exact eq_seven_of_data _ (by norm_num) (conj_injective hS hna) hr hr2 hα hαP hcent
+  exact eq_seven_of_data _ (by norm_num) (conj_injective_of_isSimpleGroup hS hna) hr hr2 hα hαP hcent
 
 end CFSG.Quasithin.H13.OddSyl

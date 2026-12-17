@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutToral
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Orth
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -70,8 +71,8 @@ private theorem commRQ8_of_La {F : Frame Q} {T : V ≃ₗ[K] V}
 theorem commute_La_of_commute_Q8 [Finite K] (hK : Nat.card K = 3) (F : Frame Q)
     {T : V ≃ₗ[K] V} (hT : ∀ a ∈ commutator SL(2, K), T * F.La a = F.La a * T)
     (A : SL(2, K)) : T * F.La A = F.La A * T := by
-  have h3 : (3 : K) = 0 := OrthQ8.three_eq_zero hK
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h3 : (3 : K) = 0 := three_eq_zero_of_card hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   have hI_mem : (OrthQ8.sl2I : SL(2, K)) ∈ commutator SL(2, K) :=
     (OrthQ8.mem_commutator_sl2_iff hK).mpr OrthQ8.sl2I_pow_four
   have hJ_mem : OrthQ8.sl2J h3 ∈ commutator SL(2, K) :=
@@ -133,7 +134,7 @@ theorem commute_swap_La_of_eqOn_La (F : Frame Q) {T : V ≃ₗ[K] V} (a : SL(2, 
       (F.swap.mem_perp_iff.mp (by rw [F.perp_swap]; exact hv))
   have hstab : ∀ v ∈ F.span, F.swap.La b v ∈ F.span := by
     rintro _ ⟨Y, rfl⟩
-    exact ⟨_, (CFSG.ClassicalInvolution.ModelFacts.OrthAut.swap_La_incl F b Y).symm⟩
+    exact ⟨_, (LieType.HighestRoot.swap_La_incl F b Y).symm⟩
   refine LinearEquiv.ext fun x => ?_
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ : ∃ x₁ ∈ F.span, ∃ x₂ ∈ F.perp, x = x₁ + x₂ :=
     ⟨F.incl (F.coords x), ⟨_, rfl⟩, x - F.incl (F.coords x),
@@ -142,24 +143,6 @@ theorem commute_swap_La_of_eqOn_La (F : Frame Q) {T : V ≃ₗ[K] V} (a : SL(2, 
   rw [mul_apply_eq_comp, mul_apply_eq_comp] at hc
   simp only [mul_apply_eq_comp, map_add, hfix x₂ hx₂, hspan _ (hstab x₁ hx₁),
     hfix (T x₂) (hperp x₂ hx₂), hspan x₁ hx₁, hc]
-
-theorem det_eq_one_of_mul_self_eq_neg_one [Finite K] (hK : Nat.card K = 3)
-    {X : Matrix (Fin 2) (Fin 2) K} (hX : X * X = -1) : X.det = 1 := by
-  have h00 := congrFun (congrFun hX 0) 0
-  have h01 := congrFun (congrFun hX 0) 1
-  have h10 := congrFun (congrFun hX 1) 0
-  have h11 := congrFun (congrFun hX 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  rw [Matrix.det_fin_two]
-  by_cases hs : X 0 0 + X 1 1 = 0
-  · linear_combination (-1 : K) * h00 + (X 0 0) * hs
-  · have hb : X 0 1 = 0 := by
-      have : X 0 1 * (X 0 0 + X 1 1) = 0 := by linear_combination h01
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have h00' : X 0 0 * X 0 0 = -1 := by
-      rw [hb] at h00
-      linear_combination h00
-    exact absurd h00' (sq_ne_neg_one hK (X 0 0))
 
 theorem eq_one_or_neg_one_of_det_eq_one [Finite K] (hK : Nat.card K = 3)
     {X : Matrix (Fin 2) (Fin 2) K} (hdet : X.det = 1) (hX : X * X = 1) : X = 1 ∨ X = -1 := by

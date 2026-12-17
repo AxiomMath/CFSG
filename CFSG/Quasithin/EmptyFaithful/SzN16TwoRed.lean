@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen4
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.Background.InternalSecAutOn
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -70,16 +71,6 @@ theorem mem_centralizer_conjClosure {V L : Subgroup G} {t : G}
   refine Subgroup.mem_centralizer_iff.2 fun w hw => ?_
   exact (Subgroup.mem_centralizer_iff.1 (hle hw) t rfl).symm
 
-theorem mem_of_pow_mem_of_coprime {C : Subgroup G} {x : G} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (h1 : x ^ m ∈ C) (h2 : x ^ n ∈ C) : x ∈ C := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.2 hmn
-  have hx : x = (x ^ m) ^ a * (x ^ n) ^ b := by
-    calc x = x ^ (a * m + b * n) := by rw [hab, zpow_one]
-      _ = (x ^ m) ^ a * (x ^ n) ^ b := by
-        rw [zpow_add, mul_comm a, zpow_mul, mul_comm b, zpow_mul, zpow_natCast, zpow_natCast]
-  rw [hx]
-  exact C.mul_mem (C.zpow_mem h1 a) (C.zpow_mem h2 b)
-
 theorem pow_three_mem_pCoreOf [Finite G] {T M V₁ Yp I : Subgroup G}
     (hF : Facts15311 T M V₁ Yp I) {y : G} (hy : y ∈ Yp) : y ^ 3 ∈ pCoreOf 2 Yp := by
   have h3 : ∀ x : OTwoQuot Yp, x ^ 3 = 1 := by
@@ -133,7 +124,7 @@ theorem mem_centralizer_of_central_two_power {L W : Subgroup G}
     intro g
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective g
     have hmem : (x' * l * x'⁻¹ * l⁻¹) ∈ CFSG.pCore 2 ↥L := by
-      rw [mem_pCore_iff]
+      rw [szN4_mem_pCore_iff]
       have := hxc l l.2
       simpa [commutatorElement_def] using this
     have h1 : (QuotientGroup.mk (x' * l * x'⁻¹ * l⁻¹) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 :=
@@ -199,7 +190,7 @@ theorem isTwoReducedIn_conjClosure_sup {L R V : Subgroup G} (hRp : IsPGroup 2 �
   have hWH : W ≤ H := fun w hw => pCoreOf_le 2 H (hW hw).1
   have hWc : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => (hW hb).2 a (hW ha).1
   have hWe : IsElemAbelian 2 W := by
-    refine B2F.isElemAbelian_closure (S := {x | ∃ h ∈ L, ∃ z ∈ V, h * z * h⁻¹ = x}) ?_ ?_
+    refine Sporadic.Th.Max3.Rank.isElemAbelian_closure (S := {x | ∃ h ∈ L, ∃ z ∈ V, h * z * h⁻¹ = x}) ?_ ?_
     · intro a ha b hb
       exact hWc a (Subgroup.subset_closure ha) b (Subgroup.subset_closure hb)
     · rintro _ ⟨h, -, z, hz, rfl⟩
@@ -209,7 +200,7 @@ theorem isTwoReducedIn_conjClosure_sup {L R V : Subgroup G} (hRp : IsPGroup 2 �
   have hDL : D ≤ Subgroup.normalizer (L : Set G) := hDH.trans hHL
   have hDO : D ≤ Subgroup.normalizer (O : Set G) := fun g hg =>
     normalizer_le_normalizer_pCoreOf 2 L (hDL hg)
-  have hOH : O ≤ pCoreOf 2 H := pCoreOf_le_pCoreOf_sup hRL
+  have hOH : O ≤ pCoreOf 2 H := H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRL
   have hOC : O ≤ C := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun w hw => ((hW hw).2 x (hOH hx)).symm
   have hneq : ⁅L, D⁆ ≠ L := by
@@ -223,7 +214,7 @@ theorem isTwoReducedIn_conjClosure_sup {L R V : Subgroup G} (hRp : IsPGroup 2 �
       exact D.mul_mem h1 (D.inv_mem hd)
     have hpg : IsPGroup 2 ↥(autOn L W) := by
       rintro ⟨x, hx⟩
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hx
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
       obtain ⟨k, hk⟩ := hD (g : G) (hLD hg)
       refine ⟨k, Subtype.ext ?_⟩
       show (conjAct W g) ^ 2 ^ k = 1
@@ -232,13 +223,13 @@ theorem isTwoReducedIn_conjClosure_sup {L R V : Subgroup G} (hRp : IsPGroup 2 �
     have hsolv : Group.IsSolvable ↥(autOn L W) := by
       have : Group.IsNilpotent ↥(autOn L W) := hpg.isNilpotent
       infer_instance
-    exact not_isSolvable_of_isQuasisimple hqa hsolv
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqa hsolv
   have hA : ∀ j ∈ D, ∀ l ∈ L, ⁅j, l⁆ ∈ O :=
     forall_commutator_mem_of_comm_ne hperf hq hDL hDO hneq
   have hDLC : L ⊓ D ≤ C := fun x hx => by
     obtain ⟨k, hk⟩ := hD x hx.2
     exact mem_centralizer_of_central_two_power hLW hOC hx.1 (fun l hl => hA x hx.2 l hl) hk
-  obtain ⟨T, hT, -⟩ := EscapingLocal.exists_isSylowTwoOf_ge (P := ⊥) (H := D) bot_le
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := D) bot_le
     (hRp.to_le bot_le)
   have hOD_T : O ⊓ D ≤ T := by
     have h1 : O ⊓ D ≤ pCoreOf 2 D :=

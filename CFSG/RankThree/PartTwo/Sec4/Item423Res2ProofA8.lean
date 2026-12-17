@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA8Pair
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltGen
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Res423Two
 
 open Equiv Equiv.Perm Item434AltPerm
-
-theorem factorization_card_alt8 : (Nat.card (alternatingGroup (Fin 8))).factorization 3 = 2 :=
-  factorization_card_alternatingGroup (m := 2240) (by norm_num) (by decide) (by norm_num)
 
 @[expose] def F08 : Subgroup (alternatingGroup (Fin 8)) :=
   (F0 8).subgroupOf (alternatingGroup (Fin 8))
@@ -121,7 +119,7 @@ theorem alphaVanishes_alt8 {X : Type} [Group X] [Finite X] (e : X ≃* alternati
     {D : Subgroup X} (hD9 : Nat.card D = 9) : AlphaVanishes X D := by
   have hD9' : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
-  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine factorization_card_alt8 hD9' card_F08
+  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine KC.A8Part.alt8_fact3 hD9' card_F08
   refine alphaVanishes_of_mulEquiv e (alphaVanishes_of_mulEquiv (MulAut.conj g) ?_)
   rw [show (D.map e.toMonoidHom).map (MulAut.conj g : alternatingGroup (Fin 8) ≃*
     alternatingGroup (Fin 8)).toMonoidHom = F08 from hg]

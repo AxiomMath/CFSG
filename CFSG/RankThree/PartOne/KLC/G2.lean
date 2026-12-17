@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerTags
 public import CFSG.RankThree.PartOne.KLC.PRankTwo
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
 public import CFSG.RankThree.SubgroupLists.CentralizerPerfect
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -41,7 +44,7 @@ theorem two_le_pRank_of_orth_roots {β γ : Fin τ.rank → ℤ}
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hcard : p ∣ Nat.card (SL2 K) := by
-    rw [CFSG.RankThree.SubgroupLists.card_sl2_field]
+    rw [BenderSuzuki.External.huppert614_card_specialLinearGroup]
     exact Dvd.dvd.mul_left hdvd _
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' p hcard
   have hap : a ^ p = 1 := by
@@ -60,7 +63,7 @@ theorem two_le_pRank_of_orth_roots {β γ : Fin τ.rank → ℤ}
     rw [Subgroup.coe_pow, hu₂, ← map_pow, hap, map_one]
     rfl)
   have hu₁₂ : Commute u₁ u₂ := Subtype.ext (hcomm a a).eq
-  refine two_le_pRank_of_two_commuting hp (e₁ := e.symm u₁) (e₂ := e.symm u₂) (hu₁₂.map e.symm.toMonoidHom)
+  refine two_le_pRank_of_commute_independent hp (e₁ := e.symm u₁) (e₂ := e.symm u₂) (hu₁₂.map e.symm.toMonoidHom)
     (by rw [← map_pow, hu₁p, map_one]) (by rw [← map_pow, hu₂p, map_one]) ?_
   intro i j hij
   have h1 : u₁ ^ i * u₂ ^ j = 1 := by
@@ -117,21 +120,6 @@ end Roots
 
 section Main
 
-theorem dvd_sub_one_or_dvd_add_one {p Q : ℕ} (hp : p.Prime) (hQ : 1 ≤ Q) (h : p ∣ Q ^ 2 - 1) :
-    p ∣ Q - 1 ∨ p ∣ Q + 1 := by
-  obtain ⟨q, rfl⟩ : ∃ q, Q = q + 1 := ⟨Q - 1, by omega⟩
-  have e : (q + 1) ^ 2 - 1 = (q + 1 - 1) * (q + 1 + 1) := by
-    rw [Nat.add_sub_cancel, Nat.sub_eq_iff_eq_add (Nat.one_le_pow _ _ (by omega))]
-    ring
-  rw [e] at h
-  exact (Nat.Prime.dvd_mul hp).1 h
-
-theorem not_dvd_two_pow {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 2 ^ m := by
-  intro h
-  have h2 : p ∣ 2 := hp.dvd_of_dvd_pow h
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
-
 theorem lieGoodComponentFixT_G2 :
     LieGoodComponentFixT .G2 := by
   intro T _ _ p hp hp5 hLR hpr n f₀ hf₀ hM α hαp hαinn hLRA hX x hxp hx1 hαx y hy2 hy1 hxy
@@ -143,7 +131,7 @@ theorem lieGoodComponentFixT_G2 :
     charP_of_card_eq_prime_pow (f := p * f₀) (by rw [← Nat.card_eq_fintype_card]; exact hKcard)
   have h0 : ¬ p ∣ Nat.card K := by
     rw [hKcard]
-    exact not_dvd_two_pow hp hp5
+    exact not_dvd_two_pow_of_five_le hp hp5
   have hK1 : 1 ≤ Nat.card K := Nat.card_pos
   by_cases h12 : p ∣ Nat.card K ^ 2 - 1
   · have h2 := two_le_pRank_of_orth_roots (τ := Tag.G2) (K := K) g2Orth_commute hp h12 e

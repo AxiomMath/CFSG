@@ -11,7 +11,6 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.GH74.Generic.S1.TQ3BarVert
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.GH74.GLS.TwoThin.ClassCongr
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
@@ -33,19 +32,16 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public noncomputable section
 
@@ -74,7 +70,7 @@ theorem isSolvable_sup_of_commute {G : Type*} [Group G] (A B : Subgroup G)
 
 theorem isSolvable_of_perfect_le {G : Type*} [Group G] [Finite G] (S : Subgroup G)
     [Group.IsSolvable S] (h : ∀ Q : Subgroup G, ⁅Q, Q⁆ = Q → Q ≤ S) : Group.IsSolvable G := by
-  refine CFSG.GH74.Generic.S1.isSolvable_of_forall_perfect fun Q hQ => ?_
+  refine isSolvable_of_forall_perfect fun Q hQ => ?_
   have hle : Q ≤ S := h Q hQ
   have : Group.IsSolvable ↥Q :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
@@ -196,7 +192,7 @@ theorem orth_dichotomy (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime) (hKc :
     SolvableOrComponent (StatedProj (matrixDerived (oQ R))) x := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hxx : x * x = 1 := by rw [← pow_two, ← hx]; exact pow_orderOf_eq_one x
-  obtain ⟨T, hT, rfl, hTsq⟩ := HarrisLit.T1.P51e.Orth.exists_lift_sq h2 (by omega) hR hxx
+  obtain ⟨T, hT, rfl, hTsq⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hxx
   rcases hTsq with hT2 | hT2
   ·
     have hT1 : projH _ (⟨T, hT⟩ : matrixDerived (oQ R)) ≠ 1 := by

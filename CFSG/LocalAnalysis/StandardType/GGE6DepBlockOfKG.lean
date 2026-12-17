@@ -42,10 +42,6 @@ private theorem mem_inf_ggFix_pair_iff (f g : MulAut L') (l : L') :
   · intro h
     exact ⟨h f (Set.mem_insert _ _), h g (Set.mem_insert_of_mem _ rfl)⟩
 
-private theorem commutator_eq_of_isComponentOf {C N : Subgroup L'} (hN : IsComponentOf N C) :
-    ⁅N, N⁆ = N :=
-  Subgroup.isPerfect_iff.mp (⟨hN.2.2.1⟩ : Group.IsPerfect ↥N)
-
 private theorem le_ggFix_mul (a b : MulAut L') : ggFix a ⊓ ggFix b ≤ ggFix (a * b) := by
   rintro x ⟨ha, hb⟩
   change a x = x at ha
@@ -84,7 +80,7 @@ theorem ggE6DepBlocks_of_kgLayers {R : Type} [Group R] {I : Set (MulAut R)}
           exact b.2))
       (ggFix (a : MulAut L') ⊓ ggFix (b : MulAut L')) (mem_inf_ggFix_pair_iff _ _) hEab
     have hNDv : N ≤ Dv :=
-      hDvmax N (hN.1.trans (le_ggFix_mul _ _)) (commutator_eq_of_isComponentOf hN)
+      hDvmax N (hN.1.trans (le_ggFix_mul _ _)) (SecFiveL1Odd.commutator_self_of_isComponentOf hN)
     refine ⟨Dv, N, hDv, hDvu, hN, hNu, hNDv, ?_, ?_, ?_, ?_⟩
     ·
       let π : ↥N →* ↥Eab := (ψ.comp N.subtype).codRestrict Eab fun n => by

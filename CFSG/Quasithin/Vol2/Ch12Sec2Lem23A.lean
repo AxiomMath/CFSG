@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem23QX
 public import CFSG.Quasithin.Background.B4L3Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -173,7 +175,7 @@ theorem frattini_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H 
   obtain ⟨hHs, -, -, -, -, hPH, -, -, hPΦ, -⟩ := e.pre
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
-  have hQHT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQHT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hΦM : Φ ≤ Subgroup.normalizer (L : Set G) := by
     rw [hΦdef, ← hPΦ]
     exact inf_le_right
@@ -232,7 +234,7 @@ theorem frattini_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H 
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := e.hyp.irrPlus.2.2.1
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hTLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo e.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo e.hyp.sylow le_sup_right
   set φ := A4.actionOn V (L ⊔ T) hLTV with hφ
   have hφs : Function.Surjective φ := by
     intro a
@@ -284,7 +286,7 @@ theorem frattini_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H 
       Subtype.ext (by simpa using e.exp f (frattini_map_le P hf))
     rw [h3, map_one]
   have hγS : γ ∈ Subgroup.normalizer (S : Set L3.Γ) := by
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     show DV.rho (γ * s * γ⁻¹) ∈ autOn T V
     have hs' : DV.rho s ∈ autOn T V := hs
     obtain ⟨⟨t, ht⟩, hts⟩ := (A4.mem_autOn_iff hTV).mp hs'
@@ -307,7 +309,7 @@ theorem W_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I h
   obtain ⟨hHs, -, -, -, -, hPH, -⟩ := e.pre
   have hTH : T ≤ H := (Lem7.minParabolic h331 e.hyp hHs).isSylow.1
   have hQT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (Lem7.minParabolic h331 e.hyp hHs).isSylow
+    F53Push.pCoreOf_le_of_sylow (Lem7.minParabolic h331 e.hyp hHs).isSylow
   have hΦL := e.frattini_le h331 h1222
   have hHW := e.le_normalizer_W h331 h1222
   have hWZ := e.W_le_center

@@ -95,17 +95,17 @@ theorem recipeLinear_autCard {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (TypeA.recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     TypeA.congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL hd)),
       ggTorusAutCardSCr_of_mulEquiv (TypeA.recipeEquiv d K) hI
         (fun L' _ _ ψ A hA =>
           absurd hA (not_ggTorusTBGroup_small hp hp2 hpK (by omega) hd3))⟩
-  · exact ⟨d - 2, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+  · exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
         (TypeA.ggTorusLift_sub_two hp hpK (by omega) (slHasSections_of_four_le hp hpK hd4)),
       ggTorusAutCardSCr_of_mulEquiv (TypeA.recipeEquiv d K) hI
         (ggTorusAutCardSCr_PSL hp hpK hd4)⟩

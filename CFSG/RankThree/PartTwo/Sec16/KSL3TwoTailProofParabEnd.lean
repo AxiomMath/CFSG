@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofParabDiag
 import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofParabTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,15 +12,6 @@ namespace ProofKS1623Parab
 
 open CFSG
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem le_centralizer_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {b : G}
-    {P : Subgroup G} (hPC : P ≤ Subgroup.centralizer ({b} : Set G)) :
-    P.map e.toMonoidHom ≤ Subgroup.centralizer ({e b} : Set G') := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := Subgroup.mem_centralizer_singleton_iff.mp (hPC hx)
-  change e x * e b = e b * e x
-  rw [← map_mul, ← map_mul, this]
 
 theorem parabConcl_one {m : ℕ} (hm : 1 ≤ m) (h31 : 2 ^ m % 3 = 1) (h9 : 2 ^ m % 9 ≠ 1)
     {b : projectiveSL 3 (GaloisField 2 m)} (hb : orderOf b = 3) {p : ℕ} (hp : p.Prime)
@@ -44,7 +36,7 @@ theorem parabConcl_one {m : ℕ} (hm : 1 ≤ m) (h31 : 2 ^ m % 3 = 1) (h9 : 2 ^ 
   have hP'C := le_centralizer_map e hPC
   rw [heb] at hP'C
   have hP'el : CFSG.Assembly.IsElemAbelian p (P.map e.toMonoidHom) :=
-    isElemAbelian_map e.toMonoidHom hPel
+    StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hPel
   have hP'c : Nat.card (P.map e.toMonoidHom) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective e.injective, hPc]
   obtain ⟨X, hXP, hXc, hXlev⟩ := exists_le_leviP hτ3 hτ1 hp hp3 hP'C hP'el hP'c
@@ -66,7 +58,7 @@ theorem ks1623Parab : KS1623Parab := by
   have hb' : orderOf (e b) = 3 := by rw [MulEquiv.orderOf_eq, hb]
   have hP'C := le_centralizer_map e hPC
   have hP'el : CFSG.Assembly.IsElemAbelian p (P.map e.toMonoidHom) :=
-    isElemAbelian_map e.toMonoidHom hPel
+    StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hPel
   have hP'c : Nat.card (P.map e.toMonoidHom) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective e.injective, hPc]
   have hFc : Nat.card F = 2 ^ m := GaloisField.card 2 m (by omega)

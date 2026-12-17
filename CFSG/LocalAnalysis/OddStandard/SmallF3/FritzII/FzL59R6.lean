@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35f
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzP35
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59C1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY11a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 
 public section
@@ -28,15 +30,6 @@ theorem fzl59f_str
   have hF : FzF t x₁ x₂ f := ⟨hf, hker⟩
   have h37 := fz37R_of_35b fzl_35b G t L S T₂ x₁ x₂ lam rho tau hr4 hctx hK hT
   exact fzl_str hctx hK hT hF h37
-
-private theorem fzl59f_zpow_cases {y : G} (hy : y ^ 2 = 1) (k : ℤ) : y ^ k = 1 ∨ y ^ k = y := by
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [hy]
-  · right
-    rw [zpow_add, zpow_mul, zpow_one]
-    simp [hy]
 
 private theorem fzl59f_comm_Z {a x₁ x₂ : G} (hc1 : Commute a (x₁ ^ 2))
     (hc2 : Commute a (x₂ ^ 2)) (hx : Commute x₁ x₂) :
@@ -167,7 +160,7 @@ theorem fzl59f_R_le_R6
     exact h.RT hgR
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hgT
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rcases fzl59f_zpow_cases hsh.lam_sq k with hk | hk
+  rcases rankBound_zpow_cases hsh.lam_sq k with hk | hk
   · rw [hk, one_mul]
     exact hb
   · exfalso

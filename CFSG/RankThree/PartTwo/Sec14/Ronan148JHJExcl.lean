@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148JFix
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofTripleA6
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ theorem le_normalizer_map_center {A Z : Subgroup Γ} [Finite Γ]
     A ≤ Subgroup.normalizer
       (((Subgroup.center ↥Z).map Z.subtype : Subgroup Γ) : Set Γ) := by
   intro a ha
-  refine Item148HJ.mem_normalizer_of_conj_mem fun g hg => ?_
+  refine mem_normalizer_of_forall fun g hg => ?_
   obtain ⟨g', hg', rfl⟩ := hg
   have hgZ : a * (g' : Γ) * a⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hAN ha) g').mp g'.2
   refine ⟨⟨_, hgZ⟩, ?_, rfl⟩

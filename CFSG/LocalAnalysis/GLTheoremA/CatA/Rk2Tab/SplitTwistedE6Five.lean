@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.SplitTwistedE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerLiftLocal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperTwE6
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 
@@ -57,7 +58,7 @@ theorem rk2_split_low_twE6_five {K : Type} [Group K] [Finite K] {lab : GLALabel}
     rk2_card_center_dvd_twE6 hK htag hn
   have hZ3 : Nat.card (Subgroup.center K) ∣ 3 := hZk.trans (Nat.gcd_dvd_left 3 _)
   have hz : CFSG.Open.pRank p (Subgroup.center K) = 0 :=
-    pRank_eq_zero_of_not_dvd_card hp fun h =>
+    HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd hp fun h =>
       absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (h.trans hZ3)) (by omega)
   omega
 

@@ -73,9 +73,6 @@ variable {h}
 
 theorem bar_fixed (y : h.fixedField) : h.bar (y : K) = y := y.2
 
-theorem bar_two_inv : h.bar ((2 : K)⁻¹) = (2 : K)⁻¹ := by
-  rw [map_inv₀, map_ofNat]
-
 @[expose] def pv (x : UP h.fixedField ε) : Fin ε → K := fun l => ((x.1 l : h.fixedField) : K)
 
 theorem bar_pv (x : UP h.fixedField ε) (l : Fin ε) : h.bar (pv x l) = pv x l := (x.1 l).2
@@ -100,7 +97,7 @@ theorem pc_adm {τ₀ : K} (hc : UCtx h τ₀) (x : UP h.fixedField ε) :
   have hN : ∑ l, pv x l * pv x l = ∑ l, (pv x l) ^ 2 :=
     Finset.sum_congr rfl fun l _ => (sq _).symm
   unfold UAdm pc
-  simp only [map_sub, map_mul, map_sum, map_pow, bar_pv, bar_two_inv, hc.bar_τ, bar_fixed]
+  simp only [map_sub, map_mul, map_sum, map_pow, bar_pv, Timmesfeld.DefChar.TwA.bar_two_inv, hc.bar_τ, bar_fixed]
   rw [hN]
   linear_combination (-(∑ l, (pv x l) ^ 2)) * h22
 
@@ -206,7 +203,7 @@ theorem tElt_mul_uPar {τ₀ : K} (hc : UCtx h τ₀) (μ : (h.fixedField)ˣ)
 
 theorem bar_gw {τ₀ : K} (hc : UCtx h τ₀) (d : Fin ε → h.fixedField) (l : Fin ε) :
     h.bar (gw τ₀ d l) = -(2⁻¹ * (((d l : h.fixedField) : K) * τ₀)) := by
-  simp only [gw, map_mul, bar_two_inv, bar_fixed, hc.bar_τ]
+  simp only [gw, map_mul, Timmesfeld.DefChar.TwA.bar_two_inv, bar_fixed, hc.bar_τ]
   ring
 
 theorem gadm {τ₀ : K} (hc : UCtx h τ₀) (d : Fin ε → h.fixedField) :
@@ -216,7 +213,7 @@ theorem gadm {τ₀ : K} (hc : UCtx h τ₀) (d : Fin ε → h.fixedField) :
     rw [map_sum]
     exact Finset.sum_congr rfl fun l _ => by rw [map_mul, h.bar_bar, mul_comm]
   unfold UAdm gc
-  rw [map_neg, map_mul, bar_two_inv, hbN]
+  rw [map_neg, map_mul, Timmesfeld.DefChar.TwA.bar_two_inv, hbN]
   linear_combination (-(∑ l, h.bar (gw τ₀ d l) * gw τ₀ d l)) * h22
 
 @[expose] noncomputable def gElt {τ₀ : K} (hc : UCtx h τ₀) (d : Fin ε → h.fixedField) :

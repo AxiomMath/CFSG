@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardTorus
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterRootNormalizersOrbit
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterTorusComplementBase
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixFNontrivial
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -192,13 +194,6 @@ theorem sixK_k1
       _ = t * (t * (y * t * y⁻¹)) := by group
   exact ⟨y⁻¹, inv_mem hy', by rw [inv_inv]; exact hgt⟩
 
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixK_k2_aux_U_le_Mhat (hH : SixHConclusion φ t i) : U φ i ≤ Mhat φ t i i := by
-  rw [← hH.sq_Mhat_i]
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨y, hy, rfl⟩
-  exact mul_mem hy hy
-
 omit [IsSimpleGroup G] in
 theorem sixK_k2_aux_t_not_mem (hS : SCSetting L K n φ t i) : t ∉ Mhat φ t i i := by
   intro h
@@ -207,12 +202,6 @@ theorem sixK_k2_aux_t_not_mem (hS : SCSetting L K n φ t i) : t ∉ Mhat φ t i 
   apply hS.fc.not_conj 1
   rw [inv_one, one_mul, mul_one, h1]
   exact L.one_mem
-
-omit [IsSimpleGroup G] in
-theorem sixK_k2_aux_K_le_Mhat (hS : SCSetting L K n φ t i) : Kc φ t i ≤ Mhat φ t i i := by
-  refine sup_le ?_ ?_
-  · exact (le_of_eq (SixF.Mhat_inf_C hS.fc i hS.ne_bot hS.eq_bot).symm).trans inf_le_left
-  · exact inf_le_left.trans ((NextCores.F_le_M hS.fc i hS.ne_bot hS.eq_bot).trans le_sup_left)
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixK_k2_aux_conj_mem (hH : SixHConclusion φ t i) (hT : t ∈ Tplus φ t i) {y : G}
@@ -242,7 +231,7 @@ theorem sixK_k2_aux_step1 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     SixF.Mhat_sup_t hS.fc i hS.ne_bot hS.eq_bot
   have htP : t ∈ P₁ φ t i := by
     rw [← hPeq]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have htmP : t * m ∈ P₁ φ t i :=
     mul_mem htP (SixF.Mhat_le_P₁ hS.fc i hS.ne_bot hS.eq_bot hm)
   obtain ⟨hNorm, hmax⟩ := hH.maximal_P₁
@@ -295,7 +284,7 @@ theorem sixK_k2
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hKm : m ∈ Kc φ t i := sixK_k2_aux_step1 hS hH hm hinv
   have hT : t ∈ Tplus φ t i := by
-    rw [← hH.sup_t]; exact mem_sup_right (mem_zpowers t)
+    rw [← hH.sup_t]; exact Subgroup.mem_sup_right (mem_zpowers t)
   have hAI : Mhat φ t i i ⊓ centralizer ({t} : Set G) = A φ i :=
     SixF.Mhat_inf_C hS.fc i hS.ne_bot hS.eq_bot
   have hcard : Nat.card ↥(Mhat φ t i i ⊓ centralizer ({t} : Set G)) = Nat.card K ^ 3 := by
@@ -363,7 +352,7 @@ theorem sixK_k3_aux_core {Γ : Type} [Group Γ] {t : Γ} {M V T : Subgroup Γ}
     ∃ s ∈ M ⊔ V, s⁻¹ * t * s = t * x := by
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   obtain ⟨m, hm, v, hv, rfl⟩ :=
-    sixH_g8_mem_sup_mul (N := M) (A := V) (fun b hb n hn => hMn b (hVT hb) n hn) hx
+    mem_sup_of_normalizes (N := M) (A := V) (fun b hb n hn => hMn b (hVT hb) n hn) hx
   have hvT : v ∈ T := hVT hv
   have hgT : t * v ∈ T := mul_mem htT hvT
   have hm' : v⁻¹ * m * v ∈ M := by
@@ -394,7 +383,7 @@ theorem sixK_k3_aux_core {Γ : Type} [Group Γ] {t : Γ} {M V T : Subgroup Γ}
         = x₁ * (t * (m * v) * (t * (m * v))) * x₁⁻¹ := by group
       _ = 1 := by rw [hinv]; group
   obtain ⟨x₂, hx₂M, hx₂⟩ := k2 _ hm''M hsq2
-  refine ⟨x₂ * x₁, mul_mem (mem_sup_left hx₂M) (mem_sup_right hx₁V), ?_⟩
+  refine ⟨x₂ * x₁, mul_mem (Subgroup.mem_sup_left hx₂M) (Subgroup.mem_sup_right hx₁V), ?_⟩
   calc (x₂ * x₁)⁻¹ * t * (x₂ * x₁) = x₁⁻¹ * (x₂⁻¹ * t * x₂) * x₁ := by group
     _ = x₁⁻¹ * (t * (x₁ * (v⁻¹ * m * v) * x₁⁻¹)) * x₁ := by rw [hx₂]
     _ = x₁⁻¹ * (x₁ * (t * (m * v)) * x₁⁻¹) * x₁ := by rw [hconj]
@@ -463,7 +452,7 @@ theorem sixK_k3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
   have hST : S φ t i ≤ Tplus φ t i := by
     rw [← hH.sup_t]; exact le_sup_left
   have htT : t ∈ Tplus φ t i := by
-    rw [← hH.sup_t]; exact mem_sup_right (mem_zpowers t)
+    rw [← hH.sup_t]; exact Subgroup.mem_sup_right (mem_zpowers t)
   have hMn : ∀ y ∈ Tplus φ t i, ∀ m ∈ Mhat φ t i i, y * m * y⁻¹ ∈ Mhat φ t i i :=
     fun y hy m hm => sixK_k3_aux_conj_mem hH hy hm
   have hN : ∀ u ∈ Vtor φ t i i, t * u * t⁻¹ ∈ Vtor φ t i i := fun u hu =>

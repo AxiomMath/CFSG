@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74p
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_eq_three_F4 (h1227 : U3.Stmt13_2_2_7_F4)
       intro k hk
       have h1 : (QuotientGroup.mk ⟨k, hk⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 := Subsingleton.elim _ _
       rw [QuotientGroup.eq_one_iff] at h1
-      have hkO := (A6L74.mem_pCoreOf_iff ⟨k, hk⟩).2 h1
+      have hkO := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨k, hk⟩).2 h1
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
       exact (Subgroup.mem_centralizer_iff.mp hu.2 k (hOQ hkO)).symm

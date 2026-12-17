@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Odd
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -117,7 +118,7 @@ theorem isQuasisimple_psl2FixedRange (σ : F ≃+* F) {p : ℕ} [Fact p.Prime] [
     CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega)) (Or.inr (by omega))
   have h4 : 4 ∣ Nat.card PSL(2, fixedSubfieldOf σ) := psl2_four_dvd_card hodd hq5
   have hnonab : ∃ a b : PSL(2, fixedSubfieldOf σ), a * b ≠ b * a :=
-    not_comm_of_simple_of_four_dvd h4
+    exists_noncomm_of_four_dvd h4
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1
 

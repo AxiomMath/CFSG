@@ -47,7 +47,7 @@ theorem AS_even_of_parts (hQ : S_QTKE_evenChar_native) (h : S_ALSS3121) : S_AS_e
   intro G _ _ hs hnonab hK hev he
   by_cases hec : Assembly.Quasithin.quasithinEvenCharacteristic G
   · exact hQ G hs hnonab hK hec he
-  · exact catalog_of_isSporadic (h G hs hnonab hK hev he hec)
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic (h G hs hnonab hK hev he hec)
 
 theorem s_QTKE_Gen4_of_evenChar (h : S_QTKE_evenChar_native) : S_QTKE_Gen4 :=
   fun G _ _ hs hnonab _ _ hK hev he => h G hs hnonab (kProper_of_kgh hK) hev he

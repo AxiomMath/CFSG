@@ -5,6 +5,7 @@ public meta import CFSG.Sporadic.ThSchreier.Text
 public import CFSG.Sporadic.ThSchreier.PlaneSepDataInputs
 public import Certificates.Certificate2319
 public import Certificates.Certificate1022
+import CFSG.Shared.Certificates.Kernel.SporSch.Th.PlaneText
 
 public section
 
@@ -33,25 +34,19 @@ noncomputable abbrev sepCMat : Matrix (Fin 248) (Fin 248) (ZMod 2) := rowsMatrix
 @[expose] noncomputable def sepK (i j : ℕ) : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   fun a b => sepBeta (sepC (2 * i + a)) (sepC (2 * j + b))
 
-private theorem native_sep_lists :
-    sepFNats.length = 248 ∧ (∀ n ∈ sepFNats, n < 2 ^ 248) ∧ sepWords.length = 124 ∧
-    (∀ w ∈ sepWords, ∀ l ∈ w, l = 1 ∨ l = 2) ∧ sepRowNats.length = 248 ∧
-    (∀ n ∈ sepRowNats, n < 2 ^ 248) ∧ sepWords.getD 0 [] = [] :=
-  Certificates.certificate2319
+theorem sepFNats_length : sepFNats.length = 248 := CertificateChecks.KernelSporSch.ThPlane.facts2319.1
 
-theorem sepFNats_length : sepFNats.length = 248 := native_sep_lists.1
+theorem sepFNats_lt : ∀ n ∈ sepFNats, n < 2 ^ 248 := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.1
 
-theorem sepFNats_lt : ∀ n ∈ sepFNats, n < 2 ^ 248 := native_sep_lists.2.1
+theorem sepWords_length : sepWords.length = 124 := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.2.1
 
-theorem sepWords_length : sepWords.length = 124 := native_sep_lists.2.2.1
+theorem sepWords_letters : ∀ w ∈ sepWords, ∀ l ∈ w, l = 1 ∨ l = 2 := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.2.2.1
 
-theorem sepWords_letters : ∀ w ∈ sepWords, ∀ l ∈ w, l = 1 ∨ l = 2 := native_sep_lists.2.2.2.1
+theorem sepRowNats_length : sepRowNats.length = 248 := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.2.2.2.1
 
-theorem sepRowNats_length : sepRowNats.length = 248 := native_sep_lists.2.2.2.2.1
+theorem sepRowNats_lt : ∀ n ∈ sepRowNats, n < 2 ^ 248 := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.2.2.2.2.1
 
-theorem sepRowNats_lt : ∀ n ∈ sepRowNats, n < 2 ^ 248 := native_sep_lists.2.2.2.2.2.1
-
-theorem sepWords_zero : sepWords.getD 0 [] = [] := native_sep_lists.2.2.2.2.2.2
+theorem sepWords_zero : sepWords.getD 0 [] = [] := CertificateChecks.KernelSporSch.ThPlane.facts2319.2.2.2.2.2.2
 
 theorem cert_Th_plane_separation_data :
     sepFNats.length = 248 ∧ (∀ n ∈ sepFNats, n < 2 ^ 248) ∧ sepWords.length = 124 ∧

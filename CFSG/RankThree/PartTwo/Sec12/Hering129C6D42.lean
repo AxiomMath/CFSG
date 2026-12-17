@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam6
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTwo
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,9 +69,9 @@ theorem false_of_perfect_centralizer_model (Ppar : D4Par 1 X σ) {y : C0 σ} (hy
   obtain ⟨g, hg⟩ := Sec11.KS11Lie6Proof.d4ThreeConj_holds X (2 ^ 1) σ Ppar.card Ppar.frob h3 y
     hy31 hy1
   let cg : C0 σ ≃* C0 σ := MulAut.conj g
-  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [orderOf_conj_eq]; exact hy3
+  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux]; exact hy3
   have hXg : P.map cg.toMonoidHom ≤ Subgroup.centralizer ({g * y * g⁻¹} : Set (C0 σ)) := by
-    rw [Hering129L.centralizer_conj_eq_map]
+    rw [centralizer_conj_eq]
     exact Subgroup.map_mono hPC
   have hperf : Group.IsPerfect (P.map cg.toMonoidHom) := by
     have := hPp
@@ -96,7 +98,7 @@ theorem kFCensus46SixD42_holds : KFCensus46SixD42 := by
   have : Finite (C0 σ) := finite_C0 (σ := σ)
   have hy3 : orderOf (eK c) = 3 := by rw [MulEquiv.orderOf_eq]; exact hD.orderOf_c
   have hPC : I.map eK.toMonoidHom ≤ Subgroup.centralizer ({eK c} : Set (C0 σ)) := by
-    rw [Hering129L.centralizer_map_equiv_eq eK c]
+    rw [centralizer_map eK c]
     exact Subgroup.map_mono hD.le_centralizer
   have hPp : Group.IsPerfect (I.map eK.toMonoidHom) := by
     have := hD.isPerfect

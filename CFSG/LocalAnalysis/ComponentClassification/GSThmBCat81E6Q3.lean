@@ -46,7 +46,7 @@ theorem exists_q3Conf
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
   obtain ⟨R, hR⟩ := (hQ2.to_sup_of_normal_left' hg2 (zpowers_le.2 c.g_norm)).exists_le_sylow
   exact ⟨⟨c.a, c.Q, c.g, R, c.z, isAdm_of_isAdmQ hq c.adm, hQle, hQs, c.g_inn, c.g_norm,
-    c.g_not_mem, c.g_sq, c.tau_inn, le_sup_left.trans hR, hR (mem_sup_right (mem_zpowers c.g)),
+    c.g_not_mem, c.g_sq, c.tau_inn, le_sup_left.trans hR, hR (Subgroup.mem_sup_right (mem_zpowers c.g)),
     ⟨R, rfl⟩, c.z_mem, c.z_comm, c.z_sq, c.z_ne⟩, rfl, rfl, rfl, rfl⟩
 
 theorem cls_three

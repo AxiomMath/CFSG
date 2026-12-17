@@ -250,7 +250,7 @@ theorem gomiChevExcInvolution_of_gomiExcAutFixed
   have hEqLocus : (α.toMonoidHom.eqLocus (MonoidHom.id ↥L)).map L.subtype =
       L ⊓ centralizer ({z} : Set G) :=
     map_eqLocus_subgroupConjugation L z hzL
-  have hcore := pCoreOf_map_of_injective 2 L.subtype L.subtype_injective
+  have hcore := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 L.subtype L.subtype_injective
     (α.toMonoidHom.eqLocus (MonoidHom.id ↥L))
   rw [hEqLocus] at hcore
   rw [hcore]

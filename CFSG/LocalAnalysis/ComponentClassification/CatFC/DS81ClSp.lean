@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ClLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ClCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81Basic
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,7 +90,7 @@ theorem lie23To89_psp {X : Type} [Group X] [Finite X] {n f : ℕ}
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := f)
     (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  rw [card_centralizer_eq φ τ] at h23 ⊢
+  rw [card_centralizer_congr φ τ] at h23 ⊢
   exact eightynine_dvd_card_centralizer (φ τ) (by rw [MulEquiv.orderOf_eq]; exact hτ) h23
 
 end CFSG.ComponentClassification.CatFC.DS81.ClSp

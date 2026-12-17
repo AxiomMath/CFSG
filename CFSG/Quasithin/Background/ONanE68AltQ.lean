@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Struct
 public import CFSG.Quasithin.H13.KGFact68Base
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem quotient_card_of_hom {K E : Subgroup G} (hs : IsSimpleGroup S)
     Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 1 ∨
       Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = Nat.card S := by
   have h1 : IsSubnormal ((B.subgroupOf K).map α) ⊤ := by
-    have := A3.subnormal_map α (A3.subnormal_top_iff.mpr hsub)
+    have := A3.subnormal_map α (IsSubnormal.top_iff.mpr hsub)
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr hα] at this
   have hmemE : ∀ b : ↥B, α ⟨b, hBK b.2⟩ = 1 → (b : G) ∈ E := by
     intro b hb
@@ -149,12 +150,6 @@ theorem not_hasChi0Block_of_hom {K E : Subgroup G} (hs : IsSimpleGroup S)
       · exact (quotOrder_ne n hn).2.1 (h3.symm.trans (h1.trans hm))
       · exact (quotOrder_ne n hn).2.2 (h3.symm.trans (h1.trans hm))
 
-omit [Group S] in
-theorem isPGroup_zpowers_of_pow_eq_one {g : G} {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem le_twoPrimeResidual_of_hom [Finite G] [Finite S] {K E : Subgroup G}
     (hs : IsSimpleGroup S) (h2S : 2 ∣ Nat.card S) (hE2 : IsPGroup 2 ↥E) (α : ↥K →* S)
     (hα : Function.Surjective α) (hker : α.ker = E.subgroupOf K) : K ≤ twoPrimeResidual K := by
@@ -171,7 +166,7 @@ theorem le_twoPrimeResidual_of_hom [Finite G] [Finite S] {K E : Subgroup G}
     have hy : (y : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hTK : Subgroup.zpowers (y : G) ≤ K := (Subgroup.zpowers_le).2 y.2
     exact Subgroup.mem_subgroupOf.2 (B6.le_of_isPGroup_of_odd_relIndex hTK
-      (isPGroup_zpowers_of_pow_eq_one hy) hNK hKN hodd (Subgroup.mem_zpowers _))
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy) hNK hKN hodd (Subgroup.mem_zpowers _))
   have hnorm : ((N.subgroupOf K).map α).Normal := Subgroup.Normal.map hNn α hα
   rcases hs.eq_bot_or_eq_top_of_normal ((N.subgroupOf K).map α) with hb | ht
   · exfalso
@@ -209,20 +204,6 @@ section Lift
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem comap_pCore_le (ρ : A →* B) (hρ2 : IsPGroup 2 ρ.ker) :
-    (CFSG.pCore 2 B).comap ρ ≤ CFSG.pCore 2 A := by
-  refine le_sSup ⟨inferInstance, ?_⟩
-  intro a
-  obtain ⟨j, hj⟩ := (CFSG.pCore_isPGroup (p := 2) (G := B)) ⟨ρ a, a.2⟩
-  have hker : (a : A) ^ 2 ^ j ∈ ρ.ker := by
-    rw [MonoidHom.mem_ker, map_pow]
-    simpa using congrArg Subtype.val hj
-  obtain ⟨i, hi⟩ := hρ2 ⟨_, hker⟩
-  refine ⟨j + i, Subtype.ext ?_⟩
-  have := congrArg Subtype.val hi
-  simp only [SubmonoidClass.mk_pow, Subgroup.coe_one] at this
-  simp [pow_add, pow_mul, this]
-
 end Lift
 
 section CharTwoLift
@@ -242,7 +223,7 @@ theorem charTwo_of_surj {K : Subgroup G} {K' : Subgroup G'} (ρ : ↥K →* ↥K
       refine ⟨(ρ ⟨x, hxK⟩).2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
       obtain ⟨y', hy'G, hy'⟩ := mem_pCoreOf_iff'.1 hy
       obtain ⟨w, hw⟩ := hρ y'
-      have hwmem : w ∈ CFSG.pCore 2 ↥K := comap_pCore_le ρ hρ2
+      have hwmem : w ∈ CFSG.pCore 2 ↥K := RankThree.PartTwo.Sec4.RonanK429H.comap_pCore_two_le ρ hρ2
         (show w ∈ (CFSG.pCore 2 ↥K').comap ρ from by rw [Subgroup.mem_comap, hw]; exact hy')
       have h2 : y' * ρ ⟨x, hxK⟩ = ρ ⟨x, hxK⟩ * y' := by
         rw [← hw, ← map_mul, ← map_mul, hcomm w hwmem]
@@ -252,7 +233,7 @@ theorem charTwo_of_surj {K : Subgroup G} {K' : Subgroup G'} (ρ : ↥K →* ↥K
     have : z = ρ ⟨x, hxK⟩ := Subtype.ext hzG
     rw [← this]
     exact hz
-  exact mem_pCoreOf_iff'.2 ⟨_, rfl, comap_pCore_le ρ hρ2 key⟩
+  exact mem_pCoreOf_iff'.2 ⟨_, rfl, RankThree.PartTwo.Sec4.RonanK429H.comap_pCore_two_le ρ hρ2 key⟩
 
 end CharTwoLift
 

@@ -99,7 +99,7 @@ theorem exists_noncyclic_pGroup_of_kernel_trick_surjective [Finite M] {R : Type*
     ∃ B : Subgroup M, IsPGroup p B ∧ ¬ IsCyclic ↥B ∧ ∀ b ∈ B, ψ b ∈ Subgroup.zpowers y := by
   have : Fact p.Prime := ⟨hp⟩
   have : Finite R := Finite.of_surjective ψ hψ
-  obtain ⟨S₁, hyS⟩ := (isElemAbelian_zpowers hyp).isPGroup.exists_le_sylow
+  obtain ⟨S₁, hyS⟩ := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp).isPGroup.exists_le_sylow
   obtain ⟨P₁, hP₁⟩ := Sylow.mapSurjective_surjective hψ p S₁
   obtain ⟨P₀, hEP₀⟩ := hE.isPGroup.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M P₀ P₁

@@ -130,7 +130,7 @@ theorem exists_component_of_irreducible [Finite K] {G : Subgroup (GL (Fin 3) K)}
     exact mem_center_of_scalar hc
   have hcomm := ComponentClassification.GeneralizedFitting.commutative_of_le_center G hcent
   have : Group.IsNilpotent (⊤ : Subgroup G) :=
-    ComponentClassification.Fitting.nilpotent_of_ambient_commutator_le_center ⊤ fun x _ =>
+    nilpotent_of_ambient_commutator_le_center ⊤ fun x _ =>
       Subgroup.mem_center_iff.mpr fun y => mul_comm' y x
   have htop : (⊤ : Subgroup G) ≤ ComponentClassification.Fitting.subgroup G :=
     ComponentClassification.Fitting.maximal ⊤

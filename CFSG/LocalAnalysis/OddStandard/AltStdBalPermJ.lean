@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,17 +19,6 @@ theorem permJ_commute_swap_of_swapped {Y : Perm α} {p q : α} (hp : Y p = q) (h
     Commute Y (swap p q) := by
   show Y * swap p q = swap p q * Y
   rw [mul_swap_eq_swap_mul, hp, hq, swap_comm]
-
-theorem permJ_commute_swap_of_fixed {Y : Perm α} {p q : α} (hp : Y p = p) (hq : Y q = q) :
-    Commute Y (swap p q) := by
-  show Y * swap p q = swap p q * Y
-  rw [mul_swap_eq_swap_mul, hp, hq]
-
-theorem permJ_swap_mul_swap_comm {p q r s : α} (hpr : p ≠ r) (hps : p ≠ s) (hqr : q ≠ r)
-    (hqs : q ≠ s) : swap p q * swap r s = swap r s * swap p q := by
-  ext x
-  simp only [Equiv.Perm.mul_apply, swap_apply_def]
-  grind
 
 theorem permJ_commute_swap_mul_swap {Y : Perm α} {a b c d : α}
     (hdisj : swap a b * swap c d = swap c d * swap a b) (ha : Y a = c) (hb : Y b = d)
@@ -67,12 +59,6 @@ theorem permJ_commutator_mem {y : alternatingGroup α} {a b : Perm α}
   have hB : (⟨b, hb⟩ : alternatingGroup α) ∈ centralizer ({y} : Set (alternatingGroup α)) :=
     mem_centralizer_singleton_iff.2 (Subtype.ext hby.symm.eq)
   exact Subgroup.mem_map.2 ⟨_, commutator_mem_commutator hA hB, rfl⟩
-
-theorem permJ_swap_mul_swap_mem {p q r s : α} (hpq : p ≠ q) (hrs : r ≠ s) :
-    swap p q * swap r s ∈ alternatingGroup α := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hpq,
-    Equiv.Perm.sign_swap hrs]
-  decide
 
 theorem permJ_exists_pair (hα : 8 ≤ Fintype.card α) {Y : Perm α} (hY : ∀ x, Y (Y x) = x)
     {p q r s : α} (hp : Y p = q) (hq : Y q = p) (hr : Y r = s) (hs : Y s = r) :
@@ -123,13 +109,13 @@ theorem permJ_swap_swap_mem (hα : 8 ≤ Fintype.card α) {y : alternatingGroup 
     permJ_exists_pair hα hY hp hq hr hs
   have hcomm_tv : Commute (y : Perm α) (swap t v) :=
     htv'.elim (fun h => permJ_commute_swap_of_swapped h.1 h.2)
-      (fun h => permJ_commute_swap_of_fixed h.1 h.2)
+      (fun h => GroupTheory.AltCore.commute_swap_of_fix h.1 h.2)
   have ha : Commute (y : Perm α) (swap p q * swap t v) :=
     (permJ_commute_swap_of_swapped hp hq).mul_right hcomm_tv
   have hb : Commute (y : Perm α) (swap p r * swap q s) :=
-    permJ_commute_swap_mul_swap (permJ_swap_mul_swap_comm hpq hps hqr.symm hrs) hp hr hq hs
-  have key := permJ_commutator_mem (y := y) (permJ_swap_mul_swap_mem hpq htv)
-    (permJ_swap_mul_swap_mem hpr hqs) ha hb
+    permJ_commute_swap_mul_swap (Permutation.SymmetricCoxeter.swap_mul_swap_comm hpq hps hqr.symm hrs) hp hr hq hs
+  have key := permJ_commutator_mem (y := y) (swap_mul_swap_mem_alternatingGroup hpq htv)
+    (swap_mul_swap_mem_alternatingGroup hpr hqs) ha hb
   rwa [permJ_commutator_eq hpq hpr hps hqr hqs hrs htp htq htr hts hvp hvq hvr hvs] at key
 
 theorem permJ_exists_two_pairs {u : Perm α} (huu : ∀ x, u (u x) = x)
@@ -158,9 +144,9 @@ theorem permJ_exists_two_pairs {u : Perm α} (huu : ∀ x, u (u x) = x)
 
 theorem permJ_step (hα : 8 ≤ Fintype.card α) {y : alternatingGroup α}
     (hY : ∀ x, (y : Perm α) ((y : Perm α) x) = x) {n : ℕ}
-    (ih : ∀ m < n, ∀ u : Perm α, u.support.card = m → (∀ x, u (u x) = x) →
+    (ih : ∀ m < n, ∀ u : Perm α, u.supportFinset.card = m → (∀ x, u (u x) = x) →
       u ∈ alternatingGroup α → (∀ x, u x ≠ x → u x = (y : Perm α) x) → u ∈ permJ_subgroup y)
-    {u : Perm α} (hn : u.support.card = n) (huu : ∀ x, u (u x) = x)
+    {u : Perm α} (hn : u.supportFinset.card = n) (huu : ∀ x, u (u x) = x)
     (hus : u ∈ alternatingGroup α) (hdom : ∀ x, u x ≠ x → u x = (y : Perm α) x) {p r : α}
     (hp : u p ≠ p) (hr : u r ≠ r) (hrp : r ≠ p) (hrq : r ≠ u p) : u ∈ permJ_subgroup y := by
   obtain ⟨q, hq⟩ : ∃ q, u p = q := ⟨_, rfl⟩
@@ -235,7 +221,7 @@ theorem permJ_step (hα : 8 ≤ Fintype.card α) {y : alternatingGroup α}
       rw [hout x hxp hxq hxr hxs, hout (u x) h1 h2 h3 h4, huu]
   have hsign : u' ∈ alternatingGroup α := by
     rw [hu']
-    exact mul_mem (permJ_swap_mul_swap_mem hpq hrs) hus
+    exact mul_mem (swap_mul_swap_mem_alternatingGroup hpq hrs) hus
   have hdom' : ∀ x, u' x ≠ x → u' x = (y : Perm α) x := by
     intro x hx
     by_cases h : x = p ∨ x = q ∨ x = r ∨ x = s
@@ -244,25 +230,25 @@ theorem permJ_step (hα : 8 ≤ Fintype.card α) {y : alternatingGroup α}
       obtain ⟨hxp, hxq, hxr, hxs⟩ := h
       rw [hout x hxp hxq hxr hxs] at hx ⊢
       exact hdom x hx
-  have hsub : u'.support ⊆ u.support := by
+  have hsub : u'.supportFinset ⊆ u.supportFinset := by
     intro x hx
-    rw [Equiv.Perm.mem_support] at hx ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
     by_cases h : x = p ∨ x = q ∨ x = r ∨ x = s
     · exact absurd (hfix x h) hx
     · simp only [not_or] at h
       obtain ⟨hxp, hxq, hxr, hxs⟩ := h
       rwa [hout x hxp hxq hxr hxs] at hx
-  have hlt : u'.support.card < n := by
+  have hlt : u'.supportFinset.card < n := by
     rw [← hn]
     exact Finset.card_lt_card ((Finset.ssubset_iff_of_subset hsub).2
-      ⟨p, Equiv.Perm.mem_support.2 hp, fun h => (Equiv.Perm.mem_support.1 h) hfp⟩)
+      ⟨p, Equiv.Perm.mem_supportFinset_iff.2 hp, fun h => (Equiv.Perm.mem_supportFinset_iff.1 h) hfp⟩)
   have hmem' : u' ∈ permJ_subgroup y := ih _ hlt u' rfl hinv hsign hdom'
   have := mul_mem (inv_mem hmem) hmem'
   rwa [hu', inv_mul_cancel_left] at this
 
 theorem permJ_dominated_mem (hα : 8 ≤ Fintype.card α) {y : alternatingGroup α}
     (hY : ∀ x, (y : Perm α) ((y : Perm α) x) = x) (n : ℕ) :
-    ∀ u : Perm α, u.support.card = n → (∀ x, u (u x) = x) → u ∈ alternatingGroup α →
+    ∀ u : Perm α, u.supportFinset.card = n → (∀ x, u (u x) = x) → u ∈ alternatingGroup α →
       (∀ x, u x ≠ x → u x = (y : Perm α) x) → u ∈ permJ_subgroup y := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>

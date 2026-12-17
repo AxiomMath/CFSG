@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BabyCoverProved
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth22
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -74,7 +75,7 @@ theorem babySylow_proved : BabySylow := by
     exact Subgroup.mem_map_of_mem _ hz₀
   have hcen : Φ z₀ ∈ (Subgroup.center (T : Subgroup (vStab cv0))).map
       (T : Subgroup (vStab cv0)).subtype := by
-    refine CFSG.Monster.mem_map_center_iff.2 ⟨hy, fun e he => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hy, fun e he => ?_⟩
     have he' : e ∈ S₀.map Φ.toMonoidHom := by rwa [hTdef] at he
     obtain ⟨s₀, hs₀, hts⟩ := Subgroup.mem_map.1 he'
     have hcomm : s₀ * z₀ = z₀ * s₀ := Subtype.ext (hzc _ (Subgroup.mem_subgroupOf.1 hs₀)).symm

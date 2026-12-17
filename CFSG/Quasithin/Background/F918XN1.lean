@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918X4
 
 import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.Quasithin.Background.B4ModelsIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne
 namespace NatSL2
 
 variable {K : Type} [Field K]
-
-theorem charP_two_of_card [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem exists_matrix_form [Finite K] [CharP K 2] (θ : MulAut ↥(StatedSL 2 K)) :
     ∃ (A : GL (Fin 2) K) (σ : K ≃+* K), ∀ γ : ↥(StatedSL 2 K),
@@ -74,7 +70,7 @@ end NatSL2
 theorem case1Twist_holds : Case1Twist := by
   intro V _ _ _ G L A _ hC
   obtain ⟨-, ⟨n, K, hKf, hKfin, hcard, π, hπ⟩, -, -⟩ := hC
-  have : CharP K 2 := NatSL2.charP_two_of_card hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hb : Function.Bijective π := ⟨hπ.injective_of_faithful (FFModel.nat_faithful _), hπ.1⟩
   exact ⟨NatSL2.stableMod_of_bijective hπ hb, Or.inl (NatSL2.center_eq_bot_of_bijective hb)⟩
 

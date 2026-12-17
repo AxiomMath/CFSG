@@ -46,8 +46,8 @@ theorem false_of_triangle {τ₁ τ₂ : S.O} (h₁ : IsConjCent S t τ₁) (h�
     fun r hr v hv => apply_mem_Vt_of_mem_Rbar haQ hr hv
   have hRW : ∀ r ∈ Rbar S g t, ∀ w ∈ Wt S g t, (r : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ Wt S g t :=
     fun r hr w hw => apply_mem_Wt H hr hw
-  have l₁ := commSpace_le_Wt_of_fix x₁
-  have l₂ := commSpace_le_Wt_of_fix x₂
+  have l₁ := S8.commSpace_le_Wt_of_fix x₁
+  have l₂ := S8.commSpace_le_Wt_of_fix x₂
   set U := Vt S g t ⊔ commSpace (τ₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) with hU
   have hUW : U ≤ Wt S g t := sup_le (Vt_le_Wt H ht1) l₁
   have hRU : ∀ r ∈ Rbar S g t, ∀ x ∈ U, (r : S.Qt ≃ₗ[ZMod 2] S.Qt) x ∈ U := by

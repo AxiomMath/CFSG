@@ -64,7 +64,7 @@ theorem eq_one_of_rootChar_cert {p : ℕ} [hp : Fact p.Prime] {b : Fin τ.rank �
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.add_mulVec, hcert, Matrix.smul_mulVec,
       Matrix.one_mulVec]
   have h1 : rootChar b x ^ c = 1 := by
-    rw [← rootChar_zsmul, hx, rootChar_add, h₁, h₂, mul_one]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx, rootChar_add, h₁, h₂, mul_one]
   have h2 : rootChar b x ^ p = 1 := CTTorus.rootChar_pow_eq_one hbp x
   have h3 : orderOf (rootChar b x) ∣ p := orderOf_dvd_of_pow_eq_one h2
   rcases (Nat.dvd_prime hp.out).1 h3 with h | h
@@ -87,7 +87,7 @@ theorem weylTuple_eq_zpow_of_scalar (hFr : ∀ c, Fr c = c ^ q) {u : WeylGroup �
     (hb : b ∈ fixedCharTuples M Fr) (i : Fin τ.rank) :
     weylTuple u b i = b i ^ (s * (q : ℤ) ^ k) := by
   have h1 : weylTuple u b i = rootChar b (u⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) := rfl
-  rw [h1, hu, rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr hb,
+  rw [h1, hu, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr hb,
     CTTorus.rootChar_single, ← zpow_natCast, ← zpow_mul]
   congr 1
   push_cast
@@ -130,7 +130,7 @@ theorem twFixedPointFree_of_cert (hFr : ∀ c, Fr c = c ^ q) {u : WeylGroup τ}
     (hbp : ∀ i, b i ^ p = 1) (hfix : weylTuple u b = b) : b = 1 := by
   refine eq_one_of_rootChar_cert hbp hcert hc (fun x => ?_) (fun x => ?_)
   · rw [Matrix.sub_mulVec, rootChar_sub, mem_fixedCharTuples_iff.1 hb, CTTorus.map_units_eq_pow hFr,
-      rootChar_pow_eq_of_dvd hbp hq, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_zsmul]
+      rootChar_pow_eq_of_dvd hbp hq, Matrix.smul_mulVec, Matrix.one_mulVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     exact mul_inv_cancel _
   · rw [Matrix.sub_mulVec, rootChar_sub, Matrix.one_mulVec, ← hN, ← rootChar_weylTuple, hfix]
     exact mul_inv_cancel _

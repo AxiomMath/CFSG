@@ -42,7 +42,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -55,7 +54,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -64,7 +62,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -77,8 +74,6 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -220,14 +215,18 @@ theorem d6PlaneFmat_inv_mul (A : d6PlaneSL) :
 @[expose] noncomputable def d6PlaneNle (A : d6PlaneSL) :
     (Fin 4 → ZMod 2) ≃ₗ[ZMod 2] (Fin 4 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (d6PlaneNmat A)) (Matrix.toLin' (d6PlaneNmat A⁻¹))
-    (by rw [← Matrix.toLin'_mul, d6PlaneNmat_mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, d6PlaneNmat_inv_mul, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, d6PlaneNmat_mul_inv,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, d6PlaneNmat_inv_mul,
+      Matrix.mulVecLin_one])
 
 @[expose] noncomputable def d6PlaneFle (A : d6PlaneSL) :
     (Fin 4 → ZMod 2) ≃ₗ[ZMod 2] (Fin 4 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (d6PlaneFmat A)) (Matrix.toLin' (d6PlaneFmat A⁻¹))
-    (by rw [← Matrix.toLin'_mul, d6PlaneFmat_mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, d6PlaneFmat_inv_mul, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, d6PlaneFmat_mul_inv,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, d6PlaneFmat_inv_mul,
+      Matrix.mulVecLin_one])
 
 theorem d6PlaneNle_mul_inv (A : d6PlaneSL) : d6PlaneNle A * d6PlaneNle A⁻¹ = 1 := by
   refine LinearEquiv.ext fun x => ?_

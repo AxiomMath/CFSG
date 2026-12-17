@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcRee
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcReeSplit
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem chevTwoPClosureOddReeF4Split_of_three (hThree : ChevTwoPClosureOddReeF4T
         rcases hF with h | h
         · exact absurd h hp3
         · exact h
-      have hp5 := five_le_of_prime_ne hp hp2 hp3
+      have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       have hR0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).reeF4 m hv
       have hR : ReeTitsModel L .twistedF4 2 (2 * m + 1) :=
         CFSG.SectionRank.reeTitsModel_of_mulEquiv e hR0

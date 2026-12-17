@@ -32,18 +32,12 @@ theorem mem_coordSubgroup_iff {g : ∀ i, S i} {i : I} :
       simp
     · simp [Pi.mulSingle_eq_of_ne hj, h j hj]
 
-theorem normal_coordSubgroup (i : I) : (coordSubgroup S i).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [mem_coordSubgroup_iff] at hn ⊢
-  intro j hj
-  simp [hn j hj]
-
 variable {S}
 
 theorem isComponent_coordSubgroup [∀ i, IsSimpleGroup (S i)]
     (hS : ∀ i, ∃ a b : S i, a * b ≠ b * a) (i : I) : IsComponent (coordSubgroup S i) :=
   ⟨isQuasisimple_of_mulEquiv (coordSubgroupEquiv S i) (isQuasisimple_of_isSimpleGroup (hS i)).1,
-    (normal_coordSubgroup S i).isSubnormal⟩
+    (CoprimeSemisimpleOrbit.coordSubgroup_normal S i).isSubnormal⟩
 
 theorem center_coordSubgroup_eq_bot [∀ i, IsSimpleGroup (S i)]
     (hS : ∀ i, ∃ a b : S i, a * b ≠ b * a) (i : I) : center (coordSubgroup S i) = ⊥ := by

@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.ProgTab
-public import CFSG.Certificates.Kernel.BabyMonster.BProg.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.BProg.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.BProg.Check1

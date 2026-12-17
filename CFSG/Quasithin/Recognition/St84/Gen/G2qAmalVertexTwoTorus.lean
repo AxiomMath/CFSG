@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalDefs
 
 import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalVertexTwoCoord
 import CFSG.Quasithin.Recognition.St84.Gen.CoprimeComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,37 +76,6 @@ end Scalar
 section Odd
 
 variable {Q Z : Subgroup G}
-
-private theorem commutator_mul_central_left' (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    {a b z : G} (hz : z ∈ Z) (hb : b ∈ Q) :
-    (a * z) * b * (a * z)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h := hZc z hz b hb
-  calc (a * z) * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutator_mul_central_right' (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    {a b z : G} (hz : z ∈ Z) (ha : a ∈ Q) :
-    a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h := hZc z hz a⁻¹ (Q.inv_mem ha)
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutator_mem_of_sq' (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
-    (hQ2 : ∀ x ∈ Q, x ^ 2 ∈ Z) {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) :
-    x * y * x⁻¹ * y⁻¹ ∈ Z := by
-  have hx2 := hQ2 x hx
-  have hy2 := hQ2 y hy
-  have hxy2 := hQ2 (x * y) (Q.mul_mem hx hy)
-  have hc : (x ^ 2)⁻¹ * y = y * (x ^ 2)⁻¹ := hZc _ (Z.inv_mem hx2) y hy
-  have key : x * y * x⁻¹ * y⁻¹ = (x * y) ^ 2 * (x ^ 2)⁻¹ * (y ^ 2)⁻¹ := by
-    calc x * y * x⁻¹ * y⁻¹ = x * y * x * ((x ^ 2)⁻¹ * y) * (y ^ 2)⁻¹ := by
-          simp only [sq]; group
-      _ = x * y * x * (y * (x ^ 2)⁻¹) * (y ^ 2)⁻¹ := by rw [hc]
-      _ = (x * y) ^ 2 * (x ^ 2)⁻¹ * (y ^ 2)⁻¹ := by simp only [sq]; group
-  rw [key]
-  exact Z.mul_mem (Z.mul_mem hxy2 (Z.inv_mem hx2)) (Z.inv_mem hy2)
 
 private theorem conj_commutator_eq (hZQ : Z ≤ Q) (hZc : ∀ z ∈ Z, ∀ x ∈ Q, z * x = x * z)
     {n : G} (htriv : ∀ u ∈ Q, u⁻¹ * (n * u * n⁻¹) ∈ Z) {a b : G} (ha : a ∈ Q) (hb : b ∈ Q) :
@@ -206,7 +176,7 @@ theorem exists_torus_radCoord (hF : 4 ≤ Nat.card F) (hZQ : Z ≤ Q)
     by_contra hcon
     push Not at hcon
     exact hu₀Z (hZcen _ u₀.2 hcon)
-  have hcZ := commutator_mem_of_sq' hZc hQ2 u₀.2 hyQ
+  have hcZ := commutator_mem_of_sq hZc hQ2 u₀.2 hyQ
   have hδc : Multiplicative.toAdd (δ ⟨_, hcZ⟩) ≠ 0 := by
     intro h0
     apply hyu

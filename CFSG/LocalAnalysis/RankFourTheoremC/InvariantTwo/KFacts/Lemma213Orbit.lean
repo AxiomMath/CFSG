@@ -13,15 +13,6 @@ open CFSG CFSG.LocalCores CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {K : Type} [Group K] [Finite K] {n p : ℕ} {P : Sylow p K} {z : K} {D : Subgroup K}
 
-theorem smul_eq_self_iff (g : K) (C : ComponentIndex K) :
-    g • C = C ↔ g ∈ normalizer (C.1 : Set K) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
-
 namespace Red
 
 theorem eq_zpowers_of_ne (R : Red n p K P z D) {T : Subgroup K} (hTD : T ≤ D) (hzT : z ∈ T)

@@ -23,7 +23,7 @@ theorem edge_isPGroup (F : FanTree Γ G) (h65 : Fan65 F) {α ν : V} (hα : vale
   have hle : nbrStab Γ G α ≤ MulAction.stabilizer G α ⊓ MulAction.stabilizer G ν :=
     fun g hg => ⟨F.nbrStab_le_stabilizer α hg,
       MulAction.mem_stabilizer_iff.2 (mem_nbrStab.1 hg ν hαν)⟩
-  have hfin : Finite ↥(nbrStab Γ G α) := P71.finite_nbrStab F α
+  have hfin : Finite ↥(nbrStab Γ G α) := FanTree.finite_nbrStab F α
   obtain ⟨a, ha⟩ := (F.nbrStab_isPGroup α).exists_card_eq
   have hidx := F.relIndex_edge_eq_four h65 hα hαν
   have hcard := Subgroup.card_mul_index ((nbrStab Γ G α).subgroupOf
@@ -48,7 +48,7 @@ theorem ballStab_five_eq_bot (F : FanTree Γ G) (h40 : Fan40 F) (hΞ : ∃ T : T
   have hMK : ballStab Γ G 5 α ≤ nbrStab Γ G α := fixSet_anti (fun w hw => by
     show Γ.dist α w ≤ 5
     rw [dist_eq_one_iff_adj.2 hw]; norm_num)
-  have hKfin : Finite ↥(nbrStab Γ G α) := P71.finite_nbrStab F α
+  have hKfin : Finite ↥(nbrStab Γ G α) := FanTree.finite_nbrStab F α
   have hMfin : Finite ↥(ballStab Γ G 5 α) :=
     Finite.of_injective (Subgroup.inclusion hMK) (Subgroup.inclusion_injective _)
   have hM2 : IsPGroup 2 ↥(ballStab Γ G 5 α) := (F.nbrStab_isPGroup α).to_le hMK
@@ -59,7 +59,7 @@ theorem ballStab_five_eq_bot (F : FanTree Γ G) (h40 : Fan40 F) (hΞ : ∃ T : T
   have hhα : h • α = α := mem_ballStab.1 hhM α (by simp)
   have hhν : h • ν = ν := mem_ballStab.1 hhM ν (by rw [dist_eq_one_iff_adj.2 hαν]; norm_num)
   obtain ⟨T, hT⟩ := hΞ
-  obtain ⟨c, hc⟩ := exists_track_edge F T
+  obtain ⟨c, hc⟩ := P71.exists_valence_five F T
   obtain ⟨g₀, hg₀⟩ := P62.exists_smul_of_valence_eq F (u := α) (w := T.line.vert c)
     (by rw [hc, hα])
   have hadj1 : Γ.Adj (T.line.vert c) (g₀ • ν) := by

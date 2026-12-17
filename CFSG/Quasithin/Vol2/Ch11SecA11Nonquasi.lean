@@ -14,20 +14,6 @@ theorem isSL2_of_naturalSL2Action {p : ℕ} {X : Type} [Group X] {F : Subgroup X
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
 
-theorem mul_sq_sub_one_lt {p r : ℕ} (hp : 1 ≤ p) (h : p < r) :
-    p * (p ^ 2 - 1) < r * (r ^ 2 - 1) := by
-  have hr : 4 ≤ r ^ 2 := by nlinarith
-  calc p * (p ^ 2 - 1) ≤ p * (r ^ 2 - 1) :=
-        Nat.mul_le_mul_left _ (Nat.sub_le_sub_right (Nat.pow_le_pow_left h.le 2) 1)
-    _ < r * (r ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right h (by omega)
-
-theorem eq_of_mul_sq_sub_one {p r : ℕ} (hp : 1 ≤ p) (hr : 1 ≤ r)
-    (h : p * (p ^ 2 - 1) = r * (r ^ 2 - 1)) : p = r := by
-  rcases lt_trichotomy p r with hlt | heq | hgt
-  · exact absurd h (mul_sq_sub_one_lt hp hlt).ne
-  · exact heq
-  · exact absurd h.symm (mul_sq_sub_one_lt hr hgt).ne
-
 @[expose] noncomputable def multFinTwoEquiv (p : ℕ) :
     Multiplicative (Fin 2 → ZMod p) ≃* Multiplicative (ZMod p) × Multiplicative (ZMod p) :=
   (AddEquiv.toMultiplicative { finTwoArrowEquiv (ZMod p) with map_add' := fun _ _ => rfl }).trans

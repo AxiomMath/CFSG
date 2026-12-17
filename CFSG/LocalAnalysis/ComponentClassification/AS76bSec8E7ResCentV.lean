@@ -217,19 +217,11 @@ section Finite
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 
-theorem commutator_range_spToAdjointE7_eq :
-    ⁅(spToAdjointE7 K).range, (spToAdjointE7 K).range⁆ = (spToAdjointE7 K).range := by
-  have hperf : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 3 K) :=
-    (CFSG.LieType.Universal.Symplectic.isQuasisimple 3 K (by norm_num)
-      F4Pilot.sp6_field_condition).1
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    hperf.commutator_eq_top]
-
 theorem range_spToAdjointE7_le_perfectCore :
     (spToAdjointE7 K).range ≤
       CFSG.Quasithin.perfectCore (centralizer ({e7ASRep K 4} : Set (adjointGroup .E7 K))) :=
   CFSG.Quasithin.le_perfectCore_of_perfect range_spToAdjointE7_le_centralizer
-    commutator_range_spToAdjointE7_eq
+    E7Pilot.commutator_range_spToAdjointE7
 
 theorem exists_spToAdjointE7_eq_vLongGen (i : Fin 6) :
     ∃ X, (spToAdjointE7 K X : ModGL .E7 K) = pinnedX .E7 K (vLongGen i) 1 := by

@@ -1,16 +1,11 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.OddB
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -26,10 +21,6 @@ theorem sub_smul_comm {G α : Type*} [Group G] {H : Subgroup G} [MulAction H α]
 theorem sub_eq_one_of_coe {G : Type*} [Group G] {H : Subgroup G} {L : Subgroup H} {l : L}
     (h : (l : H) = 1) : l = 1 :=
   Subtype.ext h
-
-theorem isSimpleGroup_subgroupOf {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K)
-    (hs : IsSimpleGroup H) : IsSimpleGroup (H.subgroupOf K) :=
-  (Subgroup.subgroupOfEquivOfLe h).isSimpleGroup_congr.2 hs
 
 theorem comm_of_conjNormal_eq {G0 : Type*} [Group G0] {J : Subgroup G0} {H : Subgroup J}
     {L : Subgroup H} [L.Normal] {g : H} (hg : MulAut.conjNormal (H := L) g = 1) (l : L) :
@@ -187,8 +178,8 @@ theorem N2_free
     rw [← Subgroup.card_map_of_injective S.subtype_injective, Subgroup.subgroupOf_map_subtype]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hle : (CFSG.oddCore C2).subgroupOf S ≤ CFSG.oddCore S :=
-    le_oddCore_of_normal_odd (Subgroup.Normal.subgroupOf inferInstance S)
-      (odd_card_oddCore.of_dvd_nat hdvd)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (Subgroup.Normal.subgroupOf inferInstance S)
+      (GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat hdvd)
   have hmem : (⟨n, hnS⟩ : S) ∈ CFSG.oddCore S := hle (Subgroup.mem_subgroupOf.2 hn)
   rw [hcore, Subgroup.mem_bot] at hmem
   have := congrArg Subtype.val hmem
@@ -228,7 +219,7 @@ theorem card_N2_dvd :
 
 theorem card_N2_dvd' :
     Nat.card (CFSG.oddCore C2) ∣ 275 := by
-  have hodd : Odd (Nat.card (CFSG.oddCore C2)) := odd_card_oddCore
+  have hodd : Odd (Nat.card (CFSG.oddCore C2)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hcop : Nat.Coprime (Nat.card (CFSG.oddCore C2)) (2 ^ 5) :=
     Nat.Coprime.pow_right 5 (Nat.coprime_two_right.2 hodd)
   exact hcop.dvd_of_dvd_mul_right (by rw [show 275 * 2 ^ 5 = 8800 from rfl]; exact card_N2_dvd)

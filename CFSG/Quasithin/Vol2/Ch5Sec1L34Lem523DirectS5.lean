@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectN6
 public import CFSG.Quasithin.Background.RonanD33
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectAbs1
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectN3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -140,7 +141,7 @@ theorem exists_k_moves_z' (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : St
         (Subgroup.mem_centralizer_iff.mp (T_le_centralizer_Z₁ s ht) z hz).symm]
     have hK4 : Nat.card D'.K = 4 := by rw [D'.card]; norm_num
     have : CharP D'.K 2 :=
-      CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D'.card
+      char_two_of_card D'.card
     have hzzN : z * z' ∈ N := N.mul_mem hzN hz'N
     rcases cover4 hK4 hμ0 hμ1 (σ μ) with h | h | h | h
     · have : t * z' * t⁻¹ = 1 := coordN_injective D' hyN N.one_mem (by
@@ -185,7 +186,7 @@ theorem exists_k_moves_z' (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : St
   have hHDN : H ⊔ D₃ ≤ Subgroup.normalizer (V₂ : Set G) := sup_le hHN hDN
   have hV₂HD : V₂ ≤ H ⊔ D₃ := by
     refine conjClosure_le fun h hh x hx => ?_
-    have hxT : x ∈ T := (quasithinOmegaOneCenter_le_inf T (s.z1.1 hx)).1
+    have hxT : x ∈ T := (SzF53B2.B2Base.zb_le_S T (s.z1.1 hx)).1
     exact mul_mem (mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left (hTH hxT)))
       (inv_mem (Subgroup.mem_sup_right hh))
   have hNcard : Nat.card ↥N = 16 := by
@@ -198,7 +199,7 @@ theorem exists_k_moves_z' (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : St
     rw [hNcard] at h16
     exact IsPGroup.of_card_dvd_pow (n := 4) (by rw [show (2 : ℕ) ^ 4 = 16 by norm_num]; exact h16)
   have hpc : V₂ ≤ pCoreOf 2 (H ⊔ D₃) :=
-    CFSG.Quasithin.RonanD33.le_pCoreOf_of_le_normalizer hV₂HD hHDN hV₂p
+    C1.le_pCoreOf_of_normalized hV₂HD hHDN hV₂p
   have hI2 : pCoreOf 2 (H ⊔ D₃) = ⊥ :=
     (h520 G T M L V H B D n hyp not59 hmod hl34 hnot D₃ hD₃ h3).2
   have hzV : z ∈ V₂ := hZV₂ hz

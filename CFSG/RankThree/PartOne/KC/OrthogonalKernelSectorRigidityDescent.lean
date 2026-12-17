@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -12,14 +13,6 @@ open Polynomial Module TensorProduct CFSG.RankThree.PartOne.KCPrimary
 section Descent
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
-theorem aeval_apply_mem_of_forall_mem {f : Module.End K V} {S : Submodule K V}
-    (hS : ∀ v ∈ S, f v ∈ S) (p : K[X]) {v : V} (hv : v ∈ S) : aeval f p v ∈ S := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact S.add_mem hp hq
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact S.smul_mem c (Module.End.pow_apply_mem_of_forall_mem n hS v hv)
 
 theorem inf_primaryComponent_ne_bot_of_eigenvector (L : Type) [Field L] [Algebra K L]
     {f : Module.End K V} {S : Submodule K V} (hS : ∀ v ∈ S, f v ∈ S) {μ : L}
@@ -35,7 +28,7 @@ theorem inf_primaryComponent_ne_bot_of_eigenvector (L : Type) [Field L] [Algebra
     rw [Polynomial.aeval_map_algebraMap, Polynomial.eval_map_algebraMap, hh,
       minpoly.aeval K μ, zero_smul] at h2
     exact h2
-  have hFS : ∀ v ∈ S, F v ∈ S := fun v hv => aeval_apply_mem_of_forall_mem hS h hv
+  have hFS : ∀ v ∈ S, F v ∈ S := fun v hv => aeval_apply_mem hS h hv
   intro hbot
   have hinj : Function.Injective (F.restrict hFS) := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']

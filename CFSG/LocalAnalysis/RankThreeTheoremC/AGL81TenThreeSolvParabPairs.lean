@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroProductSolv
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Small
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphSymSub
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -121,7 +122,7 @@ private theorem exists_lift {Λ Γ : Type} [Group Λ] [Group Γ] [Finite Λ] (ψ
       exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
     have : Finite ↥T := Finite.of_equiv _ e.symm.toEquiv
     refine eq_of_le_of_card_ge hle ?_
-    rw [hcard, SymThree.card_eq_six_of_mulEquiv e', SymThree.card_eq_six_of_mulEquiv e]
+    rw [hcard, card_six_of_equiv e', card_six_of_equiv e]
 
 theorem SymThreePairs.of_surjective {Λ Γ : Type} [Group Λ] [Group Γ] [Finite Λ] (ψ : Λ →* Γ)
     (hψ : Function.Surjective ψ) (hc : ψ.ker ≤ center Λ) (ho : Odd (Nat.card ψ.ker))
@@ -169,7 +170,7 @@ theorem SymThreePairs.of_odd {Γ : Type} [Group Γ] (h : ¬ 2 ∣ Nat.card Γ) :
   exfalso
   apply h
   have h6 : 2 ∣ Nat.card T₁ := by
-    rw [SymThree.card_eq_six_of_mulEquiv e₁]
+    rw [card_six_of_equiv e₁]
     norm_num
   exact h6.trans (card_subgroup_dvd_card T₁)
 

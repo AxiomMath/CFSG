@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.HSL
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SecBridge
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iii
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_3
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Quasithin.Background.HSL
 
 public section
 
@@ -14,72 +18,13 @@ open scoped LinearAlgebra.Projectivization
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem s16h_H5_natNorm_statedSL_two_four_lin_dvd
-    (hK : Nat.card K = 4) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    {D : Subgroup (MulAut (StdMod (Fin 2) K))}
-    (hDN : D ≤ natNorm (CFSG.Assembly.LowTwoRank.StatedSL 2 K))
-    (hD : IsElemAbelian q D) :
-    D ≤ linSub (ι := Fin 2) (K := K) ∧ Nat.card D ∣ 180 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hΓ : HasScalarCommutant (CFSG.Assembly.LowTwoRank.StatedSL 2 K) :=
-    hasScalarCommutant_statedSL (K := K) (by norm_num)
-  have hAut : Nat.card (K ≃+* K) = 2 := by
-    have h := (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic
-      (p := 2) (n := 2) Nat.prime_two K (by rw [hK]; norm_num)).1
-    simpa using h
-  let φ : ↥D →* (K ≃+* K) := (fieldHom hΓ).comp (Subgroup.inclusion hDN)
-  have hφ1 : φ = 1 := by
-    refine MonoidHom.ext fun d => ?_
-    have hdq : d ^ q = 1 := Subtype.ext (hD.2 d d.2)
-    have hq_dvd : orderOf (φ d) ∣ q :=
-      orderOf_dvd_iff_pow_eq_one.mpr (by rw [← map_pow, hdq, map_one])
-    have h2_eq : (φ d) ^ 2 = 1 := by
-      have := pow_card_eq_one' (x := φ d)
-      rwa [hAut] at this
-    have h2_dvd : orderOf (φ d) ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2_eq
-    rcases (Nat.dvd_prime hq).mp hq_dvd with h1 | hq_eq
-    · exact orderOf_eq_one_iff.mp h1
-    · exfalso
-      rw [hq_eq] at h2_dvd
-      exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h2_dvd)
-  have hDlin : D ≤ linSub (ι := Fin 2) (K := K) := by
-    intro d hd
-    have hφd : (fieldHom hΓ) ((Subgroup.inclusion hDN) ⟨d, hd⟩) = 1 := by
-      have h := congrFun (congrArg DFunLike.coe hφ1) ⟨d, hd⟩
-      exact h
-    have hφd' : (fieldHom hΓ) (⟨d, hDN hd⟩ :
-        ↥(natNorm (CFSG.Assembly.LowTwoRank.StatedSL 2 K))) = 1 := by
-      rwa [show (Subgroup.inclusion hDN) ⟨d, hd⟩ = ⟨d, hDN hd⟩ from rfl] at hφd
-    exact (fieldHom_eq_one_iff hΓ ⟨d, hDN hd⟩).mp hφd'
-  have hdiv : Nat.card D ∣ 180 := by
-    have h1 : Nat.card D ∣ Nat.card (linSub (ι := Fin 2) (K := K)) :=
-      Subgroup.card_dvd_of_le hDlin
-    have hlin : Nat.card (linSub (ι := Fin 2) (K := K)) = 180 := by
-      have hrange : (matHom : GL (Fin 2) K →* MulAut (StdMod (Fin 2) K)).range =
-          linSub (ι := Fin 2) (K := K) := by
-        ext g
-        constructor
-        · rintro ⟨A, rfl⟩
-          exact isSemilinear_matAut A
-        · intro hg
-          obtain ⟨A, rfl⟩ := exists_matAut_of_mem_linSub hg
-          exact ⟨A, rfl⟩
-      rw [← hrange]
-      rw [← Nat.card_congr (MonoidHom.ofInjective
-        (f := (matHom : GL (Fin 2) K →* MulAut (StdMod (Fin 2) K))) matHom_injective).toEquiv]
-      rw [Matrix.card_GL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card, hK]
-      norm_num
-    rwa [hlin] at h1
-  exact ⟨hDlin, hdiv⟩
-
 theorem s16h_H5_natNorm_statedSL_two_four_elemAbelian_one
     (hK : Nat.card K = 4) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3)
     {D : Subgroup (MulAut (StdMod (Fin 2) K))}
     (hDN : D ≤ natNorm (CFSG.Assembly.LowTwoRank.StatedSL 2 K))
     (hD : IsElemAbelian q D) :
     Nat.card D ≤ q := by
-  obtain ⟨-, hdiv⟩ := s16h_H5_natNorm_statedSL_two_four_lin_dvd hK hq hq2 hDN hD
+  obtain ⟨-, hdiv⟩ := s16h_sl4_natNorm_lin_dvd hK hq hq2 hDN hD
   have : Fact q.Prime := ⟨hq⟩
   have hpg : IsPGroup q D := CFSG.Open.IsElemAbelian.isPGroup hD
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hpg
@@ -108,25 +53,6 @@ theorem s16h_H5_natNorm_statedSL_two_four_elemAbelian_one
     rw [hq5, hk1, pow_one]
 
 
-theorem s16h_H5_row_SL2_four_stab_commSub {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    {g : MulAut W} (hg : g ∈ normalizer (L : Set (MulAut W))) :
-    g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
 
 theorem s16h_H5_natNorm_statedSL_two_four_three_card
     (hK : Nat.card K = 4) {D : Subgroup (MulAut (StdMod (Fin 2) K))}
@@ -134,7 +60,7 @@ theorem s16h_H5_natNorm_statedSL_two_four_three_card
     (hD : IsElemAbelian 3 D) (h9 : 9 ≤ Nat.card D) :
     Nat.card D = 9 ∧ D ≤ linSub (ι := Fin 2) (K := K) := by
   obtain ⟨hDlin, hdiv⟩ :=
-    s16h_H5_natNorm_statedSL_two_four_lin_dvd hK Nat.prime_three (by norm_num) hDN hD
+    s16h_sl4_natNorm_lin_dvd hK Nat.prime_three (by norm_num) hDN hD
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hpg : IsPGroup 3 D := CFSG.Open.IsElemAbelian.isPGroup hD
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hpg
@@ -154,110 +80,6 @@ theorem s16h_H5_natNorm_statedSL_two_four_three_card
     omega
   exact ⟨by rw [hk, hk2]; norm_num, hDlin⟩
 
-private theorem s16h_E3RowSL4_finite_mulAut {W : Type} [CommGroup W] [Finite W] :
-    Finite (MulAut W) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut W => (f : W → W))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_E3RowSL4_le_stabSub_commSub {W : Type} [CommGroup W]
-    (L : Subgroup (MulAut W)) : L ≤ stabSub (commSub ⊤ L) := fun _l hl =>
-  s16h_H5_row_SL2_four_stab_commSub (Subgroup.le_normalizer hl)
-
-private theorem s16h_E3RowSL4_le_stabSub_fixV {W : Type} [CommGroup W]
-    (L : Subgroup (MulAut W)) : L ≤ stabSub (fixV L) := by
-  intro l hl
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : l * x * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)
-    have h1 : (l * x * l⁻¹) (l z) = l z := hz _ hx'
-    have h2 : (l * x * l⁻¹) (l z) = l (x z) := by simp [MulAut.mul_apply]
-    have h3 : l (x z) = l z := by rw [← h2, h1]
-    exact l.injective h3
-  · intro hz
-    rw [mem_fixV] at hz
-    rwa [hz l hl]
-
-private theorem s16h_E3RowSL4_normalizer_le_stabSub_fixV {W : Type} [CommGroup W]
-    {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (fixV L) := by
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g * x * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-    have h1 : (g * x * g⁻¹) (g z) = g z := hz _ hx'
-    have h2 : (g * x * g⁻¹) (g z) = g (x z) := by simp [MulAut.mul_apply]
-    have h3 : g (x z) = g z := by rw [← h2, h1]
-    exact g.injective h3
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hg) x).mp hx
-    have h1 : (g⁻¹ * x * g) z = z := hz _ hx'
-    have h2 : g ((g⁻¹ * x * g) z) = g z := by rw [h1]
-    have h3 : x (g z) = g ((g⁻¹ * x * g) z) := by simp [MulAut.mul_apply]
-    rw [h3, h2]
-
-private theorem s16h_E3RowSL4_stabSub_inf {W : Type} [CommGroup W] {U Z : Subgroup W}
-    {g : MulAut W} (hU : g ∈ stabSub U) (hZ : g ∈ stabSub Z) : g ∈ stabSub (U ⊓ Z) := by
-  rw [mem_stabSub] at hU hZ ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hU x).mp hx.1, (hZ x).mp hx.2⟩,
-    fun hx => ⟨(hU x).mpr hx.1, (hZ x).mpr hx.2⟩⟩
-
-private theorem s16h_E3RowSL4_autSec_le_normalizer {W : Type} [CommGroup W]
-    {L Y : Subgroup (MulAut W)} {V C : Subgroup W}
-    (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C) (hYV : Y ≤ stabSub V) (hYC : Y ≤ stabSub C)
-    (hYL : Y ≤ normalizer (L : Set (MulAut W))) :
-    autSec Y V C ≤ normalizer ((autSec L V C : Subgroup (MulAut (Sec V C))) :
-      Set (MulAut (Sec V C))) := by
-  set X' : Subgroup (MulAut W) := stabSub V ⊓ stabSub C with hX'def
-  have hX'V : X' ≤ stabSub V := inf_le_left
-  have hX'C : X' ≤ stabSub C := inf_le_right
-  rw [← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hYV hYC),
-    ← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hLV hLC)]
-  refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map _)
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp (hYL (Subgroup.mem_subgroupOf.mp hy)) (g : MulAut W)
-
-private theorem s16h_E3RowSL4_center_eq_bot_of_isSLn_two {X : Type} [Group X] [Finite X]
-    {a : ℕ} (h : IsSLn X 2 a) : Subgroup.center X = ⊥ := by
-  obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := h
-  let : Field K := hKf
-  let : Finite K := hKfin
-  let : Fintype K := Fintype.ofFinite K
-  have h2le : 2 ≤ Nat.card K := Finite.one_lt_card
-  have ha : 1 ≤ a := by
-    rcases Nat.eq_zero_or_pos a with h0 | hpos
-    · exfalso
-      rw [h0] at hKcard
-      rw [pow_zero] at hKcard
-      omega
-    · exact hpos
-  have hKeven : Fintype.card K % 2 = 0 := by
-    rw [Fintype.card_eq_nat_card, hKcard]
-    exact Nat.dvd_iff_mod_eq_zero.mp (dvd_pow_self 2 (by omega))
-  have hchar : ringChar K = 2 :=
-    (FiniteField.even_card_iff_char_two (F := K)).mpr hKeven
-  have : CharP K 2 := hchar ▸ ringChar.charP K
-  have hKcenter : Subgroup.center ↥(StatedSL 2 K) = ⊥ :=
-    CFSG.RankThree.GF2n.Stroth80.center_statedSL_two_eq_bot
-  have hcard : Nat.card ↥(Subgroup.center X) = 1 := by
-    rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hKcenter]
-    simp
-  exact Subgroup.card_eq_one.mp hcard
-
 theorem s16h_H5_row_SL2_four_bridge_strong {W : Type} [CommGroup W] [Finite W]
     {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t)
@@ -274,7 +96,7 @@ theorem s16h_H5_row_SL2_four_bridge_strong {W : Type} [CommGroup W] [Finite W]
       IsElemAbelian q D ∧
       Nat.card D = Nat.card ↥(autSub E (commSub ⊤ L)) := by
   classical
-  have : Finite (MulAut W) := s16h_E3RowSL4_finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   obtain ⟨hSL, hNat⟩ := h
   obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hNat
   let : Field K := hKf
@@ -282,17 +104,17 @@ theorem s16h_H5_row_SL2_four_bridge_strong {W : Type} [CommGroup W] [Finite W]
   have hcenter : Subgroup.center ↥L = ⊥ := s16h_E3RowSL4_center_eq_bot_of_isSLn_two hSL
   have hfaith : L ⊓ centSec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) = ⊥ :=
     s16h_H5_faithful_on_quotient hc hcenter
-  have hLU : L ≤ stabSub (commSub ⊤ L) := s16h_E3RowSL4_le_stabSub_commSub L
-  have hLfix : L ≤ stabSub (fixV L) := s16h_E3RowSL4_le_stabSub_fixV L
+  have hLU : L ≤ stabSub (commSub ⊤ L) := s16t_elev_le_stabSub_commSub L
+  have hLfix : L ≤ stabSub (fixV L) := s16h_le_stabSub_fixV L
   have hLZ : L ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
-    fun l hl => s16h_E3RowSL4_stabSub_inf (hLU hl) (hLfix hl)
+    fun l hl => s16h_stabSub_inf (hLU hl) (hLfix hl)
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (mem_inf.mp (hE he)).2
   have hEU : E ≤ stabSub (commSub ⊤ L) := fun e he =>
-    s16h_H5_row_SL2_four_stab_commSub (hEN he)
+    s16h_zresGroup_commSub_stab (hEN he)
   have hEfix : E ≤ stabSub (fixV L) := fun e he =>
-    s16h_E3RowSL4_normalizer_le_stabSub_fixV (hEN he)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (hEN he)
   have hEZ : E ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
-    fun e he => s16h_E3RowSL4_stabSub_inf (hEU he) (hEfix he)
+    fun e he => s16h_stabSub_inf (hEU he) (hEfix he)
   have hrealAuto : (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 2 K)).Realizes
       (autSec L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L))
       (⊤ : Subgroup (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L))) ⊥ :=
@@ -317,7 +139,7 @@ theorem s16h_H5_row_SL2_four_bridge_strong {W : Type} [CommGroup W] [Finite W]
       normalizer ((autSec L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) :
         Subgroup (MulAut (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)))) :
           Set (MulAut (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)))) :=
-    s16h_E3RowSL4_autSec_le_normalizer hLU hLZ hEU hEZ hEN
+    s16h_autSec_le_normalizer hLU hLZ hEU hEZ hEN
   have hDnorm : (autSec E (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)).map (congrHom e) ≤
       natNorm (CFSG.Assembly.LowTwoRank.StatedSL 2 K) := by
     have h1 : (autSec E (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)).map (congrHom e) ≤
@@ -339,17 +161,6 @@ theorem s16h_H5_row_SL2_four_bridge_strong {W : Type} [CommGroup W] [Finite W]
     hDnorm, IsElemAbelian.map hEsec (congrHom e), ?_⟩
   rw [Subgroup.card_map_of_injective (congrHom_injective e)]
   exact (s16h_H5_card_autSub_eq_autSec hc hE).symm
-
-theorem s16h_H5_matHom_range {K : Type} [Field K] :
-    (matHom : GL (Fin 2) K →* MulAut (StdMod (Fin 2) K)).range =
-      linSub (ι := Fin 2) (K := K) := by
-  ext g
-  constructor
-  · rintro ⟨A, rfl⟩
-    exact isSemilinear_matAut A
-  · intro hg
-    obtain ⟨A, rfl⟩ := exists_matAut_of_mem_linSub hg
-    exact ⟨A, rfl⟩
 
 theorem s16h_H5_eigenvector_one_of_three_subgroup {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) {D : Subgroup (MulAut (StdMod (Fin 2) K))}
@@ -466,19 +277,5 @@ theorem s16h_H5_eigenvector_one_of_three_subgroup {K : Type} [Field K] [Finite K
   · have hAcomap : ((A : Dlin) : GL (Fin 2) K) ∈ Dlin := (A : Dlin).2
     exact (Subgroup.mem_comap).1 hAcomap
 
-theorem s16h_H5_row_SL2_four_le_stabSub_commSub_fixV {W : Type} [CommGroup W]
-    (L : Subgroup (MulAut W)) : L ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
-  fun _l hl => s16h_E3RowSL4_stabSub_inf
-    (s16h_H5_row_SL2_four_stab_commSub (Subgroup.le_normalizer hl))
-    (s16h_E3RowSL4_le_stabSub_fixV L hl)
-
-
-theorem s16h_H5_row_SL2_four_stab_fixV {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    {g : MulAut W} (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (fixV L) :=
-  s16h_E3RowSL4_normalizer_le_stabSub_fixV hg
-
-theorem s16h_H5_row_SL2_four_stab_inf {W : Type} [CommGroup W] {U Z : Subgroup W}
-    {g : MulAut W} (hU : g ∈ stabSub U) (hZ : g ∈ stabSub Z) : g ∈ stabSub (U ⊓ Z) :=
-  s16h_E3RowSL4_stabSub_inf hU hZ
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

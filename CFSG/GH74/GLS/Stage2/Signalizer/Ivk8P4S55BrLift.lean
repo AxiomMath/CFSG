@@ -142,36 +142,6 @@ theorem quot_equiv_of_eq {X : Type*} [Group X] (Φ : X →* Q) (hΦ : Function.S
   subst hN
   exact ⟨QuotientGroup.quotientKerEquivOfSurjective Φ hΦ⟩
 
-theorem mem_normalizer_comap (π : A →* Γ₀) {K : Subgroup Γ₀} {a : A}
-    (ha : π a ∈ normalizer (K : Set Γ₀)) : a ∈ normalizer ((K.comap π : Subgroup A) : Set A) := by
-  rw [mem_normalizer_iff]
-  intro x
-  have := mem_normalizer_iff.mp ha (π x)
-  simpa only [SetLike.mem_coe, Subgroup.mem_comap, map_mul, map_inv] using this
-
-theorem mem_normalizer_map_br (f : A →* M) {N : Subgroup A} {a : A}
-    (ha : a ∈ normalizer (N : Set A)) : f a ∈ normalizer ((N.map f : Subgroup M) : Set M) := by
-  have hai : a⁻¹ ∈ normalizer (N : Set A) := (normalizer (N : Set A)).inv_mem ha
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨a * n * a⁻¹, (mem_normalizer_iff.mp ha n).mp hn, by simp⟩
-  · rintro ⟨n', hn', hw⟩
-    refine ⟨a⁻¹ * n' * a, ?_, ?_⟩
-    · have := (mem_normalizer_iff.mp hai n').mp hn'
-      simpa using this
-    · have : f (a⁻¹ * n' * a) = (f a)⁻¹ * (f a * w * (f a)⁻¹) * f a := by
-        rw [← hw]; simp
-      rw [this]
-      group
-
-theorem mem_normalizer_of_conj_mem {N : Subgroup M} {h : M} (h1 : ∀ x ∈ N, h * x * h⁻¹ ∈ N)
-    (h2 : ∀ x ∈ N, h⁻¹ * x * h ∈ N) : h ∈ normalizer (N : Set M) := by
-  rw [mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
 end Maps
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

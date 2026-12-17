@@ -8,6 +8,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T266G2Holds
 import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4OuterAux.Two
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -18,32 +23,18 @@ open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.Blueprint.Chevalley (TwistTag)
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor)
 
-private theorem k148fc1_pp_eq {q q' : TauCeti.PrimePower} (hq : q.p = 2) (h : q'.card = q.card) :
-    q'.p = 2 ∧ q'.exponent = q.exponent := by
-  have hcardq : q'.p ^ q'.exponent = 2 ^ q.exponent := by
-    rw [← TauCeti.PrimePower.card_def, h, TauCeti.PrimePower.card_def, hq]
-  have hp2 : q'.p = 2 := by
-    have hdvd : q'.p ∣ 2 ^ q.exponent := by
-      rw [← hcardq]
-      exact dvd_pow_self _ (Nat.pos_iff_ne_zero.1 q'.exponent_pos)
-    exact (Nat.prime_dvd_prime_iff_eq q'.prime_p Nat.prime_two).1 (q'.prime_p.dvd_of_dvd_pow hdvd)
-  refine ⟨hp2, ?_⟩
-  have h2 := hcardq
-  rw [hp2] at h2
-  exact Nat.pow_right_injective (le_refl 2) h2
-
 private theorem k148fc1_g2_ne_pgl {f : ℕ} (hf : 1 ≤ f) (π : Bool) :
     CFSG.Open.ordG2 (2 ^ f) ≠
       (2 ^ f) ^ 3 * ((2 ^ f) ^ 2 - 1) * cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1) := by
   intro h
   have hodd1 : Odd (((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf (by norm_num)).mul
-      (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf (by norm_num))
+    (odd_pow_sub_one_two_pow hf (by norm_num)).mul
+      (odd_pow_sub_one_two_pow hf (by norm_num))
   have hodd2 : Odd (((2 ^ f) ^ 2 - 1) * cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
-    refine (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf (by norm_num)).mul ?_
+    refine (odd_pow_sub_one_two_pow hf (by norm_num)).mul ?_
     cases π
     · exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by norm_num)
-    · exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf (by norm_num)
+    · exact odd_pow_sub_one_two_pow hf (by norm_num)
   have e1 : CFSG.Open.ordG2 (2 ^ f) = 2 ^ (6 * f) * (((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) := by
     unfold CFSG.Open.ordG2
     rw [show 2 ^ (6 * f) = (2 ^ f) ^ 6 by rw [mul_comm, pow_mul], mul_assoc]
@@ -51,28 +42,11 @@ private theorem k148fc1_g2_ne_pgl {f : ℕ} (hf : 1 ≤ f) (π : Bool) :
       2 ^ (3 * f) * (((2 ^ f) ^ 2 - 1) * cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
     rw [show 2 ^ (3 * f) = (2 ^ f) ^ 3 by rw [mul_comm, pow_mul], mul_assoc]
   rw [e1, e2] at h
-  have := (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd1 hodd2 h).1
+  have := (two_pow_mul_odd_eq hodd1 hodd2 h).1
   omega
 
 section Certified
 
-
-private theorem k148fc1_model {P : Type} [Group P] {q : TauCeti.PrimePower} (hq : q.p = 2)
-    (hcat : catalogIs P (CFSG.LocalAnalysis.GLTheoremA.I2023.isTD4Of q)) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (2 ^ q.exponent) ^ 3 ∧ (∀ c, σ c = c ^ (2 ^ q.exponent)) ∧
-      Nonempty (P ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨d, hv, hP, ⟨eS⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hcat
-  cases d with
-  | trialityD4 q' =>
-    have hP' : q'.card = q.card := hP
-    obtain ⟨hp2, hn⟩ := k148fc1_pp_eq hq hP'
-    obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eC⟩⟩ :=
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q' hv
-    rw [hp2, hn] at hK
-    simp only [hp2, hn] at hσ
-    exact ⟨K, inferInstance, inferInstance, σ, hK, hσ, ⟨eS.trans eC⟩⟩
-  | _ => exact hP.elim
 
 private theorem k148fc1_from_model {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} (hK : Nat.card K = (2 ^ f) ^ 3)
@@ -179,7 +153,7 @@ private theorem k148fc1_from_model {P : Type} [Group P] [Finite P] {f : ℕ} (hf
 theorem k148FC1LayerFact_holds : K148FC1LayerFact := by
   intro P _ _ q hq2 hf2 hcat τ hτ3 hτi hFG2 c hc3 hτc hS'
   classical
-  obtain ⟨K, _, _, σ, hK, hσ, ⟨eS⟩⟩ := k148fc1_model hq2 hcat
+  obtain ⟨K, _, _, σ, hK, hσ, ⟨eS⟩⟩ := k148Hold_model hq2 hcat
   set n := q.exponent with hn
   have hn1 : 1 ≤ n := q.exponent_pos
   set β := MulAut.congr eS τ with hβ

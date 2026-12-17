@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.MSPLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -142,13 +144,6 @@ theorem mem_L₂_of_fix {g : Sp4 F} (hg : mat g *ᵥ e₁ F = e₁ F) : g ∈ L�
   obtain ⟨g', hg', he⟩ := hle hmem
   rwa [show g = g' from Subtype.ext he.symm]
 
-omit [CharP F 2] in
-theorem eq_one_of_pow_two_pow [CharP F 2] {s : F} {n : ℕ} (h : s ^ 2 ^ n = 1) : s = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h' := sub_pow_char_pow (p := 2) s 1 n
-  rw [h, one_pow, sub_self] at h'
-  exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero _ two_ne_zero) |>.1 h')
-
 theorem oTwo_P₂ [Finite F] : oTwo (P₂ F) = L₂ F := by
   refine le_antisymm ((Subgroup.closure_le _).2 ?_) (sup_le ?_ ?_)
   · rintro g ⟨hg, n, hn⟩
@@ -198,12 +193,6 @@ theorem toBlocks₂₁_eq_zero_of_mem_P₁ {g : Sp4 F} (hg : g ∈ P₁ F) : (ma
   · exact this.2
 
 omit [CharP F 2] in
-theorem toBlocks₁₁_mul_of {M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
-    (hN : N.toBlocks₂₁ = 0) : (M * N).toBlocks₁₁ = M.toBlocks₁₁ * N.toBlocks₁₁ := by
-  conv_lhs => rw [← fromBlocks_toBlocks M, ← fromBlocks_toBlocks N]
-  rw [fromBlocks_multiply, toBlocks_fromBlocks₁₁, hN, Matrix.mul_zero, add_zero]
-
-omit [CharP F 2] in
 theorem toBlocks₁₁_one : (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).toBlocks₁₁ = 1 := by
   rw [← fromBlocks_one, toBlocks_fromBlocks₁₁]
 
@@ -220,7 +209,7 @@ theorem oTwo_P₁ [Finite F] : oTwo (P₁ F) = L₁ F := by
       induction k with
       | zero => rw [pow_zero, pow_zero, mat_one, toBlocks₁₁_one]
       | succ k ih =>
-        rw [pow_succ, mat_mul, toBlocks₁₁_mul_of (toBlocks₂₁_eq_zero_of_mem_P₁ hg), ih, pow_succ,
+        rw [pow_succ, mat_mul, ul_mul (toBlocks₂₁_eq_zero_of_mem_P₁ hg), ih, pow_succ,
           ← hA]
     have hA1 : A ^ 2 ^ n = 1 := by
       rw [← hpow, hn, mat_one, toBlocks₁₁_one]

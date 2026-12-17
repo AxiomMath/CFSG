@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.A1TwistedE6
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.RankThree.PartOne.KE.CommutatorFactor
 public import CFSG.RankThree.PartOne.KE.E6TwFourKernel
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -129,7 +130,7 @@ theorem card_fixSubfield_twisted {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK2
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 2 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 2 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -319,7 +320,7 @@ theorem e6_tw_four_perx {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Fin
       hPnorm hPcent hx c hcS hkerZ
   have hkd := e6TwFour_kernel_of_fixed Fr hFr hp hp3 hΦ hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hSeq, hunit⟩
   ·
     have hspan : rootSpan Tag.E6 L (rootCharKernel b) = ⊥ := by

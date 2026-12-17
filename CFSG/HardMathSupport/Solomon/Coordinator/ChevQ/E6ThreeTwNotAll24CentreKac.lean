@@ -262,3 +262,47 @@ end Frames
 end KSConn
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2017Cls
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+set_option linter.unusedSectionVars false
+
+public theorem kc_single24_exc : ∀ m0 m1 m2 m3 m4 m5 : Fin 4,
+    (m0.val + 2 * m1.val + 2 * m2.val + 3 * m3.val + 2 * m4.val + m5.val ≤ 3) →
+    ∀ x ∈ zlC m0 m1 m2 m3 m4 m5, szF (zlC m0 m1 m2 m3 m4 m5) x = 24 →
+      cntB m0.val m1.val m2.val m3.val m4.val m5.val = 24 := by
+  decide +kernel
+
+end CFSG.LocalAnalysis.GLTheoremA.I2017Cls
+
+namespace CFSG.LocalAnalysis.GLTheoremA.HStdExcl
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+
+public theorem kernelRoots_subset_of_ncard24 {L : Type} [Field L] [IsAlgClosed L]
+    (h3 : ((3 : ℕ) : L) ≠ 0) {a : Fin Tag.E6.rank → Lˣ} (hap : ∀ j, a j ^ 3 = 1)
+    (i : KernelComponent (rootCharHom a)) (hc : (componentRoots (rootCharHom a) i).ncard = 24) :
+    kernelRoots (rootCharHom a) ⊆ componentRoots (rootCharHom a) i := by
+  obtain ⟨ζ, w, m0, m1, m2, m3, m4, m5, hζ, hsum, hchar, hcl⟩ :=
+    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs.kac_class_data h3 hap
+  obtain ⟨x, hx, -, hncard, -, -⟩ := hcl i
+  have hcnt :=
+    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.ncard_kernelRoots_eq_cntB
+      hζ w hchar
+  have h24 := I2017Cls.kc_single24_exc m0 m1 m2 m3 m4 m5 hsum x hx (hncard.symm.trans hc)
+  have hk : (kernelRoots (rootCharHom a)).ncard = 24 := hcnt.trans h24
+  have hle : componentRoots (rootCharHom a) i ⊆ kernelRoots (rootCharHom a) := fun γ hγ => hγ.1
+  have hfin : (kernelRoots (rootCharHom a)).Finite :=
+    (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hγ.1
+  exact (Set.eq_of_subset_of_ncard_le hle (by rw [hk, hc]) hfin).ge
+
+end CFSG.LocalAnalysis.GLTheoremA.HStdExcl

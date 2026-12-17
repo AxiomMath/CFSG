@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015SU6
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.Census.Witness46
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -78,9 +82,9 @@ theorem stated_su6_of_isU6two {S : Type} [Group S] (h : catalogIs S S9.isU6two) 
     · exact hP.elim
     · exact hP.elim
     · exact hP.elim
-    · obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    · obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
         (hP.trans (by norm_num))
-      have hm := lieModel_twistedA' 5 q hv e
+      have hm := lieModel_twistedA_pp 5 q hv e
       rw [h1, h2] at hm
       obtain ⟨-, K₀, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
       exact ⟨K₀, inferInstance, inferInstance, hK, ⟨e'⟩⟩
@@ -112,8 +116,8 @@ theorem four_u6two (hGA : GriessAllModelsStatement) {K : Subgroup G}
   have hπker : π.ker = Q := QuotientGroup.ker_mk' Q
   obtain ⟨F, T, W, hFW, hFK, hFe, hFc, hWmap, hWinj, hTK, hT2, hFN, t, htT, hπt⟩ :=
     exists_two_local_lift_subgroup π (QuotientGroup.mk'_surjective _) (by rw [hπker]; exact hQ3) hEb
-      (isPGroup_zpowers_of_pow_eq_one hs2) (by rwa [Ne, Subgroup.zpowers_eq_bot])
-      (fun e he => mem_normalizer_zpowers_of_commute (hc e he))
+      (isPGroup_zpowers_four hs2) (by rwa [Ne, Subgroup.zpowers_eq_bot])
+      (fun e he => zElement_mem_normalizer_zpowers_of_commute (hc e he))
   refine ⟨F, T, hFK, hFe, hTK, hT2, ?_, hFN, ?_⟩
   · intro hT
     apply hπt

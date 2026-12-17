@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.A8Part.GlueTwo
 public import CFSG.Certificates.Kernel.A8Part.Sound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -11,12 +13,12 @@ namespace CertificateChecks.KernelA8Part.Glue
 open Equiv CFSG.KC.CosetLat CFSG.KC.Misc.ClosW CFSG.KC.A8Part CertificateChecks.KernelA8Part
 open CFSG.Quasithin.H13.KGA8 (mGens sGens patterns)
 open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat (evalW)
-open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt letB_eq allN_iff andB_eq_true)
+open CFSG.KC.Misc.Clos (ClosEnc clos_card treeAt sortAt closedAt allN_iff)
 
 theorem hQ7 : ∀ k < 2, ∃ g ∈ Lm 7, wcode 4 g = QG k := by
   have h := ch7154s7a
   unfold subOK at h
-  exact words_in (hLin (by norm_num)) (andB_eq_true h).1
+  exact words_in (hLin (by norm_num)) (CFSG.KS.Mat3.andB_true3 h).1
 
 noncomputable def q (l : ℕ) : Perm (Fin 8) := dec (QG l)
 
@@ -49,19 +51,19 @@ theorem q_mem : ∀ l < 2, q l ∈ Q0 := fun l hl => by
 theorem card_Q0 : Nat.card Q0 = 9 := by
   have h := ch7154s7a
   unfold subOK at h
-  have hl := (allN_iff _ _).1 (andB_eq_true h).2
+  have hl := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 h).2
   obtain ⟨-, -, h3⟩ := clos_card henc qgens (G := QG) (N := 9) (E := fun i => SE (Nat.add 38 i))
     (PA := fun i => SP (Nat.add 38 i)) (SG := fun i => SS (Nat.add 38 i)) hQG (by norm_num)
-    (fun k hk => (andB_eq_true (hl k hk)).1)
-    (fun k hk => (andB_eq_true (andB_eq_true (hl k hk)).2).1)
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (hl k hk)).1)
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (hl k hk)).2).1)
   exact (h3 (CT := fun r => SC (Nat.add 47 r))
-    (fun k hk => (andB_eq_true (andB_eq_true (hl k hk)).2).2)).1
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (hl k hk)).2).2)).1
 
 theorem Q0_le_alt : Q0 ≤ alternatingGroup (Fin 8) := by
   rw [← hAeq, top_eq]
   exact cl_le hQG fun k hk => hQ7 k hk
 
-theorem hHG_ex : ∀ a < 4, ∃ g ∈ AM, wcode 4 g = HG a := words_in hMGin (andB_eq_true ch7154h).1
+theorem hHG_ex : ∀ a < 4, ∃ g ∈ AM, wcode 4 g = HG a := words_in hMGin (CFSG.KS.Mat3.andB_true3 ch7154h).1
 
 noncomputable def hgens : List (Perm (Fin 8)) := decL HG 4
 
@@ -73,7 +75,7 @@ theorem hHG : ∀ a < hgens.length, HG a = wcode 4 (hgens.getD a 1) :=
   decL_getD fun a ha => ⟨_, (hHG_ex a ha).choose_spec.2⟩
 
 theorem hHE : ∀ k < 72, ∃ g ∈ Hs, wcode 4 g = HE k := by
-  have h := (andB_eq_true (andB_eq_true ch7154h).2).2
+  have h := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154h).2).2
   have hA : ∀ a < 4, ∃ g ∈ Hs, wcode 4 g = HG a := fun a ha =>
     in_cl hHG a (by rw [hgens_length]; exact ha)
   exact tree_in hA ((allN_iff _ _).1 h)
@@ -84,7 +86,7 @@ theorem conj_gen {a : ℕ} (ha : a < 4) :
   have hcode : wcode 4 h = HG a := (hHG a (by rw [hgens_length]; exact ha)).symm
   have hgen : ∀ l < 2, h * q l * h⁻¹ ∈ Q0 := by
     intro l hl
-    have hc := (allN_iff _ _).1 (andB_eq_true (andB_eq_true ch7154h).2).1 (2 * a + l)
+    have hc := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154h).2).1 (2 * a + l)
       (by change 2 * a + l < 8; omega)
     beta_reduce at hc
     have e1 : Nat.div (2 * a + l) (nat_lit 2) = a := by
@@ -94,7 +96,7 @@ theorem conj_gen {a : ℕ} (ha : a < 4) :
       change (2 * a + l) % 2 = l
       omega
     rw [e1, e2] at hc
-    obtain ⟨hlet, heq⟩ := andB_eq_true hc
+    obtain ⟨hlet, heq⟩ := CFSG.KS.Mat3.andB_true3 hc
     obtain ⟨g, hg, hge⟩ := wordG_in hQin hlet
     have e : h * q l = g * h := by
       apply henc.inj
@@ -139,13 +141,13 @@ noncomputable def r (j : ℕ) : Perm (Fin 8) := dec (RS j)
 noncomputable def rinv (j : ℕ) : Perm (Fin 8) := dec (RI j)
 
 theorem r_code : ∀ j < 12, wcode 4 (r j) = RS j := fun j hj =>
-  dec_code' (words_in hMGin (andB_eq_true ch7154rs).1 j hj)
+  dec_code' (words_in hMGin (CFSG.KS.Mat3.andB_true3 ch7154rs).1 j hj)
 
 theorem rinv_code {j : ℕ} (hj : j < 12) : wcode 4 (rinv j) = RI j :=
-  dec_code' (words_in hMGin (andB_eq_true (andB_eq_true ch7154rs).2).1 j hj)
+  dec_code' (words_in hMGin (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154rs).2).1 j hj)
 
 theorem rinv_eq {j : ℕ} (hj : j < 12) : rinv j = (r j)⁻¹ := by
-  have h1 := (allN_iff _ _).1 (andB_eq_true (andB_eq_true ch7154rs).2).2 j hj
+  have h1 := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154rs).2).2 j hj
   have e : r j * rinv j = 1 := by
     apply henc.inj
     rw [henc.enc_mul, r_code j hj, rinv_code hj, henc.enc_one]
@@ -177,7 +179,7 @@ theorem code_evalW : ∀ w : List ℕ, lettersG 3 w = true →
   | [], _ => henc.enc_one
   | l :: w, h => by
     have h' : CFSG.KC.Ord.andB (Nat.blt l 3) (lettersG 3 w) = true := h
-    obtain ⟨hl, hw⟩ := andB_eq_true h'
+    obtain ⟨hl, hw⟩ := CFSG.KS.Mat3.andB_true3 h'
     change wcode 4 (sGens.getD l 1 * evalW sGens w) = m8 (SG l) (wordG m8 one8 SG w)
     rw [henc.enc_mul, code_evalW w hw, bridgeS l (Nat.blt_eq.mp hl)]
 
@@ -204,11 +206,11 @@ theorem Tgens_getD {p l : ℕ} (hl : l < (Tgens p).length) :
 theorem hTG {p : ℕ} (hp : p < 7) :
     ∀ l < (Tgens p).length, TGp p l = wcode 4 ((Tgens p).getD l 1) := by
   intro l hl
-  have hw := (allN_iff _ _).1 (andB_eq_true (patAt hp)).1 l (by rw [nT_eq]; exact hl)
+  have hw := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (patAt hp)).1 l (by rw [nT_eq]; exact hl)
   beta_reduce at hw
   have e : Nat.add 0 l = l := Nat.zero_add l
   rw [e, getW_eq, getWW_eq] at hw
-  obtain ⟨hlet, heq⟩ := andB_eq_true hw
+  obtain ⟨hlet, heq⟩ := CFSG.KS.Mat3.andB_true3 hw
   rw [Tgens_getD hl, code_evalW _ hlet]
   exact (Nat.eq_of_beq_eq_true heq).symm
 
@@ -219,7 +221,7 @@ theorem hTGin {p : ℕ} (hp : p < 7) : ∀ l < nT p, ∃ g ∈ Tp p, wcode 4 g =
 
 theorem hPE {p : ℕ} (hp : p < 7) :
     ∀ m < 32, ∃ g ∈ Tp p, wcode 4 g = PE (Nat.add (Nat.mul 32 p) m) :=
-  tree_in (hTGin hp) ((allN_iff _ _).1 (andB_eq_true (andB_eq_true (patAt hp)).2).1)
+  tree_in (hTGin hp) ((allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (patAt hp)).2).1)
 
 theorem xk_lt : ∀ p < 7, xk p < 3 := by
   decide +kernel
@@ -229,22 +231,14 @@ theorem x_code {p : ℕ} (hp : p < 7) : wcode 4 (x p) = SG (xk p) :=
 
 theorem hcos : ∀ p < 7, ∀ s ∈ S0, s ∈ Tp p ∨ s * (x p)⁻¹ ∈ Tp p := by
   intro p hp
-  have h3 := (allN_iff _ _).1 (andB_eq_true (andB_eq_true (patAt hp)).2).2
+  have h3 := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (patAt hp)).2).2
   rw [← x_code hp] at h3
   exact cos_sound henc hTEx (hPE hp) h3
-
-theorem getD_mem {G : Type*} [Group G] {K : Subgroup G} {gens : List G}
-    (hgens : ∀ g ∈ gens, g ∈ K) (k : ℕ) : gens.getD k 1 ∈ K := by
-  by_cases hk : k < gens.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hgens _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact K.one_mem
 
 theorem evalW_mem {G : Type*} [Group G] {K : Subgroup G} {gens : List G}
     (hgens : ∀ g ∈ gens, g ∈ K) : ∀ w : List ℕ, evalW gens w ∈ K
   | [] => K.one_mem
-  | i :: w => K.mul_mem (getD_mem hgens i) (evalW_mem hgens w)
+  | i :: w => K.mul_mem (CFSG.getD_mem_of_mem hgens i) (evalW_mem hgens w)
 
 theorem evalW_mem_iff {G : Type*} [Group G] {H K : Subgroup G} (h2 : (H.subgroupOf K).index = 2)
     {gens : List G} (hgens : ∀ g ∈ gens, g ∈ K) {b : ℕ → Bool}
@@ -252,7 +246,7 @@ theorem evalW_mem_iff {G : Type*} [Group G] {H K : Subgroup G} (h2 : (H.subgroup
     ∀ w : List ℕ, evalW gens w ∈ H ↔ Even (w.countP b)
   | [] => by simp [evalW, H.one_mem]
   | i :: w => by
-    have key := Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨gens.getD i 1, getD_mem hgens i⟩)
+    have key := Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨gens.getD i 1, CFSG.getD_mem_of_mem hgens i⟩)
       (b := ⟨evalW gens w, evalW_mem hgens w⟩)
     simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at key
     change gens.getD i 1 * evalW gens w ∈ H ↔ _
@@ -325,7 +319,7 @@ theorem hT : ∀ P ≤ S0, Nat.card P = 32 → ∃ p < 7, Tp p ≤ P := by
 
 theorem KC_code {j l : ℕ} (hj : j < 12) (hl : l < 2) :
     KC (2 * j + l) = wcode 4 (r j * q l * (r j)⁻¹) := by
-  have h := (allN_iff _ _).1 (andB_eq_true ch7154k).1 (2 * j + l)
+  have h := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 ch7154k).1 (2 * j + l)
     (by change 2 * j + l < 24; omega)
   beta_reduce at h
   have e1 : Nat.div (2 * j + l) (nat_lit 2) = j := by
@@ -340,7 +334,7 @@ theorem KC_code {j l : ℕ} (hj : j < 12) (hl : l < 2) :
 
 theorem KX_code {k i : ℕ} (hk : k < 3) (hi : i < 24) :
     KX (24 * k + i) = m8 (m8 (SG k) (KC i)) (SG k) := by
-  have h := (allN_iff _ _).1 (andB_eq_true (andB_eq_true ch7154k).2).1 (24 * k + i)
+  have h := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154k).2).1 (24 * k + i)
     (by change 24 * k + i < 72; omega)
   beta_reduce at h
   have e1 : Nat.div (24 * k + i) (nat_lit 24) = k := by
@@ -353,7 +347,7 @@ theorem KX_code {k i : ℕ} (hk : k < 3) (hi : i < 24) :
   exact Nat.eq_of_beq_eq_true h
 
 theorem s_sq {k : ℕ} (hk : k < 3) : (sGens.getD k 1)⁻¹ = sGens.getD k 1 := by
-  have h := (allN_iff _ _).1 (andB_eq_true (andB_eq_true ch7154k).2).2 k hk
+  have h := (allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 ch7154k).2).2 k hk
   have e : sGens.getD k 1 * sGens.getD k 1 = 1 := by
     apply henc.inj
     rw [henc.enc_mul, ← bridgeS k hk, henc.enc_one]
@@ -436,17 +430,17 @@ theorem grp_fact {g : ℕ} (hg : g < 6) {K : Subgroup (Perm (Fin 8))} (hJK : Jg 
     (hKA : K ≤ AM) (hne : K ≠ AM) : ∃ S : Finset (Fin 8), S.card = 4 ∧ K ≤ partStab S := by
   have ha := gaAt hg
   unfold ch7154ga at ha
-  rw [letB_eq, letB_eq, letB_eq, letB_eq] at ha
-  obtain ⟨hgp, ha⟩ := andB_eq_true ha
-  obtain ⟨hgc, ha⟩ := andB_eq_true ha
-  obtain ⟨hps, ha⟩ := andB_eq_true ha
-  obtain ⟨htr, ha⟩ := andB_eq_true ha
-  obtain ⟨hjr, hbad⟩ := andB_eq_true ha
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at ha
+  obtain ⟨hgp, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨hgc, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨hps, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨htr, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨hjr, hbad⟩ := CFSG.KS.Mat3.andB_true3 ha
   have ht := gtAt hg
   unfold ch7154gt at ht
-  rw [letB_eq, letB_eq, letB_eq, letB_eq, letB_eq, letB_eq] at ht
-  obtain ⟨hu0, ht⟩ := andB_eq_true ht
-  obtain ⟨htrans, hct⟩ := andB_eq_true ht
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at ht
+  obtain ⟨hu0, ht⟩ := CFSG.KS.Mat3.andB_true3 ht
+  obtain ⟨htrans, hct⟩ := CFSG.KS.Mat3.andB_true3 ht
   have hgp' : gp g < 7 := Nat.blt_eq.mp hgp
   have hgc' : gci g < 24 := Nat.blt_eq.mp hgc
   have hex : ∀ l < nGG g, ∃ σ : Perm (Fin 8), wcode 4 σ = GGen g l := fun l hl => by
@@ -523,13 +517,13 @@ theorem hcand : ∀ p < 7, ∀ j < 12, ∀ c : Perm (Fin 8), (c = r j ∨ c = x 
   have hJ := JGen_in hp hci hTK hQK
   have hl : (getWWW cand p).length = 24 := by
     rw [← lenWW_eq]
-    exact Nat.eq_of_beq_eq_true (andB_eq_true (candAt' hp)).1
-  have h := allIx_get (andB_eq_true (candAt' hp)).2 ci (by rw [hl]; exact hci)
+    exact Nat.eq_of_beq_eq_true (CFSG.KS.Mat3.andB_true3 (candAt' hp)).1
+  have h := allIx_get (CFSG.KS.Mat3.andB_true3 (candAt' hp)).2 ci (by rw [hl]; exact hci)
   rw [Nat.zero_add] at h
   unfold candAt at h
   cases hb : Nat.beq (hd (getW ((getWWW cand p).getD ci []) (nat_lit 0))) (nat_lit 0)
-  · rw [hb, letB_eq] at h
-    obtain ⟨hg, hw⟩ := andB_eq_true h
+  · rw [hb, CFSG.KC.Misc.E6Std.letB_eq'] at h
+    obtain ⟨hg, hw⟩ := CFSG.KS.Mat3.andB_true3 h
     have hw' := words_in hJ hw
     have hJK : Jg _ ≤ K := cl_le (decL_getD fun l hl => by
         obtain ⟨σ, -, hσ⟩ := hw' l hl

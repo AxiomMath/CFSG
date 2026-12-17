@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenCfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFrameOuter
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFramePSL
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,20 +20,10 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private lemma s1611e3_frame_commutator_prod {Z S : Type*} [CommGroup Z] [Group S]
-    (hperf : Group.IsPerfect S) :
-    commutator (Z × S × S) =
-      (⊥ : Subgroup Z).prod ((⊤ : Subgroup S).prod (⊤ : Subgroup S)) := by
-  rw [_root_.commutator_def]
-  simp only [← Subgroup.top_prod_top]
-  rw [Subgroup.commutator_prod_prod, Subgroup.commutator_prod_prod]
-  simp only [show ⁅(⊤ : Subgroup Z), ⊤⁆ = ⊥ from commutator_eq_bot Z,
-    show ⁅(⊤ : Subgroup S), ⊤⁆ = ⊤ from hperf.commutator_eq_top]
-
 private noncomputable def s1611e3_prod_commutator_equiv (Z S : Type*) [CommGroup Z] [Group S]
     (hperf : Group.IsPerfect S) :
     ↥(commutator (Z × S × S)) ≃* S × S := by
-  rw [s1611e3_frame_commutator_prod hperf]
+  rw [s1611e3_commutator_prod hperf]
   exact (Subgroup.prodEquiv (⊥ : Subgroup Z) ((⊤ : Subgroup S).prod (⊤ : Subgroup S))).trans
     ((MulEquiv.uniqueProd (M := ↥((⊤ : Subgroup S).prod (⊤ : Subgroup S)))
         (N := ↥(⊥ : Subgroup Z))).trans
@@ -63,10 +54,10 @@ theorem s1611e3_case9_layer {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbe
   let Fb : Subgroup ↥Mb := Fs.subgroupOf Mb
   obtain ⟨hFX, hFn, hself⟩ := s16c167_cfg10_fstar_facts Mb
   have hFbN : Fb.Normal := ⟨fun a ha b => hFn b.1 b.2 a.1 ha⟩
-  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hSC : CFSG.ComponentClassification.AutL2Facts.SimpleCentreless ↥(lBar V₀ V hV L) :=
     s16c167_isPSL_simpleCentreless hL
-  have hperf : Group.IsPerfect ↥(lBar V₀ V hV L) := s16c167_isPSL_isPerfect hL
+  have hperf : Group.IsPerfect ↥(lBar V₀ V hV L) := s16h_e3_l3_isPerfect_of_isPSL hL
   have hout : Group.IsSolvable
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥(lBar V₀ V hV L)) :=
     s16c167_isPSL_outer_solvable hL

@@ -50,7 +50,7 @@ theorem perm7_normal_data {Γ : Type*} [Group Γ] (e : Γ ≃* Equiv.Perm (Fin 7
     exact congrArg Subtype.val (φ.injective h)
   refine ⟨A, hAnormal, ?_, ?_⟩
   · refine ⟨le_top, CFSG.Open.IsSubnormal.step le_top ?_ (CFSG.Open.IsSubnormal.refl _),
-      SzN28.isQuasisimple_of_simple hAnc⟩
+      HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hAnc⟩
     exact hAnormal.subgroupOf ⊤
   · intro g h hg hh
     rw [hAmem] at hg hh ⊢
@@ -75,7 +75,7 @@ theorem b4V_eq (x y : Fin 8 → ZMod 2) :
   linear_combination (x 0 * x 4 + x 1 * x 5 + x 2 * x 6 + x 3 * x 7 + y 0 * y 4 + y 1 * y 5 +
     y 2 * y 6 + y 3 * y 7) * h2
 
-private theorem s7_span_facts :
+public theorem s7_span_facts :
     ∀ i : Fin 8, ∃ j : Fin 2, ∃ n : Fin 256,
       mv8 ((Mat8Cert.colsOf ((if j = 0 then s7g0 else s7g1 : GL (Fin 8) (ZMod 2)) :
         Matrix (Fin 8) (Fin 8) (ZMod 2)))) n ^^^ n = 2 ^ (i : ℕ) := by
@@ -330,7 +330,7 @@ theorem case4_of_concl8
   have hxI : ∀ i ∈ I, x i ∈ I' := fun i hi => ⟨i, hi, rfl⟩
   have hxI' : ∀ j ∈ I', x j ∈ I := by
     rintro _ ⟨i, hi, rfl⟩
-    rw [LinearEquiv.coe_coe, hxxv]
+    rw [LinearEquiv.coe_toLinearMap, hxxv]
     exact hi
   have hAI' : ∀ a' ∈ A, ∀ j ∈ I', a' j ∈ I' := by
     rintro _ ⟨a₀, ha₀, rfl⟩ _ ⟨i, hi, rfl⟩
@@ -339,7 +339,7 @@ theorem case4_of_concl8
       refine ⟨_, hc, ?_⟩
       simp [hxinv]
     refine ⟨(x * (a₀ : D.V ≃ₗ[ZMod 2] D.V) * x) i, hAI _ hcA i hi, ?_⟩
-    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, Subgroup.coe_subtype, hxxv]
+    simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, Subgroup.coe_subtype, hxxv]
   have F : S8Tr.Frame D.B I I' :=
     { alt := hB.alt
       nd := hB.nondegenerate

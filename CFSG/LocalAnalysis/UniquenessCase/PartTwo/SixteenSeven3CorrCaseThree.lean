@@ -40,7 +40,7 @@ theorem s16c167_not_case168_2_of_case168_3 (D : Data G) {V₀ V L : Subgroup G}
   · have := s16c167_card_isOmegaMinus_six hO6
     omega
   · obtain ⟨-, K, _, _, b, c, hK, hirr, ⟨e⟩⟩ := hO8
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rw [Nat.card_congr e.toEquiv] at hN
     have h2 := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadMinus
       (K := K) (n := 8 / 2) (by norm_num) hirr

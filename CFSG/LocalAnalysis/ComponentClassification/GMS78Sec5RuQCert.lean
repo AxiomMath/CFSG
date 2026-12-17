@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate15101
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSimCode
+import Certificates.Kernel.GMS78.Q
+public import Certificates.Data.GMS78RuQCheck
 
 public section
 
@@ -9,16 +10,13 @@ namespace CFSG.ComponentClassification.GMS78
 
 open CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ
 
-theorem ruQ0_check : q0Check = true :=
-  Certificates.certificate15101
-
 namespace RuQCode
 
 @[expose] def allPlanes : List (List Nat) := pointPlanes ++ linePlanes ++ singerPlanes
 
 theorem sqN_xiApply {d : RuSimCode.SData} (hd : d ∈ steinData)
     {m : Nat} (hm : m < 256) : sqN d.1.1 d.1.2.1 (xiApply d.2.2 m) = qC m := by
-  have h := ruQ0_check
+  have h := CertificateChecks.KernelGMS78.q0Check_eq
   simp only [q0Check, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h d hd m hm
 

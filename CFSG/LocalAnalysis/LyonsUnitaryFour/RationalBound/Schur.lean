@@ -138,7 +138,7 @@ theorem factorization_le_of_faithful_rational_character
     mul_ne_zero (pow_ne_zero _ hp.ne_zero) (Nat.factorial_ne_zero _)
   have := (hp.pow_dvd_iff_le_factorization hne).mp hcard
   rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (Nat.factorial_ne_zero _),
-    Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at this
+    add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at this
   exact this
 
 end CFSG.LyonsUnitaryFour

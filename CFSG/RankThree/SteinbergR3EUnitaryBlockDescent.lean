@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 public import CFSG.RankThree.Classical2.SLnSemilinearRigidity
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedTools
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -23,12 +24,6 @@ theorem map_blockSL {K L : Type*} [Field K] [Field L] (φ : K →+* L) {a m : �
     diagBlock, diagBlock, reindex_apply,
     reindex_apply, ← submatrix_map, fromBlocks_map, Matrix.map_zero _ (map_zero φ),
     Matrix.map_zero _ (map_zero φ), Matrix.map_one _ (map_zero φ) (map_one φ)]
-
-theorem transpose_mul_mul_eq_det_smul {R : Type*} [CommRing R] (X : Matrix (Fin 2) (Fin 2) R) :
-    Xᵀ * !![0, 1; -1, 0] * X = X.det • !![0, 1; -1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
 
 variable {ℓ f : ℕ} {k : Type*} [Field k] {Ω : Type*} [Field Ω] [Algebra k Ω]
 
@@ -116,7 +111,7 @@ theorem exists_blockSL_conj_mem_unitarySet (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   have hU : (X.map σ)ᵀ * X = 1 := by
     rw [hσX, Matrix.transpose_mul, Matrix.transpose_mul, hJt, hJit, Matrix.mul_assoc,
       Matrix.mul_assoc, ← Matrix.mul_assoc Xᵀ,
-      show Xᵀ * Jm * X = X.det • Jm from transpose_mul_mul_eq_det_smul X, hXdet, one_smul, hJiJ]
+      show Xᵀ * Jm * X = X.det • Jm from transpose_mul_gram_two_mul X, hXdet, one_smul, hJiJ]
   have hσσX : (X.map σ).map σ = X := by
     rw [hσX, Matrix.map_mul, Matrix.map_mul, hσX, hσJ, hσJi]
     calc Ji * (Ji * X * Jm) * Jm = (Ji * Ji) * X * (Jm * Jm) := by

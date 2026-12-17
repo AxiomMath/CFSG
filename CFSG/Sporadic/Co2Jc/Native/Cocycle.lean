@@ -141,3 +141,23 @@ open CFSG.Sporadic.Co2Jc.Data
 @[expose] def cocycleOK : Bool := cocycleChecks.all id
 
 end CFSG.Sporadic.Co2Jc.Native
+
+end
+
+namespace CFSG.Sporadic.Co2Jc
+
+public theorem mem_ten_lt {rho : ℕ} (h : rho ∈ Native.ten) : rho < 10 := by
+  simp [Native.ten] at h
+  omega
+
+end CFSG.Sporadic.Co2Jc
+
+namespace CertificateChecks.KernelCo2Jc
+open CFSG.Sporadic.Co2Jc.Native
+
+public theorem ten_map_get (f : Nat → Nat) {a : Nat} (h : a < 10) : (ten.map f)[a]! = f a := by
+  have e : ten = List.range 10 := rfl
+  have hl : a < ((List.range 10).map f).length := by simpa using h
+  rw [e, getElem!_pos _ a hl, List.getElem_map, List.getElem_range]
+
+end CertificateChecks.KernelCo2Jc

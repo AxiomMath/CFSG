@@ -61,8 +61,8 @@ theorem UCtx.exists_middle_three (c : UCtx p f 3 Ω K z) (nd : UNodes c) (hMFZ :
           (c.d.ψ (blockEmb2 (GaloisField p (2 * f)) p f 3 ⟨2, by omega⟩ A)) =
         c.d.ψ (blockEmb2 (GaloisField p (2 * f)) p f 3 ⟨2, by omega⟩ A) := by
     intro A
-    refine (hfixiff (nd.j 2) (nd.mem 2 (by omega)) (commutes_symm (nd.commK 2 (by omega)))).mpr
-      (commutes_symm hlast) _ ?_
+    refine (hfixiff (nd.j 2) (nd.mem 2 (by omega)) (Commutes.symm (nd.commK 2 (by omega)))).mpr
+      (Commutes.symm hlast) _ ?_
     rw [himg 2 (by omega)]
     exact ⟨_, ⟨A, rfl⟩, rfl⟩
   have hmove : ∃ A : Su (GaloisField p (2 * f)) p f 2,
@@ -76,8 +76,8 @@ theorem UCtx.exists_middle_three (c : UCtx p f 3 Ω K z) (nd : UNodes c) (hMFZ :
       rw [himg 0 (by omega)] at ha
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
-    exact hfirst (commutes_symm ((hfixiff (nd.j 0) (nd.mem 0 (by omega))
-      (commutes_symm (nd.commK 0 (by omega)))).mp hfx))
+    exact hfirst (Commutes.symm ((hfixiff (nd.j 0) (nd.mem 0 (by omega))
+      (Commutes.symm (nd.commK 0 (by omega)))).mp hfx))
   obtain ⟨h, hh0, hh2, hhσ⟩ := unitary_partner_chart_three c.card_eq c.hp2 c.hq c.d.ψ c.d.ker_le
     (locAut c.hΩ.conjInvariant htz) hσ2 hstab hfix hmove
   have hcinj : Function.Injective (MulAut.conj h).toMonoidHom := (MulAut.conj h).injective
@@ -117,10 +117,10 @@ theorem UCtx.exists_middle_three (c : UCtx p f 3 Ω K z) (nd : UNodes c) (hMFZ :
     exact this
   have hNK' : Commutes N K :=
     (typeU_commutes_K_of_ne c.hp2 c.hq c.hm c.hΩ c.hex c.hK c.hz c.hP1 c.d hN hNK).symm
-  have hcβ : Commutes β N := commutes_symm ((hfixiff N hN hNK').mp hfixN)
+  have hcβ : Commutes β N := Commutes.symm ((hfixiff N hN hNK').mp hfixN)
   have hcomm : ∀ T T' : Pair (3 + 1), Commute (h * zEltU (GaloisField p (2 * f)) p f T * h⁻¹)
       (h * zEltU (GaloisField p (2 * f)) p f T' * h⁻¹) := fun T T' =>
-    commute_conj (signGroupU_comm (zEltU_mem_signGroupU T) (zEltU_mem_signGroupU T')) h
+    Commute.conj (signGroupU_comm (zEltU_mem_signGroupU T) (zEltU_mem_signGroupU T')) h
   have hne : ∀ a b : ℕ, (ha : a < 3) → (hb : b < 3) → a ≠ b →
       h * zEltU (GaloisField p (2 * f)) p f (nodePair 3 a ha) * h⁻¹ ≠
         h * zEltU (GaloisField p (2 * f)) p f (nodePair 3 b hb) * h⁻¹ := by

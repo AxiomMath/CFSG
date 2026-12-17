@@ -16,9 +16,7 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -28,7 +26,6 @@ import CFSG.Monster.B.TwoA.Amalgam.Data
 import CFSG.Monster.B.TwoA.Sp8.Par1
 import CFSG.Monster.B.TwoA.Unitary.LinThree
 import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.TCX.Tri.PlaneSplit
 import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
@@ -41,23 +38,11 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -68,6 +53,15 @@ import Certificates.Certificate3082
 import Certificates.Certificate3083
 import Certificates.Certificate8033
 import Certificates.Certificate9130
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -118,7 +112,7 @@ theorem twE6SplitTheta_smul {p : ℕ} [NeZero p] (c : ZMod p)
       map_add' := twE6SplitTheta_add }
   exact ZMod.map_smul θ c s
 
-private theorem twE6SplitTheta_perm {p : ℕ} [NeZero p] (s : Fin Tag.F4.rank → ZMod p)
+public theorem twE6SplitTheta_perm {p : ℕ} [NeZero p] (s : Fin Tag.F4.rank → ZMod p)
     (i : Fin TwistTag.E6.tag.rank) :
     twE6SplitTheta p s (TwistTag.E6.perm i) = twE6SplitTheta p s i := by
   rw [twE6SplitTheta_apply, twE6SplitTheta_apply]
@@ -152,7 +146,7 @@ private def orbitRep (a : Fin Tag.F4.rank) : Fin TwistTag.E6.tag.rank :=
   if a.val = 0 then ⟨0, by decide⟩ else if a.val = 1 then ⟨2, by decide⟩
     else if a.val = 2 then ⟨3, by decide⟩ else ⟨1, by decide⟩
 
-private theorem exists_twE6SplitTheta_eq {p : ℕ} [NeZero p] {y : Fin TwistTag.E6.tag.rank → ZMod p}
+public theorem exists_twE6SplitTheta_eq {p : ℕ} [NeZero p] {y : Fin TwistTag.E6.tag.rank → ZMod p}
     (hy : ∀ i, y (TwistTag.E6.perm i) = y i) : ∃ s, twE6SplitTheta p s = y := by
   have key : ∀ i : Fin TwistTag.E6.tag.rank,
       orbitRep (orbitIdx i) = i ∨ orbitRep (orbitIdx i) = TwistTag.E6.perm i := by decide
@@ -198,7 +192,7 @@ theorem torusCoordHom_zetaVec_E6
     ((torusCoordHom TwistTag.E6.tag K (TableBExc.E6Three.zetaVec ζ hζ x) :
         torusGroup TwistTag.E6.tag K) : ModGL TwistTag.E6.tag K) =
       frameDiag (τ := TwistTag.E6.tag) ζ hζ x := by
-  rw [CFSG.RankThree.PartOne.TCX.Tri.torusCoordHom_eq_rootDiagUnit, frameDiag]
+  rw [HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit', frameDiag]
   congr 1
   funext j
   simp only [zpowMatrix, MonoidHom.coe_mk, OneHom.coe_mk, TableBExc.E6Three.zetaVec, frameCoord]

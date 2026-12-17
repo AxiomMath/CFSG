@@ -42,7 +42,7 @@ theorem mem_of_mem_classD_of_centralizes {T T₁ : Subgroup G} (hP : MaxPair T T
     have hNU : normIn U (conjSubgroup g⁻¹ T) = U := by
       unfold normIn
       exact inf_eq_left.2 hUN
-    rw [hNU, hh0, card_conjSubgroup] at hle
+    rw [hNU, hh0, RankThree.GF2n.Stroth80.natCard_conjSubgroup] at hle
     omega
 
 theorem false_of_commutator_subgroup [Finite G] {T T₁ : Subgroup G} (hP : MaxPair T T₁)
@@ -54,7 +54,7 @@ theorem false_of_commutator_subgroup [Finite G] {T T₁ : Subgroup G} (hP : MaxP
     (hED : ∀ k ∈ E, x * k ∈ classD T) : False := by
   obtain ⟨g, hg⟩ := hTx
   have hwcx : IsWC Tx := hg ▸ hP.wc.conj g
-  have hTxc : Nat.card Tx = 8 := by rw [hg, card_conjSubgroup, hTc]
+  have hTxc : Nat.card Tx = 8 := by rw [hg, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hTc]
   have hEN : E ≤ Subgroup.normalizer (Tx : Set G) := fun k hk =>
     hwcx.centralizer_le_normalizer hx hx1
       (Subgroup.mem_centralizer_iff.2 fun h hh => by

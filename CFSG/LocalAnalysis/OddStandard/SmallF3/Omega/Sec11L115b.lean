@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L114
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11T
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -50,7 +52,7 @@ theorem asc82Lemma115b_of (hp : Asc82Pre11) (h112 : Asc82Lemma112) : Asc82Lemma1
     simp
   have hSR : S ≤ R := hctx.S_le.trans hctx.T_le
   by_contra hRT
-  obtain ⟨y, hyR, hyN, hyT⟩ := CFSG.OddStandard.SmallF3.HarrisU33.S4A.exists_mem_normalizer_not_mem
+  obtain ⟨y, hyR, hyN, hyT⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two
     hctx.sylowR.2.1 (lt_of_le_of_ne hctx.T_le (fun h => hRT h.symm))
   have hyQ : y ∈ normalizer (secQ K1 K2 : Set G) := hctx.sylowR.1 hyR
   have htC : t ∈ secCTQ K1 K2 T := ⟨(sec11L114_cent_Q hp hctx).1, hctx.S_le htS⟩

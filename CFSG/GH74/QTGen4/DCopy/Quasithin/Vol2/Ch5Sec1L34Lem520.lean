@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem520
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,8 +48,8 @@ theorem stmt5_1_20_of_sqtk_F4
   have hKH : K ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_oTwoUpper H
 
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   have hdBorel : d ∈ borelL T L := hN.2.1.1 (hD₃ hdD₃)
   have hdL : d ∈ L := hdBorel.1
@@ -108,7 +115,7 @@ theorem stmt5_1_20_of_sqtk_F4
     le_normalizer_inf Subgroup.le_normalizer hh.T_le_normalizer
   have hTS : T ≤ Subgroup.normalizer (S : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hle : S ≤ S.comap (MulAut.conj t).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
@@ -120,7 +127,7 @@ theorem stmt5_1_20_of_sqtk_F4
     refine Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hVT hv, ?_⟩)
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact comm_of_mem_of_isElemAbelian hred.2.2.1 hw hv
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hred.2.2.1 hw hv
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
   have hJS : thompsonJ T ≤ S :=
     fun x hx => Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hJT hx, (hJ hx).2⟩)
@@ -134,7 +141,7 @@ theorem stmt5_1_20_of_sqtk_F4
       have heq : T ⊓ L = pCoreOf 2 L := le_antisymm h1 h2
       have hodd := hS.2.2
       have he : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-        exact map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥L)
+        exact map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥L)
       rw [heq, he, Subgroup.index, card_of_lieModel_L2 (by omega) hh.lie] at hodd
       apply hodd
       exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
@@ -169,8 +176,8 @@ theorem stmt5_1_20_of_sqtk_F4
       autOn_le_autOn V (Subgroup.zpowers_le.mpr hyTL.2)
     have hA₀el : IsElemAbelian 2 (autOn (Subgroup.zpowers y) V) := by
       refine ⟨⟨⟨fun a b => ?_⟩⟩, fun φ hφ => ?_⟩
-      · obtain ⟨g, hg, hga⟩ := mem_autOn_iff.mp a.2
-        obtain ⟨g', hg', hgb⟩ := mem_autOn_iff.mp b.2
+      · obtain ⟨g, hg, hga⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp a.2
+        obtain ⟨g', hg', hgb⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp b.2
         obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hg
         obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hg'
         have hc : g * g' = g' * g := Subtype.ext (by
@@ -179,7 +186,7 @@ theorem stmt5_1_20_of_sqtk_F4
         apply Subtype.ext
         show (a : MulAut ↥V) * b = b * a
         rw [← hga, ← hgb, ← map_mul, ← map_mul, hc]
-      · obtain ⟨g, hg, rfl⟩ := mem_autOn_iff.mp hφ
+      · obtain ⟨g, hg, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
         obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hg
         rw [← map_pow]
         apply A4.conjAct_eq_one_iff.mpr
@@ -200,7 +207,7 @@ theorem stmt5_1_20_of_sqtk_F4
         Nat.card_pos
       nlinarith
     have hV32 : 2 ^ m ≤ Nat.card V := by nlinarith
-    obtain ⟨k', hk'⟩ := (IsPGroup.iff_card).mp (isPGroup_of_isElemAbelian hred.2.2.1)
+    obtain ⟨k', hk'⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hred.2.2.1)
     have hk'5 : 5 ≤ k' := by
       by_contra hlt
       have : 2 ^ k' < 2 ^ 5 := Nat.pow_lt_pow_right (by norm_num) (by omega)
@@ -231,7 +238,7 @@ theorem stmt5_1_20_of_sqtk_F4
   have hHX : H ≤ Subgroup.normalizer (X : Set G) := by
     rw [eq_oTwoUpper_sup_of_isSylowTwoOf' (hh.isSylowTwoOf hTH)]
     refine sup_le (le_sup_left.trans Subgroup.le_normalizer) fun t ht => ?_
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hle : X ≤ X.comap (MulAut.conj t).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
@@ -290,7 +297,7 @@ theorem stmt5_1_20_of_sqtk_F4
     have : (2 : ℕ) ^ 0 < 2 ^ CFSG.Open.pRank 2 S := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
   have hEne : E ≠ ⊥ :=
-    omegaOneCenterOf_ne_bot ((hT2.to_le hST).to_le hJ4S) hJne
+    LocalAnalysis.WeakClosure81.omegaOneCenterOf_ne_bot' ((hT2.to_le hST).to_le hJ4S) hJne
   have hE2 : IsPGroup 2 E := (hT2.to_le hST).to_le
     ((Subgroup.closure_le _).mpr (fun x hx => hJ4S hx.1.1))
 
@@ -301,12 +308,12 @@ theorem stmt5_1_20_of_sqtk_F4
       thompsonJi_eq_of_le hpR hle' (le_sup_right : QL ≤ S)
     have hLTE : L ⊔ T ≤ Subgroup.normalizer (E : Set G) := by
       rw [hEdef, heq]
-      refine le_trans ?_ (normalizer_le_normalizer_omegaOneCenterOf _)
+      refine le_trans ?_ (Vol2.Ch11.SecA.normalizer_le_normalizer_omegaOneCenterOf _)
       refine le_trans ?_ (normalizer_le_normalizer_thompsonJi QL 4)
       rw [hQLeq]
       exact le_normalizer_pCoreOf 2 _
     have hloc : IsTwoLocal (Subgroup.normalizer (E : Set G)) := ⟨E, hEne, hE2, rfl⟩
-    obtain ⟨M', hM', hle''⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle''⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM'eq : M' = M := (hh.isUniqueM_F4 h331).2 M' ⟨hM', hLTE.trans hle''⟩
     exact hKM (((le_sup_left : K ≤ X).trans hEn).trans (hM'eq ▸ hle''))
 

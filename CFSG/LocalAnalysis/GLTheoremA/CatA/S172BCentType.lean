@@ -21,10 +21,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.LieType.Multipliers.U62Sylow
 import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreEven
 import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
@@ -38,6 +36,7 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -189,7 +188,7 @@ private theorem catalogIs_pSimple_top_orthDerived_minus_aux2
   obtain ⟨b, c, hirr, ⟨φ⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj m q hv hp
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.twistedD m q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fintype ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.twistedD m q, hv⟩) :=
     Fintype.ofFinite _
   have hK' : Fintype.card ↥(TauCeti.ValidLieTypeIndex.fixedField
@@ -293,30 +292,6 @@ section Top
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Q : QuadraticForm (ZMod 2) V}
 
-private theorem card_pSimple_glaLayer_top_orthDerived_aux1 {Q : Type} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-private theorem card_pSimple_glaLayer_top_orthDerived_aux2 {V : Type} [AddCommGroup V]
-    [Module (ZMod 2) V] [Nontrivial V] (H : Subgroup (V ≃ₗ[ZMod 2] V)) :
-    (CFSG.ClassicalGroups.Orthogonal.scalars (ZMod 2) V).subgroupOf H = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf] at hg
-  rw [Subgroup.mem_bot]
-  obtain ⟨c, hc⟩ := CFSG.ClassicalGroups.Orthogonal.mem_scalars.1 hg
-  have hc1 : c = 1 := by
-    rcases CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC.zmod_two_cases c with h | h
-    · exfalso
-      obtain ⟨v, hv⟩ := exists_ne (0 : V)
-      have h0 : (g : V ≃ₗ[ZMod 2] V) v = 0 := by rw [hc v, h, zero_smul]
-      exact hv ((g : V ≃ₗ[ZMod 2] V).injective (by rw [h0, map_zero]))
-    · exact h
-  apply Subtype.ext
-  ext v
-  rw [hc v, hc1]
-  simp
-
 private theorem card_pSimple_glaLayer_top_orthDerived_aux3 {G : Type} [Group G] [Finite G]
     (hsimple : IsSimpleGroup G) (hcenter : Subgroup.center G = ⊥) (h3 : 3 ∣ Nat.card G) :
     Nat.card (PSimple 3 (⊤ : Subgroup G)) = Nat.card G := by
@@ -378,8 +353,8 @@ theorem card_pSimple_glaLayer_top_orthDerived (hQ : (QuadraticMap.polarBilin Q).
     CFSG.RankThree.PartOne.exists_threeSingular_of_dim Q hQ hn hdim
   have hq : CFSG.IsQuasisimple ↥(orthDerived Q) := isQuasisimple_orthDerived hQ hT
   have hqOpen : CFSG.Open.IsQuasisimple ↥(orthDerived Q) :=
-    card_pSimple_glaLayer_top_orthDerived_aux1 hq
-  have hscal := card_pSimple_glaLayer_top_orthDerived_aux2 (V := V) (orthDerived Q)
+    LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq
+  have hscal := HardMathSupport.Solomon.Coordinator.mcltf_scalars_subgroupOf_eq_bot (V := V) (orthDerived Q)
   have hcenter : Subgroup.center ↥(orthDerived Q) = ⊥ := by
     obtain ⟨-, hc, -, -, -, -, -, -⟩ :=
       CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT

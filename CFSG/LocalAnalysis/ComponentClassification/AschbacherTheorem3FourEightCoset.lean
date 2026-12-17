@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightRankThree
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightPNormal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -52,7 +54,7 @@ variable {G T S Q H : Subgroup X} {g y : X}
     rcases hx with hx | hx
     · exact Or.inl (A.inv_mem hx)
     · right
-      have hw' : w⁻¹ = w := Elem47.inv_eq_of_sq hw2
+      have hw' : w⁻¹ = w := sq_eq_one_inv hw2
       have hww : w * w = 1 := by rw [← pow_two, hw2]
       obtain ⟨a, ha, rfl⟩ : ∃ a ∈ A, x = w * a := ⟨w⁻¹ * x, hx, by group⟩
       have hc : a⁻¹ * w = w * a⁻¹ := hwA _ (A.inv_mem ha)
@@ -155,7 +157,7 @@ theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {D R : Subgroup X
     have : (⟨x, hx⟩ : D) ∈ R' := htop ▸ Subgroup.mem_top _
     exact this
   obtain ⟨d, hdN, hdR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent R' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent R' hlt)
   refine ⟨d, d.2, hdR, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -197,7 +199,7 @@ theorem conj_mem_coset (c : ElemCtx G T S Q H g y) {u : X} (huS : u ∈ S) (huG 
     (hp : p ∈ S ⊓ G) :
     u⁻¹ * (p * u * p⁻¹) ∈ (T ⊔ rightConjugate T g) ⊓ G ⊓ Subgroup.centralizer (S : Set X) := by
   have e := c.elem
-  have hu' : u⁻¹ = u := Elem47.inv_eq_of_sq hu2
+  have hu' : u⁻¹ = u := sq_eq_one_inv hu2
   have hR : ∀ r ∈ (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) ⊓ G,
       u⁻¹ * (r * u * r⁻¹) ∈ (T ⊔ rightConjugate T g) ⊓ G ⊓ Subgroup.centralizer (S : Set X) := by
     intro r hr
@@ -241,7 +243,7 @@ theorem le_normalizer_cosetSub (c : ElemCtx G T S Q H g y) {u : X} (huS : u ∈ 
       rw [h2]
       exact A.mul_mem (c.conj_mem_coset huS huG huW hu2 hp) ha
   intro p hp
-  exact mem_normalizer_of_conj_le (hconj p hp)
+  exact keyRR_mem_normalizer_of (hconj p hp)
     (by simpa using hconj p⁻¹ (Subgroup.inv_mem _ hp))
 
 theorem le_normalizer_of_elem (c : ElemCtx G T S Q H g y)
@@ -308,7 +310,7 @@ theorem normalizer_R_le (c : ElemCtx G T S Q H g y) :
     rw [h2, sq_Z e hz]
     group
   intro n hn
-  exact mem_normalizer_of_conj_le (hconj n hn)
+  exact keyRR_mem_normalizer_of (hconj n hn)
     (by simpa using hconj n⁻¹ (Subgroup.inv_mem _ hn))
 
 theorem normalizer_P_le_R (c : ElemCtx G T S Q H g y) :

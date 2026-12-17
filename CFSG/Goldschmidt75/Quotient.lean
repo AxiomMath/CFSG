@@ -102,7 +102,7 @@ theorem normalizer_map (P : Sylow p G) {S : Subgroup G} (hSP : S ≤ P)
   obtain ⟨n, hn, hnle⟩ := exists_conjSub_le_of_le_sup P N hle hp
   rw [← conjSub_mul] at hnle
   have heq := conj_eq_of_conj_le hS hnle
-  refine ⟨g * n, mem_normalizer_of_conjSub_eq heq, ?_⟩
+  refine ⟨g * n, ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq heq, ?_⟩
   have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
   rw [map_mul, hn1, mul_one]
 

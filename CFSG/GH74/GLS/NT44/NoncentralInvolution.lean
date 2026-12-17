@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Defs
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
 import CFSG.GH74.GLS.Bg.Pu5.ZStructBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 namespace CFSG.GH74.GLS.NT44
 
@@ -31,7 +34,7 @@ theorem exists_involution_mem_sylow_not_mem_zStar_of_isL34Quotient
     apply hwZ
     rw [CFSG.ComponentClassification.GrSLit.zStarIn, Subgroup.mem_map]
     refine ⟨⟨w, hwK⟩, ?_, rfl⟩
-    rw [CFSG.ComponentClassification.Sol78.fusionZStar_eq_comap]
+    rw [ComponentClassification.GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
     have hhat :=
       (CFSG.GH74.GLS.Stage1.Thm4.Alt51.mem_zStar_iff_hat_mem_center
         (K := K) ⟨w, hwK⟩).1 hwmem
@@ -51,7 +54,7 @@ theorem exists_involution_mem_sylow_not_mem_zStar_of_isL34Quotient
     CFSG.GH74.GLS.Bg.Pu5.exists_conj_mem_of_isSylowOf' (K := K) (T := P) hP hwK
       ⟨1, by simpa using hworder⟩
   refine ⟨c * w * c⁻¹, hcwP, ?_, ?_⟩
-  · rw [CFSG.GH74.GLS.Bg.Pu5.orderOf_conj_eq' c w, hworder]
+  · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq c w, hworder]
   · intro hu
     have hcinv : c⁻¹ ∈ Subgroup.normalizer (K : Set G) :=
       Subgroup.le_normalizer (K.inv_mem hcK)

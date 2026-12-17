@@ -72,7 +72,7 @@ theorem Base.make_spec' {H HI : Array (Array V4)}
     rw [get1_ofFn, lJ_eq]; exact rowsMatrix_wRowsArr H HI hswJ hH hHI (lWord i)
   have hLI : ∀ i : Fin 6, rowsMatrix (get1 (Array.ofFn fun i =>
       wRowsArr H HI (FreeGroup.invRev (lWord i))) i) = toMat (lJ i)⁻¹ := fun i => by
-    rw [get1_ofFn, rowsMatrix_wRowsArr H HI hswJ hH hHI, wprod_invRev, lJ_eq]
+    rw [get1_ofFn, rowsMatrix_wRowsArr H HI hswJ hH hHI, OddStandard.ChengHeld.Model.wprod_invRev, lJ_eq]
   have hh : ∀ j : Fin 5, rowsMatrix (get1 (Array.ofFn fun j => wRowsArr
       (Array.ofFn fun i => wRowsArr H HI (lWord i))
       (Array.ofFn fun i => wRowsArr H HI (FreeGroup.invRev (lWord i))) (hWord j)) j) =
@@ -82,7 +82,7 @@ theorem Base.make_spec' {H HI : Array (Array V4)}
       (Array.ofFn fun i => wRowsArr H HI (lWord i))
       (Array.ofFn fun i => wRowsArr H HI (FreeGroup.invRev (lWord i)))
       (FreeGroup.invRev (hWord j))) j) = toMat (hgen j)⁻¹ := fun j => by
-    rw [get1_ofFn, rowsMatrix_wRowsArr _ _ lJ hL hLI, wprod_invRev]; rfl
+    rw [get1_ofFn, rowsMatrix_wRowsArr _ _ lJ hL hLI, OddStandard.ChengHeld.Model.wprod_invRev]; rfl
   have hW : ∀ i : Fin 2, rowsMatrix (get1 (Array.ofFn fun i => wRowsArr
       (Array.ofFn fun i => wRowsArr H HI (lWord i))
       (Array.ofFn fun i => wRowsArr H HI (FreeGroup.invRev (lWord i))) (wpWord i)) i) =
@@ -100,11 +100,11 @@ theorem Base.make_spec' {H HI : Array (Array V4)}
   refine ⟨hH, hHI, hL, hLI, hh, hhI, hW, fun i => ?_, fun i => ?_, fun i => ?_, hR,
     fun i m => ?_, hH 0, hH 3, hHI 3⟩
   · show rowsMatrix (get1 (Array.ofFn fun i => wRowsArr _ _ (FreeGroup.invRev (wpWord i))) i) = _
-    rw [get1_ofFn, rowsMatrix_wRowsArr _ _ lJ hL hLI, wprod_invRev]; rfl
+    rw [get1_ofFn, rowsMatrix_wRowsArr _ _ lJ hL hLI, OddStandard.ChengHeld.Model.wprod_invRev]; rfl
   · show rowsMatrix (get1 (Array.ofFn fun i => wRowsArr H HI (vWord i)) i) = _
     rw [get1_ofFn]; exact rowsMatrix_wRowsArr H HI hswJ hH hHI (vWord i)
   · show rowsMatrix (get1 (Array.ofFn fun i => wRowsArr H HI (FreeGroup.invRev (vWord i))) i) = _
-    rw [get1_ofFn, rowsMatrix_wRowsArr H HI hswJ hH hHI, wprod_invRev]; rfl
+    rw [get1_ofFn, rowsMatrix_wRowsArr H HI hswJ hH hHI, OddStandard.ChengHeld.Model.wprod_invRev]; rfl
   · show rowsMatrix (get2 (Array.ofFn fun i => Array.ofFn fun m => mulRows (get1 _ i)
       (get2 _ i m)) i m) = _
     rw [get2_ofFn, rowsMatrix_mulRows, hW i, hR i m, ← toMat_mul]; rfl
@@ -136,7 +136,7 @@ private theorem rows_wordInv {n : ℕ} {rs rsi : Array (Array V4)} {g : Fin n �
     (h : ∀ i : Fin n, rowsMatrix (get1 rs i) = toMat (g i))
     (hi : ∀ i : Fin n, rowsMatrix (get1 rsi i) = toMat (g i)⁻¹) (w : List (Fin n × Bool)) :
     rowsMatrix (wRowsArr rs rsi (FreeGroup.invRev w)) = toMat (wprod g w)⁻¹ := by
-  rw [rows_word h hi, wprod_invRev]
+  rw [rows_word h hi, OddStandard.ChengHeld.Model.wprod_invRev]
 
 private theorem eq_of_rows {X Y : Array V4} {g h : J} (hX : rowsMatrix X = toMat g)
     (hY : rowsMatrix Y = toMat h) (e : eqRows X Y = true) : g = h :=

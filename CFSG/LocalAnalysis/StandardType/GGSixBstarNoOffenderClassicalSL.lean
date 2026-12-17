@@ -360,7 +360,7 @@ theorem ggSixBstarNoOffenderOn_PSLSplitCoprime : GGSixBstarNoOffenderOn GGPSLSpl
   obtain ⟨A₀, hA₀⟩ := ggBstarToralPSLInput_holds G p B Bs x L D J m f ψ hctx hC hpq
   set ψ' := ψ.comp (InnerDiagA.conjSL A₀⁻¹) with hψ'
   have hker' := LinTorus.ker_comp_conjSL_le hker A₀⁻¹
-  have hrange' : ψ'.range = ψ.range := LinTorus.range_comp_conjSL ψ A₀⁻¹
+  have hrange' : ψ'.range = ψ.range := LinSemisimple.range_comp_conjSL ψ A₀⁻¹
   have hC' : Subgroup.centralizer (ψ'.range : Set G) = ⊥ := by
     rw [hrange']
     exact hCψ

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTwE6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterFieldAny
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8Five
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyPlane
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -35,18 +36,13 @@ theorem small_field_order_three {p c : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hc :
     · exact absurd (Nat.le_of_dvd (by norm_num) h) (by omega)
     · exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h
 
-theorem two_le_card_primePower (q : TauCeti.PrimePower) : 2 ≤ q.card := by
-  have := Nat.one_lt_pow q.exponent_pos.ne' q.prime_p.one_lt
-  rw [TauCeti.PrimePower.card_def]
-  omega
-
 theorem innerPlaneBalanceSmall_three_of {k : LieFamily}
     (h27 : ∀ (q : TauCeti.PrimePower) (hv : (excIndex k q).Valid), q.card = 2 →
       InnerPlaneBalance 7 (CatT ⟨excIndex k q, hv⟩))
     (h313 : ∀ (q : TauCeti.PrimePower) (hv : (excIndex k q).Valid), q.card = 3 →
       InnerPlaneBalance 13 (CatT ⟨excIndex k q, hv⟩)) : InnerPlaneBalanceSmall k 3 := by
   intro q hv p hp hp7 _ he hq3
-  have hq2 := two_le_card_primePower q
+  have hq2 := card_ge_two q
   rcases small_field_order_three hp hp7 (by omega) he with ⟨h2, rfl⟩ | ⟨h3, rfl⟩
   · exact h27 q hv h2
   · exact h313 q hv h3

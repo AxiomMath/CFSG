@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2CTests
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Root
 public import CFSG.Sporadic.Co1Block.TwoCCent
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.Co1B.C2047
 
 public section
 
@@ -38,7 +40,7 @@ theorem co1Cen2CBaseG_mem :
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hg
   have hmem : twoCQg l ∈ twoCQ := by
     rw [twoCQ_eq]
-    exact Subgroup.subset_closure ⟨l, by simpa [twoCQRows_length] using hl, rfl⟩
+    exact Subgroup.subset_closure ⟨l, by simpa [CertificateChecks.KernelCo1B.C2047.qRows_len] using hl, rfl⟩
   exact (Subgroup.mem_inf.mp (twoCQ_le hmem)).1
 
 theorem mem_twoCQ_of_comm
@@ -47,7 +49,7 @@ theorem mem_twoCQ_of_comm
       MRep (twoCRoots.getD i Native.one) (b i))
     {g : GL24} (hg : g ∈ GA ⊓ Subgroup.centralizer {cG})
     (hq : ∀ i < twoCRoots.length, g * b i = b i * g) : g ∈ twoCQ := by
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaC twoC_cent_check twoC_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check CertificateChecks.KernelCo1B.C2047.twoC_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE cG twoCD1 twoCBray = GA ⊓ Subgroup.centralizer {cG} := twoCE_eq
   rw [twoC_tower_prod, hE, card_cent_cG] at hT
@@ -59,16 +61,6 @@ theorem mem_twoCQ_of_comm
   rw [hTQ]
   exact mem_towerStab_of_lt hg _ hq
 
-theorem exists_of_forall₂ {α β : Type*} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) {a : α} (ha : a ∈ l₁) : ∃ b ∈ l₂, R a b := by
-  induction h with
-  | nil => exact absurd ha List.not_mem_nil
-  | @cons x y xs ys hxy _ ih =>
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨y, List.mem_cons_self, hxy⟩
-    · obtain ⟨b, hb, hab⟩ := ih ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
-
 theorem eq_one_or_eq_cG_of_scan
     {S : List Native.Rows}
     {SG : List GL24} (hS : List.Forall₂ MRep S SG)
@@ -78,7 +70,7 @@ theorem eq_one_or_eq_cG_of_scan
   simp only [co1QcScanOK, Bool.and_eq_true, Array.all_eq_true', List.all_eq_true] at hscan
   obtain ⟨hSvalid, hpts⟩ := hscan
   obtain ⟨f, hf, -, heq⟩ := CFSG.Sporadic.Co1Block.prodTree_closure_eq valHom valHom_injective
-    (qCheck_parts twoC_q_check).1 twoCQg (qRep_arr qRep_twoC)
+    (qCheck_parts CertificateChecks.KernelCo1B.C2047.twoC_q_check).1 twoCQg (qRep_arr qRep_twoC)
   have hgset : g ∈ (Subgroup.closure (twoCQg '' {l | l < twoCQRows.toArray.size}) :
       Set GL24) := by
     rw [← qSub_eq]
@@ -127,7 +119,7 @@ theorem co1_pWitness_cG
     PWitness GA E := by
   simp only [co1Cen2CCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hG, hP₁⟩, hP₂⟩, hw⟩, hscan⟩ := h
-  obtain ⟨br, hbr⟩ := exists_roots qRep_twoC twoC_q_check
+  obtain ⟨br, hbr⟩ := exists_roots qRep_twoC CertificateChecks.KernelCo1B.C2047.twoC_q_check
   have htg : List.Forall₂ MRep twoCRoots ((List.range twoCRoots.length).map br) :=
     forall₂_range_of_getD fun i hi => (hbr i hi).2
   have hrep := dag_rep rep_co1Cen2CBase (glob.map Native.decWord) hG

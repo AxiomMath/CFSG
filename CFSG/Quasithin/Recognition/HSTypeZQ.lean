@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Recognition.HSTypeSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.Quasithin.HSType
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.A4
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf_of_le_normalizer {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) =
-      Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem card_modEq_card_inf_centralizer_prime [Finite G] {A : Subgroup G} {y : G} {p : ℕ}
     (hp : p.Prime) (hy : y ^ p = 1) (hyA : y ∈ Subgroup.normalizer (A : Set G)) :
@@ -144,19 +128,11 @@ theorem z_eq_or_sq_of_mem_ZQ [Finite G] (h : HSSetting z V) {x : G} (hx : x ∈ 
   · exact Or.inl (h.eq_z_of_mem_ZQ hx hxx hx1).symm
   · exact Or.inr (h.eq_z_of_mem_ZQ ((hsZQ z).mul_mem hx hx) h4 hxx).symm
 
-theorem mem_conjugate_iff' {K : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate K g ↔ g * x * g⁻¹ ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hk
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
 theorem conjugate_ZQ_eq_of_ne_bot [Finite G] (h : HSSetting z V) {g : G}
     (hg : hsZQ z ⊓ CFSG.conjugate (hsZQ z) g ≠ ⊥) : CFSG.conjugate (hsZQ z) g = hsZQ z := by
   obtain ⟨⟨x, hxZ, hxZg⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hg
   have hx1' : x ≠ 1 := fun h1 => hx1 (Subtype.ext h1)
-  have hgx : g * x * g⁻¹ ∈ hsZQ z := mem_conjugate_iff'.mp hxZg
+  have hgx : g * x * g⁻¹ ∈ hsZQ z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxZg
   have hgx1 : g * x * g⁻¹ ≠ 1 := by
     intro h1
     apply hx1'
@@ -191,7 +167,7 @@ theorem conjugate_ZQ_eq_of_ne_bot [Finite G] (h : HSSetting z V) {g : G}
     calc g * z = g * z * g⁻¹ * g := by group
       _ = z * g := by rw [hgz])
   ext x
-  rw [mem_conjugate_iff']
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   exact ((Subgroup.mem_normalizer_iff.mp (h.H_le_normalizer_ZQ hgH) x)).symm
 
 theorem ZQ_le_centralizer_of_three [Finite G] (h : HSSetting z V) {y : G} (hyH : y ∈ hsH z)
@@ -283,7 +259,7 @@ theorem centralizer_Q_eq_ZQ_of_three [Finite G] (h : HSSetting z V) {y : G} (hyH
       ext x
       exact ⟨fun hx => ⟨hx.2, hx.1.2⟩, fun hx => ⟨⟨h.two.le hx.1, hx.2⟩, hx.1⟩⟩
     have hCN : C ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans h.Q_le_M
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hCN
+    have hprod := card_sup_mul_card_inf_of_normalizes hCN
     rw [hCV, Nat.card_zpowers, h.orderOf_z, h16, h.card_V] at hprod
     have hsupQ : C ⊔ V = hsQ z := Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left h.two.le)
       (by rw [h.card_Q]; omega)

@@ -38,7 +38,7 @@ theorem isBorelCandidate_closureIdentityComponent (P : Subgroup (WithConv (H →
   let QC := TauCeti.FiniteTypeCommHopfAlgCat.quotient H (closureIdentityComponent H P)
   let : IsDomain QC := isDomain_quotient_closureIdentityComponent H P
   refine TauCeti.HopfIdeal.IsBorelCandidate.mk ?_ ?_ ?_
-  · exact TauCeti.smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k _
+  · exact TauCeti.smoothCommHopfAlgProperty_of_perfectField_of_isReduced k _
   · exact (TauCeti.geometricallyConnectedCommHopfAlgProperty_iff_connectedSpace k _).mpr
       inferInstance
   · apply geometricallySolvable_of_isSolvable_points

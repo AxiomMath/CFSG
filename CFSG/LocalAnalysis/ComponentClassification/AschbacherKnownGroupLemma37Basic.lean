@@ -42,17 +42,17 @@ theorem mem_sup_zpowers_iff {H : Subgroup G} {b : G} (hb : b ∈ normalizer (H :
       rw [this]
       exact H.mul_mem hconj (hsq _)
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : g = b * (b⁻¹ * g) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left h)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left h)
 
 theorem card_sup_zpowers [Finite G] {H : Subgroup G} {b : G}
     (hb : b ∈ normalizer (H : Set G)) (hb2 : b ^ 2 ∈ H) (hbH : b ∉ H) :
     Nat.card (H ⊔ zpowers b : Subgroup G) = 2 * Nat.card H := by
   set K := H ⊔ zpowers b with hK
   have hHK : H ≤ K := le_sup_left
-  have hbK : b ∈ K := mem_sup_right (mem_zpowers b)
+  have hbK : b ∈ K := Subgroup.mem_sup_right (mem_zpowers b)
   have hidx : (H.subgroupOf K).index = 2 := by
     rw [index_eq_two_iff]
     refine ⟨⟨b, hbK⟩, fun g => ?_⟩
@@ -88,7 +88,7 @@ theorem exists_mem_normalizer_sq [Finite G] {P X : Subgroup G} (hP : IsPGroup 2 
     exact this
   have : Group.IsNilpotent P := hP.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := P) X' hlt
-  obtain ⟨g, hgN, hgX⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨g, hgN, hgX⟩ := exists_mem_notMem_of_lt hnc
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP g
   have hex : ∃ j : ℕ, g ^ (2 ^ j) ∈ X' := ⟨k, by rw [← hk, pow_orderOf_eq_one]; exact one_mem _⟩
   set j := Nat.find hex with hj

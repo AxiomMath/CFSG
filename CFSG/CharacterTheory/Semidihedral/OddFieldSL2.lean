@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.OddLinearNormals
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOneClassification
 public import CFSG.CharacterTheory.Semidihedral.QuaternionAutomorphismLifting
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -198,14 +199,6 @@ theorem quaternionHom_injective (h2 : (2 : F) ≠ 0)
     ⟨MonoidHom.rangeRestrict_injective_iff.mpr (quaternionHom_injective F h2 a b hab),
       MonoidHom.rangeRestrict_surjective _⟩).symm
 
-theorem quaternionEight_noncommutative : ¬IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  have he := isMulCommutative_iff.mp h
-    (QuaternionGroup.a (1 : ZMod 4)) (QuaternionGroup.xa (0 : ZMod 4))
-  have hn : (QuaternionGroup.a (1 : ZMod 4) : QuaternionGroup 2) *
-      QuaternionGroup.xa 0 ≠ QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by decide
-  exact hn he
-
 section FiniteField
 
 variable [Finite F]
@@ -250,7 +243,7 @@ theorem twoRank_le_one (hodd : Odd (Nat.card F)) :
   change Nat.card E ≤ 2 at hle
   rw [hcard] at hle
   by_contra hn
-  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right' (by omega) (by omega)
+  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right (by omega) (by omega)
   norm_num at hlarge
   omega
 
@@ -311,3 +304,91 @@ theorem odd_field_involution_structure (hodd : Odd (Nat.card F)) :
 end FiniteField
 
 end CFSG.Semidihedral.OddFieldSL2
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T3CII.T3S
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F] [Finite F]
+
+public theorem _root_.CFSG.ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one (hodd : Odd (Nat.card F)) {x : SL(2, F)} (hx : x * x = 1) :
+    x = 1 ∨ x = -1 := by
+  have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
+  exact CFSG.Semidihedral.OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self F h2 x
+    (inv_eq_of_mul_eq_one_right hx)
+
+end CFSG.ClassicalInvolution.Asc77.T3CII.T3S
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81
+open Matrix
+open CFSG.Semidihedral.OddFieldSL2
+variable {F : Type} [Field F]
+
+public theorem matrix_rel_of_sl (α β : SpecialLinearGroup (Fin 2) F) (hαα : α * α = minusIdentity F)
+    (hββ : β * β = minusIdentity F) (hβα : β * α = α * β * minusIdentity F) :
+    (α : Matrix (Fin 2) (Fin 2) F) * α = -1 ∧ (β : Matrix (Fin 2) (Fin 2) F) * β = -1 ∧
+      (β : Matrix (Fin 2) (Fin 2) F) * α = -((α : Matrix (Fin 2) (Fin 2) F) * β) := by
+  have hneg : ((minusIdentity F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
+    rw [minusIdentity_matrix]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
+  refine ⟨?_, ?_, ?_⟩
+  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hαα
+    simpa [hneg] using this
+  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hββ
+    simpa [hneg] using this
+  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hβα
+    simpa [hneg] using this
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81
+
+namespace CFSG.RankThree.PartTwo.Sec14.Wales1411W
+open CFSG
+open scoped commutatorElement
+variable {M : Type} [Group M] [Finite M]
+
+omit [Finite M] in
+public theorem _root_.CFSG.ASVolI.burnsideF4k_pCoreOf_subgroupOf (p : ℕ) {N X : Subgroup M} (hX : X ≤ N) :
+    (CFSG.Open.pCoreOf p (X.subgroupOf N)).map N.subtype = CFSG.Open.pCoreOf p X := by
+  let e : ↥(X.subgroupOf N) ≃* ↥X := Subgroup.subgroupOfEquivOfLe hX
+  have h1 := CFSG.pCore_map_iso p e
+  unfold CFSG.Open.pCoreOf
+  rw [Subgroup.map_map, ← h1, Subgroup.map_map]
+  congr 1
+
+end CFSG.RankThree.PartTwo.Sec14.Wales1411W
+
+namespace CFSG.Quasithin.Dickson
+
+public theorem card_psl2_five :
+    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) = 60 := by
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have hF : Nat.card (ZMod 5) = 5 ^ 1 := by rw [Nat.card_zmod, pow_one]
+  rw [CFSG.GorensteinWalter.psl2_card_formula (ZMod 5) ⟨5, 1, by norm_num, by decide, le_rfl, hF⟩,
+    Nat.card_zmod]
+  norm_num
+
+end CFSG.Quasithin.Dickson
+
+namespace CFSG.ComponentClassification.RankTwoOddLie
+open scoped MatrixGroups commutatorElement
+variable {F : Type*} [Field F]
+
+public theorem ringChar_ne_two_of_odd [Finite F] (hF : Odd (Nat.card F)) : ringChar F ≠ 2 := by
+  intro h
+  apply CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hF
+  have := ringChar.Nat.cast_ringChar (R := F)
+  rw [h] at this
+  exact_mod_cast this
+
+end CFSG.ComponentClassification.RankTwoOddLie
+
+namespace CFSG.ClassicalInvolution
+open scoped MatrixGroups commutatorElement
+variable {F : Type*} [Field F]
+
+public theorem sl2_neg_one_ne_one [Finite F] (hodd : Odd (Nat.card F)) : (-1 : SL(2, F)) ≠ 1 :=
+  CFSG.Semidihedral.OddFieldSL2.minusIdentity_ne_one F
+    (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd)
+
+end CFSG.ClassicalInvolution

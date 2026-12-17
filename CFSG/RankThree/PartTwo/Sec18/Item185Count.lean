@@ -65,6 +65,9 @@ import Certificates.Certificate43
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -318,16 +321,11 @@ private theorem exists_elemAbelian_of_three {Y : Type*} [Group Y] [Finite Y] {p 
     hind).trans hcard⟩
 
 omit [Finite G] in
-private theorem mk_eq_one_iff {M : Subgroup G} (m : M) :
-    QuotientGroup.mk' (CFSG.pCore 2 M) m = 1 ↔ (m : G) ∈ CFSG.Open.pCoreOf 2 M := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, CFSG.mem_openPCoreOf_iff]
-
-omit [Finite G] in
 private theorem mk_comm_iff {M : Subgroup G} (a b : M) :
     QuotientGroup.mk' (CFSG.pCore 2 M) a * QuotientGroup.mk' (CFSG.pCore 2 M) b =
         QuotientGroup.mk' (CFSG.pCore 2 M) b * QuotientGroup.mk' (CFSG.pCore 2 M) a ↔
       (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 M := by
-  have h := mk_eq_one_iff (a * b * a⁻¹ * b⁻¹)
+  have h := Quasithin.C22Pf.mk_eq_one_iff (a * b * a⁻¹ * b⁻¹)
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
   exact h
 
@@ -366,7 +364,7 @@ private theorem goodElt_image {M J : Subgroup G} (hJ : J ∈ oTwoComponentsIn M)
     refine ((mk_comm_iff (⟨y, hJM hyJ⟩ ^ p) m).mpr ?_).symm
     rw [Subgroup.coe_pow]
     exact hpow _ (Subgroup.mem_subgroupOf.mp hm)
-  · rw [← map_pow, mk_eq_one_iff, Subgroup.coe_pow]
+  · rw [← map_pow, Quasithin.C22Pf.mk_eq_one_iff, Subgroup.coe_pow]
     exact hN
 
 private theorem exists_lift_of_quotient {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -439,19 +437,10 @@ private theorem goodElt_conj {M K : Subgroup G} {p : ℕ} {y g : G} (hg : g ∈ 
     exact (key _).mpr (hcen k₀ hk₀)
 
 omit [Finite G] in
-private theorem map_conj_mul (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private theorem map_conj_eq_iff_mem (K : Subgroup G) (a b : G) :
+public theorem map_conj_eq_iff_mem (K : Subgroup G) (a b : G) :
     K.map (MulAut.conj b).toMonoidHom = K.map (MulAut.conj a).toMonoidHom ↔
       a⁻¹ * b ∈ Subgroup.normalizer (K : Set G) := by
-  have key := map_conj_mul K a (a⁻¹ * b)
+  have key := conj_map_mul K a (a⁻¹ * b)
   rw [mul_inv_cancel_left] at key
   have hinj : Function.Injective (MulAut.conj a).toMonoidHom :=
     fun x y h => (MulAut.conj a).injective h
@@ -460,9 +449,9 @@ private theorem map_conj_eq_iff_mem (K : Subgroup G) (a b : G) :
   · intro h
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
   · intro h
-    exact CFSG.RankThree.PartTwo.Late.map_conj_eq_of_mem_normalizer h
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 h
 
-private theorem index_inf_normalizer_le {M K U : Subgroup G} (hUM : U ≤ M) :
+public theorem index_inf_normalizer_le {M K U : Subgroup G} (hUM : U ≤ M) :
     ((U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U).index ≤
       {K' : Subgroup G | ∃ g ∈ M, K' = K.map (MulAut.conj g).toMonoidHom}.ncard := by
   have hmem : ∀ a b : U, a⁻¹ * b ∈ (U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U ↔
@@ -530,25 +519,7 @@ theorem le_normalizer_of_ncard_le_two {M K : Subgroup G} (_hK : K ∈ oTwoCompon
     exact Subgroup.mem_top _
   exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hmem)).2
 
-private theorem irr_three_le_index {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup Γ} {a b c : Γ}
-    (hab : a⁻¹ * b ∉ S) (hac : a⁻¹ * c ∉ S) (hbc : b⁻¹ * c ∉ S) : 3 ≤ S.index := by
-  let F : Fin 3 → Γ ⧸ S := ![(a : Γ ⧸ S), (b : Γ ⧸ S), (c : Γ ⧸ S)]
-  have hF : Function.Injective F := by
-    intro i j hij
-    fin_cases i <;> fin_cases j
-    · rfl
-    · exact absurd (QuotientGroup.eq.mp hij) hab
-    · exact absurd (QuotientGroup.eq.mp hij) hac
-    · exact absurd (QuotientGroup.eq.mp hij.symm) hab
-    · rfl
-    · exact absurd (QuotientGroup.eq.mp hij) hbc
-    · exact absurd (QuotientGroup.eq.mp hij.symm) hac
-    · exact absurd (QuotientGroup.eq.mp hij.symm) hbc
-    · rfl
-  have h := Nat.card_le_card_of_injective F hF
-  simpa [Subgroup.index] using h
-
-private theorem irr_dichotomy {Kc R : Subgroup G} (hR : (R.subgroupOf Kc).index ≤ 2) {k₀ k : G}
+public theorem irr_dichotomy {Kc R : Subgroup G} (hR : (R.subgroupOf Kc).index ≤ 2) {k₀ k : G}
     (hk₀ : k₀ ∈ Kc) (hk : k ∈ Kc) (hk₀R : k₀ ∉ R) : k ∈ R ∨ k₀⁻¹ * k ∈ R := by
   by_contra hcon
   push Not at hcon
@@ -560,74 +531,20 @@ private theorem irr_dichotomy {Kc R : Subgroup G} (hR : (R.subgroupOf Kc).index 
       (by simpa [Subgroup.mem_subgroupOf] using hk₀kR)
   omega
 
-private theorem irr_quaternion_exists {Γ : Type} [Group Γ] {Φ ΦR : Subgroup Γ}
-    (g : QuaternionGroup 2 →* Γ) (hg : Function.Injective g) (hΦ : ∀ x, g x ∈ Φ)
-    (hdich : ∀ σ ∈ Φ, ∀ τ ∈ Φ, σ ∉ ΦR → τ ∈ ΦR ∨ σ⁻¹ * τ ∈ ΦR) :
-    ∃ x : QuaternionGroup 2, g x ∈ ΦR ∧ g x ^ 2 ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsq : ∀ x : QuaternionGroup 2, x ^ 2 ≠ 1 → g x ^ 2 ≠ 1 := by
-    intro x hx h
-    apply hx
-    apply hg
-    rw [map_pow, h, map_one]
-  have hi2 : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
-  have hj2 : (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
-  have hij2 : ((QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0) ^ 2 ≠ 1 := by
-    decide
-  have hgi : g (QuaternionGroup.a 1) ∉ ΦR := fun h => hsq _ hi2 (hcon _ h)
-  have hgj : g (QuaternionGroup.xa 0) ∉ ΦR := fun h => hsq _ hj2 (hcon _ h)
-  have hgij : g (QuaternionGroup.a 1 * QuaternionGroup.xa 0) ∉ ΦR :=
-    fun h => hsq _ hij2 (hcon _ h)
-  have hr : (g (QuaternionGroup.a 1))⁻¹ * g (QuaternionGroup.xa 0) ∈ ΦR := by
-    rcases hdich _ (hΦ (QuaternionGroup.a 1)) _ (hΦ (QuaternionGroup.xa 0)) hgi with h | h
-    · exact absurd h hgj
-    · exact h
-  have hii : g (QuaternionGroup.a 1) * g (QuaternionGroup.a 1) ∈ ΦR := by
-    rcases hdich _ (hΦ (QuaternionGroup.a 1)) _
-        (Φ.mul_mem (hΦ (QuaternionGroup.a 1)) (hΦ (QuaternionGroup.a 1))) hgi with h | h
-    · exact h
-    · rw [inv_mul_cancel_left] at h
-      exact absurd h hgi
-  have hprod : g (QuaternionGroup.a 1 * QuaternionGroup.xa 0) ∈ ΦR := by
-    rw [map_mul]
-    have e : g (QuaternionGroup.a 1) * g (QuaternionGroup.xa 0) =
-        (g (QuaternionGroup.a 1) * g (QuaternionGroup.a 1)) *
-          ((g (QuaternionGroup.a 1))⁻¹ * g (QuaternionGroup.xa 0)) := by group
-    rw [e]
-    exact ΦR.mul_mem hii hr
-  exact hgij hprod
-
 omit [Finite G] in
-private theorem irr_isElemAbelian_inf {X : Subgroup G} (hX : CFSG.Assembly.IsElemAbelian 3 X)
-    (L : Subgroup G) : CFSG.Assembly.IsElemAbelian 3 (X ⊓ L) :=
-  ⟨⟨⟨fun a b => Subtype.ext (show (a : G) * b = b * a from
-      congrArg (Subtype.val : X → G) (hX.1.is_comm.comm ⟨a, a.2.1⟩ ⟨b, b.2.1⟩))⟩⟩,
-    fun x hx => hX.2 x hx.1⟩
-
-omit [Finite G] in
-private theorem irr_pow_apply {X : Subgroup G} {k : G} (hN : k ∈ Subgroup.normalizer (X : Set G))
-    (n : ℕ) (x : X) : ((X.normalizerMonoidHom ⟨k, hN⟩ ^ n) x : G) = k ^ n * x * (k ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', MulAut.mul_apply, Sec4.normalizerMonoidHom_apply_coe, ih]
-    group
-
-omit [Finite G] in
-private theorem irr_pow_eq_one_iff {X : Subgroup G} {k : G}
+public theorem irr_pow_eq_one_iff {X : Subgroup G} {k : G}
     (hN : k ∈ Subgroup.normalizer (X : Set G)) (n : ℕ) :
     X.normalizerMonoidHom ⟨k, hN⟩ ^ n = 1 ↔ ∀ x : X, k ^ n * x * (k ^ n)⁻¹ = x := by
   constructor
   · intro h x
-    have hx := irr_pow_apply hN n x
+    have hx := normalizerMonoidHom_pow_apply hN n x
     rw [h, MulAut.one_apply] at hx
     exact hx.symm
   · intro h
     apply MulEquiv.ext
     intro y
     apply Subtype.ext
-    rw [irr_pow_apply hN n y, MulAut.one_apply]
+    rw [normalizerMonoidHom_pow_apply hN n y, MulAut.one_apply]
     exact h y
 
 theorem isIrreducibleOn_normalizer_inf {A M H : Subgroup G} {c : G} {P : Subgroup G}

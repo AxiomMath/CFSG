@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorDefs
 public import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 @[expose] public section
 
@@ -34,7 +35,7 @@ def GGTBTorD : Prop :=
       (lab.tag = .twD ∧ p ∣ 2 ^ lab.n + 1 ∧ Odd lab.rank)) →
       LargeEvenLabelAll lab fun R _ I _ =>
         GGTorusTorW p (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-          (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank) R I
+          ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD lab.rank) R I
 
 def GGTBTorDHigh : Prop :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ lab : LargeEvenLabel, LargeEvenInLambda2 lab →
@@ -43,7 +44,7 @@ def GGTBTorDHigh : Prop :=
       (lab.tag = .twD ∧ p ∣ 2 ^ lab.n + 1 ∧ Odd lab.rank)) →
       LargeEvenLabelAll lab fun R _ I _ =>
         GGTorusTorW p (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-          (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank) R I
+          ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD lab.rank) R I
 
 theorem GGTBTorD.high (h : GGTBTorD) : GGTBTorDHigh :=
   fun p hp hp2 lab hlab _ hrow => h p hp hp2 lab hlab hrow
@@ -54,7 +55,7 @@ def GGTBTorDHighNonsplit : Prop :=
     ((lab.tag = .D ∧ Even lab.rank) ∨ (lab.tag = .twD ∧ Odd lab.rank)) →
       LargeEvenLabelAll lab fun R _ I _ =>
         GGTorusTorW p (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-          (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank) R I
+          ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD lab.rank) R I
 
 theorem GGTBTorD.highNonsplit (h : GGTBTorD) : GGTBTorDHighNonsplit := by
   intro p hp hp2 lab hlab _ hplus htag
@@ -121,18 +122,6 @@ theorem ggCartan_ker_zero_of_not_dvd_det {ι : Type} [Fintype ι] [DecidableEq �
   simp only [Matrix.mulVec, dotProduct, Cp, RingHom.mapMatrix_apply, Matrix.map_apply,
     eq_intCast, Pi.zero_apply, mul_zero, Finset.sum_const_zero]
   exact hc j
-
-theorem ggTor_not_dvd_small {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d : ℤ}
-    (hd : d = 1 ∨ d = 2 ∨ d = 4) : ¬ (p : ℤ) ∣ d := by
-  rintro h
-  have h4 : (p : ℤ) ∣ 4 := by
-    rcases hd with rfl | rfl | rfl
-    · exact h.trans (by norm_num)
-    · exact h.trans (by norm_num)
-    · exact h
-  have h4' : p ∣ 2 * 2 := by exact_mod_cast h4
-  rcases hp.dvd_mul.1 h4' with h2 | h2 <;>
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
 
 theorem ggCartanAInd_ker_zero {p N : ℕ} [hp : Fact p.Prime] (hpN : ¬ p ∣ N + 1) :
     ∀ c : Fin N → ZMod p, (∀ j, ∑ k, (CartanMatrix.A N j k : ZMod p) * c k = 0) → c = 0 :=

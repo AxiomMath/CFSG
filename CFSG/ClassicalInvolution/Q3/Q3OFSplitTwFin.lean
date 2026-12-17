@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3OFSplitTwSpin
 public import CFSG.ClassicalInvolution.AschTight.S19KUni
 public import CFSG.ClassicalInvolution.AschTight.S19KUniFL
 public import CFSG.ClassicalInvolution.Q3.Q3OFSplitTri
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -50,7 +51,7 @@ theorem oddCoreIn_layer_fixed_le_of_conj_N [Finite ι] (hR : RouteD3Setup K z)
   have hK₁b : K₁ ∈ centralizingMembers (conjClass3 K) {g * z₁ * g⁻¹} := ⟨h.mem₁, hKb⟩
   rw [centralizingMembers_conj hΩ.conjInvariant g z₁] at hK₁b
   obtain ⟨K', hK'm, hK'eq⟩ := hK₁b
-  obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K', hK'm, rfl⟩)
+  obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K', hK'm, rfl⟩)
   have hjeq : j = i := by
     by_contra hji
     obtain ⟨m', hm'⟩ := hΩ.classical K' hK'm.1
@@ -91,7 +92,7 @@ theorem oddCoreIn_layer_fixed_le_of_conj_N [Finite ι] (hR : RouteD3Setup K z)
       _ = g⁻¹ * ((z₁ * z₂) * (g * y * g⁻¹)) * g := by rw [hc]
       _ = g⁻¹ * (z₁ * z₂) * g * y := by group
   have hO' := oddCoreIn_layer_fixed_le_of_components hΩ.conjInvariant ModelFacts.modelClauseZero
-    m11Facts hab ha2 D fun j => by
+    MilestoneAssembly.m11Facts hab ha2 D fun j => by
       by_cases hji : j = i
       · subst hji
         rcases hk with hk | hk
@@ -150,7 +151,7 @@ theorem parityAt_of_kleinAt (h : EdgeData K K₁ K₂ z₁ z₂)
     ParityAt K K₁ z₁ z₂ := by
   obtain ⟨M₁, M₂, w₁, hM₁, hM₂, c₁, c₂, hK₁, hcomm, -⟩ := hKl
   have hxx : z₁ * z₂ = z₂ * z₁ := h.mul_comm₁₂
-  have hw1 : w₁ * w₁ = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two c₁.orderOf_eq_two
+  have hw1 : w₁ * w₁ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf c₁.orderOf_eq_two
   have hK₁₂ : K₁ ≤ Subgroup.centralizer ({z₂ * w₁} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -223,7 +224,7 @@ theorem parityAt_and_mf_of_N [Finite ι] (hR : RouteD3Setup K z)
           (by rw [hk]; exact kleinData_trialityD4 hadm)), by rw [hk]; exact hTD4⟩
     · push Not at hexc
       obtain ⟨hG2', hD4⟩ := hexc
-      rcases tag_cases3 hfund hadm hG2' hD4 (not_psl_two_of_admissible hadm) with hconn | hsmall
+      rcases tag_cases3 hfund hadm hG2' hD4 (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) with hconn | hsmall
       · exact (false_of_connected_third hR hnab h hN hXN D hi hk hfund hadm hG2' hD4 hconn).elim
       · rcases hsmall with ⟨ht, hn3⟩ | hlisted
         · subst hn3
@@ -275,7 +276,7 @@ theorem alphaCore_edge_eq_bot_of_twin_N (hOA : OddAutLayerRigidHyp) (hR : RouteD
     (hTw : TwinKindsMF) : alphaCore (Subgroup.closure ({z₁, z₂} : Set G)) = ⊥ := by
   obtain ⟨ι, hι, ⟨D⟩⟩ := h.exists_lieSystem_z₁ hR hnab
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
-  obtain ⟨i, hi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
+  obtain ⟨i, hi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
   have hP := involutionOddCore_prod_eq_bot_of_N hOA hR hnab h hN hXN D hi hG2 hTD4 hTw
   have hlay := oddCoreIn_centralizingLayer_le hR.inClass.conjInvariant (z₁ * z₂)
   rw [hP] at hlay

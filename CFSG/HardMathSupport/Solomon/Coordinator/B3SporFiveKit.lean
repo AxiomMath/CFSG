@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Model
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BMShape
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.RankThree.PartOne.KS.Lines
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,7 +30,7 @@ theorem b3SporPair_of_model_prime {name : TauCeti.SporadicName} {p : ℕ} (hp : 
   let e : S ≃* M := he.some.trans hM.some.symm
   have ho : orderOf (e s) = p := by simp [hs]
   have h1 := h (e s) ho
-  rw [← map_centralizer_mulEquiv e s] at h1
+  rw [← map_centralizer_singleton_eq e s] at h1
   exact (b3Phi_map_iff hp e.toMonoidHom e.injective).1 h1
 
 section Ambient
@@ -82,7 +87,7 @@ theorem b3Phi_of_lines (hp : p.Prime) {P Q : Subgroup G} (hQP : Q ≤ P)
     ∀ y ∈ P, orderOf y = p → B3Phi p (Subgroup.centralizer ({y} : Set G) ⊓ P) := by
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   set t := g⁻¹ * y * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
@@ -159,7 +164,7 @@ theorem gLAPPrimeCoreOf_le_inf_centralizer (hp : p.Prime) {C L : Subgroup G} (hL
   intro r hr
   refine Subgroup.mem_inf.2 ⟨GLAPPrimeCoreOf_le C hr, Subgroup.mem_centralizer_iff.2 fun l hl => ?_⟩
   refine (commute_of_mem_gLAPPrimeCoreOf_of_perfect hp hLC hLn
-    (commutator_eq_self_of_commutator_eq_top hL.1) ?_ hr l hl).symm
+    (commutator_self_eq_of_commutator_eq_top hL.1) ?_ hr l hl).symm
   intro M hML hMn hcop m hm l' hl'
   rcases commute_or_eq_of_isQuasisimple hL hML hMn with h | h
   · exact h m hm l' hl'
@@ -278,7 +283,7 @@ theorem isQuasisimple_of_simple_subgroup {D : Subgroup G} (hDs : IsSimpleGroup �
   have := hDs
   obtain ⟨g, hg, h, hh, hne⟩ := hnab
   exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-    (CFSG.RankThree.PartOne.isQuasisimple_of_isSimpleGroup
+    (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple
       ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩)
 
 theorem gLAPPrimeCoreOf_eq_bot_of_record_pgroup (hp : p.Prime) {C A : Subgroup G} (hAC : A ≤ C)

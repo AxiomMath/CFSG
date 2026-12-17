@@ -10,12 +10,8 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho q : G}
 
-omit [Finite G] in
-private lemma fzc_sy3_z_mem_fourGrp : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
 private lemma fzc_sy3_z_sq (h : Ctx0 t L S x₁ x₂ lam rho) : ((x₁ * x₂) ^ 2) ^ 2 = 1 :=
-  (WreathRel.fourGrp_eq_omega h.wreath).2.1.2 ((x₁ * x₂) ^ 2) fzc_sy3_z_mem_fourGrp
+  (WreathRel.fourGrp_eq_omega h.wreath).2.1.2 ((x₁ * x₂) ^ 2) z3_mem
 
 private lemma fzc_sy3_lam_z (h : Ctx0 t L S x₁ x₂ lam rho) :
     lam * (x₁ * x₂) ^ 2 * lam⁻¹ = (x₁ * x₂) ^ 2 := by
@@ -31,7 +27,7 @@ private lemma fzc_sy3_lam_z (h : Ctx0 t L S x₁ x₂ lam rho) :
 theorem fzc_sy3_exists_a (_h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ x₂ lam rho)
     (hK : twoCore t = zpowers q) (hqt : q ^ 2 = t) (ht : t ∈ fzP t x₁ x₂ rho) :
     ∃ a ∈ fzP t x₁ x₂ rho, a * t * a⁻¹ = t * (x₁ * x₂) ^ 2 := by
-  obtain ⟨r, hr, hrt⟩ := hq.R_orbit_t _ fzc_sy3_z_mem_fourGrp
+  obtain ⟨r, hr, hrt⟩ := hq.R_orbit_t _ z3_mem
   rcases fzc_sy3_R_cos hq hK hqt ht r hr with hp | hp
   · exact ⟨r, hp, hrt⟩
   · refine ⟨r * q⁻¹, hp, ?_⟩
@@ -45,7 +41,7 @@ theorem fzc_sy3_a_notin (h : Ctx0 t L S x₁ x₂ lam rho) {a : G}
   intro ha
   have haW : a ∈ ctxW t x₁ x₂ := fzc_sy3_Wp_le_W h ha
   have htW : t ∈ ctxW t x₁ x₂ := fzc_sy2_t_mem h
-  have hcomm : a * t = t * a := fzc_sy2_W_comm h a haW t htW
+  have hcomm : a * t = t * a := S4A.p2_commW h a haW t htW
   have h1 : a * t * a⁻¹ = t := by rw [hcomm]; group
   have h2 : t * (x₁ * x₂) ^ 2 = t * 1 := by rw [← hat, h1, mul_one]
   exact fzc_sy3_z_ne_one h (mul_left_cancel h2)
@@ -72,13 +68,13 @@ theorem fzc_sy3_lam_a_Wp (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S 
       _ = t * (x₁ * x₂) ^ 2 := by rw [hlt, hlz]
   have hzcomm : a⁻¹ * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * a⁻¹ := by
     have hc : a * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * a :=
-      hq.R_cent_fourGrp a haR ((x₁ * x₂) ^ 2) fzc_sy3_z_mem_fourGrp
+      hq.R_cent_fourGrp a haR ((x₁ * x₂) ^ 2) z3_mem
     calc a⁻¹ * (x₁ * x₂) ^ 2 = a⁻¹ * ((x₁ * x₂) ^ 2 * a) * a⁻¹ := by group
       _ = a⁻¹ * (a * (x₁ * x₂) ^ 2) * a⁻¹ := by rw [← hc]
       _ = (x₁ * x₂) ^ 2 * a⁻¹ := by group
   have h1 : t = (a⁻¹ * t * a) * (x₁ * x₂) ^ 2 := by
     have hc : a * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * a :=
-      hq.R_cent_fourGrp a haR ((x₁ * x₂) ^ 2) fzc_sy3_z_mem_fourGrp
+      hq.R_cent_fourGrp a haR ((x₁ * x₂) ^ 2) z3_mem
     calc t = a⁻¹ * (a * t * a⁻¹) * a := by group
       _ = a⁻¹ * (t * (x₁ * x₂) ^ 2) * a := by rw [hat]
       _ = (a⁻¹ * t * a) * (x₁ * x₂) ^ 2 := by
@@ -94,7 +90,7 @@ theorem fzc_sy3_lam_a_Wp (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S 
       _ = t * (x₁ * x₂) ^ 2 := by rw [← h1]
   have hAz : (lam * a * lam⁻¹) * (x₁ * x₂) ^ 2 * (lam * a * lam⁻¹)⁻¹ = (x₁ * x₂) ^ 2 := by
     have hc := hq.R_cent_fourGrp (lam * a * lam⁻¹) (hq.lam_norm_R a haR) ((x₁ * x₂) ^ 2)
-      fzc_sy3_z_mem_fourGrp
+      z3_mem
     rw [hc]; group
   have hd_cent : (lam * a * lam⁻¹ * a⁻¹) * t * (lam * a * lam⁻¹ * a⁻¹)⁻¹ = t := by
     have hzz : (x₁ * x₂) ^ 2 * (x₁ * x₂) ^ 2 = 1 := by
@@ -210,7 +206,7 @@ theorem fzc_sy3_lam_a_E (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x
       hq.rho_norm_P (fzc_sy3_rho_Wp h)
       (fun x hx y hy =>
         fzc_sy3_R_comm h hq hK hq4 hqt x (fzc_sy3_P_le_R hq hx) y (fzc_sy3_P_le_R hq hy))
-      (fzc_sy3_rho3 h) a (by rw [fzc_sy3_P_rho_eq h hq hK hqt ht]; exact ha)
+      (S4A.n4_rho_cube h) a (by rw [fzc_sy3_P_rho_eq h hq hK hqt ht]; exact ha)
     rw [hn_def]
     exact hnorm
   have hA : lam * n * lam⁻¹ = e1 * (a * (rho⁻¹ * a * rho) * (rho * a * rho⁻¹)) := by
@@ -268,9 +264,9 @@ theorem fzc_sy3_lam_a_E (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x
     have heq : rho * (rho * ((rho⁻¹ * a * rho) * (rho * a * rho⁻¹)⁻¹) * rho⁻¹) *
         rho⁻¹ = rho * a * rho⁻¹ * a⁻¹ := by
       have h2 : rho * rho = rho⁻¹ := by
-        have h3 : rho * rho * rho = 1 := by rw [← pow_two, ← pow_succ, fzc_sy3_rho3 h]
+        have h3 : rho * rho * rho = 1 := by rw [← pow_two, ← pow_succ, S4A.n4_rho_cube h]
         exact mul_eq_one_iff_eq_inv.mp h3
-      have hi3 : (rho⁻¹) ^ 3 = 1 := by rw [inv_pow, fzc_sy3_rho3 h, inv_one]
+      have hi3 : (rho⁻¹) ^ 3 = 1 := by rw [inv_pow, S4A.n4_rho_cube h, inv_one]
       rw [show rho * (rho * ((rho⁻¹ * a * rho) * (rho * a * rho⁻¹)⁻¹) * rho⁻¹) * rho⁻¹ =
           rho * a * (rho * rho) * a⁻¹ * (rho⁻¹) ^ 3 by group]
       rw [h2, hi3, mul_one]

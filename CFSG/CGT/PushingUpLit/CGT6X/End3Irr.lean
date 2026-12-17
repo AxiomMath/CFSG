@@ -134,18 +134,18 @@ theorem irreducible_of_cfg (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) {W 
       (by simp [dlt_apply]) (fun a b ha hb => by rw [map_mul]; exact mul_mem ha hb)
     obtain ⟨w, hw, rfl⟩ := mem_tr.mp hb
     have e : dlt y ((t : MulAut V) w) = (t : MulAut V) (dlt y w) := by
-      simp only [dlt_apply, map_mul, map_inv, apply_comm (cfg_comm_ty cfg t.2 hy).symm w]
+      simp only [dlt_apply, map_mul, map_inv, Diag.Cons.apply_comm (cfg_comm_ty cfg t.2 hy).symm w]
     rw [e]
     exact Subgroup.mem_iSup_of_mem t (apply_mem_tr (mem_cm hy hw))
   have hNU : ∀ t : T, tr (t : MulAut V) (cm W Y) ≤ commV Y := by
     intro t n hn
     obtain ⟨m, hm, rfl⟩ := mem_tr.mp hn
-    exact apply_mem_commV_of_comm (fun y hy => cfg_comm_ty cfg t.2 hy) (cm_le_commV W Y hm)
+    exact B513N.mem_commV_of_commute (fun y hy => cfg_comm_ty cfg t.2 hy) (cm_le_commV W Y hm)
   have hNinv : ∀ t : T, ∀ y ∈ Y, ∀ n ∈ tr (t : MulAut V) (cm W Y),
       y n ∈ tr (t : MulAut V) (cm W Y) := by
     intro t y hy n hn
     obtain ⟨m, hm, rfl⟩ := mem_tr.mp hn
-    exact mem_tr.mpr ⟨y m, cm_invariant hWY hy hm, apply_comm (cfg_comm_ty cfg t.2 hy) m⟩
+    exact mem_tr.mpr ⟨y m, cm_invariant hWY hy hm, Diag.Cons.apply_comm (cfg_comm_ty cfg t.2 hy) m⟩
   have hex : ∃ t : T, commV Y ⊓ fixV Y ⊔ tr (t : MulAut V) (cm W Y) = commV Y := by
     by_contra hcon0
     have hcon : ∀ t : T, commV Y ⊓ fixV Y ⊔ tr (t : MulAut V) (cm W Y) ≠ commV Y :=
@@ -204,7 +204,7 @@ theorem irreducible_of_cfg (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) {W 
       rw [e]
       exact Subgroup.mem_iSup_of_mem
         (⟨t' * l₁ * t'⁻¹, htl⟩ : CGT6.conjClosure Y G)
-        (apply_mem_tr (apply_mem_commV_of_comm (fun y hy => cfg_comm_ty cfg ht' hy) hu))
+        (apply_mem_tr (B513N.mem_commV_of_commute (fun y hy => cfg_comm_ty cfg ht' hy) hu))
   have hULtop : (⨆ l : CGT6.conjClosure Y G, tr (l : MulAut V) (commV Y)) = ⊤ := by
     rcases cfg.irr _ hUL with h | h
     · exfalso

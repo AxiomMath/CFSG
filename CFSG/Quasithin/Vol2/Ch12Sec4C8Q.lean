@@ -22,7 +22,7 @@ theorem oddCoreIn_centralizer_le {U₀ U : Subgroup G} (hU : IsPGroup 2 U) (hU�
   set P := pCoreOf 2 H with hP
   set R := QuasithinUnique.oddCoreIn (Subgroup.centralizer (U : Set G)) with hR
   have hCH : Subgroup.centralizer (U : Set G) ≤ H := Subgroup.centralizer_le hU₀U
-  have hRC : R ≤ Subgroup.centralizer (U : Set G) := QuasithinUnique.oddCoreIn_le _
+  have hRC : R ≤ Subgroup.centralizer (U : Set G) := E3.oddCoreIn_le _
   have hRH : R ≤ H := hRC.trans hCH
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -42,7 +42,7 @@ theorem oddCoreIn_centralizer_le {U₀ U : Subgroup G} (hU : IsPGroup 2 U) (hU�
     intro r hr
     have h1 : x * r * x⁻¹ * r⁻¹ ∈ R :=
       R.mul_mem ((Subgroup.mem_normalizer_iff.1
-        (QuasithinUnique.le_normalizer_oddCoreIn _ hxU) r).1 hr) (R.inv_mem hr)
+        (E3.le_normalizer_oddCoreIn _ hxU) r).1 hr) (R.inv_mem hr)
     have h2 : x * r * x⁻¹ * r⁻¹ ∈ P := by
       have h3 : r * x⁻¹ * r⁻¹ ∈ P :=
         (Subgroup.mem_normalizer_iff.1 (hHP (hRH hr)) x⁻¹).1 (P.inv_mem hxP)

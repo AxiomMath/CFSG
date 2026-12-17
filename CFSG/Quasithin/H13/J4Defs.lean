@@ -65,7 +65,7 @@ theorem mulVec_mem_kerT {g : GL (Fin 112) (ZMod 2)} (hg : g ∈ Subgroup.central
   have hc : t * g = g * t := Subgroup.mem_centralizer_iff.1 hg t rfl
   have hcm : (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) * g = g * t := by
     rw [← Units.val_mul, hc, Units.val_mul]
-  simp only [kerT, LinearMap.mem_ker, Matrix.toLin'_apply] at hx ⊢
+  simp only [kerT, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx ⊢
   have e : ((t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1) * g = g * (t + 1) := by
     rw [Matrix.add_mul, Matrix.mul_add, hcm, Matrix.one_mul, Matrix.mul_one]
   rw [Matrix.mulVec_mulVec, e, ← Matrix.mulVec_mulVec, hx, Matrix.mulVec_zero]
@@ -78,20 +78,20 @@ theorem mulVec_mem_imT {g : GL (Fin 112) (ZMod 2)} (hg : g ∈ Subgroup.centrali
     rw [← Units.val_mul, hc, Units.val_mul]
   obtain ⟨y, rfl⟩ := hx
   refine ⟨(g : Matrix (Fin 112) (Fin 112) (ZMod 2)) *ᵥ y, ?_⟩
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.add_mul, Matrix.mul_add, hcm,
     Matrix.one_mul, Matrix.mul_one]
 
 @[expose] def kerMap (g : Subgroup.centralizer ({t} : Set (GL (Fin 112) (ZMod 2)))) :
     kerT →ₗ[ZMod 2] kerT :=
   (Matrix.toLin' ((g : GL (Fin 112) (ZMod 2)) : Matrix (Fin 112) (Fin 112) (ZMod 2))).restrict
-    fun _ hx => by rw [Matrix.toLin'_apply]; exact mulVec_mem_kerT g.2 hx
+    fun _ hx => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact mulVec_mem_kerT g.2 hx
 
 theorem kerMap_apply (g : Subgroup.centralizer ({t} : Set (GL (Fin 112) (ZMod 2))))
     (x : kerT) :
     (kerMap g x : Fin 112 → ZMod 2) =
       ((g : GL (Fin 112) (ZMod 2)) : Matrix (Fin 112) (Fin 112) (ZMod 2)) *ᵥ x := by
-  rw [kerMap, LinearMap.coe_restrict_apply, Matrix.toLin'_apply]
+  rw [kerMap, LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem kerMap_le (g : Subgroup.centralizer ({t} : Set (GL (Fin 112) (ZMod 2)))) :
     imT.comap kerT.subtype ≤ (imT.comap kerT.subtype).comap (kerMap g) := by

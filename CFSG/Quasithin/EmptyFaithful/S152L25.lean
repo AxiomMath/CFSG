@@ -6,6 +6,10 @@ public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.Background.F9Tilde
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,20 +19,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_of_card_two {X : Type*} [Group X] (h : Nat.card X = 2) {a b : X} (ha : a ≠ 1)
-    (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : X)).mp h
-  rw [huniq a ha, huniq b hb]
-
-theorem commutator_le_of_le_normalizer {V D : Subgroup G}
-    (hD : D ≤ Subgroup.normalizer (V : Set G)) : ⁅V, D⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv d hd
-  have h1 : d * v⁻¹ * d⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hD hd) _).mp (V.inv_mem hv)
-  have : ⁅v, d⁆ = v * (d * v⁻¹ * d⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact V.mul_mem hv h1
 
 theorem le_centralizer_commutator_of_card_two {V D : Subgroup G} (hV : IsElemAbelian 2 V)
     (hDN : D ≤ Subgroup.normalizer (V : Set G))
@@ -43,7 +33,7 @@ theorem le_centralizer_commutator_of_card_two {V D : Subgroup G} (hV : IsElemAbe
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     rw [Set.mem_singleton_iff.mp hy]
-    have hcV : ⁅v, d⁆ ∈ V := commutator_le_of_le_normalizer hDN
+    have hcV : ⁅v, d⁆ ∈ V := commutator_le_left_of_le_normalizer hDN
       (Subgroup.commutator_mem_commutator hv hd)
     have hc : ⁅v, d⁆ = v * (d * v * d⁻¹)⁻¹ := by simp only [commutatorElement_def]; group
     have hcomm : d' * ⁅v, d⁆ * d'⁻¹ = ⁅v, d⁆ := by
@@ -73,7 +63,7 @@ theorem le_centralizer_commutator_of_card_two {V D : Subgroup G} (hV : IsElemAbe
         have := F7.isElemAbelian_pow_eq_one hV hb
         rw [pow_two] at this
         exact inv_eq_of_mul_eq_one_right this
-      have hbv : (d * v * d⁻¹) * v = v * (d * v * d⁻¹) := F7.isElemAbelian_comm hV hb hv
+      have hbv : (d * v * d⁻¹) * v = v * (d * v * d⁻¹) := StandardType.a8nr_comm_of_mem hV hb hv
       calc d' * ⁅v, d⁆ * d'⁻¹ = d' * (v * (d * v * d⁻¹)⁻¹) * d'⁻¹ := by rw [hc]
         _ = (d' * v * d'⁻¹) * (d' * (d * v * d⁻¹) * d'⁻¹)⁻¹ := by group
         _ = (d * v * d⁻¹) * v⁻¹ := by rw [h1, h2, h3]
@@ -97,7 +87,7 @@ theorem le_mc_of_isUniqueM {Mc X I : Subgroup G} (hU : IsUniqueM X Mc) (hXI : X 
 
 theorem zSOf_le_V {T Mc M : Subgroup G} (hTM : T ≤ M) (B₀ : Subgroup (MulAut (V154 T Mc M))) :
     zSOf T Mc M B₀ ≤ V154 T Mc M :=
-  commutator_le_of_le_normalizer
+  commutator_le_left_of_le_normalizer
     ((preOn_le T (V154 T Mc M) B₀).trans (hTM.trans (le_normalizer_V154 T Mc M)))
 
 theorem barStab_le_barT_of_isUniqueM {T Mc M : Subgroup G}
@@ -111,7 +101,7 @@ theorem barStab_le_barT_of_isUniqueM {T Mc M : Subgroup G}
   have hTM : T ≤ M := hMT.2
   have hMV := le_normalizer_V154 T Mc M
   have hVE : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
   have hVp : IsPGroup 2 (V154 T Mc M) := fun x => ⟨1, Subtype.ext (by simpa using hVE.2 x x.2)⟩
   have hzV : z ∈ V154 T Mc M := zSOf_le_V hTM B₀ hz
   have hXI : Mc ⊓ Subgroup.centralizer (zSOf T Mc M B₀ : Set G) ≤
@@ -147,19 +137,15 @@ theorem barStab_le_barT_of_isUniqueM {T Mc M : Subgroup G}
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
   have hbot : autOn (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) (V154 T Mc M) = ⊥ := by
     refine eq_bot_iff.mpr fun a ha => ?_
-    obtain ⟨x, hxN, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨x, hxN, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
     rw [Subgroup.mem_bot]
     exact A4.conjAct_eq_one_iff.mpr hxX.2
   calc autOn (M ⊓ Subgroup.centralizer ({z} : Set G)) (V154 T Mc M)
       ≤ autOn ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) ⊔ T) (V154 T Mc M) :=
         A4.autOn_mono hMI
     _ = autOn (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) (V154 T Mc M) ⊔
-          autOn T (V154 T Mc M) := autOn_sup hC (hTM.trans hMV)
+          autOn T (V154 T Mc M) := H13.S127.Mod.autOn_sup hC (hTM.trans hMV)
     _ = autOn T (V154 T Mc M) := by rw [hbot, bot_sup_eq]
-
-theorem isElemAbelian_V154 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
-    IsElemAbelian 2 (V154 T Mc M) :=
-  isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hM.1.1)
 
 theorem eq_one_of_pow_mul_eq_six {r k : ℕ} (hodd : ¬ 2 ∣ r) (h : r * 2 ^ k = 6) : k = 1 := by
   have hk : k ≤ 2 := by
@@ -188,14 +174,14 @@ theorem barT_cases (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) (hc : Case
         Nonempty (↥(autOn T (V154 T Mc M)) ≃* Multiplicative (ZMod 4))) := by
   have hMT : InM T M := hM.1.1
   have hMV := le_normalizer_V154 T Mc M
-  have hVE := isElemAbelian_V154 h hM
+  have hVE := isElemAbelian_V154_c4 h hM
   rcases hc.1 with h1 | h5
   · left
     obtain ⟨-, hMA, ⟨e⟩⟩ := h1
     have h6 : Nat.card (autOn M (V154 T Mc M)) = 6 := by
       rw [hMA, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
     have hsyl : IsSylowTwoOf (autOn T (V154 T Mc M)) (autOn M (V154 T Mc M)) :=
-      B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_le151 h.sylow hMT.2)
+      B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_isSylowTwo h.sylow hMT.2)
     obtain ⟨hle, hp, hodd⟩ := hsyl
     obtain ⟨k, hk⟩ := hp.exists_card_eq
     have hrel := Subgroup.relIndex_mul_card (H := autOn T (V154 T Mc M))
@@ -268,7 +254,7 @@ theorem preOn_le_sOf152 (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) (hB�
     preOn T (V154 T Mc M) B₀ ≤ sOf152 T Mc M B₀ := by
   have hTM : T ≤ M := hM.1.1.2
   have hMV := le_normalizer_V154 T Mc M
-  have hVE := isElemAbelian_V154 h hM
+  have hVE := isElemAbelian_V154_c4 h hM
   have hDN : preOn T (V154 T Mc M) B₀ ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     (preOn_le T _ B₀).trans (hTM.trans hMV)
   have hbar := autOn_preOn_B0 hB₀
@@ -295,12 +281,12 @@ theorem preOn_le_sOf152 (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) (hB�
       fun h1 => hd'0 (A4.conjAct_eq_one_iff.mp h1)
     have heq : (⟨conjAct (V154 T Mc M) ⟨d', hdN'⟩, hdB'⟩ : ↥B₀) =
         ⟨conjAct (V154 T Mc M) ⟨d, hdN⟩, hdB⟩ :=
-      eq_of_card_two hB₀.2.1 (fun h1 => hne' (congrArg Subtype.val h1))
+      eq_of_ne_one_of_card_two hB₀.2.1 (fun h1 => hne' (congrArg Subtype.val h1))
         (fun h1 => hne (congrArg Subtype.val h1))
     have heq' : conjAct (V154 T Mc M) ⟨d', hdN'⟩ = conjAct (V154 T Mc M) ⟨d, hdN⟩ :=
       congrArg Subtype.val heq
     have := congrArg (fun a : MulAut (V154 T Mc M) => ((a ⟨x, hx⟩ : V154 T Mc M) : G)) heq'
-    simpa [conjAct_apply_coe'] using this
+    simpa [AutOn.coe_conjAct_apply] using this
   refine le_inf (preOn_le _ _ _) ?_
   exact le_centralizer_commutator_of_card_two hVE hDN hsq hid
 
@@ -309,7 +295,7 @@ theorem autOn_sOf152_eq (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) (hc :
     autOn (sOf152 T Mc M B₀) (V154 T Mc M) = B₀ := by
   have hTM : T ≤ M := hM.1.1.2
   have hMV := le_normalizer_V154 T Mc M
-  have hVE := isElemAbelian_V154 h hM
+  have hVE := isElemAbelian_V154_c4 h hM
   have hTN : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans hMV
   have hSle : sOf152 T Mc M B₀ ≤ T := inf_le_left
   have hSN : sOf152 T Mc M B₀ ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hSle.trans hTN
@@ -368,7 +354,7 @@ theorem lemma_15_2_25_of_cases (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M
       have hxN : x ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hTN hxT
       refine mem_preOn.mpr ⟨hxT, hxN, ?_⟩
       have : conjAct (V154 T Mc M) ⟨x, hxN⟩ ∈ autOn (sOf152 T Mc M B₀) (V154 T Mc M) :=
-        mem_autOn_iff_exists.mpr ⟨x, hxN, hx, rfl⟩
+        FLc.mem_autOn_iff.mpr ⟨x, hxN, hx, rfl⟩
       rwa [hS] at this
     exact Subgroup.commutator_mono le_rfl hSD
   ·
@@ -382,7 +368,7 @@ theorem lemma_15_2_25_of_cases (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M
         Subtype.ext (by simpa using ht2)
       rw [this, map_one]
     have haT : conjAct (V154 T Mc M) ⟨t, htN⟩ ∈ autOn T (V154 T Mc M) :=
-      mem_autOn_iff_exists.mpr ⟨t, htN, htT, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨t, htN, htT, rfl⟩
     have haB := mem_B0_of_sq_eq_one h hM hc hB₀ haT ha2
     exact preOn_le_sOf152 h hM hB₀ (mem_preOn.mpr ⟨htT, htN, haB⟩)
 

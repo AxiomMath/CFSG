@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.T2KR.FusBurnside
 public import CFSG.LocalAnalysis.SeitzReduction.Endgame
 public import CFSG.CGT.PushingUpLit.T2KR.FusInv
 public import CFSG.CGT.PushingUpLit.T2KR.GenFourGrp
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -280,7 +282,7 @@ theorem T'_le_S_sup : T' ≤ c.S ⊔ Subgroup.zpowers x := by
       have hne : N.relIndex T' ≠ 1 := fun h => hbN (Subgroup.relIndex_eq_one.1 h c.b_T)
       have hpos := relIndex_pos_of_finite N T'
       omega
-    have hbt : b⁻¹ * t ∈ N := inv_mul_mem_of_relIndex_two hidx c.b_T ht hbN htN
+    have hbt : b⁻¹ * t ∈ N := inv_mul_mem_of_not_mem hidx c.b_T ht hbN htN
     have hu := hmem _ hbt
     have : t = b * (b⁻¹ * t) := by group
     rw [this]

@@ -7,24 +7,13 @@ public import CFSG.LocalAnalysis.StandardType.GGOddLayerCentreHolds
 public import CFSG.LocalAnalysis.StandardType.GGSporKLieZTwD4Core
 public import CFSG.Adapters.TauCetiExceptional.TwistedTransfer
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private theorem l937z_ex_centralizer_zpowers {R : Type} [Group R] (x : R) :
-    Subgroup.centralizer (Subgroup.zpowers x : Set R) = Subgroup.centralizer ({x} : Set R) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-private theorem l937z_ex_zpowers_commute {R : Type} [Group R] (x : R) :
-    ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← hm, ← hn]
-  exact (Commute.zpow_zpow_self x m n).eq
 
 private theorem l937z_ex_autFix_zpowers_conj {C : Type} [Group C] (x : C) :
     LayerSixE.autFix (Subgroup.zpowers (MulAut.conj x)) =
@@ -83,11 +72,11 @@ theorem layerCentreSeven_adjointGroup
     rw [Nat.card_zpowers, hx]
     decide
   refine ggExcAdjOddLayerCentre_holds τ K (Subgroup.zpowers x) hodd
-    (l937z_ex_zpowers_commute x) z ?_ ?_ hz2
-  · rw [l937z_ex_centralizer_zpowers x]
+    (szh1c_syl_zpowers_comm x) z ?_ ?_ hz2
+  · rw [centralizer_zpowers' x]
     exact hz
   · intro y hy
-    rw [l937z_ex_centralizer_zpowers x] at hy
+    rw [centralizer_zpowers' x] at hy
     exact hzc y hy
 
 theorem lieZRow_of_untwistedChevalleyModel_F4_two

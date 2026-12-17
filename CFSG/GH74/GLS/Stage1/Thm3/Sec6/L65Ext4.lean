@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext3
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,47 +12,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm2.Recip
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  let Ψ : ↥A × ↥B →* G := (A.subtype).noncommCoprod (B.subtype) (fun x y => by
-    show (x : G) * y = y * x
-    exact hc x x.2 y y.2)
-  have hΨ : ∀ x : ↥A, ∀ y : ↥B, Ψ (x, y) = (x : G) * y := fun x y => by
-    simp [Ψ, MonoidHom.noncommCoprod_apply]
-  have hrange : Ψ.range = A ⊔ B := by
-    ext g
-    constructor
-    · rintro ⟨⟨x, y⟩, rfl⟩
-      rw [hΨ]
-      exact mul_mem (mem_sup_left x.2) (mem_sup_right y.2)
-    · intro hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := M.mem_sup_of_commute hc hg
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hΨ _ _⟩
-  have hker : Nat.card ↥Ψ.ker = Nat.card ↥(A ⊓ B) := by
-    refine Nat.card_congr
-      { toFun := fun p => ⟨(p.1.1 : G), p.1.1.2, by
-          have h1 := p.2
-          rw [MonoidHom.mem_ker, hΨ, mul_eq_one_iff_eq_inv] at h1
-          rw [h1]; exact B.inv_mem p.1.2.2⟩
-        invFun := fun c => ⟨(⟨c, c.2.1⟩, ⟨(c : G)⁻¹, B.inv_mem c.2.2⟩), by
-          rw [MonoidHom.mem_ker, hΨ]; simp⟩
-        left_inv := ?_
-        right_inv := fun c => rfl }
-    rintro ⟨⟨x, y⟩, hxy⟩
-    have h1 := hxy
-    rw [MonoidHom.mem_ker, hΨ, mul_eq_one_iff_eq_inv] at h1
-    apply Subtype.ext
-    apply Prod.ext
-    · rfl
-    · apply Subtype.ext
-      simp only
-      rw [h1, inv_inv]
-  have h := Subgroup.card_ker_mul_card_range Ψ
-  rw [hrange, hker, Nat.card_prod] at h
-  rw [mul_comm] at h
-  exact h
 
 section Cfg65Cards
 
@@ -82,7 +42,7 @@ theorem P₂_card (hII : II4_4_4_center) : Nat.card ↥(Pof S K₂) = 16 := by
 
 theorem P_card (hII : II4_4_4_center) : Nat.card ↥(Pz S z) = 128 := by
   have hz2 : orderOf z = 2 := h.std.orderOf_z
-  have h1 := card_sup_mul_card_inf (h.P_comm hII)
+  have h1 := y7a_card_sup_mul_inf (h.P_comm hII)
   rw [h.P_inf hII, Nat.card_zpowers, hz2, h.P₁_card hII, h.P₂_card hII] at h1
   rw [h.Pz_eq_sup hII]
   omega

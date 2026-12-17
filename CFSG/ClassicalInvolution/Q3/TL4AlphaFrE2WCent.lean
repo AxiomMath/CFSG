@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrE2E
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrE2K
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2W
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -19,11 +20,6 @@ open CFSG.ClassicalInvolution.Disconnected (DConnected)
 namespace AlphaFr.E2W
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
-
-omit [Finite Y] in
-theorem mul_comm_of_comm {x a b : Y} (ha : x * a = a * x) (hb : x * b = b * x) :
-    x * (a * b) = a * b * x := by
-  rw [← mul_assoc, ha, mul_assoc, hb, mul_assoc]
 
 omit [Finite Y] in
 theorem mul_comm_of_conj_eq {x z a b : Y} (ha : x * a * x⁻¹ = z * a) (hb : x * b * x⁻¹ = z * b)
@@ -79,10 +75,10 @@ theorem mem_omegaNbr_iff_of_not_dConnected (hd : TightDatum R S t) (hc : TightCl
     exact hB.2.1.symm
   have hkb : T8.repElt σ ∈
       Star3T.cent (muDelta (CoreAssembly.conjClass (tightCore R)) W) (T8.repElt ρ) :=
-    ⟨T8.repElt_mem σ, ((repElt_commute_iff_gen c ρ σ hne).mpr (by rw [hρ, hσ]; exact hB)).symm⟩
+    ⟨T8.repElt_mem σ, ((Q3T8.Asc77.T8.repElt_commute_iff c ρ σ hne).mpr (by rw [hρ, hσ]; exact hB)).symm⟩
   have hcent := Star3T.cent_eq_of_mem_cent hTT hS (T8.repElt_mem ρ) hq hkq hkb
-  have e1 := repElt_commute_iff_gen c τ ρ (by rw [hτ, hρ]; exact hJK)
-  have e2 := repElt_commute_iff_gen c τ σ (by rw [hτ, hσ]; exact hJB)
+  have e1 := Q3T8.Asc77.T8.repElt_commute_iff c τ ρ (by rw [hτ, hρ]; exact hJK)
+  have e2 := Q3T8.Asc77.T8.repElt_commute_iff c τ σ (by rw [hτ, hσ]; exact hJB)
   rw [hτ, hρ] at e1
   rw [hτ, hσ] at e2
   rw [← e1, ← e2]
@@ -120,16 +116,16 @@ theorem mul_mem_center_of_not_dConnected (hd : TightDatum R S t) (hc : TightCls 
     · exact c.comm_W x hxW _ (W.mul_mem htW hvW)
     by_cases hJK : J = tightCore R
     · subst hJK
-      exact mul_comm_of_comm (TC.Thin.isUniqueInvolution_comm hut hx) (hKB x hx v hv.mem)
+      exact comm_mul_of (Sec13.comm_uniqueInvolution hut hx) (hKB x hx v hv.mem)
     by_cases hJB : J = B
     · subst hJB
-      exact mul_comm_of_comm (hKB t hut.mem x hx).symm (TC.Thin.isUniqueInvolution_comm hv hx)
+      exact comm_mul_of (hKB t hut.mem x hx).symm (Sec13.comm_uniqueInvolution hv hx)
     have hiff := mem_omegaNbr_iff_of_not_dConnected hd hc hO2 hW1 hnc hB hJ hJK hJB
     by_cases hadj : tightCore R ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) J
     · have h1 := E2A.commutes_of_mem_omegaNbr hd hc hO2 hJ hadj
       have h2 := E2A.commutes_of_mem_omegaNbr hd hc hO2 hJ (hiff.mp hadj)
-      exact mul_comm_of_comm (h1 x hx t hut.mem) (h2 x hx v hv.mem)
-    · obtain ⟨z, hz⟩ := E2A.exists_isUniqueInvolution hd hJ
+      exact comm_mul_of (h1 x hx t hut.mem) (h2 x hx v hv.mem)
+    · obtain ⟨z, hz⟩ := TightDatum.exists_isUniqueInvolution_member hd hJ
       have hzW := SecIdE2.uniqueInvolution_mem_wSet hd hc hO2 hW1 J hJ z hz
       exact mul_comm_of_conj_eq
         (conj_eq_of_not_mem_omegaNbr hd hc hO2 hW1 hJ hK hJK hadj hx hxW hz hut)

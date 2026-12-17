@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_PComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ApplyAux1
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ApplyAux2
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Plumb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveLinear
 
 public section
 
@@ -50,9 +53,9 @@ theorem centralizer_pCore_le_of_le {X : Subgroup G} (hXH : X ≤ H) (hDX : pCore
     (hCT : H ⊓ centralizer (pCoreOf 2 H : Set G) ≤ pCoreOf 2 H) :
     centralizer (CFSG.pCore 2 ↥X : Set ↥X) ≤ CFSG.pCore 2 ↥X := by
   have hDn : ((pCoreOf 2 H).subgroupOf X).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hDX).mpr (hXH.trans (le_normalizer_pCoreOf 2 H))
+    (normal_subgroupOf_iff_le_normalizer hDX).mpr (hXH.trans (ComponentClassification.AschbacherTheorem5.SectionSix.Linear.le_normalizer_pCoreOf 2 H))
   have hDle : (pCoreOf 2 H).subgroupOf X ≤ CFSG.pCore 2 ↥X :=
-    le_sSup ⟨hDn, (isPGroup_pCoreOf 2 H).comap_subtype⟩
+    le_sSup ⟨hDn, (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H).comap_subtype⟩
   intro c hc
   have hmem : (c : G) ∈ H ⊓ centralizer (pCoreOf 2 H : Set G) := by
     refine ⟨hXH c.2, Subgroup.mem_centralizer_iff.mpr fun d hd => ?_⟩
@@ -87,14 +90,14 @@ theorem pCore_le_subgroupOf {B S X : Subgroup G} (hK : PComp 3 Y H K z) (hX : K 
   have hRX : (CFSG.pCore 2 ↥(K ⊔ S)).map (K ⊔ S).subtype ≤ K ⊔ S := Subgroup.map_subtype_le _
   have hXR : K ⊔ S ≤
       normalizer (((CFSG.pCore 2 ↥(K ⊔ S)).map (K ⊔ S).subtype : Subgroup G) : Set G) :=
-    fun _ hg => mem_normalizer_map_of_characteristic (Subgroup.le_normalizer hg)
+    fun _ hg => RankThree.PartTwo.Sec13.CritProof.mem_normalizer_map_of_characteristic (Subgroup.le_normalizer hg)
   have hBX : B ≤ normalizer ((K ⊔ S : Subgroup G) : Set G) := fun _ hg =>
     Subgroup.inf_normalizer_le_normalizer_sup K S ⟨hK.normal (hBH hg), hS.1.2.2 hg⟩
   have hinv : IsTwoInvariantIn B H ((CFSG.pCore 2 ↥(K ⊔ S)).map (K ⊔ S).subtype ⊔ S) :=
     ⟨sup_le (hRX.trans (sup_le hK.le hS.1.1)) hS.1.1,
       IsPGroup.to_sup_of_normal_left' (CFSG.pCore_isPGroup.map _) hS.1.2.1 (hSX.trans hXR),
       fun _ hg => Subgroup.inf_normalizer_le_normalizer_sup _ S
-        ⟨mem_normalizer_map_of_characteristic (hBX hg), hS.1.2.2 hg⟩⟩
+        ⟨RankThree.PartTwo.Sec13.CritProof.mem_normalizer_map_of_characteristic (hBX hg), hS.1.2.2 hg⟩⟩
   have hRS : (CFSG.pCore 2 ↥(K ⊔ S)).map (K ⊔ S).subtype ≤ S :=
     le_sup_left.trans (hS.2 _ hinv le_sup_right).le
   intro x hx
@@ -116,7 +119,7 @@ theorem not_le_normalizer_sup {M S X : Subgroup G} (hK : PComp 3 M H K z) (hKX :
     hZ1 ((Subgroup.map_eq_bot_iff_of_injective Z X.subtype_injective).mp h)
   have hZc' : ((Z.map X.subtype).subgroupOf S).Characteristic := by
     let e : ↥(S.subgroupOf X) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hSX
-    have hc := zja_characteristic_map e hZc
+    have hc := characteristic_map_equiv e hZc
     have heq : (Z.subgroupOf (S.subgroupOf X)).map e.toMonoidHom =
         (Z.map X.subtype).subgroupOf S := by
       ext w
@@ -133,7 +136,7 @@ theorem not_le_normalizer_sup {M S X : Subgroup G} (hK : PComp 3 M H K z) (hKX :
   rw [Subgroup.map_subgroupOf_eq_of_le hKX, Subgroup.map_sup] at h1
   refine h1.trans (sup_le ?_ hcoreM)
   rintro _ ⟨g, hg, rfl⟩
-  exact hchar _ hZV hZ1' hZc' (thg_mem_normalizer_map hg)
+  exact hchar _ hZV hZ1' hZc' (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg)
 
 theorem nonempty_quotient_center_equiv (hK : PComp 3 Y H K z) {X : Subgroup G} (hKX : K ≤ X) :
     Nonempty ((↥(K.subgroupOf X) ⧸ CFSG.pPrimeCore 3 ↥(K.subgroupOf X)) ⧸

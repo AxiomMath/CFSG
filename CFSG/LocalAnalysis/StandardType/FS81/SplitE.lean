@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRouteFSInputs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.StandardType.FS81.SplitEAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -131,7 +132,7 @@ theorem fs81_split_E {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup 
     · exact inf_le_left
   have hE_le_sup : E ≤ Subgroup.zpowers b₀ ⊔ (E ⊓ K) := by
     intro e he
-    obtain ⟨k, hk, d, hd, he_eq⟩ := fs81Sp_mem_sup_of_commute hKD_comm (hE_le_KD he)
+    obtain ⟨k, hk, d, hd, he_eq⟩ := exists_mul_of_mem_sup_of_comm hKD_comm (hE_le_KD he)
     have hd_C : d ∈ C := hD_le_C hd
     have hd_comm_b₀ : d * b₀ = b₀ * d := by
       exact (Subgroup.mem_centralizer_iff.mp hd_C b₀ (by simp)).symm
@@ -160,9 +161,9 @@ theorem fs81_split_E {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup 
       have hH_le_CK : Subgroup.zpowers d ⊔ Subgroup.zpowers b₀ ≤ Subgroup.centralizer (K : Set G) :=
         hH_le_D.trans hD_le_CK
       have hH_pgroup : IsPGroup 3 ↥(Subgroup.zpowers d ⊔ Subgroup.zpowers b₀) := by
-        have hd_elem : IsElemAbelian 3 (Subgroup.zpowers d) := isElemAbelian_zpowers hd_cube
+        have hd_elem : IsElemAbelian 3 (Subgroup.zpowers d) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd_cube
         have hb0_elem : IsElemAbelian 3 (Subgroup.zpowers b₀) :=
-          isElemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)
+          Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)
         exact (hd_elem.sup_of_commute hb0_elem (by
           intro a ha b hb
           obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -253,7 +254,7 @@ theorem fs81_split_E {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup 
     exact ((show Commute e b₀ from he_comm_b₀).zpow_right n).eq.symm
   have hsup_elem : IsElemAbelian 3 (Subgroup.zpowers b₀ ⊔ E') := by
     apply IsElemAbelian.sup_of_commute
-      (isElemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)) hE'_elem hb₀_comm_E'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)) hE'_elem hb₀_comm_E'
   have hsup_le_C : Subgroup.zpowers b₀ ⊔ E' ≤ C := by
     apply sup_le
     · exact Subgroup.zpowers_le.mpr (hE.1 hb₀_mem_E)

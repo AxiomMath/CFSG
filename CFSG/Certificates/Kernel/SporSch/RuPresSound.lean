@@ -12,9 +12,6 @@ namespace CFSG.KS.SporSch
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.Monster.B.Co2
 open CFSG.Monster.B.Co2.Native CFSG.Sporadic.Bridge
 
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem rep_wordPKFrom {n w : Nat} {G GI : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)}
     (hG : ∀ i, Rep n (unpack n w (G i)) (g i)) (hGI : ∀ i, Rep n (unpack n w (GI i)) (g i)⁻¹)
     (hc : ∀ i, canonK n w (mask w) (n * w) (G i) = true ∧ canonK n w (mask w) (n * w) (GI i) = true)
@@ -33,7 +30,7 @@ theorem rep_wordPKFrom {n w : Nat} {G GI : Nat → Nat} {g : Nat → Equiv.Perm 
         pcomp n w (mask w) (Bool.rec (GI i) (G i) b) a))) (wordProd g ((i, b) :: v) * h) ∧
       canonK n w (mask w) (n * w) (strictN (wordPKFrom n w G GI v P) (fun a =>
         pcomp n w (mask w) (Bool.rec (GI i) (G i) b) a)) = true
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
     have hw : wordProd g ((i, b) :: v) * h = (if b then g i else (g i)⁻¹) * (wordProd g v * h) := by
       simp [wordProd, mul_assoc]
     rw [hw]

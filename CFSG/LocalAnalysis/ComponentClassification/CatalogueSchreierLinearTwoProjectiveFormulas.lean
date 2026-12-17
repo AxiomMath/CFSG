@@ -98,3 +98,17 @@ theorem coordinateG_transitive (K : Type u) [Field K] (x y : Omega K) :
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.Semidihedral.Principal
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+universe u
+variable {F : Type u} [Field F]
+
+public theorem exists_coordinateGLAction_eq {d : Equiv.Perm (Omega F)} (hd : d ∈ coordinateD F) :
+    ∃ A : Matrix.GeneralLinearGroup (Fin 2) F, coordinateGLAction F A = d := by
+  rw [← coordinateGLAction_range] at hd
+  exact hd
+
+end CFSG.Semidihedral.Principal

@@ -8,6 +8,11 @@ import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Data.LawfulXor.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Init_2
 
 public section
 
@@ -45,14 +50,14 @@ theorem uniAt_facts {M : ℕ → ℕ → ℕ} {one n : ℕ} {V CM PR : ℕ → �
     V i ≠ one ∧ M (V i) (V i) = one ∧ (CM i).testBit i = true ∧ (i + 1 < n → V i < V (i + 1)) ∧
       ∀ j < i, pairAt M n V CM PR ncw (V i) (CM i) (PR i) i j = true := by
   unfold uniAt at h
-  rw [P.letB_eq, P.letB_eq, P.letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   obtain ⟨ha, h1⟩ := P.andB_iff.1 h1
   obtain ⟨hb, h1⟩ := P.andB_iff.1 h1
   obtain ⟨hc, -⟩ := P.andB_iff.1 h1
   obtain ⟨he, hf⟩ := P.andB_iff.1 h2
-  refine ⟨fun e => P.notB_iff.1 ha (P.beq_iff.2 e), P.beq_iff.1 hb, ?_,
-    fun hs => P.blt_iff.1 (P.impB_iff.1 he (P.blt_iff.2 hs)), (P.allN_iff _ _).1 hf⟩
+  refine ⟨fun e => P.notB_iff.1 ha (beq_eq_true.2 e), beq_eq_true.1 hb, ?_,
+    fun hs => blt_eq_true.1 (P.impB_iff.1 he (blt_eq_true.2 hs)), (P.allN_iff _ _).1 hf⟩
   rw [← bit_eq]
   exact hc
 
@@ -64,17 +69,17 @@ theorem pairAt_facts {M : ℕ → ℕ → ℕ} {n : ℕ} {V CM PR : ℕ → ℕ}
       ((CM i).testBit j = false → (CM j).testBit i = false ∧
         ncw (V j) (V i) (prb PR i j) = true) := by
   unfold pairAt at h
-  rw [P.letB_eq, P.letB_eq, P.letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
-  refine ⟨P.beq_iff.1 h1, fun hb => ?_, fun hb => ?_⟩
+  refine ⟨beq_eq_true.1 h1, fun hb => ?_, fun hb => ?_⟩
   · rw [← bit_eq] at hb
     simp only [hb] at h2
     obtain ⟨c1, c2⟩ := P.andB_iff.1 h2
     obtain ⟨c3, c4⟩ := P.andB_iff.1 c2
-    rw [P.letB_eq] at c4
+    rw [Misc.E6Std.letB_eq'] at c4
     obtain ⟨c5, c6⟩ := P.andB_iff.1 c4
     rw [← bit_eq]
-    exact ⟨c1, P.blt_iff.1 c3, P.beq_iff.1 c5, P.beq_iff.1 c6⟩
+    exact ⟨c1, blt_eq_true.1 c3, beq_eq_true.1 c5, beq_eq_true.1 c6⟩
   · rw [← bit_eq] at hb
     simp only [hb] at h2
     obtain ⟨c1, c2⟩ := P.andB_iff.1 h2
@@ -151,9 +156,6 @@ section RecFacts
 
 open CFSG.KC.LQT
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
-  cases y <;> rfl
-
 theorem testBit_fld255 (x o b : ℕ) :
     (fld x o 255).testBit b = (decide (b < 8) && x.testBit (o + b)) := by
   have e : (255 : ℕ) = 2 ^ 8 - 1 := rfl
@@ -165,11 +167,6 @@ theorem fld255_lt (x o : ℕ) : fld x o 255 < 256 := by
   unfold fld
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
 
-theorem testBit_ge_of_lt {y b : ℕ} (hy : y < 256) (hb : 8 ≤ b) : y.testBit b = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hy (by
-    calc 256 = 2 ^ 8 := rfl
-      _ ≤ 2 ^ b := Nat.pow_le_pow_right (by omega) hb))
-
 theorem fld255_eq {x o y : ℕ} (hy : y < 256) (h : ∀ b < 8, x.testBit (o + b) = y.testBit b) :
     fld x o 255 = y := by
   apply Nat.eq_of_testBit_eq
@@ -177,7 +174,7 @@ theorem fld255_eq {x o y : ℕ} (hy : y < 256) (h : ∀ b < 8, x.testBit (o + b)
   rw [testBit_fld255]
   by_cases hb : b < 8
   · simp [hb, h b hb]
-  · have e := testBit_ge_of_lt hy (b := b) (by omega)
+  · have e := testBit_byte hy (b := b) (by omega)
     simp [hb, e]
 
 theorem testBit_shl_byte {y : ℕ} (hy : y < 256) (m t : ℕ) {b : ℕ} (hb : b < 8) :
@@ -187,7 +184,7 @@ theorem testBit_shl_byte {y : ℕ} (hy : y < 256) (m t : ℕ) {b : ℕ} (hb : b 
   · have h1 : ¬ 8 * t + b ≥ 8 * m := by omega
     simp [h1, Nat.ne_of_lt h]
   · simp [show 8 * t + b - 8 * t = b by omega]
-  · rw [testBit_ge_of_lt hy (by omega)]
+  · rw [testBit_byte hy (by omega)]
     simp [Nat.ne_of_gt h]
 
 theorem shl_lt {y : ℕ} (hy : y < 256) {m j : ℕ} (hm : 8 * m + 8 ≤ j) : y <<< (8 * m) < 2 ^ j := by
@@ -220,7 +217,7 @@ theorem prodW_testBit (prk elp szp acc i : ℕ) :
     (prodW prk elp szp acc).testBit i = true ↔ acc.testBit i = true ∨ ∃ t < szp,
       ((fld prk (8 * fld elp (8 * t) 255) 255 <<< (8 * (szp + 1 + t))) |||
         (1 <<< (512 + fld prk (8 * fld elp (8 * t) 255) 255))).testBit i = true :=
-  rec_or_testBit acc _ _ (fun t x => by simp only [letN_eq]; rfl) i szp
+  rec_or_testBit acc _ _ (fun t x => by simp only [F2.letN_eq]; rfl) i szp
 
 theorem covW_testBit (NF : ℕ) (REC : ℕ → ℕ) (mk sz ch nc i : ℕ) :
     (covW NF REC mk sz ch nc).testBit i = true ↔ (0 : ℕ).testBit i = true ∨ ∃ t < nc,
@@ -228,34 +225,7 @@ theorem covW_testBit (NF : ℕ) (REC : ℕ → ℕ) (mk sz ch nc i : ℕ) :
         (andB (Nat.blt (fld ch (16 * t) 65535) NF)
           (andB (Nat.beq (mk &&& fld (REC (fld ch (16 * t) 65535)) 64 m256) mk)
             (Nat.beq (fld (REC (fld ch (16 * t) 65535)) 24 255) (sz + sz + 1))))).testBit i = true :=
-  rec_or_testBit 0 _ _ (fun t x => by simp only [letN_eq]; rfl) i nc
-
-theorem ea_add_eq_xor : ∀ x y : ℕ, x &&& y = 0 → x + y = x ^^^ y := by
-  intro x
-  induction x using Nat.strong_induction_on with
-  | _ x ih =>
-    intro y h
-    rcases Nat.eq_zero_or_pos x with rfl | hx
-    · simp
-    · have h2 : x / 2 &&& y / 2 = 0 := by rw [← Nat.and_div_two, h]
-      have hm : x % 2 &&& y % 2 = 0 := by
-        have := congrArg (· % 2 ^ 1) h
-        simp only [Nat.and_mod_two_pow, Nat.zero_mod] at this
-        simpa using this
-      have e1 := ih (x / 2) (Nat.div_lt_self hx (by norm_num)) (y / 2) h2
-      have ex : x ^^^ y = 2 * ((x ^^^ y) / 2) + (x ^^^ y) % 2 := (Nat.div_add_mod _ 2).symm
-      have hxm : (x ^^^ y) % 2 = x % 2 + y % 2 := by
-        have e2 := Nat.xor_mod_two_pow (a := x) (b := y) (n := 1)
-        simp only [pow_one] at e2
-        rw [e2]
-        rcases Nat.mod_two_eq_zero_or_one x with a | a <;>
-          rcases Nat.mod_two_eq_zero_or_one y with b | b <;> rw [a, b] at hm ⊢
-        · rfl
-        · rfl
-        · rfl
-        · exact absurd hm (by decide)
-      rw [ex, Nat.xor_div_two, ← e1, hxm]
-      omega
+  rec_or_testBit 0 _ _ (fun t x => by simp only [F2.letN_eq]; rfl) i nc
 
 theorem ea_testBit_sub_and (m K i : ℕ) :
     (m - (m &&& K)).testBit i = (m.testBit i && !K.testBit i) := by
@@ -276,12 +246,12 @@ theorem baseOK_facts {n : ℕ} {REC : ℕ → ℕ} (h : baseOK n REC = true) :
     recSz REC 0 = 0 ∧ fld (REC 0) 64 m256 = 0 ∧ recCcM REC 0 = (1 <<< n) - 1 ∧
       REC 0 >>> 576 = 0 := by
   unfold baseOK at h
-  rw [P.letB_eq] at h
+  rw [Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   obtain ⟨h2, h3⟩ := P.andB_iff.1 h2
   obtain ⟨h3, h4⟩ := P.andB_iff.1 h3
-  refine ⟨fld255_eq (by norm_num) fun b hb => ?_, P.beq_iff.1 h2, P.beq_iff.1 h3, P.beq_iff.1 h4⟩
-  have e : (REC 0 >>> 0) &&& (2 ^ 32 - 1) = 0 := P.beq_iff.1 h1
+  refine ⟨fld255_eq (by norm_num) fun b hb => ?_, beq_eq_true.1 h2, beq_eq_true.1 h3, beq_eq_true.1 h4⟩
+  have e : (REC 0 >>> 0) &&& (2 ^ 32 - 1) = 0 := beq_eq_true.1 h1
   have e2 := congrArg (fun x => x.testBit (24 + b)) e
   simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
     Nat.zero_testBit, Nat.zero_add] at e2
@@ -300,7 +270,7 @@ theorem genAt_facts {n : ℕ} {REC CM PR : ℕ → ℕ} {f : ℕ} (h : genAt n R
         (fld (REC (recP REC f)) 64 m256 ||| 1 <<< recK REC f) <<< 512) =
       REC f >>> 576 ||| fld (REC f) 64 m256 <<< 512 := by
   unfold genAt at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   obtain ⟨hp, h1⟩ := P.andB_iff.1 h1
   obtain ⟨hk, h1⟩ := P.andB_iff.1 h1
@@ -309,8 +279,8 @@ theorem genAt_facts {n : ℕ} {REC CM PR : ℕ → ℕ} {f : ℕ} (h : genAt n R
   obtain ⟨h3, hpw⟩ := P.andB_iff.1 h2
   obtain ⟨hm, h3⟩ := P.andB_iff.1 h3
   obtain ⟨hc, hcc⟩ := P.andB_iff.1 h3
-  refine ⟨P.blt_iff.1 hp, P.blt_iff.1 hk, P.blt_iff.1 hsz, P.beq_iff.1 hsz2, P.blt_iff.1 hel, ?_,
-    ?_, P.beq_iff.1 hcc, P.beq_iff.1 hpw⟩
+  refine ⟨blt_eq_true.1 hp, blt_eq_true.1 hk, blt_eq_true.1 hsz, beq_eq_true.1 hsz2, blt_eq_true.1 hel, ?_,
+    ?_, beq_eq_true.1 hcc, beq_eq_true.1 hpw⟩
   · rw [← bit_eq]
     exact Bool.eq_false_iff.2 (P.notB_iff.1 hm)
   · rw [← bit_eq]
@@ -322,9 +292,9 @@ theorem covAt_facts {NF : ℕ} {REC CH : ℕ → ℕ} {f : ℕ} (h : covAt NF RE
         recSz REC c = recSz REC f + recSz REC f + 1 ∧ (fld (REC c) 64 m256).testBit i = true := by
   intro i hi hcc hmk
   unfold covAt at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   obtain ⟨-, h2⟩ := P.andB_iff.1 h
-  have hI := P.beq_iff.1 h2
+  have hI := beq_eq_true.1 h2
   have hIi : (recCcM REC f - (recCcM REC f &&& fld (REC f) 64 m256)).testBit i = true := by
     rw [ea_testBit_sub_and, hcc, hmk]
     rfl
@@ -346,7 +316,7 @@ theorem covAt_facts {NF : ℕ} {REC CH : ℕ → ℕ} {f : ℕ} (h : covAt NF RE
     · rw [hcond] at hg
       obtain ⟨c1, c2⟩ := P.andB_iff.1 hcond
       obtain ⟨c2, c3⟩ := P.andB_iff.1 c2
-      exact ⟨_, P.blt_iff.1 c1, P.beq_iff.1 c2, P.beq_iff.1 c3, hg⟩
+      exact ⟨_, blt_eq_true.1 c1, beq_eq_true.1 c2, beq_eq_true.1 c3, hg⟩
 
 theorem gen_split {el mk elp mkp k szp sz : ℕ} (c : ℕ → ℕ) (hc : ∀ s, c s < 256) (hk : k < 256)
     (hszp : sz = szp + szp + 1) (hsz : sz < 64) (hel : el < 2 ^ (8 * sz))

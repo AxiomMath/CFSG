@@ -10,6 +10,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthFixedType
 public import CFSG.GroupTheory.InvolutionPair
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public noncomputable section
 
@@ -89,7 +91,7 @@ theorem exists_four_moving_pieces
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hx := Δ.oddOrderIsometry (by decide) hQ hEΩ f₀
   have hX : (X ^ 2 + X + 1 : K[X]) ≠ X - 1 :=
-    CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne
+    phi_ne
   have hm := ggResX2_four_le_primaryMultiplicity hK hx hh hX hns
   let P : Fin n → Prop :=
     fun j => Δ.F.U j ≤ orbitSpace (Δ.τ f₀).toLinearMap (X ^ 2 + X + 1)
@@ -127,7 +129,7 @@ theorem four_dvd_moving_of_data
   let : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V)) DFunLike.coe_injective
   have hX : (X ^ 2 + X + 1 : K[X]) ≠ X - 1 :=
-    CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne
+    phi_ne
   let P : Fin n → Prop :=
     fun j => Δ.F.U j ≤ orbitSpace (Δ.τ f₀).toLinearMap (X ^ 2 + X + 1)
   let S := specialBlock Q (Δ.τ f₀) (X ^ 2 + X + 1) ⊓ orthDerived Q
@@ -209,7 +211,7 @@ theorem four_dvd_moving_of_data
     rw [ggTBJSpC_reflAut_apply_of_ne hcd hbc hbd, hf] at he
     exact hmove hab he
   have hfour : 4 ∣ Nat.card H := by
-    have hcard := CFSG.GroupTheory.card_closure_pair_eq_four hu2 hv2 huv hu1 hv1 hne
+    have hcard := w183k3_card_closure_pair hu2 hv2 huv hu1 hv1 hne
     rw [← hcard]
     exact Subgroup.card_subgroup_dvd_card _
   change 4 ∣ Nat.card ((ggAutomizer S E).map (MulAut.congr κ.symm).toMonoidHom) at hfour

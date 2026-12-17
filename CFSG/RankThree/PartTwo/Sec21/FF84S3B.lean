@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +53,7 @@ theorem B_stability (p : ℕ) [Fact p.Prime] (T N : Subgroup G) (a : G) (hT : Is
     rw [hk]
     exact Nat.Coprime.pow_right k ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 ha).symm
   have hφ1 : φ = 1 := by
-    apply CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement (N.subgroupOf T) φ (orderOf a) hpowφ hcop
+    apply eq_one_of_fixed_displacement (N.subgroupOf T) φ (orderOf a) hpowφ hcop
     · intro e he
       have he' : (e : G) ∈ N := he
       apply Subtype.ext
@@ -69,25 +71,6 @@ theorem B_stability (p : ℕ) [Fact p.Prime] (T N : Subgroup G) (a : G) (hT : Is
   have hfix : φ ⟨t, ht⟩ = ⟨t, ht⟩ := by rw [hφ1]; rfl
   have h' : a * t * a⁻¹ = t := congrArg Subtype.val hfix
   exact (mul_inv_eq_iff_eq_mul.1 h').symm
-
-omit [Finite G] in
-private theorem comm_aux {a b c d : G} (hca : Commute c a) (hcb : Commute c b)
-    (hda : Commute d a) (hdb : Commute d b) (hcd : Commute c d) :
-    ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have hK : Commute (c * d) ⁅a, b⁆ := by
-    have hza : Commute (c * d) a := hca.mul_left hda
-    have hzb : Commute (c * d) b := hcb.mul_left hdb
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have hc' : Commute c⁻¹ (b⁻¹ * d⁻¹) := hcb.inv_inv.mul_right hcd.inv_inv
-  have key : ⁅c * a, d * b⁆ = (c * d) * ⁅a, b⁆ * (c * d)⁻¹ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc c * a * (d * b) * (c * a)⁻¹ * (d * b)⁻¹
-        = c * (a * d) * b * (a⁻¹ * (c⁻¹ * (b⁻¹ * d⁻¹))) := by group
-      _ = c * (d * a) * b * (a⁻¹ * (c⁻¹ * (b⁻¹ * d⁻¹))) := by rw [← hda.eq]
-      _ = c * (d * a) * b * (a⁻¹ * ((b⁻¹ * d⁻¹) * c⁻¹)) := by rw [hc'.eq]
-      _ = (c * d) * (a * b * a⁻¹ * b⁻¹) * (c * d)⁻¹ := by group
-  rw [key, hK.eq, mul_inv_cancel_right]
 
 omit [Finite G] in
 theorem perfect_centralizes_of_comm_central (L : Subgroup G) (hL : ⁅L, L⁆ = L) (x : G)
@@ -116,7 +99,7 @@ theorem perfect_centralizes_of_comm_central (L : Subgroup G) (hL : ⁅L, L⁆ = 
       group
     have hfix : x * ⁅a, b⁆ * x⁻¹ = ⁅a, b⁆ := by
       rw [hconj, ea, eb]
-      exact comm_aux hca_a hca_b hcb_a hcb_b hca_cb
+      exact y10x_comm_central hca_a hca_b hcb_a hcb_b hca_cb
     refine Subgroup.mem_centralizer_iff.2 (fun h hh => ?_)
     rw [Set.mem_singleton_iff.1 hh]
     exact mul_inv_eq_iff_eq_mul.1 hfix

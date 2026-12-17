@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -19,17 +20,6 @@ theorem toralCentralizer_le_toralRootGroup_of_sign {τ : Tag}
     rw [kernelReflectionGroup_eq_kernelWeylGroup hF ha,
       ← (sign_character_Weyl_stabilizer_quotients τ _).2.2.1 hτ]
     exact (mem_rootCharStabilizer_iff hF ha).1 hw
-
-theorem even_of_neg_one_zpow_eq_one {F : Type} [Field F] (hF : ringChar F ≠ 2) {n : ℤ}
-    (h : (-1 : Fˣ) ^ n = 1) : Even n := by
-  rcases Int.even_or_odd n with he | ho
-  · exact he
-  · exfalso
-    rw [ho.neg_one_zpow] at h
-    exact Ring.neg_one_ne_one_of_char_ne_two hF (by simpa using congrArg Units.val h)
-
-theorem neg_one_ne_one_units_of_ringChar {F : Type} [Field F] (hF : ringChar F ≠ 2) : (-1 : Fˣ) ≠ 1 :=
-  fun h => Ring.neg_one_ne_one_of_char_ne_two hF (by simpa using congrArg Units.val h)
 
 theorem thetaDiag_neg_one_sign {F : Type} [Field F] (δ : Fin (Tag.rank .E8) → ℤ)
     (i : Fin (Tag.rank .E8)) :
@@ -51,8 +41,8 @@ theorem eq_or_iform_eq_zero_of_even {σ : Fin (Tag.rank .E8) → ℤ} (hσ : IsR
     by_contra h
     have := iform_self_pos h
     omega
-  have hθ := iform_self_isRoot_E8 isRoot_thetaE8
-  have hσ2 := iform_self_isRoot_E8 hσ
+  have hθ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 isRoot_thetaE8
+  have hσ2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hσ
   by_cases h2 : iform thetaE8 σ = 2
   · left
     have : iform (σ - thetaE8) (σ - thetaE8) = 0 := by

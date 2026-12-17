@@ -192,10 +192,10 @@ theorem rank_eq_of_isSmallFrame_sp {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K]
   have hcross : ∀ i j, i ≠ j → spForm (p i) (p j) = 0 ∧ spForm (p i) (q₀ j) = 0 ∧
       spForm (q₀ i) (p j) = 0 ∧ spForm (q₀ i) (q₀ j) = 0 := fun i j hij => by
     have h := hfr.commuting i j hij
-    have hPP := commuting_mono h le_sup_left le_sup_left
-    have hPQ := commuting_mono h le_sup_left le_sup_right
-    have hQP := commuting_mono h le_sup_right le_sup_left
-    have hQQ := commuting_mono h le_sup_right le_sup_right
+    have hPP := Commuting.mono h le_sup_left le_sup_left
+    have hPQ := Commuting.mono h le_sup_left le_sup_right
+    have hQP := Commuting.mono h le_sup_right le_sup_left
+    have hQQ := Commuting.mono h le_sup_right le_sup_right
     rw [hPeq i, hPeq j] at hPP
     rw [hPeq i, hQeq j] at hPQ
     rw [hQeq i, hPeq j] at hQP
@@ -307,7 +307,39 @@ theorem rank_eq_of_isSmallFrame_sp {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K]
   have hxQ : Commuting (Tx.map Φ) (Q k) := by
     rw [hQeq k]
     exact commuting_map Φ (hTx.commuting (hTq k) (spForm_eq_zero_comm hqx))
-  have hxv := commuting_mono (commuting_sup hxP hxQ) le_rfl hle'
-  exact hvx (spForm_eq_zero_of_commuting hTv hTx hv0 (commuting_symm (hpull hxv)))
+  have hxv := Commuting.mono (Commuting.sup_right hxP hxQ) le_rfl hle'
+  exact hvx (spForm_eq_zero_of_commuting hTv hTx hv0 (Commuting.symm (hpull hxv)))
 
 end CFSG.Timmesfeld.Transvection
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open scoped Matrix
+open CFSG
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.CaseM
+open CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.Transvection.ModelRank
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem schur_scalar_eq {a : Fin n ⊕ Fin n → F}
+    {T : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F)} {κ : (Fin n ⊕ Fin n → F) → F}
+    (hκ : ∀ c, spForm a c = 0 → (∀ l : F, c ≠ l • a) →
+      (∃ l : F, T c = κ c • c + l • a) ∧
+        ∀ y, spForm a y = 0 → spForm c (T y) = κ c * spForm c y)
+    {c d : Fin n ⊕ Fin n → F} (hc : spForm a c = 0) (hca : ∀ l : F, c ≠ l • a)
+    (hd : spForm a d = 0) (hcd : spForm c d ≠ 0) : κ c = κ d := by
+  have hca0 : spForm c a = 0 := spForm_eq_zero_comm hc
+  have hda : ∀ l : F, d ≠ l • a := by
+    intro l hl
+    apply hcd
+    rw [hl, spForm_smul_right', hca0, mul_zero]
+  obtain ⟨-, hgood⟩ := hκ c hc hca
+  obtain ⟨⟨l, hl⟩, -⟩ := hκ d hd hda
+  have h1 := hgood d hd
+  rw [hl, spForm_add_right, spForm_smul_right', spForm_smul_right', hca0, mul_zero,
+    add_zero] at h1
+  exact (mul_right_cancel₀ hcd h1).symm
+
+end CFSG.RankThree.GF2n.Tim79a

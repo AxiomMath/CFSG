@@ -41,14 +41,6 @@ theorem wsl_conj_vSL (c : K) : WSL * vSL c * WSL⁻¹ = uSL c := by
   fin_cases i <;> fin_cases j <;>
     simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, hneg]
 
-theorem wsl_mul_self : (WSL : SL2 K) * WSL = 1 := by
-  have hneg : ∀ x : K, -x = x := fun x => CharTwo.neg_eq x
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [WSL, Matrix.mul_apply, Fin.sum_univ_two, hneg]
-
 omit [CharP K 2] in
 theorem map_wsl {L : Type} [Field L] (f : K →+* L) :
     Matrix.SpecialLinearGroup.map f (WSL : SL2 K) = WSL := by
@@ -56,30 +48,6 @@ theorem map_wsl {L : Type} [Field L] (f : K →+* L) :
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [WSL]
-
-theorem eq_one_of_commute_transvections (d : SL2 K)
-    (h1 : d * uSL 1 = uSL 1 * d) (h2 : d * vSL 1 = vSL 1 * d) : d = 1 := by
-  have hneg : ∀ x : K, -x = x := fun x => CharTwo.neg_eq x
-  have e1 := congrArg (fun M : SL2 K => (M : Matrix (Fin 2) (Fin 2) K)) h1
-  have e2 := congrArg (fun M : SL2 K => (M : Matrix (Fin 2) (Fin 2) K)) h2
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at e1 e2
-  have h11 := congrFun (congrFun e1 1) 1
-  have h01 := congrFun (congrFun e1 0) 1
-  have h00 := congrFun (congrFun e2 0) 0
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at h11 h01 h00
-  have hdet := d.2
-  rw [Matrix.det_fin_two] at hdet
-  have hd : (d : Matrix (Fin 2) (Fin 2) K) 1 1 = (d : Matrix (Fin 2) (Fin 2) K) 0 0 := by
-    linear_combination -h01
-  have hsq : (d : Matrix (Fin 2) (Fin 2) K) 0 0 ^ 2 = 1 := by
-    rw [h00, h11, hd] at hdet
-    linear_combination hdet
-  have ha : (d : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 :=
-    CharTwo.sq_injective (show (d : Matrix (Fin 2) (Fin 2) K) 0 0 ^ 2 = 1 ^ 2 by
-      rw [hsq, one_pow])
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ha, h00, h11, hd]
 
 end SL2
 

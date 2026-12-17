@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35WOne
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -20,7 +21,7 @@ theorem w2Good_of_oneClass [Finite X] (h : OneClass X) (hr : 3 ≤ Open.twoRank 
 
 theorem OneClass.of_mulEquiv (e : X ≃* Y) (h : OneClass Y) : OneClass X := by
   intro x y hx hy
-  rw [← isConj_map_iff e]
+  rw [← burnsideF4gF4Inv_isConj_map e]
   exact h _ _ (by rw [MulEquiv.orderOf_eq]; exact hx) (by rw [MulEquiv.orderOf_eq]; exact hy)
 
 end AS35W

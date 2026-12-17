@@ -184,7 +184,7 @@ theorem twE6C4Image_le (σ : K ≃+* K) :
     twE6C4Image σ ≤ fixedFieldImage TwistTag.E6.tag σ ⊓ fixedGroup K := by
   rintro _ ⟨s, hs, rfl⟩
   obtain ⟨hsC, hsA⟩ := mem_fixedGroup.1 (rootGenerated_le_fixedGroup hs)
-  refine ⟨⟨s, hsC, rfl⟩, mem_fixedGroup.2 ⟨map_baseChangeGL_adjointGroup_le _ ⟨s, hsC, rfl⟩, ?_⟩⟩
+  refine ⟨⟨s, hsC, rfl⟩, mem_fixedGroup.2 ⟨TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le _ ⟨s, hsC, rfl⟩, ?_⟩⟩
   rw [← baseChangeGL_twistA σ, ← map_mul, hsA, map_mul]
 
 theorem twE6C4Image_conj_mem (hK : ringChar K ≠ 2) (σ : K ≃+* K)

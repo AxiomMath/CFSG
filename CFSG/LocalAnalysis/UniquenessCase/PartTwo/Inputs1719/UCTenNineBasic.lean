@@ -94,7 +94,7 @@ theorem inf_kerM_eq_bot {M H B : Subgroup G} {p : ℕ} (hp : p.Prime) (hBp : Nat
   have hNP : normalizer (P : Set G) ≤ M :=
     UC22.F10.k108Star_normalizer_le hstar hBP (hPY.trans hYM)
   apply hHM
-  have hfr := CFSG.LocalAnalysis.RankThreeUC.le_sup_inf_normalizer_of_isSylowOf hYH hYn hPsyl
+  have hfr := RankThreeUC.AGL81C.frattini_le_sup_normalizer hYH hYn hPsyl
   exact hfr.trans (sup_le hYM (inf_le_right.trans hNP))
 
 omit [Finite G] in
@@ -123,7 +123,7 @@ theorem exists_calMOf_ne_of_r6_40_2 (D : Data G) (h640 : UC6.R6_40_2 D) {B : Sub
   push Not at hcon
   have hle : UC6.calCGS D.T ≤ D.M :=
     uc22p22p_calCGS_le_of_normalizes D le_rfl (sup_le hB le_normalizer) fun H hH hRH => by
-      obtain ⟨N, hN, hHN⟩ := uc22p22p_exists_max_ge hH
+      obtain ⟨N, hN, hHN⟩ := RankThreeUC.Section12.NonTI.exists_max_above hH
       exact hHN.trans (le_of_eq (hcon N ⟨hN, hRH.trans hHN⟩))
   have := D.standing.simple
   exact CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top D.standing.nonab D.maxLocal.1

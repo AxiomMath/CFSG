@@ -179,7 +179,7 @@ theorem ggUdTB_frame
   rw [hmd]
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   have hd3 : 3 ≤ m + 1 := by omega
   have hK' : UnitaryFieldData 2 n K := TableBU.unitaryFieldData_of_card hK (by omega)
   have hAp : ∀ a ∈ A, a ^ p = 1 := hA.2

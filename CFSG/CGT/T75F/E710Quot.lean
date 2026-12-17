@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75F.E710Centre
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

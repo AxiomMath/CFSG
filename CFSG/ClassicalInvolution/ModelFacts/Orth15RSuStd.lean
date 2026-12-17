@@ -12,8 +12,7 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.LieType.BorelTits CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
   CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterU4
   CFSG.ClassicalGroups.Unitary CFSG.LieType.Steinberg
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (mem_sup_of_comm sup_le_normalizer_of_comm)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer isQuasisimple_of_equiv)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer)
 open scoped MatrixGroups
 
 section Defs

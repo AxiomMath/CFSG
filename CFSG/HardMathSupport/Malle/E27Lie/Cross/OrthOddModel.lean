@@ -13,10 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.Par
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem scalars_subgroupOf_le_center (H : Subgroup (GL ι K)) :
-    (StatedScalars ι K).subgroupOf H ≤ center H :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _
-
 variable [Finite K]
 
 theorem exists_perfect_three_dvd_centralizer_pomega
@@ -37,7 +33,7 @@ theorem exists_perfect_three_dvd_centralizer_pomega
   have ha' : orderOf (π g) = 3 := ha
   have hker : π.ker ≤ center (StatedOmega Q₀) := by
     rw [QuotientGroup.ker_mk']
-    exact scalars_subgroupOf_le_center _
+    exact Open.StatedAPI.statedScalars_subgroupOf_le_center _
   have hO : ∀ u : StatedOmega Q₀, toLinEquiv ι K (u : GL ι K) ∈
       TauCeti.QuadraticMap.orthogonalGroup Q := fun u => by
     have h : (u : GL ι K) ∈ (⁅TauCeti.QuadraticMap.orthogonalGroup Q,

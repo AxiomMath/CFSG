@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.M24L2.Bfs
 public import CFSG.Certificates.Kernel.M24L2.CodeSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -95,10 +96,6 @@ theorem land_pow_beq (x j : Nat) :
     intro h0
     have := congrArg (fun z => z.testBit j) h0
     simp [Nat.testBit_and, hb] at this
-
-theorem land_mask64_lt (a : Nat) : Nat.land a (nat_lit 18446744073709551615) < 2 ^ 64 := by
-  rw [show ∀ b c : Nat, Nat.land b c = b &&& c from fun _ _ => rfl]
-  exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
 
 theorem testBit_addKey (M m k : Nat) :
     (addKey M m).testBit (k + 64) = (M.testBit (k + 64) || k == m) := by

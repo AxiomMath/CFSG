@@ -32,7 +32,7 @@ private theorem eq_inf_stabilizer_tailFlag (hirr : ∀ s : K, s ^ 2 + b * s + c 
     (hW : ∀ i : Fin 3, tailWeylElt 3 (minusTailForm K b c) (t3a0 K) i ∈ M ↔ i ≠ j) :
     M = T3G K b c ⊓ MulAction.stabilizer (T3V K ≃ₗ[K] T3V K)
       (tailFlag K (Fin 2 → K) 3 (j + 1)) := by
-  have hani := t3q_anisotropic (K := K) (b := b) (c := c) hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic (K := K) (b := b) (c := c) hirr
   have ha0 := t3a0_ne_zero K
   set F := T3G K b c ⊓ MulAction.stabilizer (T3V K ≃ₗ[K] T3V K)
     (tailFlag K (Fin 2 → K) 3 (j + 1)) with hF
@@ -81,13 +81,13 @@ theorem nParam_eq_of_natOmegaMinusEight {H S P : Subgroup (MulAut W)} {k n : ℕ
       ((Subgroup.map_subtype_le _).trans Subgroup.le_normalizer)
       ((hS.toSylow.isPGroup).map H.subtype) le_rfl
   obtain ⟨-, K, _, _, b, c, hK, hirr, hreal⟩ := h.2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   rw [show (8 : ℕ) / 2 = 4 by norm_num] at hreal
-  have hani := t3q_anisotropic (K := K) (b := b) (c := c) hirr
+  have hani := OmegaMinus6Tail.t2q_anisotropic (K := K) (b := b) (c := c) hirr
   have ha0 := t3a0_ne_zero K
   obtain ⟨φ₀, hφ₀⟩ := KAdjE.exists_mulEquiv_omegaMinusQZero hirr
   have hmodel : ∀ S' : Sylow 2 ↥H, ∃ φ : KAdjE.OmegaMinusE K b c ≃* ↥H,

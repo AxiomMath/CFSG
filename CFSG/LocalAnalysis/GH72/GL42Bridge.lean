@@ -120,10 +120,6 @@ theorem normalizerMonoidHom_transvection {f z : G} (hfN : f ∈ normalizer (A : 
   · right
     exact Subtype.ext h'
 
-theorem normalizerMonoidHom_eq_one_iff {f : G} (hfN : f ∈ normalizer (A : Set G)) :
-    A.normalizerMonoidHom ⟨f, hfN⟩ = 1 ↔ f ∈ centralizer (A : Set G) := by
-  rw [← MonoidHom.mem_ker, normalizerMonoidHom_ker, mem_subgroupOf]
-
 theorem normalizerMonoidHom_commute_iff {f g : G} (hfN : f ∈ normalizer (A : Set G))
     (hgN : g ∈ normalizer (A : Set G)) :
     A.normalizerMonoidHom ⟨g, hgN⟩ * A.normalizerMonoidHom ⟨f, hfN⟩ =
@@ -382,7 +378,7 @@ theorem conj_eq_of_commute_of_transvection (_hA : IsE16 A) {f z g : G}
     (hf : f ∉ centralizer (A : Set G)) (hgN : g ∈ normalizer (A : Set G))
     (hgf : ∀ a ∈ A, g * (f * a * f⁻¹) * g⁻¹ = f * (g * a * g⁻¹) * f⁻¹) : g * z * g⁻¹ = z := by
   have hf1 : A.normalizerMonoidHom ⟨f, hfN⟩ ≠ 1 := fun h' =>
-    hf ((normalizerMonoidHom_eq_one_iff hfN).mp h')
+    hf ((StandardType.normalizerMonoidHom_eq_one_iff hfN).mp h')
   have := (apply_eq_of_commute_of_transvection
     (normalizerMonoidHom_transvection hfN hz h) hf1).2 (A.normalizerMonoidHom ⟨g, hgN⟩)
     ((normalizerMonoidHom_commute_iff hfN hgN).mpr hgf)
@@ -405,9 +401,9 @@ theorem card_inf_centralizer_mul_eq_four_of_transvections (hA : IsE16 A) {f₁ f
     exact Subtype.ext hf
   have h4 := card_fixedBy_mul_eq_four_of_transvections (mul_self_eq_one_of_isE16 hA) hA.2 hρ
     (normalizerMonoidHom_transvection hf₁N hz₁ h₁)
-    (fun h' => hf₁ ((normalizerMonoidHom_eq_one_iff hf₁N).mp h'))
+    (fun h' => hf₁ ((StandardType.normalizerMonoidHom_eq_one_iff hf₁N).mp h'))
     (normalizerMonoidHom_transvection hf₂N hz₂ h₂)
-    (fun h' => hf₂ ((normalizerMonoidHom_eq_one_iff hf₂N).mp h'))
+    (fun h' => hf₂ ((StandardType.normalizerMonoidHom_eq_one_iff hf₂N).mp h'))
     (fun h' => hz (congrArg Subtype.val h')) (c := ⟨c, hcA⟩) (Subtype.ext hc₁)
     (fun h' => hc₂ (congrArg Subtype.val h'))
   have hmulN : f₁ * f₂ ∈ normalizer (A : Set G) := mul_mem hf₁N hf₂N
@@ -463,9 +459,9 @@ theorem relIndex_mem_of_transvections (hA : IsE16 A) {f₁ f₂ z₁ z₂ : G}
       mem_normalizer_iff.mp hfQ n))
   obtain ⟨-, -, -, h12bot, -, h139, h3, h9⟩ := card_dvd_three_and_card_eq_of_transvections
     (mul_self_eq_one_of_isE16 hA) hA.2 hρ (normalizerMonoidHom_transvection hf₁N hz₁ h₁)
-    (fun h' => hf₁ ((normalizerMonoidHom_eq_one_iff hf₁N).mp h'))
+    (fun h' => hf₁ ((StandardType.normalizerMonoidHom_eq_one_iff hf₁N).mp h'))
     (normalizerMonoidHom_transvection hf₂N hz₂ h₂)
-    (fun h' => hf₂ ((normalizerMonoidHom_eq_one_iff hf₂N).mp h')) h₁₂' hodd'
+    (fun h' => hf₂ ((StandardType.normalizerMonoidHom_eq_one_iff hf₂N).mp h')) h₁₂' hodd'
     (hnorm hf₁N hQ₁) (hnorm hf₂N hQ₂)
   have hcomm : ∀ {f : G} (hfN : f ∈ N) {q : G} (hq : q ∈ Q),
       ρ ⟨q, hQ hq⟩ ∈ C (ρ ⟨f, hfN⟩) ↔ ∀ a ∈ A, q * (f * a * f⁻¹) * q⁻¹ = f * (q * a * q⁻¹) * f⁻¹ :=
@@ -491,7 +487,7 @@ theorem relIndex_mem_of_transvections (hA : IsE16 A) {f₁ f₂ z₁ z₂ : G}
       rw [hσeq, hρ12] at hσc
       have hqC := hno q hq ((hcomm hmulN hq).mp hσc)
       rw [hσeq, Subgroup.mem_bot]
-      exact (normalizerMonoidHom_eq_one_iff (hQ hq)).mpr hqC
+      exact (StandardType.normalizerMonoidHom_eq_one_iff (hQ hq)).mpr hqC
     obtain ⟨hC₁, hC₂, -⟩ := h9 (hcard ▸ hQ9) hbot
     have hgen : ∀ {f : G} (hfN : f ∈ N), Nat.card (Q' ⊓ C (ρ ⟨f, hfN⟩) : Subgroup (MulAut A)) = 3 →
         ∃ u : G, ∃ hu : u ∈ Q, u ∉ centralizer (A : Set G) ∧
@@ -509,7 +505,7 @@ theorem relIndex_mem_of_transvections (hA : IsE16 A) {f₁ f₂ z₁ z₂ : G}
       have hσ1' : σ ≠ 1 := fun h' => hσ1 (Subtype.ext h')
       refine ⟨u, hu, fun huC => hσ1' ?_, (hcomm hfN hu).mp (hσeq ▸ hσ.2), ?_⟩
       · rw [hσeq]
-        exact (normalizerMonoidHom_eq_one_iff (hQ hu)).mpr huC
+        exact (StandardType.normalizerMonoidHom_eq_one_iff (hQ hu)).mpr huC
       · rw [← hσeq]
         have hord : orderOf σ = 3 := by
           rcases (Nat.dvd_prime Nat.prime_three).mp (h3' ▸ Subgroup.orderOf_dvd_natCard _ hσ)

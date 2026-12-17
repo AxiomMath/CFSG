@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80U3Syl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Psu3Ord
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,15 +37,6 @@ theorem not_isSolvable_of_leviU_le (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hF : Nat.car
   have := CFSG.ClassicalInvolution.natCard_eq_three_of_isSolvable_sl2 hodd hs
   rw [Nat.card_zmod] at this
   exact hp3 this
-
-theorem card_sl2_five : Nat.card SL(2, ZMod 5) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [Matrix.card_SL_field (𝔽 := ZMod 5) 2, Fin.prod_univ_two]
-  simp [ZMod.card]
-
-theorem card_alternating_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem false_of_hat_a6 (hp5 : p = 5) (hF : Nat.card F = p ^ 2) {Y : Subgroup (SU3F p F)}
     (hB : leviU hF ≤ Y) (hHat : IsHat ↥(perfectCore Y) (alternatingGroup (Fin 6))) : False := by
@@ -93,7 +86,7 @@ theorem false_of_hat_a6 (hp5 : p = 5) (hF : Nat.card F = p ^ 2) {Y : Subgroup (S
     exact (Nat.card_congr (Equiv.ofInjective g hginj)).symm
   have hQcard : Nat.card (↥P ⧸ Subgroup.center ↥P) = 360 := by
     obtain ⟨e6⟩ := hHat.2.2
-    rw [Nat.card_congr e6.toEquiv, card_alternating_six]
+    rw [Nat.card_congr e6.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hidx : g.range.index = 3 := by
     have := g.range.card_mul_index
     rw [hRcard, hQcard] at this

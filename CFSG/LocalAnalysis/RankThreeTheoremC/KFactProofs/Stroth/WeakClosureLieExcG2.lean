@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcFpf
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -43,7 +48,7 @@ theorem hord_one (hp : p.Prime) (hp5 : 5 ≤ p) (hd : p ∣ Nat.card F - 1) {L :
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
   have hdQ : p ∣ Nat.card F ^ 2 - 1 := by
-    rw [sq_sub_one_eq _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact Dvd.dvd.mul_right hd _
   have hnQ1 : ¬ p ∣ Nat.card F + 1 := by
     intro h
@@ -52,7 +57,7 @@ theorem hord_one (hp : p.Prime) (hp5 : 5 ≤ p) (hd : p ∣ Nat.card F - 1) {L :
     have := Nat.le_of_dvd (by norm_num) h1
     omega
   have hvp : (Nat.card F ^ 2 - 1).factorization p = (Nat.card F - 1).factorization p := by
-    rw [sq_sub_one_eq _ (by omega), Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [sq_sub_one _ (by omega), Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
   obtain ⟨ζ, hζord, hζpow⟩ := exists_unit_orderOf_card_sub_one_alg F L
   obtain ⟨H₀, hH₀T, hH₀card⟩ := exists_le_twistedTorus_card_one (τ := Tag.G2) hFr (by omega) hζpow
@@ -79,7 +84,7 @@ theorem hord_two (hp : p.Prime) (hp5 : 5 ≤ p) (hd : p ∣ Nat.card F + 1) {L :
     have hK0 : ((Nat.card F : ℕ) : L) = 0 := by
       have : Fintype F := Fintype.ofFinite F
       rw [← map_natCast (algebraMap F L), Nat.card_eq_fintype_card,
-        FiniteField.cast_card_eq_zero F, map_zero]
+        Nat.cast_card_eq_zero F, map_zero]
     have : NeZero (((Nat.card F + 1 : ℕ)) : L) := ⟨by
       rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]
       exact one_ne_zero⟩
@@ -92,7 +97,7 @@ theorem hord_two (hp : p.Prime) (hp5 : 5 ≤ p) (hd : p ∣ Nat.card F + 1) {L :
     (L := L) (fun a => rootDiagUnit_mem_torusGroup a) hw hFr hζpow
   refine ⟨H₀, hH₀T, le_of_eq ?_⟩
   have hd2 : p ∣ Nat.card F ^ 2 - 1 := by
-    rw [sq_sub_one_eq _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact Dvd.dvd.mul_left hd _
   have hq1 : ¬ p ∣ Nat.card F - 1 := by
     intro h1
@@ -101,7 +106,7 @@ theorem hord_two (hp : p.Prime) (hp5 : 5 ≤ p) (hd : p ∣ Nat.card F + 1) {L :
     have := Nat.le_of_dvd (by norm_num) h2
     omega
   have hvp : (Nat.card F ^ 2 - 1).factorization p = (Nat.card F + 1).factorization p := by
-    rw [sq_sub_one_eq _ (by omega), Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [sq_sub_one _ (by omega), Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hq1, zero_add]
   rw [hH₀card, hζord, card_adjointGroup_G2, factorization_ordG2 hp hp5 hq2 hpK hd2, hvp,
     Nat.factorization_pow]
@@ -149,12 +154,6 @@ theorem torusFpf_cw (hp : p.Prime) (hp5 : 5 ≤ p) (q : ℕ) (w : WeylGroup Tag.
   have := Nat.le_of_dvd (by norm_num) h'
   omega
 
-theorem mem_centralizer_one {G : Type*} [Group G] (a : G) :
-    a ∈ Subgroup.centralizer ({1} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun g hg => by
-    rw [Set.mem_singleton_iff.1 hg]
-    simp
-
 theorem wp_mem_centralizer_negWord (a : List (Fin Tag.G2.rank)) :
     wp Tag.G2 a ∈ Subgroup.centralizer ({wp Tag.G2 negWord} : Set (WeylGroup Tag.G2)) :=
   wp_mem_centralizer (by rw [wordMat_negWord]; simp)
@@ -168,7 +167,7 @@ theorem wcOn_toral [Fact p.Prime] (hp5 : 5 ≤ p)
   · have hd := dvd_sub_one_of_orderOf_eq_one' (by omega) he
     exact (sylowFrameM_one hp hp5 hd).wcOn_c (a := wp Tag.G2 [0]) (b := wp Tag.G2 [1])
       (mem_centralizer_one _) (mem_centralizer_one _) (torusFpf_cw hp hp5 _ _)
-  · have hd := dvd_add_one_of_orderOf_eq_two' hp he
+  · have hd := dvd_add_one_of_orderOf_eq_two hp he
     exact (sylowFrameM_neg hp hp5 hd).wcOn_c (a := wp Tag.G2 [0]) (b := wp Tag.G2 [1])
       (wp_mem_centralizer_negWord _) (wp_mem_centralizer_negWord _) (torusFpf_cw hp hp5 _ _)
 
@@ -188,7 +187,7 @@ theorem wcOn_three [Fact p.Prime] (hp3 : p = 3) (hpq : ¬ p ∣ Nat.card F) (hq3
   · have hd := dvd_sub_one_of_orderOf_eq_one' (by omega) he
     exact (weakFrame_exact (Or.inl rfl) F 1 (commutator_eq_top hq3)).wcOn_noncomm_one hpq hd hv
       _ 1 hj
-  · have hd := dvd_add_one_of_orderOf_eq_two' hp he
+  · have hd := dvd_add_one_of_orderOf_eq_two hp he
     exact (weakFrame_exact (Or.inl rfl) F (wp Tag.G2 negWord) (commutator_eq_top hq3)).wcOn_noncomm_neg
       wp_negWord_smul hpq hd hv _ 1 hj
 
@@ -196,16 +195,16 @@ theorem wcOn_adjoint [Fact p.Prime] (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card F)
     (hq3 : 3 ≤ Nat.card F) : WCOn p (adjointGroup Tag.G2 F) := by
   have hp : p.Prime := Fact.out
   have hq1 : 1 ≤ Nat.card F := by omega
-  rcases eq_three_or_five_le' hp hp2 with hp3 | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
   ·
     refine wcOn_three hp3 hpq hq3 ?_
     subst hp3
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.orderOf_natCast_zmod_three hpq
+    exact orderOf_natCast_three hpq
   · by_cases hd : p ∣ Nat.card F ^ 2 - 1
     · refine wcOn_toral hp5 ?_
       rcases dvd_pred_or_succ_of_dvd_sq_sub_one hp hp2 hq1 hd with ⟨h1, -⟩ | ⟨h2, -⟩
-      · exact Or.inl (orderOf_eq_one_of_dvd_sub_one' hq1 h1)
-      · exact Or.inr (orderOf_eq_two_of_dvd_add_one' hp hp2 h2)
+      · exact Or.inl (orderOf_eq_one_of_dvd_sub_one hq1 h1)
+      · exact Or.inr (orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2)
     · exact WCOn.of_rankLE1 (rankLE1_G2 hp hp5 hpq hd)
 
 end G2

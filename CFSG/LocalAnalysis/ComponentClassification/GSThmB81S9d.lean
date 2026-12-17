@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -73,12 +76,12 @@ theorem exists_oddCore_Y9 {v : H} (hst : d.Stage7 v) :
   obtain ⟨hNn, hNc, k, hk⟩ := hN
   have hJN := H₁.centralizer_le_normalizer_J
   have hYN : centralizer ({h.a} : Set H) ≤ normalizer ((Y9 h : Subgroup H) : Set H) :=
-    fun g hg => mem_normalizer_inf (le_normalizer hg)
-      (Eight2.mem_normalizer_of_conj_mem_fin fun x hx =>
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
+      (mem_normalizer_of_forall fun x hx =>
         UnbalancedLayer.conj_mem_coreActionKernel (hJN hg) hx)
   have hNN : centralizer ({h.a} : Set H) ≤
       normalizer ((N.map (Y9 h).subtype : Subgroup H) : Set H) := fun g hg =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (Y9 h) N (hYN hg)
+    normalizer_le_normalizer_map_characteristic (Y9 h) N (hYN hg)
   refine ⟨N.map (Y9 h).subtype, ?_, hNN, ?_⟩
   · have hNC : N.map (Y9 h).subtype ≤ centralizer ({h.a} : Set H) :=
       (map_subtype_le N).trans inf_le_left

@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.LocalAnalysis.StandardType.MarkingDict
 import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -265,7 +266,7 @@ private theorem excPayK6_graph_card {K : Type} [Field K] [Finite K] [CharP K 2]
     TBE6IndTwist.cover_langPFrame_injective K θ hθ l hl hK hθq hp hp3 q hqc ζ hζ hζo'
   have hframe : Nat.card ι.range = p ^ 6 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv,
-      CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod]
+      SectionRank.OddCover.card_multiplicative_zmod]
     rfl
   obtain ⟨c, hc⟩ :=
     TBE6IndTwist.exists_graph_frame_conj_of_selfCent K θ hθ l hl hf hK hθq hp hp5 hpq
@@ -320,7 +321,7 @@ theorem card_eq_pow_six_of_sc_twE6 {K : Type} [Field K] [Finite K] {f p : ℕ} (
   obtain ⟨θ, hθq, hθo, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hf K hK
   have hθ : ∀ c, θ.toRingHom (θ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK (fun c => hθq c)
+    involutive_of_natCard_eq hK (fun c => hθq c)
   have hθ1 : θ ≠ 1 := by
     change orderOf θ = 2 at hθo
     intro h

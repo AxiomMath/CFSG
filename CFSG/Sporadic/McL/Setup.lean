@@ -3,9 +3,12 @@ module
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Sporadic.McL.VecSpec
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.McL.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.McLK.Final
+public import Certificates.Data.CFSGNative.McL.Certificate
+public meta import Certificates.Data.CFSGNative.McL.Certificate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +58,7 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
   unfold matrixChecks at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hAc, hBc⟩, hIc⟩, hABc⟩, hA2⟩, hB5⟩, hAB11⟩, hA1⟩, hB1⟩, hAB1⟩ := h
-  have hAB_size : (mul 21 matA matB).size = 21 := by rw [mul_size, matA_size]
+  have hAB_size : (mul 21 matA matB).size = 21 := by rw [KS.ONOut.mul_size', matA_size]
   have hABwf : RowsWF (mul 21 matA matB) := RowsWF.mul _ 21 rowsWF_matA rowsWF_matB
   have htAB : toMat 21 (mul 21 matA matB) = mA * mB := by
     rw [toMat_mul matA_size rowsWF_matA rowsWF_matB, toMat_matA, toMat_matB]
@@ -72,10 +75,6 @@ theorem matrixFacts_of (h : matrixChecks = true) : MatrixFacts := by
     rwa [toMat_idM, toMat_matB] at this
   · have := not_eqM_of_ne hAB_size hAB1 hABc hIc
     rwa [toMat_idM, htAB] at this
-
-private theorem zmod3_pow5_eq_one : ∀ x : ZMod 3, x ^ 5 = 1 → x = 1 := by decide
-
-private theorem zmod3_pow11_eq_one : ∀ x : ZMod 3, x ^ 11 = 1 → x = 1 := by decide
 
 section Facts
 
@@ -103,7 +102,7 @@ end Facts
 theorem certificate_parts : matrixChecks = true ∧
     VecOrbit.Native.vecOrbitOK 21 (transpose 21 matA) (transpose 21 matB) orb 3 = true ∧
     actionChecks orb 3 = true := by
-  have h := mcl_certificate
+  have h := CertificateChecks.KernelSpor.McLK.mcl_cert
   unfold mclCertificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
@@ -135,7 +134,7 @@ theorem a_val : ((a : GL (Fin 21) (ZMod 3)) : Matrix (Fin 21) (Fin 21) (ZMod 3))
 theorem b_val : ((b : GL (Fin 21) (ZMod 3)) : Matrix (Fin 21) (Fin 21) (ZMod 3)) = mB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 21) (ZMod 3)))
   convert h using 2
   ext x
@@ -168,5 +167,14 @@ theorem mat_b : mat b = toMat 21 matB := by rw [toMat_matB]; rfl
 
 theorem mat_pow (g : J) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
   simp [mat, Units.val_pow_eq_pow_val]
+
+end CFSG.Sporadic.McL
+
+end
+
+namespace CFSG.Sporadic.McL
+
+public theorem smul_vec
+    (g : J) (v : Fin 21 → ZMod 3) : g • v = (mat g).mulVec v := rfl
 
 end CFSG.Sporadic.McL

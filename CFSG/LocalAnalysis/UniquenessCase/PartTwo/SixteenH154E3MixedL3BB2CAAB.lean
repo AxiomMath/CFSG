@@ -38,7 +38,7 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_two_central_rank
     3 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hV := h.hyp151.isElemAbelian
-  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   exact s16h_e3_l3_three_rank_normalizer_of_central_le_two_aux hpow ht ht2 ht1 htr hW hcomp
     hthin hZ hL3 hd2 hτ hτ2 hτ1 hτN hτC
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Ug
 import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -220,7 +221,7 @@ theorem uc22p2214_six_faith (D : Data G) (Ch : Choice2011 G)
     exact h
   have hfixy : α₃ y = y := by
     apply uc22p2214_conj_injective hcompi.2.2
-    rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hy, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hy, hcomm, mul_inv_cancel_right]
   exact hα₃1 (uc22p2214_sz8_fix hSzi hα₃3 hyo hfixy)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

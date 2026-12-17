@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.AbelianNormalRank
 public import CFSG.LocalAnalysis.LargeEvenClassification.ConjugationGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreTwoSubgroups
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -42,7 +43,7 @@ theorem rank_one_abelian_subgroup_cyclic {Ambient : Type groupUniverse} [Group A
     (hpgroup.to_le hle).to_le helementaryLe
   obtain ⟨rank, hcard⟩ := helementaryPGroup.exists_card_eq
   have helementaryRank : rank ≤ 1 := by
-    have hbound := pRank_mono (by decide : 1 < 2) (helementaryLe.trans hle)
+    have hbound := GH74.Uniqueness.SU.SU1.pRank_mono (by decide : 1 < 2) (helementaryLe.trans hle)
     rw [elementary_pRank_card (by decide : 1 < 2) Elementary helementary hcard] at hbound
     exact hbound.trans hrank
   have hkernelCard : Nat.card (powMonoidHom 2 : Abelian →* Abelian).ker = 2 ^ rank := by

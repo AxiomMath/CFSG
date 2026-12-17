@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Parrott.All
 public import Certificates.Kernel.Misc.Coset.C10009
+import CFSG.Shared.Certificates.WordPresentation
 
 public section
 
@@ -9,7 +10,7 @@ namespace CertificateChecks.KernelParrott
 
 open CFSG.KC.MiscCoset CFSG.Literature.ParrottTits CFSG.Sporadic.Schreier.Tits CFSG.Monster.B.Co2
   CFSG.Certificates CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KAct.P2004
-open CertificateChecks.KernelMiscCoset.C10009 (signedProd_map wordIn_eq permOfArr_eq)
+open CertificateChecks.KernelMiscCoset.C10009 (permOfArr_eq)
 
 theorem perms : ∃ x : ℕ → Equiv.Perm (Fin 1755),
     (∀ w ∈ parrottWords, FreeGroup.lift (fun i : Fin 10 => x i) (FreeGroup.mk w) = 1) ∧
@@ -37,12 +38,12 @@ theorem perms : ∃ x : ℕ → Equiv.Perm (Fin 1755),
     simp [x, h.isLt]
   refine ⟨x, fun w hw' => ?_, fun j hj => ?_⟩
   · have h1 := hw _ (List.mem_append_left _ (List.mem_map.2 ⟨w, hw', rfl⟩))
-    rw [signedProd_map] at h1
+    rw [KernelCosetJ.SuzTab.signedProd_map] at h1
     rw [lift_mk_eq_signedProd, hx, h1]
   · have h1 := hw _ (List.mem_append_right _ (List.mem_map.2 ⟨⟨j, hj⟩, List.mem_finRange _, rfl⟩))
-    rw [signedProd_cons, signedProd_map] at h1
+    rw [signedProd_cons, KernelCosetJ.SuzTab.signedProd_map] at h1
     simp only [Bool.false_eq_true, ↓reduceIte] at h1
-    rw [hδ j hj, wordIn_eq, hx, inv_mul_eq_one.1 h1]
+    rw [hδ j hj, KernelCosetJ.SuzTab.wordIn_eq, hx, inv_mul_eq_one.1 h1]
 
 end CertificateChecks.KernelParrott
 

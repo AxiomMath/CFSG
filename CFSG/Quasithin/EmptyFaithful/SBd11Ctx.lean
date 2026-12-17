@@ -61,30 +61,6 @@ theorem false_of_pCoreOf_three_ne_bot (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (
 
 
 omit [Finite G] in
-theorem mem_centerOf_iff_center {L : Subgroup G} {x : ↥L} :
-    (x : G) ∈ centerOf L ↔ x ∈ Subgroup.center ↥L := by
-  constructor
-  · rintro ⟨-, hx⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx g g.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨h, hh⟩)
-
-theorem isPGroup_center_of_center_eq {L : Subgroup G} (h : centerOf L = pCoreOf 2 L) :
-    IsPGroup 2 (Subgroup.center ↥L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro z
-  have hz : ((z : ↥L) : G) ∈ pCoreOf 2 L := by
-    rw [← h]
-    exact mem_centerOf_iff_center.2 z.2
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨_, hz⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg (fun w : ↥(pCoreOf 2 L) => (w : G)) hk
-  simpa using this
-
-omit [Finite G] in
 theorem card_form_of_struct [Finite G] {H : Subgroup G}
     (hq : IsElemAbelianOfRank 3 2 (OTwoQuot H) ∨ IsPOnePlusTwo 3 (OTwoQuot H)) :
     ∃ b k : ℕ, 2 ≤ k ∧ Nat.card (CFSG.Open.pCore 2 ↥H) = 2 ^ b ∧ Nat.card H = 2 ^ b * 3 ^ k := by
@@ -125,7 +101,7 @@ theorem false_of_alt7 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (hYL : Yp ≤ L)
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨b, k, hk2, -, hcard⟩ := card_form_of_struct c.facts11.struct_Yp
-  have hcen : IsPGroup 2 (Subgroup.center ↥L) := isPGroup_center_of_center_eq c.c33.center_eq
+  have hcen : IsPGroup 2 (Subgroup.center ↥L) := S153H.isPGroup_two_center_szn c.c33.center_eq
   let ψ : ↥Yp →* ↥L ⧸ Subgroup.center ↥L :=
     (QuotientGroup.mk' (Subgroup.center ↥L)).comp (Subgroup.inclusion hYL)
   have hker : ∀ z : ↥Yp, z ∈ ψ.ker ↔ Subgroup.inclusion hYL z ∈ Subgroup.center ↥L := fun z => by

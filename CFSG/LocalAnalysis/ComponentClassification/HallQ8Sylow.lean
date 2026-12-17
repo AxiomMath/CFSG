@@ -56,8 +56,8 @@ theorem exists_conj_sylow [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {
     rw [show g * x * g⁻¹ * (g * v * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * v * x⁻¹) * g⁻¹ by group]
       at h1
     exact h1
-  obtain ⟨P, hP, hRP⟩ := FooteLit.exists_isSylowOf_ge_of_le hRN hR
-  obtain ⟨n, hnN, hn⟩ := FooteLit.exists_conj_le_of_isSylowOf hP hS'N (isPGroup_cjS hS.isPGroup g)
+  obtain ⟨P, hP, hRP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hRN hR
+  obtain ⟨n, hnN, hn⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hS'N (isPGroup_cjS hS.isPGroup g)
   have hle : cjS (cjS S g) n ≤ P := by
     intro x hx
     rw [mem_cjS] at hx

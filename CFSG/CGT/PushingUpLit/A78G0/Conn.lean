@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.ConnInv
 import CFSG.Monster.B.Recog.GenericStrongEmbedding
 public import CFSG.Timmesfeld.Bridge.StrongEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

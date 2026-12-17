@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Misc.GL52.ClsFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +32,7 @@ theorem count_by (Q : ℕ → ℕ → Bool) :
       (dataL.map fun t => if Q t.1 t.2.1 then t.2.2.2 else 0).sum := by
   rw [card_of_classes (fun g : G => invS (g : Mat)) invS_conj rsAll rs_nodup rs_sum
     (fun g => Q (orderOf g) (fixCount g) = true) (fun g x h => by
-      rwa [orderOf_conj', fixCount_conj]), filter_map_sum]
+      rwa [CFSG.Monster.GMS.orderOf_conj_aux, fixCount_conj]), filter_map_sum]
   have h := map_data (fun t => if Q t.1 t.2.1 then t.2.2.2 else 0)
   simp only at h
   simp only [decide_eq_true_eq]

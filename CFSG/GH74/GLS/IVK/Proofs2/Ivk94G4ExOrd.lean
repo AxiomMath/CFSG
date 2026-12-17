@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Ord
 public import CFSG.GH74.Orders.LieType
 public import CFSG.GH74.Orders.Sporadic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -46,12 +47,6 @@ theorem ordObs {N : ℕ} (hN : N ≤ 50232960)
     have h2 := Nat.mul_le_mul h1 ha
     norm_num at h2
     omega
-
-theorem eight_dvd_sq_sub_one {n : ℕ} (hn : n % 2 = 1) : 8 ∣ n ^ 2 - 1 := by
-  have h : n ^ 2 % 8 = 1 := by
-    have h8 : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 := by omega
-    rcases h8 with h | h | h | h <;> simp [pow_two, Nat.mul_mod, h]
-  omega
 
 theorem ordRee_pow_three_mod (k : ℕ) : CFSG.Open.ordRee (3 ^ (2 * k + 1)) % 16 = 8 := by
   have hQ : ∀ j : ℕ, 3 ^ (2 * j + 1) % 16 = 3 ∨ 3 ^ (2 * j + 1) % 16 = 11 := by
@@ -144,9 +139,9 @@ theorem k94_ree :
   obtain ⟨m, -, hm, -, p, e, hp, hp2, -, hmq⟩ := cfg.exists_order_data hs hnab
   have hodd : p ^ e % 2 = 1 := Nat.odd_iff.mp ((hp.odd_of_ne_two hp2).pow)
   have hodd3 : (p ^ e) ^ 3 % 2 = 1 := Nat.odd_iff.mp ((Nat.odd_iff.mpr hodd).pow)
-  have ha : 8 ∣ p ^ e * ((p ^ e) ^ 2 - 1) := Dvd.dvd.mul_left (eight_dvd_sq_sub_one hodd) _
+  have ha : 8 ∣ p ^ e * ((p ^ e) ^ 2 - 1) := Dvd.dvd.mul_left (kl5_eight_dvd_sq_sub_one hodd) _
   have hb : 8 ∣ (p ^ e) ^ 3 * (((p ^ e) ^ 3) ^ 2 - 1) :=
-    Dvd.dvd.mul_left (eight_dvd_sq_sub_one hodd3) _
+    Dvd.dvd.mul_left (kl5_eight_dvd_sq_sub_one hodd3) _
   have h64 : 64 ∣ 2 * m := by
     rcases hmq with h | h
     · rw [h, pow_two]

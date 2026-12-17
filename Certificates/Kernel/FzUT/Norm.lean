@@ -9,8 +9,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII.FzNorm
 open CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 open CFSG.OddStandard.SmallF3.FritzII
 
-theorem f_add_self : ∀ a : F4c, a + a = 0 := by decide +kernel
-
 theorem f_cases : ∀ a : F4c, a = 0 ∨ a = 1 ∨ a = fzW ∨ a = 1 + fzW := by decide +kernel
 
 @[expose] def lin (p q a : F4c) : F4c :=
@@ -30,7 +28,7 @@ theorem eq_lin (φ : F4c → F4c) (h : ∀ a a', φ (a + a') = φ a + φ a') :
     have h00 := h 0 0
     rw [add_zero] at h00
     rw [h00]
-    exact f_add_self _
+    exact GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _
   intro a
   rcases f_cases a with rfl | rfl | rfl | rfl
   · rw [h0, lin_zero]
@@ -95,14 +93,14 @@ theorem inZ_of_map (σ : MulAut FzUT) (x : FzUT) (h : (σ x).a = 0 ∧ (σ x).b 
     x.a = 0 ∧ x.b = 0 :=
   inZ_of_comm _ (comm_of_map σ x (comm_of_inZ _ h.1 h.2))
 
-theorem sq_c (x : FzUT) : (x * x).c = x.a * x.b := by rw [mul_c, f_add_self, zero_add]
+theorem sq_c (x : FzUT) : (x * x).c = x.a * x.b := by rw [mul_c, GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, zero_add]
 
 theorem ab_of_sq (x : FzUT) (h : x * x = 1) : x.a * x.b = 0 := by
   rw [← sq_c x, h]
   rfl
 
 theorem sq_of_ab (x : FzUT) (h : x.a * x.b = 0) : x * x = 1 :=
-  UT3.ext (by rw [mul_a]; exact f_add_self _) (by rw [mul_b]; exact f_add_self _)
+  UT3.ext (by rw [mul_a]; exact GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _) (by rw [mul_b]; exact GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _)
     (by rw [sq_c, h]; rfl)
 
 def N1 (x : FzUT) : Prop := x.b = 0 ∧ x.a ≠ 0

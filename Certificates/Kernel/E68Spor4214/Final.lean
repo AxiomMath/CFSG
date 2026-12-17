@@ -109,8 +109,6 @@ theorem hs_node {j : Nat} (hj : j < 219) :
     Good 1100 hsSLP[j]! (CFSG.KC.LQT.PW.imgW 11 (CFSG.KD.LQT.H4089S.TF j)) :=
   hs_good (CFSG.KD.LQT.H4089.rep_nodes j hj)
 
-theorem hs_sTabs : HS.hsSTabs = [hsSLP[172]!, hsSLP[185]!, hsSLP[200]!] := rfl
-
 theorem hs_ok : rChk hsData.n ptAct HS.hsDelta HS.hsSTabs hsTa hsTb hsSLP[164]! hsUWords hsYWord
       hsNWord 5 15 = true ∧ ncChk hsData.n hsTa hsSLP[164]! = true := by
   have hn : (hsData ()).n = 1100 := rfl
@@ -118,7 +116,7 @@ theorem hs_ok : rChk hsData.n ptAct HS.hsDelta HS.hsSTabs hsTa hsTb hsSLP[164]! 
   have hb : Good 1100 hsTb (HS.AB 1) := hs_good CFSG.KD.LQT.H4089.rep_tb
   have hz : Good 1100 hsSLP[164]! HS.Z := hs_node (by decide)
   have hS : ∀ l < HS.hsSTabs.length, Good 1100 (HS.hsSTabs.toArray.getD l #[]) (HS.L l) := by
-    rw [hs_sTabs]
+    rw [HSK.sTabs_eq]
     intro l hl
     rcases l with _ | _ | _ | l
     · exact hs_node (by decide)
@@ -126,7 +124,7 @@ theorem hs_ok : rChk hsData.n ptAct HS.hsDelta HS.hsSTabs hsTa hsTb hsSLP[164]! 
     · exact hs_node (by decide)
     · exact absurd hl (by simp)
   have h3 : HS.hsSTabs.length = 3 := by
-    rw [hs_sTabs]
+    rw [HSK.sTabs_eq]
     rfl
   have hr := HS.r_ok
   rw [← h3] at hr

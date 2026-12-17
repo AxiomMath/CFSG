@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 import CFSG.LieType.Steinberg.Adjoint.Perfect
 import CFSG.LieType.Steinberg.G2.Perfect
 import CFSG.LieType.Simplicity.Exceptional
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -60,17 +61,12 @@ theorem kgfni_fieldExponent_chev : KGFNIFieldExponentOn KGFNIChevalleyLabel := b
     intro f hf
     simpa only [one_mul] using l02qf2_chev_field_pow (LargeEvenCartanE 8) K hKcard f hf
 
-private theorem l02qf2c_nonabelian_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
 private theorem l02qf2c_centerQuot_simple {τ : CFSG.Blueprint.Chevalley.Tag} (K : Type) [Field K]
     (hq : CFSG.IsQuasisimple ↥(CFSG.Blueprint.Chevalley.adjointGroup τ K)) :
     IsSimpleGroup (LargeEvenCenterQuot (LargeEvenChevH τ.cartan K false)) ∧
       ∃ a b : LargeEvenCenterQuot (LargeEvenChevH τ.cartan K false), a * b ≠ b * a := by
   obtain ⟨eR⟩ := centerQuot_chevGroup_equiv K τ
-  refine ⟨?_, l02qf2c_nonabelian_of_mulEquiv eR.symm hq.2.2⟩
+  refine ⟨?_, exists_noncomm_of_mulEquiv' eR.symm hq.2.2⟩
   have := hq.2.1
   exact eR.isSimpleGroup
 

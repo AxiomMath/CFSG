@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 import CFSG.RankThree.PartTwo.KFacts.KS17J2AutOuter
 import CFSG.RankThree.PartTwo.Sec13.Item13Res2ProofJ2
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartOne.S10.AmbientTheta
 
 public section
 
@@ -21,14 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 section Theta
 
 variable (L : Subgroup G)
-
-theorem theta_subgroupOf_normal :
-    ((inSubgroup (aschbacherSolvableCore 3) L).subgroupOf
-      (Subgroup.normalizer (L : Set G))).Normal := by
-  refine ⟨fun t ht n => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at ht ⊢
-  have h := Sec12.conj_mem_inSubgroup_theta n.2 ht
-  simpa using h
 
 theorem coprime_card_theta_subgroupOf :
     Nat.Coprime 3 (Nat.card ((inSubgroup (aschbacherSolvableCore 3) L).subgroupOf
@@ -59,7 +54,7 @@ theorem exists_inner_mod_theta {L : Subgroup G}
   have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
   set θ := aschbacherSolvableCore 3 ↥L with hθdef
   have hZ : Subgroup.center (↥L ⧸ θ) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   set N := Subgroup.normalizer (L : Set G)
   let ψ : ↥N →* MulAut (↥L ⧸ θ) := (Sec4.thetaQuotMulAut ↥L).comp L.normalizerMonoidHom
   have hψ : ∀ (n : ↥N) (l : ↥L), ψ n (QuotientGroup.mk' θ l) =
@@ -90,7 +85,7 @@ theorem exists_inner_mod_theta {L : Subgroup G}
   · have hu3 : (QuotientGroup.mk' θ u0) ^ 3 = 1 := by
       have h1 : MulAut.conj ((QuotientGroup.mk' θ u0) ^ 3) = MulAut.conj (1 : ↥L ⧸ θ) := by
         rw [map_pow, map_one, hub, hσ3]
-      exact Ronan148D.eq_of_conj_eq_of_center_eq_bot hZ h1
+      exact conj_eq_conj_of_center_eq_bot hZ h1
     have h1 : u0 ^ 3 ∈ θ := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
       exact hu3
@@ -147,7 +142,7 @@ theorem mem_sup_of_inner_mod_theta {A L : Subgroup G} (hAF : A ∈ partTwoF G)
     rintro _ ⟨t, -, rfl⟩
     exact t.2
   have hLN : L ≤ N := Subgroup.le_normalizer
-  have hTn : (θL.subgroupOf N).Normal := theta_subgroupOf_normal L
+  have hTn : (θL.subgroupOf N).Normal := Sec8.Hering88C.normal_subgroupOf_theta L
   set T := θL.subgroupOf N with hTdef
   set ρ : ↥N →* ↥N ⧸ T := QuotientGroup.mk' T with hρ
   have huN : u ∈ N := hLN huL

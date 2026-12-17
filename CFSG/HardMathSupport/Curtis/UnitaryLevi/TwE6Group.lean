@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.TwE6Setup
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcTwisted.SylowN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Chevalley.FoldedWeylIdentification
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Timmesfeld.ExceptionalOrders
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross (mactC)
-open CFSG.HardMathSupport.Malle.E27Lie (card_graphFixedRootGroup_E6 padicValNat_three_ordTwistedE6)
+open CFSG.HardMathSupport.Malle.E27Lie (padicValNat_three_ordTwistedE6)
 
 section TwE6Group
 
@@ -224,10 +226,6 @@ theorem jHom_injective : Function.Injective (jHom K σ) := fun _a _b h =>
   Subtype.ext (congrArg (fun x : ↥(monomialSub Tag.E6 K) => ((x : ↥(adjointGroup Tag.E6 K)) :
     ModGL Tag.E6 K)) h)
 
-theorem card_relWeylTwist : Nat.card (relWeylTwist TwistTag.E6) = 1152 :=
-  (Nat.card_congr (foldedWeylEquiv TwistTag.E6).toEquiv).trans
-    CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
-
 theorem card_torusT {q : ℕ} (hq : 1 < q) (hσ : ∀ c, σ c = c ^ q) (hK : Nat.card K = q ^ 2) :
     Nat.card (torusT K σ hq hσ) = (q - 1) ^ 4 := by
   rw [torusT, ← Nat.card_congr (MonoidHom.ofInjective (iota0_injective K σ hq hσ)).toEquiv,
@@ -268,7 +266,7 @@ theorem exists_sylow_le_G {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
       Nat.card ↥(torusT K σ hq hσ ⊔ What1 K σ) :=
     Subgroup.card_map_of_injective (Subgroup.inclusion_injective _)
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three, hmap,
-    card_G K σ hq hσ hK, card_graphFixedRootGroup_E6 hℓ hf hK σ hσ]
+    card_G K σ hq hσ hK, ClassicalInvolution.card_graphFixedRootGroup_E6 hℓ hf hK σ hσ]
   have hz1 : ℓ ^ f - 1 ≠ 0 := by omega
   have hord : multiplicity 3 (Open.ordTwistedE6 (ℓ ^ f)) =
       4 * multiplicity 3 (ℓ ^ f - 1) + 2 := by

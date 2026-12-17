@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,21 +53,13 @@ theorem fixAll_comp_of_surjective {κ : Type*} (α : ι → MulAut S) {f : κ �
   simp only [mem_fixAll, Function.comp_apply]
   exact ⟨fun h i => by obtain ⟨k, rfl⟩ := hf i; exact h k, fun h k => h (f k)⟩
 
-private theorem twist_mul (α : MulAut S) {x y : S} (hy : α y * y⁻¹ ∈ center S) :
-    α (x * y) * (x * y)⁻¹ = (α x * x⁻¹) * (α y * y⁻¹) := by
-  have hc := mem_center_iff.mp hy x⁻¹
-  rw [map_mul, mul_inv_rev]
-  calc α x * α y * (y⁻¹ * x⁻¹) = α x * ((α y * y⁻¹) * x⁻¹) := by group
-    _ = α x * (x⁻¹ * (α y * y⁻¹)) := by rw [hc]
-    _ = (α x * x⁻¹) * (α y * y⁻¹) := by group
-
 @[expose] def twistedFix (α : ι → MulAut S) (Z : Subgroup S) (hZ : Z ≤ center S) :
     Subgroup S where
   carrier := {x | ∀ i, α i x * x⁻¹ ∈ Z}
   one_mem' := fun i => by simp
   mul_mem' := fun {x y} hx hy i => by
     simp only [Set.mem_ofPred_eq] at hx hy ⊢
-    rw [twist_mul (α i) (hZ (hy i))]
+    rw [mulAut_mul_inv_mul_eq (α i) (hZ (hy i))]
     exact Z.mul_mem (hx i) (hy i)
   inv_mem' := fun {x} hx i => by
     simp only [Set.mem_ofPred_eq] at hx ⊢
@@ -96,7 +91,7 @@ theorem commutator_twistedFix_le (α : ι → MulAut S) (Z : Subgroup S) (hZ : Z
   have ex : α i x = (α i x * x⁻¹) * x := by group
   have ey : α i y = (α i y * y⁻¹) * y := by group
   rw [map_commutatorElement, ex, ey]
-  exact CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hZ (hx i)) (hZ (hy i))
+  exact commutatorElement_mul_central' (hZ (hx i)) (hZ (hy i))
     x y
 
 theorem perfectCore_twistedFix [Finite S] (α : ι → MulAut S) (Z : Subgroup S)

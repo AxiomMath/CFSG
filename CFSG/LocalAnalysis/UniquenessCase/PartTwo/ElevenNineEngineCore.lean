@@ -92,13 +92,13 @@ theorem le_of_barImage_le {K W Y : Subgroup G} (hKY : K ≤ Y) (hWY : W ≤ Y)
       have h1 : uc22p21cPi Y ((w : ↥Y)⁻¹ * ⟨k, hkY⟩) = 1 := by
         rw [map_mul, map_inv, hw, inv_mul_cancel]
       exact (QuotientGroup.eq_one_iff _).1 h1
-    have hWS : pCoreOf 2 Y ≤ normalizer (W : Set G) := (uc22p21c_pCoreOf_le Y).trans hWn
+    have hWS : pCoreOf 2 Y ≤ normalizer (W : Set G) := (UC22.uc22p20b_pCoreOf_le Y).trans hWn
     have hkprod : k ∈ (W : Set G) * (pCoreOf 2 Y : Set G) :=
       ⟨w, hwW, ((w : ↥Y)⁻¹ * ⟨k, hkY⟩ : ↥Y), ⟨_, hz, rfl⟩,
         by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group⟩
     rwa [← Subgroup.coe_mul_of_right_le_normalizer_left W (pCoreOf 2 Y) hWS] at hkprod
   exact CFSG.Quasithin.Vol2.Ch11.SecF.le_of_le_sup_of_perfect hperf
-    (uc22p21c_isPGroup_pCoreOf Y) ((uc22p21c_pCoreOf_le Y).trans hWn) hstep
+    (Quasithin.H13.I1277.pcore_isPGroup Y) ((UC22.uc22p20b_pCoreOf_le Y).trans hWn) hstep
 
 theorem sup_pCoreOf_eq_of_components {M Y W X₀ K : Subgroup G} (hK : K ∈ calC M)
     (hY : Y = conjClosure M K) (hWn : M ≤ normalizer (W : Set G)) (hWY : W ≤ Y) (hX₀Y : X₀ ≤ Y)
@@ -151,7 +151,7 @@ theorem sup_pCoreOf_eq_of_components {M Y W X₀ K : Subgroup G} (hK : K ∈ cal
     hWnorm.map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) (QuotientGroup.mk'_surjective _)
   have htop : barImage Y X₀ = ⊤ :=
     eq_top_of_sup_eq_top_of_components (A := Bar2 Y) hperf' hsup' hS' hgen' hnot'
-  apply le_antisymm (sup_le hX₀Y (uc22p21c_pCoreOf_le Y))
+  apply le_antisymm (sup_le hX₀Y (UC22.uc22p20b_pCoreOf_le Y))
   intro y hy
   have hy' : uc22p21cPi Y ⟨y, hy⟩ ∈ barImage Y X₀ := by
     rw [htop]

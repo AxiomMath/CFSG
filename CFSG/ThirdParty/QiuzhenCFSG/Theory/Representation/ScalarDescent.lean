@@ -309,6 +309,7 @@ public theorem mem_ker_baseChangedFiniteIntertwiningConstraint_iff
           rw [map_smul, LinearMap.smul_apply] }
     have hbi (i) : baseChangedEnd (E := E) (b i).val f = 0 := by
       have hi := congrFun hf i
+      rw [baseChangedFiniteIntertwiningConstraint, LinearMap.pi_apply] at hi
       exact hi
     calc
       (intertwiningConstraint (extendScalars E rho) (extendScalars E sigma) g) f =

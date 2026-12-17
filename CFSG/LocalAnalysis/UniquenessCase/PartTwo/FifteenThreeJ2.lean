@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeJ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,15 +16,6 @@ section Abstract
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem s15_Three_blocks_map {A : Subgroup (MulAut W)} {R₁ X : Subgroup W}
-    {a : MulAut W} (ha : a ∈ A) (hX : X ∈ s15Blocks A R₁) :
-    X.map a.toMonoidHom ∈ s15Blocks A R₁ := by
-  obtain ⟨b, hb, rfl⟩ := hX
-  refine ⟨a * b, A.mul_mem ha hb, ?_⟩
-  rw [Subgroup.map_map]
-  exact congrArg (fun f : W →* W => Subgroup.map f R₁) (MonoidHom.ext fun w => rfl)
-
-omit [Finite W] in
 private theorem s15_Three_tconj_fix {A : Subgroup (MulAut W)} {t a : MulAut W} {R₁ : Subgroup W}
     (ha : a ∈ A) (hfix : ∀ X ∈ s15Blocks A R₁, X ≠ R₁ → X ≤ fixV (Subgroup.zpowers t))
     {X : Subgroup W} (hX : X ∈ s15Blocks A R₁) (haX : X.map a.toMonoidHom ≠ R₁) :
@@ -34,29 +26,6 @@ private theorem s15_Three_tconj_fix {A : Subgroup (MulAut W)} {t a : MulAut W} {
   have hta : t (a x) = a x :=
     (mem_fixV.1 ((hfix _ hX' haX) hmem)) t (Subgroup.mem_zpowers t)
   simp [MulAut.mul_apply, MulAut.inv_apply, hta]
-
-omit [Finite W] in
-private theorem s15_Three_stab_iff {R₁ : Subgroup W} {a : MulAut W}
-    (hR₁ : R₁.map a.toMonoidHom = R₁) : R₁.map (a⁻¹).toMonoidHom = R₁ := by
-  have hcomp : (a⁻¹).toMonoidHom.comp a.toMonoidHom = MonoidHom.id W := by
-    ext w
-    simp
-  have h := congrArg (Subgroup.map (a⁻¹).toMonoidHom) hR₁
-  rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h
-  exact h.symm
-
-omit [Finite W] in
-private theorem s15_Three_sSup_blocks_of_stab {A : Subgroup (MulAut W)} {R₁ : Subgroup W}
-    (h : ∀ a ∈ A, R₁.map a.toMonoidHom = R₁) : sSup (s15Blocks A R₁) = R₁ := by
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext w; rfl
-  have hset : s15Blocks A R₁ = {R₁} := by
-    ext X
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact h a ha
-    · rintro rfl
-      exact ⟨1, A.one_mem, by rw [hone, Subgroup.map_id]⟩
-  rw [hset, sSup_singleton]
 
 omit [Finite W] in
 theorem s15_Three_J_split {A : Subgroup (MulAut W)} {t : MulAut W} {R S R₁ : Subgroup W}
@@ -124,7 +93,7 @@ theorem s15_Three_J_split {A : Subgroup (MulAut W)} {t : MulAut W} {R S R₁ : S
       have hcomp : (a⁻¹).toMonoidHom.comp a.toMonoidHom = MonoidHom.id W := by
         ext w; simp
       rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h1
-      rw [h1, s15_Three_stab_iff hR₁a]
+      rw [h1, map_symm_eq hR₁a]
     · intro X hX hXR u hu
       rfl
     · intro g h _ _ hg hh X hX hXR u hu

@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -13,17 +14,6 @@ open Module LinearMap.BilinForm Polynomial
 universe u v
 
 variable {k : Type u} [Field k]
-
-theorem exists_mul_sq_add_mul_sq_eq [Fintype k] (hk : Fintype.card k % 2 = 1) {b c : k}
-    (hb : b ≠ 0) (hc : c ≠ 0) (a : k) : ∃ x y : k, b * x ^ 2 + c * y ^ 2 = a := by
-  have hf : degree (C b * X ^ 2) = 2 := degree_C_mul_X_pow 2 hb
-  have hg : degree (C c * X ^ 2 - C a) = 2 := by
-    rw [degree_sub_C (by rw [degree_C_mul_X_pow 2 hc]; norm_num), degree_C_mul_X_pow 2 hc]
-    rfl
-  obtain ⟨x, y, h⟩ := FiniteField.exists_root_sum_quadratic hf hg hk
-  refine ⟨x, y, ?_⟩
-  simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub] at h
-  linear_combination h
 
 theorem two_ne_zero_of_card_odd [Fintype k] (hk : Fintype.card k % 2 = 1) : (2 : k) ≠ 0 :=
   Ring.two_ne_zero fun h => by

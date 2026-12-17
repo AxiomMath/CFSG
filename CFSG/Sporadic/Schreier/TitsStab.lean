@@ -1,7 +1,11 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsDAction
-public import CFSG.Sporadic.Schreier.TitsStabCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Tits.Stab2270
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -11,12 +15,12 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 theorem titsT_rep
     {i : ℕ} (hi : i < 13) : Rep 1755 titsDerivedArrs[i]! (titsT i) :=
-  rep_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; exact hi)
+  rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; exact hi)
 
 theorem rep_wordArr_titsT {w : List ℤ} (hw : lettersOK 13 w = true) :
     Rep 1755 (wordArr 1755 titsDerivedArrs w) (wordIn 13 titsT w) :=
   rep_wordArr (by rw [titsDerivedArrs_size]) (fun _ hi => titsT_rep hi)
-    (fun _ hi => isInvA_of_allPermsOK titsChains_check.2.2.2.2.2.2.1
+    (fun _ hi => isInvA_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1
       (by rw [titsDerivedArrs_size]; exact hi)) hw
 
 theorem titsLocalWords_letters
@@ -78,18 +82,18 @@ theorem titsQH_facts :
     ValidSchreier titsQH ∧
     titsQH.original.toList = titsHWords.map (wordIn 13 titsT) ∧
     titsQH.originalSubgroup = titsH ∧ Nat.card titsH = 10240 := by
-  obtain ⟨c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ := titsLocalChains_check
+  obtain ⟨c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ := CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsHArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsH, h4, o]; rfl⟩
 
 theorem titsQS_facts :
     ValidSchreier titsQS ∧
     titsQS.original.toList = titsSWords.map (wordIn 13 titsT) ∧
     titsQS.originalSubgroup = titsS ∧ Nat.card titsS = 2048 := by
-  obtain ⟨-, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ := titsLocalChains_check
+  obtain ⟨-, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ := CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsSArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsS, h4, o]; rfl⟩
 
 theorem titsQN_facts :
@@ -97,9 +101,9 @@ theorem titsQN_facts :
     titsQN.original.toList = titsNWords.map (wordIn 13 titsT) ∧
     titsQN.originalSubgroup = titsN ∧ Nat.card titsN = 6144 := by
   obtain ⟨-, -, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ :=
-    titsLocalChains_check
+    CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsNArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsN, h4, o]; rfl⟩
 
 theorem titsQJ_facts :
@@ -107,9 +111,9 @@ theorem titsQJ_facts :
     titsQJ.original.toList = titsJWords.map (wordIn 13 titsT) ∧
     titsQJ.originalSubgroup = titsJ ∧ Nat.card titsJ = 512 := by
   obtain ⟨-, -, -, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ :=
-    titsLocalChains_check
+    CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsJArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsJ, h4, o]; rfl⟩
 
 theorem titsQK_facts :
@@ -117,9 +121,9 @@ theorem titsQK_facts :
     titsQK.original.toList = titsKWords.map (wordIn 13 titsT) ∧
     titsQK.originalSubgroup = titsK ∧ Nat.card titsK = 1024 := by
   obtain ⟨-, -, -, -, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i, -⟩ :=
-    titsLocalChains_check
+    CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsKArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsK, h4, o]; rfl⟩
 
 theorem titsQR_facts :
@@ -127,64 +131,56 @@ theorem titsQR_facts :
     titsQR.original.toList = titsRWords.map (wordIn 13 titsT) ∧
     titsQR.originalSubgroup = titsR ∧ Nat.card titsR = 256 := by
   obtain ⟨-, -, -, -, -, c, -, -, -, -, -, o, -, -, -, -, -, l, -, -, -, -, -, i⟩ :=
-    titsLocalChains_check
+    CertificateChecks.KernelSpor.Tits2268.chains
   obtain ⟨h1, h2, h3, h4⟩ := localChain_facts (hk := by rw [titsRArrs_size]; norm_num)
-    (hb := by decide) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
+    (hb := by decide) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 c l i
   exact ⟨h1, h2, h3, by rw [titsR, h4, o]; rfl⟩
 
 theorem titsDFlag_rep
     {j : ℕ} (hj : j < 2) : Rep 8775 titsDFlagArrs[j]! (titsDFlag j) := by
-  obtain ⟨hu, hv, -, -⟩ := titsStab_check.1 j hj
+  obtain ⟨hu, hv, -, -⟩ := CertificateChecks.KernelSporSch.TitsStab.facts.1 j hj
   obtain ⟨lu, lv⟩ := titsLocalData_uv j hj
   rw [titsDFlagArrs, getElem!_ofFn_of_lt _ hj]
-  have hsz : 4 ≤ titsFlagArrs.size := by rw [titsLocalData_check.1]
+  have hsz : 4 ≤ titsFlagArrs.size := by rw [CertificateChecks.KernelSpor.Tits2268.data.1]
   have hP : ∀ i < 4, isInvA 8775 titsFlagArrs[i]! (invCand 8775 titsFlagArrs[i]!) = true :=
-    fun i hi => isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.1]; exact hi)
+    fun i hi => isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.1]; exact hi)
   exact rep_commArr (rep_wordArr hsz (fun _ hi => titsP_rep hi) hP lu)
     (rep_wordArr hsz (fun _ hi => titsP_rep hi) hP lv) hu hv
 
 theorem titsDStar_rep
     {j : ℕ} (hj : j < 2) : Rep 2925 titsDStarArrs[j]! (titsDStar j) := by
-  obtain ⟨-, -, hu, hv⟩ := titsStab_check.1 j hj
+  obtain ⟨-, -, hu, hv⟩ := CertificateChecks.KernelSporSch.TitsStab.facts.1 j hj
   obtain ⟨lu, lv⟩ := titsLocalData_uv j hj
   rw [titsDStarArrs, getElem!_ofFn_of_lt _ hj]
-  have hsz : 4 ≤ titsAStarArrs.size := by rw [titsLocalData_check.2.1]
+  have hsz : 4 ≤ titsAStarArrs.size := by rw [CertificateChecks.KernelSpor.Tits2268.data.2.1]
   have hP : ∀ i < 4, isInvA 2925 titsAStarArrs[i]! (invCand 2925 titsAStarArrs[i]!) = true :=
-    fun i hi => isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.1]; exact hi)
+    fun i hi => isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.1]; exact hi)
   exact rep_commArr (rep_wordArr hsz (fun _ hi => titsAStar_rep hi) hP lu)
     (rep_wordArr hsz (fun _ hi => titsAStar_rep hi) hP lv) hu hv
 
-theorem titsTFlagArrs_size :
-    titsTFlagArrs.size = 13 := by
-  rw [size_of_strongOK titsStab_check.2.1, titsLocalData_derivLen]
-
-theorem titsTStarArrs_size :
-    titsTStarArrs.size = 13 := by
-  rw [size_of_strongOK titsStab_check.2.2.1, titsLocalData_derivLen]
-
 theorem titsTFlag_rep
     {i : ℕ} (hi : i < 13) : Rep 8775 titsTFlagArrs[i]! (titsTFlag i) :=
-  rep_of_strongOK titsStab_check.2.1 (fun _ hj => titsDFlag_rep hj) i
-    (by rw [titsTFlagArrs_size]; exact hi)
+  rep_of_strongOK CertificateChecks.KernelSporSch.TitsStab.facts.2.1 (fun _ hj => titsDFlag_rep hj) i
+    (by rw [CertificateChecks.KernelSporSch.TitsStab.tF_size]; exact hi)
 
 theorem titsTStar_rep
     {i : ℕ} (hi : i < 13) : Rep 2925 titsTStarArrs[i]! (titsTStar i) :=
-  rep_of_strongOK titsStab_check.2.2.1 (fun _ hj => titsDStar_rep hj) i
-    (by rw [titsTStarArrs_size]; exact hi)
+  rep_of_strongOK CertificateChecks.KernelSporSch.TitsStab.facts.2.2.1 (fun _ hj => titsDStar_rep hj) i
+    (by rw [CertificateChecks.KernelSporSch.TitsStab.tS_size]; exact hi)
 
 theorem rep_wordArr_tflag
     {w : List ℤ} (hw : lettersOK 13 w = true) :
     Rep 8775 (wordArr 8775 titsTFlagArrs w) (wordIn 13 titsTFlag w) :=
-  rep_wordArr (by rw [titsTFlagArrs_size]) (fun _ hi => titsTFlag_rep hi)
-    (fun _ hi => isInvA_of_strongOK titsStab_check.2.1 (by rw [titsTFlagArrs_size]; exact hi)) hw
+  rep_wordArr (by rw [CertificateChecks.KernelSporSch.TitsStab.tF_size]) (fun _ hi => titsTFlag_rep hi)
+    (fun _ hi => isInvA_of_strongOK CertificateChecks.KernelSporSch.TitsStab.facts.2.1 (by rw [CertificateChecks.KernelSporSch.TitsStab.tF_size]; exact hi)) hw
 
 theorem rep_wordArr_tstar
     {w : List ℤ} (hw : lettersOK 13 w = true) :
     Rep 2925 (wordArr 2925 titsTStarArrs w) (wordIn 13 titsTStar w) :=
-  rep_wordArr (by rw [titsTStarArrs_size]) (fun _ hi => titsTStar_rep hi)
-    (fun _ hi => isInvA_of_strongOK titsStab_check.2.2.1 (by rw [titsTStarArrs_size]; exact hi)) hw
+  rep_wordArr (by rw [CertificateChecks.KernelSporSch.TitsStab.tS_size]) (fun _ hi => titsTStar_rep hi)
+    (fun _ hi => isInvA_of_strongOK CertificateChecks.KernelSporSch.TitsStab.facts.2.2.1 (by rw [CertificateChecks.KernelSporSch.TitsStab.tS_size]; exact hi)) hw
 
 theorem range_le_of_closure {G M : Type*} [Group G] [Group M] (φ : G →* M) {T : Set M}
     (hT : T ⊆ φ.range) : Subgroup.closure T ≤ φ.range :=
@@ -210,7 +206,7 @@ theorem titsDFlag_transitive
     (x : Fin 8775) : ∃ g : titsD, titsDFlagAct g 0 = x := by
   have hrep : ∀ i < titsDFlagArrs.size, Rep 8775 titsDFlagArrs[i]! (titsDFlag i) :=
     fun i hi => titsDFlag_rep (by simpa [titsDFlagArrs] using hi)
-  obtain ⟨g, hg, hgx⟩ := mem_orbit_rep titsStab_check.2.2.2.2.1 hrep x
+  obtain ⟨g, hg, hgx⟩ := mem_orbit_rep CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.1 hrep x
   have hle : genGroup titsDFlagArrs titsDFlag ≤ titsDFlagAct.range := by
     refine range_le_of_closure _ ?_
     rintro _ ⟨i, hi, rfl⟩
@@ -222,7 +218,7 @@ theorem titsDFlag_transitive
   congr 1
   apply Fin.ext
   have hl : (orbitForest 8775 titsDFlagArrs #[0]).1[(x : ℕ)]! = 0 := by
-    have := (orbitLabelOK_parts titsStab_check.2.2.2.2.1).1 x x.2
+    have := (orbitLabelOK_parts CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.1).1 x x.2
     simp only [Array.size_singleton] at this
     omega
   simp [hl]
@@ -231,7 +227,7 @@ theorem titsDLine_transitive
     (x : Fin 2925) : ∃ g : titsD, titsDLineAct g 0 = x := by
   have hrep : ∀ i < titsDStarArrs.size, Rep 2925 titsDStarArrs[i]! (titsDStar i) :=
     fun i hi => titsDStar_rep (by simpa [titsDStarArrs] using hi)
-  obtain ⟨g, hg, hgx⟩ := mem_orbit_rep titsStab_check.2.2.2.2.2.1 hrep x
+  obtain ⟨g, hg, hgx⟩ := mem_orbit_rep CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.1 hrep x
   have hle : genGroup titsDStarArrs titsDStar ≤ titsDLineAct.range := by
     refine range_le_of_closure _ ?_
     rintro _ ⟨i, hi, rfl⟩
@@ -243,7 +239,7 @@ theorem titsDLine_transitive
   congr 1
   apply Fin.ext
   have hl : (orbitForest 2925 titsDStarArrs #[0]).1[(x : ℕ)]! = 0 := by
-    have := (orbitLabelOK_parts titsStab_check.2.2.2.2.2.1).1 x x.2
+    have := (orbitLabelOK_parts CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.1).1 x x.2
     simp only [Array.size_singleton] at this
     omega
   simp [hl]
@@ -291,7 +287,7 @@ theorem wordArr_fix_iff {n : ℕ} [NeZero n] {a : Array ℕ} {g : Equiv.Perm (Fi
 
 theorem titsH_gen_fix
     {w : List ℤ} (hw : w ∈ titsHWords) : wordIn 13 titsT w 0 = 0 := by
-  have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.1 w hw
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.1 w hw
   rw [beq_iff_eq] at h
   have := (wordArr_fix_iff (rep_wordArr_titsT (titsLocalWords_letters titsLocalWords_mem.1 hw))
     (by norm_num : 0 < 1755)).1 h
@@ -299,7 +295,7 @@ theorem titsH_gen_fix
 
 theorem titsS_gen_fix
     {w : List ℤ} (hw : w ∈ titsSWords) : wordIn 13 titsTFlag w 0 = 0 := by
-  have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.2.1 w hw
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.1 w hw
   rw [beq_iff_eq] at h
   have := (wordArr_fix_iff (rep_wordArr_tflag (titsLocalWords_letters titsLocalWords_mem.2.1 hw))
     (by norm_num : 0 < 8775)).1 h
@@ -307,7 +303,7 @@ theorem titsS_gen_fix
 
 theorem titsR_gen_fix
     {w : List ℤ} (hw : w ∈ titsRWords) : wordIn 13 titsTFlag w 0 = 0 := by
-  have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.2.2.1 w hw
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.1 w hw
   rw [beq_iff_eq] at h
   have := (wordArr_fix_iff
     (rep_wordArr_tflag (titsLocalWords_letters titsLocalWords_mem.2.2.2.2.2 hw))
@@ -316,7 +312,7 @@ theorem titsR_gen_fix
 
 theorem titsN_gen_fix
     {w : List ℤ} (hw : w ∈ titsNWords) : wordIn 13 titsTStar w 0 = 0 := by
-  have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.2.2.2.1 w hw
+  have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.1 w hw
   rw [beq_iff_eq] at h
   have := (wordArr_fix_iff
     (rep_wordArr_tstar (titsLocalWords_letters titsLocalWords_mem.2.2.1 hw))
@@ -376,16 +372,16 @@ theorem titsBeta_zero :
     titsBeta 0 = 0 := by
   apply Fin.ext
   rw [titsBeta_val]
-  have h := allLt_spec titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (by norm_num : 0 < 8775)
-  rw [titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.1] at h
+  have h := allLt_spec CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (by norm_num : 0 < 8775)
+  rw [CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.1] at h
   simpa using h
 
 theorem titsKappa_zero :
     titsKappa 0 = 0 := by
   apply Fin.ext
-  rw [titsKappa_val]
-  have h := allLt_spec titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (by norm_num : 0 < 8775)
-  rw [titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at h
+  rw [CFSG.Sporadic.Schreier.Tits.titsKappa_rep]
+  have h := allLt_spec CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (by norm_num : 0 < 8775)
+  rw [CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at h
   simpa using h
 
 theorem titsS_le_titsH :
@@ -442,7 +438,7 @@ theorem coe_titsSylow :
 
 theorem mem_titsF5_iff
     (j : Fin 8775) : j ∈ titsF5 ↔ (j : ℕ) ∈ titsFiveFlags := by
-  have h := allLt_spec titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2
   simp only [beq_iff_eq] at h
   have h2 : titsBetaArr[(j : ℕ)]! = 0 ↔ (j : ℕ) ∈ titsFiveFlags := by
     rw [← beq_iff_eq (a := titsBetaArr[(j : ℕ)]!) (b := 0), h, List.contains_iff_mem]
@@ -451,17 +447,17 @@ theorem mem_titsF5_iff
 
 theorem mem_titsF3_iff
     (j : Fin 8775) : j ∈ titsF3 ↔ (j : ℕ) ∈ titsThreeFlags := by
-  have h := allLt_spec titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2
   simp only [beq_iff_eq] at h
   have h2 : titsKappaArr[(j : ℕ)]! = 0 ↔ (j : ℕ) ∈ titsThreeFlags := by
     rw [← beq_iff_eq (a := titsKappaArr[(j : ℕ)]!) (b := 0), h, List.contains_iff_mem]
-  rw [← h2, titsF3, Set.mem_ofPred_eq, ← titsKappa_val, Fin.ext_iff]
+  rw [← h2, titsF3, Set.mem_ofPred_eq, ← CFSG.Sporadic.Schreier.Tits.titsKappa_rep, Fin.ext_iff]
   rfl
 
 theorem titsF5_eq :
     titsF5 = (({0, 2, 5, 10, 20} : Finset (Fin 8775)) : Set (Fin 8775)) := by
   ext j
-  rw [mem_titsF5_iff, titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.1]
+  rw [mem_titsF5_iff, CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.1]
   simp only [List.mem_cons, List.mem_nil_iff, or_false, Finset.coe_insert, Finset.coe_singleton,
     Set.mem_insert_iff, Set.mem_singleton_iff, Fin.ext_iff]
   rfl
@@ -469,7 +465,7 @@ theorem titsF5_eq :
 theorem titsF3_eq :
     titsF3 = (({0, 1, 3} : Finset (Fin 8775)) : Set (Fin 8775)) := by
   ext j
-  rw [mem_titsF3_iff, titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
+  rw [mem_titsF3_iff, CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
   simp only [List.mem_cons, List.mem_nil_iff, or_false, Finset.coe_insert, Finset.coe_singleton,
     Set.mem_insert_iff, Set.mem_singleton_iff, Fin.ext_iff]
   rfl
@@ -595,7 +591,7 @@ theorem titsJ_le_fix5 :
     rw [Subgroup.mem_comap, mem_fixingSubgroup_iff, titsDFlagAct_word]
     intro j hj
     rw [Equiv.Perm.smul_def]
-    have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.2.2.2.2.1 w hw
+    have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.1 w hw
     have hl := titsLocalWords_letters titsLocalWords_mem.2.2.2.1 hw
     have hj' := (mem_titsF5_iff j).1 hj
     have := List.all_eq_true.1 h j hj'
@@ -608,7 +604,7 @@ theorem titsK_le_fix3 :
     rw [Subgroup.mem_comap, mem_fixingSubgroup_iff, titsDFlagAct_word]
     intro j hj
     rw [Equiv.Perm.smul_def]
-    have h := List.all_eq_true.1 titsStab_check.2.2.2.2.2.2.2.2.2.2.2.1 w hw
+    have h := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.1 w hw
     have hl := titsLocalWords_letters titsLocalWords_mem.2.2.2.2.1 hw
     have hj' := (mem_titsF3_iff j).1 hj
     have := List.all_eq_true.1 h j hj'
@@ -667,11 +663,6 @@ theorem titsK_le_ker :
   rw [hdg]
   exact (mem_fixingSubgroup_iff _).1 hd j hj
 
-theorem card_range_mul_card_ker {G M : Type*} [Group G] [Group M] [Finite G] (f : G →* M) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv,
-    ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
-
 theorem titsH_word_mem {w : List ℤ} (hw : w ∈ titsHWords) : wordIn 13 titsT w ∈ titsH :=
   Subgroup.subset_closure ⟨w, hw, rfl⟩
 
@@ -693,7 +684,7 @@ theorem powFixes_F5_iff
     powFixes (wordArr 8775 titsTFlagArrs w) k titsFiveFlags = true ↔
       ∀ j ∈ titsF5, (wordIn 13 titsTFlag w ^ k) j = j := by
   rw [powFixes_iff (rep_wordArr_tflag hw) k (by
-    rw [titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.1]; decide)]
+    rw [CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.1]; decide)]
   simp only [mem_titsF5_iff]
 
 theorem powFixes_F3_iff
@@ -701,7 +692,7 @@ theorem powFixes_F3_iff
     powFixes (wordArr 8775 titsTFlagArrs w) k titsThreeFlags = true ↔
       ∀ j ∈ titsF3, (wordIn 13 titsTFlag w ^ k) j = j := by
   rw [powFixes_iff (rep_wordArr_tflag hw) k (by
-    rw [titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; decide)]
+    rw [CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; decide)]
   simp only [mem_titsF3_iff]
 
 theorem titsH5_pow_eq_one_iff
@@ -715,7 +706,7 @@ theorem titsN3_pow_eq_one_iff
   rw [← map_pow, titsN3_eq_one_iff, map_pow, titsNFlag_word]
 
 theorem titsHWords_eq : titsHWords = [[3], [4], [13]] :=
-  titsStab_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.TitsStab.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem mem_titsH_3 :
     wordIn 13 titsT [3] ∈ titsH := titsH_word_mem (by simp [titsHWords_eq])
@@ -727,12 +718,12 @@ theorem mem_titsH_3_4_13 : wordIn 13 titsT [3, 4, 13] ∈ titsH := by
 
 theorem titsNWords_2_mem : titsNWords[2]! ∈ titsNWords := by
   rw [getElem!_pos titsNWords 2 (by
-    rw [titsLocalChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)]
+    rw [CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)]
   exact List.getElem_mem _
 
 theorem titsNWords_3_mem : titsNWords[3]! ∈ titsNWords := by
   rw [getElem!_pos titsNWords 3 (by
-    rw [titsLocalChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)]
+    rw [CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)]
   exact List.getElem_mem _
 
 theorem mem_titsN_2 :
@@ -757,7 +748,7 @@ theorem letters_N3 : lettersOK 13 titsNWords[3]! = true :=
 theorem orderOf_titsH5_four :
     orderOf (titsH5 ⟨wordIn 13 titsT [3], mem_titsH_3⟩) = 4 := by
   have hl : lettersOK 13 [3] = true := by decide
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h4, h2, -⟩ := titsStab_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h4, h2, -⟩ := CertificateChecks.KernelSporSch.TitsStab.facts
   have hfin : titsH5 ⟨wordIn 13 titsT [3], mem_titsH_3⟩ ^ 2 ^ (1 + 1) = 1 :=
     (titsH5_pow_eq_one_iff _ 4).2 ((powFixes_F5_iff hl 4).1 h4)
   have hnot : ¬ titsH5 ⟨wordIn 13 titsT [3], mem_titsH_3⟩ ^ 2 ^ 1 = 1 := fun h => by
@@ -770,7 +761,7 @@ theorem orderOf_titsH5_five :
     orderOf (titsH5 ⟨wordIn 13 titsT [3, 4, 13], mem_titsH_3_4_13⟩) = 5 := by
   have hl : lettersOK 13 [3, 4, 13] = true := by decide
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h5, h1, -⟩ := titsStab_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h5, h1, -⟩ := CertificateChecks.KernelSporSch.TitsStab.facts
   refine orderOf_eq_prime ((titsH5_pow_eq_one_iff _ 5).2 ((powFixes_F5_iff hl 5).1 h5)) ?_
   intro h
   have := (powFixes_F5_iff hl 1).2 ((titsH5_pow_eq_one_iff _ 1).1 (by rw [pow_one]; exact h))
@@ -780,7 +771,7 @@ theorem orderOf_titsH5_five :
 theorem orderOf_titsN3_two :
     orderOf (titsN3 ⟨wordIn 13 titsT titsNWords[2]!, mem_titsN_2⟩) = 2 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h2, h1, -⟩ :=
-    titsStab_check
+    CertificateChecks.KernelSporSch.TitsStab.facts
   refine orderOf_eq_prime ((titsN3_pow_eq_one_iff _ 2).2 ((powFixes_F3_iff letters_N2 2).1 h2)) ?_
   intro h
   have := (powFixes_F3_iff letters_N2 1).2
@@ -793,7 +784,7 @@ theorem orderOf_titsN3_three :
   have hl := letters_append letters_N2 letters_N3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h3, h1⟩ :=
-    titsStab_check
+    CertificateChecks.KernelSporSch.TitsStab.facts
   refine orderOf_eq_prime ((titsN3_pow_eq_one_iff _ 3).2 ((powFixes_F3_iff hl 3).1 h3)) ?_
   intro h
   have := (powFixes_F3_iff hl 1).2 ((titsN3_pow_eq_one_iff _ 1).1 (by rw [pow_one]; exact h))
@@ -805,13 +796,9 @@ theorem dvd_card_range {G M : Type*} [Group G] [Group M] [Finite G] (f : G →* 
   have := orderOf_dvd_natCard (⟨f g, g, rfl⟩ : f.range)
   rwa [← Subgroup.orderOf_coe] at this
 
-theorem card_subgroupOf_eq {G : Type*} [Group G] {X Y : Subgroup G} (h : X ≤ Y) :
-    Nat.card (X.subgroupOf Y) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem titsH5_range_ker :
     Nat.card titsH5.range = 20 ∧ titsH5.ker = titsJ.subgroupOf titsH := by
-  have hcard := card_range_mul_card_ker titsH5
+  have hcard := StandardType.TableB.card_range_mul_card_ker titsH5
   rw [titsQH_facts.2.2.2] at hcard
   have h4 := dvd_card_range titsH5 ⟨_, mem_titsH_3⟩
   have h5 := dvd_card_range titsH5 ⟨_, mem_titsH_3_4_13⟩
@@ -820,7 +807,7 @@ theorem titsH5_range_ker :
   have h20 : 20 ∣ Nat.card titsH5.range :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h4 h5
   have hJ : Nat.card (titsJ.subgroupOf titsH) = 512 := by
-    rw [card_subgroupOf_eq titsJ_le_titsH, titsQJ_facts.2.2.2]
+    rw [natCard_subgroupOf titsJ_le_titsH, titsQJ_facts.2.2.2]
   have hle : 512 ≤ Nat.card titsH5.ker := hJ ▸ Subgroup.card_le_of_le titsJ_le_ker
   have hpos : 0 < Nat.card titsH5.range := Nat.card_pos
   have hR : Nat.card titsH5.range * 512 ≤ 10240 :=
@@ -832,7 +819,7 @@ theorem titsH5_range_ker :
 
 theorem titsN3_range_ker :
     Nat.card titsN3.range = 6 ∧ titsN3.ker = titsK.subgroupOf titsN := by
-  have hcard := card_range_mul_card_ker titsN3
+  have hcard := StandardType.TableB.card_range_mul_card_ker titsN3
   rw [titsQN_facts.2.2.2] at hcard
   have h2 := dvd_card_range titsN3 ⟨_, mem_titsN_2⟩
   have h3 := dvd_card_range titsN3 ⟨_, mem_titsN_2_3⟩
@@ -841,7 +828,7 @@ theorem titsN3_range_ker :
   have h6 : 6 ∣ Nat.card titsN3.range :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2 h3
   have hK0 : Nat.card (titsK.subgroupOf titsN) = 1024 := by
-    rw [card_subgroupOf_eq titsK_le_titsN, titsQK_facts.2.2.2]
+    rw [natCard_subgroupOf titsK_le_titsN, titsQK_facts.2.2.2]
   have hle : 1024 ≤ Nat.card titsN3.ker := hK0 ▸ Subgroup.card_le_of_le titsK_le_ker
   have hpos : 0 < Nat.card titsN3.range := Nat.card_pos
   have hR : Nat.card titsN3.range * 1024 ≤ 6144 :=

@@ -4,7 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
-public import Certificates.Certificate24271
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M23H1Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M23Inputs
 
 public section
 
@@ -23,7 +27,7 @@ theorem involution_cover :
       (pairTables m23PermA⁻¹ m23PermB⁻¹) (toTable r) 4000).1.size ≤
         (conjClass NativeSporadic.M23 r).ncard := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   rw [m23InvReps_eq] at hok
   obtain ⟨hr1, hro1, -, -, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -40,7 +44,7 @@ theorem involution_cover :
 theorem centralizerIn_rep1 :
     centralizerIn NativeSporadic.M23 m23Rep1 = m23CentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m23_rep_data1
-  obtain ⟨-, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   rw [m23InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m23Certificate_originalSubgroup] at hK
@@ -50,10 +54,10 @@ theorem centralizerIn_rep1 :
 theorem fourClassesLarge_centralizer_a :
     FourClassesLarge (centralizerIn NativeSporadic.M23 m23Rep1) := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hc, -, -, -⟩ := m23_oddcore_cent1
+  obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cent1
   rw [centralizerIn_rep1]
   refine fourClassesLarge_of_fourCheck hn m23CentQ1 hc centGens1 (fun g hg => ?_) fourWords1 4000
-    Certificates.certificate24271.1
+    CertificateChecks.KernelSporSch.M23H1.facts.1
   rw [m23CentQ1, certificate_originalSubgroup]
   exact Subgroup.subset_closure hg
 
@@ -71,9 +75,9 @@ theorem fourClassesLarge_centralizerIn :
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.M23 := by
   have hfin : Finite NativeSporadic.M23 := Nat.finite_of_card_ne_zero (by rw [m23_card]; norm_num)
-  have hc : Subgroup.center NativeSporadic.M23 = ⊥ := m23_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M23 = ⊥ := ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
   have htop := inner_eq_top_of_card_le hc m23_mulAut_card
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hc) (fun α => ?_) fun y hy => ?_
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hc) (fun α => ?_) fun y hy => ?_
   · have : α ∈ inner NativeSporadic.M23 := by rw [htop]; trivial
     obtain ⟨g, hg⟩ := this
     exact ⟨g, hg.symm⟩
@@ -85,7 +89,7 @@ theorem allInner_of_isSporadic
     {Y : Type} [Group Y] (h : IsSporadic Y .M23) : ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g := by
   obtain ⟨e⟩ := h
   have hfin : Finite NativeSporadic.M23 := Nat.finite_of_card_ne_zero (by rw [m23_card]; norm_num)
-  have hc : Subgroup.center NativeSporadic.M23 = ⊥ := m23_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M23 = ⊥ := ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
   have htop := inner_eq_top_of_card_le hc m23_mulAut_card
   refine forall_eq_conj_of_mulEquiv e.symm fun α => ?_
   have : α ∈ inner NativeSporadic.M23 := by rw [htop]; trivial
@@ -110,7 +114,7 @@ theorem hasElemAbelianEight_native :
   have h2 : e2 ∈ NativeSporadic.M23 := hmem wordE2
   have h3 : e3 ∈ NativeSporadic.M23 := hmem wordE3
   exact hasElemAbelianEight_of_e8Check (a := e1) (b := e2) (c := e3) hn
-    Certificates.certificate24271.2 h1 h2 h3
+    CertificateChecks.KernelSporSch.M23H1.facts.2 h1 h2 h3
 
 theorem rowData_of_isSporadic
     {Y : Type} [Group Y] [Finite Y] (h : IsSporadic Y .M23) : Finkelstein77.RowData Y := by

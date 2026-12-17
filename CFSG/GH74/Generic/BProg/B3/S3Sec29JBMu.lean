@@ -90,7 +90,7 @@ theorem centralizes_of_cover {u : G} {M Θ L₁ : Subgroup G}
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
     have h3' : Nat.card ↥N₀ ∣ Nat.card ↥(pPrimeCoreOf 2 L₁) := Subgroup.card_dvd_of_le inf_le_left
     rw [h2] at h1
-    exact Nat.Coprime.coprime_dvd_right (h1.trans h3') (coprime_card_pPrimeCoreOf L₁)
+    exact Nat.Coprime.coprime_dvd_right (h1.trans h3') (EvenCore.coprime_card_pPrimeCoreOf_two L₁)
   have hNbn : ∀ θ ∈ Θ, ∀ n ∈ Nb, piC u θ * n * (piC u θ)⁻¹ ∈ Nb := by
     intro θ hθ n hn
     obtain ⟨n', hn'N, hn'e⟩ := S3.mem_imgBar.1 hn
@@ -163,7 +163,7 @@ theorem fixesLayer_Mu_L1 (h : Ctx29w G x K A B Q y y D J) {u : G} (hu : u ∈ Q)
   obtain ⟨L₀, hL₀, -⟩ := hSK.exists_comp h.y_ord
   have hLy : Ly29 K y = L₀ := hSK.pLayerOf_eq h.y_ord hL₀
   obtain ⟨ψ, hψs, hψk, hψc⟩ := hSK.psi_data h.y_ord hL₀
-  have huL : u ∈ cSec L₀ := hLy ▸ S3Sec29Cw.Q_le_cSec_Ly h hu
+  have huL : u ∈ cSec L₀ := hLy ▸ S3Sec29D5.Q_le_cSec_Ly h hu
   have hL₀K : L₀ ≤ K := hL₀.1.trans inf_le_left
   obtain ⟨Θ, hΘX, hΘpc, hΘuniq, -, -, hΘcov⟩ := TwoThin.cover_data (K := L₀)
     (X := L₀ ⊓ centralizer ({u} : Set G)) inf_le_left
@@ -216,7 +216,7 @@ theorem fixesLayer_Mu_L1 (h : Ctx29w G x K A B Q y y D J) {u : G} (hu : u ∈ Q)
     obtain ⟨⟨l, hl⟩, hls⟩ := hψs ⟨sK, hsK⟩
     obtain ⟨θ, hθ, o, ho, hlθ⟩ := hΘcov l hl
     have hθC : θ ∈ centralizer ({x} : Set G) := hxC θ (hL₀K (hΘL hθ))
-    have hoC : o ∈ centralizer ({x} : Set G) := hxC o (hL₀K (TwoThin.pPrimeCoreOf_le L₀ ho))
+    have hoC : o ∈ centralizer ({x} : Set G) := hxC o (hL₀K (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L₀ ho))
     have hsKθ : (sK : CentralizerBar x) = piC x θ := by
       have h4 : (sK : CentralizerBar x) = piC x l := by rw [← hψc l hl, hls]
       rw [h4, hlθ, piC_mul x hθC hoC, ho1 o ho, mul_one]
@@ -226,7 +226,7 @@ theorem fixesLayer_Mu_L1 (h : Ctx29w G x K A B Q y y D J) {u : G} (hu : u ∈ Q)
   have hL₀L1 : L₀ ≤ L1 K y := by
     rw [← hLy]
     exact le_sup_left
-  have h3M : QShape3 (↥M ⧸ pPrimeCore 2 ↥M) := S3Sec29C.qShape3_of_equiv e.symm h.shape.qShape3
+  have h3M : QShape3 (↥M ⧸ pPrimeCore 2 ↥M) := B2.T4.T4ElimAssembly.qShape3_of_equiv e.symm h.shape.qShape3
   obtain ⟨⟨htu, hty⟩, htL⟩ := Subgroup.mem_inf.1 ht |>.imp_left Subgroup.mem_inf.1
   exact centralizes_of_cover hMc h3M h.y_ord hM hyM hS (hΘL.trans hL₀L1) hΘC hSθ htu hty htL hs
 
@@ -235,7 +235,7 @@ theorem muPkgL1_of_ctx29w (h : Ctx29w G x K A B Q y y D J) : MuPkgL K A Q y (L1 
   intro u hu hu2
   obtain ⟨M, Λ, hlt, hlam, -, ⟨e⟩, hbar, hyΛ, hyM⟩ := S3Sec29Cw.exists_Mu h hu hu2
   have hMc : IsPCompIn 2 (centralizer ({u} : Set G)) M := hlt.2.1.2.2
-  have h3 : QShape3 (↥M ⧸ pPrimeCore 2 ↥M) := S3Sec29C.qShape3_of_equiv e.symm h.shape.qShape3
+  have h3 : QShape3 (↥M ⧸ pPrimeCore 2 ↥M) := B2.T4.T4ElimAssembly.qShape3_of_equiv e.symm h.shape.qShape3
   refine ⟨M, hMc, h3, hyM, ?_, fun g hg => ?_, fixesLayer_Mu_L1 h hu hu2 hMc hlam hbar e hyΛ⟩
   · intro a ha
     obtain ⟨haA, haK⟩ := Subgroup.mem_inf.1 ha

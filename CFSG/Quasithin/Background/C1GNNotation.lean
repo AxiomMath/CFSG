@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C1GNDefs
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,23 +20,14 @@ variable {G : Type*} [Group G]
 
 theorem baum_le (S : Subgroup G) : baum S ≤ S := inf_le_left
 
-theorem thompsonJ_le (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup_le fun _ => iSup_le fun hA => hA.1
-
-theorem omegaOneCenterOf_le_self (S : Subgroup G) : omegaOneCenterOf S ≤ S :=
-  (Subgroup.closure_le S).mpr fun _ hx => hx.1.1
-
-theorem omegaOneCenterOf_le_centerOf (X : Subgroup G) : omegaOneCenterOf X ≤ centerOf X :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem omegaOneCenterOf_le_baum (S : Subgroup G) : omegaOneCenterOf S ≤ baum S := by
-  refine le_inf ((omegaOneCenterOf_le_centerOf S).trans inf_le_left) ?_
+  refine le_inf ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans inf_le_left) ?_
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro e he
-  have heJ : e ∈ thompsonJ S := (omegaOneCenterOf_le_self _) he
-  have heS : e ∈ S := (thompsonJ_le S) heJ
-  exact (Subgroup.mem_centralizer_iff.1 (omegaOneCenterOf_le_centerOf S hx).2 e heS)
+  have heJ : e ∈ thompsonJ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _) he
+  have heS : e ∈ S := (Setup.Campbell.thompsonJ_le_self' S) heJ
+  exact (Subgroup.mem_centralizer_iff.1 (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hx).2 e heS)
 
 theorem baum_baum [Finite G] (S : Subgroup G) : baum (baum S) = baum S :=
   (baum_eq_of_le (le_refl _) (baum_le S)).symm
@@ -41,7 +35,7 @@ theorem baum_baum [Finite G] (S : Subgroup G) : baum (baum S) = baum S :=
 theorem isElemAbelian_map_subtype {p : ℕ} {S : Subgroup G} {E : Subgroup S} :
     IsElemAbelian p (E.map S.subtype) ↔ IsElemAbelian p E := by
   unfold IsElemAbelian
-  rw [isMulCommutative_subgroup_iff, isMulCommutative_subgroup_iff]
+  rw [wsup_isMulCommutative_iff, wsup_isMulCommutative_iff]
   constructor
   · rintro ⟨hc, hp⟩
     refine ⟨fun x hx y hy => Subtype.ext ?_, fun x hx => Subtype.ext ?_⟩
@@ -54,10 +48,6 @@ theorem isElemAbelian_map_subtype {p : ℕ} {S : Subgroup G} {E : Subgroup S} :
     · rintro _ ⟨x, hx, rfl⟩
       simpa using congrArg Subtype.val (hp x hx)
 
-theorem card_map_subtype' {S : Subgroup G} (E : Subgroup S) :
-    Nat.card (E.map S.subtype) = Nat.card E :=
-  Nat.card_congr (E.equivMapOfInjective S.subtype S.subtype_injective).toEquiv.symm
-
 theorem isMaxElemAbelian_top_iff {S : Subgroup G} {A : Subgroup S} :
     IsMaxElemAbelian (⊤ : Subgroup S) A ↔ IsMaxElemAbelian S (A.map S.subtype) := by
   unfold IsMaxElemAbelian
@@ -69,14 +59,14 @@ theorem isMaxElemAbelian_top_iff {S : Subgroup G} {A : Subgroup S} :
       exact hB
     have h := hmax (B.subgroupOf S) le_top hB'
     have hBcard : Nat.card B = Nat.card (B.subgroupOf S) := by
-      rw [← card_map_subtype' (B.subgroupOf S), Subgroup.map_subgroupOf_eq_of_le hBS]
-    rw [hBcard, card_map_subtype']
+      rw [← CFSG.card_map_subtype (B.subgroupOf S), Subgroup.map_subgroupOf_eq_of_le hBS]
+    rw [hBcard, CFSG.card_map_subtype]
     exact h
   · rintro ⟨-, hA, hmax⟩
     refine ⟨le_top, isElemAbelian_map_subtype.mp hA, fun B _ hB => ?_⟩
     have h := hmax (B.map S.subtype) (Subgroup.map_subtype_le B)
       (isElemAbelian_map_subtype.mpr hB)
-    rwa [card_map_subtype', card_map_subtype'] at h
+    rwa [CFSG.card_map_subtype, CFSG.card_map_subtype] at h
 
 theorem thompsonJ_eq_map_top (S : Subgroup G) :
     thompsonJ S = (thompsonJ (⊤ : Subgroup S)).map S.subtype := by
@@ -95,11 +85,6 @@ theorem thompsonJ_eq_map_top (S : Subgroup G) :
     rw [← Subgroup.map_le_iff_le_comap]
     exact le_iSup₂_of_le (f := fun (B : Subgroup G) (_ : IsMaxElemAbelian S B) => B)
       (A'.map S.subtype) (isMaxElemAbelian_top_iff.mp hA') le_rfl
-
-theorem map_top_mulEquiv {H : Type*} [Group H] (φ : H ≃* H) :
-    (⊤ : Subgroup H).map φ.toMonoidHom = ⊤ := by
-  rw [← MonoidHom.range_eq_map]
-  exact MonoidHom.range_eq_top.mpr φ.surjective
 
 theorem omegaOneCenterOf_map_subtype (A : Subgroup G) (X : Subgroup A) :
     omegaOneCenterOf (X.map A.subtype) = (omegaOneCenterOf X).map A.subtype := by
@@ -177,17 +162,6 @@ theorem characteristic_subgroupOf_trans {T B C : Subgroup G} (hBT : B ≤ T) (hC
   rw [hψ] at h1
   exact h1
 
-theorem centerOf_subgroupOf (T : Subgroup G) :
-    (centerOf T).subgroupOf T = Subgroup.center ↥T := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨-, hx⟩ y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hx (y : G) y.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    exact congrArg Subtype.val (hx ⟨y, hy⟩)
-
 end C1GN
 
 section Remark
@@ -200,7 +174,7 @@ theorem isC118Pair_of_baum {T C₁ C₂ : Subgroup G} (hT : IsPGroup 2 T)
   have hbb : baum (baum T) = baum T := C1GN.baum_baum T
   have hBT : baum T ≤ T := C1GN.baum_le T
   have hC₁B : C₁ ≤ baum T :=
-    h1Z.trans ((C1GN.omegaOneCenterOf_le_centerOf _).trans inf_le_left)
+    h1Z.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_left)
   have hC₁T : C₁ ≤ T := hC₁B.trans hBT
   have hCharT : (C₁.subgroupOf T).Characteristic :=
     C1GN.characteristic_subgroupOf_trans hBT hC₁B (C1GN.characteristic_baum T) h1ch
@@ -282,7 +256,7 @@ theorem exists_isGNChoice (hGN : TheoremC118) :
     simp only [C1GN.baum_baum]
     have h1 := (hr (baum T) (hT.to_le (C1GN.baum_le T)) (C1GN.baum_ne_bot hT hT0)).2.1
     have h2 : (r (baum T)).1 ≤ centerOf (baum T) :=
-      h1.trans (C1GN.omegaOneCenterOf_le_centerOf _)
+      h1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _)
     ext x
     simp only [Subgroup.mem_inf]
     exact ⟨fun hx => ⟨hx.1, h2 hx.2, hx.2⟩, fun hx => ⟨hx.1, hx.2.2⟩⟩
@@ -301,3 +275,18 @@ theorem IsGNChoice.dichotomy (hC : IsGNChoice C₁ C₂) {T H : Subgroup G} (hT 
 end Choice
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S1414
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.thompsonJ_ne_bot' {T : Subgroup G} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
+    thompsonJ T ≠ ⊥ := by
+  intro hbot
+  have hZ : quasithinOmegaOneCenter T ≤ thompsonJ T :=
+    (S1417.omegaOneCenter_le_omegaOneCenterOf T).trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
+  exact quasithinOmegaOneCenter_ne_bot hT2 hT1 (le_bot_iff.mp (hbot ▸ hZ))
+
+end CFSG.Quasithin.S1414

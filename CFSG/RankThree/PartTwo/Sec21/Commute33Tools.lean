@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.FTL.Fit
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +19,7 @@ variable {G : Type} [Group G]
 theorem commutator_le_of_perfect {K J R : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hKR : K ≤ normalizer (R : Set G)) (hJR : J ≤ normalizer (R : Set G))
     (h : ⁅⁅K, J⁆, K⁆ ≤ R) : ⁅K, J⁆ ≤ R := by
-  have h3 := PartOne.FTL.commutator_commutator_le_of_rotate (N := R) (H₁ := K) (H₂ := K)
+  have h3 := commutator_commutator_le_of_le_normalizer (N := R) (H₁ := K) (H₂ := K)
     (H₃ := J) hKR hKR hJR h (by rw [Subgroup.commutator_comm J K]; exact h)
   rwa [hK] at h3
 
@@ -129,7 +132,7 @@ theorem le_centralizer_of_le_sup [Finite G] {Q K N : Subgroup G} (hK : ⁅K, K�
       Group.isSolvable_of_surjective (f := ρ.subgroupMap N') (ρ.subgroupMap_surjective N')
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
       (Subgroup.inclusion_injective hle)
-  have hsub := subsingleton_of_isPerfect_of_isSolvable himperf himsol
+  have hsub := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable himperf himsol
   intro k hk
   have hkW : k ∈ W := hKQ hk
   have hρk : ρ ⟨k, hkW⟩ = 1 := by
@@ -222,7 +225,7 @@ theorem eq_bot_of_forall_pCore [Finite G] {K J N : Subgroup G} (hN : N = ⁅K, J
   have hJM : ∀ s, J ≤ normalizer (M s : Set G) := fun s j hj =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore s N (hJN hj)
   have hNM : ∀ s, N ≤ normalizer (M s : Set G) := fun s =>
-    SteinbergBY.le_normalizer_inSubgroup_pCore s N
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore s N
   have hcentM : ∀ s : ℕ, s.Prime → N ≤ centralizer (M s : Set G) := by
     intro s hs
     rcases h s hs with hKC | hJC
@@ -256,11 +259,11 @@ theorem eq_bot_of_forall_pCore [Finite G] {K J N : Subgroup G} (hN : N = ⁅K, J
     · exact le_sup_of_le_right (le_iSup
         (fun t : {t : ℕ // t.Prime ∧ ¬ K ≤ centralizer (M t : Set G)} => M t.1) ⟨s, hsp, hKs⟩)
   have hNNJ : N ≤ normalizer (NJ : Set G) := fun g hg =>
-    PartOne.Sec9B.mem_normalizer_iSup fun s => hNM s.1 hg
+    mem_normalizer_iSup fun s => hNM s.1 hg
   have hKNJ : K ≤ normalizer (NJ : Set G) := fun g hg =>
-    PartOne.Sec9B.mem_normalizer_iSup fun s => hKM s.1 hg
+    mem_normalizer_iSup fun s => hKM s.1 hg
   have hJNJ : J ≤ normalizer (NJ : Set G) := fun g hg =>
-    PartOne.Sec9B.mem_normalizer_iSup fun s => hJM s.1 hg
+    mem_normalizer_iSup fun s => hJM s.1 hg
   have hNK_K : NK ≤ centralizer (K : Set G) := iSup_le fun s =>
     Subgroup.le_centralizer_iff.mp s.2.2
   have hNJ_J : NJ ≤ centralizer (J : Set G) := iSup_le fun s =>

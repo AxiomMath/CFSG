@@ -36,15 +36,13 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -74,7 +72,7 @@ theorem fi22_model {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
   have hc : centralizer ({(⟨u, hu⟩ : ↥L)} : Set ↥L) =
       (centralizer ({t₂} : Set ↥fi22P)).map Φ.symm.toMonoidHom := by
     rw [← hu']
-    exact centralizer_singleton_map_mulEquiv Φ.symm t₂
+    exact centralizer_map Φ.symm t₂
   refine ⟨hKeq, ?_, ?_, ?_, ?_, ?_, fi22_outTwo_of_isSporadic hL⟩
   · obtain ⟨S, d, hSq⟩ := fi22_squareFacts_P
     refine ⟨S.map Φ.symm.toMonoidHom, Φ.symm d, ?_⟩

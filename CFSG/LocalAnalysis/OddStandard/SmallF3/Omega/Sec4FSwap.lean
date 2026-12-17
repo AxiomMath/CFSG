@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FCBrConcl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FFrame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FType
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +28,7 @@ theorem sec4F_pair_data [Finite G] (hD : Asc82FactD) (hABC : Asc82ClaimsABC) {t 
   have hL' : IsOmega7Group (CFSG.conjugate L g) :=
     sec4_isOmega7Group (hctx.conjugate g).toSec4Setting
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq, hctx.involution]
+    rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
   have htC : t ∈ centralizer (L : Set G) := sec4_t_mem_centralizer hctx.toSec3Setting
   refine ⟨hB, hC1, hC2, ?_, ?_⟩
   · exact Sec4FDConcl.of_oddCent (sec4FC_inf_conjugate_le_left htC g) hC1

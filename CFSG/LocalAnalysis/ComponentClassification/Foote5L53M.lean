@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53L
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -81,8 +83,8 @@ theorem false_of_pgl_conj (hD : Foote5AutData 𝕊 Lin)
   have hzp : IsPGroup 2 (zpowers (c⁻¹ * z * c)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one, show c⁻¹ * z * c = c⁻¹ * z * c⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj', h.z2]
-  obtain ⟨y₁, hy₁C, hy₁⟩ := exists_conj_le_of_isSylowOf hSt (zpowers_le.mpr hzc) hzp
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.z2]
+  obtain ⟨y₁, hy₁C, hy₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt (zpowers_le.mpr hzc) hzp
   have hzdS : y₁⁻¹ * (c⁻¹ * z * c) * y₁ ∈ S := hy₁ _ (mem_zpowers _)
   obtain ⟨d, hd⟩ : ∃ d, c * y₁ = d := ⟨_, rfl⟩
   obtain ⟨ζ, hζ⟩ : ∃ ζ, d⁻¹ * z * d = ζ := ⟨_, rfl⟩
@@ -101,7 +103,7 @@ theorem false_of_pgl_conj (hD : Foote5AutData 𝕊 Lin)
     push Not at hall
     have hRN : conjugate (S ⊓ L) d⁻¹ ≤ normalizer (L : Set G) := by
       intro x hx
-      rw [mem_conjugate_iff, inv_inv] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
       have h1 := hall _ hx
       refine h.centralizer_le_normalizer (mem_centralizer_singleton_iff.mpr ?_)
       rw [← hζ] at h1

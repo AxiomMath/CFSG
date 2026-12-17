@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3Adapt
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,25 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.LieType.Steinberg Matrix
 open scoped MatrixGroups commutatorElement
 
 section Quasisimple
-
-theorem isQuasisimple_of_perfect_simple {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)
-    (hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right,
-      mul_inv_cancel]
-  rw [hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
 
 theorem isQuasisimple_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
     CFSG.IsQuasisimple SL(2, F) :=
@@ -43,10 +25,6 @@ end Quasisimple
 section SL3
 
 variable {F : Type} [Field F]
-
-theorem mem_statedSL_iff_det {n : ℕ} (A : GL (Fin n) F) :
-    A ∈ StatedSL n F ↔ (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 @[expose] def embSL2GL (F : Type) [Field F] : SL(2, F) →* GL (Fin 3) F where
   toFun B := ⟨embPair 2 (B : Matrix (Fin 2) (Fin 2) F),
@@ -77,18 +55,6 @@ theorem embSL2GL_mem_blockSub (B : SL(2, F)) : embSL2GL F B ∈ blockSub F := by
     fin_cases i <;> fin_cases j <;>
       simp [embPair, D3, Matrix.mul_diagonal, Matrix.diagonal_mul]
 
-theorem det_conj_GL (Q E : GL (Fin 3) F) :
-    ((Q * E * Q⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det =
-      ((E : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det := by
-  have h1 : ((Q⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det *
-      ((Q : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one]
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
-  calc _ = ((E : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det *
-        (((Q⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det *
-          ((Q : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det) := by ring
-    _ = _ := by rw [h1, mul_one]
-
 theorem nonempty_mulEquiv_Nst_sl3 (h2 : (2 : F) ≠ 0) (Q : GL (Fin 3) F) :
     Nonempty (SL(2, F) ≃* Nst (StatedSL 3 F) Q) := by
   let Φ : SL(2, F) →* GL (Fin 3) F := (MulAut.conj Q).toMonoidHom.comp (embSL2GL F)
@@ -107,8 +73,8 @@ theorem nonempty_mulEquiv_Nst_sl3 (h2 : (2 : F) ≠ 0) (Q : GL (Fin 3) F) :
     constructor
     · rintro ⟨B, rfl⟩
       rw [mem_Nst_iff, hΦ]
-      refine ⟨(mem_statedSL_iff_det _).2 ?_, ?_⟩
-      · rw [det_conj_GL, coe_embSL2GL, det_embPair]
+      refine ⟨(GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).2 ?_, ?_⟩
+      · rw [det_conj_eq, coe_embSL2GL, det_embPair]
         exact B.2
       · have : Q⁻¹ * (Q * embSL2GL F B * Q⁻¹) * Q = embSL2GL F B := by group
         rw [this]
@@ -117,7 +83,7 @@ theorem nonempty_mulEquiv_Nst_sl3 (h2 : (2 : F) ≠ 0) (Q : GL (Fin 3) F) :
       obtain ⟨hxH, hxb⟩ := mem_Nst_iff.1 hx
       set x' : GL (Fin 3) F := Q⁻¹ * x * Q with hx'
       have hdx : ((x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-        (mem_statedSL_iff_det _).1 hxH
+        (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL _).1 hxH
       have hcomm : ((x' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * D3 =
           D3 * ((x' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
         have := congrArg (fun y : GL (Fin 3) F => ((y : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))
@@ -131,7 +97,7 @@ theorem nonempty_mulEquiv_Nst_sl3 (h2 : (2 : F) ≠ 0) (Q : GL (Fin 3) F) :
           1 := by
         rw [← det_embPair 2, ← hemb]
         have hxx : x = Q * x' * Q⁻¹ := by rw [hx']; group
-        have := det_conj_GL Q x'
+        have := det_conj_eq Q x'
         rw [← hxx, hdx] at this
         exact this.symm
       let B₀ : SL(2, F) := ⟨_, hdetB⟩
@@ -146,7 +112,7 @@ theorem not_charTwo_centralizer_statedSL3 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 
     ¬ CharTwo (Subgroup.centralizer ({s} : Set (StatedProj (StatedSL 3 F)))) := by
   classical
   have hdet : ∀ g ∈ StatedSL 3 F, ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-    fun g hg => (mem_statedSL_iff_det g).1 hg
+    fun g hg => (GH74.GLS.IVK.Proofs2.linConj_mem_statedSL g).1 hg
   obtain ⟨A, rfl, hA2, hAs⟩ := exists_involution_lift (by simp) (StatedSL 3 F) hdet hs2 hs1
   have hA2m : ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
       ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by

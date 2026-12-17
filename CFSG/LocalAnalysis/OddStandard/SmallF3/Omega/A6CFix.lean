@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -45,7 +46,7 @@ theorem a6c_fix_small (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V =
     have : E1.Normal := hE1
     have hle := ff_perfect_le_of_quot_two E1 hq (E.subgroupOf (ffFix hQ h2 y)) hEF
     have hc := Subgroup.card_le_of_le hle
-    rw [hcardEF, ff_card_model_psl2 hlie] at hc
+    rw [hcardEF, ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hlie] at hc
     omega
   · exact hk2
   · exact absurd (ff6m_K3_solvable hQ hdim hsgn h3) hsolv
@@ -53,13 +54,13 @@ theorem a6c_fix_small (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V =
     have : E1.Normal := hE1
     have hle := ff_perfect_le_of_quot_two E1 hq (E.subgroupOf (ffFix hQ h2 y)) hEF
     have hc := Subgroup.card_le_of_le hle
-    rw [hcardEF, ff_card_model_psu3 hlie] at hc
+    rw [hcardEF, LieModel.card_psu_three_three hlie] at hc
     omega
   · obtain ⟨E1, hE1, hlie, hq⟩ := ff6m_K4_layerModel hQ hdim hsgn hy2 h4
     have : E1.Normal := hE1
     have hle := ff_perfect_le_of_quot_two E1 hq (E.subgroupOf (ffFix hQ h2 y)) hEF
     have hc := Subgroup.card_le_of_le hle
-    rw [hcardEF, ff_card_model_psl2 hlie] at hc
+    rw [hcardEF, ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hlie] at hc
     omega
 
 end CFSG.OddStandard.SmallF3.Omega

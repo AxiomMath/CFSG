@@ -39,6 +39,9 @@ import CFSG.RankThree.PartTwo.Sec11.Theorem1134
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -122,7 +125,7 @@ private theorem card_autIn_le_eight {X B : Subgroup G}
   have hBb' : Nat.card (Bb.map e'.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective, hBb9]
   obtain ⟨q⟩ := KFacts.L34.nonempty_automizer_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two hBb'
+    card_galoisField_two_two hBb'
   let qB : Sec4.autIn ⊤ Bb ≃* QuaternionGroup 2 :=
     (KFacts.L34.automizerEquivAutIn Bb).symm.trans
       ((CFSG.RankThree.Asc83Table.automizerCongr e' Bb).trans q)
@@ -147,13 +150,13 @@ private theorem card_autIn_le_eight {X B : Subgroup G}
     rw [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply,
       MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, Sec20.quotientRestrictEquiv_apply,
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, Sec20.quotientRestrictEquiv_apply,
       Sec20.quotientRestrictEquiv_apply]
     have hval : (⟨((B.normalizerMonoidHom ⟨x, hxN⟩ w : B) : G),
         hBX (B.normalizerMonoidHom ⟨x, hxN⟩ w).2⟩ : ↥X) =
         (⟨x, hxX⟩ : ↥X) * ⟨w, hBX w.2⟩ * (⟨x, hxX⟩ : ↥X)⁻¹ := by
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [hval, map_mul, map_mul, map_inv]
   calc Nat.card (Sec4.autIn X B)
@@ -181,7 +184,7 @@ theorem step1923_W (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c) :
     (fun _ hx hx' => h.mem_pCoreOf_of_commutator_mem hx hx') hc hc1
   have hcB : c ∉ B := fun hb => hcL hb.2
   have hB9 : Nat.card B = 9 := hF.card
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hA.1 inf_le_left
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hA.1 inf_le_left
   have hcomm : ∀ b ∈ B, c * b = b * c := fun b hb =>
     congrArg Subtype.val (hA.1.1.is_comm.comm ⟨c, hc'.1⟩ ⟨b, hb.1⟩)
   have hWL : W ≤ L := fun x hx => (mem_planeGroup_iff.mp hx).1
@@ -248,155 +251,6 @@ theorem step1923_card_autIn_W (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L 
       _ ≤ Nat.card (Sec4.autIn (planeGroup A L c) (A ⊓ L)) :=
         Nat.card_le_card_of_injective f hf
 
-omit [Finite G] in
-private theorem plane_map_conj_mul (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private theorem plane_map_conj_eq_iff_mem (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj b).toMonoidHom = K.map (MulAut.conj a).toMonoidHom ↔
-      a⁻¹ * b ∈ Subgroup.normalizer (K : Set G) := by
-  have key := plane_map_conj_mul K a (a⁻¹ * b)
-  rw [mul_inv_cancel_left] at key
-  have hinj : Function.Injective (MulAut.conj a).toMonoidHom :=
-    fun x y h => (MulAut.conj a).injective h
-  rw [key, (Subgroup.map_injective hinj).eq_iff]
-  constructor
-  · intro h
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-  · intro h
-    exact map_conj_eq_of_mem_normalizer h
-
-private theorem plane_index_inf_normalizer_le {M K U : Subgroup G} (hUM : U ≤ M) :
-    ((U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U).index ≤
-      {K' : Subgroup G | ∃ g ∈ M, K' = K.map (MulAut.conj g).toMonoidHom}.ncard := by
-  have hmem : ∀ a b : U, a⁻¹ * b ∈ (U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U ↔
-      (a : G)⁻¹ * (b : G) ∈ Subgroup.normalizer (K : Set G) := by
-    intro a b
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    exact ⟨fun h => h.2, fun h => ⟨U.mul_mem (U.inv_mem a.2) b.2, h⟩⟩
-  let f : U → {K' : Subgroup G | ∃ g ∈ M, K' = K.map (MulAut.conj g).toMonoidHom} :=
-    fun u => ⟨K.map (MulAut.conj (u : G)).toMonoidHom, (u : G), hUM u.2, rfl⟩
-  have hf : ∀ a b : U, a⁻¹ * b ∈ (U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U →
-      f a = f b := by
-    intro a b hab
-    exact Subtype.ext ((plane_map_conj_eq_iff_mem K (a : G) (b : G)).mpr ((hmem a b).mp hab)).symm
-  let F : U ⧸ (U ⊓ Subgroup.normalizer (K : Set G)).subgroupOf U →
-      {K' : Subgroup G | ∃ g ∈ M, K' = K.map (MulAut.conj g).toMonoidHom} :=
-    Quotient.lift f (fun a b hab => hf a b (QuotientGroup.leftRel_apply.mp hab))
-  have hF : Function.Injective F := by
-    rintro x y hxy
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-    have h1 : K.map (MulAut.conj (a : G)).toMonoidHom =
-        K.map (MulAut.conj (b : G)).toMonoidHom :=
-      congrArg Subtype.val hxy
-    exact QuotientGroup.eq.mpr
-      ((hmem a b).mpr ((plane_map_conj_eq_iff_mem K (a : G) (b : G)).mp h1.symm))
-  rw [Subgroup.index, ← Nat.card_coe_set_eq]
-  exact Nat.card_le_card_of_injective F hF
-
-private theorem plane_three_le_index {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup Γ}
-    {a b d : Γ} (hab : a⁻¹ * b ∉ S) (had : a⁻¹ * d ∉ S) (hbd : b⁻¹ * d ∉ S) : 3 ≤ S.index := by
-  let F : Fin 3 → Γ ⧸ S := ![(a : Γ ⧸ S), (b : Γ ⧸ S), (d : Γ ⧸ S)]
-  have hF : Function.Injective F := by
-    intro i j hij
-    fin_cases i <;> fin_cases j
-    · rfl
-    · exact absurd (QuotientGroup.eq.mp hij) hab
-    · exact absurd (QuotientGroup.eq.mp hij) had
-    · exact absurd (QuotientGroup.eq.mp hij.symm) hab
-    · rfl
-    · exact absurd (QuotientGroup.eq.mp hij) hbd
-    · exact absurd (QuotientGroup.eq.mp hij.symm) had
-    · exact absurd (QuotientGroup.eq.mp hij.symm) hbd
-    · rfl
-  have h := Nat.card_le_card_of_injective F hF
-  simpa [Subgroup.index] using h
-
-private theorem plane_dichotomy {Kc R : Subgroup G} (hR : (R.subgroupOf Kc).index ≤ 2)
-    {k₀ k : G} (hk₀ : k₀ ∈ Kc) (hk : k ∈ Kc) (hk₀R : k₀ ∉ R) : k ∈ R ∨ k₀⁻¹ * k ∈ R := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨hkR, hk₀kR⟩ := hcon
-  have h3 : 3 ≤ (R.subgroupOf Kc).index :=
-    plane_three_le_index (a := (1 : Kc)) (b := ⟨k₀, hk₀⟩) (d := ⟨k, hk⟩)
-      (by simpa [Subgroup.mem_subgroupOf] using hk₀R)
-      (by simpa [Subgroup.mem_subgroupOf] using hkR)
-      (by simpa [Subgroup.mem_subgroupOf] using hk₀kR)
-  omega
-
-private theorem plane_quaternion_exists {Γ : Type} [Group Γ] {Φ ΦR : Subgroup Γ}
-    (g : QuaternionGroup 2 →* Γ) (hg : Function.Injective g) (hΦ : ∀ x, g x ∈ Φ)
-    (hdich : ∀ σ ∈ Φ, ∀ τ ∈ Φ, σ ∉ ΦR → τ ∈ ΦR ∨ σ⁻¹ * τ ∈ ΦR) :
-    ∃ x : QuaternionGroup 2, g x ∈ ΦR ∧ g x ^ 2 ≠ 1 := by
-  by_contra hcon
-  have hcon' : ∀ x : QuaternionGroup 2, g x ∈ ΦR → g x ^ 2 = 1 := fun x hx => by
-    by_contra hne
-    exact hcon ⟨x, hx, hne⟩
-  have hsq : ∀ x : QuaternionGroup 2, x ^ 2 ≠ 1 → g x ^ 2 ≠ 1 := by
-    intro x hx h
-    apply hx
-    apply hg
-    rw [map_pow, h, map_one]
-  have hi2 : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
-  have hj2 : (QuaternionGroup.xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
-  have hij2 : ((QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0) ^ 2 ≠ 1 := by
-    decide
-  have hgi : g (QuaternionGroup.a 1) ∉ ΦR := fun h => hsq _ hi2 (hcon' _ h)
-  have hgj : g (QuaternionGroup.xa 0) ∉ ΦR := fun h => hsq _ hj2 (hcon' _ h)
-  have hgij : g (QuaternionGroup.a 1 * QuaternionGroup.xa 0) ∉ ΦR :=
-    fun h => hsq _ hij2 (hcon' _ h)
-  have hr : (g (QuaternionGroup.a 1))⁻¹ * g (QuaternionGroup.xa 0) ∈ ΦR := by
-    rcases hdich _ (hΦ (QuaternionGroup.a 1)) _ (hΦ (QuaternionGroup.xa 0)) hgi with h | h
-    · exact absurd h hgj
-    · exact h
-  have hii : g (QuaternionGroup.a 1) * g (QuaternionGroup.a 1) ∈ ΦR := by
-    rcases hdich _ (hΦ (QuaternionGroup.a 1)) _
-        (Φ.mul_mem (hΦ (QuaternionGroup.a 1)) (hΦ (QuaternionGroup.a 1))) hgi with h | h
-    · exact h
-    · rw [inv_mul_cancel_left] at h
-      exact absurd h hgi
-  have hprod : g (QuaternionGroup.a 1 * QuaternionGroup.xa 0) ∈ ΦR := by
-    rw [map_mul]
-    have e : g (QuaternionGroup.a 1) * g (QuaternionGroup.xa 0) =
-        (g (QuaternionGroup.a 1) * g (QuaternionGroup.a 1)) *
-          ((g (QuaternionGroup.a 1))⁻¹ * g (QuaternionGroup.xa 0)) := by group
-    rw [e]
-    exact ΦR.mul_mem hii hr
-  exact hgij hprod
-
-omit [Finite G] in
-private theorem plane_pow_apply {X : Subgroup G} {k : G}
-    (hN : k ∈ Subgroup.normalizer (X : Set G)) (n : ℕ) (x : X) :
-    ((X.normalizerMonoidHom ⟨k, hN⟩ ^ n) x : G) = k ^ n * x * (k ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', MulAut.mul_apply, Sec4.normalizerMonoidHom_apply_coe, ih]
-    group
-
-omit [Finite G] in
-private theorem plane_pow_eq_one_iff {X : Subgroup G} {k : G}
-    (hN : k ∈ Subgroup.normalizer (X : Set G)) (n : ℕ) :
-    X.normalizerMonoidHom ⟨k, hN⟩ ^ n = 1 ↔ ∀ x : X, k ^ n * x * (k ^ n)⁻¹ = x := by
-  constructor
-  · intro h x
-    have hx := plane_pow_apply hN n x
-    rw [h, MulAut.one_apply] at hx
-    exact hx.symm
-  · intro h
-    apply MulEquiv.ext
-    intro y
-    apply Subtype.ext
-    rw [plane_pow_apply hN n y, MulAut.one_apply]
-    exact h y
-
 theorem step1923_irreducible (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c)
     (hK : K ∈ oTwoComponentsIn M) :
     Sec21.IsIrreducibleOn
@@ -409,10 +263,10 @@ theorem step1923_irreducible (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c
   have hBA : B ≤ A := inf_le_left
   have hKcM : Kc ≤ M := fun x hx => (step1923_W_le h hF hx).1.2
   have hidx : (R.subgroupOf Kc).index ≤ 2 :=
-    (plane_index_inf_normalizer_le (K := K) hKcM).trans
+    (Sec18.Item185Proof.index_inf_normalizer_le (K := K) hKcM).trans
       (Sec18.Item185Proof.ncard_conj_le_two h.toSec18Std hK)
   refine ⟨?_, hidx⟩
-  have hBab : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hP.isElemAbelian inf_le_left
+  have hBab : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hP.isElemAbelian inf_le_left
   have hB9 : Nat.card B = 9 := hP.card_plane
   obtain ⟨f, hf⟩ := hP.quaternion
   set g : QuaternionGroup 2 →* MulAut A := (Sec4.autIn Kc A).subtype.comp f with hg
@@ -424,14 +278,14 @@ theorem step1923_irreducible (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c
     obtain ⟨k₀, hk₀N, hk₀Kc, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
     obtain ⟨k, hkN, hkKc, rfl⟩ := Sec4.mem_autIn_iff.mp hτ
     have hk₀R : k₀ ∉ R := fun hr => hσR (Sec4.mem_autIn_iff.mpr ⟨k₀, hk₀N, hr, rfl⟩)
-    rcases plane_dichotomy hidx hk₀Kc hkKc hk₀R with hr | hr
+    rcases Sec18.Item185Proof.irr_dichotomy hidx hk₀Kc hkKc hk₀R with hr | hr
     · exact Or.inl (Sec4.mem_autIn_iff.mpr ⟨k, hkN, hr, rfl⟩)
     · refine Or.inr (Sec4.mem_autIn_iff.mpr ⟨k₀⁻¹ * k, ?_, hr, ?_⟩)
       · exact (Subgroup.normalizer (A : Set G)).mul_mem
           ((Subgroup.normalizer (A : Set G)).inv_mem hk₀N) hkN
       · rw [← map_inv, ← map_mul]
         rfl
-  obtain ⟨x, hxR, hx2⟩ := plane_quaternion_exists g hginj hΦ hdich
+  obtain ⟨x, hxR, hx2⟩ := irr_quaternion_exists g hginj hΦ hdich
   have hx4all : ∀ y : QuaternionGroup 2, y ^ 4 = 1 := by decide
   have h4x : g x ^ 4 = 1 := by rw [← map_pow, hx4all x, map_one]
   obtain ⟨r, hrN, hrR, hrx⟩ := Sec4.mem_autIn_iff.mp hxR
@@ -440,15 +294,15 @@ theorem step1923_irreducible (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c
   have hrc : Commute r c := hP.commute r hrKc
   have hcomm2 : Commute (r ^ 2) c := hrc.pow_left 2
   have h4 : (B.normalizerMonoidHom ⟨r, hrB⟩) ^ 4 = 1 := by
-    rw [plane_pow_eq_one_iff hrB 4]
+    rw [Sec18.Item185Proof.irr_pow_eq_one_iff hrB 4]
     have hA4 : ∀ a : A, r ^ 4 * a * (r ^ 4)⁻¹ = a := by
       rw [← hrx] at h4x
-      exact (plane_pow_eq_one_iff hrN 4).mp h4x
+      exact (Sec18.Item185Proof.irr_pow_eq_one_iff hrN 4).mp h4x
     intro b
     exact hA4 ⟨b, hBA b.2⟩
   have h2 : (B.normalizerMonoidHom ⟨r, hrB⟩) ^ 2 ≠ 1 := by
     intro h2eq
-    rw [plane_pow_eq_one_iff hrB 2] at h2eq
+    rw [Sec18.Item185Proof.irr_pow_eq_one_iff hrB 2] at h2eq
     have hAZ : A ≤ Subgroup.centralizer ({r ^ 2} : Set G) := by
       rw [hP.eq_sup]
       refine sup_le ?_ ?_
@@ -471,7 +325,7 @@ theorem step1923_irreducible (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c
       rw [h', mul_inv_cancel_right]
     apply hx2
     rw [← hrx]
-    exact (plane_pow_eq_one_iff hrN 2).mpr hA2
+    exact (Sec18.Item185Proof.irr_pow_eq_one_iff hrN 2).mpr hA2
   exact Sec13.isIrreducibleOn_of_order_four hBab hB9
     (show B.normalizerMonoidHom ⟨r, hrB⟩ ∈ Sec4.autIn R B from
       Sec4.mem_autIn_iff.mpr ⟨r, hrB, hrR, rfl⟩) h4 h2

@@ -22,21 +22,6 @@ section Gates
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
 
-omit [Finite K] in
-theorem mem_E_of_pow_eq_one_gates (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  have hpg : IsPGroup p (Subgroup.zpowers β) := by
-    intro g
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← _root_.zpow_mul, mul_comm,
-      _root_.zpow_mul, zpow_natCast, hβp, _root_.one_zpow]
-    rfl
-  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-  have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-  rw [hg.2.2.2.2.2.1] at h1
-  exact h1
-
 theorem mem_conj_of_mem_D_gates (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p)
     {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
     (hβp : β ^ p = 1) : ∃ g : matrixProjectiveDerived Q, MulAut.conj g = β := by
@@ -51,7 +36,7 @@ theorem outer_mem_E_not_D (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p
     α ∈ matrixProjectiveImage Q ∧ α ∉ (linearConjugationHom Q).range := by
   obtain ⟨hord, hout⟩ := hα
   have hαp : α ^ p = 1 := hord ▸ pow_orderOf_eq_one α
-  refine ⟨mem_E_of_pow_eq_one_gates hg hp hp3 hαp, fun hD => ?_⟩
+  refine ⟨FOC.mem_E_of_pow_eq_one hg hp hp3 hαp, fun hD => ?_⟩
   obtain ⟨g, hgα⟩ := mem_conj_of_mem_D_gates hg hp hp3 hD hαp
   exact hout g hgα.symm
 
@@ -152,10 +137,6 @@ section Fixed
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
 
-theorem center_eq_bot_of_solvableRadical' {N : Type} [Group N]
-    (h : solvableRadical N = ⊥) : Subgroup.center N = ⊥ :=
-  le_bot_iff.1 (h ▸ le_sSup ⟨inferInstance, inferInstance⟩)
-
 @[expose] def FixedGood (Q : QuadraticForm K (Fin d → K)) (σ : K ≃+* K)
     (hQσ : ∀ v, Q (coordinateFieldMap d σ v) = σ (Q v)) : Prop :=
   (∀ x ∈ fixedSubgroup (fieldAutT Q σ hQσ),
@@ -180,7 +161,7 @@ theorem fixedGood_of_subfieldConclusion {Q : QuadraticForm K (Fin d → K)} {k :
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext (hc y.1 ((hfixiff y.1).2 y.2)).symm
-    rw [center_eq_bot_of_solvableRadical' hrad, Subgroup.mem_bot] at hcen
+    rw [SEITZ2.center_eq_bot_of_solvableRadical hrad, Subgroup.mem_bot] at hcen
     exact congrArg Subtype.val hcen
   · rw [hfix]
     exact hpair

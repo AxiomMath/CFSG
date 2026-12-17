@@ -57,7 +57,6 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 import CFSG.ClassicalInvolution.MilestoneAssemblyCore
-import CFSG.Sporadic.Bridge.M11CheckInputs
 import Certificates.Certificate110
 import Certificates.Certificate8046
 import Certificates.Certificate8049

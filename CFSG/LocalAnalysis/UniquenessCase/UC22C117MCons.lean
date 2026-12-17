@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ud
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem uc22p22u_c117W_of_R869MCons (D : Data G) (h869 : F08.R869MCons D) : R117
   generalize hX : F11.CTilde D.M ⊥ V = X at hVc ⊢
   have hXM : X ≤ D.M := by rw [hVc]; exact inf_le_left
   have hXC : X ≤ centralizer (V : Set G) := by rw [hVc]; exact inf_le_right
-  have hn : D.M ≤ normalizer (X : Set G) := by rw [hVc]; exact uc22p22u_normalizes_cent hMV
+  have hn : D.M ≤ normalizer (X : Set G) := by rw [hVc]; exact normalizer_inf_centralizer hMV
   have hsub : IsSubnormal X D.M :=
     IsSubnormal.step hXM ((Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hn)
       (IsSubnormal.refl D.M)

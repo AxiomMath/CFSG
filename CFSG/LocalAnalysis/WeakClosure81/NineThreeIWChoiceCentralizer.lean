@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeIWChoiceFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -69,7 +71,7 @@ theorem nine3_commutator_map_injective (hc : Nine3Choice V T A K S X p g x)
   let R := pCoreOf 2 K
   let u : G := x⁻¹ * a * x
   have ha2 : a * a = 1 := by
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
       hc.core.A_mem_nineOmegaIn.1).2 a ha
     simpa [pow_two] using h
   have ha_inv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha2
@@ -218,20 +220,20 @@ theorem nine3_centralizer_A_eq_sup (hc : Nine3Choice V T A K S X p g x)
   let U := conjSubgroup A x
   let U₀ := U ⊓ R
   have hxK : x ∈ K := hc.core.hyp.base.sylowP.le hc.x_mem
-  have hAΩ : A ∈ omegaIn V K (nineE V K) := nine3_A_mem_omega hc
+  have hAΩ : A ∈ omegaIn V K (nineE V K) := Nine3Choice.nineThree_A_mem_omegaIn hc
   have hUΩ : U ∈ omegaIn V K (nineE V K) := conjSubgroup_mem_omegaIn hAΩ hxK
   have hcommU : ⁅I, U⁆ = U₀ := nine3_comm_of_mem_omega hc hI hUΩ
   have hAab : ∀ x y : G, x ∈ A → y ∈ A → x * y = y * x :=
     fun x y hx hy => CFSG.Open.IsElemAbelian.comm
-      (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hc.core.A_mem_nineOmegaIn.1) hx hy
+      (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hc.core.A_mem_nineOmegaIn.1) hx hy
   have hAexp : ∀ x : G, x ∈ A → x * x = 1 := by
     intro x hx
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
       hc.core.A_mem_nineOmegaIn.1).2 x hx
     simpa [pow_two] using h
   have hUexp : ∀ x : G, x ∈ U → x * x = 1 := by
     intro x hx
-    have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hUΩ.1).2 x hx
+    have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1 hUΩ.1).2 x hx
     simpa [pow_two] using h
   have hIexp : ∀ x : G, x ∈ I → x * x = 1 := by
     intro x hx
@@ -312,7 +314,7 @@ theorem nine3_centralizer_A_eq_sup (hc : Nine3Choice V T A K S X p g x)
       ((α : G) * (β : G)⁻¹) hγA hγ1 hγcomm
   have hU0_eq : U₀ = conjSubgroup A₀ x := by
     rw [show U₀ = U ⊓ R from rfl, show U = conjSubgroup A x from rfl,
-      show R = conjSubgroup R x from (Nine3Core.conjSubgroup_pCoreOf K hxK).symm,
+      show R = conjSubgroup R x from (UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hxK).symm,
       ← E3.conjSubgroup_inf]
   have hcard : Nat.card ↥A₀ = Nat.card ↥U₀ := by
     rw [hU0_eq]
@@ -384,7 +386,7 @@ theorem nine3_centralizer_A_eq_sup (hc : Nine3Choice V T A K S X p g x)
         intro z hz
         rw [Subgroup.mem_centralizer_iff]
         intro w hw
-        rcases nine3_mem_zpowers_involution hc'2 hw with rfl | rfl
+        rcases zpowers_cases hc'2 hw with rfl | rfl
         · simp
         · exact Subgroup.mem_centralizer_iff.mp (hUle hz) c' (Set.mem_singleton c')
       exact (Subgroup.le_centralizer_iff.mp hUle') (Subgroup.mem_zpowers c')

@@ -15,7 +15,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.E2.ComponentsShape
 public import CFSG.GH74.GLS.Bg.Iii2.L41Comp
 public import CFSG.GH74.GLS.C3.Layer1.Th2V2Core
@@ -47,6 +46,7 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Schreier.TitsOther
 public import Certificates.Certificate5007
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -86,7 +86,7 @@ theorem eq_top_of_pComponent_quasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : 
   have hperf : Group.IsPerfect ↥J :=
     CFSG.ComponentClassification.CatalogueBHeldSmallCore.pComponent_perfect 2 J hJ
   obtain ⟨Kc, hKc, hsub, hmap, -⟩ := hJ
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hsub with h | h
   · exact h
   · exfalso
     have : IsMulCommutative ↥J :=
@@ -150,19 +150,19 @@ theorem bTwo_of_ghOddLie {S : Type} [Group S] [Finite S] (hZ : center S = ⊥) (
   obtain ⟨p, f, hp, hf, h⟩ := h
   rcases h with ⟨hp2, hm | hm | hm | hm | hm | hm⟩ | ⟨hp2, -, hm⟩ | ⟨hp2, -, hm⟩ | ⟨h3, hm⟩ |
       ⟨h1, hm⟩ | hm
-  · exact bTwo_psl hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psl hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psu hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psp hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_g2 hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_d4 hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psl hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psu hp hp2 (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psl hp (ne_two_of_pow_mod_four' hf (Or.inl h3))
-      (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_psu hp (ne_two_of_pow_mod_four' hf (Or.inr h1))
-      (admissible_of_lieModel hm (by decide)) hm hZ hu
-  · exact bTwo_ree Nat.prime_three (by norm_num) (admissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psl hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psl hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psu hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psp hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_g2 hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_d4 hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psl hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psu hp hp2 (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psl hp (CFSG.ne_two_of_pow_mod_four hf (Or.inl h3))
+      (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_psu hp (CFSG.ne_two_of_pow_mod_four hf (Or.inr h1))
+      (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
+  · exact bTwo_ree Nat.prime_three (by norm_num) (ClassicalInvolution.Hat2A7S.statedLieAdmissible_of_lieModel hm (by decide)) hm hZ hu
 
 theorem kg531BPair_of_parts (hOther : KG531BPairOther) (hNine : KG531BPairNine) : KG531BPair := by
   intro X _ _ M hM hGH hO t htM ht2 L₁ L₂ h₁ h₂ s hsL₁ hs2 hsZ htL₂ F _ _ hodd h5 e₁ e₂
@@ -236,7 +236,7 @@ theorem kg531BPair_of_parts (hOther : KG531BPairOther) (hNine : KG531BPairNine) 
       exact pow_orderOf_eq_one t
     rw [← map_pow, ht'2, map_one]
   have hB := bTwo_of_ghOddLie hZS hodl hu2
-  rw [BTwo, fixedSubgroup_conj_eq_centralizer_gen] at hB
+  rw [BTwo, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hB
   have hlift : ∀ L : Subgroup X, IsPCompIn 2 K L → IsQuasisimple ↥L := by
     intro L hL
     have hLnot : ¬ L.subgroupOf K ≤ ρ.ker := by

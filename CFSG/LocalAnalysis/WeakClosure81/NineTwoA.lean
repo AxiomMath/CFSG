@@ -16,13 +16,6 @@ private def nineTwoA_ncl (K Y : Subgroup G) : Subgroup G :=
   ⨆ k : ↥K, CFSG.Quasithin.conjSubgroup Y (k : G)
 
 omit [Finite G] in
-private theorem nineTwoA_conjSubgroup_le_of_le {A B : Subgroup G} (h : A ≤ B) {k : G}
-    (hk : k ∈ B) : CFSG.Quasithin.conjSubgroup A k ≤ B := by
-  intro x hx
-  rw [CFSG.Quasithin.mem_conjSubgroup_iff] at hx
-  exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hk) x).mpr (h hx)
-
-omit [Finite G] in
 private theorem nineTwoA_conj_smul_eq (g : G) (X : Subgroup G) :
     MulAut.conj g • X = CFSG.Quasithin.conjSubgroup X g⁻¹ := by
   rw [show MulAut.conj g • X = CFSG.CGT.Timmesfeld75.conjSubgroup g X from rfl]
@@ -94,19 +87,13 @@ private theorem nineTwoA_X_le_twoResidual (h : TwoPTwo K S X p) : X ≤ twoResid
   exact (h.prime.odd_of_ne_two h.odd).pow
 
 omit [Finite G] in
-private theorem nineTwoA_isElemAbelian_of_mem_omegaSet {V H E U : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hU : U ∈ omegaSet V H E) : IsElemAbelian 2 U := by
-  obtain ⟨g, rfl, -, -⟩ := mem_omegaSet.mp hU
-  exact isElemAbelian_conjSubgroup' hV g
-
-omit [Finite G] in
 theorem ne_of_mem_nineOmegaIn (hV : IsElemAbelian 2 V) (h : Nine1Hyp V K S X p) {A : Subgroup G}
     (hA : A ∈ nineOmegaIn V K S) : A ≠ V := by
   intro hAV
   rw [hAV] at hA
   obtain ⟨g, -, -, hAnotR⟩ := mem_omegaSet.mp hA.1
   exact hAnotR (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    (hA.2.trans h.sylowTwo.le) h.le (B2F.isPGroup_of_isElemAbelian hV))
+    (hA.2.trans h.sylowTwo.le) h.le (G92.isPGroup_two_of_elem hV))
 
 theorem nine_two_one (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p) :
     (∀ B : Subgroup G, IsGConj V B → B ≤ pCoreOf 2 K → B = V) ∧
@@ -192,7 +179,7 @@ theorem exists_mem_nineOmegaIn (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V 
     have hVK : V ≤ K := hBVe ▸ (hBS.trans h.base.sylowTwo.le)
     have hVcore : V ≤ pCoreOf 2 K :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVK h.base.le
-        (B2F.isPGroup_of_isElemAbelian hV.1)
+        (G92.isPGroup_two_of_elem hV.1)
     exact hBnR (hBVe ▸ hVcore)
 
 theorem nine_two_transitive (hV : Hyp7 V) (_hm : 2 < rk ↥V) (h : TwoPTwoIrred K S X p) :
@@ -259,9 +246,9 @@ theorem nine_two_transitive (hV : Hyp7 V) (_hm : 2 < rk ↥V) (h : TwoPTwoIrred 
   obtain ⟨-, -, -, hUnR⟩ := mem_omegaSet.mp hU.1
   obtain ⟨-, -, -, hU'nR⟩ := mem_omegaSet.mp hU'.1
   have hU2 : IsPGroup 2 U :=
-    B2F.isPGroup_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hU.1)
+    G92.isPGroup_two_of_elem (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hU.1)
   have hU'2 : IsPGroup 2 U' :=
-    B2F.isPGroup_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hU'.1)
+    G92.isPGroup_two_of_elem (nineTwoA_isElemAbelian_of_mem_omegaSet hV.1 hU'.1)
   have hnotK₁ : ¬ nineTwoA_ncl K U ≤ nineFrattiniR K X := by
     intro hle
     exact (TwoPTwo.not_le_frattiniR_of_isPGroup h.toTwoPTwo hUK hU2 hUnR)

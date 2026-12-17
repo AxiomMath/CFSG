@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item1418Res3ProofPL
 import CFSG.LocalAnalysis.ComponentInitial.OddCoreFreeInvolutionLayer
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.QpExists
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,8 +101,8 @@ theorem mem_map_of_commute {G : Type*} [Group G] [Finite G] {X A : Subgroup G} (
     refine ⟨⟨⟨a, haX⟩ * x' * ⟨a, haX⟩⁻¹, mem_comap.mpr (hval ▸ hmem), rfl⟩, fun _ => ?_⟩
     exact hval
   have hAY : A ≤ normalizer (YG : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun x hx => (hconj a ha x hx).1
-  have hA3' : IsPGroup 3 A := isPGroup_three_of_exp hA3
+    mem_normalizer_of_forall fun x hx => (hconj a ha x hx).1
+  have hA3' : IsPGroup 3 A := isPGroup_of_pow hA3
   have hker : ¬ 3 ∣ Nat.card hom.ker := by
     have hle : (hom.ker).map (Subgroup.inclusion hYX) ≤ N := by
       rintro _ ⟨x, hx, rfl⟩
@@ -194,13 +196,13 @@ theorem le_pPrimeCoreOf_of_centralizes_layer {G : Type} [Group G] [Finite G]
     rw [hAEb]
     refine sup_le ?_ (zpowers_le.mpr hbR)
     intro e he
-    refine mem_normalizer_of_conj_mem fun r hr => ?_
+    refine mem_normalizer_of_forall fun r hr => ?_
     have h := mem_centralizer_iff.mp (hRE hr) e he
     rw [h, mul_inv_cancel_right]
     exact hr
   have hAbR : ∀ a ∈ Ab, a ∈ normalizer (Rb : Set (↥X ⧸ N)) := by
     rintro _ ⟨a, ha, rfl⟩
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨r, hr, rfl⟩ := hz
     refine ⟨a * r * a⁻¹, mem_subgroupOf.mpr ?_, by simp only [map_mul, map_inv]⟩
     have := (mem_normalizer_iff.mp (hAR (mem_subgroupOf.mp ha)) r).mp (mem_subgroupOf.mp hr)
@@ -258,7 +260,7 @@ theorem le_pPrimeCoreOf_of_centralizes_layer {G : Type} [Group G] [Finite G]
     have := hQ₀char
     have hH : (⊤ : Subgroup (↥X ⧸ N)) ≤ normalizer (Pb : Set (↥X ⧸ N)) := by
       rw [normalizer_eq_top_iff.mpr hPbn]
-    have h := CFSG.GH74.GLS.Stage2.Bender.Thm1.le_normalizer_of_characteristic hH
+    have h := le_normalizer_map_of_characteristic hH
       (Q₀.subgroupOf Pb)
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQ₀P] at h
     exact h (mem_top g)

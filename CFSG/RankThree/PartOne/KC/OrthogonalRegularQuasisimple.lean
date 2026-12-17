@@ -92,13 +92,13 @@ theorem orthogonal_regular_space_derived_quasisimple (Q : QuadraticForm K W)
               hidx, hnorm, hodd⟩ := even_minus_four_actual_derived_extraction Q hQ (by omega) hts
             have := hsimple
             exact isQuasisimple_commutator_of_quasisimple Q ρ.range
-              (by rintro _ ⟨g, rfl⟩; exact hmem g) (isQuasisimple_of_simple_nonabelian hnonab)
+              (by rintro _ ⟨g, rfl⟩; exact hmem g) (HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab)
               hcomm
           · obtain ⟨E, _, _, D, ψ, ρ, hψ, hρψ, hinj, hmem, hcomm, hsimple, hperf, hnonab, hcard,
               hidx, hnorm, hodd⟩ := even_minus_six_actual_derived_extraction Q hQ (by omega) hts
             have := hsimple
             exact isQuasisimple_commutator_of_quasisimple Q ρ.range
-              (by rintro _ ⟨g, rfl⟩; exact hmem g) (isQuasisimple_of_simple_nonabelian hnonab)
+              (by rintro _ ⟨g, rfl⟩; exact hmem g) (HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab)
               hcomm
     ·
       have hdim6 : finrank K W ≤ 6 :=

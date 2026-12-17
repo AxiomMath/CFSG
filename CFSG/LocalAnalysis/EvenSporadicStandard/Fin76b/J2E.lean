@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsRigid
 public import Certificates.Certificate24590
-public import Certificates.Certificate24592
+import Certificates.Kernel.J2Cover.E24592
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.J2ECheck
 
 public section
 
@@ -12,7 +13,7 @@ open Subgroup CFSG.ComponentClassification.J2Cover.Models
 
 theorem sylowEData_P :
     SylowEData P := by
-  have hchk := Certificates.certificate24590
+  have hchk := CertificateChecks.Batch24590.j2SylowCheck_0
   simp only [j2SylowCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, Bool.not_eq_true'] at hchk
   obtain ⟨⟨hcomm, hcen⟩, hsq⟩ := hchk
@@ -43,7 +44,7 @@ theorem sylowEData_P :
     exact Subtype.ext (by simp [incl_coe])
   have hmul : ∀ a b : ℕ, b < 128 → elt a * elt b = elt (mulIdx a b) := fun a b hb =>
     ((mulIdx_spec hb).2).symm
-  have hE := Certificates.certificate24592
+  have hE := CertificateChecks.KernelJ2Cover.c24592
   rw [j2ECheck, Bool.and_eq_true] at hE
   obtain ⟨hcheck, hfix⟩ := hE
   simp only [List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,

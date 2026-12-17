@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C2PushLift
 public import CFSG.Quasithin.EmptyFaithful.S1421QEx
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualAbs
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,11 +20,6 @@ section Transfer
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
 
 abbrev piK (K : Subgroup G) : ↥K →* OTwoQuot K := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥K)
-
-omit [Finite G] in
-theorem imageOTwoQuot_self (K : Subgroup G) : imageOTwoQuot K K = ⊤ := by
-  unfold imageOTwoQuot
-  rw [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
 omit [Finite G] in
 theorem mk_mem_iff {A : Subgroup G} (hW : pCoreOf 2 K ≤ A) (z : ↥K) :
@@ -263,7 +259,7 @@ theorem mem_of_mem_sup_pCoreOf {A : Subgroup G}
   have hab' : a * w = b := hab
   obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 K) ⟨w, hw⟩
   have hwk : w ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq ha (hWA hw) (2 ^ k)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hWA hw) (2 ^ k)
   have hbk : b ^ 2 ^ k ∈ A := by
     rw [← hab', hpow, hwk, mul_one]
     exact hx'
@@ -333,7 +329,7 @@ theorem lie_step
   have hSylT : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo st.hyp.sylow hTH
   have hSylU : IsSylowTwoOf (T ⊓ oTwoUpper H) (oTwoUpper H) :=
     A4.isSylowTwoOf_inf_normal hSylT (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
-  have hWU : pCoreOf 2 (oTwoUpper H) ≤ T ⊓ oTwoUpper H := pCoreOf_two_le_of_isSylowTwoOf hSylU
+  have hWU : pCoreOf 2 (oTwoUpper H) ≤ T ⊓ oTwoUpper H := F53Push.pCoreOf_le_of_sylow hSylU
   have hUK : T ⊓ oTwoUpper H ≤ oTwoUpper H := inf_le_right
   have hPK : P ≤ oTwoUpper H := hP.1.1
   have hP'K : P' ≤ oTwoUpper H := hP'.1.1

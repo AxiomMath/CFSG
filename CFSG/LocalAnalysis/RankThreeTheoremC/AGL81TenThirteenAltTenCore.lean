@@ -6,6 +6,8 @@ public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenK
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenClaimOf
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -18,8 +20,8 @@ theorem pow_five_eq_one_of_pow_25 {σ : Perm (Fin 10)} (h : σ ^ 25 = 1) : σ ^ 
     intro n hn
     have h1 := two_le_of_mem_cycleType hn
     have h2 : n ∣ 25 := (dvd_of_mem_cycleType hn).trans (orderOf_dvd_of_pow_eq_one h)
-    have h3 : n ≤ 10 := (le_card_support_of_mem_cycleType hn).trans
-      (by simpa using Finset.card_le_univ σ.support)
+    have h3 : n ≤ 10 := (le_card_supportFinset_of_mem_cycleType hn).trans
+      (by simpa using Finset.card_le_univ σ.supportFinset)
     have h4 : n ∈ Nat.divisors 25 := Nat.mem_divisors.mpr ⟨h2, by norm_num⟩
     have h5 : Nat.divisors 25 = {1, 5, 25} := by decide
     rw [h5] at h4
@@ -29,28 +31,6 @@ theorem pow_five_eq_one_of_pow_25 {σ : Perm (Fin 10)} (h : σ ^ 25 = 1) : σ ^ 
     rw [← lcm_cycleType]
     exact Multiset.lcm_dvd.mpr hall
   exact orderOf_dvd_iff_pow_eq_one.mp hord
-
-private theorem relIndex_dvd_index_of_normal_K {H : Type*} [Group H] [Finite H] (S K : Subgroup H)
-    [K.Normal] : S.relIndex K ∣ S.index := by
-  have h1 : S.relIndex K * K.index = (S ⊓ K).index := by
-    have h := Subgroup.relIndex_inf_mul_relIndex S K ⊤
-    rwa [inf_top_eq, Subgroup.relIndex_top_right, Subgroup.relIndex_top_right] at h
-  have h2 : (S ⊓ K).relIndex S * S.index = (S ⊓ K).index :=
-    Subgroup.relIndex_mul_index inf_le_left
-  have h3 : (S ⊓ K).relIndex S = K.relIndex (S ⊔ K) := by
-    rw [Subgroup.relIndex_sup_right, inf_comm, Subgroup.inf_relIndex_right]
-  obtain ⟨m, hm⟩ := Subgroup.relIndex_dvd_index_of_le (le_sup_right : K ≤ S ⊔ K)
-  have hpos : 0 < K.relIndex (S ⊔ K) := by
-    apply Nat.pos_of_ne_zero
-    intro h0
-    rw [h0, zero_mul] at hm
-    exact Subgroup.index_ne_zero_of_finite hm
-  refine ⟨m, ?_⟩
-  rw [hm, ← h2, h3] at h1
-  have h4 : K.relIndex (S ⊔ K) * (S.relIndex K * m) = K.relIndex (S ⊔ K) * S.index := by
-    rw [← h1]
-    ring
-  exact (Nat.eq_of_mul_eq_mul_left hpos h4).symm
 
 private theorem elemAbelian_zpowers_five {G : Type*} [Group G] {s : G} (hs : orderOf s = 5) :
     IsElemAbelian 5 (zpowers s) ∧ Nat.card (zpowers s) = 5 ^ 1 := by
@@ -83,7 +63,7 @@ theorem core_le_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ : Sub
   have hTi : ¬ 5 ∣ ((R : Subgroup Y).subgroupOf K).index := by
     intro hdvd
     have h : 5 ∣ (R : Subgroup Y).relIndex K := hdvd
-    exact R.not_dvd_index (dvd_trans h (relIndex_dvd_index_of_normal_K (R : Subgroup Y) K))
+    exact R.not_dvd_index (dvd_trans h (relIndex_dvd_index_of_normal_right (R : Subgroup Y) K))
   set T : Sylow 5 ↥K := hTp.toSylow hTi with hT
   have hTcoe : (T : Subgroup K) = (R : Subgroup Y).subgroupOf K := IsPGroup.toSylow_coe _ _
   set TY : Subgroup Y := (T : Subgroup K).map K.subtype with hTY

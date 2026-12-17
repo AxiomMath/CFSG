@@ -16,29 +16,6 @@ namespace G11
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem g119_isPerfect_normalClosure {Γ L : Subgroup (GLV V)} (hL : Group.IsPerfect ↥L) :
-    Group.IsPerfect ↥(normalClosure Γ L) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => ?_) ?_
-  · rw [commutatorElement_def]
-    exact (normalClosure Γ L).mul_mem ((normalClosure Γ L).mul_mem
-      ((normalClosure Γ L).mul_mem h₁ h₂) ((normalClosure Γ L).inv_mem h₁))
-      ((normalClosure Γ L).inv_mem h₂)
-  · unfold normalClosure
-    rw [Subgroup.closure_le]
-    rintro _ ⟨γ, hγ, l, hl, rfl⟩
-    have hLL : ⁅L, L⁆ = L := Subgroup.commutator_eq_self (H := L)
-    have hl' : l ∈ ⁅L, L⁆ := by rw [hLL]; exact hl
-    have h1 : γ * l * γ⁻¹ ∈ (⁅L, L⁆).map (MulAut.conj γ).toMonoidHom :=
-      ⟨l, hl', by simp [MulAut.conj_apply]⟩
-    rw [Subgroup.map_commutator] at h1
-    have hconj : L.map (MulAut.conj γ).toMonoidHom ≤
-        Subgroup.closure {x | ∃ γ ∈ Γ, ∃ l ∈ L, x = γ * l * γ⁻¹} := by
-      rintro _ ⟨l', hl'', rfl⟩
-      exact Subgroup.subset_closure ⟨γ, hγ, l', hl'', by simp [MulAut.conj_apply]⟩
-    exact Subgroup.commutator_mono hconj hconj h1
-
-omit [Finite V] in
 theorem g119_mem_centralizerIn_iff {X H : Subgroup (GLV V)} {x : GLV V} :
     x ∈ centralizerIn X H ↔ x ∈ X ∧ ∀ h ∈ H, h * x = x * h := by
   unfold centralizerIn
@@ -194,7 +171,7 @@ theorem v₁_not_mem {J : Submodule (ZMod 2) V} (hJ : IrrPlus (normalClosure Γ 
   exact c.hyp.point ((Submodule.mem_bot _).1 this)
 
 theorem isPerfect_H : Group.IsPerfect ↥(normalClosure Γ L) :=
-  g119_isPerfect_normalClosure ⟨c.hyp.component.2.2.1⟩
+  isPerfect_normalClosure ⟨c.hyp.component.2.2.1⟩
 
 theorem sqtk_sup : IsQuotientOfSQTKTauCeti ↥(normalClosure Γ L ⊔ X) :=
   IsQuotientOfSQTKTauCeti.of_le (sup_le c.H_le c.X_le) c.sqtk

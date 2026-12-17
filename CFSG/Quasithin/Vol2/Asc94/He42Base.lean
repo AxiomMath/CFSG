@@ -59,3 +59,33 @@ theorem rhoG_of_mem {y : G} (h : y ∈ S.N) : S.rhoG y = S.rho ⟨y, h⟩ := dit
 end HeSetup
 
 end CFSG.Quasithin.A94.He42
+
+end
+
+namespace CFSG.Quasithin.A94.He42
+open scoped Matrix
+open Subgroup
+open CFSG.Quasithin.A94.HeJ
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.A94.He42
+
+namespace CFSG.Quasithin.A94.He42
+open Matrix
+open Subgroup
+open CFSG.Quasithin.A94.HeJ
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.A94.He42
+
+namespace CFSG.Quasithin.A94.He42.HeSetup
+open Matrix
+open Subgroup
+open CFSG.Quasithin.A94.HeJ
+variable {G : Type} [Group G] [Finite G] (S : HeSetup G)
+
+public theorem he42yf_rhoG_inv {n : G} (hn : n ∈ S.N) : S.rhoG n⁻¹ = (S.rhoG n)⁻¹ := by
+  have e : (⟨n⁻¹, S.N.inv_mem hn⟩ : ↥S.N) = (⟨n, hn⟩ : ↥S.N)⁻¹ := rfl
+  rw [S.rhoG_of_mem (S.N.inv_mem hn), S.rhoG_of_mem hn, e, map_inv]
+
+end CFSG.Quasithin.A94.He42.HeSetup

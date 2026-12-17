@@ -6,6 +6,7 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 public import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -62,7 +63,7 @@ theorem lc_mem_oTwoComponentsIn (h1812 : Item181_2) (h184 : Item184_1) (h182 : I
   have hLO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hLimg : (L.subgroupOf H).map π = Lb := by
@@ -82,7 +83,7 @@ theorem lc_mem_oTwoComponentsIn (h1812 : Item181_2) (h184 : Item184_1) (h182 : I
         (L ⊓ C))
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_inSubgroup_perfectResidual H hx.1, Subgroup.le_normalizer hx.2⟩
+      ⟨Sec6.le_normalizer_residual H hx.1, Subgroup.le_normalizer hx.2⟩
   have hL₀img : (L₀.subgroupOf H).map π = Lb := by
     apply le_antisymm
     · rw [← hLimg]
@@ -91,7 +92,7 @@ theorem lc_mem_oTwoComponentsIn (h1812 : Item181_2) (h184 : Item184_1) (h182 : I
       have hker : ((CFSG.Open.pCoreOf 2 L).subgroupOf H).map π = ⊥ := by
         rw [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk']
         intro x hx
-        rw [mem_pCore_iff_mem_pCoreOf]
+        rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
         exact hLO (Subgroup.mem_subgroupOf.mp hx)
       rw [← hLimg]
       calc (L.subgroupOf H).map π ≤ ((L₀ ⊔ CFSG.Open.pCoreOf 2 L).subgroupOf H).map π :=

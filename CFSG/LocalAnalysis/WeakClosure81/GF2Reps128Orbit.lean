@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Free
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,10 +19,10 @@ theorem conjSet_eq_of_mem {L X Y : Subgroup (MulAut W)} (hX : X ∈ conjSet L Y)
   ext Z
   constructor
   · rintro ⟨m, hm, rfl⟩
-    exact ⟨m * n, Y.mul_mem hm hn, CFSG.Quasithin.B19.map_conj_map_conj L m n⟩
+    exact ⟨m * n, Y.mul_mem hm hn, Asc81c.Pf.map_conj_map_conj L m n⟩
   · rintro ⟨m, hm, rfl⟩
     refine ⟨m * n⁻¹, Y.mul_mem hm (Y.inv_mem hn), ?_⟩
-    rw [CFSG.Quasithin.B19.map_conj_map_conj, inv_mul_cancel_right]
+    rw [Asc81c.Pf.map_conj_map_conj, inv_mul_cancel_right]
 
 omit [Finite W] in
 theorem eq_of_sup_fixV_eq {H : Subgroup (MulAut W)} {I U : Subgroup W} (hI : I ∈ irrSet H)
@@ -43,7 +44,7 @@ theorem not_commSub_le_map_conj {Y L H : Subgroup (MulAut W)} (hL : IsComponentO
     simpa using hn g⁻¹ (Y.inv_mem hg) x hx
   intro h
   apply hXI
-  rw [commSub_map_conj, ← map_fixV_of_normalizes (hn g hg) hgH'] at h
+  rw [UniquenessCase.PartTwo.s16e_two_commSub_map_conj, ← map_fixV_of_normalizes (hn g hg) hgH'] at h
   exact (Subgroup.map_le_map_iff_of_injective g.injective).mp h
 
 section Moves
@@ -71,7 +72,7 @@ theorem inf_fixV_eq_bot_of_moves : U ⊓ fixV H = ⊥ := by
   have hUt := hfix U hU
   have htU := not_commSub_zpowers_le_of_map_ne hL hH ht hmove hU hUt hLU
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := ⟨t, ht, rfl⟩
-  refine inf_fixV_eq_bot_of_pair hW hL hH hU (self_mem_conjSet L Y) hLt (Ne.symm hmove) hLU
+  refine inf_fixV_eq_bot_of_pair hW hL hH hU (UniquenessCase.PartTwo.s15_T7_mem_conjSet_self L Y) hLt (Ne.symm hmove) hLU
     (not_commSub_map_conj_le hL hH ht hfix hU hLU) ?_
   intro K hK hKL hKLt
   exact commSub_le_of_ne_of_ne hW hL hH ht ht2 hm hU hUt hLU htU hK hKL hKLt
@@ -84,8 +85,8 @@ theorem exists_eq_map_of_moves {I : Subgroup W} (hI : I ∈ irrSet H) :
     map_mem_irrSet (hn h⁻¹ (Y.inv_mem hh)) (by simpa using hn h hh) hI
   have hLJ : ¬ commSub (I.map h⁻¹.toMonoidHom) L ≤ fixV H := by
     have h1 := not_commSub_le_map_conj hL hH (Y.inv_mem hh) hXI
-    rwa [CFSG.Quasithin.B19.map_conj_map_conj, inv_mul_cancel,
-      CFSG.Quasithin.Asc81c.Pf.map_conj_one] at h1
+    rwa [Asc81c.Pf.map_conj_map_conj, inv_mul_cancel,
+      map_conj_one_mulAut] at h1
   have hJU := eq_of_not_commSub_le hD hW hL hH ht ht2 hfix hm hmove hU hLU hJ hLJ
   refine ⟨h, hh, ?_⟩
   rw [← hJU, Subgroup.map_map]
@@ -116,15 +117,15 @@ theorem commSub_zpowers_le_of_ne {I : Subgroup W} (hI : I ∈ irrSet H) (hIU : I
     commSub I (Subgroup.zpowers t) ≤ fixV H := by
   by_contra htI
   obtain ⟨-, -, -, hn, -, -⟩ := h_facts hL hH
-  have htC : t ∈ stabSub (fixV H) := le_stabSub_fixV hn ht
+  have htC : t ∈ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn ht
   have hIt := hfix I hI
   obtain ⟨h, hh, rfl⟩ := exists_eq_map_of_moves hD hW hL hH ht ht2 hfix hm hmove hU hLU hI
   set X := L.map (MulAut.conj h).toMonoidHom with hX
   set X' := (L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj h).toMonoidHom with hX'
   have hXc : X ∈ conjSet L Y := ⟨h, hh, rfl⟩
   have hX'c : X' ∈ conjSet L Y :=
-    ⟨h * t, Y.mul_mem hh ht, CFSG.Quasithin.B19.map_conj_map_conj L h t⟩
-  have hXcomp : IsComponentOf X Y := isComponentOf_map_conj_of_mem hL hh
+    ⟨h * t, Y.mul_mem hh ht, Asc81c.Pf.map_conj_map_conj L h t⟩
+  have hXcomp : IsComponentOf X Y := HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hL hh
   have hHX : H = ⨆ Z ∈ conjSet X Y, Z := by rw [conjSet_eq_of_mem hXc]; exact hH
   have hdX : dMinDeg ↥X = dMinDeg ↥L :=
     (dMinDeg_congr (L.equivMapOfInjective _ (MulAut.conj h).injective)).symm

@@ -57,7 +57,7 @@ theorem false_of_card_sixty {p : ℕ} [Fact p.Prime] (hp : p = 5) {Mc T L P : Su
   have hp2 : p ≠ 2 := by rw [hp]; norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU : IsSylowTwoOf (T ⊓ L) L :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hL) hsyl
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hsyl
   let π : ↥L →* (↥L ⧸ CFSG.pCore 2 ↥L) := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   let B : Subgroup G := (P ⊔ T) ⊓ L
@@ -83,8 +83,8 @@ theorem false_of_card_sixty {p : ℕ} [Fact p.Prime] (hp : p = 5) {Mc T L P : Su
     rw [hU'syl.card_eq, twoPart, Subgroup.card_top, hcard]
     have : Nat.factorization 60 2 = 2 := by
       rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-        Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization Nat.prime_two,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+        Nat.factorization_pow, smul_apply, Nat.Prime.factorization Nat.prime_two,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       rfl
     rw [this]

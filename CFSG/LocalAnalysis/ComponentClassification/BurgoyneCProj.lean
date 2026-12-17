@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -9,38 +10,6 @@ namespace CFSG.ComponentClassification.Burgoyne.C
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.Burgoyne.Proj
 open scoped commutatorElement
-
-theorem commute_commutatorElement_of_central {G : Type*} [Group G] {A B₁ B₂ z₁ z₂ : G}
-    (hz₁ : z₁ ∈ center G) (hz₂ : z₂ ∈ center G) (h₁ : B₁ * A * B₁⁻¹ = z₁ * A)
-    (h₂ : B₂ * A * B₂⁻¹ = z₂ * A) : ⁅B₁, B₂⁆ * A = A * ⁅B₁, B₂⁆ := by
-  have hc : ∀ (g : G) {z : G}, z ∈ center G → MulAut.conj g z = z := by
-    intro g z hz
-    rw [MulAut.conj_apply, mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have hinv : ∀ {B z : G}, z ∈ center G → B * A * B⁻¹ = z * A → MulAut.conj B⁻¹ A = z⁻¹ * A := by
-    intro B z hz h
-    rw [MulAut.conj_apply, inv_inv]
-    have e : A = z⁻¹ * (B * A * B⁻¹) := by rw [h, inv_mul_cancel_left]
-    calc B⁻¹ * A * B = B⁻¹ * (z⁻¹ * (B * A * B⁻¹)) * B := by rw [← e]
-      _ = (B⁻¹ * z⁻¹) * B * A := by group
-      _ = z⁻¹ * A := by rw [mem_center_iff.1 (inv_mem hz) B⁻¹, inv_mul_cancel_right]
-  have e₁ : MulAut.conj B₁ A = z₁ * A := h₁
-  have e₂ : MulAut.conj B₂ A = z₂ * A := h₂
-  have e₁' := hinv hz₁ h₁
-  have e₂' := hinv hz₂ h₂
-  have c₂ : ∀ g, MulAut.conj g z₂ = z₂ := fun g => hc g hz₂
-  have c₁' : ∀ g, MulAut.conj g z₁⁻¹ = z₁⁻¹ := fun g => hc g (inv_mem hz₁)
-  have c₂' : ∀ g, MulAut.conj g z₂⁻¹ = z₂⁻¹ := fun g => hc g (inv_mem hz₂)
-  have key : MulAut.conj ⁅B₁, B₂⁆ A = A := by
-    simp only [commutatorElement_def, map_mul, MulAut.mul_apply, e₂', e₁', e₂, e₁, c₂, c₁', c₂']
-    have hzz : z₁ * z₂ = z₂ * z₁ := mem_center_iff.1 hz₂ z₁
-    calc z₂⁻¹ * (z₁⁻¹ * (z₂ * (z₁ * A))) = (z₂⁻¹ * (z₁⁻¹ * z₂) * z₁) * A := by group
-      _ = A := by
-        rw [show z₁⁻¹ * z₂ = z₂ * z₁⁻¹ from by
-          rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hzz, mul_assoc, mul_inv_cancel, mul_one]]
-        group
-  calc ⁅B₁, B₂⁆ * A = MulAut.conj ⁅B₁, B₂⁆ A * ⁅B₁, B₂⁆ := by
-        rw [MulAut.conj_apply, inv_mul_cancel_right]
-    _ = A * ⁅B₁, B₂⁆ := by rw [key]
 
 theorem conj_mem_centralizer_of_central {G : Type*} [Group G] {A B m z : G} (hz : z ∈ center G)
     (hBz : B * A * B⁻¹ = z * A) (hm : m * A = A * m) : B * m * B⁻¹ * A = A * (B * m * B⁻¹) := by
@@ -86,7 +55,7 @@ theorem commutator_centralizer_le_mk (hZ : Z ≤ center G) (A : G) :
   obtain ⟨z₁, hz₁, e₁⟩ := exists_central_of_commute_mk hZ (mem_centralizer_singleton_iff.1 hh₁)
   obtain ⟨z₂, hz₂, e₂⟩ := exists_central_of_commute_mk hZ (mem_centralizer_singleton_iff.1 hh₂)
   refine ⟨⁅B₁, B₂⁆, mem_centralizer_singleton_iff.2 ?_, map_commutatorElement _ _ _⟩
-  exact commute_commutatorElement_of_central hz₁ hz₂ e₁ e₂
+  exact commutatorElement_mul_eq_of_conj hz₁ hz₂ e₁ e₂
 
 theorem le_map_commutator_of_perfect_mk (hZ : Z ≤ center G) (A : G) {L : Subgroup (G ⧸ Z)}
     (hL : L ≤ centralizer ({QuotientGroup.mk' Z A} : Set (G ⧸ Z))) (hperf : ⁅L, L⁆ = L) :
@@ -152,7 +121,7 @@ theorem commutator_centralizer_le (A : H₀) :
   obtain ⟨z₁, hz₁, e₁⟩ := exists_central_of_commute (mem_centralizer_singleton_iff.1 hh₁)
   obtain ⟨z₂, hz₂, e₂⟩ := exists_central_of_commute (mem_centralizer_singleton_iff.1 hh₂)
   refine ⟨⁅B₁, B₂⁆, mem_centralizer_singleton_iff.2 ?_, map_commutatorElement _ _ _⟩
-  exact commute_commutatorElement_of_central hz₁ hz₂ e₁ e₂
+  exact commutatorElement_mul_eq_of_conj hz₁ hz₂ e₁ e₂
 
 theorem le_map_commutator_of_perfect (A : H₀) {L : Subgroup (StatedProj H₀)}
     (hL : L ≤ centralizer ({projH H₀ A} : Set (StatedProj H₀))) (hperf : ⁅L, L⁆ = L) :

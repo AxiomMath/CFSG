@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.SmallRanks.PSL
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.DicksonNonLocal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -24,35 +27,12 @@ theorem projSL2_surjective : Function.Surjective (projSL2 (F := F)) :=
 
 theorem center_le_zpowers : Subgroup.center SL(2, F) ≤ Subgroup.zpowers (-1 : SL(2, F)) := by
   intro A hA
-  rcases CFSG.GH74.KGroups.L3Eps.sl2c_center_eq hA with rfl | rfl
+  rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hA with rfl | rfl
   · exact Subgroup.one_mem _
   · exact Subgroup.mem_zpowers _
 
-theorem neg_one_mem_center : (-1 : SL(2, F)) ∈ Subgroup.center SL(2, F) := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  rw [neg_one_mul, mul_neg_one]
-
 theorem zpowers_le_center : Subgroup.zpowers (-1 : SL(2, F)) ≤ Subgroup.center SL(2, F) :=
   (Subgroup.zpowers_le).mpr neg_one_mem_center
-
-theorem neg_one_sq : (-1 : SL(2, F)) ^ 2 = 1 := by
-  rw [sq, neg_one_mul, neg_neg]
-
-theorem center_sl2_two {F' : Type} [Field F'] [CharP F' 2] : Subgroup.center SL(2, F') = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F') = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have : (r + 1) ^ 2 = 0 := by linear_combination hr + (r + 1) * h2
-    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
-    linear_combination this - h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
 
 @[expose] def upperSL (a : F) : SL(2, F) :=
   ⟨!![1, a; 0, 1], by simp [Matrix.det_fin_two_of]⟩
@@ -110,7 +90,7 @@ theorem neg_one_mem (hF : ringChar F ≠ 2) (h2 : 2 ∣ Nat.card K) : (-1 : SL(2
     have := pow_orderOf_eq_one k
     rw [hk, sq] at this
     exact congrArg Subtype.val this
-  rcases CFSG.GH74.KGroups.L3Eps.sl2c_sq_eq_one hF hk2 with h | h
+  rcases GH74.Generic.S3.sl2_sq_eq_one hF hk2 with h | h
   · exfalso
     have : k = 1 := Subtype.ext h
     rw [this, orderOf_one] at hk
@@ -201,7 +181,7 @@ theorem ker_chi_eq (hK : ⁅K, K⁆ = K) (hK1 : K ≠ ⊥)
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
       exact (Subgroup.mem_center_iff.mp (zpowers_le_center hk) l)
-    rw [center_sl2_two, Subgroup.mem_bot] at hc
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at hc
     exact hc
 
 theorem n_eq_two (hodd : CFSG.GorensteinWalter.IsOddPrimePower

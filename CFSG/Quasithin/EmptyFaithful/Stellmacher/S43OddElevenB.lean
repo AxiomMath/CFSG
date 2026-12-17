@@ -36,7 +36,7 @@ theorem mem_Mab_of_caseL (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
   have hα'v : vtype α' = true := Core.vtype_crit hA hs ho hc
   have hνv : vtype ν = false := Core.vtype_nu hA hs ho hc hν
   have hs' : Sit43 ν := hs.of_vtype_false hνv
-  have hα'ν : α' ∈ nbrs ν := nbrs_symm hν
+  have hα'ν : α' ∈ nbrs ν := S42B1.nbrs_symm hν
   obtain ⟨z, hz, hzQ, hzE, hzC⟩ := exists_z hA hs hc hν hdν
   have hgen : Qv α' ⊔ Subgroup.zpowers w = stab ν :=
     hs'.sup_Qv_zpowers_eq_stab hA h26 hα'ν hw.2 hwM
@@ -62,7 +62,7 @@ theorem exists_comm_not_mem_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     ∃ g ∈ ⁅Zv l, Zv α ⊓ Qv α'⁆, g ∉ Zv α' := by
   have hα'v : vtype α' = true := Core.vtype_crit hA hs ho hc
   have hlv : vtype l = false := Sit43.vtype_false_of_adj hα'v hl
-  obtain ⟨D⟩ := (hs.of_vtype_false hlv).exists_dict5 hA (nbrs_symm hl)
+  obtain ⟨D⟩ := (hs.of_vtype_false hlv).exists_dict5 hA (S42B1.nbrs_symm hl)
   have h4d := crit4d hA h26 hs ho hb hc hν hdν hβ hdβ hl hlν
   obtain ⟨x, hxA, hxC⟩ : ∃ x ∈ Zv α ⊓ Qv α', x ∉ Subgroup.centralizer (Zv l : Set G) := by
     by_contra hcon
@@ -96,7 +96,7 @@ theorem mem_stab_of_mem_Mab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
   by_contra hwα'
   have hα'v : vtype α' = true := Core.vtype_crit hA hs ho hc
   have hνv : vtype ν = false := Core.vtype_nu hA hs ho hc hν
-  obtain ⟨D⟩ := (hs.of_vtype_false hνv).exists_dict5 hA (nbrs_symm hν)
+  obtain ⟨D⟩ := (hs.of_vtype_false hνv).exists_dict5 hA (S42B1.nbrs_symm hν)
   have h4 : D.ψ ⟨w, hw.2⟩ 4 = 4 := (Sit43.mem_Mab_iff D ⟨w, hw.2⟩).mp hwM
   have hσ : D.ψ ⟨w, hw.2⟩ ∉ S5Syl := fun h => hwα' ((D.mem_S_iff ⟨w, hw.2⟩).mpr h).2
   obtain ⟨l, l', h29⟩ := Core.exists_sit29_nu hA h26 hs ho hc hν
@@ -107,7 +107,7 @@ theorem mem_stab_of_mem_Mab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
   have hgV : g ∈ Vn β :=
     comm_Vn_le_Vn_beta hA hs ho hc hν hβ hdβ (Subgroup.commutator_mono inf_le_left le_rfl h4d.1)
   have hwg : w * g * w⁻¹ = g := by
-    rw [isElemAbelian_comm (isElemAbelian_Wn_of_five hA hs hb5) hw.1 (hs.Vn_le_Wn hA h26 hβ hgV)]
+    rw [StandardType.a8nr_comm_of_mem (isElemAbelian_Wn_of_five hA hs hb5) hw.1 (hs.Vn_le_Wn hA h26 hβ hgV)]
     group
   have hgY := h4d.2
   rw [hs.Yv_eq_comm_comm hA h26 hα'v hν, D.comm_comm_eq] at hgY

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeSetup
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeCore
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,26 +13,6 @@ namespace CFSG.AGLEmbedding
 namespace ToralCensus
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
-
-theorem even_of_three_dvd_two_pow_pred {f : ℕ} (h : 3 ∣ 2 ^ f - 1) : Even f := by
-  by_contra hf
-  obtain ⟨k, rfl⟩ := Nat.not_even_iff_odd.mp hf
-  have h4 : (2 * 4 ^ k) % 3 = 2 := by
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2] at h
-  omega
-
-theorem card_center_sl_three_le (K : Type) [Field K] :
-    Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) K)) ≤ 3 := by
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv]
-  have h : max (Fintype.card (Fin 3)) 1 = 3 := by simp
-  rw [h]
-  exact card_rootsOfUnity K 3
 
 theorem injective_of_card_center_le {L : Type} [Group L] {n : ℕ} {K : Type} [Field K]
     [Finite K] {ρ : SpecialLinearGroup (Fin n) K →* L}
@@ -104,8 +86,8 @@ theorem fixCensusCenterA
     rw [Nat.gcd_eq_left h3q] at hZ
     exact Nat.dvd_antisymm hZ hd.three_dvd
   have hinj := injective_of_card_center_le hS.surj hS.ker_le hS.compat
-    (by rw [hZ3]; exact card_center_sl_three_le _)
-  have hev := even_of_three_dvd_two_pow_pred h3q
+    (by rw [hZ3]; exact sl3_center_card_le _)
+  have hev := even_of_three_dvd h3q
   refine ⟨f, hev, ?_, ⟨(MulEquiv.ofBijective ρ ⟨hinj, hS.surj⟩).symm⟩⟩
   obtain ⟨k, hk⟩ := hev
   have := hS.one_le

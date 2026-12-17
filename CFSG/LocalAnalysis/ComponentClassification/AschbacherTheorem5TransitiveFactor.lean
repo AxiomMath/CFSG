@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveBarTools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveExclusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,7 +90,7 @@ theorem conj_inter_isCyclic (hC : Counterexample G D r Abar)
     · rw [hT1]
       exact isCyclic_bot
     · exact (overlap_alt_one hC h3 hab hHa haq hg hT hT1).1
-  exact Strong.isCyclic_of_le hPT hTc
+  exact burnsideA315x_cyclic_of_le hPT hTc
 
 theorem inter_isCyclic (hC : Counterexample G D r Abar)
     (h3 : AschbacherTheorem3.Theorem3Statement) {a b : Fin r} (hab : a ≠ b)
@@ -157,13 +163,13 @@ theorem exists_central_involution (hyp : Hyp61 G D r Abar) (a : Fin r) {R : Subg
   have hR1 : R ≠ ⊥ := by
     have : Group.IsPerfect L := bar_factor_perfect hyp a
     have : Nontrivial L := L.nontrivial_iff_ne_bot.mpr (bar_factor_ne_bot hyp a)
-    exact isSylowOf_ne_bot_of_even hR even_card_of_perfect
+    exact Asc76.Sec4.ne_bot_of_even hR even_card_of_perfect
   obtain ⟨n, hn, ⟨e⟩⟩ := hRq
   obtain ⟨P', hP'⟩ := hR
   have hquat : Nonempty ((P' : Subgroup L) ≃* QuaternionGroup (2 ^ (n - 2))) :=
     ⟨(((P' : Subgroup L).equivMapOfInjective L.subtype L.subtype_injective).trans
       (MulEquiv.subgroupCongr hP')).trans e⟩
-  obtain ⟨t, htR, ht⟩ := exists_orderOf_eq_two hR2 hR1
+  obtain ⟨t, htR, ht⟩ := exists_orderOf_eq_two_of_isPGroup hR2 hR1
   have htL : t ∈ L := hRL htR
   have ht'P : (⟨t, htL⟩ : L) ∈ (P' : Subgroup L) := by
     have h1 : t ∈ (P' : Subgroup L).map L.subtype := hP' ▸ htR
@@ -182,7 +188,7 @@ theorem exists_central_involution (hyp : Hyp61 G D r Abar) (a : Fin r) {R : Subg
       inv_mul_eq_one] at hcomm
     exact congrArg Subtype.val hcomm
   have hzp : IsPGroup 2 (Subgroup.zpowers t) :=
-    AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two ht
+    isPGroup_zpowers_of_orderOf_two ht
   obtain ⟨V, hVA, hV2, hVt⟩ := lift_two_subgroup hAH hzp (Subgroup.zpowers_le.mpr htL)
   have htV : t ∈ bar D V := hVt ▸ Subgroup.mem_zpowers t
   obtain ⟨z, hzV, hzt⟩ := (mem_bar_iff D V t).mp htV
@@ -193,7 +199,7 @@ theorem exists_central_involution (hyp : Hyp61 G D r Abar) (a : Fin r) {R : Subg
     intro h
     have hz : z = 1 := Subtype.ext h
     rw [hz, map_one] at hzt
-    exact TwoGroups.ne_one_of_orderOf ht hzt.symm
+    exact fendel_ne_one ht hzt.symm
   have hzo : orderOf (z : G) = 2 := by
     refine orderOf_eq_prime ?_ hz1
     have := congrArg Subtype.val hz2
@@ -220,7 +226,7 @@ theorem index_ne_of_perfect {L : Type} [Group L] [Finite L] (hL : commutator L =
     have hcomm : ∀ x y : L ⧸ N, x * y = y * x := by
       rcases hk24 with rfl | rfl
       · have hsq : ∀ x : L ⧸ N, x ^ 2 = 1 := fun x => by rw [← hcard]; exact pow_card_eq_one'
-        exact fun x y => TwoGroups.mul_comm_of_sq_eq_one (hsq x) (hsq y) (hsq (x * y))
+        exact fun x y => mul_comm_of_sq (hsq x) (hsq y) (hsq (x * y))
       · exact fun x y => (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2)
           (by rw [hcard]; norm_num)).is_comm.comm x y
     have htop := eq_top_of_perfect hL N hcomm
@@ -323,7 +329,7 @@ theorem isSimpleGroup_of_dihedral (hyp : Hyp61 G D r Abar) (a : Fin r)
   have hDZ : bar D D ≤ Subgroup.normalizer (Z : Set (Bar D)) := by
     intro y hy
     have hyL : y ∈ Subgroup.normalizer (L : Set (Bar D)) := bar_le_normalizer hDA hAH hy
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     rintro _ ⟨z, hz, rfl⟩
     have hyzL : y * (z : Bar D) * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hyL z).mp z.2
     refine ⟨⟨y * z * y⁻¹, hyzL⟩, ?_, rfl⟩
@@ -348,7 +354,7 @@ theorem isSimpleGroup_of_dihedral (hyp : Hyp61 G D r Abar) (a : Fin r)
   have : Nontrivial L := L.nontrivial_iff_ne_bot.mpr (bar_factor_ne_bot hyp a)
   refine { toNontrivial := inferInstance, eq_bot_or_eq_top_of_normal := fun N hN => ?_ }
   have := hN
-  rcases Quasisimple.normal_le_center_or_eq_top haq N with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple haq N with h | h
   · left
     rw [hZbot] at h
     exact le_bot_iff.mp h

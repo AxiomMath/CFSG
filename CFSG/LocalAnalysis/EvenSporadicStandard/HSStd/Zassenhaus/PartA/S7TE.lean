@@ -7,8 +7,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFusionHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerI1I2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 

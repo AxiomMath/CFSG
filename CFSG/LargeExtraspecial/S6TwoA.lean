@@ -4,6 +4,10 @@ public import CFSG.LargeExtraspecial.S2SpLevi
 public import CFSG.LargeExtraspecial.S4Lin
 public import CFSG.LargeExtraspecial.S4SpU
 public import CFSG.LargeExtraspecial.S4Span
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -18,9 +22,6 @@ open CFSG.ClassicalGroups.Orthogonal (eichler)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {β : LinearMap.BilinForm (ZMod 2) V}
-
-theorem zmod2_mul_self (x : ZMod 2) : x * x = x := by
-  rcases zmod2_eq_zero_or_eq_one x with rfl | rfl <;> rfl
 
 theorem exists_hyperbolic_complement (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {a b : V} (hab : β a b = 1) :
@@ -53,7 +54,7 @@ theorem gram_values :
     β a a = 0 ∧ β b b = 0 ∧ β u₁ u₁ = 0 ∧ β u₂ u₂ = 0 ∧ β b a = 1 ∧ β u₂ u₁ = 1 ∧
       β u₁ a = 0 ∧ β u₁ b = 0 ∧ β u₂ a = 0 ∧ β u₂ b = 0 := by
   refine ⟨hβ.self_eq_zero a, hβ.self_eq_zero b, hβ.self_eq_zero u₁, hβ.self_eq_zero u₂, ?_, ?_,
-    ?_, ?_, ?_, ?_⟩ <;> rw [isAlt_symm hβ] <;> assumption
+    ?_, ?_, ?_, ?_⟩ <;> rw [alt_comm hβ] <;> assumption
 
 include h4 in
 theorem span_four_eq_top : Submodule.span (ZMod 2) (Set.range ![a, b, u₁, u₂]) = ⊤ := by
@@ -91,7 +92,7 @@ theorem eq_decomp (x : V) :
   obtain ⟨haa, hbb, h11, h22, hba, h21, h1a', h1b', h2a', h2b'⟩ :=
     gram_values hβ hab h1a h1b h2a h2b h12
   set r := x - (β x b • a + β a x • b + β x u₂ • u₁ + β u₁ x • u₂) with hr
-  have hsymm : ∀ u v : V, β u v = β v u := isAlt_symm hβ
+  have hsymm : ∀ u v : V, β u v = β v u := alt_comm hβ
   have hexp : ∀ w : V, β r w = β x w - (β x b * β a w + β a x * β b w + β x u₂ * β u₁ w +
       β u₁ x * β u₂ w) := fun w => by
     simp only [hr, map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.add_apply,
@@ -147,24 +148,24 @@ theorem polar_qMinus_eq (a b u₁ u₂ x y : V) :
 omit [FiniteDimensional (ZMod 2) V] in
 theorem qMinus_a (hβ : β.IsAlt) {a b u₁ u₂ : V} (h1a : β a u₁ = 0) (h2a : β a u₂ = 0) :
     qMinus β a b u₁ u₂ a = 0 := by
-  rw [qMinus_apply, hβ.self_eq_zero a, h2a, isAlt_symm hβ u₁ a, h1a]
+  rw [qMinus_apply, hβ.self_eq_zero a, h2a, alt_comm hβ u₁ a, h1a]
   ring
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem qMinus_b (hβ : β.IsAlt) {a b u₁ u₂ : V} (h1b : β b u₁ = 0) (h2b : β b u₂ = 0) :
     qMinus β a b u₁ u₂ b = 0 := by
-  rw [qMinus_apply, hβ.self_eq_zero b, h2b, isAlt_symm hβ u₁ b, h1b]
+  rw [qMinus_apply, hβ.self_eq_zero b, h2b, alt_comm hβ u₁ b, h1b]
   ring
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem qMinus_u₁ (hβ : β.IsAlt) {a b u₁ u₂ : V} (h1b : β b u₁ = 0) (h12 : β u₁ u₂ = 1) :
     qMinus β a b u₁ u₂ u₁ = 1 := by
-  rw [qMinus_apply, hβ.self_eq_zero u₁, isAlt_symm hβ u₁ b, h1b, h12]
+  rw [qMinus_apply, hβ.self_eq_zero u₁, alt_comm hβ u₁ b, h1b, h12]
   ring
 
 theorem zmod2_aniso (s r : ZMod 2) : s * r + s * s + r * r = 0 ↔ s = 0 ∧ r = 0 := by
-  rcases zmod2_eq_zero_or_eq_one s with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one r with rfl | rfl <;> decide
+  rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one r with rfl | rfl <;> decide
 
 section Form
 
@@ -175,7 +176,7 @@ include hβ hab h1a h1b h2a h2b h12
 
 include hnd h4 in
 theorem polar_qMinus (x y : V) : polar (qMinus β a b u₁ u₂) x y = β x y := by
-  have hsymm : ∀ u v : V, β u v = β v u := isAlt_symm hβ
+  have hsymm : ∀ u v : V, β u v = β v u := alt_comm hβ
   rw [polar_qMinus_eq]
   conv_rhs => rw [eq_decomp hβ hnd h4 hab h1a h1b h2a h2b h12 x]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
@@ -211,7 +212,7 @@ theorem qMinus_eq_zero_iff_b {d : V} (hd : β b d = 0) :
     qMinus β a b u₁ u₂ d = 0 ↔ d ∈ (ZMod 2) ∙ b := by
   obtain ⟨haa, hbb, h11, h22, hba, h21, h1a', h1b', h2a', h2b'⟩ :=
     gram_values hβ hab h1a h1b h2a h2b h12
-  have hd' : β d b = 0 := by rw [isAlt_symm hβ]; exact hd
+  have hd' : β d b = 0 := by rw [alt_comm hβ]; exact hd
   rw [qMinus_apply, hd', zero_mul, zero_add, zmod2_aniso, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨hs, hr⟩
@@ -240,7 +241,7 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (hno : ∀ d (hd : β c d = 0), d ∉ (ZMod 2) ∙ c → spRho hβ hd 0 ∉ E) :
     E = pointRadical Q c := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   set U := spPointRadical β c with hU
   have hidx : (E.subgroupOf U).index = 2 := by
     have h1 := (E.subgroupOf U).card_mul_index
@@ -251,7 +252,7 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have hpos : 0 < Nat.card E := Nat.card_pos
     have := Nat.eq_of_mul_eq_mul_left hpos (h1.trans (mul_comm 2 _))
     exact this
-  have hτU : spTransvection β hβ c ∈ U := spTransvection_mem_U hβ c
+  have hτU : spTransvection β hβ c ∈ U := spTransvection_mem_spPointRadical hβ c
   have hrho1 : ∀ d (hd : β c d = 0), d ∉ (ZMod 2) ∙ c → spRho hβ hd 1 ∈ E := by
     intro d hd hdc
     have hmul := (Subgroup.mul_mem_iff_of_index_two hidx
@@ -268,12 +269,12 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     ·
       have h0 : β c 0 = 0 := map_zero _
       have he0 : spRho hβ hd l = spRho hβ h0 l := by
-        rcases mem_span_cl_iff.mp hdc with rfl | rfl
+        rcases mem_span_singleton_iff.mp hdc with rfl | rfl
         · rfl
         · have := spRho_add_self hβ h0 l (by rw [zero_add]; exact hd)
           simpa using this
       rw [he0] at he ⊢
-      rcases zmod2_eq_zero_or_eq_one l with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one l with rfl | rfl
       · have h1 : spRho hβ h0 0 = 1 := by
           ext x
           simp [spRho_apply]
@@ -281,9 +282,9 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
         exact one_mem _
       · rw [spRho_zero_one] at he
         exact absurd he hτ
-    · rcases zmod2_eq_zero_or_eq_one l with rfl | rfl
+    · rcases A2Mod.zmodTwo_eq_zero_or_one l with rfl | rfl
       · exact absurd he (hno d hd hdc)
-      · have hQd : Q d = 1 := zmod2_eq_one_of_ne_zero fun h => hdc ((hQc d hd).mp h)
+      · have hQd : Q d = 1 := zmod_two_eq_one fun h => hdc ((hQc d hd).mp h)
         rw [← hQd, ← eichler_eq_spRho hQ hβ hc hd]
         exact eichler_mem_pointRadical hc (by rw [hQ]; exact hd)
   · intro e he
@@ -295,7 +296,7 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       rw [hQu]
       have h0 : β c 0 = 0 := map_zero _
       have he0 : spRho hβ hcu 0 = spRho hβ h0 0 := by
-        rcases mem_span_cl_iff.mp huc with rfl | rfl
+        rcases mem_span_singleton_iff.mp huc with rfl | rfl
         · rfl
         · have := spRho_add_self hβ h0 0 (by rw [zero_add]; exact hcu)
           simpa using this
@@ -304,7 +305,7 @@ theorem eq_pointRadical_of_index_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
         simp [spRho_apply]
       rw [he0, h1]
       exact one_mem _
-    · have hQu : Q u = 1 := zmod2_eq_one_of_ne_zero fun h => huc ((hQc u hcu).mp h)
+    · have hQu : Q u = 1 := zmod_two_eq_one fun h => huc ((hQc u hcu).mp h)
       rw [hQu]
       exact hrho1 u hcu huc
 

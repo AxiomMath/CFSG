@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,11 +32,6 @@ theorem apply_eq_of_mem_seRadical {x : Equiv.Perm Δ} (hx : x ∈ seRadical L b)
 theorem mem_seRadical_of_pow_eq_one {x : Equiv.Perm Δ} (hxL : x ∈ L) (hxb : x b = b) {k : ℕ}
     (hk : x ^ 2 ^ k = 1) : x ∈ seRadical L b :=
   Subgroup.subset_closure ⟨hxL, hxb, k, hk⟩
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {x : G} {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
 
 theorem conj_mem_seRadical {x : Equiv.Perm Δ} (hx : x ∈ Subgroup.normalizer (L : Set _))
     (hxb : x b = b) {r : Equiv.Perm Δ} (hr : r ∈ seRadical L b) : x * r * x⁻¹ ∈ seRadical L b := by
@@ -77,7 +74,7 @@ theorem seRadical_eq_map (hA : IsBenderAction ↥L Δ n i e) {b : Δ} {Q : Sylow
   · rw [seRadical, Subgroup.closure_le]
     rintro x ⟨hxL, hxb, k, hk⟩
     have hP : IsPGroup 2 (Subgroup.zpowers (⟨x, hxL⟩ : ↥L)) :=
-      isPGroup_zpowers_of_pow_eq_one (k := k) (Subtype.ext (by simpa using hk))
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) (Subtype.ext (by simpa using hk))
     have hPb : Subgroup.zpowers (⟨x, hxL⟩ : ↥L) ≤ stabilizer ↥L b :=
       Subgroup.zpowers_le.mpr (mem_stabilizer_iff.mpr hxb)
     exact ⟨⟨x, hxL⟩, hA.le_sylow_of_isPGroup hQ hP hPb (Subgroup.mem_zpowers _), rfl⟩
@@ -465,21 +462,6 @@ end Irreducible
 
 section Cyclic
 
-theorem eq_of_mul_self_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite G
-  by_contra hab
-  have h := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) two_pos
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter fun g => g ^ 2 = 1 := by
-    intro g hg
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hg
-    rcases hg with rfl | rfl | rfl <;> simp [sq, ha, hb]
-  have hcard : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm ha1, Ne.symm hb1]), Finset.card_pair hab]
-  have := Finset.card_le_card hsub
-  omega
-
 variable {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Perm Δ)} {n i e : ℕ}
 
 omit [Finite Δ] in
@@ -569,3 +551,40 @@ theorem IsNaturalSE.mul_inv_mem_of_isPGroup (hL : IsNaturalSE L) {S : Subgroup (
 end Cyclic
 
 end CFSG.Holt.H78
+
+end
+
+namespace CFSG.Holt.H78.FinalC
+open MulAction
+open CFSG.Holt
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
+open scoped Pointwise
+variable {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Perm Δ)}
+
+public theorem _root_.CFSG.Holt.H78.IsNaturalSE.isSolvable_normalizer_inf_stabilizer (hL : IsNaturalSE L) (b : Δ) :
+    Group.IsSolvable ↥(Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓
+      stabilizer (Equiv.Perm Δ) b) := by
+  obtain ⟨n, i, e, hA⟩ := isNaturalSE_iff.mp hL
+  have : Finite L := inferInstance
+  have hLb : Group.IsSolvable ↥(stabilizer ↥L b) := by
+    obtain ⟨Q, hQ⟩ := hA.exists_sylow_le_stabilizer b
+    obtain ⟨t, hc⟩ := hA.benderType.exists_benderCore Q
+    rw [hA.stabilizer_eq_borel hQ]
+    exact hc.isSolvable_borel
+  have hout : Group.IsSolvable (Outer ↥L) := BenderType.isSolvable_outer hA.benderType
+  set X := Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓ stabilizer (Equiv.Perm Δ) b
+  let φ : (L.subgroupOf X) →* stabilizer (↥L) b :=
+    { toFun := fun x => ⟨⟨((x : X) : Equiv.Perm Δ), x.2⟩,
+        mem_stabilizer_iff.mpr (mem_stabilizer_iff.mp (Subgroup.mem_inf.mp (x : X).2).2)⟩
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  have hφ : Function.Injective φ := fun x y hxy => by
+    have := congrArg (fun z : stabilizer (↥L) b => ((z : ↥L) : Equiv.Perm Δ)) hxy
+    exact Subtype.ext (Subtype.ext this)
+  have : Group.IsSolvable (L.subgroupOf X) := Group.isSolvable_of_isSolvable_injective hφ
+  refine Group.isSolvable_of_ker_le_range (L.subgroupOf X).subtype
+    ((normalizerOuterHom L).comp (Subgroup.inclusion inf_le_left)) fun x hx => ?_
+  have h1 := (hL.normalizerOuterHom_eq_one_iff _).mp hx
+  exact ⟨⟨x, h1⟩, rfl⟩
+
+end CFSG.Holt.H78.FinalC

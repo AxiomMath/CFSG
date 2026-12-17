@@ -24,7 +24,7 @@ theorem false_of_config [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2
   have h5 : n = 5 → m = 1 → RigidInvolution X (dualAut n K) := by
     rintro rfl rfl
     exact rigidInvolution_dualAut_five_two (by rw [hK, pow_one])
-  obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_le
+  obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp hc.not_le
   have ht1 : t ≠ 1 := fun h => htX (h ▸ X.one_mem)
   rcases rigid_or_dualAut hm hK hn h4 h5 htX (hc.elemAbelian.2 t htE) with
     hrig | ⟨hev, -, w, hw⟩

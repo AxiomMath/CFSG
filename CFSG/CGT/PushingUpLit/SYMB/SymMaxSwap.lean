@@ -28,11 +28,11 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
   have h3 : 3 ≤ 2 * m + 1 := by omega
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hOT : pCoreOf 2 G ≤ T := hT.pCoreOf_le
-  have hVT : V ≤ T := (hVQ.trans (C1GN.omegaOneCenterOf_le_self _)).trans hOT
+  have hVT : V ≤ T := (hVQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).trans hOT
   obtain ⟨W, hWV, hWG, hWψ, hperf⟩ := exists_perfectCore hVn h3 φ hφs ψ hψs hψe
   obtain ⟨hφ's, hφ'k, hψ's, hψ'k, hψ'e⟩ :=
     natAlt_data_core hodd h3 φ hφs hφk ψ hψk hψe hWV hWψ
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_le' hWV hVe
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hWV hVe
   have hEG : evenSub G φ ≤ G := evenSub_le G φ
   have hGE : G ≤ Subgroup.normalizer (evenSub G φ : Set Γ) := le_normalizer_evenSub G φ
   have hEW : evenSub G φ ≤ Subgroup.normalizer (W : Set Γ) := hEG.trans hWG
@@ -45,7 +45,7 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
   have hJ2 : IsPGroup 2 ↥(thompsonJ T) := hT2.to_le hJT
   have hBT : baum T ≤ T := inf_le_left
   have hB2 : IsPGroup 2 ↥(baum T) := hT2.to_le hBT
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hJG : thompsonJ T ≤ G := hJT.trans hT.1
   have hBG : baum T ≤ G := hBT.trans hT.1
   have hJW : thompsonJ T ≤ Subgroup.normalizer (W : Set Γ) := hJG.trans hWG
@@ -54,7 +54,7 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
   have hBE : baum T ≤ Subgroup.normalizer (evenSub G φ : Set Γ) := hBG.trans hGE
   have hQ : IsPGroup 2 ↥(autOn (thompsonJ T) W) := isPGroup_autOn hJ2 hJW
   have hQN : autOn (thompsonJ T) W ≤ Subgroup.normalizer (autOn (evenSub G φ) W : Set _) :=
-    autOn_le_normalizer_autOn hJW hJE
+    H13.Ch9.autOn_le_normalizer hJW hJE
   have hB : ∃ A, IsMaxElemAbelian T A ∧ ¬ A ≤ Subgroup.centralizer (W : Set Γ) := by
     by_contra hcon
     apply hJ
@@ -91,8 +91,8 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
     have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
     have hAN : A ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans hJW
     refine ⟨autOn_le_autOn W hAJ, isElemAbelian2_autOn hWe hA.2.1 hAN,
-      autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
-    rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+      AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
+    rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA hWe hWT hAN
   obtain ⟨-, -, -, -, -, hfixed⟩ := alt_family hW2 hodd h5 D hQ hQN hne h𝒜
   have hJU : autOn (thompsonJ T) W = ⨆ B ∈ 𝒜, B := by
@@ -117,18 +117,18 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
     have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
       Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
       _ = w := by group
   have hQB : IsPGroup 2 ↥(autOn (baum T) W) := isPGroup_autOn hB2 hBW
   have hQBN : autOn (baum T) W ≤ Subgroup.normalizer (autOn (evenSub G φ) W : Set _) :=
-    autOn_le_normalizer_autOn hBW hBE
+    H13.Ch9.autOn_le_normalizer hBW hBE
   have hBJ : autOn (baum T) W ≤ ⨆ B ∈ 𝒜, B := hfixed _ hQB hQBN hfix
   have hJeq : autOn (thompsonJ T) W = autOn (baum T) W :=
     le_antisymm (autOn_le_autOn W hJB) (hJU ▸ hBJ)
   have hGN : ∀ g : ↥G, conjAct W ⟨g, hWG g.2⟩ ∈
       Subgroup.normalizer (autOn (evenSub G φ) W : Set (MulAut ↥W)) := fun g =>
-    autOn_le_normalizer_autOn hWG hGE (mem_autOn_iff.mpr ⟨⟨g, hWG g.2⟩, g.2, rfl⟩)
+    H13.Ch9.autOn_le_normalizer hWG hGE (mem_autOn_iff.mpr ⟨⟨g, hWG g.2⟩, g.2, rfl⟩)
   have link : ∀ g : ↥G, D.psi hodd h5 ⟨conjAct W ⟨g, hWG g.2⟩, hGN g⟩ = φ g := by
     intro g
     apply coreAct_injective h3
@@ -136,13 +136,13 @@ theorem sym_imgG_thompsonJ_eq {G T V : Subgroup Γ} {m : ℕ} (hm : 2 ≤ m)
     obtain ⟨w, hw⟩ := D.surj u
     have h1 := D.psi_spec hodd h5 ⟨conjAct W ⟨g, hWG g.2⟩, hGN g⟩ w
     have hv : (g : Γ) * (w : Γ) * (g : Γ)⁻¹ ∈ V := by
-      rw [← conjAct_apply' W ⟨g, hWG g.2⟩ w]
+      rw [← AutOn.coe_conjAct_apply W ⟨g, hWG g.2⟩ w]
       exact hWV ((conjAct W ⟨g, hWG g.2⟩) w).2
     have key : D.β ((conjAct W ⟨g, hWG g.2⟩) w) = coreAct (2 * m + 1) (φ g) (D.β w) := by
       rw [hDβ, hDβ]
       have e : Subgroup.inclusion hWV ((conjAct W ⟨g, hWG g.2⟩) w) =
           ⟨(g : Γ) * (w : Γ) * (g : Γ)⁻¹, hv⟩ :=
-        Subtype.ext (conjAct_apply' W ⟨g, hWG g.2⟩ w)
+        Subtype.ext (AutOn.coe_conjAct_apply W ⟨g, hWG g.2⟩ w)
       show ψ (Subgroup.inclusion hWV ((conjAct W ⟨g, hWG g.2⟩) w)) =
         coreAct (2 * m + 1) (φ g) (ψ (Subgroup.inclusion hWV w))
       rw [e]
@@ -180,7 +180,7 @@ theorem sym_thompsonJ_not_le {G T V : Subgroup Γ} {n : ℕ} {φ : ↥G →* Equ
     (inf_le_inf_left G (Subgroup.centralizer_le fun x hx => S.vT hx)).trans
       (centralizer_le_cStarIn G T)
   have hOT : pCoreOf 2 G ≤ T := hT.pCoreOf_le
-  have hVQ' : V ≤ pCoreOf 2 G := S.vQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVQ' : V ≤ pCoreOf 2 G := S.vQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hVT' : V ≤ T := hVQ'.trans hOT
   have hbaum : ¬ baum T ≤ Subgroup.centralizer (V : Set Γ) :=
     baum_not_le_centralizer hT hT0 S.data.normal hC S.ne

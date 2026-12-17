@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,16 +61,6 @@ variable {ι V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (T : RootFamily ι 
 
 theorem z_mem_R {a : V} {i : ι} (h : T.χ i a = 0) : T.z i ∈ T.R a :=
   Submodule.subset_span ⟨i, h, rfl⟩
-
-private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
-private theorem add_self_zero (x : V) : x + x = 0 := by
-  have : (2 : ZMod 2) • x = 0 := by
-    have h2 : (2 : ZMod 2) = 0 := by decide
-    rw [h2, zero_smul]
-  rw [← this, two_smul]
 
 private theorem chi_z_of_closed {p r s k : ι} (hz : T.z k = T.z s + T.χ r (T.z s) • T.z r) :
     T.χ p (T.z k) = T.χ p (T.z s) + T.χ r (T.z s) * T.χ p (T.z r) := by
@@ -108,7 +99,7 @@ private theorem common {a : V} {p q m : ι} (hpa : T.χ p a = 1) (hqa : T.χ q a
     have h2 : T.z p + T.z q = (T.z p + T.z q₁) + T.z m := by
       rw [hzq1]
       calc T.z p + T.z q = T.z p + T.z q + 0 := by rw [add_zero]
-        _ = T.z p + T.z q + (T.z m + T.z m) := by rw [add_self_zero]
+        _ = T.z p + T.z q + (T.z m + T.z m) := by rw [f2_add_self]
         _ = (T.z p + (T.z q + T.z m)) + T.z m := by abel
     rw [h2]
     exact Submodule.add_mem _ h1 hmR
@@ -127,12 +118,12 @@ private theorem key {a : V} :
     rcases n with _ | d
     · have hpq : p = q := hw
       subst hpq
-      rw [add_self_zero]
+      rw [f2_add_self]
       exact Submodule.zero_mem _
     · obtain ⟨r, hpr, hw1⟩ := hw
       have hsplit : ∀ x : V, T.z p + T.z q = (T.z p + x) + (x + T.z q) := fun x => by
         calc T.z p + T.z q = T.z p + T.z q + 0 := by rw [add_zero]
-          _ = T.z p + T.z q + (x + x) := by rw [add_self_zero]
+          _ = T.z p + T.z q + (x + x) := by rw [f2_add_self]
           _ = (T.z p + x) + (x + T.z q) := by abel
       rcases zmod2_cases (T.χ r a) with hra | hra
       ·
@@ -199,7 +190,7 @@ theorem exists_sup_span_eq_top (a : V) :
           Submodule.mem_span_singleton_self _
         have h3 := Submodule.add_mem_sup h1 h2
         have h4 : T.z p + T.z p0 + T.z p0 = T.z p := by
-          rw [add_assoc, add_self_zero, add_zero]
+          rw [add_assoc, f2_add_self, add_zero]
         rw [h4] at h3
         exact h3
     rw [T.span_eq] at hle
@@ -239,7 +230,7 @@ theorem mem_or_mem_or_add_mem (a x y : V) : x ∈ T.R a ∨ y ∈ T.R a ∨ x + 
     · right
       right
       have h : r₁ + v + (r₂ + v) = (r₁ + r₂) + (v + v) := by abel
-      rw [one_smul, h, add_self_zero, add_zero]
+      rw [one_smul, h, f2_add_self, add_zero]
       exact Submodule.add_mem _ hr₁ hr₂
 
 theorem finrank_quotient_le_one (a : V) : Module.finrank (ZMod 2) (V ⧸ T.R a) ≤ 1 := by

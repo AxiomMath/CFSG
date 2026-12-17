@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.GH74.GLS.Stage4.T2Defs
 public import CFSG.GH74.GLS.Stage4.T2SL2C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -39,7 +44,7 @@ theorem t2C_comp_of (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂)
   obtain ⟨e₁⟩ := hSet.iso₁
   obtain ⟨e₂⟩ := hSet.iso₂
   have h4₁ : 4 ≤ Nat.card F₁ := by rw [hSet.card₁]; exact le_trans (by norm_num) hSet.five
-  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card (by rw [hSet.card₁]; exact hSet.odd₁)
+  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hSet.card₁]; exact hSet.odd₁)
   have hzc₁ : ∀ k ∈ K₁, k * z = z * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.1 (hSet.le_centralizer (Subgroup.mem_sup_left hk))
   have hzc₂ : ∀ k ∈ K₂, k * z = z * k := fun k hk =>
@@ -69,7 +74,7 @@ theorem t2C_K_normal (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {X�
     have hodd : Odd (orderOf (c * x * c⁻¹)) := by
       have h1 : (c * x * c⁻¹) ^ q.minFac = 1 := by rw [conj_pow, hexp x hx]; group
       exact Odd.of_dvd_nat (Odd.of_dvd_nat hq (Nat.minFac_dvd q)) (orderOf_dvd_of_pow_eq_one h1)
-    have := t2C_odd_mem_of_index_two hidx hxC₁ hodd
+    have := mem_of_relIndex_eq_two_of_odd hidx hxC₁ hodd
     simpa [Subgroup.mem_comap, MulAut.conj_apply] using this
   have hX₁ : X₁ ≤ K₁ ⊔ K₂ := (hK₁ ▸ le_sup_left : X₁ ≤ K₁).trans le_sup_left
   have hX₁' : X₁' ≤ K₁ ⊔ K₂ := (hK₁ ▸ le_sup_right : X₁' ≤ K₁).trans le_sup_left
@@ -107,7 +112,7 @@ theorem t2C_odd_normalizes (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * 
       rwa [hL] at this
     refine ⟨hK₁m, fun y hy => ?_⟩
     have hKy := hK y (Subgroup.mem_sup_right hy)
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hC.comm _).1 hKy
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hC.comm _).1 hKy
     have hcomm : ∀ k ∈ K₁, (m * y * m⁻¹) * k = k * (m * y * m⁻¹) := by
       intro k hk
       have hkL : k ∈ K₁.map (MulAut.conj m).toMonoidHom := by rw [hL]; exact hk
@@ -133,7 +138,7 @@ theorem t2C_odd_normalizes (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * 
     have hi : ∀ y ∈ K₂, m * y * m⁻¹ ∈ K₁ := by
       intro y hy
       have hKy := hK y (Subgroup.mem_sup_right hy)
-      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hC.comm _).1 hKy
+      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hC.comm _).1 hKy
       have hcomm : ∀ k ∈ K₂, (m * y * m⁻¹) * k = k * (m * y * m⁻¹) := by
         intro k hk
         have hkL : k ∈ K₁.map (MulAut.conj m).toMonoidHom := by rw [hL]; exact hk
@@ -191,7 +196,7 @@ theorem t2C_odd_normalizes (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * 
       have := hmem x hx
       rwa [hL] at this
     have hg : m * x * m⁻¹ ∈ Subgroup.zpowers z := hC.inter ⟨h1, h2⟩
-    have h5 := t2C_conj_zpowers hmz' hg
+    have h5 := conj_of_commute_zpowers hmz' hg
     rw [inv_inv] at h5
     have e : m⁻¹ * (m * x * m⁻¹) * m = x := by group
     rw [e] at h5
@@ -209,7 +214,7 @@ omit [Finite G] in
 theorem t2C_center_K (hC : T2Comp z K₁ K₂) :
     ∀ x ∈ K₁ ⊔ K₂, (∀ k ∈ K₁ ⊔ K₂, x * k = k * x) → x ∈ Subgroup.zpowers z := by
   intro x hx hcent
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hC.comm x).1 hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hC.comm x).1 hx
   have ha1 : a ∈ Subgroup.zpowers z := by
     refine hC.Z₁ a ha (fun k hk => ?_)
     have h := hcent k (Subgroup.mem_sup_left hk)
@@ -235,20 +240,6 @@ theorem t2C_center_K (hC : T2Comp z K₁ K₂) :
   exact Subgroup.mul_mem _ ha1 hb1
 
 omit [Finite G] in
-theorem t2C_outer_coset {K C₁ : Subgroup G} (hidx : K.relIndex C₁ = 2) {x y : G} (hx : x ∈ C₁)
-    (hy : y ∈ C₁) (hxK : x ∉ K) (hyK : y ∉ K) : x * y⁻¹ ∈ K := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := K.subgroupOf C₁) hidx
-    (a := ⟨x, hx⟩) (b := ⟨y, hy⟩⁻¹)
-  have h1 : (⟨x, hx⟩ : ↥C₁) ∉ K.subgroupOf C₁ := fun h' => hxK (Subgroup.mem_subgroupOf.1 h')
-  have h2 : (⟨y, hy⟩ : ↥C₁)⁻¹ ∉ K.subgroupOf C₁ := by
-    intro h'
-    apply hyK
-    have := Subgroup.mem_subgroupOf.1 h'
-    simpa using K.inv_mem this
-  have h3 : (⟨x, hx⟩ : ↥C₁) * (⟨y, hy⟩ : ↥C₁)⁻¹ ∈ K.subgroupOf C₁ := h.2 (iff_of_false h1 h2)
-  simpa using Subgroup.mem_subgroupOf.1 h3
-
-omit [Finite G] in
 theorem t2C_not_cent_K₁ (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem : Ch6Rem z K₁ K₂ F₁ F₂ t)
     (hC : T2Comp z K₁ K₂) {x : G} (hx : x ∈ oPrimeResidualOf 2 (centralizer ({z} : Set G)))
     (hxK : x ∉ K₁ ⊔ K₂) (hcent : ∀ y ∈ K₁, x * y = y * x) : False := by
@@ -264,9 +255,9 @@ theorem t2C_not_cent_K₁ (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂)
       Subgroup.relIndex_eq_one.2 hle
     rw [h1] at hidx
     exact absurd hidx (by norm_num)
-  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := t2C_outer_coset hidx hx htC₁ hxK htK
+  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := mul_inv_mem_of_relIndex_two hidx hx htC₁ hxK htK
   obtain ⟨e, g, hns, hact⟩ := hRem.diag₁
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hC.comm _).1 hxt
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hC.comm _).1 hxt
   have hxe : ∀ y₀ ∈ K₁, t * y₀ * t⁻¹ = a⁻¹ * y₀ * a := by
     intro y₀ hy₀
     have h1 := hcent y₀ hy₀

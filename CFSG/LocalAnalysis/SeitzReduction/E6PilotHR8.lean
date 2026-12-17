@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Basic
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -59,7 +60,7 @@ theorem lieModel_of_slmOvergroup_of_pPrimeCore_eq_bot {Y : Type} [Group Y] [Fini
     {m f : ℕ} (h : SLmOvergroup Kc τ m f) (hmf : 5 ≤ m ∨ 2 ≤ f) :
     center Kc = ⊥ ∧ LieModel Kc .PSL m 2 (2 * f) := by
   have hZ := center_eq_bot_of_isComponent_of_odd hO hKc h.2.1
-  exact ⟨hZ, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨hZ, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
     (lieModel_quotient_center_of_slmOvergroup h hmf)⟩
 
@@ -99,11 +100,11 @@ theorem isComponent_fixedSubgroup_of_le {Y : Type} [Group Y] {s : Y} {Kc D : Sub
     exact mem_subgroupOf.mpr (hDs (mem_subgroupOf.mp hx))
   have hD'c := F4Pilot.isComponent_subgroupOf_subgroupOf
     (F4Pilot.map_fixedSubgroup_normalizerMonoidHom Kc hsN) hDcomp
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     (F4Pilot.subgroupOfSubgroupOfEquiv hDK hDfix).symm hDm
   exact ⟨hD'c, LinearPilot.lieModel_quotient_center_of_center_eq_bot
-    (F4Pilot.center_eq_bot_of_isQuasisimple hD'c.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSL hD'm)) hD'm,
+    (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD'c.1
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hD'm)) hD'm,
     by rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]⟩
 
 theorem neighbour_overgroup_slm_of_pPrimeCore_eq_bot {m f : ℕ} (hm : 3 ≤ m)
@@ -124,8 +125,8 @@ theorem neighbour_overgroup_slm_of_pPrimeCore_eq_bot {m f : ℕ} (hm : 3 ≤ m)
     exists_isComponent_orbit_of_isComponent_centralizer hO hs2 hDs hDc
   have hDq : IsQuasisimple D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hDs) hDc.1
-  have hZ : center D = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hDq
-    (LinearPilot.isSimpleGroup_of_lieModel_PSL hDm)
+  have hZ : center D = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hDq
+    (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hDm)
   refine ⟨Kc, hKc, hDKK, ?_⟩
   by_cases hKt : Kc.map (MulAut.conj s).toMonoidHom = Kc
   · left
@@ -168,11 +169,11 @@ theorem lieModel_PSL_map_oddCore {G : Type} [Group G] {H D : Subgroup G} (hDH : 
     {m f : ℕ} (hDm : LieModel D .PSL m 2 f)
     (hne : (D.subgroupOf H).map (QuotientGroup.mk' (oddCore H)) ≠ ⊥) :
     LieModel ((D.subgroupOf H).map (QuotientGroup.mk' (oddCore H))) .PSL m 2 f := by
-  have : IsSimpleGroup D := LinearPilot.isSimpleGroup_of_lieModel_PSL hDm
+  have : IsSimpleGroup D := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hDm
   have hsimple : IsSimpleGroup (D.subgroupOf H) := (subgroupOfEquivOfLe hDH).isSimpleGroup
   obtain ⟨φ⟩ := F4Pilot.nonempty_mulEquiv_map_of_isSimpleGroup (QuotientGroup.mk' (oddCore H))
     hsimple hne
-  exact LieType.CurtisTits.lieModel_of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hDm
+  exact LieModel.of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hDm
 
 theorem neighbour_overgroup_slm {m f : ℕ} (hm : 3 ≤ m) (hmf : 5 ≤ m ∨ 2 ≤ f)
     (hcat : SLmCatalogueClausesAt m) {G : Type} [Group G] [Finite G]

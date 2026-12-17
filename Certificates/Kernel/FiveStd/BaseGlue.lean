@@ -5,6 +5,7 @@ public import Certificates.Kernel.FiveStd.S0Base
 public import Certificates.Kernel.FiveStd.Coset
 public import CFSG.Certificates.Kernel.FiveStdKBaseSound
 public import CFSG.Certificates.Kernel.FiveStdKListSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -67,7 +68,7 @@ theorem cs_coset : (Cs.all fun c => S0.any fun s => inKK (mulE c (invE s))) = tr
     ((mem_Cs_iff c).1 hc)
   have h := (allN_iff _ _).1 (coset_chunks (i / 900) (by omega)) (i % 900) (Nat.mod_lt _ (by omega))
   have hi' : Nat.add (900 * (i / 900)) (i % 900) = i := by
-    rw [nat_add]
+    rw [CFSG.r_add]
     omega
   rw [hi'] at h
   obtain ⟨ri, hri, hk⟩ := List.any_eq_true.1 h

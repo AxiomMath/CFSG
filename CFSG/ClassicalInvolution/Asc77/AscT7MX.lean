@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7MT
 public import CFSG.ClassicalInvolution.Asc77.AscT7MU
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuStd
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem su4_sq_blocks (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤
       unitaryInvolution K p f b * b = 1 ∧ a * a = -(b * b) ∧
       ActsAsM φ (!![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b] : Matrix (Fin 4) (Fin 4) K)
         !![a⁻¹, 0, 0, 0; 0, a⁻¹, 0, 0; 0, 0, b⁻¹, 0; 0, 0, 0, b⁻¹] := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
@@ -178,7 +179,7 @@ theorem twin_std_ku (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p
       R' = (blockEmb K p f 4 2 2 (by norm_num)).range.map (MulAut.conj g).toMonoidHom ∧
       x = g * rootInvSU K p f (show 2 ≤ 4 by norm_num) * g⁻¹ ∧
       k = g * blockEmb K p f 4 2 0 (by norm_num) (jSU K p f) * g⁻¹ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨g, hRg, hR'g, hxg⟩ := twin_std_u hK hp hR hR' hne hxR hx2 hx1 hx'R' hx'2 hx'1 hc
   have hkR' := hkR
   rw [hRg] at hkR'

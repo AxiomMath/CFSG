@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofSymp
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -59,22 +61,6 @@ theorem card_sq_le_of_pairing (E : Subgroup (GL ι L)) [Finite E] (hexp : ∀ x 
       exact hx _ (Finset.mem_image.mpr ⟨a, Finset.mem_univ _, rfl⟩))
   rw [Subgroup.card_top] at h
   exact h.trans (Nat.pow_le_pow_right (by norm_num) hCcard)
-
-theorem repr_mulVec_of_eigen {E : Subgroup (GL ι L)} {b : Module.Basis ι L (ι → L)}
-    {d : GL ι L → ι → L} (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι L) *ᵥ b a = d x a • b a)
-    {x : GL ι L} (hx : x ∈ E) (v : ι → L) (a' : ι) :
-    b.repr ((x : Matrix ι ι L) *ᵥ v) a' = d x a' * b.repr v a' := by
-  have h : (b.coord a').comp (Matrix.toLin' (x : Matrix ι ι L)) = d x a' • b.coord a' := by
-    refine b.ext fun a => ?_
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply, hb x hx a, LinearMap.smul_apply, map_smul]
-    simp only [Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul,
-      Finsupp.single_apply]
-    split_ifs with haa
-    · rw [haa]
-    · simp
-  have := LinearMap.congr_fun h v
-  rwa [LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.smul_apply, Module.Basis.coord_apply,
-    Module.Basis.coord_apply, smul_eq_mul] at this
 
 theorem pow_eq_inv_of_mod_two {t : L} (ht : t ^ 3 = 1) {q : ℕ} (hq : q % 3 = 2) :
     t ^ q = t⁻¹ := by
@@ -140,8 +126,8 @@ theorem card_sq_le_of_frobenius [IsAlgClosed L] {p : ℕ} [Fact p.Prime] [CharP 
   have hd3 := Sec4.eigen_pow_three hb hx (hexp x hx) a
   have hxw : (x : Matrix ι ι L) *ᵥ w = (d x a)⁻¹ • w := by
     rw [hFx x hx, hb x hx a, hFs, hφ, iterateFrobenius_def, pow_eq_inv_of_mod_two hd3 hq3]
-  have h1 := repr_mulVec_of_eigen hb hx w a'
-  rw [hxw, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+  have h1 := repr_mulVec_eigen hb hx w a'
+  rw [hxw, map_smul, smul_apply, smul_eq_mul] at h1
   exact (mul_right_cancel₀ ha' h1).symm
 
 theorem card_sq_le_of_card_mod_two {K : Type*} [Field K] [Fintype K] {p f : ℕ} [Fact p.Prime]
@@ -286,10 +272,10 @@ theorem census223Fact_projSL_four {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) (hq3
     have := CFSG.BenderSuzuki.External.huppert_II_6_13 (K := F) 4 (by norm_num)
       (Or.inl (by norm_num)) (Or.inl (by norm_num))
     exact (Sec4.projSLEquivPSLn 4 F).isSimpleGroup
-  refine Or.inl (Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+  refine Or.inl (Sec4.vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage (GeneralLinearGroup.det : GL (Fin 4) F →* Fˣ).ker hs (m := 4)
       (by norm_num) (fun c hc => ?_) (by norm_num) (fun P hPH hcomm hexp => ?_) B hB)
-  · apply Sec4.pow_four_of_det_scalar
+  · apply pow_four_of_det_scalar
     have := congrArg Units.val (MonoidHom.mem_ker.mp hc)
     rwa [GeneralLinearGroup.val_det_apply] at this
   · have : Finite P := Finite.of_injective _ Subtype.val_injective
@@ -348,11 +334,11 @@ theorem census223Fact_projSU_four {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf
         intro h
         exact absurd (Prod.mk.inj h).1 (by norm_num))
     exact (Sec4.projSUEquivStatedProj 4 p f).isSimpleGroup
-  refine Or.inl (Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+  refine Or.inl (Sec4.vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage (Subgroup.closure {A : GL (Fin 4) F | GeneralLinearGroup.det A = 1 ∧
       ((A : Matrix (Fin 4) (Fin 4) F).map (· ^ (p ^ f)))ᵀ * (A : Matrix (Fin 4) (Fin 4) F) = 1})
       hs (m := 4) (by norm_num)
-      (fun c hc => Sec4.pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
+      (fun c hc => pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
       (by norm_num) (fun P hPH hcomm hexp => ?_) B hB)
   have : Finite F := inferInstance
   have : Finite P := Finite.of_injective _ Subtype.val_injective
@@ -370,14 +356,9 @@ theorem census223RankTwoOddRest_of (hG2 : G2OddThreeRankTwo) : Census223RankTwoO
     fun hp => census223Fact_projSU_four (by omega) le_rfl (by rw [pow_one]; exact hp),
     fun hp => census223Fact_projSL_four le_rfl (by rw [pow_one]; exact hp)⟩
 
-theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem census223RankTwoEvenRest_of (hExc : ExcEvenThreeRankTwo) : Census223RankTwoEvenRest := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨fun n hn hev => census223Fact_projSU_four (by norm_num) hn
-    (two_pow_mod_three_of_even hev), fun X _ f hX => Or.inl (hExc X f hX)⟩
+    (two_pow_mod_three_even hev), fun X _ f hX => Or.inl (hExc X f hX)⟩
 
 end CFSG.RankThree.PartTwo.Sec21

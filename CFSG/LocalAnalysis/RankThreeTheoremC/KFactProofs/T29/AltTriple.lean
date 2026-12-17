@@ -10,32 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29
 
 open Subgroup
 
-theorem isQuasisimple_of_open_altTriple {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := ⟨h.1⟩
-  refine ⟨hperf, h.2, ?_⟩
-  by_contra hab
-  have hcomm : ∀ x y : Q ⧸ center Q, x * y = y * x := by
-    intro x y
-    by_contra hne
-    exact hab ⟨x, y, hne⟩
-  have hsimple : IsSimpleGroup (Q ⧸ center Q) := h.2
-  have hperf' : Group.IsPerfect (Q ⧸ center Q) :=
-    Group.IsPerfect.ofSurjective (G := Q) (G' := Q ⧸ center Q) (f := QuotientGroup.mk' (center Q))
-      (QuotientGroup.mk'_surjective _)
-  have hbot : _root_.commutator (Q ⧸ center Q) = ⊥ := by
-    rw [_root_.commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcomm y x
-  have htop : (⊤ : Subgroup (Q ⧸ center Q)) = ⊥ :=
-    (Group.IsPerfect.commutator_eq_top (G := Q ⧸ center Q)).symm.trans hbot
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ center Q)
-  have hxbot : x ∈ (⊥ : Subgroup (Q ⧸ center Q)) := htop ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp hxbot)
-
 theorem card_abelian_le_nine_of_card_dvd {L : Type} [Group L] [Finite L] {A : Subgroup L}
     (hA : IsPGroup 3 A) (hL : Nat.card L ∣ 180) : Nat.card A ≤ 9 := by
   obtain ⟨k, hk⟩ := hA.exists_card_eq
@@ -74,7 +48,7 @@ theorem altTripleCoverAbelianBound_holds : AltTripleCoverAbelianBound := by
   by_cases hn8 : 8 ≤ n
   · exfalso
     have hd := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.card_center_dvd_of_alt
-      (isQuasisimple_of_open_altTriple hq) hn5 e
+      (Quasithin.B1Red.isQuasisimple_of_open hq) hn5 e
     rw [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup hn8, hZ] at hd
     omega
   · have hn : n = 5 ∨ n = 6 ∨ n = 7 := by omega

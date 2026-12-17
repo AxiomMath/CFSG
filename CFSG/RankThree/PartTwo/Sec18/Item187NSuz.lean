@@ -41,7 +41,7 @@ theorem suzukiModel_of_isComponent {Y : Type} [Group Y] [Finite Y] (hKY : CFSG.I
     hK.1.2.2
   have e : ↥K ≃* (↥K ⧸ Subgroup.center K) :=
     (QuotientGroup.quotientBot (G := ↥K)).symm.trans (QuotientGroup.quotientMulEquivOfEq hz.symm)
-  exact ⟨f, Sec16.suzukiModel_of_mulEquiv e hSz⟩
+  exact ⟨f, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hSz⟩
 
 theorem isComponent_map_eq_of_suzuki {Y : Type} [Group Y] [Finite Y] (hKY : CFSG.IsKGroup Y)
     (h3 : ¬ 3 ∣ Nat.card Y) (h2 : CFSG.pCore 2 Y = ⊥)

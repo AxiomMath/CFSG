@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SLB4A.ClassExc
 public import CFSG.RankThree.PartOne.SLB4A.ExcEven
 public import CFSG.RankThree.PartOne.SLB4A.F4Odd
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
 
 public section
 

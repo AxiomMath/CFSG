@@ -4,6 +4,12 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iSylow
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iQuat
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iCoreC
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iU
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -36,7 +42,7 @@ theorem card_sup_zpowers_le {H : Type} [Group H] [Finite H] (P : Subgroup H) {t 
     obtain ⟨p, hp, w, hw, rfl⟩ := hx
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp (show w ∈ zpowers t from hw)
     show p * t ^ k ∈ (P : Set H) ∪ (fun x => x * t) '' (P : Set H)
-    rcases Lemma31iU.zpow_sq_cases htt k with hk | hk
+    rcases zpow_eq_one_or_eq htt k with hk | hk
     · left
       rw [hk, mul_one]
       exact hp
@@ -80,8 +86,8 @@ theorem rels_of (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓
     (hdz : d ^ 2 ^ (n - 2) = z) (hjj : j * j = z) (hjd : j * d * j⁻¹ = d⁻¹)
     (hd' : d' = t * d * t⁻¹) (hj' : j' = t * j * t⁻¹) : Rels n z t d j d' j' := by
   have htz : t * z * t⁻¹ = z := h.t_comm_z hz hz1 htt hK
-  have hdK : t * d * t⁻¹ ∈ K₂ := ProdSL2.swap_mem₁ hK hd
-  have hjK : t * j * t⁻¹ ∈ K₂ := ProdSL2.swap_mem₁ hK hj
+  have hdK : t * d * t⁻¹ ∈ K₂ := mem_of_map hK hd
+  have hjK : t * j * t⁻¹ ∈ K₂ := mem_of_map hK hj
   subst hd' hj'
   refine
     { three_le := hn
@@ -137,9 +143,9 @@ theorem ivk_3_1i_fixed :
               IsDihedralOrder ↥B₁ (2 ^ (n - 1)) ∧ IsDihedralOrder ↥B₂ (2 ^ (n - 1)) ∧
               IsDihedralOrder ↥(B₁ ⊔ zpowers y) (2 ^ n) ∧ IsDihedralOrder ↥(B₂ ⊔ zpowers y) (2 ^ n) := by
   intro F₁ F₂ _ _ H _ _ K₁ K₂ h z hz hz1 T u hu hu2 huz hP t ht ht2 hK htn n hn
-  have htt : t * t = 1 := Lemma31iU.mul_self_of_orderOf ht2
-  have huu : u * u = 1 := Lemma31iU.mul_self_of_orderOf hu2
-  have hu1 : u ≠ 1 := Lemma31iU.ne_one_of_orderOf hu2
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
+  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have hu1 : u ≠ 1 := OddStandard.Solomon75.sca_ne_one hu2
   obtain ⟨hn3, hzT, ⟨φ⟩, hPcard, hdec⟩ := Lemma31iSylow.sylow_side h hz hz1 T ht htt hK hn
   have hzz := Lemma31iU.z_sq h hz hz1
   have hKz : ∀ x ∈ K₁ ⊔ K₂, z * x = x * z := fun x hx => h.z_comm hz hx

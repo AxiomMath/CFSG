@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringsAbstract
 public import CFSG.LieType.Chevalley.LangRootRankOne
 public import CFSG.Quasithin.Background.SmithCurtisChevType
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 
 set_option linter.unusedSectionVars false
 
@@ -38,24 +39,9 @@ theorem rankOne_d (s : Fin τ.rank) (z : Kˣ) : rankOne τ K s (dElt z) = dC τ 
 theorem rankOne_w (s : Fin τ.rank) : rankOne τ K s WSL = nC τ K s :=
   Subtype.ext (simpleRootSL2_WSL s)
 
-theorem lElt_eq (c : K) : (lElt c : SL(2, K)) = WSL * uElt (-c) * WSL⁻¹ := by
-  rw [eq_mul_inv_iff_mul_eq]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  simp [lElt, uElt, WSL]
-
 theorem rankOne_l' (s : Fin τ.rank) (c : K) :
     yC τ K s c = nC τ K s * xC τ K s (-c) * (nC τ K s)⁻¹ := by
   rw [← rankOne_l, lElt_eq, map_mul, map_mul, map_inv, rankOne_u, rankOne_w]
-
-theorem uElt_inv' (c : K) : (uElt c : SL(2, K))⁻¹ = uElt (-c) := by
-  rw [inv_eq_iff_mul_eq_one, ← uElt_add, add_neg_cancel, uElt_zero]
-
-theorem lElt_inv' (c : K) : (lElt c : SL(2, K))⁻¹ = lElt (-c) := by
-  rw [inv_eq_iff_mul_eq_one]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  simp [lElt, Matrix.one_fin_two]
 
 theorem fixSub_stable_rankOne (ρ : Representation k (adjointGroup τ K) V) (s : Fin τ.rank)
     (Q : Subgroup (adjointGroup τ K))
@@ -74,11 +60,11 @@ theorem fixSub_stable_rankOne (ρ : Representation k (adjointGroup τ K) V) (s :
       rcases hx' with ⟨c, rfl⟩ | ⟨c, rfl⟩
       · intro w hw
         have e1 : CFSG.LocalAnalysis.ComponentInitial.sl2Upper K c = uElt c := rfl
-        rw [e1, uElt_inv', rankOne_u, rankOne_u]
+        rw [e1, CurtisE6.uElt_inv', rankOne_u, rankOne_u]
         exact ⟨act_mem_fixSub ρ (hx c) hw, act_mem_fixSub ρ (hx (-c)) hw⟩
       · intro w hw
         have e1 : CFSG.LocalAnalysis.ComponentInitial.sl2Lower K c = lElt c := rfl
-        rw [e1, lElt_inv', rankOne_l, rankOne_l]
+        rw [e1, CurtisE6.lElt_inv', rankOne_l, rankOne_l]
         exact ⟨act_mem_fixSub ρ (hy c) hw, act_mem_fixSub ρ (hy (-c)) hw⟩
     | one =>
       intro w hw

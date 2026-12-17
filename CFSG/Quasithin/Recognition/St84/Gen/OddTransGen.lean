@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Recognition.St84.EdgeStabB
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -27,7 +31,7 @@ private theorem exists_orderOf_eq_two_pow_add_one_psl2 (n : ℕ) (hn : 1 ≤ n) 
   have hker : MonoidHom.ker π = ⊥ := by
     rw [show π = QuotientGroup.mk' (Subgroup.center
       (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n))) from rfl,
-      QuotientGroup.ker_mk', CFSG.Walter.sl2_center_eq_bot_of_charTwo]
+      QuotientGroup.ker_mk', ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).mp hker
   exact ⟨π A, by rw [orderOf_injective π hinj A, hA, hcard]⟩
 
@@ -74,7 +78,7 @@ private theorem phi_eq_one_of_mem_zpowers_of_fixes
       have h1 : 1 ≤ 2 ^ nOf Γ v := Nat.one_le_two_pow
       rw [show 2 ^ nOf Γ v + 1 = (2 ^ nOf Γ v - 1) + 2 by omega]
       rw [Nat.coprime_self_add_right]
-      exact (CFSG.GF2Type.Smith1980Orth.odd_two_pow_sub_one_of_pos hn).coprime_two_right
+      exact (odd_two_pow_sub_one' hn).coprime_two_right
     exact Nat.Coprime.mul_left hq hqm1
   have hdvd : orderOf (hN.phi ⟨g, hgL⟩) ∣
       Nat.gcd (Nat.card (hN.pointBorel a)) (2 ^ nOf Γ v + 1) :=
@@ -101,7 +105,7 @@ private theorem stabilizer_zpowers_eq_bot
     (hN.phi_ker ⟨g, hgL⟩).mp hphi
   have hgodd : Odd (orderOf g) :=
     Odd.of_dvd_nat hxodd (orderOf_dvd_of_mem_zpowers hg)
-  have hQp : IsPGroup 2 (pCoreOf 2 (MulAction.stabilizer G v)) := pCoreOf_isPGroup' _
+  have hQp : IsPGroup 2 (pCoreOf 2 (MulAction.stabilizer G v)) := ASVolI.burnsideI23x_pCoreOf_isPGroup _
   have hzP : IsPGroup 2 (Subgroup.zpowers g) :=
     hQp.to_le (Subgroup.zpowers_le.mpr hgQ)
   obtain ⟨j, hj⟩ := hzP.exists_orderOf_eq_pow ⟨g, Subgroup.mem_zpowers g⟩
@@ -208,7 +212,7 @@ theorem Hyp30.exists_odd_transitive_gen (h : Hyp30 Γ G) (v : V) :
   have hcop : Nat.Coprime (orderOf s) (2 ^ b) := by
     rw [hsord]
     exact Nat.Coprime.pow_right b
-      (CFSG.GF2Type.Smith1980Orth.odd_two_pow_add_one_of_pos hn).coprime_two_right
+      (odd_two_pow_add_one_of_pos hn).coprime_two_right
   have hphiord : orderOf (hN.phi xL) = 2 ^ n + 1 := by
     rw [hphix, hcop.orderOf_pow, hsord]
   have hxord_phi : orderOf (hN.phi ⟨x, hxL⟩) = 2 ^ n + 1 := by

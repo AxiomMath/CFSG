@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Main1
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22tb
 public import CFSG.GroupTheory.TwoResidualOddOrder
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -30,7 +32,7 @@ theorem s17_45_hcond_C {D : Data G} {V A B : Subgroup G} {i : ℕ}
   set Cc := E3.cClos V (i + 1) D.T with hCc
   have hZT : D.Z ≤ D.T := uc22main1_Z_le_T D
   have hZcent : ∀ z ∈ D.Z, ∀ t ∈ D.T, t * z = z * t := fun z hz t ht =>
-    (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht
+    (CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht
   have hCcT : Cc ≤ D.T := inf_le_left
   have hZC : D.Z ≤ centralizer (Cc : Set G) := by
     intro z hz

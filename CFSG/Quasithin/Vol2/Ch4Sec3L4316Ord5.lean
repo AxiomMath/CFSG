@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL34A
 import all CFSG.Fischer.F4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -75,15 +76,6 @@ theorem eq_one_of_commute_ord5_of_card {K : Type*} [Field K] [Finite K] (hK : Na
     (fun h1 => hu1 (e.injective (h1.trans (map_one e).symm))) (hc.map e)
     (by rw [← map_pow, ht, map_one])
   exact e.injective (h1.trans (map_one e).symm)
-
-theorem units_pow_three {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 4) (x : Kˣ) :
-    x ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  classical
-  have h3 : Fintype.card Kˣ = 3 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  rw [← h3]
-  exact pow_card_eq_one
 
 theorem exists_lift_pow_eq_one {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 4)
     {n : ℕ} (hn : n % 3 = 1 ∨ n % 3 = 2) {g : GL (Fin 3) K}

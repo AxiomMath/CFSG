@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Bridge.OddTranspThird
 public import CFSG.Timmesfeld.Bridge.OddTranspSimple
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,7 +24,7 @@ include h
 omit h in
 theorem conj_mem_sylowCommutator {q y : G} (hq : q ∈ CFSG.pCore 2 G)
     (hy : y ∈ sylowCommutator D S) : q * y * q⁻¹ ∈ sylowCommutator D S := by
-  refine Asc72.conj_mem_closure ?_ hy
+  refine conj_mem_closure_of_invariant ?_ hy
   rintro w ⟨v, hv, hw⟩
   refine ⟨v, hv, ?_⟩
   have hn := Subgroup.normalizer_commutator_ge_left (H₁ := CFSG.pCore 2 G)
@@ -206,7 +208,7 @@ theorem mul_self_eq_one_of_mem_commutator [Finite G] {v y : G} (hv : v ∈ D)
   induction hy using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨q, hq, t, ht, rfl⟩ := hx
-    rcases (mem_zpowers_of_mul_self hv2).mp ht with h1 | h1
+    rcases (mem_zpowers_sq hv2).mp ht with h1 | h1
     · rw [h1, commutatorElement_one_right, mul_one]
     · rw [h1]
       have hc := commute_conj_of_mem h.oddT h.normal isPGroup_pCore hv hq
@@ -292,7 +294,7 @@ theorem exists_eq_commutatorElement [Finite G]
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
     obtain ⟨q, hq, t, ht, rfl⟩ := hy
-    rcases (mem_zpowers_of_mul_self (h.oddT.mul_self_eq_one hd)).mp ht with h1 | h1
+    rcases (mem_zpowers_sq (h.oddT.mul_self_eq_one hd)).mp ht with h1 | h1
     · exact ⟨1, Subgroup.one_mem _, by rw [h1]; simp⟩
     · refine ⟨q⁻¹, Subgroup.inv_mem _ hq, ?_⟩
       rw [h1]
@@ -326,10 +328,10 @@ theorem mem_pCore_of_mem_center {g : G}
   have h2 : IsPGroup 2 (Subgroup.zpowers r) := by
     rintro ⟨y, hy⟩
     refine ⟨1, Subtype.ext ?_⟩
-    rcases (mem_zpowers_of_mul_self hr2).mp hy with rfl | rfl
+    rcases (mem_zpowers_sq hr2).mp hy with rfl | rfl
     · simp
     · simp [pow_two, hr2]
-  have hbot := eq_bot_of_isPGroup_quotient_pCore _ hn h2
+  have hbot := CGT.Timmesfeld75.normal_pGroup_quot_pCore_eq_bot _ hn h2
   have hr1 : r = 1 := by
     have := Subgroup.mem_zpowers r
     rw [hbot, Subgroup.mem_bot] at this

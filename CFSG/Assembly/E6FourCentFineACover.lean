@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTypeA
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.G2LongFrame
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,37 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open scoped MatrixGroups
 
 
-
-private theorem frame_weyl_perm {τ : Tag} {L : Type} [Field L] {ν : ℕ}
-    {ψ : SL(ν, L) →* ModGL τ L} {σ : Fin ν → Fin ν → Fin τ.rank → ℤ}
-    (hψ : IsSLFrame ψ σ) {κ : ℤ} (hκ : κ ≠ 0)
-    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ)
-    {w : WeylGroup τ}
-    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ frameRoots σ, s = rootReflection γ}) :
-    ∃ π' : Equiv.Perm (Fin ν), ∀ a b, a ≠ b → w • σ a b = σ (π' a) (π' b) := by
-  classical
-  refine Subgroup.closure_induction
-    (p := fun w _ => ∃ π' : Equiv.Perm (Fin ν), ∀ a b, a ≠ b → w • σ a b = σ (π' a) (π' b))
-    ?_ ?_ ?_ ?_ hw
-  · intro x hx
-    obtain ⟨γ, hγ, rfl⟩ := hx
-    obtain ⟨x', y', hx'y', rfl⟩ := hγ
-    exact ⟨Equiv.swap x' y', fun c d _ => hψ.rootReflection_smul hκ hnorm hx'y' c d⟩
-  · exact ⟨1, fun a b _ => by simp⟩
-  · intro x y hx hy hpx hpy
-    obtain ⟨πx, hπx⟩ := hpx
-    obtain ⟨πy, hπy⟩ := hpy
-    refine ⟨πx * πy, fun a b hab => ?_⟩
-    rw [mul_smul, hπy a b hab, hπx (πy a) (πy b) (πy.injective.ne hab)]
-    simp only [Equiv.Perm.mul_apply]
-  · intro x hx hpx
-    obtain ⟨π, hπ⟩ := hpx
-    refine ⟨π.symm, fun c d hcd => ?_⟩
-    have h := hπ (π.symm c) (π.symm d) (π.symm.injective.ne hcd)
-    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
-    have h3 := congrArg (fun z => x⁻¹ • z) h
-    rw [inv_smul_smul] at h3
-    exact h3.symm
 
 
 theorem e6Four_A5_cover {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.E6 L 5)
@@ -65,9 +35,9 @@ theorem e6Four_A5_cover {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.
         g.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 6) K) := by
   classical
   have hℓp : ringChar L ≠ 5 := ringChar_ne_of_pow_eq_one Nat.prime_five hap h1
-  have hpL : ((5 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne Nat.prime_five hℓp
+  have hpL : ((5 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_five hℓp
   have hTp : rootDiagUnit Tag.E6 a ^ 5 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by rw [hr]; norm_num
   have hn' : (componentRoots (rootCharHom a) i).ncard =
       compRank (componentRoots (rootCharHom a) i) *
@@ -150,7 +120,7 @@ theorem e6Four_A5_cover {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.
       simpa only [hsdef] using hπ x y hxy
     obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ :=
       split_exists_hom S hT i hν hψ hΨ π hπc hr hchar he hq'
-    obtain ⟨hfinK, hcardK⟩ := finite_card_fixSubfield (L := L) (r := r)
+    obtain ⟨hfinK, hcardK⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))
       (Nat.mul_pos he hs0) σQ hσc
     have hcol1 : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1 := by
@@ -158,7 +128,7 @@ theorem e6Four_A5_cover {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.
     have hcardK4 : Nat.card (fixSubfield σQ) = 4 := by
       rw [hcardK, hcol1, mul_one, ← hq', hq]
     have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 6) ↥(fixSubfield σQ)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ↥(fixSubfield σQ))
+      ClassicalModels.specialLinear_isPerfect_of_three_le (K := ↥(fixSubfield σQ))
         (by norm_num)
     have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
       le_antisymm (hf2 hperf) hf1

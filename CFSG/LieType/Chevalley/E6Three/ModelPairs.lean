@@ -188,7 +188,7 @@ theorem isFixed_of_fixes {x : Fin Tag.E6.rank → ZMod 3} {q : Coord}
   rw [isFixed, List.all_eq_true]
   intro j _
   rw [decide_eq_true_eq, dot6_eq, ← CFSG.StandardType.TableBExc.wordProd_smul, ← mW_eq, h,
-    triPairing_single]
+    KC.E6O2.tp_smul_single]
 
 theorem sum_rowW_mul {cols : Fin Tag.E6.rank → Fin Tag.E6.rank → ℤ} {x : Fin Tag.E6.rank → ZMod 3}
     (hx : isFixed cols x = true) (j : Fin Tag.E6.rank) : ∑ i', rowW cols j i' * x i' = 0 := by

@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Milestones.ASVolI.F48
 public import CFSG.Milestones.ASVolI.F4N.Cor
 public import CFSG.Milestones.ASVolI.F438
+public import CFSG.Milestones.ASVolI.F48.D43.Case
 
 public section
 
@@ -22,9 +22,9 @@ section CertificatesF48
 set_option linter.unusedSectionVars false
 
 
-theorem as_F_4_24 : F_4_24 := f_4_24_of as_F_4_8
+theorem as_F_4_24 : F_4_24 := f_4_24_of CFSG.ASVolI.burnsideF48d_F_4_8
 
-theorem as_F_4_26 : F_4_26 := f_4_26_of as_F_4_8
+theorem as_F_4_26 : F_4_26 := f_4_26_of CFSG.ASVolI.burnsideF48d_F_4_8
 
 end CertificatesF48
 

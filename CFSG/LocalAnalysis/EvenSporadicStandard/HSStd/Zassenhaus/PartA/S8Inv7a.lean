@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Layer
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -23,7 +24,7 @@ theorem comm_mod_central {H : Type*} [Group H] (Z : Subgroup H) [Z.Normal] (u : 
     exact commutatorElement_eq_one_iff_mul_comm.1 h2
   show π ⁅c, c'⁆ = π ⁅k, l⁆
   rw [map_commutatorElement, map_commutatorElement, hk, hl, map_mul, map_mul, map_pow, map_pow]
-  rw [comm_mul_mul ((hcomm c hc).pow_left ε) ((hcomm c' hc').pow_left ε)
+  rw [commutatorElement_mul_mul_eq_mul ((hcomm c hc).pow_left ε) ((hcomm c' hc').pow_left ε)
     ((hcomm c hc).pow_left ε') ((hcomm c' hc').pow_left ε')]
   have : ⁅(π u) ^ ε, (π u) ^ ε'⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (((Commute.refl (π u)).pow_pow ε ε').eq)

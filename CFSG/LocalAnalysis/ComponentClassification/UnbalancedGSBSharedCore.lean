@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -11,28 +12,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem normalizer_le_normalizer_map_of_characteristic (J : Subgroup X) (K : Subgroup J)
-    [hK : K.Characteristic] :
-    normalizer (J : Set X) ≤ normalizer (K.map J.subtype : Set X) := by
-  apply le_normalizer_iff.mpr
-  intro g hg x hx
-  obtain ⟨y, hy, rfl⟩ := mem_map.mp hx
-  have hmap := mem_normalizer_iff_map_conj_eq.mp hg
-  let e : J ≃* J := ((MulAut.conj g).subgroupMap J).trans (MulEquiv.subgroupCongr hmap)
-  have hey : e y ∈ K := by
-    rw [← characteristic_iff_map_eq.mp hK e]
-    exact mem_map_of_mem e.toMonoidHom hy
-  exact mem_map.mpr ⟨e y, hey, rfl⟩
-
-theorem odd_card_map_pPrimeCore_two [Finite X] (J : Subgroup X) :
-    Odd (Nat.card ((pPrimeCore 2 J).map J.subtype)) := by
-  rw [← Nat.card_congr ((pPrimeCore 2 J).equivMapOfInjective _ J.subtype_injective).toEquiv]
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
-theorem le_pPrimeCore_two_of_normal_odd {G : Type*} [Group G] {S : Subgroup G} (hS : S.Normal)
-    (hodd : Odd (Nat.card S)) : S ≤ pPrimeCore 2 G :=
-  le_sSup ⟨hS, Nat.coprime_two_left.mpr hodd⟩
 
 theorem inf_le_map_pPrimeCore_two [Finite X] {J Y : Subgroup X}
     (hJY : J ≤ normalizer (Y : Set X)) (hY : Odd (Nat.card Y)) :
@@ -73,15 +52,15 @@ variable {J L : Subgroup X} {a : X}
 
 theorem core_left_le_normalizer_right (h : SharedInvolutionData J L a) :
     L ≤ normalizer (((pPrimeCore 2 J).map J.subtype : Subgroup X) : Set X) :=
-  h.normalizes_right.trans (normalizer_le_normalizer_map_of_characteristic J _)
+  h.normalizes_right.trans (normalizer_le_normalizer_map_characteristic J _)
 
 theorem core_left_le_normalizer_left (J : Subgroup X) :
     J ≤ normalizer (((pPrimeCore 2 J).map J.subtype : Subgroup X) : Set X) :=
-  le_normalizer.trans (normalizer_le_normalizer_map_of_characteristic J _)
+  le_normalizer.trans (normalizer_le_normalizer_map_characteristic J _)
 
 theorem core_right_le_normalizer_left (h : SharedInvolutionData J L a) :
     J ≤ normalizer (((pPrimeCore 2 L).map L.subtype : Subgroup X) : Set X) :=
-  h.normalizes_left.trans (normalizer_le_normalizer_map_of_characteristic L _)
+  h.normalizes_left.trans (normalizer_le_normalizer_map_characteristic L _)
 
 theorem sup_le_normalizer_core (h : SharedInvolutionData J L a) :
     J ⊔ L ≤ normalizer ((((pPrimeCore 2 J).map J.subtype ⊔
@@ -175,8 +154,8 @@ theorem quotient_structure [Finite X] (h : SharedInvolutionData J L a)
       μ.ker = zpowers (((⟨a, h.mem_left⟩ : J) : J ⧸ pPrimeCore 2 J),
         ((⟨a, h.mem_right⟩ : L) : L ⧸ pPrimeCore 2 L)) ∧
       center (↥(J ⊔ L) ⧸ M) =
-        zpowers ((⟨a, mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) ∧
-      orderOf ((⟨a, mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) = 2 ∧
+        zpowers ((⟨a, Subgroup.mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) ∧
+      orderOf ((⟨a, Subgroup.mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) = 2 ∧
       pPrimeCore 2 (↥(J ⊔ L) ⧸ M) = ⊥ := by
   set N := (pPrimeCore 2 J).map J.subtype ⊔ (pPrimeCore 2 L).map L.subtype with hNdef
   let gJ : J →* ↥(J ⊔ L) ⧸ M := (QuotientGroup.mk' M).comp (inclusion le_sup_left)
@@ -186,19 +165,19 @@ theorem quotient_structure [Finite X] (h : SharedInvolutionData J L a)
     rw [MonoidHom.mem_ker]
     change (((inclusion le_sup_left x : ↥(J ⊔ L))) : ↥(J ⊔ L) ⧸ M) = 1
     rw [QuotientGroup.eq_one_iff, hM]
-    exact mem_sup_left (mem_map_of_mem _ hx)
+    exact Subgroup.mem_sup_left (mem_map_of_mem _ hx)
   have hgL : pPrimeCore 2 L ≤ gL.ker := by
     intro x hx
     rw [MonoidHom.mem_ker]
     change (((inclusion le_sup_right x : ↥(J ⊔ L))) : ↥(J ⊔ L) ⧸ M) = 1
     rw [QuotientGroup.eq_one_iff, hM]
-    exact mem_sup_right (mem_map_of_mem _ hx)
+    exact Subgroup.mem_sup_right (mem_map_of_mem _ hx)
   let fJ : J ⧸ pPrimeCore 2 J →* ↥(J ⊔ L) ⧸ M := QuotientGroup.lift _ gJ hgJ
   let fL : L ⧸ pPrimeCore 2 L →* ↥(J ⊔ L) ⧸ M := QuotientGroup.lift _ gL hgL
   have hfJ : ∀ j : J, fJ (j : J ⧸ pPrimeCore 2 J) =
-      ((⟨j, mem_sup_left j.2⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) := fun _ => rfl
+      ((⟨j, Subgroup.mem_sup_left j.2⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) := fun _ => rfl
   have hfL : ∀ l : L, fL (l : L ⧸ pPrimeCore 2 L) =
-      ((⟨l, mem_sup_right l.2⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) := fun _ => rfl
+      ((⟨l, Subgroup.mem_sup_right l.2⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M) := fun _ => rfl
   have hcommute : ∀ x y, Commute (fJ x) (fL y) := by
     intro x y
     induction x using QuotientGroup.induction_on with | H j => ?_
@@ -210,7 +189,7 @@ theorem quotient_structure [Finite X] (h : SharedInvolutionData J L a)
       rw [commutator_comm]
       exact commutator_mem_commutator (inv_mem l.2) (inv_mem j.2)
     have hN := h.commutator_le hc
-    convert mem_sup_left (mem_inf.mp hN).1 using 1
+    convert Subgroup.mem_sup_left (mem_inf.mp hN).1 using 1
     simp only [coe_mul, coe_inv, commutatorElement_def, inv_inv, mul_inv_rev]
     group
   let μ := fJ.noncommCoprod fL hcommute
@@ -247,7 +226,7 @@ theorem quotient_structure [Finite X] (h : SharedInvolutionData J L a)
     exact Subtype.ext hjl
   set aJ : J := ⟨a, h.mem_left⟩ with haJdef
   set aL : L := ⟨a, h.mem_right⟩ with haLdef
-  set ah : ↥(J ⊔ L) ⧸ M := ((⟨a, mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M)
+  set ah : ↥(J ⊔ L) ⧸ M := ((⟨a, Subgroup.mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ M)
     with hahdef
   have hfaJ : fJ (aJ : J ⧸ pPrimeCore 2 J) = ah := rfl
   have hfaL : fL (aL : L ⧸ pPrimeCore 2 L) = ah := by
@@ -255,7 +234,7 @@ theorem quotient_structure [Finite X] (h : SharedInvolutionData J L a)
   have ha2 : a ^ 2 = 1 := by rw [← h.orderOf_eq]; exact pow_orderOf_eq_one a
   have hah2 : ah ^ 2 = 1 := by
     rw [hahdef, ← QuotientGroup.mk_pow]
-    have : (⟨a, mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) ^ 2 = 1 := Subtype.ext (by simp [ha2])
+    have : (⟨a, Subgroup.mem_sup_left h.mem_left⟩ : ↥(J ⊔ L)) ^ 2 = 1 := Subtype.ext (by simp [ha2])
     rw [this, QuotientGroup.mk_one]
   have hah1 : ah ≠ 1 := by
     intro h1
@@ -520,8 +499,8 @@ theorem inf_prod_mulEquiv [Finite X] (h : SharedInvolutionData J L a) :
     simp only [subtype_apply, coe_mul, coe_inv, coe_zpow] at hk hm
     have hkm : a ^ (m - k) = 1 := by
       apply h.zpow_eq_one_of_mem_odd h.odd_card_core_sup
-      have := mul_mem (mem_sup_left hk : _ ∈ (pPrimeCore 2 J).map J.subtype ⊔
-        (pPrimeCore 2 L).map L.subtype) (inv_mem (mem_sup_right hm))
+      have := mul_mem (Subgroup.mem_sup_left hk : _ ∈ (pPrimeCore 2 J).map J.subtype ⊔
+        (pPrimeCore 2 L).map L.subtype) (inv_mem (Subgroup.mem_sup_right hm))
       convert this using 1
       rw [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left, ← zpow_neg, ← zpow_add]
       congr 1
@@ -562,18 +541,18 @@ theorem shared_involution_odd_core_product_quotient [Finite X] {J L : Subgroup X
       (∃ Φ : ((J ⧸ pPrimeCore 2 J) × (L ⧸ pPrimeCore 2 L)) ⧸ μ.ker ≃*
           ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L), ∀ x, Φ (QuotientGroup.mk x) = μ x) ∧
       μ (((⟨a, haJ⟩ : J) : J ⧸ pPrimeCore 2 J), 1) =
-        ((⟨a, mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) ∧
+        ((⟨a, Subgroup.mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) ∧
       center (↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) =
-        zpowers ((⟨a, mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) ∧
+        zpowers ((⟨a, Subgroup.mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) ∧
       Nat.card (center (↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L))) = 2) ∧
     (∃ ν : ↥(J ⊔ L) →* ((J ⧸ pPrimeCore 2 J) ⧸ center (J ⧸ pPrimeCore 2 J)) ×
         ((L ⧸ pPrimeCore 2 L) ⧸ center (L ⧸ pPrimeCore 2 L)),
       Function.Surjective ν ∧
       ν.ker = (((pPrimeCore 2 J).map J.subtype ⊔ (pPrimeCore 2 L).map L.subtype) ⊔
         zpowers a).subgroupOf (J ⊔ L) ∧
-      (∀ j : J, ν ⟨j, mem_sup_left j.2⟩ =
+      (∀ j : J, ν ⟨j, Subgroup.mem_sup_left j.2⟩ =
         (((j : J ⧸ pPrimeCore 2 J) : (J ⧸ pPrimeCore 2 J) ⧸ center (J ⧸ pPrimeCore 2 J)), 1)) ∧
-      (∀ l : L, ν ⟨l, mem_sup_right l.2⟩ =
+      (∀ l : L, ν ⟨l, Subgroup.mem_sup_right l.2⟩ =
         (1, ((l : L ⧸ pPrimeCore 2 L) : (L ⧸ pPrimeCore 2 L) ⧸ center (L ⧸ pPrimeCore 2 L)))) ∧
       ∃ Ψ : ↥(J ⊔ L) ⧸ ν.ker ≃* ((J ⧸ pPrimeCore 2 J) ⧸ center (J ⧸ pPrimeCore 2 J)) ×
           ((L ⧸ pPrimeCore 2 L) ⧸ center (L ⧸ pPrimeCore 2 L)),
@@ -604,7 +583,7 @@ theorem shared_involution_odd_core_product_quotient [Finite X] {J L : Subgroup X
   obtain ⟨μ, hμ, hsurj, hker, hcenter, horder, -⟩ :=
     h.quotient_structure (pPrimeCore 2 ↥(J ⊔ L)) (fun e => by rw [← hNeq, mem_subgroupOf])
   have hμa : μ (((⟨a, haJ⟩ : J) : J ⧸ pPrimeCore 2 J), 1) =
-      ((⟨a, mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) := by
+      ((⟨a, Subgroup.mem_sup_left haJ⟩ : ↥(J ⊔ L)) : ↥(J ⊔ L) ⧸ pPrimeCore 2 ↥(J ⊔ L)) := by
     have := hμ ⟨a, haJ⟩ 1
     rw [QuotientGroup.mk_one] at this
     rw [this]
@@ -632,20 +611,20 @@ theorem shared_involution_odd_core_product_quotient [Finite X] {J L : Subgroup X
     change QuotientGroup.lift μ.ker q hkq (Φ.symm (QuotientGroup.mk' _ _)) = _
     rw [QuotientGroup.mk'_apply, hΦ, QuotientGroup.lift_mk]
     rfl
-  have hνJ : ∀ j : J, ν ⟨j, mem_sup_left j.2⟩ =
+  have hνJ : ∀ j : J, ν ⟨j, Subgroup.mem_sup_left j.2⟩ =
       (((j : A) : A ⧸ center A), 1) := by
     intro j
     have := hν j 1
     have he : (⟨j * ((1 : L) : X), mul_mem_sup j.2 (1 : L).2⟩ : ↥(J ⊔ L)) =
-        ⟨j, mem_sup_left j.2⟩ := Subtype.ext (by simp)
+        ⟨j, Subgroup.mem_sup_left j.2⟩ := Subtype.ext (by simp)
     rw [he, QuotientGroup.mk_one, QuotientGroup.mk_one] at this
     exact this
-  have hνL : ∀ l : L, ν ⟨l, mem_sup_right l.2⟩ =
+  have hνL : ∀ l : L, ν ⟨l, Subgroup.mem_sup_right l.2⟩ =
       (1, ((l : B) : B ⧸ center B)) := by
     intro l
     have := hν 1 l
     have he : (⟨((1 : J) : X) * l, mul_mem_sup (1 : J).2 l.2⟩ : ↥(J ⊔ L)) =
-        ⟨l, mem_sup_right l.2⟩ := Subtype.ext (by simp)
+        ⟨l, Subgroup.mem_sup_right l.2⟩ := Subtype.ext (by simp)
     rw [he, QuotientGroup.mk_one, QuotientGroup.mk_one] at this
     exact this
   have hνsurj : Function.Surjective ν := by
@@ -671,9 +650,9 @@ theorem shared_involution_odd_core_product_quotient [Finite X] {J L : Subgroup X
       rw [← QuotientGroup.mk_zpow, QuotientGroup.eq, ← mem_map_iff_mem L.subtype_injective] at hm
       simp only [subtype_apply, coe_mul, coe_inv, coe_zpow] at hk hm
       rw [← hjl, show j * l = a ^ k * ((a ^ k)⁻¹ * j) * (a ^ m * ((a ^ m)⁻¹ * l)) by group]
-      exact mul_mem (mul_mem (mem_sup_right (zpow_mem (mem_zpowers a) k))
-        (mem_sup_left (mem_sup_left hk))) (mul_mem (mem_sup_right (zpow_mem (mem_zpowers a) m))
-        (mem_sup_left (mem_sup_right hm)))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers a) k))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_left hk))) (mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers a) m))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hm)))
     · intro e he
       rw [mem_subgroupOf] at he
       have hle : N ⊔ zpowers a ≤ ν.ker.map (J ⊔ L).subtype := by
@@ -688,7 +667,7 @@ theorem shared_involution_odd_core_product_quotient [Finite X] {J L : Subgroup X
             (QuotientGroup.eq_one_iff v').mpr hv', QuotientGroup.mk_one, QuotientGroup.mk_one]
           rfl
         · rw [zpowers_le]
-          refine ⟨⟨a, mem_sup_left haJ⟩, ?_, rfl⟩
+          refine ⟨⟨a, Subgroup.mem_sup_left haJ⟩, ?_, rfl⟩
           rw [SetLike.mem_coe, MonoidHom.mem_ker, hνJ ⟨a, haJ⟩, Prod.mk_eq_one,
             QuotientGroup.eq_one_iff, hZA]
           exact ⟨mem_zpowers _, rfl⟩

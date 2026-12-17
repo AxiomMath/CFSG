@@ -66,10 +66,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Monster.B.TwoA.Census CFSG.Monster.B.TwoA in
-theorem certificate3052 : (certOK aconj gensP sig2Arr orbA2Cert = true)
-    ∧ (certOK aconj gensP sig3Arr orbA3Cert = true)
-    ∧ (orbA2Cert.pts.size = 1155)
-    ∧ (orbA3Cert.pts.size = 330) := CertificateChecks.Batch3052.orbits
-
 end Certificates

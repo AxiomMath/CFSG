@@ -72,7 +72,7 @@ theorem bootNoTripleD_of_coverXW (hcov : BootShapeCoverX p f)
     (hexo : Asc77.FrameExistsOnE p f (ExoticNoTwinPred p f)) : Disconnected.BootNoTripleD p f := by
   intro G _ _ _ hnab hp2 hq K z hz hBelow hconn hdata hT
   refine S1.exact_p1_of_frames hnab hp2 hq hz hBelow hconn fun L hL w hw hnot => ?_
-  have e := conjClass_eq_of_mem hL
+  have e := RouteD.conjClass_eq_of_mem hL
   rw [← e] at hconn hdata hT hnot ⊢
   rcases hcov G hnab hp2 hq L w hw hBelow hconn hdata hT with hs | hs | hs | hs
   · exact chainFrames_noTriple G hnab hp2 hq L w hw hBelow hconn ⟨hs, hT⟩

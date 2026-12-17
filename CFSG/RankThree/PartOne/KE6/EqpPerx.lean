@@ -89,7 +89,7 @@ theorem eqp_perx (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 2 �
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
     exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by
-      rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+      rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have hklayer : ∃ ι' : Type, Nonempty (EqpKernelLayer (eqpN L) (Units.map (entrywiseHom Fr))
       (torusRootKernel h) K ι') := by
     obtain ⟨u, hu, J, hJne, hJst, hΦ⟩ := exists_relWeylTwist_smul_rootKernel hp3 (hz0 hh1) hzγ
@@ -145,13 +145,6 @@ theorem eqp_perx (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 2 �
     hx c hcS hkerZ
   exact ⟨ι', KL, ψ, hψinj, hψ, hψHQ, hψR, hPψ, hψV⟩
 
-theorem eqp_torusGroup_comm {Ω : Type} [Field Ω] :
-    ∀ a ∈ torusGroup Tag.E6 Ω, ∀ b ∈ torusGroup Tag.E6 Ω, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨a', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ha
-  obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hb
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
 theorem e6_qplus_solvable (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpq : (p : ℤ) ∣ (Nat.card K : ℤ) + 1)
@@ -188,7 +181,7 @@ theorem e6_qplus_solvable (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ}
   let φ' : V →* twistedTorus (eqpN L) Fr := φ.codRestrict _ hφT
   have hφ'inj : Function.Injective φ' := fun a a' haa => hφinj (congrArg Subtype.val haa)
   refine ⟨Odd.of_dvd_nat hTodd (Subgroup.card_dvd_of_injective φ' hφ'inj), fun v hv w hw => ?_⟩
-  have hcomm := eqp_torusGroup_comm _ (mem_twistedTorus.1 (hφT ⟨v, hv⟩)).1 _
+  have hcomm := phi3_torusGroup_comm _ (mem_twistedTorus.1 (hφT ⟨v, hv⟩)).1 _
     (mem_twistedTorus.1 (hφT ⟨w, hw⟩)).1
   have h2 : φ (⟨v, hv⟩ * ⟨w, hw⟩) = φ (⟨w, hw⟩ * ⟨v, hv⟩) := by
     rw [map_mul, map_mul]

@@ -2,33 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDiagA
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33B
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup Equiv
-
-theorem exists_apply_eq_of_odd_card {α : Type*} [Finite α] (hodd : Odd (Nat.card α))
-    (σ : Perm α) (hσ : ∀ x, σ (σ x) = x) : ∃ x, σ x = x := by
-  classical
-  have := Fintype.ofFinite α
-  by_contra h
-  push Not at h
-  have hσ2 : σ ^ 2 ^ 1 = 1 := by
-    ext x
-    simp [pow_two, hσ x]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Perm.card_compl_support_modEq (p := 2) (n := 1) hσ2
-  have hsupp : σ.supportᶜ = ∅ := by
-    ext x
-    simp [Perm.mem_support, h x]
-  rw [hsupp, Finset.card_empty] at h1
-  rw [Nat.card_eq_fintype_card] at hodd
-  obtain ⟨k, hk⟩ := hodd
-  rw [hk] at h1
-  unfold Nat.ModEq at h1
-  omega
 
 variable {X : Type} [Group X]
 
@@ -50,7 +30,7 @@ theorem exists_commute_of_mem_coset [Finite X] {K : Subgroup X} (hK : Odd (Nat.c
       invFun := fun k => ⟨k₀ * (t * k * t⁻¹), mul_mem hx (htK k k.2)⟩
       left_inv := fun k => Subtype.ext (hinv k)
       right_inv := fun k => Subtype.ext (hinv k) }
-  obtain ⟨k, hk⟩ := exists_apply_eq_of_odd_card hK σ fun k => Subtype.ext (hinv k)
+  obtain ⟨k, hk⟩ := exists_fixed_of_odd hK σ fun k => Subtype.ext (hinv k)
   have hk' : k₀ * (t * (k : X) * t⁻¹) = k := congrArg Subtype.val hk
   refine ⟨k, k.2, ?_⟩
   have htx : t * x * t⁻¹ = x * k₀ := by rw [hk₀]; group
@@ -81,21 +61,21 @@ theorem inf_centralizer_le_coreActionKernel (hbal : Sol78.BalanceTwoComponentInp
     {θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ)
     (ha : a ∈ normalizer (J : Set X)) (ha2 : a * a = 1) (ha1 : a ≠ 1) (hat : a * t = t * a)
-    (h5 : 5 ≤ n - (ρ ⟨a, ha⟩).support.card) :
+    (h5 : 5 ≤ n - (ρ ⟨a, ha⟩).supportFinset.card) :
     (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map (centralizer ({a} : Set X)).subtype ⊓
         centralizer ({t} : Set X) ≤ UnbalancedLayer.coreActionKernel J := by
   have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers t ≠ ⊥ := fun h => ht1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers t : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hat
   obtain ⟨-, hbc, -⟩ := hbal X (zpowers a) (zpowers t) hS hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact ha2))
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact htt)) hST
   have hCt' : centralizer ((zpowers t : Subgroup X) : Set X) = centralizer ({t} : Set X) :=
-    centralizer_zpowers_eq' t
+    centralizer_zpowers' t
   have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = centralizer ({a} : Set X) :=
-    centralizer_zpowers_eq' a
+    centralizer_zpowers' a
   rw [hCt', hCa'] at hbc
   obtain ⟨hXN, -⟩ := hbc J ⟨hJC, hJpc⟩
   have hXNJ := le_normalizer_of_le_normalizer_sup hJC hJpc inf_le_right hXN

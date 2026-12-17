@@ -14,13 +14,6 @@ section Sums
 
 variable [Fintype (WeylGroup τ)]
 
-theorem finsum_parabolicWeylGroup_eq (J : Set (Fin τ.rank)) (q : ℕ) :
-    ∑ᶠ w : parabolicWeylGroup τ J, q ^ (coxeterSystem τ).length w = parabolicSum τ J q := by
-  classical
-  rw [finsum_eq_sum_of_fintype, parabolicSum]
-  refine (Finset.sum_subtype _ (fun w => ?_) (fun w => q ^ (coxeterSystem τ).length w)).symm
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, parabolic_eq_parabolicWeylGroup]
-
 theorem parabolicSum_pos (J : Set (Fin τ.rank)) {q : ℕ} (hq : 0 < q) :
     0 < parabolicSum τ J q := by
   classical
@@ -42,7 +35,7 @@ theorem parabolicSum_univ_eq_mul_index (J : Set (Fin τ.rank)) :
   have hle := parabolicSubgroup_le_adjointGroup τ K J
   have : Finite (Module.End K (RootModule τ K)) := Module.finite_of_finite K
   have h2 := Subgroup.relIndex_mul_card (H := parabolicSubgroup τ K J) (K := adjointGroup τ K)
-  rw [inf_of_le_left hle, hP, hA, finsum_parabolicWeylGroup_eq, finsum_eq_sum_of_fintype] at h2
+  rw [inf_of_le_left hle, hP, hA, RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum, finsum_eq_sum_of_fintype] at h2
   have hpos : 0 < Nat.card (torusGroup τ K) * Nat.card K ^
       {α : Fin τ.rank → ℤ | IsRoot τ α ∧ 0 < height α}.ncard :=
     Nat.mul_pos Nat.card_pos (pow_pos Nat.card_pos _)

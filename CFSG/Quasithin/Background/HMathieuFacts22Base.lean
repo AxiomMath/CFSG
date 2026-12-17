@@ -2,8 +2,6 @@
 module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
-public import CFSG.Quasithin.Background.HMathieuSyl22GreedyBase
-public import CFSG.Quasithin.Background.HMathieuSyl22Odd
 public import CFSG.Quasithin.Background.HMathieuNorm
 public import CFSG.Quasithin.Background.HMathieuTransfer
 public import CFSG.Quasithin.Background.HMathieuStdO
@@ -19,21 +17,20 @@ public import CFSG.Quasithin.Background.HMathieuMask
 public import CFSG.Quasithin.Background.HMathieuSyl22Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
-public import CFSG.Quasithin.Background.HMathieuSyl22
 public import Certificates.Certificate7068
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public meta import CFSG.Quasithin.Background.HMathieuSyl22Base
+public import Certificates.Certificate7070
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
 namespace CFSG.Quasithin.H.Mathieu
 
 open CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
-
-theorem factorization_eq {p a b : ℕ} (hp : p.Prime) (hb : ¬ p ∣ b) :
-    (p ^ a * b).factorization p = a := by
-  have hb0 : b ≠ 0 := fun h => hb (h ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero a hp.ne_zero) hb0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hb, smul_eq_mul, mul_one, add_zero]
 
 variable {V : Type*} [CommGroup V]
 
@@ -58,9 +55,6 @@ theorem MaskCoords.rkIdx_of_card {n : ℕ} (c : MaskCoords V n) {U : Subgroup V}
   have h1 := rk_add_rkIdx U
   rw [c.rk_eq, c.rk_of_card h] at h1
   omega
-
-theorem mem_fixV_zpowers_iff {y : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers y) ↔ y v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 theorem apply_of_congrHom_eq {n : ℕ} {e' : V ≃* Wn n} {y : MulAut V} {f : MulAut (Wn n)}
     (h : congrHom e' y = f) (v : V) : e' (y v) = f (e' v) :=
@@ -92,7 +86,7 @@ theorem psi22_phi22 (s : T22s2.Elem) {m : ℕ} (hm : m < 2 ^ 10) :
 theorem card_T22s2
     : Nat.card T22s2.Elem = 2 ^ (Nat.card ↥mog22plus).factorization 2 := by
   rw [PT.card_elem, T22s2_ok.2.1, card_mog22plus,
-    show (887040 : ℕ) = 2 ^ 8 * 3465 by norm_num, factorization_eq Nat.prime_two (by norm_num)]
+    show (887040 : ℕ) = 2 ^ 8 * 3465 by norm_num, factorization_pow_mul Nat.prime_two (by norm_num)]
   norm_num
 
 variable {L M : Subgroup (MulAut V)}
@@ -159,18 +153,9 @@ theorem o2_twist22 {e : V ≃* W10}
   change e (e.symm ((psi22 g).symm (toW 10 o))) = _
   rw [MulEquiv.apply_symm_apply, hjo, rho10_inv_pairVec]
 
-theorem cocode22_card
-    (h : MathieuCocode22 L ⊤ ⊥) : Nat.card V = 2 ^ 10 :=
-  (MaskCoords.ofEquiv (cocode22_stdO h).choose).card_eq_pow
-
-theorem pow_apply_of_fix {y : MulAut V} {v : V} (h : y v = v) (k : ℕ) : (y ^ k) v = v := by
-  induction k with
-  | zero => rw [pow_zero, MulAut.one_apply]
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem fixV_zpowers_pow_le (y : MulAut V) (k : ℕ) :
     fixV (Subgroup.zpowers y) ≤ fixV (Subgroup.zpowers (y ^ k)) := fun _ hv =>
-  mem_fixV_zpowers_iff.2 (pow_apply_of_fix (mem_fixV_zpowers_iff.1 hv) k)
+  mem_fixV_zpowers_iff_apply.2 (pow_apply_of_fix (mem_fixV_zpowers_iff_apply.1 hv) k)
 
 theorem prime_dvd_aut22 {p : ℕ} (hp : p.Prime) (hdvd : p ∣ 887040) (hp2 : p ≠ 2) :
     p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 := by
@@ -214,7 +199,7 @@ theorem odd22_case
   have hX : ∀ m < 2 ^ 10,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 10 m))) = toW 10 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 10 m)) = e'.symm (toW 10 (act s m)) := by
@@ -237,13 +222,13 @@ theorem card_T22sp
     {T : PT 24} {p n b : ℕ} (hp : p.Prime) (hn : T.n = p ^ n)
     (hb : (887040 : ℕ) = p ^ n * b) (hpb : ¬ p ∣ b) :
     Nat.card T.Elem = p ^ (Nat.card ↥mog22plus).factorization p := by
-  rw [PT.card_elem, hn, card_mog22plus, hb, factorization_eq hp hpb]
+  rw [PT.card_elem, hn, card_mog22plus, hb, factorization_pow_mul hp hpb]
 
 theorem cocode22_rk_le_four_odd
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode22 L ⊤ ⊥)
     (U : Subgroup V) (hU : ∀ v ∈ U, ¬ IsCocodeO2 L v) {y : MulAut V} (hyM : y ∈ M)
     (hy1 : y ≠ 1) (hyo : Odd (orderOf y)) (hUy : U ≤ fixV (Subgroup.zpowers y)) : rk U ≤ 4 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨e, he, hO2⟩ := cocode22_stdO h
   set n := orderOf y with hndef
   have hn0 : n ≠ 0 := (orderOf_pos y).ne'
@@ -270,22 +255,22 @@ theorem cocode22_rk_le_four_odd
   · have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     rw [h3] at hz
     exact odd22_case T22s3_ok.2.2 (card_T22sp (by norm_num) (n := 2) T22s3_ok.2.1
-      (by norm_num : (887040 : ℕ) = 3 ^ 2 * 98560) (by norm_num)) rfl odd22_ok.1 hLM he hO2
+      (by norm_num : (887040 : ℕ) = 3 ^ 2 * 98560) (by norm_num)) rfl Certificates.certificate7070.1 hLM he hO2
       hzM hz U hU hUz
   · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     rw [h5] at hz
     exact odd22_case T22s5_ok.2.2 (card_T22sp (by norm_num) (n := 1) T22s5_ok.2.1
-      (by norm_num : (887040 : ℕ) = 5 ^ 1 * 177408) (by norm_num)) rfl odd22_ok.2.1 hLM he hO2
+      (by norm_num : (887040 : ℕ) = 5 ^ 1 * 177408) (by norm_num)) rfl Certificates.certificate7070.2.1 hLM he hO2
       hzM hz U hU hUz
   · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     rw [h7] at hz
     exact odd22_case T22s7_ok.2.2 (card_T22sp (by norm_num) (n := 1) T22s7_ok.2.1
-      (by norm_num : (887040 : ℕ) = 7 ^ 1 * 126720) (by norm_num)) rfl odd22_ok.2.2.1 hLM he
+      (by norm_num : (887040 : ℕ) = 7 ^ 1 * 126720) (by norm_num)) rfl Certificates.certificate7070.2.2.1 hLM he
       hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
     rw [h11] at hz
     exact odd22_case T22s11_ok.2.2 (card_T22sp (by norm_num) (n := 1) T22s11_ok.2.1
-      (by norm_num : (887040 : ℕ) = 11 ^ 1 * 80640) (by norm_num)) rfl odd22_ok.2.2.2 hLM he
+      (by norm_num : (887040 : ℕ) = 11 ^ 1 * 80640) (by norm_num)) rfl Certificates.certificate7070.2.2.2 hLM he
       hO2 hzM hz U hU hUz
 
 end CFSG.Quasithin.H.Mathieu

@@ -9,16 +9,11 @@ public import CFSG.Sporadic.FischerOddCore.LabelSpec
 import Mathlib.Tactic.Group
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheckBase
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
@@ -26,7 +21,8 @@ public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterArrays
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
 public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
-public import CFSG.Monster.B.Fischer.Fi22GraphCheck
+import Certificates.Kernel.Sporadic.Fi22.E2067
+import Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 @[expose] public noncomputable section
 
@@ -101,7 +97,7 @@ theorem rep_fi22ExtResArr
   rw [fi22ExtDArr_get, ← fi22ExtEltIdx_apply I (fi22ExtDeltaPt i)]
   have h2 := fi22ExtRes_mk_apply (fi22ExtEltIdx I) (fi22ExtEltIdx_mem I) i
   rw [← h2, ← fi22ExtDArr_get]
-  exact fi22ExtSylow_check.2.2.2.2.2.2.2.2.2.1 _ (fi22ExtRes ⟨_, fi22ExtEltIdx_mem I⟩ i).2
+  exact CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.2.1 _ (fi22ExtRes ⟨_, fi22ExtEltIdx_mem I⟩ i).2
 
 theorem fi22ExtE_idx (x : Fin 1024 × Fin 32 × Fin 4) (e : Bool) :
     (fi22ExtE (fi22ExtIdx x e) : Equiv.Perm (Fin 3510)) = fi22ExtElt x e := by
@@ -183,7 +179,7 @@ theorem rep_fi22ExtSteps
     rw [fi22ExtGen, dite_eq_left hk']
     exact fi22ExtRes_fullGen hk'
   rw [h1, fi22ExtSteps_get hk', fi22ExtStepsInv_get hk']
-  exact rep_permOfArr (fi22Ext_check.2.2.2.1 k (by omega))
+  exact rep_permOfArr (CertificateChecks.KernelSpor.Fi22E2067.facts2067.2.2.2.1 k (by omega))
 
 theorem closure_fi22ExtGen :
     Subgroup.closure {x | ∃ s < fi22ExtSteps.size, fi22ExtGen s = x} = ⊤ := by

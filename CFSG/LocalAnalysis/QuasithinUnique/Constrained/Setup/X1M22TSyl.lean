@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.LocalQT.Syl.C4070D
 
 public section
 
@@ -30,7 +33,7 @@ theorem a2_sylow
 
 theorem exists_E5 : ∃ E : Subgroup A22, ∀ x, x ∈ E ↔ x ∈ a2e5 := by
   obtain ⟨-, -, h1, hmul, -, -⟩ := a2_e5_check
-  exact exists_subgroup_of_list a2e5 h1 hmul
+  exact subgroupOfList_exists a2e5 h1 hmul
 
 noncomputable def E5 : Subgroup A22 := Classical.choose exists_E5
 
@@ -81,7 +84,7 @@ theorem E5_eq_closure : E5 = Subgroup.closure (Set.range bE) := by
     exact bE_mem_E5 i
 
 theorem sq_of_mem_E5 {x : A22} (hx : x ∈ E5) : x * x = 1 :=
-  a2_e5_sq_check x ((mem_E5 x).1 hx)
+  KD.LQT.C4070.p4 x ((mem_E5 x).1 hx)
 
 end Sylow
 
@@ -132,7 +135,7 @@ theorem m22_fullgen
   have hb := evalG_mem _ hgens f.2.2.2.2
   rw [hwa] at ha
   rw [hwb] at hb
-  rw [eq_top_iff, ← closure_pair_eq_top m22_eq (m22a.2) (m22b.2)]
+  rw [eq_top_iff, ← closure_pair_top m22_eq (m22a.2) (m22b.2)]
   rw [Subgroup.closure_le]
   rintro z (rfl | rfl)
   · exact ha

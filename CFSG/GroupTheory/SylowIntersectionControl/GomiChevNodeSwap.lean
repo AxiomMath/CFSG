@@ -6,7 +6,6 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbCardPar
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParS
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
@@ -24,7 +23,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.CosetTableShort
 import CFSG.Certificates.Kernel.LocalCompTits.Span
-import CFSG.ClassicalGroups
 import CFSG.GroupTheory.SteinbergCBFTCores
 import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 import CFSG.Holt.Centralizer
@@ -33,16 +31,10 @@ import CFSG.LieType.SteinbergBRTwoRankBound
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -74,7 +66,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponent
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.Milestones.AT_alternating_automorphism_permutation
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
@@ -97,8 +88,12 @@ import CFSG.StronglyEmbedded.BenderNormalSeries
 import Certificates.Certificate2326
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

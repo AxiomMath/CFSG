@@ -92,7 +92,7 @@ theorem wHomC_surjective : Function.Surjective wHomC := by
 
 theorem finite_card_PGw :
     Finite PGw ∧ Nat.card PGw ≤ 51840 := by
-  obtain ⟨hf1, h1⟩ := card_le_of_subsetCheckC_nil _ glW_e1
+  obtain ⟨hf1, h1⟩ := CFSG.CosetTable.card_le_of_subsetCheckC_nil _ glW_e1
   obtain ⟨hf, h⟩ := card_le_of_subsetCheckC Native.glWRels [0, 1, 2, 3, 4, 5] glW_e2
   exact ⟨hf, h.trans (by omega)⟩
 

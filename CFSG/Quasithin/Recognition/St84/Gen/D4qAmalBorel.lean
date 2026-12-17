@@ -61,7 +61,7 @@ theorem exists_coordLeft (hH : Hyp111 L1 L2 S) (hD : D4qLocalData L1 L2 S f)
     (pslMulEquivSL (F := GaloisField 2 (3 * f))).surjective.comp
       (e.surjective.comp (QuotientGroup.mk'_surjective _))
   have hq : ∀ x : ↥L1, π x = 1 ↔ (x : G) ∈ pCoreOf 2 L1 := fun x =>
-    (QuotientGroup.eq_one_iff x).trans (CFSG.mem_openPCoreOf_iff x).symm
+    (QuotientGroup.eq_one_iff x).trans (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).symm
   have hiff : ∀ x : ↥L1, α₀ x = 1 ↔ π x = 1 := by
     intro x
     rw [hα₀app]
@@ -77,7 +77,7 @@ theorem exists_coordLeft (hH : Hyp111 L1 L2 S) (hD : D4qLocalData L1 L2 S f)
   have hker : α₀.ker = CFSG.pCore 2 ↥L1 := by
     ext x
     rw [MonoidHom.mem_ker]
-    exact (hker₀ x).trans (CFSG.mem_openPCoreOf_iff x)
+    exact (hker₀ x).trans (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x)
   obtain ⟨X, hX⟩ := exists_conj_mem_iff (hD.isSylowTwoOf_left hH hL2) α₀ hα₀ hker
   let α : ↥L1 →* SL(2, GaloisField 2 (3 * f)) := (MulAut.conj X).toMonoidHom.comp α₀
   have hαapp : ∀ x : ↥L1, α x = X * α₀ x * X⁻¹ := fun _ => rfl
@@ -113,11 +113,11 @@ theorem exists_coordRight (hH : Hyp111 L1 L2 S) (hD : D4qLocalData L1 L2 S f) :
   have : CharP F₀ 2 := charP_of_card_eq_prime_pow hcard0
   have hmem : ∀ x : ↥L2, α₀ x = 1 ↔ (x : G) ∈ pCoreOf 2 L2 := by
     intro x
-    rw [← MonoidHom.mem_ker, hker₀, CFSG.mem_openPCoreOf_iff x]
+    rw [← MonoidHom.mem_ker, hker₀, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x]
   have hker : α₀.ker = CFSG.pCore 2 ↥L2 := by
     ext x
     rw [MonoidHom.mem_ker]
-    exact (hmem x).trans (CFSG.mem_openPCoreOf_iff x)
+    exact (hmem x).trans (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x)
   obtain ⟨X, hX⟩ := exists_conj_mem_iff (hD.isSylowTwoOf_right hH) α₀ hα₀ hker
   let α : ↥L2 →* SL(2, F₀) := (MulAut.conj X).toMonoidHom.comp α₀
   have hαapp : ∀ x : ↥L2, α x = X * α₀ x * X⁻¹ := fun _ => rfl

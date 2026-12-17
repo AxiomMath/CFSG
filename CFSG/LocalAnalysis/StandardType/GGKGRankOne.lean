@@ -18,23 +18,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 
-private theorem iform_E6_self_eq_two {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj]
-  simp [Tag.symmetrizer, Matrix.one_apply_eq]
-
-private theorem iform_E6_single_right (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    iform x (Pi.single i 1) = (Tag.E6.cartan.mulVec x) i := by
-  rw [iform_single_right]
-  simp only [Tag.symmetrizer, Matrix.one_apply_eq, one_mul]
-  simp [Matrix.mulVec, dotProduct]
-
-private theorem kgExpVec_eq_cast_iform (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    kgExpVec x i = ((iform x (Pi.single i 1) : ℤ) : ZMod 3) := by
-  simp only [kgExpVec]
-  rw [← iform_E6_single_right x i]
-
 private theorem zpow_val_eq_zpow {G : Type} [Group G] {ζ : G} (hζ : ζ ^ 3 = 1) (m : ℤ) :
     ζ ^ ((m : ZMod 3).val) = ζ ^ m := by
   rw [zpow_eq_zpow_emod' (x := ζ) m hζ, ← ZMod.val_intCast (n := 3) m, zpow_natCast]
@@ -46,7 +29,7 @@ private theorem zetaVec_kgExpVec_corootPair {K : Type} [Field K] {ζ : Kˣ} (hζ
   funext i
   rw [zetaVec_apply, kgExpVec_eq_cast_iform]
   have hdiv : 2 * iform γ (Pi.single i 1) / iform γ γ = iform γ (Pi.single i 1) := by
-    rw [iform_E6_self_eq_two hγ]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ]
     exact Int.mul_ediv_cancel_left _ (by norm_num)
   rw [hdiv]
   exact zpow_val_eq_zpow hζ (iform γ (Pi.single i 1))
@@ -69,27 +52,9 @@ theorem kgAdjL3ii : KGAdjL3ii := by
   have hnegS : -γ ∈ famKernel {zetaVec ζ hζ (kgExpVec α), zetaVec ζ hζ (kgExpVec β)} := by
     rw [hS]
     refine ⟨IsRoot.neg hγ, ?_, ?_⟩
-    · rw [iform_neg_left, hγα, neg_zero]
-    · rw [iform_neg_left, hγβ, neg_zero]
-  exact (sup_le (rootSubgroup_le_rootSpan hγS) (rootSubgroup_le_rootSpan hnegS)) hmem
-
-private theorem sum_mul_kgExpVec (x y : Fin Tag.E6.rank → ℤ) :
-    (∑ j, ((x j : ℤ) : ZMod 3) * (kgExpVec y) j) = ((iform x y : ℤ) : ZMod 3) := by
-  rw [iform_E6_eq x y]
-  push_cast
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp [kgExpVec]
-
-private theorem corootPair_E6_single_eq_kgExpVec {γ : Fin Tag.E6.rank → ℤ}
-    (hγ : IsRoot Tag.E6 γ) (i : Fin Tag.E6.rank) :
-    ((corootPair γ (Pi.single i 1) : ℤ) : ZMod 3) = kgExpVec γ i := by
-  have hmul := corootPair_mul hγ (Pi.single i 1)
-  rw [iform_E6_self_eq_two hγ] at hmul
-  have hc : corootPair γ (Pi.single i 1) = iform γ (Pi.single i 1) := by
-    have h2 : corootPair γ (Pi.single i 1) * 2 = iform γ (Pi.single i 1) * 2 := by
-      rw [hmul]; ring
-    exact mul_right_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) h2
-  rw [hc, kgExpVec_eq_cast_iform γ i]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hγα, neg_zero]
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hγβ, neg_zero]
+  exact (sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγS) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnegS)) hmem
 
 private theorem adAct_rootReflection_eq {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (y : Fin Tag.E6.rank → ZMod 3) :
@@ -132,7 +97,7 @@ theorem kgAdjL4 : KGAdjL4 := by
   have hnegS : -γ ∈ famKernel {zetaVec ζ hζ (kgExpVec α + kgExpVec β)} := by
     rw [hS]
     refine ⟨IsRoot.neg hγ, ?_⟩
-    rw [iform_neg_left, iform_neg_left]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
     have : ((-(iform γ α) + -(iform γ β) : ℤ) : ZMod 3) =
         -(((iform γ α + iform γ β : ℤ)) : ZMod 3) := by push_cast; ring
     rw [this, hSigγ, neg_zero]
@@ -140,7 +105,7 @@ theorem kgAdjL4 : KGAdjL4 := by
   obtain ⟨hjroot, hjmono, hjmap⟩ := hspec
   have hle : rootSubgroup Tag.E6 K γ ⊔ rootSubgroup Tag.E6 K (-γ) ≤
       rootSpan Tag.E6 K (famKernel {zetaVec ζ hζ (kgExpVec α + kgExpVec β)}) :=
-    sup_le (rootSubgroup_le_rootSpan hγS) (rootSubgroup_le_rootSpan hnegS)
+    sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγS) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnegS)
   refine ⟨rootWeylOne Tag.E6 K γ, hle hjroot, ?_, ?_⟩
   · intro x hx
     refine ⟨adAct Tag.E6 3 (rootReflection γ) x, NoOffRest.adAct_mem_hypE6 _ hx, ?_⟩
@@ -152,10 +117,10 @@ theorem kgAdjL4 : KGAdjL4 := by
       intro hzero
       have h0 : (∑ j, ((γ j : ℤ) : ZMod 3) * (kgExpVec γ) j) = 0 := by
         rw [hzero]; simp
-      rw [sum_mul_kgExpVec, iform_E6_self_eq_two hγ] at h0
+      rw [kGL_sum_mul_kgExpVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ] at h0
       exact (by decide +kernel : ¬(((2 : ℤ) : ZMod 3) = 0)) h0
     have hsumα : (∑ j, ((γ j : ℤ) : ZMod 3) * (kgExpVec α) j) = ((iform γ α : ℤ) : ZMod 3) :=
-      sum_mul_kgExpVec γ α
+      kGL_sum_mul_kgExpVec γ α
     have hc : (∑ j, ((γ j : ℤ) : ZMod 3) * (kgExpVec α) j) ≠ 0 := by
       rw [hsumα]; exact hγα
     have heq : adAct Tag.E6 3 (rootReflection γ) (kgExpVec α) = kgExpVec α :=

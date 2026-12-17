@@ -74,8 +74,8 @@ theorem cd_isKGroup {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L 
     rw [hd']
     exact inv_mem (Subgroup.mem_zpowers c)
   have hCtop : Subgroup.centralizer ({c * d} : Set G) ≠ ⊤ :=
-    CFSG.RankThree.PartTwo.Sec6.centralizer_ne_top_of_ne_one hG hcd1
-  exact CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient
+    Sec17.Proof1711.centralizer_ne_top hG hcd1
+  exact IsKGroup.quotient
     (hG.sectionFourHyp hCtop).kGroup _
 
 theorem cdQuot_of (hD : CensusD) (hL : ThreePrimeComponentsTwoCore) {G : Type} [Group G] [Finite G]
@@ -182,7 +182,7 @@ theorem twoStarAtCD_of_pieces (hH : H1bAtCD) (hD : CensusD) (hL : ThreePrimeComp
       ((inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c * d} : Set G) ⊓
         Subgroup.centralizer ({y} : Set G)) : Subgroup G) : Set G) := by
     intro y hyA
-    refine le_trans ?_ (compJ1_le_normalizer_inSubgroup_pCore 2
+    refine le_trans ?_ (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2
       (Subgroup.centralizer ({c * d} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)))
     intro u hu
     exact Subgroup.mem_inf.mpr

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.D36GluedNDEven
 import CFSG.Quasithin.Background.F918J2
 import CFSG.Quasithin.Background.F918J3
 import CFSG.Quasithin.Background.F918Z7aTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +36,7 @@ theorem d36nd_stab (n : D36Norm M Mp T L V t) {g : MulAut W} (hg : g ∈ stabSub
       stabSub ((commSub (orbSup T V) L).subgroupOf (orbSup T V))) :
     g ∈ stabSub (commSub (orbSup T V) L) := by
   intro w
-  have hUV := d36t_U_le n
+  have hUV := U_le_orbSupQ2 n
   by_cases hw : w ∈ orbSup T V
   · have := hgU ⟨w, hw⟩
     simpa [Subgroup.mem_subgroupOf, resHom_apply] using this
@@ -54,12 +55,12 @@ theorem d36nd_normalizer (hL38 : D3L38) (n : D36Norm M Mp T L V t) {g : MulAut W
     have h1 : (commSub (orbSup T V) L).map g.toMonoidHom =
         commSub (orbSup T V) (conjAutSub g L) := d36t_map_U hgV
     have h2 : (commSub (orbSup T V) L).map g.toMonoidHom = commSub (orbSup T V) L :=
-      mem_stabSub_iff_map_eq.mp hgU
+      StabLat.mem_stabSub_iff_map.mp hgU
     have h3 : commSub (orbSup T V) L = (commSub (orbSup T V) L).map t.toMonoidHom :=
       calc commSub (orbSup T V) L = (commSub (orbSup T V) L).map g.toMonoidHom := h2.symm
         _ = commSub (orbSup T V) (conjAutSub g L) := h1
         _ = commSub (orbSup T V) (conjAutSub t L) := by rw [h]
-        _ = (commSub (orbSup T V) L).map t.toMonoidHom := (d36t_Ut_eq n).symm
+        _ = (commSub (orbSup T V) L).map t.toMonoidHom := (map_t_UM6 n).symm
     have hrank := d36t_rank hL38 n
     rw [← h3, inf_idem] at hrank
     omega
@@ -106,7 +107,7 @@ theorem d36nd_inner_Y (hInner : D36Inner) (hL38 : D3L38) (n : D36Norm M Mp T L V
   have hinn : ∀ l ∈ L, ∀ v ∈ orbSup T V,
       ((g : MulAut W) * l * (g : MulAut W)⁻¹) v = ((m : MulAut W) * l * (m : MulAut W)⁻¹) v := by
     intro l hl v hv
-    have hlstab : l ∈ stabSub (orbSup T V) := d36t_Mp_le_stab_orbSup n (d36t_L_le_Mp n hl)
+    have hlstab : l ∈ stabSub (orbSup T V) := Mp_le_stab_orbSupQ2 n (d36_L_le_Mp n hl)
     have h1 := congrArg (fun φ : MulAut ↥(orbSup T V) => ((φ ⟨v, hv⟩ : ↥(orbSup T V)) : W))
       (hconj (resHom (orbSup T V) ⟨l, hlstab⟩) (mem_autSub.mpr ⟨⟨l, hlstab⟩, hl, rfl⟩))
     simp only [resHom_conj_apply] at h1
@@ -158,7 +159,7 @@ theorem d36GluedNonDiag_of_residual
   have hsw := d36_gluedSwap hL38 n hA hQ hAU
   obtain ⟨hA38, -, -, -⟩ := hL38 W M Mp T L V n.std t n.tT n.tn n.Mp_eq
   have hsimple : IsSimpleGroup ↥L := insp5a_sec_isSimpleGroup hA38
-  have hLstab : L ≤ stabSub (orbSup T V) := (d36t_L_le_Mp n).trans (d36t_Mp_le_stab_orbSup n)
+  have hLstab : L ≤ stabSub (orbSup T V) := (d36_L_le_Mp n).trans (Mp_le_stab_orbSupQ2 n)
   have hLU : L ≤ stabSub (commSub (orbSup T V) L) := by
     intro l hl u
     constructor
@@ -203,7 +204,7 @@ theorem d36GluedNonDiag_of_residual
       (((commSub (orbSup T V) L).map t.toMonoidHom).subgroupOf (orbSup T V)) :=
     ⟨hsw, d36_exp_VT n, d36_L_le_X n, d36_L_fix_Ut' hL38 n, hL₀U, hsimple₀, hnonab₀,
       commV_autSub_eq hLstab, fun b hb => d36nd_norm_Y hL38 n hA hb,
-      d36nd_inner_Y hInner hL38 n hA hAel (conj_injective_of_simple hsimple₀ hnonab₀), hnd⟩
+      d36nd_inner_Y hInner hL38 n hA hAel (conj_injective_of_isSimpleGroup hsimple₀ hnonab₀), hnd⟩
   rcases Z7a.a38_cases hA38₀ with ⟨k, hk, hL⟩ | ⟨k, hk, hL⟩ | hL | ⟨p, hp, hp7, hL⟩
   · by_cases hk2 : k = 2
     · subst hk2

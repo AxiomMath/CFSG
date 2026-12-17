@@ -3,6 +3,8 @@ module
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 variable {G : Type} [Group G] {Y : Type} [AddCommGroup Y] [Module (ZMod 2) Y]
 variable {M₀ M₁ : Submodule (ZMod 2) Y}
-
-private lemma add_self_eq_zero' (y : Y) : y + y = 0 := by
-  rw [← two_smul (ZMod 2) y]
-  rw [show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 private def HInv (ρY : Representation (ZMod 2) G Y) (H : Subgroup G)
     (W : Submodule (ZMod 2) Y) : Prop :=
@@ -138,7 +136,7 @@ private lemma tau_tau (hcompl : IsCompl M₀ M₁) (θ : M₀ →+ M₁) (y : Y)
     tau hcompl θ (tau hcompl θ y) = y := by
   have hp : proj₀ hcompl (tau hcompl θ y) = proj₀ hcompl y := by
     rw [tau_apply, map_add, proj₀_apply_right, add_zero]
-  rw [tau_apply, hp, tau_apply, add_assoc, add_self_eq_zero', add_zero]
+  rw [tau_apply, hp, tau_apply, add_assoc, add_self_V, add_zero]
 
 private noncomputable def taue (hcompl : IsCompl M₀ M₁) (θ : M₀ →+ M₁) : Y ≃ₗ[ZMod 2] Y :=
   LinearEquiv.ofBijective (tau hcompl θ) ⟨fun x y h => by
@@ -435,11 +433,11 @@ private noncomputable def oddCardAux [Finite Y] {ρY : Representation (ZMod 2) G
     · intro h
       apply Subtype.ext
       exact hW.mpr (by rw [h]; rfl)
-  have hcard := Equiv.Perm.card_compl_support_modEq (σ := σp) (p := 2) (n := 1) hσp2
-  have hsupp : σp.supportᶜ.card = 1 := by
-    have hset : σp.supportᶜ = {m₁} := by
+  have hcard := Equiv.Perm.card_compl_supportFinset_modEq (σ := σp) (p := 2) (n := 1) hσp2
+  have hsupp : σp.supportFinsetᶜ.card = 1 := by
+    have hset : σp.supportFinsetᶜ = {m₁} := by
       ext x
-      rw [Finset.mem_compl, Equiv.Perm.notMem_support, Finset.mem_singleton]
+      rw [Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff, Finset.mem_singleton]
       rw [hσp_coe]
       exact hfix x
     rw [hset]

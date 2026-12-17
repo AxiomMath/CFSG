@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -178,7 +181,7 @@ theorem timmesfeld_3_1_two [FiniteDimensional (ZMod 2) N] (A : Subgroup (N ≃�
       hx ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) x).mp h)
     push Not at h
     obtain ⟨φ, hφ⟩ := h
-    exact ⟨φ, zmod2_eq_one_of_ne_zero hφ⟩
+    exact ⟨φ, zmod_two_eq_one hφ⟩
   have hcoef : ∀ a ∈ A, ∀ v, a v - v = ξ (a v - v) • x := by
     intro a ha v
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hmove a ha v)
@@ -192,7 +195,7 @@ theorem timmesfeld_3_1_two [FiniteDimensional (ZMod 2) N] (A : Subgroup (N ≃�
       have h2 : a x = x + x := by
         calc a x = (a x - x) + x := (sub_add_cancel _ _).symm
           _ = x + x := by rw [h]
-      rw [vec_add_self] at h2
+      rw [f2_add_self] at h2
       exact a.injective (h2.trans (map_zero a).symm)
   let φ : A → Module.Dual (ZMod 2) N := fun a => ξ ∘ₗ ((a : N →ₗ[ZMod 2] N) - 1)
   have hφapp : ∀ (a : A) v, φ a v = ξ ((a : N ≃ₗ[ZMod 2] N) v - v) := fun a v => rfl
@@ -259,6 +262,6 @@ theorem timmesfeld_3_1_two [FiniteDimensional (ZMod 2) N] (A : Subgroup (N ≃�
   refine ⟨by omega, by omega, ?_⟩
   exact { is_comm := ⟨fun a b => hφinj (by rw [hφmul, hφmul, add_comm])⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => hφinj (by
-            rw [pow_two, hφmul, vec_add_self, hφone]) }
+            rw [pow_two, hφmul, f2_add_self, hφone]) }
 
 end CFSG.LargeExtraspecial

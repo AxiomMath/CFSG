@@ -153,7 +153,7 @@ theorem eq_of_le (hTH : T ≤ centralizer ({t} : Set G))
     have : (⟨x, hx⟩ : S) ∈ T.subgroupOf S := by rw [h']; exact Subgroup.mem_top _
     exact this
   have hcond := Group.normalizerCondition_of_isNilpotent (G := S) (T.subgroupOf S) hlt
-  obtain ⟨s, hsN, hsT⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hcond).2
+  obtain ⟨s, hsN, hsT⟩ := (lt_iff_le_and_exists_mem_notMem.1 hcond).2
   have hsT' : (s : G) ∉ T := hsT
   have hnorm : ∀ x, x ∈ T ↔ (s : G) * x * (s : G)⁻¹ ∈ T := by
     intro x

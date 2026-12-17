@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverTorus
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusInverters
 public import CFSG.LinearAlgebra.SL2CharTwoInvolution
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (sl2Diag sl2W sl2W_conj_sl2Diag)
 open CFSG.LieType.Universal.Spin (quadPlus)
-open CFSG.QuasithinUnique (IsSylowTwoOf isSylowTwoOf_top_of_sylow)
+open CFSG.QuasithinUnique (IsSylowTwoOf)
 open Subgroup (normalizerQuotient)
 
 private noncomputable def omegaPlusIota (F : Type) [Field F] (n : ℕ)
@@ -246,7 +247,7 @@ private theorem omegaPlus_witness {F : Type} [Field F] [Finite F] [CharP F 2]
   obtain ⟨⟨S₀, hS₀⟩, hNorm, -⟩ :=
     orthogonal_geometry_split_Sylow_flag_normalizer (K := F) (r := n) 2 (by omega)
   let U : Subgroup T := (S₀ : Subgroup T)
-  have hU : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_of_sylow S₀
+  have hU : IsSylowTwoOf U ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S₀
   have hDU : D ≤ Subgroup.normalizer (U : Set T) :=
     omegaPlusIota_closure_le_normalizer F n hn4 i0 i1 i2 i3 h01 h23 ζ S₀ hS₀ hNorm
   have hbound := le_pRank_normalizerQuotient_of_comap_comm (φ := φ) hφ hkerle hr hr2
@@ -272,7 +273,7 @@ theorem k_CartanRankLarge_pomegaPlus :
   let := hFin
   let := hChar
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have hrdvd' : r ∣ Nat.card F - 1 := by rw [hFcard]; exact hrdvd
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨ζ, hζo⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) r (by rwa [Nat.card_units])

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WSides
 public import CFSG.ClassicalInvolution.WeakCT.Tree
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_frame_of_tree3 (hT : RootedTree adj par dep k₀)
       · rw [← map_Bs]
         exact hθ'0.trans (hθ0 _ _ h)
       · exact hθ'D.trans (hT'.1 _ h)
-  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree_family N E par dep k₀ hT.lt hf hρ₀
+  obtain ⟨ρ, -, hρN, hρE⟩ := exists_tree N E par dep k₀ hT.lt hf hρ₀
   refine ⟨ρ, fun k => ⟨(hρN k).1, (hρN k).2.1⟩, fun i j hij => ?_⟩
   rcases hT.par_of_adj i j hij with ⟨hj, hpj⟩ | ⟨hi, hpi⟩
   · have := (hρE j hj).1

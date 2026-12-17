@@ -25,11 +25,11 @@ theorem normalizer_le_of_characteristic (h331 : Stmt3_3_1) {C : Subgroup G}
   have hNQC : Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) ≤
       Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (T ⊓ Subgroup.centralizer (V : Set G)))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at h1
   have hC2 : IsPGroup 2 C := (S.hyp.sylow.1.to_le inf_le_left).to_le hCQ
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hNM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨C, hC1, hC2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C : Set G)))
   have hM'M : M' = Subgroup.normalizer (L : Set G) := huniq.2 M' ⟨hM', hNQC.trans hNM'⟩
   exact hM'M ▸ hNM'

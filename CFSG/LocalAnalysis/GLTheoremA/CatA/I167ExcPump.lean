@@ -164,7 +164,7 @@ theorem center_pQuot_eq_bot_of_type167J {p : ℕ} {C J : Subgroup Ω} (hp : p.Pr
   have : Fact p.Prime := ⟨hp⟩
   have hq : CFSG.Open.IsQuasisimple (PQuot p J) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hJ
-  have hpg := CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' hp J
+  have hpg := l227_isPGroup_center_pQuot hp J
   have hodd : Odd (Nat.card (Subgroup.center (PQuot p J))) := by
     obtain ⟨n, hn⟩ := hpg.exists_card_eq
     rw [hn]
@@ -389,7 +389,7 @@ private theorem exists_lift_elemAbelian_aux1 {p : ℕ} {X J : Subgroup Ω} (hp :
   obtain ⟨S, -, hSelem, hScard⟩ :=
     CFSG.RankThree.Classical2.exists_elemAbelian_lift (GLAPPrimeCore p ↥J) hNcop hE'
   refine ⟨S, hSelem, hScard.trans hcardE', ?_⟩
-  have hSp : IsPGroup p ↥S := isPGroup_of_isElemAbelian hSelem
+  have hSp : IsPGroup p ↥S := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSelem
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hSp
   have hcop : Nat.Coprime (Nat.card S) (Nat.card (GLAPPrimeCore p ↥J)) := by
     rw [hk]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutomizer
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointCover
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSemilinear
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -139,7 +140,7 @@ theorem normalizer_le_of_normal (hB : BorelData3 P M x f W) {O : Subgroup G}
   have hft0 : f t₀ ≠ 1 := fun h => ht₀ (hB.f_inj (h.trans hB.f_zero.symm))
   have hnot : f w ∉ zpowers (f t₀) := by
     intro hmem
-    rcases mem_zpowers_of_pow_three (hB.f_pow_three t₀) hmem with h | h | h
+    rcases eq_one_or_self_or_inv (hB.f_pow_three t₀) hmem with h | h | h
     · exact hw0 (hB.f_inj (h.trans hB.f_zero.symm))
     · exact hwv (hB.f_inj h)
     · exact hwv' (hB.f_inj (by rw [hB.f_neg]; exact h))

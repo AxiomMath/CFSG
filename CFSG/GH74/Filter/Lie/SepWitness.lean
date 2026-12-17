@@ -58,7 +58,7 @@ theorem pi_data
     simp [height] at this
   set w : Fin n → WeylGroup τ := fun i => (coxeterSystem τ).wordProd (W.sep i)
   have hact : ∀ i j, (w i) • (W.root j).1 = (W.sep i).foldr (reflect τ) (W.vec j) :=
-    fun i j => by rw [RootWitness.root_val, wordProd_smul]
+    fun i j => by rw [RootWitness.root_val, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   have hneg : ∀ i, height ((w i) • (W.root i).1) < 0 := fun i => by
     rw [hact]
     exact (hW i).1.2

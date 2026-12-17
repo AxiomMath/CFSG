@@ -237,3 +237,24 @@ theorem statedClassicalModel_spin_quadMinus [Finite K] {p f : ℕ}
 end Minus
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public theorem bmsdm_std_quasisimple_plus (f ρ : ℕ) (hρ : 3 ≤ ρ) :
+    IsQuasisimple (spinGroup (Spin.quadPlus ρ (GaloisField 2 f))) :=
+  Spin.isQuasisimple_spinGroup_quadPlus hρ
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public theorem bmsdm_std_quasisimple_minus (f ρ : ℕ) (hρ : 4 ≤ ρ) (β γ : GaloisField 2 f)
+    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
+    IsQuasisimple (spinGroup (Spin.quadMinus ρ (GaloisField 2 f) β γ)) :=
+  Spin.isQuasisimple_spinGroup_quadMinus hρ hirr
+
+end CFSG.StandardType.ClassicalPosition

@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.NumberTheory.Basic
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.GroupTheory.PGroup
 
 namespace CFSG.FeitThompson

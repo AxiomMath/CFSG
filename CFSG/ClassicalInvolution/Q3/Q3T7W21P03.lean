@@ -55,7 +55,7 @@ theorem sq_trichotomy_of_twin_pair (hG : Q3SPN3.SpinGen3) {n : ℕ} (hn : CITBel
     · exact absurd (h1.symm.trans h3) (by decide)
   have hSperf : Group.IsPerfect (modelUniv t k 3 1 Fact.out).K :=
     Group.isPerfect_def.2
-      (ModelFacts.modelClauseZero t k 3 1 Fact.out (ih8_isFundTag_mf M.isFundTag)
+      (ModelFacts.modelClauseZero t k 3 1 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag)
         M.admissible).1.1
   obtain ⟨R, R', y, y', hR, hR', hAR, hBR, hy, hy', hP⟩ :=
     e4_pair_of_model3 hΦ M hG2 hD4 hnpsl hSperf hAΦ hB hxA hxB hcen

@@ -23,3 +23,14 @@ end CertificateChecks.KernelSporSch.RuJ
   CFSG.Sporadic.RuSchreier.ruJoinDerivations
 
 end
+
+namespace CertificateChecks.KernelSporSch.RuEnd
+open CFSG.KC.Enum
+open CFSG.KS
+open CertificateChecks.KernelSporSch
+set_option maxRecDepth 400000
+
+public theorem permJ : allN 18 (fun j => permOK 4060 12 (mask 12) (4060 * 12) (RuJS.S j) (RuJS.SI j)) =
+    true := by quickRfl
+
+end CertificateChecks.KernelSporSch.RuEnd

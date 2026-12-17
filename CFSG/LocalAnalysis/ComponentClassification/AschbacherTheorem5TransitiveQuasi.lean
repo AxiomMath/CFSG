@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,20 +17,6 @@ variable {X : Type} [Group X]
 
 theorem component_perfect {L : Subgroup X} (hL : IsComponentOf L ⊤) : Group.IsPerfect L :=
   ⟨hL.2.2.1⟩
-
-theorem component_ne_bot {L : Subgroup X} (hL : IsComponentOf L ⊤) : L ≠ ⊥ :=
-  L.nontrivial_iff_ne_bot.mp (Quasisimple.nontrivial hL.2.2)
-
-theorem isPGroup_sup_of_commute [Finite X] {P P' : Subgroup X} (hP : IsPGroup 2 P)
-    (hP' : IsPGroup 2 P')
-    (hcomm : ∀ x ∈ P, ∀ y ∈ P', x * y = y * x) : IsPGroup 2 (P ⊔ P' : Subgroup X) := by
-  have hN : P' ≤ Subgroup.normalizer (P : Set X) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    intro y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    exact hcomm x hx y hy
-  exact IsPGroup.to_sup_of_normal_left' hP hP' hN
 
 theorem not_isCyclic_rightConjugate {P : Subgroup X} (hP : ¬ IsCyclic P) (c : X) :
     ¬ IsCyclic (rightConjugate P c) := by
@@ -55,12 +42,12 @@ theorem components_subsingleton_of_sylow [Finite X] {ι : Type*} {Q R : Subgroup
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (K i)
   obtain ⟨P', hP'⟩ := exists_isSylowOf 2 (K j)
   have hPc : ¬ IsCyclic P :=
-    sylow_not_cyclic_of_perfect (component_perfect (hK i)) (component_ne_bot (hK i)) hP
+    sylow_not_cyclic_of_perfect (component_perfect (hK i)) (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK i)) hP
   have hP'c : ¬ IsCyclic P' :=
-    sylow_not_cyclic_of_perfect (component_perfect (hK j)) (component_ne_bot (hK j)) hP'
+    sylow_not_cyclic_of_perfect (component_perfect (hK j)) (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK j)) hP'
   have hcommPP' : ∀ x ∈ P, ∀ y ∈ P', x * y = y * x :=
     fun x hx y hy => hcomm i j hij x (hP.le hx) y (hP'.le hy)
-  have hsup2 := isPGroup_sup_of_commute hP.isPGroup hP'.isPGroup hcommPP'
+  have hsup2 := isPGroup_sup_of_commutes hP.isPGroup hP'.isPGroup hcommPP'
   obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR hsup2
     (sup_le (hP.le.trans (hKQ i)) (hP'.le.trans (hKQ j)))
   have h1 : rightConjugate P c ≤ R :=
@@ -79,7 +66,7 @@ theorem components_subsingleton_of_sylow [Finite X] {ι : Type*} {Q R : Subgroup
   have heq' : P = P' := by
     have := congrArg (fun Y => rightConjugate Y c⁻¹) heq
     simpa only [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] using this
-  apply sylow_not_le_centralizer_of_perfect (component_perfect (hK i)) (component_ne_bot (hK i))
+  apply sylow_not_le_centralizer_of_perfect (component_perfect (hK i)) (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK i))
     hP
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
@@ -150,7 +137,7 @@ theorem components_subsingleton_of_simple [Finite X] {ι : Type*} {Q : Subgroup 
         Subgroup.le_normalizer_iff_commutator_le_left.mp ((hKQ i).trans hQN)
       have hcbot : ⁅N, K i⁆ = ⊥ := le_bot_iff.mp (hinf ▸ le_inf hc1 hc2)
       apply sylow_not_le_centralizer_of_perfect (component_perfect (hK i))
-        (component_ne_bot (hK i)) hP
+        (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK i)) hP
       exact (hPN i P hP).trans (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcbot)
     · intro n hn
       have : (⟨n, hn⟩ : N) ∈ (K i ⊓ N).subgroupOf N := htop ▸ Subgroup.mem_top _
@@ -158,7 +145,7 @@ theorem components_subsingleton_of_simple [Finite X] {ι : Type*} {Q : Subgroup 
   intro i j
   by_contra hij
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (K i)
-  apply sylow_not_le_centralizer_of_perfect (component_perfect (hK i)) (component_ne_bot (hK i))
+  apply sylow_not_le_centralizer_of_perfect (component_perfect (hK i)) (LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK i))
     hP
   intro x hx
   rw [Subgroup.mem_centralizer_iff]

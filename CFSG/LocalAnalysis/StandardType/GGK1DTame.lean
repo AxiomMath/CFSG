@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlFF
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideKitTameGL
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponentUnitary
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -18,14 +20,7 @@ open CFSG.RankThree.PartOne.KCOrthogonal (OddOrderIsometry reciprocalPolynomial
   finite_adjoinRoot_of_fact pairedBlockEquiv)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-private theorem ggK1Dt_commutator_equiv {G B : Type} [Group G] [Group B] {A : Subgroup G}
-    (φ : ↥A ≃* B) : Nonempty (↥⁅A, A⁆ ≃* ↥(commutator B)) := by
-  have e1 : ↥⁅A, A⁆ ≃* ↥(commutator ↥A) :=
-    ((Subgroup.equivMapOfInjective (commutator ↥A) A.subtype Subtype.val_injective).trans
-      (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))).symm
-  exact ⟨e1.trans (MulEquiv.commutatorCongr φ)⟩
-
-private theorem ggK1Dt_card_sq_eq_one {p nf : ℕ} (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) :
+public theorem ggK1Dt_card_sq_eq_one {p nf : ℕ} (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) :
     (((2 ^ nf : ℕ) : ZMod p)) ^ 2 = 1 := by
   have hpos : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
   rcases hdvd with h1 | h1
@@ -37,7 +32,7 @@ private theorem ggK1Dt_card_sq_eq_one {p nf : ℕ} (hdvd : p ∣ 2 ^ nf - 1 ∨ 
     have h2 : ((2 ^ nf : ℕ) : ZMod p) = -1 := eq_neg_of_add_eq_zero_left h0
     rw [h2]; simp
 
-private theorem ggK1Dt_natDegree_le_two {K : Type} [Field K] [Fintype K] {p nf : ℕ}
+public theorem ggK1Dt_natDegree_le_two {K : Type} [Field K] [Fintype K] {p nf : ℕ}
     (hp : p.Prime) (hpchar : p ≠ ringChar K) (hK : Fintype.card K = 2 ^ nf)
     (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) {h : K[X]} (hirr : Irreducible h)
     (hmon : h.Monic) (hdvdX : h ∣ X ^ p - 1) (hne : h ≠ X - 1) : h.natDegree ≤ 2 := by
@@ -45,26 +40,6 @@ private theorem ggK1Dt_natDegree_le_two {K : Type} [Field K] [Fintype K] {p nf :
   have hsq : ((Fintype.card K : ℕ) : ZMod p) ^ 2 = 1 := by
     rw [hK]; exact ggK1Dt_card_sq_eq_one hdvd
   exact Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one hsq)
-
-private theorem ggK1Dt_finite_generalLinearGroup {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
-private theorem ggK1Dt_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem ggK1Dt_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (h ▸ ggK1Dt_card_primeFactors_two_three a b ha hb)
 
 private theorem ggK1Dt_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
@@ -75,7 +50,7 @@ private theorem ggK1Dt_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : T
   have hq2 : 2 ≤ ℓ ^ g := by
     have := Nat.one_lt_pow (by have := hE.one_le; omega : g ≠ 0) hE.prime.one_lt
     omega
-  have := ggK1Dt_finite_generalLinearGroup hE (W := W)
+  have := kitTame_finite_generalLinearGroup hE (W := W)
   by_cases hm : 2 ≤ Module.finrank E W
   · have hq : ¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧ (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)) := by
       rcases hsmall with h | h
@@ -101,21 +76,21 @@ private theorem ggK1Dt_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : T
           ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-      exact ggK1Dt_isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
         (by rw [h18]; norm_num)
     · rw [hm2, hQ] at hcard
       have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-      exact ggK1Dt_isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
         (by rw [h96]; norm_num)
     · rw [hm3, hQ] at hcard
       have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-      exact ggK1Dt_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
         (by rw [h648]; norm_num)
   · refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
     have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)

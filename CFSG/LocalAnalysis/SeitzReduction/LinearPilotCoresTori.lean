@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -566,11 +567,6 @@ theorem map_conj_levTorus_of_monomial
   congr 2
   exact Subtype.ext (levTorusParam_comp_symm ρ a c)
 
-private theorem map_compl_toEmbedding (ρ : Equiv.Perm (Fin n)) (s : Finset (Fin n)) :
-    sᶜ.map ρ.toEmbedding = (s.map ρ.toEmbedding)ᶜ := by
-  ext x
-  simp [Finset.mem_map_equiv]
-
 namespace Neighbour
 
 @[expose] def map (ρ : Equiv.Perm (Fin n)) : Neighbour n → Neighbour n
@@ -582,10 +578,10 @@ theorem index_map (ρ : Equiv.Perm (Fin n)) (N : Neighbour n) :
   cases N with
   | root a b hab =>
     change ({ρ a, ρ b}ᶜ : Finset (Fin n)) = ({a, b}ᶜ : Finset (Fin n)).map ρ.toEmbedding
-    rw [map_compl_toEmbedding, Finset.map_insert, Finset.map_singleton, Equiv.coe_toEmbedding]
+    rw [map_compl_perm, Finset.map_insert, Finset.map_singleton, Equiv.coe_toEmbedding]
   | levi a =>
     change ({ρ a}ᶜ : Finset (Fin n)) = ({a}ᶜ : Finset (Fin n)).map ρ.toEmbedding
-    rw [map_compl_toEmbedding, Finset.map_singleton, Equiv.coe_toEmbedding]
+    rw [map_compl_perm, Finset.map_singleton, Equiv.coe_toEmbedding]
 
 theorem map_conj_torus_of_monomial
     (hg : ∀ d : Fin n → K, (g : Matrix (Fin n) (Fin n) K) * diagonal d =

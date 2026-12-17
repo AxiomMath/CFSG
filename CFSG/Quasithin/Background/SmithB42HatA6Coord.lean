@@ -10,11 +10,6 @@ namespace CFSG.Quasithin.HatA6
 open CFSG.CharacterTheory.SteinbergBY
 open scoped Matrix
 
-theorem ff_add_re (x y : FieldFour) : (x + y).re = xor x.re y.re := rfl
-theorem ff_add_im (x y : FieldFour) : (x + y).im = xor x.im y.im := rfl
-theorem ff_mul_re (x y : FieldFour) : (x * y).re = xor (x.re && y.re) (x.im && y.im) := rfl
-theorem ff_mul_im (x y : FieldFour) :
-    (x * y).im = xor (xor (x.re && y.im) (x.im && y.re)) (x.im && y.im) := rfl
 theorem ff_one_re : (1 : FieldFour).re = true := rfl
 theorem ff_one_im : (1 : FieldFour).im = false := rfl
 theorem ff_zero_re : (0 : FieldFour).re = false := rfl
@@ -281,7 +276,7 @@ theorem eq_of_linOf_eq {x y : MulAut V} (hx : ∀ w, x (z w) = z (x w))
 
 theorem matOf_mulVec {x : MulAut V} (hx : ∀ w, x (z w) = z (x w)) (c : Fin 3 → FieldFour) :
     matOf hb hzz hx *ᵥ c = linOf hb hzz hx c := by
-  rw [matOf, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [matOf, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
 
 @[expose] noncomputable def glOf (X : Subgroup (MulAut V))
     (hX : ∀ x ∈ X, ∀ w, x (z w) = z (x w)) : ↥X →* GL (Fin 3) FieldFour where
@@ -320,11 +315,11 @@ theorem glOf_injective (X : Subgroup (MulAut V)) (hX : ∀ x ∈ X, ∀ w, x (z 
   rw [injective_iff_map_eq_one]
   intro x hx
   have h1 : ∀ w, (1 : MulAut V) (z w) = z ((1 : MulAut V) w) := fun w => rfl
-  have h := congrArg (fun g : GL (Fin 3) FieldFour => Matrix.toLin' (g : Matrix (Fin 3) (Fin 3)
-    FieldFour)) hx
-  change Matrix.toLin' (matOf hb hzz (hX x x.2)) = Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3)
-    FieldFour) at h
-  rw [matOf, Matrix.toLin'_toMatrix', Matrix.toLin'_one, ← linOf_one hb hzz h1] at h
+  have h := congrArg (fun g : GL (Fin 3) FieldFour => (g : Matrix (Fin 3) (Fin 3)
+    FieldFour).mulVecLin) hx
+  change (matOf hb hzz (hX x x.2)).mulVecLin = (1 : Matrix (Fin 3) (Fin 3)
+    FieldFour).mulVecLin at h
+  rw [matOf, LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_one, ← linOf_one hb hzz h1] at h
   exact Subtype.ext (eq_of_linOf_eq hb hzz (hX x x.2) h1 h)
 
 end Linear

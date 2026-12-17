@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.E7.KcCount
 public import CFSG.GF2Type.SmithTypeE.DMod.StabOrbit
 public import CFSG.LargeExtraspecial.S4DsetCard
 public import CFSG.LargeExtraspecial.S14Early
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -101,8 +102,8 @@ theorem exists_Dset_ncard_eq (ψ : S.Mbar ≃* TD6) {g : G}
         · rw [hΘ]
           show ((((S.Lbar ((h : G) * g)).subgroupOf S.Mbar).map ψ.toMonoidHom)).map
             (MulAut.conj c⁻¹).toMonoidHom = _
-          rw [map_Lbar_mul_eq_of ψ hψ h, map_conj_mul_gen (UFix Cc) c⁻¹ (ψ (rhoM S h) * c),
-            map_conj_mul_gen (UFix Cc) (ψ (rhoM S h)) c]
+          rw [map_Lbar_mul_eq_of ψ hψ h, map_conj_mul_eq (UFix Cc) c⁻¹ (ψ (rhoM S h) * c),
+            map_conj_mul_eq (UFix Cc) (ψ (rhoM S h)) c]
         · have h1 := (hmemX _).1 htX
           rw [hΘ]
           refine ⟨t', h1, ?_⟩
@@ -117,8 +118,8 @@ theorem exists_Dset_ncard_eq (ψ : S.Mbar ≃* TD6) {g : G}
           show ((((S.Lbar ((h : G) * g)).subgroupOf S.Mbar).map ψ.toMonoidHom)).map
             (MulAut.conj c⁻¹).toMonoidHom = Y
           have e : c⁻¹ * (c * c'' * c⁻¹ * c) = c'' := by group
-          rw [map_Lbar_mul_eq_of ψ hψ h, ← map_conj_mul_gen (UFix Cc) (ψ (rhoM S h)) c,
-            ← map_conj_mul_gen (UFix Cc) c⁻¹ (ψ (rhoM S h) * c), hm, e, hY]
+          rw [map_Lbar_mul_eq_of ψ hψ h, ← map_conj_mul_eq (UFix Cc) (ψ (rhoM S h)) c,
+            ← map_conj_mul_eq (UFix Cc) c⁻¹ (ψ (rhoM S h) * c), hm, e, hY]
         have ht₀X : t₀ ∈ Θ (S.Lbar ((h : G) * g)) := by
           rw [hΘX]
           exact ht₀Y

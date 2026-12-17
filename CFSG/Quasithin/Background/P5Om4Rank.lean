@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.P3OrthoOm4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -61,11 +63,6 @@ theorem two_le_finrank_lrSub (A B x y : Matrix (Fin 2) (Fin 2) K) (k l k' l' : F
 
 variable [CharP K 2]
 
-theorem eq_one_of_mul_self_eq_one {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (x - 1) ^ 2 = 0 := by linear_combination h - (x - 1) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 this)
-
 theorem rank_ge_two (a b c d p q r s : K) (hA : a * d - b * c = 1) (hB : p * s - q * r = 1)
     (hne : ¬ (a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1 ∧ p = 1 ∧ q = 0 ∧ r = 0 ∧ s = 1)) :
     2 ≤ Module.finrank K (LinearMap.range (lrSub !![a, b; c, d] !![p, q; r, s])) := by
@@ -86,8 +83,8 @@ theorem rank_ge_two (a b c d p q r s : K) (hA : a * d - b * c = 1) (hB : p * s -
             have hp1 : p ≠ 1 := by
               intro hp
               exact ha1 (by simpa [hp] using hap)
-            have ha2 : a * a ≠ 1 := fun h => ha1 (eq_one_of_mul_self_eq_one h)
-            have hp2 : p * p ≠ 1 := fun h => hp1 (eq_one_of_mul_self_eq_one h)
+            have ha2 : a * a ≠ 1 := fun h => ha1 (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h)
+            have hp2 : p * p ≠ 1 := fun h => hp1 (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h)
             refine two_le_finrank_lrSub _ _ !![0, 1; 0, 0] !![0, 0; 1, 0] 0 1 1 0 ?_
             simp only [lrSub_apply, Matrix.mul_fin_two, hsa, hdp]
             simp [sub_eq_zero, ha2, hp2]
@@ -139,12 +136,6 @@ end Minor
 section Omega
 
 variable {K : Type} [Field K]
-
-open P3Ortho.Om4 in
-theorem rho'_apply (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K)
-    (X : Matrix (Fin 2) (Fin 2) K) :
-    rho' K z X = z.1.val * X * (z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K).val :=
-  specialRho_apply z X
 
 open P3Ortho.Om4 in
 theorem two_le_finrank_range_rho [CharP K 2]

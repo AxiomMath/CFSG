@@ -60,7 +60,7 @@ theorem socleTransitive_l2Sq : SocleTransitive IsL2Sq := by
     congr 1
   have hinN : ∀ x : G, orderOf x = 4 → (θ.symm (Φ x)).right = 1 → x ∈ N := by
     intro x hx4 hr
-    have hbe := MF163.eq_inl_of_right_eq_one hr
+    have hbe := ComponentClassification.HSDihedral.Model.eq_inl_of_right hr
     set c : PGL2 F := (θ.symm (Φ x)).left with hcdef
     have hinj : Function.Injective (θ.symm.toMonoidHom.comp Φ) :=
       θ.symm.injective.comp hΦi

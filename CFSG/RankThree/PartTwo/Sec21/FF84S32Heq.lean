@@ -100,7 +100,7 @@ theorem S2_H_eq (hQ : LemmaQ) (h : FF84Sec3 b L B b₁ b₂)
   have hKH : K ≤ H := K_le_O3 hKc hKs hK60
   have hSH' : Opp 3 H = S := (B_Opp_O3 (Cen (b₁ * b₂))).symm
   have hSH : S ≤ H := by
-    rw [← hSH']; exact Opp3_le _
+    rw [← hSH']; exact FF81.opp_le _
   have hKgroup : CFSG.KCore.KGroupNonab InCatalog ↥H := B_kgroup h.hyp.iii H (O3_ne_top h)
   have hKcen : K ≤ H ⊓ CenS (Subgroup.zpowers b) := by
     refine le_inf hKH ?_
@@ -132,7 +132,7 @@ theorem S2_H_eq (hQ : LemmaQ) (h : FF84Sec3 b L B b₁ b₂)
     refine isSylowIn_of_card bot_le (a := 0) (m := Nat.card S) ?_ ?_ ?_
     · simp
     · simp
-    · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (card_Opp3_coprime _)
+    · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (FF79.coprime_three_card_opp _)
   have hdsyl : IsSylowIn 3 (Subgroup.zpowers (b₁ * b₂ ^ 2)) K := by
     refine isSylowIn_of_card (Subgroup.zpowers_le.2 hdK) (a := 1) (m := 20) ?_ ?_ ?_
     · rw [card_zpowers_d h]; norm_num

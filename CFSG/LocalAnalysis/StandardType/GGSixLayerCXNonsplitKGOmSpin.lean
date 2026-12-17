@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmLift
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmModel
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -24,9 +26,9 @@ theorem eq_of_isComponentOf_of_le {G : Type*} [Group G] [Finite G] {H K₀ K₁ 
   · exact h
   · exfalso
     have h1 : K₀ ≤ ⊥ := by
-      rw [← h, ← ggCommutator_eq_of_isQuasisimple hK]
+      rw [← h, ← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hK]
       exact Subgroup.commutator_mono hK₁ hK₂
-    obtain ⟨u, u', huu⟩ := exists_mul_ne_of_isQuasisimple hK
+    obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hK
     have hu : u = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 u.2))
     have hu' : u' = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 u'.2))
     exact huu (by rw [hu, hu'])
@@ -87,7 +89,7 @@ theorem exists_component_spin (hQ : (polarBilin Q).Nondegenerate)
   have : Fintype (Subgroup.zpowers (spinAction Q s)) := Fintype.ofFinite _
   have hA : (Fintype.card (Subgroup.zpowers (spinAction Q s)) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hap))
   obtain ⟨β, S, hS, hSfix⟩ := exists_subCoreFamily_orthCent_fix hQ (hσO s) hp hp2 hap hA
   have hSinf := hS.inf_of_commutator_le (N := ⁅O, O⁆)
@@ -99,20 +101,20 @@ theorem exists_component_spin (hQ : (polarBilin Q).Nondegenerate)
     exact bot_le
   rw [ClNonsplit.range_inf_centralizer_eq hψ hs] at hKx
   obtain ⟨c, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) hS' hKx
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hS' hKx
   have hSO : S c ≤ (spinAction Q).range := by
     rw [hrange]
     exact (hSinf.1 c).trans inf_le_right
   have hpc : ¬ p ∣ Nat.card (S c) := by
     intro h
     apply hpK
-    rw [Subgroup.card_map_of_injective hψ, LayerPDiv.card_comap_of_le_range hinj hSO]
+    rw [Subgroup.card_map_of_injective hψ, card_comap_eq_of_le_range hinj hSO]
     exact h
   obtain ⟨T, hTq, hTs, hpT, hScT⟩ := hSfix c hpc
   obtain ⟨L, hTL, hLq, hLC, hLs, ⟨kO, hkO, hkOinn⟩, hLM⟩ := exists_component_of_fix hQ
     (hσO s) (hσO t) hab hp hp2 hK hq1 hq2 hap hbp hA hTq hTs hpT
   have hLO : L ≤ ⁅O, O⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hLq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
     exact Subgroup.commutator_mono (hLC.trans inf_le_right) (hLC.trans inf_le_right)
   have hLr : L ≤ (spinAction Q).range := hrange ▸ hLO
   let e : ↥((L.comap (spinAction Q)).map ψ) ≃* ↥L :=
@@ -123,7 +125,7 @@ theorem exists_component_spin (hQ : (polarBilin Q).Nondegenerate)
   · rw [ClNonsplit.range_inf_centralizer_eq hψ ht, ← hC t]
     refine ⟨Subgroup.map_mono (Subgroup.comap_mono (le_inf hLC hLO)), ?_, ?_⟩
     · exact ggSubnormal_map ψ (ggSubnormal_comap _
-        (ggSubnormal_mono hLs (le_inf hLC hLO) inf_le_left))
+        (ggIsSubnormal_of_le_of_le hLs (le_inf hLC hLO) inf_le_left))
     · exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hLq)
   · exact Subgroup.map_mono (Subgroup.comap_mono ((le_of_eq hScT).trans hTL))

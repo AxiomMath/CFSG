@@ -31,7 +31,7 @@ theorem finite_ringEquiv_of_finite (R : Type*) [Ring R] [Finite R] : Finite (R �
 
 def ringEquivFixingEquivAlgEquiv (k : Subfield F) :
     {σ : F ≃+* F // ∀ x ∈ k, σ x = x} ≃ (F ≃ₐ[k] F) where
-  toFun σ := AlgEquiv.ofRingEquiv (f := σ.1) (fun x => σ.2 x x.2)
+  toFun σ := AlgEquiv.ofCommutes (e := σ.1) (fun x => σ.2 x x.2)
   invFun e := ⟨e.toRingEquiv, fun x hx => e.commutes ⟨x, hx⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -57,7 +57,7 @@ theorem ncard_setOf_ringEquiv_fixing_le (hp : p.Prime) (k : Subfield F)
   have hroot : ∀ σ ∈ {σ : F ≃+* F | ∀ x ∈ k, σ x = x}, g.eval (σ t) = 0 := by
     intro σ hσ
     have hσalg : ∀ x : k, σ (algebraMap k F x) = algebraMap k F x := fun x => hσ x x.2
-    let e : F ≃ₐ[k] F := AlgEquiv.ofRingEquiv hσalg
+    let e : F ≃ₐ[k] F := AlgEquiv.ofCommutes _ hσalg
     have h2 : aeval (σ t) f = 0 := by
       have he : e t = σ t := rfl
       rw [← he, Polynomial.aeval_algHom_apply e t f, minpoly.aeval, map_zero]

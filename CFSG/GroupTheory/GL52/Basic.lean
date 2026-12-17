@@ -122,16 +122,17 @@ theorem commDim_conj (g x : G52) : commDim (g * x * g⁻¹) = commDim x := by
   have e : ((g * x * g⁻¹ : G52) : M5) - 1 = (g : M5) * ((x : M5) - 1) * ((g⁻¹ : G52) : M5) := by
     rw [mul_sub, sub_mul, mul_one, Units.val_mul, Units.val_mul, ← Units.val_mul g g⁻¹,
       mul_inv_cancel, Units.val_one]
-  rw [e, toLin'_mul, toLin'_mul, LinearMap.range_comp_of_range_eq_top]
+  rw [e, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+    LinearMap.range_comp_of_range_eq_top]
   · rw [LinearMap.range_comp]
     let eg : V5 ≃ₗ[ZMod 2] V5 := Matrix.toLinearEquiv' (g : M5) (Units.invertible g)
-    have hge : (toLin' (g : M5)) = (eg : V5 →ₗ[ZMod 2] V5) :=
+    have hge : (g : M5).mulVecLin = (eg : V5 →ₗ[ZMod 2] V5) :=
       (Matrix.toLinearEquiv'_apply _ _).symm
     rw [hge, LinearEquiv.finrank_map_eq]
   · rw [LinearMap.range_eq_top]
     intro v
     refine ⟨(g : M5) *ᵥ v, ?_⟩
-    rw [toLin'_apply, mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    rw [Matrix.mulVecLin_apply, mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
       one_mulVec]
 
 section Conj
@@ -139,23 +140,6 @@ section Conj
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_conj (c x : G) :
-    Subgroup.centralizer {c * x * c⁻¹} =
-      (Subgroup.centralizer {x}).map (MulAut.conj c).toMonoidHom := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hg
-    refine ⟨c⁻¹ * g * c, ?_, by group⟩
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * g) * c := by rw [hg]
-      _ = x * (c⁻¹ * g * c) := by group
-  · rintro ⟨h, hh, rfl⟩
-    calc c * h * c⁻¹ * (c * x * c⁻¹) = c * (h * x) * c⁻¹ := by group
-      _ = c * (x * h) * c⁻¹ := by rw [hh]
-      _ = c * x * c⁻¹ * (c * h * c⁻¹) := by group
 
 theorem centralizer_map_conj (c : G) (H : Subgroup G) :
     Subgroup.centralizer ((H.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) =
@@ -176,18 +160,6 @@ theorem centralizer_map_conj (c : G) (H : Subgroup G) :
     calc c * h * c⁻¹ * (c * k * c⁻¹) = c * (h * k) * c⁻¹ := by group
       _ = c * (k * h) * c⁻¹ := by rw [this]
       _ = c * k * c⁻¹ * (c * h * c⁻¹) := by group
-
-theorem normalizer_map_conj (c : G) (H : Subgroup G) :
-    Subgroup.normalizer ((H.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (H : Set G)).map (MulAut.conj c).toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq H (MulAut.conj c)).symm
-
-theorem exists_eq_map_conj_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P₀ P : Sylow p G) :
-    ∃ c : G, (P : Subgroup G) = (P₀ : Subgroup G).map (MulAut.conj c).toMonoidHom := by
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G P₀ P
-  refine ⟨c, ?_⟩
-  rw [← hc, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  rfl
 
 theorem card_eq_mul_of_cosets [Finite G] {N C : Subgroup G} (hCN : C ≤ N) {φ : G} (hφ : φ ∈ N)
     {r : ℕ} (hcover : ∀ g ∈ N, ∃ j < r, (φ ^ j)⁻¹ * g ∈ C)

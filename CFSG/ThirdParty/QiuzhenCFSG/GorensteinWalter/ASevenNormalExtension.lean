@@ -36,8 +36,8 @@ private theorem perm_fin_seven_pow_four_eq_one_of_pow_eight_eq_one
   intro n hn
   have hn2 : 2 ≤ n := two_le_of_mem_cycleType hn
   have hn7 : n ≤ 7 := by
-    exact (le_card_support_of_mem_cycleType hn).trans
-      (by simpa using Finset.card_le_univ p.support)
+    exact (le_card_supportFinset_of_mem_cycleType hn).trans
+      (by simpa using Finset.card_le_univ p.supportFinset)
   have hndvd8 : n ∣ 8 :=
     (dvd_of_mem_cycleType hn).trans (orderOf_dvd_of_pow_eq_one hp)
   have hndvd : n ∣ 2 ^ 3 := by norm_num at hndvd8 ⊢; exact hndvd8

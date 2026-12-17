@@ -10,13 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem s16c7_mkTil_injective (V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil ⊥ V hV) := by
-  intro x y h
-  have h1 := (mkTil_eq_iff ⊥ V hV x y).1 h
-  rw [Subgroup.mem_bot, mul_inv_eq_one] at h1
-  exact IntMod.val_injective h1
-
 theorem s16c7_act_mkTil_eq_iff (V : Subgroup G) (hV : IsElemAbelian 2 V)
     (g : ↥(stabTil ⊥ V)) (x : IntMod V hV) :
     actTil ⊥ V hV g (mkTil ⊥ V hV x) = mkTil ⊥ V hV x ↔
@@ -59,7 +52,7 @@ theorem s16c7_inf_centralizer_eq_zpowers (V : Subgroup G) (hV : IsElemAbelian 2 
     rw [h] at h1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
     have h2 : z ^ k = x :=
-      s16c7_mkTil_injective V hV (by rw [map_zpow]; exact hk)
+      c23a_bridgep_mkTil_bot_injective V hV (by rw [map_zpow]; exact hk)
     refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
     rw [← hval k, h2]
     exact hxv
@@ -76,23 +69,5 @@ theorem s16c7_inf_centralizer_eq_zpowers (V : Subgroup G) (hV : IsElemAbelian 2 
         calc y * z.val = (y * z.val * y⁻¹) * y := by group
           _ = z.val * y := by rw [this]
       exact (hcomm.zpow_right k).eq
-
-theorem s16c7_actTil_eq_one_iff_mem_centralizer (V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (g : ↥(stabTil ⊥ V)) :
-    actTil ⊥ V hV g = 1 ↔ (g : G) ∈ centralizer (V : Set G) := by
-  rw [actTil_eq_one_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    have h1 := Subgroup.mem_bot.1 (h v hv)
-    have h2 : (g : G) * v * (g : G)⁻¹ = v := by
-      rw [mul_inv_eq_one] at h1
-      exact h1
-    calc v * (g : G) = ((g : G) * v * (g : G)⁻¹) * (g : G) := by rw [h2]
-      _ = (g : G) * v := by group
-  · intro h v hv
-    rw [Subgroup.mem_bot]
-    have h1 : v * (g : G) = (g : G) * v := h v hv
-    calc (g : G) * v * (g : G)⁻¹ * v⁻¹ = (v * (g : G)) * (g : G)⁻¹ * v⁻¹ := by rw [h1]
-      _ = 1 := by group
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

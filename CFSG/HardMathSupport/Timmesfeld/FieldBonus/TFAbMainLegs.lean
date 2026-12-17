@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbRankW
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbCover
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

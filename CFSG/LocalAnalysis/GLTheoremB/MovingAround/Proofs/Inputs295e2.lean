@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295e
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterIn
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -12,19 +20,6 @@ section Generic
 
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
   (isPSolvable_of_mulEquiv)
-
-theorem pow_three_multiplicative {r : ℕ} (a : Multiplicative (Fin r → ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  have : (3 : ZMod 3) = 0 := rfl
-  rw [Nat.cast_ofNat, this, zero_mul]
-
-theorem card_multiplicative_three (r : ℕ) :
-    Nat.card (Multiplicative (Fin r → ZMod 3)) = 3 ^ r := by
-  rw [Nat.card_eq_fintype_card]
-  simp
 
 theorem le_pRank_centralizer_of_mem {X : Type} [Group X] [Finite X] {t : X} {E : Subgroup X}
     (htE : t ∈ E) (hE : CFSG.Open.IsElemAbelian 3 E) {k : ℕ} (hk : Nat.card E = 3 ^ k) :
@@ -85,7 +80,7 @@ theorem inner295At_of_toral {d : TauCeti.ValidLieTypeIndex} {k : ℕ} (hk : 4 �
   have hx3 : θ x ^ 3 = 1 := by rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
   obtain ⟨E, hxE, hE, hc⟩ := hX (θ x) hx3
   have hE' : CFSG.Open.IsElemAbelian 3 (E.comap θ.toMonoidHom) :=
-    Inputs295.isElemAbelian_comap θ.injective hE
+    StandardType.ggF4_isElemAbelian_comap θ.injective hE
   have hc' : Nat.card (E.comap θ.toMonoidHom) = 3 ^ k := by
     rw [← hc]
     have hmap : (E.comap θ.toMonoidHom).map θ.toMonoidHom = E :=
@@ -104,7 +99,7 @@ theorem outerExcl295_of_congr {S T : Type} [Group S] [Group T] [Finite S] [Finit
       ?_⟩
     · intro g hg
       have : θ g ∈ CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr θ α) := hP hg
-      rw [Inputs295c.fixSubgroup_congr] at this
+      rw [Inputs256d.fixSubgroup_congr] at this
       obtain ⟨g', hg', hgg⟩ := this
       rw [θ.injective hgg] at hg'
       exact hg'
@@ -113,11 +108,11 @@ theorem outerExcl295_of_congr {S T : Type} [Group S] [Group T] [Finite S] [Finit
       rw [← hmap] at hPc
       rwa [Nat.card_congr ((P.comap θ.toMonoidHom).equivMapOfInjective θ.toMonoidHom
         θ.injective).toEquiv]
-  · rw [Inputs295c.fixSubgroup_congr,
+  · rw [Inputs256d.fixSubgroup_congr,
       CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_map_eq_of_injective (by norm_num)
         θ.toMonoidHom θ.injective] at hβ
     exact Or.inr (Or.inl hβ)
-  · rw [Inputs295c.fixSubgroup_congr] at hβ
+  · rw [Inputs256d.fixSubgroup_congr] at hβ
     refine Or.inr (Or.inr fun hs => hβ ?_)
     exact isPSolvable_of_mulEquiv ((CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
       α).equivMapOfInjective _ θ.injective) hs
@@ -167,13 +162,13 @@ theorem exists_elemAbelian_F4_two (hK : Nat.card K = 2)
     (fun u hu m hm => mul_mem (mul_mem hu hm) (inv_mem hu)) (dVHom (τ := Tag.F4) hω3)
     (fun x y hxy => Multiplicative.toAdd.injective
       (dV_injective hω (hxy : dV ω x.toAdd = dV ω y.toAdd)))
-    (fun x => dV_mem_twModel htorL f4Neg_smul hω3 x.toAdd) pow_three_multiplicative
+    (fun x => dV_mem_twModel htorL f4Neg_smul hω3 x.toAdd) pow_three_eq_one_mult
     (fun s hs hs3 => by
       obtain ⟨u, hu, x, hux⟩ := exists_conj_dV_twModel
-        (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+        (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
         (monomialToralAt_three_of_block a2BlockToral_F4) f4Neg_smul hLang hω hs hs3
       exact ⟨u, hu, Multiplicative.ofAdd x, hux⟩) t ht3
-  exact ⟨E, htE, hE, hc.trans (card_multiplicative_three _)⟩
+  exact ⟨E, htE, hE, hc.trans (card_mult _)⟩
 
 theorem exists_elemAbelian_E8_two
     (hK : Nat.card K = 2)
@@ -213,13 +208,13 @@ theorem exists_elemAbelian_E8_two
     (fun x y hxy => Multiplicative.toAdd.injective
       (dV_injective hω (hxy : dV ω x.toAdd = dV ω y.toAdd)))
     (fun x => hWM (dV_mem_twModel rootDiagUnit_mem_torusGroup_E8 e8Neg_smul hω3 x.toAdd))
-    pow_three_multiplicative
+    pow_three_eq_one_mult
     (fun s hs hs3 => by
       obtain ⟨u, hu, x, hux⟩ := exists_conj_dV_twModel
-        (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+        (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
         (monomialToralAt_three_of_block a2BlockToral_E8) e8Neg_smul hLang hω (hMW hs) hs3
       exact ⟨u, hu, Multiplicative.ofAdd x, hux⟩) t ht3
-  exact ⟨E, htE, hE, hc.trans (card_multiplicative_three _)⟩
+  exact ⟨E, htE, hE, hc.trans (card_mult _)⟩
 
 theorem exists_elemAbelian_E7_two (hK : Nat.card K = 2)
     (t : adjointGroup Tag.E7 K)
@@ -281,13 +276,13 @@ theorem exists_elemAbelian_E7_two (hK : Nat.card K = 2)
       (dV_injective hω (hxy : dV ω x.toAdd = dV ω y.toAdd)))
     (fun x => h3 _ (dV_mem_twModel rootDiagUnit_mem_torusGroup_E7 e7Neg_smul hω3 x.toAdd)
       (dV_pow_three hω3 x.toAdd))
-    pow_three_multiplicative
+    pow_three_eq_one_mult
     (fun s hs hs3 => by
       obtain ⟨u, hu, x, hux⟩ := exists_conj_dV_twModel
-        (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+        (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
         (monomialToralAt_three_of_block a2BlockToral_E7) e7Neg_smul hLang hω (hMW hs) hs3
       exact ⟨u, hu, Multiplicative.ofAdd x, hux⟩) t ht3
-  exact ⟨E, htE, hE, hc.trans (card_multiplicative_three _)⟩
+  exact ⟨E, htE, hE, hc.trans (card_mult _)⟩
 
 end Twisted
 
@@ -302,7 +297,7 @@ theorem exists_elemAbelian_E6_two (hK : Nat.card K = 2) (t : adjointGroup Tag.E6
     (ht3 : t ^ 3 = 1) :
     ∃ E : Subgroup ↥(adjointGroup Tag.E6 K), t ∈ E ∧ CFSG.Open.IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ 4 := by
-  have : CharP K 2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3.charP_two_of_card_two hK
+  have : CharP K 2 := charP_two_of_card_two hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   set B := (torusE6Two (K := K) h2).range with hBdef
   have hB : CFSG.Open.IsElemAbelian 3 B := by
@@ -312,10 +307,10 @@ theorem exists_elemAbelian_E6_two (hK : Nat.card K = 2) (t : adjointGroup Tag.E6
       change torusE6Two h2 b * torusE6Two h2 c = torusE6Two h2 c * torusE6Two h2 b
       rw [← map_mul, ← map_mul, mul_comm]
     · rintro _ ⟨b, rfl⟩
-      rw [← map_pow, pow_three_multiplicative, map_one]
+      rw [← map_pow, pow_three_eq_one_mult, map_one]
   have hBc : Nat.card B = 3 ^ 4 :=
     (Nat.card_congr (MonoidHom.ofInjective (torusE6Two_injective (K := K) h2)).toEquiv.symm).trans
-      (card_multiplicative_three 4)
+      (card_mult 4)
   have hu : ∀ i, uE6Two (K := K) i ∈ B := fun i => ⟨.ofAdd (Pi.single i 1), by
     rw [torusE6Two_single, CFSG.RankThree.CentralCover.zmodPowHom_apply, ZMod.val_one, pow_one]⟩
   by_cases ht1 : t = 1
@@ -346,12 +341,12 @@ theorem exists_elemAbelian_twE6_two (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ 
     (t : twistedE6RootGroup K σ) (ht3 : t ^ 3 = 1) :
     ∃ E : Subgroup ↥(twistedE6RootGroup K σ), t ∈ E ∧ CFSG.Open.IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ 5 := by
-  have hchar : CharP K 2 := charP_two_of_card_four hK
+  have hchar : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨g0, hg0C, hg0⟩ := exists_twE6Two_lang K
   have hcL : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_four hK])
+  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_three hK])
   set ω : (AlgebraicClosure K)ˣ := Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ω₀
     with hωdef
   have hω : orderOf ω = 3 := by
@@ -369,11 +364,11 @@ theorem exists_elemAbelian_twE6_two (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ 
   obtain ⟨E, htE, hE, hc⟩ := exists_elemAbelian_mem_of_fusion e
     (W := twE6TwoModel (AlgebraicClosure K)) (fun u hu m hm => twE6Two_conj_mem_commutator hu hm)
     D hD (fun y => dV_subLin_mem hω3 (twE6Two_dV_e6InnerVec_mem_commutator hω3) y.toAdd)
-    pow_three_multiplicative
+    pow_three_eq_one_mult
     (fun s hs hs3 => by
       obtain ⟨m, hm, y, hmy⟩ := twE6TwoFusion_holds K hK σ hσ g0 hg0C hg0 ω hω s hs hs3
       exact ⟨m, hm, Multiplicative.ofAdd y, hmy⟩) t ht3
-  exact ⟨E, htE, hE, hc.trans (card_multiplicative_three 5)⟩
+  exact ⟨E, htE, hE, hc.trans (card_mult 5)⟩
 
 end TwE6Two
 
@@ -414,7 +409,7 @@ theorem inner295At_E8_two
 theorem inner295At_twistedE6_two
     (q : TauCeti.PrimePower) (hq2 : q.card = 2) (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid) :
     Inputs295c.Inner295At ⟨.twistedE6 q, hv⟩ := by
-  obtain ⟨hp, he⟩ := Inputs295d.p_eq_two_of_card_two hq2
+  obtain ⟨hp, he⟩ := primePower_card_two hq2
   obtain ⟨K, _, σ, hK, hσ, ⟨eK⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_twistedE6 q hv
   have hK4 : Nat.card K = 4 := by rw [hK, hp, he]; norm_num
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK4]; norm_num)
@@ -487,10 +482,10 @@ theorem mem_fixSubgroup_iff_twE6Two (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ 
     have h3 : baseChangeGL ι (c : ModGL TwistTag.E6.tag K) * baseChangeGL ι ĝ =
         baseChangeGL ι ĝ * baseChangeGL ι (c : ModGL TwistTag.E6.tag K) := by
       rw [← map_mul, ← map_mul, hc]
-    exact (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.conj_commute_iff g0
+    exact (inv_conj_comm_iff g0
       _ _).2 h3
   · intro hc
-    have h3 := (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.conj_commute_iff
+    have h3 := (inv_conj_comm_iff
       g0 _ _).1 hc
     rw [← map_mul, ← map_mul] at h3
     exact baseChangeGL_injective ι h3
@@ -544,7 +539,7 @@ theorem five_le_pRank_fixSubgroup_of_toral (hK : Nat.card K = 4) (σ : K ≃+* K
       simpa using h2
     exact Multiplicative.toAdd.injective (subLin_e6InnerVec_injective (dV_injective hω h3))
   refine CFSG.SectionRank.le_pRank_of_injective (p := 3) (by norm_num) (fun a b => mul_comm a b)
-    pow_three_multiplicative (card_multiplicative_three 5) ψ hψ ?_
+    pow_three_eq_one_mult (card_mult 5) ψ hψ ?_
   rintro _ ⟨y, rfl⟩
   rw [mem_fixSubgroup_iff_twE6Two hK σ hσ hg0C hg0 hĝδ hm, Subgroup.mem_subgroupOf,
     Subgroup.mem_centralizer_singleton_iff]
@@ -557,7 +552,7 @@ theorem five_le_pRank_fixSubgroup_of_toral (hK : Nat.card K = 4) (σ : K ≃+* K
     rw [MulEquiv.apply_symm_apply, hψ₀]
   have hmx : m = m'⁻¹ * dV ω x * m' := by rw [← hm']; group
   rw [he', hmx, commute_iff_eq,
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux.conj_commute_iff,
+    inv_conj_comm_iff,
     ← dV_add hω3, ← dV_add hω3, add_comm]
 
 end TwE6Outer
@@ -594,18 +589,18 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3 in
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux
-  (cocycle_mem_toralRootGroup_of_nonInner exists_model_conj_dV) in
+  (cocycle_mem_toralRootGroup_of_nonInner) in
 theorem outer295At_twistedE6_two (hexo : Input29_5'LieRest4) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid) (hq2 : q.card = 2) :
     Inputs295c.Outer295At ⟨.twistedE6 q, hv⟩ := by
   classical
   intro S _ _ _ _ ⟨e⟩ _ _ _ α hα hout
-  obtain ⟨hp, he⟩ := Inputs295d.p_eq_two_of_card_two hq2
+  obtain ⟨hp, he⟩ := primePower_card_two hq2
   obtain ⟨K, _, σ, hK, hσ, ⟨eK⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_twistedE6 q hv
   have hK4 : Nat.card K = 4 := by rw [hK, hp, he]; norm_num
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK4]; norm_num)
   have hσ2 : ∀ c, σ c = c ^ 2 := fun c => by rw [hσ c, hp, he, pow_one]
-  have hchar : CharP K 2 := charP_two_of_card_four hK4
+  have hchar : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have : Finite (twistedE6RootGroup K σ) := Subtype.finite
   set θ : S ≃* twistedE6RootGroup K σ := e.trans eK with hθ
@@ -666,7 +661,7 @@ theorem outer295At_twistedE6_two (hexo : Input29_5'LieRest4) (q : TauCeti.PrimeP
       ((CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup δ).equivMapOfInjective _
         eΓ.injective) hs
   ·
-    obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_four hK4])
+    obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_three hK4])
     set ω : (AlgebraicClosure K)ˣ := Units.map ι.toMonoidHom ω₀ with hωdef
     have hω : orderOf ω = 3 := by
       rw [hωdef, orderOf_injective (Units.map ι.toMonoidHom) (Units.map_injective ι.injective),
@@ -685,7 +680,7 @@ theorem outer295At_twistedE6_two (hexo : Input29_5'LieRest4) (q : TauCeti.PrimeP
       rw [hω] at this
       exact this.symm
     have hcoc := cocycle_mem_toralRootGroup_of_nonInner hmM hyG ha3 hsy hnon
-    obtain ⟨m', hm'M, hm'⟩ := exists_model_conj_dV hyG hsy hcoc hax
+    obtain ⟨m', hm'M, hm'⟩ := HardMathSupport.Timmesfeld.CrossChar.SmallQ3.exists_twE6TwoModel_conj_dV hyG hsy hcoc hax
     exact Or.inr (Or.inl ((by norm_num : 3 ≤ 5).trans
       (five_le_pRank_fixSubgroup_of_toral hK4 σ hσ2 hg0C hg0 hĝδ hm hω hm'M hm')))
 

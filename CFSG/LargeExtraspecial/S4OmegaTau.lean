@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S4OmegaQ
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLConfig
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -24,7 +28,7 @@ theorem card_le_of_fix (hnd : β.Nondegenerate) {a : V} (ha : a ≠ 0)
   obtain ⟨b₀, hb₀⟩ : ∃ b, β a b ≠ 0 := by
     by_contra! h
     exact ha (hnd.1 a h)
-  have hb₁ : β a b₀ = 1 := zmod2_eq_one_of_ne_zero hb₀
+  have hb₁ : β a b₀ = 1 := zmod_two_eq_one hb₀
   set P := Submodule.span (ZMod 2) (insert a B) with hP
   set W := LinearMap.BilinForm.orthogonal β P with hW
   let φ : E → W := fun e => ⟨(e : V ≃ₗ[ZMod 2] V) b₀ - b₀, by
@@ -57,20 +61,6 @@ theorem card_le_of_fix (hnd : β.Nondegenerate) {a : V} (ha : a ≠ 0)
     _ = 2 ^ (finrank (ZMod 2) V - finrank (ZMod 2) P) := by
         rw [hW, LinearMap.BilinForm.finrank_orthogonal hnd]
 
-theorem finrank_sup_span_of_not_mem {P : Submodule (ZMod 2) V} {c : V} (hc : c ∉ P) :
-    finrank (ZMod 2) (P ⊔ Submodule.span (ZMod 2) {c} : Submodule (ZMod 2) V) =
-      finrank (ZMod 2) P + 1 := by
-  have hc0 : c ≠ 0 := fun h => hc (h ▸ P.zero_mem)
-  have hinf : P ⊓ Submodule.span (ZMod 2) {c} = ⊥ := by
-    rw [eq_bot_iff]
-    rintro v ⟨hvP, hvc⟩
-    rcases mem_span_singleton_iff.mp hvc with h | h
-    · exact h ▸ Submodule.zero_mem _
-    · exact absurd (h ▸ hvP) hc
-  have h := Submodule.finrank_sup_add_finrank_inf_eq P (Submodule.span (ZMod 2) {c})
-  rw [hinf, finrank_bot, add_zero, finrank_span_singleton hc0] at h
-  exact h
-
 theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
     {a : V} (ha : a ≠ 0) (hspan : Submodule.span (ZMod 2) (orbitOf X a) = ⊤)
     {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
@@ -90,7 +80,7 @@ theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (
     refine hnd.1 v fun y => ?_
     have hy : y ∈ Submodule.span (ZMod 2) (orbitOf X a) := by rw [hspan]; trivial
     induction hy using Submodule.span_induction with
-    | mem y hy => exact (zmod2_eq_zero_or_eq_one _).resolve_right (h y hy)
+    | mem y hy => exact (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h y hy)
     | zero => simp
     | add u w _ _ hu hw => rw [map_add, hu, hw, add_zero]
     | smul c u _ hu => rw [map_smul, hu, smul_zero]
@@ -103,7 +93,7 @@ theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (
   obtain ⟨q', hq'T, hqq'⟩ := hpair q (hT0 q (hB hqB))
   have hq'B : q' ∈ B := by
     rcases hcover q' hq'T with h | h
-    · exact absurd ((isAlt_symm hβ q q').trans (horth q' h q hqB)) (by rw [hqq']; decide)
+    · exact absurd ((alt_comm hβ q q').trans (horth q' h q hqB)) (by rw [hqq']; decide)
     · exact h
   have hfix : ∀ e ∈ E, ∀ w ∈ B, e w = w := by
     intro e he w hwB
@@ -114,7 +104,7 @@ theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (
       obtain ⟨r, hrT, hwr⟩ := hpair w (hT0 w (hB hwB))
       have hrB : r ∈ B := by
         rcases hcover r hrT with h' | h'
-        · exact absurd ((isAlt_symm hβ w r).trans (horth r h' w hwB)) (by rw [hwr]; decide)
+        · exact absurd ((alt_comm hβ w r).trans (horth r h' w hwB)) (by rw [hwr]; decide)
         · exact h'
       have heq : e w = w + a := by rw [← h]; abel
       have hmem : w + a ∈ orbitOf X a := by
@@ -125,7 +115,7 @@ theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (
         rw [map_add, LinearMap.add_apply, hwr, horth a haA r hrB, add_zero] at this
         exact one_ne_zero this
       · have := horth y hyA _ h1
-        rw [map_add, horth y hyA w hwB, zero_add, isAlt_symm hβ, hay] at this
+        rw [map_add, horth y hyA w hwB, zero_add, alt_comm hβ, hay] at this
         exact one_ne_zero this
   have hBa : ∀ q ∈ B, β a q = 0 := fun q hq => horth a haA q hq
   have h1 := card_le_of_fix hnd ha hEU hBa hfix
@@ -150,14 +140,14 @@ theorem false_of_split (hβ : β.IsAlt) (hnd : β.Nondegenerate) {X : Subgroup (
       rw [← huw] at e1 e2
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hβ.self_eq_zero, mul_zero, zero_add, add_zero] at e1 e2
-      rw [isAlt_symm hβ q' q, hqq', mul_one] at e1
+      rw [alt_comm hβ q' q, hqq', mul_one] at e1
       rw [hqq', mul_one] at e2
       rw [e1, e2, zero_smul, zero_smul, add_zero] at huw
       exact ha huw.symm
     have h2 : finrank (ZMod 2) P2 = 2 := by
-      rw [hP2, finrank_sup_span_of_not_mem hq'P1, hP1, finrank_span_singleton hq0]
+      rw [hP2, ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem hq'P1, hP1, finrank_span_singleton hq0]
     have h3 : finrank (ZMod 2) (P2 ⊔ Submodule.span (ZMod 2) {a} : Submodule (ZMod 2) V) = 3 := by
-      rw [finrank_sup_span_of_not_mem haP2, h2]
+      rw [ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem haP2, h2]
     have hle : P2 ⊔ Submodule.span (ZMod 2) {a} ≤ Submodule.span (ZMod 2) (insert a B) := by
       refine sup_le (sup_le ?_ ?_) ?_ <;> rw [Submodule.span_le] <;> intro v hv <;>
         rw [Set.mem_singleton_iff] at hv <;> subst hv <;> apply Submodule.subset_span
@@ -193,12 +183,12 @@ theorem eq_of_closed_orbit (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   have horth : ∀ p ∈ ℓ, ∀ q ∈ N, β p q = 0 := by
     intro p hp q hq
     by_contra h
-    have h1 : β p q = 1 := zmod2_eq_one_of_ne_zero h
+    have h1 : β p q = 1 := zmod_two_eq_one h
     have hpq : p + q ∈ ℓ := by
       have := hcl q hq.1 p hp
       rwa [h1, one_smul] at this
     have := hcl (p + q) (hℓT hpq) p hp
-    rw [map_add, hβ.self_eq_zero, zero_add, h1, one_smul, ← add_assoc, vec_add_self,
+    rw [map_add, hβ.self_eq_zero, zero_add, h1, one_smul, ← add_assoc, f2_add_self,
       zero_add] at this
     exact hq.2 this
   have hcover : ∀ t ∈ orbitOf X a, t ∈ ℓ ∨ t ∈ N := by
@@ -211,12 +201,12 @@ theorem eq_of_closed_orbit (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       (fun t (ht : t ∈ N) => ht.1) hcover horth haℓ hNne
   · refine false_of_split hβ hnd ha hspan hEX hEU hcard (fun t (ht : t ∈ N) => ht.1) hℓT
       (fun t ht => (hcover t ht).symm) (fun p hp q hq => ?_) ⟨⟨1, one_mem _, rfl⟩, haℓ⟩ hne
-    rw [isAlt_symm hβ]
+    rw [alt_comm hβ]
     exact horth q hq p hp
 
 theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : 4 ≤ finrank (ZMod 2) V) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
+    (hX : X ≤ LinearMap.isometryGroup β) {a : V} (ha : a ≠ 0)
     (hspan : Submodule.span (ZMod 2) (orbitOf X a) = ⊤) {E : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
     (hcard : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
@@ -234,7 +224,7 @@ theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nond
     { b := β
       D := orbitOf X a
       self_eq_zero := hβ.self_eq_zero
-      comm := isAlt_symm hβ
+      comm := alt_comm hβ
       nondeg := fun u hu => hnd.1 u hu
       zero_notMem := hT0
       span_eq := hspan
@@ -252,7 +242,7 @@ theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nond
     exact hvT ((C.mem_iff_ne_zero_of_all hall v).mpr hv0)
   have hfixT : ∀ e ∈ E, ∀ c ∈ orbitOf X a, β c a = 0 → e c = c := by
     intro e he c hc hca
-    have hac : β a c = 0 := by rw [isAlt_symm hβ, hca]
+    have hac : β a c = 0 := by rw [alt_comm hβ, hca]
     rcases mem_span_singleton_iff.mp ((hEU he).2.2.1 c hac) with h | h
     · exact sub_eq_zero.mp h
     · exfalso
@@ -261,13 +251,13 @@ theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nond
       · rw [hca', (hEU he).2.1] at heq
         apply ha
         have := congrArg (· + a) heq
-        simpa [add_assoc, vec_add_self] using this.symm
+        simpa [add_assoc, f2_add_self] using this.symm
       · apply hno c hc a ⟨1, one_mem _, rfl⟩ hca' hca
         rw [← heq]
         exact apply_mem_orbitOf (hEX he) hc
   have hfix : ∀ e ∈ E, ∀ x ∈ {x : V | β a x = 0}, e x = x := by
     intro e he x hx
-    have hx' : β x a = 0 := by rw [isAlt_symm hβ]; exact hx
+    have hx' : β x a = 0 := by rw [alt_comm hβ]; exact hx
     have key : ∀ y ∈ Submodule.span (ZMod 2) {p | p ∈ C.D ∧ C.b p a = 0}, e y = y := by
       intro y hy
       induction hy using Submodule.span_induction with
@@ -293,7 +283,7 @@ theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nond
       obtain ⟨b, hb⟩ : ∃ b, β a b ≠ 0 := by
         by_contra! h
         exact ha (hnd.1 a h)
-      have hb1 := zmod2_eq_one_of_ne_zero hb
+      have hb1 := zmod_two_eq_one hb
       rw [LinearMap.range_eq_top]
       intro c
       exact ⟨c • b, by rw [map_smul, hb1, smul_eq_mul, mul_one]⟩

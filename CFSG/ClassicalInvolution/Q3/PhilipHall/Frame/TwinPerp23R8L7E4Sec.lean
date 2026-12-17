@@ -8,6 +8,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7Cov
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AYGrp
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ClsOD8
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,7 +38,7 @@ theorem comm_vec_apply {w v : Wr 6} (hv : v.perm = 1) (i : Fin 6) :
         v.vec (v.perm ((w.perm * v.perm * w.perm⁻¹).symm i)) := rfl
   rw [key, hv, mul_one, mul_inv_cancel]
   simp only [Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply, Equiv.apply_symm_apply]
-  rw [add_right_comm (w.vec i), zmod_two_add_self, zero_add]
+  rw [add_right_comm (w.vec i), zmod2_add_self, zero_add]
 
 theorem perm_one_of_comm {β : Finset (Fin 6)} (hβ : β.card = 4) {w v : Wr 6}
     (hw : ∀ i ∈ β, w.perm i = i) (hvp : v.perm = 1) {d : Fin 6} (hdβ : d ∉ β)
@@ -64,7 +67,7 @@ theorem perm_one_of_comm {β : Finset (Fin 6)} (hβ : β.card = 4) {w v : Wr 6}
     have hconst : (w * v * w⁻¹ * v⁻¹).vec b₀ = (w * v * w⁻¹ * v⁻¹).vec d := by
       rcases hmem with h1 | h1 <;>
         exact (congrFun (congrArg Wr.vec h1) b₀).trans ((congrFun (congrArg Wr.vec h1) d).symm)
-    rw [comm_vec_apply hvp, comm_vec_apply hvp, hsb, hsw, zmod_two_add_self] at hconst
+    rw [comm_vec_apply hvp, comm_vec_apply hvp, hsb, hsw, zmod2_add_self] at hconst
     exact hvd ((by decide : ∀ a b : ZMod 2, 0 = a + b → b = a) _ _ hconst)
 
 theorem comm_of_acts {Q : Type} [Group Q] {Φ : Set (Subgroup Q)} (D : AEData Q Φ) {σ τ : Q → Q}
@@ -323,7 +326,7 @@ theorem comm_qE_of_zdata (hB : P23E8ACaseB n) (hcit : CIT3Below n)
     have h4 : y ^ 3 * e * (y ^ 3)⁻¹ = e := (mul_left_cancel h3).symm
     calc y ^ 3 * e = y ^ 3 * e * (y ^ 3)⁻¹ * y ^ 3 := by group
       _ = e * y ^ 3 := by rw [h4]
-  have hy3 : IsPGroup 3 (Subgroup.zpowers y) := AY.isPGroup_zpowers_of_pow_eq_one Nat.prime_three hya
+  have hy3 : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_uc6b Nat.prime_three hya
   have hy3' : IsPGroup 3 (Subgroup.zpowers y⁻¹) := by rw [Subgroup.zpowers_inv]; exact hy3
   have hye : y * e * y⁻¹ ≠ e := fun h => hnm 1 (Subgroup.one_mem _) (by rw [h]; group)
   have hyt' : y⁻¹ * t = t * y⁻¹ := by
@@ -429,7 +432,7 @@ theorem comm_qE_of_zdata (hB : P23E8ACaseB n) (hcit : CIT3Below n)
     intro h1
     have hfix : ∀ q, TwinExitPf6.secAut (Om R) e (ZTwo.hΩ_of hc) (ZTwo.hc2e_of hc)
         ⟨y⁻¹ * e * y, hc₁C⟩ q = q := by
-      apply AXV.eq_of_perfect D.perfect
+      apply eq_of_perfect D.perfect
         (TwinExitPf6.secAut (Om R) e (ZTwo.hΩ_of hc) (ZTwo.hc2e_of hc) ⟨y⁻¹ * e * y, hc₁C⟩).toMonoidHom
       intro q
       apply D.ker_le

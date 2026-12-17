@@ -63,10 +63,10 @@ theorem nbhdSemisimple_of_solvAdm (h101 : Prop10_1Stmt) (hyp : Hyp2 G) {F : Type
   have hI0Y : I0 ≤ centralizer ((D ⊔ E₀ : Subgroup G) : Set G) := hI0I1.trans hSL.le_cent
   have hIc : ∀ g ∈ D ⊔ E₀, I0 ≤ centralizer ({g} : Set G) := fun g hg i hi =>
     Subgroup.mem_centralizer_singleton_iff.2 ((Subgroup.mem_centralizer_iff.1 (hI0Y hi) g hg).symm)
-  have hIx : I0 ≤ centralizer ({x} : Set G) := hIc x (mem_sup_left (subset_closure (by simp)))
+  have hIx : I0 ≤ centralizer ({x} : Set G) := hIc x (Subgroup.mem_sup_left (subset_closure (by simp)))
   set E₁ : Subgroup G := E₀ ⊓ centralizer (D : Set G) with hE₁
   have hE₁el : CFSG.IsElementaryAbelian 2 ↥E₁ :=
-    Th2Sig6.isElementaryAbelian_of_le hS.E_ea inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hS.E_ea inf_le_left
   have hIE₁ : I0 ≤ centralizer (E₁ : Set G) :=
     hI0Y.trans (centralizer_le ((inf_le_left.trans le_sup_right : E₁ ≤ D ⊔ E₀) : _))
   set S : Subgroup (CentralizerBar x) :=
@@ -102,7 +102,7 @@ theorem nbhdSemisimple_of_solvAdm (h101 : Prop10_1Stmt) (hyp : Hyp2 G) {F : Type
     hlift hall
   refine nbhdSemisimple_of_centralizes hx hK hsol hSL fun d hd hd1 => ?_
   refine comm_eq_bot_of_hyperplanes hSL.res hE₁el hS.E_rank (fun b hb => ?_)
-    (hIc d (mem_sup_left hd)) hIE₁ (fun b hb hb1 => ?_) hB
+    (hIc d (Subgroup.mem_sup_left hd)) hIE₁ (fun b hb hb1 => ?_) hB
   · exact Subgroup.mem_centralizer_singleton_iff.2
       (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 d hd).symm
   · exact h101 G hyp x y K E₀ Lb Ib I0 I1 hx hK hsol hSL d hd hd1 b (Subgroup.mem_inf.1 hb).1 hb1

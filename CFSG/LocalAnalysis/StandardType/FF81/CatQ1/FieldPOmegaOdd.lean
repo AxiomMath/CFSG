@@ -14,14 +14,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPOmegaEven
 public import CFSG.LieType.Ree.SuzukiSimple
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -50,7 +43,6 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -62,12 +54,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -78,6 +67,10 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -126,14 +119,14 @@ theorem outerThreeBig_of_modelPOmegaOdd {K : Type} [Group K] [Finite K] {n ℓ f
       rw [hFcard, hcard, ← pow_mul, Nat.div_mul_cancel hpf]
     have hpF : ¬ 3 ∣ Nat.card F := by
       rw [hFcard]
-      exact not_dvd_pow_of_ne Nat.prime_three hℓp hℓ3
+      exact not_dvd_pow Nat.prime_three hℓp hℓ3
     have hF2 : (2 : F) ≠ 0 := by
       have h := natCast_ne_zero_of_not_dvd_card (F := F) (p := 2) Nat.prime_two
-        (by rw [hFcard]; exact not_dvd_pow_of_ne Nat.prime_two hℓp hℓ2)
+        (by rw [hFcard]; exact not_dvd_pow Nat.prime_two hℓp hℓ2)
       exact_mod_cast h
     have hF₀2 : (2 : F₀) ≠ 0 := by
       have h := natCast_ne_zero_of_not_dvd_card (F := F₀) (p := 2) Nat.prime_two
-        (by rw [hcard]; exact not_dvd_pow_of_ne Nat.prime_two hℓp hℓ2)
+        (by rw [hcard]; exact not_dvd_pow Nat.prime_two hℓp hℓ2)
       exact_mod_cast h
     have hK := CFSG.SectionRank.pRank_top_eq_of_mulEquiv (show 1 < 3 by norm_num) e
     have heq := pRank_statedProj_OmegaOdd_eq_of_pow (F := F) (F₀ := F₀) (n := n)

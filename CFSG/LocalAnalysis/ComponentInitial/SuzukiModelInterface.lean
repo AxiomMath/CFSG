@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiOppositeSylow
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.LieType.Ree.SuzukiOvoidAction
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -99,7 +100,7 @@ theorem Suzuki_model_opposite_root_interface (ha : 1 ≤ a) [Finite K]
     Suzuki_Sylow_point_recovery hΩ ξ P hUξ hUn htr
   obtain ⟨-, hinj, hInnC, -⟩ :=
     Suzuki_opposite_Sylow_restriction hΩ ξ P hUξ hUn htr (suzukiWElt a K) (by rw [hWξ]; exact hoξ)
-  refine ⟨P, hPU, ?_, (coe_smul_sylow' _ _).symm, ⟨φ, hφ, hφξ, ?_, fun ψ hψ hψξ =>
+  refine ⟨P, hPU, ?_, (Glauberman.sylow_smul_subgroup_eq_map_conj _ _).symm, ⟨φ, hφ, hφξ, ?_, fun ψ hψ hψξ =>
     huniq ψ φ hψ hψξ hφ hφξ, τ, hτinj, hτφ⟩, ?_, ?_⟩
   · rw [← hPU, hnorm, hstab]
   · rw [← hWξ, hφg]

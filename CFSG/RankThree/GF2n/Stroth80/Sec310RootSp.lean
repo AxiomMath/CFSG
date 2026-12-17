@@ -60,10 +60,10 @@ theorem Ctx.sp_points_flag (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy
@@ -114,9 +114,9 @@ theorem Ctx.root_sp (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : 
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy

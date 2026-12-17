@@ -128,7 +128,7 @@ theorem card_le :
   have hfin : Finite TauCeti.Sporadic.j1Presentation.Group := J1.finite_card_le.1
   rw [range_two (fun j => permOfArr 3080 j1Chain.strongArrs[j]!), strong_eq 0 (by norm_num),
     strong_eq 1 (by norm_num), orbits]
-  exact (card_closure_le TauCeti.Sporadic.j1Presentation J1.generatorCount_eq relators).trans
+  exact (card_closure_le TauCeti.Sporadic.j1Presentation TauCeti.Sporadic.j1Presentation_generatorCount relators).trans
     (J1.finite_card_le.2.trans (by norm_num))
 
 set_option maxRecDepth 100000 in

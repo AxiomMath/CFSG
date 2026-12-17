@@ -11,14 +11,14 @@ namespace Sec1212Aut
 theorem perm_eq_one_of_card_lt {α : Type*} [Fintype α] [DecidableEq α] {p : ℕ} (hp : p.Prime)
     (σ : Equiv.Perm α) (hσ : σ ^ p = 1) (hα : Fintype.card α < p) : σ = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have h := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := σ) (by simpa using hσ)
-  have hle : σ.supportᶜ.card ≤ Fintype.card α := Finset.card_le_univ _
-  have heq : σ.supportᶜ.card = Fintype.card α :=
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := σ) (by simpa using hσ)
+  have hle : σ.supportFinsetᶜ.card ≤ Fintype.card α := Finset.card_le_univ _
+  have heq : σ.supportFinsetᶜ.card = Fintype.card α :=
     Nat.ModEq.eq_of_lt_of_lt h (lt_of_le_of_lt hle hα) hα
-  have huniv : σ.supportᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
-  have hsupp : σ.support = ∅ := by
+  have huniv : σ.supportFinsetᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
+  have hsupp : σ.supportFinset = ∅ := by
     rw [← Finset.compl_univ, ← huniv, compl_compl]
-  exact Equiv.Perm.support_eq_empty_iff.1 hsupp
+  exact Equiv.Perm.supportFinset_eq_empty_iff.1 hsupp
 
 theorem mulAut_eq_one_of_charSet {W : Type*} [Group W] [Finite W] {p : ℕ} (hp : p.Prime)
     (Q : W → Prop) (hQ : ∀ (σ : MulAut W) (x : W), Q x → Q (σ x))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldLayer
 public import CFSG.CharacterTheory.Wreathed.DegreeThreeModelFullCenter
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 namespace CFSG.Wreathed.SmallerRecognitionOriginalField
@@ -34,9 +36,9 @@ theorem covering_model_original_parameters
   let : IsSimpleGroup (centralizerSimpleLayer n hn S e) := E₀.symm.isSimpleGroup
   let : IsSimpleGroup P := E.isSimpleGroup
   have hab₀ : ∃ a b : centralizerSimpleLayer n hn S e, a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv E₀.symm hab
+    nonabelian_of_mulEquiv E₀.symm hab
   have habP : ∃ a b : P, a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv E hab₀
+    nonabelian_of_mulEquiv E hab₀
   let : Group.IsPerfect P :=
     ⟨CFSG.ComponentClassification.Helpers.commutator_eq_top P habP⟩
   have hdegree := degree_three_model_full_center_local_quotient_parameter L r b hr hrodd hb

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecCGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122APerfect
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,9 +32,6 @@ theorem relIndex_pCoreOf_map (X : Subgroup G) (e : G ≃* G) :
   rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e X,
     Subgroup.relIndex_map_map_of_injective _ _ e.injective]
 
-theorem oPrimeResidualOf_le (p : ℕ) (X : Subgroup G) : oPrimeResidualOf p X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => hx.1
-
 theorem oPrimeResidualOf_mono (p : ℕ) {X Y : Subgroup G} (h : X ≤ Y) :
     oPrimeResidualOf p X ≤ oPrimeResidualOf p Y :=
   Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
@@ -57,7 +55,7 @@ theorem oPrimeResidualOf_eq_self {p : ℕ} (hp : p.Prime) {L : Subgroup G} (hL :
     (hsimp : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L))
     (hdvd : p ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)) : oPrimeResidualOf p L = L := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Group.IsPerfect ↥L := isPerfect_of_commutator_eq hL
+  have : Group.IsPerfect ↥L := isPerfect_of_comm_eq hL
   have h2 : IsPGroup 2 ↥(CFSG.pCore 2 ↥L) := CFSG.pCore_isPGroup (p := 2) (G := ↥L)
   have : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal (p := 2) (G := ↥L)
   have htop := @CFSG.QuasithinUnique.Vol2Native.L122A.primeResidual_eq_top_of_perfect ↥L _ _ _ p hp

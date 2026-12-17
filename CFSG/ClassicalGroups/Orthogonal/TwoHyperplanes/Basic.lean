@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 import CFSG.ClassicalGroups.Orthogonal.Represents
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem PolarNondegOn.inf_ker (h2 : (2 : K) ≠ 0) {S : Submodule K V} (hS : Pol
   apply hS x hx.1
   intro y hy
   have huu : polar Q u u ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQu
   set c : K := polar Q u y / polar Q u u with hc
   have hy' : y - c • u ∈ S ⊓ LinearMap.ker (polarBilin Q u) := by
@@ -46,7 +47,7 @@ theorem finrank_inf_ker_polarBilin_add_one [FiniteDimensional K V] (h2 : (2 : K)
     Module.finrank K ↥(S ⊓ LinearMap.ker (polarBilin Q u)) + 1 = Module.finrank K S := by
   set f : V →ₗ[K] K := polarBilin Q u with hf
   have hfu : f u ≠ 0 := by
-    rw [hf, polarBilin_apply_apply, polar_self_eq_two_mul]
+    rw [hf, polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQu
   have hsup : S ⊔ LinearMap.ker f = ⊤ := by
     rw [eq_top_iff]
@@ -187,7 +188,7 @@ private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_ne_zero_th2a [Fin
     rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right]
     ring
   have hbb : polar Q b w = Q b := by
-    rw [hb, polar_sub_left, polar_self_eq_two_mul, polar_comm Q w' w, hsub, ← hQw]
+    rw [hb, polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q w' w, hsub, ← hQw]
     ring
   have hrb : reflect Q b w = w' := by
     rw [reflect_apply hQb, hbb, div_self hQb, one_smul, hb]
@@ -227,7 +228,7 @@ private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_eq_zero_th2a
     rw [hb, map_smul_eq_sq, hsumQ, ← mul_assoc, hcoef, one_mul]
   have hQb_ne : Q b ≠ 0 := by rw [hQb]; exact hw0
   have hbw : polar Q b w = 2 * Q w := by
-    rw [hb, polar_smul_left_eq, polar_add_left, polar_self_eq_two_mul, polar_comm Q w' w,
+    rw [hb, polar_smul_left_eq, polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q w' w,
       hpol, show (2 : K) * Q w + 2 * Q w = 2 * (2 * Q w) by ring, ← mul_assoc,
       inv_mul_cancel₀ h2, one_mul]
   have hrb : reflect Q b w = -w' := by
@@ -236,7 +237,7 @@ private theorem exists_reflect_mul_reflect_apply_eq_of_map_sub_eq_zero_th2a
     abel
   set a : V := w' with ha
   have hra : reflect Q a (-w') = w' := by
-    rw [ha, reflect_apply hQw', polar_neg_right, polar_self_eq_two_mul, neg_div,
+    rw [ha, reflect_apply hQw', polar_neg_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, neg_div,
       mul_div_cancel_right₀ _ hQw', neg_smul, sub_neg_eq_add, two_smul]
     abel
   have hae : polar Q e a = 0 := by rw [ha]; exact hw'

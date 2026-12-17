@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
 public import CFSG.Quasithin.EmptyFaithful.SBd15Comp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -81,7 +82,7 @@ theorem RestHyp.false_of_m23_dc (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
     rw [← hΩ]
     exact le_normalizer_pCoreOf 2 Hv (hL'H hx)
   have hcentV : L' ≤ Subgroup.centralizer (V₁ : Set G) :=
-    SBd15.le_centralizer_of_isPerfect_of_card_le_four D0.card₁.le hnormV hperfS
+    le_centralizer_of_perfect_of_card_le_four D0.card₁.le hnormV hperfS
   let f : ↥L' →* (↥Hv ⧸ CFSG.pCore 2 ↥Hv) :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥Hv)).comp (Subgroup.inclusion hL'H)
   have hrange : f.range = modO2Image Hv L' := by
@@ -93,7 +94,7 @@ theorem RestHyp.false_of_m23_dc (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
     have h1 : f x = 1 ↔ (⟨(x : G), hL'H x.2⟩ : ↥Hv) ∈ CFSG.pCore 2 ↥Hv := by
       simp only [f, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact Iff.rfl
-    rw [h1, S153D.mem_pCore_iff, hΩ]
+    rw [h1, szN4_mem_pCore_iff, hΩ]
   have hZc : f.ker ≤ Subgroup.center ↥L' := by
     intro x hx
     rw [Subgroup.mem_center_iff]

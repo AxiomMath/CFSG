@@ -25,25 +25,13 @@ theorem MatP_id (d : Nat) : MatP d (idF d) = 1 := by
   unfold MatP
   rw [CFSG.KC.SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem notB_eq (a : Bool) : notB a = !a := by
-  cases a <;> rfl
-
 theorem seedsK_spec {d MA MB eA eB : Nat} {k : Nat → Nat → Bool}
     (h : seedsK d MA MB eA eB k = true) :
     MatP d MA * MatP d (powK d MA (Nat.pred eA)) = 1 ∧
       MatP d MB * MatP d (powK d MB (Nat.pred eB)) = 1 ∧
       k (powK d MA (Nat.pred eA)) (powK d MB (Nat.pred eB)) = true := by
   unfold seedsK at h
-  simp only [strictB_eq, andB_eq, Bool.and_eq_true] at h
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, ?_, h3⟩
   · rw [← MatP_mul, Nat.eq_of_beq_eq_true h1, MatP_id]
@@ -126,7 +114,7 @@ theorem MatP_wordFrom : ∀ (u : List (Fin 2 × Bool)) (acc : Nat),
   | l :: u, acc => by
     change MatP d (strictN (mulW d acc (letP MA MAi MB MBi (l.1.val, l.2)))
       (wordFrom d MA MAi MB MBi (natW u))) = _
-    rw [strictN_eq, MatP_wordFrom u, mulW_eq, MatP_mul, MatP_letP hA hAi hB hBi, signedProd_cons, matOf_mul,
+    rw [F2W.strictN_eq, MatP_wordFrom u, mulW_eq, MatP_mul, MatP_letP hA hAi hB hBi, signedProd_cons, matOf_mul,
       mul_assoc]
 
 theorem MatP_wordP (u : List (Fin 2 × Bool)) :
@@ -149,7 +137,7 @@ theorem MatP_segFrom {segs : List (List (Fin 2 × Bool))} {k : Nat} (hk : k ≤ 
     have hgd : segs.getD i.val [] = segs[i.val]'(by simpa using hi) := by
       rw [List.getD_eq_getElem]
     change MatP d (strictN (mulW d acc (gP _ (i.val, b))) (segFrom d _ (natW w))) = _
-    rw [strictN_eq, MatP_segFrom hk w, mulW_eq, MatP_mul, signedProd_cons, matOf_mul, mul_assoc]
+    rw [F2W.strictN_eq, MatP_segFrom hk w, mulW_eq, MatP_mul, signedProd_cons, matOf_mul, mul_assoc]
     congr 2
     unfold gP
     cases b
@@ -199,14 +187,14 @@ theorem segFrom_lt (d : Nat) (Gs : List Nat) :
   | [], _, h => h
   | l :: w, acc, _ => by
     change strictN (mulW d acc (gP Gs l)) (segFrom d Gs w) < _
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact segFrom_lt d Gs w _ (mulW_eq d acc _ ▸ mulF_lt d _ _)
 
 theorem notInL_spec {x : Nat} : ∀ {L : List Nat}, notInL x L = true → x ∉ L
   | [], _ => List.not_mem_nil
   | y :: L, h => by
     change andB (notB (Nat.beq x y)) (notInL x L) = true at h
-    rw [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
     rw [List.mem_cons, not_or]
     refine ⟨fun e => ?_, notInL_spec h.2⟩
     rw [e, Nat.beq_refl] at h
@@ -216,7 +204,7 @@ theorem distinctL_spec : ∀ {L : List Nat}, distinctL L = true → L.Nodup
   | [], _ => List.nodup_nil
   | x :: L, h => by
     change andB (notInL x L) (distinctL L) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     exact List.nodup_cons.2 ⟨notInL_spec h.1, distinctL_spec h.2⟩
 
 theorem segsK_eq (d MA MAi MB MBi : Nat) : ∀ (segs : List (List (Nat × Bool))) (k : List Nat → Bool),
@@ -226,7 +214,7 @@ theorem segsK_eq (d MA MAi MB MBi : Nat) : ∀ (segs : List (List (Nat × Bool))
   | s :: segs, k => by
     change strictB (wordP d MA MAi MB MBi s) (fun g => strictB (wordP d MA MAi MB MBi (invW s))
       fun gi => segsK d MA MAi MB MBi segs fun L => k (g :: gi :: L)) = _
-    rw [strictB_eq, strictB_eq, segsK_eq d MA MAi MB MBi segs]
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, segsK_eq d MA MAi MB MBi segs]
     rfl
 
 theorem matsK_eq (d : Nat) (Gs : List Nat) (k : List Nat → Bool) :
@@ -239,7 +227,7 @@ theorem matsK_eq (d : Nat) (Gs : List Nat) (k : List Nat → Bool) :
     change strictB (segFrom d Gs w (idF d)) (fun g => List.rec (motive := fun _ => List Nat → Bool)
       (fun acc => k acc) (fun w _ ih acc => strictB (segFrom d Gs w (idF d)) fun g => ih (g :: acc))
       ws (g :: acc)) = _
-    rw [strictB_eq, matsK_eq d Gs k ws]
+    rw [SurjK.Pf.strictB_m, matsK_eq d Gs k ws]
     simp
 
 theorem pairsP_spec {d MA MAi MB MBi : Nat} {Gs : List Nat} :
@@ -249,7 +237,7 @@ theorem pairsP_spec {d MA MAi MB MBi : Nat} {Gs : List Nat} :
   | (w, t) :: ps, h, q, hq => by
     change andB (Nat.beq (wordFrom d MA MAi MB MBi t (segFrom d Gs w (idF d))) (idF d))
       (pairsP d MA MAi MB MBi Gs ps) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq with e | e
     · subst e
       exact Nat.eq_of_beq_eq_true h.1

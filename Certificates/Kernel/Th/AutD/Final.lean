@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.Spor.ChainKProof
 public import CFSG.Certificates.Kernel.Th.S.HswTC
 import CFSG.Certificates.Kernel.Th.SoundnessGen
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -25,49 +27,22 @@ abbrev Cn (p : Nat) : Prop := canonK 51 6 (mask 6) (51 * 6) p = true
 
 theorem sz : szOK 51 6 = true := by decide
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem andT {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem notAllNotB {n : Nat} {f : Nat → Bool} :
-    notB (allN n fun i => notB (f i)) = true ↔ ∃ i < n, f i = true := by
-  rw [notB_iff]
-  constructor
-  · intro h
-    by_contra hn
-    have : allN n (fun i => notB (f i)) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
-      cases hf : f i
-      · rfl
-      · exact absurd ⟨i, hi, hf⟩ hn
-    rw [this] at h
-    exact Bool.noConfusion h
-  · rintro ⟨i, hi, hf⟩
-    cases h : allN n (fun i => notB (f i))
-    · rfl
-    · have := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
-      rw [hf] at this
-      exact Bool.noConfusion this
-
 theorem allL_iff {α : Type} {l : List α} {f : α → Bool} : allL l f = l.all f := by
   induction l with
   | nil => rfl
   | cons a l ih =>
     change andB (f a) (allL l f) = (f a && l.all f)
-    rw [ih, andB_eq]
+    rw [ih, KernelCo1B.andB_eq_and]
 
 theorem beqU {p q : Nat} (hp : Cn p) (hq : Cn q) : (unpack 51 6 p == unpack 51 6 q) = Nat.beq p q :=
   CFSG.KC.L34KSnd.beq_unpack hp hq
 
-theorem idT : idTab 51 = unpack 51 6 (pidn 51 6) := idTab_unpack' sz
+theorem idT : idTab 51 = unpack 51 6 (pidn 51 6) := PEnum.idTab_unpack sz
 
 theorem cE : Cn (pidn 51 6) := canon_pidn sz
 
 theorem compU {p q : Nat} (hp : Cn p) (hq : Cn q) :
-    comp 51 (unpack 51 6 p) (unpack 51 6 q) = unpack 51 6 (pc p q) := comp_unpack' hp hq
+    comp 51 (unpack 51 6 p) (unpack 51 6 q) = unpack 51 6 (pc p q) := CFSG.KD.LQT.HO.comp_unp hp hq
 
 theorem cpc {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) := canonK_pcomp hp hq
 
@@ -120,13 +95,13 @@ theorem let_get {j : Nat} (hj : j < 6) : letArr[j]! = unpack 51 6 (L j) ∧ Cn (
   have hG := enum_parts.1
   have hk : ADE.k = 6 := by rw [← hG.1]; rfl
   obtain ⟨a, b⟩ := hG.2 j (by rw [hk]; exact hj)
-  obtain ⟨c, d, e⟩ := (by simpa only [andB_eq, Bool.and_eq_true] using
+  obtain ⟨c, d, e⟩ := (by simpa only [KernelCo1B.andB_eq_and, Bool.and_eq_true] using
     CFSG.KS.Raw.Orb.allN_iff.1 k_let j hj :
     canonK 51 6 (mask 6) (51 * 6) (LI j) = true ∧ Nat.beq (pc (L j) (LI j)) (pidn 51 6) = true ∧
       Nat.beq (pc (LI j) (L j)) (pidn 51 6) = true)
   refine ⟨a, b, ?_, c⟩
   unfold letInv
-  rw [map_get _ (by simp [letArr]; omega), a]
+  rw [CFSG.map_get! _ (by simp [letArr]; omega), a]
   exact invTab_eq_of_pcomp b c (Nat.eq_of_beq_eq_true d)
 
 theorem let_all : ∀ j < 6, letArr[j]! = unpack 51 6 (L j) ∧ Cn (L j) ∧
@@ -175,22 +150,22 @@ theorem E_get {i : Nat} (hi : i < 3456) : (dEnum ()).tabs[i]! = unpack 51 6 (ADE
 theorem pt_all {i : Nat} (hi : i < 3456) : pt i = true := by
   have hs : i / 384 < 9 := by omega
   have h := CFSG.KS.Raw.Orb.allN_iff.1 (pAll (i / 384) hs) (i % 384) (Nat.mod_lt _ (by decide))
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul 384 (i / 384)) (i % 384) = i := Nat.div_add_mod i 384
   rwa [e] at h
 
 theorem inv_parts {i : Nat} (hi : i < 3456) : Cn (pinv (ADE.T i)) ∧
     pc (ADE.T i) (pinv (ADE.T i)) = pidn 51 6 ∧ pc (pinv (ADE.T i)) (ADE.T i) = pidn 51 6 := by
-  have h := (andT (pt_all hi)).1
+  have h := (CFSG.KC.Co1LeafP.lp_andB (pt_all hi)).1
   unfold invK at h
-  rw [strictB_app, strictB_app] at h
-  obtain ⟨a, h⟩ := andT h
-  obtain ⟨b, c⟩ := andT h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨a, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨b, c⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c⟩
 
 theorem EI_get {i : Nat} (hi : i < 3456) : (dEnumInv ())[i]! = unpack 51 6 (pinv (ADE.T i)) := by
   unfold dEnumInv
-  rw [map_get _ (by rw [E_size]; exact hi), E_get hi]
+  rw [CFSG.map_get! _ (by rw [E_size]; exact hi), E_get hi]
   exact invTab_eq_of_pcomp (cT hi) (inv_parts hi).1 (inv_parts hi).2.1
 
 theorem EI_size : (dEnumInv ()).size = 3456 := by
@@ -209,10 +184,10 @@ theorem invs_ok : invsOK 51 (dEnum ()).tabs (dEnumInv ()) = true := by
 
 theorem pi_parts {k : Nat} (hk : k < 9) : (piArr.push iotaTab)[k]! = unpack 51 6 (PI k) ∧
     Cn (PI k) ∧ Cn (PII k) ∧ pc (PI k) (PII k) = pidn 51 6 ∧ pc (PII k) (PI k) = pidn 51 6 := by
-  obtain ⟨a, h⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 k_pi k hk)
-  obtain ⟨b, h⟩ := andT h
-  obtain ⟨c, h⟩ := andT h
-  obtain ⟨d, e⟩ := andT h
+  obtain ⟨a, h⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 k_pi k hk)
+  obtain ⟨b, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨c, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨d, e⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨unpack_eq_of_bindArrK a, b, c, Nat.eq_of_beq_eq_true d, Nat.eq_of_beq_eq_true e⟩
 
 theorem piTab_eq {k : OutD} (hk : outIdx k < 8) : piTab k = unpack 51 6 (PI (outIdx k)) := by
@@ -236,7 +211,7 @@ theorem pisInv_unpack {p q : Nat} (hp : Cn p) (hq : Cn q) (h : pc q p = pidn 51 
   unfold CFSG.ONSchreier.Native.pisInv
   rw [CFSG.KS.CH.allBelowN_iff']
   intro i hi
-  rw [CFSG.KC.BfsPin.unpack_get' hi, CFSG.KC.BfsPin.unpack_get' (canon_lt hp hi)]
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT (canon_lt hp hi)]
   have e : pg 6 (mask 6) q (pg 6 (mask 6) p i) = i := by
     rw [← pg_pcomp' hq hi]
     unfold pc at h
@@ -261,7 +236,7 @@ theorem pi_ok : piCheck () = true := by
   have hi := outIdx_lt hk
   obtain ⟨-, c1, c2, e1, -⟩ := pi_parts (k := outIdx k) (by omega)
   have hc := CFSG.KS.Raw.Orb.allN_iff.1 k_pic (outIdx k) hi
-  obtain ⟨hw, h0, h5⟩ := (by simpa only [andB_eq, Bool.and_eq_true] using hc :
+  obtain ⟨hw, h0, h5⟩ := (by simpa only [KernelCo1B.andB_eq_and, Bool.and_eq_true] using hc :
     allN 6 (fun j => Nat.beq (pc (pc (PII (outIdx k)) (L j)) (PI (outIdx k)))
       (wK L LI ((wYList.getD (outIdx k) []).getD j []))) = true ∧
     Nat.beq (pc (pc (PI (outIdx k)) (L 0)) (PII (outIdx k))) (L 0) = true ∧
@@ -322,7 +297,7 @@ theorem part_ok : partnerCheck () = true := by
       ⟨2, by decide, rfl, rfl, rfl⟩, ⟨3, by decide, rfl, rfl, rfl⟩]
   obtain ⟨t, htl, hkt, h0, h1⟩ := ht
   have h := CFSG.KS.Raw.Orb.allN_iff.1 k_part t htl
-  rw [strictB_app, strictB_app, hkt] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, hkt] at h
   obtain ⟨-, c0, c0i, -, -⟩ := pi_parts (k := t) (by omega)
   obtain ⟨-, c1, c1i, -, -⟩ := pi_parts (k := 4 + t) (by omega)
   dsimp only
@@ -354,7 +329,7 @@ theorem ord24_eq {x : Nat} (hx : Cn x) : ord24 (unpack 51 6 x) = ord24K x := by
   unfold ord24 ord24K
   rw [(tpow_unpack hx 24).1, (tpow_unpack hx 12).1, (tpow_unpack hx 8).1, idT,
     beqU (tpow_unpack hx 24).2 cE, beqU (tpow_unpack hx 12).2 cE, beqU (tpow_unpack hx 8).2 cE,
-    andB_eq, andB_eq, notB_eq, notB_eq, Bool.and_assoc]
+    KernelCo1B.andB_eq_and, KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_assoc]
 
 theorem decW_eq : ∀ w : List (Fin 8 × Bool),
     decW w.length (CFSG.KC.Th.Hsw.wordNat w) = w
@@ -451,7 +426,7 @@ theorem tests_eq {X Y XI YI : Nat} (cX : Cn X) (cY : Cn Y) (cXI : Cn XI) (cYI : 
 
 theorem hgen_ok : hGenCheck () = true := by
   unfold hGenCheck
-  obtain ⟨hw, ho, ht, -⟩ := (by simpa only [andB_eq, Bool.and_eq_true] using k_hgen :
+  obtain ⟨hw, ho, ht, -⟩ := (by simpa only [KernelCo1B.andB_eq_and, Bool.and_eq_true] using k_hgen :
     allN 6 (fun j => Nat.beq (wK (g2 (H 0) (H 1)) (g2 (HI 0) (HI 1)) (lW (Fin.ofNat 6 j))) (L j))
       = true ∧ ord24K (H 0) = true ∧ testK (H 0) (HI 0) (H 1) (HI 1) = true ∧ _)
   dsimp only
@@ -485,7 +460,7 @@ theorem invs_let : invsOK 51 letArr (letInv ()) = true := by
   rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro j hj
   obtain ⟨a, b, c, d⟩ := let_get hj
-  obtain ⟨-, -, e⟩ := (by simpa only [andB_eq, Bool.and_eq_true] using
+  obtain ⟨-, -, e⟩ := (by simpa only [KernelCo1B.andB_eq_and, Bool.and_eq_true] using
     CFSG.KS.Raw.Orb.allN_iff.1 k_let j hj :
     canonK 51 6 (mask 6) (51 * 6) (LI j) = true ∧ Nat.beq (pc (L j) (LI j)) (pidn 51 6) = true ∧
       Nat.beq (pc (LI j) (L j)) (pidn 51 6) = true)
@@ -529,7 +504,7 @@ theorem foundA {x : Nat} (hx : Cn x) :
       (penumRec 51 6 AOA.cnt AOA.T AOA.PL).tabs (unpack 51 6 x) = inOA x := by
   rw [Bool.eq_iff_iff, found_penumRec_iff oA_pt hx]
   unfold inOA
-  rw [notAllNotB, enum_parts.2.2.2.2.2.2.1]
+  rw [KernelLC.L34Bo.notAllNotB, enum_parts.2.2.2.2.2.2.1]
   exact ⟨fun ⟨q, hq, e⟩ => ⟨q, hq, by rw [e]; exact Nat.beq_refl x⟩,
     fun ⟨q, hq, e⟩ => ⟨q, hq, Nat.eq_of_beq_eq_true e⟩⟩
 
@@ -538,7 +513,7 @@ theorem foundB {x : Nat} (hx : Cn x) :
       (penumRec 51 6 AOB.cnt AOB.T AOB.PL).tabs (unpack 51 6 x) = inOB x := by
   rw [Bool.eq_iff_iff, found_penumRec_iff oB_pt hx]
   unfold inOB
-  rw [notAllNotB, enum_parts.2.2.2.2.2.2.2.1]
+  rw [KernelLC.L34Bo.notAllNotB, enum_parts.2.2.2.2.2.2.2.1]
   exact ⟨fun ⟨q, hq, e⟩ => ⟨q, hq, by rw [e]; exact Nat.beq_refl x⟩,
     fun ⟨q, hq, e⟩ => ⟨q, hq, Nat.eq_of_beq_eq_true e⟩⟩
 
@@ -549,10 +524,10 @@ theorem cover_ok : cover24Check () = true := by
   simp only [Bool.true_and]
   rw [CFSG.KS.BfsReplay.allBelow_iff, E_size]
   intro i hi
-  have h := (andT (pt_all hi)).2
-  rw [strictB_app] at h
+  have h := (CFSG.KC.Co1LeafP.lp_andB (pt_all hi)).2
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rw [E_get hi, ord24_eq (cT hi), foundA (cT hi), foundB (cT hi)]
-  simpa only [orB_eq, notB_eq, Bool.or_assoc] using h
+  simpa only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc] using h
 
 theorem outList_get {f : Nat} (hf : f < 8) :
     ∃ k ∈ outList, outIdx k = f := by
@@ -590,18 +565,18 @@ theorem pair_ok {i : Nat} (hi : i < 3456) {X XI : Nat} (cX : Cn X) (cXI : Cn XI)
           conjOK (dEnum ()).tabs[mi]! (dEnumInv ())[mi]! f.2.2 (unpack 51 6 (ADE.T i))) = true := by
     intro w hw
     unfold witK at hw
-    obtain ⟨-, hw⟩ := andT hw
-    rw [strictB_app, strictB_app] at hw
-    obtain ⟨hf, hw⟩ := andT hw
-    obtain ⟨hm, hw⟩ := andT hw
-    rw [strictB_app, strictB_app] at hw
-    obtain ⟨e1, e2⟩ := andT hw
+    obtain ⟨-, hw⟩ := CFSG.KC.Co1LeafP.lp_andB hw
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hw
+    obtain ⟨hf, hw⟩ := CFSG.KC.Co1LeafP.lp_andB hw
+    obtain ⟨hm, hw⟩ := CFSG.KC.Co1LeafP.lp_andB hw
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hw
+    obtain ⟨e1, e2⟩ := CFSG.KC.Co1LeafP.lp_andB hw
     have hf' := Nat.blt_eq.mp hf
     have hm' := Nat.blt_eq.mp hm
     obtain ⟨k, hk, hkf⟩ := outList_get hf'
     rw [List.any_eq_true]
     refine ⟨(k, twTab k 0, twTab k 1), by unfold twList; exact List.mem_map_of_mem hk, ?_⟩
-    rw [CFSG.KC.L34KSnd.anyBelow_iff]
+    rw [MaxD2.anyBelow_iff]
     refine ⟨_, by rw [E_size]; exact hm', ?_⟩
     have cm := cT hm'
     have cmi := (inv_parts hm').1
@@ -614,7 +589,7 @@ theorem pair_ok {i : Nat} (hi : i < 3456) {X XI : Nat} (cX : Cn X) (cXI : Cn XI)
   rcases h with h | h <;>
   · cases ht : testK X XI (ADE.T i) (pinv (ADE.T i))
     · rfl
-    · rw [ht, orB_eq, notB_eq] at h
+    · rw [ht, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at h
       simp only [Bool.not_true, Bool.false_or] at h
       simp only [Bool.not_true, Bool.false_or]
       exact key _ h
@@ -625,10 +600,10 @@ theorem aut_pt {i : Nat} (hi : i < 3456) : autK i 0 = true ∧ autK i 1 = true :
     have h1 := aAll (i / 128) hs
     unfold aSl at h1
     exact h1) (i % 128) (Nat.mod_lt _ (by decide))
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul 128 (i / 128)) (i % 128) = i := Nat.div_add_mod i 128
   rw [e] at h
-  exact andT h
+  exact CFSG.KC.Co1LeafP.lp_andB h
 
 theorem aut_ok : autCheck () = true := by
   unfold autCheck
@@ -637,14 +612,9 @@ theorem aut_ok : autCheck () = true := by
   intro i hi
   obtain ⟨h0, h1⟩ := aut_pt hi
   unfold autK at h0 h1
-  simp only [strictB_app] at h0 h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h0 h1
   rw [Bool.and_eq_true, h0_eq, hi0_eq, x1_eq, x1i_eq]
   exact ⟨pair_ok hi cH0 cHI0 (Or.inl h0), pair_ok hi cX1 cX1I (Or.inr h1)⟩
-
-theorem autD_true : piCheck () = true ∧ iotaCheck () = true ∧ partnerCheck () = true ∧
-    hGenCheck () = true ∧ invsOK 51 (dEnum ()).tabs (dEnumInv ()) = true ∧
-    cover24Check () = true ∧ autCheck () = true :=
-  ⟨pi_ok, iota_ok, part_ok, hgen_ok, invs_ok, cover_ok, aut_ok⟩
 
 end CertificateChecks.KernelTh.AutD
 

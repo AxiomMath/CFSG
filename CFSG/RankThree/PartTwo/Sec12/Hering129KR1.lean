@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KLie
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KSLIso
 public import CFSG.RankThree.PartTwo.Sec12.Hering129LRank
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HEnd
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -86,7 +87,7 @@ theorem d4_p_eq_two_of_cfg (h1 : Sec4.Item4_1LargePrime) {A L K S : Subgroup G} 
   have hθ : aschbacherSolvableCore 3 K = CFSG.pCore 2 K :=
     Hering129KOut.aschbacherSolvableCore_eq_pCore_two hG
   obtain ⟨-, -, -, hb1, -⟩ := cfg.point_facts
-  have hS4 := Hering129L.sectionFourHyp_quot_of_mem_thetaComponentsAt h1
+  have hS4 := Hering129C.sectionFourHyp_quot h1
     cfg.std.toTheoremFourHyp hb1 cfg.hK
   exact Hering129L.p_eq_two_of_sectionFourHyp_d4
     (Sec4.Census.sectionFourHyp_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ) hS4) hG

@@ -8,6 +8,13 @@ public import CFSG.RankThree.S4Free.Stellmacher24Sz
 public import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 public import CFSG.CGT.Timmesfeld75.Core214Proof
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3Tools
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
@@ -52,17 +59,6 @@ theorem BorelData.of_mulEquiv {L M : Type} [Group L] [Group M] (e : L ≃* M) {q
     refine ⟨k, e.injective ?_⟩
     simpa using hk
 
-private theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  exact ⟨2 ^ m - 1, by omega⟩
-
-private theorem pow_of_mem_zpowers {G : Type*} [Group G] [Finite G] {h d : G}
-    (hd : d ∈ zpowers h) : ∃ k : ℕ, h ^ k = d := by
-  rw [← mem_powers_iff_mem_zpowers] at hd
-  exact hd
-
 private theorem exists_ne_of_card {G : Type*} [Group G] [Finite G] {Z : Subgroup G}
     (hZ : 2 < Nat.card Z) {u : G} (_hu : u ∈ Z) (hu2 : u ^ 2 = 1) :
     ∃ w ∈ Z, w ≠ 1 ∧ w ≠ u := by
@@ -77,7 +73,7 @@ private theorem exists_ne_of_card {G : Type*} [Group G] [Finite G] {Z : Subgroup
   have := orderOf_le_of_pow_eq_one (by norm_num) hu2
   omega
 
-private theorem fix_of_transitive {G : Type*} [Group G] [Finite G] {Z : Subgroup G} {h : G}
+public theorem fix_of_transitive {G : Type*} [Group G] [Finite G] {Z : Subgroup G} {h : G}
     (hZ : 2 < Nat.card Z) (hZ2 : ∀ z ∈ Z, z ^ 2 = 1)
     (htr : ∀ z ∈ Z, z ≠ 1 → ∀ w ∈ Z, w ≠ 1 → ∃ k : ℕ, h ^ k * z * (h ^ k)⁻¹ = w) :
     ∀ z ∈ Z, h * z * h⁻¹ = z → z = 1 := by
@@ -114,7 +110,7 @@ theorem borelData_psl2 {n : ℕ} (hn : 2 ≤ n) :
       ∃ k : ℕ, (g : P) ^ k * z * ((g : P) ^ k)⁻¹ = w := by
     intro z hz hz1 w hw hw1
     obtain ⟨d, hd, -⟩ := huniq z hz hz1 w hw hw1
-    obtain ⟨k, hk⟩ := pow_of_mem_zpowers (hg d)
+    obtain ⟨k, hk⟩ := exists_pow_eq_of_mem_zpowers (hg d)
     exact ⟨k, by rw [← hd, ← hk]; simp⟩
   refine ⟨U, hU2, hUc, fun x hx => ?_, g, ?_, ?_, fix_of_transitive (hUc ▸ hq) hU2 htr, htr⟩
   ·
@@ -134,21 +130,7 @@ theorem borelData_psl2 {n : ℕ} (hn : 2 ≤ n) :
   · have hle : D ≤ normalizer ((U : Subgroup P) : Set P) := hsup ▸ le_sup_right
     exact hle g.2
   · rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hDc]
-    exact odd_two_pow_sub_one (by omega)
-
-private theorem conj_mem_inf_centralizer {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (S : Set G)) {z : G} (hz : z ∈ S ⊓ centralizer (S : Set G)) :
-    g * z * g⁻¹ ∈ S ⊓ centralizer (S : Set G) := by
-  rw [mem_normalizer_iff] at hg
-  refine Subgroup.mem_inf.mpr ⟨(hg z).mp hz.1, mem_centralizer_iff.mpr fun s hs => ?_⟩
-  have hs' : g⁻¹ * s * g ∈ S := by
-    have := (hg (g⁻¹ * s * g)).mpr
-    apply this
-    simpa [mul_assoc] using hs
-  have hc := (mem_centralizer_iff.mp hz.2) _ hs'
-  calc s * (g * z * g⁻¹) = g * ((g⁻¹ * s * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * s * g)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * s := by group
+    exact odd_two_pow_sub_one' (by omega)
 
 theorem borelData_sz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {X : Type} [Group X] [Finite X]
@@ -167,7 +149,7 @@ theorem borelData_sz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
   have htr : ∀ z ∈ Z, z ≠ 1 → ∀ w ∈ Z, w ≠ 1 → ∃ k : ℕ, (g : X) ^ k * z * ((g : X) ^ k)⁻¹ = w := by
     intro z hz hz1 w hw hw1
     obtain ⟨t, ht, htw⟩ := htrT z hz w hw hz1 hw1
-    obtain ⟨k, hk⟩ := pow_of_mem_zpowers (hg ⟨t, ht⟩)
+    obtain ⟨k, hk⟩ := exists_pow_eq_of_mem_zpowers (hg ⟨t, ht⟩)
     exact ⟨k, by rw [← htw, ← show ((g : X) ^ k) = t from by simpa using congrArg Subtype.val hk]⟩
   have hZ2 : ∀ z ∈ Z, z ^ 2 = 1 := by
     obtain ⟨⟨u, huZ⟩, hu⟩ := exists_prime_orderOf_dvd_card' (G := Z) 2
@@ -180,7 +162,7 @@ theorem borelData_sz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
     obtain ⟨k, hk⟩ := htr u huZ hu1 z hz hz1
     rw [← hk, conj_pow, ← hu, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
   have hgN : (g : X) ∈ normalizer ((S : Subgroup X) : Set X) := by
-    rw [← hsup]; exact mem_sup_right g.2
+    rw [← hsup]; exact Subgroup.mem_sup_right g.2
   refine ⟨Z, hZ2, hZc, fun x hx => ?_, g, ?_, ?_, fix_of_transitive (hZc ▸ hq) hZ2 htr, htr⟩
   ·
     have hxp : IsPGroup 2 (zpowers x) :=
@@ -196,12 +178,12 @@ theorem borelData_sz {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
   · rw [mem_normalizer_iff]
     intro n
     constructor
-    · exact conj_mem_inf_centralizer hgN
+    · exact conj_mem_inf_centralizer_of_mem_normalizer hgN
     · intro hn
-      have := conj_mem_inf_centralizer (inv_mem hgN) hn
+      have := conj_mem_inf_centralizer_of_mem_normalizer (inv_mem hgN) hn
       rwa [show (g : X)⁻¹ * ((g : X) * n * (g : X)⁻¹) * (g : X)⁻¹⁻¹ = n by group] at this
   · rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hTc]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
 
 theorem borelData_of_isL2OrSz {L : Type} [Group L] [Finite L]
     {n : ℕ} (hn : 1 < n) (hL : CFSG.LocalAnalysis.WeakClosure81.SevenK.IsL2OrSz L n) :
@@ -329,28 +311,6 @@ theorem le_center_of_hyperplane_count {Y : Type} [Group Y] [Finite Y] {D : Set Y
 
 open CFSG.Open Subgroup
 
-private theorem card_le_four {Y : Type} [Group Y] [Finite Y] {S : Subgroup Y} {a b c e : Y}
-    (h : ∀ x ∈ S, x = a ∨ x = b ∨ x = c ∨ x = e) : Nat.card S ≤ 4 := by
-  classical
-  have hsub : (S : Set Y) ⊆ ({a, b, c, e} : Set Y) := fun x hx => by
-    rcases h x hx with h | h | h | h <;> simp [h]
-  calc Nat.card S = (S : Set Y).ncard := (Nat.card_coe_set_eq _)
-    _ ≤ ({a, b, c, e} : Set Y).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ 4 := by
-      refine (Set.ncard_insert_le _ _).trans ?_
-      refine (Nat.succ_le_succ (Set.ncard_insert_le _ _)).trans ?_
-      refine (Nat.succ_le_succ (Nat.succ_le_succ (Set.ncard_insert_le _ _))).trans ?_
-      simp
-
-private theorem card_le_two {Y : Type} [Group Y] [Finite Y] {S : Subgroup Y} {a b : Y}
-    (h : ∀ x ∈ S, x = a ∨ x = b) : Nat.card S ≤ 2 := by
-  classical
-  have hsub : (S : Set Y) ⊆ ({a, b} : Set Y) := fun x hx => by
-    rcases h x hx with h | h <;> simp [h]
-  calc Nat.card S = (S : Set Y).ncard := (Nat.card_coe_set_eq _)
-    _ ≤ ({a, b} : Set Y).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ 2 := (Set.ncard_insert_le _ _).trans (by simp)
-
 private theorem pow_conj_mem {Y : Type} [Group Y] {S : Set Y} {t : Y}
     (hS : ∀ x ∈ S, t * x * t⁻¹ ∈ S) (k : ℕ) : ∀ x ∈ S, t ^ k * x * (t ^ k)⁻¹ ∈ S := by
   induction k with
@@ -361,7 +321,7 @@ private theorem pow_conj_mem {Y : Type} [Group Y] {S : Set Y} {t : Y}
     rwa [show t * (t ^ k * x * (t ^ k)⁻¹) * t⁻¹ = t ^ (k + 1) * x * (t ^ (k + 1))⁻¹ by
       rw [pow_succ']; group] at this
 
-private theorem pow_conj_fix {Y : Type} [Group Y] {t c : Y} (h : t * c * t⁻¹ = c) (k : ℕ) :
+public theorem pow_conj_fix {Y : Type} [Group Y] {t c : Y} (h : t * c * t⁻¹ = c) (k : ℕ) :
     t ^ k * c * (t ^ k)⁻¹ = c := by
   induction k with
   | zero => simp
@@ -424,7 +384,7 @@ theorem residual_of_one_outside {Y : Type} [Group Y] [Finite Y] {T C T₁ H : Su
   have hother : ∃ v ∈ T₁, v ≠ 1 ∧ v ≠ u := by
     by_contra hcon
     push Not at hcon
-    have : Nat.card T₁ ≤ 2 := card_le_two (a := 1) (b := u) fun v hv => by
+    have : Nat.card T₁ ≤ 2 := RankThree.GF2n.Tim77.sec53t_card_le_two (a := 1) (b := u) fun v hv => by
       by_cases h1 : v = 1
       · exact Or.inl h1
       · exact Or.inr (hcon v hv h1)
@@ -450,7 +410,7 @@ theorem residual_of_one_outside {Y : Type} [Group Y] [Finite Y] {T C T₁ H : Su
       by_contra h
       push Not at h
       exact hyH (hyH' y hy v hv hv1 hvu h.1 h.2)
-    have : Nat.card T₁ ≤ 4 := card_le_four (a := 1) (b := u) (c := y⁻¹) (e := u * y⁻¹)
+    have : Nat.card T₁ ≤ 4 := GH74.GLS.Stage2.Local.P27.L4.card_le_four (p := 1) (q := u) (r := y⁻¹) (s := u * y⁻¹)
       fun v hv => by
         by_cases h1 : v = 1
         · exact Or.inl h1
@@ -483,36 +443,13 @@ theorem residual_of_one_outside {Y : Type} [Group Y] [Finite Y] {T C T₁ H : Su
   obtain ⟨w, hw, hw1, hwy⟩ : ∃ w ∈ T₁, w ≠ 1 ∧ w * y ≠ 1 := by
     by_contra hcon
     push Not at hcon
-    have : Nat.card T₁ ≤ 2 := card_le_two (a := 1) (b := y⁻¹) fun w hw => by
+    have : Nat.card T₁ ≤ 2 := RankThree.GF2n.Tim77.sec53t_card_le_two (a := 1) (b := y⁻¹) fun w hw => by
       by_cases h1 : w = 1
       · exact Or.inl h1
       · exact Or.inr (eq_inv_of_mul_eq_one_left (hcon w hw h1))
     omega
   have := H.mul_mem (H.inv_mem (hc'H w hw hw1)) (hc'H (w * y) (T₁.mul_mem hw hy) hwy)
   rwa [show (c' * w)⁻¹ * (c' * (w * y)) = y by group] at this
-
-private theorem mem_four_of_card {Y : Type} [Group Y] [Finite Y] {S : Subgroup Y}
-    (hS : Nat.card S = 4) {a b c e : Y} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (he : e ∈ S)
-    (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) :
-    ∀ x ∈ S, x = a ∨ x = b ∨ x = c ∨ x = e := by
-  classical
-  intro x hx
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h1, h2, h3, h4⟩ := hcon
-  have hsub : ({x, a, b, c, e} : Set Y) ⊆ (S : Set Y) := by
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl | rfl | rfl | rfl <;> assumption
-  have h5 : ({x, a, b, c, e} : Set Y).ncard = 5 := by
-    rw [Set.ncard_insert_of_notMem (by simp [h1, h2, h3, h4]),
-      Set.ncard_insert_of_notMem (by simp [hab, hac, hae]),
-      Set.ncard_insert_of_notMem (by simp [hbc, hbe]),
-      Set.ncard_insert_of_notMem (by simp [hce]), Set.ncard_singleton]
-  have := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h5, ← Nat.card_coe_set_eq] at this
-  change 5 ≤ Nat.card S at this
-  omega
 
 theorem exists_isFrame_of_residual {Y : Type} [Group Y] [Finite Y] {T₁ : Subgroup Y}
     {t s c u : Y} (hT₁2 : ∀ x ∈ T₁, x ^ 2 = 1) (hcard : Nat.card T₁ = 4) (hc2 : c ^ 2 = 1)
@@ -559,7 +496,7 @@ theorem exists_isFrame_of_residual {Y : Type} [Group Y] [Finite Y] {T₁ : Subgr
     apply hu1
     calc u = u * u' * u'⁻¹ := by group
       _ = 1 := by rw [← hwdef, h, mul_inv_cancel]
-  have hT₁eq := mem_four_of_card hcard (one_mem _) hu hu' hw (Ne.symm hu1) (Ne.symm hu'1)
+  have hT₁eq := GH74.GLS.Stage4.Rest.t2_omega1_mem_of_card_four hcard (one_mem _) hu hu' hw (Ne.symm hu1) (Ne.symm hu'1)
     (Ne.symm hw1) (Ne.symm hu'u) (Ne.symm hwu) (Ne.symm hwu')
   set u'' := t * u' * t⁻¹ with hu''def
   have hu'' : u'' ∈ T₁ := htT₁ u' hu'
@@ -614,52 +551,6 @@ theorem exists_isFrame_of_residual {Y : Type} [Group Y] [Finite Y] {T₁ : Subgr
 open CFSG.Open Subgroup
 open CFSG.Timmesfeld.Bridge.Asc72
 
-private theorem isConj_conj {Y : Type} [Group Y] {s x : Y} (h : IsConj s x) (g : Y) :
-    IsConj s (g * x * g⁻¹) :=
-  h.trans (isConj_iff.mpr ⟨g, rfl⟩)
-
-private theorem comm_of_sq {Y : Type} [Group Y] {T : Subgroup Y} (hT2 : ∀ x ∈ T, x ^ 2 = 1) :
-    ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
-  intro x hx y hy
-  have h1 := hT2 x hx
-  have h2 := hT2 y hy
-  have h3 := hT2 (x * y) (T.mul_mem hx hy)
-  rw [sq] at h1 h2 h3
-  have ix : x⁻¹ = x := inv_eq_of_mul_eq_one_right h1
-  have iy : y⁻¹ = y := inv_eq_of_mul_eq_one_right h2
-  have ixy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h3
-  rw [← ixy, mul_inv_rev, ix, iy]
-
-private theorem pow_conj_fix' {Y : Type*} [Group Y] {t c : Y} (h : t * c * t⁻¹ = c) (k : ℕ) :
-    t ^ k * c * (t ^ k)⁻¹ = c := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc t ^ (k + 1) * c * (t ^ (k + 1))⁻¹ = t * (t ^ k * c * (t ^ k)⁻¹) * t⁻¹ := by
-          rw [pow_succ']; group
-      _ = c := by rw [ih, h]
-
-private theorem fpf_of_transitive {G : Type*} [Group G] [Finite G] {Z : Subgroup G} {h : G}
-    (hZ : 2 < Nat.card Z) (hZ2 : ∀ z ∈ Z, z ^ 2 = 1)
-    (htr : ∀ z ∈ Z, z ≠ 1 → ∀ w ∈ Z, w ≠ 1 → ∃ k : ℕ, h ^ k * z * (h ^ k)⁻¹ = w) :
-    ∀ z ∈ Z, h * z * h⁻¹ = z → z = 1 := by
-  intro z hz hzh
-  by_contra hz1
-  obtain ⟨w, hw, hw1, hwz⟩ : ∃ w ∈ Z, w ≠ 1 ∧ w ≠ z := by
-    by_contra hcon
-    push Not at hcon
-    have hle : Z ≤ zpowers z := fun w hw => by
-      by_cases h1 : w = 1
-      · rw [h1]; exact one_mem _
-      · rw [hcon w hw h1]; exact mem_zpowers z
-    have hc := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers] at hc
-    have := orderOf_le_of_pow_eq_one (by norm_num) (hZ2 z hz)
-    omega
-  obtain ⟨k, hk⟩ := htr z hz hz1 w hw hw1
-  rw [pow_conj_fix' hzh k] at hk
-  exact hwz hk.symm
-
 theorem le_center_or_frame_of_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
     (hD : IsOddTransp {x : Y | IsConj s x}) (hs : normalClosure ({s} : Set Y) = ⊤)
     (hZ : fusionZStar Y ≠ ⊤) {n : ℕ} (hn : 2 ≤ n) {T C T₁ : Subgroup Y} {t : Y}
@@ -675,13 +566,13 @@ theorem le_center_or_frame_of_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
       (n = 2 ∧ ∃ d₁ d₂ d₃ t' : Y, CFSG.LocalAnalysis.WeakClosure81.OddCentral.IsFrame s d₁ d₂ d₃ t') := by
   classical
   set D : Set Y := {x : Y | IsConj s x} with hDdef
-  have hDc : ∀ x ∈ D, ∀ g : Y, g * x * g⁻¹ ∈ D := fun x hx g => isConj_conj hx g
+  have hDc : ∀ x ∈ D, ∀ g : Y, g * x * g⁻¹ ∈ D := fun x hx g => isConj_conj_of hx g
   have hgen : closure D = ⊤ := by
     rw [← hs, normalClosure]
     congr 1
     ext x
     simp [D, Group.mem_conjugatesOfSet_iff]
-  have hTcomm := comm_of_sq hT2
+  have hTcomm := sq_eq_one_comm hT2
   have hDZ : ∀ x ∈ D, x ∉ fusionZStar Y := by
     intro x hx
     obtain ⟨g, rfl⟩ := isConj_iff.mp hx
@@ -694,7 +585,7 @@ theorem le_center_or_frame_of_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
     rw [hcard]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hfpf := fpf_of_transitive h4 hT₁2 htr
+  have hfpf := fix_of_transitive h4 hT₁2 htr
   have htT : ∀ x ∈ T, t * x * t⁻¹ ∈ T := by
     intro x hx
     obtain ⟨c, hc, u, hu, rfl⟩ := hdec x hx
@@ -781,37 +672,6 @@ theorem sq_eq_one_of_mem_closure {Y : Type} [Group Y] {S : Set Y}
   | mul a b ha hb iha ihb => rw [(hc a ha b hb).mul_pow, iha, ihb, one_mul]
   | inv a _ iha => rw [inv_pow, iha, inv_one]
 
-private theorem commT {Y : Type} [Group Y] {T : Subgroup Y} (hT2 : ∀ x ∈ T, x ^ 2 = 1) :
-    ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
-  intro x hx y hy
-  have h1 := hT2 x hx
-  have h2 := hT2 y hy
-  have h3 := hT2 (x * y) (T.mul_mem hx hy)
-  rw [sq] at h1 h2 h3
-  have ix : x⁻¹ = x := inv_eq_of_mul_eq_one_right h1
-  have iy : y⁻¹ = y := inv_eq_of_mul_eq_one_right h2
-  have ixy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h3
-  rw [← ixy, mul_inv_rev, ix, iy]
-
-private theorem pow_conj_mem' {Y : Type} [Group Y] {T : Subgroup Y} {t : Y}
-    (htT : ∀ x ∈ T, t * x * t⁻¹ ∈ T) (k : ℕ) : ∀ x ∈ T, t ^ k * x * (t ^ k)⁻¹ ∈ T := by
-  induction k with
-  | zero => intro x hx; simpa using hx
-  | succ k ih =>
-    intro x hx
-    have := htT _ (ih x hx)
-    rwa [show t * (t ^ k * x * (t ^ k)⁻¹) * t⁻¹ = t ^ (k + 1) * x * (t ^ (k + 1))⁻¹ by
-      rw [pow_succ']; group] at this
-
-private theorem pow_conj_fix'' {Y : Type} [Group Y] {t c : Y} (h : t * c * t⁻¹ = c) (k : ℕ) :
-    t ^ k * c * (t ^ k)⁻¹ = c := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc t ^ (k + 1) * c * (t ^ (k + 1))⁻¹ = t * (t ^ k * c * (t ^ k)⁻¹) * t⁻¹ := by
-          rw [pow_succ']; group
-      _ = c := by rw [ih, h]
-
 theorem exists_t_complement {Y : Type} [Group Y] [Finite Y] {T C : Subgroup Y} {t : Y}
     (hT2 : ∀ x ∈ T, x ^ 2 = 1) (_hCT : C ≤ T) (htT : ∀ x ∈ T, t * x * t⁻¹ ∈ T)
     (htC : ∀ c ∈ C, t * c * t⁻¹ = c) (hodd : Odd (orderOf t))
@@ -819,7 +679,7 @@ theorem exists_t_complement {Y : Type} [Group Y] [Finite Y] {T C : Subgroup Y} {
     ∃ T₁ : Subgroup Y, T₁ ≤ T ∧ C ⊓ T₁ = ⊥ ∧ (∀ x ∈ T, ∃ c ∈ C, ∃ u ∈ T₁, x = c * u) ∧
       ∀ u ∈ T₁, t * u * t⁻¹ ∈ T₁ := by
   classical
-  have hcomm := commT hT2
+  have hcomm := sq_eq_one_comm hT2
   let : CommGroup T :=
     { (inferInstance : Group T) with mul_comm := fun a b => Subtype.ext (hcomm a a.2 b b.2) }
   have htkT := pow_conj_mem' htT
@@ -876,7 +736,7 @@ theorem exists_t_complement {Y : Type} [Group Y] [Finite Y] {T C : Subgroup Y} {
   have hNid : ∀ x : T, (x : Y) ∈ C → N x = x := by
     intro x hx
     show f x = x
-    have hgx : ∀ k, g x k = x := fun k => Subtype.ext (pow_conj_fix'' (htC x hx) k)
+    have hgx : ∀ k, g x k = x := fun k => Subtype.ext (pow_conj_fix (htC x hx) k)
     simp only [f, hgx, Finset.prod_const, Finset.card_range]
     obtain ⟨m, hm⟩ := hodd
     rw [hm, pow_succ, pow_mul, show x ^ 2 = 1 from Subtype.ext (by simpa using hT2 x x.2),
@@ -898,38 +758,6 @@ theorem exists_t_complement {Y : Type} [Group Y] [Finite Y] {T C : Subgroup Y} {
     refine ⟨τ x, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker] at hx ⊢
     rw [hNτ, hx, map_one]
-
-private theorem fpf_of_transitive' {G : Type*} [Group G] [Finite G] {Z : Subgroup G} {h : G}
-    (hZ : 2 < Nat.card Z) (hZ2 : ∀ z ∈ Z, z ^ 2 = 1)
-    (htr : ∀ z ∈ Z, z ≠ 1 → ∀ w ∈ Z, w ≠ 1 → ∃ k : ℕ, h ^ k * z * (h ^ k)⁻¹ = w) :
-    ∀ z ∈ Z, h * z * h⁻¹ = z → z = 1 := by
-  intro z hz hzh
-  by_contra hz1
-  obtain ⟨w, hw, hw1, hwz⟩ : ∃ w ∈ Z, w ≠ 1 ∧ w ≠ z := by
-    by_contra hcon
-    push Not at hcon
-    have hle : Z ≤ zpowers z := fun w hw => by
-      by_cases h1 : w = 1
-      · rw [h1]; exact one_mem _
-      · rw [hcon w hw h1]; exact mem_zpowers z
-    have hc := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers] at hc
-    have := orderOf_le_of_pow_eq_one (by norm_num) (hZ2 z hz)
-    omega
-  obtain ⟨k, hk⟩ := htr z hz hz1 w hw hw1
-  have hfix : ∀ k : ℕ, h ^ k * z * (h ^ k)⁻¹ = z := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc h ^ (k + 1) * z * (h ^ (k + 1))⁻¹ = h * (h ^ k * z * (h ^ k)⁻¹) * h⁻¹ := by
-            rw [pow_succ']; group
-        _ = z := by rw [ih, hzh]
-  rw [hfix k] at hk
-  exact hwz hk.symm
-
-private theorem conj_mul_conj {G : Type*} [Group G] (a b v : G) :
-    a * b * v * (a * b)⁻¹ = a * (b * v * b⁻¹) * a⁻¹ := by group
 
 theorem exists_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
     (hD : IsOddTransp {x : Y | IsConj s x}) (hs : normalClosure ({s} : Set Y) = ⊤)
@@ -953,7 +781,7 @@ theorem exists_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hZh3 : 2 < Nat.card Zh := by omega
-  have hZhcomm := commT hZh2
+  have hZhcomm := sq_eq_one_comm hZh2
   have hDc : ∀ x ∈ D, ∀ g : Y, g * x * g⁻¹ ∈ D := fun x hx g =>
     (show IsConj s x from hx).trans (isConj_iff.mpr ⟨g, rfl⟩)
   have hZne : Z ≠ ⊤ := by
@@ -1049,7 +877,7 @@ theorem exists_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
   have hhhpow : ∀ j : ℕ, ∀ v ∈ Zh, hh ^ j * v * (hh ^ j)⁻¹ ∈ Zh := fun j v hv =>
     (mem_normalizer_iff.mp (pow_mem hhhN j) v).mp hv
   have hh₀N : h₀ ∈ CFSG.RankThree.PartTwo.Sec21.FF79.Nor RR :=
-    CFSG.RankThree.PartTwo.Sec21.FF79.L41.mem_nor_of_forall fun y hy => by
+    StandardType.GGFF.mem_nor_of_conj_mem fun y hy => by
       show π (h₀ * y * h₀⁻¹) ∈ Zh
       rw [hπconj]
       have : π h₀ = hh := hh₀
@@ -1099,7 +927,7 @@ theorem exists_torus {Y : Type} [Group Y] [Finite Y] {s : Y}
     rw [hπt, hpowact _ u hu, ← mul_assoc, pow_mul, hjj]
     exact hk
   have hfpfπ : ∀ v ∈ Zh, π t * v * (π t)⁻¹ = v → v = 1 := by
-    have := fpf_of_transitive' (h := π t) hZh3 hZh2 (fun u hu hu1 v hv hv1 => by
+    have := fix_of_transitive (h := π t) hZh3 hZh2 (fun u hu hu1 v hv hv1 => by
       obtain ⟨K, hK⟩ := htrπ u hu hu1 v hv hv1
       exact ⟨K, by rw [← map_pow]; exact hK⟩)
     exact this

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarSetup
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,7 +21,7 @@ omit [Finite G] in
 theorem mem_normalizer_omegaOneZ_inf {g : G} (hgQ : g ∈ Subgroup.normalizer (Q : Set G))
     (hgY : g ∈ Subgroup.normalizer (Y₁ : Set G)) :
     g ∈ Subgroup.normalizer ((omegaOneZ p Q ⊓ Y₁ : Subgroup G) : Set G) :=
-  le_normalizer_inf (Subgroup.zpowers_le.mpr (normalizer_le_normalizer_omegaOneZ p Q hgQ))
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (normalizer_le_normalizer_omegaOneZ p Q hgQ))
     (Subgroup.zpowers_le.mpr hgY) (Subgroup.mem_zpowers g)
 
 theorem Sec17Data.zpowers_conj_s (h415 : Sec4.Item4_15) (h1721 : Item1721)

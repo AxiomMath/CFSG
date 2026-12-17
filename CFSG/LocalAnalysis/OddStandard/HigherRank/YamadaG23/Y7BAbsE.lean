@@ -15,21 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf {x : G} {H K : Subgroup G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj x).injective, hH, hK]
-
-theorem mem_normalizer_sup {x : G} {H K : Subgroup G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup _ _ _, hH, hK]
-
-theorem mem_normalizer_commutator {x : G} {H K : Subgroup G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
 theorem mem_normalizer_centralizer {x : G} {K : Subgroup G} (hK : x ∈ normalizer (K : Set G)) :
     x ∈ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -65,24 +50,6 @@ theorem mem_normalizer_normalizer {x : G} {K : Subgroup G} (hK : x ∈ normalize
       ((normalizer (K : Set G)).inv_mem hK) hy) hK
     rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at h
 
-private theorem conj_mem_centralizerSection {K M : Subgroup G} {x c : G}
-    (hK : x ∈ normalizer (K : Set G)) (hM : x ∈ normalizer (M : Set G))
-    (hc : c ∈ centralizerSection K M) : x * c * x⁻¹ ∈ centralizerSection K M := by
-  obtain ⟨hcK, hcM, hc⟩ := hc
-  refine ⟨?_, ?_, ?_⟩
-  · exact (normalizer (K : Set G)).mul_mem ((normalizer (K : Set G)).mul_mem hK hcK)
-      ((normalizer (K : Set G)).inv_mem hK)
-  · exact (normalizer (M : Set G)).mul_mem ((normalizer (M : Set G)).mul_mem hM hcM)
-      ((normalizer (M : Set G)).inv_mem hM)
-  · intro k hk
-    have hk' : x⁻¹ * k * x ∈ K := (Subgroup.mem_normalizer_iff''.mp hK k).mp hk
-    have hcomm : ⁅x⁻¹ * k * x, c⁆ ∈ M := hc _ hk'
-    have hconj : x * ⁅x⁻¹ * k * x, c⁆ * x⁻¹ ∈ M :=
-      (Subgroup.mem_normalizer_iff.mp hM _).mp hcomm
-    have heq : ⁅k, x * c * x⁻¹⁆ = x * ⁅x⁻¹ * k * x, c⁆ * x⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rwa [heq]
-
 theorem mem_normalizer_centralizerSection {x : G} {K M : Subgroup G}
     (hK : x ∈ normalizer (K : Set G)) (hM : x ∈ normalizer (M : Set G)) :
     x ∈ normalizer ((centralizerSection K M : Subgroup G) : Set G) := by
@@ -90,11 +57,11 @@ theorem mem_normalizer_centralizerSection {x : G} {K M : Subgroup G}
   intro c
   constructor
   · intro hc
-    exact conj_mem_centralizerSection hK hM hc
+    exact Solomon75.ctl_conj_mem_cs hK hM hc
   · intro hc
     have hK' : x⁻¹ ∈ normalizer (K : Set G) := (normalizer (K : Set G)).inv_mem hK
     have hM' : x⁻¹ ∈ normalizer (M : Set G) := (normalizer (M : Set G)).inv_mem hM
-    have h := conj_mem_centralizerSection hK' hM' hc
+    have h := Solomon75.ctl_conj_mem_cs hK' hM' hc
     rwa [show x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c by group] at h
 
 theorem mem_normalizer_pCoreOf {p : ℕ} {x : G} {K : Subgroup G}
@@ -118,21 +85,6 @@ theorem mem_normalizer_pCoreOf {p : ℕ} {x : G} {K : Subgroup G}
   unfold pCoreOf
   rw [Subgroup.map_map, hfac, ← Subgroup.map_map, CFSG.pCore_map_iso p e]
 
-theorem mem_normalizer_zpowers {x t : G} (h : x * t * x⁻¹ = t) :
-    x ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hxt : (MulAut.conj x : G →* G) t = t := by
-    change (MulAut.conj x) t = t
-    rw [MulAut.conj_apply]
-    exact h
-  rw [MonoidHom.map_zpowers, hxt]
-
-theorem le_normalizer_of_relIndex_two {W M : Subgroup G} (hMW : M ≤ W) (h2 : M.relIndex W = 2) :
-    W ≤ normalizer (M : Set G) := by
-  have h2' : (M.subgroupOf W).index = 2 := h2
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hMW).mp
-    (Subgroup.normal_of_index_eq_two h2')
-
 theorem mem_or_mem_of_relIndex_two {W M : Subgroup G} (_hMW : M ≤ W) (h2 : M.relIndex W = 2)
     {x k : G} (hx : x ∈ W) (hxM : x ∉ M) (hk : k ∈ W) : k ∈ M ∨ x⁻¹ * k ∈ M := by
   obtain ⟨a, haW, haM, h⟩ := (Subgroup.relIndex_eq_two_iff_exists_notMem_and'.mp h2)
@@ -152,7 +104,7 @@ theorem isPGroup_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] [Finite G] {H K :
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hH
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
   refine IsPGroup.iff_card.mpr ?_
-  have hcard := card_sup_mul_card_inf_of_le_normalizer h
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf h
   rw [hm, hn, ← pow_add] at hcard
   obtain ⟨k, -, hk⟩ :=
     (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp ⟨_, hcard.symm⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137KMod2
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepN2c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,25 +20,6 @@ structure KModel (k : Mod) {S : Type*} [CommGroup S] (L : Subgroup (MulAut S)) w
   ρ_alt : (alternatingGroup (Fin 6)).map ρ = L
   le_range : ∀ g ∈ Subgroup.normalizer (L : Set (MulAut S)), ∃ σ, ρ σ = g
 
-theorem map_mem_normalizer {A B : Type*} [Group A] [Group B] (θ : A ≃* B) {L : Subgroup A}
-    {g : A} (hg : g ∈ Subgroup.normalizer (L : Set A)) :
-    θ g ∈ Subgroup.normalizer ((L.map θ.toMonoidHom : Subgroup B) : Set B) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro y
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    exact ⟨g * l * g⁻¹, (hg l).1 hl, by simp [map_mul, map_inv]⟩
-  · rintro ⟨l, hl, hly⟩
-    have hl' : g⁻¹ * l * g ∈ L := by
-      refine (hg (g⁻¹ * l * g)).2 ?_
-      rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]
-      exact hl
-    refine ⟨g⁻¹ * l * g, hl', ?_⟩
-    have hly' : θ l = θ g * y * (θ g)⁻¹ := hly
-    show θ (g⁻¹ * l * g) = y
-    rw [map_mul, map_mul, map_inv, hly']
-    group
-
 noncomputable def KModel.ofEquiv {S : Type*} [CommGroup S] {k : Mod}
     (hk : k = Mod.ut0 ∨ k = Mod.u0) (Φ : S ≃* Mod.V 6 k) (L : Subgroup (MulAut S))
     (hL : L.map (MulAut.congr Φ).toMonoidHom = (alternatingGroup (Fin 6)).map (Mod.act 6 k)) :
@@ -54,7 +36,7 @@ noncomputable def KModel.ofEquiv {S : Type*} [CommGroup S] {k : Mod}
         MonoidHom.id _ := MonoidHom.ext fun x => (MulAut.congr Φ).symm_apply_apply x
     rw [this, Subgroup.map_id]
   le_range := fun g hg => by
-    have h1 := map_mem_normalizer (MulAut.congr Φ) hg
+    have h1 := fi_mem_normalizer_map (MulAut.congr Φ) hg
     rw [hL] at h1
     obtain ⟨σ, hσ⟩ := normalizer_alt_act hk _ h1
     refine ⟨σ, ?_⟩
@@ -83,7 +65,7 @@ theorem n6Model_of_natural {V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hnat : ∃ _ : IsMulCommutative ↥V, AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 6) :
     Nonempty (N6Model (autI hV L)) := by
   obtain ⟨hc, π, hπ⟩ := hnat
-  obtain ⟨Θ, hΘ⟩ := B69.exists_n6Equiv_of_altDn hπ
+  obtain ⟨Θ, hΘ⟩ := B42Alt6.exists_n6Equiv_alt hπ
   have hρπ : ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : ↥V),
       rhoOf Θ (γ : Equiv.Perm (Fin 6)) w = ((π γ : ↥(autOn L V)) : MulAut _) w := by
     intro γ w

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK0LCStab
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import TauCeti.Algebra.BigOperators.ZPow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,12 +24,6 @@ private theorem lk0xlcbridge_rootChar_eq_zeta_zpow {τ : Tag} {F : Type} [Field 
     _ = ζ ^ ∑ i, (K.s i : ℤ) * v i :=
         Finset.prod_zpow_eq_zpow_sum Finset.univ ζ (fun i => (K.s i : ℤ) * v i)
 
-private theorem lk0xlcbridge_zeta_zpow_eq_iff {F : Type} [Field F] {ζ : Fˣ} {p : ℕ}
-    (hζ : orderOf ζ = p) (x y : ℤ) :
-    ζ ^ x = ζ ^ y ↔ (p : ℤ) ∣ x - y := by
-  rw [← hζ, orderOf_dvd_iff_zpow_eq_one, zpow_sub, ← div_eq_mul_inv]
-  exact div_eq_one.symm
-
 private theorem lk0xlcbridge_mem_stab_iff {τ : Tag} {F : Type} [Field F]
     (a : Fin τ.rank → Fˣ) (ζ : Fˣ) (K : KacPt τ)
     (hζ : orderOf ζ = K.p) (ha : ∀ i, a i = ζ ^ K.s i) (w : WeylGroup τ) :
@@ -43,12 +38,12 @@ private theorem lk0xlcbridge_mem_stab_iff {τ : Tag} {F : Type} [Field F]
     have hv := h v
     rw [lk0xlcbridge_rootChar_eq_zeta_zpow a ζ K ha,
         lk0xlcbridge_rootChar_eq_zeta_zpow a ζ K ha,
-        lk0xlcbridge_zeta_zpow_eq_iff hζ] at hv
+        zpow_eq_zpow_iff_dvd hζ] at hv
     exact hv
   · intro h v
     rw [lk0xlcbridge_rootChar_eq_zeta_zpow a ζ K ha,
         lk0xlcbridge_rootChar_eq_zeta_zpow a ζ K ha,
-        lk0xlcbridge_zeta_zpow_eq_iff hζ]
+        zpow_eq_zpow_iff_dvd hζ]
     exact h v
 
 private theorem lk0xlcbridge_rootCharKernel_eq {τ : Tag} {F : Type} [Field F]

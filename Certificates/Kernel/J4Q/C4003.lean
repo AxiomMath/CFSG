@@ -9,6 +9,9 @@ public import Certificates.Data.Kernel.J4Q.EvsBuckets
 public import Certificates.Data.Kernel.TreeK
 import CFSG.Certificates.Kernel.TreeKSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -18,23 +21,6 @@ namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KC.Loop CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT
   CFSG.Sporadic.J4.QT2
-
-theorem blt_bitZ (m j : Nat) :
-    Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j)) = m.testBit j := by
-  change Nat.blt 0 (m &&& 1 <<< j) = _
-  have e : m &&& 1 <<< j = if m.testBit j then 2 ^ j else 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases e : j = i
-    · subst e
-      cases h : m.testBit j <;> simp [Nat.testBit_two_pow_self]
-    · cases h : m.testBit j <;> simp [e, Nat.testBit_two_pow_of_ne e]
-  rw [e]
-  cases m.testBit j
-  · rfl
-  · simp only [↓reduceIte]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos j)
 
 @[expose] noncomputable def hitZML (m : Nat) : Bool :=
   Nat.blt 0 (Nat.land zmlMask (Nat.shiftLeft 1 m))
@@ -58,7 +44,7 @@ theorem testBit_orMaskZ : ∀ (L : List Nat) (x : Nat), (orMaskZ L).testBit x = 
       exact List.mem_cons_self
 
 theorem hitZML_mem {x : Nat} (h : hitZML x = true) : x ∈ ZML := by
-  have e : hitZML x = zmlMask.testBit x := blt_bitZ zmlMask x
+  have e : hitZML x = zmlMask.testBit x := CFSG.blt_bit zmlMask x
   rw [e, Nat.eq_of_beq_eq_true zml_orMaskZ] at h
   exact testBit_orMaskZ ZML x h
 
@@ -80,7 +66,7 @@ theorem rowXZ_eq (r : Nat → Nat) (c : Nat) : ∀ (R : List Nat) (j acc : Nat),
       exact hR (i + 1) (Nat.succ_lt_succ hi)
     change rowXZ R (j + 1) c (Bool.rec (motive := fun _ => Nat) acc (Nat.xor acc x)
       (Nat.blt (nat_lit 0) (Nat.land c (Nat.shiftLeft (nat_lit 1) j)))) = _
-    rw [rowXZ_eq r c R (j + 1) _ hR', blt_bitZ, List.length_cons, List.range'_succ,
+    rw [rowXZ_eq r c R (j + 1) _ hR', CFSG.blt_bit, List.length_cons, List.range'_succ,
       List.foldl_cons, hx]
     cases c.testBit j <;> rfl
 
@@ -245,16 +231,16 @@ theorem dfsEtaK_sound (leaf : Nat → Nat → Bool) : ∀ (Ts : List Nat) (j m x
     have hmod : M % 2 ^ (j + 1) = M % 2 ^ j + 2 ^ j * (M / 2 ^ j % 2) := Nat.mod_pow_succ
     have h2 := Nat.mod_lt (M / 2 ^ j) (by decide : 2 > 0)
     rw [hd] at h
-    rw [hv, blt_bitZ, Nat.testBit_eq_decide_div_mod_eq]
+    rw [hv, CFSG.blt_bit, Nat.testBit_eq_decide_div_mod_eq]
     cases h1 : dfsEtaK leaf Ts (Nat.succ j) m x
     · rw [h1] at h
       exact absurd h Bool.false_ne_true
-    rw [h1, strictB_eq] at h
+    rw [h1, CFSG.KC.J4NPV.vj_strictB_eq] at h
     by_cases hb : M / 2 ^ j % 2 = 1
     · have hb' : decide (M / 2 ^ j % 2 = 1) = true := decide_eq_true hb
       rw [hb']
       change leaf M (CFSG.KC.Loop.strictN (vecJ rm x T) (vecEtaFrom rm Ts M (j + 1))) = true
-      rw [strictN_eq]
+      rw [CFSG.KS.Ord.strictN_eqO]
       refine dfsEtaK_sound leaf Ts (j + 1) _ (vecJ rm x T) M h ?_ hM
       rw [hmod, hb, hm, Nat.mul_one]
       change m + 2 ^ j = m + 1 <<< j
@@ -264,15 +250,6 @@ theorem dfsEtaK_sound (leaf : Nat → Nat → Bool) : ∀ (Ts : List Nat) (j m x
       change leaf M (vecEtaFrom rm Ts M (j + 1) x) = true
       refine dfsEtaK_sound leaf Ts (j + 1) m x M h1 ?_ hM
       rw [hmod, hm, (by omega : M / 2 ^ j % 2 = 0), Nat.mul_zero, Nat.add_zero]
-
-theorem us_len11 : Us.length = 11 := rfl
-
-theorem any_congr_mem {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.any f = l.any g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.any_cons, List.any_cons, h x List.mem_cons_self,
-      any_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
 theorem candZ_len {i : Nat} (hi : i < 6) :
     (candZ (locMats ()) (locInvs ()) (1 + 1 * i)).length =
@@ -284,21 +261,21 @@ theorem candZ_len {i : Nat} (hi : i < 6) :
   apply List.filter_congr
   intro m hm
   have hw := ZWalk.all i hi
-  rw [zWalkK, strictB_eq] at hw
+  rw [zWalkK, CFSG.KC.J4NPV.vj_strictB_eq] at hw
   have hlt : m < 2 ^ (0 + Us.length) := by
-    rw [us_len11]
+    rw [CertificateChecks.KernelJ4Q.Us_length]
     exact of_decide_eq_true (List.all_eq_true.1 zml_lt m hm)
   have hs := dfsEtaK_sound (leafZK i) Us 0 0 _ m hw (Nat.mod_one m) hlt
   have h2 : boolEqK (strictB (cvK i m) inEVS) ((CZs.getD i []).contains m) = true := by
     unfold leafZK at hs
     rw [List.all_eq_true.1 zml_hitZ m hm] at hs
     exact hs
-  rw [← boolEqK_spec h2, strictB_eq, inEVS_eq]
+  rw [← boolEqK_spec h2, CFSG.KC.J4NPV.vj_strictB_eq, inEVS_eq]
   unfold memEVec evsOf
   simp only []
   obtain ⟨hwv, hvv⟩ := conjVec_enc hi m
   rw [EVS_eq, List.any_map, List.any_map]
-  apply any_congr_mem
+  apply CFSG.any_congr_mem4
   intro c' hc'
   have h' : (etaVec ((uTab (locMats ()) (locInvs ())).map frTable) 11 c').wf = true ∧
       v2N (etaVec ((uTab (locMats ()) (locInvs ())).map frTable) 11 c') = vecEtaK rm Us c' (v2N w0) :=

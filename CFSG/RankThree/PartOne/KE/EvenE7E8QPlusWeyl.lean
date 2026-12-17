@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenTwistedE6SixTorus
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem qplus_foldr_E8 : ∀ k : Fin Tag.E8.rank,
 
 theorem qplusW_smul_single {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) (k : Fin τ.rank) :
     qplusW τ • (Pi.single k 1 : Fin τ.rank → ℤ) = -Pi.single k 1 := by
-  rw [qplusW, wordProd_smul]
+  rw [qplusW, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rcases hτ with rfl | rfl
   · exact qplus_foldr_E7 k
   · exact qplus_foldr_E8 k
@@ -59,7 +60,7 @@ section CanonicalRep
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
 
 theorem qplus_torusElt_neg_one (i : Fin τ.rank) : torusElt τ K i (-1) = 1 := by
-  rw [CFSG.RankThree.Chevalley.sixTorus_units_neg_one (CharP.cast_eq_zero K 2), torusElt_one]
+  rw [neg_one_units_of_two (CharP.cast_eq_zero K 2), torusElt_one]
 
 theorem qplus_weylElt_mul_canonicalRep (i : Fin τ.rank) (w : WeylGroup τ) :
     weylElt τ K i 1 * canonicalRep (coxeterSystem τ) K w =
@@ -68,27 +69,6 @@ theorem qplus_weylElt_mul_canonicalRep (i : Fin τ.rank) (w : WeylGroup τ) :
   split_ifs
   · rfl
   · rw [qplus_torusElt_neg_one, one_mul]
-
-theorem qplus_canonicalRep_wordProd_mul (ω : List (Fin τ.rank)) (w : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω * w) =
-      (ω.map fun i => weylElt τ K i 1).prod * canonicalRep (coxeterSystem τ) K w := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← qplus_weylElt_mul_canonicalRep, ih,
-      List.map_cons, List.prod_cons, mul_assoc]
-
-theorem qplus_canonicalRep_wordProd (ω : List (Fin τ.rank)) :
-    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω) =
-      (ω.map fun i => weylElt τ K i 1).prod := by
-  have h := qplus_canonicalRep_wordProd_mul (K := K) ω 1
-  rwa [mul_one, canonicalRep_one (coxeterSystem τ) K, mul_one] at h
-
-theorem qplus_canonicalRep_mul (u w : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K (u * w) =
-      canonicalRep (coxeterSystem τ) K u * canonicalRep (coxeterSystem τ) K w := by
-  obtain ⟨ω, -, rfl⟩ := (coxeterSystem τ).exists_isReduced u
-  rw [qplus_canonicalRep_wordProd_mul, qplus_canonicalRep_wordProd]
 
 end CanonicalRep
 
@@ -117,7 +97,7 @@ theorem qplusZ_eq_canonicalRep :
 theorem qplusZ_comm (hτ : τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) :
     qplusZ τ K * weylElt τ K i 1 = weylElt τ K i 1 * qplusZ τ K := by
   rw [qplusZ_eq_canonicalRep, ← canonicalRep_simple (coxeterSystem τ) K i,
-    ← qplus_canonicalRep_mul, ← qplus_canonicalRep_mul, qplusW_comm hτ (simple τ i)]
+    ← StandardType.KG87B.canonicalRep_mul_two, ← StandardType.KG87B.canonicalRep_mul_two, qplusW_comm hτ (simple τ i)]
 
 theorem qplusZ_conj_rootDiagUnit (hτ : τ = .E7 ∨ τ = .E8) (a : Fin τ.rank → Kˣ) :
     qplusZ τ K * rootDiagUnit τ a * (qplusZ τ K)⁻¹ = rootDiagUnit τ a⁻¹ := by

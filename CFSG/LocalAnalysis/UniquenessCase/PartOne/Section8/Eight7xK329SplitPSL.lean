@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329Spli
 import CFSG.LieType.SemisimpleCentralizers.HeldLinearComponents
 import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSL
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329SplitOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -99,7 +102,7 @@ private theorem k329pf_component_block {F : Type} [Field F] [Finite F] {n : ℕ}
     simpa [MonoidHom.mulSingle_apply] using this
   have hM'T : M.comap θ ≤ (StatedSL (d i) (D i)).map
       (MonoidHom.mulSingle (fun k => GL (Fin (d k)) (D k)) i) := by
-    have h1 := commutator_eq_self_of_isComponentOf_top hM'top
+    have h1 := AGLEmbedding.commutator_eq_self_of_component hM'top
     have h2 := Subgroup.commutator_mono hi hi
     rw [h1] at h2
     exact h2.trans (commutator_factorSub_le (H := fun k => GL (Fin (d k)) (D k))
@@ -128,9 +131,9 @@ private theorem k329pf_component_block {F : Type} [Field F] [Finite F] {n : ℕ}
       rw [hMeq] at ha
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      have hy1 := eq_one_of_mem_statedSL_of_le_one (by omega) hy
+      have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL (by omega) hy
       rw [hy1, map_one, map_one]
-    exact not_isQuasisimple_of_comm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by simp [hall a a.2, hall b b.2])) hM.2.2
   exact ⟨r, D, d, hFld, hFin, hAlg, Φ, θ, hNZ, hΦinj, hΦrange, hθinj, hθrange.trans hcent, hθapply,
     i, hd2, hMeq⟩
@@ -393,7 +396,7 @@ private theorem k329p4_order {n : ℕ} {K : Type} [Field K] [Finite K]
     rw [show (21 : ℕ) = 3 * 7 by norm_num, pow_mul, ← hc, ← map_pow, hc7]
     simp
   have hdvd : orderOf s ∣ 21 := orderOf_dvd_of_pow_eq_one hs21
-  have hchar : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have hchar : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   have hne : (orderOf s : K) ≠ 0 := by
     intro hzero
     have h2 : 2 ∣ orderOf s := (CharP.cast_eq_zero_iff K 2 (orderOf s)).mp hzero
@@ -423,7 +426,7 @@ theorem k329_Z3_PSL {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   obtain ⟨c, hc⟩ := hω'
   have hc3 : c ^ 3 = 1 := by
     have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-    apply k329_scalar_injective (ι := Fin n)
+    apply RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective (ι := Fin n)
     rw [map_pow, hc, map_one]
     simpa using congrArg Subtype.val h3
   have h7 : c ^ 7 = 1 := by
@@ -507,7 +510,7 @@ theorem k329_S3f_PSL (n r e : ℕ) (hadm : StatedLieAdmissible .PSL n r e) (hr :
       CFSG.Open.IsSubnormal.step hQL hQn (CFSG.Open.IsSubnormal.step hLleC hLn (CFSG.Open.IsSubnormal.refl C)),
       hQq⟩
   have hQcompGL : CFSG.Open.IsComponentOf (Q.map (StatedSL n K).subtype) (C.map (StatedSL n K).subtype) :=
-    CFSG.LieType.SemisimpleCentralizers.Held.isComponentOf_map_of_injective (StatedSL n K).subtype
+    StandardType.TableCRes.isComponentOf_map_injective (StatedSL n K).subtype
       (Subgroup.subtype_injective _) hQcomp
   have hCmap : C.map (StatedSL n K).subtype =
       Subgroup.centralizer ({s} : Set (GL (Fin n) K)) ⊓ StatedSL n K := by
@@ -564,7 +567,7 @@ theorem k329_S3f_PSL (n r e : ℕ) (hadm : StatedLieAdmissible .PSL n r e) (hr :
     have hcard2 : Nat.card (D i) = 2 := by rw [hEcard, hr2]
     have hs2 : Group.IsSolvable ↥(StatedSL 2 (D i)) := by
       have hc := CFSG.Open.StatedAPI.card_statedSL_two (D i)
-      exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
         (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
         (by rw [hc, hcard2]; norm_num)
     have hs : Group.IsSolvable ↥(StatedSL (d i) (D i)) :=
@@ -582,7 +585,7 @@ theorem k329_S3f_PSL (n r e : ℕ) (hadm : StatedLieAdmissible .PSL n r e) (hr :
     have hcard3 : Nat.card (D i) = 3 := by rw [hEcard, hr3]
     have hs2 : Group.IsSolvable ↥(StatedSL 2 (D i)) := by
       have hc := CFSG.Open.StatedAPI.card_statedSL_two (D i)
-      exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
         (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
         (by rw [hc, hcard3]; norm_num)
     have hs : Group.IsSolvable ↥(StatedSL (d i) (D i)) :=
@@ -641,35 +644,11 @@ theorem k329_S3f_PSL (n r e : ℕ) (hadm : StatedLieAdmissible .PSL n r e) (hr :
     exact (k329pf_f2_block_ne_eight hK2 s hA hs3 hs1 hΦinj hΦrange i (hNZ i) hD8).elim
   · rw [he3, hr2]; norm_num
 
-private theorem k329pc_mem_centralizer_subtype {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (x a : G) :
-    a ∈ Subgroup.centralizer ({x} : Set G) ↔
-      f a ∈ Subgroup.centralizer ({(f x)} : Set H) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.map f, fun h => Commute.of_map (f := f) hf h⟩
-
-private theorem k329pc_pi_eq_iSup {ι : Type} [Fintype ι] [DecidableEq ι] {M : ι → Type}
-    [∀ i, Group (M i)] (S : (i : ι) → Subgroup (M i)) :
-    Subgroup.pi Set.univ S = ⨆ i, (S i).map (MonoidHom.mulSingle M i) := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.pi_le_iff]
-    intro i
-    exact le_iSup (fun i => (S i).map (MonoidHom.mulSingle M i)) i
-  · refine iSup_le fun i => ?_
-    intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [Subgroup.mem_pi]
-    intro j _
-    rw [MonoidHom.mulSingle_apply]
-    by_cases h : j = i
-    · subst h; simpa using ha
-    · rw [Pi.mulSingle_eq_of_ne h]; exact Subgroup.one_mem _
-
 private theorem k329pc_statedSL_eq_bot_of_le_one {E : Type} [Field E] {d : ℕ} (hd : d ≤ 1) :
     StatedSL d E = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
-  exact CFSG.LieType.SemisimpleCentralizers.Held.eq_one_of_mem_statedSL_of_le_one hd hx
+  exact RankThree.GF2n.Smith81.eq_one_of_mem_statedSL hd hx
 
 private abbrev k329pc_T {r : ℕ} (D : Fin r → Type) [∀ i, Field (D i)] (d : Fin r → ℕ)
     (i : Fin r) : Subgroup (∀ j, GL (Fin (d j)) (D j)) :=
@@ -710,7 +689,7 @@ private theorem k329pc_factor_quasisimple {K : Type} [Field K] {n r : ℕ}
   have e3 : ↥(k329pc_T D d i) ≃* ↥(StatedSL (d i) (D i)) :=
     (Subgroup.equivMapOfInjective (StatedSL (d i) (D i))
       (MonoidHom.mulSingle (fun j => GL (Fin (d j)) (D j)) i) hms).symm
-  exact k329_isQuasisimple_of_mulEquiv ((e1.trans e2).trans e3).symm hq
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv ((e1.trans e2).trans e3).symm hq
 
 private theorem k329pc_factors_commute {K : Type} [Field K] {n r : ℕ}
     {D : Fin r → Type} [∀ i, Field (D i)] {d : Fin r → ℕ}
@@ -834,7 +813,7 @@ theorem k329_S3c_PSL (n : ℕ) (hadm : StatedLieAdmissible .PSL n 2 3) (K : Type
     rw [h, ← hc, ← map_pow, hc7, map_one]
   have hord21 : orderOf s ∣ 21 := orderOf_dvd_of_pow_eq_one hs21
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 3) hK
+  have hchar : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 3) hK
   have : CharP K 2 := hchar
   have hordK : (orderOf s : K) ≠ 0 := by
     intro h0

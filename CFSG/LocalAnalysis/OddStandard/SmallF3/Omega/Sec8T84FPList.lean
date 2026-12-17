@@ -29,7 +29,7 @@ theorem sec8t84FPRaw_mul_inv (F : Facts) (x : Sec8T84FPM0 F) :
     mulE (sec8t84FPRaw F x) (sec8t84FPRaw F x⁻¹) = oneE := by
   rw [← sec8t84FPRaw_mul, mul_inv_cancel, sec8t84FPRaw_one]
 
-private lemma t84_mulE_oneE (x : Elt) : mulE x oneE = x := by
+public lemma t84_mulE_oneE (x : Elt) : mulE x oneE = x := by
   simp [mulE, oneE]
 
 theorem sec8t84FPRaw_prod4 (F : Facts) (a b c d : Sec8T84FPM0 F) :

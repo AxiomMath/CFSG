@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverA2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_E9_le_of_two_elements {e₁ e₂ : Q} (hc : Commute e₁ e₂) (h
     intro i j hi3 hj3 h
     exact hi i j hi3 hj3 (by simpa [f₁, f₂] using congrArg Subtype.val h)
   obtain ⟨E', hE'⟩ := hasE9_of_two_elements hc' h₁' h₂' hi'
-  refine ⟨E'.map R.subtype, ?_, isElemAbelian_map _ hE'.1, ?_⟩
+  refine ⟨E'.map R.subtype, ?_, StandardType.ExcFrames.isElemAbelian_map_frame _ hE'.1, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact x.2
   · rw [Subgroup.card_map_of_injective R.subtype_injective, hE'.2]
@@ -115,21 +118,6 @@ section Over2
 variable {K Y : Type} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K}
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y}
 
-omit [Finite K] [Finite Y] in
-theorem borelQuotient_torus_eq_bot (h : BorelQuotient D n H π 1) (k : Fin D.rank) : H k = ⊥ := by
-  refine eq_bot_iff.2 fun g hg => ?_
-  have := h.torus_pow k g hg
-  rw [pow_one] at this
-  exact this
-
-omit [Finite K] [Finite Y] in
-theorem borelQuotient_injective (h : BorelQuotient D n H π 1) : Function.Injective π := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  have := h.ker_pow z hz
-  rw [pow_one] at this
-  exact this
-
 theorem not_isPSolvable_map_A2 (h : BorelQuotient D n H π 1)
     (h6 : ∀ i, Nat.card (rankOne D.rootGroup i) = 6 ∧
       ∃ a ∈ rankOne D.rootGroup i, ∃ b ∈ rankOne D.rootGroup i, a * b ≠ b * a)
@@ -169,7 +157,7 @@ theorem false_of_orth_adj (h : BorelQuotient D n H π 1) {exc : Fin D.rank → F
   have hVns : ¬ IsPSolvable 3 ↥((rankOne D.rootGroup a ⊔ rankOne D.rootGroup b).map π) := by
     by_cases he : exc a b
     · exact fun hs => hexc a b he (Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
-        (Subgroup.equivMapOfInjective _ π (borelQuotient_injective h)).symm hs)
+        (Subgroup.equivMapOfInjective _ π (Tits.S3AmalgamBound.borelQuotient_injective_of_one h)).symm hs)
     · obtain ⟨h1, h2⟩ := hA2 a b hab hab0 he
       have hna : ⁅rankOne D.rootGroup a, rankOne D.rootGroup a⁆ ≠ rankOne D.rootGroup a :=
         Lie.commutator_ne_self_of_card_six (h6 a).1
@@ -200,7 +188,7 @@ theorem exists_E27_of_nodes (h : BorelQuotient D n H π 1) (h3 : ∀ i, HasOrder
   obtain ⟨E, hE, hEel, hEc⟩ := exists_elemAbelian_card_nine (h6 i).1 (h6 i).2 hcij hci hcj hci1 hcj1
     hci3 hcj3
   have hcomm : ∀ x ∈ rankOne D.rootGroup i ⊔ rankOne D.rootGroup j, ∀ c ∈ rankOne D.rootGroup l,
-      x * c = c * x := Lie.commute_sup_of hcil hcjl
+      x * c = c * x := comm_sup_left hcil hcjl
   have hyC : cl ∈ Subgroup.centralizer (E : Set K) :=
     Subgroup.mem_centralizer_iff.2 fun g hg => hcomm g (hE hg) cl hcl
   have hzC : Subgroup.zpowers cl ≤ Subgroup.centralizer (E : Set K) := Subgroup.zpowers_le.2 hyC
@@ -214,13 +202,13 @@ theorem exists_E27_of_nodes (h : BorelQuotient D n H π 1) (h3 : ∀ i, HasOrder
       fun x hx => hcomm z (hE hzE) x hx)
   have hcard : Nat.card (E ⊔ Subgroup.zpowers cl : Subgroup K) = 27 := by
     have hn : Subgroup.zpowers cl ≤ Subgroup.normalizer (E : Set K) :=
-      Lie.le_normalizer_of_commute (A := E) (B := Subgroup.zpowers cl) fun a ha b hb =>
+      le_normalizer_of_commute' (A := E) (B := Subgroup.zpowers cl) fun a ha b hb =>
         Subgroup.mem_centralizer_iff.1 (hzC hb) a ha
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hn
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hn
     rw [hinf, Subgroup.card_bot, mul_one, hEc, Nat.card_zpowers, orderOf_eq_prime hcl3 hcl1] at h1
     omega
-  have hinj : Function.Injective π := borelQuotient_injective h
-  refine ⟨(E ⊔ Subgroup.zpowers cl).map π, ?_, isElemAbelian_map π hel, ?_⟩
+  have hinj : Function.Injective π := Tits.S3AmalgamBound.borelQuotient_injective_of_one h
+  refine ⟨(E ⊔ Subgroup.zpowers cl).map π, ?_, StandardType.ExcFrames.isElemAbelian_map_frame π hel, ?_⟩
   · have hle : E ⊔ Subgroup.zpowers cl ≤
         rankOne D.rootGroup i ⊔ rankOne D.rootGroup j ⊔ rankOne D.rootGroup l :=
       sup_le (hE.trans le_sup_left) (Subgroup.zpowers_le.2 (Subgroup.mem_sup_right hcl))

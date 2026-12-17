@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,20 +61,6 @@ theorem orderOf_mk_center_eq_two {L : Type*} [Group L] (hodd : Odd (Nat.card (ce
     have h2 := orderOf_dvd_natCard (⟨t, htZ⟩ : center L)
     rw [Subgroup.orderOf_mk, ht] at h2
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-
-theorem map_subtype_centralizer_singleton {G : Type*} [Group G] (L : Subgroup G) (t : L) :
-    (centralizer ({t} : Set L)).map L.subtype = L ⊓ centralizer ({(t : G)} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine mem_inf.2 ⟨y.2, mem_centralizer_iff.2 fun w hw => ?_⟩
-    rw [Set.mem_singleton_iff.1 hw]
-    exact congrArg Subtype.val (mem_centralizer_iff.1 hy t rfl)
-  · intro hx
-    obtain ⟨hxL, hxc⟩ := mem_inf.1 hx
-    refine ⟨⟨x, hxL⟩, mem_centralizer_iff.2 fun w hw => ?_, rfl⟩
-    rw [Set.mem_singleton_iff.1 hw]
-    exact Subtype.ext (mem_centralizer_iff.1 hxc (t : G) rfl)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -161,18 +149,18 @@ theorem escaping_block_quotient_inherits_local_components {J : Subgroup G}
       have h := (commRel_of_mem_block hJ heven hK₁ hK₂).resolve_left hne
       rw [mem_centralizer_iff]
       intro k hk
-      exact commute_of_commutator_eq_bot' h hk htK
+      exact commute_of_comm h hk htK
     obtain ⟨c, hc⟩ := hK₁.1
     have hK₁u : IsUniversalComponent K₁ := by rw [hc]; exact isUniversalComponent_conjSub hJ c
     have hcomp := hK₁u t htc ht2
     have hcompL : CFSG.Assembly.IsComponentOf K₁ (L ⊓ centralizer ({(t : G)} : Set G)) :=
-      isComponentOf_of_le hcomp (le_inf (hKL K₁ hK₁) hcomp.1) inf_le_right
-    rw [← map_subtype_centralizer_singleton,
+      Assembly.IsComponentOf.of_le_of_le hcomp (le_inf (hKL K₁ hK₁) hcomp.1) inf_le_right
+    rw [← map_subtype_centralizer,
       ← Subgroup.map_subgroupOf_eq_of_le (hKL K₁ hK₁)] at hcompL
     have hcomp' := (isComponentOf_map_iff L.subtype_injective).1 hcompL
     have ht2' : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
     rw [← map_centralizer_center_quotient hodd ht2']
-    exact ⟨map_mono hcomp'.1, assembly_isSubnormal_map _ hcomp'.2.1, hπKq K₁ hK₁⟩
+    exact ⟨map_mono hcomp'.1, Assembly.IsSubnormal.map _ hcomp'.2.1, hπKq K₁ hK₁⟩
   refine ⟨hodd, fun K hK => ⟨hπKq K hK, ?_⟩, fun K₁ hK₁ K₂ hK₂ hne => ⟨?_, hcommπ K₁ hK₁ K₂ hK₂ hne⟩,
     hloc, ?_⟩
   ·
@@ -184,7 +172,7 @@ theorem escaping_block_quotient_inherits_local_components {J : Subgroup G}
     exact even_iff_two_dvd.2 h2
   · intro h
     have hc := hcommπ K₁ hK₁ K₂ hK₂ hne
-    rw [← h, commutator_self_of_isQuasisimple (hπKq K₁ hK₁)] at hc
+    rw [← h, StandardType.commutator_self_eq_of_isQuasisimple (hπKq K₁ hK₁)] at hc
     exact not_le_centralizer_self_of_isQuasisimple (hπKq K₁ hK₁) (by rw [hc]; exact bot_le)
   · obtain ⟨K₁, hK₁, K₂, hK₂, hne⟩ := hΔ
     obtain ⟨t, htK, ht⟩ := hinvK K₂ hK₂

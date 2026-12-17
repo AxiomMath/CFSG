@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMJWeak
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,11 +21,6 @@ theorem eq_one_of_odd_of_mem_QG (S : Setting G) {x : G} (hx : Odd (orderOf x))
   have h1 : orderOf x ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (S.pow_four_eq_one hxQ)
   have h2 : Nat.Coprime (orderOf x) (2 ^ 2) := (Nat.coprime_two_right.mpr hx).pow_right 2
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-omit [Finite G] in
-theorem odd_orderOf_of_mem {N : Subgroup G} (hodd : Odd (Nat.card N)) {x : G} (hx : x ∈ N) :
-    Odd (orderOf x) :=
-  Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard N hx)
 
 section FPF
 
@@ -46,10 +44,10 @@ theorem eq_one_of_commute_z (L : Loc S t u) {n : G} (hn : n ∈ N) (hnz : n * S.
     obtain ⟨hqQ, hqH⟩ := mem_inf.mp hq
     have hcN := commutator_mem_N hNn hn hqH
     have hcQ : n * q * n⁻¹ * q⁻¹ ∈ S.QG := S.QG.mul_mem (S.conj_mem_QG hnM hqQ) (S.QG.inv_mem hqQ)
-    have h1 := eq_one_of_odd_of_mem_QG S (odd_orderOf_of_mem hodd hcN) hcQ
+    have h1 := eq_one_of_odd_of_mem_QG S (odd_orderOf_of_odd_card hodd hcN) hcQ
     calc n * q = n * q * n⁻¹ * q⁻¹ * (q * n) := by group
       _ = q * n := by rw [h1, one_mul]
-  exact eq_one_of_odd_of_mem_QG S (odd_orderOf_of_mem hodd hn) hnQ
+  exact eq_one_of_odd_of_mem_QG S (odd_orderOf_of_odd_card hodd hn) hnQ
 
 include hNH hNn hodd in
 theorem eq_one_of_commute_y (k : G) (L' : Loc S (k⁻¹ * t * k) (k⁻¹ * u * k)) {n : G}
@@ -62,14 +60,14 @@ theorem eq_one_of_commute_y (k : G) (L' : Loc S (k⁻¹ * t * k) (k⁻¹ * u * k
       rw [show k⁻¹ * (n * q * n⁻¹ * q⁻¹) * k = (k⁻¹ * n * k) * (k⁻¹ * q * k) *
         (k⁻¹ * n * k)⁻¹ * (k⁻¹ * q * k)⁻¹ by group]
       exact S.QG.mul_mem (S.conj_mem_QG hnM' hqQ) (S.QG.inv_mem hqQ)
-    have h1 := eq_one_of_odd_of_mem_QG S (by rw [orderOf_kconj]; exact odd_orderOf_of_mem hodd hcN)
+    have h1 := eq_one_of_odd_of_mem_QG S (by rw [orderOf_kconj]; exact odd_orderOf_of_odd_card hodd hcN)
       hcQ
     have h2 : n * q * n⁻¹ * q⁻¹ = 1 := by
       rw [show n * q * n⁻¹ * q⁻¹ = k * (k⁻¹ * (n * q * n⁻¹ * q⁻¹) * k) * k⁻¹ by group, h1]
       group
     calc n * q = n * q * n⁻¹ * q⁻¹ * (q * n) := by group
       _ = q * n := by rw [h2, one_mul]
-  have h1 := eq_one_of_odd_of_mem_QG S (by rw [orderOf_kconj]; exact odd_orderOf_of_mem hodd hn)
+  have h1 := eq_one_of_odd_of_mem_QG S (by rw [orderOf_kconj]; exact odd_orderOf_of_odd_card hodd hn)
     hnQ
   rw [show n = k * (k⁻¹ * n * k) * k⁻¹ by group, h1]
   group
@@ -159,10 +157,10 @@ theorem eq_bot_of_odd
   have L' := Loc.of hM hLoc hw hU (C.conj k (hk ▸ hyH))
   have hzH := z_mem_cent2 S C.htM C.huM
   have hinvz : ∀ n ∈ N, S.z * n * S.z⁻¹ = n⁻¹ := fun n hn =>
-    conj_eq_inv_of_fixedPointFree (hNn S.z hzH) S.z_mul_z
+    conj_eq_inv_of_trivial_inf (hNn S.z hzH) S.z_mul_z
       (fun m hm hmz => eq_one_of_commute_z hNH hNn hodd L hm hmz) hn
   have hinvy : ∀ n ∈ N, y * n * y⁻¹ = n⁻¹ := fun n hn =>
-    conj_eq_inv_of_fixedPointFree (hNn y hyH) (SmithQ.mul_self_eq_one_of_isConj S hy)
+    conj_eq_inv_of_trivial_inf (hNn y hyH) (Setting.mul_self_of_isConj S hy)
       (fun m hm hmy => eq_one_of_commute_y hNH hNn hodd k L' hm (hk ▸ hmy)) hn
   have hcomm : ∀ q ∈ cent2 t u, ∀ n ∈ N,
       y * q * y⁻¹ * q⁻¹ * n = n * (y * q * y⁻¹ * q⁻¹) := by
@@ -208,7 +206,7 @@ theorem eq_bot_of_odd
     exact mul_inv_cancel n
   have hdvd := orderOf_dvd_of_pow_eq_one h2
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    (Nat.coprime_two_right.mpr (odd_orderOf_of_mem hodd hn)) hdvd)
+    (Nat.coprime_two_right.mpr (odd_orderOf_of_odd_card hodd hn)) hdvd)
 
 include C L hext in
 theorem setH_oddCore

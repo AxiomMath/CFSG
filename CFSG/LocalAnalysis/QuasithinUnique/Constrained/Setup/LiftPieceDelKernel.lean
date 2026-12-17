@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceDelTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatKernel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

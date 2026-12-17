@@ -92,3 +92,15 @@ theorem orbitHatA6Six_of (h1 : OrbitTripleA6Six) (h2 : HatA6SixModel) : OrbitHat
         Z = ⊥ ∨ (Nat.card Z = 2 ∧ Nat.card V = 2 ^ 7 ∧ G2WeylDerived H)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.Orbit
+
+public theorem orbitIn_trans {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {u v w : V}
+    (huv : v ∈ orbitIn H u) (hvw : w ∈ orbitIn H v) : w ∈ orbitIn H u := by
+  obtain ⟨h, hh, rfl⟩ := huv
+  obtain ⟨h', hh', rfl⟩ := hvw
+  exact ⟨h' * h, H.mul_mem hh' hh, rfl⟩
+
+end CFSG.Quasithin.H13.Orbit

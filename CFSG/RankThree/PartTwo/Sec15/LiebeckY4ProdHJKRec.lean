@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,45 +21,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_of_map_le_of_nonabelian {Y J J' K : Subgroup G} (hJ : J ∈ thetaComponentsIn Y)
-    (hJ' : J' ∈ thetaComponentsIn Y) (hKJ' : K ≤ J')
-    (hKJ : (K.subgroupOf Y).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥Y)) ≤
-      (J.subgroupOf Y).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥Y)))
-    (hKnc : ¬ IsMulCommutative ↥((K.subgroupOf Y).map
-      (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥Y)))) : K ≤ J := by
-  set π := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥Y) with hπ
-  obtain ⟨hJMle, hJ1⟩ := mem_thetaComponentsIn_iff.mp hJ
-  obtain ⟨hJ'Mle, hJ'1⟩ := mem_thetaComponentsIn_iff.mp hJ'
-  rcases GroupTheory.theta_component_subnormal_subgroup_dichotomy Nat.prime_three hJ'1
-      hJ1.2.1 with hle | ⟨-, hcomm⟩
-  · refine hKJ'.trans ?_
-    rw [← Subgroup.map_subgroupOf_eq_of_le hJ'Mle, ← Subgroup.map_subgroupOf_eq_of_le hJMle]
-    exact Subgroup.map_mono hle
-  · exfalso
-    have hcomm' : ⁅(J'.subgroupOf Y).map π, (J.subgroupOf Y).map π⁆ = ⊥ := by
-      rw [← Subgroup.map_commutator, Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk']
-      exact hcomm.trans (Proof15Res8Solv.inSubgroup_theta_le_pPrimeCore hJ'1)
-    apply hKnc
-    refine ⟨⟨fun x y => ?_⟩⟩
-    apply Subtype.ext
-    have hmem : ⁅((x : ↥((K.subgroupOf Y).map π)) : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y),
-        ((y : ↥((K.subgroupOf Y).map π)) : ↥Y ⧸ CFSG.pPrimeCore 3 ↥Y)⁆ ∈
-        ⁅(J'.subgroupOf Y).map π, (J.subgroupOf Y).map π⁆ :=
-      Subgroup.commutator_mem_commutator
-        (Proof15Res8Solv.map_subgroupOf_mono hKJ' π x.2) (hKJ y.2)
-    rw [hcomm', Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-
-omit [Finite G] in
-theorem not_isSolvable_oPrimeResidual_delta_of {A : Subgroup G} {LB : Subgroup G → Subgroup G}
-    {J K : Subgroup G} (hKJ : K ≤ J) (hKΔ : K = deltaZero A LB K)
-    (hKns : ¬ Group.IsSolvable ↥(oPrimeResidualOf 3 K)) :
-    ¬ Group.IsSolvable ↥(oPrimeResidualOf 3 (delta A LB J)) := fun hsol => by
-  have := hsol
-  exact hKns (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective
-    (oPrimeResidualOf_mono 3 (hKΔ.le.trans ((deltaZero_mono hKJ).trans
-      (deltaZero_le_delta J))))))
 
 omit [Finite G] in
 theorem pPrimeCoreOf_subgroupOf (Y : Subgroup G) :
@@ -129,12 +91,12 @@ theorem exists_kRecord (hCore : Step148Core) (hPoint : Step148Point) (hKT : Step
   have hKb3 : oPrimeResidual 3 ↥f.range = ⊤ :=
     Sec17.Proof171Steps.oPrimeResidual_eq_top_of_mulEquiv
       ((eK.trans (MulEquiv.subgroupCongr hfr.symm)).symm)
-      (Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup h3K)
+      (Sec21.Item222Proof.oPrimeResidual_three_eq_top h3K)
   have hKbp : Group.IsPerfect ↥f.range :=
     Group.IsPerfect.ofSurjective (f := f.rangeRestrict) f.rangeRestrict_surjective
   have : Nontrivial ↥f.range := IsSimpleGroup.toNontrivial
   refine ⟨J', hJ'Y, K, hKJ', hKΔ, ?_, ?_⟩
-  · obtain ⟨x₀, y₀, hxy₀⟩ := Y4Core.exists_ne_comm_of_isPerfect hKbp
+  · obtain ⟨x₀, y₀, hxy₀⟩ := exists_ne_comm_of_isPerfect hKbp
     rw [← hfr]
     intro hcomm
     exact hxy₀ (Subtype.ext (congrArg Subtype.val (hcomm.is_comm.comm x₀ y₀)))
@@ -156,7 +118,7 @@ theorem exists_kRecord (hCore : Step148Core) (hPoint : Step148Point) (hKT : Step
     have hRs : Group.IsSolvable ↥f.range := by
       have := hO'
       exact Group.isSolvable_of_surjective hsurj
-    exact Proof15Res8Solv.not_isSolvable_of_isPerfect hKbp hRs
+    exact not_isSolvable_of_isPerfect hKbp hRs
 
 end KRecord
 

@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S13Dich
 public import CFSG.LargeExtraspecial.S13FiveA
 public import CFSG.LargeExtraspecial.S13SevenA
 public import CFSG.LargeExtraspecial.S13TwoB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -83,8 +84,8 @@ theorem Fbar_mul_eq_of_mem {h : S.M}
     Fbar S ((h : G) * g) K = Fbar S g K := by
   have Yh : Hyp13 S ((h : G) * g) K := Y.mul rfl
   obtain ⟨k, hk, hk1⟩ := Y.exists_K
-  rw [← Yh.span_pair_eq (cl_mem_Fbar Yh.H) (pt_ne_zero Y.H h) hk hk1,
-    ← Y.span_pair_eq hh (pt_ne_zero Y.H h) hk hk1]
+  rw [← Yh.span_pair_eq (cl_mem_Fbar Yh.H) (S4.cl_conj_ne_zero Y.H h) hk hk1,
+    ← Y.span_pair_eq hh (S4.cl_conj_ne_zero Y.H h) hk hk1]
 
 theorem Fbar_inf_clSub_le {e : S.M}
     (heP : S.cl ((e : G) * g * S.z * ((e : G) * g)⁻¹) ∈ S.clSub (S.QG ⊓ S.Qa g))
@@ -128,7 +129,7 @@ theorem mem_span_of_fix_Fbar {σ : S.O} (hσ : σ ∈ S.Lbar g) (hσE : σ ∉ E
     exact Submodule.mem_span_singleton_self _
   rw [← ρ_cl_conj_z S m Y.haQ, ← hk] at hfix
   have hinv := Y.inv_of_not_mem hσ hσE k hmK
-  have hσa := Lbar_apply_cl Y.H hσ
+  have hσa := S11.Lbar_apply_cl Y.H hσ
   have e1 : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
       ((k⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
     have e2 : σ * k = k⁻¹ * σ := by rw [← hinv]; group
@@ -143,7 +144,7 @@ theorem mem_span_of_fix_Fbar {σ : S.O} (hσ : σ ∈ S.Lbar g) (hσE : σ ∉ E
     have := congrArg (k : S.Qt ≃ₗ[ZMod 2] S.Qt) hfix
     rw [apply_inv_apply_O] at this
     exact this.symm
-  exact cl_conj_z_ne_zero S Y.haQ Y.hne
+  exact Setting.cl_conj_z_ne_zero S Y.haQ Y.hne
     (fix_eq_zero Y.card_K Y.fpf hmK hk1 _ (fix_of_fix_sq hk3 h2))
 
 end Hyp13
@@ -174,11 +175,11 @@ theorem exists_Lbar_fix_add (H : Hyp4 S g) {e f : S.M}
     (Subgroup.mem_inf.mpr ⟨mul_mem hAQ hEQ, mul_mem hAf hEf⟩) (by rwa [S.cl_mul hAQ hEQ])
   rw [S.cl_mul hAQ hEQ] at h₃
   have hfix : ∀ l ∈ S.Lbar ((f : G) * g), (l : S.Qt ≃ₗ[ZMod 2] S.Qt) vf = vf :=
-    fun l hl => Lbar_apply_cl Hf hl
+    fun l hl => S11.Lbar_apply_cl Hf hl
   have hcase : ∀ l ∈ S.Lbar ((f : G) * g),
       (l : S.Qt ≃ₗ[ZMod 2] S.Qt) a = a ∨ (l : S.Qt ≃ₗ[ZMod 2] S.Qt) a = a + vf := by
     intro l hl
-    rcases mem_span_cl_iff.mp (S.sub_mem_span_of_mem_clSub hl haf) with h | h
+    rcases mem_span_singleton_iff.mp (S.sub_mem_span_of_mem_clSub hl haf) with h | h
     · exact Or.inl (sub_eq_zero.mp h)
     · exact Or.inr (by rw [hvf, ← h]; abel)
   have h2 : vf + vf = 0 := add_self_vec (ZMod 2) vf

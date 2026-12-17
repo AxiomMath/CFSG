@@ -12,6 +12,8 @@ public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -315,7 +317,7 @@ private theorem Tsub_eq_sup {L : Subgroup (MulAut W)} (e : ↥L ≃* GL (Fin 3) 
 
 private theorem mem_fixV_Tsub {L : Subgroup (MulAut W)} (e : ↥L ≃* GL (Fin 3) (ZMod 2))
     {u : W} : u ∈ fixV (Tsub e) ↔ (rho e t1) u = u ∧ (rho e t2) u = u := by
-  rw [Tsub_eq_sup, FixVLat.fixV_sup_eq, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply,
+  rw [Tsub_eq_sup, RankThree.S4Free.Stell.fixV_sup_eq_inf, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply,
     mem_fixV_zpowers_iff_apply]
 
 private theorem card_inf_fixV_Tsub_eq_model {L : Subgroup (MulAut W)}
@@ -398,10 +400,6 @@ private theorem card_inf_fixV_zpowers_eq_model {L : Subgroup (MulAut W)}
 
 private theorem padicValNat_two_three : padicValNat 2 8 = 3 := by
   have h : (8 : ℕ) = 2 ^ 3 := by norm_num
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
-private theorem padicValNat_two_two : padicValNat 2 4 = 2 := by
-  have h : (4 : ℕ) = 2 ^ 2 := by norm_num
   rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem padicValNat_two_eight : padicValNat 2 256 = 8 := by
@@ -487,7 +485,7 @@ theorem rk_inf_fixV_zpowers_of_mem_irrSet [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       exact Multiplicative.toAdd.injective (by rw [hφ (e aL) x]; rfl)
     constructor
     · unfold rk; rw [hIcard]; exact padicValNat_two_three
-    · unfold rk; rw [hFixCard]; exact padicValNat_two_two
+    · unfold rk; rw [hFixCard]; exact padicValNat_four
   · left
     have hIcard : Nat.card ↥I = 8 := by
       rw [Nat.card_congr φ.toEquiv, card_W183PglVec]
@@ -501,7 +499,7 @@ theorem rk_inf_fixV_zpowers_of_mem_irrSet [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       rfl
     constructor
     · unfold rk; rw [hIcard]; exact padicValNat_two_three
-    · unfold rk; rw [hFixCard]; exact padicValNat_two_two
+    · unfold rk; rw [hFixCard]; exact padicValNat_four
   · right
     have hIcard : Nat.card ↥I = 256 := by
       rw [Nat.card_congr φ.toEquiv, card_W183PglAdj]

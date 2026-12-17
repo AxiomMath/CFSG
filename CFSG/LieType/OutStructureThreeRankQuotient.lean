@@ -4,6 +4,7 @@ public import CFSG.LieType.OutStructureThreeRankLarge
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Reduce
 public import CFSG.RankThree.PartOne.SLB4A.TypeA
 public import CFSG.RankThree.PartOne.SLB4A.TypeSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -67,7 +68,7 @@ theorem four_le_pRank_three_of_surjective_classical
       intro g
       obtain ⟨x, rfl⟩ := hψ g
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz x]
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.i1021_center_eq_bot hnab, Subgroup.mem_bot]
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot]
       at hψz
     exact hψz
   let e : X1 ⧸ Subgroup.center X1 ≃* S :=

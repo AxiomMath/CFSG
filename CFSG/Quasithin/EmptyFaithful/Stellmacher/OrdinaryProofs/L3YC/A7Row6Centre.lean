@@ -4,6 +4,10 @@ public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.Alternating.Multipliers.Small
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,41 +20,9 @@ section Central
 
 variable {G : Type*} [Group G]
 
-theorem central_comm {z : G} (hz : z ∈ Subgroup.center G) (c : G) : z * c = c * z :=
-  (Subgroup.mem_center_iff.mp hz c).symm
-
-theorem comm_central_left {z : G} (hz : z ∈ Subgroup.center G) (c : G) :
-    ⁅z, c⁆ = 1 := by
-  rw [commutatorElement_def, central_comm hz c, mul_inv_cancel_right, mul_inv_cancel]
-
-theorem comm_central_right {z : G} (hz : z ∈ Subgroup.center G) (c : G) :
-    ⁅c, z⁆ = 1 := by
-  rw [commutatorElement_def, ← central_comm hz c, mul_inv_cancel_right, mul_inv_cancel]
-
-theorem conj_central {z : G} (hz : z ∈ Subgroup.center G) (x : G) : z * x * z⁻¹ = x := by
-  rw [central_comm hz x, mul_inv_cancel_right]
-
-theorem comm_mul_central_left {z a c : G} (hz : z ∈ Subgroup.center G) :
-    ⁅z * a, c⁆ = ⁅a, c⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, comm_central_left hz c, mul_one, conj_central hz]
-
 theorem comm_mul_central_right {z c d : G} (hz : z ∈ Subgroup.center G) :
     ⁅d, z * c⁆ = ⁅d, c⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, comm_central_right hz d, one_mul, conj_central hz]
-
-theorem card_sup_eq_mul {N E : Subgroup G} [N.Normal] (h : N ⊓ E = ⊥) :
-    Nat.card (N ⊔ E : Subgroup G) = Nat.card N * Nat.card E := by
-  have h1 : N.relIndex (N ⊔ E) * Nat.card (N ⊓ (N ⊔ E) : Subgroup G) =
-      Nat.card (N ⊔ E : Subgroup G) :=
-    relIndex_mul_card N (N ⊔ E)
-  have h2 : N.relIndex (N ⊔ E) = N.relIndex E := by
-    rw [sup_comm]
-    exact relIndex_sup_right E N
-  have h3 : N.relIndex E * Nat.card (N ⊓ E : Subgroup G) = Nat.card E :=
-    relIndex_mul_card N E
-  rw [inf_eq_left.mpr le_sup_left] at h1
-  rw [h, card_bot, mul_one] at h3
-  rw [← h1, h2, h3, Nat.mul_comm]
+  rw [commutatorElement_mul_right_eq_mul_conj, StandardType.commutatorElement_center_right hz d, one_mul, center_conj_eq hz]
 
 theorem inf_ne_bot_of_perfect [Finite G] [Group.IsPerfect G] {N E : Subgroup G}
     (hN : N ≤ Subgroup.center G) (hN3 : Nat.card N = 3) (m : ℕ) (hG : Nat.card G = 27 * m)
@@ -82,7 +54,7 @@ theorem inf_ne_bot_of_perfect [Finite G] [Group.IsPerfect G] {N E : Subgroup G}
       exact Subgroup.mem_top g'
     obtain ⟨n, hn, d, hd, rfl⟩ := mem_sup_of_normal_left.mp hg
     obtain ⟨n', hn', d', hd', rfl⟩ := mem_sup_of_normal_left.mp hg'
-    rw [comm_mul_central_left (hN hn), comm_mul_central_right (hN hn')]
+    rw [comm_central_mul_left (hN hn), comm_mul_central_right (hN hn')]
     simp only [commutatorElement_def]
     exact D.mul_mem (D.mul_mem (D.mul_mem hd hd') (D.inv_mem hd)) (D.inv_mem hd')
   rw [Group.IsPerfect.commutator_eq_top] at hcomm
@@ -96,9 +68,6 @@ end Central
 section A7
 
 open CFSG.RankThree.PerfectCover CFSG.Alternating.Multipliers
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 :=
-  (nat_card_alternatingGroup_fin 5).trans (by decide)
 
 end A7
 

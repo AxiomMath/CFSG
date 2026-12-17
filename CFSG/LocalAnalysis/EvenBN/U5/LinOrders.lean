@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdEven
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U5
 namespace LinCase
 
 open CFSG.Blueprint
-
-theorem linord_three_dvd_two_pow_sq_sub_one (f : ℕ) : 3 ∣ 2 ^ (2 * f) - 1 := by
-  have h4 : 2 ^ (2 * f) = 4 ^ f := by rw [pow_mul]; norm_num
-  rw [h4]
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 f
-  rw [one_pow] at h
-  exact h
 
 theorem linord_key (a A g m : ℕ) (ha3 : 3 ≤ a)
     (hA : A * g = (a + 1) ^ 3 * (a * (a + 2)) * ((a + 1) ^ 3 + 1))
@@ -129,7 +123,7 @@ theorem not_card_sq_dvd {f : ℕ} (hf : 2 ≤ f) {A L : ℕ}
       (2 ^ (2 * f)) ^ 3 * ((2 ^ (2 * f)) ^ 2 - 1) * ((2 ^ (2 * f)) ^ 3 - 1)) :
     ¬ A ^ 2 ∣ L := by
   rintro ⟨m, rfl⟩
-  rw [Nat.gcd_eq_left (linord_three_dvd_two_pow_sq_sub_one f)] at hL
+  rw [Nat.gcd_eq_left (three_dvd_two_pow_two_mul_sub_one f)] at hL
   obtain ⟨g, hg⟩ : ∃ g, Nat.gcd 3 (2 ^ f + 1) = g := ⟨_, rfl⟩
   rw [hg] at hA
   have hg3 : g ∣ 3 := by

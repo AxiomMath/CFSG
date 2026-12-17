@@ -4,7 +4,6 @@ module
 public import CFSG.Sporadic.ThSchreier.RowBase
 public import CFSG.Sporadic.Th.ChainBase
 public import CFSG.Sporadic.Th.Max3.PacketBase
-public import CFSG.Sporadic.Th.Max3.AllConjBase
 public meta import CFSG.Sporadic.ThSchreier.Text
 public import CFSG.Sporadic.ThSchreier.LocalDataInputs
 public import Mathlib

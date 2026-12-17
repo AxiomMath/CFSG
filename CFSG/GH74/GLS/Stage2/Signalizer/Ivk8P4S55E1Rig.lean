@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,15 +20,6 @@ theorem subgroupOf_le_iff' {X : Type} [Group X] {C A A' : Subgroup X} (hA : A �
     rwa [Subgroup.map_subgroupOf_eq_of_le hA, Subgroup.map_subgroupOf_eq_of_le hA'] at this
   · intro h x hx
     exact h hx
-
-theorem le_normalizer_of_conj_mem {M Q : Subgroup Y}
-    (h : ∀ x ∈ M, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) : M ≤ normalizer (Q : Set Y) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  refine ⟨fun hq => h x hx q hq, fun hq => ?_⟩
-  have := h x⁻¹ (M.inv_mem hx) _ hq
-  simpa [mul_assoc] using this
 
 theorem fix_of_fix_radical {r : ℕ} [Fact r.Prime] (b : MulAut Y) (hb : ¬ r ∣ orderOf b)
     {P W : Subgroup Y} (hP : ∀ x ∈ P, b x ∈ P)
@@ -67,26 +59,6 @@ theorem fix_of_fix_radical {r : ℕ} [Fact r.Prime] (b : MulAut Y) (hb : ¬ r �
     have h2 : orderOf u ∣ r ^ j := orderOf_dvd_of_pow_eq_one hj'
     exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   rw [hbx, hu1, mul_one]
-
-theorem isCoatom_map_mulAut (b : MulAut Y) {M : Subgroup Y} (hM : IsCoatom M) :
-    IsCoatom (M.map b.toMonoidHom) := by
-  refine ⟨fun h => hM.1 ?_, fun A hA => ?_⟩
-  · rw [eq_top_iff]
-    intro y _
-    have : b y ∈ M.map b.toMonoidHom := h ▸ Subgroup.mem_top _
-    obtain ⟨z, hz, hzy⟩ := this
-    exact b.injective hzy ▸ hz
-  · have h1 : M < A.comap b.toMonoidHom := by
-      refine lt_of_le_of_ne (fun x hx => hA.le ⟨x, hx, rfl⟩) ?_
-      intro heq
-      apply hA.ne
-      rw [heq, Subgroup.map_comap_eq_self_of_surjective b.surjective]
-    have h2 := hM.2 _ h1
-    rw [eq_top_iff]
-    intro y _
-    obtain ⟨z, rfl⟩ := b.surjective y
-    have : z ∈ A.comap b.toMonoidHom := h2 ▸ Subgroup.mem_top _
-    exact this
 
 theorem isCoatom_comap_mulAut (b : MulAut Y) {M : Subgroup Y} (hM : IsCoatom M) :
     IsCoatom (M.comap b.toMonoidHom) := by

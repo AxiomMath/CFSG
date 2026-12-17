@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesD
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -74,7 +75,7 @@ theorem cfQPUJSpor_holds
   have : Fact p.Prime := ⟨hp⟩
   have : IsSimpleGroup (M ⧸ center M) := hMq.2.1
   obtain ⟨-, -, -, F, _, _, hF, ⟨eJ⟩⟩ := HarrisLit.exists_psl2_of_lieModel hJmod
-  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := HarrisLit.isSimpleGroup_of_lieModel_psl2 hJmod
+  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJmod
   have : IsSimpleGroup (PSL(2, F)) := eJ.symm.isSimpleGroup
   have hna : ∃ a b : PSL(2, F), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := HarrisLit.nonabelian_of_lieModel_psl2 hJmod

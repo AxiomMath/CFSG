@@ -42,10 +42,6 @@ public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 
-theorem orderOf_conj_fi {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
 theorem exists_two_fixed_points {G : Type*} [Group G] {Ω : Type*} [Finite Ω] (rho : G →* Equiv.Perm Ω)
     {r : ℕ} (hr : r.Prime) (hr3 : 3 ≤ r) (hΩ : Nat.card Ω % r = 2) {s : G} (hs : s ^ r = 1) :
     ∃ ω₁ ω₂ : Ω, ω₁ ≠ ω₂ ∧ rho s ω₁ = ω₁ ∧ rho s ω₂ = ω₂ := by

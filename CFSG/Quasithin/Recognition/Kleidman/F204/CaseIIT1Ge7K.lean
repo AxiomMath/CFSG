@@ -17,15 +17,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-private theorem vtype_of_mem_nbrs_K {H M : Subgroup G} {u v : Geo H M} (h : v ∈ nbrs u) :
-    vtype v = !vtype u := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj u v from h)
-  cases h1 : vtype u <;> cases h2 : vtype v <;> simp_all
-
-omit [Finite G] in
-private theorem isPGroup_of_elem {E : Subgroup G} (hE : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
 section Local
 
 variable (F : Frame L1 L2 S D X)
@@ -37,7 +28,7 @@ theorem relIndex_inf_Qv_le_four {x δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vty
   rw [Subgroup.inf_relIndex_left]
   have hn : Qv δ ≤ Subgroup.normalizer (Qv x : Set G) :=
     (hA.Qv_le_stab_of_mem_nbrs (mem_nbrs_symm hδ)).trans (le_normalizer_pCoreOf 2 (stab x))
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer hn
+  have h1 := Lin2.relIndex_sup_of_le_normalizer hn
   have h2 := relIndex_Qv_sup_Qv F hx hδ
   rw [h1] at h2
   rw [← h2]
@@ -65,7 +56,7 @@ theorem natA_of_W_le (hW : ∀ μ ∈ nbrs α', Zv μ ≤ Qv β) :
   have hαβ : β ∈ nbrs α := hc.adj
   have hβα : α ∈ nbrs β := mem_nbrs_symm hαβ
   obtain ⟨μ, hμ, hA0μ⟩ := t1II_exists_nbr F hT1 hc hII
-  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs_K hμ, hα']; rfl
+  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs hμ, hα']; rfl
   have hα'μ : α' ∈ nbrs μ := mem_nbrs_symm hμ
   set A0 : Subgroup G := Zv α ⊓ Qv α' with hA0
   have hZα2 := hA.isElemAbelian_Zv α
@@ -121,19 +112,19 @@ theorem natA_of_W_le (hW : ∀ μ ∈ nbrs α', Zv μ ≤ Qv β) :
     have hAnt : ∃ t ∈ Zv μ, ∃ v ∈ Zv α, t * v ≠ v * t := by
       by_contra h
       push Not at h
-      have hle : Zv μ ≤ Qv α := hA.le_Qv_of_ZFaithful hfα hZμα (isPGroup_of_elem hZμ2)
+      have hle : Zv μ ≤ Qv α := hA.le_Qv_of_ZFaithful hfα hZμα (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hZμ2)
         fun t ht => Subgroup.mem_centralizer_iff.mpr fun v hv => (h t ht v hv).symm
       have : (Zv μ ⊓ Qv α).relIndex (Zv μ) = 1 := by
         rw [inf_eq_left.mpr hle, Subgroup.relIndex_self]
       omega
-    have hpg : IsPGroup 2 ((Zv μ).subgroupOf (stab α)) := (isPGroup_of_elem hZμ2).comap_subtype
+    have hpg : IsPGroup 2 ((Zv μ).subgroupOf (stab α)) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hZμ2).comap_subtype
     obtain ⟨hNα, -, -⟩ := H3_natA F hT1 hα hZμα hpg hAnt hidx
     exact fun x hx => hNα.of_vtype_eq (hα.trans hx.symm)
   ·
     have hq4' : (A0 ⊓ Qv μ).relIndex A0 = 4 := by
       have hd : (A0 ⊓ Qv μ).relIndex A0 ∣ Nat.card A0 := Subgroup.index_dvd_card _
       have : ∃ m, (A0 ⊓ Qv μ).relIndex A0 = 2 ^ m := by
-        obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_elem hA02)
+        obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA02)
         rw [hk] at hd
         obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
         exact ⟨m, hm⟩
@@ -158,10 +149,10 @@ theorem natA_of_W_le (hW : ∀ μ ∈ nbrs α', Zv μ ≤ Qv β) :
     have hAnt : ∃ t ∈ A0, ∃ v ∈ Zv μ, t * v ≠ v * t := by
       by_contra h
       push Not at h
-      have hle : A0 ≤ Qv μ := hA.le_Qv_of_ZFaithful hfμ hAμ (isPGroup_of_elem hA02)
+      have hle : A0 ≤ Qv μ := hA.le_Qv_of_ZFaithful hfμ hAμ (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA02)
         fun t ht => Subgroup.mem_centralizer_iff.mpr fun v hv => (h t ht v hv).symm
       exact hA0μ hle
-    have hpg : IsPGroup 2 (A0.subgroupOf (stab μ)) := (isPGroup_of_elem hA02).comap_subtype
+    have hpg : IsPGroup 2 (A0.subgroupOf (stab μ)) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA02).comap_subtype
     obtain ⟨hNμ, -, -⟩ := H3_natA F hT1 hμt hAμ hpg hAnt hidx
     exact fun x hx => hNμ.of_vtype_eq (hμt.trans hx.symm)
 

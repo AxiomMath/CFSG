@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaNormal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -127,17 +130,6 @@ end Symmetry
 
 section NormalForm
 
-theorem center_eq_bot_of_mulEquiv_of_eq_bot {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hH : center H = ⊥) : center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ center H := Subgroup.mem_center_iff.mpr fun z => by
-    obtain ⟨y, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx y)]
-  rw [hH, Subgroup.mem_bot] at hx'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hx'.trans (map_one e).symm)
-
 theorem center_matrixProjectiveDerived_eq_bot [CharP K 2] {Q : QuadraticForm K (Fin d → K)}
     (hQ : Q.polarBilin.Nondegenerate)
     (hT : ∃ T : Submodule K (Fin d → K), Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
@@ -153,12 +145,6 @@ theorem center_matrixProjectiveDerived_eq_bot [CharP K 2] {Q : QuadraticForm K (
   rw [map_one]
   ext y
   rw [MulAut.conj_apply, MulAut.one_apply, (mem_center_iff.mp hx y).symm, mul_inv_cancel_right]
-
-theorem mulAut_congr_congr_symm_cancel {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (ψ : MulAut H) :
-    MulAut.congr e (MulAut.congr e.symm ψ) = ψ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem congr_centerQuotientAut_of_center_eq_bot {G : Type*} [Group G] (hZ : center G = ⊥)
     (β : MulAut G) :
@@ -194,7 +180,7 @@ theorem exists_conj_omegaSymmetryAut {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K
     ∃ Ψ : StatedOmega Q0 ≃* StatedOmega Q0, ∀ g, β (Ψ g) = Ψ (omegaSymmetryAut eI Q hQ h v g) := by
   set θ := omegaProjEquiv eI Q hQ h with hθ
   have hZ : center (StatedOmega Q0) = ⊥ :=
-    center_eq_bot_of_mulEquiv_of_eq_bot θ (center_matrixProjectiveDerived_eq_bot hQ' hT' hE')
+    GorensteinWalter.center_eq_bot_of_mulEquiv θ (center_matrixProjectiveDerived_eq_bot hQ' hT' hE')
   have hE1 := congr_centerQuotientAut_of_center_eq_bot hZ β
   set E := (QuotientGroup.quotientMulEquivOfEq hZ).trans
     (QuotientGroup.quotientBot (G := StatedOmega Q0)) with hEdef
@@ -202,14 +188,14 @@ theorem exists_conj_omegaSymmetryAut {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K
   set α := MulAut.congr θ β with hαdef
   have hα2 : α * α = 1 := by rw [hαdef, ← map_mul, hββ, map_one]
   have hαo : α ∉ inner (matrixProjectiveDerived (reindexQuadraticForm eI Q)) := by
-    rw [hαdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff, ← hE1,
-      LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hαdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv, ← hE1,
+      HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hβo
   have hβfix : LieModel (fixedSubgroup β) .PSp 3 2 f' := by
-    have h1 := LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv E _) hfix
+    have h1 := LieModel.of_mulEquiv (fixedSubgroupCongrEquiv E _) hfix
     rwa [hE1] at h1
   have hαfix : LieModel (fixedSubgroup α) .PSp 3 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv θ β) hβfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv θ β) hβfix
   have hv' : reindexQuadraticForm eI Q (reindexVectorEquiv eI v) = 1 := by
     rw [reindexQuadraticForm_reindexVectorEquiv, hv]
   obtain ⟨Ψ', hΨ'⟩ :=
@@ -218,7 +204,7 @@ theorem exists_conj_omegaSymmetryAut {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K
   have key : β * MulAut.congr θ.symm Ψ' =
       MulAut.congr θ.symm Ψ' * omegaSymmetryAut eI Q hQ h v := by
     apply (MulAut.congr θ).injective
-    rw [map_mul, map_mul, mulAut_congr_congr_symm_cancel, ← hαdef, congr_omegaSymmetryAut, hΨ']
+    rw [map_mul, map_mul, congr_congr_symm, ← hαdef, congr_omegaSymmetryAut, hΨ']
     group
   exact congrArg (fun φ : MulAut (StatedOmega Q0) => φ g) key
 

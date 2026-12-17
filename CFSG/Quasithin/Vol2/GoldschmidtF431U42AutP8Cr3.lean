@@ -103,7 +103,7 @@ theorem exists_normal_index_eight (R T E U : Subgroup X) (f ρ z : X) (m : ℕ)
     (Subgroup.closure_le N3).2 fun x hx =>
       mem_of_odd_orderOf (H := N) (fun y hy => hN3sq y hy) (hNodd x hx) hx
   set Q := Subgroup.closure {x : X | Odd (orderOf x)} with hQ
-  have hQn : Q.Normal := normal_closure_odd
+  have hQn : Q.Normal := B2F.normal_closure_odd
   have hUQ : U ≤ Q := hUodd
   have hQN3 : Q ≤ N3 := hcl3
   have hQidx : Q.index = 8 := by

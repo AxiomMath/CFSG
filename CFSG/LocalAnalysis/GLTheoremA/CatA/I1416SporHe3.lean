@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAut168
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder120
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -53,7 +58,7 @@ theorem typeOK_three_of_card_dvd_2520
     exact hns (CFSG.GroupTheory.groups_order_below_sixty_solvable (by omega))
   by_cases hc60 : Nat.card T = 60
   · exfalso
-    obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hc60
+    obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hc60
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.A5.equiv_of_alt fA
     rw [CFSG.GH74.KGroups.A5.card_mulAut e'] at h9
     norm_num at h9
@@ -97,7 +102,7 @@ theorem typeOK_three_of_card_dvd_2520
         all_goals first
           | omega
           | (have hc : Nat.card T = 72 := by omega
-             exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+             exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
               Nat.prime_three (by norm_num) (a := 3) (b := 2) (by rw [hc]; norm_num))).elim)
           | (have hc : Nat.card T = 120 := by omega
              exact (Order120.lieOrderFormula_ne_120 d.2 (hn.symm.trans hc)).elim)
@@ -122,7 +127,7 @@ theorem typeOK_three_of_card_dvd_2520
     | alternating n hn5 =>
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       have hi' := hi
       simp only [ambiguousChev] at hi'
       rcases hi' with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
@@ -138,7 +143,7 @@ theorem compOK_three_of_card_dvd_7560
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 7560) : CompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 7560 :=
     (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -168,7 +173,7 @@ theorem row_three_of_check_7560 {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine row_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -193,7 +198,7 @@ theorem row_He_three
   have hs : IsSimpleGroup ↥CFSG.Sporadic.HeldB.heP :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.He.isSimpleGroup_He e.symm
   refine row_of_model hOut (e.symm.trans (hbr .He).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [CFSG.Sporadic.HeldB.card_heP]; norm_num))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin 8330)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx

@@ -26,7 +26,7 @@ theorem not_coprime_card_twistedE6 {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 �
   have : Finite (twistedE6RootGroup k σ₀) := Subtype.finite
   obtain ⟨e, he⟩ : ∃ e, orderOf (((ℓ ^ d : ℕ)) : ZMod p) = e := ⟨_, rfl⟩
   rw [he] at hcnt
-  rcases degCountTw_eq_two hcnt with rfl | rfl
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' hcnt with rfl | rfl
   · exact not_coprime_card_of_sylowTorus (sylowTorus_twistedE6_three hℓ hd k hk σ₀ hσ₀ hp he) hp
       (by norm_num)
   · exact not_coprime_card_of_sylowTorus (sylowTorus_twistedE6_four hℓ hd k hk σ₀ hσ₀ hp he) hp

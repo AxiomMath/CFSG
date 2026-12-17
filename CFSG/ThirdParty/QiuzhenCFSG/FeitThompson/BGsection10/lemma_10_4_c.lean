@@ -80,31 +80,8 @@ private theorem CFSG.section10_rank_two_elementary_le_maximal_of_not_sigma
     simpa [PG] using hnormPG_le_M
   exact hpσ hpσ_mem
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_isElementaryAbelian_map_pre
-    {p : ℕ} [Fact p.Prime] {A : Subgroup G} [IsElementaryAbelian p A]
-    {G' : Type*} [Group G'] (f : G →* G') :
-    IsElementaryAbelian p (A.map f) := by
-  refine
-    { toIsMulCommutative := by
-        simpa using (Subgroup.map_isMulCommutative (f := f) (H := A))
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  rcases Subgroup.mem_map.mp x.2 with ⟨y, hyA, hyx⟩
-  let yA : A := ⟨y, hyA⟩
-  have hypow : yA ^ p = 1 := by
-    exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-      (IsElementaryAbelian.exponent_dvd_p p A) yA
-  have hx_eq : (x : G') = f y := by simpa using hyx.symm
-  calc
-    (x : G') ^ p = (f y) ^ p := by simp [hx_eq]
-    _ = f (y ^ p) := by simp
-    _ = 1 := by simpa using congrArg f (congrArg Subtype.val hypow)
-
 omit [IsMinCE G] in
-private theorem CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
+public theorem CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
     {p : ℕ} {R : Type*} [Group R] [Finite R] (hrank : 2 ≤ primeRank p R) :
     ∃ A : Subgroup R, IsPGroup p A ∧ IsMulCommutative A ∧ 2 ≤ generatorRank A := by
   let T : Set ℕ :=
@@ -117,7 +94,7 @@ private theorem CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_p
     intro n hn
     rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
     exact hnA.trans <|
-      (section10_generatorRank_le_natCard_pre A).trans (Subgroup.card_le_card_group A)
+      (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
   have hTnonempty : T.Nonempty := by
     by_contra hT
     have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
@@ -166,11 +143,11 @@ private theorem CFSG.section10_exists_rank_two_elementary_le_of_primeRank_eq_two
   have hEMelem : IsElementaryAbelian p.val EM := by
     let : IsElementaryAbelian p.val E := hEelem
     simpa [EM] using
-      section10_isElementaryAbelian_map_pre (G := B) (A := E) (G' := M) B.subtype
+      CFSG.section10_isElementaryAbelian_map_early (G := B) (A := E) (G' := M) B.subtype
   have hAelem : IsElementaryAbelian p.val A := by
     let : IsElementaryAbelian p.val EM := hEMelem
     simpa [A] using
-      section10_isElementaryAbelian_map_pre (G := M) (A := EM) (G' := G) M.subtype
+      CFSG.section10_isElementaryAbelian_map_early (G := M) (A := EM) (G' := G) M.subtype
   have hA_le_M : A ≤ M := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
@@ -203,7 +180,7 @@ public theorem CFSG.section10_rankTwoMaximal_subgroupOf_of_le_pre
     have hBmap_elem : IsElementaryAbelian p.val Bmap := by
       let : IsElementaryAbelian p.val B := hBelem
       simpa [Bmap] using
-        section10_isElementaryAbelian_map_pre (G := S) (p := p.val) (A := B) (G' := G)
+        CFSG.section10_isElementaryAbelian_map_early (G := S) (p := p.val) (A := B) (G' := G)
           S.subtype
     have hEq : A = Bmap := hAmax' Bmap hA_le_Bmap hBmap_elem
     apply Subgroup.ext

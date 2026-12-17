@@ -62,7 +62,7 @@ theorem mkq_inv {a : G} (ha : a ∈ H) : mkq H a⁻¹ (H.inv_mem ha) = (mkq H a 
 
 theorem mkq_eq_one_iff {a : G} (ha : a ∈ H) : mkq H a ha = 1 ↔ a ∈ pCoreOf 2 H := by
   unfold mkq
-  rw [QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+  rw [QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
 
 theorem imageOTwoQuot_equiv {F : Subgroup G} (hFH : F ≤ H) (θ : ↥F →* Equiv.Perm (Fin 3))
     (hθs : Function.Surjective θ) (hker : ∀ f : ↥F, θ f = 1 ↔ (f : G) ∈ pCoreOf 2 H) :

@@ -149,7 +149,7 @@ private theorem section13_theorem_13_10_qSharp_card_formula_of_hypothesis
       Sfam Tfam τS τT p q u v c d)
     (h10 : theorem_13_10_hypothesis Smax P C Sfam p q u) :
     Nat.card (Section7.puncturedSubgroupSet Q) = q ^ p - 1 := by
-  rw [section13_natCard_puncturedSubgroupSet Q]
+  rw [hypothesis_13_1_natCard_puncturedSubgroupSet Q]
   rw [section13_theorem_13_10_q_card_formula_of_hypothesis
     Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
     p q u v c d hsource h10]
@@ -370,7 +370,7 @@ private theorem section13_theorem_13_10_etaQSharpLowerBound_of_sourceContext
     squareSumLowerBound (Section7.puncturedSubgroupSet Q) eta10
       ((Nat.card (ambientDerivedSubgroup Tmax) : ℝ) - (v : ℝ) ^ 2) := by
   have hsourceT := section13_hypothesis_13_1_sourceData_swap hsource
-  have hnotationT := section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+  have hnotationT := hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   have h8 := theorem_13_8 Tmax Smax W W2 W1 Q P V U D C (Q ⊔ D) (Q ⊔ V)
     Tfam Sfam τT τS
     (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
@@ -529,125 +529,12 @@ private theorem section13_theorem_13_10_disjointCardinalityIdentity_from_scaled
   field_simp [hg0]
   nlinarith
 
-private theorem section13_one_not_mem_conjugatesOf_puncturedSubgroupSet
-    {G : Type u} [Group G]
-    (H : Subgroup G) :
-    (1 : G) ∉
-      section16ConjugatesOfSetBySet (Section7.puncturedSubgroupSet H) Set.univ := by
-  intro hmem
-  rcases hmem with ⟨x, hx, y, _hy, hxy⟩
-  rcases hx with ⟨_hxH, hxne⟩
-  have hconj : (1 : G) = x := by
-    simpa [mul_assoc] using congrArg (fun z : G => y⁻¹ * z * y) hxy
-  exact hxne hconj.symm
-
 private theorem section13_one_not_mem_puncturedSubgroupSet
     {G : Type u} [Group G]
     (H : Subgroup G) :
     (1 : G) ∉ Section7.puncturedSubgroupSet H := by
   intro hmem
   exact hmem.2 rfl
-
-private theorem section13_mem_normalizer_of_conjugateSet_eq
-    {G : Type u} [Group G]
-    {X : Set G} {g : G}
-    (hX : section16ConjugateSet X g = X) :
-    g ∈ Subgroup.normalizer X := by
-  change ∀ y : G, y ∈ X ↔ g * y * g⁻¹ ∈ X
-  intro y
-  constructor
-  · intro hy
-    rw [← hX]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    have hmem : g * y * g⁻¹ ∈ section16ConjugateSet X g := by
-      simpa [hX] using hy
-    rcases hmem with ⟨x, hx, hxy⟩
-    have hyx : y = x := by
-      simpa [mul_assoc] using congrArg (fun z : G => g⁻¹ * z * g) hxy
-    simpa [hyx] using hx
-
-private theorem section13_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
-    {G : Type u} [Group G] [Finite G]
-    {X : Set G}
-    (hX1 : (1 : G) ∉ X)
-    (hXti : section16TISubset X) :
-    Nat.card (section16ConjugatesOfSetBySet X Set.univ) =
-      Nat.card X * (Subgroup.normalizer X).index := by
-  classical
-  let N : Subgroup G := Subgroup.normalizer X
-  let Ω := Quotient (QuotientGroup.rightRel N)
-  let X0 := {x : G // x ∈ X}
-  let f : Ω × X0 → {z : G // z ∈ section16ConjugatesOfSetBySet X Set.univ} := fun qx =>
-    let a : G := Quotient.out qx.1
-    ⟨a⁻¹ * qx.2.1 * a, ⟨qx.2.1, qx.2.2, a⁻¹, Set.mem_univ _, by simp [mul_assoc]⟩⟩
-  have hfBij : Function.Bijective f := by
-    constructor
-    · intro qx1 qx2 hEq
-      rcases qx1 with ⟨q1, x1⟩
-      rcases qx2 with ⟨q2, x2⟩
-      let a1 : G := Quotient.out q1
-      let a2 : G := Quotient.out q2
-      have hval : a1⁻¹ * x1.1 * a1 = a2⁻¹ * x2.1 * a2 :=
-        congrArg Subtype.val hEq
-      by_cases hq : q1 = q2
-      · have ha : a2 = a1 := by simpa [a1, a2] using congrArg Quotient.out hq.symm
-        have hx : x1 = x2 := by
-          apply Subtype.ext
-          rw [ha] at hval
-          have hconj := congrArg (fun z : G => a1 * z * a1⁻¹) hval
-          simpa [a1, mul_assoc] using hconj
-        cases hq
-        cases hx
-        rfl
-      · have hgNotN : a1 * a2⁻¹ ∉ N := by
-          intro hgN
-          apply hq
-          have hginv : a2 * a1⁻¹ ∈ N := by
-            simpa using N.inv_mem hgN
-          calc
-            q1 = Quotient.mk'' a1 := (Quotient.out_eq' q1).symm
-            _ = Quotient.mk'' a2 := Quotient.sound' (QuotientGroup.rightRel_apply.mpr hginv)
-            _ = q2 := Quotient.out_eq' q2
-        have hx1Conj : x1.1 ∈ section16ConjugateSet X (a1 * a2⁻¹) := by
-          refine ⟨x2.1, x2.2, ?_⟩
-          have hconj := congrArg (fun z : G => a1 * z * a1⁻¹) hval
-          simpa [a1, a2, mul_assoc] using hconj
-        rcases hXti (a1 * a2⁻¹) with hsame | hsmall
-        · exact False.elim (hgNotN (section13_mem_normalizer_of_conjugateSet_eq hsame))
-        · have hx1one : x1.1 = 1 := by
-            simpa using hsmall ⟨x1.2, hx1Conj⟩
-          exact False.elim (hX1 (hx1one ▸ x1.2))
-    · intro z
-      rcases z.2 with ⟨x, hxX, y, _hy, hzy⟩
-      let q : Ω := Quotient.mk'' y⁻¹
-      let a : G := Quotient.out q
-      have hyaN : y⁻¹ * a⁻¹ ∈ N := by
-        have hqa : (Quotient.mk'' a : Ω) = Quotient.mk'' y⁻¹ := by
-          simp [q, a]
-        exact QuotientGroup.rightRel_apply.mp (Quotient.exact' hqa)
-      let n : G := y⁻¹ * a⁻¹
-      have hnInvNorm : n⁻¹ ∈ N := N.inv_mem hyaN
-      have hx' : n⁻¹ * x * n ∈ X := by
-        change ∀ z : G, z ∈ X ↔ n⁻¹ * z * (n⁻¹)⁻¹ ∈ X at hnInvNorm
-        simpa [n] using (hnInvNorm x).1 hxX
-      refine ⟨(q, ⟨n⁻¹ * x * n, hx'⟩), ?_⟩
-      apply Subtype.ext
-      calc
-        ((f (q, ⟨n⁻¹ * x * n, hx'⟩)).1) = y * x * y⁻¹ := by
-          simp [f, q, a, n, mul_assoc]
-        _ = z := by simpa using hzy.symm
-  have hcardOmega : Nat.card Ω = N.index := by
-    calc
-      Nat.card Ω = Nat.card (G ⧸ N) := by
-        exact Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel N)
-      _ = N.index := N.index_eq_card.symm
-  calc
-    Nat.card (section16ConjugatesOfSetBySet X Set.univ) = Nat.card (Ω × X0) := by
-      exact Nat.card_congr (Equiv.ofBijective f hfBij).symm
-    _ = Nat.card Ω * Nat.card X0 := Nat.card_prod _ _
-    _ = Nat.card Ω * Nat.card X := rfl
-    _ = Nat.card X * N.index := by rw [hcardOmega, Nat.mul_comm]
 
 public theorem section13_conjugatesOfSetBySet_card_real_eq
     {G : Type u} [Group G] [Finite G]
@@ -657,7 +544,7 @@ public theorem section13_conjugatesOfSetBySet_card_real_eq
     (Nat.card (section16ConjugatesOfSetBySet X Set.univ) : ℝ) =
       (Nat.card G : ℝ) * ((Nat.card X : ℝ) / (Nat.card N : ℝ)) := by
   rcases hXti with ⟨hTI, hNorm⟩
-  have hcard := section13_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
+  have hcard := CFSG.Section10.theorem_10_8_card_conjugatesOfSetBySet_eq_card_mul_index_of_ti
     (X := X) hX1 hTI
   rw [hNorm] at hcard
   have hGcard : (Nat.card G : ℝ) = (Nat.card N : ℝ) * (N.index : ℝ) := by
@@ -667,21 +554,6 @@ public theorem section13_conjugatesOfSetBySet_card_real_eq
     exact_mod_cast (Nat.card_pos : 0 < Nat.card N)
   field_simp [hNpos.ne']
   exact_mod_cast (Nat.mul_comm (Nat.card X) N.index)
-
-private theorem section13_supportEnergy_eq_sum_subtype
-    {G : Type u} [Group G] [Finite G]
-    (X : Set G) (χ : Section1.ClassFunction G) :
-    Section7.supportEnergy X χ =
-      ∑ x : {g : G // g ∈ X}, Complex.normSq (χ x.1) := by
-  classical
-  rw [Section7.supportEnergy]
-  have hfilter :
-      (∑ g : G, (if g ∈ X then Complex.normSq (χ g) else 0)) =
-        ∑ g ∈ (Finset.univ.filter (fun g : G => g ∈ X)), Complex.normSq (χ g) := by
-    simp [Finset.sum_filter]
-  rw [hfilter]
-  exact Finset.sum_subtype (s := Finset.univ.filter (fun g : G => g ∈ X))
-    (p := fun g : G => g ∈ X) (f := fun g : G => Complex.normSq (χ g)) (by simp)
 
 private theorem section13_supportEnergy_conjugatesOfSetBySet_eq_index_mul
     {G : Type u} [Group G] [Finite G]
@@ -735,7 +607,7 @@ private theorem section13_supportEnergy_conjugatesOfSetBySet_eq_index_mul
           simpa [a1, a2, mul_assoc] using hconj
         rcases hXti.1 (a1 * a2⁻¹) with hsame | hsmall
         · have hmemNorm : a1 * a2⁻¹ ∈ Subgroup.normalizer X :=
-            section13_mem_normalizer_of_conjugateSet_eq hsame
+            section16_mem_normalizer_of_conjugateSet_eq hsame
           rw [hXti.2] at hmemNorm
           exact False.elim (hgNotN hmemNorm)
         · have hx1one : x1.1 = 1 := by
@@ -792,12 +664,12 @@ private theorem section13_supportEnergy_conjugatesOfSetBySet_eq_index_mul
     Section7.supportEnergy (section16ConjugatesOfSetBySet X Set.univ) χ =
         ∑ z : C0, Complex.normSq (χ z.1) := by
       simpa [C0] using
-        section13_supportEnergy_eq_sum_subtype (section16ConjugatesOfSetBySet X Set.univ) χ
+        theorem_13_9_supportEnergy_eq_sum_subtype (section16ConjugatesOfSetBySet X Set.univ) χ
     _ = ∑ qx : Ω × X0, Complex.normSq (χ (f qx).1) := hsum
     _ = ∑ qx : Ω × X0, Complex.normSq (χ qx.2.1) := hclass
     _ = (Nat.card Ω : ℝ) * ∑ x : X0, Complex.normSq (χ x.1) := hprod
     _ = (N.index : ℝ) * Section7.supportEnergy X χ := by
-      rw [hcardOmega, section13_supportEnergy_eq_sum_subtype X χ]
+      rw [hcardOmega, theorem_13_9_supportEnergy_eq_sum_subtype X χ]
 
 private theorem section13_supportEnergy_conjugatesOfSetBySet_div_card_eq_div_normalizer
     {G : Type u} [Group G] [Finite G]
@@ -827,7 +699,7 @@ private theorem section13_conjugatesOf_puncturedSubgroupSet_subset_nonidentity
   intro x hx
   refine ⟨Set.mem_univ x, ?_⟩
   intro hx1
-  exact section13_one_not_mem_conjugatesOf_puncturedSubgroupSet H (hx1 ▸ hx)
+  exact theorem_13_4_one_not_mem_conjugateClosure_punctured H (hx1 ▸ hx)
 
 private theorem section13_nonidentity_eq_G0_union_conjugateClosures_of_G0Data
     {G : Type u} [Group G]
@@ -972,27 +844,6 @@ private theorem section13_theorem_13_10_scaledDisjointCardinality_from_sourceDat
           ((Nat.card (Section7.puncturedSubgroupSet Q) : ℝ) / (Nat.card Tmax : ℝ)) := by
           rw [hH, hQ]
 
-private theorem section13_theorem_13_10_H_eq_fitting_of_sourceContext
-    {G : Type u} [Group G] [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hH : H = P ⊔ C) :
-    H = section8FittingSubgroup Smax := by
-  rcases hsource with
-    ⟨_hcase, hptypeS, _hptypeT, _hp, _hq, hC, _hD, _hc, _hd, _hUcard,
-      _hVcard, _hSfam, _hTfam, _hDadeS, _hDadeT, _hnotation⟩
-  calc
-    H = P ⊔ C := hH
-    _ = P ⊔ subgroupCentralizerIn U P := by rw [hC]
-    _ = section8FittingSubgroup Smax := by
-      exact (Section8.theorem_8_5_a Smax P U W1 W2 hptypeS).symm
-
 private theorem section13_theorem_13_10_Q_eq_fitting_of_sourceContext
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
@@ -1014,7 +865,7 @@ private theorem section13_theorem_13_10_Q_eq_fitting_of_sourceContext
     _ = section8FittingSubgroup Tmax := by
       exact (Section8.theorem_8_5_a Tmax Q V W2 W1 hptypeT).symm
 
-private theorem section13_theorem_13_10_fitting_punctured_tiSet_of_sourceContext
+public theorem section13_theorem_13_10_fitting_punctured_tiSet_of_sourceContext
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
     (Sfam : Finset (Section1.ClassFunction Smax))
@@ -1158,22 +1009,6 @@ public theorem section13_theorem_13_10_fitting_punctured_tiNormalizer_of_sourceC
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource⟩
 
-private theorem section13_theorem_13_10_fitting_punctured_ti_of_sourceContext
-    {G : Type u} [Group G] [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    section16TISubset
-      (section16NonidentityElements (section8FittingSubgroup Smax : Set G)) :=
-  section13_theorem_13_10_fitting_punctured_tiSet_of_sourceContext
-    Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-    p q u v c d hsource
-
 private theorem section13_theorem_13_10_Hsharp_ti_of_sourceContext
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
@@ -1186,10 +1021,10 @@ private theorem section13_theorem_13_10_Hsharp_ti_of_sourceContext
       Sfam Tfam τS τT p q u v c d)
     (hH : H = P ⊔ C) :
     section16TISubset (Section7.puncturedSubgroupSet H) := by
-  have hHfit := section13_theorem_13_10_H_eq_fitting_of_sourceContext
+  have hHfit := theorem_13_9_H_eq_fitting_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
     p q u v c d hsource hH
-  have hfitTI := section13_theorem_13_10_fitting_punctured_ti_of_sourceContext
+  have hfitTI := section13_theorem_13_10_fitting_punctured_tiSet_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
     p q u v c d hsource
   simpa [hHfit, Section7.puncturedSubgroupSet, section16NonidentityElements] using hfitTI
@@ -1210,7 +1045,7 @@ public theorem section13_theorem_13_10_Qsharp_ti_of_sourceContext
   have hQfit := section13_theorem_13_10_Q_eq_fitting_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
     p q u v c d hsource hD
-  have hfitTI := section13_theorem_13_10_fitting_punctured_ti_of_sourceContext
+  have hfitTI := section13_theorem_13_10_fitting_punctured_tiSet_of_sourceContext
     Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
     q p v u d c hsourceT
   simpa [hQfit, Section7.puncturedSubgroupSet, section16NonidentityElements] using hfitTI
@@ -1248,7 +1083,7 @@ private theorem section13_theorem_13_10_Smax_le_Hsharp_normalizer_of_sourceConte
       Sfam Tfam τS τT p q u v c d)
     (hH : H = P ⊔ C) :
     Smax ≤ Subgroup.normalizer (Section7.puncturedSubgroupSet H) := by
-  have hHfit := section13_theorem_13_10_H_eq_fitting_of_sourceContext
+  have hHfit := theorem_13_9_H_eq_fitting_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
     p q u v c d hsource hH
   have hSleNorm : Smax ≤ Subgroup.normalizer (H : Set G) := by
@@ -1269,7 +1104,7 @@ private theorem section13_theorem_13_10_Hsharp_normalizer_le_of_sourceContext
     (hH : H = P ⊔ C)
     (_hG0 : theorem_13_9_G0Data H Q G0) :
     Subgroup.normalizer (Section7.puncturedSubgroupSet H) ≤ Smax := by
-  have hHfit := section13_theorem_13_10_H_eq_fitting_of_sourceContext
+  have hHfit := theorem_13_9_H_eq_fitting_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
     p q u v c d hsource hH
   have hfitTINorm :=
@@ -1507,7 +1342,7 @@ private theorem section13_theorem_13_10_lambdaTotalNormPieceSourceData_of_source
   have hsourceOrig := hsource
   rcases h6hyp with ⟨hH, hlam_irred, _hlam_deg, _hlam_linear, hlamτ_eq⟩
   have hlam_self : Section1.scalarProduct Smax lam lam = 1 :=
-    section13_scalarProduct_self_of_irreducibleCharacter hlam_irred
+    Section1.scalarProduct_irreducibleCharacter_self hlam_irred
   have hlamτ_self : Section1.scalarProduct G lamτ lamτ = 1 := by
     rw [hlamτ_eq]
     calc
@@ -1526,11 +1361,11 @@ private theorem section13_theorem_13_10_lambdaTotalNormPieceSourceData_of_source
     rw [hlamτ_eq]
     exact hcoh.2.1 lam (Section5.integerSpan_of_mem Sfam hlam_mem)
   have hlamτ_signed : Section3.IsSignedIrreducibleCharacter lamτ :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hlamτ_virtual hlamτ_self
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hlamτ_virtual hlamτ_self
   have hsingle : 1 ≤ Complex.normSq (lamτ 1) :=
     section13_one_le_normSq_one_of_signedIrreducible hlamτ_signed
   have hclass : Section1.IsClassFunction lamτ :=
-    section13_isClassFunction_of_signedIrreducible hlamτ_signed
+    Section3.isClassFunction_of_signedIrreducible hlamτ_signed
   have horbit :=
     section13_theorem_13_10_HConjugateClosure_supportEnergy_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D H G0 Sfam Tfam τS τT lamτ
@@ -1619,58 +1454,6 @@ private theorem section13_theorem_13_10_lambdaTotalNormInequality_of_sourceConte
   exact section13_theorem_13_10_lambdaTotalNormInequality_from_pieces
     Smax H G0 lam lamτ hpieces h6
 
-private theorem section13_disjoint_conjugatesOfSetBySet_of_left_disjoint
-    {G : Type u} [Group G]
-    (X Y : Set G)
-    (hdisj : Disjoint X (section16ConjugatesOfSetBySet Y Set.univ)) :
-    Disjoint (section16ConjugatesOfSetBySet X Set.univ)
-      (section16ConjugatesOfSetBySet Y Set.univ) := by
-  rw [Set.disjoint_left] at hdisj ⊢
-  intro z hzX hzY
-  rcases hzX with ⟨x, hxX, g, _hg, hzXeq⟩
-  rcases hzY with ⟨y, hyY, k, _hk, hzYeq⟩
-  have hxY : x ∈ section16ConjugatesOfSetBySet Y Set.univ := by
-    refine ⟨y, hyY, g⁻¹ * k, Set.mem_univ _, ?_⟩
-    calc
-      x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      _ = g⁻¹ * (k * y * k⁻¹) * g := by rw [← hzXeq, hzYeq]
-      _ = (g⁻¹ * k) * y * (g⁻¹ * k)⁻¹ := by group
-  exact hdisj hxX hxY
-
-public theorem section13_le_centralizer_sup_of_le_centralizers
-    {G : Type u} [Group G]
-    {R A B : Subgroup G}
-    (hRA : R ≤ Subgroup.centralizer (A : Set G))
-    (hRB : R ≤ Subgroup.centralizer (B : Set G)) :
-    R ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro r hr
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  intro x hx
-  rcases hx with hxA | hxB
-  · exact Subgroup.mem_centralizer_iff.mp (hRA hr) x hxA
-  · exact Subgroup.mem_centralizer_iff.mp (hRB hr) x hxB
-
-
-private theorem section13_centralizer_singleton_le_normalizer_of_ti
-    {G : Type u} [Group G]
-    {X : Set G} {x : G}
-    (hTI : section16TISubset X)
-    (hx : x ∈ X)
-    (hxne : x ≠ 1) :
-    Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer X := by
-  intro c hc
-  have hxConj : x ∈ section16ConjugateSet X c := by
-    refine ⟨x, hx, ?_⟩
-    have hcomm : c * x = x * c :=
-      Subgroup.mem_centralizer_singleton_iff.mp hc
-    have hfix : c * x * c⁻¹ = x := by
-      rw [hcomm]
-      simp [mul_assoc]
-    exact hfix.symm
-  rcases hTI c with hsame | hdisj
-  · exact section13_mem_normalizer_of_conjugateSet_eq hsame
-  · have hxone : x ∈ ({1} : Set G) := hdisj ⟨hx, hxConj⟩
-    exact False.elim (hxne (by simpa using hxone))
 
 public theorem section13_normalizer_le_of_punctured_subset_ti
     {G : Type u} [Group G]
@@ -1699,7 +1482,7 @@ public theorem section13_normalizer_le_of_punctured_subset_ti
   have hxConjInConj : g * (x : G) * g⁻¹ ∈ section16ConjugateSet X g := by
     exact ⟨x, hxX, rfl⟩
   rcases hTI g with hsame | hsmall
-  · exact hNorm (section13_mem_normalizer_of_conjugateSet_eq hsame)
+  · exact hNorm (section16_mem_normalizer_of_conjugateSet_eq hsame)
   · have hxone : g * (x : G) * g⁻¹ ∈ ({1} : Set G) :=
       hsmall ⟨hxConjX, hxConjInConj⟩
     exact False.elim (hxConjNe (by simpa using hxone))
@@ -1745,8 +1528,8 @@ private theorem section13_theorem_13_10_Hsharp_centralizer_le_Smax_of_sourceCont
   have hcentNorm :
       Subgroup.centralizer ({x} : Set G) ≤
         Subgroup.normalizer (Section7.puncturedSubgroupSet H) :=
-    section13_centralizer_singleton_le_normalizer_of_ti hTI hx hx.2
-  have hHfit := section13_theorem_13_10_H_eq_fitting_of_sourceContext
+    theorem_13_4_centralizer_le_normalizer_of_ti hTI hx hx.2
+  have hHfit := theorem_13_9_H_eq_fitting_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
     p q u v c d hsource hH
   have hfitTINorm :=
@@ -1758,38 +1541,6 @@ private theorem section13_theorem_13_10_Hsharp_centralizer_le_Smax_of_sourceCont
     simpa [hHfit, Section7.puncturedSubgroupSet, section16NonidentityElements] using
       hfitTINorm.2
   exact hcentNorm.trans (le_of_eq hnorm)
-
-private theorem section13_q_dvd_index_of_qpow_subgroup_le_hall_prime
-    {G : Type u} [Group G] [Finite G]
-    {S W R : Subgroup G} {p q : ℕ}
-    (hWleS : W ≤ S)
-    (hWcard : Nat.card W = q)
-    (hRleS : R ≤ S)
-    (hRcard : Nat.card R = q ^ p)
-    (hqPrime : Nat.Prime q)
-    (hpPrime : Nat.Prime p) :
-    q ∣ (W.subgroupOf S).index := by
-  have hRsub_card : Nat.card (R.subgroupOf S) = q ^ p := by
-    rw [natCard_subgroupOf_eq R S hRleS, hRcard]
-  have hRsub_dvd_S : q ^ p ∣ Nat.card S := by
-    have hdiv : Nat.card (R.subgroupOf S) ∣ Nat.card S :=
-      Subgroup.card_subgroup_dvd_card (R.subgroupOf S)
-    rwa [hRsub_card] at hdiv
-  have hq2_dvd_qp : q ^ 2 ∣ q ^ p :=
-    Nat.pow_dvd_pow q hpPrime.two_le
-  have hq2_dvd_S : q ^ 2 ∣ Nat.card S := hq2_dvd_qp.trans hRsub_dvd_S
-  have hWsub_card : Nat.card (W.subgroupOf S) = q := by
-    rw [natCard_subgroupOf_eq W S hWleS, hWcard]
-  have hS_card : Nat.card S = (W.subgroupOf S).index * q := by
-    calc
-      Nat.card S = (W.subgroupOf S).index * Nat.card (W.subgroupOf S) :=
-        (Subgroup.index_mul_card (H := W.subgroupOf S)).symm
-      _ = (W.subgroupOf S).index * q := by rw [hWsub_card]
-  have hq2_dvd_idx_mul : q ^ 2 ∣ (W.subgroupOf S).index * q := by
-    rwa [hS_card] at hq2_dvd_S
-  have hq_mul_dvd : q * q ∣ q * (W.subgroupOf S).index := by
-    simpa [pow_two, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hq2_dvd_idx_mul
-  exact Nat.dvd_of_mul_dvd_mul_left hqPrime.pos hq_mul_dvd
 
 private theorem section13_theorem_13_10_Q_conjBy_not_le_Smax_of_sourceContext
     {G : Type u} [Group G] [Finite G]
@@ -1830,7 +1581,7 @@ private theorem section13_theorem_13_10_Q_conjBy_not_le_Smax_of_sourceContext
     rw [section11_card_conjBy (G := G) Q g, hQcard]
   have hq_dvd_index :
       q ∣ (W1.subgroupOf Smax).index :=
-    section13_q_dvd_index_of_qpow_subgroup_le_hall_prime
+    theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
       (S := Smax) (W := W1) (R := Q.conjBy g)
       (p := p) (q := q) hW1leS hq_card.symm hQgS hQgcard
       hqPrime hpPrime
@@ -1893,7 +1644,7 @@ private theorem section13_theorem_13_10_disjointConjugateClosures_of_sourceConte
     Disjoint
       (section16ConjugatesOfSetBySet (Section7.puncturedSubgroupSet H) Set.univ)
       (section16ConjugatesOfSetBySet (Section7.puncturedSubgroupSet Q) Set.univ) := by
-  exact section13_disjoint_conjugatesOfSetBySet_of_left_disjoint
+  exact theorem_13_4_disjoint_conjugateClosures_of_left
     (Section7.puncturedSubgroupSet H) (Section7.puncturedSubgroupSet Q)
     (section13_theorem_13_10_Hsharp_disjoint_Qsharp_conjugates_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
@@ -1975,7 +1726,7 @@ private theorem section13_theorem_13_10_etaTotalNormPieceSourceData_of_sourceCon
       _ = σ (ω 1 0) := heta 1 0 h1q h0p
   have heta_signed : Section3.IsSignedIrreducibleCharacter eta10 := by
     rw [heta10_sigma]
-    exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
+    exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
   have heta_cfNorm : Section5.cfNormSq eta10 = 1 := by
     rw [heta10_sigma]
     unfold Section5.cfNormSq
@@ -1987,7 +1738,7 @@ private theorem section13_theorem_13_10_etaTotalNormPieceSourceData_of_sourceCon
   have hsingle : 1 ≤ Complex.normSq (eta10 1) :=
     section13_one_le_normSq_one_of_signedIrreducible heta_signed
   have hclass : Section1.IsClassFunction eta10 :=
-    section13_isClassFunction_of_signedIrreducible heta_signed
+    Section3.isClassFunction_of_signedIrreducible heta_signed
   exact ⟨htotal, hsingle,
     section13_theorem_13_10_disjointConjugateClosures_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT

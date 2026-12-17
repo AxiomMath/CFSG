@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelTight
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_one_of_lift_one [Group.IsPerfect X] (ψ : X →* G) (hker : ψ.ker �
     show σ ⁅a, b⁆ = ⁅a, b⁆
     rw [map_commutatorElement, show σ a = a * (a⁻¹ * σ a) by group,
       show σ b = b * (b⁻¹ * σ b) by group]
-    exact commutatorElement_mul_center a b (hz a) (hz b)
+    exact comm_mul_central a b (hz a) (hz b)
   rw [Group.IsPerfect.commutator_eq_top] at hcomm
   ext x
   exact hcomm (Subgroup.mem_top x)
@@ -246,11 +247,6 @@ theorem centralizer_le_normalizer_map_mulAut {L : Subgroup X} {z : X}
   intro y
   rw [mem_map_mulAut, mem_map_mulAut, map_mul, map_mul, map_inv]
   exact hN (α.symm y)
-
-theorem map_symm_map_mulAut (L : Subgroup X) :
-    (L.map α.symm.toMonoidHom).map α.toMonoidHom = L := by
-  ext x
-  rw [mem_map_mulAut, mem_map_mulAut, MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
 
 end Transport
 

@@ -6,6 +6,7 @@ public import Certificates.Certificate26102
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaA5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaJ2
 public import Certificates.Certificate24604
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -36,7 +37,7 @@ theorem no_outer_involution :
   have hcount := card_eq_countW (f := commSqxW 315 (natArr (j2BetaTbl 7)) (natArr (j2Tbl 0)))
     (Pr := fun g => g * tp 315 (j2BetaTbl 7) = tp 315 (j2BetaTbl 7) * g ∧
       g * tp 315 (j2Tbl 0) * (g * tp 315 (j2Tbl 0)) = 1)
-    j2ChainArrays (by norm_num) PairJ2.chain_check.1 j2_groups (fun w g hw _ => by
+    CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1 j2_groups (fun w g hw _ => by
       rw [commSqxW, Bool.and_eq_true, commW_iff hgs hw, sqxW_iff hx hw]
       simp)
   have hcnt : countW (commSqxW 315 (natArr (j2BetaTbl 7)) (natArr (j2Tbl 0))) PairJ2.blocks [] =
@@ -82,11 +83,11 @@ theorem betaDataSqBO_j2P :
     a5_of_check hn (X := j2P) (pg := piA5J2) piA5J2_even hchk haX hbX
   have hrep31 := ctuc_j2_involution_centralizer_data.1 31 (by norm_num)
   have ht08 : tp 315 (j2BetaTbl 0) = tp 315 (j2BetaTbl 8) :=
-    (tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
+    (KS.Tbl.tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
   have ht89 : tp 315 (j2BetaTbl 8) = tp 315 (j2CentTbl 31) :=
-    (tblEq_iff_eq (rep_tp h8p) hrep31).1 h8c
+    (KS.Tbl.tblEq_iff_eq (rep_tp h8p) hrep31).1 h8c
   have hb67 : tp 315 (j2BetaTbl 6) = tp 315 (j2BetaTbl 7) :=
-    (tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
+    (KS.Tbl.tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
   refine BetaDataSqBO.of_class ⟨tp 315 (j2CentTbl 31), ht0⟩ ⟨tp 315 (j2BetaTbl 7), hb7⟩
     (B₀.subgroupOf j2P) (fun t ht2 hs => exists_conj_t0 ht0 t ht2 hs) ?_
     ⟨(subgroupOfEquivOfLe hBX).trans eB⟩ ?_ hβ (outerBetaFor_j2P hb7)
@@ -117,7 +118,7 @@ theorem involution_cover :
     by_contra h
     exact Bool.false_ne_true (h2.2 h)
   refine ⟨hP31, hP17, fun t ht ht2 => ?_⟩
-  obtain ⟨r, hr, g, hg, hv⟩ := hcover t (mem_sup_left ht) ht2
+  obtain ⟨r, hr, g, hg, hv⟩ := hcover t (Subgroup.mem_sup_left ht) ht2
   have hrP : tp 315 r.rep ∈ j2P := by
     have := j2P.mul_mem (j2P.mul_mem (j2P.inv_mem hg) ht) hg
     rwa [show g⁻¹ * t * g = tp 315 r.rep by rw [hv]; group] at this
@@ -143,9 +144,9 @@ theorem outerInvData_j2P :
     exact ⟨p, hp, rfl⟩
   obtain ⟨e, he, -⟩ := ctuc_j2_full_automorphism_permutation_model
   have hu : Rep 315 j2OuterTbl j2u := ctuc_j2_involution_centralizer_data.1 0 (by norm_num)
-  have hsqrt := Certificates.certificate26102
+  have hsqrt := CertificateChecks.Batch26102.j2
   simp only [j2SqrtOK, Bool.and_eq_true] at hsqrt
-  refine OuterInvData.of_model le_sup_left he (mem_sup_right (mem_zpowers j2u)) hUP
+  refine OuterInvData.of_model le_sup_left he (Subgroup.mem_sup_right (mem_zpowers j2u)) hUP
     (by rw [← pow_two]; exact hU2) [⟨tp 315 (j2CentTbl 31), hP31⟩, ⟨tp 315 (j2CentTbl 17), hP17⟩]
     (fun a ha ha1 => ?_) (fun a₀ ha₀ => ?_)
   · have ha2 : orderOf (a : Equiv.Perm (Fin 315)) = 2 := by

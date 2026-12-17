@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotStab
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf16Thm3
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotLift
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -107,7 +108,7 @@ theorem map_mem_aStar_iff (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K : Su
   refine ⟨fun h => ?_, map_mem_aStar hΦ hX hK⟩
   rw [← aStar_map_eq hΦ hX hK] at h
   obtain ⟨L', hL', heq⟩ := h
-  obtain ⟨n, hn, rfl⟩ := exists_conj_of_map_eq hΦ hX (mem_of_mem_aStar hK hL') hL heq
+  obtain ⟨n, hn, rfl⟩ := T3CII.exists_conj_of_map_eq_gen hΦ hX (mem_of_mem_aStar hK hL') hL heq
   exact (mem_conjStab_iff.mp (le_conjStab_aStar_of_normal hΦ hX hK hA hn) L').mpr hL'
 
 theorem omegaGen_aStar_map (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K : Subgroup Y}
@@ -117,16 +118,5 @@ theorem omegaGen_aStar_map (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K : S
   rw [← aStar_map_eq hΦ hX hK]
   unfold omegaGen
   simp only [Subgroup.map_iSup, iSup_image]
-
-theorem closure_twoElts_eq_of_typeRHyp (hΦ : FrameAEmptyPf.TypeRHyp Φ) {K : Subgroup Y}
-    (hK : K ∈ Φ) : Subgroup.closure {x : Y | x ∈ K ∧ IsPGroup 2 (Subgroup.zpowers x)} = K := by
-  rcases hΦ.hyp.omega2 K hK with h1 | hne
-  · exact h1
-  · exfalso
-    obtain ⟨e⟩ := hne
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp ((hΦ.twoGroup K hK).of_equiv e)
-    rw [natCard_sl2Three] at hk
-    have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 24)
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot

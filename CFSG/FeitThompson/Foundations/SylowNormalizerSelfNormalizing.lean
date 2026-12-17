@@ -1,6 +1,8 @@
 module
 
 public import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 open Pointwise Subgroup
 
@@ -12,10 +14,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
-
-theorem coe_conj_smul_eq_map (g : G) (P : Subgroup G) :
-    MulAut.conj g • P = P.map (MulAut.conj g : G →* G) :=
-  toSubmonoid_inj.mp rfl
 
 theorem natCard_subgroupOf_eq_pow_factorization [Finite G] {P N : Subgroup G}
     (hP : Nat.card P = p ^ (Nat.card G).factorization p) (hPN : P ≤ N) :
@@ -32,7 +30,7 @@ theorem normalizer_normalizer_of_natCard_eq_pow_factorization [Finite G] {P : Su
   have hxN : map (MulAut.conj x : G →* G) N = N := mem_normalizer_iff_map_conj_eq.mp hx
   set Q : Subgroup G := MulAut.conj x • P with hQ
   have hQN : Q ≤ N := by
-    rw [hQ, coe_conj_smul_eq_map, ← hxN]
+    rw [hQ, conj_smul_eq_map_conj, ← hxN]
     exact map_mono hPN
   have hSylP : Nat.card (P.subgroupOf N) = p ^ (Nat.card N).factorization p :=
     natCard_subgroupOf_eq_pow_factorization hP hPN
@@ -47,7 +45,7 @@ theorem normalizer_normalizer_of_natCard_eq_pow_factorization [Finite G] {P : Su
   have hQP : Q = P := by
     have := subgroupOf_inj.mp hAB
     rwa [inf_of_le_left hQN, inf_of_le_left hPN] at this
-  exact mem_normalizer_iff_map_conj_eq.mpr (by rw [← coe_conj_smul_eq_map, ← hQ, hQP])
+  exact mem_normalizer_iff_map_conj_eq.mpr (by rw [← conj_smul_eq_map_conj, ← hQ, hQP])
 
 theorem mem_normalizer_normalizer_iff [Finite G] {P : Subgroup G}
     (hP : Nat.card P = p ^ (Nat.card G).factorization p) {x : G} :

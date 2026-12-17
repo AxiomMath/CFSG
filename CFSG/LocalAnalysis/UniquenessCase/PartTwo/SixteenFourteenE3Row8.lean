@@ -19,11 +19,11 @@ theorem s1614e3_row8_false (D : Data G) (hx : DataExt D) (hSg : UC6S846.SigmaStd
     (h8 : Case168_8 D ⊥ V hV) (hM : 1 < mBar D.M ⊥ V hV) {U : Subgroup G}
     (hU : Min1614 D V U) (hUΓ : U ∉ gammaEleven D.M V) : False := by
   have h3σ : (3 : ℕ) ∈ D.sig := by rw [h8.2.2]; exact Set.mem_singleton 3
-  have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 h3σ
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3σ
   have hrk8 : rk (Vtil ⊥ V hV) = 8 := by
     have := h8.2.1
     rwa [rk_top] at this
-  have hT := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hT := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
   have hind := TwelveSeventeen.isIndivisible D hx h61 h127 h1214 hc.setting.hyp16.hyp125
   have hAX : fstarBar D.M ⊥ V hV ≤ Mbar D.M ⊥ V hV := Subgroup.map_subtype_le _
   have hn : ∀ g ∈ Mbar D.M ⊥ V hV, ∀ a ∈ fstarBar D.M ⊥ V hV,
@@ -31,7 +31,7 @@ theorem s1614e3_row8_false (D : Data G) (hx : DataExt D) (hSg : UC6S846.SigmaStd
   have hcc : ∀ g ∈ Mbar D.M ⊥ V hV, (∀ a ∈ fstarBar D.M ⊥ V hV, g * a = a * g) →
       g ∈ fstarBar D.M ⊥ V hV := fun g hg hcomm => s16t_fstarBar_selfCentralizing D hV hg hcomm
   have hAcard : Nat.card (fstarBar D.M ⊥ V hV) = 9 := by
-    rw [s16c167_card_isElemAbelianOfRank h8.1]; norm_num
+    rw [s1614e3_card_ieor h8.1]; norm_num
   have hfix : fixV (fstarBar D.M ⊥ V hV) = ⊥ := by
     refine s16t_fixV_eq_bot_of_indivisible hT hind hn ?_ ?_
     · rw [hAcard]; decide

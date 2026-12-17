@@ -167,7 +167,7 @@ theorem parabolic_section_of_psl3 {Kg : Type} [Group Kg] [Finite Kg] {n : ℕ}
     rw [hθ g]
     rw [← hPeq, hP] at hg
     exact Subgroup.mem_comap.mp hg
-  · exact isSimpleSection_map_injective θ.toMonoidHom θ.injective hsimple
+  · exact RankFourTheoremC.PEmpty.L6LeavesNS.s622IsSimpleSection_map θ.toMonoidHom θ.injective hsimple
   · rw [← hθz]
     exact Subgroup.mem_map_of_mem _ hzH
   · intro hzN'

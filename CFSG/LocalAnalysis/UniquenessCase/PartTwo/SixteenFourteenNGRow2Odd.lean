@@ -11,19 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s1614_ro_irr_inf_or_le {W : Type*} [CommGroup W] {A : Subgroup (MulAut W)}
-    {I X : Subgroup W} (hI : IsIrrOn A I ⊥) (hX : StableUnder A X) :
-    I ⊓ X = ⊥ ∨ I ≤ X := by
-  have hstable : StableUnder A (I ⊓ X) := fun a ha u hu =>
-    ⟨hI.2.1 a ha u hu.1, hX a ha u hu.2⟩
-  rcases hI.2.2.2 (I ⊓ X) hstable bot_le inf_le_left with h | h
-  · exact Or.inl h
-  · exact Or.inr (le_of_inf_eq h)
-
-private theorem s1614_ro_perm_fin_three_cube_fpf :
-    ∀ g : Equiv.Perm (Fin 3), g ^ 3 = 1 → g ≠ 1 → ∀ i, g i ≠ i := by
-  decide
-
 theorem s1614_row2_oddBar (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hC : Counterex16 D ⊥ V L hV) (hS : Case168_2Small D ⊥ V hV L)
     {J₀ : Subgroup (Vtil ⊥ V hV)} (hJ₀ : J₀ ∈ irrSet (lBar ⊥ V hV L)) :
@@ -63,7 +50,7 @@ theorem s1614_row2_oddBar (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
     have : a + 1 = a := by rw [← hπy, h, Equiv.Perm.one_apply]
     exact hane a this
   have hmoved : ∀ i : Fin 3, π yM i ≠ i :=
-    s1614_ro_perm_fin_three_cube_fpf (π yM) hg3 hgne
+    perm3_fpf (π yM) hg3 hgne
   have hyne : (yM : MulAut (Vtil ⊥ V hV)) ≠ 1 := by
     intro h
     apply hgne
@@ -88,7 +75,7 @@ theorem s1614_row2_oddBar (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
     rwa [hfix, inf_bot_eq] at h2i
   have hmeet : ∀ i j, i ≠ j → F i ⊓ F j = ⊥ := by
     intro i j hij
-    rcases s1614_ro_irr_inf_or_le (hirr i) (hirr j).2.1 with h | h
+    rcases s16c15t_irr_inf_or_le (hirr i) (hirr j).2.1 with h | h
     · exact h
     · exfalso
       rcases (hirr j).2.2.2 (F i) (hirr i).2.1 bot_le h with hbot | htop

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.AnyKindThreeDefs
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuter
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3Comp
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -138,15 +139,6 @@ section Block
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem outer_iform_self_of_simplyLaced (hsl : SimplyLacedTag τ) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rcases hsl with rfl | rfl | rfl | rfl <;> simpa [Tag.symmetrizer] using hj
-
-theorem outer_rootSpan_le_adjoint (Ψ : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ L Ψ ≤ adjointGroup τ L :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 theorem outer_block_heis (hsl : SimplyLacedTag τ) {γ γ' : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (hγ' : IsRoot τ γ') (h1 : iform γ γ' = -1) :
     IsRoot τ (γ + γ') ∧ ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧
@@ -154,7 +146,7 @@ theorem outer_block_heis (hsl : SimplyLacedTag τ) {γ γ' : Fin τ.rank → ℤ
   have hn : iform γ γ = 2 := outer_iform_self_of_simplyLaced hsl hγ
   have hn' : iform γ' γ' = 2 := outer_iform_self_of_simplyLaced hsl hγ'
   have hne : γ ≠ γ' := fun h => by rw [← h] at h1; omega
-  have hne' : γ ≠ -γ' := fun h => by rw [h, outer_iform_neg_left] at h1; omega
+  have hne' : γ ≠ -γ' := fun h => by rw [h, CrossChar.iform_neg_fst] at h1; omega
   have hω : IsRoot τ (γ + γ') := isRoot_add_of_iform_neg hγ hγ' hne' (by omega)
   have hsl' : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := hsl
   obtain ⟨h₁, -⟩ := simply_laced_root_commutator_unit.{0} τ hsl' hγ hγ' hne hne'
@@ -165,7 +157,7 @@ theorem outer_block_heis (hsl : SimplyLacedTag τ) {γ γ' : Fin τ.rank → ℤ
     intro β hβ h a c
     have hβn := outer_iform_self_of_simplyLaced hsl hβ
     have hne1 : β ≠ γ + γ' := fun e => by rw [e, hωn] at h; omega
-    have hne2 : β ≠ -(γ + γ') := fun e => by rw [e, outer_iform_neg_left, hωn] at h; omega
+    have hne2 : β ≠ -(γ + γ') := fun e => by rw [e, CrossChar.iform_neg_fst, hωn] at h; omega
     have hnr : ¬ IsRoot τ (β + (γ + γ')) := fun hr => by
       have := outer_iform_self_of_simplyLaced hsl hr
       rw [iform_add_left, iform_add_right β β (γ + γ'), iform_add_right (γ + γ') β (γ + γ'),
@@ -231,23 +223,6 @@ theorem outer_mem_rationalSpan {a : Fin τ.rank → Lˣ} (i : KernelComponent (r
     x ∈ rationalSpan S.ρ S.Γ (rootCharHom a) i :=
   ⟨rootSpan_mono (fun γ hγ => (⟨0, γ, hγ, rfl⟩ : γ ∈ rationalRoots S.ρ (rootCharHom a) i)) hx,
     hΓ⟩
-
-theorem outer_rootTorusSL2_conj_pinnedX {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (hα : IsRoot τ α) (c : Lˣ) (z : L) :
-    rootTorusSL2 τ L β c * pinnedX τ L α z * (rootTorusSL2 τ L β c)⁻¹ =
-      pinnedX τ L α (((c ^ (2 * iform β α / iform β β) : Lˣ) : L) * z) := by
-  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L hβ
-  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
-  have h1 := (hv c).2 α hα
-  rw [ha] at h1
-  change rootDiag a (rootVec τ L α) = _ at h1
-  rw [rootDiag_rootVec a hα] at h1
-  have hne : rootVec τ L α ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hα]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h2 := smul_left_injective L hne h1
-  rw [ha, rootDiagUnit_conj_pinnedX a hα]
-  congr 2
 
 theorem outer_HSL_neg_one : (HSL (-1 : Lˣ) : SL2 L) = -1 := by
   apply Subtype.ext
@@ -383,15 +358,15 @@ theorem outer_three_block_data (hsl : SimplyLacedTag τ) (hq : S.D.q = 3) {a : F
   have hωfγ : iform (γ + f γ) (f γ) = 1 := by rw [iform_add_left, hγ1, hnfγ]; norm_num
   have hA : ∀ x, h₀ * pinnedX τ L γ x * h₀⁻¹ = pinnedX τ L γ (-x) := by
     intro x
-    rw [hh₀, outer_rootTorusSL2_conj_pinnedX hωr hγr, hωγ, hnω]
+    rw [hh₀, rootTorusSL2_conj_pinnedX_two hωr hγr, hωγ, hnω]
     norm_num
   have hB : ∀ x, h₀ * pinnedX τ L (f γ) x * h₀⁻¹ = pinnedX τ L (f γ) (-x) := by
     intro x
-    rw [hh₀, outer_rootTorusSL2_conj_pinnedX hωr hfγr, hωfγ, hnω]
+    rw [hh₀, rootTorusSL2_conj_pinnedX_two hωr hfγr, hωfγ, hnω]
     norm_num
   have hC : ∀ x, h₀ * pinnedX τ L (γ + f γ) x * h₀⁻¹ = pinnedX τ L (γ + f γ) x := by
     intro x
-    rw [hh₀, outer_rootTorusSL2_conj_pinnedX hωr hωr, hnω]
+    rw [hh₀, rootTorusSL2_conj_pinnedX_two hωr hωr, hnω]
     norm_num
   have hM : ∀ g ∈ rootSpan τ L (componentRoots (rootCharHom a) i), φ₁ g = g →
       z₀ * g * z₀⁻¹ ∈ S.D.model := fun g hg hfix => outer_conj_mem_model S i hs1 hz₀ hφ₁ hg hfix
@@ -560,24 +535,24 @@ theorem outer_three_block_root (hsl : SimplyLacedTag τ) (hq : S.D.q = 3)
   have hωγ : iform (γ + f γ) γ = 1 := by rw [iform_add_left, hnγ, iform_comm, hγ1]; norm_num
   have hωfγ : iform (γ + f γ) (f γ) = 1 := by rw [iform_add_left, hγ1, hnfγ]; norm_num
   have hCω : ∀ c, Commute z (z₀ * pinnedX τ L (γ + f γ) c * z₀⁻¹) := fun c => hQω _ (by
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot hωr]
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hωr]
     exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨c, rfl⟩))
   have hd : ∀ l : Lˣ, Commute z (z₀ * rootTorusSL2 τ L (γ + f γ) l * z₀⁻¹) := fun l =>
     hQω _ ⟨HSL l, rfl⟩
   have hdA : ∀ (l : Lˣ) x, rootTorusSL2 τ L (γ + f γ) l * pinnedX τ L γ x *
       (rootTorusSL2 τ L (γ + f γ) l)⁻¹ = pinnedX τ L γ ((l : L) * x) := by
     intro l x
-    rw [outer_rootTorusSL2_conj_pinnedX hωr hγr, hωγ, hnω]
+    rw [rootTorusSL2_conj_pinnedX_two hωr hγr, hωγ, hnω]
     norm_num
   have hdB : ∀ (l : Lˣ) x, rootTorusSL2 τ L (γ + f γ) l * pinnedX τ L (f γ) x *
       (rootTorusSL2 τ L (γ + f γ) l)⁻¹ = pinnedX τ L (f γ) ((l : L) * x) := by
     intro l x
-    rw [outer_rootTorusSL2_conj_pinnedX hωr hfγr, hωfγ, hnω]
+    rw [rootTorusSL2_conj_pinnedX_two hωr hfγr, hωfγ, hnω]
     norm_num
   have hdC : ∀ (l : Lˣ) x, rootTorusSL2 τ L (γ + f γ) l * pinnedX τ L (γ + f γ) x *
       (rootTorusSL2 τ L (γ + f γ) l)⁻¹ = pinnedX τ L (γ + f γ) ((l : L) ^ 2 * x) := by
     intro l x
-    rw [outer_rootTorusSL2_conj_pinnedX hωr hωr, hnω]
+    rw [rootTorusSL2_conj_pinnedX_two hωr hωr, hnω]
     norm_num
   have hpair : ∀ t, (t = t₁ ∨ t = ζ * t₁) → ∀ l : Lˣ,
       Commute z (z₀ * (pinnedX τ L γ ((l : L) * t) *
@@ -687,7 +662,7 @@ theorem outer_exists_nonfixed_sub {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRoot
       obtain ⟨β₁, hβ₁, hβ₁f, hββ₁⟩ : ∃ β₁ ∈ Ψ, f β₁ ≠ β₁ ∧ iform β β₁ < 0 := by
         rcases lt_or_gt_of_ne hββ₀ with h | h
         · exact ⟨β₀, hβ₀, hβ₀f, h⟩
-        · exact ⟨-β₀, hΨ.neg_mem _ hβ₀, hfneg β₀ hβ₀ hβ₀f, by rw [outer_iform_neg_right]; omega⟩
+        · exact ⟨-β₀, hΨ.neg_mem _ hβ₀, hfneg β₀ hβ₀ hβ₀f, by rw [CrossChar.iform_neg_snd]; omega⟩
       have hne' : β ≠ -β₁ := fun h => by
         apply hβ₁f
         have e : β₁ = -β := by rw [h, neg_neg]
@@ -716,7 +691,7 @@ theorem outer_exists_nonfixed_sub {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRoot
   obtain ⟨β, hβ, hβf, hδβ⟩ := hex
   obtain ⟨β', hβ', hβ'f, hδβ'⟩ : ∃ β' ∈ Ψ, f β' ≠ β' ∧ 0 < iform δ β' := by
     rcases lt_or_gt_of_ne hδβ with h | h
-    · exact ⟨-β, hΨ.neg_mem _ hβ, hfneg β hβ hβf, by rw [outer_iform_neg_right]; omega⟩
+    · exact ⟨-β, hΨ.neg_mem _ hβ, hfneg β hβ hβf, by rw [CrossChar.iform_neg_snd]; omega⟩
     · exact ⟨β, hβ, hβf, h⟩
   have hne'' : δ ≠ β' := fun h => hβ'f (h ▸ hδf)
   have hsub := isRoot_sub_of_iform_pos hδr (hΨ.isRoot β' hβ') hne'' hδβ'
@@ -756,7 +731,7 @@ theorem outer_commute_rankOne_of_pm {ω : Fin τ.rank → ℤ} (hω : IsRoot τ 
     ∀ x ∈ rootRankOneGroup τ L ω, Commute z (z₀ * x * z₀⁻¹) := by
   have hle : rootRankOneGroup τ L ω ≤
       (Subgroup.centralizer {z}).comap (MulAut.conj z₀).toMonoidHom := by
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot hω]
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hω]
     refine sup_le ?_ ?_
     · rw [rootSubgroup, Subgroup.closure_le]
       rintro _ ⟨c, rfl⟩
@@ -804,12 +779,12 @@ theorem commute_rootSpan_of_commute_component_outer_three (hsl : SimplyLacedTag 
     intro δ hδ hB
     refine ⟨fun t => ?_, fun t => ?_⟩
     · obtain ⟨B, hB'⟩ : pinnedX τ L δ t ∈ (rootSL2 τ L δ).range := by
-        rw [range_rootSL2_of_isRoot hδ]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq hδ]
         exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨t, rfl⟩)
       rw [← hB']
       exact hB B
     · obtain ⟨B, hB'⟩ : pinnedX τ L (-δ) t ∈ (rootSL2 τ L δ).range := by
-        rw [range_rootSL2_of_isRoot hδ]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq hδ]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨t, rfl⟩)
       rw [← hB']
       exact hB B
@@ -852,7 +827,7 @@ theorem commute_rootSpan_of_commute_component_outer_three (hsl : SimplyLacedTag 
         have hnδ2 : f (f (-δ)) = -δ := by
           rw [hf.neg δ hδ.1, hf.neg _ hfδ, hδ2]
         have hnδ1 : iform (-δ) (f (-δ)) = -1 := by
-          rw [hf.neg δ hδ.1, outer_iform_neg_left, outer_iform_neg_right, neg_neg, hδ1]
+          rw [hf.neg δ hδ.1, CrossChar.iform_neg_fst, CrossChar.iform_neg_snd, neg_neg, hδ1]
         have hωr : IsRoot τ (δ + f δ) := hΨ.isRoot _ hω.1
         have e : -δ + f (-δ) = -(δ + f δ) := by rw [hf.neg δ hδ.1, neg_add]
         have hU := outer_three_block_omega S hsl hq hT i hs1 hz₀' hφ₁ hf hpos hpin hδ.1 hδ2 hδ1 z

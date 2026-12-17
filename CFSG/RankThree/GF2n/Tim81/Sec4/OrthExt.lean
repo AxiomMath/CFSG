@@ -29,10 +29,10 @@ theorem imgK_conj_inf_normalizer_eq_bot_of_sl2 (h : RootHyp M V) (hPH : Pc M V �
   obtain ⟨y, hyH, hPy, -, hHy⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   have hHinv : H = Pc M V ⊔ conjSubgroup y⁻¹ (Pc M V) := by
     have h1 : conjSubgroup y⁻¹ H = H :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH))
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH))
     have h2 : conjSubgroup y⁻¹ H =
         conjSubgroup y⁻¹ (Pc M V) ⊔ conjSubgroup y⁻¹ (conjSubgroup y (Pc M V)) := by
-      rw [hHy, CFSG.CGT.Timmesfeld75.conjSubgroup_sup]
+      rw [hHy, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
     rw [h1, CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
       conjSubgroup_one] at h2
     rw [h2, sup_comm]
@@ -45,7 +45,7 @@ theorem imgK_conj_inf_normalizer_eq_bot_of_sl2 (h : RootHyp M V) (hPH : Pc M V �
       (Subgroup.normalizer (imgK V H (conjSubgroup y⁻¹ (Pc M V)) : Set (HBar V H)))]
     rw [hmain]
     exact Subgroup.map_bot _
-  rw [← normalizer_conjSubgroup] at hconj
+  rw [← Stroth80.normalizer_conj_aux] at hconj
   have hPy' : conjSubgroup g (imgK V H (conjSubgroup y⁻¹ (Pc M V))) =
       imgK V H (Pc M V) := by
     rw [hg]
@@ -100,7 +100,7 @@ theorem sup_imgK_conj_eq_top_of_sl2
   have hne' : conjSubgroup a (utri F) ≠ conjSubgroup (ψ y * a) (utri F) := by
     intro heq
     apply hψN
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rw [hmapN, CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     exact heq.symm
   have hsup : (A.map ψ.toMonoidHom) ⊔ conjSubgroup (ψ y) (A.map ψ.toMonoidHom) = ⊤ := by
@@ -422,7 +422,7 @@ theorem mem_of_isOrthModule_of_forall_commutator_mem
       intro p hp
       exact (Subgroup.mem_centralizer_iff.mp (hcent hp) w hw).symm
     have heqV : V = conjSubgroup h₀ V :=
-      Subgroup.eq_of_le_of_card_ge hVle (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hVle (by rw [Stroth80.natCard_conjSubgroup])
     exact conjSubgroup_ne_self h hH hnM heqV.symm
   obtain ⟨y, hy, hyK⟩ := hex
   exact mem_of_isOrthModule_of_commutator_mem_beta h hPH hVH hH hnM ψ hl hE hN horth

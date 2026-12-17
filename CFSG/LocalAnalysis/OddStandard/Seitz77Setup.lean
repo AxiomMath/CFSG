@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.GLRTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStar
 public import CFSG.LocalAnalysis.OddStandard.L34SeitzSimple
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveSector
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,17 +30,6 @@ theorem seitz77SimpleL34_of_false
 section Defs
 
 variable {G : Type*} [Group G]
-
-theorem map_center_subtype_eq_inf_centralizer (P : Subgroup G) :
-    (center P).map P.subtype = P ⊓ centralizer (P : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, mem_centralizer_iff.mpr fun y hy =>
-      congrArg Subtype.val (mem_center_iff.mp hz ⟨y, hy⟩)⟩
-  · rintro ⟨hxP, hxC⟩
-    exact ⟨⟨x, hxP⟩, mem_center_iff.mpr fun y => Subtype.ext (mem_centralizer_iff.mp hxC y y.2),
-      rfl⟩
 
 structure Datum (A : Subgroup G) where
   R : Sylow 2 (centralizer (A : Set G))
@@ -122,7 +112,7 @@ theorem exists_conj_center [Finite G] (T : Sylow 2 G) (h : d.P ≤ T) (hne : d.P
   have : Group.IsNilpotent (T : Subgroup G) := T.isPGroup.isNilpotent
   have hnc : NormalizerCondition (T : Subgroup G) :=
     Group.normalizerCondition_of_isNilpotent (G := (T : Subgroup G))
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hI)
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt (hnc _ hI)
   have hgN : (x : G) ∈ normalizer (d.P : Set G) := by
     have hxsub : x ∈ (normalizer (d.P : Set G)).subgroupOf (T : Subgroup G) := by
       rw [subgroupOf_normalizer_eq h]

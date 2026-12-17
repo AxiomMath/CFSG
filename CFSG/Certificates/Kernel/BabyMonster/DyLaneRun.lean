@@ -122,7 +122,7 @@ theorem lnElimK_eq (ONE MQ SM0 MASK LMr : ℕ) (SS : List (List ℕ)) (Y CE : �
 theorem lnElim_eq (m : ℕ) (SS : List (List ℕ)) (Y CE : ℕ) :
     lnElim m SS Y CE = lnOut lnOne (Nat.mul m lnOne) lnSM0 (lnMask m) lnLM SS Y CE 0 := by
   unfold lnElim
-  rw [forceB_apply, forceB_apply, forceB_apply, forceB_apply, forceB_apply]
+  rw [BenesW.forceB_eq, BenesW.forceB_eq, BenesW.forceB_eq, BenesW.forceB_eq, BenesW.forceB_eq]
   exact lnElimK_eq _ _ _ _ _ SS Y CE
 
 theorem lnIn_nil (ONE MQ SM0 MASK LMr S : ℕ) (K : ℕ → ℕ → ℕ → ℕ) (sh Y CE bad : ℕ) :
@@ -143,7 +143,7 @@ theorem lnIn_cons (ONE MQ SM0 MASK LMr S : ℕ) (K : ℕ → ℕ → ℕ → ℕ
       (Nat.xor (Nat.land (Nat.div (Nat.land Y LMr) p) ONE) (Nat.land CE LMr))) (fun bad' =>
     forceB (Nat.shiftRight CE (nat_lit 256)) (fun CE' =>
       lnIn ONE MQ SM0 MASK LMr S K ps (Nat.add sh (nat_lit 272)) Y' CE' bad'))) = _
-  rw [forceB_apply, forceB_apply, forceB_apply]
+  rw [BenesW.forceB_eq, BenesW.forceB_eq, BenesW.forceB_eq]
 
 theorem lnOut_nil (ONE MQ SM0 MASK LMr Y CE bad : ℕ) :
     lnOut ONE MQ SM0 MASK LMr [] Y CE bad = (bad ||| Y) ||| CE := rfl

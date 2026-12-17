@@ -156,22 +156,22 @@ theorem GGResHyp.J_component_CK_of_subcomponent {p : ℕ} [Fact p.Prime]
     · intro hk
       have hk' : ((K.normalizerMonoidHom ⟨x⁻¹, inv_mem hxN⟩ k : ↥K) : G) = (k : G) :=
         congrArg Subtype.val hk
-      rw [normalizerMonoidHom_apply_coe] at hk'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at hk'
       have hk'' : x⁻¹ * (k : G) * x = (k : G) := by
         simpa only [inv_inv] using hk'
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe]
+      rw [GGRootNorm.coe_normalizerMonoidHom]
       have hconj := congrArg (fun z : G => x * z * x⁻¹) hk''
       have hleft : x * (x⁻¹ * (k : G) * x) * x⁻¹ = (k : G) := by group
       exact hconj.symm.trans hleft
     · intro hk
       have hk' : ((K.normalizerMonoidHom ⟨x, hxN⟩ k : ↥K) : G) = (k : G) :=
         congrArg Subtype.val hk
-      rw [normalizerMonoidHom_apply_coe] at hk'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at hk'
       have hk'' : x * (k : G) * x⁻¹ = (k : G) := by
         simpa only [inv_inv] using hk'
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe]
+      rw [GGRootNorm.coe_normalizerMonoidHom]
       have hconj := congrArg (fun z : G => x⁻¹ * z * x) hk''
       have hleft : x⁻¹ * (x * (k : G) * x⁻¹) * x = (k : G) := by group
       simpa only [inv_inv] using hconj.symm.trans hleft

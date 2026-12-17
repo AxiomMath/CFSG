@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HLUCoc24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,7 +41,7 @@ theorem ktSub_card_ge : 64 ≤ Nat.card ↥ktSub := by
 
 theorem card_ktCent :
     Nat.card ↥(img11 trQ ⊓ centSub UT) = 64 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hS := card_stab_UT_le
   have hC64 := le_card_cent
   have hCK := card_cent_mul_le

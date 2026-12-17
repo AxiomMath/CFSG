@@ -103,7 +103,7 @@ theorem twFamily_hypOmega (hΩ : Q3T7M.HM Ω) (t : G) :
   have hodd := CFSG.ClassicalInvolution.Uniform.odd_natCard_galoisField_of_pos (p := 3) (f := 1)
     (by norm_num) (by norm_num)
   have h3 : 3 ≤ Nat.card (GaloisField 3 1) := by
-    rw [CFSG.ClassicalInvolution.Uniform.natCard_galoisField_eq (p := 3) (f := 1) (by norm_num)]
+    rw [ComponentClassification.TBLit.L34P.card_galoisField (p := 3) (n := 1) (by norm_num)]
     norm_num
   have hexM : ∀ {M : Subgroup G}, M ∈ Ω → IsUniqueInvolution M t →
       classicalInvolutionOddCore ↥(twImage t M) = ⊥ := by
@@ -207,23 +207,23 @@ omit [Finite G] in
 
 theorem le_of_map_eq [Finite G] {A B : Subgroup G} (hA : A ∈ Ω) (hB : B ∈ Ω)
     (h : A.map (QuotientGroup.mk' N) = B.map (QuotientGroup.mk' N)) : A ≤ B :=
-  T7FU.Asc77.AscE186.CentQuot.le_of_map_eq c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hA hB h
+  T7FU.Asc77.AscE186.CentQuot.le_of_map_eq c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hA hB h
 omit [Finite G] in
 
 theorem eq_of_map_eq [Finite G] {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
     (h : K.map (QuotientGroup.mk' N) = J.map (QuotientGroup.mk' N)) : K = J :=
-  T7FU.Asc77.AscE186.CentQuot.eq_of_map_eq c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ h
+  T7FU.Asc77.AscE186.CentQuot.eq_of_map_eq c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK hJ h
 omit [Finite G] in
 
 theorem map_ne_of_ne [Finite G] {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hne : J ≠ K) :
     J.map (QuotientGroup.mk' N) ≠ K.map (QuotientGroup.mk' N) :=
-  T7FU.Asc77.AscE186.CentQuot.map_ne_of_ne c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ hne
+  T7FU.Asc77.AscE186.CentQuot.map_ne_of_ne c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK hJ hne
 
 theorem mem_normalizer_of_map {K : Subgroup G} (hK : K ∈ Ω) {u : G}
     (hu : QuotientGroup.mk' N u ∈
       Subgroup.normalizer ((K.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N))) :
     u ∈ Subgroup.normalizer (K : Set G) :=
-  T7FU.Asc77.AscE186.CentQuot.mem_normalizer_of_map c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK
+  T7FU.Asc77.AscE186.CentQuot.mem_normalizer_of_map c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK
     hu
 
 theorem exists_lift_RSet {J : Subgroup G} (hJ : J ∈ Ω) {Rb : Subgroup (G ⧸ N)}
@@ -240,34 +240,34 @@ theorem omegaStarNbr_of_map {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
     (h : J.map (QuotientGroup.mk' N) ∈
       omegaStarNbr (quotFamily Ω N) (K.map (QuotientGroup.mk' N))) :
     J ∈ omegaStarNbr Ω K :=
-  T7FU.Asc77.AscE186.CentQuot.omegaStarNbr_of_map c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ
+  T7FU.Asc77.AscE186.CentQuot.omegaStarNbr_of_map c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK hJ
     h
 
 theorem omegaNbr_of_map {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
     (h : J.map (QuotientGroup.mk' N) ∈
       omegaNbr (quotFamily Ω N) (K.map (QuotientGroup.mk' N))) :
     J ∈ omegaNbr Ω K :=
-  T7FU.Asc77.AscE186.CentQuot.omegaNbr_of_map c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ h
+  T7FU.Asc77.AscE186.CentQuot.omegaNbr_of_map c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK hJ h
 
 theorem omegaNbr_map {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) :
     J.map (QuotientGroup.mk' N) ∈
       omegaNbr (quotFamily Ω N) (K.map (QuotientGroup.mk' N)) :=
-  T7FU.Asc77.AscE186.CentQuot.omegaNbr_map c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ
+  T7FU.Asc77.AscE186.CentQuot.omegaNbr_map c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK hJ
 
 theorem dstarAdj_of_map {L L' : Subgroup G} (hL : L ∈ Ω) (hL' : L' ∈ Ω)
     (h : dstarAdj (quotFamily Ω N) (L.map (QuotientGroup.mk' N))
       (L'.map (QuotientGroup.mk' N))) : dstarAdj Ω L L' :=
-  T7FU.Asc77.AscE186.CentQuot.dstarAdj_of_map c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hL hL' h
+  T7FU.Asc77.AscE186.CentQuot.dstarAdj_of_map c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hL hL' h
 
 theorem exists_lift_dstarComp {K : Subgroup G} (hK : K ∈ Ω) {Mb : Subgroup (G ⧸ N)}
     (hMb : Mb ∈ dstarComp (quotFamily Ω N) (K.map (QuotientGroup.mk' N))) :
     ∃ M ∈ dstarComp Ω K, M.map (QuotientGroup.mk' N) = Mb :=
-  T7FU.Asc77.AscE186.CentQuot.exists_lift_dstarComp c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK
+  T7FU.Asc77.AscE186.CentQuot.exists_lift_dstarComp c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hK
     hMb
 
 theorem aEmpty_quotFamily (hA : ∀ J ∈ Ω, AEmpty Ω J) :
     ∀ M ∈ quotFamily Ω N, AEmpty (quotFamily Ω N) M :=
-  T7FU.Asc77.AscE186.CentQuot.aEmpty_quotFamily c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hA
+  T7FU.Asc77.AscE186.CentQuot.aEmpty_quotFamily c.toU (fun _ hJ => Q3T7M.HM.oddGen c.hyp hJ) hA
 end CentQuot
 end Asc77.AscE186
 
@@ -279,11 +279,6 @@ namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_W_of_hypOmega {Ω : Set (Subgroup G)}
-    (hΩ : Q3T7M.HM Ω) (S : Sylow 2 G) :
-    ∃ W ∈ WSet Ω, W ≤ (S : Subgroup G) ∧ ∀ s ∈ (S : Subgroup G), conjSub s W = W :=
-  CFSG.ClassicalInvolution.T7FU.Asc77.exists_W_of_hypOmega (⟨hΩ, hΩ.toGen⟩) S
 
 theorem E186Cent2.quot_odd {Ω : Set (Subgroup G)} (hΩ : Q3T7M.HM Ω) {N : Subgroup G} [N.Normal]
     (hΩ' : Q3T7M.HM (quotFamily Ω N))
@@ -314,7 +309,7 @@ theorem MinCex.odd_quot_stand (c : MinCex Ω K S R W H) {N : Subgroup G} [N.Norm
     Sylow.mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S with hSbdef
   have hSb : (Sb : Subgroup (G ⧸ N)) = (S : Subgroup G).map (QuotientGroup.mk' N) :=
     Sylow.coe_mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S
-  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := exists_W_of_hypOmega hΩ' Sb
+  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := WSet.exists_normalized_sylow hΩ' Sb
   have hRsyl : IsSylow2In R K := hΩ.isSylow2In_of_mem_RSet_of_le hK hRR hRK
   obtain ⟨hK'Ω, z, hzK, hzK'⟩ := hK'tw
   have hR'syl : IsSylow2In R' K' := hΩ.isSylow2In_of_mem_RSet_of_le hK'Ω hR' hR'K'

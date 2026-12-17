@@ -70,14 +70,6 @@ theorem primeComplementGrowth_exists_invariant_sylow
     (PV : Subgroup V) hPV
 
 omit [Finite G] in
-theorem primeComplementGrowth_normalizer_le_characteristic_image_normalizer
-    (J : Subgroup G) (A : Subgroup J) [A.Characteristic] :
-    Subgroup.normalizer (J : Set G) ≤
-      Subgroup.normalizer (A.map J.subtype : Set G) := by
-  intro g hg
-  exact CFSG.OrderReductions.RegularCore.characteristic_pair_image_normalizes J A g hg
-
-omit [Finite G] in
 theorem primeComplementGrowth_normal_of_normalizer_generation
     (J A : Subgroup G) (z : G)
     (hgen : Subgroup.closure ((Subgroup.normalizer (J : Set G) : Set G) ∪ {z}) = ⊤)

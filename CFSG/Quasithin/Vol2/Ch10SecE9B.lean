@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem inl_mem_map_pCoreOf {φ : ↥Kc →* Q₁ × Q₂} (hφ : Function.Surje
     · exact ⟨⟨x, hS.1 hx⟩, Subgroup.mem_sup_right ⟨⟨x, hS.1 hx⟩, hx, rfl⟩, rfl⟩
   have hNV : X ⊔ S ≤ Subgroup.normalizer (V : Set G) := by
     intro g hg
-    refine C10P34.mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     obtain ⟨hvXS, ⟨k, hk, rfl⟩⟩ := hv
     obtain ⟨g', hg', rfl⟩ := hM hg
     refine ⟨(X ⊔ S).mul_mem ((X ⊔ S).mul_mem hg hvXS) ((X ⊔ S).inv_mem hg),
@@ -105,7 +107,7 @@ theorem pCoreOf_map_fst_eq_bot {φ : ↥Kc →* Q₁ × Q₂}
     exact hb'
   have hNV : X ≤ Subgroup.normalizer (V : Set G) := by
     intro g hg
-    refine C10P34.mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     obtain ⟨hvX, ⟨k, hk, rfl⟩⟩ := hv
     have hg' : φ₁ ⟨g, hXK hg⟩ ∈ Y₁ := ⟨⟨g, hXK hg⟩, hg, rfl⟩
     refine ⟨X.mul_mem (X.mul_mem hg hvX) (X.inv_mem hg),

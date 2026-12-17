@@ -43,14 +43,14 @@ private theorem g4sz_pow_mem (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : suzukiGrou
 private theorem g4sz_torus_equiv (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nonempty (suzukiT a K ≃* Multiplicative (ZMod (2 ^ (2 * a + 1) - 1))) := by
   have hcard : Nat.card (suzukiT a K) = 2 ^ (2 * a + 1) - 1 := (suzuki_borel_structure hK).2.2.1
-  have e := (zmodCyclicMulEquiv (uc22pwr1_sz_isCyclic_T (a := a) (K := K))).symm
+  have e := (zmodCyclicMulEquiv (ShultStronglyClosedTI.SuzukiModel.isCyclic_suzukiT (a := a) (K := K))).symm
   rw [hcard] at e
   exact ⟨e⟩
 
 private theorem g4sz_isSylowOf [Finite (suzukiGroup a K)] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     CFSG.ABGLocalTools.IsSylowOf 2 (suzukiU a K) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨le_top, CFSG.LieType.SteinbergBR.isPGroup_suzukiU hK,
+  refine CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨le_top, AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK,
     ?_⟩
   rw [relIndex_top_right]
   exact CFSG.LieType.SteinbergBR.not_two_dvd_index_suzukiU hK

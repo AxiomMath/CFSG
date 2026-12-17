@@ -37,31 +37,18 @@ theorem isWeaklyClosedIn_of_forall_eq_or_eq {A A' P : Subgroup G} (Φ : Subgroup
   · exact h
   · exact absurd h (hA' g)
 
-theorem sq_eq_one_of_mem_conjSubgroup {A : Subgroup G} (hA : ∀ a ∈ A, a ^ 2 = 1) (g : G) :
-    ∀ b ∈ conjSubgroup A g, b ^ 2 = 1 := by
-  intro b hb
-  rw [mem_conjSubgroup_iff] at hb
-  have h := hA _ hb
-  rw [conj_pow] at h
-  have h' := congrArg (fun x => g⁻¹ * x * g) h
-  simpa [mul_assoc] using h'
-
-theorem card_conjSubgroup_eq (A : Subgroup G) (g : G) :
-    Nat.card (conjSubgroup A g) = Nat.card A :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem isWeaklyClosedIn_of_elementary_eq_or_eq {A A' P : Subgroup G}
     (hA : ∀ a ∈ A, a ^ 2 = 1)
     (hP : ∀ B : Subgroup G, B ≤ P → (∀ b ∈ B, b ^ 2 = 1) → Nat.card B = Nat.card A →
       B = A ∨ B = A')
     (hA' : ∀ g, conjSubgroup A g ≠ A') : IsWeaklyClosedIn A P :=
   isWeaklyClosedIn_of_forall_eq_or_eq (fun B => (∀ b ∈ B, b ^ 2 = 1) ∧ Nat.card B = Nat.card A)
-    (fun g => ⟨sq_eq_one_of_mem_conjSubgroup hA g, card_conjSubgroup_eq A g⟩)
+    (fun g => ⟨sq_eq_one_of_mem_conjSubgroup hA g, S153E.card_conjSubgroup153 A g⟩)
     (fun B hB h => hP B hB h.1 h.2) hA'
 
 theorem isWeaklyClosedIn_of_elementary_unique {A P : Subgroup G} (hA : ∀ a ∈ A, a ^ 2 = 1)
     (hP : ∀ B : Subgroup G, B ≤ P → (∀ b ∈ B, b ^ 2 = 1) → Nat.card B = Nat.card A → B = A) :
     IsWeaklyClosedIn A P := fun g hg =>
-  hP _ hg (sq_eq_one_of_mem_conjSubgroup hA g) (card_conjSubgroup_eq A g)
+  hP _ hg (sq_eq_one_of_mem_conjSubgroup hA g) (S153E.card_conjSubgroup153 A g)
 
 end CFSG.EvenSmallLie.OmegaEight

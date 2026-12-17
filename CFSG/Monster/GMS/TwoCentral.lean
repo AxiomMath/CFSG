@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -10,35 +13,19 @@ open Subgroup
 
 section Helpers
 
-private theorem mem_map_center_subtype_iff {H : Type*} [Group H] {K : Subgroup H} {g : H} :
-    g ∈ (center K).map K.subtype ↔ g ∈ K ∧ ∀ k ∈ K, k * g = g * k := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨c.2, fun k hk => congrArg Subtype.val (mem_center_iff.mp hc ⟨k, hk⟩)⟩
-  · rintro ⟨hg, hcomm⟩
-    exact ⟨⟨g, hg⟩, mem_center_iff.mpr fun k => Subtype.ext (hcomm k k.2), rfl⟩
-
 private theorem mem_map_map_center_iff {G : Type*} [Group G] {C : Subgroup G} {K : Subgroup C}
     {w : G} :
     w ∈ ((center K).map K.subtype).map C.subtype ↔
       w ∈ K.map C.subtype ∧ ∀ x ∈ K.map C.subtype, x * w = w * x := by
   constructor
   · rintro ⟨k, hk, rfl⟩
-    have hk' := mem_map_center_subtype_iff.mp hk
+    have hk' := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hk
     refine ⟨⟨k, hk'.1, rfl⟩, ?_⟩
     rintro _ ⟨y, hy, rfl⟩
     exact congrArg Subtype.val (hk'.2 y hy)
   · rintro ⟨⟨k, hkK, rfl⟩, hcomm⟩
-    refine ⟨k, mem_map_center_subtype_iff.mpr ⟨hkK, fun y hy => ?_⟩, rfl⟩
+    refine ⟨k, Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hkK, fun y hy => ?_⟩, rfl⟩
     exact Subtype.ext (hcomm y.1 ⟨y, hy, rfl⟩)
-
-private theorem eq_of_mem_zpowers_of_ne_one {H : Type*} [Group H] {z w : H} (hz : orderOf z = 2)
-    (hw : w ∈ zpowers z) (hw1 : w ≠ 1) : w = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  rw [← zpow_mod_orderOf, hz] at hw1 ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · simp [h] at hw1
-  · simp [h]
 
 private theorem normal_pCore (p : ℕ) (H : Type*) [Group H] : (pCore p H).Normal :=
   Subgroup.sSup_normal _ fun _ hN => hN.1
@@ -155,14 +142,14 @@ theorem exists_sylow_center_map_eq_zpowers :
   refine ⟨P, ?_⟩
   rw [← center_sylow_map_eq_zpowers hz hQ hcon default]
   ext w
-  rw [mem_map_center_subtype_iff, mem_map_map_center_iff, hP]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype, mem_map_map_center_iff, hP]
 
 theorem isConj_of_mem_center_sylow (P : Sylow 2 G) {t : G} (ht : orderOf t = 2)
     (hmem : t ∈ (Subgroup.center (P : Subgroup G)).map (P : Subgroup G).subtype) :
     IsConj z t := by
   obtain ⟨P₀, hP₀⟩ := exists_sylow_center_map_eq_zpowers hz hQ hcon
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G P₀ P
-  obtain ⟨htP, htc⟩ := mem_map_center_subtype_iff.mp hmem
+  obtain ⟨htP, htc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hmem
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at htP
   obtain ⟨s, hsP, rfl⟩ := htP
   have hsc : ∀ k ∈ (P₀ : Subgroup G), k * s = s * k := by
@@ -172,7 +159,7 @@ theorem isConj_of_mem_center_sylow (P : Sylow 2 G) {t : G} (ht : orderOf t = 2)
       exact Subgroup.smul_mem_pointwise_smul k (MulAut.conj g) _ hk)
     apply (MulAut.conj g).injective
     simpa [map_mul] using h
-  have hs : s ∈ Subgroup.zpowers z := hP₀ ▸ mem_map_center_subtype_iff.mpr ⟨hsP, hsc⟩
+  have hs : s ∈ Subgroup.zpowers z := hP₀ ▸ Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hsP, hsc⟩
   have hs1 : s ≠ 1 := by
     rintro rfl
     simp at ht

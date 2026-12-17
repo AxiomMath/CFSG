@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,20 +11,9 @@ open CFSG.Open CFSG.ShultStronglyClosedTI CFSG.BenderSuzuki.PFAppendixIII
 
 variable {G : Type*} [Group G]
 
-theorem involution_mul_pow {s t : G} (hs : s * s = 1) (ht : t * t = 1) (j : ℕ) :
-    s * (s * t) ^ j = ((s * t) ^ j)⁻¹ * s := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_left hs
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left ht
-  have hsemi : SemiconjBy s (s * t) (s * t)⁻¹ := by
-    change s * (s * t) = (s * t)⁻¹ * s
-    rw [mul_inv_rev, htinv, hsinv, ← mul_assoc, hs, one_mul, mul_assoc, hs, mul_one]
-  have hpow := hsemi.pow_right j
-  rw [inv_pow] at hpow
-  exact hpow.eq
-
 theorem pow_inv_eq {s t : G} (hs : s * s = 1) (ht : t * t = 1) (j : ℕ) :
     ((s * t) ^ j)⁻¹ = s * (s * t) ^ j * s := by
-  rw [involution_mul_pow hs ht j, mul_assoc, hs, mul_one]
+  rw [mul_pow_eq hs ht j, mul_assoc, hs, mul_one]
 
 theorem pow_two_mul_eq {s t : G} (hs : s * s = 1) (ht : t * t = 1) (j : ℕ) :
     (s * t) ^ (2 * j) * s = (s * t) ^ j * s * ((s * t) ^ j)⁻¹ := by
@@ -91,7 +81,7 @@ theorem even_product_central [Finite G] (hz : orderOf z = 2) {s t : G}
   have hcinv : c⁻¹ = c := inv_eq_self_of_orderOf_eq_two hc
   have hsc : Commute s c := by
     change s * c = c * s
-    have h := involution_mul_pow hss htt k
+    have h := mul_pow_eq hss htt k
     change s * c = c⁻¹ * s at h
     rw [h, hcinv]
   have hts : (t * s) = (s * t)⁻¹ := by rw [mul_inv_rev, hsinv, htinv]
@@ -100,7 +90,7 @@ theorem even_product_central [Finite G] (hz : orderOf z = 2) {s t : G}
     exact hcinv
   have htc : Commute t c := by
     change t * c = c * t
-    have h := involution_mul_pow htt hss k
+    have h := mul_pow_eq htt hss k
     rw [hc'] at h
     rw [h, hcinv]
   refine ⟨c, hc, Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _, hsc, htc,

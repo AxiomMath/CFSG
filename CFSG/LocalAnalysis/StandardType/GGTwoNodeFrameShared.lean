@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGResXDatumLFrame
 import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
 import CFSG.LocalAnalysis.StandardType.GGDepAConfig
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBarBridge
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -83,7 +84,7 @@ private theorem l04fFS_core
         hH.2.2.2.2.1 hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 ⟨x, hx⟩
         (Subgroup.mem_zpowers x) hfixaut
       simpa using h
-    exact l05nDD1_x_ne_one hH hx1
+    exact l6aF_x_ne_one hH hx1
   have hnotransv : ∀ g ∈ Subgroup.closure (Set.range r' ∪ Set.range s),
       ¬ (Module.finrank (ZMod p) (ggLinMove g) = 1 ∧ ∀ w, g (g w - w) = g w - w) := by
     intro g hg

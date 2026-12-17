@@ -79,22 +79,22 @@ theorem adjAd_one (c : Fin 8 → k) : adjAd k 1 1 c = c := by
 omit [CharP k 2] in
 theorem adjAdMat_mulVec (B B' : Matrix (Fin 3) (Fin 3) k) (c : Fin 8 → k) :
     (adjAdMat k B B').mulVec c = adjAd k B B' c := by
-  have := Matrix.toLin'_apply (adjAdMat k B B') c
-  rw [adjAdMat, Matrix.toLin'_toMatrix'] at this
+  have := Matrix.mulVecLin_apply (adjAdMat k B B') c
+  rw [adjAdMat, LinearMap.mulVecLin_toMatrix'] at this
   exact this.symm
 
 theorem adjAdMat_mul (B B' C C' : Matrix (Fin 3) (Fin 3) k) (h : C' * C = 1) :
     adjAdMat k B B' * adjAdMat k C C' = adjAdMat k (B * C) (C' * B') := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun c => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, adjAdMat_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, adjAdMat_mulVec,
     adjAdMat_mulVec, adjAdMat_mulVec, adjAd_comp k B B' C C' h]
 
 omit [CharP k 2] in
 theorem adjAdMat_one : adjAdMat k 1 1 = 1 := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun c => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, adjAdMat_mulVec, adjAd_one, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, adjAdMat_mulVec, adjAd_one, Matrix.one_mulVec]
 
 theorem adjEnd_conj (i : ℕ) (A : GL (Fin 3) F) (g : SL(3, F)) (c : Fin 8 → k) :
     adjEnd k i (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A g)
@@ -184,9 +184,9 @@ theorem locConjP_comm (A : GL (Fin 3) F) (a b : Bool) (i : ℕ) (g : SL(3, F)) :
   · show adjAdMat k (twistGL k i (A⁻¹).val) (twistGL k i A.val) * adjRep k i
         (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A g) =
       adjRep k i g * adjAdMat k (twistGL k i (A⁻¹).val) (twistGL k i A.val)
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun c => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       adjAdMat_mulVec, adjRep_mulVec, adjRep_mulVec, adjAdMat_mulVec, ← adjEnd_apply,
       ← adjEnd_apply, adjEnd_conj, adjAd_comp k _ _ _ _ h2, h2, adjAd_one]
 

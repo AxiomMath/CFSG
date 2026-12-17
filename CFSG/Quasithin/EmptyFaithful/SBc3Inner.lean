@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc2G27
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -68,30 +72,6 @@ section S3
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_commutator_perm_three : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 →
-    ∃ a b : Equiv.Perm (Fin 3), σ = a * b * a⁻¹ * b⁻¹ := by
-  decide +kernel
-
-theorem pow_three_eq_one_of_odd_orderOf_perm {g : Equiv.Perm (Fin 3)} (hg : Odd (orderOf g)) :
-    g ^ 3 = 1 := by
-  have h6 : g ^ 6 = 1 := by
-    have : ∀ x : Equiv.Perm (Fin 3), x ^ 6 = 1 := by decide +kernel
-    exact this g
-  have hm : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have hgcd := pow_gcd_eq_one.2 ⟨hm, h6⟩
-  obtain ⟨d, hd⟩ : ∃ d, d = Nat.gcd (orderOf g) 6 := ⟨_, rfl⟩
-  rw [← hd] at hgcd
-  have hd1 : d ∣ 6 := hd ▸ Nat.gcd_dvd_right _ _
-  have hd2 : Odd d := hd ▸ hg.of_dvd_nat (Nat.gcd_dvd_left _ _)
-  have hd3 : d ∣ 3 := by
-    have hle : d ≤ 6 := Nat.le_of_dvd (by norm_num) hd1
-    rw [Nat.odd_iff] at hd2
-    interval_cases d <;> omega
-  obtain ⟨k, hk⟩ := hd3
-  have h3 : g ^ 3 = g ^ (d * k) := congrArg (fun n => g ^ n) hk
-  rw [pow_mul, hgcd, one_pow] at h3
-  exact h3
-
 theorem rho_eq_one_of_s3 {H : Subgroup G} {A : Type} [Group A] (hA : ∀ a b : A, a * b = b * a)
     (ψ : ↥H →* Equiv.Perm (Fin 3)) (hψs : Function.Surjective ψ)
     (hψk : ψ.ker = (pCoreOf 2 H).subgroupOf H) (ρ : ↥H →* A) {y : G} (hy : y ∈ H)
@@ -99,7 +79,7 @@ theorem rho_eq_one_of_s3 {H : Subgroup G} {A : Type} [Group A] (hA : ∀ a b : A
   classical
   have hord : Odd (orderOf (⟨y, hy⟩ : ↥H)) := by rwa [Subgroup.orderOf_mk]
   have hψ3 : ψ ⟨y, hy⟩ ^ 3 = 1 :=
-    pow_three_eq_one_of_odd_orderOf_perm (hord.of_dvd_nat (orderOf_map_dvd ψ _))
+    perm_three_pow_three_eq_one_of_odd (hord.of_dvd_nat (orderOf_map_dvd ψ _))
   obtain ⟨a, b, hab⟩ := exists_commutator_perm_three _ hψ3
   obtain ⟨a', rfl⟩ := hψs a
   obtain ⟨b', rfl⟩ := hψs b
@@ -141,7 +121,7 @@ omit [Finite G] in
 theorem star_mem_normalizer (hIU : I ≤ Subgroup.normalizer (U : Set G)) (hLI : L ≤ I)
     (hIL : I ≤ Subgroup.normalizer (L : Set G)) {a : MulAut ↥U} (ha : a ∈ autOn I U) :
     a ∈ Subgroup.normalizer ((autOn L U : Subgroup (MulAut ↥U)) : Set (MulAut ↥U)) :=
-  autOn_le_normalizer_autOn hIU (hLI.trans hIU) hIL ha
+  Setup.Lift.autOn_le_normalizer_autOn hIU (hLI.trans hIU) hIL ha
 
 noncomputable def actStar (hIU : I ≤ Subgroup.normalizer (U : Set G)) (hLI : L ≤ I)
     (hIL : I ≤ Subgroup.normalizer (L : Set G)) (hHI : H ≤ I) : ↥H →* MulAut ↥(autOn L U) :=
@@ -271,14 +251,6 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inv_mul_mem_centralizer_of_inner {Γ : Type*} [Group Γ] {A : Subgroup Γ} {z n : Γ}
-    (h : ∀ m ∈ A, z * m * z⁻¹ = n * m * n⁻¹) : n⁻¹ * z ∈ Subgroup.centralizer (A : Set Γ) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun m hm => ?_
-  have h1 := h m hm
-  calc m * (n⁻¹ * z) = n⁻¹ * (n * m * n⁻¹) * z := by group
-    _ = n⁻¹ * (z * m * z⁻¹) * z := by rw [h1]
-    _ = (n⁻¹ * z) * m := by group
-
 theorem inner_core {U L I Yp S M : Subgroup G}
     (hS : IsSylowTwoOf S I) (hLI : L ≤ I) (hIU : I ≤ Subgroup.normalizer (U : Set G))
     (hIL : I ≤ Subgroup.normalizer (L : Set G)) (hYI : Yp ≤ I)
@@ -311,10 +283,10 @@ theorem inner_core {U L I Yp S M : Subgroup G}
   have hYsI : autOn Yp U ≤ autOn I U := autOn_le_autOn U hYI
   have hLsI : autOn L U ≤ autOn I U := autOn_le_autOn U hLI
   have hIsL : autOn I U ≤ Subgroup.normalizer ((autOn L U : Subgroup (MulAut ↥U)) : Set (MulAut ↥U)) :=
-    autOn_le_normalizer_autOn hIU hLU hIL
-  have hSyl : IsSylowTwoOf (autOn S U) (autOn I U) := Setup.isSylowTwoOf_autOn hS hIU
+    Setup.Lift.autOn_le_normalizer_autOn hIU hLU hIL
+  have hSyl : IsSylowTwoOf (autOn S U) (autOn I U) := AutOn.isSylowTwoOf_autOn hS hIU
   have hSsN : autOn S U ≤ Subgroup.normalizer ((autOn Yp U : Subgroup (MulAut ↥U)) : Set (MulAut ↥U)) :=
-    autOn_le_normalizer_autOn (hSI.trans hIU) hYU hSN
+    Setup.Lift.autOn_le_normalizer_autOn (hSI.trans hIU) hYU hSN
   have hSLs : IsSylowTwoOf (autOn S U ⊓ autOn L U) (autOn L U) :=
     A4.isSylowTwoOf_inf_normal hSyl hLsI hIsL
   have hcardS : Nat.card (OTwoQuot (autOn Yp U)) = 3 := card_OTwoQuot_autOn hYU hcard3 hodd hne
@@ -323,7 +295,7 @@ theorem inner_core {U L I Yp S M : Subgroup G}
       refine hgenYp fun y hy ho => ?_
       obtain ⟨n, hn, hrel⟩ := hinner y hy ho
       refine ⟨hYI hy, ?_⟩
-      have hc := inv_mul_mem_centralizer_of_inner (A := autOn L U) hrel
+      have hc := StandardType.FF81.o2c_mem_centralizer_of_conj (L := autOn L U) hrel
       have e : Setup.rho U I hIU ⟨y, hYI hy⟩ =
           (n : MulAut ↥U) * (n⁻¹ * Setup.rho U I hIU ⟨y, hYI hy⟩) := by
         group
@@ -367,7 +339,7 @@ theorem inner_core {U L I Yp S M : Subgroup G}
     obtain ⟨n, hn, hrel⟩ := hinner y hyY hyo
     set ρy : MulAut ↥U := Setup.rho U I hIU ⟨y, hYI hyY⟩ with hρy
     have hc₁ : n⁻¹ * ρy ∈ Subgroup.centralizer ((autOn L U : Subgroup (MulAut ↥U)) : Set (MulAut ↥U)) :=
-      inv_mul_mem_centralizer_of_inner (A := autOn L U) hrel
+      StandardType.FF81.o2c_mem_centralizer_of_conj (L := autOn L U) hrel
     have hρyY : ρy ∈ autOn Yp U :=
       (Setup.mem_autOn_iff_rho hIU hYI).mpr ⟨⟨y, hYI hyY⟩, hyY, rfl⟩
     have hy3' : y ^ 3 = 1 := by
@@ -482,7 +454,7 @@ theorem input27Inner_holds (h113 : StageLemma14113) : Input27Inner := by
   have hcard3 : Nat.card (OTwoQuot Yp) = 3 := SBc2.card_OTwoQuot_eq_three h113 hh c.ctx.rank hy₀Y hy₀3
   refine inner_core hS hLI hIU hIL hYI hSN hgen hYpM c.facts.star_norm c.facts.cent_le c.conc.2.1
     hh.oTwoUpper_eq hcard3
-    (fun y hy ho => SBc2.pow_three_eq_one_of_odd h113 hh.hyp (hh.Yp_le_Y153 hy) ho)
+    (fun y hy ho => S153D.Y153_pow_three_of_odd h113 hh.hyp (hh.Yp_le_Y153 hy) ho)
     c.facts.star_ne ?_
   intro y hy ho
   exact exists_inner_of_odd hIU hLI hIL hHI hOut ψ hψs hψk (Subgroup.mem_sup_left hy) ho

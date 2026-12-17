@@ -204,7 +204,7 @@ theorem s16c1614_false_of_case168_2Small_cartan (D : Data G) {V L : Subgroup G}
       exact hxL₀
     exact s16c1614_false_of_sumOfNat
       (N := fun H U Z => BinaryNaturalSL H U Z 4 1)
-      (fun U Z hN => s16c1614_invariant_of_binaryNaturalSL hN)
+      (fun U Z hN => c23_binaryNatural_stable hN)
       (fun U Z hN y hy hy1 => s16c1614_moved_of_binaryNaturalSL hN hy hy1)
       hsum hxL hx1 hxne hreg
   · obtain ⟨hO, hΩ, -⟩ := h6

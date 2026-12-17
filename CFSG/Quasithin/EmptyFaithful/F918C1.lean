@@ -4,8 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146E1
 public import CFSG.Quasithin.Background.F918C0
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Walter.J1
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -16,38 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.F7
 section Interface
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
-
-theorem isQuasisimple_of_perfect_of_isSimpleGroup {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup Q) : CFSG.IsQuasisimple Q := by
-  have := hs
-  have hnt : Nontrivial Q := hs.toNontrivial
-  have hnc : ∃ a b : Q, a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    have hc : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      exact Subgroup.mem_centralizer_iff.2 fun y _ => hcon y x
-    have h1 : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := by
-      have := hperf.commutator_eq_top
-      rwa [_root_.commutator_def] at this
-    rw [h1] at hc
-    obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-    exact hx (Subgroup.mem_bot.1 (hc ▸ Subgroup.mem_top x))
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  let e : (Q ⧸ Subgroup.center Q) ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, ?_, ?_⟩
-  · exact MulEquiv.isSimpleGroup e
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨e.symm a, e.symm b, fun h => hab (by
-      have := congrArg e h
-      simpa using this)⟩
 
 omit [Finite G] in
 theorem conjClosure_sup_le {K T H : Subgroup G} (hK : K ≤ H) (hT : T ≤ H) :

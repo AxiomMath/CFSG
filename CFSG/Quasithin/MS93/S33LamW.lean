@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S33SpS5
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.MS93.S33Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,7 +22,7 @@ theorem pre_le_of_le_imM (h : PUHyp M T L) {S : Subgroup (puAmalgam h.le).Univer
     {K : Subgroup G} (hS : S ≤ imM h.le K) : pre h.le S ≤ K := by
   intro x hx
   obtain ⟨m, hm, rfl⟩ := (mem_pre_iff' h.le).1 hx
-  exact (ofA_mem_imM_iff h.le m).1 (hS hm)
+  exact (S512N.ofA_mem_imM_iff h.le m).1 (hS hm)
 
 theorem imM_closure_pair (h : PUHyp M T L) (m₁ m₂ : ↥M) :
     imM h.le (Subgroup.closure ({(m₁ : G), (m₂ : G)} : Set G)) =
@@ -106,7 +108,7 @@ theorem conj_data (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
         Subgroup.centralizer (critR (puAmalgam h.le) (baseA _) α' : Set _) := by
       rw [hYY'] at hYR
       exact hYR ⟨y, hy, rfl⟩
-    rw [hR, PU.centralizer_map_mulEquiv] at hy'
+    rw [hR, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   ·
     intro hle
@@ -172,7 +174,7 @@ theorem weak_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
       ((puAmalgam h.le).ofA ⟨t, h.le ht⟩) ∈ Qv _ (geo _ α' (baseA (puAmalgam h.le)) 1) := by
     intro t ht
     rw [← hgβ, qv_smul, puAmalgam.qv_baseB]
-    exact ⟨_, (ofA_mem_imM_iff h.le _).2 ht, rfl⟩
+    exact ⟨_, (S512N.ofA_mem_imM_iff h.le _).2 ht, rfl⟩
   have hidx : ∀ {t : G} (ht : t ∈ T),
       (Subgroup.centralizer ({t} : Set G)).relIndex (Z0q M T) = 2 →
       (Subgroup.centralizer ({(MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA ⟨t, h.le ht⟩)} :
@@ -189,7 +191,7 @@ theorem weak_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
   · intro hmem
     rw [← map_inv, ← map_mul, ← hgα, qv_smul,
       Subgroup.mem_map_iff_mem (MulAut.conj g).injective, hQα, ← map_inv, ← map_mul,
-      ofA_mem_imM_iff] at hmem
+      S512N.ofA_mem_imM_iff] at hmem
     exact h12 hmem
   · have hcl : Subgroup.closure ({(MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA ⟨t₁, hM₁⟩),
         (MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA ⟨t₂, hM₂⟩)} :
@@ -202,11 +204,11 @@ theorem weak_of_pre (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
     have hbase : ZM (puAmalgam h.le) (g⁻¹ • baseA _) ⊔ Qv (puAmalgam h.le) (baseA _) =
         Subgroup.closure ({(puAmalgam h.le).ofA ⟨t₁, hM₁⟩, (puAmalgam h.le).ofA ⟨t₂, hM₂⟩} :
           Set (puAmalgam h.le).Universal) ⊔ Qv (puAmalgam h.le) (baseA _) := by
-      rw [← hEim, hQα, ← imM_sup h.le (pre_le h.le _) (pCoreOf_le' M), hsup,
+      rw [← hEim, hQα, ← imM_sup h.le (pre_le h.le _) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), hsup,
         imM_sup h.le ((Subgroup.closure_le _).2 (by
           rintro _ (rfl | rfl)
           · exact hM₁
-          · exact hM₂)) (pCoreOf_le' M), imM_closure_pair h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩]
+          · exact hM₂)) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), imM_closure_pair h ⟨t₁, hM₁⟩ ⟨t₂, hM₂⟩]
     have e5 : ZM (puAmalgam h.le) (baseA _) =
         (ZM (puAmalgam h.le) (g⁻¹ • baseA _)).map (MulAut.conj g).toMonoidHom := by
       rw [← zm_smul, hgμ]

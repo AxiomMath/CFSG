@@ -46,17 +46,6 @@ theorem map_conj_QaOf (a g : G) :
   rw [← fStar_map_conj (Subgroup.centralizer ({a} : Set G)) g, centralizer_map_conj a g]
 
 omit [Finite G] in
-theorem zpow_eq_one_or_self_of_orderOf_eq_two {g : G} (hg : orderOf g = 2) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by
-    have h : (2 : ℤ) = (orderOf g : ℤ) := by rw [hg]; norm_num
-    rw [h, zpow_natCast, pow_orderOf_eq_one]
-  have h := zpow_eq_zpow_emod (x := g) k h2
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left; rw [h, hk]; simp
-  · right; rw [h, hk]; norm_num
-
-omit [Finite G] in
 theorem map_conj_CQ_eq_centerIn_QaOf {a g : G}
     (hgz : g * z * g⁻¹ = a) (hga : g * a * g⁻¹ = z) :
     ((Q z ⊓ Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom) =

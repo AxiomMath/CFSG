@@ -42,6 +42,11 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -129,7 +134,7 @@ theorem componentDescentIndAut_of_conjOn_map
       rw [MonoidHom.ker_comp_of_injective (QuotientGroup.mk' (Subgroup.center ↥L))
         θ.toMonoidHom θ.injective, QuotientGroup.ker_mk']]
   have hbL : b ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.b_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.b_mem
   have hXle : L ⊓ Subgroup.centralizer ({d} : Set G) ≤ L := inf_le_left
   have hJ' : GLAPComponent p ((L ⊓ Subgroup.centralizer ({d} : Set G)).subgroupOf L)
       (J.subgroupOf L) :=
@@ -289,7 +294,7 @@ theorem componentCore_of_toralComponentAction
   intro G _ _ L J A d b n K _ _ hn hK h3 hS σ hσ ε θ wd wb hd hb Fr hFr g hg hn0 htorus
   classical
   have hdL : d ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem
   have : Finite (TwE6Delta.RecipeR K n) := Finite.of_equiv _ θ.toEquiv
   have hcomp : CFSG.Assembly.IsComponentOf J
       (L ⊓ Subgroup.centralizer ({d} : Set G)) :=
@@ -300,7 +305,7 @@ theorem componentCore_of_toralComponentAction
   have hdesc := componentDescent_holds (G := G) (L := L) (R := TwE6Delta.RecipeR K n)
     hS.qs θ d hdL (TwE6Transport.recipeConj σ ε wd) hd J hcomp hlayer
   have hbL : b ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.b_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.b_mem
   have hnorm := map_conjOn_image_of_normalizes θ hbL hS.b_norm hb
   have hwd3 : wd ^ 3 = 1 := twwd_pow_three_eq_one hS hn hK hσ hd
   have hwd1 : wd ≠ 1 := twwd_ne_one hS hd
@@ -330,15 +335,15 @@ theorem twE6W0TorusExit_of_componentCore
       CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hS.qs
     exact ⟨θ a, θ b', fun h => hab (θ.injective (by simpa [map_mul] using h))⟩
   have hcenter : Subgroup.center (TwE6Delta.RecipeR K n) = ⊥ :=
-    CFSG.LieType.Automorphisms.center_eq_bot_of_simple hnaR
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnaR
   have hι : Function.Injective (MulAut.conj :
       TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)) :=
-    CFSG.LieType.Automorphisms.conj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   have hnat : ∀ x ∈ (J.subgroupOf L).map (piCenterQuot θ),
       MulAut.conj (TwE6Transport.recipeConj σ ε wb x) =
         TwE6Transport.recipeConj σ ε wb * MulAut.conj x *
           (TwE6Transport.recipeConj σ ε wb)⁻¹ :=
-    fun x _ => (CFSG.LieType.Automorphisms.mulAut_conj_conj _ x).symm
+    fun x _ => (Fischer.mul_conj_mul_inv _ x).symm
   obtain ⟨e, he⟩ := componentDescentIndAut_of_conjOn_map (p := 3) (L := L) (J := J)
     (A := A) (d := d) (b := b)
     (ι := (MulAut.conj : TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)))

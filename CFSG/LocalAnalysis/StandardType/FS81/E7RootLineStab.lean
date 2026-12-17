@@ -42,10 +42,6 @@ private theorem e7LocalT_mul_Tinv (l : Fin 63) : e7LocalT l * e7LocalTinv l = 1 
 private theorem e7LocalT_zero : e7LocalT 0 = 1 := by
   decide +kernel
 
-private theorem e7Local_mul_sign {a b : ZMod 3} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
-
 private theorem e7LocalS_one : (1 : Matrix (Fin 8) (Fin 8) (ZMod 3)) ∈ e7LocalS := by
   refine ⟨1, fun _ => 1, ?_, ⟨rfl, rfl, rfl, ?_⟩, ?_⟩
   · intro i; exact Or.inl rfl
@@ -58,7 +54,7 @@ private theorem e7LocalS_mul_mem {M N : Matrix (Fin 8) (Fin 8) (ZMod 3)}
   obtain ⟨τ, t, ht, ⟨hτ0, ht0, hτ1, htprod⟩, rfl⟩ := hN
   refine ⟨σ * τ, fun j => s (τ j) * t j, ?_, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · intro j
-    exact e7Local_mul_sign (hs (τ j)) (ht j)
+    exact plnf_sign_mul (hs (τ j)) (ht j)
   · simp [Equiv.Perm.mul_apply, hτ0, hσ0]
   · simp [hτ0, hs0, ht0]
   · simp [Equiv.Perm.mul_apply, hτ1, hσ1]

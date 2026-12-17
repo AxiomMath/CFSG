@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.Q1327C.BNoCube
 public import CFSG.LieType.SeitzGeneration.ExcParabolicReeG2
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LieType.SeitzGeneration.ExcPlaneFamilies
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem excPlaneReeG2 : ExcPlaneReeG2 := by
   apply hr
   obtain ⟨X, _, _, _, hX, ⟨e⟩⟩ := exists_reeGamma_equiv_cat_G2 hv
   have hp3 : p ≠ 3 := by simpa using hpd
-  have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
   have hpq : ¬ p ∣ Nat.card X := by
     rw [hX]
     exact fun h => hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h))
@@ -38,7 +39,7 @@ theorem excPlaneReeG2 : ExcPlaneReeG2 := by
   have hf : Function.Injective f := fun g₁ g₂ h => by
     have h' := congrArg Subtype.val h
     exact Subtype.ext h'
-  exact RankLE2.of_injective (f.comp e.toMonoidHom) (hf.comp e.injective)
+  exact HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective (f.comp e.toMonoidHom) (hf.comp e.injective)
     (rankLE2_adjointGroup_G2 X hp hp5 hpq)
 
 end Ree
@@ -54,7 +55,7 @@ theorem excPlaneG2Five : ExcPlaneG2Five := by
   have hpq : ¬ p ∣ Nat.card K := by
     rw [hK]
     exact not_dvd_card_of_ne hp (by simpa using hpd)
-  exact RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpq)
+  exact HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpq)
 
 end Untwisted
 

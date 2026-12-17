@@ -5,6 +5,7 @@ public import CFSG.YGroups.Y443.Tri.AssemblyLit
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1SlimEquiv
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 

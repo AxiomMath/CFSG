@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Uniform.UBranch
 public import CFSG.ClassicalInvolution.Uniform.UHypOmegaGen
 public import CFSG.ClassicalInvolution.Uniform.UPilot
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaMain
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

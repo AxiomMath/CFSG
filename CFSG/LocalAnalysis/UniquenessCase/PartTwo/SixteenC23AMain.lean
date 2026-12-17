@@ -22,7 +22,7 @@ theorem c23a_false_of_v0_bot (D : Data G) (h126 : R126 D) (h1217 : R1217 D) (h63
     (hne : v1Sub D.M V₀ V hV L ≠ ⊥) : False := by
   obtain ⟨x, -, hP⟩ := c23a_pair_of_case D h1217 hc h h0 hne
   have hN : normalizer (V : Set G) = D.M :=
-    normalizer_eq_of_inCalV D (hyp123_inCalV h.hyp151.hyp125.1)
+    normalizer_eq_of_inCalV D (inCalV_of_hyp123 h.hyp151.hyp125.1)
   have hk := TwelveSeven.k_le_two D
   rcases trichotomy_of_lt D h126 h.hyp151.hyp125 (c23a_lt_rParam hk hP hN)
       (c23a_lt_betaN hk hP) with h1 | h2 | ⟨_, g, rfl, hg⟩

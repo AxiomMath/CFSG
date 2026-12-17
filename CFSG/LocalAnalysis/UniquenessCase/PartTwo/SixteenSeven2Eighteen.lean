@@ -30,7 +30,6 @@ public import CFSG.Quasithin.Background.C124BlkTransfer
 public import CFSG.Quasithin.Background.C124InterfaceDefs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.F918C6
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.InternalSecData
@@ -71,7 +70,7 @@ theorem r16_18_holds (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.
   intro V₀ V L hV hC A g Δ hA hAg hΔ B U hBU
   obtain ⟨-, h0, -⟩ := h12 V₀ V L hV hC
   subst h0
-  have hk3 : 3 ∈ D.sig → D.k = 1 := s15_Thirteen_k_eq_one_of_three_mem D hSg h1219
+  have hk3 : 3 ∈ D.sig → D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219
   have hsig3 : D.sig = {3} → D.k = 1 := fun h => hk3 (by rw [h]; exact Set.mem_singleton 3)
   have hI : Insp18 D ⊥ V hV L g Δ := by
     by_cases hc2 : Case168_2 D ⊥ V hV L

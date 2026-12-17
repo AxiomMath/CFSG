@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,21 +30,6 @@ theorem oddThree_perm3 : OddThree (Equiv.Perm (Fin 3)) := by
       rw [← map_pow, pow_orderOf_eq_one, map_one]
     rw [hk, pow_succ, pow_mul, Int.units_pow_two, one_pow, one_mul] at h1
     exact h1
-
-theorem odd_orderOf_of_isPGroup {D : Type} [Group D] {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
-    {X : Subgroup D} (hX : IsPGroup p ↥X) {x : D} (hx : x ∈ X) : Odd (orderOf x) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hX) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk]
-  exact (hp.odd_of_ne_two hodd).pow
-
-theorem orderOf_eq_two_pow_of_isPGroup {D : Type} [Group D] {W : Subgroup D} (hW : IsPGroup 2 ↥W)
-    {w : D} (hw : w ∈ W) : ∃ k : ℕ, orderOf w = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hW) ⟨w, hw⟩
-  rw [Subgroup.orderOf_mk] at hk
-  exact ⟨k, hk⟩
 
 theorem two_p_image_of_oddThree {D P : Type} [Group D] [Group P] (hP : OddThree P) (φ : D →* P)
     {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2) {W₁ X₁ : Subgroup D}

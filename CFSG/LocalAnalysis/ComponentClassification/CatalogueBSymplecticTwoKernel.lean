@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoConnected
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.Combinatorics.ConnectedBipartitionAutomorphisms
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -19,9 +20,9 @@ variable (K) in
     MulAut (StatedProj (StatedSp 2 K)) →* (incidenceGraph K p ≃g incidenceGraph K p) where
   toFun α := LinearFlag.parabolicGraphAut p α
   map_one' := RelIso.ext fun M => Subtype.ext
-    (map_toMonoidHom_one (M : Subgroup (StatedProj (StatedSp 2 K))))
+    (LieType.Chevalley.map_mulAut_one (M : Subgroup (StatedProj (StatedSp 2 K))))
   map_mul' α β := RelIso.ext fun M => Subtype.ext
-    (map_toMonoidHom_mul α β (M : Subgroup (StatedProj (StatedSp 2 K))))
+    (map_mulAut_mul α β (M : Subgroup (StatedProj (StatedSp 2 K))))
 
 theorem coe_graphAutHom_apply (p : ℕ) (α : MulAut (StatedProj (StatedSp 2 K)))
     (M : spExtremalParabolics 2 K p) :

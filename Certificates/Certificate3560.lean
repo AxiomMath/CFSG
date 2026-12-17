@@ -6,20 +6,10 @@ import Certificates.Kernel.OmegaEight.Uniq3560P
 import Certificates.Kernel.OmegaEight.Uniq3560M
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCUniqWDefs
-import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Census.SiftSound
-import CFSG.Certificates.Kernel.O8NodeSound
 import CFSG.GroupTheory.LocalCores.Fitting
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
@@ -40,16 +30,19 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelBorel
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitDefs
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitWit
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCUniqSA
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Wit
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.SmallOddCore.CheckSpec
 import CFSG.Sporadic.Th.F2Spec
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

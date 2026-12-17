@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.K1320.L4Final
 public import CFSG.RankThree.PartOne.K1320.Row5
 public import CFSG.RankThree.PartOne.K1320.Row7
 public import CFSG.RankThree.PartOne.K1320.L4CT
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -12,7 +15,7 @@ namespace CFSG.RankThree.PartOne.K156
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S13K CFSG.RankThree.PartOne.N143
 open CFSG.RankThree.PartOne.KFOUT3 (SL3 Tor IsZeta diagSL permSL permSL_conj_rt rt ent ent_ext tSep
-  tSep_mem cover_three)
+  tSep_mem)
 open CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KFQ
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open scoped commutatorElement
@@ -37,11 +40,6 @@ theorem exists_noncommuting_of_closure {M : Type*} [Group M] {S : Set M} {W : Su
   have hb : (b : M) ∈ Subgroup.closure S := hW ▸ b.2
   exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (h4 hb) a ha)
 
-theorem dihedral_four_pow_four : ∀ x : DihedralGroup 4, x ^ 4 = 1 := by decide
-
-theorem dihedral_four_noncomm : ∃ a b : DihedralGroup 4, a * b ≠ b * a :=
-  ⟨DihedralGroup.r 1, DihedralGroup.sr 0, by decide⟩
-
 theorem perm_three_noncomm : ∃ a b : Equiv.Perm (Fin 3), a * b ≠ b * a :=
   ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩
 
@@ -54,7 +52,7 @@ theorem exists_pair_order_four
     ∃ s ∈ reflectionSet p E, s ∈ torusImage E X ∧ ∃ s' ∈ reflectionSet p E,
       s' ∈ torusImage E X ∧ orderOf (s * s') = 4 := by
   have hnc : ∃ a b : ↥(torusImage E X), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := dihedral_four_noncomm
+    obtain ⟨a, b, hab⟩ := dihedral_not_commutative
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     apply e.symm.injective
     rw [map_mul, map_mul, h]
@@ -161,7 +159,7 @@ theorem row1_join_eq
   subst hEA
   have hJ : JGood p E c L := jGood_of_row1 h hF rfl ⟨f, hf1, hf, hm⟩
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA hJ hf hm
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨τ, -, hBs, hks, hse⟩ := kfAt_of_cover hJ hρ hK hf1 hf hs hsL
   obtain ⟨τ', -, hBt, hkt, hte⟩ := kfAt_of_cover hJ hρ hK hf1 hf ht htL
   have hne : Equiv.swap (τ 0) (τ 1) ≠ Equiv.swap (τ' 0) (τ' 1) := by
@@ -177,43 +175,6 @@ theorem row1_join_eq
     exact key _ _ hks hkt heq
   rw [hBs, hBt, range_blkφ_conj, range_blkφ_conj, ← Subgroup.map_sup,
     blockConj_sup_eq_top τ τ' hne, ← MonoidHom.range_eq_map, hρ.range_eq]
-
-theorem nonab_of_equiv {M P : Type*} [Group M] [Group P] (e : M ≃* P)
-    (hP : ∃ a b : P, a * b ≠ b * a) : ∃ a b : M, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hP
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  apply e.symm.injective
-  rw [map_mul, map_mul, h]
-
-omit [Finite G] in
-theorem nonabelian_of_rowWeylIso {W : Subgroup (MulAut E)} {r : ℕ} (hr1 : 1 ≤ r) (hr12 : r ≤ 12)
-    (h : RowWeylIso E W r) : ∃ a b : ↥W, a * b ≠ b * a := by
-  interval_cases r
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e perm_three_noncomm
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨DihedralGroup.r 1, DihedralGroup.sr 0, by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨DihedralGroup.r 1, DihedralGroup.sr 0, by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨DihedralGroup.r 1, DihedralGroup.sr 0, by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e dihedral_four_noncomm
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e dihedral_four_noncomm
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e dihedral_four_noncomm
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e dihedral_four_noncomm
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e
-      ⟨(1, Equiv.swap 0 1), (1, Equiv.swap 1 2), by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩
-  · obtain ⟨e⟩ := h
-    exact nonab_of_equiv e ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩
 
 theorem row1_le_of_ne
     (hGA : CFSG.Open.GriessAllModelsStatement)

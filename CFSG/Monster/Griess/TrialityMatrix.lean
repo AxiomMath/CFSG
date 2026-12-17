@@ -329,3 +329,27 @@ theorem rational_triality_matrix :
     bform_tauB, map_tauB_BR, orderOf_tauB, trace_tauB, finrank_ker_tauB_sub_one⟩
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Generated.OddCocode
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem tauMat_apply_oct_of_notMem (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) (y : TIdx)
+    (hy : y ∉ Set.range fun w : Octad.EvenQuot (octSupp d) => (.inr (.inr (.inr ⟨d, w⟩)) : TIdx)) :
+    tauMat y (.inr (.inr (.inr ⟨d, v⟩))) = 0 := by
+  rcases y with j | q | q | ⟨d', w⟩
+  · rfl
+  · rfl
+  · rfl
+  · have hd : d' ≠ d := by
+      rintro rfl
+      exact hy ⟨w, rfl⟩
+    simp only [tauMat, diag2_apply_inr_inr, octBlock]
+    exact blockDiagonal'_apply_ne _ _ _ hd
+
+end CFSG.Monster.Generated.OddCocode

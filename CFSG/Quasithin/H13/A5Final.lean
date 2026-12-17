@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5Global
 public import CFSG.Quasithin.H13.A5S1515c
 public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Quasithin.H13.VolIF956
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -17,31 +18,6 @@ open scoped commutatorElement
     IsHStar T (Subgroup.normalizer (L : Set G)) H →
       H ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)
 
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : CFSG.IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ := hQ
-  have hc : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hne : e.symm a * e.symm b ≠ e.symm b * e.symm a := by
-    rw [← map_mul, ← map_mul]
-    exact fun h => hab (e.symm.injective h)
-  have : Nontrivial (Q ⧸ Subgroup.center Q) :=
-    ⟨⟨e.symm a, e.symm b, fun h => hne (by rw [h])⟩⟩
-  refine ⟨⟨?_⟩, IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective,
-    e.symm a, e.symm b, hne⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact h
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
@@ -49,14 +25,14 @@ include S
 
 theorem isQuasisimple_L : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨φ, hφ, hker⟩ := S.a5
-  have hk : φ.ker = CFSG.pCore 2 ↥L := hker.trans (openPCore_eq_pCore' 2 ↥L)
+  have hk : φ.ker = CFSG.pCore 2 ↥L := hker.trans (Open.pCore_eq_pCore 2 ↥L)
   let e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 5) :=
     (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
   refine (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2 ?_
   have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
-  refine isQuasisimple_of_simple ⟨⟨finRotate 5, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 0 2, ?_⟩, ?_⟩
+  refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨finRotate 5, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 0 2, ?_⟩, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup]
     decide
   · rw [Equiv.Perm.mem_alternatingGroup]

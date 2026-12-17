@@ -114,7 +114,7 @@ theorem le_normalizer_of_comm_theta (L Y : Subgroup G)
   set R := CFSG.Open.pCoreOf 2 Θ with hR
   have hΘY : Θ ≤ Y := Subgroup.map_subtype_le _
   have hnorm : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (Θ : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore 3 ↥Y)
   have hYΘ : Y ≤ Subgroup.normalizer (Θ : Set G) := Subgroup.le_normalizer.trans hnorm
   have hLΘ : L ≤ Subgroup.normalizer (Θ : Set G) := hLY.trans hnorm

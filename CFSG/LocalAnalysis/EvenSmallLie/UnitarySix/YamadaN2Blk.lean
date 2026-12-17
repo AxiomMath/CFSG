@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParF2
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaN2
 open Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 variable {n : ℕ}
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  fin_cases a <;> rfl
-
-theorem matN_add_self (X : Matrix (Fin n) (Fin n) (ZMod 2)) : X + X = 0 := by
-  ext i j; exact zmod2_add_self _
 
 @[expose] def blkN (A C : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin (n + n)) (Fin (n + n)) (ZMod 2) :=
@@ -75,12 +71,12 @@ theorem rhoN_one : rhoN (1 : Matrix (Fin n) (Fin n) (ZMod 2)) = 1 := blkN_one
 theorem tMN_mul_tMN : tMN n * tMN n = 1 := by
   rw [tMN, blkN_mul]
   simp only [mul_one]
-  rw [matN_add_self, blkN_one]
+  rw [mat_add_self, blkN_one]
 
 theorem blkN_one_mul_self (X : Matrix (Fin n) (Fin n) (ZMod 2)) : blkN 1 X * blkN 1 X = 1 := by
   rw [blkN_mul]
   simp only [one_mul, mul_one]
-  rw [matN_add_self, blkN_one]
+  rw [mat_add_self, blkN_one]
 
 theorem shearN_conj (A C X : Matrix (Fin n) (Fin n) (ZMod 2)) (h : C = A * X + X * A) :
     blkN 1 X * blkN A C * blkN 1 X = rhoN A := by
@@ -89,7 +85,7 @@ theorem shearN_conj (A C X : Matrix (Fin n) (Fin n) (ZMod 2)) (h : C = A * X + X
   · simp
   · simp only [one_mul, mul_one]
     rw [show A * X + (A * X + X * A + X * A) = (A * X + A * X) + (X * A + X * A) by abel,
-      matN_add_self, matN_add_self, add_zero]
+      mat_add_self, mat_add_self, add_zero]
 
 @[expose] def bdN (A B : Matrix (Fin n) (Fin n) (ZMod 2)) :
     Matrix (Fin (n + n)) (Fin (n + n)) (ZMod 2) :=

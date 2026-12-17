@@ -90,7 +90,7 @@ theorem recipeSymplectic_layerCenterCyclic
     LargeEvenRecipeSymplectic m (2 ^ n) false fun R _ I F => Q R I F ∧
       LargeEvenSimpleGuard (fun R _ I _ => GGLayerCenterCyclic p R I) R I F := by
   obtain ⟨K, _, _, hK, hQ⟩ := h
-  have := LayerCC.charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have hmodel := hS m n K hK hn hm hm2 p hp hp2
   exact ⟨K, inferInstance, inferInstance, hK, hQ, fun _ _ =>
     ggLayerCenterCyclic_matConj hp (LayerCC.commutator_largeEvenSpGroup hK hn hm hm2)

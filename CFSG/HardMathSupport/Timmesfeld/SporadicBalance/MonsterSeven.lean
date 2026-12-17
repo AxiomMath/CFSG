@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Seven
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.SevenFacts
 public import Certificates.Certificate13638
 public import Certificates.Certificate13639
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,7 +58,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_isConj' {p : ℕ} {s₀ s : G} (hs : IsConj s�
   set ψ := (MulAut.conj c).toMonoidHom with hψ
   have hψi : Function.Injective ψ := (MulAut.conj c).injective
   have hmap := map_glaPPrimeCoreOf_of_injective p ψ hψi (Subgroup.centralizer ({s₀} : Set G))
-  have hcen := map_inf_centralizer_of_injective ψ hψi ⊤ s₀
+  have hcen := map_inf_centralizer_singleton ψ hψi ⊤ s₀
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj c).surjective,
     top_inf_eq] at hcen
   have hψs : ψ s₀ = s := by
@@ -128,8 +129,6 @@ theorem conj_tG_facts
 section Norton
 
 
-theorem tG_inv_eq : tG⁻¹ = tG := inv_eq_of_mul_eq_one_right tG_sq
-
 theorem dG_tG_comm' : dG * tG = tG * dG := by
   calc dG * tG = (tG * dG * tG) * tG := by rw [tG_dG]
     _ = tG * dG * (tG * tG) := by rw [mul_assoc]
@@ -144,7 +143,7 @@ theorem orderOf_zG : orderOf zG = 7 := by
   exact orderOf_eq_prime zG_pow zG_ne_one
 
 theorem tG_zG_inv : tG * zG * tG⁻¹ = zG⁻¹ := by
-  rw [tG_inv_eq]
+  rw [AGLEmbedding.Norton.MON5_7.tG_inv]
   exact tG_zG
 
 end Norton
@@ -165,7 +164,7 @@ theorem gLAPPrimeCoreOf_dG :
     simpa [gw_append, tG, mul_assoc] using this
   have r4 : gw m7rbW ^ 7 = 1 := by
     have := hrel (powL 7 m7rbW, []) (by simp [m7APairs])
-    simpa [gw_powL_eq, gw_nil] using this
+    simpa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] using this
   have r5 : dG * gw m7rbW = gw m7rbW * dG := by
     have := hrel (m7rbW ++ dW, dW ++ m7rbW) (by simp [m7APairs])
     simpa [gw_append, dG] using this
@@ -174,7 +173,7 @@ theorem gLAPPrimeCoreOf_dG :
     simpa [gw_append, gw_nil, mul_assoc] using this
   have r7 : gw m7rtbW ^ 7 = 1 := by
     have := hrel (powL 7 m7rtbW, []) (by simp [m7APairs])
-    simpa [gw_powL_eq, gw_nil] using this
+    simpa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] using this
   have r8 : dG * gw m7rtbW = gw m7rtbW * dG := by
     have := hrel (m7rtbW ++ dW, dW ++ m7rtbW) (by simp [m7APairs])
     simpa [gw_append, dG] using this
@@ -215,7 +214,7 @@ theorem gLAPPrimeCoreOf_zG :
     simpa [gw_append, gw_nil, zG, eG, mul_assoc] using this
   have r7 : gw m7e2W ^ 7 = 1 := by
     have := hrel (powL 7 m7e2W, []) (by simp [m7BPairs])
-    simpa [gw_powL_eq, gw_nil] using this
+    simpa [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] using this
   have r8 : zG * gw m7e2W = gw m7e2W * zG := by
     have := hrel (m7e2W ++ zW, zW ++ m7e2W) (by simp [m7BPairs])
     simpa [gw_append, zG] using this
@@ -242,7 +241,7 @@ theorem gLAPPrimeCoreOf_zG :
   have hze : zG * eG = eG * zG := zG_eG_comm
   have hte₁ : tG * (zG * eG) * tG⁻¹ = (zG * eG)⁻¹ := by
     have h1 : tG * (zG * eG) * tG⁻¹ = (tG * zG * tG) * (tG * eG * tG) := by
-      rw [tG_inv_eq]
+      rw [AGLEmbedding.Norton.MON5_7.tG_inv]
       calc tG * (zG * eG) * tG = tG * zG * (tG * tG) * eG * tG := by rw [htt]; group
         _ = (tG * zG * tG) * (tG * eG * tG) := by group
     rw [h1, tG_zG, tG_eG, ← mul_inv_rev, hze]

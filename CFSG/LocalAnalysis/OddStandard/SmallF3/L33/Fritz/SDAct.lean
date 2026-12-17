@@ -2,34 +2,13 @@ module
 
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.L33.KD.SDAct
 
 open Subgroup
-
-private theorem relIndex_dvd_index_of_normal_right {G : Type*} [Group G] [Finite G]
-    (S K : Subgroup G) [K.Normal] : S.relIndex K ∣ S.index := by
-  have h1 : S.relIndex K * K.index = (S ⊓ K).index := by
-    have h := Subgroup.relIndex_inf_mul_relIndex S K ⊤
-    rwa [inf_top_eq, Subgroup.relIndex_top_right, Subgroup.relIndex_top_right] at h
-  have h2 : (S ⊓ K).relIndex S * S.index = (S ⊓ K).index :=
-    Subgroup.relIndex_mul_index inf_le_left
-  have h3 : (S ⊓ K).relIndex S = K.relIndex (S ⊔ K) := by
-    rw [Subgroup.relIndex_sup_right, inf_comm, Subgroup.inf_relIndex_right]
-  obtain ⟨m, hm⟩ := Subgroup.relIndex_dvd_index_of_le (le_sup_right : K ≤ S ⊔ K)
-  have hpos : 0 < K.relIndex (S ⊔ K) := by
-    apply Nat.pos_of_ne_zero
-    intro h0
-    rw [h0, zero_mul] at hm
-    exact Subgroup.index_ne_zero_of_finite hm
-  refine ⟨m, ?_⟩
-  rw [hm, ← h2, h3] at h1
-  have h4 : K.relIndex (S ⊔ K) * (S.relIndex K * m) = K.relIndex (S ⊔ K) * S.index := by
-    rw [← h1]
-    ring
-  exact (Nat.eq_of_mul_eq_mul_left hpos h4).symm
 
 theorem odd_index_comap {H A : Type*} [Group H] [Group A] [Finite H] [Finite A] (f : H →* A)
     (hf : f.range.Normal) (P : Sylow 2 A) : Odd ((P : Subgroup A).comap f).index := by

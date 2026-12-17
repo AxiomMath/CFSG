@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS35VPbarB
 public import CFSG.GroupTheory.OddInversion
 public import CFSG.LargeExtraspecial.OrthoF2Pairs57
 public import CFSG.LargeExtraspecial.S12Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -105,7 +107,7 @@ theorem false_of_inverts_subgroup (h : PbarFacts S τ P) {A : Subgroup S.O}
   have ha3 : a ^ 3 = 1 := pow_three_of_inverted h.typeA hoa (hinv a ha)
   have hAz : zpowers a = A := by
     refine eq_of_le_of_card_ge (zpowers_le.mpr ha) ?_
-    rw [Nat.card_zpowers, orderOf_eq_three_of_pow ha3 ha1]
+    rw [Nat.card_zpowers, orderOf_eq_three ha3 ha1]
     exact hA3
   refine h.false_of_inverts ha3 ha1 (fun p hp => ?_) (hinv a ha)
   rw [hAz]
@@ -155,7 +157,7 @@ theorem exists_zeta (h : PbarFacts S τ P)
     exact congrArg Subtype.val this
   have hCz : zpowers ζ = C := by
     refine eq_of_le_of_card_ge (zpowers_le.mpr hζC) ?_
-    rw [Nat.card_zpowers, orderOf_eq_three_of_pow hζ3 hζ1, hCcard]
+    rw [Nat.card_zpowers, orderOf_eq_three hζ3 hζ1, hCcard]
   refine ⟨ζ, hζX, hζ1, hζ3, hζτ, fun c hc hcτ => hCz ▸ hmemC hc hcτ, ?_⟩
   set Z : Subgroup S.O := (center X).map X.subtype with hZ
   have hZX : Z ≤ X := map_subtype_le _
@@ -250,7 +252,7 @@ theorem mem_zpowers_of_commute (h : PbarFacts S τ P) {X : Subgroup S.O}
   have hj3 : j ^ 3 = 1 := pow_three_of_inverted h.typeA hoj hτj
   have hAz : zpowers j = A := by
     refine eq_of_le_of_card_ge (zpowers_le.mpr hjA) ?_
-    rw [Nat.card_zpowers, orderOf_eq_three_of_pow hj3 hj1]
+    rw [Nat.card_zpowers, orderOf_eq_three hj3 hj1]
     exact hA3
   rw [hAz]
   exact subset_closure (by simp)
@@ -420,7 +422,7 @@ theorem fiveEleven (h : PbarFacts S τ P)
   have hCeq : X ⊓ centralizer ({τ} : Set S.O) = zpowers ζ := by
     refine le_antisymm (fun c hc => hCz c hc.1 (mem_centralizer_singleton_iff.mp hc.2)) ?_
     exact zpowers_le.mpr ⟨hζX, mem_centralizer_singleton_iff.mpr hζτ⟩
-  rw [hCeq, Nat.card_zpowers, orderOf_eq_three_of_pow hζ3 hζ1]
+  rw [hCeq, Nat.card_zpowers, orderOf_eq_three hζ3 hζ1]
 
 end PbarFacts
 

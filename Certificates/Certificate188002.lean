@@ -25,13 +25,7 @@ namespace certificate188002
 
 theorem field : Cert188002Field := certificate188002.1
 
-theorem points : Cert188002Points := certificate188002.2.1
-
 theorem roots : Cert188002Roots := certificate188002.2.2.1
-
-theorem gens : Cert188002Gens := certificate188002.2.2.2.1
-
-theorem chain : Cert188002Chain := certificate188002.2.2.2.2
 
 end certificate188002
 

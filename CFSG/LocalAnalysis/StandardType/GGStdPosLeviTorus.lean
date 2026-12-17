@@ -18,12 +18,12 @@ private theorem ggStdPosLevi_eq_sl2Diag {k : Type*} [Field k]
   have h10 : (τ : Matrix (Fin 2) (Fin 2) k) 1 0 = 0 := by
     have := congrArg (fun N : Matrix.SpecialLinearGroup (Fin 2) k =>
       (N : Matrix (Fin 2) (Fin 2) k) 1 1) hu
-    simpa [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Upper, Matrix.mul_apply,
+    simpa [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply,
       Fin.sum_univ_two] using this
   have h01 : (τ : Matrix (Fin 2) (Fin 2) k) 0 1 = 0 := by
     have := congrArg (fun N : Matrix.SpecialLinearGroup (Fin 2) k =>
       (N : Matrix (Fin 2) (Fin 2) k) 0 0) hl
-    simpa [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Lower, Matrix.mul_apply,
+    simpa [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
       Fin.sum_univ_two] using this
   have hdet := τ.prop
   rw [Matrix.det_fin_two, h01, h10, mul_zero, sub_zero] at hdet
@@ -45,8 +45,8 @@ theorem ggStdPosLevi_eq_torusElt {K : Type*} [Group K] {D : UniversalRootDatum K
     (hE : ChevalleyExtras D k x C O) {j : Fin D.rank} {h : K} (hh : h ∈ H j) :
     ∃ s : kˣ, h = PsiDiag.torusElt x j s := by
   obtain ⟨φ, hφ, hu, hl⟩ := hE.rankOne j
-  have hpar := (hE.param _ (single_mem_roots (D := D) j)).1
-  have hpar' := (hE.param _ (neg_single_mem_roots (D := D) j)).1
+  have hpar := (hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) j)).1
+  have hpar' := (hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) j)).1
   have hle : rankOne D.rootGroup j ≤ φ.range := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
     · obtain ⟨c, rfl⟩ := (hpar z).mp hz
@@ -54,9 +54,9 @@ theorem ggStdPosLevi_eq_torusElt {K : Type*} [Group K] {D : UniversalRootDatum K
     · obtain ⟨c, rfl⟩ := (hpar' z).mp hz
       exact ⟨sl2Lower c, hl c⟩
   obtain ⟨τ, rfl⟩ := hle (hct.H_le j hh)
-  obtain ⟨c₁, hc₁⟩ := (hpar _).mp (hct.H_conj_mem j _ (single_mem_roots j) _ hh _
+  obtain ⟨c₁, hc₁⟩ := (hpar _).mp (hct.H_conj_mem j _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j) _ hh _
     ((hpar _).mpr ⟨1, rfl⟩))
-  obtain ⟨c₂, hc₂⟩ := (hpar' _).mp (hct.H_conj_mem j _ (neg_single_mem_roots j) _ hh _
+  obtain ⟨c₂, hc₂⟩ := (hpar' _).mp (hct.H_conj_mem j _ (SeitzReduction.F4Pilot.neg_single_mem_roots j) _ hh _
     ((hpar' _).mpr ⟨1, rfl⟩))
   have e1 : τ * sl2Upper 1 = sl2Upper c₁ * τ := by
     apply hφ

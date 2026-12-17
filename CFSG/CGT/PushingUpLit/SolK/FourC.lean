@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.FourB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +38,7 @@ theorem beta_commutator {q : ↥S.D.W} {m : ↥M} {a d' : Fin (2 * n + 1)}
       coreAct (2 * n + 1) (S.θ m) (S.D.β q⁻¹) := S.θ_spec m q⁻¹ hW
   have hinv : S.D.β q⁻¹ = pairVec a d' := by
     rw [map_inv, hq]
-    exact coreMod_inv_eq _
+    exact SmithC27.coreMod_inv_eq _
   rw [hinv] at h1
   rw [map_mul, h1, hq, coreAct_pairVec, hd', pairVec_comm a d', pairVec_comm (S.θ m a) d',
     pairVec_mul]
@@ -115,7 +117,7 @@ theorem rOf_eq_bot (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
   have hr0K : r0 ∈ CGOf (w * r) := S.Q_le_CGOf hT hxQ hr0Q
   have hB : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (w * r)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
   have hr0cent : ∀ p ∈ pCoreOf 2 (CGOf (w * r)), p * r0 = r0 * p := by
     intro p hp
@@ -164,14 +166,14 @@ theorem rOf_eq_bot (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
     Subgroup.mem_centralizer_iff.2 fun e he => hT.abelian e (hEQ he) q hq
   have hQO : pCoreOf 2 M ≤ pCoreOf 2 (Subgroup.centralizer (E : Set G)) :=
     le_pCoreOf_of_normalized hQC (fun c hc q hq => pCoreOf_normalized M (hCEM hc) hq)
-      (isPGroup_pCoreOf' M)
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
   have hnormC : ∀ n' ∈ CGOf (w * r), ∀ c ∈ Subgroup.centralizer (E : Set G),
       n' * c * n'⁻¹ ∈ Subgroup.centralizer (E : Set G) := fun n' hn' c hc =>
-    centralizer_normalized (hKN n' hn') hc
+    HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hKN n' hn') hc
   let B' : Subgroup G := pCoreOf 2 (Subgroup.centralizer (E : Set G)) ⊓ CGOf (w * r)
   have hB'P : B' ≤ pCoreOf 2 (CGOf (w * r)) := by
     refine le_pCoreOf_of_normalized inf_le_right (fun k hk b hb => ?_)
-      (isPGroup_of_le (isPGroup_pCoreOf' _) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) inf_le_left)
     exact Subgroup.mem_inf.2 ⟨pCoreOf_normalized_of_normal hnormC hk hb.1,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hk hb.2) ((CGOf (w * r)).inv_mem hk)⟩
   exact S.not_Q_le_P hT hQe hR hw hr hcard hKM fun q hq =>

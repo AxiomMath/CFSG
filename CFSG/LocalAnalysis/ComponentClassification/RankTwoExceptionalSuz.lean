@@ -13,6 +13,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,19 +50,9 @@ theorem quotAction_apply (X : Subgroup H) [hX : X.Normal] {X₀ : Type*} [Group 
   simp [quotAction, MulAut.congr_apply, centralQuotAut_mk]
   rfl
 
-theorem isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
-
 @[expose] noncomputable def quotCenterCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ center A ≃* B ⧸ center B :=
   QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)
-
-theorem coe_mem_centralizer_of_mem_center {X : Subgroup H} {z : ↥X} (hz : z ∈ center ↥X) :
-    (z : H) ∈ centralizer (X : Set H) := by
-  rw [mem_centralizer_iff]
-  intro w hw
-  exact congrArg Subtype.val (mem_center_iff.mp hz ⟨w, hw⟩)
 
 theorem inducesInner_of_l34DiagFact {X₀ : Type} [Group X₀] (hX₀ : L34DiagFact X₀) [Finite H]
     {X L R : Subgroup H} [hXn : X.Normal] (hXp : commutator ↥X = ⊤) (e : ↥X ⧸ center ↥X ≃* X₀)
@@ -95,7 +86,7 @@ theorem inducesInner_of_l34DiagFact {X₀ : Type} [Group X₀] (hX₀ : L34DiagF
     rw [hκ]
     exact (hmem _).2 ⟨_, (mem_normalizer_iff.mp hh x).mp hx, rfl⟩
   let hL₁e : ↥L₁ ≃* ↥L := subgroupOfEquivOfLe hLX
-  have hL₁ : CFSG.Open.IsQuasisimple ↥L₁ := isQuasisimple_of_equiv hL₁e.symm hL
+  have hL₁ : CFSG.Open.IsQuasisimple ↥L₁ := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv hL₁e.symm hL
   have hNA : center ↥X ≤ centralizer (L₁ : Set ↥X) := fun z hz =>
     mem_centralizer_iff.mpr fun l _ => mem_center_iff.mp hz l
   let L₂ : Subgroup (↥X ⧸ center ↥X) := L₁.map (QuotientGroup.mk' (center ↥X))
@@ -113,7 +104,7 @@ theorem inducesInner_of_l34DiagFact {X₀ : Type} [Group X₀] (hX₀ : L34DiagF
     rw [hL'', Subgroup.map_map]
   let eL₂ : ↥L₂ ≃* ↥L'' :=
     (L₂.equivMapOfInjective e.toMonoidHom e.injective).trans (MulEquiv.subgroupCongr hL''eq)
-  have hL'' : CFSG.Open.IsQuasisimple ↥L'' := isQuasisimple_of_equiv eL₂ hL₂
+  have hL'' : CFSG.Open.IsQuasisimple ↥L'' := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eL₂ hL₂
   have hL''t : StatedClassicalModel (rankTwoQuot L'') .PSL 3 2 2 :=
     SectionRank.statedClassicalModel_of_mulEquiv
       ((quotCenterCongr eL₂).symm.trans (eQ.symm.trans (quotCenterCongr hL₁e))) hLt

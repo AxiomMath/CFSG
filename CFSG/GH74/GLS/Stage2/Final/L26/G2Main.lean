@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Final.L26.Main
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Basic
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Three
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Lift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -75,13 +78,13 @@ theorem g2_outer (hctx : Stage2Ctx G z k S) (hbase : Stage1Base G z S)
       s = a * c := by
     intro s hs
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hcomm (hRL hs)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hRL hs)
     exact ⟨a, ha, b, Subgroup.mem_centralizer_iff.mpr fun g hg => hcomm g hg b hb, rfl⟩
   have hR₂ : ∀ s ∈ barOf z (RC S z), ∃ a ∈ L₂, ∃ c ∈ centralizer (L₂ : Set (CentralizerBar z)),
       s = a * c := by
     intro s hs
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hcomm (hRL hs)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hRL hs)
     exact ⟨b, hb, a, Subgroup.mem_centralizer_iff.mpr fun g hg => hcomm' g hg a ha, hcomm a ha b hb⟩
   have hout₁ := not_mem_mul_centralizer_of_inducedPGL2 hodd₁ hm₁ hind₁ hSR hR₁
   have hout₂ := not_mem_mul_centralizer_of_inducedPGL2 hodd₂ hm₂ hind₂ hSR hR₂
@@ -180,7 +183,7 @@ theorem lemma26_of_g2_three (hctx : Stage2Ctx G z k S) (hbase : Stage1Base G z S
       have hJL₂ : J ≤ L₂ := by
         intro j hj
         obtain ⟨a, ha, b, hb, rfl⟩ :=
-          CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hcomm (hJle hj)
+          HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hJle hj)
         have hac : ∀ c ∈ L₁, c * a = a * c := by
           intro c hc
           have h1 : c * (a * b) = (a * b) * c := Subgroup.mem_centralizer_iff.mp (hJc hj) c hc

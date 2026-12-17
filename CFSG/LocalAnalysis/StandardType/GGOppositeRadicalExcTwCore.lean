@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.GraphFixedParabolicNormalizer
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LieType.Chevalley.GraphFixedRootBruhat
 public import CFSG.LieType.Chevalley.GraphFixedParabolicIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,7 +41,7 @@ theorem eq_map_conj_of_optimal_prime [Finite G] {p : ℕ} [Fact p.Prime] {C P Q 
     obtain ⟨hxC, hxN⟩ := Subgroup.mem_inf.mp hx
     have hgx : g * x * g⁻¹ ∈ Subgroup.normalizer (R : Set G) := by
       have h1 : R = R'.map (MulAut.conj g).toMonoidHom := by
-        rw [hR'def, ← GGTwoSig.map_conj_mul, mul_inv_cancel, GGTwoSig.map_conj_one]
+        rw [hR'def, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
       rw [h1, ← GGTwoSig.map_conj_normalizer]
       exact ⟨x, hxN, rfl⟩
     have := hN _ (mul_mem (mul_mem hg hxC) (inv_mem hg)) hgx
@@ -48,14 +50,14 @@ theorem eq_map_conj_of_optimal_prime [Finite G] {p : ℕ} [Fact p.Prime] {C P Q 
     refine eq_of_inf_normalizer_le hQp hR'Q ?_
     have hle : Q ⊓ (C ⊓ Subgroup.normalizer (R' : Set G)) ≤
         pCoreOf p (C ⊓ Subgroup.normalizer (R' : Set G)) :=
-      le_pCoreOf_of_le_normalizer p inf_le_right (fun x hx => mem_normalizer_inf
+      le_pCoreOf_of_le_normalizer p inf_le_right (fun x hx => mem_normalizer_inf_of_mem
         (hPQ (hN' hx)) (Subgroup.le_normalizer hx)) (hQp.to_le inf_le_left)
     have hR'eq : pCoreOf p (C ⊓ Subgroup.normalizer (R' : Set G)) = R' := hR'rad
     rw [hR'eq] at hle
     intro x hx
     obtain ⟨hxQ, hxN⟩ := Subgroup.mem_inf.mp hx
     exact hle (Subgroup.mem_inf.mpr ⟨hxQ, Subgroup.mem_inf.mpr ⟨hQC hxQ, hxN⟩⟩)
-  rw [← hRQ', hR'def, ← GGTwoSig.map_conj_mul, mul_inv_cancel, GGTwoSig.map_conj_one]
+  rw [← hRQ', hR'def, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
 
 end General
 

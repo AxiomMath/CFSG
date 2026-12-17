@@ -9,10 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.Open
 
-private theorem card_pSimple_dvd_card {Y : Type} [Group Y] [Finite Y] (p : ℕ) (J : Subgroup Y) :
-    Nat.card (PSimple p J) ∣ Nat.card J :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
 private theorem prime_mul_card_dvd_of_not_mem {Y : Type} [Group Y] [Finite Y] {p : ℕ}
     (hp : p.Prime) {x : Y} (hx : orderOf x = p) {J : Subgroup Y}
     (hJ : J ≤ Subgroup.centralizer {x}) (hxJ : x ∉ J) : p * Nat.card J ∣ Nat.card Y := by

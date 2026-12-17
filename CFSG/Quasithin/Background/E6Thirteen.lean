@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E6Gamma
 public import CFSG.Quasithin.Vol2.Ch3Sec1Defs
 public import CFSG.Quasithin.Background.E1Amb
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,30 +19,6 @@ section Thirteen
 
 variable {G : Type} [Group G] [Finite G] {T M V W : Subgroup G}
 
-omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup {C P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPC : P ≤ Subgroup.normalizer (C : Set G)) {x : G} (hx : x ∈ C ⊔ P) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ C := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left C P hPC] at hx
-  obtain ⟨c, hc, t, ht, rfl⟩ := hx
-  obtain ⟨k, hk⟩ := hP ⟨t, ht⟩
-  have hk' : t ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have key : ∀ m : ℕ, ∃ c' ∈ C, (c * t) ^ m = c' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, C.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨c', hc', hm⟩ := ih
-      refine ⟨c' * (t ^ m * c * (t ^ m)⁻¹), ?_, ?_⟩
-      · refine C.mul_mem hc' ?_
-        have htm : t ^ m ∈ Subgroup.normalizer (C : Set G) :=
-          Subgroup.pow_mem _ (hPC ht) m
-        exact (Subgroup.mem_normalizer_iff.1 htm c).1 hc
-      · rw [pow_succ (c * t) m, hm, pow_succ t m]
-        group
-  obtain ⟨c', hc', hm⟩ := key (2 ^ k)
-  exact ⟨k, by rw [hm, hk', mul_one]; exact hc'⟩
-
 theorem e6_13 (h311 : Theorem311Stmt) (h : HypE61 T M V) (hWV : W ≤ V) (hW1 : W ≠ ⊥)
     (hres : twoPrimeResidual (M ⊓ Subgroup.centralizer (W : Set G)) ≤
       M ⊓ Subgroup.centralizer (V : Set G))
@@ -54,7 +32,7 @@ theorem e6_13 (h311 : Theorem311Stmt) (h : HypE61 T M V) (hWV : W ≤ V) (hW1 : 
   have hTM : T ≤ M := h.inM.2
   have hT2 : IsPGroup 2 T := h.sylow.1
   have hWH : W ≤ H := fun w hw => Subgroup.mem_centralizer_iff.2 fun w' hw' =>
-    B2F.isElemAbelian_comm h.isElemAbelian (hWV hw') (hWV hw)
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hWV hw') (hWV hw)
   have hTH : T ≤ Subgroup.normalizer (H : Set G) := by
     intro t ht
     rw [← conjSubgroup_eq_iff_mem_normalizer, hH, E3.conjSubgroup_centralizer,
@@ -82,10 +60,10 @@ theorem e6_13 (h311 : Theorem311Stmt) (h : HypE61 T M V) (hWV : W ≤ V) (hW1 : 
   have hO2H : oTwoUpper H₁ ≤ H := by
     refine (Subgroup.closure_le H).2 fun x hx => ?_
     obtain ⟨hxH₁, hxodd⟩ := hx
-    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup hT2 hTH (hH₁le hxH₁)
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 hTH (hH₁le hxH₁)
     have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
       Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hxodd)
-    exact E1.mem_of_pow_mem_of_coprime hcop hk (by rw [pow_orderOf_eq_one]; exact H.one_mem)
+    exact mem_of_pow_mem_of_pow_mem hcop hk (by rw [pow_orderOf_eq_one]; exact H.one_mem)
   have hRsyl : IsSylowTwoOf Q (oTwoUpper H₁ ⊔ Q) :=
     isSylowIn_of_le hQH le_sup_right (sup_le hO2H hQH.le)
   have hQpc : Q ≤ pCoreOf 2 (Subgroup.normalizer (Q : Set G)) :=
@@ -96,7 +74,7 @@ theorem e6_13 (h311 : Theorem311Stmt) (h : HypE61 T M V) (hWV : W ≤ V) (hW1 : 
     (Subgroup.normalizer (Q : Set G)) H₁ Q hNQin hH₁in hunique h.Q_ne_bot inf_le_left hRsyl le_rfl
   have hR₀2 : IsPGroup 2 R₀ := h.isPGroup_Q.to_le hR₀Q
   have hloc : IsTwoLocal (Subgroup.normalizer (R₀ : Set G)) := ⟨R₀, hR₀1, hR₀2, rfl⟩
-  obtain ⟨M', hM', hle'⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle'⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hNQM' : Subgroup.normalizer (Q : Set G) ≤ M' := le_sup_left.trans (hR₀N.trans hle')
   have hM'M : M' = M := h.isUniqueM_normalizer_Q.2 M' ⟨hM', hNQM'⟩
   exact hH₁M (by rw [← hM'M]; exact le_sup_right.trans (hR₀N.trans hle'))

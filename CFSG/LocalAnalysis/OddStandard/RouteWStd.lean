@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.RouteWAlt
 public import CFSG.LocalAnalysis.OddStandard.RouteWChildren
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdDefs
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -32,7 +33,7 @@ theorem childLargeAltW_of_inputsStd
           QuotientGroup.mk'_surjective _⟩
     have := hS.simple
     rcases hStd G hS.nonab hS.kProper L n
-      (GlueAlt.isStandardSubgroup_of_standardComponentIsStandard hS.standard) hn8
+      (standardComponentIsStandard.isStandardSubgroup hS.standard) hn8
       ⟨eL.trans e⟩ with ⟨⟨eG⟩⟩ | hlie
     · exact Or.inl ⟨n + 4, by omega, ⟨eG⟩⟩
     · exact Or.inr (Or.inl hlie)

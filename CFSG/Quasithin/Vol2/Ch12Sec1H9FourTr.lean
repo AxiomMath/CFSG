@@ -272,7 +272,7 @@ theorem lemH93Use_holds : LemH93Use := by
     have h1 := h2faith _ ha' fun w hw => by
       rw [← hinv A₂, H9Iso.gammaCheck_isoAut] at hw
       obtain ⟨u, hu, rfl⟩ := hw
-      rw [MulEquiv.coe_toMonoidHom, H9Iso.congr_apply', hfa u hu]
+      rw [MulEquiv.coe_toMonoidHom, spinAt_congr_apply, hfa u hu]
     rwa [map_eq_one_iff _ (MulAut.congr e).injective] at h1
   · have h7' : ∀ B ∈ ({A₁, A₂} : Set (Subgroup (MulAut Pt))),
         (∃ b ∈ H9Iso.isoAut e.symm B ⊓ L, IsTransvOn b W₁) ∧

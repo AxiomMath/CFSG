@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.A7Nat1238QTabA314
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -134,7 +139,7 @@ theorem eq_alt_of_card_ge {X : Subgroup (Perm (Fin 7))} (hX : X ≤ alternatingG
   set A := alternatingGroup (Fin 7) with hAdef
   set Y := X.subgroupOf A with hYdef
   have hA : Nat.card A = 2520 := by
-    rw [card_alternating_fin 7 (by norm_num)]
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   have hY : Nat.card Y = Nat.card X := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
   have hidx : Nat.card Y * Y.index = 2520 := by rw [Subgroup.card_mul_index, hA]
@@ -239,17 +244,11 @@ theorem le_of_le_sup_center_of_perfect {G : Type*} [Group G] {A A' C : Subgroup 
   rw [← hA', Subgroup.commutator_le]
   intro x hx y hy
   obtain ⟨b, hb, z, hz, rfl⟩ :=
-    CFSG.QuasithinUnique.Setup.Family.mem_sup_of_le_normalizer hCN (h hx)
+    exists_mul_of_sup hCN (h hx)
   obtain ⟨b', hb', z', hz', rfl⟩ :=
-    CFSG.QuasithinUnique.Setup.Family.mem_sup_of_le_normalizer hCN (h hy)
-  rw [commutatorElement_mul_center (hC hz) (hC hz')]
+    exists_mul_of_sup hCN (h hy)
+  rw [CFSG.commutatorElement_mul_center (hC hz) (hC hz')]
   exact A.mul_mem (A.mul_mem (A.mul_mem hb hb') (A.inv_mem hb)) (A.inv_mem hb')
-
-theorem card_map_of_injOn {G N : Type*} [Group G] [Group N] {f : G →* N} {H : Subgroup G}
-    (h : Function.Injective (f.comp H.subtype)) : Nat.card (H.map f) = Nat.card H := by
-  have : H.map f = (f.comp H.subtype).range := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [this]
-  exact (Nat.card_congr (MonoidHom.ofInjective h).toEquiv).symm
 
 theorem eq_top_of_alt7_overgroup {Λ : Type} [Group Λ] [Finite Λ]
     (hΛ : ⁅(⊤ : Subgroup Λ), (⊤ : Subgroup Λ)⁆ = ⊤) (hZ : Odd (Nat.card (center Λ)))
@@ -276,7 +275,7 @@ theorem eq_top_of_alt7_overgroup {Λ : Type} [Group Λ] [Finite Λ]
     rw [Subgroup.mem_bot]
     exact eB.injective (hc.trans (map_one eB).symm)
   have hfB : Nat.card (B.map f) = 60 := by
-    rw [card_map_of_injOn hBinj, Nat.card_congr eB.toEquiv, card_alternating_fin 5 (by norm_num)]
+    rw [card_map_eq_of_injective hBinj, Nat.card_congr eB.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     decide
   have hBp : ⁅B, B⁆ = B := by
     have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
@@ -296,7 +295,7 @@ theorem eq_top_of_alt7_overgroup {Λ : Type} [Group Λ] [Finite Λ]
   have hFX : altFix S ≤ K.map f := hfBF ▸ Subgroup.map_mono hBK.le
   have hXp : ⁅K.map f, K.map f⁆ = K.map f := by rw [← Subgroup.map_commutator, hK]
   have hcardΛ := Subgroup.card_ker_mul_card_range f
-  rw [hfr, card_alternating_fin 7 (by norm_num)] at hcardΛ
+  rw [hfr, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hcardΛ
   have hkodd : Odd (Nat.card f.ker) := Odd.of_dvd_nat hZ (Subgroup.card_dvd_of_le hfk)
   obtain ⟨-, hP2, hPodd⟩ := hP
   have hPidx : ¬ 2 ∣ P.index := by
@@ -337,7 +336,7 @@ theorem eq_top_of_alt7_overgroup {Λ : Type} [Group Λ] [Finite Λ]
       rintro _ ⟨t, ht, rfl⟩
       exact hall t ht
     have h1 := Subgroup.card_dvd_of_le hle
-    rw [card_map_of_injOn hPinj, card_altFix hS] at h1
+    rw [card_map_eq_of_injective hPinj, card_altFix hS] at h1
     have := h8.trans h1
     norm_num at this
   have hτmove : ∃ x, x ∉ S ∧ f t x ≠ x := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsWeyl
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Faithful
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,17 +21,10 @@ variable {τ : Tag} {k : Type} [Field k]
 @[expose] noncomputable def dV (ω : kˣ) (x : Fin τ.rank → ZMod 3) : ModGL τ k :=
   rootDiagUnit τ (torV ω x)
 
-theorem pow_val_add {ω : kˣ} (hω : ω ^ 3 = 1) (a b : ZMod 3) :
-    ω ^ (a + b).val = ω ^ a.val * ω ^ b.val := by
-  have key : ∀ m : ℕ, ω ^ m = ω ^ (m % 3) := fun m => by
-    conv_lhs => rw [← Nat.mod_add_div m 3]
-    rw [pow_add, pow_mul, hω, one_pow, mul_one]
-  rw [← pow_add, ZMod.val_add, ← key]
-
 theorem torV_add {ω : kˣ} (hω : ω ^ 3 = 1) (x y : Fin τ.rank → ZMod 3) :
     torV ω (x + y) = torV ω x * torV ω y := by
   funext i
-  simp only [torV, Pi.add_apply, Pi.mul_apply, pow_val_add hω]
+  simp only [torV, Pi.add_apply, Pi.mul_apply, e6PW_pow_val_add hω]
 
 theorem torV_zero (ω : kˣ) : torV ω (0 : Fin τ.rank → ZMod 3) = 1 := by
   funext i

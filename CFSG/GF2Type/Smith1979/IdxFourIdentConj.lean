@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMon
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ theorem conj_diagE_type {m : G12} (hm : m ∈ monGamma) {c : Fin 6 → ZMod 3} {
   have hS' : (S.map π.toEmbedding).card = 3 := by rw [Finset.card_map, hS]
   have hmem : ∀ i, i ∈ S.map π.toEmbedding ↔ π.symm i ∈ S := fun i => by
     simp [Finset.mem_map_equiv]
-  rcases MonAux.zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rw [MonAux.frobPow_zero, mul_one] at hm'
     refine ⟨fun i => c (π.symm i), S.map π.toEmbedding, j, e, ?_, hS', he, fun i => ?_⟩
     · rw [hm', MonAux.conj_mon_zero]

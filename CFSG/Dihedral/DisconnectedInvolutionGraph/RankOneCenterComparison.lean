@@ -3,6 +3,7 @@ module
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneAbelianSubgroups
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CyclicPSubgroupOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

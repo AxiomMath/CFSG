@@ -120,7 +120,7 @@ theorem finrank_map_sub_eq_rank {ι : Type} [Fintype ι] [DecidableEq ι]
         rw [LinearMap.range_comp]
         exact (Submodule.equivMapOfInjective ψ hψinj
           (LinearMap.range (A - 1).mulVecLin)).finrank_eq.symm
-    _ = (A - 1).rank := rfl
+    _ = (A - 1).rank := Matrix.finrank_range_mulVecLin _
 
 theorem rank_le_four (S : QSpace K) (h8 : Module.finrank K S.E = 8) (T : S.E →ₗ[K] S.E)
     (hT : (T - 1) * (T - 1) = 0) : Module.finrank K (LinearMap.range (T - 1)) ≤ 4 := by

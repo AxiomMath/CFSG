@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainStart
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,13 +32,6 @@ theorem cm_mul_right_of_commute {t x h : G} (hh : h * t = t * h) : cm t (x * h) 
 theorem cm_conj_conj (g t x : G) : cm (g * t * g⁻¹) (g * x * g⁻¹) = g * cm t x * g⁻¹ := by
   simp only [cm]
   group
-
-theorem exists_mul_of_mem_sup_normalizer {N H : Subgroup G} (hLE : H ≤ normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, x = n * h := by
-  have hx' : x ∈ ((N ⊔ H : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left N H hLE] at hx'
-  obtain ⟨n, hn, h, hh, rfl⟩ := hx'
-  exact ⟨n, hn, h, hh, rfl⟩
 
 section CmGen
 
@@ -221,15 +216,15 @@ theorem commute_of_mem_TH {h : G} (hh : h ∈ U ⊔ zpowers t) : h * t = t * h :
 
 omit hS in
 theorem t_mem_normalizer [Finite G] : t ∈ normalizer (A : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hx => hC.t_conj_mem hx
+  mem_normalizer_of_forall fun _ hx => hC.t_conj_mem hx
 
 theorem TH_le_normalizer [Finite G] : U ⊔ zpowers t ≤ normalizer (A : Set G) :=
-  sup_le (fun u hu => mem_normalizer_of_conj_mem (hC.P_norm u (hS.rad.U_le_P hu)))
+  sup_le (fun u hu => mem_normalizer_of_forall (hC.P_norm u (hS.rad.U_le_P hu)))
     (zpowers_le.2 (hC.t_mem_normalizer))
 
 omit hS in
 theorem PT_le_normalizer [Finite G] : P ⊔ zpowers t ≤ normalizer (A : Set G) :=
-  sup_le (fun u hu => mem_normalizer_of_conj_mem (hC.P_norm u hu))
+  sup_le (fun u hu => mem_normalizer_of_forall (hC.P_norm u hu))
     (zpowers_le.2 (hC.t_mem_normalizer))
 
 omit hS in
@@ -244,13 +239,13 @@ theorem T_le_normalizer [Finite G] : A ⊔ (U ⊔ zpowers t) ≤ normalizer (A :
 
 theorem mem_T [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t)) :
     ∃ b ∈ A, ∃ u ∈ U, x = b * u ∨ x = b * u * t := by
-  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_mem_sup_normalizer (hC.TH_le_normalizer hS) hx
+  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_sup (hC.TH_le_normalizer hS) hx
   obtain ⟨u, hu, h1 | h1⟩ := (hS.shape.mem_sup_iff hS.rad.U_le_L).1 hh
   · exact ⟨b, hb, u, hu, Or.inl (by rw [h1])⟩
   · exact ⟨b, hb, u, hu, Or.inr (by rw [h1, mul_assoc])⟩
 
 theorem cm_mem_pw_T [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t)) : cm t x ∈ pw A 2 := by
-  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_mem_sup_normalizer (hC.TH_le_normalizer hS) hx
+  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_sup (hC.TH_le_normalizer hS) hx
   rw [cm_mul_right_of_commute (commute_of_mem_TH hS hh)]
   exact hC.cm_mem_pw hb
 
@@ -285,7 +280,7 @@ theorem mem_At_of_trivial [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t)
         calc b * u * y * (b * u)⁻¹ * y⁻¹ = b * (u * y * u⁻¹) * b⁻¹ * y⁻¹ := by group
           _ = u * y * u⁻¹ * y⁻¹ := by rw [hc, mul_inv_cancel_right]
       rwa [e] at h1
-    exact mem_sup_left (mul_mem hb (hC.level.Q_le hu'))
+    exact Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hu'))
   · have hu' : u ∈ Q := by
       refine hC.mem_Q_of_trivial hS hu fun y hy => ?_
       have hty := hC.t_conj_mem hy
@@ -318,7 +313,7 @@ theorem mem_At_of_trivial [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t)
       rw [e2] at h1
       have := mul_mem h1 (inv_mem hud)
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_left (mul_mem hb (hC.level.Q_le hu'))) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hu'))) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem mem_At_of_centralizer_Q [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t))
     (h : ∀ q ∈ Q, x * q = q * x) : x ∈ A ⊔ zpowers t := by
@@ -337,10 +332,10 @@ theorem mem_At_of_centralizer_Q [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpow
       _ = q * u := by rw [h3]
   obtain ⟨b, hb, u, hu, rfl | rfl⟩ := hC.mem_T hS hx
   · have hu' := key b hb u hu 1 (fun q _ => by group) (fun q hq => by rw [mul_one]; exact h q hq)
-    exact mem_sup_left (mul_mem hb (hC.level.Q_le hu'))
+    exact Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hu'))
   · have hu' := key b hb u hu t (fun q hq => by
       rw [← hS.shape.commute_of_mem (hS.rad.Q_le_L hq), mul_inv_cancel_right]) h
-    exact mul_mem (mem_sup_left (mul_mem hb (hC.level.Q_le hu'))) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem hb (hC.level.Q_le hu'))) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem mem_A_of_centralizer_pw [Finite G] (hk : 3 ≤ k) {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t))
     (h : ∀ c ∈ pw A 2, x * c = c * x) : x ∈ A := by
@@ -410,10 +405,10 @@ theorem eq_T_of_le_NA [Finite G] {V : Subgroup G} (hV : IsPGroup 2 V)
       (le_inf hUV (sup_le_sup_right hS.rad.U_le_P _))
     exact (sup_le (hS.rad.P_le_L.trans hS.shape.le_centralizer)
       (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))) hy.2
-  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_mem_sup_normalizer hC.PT_le_normalizer (hVN hv)
+  obtain ⟨b, hb, h, hh, rfl⟩ := exists_mul_of_sup hC.PT_le_normalizer (hVN hv)
   have hhV : h ∈ V := by simpa using V.mul_mem (V.inv_mem (hAV hb)) hv
   have : h ∈ U ⊔ zpowers t := hW ▸ ⟨hhV, hh⟩
-  exact mul_mem (mem_sup_left hb) (mem_sup_right this)
+  exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right this)
 
 end Config
 

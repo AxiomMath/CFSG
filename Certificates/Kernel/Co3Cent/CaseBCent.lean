@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Co3Cent.CaseBGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,8 +93,6 @@ theorem recT : TEB.length = 8 ∧ (TEB.map (fun e => e)).Nodup ∧ (0 < 8 → pi
     (∀ e ∈ TEB, ∀ j < 2, tActB j e ∈ TEB) ∧ ∀ e ∈ TEB, ActReach tActB 2 (pidn 276 9) e :=
   orbRecK_sound tbFacts.1
 
-theorem prep_one : PRep 276 9 (pidn 276 9) 1 := prep_pidn (by norm_num) (by norm_num)
-
 theorem reachT : ∀ e, ActReach tActB 2 (pidn 276 9) e →
     ∃ t ∈ TB, PRep 276 9 e t ∧ e >>> (276 * 9) = 0 := by
   intro e he
@@ -156,7 +155,7 @@ theorem TB_cent : ∀ t ∈ TB, (∀ d ∈ DB, d * t = t * d) → t = 1 := by
   rw [htt] at hpr
   by_cases hpid : p = pidn 276 9
   · rw [hpid] at hpr
-    exact CFSG.KC.OrbRow.prep_unique hpr prep_one
+    exact Suz27216.suzPrep_eq hpr prep_one
   · exfalso
     have hf := ncAllK_sound tbFacts.2.2 p hp hpid
     have hall : allN 5 (fun j => commOK 276 9 (mask 9) p (DGp j)) = true :=
@@ -177,11 +176,6 @@ theorem c3Facts : inCB C3 = true ∧ powIdK 276 9 511 C3 3 = true ∧
   simp only [bAnd_iff] at h
   exact h
 
-theorem false_of_not {b : Bool} (h : (!b) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem not_cent {cp : ℕ} (hp : permB 276 9 cp = true)
     (h : (!(allN 5 (fun j => commOK 276 9 511 cp (DGp j)))) = true) :
     ∃ j < 5, pv cp * dv j ≠ dv j * pv cp := by
@@ -190,7 +184,7 @@ theorem not_cent {cp : ℕ} (hp : permB 276 9 cp = true)
   have hall : allN 5 (fun j => commOK 276 9 (mask 9) cp (DGp j)) = true :=
     allN_iff.2 fun j hj => (commOK_iff (prep_pv hp) (prepD hj)).2 (hcon j hj)
   have hall' : allN 5 (fun j => commOK 276 9 511 cp (DGp j)) = true := hall
-  rw [false_of_not h] at hall'
+  rw [Bool.eq_false_of_not_eq_true' h] at hall'
   exact absurd hall' (by decide)
 
 theorem DB_cent
@@ -202,7 +196,7 @@ theorem DB_cent
     rw [mem_subgroupOf] at hn ⊢
     exact DB_norm hC g g.2 n hn⟩
   set N : Subgroup CB := centralizer (D' : Set CB)
-  have hNn : N.Normal := centralizer_normal D'
+  have hNn : N.Normal := CFSG.normal_centralizer_of_normal D'
   have hD' : Nat.card D' = 3 ^ 5 := by
     rw [← (by norm_num : (243 : ℕ) = 3 ^ 5), ← card_DB]
     exact Nat.card_congr (subgroupOfEquivOfLe hDC).toEquiv

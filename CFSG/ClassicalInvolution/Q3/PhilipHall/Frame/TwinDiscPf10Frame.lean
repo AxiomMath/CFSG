@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Z01
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent3Fam
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_frame (hΩ : HypOmegaGen Ω)
         Subgroup.mem_centralizer_singleton_iff.mpr (hR'T₀ r hr t htT₀)⟩
   have hB := Hat2A7S.twinFrame_isElemAbelian hΩ hd
   have hA2 : IsPGroup 2 (Subgroup.closure ({z, u, t} : Set G)) :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 _ hB
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hB
   have hKN' : K ≤ Subgroup.normalizer (K' : Set G) :=
     Sec6Gen.le_normalizer_of_twin hΩ hK hK'Ω hne.symm hz hzK'
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) :=
@@ -149,7 +150,7 @@ theorem exists_frame (hΩ : HypOmegaGen Ω)
     rw [← h1]
     exact ⟨(le_sup_left.trans le_sup_left : Subgroup.closure ({z, u, t} : Set G) ≤ Q) huA,
       hd.hu⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm huRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm huRR'
   have hcent : ∀ {L R₁ : Subgroup G}, IsSylow2In R₁ L → t ∈ Balance.Bootstrap.trivialOnQuot L →
       (∀ a ∈ Subgroup.closure ({z, u, t} : Set G), conjSub a R₁ = R₁) →
         ∀ r ∈ R₁, r * t = t * r := by
@@ -188,7 +189,7 @@ theorem exists_frame (hΩ : HypOmegaGen Ω)
   have hcard : Nat.card ↥(R ⊓ R') ≤ 2 :=
     Sec6Gen.card_le_two_of_le_inf hΩ hK hK'Ω hne.symm (hRsyl.2.1.to_le inf_le_left)
       (inf_le_left.trans hRsyl.1) (inf_le_right.trans hR'syl.1)
-  have hww : (x * x) * (x * x) = 1 := Q3T8.Asc77.sq_eq_one_of_natCard_le_two_frame hcard hw
+  have hww : (x * x) * (x * x) = 1 := sq_eq_one_of_natCard_le_two hcard hw
   have hyy : y * y = x * x := by
     have : (y * y) = (x * x)⁻¹ := eq_inv_of_mul_eq_one_right hxy2
     rw [this]

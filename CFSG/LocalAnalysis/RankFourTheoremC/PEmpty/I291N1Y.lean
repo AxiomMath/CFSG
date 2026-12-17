@@ -33,7 +33,7 @@ theorem two_le_pRank_three_of_single (hMult : KDMultP5) (hEx : KDR3Exclusion) (h
   have hprime := hcfg.prime
   have : Fact p.Prime := ⟨hprime⟩
   have hp5 := hcfg.five_le
-  have hLn : L.Normal := normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hcat : CatalogSimpleSections Y := hcfg.catalog
   have hcore := hcfg.core
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2

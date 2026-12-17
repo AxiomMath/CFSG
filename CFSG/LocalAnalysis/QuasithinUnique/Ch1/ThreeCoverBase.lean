@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.CoverMap
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -145,13 +146,6 @@ theorem false_of_isPGroup_two_of_card_three {G : Type*} [Group G] [Finite G] (h2
     rw [← hn] at this
     omega
 
-theorem ker_comp_mk'_center_eq {X K : Type*} [Group X] [Group K]
-    (e : X ⧸ Subgroup.center X ≃* K) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem surjective_comp_mk'_center {X K : Type*} [Group X] [Group K]
     (e : X ⧸ Subgroup.center X ≃* K) :
     Function.Surjective (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))) :=
@@ -161,7 +155,7 @@ theorem false_of_odd_cover_trivial {X K : Type*} [Group X] [Finite X] [Group K]
     (h3 : Nat.card (Subgroup.center X) = 3) (e : X ⧸ Subgroup.center X ≃* K)
     (H : ∀ π : X →* K, Function.Surjective π → π.ker ≤ Subgroup.center X →
       Odd (Nat.card π.ker) → π.ker = ⊥) : False := by
-  have hker := ker_comp_mk'_center_eq e
+  have hker := ker_comp_mk'_center e
   have hbot := H _ (surjective_comp_mk'_center e) hker.le (by rw [hker, h3]; decide)
   rw [hker] at hbot
   rw [hbot, Subgroup.card_bot] at h3

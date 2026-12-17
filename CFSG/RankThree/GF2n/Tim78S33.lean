@@ -79,7 +79,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hPQ : P ≤ inSubgroup (pCore 2) M := inf_le_left
   have hP2 : IsPGroup 2 P := hQ2.to_le hPQ
   have hMP : M ≤ Subgroup.normalizer (P : Set G) := fun m hm =>
-    mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (H.normal hm))
+    ABGLocalTools.mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (H.normal hm))
   have hPV : ∀ p ∈ P, ∀ v ∈ PartTwo.omegaOneSub U, p * v = v * p := fun p hp v hv =>
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hp).2 v
       (PartTwo.omegaOneSub_le U hv)).symm
@@ -110,7 +110,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
       have hA₀ne : conjSubgroup h (PartTwo.omegaOneSub U) ≠ ⊥ := by
         intro hb
         apply H.omega_ne_bot
-        have := card_conjSubgroup h (PartTwo.omegaOneSub U)
+        have := Stroth80.natCard_conjSubgroup h (PartTwo.omegaOneSub U)
         rw [hb, Subgroup.card_bot] at this
         exact Subgroup.eq_bot_of_card_eq _ this.symm
       apply hA₀ne
@@ -270,7 +270,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     have hyC : (z : G) ^ 2 ^ a ∈ M ⊓ Subgroup.centralizer (P : Set G) :=
       ⟨hyK.1, Subgroup.mem_centralizer_iff.mpr fun p hp => (hodd _ hyK ha p hp).symm⟩
     rw [hα] at hyC
-    exact eq_one_of_odd_of_isPGroup hP2 hyC.1 ha
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hP2 hyC.1 ha
   have hLQ : L ≤ inSubgroup (pCore 2) M := le_inSubgroup_pCore hLM hML hL2
   intro z hz
   refine hLQ (Subgroup.mem_iSup_of_mem ⟨1, M.one_mem⟩ ?_)
@@ -291,7 +291,7 @@ theorem weaklyClosed_omega (hCen : BenderCenterInput) (hU : UnitaryTwoGeneration
     (fun k hk => hS _ hQ2 k g (H.le_Q_of_le hCen hU hS hk) hgQ)
     (fun k hk a ha c hc => hS _ hQ2 k 1 (H.le_Q_of_le hCen hU hS hk) hVQ a ha c
       (by rw [conjSubgroup_one]; exact hc))
-  exact conjSubgroup_eq_self_iff.mpr (H.le_normalizer_omega hmem)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.le_normalizer_omega hmem)
 
 theorem false_of_sigmaComm (hGold : GoldschmidtInput) (hCen : BenderCenterInput)
     (hU : UnitaryTwoGenerationInput) (o2 : pCore 2 G = ⊥)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaPSU
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -154,7 +155,7 @@ theorem inner_pow_eq_one_Sp [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 :
     intro h0
     rw [h0, mem_bot] at hy
     rw [hy, one_pow]
-  have hdvd : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := card_sub_one_dvd_sq_sub_one _
+  have hdvd : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _
   set M := ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   have hAns : ∀ c : Kˣ,
       (A : GL (Fin r ⊕ Fin r) K) ≠ GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
@@ -180,7 +181,7 @@ theorem inner_pow_eq_one_Sp [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 :
       (((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = μ * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJμ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJμ]
   have hratio := UnitaryHigher.multiplier_ratio SymplecticFlag.pairedSympForm_nondegenerate hd0
     (linA_mul_self hAA) hAμ
   have hμd : μ = d ∨ μ = -d := by

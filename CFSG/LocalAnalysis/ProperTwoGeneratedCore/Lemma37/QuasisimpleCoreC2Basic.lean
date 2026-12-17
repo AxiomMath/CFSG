@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePOuter
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -50,27 +51,6 @@ theorem conj_eq_of_mem_zpowers (hc : PartC T Q P₁ e u) {w g : G} (hw : w * w =
     (hg : g * w * g⁻¹ ∈ Subgroup.zpowers w) : g * w * g⁻¹ = w ∨ g * w * g⁻¹ = w * e := by
   refine hc.eq_of_mem_zpowers_of_mul_self hw hg ?_
   rw [show g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ by group, hw, hc.conj_centralElt]
-
-theorem mem_normalizer_zpowers_of_conj_mem [Finite G] {g v : G}
-    (h : g * v * g⁻¹ ∈ Subgroup.zpowers v) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-  have hmem : ∀ x ∈ Subgroup.zpowers v, g * x * g⁻¹ ∈ Subgroup.zpowers v := fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h k
-  let φ : Subgroup.zpowers v → Subgroup.zpowers v := fun x => ⟨g * x * g⁻¹, hmem x x.2⟩
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have h1 : g * (x : G) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hφs := Finite.surjective_of_injective hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hmem x hx, fun hx => ?_⟩
-  obtain ⟨x', hx'⟩ := hφs ⟨g * x * g⁻¹, hx⟩
-  have hxx : (x' : G) = x := by
-    have h1 : g * (x' : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hx'
-    exact mul_left_cancel (mul_right_cancel h1)
-  exact hxx ▸ x'.2
 
 theorem mul_centralElt_mem_zpowers {w : G} (hw : w * w = e) : w * e ∈ Subgroup.zpowers w := by
   rw [← hw]
@@ -127,14 +107,14 @@ theorem le_normalizer_zpowers_of_inv [Finite G] (hc : PartC T Q P₁ e u) (hyT :
     T ≤ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
   rw [← hc.sup_zpowers_sup_eq hyT hy]
   refine _root_.sup_le (_root_.sup_le (fun p hp => ?_) ?_) fun q hq => ?_
-  · refine mem_normalizer_zpowers_of_conj_mem ?_
+  · refine mem_normalizer_zpowers ?_
     rw [← hc.commute v hvQ p hp, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers v
   · rw [Subgroup.zpowers_le]
-    refine mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hyv]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers v)
-  · refine mem_normalizer_zpowers_of_conj_mem ?_
+  · refine mem_normalizer_zpowers ?_
     rcases hc.comm_or_anticomm hq hvQ with h | h
     · rw [h, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers v

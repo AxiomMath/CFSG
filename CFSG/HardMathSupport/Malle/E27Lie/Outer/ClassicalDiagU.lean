@@ -52,25 +52,12 @@ theorem exists_perfect_three_dvd_autFix_of_diag [Finite K] (hℓ3 : ℓ ≠ 3)
   obtain ⟨Q, hQc, hQd, hQ, hQ3⟩ := exists_quasisimple_three_dvd_block h3K hℓ3 hx a ha
   exact exists_perfect_three_dvd_autFix_of_quasisimple y Q hQc hQd hQ hQ3
 
-theorem primeFormConjHom_eq_one_iff' (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
-    (A : primeFormUnitary h (idGram K n)) :
-    primeFormConjHom h (idGram K n) A = 1 ↔ A ∈ idScalarKernel h n := by
-  have key := (unitary_prime_form_full_semilinear_realization h
-    (isPrimeFormGram_idGram (K := K) (n := n)) hn hne).2.2.1 ⟨A, 1⟩
-  rw [primeFormPsi_apply, map_one, mul_one] at key
-  rw [key]
-  constructor
-  · rintro ⟨-, c, hc, hA⟩
-    exact ⟨c, (pow_succ_eq_one_iff_norm h c).mpr hc, hA⟩
-  · rintro ⟨c, hc, hA⟩
-    exact ⟨rfl, c, (pow_succ_eq_one_iff_norm h c).mp hc, hA⟩
-
 theorem exists_scalar_of_conjHom_pow_three (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     (y : primeFormUnitary h (idGram K n))
     (h3 : primeFormConjHom h (idGram K n) y ^ 3 = 1) :
     ∃ c : Kˣ, (y : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) c := by
   have h1 : primeFormConjHom h (idGram K n) (y ^ 3) = 1 := by rw [map_pow]; exact h3
-  obtain ⟨c, -, hc⟩ := (primeFormConjHom_eq_one_iff' hn hne (y ^ 3)).1 h1
+  obtain ⟨c, -, hc⟩ := (KCUnitaryModel.primeFormConjHom_eq_one_iff_of_ne hn hne (y ^ 3)).1 h1
   exact ⟨c, by simpa using hc⟩
 
 end CFSG.HardMathSupport.Malle.E27Lie

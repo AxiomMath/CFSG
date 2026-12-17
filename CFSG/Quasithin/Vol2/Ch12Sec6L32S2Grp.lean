@@ -33,19 +33,7 @@ theorem leafKer_holds : LeafKer := by
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hKn
   have hEq : K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K :=
     le_pCoreOf 2 inf_le_left hEn ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  exact (coe_mem_pCoreOf_iff_mem_pCore x).mp (hEq ⟨x.2, hxQ⟩)
-
-theorem isPSL_statedProj_of_card_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    IsPSL 3 2 2 (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 F)) := by
-  let := Fintype.ofFinite F
-  have hF' : Fintype.card F = 2 ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hF]
-    norm_num
-  have h1 := SmithC27.isPSL_statedSL_three (F := F) (n := 2) (by norm_num) hF'
-  exact IsPSL.of_mulEquiv
-    ((SmithC27.quotCenterCongr
-        (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm).trans
-      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F)) h1
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).mp (hEq ⟨x.2, hxQ⟩)
 
 theorem leafCenter_of_ker (hKer : LeafKer) : LeafCenter := by
   intro G _ _ T L V _ F H K c
@@ -105,7 +93,7 @@ theorem leafCenter_of_ker (hKer : LeafKer) : LeafCenter := by
       rw [QuotientGroup.mk'_apply] at hxe
       have hm : x⁻¹ * (⟨l, hlH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := QuotientGroup.eq.mp hxe
       have hmP : ((x⁻¹ * (⟨l, hlH⟩ : ↥H) : ↥H) : G) ∈ pCoreOf 2 H :=
-        (coe_mem_pCoreOf_iff_mem_pCore _).mpr hm
+        (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hm
       have hT : (x : G)⁻¹ * l ∈ T := isSylowTwoOf_pCoreOf_le h.sylow_H hmP
       have := (K ⊔ T).mul_mem (Subgroup.mem_sup_left hxK') (Subgroup.mem_sup_right hT)
       simpa using this

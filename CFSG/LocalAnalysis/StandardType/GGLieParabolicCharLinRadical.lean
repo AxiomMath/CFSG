@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
 public import Mathlib.Data.Fin.Tuple.Sort
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+public import Mathlib.LinearAlgebra.Matrix.Dual
 
 public section
 
@@ -12,12 +14,6 @@ namespace GGLinRad
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-private theorem matrix_eq_zero_of_forall_mulVec_eq_zero {N : Matrix (Fin n) (Fin n) F}
-    (hN : ∀ v, N *ᵥ v = 0) : N = 0 := by
-  ext i j
-  have h1 := congrFun (hN (Pi.single j 1)) i
-  rwa [Matrix.mulVec_single_one, col_apply] at h1
 
 private theorem det_one_sub_of_isNilpotent_aux {N : Matrix (Fin n) (Fin n) F}
     (hN : IsNilpotent N) : (1 - N).det = 1 := by
@@ -34,16 +30,6 @@ private theorem det_one_add_of_sq_eq_zero {N : Matrix (Fin n) (Fin n) F} (hN : N
     rw [pow_two, neg_mul_neg, hN]
   have h := det_one_sub_of_isNilpotent_aux hNil
   simpa using h
-
-private theorem vecMulVec_mulVec (w ℓ v : Fin n → F) :
-    Matrix.vecMulVec w ℓ *ᵥ v = (ℓ ⬝ᵥ v) • w := by
-  ext i
-  simp only [Matrix.mulVec_apply, Matrix.row_apply, Matrix.vecMulVec_apply, dotProduct,
-    Pi.smul_apply, smul_eq_mul]
-  rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro x _
-  ring
 
 private theorem vecMulVec_mul_vecMulVec (w ℓ : Fin n → F) :
     Matrix.vecMulVec w ℓ * Matrix.vecMulVec w ℓ = (ℓ ⬝ᵥ w) • Matrix.vecMulVec w ℓ := by
@@ -83,15 +69,8 @@ private theorem coe_transvection {W : Submodule F (Fin n → F)} {w : Fin n → 
 private theorem transvection_mulVec {W : Submodule F (Fin n → F)} {w : Fin n → F}
     (φ : (Fin n → F) →ₗ[F] F) (hw : w ∈ W) (hφ : W ≤ LinearMap.ker φ) (v : Fin n → F) :
     (transvection w φ hw hφ : Matrix (Fin n) (Fin n) F) *ᵥ v = v + φ v • w := by
-  rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec,
+  rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec_smul,
     dotProductEquiv_symm_apply_dotProduct]
-
-private theorem stabilizer_mulVec_mem {W : Submodule F (Fin n → F)}
-    {g : SpecialLinearGroup (Fin n) F} (hg : g ∈ stabilizer W) {w : Fin n → F} (hw : w ∈ W) :
-    (g : Matrix (Fin n) (Fin n) F) *ᵥ w ∈ W := by
-  have hmap : W.map (mulVecLin (g : Matrix (Fin n) (Fin n) F)) = W := mem_stabilizer.mp hg
-  rw [← hmap, Submodule.mem_map]
-  exact ⟨w, hw, by rw [Matrix.mulVecLin_apply]⟩
 
 private theorem one_add_pow_eq_one_add_natCast_mul {N : Matrix (Fin n) (Fin n) F}
     (hN : N * N = 0) (k : ℕ) :
@@ -160,10 +139,10 @@ private theorem transvection_mem_radical {W : Submodule F (Fin n → F)} {w : Fi
     transvection w φ hw hφ ∈ radical W := by
   refine mem_radical.mpr ⟨?_, ?_⟩
   · intro w' hw'
-    rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec,
+    rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec_smul,
       dotProductEquiv_symm_apply_dotProduct, LinearMap.mem_ker.mp (hφ hw'), zero_smul, add_zero]
   · intro v
-    rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec,
+    rw [coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec, vecMulVec_mulVec_smul,
       dotProductEquiv_symm_apply_dotProduct]
     have h : v + φ v • w - v = φ v • w := by abel
     rw [h]
@@ -243,7 +222,7 @@ theorem isPGroup_radical (p : ℕ) [Fact p.Prime] [CharP F p] (W : Submodule F (
       rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec]
       exact hg2 v
     have hN2 : N * N = 0 := by
-      refine matrix_eq_zero_of_forall_mulVec_eq_zero fun v => ?_
+      refine RankThree.PartOne.KCUnitaryRegular.eq_zero_of_forall_mulVec_eq_zero fun v => ?_
       rw [← Matrix.mulVec_mulVec]
       exact hNkill _ (hNmem v)
     have hp0 : (p : Matrix (Fin n) (Fin n) F) = 0 := by
@@ -390,7 +369,7 @@ theorem exists_scalar_mul_mem_radical {W : Submodule F (Fin n → F)} (h0 : ⊥ 
     rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec]
     exact hR_sub v
   have hN2 : N * N = 0 := by
-    refine matrix_eq_zero_of_forall_mulVec_eq_zero fun v => ?_
+    refine RankThree.PartOne.KCUnitaryRegular.eq_zero_of_forall_mulVec_eq_zero fun v => ?_
     rw [← Matrix.mulVec_mulVec]
     exact hNkill _ (hNmem v)
   have hRN : R = 1 + N := by rw [hN]; abel

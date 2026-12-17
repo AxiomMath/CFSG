@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -240,7 +242,7 @@ theorem lemma_12_7_four {G : Type} [Group G] [Finite G] {x z : G} {S T P Q Rd F 
         intro a ha b hb
         obtain ⟨e, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact ((show Commute x a from h.x_central a (hnorm.1 ha)).zpow_left e).symm.eq
-      obtain ⟨p, hp, a, ha, hra⟩ := mem_sup_of_commute hcommx (hRdle hr)
+      obtain ⟨p, hp, a, ha, hra⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommx (hRdle hr)
       obtain ⟨e, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       exact ⟨p, hp, e, hra⟩
     have hxc : ∀ e : ℤ, ∀ w ∈ T, x ^ e * w = w * x ^ e := fun e w hw =>

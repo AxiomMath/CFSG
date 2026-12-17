@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.GMSK.Selector
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.Milestones.CT_catalog_nonabelian_type_partition
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Blueprint
 
 theorem exists_mul_ne_of_sl2 {D : Type} [Group D] {S : Subgroup D} {K : Type} [Field K]
     (φ : S ≃* Matrix.SpecialLinearGroup (Fin 2) K) : ∃ a b : D, a * b ≠ b * a := by
-  obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := K)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
   refine ⟨φ.symm x, φ.symm y, fun h => hxy ?_⟩
   have h' : φ.symm x * φ.symm y = φ.symm y * φ.symm x := Subtype.ext h
   simpa using congrArg φ h'

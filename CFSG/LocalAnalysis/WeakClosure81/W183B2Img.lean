@@ -126,7 +126,7 @@ theorem imgOf_cj (ψ : ↥Y →* G') {A : Subgroup (LGL 2 V)} (hA : A ≤ Y) {y 
   rw [Subgroup.map_map, Subgroup.map_map, hcomp]
 
 omit [Finite V] in
-private theorem w183b2img_mem_normalizer_imgOf_iff {ψ : ↥Y →* G'}
+public theorem w183b2img_mem_normalizer_imgOf_iff {ψ : ↥Y →* G'}
     (hψ : Function.Injective ψ) {B : Subgroup (LGL 2 V)} (hB : B ≤ Y) {x : LGL 2 V}
     (hx : x ∈ Y) :
     ψ ⟨x, hx⟩ ∈ Subgroup.normalizer ((imgOf ψ B : Subgroup G') : Set G') ↔

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporCov.BaseKit
 public import CFSG.Certificates.Kernel.SporCov.PCl
 public import Certificates.Kernel.Sporadic.J2K.Final
 public import CFSG.Sporadic.J2.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -44,18 +45,6 @@ theorem model : Model letP E (wE (fP a b)) ∧
     ∀ u, chW letP u = true → wE (fP a b) u = 1 → E u [] = true :=
   eqB_model hA hAi hB hBi bs_lt sep_bs
 
-theorem card_J : Nat.card J = 604800 := by
-  have h := CFSG.Sporadic.J2.card_lvl_zero
-  rwa [CFSG.Sporadic.J2.lvl_zero, Subgroup.card_top] at h
-
-theorem factorization_three : (604800 : ℕ).factorization 3 = 3 := by
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have h : multiplicity 3 22400 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-  rw [show (604800 : ℕ) = 3 * (3 * (3 * 22400)) by norm_num,
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num), h]
-
 theorem factorization_five : (604800 : ℕ).factorization 5 = 2 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
@@ -77,7 +66,7 @@ theorem top_of_seeds {R : List (List ℕ)} (e0 : nthW R 0 = [0]) (e1 : nthW R 1 
 
 theorem sporKRestCover_three_J : SporKRestCover 3 ↥J := by
   obtain ⟨hM, hc⟩ := model
-  exact hM.cover_of_p3l Nat.prime_three (by rw [card_J, factorization_three]) hc Ck.ok3
+  exact hM.cover_of_p3l Nat.prime_three (by rw [CFSG.Sporadic.J2.card_J, factorization_three_604800]) hc Ck.ok3
     fun _ => top_of_seeds rfl rfl
 
 theorem sporKRestCover_five_J : SporKRestCover 5 ↥J := by
@@ -87,7 +76,7 @@ theorem sporKRestCover_five_J : SporKRestCover 5 ↥J := by
   simp only [Bool.and_eq_true, allLt_iff] at hk
   obtain ⟨⟨⟨⟨⟨hH, hL⟩, hs⟩, hS⟩, hne⟩, ht⟩ := hk
   have hMc : chA letP F5.M = true := (hM.clH_facts hH ht).2.1
-  refine hM.cover_of_cl Nat.prime_five (by rw [card_J, factorization_five]) hc hH ht hne ?_
+  refine hM.cover_of_cl Nat.prime_five (by rw [CFSG.Sporadic.J2.card_J, factorization_five]) hc hH ht hne ?_
   exact top_of_seeds rfl rfl (hM.mem_of_stages (hM.mem_of_cl_letters hH ht hL) hMc hs hS)
 
 end CFSG.KD.SporCovBase.J2

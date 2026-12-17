@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S510Stmt
 public import CFSG.Quasithin.MS93.S5B512O5
 public import CFSG.Quasithin.MS93.S510LX
 public import CFSG.Quasithin.MS93.S510R1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -29,7 +31,7 @@ theorem critR_le_xm_of_le_vPre (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
   have hb0 := h.critDist_pos
   have hd2 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = critDist (puAmalgam h.le) := hc.2.1
   set γ := geo _ (baseA (puAmalgam h.le)) α' 2 with hγ
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ hyp
   have hZγ : ZM _ α' ≤ Qv _ γ := by
     refine zm_le_qv_of_dist_lt _ hα' ?_
@@ -52,7 +54,7 @@ theorem critR_le_xm_of_le_vPre (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
   intro r hr
   refine mem_omegaOneCenterOf (hZQ (hRZ hr)) (fun y hy => ?_) ?_
   · exact Subgroup.mem_centralizer_iff.1 (hRC hr) y hy
-  · exact sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hα (hRZ hr))
+  · exact A4.sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hα (hRZ hr))
 
 namespace IsChain
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10XDef
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,10 +12,6 @@ variable {G : Type} [Group G] {t x1 x2 : G} {W : Subgroup G}
 
 @[expose] noncomputable def fzxCd (t x1 x2 w : G) : FzXW :=
   Function.invFun (fzxElt t x1 x2) w
-
-private theorem fzrAux_conj3 (g a b c : G) :
-    g * (a * b * c) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) * (g * c * g⁻¹) := by
-  simp only [mul_assoc, inv_mul_cancel_left]
 
 theorem fzxCd_elt (hb : FzXBasis t x1 x2 W) (v : FzXW) :
     fzxCd t x1 x2 (fzxElt t x1 x2 v) = v := by

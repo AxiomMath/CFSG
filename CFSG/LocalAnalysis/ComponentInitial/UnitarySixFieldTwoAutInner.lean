@@ -83,12 +83,12 @@ private theorem toF4_transpose (M : Matrix (Fin 6) (Fin 6) F) : toF4 φ Mᵀ = (
 private theorem toF_map_frobenius (h : UnitaryFieldData 2 1 F) (N : Matrix (Fin 6) (Fin 6) F4) :
     toF φ (N.map frobeniusF4) = (toF φ N).map h.bar := by
   ext a b
-  rw [toF_apply, map_apply, map_apply, toF_apply, frobeniusF4_apply, bar_eq_sq h, map_pow]
+  rw [toF_apply, map_apply, map_apply, toF_apply, frobeniusF4_apply, UnitaryFourCover.bar_apply_two h, map_pow]
 
 private theorem toF4_map_bar (h : UnitaryFieldData 2 1 F) (M : Matrix (Fin 6) (Fin 6) F) :
     toF4 φ (M.map h.bar) = (toF4 φ M).map frobeniusF4 := by
   ext a b
-  rw [toF4_apply, map_apply, map_apply, toF4_apply, frobeniusF4_apply, bar_eq_sq h, map_pow]
+  rw [toF4_apply, map_apply, map_apply, toF4_apply, frobeniusF4_apply, UnitaryFourCover.bar_apply_two h, map_pow]
 
 private theorem toF_antidiag (h : UnitaryFieldData 2 1 F) :
     toF φ (antidiag 6) = (sixJ h : Matrix (Fin 6) (Fin 6) F) := by

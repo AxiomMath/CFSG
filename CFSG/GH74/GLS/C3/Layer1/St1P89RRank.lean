@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89Tools
 public import CFSG.GH74.GLS.C3.Layer1.P34RealAut
 public import CFSG.GH74.GLS.C3.Layer1.P34RealCtx
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -98,7 +99,7 @@ theorem K_normal_of_rank_one {u : G} {K W : Subgroup G}
   set K' : Subgroup G := K.map (MulAut.conj c).toMonoidHom with hK'
   have hK'comp : IsPCompIn 2 C K' := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K ≠ K' := by
     intro h
     apply hkc
@@ -133,7 +134,7 @@ theorem K_normal_of_rank_one {u : G} {K W : Subgroup G}
         simp only [commutatorElement_def]
         group
       rw [h2]
-      exact K.mul_mem (TwoThin.pPrimeCoreOf_le K h1) ha
+      exact K.mul_mem (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K h1) ha
     intro b hb
     refine mem_normalizer_iff.2 fun h => ⟨fun hh => hfwd b hb h hh, fun hh => ?_⟩
     have := hfwd b⁻¹ (K'.inv_mem hb) _ hh
@@ -145,7 +146,7 @@ theorem K_normal_of_rank_one {u : G} {K W : Subgroup G}
   have hrk : pRank 2 ↥K' = pRank 2 ↥K :=
     (Bg.pRank_mulEquiv one_lt_two
       (Subgroup.equivMapOfInjective K (MulAut.conj c).toMonoidHom (MulAut.conj c).injective)).symm
-  have h1 : pRank 2 ↥K' ≤ pRank 2 ↥(CxK u K) := Bg.pRank_subgroup_mono one_lt_two hK'Cx
+  have h1 : pRank 2 ↥K' ≤ pRank 2 ↥(CxK u K) := RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two hK'Cx
   omega
 
 end CFSG.GH74.GLS.C3.Layer1.P89

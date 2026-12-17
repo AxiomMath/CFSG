@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveComp
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront12
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -12,32 +13,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-private theorem fourFive_le_normalizer_centralizer {A Y : Subgroup Q}
-    (h : A ≤ Subgroup.normalizer (Y : Set Q)) :
-    A ≤ Subgroup.normalizer (Subgroup.centralizer (Y : Set Q) : Set Q) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro z hz
-    have hz' : a⁻¹ * z * a ∈ Y :=
-      (Subgroup.mem_normalizer_iff''.mp (h ha) z).mp hz
-    have hxz := hx (a⁻¹ * z * a) hz'
-    calc z * (a * x * a⁻¹) = a * ((a⁻¹ * z * a) * x) * a⁻¹ := by group
-      _ = a * (x * (a⁻¹ * z * a)) * a⁻¹ := by rw [hxz]
-      _ = (a * x * a⁻¹) * z := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro z hz
-    have hz' : a * z * a⁻¹ ∈ Y :=
-      (Subgroup.mem_normalizer_iff.mp (h ha) z).mp hz
-    have hxz := hx (a * z * a⁻¹) hz'
-    have h := congrArg (fun t => a⁻¹ * t * a) hxz
-    simpa using h
 
 private theorem fourFive_isSylowIn_two_inf_of_isSubnormal {T H L : Subgroup Q}
     (h : IsSubnormal L H) : IsSylowIn 2 T H → IsSylowIn 2 (T ⊓ L) L := by
@@ -179,7 +154,7 @@ theorem fourFive_autC_le {T N J : Subgroup Q} (hT : IsSylowIn 2 T ⊤) (hN : Fou
   have hCn : ((F12.autC T J).subgroupOf (F12.autNL T J)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCD).mpr
       ((le_inf Subgroup.le_normalizer
-        (fourFive_le_normalizer_centralizer hDnormJ)).trans
+        (le_normalizer_centralizer_of_le_normalizer hDnormJ)).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
   exact hS.le_of_normal hCD hCn hC2
 

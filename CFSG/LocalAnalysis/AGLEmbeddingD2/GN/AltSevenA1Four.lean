@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.AltSevenA1Orbit
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +18,7 @@ theorem exists_orderOf_eq_three_of_alt_seven {G : Type*} [Group G]
     (e : G ≃* alternatingGroup (Fin 7)) : ∃ x : G, orderOf x = 3 := by
   have h3 : 3 ∣ Nat.card G := by
     rw [Nat.card_congr e.toEquiv,
-      CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.card_alternatingGroup_seven]
+      card_alt7]
     norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite G := Finite.of_equiv _ e.symm.toEquiv
@@ -81,7 +83,7 @@ theorem not_forall_fixed_of_faithful (hU2 : ∀ u : U, u * u = 1) (hcard : Nat.c
     · exfalso
       have hinj : Function.Injective ρbar := (MonoidHom.ker_eq_bot_iff _).1 h
       have hd := Subgroup.card_dvd_of_injective ρbar hinj
-      rw [CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.card_alternatingGroup_seven,
+      rw [card_alt7,
         hAut] at hd
       have := Nat.le_of_dvd (by norm_num) hd
       omega

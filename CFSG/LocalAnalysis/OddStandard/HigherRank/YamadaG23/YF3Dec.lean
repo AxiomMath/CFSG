@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3K
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,31 +13,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem conj_mem_cen {B : Subgroup G} {n v : G} (hn : n ∈ normalizer (B : Set G))
-    (hv : v ∈ cen B) : n * v * n⁻¹ ∈ cen B := by
-  obtain ⟨hvB, hvc⟩ := Subgroup.mem_inf.mp hv
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hn v).mp hvB, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hvc ⊢
-  intro b hb
-  have hb' : n⁻¹ * b * n ∈ B :=
-    (Subgroup.mem_normalizer_iff''.mp hn b).mp hb
-  have hcomm := hvc (n⁻¹ * b * n) hb'
-  calc b * (n * v * n⁻¹) = n * ((n⁻¹ * b * n) * v) * n⁻¹ := by group
-    _ = n * (v * (n⁻¹ * b * n)) * n⁻¹ := by rw [hcomm]
-    _ = (n * v * n⁻¹) * b := by group
-
-omit [Finite G] in
-private theorem mul_comm_of_conj {a b : G} (h : a * b * a⁻¹ = b) : b * a = a * b :=
-  (mul_inv_eq_iff_eq_mul.mp h).symm
-
 theorem f3_N_decomp {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ n ∈ f3N s, ∃ ℓ ∈ normIn L s.fr.B, ∃ a ∈ f3X0 s, n = ℓ * a := by
   intro n hn
   obtain ⟨hnH, hnN⟩ := Subgroup.mem_inf.mp hn
   obtain ⟨w, hwV, hzV, hw1, hz1, hwz, _hw2, hz2, _hwz_comm, hVenum⟩ := f3_V_elems hH
   have hz2mul : s.fr.z * s.fr.z = 1 := by rw [← pow_two, hz2]
-  have hnzV : n * s.fr.z * n⁻¹ ∈ cen s.fr.B := conj_mem_cen hnN hzV
+  have hnzV : n * s.fr.z * n⁻¹ ∈ cen s.fr.B := y7a_conj_mem_cen hnN hzV
   have hnz1 : n * s.fr.z * n⁻¹ ≠ 1 := by
     intro h
     apply hz1
@@ -54,7 +37,7 @@ theorem f3_N_decomp {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   have hmN : (k ^ i)⁻¹ * n ∈ normalizer (s.fr.B : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hkiN) hnN
   have hmwV : ((k ^ i)⁻¹ * n) * w * ((k ^ i)⁻¹ * n)⁻¹ ∈ cen s.fr.B :=
-    conj_mem_cen hmN hwV
+    y7a_conj_mem_cen hmN hwV
   have hmw1 : ((k ^ i)⁻¹ * n) * w * ((k ^ i)⁻¹ * n)⁻¹ ≠ 1 := by
     intro h
     apply hw1
@@ -84,9 +67,9 @@ theorem f3_N_decomp {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
       intro v hv
       rcases hVenum v hv with hv1 | hvz | hvw | hvzw
       · rw [hv1]; group
-      · rw [hvz]; exact mul_comm_of_conj hmz
-      · rw [hvw]; exact mul_comm_of_conj h3
-      · rw [hvzw]; exact mul_comm_of_conj (by
+      · rw [hvz]; exact CFSG.mul_comm_of_conj_eq hmz
+      · rw [hvw]; exact CFSG.mul_comm_of_conj_eq h3
+      · rw [hvzw]; exact CFSG.mul_comm_of_conj_eq (by
           calc ((k ^ i)⁻¹ * n) * (s.fr.z * w) * ((k ^ i)⁻¹ * n)⁻¹
               = (((k ^ i)⁻¹ * n) * s.fr.z * ((k ^ i)⁻¹ * n)⁻¹)
                 * (((k ^ i)⁻¹ * n) * w * ((k ^ i)⁻¹ * n)⁻¹) := by group
@@ -152,17 +135,17 @@ theorem f3_N_decomp {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
         intro v hv
         rcases hVenum v hv with hv1 | hvz | hvw | hvzw
         · rw [hv1]; group
-        · rw [hvz]; exact mul_comm_of_conj (by
+        · rw [hvz]; exact CFSG.mul_comm_of_conj_eq (by
             calc τ⁻¹ * ((k ^ i)⁻¹ * n) * s.fr.z * (τ⁻¹ * ((k ^ i)⁻¹ * n))⁻¹
                 = τ⁻¹ * (((k ^ i)⁻¹ * n) * s.fr.z * ((k ^ i)⁻¹ * n)⁻¹) * τ := by group
               _ = τ⁻¹ * s.fr.z * τ := by rw [hmz]
               _ = s.fr.z := hτz')
-        · rw [hvw]; exact mul_comm_of_conj (by
+        · rw [hvw]; exact CFSG.mul_comm_of_conj_eq (by
             calc τ⁻¹ * ((k ^ i)⁻¹ * n) * w * (τ⁻¹ * ((k ^ i)⁻¹ * n))⁻¹
                 = τ⁻¹ * (((k ^ i)⁻¹ * n) * w * ((k ^ i)⁻¹ * n)⁻¹) * τ := by group
               _ = τ⁻¹ * (s.fr.z * w) * τ := by rw [h4]
               _ = w := hτ_zw')
-        · rw [hvzw]; exact mul_comm_of_conj (by
+        · rw [hvzw]; exact CFSG.mul_comm_of_conj_eq (by
             calc τ⁻¹ * ((k ^ i)⁻¹ * n) * (s.fr.z * w) * (τ⁻¹ * ((k ^ i)⁻¹ * n))⁻¹
                 = τ⁻¹ * (((k ^ i)⁻¹ * n) * (s.fr.z * w) * ((k ^ i)⁻¹ * n)⁻¹) * τ := by group
               _ = τ⁻¹ * w * τ := by rw [hm_zw]

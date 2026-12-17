@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutKernels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,18 +31,6 @@ theorem AbsKC.of_mulEquiv (e : S ≃* S') (h : AbsKC S r E) : AbsKC S' r (E.map 
   simp only [hα_apply, MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply] at h1
   simpa [MulAut.conj_apply] using h1
 
-theorem congr_apply_uc6 (e : S ≃* S') (α : MulAut S) (y : S') :
-    MulAut.congr e α y = e (α (e.symm y)) := rfl
-
-theorem congr_symm_apply_uc6 (e : S ≃* S') (α' : MulAut S') (x : S) :
-    (MulAut.congr e).symm α' x = e.symm (α' (e x)) := rfl
-
-theorem congr_conj_uc6 (e : S ≃* S') (x : S) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  rw [congr_apply_uc6]
-  simp [MulAut.conj_apply]
-
 theorem AbsKN.of_mulEquiv {isL34 : Prop} (e : S ≃* S') (h : AbsKN S r E isL34) :
     AbsKN S' r (E.map e.toMonoidHom) isL34 := by
   intro X' hX'E hX'r
@@ -50,7 +40,7 @@ theorem AbsKN.of_mulEquiv {isL34 : Prop} (e : S ≃* S') (h : AbsKN S r E isL34)
     intro ε hε x hx
     rw [hmemX] at hx ⊢
     have := hX'E (e ε) ⟨ε, hε, rfl⟩ _ hx
-    simp only [map_mul, map_inv, congr_conj_uc6]
+    simp only [map_mul, map_inv, congr_conj']
     exact this
   have h2 : ∀ x ∈ X, (∃ k : ℕ, orderOf x = r ^ k) → x = 1 := by
     intro x hx hord
@@ -68,7 +58,7 @@ theorem AbsKN.of_mulEquiv {isL34 : Prop} (e : S ≃* S') (h : AbsKN S r E isL34)
     show x' (e ε) = e ε
     have h4 : x' (e ε) = MulAut.congr e ((MulAut.congr e).symm x') (e ε) := by
       rw [MulEquiv.apply_symm_apply]
-    rw [h4, congr_apply_uc6, MulEquiv.symm_apply_apply, h3]
+    rw [h4, szT_congr_apply, MulEquiv.symm_apply_apply, h3]
   · rcases hdisj with hbot | hL34
     · left
       rw [eq_bot_iff]
@@ -91,7 +81,7 @@ theorem AbsKInv.of_mulEquiv (e : S ≃* S') (h : AbsKInv S E) : AbsKInv S' (E.ma
   have hfix : ∀ z' : MulAut S', (∀ ε' ∈ E.map e.toMonoidHom, z' ε' = ε') →
       ∀ ε ∈ E, (MulAut.congr e).symm z' ε = ε := by
     intro z' hz' ε hε
-    rw [congr_symm_apply_uc6, hz' (e ε) ⟨ε, hε, rfl⟩, MulEquiv.symm_apply_apply]
+    rw [kg_symm_apply, hz' (e ε) ⟨ε, hε, rfl⟩, MulEquiv.symm_apply_apply]
   have hne : ∀ z' : MulAut S', z' ≠ 1 → (MulAut.congr e).symm z' ≠ 1 := by
     intro z' hz' h1
     exact hz' ((MulAut.congr e).symm.injective (by rw [h1, map_one]))
@@ -130,32 +120,23 @@ theorem AbsKInv.of_isSylowOf [Finite S] [Fact r.Prime] {E₀ : Subgroup S} (h₀
   rw [hk]
   exact AbsKInv.of_mulEquiv (MulAut.conj k) hK
 
-theorem map_map_symm_uc6 (φ : S ≃* S') (E : Subgroup S) :
-    (E.map φ.toMonoidHom).map φ.symm.toMonoidHom = E := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hx
-    exact ⟨φ x, ⟨x, hx, rfl⟩, by simp⟩
-
 theorem AbsKC.of_iso_sylow {S₀ : Type} [Group S₀] [Finite S₀] [Fact r.Prime] (φ : S ≃* S₀)
     {E₀ : Subgroup S₀} (h₀ : IsSylowOf r E₀ ⊤) (hE : IsSylowOf r (E.map φ.toMonoidHom) ⊤)
     (hK : AbsKC S₀ r E₀) : AbsKC S r E := by
   have h2 := AbsKC.of_mulEquiv φ.symm (AbsKC.of_isSylowOf h₀ hE hK)
-  rwa [map_map_symm_uc6] at h2
+  rwa [map_symm_map_equiv] at h2
 
 theorem AbsKN.of_iso_sylow {S₀ : Type} [Group S₀] [Finite S₀] [Fact r.Prime] {isL34 : Prop}
     (φ : S ≃* S₀) {E₀ : Subgroup S₀} (h₀ : IsSylowOf r E₀ ⊤)
     (hE : IsSylowOf r (E.map φ.toMonoidHom) ⊤) (hK : AbsKN S₀ r E₀ isL34) :
     AbsKN S r E isL34 := by
   have h2 := AbsKN.of_mulEquiv φ.symm (AbsKN.of_isSylowOf h₀ hE hK)
-  rwa [map_map_symm_uc6] at h2
+  rwa [map_symm_map_equiv] at h2
 
 theorem AbsKInv.of_iso_sylow {S₀ : Type} [Group S₀] [Finite S₀] [Fact r.Prime] (φ : S ≃* S₀)
     {E₀ : Subgroup S₀} (h₀ : IsSylowOf r E₀ ⊤) (hE : IsSylowOf r (E.map φ.toMonoidHom) ⊤)
     (hK : AbsKInv S₀ E₀) : AbsKInv S E := by
   have h2 := AbsKInv.of_mulEquiv φ.symm (AbsKInv.of_isSylowOf h₀ hE hK)
-  rwa [map_map_symm_uc6] at h2
+  rwa [map_symm_map_equiv] at h2
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6

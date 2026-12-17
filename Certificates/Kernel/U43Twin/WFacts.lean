@@ -42,18 +42,6 @@ open Certificates.U43Twin
 #kc_forall_tree ch397503oddAll (fun q => ch397503odd q = true) 36
   CertificateChecks.KernelU43Twin.ch397503odd
 
-theorem blk_of {f : ℕ → Bool} {w n : ℕ} (hw : 0 < w)
-    (h : ∀ q < n, CFSG.KC.Enum.allBlk (Nat.mul w q) (fun i => CFSG.KC.Enum.strictB i f) w = true) :
-    ∀ i < w * n, f i = true := by
-  intro i hi
-  have e := CFSG.KC.Pack.allBlk_spec (h (i / w) (Nat.div_lt_of_lt_mul hi)) (i % w)
-    (Nat.mod_lt _ hw)
-  rw [CFSG.KC.Pack.strictB_eq] at e
-  have hi' : Nat.add (Nat.mul w (i / w)) (i % w) = i := by
-    simp only [Nat.add_eq, Nat.mul_eq]
-    exact Nat.div_add_mod i w
-  rwa [hi'] at e
-
 theorem invAll : ∀ i < 128, invK TT FX IW T0K i = true :=
   blk_of (w := 64) (n := 2) (by norm_num) ch397503invAll
 
@@ -237,7 +225,7 @@ theorem centOK_true : centOK () = true := by
   have h := centAll i hi
   unfold centK at h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := bAnd_spec h
+  obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.Pf.band_t h
   have hd := (rawValidK_spec (rawCT hi)).2.1
   rw [halfK_spec hd (fxDig (by norm_num)) (fxDig (by norm_num)) L2mem h1,
     halfK_spec hd (fxDig (by norm_num)) (fxDig (by norm_num)) L1mem h2, Bool.and_self]

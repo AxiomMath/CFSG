@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W1
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 

@@ -17,7 +17,7 @@ theorem exists_conj_of_mem_sup {A C : Subgroup G} (hC : C ≤ Subgroup.normalize
   rw [Subgroup.coe_mul_of_right_le_normalizer_left A C hC] at hm'
   obtain ⟨a, ha, c, hc, rfl⟩ := hm'
   refine ⟨c, hc, ?_⟩
-  have hcz : c * z * c⁻¹ ∈ centerOf A := conj_mem_centerOf (hC hc) hz
+  have hcz : c * z * c⁻¹ ∈ centerOf A := F112R.St84.u4q_conj_mem_centerOf (hC hc) hz
   have h1 : a * (c * z * c⁻¹) = (c * z * c⁻¹) * a :=
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hcz).2) a ha
   rw [← hmz]

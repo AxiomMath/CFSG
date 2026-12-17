@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFifteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,7 +17,7 @@ theorem Sit813.oTwoMod_le_centralizer_V (hin : W3In814 G) {V H T A L K : Subgrou
   have hNV1 := hin.nv1 h
   have hNU₁ := h.oTwoMod_le_centralizer_u1Grp hNV1
   have hKN : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le_self).mp h.oTwoMod_normal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp h.oTwoMod_normal
   have h2 : (v1Grp V H T A K).relIndex V = 2 := h.relIndex_v1Grp h4
   have hV₁ : ∀ n ∈ oTwoMod (cGrp H T) K, ∀ y ∈ V, n * y * n⁻¹ * y⁻¹ ∈ v1Grp V H T A K := by
     intro n hn y hy
@@ -46,7 +47,7 @@ theorem Sit813.oTwoMod_le_centralizer_V (hin : W3In814 G) {V H T A L K : Subgrou
         (Subgroup.mem_normalizer_iff.mp (hKN hk) n).mp hn
       have hx' : k * x * k⁻¹ ∈ uGrp V K := mem_conjClosure hk hx
       rw [h.eight_fifteen hin] at hx'
-      obtain ⟨d, hd, y, hy, hdy⟩ := exists_mul_of_mem_sup_of_comm hU₁V hx'
+      obtain ⟨d, hd, y, hy, hdy⟩ := exists_mul_of_mem_sup' hU₁V hx'
       have he : (k * n * k⁻¹) * y * (k * n * k⁻¹)⁻¹ * y⁻¹ ∈ v1Grp V H T A K := hV₁ _ hn' y hy
       have hde : d * ((k * n * k⁻¹) * y * (k * n * k⁻¹)⁻¹ * y⁻¹) =
           ((k * n * k⁻¹) * y * (k * n * k⁻¹)⁻¹ * y⁻¹) * d :=

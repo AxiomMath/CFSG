@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HKbar
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,17 +33,6 @@ theorem kbarAct_of_mem (k : K) :
   rw [kbarAct_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
 
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ center T := by
-      rw [h]
-      trivial
-    exact hab (mem_center_iff.mp hb a)
-
 theorem x_not_mem_zpowers (hyp : Hyp P M x z H S) : x ∉ zpowers z := by
   intro hx
   have hB := (SmallRankPlane.of_situation hyp.setting hyp.situation hyp.point
@@ -57,7 +48,7 @@ theorem exists_b (kOut : KFactOutThreePrimeSimple) (hyp : Hyp P M x z H S)
   have := isSimpleGroup_kbar hyp h618
   have hnab := exists_ne_comm_kbar hyp h618
   have hBH : zpowers x ⊔ zpowers z ≤ H := hyp.optimal.ext.pair.le
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
   have hxN : x ∈ normalizer (K : Set G) := h618.comp.normal (hBH hxB)
   have hzK : z ∈ K := z_mem h618
   have hxz : x * z = z * x :=
@@ -94,15 +85,15 @@ theorem exists_b (kOut : KFactOutThreePrimeSimple) (hyp : Hyp P M x z H S)
       simp only [MulAut.conj_apply, MulAut.one_apply] at h3
       calc g * kb ^ 3 = kb ^ 3 * g * (kb ^ 3)⁻¹ * kb ^ 3 := by rw [h3]
         _ = kb ^ 3 * g := by group
-    rw [center_eq_bot_of_simple hnab] at h2
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab] at h2
     exact h2
   have hkbZ : kb ∈ zpowers (zbar h618) := by
-    have hp1 : IsPGroup 3 (zpowers kb) := (CFSG.Open.isElemAbelian_zpowers hkb3).isPGroup
+    have hp1 : IsPGroup 3 (zpowers kb) := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hkb3).isPGroup
     have hz3' : zbar h618 ^ 3 = 1 := by
       have h := pow_orderOf_eq_one (zbar h618)
       rwa [hz3] at h
     have hp2 : IsPGroup 3 (zpowers (zbar h618)) :=
-      (CFSG.Open.isElemAbelian_zpowers hz3').isPGroup
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3').isPGroup
     have hn : zpowers kb ≤ normalizer (zpowers (zbar h618) : Set (Kbar K)) := by
       rw [zpowers_le]
       exact centralizer_le_normalizer _
@@ -124,12 +115,12 @@ theorem exists_b (kOut : KFactOutThreePrimeSimple) (hyp : Hyp P M x z H S)
         _ = 3 := by norm_num
     have heq := eq_of_le_of_card_ge (le_sup_right (a := zpowers kb)) hle
     rw [heq]
-    exact mem_sup_left (mem_zpowers kb)
+    exact Subgroup.mem_sup_left (mem_zpowers kb)
   obtain ⟨i, hi⟩ := mem_zpowers_iff.mp hkbZ
   have hzi : (z ^ i)⁻¹ ∈ K := inv_mem (zpow_mem hzK i)
   have hziN : (z ^ i)⁻¹ ∈ normalizer (K : Set G) := le_normalizer hzi
   refine ⟨x * (z ^ i)⁻¹,
-    mul_mem hxB (inv_mem (mem_sup_right (zpow_mem (mem_zpowers z) i))), fun hb => ?_, ?_⟩
+    mul_mem hxB (inv_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers z) i))), fun hb => ?_, ?_⟩
   · apply x_not_mem_zpowers hyp
     have h := mul_mem hb (zpow_mem (mem_zpowers z) i)
     rwa [inv_mul_cancel_right] at h

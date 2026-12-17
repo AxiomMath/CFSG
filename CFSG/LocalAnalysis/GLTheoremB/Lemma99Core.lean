@@ -27,11 +27,11 @@ theorem lemma99_core (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inpu
   have hp := hSt.prime
   have : Fact p.Prime := ⟨hp⟩
   set C := Subgroup.centralizer ({d} : Set G) with hC
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hd
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hd
   have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top hSt hd1
   have hQcore : GLAPPrimeCore p (↥C ⧸ GLAPPrimeCore p ↥C) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hQ : CFSG.Open.IsKGroup (↥C ⧸ GLAPPrimeCore p ↥C) :=
-    isKGroup_quotient' (isKGroup_of_isKProper hSt.kProper hCtop) _
+    Open.IsKGroup.quotient (isKGroup_of_isKProper hSt.kProper hCtop) _
   have hOut : ∀ E : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C), IsComponentOf E ⊤ →
       Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥E) :=
     fun E hE => outer_solvable_of_component hSch hQ hE
@@ -99,8 +99,8 @@ theorem lemma99_core (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inpu
     have hLM : L₀ ≤ M := (le_sSup ⟨hL₀, hbal⟩ : L₀ ≤ lambdaOf p B d).trans hlam
     exact barX_mono p (le_inf hLM hL₀.1)
   have hKQ : IsSubnormal (barX p C K) ⊤ :=
-    isSubnormal_trans'
-      (isSubnormal_of_le_of_le (isSubnormal_barX p hKsn) hKA hA₁M)
+    GLTheoremA.I142N.isSubnormal_trans'
+      (Quasithin.A3.subnormal_of_le_of_le (isSubnormal_barX p hKsn) hKA hA₁M)
       (isSubnormal_iSup_components _ (fun E hE => hE.1))
   have hPC : IsSubnormal (preimBarX p C K) C := isSubnormal_preimBarX p hKQ
   have hPle : preimBarX p C K ≤ M ⊓ C := by
@@ -112,8 +112,8 @@ theorem lemma99_core (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inpu
       simpa using this
     exact ⟨hyM, preimBarX_le p C K hy⟩
   have hKP : IsSubnormal K (preimBarX p C K) :=
-    isSubnormal_of_le_of_le hKsn (le_preimBarX p hKC') hPle
-  have hKsnC : IsSubnormal K C := isSubnormal_trans' hKP hPC
+    Quasithin.A3.subnormal_of_le_of_le hKsn (le_preimBarX p hKC') hPle
+  have hKsnC : IsSubnormal K C := GLTheoremA.I142N.isSubnormal_trans' hKP hPC
   have hKpi : IsPiGroup p ↥(barX p C K) := IsPiGroup.of_mulEquiv (quotEquivBarX hp hKC' hKsnC) hKπ
   have hKcomp : IsComponentOf (barX p C K) ⊤ := ⟨le_top, hKQ, hKpi.1⟩
   obtain ⟨L', hL', hL'bar⟩ := exists_glaPComponent_barX_eq C hKcomp

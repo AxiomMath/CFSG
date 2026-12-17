@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Num
 public import CFSG.Quasithin.Vol2.Ch3zBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -68,11 +69,6 @@ private theorem torusDiagG6_inv_conj_unipotent (c : Kˣ) (t : K) :
   have := torusDiagG6_conj_unipotent c⁻¹ t
   rwa [← torusDiagG6_inv c, inv_inv] at this
 
-private theorem mulVec_unipotentG6 (t : K) (w : Fin 2 → K) :
-    (unipotent t : Matrix (Fin 2) (Fin 2) K).mulVec w = ![w 0 + t * w 1, w 1] := by
-  ext i
-  fin_cases i <;> simp [coe_unipotent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 private theorem mulVec_torusDiagG6 (c : Kˣ) (w : Fin 2 → K) :
     (torusDiagG6 c : Matrix (Fin 2) (Fin 2) K).mulVec w = ![(c : K) * w 0, ((c⁻¹ : Kˣ) : K) * w 1] := by
   ext i
@@ -105,7 +101,7 @@ theorem torus_core_pow [Finite K] {e : ℕ} (hK : Nat.card K = 2 ^ e)
     rw [conj_pow, torusDiagG6_pow, hcp, torusDiagG6_one]
     simp
   have hnorm : g * torusDiagG6 c * g⁻¹ ∈ Subgroup.normalizer (Q : Set (SpecialLinearGroup (Fin 2) K)) := by
-    apply CFSG.Quasithin.B6.mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro x hx
       obtain ⟨t, rfl⟩ := hQmem x hx
       have e1 : (g * torusDiagG6 c * g⁻¹) * (g * unipotent t * g⁻¹) * (g * torusDiagG6 c * g⁻¹)⁻¹ =
@@ -145,7 +141,7 @@ theorem torus_core_pow [Finite K] {e : ℕ} (hK : Nat.card K = 2 ^ e)
       _ = w' := by rw [h1]
   have hw'1 : w' 1 = 0 := by
     have := congrFun (hw'u 1) 0
-    rw [mulVec_unipotentG6] at this
+    rw [Ch3z.mulVec_unipotent] at this
     simpa using this
   have hδw' : (torusDiagG6 c : Matrix (Fin 2) (Fin 2) K).mulVec w' = w' := by
     have e1 : g⁻¹ * (g * torusDiagG6 c * g⁻¹) = torusDiagG6 c * g⁻¹ := by group
@@ -188,7 +184,7 @@ theorem exists_torus_of_natBlock_pow {V : Type} [CommGroup V] {H Q : Subgroup (M
   have hπinj : Function.Injective π := by
     rw [injective_iff_map_eq_one]
     intro γ hγ
-    apply CFSG.Quasithin.Ch3z.sl2_eq_one_of_mulVec
+    apply sl2_eq_one_of_mulVec
     intro w
     obtain ⟨u, hu⟩ := hβ.2 (Multiplicative.ofAdd w)
     have h1 := hact γ u
@@ -251,7 +247,7 @@ theorem exists_torus_of_natBlock_pow {V : Type} [CommGroup V] {H Q : Subgroup (M
     intro γ
     exact Subgroup.mem_subgroupOf
   refine ⟨((π δ : ↥H) : MulAut V), (π δ).2, ?_, ?_, ?_⟩
-  · apply CFSG.Quasithin.B6.mem_normalizer_of_forall_mem
+  · apply r5e_mem_normalizer_of_conj
     · intro x hx
       obtain ⟨γ, hγ⟩ := hπs ⟨x, hQH hx⟩
       have hγQ : γ ∈ Q'' := (hmemQ γ).mpr (by rw [hγ]; exact hx)

@@ -5,6 +5,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.Nat.Choose.Basic
 
 public section
 
@@ -31,10 +32,6 @@ theorem pow_mul_eq_of_central {g h : P} (hc : ∀ k : P, ⁅h, g⁆ * k = k * �
       _ = ⁅h, g⁆ ^ n * (⁅h, g⁆ * g * h) * h ^ n := by rw [mul_eq_comm_mul g h]
       _ = ⁅h, g⁆ ^ (n + 1) * g * h ^ (n + 1) := by
         rw [pow_succ, pow_succ']; simp only [mul_assoc]
-
-theorem choose_two_succ (n : ℕ) : (n + 1).choose 2 = n + n.choose 2 := by
-  have := Nat.choose_succ_succ n 1
-  simpa using this
 
 theorem mul_pow_of_central {g h : P} (hc : ∀ k : P, ⁅h, g⁆ * k = k * ⁅h, g⁆) (n : ℕ) :
     (g * h) ^ n = g ^ n * h ^ n * ⁅h, g⁆ ^ n.choose 2 := by

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLinNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLinCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -143,7 +145,7 @@ theorem s3Wreath_of_natural [Finite V] (hnat : NaturalS3Factors H N A g) (hF : C
     intro σ'
     obtain ⟨x, hxH, hx⟩ := mem_permImage.1 σ'.2
     have hx' : x ∈ natB H N A ⊔ T := by rw [hsup]; exact hxH
-    obtain ⟨b, hb, t, ht, rfl⟩ := mem_sup_mul hTnorm hx'
+    obtain ⟨b, hb, t, ht, rfl⟩ := exists_mul_of_sup hTnorm hx'
     have hbact : ActsAs (natI N A g) b 1 := actsAs_one_of_mem_B hnat hb
     have htact : ActsAs (natI N A g) t (σ' : Equiv.Perm (Fin r)) := by
       have := (hbact.inv).mul hx
@@ -225,7 +227,7 @@ theorem s3Wreath_of_natural [Finite V] (hnat : NaturalS3Factors H N A g) (hF : C
         rw [hnat.W_eq, hND] at h
         exact h
       S_subnormal := fun i =>
-        isSubnormal_trans (hnat.S_le_B i) hBH (hnat.S_normal_B i).isSubnormal
+        fj_isSubnormal_subgroupOf_trans (hnat.S_le_B i) hBH (hnat.S_normal_B i).isSubnormal
           hnat.B_normal.isSubnormal
       T_perm := fun t ht i => hnat.S_perm t (hT.1 ht) i
       T_trans := ?_
@@ -239,7 +241,7 @@ theorem s3Wreath_of_natural [Finite V] (hnat : NaturalS3Factors H N A g) (hF : C
     intro i j
     obtain ⟨x, hxH, hS, hL, hI⟩ := hnat.S_trans i j
     have hx' : x ∈ natB H N A ⊔ T := by rw [hsup]; exact hxH
-    obtain ⟨b, hb, t, ht, rfl⟩ := mem_sup_mul hTnorm hx'
+    obtain ⟨b, hb, t, ht, rfl⟩ := exists_mul_of_sup hTnorm hx'
     have hbinv : b⁻¹ ∈ natB H N A := (natB H N A).inv_mem hb
     have e : ∀ X : Subgroup (V ≃ₗ[k] V), conjSub t X = conjSub b⁻¹ (conjSub (b * t) X) := by
       intro X

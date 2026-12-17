@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutNormal
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutPlus
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -205,7 +206,7 @@ theorem toralNormal_plus_of_normalized (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat.
         ((∀ y ∈ (((plusDatum m F hm3).rootGroup γ ⊔ (plusDatum m F hm3).rootGroup (-γ)).map
             (MulAut.conj k₀).toMonoidHom).map θ, σ y = y) ↔ ∑ i, (γ i : ZMod 2) * v i = 0) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   obtain ⟨hZ, -⟩ := plus_center_facts (F := F) hp2 hm3
   obtain ⟨α, g, hαθ, hα⟩ := exists_isConj_lift hp2 hm hf hF θ hker σ hσ2 hσr
   have : Group.IsPerfect (spinGroup (quadPlus m F)) := isPerfect_spinGroup_quadPlus hm3

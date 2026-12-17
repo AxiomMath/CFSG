@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269G9B
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269G2A
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -27,7 +28,7 @@ theorem e3C269L2_nine (hs : IsSimpleGroup ↥(genFittingFStar X))
     LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
       F hF9
   obtain ⟨-, ψ, -, -⟩ := Unc25K1.A6Model.exists_pslEquiv
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   subst hιt
   obtain ⟨Θ⟩ := nonempty_mulEquiv_m10_of_quat (genFittingFStar X)
     (CFSG.Adapters.generalized_fitting_self_centralizing X) hidx ((e.trans e6).trans ψ.symm) hι

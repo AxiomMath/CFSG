@@ -37,7 +37,7 @@ theorem sec5o_frame_data [Finite G] (f59 : Asc82Fact59) {t : G} {L : Subgroup G}
   ·
     have h1 : m⁻¹ * t * m = φ (Pi.single e 1 + Pi.single f 1) := by
       have h := sec5o_acts_inv hmact (Pi.single 6 (1 : ZMod 2) + Pi.single 7 1)
-        sec5o_isEvenVec_pair
+        sec5b_isEvenVec_e67
       rw [sec5o_t_eq hm, inv_inv, sec5o_gamma_inv hef, sec5o_gamma_pair hef] at h
       exact h
     calc m⁻¹ * t * m = φ (Pi.single e 1 + Pi.single f 1) := h1
@@ -55,7 +55,7 @@ theorem sec5o_frame_data [Finite G] (f59 : Asc82Fact59) {t : G} {L : Subgroup G}
     rw [hc]
     exact hmτ.1
   ·
-    have h := hact_c _ sec5o_isEvenVec_pair
+    have h := hact_c _ sec5b_isEvenVec_e67
     rw [sec5o_t_eq hm] at h
     rw [sec5o_sigma_t hab hef hae haf hbe hbf] at h
     rwa [sec5o_t_eq hm] at h

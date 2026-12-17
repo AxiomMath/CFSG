@@ -19,7 +19,7 @@ theorem k37Rest₂U38_holds :
   subst hm
   exact k37G_false_of_forall_seitzHyperGamma hs fun A hA hA9 =>
     CFSG.LieType.SeitzGeneration.QuasiHigh5.seitzHyperGamma_eq_top_unitary_eight
-      (k37G_isQuasisimple_open hs) e h8 hA hA9
+      (k37b_isQuasisimple hs) e h8 hA hA9
 
 end CFSG.LocalAnalysis.RankThreeUC.S15.K37H
 

@@ -7,6 +7,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -14,12 +15,6 @@ namespace CFSG.LieType.Steinberg.TwistedE6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minuscule
 open CFSG.LieType.CurtisTits
-
-theorem list_prod_flatMap {M α : Type*} [Monoid M] (l : List α) (f : α → List M) :
-    (l.flatMap f).prod = (l.map fun a => (f a).prod).prod := by
-  induction l with
-  | nil => simp
-  | cons a l ih => rw [List.flatMap_cons, List.prod_append, ih, List.map_cons, List.prod_cons]
 
 theorem prodInjectiveFor_of_flatMap {K K' : Type*} [Group K] [Group K'] {ι κ : Type*}
     (π : K' →* K) (hπ : Function.Injective π) {X : (ι → ℤ) → Subgroup K}

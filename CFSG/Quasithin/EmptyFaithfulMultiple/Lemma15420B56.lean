@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420B56Group
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420B56Fix
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem exists_fix_of_autI {K V TK : Subgroup G} (hV : IsElemAbelian 2 V)
     have h3 : 3 ∣ 2 ^ n := hg3 ▸ orderOf_dvd_of_pow_eq_one h2
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
-  · have hwV : w ∈ V := commutator_le_of_le_normalizer hKV hw
+  · have hwV : w ∈ V := comm_le_of_le_normalizer hKV hw
     have hfixS : IntMod.mk hV ⟨w, hwV⟩ ∈ fixV (autI hV TK) := by
       rw [mem_fixV]
       intro φ hφ
@@ -89,18 +91,18 @@ theorem false_of_lin2_b56 (hnot : ¬ IsLThreeTwoOrASix G) (h2 : Stmt1542Two G T)
     (hlin : ∃ n, BinaryNaturalSL (autI hV K) (commV (autI hV K))
       (fixV (autI hV K) ⊓ commV (autI hV K)) 2 n) : False := by
   obtain ⟨n, F, _, _, hF, π, hπ⟩ := hlin
-  have := FFL.charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨zX, hzX, -, hzXC, hCzX⟩ := exists_zX hnot h12 h14 s
   have hTK : IsSylowTwoOf (T ⊓ I₀ ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hC.mem) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hC.mem) c.sylow
   set U := ⁅V, K⁆ with hUdef
-  have hUV : U ≤ V := commutator_le_of_le_normalizer hKV
+  have hUV : U ≤ V := comm_le_of_le_normalizer hKV
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hV2 : ∀ v ∈ V, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v hv
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := fun k hk =>
-    A4.mem_normalizer_commutator (hKV hk) (Subgroup.le_normalizer hk)
-  have hzT := L15420.omegaOneCenter_le_center T hzX
+    mem_normalizer_commutator' (hKV hk) (Subgroup.le_normalizer hk)
+  have hzT := B2F.omegaOneCenter_le_inf_centralizer T hzX
   have hzTK : ∀ t ∈ T ⊓ I₀ ⊓ K, t * zX = zX * t := fun t ht =>
     Subgroup.mem_centralizer_iff.mp hzT.2 t ht.1.1
   have hδ : ∀ k' ∈ K, k' * zX * k'⁻¹ * zX⁻¹ ∈ U := by
@@ -189,17 +191,17 @@ theorem false_of_charTwo_b56
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ R)).trans
       (A4.normalizer_le_normalizer_omegaOneCenterOf _)
   have hKV : K ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hKRV
-  have hV : IsElemAbelian 2 V := B2F.isElemAbelian_omegaOneCenterOf _
+  have hV : IsElemAbelian 2 V := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hZV := hC.omegaOneCenter_le_of_charTwo hyp h12 c hK hRK
   have hCK := hC.inf_centralizer_V_le facts h8 hyp h12 c hK hRK
   have hQV : pCoreOf 2 (K ⊔ R) ≤ Subgroup.centralizer (V : Set G) :=
-    L15420.le_centralizer_omegaOneCenterOf _
+    AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _
   have hOK : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    (Comp15420.pCoreOf_le_pCoreOf_sup hRK).trans hQV
+    (pCoreOf_le_pCoreOf_sup_of_normalizer hRK).trans hQV
   have hTK : IsSylowTwoOf (T ⊓ I₀ ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hC.mem) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hC.mem) c.sylow
   obtain ⟨e⟩ := L15420.nonempty_mulEquiv_autOn hKV hCK hOK
-  have hq : CFSG.IsQuasisimple ↥(autI hV K) := FFL.isQuasisimple_of_mulEquiv e hC.quasisimple
+  have hq : CFSG.IsQuasisimple ↥(autI hV K) := LocalCores.isQuasisimple_of_mulEquiv e hC.quasisimple
   have hcard : Nat.card ↥(autI hV K) = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) :=
     (Nat.card_congr e.toEquiv).symm
   obtain ⟨h6, hN⟩ := hC.card_quot facts

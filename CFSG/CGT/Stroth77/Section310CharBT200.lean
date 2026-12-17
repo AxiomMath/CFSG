@@ -153,7 +153,7 @@ theorem card_le_eight_of_inv (dD : StrothWeakTypeData D (.t200 m)) (hm : 1 ≤ m
     exact mem_omegaIn_one_of_mul_self hz.1.1 (dD.mul_self_eq_one_of_inv_shape
       (by change 3 ≤ m + 2; omega) (j := j) (t := t) (by rw [hj]; rfl) hc ha hb hz.1.1
       (Subgroup.mem_centralizer_singleton_iff.mp hz.2))
-  have h8 : Nat.card (omegaIn 1 D) = 8 := natCard_omegaIn_one_of_pos dD.e (t200_one_le_k hm)
+  have h8 : Nat.card (omegaIn 1 D) = 8 := card_omegaIn_one_eq_eight dD.e (t200_one_le_k hm)
   exact (Subgroup.card_le_of_le hle).trans h8.le
 
 

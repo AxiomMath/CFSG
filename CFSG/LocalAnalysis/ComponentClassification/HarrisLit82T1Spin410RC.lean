@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RO
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SpinCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -12,14 +18,10 @@ open CFSG Subgroup QuadraticMap CliffordAlgebra CFSG.LieType.Universal.Spin
   CFSG.ClassicalInvolution.Models.OrthogonalPairs
 open scoped MatrixGroups
 
-theorem gwIsQuasisimple_of_isQuasisimple {Q : Type*} [Group Q] (h : IsQuasisimple Q) :
-    GorensteinWalter.IsQuasisimple Q :=
-  ⟨LocalCores.isQuasisimple_nontrivial h, h.1.commutator_eq_top, h.2.1⟩
-
 theorem gwIsComponentOf_subgroupOf {G : Type*} [Group G] {C A : Subgroup G} (hAC : A ≤ C)
     (hsn : (A.subgroupOf C).IsSubnormal) (hq : IsQuasisimple ↥A) :
     GorensteinWalter.IsComponentOf (A.subgroupOf C) ⊤ :=
-  ⟨le_top, hsn.subgroupOf, gwIsQuasisimple_of_isQuasisimple
+  ⟨le_top, hsn.subgroupOf, Quasithin.SBc3.gwQuasisimple
     (LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hAC).symm hq)⟩
 
 theorem le_or_commutator_eq_bot_of_subgroupOf {G : Type*} [Group G] [Finite G]
@@ -76,7 +78,7 @@ theorem spinJ_props {J : Subgroup (spinGroup (quadOdd 3 K))}
     (hJ : J = spinJ₁ K ∨ J = spinJ₂ K ∨ J = spinJ₃ K) :
     J ≤ centralizer {tSeven K} ∧ (J.subgroupOf (centralizer {tSeven K})).Normal ∧
       IsSLTwoOver (p ^ f) ↥J ∧ pPrimeCore 2 ↥J = ⊥ ∧ IsQuasisimple ↥J := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨l1, l2, l3⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   obtain ⟨n1, n2, n3⟩ := normal_spinJ (K := K) hp hp2 hK h5
   obtain ⟨s1, s2, s3⟩ := isSLTwoOver_spinJ (K := K) hK
@@ -91,7 +93,7 @@ theorem spinJ_props {J : Subgroup (spinGroup (quadOdd 3 K))}
 theorem eq_spinJ_of_isTwoComponentIn {J : Subgroup (spinGroup (quadOdd 3 K))}
     (hJ : IsTwoComponentIn J (centralizer {tSeven K})) :
     J = spinJ₁ K ∨ J = spinJ₂ K ∨ J = spinJ₃ K := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hO := pPrimeCore_centralizer_tSeven hp hp2 hK h5
   have hJq := isQuasisimple_of_isTwoComponentIn hJ hO
   have hJperf : Group.IsPerfect ↥J := hJ.2.2.1
@@ -124,10 +126,10 @@ theorem eq_spinJ_of_isTwoComponentIn {J : Subgroup (spinGroup (quadOdd 3 K))}
 theorem eq_one_of_mem_spinJ₁_of_mem_spinJ₂ {x : spinGroup (quadOdd 3 K)} (h1 : x ∈ spinJ₁ K)
     (h2 : x ∈ spinJ₂ K) : x = 1 := by
   obtain ⟨hzz, -, hzc, htt, -, htc, -, -, -, -⟩ := spinZ_facts hp hp2 hK
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5
+  rcases mem_zpowers_involution hzz (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5
     h1 fun a ha => (commute_spinJ₁_spinJ₂ ha h2).symm) with ha | ha
   · exact ha
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5
+  rcases mem_zpowers_involution htt (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5
     h2 fun b hb => commute_spinJ₁_spinJ₂ h1 hb) with hb | hb
   · exact hb
   exact absurd (by rw [← hb, ha]; exact hzc) htc
@@ -140,10 +142,10 @@ theorem eq_one_of_mem_spinJ₁_of_mem_spinJ₃ {x : spinGroup (quadOdd 3 K)} (h1
     (mem_center_iff.mp hzc g).symm
   have hztzt : spinZ K * tSeven K * (spinZ K * tSeven K) = 1 := by
     rw [mul_assoc, ← mul_assoc (tSeven K), ← hzcomm, mul_assoc, htt, mul_one, hzz]
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5
+  rcases mem_zpowers_involution hzz (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5
     h1 fun a ha => (commute_spinJ₁_spinJ₃ ha h3).symm) with ha | ha
   · exact ha
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp
+  rcases mem_zpowers_involution hztzt (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp
     hp2 hK h5 h3 fun c hc => commute_spinJ₁_spinJ₃ h1 hc) with hc | hc
   · exact hc
   exact absurd (mul_left_cancel ((hc.symm.trans ha).trans (mul_one _).symm)) ht1
@@ -156,10 +158,10 @@ theorem eq_one_of_mem_spinJ₂_of_mem_spinJ₃ {x : spinGroup (quadOdd 3 K)} (h2
     (mem_center_iff.mp hzc g).symm
   have hztzt : spinZ K * tSeven K * (spinZ K * tSeven K) = 1 := by
     rw [mul_assoc, ← mul_assoc (tSeven K), ← hzcomm, mul_assoc, htt, mul_one, hzz]
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5
+  rcases mem_zpowers_involution htt (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5
     h2 fun b hb => (commute_spinJ₂_spinJ₃ h4 hb h3).symm) with hb | hb
   · exact hb
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp
+  rcases mem_zpowers_involution hztzt (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp
     hp2 hK h5 h3 fun c hc => commute_spinJ₂_spinJ₃ h4 h2 hc) with hc | hc
   · exact hc
   exact absurd (mul_right_cancel ((hc.symm.trans hb).trans (one_mul _).symm)) hz1
@@ -220,11 +222,11 @@ theorem exists_mulEquiv_spinSeven {X : Type} [Group X] [Finite X] {p f : ℕ} (h
 theorem eq_spinZ_of_mem_center {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) {x : spinGroup (quadOdd 3 K)}
     (hx : x ∈ center (spinGroup (quadOdd 3 K))) (hx1 : x ≠ 1) : x = spinZ K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   obtain ⟨hzz, -⟩ := spinZ_facts hp hp2 hK
   rw [center_spinGroup_quadOdd h2 (le_refl 3)] at hx
-  exact (eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hx).resolve_left hx1
+  exact (mem_zpowers_involution hzz hx).resolve_left hx1
 
 theorem lemma410c_of_isCoverOf {X : Type} [Group X] [Finite X] {p f : ℕ} (h5 : 5 ≤ p ^ f)
     (hX : IsCoverOf .POmegaOdd 3 p f 2 X) {z : X} (hz : z ∈ center X) (hz1 : z ≠ 1) {t : X}
@@ -241,7 +243,7 @@ theorem lemma410c_of_isCoverOf {X : Type} [Group X] [Finite X] {p f : ℕ} (h5 :
   have hmap : ∀ J : Subgroup X, IsTwoComponentIn J (centralizer {t}) →
       IsTwoComponentIn (J.map e.toMonoidHom) (centralizer {tSeven K}) := by
     intro J hJ
-    rw [← het, ← map_centralizer_singleton_mulEquiv e t]
+    rw [← het, ← lmap_centralizer e t]
     exact L35.isTwoComponentIn_map_of_injective e.toMonoidHom e.injective hJ
   have hmem : ∀ (J : Subgroup X) (x : X), e x ∈ J.map e.toMonoidHom → x ∈ J := by
     intro J x h
@@ -271,7 +273,7 @@ theorem pPrimeCore_centralizer_of_isCoverOf {X : Type} [Group X] [Finite X] {p f
     (htZ : t ∉ center X) : pPrimeCore 2 ↥(centralizer ({t} : Set X)) = ⊥ := by
   obtain ⟨K, _, _, e, hK, hp, hp2, het⟩ := exists_mulEquiv_spinSeven h5 hX ht htZ
   have hmapC : (centralizer ({t} : Set X)).map e.toMonoidHom = centralizer {tSeven K} := by
-    rw [← het, map_centralizer_singleton_mulEquiv e t]
+    rw [← het, lmap_centralizer e t]
   have φ := ((centralizer ({t} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr hmapC)
   have h := pPrimeCore_map_iso 2 φ

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Cert
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourIndexTwoLocalB
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.InvolutionCountOfFusion
 public import CFSG.Sporadic.HeldB.AlmostSimple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_psl34Embedding (hsimple : IsSimpleGroup (GeneralizedFitting.subgr
       rw [MulAut.conjNormal_apply] at h''
       calc n * t = t * n * t⁻¹ * t := by rw [← h'']
         _ = t * n := by group
-    rw [Sporadic.HeldB.centralizer_generalizedFitting_eq_bot hsimple hnab, Subgroup.mem_bot]
+    rw [GoldB1.centralizer_fStar_eq_bot hsimple hnab, Subgroup.mem_bot]
       at hC
     exact hC
   refine ⟨R.subtype.comp ψ₀, (Subgroup.subtype_injective R).comp hinj, fun x => (ψ₀ x).2,
@@ -117,14 +118,8 @@ theorem card_centralizer_mul_of_isConj {x r : R} (h : IsConj x r) {m : ℕ}
     Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ R) * m =
       241920 := by
   rw [← card_centralizer_R, ← hm, ← (ConjClasses.mk_eq_mk_iff_isConj.2 h),
-    GorensteinWalter.card_conjClass_eq_centralizer_index_local x, Subgroup.card_mul_index,
+    card_conjClass_eq_index x, Subgroup.card_mul_index,
     card_R]
-
-theorem card_centralizer_S_of_isConj {x r : R} (h : IsConj x r) :
-    Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ S) =
-      Nat.card ↥(centralizer ({(r : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ S) := by
-  obtain ⟨e⟩ := fixed_of_isConj h
-  exact Nat.card_congr e.toEquiv
 
 section Core
 
@@ -485,3 +480,17 @@ theorem deltaCore_eq_bot_of_psl34 {X : Type} [Group X] [Finite X]
   exact not_mem_S_of_isConj hab not_mem_S_r₄ hmem
 
 end CFSG.ComponentClassification.GrSLit
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Asch6.L34
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.ComponentClassification.GrSLit
+
+public theorem card_centralizer_r₃_inf_R :
+    Nat.card ↥(centralizer ({r₃} : Set (Equiv.Perm (Fin 42))) ⊓ R) = 240 := by
+  have h := card_centralizer_mul_of_isConj (IsConj.refl r₃R) conjClass₃.2
+  exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 1008) (h.trans (by norm_num))
+
+end CFSG.LocalAnalysis.WeakClosure81.Asch6.L34

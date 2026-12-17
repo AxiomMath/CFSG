@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityCommutingSL2
 public import CFSG.LieType.Chevalley.GraphFixedOddPerfect
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -10,11 +13,6 @@ namespace CFSG.GH74.Generic
 
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.GH74.Filter.ClassicalOdd CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices Subgroup
-
-theorem ringChar_subfield {K : Type} [Field K] (s : Subfield K) : ringChar ↥s = ringChar K := by
-  have h : CharP ↥s (ringChar K) :=
-    (s.subtype.charP_iff Subtype.val_injective (ringChar K)).2 inferInstance
-  exact ringChar.eq ↥s (ringChar K)
 
 theorem factors_central_of_commuting_SL2 {G : Type} [Group G] {K₁ K₂ : Type} [Field K₁]
     [Field K₂] (φ₁ : SL2 K₁ →* G) (φ₂ : SL2 K₂ →* G) (i₁ : Function.Injective φ₁)
@@ -75,7 +73,7 @@ theorem rankCertified_derivedCentralQuotient_D4
   have hσe : σe.toRingHom = σ := RingHom.ext fun _ => rfl
   have h3 : σe ^ 3 = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     have hc : c ^ (q ^ 3) = c := by
       rw [← hq, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card c
@@ -113,7 +111,7 @@ theorem rankCertified_derivedCentralQuotient_D4
     rw [hZ, Subgroup.mem_bot] at h2
     exact h2
   have h2 : ringChar (fixSubfield σe) ≠ 2 := by
-    rw [ringChar_subfield]
+    rw [HardMathSupport.Solomon.Coordinator.LieComp.ringChar_subfield']
     exact hK
   exact rankCertified_of_commuting_SL2 hK h2 (π.comp ι) (π.comp η) (hπ.comp hι) (hπ.comp hη)
     fun A B => by simp only [MonoidHom.comp_apply, ← map_mul, hcomm A B]
@@ -126,7 +124,7 @@ theorem rankCertified_of_lieModel_3D4
   · obtain ⟨-, K, _, _, hK, σ, hσ, ⟨e⟩⟩ := hmodel
     have hq : Nat.card K = (p ^ f) ^ 3 := hK
     have hK2 : ringChar K ≠ 2 :=
-      ringChar_ne_two_of_card_eq hp hp2 (f := f * 3) (by rw [hq, ← pow_mul])
+      ringChar_ne_two_of_card hp hp2 (f := f * 3) (by rw [hq, ← pow_mul])
     exact (rankCertified_derivedCentralQuotient_D4 σ hσ hq hK2).of_mulEquiv e.symm
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)

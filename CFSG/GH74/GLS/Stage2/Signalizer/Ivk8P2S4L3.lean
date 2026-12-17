@@ -13,6 +13,9 @@ public import CFSG.GH74.GLS.Stage2.Local.Basic
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Defs
 import CFSG.GH74.GLS.Stage2.Signalizer.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
 
 public section
 
@@ -77,12 +80,6 @@ theorem commutator_eq_of_not_le_centralizer {J Z : Subgroup G} (hq : IsQuasisimp
         exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (hcen hmem) ⟨k, hk⟩)
     exact hgJ
 
-omit [Group G] in
-theorem eq_of_subgroupOf_eq {G : Type} [Group G] {H K₁ K₂ : Subgroup G} (h₁ : K₁ ≤ H)
-    (h₂ : K₂ ≤ H) (h : K₁.subgroupOf H = K₂.subgroupOf H) : K₁ = K₂ := by
-  have := Subgroup.subgroupOf_inj.mp h
-  rwa [inf_of_le_left h₁, inf_of_le_left h₂] at this
-
 end Helpers
 
 end P2S4
@@ -105,7 +102,7 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
   have hVX : Vof M E ≤ normalizer (X : Set G) := fun v hv => hXv v hv
   have hPV : ∀ v ∈ pPrimeCoreOf 2 (Vof M E), v ∈ Vof M E := fun v hv =>
     (Subgroup.map_subtype_le _) hv
-  have hJq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hJq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hnebot : ∀ D : Subgroup G, IsQuasisimple ↥D → D ≠ ⊥ := fun D hD =>
     (Subgroup.nontrivial_iff_ne_bot D).mp (CFSG.LocalCores.isQuasisimple_nontrivial hD)
   set H : Subgroup G := X ⊔ Vof M E ⊔ zpowers z with hH
@@ -127,7 +124,7 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
     P2S4.isCompIn_of_normal hXH hHN hK
   have hno3 : ∀ K₁ K₂ K₃ : Subgroup ↥H, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
       K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := fun K₁ K₂ K₃ h₁ h₂ h₃ =>
-    P2S3.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
+    L182.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
   have hJH : IsCompIn H J := hcomp J hJ
   have hncard : Set.ncard {K : Subgroup G | IsCompIn X K} ≤ 2 := by
     by_contra hlt
@@ -159,7 +156,7 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
         rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
         calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
           _ = b * a := by rw [h1, one_mul]
-      have hq' : IsQuasisimple ↥J' := P2S3.quasisimple_of_isCompIn hJ'H
+      have hq' : IsQuasisimple ↥J' := K0.quasisimple_of_isCompIn hJ'H
       have hDq := P2S4.isQuasisimple_range_diagHom (z := z) (hcomm := hcomm) hq'
       have hDM : (P2S4.diagHom z J' hcomm).range ≤ M := by
         rintro _ ⟨u, rfl⟩
@@ -171,8 +168,8 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
         have hvV := hPV v hv
         have hvz : v * z = z * v :=
           Subgroup.mem_centralizer_singleton_iff.1 (hMz ▸ hVle hvV : v ∈ centralizer ({z} : Set G))
-        have hvN := hoddN v (hVH hvV) (P2S4.odd_orderOf_of_mem_pPrimeCoreOf hv) J' hJ'H
-        refine P2S4.mem_normalizer_of_forall_conj fun d hd => ?_
+        have hvN := hoddN v (hVH hvV) (LU.Local.odd_orderOf_pPrimeCoreOf hv) J' hJ'H
+        refine mem_normalizer_of_forall_conj_mem fun d hd => ?_
         obtain ⟨u, rfl⟩ := hd
         have hu : v * (u : G) * v⁻¹ ∈ J' := (mem_normalizer_iff.mp hvN u).mp u.2
         rw [P2S4.diagHom_conj hvz u hu]
@@ -183,9 +180,9 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
   have hJM : ∀ J' : Subgroup G, IsCompIn X J' → ¬ J' ≤ M := by
     intro J' hJ' hle
     have hJ'H := hcomp J' hJ'
-    have hq' := P2S3.quasisimple_of_isCompIn hJ'H
+    have hq' := K0.quasisimple_of_isCompIn hJ'H
     have hinv : ∀ v ∈ pPrimeCoreOf 2 (Vof M E), v ∈ normalizer (J' : Set G) := fun v hv =>
-      hoddN v (hVH (hPV v hv)) (P2S4.odd_orderOf_of_mem_pPrimeCoreOf hv) J' hJ'H
+      hoddN v (hVH (hPV v hv)) (LU.Local.odd_orderOf_pPrimeCoreOf hv) J' hJ'H
     obtain ⟨-, hzJ'⟩ := h182 G z k S M p E t hctx J' hle (hnebot J' hq') hinv
       (P2S4.Em_eq_of_isQuasisimple hq')
     have hall : ∀ K : Subgroup G, IsCompIn X K → K ≤ M := by
@@ -243,8 +240,8 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
   have hZN : Z ≤ normalizer (J : Set G) := fun x hx =>
     hoddN x (hVH (hZV hx)) (hZodd x hx) J hJH
   have hMZ : M ≤ normalizer (Z : Set G) := fun m hm =>
-    P2S4.mem_normalizer_of_forall_conj fun x hx =>
-      P2S4.omega1Z_conj_mem (le_normalizer_Op p M hm) hx
+    mem_normalizer_of_forall_conj_mem fun x hx =>
+      P2S4.omega1Z_conj_mem (Bender.Thm2.le_normalizer_Op' p M hm) hx
   have ht1 : t ≠ 1 := by
     intro h
     have := hctx.t_ord
@@ -254,7 +251,7 @@ theorem lemma18_3a_of_182 (h182 : Lemma18_2) (h171 : Prop17_1) (hL31 : Lemma31Na
   have hZtop : Z ≠ ⊤ := by
     intro h
     apply hMc.1
-    have : (⊤ : Subgroup G) ≤ M := h ▸ (hZP.trans (Op_le p M))
+    have : (⊤ : Subgroup G) ≤ M := h ▸ (hZP.trans (Bender.Thm2.Op_le' p M))
     exact top_le_iff.mp this
   have hNZ : normalizer (Z : Set G) = M :=
     P2S4.normalizer_eq_of_coatom hsimple hMc hZbot hZtop hMZ

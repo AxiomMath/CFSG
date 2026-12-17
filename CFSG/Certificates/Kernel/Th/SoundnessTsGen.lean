@@ -8,7 +8,6 @@ public import CFSG.Sporadic.ThSchreier.LocalOrbitInputs
 public meta import CFSG.Sporadic.ThSchreier.WordsBase1
 public meta import CFSG.Sporadic.ThSchreier.LocalData
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerInputs
-public meta import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public meta import CFSG.Sporadic.Th.Max3.PacketBase1
 import CFSG.Certificates.Kernel.Common.Generalize
 import CFSG.Certificates.Kernel.Th.Spec.Big
@@ -28,7 +27,6 @@ public import CFSG.Sporadic.Th.Max3.InvolutionsInputs
 public import CFSG.Sporadic.Th.Max3.QuotientBase1
 public import CFSG.Sporadic.Th.Max3.QuotientInputs
 public import CFSG.Sporadic.ThSchreier.WordsBase1
-import CFSG.Certificates.Kernel.Th.Spec.GjBase
 import CFSG.Sporadic.ThSchreier.UASpaceInputs
 
 public section

@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupSmallRee
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransport
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public noncomputable section
 
@@ -34,10 +35,6 @@ theorem exists_four_group_of_conj_fix {C : Type*} [Group C] {β γ ψ : MulAut C
       _ = ψ⁻¹ u := by rw [h1]
   · rw [Subgroup.card_map_of_injective ψ⁻¹.injective]
     exact hAc
-
-theorem isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian 2 A) : IsElementaryAbelian 2 A :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hA
 
 theorem exists_four_group_of_quadratic_field_coset
     {τ : Tag} {K : Type} [Field K] [Finite K]
@@ -103,7 +100,7 @@ theorem exists_four_group_of_G2_exceptional_coset
     have hyu' : y = u := Subtype.ext hyu
     rw [← hyu']
     exact hy
-  have := isElementaryAbelian_of_isElemAbelian hAab
+  have := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hAab
   refine exists_four_group_of_conj_fix (γ := ReeTag.G2.finiteReeAut K b)
     (A := A.subgroupOf (adjointGroup ReeTag.G2.tag K)) (fun u => by rw [hψ]) hfix
     (IsElementaryAbelian.subgroupOf hAC) ?_
@@ -173,7 +170,7 @@ theorem _root_.CFSG.LieType.Chevalley.odd_G2_F4_E8_all_involution_fixed_four_gro
     obtain ⟨τ, hτ, hmτ⟩ := key
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hmτ
     have hβout : MulAut.congr e α ∉ inner (adjointGroup τ K) := fun h =>
-      hin ((congr_mem_inner_iff e α).1 h)
+      hin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).1 h)
     have hβ2 : MulAut.congr e α ^ 2 = 1 := by rw [← map_pow, hα, map_one]
     obtain ⟨V, hV, hVab, hVc⟩ := H τ K hK hτ _ hβout hβ2
     exact exists_four_group_le_fixedSubgroup_of_congr e α hV hVab hVc

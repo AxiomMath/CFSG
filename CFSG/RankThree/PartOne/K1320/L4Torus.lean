@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartOne.K1320.L4Gen
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -112,7 +116,7 @@ theorem cyc3_symm_three : cyc3.symm 3 = 3 := by decide
 
 theorem mem_torusF_iff {r : ℕ} {g : ↥(M8 K)} :
     g ∈ torusF K r ↔ ∃ x : Fin 3 → ↥(rootsOfUnity r K), diagHom K (trIncl K r x) = g := by
-  simp [torusF, MonoidHom.mem_range]
+  simp [torusF]
 
 omit [Finite K] [CharP K 2] in
 theorem trIncl_injective (r : ℕ) : Function.Injective (trIncl K r) := by
@@ -157,26 +161,9 @@ theorem diagHom_mem_slB_two_three (v : Kˣ) : diagHom K ![1, 1, v] ∈ slB K 2 3
   fin_cases k <;> fin_cases l <;>
     simp [fidx_symm_zero, fidx_symm_one, fidx_symm_two, fidx_symm_three, diag2_coe', dvec]
 
-omit [Finite K] in
-theorem sq_units_eq_one {l : Kˣ} (h : l ^ 2 = 1) : l = 1 := by
-  apply Units.ext
-  apply eq_one_of_sq_eq_one
-  have := congrArg Units.val h
-  simpa [pow_two] using this
-
-theorem exists_sq_units (w : Kˣ) : ∃ l : Kˣ, l ^ 2 = w := by
-  have hinj : Function.Injective (fun l : Kˣ => l ^ 2) := by
-    intro a b hab
-    have h1 : (a * b⁻¹) ^ 2 = 1 := by
-      have h2 : a ^ 2 = b ^ 2 := hab
-      rw [mul_pow, inv_pow, h2, mul_inv_cancel]
-    have h3 := sq_units_eq_one h1
-    exact mul_inv_eq_one.1 h3
-  exact (Finite.injective_iff_surjective.1 hinj) w
-
 theorem exists_sqrt_root {r : ℕ} {w : Kˣ} (hw : w ^ r = 1) : ∃ l : Kˣ, l ^ 2 = w ∧ l ^ r = 1 := by
-  obtain ⟨l, hl⟩ := exists_sq_units w
-  refine ⟨l, hl, sq_units_eq_one ?_⟩
+  obtain ⟨l, hl⟩ := exists_sq_unit w
+  refine ⟨l, hl, units_eq_one_of_sq_eq_one ?_⟩
   rw [← pow_mul, mul_comm, pow_mul, hl, hw]
 
 theorem Rr_le_torusF (r : ℕ) : Rr K r ≤ torusF K r := by
@@ -187,24 +174,6 @@ theorem Rr_le_torusF (r : ℕ) : Rr K r ≤ torusF K r := by
   congr 1
   funext i
   fin_cases i <;> rfl
-
-omit [CharP K 2] in
-theorem natCard_rootsOfUnity_eq {r : ℕ} (hr : r.Prime) (hrq : r ∣ Nat.card K - 1) :
-    Nat.card (rootsOfUnity r K) = r := by
-  have : NeZero r := ⟨hr.ne_zero⟩
-  rw [card_rootsOfUnity_eq_iff_exists_isPrimitiveRoot]
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = Nat.card K - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]
-  obtain ⟨m, hm⟩ := hrq
-  have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    omega
-  refine ⟨((g ^ m : Kˣ) : K), ?_⟩
-  rw [IsPrimitiveRoot.coe_units_iff, IsPrimitiveRoot.iff_orderOf,
-    orderOf_pow_of_dvd hm0 (by rw [hord, hm]; exact Dvd.intro_left r rfl), hord, hm]
-  exact Nat.mul_div_cancel r (Nat.pos_of_ne_zero hm0)
 
 theorem rootsOfUnity_card {r : ℕ} (hr : r.Prime) (hrq : r ∣ Nat.card K - 1) :
     Nat.card (Rr K r) = r := by
@@ -405,22 +374,6 @@ theorem ratioHom_surjective (r : ℕ) (i j : Fin 3) (hij : i ≠ j) :
   rw [ratioHom_apply, Function.update_self, Function.update_of_ne hij.symm]
   simp
 
-theorem mem_centralizer_sup {G : Type*} [Group G] {A B : Subgroup G} {g : G} :
-    g ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) ↔
-      g ∈ Subgroup.centralizer (A : Set G) ∧ g ∈ Subgroup.centralizer (B : Set G) := by
-  constructor
-  · intro h
-    exact ⟨Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) h,
-      Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right) h⟩
-  · rintro ⟨hA, hB⟩
-    rw [Subgroup.mem_centralizer_iff]
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({g} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hA a ha)
-      · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hB b hb)
-    intro h hh
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
-
 theorem diagHom_mem_torusF {r : ℕ} (v : Fin 3 → Kˣ) (hv : ∀ i, v i ^ r = 1) :
     diagHom K v ∈ torusF K r :=
   ⟨fun i => ⟨v i, (mem_rootsOfUnity r _).2 (hv i)⟩, rfl⟩
@@ -556,7 +509,7 @@ theorem torusF_condition {r : ℕ} (hr : r.Prime) (_hr2 : r ≠ 2) (hrq : r ∣ 
       simp [MonoidHom.prod_apply, ratioHom_apply]
     rw [relIndex_torusF_of_ker ((ratioHom K r 0 1).prod (ratioHom K r 1 2)) hsurj _
       (fun x => ?_), Nat.card_prod, hmu, sq]
-    rw [mem_centralizer_sup, diagHom_mem_centralizer_slB_iff _ (by decide),
+    rw [mem_centralizer_sup_iff, diagHom_mem_centralizer_slB_iff _ (by decide),
       diagHom_mem_centralizer_slB_iff _ (by decide), MonoidHom.prod_apply, Prod.mk_eq_one,
       ratioHom_eq_one_iff, ratioHom_eq_one_iff]
     exact and_congr Units.ext_iff.symm Units.ext_iff.symm

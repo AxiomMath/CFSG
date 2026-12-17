@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClOrthRank
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDEvenOrthRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -63,16 +65,6 @@ theorem card_ne_five (hℓ5 : ringChar K ≠ 5) : Nat.card K ≠ 5 := by
     have : ringChar K ∣ ringChar K ^ (n : ℕ) := dvd_pow_self _ n.ne_zero
     rwa [← hcard] at this
   exact hℓ5 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).1 hdvd)
-
-theorem charP_two_of_card_four (h : Nat.card K = 4) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 2) (by rw [← Nat.card_eq_fintype_card, h]; norm_num)
-
-theorem charP_two_of_card_two (h : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, h]; norm_num)
 
 end Arith
 
@@ -321,7 +313,7 @@ theorem false_of_two_split (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hN7 : 7 ≤ finrank K V) : False := by
   classical
   have hK4 := split_card_four hx hℓ5 e hK hF i h60
-  have := charP_two_of_card_four hK4
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have hN : 8 ≤ finrank K V := by
     obtain ⟨⟨n, hn⟩, -⟩ :=
       CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms
@@ -423,7 +415,7 @@ theorem block_fixed_outcome (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) [No
   subst hJ
   have hchar : CharP K 2 := by
     rcases pow_eq_four hK2 hd with ⟨h4, -⟩ | ⟨h2, -⟩
-    · exact charP_two_of_card_four h4
+    · exact ComponentInitial.FieldFourCover.charP_two_of_card h4
     · exact charP_two_of_card_two h2
   obtain ⟨hW4, hK⟩ := fixed_unsplit_a5 hQ hx hlist hns h60J
   have hd2 : d = 2 := by

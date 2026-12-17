@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312HeGen
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -40,7 +41,7 @@ theorem modO2_alt5_gen {T B Y Y₃ : Subgroup Γ} {e k : ℕ} (hB : B ∈ lFamil
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
   have hAnab : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a :=
-    nonabelian_of_simple (by rw [hcardA]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hcardA]; norm_num)
   have hidx : Nat.card (Equiv.Perm (Fin 5) ⧸ alternatingGroup (Fin 5)) = 2 :=
     alternatingGroup.index_eq_two (α := Fin 5)
   have hHA : IsPGroup 2 (Equiv.Perm (Fin 5) ⧸ alternatingGroup (Fin 5)) :=

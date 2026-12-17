@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KP.UnitaryTorus
 import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
 import CFSG.Adapters.RankTwoModelTransports
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,13 +71,6 @@ private theorem fiveGen_private (ζ : Kˣ) (hζ : orderOf ζ = 3) (j : Fin 4) :
     simp only [fiveGen, this, ↓reduceIte, Fin.isValue, (castSucc_ne_four j).symm]
   · simp only [fiveGen, ↓reduceIte, hζ]
 
-private theorem pow_three_eq_one (a : Multiplicative (Fin 4 → ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  have h3 : (3 : ZMod 3) = 0 := by decide
-  simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_ofNat, h3, zero_mul, Pi.zero_apply]
-
 private theorem centralCoverFour_unitaryPSU_five {f : ℕ} (hK : UnitaryFieldData 2 f K)
     (h3 : 3 ∣ 2 ^ f + 1) : CentralCoverFour (unitaryPSU hK 5) := by
   classical
@@ -103,7 +97,7 @@ private theorem centralCoverFour_unitaryPSU_five {f : ℕ} (hK : UnitaryFieldDat
       rw [← ker_unitaryProj hK 5]
       exact ha
     obtain ⟨c, -, hcn, hc⟩ := mem_unitaryScalars.mp hmem
-    have h1 : (δ (a ^ 3) : GL (Fin 5) K) = 1 := by rw [pow_three_eq_one, map_one]; rfl
+    have h1 : (δ (a ^ 3) : GL (Fin 5) K) = 1 := by rw [pdw_domain_pow_three, map_one]; rfl
     rw [map_pow, Subgroup.coe_pow, hc, ← map_pow] at h1
     have h2 := congrArg (fun g : GL (Fin 5) K => (g : Matrix (Fin 5) (Fin 5) K) 0 0) h1
     simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,

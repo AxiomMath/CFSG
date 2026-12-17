@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO11C
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aShA
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListD4
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -53,7 +54,7 @@ theorem l24Unique_3d4 {Q : Type} [Group Q] [Finite Q] (hQ : Is3D4 2 2 Q) {S : Su
     ((graphFixedParabolic TwistTag.D4 K σ.toRingHom {d4Index j}).subgroupOf
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).map φ.symm.toMonoidHom with hP
   have h7Q : 7 ∣ Nat.card ↥(perfectCore (P j₀)) := by
-    rw [← dInf_eq_perfectCore, hP, dInf_map_equiv, dInf_eq_perfectCore,
+    rw [← QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hP, dInf_map_equiv, QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore',
       Subgroup.card_map_of_injective φ.symm.injective]
     exact h7
   obtain ⟨-, -, -, -, hC2, -⟩ := hres
@@ -79,7 +80,7 @@ theorem l24Unique_3d4 {Q : Type} [Group Q] [Finite Q] (hQ : Is3D4 2 2 Q) {S : Su
     · have hns : ¬ Group.IsSolvable ↥(B ⊔ S) := fun hsol =>
         hB.1 (C11P9A.eq_bot_of_perfect_of_le_solvable hB.2.1 le_sup_left hsol)
       obtain ⟨j, -, hdj⟩ := hC2 (B ⊔ S) le_sup_right htop hns
-      rw [dInf_eq_perfectCore, dInf_eq_perfectCore, hcore] at hdj
+      rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hcore] at hdj
       refine ⟨j, fun hj => h7B ?_, hdj⟩
       rw [hdj, hj]
       exact h7Q

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217DT
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217TransPkg
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.A6Matching
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217CentD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,15 +15,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open Subgroup CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.SectionRank.Native
   CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
-
-theorem mem_normalizer_inf' {X : Type*} [Group X] {A I : Subgroup X} {g : X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) (hI : g ∈ Subgroup.normalizer (I : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ I : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hI ⊢
-  intro x
-  constructor
-  · rintro ⟨h1, h2⟩; exact ⟨(hA x).1 h1, (hI x).1 h2⟩
-  · rintro ⟨h1, h2⟩; exact ⟨(hA x).2 h1, (hI x).2 h2⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -45,7 +38,7 @@ theorem Cover217.exists_transvection {A E U : Subgroup G} {c : G} {L : Subgroup 
   have hu8' : u ^ 8 = 1 := by rw [← hu8]; exact pow_orderOf_eq_one u
   have hv8' : v ^ 8 = 1 := by rw [← hv8]; exact pow_orderOf_eq_one v
   obtain ⟨x, hxE, k, hk, hxt⟩ := exists_match_pgl (inf_le_right : A ⊓ iCore L a ≤ iCore L a)
-    hE9 ⟨eI⟩ huI (mem_normalizer_inf' huA huI) hvI (mem_normalizer_inf' hvA hvI) hu8' hu4 hv8' hv4
+    hE9 ⟨eI⟩ huI (mem_normalizer_inf_of_mem huA huI) hvI (mem_normalizer_inf_of_mem hvA hvI) hu8' hu4 hv8' hv4
   set I := iCore L a with hIdef
   set t : G := u * (x * v ^ k)⁻¹ with ht
   have hab := h.isElemAbelian_A

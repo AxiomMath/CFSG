@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.BMRows.KFormDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS05I1416Arith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416QFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416TConv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,22 +24,8 @@ theorem isKGroup_pSimple {G : Type} [Group G] {p : ℕ} {X K : Subgroup G}
     CFSG.Open.IsKGroup (PSimple p K) :=
   ((hX.of_le hK.1).quotient _).quotient _
 
-private theorem kf_catalogIs_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} : catalogIs S Q ↔ catalogIs T Q :=
-  ⟨fun ⟨i, hi, ⟨f⟩⟩ => ⟨i, hi, ⟨e.symm.trans f⟩⟩, fun ⟨i, hi, ⟨f⟩⟩ => ⟨i, hi, ⟨e.trans f⟩⟩⟩
-
-private theorem kf_char_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;>
-    first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
 section KRows
 
-
-theorem isKGroup_carrier_of_mulEquiv {T : Type} [Group T] (hT : CFSG.Open.IsKGroup T)
-    {s : TauCeti.SporadicName} (e : T ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
-    CFSG.Open.IsKGroup (NativeSporadic.Carrier s) := by
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
-  exact hT.of_surjective (e.trans b.symm).toMonoidHom (e.trans b.symm).surjective
 
 theorem kRows_of_isKGroup {T : Type} [Group T] (hT : CFSG.Open.IsKGroup T)
     {s : TauCeti.SporadicName} (e : T ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
@@ -56,32 +45,6 @@ section QSpor
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.ComponentClassification.PerfectAutomorphisms
 
-private theorem kf_exists_conjAut {Q : Type} [Group Q] {K : Subgroup Q} {y : Q}
-    (hyN : y ∈ Subgroup.normalizer (K : Set Q)) {n : ℕ} (hy : y ^ n = 1) :
-    ∃ β : MulAut ↥K, β ^ n = 1 ∧
-      fixSubgroup β = (K ⊓ Subgroup.centralizer ({y} : Set Q)).subgroupOf K := by
-  obtain ⟨β, hβdef⟩ : ∃ β : MulAut ↥K, β = Subgroup.normalizerMonoidHom K ⟨y, hyN⟩ :=
-    ⟨_, rfl⟩
-  have hβapp : ∀ k : ↥K, ((β k : ↥K) : Q) = y * (k : Q) * y⁻¹ := by
-    intro k
-    rw [hβdef]
-    rfl
-  refine ⟨β, ?_, ?_⟩
-  · have h3 : (⟨y, hyN⟩ : Subgroup.normalizer (K : Set Q)) ^ n = 1 := Subtype.ext hy
-    rw [hβdef, ← map_pow, h3, map_one]
-  · ext k
-    rw [mem_fixSubgroup, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hk
-      have h1 : ((β k : ↥K) : Q) = (k : Q) := congrArg Subtype.val hk
-      rw [hβapp] at h1
-      exact ⟨k.2, (mul_inv_eq_iff_eq_mul.1 h1).symm⟩
-    · rintro ⟨-, hk⟩
-      apply Subtype.ext
-      rw [hβapp]
-      exact mul_inv_eq_iff_eq_mul.2 hk.symm
-
 
 theorem i1416Spor_of_SK (h : I1416QSporSK) {G : Type} [Group G] [Finite G] {p : ℕ}
     {X K J : Subgroup G} {y : G}
@@ -95,18 +58,18 @@ theorem i1416Spor_of_SK (h : I1416QSporSK) {G : Type} [Group G] [Finite G] {p : 
     (hJchev : IsChevSimple q (PSimple p J))
     (hA : ∃ A : Subgroup (MulAut (PSimple p J)), IsElemAbelian p A ∧ p ^ 2 ≤ Nat.card A) :
     False := by
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   obtain ⟨Q, _, _, K', y', ⟨eK⟩, hnorm, hpow, hcentmod, hcomp⟩ :=
     exists_pQuot_transfer hp hyp' hyN
   obtain ⟨J₁, hJ₁, ⟨eJ⟩⟩ := hcomp J hJ
   have hJ₁le : J₁ ≤ K' := hJ₁.1.trans inf_le_left
   have hq0 : CFSG.Open.IsQuasisimple (PQuot p K) := isQuasisimple_pQuot_of_glaPComponent hp hK
   have hq' : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hq0
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hq0
   have : Group.IsPerfect ↥K' := ⟨hq'.1⟩
   have eS : (↥K' ⧸ Subgroup.center ↥K') ≃* PSimple p K :=
     QuotientGroup.congr _ _ eK (Subgroup.map_center_eq eK)
-  obtain ⟨β, hβp, hβfix⟩ := kf_exists_conjAut hnorm (hpow p hyp)
+  obtain ⟨β, hβp, hβfix⟩ := LocalAnalysis.GLTheoremA.i1412_exists_conjAut hnorm (hpow p hyp)
   have hJ₁' : GLAPComponent p (fixSubgroup β) (J₁.subgroupOf K') := by
     rw [hβfix]
     exact glaPComponent_subgroupOf hp inf_le_left hJ₁
@@ -181,12 +144,12 @@ theorem i1416At_of_sporK (h : I1416QSporSK) (G : Type) [Group G] [Finite G] (p :
     by_cases hd : d.1.characteristic = q
     · exact Or.inl ⟨TauCeti.CFSGIndex.lie d, by simpa [onLie] using hd, ⟨e⟩⟩
     · exfalso
-      have hr : d.1.characteristic.Prime := kf_char_prime d.1
+      have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
       have hKr : IsChevSimple d.1.characteristic (PSimple p K) :=
         Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨e⟩⟩
       have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (K : Set G) :=
         Subgroup.zpowers_le.2 hyN
-      have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+      have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
       have hA' : IsElemAbelian p (Subgroup.zpowers y) := by
         refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
         · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
@@ -226,7 +189,7 @@ open CFSG.ComponentClassification.PerfectAutomorphisms
 theorem i1416TwoSpor_of_SK (h : I1416TwoSporSK) (G : Type) [Group G] [Finite G] :
     I1416TwoSpor G := by
   intro p X J K A y hp hp2 hX hJ hyN hyp hncent hK hKchev hA hinn hcard hcat
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hAut : p ^ 2 ∣ Nat.card (MulAut (PSimple p K)) := small_sq_dvd_aut hp hK hinn.1 hA hcard
   obtain ⟨Q, _, _, K', y', ⟨eJ⟩, hnorm, hpow, hcentmod, hcomp⟩ :=
     exists_pQuot_transfer hp hyp' hyN
@@ -234,12 +197,12 @@ theorem i1416TwoSpor_of_SK (h : I1416TwoSporSK) (G : Type) [Group G] [Finite G] 
   have hK₁le : K₁ ≤ K' := hK₁.1.trans inf_le_left
   have hq : CFSG.Open.IsQuasisimple (PQuot p J) := isQuasisimple_pQuot_of_glaPComponent hp hJ
   have hq' : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eJ.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJ.symm hq
   have : Group.IsPerfect ↥K' := ⟨hq'.1⟩
   have eS : (↥K' ⧸ Subgroup.center ↥K') ≃* PSimple p J :=
     QuotientGroup.congr _ _ eJ (Subgroup.map_center_eq eJ)
   obtain ⟨i, ⟨s, rfl⟩, ⟨e⟩⟩ := hcat
-  obtain ⟨β, hβp, hβfix⟩ := kf_exists_conjAut hnorm (hpow p hyp)
+  obtain ⟨β, hβp, hβfix⟩ := LocalAnalysis.GLTheoremA.i1412_exists_conjAut hnorm (hpow p hyp)
   have hK₁' : GLAPComponent p (fixSubgroup β) (K₁.subgroupOf K') := by
     rw [hβfix]
     exact glaPComponent_subgroupOf hp inf_le_left hK₁
@@ -285,13 +248,13 @@ theorem i1416TwoSpor_of_SK (h : I1416TwoSporSK) (G : Type) [Group G] [Finite G] 
     rintro ⟨rfl, n, hn, hn1, ⟨eL⟩⟩
     obtain ⟨hs, hnc⟩ := chev_pSimple_simple_nonabelian hp hK
     have := hs
-    exact i112d_l2_false hK hA hinn hcard (chev_center_eq_bot_of_simple_nonabelian hnc)
+    exact i112d_l2_false hK hA hinn hcard (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc)
       ⟨n, hn, hn1, ⟨eKS.trans eL⟩⟩
   obtain ⟨hB, hM⟩ := kRows_of_isKGroup (isKGroup_pSimple hX hJ) e
   obtain ⟨hp3, hc⟩ := h (↥K' ⧸ Subgroup.center ↥K') s ⟨eS.trans e⟩ hB hM p hp hp2
     (centerQuotientHom ↥K' β) hβbarP hβbar1 KS hKS0 hKSchev (by rw [hcardMA]; exact hAut) hL2S
   subst hp3
-  exact ⟨rfl, (kf_catalogIs_congr eKS.symm).1 hc⟩
+  exact ⟨rfl, (LocalAnalysis.GLTheoremA.catalogIs_congr eKS.symm).1 hc⟩
 
 end TwoSpor
 
@@ -316,8 +279,8 @@ theorem i1416Chev2At_of_sporList_coreK (h : I1416Chev2SporListK) (G : Type) [Gro
   have hrank : catalogIs (PSimple p J) chev2Spor → False := by
     intro hsm
     obtain ⟨eq⟩ := chev2_quot_equiv hp hJ hJq
-    exact absurd h6 (not_le.2 (hQ ↥J hJq hJodd ((kf_catalogIs_congr eq).2 hsm)))
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+    exact absurd h6 (not_le.2 (hQ ↥J hJq hJodd ((LocalAnalysis.GLTheoremA.catalogIs_congr eq).2 hsm)))
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJch : IsChevSimple 2 (PSimple p J) :=
     hB p (K ⊓ Subgroup.centralizer ({y} : Set G)) J hp hJ hJchev
   by_cases hα1 : chevAut p K ⟨y, hyN⟩ = 1
@@ -367,13 +330,13 @@ theorem i1416Chev2At_of_sporList_coreK (h : I1416Chev2SporListK) (G : Type) [Gro
       have hsm : catalogIs (PSimple p (chevTransfer p K J)) chev2Spor :=
         h (PSimple p K) s ⟨eT⟩ hKB hKM p hp hp2 (chevAut p K ⟨y, hyN⟩) hαp hα1
           (chevTransfer p K J) hL hLch
-      have hJsm : catalogIs (PSimple p J) chev2Spor := (kf_catalogIs_congr eJL).2 hsm
+      have hJsm : catalogIs (PSimple p J) chev2Spor := (LocalAnalysis.GLTheoremA.catalogIs_congr eJL).2 hsm
       exact (hrank hJsm).elim
     | lie d =>
       by_cases h2 : d.1.characteristic = 2
       · exact Or.inl ⟨TauCeti.CFSGIndex.lie d, by simpa [onLie] using h2, ⟨eT⟩⟩
       ·
-        have hr : d.1.characteristic.Prime := kf_char_prime d.1
+        have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
         have hKr : IsChevSimple d.1.characteristic (PSimple p K) :=
           Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨eT⟩⟩
         have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (K : Set G) :=

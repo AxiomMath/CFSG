@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Cr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Dir
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Nm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10BData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,7 +40,7 @@ theorem asc82Lemma127_of (hp : Asc82Pre11) (h120 : Asc82Lemma120) (h121 : Asc82L
     rw [← hVsup]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have htN : t ∈ normalizer (secV t S L E : Set G) := hEN htE
-  have ht2 : t * t = 1 := sec126_mul_self_of_orderOf hctx.involution
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hctx.involution
   have ht1 : betaOf (secV t S L E) t ≠ 1 := sec127_betaOf_ne_one htN hVC hB16 hVcard
   have hrange : ∀ u ∈ X, u * u = 1 → u ≠ 1 → ∀ d ∈ secV t S L E, u * d = d * u →
       ∃ v ∈ secV t S L E, u * v * u⁻¹ * v⁻¹ = d := fun u hu hu2 hu1 d hd hdu =>
@@ -54,7 +57,7 @@ theorem asc82Lemma127_of (hp : Asc82Pre11) (h120 : Asc82Lemma120) (h121 : Asc82L
   obtain ⟨hKeq, ⟨e⟩⟩ := h125b G t L S z K1 K2 E hctx
   have hKcard : Nat.card ↥(autIn (secN (secV t S L E) ⊓ centralizer ({t} : Set G))
       (secV t S L E)) = 120 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, sec127_card_alt5_type]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [Nat.card_eq_fintype_card]
       rfl

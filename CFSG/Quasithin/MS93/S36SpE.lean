@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S36SpECore
 public import CFSG.Quasithin.MS93.FFMain
 public import CFSG.Quasithin.H13.A5S1521b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -21,7 +23,7 @@ theorem coreData_two (h : PUHyp M T L) {k : ℕ} (hk2 : 2 ≤ k) {φ : MulAut �
     CoreData M T L k φ Y Y' (Uq M T L ⊓ Zq M L) (Uq M T L ⊓ Zq M L) := by
   have hCZ : Uq M T L ⊓ Zq M L ≤ Z0q M T := inf_le_left.trans (Uq_le_Z0q h.L_le)
   have hCn : M ≤ Subgroup.normalizer ((Uq M T L ⊓ Zq M L : Subgroup G) : Set G) :=
-    le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer)
+    le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer)
   have hCL : L ≤ Subgroup.centralizer ((Uq M T L ⊓ Zq M L : Subgroup G) : Set G) := by
     rw [← Subgroup.le_centralizer_iff]
     exact inf_le_right.trans inf_le_right
@@ -50,9 +52,9 @@ theorem coreData_two (h : PUHyp M T L) {k : ℕ} (hk2 : 2 ≤ k) {φ : MulAut �
       side := hside }
   intro e he c hc
   have hR'Q : normalClosureIn M Y' ≤ pCoreOf 2 M :=
-    normalClosureIn_le_of_le (pCoreOf_le' M) (le_normalizer_pCoreOf M)
+    normalClosureIn_le_of_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) (AGLEmbeddingD2.le_normalizer_twoCore M)
       (hφ'.Y_le.trans inf_le_right)
-  obtain ⟨l, hl, hact⟩ := hφ.key hk2 e (tImage_mono φ hR'Q he)
+  obtain ⟨l, hl, hact⟩ := hφ.key hk2 e (S36.tImage_mono φ hR'Q he)
   have h1 := hact _ ⊥ hCn (fun m _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro x
@@ -99,7 +101,7 @@ theorem coreData_one (h : PUHyp M T L) {k : ℕ} {φ : MulAut ↥T} {Y Y' K K' :
     have hxZ : x ∈ omegaOneCenterOf T := by
       refine Subgroup.subset_closure ⟨⟨hxT, ?_⟩, hx2⟩
       exact Subgroup.centralizer_le h.le (hJc hx)
-    exact le_normalClosureIn ((PU.omegaOneCenterOf_le T).trans h.le) hxZ
+    exact le_normalClosureIn ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans h.le) hxZ
   have hcentn : ∀ {J : Subgroup G}, J ≤ Subgroup.centralizer (M : Set G) →
       M ≤ Subgroup.normalizer (J : Set G) := by
     intro J hJ m hm
@@ -146,7 +148,7 @@ theorem coreData_one (h : PUHyp M T L) {k : ℕ} {φ : MulAut ↥T} {Y Y' K K' :
       Km_le := ?_
       K_inf := ?_
       side := hside }
-  · calc tImage φ K' ≤ tImage φ (tImage φ⁻¹ (Uq M T L)) := tImage_mono φ hKU'
+  · calc tImage φ K' ≤ tImage φ (tImage φ⁻¹ (Uq M T L)) := S36.tImage_mono φ hKU'
       _ = Uq M T L := tImage_tImage_inv φ hUT
   · rw [eq_bot_iff, ← hKinf]
     rintro x ⟨hxK, hxK'⟩

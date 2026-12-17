@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ExactGenLift
 public import CFSG.LocalAnalysis.ComponentClassification.ExactGenAut
-public import Certificates.Certificate34001
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.ExactGen.J2
+public import CFSG.LocalAnalysis.ComponentClassification.ExactGenJ2Inputs
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Monster.B.Co2
 theorem exactCore_J2 (S : Type) [Group S] [Finite S]
     (h : Nonempty (S ≃* Blueprint.NativeSporadic.Carrier .J2)) : ExactCore S := by
   obtain ⟨e⟩ := h
-  have hc : ExactFin.j2FCCheck () = true := Certificates.certificate34001
+  have hc : ExactFin.j2FCCheck () = true := CertificateChecks.KernelEG.J2.check
   simp only [ExactFin.j2FCCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨⟨hok, hk⟩, h0⟩, h1⟩, hordP⟩, hordN⟩ := hc
   have hsub : (ExactFin.j2FC ()).ctx.chP.sub 315 = j2P := by
@@ -56,6 +58,6 @@ theorem exactCore_J2 (S : Type) [Group S] [Finite S]
     rw [hordP, hordN]
     decide +kernel
   exact ExactFin.coreStmt_of_model 315 (ExactFin.j2FC ()) hok e'
-    (ExactFin.commutator_eq_top_of_simple_card hnp) hout2 hk
+    (commutator_eq_top_of_simple_card hnp) hout2 hk
 
 end CFSG.ComponentClassification.SolMax.SwapP2

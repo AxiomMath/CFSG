@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24Hyp51
 public import CFSG.ClassicalInvolution.Asc77.AscS24Lie
 public import CFSG.ClassicalInvolution.AschTight.S19MCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -85,7 +87,7 @@ theorem toral (hZ : W ⊓ centerIn (Subgroup.normalizer (W : Set G)) = ⊥)
       · exact Or.inr (Or.inl ⟨h, hrank⟩)
     exact AschTight.S19M.factM3 p (D.exp j) Fact.out hp (D.tag j) (D.rank j) hT6 (D.admissible j)
   have hfin : Finite (compModel D j).K :=
-    ModelFacts.finite_modelUniv hp Fact.out (ih8_isFundTag_mf (D.isFundTag j)) (D.admissible j)
+    ModelFacts.finite_modelUniv hp Fact.out (isFundTag_modelFacts (D.isFundTag j)) (D.admissible j)
   have hzu : (⟨z, hzC⟩ : ↥(Subgroup.centralizer ({C.e0} : Set G))) * ⟨u, huC⟩ =
       ⟨u, huC⟩ * ⟨z, hzC⟩ := Subtype.ext C.comm_uz.symm
   have hτcomm : τ₁ * τ₂ = τ₂ * τ₁ := by
@@ -100,7 +102,7 @@ theorem toral (hZ : W ⊓ centerIn (Subgroup.normalizer (W : Set G)) = ⊥)
     · exact hτcomm
     · exact hτcomm.symm
     · rfl
-  have hcm := ChainFrame.commutes_closure hpair
+  have hcm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hpair
   have hBC := C.B_le_centralizer_e0 hZ
   have he0C : C.e0 ∈ Subgroup.centralizer ({C.e0} : Set G) := hBC C.e0_mem_B
   refine ⟨Subgroup.closure ({τ₁, τ₂} : Set (compModel D j).K), hcm, ?_⟩

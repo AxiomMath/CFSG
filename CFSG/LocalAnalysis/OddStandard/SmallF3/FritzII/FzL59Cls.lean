@@ -143,7 +143,7 @@ theorem fz59cls_col0 [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂
       have h' : (n : G) * b i 0 * (n : G)⁻¹ = b i 0 * w := h
       have hxw : Commute (b i 0) w :=
         (fz59_Z_central hb w hw _ (Subgroup.subset_closure ⟨(i, 0), rfl⟩)).symm
-      rw [← conj_pow, h', hxw.mul_pow, fz59crit_Z_sq hb hw, mul_one]
+      rw [← conj_pow, h', hxw.mul_pow, fz59u_Z_sq hb hw, mul_one]
     rcases hz with rfl | rfl | rfl | rfl
     · simp
     · exact key 0
@@ -253,8 +253,8 @@ theorem fz59cls_fusion [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃�
     rw [← hF.hZ]
     exact hB.str.ZE
   have hPR : ∀ ω, fz59Prod b ω ∈ fz59R b := fun ω =>
-    mul_mem (mul_mem (fz59crit_cell_mem_R b _) (fz59crit_cell_mem_R b _))
-      (fz59crit_cell_mem_R b _)
+    mul_mem (mul_mem (fz59u_cell_mem b _) (fz59u_cell_mem b _))
+      (fz59u_cell_mem b _)
   have hsR : s ∈ fz59R b := by
     rw [← I1]
     exact hPR _
@@ -360,7 +360,7 @@ theorem fz59_classify [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃�
       ∃ z ∈ fz59Z b, IsConj t (fz59Prod b ω * z)} := by
     rintro _ ⟨n, rfl⟩ ω ⟨z, hz, hconj⟩ ω' himg
     obtain ⟨ω₁, z₁, hz₁, hP, himg₁⟩ := fz59_phi_prod hb hΦ n ω
-    have hω : ω₁ = ω' := fz59crit_tr_inj (himg₁.symm.trans himg)
+    have hω : ω₁ = ω' := fz59u_tr_inj (himg₁.symm.trans himg)
     subst hω
     refine ⟨z₁ * ((n : G) * z * (n : G)⁻¹),
       (fz59Z b).mul_mem hz₁ (fz59_conj_mem_Z hb hΦ n hz), ?_⟩

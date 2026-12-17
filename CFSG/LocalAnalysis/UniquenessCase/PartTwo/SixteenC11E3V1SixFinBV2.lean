@@ -63,13 +63,10 @@ theorem s1611e3_exists_of_mem_sixVecs {m : Nat} (hm : m ∈ sixVecs) :
   obtain ⟨u, -, hu⟩ := hm'
   exact ⟨u, hu⟩
 
-private theorem s1611e3_sixVNat_one : s1611e3_sixVNat (1 : SixE6 × SixE6) = 0 := by
+public theorem s1611e3_sixVNat_one : s1611e3_sixVNat (1 : SixE6 × SixE6) = 0 := by
   simp [s1611e3_sixVNat, s1611e3_sixE6Nat_one]
 
 private theorem s1611e3_sixVNat_diag : s1611e3_sixVNat (sixZ, sixZ) = 4095 := by
-  decide +kernel
-
-private theorem s1611e3_sixDiagGen_mul_self : (sixZ, sixZ) * (sixZ, sixZ) = 1 := by
   decide +kernel
 
 private theorem s1611e3_zpow_eq_one_or_self {g : SixE6 × SixE6} (hg : g * g = 1) (n : ℤ) :

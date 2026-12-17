@@ -9,6 +9,12 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Walter.J1.GoodCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,55 +36,14 @@ structure DiagHyp {Γ : Type} [Group Γ] (U V E Y : Subgroup Γ) : Prop where
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-theorem center_eq_bot_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
-    Subgroup.center X = ⊥ := by
-  have h := OuterAutomorphisms.center_map_equiv e
-  rw [alternatingGroup.center_eq_bot (by simp)] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
-
 noncomputable def quotCenterEquiv {X T : Type*} [Group X] [Group T]
     (hZ : Subgroup.center X = ⊥) (e : X ≃* T) : X ⧸ Subgroup.center X ≃* T :=
   (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e)
-
-theorem isPerfect_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
-    Group.IsPerfect X := by
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-    Sec15.Y4Core.good3_alternatingGroup_five.1.1
-  exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
 
 theorem isSimpleGroup_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
     IsSimpleGroup X := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
-
-theorem card_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) : Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
-    Fintype.card_fin]
-  rfl
-
-theorem isTripleCover_congr {X X' S : Type*} [Group X] [Group X'] [Group S] (e : X ≃* X')
-    (h : Sec4.IsTripleCover X S) : Sec4.IsTripleCover X' S := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map (e : X →* X') = Subgroup.center X' := Subgroup.map_center_eq e
-  refine ⟨by rw [← hc, Subgroup.card_map_of_injective e.injective, hcard], ⟨?_⟩⟩
-  exact (QuotientGroup.congr _ _ e hc).symm.trans φ
-
-theorem isQuasisimple_tripleCover {X : Type*} [Group X] (hX : Group.IsPerfect X)
-    (htc : Sec4.IsTripleCover X (alternatingGroup (Fin 6))) : IsQuasisimple X := by
-  obtain ⟨-, ⟨φ⟩⟩ := htc
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨a, b, hab⟩ := Sec15.Y4Core.alternatingGroup_six_nonabelian
-  refine ⟨hX, φ.isSimpleGroup, φ.symm a, φ.symm b, fun h => hab ?_⟩
-  have h1 := congrArg φ h
-  simpa using h1
-
-omit [Finite Γ] in
-theorem eq_one_of_center_eq_bot {W : Subgroup Γ} (hZ : Subgroup.center ↥W = ⊥) {z : Γ}
-    (hz : z ∈ W) (hzc : ∀ u ∈ W, u * z = z * u) : z = 1 := by
-  have h1 : (⟨z, hz⟩ : ↥W) ∈ Subgroup.center ↥W :=
-    Subgroup.mem_center_iff.mpr fun u => Subtype.ext (hzc u u.2)
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact congrArg Subtype.val h1
 
 omit [Finite Γ] in
 theorem mem_centerIn_of_comm {W : Subgroup Γ} {z : Γ} (hz : z ∈ W)
@@ -87,17 +52,11 @@ theorem mem_centerIn_of_comm {W : Subgroup Γ} {z : Γ} (hz : z ∈ W)
     ⟨hz, Subgroup.mem_center_iff.mpr fun u => Subtype.ext (hzc u u.2)⟩
 
 omit [Finite Γ] in
-theorem isPerfect_of_commutator_eq {K : Subgroup Γ} (h : ⁅K, K⁆ = K) : Group.IsPerfect K := by
-  refine ⟨Subgroup.map_injective K.subtype_injective ?_⟩
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    h]
-
-omit [Finite Γ] in
 theorem exists_zpowers_three {W : Subgroup Γ} {x : ↥W} (hx : orderOf x = 3) :
     CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers (x : Γ)) ∧
       Nat.card (Subgroup.zpowers (x : Γ)) = 3 ∧ Subgroup.zpowers (x : Γ) ≤ W := by
   have hx' : orderOf (x : Γ) = 3 := by rw [Subgroup.orderOf_coe, hx]
-  refine ⟨isElemAbelian_zpowers ?_, by rw [Nat.card_zpowers, hx'], ?_⟩
+  refine ⟨Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ?_, by rw [Nat.card_zpowers, hx'], ?_⟩
   · rw [← hx']
     exact pow_orderOf_eq_one _
   · rw [Subgroup.zpowers_le]
@@ -139,11 +98,11 @@ theorem mem_normalizer_of_five_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * 
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (hc u hu v hv).symm
   have hZU := center_eq_bot_five eU
   have hZV := center_eq_bot_five eV
-  have hcard : Nat.card U = Nat.card V := by rw [card_five eU, card_five eV]
+  have hcard : Nat.card U = Nat.card V := by rw [Semidihedral.Principal.FiveKernel.card_eq_sixty eU, Semidihedral.Principal.FiveKernel.card_eq_sixty eV]
   have hUne : U ≠ V := by
     intro hUV
     rw [hUV, inf_idem] at hinf
-    have h1 := card_five eV
+    have h1 := Semidihedral.Principal.FiveKernel.card_eq_sixty eV
     rw [hinf, Subgroup.card_bot] at h1
     norm_num at h1
   have hDV : U ⊔ V = V ⊔ U := sup_comm U V
@@ -153,7 +112,7 @@ theorem mem_normalizer_of_five_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * 
       W.map (MulAut.conj e).toMonoidHom = W ∨ W.map (MulAut.conj e).toMonoidHom = W' := by
     intro W W' hcW hWW' hZW hsW hle
     have heD' : e ∈ Subgroup.normalizer ((W ⊔ W' : Subgroup Γ) : Set Γ) := hWW' ▸ heD
-    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_comm hcW) hsW heD' with h | h
+    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_commute hcW) hsW heD' with h | h
     · exact Or.inl h
     · right
       have hle' : W.map (MulAut.conj e).toMonoidHom ≤ W' := by
@@ -170,7 +129,7 @@ theorem mem_normalizer_of_five_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * 
   have hV'' : V.map (MulAut.conj e).toMonoidHom = U ∨ V.map (MulAut.conj e).toMonoidHom = V :=
     hV'.symm
   obtain ⟨h1, h2⟩ := map_eq_of_swap hUne (conj_conj_conj he3) hU' hV''
-  exact ⟨mem_normalizer_of_map_eq h1, mem_normalizer_of_map_eq h2⟩
+  exact ⟨LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h1, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h2⟩
 
 theorem le_or_le_of_five_five (h : DiagHyp U V E Y) (hinf : U ⊓ V = ⊥)
     (eU : ↥U ≃* alternatingGroup (Fin 5)) (eV : ↥V ≃* alternatingGroup (Fin 5)) :
@@ -215,7 +174,7 @@ theorem le_or_le_of_five_five (h : DiagHyp U V E Y) (hinf : U ⊓ V = ⊥)
       (fun v hv => Subgroup.mem_centralizer_iff.mp (hEU hx.1) v hv)
     rw [eq_one_of_center_eq_bot hZU hz hzc, eq_one_of_center_eq_bot hZV hz' hz'c, mul_one]
     exact Subgroup.one_mem _
-  have hG3 := card_mul_le_of_comm h.rank (isElemAbelian_of_le h.elem inf_le_left) hFab
+  have hG3 := card_mul_le_of_comm h.rank (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le h.elem inf_le_left) hFab
     (comm_of_centralizes h.comm inf_le_right hEU hFD)
   rw [hFcard, hEF, Subgroup.card_bot] at hG3
   omega
@@ -226,12 +185,6 @@ section FiveJ2
 
 
 variable {U V E Y : Subgroup Γ}
-
-theorem center_eq_bot_j2 {X : Type} [Group X] (e : X ≃* CFSG.Blueprint.NativeSporadic.J2) :
-    Subgroup.center X = ⊥ := by
-  have h := OuterAutomorphisms.center_map_equiv e
-  rw [KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
 
 theorem mem_normalizer_of_five_j2 (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     (eU : ↥U ≃* alternatingGroup (Fin 5)) (eV : ↥V ≃* CFSG.Blueprint.NativeSporadic.J2) {e : Γ}
@@ -244,9 +197,9 @@ theorem mem_normalizer_of_five_j2 (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
   have hV604800 : Nat.card V = 604800 :=
     (Nat.card_congr eV.toEquiv).trans KFacts.KS14.card_nativeJ2
   have heU : e ∈ Subgroup.normalizer (U : Set Γ) := by
-    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_comm hc)
+    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_commute hc)
         (isSimpleGroup_five eU) heD with h | h
-    · exact mem_normalizer_of_map_eq h
+    · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h
     · exfalso
       set Ue := U.map (MulAut.conj e).toMonoidHom with hUe
       have hUeV : Ue ≤ V := by
@@ -256,10 +209,10 @@ theorem mem_normalizer_of_five_j2 (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
           exact (Subgroup.mem_normalizer_iff.mp heD w).mp (Subgroup.mem_sup_left hw)
         exact mem_of_comm_of_center_eq_bot hc hZU haD fun u hu => (h a ha u hu).symm
       have hUe60 : Nat.card Ue = 60 := by
-        rw [hUe, Subgroup.card_map_of_injective (MulAut.conj e).injective, card_five eU]
+        rw [hUe, Subgroup.card_map_of_injective (MulAut.conj e).injective, Semidihedral.Principal.FiveKernel.card_eq_sixty eU]
       have hn : (Ue.subgroupOf V).Normal := by
         rw [Subgroup.normal_subgroupOf_iff_le_normalizer hUeV]
-        exact le_sup_right.trans (le_normalizer_map_conj (sup_le_normalizer_of_comm hc) heD)
+        exact le_sup_right.trans (le_normalizer_map_conj (sup_le_normalizer_of_commute hc) heD)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Ue.subgroupOf V) with h1 | h1
       · rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_eq_left.mpr hUeV] at h1
         rw [h1, Subgroup.card_bot] at hUe60
@@ -311,7 +264,7 @@ theorem le_or_le_of_five_j2 (h : DiagHyp U V E Y) (hinf : U ⊓ V = ⊥)
       (fun v hv => Subgroup.mem_centralizer_iff.mp hx.1.2 v hv)
     rw [eq_one_of_center_eq_bot hZU hz hzc, eq_one_of_center_eq_bot hZV hz' hz'c, mul_one]
     exact Subgroup.one_mem _
-  have hG3 := card_mul_le_of_comm h.rank (isElemAbelian_of_le h.elem inf_le_left) hFab
+  have hG3 := card_mul_le_of_comm h.rank (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le h.elem inf_le_left) hFab
     (comm_of_centralizes h.comm hEV inf_le_right hFD)
   rw [hFcard, hEF, Subgroup.card_bot] at hG3
   omega
@@ -328,11 +281,11 @@ theorem isPerfect_of_six_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hi
   set D := U ⊔ V with hDdef
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (hc u hu v hv).symm
   have hUn : (U.subgroupOf D).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_of_comm hc)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_of_commute hc)
   have hVn : (V.subgroupOf D).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_of_comm hcV
+    exact sup_le_normalizer_of_commute hcV
   have hsup' : U.subgroupOf D ⊔ V.subgroupOf D = ⊤ := by
     rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
   have hinf' : U.subgroupOf D ⊓ V.subgroupOf D = ⊥ := by
@@ -345,7 +298,7 @@ theorem isPerfect_of_six_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hi
     Y4Core.commutator_eq_self_of_inf_eq_bot hD hsup' hinf'
   have h1 := congrArg (Subgroup.map D.subtype) hUp
   rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le le_sup_left] at h1
-  exact isPerfect_of_commutator_eq h1
+  exact isPerfect_of_comm_eq_self h1
 
 theorem mem_normalizer_of_six_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     (hU : Sec4.IsTripleCover ↥U (alternatingGroup (Fin 6))) (hUp : Group.IsPerfect U)
@@ -357,12 +310,12 @@ theorem mem_normalizer_of_six_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u
   have heD' : e ∈ Subgroup.normalizer ((V ⊔ U : Subgroup Γ) : Set Γ) := by
     rw [sup_comm]
     exact heD
-  have hU1080 : Nat.card U = 1080 := card_tripleCover hU
+  have hU1080 : Nat.card U = 1080 := Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hU
   have hUq := isQuasisimple_tripleCover hUp hU
   have heV : e ∈ Subgroup.normalizer (V : Set Γ) := by
-    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_comm hcV)
+    rcases map_conj_eq_or_comm le_sup_left (sup_le_normalizer_of_commute hcV)
         (isSimpleGroup_five eV) heD' with h | h
-    · exact mem_normalizer_of_map_eq h
+    · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h
     · exfalso
       set Ve := V.map (MulAut.conj e).toMonoidHom with hVe
       have hVeU : Ve ≤ U := by
@@ -372,10 +325,10 @@ theorem mem_normalizer_of_six_five (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u
           exact (Subgroup.mem_normalizer_iff.mp heD' w).mp (Subgroup.mem_sup_left hw)
         exact mem_of_comm_of_center_eq_bot hcV hZV haD fun u hu => (h a ha u hu).symm
       have hVe60 : Nat.card Ve = 60 := by
-        rw [hVe, Subgroup.card_map_of_injective (MulAut.conj e).injective, card_five eV]
+        rw [hVe, Subgroup.card_map_of_injective (MulAut.conj e).injective, Semidihedral.Principal.FiveKernel.card_eq_sixty eV]
       have hn : (Ve.subgroupOf U).Normal := by
         rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVeU]
-        exact le_sup_right.trans (le_normalizer_map_conj (sup_le_normalizer_of_comm hcV) heD')
+        exact le_sup_right.trans (le_normalizer_map_conj (sup_le_normalizer_of_commute hcV) heD')
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hUq hn with h1 | h1
       · rw [Subgroup.subgroupOf_eq_top] at h1
         have h2 := Subgroup.card_le_of_le h1
@@ -431,7 +384,7 @@ theorem le_or_le_of_six_five (h : DiagHyp U V E Y) (hinf : U ⊓ V = ⊥)
     have h1 := Subgroup.card_le_of_le hEF
     rwa [Sec14.Item148PtRes.centerIn, Subgroup.card_map_of_injective U.subtype_injective,
       hZU3] at h1
-  have hG3 := card_mul_le_of_comm h.rank (isElemAbelian_of_le h.elem inf_le_left) hFab
+  have hG3 := card_mul_le_of_comm h.rank (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le h.elem inf_le_left) hFab
     (comm_of_centralizes h.comm hEV inf_le_right hFD)
   rw [hFcard] at hG3
   omega
@@ -451,7 +404,7 @@ theorem isPerfect_of_six_six (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
   by_contra hUp
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (hc u hu v hv).symm
   have hUV : ⁅U, V⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (le_centralizer_of_comm hcV)
+    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Quasithin.EmptyFaithfulMultiple.L1547.le_centralizer_of_comm hcV)
   have hZU := Sec14.Item148PtRes.inf_eq_centerIn_left hUV h3 hU.1
   obtain ⟨F₁, hF₁, hF₁9, hF₁Z⟩ := exists_elemAbelian_nine_inf_center_eq_bot hU hUp
   obtain ⟨F₂, hF₂, hF₂9⟩ := exists_elemAbelian_nine_tripleCover' hV
@@ -482,11 +435,11 @@ theorem mem_normalizer_of_six_six (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
   have := hD
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (hc u hu v hv).symm
   have hUn : (U.subgroupOf D).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_of_comm hc)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le_normalizer_of_commute hc)
   have hVn : (V.subgroupOf D).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_of_comm hcV
+    exact sup_le_normalizer_of_commute hcV
   have hsup' : U.subgroupOf D ⊔ V.subgroupOf D = ⊤ := by
     rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
   have hcomm' : ⁅U.subgroupOf D, V.subgroupOf D⁆ = ⊥ := by
@@ -499,8 +452,8 @@ theorem mem_normalizer_of_six_six (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
     rw [← h3, ← Subgroup.card_map_of_injective D.subtype_injective,
       Subgroup.map_inf _ _ _ D.subtype_injective, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
       Subgroup.map_subgroupOf_eq_of_le le_sup_right]
-  have hTU := isTripleCover_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : U ≤ D)).symm hU
-  have hTV := isTripleCover_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : V ≤ D)).symm hV
+  have hTU := KFacts.KS14.isTripleCover_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : U ≤ D)).symm hU
+  have hTV := KFacts.KS14.isTripleCover_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : V ≤ D)).symm hV
   set σ := D.normalizerMonoidHom ⟨e, heD⟩ with hσ
   have hσ3 : σ ^ 3 = 1 := by
     rw [hσ, ← map_pow]
@@ -510,7 +463,7 @@ theorem mem_normalizer_of_six_six (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
   have key : ∀ W : Subgroup Γ, W ≤ D → (W.subgroupOf D).map σ.toMonoidHom = W.subgroupOf D →
       e ∈ Subgroup.normalizer (W : Set Γ) := by
     intro W hWD hW
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     have h1 : σ ⟨x, hWD hx⟩ ∈ (W.subgroupOf D).map σ.toMonoidHom :=
       ⟨⟨x, hWD hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
@@ -529,7 +482,7 @@ theorem le_or_le_of_six_six (h : DiagHyp U V E Y) (h3 : Nat.card (U ⊓ V : Subg
   obtain ⟨hYU, hYV⟩ := hcon
   have hcV : ∀ v ∈ V, ∀ u ∈ U, v * u = u * v := fun v hv u hu => (h.comm u hu v hv).symm
   have hUV : ⁅U, V⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (le_centralizer_of_comm hcV)
+    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Quasithin.EmptyFaithfulMultiple.L1547.le_centralizer_of_comm hcV)
   have hZU := Sec14.Item148PtRes.inf_eq_centerIn_left hUV h3 hU.1
   have hZV := Sec14.Item148PtRes.inf_eq_centerIn_right hUV h3 hV.1
   have hUp := isPerfect_of_six_six h.comm h3 hU hV h.rank
@@ -575,7 +528,7 @@ theorem le_or_le_of_six_six (h : DiagHyp U V E Y) (h3 : Nat.card (U ⊓ V : Subg
     have h1 : z ∈ U ⊓ V := by rw [hZU]; exact mem_centerIn_of_comm hz hzc
     have h2 : z' ∈ U ⊓ V := by rw [hZV]; exact mem_centerIn_of_comm hz' hz'c
     exact (U ⊓ V).mul_mem h1 h2
-  have hG3 := card_mul_le_of_comm h.rank (isElemAbelian_of_le h.elem inf_le_left) hFab
+  have hG3 := card_mul_le_of_comm h.rank (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le h.elem inf_le_left) hFab
     (comm_of_centralizes h.comm inf_le_right hEU hFD)
   have hle1 : Nat.card (E ⊓ Subgroup.centralizer (U : Set Γ) ⊓
         (F₁.map U.subtype ⊔ F₂.map V.subtype) : Subgroup Γ) ≤
@@ -611,7 +564,7 @@ theorem le_or_le_of_six_six (h : DiagHyp U V E Y) (h3 : Nat.card (U ⊓ V : Subg
     rw [h.card, hker] at h1
     omega
   have hrange3 : IsPGroup 3 ρ.range :=
-    (isPGroup_of_isElemAbelian h.elem).of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+    (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian h.elem).of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
   have hQbot : ∀ Q ∈ {Q : Subgroup Γ | Q ≤ Y ∧ E ≤ Subgroup.normalizer (Q : Set Γ) ∧
       ¬ 3 ∣ Nat.card Q}, Q = ⊥ := by
     rintro Q ⟨hQY, hEQ, hQ3⟩

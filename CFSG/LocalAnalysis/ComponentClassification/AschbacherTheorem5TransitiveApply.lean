@@ -113,7 +113,7 @@ theorem exists_thm3_of_overlap (hC : Counterexample G D r Abar)
       rightConjugate (Subgroup.normalizer (D : Set G)) g := by
     have h := normalizer_two_subgroup_le (rightConjugate Q g) T
       (rightConjugate_tightlyEmbedded Q htight g) hT2 hTQg hT1
-    rwa [← AschbacherTheorem3.rightConjugate_normalizer, hN] at h
+    rwa [← AS81.rightConjugate_normalizer, hN] at h
   exact inf_le_left.trans (inf_le_right.trans hNT)
 
 end SectionSix

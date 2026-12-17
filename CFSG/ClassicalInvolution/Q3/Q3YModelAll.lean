@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3YModel
 public import CFSG.ClassicalInvolution.Q3.Q3YComp
 public import CFSG.ClassicalInvolution.Uniform.U3Edge
 public import CFSG.ClassicalInvolution.Asc77.AscR10D3a
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem modelPairOrCenterless3 : ModelPairOrCenterless3 := by
   · by_cases h3a : t = .PSL ∧ n = 3
     · left
       obtain ⟨rfl, rfl⟩ := h3a
-      exact Asc77.T3CII.center_sl3_eq_bot hF3
+      exact center_sl3_eq_bot hF3
     · by_cases h3b : t = .PSU ∧ n = 3
       · left
         obtain ⟨rfl, rfl⟩ := h3b

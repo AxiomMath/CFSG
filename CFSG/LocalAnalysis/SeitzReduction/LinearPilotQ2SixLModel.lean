@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGSix
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -39,7 +41,7 @@ theorem seitzLeviBar_facts_six (hset : SeitzSetting G L) {K : Type} [Field K] [C
     rw [hW₁t] at h'
     exact not_mem_of_mem_centralizer hset.center_eq_bot htC ht1 (modelToG_le e _ h')
   have hWc : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv hw
+    comm_of_sq hW₁2 hv hw
   set s : seitzBar W₁ := QuotientGroup.mk' (W₁.subgroupOf (normalizer (W₁ : Set G))) ⟨t, htN⟩
     with hs_def
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -60,8 +62,8 @@ theorem seitzLeviBar_facts_six (hset : SeitzSetting G L) {K : Type} [Field K] [C
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) _ (modelToG_le e _ (mem_subgroupOf.1 hl))
   obtain ⟨hsimp, hnonab⟩ := isSimpleGroup_seitzLeviBar hK e c hWc hLN
-  obtain ⟨hLq, hLZ⟩ := open_isQuasisimple_and_center_of_isSimpleGroup
-    (X := seitzLeviBar e c W₁) hnonab
+  obtain ⟨hLq, hLZ⟩ := RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup
+    (B := seitzLeviBar e c W₁) hnonab
   exact ⟨htW, hs, hLs, hLq, hLZ,
     lSixNOneCentralizerInput G L hset K hK e t ht hKt c W₁ hW₁c hW₁2 hW₁t htN hLN⟩
 

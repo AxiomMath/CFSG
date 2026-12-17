@@ -15,11 +15,6 @@ open scoped CFSG.ConvolutionPoints
 
 variable {τ : Tag} {k : Type} [Field k]
 
-theorem mapWord_mapWord {R S T : Type} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S)
-    (g : S →+* T) (w : List (Letter τ × R)) :
-    mapWord g (mapWord f w) = mapWord (g.comp f) w := by
-  simp [mapWord, List.map_map, Function.comp_def]
-
 variable (τ k) in
 structure WordCurve where
   D : Type
@@ -85,7 +80,7 @@ variable [IsAlgClosed k]
       G.D →+* F.D ⊗[k] G.D) G.word
   base := Algebra.TensorProduct.productMap F.base G.base
   base_eq := by
-    rw [mapWord_append, mapWord_mapWord, mapWord_mapWord, wordUnit_append, ← AlgHom.comp_toRingHom,
+    rw [mapWord_append, FiniteConjugacy.mapWord_comp, FiniteConjugacy.mapWord_comp, wordUnit_append, ← AlgHom.comp_toRingHom,
       ← AlgHom.comp_toRingHom, Algebra.TensorProduct.productMap_left,
       Algebra.TensorProduct.productMap_right, F.base_eq, G.base_eq, mul_one]
 
@@ -97,7 +92,7 @@ theorem wordUnit_mul_word
       wordUnit τ k (mapWord ((z.comp Algebra.TensorProduct.includeRight : G.D →ₐ[k] k) :
         G.D →+* k) G.word) := by
   show wordUnit τ k (mapWord _ (mapWord _ F.word ++ mapWord _ G.word)) = _
-  rw [mapWord_append, mapWord_mapWord, mapWord_mapWord, wordUnit_append]
+  rw [mapWord_append, FiniteConjugacy.mapWord_comp, FiniteConjugacy.mapWord_comp, wordUnit_append]
   rfl
 
 theorem values_mul

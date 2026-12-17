@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CZF
 public import CFSG.Quasithin.Vol2.Ch10SecC8FF
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CS
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,7 +37,7 @@ theorem normalizes_of_mem {y : G} (hyL0 : y ∈ fsuL0 T L)
     (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) :
     y ∈ Subgroup.normalizer (fsuUL T L I : Set G) ∧
       y ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-  ⟨SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+  ⟨A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer c.hyp.fsu.maximal.1) hyL0,
     SecA.mem_normalizer_inf_of_mem (SecA.le_fsuL0 T L)
       (SecA.fsuL0_le_normalizer c.hyp.fsu.maximal.1) hyL0 hyN⟩
@@ -50,13 +52,13 @@ theorem fix_V₁ {y : G} (hyL0 : y ∈ fsuL0 T L)
   set d := conjAct (fsuUL T L I) ⟨y, hyU⟩ with hd
   have hdL : d ∈ autOn L (fsuUL T L I) :=
     SecA.conjAct_mem_autOn_of_mem_fsuL0 c.h37 c.h38 c.hyp hyL0 hyU
-  have hdN := SecA.conjAct_mem_normalizer_autOn hyU hyT
-  have hdo := SecA.odd_orderOf_conjAct hyU hyo
-  have hdu : d ⟨u, hu⟩ = ⟨u, hu⟩ := Subtype.ext (by rw [hd, SecA.coe_conjAct_apply']; exact hyu)
+  have hdN := CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn hyU hyT
+  have hdo := H23P4.odd_orderOf_conjAct hyU hyo
+  have hdu : d ⟨u, hu⟩ = ⟨u, hu⟩ := Subtype.ext (by rw [hd, Ch4.G2Ru.conjAct_apply_coe]; exact hyu)
   by_cases hd1 : d = 1
   · intro v hv
     have h := congrArg (fun φ : MulAut ↥(fsuUL T L I) => ((φ ⟨v, hv⟩ : ↥(fsuUL T L I)) : G)) hd1
-    simp only [hd, SecA.coe_conjAct_apply', MulAut.one_apply] at h
+    simp only [hd, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h
     exact h
   · exfalso
     have h0 := (factNatBorelFix_holds ↥(fsuUL T L I) (autOn L (fsuUL T L I)) n hB
@@ -78,7 +80,7 @@ theorem pow_fix_V₁ {y : G} (hyL0 : y ∈ fsuL0 T L)
   set d := conjAct (fsuUL T L I) ⟨y, hyU⟩ with hd
   have hdL : d ∈ autOn L (fsuUL T L I) :=
     SecA.conjAct_mem_autOn_of_mem_fsuL0 c.h37 c.h38 c.hyp hyL0 hyU
-  have hdN := SecA.conjAct_mem_normalizer_autOn hyU hyT
+  have hdN := CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn hyU hyT
   set γ := nc.eρ.symm ⟨d, hdL⟩ with hγ
   have hγd : ((nc.eρ γ : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) = d := by
     rw [hγ, MulEquiv.apply_symm_apply]
@@ -97,14 +99,14 @@ theorem pow_fix_V₁ {y : G} (hyL0 : y ∈ fsuL0 T L)
     have h1 : orderOf γ = orderOf d := by
       rw [← MulEquiv.orderOf_eq nc.eρ γ, ← Subgroup.orderOf_coe, hγd]
     rw [h1]
-    exact SecA.odd_orderOf_conjAct hyU hyo
+    exact H23P4.odd_orderOf_conjAct hyU hyo
   have hp := pow_card_sub_one_eq_one hc hγo
   rw [hFc] at hp
   have hdp : d ^ (2 ^ n - 1) = 1 := by
     rw [← hγd, ← Subgroup.coe_pow, ← map_pow, hp, map_one, Subgroup.coe_one]
   intro v hv
   have h := congrArg (fun φ : MulAut ↥(fsuUL T L I) => ((φ ⟨v, hv⟩ : ↥(fsuUL T L I)) : G)) hdp
-  simp only [hd, ← map_pow, SecA.coe_conjAct_apply', MulAut.one_apply,
+  simp only [hd, ← map_pow, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply,
     Subgroup.coe_pow] at h
   exact h
 
@@ -113,23 +115,15 @@ theorem exists_t : ∃ t ∈ T, t ∉ Subgroup.normalizer (L : Set G) := by
   push Not at h
   exact c.hyp.not_normal h
 
-omit [Finite G] c in
-theorem conj_mem_of_mem {y t : G} (ht : t ∈ T) (hyL0 : y ∈ fsuL0 T L)
-    (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) :
-    t * y * t⁻¹ ∈ fsuL0 T L ∧ t * y * t⁻¹ ∈ Subgroup.normalizer (T0 T L : Set G) :=
-  ⟨(Subgroup.mem_normalizer_iff.mp (SecA.le_fsuM T L ht) y).mp hyL0,
-    Subgroup.mul_mem _ (Subgroup.mul_mem _ (SecA.le_normalizer_T0 T L ht) hyN)
-      (Subgroup.inv_mem _ (SecA.le_normalizer_T0 T L ht))⟩
-
 theorem fix_V₂ {t : G} (ht : t ∈ T) {y : G} (hyL0 : y ∈ fsuL0 T L)
     (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) (hyo : Odd (orderOf y)) {u : G}
     (hu : u ∈ CFSG.conjugate (fsuUL T L I) t) (hu1 : u ≠ 1) (hyu : y * u * y⁻¹ = u) :
     ∀ v ∈ CFSG.conjugate (fsuUL T L I) t, y * v * y⁻¹ = v := by
-  obtain ⟨h2L0, h2N⟩ := conj_mem_of_mem ht hyL0 hyN
+  obtain ⟨h2L0, h2N⟩ := K7.conj_mem_of_mem ht hyL0 hyN
   have h2o : Odd (orderOf (t * y * t⁻¹)) := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hyo
-  have hu' : t * u * t⁻¹ ∈ fsuUL T L I := SecA.mem_conjugate_iff.mp hu
+  have hu' : t * u * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu
   have hu1' : t * u * t⁻¹ ≠ 1 := fun h => hu1 (by
     have := congrArg (fun x => t⁻¹ * x * t) h
     simpa [mul_assoc] using this)
@@ -142,7 +136,7 @@ theorem pow_eq_one {y : G} (hyL0 : y ∈ fsuL0 T L)
     (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) (hyo : Odd (orderOf y)) :
     y ^ (2 ^ n - 1) = 1 := by
   obtain ⟨t, ht, htn⟩ := c.exists_t
-  obtain ⟨h2L0, h2N⟩ := conj_mem_of_mem ht hyL0 hyN
+  obtain ⟨h2L0, h2N⟩ := K7.conj_mem_of_mem ht hyL0 hyN
   have h2o : Odd (orderOf (t * y * t⁻¹)) := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hyo
@@ -173,7 +167,7 @@ theorem card_E₁ :
   rw [c.cV1_eq_bot] at hB
   have h := (factNatBorelFix_holds ↥(fsuUL T L I) (autOn L (fsuUL T L I)) n hB
     (autOn (T ⊓ L) (fsuUL T L I)) (SecA.isSylowTwoOf_autOn_inf c.hyp)).1
-  rwa [SecC.card_fixV_autOn_eq (fun x (hx : x ∈ T ⊓ L) => le_normalizer_fsuUL T L I hx.2)] at h
+  rwa [SecC.card_fixV_autOn_eq (fun x (hx : x ∈ T ⊓ L) => Ch10Reselect.L_le_normalizer_fsuUL T L I hx.2)] at h
 
 theorem E₁_le_E :
     fsuUL T L I ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) ≤
@@ -201,18 +195,18 @@ theorem card_E :
   set E₂ := CFSG.conjugate E₁ t with hE₂
   have hE₁E := c.E₁_le_E
   have hE₂E : E₂ ≤ omegaOneCenterOf (thompsonJ T) := fun x hx => by
-    have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_E T (T.inv_mem ht)) _).mp
-      (hE₁E (SecA.mem_conjugate_iff.mp hx))
+    have h := (Subgroup.mem_normalizer_iff.mp (CGT.PushingUpLit.BHS6.le_normalizer_omegaOneCenterOf_thompsonJ T (T.inv_mem ht)) _).mp
+      (hE₁E (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
     simpa [mul_assoc] using h
   have hcard₂ : Nat.card E₂ = Nat.card E₁ := Subgroup.card_map_of_injective (MulEquiv.injective _)
   have hinf : E₁ ⊓ E₂ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     have h1 : x ∈ CFSG.conjugate (fsuUL T L I) t :=
-      SecA.mem_conjugate_iff.mpr (SecA.mem_conjugate_iff.mp hx.2).1
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2).1
     have h2 := SecA.inf_conjugate_le_fsuCVM c.hyp ht htn ⟨hx.1.1, h1⟩
     rwa [c.fsuCVM_eq_bot] at h2
-  have hN : E₁ ≤ Subgroup.normalizer (E₂ : Set G) := SecE.le_normalizer_of_commute
+  have hN : E₁ ≤ Subgroup.normalizer (E₂ : Set G) := shift_le_normalizer_of_comm
     fun a ha b hb => A4.mul_comm_of_mem_omegaOneCenterOf (hE₁E ha) (hE₂E hb)
   have h := C5.card_sup_mul_card_inf_of_le_normalizer hN
   rw [hinf, Subgroup.card_bot, mul_one, hcard₂, c.card_E₁] at h

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCentCore
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofCent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -91,7 +94,7 @@ theorem isLThreePi_of_commutator {Z X : Type} [Group Z] [Group X] (hX : Sec13.Is
       have h2 : p ^ e = 2 := by
         have : 2 ≤ p ^ e := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)
         omega
-      obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
       apply hZ
       have := Sec13.isSolvable_projSU_two
       have hXs : Group.IsSolvable X :=
@@ -113,7 +116,7 @@ theorem pow_eq_one_iff_of_conj {π : Bool} {p f : ℕ} {Kf : Type} [Field Kf]
       ProjGenLinGroup.mk (h₀ * diagE (l ^ n) * h₀⁻¹) * m *
         (ProjGenLinGroup.mk (h₀ * diagE (l ^ n) * h₀⁻¹))⁻¹ := by
     intro m
-    rw [mulAut_pow_coe hβ n m, ← map_pow, conj_pow_gl, diagE_pow]
+    rw [conjAct_pow hβ n m, ← map_pow, conj_pow_gl, diagE_pow]
   constructor
   · intro h1
     have hs : h₀ * diagE (l ^ n) * h₀⁻¹ ∈ StatedScalars (Fin 3) Kf := by
@@ -242,12 +245,6 @@ theorem diagE_mem_glPi {π : Bool} (hK : PiField π p f K) {l : Kˣ}
     · simp
     · simp
   · exact mem_glPi_true _ _
-
-theorem det_conj_gl (h M : GL (Fin 3) K) :
-    ((h * M * h⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (M : Matrix (Fin 3) (Fin 3) K).det := by
-  rw [Units.val_mul, Units.val_mul, det_mul, det_mul, mul_comm (det (h : Matrix (Fin 3) (Fin 3) K)),
-    mul_assoc, ← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one, mul_one]
 
 end Transport
 

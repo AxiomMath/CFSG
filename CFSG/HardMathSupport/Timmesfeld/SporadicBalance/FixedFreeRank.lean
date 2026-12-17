@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -174,50 +175,13 @@ theorem inf_eq_bot_and_commute_of_odd [Finite G] {X K Y : Subgroup G} (hK : IsPG
   calc y * k = y * k * y⁻¹ * k⁻¹ * (k * y) := by group
     _ = k * y := by rw [h1, one_mul]
 
-theorem exists_conj_pow_of_factorization_eq_one {H : Type*} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] (hcard : (Nat.card H).factorization p = 1) {x y : H} (hx : orderOf x = p)
-    (hy : orderOf y = p) : ∃ g : H, ∃ k : ℕ, y = g * x ^ k * g⁻¹ := by
-  have hpx : Nat.card (Subgroup.zpowers x) = p ^ (Nat.card H).factorization p := by
-    rw [Nat.card_zpowers, hx, hcard, pow_one]
-  have hpy : Nat.card (Subgroup.zpowers y) = p ^ (Nat.card H).factorization p := by
-    rw [Nat.card_zpowers, hy, hcard, pow_one]
-  let P : Sylow p H := Sylow.ofCard (Subgroup.zpowers x) hpx
-  let Q : Sylow p H := Sylow.ofCard (Subgroup.zpowers y) hpy
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H P Q
-  have hQ : (Q : Subgroup H) = MulAut.conj g • Subgroup.zpowers x := by
-    rw [← hg, Sylow.coe_subgroup_smul, Sylow.coe_ofCard]
-  have hyQ : y ∈ (Q : Subgroup H) := by
-    rw [Sylow.coe_ofCard]
-    exact Subgroup.mem_zpowers y
-  rw [hQ] at hyQ
-  obtain ⟨t, ht, hty⟩ := (Subgroup.mem_smul_pointwise_iff_exists y (MulAut.conj g) _).1 hyQ
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  have hp0 : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  refine ⟨g, (n % (p : ℤ)).toNat, ?_⟩
-  have hn : x ^ n = x ^ ((n % (p : ℤ)).toNat) := by
-    rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hp0.ne'), ← hx, zpow_mod_orderOf]
-  rw [← hn, ← hty]
-  simp [MulAut.smul_def, MulAut.conj_apply]
-
 theorem exists_mem_conj_pow_of_factorization_eq_one [Finite G] {K : Subgroup G} {p : ℕ}
     [Fact p.Prime] (hfac : (Nat.card K).factorization p = 1) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
     (ox : orderOf x = p) (oy : orderOf y = p) : ∃ g ∈ K, ∃ k : ℕ, y = g * x ^ k * g⁻¹ := by
-  obtain ⟨g, k, e⟩ := exists_conj_pow_of_factorization_eq_one hfac
+  obtain ⟨g, k, e⟩ := exists_conj_pow_of_card hfac
     (x := (⟨x, hx⟩ : K)) (y := ⟨y, hy⟩) (by rw [Subgroup.orderOf_mk]; exact ox)
     (by rw [Subgroup.orderOf_mk]; exact oy)
   exact ⟨g, g.2, k, congrArg Subtype.val e⟩
-
-theorem card_centralizer_mulEquiv_apply {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (a : K) :
-    Nat.card (Subgroup.centralizer ({e a} : Set K')) =
-      Nat.card (Subgroup.centralizer ({a} : Set K)) := by
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact (commute_map_iff e.injective).symm
-
-theorem card_centralizer_conj_eq (g a : G) :
-    Nat.card (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) :=
-  card_centralizer_mulEquiv_apply (MulAut.conj g) a
 
 theorem centralizer_pow_eq_of_prime [Finite G] {p : ℕ} [hp : Fact p.Prime] {y : G} (hy : orderOf y = p)
     {k : ℕ} (hk : y ^ k ≠ 1) :

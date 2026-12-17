@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S5A54
 public import CFSG.Quasithin.MS93.S5A53Sp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -23,7 +27,7 @@ theorem exists_fixed_mod_of_isPGroup {P Y N : Subgroup G} (hP : IsPGroup 2 P)
     ∃ y ∈ Y, y ∉ N ∧ ∀ p ∈ P, ⁅p, y⁆ ∈ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K : Subgroup G := P ⊔ (Y ⊔ N) with hK
-  have hPYN : P ≤ Subgroup.normalizer ((Y ⊔ N : Subgroup G) : Set G) := le_normalizer_sup hPY hPN
+  have hPYN : P ≤ Subgroup.normalizer ((Y ⊔ N : Subgroup G) : Set G) := A1a.le_normalizer_sup hPY hPN
   have hK2 : IsPGroup 2 K := IsPGroup.to_sup_of_normal_right' hP hYN hPYN
   have hKN : K ≤ Subgroup.normalizer (N : Set G) :=
     sup_le hPN (sup_le hYnN Subgroup.le_normalizer)
@@ -96,14 +100,9 @@ variable {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F]
 abbrev cXL (M L : Subgroup G) : Subgroup G := Xq M ⊓ Subgroup.centralizer (L : Set G)
 
 omit [Finite G] in
-theorem commute_of_mem_Xq {x y : G} (hx : x ∈ Xq M) (hy : y ∈ Xq M) : x * y = y * x :=
-  (Subgroup.mem_centralizer_iff.1 (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hx).2 y
-    (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hy).1).symm
-
-omit [Finite G] in
 theorem commute_of_mem_pCoreOf {x y : G} (hx : x ∈ Xq M) (hy : y ∈ pCoreOf 2 M) :
     y * x = x * y :=
-  Subgroup.mem_centralizer_iff.1 (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hx).2 y hy
+  Subgroup.mem_centralizer_iff.1 (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) hx).2 y hy
 
 omit [Finite G] [Fintype F] in
 theorem NatVec.vec_mul (nv : NatVec M T L a) (u v : ↥(Uq M T L)) :
@@ -166,7 +165,7 @@ variable {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F]
 
 include h in
 theorem le_normalizer_cXL : M ≤ Subgroup.normalizer (cXL M L : Set G) :=
-  le_normalizer_inf (le_normalizer_Xq M) (le_normalizer_centralizer h.le_normalizer)
+  le_normalizer_inf' (le_normalizer_Xq M) (le_normalizer_centralizer_of_le_normalizer h.le_normalizer)
 
 omit [Finite G] in
 theorem cXL_le : cXL M L ≤ Xq M := inf_le_left
@@ -177,12 +176,6 @@ theorem mem_Uq_sup_cXL {n : G} :
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
     ((Uq_le h.L_le).trans (le_normalizer_cXL h))]
   exact Set.mem_mul
-
-omit [Finite G] in
-theorem commutatorElement_mul_left' (m₁ m₂ x : G) :
-    ⁅m₁ * m₂, x⁆ = m₁ * ⁅m₂, x⁆ * m₁⁻¹ * ⁅m₁, x⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 omit [Fintype F] in
 include h in
@@ -197,7 +190,7 @@ theorem uCoord_comm_mul (nv : NatVec M T L a) {x : G}
   have hc₂' : m₁ * c₂ * m₁⁻¹ ∈ cXL M L :=
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_cXL h hm₁) c₂).1 hc₂
   have hcomm : m₁ * c₂ * m₁⁻¹ * u₁ = u₁ * (m₁ * c₂ * m₁⁻¹) :=
-    commute_of_mem_Xq (cXL_le hc₂') (h.Uq_le_Xq hu₁)
+    S33.xq_comm (cXL_le hc₂') (h.Uq_le_Xq hu₁)
   have e : ⁅m₁ * m₂, x⁆ = (m₁ * u₂ * m₁⁻¹ * u₁) * (m₁ * c₂ * m₁⁻¹ * c₁) := by
     rw [commutatorElement_mul_left', ← e₁, ← e₂]
     calc m₁ * (u₂ * c₂) * m₁⁻¹ * (u₁ * c₁) =
@@ -246,7 +239,7 @@ theorem uCoord_comm_kerG (nv : NatVec M T L a) {x : G} (hx : x ∈ Xq M)
     have := hcomm (Subgroup.commutator_mem_commutator hκ hl)
     rw [hn, ← commutatorElement_inv]
     exact (pCoreOf 2 M).inv_mem this
-  have hnM : n ∈ M := pCoreOf_le' M hnQ
+  have hnM : n ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hnQ
   have hna : a ⟨n, hnM⟩ = 1 := ((mem_kerG a).1 (hd.pCoreOf_le_kerG h hnQ)).2
   have hn0 : uCoord nv ⁅n, x⁆ = 0 := by
     have : ⁅n, x⁆ = 1 := by
@@ -363,26 +356,6 @@ section Main
 variable {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F]
   {a : ↥M →* ↥(StatedSp 2 F)}
 
-omit [Finite G] in
-theorem le_normalizer_of_commute {N Y : Subgroup G} (h : ∀ n ∈ N, ∀ y ∈ Y, n * y = y * n) :
-    N ≤ Subgroup.normalizer (Y : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h n hn y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h n hn _ hy
-    have e1 : y = n⁻¹ * (n * y * n⁻¹) * n := by group
-    have e2 : n⁻¹ * (n * y * n⁻¹) * n = n * y * n⁻¹ := by
-      calc n⁻¹ * (n * y * n⁻¹) * n = n⁻¹ * ((n * y * n⁻¹) * n) := by group
-        _ = n⁻¹ * (n * (n * y * n⁻¹)) := by rw [← h1]
-        _ = n * y * n⁻¹ := by group
-    rw [e1, e2]
-    exact hy
-
 omit [Fintype F] in
 theorem le_normalizer_liftT (h : PUHyp M T L)
     {A₀ : Subgroup ↥(StatedSp 2 F)} (hA : candMax (imSp a T) = {A₀}) :
@@ -424,7 +397,7 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
   have hXL : ⁅Xq M, L⁆ ≤ Uq M T L := (h32 G M T L h).2.1
   have hUn := le_normalizer_Uq (T := T) h.le_normalizer
   have hNn : M ≤ Subgroup.normalizer ((Uq M T L ⊔ cXL M L : Subgroup G) : Set G) :=
-    le_normalizer_sup hUn (le_normalizer_cXL h)
+    A1a.le_normalizer_sup hUn (le_normalizer_cXL h)
   have hTJ : T ≤ Subgroup.normalizer (jOffM M T L (2 ^ k) : Set G) := by
     rcases h54 with ⟨A₀, l, hA, -, -, -, -, hJA⟩ | ⟨p, -, -, hJT⟩
     · rw [hJA]
@@ -440,9 +413,9 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
   have hQ2 : IsPGroup 2 (pCoreOf 2 M) := h.isPGroup.to_le h.pCore_le
   obtain ⟨x, hxY, hxN, hxT⟩ := exists_fixed_mod_of_isPGroup h.isPGroup
     (hQ2.to_le ((sup_le hYX hNX).trans (Xq_le_pCoreOf M)))
-    (le_normalizer_inf (h.le.trans (le_normalizer_Xq M)) (le_normalizer_centralizer hTJ))
+    (le_normalizer_inf' (h.le.trans (le_normalizer_Xq M)) (le_normalizer_centralizer_of_le_normalizer hTJ))
     (h.le.trans hNn) ((hYX.trans (Xq_le M)).trans hNn)
-    (le_normalizer_of_commute fun n hn y hy => commute_of_mem_Xq (hNX hn) (hYX hy)) hY
+    (CFSG.q_normalizes_of_comm fun n hn y hy => S33.xq_comm (hNX hn) (hYX hy)) hY
   have hxX : x ∈ Xq M := hxY.1
   have hxJ := hxY.2
   have hxM : ∀ m ∈ M, ⁅m, x⁆ ∈ Uq M T L ⊔ cXL M L := by
@@ -567,9 +540,9 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
         simp only [commutatorElement_def]
         group
       have hc1 : x * ⁅m, (u₀ : G)⁆ * x⁻¹ = ⁅m, (u₀ : G)⁆ := by
-        rw [commute_of_mem_Xq hxX (h.Uq_le_Xq hU1), mul_inv_cancel_right]
+        rw [S33.xq_comm hxX (h.Uq_le_Xq hU1), mul_inv_cancel_right]
       have hc2 : c * ⁅m, (u₀ : G)⁆ = ⁅m, (u₀ : G)⁆ * c :=
-        commute_of_mem_Xq (cXL_le hc) (h.Uq_le_Xq hU1)
+        S33.xq_comm (cXL_le hc) (h.Uq_le_Xq hU1)
       rw [hx', e2, hc1, ← e]
       calc u * c * ⁅m, (u₀ : G)⁆ = u * (c * ⁅m, (u₀ : G)⁆) := by group
         _ = u * (⁅m, (u₀ : G)⁆ * c) := by rw [hc2]
@@ -600,7 +573,7 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
           group
         rw [e]
         have hX2 := cXL_le (h₂.2 m hm)
-        rw [commute_of_mem_Xq h₁.1 hX2, mul_inv_cancel_right]
+        rw [S33.xq_comm h₁.1 hX2, mul_inv_cancel_right]
         exact (cXL M L).mul_mem (h₁.2 m hm) (h₂.2 m hm)⟩
       one_mem' := ⟨(Xq M).one_mem, fun m _ => by
         rw [commutatorElement_one_right]
@@ -611,7 +584,7 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
           group
         rw [e]
         have hX1 := cXL_le ((cXL M L).inv_mem (hy.2 m hm))
-        rw [commute_of_mem_Xq ((Xq M).inv_mem hy.1) hX1, inv_mul_cancel_right]
+        rw [S33.xq_comm ((Xq M).inv_mem hy.1) hX1, inv_mul_cancel_right]
         exact (cXL M L).inv_mem (hy.2 m hm)⟩ }
   have hYM : Y ≤ M := fun y hy => Xq_le M hy.1
   have hYn : M ≤ Subgroup.normalizer (Y : Set G) := by
@@ -639,7 +612,7 @@ theorem xq_inf_centralizer_jOffM_le (h51 : S51) (h32 : S32) (hd : IsSp4Data M T 
   have hx'L : x' ∈ Subgroup.centralizer (L : Set G) := hYC ⟨hx'X, hx'C⟩
   apply hxN
   have e : x = (u₀ : G)⁻¹ * x' := by
-    rw [hx', commute_of_mem_Xq hxX (h.Uq_le_Xq u₀.2)]
+    rw [hx', S33.xq_comm hxX (h.Uq_le_Xq u₀.2)]
     group
   rw [e]
   exact Subgroup.mul_mem_sup ((Uq M T L).inv_mem u₀.2) ⟨hx'X, hx'L⟩
@@ -652,9 +625,9 @@ open S5 in
 theorem s53_of (h51 : S51) (h32 : S32) : S53 := by
   intro G _ _ M T L h hmin hb k F _ _ a hd
   have hJM : jOffM M T L (2 ^ k) ≤ M := iSup₂_le fun E hE => (offSetM_le _ hE).trans h.le
-  have hDM : Dq M L ≤ M := inf_le_left.trans (pCoreOf_le' M)
+  have hDM : Dq M L ≤ M := inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   rw [xm_baseA_eq h, jOff_baseA h, uSub_baseA h, dSub_baseA h,
-    ← imM_inf_centralizer h.le (Xq M) hJM, ← imM_sup_of_le h (Uq_le h.L_le) hDM]
+    ← imM_inf_centralizer h.le (Xq M) hJM, ← S4A.imM_sup h (Uq_le h.L_le) hDM]
   exact imM_mono h.le (xq_inf_centralizer_jOffM_le h51 h32 hd h hmin hb)
 
 end CFSG.Quasithin.MS93

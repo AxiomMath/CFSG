@@ -50,7 +50,7 @@ theorem mem_or_mem (hE : Sec4Elem L T U₁ q) (hT₀ : IsElemAbelian 2 (T ⊓ ce
     refine mem_inf.mpr ⟨hu, mem_centralizer_singleton_iff.mpr ?_⟩
     calc u * t = t * u * t⁻¹ * t := by rw [h2]
       _ = t * u := by group
-  exact mul_mem (mem_sup_left huA) (mem_sup_right ht)
+  exact mul_mem (Subgroup.mem_sup_left huA) (Subgroup.mem_sup_right ht)
 
 theorem le_or_le (hE : Sec4Elem L T U₁ q) (hT₀ : IsElemAbelian 2 (T ⊓ centralizer (L : Set G)))
     {E : Subgroup G} (hEW : E ≤ U₁ ⊔ (T ⊓ centralizer (L : Set G))) (hE2 : ∀ x ∈ E, x * x = 1) :
@@ -58,7 +58,7 @@ theorem le_or_le (hE : Sec4Elem L T U₁ q) (hT₀ : IsElemAbelian 2 (T ⊓ cent
   by_contra hne
   push Not at hne
   obtain ⟨⟨a, haE, haU⟩, ⟨b, hbE, hbV⟩⟩ :=
-    And.intro (IsConcreteLE.not_le_iff_exists.mp hne.1) (IsConcreteLE.not_le_iff_exists.mp hne.2)
+    And.intro (not_le_iff_exists_mem_notMem.mp hne.1) (not_le_iff_exists_mem_notMem.mp hne.2)
   have haV : a ∈ gmsV L T := (hE.mem_or_mem hT₀ (hEW haE) (hE2 a haE)).resolve_left haU
   have hbU : b ∈ U₁ := (hE.mem_or_mem hT₀ (hEW hbE) (hE2 b hbE)).resolve_right hbV
   have hab := mul_mem haE hbE

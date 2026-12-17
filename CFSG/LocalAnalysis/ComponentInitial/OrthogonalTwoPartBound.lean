@@ -4,6 +4,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearArithmetic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -87,7 +89,7 @@ theorem range_le_statedOmega (hm : 3 ≤ m) {e : (Fin m ⊕ Fin m) ⊕ ρ ≃ ι
     {R : (ρ → K) → K} (hQ : IsHyperbolicSplit e Q R) :
     ((hyperbolicHom e).comp (SpecialLinearGroup.toGL (n := Fin m) (R := K))).range ≤
       StatedOmega Q := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hm
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hm
   set φ := (hyperbolicHom e).comp (SpecialLinearGroup.toGL (n := Fin m) (R := K))
   have hP : Group.IsPerfect φ.range := Group.IsPerfect.range φ
   have hle : φ.range ≤
@@ -274,20 +276,6 @@ theorem card_SL_four_dvd_plus [Finite K] {N : ℕ} (hN : 4 ≤ N) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
   obtain ⟨ψ, hψ⟩ := exists_hom_statedProj (by norm_num) (isHyperbolicSplit_plus 4 k (K := K))
   exact card_dvd_two_mul_of_four ψ hψ
-
-theorem ordProj_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
-    ordProj[2] a ≤ ordProj[2] b :=
-  Nat.le_of_dvd (Nat.ordProj_pos _ _) (Nat.ordProj_dvd_ordProj_of_dvd hb h 2)
-
-theorem two_le_ordProj_two {a : ℕ} (ha : a ≠ 0) (h : 2 ∣ a) : 2 ≤ ordProj[2] a := by
-  have := ordProj_two_le_of_dvd ha h
-  rwa [Nat.prime_two.factorization_self, pow_one] at this
-
-theorem card_SL_three [Finite K] :
-    Nat.card (SpecialLinearGroup (Fin 3) K) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) := by
-  rw [LinearFlag.card_SL_eq (by norm_num), show Finset.Icc 2 3 = {2, 3} by decide,
-    Finset.prod_pair (by norm_num)]
 
 theorem card_SL_four [Finite K] :
     Nat.card (SpecialLinearGroup (Fin 4) K) =

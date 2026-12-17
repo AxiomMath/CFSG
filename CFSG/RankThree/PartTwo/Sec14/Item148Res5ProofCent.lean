@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofFieldTools
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -302,7 +303,7 @@ theorem isInnerAut_of_psuConj_fix_involution {f : ℕ} {K : Type} [Field K]
     omega
   obtain ⟨ν, hν1, hν3⟩ := exists_cube_of_pow_three_eq_one_of_nine_dvd hcardU h9 hdet3
   have hdetz : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ζ : GL (Fin 3) K) =
-      ζ ^ 3 := Item148Rank.det_scalar_three148 ζ
+      ζ ^ 3 := det_scalar_units ζ
   refine Item148Rank.isInnerAut_psuConj_of_det_eq_cube148 A (u := ν * ζ⁻¹) ?_ ?_
   · rw [mul_pow, hν3, hε, map_mul, hdetz, inv_pow, mul_inv_cancel_right]
   · rw [mul_pow, hν1, inv_pow, hζ, inv_one, one_mul]

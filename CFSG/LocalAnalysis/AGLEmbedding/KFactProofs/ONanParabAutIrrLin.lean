@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrNice
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrIso
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -103,22 +105,13 @@ section Model
 
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
 
-theorem exists_equiv_projectiveSL {Y : Type} [Group Y] {n f : ℕ}
-    (h : StatedClassicalModel Y .PSL n 2 f) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ f ∧
-      Nonempty (Y ≃* projectiveSL n K) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  exact ⟨K, inferInstance, inferInstance, hK, ⟨(e.trans
-    (projectiveSpecialLinearGroupEquivStatedProj n K).symm).trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K)⟩⟩
-
 theorem outPTwoGen_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (h : StatedClassicalModel Y .PSL n 2 f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     OutPTwoGen Y p := by
   have hn : 2 ≤ n := h.1.2.2.1
   rcases Nat.eq_or_lt_of_le hn with rfl | hn3
   · exact OutPTwoGen.of_outPNice (outPNice_PSL_two hp h)
-  · obtain ⟨K, _, _, -, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  · obtain ⟨K, _, _, -, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
     exact OutPTwoGen.of_mulEquiv e.symm (outPTwoGen_projectiveSL hp hp2 hn3)
 
 theorem outPInner_psl_two {Y : Type} [Group Y] [Finite Y] {n : ℕ}
@@ -126,7 +119,7 @@ theorem outPInner_psl_two {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     OutPInner Y p := by
   have hn : 2 ≤ n := h.1.2.2.1
   have hn2 : n ≠ 2 := fun h2 => h.1.2.2.2.1 (by rw [h2]; rfl)
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
   exact OutPInner.of_mulEquiv e.symm
     (outPInner_projectiveSL_two hp hp2 (by simpa using hK) (by omega))
 
@@ -300,34 +293,13 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation sl
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
-theorem exists_pow_two_of_ringEquiv (σ : K ≃+* K) : ∃ j : ℕ, ∀ x : K, σ x = x ^ 2 ^ j := by
-  have := Fintype.ofFinite K
-  obtain ⟨m, hp, hm⟩ := FiniteField.card K 2
-  obtain ⟨σ₀, hσ₀, hord, hzp, -⟩ := finite_field_automorphism_fixed_field_cardinality
-    Nat.prime_two m.pos (show Nat.card K = 2 ^ (m : ℕ) by rw [Nat.card_eq_fintype_card, hm])
-  have hmem : σ ∈ Subgroup.zpowers σ₀ := hzp ▸ Subgroup.mem_top σ
-  have hfin : Finite (K ≃+* K) := Finite.of_injective (fun f : K ≃+* K => (f : K → K))
-    fun f g h => RingEquiv.ext (congrFun h)
-  obtain ⟨j, hj⟩ := (mem_powers_iff_mem_zpowers (x := σ₀) (y := σ)).2 hmem
-  refine ⟨j, ?_⟩
-  have key : ∀ (j : ℕ) (x : K), (σ₀ ^ j) x = x ^ 2 ^ j := by
-    intro j
-    induction j with
-    | zero => intro x; simp
-    | succ j ih =>
-      intro x
-      rw [pow_succ, RingAut.mul_apply, hσ₀ x, ih, ← pow_mul, pow_succ, mul_comm]
-  intro x
-  rw [← hj]
-  exact key j x
-
 theorem lin_power_map (hn : 1 ≤ n) {α : MulAut (projectiveSL n K)}
     (hαE : α ∈ semilinearAutGroup n K)
     (hα : ∀ w, w ∈ projUnitriangular n K ↔ α w ∈ projUnitriangular n K) :
     ∃ k : ℕ, ∀ b ∈ Subgroup.normalizer (projUnitriangular n K : Set (projectiveSL n K)),
       α b * (b ^ k)⁻¹ ∈ projUnitriangular n K := by
   obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.mp hαE
-  obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   have hmap : ∀ (τ : K ≃+* K) (u : SpecialLinearGroup (Fin n) K),
       (u ∈ unitriangular n K → SpecialLinearGroup.map τ.toRingHom u ∈ unitriangular n K) ∧
       (u ∈ upperTriangular n K → SpecialLinearGroup.map τ.toRingHom u ∈ upperTriangular n K) := by
@@ -439,7 +411,7 @@ theorem autScalarTorus_projectiveSL_of_mem (hn : 1 ≤ n)
     rfl
   refine AutScalarTorus.of_sylow S₁ fun α hα hinn => ?_
   have hαE := hE α hinn
-  have hiff := forall_iff_of_map_eq hα
+  have hiff := Quasithin.F112R.St84.mem_iff_of_map_eq hα
   rw [hS₁] at hiff
   obtain ⟨k, hk⟩ := lin_power_map hn hαE hiff
   refine ⟨k, fun b hb => ?_⟩
@@ -472,7 +444,7 @@ open CFSG.Assembly.LowTwoRank
 theorem autScalarTorus_psl {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (h : StatedClassicalModel Y .PSL n 2 f) : AutScalarTorus Y := by
   have hn : 2 ≤ n := h.1.2.2.1
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hK)

@@ -473,7 +473,7 @@ theorem exists_modelInvolution_of_fieldAut_involution {K : Type} [Field K] [Fint
   have hδδ : ∀ x : ρ.asModule, δE (δE x) = x := by
     intro x
     change δ (δ x) = x
-    simp only [δ, transportEnd_apply, LinearEquiv.coe_coe]
+    simp only [δ, transportEnd_apply, LinearEquiv.coe_toLinearMap]
     rw [LinearEquiv.apply_symm_apply, hdd, LinearEquiv.symm_apply_apply]
   let δe : ρ.asModule ≃ₗ[E] ρ.asModule := LinearEquiv.ofInvolutive δE hδδ
   have hδe_coe : ∀ x, δe x = δE x := fun x => rfl

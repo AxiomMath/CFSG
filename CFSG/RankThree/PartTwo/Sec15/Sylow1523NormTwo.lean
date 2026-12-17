@@ -32,6 +32,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item131bProofK
 import CFSG.RankThree.PartTwo.Sec13.Item131bProofOmega
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import Certificates.Certificate13951
+import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 
 public section
 
@@ -72,18 +73,18 @@ theorem ks1523NormTwo_holds : KS1523NormTwo := by
   refine exists_normTwo_of_mulAut X B ?_ hB hBN
   rcases hX with ⟨_, ⟨φ⟩⟩ | ⟨⟨φ⟩⟩
   · obtain ⟨ψ⟩ := KFacts.nonempty_projSL_mulEquiv 3 (GaloisField 7 1)
-    have h2 : (2 : GaloisField 7 1) ≠ 0 := two_ne_zero_of_charP (p := 7) (by norm_num)
+    have h2 : (2 : GaloisField 7 1) ≠ 0 := Chevalley.two_ne_zero_of_charP (p := 7) (by norm_num)
     have hK : Nat.card (GaloisField 7 1) % 3 = 1 := by
       norm_num [GaloisField.card 7 1 (by norm_num)]
     exact transport_fourGroup (φ.trans ψ)
       (fun E₀ hE₀ => exists_fixed_fourGroup_projectiveSL h2 hK E₀ hE₀)
   · refine transport_fourGroup φ (fun E₀ hE₀ => ?_)
     have : Finite (MulAut (alternatingGroup (Fin 7))) :=
-      Nat.finite_of_card_ne_zero (by rw [a7_card_mulAut]; norm_num)
+      Nat.finite_of_card_ne_zero (by rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]; norm_num)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hE₀
     have hdvd : 3 ^ n ∣ 5040 := by
-      rw [← hn, ← a7_card_mulAut]
+      rw [← hn, ← EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]
       exact Subgroup.card_subgroup_dvd_card E₀
     have hn2 : n ≤ 2 := by
       by_contra hlt

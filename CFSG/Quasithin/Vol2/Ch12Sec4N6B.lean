@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -165,15 +167,6 @@ theorem exists_three_cycle
           _ = v * z := by rw [hb, ht₀v]
     · exact absurd (hb.trans ha.symm) hab
 
-omit [Finite G] [IsMulCommutative ↥V] c in
-theorem pow_conj_eq {h x : G} (hx : h * x * h⁻¹ = x) (q : ℕ) : h ^ q * x * (h ^ q)⁻¹ = x := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-    calc h ^ (q + 1) * x * (h ^ (q + 1))⁻¹ = h ^ q * (h * x * h⁻¹) * (h ^ q)⁻¹ := by
-          rw [pow_succ, mul_inv_rev]; group
-      _ = x := by rw [hx, ih]
-
 theorem cube_conj {g : G} (hgz : g * z * g⁻¹ = v) (hgv : g * v * g⁻¹ = v * z) :
     g ^ 2 * z * (g ^ 2)⁻¹ = v * z ∧ g ^ 3 * z * (g ^ 3)⁻¹ = z ∧
       g ^ 3 * v * (g ^ 3)⁻¹ = v := by
@@ -209,8 +202,8 @@ theorem exists_odd (hN : ¬ Subgroup.normalizer (c.R1 : Set G) ≤ Subgroup.norm
     rw [c.M_eq, Subgroup.mem_centralizer_singleton_iff] at hyM
     have hy : g ^ 2 ^ k * z * (g ^ 2 ^ k)⁻¹ = z := by rw [hyM, mul_inv_cancel_right]
     set q := 2 ^ k / 3 with hq
-    have hzq : (g ^ 3) ^ q * z * ((g ^ 3) ^ q)⁻¹ = z := pow_conj_eq h3z q
-    have hvq : (g ^ 3) ^ q * v * ((g ^ 3) ^ q)⁻¹ = v := pow_conj_eq h3v q
+    have hzq : (g ^ 3) ^ q * z * ((g ^ 3) ^ q)⁻¹ = z := conj_pow_eq_of_conj_eq h3z q
+    have hvq : (g ^ 3) ^ q * v * ((g ^ 3) ^ q)⁻¹ = v := conj_pow_eq_of_conj_eq h3v q
     have hvzq : (g ^ 3) ^ q * (v * z) * ((g ^ 3) ^ q)⁻¹ = v * z := by
       calc (g ^ 3) ^ q * (v * z) * ((g ^ 3) ^ q)⁻¹ =
           ((g ^ 3) ^ q * v * ((g ^ 3) ^ q)⁻¹) * ((g ^ 3) ^ q * z * ((g ^ 3) ^ q)⁻¹) := by group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.N143.JACount
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -175,7 +176,7 @@ theorem exists_moved_V (hp : p.Prime) (h : JGood p A c J) (hρ : IsPSL3Cover p A
     (hζ : IsZeta p ζ) (h9 : 9 ∣ Nat.card K - 1) {m : SL3 K} {σ : Equiv.Perm (Fin 3)}
     (hm : ActsAll m σ) (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) :
     ∃ v ∈ Vof A J, ρ m * v * (ρ m)⁻¹ ≠ v := by
-  obtain ⟨ε, hε⟩ := exists_unit_orderOf_nine h9
+  obtain ⟨ε, hε⟩ := exists_orderOf_nine h9
   have hσ2 : σ 2 ≠ 2 := perm_cycle_two_ne σ hσ3 hσ1
   have hσ2' : σ⁻¹ 2 ≠ 2 := fun h2 => hσ2 (Equiv.Perm.inv_eq_iff_eq.1 h2).symm
   have hmem : ∀ X : Kˣ × Kˣ, ρ (dm X) ∈ J ⊓ Subgroup.centralizer (A : Set G) := fun X =>
@@ -289,7 +290,7 @@ theorem jLemmaA_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hf hm
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ζ, hζ⟩ := exists_isZeta hp h5 (by rw [hK]; exact hf)
   have h9K : 9 ∣ Nat.card K - 1 := by rw [hK]; exact h9
   refine ⟨jLemmaA_part1 hp h hρ hζ h9K, ?_⟩

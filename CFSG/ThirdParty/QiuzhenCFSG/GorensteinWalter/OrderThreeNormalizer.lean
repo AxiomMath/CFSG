@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicOrderThreeAutomorphism
 
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG

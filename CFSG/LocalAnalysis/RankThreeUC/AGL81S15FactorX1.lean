@@ -28,7 +28,7 @@ theorem gnC_le_centralizer_T1 (hX : GNSetting X T) (hg : IsGNPair T T₁ T₂)
   have hT1T : T₁ ≤ T := hg.le_center.trans (CFSG.Quasithin.A4.omegaOneCenterOf_le T)
   have htT : t ∈ T := hT1T ht
   have htX1 : t ∈ borelPre T Ls := t_le_borelPre hX htT
-  have htZ : t ∈ centerOf T := CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf T (hg.le_center ht)
+  have htZ : t ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (hg.le_center ht)
   have htSq : t ^ 2 = 1 := CFSG.Quasithin.A4.sq_eq_one_of_mem_omegaOneCenterOf (hg.le_center ht)
   have htSub : (⟨t, htX1⟩ : ↥(borelPre T Ls)) ∈ T.subgroupOf (borelPre T Ls) := by
     rwa [Subgroup.mem_subgroupOf]

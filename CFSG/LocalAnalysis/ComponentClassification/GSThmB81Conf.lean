@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81KLoc
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem D_le_M3 : h.D ≤ h.M3 := h.D_le_JB.trans H.JB_le_M3
 
 theorem rho_mem_inn_of_mem_K {m : ↥h.M3} (hm : (m : X) ∈ h.K) :
     H.rho m ∈ Cat8.Inn (h.K ⧸ pPrimeCore 2 h.K) := by
-  have : m = ⟨(m : X), mem_sup_left hm⟩ := rfl
+  have : m = ⟨(m : X), Subgroup.mem_sup_left hm⟩ := rfl
   rw [this, H.rho_of_mem_K hm]
   exact ⟨_, rfl⟩
 
@@ -99,7 +100,7 @@ theorem map_D_eq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, p, f, hp, hp2, hf, hK, hJ⟩ := Sec8Case.exists_params h H.case8
   have hker := H.not_two_dvd_card_ker_modelHom hCF1 hCF2
-  have hD2 : IsPGroup 2 h.D := (Six.isPGroup_S h).to_le inf_le_left
+  have hD2 : IsPGroup 2 h.D := (isPGroup_S_aux h).to_le inf_le_left
   have hle : (h.D.subgroupOf h.M3).map H.rho ≤
       (h.Q.subgroupOf h.M3).map H.rho ⊓ Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) H.rhoA := by
     refine le_inf (map_mono fun m hm => h.sec8_D_le_Q hm) ?_
@@ -119,7 +120,7 @@ theorem map_D_eq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CF
       rw [QuotientGroup.ker_mk']
       exact (Nat.prime_two.coprime_iff_not_dvd).mp (pPrimeCore_coprime_card (p := 2) (G := ↥h.J))
     rw [Sylow.coe_mapSurjective, Eight.card_map_of_isPGroup hker' R.isPGroup, hR,
-      Six.card_subgroupOf_eq, inf_eq_left.mpr inf_le_right]
+      natCard_subgroupOf_eq_inf, inf_eq_left.mpr inf_le_right]
   have hcL : Nat.card (Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) H.rhoA) =
       Nat.card (h.J ⧸ pPrimeCore 2 h.J) := by
     rw [hL0 _ p f hp hp2 hf hK _ (H.rhoA_admQ hCF1 hCF2 hJo hp hp2 hf hJ),
@@ -129,7 +130,7 @@ theorem map_D_eq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hJo : CF
         (Cat8.L0 (h.K ⧸ pPrimeCore 2 h.K) H.rhoA)) :=
     ((h.sec8_isPGroup_Q.comap_subtype.map H.rho).to_le inf_le_left).comap_subtype
   have h1 := card_le_card_sylow_of_card_eq hcL hA2 T
-  rw [Six.card_subgroupOf_eq, inf_eq_left.mpr inf_le_right, hT] at h1
+  rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr inf_le_right, hT] at h1
   exact h1
 
 end KLoc

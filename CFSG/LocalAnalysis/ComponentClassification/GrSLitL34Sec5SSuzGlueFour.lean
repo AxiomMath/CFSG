@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Lemma44SuzFourGr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzLocal
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Idx
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_kleinFour_layer_of_suz
     rw [hbot, Subgroup.card_bot] at hHcard
     omega
   have hSimple : IsSimpleGroup ↥H₀ :=
-    CFSG.GH74.GLS.Stage2.Signalizer.Odd87.isSimpleGroup_of_lieModel_l34 hLie
+    OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hLie
   have hPerf : Group.IsPerfect ↥H₀ := Subgroup.isPerfect_iff.mpr hHderiv
   have hNontrivial : Nontrivial ↥H₀ := (Subgroup.nontrivial_iff_ne_bot H₀).mpr hH0ne
   have hq : CFSG.IsQuasisimple ↥H₀ := by

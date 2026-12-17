@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSIso
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -130,7 +131,7 @@ theorem sixPhi_sq_eq_one : ∀ q ∈ CFSG.Open.pCoreOf 2 M, q * q = 1 := by
   have hyyr : y * y = r := by
     have hne : (⟨y * y, D.sq_mem_R hyQ⟩ : ↥(Rc X)) ≠ 1 := fun he => hyy1 (congrArg Subtype.val he)
     have hne' : (⟨r, hrR⟩ : ↥(Rc X)) ≠ 1 := fun he => hr1 (congrArg Subtype.val he)
-    exact congrArg Subtype.val (eq_of_card_le_two hR hne hne')
+    exact congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne hne')
   have hxR : x ∉ Rc X := by
     intro hxR
     have h1 : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = 0 := by

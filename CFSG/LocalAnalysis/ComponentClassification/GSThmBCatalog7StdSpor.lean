@@ -99,7 +99,7 @@ theorem rowSporadic
     exact hHe H c.simple c.centralizer_eq_bot hs c.b c.orderOf_b c.K c.K_le c.isPComponent_K hK
   · have h := c.ordL2sq_dvd_of_equiv (Classical.choice hs)
     rw [show Nat.card (Blueprint.NativeSporadic.Carrier .ONan) = _ from
-      CFSG.Sporadic.ON.card_ON] at h
+      CFSG.Sporadic.ON.card_ON_eq] at h
     exact ordL2sq_dvd_ON h5 h
   · have h := c.ordL2sq_dvd_of_equiv (Classical.choice hs)
     rw [show Nat.card (Blueprint.NativeSporadic.Carrier .Suz) = _ from

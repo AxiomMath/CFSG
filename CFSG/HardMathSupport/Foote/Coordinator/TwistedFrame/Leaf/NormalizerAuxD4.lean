@@ -128,7 +128,7 @@ theorem quasisimple_outer_solvable_d4_layer {L : Type} [Field L] [IsAlgClosed L]
     · exact ⟨2, Or.inr rfl, fun c => h c⟩
   obtain ⟨hs, hnc⟩ := isSimple_graphFixedRootGroup_triality Fact.out hf hK r hr σ.toRingHom hσr
   have hq : CFSG.IsQuasisimple (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
-    isQuasisimple_of_isSimpleGroup hs hnc
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   have hOut : Group.IsSolvable (Outer (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
     ⟨⟨3, (exceptional_fixed_root_group_Schreier TwistTag.D4 K σ).2 rfl⟩⟩
   have := hOut

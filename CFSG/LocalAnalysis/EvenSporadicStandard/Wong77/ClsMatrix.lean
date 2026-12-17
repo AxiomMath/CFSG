@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Wong77.ClsWords
-public import Certificates.Certificate24140
+import Certificates.Kernel.Census.Cls24140
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Wong77.ClsData
 
 public section
 
@@ -12,7 +13,7 @@ open Matrix CFSG.Blueprint
 theorem matrix_classification
     (N : NativeSporadic.Carrier .M23 →* Mat) (a : Vec) (hC : N cE = comp a)
     (hY : N hE *ᵥ e0 = e0) : ∃ i : Fin 2, N gA = stdA i ∧ N gB = stdB i := by
-  have hspec := clsCheck_spec Certificates.certificate24140
+  have hspec := clsCheck_spec CertificateChecks.KernelCensus.Cls24140.cls
   have hC23 : comp a ^ 23 = 1 := by rw [← hC, ← map_pow, cE_pow, map_one]
   obtain ⟨i, rfl⟩ := hspec.cyc a (by rw [hC23, one_mulVec])
   have hC' : N cE = cM i := hC

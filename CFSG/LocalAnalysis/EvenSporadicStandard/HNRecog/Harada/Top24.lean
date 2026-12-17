@@ -12,11 +12,6 @@ open Subgroup CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HNRecog.
 
 variable {G : Type} [Group G] {t z b z₁ : G} {S Eg T T' W0 : Subgroup G} {ι : Elem2 6 →* G}
 
-theorem isKGroupCat_of_kProper [Finite G] (hKP : Assembly.KProper Blueprint.Catalog G)
-    (H : Subgroup G) (hH : H ≠ ⊤) : SectionRank.IsKGroupCat H := by
-  exact (KCore.kProperNonab_iff_kProperAllSimple SectionRank.catalog_isoInvariant
-    SectionRank.catalog_containsAbelianSimple).mp hKP H hH
-
 theorem centralizer_ne_top [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     {a : G} (ha : orderOf a = 3) : centralizer ({a} : Set G) ≠ ⊤ := by
   intro htop

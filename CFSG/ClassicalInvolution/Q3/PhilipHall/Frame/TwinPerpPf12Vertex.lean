@@ -19,22 +19,13 @@ section Vertex
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSolvable_of_quot2 {M : Subgroup G}
-    (h2 : IsPGroup 2 (↥M ⧸ classicalInvolutionOddCore ↥M)) : Group.IsSolvable ↥M := by
-  have h1 : Group.IsSolvable (↥M ⧸ classicalInvolutionOddCore ↥M) := by
-    have := h2.isNilpotent
-    infer_instance
-  have h3 : Group.IsSolvable (classicalInvolutionOddCore ↥M) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card ↥M)
-  exact Group.isSolvable_of_subgroup_quotient (classicalInvolutionOddCore ↥M)
-
 theorem commutator_component_modOdd_of_quot2 {M : Subgroup G} {z : G}
     (hsub : IsSubnormal M (Subgroup.centralizer ({z} : Set G)))
     (h2 : IsPGroup 2 (↥M ⧸ classicalInvolutionOddCore ↥M)) {L : Subgroup (OddQuot z)}
     (hL : CFSG.IsComponent L) : ⁅L, modOdd z M⁆ = ⊥ := by
-  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsub
+  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsub
   exact (CFSG.LocalCores.component_solvable_centralizer
-    (Q3.Q3T7P24.isSolvable_modOdd_of_solvable hMC (isSolvable_of_quot2 h2))
+    (Q3.Q3T7P24.isSolvable_modOdd_of_solvable hMC (Q3.PhilipHall.Frame.FrameAEmptyPf.isSolvable_of_twoGroup_oddCore h2))
     (Q3.Q3T7P24.isSubnormal_modOdd_of_subnormal hsub)).1 L hL
 
 end Vertex
@@ -45,8 +36,8 @@ theorem hyp51VertexP_proved : Hyp51VertexP := by
   have hsub₁ := hst.cls.isSubnormal_of_uniqueInvolution hKΩ hzK
   have hsub₂ := hst.cls.isSubnormal_of_uniqueInvolution hK'Ω hzK'
   have hz1 : z ≠ 1 := hzK.ne_one
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsub₁
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsub₂
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsub₁
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsub₂
   have hx' : x ∈ Subgroup.centralizer ({z} : Set G) := hKz hxK
   have hy' : y ∈ Subgroup.centralizer ({z} : Set G) := hK'z hyK'
   have hxC : x * y ∈ Subgroup.centralizer ({z} : Set G) :=

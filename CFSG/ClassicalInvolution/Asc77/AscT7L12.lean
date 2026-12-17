@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7L10
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuModel
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_longRootU_comm_ab (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) 
     (haa : a * a = x) (hb : b ∈ R') (hbb : b * b = x') :
     ∃ R'' ∈ longRootSetU (K := K) (p := p) (f := f) (show 2 ≤ 4 by norm_num),
       ∀ r ∈ R'', (a * b) * r = r * (a * b) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨g, hRg, hR'g, hxg⟩ := twin_std_u hK hp hR hR' hne hxR hx2 hx1 hx'R' hx'2 hx'1 hc
   have hRg' : R = (R0 K p f).map (MulAut.conj g).toMonoidHom := hRg
   have hR'g' : R' = (R0' K p f).map (MulAut.conj g).toMonoidHom := hR'g
@@ -147,7 +149,7 @@ theorem twinCentralSU : TwinCentralSU p := by
   intro e hadm hp2 hq h3
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
-  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_K hq
   obtain ⟨φ, hφ⟩ := psu_model_equiv hp2 hadm
   obtain ⟨ω, hω, hσω⟩ : ∃ ω : GaloisField p (2 * e), ω * ω = -1 ∧
       unitaryInvolution (GaloisField p (2 * e)) p e ω = -ω := by
@@ -175,7 +177,7 @@ theorem twinCentralSU : TwinCentralSU p := by
   have hc : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     have hxinv : (φ x)⁻¹ = φ x := by rw [← map_inv, inv_eq_of_mul_eq_one_right hx2]
     rw [hxinv, ← map_mul, ← hcomm x hx x' hx']
-    exact (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ _).mpr hxx'
+    exact (mem_center_mulEquiv_iff φ _).mpr hxx'
   obtain ⟨R'', hR'', hcomm''⟩ := exists_longRootU_comm_ab hK hp2 hω hσω hRφ hR'φ hneφ
     (x := φ x) (x' := φ x') ⟨x, hx, rfl⟩ (by rw [← map_mul, hx2, map_one])
     (fun h => hx1 (φ.injective (h.trans (map_one φ).symm))) ⟨x', hx', rfl⟩

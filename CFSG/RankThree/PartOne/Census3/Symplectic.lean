@@ -21,7 +21,7 @@ theorem theoremThreeCase_B2 (q : PrimePower) (hv : (LieTypeIndex.B 2 q).Valid) :
     LieTypeIndex.characteristic_B 2 q
   have he : ValidLieTypeIndex.fieldExponent ⟨.B 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_B 2 q
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   have h2 := le_localRank_PSp_two (p := ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩)
     (f := ValidLieTypeIndex.fieldExponent ⟨.B 2 q, hv⟩)
     (K := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)) (by rw [hc]; exact hq) (by
@@ -40,7 +40,7 @@ theorem theoremThreeCase_C (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.C r q)
   have hrange := (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
   have hc : ValidLieTypeIndex.characteristic ⟨.C r q, hv⟩ = q.p :=
     LieTypeIndex.characteristic_C r q
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.C r q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.C r q, hv⟩
   have h4 := four_le_localRank_PSp (p := ValidLieTypeIndex.characteristic ⟨.C r q, hv⟩)
     (f := q.exponent) (K := ↥(ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩))
     (by rw [hc]; exact hrange.2) (by

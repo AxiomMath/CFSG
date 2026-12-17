@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.SeitzGeneration.ExcParabolicCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_parabolicSubgroup_G2_five {F : Type} [Field F] [Finite F] (hF : Nat
   rw [(standard_parabolic_cells Tag.G2 F).2.2.2.2.2.2 J,
     CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2,
-    CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq, hF]
+    RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum, hF]
   by_cases h0 : J = ∅
   · subst h0
     rw [CFSG.Timmesfeld.ExceptionalOrders.parabolicSum_empty]
@@ -32,7 +33,7 @@ theorem card_parabolicSubgroup_G2_five {F : Type} [Field F] [Finite F] (hF : Nat
       rw [Nat.card_fin]
       rfl
     have hpos : 0 < J.ncard :=
-      (Set.ncard_pos (Set.toFinite J)).2 (Set.nonempty_iff_ne_empty.2 h0)
+      (Set.ncard_pos (Set.toFinite J)).2 (Set.ne_empty_iff_nonempty.1 h0)
     exact Set.ncard_eq_one.1 (by omega)
   have hfilt : (Finset.univ.filter fun w : WeylGroup Tag.G2 =>
       w ∈ (coxeterSystem Tag.G2).parabolic ({i} : Set (Fin Tag.G2.rank))) =
@@ -166,7 +167,7 @@ theorem normalizer_five_not_dvd_sixtyFour {K : Type} [Field K] (hK : Nat.card K 
     exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hcardP : Nat.card ((parabolicSubgroup Tag.G2 K J).subgroupOf (adjointGroup Tag.G2 K)) =
       Nat.card (parabolicSubgroup Tag.G2 K J) :=
-    card_subgroupOf_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 K J)
+    natCard_subgroupOf_eq_natCard_of_le (parabolicSubgroup_le_adjointGroup Tag.G2 K J)
   have hdiv : Nat.card (Subgroup.normalizer (U : Set (adjointGroup Tag.G2 K))) ∣
       Nat.card (parabolicSubgroup Tag.G2 K J) := by
     rw [← hcard, ← hcardP]

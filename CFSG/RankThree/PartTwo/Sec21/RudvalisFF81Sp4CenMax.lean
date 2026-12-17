@@ -1,6 +1,8 @@
 module
 
-public import Certificates.Certificate899110
+import Certificates.Kernel.Misc.Sp4Cen.Facts
+public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenFacts
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_5
 
 public section
 
@@ -38,10 +40,6 @@ theorem inv_smul_mat4 (g : GL4) (w : Form4) :
 
 @[expose] noncomputable def Sbar : Subgroup GL4 := genSubN 4 sbGens4
 
-theorem card_GL4 : Nat.card GL4 = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem card_stab_mul4 : Nat.card (MulAction.stabilizer GL4 W0) *
     (MulAction.orbit GL4 W0).ncard = 20160 := by
   rw [← MulAction.index_stabilizer, Subgroup.card_mul_index, card_GL4]
@@ -49,7 +47,7 @@ theorem card_stab_mul4 : Nat.card (MulAction.stabilizer GL4 W0) *
 section Max
 
 
-theorem card_Sbar : Nat.card Sbar = 720 := Certificates.certificate899110.1
+theorem card_Sbar : Nat.card Sbar = 720 := CertificateChecks.KernelMisc.Sp4Cen.sp4CenFacts_kernel.1
 
 theorem stabilizer_eq4 :
     Sbar = MulAction.stabilizer GL4 W0 ∧ (MulAction.orbit GL4 W0).ncard = 28 := by
@@ -57,7 +55,7 @@ theorem stabilizer_eq4 :
     ext g
     rw [← inv_mem_iff (H := MulAction.stabilizer GL4 W0), MulAction.mem_stabilizer_iff,
       Form4.ext_iff, inv_smul_mat4]
-    exact Certificates.certificate899110.2.1 g
+    exact CertificateChecks.KernelMisc.Sp4Cen.sp4CenFacts_kernel.2.1 g
   refine ⟨hst, ?_⟩
   have h := card_stab_mul4
   rw [← hst, card_Sbar] at h
@@ -66,7 +64,7 @@ theorem stabilizer_eq4 :
 theorem sbar_le_stabilizer4 : Sbar ≤ MulAction.stabilizer GL4 W0 := stabilizer_eq4.1.le
 
 theorem sbar_max4 {Z : Subgroup GL4} (hZ : Sbar ≤ Z) : Z = Sbar ∨ Z = ⊤ :=
-  Certificates.certificate899110.2.2.1 Z hZ
+  CertificateChecks.KernelMisc.Sp4Cen.sp4CenFacts_kernel.2.2.1 Z hZ
 
 end Max
 

@@ -97,7 +97,7 @@ theorem stmt7_7_1_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
   obtain ⟨-, hVM⟩ := fsuM_le_normalizer_of_pair h711n h325 hyp hrow
   have hE61 := hypE61_of_pair h37 h38 h39 hmod h711n h325 h3228 hyp hrow
-  have hpV : IsPGroup 2 (fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hpV : IsPGroup 2 (fsuV T I) := G92.isPGroup_two_of_elem hV
   have hcV : Nat.card (fsuV T I) = 2 ^ 6 := by
     obtain ⟨htw, hnat⟩ := hrow
     obtain ⟨t, -, φ, hφN, hinf, hsup, hniso, -⟩ := exists_twist_eq hV hN hNM htw

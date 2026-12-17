@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate6147
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverBase
+import Certificates.Kernel.L34Cov.Id6147
+public import CFSG.LocalAnalysis.OddStandard.ONanIdCertInputs
 
 public section
 
@@ -17,8 +18,8 @@ structure IdCertParts : Prop where
   specs : ∀ s ∈ idSpecs, cv s.1 = cv (zword s.2.1 s.2.2.1 s.2.2.2)
 
 theorem idCertParts : IdCertParts :=
-  ⟨Certificates.certificate6147.1, Certificates.certificate6147.2.1,
-    Certificates.certificate6147.2.2⟩
+  ⟨CertificateChecks.KernelL34Cov.facts6147.1, CertificateChecks.KernelL34Cov.facts6147.2.1,
+    CertificateChecks.KernelL34Cov.facts6147.2.2⟩
 
 theorem tabRep_tgT (k : ℕ) : TabRep (tgT k) (wordPerm (tg k)) := tabRep_wordTab (tg k)
 

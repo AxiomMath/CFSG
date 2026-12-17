@@ -30,7 +30,7 @@ public theorem CFSG.lemma_14_13_a
       section14FrobeniusWithKernel M (section10Msigma M) := by
   classical
   have hMx : x ∈ section10Msigma M := by simpa using hM.2
-  have hxM : x ∈ M := section14_msigma_le M hMx
+  have hxM : x ∈ M := CFSG.section11_msigma_le M hMx
   have hNdataM := hNdata M hM
   rcases hNdataM with ⟨hR_eq, hRne, hcent, hSupp_tau2N, hTau2N_le_sigmaM,
       hbetaN, hcompN, hNF_or_P2⟩
@@ -44,7 +44,7 @@ public theorem CFSG.lemma_14_13_a
   have hnotconjNM : section12NotConjugate N M := by
     intro a hNa
     obtain ⟨r, z, hz_zpowx, _hz_mem, _hz_ne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in (G := G)
+      CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
         (B := Subgroup.zpowers x) (Subgroup.mem_zpowers x) hx
     have hrSupp : r ∈ section14ElementPrimeSupport x := by
       have hrz : r ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -66,7 +66,7 @@ public theorem CFSG.lemma_14_13_a
         simpa [hNa] using hr_sigmaM
       have hr_sigmaN' :
           r ∈ section10SigmaPrimes ((N.conjBy a).conjBy a⁻¹) :=
-        section14_sigma_mem_conjBy (L := N.conjBy a) hr_sigmaNa a⁻¹
+        CFSG.section10_sigma_conjBy (M := N.conjBy a) hr_sigmaNa a⁻¹
       simpa [section11_conjBy_inv] using hr_sigmaN'
     exact hr_not_sigmaN hr_sigmaN
   have hσdis : Disjoint (section10SigmaPrimes M) (section10SigmaPrimes N) :=
@@ -84,15 +84,15 @@ public theorem CFSG.lemma_14_13_a
     simpa [pow_one] using hQ.2
   have hQsigmaCompl : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ Q := by
     have hQsingle : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q :=
-      section8_isPiSubgroup_singleton_of_isPGroup hQp
+      CFSG.isPiSubgroup_singleton_of_isPGroup hQp
     intro p hpQ
     have hpq : p ∈ ({q} : Set Nat.Primes) := hQsingle p hpQ
     rw [Set.mem_compl_iff]
     rcases hpq with rfl
     exact hq_not_sigmaM
   obtain ⟨E, E₁₂, E₁, E₂, E₃, hEdata, hQleE⟩ :=
-    section14_exists_EData_containing
-      (G := G) (M := M) (K := Q) hMmax hQ.1 hQsigmaCompl
+    CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
+      (G := G) (M := M) (A := Q) hMmax hQ.1 hQsigmaCompl
   have hMF : M ∈ section14MFamilyF G := by
     have hxτ2N : section14ElementPrimeSupport x ⊆ section12Tau2Primes N := hSupp_tau2N
     have hxσM : section14ElementPrimeSupport x ⊆ section10SigmaPrimes M :=
@@ -100,7 +100,7 @@ public theorem CFSG.lemma_14_13_a
     have hσM_ne_betaM : section10SigmaPrimes M ≠ section10BetaPrimes M := by
       intro hσeqβ
       obtain ⟨r, z, hz_zpowx, _hz_mem, _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := Subgroup.zpowers x) (Subgroup.mem_zpowers x) hx
       have hrSupp : r ∈ section14ElementPrimeSupport x := by
         have hrz : r ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -133,7 +133,7 @@ public theorem CFSG.lemma_14_13_a
     have hM_not_P2 : M ∉ section14MFamilyP2 G := by
       intro hMP2
       have hsolvM : Group.IsSolvable M :=
-        section14_solvable_of_le_maximal (G := G) hMmax le_rfl
+        CFSG.section11_solvable_of_le_maximal (G := G) hMmax le_rfl
       obtain ⟨K, hK⟩ :=
         section14_exists_hallSubgroupIn (G := G) (H := M) hsolvM (section14KappaPrimes M)
       have hσeqβ :=
@@ -143,7 +143,7 @@ public theorem CFSG.lemma_14_13_a
     · have hMP1 : M ∈ section14MFamilyP1 G := by
         exact section14_mem_P1_of_mem_P_and_not_mem_P2 (G := G) hMP hM_not_P2
       have hsolvM : Group.IsSolvable M :=
-        section14_solvable_of_le_maximal (G := G) hMmax le_rfl
+        CFSG.section11_solvable_of_le_maximal (G := G) hMmax le_rfl
       obtain ⟨K, hK⟩ :=
         section14_exists_hallSubgroupIn
           (G := G) (H := M) hsolvM (section14KappaPrimes M)
@@ -168,7 +168,7 @@ public theorem CFSG.lemma_14_13_a
           (G := G) (M := N) (Y := Q) (p := q) hqσN hQp
       let Mstar0 : Subgroup G := N.conjBy a
       have hMstar0Max : Mstar0 ∈ section9MaximalSubgroups G := by
-        simpa [Mstar0] using section14_maximal_conjBy (G := G) hNmax a
+        simpa [Mstar0] using CFSG.section10_maximal_conjBy (G := G) hNmax a
       have hqσMstar0 : q ∈ section10SigmaPrimes Mstar0 := by
         have hσeq := section14_sigmaPrimes_conjBy (G := G) N a
         simpa [Mstar0] using (hσeq.symm ▸ hqσN)
@@ -194,7 +194,7 @@ public theorem CFSG.lemma_14_13_a
           simpa [hUniquePartner] using hmem
         exact hEq.symm
       obtain ⟨r, z, hz_zpowx, _hz_mem, _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in
+        CFSG.section12_exists_primeOrder_zpowers_in_pre
           (G := G) (B := Subgroup.zpowers x) (Subgroup.mem_zpowers x) hx
       have hrSupp : r ∈ section14ElementPrimeSupport x := by
         have hrz : r ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -293,7 +293,7 @@ public theorem CFSG.lemma_14_13_a
           (G := G) (M := N) (Y := Q) (p := q) hqσN hQp
       let Mstar0 : Subgroup G := N.conjBy a
       have hMstar0Max : Mstar0 ∈ section9MaximalSubgroups G := by
-        simpa [Mstar0] using section14_maximal_conjBy (G := G) hNmax a
+        simpa [Mstar0] using CFSG.section10_maximal_conjBy (G := G) hNmax a
       have hqσMstar0 : q ∈ section10SigmaPrimes Mstar0 := by
         have hσeq := section14_sigmaPrimes_conjBy (G := G) N a
         simpa [Mstar0] using (hσeq.symm ▸ hqσN)
@@ -338,9 +338,9 @@ public theorem CFSG.lemma_14_13_a
         have hprankN : primeRank p.val N = 1 :=
           section12_tau13_primeRank_eq_one hpτ13N
         have hprankMstar0 : primeRank p.val Mstar0 = 1 := by
-          simpa [Mstar0, section14_primeRank_conjBy_eq (G := G) N p.val a] using hprankN
+          simpa [Mstar0, CFSG.section12_primeRank_conjBy_eq_pre (G := G) N p.val a] using hprankN
         have hprank_ge : 2 ≤ primeRank p.val Mstar0 :=
-          section14_primeRank_at_least_two_of_rankTwo
+          CFSG.section12_primeRank_at_least_two_of_rankTwo
             (G := G) hA_Mstar0
         omega
       have hQ_E : Q ∈ section10PrimeOrderSubgroupsIn q E := ⟨hQleE, hQ.2⟩
@@ -430,11 +430,11 @@ public theorem CFSG.lemma_14_13_a
         calc
           (⁅A, Q⁆).conjBy (a * (n : G)) = ((⁅A, Q⁆).conjBy (n : G)).conjBy a := by
             symm
-            exact section11_conjBy_conjBy (G := G) ⁅A, Q⁆ (n : G) a
+            exact Subgroup.conjBy_conjBy (G := G) ⁅A, Q⁆ (n : G) a
           _ = ((subgroupCentralizerIn A Q).conjBy a⁻¹).conjBy a := by
             rw [hn]
           _ = subgroupCentralizerIn A Q := by
-            simpa using section11_conjBy_inv' (G := G) (subgroupCentralizerIn A Q) a
+            simpa using Subgroup.conjBy_inv' (G := G) (subgroupCentralizerIn A Q) a
       exact False.elim (h12_9b (a * (n : G)) hconj)
     · intro hpempty
       cases hpempty
@@ -442,11 +442,11 @@ public theorem CFSG.lemma_14_13_a
     let Esub : Subgroup M := E.subgroupOf M
     have hcomp : section12ComplementToMsigma M E := hEdata.1
     have hcomp' : Esub.IsComplement' (section10MsigmaSubgroup M) :=
-      section14_complement_to_msigma_isComplement' (G := G) hcomp
+      CFSG.section12_complement_to_msigma_isComplement' (G := G) hcomp
     have hMsigma_ne : section10MsigmaSubgroup M ≠ ⊥ := by
       intro hbot
       have hxsub : (⟨x, hxM⟩ : M) ∈ section10MsigmaSubgroup M := by
-        rw [← section14_msigma_subgroupOf_eq (M := M)]
+        rw [← CFSG.section12Msigma_subgroupOf_eq (M := M)]
         simpa [Subgroup.mem_subgroupOf] using hMx
       have hxbot : (⟨x, hxM⟩ : M) ∈ (⊥ : Subgroup M) := by
         simpa [hbot] using hxsub
@@ -468,7 +468,7 @@ public theorem CFSG.lemma_14_13_a
           simpa [Subgroup.mem_subgroupOf] using hy
         simpa [Esub, Subgroup.mem_subgroupOf] using hQleE hyQ
       exact hQsub_ne (le_bot_iff.mp (hQsub_le.trans (by simp [hbot])))
-    refine ⟨section14_msigma_le M, Esub, ?_⟩
+    refine ⟨CFSG.section11_msigma_le M, Esub, ?_⟩
     have hFrobSub :
         IsFrobeniusGroupWithKernelComplement (section10MsigmaSubgroup M) Esub := by
       refine
@@ -484,7 +484,7 @@ public theorem CFSG.lemma_14_13_a
         have hyCentSub :
             ((y : elementCentralizerIn (section10MsigmaSubgroup M) (e : M)) : M) ∈
               elementCentralizerIn ((section10Msigma M).subgroupOf M) (e : M) := by
-          simp [section14_msigma_subgroupOf_eq (M := M)]
+          simp [CFSG.section12Msigma_subgroupOf_eq (M := M)]
         rw [section14_elementCentralizerIn_subgroupOf_eq
             (S := M) (A := section10Msigma M) (x := (e : M))] at hyCentSub
         exact hyCentSub
@@ -521,7 +521,7 @@ public theorem CFSG.lemma_14_13_a
         corollary_14_3 (G := G) (M := M) (x := (y : G)) (x' := ((e : M) : G))
           hMmax hyMsigma hy_neG he_neG heCent he_sigma'
       obtain ⟨r, z, hzpow, _hzmem, _hzne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in
+        CFSG.section12_exists_primeOrder_zpowers_in_pre
           (G := G) (B := Subgroup.zpowers ((e : M) : G))
           (Subgroup.mem_zpowers ((e : M) : G)) he_neG
       have hrSupp : r ∈ section14ElementPrimeSupport ((e : M) : G) := by
@@ -537,7 +537,7 @@ public theorem CFSG.lemma_14_13_a
         simp [hMF.2] at hrκ
       · have hrτ2 : r ∈ section12Tau2Primes M := hτ2.1 hrSupp
         simp [hTau2_empty] at hrτ2
-    simpa [section14_msigma_subgroupOf_eq (M := M)] using hFrobSub
+    simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using hFrobSub
   exact ⟨hMF, hTau2_empty, hFrob⟩
 
 /-- Lemma 14.13(b): the chosen subgroup `N(y)` can be conjugated to `N`
@@ -558,7 +558,7 @@ public theorem CFSG.lemma_14_13_b
   classical
   have hMxσ : x ∈ section10Msigma M := by
     simpa using hM.2 (by simp)
-  have hxM : x ∈ M := section14_msigma_le M hMxσ
+  have hxM : x ∈ M := CFSG.section11_msigma_le M hMxσ
   have hxN : x ∈ N := by
     exact hN.2 (Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl x))
   have hMy : M ∈ section14MsigmaElement y := by
@@ -638,11 +638,11 @@ public theorem CFSG.lemma_14_13_b
           change
             ((((M ⊓ section14N y).conjBy g).subgroupOf N).conjBy nN).map N.subtype =
               ((M ⊓ section14N y).conjBy g).conjBy (nN : G)
-          exact section14_subgroupOf_conjBy_map_subtype hcompg.2.1 nN
+          exact CFSG.section10_subgroupOf_conjBy_map_subtype hcompg.2.1 nN
       _ = ((M ⊓ section14N y).conjBy g).conjBy nG := rfl
   have hconjInf' :
       M ⊓ N = (M ⊓ section14N y).conjBy (nG * g) := by
-    simpa [nG, section11_conjBy_conjBy] using hconjInf
+    simpa [nG, Subgroup.conjBy_conjBy] using hconjInf
   have hxMconj_inf : x ∈ (M ⊓ section14N y).conjBy (nG * g) := by
     simpa [hconjInf'] using (show x ∈ M ⊓ N from ⟨hxM, hxN⟩)
   have hxMconj : x ∈ M.conjBy (nG * g) :=
@@ -654,10 +654,10 @@ public theorem CFSG.lemma_14_13_b
   have hxMconjσ : x ∈ section10Msigma (M.conjBy (nG * g)) :=
     section14_mem_msigma_of_primeSupport_subset
       (G := G) (M := M.conjBy (nG * g))
-      (section14_maximal_conjBy (G := G) hM.1 (nG * g))
+      (CFSG.section10_maximal_conjBy (G := G) hM.1 (nG * g))
       hxMconj hxSigma_conj
   have hMconj_x : M.conjBy (nG * g) ∈ section14MsigmaElement x := by
-    refine ⟨section14_maximal_conjBy (G := G) hM.1 (nG * g), ?_⟩
+    refine ⟨CFSG.section10_maximal_conjBy (G := G) hM.1 (nG * g), ?_⟩
     intro z hz
     rcases Set.mem_singleton_iff.mp hz with rfl
     exact hxMconjσ
@@ -668,12 +668,12 @@ public theorem CFSG.lemma_14_13_b
     hSharp (M.conjBy (nG * g)) hMconj_x M hM
   have hcNx : (c : G) ∈ elementCentralizerIn (section10Msigma N) x := by
     simpa [hR_eq] using c.property
-  have hcN : (c : G) ∈ N := section14_msigma_le N hcNx.1
+  have hcN : (c : G) ∈ N := CFSG.section11_msigma_le N hcNx.1
   have hMfix : M.conjBy ((c : G) * (nG * g)) = M := by
     calc
       M.conjBy ((c : G) * (nG * g)) = (M.conjBy (nG * g)).conjBy (c : G) := by
         symm
-        exact section11_conjBy_conjBy (G := G) M (nG * g) (c : G)
+        exact Subgroup.conjBy_conjBy (G := G) M (nG * g) (c : G)
       _ = M := hcEq.symm
   have hMnorm :
       Subgroup.normalizer (M : Set G) = M :=
@@ -681,7 +681,7 @@ public theorem CFSG.lemma_14_13_b
       (G := G) hM.1 hMxσ hx
   have hmM : (c : G) * nG * g ∈ M := by
     have hmNorm : ((c : G) * (nG * g)) ∈ Subgroup.normalizer (M : Set G) :=
-      section14_mem_normalizer_of_conjBy_eq (G := G) (H := M) hMfix
+      CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := M) hMfix
     simpa [hMnorm, mul_assoc] using hmNorm
   have hnNorm : nG ∈ Subgroup.normalizer (N : Set G) :=
     Subgroup.le_normalizer nN.property
@@ -692,13 +692,13 @@ public theorem CFSG.lemma_14_13_b
     (section14N y).conjBy ((c : G) * nG * g) =
         ((section14N y).conjBy g).conjBy ((c : G) * nG) := by
           simpa [mul_assoc] using
-            (section11_conjBy_conjBy (G := G) (section14N y) g ((c : G) * nG)).symm
+            (Subgroup.conjBy_conjBy (G := G) (section14N y) g ((c : G) * nG)).symm
     _ = N.conjBy ((c : G) * nG) := by rw [hgN]
     _ = (N.conjBy nG).conjBy (c : G) := by
           simpa [mul_assoc] using
-            (section11_conjBy_conjBy (G := G) N nG (c : G)).symm
+            (Subgroup.conjBy_conjBy (G := G) N nG (c : G)).symm
     _ = N.conjBy (c : G) := by
-          rw [section11_conjBy_eq_of_mem_normalizer (H := N) hnNorm]
-    _ = N := section11_conjBy_eq_of_mem_normalizer (H := N) hcNorm
+          rw [CFSG.conjBy_eq_of_mem_normalizer_local (H := N) hnNorm]
+    _ = N := CFSG.conjBy_eq_of_mem_normalizer_local (H := N) hcNorm
 
 end Section14

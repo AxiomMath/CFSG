@@ -6,6 +6,8 @@ public import CFSG.CharacterTheory.Wreathed.OriginalStationarityCoverageCriterio
 public import CFSG.CharacterTheory.Wreathed.ComponentCoverFactorizations
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreOrderSupport
 public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverage
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,37 +64,6 @@ theorem commute_of_inverted_mem_normalizer {x u w : G} (hw : Odd (orderOf w))
     _ = w' * (w'⁻¹ * u * w') * w' := by rw [heq]
     _ = u * (w' * w') := by group
 
-theorem normalizer_zpowers_le_pow (u : G) (k : ℕ) :
-    Subgroup.normalizer (Subgroup.zpowers u : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers (u ^ k) : Set G) := by
-  have hsub : ∀ g ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G),
-      ∀ h ∈ Subgroup.zpowers (u ^ k), g * h * g⁻¹ ∈ Subgroup.zpowers (u ^ k) := by
-    intro g hg h hh
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp
-      ((Subgroup.mem_normalizer_iff.mp hg u).mp (Subgroup.mem_zpowers u))
-    have : g * (u ^ k) ^ j * g⁻¹ = ((u ^ k) ^ j) ^ i := by
-      rw [← MulAut.conj_apply, map_zpow, map_pow, MulAut.conj_apply, ← hi, ← zpow_natCast,
-        ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_mul, ← zpow_mul]
-      ring_nf
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.zpow_mem_zpowers _ _) _
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hsub g hg h, fun hgh => ?_⟩
-  have := hsub g⁻¹ (Subgroup.inv_mem _ hg) _ hgh
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_zpowers_of_conj {g u : G} (h : g * u * g⁻¹ = u ∨ g * u * g⁻¹ = u⁻¹) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [MonoidHom.map_zpowers]
-  change Subgroup.zpowers (g * u * g⁻¹) = _
-  rcases h with h | h
-  · rw [h]
-  · rw [h, Subgroup.zpowers_inv]
-
 theorem confined_of_prime_order [Finite G] (K B : Subgroup G)
     (h : ∀ v ∈ B, (orderOf v).Prime → Subgroup.normalizer (Subgroup.zpowers v : Set G) ≤ K)
     {u : G} (hu : u ∈ B) (hu1 : u ≠ 1) :
@@ -104,7 +75,7 @@ theorem confined_of_prime_order [Finite G] (K B : Subgroup G)
     orderOf_pow_orderOf_div (orderOf_pos u).ne' hrdvd
   have hle := (normalizer_zpowers_le_pow u (orderOf u / r)).trans
     (h _ (B.pow_mem hu _) (by rw [hv]; exact hr))
-  exact ⟨hle, (ConfinedOddCore.centralizer_singleton_le_normalizer_zpowers u).trans hle⟩
+  exact ⟨hle, (ggCentralizer_le_normalizer_zpowers u).trans hle⟩
 
 theorem exists_inverted_centralizing_witness [Finite G] (T : Subgroup G) [IsKleinFour T]
     {x y : G} (hxT : x ∈ T) (hyT : y ∈ T) (hx : x ≠ 1) (hy : y ≠ 1) (hxy : x ≠ y)
@@ -221,7 +192,7 @@ theorem factorization_set (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) 
       ((Subgroup.normalizer (U : Set G) ⊓
         Subgroup.centralizer ({wreathModelHom S e (Original.x (2 ^ n))} : Set G) :
           Subgroup G) : Set G) = (Subgroup.normalizer (U : Set G) : Set G) := by
-  rw [← CFSG.Semidihedral.StationaryOddLocalization.original_oddCore_eq_twoPrimeCore]
+  rw [← ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   exact h.2.2.2.1.symm
 
 omit [Finite G] in
@@ -445,7 +416,7 @@ theorem inverted_factor
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
     exact (hcomm j hj r hr).symm
-  have hRodd : Odd (Nat.card (centralizerOddCore n S e)) := weakClosure_oddCore_card _
+  have hRodd : Odd (Nat.card (centralizerOddCore n S e)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   obtain ⟨B, hBset, hBR, hBab, hBchar, hBhall, hBn, hBsup, hBinf, hBN, hBE⟩ :=
     commuting_normal_factors_control_odd_inverted_subgroups J (centralizerOddCore n S e) hJR
       (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hRodd) hRodd hidx yN hy2

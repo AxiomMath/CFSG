@@ -20,16 +20,11 @@ omit [Finite G] in
 theorem Mbar_eq_barSub {A : Subgroup G} (hA : IsElemAbelian 2 A) (N : Subgroup G) :
     Mbar N (⊥ : Subgroup G) A hA = barSub (⊥ : Subgroup G) A hA N := rfl
 
-theorem N_le_stabTil_of_le_normalizer {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
-    {A : Subgroup G} (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
-    c.N ≤ stabTil (⊥ : Subgroup G) A :=
-  le_inf hAN (by rw [Subgroup.normalizer_eq_top]; exact le_top)
-
 theorem isSylowIn_T_Mbar {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hA : IsElemAbelian 2 A)
     (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
     IsSylowIn 2 (barSub (⊥ : Subgroup G) A hA D.T) (Mbar c.N (⊥ : Subgroup G) A hA) := by
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hTN : D.T ≤ c.N := Ctx23L.T_le_N c
   have hS : IsSylowIn 2 (D.T ⊓ c.N) c.N :=
     Ctx23L.isSylowIn_inf_of_le_normalizer (N := c.N) (hTN.trans Subgroup.le_normalizer)
@@ -40,7 +35,7 @@ theorem isKGroup_Mbar {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch) (h208 :
     (h1930 : H1930 D) {A : Subgroup G} (hA : IsElemAbelian 2 A)
     (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
     CFSG.Open.IsKGroup ↥(Mbar c.N (⊥ : Subgroup G) A hA) := by
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hNtop : c.N ≠ ⊤ := (Ctx23L.N_facts c h208 h1930).2.2.2.1
   simpa [Mbar_eq_barSub hA c.N] using isKGroup_barSub c hA hNstab hNtop
 
@@ -80,7 +75,7 @@ theorem barSub_K_ne_bot {A K : Subgroup G} (hA : IsElemAbelian 2 A)
 
 theorem Hinf_eq_self_of_perfect {X : Type} [Group X] [Finite X] (H : Subgroup X)
     (hperf : ⁅H, H⁆ = H) : Hinf H = H :=
-  le_antisymm (uc22p21c_Hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
+  le_antisymm (uc22s209_hinf_le H) (uc22p21c_le_Hinf le_rfl hperf)
 
 theorem Hinf_barSub_K_eq {A K : Subgroup G} (hA : IsElemAbelian 2 A)
     {Y : Subgroup (MulAut (Vtil (⊥ : Subgroup G) A hA))}
@@ -96,7 +91,7 @@ theorem barSub_eq_iSup_conj {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
       ⨆ t ∈ barSub (⊥ : Subgroup G) A hA D.T,
         (barSub (⊥ : Subgroup G) A hA K).map (MulAut.conj t).toMonoidHom := by
   classical
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
     ((CFSG.Quasithin.A3.subnormal_le hK.1).trans (Ctx23L.L_le_N c)).trans hNstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A :=
@@ -227,7 +222,7 @@ theorem Ctx23L.fourteen_five {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
       (barSub (⊥ : Subgroup G) A hA K).map (MulAut.conj t).toMonoidHom) = ⊥ := by
     rw [← barSub_eq_iSup_conj c hA hAN hK hgen]
     exact fixV_barSub_eq_bot c hA hAV hAN
-  exact h145 (Vtil (⊥ : Subgroup G) A hA) (s15_Infra_vtil_sq_eq_one ⊥ A hA)
+  exact h145 (Vtil (⊥ : Subgroup G) A hA) (PartTwo.s15_LP_vtil_sq_eq_one ⊥ A hA)
     (Mbar c.N (⊥ : Subgroup G) A hA) (barSub (⊥ : Subgroup G) A hA K)
     (barSub (⊥ : Subgroup G) A hA D.T) (barSub (⊥ : Subgroup G) A hA P) e c.n
     hKgroup' hO2 hirr hcomp hTY hTsyl hfix hncard hshape hPle hPpar hHinfPne hnorm hcomm hnParam

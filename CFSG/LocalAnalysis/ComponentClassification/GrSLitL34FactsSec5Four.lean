@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -189,10 +191,6 @@ theorem IsQSetting.comm_of_Z0
       (Commute.mul_right (show Commute z (e₄ ^ i' * e₈ ^ j') from (hzc _).symm) (hzc' z))
   exact hc'.eq
 
-private theorem commutator_le_self₀ (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem commutatorFourGroupStrengthened :
     ∀ (G : Type) [Group G] [Finite G] (K P : Subgroup G),
       (hK : ⁅K, K⁆ = K) → (hL : IsL34Type (K ⧸ Open.fusionZStar K)) →
@@ -299,7 +297,7 @@ theorem commutatorFourGroupStrengthened :
     rw [map_mul, map_mul]
     exact mul_self_Z0 (hY0 hy)
   · obtain ⟨u, hu, huK, hq⟩ := exists_commutator_over hQ hT (hY0 hy)
-    have huP : u ∈ P := commutator_le_self₀ P hu
+    have huP : u ∈ P := sd_commutator_self_le P hu
     have hv : u⁻¹ * y ∈ P ⊓ zStarIn K := by
       refine ⟨P.mul_mem (P.inv_mem huP) (hYP hy), (mem_zStarIn_iff (hP.1 (P.mul_mem
         (P.inv_mem huP) (hYP hy)))).2 ?_⟩
@@ -307,8 +305,8 @@ theorem commutatorFourGroupStrengthened :
       have e1 : (⟨u⁻¹ * y, hP.1 (P.mul_mem (P.inv_mem huP) (hYP hy))⟩ : K) =
           (⟨u, huK⟩ : K)⁻¹ * ⟨y, hP.1 (hYP hy)⟩ := rfl
       rw [e1, map_mul, map_mul, map_inv, map_inv, hq, inv_mul_cancel]
-    have hv' : u⁻¹ * y ∈ ⁅P, P⁆ ⊔ (P ⊓ zStarIn K) := mem_sup_right hv
-    have := mul_mem (mem_sup_left hu) hv'
+    have hv' : u⁻¹ * y ∈ ⁅P, P⁆ ⊔ (P ⊓ zStarIn K) := Subgroup.mem_sup_right hv
+    have := mul_mem (Subgroup.mem_sup_left hu) hv'
     rwa [mul_inv_cancel_left] at this
   · have hyZ0 : q (jq K ⟨y, hP.1 hyP⟩) ∈ Z0 := by
       refine (mem_Z0_iff_comm hP hqsurj hqker hT hyP).2 fun w hw => ?_

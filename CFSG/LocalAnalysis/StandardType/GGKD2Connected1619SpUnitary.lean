@@ -60,8 +60,10 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -74,12 +76,6 @@ open CFSG.LieType.SemisimpleCentralizers.Held
 open CFSG.LocalAnalysis.ComponentInitial
 
 noncomputable section
-
-private theorem ltrspb3b_factorization_504 : (504 : ℕ).factorization 2 = 3 := by
-  rw [show (504 : ℕ) = 2 ^ 3 * 63 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (p := 2) (n := 3) (by norm_num : Nat.Prime 2),
-    Nat.factorization_eq_zero_of_not_dvd (p := 2) (n := 63) (by norm_num : ¬ 2 ∣ 63), add_zero]
 
 private theorem ltrspb3b_arith {r n : ℕ} (hr : 1 ≤ r)
     (h : n * (r * (r - 1) / 2) = 3) : r = 2 ∨ r = 3 := by
@@ -128,13 +124,6 @@ private theorem ltrspb3b_component_heldSU {r Q : ℕ} {E : Type} [Field E] [Fini
     SUComponentsTrivial_holds r Q E τ hτ hcard hτQ _
       (isComponentOf_subgroupOf_top_of hcomp)
   exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
-
-private theorem ltrspb3b_isComponentOf_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    {L K : Subgroup G} (hL : CFSG.Open.IsComponentOf L K) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono hL.1, CFSG.Open.IsSubnormal.map e.toMonoidHom hL.2.1, ?_⟩
-  exact CFSG.Open.IsQuasisimple.of_mulEquiv
-    (Subgroup.equivMapOfInjective L e.toMonoidHom e.injective).symm hL.2.2
 
 private theorem ltrspb3b_heldGU_two_conj_eq_heldSU {E : Type} [Field E] [Finite E] [CharP E 2]
     {τ : E ≃+* E} {hτ : ∀ x, τ (τ x) = x}
@@ -205,30 +194,6 @@ end
 
 public section
 
-private theorem ltrspb4_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x : G | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have hba : b * a' = a' * b := (hcomm a' ha' b hb).symm
-        calc (a * b) * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hba]
-          _ = (a * a') * (b * b') := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hba : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ :=
-          (hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := hba }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBP : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  exact sup_le hAP hBP hx
-
 private theorem ltrspb4_isComponentOf_map_subtype {G : Type*} [Group G] {K : Subgroup G}
     {L : Subgroup ↥K} (h : CFSG.Open.IsComponentOf L ⊤) :
     CFSG.Open.IsComponentOf (L.map K.subtype) K := by
@@ -284,7 +249,7 @@ theorem spUnitaryBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K
       rw [Set.mem_singleton_iff] at hz
       subst hz
       exact hxy)
-  obtain ⟨a, ha, b, hb, hab⟩ := ltrspb4_mem_sup_of_commute hcomm hyY
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hyY
   have hcompA₂ : CFSG.Open.IsComponentOf C A₂ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open C A₂).mp
       (hC.of_le_of_le hle (le_sup_right.trans hY.le))
@@ -342,7 +307,7 @@ theorem spUnitaryBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K
     rw [← Nat.card_congr eSUq.toEquiv]
     exact hcard504
   obtain ⟨e, he1, heK⟩ :=
-    CFSG.SeitzReduction.LinearPilot.exists_natCard_eq_two_pow_of_charP K
+    RankOneXfer.ggCard_eq_two_pow K
   have hE' : Nat.card E = (2 ^ e) ^ 2 := by rw [hE, heK]
   have hUF : UnitaryFieldData 2 e E :=
     ⟨Nat.prime_two, he1, by rw [hE', ← pow_mul, Nat.mul_comm e 2]⟩
@@ -374,9 +339,9 @@ theorem spUnitaryBlock_action {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K
           (p := 2) (n := Nat.card (Subgroup.center ↥(heldSU r E τ hτ))) (by
             intro hdvd
             exact (Nat.not_even_iff_odd.mpr hcenterOdd) (even_iff_two_dvd.mpr hdvd))
-      rw [hcard, Nat.factorization_mul hQnz hZnz, Finsupp.add_apply, hZfac, add_zero]
+      rw [hcard, Nat.factorization_mul hQnz hZnz, add_apply, hZfac, add_zero]
     rw [hcenter, hQ]
-    exact ltrspb3b_factorization_504
+    exact CFSG.ltromm_factorization_504
   have h504dvd : 504 ∣ Nat.card (heldSU r E τ hτ) := by
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center ↥(heldSU r E τ hτ))

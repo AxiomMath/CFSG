@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Commute33Odd
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
 import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,9 +113,9 @@ theorem commutator_mem_oddCore (hS : A ∈ partTwoS G) (h : PairFacts A E U c L)
   set O := inSubgroup (pPrimeCore 2) θ with hO
   set P := Commute33Steps.oddTwoCore θ with hP
   have : (aschbacherSolvableCore 3 L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic L
+    Sec14.Ronan148B.PS.theta_characteristic L
   have hNθ : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (θ : Set G) :=
-    SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L _
+    normalizer_le_normalizer_map_characteristic L _
   have hNO : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (O : Set G) :=
     hNθ.trans (Commute33Steps.normalizer_le_normalizer_oddCore θ)
   have hNP : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (P : Set G) :=
@@ -248,33 +252,12 @@ end Theta
 
 section Lift
 
-omit [Finite G] in
-theorem mem_normalizer_sup_of' [Finite G] {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : ∀ x ∈ H₁, g * x * g⁻¹ ∈ H₁ ⊔ H₂) (h₂ : ∀ x ∈ H₂, g * x * g⁻¹ ∈ H₁ ⊔ H₂) :
-    g ∈ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  have hle : H₁ ⊔ H₂ ≤ (H₁ ⊔ H₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => h₁ x hx) (fun x hx => h₂ x hx)
-  exact Subgroup.mem_normalizer_fintype fun x hx => hle hx
-
 theorem normalizer_le_normalizer_theta (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) : Set G) := by
   have : (aschbacherSolvableCore 3 L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic L
-  exact SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L _
-
-theorem theta_le_thetaQuotCentralizer (L : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) L ≤ Sec4.thetaQuotCentralizer L := by
-  intro t ht
-  have htL : t ∈ L := Subgroup.map_subtype_le _ ht
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨Subgroup.le_normalizer htL, fun l hl => ?_⟩
-  have h1 : l⁻¹ * t * l ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-    have := (Subgroup.mem_normalizer_iff.mp
-      (normalizer_le_normalizer_theta L (Subgroup.le_normalizer (L.inv_mem hl))) t).mp ht
-    rwa [inv_inv] at this
-  have e : l⁻¹ * (t * l * t⁻¹) = (l⁻¹ * t * l) * t⁻¹ := by group
-  rw [e]
-  exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ ht)
+    Sec14.Ronan148B.PS.theta_characteristic L
+  exact normalizer_le_normalizer_map_characteristic L _
 
 theorem barAct_eq_one_of_mem {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
     (hK : g ∈ Sec4.thetaQuotCentralizer L) : barAct L ⟨g, hg⟩ = 1 := by
@@ -288,22 +271,13 @@ theorem barAct_mk {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : 
       ((⟨g * l * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg l).mp l.2⟩ : L) : lBar L) :=
   rfl
 
-theorem barAct_of_mem {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    barAct L ⟨l, Subgroup.le_normalizer hl⟩ = MulAut.conj ((⟨l, hl⟩ : L) : lBar L) := by
-  ext z
-  induction z using QuotientGroup.induction_on with
-  | H m =>
-    simp only [barAct, MonoidHom.comp_apply, Sec4.thetaQuotMulAut_mk, MulAut.conj_apply,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv]
-    congr 1
-
 theorem mem_theta_of_mem_thetaQuotCentralizer {L : Subgroup G}
     (hZ : Subgroup.center (lBar L) = ⊥) {l : G} (hl : l ∈ L)
     (hK : l ∈ Sec4.thetaQuotCentralizer L) : l ∈ inSubgroup (aschbacherSolvableCore 3) L := by
   have h1 := barAct_eq_one_of_mem (Subgroup.le_normalizer hl) hK
-  rw [barAct_of_mem hl] at h1
+  rw [Hering214Even.barAct_of_mem_split hl] at h1
   have h2 : ((⟨l, hl⟩ : L) : lBar L) = 1 :=
-    conj_injective_of_center_eq_bot hZ (h1.trans (map_one _).symm)
+    conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
   rw [QuotientGroup.eq_one_iff] at h2
   exact ⟨_, h2, rfl⟩
 
@@ -368,7 +342,7 @@ theorem exists_lift_centralizer (hS : A ∈ partTwoS G) (h : PairFacts A E U c L
   set φ : U →* MulAut (lBar L) := (barAct L).comp (Subgroup.inclusion h.UN) with hφ
   have hφu : ∀ u : U, φ u = barAct L ⟨u, h.UN u.2⟩ := fun u => rfl
   set z₀ : lBar L := ((⟨x₀, hx₀L⟩ : L) : lBar L) with hz₀
-  have hτz₀ : τ = MulAut.conj z₀ := by rw [← hx₀τ, ← barAct_of_mem hx₀L]
+  have hτz₀ : τ = MulAut.conj z₀ := by rw [← hx₀τ, ← Hering214Even.barAct_of_mem_split hx₀L]
   have hZφ : ∀ g : U, ∀ n ∈ Subgroup.center (lBar L), φ g n ∈ Subgroup.center (lBar L) := by
     intro g n hn
     rw [Subgroup.mem_center_iff] at hn ⊢
@@ -390,7 +364,7 @@ theorem exists_lift_centralizer (hS : A ∈ partTwoS G) (h : PairFacts A E U c L
     intro g
     rw [QuotientGroup.eq]
     refine hconj _ _ ?_
-    rw [← KFacts.mul_mulAutConj_mul_inv, ← hτz₀]
+    rw [← Fischer.mul_conj_mul_inv, ← hτz₀]
     have hc := hτU (φ g) (mem_barImage_iff.mpr ⟨g, h.UN g.2, g.2, rfl⟩)
     rw [← hc]
     group
@@ -409,7 +383,7 @@ theorem exists_lift_centralizer (hS : A ∈ partTwoS G) (h : PairFacts A E U c L
     rw [hτz₀, h1, h2, mul_one]
   obtain ⟨⟨x₁, hx₁L⟩, hx₁⟩ := QuotientGroup.mk_surjective z'
   have hx₁τ : barAct L ⟨x₁, Subgroup.le_normalizer hx₁L⟩ = τ := by
-    rw [barAct_of_mem hx₁L, hτz']
+    rw [Hering214Even.barAct_of_mem_split hx₁L, hτz']
     exact congrArg MulAut.conj hx₁
   obtain ⟨k, a, hka, hkτ⟩ := exists_pow_isPGroup_three (barAct L)
     ⟨x₁, Subgroup.le_normalizer hx₁L⟩ (by rw [hx₁τ]; exact hτ3)
@@ -583,7 +557,7 @@ theorem exists_lift_centralizer (hS : A ∈ partTwoS G) (h : PairFacts A E U c L
       _ = o * x * o⁻¹ * u := by rw [h1]
   refine mem_barImage_iff.mpr ⟨o * x * o⁻¹, Subgroup.le_normalizer hyL, ⟨hyL, hyC⟩, ?_⟩
   have ho1 : barAct L ⟨o, Subgroup.le_normalizer hoL⟩ = 1 :=
-    barAct_eq_one_of_mem _ (theta_le_thetaQuotCentralizer L hoθ)
+    barAct_eq_one_of_mem _ (Sec13.RonanStep131b.s1gen_theta_le_quot L hoθ)
   have e : (⟨o * x * o⁻¹, Subgroup.le_normalizer hyL⟩ : N) =
       ⟨o, Subgroup.le_normalizer hoL⟩ * ⟨x, hxN⟩ * (⟨o, Subgroup.le_normalizer hoL⟩ : N)⁻¹ := rfl
   rw [e, map_mul, map_mul, map_inv, ho1, one_mul, inv_one, mul_one, hkτ]
@@ -666,7 +640,7 @@ theorem starO2 (hS : A ∈ partTwoS G) (h : PairFacts A E U c L)
   have hInnL : Inn ≤ barImage L L := by
     rintro _ ⟨z, rfl⟩
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective z
-    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, barAct_of_mem l.2⟩
+    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, Hering214Even.barAct_of_mem_split l.2⟩
   have hH₃H : H₃ ≤ H := (Subgroup.closure_le _).mpr fun τ hτ => hτ.1
   have hHH₃ : H ≤ Subgroup.normalizer (H₃ : Set (MulAut (lBar L))) := by
     intro g hg

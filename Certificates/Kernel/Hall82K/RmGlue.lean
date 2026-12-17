@@ -5,6 +5,7 @@ public import Certificates.Kernel.Hall82K.EnumGlue
 public import Certificates.Kernel.Hall82K.Rm
 public import Certificates.Kernel.Hall82K.Bridge
 public import CFSG.CGT.Hall82.DModelFacts
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -17,10 +18,6 @@ theorem impB_of {a b : Bool} (h : a = true → b = true) : P.impB a b = true := 
   cases a
   · rfl
   · exact h rfl
-
-theorem andB_of {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  subst ha
-  exact hb
 
 theorem beqB_eq82 {a b : Bool} (h : beqB a b = true) : a = b := by
   cases a <;> cases b
@@ -45,11 +42,6 @@ theorem inU_iff (v : Fin 64) : InHallU v ↔ inUK v.val = true := by
   have h := beqB_eq82 ((allN_iff _ _).1 ch840003u0 v.val v.2)
   change v.val ∈ hallU0List ↔ _
   rw [← memL_iff82, h]
-
-theorem bitN_eq82 (v j : ℕ) : bitN v j = if v.testBit j then 1 else 0 := by
-  change (v >>> j) &&& 1 = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ j) with h | h <;> simp [h]
 
 def maskOf (p : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
@@ -80,7 +72,7 @@ theorem testBit_maskOf (p : ℕ → Bool) : ∀ n, ∀ e < n, (maskOf p n).testB
 
 theorem inM_maskOf (p : ℕ → Bool) {n e : ℕ} (he : e < n) : inM (maskOf p n) e = p e := by
   unfold inM
-  rw [bitN_eq82, testBit_maskOf p n e he]
+  rw [KC.Hall82K.bitN_ite, testBit_maskOf p n e he]
   cases p e <;> rfl
 
 theorem zipArrK_getD : ∀ {L : List ℕ} {A : List (Array ℕ)}, zipArrK L A = true →
@@ -97,14 +89,14 @@ theorem zipArrK_getD : ∀ {L : List ℕ} {A : List (Array ℕ)}, zipArrK L A = 
 theorem basic_parts : rmC RMP 0 = idK ∧ ∀ e < 8, permK (rmC RMP e) = true ∧
     fix5K (rmC RMP e) = true ∧ ∀ f < 8, compL (rmC RMP e) (rmC RMP f) = rmC RMP (e ^^^ f) ∧
       (rmC RMP e = rmC RMP f → e = f) := by
-  obtain ⟨h0, h1⟩ := andB_eq_true ch840003basic
+  obtain ⟨h0, h1⟩ := KS.Mat3.andB_true3 ch840003basic
   refine ⟨Nat.eq_of_beq_eq_true h0, fun e he => ?_⟩
-  obtain ⟨hp, h2⟩ := andB_eq_true ((allN_iff _ _).1 h1 e he)
-  obtain ⟨hf, h3⟩ := andB_eq_true h2
+  obtain ⟨hp, h2⟩ := KS.Mat3.andB_true3 ((allN_iff _ _).1 h1 e he)
+  obtain ⟨hf, h3⟩ := KS.Mat3.andB_true3 h2
   refine ⟨hp, hf, fun f hf' => ?_⟩
-  obtain ⟨hm, hi⟩ := andB_eq_true ((allN_iff _ _).1 h3 f hf')
+  obtain ⟨hm, hi⟩ := KS.Mat3.andB_true3 ((allN_iff _ _).1 h3 f hf')
   exact ⟨Nat.eq_of_beq_eq_true hm, fun h => Nat.eq_of_beq_eq_true
-    (impB_eq_true hi (by rw [h]; exact Nat.beq_refl _))⟩
+    (PH.impB_true hi (by rw [h]; exact Nat.beq_refl _))⟩
 
 theorem rm_code (e : Fin 8) : hallRMPerm e ∈ addSub ∧ codeL (hallRMPerm e) = rmC RMP e.val := by
   have hz := zipArrK_getD ch840004br_rm e.val (e.2.trans_eq rfl)
@@ -158,8 +150,8 @@ theorem rm_le : hallRM ≤ hexaM := by
   rintro _ ⟨e, rfl⟩
   obtain ⟨he, ce⟩ := rm_code e
   have hI := (allN_iff _ _).1 ch840003mem e.val e.2
-  simp only [letB_eq] at hI
-  obtain ⟨hk, hEk⟩ := andB_eq_true hI
+  simp only [KC.Misc.E6Std.letB_eq'] at hI
+  obtain ⟨hk, hEk⟩ := KS.Mat3.andB_true3 hI
   obtain ⟨g, hg, hgc⟩ := hexaM_enum.2.2 _ (Nat.blt_eq.mp hk)
   have hge : g = hallRMPerm e := code_inj (hexaM_enum.2.1 g hg).1 he
     (by rw [hgc, ce]; exact Nat.eq_of_beq_eq_true hEk)
@@ -223,7 +215,7 @@ theorem le_rm (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hexaM)
     exact Subgroup.subset_closure ⟨0, rfl⟩
   obtain ⟨hbA, k, hk, hbk⟩ := hexaM_enum.2.1 b (hB hb)
   have hchk := (allN_iff _ _).1 ch840003nv k hk
-  simp only [nvAtK, letB_eq] at hchk
+  simp only [nvAtK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hbk] at hchk
   have e5 : apL (codeL b) 5 = 5 := by
     have h := apL_code hbA 5
@@ -240,7 +232,7 @@ theorem le_rm (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hexaM)
   have h16 : Nat.beq (powL (codeL b) 16) idK = true := by
     rw [← codeL_pow hbA, pow16_of_two hB h2 hb, codeL_one]
     exact Nat.beq_refl _
-  have hres := impB_eq_true hchk (by rw [h5, hne, h16]; rfl)
+  have hres := PH.impB_true hchk (by rw [h5, hne, h16]; rfl)
   rcases orB_eq_true82 hres with hr | hw
   · obtain ⟨e, he, hbe⟩ := (anyN_iff _ _).1 hr
     have hbeq : b = hallRMPerm ⟨e, he⟩ := code_inj hbA (rm_code _).1
@@ -248,11 +240,11 @@ theorem le_rm (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hexaM)
     rw [hbeq]
     exact Subgroup.subset_closure ⟨_, rfl⟩
   · exfalso
-    simp only [nvWitK, letB_eq] at hw
-    obtain ⟨hw1, hw⟩ := andB_eq_true hw
-    obtain ⟨hw2, hw⟩ := andB_eq_true hw
-    obtain ⟨hw3, hw⟩ := andB_eq_true hw
-    obtain ⟨hw4, hw5⟩ := andB_eq_true hw
+    simp only [nvWitK, KC.Misc.E6Std.letB_eq'] at hw
+    obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw3, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw4, hw5⟩ := KS.Mat3.andB_true3 hw
     obtain ⟨a, haL, haA, hac, haic⟩ :=
       exists_hexaL_pair (Nat.blt_eq.mp hw1) (Nat.blt_eq.mp hw2) (Nat.eq_of_beq_eq_true hw4)
     have ha5 : a 5 = 5 := fix5_of haA (hac ▸ hw3)
@@ -274,7 +266,7 @@ theorem u_inv : ∀ s ∈ hexaM, s 5 = 5 → ∀ v, InHallU v → InHallU (s v) 
   intro s hs hs5 v hv
   obtain ⟨hsA, k, hk, hsk⟩ := hexaM_enum.2.1 s hs
   have hchk := (allN_iff _ _).1 ch840003uInv k hk
-  simp only [uInvAtK, letB_eq] at hchk
+  simp only [uInvAtK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hsk] at hchk
   have e5 : apL (codeL s) 5 = 5 := by
     have h := apL_code hsA 5
@@ -284,15 +276,15 @@ theorem u_inv : ∀ s ∈ hexaM, s 5 = 5 → ∀ v, InHallU v → InHallU (s v) 
     unfold fix5K
     rw [e5]
     rfl
-  have hall := (allN_iff _ _).1 (impB_eq_true hchk h5) v.val v.2
+  have hall := (allN_iff _ _).1 (PH.impB_true hchk h5) v.val v.2
   rw [inU_iff, apL_code hsA]
-  exact impB_eq_true hall ((inU_iff v).1 hv)
+  exact PH.impB_true hall ((inU_iff v).1 hv)
 
 theorem rm_comm_u (e : Fin 8) (v : Fin 64) (hv : InHallU v) :
     xorF (hallRMPerm e v) v = 0 ∨ xorF (hallRMPerm e v) v = 5 := by
-  have h := (andB_eq_true ((allN_iff _ _).1 ch840003rmU e.val e.2)).1
-  have h' := impB_eq_true ((allN_iff _ _).1 h v.val v.2) ((inU_iff v).1 hv)
-  simp only [letB_eq] at h'
+  have h := (KS.Mat3.andB_true3 ((allN_iff _ _).1 ch840003rmU e.val e.2)).1
+  have h' := PH.impB_true ((allN_iff _ _).1 h v.val v.2) ((inU_iff v).1 hv)
+  simp only [KC.Misc.E6Std.letB_eq'] at h'
   have hval : (xorF (hallRMPerm e v) v).val = Nat.xor (apL (rmC RMP e.val) v.val) v.val := by
     rw [val_xorF, rm_val]
     rfl
@@ -302,12 +294,12 @@ theorem rm_comm_u (e : Fin 8) (v : Fin 64) (hv : InHallU v) :
 
 theorem rm_eq_zero_of_fix_u (e : Fin 8) (hfix : ∀ v, InHallU v → hallRMPerm e v = v) :
     e = 0 := by
-  have h := (andB_eq_true ((allN_iff _ _).1 ch840003rmU e.val e.2)).2
+  have h := (KS.Mat3.andB_true3 ((allN_iff _ _).1 ch840003rmU e.val e.2)).2
   rcases orB_eq_true82 h with h0 | hu
   · exact Fin.ext (Nat.eq_of_beq_eq_true h0)
   · exfalso
     obtain ⟨u, hu64, hu⟩ := (anyN_iff _ _).1 hu
-    obtain ⟨huU, hmv⟩ := andB_eq_true hu
+    obtain ⟨huU, hmv⟩ := KS.Mat3.andB_true3 hu
     have hf := hfix ⟨u, hu64⟩ ((inU_iff ⟨u, hu64⟩).2 huU)
     have hv := rm_val e ⟨u, hu64⟩
     rw [hf] at hv
@@ -345,13 +337,13 @@ theorem rm_le_or_quad (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM)
   have hm256 : m < 256 := maskOf_lt p 8
   have hclosed : closed8K m = true := by
     refine (allN_iff _ _).2 fun e he => (allN_iff _ _).2 fun f hf => impB_of fun hef => ?_
-    obtain ⟨hme, hmf⟩ := andB_eq_true hef
+    obtain ⟨hme, hmf⟩ := KS.Mat3.andB_true3 hef
     have hx : Nat.xor e f < 8 := Nat.xor_lt_two_pow (n := 3) he hf
     rw [hm' _ hx]
     have h := B.mul_mem ((hm' e he).1 hme) ((hm' f hf).1 hmf)
     rw [rm_mul] at h
     exact h
-  have hchk := impB_eq_true ((allN_iff _ _).1 ch840003sub m hm256) hclosed
+  have hchk := PH.impB_true ((allN_iff _ _).1 ch840003sub m hm256) hclosed
   rcases orB_eq_true82 hchk with hall | hrest
   · left
     intro x hx
@@ -366,7 +358,7 @@ theorem rm_le_or_quad (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM)
     intro a ha b hb v
     obtain ⟨e, rfl⟩ := (mem_rm_iff a).1 (hB ha)
     obtain ⟨f, rfl⟩ := (mem_rm_iff b).1 (hB hb)
-    have h := impB_eq_true ((allN_iff _ _).1 ((allN_iff _ _).1 hquad e.val e.2) f.val f.2)
+    have h := PH.impB_true ((allN_iff _ _).1 ((allN_iff _ _).1 hquad e.val e.2) f.val f.2)
       (andB_of ((hm e).2 ha) ((hm f).2 hb))
     have hv := Nat.eq_of_beq_eq_true ((allN_iff _ _).1 h v.val v.2)
     apply Fin.ext
@@ -374,14 +366,14 @@ theorem rm_le_or_quad (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM)
     rw [rm_val e, rm_val e, rm_val f]
     exact hv
   · exfalso
-    simp only [subWitK, letB_eq] at hwit
-    obtain ⟨hw1, hw⟩ := andB_eq_true hwit
-    obtain ⟨hw2, hw⟩ := andB_eq_true hw
-    obtain ⟨hw3, hw⟩ := andB_eq_true hw
-    obtain ⟨hw4, hw⟩ := andB_eq_true hw
-    obtain ⟨hw5, hw⟩ := andB_eq_true hw
-    obtain ⟨hw6, hw⟩ := andB_eq_true hw
-    obtain ⟨hw7, hw8⟩ := andB_eq_true hw
+    simp only [subWitK, KC.Misc.E6Std.letB_eq'] at hwit
+    obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hwit
+    obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw3, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw4, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw5, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw6, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨hw7, hw8⟩ := KS.Mat3.andB_true3 hw
     obtain ⟨a, haL, haA, hac, haic⟩ :=
       exists_hexaL_pair (Nat.blt_eq.mp hw1) (Nat.blt_eq.mp hw2) (Nat.eq_of_beq_eq_true hw4)
     have ha5 : a 5 = 5 := fix5_of haA (hac ▸ hw3)
@@ -414,12 +406,12 @@ theorem u_maximal (W : Set (Fin 64)) (hW : ∀ v ∈ W, ∀ w ∈ W, xorF v w �
       cases h : inUK a.val
       · rfl
       · exact absurd ((inU_iff a).2 h) haU
-    have hchk := impB_eq_true ((allN_iff _ _).1 ch840003uMax a.val a.2) hna
-    simp only [letB_eq] at hchk
-    obtain ⟨hw1, hw⟩ := andB_eq_true hchk
-    obtain ⟨hw2, hw⟩ := andB_eq_true hw
-    obtain ⟨-, hw⟩ := andB_eq_true hw
-    obtain ⟨-, hall⟩ := andB_eq_true hw
+    have hchk := PH.impB_true ((allN_iff _ _).1 ch840003uMax a.val a.2) hna
+    simp only [KC.Misc.E6Std.letB_eq'] at hchk
+    obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hchk
+    obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨-, hw⟩ := KS.Mat3.andB_true3 hw
+    obtain ⟨-, hall⟩ := KS.Mat3.andB_true3 hw
     obtain ⟨g, hgL, hgc⟩ := hexaL_enum.2.2 _ (Nat.blt_eq.mp hw1)
     have hgA := (hexaL_enum.2.1 g hgL).1
     have hg5 : g 5 = 5 := fix5_of hgA (hgc ▸ hw2)

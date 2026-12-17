@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBParts
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -22,16 +24,6 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 namespace CaseBData
 
 omit [Finite G] in
-theorem nonSwap_comm_of_sq_eq_one {E : Subgroup G} (hsq : ∀ y ∈ E, y * y = 1) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have h1 := hsq (x * y) (E.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hsq x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hsq y hy)
-  have hxy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, hx', hy'] at hxy
-  exact hxy.symm
-
-omit [Finite G] in
 theorem nonSwap_quotient_conj {M : Type} [Group M] {X : Subgroup G} (φ : G ≃* G)
     (e : X ⧸ center X ≃* M) :
     Nonempty ((X.map φ.toMonoidHom) ⧸ center (X.map φ.toMonoidHom) ≃* M) := by
@@ -39,39 +31,6 @@ theorem nonSwap_quotient_conj {M : Type} [Group M] {X : Subgroup G} (φ : G ≃*
   have hc : (center X).map (e1 : X →* X.map φ.toMonoidHom) =
       center (X.map φ.toMonoidHom) := Subgroup.map_center_eq e1
   exact ⟨(QuotientGroup.congr _ _ e1 hc).symm.trans e⟩
-
-omit [Finite G] in
-theorem nonSwap_odd_center_conj {X : Subgroup G} (φ : G ≃* G)
-    (hZ : Odd (Nat.card (center X))) :
-    Odd (Nat.card (center (X.map φ.toMonoidHom))) := by
-  set e1 : X ≃* X.map φ.toMonoidHom := X.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hc : (center X).map (e1 : X →* X.map φ.toMonoidHom) =
-      center (X.map φ.toMonoidHom) := Subgroup.map_center_eq e1
-  rw [← hc, Subgroup.card_map_of_injective e1.injective]
-  exact hZ
-
-omit [Finite G] in
-theorem nonSwap_eq_one_of_odd_center {A : Subgroup G} (hZ : Odd (Nat.card (center A)))
-    {z : G} (hzA : z ∈ A) (hcomm : ∀ a ∈ A, a * z = z * a) (hz2 : z * z = 1) : z = 1 := by
-  have hzc : (⟨z, hzA⟩ : A) ∈ center A := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcomm g.1 g.2)
-  have hu2 : (⟨⟨z, hzA⟩, hzc⟩ : center A) ^ 2 = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simp [sq, hz2]
-  have hdvd1 := orderOf_dvd_natCard (⟨⟨z, hzA⟩, hzc⟩ : center A)
-  have hdvd2 : orderOf (⟨⟨z, hzA⟩, hzc⟩ : center A) ∣ 2 := orderOf_dvd_of_pow_eq_one hu2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd2 with h1 | h2
-  · have hu1 : (⟨⟨z, hzA⟩, hzc⟩ : center A) = 1 := orderOf_eq_one_iff.1 h1
-    exact congrArg (fun u : center A => (u : A).1) hu1
-  · exfalso
-    have h2d : 2 ∣ Nat.card (center A) := by
-      rw [← h2]
-      exact hdvd1
-    obtain ⟨k, hk⟩ := hZ
-    omega
 
 omit [Finite G] in
 theorem nonSwap_mul_comm_of {a₁ a₂ b₁ b₂ : G} (ha : a₁ * a₂ = a₂ * a₁) (hb : b₁ * b₂ = b₂ * b₁)
@@ -137,13 +96,13 @@ theorem not_swap (hN3 : CaseBParts.InvolutoryFixedElemAbStatement) (hB : d.CaseB
   have ht2 : d.t * d.t = 1 := hB.hyp.t_mul_t
   obtain ⟨e0⟩ := h52.iso
   have hZA : Odd (Nat.card (center (c.Nc.map (MulAut.conj g).toMonoidHom))) :=
-    nonSwap_odd_center_conj (MulAut.conj g) h52.odd_center
+    odd_center_map_equiv (MulAut.conj g) h52.odd_center
   obtain ⟨eA⟩ := nonSwap_quotient_conj (MulAut.conj g) e0
   have hZt : Odd (Nat.card (center c.Nt)) :=
-    nonSwap_odd_center_conj (MulAut.conj d.t) h52.odd_center
+    odd_center_map_equiv (MulAut.conj d.t) h52.odd_center
   obtain ⟨et⟩ := nonSwap_quotient_conj (MulAut.conj d.t) e0
   have hZA' : Odd (Nat.card (center (c.Nt.map (MulAut.conj g).toMonoidHom))) :=
-    nonSwap_odd_center_conj (MulAut.conj g) hZt
+    odd_center_map_equiv (MulAut.conj g) hZt
   obtain ⟨eA'⟩ := nonSwap_quotient_conj (MulAut.conj g) et
   have hcomm : ∀ a ∈ c.Nc.map (MulAut.conj g).toMonoidHom,
       ∀ b ∈ c.Nt.map (MulAut.conj g).toMonoidHom, a * b = b * a := by
@@ -171,7 +130,7 @@ theorem not_swap (hN3 : CaseBParts.InvolutoryFixedElemAbStatement) (hB : d.CaseB
       rw [hxy']
       exact E₂.inv_mem y.2
     have hx1 : x.1 = 1 :=
-      nonSwap_eq_one_of_odd_center hZA (hE₁A x.2)
+      eq_one_of_central_of_sq hZA (hE₁A x.2)
         (fun a ha => hcomm a ha x.1 (hE₂A hxE2)) (hE₁sq x.1 x.2)
     have hy1 : y.1 = 1 := by
       rw [hx1] at hxy'
@@ -190,8 +149,8 @@ theorem not_swap (hN3 : CaseBParts.InvolutoryFixedElemAbStatement) (hB : d.CaseB
     obtain ⟨p, rfl⟩ := MonoidHom.mem_range.1 hx
     obtain ⟨q, rfl⟩ := MonoidHom.mem_range.1 hy
     rw [hψapp, hψapp]
-    exact nonSwap_mul_comm_of (nonSwap_comm_of_sq_eq_one hE₁sq p.1.2 q.1.2)
-      (nonSwap_comm_of_sq_eq_one hE₂sq p.2.2 q.2.2)
+    exact nonSwap_mul_comm_of (four_comm hE₁sq p.1.2 q.1.2)
+      (four_comm hE₂sq p.2.2 q.2.2)
       (hab q.1.1 q.1.2 p.2.1 p.2.2).symm (hab p.1.1 p.1.2 q.2.1 q.2.2)
   have hsqF : ∀ x ∈ ψ.range, x * x = 1 := by
     intro x hx
@@ -205,7 +164,7 @@ theorem not_swap (hN3 : CaseBParts.InvolutoryFixedElemAbStatement) (hB : d.CaseB
       _ = p.1.1 * (p.1.1 * p.2.1) * p.2.1 := by rw [← hab']
       _ = p.1.1 * p.1.1 * (p.2.1 * p.2.1) := by simp only [mul_assoc]
       _ = 1 := by rw [ha, hb, one_mul]
-  have hFel : CFSG.IsElementaryAbelian 2 ψ.range := isElementaryAbelian_of_forall hFcomm hsqF
+  have hFel : CFSG.IsElementaryAbelian 2 ψ.range := GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hFcomm hsqF
   have hbound : Nat.card ↥ψ.range ≤ 2 * (2 ^ f) ^ 4 :=
     hB.hyp.card_le_of_le_centralizer hFc hFel
   have hprod : (2 ^ f) ^ 3 * (2 ^ f) ^ 3 ≤ Nat.card E₁ * Nat.card E₂ :=

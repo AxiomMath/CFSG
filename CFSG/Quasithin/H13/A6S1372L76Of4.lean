@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L76Of3
 public import CFSG.Quasithin.H13.A6S1372L76Oe2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -35,7 +37,7 @@ theorem two_le_pRank_statedSL3 {F : Type} [Field F] [Finite F] {r : ℕ} (hr : r
       torusDiag (torusVec (ζ ^ n) j 2) := fun n j => by rw [← map_pow, torusVec_pow]
   have hent {d d' : Fin 3 → Fˣ} (h : torusDiag d = torusDiag d') (i : Fin 3) : d i = d' i :=
     congrFun (torusDiag_injective h) i
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens (x := x) (y := y)
+  refine SectionRank.two_le_pRank_top_of_commute (x := x) (y := y)
     ?_ ?_ ?_ ?_ ?_
   · apply Subtype.ext
     rw [SubgroupClass.coe_pow, hpow, ← hζ, pow_orderOf_eq_one, torusVec_one, map_one]
@@ -109,7 +111,7 @@ theorem normal_of_natSL3 (hNS : ¬ LieModel G .PSp 3 2 1)
   have hSQ : SQTKGroup ↥H :=
     sqtkGroup_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian hH.1.2
   have hK₀ : K.subgroupOf H ∈ cComp (⊤ : Subgroup ↥H) := subgroupOf_mem_cComp hK
-  obtain ⟨r, hr, hrd, -⟩ := A3Facts.exists_prime_dvd_two_pow_sub_one hn3
+  obtain ⟨r, hr, hrd, -⟩ := exists_prime_dvd_two_pow_sub_one_ne_three hn3
   have hr2 : r ≠ 2 := by
     rintro rfl
     have h1 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -77,28 +79,6 @@ section Lift
 
 variable {W V : Type*} [Group W] [Group V] [Finite W]
 
-theorem uc22s21rq_map_sylow_comap (π : W →* V) (hπ : Function.Surjective π) {q : ℕ}
-    [Fact q.Prime] {R : Subgroup V} (hR : IsPGroup q R) (S : Sylow q (R.comap π)) :
-    ((S : Subgroup (R.comap π)).map (R.comap π).subtype).map π = R := by
-  classical
-  let f : (R.comap π) →* R := (π.comp (R.comap π).subtype).codRestrict R (fun x => x.2)
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨x, hx⟩ := hπ (y : V)
-    exact ⟨⟨x, by change π x ∈ R; rw [hx]; exact y.2⟩, Subtype.ext hx⟩
-  have htop : (S.mapSurjective hf : Subgroup R) = ⊤ :=
-    top_le_iff.mp ((S.mapSurjective hf).maximal_isPGroup.2
-      (hR.of_equiv Subgroup.topEquiv.symm) le_top)
-  ext y
-  constructor
-  · rintro ⟨x, ⟨s, hs, rfl⟩, rfl⟩
-    exact s.2
-  · intro hy
-    have hmem : (⟨y, hy⟩ : R) ∈ (S.mapSurjective hf : Subgroup R) := htop ▸ Subgroup.mem_top _
-    rw [Sylow.coe_mapSurjective] at hmem
-    obtain ⟨s, hs, hsy⟩ := hmem
-    exact ⟨s, ⟨s, hs, rfl⟩, congrArg Subtype.val hsy⟩
-
 omit [Finite W] in
 theorem uc22s21rq_disjoint_ker (π : W →* V) (hker : IsPGroup 2 π.ker) {q : ℕ} [Fact q.Prime]
     (hq2 : q ≠ 2) {R : Subgroup V} (S : Sylow q (R.comap π)) :
@@ -160,7 +140,7 @@ theorem uc22s21rq_barImage_sylow (M : Subgroup G) {q : ℕ} (hq : q.Prime) (hq2 
     rw [QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup
   refine ⟨hQM, ?_, ?_⟩
-  · have h1 := uc22s21rq_map_sylow_comap _ hπs hR S
+  · have h1 := map_sylow_comap _ hπs hR S
     rw [hS] at h1
     exact h1
   · have := uc22s21rq_disjoint_ker _ hker hq2 S

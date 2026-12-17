@@ -20,7 +20,7 @@ theorem kd264RowData_of_central {T : Type} [Group T] [Finite T] {p : ℕ} (hp : 
   rcases (show k = 1 ∨ k = 2 by omega) with rfl | rfl
   swap
   · exact absurd (hno3 A hA) (not_lt.2 hAk)
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   obtain ⟨S, hAS⟩ := hAp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq T P₀ S
   set z : T := g * z₀ * g⁻¹ with hz
@@ -37,20 +37,20 @@ theorem kd264RowData_of_central {T : Type} [Group T] [Finite T] {p : ℕ} (hp : 
   have hzo : orderOf z = p := by
     rw [hz, show g * z₀ * g⁻¹ = MulAut.conj g z₀ from rfl, MulEquiv.orderOf_eq, hz₀]
   have hZel : IsElemAbelian p (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hzo]; exact pow_orderOf_eq_one z)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hzo]; exact pow_orderOf_eq_one z)
   have hAC : A ≤ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup T) : Set T) := by
     intro a ha
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
       Subgroup.mem_centralizer_singleton_iff]
     exact hzA a ha
-  have hsup := CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hA hZel hAC
+  have hsup := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hA hZel hAC
   have hle := hAmax _ hsup
   have heq : A = A ⊔ Subgroup.zpowers z := Subgroup.eq_of_le_of_card_ge le_sup_left hle
   have hzA' : Subgroup.zpowers z ≤ A := heq ▸ le_sup_right
   refine ⟨Subgroup.zpowers z, hzA', by rw [Nat.card_zpowers, hzo, pow_one], ?_⟩
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hmap := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj g) hJ₀
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj g) z₀] at hmap
+  rw [lmap_centralizer (MulAut.conj g) z₀] at hmap
   exact ⟨_, hmap⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Gen

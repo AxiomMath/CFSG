@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1L2CubeSolvableA
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L38SolvableB
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -45,7 +46,7 @@ theorem l2CubeSolvableFix_of_faithful (hFF : SimsR1L2CubeFaithfulFix) :
     obtain ⟨x, hx⟩ := hρ
     exact hx (LinearMap.ext fun v => Subsingleton.elim _ _)
   by_cases hirr : LSSolvableProof.IsIrreducibleRep ρ
-  · have hKN : ρ.ker ≤ N := LSSolvableProof.ker_le_of_perfect hN hsimple ρ hρ
+  · have hKN : ρ.ker ≤ N := ker_le_of_perfect hN hsimple ρ hρ
     by_cases hNK : N ≤ ρ.ker
     ·
       set ρ₀ : X ⧸ N →* (V →ₗ[ZMod r] V) := QuotientGroup.lift N ρ (fun x hx => hNK hx)

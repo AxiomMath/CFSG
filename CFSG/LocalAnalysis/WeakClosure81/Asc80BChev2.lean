@@ -27,37 +27,6 @@ open CFSG.LieType.Universal
     ∀ a ∈ A, ActsOnDynkinMod ⊥ L a →
       ¬ L ⊓ centralizer ({a} : Set Q) ≤ normalizer ((T ⊓ L : Subgroup Q) : Set Q)
 
-private theorem exists_umaxBQ_of_hasBQRank {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQR : Chev2Orbit.HasBQRank ↥L r) :
-    ∃ (K : Type) (_ : Group K) (_ : Finite K) (D : UniversalRootDatum K)
-      (nn : Fin D.rank → K) (H : Fin D.rank → Subgroup K) (π : K →* ↥L) (e : ℕ),
-      D.rank = r ∧ Chev2Orbit.UMaxBQ L T M D nn H π e := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, hrank⟩ := hQR
-  obtain ⟨π', hU⟩ := Chev2Orbit.exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
-  exact ⟨K, hK, hKfin, D, nn, H, π', e, hrank, hU⟩
-
-private theorem false_of_hasBQRank_three_le {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQR : Chev2Orbit.HasBQRank ↥L r) (hr : 3 ≤ r) : False := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hrank, hU⟩ :=
-    exists_umaxBQ_of_hasBQRank hLn hLs hnab hT hMt hMax hQR
-  have := hU.rank_le_two
-  omega
-
-private theorem false_of_hasBQUneven {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQU : Chev2Orbit.HasBQUneven ↥L) : False := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, i, j, hne⟩ := hQU
-  obtain ⟨π', hU⟩ := Chev2Orbit.exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
-  exact hne (hU.card_rootGroup_eq i j)
-
 private theorem asc80NoUMax_of_hasBQRank {P : ∀ (X : Type) [Group X], Prop} {r : ℕ}
     (hP : ∀ (X : Type) [Group X], P X → Chev2Orbit.HasBQRank X r) (hr : 3 ≤ r) :
     Asc80NoUMax P := by
@@ -159,7 +128,7 @@ private theorem false_of_graph_case {G : Type} [Group G] [Finite G] {H A M : Sub
   let T' : Subgroup ↥H := T.subgroupOf H
   let A' : Subgroup ↥H := A.subgroupOf H
   let M' : Subgroup ↥H := M.subgroupOf H
-  let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+  let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
   have hLnorm : L.Normal := by simpa [L] using normal_subgroupOf_fstar H
   have hLsimple : IsSimpleGroup ↥L := eL.isSimpleGroup
   have hLnab : ∃ a b : ↥L, a * b ≠ b * a := by
@@ -179,7 +148,7 @@ private theorem false_of_graph_case {G : Type} [Group G] [Finite G] {H A M : Sub
         refine ⟨x.2, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro f hf
-        let fH : ↥H := ⟨f, fstar_le_group H hf⟩
+        let fH : ↥H := ⟨f, GF2Reps86.fstar_le H hf⟩
         have hfL : fH ∈ L := by
           change (fH : G) ∈ Fstar H
           exact hf
@@ -238,7 +207,7 @@ private theorem false_of_graph_case {G : Type} [Group G] [Finite G] {H A M : Sub
   have hA'T' : A' ≤ T' := Subgroup.subgroupOf_mono H hAT
   have hLAsup : L ⊔ A' = ⊤ := by
     have h := Subgroup.subgroupOf_sup (A := Fstar H) (A' := A) (B := H)
-      (fstar_le_group H) hAH
+      (GF2Reps86.fstar_le H) hAH
     rw [← hsetup.eq_sup, Subgroup.subgroupOf_self] at h
     exact h.symm
   have hPL' : P ↥L := hPL
@@ -317,7 +286,7 @@ theorem asc80ThmBCase_evenLieType_of_cases
       · by_cases hn3 : n = 3
         · subst n
           let eL : ↥((Fstar H).subgroupOf H) ≃* ↥(Fstar H) :=
-            Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+            Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
           have hmL : CFSG.Models.LieModel ↥((Fstar H).subgroupOf H) .PSL 3 2 f :=
             CFSG.Models.LieModel.of_mulEquiv eL.symm hm
           have hPL : ∃ f : ℕ, CFSG.Models.LieModel ↥((Fstar H).subgroupOf H) .PSL 3 2 f :=
@@ -352,7 +321,7 @@ theorem asc80ThmBCase_evenLieType_of_cases
       by_cases hn2 : n = 2
       · subst n
         let eL : ↥((Fstar H).subgroupOf H) ≃* ↥(Fstar H) :=
-          Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+          Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
         have hmL : CFSG.Models.LieModel ↥((Fstar H).subgroupOf H) .PSp 2 2 f :=
           CFSG.Models.LieModel.of_mulEquiv eL.symm hm
         have hPL : ∃ f : ℕ, CFSG.Models.LieModel ↥((Fstar H).subgroupOf H) .PSp 2 2 f :=

@@ -57,7 +57,7 @@ theorem rep_eq_unpack {a : Array Nat} {A : Nat} {γ : Equiv.Perm (Fin n)} (hs : 
   apply Array.ext (by simp [hs, unpack])
   intro i h1 _
   have hi : i < n := hs ▸ h1
-  rw [← getElem!_pos a i h1, ha.apply hi, ← hA ⟨i, hi⟩, ← unpack_get hi,
+  rw [← getElem!_pos a i h1, ha.apply hi, ← hA ⟨i, hi⟩, ← SporSch.unpack_getT hi,
     getElem!_pos (unpack n w A) i (by simp [unpack, hi])]
 
 end CFSG.KS.Raw.Orb

@@ -12,6 +12,7 @@ import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4D3Top
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -30,8 +31,8 @@ theorem burnsideF48s_d42_isLieParabolics (hs : IsSimpleGroup D) :
     have h := hsyl.2.2
     change ¬ 2 ∣ d4U.relIndex ⊤ at h
     rwa [Subgroup.relIndex_top_right] at h
-  have hBH : d4B < d4H := lt_of_le_of_ne d4B_le_d4H (Ne.symm d4H_ne_d4B)
-  have hBN : d4B < d4N := lt_of_le_of_ne d4B_le_d4N (Ne.symm d4N_ne_d4B)
+  have hBH : d4B < d4H := lt_of_le_of_ne Background.Harris.R1.D4Vert.B_le_H (Ne.symm d4H_ne_d4B)
+  have hBN : d4B < d4N := lt_of_le_of_ne Background.Harris.R1.D4Vert.B_le_N (Ne.symm d4N_ne_d4B)
   have hHtop : d4H ≠ ⊤ := fun h => not_d4N_le_d4H (h ▸ le_top)
   have hNtop : d4N ≠ ⊤ := fun h => not_d4H_le_d4N (h ▸ le_top)
   have hcoH : IsCoatom d4H := by
@@ -83,7 +84,7 @@ theorem burnsideF48s_d42_chart {E : Type} [Group E] {M₁ M₂ : Subgroup E}
         ∀ x : ↥(M₁ ⊔ M₂), (x : E) ∈ M₂ ↔ ((θ x : ↥(d4H ⊔ d4N)) : D) ∈ d4H) := by
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := nonempty_equiv_trialityGroup8 ↥(⊤ : Subgroup E)
     (burnsideF48_lieModel_D4 hyp.model)
   obtain ⟨ε, -, hε⟩ := burnsideF48_identify ε₀.symm (burnsideF48s_d42_isLieParabolics hs) hP
@@ -315,7 +316,7 @@ theorem burnsideF48s_d42_small_ext (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
   have hD' : IsLieOverTwo .trialityD4 0 1 ↥Gp := burnsideF48_lieModel_D4 hyp.model
   have hs : IsSimpleGroup D := d4_isSimpleGroup hD'
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := nonempty_equiv_trialityGroup8 ↥Gp hD'
   obtain ⟨ε, -, hε⟩ := burnsideF48_identify ε₀.symm (burnsideF48s_d42_isLieParabolics hs) hP
   obtain ⟨hcA, -⟩ := d4_card_aut hD'

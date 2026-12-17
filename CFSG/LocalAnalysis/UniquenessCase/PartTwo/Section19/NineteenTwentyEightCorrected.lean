@@ -12,6 +12,11 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section12.IntermediateSylow.Interme
 public import CFSG.GroupTheory.IndexTwoNormalizerOdd
 public import CFSG.GroupTheory.ThompsonSubgroupIndexTwo
 public import CFSG.GroupTheory.IndexTwoCenterOddAction
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -66,7 +71,7 @@ private theorem congr_eq_inv_of_fixed_of_ne_one {V : Type} [Group V] [Finite V]
       nth_rewrite 2 [heq]
       exact mul_inv_cancel (σ v / v)
     have honeL : (⟨σ v / v, hmem⟩ : ↥L) = 1 :=
-      CFSG.GroupTheory.SteinbergBS.eq_one_of_sq_eq_one hLodd (by
+      eq_one_of_sq_eq_one_of_odd_card hLodd (by
         apply Subtype.ext
         simpa using hsq)
     have hone : σ v / v = 1 := congrArg Subtype.val honeL
@@ -95,7 +100,7 @@ private theorem eq_one_of_involution_of_quotient_fixed {V : Type} [Group V] [Fin
     nth_rewrite 2 [heq]
     exact mul_inv_cancel _
   have honeL : (⟨σ v / v, hmem⟩ : ↥L) = 1 :=
-    CFSG.GroupTheory.SteinbergBS.eq_one_of_sq_eq_one hLodd (by
+    eq_one_of_sq_eq_one_of_odd_card hLodd (by
       apply Subtype.ext
       simpa using hsq)
   have hone : σ v / v = 1 := congrArg Subtype.val honeL
@@ -189,7 +194,7 @@ private theorem pCoreOf_inter_le_pCoreOf_of_generic (D : Data G) {V₀ V : Subgr
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (H ⊓ I))
   have hAnormP : A ≤ normalizer (P : Set G) :=
     (hAI.trans (Subgroup.le_normalizer)).trans
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf I)
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf I)
   have hAodd : Odd (Nat.card A) := odd_card_of_ctx19_10 h.ctx22.ctx
   have h2not : ¬ 2 ∣ Nat.card A := by
     intro h2
@@ -470,7 +475,7 @@ theorem exists_s_trichotomy_of_ctx19_23 (D : Data G) {V₀ V : Subgroup G} {p : 
           le_normalizer_center_of_le hAodd hS.isPGroup hQleS hQrel hAQ hsS hsQ hsN
             hAcomm (by simpa [Z, B₀] using hZB) (by simpa [ZS] using hZSle)
         have hSnormZS : S ≤ Subgroup.normalizer (ZS : Set G) :=
-          CFSG.ABGLocalTools.le_normalizer_map_subtype S (Subgroup.center ↥S)
+          le_normalizer_map_subtype' S (Subgroup.center ↥S)
         have hXnormZS : X ≤ Subgroup.normalizer (ZS : Set G) := by
           rw [show X = A ⊔ S from rfl]
           exact sup_le hAnormZS hSnormZS
@@ -632,7 +637,7 @@ theorem nineteen_twentyeight_of_gap19_28 (D : Data G) {V₀ V : Subgroup G} {p :
     IOf_le_M D p h.ctx22.ctx.hyp.hL.1.1.le h.ctx22.ctx.htA
   have htH : t ∈ normalizer (H : Set G) := by
     rw [h.hH]
-    exact CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A₀
+    exact normalizer_le_centralizer_normalizer A₀
       (UC22.mem_normalizer_of_inverts h.ctx22.hA₀ h.ctx22.ctx.hinv)
   have htK : t ∈ normalizer ((H ⊓ D.M : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf (H := H) (K := D.M)
@@ -711,7 +716,7 @@ theorem gap19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   have hVleT : V ≤ T := fun x hx => (mem_powTorsionSubgroup.mp hx).1
   have hVcomm : IsMulCommutative ↥V := by
     have : IsMulCommutative ↥(V.subgroupOf T) := inferInstance
-    exact CFSG.LocalAnalysis.UniquenessCase.UCK.UC46.isMulCommutative_of_mulEquiv
+    exact isMulCommutative_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hVleT).symm inferInstance
   have hsNI : ∀ s ∈ S, s ∈ normalizer (I : Set G) :=
     fun s hs => le_normalizer_IOf D h.ctx22.ctx.hyp.hL.1 (hSM hs)
@@ -779,7 +784,7 @@ theorem gap19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
     rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk]
     congr 1
     apply Subtype.ext
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     rw [← hcomm]
     group
   have hA₀nt : Nontrivial ↥A₀ := by
@@ -1159,7 +1164,7 @@ theorem gap19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
       rw [Subgroup.mem_iInf]
       intro ha
       have hsNO : s.1 ∈ normalizer (O : Set G) :=
-        (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf (H ⊓ I))
+        (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf (H ⊓ I))
           (by simpa [O] using hsNE s.1 s.2)
       refine ⟨hsNO, ?_⟩
       have hcommHI : s.1 * a * s.1⁻¹ * a⁻¹ ∈ H ⊓ I := by
@@ -1211,7 +1216,7 @@ theorem gap19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
       rw [φFun_coe, ← hya]
       exact hfixa
   have hidxK : φ.ker.index ≤ 2 := by
-    apply CFSG.LocalAnalysis.ComponentInitial.index_le_two_of_inv_mul_mem
+    apply index_le_two_of_forall
     intro a b ha hb
     have ha' : φ a ≠ 1 := fun h => ha (MonoidHom.mem_ker.mpr h)
     have hb' : φ b ≠ 1 := fun h => hb (MonoidHom.mem_ker.mpr h)
@@ -1265,7 +1270,7 @@ theorem trichotomy19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p 
     refine Or.inl ?_
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hZSleX]
     exact hXleNS.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Subgroup.center ↥S))
   · have hq2 : Q.relIndex S = 2 := by
       set k := Q.relIndex S with hk
@@ -1462,7 +1467,7 @@ theorem trichotomy19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p 
                 have hsub : (Subgroup.normalizerMonoidHom I ⟨s, hsNI⟩ aI) =
                     (⟨s * (aI : G) * s⁻¹, hconjI⟩ : ↥I) := by
                   apply Subtype.ext
-                  rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk_coe]
+                  rw [actN_mk_coe]
                 rw [show (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL I ⟨s, hsNI⟩)
                       (QuotientGroup.mk' (CFSG.pCore 2 ↥I) aI) =
                     QuotientGroup.mk' (CFSG.pCore 2 ↥I)
@@ -1541,7 +1546,7 @@ theorem trichotomy19_28_of_torusAutomizer (D : Data G) {V₀ V : Subgroup G} {p 
             have har : a ^ r = 1 := by
               simpa [haord] using pow_orderOf_eq_one a
             have hael : IsElemAbelian r (Subgroup.zpowers a) :=
-              CFSG.Open.isElemAbelian_zpowers har
+              Quasithin.isElemAbelian_zpowers_of_pow_eq_one har
             have hEel : IsElemAbelian r E :=
               CFSG.Open.IsElemAbelian.sup_of_commute hA₀el hael (fun x hx y hy => by
                 have hxA : x ∈ A := h.ctx22.hA₀ hx

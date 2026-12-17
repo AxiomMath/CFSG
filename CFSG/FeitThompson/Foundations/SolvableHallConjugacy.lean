@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 public import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 public import CFSG.FeitThompson.Foundations.PiSubgroupInHallSolvable
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -21,11 +24,6 @@ universe u
 
 variable {G G' : Type*} [Group G] [Group G'] {π : Set ℕ}
 
-private theorem conj_smul_eq_map_conj (g : G) (H : Subgroup G) :
-    MulAut.conj g • H = H.map (MulAut.conj g : G →* G) := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
 private theorem map_conj_smul (f : G →* G') (g : G) (H : Subgroup G) :
     (MulAut.conj g • H).map f = MulAut.conj (f g) • H.map f := by
   rw [conj_smul_eq_map_conj, conj_smul_eq_map_conj, Subgroup.map_map, Subgroup.map_map]
@@ -38,21 +36,11 @@ theorem index_conj_smul (g : G) (H : Subgroup G) :
   rw [conj_smul_eq_map_conj]
   exact Subgroup.index_map_equiv H (MulAut.conj g)
 
-theorem isPiNumber_prime_pow_iff {p d : ℕ} (hp : p.Prime) (hd : d ≠ 0) :
-    IsPiNumber π (p ^ d) ↔ p ∈ π := by
-  rw [isPiNumber_iff]
-  simp [Nat.primeFactors_pow _ hd, hp.primeFactors]
-
 theorem inf_eq_bot_of_isPiNumber [Finite G] {H N : Subgroup G}
     (hH : IsPiNumber π (Nat.card H)) (hN : IsPiNumber πᶜ (Nat.card N)) : H ⊓ N = ⊥ := by
   rw [← Subgroup.card_eq_one]
   exact (hH.of_dvd (Subgroup.card_dvd_of_le inf_le_left) Nat.card_pos.ne').eq_one_of_compl
     (hN.of_dvd (Subgroup.card_dvd_of_le inf_le_right) Nat.card_pos.ne') Nat.card_pos.ne'
-
-private theorem inf_subgroupOf (A B L : Subgroup G) :
-    (A ⊓ B).subgroupOf L = A.subgroupOf L ⊓ B.subgroupOf L := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 private theorem natCard_subgroupOf {H L : Subgroup G} (h : H ≤ L) :
     Nat.card (H.subgroupOf L) = Nat.card H :=
@@ -77,7 +65,7 @@ private theorem exists_conj_smul_eq_of_isHallSubgroup_aux :
     have _inst := hNnormal
     obtain ⟨p, d, hp, hd, hNcard⟩ := exists_prime_card_eq_pow_of_minimal_normal_ne_bot hNmin
     obtain ⟨q, m, -, -, ⟨e⟩⟩ := exists_prime_nonempty_mulEquiv_of_minimal_normal_ne_bot hNmin
-    have : IsMulCommutative ↥N := isMulCommutative_of_mulEquiv e
+    have : IsMulCommutative ↥N := Proofs.isMulComm_of_mulEquiv e
     have hqcard : Nat.card (G ⧸ N) ≤ n := by
       have := natCard_quotient_lt_natCard_of_bot_lt N (bot_lt_iff_ne_bot.2 hNbot)
       omega
@@ -101,13 +89,13 @@ private theorem exists_conj_smul_eq_of_isHallSubgroup_aux :
     by_cases hmem : p ∈ π
     ·
       have hNpi : IsPiNumber π (Nat.card ↥N) := by
-        rw [hNcard]; exact (isPiNumber_prime_pow_iff hp (by omega)).2 hmem
+        rw [hNcard]; exact (CFSG.FeitThompson.isPiNumber_pow_iff hp (by omega)).2 hmem
       have h1 : H' = H' ⊔ N := (sup_eq_left.2 (hH'.normal_le hNpi)).symm
       have h2 : K ⊔ N = K := sup_eq_left.2 (hK.normal_le hNpi)
       exact ⟨x, hH'def ▸ h1.trans (hLeq.trans h2)⟩
     ·
       have hNpi' : IsPiNumber πᶜ (Nat.card ↥N) := by
-        rw [hNcard]; exact (isPiNumber_prime_pow_iff hp (by omega)).2 hmem
+        rw [hNcard]; exact (CFSG.FeitThompson.isPiNumber_pow_iff hp (by omega)).2 hmem
       obtain ⟨L, hLdef⟩ : ∃ L : Subgroup G, L = K ⊔ N := ⟨_, rfl⟩
       have hKL : K ≤ L := hLdef ▸ le_sup_left
       have hNL : N ≤ L := hLdef ▸ le_sup_right
@@ -117,7 +105,7 @@ private theorem exists_conj_smul_eq_of_isHallSubgroup_aux :
       have hinfK : N ⊓ K = ⊥ := inf_eq_bot_of_isPiNumber (π := πᶜ) hNpi' (by
         rw [compl_compl]; exact hK.natCard)
       have : IsMulCommutative ↥(N.subgroupOf L) :=
-        isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNL)
+        Proofs.isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNL)
       have hsupH : N.subgroupOf L ⊔ H'.subgroupOf L = ⊤ := by
         rw [← Subgroup.subgroupOf_sup hNL hH'L, sup_comm, hLeq, ← hLdef,
           Subgroup.subgroupOf_self]

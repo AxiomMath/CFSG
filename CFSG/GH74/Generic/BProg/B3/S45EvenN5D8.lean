@@ -23,13 +23,6 @@ theorem br_unitary (h : UnitaryFieldData p f K) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [br, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply]
 
-theorem two_ne_zero_of_prime_ne_two (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro h0
-  have h1 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  have := (CharP.cast_eq_zero_iff K p 2).1 h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 this)
-
 theorem exists_D8_comm_su4 (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {t : GL (Fin 4) K}
     (ht : t ∈ unitarySU p f K 4) (htt : t * t = 1) :
     ∃ a b : GL (Fin 4) K, a ∈ unitarySU p f K 4 ∧ b ∈ unitarySU p f K 4 ∧ a * t = t * a ∧

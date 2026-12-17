@@ -17,16 +17,11 @@ open CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley CFSG.LieType.Stei
 
 variable {K : Type} [Field K]
 
-private theorem d6mon_UL_le_Lam : UL K ≤ Lam K := by
-  rw [UL, Subgroup.closure_le]
-  rintro g ⟨β, hβ, hzero, -, c, rfl⟩
-  exact xu_mem_Lam (show β ∈ Perp from ⟨hβ, hzero⟩) c
-
 theorem ULG_le_LamG : ULG K ≤ LamG K := by
   intro g hg
   rw [mem_ULG] at hg
   rw [mem_LamG]
-  exact d6mon_UL_le_Lam hg
+  exact E7Model.UL_le_Lam hg
 
 theorem single_mem_Perp (i : Fin (Tag.rank .E7)) (hi : 1 ≤ i.val) :
     (Pi.single i 1 : Fin (Tag.rank .E7) → ℤ) ∈ Perp := by

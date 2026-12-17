@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi22
 public import Certificates.Certificate431003
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -18,7 +19,7 @@ theorem i1017FiTwoThreeAttained_holds : I1017FiTwoThreeAttained := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi23
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi23
   let ψ : NativeSporadic.Carrier .Fi23 ≃*
       (NativeSporadic.seedMonoid 3 253 1 fi23Lift.base.seedA fi23Lift.base.seedB)ˣ :=
     MulEquiv.refl _

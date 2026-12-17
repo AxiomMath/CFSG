@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Frame
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,7 +21,7 @@ theorem sup_isElemAbelian {A B : Subgroup G} (hAc : ∀ a ∈ A, ∀ a' ∈ A, a
     (hBs : ∀ b ∈ B, b * b = 1) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     (∀ x ∈ A ⊔ B, ∀ x' ∈ A ⊔ B, x * x' = x' * x) ∧ (∀ x ∈ A ⊔ B, x * x = 1) := by
   have hmem : ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := fun x hx =>
-    (mem_sup_iff_of_commute hAB).1 hx
+    (reduce_mem_sup_of_commute hAB).1 hx
   refine ⟨fun x hx x' hx' => ?_, fun x hx => ?_⟩
   · obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
     obtain ⟨a', ha', b', hb', rfl⟩ := hmem x' hx'

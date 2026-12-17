@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Native.ONTripleSigBase
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public noncomputable section
 
@@ -202,7 +204,7 @@ theorem centralizer_pow_of_cube {g : GM} (hg : g ^ 3 = 1) {s : ℕ} (hs : s % 3 
     rw [mem_centralizer_singleton_iff] at hk ⊢
     have hc : Commute k (g ^ s) := hk
     have e : g = (g ^ s) ^ s := by
-      rw [← pow_mul, ← pow_mod_three hg (s * s)]
+      rw [← pow_mul, ← pow_mod3 hg (s * s)]
       have : s * s % 3 = 1 := by
         have : s % 3 = 1 ∨ s % 3 = 2 := by omega
         rcases this with h | h <;> simp [Nat.mul_mod, h]
@@ -229,7 +231,7 @@ theorem yG_cube {j : ℕ} (hj : j < 2) : yG j ^ 3 = 1 := cube_of_mem_P0 (yG_mem_
   map_mul' p q := by
     have hc : Commute (xG 0) (yG j) := (yG_comm_x0 hj).symm
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, ZMod.val_add]
-    rw [pow_mod_three xG0_cube, pow_mod_three (yG_cube hj), pow_add, pow_add]
+    rw [pow_mod3 xG0_cube, pow_mod3 (yG_cube hj), pow_add, pow_add]
     have h1 : Commute (yG j ^ (Multiplicative.toAdd p).2.val)
         (xG 0 ^ (Multiplicative.toAdd q).1.val) := (hc.symm.pow_pow _ _)
     calc xG 0 ^ (Multiplicative.toAdd p).1.val * xG 0 ^ (Multiplicative.toAdd q).1.val *

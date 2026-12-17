@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42CatLift
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42CatRank
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma103
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs122
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
 
 public section
 
@@ -68,14 +70,14 @@ theorem u42CatAt_of_slevel (h1 : U42E81At) (h2 : U42E27At) (h3 : U42RankAt) (G :
   set C := Subgroup.centralizer ({x} : Set G) with hC
   have hxC : x ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hBC : B ≤ C := fun b hb =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBe hb hxB)
-  have hB3 : IsPGroup 3 ↥B := isPGroup_of_isElemAbelian hBe
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBe hb hxB)
+  have hB3 : IsPGroup 3 ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBe
   obtain ⟨ρ, hρ, hρker, hρcard, hρelem⟩ := exists_act hS hinner
   set E := ρ.range with hE
   have hE27 : 3 ^ 3 ≤ Nat.card E := by
     have : 3 ^ 4 ≤ 3 * Nat.card E := by rw [hρcard]; exact hB4
     omega
-  have hEp : IsPGroup 3 ↥E := isPGroup_of_isElemAbelian hρelem
+  have hEp : IsPGroup 3 ↥E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hρelem
   have hnc : ∃ Q : Subgroup G, Q ≤ L ∧ IsPGroup 3 ↥Q ∧ ¬ IsCyclic ↥Q := by
     obtain ⟨Q, hQp, hQnc⟩ := exists_noncyclic_pSubgroup_of_surjective (p := 3) (chevQuotHom 3 L)
       (chevQuotHom_surjective 3 L) hEp
@@ -129,7 +131,7 @@ theorem u42CatAt_of_slevel (h1 : U42E81At) (h2 : U42E27At) (h3 : U42RankAt) (G :
     obtain ⟨K', hK'⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card Nat.prime_three hEp hE81
     set E' : Subgroup (PSimple 3 L) := K'.map E.subtype with hE'
     have hE'E : E' ≤ E := Subgroup.map_subtype_le K'
-    refine hUne (h1 (PSimple 3 L) hL' E' (isElemAbelian_mono hρelem hE'E) ?_ U hU2
+    refine hUne (h1 (PSimple 3 L) hL' E' (MovingAround.l1110_isElemAbelian_of_le hρelem hE'E) ?_ U hU2
       (fun e he => hEnorm e (hE'E he)))
     rw [hE', Subgroup.card_map_of_injective E.subtype_injective, hK']
   · push Not at hbig
@@ -204,7 +206,7 @@ theorem u42CatAt_of_slevel (h1 : U42E81At) (h2 : U42E27At) (h3 : U42RankAt) (G :
         (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
           (i183_coprime_card_glaPPrimeCoreOf Nat.prime_three C)
       obtain ⟨T, hTne, -, hT2, hWT⟩ := exists_twoGroup_normalized_of_coprime_even Nat.prime_three
-        (by norm_num) (isPGroup_of_isElemAbelian hWe) hWY hcop heven
+        (by norm_num) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hWe) hWY hcop heven
       have h4 := pRank_le_glaTwoLocalRank_of_normalizes (p := 3) Nat.prime_three hTne hT2 hWT
       have h5 : 5 ≤ CFSG.Open.pRank 3 W :=
         CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_rfl hWe hWc
@@ -262,9 +264,9 @@ theorem u42CatAt_of_slevel (h1 : U42E81At) (h2 : U42E27At) (h3 : U42RankAt) (G :
         have hbcs : ∀ b ∈ B, b ∈ Subgroup.centralizer (D : Set G) := fun b hb => by
           rw [Subgroup.mem_centralizer_iff]
           intro d hd
-          exact isElemAbelian_commute hBe (hDB hd) hb
+          exact RankThreeUC.S15.tiPair_comm hBe (hDB hd) hb
         have hBX : B ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-          fun b hb => S12.mem_normalizer_inf' (hBN hb) (Subgroup.le_normalizer (hbcs b hb))
+          fun b hb => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hb) (Subgroup.le_normalizer (hbcs b hb))
         intro b hb
         rw [hStd.2.2.2.2.1]
         exact S12.mem_normalizer_glaLayer' (hBX hb)

@@ -7,6 +7,11 @@ import CFSG.Goldschmidt.Steps.Sec89a
 import CFSG.Goldschmidt.Steps.Sec89c
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,12 +20,6 @@ namespace CFSG.Goldschmidt.Sec89
 open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
-
-omit [Finite G] in
-theorem commutator_le_self (K : Subgroup G) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
 
 theorem exists_mem_commutator_not_mem (hset : GoldSetting G S A)
     (hD : ¬ ⁅(S : Subgroup G), (S : Subgroup G)⁆ ≤ A) :
@@ -31,7 +30,7 @@ theorem exists_mem_commutator_not_mem (hset : GoldSetting G S A)
   have : A'.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hset.le).mpr (Sec8.le_normalizer hset)
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hDdef
-  have hDS : D ≤ (S : Subgroup G) := commutator_le_self _
+  have hDS : D ≤ (S : Subgroup G) := sd_commutator_self_le _
   have hDn : (D.subgroupOf (S : Subgroup G)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDS).mpr fun s hs =>
       Sec8.mem_normalizer_commutator (Subgroup.le_normalizer hs)
@@ -75,7 +74,7 @@ theorem exists_T1 (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       (∀ s ∈ (S : Subgroup G), (∀ w ∈ T₁, w * s = s * w) → s ∈ T₁) ∧
       ∃ y₀ ∈ T₁, (∀ w ∈ T₁, w * y₀ = y₀ * w) ∧ y₀ ^ 2 ∈ A ∧ y₀ ^ 2 ≠ 1 := by
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hDdef
-  have hDS : D ≤ (S : Subgroup G) := commutator_le_self _
+  have hDS : D ≤ (S : Subgroup G) := sd_commutator_self_le _
   have hAD : A ≤ D := by
     rw [hΩD]
     exact (Subgroup.closure_le _).mpr fun t ht => ht.1
@@ -89,11 +88,11 @@ theorem exists_T1 (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   have hXg : ∀ g ∈ Subgroup.normalizer ((S : Subgroup G) : Set G),
       g ∈ Subgroup.normalizer (A : Set G) → ∀ y ∈ X, g⁻¹ * y * g ∈ X := by
     intro g hgS hgA y hy
-    refine ⟨conj_mem_of_mem_normalizer (Sec8.mem_normalizer_commutator hgS) hy.1, fun s hs => ?_⟩
+    refine ⟨Quasithin.Asc94.conj_mem_of_normalizer (Sec8.mem_normalizer_commutator hgS) hy.1, fun s hs => ?_⟩
     have hs' : g * s * g⁻¹ ∈ (S : Subgroup G) := by
-      have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hgS) hs
+      have := Quasithin.Asc94.conj_mem_of_normalizer (Subgroup.inv_mem _ hgS) hs
       simpa using this
-    have := conj_mem_of_mem_normalizer hgA (hy.2 _ hs')
+    have := Quasithin.Asc94.conj_mem_of_normalizer hgA (hy.2 _ hs')
     have e : g⁻¹ * (y⁻¹ * (g * s * g⁻¹)⁻¹ * y * (g * s * g⁻¹)) * g =
         (g⁻¹ * y * g)⁻¹ * s⁻¹ * (g⁻¹ * y * g) * s := by group
     rwa [e] at this
@@ -115,7 +114,7 @@ theorem exists_T1 (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     refine ⟨D.pow_mem hy.1 2, fun s hs => ?_⟩
     obtain ⟨c, hcA, hce⟩ : ∃ c ∈ A, s⁻¹ * y * s = y * c := ⟨_, hy.2 s hs, by group⟩
     have hcy : c * y = y * c := comm_of_mem hset h4 (hXS y hy) hcA
-    have hc2 : c * c = 1 := Sec8.mul_self_eq_one hset.elem hcA
+    have hc2 : c * c = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hcA
     have e : s⁻¹ * y ^ 2 * s = y ^ 2 := by
       calc s⁻¹ * y ^ 2 * s = (s⁻¹ * y * s) * (s⁻¹ * y * s) := by rw [pow_two]; group
         _ = y * (c * y) * c := by rw [hce]; group
@@ -132,7 +131,7 @@ theorem exists_T1 (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   have hconjT : ∀ g : G, g ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) →
       (∀ y ∈ X, g * y * g⁻¹ ∈ X) → g ∈ Subgroup.normalizer (T₁ : Set G) := by
     intro g hgS hgX
-    refine Sec8.mem_normalizer_of_conj_le fun w hw => ⟨conj_mem_of_mem_normalizer hgS hw.1,
+    refine uc611_fus_mem_normalizer_of_conj_le fun w hw => ⟨Quasithin.Asc94.conj_mem_of_normalizer hgS hw.1,
       Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     have hc := Subgroup.mem_centralizer_iff.mp hw.2 _ (hgX y hy)
     calc y * (g⁻¹ * w * g) = g⁻¹ * ((g * y * g⁻¹) * w) * g := by group
@@ -159,7 +158,7 @@ theorem exists_T1 (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     hy₀A, hy₀1⟩
   obtain ⟨c, hcA, hce⟩ : ∃ c ∈ A, s⁻¹ * y * s = y * c := ⟨_, hy.2 s hs, by group⟩
   have hsc : s⁻¹ * c * s = c := by rw [mul_assoc, comm_of_mem hset h4 hs hcA]; group
-  have hc2 := Sec8.mul_self_eq_one hset.elem hcA
+  have hc2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hcA
   have e : (s ^ 2)⁻¹ * y * s ^ 2 = y := by
     calc (s ^ 2)⁻¹ * y * s ^ 2 = s⁻¹ * (s⁻¹ * y * s) * s := by rw [pow_two]; group
       _ = s⁻¹ * (y * c) * s := by rw [hce]

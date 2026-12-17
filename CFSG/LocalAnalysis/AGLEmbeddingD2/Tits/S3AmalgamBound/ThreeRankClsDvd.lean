@@ -41,19 +41,11 @@ theorem three_dvd_card_psl {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     (Subgroup.subset_closure (det_rotMatrix _ _)) (rotGL_pow_three _ _) fun hx => ?_
   exact mul_scalar_ne (g := 1) h01 (one_mulVec _) (rotMatrix_mulVec_left _ _) hx (one_mul _)
 
-theorem three_dvd_card_of_two_le_pRank {S : Type} [Group S] [Finite S]
-    (h : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S)) : 3 ∣ Nat.card S := by
-  obtain ⟨E, -, -, hE⟩ := exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup S)
-  have h3 : 3 ∣ Nat.card E := by
-    rw [hE]
-    exact dvd_pow_self 3 (by omega)
-  exact h3.trans (Subgroup.card_subgroup_dvd_card E)
-
 theorem A_three_dvd_card {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A r q).Valid)
     {S : Type} [Group S] [Finite S] (e : S ≃* Cat ⟨.A r q, hv⟩) : 3 ∣ Nat.card S := by
   have hr := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   have hmodel : StatedClassicalModel S .PSL (r + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (lieModel_A r q hv e)
+    LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_A r q hv e)
   obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := hmodel
   rw [Nat.card_congr eK.toEquiv]
   exact three_dvd_card_psl (by omega)
@@ -84,11 +76,11 @@ theorem twistedA_three_dvd_card {r : ℕ} {q : PrimePower}
     have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
       LieTypeIndex.fieldExponent_twistedA 2 q
     have hmodel : StatedClassicalModel S .PSU 3 q.p q.exponent := by
-      have := statedClassical_of_lieModel (by omega) (lieModel_twistedA 2 q hv e)
+      have := LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_twistedA 2 q hv e)
       rwa [hc, hf] at this
     obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := hmodel
     rw [Nat.card_congr eK.toEquiv]
     exact three_dvd_card_psu_three (pow_ne_zero _ q.prime_p.ne_zero)
-  · exact three_dvd_card_of_two_le_pRank (twistedA_two_le_pRank_three hv e (by omega))
+  · exact RankThree.PartTwo.Sec17.C174.three_dvd_card_of_two_le_pRank (twistedA_two_le_pRank_three hv e (by omega))
 
 end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls

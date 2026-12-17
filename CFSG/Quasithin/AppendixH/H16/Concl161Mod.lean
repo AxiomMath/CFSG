@@ -56,7 +56,7 @@ theorem h161_transport
     erw [hG, hV, hTop]
     exact isChiefFactorUnder_V10_top
   · apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-    have h := commV_map_congrHom e P
+    have h := H.ZTrans.commV_map_congrHom e P
     erw [hP, commV_imgCd_sxP0] at h
     rw [hV]
     exact h

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -16,22 +22,6 @@ open scoped MatrixGroups
 section S313bGeneric
 
 variable {Q : Type*} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem s313b_center_trivial {D : Subgroup Q} (hs : IsSimpleGroup D)
-    (hna : ∃ x y : D, x * y ≠ y * x) {a : Q} (ha : a ∈ D)
-    (hc : ∀ d ∈ D, d * a = a * d) : a = 1 := by
-  have hcen : (⟨a, ha⟩ : D) ∈ Subgroup.center D := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g g.2)
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center D) with h | h
-  · rw [h, Subgroup.mem_bot] at hcen
-    exact congrArg Subtype.val hcen
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hna
-    have : x ∈ Subgroup.center D := by rw [h]; trivial
-    exact hxy (Subgroup.mem_center_iff.1 this y).symm
 
 theorem s313b_even_card {D : Subgroup Q} (hs : IsSimpleGroup D)
     (hna : ∃ x y : D, x * y ≠ y * x) : Even (Nat.card D) := by
@@ -53,7 +43,7 @@ theorem s313b_le_of_mem {D D' T : Subgroup Q} (hs : IsSimpleGroup D)
     exact (mem_normalizer_iff.1 (hDN g.2) _).1 hn.1
   rcases hs.eq_bot_or_eq_top_of_normal ((T ⊓ D).subgroupOf D) with h | h
   · exfalso
-    refine h1 (s313b_center_trivial hs hna h₁ fun d hd => ?_)
+    refine h1 (linodd_eq_one_of_central hs hna h₁ fun d hd => ?_)
     have hc1 : (t₁ * t₂) * d * (t₁ * t₂)⁻¹ * d⁻¹ ∈ T := by
       have := (mem_normalizer_iff.1 (hDN hd) (t₁ * t₂)⁻¹).1 (T.inv_mem ht)
       simpa [mul_assoc] using T.mul_mem ht this
@@ -119,7 +109,7 @@ theorem s313b_not_centralizes {D₁ D₂ T : Subgroup Q} (hs₁ : IsSimpleGroup 
     ¬ ∀ t ∈ T, t * (a * b) = (a * b) * t := by
   intro hall
   rcases s313b_normal_contains hs₁ hna₁ hs₂ hna₂ hc hT hn hT1 with h | h
-  · refine ha1 (s313b_center_trivial hs₁ hna₁ ha fun d hd => ?_)
+  · refine ha1 (linodd_eq_one_of_central hs₁ hna₁ ha fun d hd => ?_)
     have h1 := hall d (h hd)
     have h2 : d * (a * b) = (d * a) * b := by group
     have h3 : (a * b) * d = (a * d) * b := by
@@ -128,7 +118,7 @@ theorem s313b_not_centralizes {D₁ D₂ T : Subgroup Q} (hs₁ : IsSimpleGroup 
         _ = (a * d) * b := by group
     rw [h2, h3] at h1
     exact mul_right_cancel h1
-  · refine hb1 (s313b_center_trivial hs₂ hna₂ hb fun d hd => ?_)
+  · refine hb1 (linodd_eq_one_of_central hs₂ hna₂ hb fun d hd => ?_)
     have h1 := hall d (h hd)
     have h2 : d * (a * b) = a * (d * b) := by
       calc d * (a * b) = (d * a) * b := by group
@@ -164,7 +154,7 @@ theorem s313b_sylow_center {D₁ D₂ T : Subgroup Q} (hs₁ : IsSimpleGroup D�
     rw [hcardT, hcard12, hT₁.card_eq, hT₂.card_eq, ← pow_add,
       Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
     simp
-  obtain ⟨g, hg, hTg⟩ := Prelim.exists_conj_of_isSylowOf hsyl hT
+  obtain ⟨g, hg, hTg⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hsyl hT
   have hg' := hg
   rw [← SetLike.mem_coe, (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute D₁ D₂ hc).2] at hg'
   obtain ⟨g₁, hg₁, g₂, hg₂, hgg⟩ := hg'
@@ -210,8 +200,8 @@ theorem s313b_sylow_center {D₁ D₂ T : Subgroup Q} (hs₁ : IsSimpleGroup D�
     rw [← SetLike.mem_coe, (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute T₁ T₂ hcT).2] at hs'
     obtain ⟨s₁, hs₁, s₂, hs₂, hss⟩ := hs'
     exact ⟨s₁, hs₁, s₂, hs₂, hss.symm⟩
-  refine ⟨⟨g * c₁ * g⁻¹, ?_, ?_, (hcen (mem_sup_left hc₁T) ?_).1, (hcen (mem_sup_left hc₁T) ?_).2⟩,
-    ⟨g * c₂ * g⁻¹, ?_, ?_, (hcen (mem_sup_right hc₂T) ?_).1, (hcen (mem_sup_right hc₂T) ?_).2⟩⟩
+  refine ⟨⟨g * c₁ * g⁻¹, ?_, ?_, (hcen (Subgroup.mem_sup_left hc₁T) ?_).1, (hcen (Subgroup.mem_sup_left hc₁T) ?_).2⟩,
+    ⟨g * c₂ * g⁻¹, ?_, ?_, (hcen (Subgroup.mem_sup_right hc₂T) ?_).1, (hcen (Subgroup.mem_sup_right hc₂T) ?_).2⟩⟩
   ·
     rw [← hgg', show g₁ * g₂ * c₁ * (g₁ * g₂)⁻¹ = g₁ * (g₂ * c₁ * g₂⁻¹) * g₁⁻¹ by group,
       show g₂ * c₁ * g₂⁻¹ = c₁ by rw [← hc c₁ (hT₁.le hc₁T) g₂ hg₂]; group]
@@ -254,22 +244,6 @@ theorem s313b_sylow_center {D₁ D₂ T : Subgroup Q} (hs₁ : IsSimpleGroup D�
       _ = (s₁ * c₂) * s₂ := by group
       _ = (c₂ * s₁) * s₂ := by rw [hcT s₁ hs₁ c₂ hc₂T]
       _ = c₂ * (s₁ * s₂) := by group
-
-theorem s313b_isSylowOf_map {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) :
-    IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-theorem s313b_inf_bot_of_odd {A B : Subgroup Q} (hA : IsPGroup 2 A) (hB : Odd (Nat.card B)) :
-    A ⊓ B = ⊥ := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hA
-  have h1 : Nat.card ↥(A ⊓ B) ∣ 2 ^ n := hn ▸ Subgroup.card_dvd_of_le inf_le_left
-  have h2 : Nat.card ↥(A ⊓ B) ∣ Nat.card B := Subgroup.card_dvd_of_le inf_le_right
-  have h3 : Nat.Coprime (2 ^ n) (Nat.card B) := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hB)
-  exact Subgroup.eq_bot_of_card_eq _ (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 h3) h2)
 
 omit [Finite Q] in
 theorem s313b_ne_bot_of_nonab {D : Subgroup Q} (hn : ∃ x y : D, x * y ≠ y * x) : D ≠ ⊥ := by
@@ -519,7 +493,7 @@ theorem s313bOdd_map_conj {j : G} (hjE : j ∈ normalizer (d.E : Set G))
     refine ⟨_, this, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-  · rw [← map_conj_eq_of_mem_normalizer hjE,
+  · rw [← map_conj_eq_of_mem_normalizer' hjE,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj j).injective]
     exact hY.2.2.2
 
@@ -580,12 +554,12 @@ theorem s313bOdd_Ohat : S313bOdd d (d.E ⊔ s313bK d) := by
   have hKL : s313bK d ≤ d.L₂ := s313bK_le_M₂.trans (s313b_M₂_le_L₂ k12)
   refine ⟨le_sup_left, sup_le hEL hKL, ?_, ?_⟩
   · rw [s313b_L₂_eq k12]
-    refine sup_le (fun e he => Subgroup.le_normalizer (mem_sup_left he)) fun m hm => ?_
-    exact Common.mem_normalizer_sup (s313b_M₂_le_normalizer_E k12 hm)
+    refine sup_le (fun e he => Subgroup.le_normalizer (Subgroup.mem_sup_left he)) fun m hm => ?_
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (s313b_M₂_le_normalizer_E k12 hm)
       (s313bM₂_le_normalizer_K hm)
   · have h1 := Subgroup.relIndex_mul_card d.E (d.E ⊔ s313bK d)
     rw [inf_eq_left.2 (le_sup_left : d.E ≤ d.E ⊔ s313bK d)] at h1
-    have h2 := Common.card_sup_mul_card_inf_eq (s313b_K_le_normalizer_E k12)
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (s313b_K_le_normalizer_E k12)
     have hbot : d.E ⊓ s313bK d = ⊥ := by
       refine eq_bot_iff.2 fun z hz => ?_
       have : z ∈ d.E ⊓ d.M₂ := Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hz).1,
@@ -608,7 +582,7 @@ theorem s313b_inf_le_K {Y : Subgroup G} (hY : S313bOdd d Y) : Y ⊓ d.M₂ ≤ s
     (s313b_M₂_le_L₂ k12).trans hY.2.2.1
   have hZodd : Odd (Nat.card Z) := by
     have hZE : Z ≤ normalizer (d.E : Set G) := hZM.trans (s313b_M₂_le_normalizer_E k12)
-    have h2 := Common.card_sup_mul_card_inf_eq hZE
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZE
     have hbot : d.E ⊓ Z = ⊥ := by
       refine eq_bot_iff.2 fun z hz => ?_
       have : z ∈ d.E ⊓ d.M₂ := Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hz).1,
@@ -672,19 +646,19 @@ theorem s313bTyp_of_normal {D' : Subgroup (s313bQ d)} (hD'le : D' ≤ CFSG.layer
   refine ⟨d.E ⊔ s313bPre d D', sup_le d.E_le_L₂ (hPre_le.trans (s313b_M₂_le_L₂ k12)),
     ?_, ?_, d.E ⊔ s313bK d, s313bOdd_Ohat k12 hS hP, ?_⟩
   · rw [s313b_L₂_eq k12]
-    refine sup_le (fun e he => Subgroup.le_normalizer (mem_sup_left he)) fun m hm => ?_
-    exact Common.mem_normalizer_sup (s313b_M₂_le_normalizer_E k12 hm) (hM₂Pre hm)
+    refine sup_le (fun e he => Subgroup.le_normalizer (Subgroup.mem_sup_left he)) fun m hm => ?_
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (s313b_M₂_le_normalizer_E k12 hm) (hM₂Pre hm)
   · intro Y hY hle
     obtain ⟨u₀, hu₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hD'1
     obtain ⟨m₀, hm₀, hm₀u⟩ := s313b_exists_th_eq hp (hD'le u₀.2)
     have hm₀N : m₀ ∈ d.E ⊔ s313bPre d D' :=
-      mem_sup_right (s313bmem_Pre_iff.2 ⟨hm₀, hm₀u ▸ u₀.2⟩)
+      Subgroup.mem_sup_right (s313bmem_Pre_iff.2 ⟨hm₀, hm₀u ▸ u₀.2⟩)
     have hK := s313b_inf_le_K hp k12 hS hP hY (Subgroup.mem_inf.2 ⟨hle hm₀N, hm₀⟩)
     have := (s313bmem_K_iff.1 hK).2
     rw [hm₀u] at this
     exact hu₀1 (Subtype.ext this)
   · intro n hn
-    obtain ⟨e, he, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hPreE hn
+    obtain ⟨e, he, m, hm, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hPreE hn
     obtain ⟨hmM, hmD⟩ := s313bmem_Pre_iff.1 hm
     have hxE : x ∈ normalizer (d.E : Set G) := s313b_M₂_le_normalizer_E k12 hx
     have hc : m * x * m⁻¹ * x⁻¹ ∈ s313bK d := by
@@ -697,7 +671,7 @@ theorem s313bTyp_of_normal {D' : Subgroup (s313bQ d)} (hD'le : D' ≤ CFSG.layer
     have e1 : e * m * x * (e * m)⁻¹ * x⁻¹ = e * (m * x * m⁻¹ * x⁻¹) * (x * e⁻¹ * x⁻¹) := by
       group
     rw [show e * m * x * (e * m)⁻¹ * x⁻¹ = e * (m * x * m⁻¹ * x⁻¹) * (x * e⁻¹ * x⁻¹) from e1]
-    exact mul_mem (mul_mem (mem_sup_left he) (mem_sup_right hc)) (mem_sup_left hf)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hc)) (Subgroup.mem_sup_left hf)
 
 theorem s313b_not_Typ {D₁ D₂ : Subgroup (s313bQ d)} (hs₁ : IsSimpleGroup D₁)
     (hn₁ : ∃ x y : D₁, x * y ≠ y * x) (hs₂ : IsSimpleGroup D₂)
@@ -708,22 +682,22 @@ theorem s313b_not_Typ {D₁ D₂ : Subgroup (s313bQ d)} (hs₁ : IsSimpleGroup D
   rintro ⟨N, hNL, hNn, hNY, Y₀, hY₀, hcomm⟩
   have hM₂E := s313b_M₂_le_normalizer_E k12
   have hNÔ : ¬ N ≤ d.E ⊔ s313bK d := hNY _ (s313bOdd_Ohat k12 hS hP)
-  obtain ⟨n₀, hn₀N, hn₀Ô⟩ := IsConcreteLE.not_le_iff_exists.1 hNÔ
+  obtain ⟨n₀, hn₀N, hn₀Ô⟩ := not_le_iff_exists_mem_notMem.1 hNÔ
   have hn₀L : n₀ ∈ d.L₂ := hNL hn₀N
   rw [s313b_L₂_eq k12] at hn₀L
-  obtain ⟨e, he, m₀, hm₀, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hM₂E hn₀L
+  obtain ⟨e, he, m₀, hm₀, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hM₂E hn₀L
   have hNE : N ≤ normalizer (d.E : Set G) := hNL.trans d.L₂_le_normalizer_E
   have hENn : d.L₂ ≤ normalizer ((d.E ⊔ N : Subgroup G) : Set G) :=
-    fun g hg => Common.mem_normalizer_sup (d.L₂_le_normalizer_E hg) (hNn hg)
+    fun g hg => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (d.L₂_le_normalizer_E hg) (hNn hg)
   set NM : Subgroup G := (d.E ⊔ N) ⊓ d.M₂ with hNM
   have hNMM : NM ≤ d.M₂ := inf_le_right
   have hNMH : NM ≤ s313bH d := hNMM.trans (s313bM₂_le_H d)
   have hm₀NM : m₀ ∈ NM := Subgroup.mem_inf.2 ⟨by
-    have := mul_mem (inv_mem (mem_sup_left he : e ∈ d.E ⊔ N)) (mem_sup_right hn₀N : e * m₀ ∈ d.E ⊔ N)
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left he : e ∈ d.E ⊔ N)) (Subgroup.mem_sup_right hn₀N : e * m₀ ∈ d.E ⊔ N)
     simpa using this, hm₀⟩
   have hth1 : s313bTh d m₀ ≠ 1 := by
     intro h1
-    exact hn₀Ô (mul_mem (mem_sup_left he) (mem_sup_right (s313bmem_K_iff.2 ⟨hm₀, h1⟩)))
+    exact hn₀Ô (mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (s313bmem_K_iff.2 ⟨hm₀, h1⟩)))
   set T := s313bImg d NM with hT
   have hthT : s313bTh d m₀ ∈ T := (s313bmem_img_iff hNMH).2 ⟨m₀, hm₀NM, rfl⟩
   have hT1 : T ≠ ⊥ := by
@@ -749,7 +723,7 @@ theorem s313b_not_Typ {D₁ D₂ : Subgroup (s313bQ d)} (hs₁ : IsSimpleGroup D
     intro t ht
     obtain ⟨z, hz, rfl⟩ := (s313bmem_img_iff hNMH).1 ht
     obtain ⟨hzEN, hzM⟩ := Subgroup.mem_inf.1 hz
-    obtain ⟨e', he', n, hn, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hNE hzEN
+    obtain ⟨e', he', n, hn, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hNE hzEN
     have hyE : y ∈ normalizer (d.E : Set G) := hM₂E hy
     have hf : y * e'⁻¹ * y⁻¹ ∈ d.E := (mem_normalizer_iff.1 hyE e'⁻¹).1 (inv_mem he')
     have e1 : e' * n * y * (e' * n)⁻¹ * y⁻¹ = e' * (n * y * n⁻¹ * y⁻¹) * (y * e'⁻¹ * y⁻¹) := by
@@ -783,14 +757,14 @@ theorem s313b_exists_xy {D₁ D₂ : Subgroup (s313bQ d)} (hs₁ : IsSimpleGroup
       rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
         inf_eq_left.2 hRH, inf_eq_left.2 (s313bM₂_le_H d)]
       exact hRsyl
-    have h2 := s313b_isSylowOf_map h1 (QuotientGroup.mk' (s313bO d))
+    have h2 := Quasithin.H13.NQBlock.isSylowOf_map' h1 (QuotientGroup.mk' (s313bO d))
     have h3 : (d.M₂.subgroupOf (s313bH d)).map (QuotientGroup.mk' (s313bO d)) = D₁ ⊔ D₂ := by
       rw [hsup]; exact s313b_map_M₂ hp
     rw [h3] at h2
     exact h2
   obtain ⟨⟨z₁, hz₁D, hz₁1, hz₁T, hz₁c⟩, ⟨z₂, hz₂D, hz₂1, hz₂T, hz₂c⟩⟩ :=
     s313b_sylow_center hs₁ hn₁ hs₂ hn₂ hc hi hTsyl
-  have hRK : R ⊓ s313bK d = ⊥ := s313b_inf_bot_of_odd hRsyl.isPGroup s313bK_odd
+  have hRK : R ⊓ s313bK d = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hRsyl.isPGroup s313bK_odd
   have hlift : ∀ z ∈ s313bImg d R, (∀ t ∈ s313bImg d R, t * z = z * t) →
       ∃ r ∈ d.F ⊓ d.M₂, s313bTh d r = z := by
     intro z hz hzc

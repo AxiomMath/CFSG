@@ -2,22 +2,16 @@ module
 
 public import CFSG.RankThree.PartOne.KFOUT3.Torus
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFOUT3
 
 variable {K : Type} [Field K]
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {a : K} (h : a * a = 1) : a = 1 := by
-  have h2 : (a - 1) * (a - 1) = 0 := by
-    linear_combination h + (1 - a) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
-
-theorem eq_of_mul_self_eq [CharP K 2] {a b : K} (h : a * a = b * b) : a = b := by
-  have h2 : (a - b) * (a - b) = 0 := by
-    linear_combination h + (b * b - a * b) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
 
 theorem ent_one (a b : Fin 3) : ent (1 : SL3 K) a b = if a = b then 1 else 0 := by
   simp [ent, Matrix.one_apply]
@@ -47,7 +41,7 @@ theorem eq_one_of_regular [CharP K 2] {v : Fin 3 → Kˣ} {hv : ∏ i, v i = 1} 
     have h1 := sum_ent_sq hx a a
     rw [Finset.sum_eq_single a (fun k _ hk => by rw [hoff a k (Ne.symm hk), zero_mul])
       (by simp)] at h1
-    exact eq_one_of_mul_self_eq_one (by simpa using h1)
+    exact PartTwo.Census.eq_one_of_mul_self_eq_one (by simpa using h1)
   apply Subtype.ext
   ext a b
   by_cases hab : a = b
@@ -93,16 +87,16 @@ theorem two_equal [CharP K 2] {a b c : Fin 3} (hab : a ≠ b) (hac : a ≠ c) (h
       refine (eq_of_mul_self_eq ?_).symm
       linear_combination ((w a : K) * (w b : K)) * h - ((w b : K) * (w b : K)) * hia +
         ((w a : K) * (w a : K)) * hib
-  have hα : ent x a a = 1 := eq_one_of_mul_self_eq_one (by linear_combination eaa - hbg)
+  have hα : ent x a a = 1 := PartTwo.Census.eq_one_of_mul_self_eq_one (by linear_combination eaa - hbg)
   have hδ : ent x b b = 1 := by
     have : ent x a a = ent x b b := eq_of_mul_self_eq (by linear_combination eaa - ebb)
     rw [← this, hα]
-  have hκ : ent x c c = 1 := eq_one_of_mul_self_eq_one (by linear_combination ecc)
+  have hκ : ent x c c = 1 := PartTwo.Census.eq_one_of_mul_self_eq_one (by linear_combination ecc)
   have hxent : ∀ i j, ent x i j = (if i = j then 1 else 0) +
       (if a = i ∧ b = j then ent x a b else 0) + (if b = i ∧ a = j then ent x b a else 0) := by
     intro i j
-    rcases cover_three hab hac hbc i with rfl | rfl | rfl <;>
-      rcases cover_three hab hac hbc j with rfl | rfl | rfl <;>
+    rcases cases_three hab hac hbc i with rfl | rfl | rfl <;>
+      rcases cases_three hab hac hbc j with rfl | rfl | rfl <;>
       simp [hα, hδ, hκ, h_ac, h_ca, h_bc, h_cb, hab, hac, hbc, hab.symm, hac.symm, hbc.symm]
   by_cases hβ : ent x a b = 0
   · by_cases hγ : ent x b a = 0

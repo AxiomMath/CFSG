@@ -63,7 +63,7 @@ theorem IsMinFam16.not_hat_le_normalizer (h1 : W16One G) (h5 : W16Five G) (hS : 
     rw [eq_bot_iff]
     intro x hx
     have hx' : (x : LGL 2 D.W) ∈ D.img V ⊓ pCoreOf 2 (D.img H) :=
-      ⟨Subgroup.mem_subgroupOf.mp hx.1, (CFSG.mem_openPCoreOf_iff x).mpr hx.2⟩
+      ⟨Subgroup.mem_subgroupOf.mp hx.1, (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx.2⟩
     rw [hass.inf_pCore (D.img V) hV_mem_Gamma] at hx'
     exact Subgroup.mem_bot.2 (Subtype.ext (Subgroup.mem_bot.1 hx'))
   have hW : IsPGroup 2 A := by

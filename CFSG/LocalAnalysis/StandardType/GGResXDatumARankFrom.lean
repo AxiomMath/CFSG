@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTWRowGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumARank
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumAHL
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -22,36 +23,6 @@ theorem ggTBTorLiftAFrom_of_rows {r₀ : ℕ} (hr₀ : 4 ≤ r₀) (h : GGTBTorL
     h p lab (lab.rank - 1 - ggTorEnn p lab) (ggTorM lab) lab.rank (CartanMatrix.A lab.rank)
       (CoxeterMatrix.A lab.rank) hp hp2 hlab
       (GGTBTorRowAt.aDep htag (by omega) hdvd hM hnot)
-
-private theorem l05nP2F_datum_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) (hm : Odd m) (hpm : p ∣ m) {C : Matrix (Fin N) (Fin N) ℤ} {Bs X : Subgroup G}
-    (hBs : IsElemAbelian p Bs)
-    (hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
-    (hN : Bs ≤ Subgroup.normalizer (X : Set G))
-    (hM : GGIsWeylMatrix (CoxeterMatrix.A N)) (hMC : GGIntCartan (CoxeterMatrix.A N) C)
-    (hTor : GGTorusTorData m N C (CoxeterMatrix.A N) ↥X (ggGamma X hN).range) :
-    GGResXDatumA p Bs X N := by
-  obtain ⟨w, hw⟩ := hTor
-  obtain ⟨V, hVadd, hVmod, hι⟩ :=
-    exists_ggLinData (p := p) (G := G) (Bs := Bs) hBs
-  let : AddCommGroup V := hVadd
-  let : Module (ZMod p) V := hVmod
-  obtain ⟨ι⟩ := hι
-  obtain ⟨hnk, hbk, α, hlin, hpair, -⟩ :=
-    ggHLT_lin hm hpm hBs hS hN w hw V ι (x := 1) (Subgroup.one_mem Bs)
-      (Subgroup.one_mem (Subgroup.centralizer (X : Set G)))
-  obtain ⟨e, he⟩ := ggTD_weyl hN hw hp2 hBs hnk
-  have hcl := ggTD_closure hN hw hp2 hBs hnk
-  have hfx : ∀ i, α i (ι (Additive.ofMul (⟨_, hbk i⟩ : ↥Bs))) = 2 := by
-    intro i
-    rw [hpair i i, hMC.1 i]
-    norm_num
-  refine ⟨Fin N, inferInstance, inferInstance, CoxeterMatrix.A N, C, V, hVadd, hVmod, ι,
-    (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
-    (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-    ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
-  intro i
-  exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 
 theorem ggResXDatumA_core_L_from {r₀ : ℕ} (hT : GGTBTorAFrom r₀) (hLift : GGTBTorLiftAFrom r₀)
     {G : Type}
@@ -136,8 +107,8 @@ theorem ggResXDatumA_of_tbTor_from_K {r₀ : ℕ} (hr₀ : 4 ≤ r₀) (hT : GGT
   have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hH.1.2.1.2.2.2
   obtain ⟨lab, hN, hlab, hHas, hP, hTor⟩ := ggResXDatumA_core_K_from hT hLift hH h
   exact ⟨lab, hlab, hHas, hP,
-    l05nP2F_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (ggHLT_odd_ggTorM hlab) hP.2.2.2.1 hBs hS hN
-      (ggHLT_weyl_A (by have := hP.2.1; omega)) (ggIntCartan_A lab.rank) hTor⟩
+    l05nTA_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nPlB1_odd_ggTorM hlab) hP.2.2.2.1 hBs hS hN
+      (ggResII_isWeyl_A (by have := hP.2.1; omega)) (ggIntCartan_A lab.rank) hTor⟩
 
 end CFSG.StandardType
 

@@ -142,11 +142,11 @@ theorem stroth_case_6_5OT (S : StrothSectionsOT) (hc : Ctx M Q Z B) {n : ℕ} (h
           _ = hc.CN t ⊔ X := hNX.symm
           _ ≤ C ⊔ X := sup_le_sup_right hNC X
       · intro m' hm'
-        have h1 : conjSubgroup m' C = C := conjSubgroup_eq_self_iff.mpr (hMnormC hm')
-        have h2 : conjSubgroup m' X = X := conjSubgroup_eq_self_iff.mpr (hMnormX hm')
+        have h1 : conjSubgroup m' C = C := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hMnormC hm')
+        have h2 : conjSubgroup m' X = X := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hMnormX hm')
         have h3 : conjSubgroup m' (C ⊔ X) = C ⊔ X := by
-          rw [conjSubgroup_sup', h1, h2]
-        exact conjSubgroup_eq_self_iff.mp h3
+          rw [Tim77.conjSubgroup_sup_t77, h1, h2]
+        exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h3
     have hSnorm : (Q.subgroupOf (Lgen M (LB M Q B))).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer
         ((Lgen_le hc.LB_le_M).trans hc.hyp.Q_normal.2)

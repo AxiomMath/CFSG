@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Basic
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.ModFacts
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreBasic
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,17 +62,17 @@ variable {α β α' : Geo H M} (C : Ctx H M S α β α')
 include C
 
 theorem Zv_le_Iv {ν : Geo H M} : Zv ν ≤ Iv ν :=
-  le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hε)
+  le_iInf₂ fun _ hε => Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hε)
 
 theorem isElemAbelian_Iv {ν δ : Geo H M} (hδ : δ ∈ nbrs ν) : IsElemAbelian 2 (Iv ν) := by
   have hV := isElemAbelian_Vn C.hA C.hb3 δ
-  refine ⟨isMulCommutative_subgroup_iff.mpr fun a ha b hb =>
-    (isMulCommutative_subgroup_iff.mp hV.1) a (Iv_le_Vn hδ ha) b (Iv_le_Vn hδ hb),
+  refine ⟨wsup_isMulCommutative_iff.mpr fun a ha b hb =>
+    (wsup_isMulCommutative_iff.mp hV.1) a (Iv_le_Vn hδ ha) b (Iv_le_Vn hδ hb),
     fun x hx => hV.2 x (Iv_le_Vn hδ hx)⟩
 
 theorem comm_Iv_Qv_mem {ν μ : Geo H M} (hν : vtype ν = true) (hμ : μ ∈ nbrs ν) {x q : G}
     (hx : x ∈ Iv ν) (hq : q ∈ Qv μ) : ⁅x, q⁆ ∈ Zv ν := by
-  have hvμ := vtype_false_of_mem_nbrs_true hμ hν
+  have hvμ := F53B3.vtype_nbr_of_true hμ hν
   have h1 : ⁅x, q⁆ ∈ ⁅Vn μ, Qv μ⁆ := Subgroup.commutator_mem_commutator (Iv_le_Vn hμ hx) hq
   rw [C.comm_Vn_Qv_eq hvμ] at h1
   exact C.Zv_le_Zv_of_mem_nbrs hν hμ h1
@@ -79,7 +80,7 @@ theorem comm_Iv_Qv_mem {ν μ : Geo H M} (hν : vtype ν = true) (hμ : μ ∈ n
 theorem Qv_le_Kd {ν μ : Geo H M} (hν : vtype ν = true) (hμ : μ ∈ nbrs ν) : Qv μ ≤ Kd ν := by
   intro q hq
   have hqs : q ∈ stab ν :=
-    (Qv_le_inf C.hA (mem_nbrs_comm hμ) hq).2
+    (Qv_le_inf C.hA (S42B1.nbrs_symm hμ) hq).2
   exact ⟨hqs, stab_le_normalizer_Zv C.hA ν hqs, fun x hx => C.comm_Iv_Qv_mem hν hμ hx hq⟩
 
 theorem stab_le_normalizer_Kd (ν : Geo H M) :
@@ -106,7 +107,7 @@ theorem stab_le_normalizer_Kd (ν : Geo H M) :
 
 theorem stab_le_Kd_sup {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν) :
     stab ν ≤ Kd ν ⊔ Qv ν := by
-  obtain ⟨δ', hδ', hne⟩ := exists_mem_nbrs_ne C.hA ν hδ
+  obtain ⟨δ', hδ', hne⟩ := Stellmacher.exists_nbr_ne C.hA ν hδ
   have h1 := sup_edges_eq_stab C.hA hν hδ hδ' (Ne.symm hne)
   have e1 : Qv ν ⊔ Qv δ = stab ν ⊓ stab δ := C.h28 C.hb1 ν δ hδ (C.bAt_eq_of_true hν)
   have e2 : Qv ν ⊔ Qv δ' = stab ν ⊓ stab δ' := C.h28 C.hb1 ν δ' hδ' (C.bAt_eq_of_true hν)
@@ -119,7 +120,7 @@ theorem cube_mem_Kd {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs
   have hn : ((Kd ν).subgroupOf (stab ν)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (Kd_le_stab ν)).mpr
       (C.stab_le_normalizer_Kd ν)
-  obtain ⟨k, hk, q, hq, hgkq⟩ := mem_sup_of_le_normalizer
+  obtain ⟨k, hk, q, hq, hgkq⟩ := ABGTheoremB.exists_mul_of_mem_sup
     ((pCoreOf_le 2 (stab ν)).trans (C.stab_le_normalizer_Kd ν)) (C.stab_le_Kd_sup hν hδ hg)
   obtain ⟨m, hm⟩ := (pCoreOf_isPGroup (r := 2) (stab ν)) ⟨q, hq⟩
   have hq2 : q ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
@@ -171,9 +172,9 @@ theorem smul_mem_nbrs_stab {ν ε : Geo H M} {g : ↥(H ⊔ M)} (hg : (g : G) �
 theorem cube_smul_ne {ν ε : Geo H M} (hν : vtype ν = true) (hε : ε ∈ nbrs ν) {d : ↥(H ⊔ M)}
     (hdst : (d : G) ∈ stab ν) (hd3 : (d : G) ^ 3 = 1) (hdQ : (d : G) ∉ Qv ν) : d • ε ≠ ε := by
   intro hfix
-  obtain ⟨ε', hε', hne'⟩ := exists_mem_nbrs_ne C.hA ν hε
+  obtain ⟨ε', hε', hne'⟩ := Stellmacher.exists_nbr_ne C.hA ν hε
   obtain ⟨ε'', hε'', h2, h3⟩ := exists_third_mem_nbrs C.hA hν (Ne.symm hne')
-  have hnb := eq_of_three_mem_nbrs C.hA hν (Ne.symm hne') h2.symm h3.symm hε hε' hε''
+  have hnb := F53B3.eq_of_three_nbrs C.hA hν (Ne.symm hne') h2.symm h3.symm hε hε' hε''
   have hd1 : d • ε' ∈ nbrs ν := smul_mem_nbrs_stab hdst hε'
   have hd2 : d • ε'' ∈ nbrs ν := smul_mem_nbrs_stab hdst hε''
   have hcube : d ^ 3 = 1 := Subtype.ext (by simpa using hd3)
@@ -210,7 +211,7 @@ theorem cube_exists_pow_smul {ν ε ε' : Geo H M} (hν : vtype ν = true) (hε 
       have : (d ^ 3) • ε = ε := by rw [hcube, one_smul]
       simpa [pow_succ, mul_smul] using this
     exact hne1 (by rw [← this, h3])
-  have hnb := eq_of_three_mem_nbrs C.hA hν hne1.symm hne3.symm hne2.symm hε hdε hdd
+  have hnb := F53B3.eq_of_three_nbrs C.hA hν hne1.symm hne3.symm hne2.symm hε hdε hdd
   have hmem : ε' ∈ ({ε, d • ε, d • d • ε} : Set (Geo H M)) := hnb ▸ hε'
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
   rcases hmem with h | h | h

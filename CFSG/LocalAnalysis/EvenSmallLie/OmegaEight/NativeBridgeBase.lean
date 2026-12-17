@@ -3,6 +3,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -14,30 +15,6 @@ open CFSG.ClassicalGroups.Orthogonal
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem eq_zero_or_eq_one_of_card_eq_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : 3 ≤ Fintype.card K := by
-    have hsub : ({0, 1, c} : Finset K).card = 3 := by
-      rw [Finset.card_insert_of_notMem (by simp [h.1.symm, zero_ne_one]),
-        Finset.card_pair (Ne.symm h.2)]
-    rw [← hsub]
-    exact Finset.card_le_univ _
-  rw [← Nat.card_eq_fintype_card, hK] at h3
-  omega
-
-theorem charP_two_of_card_eq_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem one_add_one_eq_zero (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  have := charP_two_of_card_eq_two hK
-  rw [one_add_one_eq_two]
-  exact CharTwo.two_eq_zero
 
 def ind (K : Type) [Field K] (b : Bool) : K := if b then 1 else 0
 
@@ -96,7 +73,7 @@ theorem eichler_vecK {a b : ℕ} (ha : qNat a = false) (hab : bNat a b = false) 
     eichler (quadPlus 4 K) (vecK K a) (vecK K b) (vecK K x) = vecK K (eichNat a b x) := by
   have hu : quadPlus 4 K (vecK K a) = 0 := by rw [quadPlus_vecK hK, ha]; rfl
   have hw : polar (quadPlus 4 K) (vecK K a) (vecK K b) = 0 := by rw [polar_vecK hK, hab]; rfl
-  have := charP_two_of_card_eq_two hK
+  have := charP_two_of_card_two hK
   rw [eichler_apply hu hw, polar_vecK hK, polar_vecK hK, quadPlus_vecK hK, ← ind_and,
     CharTwo.sub_eq_add, add_smul, ind_smul_vecK, ind_smul_vecK, ind_smul_vecK, eichNat,
     vecK_xor hK, vecK_xor hK, vecK_xor hK]
@@ -195,7 +172,7 @@ def eichGen (K : Type) [Field K] (i : ℕ) : orthElementaryGroup (quadPlus 4 K) 
     eichler_mem_elementaryGroup _ _ _⟩
 
 theorem card_elementaryGroup_four : Nat.card (orthElementaryGroup (quadPlus 4 K)) = 174182400 := by
-  have := charP_two_of_card_eq_two hK
+  have := charP_two_of_card_two hK
   have h := CFSG.Timmesfeld.ClassicalOrders.card_elementaryGroup_quadPlus (K := K) (n := 4) le_rfl
   rw [hK] at h
   have e : ((2 : ℤ) ^ (4 * (4 - 1)) * (2 ^ 4 - 1) *

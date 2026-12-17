@@ -15,11 +15,9 @@ public import CFSG.Quasithin.Background.SimsG4Defs
 public import Mathlib.Combinatorics.SimpleGraph.Girth
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceSolv
 public import CFSG.Quasithin.Recognition.F4Main
@@ -28,6 +26,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF112SliceDS
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctSpec
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Simple
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

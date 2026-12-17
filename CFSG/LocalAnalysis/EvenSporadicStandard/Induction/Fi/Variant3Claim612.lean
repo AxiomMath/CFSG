@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Coexi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23FusionLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoFischer
 public import CFSG.RankThree.PartOne.KP.SporadicRankFi22
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -19,18 +25,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
 section Transport
 
 variable {H : Type} [Group H] {L : Subgroup H} {Y : Type} [Group Y]
-
-theorem inf_centralizer_subgroupOf_eq {x : H} (hx : x ∈ L) :
-    (L ⊓ centralizer ({x} : Set H)).subgroupOf L =
-      centralizer ({(⟨x, hx⟩ : ↥L)} : Set ↥L) := by
-  ext z
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨-, h⟩
-    exact Subtype.ext h
-  · intro h
-    exact ⟨z.2, congrArg Subtype.val h⟩
 
 noncomputable def infCentralizerEquiv (ψ : ↥L ≃* Y) {x : H} (hx : x ∈ L) :
     ↥(L ⊓ centralizer ({x} : Set H)) ≃* ↥(centralizer ({ψ ⟨x, hx⟩} : Set Y)) :=
@@ -117,10 +111,10 @@ theorem fi23J_card_centralizer_ge {x : J} (hx : orderOf x = 2) :
   have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; exact absurd hx (by norm_num)
   rcases involution_cover x hx2 hx1 with h | h | h
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj, card_centralizer_d]
+    rw [natCard_centralizer_conj, card_centralizer_d]
     norm_num
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj]
+    rw [natCard_centralizer_conj]
     have h3 := fi23J_card_stabilizer_star
     have hle : Nat.card ↥(MulAction.stabilizer ↥Cd
         (⟨d1, d1_mem_localClass⟩ : ↥CFSG.Sporadic.Fi23.star)) ≤
@@ -143,10 +137,10 @@ theorem fi23J_card_centralizer_ge {x : J} (hx : orderOf x = 2) :
         exact Subtype.ext (Subtype.ext hab')
     omega
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj]
+    rw [natCard_centralizer_conj]
     have h3 := CFSG.EvenSporadicStandard.Solomon78.Fi24Row.fi23_card_centralizer_u3
     obtain ⟨c', hc'⟩ := isConj_iff.1 isConj_fi23U2_fi23U3.2
-    have h4 := CFSG.Fischer.card_centralizer_conj c' t2
+    have h4 := natCard_centralizer_conj c' t2
     rw [hc', h3] at h4
     omega
 
@@ -194,14 +188,8 @@ theorem fi23J_card_pair_le_d1c39 :
   rw [fi23J_inf_d1c39_eq]
   exact fi23J_card_pair_le_t2
 
-theorem c39_mem_localClass_d1 : c39 ∈ LocalClass D23 d1 := by
-  refine ⟨(isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩, fun h => ?_, c39_commute_d1⟩
-  have h' : conjPt 39 = conjPt 1 := h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
 theorem isConj_d1c39 : IsConj (d * d1) (d1 * c39) :=
-  isConj_d_mul_d1_of_mem d1_mem_localClass.1 c39_mem_localClass_d1
+  isConj_d_mul_d1_of_mem d1_mem_localClass.1 TwoFi22.c39_mem_star_d1
 
 theorem fi23J_involution_reps {x : J} (hx : orderOf x = 2) :
     IsConj d x ∨ IsConj (d1 * c39) x ∨ IsConj t2 x := by
@@ -242,7 +230,7 @@ theorem fi23J_card_pair_le {r : J} (hr : r = d1 * c39 ∨ r = t2) :
 
 theorem fi22_innerAut_index_le_two :
     (AutInner.innerAut (Carrier .Fi22)).index ≤ 2 := by
-  have h := CFSG.RankThree.PartOne.card_outer_fi22_carrier
+  have h := ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22
   have h2 : (AutInner.innerAut (Carrier .Fi22)).index =
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
         CFSG.Blueprint.NativeSporadic.Fi22) := Subgroup.index_eq_card _
@@ -352,7 +340,7 @@ theorem fi23Claim612EStarAt_of_balance (hmult : OddMultTrivial .Fi23) {H : Type}
   subst hKeq
   obtain ⟨huL, hu2, hcardu⟩ := hT
   have hu2' : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
-  have hu1 : u ≠ 1 := ne_one_of_orderOf_eq_two hu2
+  have hu1 : u ≠ 1 := OddStandard.Solomon75.sca_ne_one hu2
   have huK : u ∈ L ⊓ centralizer ({u} : Set H) :=
     ⟨huL, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
   have hCL : ∀ y ∈ L, (∀ k ∈ L ⊓ centralizer ({u} : Set H), y * k = k * y) →

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.GH74.GLS.C3.Layer1.Back93
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,33 +26,10 @@ theorem exists_noncomm_of_equiv_A5 {H : Type*} [Group H] (e : H ≃* alternating
   have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.1 hc
   simp at h3
 
-theorem factorization_sixty : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-theorem factorization_two_card_of_equiv_A5 [Finite G] {K : Subgroup G}
-    (e : kBar K ≃* alternatingGroup (Fin 5)) :
-    (Nat.card ↥K).factorization 2 = 2 := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
-  have h2 : Nat.card (kBar K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-    simp [Nat.factorial]
-  have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) :=
-    Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
-  have hne : Nat.card (pPrimeCore 2 ↥K) ≠ 0 := Nat.card_pos.ne'
-  have h3 : Nat.card ↥K = 60 * Nat.card (pPrimeCore 2 ↥K) := by
-    rw [h1]
-    show Nat.card (kBar K) * _ = _
-    rw [h2]
-  rw [h3, Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply, factorization_sixty,
-    Setup91.factorization_two_of_odd hodd]
-
 theorem comm_of_mem_sup {P Q : Subgroup G} (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p)
     (hQab : ∀ u ∈ Q, ∀ v ∈ Q, u * v = v * u) {q r : G} (hq : q ∈ Q) (hr : r ∈ P ⊔ Q) :
     q * r = r * q := by
-  obtain ⟨p, hp, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hr
+  obtain ⟨p, hp, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hr
   calc q * (p * q') = (q * p) * q' := by group
     _ = (p * q) * q' := by rw [← hcomm p hp q hq]
     _ = p * (q * q') := by group

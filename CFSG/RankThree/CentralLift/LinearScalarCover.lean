@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.CentralLift.LinearSplitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (scalars mem_scalars project
 open scoped commutatorElement
 
 variable {k : Type} [Field k] {n : ℕ}
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] {z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) (x y : G) :
-    ⁅z * x, w * y⁆ = ⁅x, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have hw' := Subgroup.mem_center_iff.1 hw
-  have h1 : ⁅z, w * y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hz' _).symm
-  have h2 : ⁅x, w⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hw' x)
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one,
-    commutatorElement_mul_right_eq_mul_conj, h2, one_mul, ← hw' ⁅x, y⁆, mul_inv_cancel_right,
-    ← hz' ⁅x, y⁆, mul_inv_cancel_right]
 
 section Scalars
 
@@ -99,7 +90,7 @@ theorem exact_scalar_cover_map_of_comp_eq [Group.IsPerfect L] (hn : 1 ≤ n)
       rintro _ ⟨a, b, rfl⟩
       obtain ⟨c, hc, x, rfl⟩ := hLC a
       obtain ⟨d, hd, y, rfl⟩ := hLC b
-      rw [commutatorElement_mul_center (hC hc) (hC hd), ← map_commutatorElement]
+      rw [commutatorElement_mul_central' (hC hc) (hC hd), ← map_commutatorElement]
       exact ⟨_, rfl⟩
     have htop : commutator L = ⊤ := Group.isPerfect_def.1 inferInstance
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← htop]

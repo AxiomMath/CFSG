@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeStar
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeSec
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -111,7 +112,7 @@ theorem U1_relIndex (hr : 4 ≤ r) :
   subst hJK
   have h1 : Nat.card d.D.F.ρ.R = Nat.card R' := d.hRK.natCard_eq hR'J
   have hUR : Subgroup.zpowers d.D.x₁ ≤ d.D.F.ρ.R := Subgroup.zpowers_le.mpr d.D.x₁_mem_R
-  exact Sec7.relIndex_eq_two_of_card hUR (by rw [h1, hcard])
+  exact relIndex_eq_two_of_card hUR (by rw [h1, hcard])
 
 theorem comm_t_of_comm_et (he1 : d.D.ce ≠ 1) {x : Y} (hxN : x ∈ Subgroup.normalizer (d.W : Set Y))
     (hxa : x * (d.D.ce * t) = (d.D.ce * t) * x) : x * t = t * x := by

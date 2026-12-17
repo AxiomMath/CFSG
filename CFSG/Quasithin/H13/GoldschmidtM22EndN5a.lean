@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN3e
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.H13.GM22
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-theorem card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem card_perm_fin_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 namespace PsiData
 
@@ -32,7 +25,7 @@ include P in
 theorem card_HH : Nat.card ↥(HH T) = Nat.card ↥(CHU T L V) * 6 := by
   have h1 := Subgroup.card_ker_mul_card_of_surjective P.surj
   have hle : CHU T L V ≤ HH T := centralizerMod_le_left _ _ _
-  rw [P.ker_eq, card_perm_fin_three,
+  rw [P.ker_eq, card_perm_three,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at h1
   exact h1.symm
 
@@ -71,7 +64,7 @@ theorem card_T (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h629 : Stmt6_2_9
     rw [P.subgroupOf_T_eq h hZ h629 h6210 h6212 a haV haC,
       Subgroup.index_comap_of_surjective _ P.surj]
     have h1 := Subgroup.card_mul_index (Subgroup.zpowers (P.ψ a))
-    rw [Nat.card_zpowers, hτ.orderOf, card_perm_fin_three] at h1
+    rw [Nat.card_zpowers, hτ.orderOf, card_perm_three] at h1
     omega
   have h2 := Subgroup.relIndex_mul_card (H := T) (K := HH T)
   rw [inf_eq_left.mpr (T_le_HH T), Subgroup.relIndex, hidx, P.card_HH] at h2
@@ -88,7 +81,7 @@ include hk in
 theorem card_K : Nat.card ↥(V ⊔ conjSubgroup V g) = 192 := by
   obtain ⟨φ, hφs, hφk⟩ := hk.quot
   have h1 := Subgroup.card_ker_mul_card_of_surjective hφs
-  rw [hφk, card_perm_fin_three,
+  rw [hφk, card_perm_three,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hk.D_le_K).toEquiv, hk.extra.2.1] at h1
   omega
 
@@ -135,7 +128,7 @@ theorem card_normalizer (hNeq : Subgroup.normalizer (V : Set G) = L ⊔ T)
       Nat.card ↥(Subgroup.centralizer (V : Set G)) * 120 := by
   obtain ⟨φ, hφs, hφk⟩ := exists_hom_perm5 hNeq e
   have h1 := Subgroup.card_ker_mul_card_of_surjective hφs
-  rw [hφk, card_perm_fin_five,
+  rw [hφk, card_perm_five,
     Nat.card_congr
       (Subgroup.subgroupOfEquivOfLe (Subgroup.centralizer_le_normalizer _)).toEquiv] at h1
   exact h1.symm

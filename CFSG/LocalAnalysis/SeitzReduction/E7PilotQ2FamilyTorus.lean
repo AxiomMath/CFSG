@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PieceTorus
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotAlignFieldTwist
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_conj_baseChangeGL_eq_highDiag_of_card_two_E7 [Finite k] [Finite K
     (hxJ : x ∈ EPilot.highRootSL2 .E7 k) (hx : orderOf x = 3) :
     ∃ n ∈ EPilot.highRootSL2 .E7 K, ∃ l : Kˣ, 3 ≤ orderOf l ∧
       n⁻¹ * baseChangeGL ι x * n = rootDiagUnit .E7 (EPilot.highDiag .E7 l) := by
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
   rw [← E6Pilot.range_rootSL2_highRoot] at hxJ
   obtain ⟨A, rfl⟩ := hxJ
   have hA : orderOf A = 3 := by
@@ -74,7 +76,7 @@ theorem le_rootSpan_perpRoots_of_perfect_of_le_centralizer_E7 [Finite k] [Finite
   have hQ'D : Q' ≤ rootSpan .E7 K (EPilot.perpRoots .E7) := by
     rw [← hQ'perf]
     exact (Subgroup.commutator_mono hQ'le hQ'le).trans
-      (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer
+      (shift_commutator_sup_le
         (fun x hx y hy => (triangular_borel_structure.{0, 0} .E7 K).1 x hx y hy)
         (torusGroup_le_normalizer_rootSpan fun α hα => hα.1))
   intro q hq

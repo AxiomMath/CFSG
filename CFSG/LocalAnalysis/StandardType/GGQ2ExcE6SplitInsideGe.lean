@@ -76,7 +76,7 @@ private theorem rootDiagUnit_e6RelCoroot_mem_rootSpan (ζ : Lˣ)
     have heq : rootDiagUnit .E6
         (fun j => ζ ^ e6RelCorootPair (e6SplitRoot i) (Pi.single j 1)) =
         rootSL2 .E6 L (e6SplitRoot i) (HSL ζ) := by
-      rw [rootSL2_HSL_eq (isRoot_e6SplitRoot i) ζ]
+      rw [LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (isRoot_e6SplitRoot i) ζ]
       congr 1
       funext j
       rw [hrel j]
@@ -99,8 +99,8 @@ private theorem rootDiagUnit_e6RelCoroot_mem_rootSpan (ζ : Lˣ)
         rootSL2 .E6 L (e6SplitRoot i) (HSL ζ) *
           rootSL2 .E6 L (permLattice (τ := .E6) TwistTag.E6.perm (e6SplitRoot i))
             (HSL ζ) := by
-      rw [rootSL2_HSL_eq (isRoot_e6SplitRoot i) ζ,
-        rootSL2_HSL_eq (isRoot_permLattice_e6SplitRoot i) ζ, ← rootDiagUnit_mul]
+      rw [LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (isRoot_e6SplitRoot i) ζ,
+        LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (isRoot_permLattice_e6SplitRoot i) ζ, ← rootDiagUnit_mul]
       congr 1
       funext j
       rw [Pi.mul_apply, ← zpow_add]

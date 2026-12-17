@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcDC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -111,7 +113,7 @@ theorem wcOn_three [Fact p.Prime] (hp3 : p = 3) (hpq : ¬ p ∣ Nat.card F)
     exact (weakFrame_untw 3 (Or.inl ⟨rfl, rfl⟩) F 1 commutator_eq_top).wcOn_noncomm_one hpq hd hv
       _ 3 hj
   ·
-    have hd := dvd_add_one_of_orderOf_eq_two' hp he
+    have hd := dvd_add_one_of_orderOf_eq_two hp he
     have hq0 : (Nat.card F : ℤ) ≡ -1 [ZMOD p] := by
       refine (Int.modEq_iff_dvd).2 ?_
       have : (p : ℤ) ∣ (Nat.card F : ℤ) + 1 := by exact_mod_cast hd
@@ -172,7 +174,7 @@ theorem wcOn_adjoint [Fact p.Prime] (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card F) 
     have he30 : e ≤ 30 := le_thirty_of_degCount_pos (τ := Tag.E6) (by simp) (by omega)
     have hecases : e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
       interval_cases e <;> first | omega | exact absurd hcnt (by decide)
-    rcases eq_three_or_five_le' hp hp2 with hp3 | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · refine wcOn_three hp3 hpq ?_
       rw [he]
       omega

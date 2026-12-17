@@ -32,7 +32,7 @@ theorem tq_of_mem_omegaOfSet (s : SettingR r n R S t₀ K K' z u J t W) {M : Sub
   have hf := s.data.frame
   obtain ⟨h2, -, -⟩ := setup_membersR s
   obtain ⟨-, -, R₀, hR₀, hR₀M, hR₀N⟩ := hM.2 K (mem_twinSet_self hf.mem hf.hz)
-  have hRs : IsSylow2In R₀ M := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hM.1 hR₀ hR₀M
+  have hRs : IsSylow2In R₀ M := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM.1 hR₀ hR₀M
   have hRz : R₀ ≤ Subgroup.centralizer ({z} : Set Y) :=
     T3.le_centralizer_of_le_normalizer' hf.hz hR₀N
   exact ⟨hM.1, TwinADescent3.mem_tq_of_sylCent hΩ h2 hM.1 ⟨R₀, hRs, hRz⟩⟩

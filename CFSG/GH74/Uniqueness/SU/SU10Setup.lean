@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.L5U5.ModelsBridge
 public import CFSG.GH74.Statements
@@ -43,10 +42,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRAssembly
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -60,7 +57,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -74,6 +70,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -231,7 +228,7 @@ theorem oddCore_le_of_sylow (hP : IsSylowIn Hh P) (hrank : 3 ≤ Open.pRank 2 P)
       omega
     set R : Subgroup G := B.map E.subtype with hRdef
     have hRE : R ≤ E := Subgroup.map_subtype_le B
-    have hRel : Open.IsElemAbelian 2 R := SU1.IsElemAbelian.mono hRE hE
+    have hRel : Open.IsElemAbelian 2 R := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hRE hE
     have hRcard : Nat.card R = 2 ^ 2 := by
       rw [hRdef, Subgroup.card_map_of_injective E.subtype_injective, hBcard]
       norm_num

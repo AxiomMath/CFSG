@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BElem
 public import CFSG.Quasithin.Background.A3Structure36BHeis
 public import CFSG.Quasithin.Background.A3Structure36BCaseAux
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 

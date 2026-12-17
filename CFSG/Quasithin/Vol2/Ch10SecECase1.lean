@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecENat
 public import CFSG.Quasithin.Vol2.Ch10SecEL0
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixBaum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecE
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement IsMulCommutative
-
-theorem two_pow_mul_ne_120 (m : ℕ) : 2 ^ m * (4 ^ m - 1) ≠ 120 := by
-  rcases Nat.lt_or_ge m 4 with h | h
-  · interval_cases m <;> decide
-  · have h1 : 2 ^ 4 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) h
-    have h2 : 4 ^ 4 ≤ 4 ^ m := Nat.pow_le_pow_right (by norm_num) h
-    have h3 : 16 * 255 ≤ 2 ^ m * (4 ^ m - 1) := Nat.mul_le_mul h1 (by omega)
-    omega
 
 variable {G : Type} [Group G]
 
@@ -65,14 +59,14 @@ theorem false_of_fix_case1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hyw : (y : G) * w.val * (y : G)⁻¹ ≠ w.val := fun h => hdw ((convI_fix_iff _ y w).mpr h)
   obtain ⟨hn, -, hcU, hBN⟩ := h1
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator
+    A5.le_normalizer_commutator
       ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)) Subgroup.le_normalizer
   set x' : Subgroup.normalizer (fsuUL T L I : Set G) := ⟨x, hLU hxL⟩
   have hx'A : conjAct (fsuUL T L I) x' ∈ autOn L (fsuUL T L I) :=
     SecA.mem_autOn_iff'.mpr ⟨x', hxL, rfl⟩
   set u : ↥(fsuUL T L I) := ⟨w.val, hwU⟩
   have hxu : conjAct (fsuUL T L I) x' u = u :=
-    Subtype.ext (by rw [SecA.coe_conjAct_apply']; exact hxw)
+    Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]; exact hxw)
   have huC : u ∉ Ch10.cV1 T L I := by
     intro hu
     rw [Subgroup.mem_subgroupOf] at hu
@@ -84,7 +78,7 @@ theorem false_of_fix_case1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hxU : ∀ v ∈ fsuUL T L I, (x : G) * x * v = v * (x * x) := by
     intro v hv
     have h2 := congrArg (fun φ : MulAut ↥(fsuUL T L I) => ((φ ⟨v, hv⟩ : ↥(fsuUL T L I)) : G)) hsq
-    simp only [MulAut.mul_apply, MulAut.one_apply, SecA.coe_conjAct_apply'] at h2
+    simp only [MulAut.mul_apply, MulAut.one_apply, Ch4.G2Ru.conjAct_apply_coe] at h2
     calc (x : G) * x * v = ((x : G) * ((x : G) * v * (x : G)⁻¹) * (x : G)⁻¹) * (x * x) := by
           group
       _ = v * (x * x) := by rw [h2]
@@ -134,7 +128,7 @@ theorem isL2Natural_of_case1
     rcases htype K hK with ⟨m, hm⟩ | h5'
     · obtain ⟨s, -, hs⟩ := htrans K₀ hK₀ K hK
       have hc := SecA.card_of_isL2Natural hm
-      rw [← hs, SecA.card_conjAut, SecA.card_of_isA5Module h5] at hc
+      rw [← hs, B1.card_conjAut, GE23.card_isA5Module h5] at hc
       exact absurd hc.symm (two_pow_mul_ne_120 m)
     · exact h5'
   obtain ⟨-, a, b, hab⟩ := SecA.isSimpleGroup_autOn h37 h38 h322 hyp

@@ -18,7 +18,7 @@ private theorem recipeLinear_rootGenAvoidKG_rowNine {d : ℕ} (hd : 2 ≤ d) {Q 
   obtain ⟨K, _, _, hK, hQ⟩ := h
   have : CharP K 2 := charP_two_of_card hK
   refine ⟨K, inferInstance, inferInstance, hK, hQ, 0,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
       (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL hd)),
     ggTorusRootGenAvoidKG_linearNs_two (by simpa using hK) 0⟩
 

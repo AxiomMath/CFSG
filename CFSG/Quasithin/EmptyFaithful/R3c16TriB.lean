@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c16TriA
 public import CFSG.Quasithin.EmptyFaithful.R3c16ReeB
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,7 +20,7 @@ theorem not_three_dvd_two_pow_cube_sub_one {f : ℕ} (hf : Odd f) : ¬ 3 ∣ (2 
     congr 1
     ring
   rw [this]
-  exact not_three_dvd_two_pow_sub_one _
+  exact not_three_dvd_two_pow_odd_sub_one _
 
 section StepC
 
@@ -48,11 +50,11 @@ theorem noThreeAct_gamma_tri
           Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
     rw [← hφ]
     rintro _ ⟨t, ht, rfl⟩
-    exact (R3c11.mem_normalizer_map_equiv_iff φ V t).mpr (hTV ht)
+    exact (mem_normalizer_map_mulEquiv φ V t).mpr (hTV ht)
   have hyN : φ y ∈ Subgroup.normalizer ((V.map φ.toMonoidHom :
       Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
         Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    (R3c11.mem_normalizer_map_equiv_iff φ V y).mpr hyV
+    (mem_normalizer_map_mulEquiv φ V y).mpr hyV
   have hV₁U : V.map φ.toMonoidHom ≤ (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := hφ ▸ Subgroup.map_mono hVT
   have hV₁4 : Nat.card (V.map φ.toMonoidHom) = 4 := by

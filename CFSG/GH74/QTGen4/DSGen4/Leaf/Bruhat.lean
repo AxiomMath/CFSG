@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -65,10 +70,6 @@ private theorem bru_card_V : Nat.card bruV = 4 :=
 private theorem bru_V_le : bruV ≤ alternatingGroup (Fin 5) := fun w hw =>
   Equiv.Perm.mem_alternatingGroup.mpr (bru_V_props w hw).2.2
 
-private theorem bru_card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 private theorem bru_sign_a : Equiv.Perm.sign bruA = 1 := by decide +kernel
 
 private def bruAA : alternatingGroup (Fin 5) :=
@@ -115,14 +116,6 @@ private theorem bru_mem_S (w : Equiv.Perm (Fin 3)) : w ∈ bruS ↔ w * w = 1 �
     · exact Or.inl h
     · exact Or.inr h
 
-private theorem bru_inv_apply {Ω : Type} (f : Equiv.Perm Ω) (x : Ω) : f⁻¹ (f x) = x := by
-  rw [Equiv.Perm.inv_def]
-  exact Equiv.symm_apply_apply f x
-
-private theorem bru_apply_inv {Ω : Type} (f : Equiv.Perm Ω) (x : Ω) : f (f⁻¹ x) = x := by
-  rw [Equiv.Perm.inv_def]
-  exact Equiv.apply_symm_apply f x
-
 private theorem bru_normalizer_point {M : Type} [Group M] {Ω : Type} (ι : M →* Equiv.Perm Ω)
     (V : Subgroup M) (p0 : Ω) (hV : ∀ w : M, w ∈ V ↔ w * w = 1 ∧ ι w p0 = p0)
     (a : M) (ha : a ∈ V) (ha1 : a ≠ 1)
@@ -131,7 +124,7 @@ private theorem bru_normalizer_point {M : Type} [Group M] {Ω : Type} (ι : M �
   have hfix : ∀ w ∈ V, ι w p0 = p0 := fun w hw => ((hV w).1 hw).2
   have hinv : ∀ y : M, ι y p0 = p0 → ι y⁻¹ p0 = p0 := by
     intro y hy
-    have h := bru_inv_apply (ι y) p0
+    have h := sylInvApply (ι y) p0
     rw [hy] at h
     rw [map_inv]
     exact h
@@ -155,7 +148,7 @@ private theorem bru_normalizer_point {M : Type} [Group M] {Ω : Type} (ι : M �
       group
     refine hu _ hc hne (ι z p0) ?_
     rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
-      bru_inv_apply, hfix a ha]
+      sylInvApply, hfix a ha]
   · intro hz
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -165,26 +158,6 @@ private theorem bru_normalizer_point {M : Type} [Group M] {Ω : Type} (ι : M �
       have e : z⁻¹ * (z * h * z⁻¹) * z⁻¹⁻¹ = h := by group
       have := fwd z⁻¹ (hinv z hz) (z * h * z⁻¹) hh
       rwa [e] at this
-
-private theorem bru_mem_normalizer_comap {X M : Type} [Group X] [Group M] (ψ : X ≃* M)
-    (V : Subgroup M) (y : X) :
-    y ∈ Subgroup.normalizer ((V.comap ψ.toMonoidHom : Subgroup X) : Set X) ↔
-      ψ y ∈ Subgroup.normalizer (V : Set M) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h m
-    obtain ⟨t, rfl⟩ := ψ.surjective m
-    have ht := h t
-    simpa [Subgroup.mem_comap] using ht
-  · intro h t
-    have ht := h (ψ t)
-    simpa [Subgroup.mem_comap] using ht
-
-private theorem bru_card_comap {X M : Type} [Group X] [Group M] (ψ : X ≃* M) (V : Subgroup M) :
-    Nat.card (V.comap ψ.toMonoidHom) = Nat.card V := by
-  refine Nat.card_congr ?_
-  exact ((MulEquiv.subgroupMap ψ (V.comap ψ.toMonoidHom)).toEquiv).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self_of_surjective ψ.surjective V)).toEquiv
 
 private theorem bru_sylow_top {X : Type} [Group X] (V : Subgroup X) (k m : ℕ)
     (hV : Nat.card V = 2 ^ k) (hX : Nat.card X = 2 ^ k * m) (hm : Odd m) :
@@ -225,11 +198,11 @@ private theorem bru_np {X : Type} [Group X] [Finite X] {Ω : Type} (σ : X →* 
   constructor
   · intro h
     have h' := congrArg (fun z => (σ x)⁻¹ z) h
-    simp only [bru_inv_apply] at h'
+    simp only [sylInvApply] at h'
     exact h'
   · intro h
     rw [h]
-    exact bru_apply_inv _ _
+    exact sylApplyInv _ _
 
 private theorem bru_dc_point {X : Type} [Group X] {Ω : Type} (σ : X →* Equiv.Perm Ω) (q : Ω)
     (H : Subgroup X) (hH : ∀ y : X, y ∈ H ↔ σ y q = q)
@@ -242,9 +215,9 @@ private theorem bru_dc_point {X : Type} [Group X] {Ω : Type} (σ : X →* Equiv
   rw [hH] at hx hg
   obtain ⟨h1, hh1, hh1x⟩ := hK (σ x q) (σ g q) hx hg
   have e : (σ h1)⁻¹ (σ g q) = σ x q := by
-    rw [← hh1x, bru_inv_apply]
+    rw [← hh1x, sylInvApply]
   refine ⟨h1, (hH h1).2 hh1, x⁻¹ * h1⁻¹ * g, (hH _).2 ?_, ?_⟩
-  · simp only [map_mul, map_inv, Equiv.Perm.mul_apply, e, bru_inv_apply]
+  · simp only [map_mul, map_inv, Equiv.Perm.mul_apply, e, sylInvApply]
   · group
 
 private theorem bru_k1_A5 (q a c : Fin 5) (ha : a ≠ q) (hc : c ≠ q) :
@@ -270,9 +243,9 @@ private theorem bru_dc_A5 {X : Type} [Group X] [Finite X] (ψ : X ≃* alternati
       ∃ h1 ∈ Subgroup.normalizer (T : Set X), ∃ h2 ∈ Subgroup.normalizer (T : Set X),
         g = h1 * x * h2 := by
   have hX : Nat.card X = 2 ^ 2 * 15 :=
-    (by rw [Nat.card_congr ψ.toEquiv, bru_card_A5] : Nat.card X = 60).trans (by norm_num)
+    (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five] : Nat.card X = 60).trans (by norm_num)
   have hcV : Nat.card (bruVA.comap ψ.toMonoidHom) = 2 ^ 2 :=
-    (bru_card_comap ψ bruVA).trans (bru_card_VA.trans (by norm_num))
+    (card_comap_equiv ψ bruVA).trans (bru_card_VA.trans (by norm_num))
   have hV := bru_sylow_top (bruVA.comap ψ.toMonoidHom) 2 15 hcV hX (by decide)
   have hmemAA : bruAA ∈ bruVA :=
     (bru_mem_VA _).2 ⟨Subtype.ext (show bruA * bruA = 1 by decide +kernel),
@@ -324,7 +297,7 @@ private theorem bru_dc_S3 {X : Type} [Group X] [Finite X] (ψ : X ≃* Equiv.Per
   have hX : Nat.card X = 2 ^ 1 * 3 :=
     (by rw [Nat.card_congr ψ.toEquiv, h6] : Nat.card X = 6).trans (by norm_num)
   have hcV : Nat.card (bruS.comap ψ.toMonoidHom) = 2 ^ 1 :=
-    (bru_card_comap ψ bruS).trans (bru_card_S.trans (by norm_num))
+    (card_comap_equiv ψ bruS).trans (bru_card_S.trans (by norm_num))
   have hV := bru_sylow_top (bruS.comap ψ.toMonoidHom) 1 3 hcV hX (by decide)
   have hu : ∀ w ∈ bruS, w ≠ 1 → ∀ q : Fin 3,
       (MonoidHom.id (Equiv.Perm (Fin 3))) w q = q → q = 2 := by
@@ -382,7 +355,7 @@ private theorem bru_kl {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
     x ∈ borelOf L1 S ∨ ∃ b₁ ∈ borelOf L1 S, ∃ b₂ ∈ borelOf L1 S, x = b₁ * l * b₂ := by
   have hQB : ∀ q : ↥L1, q ∈ pCore 2 ↥L1 → (q : G) ∈ borelOf L1 S := fun q hq =>
     F1.sylow_le_borelOf L1 S
-      (F7.isSylowTwoOf_pCoreOf_le h.hyp.h1.sylow ((F1.mem_pCore_iff_coe q).mp hq))
+      (F7.isSylowTwoOf_pCoreOf_le h.hyp.h1.sylow ((A38c8.mem_pCore_iff_coe' q).mp hq))
   have hN : ((borelOf L1 S).subgroupOf L1).map (QuotientGroup.mk' (pCore 2 ↥L1)) =
       Subgroup.normalizer ((bruTbar L1 S : Subgroup _) : Set (oTwoQuot ↥L1)) :=
     (F1.map_borelOf_eq_normalizer h.hyp.h1.sylow).2.2

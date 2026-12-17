@@ -4,28 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitStmts
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecD31D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin
-
-theorem eq_of_mem_of_card_eq_two {M : Type*} [Group M] {Z : Subgroup M} (hZ : Nat.card Z = 2)
-    {a b : M} (ha : a ∈ Z) (hb : b ∈ Z) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have : Fintype Z := Fintype.ofFinite Z
-  have hS : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun h => hab (congrArg Subtype.val h)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => ha1 (congrArg Subtype.val h).symm,
-        fun h => hb1 (congrArg Subtype.val h).symm⟩
-  have h1 := Finset.card_le_univ ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z)
-  rw [hS, Fintype.card_eq_nat_card, hZ] at h1
-  omega
 
 @[expose] def l3T : L3.Γ := ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], by decide⟩
 
@@ -102,7 +88,7 @@ theorem exists_mem_apply_eq_of_l3 (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card 
   have hd : D.rho l3T (D.rho g⁻¹ w) * (D.rho g⁻¹ w)⁻¹ ∈ fixV X :=
     hβeq _ _ (by rw [hβρ, hw₀, l3T_act_e0])
   have hd1 : D.rho l3T (D.rho g⁻¹ w) * (D.rho g⁻¹ w)⁻¹ ≠ 1 := fun h => hnf (mul_inv_eq_one.1 h)
-  have hcd := eq_of_mem_of_card_eq_two hZ2 hc hd hc1 hd1
+  have hcd := LieType.Multipliers.L34Upper.eq_of_card_two hZ2 hc hd hc1 hd1
   have hcfix : ∀ y ∈ X, y (D.rho γ u * w⁻¹) = D.rho γ u * w⁻¹ := fun y hy => hc y hy
   have h1 : D.rho γ u = w * (D.rho γ u * w⁻¹) := by
     rw [mul_comm w, inv_mul_cancel_right]

@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EBfs
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EK
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Combinatorics.Colex
 
 public section
 
@@ -23,16 +28,8 @@ private theorem kpw_Wf_succ (v : ℕ → ℕ) (u k : ℕ) :
 
 private theorem kpw_Wf_zero (v : ℕ → ℕ) (u : ℕ) : kpw_Wf v u 0 = 0 := rfl
 
-private theorem kpw_letN (y : ℕ) (k : ℕ → ℕ) : Syl.letN y k = k y := by
-  cases y <;> rfl
-
-private theorem kpw_shl (a k : ℕ) : Nat.shiftLeft a k = a * 2 ^ k := Nat.shiftLeft_eq a k
-
 private theorem kpw_or_low {X k S : ℕ} (hX : X < 2 ^ k) : X ||| S * 2 ^ k = X + S * 2 ^ k := by
   rw [Nat.mul_comm, Nat.or_comm, ← Nat.two_pow_add_eq_or_of_lt hX S, Nat.add_comm]
-
-private theorem kpw_xor_lc (a b c : ℕ) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
 
 private theorem kpw_V_eq {a0 a1 a2 a3 : ℕ} (h0 : a0 < 16) (h1 : a1 < 16) (h2 : a2 < 16)
     (_h3 : a3 < 16) :
@@ -51,7 +48,7 @@ private theorem kpw_V_eq {a0 a1 a2 a3 : ℕ} (h0 : a0 < 16) (h1 : a1 < 16) (h2 :
     rw [kpw_or_low hX]; ring
   rw [show Nat.mul 4 0 = 0 from rfl, show Nat.mul 4 1 = 4 from rfl,
     show Nat.mul 4 2 = 8 from rfl, show Nat.mul 4 3 = 12 from rfl,
-    Nat.lor_eq, Nat.lor_eq, Nat.lor_eq, Nat.lor_eq, kpw_shl, kpw_shl, kpw_shl, kpw_shl,
+    Nat.lor_eq, Nat.lor_eq, Nat.lor_eq, Nat.lor_eq, k7_shl, k7_shl, k7_shl, k7_shl,
     Nat.or_zero, T3, T1, T0]
 
 private theorem kpw_fold_four (c : Perm (Fin n) → ℕ) (g : ℕ → ℕ) (x0 x1 x2 x3 : Perm (Fin n)) :
@@ -209,14 +206,6 @@ private theorem kpw_listrec (g : ℕ → ℕ) : ∀ (l : List ℕ),
       ((u :: l).map g).sum
     rw [ih, List.map_cons, List.sum_cons, Nat.add_eq, Nat.add_comm]
 
-private theorem kpw_range_sum (g : ℕ → ℕ) (N : ℕ) :
-    ((List.range N).map g).sum = ∑ u ∈ Finset.range N, g u := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 private theorem kpw_main {B : List (Perm (Fin n))} (h : EFacts B) (σ : Perm (Fin n)) (v : ℕ → ℕ)
     (hv1 : ∀ j < 4, v j < 16) (hv2 : ∀ j < 4, σ * B.getD j 1 * σ⁻¹ = elt 4 B (v j)) (V : ℕ)
     (hV : ∀ j < 4, (V >>> (4 * j)) % 16 = v j) :
@@ -224,7 +213,7 @@ private theorem kpw_main {B : List (Perm (Fin n))} (h : EFacts B) (σ : Perm (Fi
       (Bool.rec (motive := fun _ => ℕ) 0 (Nat.pow 2 u) (Nat.beq u (Syl.linK V u))))
       (List.range 16) =
       ∑ u ∈ (Finset.range 16).filter (fun u => Cm B σ u), 2 ^ u := by
-  rw [kpw_listrec, kpw_range_sum, Finset.sum_filter]
+  rw [kpw_listrec, list_sum_range, Finset.sum_filter]
   refine Finset.sum_congr rfl fun u hu => ?_
   have hu16 : u < 16 := Finset.mem_range.1 hu
   rw [kpw_linK V u v hV]
@@ -257,7 +246,7 @@ theorem cmLK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) (σ : P
   choose! v hv1 hv2 using key
   rw [lstK_code hn B]
   unfold Syl.cmLK
-  simp only [kpw_letN]
+  simp only [CM.letN_eq']
   rw [P.code_inv hn σ]
   obtain ⟨b0, b1, b2, b3, rfl⟩ := kpw_four h.len
   have e0 := kpw_idx hn h σ b0 (hv1 0 (by norm_num)) (hv2 0 (by norm_num))
@@ -279,7 +268,7 @@ theorem cmLK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) (σ : P
 private theorem kpw_bitK_iff (m i : ℕ) : Syl.bitK m i = true ↔ m.testBit i = true := by
   unfold Syl.bitK
   have e : Nat.shiftRight m i = m / 2 ^ i := Nat.shiftRight_eq_div_pow m i
-  rw [P.beq_iff, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
+  rw [beq_eq_true, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
   change (Nat.shiftRight m i) % 2 = 1 ↔ _
   rw [e]
 
@@ -310,7 +299,7 @@ theorem hypAx_sound (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) (σ
     (¬ ∃ u < 16, ¬ Cm B σ u ∧ ∀ y < 16, Cm B σ y ∨ Cm B σ (u ^^^ y)) ∧
       ((∀ u < 16, Cm B σ u) → σ ∈ lst B) := by
   unfold Syl.hypAx at hx
-  rw [P.letB_eq, P.andB_iff, P.notB_iff, P.impB_iff, cmLK_eq hn h σ hσ] at hx
+  rw [Misc.E6Std.letB_eq', P.andB_iff, P.notB_iff, P.impB_iff, cmLK_eq hn h σ hσ] at hx
   obtain ⟨hnt, himp⟩ := hx
   set Sf := (Finset.range 16).filter (fun u => Cm B σ u) with hSf
   set m := ∑ u ∈ Sf, 2 ^ u with hm
@@ -332,7 +321,7 @@ theorem hypAx_sound (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) (σ
     have h65 : m = 65535 := by
       rw [hm, hSf16]
       decide
-    have := himp (P.beq_iff.2 h65)
+    have := himp (beq_eq_true.2 h65)
     rwa [lstK_code hn, CFSG.KC.LQT.S.memL_iff, P.mem_map_code hn] at this
 
 private theorem kpw_comm_iff (σ a : Perm (Fin n)) :

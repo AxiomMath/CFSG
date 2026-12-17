@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -104,7 +105,7 @@ theorem leviCent_carrier {P : Subgroup G} (hP : CharTwo P)
   have hinf : pCoreOf 2 P ⊓ leviCent P ≤ pCoreOf 2 (leviCent P) := by
     refine CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer inf_le_right (fun y hy => ?_)
       (hQ2.to_le inf_le_left)
-    exact mem_normalizer_inf (localGroup_le_normalizer_pCoreOf 2 P (leviCent_le P hy))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (localGroup_le_normalizer_pCoreOf 2 P (leviCent_le P hy))
       (Subgroup.le_normalizer hy)
   have hch : CharTwo (leviCent P) := leviCent_charTwo hP
   refine ⟨pCoreOf_le 2 _, pCoreOf_isPGroup 2 _, localGroup_le_normalizer_pCoreOf 2 _, ?_, ?_⟩

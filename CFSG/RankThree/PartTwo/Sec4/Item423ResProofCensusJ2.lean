@@ -16,7 +16,7 @@ theorem census423_of_j2 (h415 : Item4_15) {X : Type} [Group X] [Finite X]
   right
   refine ⟨Or.inr hX, ?_⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hDP⟩ := (Sec5.isPGroup_of_isElemAbelian hD.prop).exists_le_sylow
+  obtain ⟨P, hDP⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD.prop).exists_le_sylow
   obtain ⟨-, -, -, h4, -⟩ := h415 X hX P _ rfl _ rfl
   obtain ⟨hZ3, -, -⟩ := Sec14.j2_sylow_facts h415 hX P
   obtain ⟨a, haD, haZ⟩ : ∃ a ∈ D,

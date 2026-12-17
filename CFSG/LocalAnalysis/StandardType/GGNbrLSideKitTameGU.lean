@@ -61,8 +61,9 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -71,27 +72,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Open CFSG.Open.StatedAPI CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
 
-private theorem kitTame_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem kitTame_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (h ▸ kitTame_card_primeFactors_two_three a b ha hb)
-
-private theorem kitTame_finite_generalLinearGroup {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
-private theorem kitTame_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : Type} [Field E]
+public theorem kitTame_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
     [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (hHf : Hf.IsSymm)
     (hHfl : Hf.SeparatingLeft)
@@ -126,32 +107,27 @@ private theorem kitTame_isSolvable_sesqUnitaryGroup_of_small {ℓ g : ℕ} {E : 
           ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-      exact kitTame_isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
         (by rw [h18]; norm_num)
     · rw [hm2, hQ] at hcard
       have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-      exact kitTame_isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
         (by rw [h96]; norm_num)
     · rw [hm3, hQ] at hcard
       have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
           ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by
         norm_num [Finset.prod_Icc_succ_top]
       have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-      exact kitTame_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+      exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
         (by rw [h648]; norm_num)
   · refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
     have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)
       (by omega) ((a : LinearMap.GeneralLinearGroup E W) : Module.End E W)
       ((b : LinearMap.GeneralLinearGroup E W) : Module.End E W)).eq
     simpa [Subgroup.coe_mul, Units.val_mul] using this
-
-private theorem kitTame_map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
-    (commutator A).map φ.toMonoidHom = commutator B := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 φ.surjective]
 
 private theorem kitTame_group_heldGU {r n : ℕ} {K E : Type} [Field K] [Finite K]
     [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ y, τ (τ y) = y}
@@ -245,7 +221,7 @@ private theorem kitTame_group_heldGU {r n : ℕ} {K E : Type} [Field K] [Finite 
       CFSG.LocalCores.isQuasisimple_of_mulEquiv e2.symm hqU
     have hmap : (commutator (heldGU r E τ hτ)).map φU.toMonoidHom =
         commutator (sesqUnitaryGroup B) :=
-      kitTame_map_commutator_mulEquiv φU
+      sk_map_commutator φU
     have eC : ↥(commutator (heldGU r E τ hτ)) ≃*
         ↥(commutator (sesqUnitaryGroup B)) :=
       (Subgroup.equivMapOfInjective (commutator (heldGU r E τ hτ)) φU φU.injective).trans

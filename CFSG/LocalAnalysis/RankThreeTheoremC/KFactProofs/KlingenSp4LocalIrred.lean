@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalLevi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ theorem irr_mem_gL
 theorem irr_x100_mem (hp2 : p ≠ 2)
     (hN : Subgroup.normalizer ((xS p).U : Set (PSp4 p)) ≤ Subgroup.normalizer (W : Set (PSp4 p)))
     (h : (xS p).x a b c ∈ W) (hne : ¬ (a = 0 ∧ b = 0 ∧ c = 0)) : (xS p).x 1 0 0 ∈ W := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod p hp2
+  have h2 : (2 : ZMod p) ≠ 0 := e7Lift_two_ne_zero p hp2
   have h1 : (xS p).x (2 * b + c) c 0 ∈ W :=
     irr_mem_congr p (irr_mem_sub p (irr_mem_gA p hN 1 h) h) (by ring) (by ring) (by ring)
   have h3 : (xS p).x (2 * c) 0 0 ∈ W :=
@@ -69,7 +70,7 @@ theorem irr_x100_mem (hp2 : p ≠ 2)
 theorem irred_xS (hp2 : p ≠ 2) (W : Subgroup (PSp4 p)) (hWU : W ≤ (xS p).U)
     (hN : Subgroup.normalizer ((xS p).U : Set (PSp4 p)) ≤ Subgroup.normalizer (W : Set (PSp4 p))) :
     W = ⊥ ∨ W = (xS p).U := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod p hp2
+  have h2 : (2 : ZMod p) ≠ 0 := e7Lift_two_ne_zero p hp2
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
   right

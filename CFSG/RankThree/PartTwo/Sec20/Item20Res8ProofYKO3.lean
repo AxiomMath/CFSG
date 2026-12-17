@@ -45,17 +45,17 @@ theorem step204YKO3Comm_of_small (hKF : KFactKO3Cent) (hS : Step204YKO3CommSmall
   set O := inSubgroup (CFSG.pPrimeCore 3) Y with hOdef
   have hKX : K ≤ X := fun x hx => hX.2 (Subgroup.mem_sup_left hx)
   have hKY : K ≤ Y := Res6.kTwenty_le_yTwenty hset hKX
-  have hYX : Y ≤ X := Res6.normalClosureIn_le_self (hKX (self_mem_normalClosureIn M c))
+  have hYX : Y ≤ X := normalClosureIn_le (hKX (self_mem_normalClosureIn M c))
   have hOX : O ≤ X := (Res6.inSubgroup_pPrimeCore_le 3 Y).trans hYX
   have hX2 : CFSG.Assembly.IsTwoLocal X := hX.1.1
   have hXtop : X ≠ ⊤ := by
     obtain ⟨Q, hQ1, hQ2, hXQ⟩ := hX2
     rw [hXQ]
-    exact Late.normalizer_ne_top_of_isPGroup_two hset.nonabelian hQ2 hQ1
+    exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two hset.nonabelian hQ2 hQ1
   have hOtop : O ≠ ⊤ := fun h => hXtop (top_le_iff.mp (h ▸ hOX))
   have hperf : Group.IsPerfect K := isPerfect_of_mem_oTwoComponentsIn hset.mem_oTwoComponentsIn
   have hKO : K ≤ Subgroup.normalizer (O : Set G) :=
-    hKY.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 Y)
+    hKY.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 Y)
   have hO3 : Nat.Coprime 3 (Nat.card O) := Res6.coprime_card_inSubgroup_pPrimeCore 3 Y
   have hrank : ∀ p : ℕ, p.Prime → 5 ≤ p → CFSG.Open.pRank p O ≤ 2 := by
     intro p hp hp5

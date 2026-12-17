@@ -4,7 +4,11 @@ public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum.GCD
 

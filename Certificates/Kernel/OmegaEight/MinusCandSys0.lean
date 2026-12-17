@@ -14,7 +14,7 @@ theorem candSys0 : ∀ b < 24, candSysM 0 b = true := by
   intro b hb
   rw [candSysM, Bool.and_eq_true]
   refine ⟨linCheckWith_of_P ?_, ?_⟩
-  · simp only [Minus.cases, mulK_eq]
+  · simp only [Minus.cases, CFSG.KC.O8.mulK_eq_proved]
     interval_cases b <;> decide +kernel
   · interval_cases b <;> decide +kernel
 

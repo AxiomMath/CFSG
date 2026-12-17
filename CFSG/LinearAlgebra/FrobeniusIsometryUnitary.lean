@@ -94,8 +94,8 @@ theorem traceForm_symm {V : Type} [AddCommGroup V] [Module K V] (hf : V →ₛ�
     traceForm hK hf v w = traceForm hK hf w v := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := hK.charP
-  let σ : K ≃ₐ[hK.fixedField] K := AlgEquiv.ofRingEquiv
-    (f := CFSG.LieType.BorelTits.unitaryInvolution K 2 n) fun c => by
+  let σ : K ≃ₐ[hK.fixedField] K := AlgEquiv.ofCommutes
+    (CFSG.LieType.BorelTits.unitaryInvolution K 2 n) fun c => by
       rw [CFSG.LieType.BorelTits.unitaryInvolution_apply]
       exact c.2
   have hσ : ∀ c, σ c = hK.bar c := fun c => by

@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -18,12 +21,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open
 open CFSG.QuasithinUnique.Setup.SL2Modules
-
-private lemma s16k_two_nsmul {Q : Type} [CommGroup Q] (h2 : ∀ x : Q, x ^ 2 = 1) :
-    ∀ x : Additive Q, (2 : ℕ) • x = 0 := fun x => by
-  apply Additive.toMul.injective
-  rw [two_nsmul, toMul_add, toMul_zero]
-  simpa [pow_two] using h2 (Additive.toMul x)
 
 private def s16kLinHom {Q : Type} [CommGroup Q] [Module (ZMod 2) (Additive Q)] :
     MulAut Q →* Module.End (ZMod 2) (Additive Q) where
@@ -142,7 +139,7 @@ theorem s16k_centralizer_isCyclic {Q : Type} [CommGroup Q] [Finite Q] (h2 : ∀ 
     infer_instance
   · have : Nontrivial Q := not_subsingleton_iff_nontrivial.mp hQ1
     let : Module (ZMod 2) (Additive Q) :=
-      AddCommGroup.zmodModule (s16k_two_nsmul h2)
+      AddCommGroup.zmodModule (burnsideB4h_two_smul h2)
     have hρ : (s16kRho L).IsIrreducible := s16k_isIrreducible hirr
     have : Fact (s16kRho L).IsIrreducible := ⟨hρ⟩
     exact isCyclic_of_injective_ringHom (R := EndRing (s16kRho L))
@@ -171,7 +168,7 @@ theorem s16k_centralizer_card_dvd {Q : Type} [CommGroup Q] [Finite Q] (h2 : ∀ 
     simp
   · have : Nontrivial Q := not_subsingleton_iff_nontrivial.mp hQ1
     let : Module (ZMod 2) (Additive Q) :=
-      AddCommGroup.zmodModule (s16k_two_nsmul h2)
+      AddCommGroup.zmodModule (burnsideB4h_two_smul h2)
     have hρ : (s16kRho L).IsIrreducible := s16k_isIrreducible hirr
     have : Fact (s16kRho L).IsIrreducible := ⟨hρ⟩
     let E := EndRing (s16kRho L)

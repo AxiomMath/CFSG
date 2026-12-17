@@ -16,25 +16,17 @@ open Matrix Subgroup CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.C
 noncomputable def chainQ : RawSchreierDatum 80 :=
   RawSchreierDatum.ofArrays 80 (by norm_num) chainS 2 (by decide) chainBase (by decide) chainW
 
-theorem chain_check :
-    rawChainOK 80 (chainS.extract 0 2) chainS baseArr chainW 4 = true :=
-  Certificates.certificate22240.1
-
-theorem chain_orbits :
-    (rawOrbitSizes 80 chainS baseArr).prod = 6065280 :=
-  Certificates.certificate22240.2.1
-
 theorem centTriv_check :
     centTrivOK 80 l43Sift l43CentTriv = true :=
   Certificates.certificate22240.2.2
 
 theorem chainArrays_l43 :
     ChainArrays chainQ (chainS.extract 0 2) chainS baseArr chainW :=
-  chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv
+  chainArrays_ofArrays (chainCheckFacts CertificateChecks.Batch22240.chain).strong_inv
 
 theorem card_chainQ :
     Nat.card chainQ.originalSubgroup = 6065280 := by
-  rw [card_originalSubgroup_of_chainOK chainArrays_l43 (by norm_num) chain_check, chain_orbits]
+  rw [card_originalSubgroup_of_chainOK chainArrays_l43 (by norm_num) CertificateChecks.Batch22240.chain, CertificateChecks.Batch22240.orbits]
 
 theorem chainQ_eq :
     chainQ.originalSubgroup = Subgroup.closure {pi xElt, pi yElt} := by
@@ -43,8 +35,8 @@ theorem chainQ_eq :
   ext g
   simp only [chainQ, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original, Set.mem_insert_iff,
     Set.mem_singleton_iff]
-  have h0 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
-  have h1 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
+  have h0 := (rep_permOfArr ((chainCheckFacts CertificateChecks.Batch22240.chain).strong_inv 0 (by decide))).1
+  have h1 := (rep_permOfArr ((chainCheckFacts CertificateChecks.Batch22240.chain).strong_inv 1 (by decide))).1
   have e0 : permOfArr 80 chainS[0]! = pi xElt := h0.unique rep_tabA
   have e1 : permOfArr 80 chainS[1]! = pi yElt := h1.unique rep_tabB
   constructor
@@ -115,7 +107,7 @@ theorem l43_groupData :
     rw [himg, range_pi]
   sift T g hT := by
     rw [range_pi, ← chainQ_eq]
-    exact siftA_iff_mem_originalSubgroup chainArrays_l43 (by norm_num) chain_check
+    exact siftA_iff_mem_originalSubgroup chainArrays_l43 (by norm_num) CertificateChecks.Batch22240.chain
       (co2Rep_natArr_iff.mpr hT)
 
 theorem eq_one_of_commute_pi {c : Equiv.Perm (Fin 80)}

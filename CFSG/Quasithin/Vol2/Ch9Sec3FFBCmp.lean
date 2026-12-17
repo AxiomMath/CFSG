@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3FFBList
 public import CFSG.Quasithin.H13.A7Nat1238QTabA314
 public import CFSG.Quasithin.Background.B69Iso
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,7 +35,7 @@ theorem false_of_card (hc : CmpHyp L X) {k D : ℕ} (hL : Nat.card ↥L = 2 ^ k 
   have h1 : 2 ^ a * (d * Nat.card π.ker) = 2 ^ k * D := by
     rw [← hL, ← hcard, hXd]
     ring
-  obtain ⟨rfl, hdD⟩ := eq_of_two_pow_mul_odd (hd.mul hodd) hD h1
+  obtain ⟨rfl, hdD⟩ := two_pow_mul_odd_eq (hd.mul hodd) hD h1
   have h15 : 15 ∣ d := by
     have h := (Dvd.intro_left 4 rfl : 15 ∣ 60).trans hc.dvd60
     rw [hXd] at h
@@ -110,7 +113,7 @@ theorem cmp_two (hc : CmpHyp L X)
       exfalso
       have hcL : Nat.card ↥L = 2 ^ 3 * 945 := by
         have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
-        rw [Nat.card_congr eZ.toEquiv, card_alternatingGroup1527d 7 (by norm_num), hZ3] at h
+        rw [Nat.card_congr eZ.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num), hZ3] at h
         rw [h]
         decide
       have hXc : Nat.card X = 2 ^ 3 * 945 := by
@@ -197,7 +200,7 @@ theorem false_of_cmp_three_five (hc : CmpHyp L X)
     have hNodd : Odd (Nat.card N) := by
       have hNZ : N.map e.symm.toMonoidHom ≤ Subgroup.center ↥L := by
         rintro _ ⟨n, hn, rfl⟩
-        have hcn := A7.statedScalars_subgroupOf_le_center S hn
+        have hcn := StatedAPI.statedScalars_subgroupOf_le_center S hn
         rw [Subgroup.mem_center_iff] at hcn ⊢
         intro y
         apply e.injective

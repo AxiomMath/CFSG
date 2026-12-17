@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27
-public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Prod
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_one_of_central_L27 {K : Type*} [Group K] [Finite K] (hK : L27 K) {x :
       rw [hcenter]
       exact Subgroup.mem_top w
     exact Subgroup.mem_center_iff.1 hw y
-  obtain ⟨D, hD, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup K) ≤ ⊤)
+  obtain ⟨D, hD, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup K) ≤ ⊤)
     (IsPGroup.of_card (n := 0) (by simp))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hD8 := hK.card2 D hD
@@ -109,7 +110,7 @@ theorem map_conj_eq_of_swap {K₁ K₂ : Subgroup Γ} {t : Γ} (hKn : (K₁ ⊔ 
   have hn₁ := hnormal K₁ hNK₁
   have hn₂ := hnormal K₂ hNK₂
   have hdec : ∀ c ∈ K₁ ⊔ K₂, ∃ x ∈ K₁, ∃ y ∈ K₂, x * y = c := fun c hc' =>
-    exists_mul_of_mem_sup hc hc'
+    mem_sup_of_comm hc hc'
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((L ⊓ K₁).subgroupOf L) with h₁ | h₁
   swap
   ·

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,25 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
 open CFSG.Open CFSG.LieType.BorelTits
 
 variable {q : ℕ} [Fact q.Prime]
-
-theorem isPGroup_of_forall_coprime {G : Type*} [Group G] [Finite G]
-    (h : ∀ x : G, Nat.Coprime (orderOf x) q → x = 1) : IsPGroup q G := by
-  rw [IsPGroup.iff_card]
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_⟩
-  intro r hr hdvd
-  by_contra hrq
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := G) r hdvd
-  have hcop : Nat.Coprime (orderOf x) q := by
-    rw [hx]
-    exact (Nat.coprime_primes hr Fact.out).2 hrq
-  have h1 := h x hcop
-  rw [h1, orderOf_one] at hx
-  exact hr.one_lt.ne hx
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
 
 omit [Fact (Nat.Prime q)] in
 theorem eq_one_of_commute_of_orderOf_mul {G : Type*} [Group G] [Finite G] {x z : G}
@@ -211,7 +194,7 @@ theorem constrained_normalizer_of_le_core {H : Type*} [Group H] [Finite H] (M : 
           _ = yH⁻¹ * x * yH⁻¹⁻¹ := by group
       have hord : orderOf (z * x) = orderOf x := by
         rw [hzx]
-        exact orderOf_conj_eq yH⁻¹ x
+        exact Monster.GMS.orderOf_conj_aux yH⁻¹ x
       have hzo : ∃ k, orderOf z = q ^ k := by
         obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hOp) ⟨z, hzO⟩
         exact ⟨k, by rw [← Subgroup.orderOf_coe (⟨z, hzO⟩ : O)] at hk; exact hk⟩

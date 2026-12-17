@@ -8,6 +8,7 @@ public import Certificates.Kernel.HN1408.ClsZ1Chk1
 public import Certificates.Kernel.HN1408.ClsZ1Chk2
 public import Certificates.Kernel.HN1408.ClsZ1Srt
 import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Init.Prelude
 
 public section
 
@@ -41,7 +42,7 @@ theorem repSl_all {R P : Nat → Nat} {n len ns : Nat} (hn : n ≤ len * ns)
   intro i hi hpos
   obtain ⟨hlen, hs, e⟩ := slice_index hi hn
   have h' := allN_spec (h _ hs) (i % len) (Nat.mod_lt _ hlen)
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   rw [e, Nat.blt_eq.mpr hi] at h'
   have e0 : Nat.beq i 0 = false :=
     Bool.eq_false_iff.2 fun h'' => by have := Nat.eq_of_beq_eq_true h''; omega
@@ -54,7 +55,7 @@ theorem sortSl_all {R S : Nat → Nat} {n cnt len ns : Nat} (hn : cnt ≤ len * 
   intro m hm
   obtain ⟨hlen, hs, e⟩ := slice_index hm hn
   have h' := allN_spec (h _ hs) (m % len) (Nat.mod_lt _ hlen)
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   rw [e, Nat.blt_eq.mpr hm] at h'
   exact h'
 
@@ -63,12 +64,12 @@ theorem repRK_parts {R P : Nat → Nat} {i : Nat} (h : repRK R P i = true) :
       (R i = pc (pc (WK [j + 1]) (R p)) (WK [j + 1]) ∨
         R i = pc (pc (WK [j + 1]) (pc (pc (MYP k) (R p)) (MYP (11 - k)))) (WK [j + 1])) := by
   unfold repRK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   refine ⟨_, _, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, ?_⟩
-  rcases mkIf d with ⟨-, d⟩ | ⟨-, d⟩
+  rcases bIf_cases d with ⟨-, d⟩ | ⟨-, d⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true d)
   · exact Or.inr (Nat.eq_of_beq_eq_true d)
 
@@ -122,9 +123,9 @@ theorem class_geR {w : List Nat} {R S : Nat → Nat} {n cnt : Nat}
     intro m hm
     have h1 := hs m hm
     unfold sortAt at h1
-    simp only [strictB_app] at h1
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, -⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, -⟩ := SporSch.Pf.band_t h1
     exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b⟩
   obtain ⟨e, he⟩ : ∃ e : Nat → Equiv.Perm (Fin 1408), ∀ m, e m =
       elemW y0Word ^ f16 (S m) 1 * r (f16 (S m) 0) * (elemW y0Word ^ f16 (S m) 1)⁻¹ :=
@@ -137,9 +138,9 @@ theorem class_geR {w : List Nat} {R S : Nat → Nat} {n cnt : Nat}
     intro m hm
     have h1 := hs m (by omega)
     unfold sortAt at h1
-    simp only [strictB_app] at h1
-    obtain ⟨-, h1⟩ := mkA h1
-    obtain ⟨-, h1⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
     have e1 : Nat.blt (m + 1) cnt = true := Nat.blt_eq.mpr hm
     rw [e1] at h1
     rw [← hkey m (by omega), ← hkey (m + 1) hm]

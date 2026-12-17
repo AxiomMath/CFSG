@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -138,7 +139,7 @@ theorem aschbacherSolvableCore_centralizer_eq_bot_of_inner {M : Type*} [Group M]
   refine aschbacherSolvableCore_centralizer_eq_bot_of_conj hp α hαp ψ N ?_ (hψ ▸ hNδ)
     (hψ ▸ hnormal) e.isSimpleGroup ?_ (hψ ▸ hcent.le)
   · rintro _ ⟨j, -, rfl⟩
-    have h := mulAut_mul_conj_mul_inv ψ⁻¹ j
+    have h := Fischer.mul_conj_mul_inv ψ⁻¹ j
     rw [inv_inv] at h
     change ψ⁻¹ * MulAut.conj j * ψ ∈ B
     rw [h]

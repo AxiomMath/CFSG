@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,18 +16,6 @@ variable {Y H : Type} [Group Y] [Finite Y] [Group H] [Finite H]
 theorem perfectCore_top_normal (Y : Type) [Group Y] : (perfectCore (⊤ : Subgroup Y)).Normal := by
   refine Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr ?_)
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _)
-
-theorem commutator_eq_top_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hS : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator S :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact h
 
 theorem map_perfectCore_eq (ρ : Y →* H) (hρ : Function.Surjective ρ) (A : Subgroup H) [A.Normal]
     [IsSimpleGroup A] (hAnab : ∃ a b : A, a * b ≠ b * a) (hHA : IsPGroup 2 (H ⧸ A)) :
@@ -42,7 +31,7 @@ theorem map_perfectCore_eq (ρ : Y →* H) (hρ : Function.Surjective ρ) (A : S
     have := (Subgroup.map_eq_bot_iff _).mp hq
     rwa [QuotientGroup.ker_mk'] at this
   · have hperf : ⁅A, A⁆ = A := by
-      have : Group.IsPerfect A := Group.isPerfect_def.mpr (commutator_eq_top_of_simple hAnab)
+      have : Group.IsPerfect A := Group.isPerfect_def.mpr (commutator_eq_top_of_nonabelian hAnab)
       exact Subgroup.isPerfect_iff.mp this
     exact le_perfectCore_of_perfect le_top hperf
 
@@ -146,7 +135,7 @@ theorem perfectCore_quot (ρ : Y →* H) (hρ : Function.Surjective ρ)
         have hA2 : IsPGroup 2 A := h2.of_equiv Subgroup.topEquiv
         have hnil : Group.IsNilpotent A := hA2.isNilpotent
         have hperf : Group.IsPerfect A :=
-          Group.isPerfect_def.mpr (commutator_eq_top_of_simple hAnab)
+          Group.isPerfect_def.mpr (commutator_eq_top_of_nonabelian hAnab)
         exact Group.IsPerfect.not_isNilpotent (G := A) hnil
     · rw [hKer]
       exact le_sSup ⟨inferInstance, hP2R⟩

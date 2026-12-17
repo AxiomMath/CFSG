@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section5.P56AbBasic
 public import CFSG.Walter.W67.Section5.Sylow52
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -70,7 +72,7 @@ theorem card_bar_dvd (X : Subgroup G) : Nat.card (d.bar X) ∣ Nat.card X := by
 theorem bar_le_normalizer {X Y : Subgroup G} (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
     d.bar X ≤ Subgroup.normalizer (d.bar Y : Set (MulAut d.V)) := by
   rintro _ ⟨x, hxX, rfl⟩
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨y, hyY, rfl⟩
   rw [← map_inv, ← map_mul, ← map_mul]
   refine ⟨x * y * x⁻¹, ?_, rfl⟩
@@ -150,7 +152,7 @@ theorem factorization_two_Nbar : (Nat.card d.Nbar).factorization 2 ≤ 1 := by
   have h := d.card_ker_mul_card_Nbar
   have h1 := d.factorization_two_NV
   rw [← h, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at h1
-  simp only [Finsupp.coe_add, Pi.add_apply] at h1
+  simp only [FunLike.coe_add, Pi.add_apply] at h1
   omega
 
 theorem card_le_two_of_le_Nbar {X : Subgroup (MulAut d.V)} (hX : X ≤ d.Nbar)
@@ -217,21 +219,12 @@ theorem not_three_dvd_card_B : ¬ 3 ∣ Nat.card d.B := by
 
 theorem mem_normalizer_zpowers_J {g : G} (hg : g * d.J = d.J * g) :
     g ∈ Subgroup.normalizer ((Subgroup.zpowers d.J : Subgroup G) : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro z hz
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   rw [show g * d.J ^ k * g⁻¹ = d.J ^ k by
     rw [(Commute.zpow_right (show Commute g d.J from hg) k).eq, mul_inv_cancel_right]]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-
-theorem mem_normalizer_sup' {A C : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
-  have hle : A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj g).toMonoidHom := sup_le
-    (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-    (fun c hc => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hC c).mp hc))
-  exact fun y hy => hle hy
 
 theorem factorization_three_H :
     (Nat.card d.H).factorization 3 ≤ (Nat.card d.P₀).factorization 3 := by
@@ -240,7 +233,7 @@ theorem factorization_three_H :
   have h1 := Sec52.card_sup_mul_card_inf hJB
   rw [Nat.card_zpowers, d.orderOf_J, sup_comm] at h1
   have hE : d.E ≤ Subgroup.normalizer ((Subgroup.zpowers d.J ⊔ d.B : Subgroup G) : Set G) :=
-    fun e he => mem_normalizer_sup' (d.mem_normalizer_zpowers_J
+    fun e he => mem_normalizer_sup_of (d.mem_normalizer_zpowers_J
       (Subgroup.mem_centralizer_singleton_iff.mp (d.E_le he))) (d.E_le_normalizer_B he)
   have h2 := Sec52.card_sup_mul_card_inf hE
   have h2' : Nat.card d.H * Nat.card ((Subgroup.zpowers d.J ⊔ d.B) ⊓ d.E : Subgroup G) =
@@ -256,7 +249,7 @@ theorem factorization_three_H :
     · norm_num at h
     · exact d.not_three_dvd_card_B h
   have h4 := congrArg (fun m => m.factorization 3) h2'
-  simp only [Nat.factorization_mul (hne _) (hne _), Finsupp.coe_add, Pi.add_apply] at h4
+  simp only [Nat.factorization_mul (hne _) (hne _), FunLike.coe_add, Pi.add_apply] at h4
   rw [d.P₀_sylow]
   omega
 

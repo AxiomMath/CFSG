@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,37 +12,6 @@ namespace CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_commutator {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) : x ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ x : G, x ∈ Subgroup.normalizer (A : Set G) → x ∈ Subgroup.normalizer (B : Set G) →
-      ∀ y ∈ ⁅A, B⁆, x * y * x⁻¹ ∈ ⁅A, B⁆ := by
-    intro x hA hB y hy
-    induction hy using Subgroup.closure_induction with
-    | mem g hg =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hg
-      have h1 : x * a * x⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hA a).mp ha
-      have h2 : x * b * x⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hB b).mp hb
-      have : x * ⁅a, b⁆ * x⁻¹ = ⁅x * a * x⁻¹, x * b * x⁻¹⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [this]
-      exact Subgroup.commutator_mem_commutator h1 h2
-    | one => simp
-    | mul g h _ _ ihg ihh =>
-      have : x * (g * h) * x⁻¹ = (x * g * x⁻¹) * (x * h * x⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ ihg ihh
-    | inv g _ ih =>
-      have : x * g⁻¹ * x⁻¹ = (x * g * x⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ ih
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key x hA hB y
-  · intro hy
-    have := key x⁻¹ (inv_mem hA) (inv_mem hB) _ hy
-    simpa [mul_assoc] using this
 
 theorem s151v_three_subgroups_le {H₁ H₂ H₃ N : Subgroup G} (h1 : H₁ ≤ Subgroup.normalizer (N : Set G))
     (h2 : H₂ ≤ Subgroup.normalizer (N : Set G)) (h3 : H₃ ≤ Subgroup.normalizer (N : Set G))
@@ -109,9 +80,9 @@ theorem s151v_three_subgroups_le {H₁ H₂ H₃ N : Subgroup G} (h1 : H₁ ≤ 
 theorem commutator_commutator_perfect {L Q : Subgroup G} (hperf : ⁅L, L⁆ = L) (hQL : Q ≤ L)
     (hQ : L ≤ Subgroup.normalizer (Q : Set G)) : ⁅⁅Q, L⁆, L⁆ = ⁅Q, L⁆ := by
   have hU : L ≤ Subgroup.normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hQ hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hQ hx) (Subgroup.le_normalizer hx)
   have hN : L ≤ Subgroup.normalizer ((⁅⁅Q, L⁆, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hU hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hU hx) (Subgroup.le_normalizer hx)
   have hle : ⁅⁅Q, L⁆, L⁆ ≤ ⁅Q, L⁆ := by
     rw [Subgroup.commutator_le]
     intro u hu ℓ hℓ
@@ -127,27 +98,5 @@ theorem commutator_commutator_perfect {L Q : Subgroup G} (hperf : ⁅L, L⁆ = L
     rw [Subgroup.commutator_comm L Q]
   rw [hperf, Subgroup.commutator_comm] at key
   exact key
-
-theorem s151v_mem_normalizer_centralizer {H : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (H : Set G)) :
-    x ∈ Subgroup.normalizer ((Subgroup.centralizer (H : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ x ∈ Subgroup.normalizer (H : Set G), ∀ y ∈ Subgroup.centralizer (H : Set G),
-      x * y * x⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-    intro x hx y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have h1 : x⁻¹ * h * x ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hx) h).mp hh
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.mp hy _ h1
-    calc h * (x * y * x⁻¹) = x * ((x⁻¹ * h * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * h * x)) * x⁻¹ := by rw [h2]
-      _ = x * y * x⁻¹ * h := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key x hx y
-  · intro hy
-    have := key x⁻¹ (inv_mem hx) _ hy
-    simpa [mul_assoc] using this
 
 end CFSG.Quasithin

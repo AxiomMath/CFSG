@@ -114,14 +114,6 @@ private theorem cvG_of_bs {B : Subgroup G} [IsElementaryAbelian 3 B]
   exact cvG_basis β i
 
 omit [Finite G] in
-private theorem cvG_pow' {B : Subgroup G} [IsElementaryAbelian 3 B]
-    (β : Module.Basis (Fin 4) (ZMod 3) (Additive B)) {g : G} (hg : g ∈ B) (k : ℕ) :
-    cvG β (g ^ k) = k • cvG β g := by
-  induction k with
-  | zero => rw [pow_zero, zero_smul, cvG_one]
-  | succ k ih => rw [pow_succ, cvG_mul β (B.pow_mem hg k) hg, ih, succ_nsmul]
-
-omit [Finite G] in
 private theorem cvG_vecElt {B : Subgroup G} [IsElementaryAbelian 3 B]
     (β : Module.Basis (Fin 4) (ZMod 3) (Additive B))
     (h0 : cvG β (zs z 0) = e 1) (h1 : cvG β (zs z 1) = e 2) (h2 : cvG β (zs z 2) = e 3)
@@ -176,7 +168,7 @@ private theorem rhoM_mulVec_zs : ∀ i : Fin 3,
 
 private theorem T0_mul_self : T0 * T0 = 1 := by
   rw [← mm_eq]
-  exact T0_sq
+  exact Certificates.Kernel.C899051.T0_sq
 
 omit [Finite G] in
 private theorem ρM_eq_T0
@@ -192,7 +184,7 @@ private theorem ρM_eq_T0
   have hz1 : cvG β (zs z 1) = e 2 := by rw [← h2]; exact cvG_of_bs β hβ 2
   have hz2 : cvG β (zs z 2) = e 3 := by rw [← h3]; exact cvG_of_bs β hβ 3
   have hcol0 : ρM β ⟨x, hx⟩ *ᵥ e 0 = T0 *ᵥ e 0 := by
-    rw [ρM_col, hβ 0, h0, hxb, cvG_inv β hbB, hb, T0_e0]
+    rw [ρM_col, hβ 0, h0, hxb, cvG_inv β hbB, hb, Certificates.Kernel.C899051.T0_e0]
   have hcol1 : ρM β ⟨x, hx⟩ *ᵥ e 1 = T0 *ᵥ e 1 := by
     rw [ρM_col, hβ 1, h1, hx0, hz0, T0_mulVec.1]
   have hcol2 : ρM β ⟨x, hx⟩ *ᵥ e 2 = T0 *ᵥ e 2 := by
@@ -248,7 +240,7 @@ private theorem cfgOf_eq_mD (h : Setting b K z)
   have hautm : ∀ m : Fin 7 → Bool, (m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) →
       (cfgOf Γ).1 = m → autOrder (Bt b z) = 96 * lineCount m := by
     intro m hm hcm
-    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, vecCount m hm]
+    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, Certificates.vecCount m hm]
     ring
   have key : ∀ m : Fin 7 → Bool, (m = mA ∨ m = mB ∨ m = mC ∨ m = mE) →
       (cfgOf Γ).1 = m → False := by
@@ -256,10 +248,10 @@ private theorem cfgOf_eq_mD (h : Setting b K z)
     have h1 := hautm m (by rcases hm with h | h | h | h <;> simp [h]) hcm
     rw [h1] at h1440
     rcases hm with rfl | rfl | rfl | rfl
-    · rw [lineCount_mA] at h1440; norm_num at h1440
-    · rw [lineCount_mB] at h1440; norm_num at h1440
-    · rw [lineCount_mC] at h1440; norm_num at h1440
-    · rw [lineCount_mE] at h1440; norm_num at h1440
+    · rw [Certificates.Kernel.C899051.lineCount_mA] at h1440; norm_num at h1440
+    · rw [Certificates.Kernel.C899051.lineCount_mB] at h1440; norm_num at h1440
+    · rw [Certificates.Kernel.C899051.lineCount_mC] at h1440; norm_num at h1440
+    · rw [Certificates.Kernel.C899051.lineCount_mE] at h1440; norm_num at h1440
   have hD : (cfgOf Γ).1 = mD := by
     rcases cfgOf_good hyp with hA | ⟨hB, -⟩ | ⟨hC, -⟩ | hD | hE
     · exact (key mA (Or.inl rfl) hA).elim

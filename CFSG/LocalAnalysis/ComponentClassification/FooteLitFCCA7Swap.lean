@@ -19,14 +19,14 @@ theorem mem_m45 (g : A7) : g ∈ m45 ↔ (g : Perm (Fin 7)) 4 = 4 ∧ (g : Perm 
   constructor
   · intro h
     have hs : ∀ x : Fin 7, (g : Perm (Fin 7)) x ≠ x → x ∈ s45 :=
-      fun x hx => h (Perm.mem_support.mpr hx)
+      fun x hx => h (Perm.mem_supportFinset_iff.mpr hx)
     refine ⟨?_, ?_⟩
     · by_contra h4
       exact absurd (hs 4 h4) (by decide)
     · by_contra h5
       exact absurd (hs 5 h5) (by decide)
   · rintro ⟨h4, h5⟩ x hx
-    rw [Perm.mem_support] at hx
+    rw [Perm.mem_supportFinset_iff] at hx
     have hx4 : x ≠ 4 := fun h => hx (by subst h; exact h4)
     have hx5 : x ≠ 5 := fun h => hx (by subst h; exact h5)
     have key : ∀ y : Fin 7, y ≠ 4 → y ≠ 5 → y ∈ s45 := by decide

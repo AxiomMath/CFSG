@@ -57,10 +57,6 @@ theorem zGroup_sq (h71c : Fan71c F L) {v : G} (hv : v ∈ L.zGroup 2 α) : v * v
       _ = 1 := by rw [ihx, ihy, one_mul]
   | inv x hx ih => rw [← mul_inv_rev, ih, inv_one]
 
-theorem z_mem_zGroup {δ : V} (hδ : Γ.dist α δ ≤ 2) (hv : valence Γ δ = 5) :
-    L.z δ ∈ L.zGroup 2 α :=
-  Subgroup.subset_closure ⟨δ, hδ, hv, rfl⟩
-
 theorem zGroup_le_ballStab (h7 : Fan7 F L) (D : D10Set L α) :
     L.zGroup 2 α ≤ ballStab Γ G 2 α := by
   rw [(fan73b_dset h7 D).1]

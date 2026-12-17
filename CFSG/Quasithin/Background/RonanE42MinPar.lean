@@ -61,18 +61,6 @@ theorem le_sup_normalizer_inf {T P Y : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTP
   rw [hxe, sup_comm]
   exact Subgroup.mul_mem_sup hb hm'
 
-omit [Finite G] in
-theorem le_pCoreOf_of_normal {P S : Subgroup G} (hSP : S ≤ P) (hS2 : IsPGroup 2 S)
-    (hSn : P ≤ Subgroup.normalizer (S : Set G)) : S ≤ pCoreOf 2 P := by
-  have hn : (S.subgroupOf P).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSP).mpr hSn
-  have hp : IsPGroup 2 (S.subgroupOf P) :=
-    hS2.of_equiv (Subgroup.subgroupOfEquivOfLe hSP).symm
-  have hle : S.subgroupOf P ≤ CFSG.pCore 2 ↥P := by
-    unfold CFSG.pCore; exact le_sSup ⟨hn, hp⟩
-  intro x hx
-  exact Subgroup.mem_map.mpr ⟨⟨x, hSP hx⟩, hle hx, rfl⟩
-
 theorem good_of_minimalParabolic {T P M : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTP : T ≤ P)
     (hM : ∀ H : Subgroup G, T ≤ H → H ≤ P → H ≠ P → H ≤ M) (hPM : ¬ P ≤ M)
     {Y : Subgroup G} (hY : Y ≤ P) (hYn : ∀ h ∈ P, ∀ y ∈ Y, h * y * h⁻¹ ∈ Y)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3D8B
+import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -32,7 +34,7 @@ theorem Std20Frame.late_R_le_cmo' (d : Std20Frame K K' J S R R' W V z t) :
     R ≤ centralizerModOdd (S : Subgroup G) K' := by
   intro x hx
   have hxK : x ∈ K := d.hR.1 hx
-  rw [late_mem_cmo]
+  rw [T3CII.late_mem_cmoE]
   refine ⟨d.hRS hx, d.late_K_le hxK,
     Disconnected.AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer (d.late_K_le hxK),
     fun k hk => ?_⟩
@@ -51,7 +53,7 @@ theorem Std20Frame.late_20_8 (d : Std20Frame K K' J S R R' W V z t)
   rw [hS1, hK1] at hy
   have hyR' := d.late_stepA hc7 hy
   have hR : conjSub u₀ R' = R := by
-    rw [d.late_R'_eq, late_conjSub_inf, hu₀K', hu₀S', ← d.late_R_eq]
+    rw [d.late_R'_eq, T3CII.late_conjSub_infE, hu₀K', hu₀S', ← d.late_R_eq]
   rw [← hR, mem_conjSub_iff]
   simpa using hyR'
 

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S151S4F
 public import CFSG.Quasithin.EmptyFaithful.S146zMListCl
 public import CFSG.Quasithin.Background.C58Blocks
 public import CFSG.Quasithin.H13.L32AC32b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -87,7 +90,7 @@ theorem pCoreOf_le_normalizer : pCoreOf 2 H ≤ Subgroup.normalizer (K : Set G) 
   have hqH : q ∈ H := pCoreOf_le 2 H hq
   refine mem_normalizer_of_mk (h := ⟨q, hqH⟩) C.hK ?_
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (⟨q, hqH⟩ : ↥H) = 1 := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     exact hq
   rw [h1]
@@ -96,7 +99,7 @@ theorem pCoreOf_le_normalizer : pCoreOf 2 H ≤ Subgroup.normalizer (K : Set G) 
 theorem pCoreOf_le_normalizer_conjClosure :
     pCoreOf 2 H ≤ Subgroup.normalizer (conjClosure K T : Set G) := by
   intro q hq
-  refine mem_normalizer_of_conj_mem_fin fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   have hle : conjClosure K T ≤ (conjClosure K T).comap (MulAut.conj q : G →* G) := by
     refine conjClosure_le fun s hs k hk => ?_
     rw [Subgroup.mem_comap]
@@ -118,7 +121,7 @@ theorem mk_ne_one (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3
     QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, Setting147.l1H' C.S hx⟩ ≠ 1 := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hxO : x ∉ pCoreOf 2 (l1 T L V) := by
@@ -133,7 +136,7 @@ theorem mk_ne_one (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3
   intro h
   apply hxO
   refine pCoreOf_inf_le_of_le (Setting147.l1H' C.S) ⟨?_, hx⟩
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at h
   exact h
 
@@ -155,7 +158,7 @@ theorem isSimpleGroup_kb : IsSimpleGroup ↥(modO2Image H K) := by
 
 theorem center_kb : Subgroup.center ↥(modO2Image H K) = ⊥ := by
   obtain ⟨e⟩ := C.nonempty_equiv
-  have hZ := S151S4.center_eq_bot_of_isPSL2 C.hP
+  have hZ := GoldMLA.center_eq_bot_of_isPSL C.hP
   rw [eq_bot_iff]
   intro z hz
   have h1 : e.symm z ∈ Subgroup.center (cStar K) := by
@@ -197,7 +200,7 @@ theorem three_dvd_kt : 3 ∣ Nat.card ↥(modO2Image H (K.map (MulAut.conj t₀ 
 theorem eq_one_of_mem_kb_kt (hA37 : A37ForSQTK) {z : ↥H ⧸ CFSG.pCore 2 ↥H}
     (hz : z ∈ modO2Image H K) (hz' : z ∈ modO2Image H (K.map (MulAut.conj t₀ : G →* G))) :
     z = 1 :=
-  eq_one_of_mem_of_commute C.center_kb hz fun _ hm => (C.commute_kb hA37 hm hz').symm
+  eq_one_of_comm_of_center C.center_kb hz fun _ hm => (C.commute_kb hA37 hm hz').symm
 
 theorem decomp (hA37 : A37ForSQTK) {y : G} (hy : y ∈ l1 T L V) (hy3 : y ^ 3 = 1) :
     ∃ k₁ ∈ modO2Image H K, ∃ k₂ ∈ modO2Image H (K.map (MulAut.conj t₀ : G →* G)),
@@ -232,7 +235,7 @@ theorem l1_le (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) : l1 T L V ≤ conjClosure K T := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hKt : K.map (MulAut.conj t₀ : G →* G) ≤ conjClosure K T := by
@@ -252,14 +255,14 @@ theorem l1_le (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     obtain ⟨a, ha, hae⟩ := mem_modO2Image'.mp hmem
     have hq : (a : G)⁻¹ * y ∈ pCoreOf 2 H := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-        ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hae
+        ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hae
       simpa using hae
     have e : y = (a : G) * ((a : G)⁻¹ * y) := by group
     rw [e]
     exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hq)
-  have h2 := C58.oTwoUpper_le_of_le_sup hle (pCoreOf_isPGroup 2 H)
+  have h2 := SBd2.oTwoUpper_le_of_le_sup_two hle (pCoreOf_isPGroup 2 H)
     C.pCoreOf_le_normalizer_conjClosure
-  rwa [A4.oTwoUpper_oTwoUpper] at h2
+  rwa [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at h2
 
 theorem k_ne_one (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) {x : G} (hx : x ∈ l1 T L V) (hx3 : x ^ 3 = 1)

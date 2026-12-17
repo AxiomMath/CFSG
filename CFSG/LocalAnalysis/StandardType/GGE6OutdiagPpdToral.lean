@@ -20,10 +20,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -35,12 +33,14 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 import CFSG.RankThree.PartOne.KE.Basic
 import CFSG.RankThree.PartOne.KLCE.Sector
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -87,7 +87,7 @@ theorem ggInndiagToral_of_twist_mem_kernelReflectionGroup
       refine RingHom.ext fun c => ?_
       change Fr (algebraMap K (AlgebraicClosure K) c) = algebraMap K (AlgebraicClosure K) c
       rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
   have hwa : w ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hw
   have hnC : D.n ∈ toralCentralizer Tag.E6 (AlgebraicClosure K) a := by
     rw [hn]
@@ -118,14 +118,14 @@ theorem ggInndiagToral_of_twist_mem_kernelReflectionGroup
               = D.n⁻¹ * (D.n * rootDiagUnit Tag.E6 a * D.n⁻¹) * D.n := by rw [hnd]
             _ = rootDiagUnit Tag.E6 a := by group
   have hFa : (fun i => Units.map Fr.toMonoidHom (a i)) = a := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_rootDiagUnit] at hFd
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map] at hFd
     exact rootDiagUnit_injective hFd
   have hstab : ∀ g ∈ toralRootGroup Tag.E6 (AlgebraicClosure K) a,
       entrywiseFrobGL Tag.E6 (AlgebraicClosure K) p e g ∈ toralRootGroup Tag.E6 (AlgebraicClosure K) a := by
     intro g hg
     have h1 := baseChangeGL_mem_toralRootGroup Fr hg
     rw [hFa] at h1
-    rw [hFGL, units_map_entrywiseHom_eq_baseChangeGL]
+    rw [hFGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact h1
   obtain ⟨z, hz, hzn⟩ := toralRootGroup_lang p a e he1 hstab D.n hnM
   rw [hFGL] at hzn
@@ -166,7 +166,7 @@ theorem ggInndiagToral_of_twist_mem_kernelReflectionGroup
       simp only [Units.coe_map, _root_.MonoidHom.coe_ofClass, RingHom.toMonoidHom_eq_coe] at h
       rw [← hFr]
       exact h
-    obtain ⟨c, hc⟩ := CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq hai
+    obtain ⟨c, hc⟩ := LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq hai
     have hc0 : c ≠ 0 := by
       intro h0
       apply (a i).ne_zero
@@ -177,7 +177,7 @@ theorem ggInndiagToral_of_twist_mem_kernelReflectionGroup
   choose a' ha'' using ha'
   have hda' : baseChangeGL (algebraMap K (AlgebraicClosure K)) (rootDiagUnit Tag.E6 a') =
       rootDiagUnit Tag.E6 a := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact ha'' i

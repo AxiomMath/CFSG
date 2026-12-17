@@ -39,10 +39,10 @@ theorem asc80ThmBCase_of_sup_centralizer {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ H A M hs hnab hP hAH hA hM
   have S := asc80BSetup hs hnab hAH hA hM
   exfalso
-  have hFH : Fstar H ≤ H := fstar_le_group H
+  have hFH : Fstar H ≤ H := GF2Reps86.fstar_le H
   have : ((Fstar H).subgroupOf H).Normal := normal_subgroupOf_fstar H
   have hCent : Subgroup.centralizer (((Fstar H).subgroupOf H : Subgroup ↥H) : Set ↥H) = ⊥ := by
-    rw [CFSG.centralizer_subgroupOf_eq (Fstar H) H hFH]
+    rw [l937z_df_centralizer_subgroupOf (Fstar H) H hFH]
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx

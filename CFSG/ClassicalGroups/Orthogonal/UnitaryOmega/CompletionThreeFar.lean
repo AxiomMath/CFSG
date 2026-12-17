@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureCentralizer
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureGeneration
+import CFSG.Init.Core
 
 public section
 
@@ -22,10 +23,6 @@ def rangePurePair {G : Type} [Group G] {ι : Type*} [DecidableEq ι]
 
 private theorem exists_ne_two (i j : Fin 4) : ∃ l : Fin 4, l ≠ i ∧ l ≠ j := by
   fin_cases i <;> fin_cases j <;> decide
-
-private theorem exists_ne_three (i j k : Fin 4) :
-    ∃ l : Fin 4, l ≠ i ∧ l ≠ j ∧ l ≠ k := by
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> decide
 
 private theorem centralizer_map_inf_map {G H : Type*} [Group G] [Group H]
     (φ : G →* H) (hφ : Function.Injective φ) (X Y : Subgroup G) :
@@ -129,7 +126,7 @@ theorem commute_of_mem_rangePurePair_of_mem_singleton (hq : 4 ≤ Nat.card F)
       (normBlock E 3 S).map (a i) = R (S.image i.succAbove))
     {i j k : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) {x y : G}
     (hx : x ∈ rangePurePair R i j) (hy : y ∈ R {k}) : Commute x y := by
-  obtain ⟨l, hli, hlj, hlk⟩ := exists_ne_three i j k
+  obtain ⟨l, hli, hlj, hlk⟩ := exists_fin_four_ne i j k
   have hil : i ≠ l := fun h => hli h.symm
   have hjl : j ≠ l := fun h => hlj h.symm
   have hkl : k ≠ l := fun h => hlk h.symm

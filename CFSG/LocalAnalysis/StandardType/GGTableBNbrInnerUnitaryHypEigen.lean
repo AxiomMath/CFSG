@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCount
 public import CFSG.LocalAnalysis.StandardType.GGPGLToralityMatrix
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 public import CFSG.ClassicalGroups.UnitaryFlag.HyperbolicData
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -219,7 +220,7 @@ theorem HypEigenframe.exists_antisymm_perm {h : UnitaryFieldData 2 n K} (hpq : p
       (F.N : Matrix (HypIndex r 0) (HypIndex r 0) K)).det ≠ 0
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
     exact mul_ne_zero (mul_ne_zero hNmap det_hypGram_ne_zero) hN
-  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero_of_det_ne_zero hdet
+  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero hdet
   have hHerm : (F.gram.map h.bar)ᵀ = F.gram := by
     have hstarN : ((((F.N : Matrix (HypIndex r 0) (HypIndex r 0) K).map h.bar)ᵀ).map h.bar)ᵀ =
         (F.N : Matrix (HypIndex r 0) (HypIndex r 0) K) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieEightOrth
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzBal2
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -15,41 +18,23 @@ open scoped commutatorElement
 
 local notation "fixSub" => CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
 
-theorem lieSEightD4_center_eq_bot {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right fun h => ?_
-  obtain ⟨a, b, hab⟩ := hnab
-  exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-
-theorem lieSEightD4_isQuasisimple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : CFSG.Open.IsQuasisimple G := by
-  have hZ := lieSEightD4_center_eq_bot hs hnab
-  refine ⟨?_, (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot)).2 hs⟩
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G)).resolve_left fun h => ?_
-  obtain ⟨a, b, hab⟩ := hnab
-  have hm : ⁅a, b⁆ ∈ commutator G :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-  exact hab hm
-
 theorem lieSEightD4_noSp_of_normal_simple (hLO : LieOrderBridge) {P : Type} [Group P] [Finite P]
     (D J : Subgroup P) (hJD : J ≤ D) [(J.subgroupOf D).Normal]
     (hsol : Group.IsSolvable (↥D ⧸ J.subgroupOf D)) (hs : IsSimpleGroup ↥J)
     (hnab : ∃ a b : ↥J, a * b ≠ b * a) (hN : Nat.card ↥J ≠ 1056706560) :
     ¬ ∃ A : Subgroup P, GLAPComponent 3 D A ∧ catalogIs (PSimple 3 A) S8.L84.isSp48 := by
   rintro ⟨A, hA, hT⟩
-  have hq : CFSG.Open.IsQuasisimple ↥J := lieSEightD4_isQuasisimple hs hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hnab
   have hAJ : A ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJD hsol
       hA.1 (glaPComponent_perfect hA)
-  have hsn : IsSubnormal A J := isSubnormal_of_le_of_le hA.2.1 hAJ hJD
+  have hsn : IsSubnormal A J := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAJ hJD
   have hAeq : A = J :=
     eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hA)
+      (MovingAround.glaPComponent_ne_bot' hA)
   subst hAeq
   have hc := lieSEight_card_quot_center hLO hA hq hT
-  have hZ := lieSEightD4_center_eq_bot hs hnab
+  have hZ := sd_center_eq_bot_of_simple hs hnab
   rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).toEquiv] at hc
   exact hN hc
@@ -146,7 +131,7 @@ theorem lieSEightD4Fix_field {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
       by rw [h2]; norm_num,
       ⟨(CFSG.HardMathSupport.Dickson.Bal207.D4Graph.isoAdj (fixSubfield σ)).symm⟩⟩
   have hcard := (CFSG.Timmesfeld.card_statedClassicalModel_two hm).2.2.2.1 rfl
-  refine lieSEightD4Fix_of_simple E4 (isSimpleGroup_adjointGroup_D4 _)
+  refine lieSEightD4Fix_of_simple E4 (LieType.SeitzGeneration.ExcWideThree.isSimpleGroup_adjointGroup_D4 _)
     (opposite_simple_root_noncommutativity Tag.D4 (fixSubfield σ)).2.2.1 ?_
   rw [hcard]
   simp only [ordD]
@@ -165,7 +150,7 @@ theorem lieSEightD4Fix_graphField {K : Type} [Field K] [Finite K] (hK : Nat.card
     (CFSG.LieType.SeitzGeneration.ExcWideThree.d4GfTwist_eq_or T σ ε)
   have E3 : ↥(fixedSubgroup α) ≃* ↥(fixedSubgroup (ψ * α * ψ⁻¹)) :=
     (Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).trans
-      (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_conj ψ α))
+      (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_conj ψ α))
   let Ffix : ↥(fixedSubgroup α) ≃*
       (TauCeti.CFSGIndex.lie OuterFourSeitz.trialityTwoIndex).Group :=
     E3.trans ((MulEquiv.subgroupCongr hFψ).trans e₀)
@@ -179,7 +164,7 @@ theorem lieSEightD4Fix_graphField {K : Type} [Field K] [Finite K] (hK : Nat.card
     Nat.finite_of_card_ne_zero (by rw [hcardC]; decide)
   obtain ⟨u, v, huv⟩ : ∃ u v : (TauCeti.CFSGIndex.lie OuterFourSeitz.trialityTwoIndex).Group,
       u * v ≠ v * u :=
-    OuterFourSeitz.exists_noncomm_of_four_dvd (by rw [hcardC]; decide)
+    exists_noncomm_of_four_dvd (by rw [hcardC]; decide)
   refine lieSEightD4Fix_of_simple Ffix hsC ⟨u, v, huv⟩ ?_
   rw [hcardC]
   simp only [ordTrialityD4]
@@ -196,7 +181,7 @@ theorem lieSEightD4Fix_graph {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
     have : Finite ↥(fixedSubgroup α) :=
       Nat.finite_of_card_ne_zero (by rw [hcard]; simp only [ordG2]; decide)
     exact lieSEightD4Fix_of_simple (MulEquiv.refl _) hs
-      (OuterFourSeitz.exists_noncomm_of_four_dvd (by rw [hcard]; simp only [ordG2]; decide))
+      (exists_noncomm_of_four_dvd (by rw [hcard]; simp only [ordG2]; decide))
       (by rw [hcard]; simp only [ordG2]; decide)
   · obtain ⟨M, hM⟩ := OuterFourSeitz2.pguData_of_isoPGUThree hPGU
     have := hM.normal
@@ -217,7 +202,7 @@ theorem lieSEightD4Fix_graph {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
       omega
     have : Finite ↥M := Nat.finite_of_card_ne_zero (by rw [hMcard]; norm_num)
     exact ⟨↥(fixedSubgroup α), inferInstance, MulEquiv.refl _, M, hM.normal, hsol, hM.simple,
-      OuterFourSeitz.exists_noncomm_of_four_dvd (by rw [hMcard]; norm_num),
+      exists_noncomm_of_four_dvd (by rw [hMcard]; norm_num),
       by rw [hMcard]; norm_num⟩
 
 theorem lieSEightD4Tri_holds (hLO : LieOrderBridge) : LieSEightD4Tri := by
@@ -232,7 +217,7 @@ theorem lieSEightD4Tri_holds (hLO : LieOrderBridge) : LieSEightD4Tri := by
   have eD : ↥(fixSub β) ≃* ↥(fixedSubgroup (MulAut.congr θ β)) :=
     (MulEquiv.subgroupCongr (hfx β)).trans
       ((Subgroup.equivMapOfInjective _ θ.toMonoidHom θ.injective).trans
-        (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_congr θ β)))
+        (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_congr θ β)))
   have hfix : LieSEightD4Fix ↥(fixedSubgroup (MulAut.congr θ β)) := by
     rcases d4_cube_trichotomy_model hK (MulAut.congr θ β) hα3 with ⟨g, hg⟩ | ⟨σ, ψ, hσ, hψ⟩ |
       ⟨g, a, σ, ε, hε, hαeq⟩
@@ -240,7 +225,7 @@ theorem lieSEightD4Tri_holds (hLO : LieOrderBridge) : LieSEightD4Tri := by
     · have E3 : ↥(fixedSubgroup (MulAut.congr θ β)) ≃*
           ↥(fixedSubgroup (entrywiseAdjointAut Tag.D4 σ)) :=
         ((Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).trans
-          (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_conj ψ (MulAut.congr θ β)))).trans
+          (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_conj ψ (MulAut.congr θ β)))).trans
           (MulEquiv.subgroupCongr (by rw [hψ]))
       exact lieSEightD4Fix_of_equiv E3 (lieSEightD4Fix_field hK hσ)
     · have hσ3 : σ ^ 3 = 1 :=

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -162,22 +164,11 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2]
 @[expose] def t0 : SpecialLinearGroup (Fin 2) F :=
   ⟨!![1, 1; 0, 1], by simp [det_fin_two_of]⟩
 
-theorem exists_mul_self_eq (x : F) : ∃ μ : F, μ * μ = x := by
-  obtain ⟨μ, hμ⟩ := isSquare_of_charTwo' x
-  exact ⟨μ, hμ.symm⟩
-
-omit [Finite F] [CharP F 2] in
-theorem det_entries (g : SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have := g.2
-  rwa [det_fin_two] at this
-
 theorem exists_conj_t0 {a : SpecialLinearGroup (Fin 2) F} (ha : a * a = 1) (ha1 : a ≠ 1) :
     ∃ g : SpecialLinearGroup (Fin 2) F, g * t0 * g⁻¹ = a := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   set M : Matrix (Fin 2) (Fin 2) F := (a : Matrix (Fin 2) (Fin 2) F) with hM
-  have hdet := det_entries a
+  have hdet := det_two a
   rw [← hM] at hdet
   have hsq : M * M = 1 := by
     have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) ha
@@ -212,7 +203,7 @@ theorem exists_conj_t0 {a : SpecialLinearGroup (Fin 2) F} (ha : a * a = 1) (ha1 
       change M = 1
       ext i j
       fin_cases i <;> fin_cases j <;> simp [hα, hβ, hγ, hδ]
-    obtain ⟨μ, hμ⟩ := exists_mul_self_eq (M 1 0)⁻¹
+    obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (M 1 0)⁻¹
     have hμγ : μ * μ * M 1 0 = 1 := by rw [hμ, inv_mul_cancel₀ hγ]
     let g : SpecialLinearGroup (Fin 2) F :=
       ⟨!![0, μ; μ * M 1 0, 0], by
@@ -228,7 +219,7 @@ theorem exists_conj_t0 {a : SpecialLinearGroup (Fin 2) F} (ha : a * a = 1) (ha1 
       simp [g, t0, Matrix.mul_apply, Fin.sum_univ_two, hα, hβ, hδ]
     ring
   ·
-    obtain ⟨μ, hμ⟩ := exists_mul_self_eq (M 0 1)⁻¹
+    obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (M 0 1)⁻¹
     have hμβ : μ * μ * M 0 1 = 1 := by rw [hμ, inv_mul_cancel₀ hβ]
     let g : SpecialLinearGroup (Fin 2) F :=
       ⟨!![μ * M 0 1, 0; μ * (M 0 0 + 1), μ], by
@@ -247,28 +238,12 @@ theorem exists_conj_t0 {a : SpecialLinearGroup (Fin 2) F} (ha : a * a = 1) (ha1 
     · linear_combination (-μ) * e00
     · linear_combination μ * h2
 
-omit [Finite F] [CharP F 2] in
-theorem pow_entries_of_lower_eq_zero {h : SpecialLinearGroup (Fin 2) F}
-    (hγ : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (k : ℕ) :
-    ((h ^ k : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
-      ((h ^ k : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-        (h : Matrix (Fin 2) (Fin 2) F) 0 0 ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    show ((h ^ k).1 * h.1) 1 0 = 0 ∧ ((h ^ k).1 * h.1) 0 0 = h.1 0 0 ^ (k + 1)
-    simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    have hγ' : h.1 1 0 = 0 := hγ
-    rw [ih.1, ih.2, hγ']
-    constructor <;> ring
-
 theorem exists_inverted_by_t0 {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     (hℓF : ¬ ℓ ∣ Nat.card F - 1) {h : SpecialLinearGroup (Fin 2) F} (hh : orderOf h = ℓ) :
     ∃ h₀ : SpecialLinearGroup (Fin 2) F, orderOf h₀ = ℓ ∧ t0 * h₀ * t0 = h₀⁻¹ := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   set M : Matrix (Fin 2) (Fin 2) F := (h : Matrix (Fin 2) (Fin 2) F) with hM
-  have hdet := det_entries h
+  have hdet := det_two h
   rw [← hM] at hdet
   have hord2 : h * h ≠ 1 := by
     intro h11
@@ -319,7 +294,7 @@ theorem exists_inverted_by_t0 {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hα, hγ, hδ]
     linear_combination M 0 1 * h2
-  obtain ⟨μ, hμ⟩ := exists_mul_self_eq (M 1 0 / (M 0 0 + M 1 1))
+  obtain ⟨μ, hμ⟩ := exists_sq_eq_of_charTwo (M 1 0 / (M 0 0 + M 1 1))
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hμ

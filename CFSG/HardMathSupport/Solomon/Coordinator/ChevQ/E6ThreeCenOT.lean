@@ -5,6 +5,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenGroup
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenInner
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenFix24
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenO3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public noncomputable section
 
@@ -32,7 +35,7 @@ theorem e6Cen_finrank_eq_24_of_zpowers [Finite K] (hK4 : 4 ≤ Nat.card K) (h3 :
       (((s : ModGL .E6 K) : Module.End K (RootModule .E6 K)) - 1)) = 24 := by
   have hs3 := e6Cen_pow_three_of_conj hK4 (hE.2 _ hs)
   have hK3 := e6Cen_ringChar_ne_three h3 h1
-  rcases e6Cen_mem_zpowers_three e6CenZ_pow_three hv with rfl | rfl | rfl
+  rcases mem_zpowers_cube e6CenZ_pow_three hv with rfl | rfl | rfl
   · obtain ⟨a, b, c, hsx⟩ := e6Cen_diag_mem_frame h3 h1 hE hZE hZ hs hsv
     have hab' := hab a b c (by rw [← hsx]; exact hs)
     subst hab'
@@ -51,7 +54,7 @@ theorem e6Cen_OT [Finite K] (hK : 3 ∣ Nat.card K - 1) (h3 : ω ^ 3 = 1) (h1 : 
     {E : Subgroup (MulAut (adjointGroup Tag.E6 K))} (hcube : E6CenCube K E)
     (hF : E6CenFrame e6CenOT E) : E6CenConcl K E := by
   obtain ⟨hE, -, -, hEi, -, hA⟩ := hcube
-  have hK4 := e6Cen_four_le_card hK
+  have hK4 := four_le_card_of_three_dvd hK
   obtain ⟨X, hXE, hX⟩ := hF.2 cE6 (Subgroup.subset_closure (Set.mem_insert _ _))
   obtain ⟨Z, hZE, hZ⟩ := hF.2 e6CenZ
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))

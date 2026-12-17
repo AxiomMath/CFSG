@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -37,12 +41,6 @@ theorem exists_zpow_mul_of_mem_sup {a b x : G} (hab : a * b = b * a)
   have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ P := sup_le
     (Subgroup.zpowers_le.mpr ⟨1, 0, by simp⟩) (Subgroup.zpowers_le.mpr ⟨0, 1, by simp⟩)
   exact hle hx
-
-theorem zpow_emod_three {a : G} (h : a ^ 3 = 1) (i : ℤ) : a ^ i = a ^ (i % 3) := by
-  have h3 : a ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, h]
-  conv_lhs => rw [← Int.mul_ediv_add_emod i 3]
-  rw [_root_.zpow_add, _root_.zpow_mul, h3, _root_.one_zpow, one_mul]
 
 theorem exists_conj_eq_of_q8 {x₁ x₂ n₁ n₂ : G} (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1)
     (h2 : x₂ ^ 3 = 1) (hF1 : n₁ * x₁ * n₁⁻¹ = x₂⁻¹) (hF2 : n₁ * x₂ * n₁⁻¹ = x₁)
@@ -121,7 +119,7 @@ theorem transitive_of_q8 {M : Subgroup G} {x₁ x₂ n₁ n₂ : G} (h12 : x₁ 
   have hconj : ∀ n : G, n * x₁ * n⁻¹ ∈ E → n * x₂ * n⁻¹ ∈ E →
       n ∈ Subgroup.normalizer (E : Set G) := by
     intro n hn1 hn2
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_mem_sup h12 hx
     have e1 : n * (x₁ ^ i * x₂ ^ j) * n⁻¹ = (n * x₁ * n⁻¹) ^ i * (n * x₂ * n⁻¹) ^ j := by
@@ -276,12 +274,6 @@ theorem phaseGL_mem_glPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ 
   rw [mem_rootsOfUnity]
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hτ, Units.val_one])
 
-theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ]
-
 theorem mk_eq_of_coe_eq_smul {M N : GL (Fin 3) K} {a : K}
     (h : (M : Matrix (Fin 3) (Fin 3) K) = a • (N : Matrix (Fin 3) (Fin 3) K)) :
     ProjGenLinGroup.mk M = ProjGenLinGroup.mk N := by
@@ -296,10 +288,6 @@ theorem mk_eq_of_coe_eq_smul {M N : GL (Fin 3) K} {a : K}
     rw [Units.val_mul, GeneralLinearGroup.coe_scalar, h, Units.val_mk0, Matrix.scalar_apply,
       ← Matrix.smul_one_eq_diagonal, Matrix.smul_mul, Matrix.one_mul]
   rw [hM, map_mul, mk_eq_one_iff_mem_statedScalars.mpr ⟨_, rfl⟩, one_mul]
-
-theorem coe_cycThree_inv : ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-    !![0, 1, 0; 0, 0, 1; 1, 0, 0] :=
-  rfl
 
 variable {τ : K} (hτ : τ ^ 3 = 1) (h3 : (3 : K) ≠ 0) (hs : 1 + τ + τ ^ 2 = 0)
 
@@ -581,7 +569,7 @@ theorem transitive_of_normal_form (hK : PiField π p f K) (hq : ModThree π (p ^
   have R6 : mN * md * mN⁻¹ = mc⁻¹ * md⁻¹ := mk_conjFourier_diagTau hτ h3 hs
   have R7 : mN * mc * mN⁻¹ = md * mc * md := mk_conjFourier_cycThree hτ h3 hs
   have hd3 : md ^ 3 = 1 := by rw [← map_pow, diagTau_pow_three hτ, map_one]
-  have hc3 : mc ^ 3 = 1 := by rw [← map_pow, cycThree_pow_three, map_one]
+  have hc3 : mc ^ 3 = 1 := by rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have h12 : X₁ * X₂ = X₂ * X₁ := hφinj (by
     rw [map_mul, map_mul, hφ₁, hφ₂]
     calc mg * md * mg⁻¹ * (mg * mc * mg⁻¹) = mg * (md * mc) * mg⁻¹ := by group
@@ -639,7 +627,7 @@ theorem transitive_of_heis_pair (hK : PiField π p f K) (hq : ModThree π (p ^ f
     have h := congrArg Units.val this
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at h
   have hζ1' : (ζ : K) ≠ 1 := fun h => hζ1 (Units.ext h)
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with h | h | h
+  rcases cube_root_cases hτ hτ1 hζ3 with h | h | h
   · exact absurd h hζ1'
   · obtain ⟨g, hg, hgc, hgd⟩ := exists_heis_normal_form hK hq hτ hτ1 hy₂ hg₁ hz₁s hD h hζ
     refine transitive_of_normal_form hK hq e hτ hτ1 hg hx₁ hx₂ ?_ ?_
@@ -677,3 +665,88 @@ theorem transitive_of_heis_pair (hK : PiField π p f K) (hq : ModThree π (p ^ f
 end Transitive
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13.Ronan138T
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4 (PiField ModThree slPi glPi zPi Type123 IsTypeC)
+open CFSG.Assembly.RankThreeEven (projImage)
+open CFSG.Assembly.LowTwoRank (StatedScalars)
+open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
+open Matrix (ProjGenLinGroup GeneralLinearGroup)
+open scoped commutatorElement
+
+public theorem sup_zpowers_comm_exp {F : Type} [Field F] {s y : GL (Fin 3) F}
+    (hsy : ((s * y : GL (Fin 3) F) : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) = y * s)
+    (hs3 : s ^ 3 ∈ StatedScalars (Fin 3) F) (hy3 : y ^ 3 ∈ StatedScalars (Fin 3) F) :
+    (∀ a ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
+        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F),
+      ∀ b ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
+        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F), a * b = b * a) ∧
+      ∀ a ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
+        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F), a ^ 3 = 1 := by
+  set S : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F := (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F)
+  set Y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F := (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F)
+  have hSY : S * Y = Y * S := by
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    exact hsy
+  have hS3 : S ^ 3 = 1 := by
+    rw [← QuotientGroup.mk_pow]
+    exact (QuotientGroup.eq_one_iff _).mpr hs3
+  have hY3 : Y ^ 3 = 1 := by
+    rw [← QuotientGroup.mk_pow]
+    exact (QuotientGroup.eq_one_iff _).mpr hy3
+  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+  · obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY ha
+    obtain ⟨k, l, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY hb
+    have c1 : Commute S Y := hSY
+    have h1 := (c1.zpow_zpow i l)
+    have h2 := (c1.zpow_zpow k j)
+    calc S ^ i * Y ^ j * (S ^ k * Y ^ l) = S ^ i * S ^ k * (Y ^ j * Y ^ l) := by
+          rw [mul_assoc, ← mul_assoc (Y ^ j), ← h2.eq, mul_assoc, mul_assoc]
+      _ = S ^ k * S ^ i * (Y ^ l * Y ^ j) := by
+          rw [← zpow_add, ← zpow_add, ← zpow_add, ← zpow_add, add_comm i k, add_comm j l]
+      _ = S ^ k * Y ^ l * (S ^ i * Y ^ j) := by
+          rw [mul_assoc, ← mul_assoc (S ^ i), h1.eq, mul_assoc, mul_assoc]
+  · obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY ha
+    have c1 : Commute (S ^ i) (Y ^ j) := (Commute.zpow_zpow hSY i j)
+    rw [c1.mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm i,
+      mul_comm j, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hS3, hY3, one_zpow, one_zpow,
+      one_mul]
+
+end CFSG.RankThree.PartTwo.Sec13.Ronan138T
+
+namespace CFSG.RankThree.PartTwo.Sec16.ProofKSL3Two
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem cyc_inv_mul_diagonal_mul (a b c : K) :
+    ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
+      ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![b, c, a] := by
+  rw [coe_cycThree, coe_cycThree_inv]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
+
+end CFSG.RankThree.PartTwo.Sec16.ProofKSL3Two
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148V
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {F : Type} [Field F] {τ : F} (hτ : τ ^ 3 = 1)
+
+public theorem phase_mul_diagTau : phaseGL hτ * diagTau hτ = diagTau hτ * phaseGL hτ := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148V

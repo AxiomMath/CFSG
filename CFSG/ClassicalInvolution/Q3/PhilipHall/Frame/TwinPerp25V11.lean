@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V10
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V7
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

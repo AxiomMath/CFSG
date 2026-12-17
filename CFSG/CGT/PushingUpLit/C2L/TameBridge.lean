@@ -10,28 +10,10 @@ open CFSG.Open CFSG.ABGLocalTools CFSG.CGT.PushingUpLit.T2KSW
 
 variable {G : Type} [Group G]
 
-theorem isSylowOf_top_of_sylow [Finite G] (S : Sylow 2 G) : IsSylowOf 2 (S : Subgroup G) ⊤ := by
-  rw [isSylowOf_iff, Subgroup.relIndex_top_right]
-  exact ⟨le_top, S.isPGroup, S.not_dvd_index⟩
-
-theorem lt_inf_normalizer_of_lt [Finite G] {P H : Subgroup G} (hP : IsPGroup 2 P) (hHP : H < P) :
-    H < P ⊓ Subgroup.normalizer (H : Set G) := by
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hlt' : H.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
-    exact fun h => hHP.ne (le_antisymm hHP.le h)
-  have hn := Group.normalizerCondition_of_isNilpotent (H.subgroupOf P) hlt'
-  rw [← Subgroup.subgroupOf_normalizer_eq hHP.le] at hn
-  obtain ⟨s, hs1, hs2⟩ := IsConcreteLE.exists_of_lt hn
-  refine lt_of_le_of_ne (le_inf hHP.le Subgroup.le_normalizer) fun h => hs2 ?_
-  have hmem : (s : G) ∈ P ⊓ Subgroup.normalizer (H : Set G) := ⟨s.2, hs1⟩
-  rw [← h] at hmem
-  exact hmem
-
 theorem exists_sylow_inf_eq [Finite G] {N A : Subgroup G} (hA : IsSylowOf 2 A N) :
     ∃ S : Subgroup G, IsSylowOf 2 S ⊤ ∧ S ⊓ N = A := by
   obtain ⟨S, hAS⟩ := hA.isPGroup.exists_le_sylow
-  refine ⟨S, isSylowOf_top_of_sylow S, ?_⟩
+  refine ⟨S, Higman76.isSylowOf_coe_sylow S, ?_⟩
   exact hA.eq_of_le (le_inf hAS hA.le) inf_le_right S.isPGroup.to_inf_left
 
 def NAdj (H A B : Subgroup G) : Prop :=

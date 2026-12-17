@@ -29,7 +29,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27584 : Certificates.TitsAschbacherNThree.s3Check () = true := by
-  exact CertificateChecks.Batch27584.tits_n_three_check_0
-
 end Certificates

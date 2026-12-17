@@ -359,7 +359,7 @@ theorem flagStab_eq_borel :
             (b : (Fin 3 ⊕ Fin 3 → K) →ₗ[K] (Fin 3 ⊕ Fin 3 → K)),
             quadPlus 3 K x = 0 := by
           rintro _ ⟨v, hv, rfl⟩
-          rw [LinearEquiv.coe_coe, map_of_mem hbO]
+          rw [LinearEquiv.coe_toLinearMap, map_of_mem hbO]
           exact hsing v hv
         have h2 : Module.finrank K ((flag 3 K 3).map
             (b : (Fin 3 ⊕ Fin 3 → K) →ₗ[K] (Fin 3 ⊕ Fin 3 → K))) = 3 := by
@@ -520,31 +520,9 @@ theorem eichler_inl_inl_mem_posUnip {i j : Fin 3} (hij : i < j) :
   rw [neg_neg, one_smul]
 
 omit [CharP K 2] in
-theorem flag_one_eq_span_single :
-    flag 3 K 1 = K ∙ (Pi.single (Sum.inl (0 : Fin 3)) (1 : K) : Fin 3 ⊕ Fin 3 → K) := by
-  rw [flag]
-  have hset : (fun j : Fin 3 => (Pi.single (Sum.inl j) (1 : K) : Fin 3 ⊕ Fin 3 → K)) ''
-      {j | (j : ℕ) < 1} =
-      Set.singleton (Pi.single (Sum.inl (0 : Fin 3)) (1 : K) : Fin 3 ⊕ Fin 3 → K) := by
-    ext x
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      have hj0 : j = 0 := by
-        apply Fin.ext
-        simpa using hj
-      subst hj0
-      rfl
-    · rintro rfl
-      exact ⟨0, by norm_num, rfl⟩
-  rw [hset]
-  change Submodule.span K (Set.singleton
-    (Pi.single (Sum.inl (0 : Fin 3)) (1 : K) : Fin 3 ⊕ Fin 3 → K)) = _
-  rfl
-
-omit [CharP K 2] in
 theorem single_inl_zero_mem_flag :
     Pi.single (Sum.inl (0 : Fin 3)) (1 : K) ∈ flag 3 K 1 := by
-  rw [flag_one_eq_span_single]
+  rw [KAdjE.flag_three_one_eq_span_singleton_E02]
   exact Submodule.mem_span_singleton_self _
 
 omit [CharP K 2] in
@@ -620,7 +598,7 @@ theorem fixV_posUnip_map :
     exact Submodule.smul_mem (flag 3 K 1) (w (Sum.inl (0 : Fin 3)))
       single_inl_zero_mem_flag
   · intro hv
-    rw [flag_one_eq_span_single] at hv
+    rw [KAdjE.flag_three_one_eq_span_singleton_E02] at hv
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hv
     intro x hx
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hx
@@ -1123,7 +1101,7 @@ theorem isSylowTwoOf_natStdS :
     CFSG.QuasithinUnique.IsSylowTwoOf (natStdS (K := K)) ⊤ := by
   obtain ⟨S, hS⟩ := splitU_isSylow (K := K)
   have hS' : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥(splitE K)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have h := CFSG.Quasithin.H13.A5.isSylowTwoOf_map hS'
     (eSplitH (K := K)).toMonoidHom
   rw [Subgroup.map_top_of_surjective _ (eSplitH_surjective (K := K))] at h
@@ -1477,7 +1455,7 @@ theorem omegaPlus6Line_natural_of_condition (K : Type) [Field K] [Finite K]
   intro S ℓ Pℓ Tstar hTnorm hT2 hST Good Pstar hmin
   classical
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥(splitH K)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf (natStdS (K := K)) ⊤ :=
     isSylowTwoOf_natStdS (K := K)
   obtain ⟨h, -, hconj⟩ := CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
@@ -1501,7 +1479,7 @@ theorem omegaPlus6Line_natural_of_condition (K : Type) [Field K] [Finite K]
     have h1 : ℓ = CFSG.Quasithin.fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, hSH, fixV_map_conj, fixV_natStdS]
+    rw [h1, hSH, H13.fixV_conj627, fixV_natStdS]
   have hPℓ : Pℓ = (natStdP (K := K)).map (MulAut.conj h).toMonoidHom := by
     have hstab := stabilizer_map_conj_subgroup (H := splitH K) h (pointSub K)
     dsimp [Pℓ]
@@ -1547,7 +1525,7 @@ theorem omegaPlus6Line_natural_of_condition (K : Type) [Field K] [Finite K]
     have h1 : ℓ = CFSG.Quasithin.fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, ← fixV_map_conj SH t, hSH_normal t ht, ← h1]
+    rw [h1, ← H13.fixV_conj627 SH t, hSH_normal t ht, ← h1]
   have hPℓ_t : ∀ t ∈ Tstar,
       (Pℓ.map (splitH K).subtype).map (MulAut.conj t).toMonoidHom =
         Pℓ.map (splitH K).subtype := by

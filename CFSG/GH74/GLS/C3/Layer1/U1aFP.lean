@@ -64,15 +64,15 @@ theorem exists_conj_centralized_by_two_group [Finite G] {A N : Subgroup G} {v : 
     rwa [show v * (v * n * v⁻¹) * v⁻¹ = (v * v) * n * (v * v)⁻¹ by group, hvv, inv_one, one_mul,
       mul_one] at h
   have hzN : zpowers v ≤ normalizer (N : Set G) := zpowers_le.mpr hvnorm
-  have hvH : v ∈ N ⊔ zpowers v := mem_sup_right (mem_zpowers v)
+  have hvH : v ∈ N ⊔ zpowers v := Subgroup.mem_sup_right (mem_zpowers v)
   have hAH : ∀ a ∈ A, ∀ y ∈ N ⊔ zpowers v, a * y * a⁻¹ ∈ N ⊔ zpowers v := by
     intro a ha
     have hle : N ⊔ zpowers v ≤ (N ⊔ zpowers v).comap (MulAut.conj a).toMonoidHom := by
-      refine sup_le (fun n hn => mem_sup_left (hAN a ha n hn)) (zpowers_le.mpr ?_)
+      refine sup_le (fun n hn => Subgroup.mem_sup_left (hAN a ha n hn)) (zpowers_le.mpr ?_)
       have e : a * v * a⁻¹ = (a * v * a⁻¹ * v⁻¹) * v := by group
       change a * v * a⁻¹ ∈ N ⊔ zpowers v
       rw [e]
-      exact mul_mem (mem_sup_left (hAv a ha)) hvH
+      exact mul_mem (Subgroup.mem_sup_left (hAv a ha)) hvH
     exact fun y hy => hle hy
   have h2 : IsPGroup 2 ↥(zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv, pow_one])

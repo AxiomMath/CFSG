@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCast
 public import CFSG.Permutation.BraidCentralizer
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem deletionChart_apply {H : Type} [Group H] (m : ℕ) (κ : normOmega E m �
   refine Subtype.ext ?_
   rw [MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply]
 
-private theorem deletionChart_apply_mem {H : Type} [Group H] {m : ℕ} (κ : normOmega E m →* H)
+public theorem deletionChart_apply_mem {H : Type} [Group H] {m : ℕ} (κ : normOmega E m →* H)
     (x : normBlock E (m + 1) (deletionSet (Fin.last m))) {z : normOmega E m}
     (hx : (x : normOmega E (m + 1)) = normOmegaCast E (Nat.le_succ m) z) :
     deletionChart E m κ x = κ z := by
@@ -42,21 +43,6 @@ private theorem deletionChart_apply_mem {H : Type} [Group H] {m : ℕ} (κ : nor
   have hx' : x = ⟨normOmegaCast E (Nat.le_succ m) z, hmem⟩ := Subtype.ext hx
   rw [hx']
   exact deletionChart_apply E m κ z hmem
-
-private theorem inv_castSucc_of_eq_castSucc {m : ℕ} {σ' : Equiv.Perm (Fin m)}
-    {σ : Equiv.Perm (Fin (m + 1))} (hσ : ∀ i, σ (Fin.castSucc i) = Fin.castSucc (σ' i))
-    (i : Fin m) : σ⁻¹ (Fin.castSucc i) = Fin.castSucc (σ'⁻¹ i) := by
-  show σ.symm (Fin.castSucc i) = Fin.castSucc (σ'.symm i)
-  rw [Equiv.symm_apply_eq, hσ (σ'.symm i), Equiv.apply_symm_apply]
-
-private theorem last_of_eq_castSucc {m : ℕ} {σ' : Equiv.Perm (Fin m)}
-    {σ : Equiv.Perm (Fin (m + 1))} (hσ : ∀ i, σ (Fin.castSucc i) = Fin.castSucc (σ' i)) :
-    σ (Fin.last m) = Fin.last m := by
-  obtain ⟨x, hx⟩ := σ.surjective (Fin.last m)
-  rcases Fin.eq_castSucc_or_eq_last x with ⟨i, rfl⟩ | rfl
-  · rw [hσ i] at hx
-    exact absurd hx (Fin.castSucc_ne_last (σ' i))
-  · exact hx
 
 theorem normPerm_eq_normOmegaCast_normPerm {m : ℕ} (hm : 3 ≤ m) (σ' : Equiv.Perm (Fin m))
     (σ : Equiv.Perm (Fin (m + 1))) (hσ : ∀ i, σ (Fin.castSucc i) = Fin.castSucc (σ' i)) :
@@ -75,9 +61,9 @@ theorem normPerm_eq_normOmegaCast_normPerm {m : ℕ} (hm : 3 ≤ m) (σ' : Equiv
   dsimp only
   have hinv_last : σ⁻¹ (Fin.last m) = Fin.last m := by
     show σ.symm (Fin.last m) = Fin.last m
-    simpa using (congrArg σ.symm (last_of_eq_castSucc hσ)).symm
+    simpa using (congrArg σ.symm (perm_last_eq_last hσ)).symm
   rcases Fin.eq_castSucc_or_eq_last j with ⟨i, rfl⟩ | rfl
-  · rw [inv_castSucc_of_eq_castSucc hσ i,
+  · rw [perm_inv_apply_castSucc hσ i,
       dite_eq_left (show (↑i.castSucc : ℕ) < m from i.2)]
     change v.2 (Fin.castSucc (σ'⁻¹ i)) =
       v.2 (Fin.castLE (Nat.le_succ m) (σ'⁻¹ ⟨(↑i.castSucc : ℕ), i.2⟩))

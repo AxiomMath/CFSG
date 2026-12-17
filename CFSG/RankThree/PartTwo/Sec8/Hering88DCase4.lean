@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88DDiag
 public import CFSG.RankThree.PartTwo.Sec8.Hering88DPSU
 public import CFSG.RankThree.PartTwo.Sec8.Hering88CL2
 public import CFSG.RankThree.PartTwo.Sec8.Hering88COdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,7 +63,7 @@ theorem kF88StepDCaseFourOdd_of
       rw [map_pow, hw, map_pow, ← hwb]
       exact KFacts.inducedAutHom_pow_eq_one Y E₀ hdN hd3
     have h2 : unitaryProj hU 3 (w ^ 3) ∈ Subgroup.center (unitaryPSU hU 3) :=
-      Item83Proof.mem_center_of_conj_eq_one h1
+      mem_center_of_conj_eq_one h1
     rwa [hZ, Subgroup.mem_bot] at h2
   have hw3cen : w ^ 3 ∈ Subgroup.center (unitarySU 2 (3 * m) K 3) :=
     unitaryScalars_le_center hU 3 hw3c

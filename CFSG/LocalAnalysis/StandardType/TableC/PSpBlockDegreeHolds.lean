@@ -39,6 +39,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Cat
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.CrossCharOdd
 public import CFSG.RankThree.PartOne.TCP.AlSL2
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 namespace CFSG.StandardType.TableC
@@ -73,7 +74,7 @@ theorem not_fieldExtCase_of_selfDual_degree_one
     have hn0 : n = 0 := by omega
     subst hn0
     have : Subsingleton ↥(StatedSp 0 (GaloisField 2 f)) :=
-      CFSG.ClassicalInvolution.ModelFacts.subsingleton_statedSp_zero
+      LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
     exact (not_nontrivial_iff_subsingleton.mpr (inferInstance : Subsingleton ↥J'))
       (CFSG.ComponentClassification.Quasisimple.nontrivial hJe.2.2)
   have hcF : Nat.card (GaloisField 2 f) = 2 ^ f :=
@@ -285,7 +286,7 @@ theorem not_fieldExtCase_of_dualPair_degree_one
     have hn0 : n = 0 := by omega
     subst hn0
     have : Subsingleton ↥(StatedSp 0 (GaloisField 2 f)) :=
-      CFSG.ClassicalInvolution.ModelFacts.subsingleton_statedSp_zero
+      LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
     exact (not_nontrivial_iff_subsingleton.mpr (inferInstance : Subsingleton ↥J'))
       (CFSG.ComponentClassification.Quasisimple.nontrivial hJe.2.2)
   have hcF : Nat.card (GaloisField 2 f) = 2 ^ f :=
@@ -298,7 +299,7 @@ theorem not_fieldExtCase_of_dualPair_degree_one
     exact (MonoidHom.ker_eq_bot_iff ψ).mp hker
   obtain ⟨k, ι, _β₀, _hrank, _hlong, hιcent, hιrange, _a₁, _a₂, _b₁, _b₂,
     _h1, _h2, _h34, _hAl, _hAl'⟩ :=
-    CFSG.StandardType.ClassicalPosition.exists_blockModel_dualPair_PSp_explicit
+    ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux
       n f S hSU hS he hpair hdeg hJe
   have hθr : (ψ.comp ι).range = J'.map ψ := by
     simp [MonoidHom.range_comp, hιrange]
@@ -380,7 +381,7 @@ theorem isEmpty_altSix_of_fieldExtCase {X : Type} [Group X] {J : Subgroup X}
       obtain ⟨v, rfl⟩ := e.surjective w
       simpa only [map_mul] using congrArg e (hz v)
     have hez1 : e z = 1 := by
-      simpa only [CFSG.HardMathSupport.Solomon.Coordinator.center_alt_six,
+      simpa only [center_alternatingGroup_six,
         Subgroup.mem_bot] using hez
     apply e.injective
     simpa only [map_one] using hez1

@@ -22,6 +22,9 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -37,18 +40,6 @@ theorem getD_of_lt {α : Type _} (l : List α) (d : α) {i : Nat} (h : i < l.len
     l.getD i d = l[i] := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
   rfl
-
-theorem xor_xor_xor_cancel (a b c : Nat) : (a ^^^ c) ^^^ (b ^^^ c) = a ^^^ b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> rfl
-
-theorem xor_swap_right (a b c : Nat) : (a ^^^ b) ^^^ c = (a ^^^ c) ^^^ b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> rfl
 
 theorem lin_induct {P : Nat → Prop} (h0 : P 0) (hbasis : ∀ j < 20, P (1 <<< j))
     (hxor : ∀ x y, P x → P y → P (x ^^^ y)) : ∀ b, b < 2 ^ 20 → P b := by
@@ -104,13 +95,13 @@ theorem foldl_testBit_xor (cols : List Nat) (v v' : Nat) (l : List Nat) (a a' : 
     · have h3 : ¬ (v ^^^ v').testBit j = true := by
         rw [Nat.testBit_xor, h1, h2]
         decide
-      rw [ite_eq_right h3, ite_eq_left h1, ite_eq_left h2, ← xor_xor_xor_cancel a a' (cols.getD j 0)]
+      rw [ite_eq_right h3, ite_eq_left h1, ite_eq_left h2, ← applyCols_aux_cancel a a' (cols.getD j 0)]
       exact ih (a ^^^ cols.getD j 0) (a' ^^^ cols.getD j 0)
     · have h2' : v'.testBit j = false := by simpa using h2
       have h3 : (v ^^^ v').testBit j = true := by
         rw [Nat.testBit_xor, h1, h2']
         decide
-      rw [ite_eq_left h3, ite_eq_left h1, ite_eq_right h2, xor_swap_right a a' (cols.getD j 0)]
+      rw [ite_eq_left h3, ite_eq_left h1, ite_eq_right h2, Nat.xor_right_comm a a' (cols.getD j 0)]
       exact ih (a ^^^ cols.getD j 0) a'
     · have h1' : v.testBit j = false := by simpa using h1
       have h3 : (v ^^^ v').testBit j = true := by
@@ -215,10 +206,6 @@ theorem f4mul_lt (s : Nat) : ∀ x, x < 4 → f4mul s x < 4 := by
 
 theorem f4sq_xor : ∀ x, x < 4 → ∀ y, y < 4 → f4sq (x ^^^ y) = f4sq x ^^^ f4sq y := by decide
 
-theorem xor_lt_four {x y : Nat} (hx : x < 4) (hy : y < 4) : x ^^^ y < 4 := by
-  have := Nat.xor_lt_two_pow (n := 2) (x := x) (y := y) hx hy
-  simpa using this
-
 theorem expandV_length (v : Nat) : (expandV v).length = 20 := by
   simp [expandV]
 
@@ -230,10 +217,6 @@ theorem expandV_getD {v i : Nat} (hi : i < 20) :
 
 theorem expandV_getD_out {v i : Nat} (hi : 20 ≤ i) : (expandV v).getD i 0 = 0 := by
   exact getD_of_le _ _ (by rw [expandV_length]; exact hi)
-
-theorem and_three_lt (x : Nat) : x &&& 3 < 4 := by
-  have := Nat.and_lt_two_pow x (y := 3) (n := 2) (by norm_num)
-  simpa using this
 
 theorem expandV_lt (v i : Nat) : (expandV v).getD i 0 < 4 := by
   by_cases hi : i < 20
@@ -385,7 +368,7 @@ theorem modelFactor_lt (γ : List Int) (s : Nat) (X : List Nat) (hX : ∀ i, X.g
   by_cases hi : i < 20
   · rw [modelFactor_getD γ s X hi]
     split_ifs
-    · exact xor_lt_four (hX i) (f4mul_lt s _ (hX _))
+    · exact xor_lt (hX i) (f4mul_lt s _ (hX _))
     · rw [Nat.xor_zero]
       exact hX i
   · rw [modelFactor_getD_out γ s X (by omega)]

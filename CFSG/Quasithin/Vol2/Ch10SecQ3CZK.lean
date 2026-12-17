@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CZJ
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CN
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem isSylowTwoOf_baum_L0 :
 
 theorem isSylowTwoOf_baum_H : IsSylowTwoOf (baum T) (oTwoUpper H ⊔ baum T) := by
   have h := (c.hD.two c.all_natural).2.2.1
-  rwa [SecE.twoResidual_eq_oTwoUpper] at h
+  rwa [H13.twoResidual_eq_oTwoUpper'] at h
 
 theorem B0_le_normalizer_K (hB0K : Obl10_2_3B0K) : B0 T L ≤ Subgroup.normalizer (K : Set G) := by
   obtain ⟨m, hm⟩ : ∃ m, ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ m ∧
@@ -79,19 +81,19 @@ theorem baum_le_normalizer_K :
     by_cases h : L' = K₀
     · rw [h]
       exact Subgroup.le_normalizer
-    · exact SecE.le_normalizer_of_commute fun x hx y hy => c.hD.comm L' hL' K₀ c.hK₀ h x hx y hy
+    · exact shift_le_normalizer_of_comm fun x hx y hy => c.hD.comm L' hL' K₀ c.hK₀ h x hx y hy
   intro s hs
   have hsH : s ∈ H := c.T_le_H hs.1
   have hsN : s ∈ Subgroup.normalizer (VZ T H : Set G) := hHN hsH
   have hσ : convI hel ⟨s, hsN⟩ ∈ Subgroup.normalizer (autI hel K : Set _) :=
     hJN (hsyl.1 (hbaum ▸ convI_mem_autI hel hs hsN))
-  rw [← A38.map_conj_eq_iff]
+  rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
   by_contra hne'
   set K' := K.map (MulAut.conj s).toMonoidHom with hK'
   have hK'c : K' ∈ cComp H := H13.LocDbl.map_conj_mem_cComp c.hKc (Subgroup.le_normalizer hsH)
   have hA' : autI hel K' = autI hel K := by
     rw [hK', autI_map_conj hel hsN]
-    exact A38.map_conj_eq_iff.mpr hσ
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hσ
   have hc := Vol2Native.lemma_1_2_1_two hloc c.h37 c.hH.1.2 c.hKc hK'c (Ne.symm hne')
   have hKK' : autI hel ⁅K, K'⁆ = ⊥ := autI_eq_bot_of_le_centralizer hel ((hc.1.trans hc.2).trans hO)
   have hle : ⁅autI hel K, autI hel K'⁆ ≤ autI hel ⁅K, K'⁆ := by

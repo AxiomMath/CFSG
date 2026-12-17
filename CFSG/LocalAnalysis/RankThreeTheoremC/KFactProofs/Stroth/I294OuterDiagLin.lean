@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cross
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverLie
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -20,19 +23,6 @@ theorem od_nine_dvd_cube_sub_one {t : ℕ} (ht : 1 ≤ t ^ 3) (h : 3 ∣ t ^ 3 -
     interval_cases t % 9 <;> simp
   omega
 
-theorem od_nine_dvd_cube_add_one {t : ℕ} (h : 3 ∣ t ^ 3 + 1) : 9 ∣ t ^ 3 + 1 := by
-  have h9 : t ^ 3 % 9 = 0 ∨ t ^ 3 % 9 = 1 ∨ t ^ 3 % 9 = 8 := by
-    have : t % 9 < 9 := Nat.mod_lt _ (by norm_num)
-    rw [Nat.pow_mod]
-    interval_cases t % 9 <;> simp
-  omega
-
-theorem od_not_three_dvd_three_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : ¬ 3 ∣ 3 ^ f - 1 := by
-  intro h
-  have h1 : 3 ∣ 3 ^ f := dvd_pow_self 3 (by omega)
-  have h2 : 1 ≤ 3 ^ f := Nat.one_le_pow _ _ (by norm_num)
-  omega
-
 theorem od_exists_elemAbelian_mulAut_of_equiv {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
     [L.Normal] (hcen : centralizer (L : Set Y) = ⊥) {X : Type} [Group X] (e : ↥L ≃* X)
     {E : Subgroup Y} (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) :
@@ -40,18 +30,18 @@ theorem od_exists_elemAbelian_mulAut_of_equiv {Y : Type} [Group Y] [Finite Y] {L
   let ρ : Y →* MulAut X :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal : Y →* MulAut ↥L)
   have hρ : Function.Injective ρ :=
-    (MulAut.congr e).injective.comp (i294_conjNormal_injective hcen)
+    (MulAut.congr e).injective.comp (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hcen)
   exact ⟨E.map ρ, IsElemAbelian.map hE ρ, by rw [Subgroup.card_map_of_injective hρ, hc]⟩
 
 theorem linThree_nine_dvd {K : Type} [Field K] [Finite K] (h3K : 3 ∣ Nat.card K - 1)
     (B : Subgroup (MulAut (projectiveSL 3 K))) (hB : IsElemAbelian 3 B)
     (hc : 27 ≤ Nat.card B) : 9 ∣ Nat.card K - 1 := by
   obtain ⟨r, f, hr, hchar, hf, hK⟩ :=
-    CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+    exists_charP_card K
   have hr3 : r ≠ 3 := by
     rintro rfl
     rw [hK] at h3K
-    exact od_not_three_dvd_three_pow_sub_one hf h3K
+    exact not_three_dvd_three_pow_sub_one hf h3K
   have h30 : (3 : K) ≠ 0 := by
     intro h
     have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h

@@ -358,7 +358,7 @@ theorem qf_single (a : Fin e7Data.d) : qf (Finsupp.single a 1) = 0 := by
   by_cases hb : b = a
   · rw [hb]
     simp [(opI_ne a).symm]
-  · simp [Finsupp.single_apply, Ne.symm hb]
+  · simp [Finsupp.single_apply, hb]
 
 theorem qD_single (a : Fin e7Data.d) : qD (Finsupp.single a 1) = 0 := by
   unfold qD quadPair
@@ -369,7 +369,7 @@ theorem qD_single (a : Fin e7Data.d) : qD (Finsupp.single a 1) = 0 := by
     by_cases hD : e7Data.wt a ⬝ᵥ highRoot .E7 = 1
     · simp [(starI_ne hD).symm, hD]
     · simp [hD]
-  · simp [Finsupp.single_apply, Ne.symm hb]
+  · simp [Finsupp.single_apply, hb]
 
 theorem qf_posUnipotent {u : ↥(adjointGroup .E7 (ZMod 2))}
     (hu : (u : ModGL .E7 (ZMod 2)) ∈ posUnipotent .E7 (ZMod 2)) (v : Fin e7Data.d →₀ ZMod 2) :
@@ -477,12 +477,12 @@ theorem qf_zero_add_single {b : Fin e7Data.d} (hb : e8fGrade b = -3) :
     fun h => Nat.not_lt_zero _ (Fin.lt_def.mp h)
   unfold qf quadPair
   rw [Finset.sum_eq_single (⟨0, by decide⟩ : Fin e7Data.d)]
-  · simp [hlt, hc0, hc0.symm, Finsupp.add_apply]
+  · simp [hlt, hc0, hc0.symm, add_apply]
   · intro b _ hbz
     by_cases hbc : b = opI ⟨0, by decide⟩
     · subst hbc
       simp [opI_opI, hnlt]
-    · simp [Finsupp.add_apply, Finsupp.single_apply, hbz, hbc]
+    · simp [add_apply, Finsupp.single_apply, hbz, hbc]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -504,7 +504,7 @@ theorem isDSupp_zero_add_mu :
   · by_cases hμ : b = ⟨e8fMu, e8fMu_lt⟩
     · subst hμ
       exact absurd wt_mu_th hb
-    · simp [Finsupp.add_apply, h0, hμ]
+    · simp [add_apply, h0, hμ]
 
 theorem qD_zero_add_mu :
     qD (Finsupp.single ⟨0, by decide⟩ 1 + Finsupp.single ⟨e8fMu, e8fMu_lt⟩ 1) = 1 := by
@@ -524,12 +524,12 @@ theorem qD_zero_add_mu :
     fun h => Nat.not_lt_zero _ (Fin.lt_def.mp h)
   unfold qD quadPair
   rw [Finset.sum_eq_single (⟨0, by decide⟩ : Fin e7Data.d)]
-  · simp [hD0, starI_zero, hlt, hμz, hμz.symm, Finsupp.add_apply]
+  · simp [hD0, starI_zero, hlt, hμz, hμz.symm, add_apply]
   · intro b _ hbz
     by_cases hbμ : b = ⟨e8fMu, e8fMu_lt⟩
     · subst hbμ
       simp [hstar, hnlt]
-    · simp [Finsupp.add_apply, Finsupp.single_apply, hbz, hbμ]
+    · simp [add_apply, Finsupp.single_apply, hbz, hbμ]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -638,7 +638,7 @@ theorem ff_comm (u v : Fin e7Data.d →₀ ZMod 2) : ff u v = ff v u := by
 theorem ff_add_left (u u' v : Fin e7Data.d →₀ ZMod 2) : ff (u + u') v = ff u v + ff u' v := by
   unfold ff
   rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun a _ => by rw [Finsupp.add_apply, add_mul]
+  exact Finset.sum_congr rfl fun a _ => by rw [add_apply, add_mul]
 
 theorem ff_add_right (u v v' : Fin e7Data.d →₀ ZMod 2) : ff u (v + v') = ff u v + ff u v' := by
   rw [ff_comm u (v + v'), ff_add_left, ff_comm v u, ff_comm v' u]
@@ -646,7 +646,7 @@ theorem ff_add_right (u v v' : Fin e7Data.d →₀ ZMod 2) : ff u (v + v') = ff 
 theorem ff_smul_left (c : ZMod 2) (u v : Fin e7Data.d →₀ ZMod 2) : ff (c • u) v = c * ff u v := by
   unfold ff
   rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _ => by rw [Finsupp.smul_apply, smul_eq_mul, mul_assoc]
+  exact Finset.sum_congr rfl fun a _ => by rw [smul_apply, smul_eq_mul, mul_assoc]
 
 theorem ff_smul_right (c : ZMod 2) (u v : Fin e7Data.d →₀ ZMod 2) : ff u (c • v) = c * ff u v := by
   rw [ff_comm, ff_smul_left, ff_comm]
@@ -659,9 +659,9 @@ theorem ff_single_single (a b : Fin e7Data.d) :
     ff (Finsupp.single a 1) (Finsupp.single b 1) = if b = opI a then 1 else 0 := by
   unfold ff
   rw [Finset.sum_eq_single a]
-  · simp [Finsupp.single_apply]
+  · simp [Finsupp.single_apply, eq_comm]
   · intro x _ hx
-    simp [Finsupp.single_apply, Ne.symm hx]
+    simp [Finsupp.single_apply, hx]
   · intro h
     exact absurd (Finset.mem_univ a) h
 

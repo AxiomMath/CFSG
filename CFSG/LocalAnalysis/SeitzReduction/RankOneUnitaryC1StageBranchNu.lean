@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageBranch
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchNu
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,8 +70,8 @@ theorem U_le_normalizer_sup : U ≤ normalizer ((szT₁ L T ⊔ V : Subgroup G) 
   fun x hx => mem_normalizer_of_forall_inv_mul_mul_mem fun z hz => by
     obtain ⟨y, hy, r, hr, rfl⟩ := h.exists_mul_of_mem_sup hz
     rw [show x⁻¹ * (y * r) * x = (x⁻¹ * y * x⁻¹⁻¹) * (x⁻¹ * r * x⁻¹⁻¹) by group]
-    exact mul_mem (mem_sup_left (h.conj_T₁_mem (inv_mem hx) hy))
-      (mem_sup_right (h.conj_V_of_mem_U (inv_mem hx) hr))
+    exact mul_mem (Subgroup.mem_sup_left (h.conj_T₁_mem (inv_mem hx) hy))
+      (Subgroup.mem_sup_right (h.conj_V_of_mem_U (inv_mem hx) hr))
 
 end Basic
 
@@ -96,7 +97,7 @@ theorem S_surj_V₁ (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
   obtain ⟨y, hy, w, hw, rfl⟩ := hx'
   refine ⟨w, hw, ?_⟩
   rw [← hxs, h.S_mul hK hc (h.T₁_le_U₁ hy) (mem_inf.mp hw).1,
-    h.S_eq_zero_of_mem_sup hK hc (mem_sup_left hy), zero_add]
+    h.S_eq_zero_of_mem_sup hK hc (Subgroup.mem_sup_left hy), zero_add]
 
 theorem V₁_comm' (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
     (hμV : U₁ ≤ centralizer (V : Set G))
@@ -168,7 +169,7 @@ theorem sq_mul_t_mem_szA₁ (hμV : U₁ ≤ centralizer (V : Set G)) {w : G} (h
       _ = w * (w * (w * t * w⁻¹ * t⁻¹)⁻¹) := by rw [hcw _ (inv_mem hσV)]
       _ = w ^ 2 * (w * t * w⁻¹ * t⁻¹)⁻¹ := by rw [sq]; group
   have e2 : (w ^ 2) ^ 2 = (w * t * w⁻¹ * t⁻¹) ^ 2 := by
-    rw [← h.comm_t_of_mem_V hw2, sq w, SzC1.comm_t_mul, ← hcw _ hσV, mul_inv_cancel_right, sq]
+    rw [← h.comm_t_of_mem_V hw2, sq w, comm_t_mul, ← hcw _ hσV, mul_inv_cancel_right, sq]
   refine h.omega _ (e1 ▸ mul_mem hw2 (inv_mem hσV)) ?_
   rw [e1, (Commute.mul_pow (h.comm _ hw2 _ (inv_mem hσV)) 2), e2, inv_pow, mul_inv_cancel]
 
@@ -283,7 +284,7 @@ theorem sq_sq_eq (h : U3C1Stage G L f t T d V U U₁ k)
     (hμV : U₁ ≤ centralizer (V : Set G)) {w : G} (hw : w ∈ U₁) :
     (w ^ 2) ^ 2 = (w * t * w⁻¹ * t⁻¹) ^ 2 := by
   have hσV := h.comm_t_mem (h.U₁_le hw)
-  rw [← h.comm_t_of_mem_V (h.sq_mem_V hw), sq w, SzC1.comm_t_mul,
+  rw [← h.comm_t_of_mem_V (h.sq_mem_V hw), sq w, comm_t_mul,
     ← mem_centralizer_iff.mp (hμV hw) _ hσV, mul_inv_cancel_right, sq]
 
 theorem nextConf (h : U3C1Stage G L f t T d V U U₁ k)

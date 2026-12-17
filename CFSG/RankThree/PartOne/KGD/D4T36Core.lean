@@ -45,6 +45,8 @@ public import CFSG.LieType.Chevalley.C2E6RootOperators
 public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -69,7 +71,7 @@ theorem card_fixSubfield_cube {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 3 * f) hK3
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 3 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 3 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]

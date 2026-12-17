@@ -38,66 +38,22 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2168
-public import Certificates.Certificate2170
-public import Certificates.Certificate2171
-public import Certificates.Certificate2172
 public import Certificates.Certificate2173
-public import Certificates.Certificate2174
-public import Certificates.Certificate2176
-public import Certificates.Certificate2177
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2180
-public import Certificates.Certificate2181
-public import Certificates.Certificate2182
-public import Certificates.Certificate2183
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
-public import Certificates.Certificate3017
 public import Certificates.Certificate3084
-public import Certificates.Certificate3170
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate8129
-public import Certificates.Certificate9123
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
 public import Certificates.Certificate9212
 public import Certificates.Certificate9215
-public import Certificates.Certificate9216
-public import Certificates.Certificate9357
 public import Certificates.Certificate9530
 public import Certificates.Certificate10095
-public import Certificates.Certificate12601
-public import Certificates.Certificate12602
-public import Certificates.Certificate12603
-public import Certificates.Certificate12605
-public import Certificates.Certificate19761
-public import Certificates.Certificate19765
-public import Certificates.Certificate19766
-public import Certificates.Certificate41721
 public import Certificates.Certificate41722
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticSigJ4
@@ -121,21 +77,15 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.Bridge.J4SurjInputs
 public import CFSG.Sporadic.Bridge.McLSurj
-public import CFSG.Sporadic.Presentation.J4
-public import CFSG.Sporadic.Presentation.M24Exact
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SEleven
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate10095Base
-import CFSG.Foundations
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
@@ -144,6 +94,25 @@ import CFSG.Sporadic.J4.QT2LocCntProof
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import Certificates.Data.HSFiveCheck
+public import CFSG.Sporadic.Schreier.J4SRealData
+public import Certificates.Data.McLFiveLocalR
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
+public meta import CFSG.Sporadic.Schreier.J4SInvCheck
+public import CFSG.Sporadic.Schreier.J4SNCharData
+public meta import CFSG.Sporadic.Schreier.J4SNCharData
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
 
 public section
 
@@ -154,25 +123,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankFourTheoremC Subgroup
 section Bridge
 
 variable {X : Type} [Group X] {K : Subgroup X} [K.Normal]
-
-private theorem conjNormal_eq_one_iff {x : X} :
-    (MulAut.conjNormal x : MulAut K) = 1 ↔ x ∈ centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx k hk
-    have h1 := congrArg (fun φ : MulAut K => ((φ ⟨k, hk⟩ : K) : X)) hx
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc k * x = x * k * x⁻¹ * x := by rw [h1]
-      _ = x * k := by group
-  · intro hx
-    ext k
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    calc x * (k : X) * x⁻¹ = (k : X) * x * x⁻¹ := by rw [← hx k k.2]
-      _ = k := by group
-
-private theorem conjNormal_mem {b : X} (hb : b ∈ K) :
-    (MulAut.conjNormal b : MulAut K) = MulAut.conj (⟨b, hb⟩ : K) :=
-  MulAut.conjNormal_val (h := ⟨b, hb⟩)
 
 private theorem card_map_conjNormal {B : Subgroup X} (hBC : B ⊓ centralizer (K : Set X) = ⊥) :
     Nat.card (B.map (MulAut.conjNormal : X →* MulAut K)) = Nat.card B := by

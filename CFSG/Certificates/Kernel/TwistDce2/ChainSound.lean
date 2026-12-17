@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.TwistDce2.Cover
 public import CFSG.Certificates.Kernel.TwistDce.Sound
 import CFSG.Certificates.Kernel.TwistDce2.ChainB
 import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.Certificates.TwDce2
 
 open CFSG.KC.TwDce2 CFSG.Certificates.CosetEnumeration CFSG.KC.YModel
   CFSG.Certificates.TwDce
-
-private theorem fld_one_iff (m p : ℕ) : CFSG.KC.TwDce.fld m p 1 = 1 ↔ m.testBit p = true := by
-  unfold CFSG.KC.TwDce.fld
-  change (m >>> p) &&& 1 = 1 ↔ _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
-    decide_eq_true_iff]
-
-private theorem testBit_lor_shl (m x q : ℕ) :
-    (Nat.lor m (Nat.shiftLeft 1 x)).testBit q = true ↔ m.testBit q = true ∨ q = x := by
-  change (m ||| (1 <<< x)).testBit q = true ↔ _
-  rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow, Bool.or_eq_true,
-    decide_eq_true_iff]
-  exact or_congr_right eq_comm
 
 noncomputable def coverLoop (F : ℕ → ℕ) (INVM NP : ℕ) (RD RW : ℕ → ℕ) (n ND k : ℕ)
     (L : List ℕ) : ℕ → Bool :=
@@ -87,21 +76,21 @@ theorem coverLoop_sound {F : ℕ → ℕ} {INVM NP : ℕ} {RD RW : ℕ → ℕ} 
   | cons e L ih =>
     intro mask h hinit
     rw [coverLoop_cons] at h
-    simp only [CFSG.Certificates.TwDce.Words.sB_eq, CFSG.Certificates.TwDce.Core.brec_eq] at h
+    simp only [CFSG.Certificates.TwDce.Words.sB_eq, bool_rec_eq] at h
     split_ifs at h with he
-    · simp only [CFSG.Certificates.TwDce2.Words.kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hf, hfa, hk, hnd⟩, h⟩ := h
       refine ih _ h (fun q hq => ?_)
-      rcases (testBit_lor_shl _ _ _).1 hq with hq | rfl
+      rcases (testBit_set _ _ _).1 hq with hq | rfl
       · exact hinit q hq
       · exact ⟨_, Nat.blt_eq.mp hf, hfa, Nat.eq_of_beq_eq_true hk, Nat.blt_eq.mp hnd, [],
           by simp, rfl⟩
-    · simp only [CFSG.Certificates.TwDce2.Words.kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hst, hb⟩, h⟩ := h
       obtain ⟨f, hf, hfa, hk, hnd, cs, hcs, hq0⟩ :=
         hinit _ ((fld_one_iff _ _).1 (Nat.eq_of_beq_eq_true hb))
       refine ih _ h (fun q hq => ?_)
-      rcases (testBit_lor_shl _ _ _).1 hq with hq | rfl
+      rcases (testBit_set _ _ _).1 hq with hq | rfl
       · exact hinit q hq
       · refine ⟨f, hf, hfa, hk, hnd, cs ++ [CFSG.KC.TwDce.fld e 1 (CFSG.KC.TwDce.ones 21)],
           fun c hc => ?_, ?_⟩

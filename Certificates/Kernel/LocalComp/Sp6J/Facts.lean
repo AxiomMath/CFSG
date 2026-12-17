@@ -10,7 +10,6 @@ public import CFSG.Certificates.Kernel.Spor.SiftRSound
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JConditionInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
 
@@ -86,7 +85,7 @@ theorem repsX : repsOK 36 (listTables sp6Gens) (listTables (sp6Gens.map (·⁻¹
     repSizes 36 (listTables sp6Gens) (listTables (sp6Gens.map (·⁻¹))) (sp6InvReps.map toTable)
       4000 = RX.CS :=
   repsOK_of_img (g := 2) rfl (fun j hj => imgX j hj) (fun j hj => pX j hj)
-    (fun j hj => and_of_bAnd (allN_spec kCX j hj)) (by rw [kCSX]; rfl)
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kCX j hj)) (by rw [kCSX]; rfl)
     (fun i hi => imgRX i (lt_of_lt_of_eq hi (by rw [kCSX]; rfl))) kOffX kPosX cntX
     (fun j hj => allN_spec kRX j hj)
 
@@ -141,7 +140,7 @@ theorem centCheck_of {cw fw qw : List (List ℤ)} {gs reps : List (Equiv.Perm (F
       (unpack 36 6 (E (lget OFF i))).toList :=
     words_img (gs := cw.map (evalCodes sp6Gens)) (k := cw.length) (by simp) kSz hg hp one36 hW
   obtain ⟨h1, h2⟩ := repsOK_of_img (g := cw.length) (by simp) (fun j hj => hg j (by simpa using hj))
-    (fun j hj => hp j (by simpa using hj)) (fun j hj => and_of_bAnd (allN_spec hC j hj))
+    (fun j hj => hp j (by simpa using hj)) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec hC j hj))
     (by simpa using hlen) (fun i hi => himg i (by omega)) hoff hpos hcnt
     (fun j hj => allN_spec hR j hj) (cap := 4000)
     (reps := fw.map (evalCodes (cw.map (evalCodes sp6Gens))))
@@ -152,7 +151,7 @@ theorem centCheck_of {cw fw qw : List (List ℤ)} {gs reps : List (Equiv.Perm (F
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg'
     have hgj := hg j hj
     rw [List.getD_eq_getElem _ _ hj] at hgj
-    exact commT_of_commK hgj hr (allN_spec hM j (by simpa using hj))
+    exact SporSch.MOC.commT_of_commK' hgj hr (allN_spec hM j (by simpa using hj))
   have hordT := ord_all kSz (e := 4) (List.length_map _) himg hO (by norm_num)
   have h2' : repSizes 36 (listTables (cw.map (evalCodes sp6Gens)))
       (listTables ((cw.map (evalCodes sp6Gens)).map (·⁻¹)))

@@ -30,7 +30,7 @@ theorem stmt6_1_3_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) :
   rw [← hMeq] at hH
   have hU := h.isUniqueM_F4 h432
   have hV := h.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
 
   have hNV : Subgroup.normalizer (V : Set G) ≤ M :=
     le_of_isUniqueM_of_le_twoLocal hU h.sup_le_normalizer ⟨V, h.ne_bot, hV2, rfl⟩

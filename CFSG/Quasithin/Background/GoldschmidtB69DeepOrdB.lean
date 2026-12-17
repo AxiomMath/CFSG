@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B69Par
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank CFSG.Timmesfeld.ClassicalOrders
 
 namespace B69
-
-theorem two_pow_dvd_of_odd_mul {k a b : ℕ} (hb : Odd b) (h : 2 ^ k ∣ a * b) : 2 ^ k ∣ a :=
-  (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hb)).dvd_of_dvd_mul_right h
 
 theorem two_pow_dvd_of_odd_mul' {k a b : ℕ} (ha : Odd a) (h : 2 ^ k ∣ a * b) : 2 ^ k ∣ b :=
   (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ha)).dvd_of_dvd_mul_left h

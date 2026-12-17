@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.S4EightRes3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -16,7 +23,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 theorem add_mem_trans {A : Submodule (ZMod 2) V} {u v w : V} (h₁ : u + v ∈ A)
     (h₂ : v + w ∈ A) : u + w ∈ A := by
   have := A.add_mem h₁ h₂
-  rwa [add_assoc, ← add_assoc v v w, vec_add_self, zero_add] at this
+  rwa [add_assoc, ← add_assoc v v w, f2_add_self, zero_add] at this
 
 theorem apply_add_mem_span {a : V} {g : V ≃ₗ[ZMod 2] V} (hga : g a = a) {u v : V}
     (h : u + v ∈ (ZMod 2) ∙ a) : g u + g v ∈ (ZMod 2) ∙ a := by
@@ -45,23 +52,23 @@ theorem mem_spPointRadical_of_add_mem (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {a d₁ d₂ : V} (ha : a ≠ 0) (hd₁ : β a d₁ = 0)
     (hd₂ : β a d₂ = 0) (h₁ : d₁ ∉ (ZMod 2) ∙ a) (h₂ : d₂ ∉ (ZMod 2) ∙ a)
     (h₁₂ : d₁ + d₂ ∉ (ZMod 2) ∙ a) {m : V ≃ₗ[ZMod 2] V}
-    (hI : m ∈ LinearMap.BilinForm.isometryGroup β) (hma : m a = a)
+    (hI : m ∈ LinearMap.isometryGroup β) (hma : m a = a)
     (hm₁ : m d₁ + d₁ ∈ (ZMod 2) ∙ a) (hm₂ : m d₂ + d₂ ∈ (ZMod 2) ∙ a) :
     m ∈ spPointRadical β a := by
-  have hI' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hI
+  have hI' := LinearMap.mem_isometryGroup_iff.mp hI
   have hD : ∀ u v : V, m (u + v) + (u + v) = (m u + u) + (m v + v) := fun u v => by
     rw [map_add, add_add_add_comm]
   have hDA : ∀ w ∈ (ZMod 2) ∙ a, m w + w = 0 := by
     intro w hw
     obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp hw
-    rw [map_smul, hma, vec_add_self]
+    rw [map_smul, hma, f2_add_self]
   have hcong : ∀ v c : V, v + c ∈ (ZMod 2) ∙ a → m v + v = m c + c := by
     intro v c h
     have := hD v c
     rw [hDA _ h] at this
-    exact (eq_neg_of_add_eq_zero_left this.symm).trans (vec_neg _)
+    exact (eq_neg_of_add_eq_zero_left this.symm).trans (neg_eq_self' _)
   refine ⟨hI, hma, fun x hx => ?_, fun v => ?_⟩
-  · rw [vec_sub]
+  · rw [e_sub]
     rcases perp_cases hβ hnd h4 ha hd₁ hd₂ h₁ h₂ h₁₂ hx with h | h | h | h
     · rw [hDA x h]
       exact Submodule.zero_mem _
@@ -81,12 +88,12 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (hEU : E ≤ spPointRadical β a) (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hτ : spTransvection β hβ a ∉ E) {d₁ : V} (hd₁ : β a d₁ = 0) (hd₁n : d₁ ∉ (ZMod 2) ∙ a)
     (he₁ : spRho hβ hd₁ 0 ∈ E) {h : V ≃ₗ[ZMod 2] V}
-    (hI : h ∈ LinearMap.BilinForm.isometryGroup β) (hha : h a = a)
+    (hI : h ∈ LinearMap.isometryGroup β) (hha : h a = a)
     (hN : h ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V))) {n : ℕ} (hn : Odd n) (hhn : h ^ n = 1) :
     h = 1 := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
-  have hI' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hI
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
+  have hI' := LinearMap.mem_isometryGroup_iff.mp hI
   set A := (ZMod 2) ∙ a with hA
   have hperp : ∀ v, β a v = 0 → β a (h v) = 0 := fun v hv => by
     have := hI' a v
@@ -134,11 +141,11 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       exact h3
     have hβy : β (d₁ + x) y = 0 := by
       have e : y = (y + d₁ + x) + (d₁ + x) := by
-        rw [add_assoc y d₁ x, add_assoc, vec_add_self, add_zero]
+        rw [add_assoc y d₁ x, add_assoc, f2_add_self, add_zero]
       rw [e, map_add, hβ.self_eq_zero, add_zero]
       rcases mem_span_singleton_iff.mp h3 with h0 | h0
       · rw [h0, map_zero]
-      · rw [h0, isAlt_symm hβ, hd1x]
+      · rw [h0, alt_comm hβ, hd1x]
     have hl : 0 + 0 + β d₁ x + 0 + β (d₁ + x) y = 1 := by
       rw [hβ1, hβy]
       decide
@@ -159,7 +166,7 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     exact h12 ((eq_inv_of_mul_eq_one_right hp).trans
       (inv_eq_of_mul_eq_one_right (hsq _ he₁)))
   set k := h * h with hk
-  have hkI : k ∈ LinearMap.BilinForm.isometryGroup β := mul_mem hI hI
+  have hkI : k ∈ LinearMap.isometryGroup β := mul_mem hI hI
   have hka : k a = a := by rw [hk, mul_apply_eq_comp, hha, hha]
   have hk1 : k d₁ + d₁ ∈ A := step1
   have hkperp : β a (k d₂) = 0 := hperp _ (hperp d₂ hd₂)
@@ -184,7 +191,7 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       have e1 := apply_add_mem_span hka h'
       have iden : (k d₁ + d₁) + (k d₂ + (d₁ + d₂)) = k (d₁ + d₂) + d₂ := by
         rw [map_add, show (k d₁ + d₁) + (k d₂ + (d₁ + d₂)) = k d₁ + k d₂ + d₂ + (d₁ + d₁) by
-          abel, vec_add_self, add_zero]
+          abel, f2_add_self, add_zero]
       have e2 : k (d₁ + d₂) + d₂ ∈ A := by
         rw [← iden]
         exact A.add_mem hk1 h'
@@ -210,7 +217,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem false_of_card_eq_nine [Finite V] (hV : Nat.card V = 16)
     {P : Subgroup (V ≃ₗ[ZMod 2] V)} (hP : Nat.card P = 9) {a : V} (ha : a ≠ 0)
     (hfree : ∀ f ∈ P, ∀ v : V, v ≠ 0 → f v = v → f = 1) : False := by
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   obtain ⟨y, hy0, hy⟩ : ∃ y : V, y ≠ 0 ∧ ∀ f ∈ P, f a ≠ y := by
     by_contra h
     push Not at h

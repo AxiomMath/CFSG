@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.RankOneGaussian
 public import CFSG.RankThree.PartOne.FOCD.RankInner
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -125,14 +126,6 @@ theorem sq_eq_one_of_central_of_equiv_sl2 {K : Type} [Field K] {Q : Type} [Group
     rw [← map_mul, ← pow_two, hr2, map_one]
   have := congrArg e hsq
   rwa [map_pow, e.apply_symm_apply, map_one] at this
-
-theorem eq_one_of_sq_of_pow_odd {G : Type*} [Group G] {z : G} {p : ℕ} (hp : Odd p)
-    (h2 : z ^ 2 = 1) (hpz : z ^ p = 1) : z = 1 := by
-  obtain ⟨k, hk⟩ := hp
-  have h3 : z ^ p = z := by
-    rw [hk, pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← h3]
-  exact hpz
 
 theorem hZ_of_equiv_sl2 {K : Type} [Field K] {G : Type} [Group G] {Q : Subgroup G} {p : ℕ}
     (hp : Odd p) (e : SL2 K ≃* ↥Q) :

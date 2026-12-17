@@ -55,7 +55,7 @@ theorem center_ne_bot_of_p5 (hF : L2TorusFact) (h516 : Stmt5_1_6) {G : Type} [Gr
   have hHZ : H ≤ Subgroup.normalizer (Z : Set G) :=
     (Subgroup.le_centralizer_iff.mp hZC).trans (Subgroup.centralizer_le_normalizer _)
   have hZS : Z ≤ sec52S M H :=
-    RonanD33.le_pCoreOf_of_le_normalizer (le_inf (hZT.trans h.T_le) (hZT.trans hTH))
+    C1.le_pCoreOf_of_normalized (le_inf (hZT.trans h.T_le) (hZT.trans hTH))
       (inf_le_right.trans hHZ) hZ2
   have hle : Z ≤ centerOf (L₂ ⊔ sec52S M H) :=
     le_inf (hZS.trans le_sup_right) (hZC.trans (Subgroup.centralizer_le (sup_le hL₂H hSH)))

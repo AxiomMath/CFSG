@@ -4,6 +4,10 @@ public import CFSG.Foundations.Basic
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -36,39 +40,6 @@ theorem elemRep_apply (q : ℕ) [Fact q.Prime] {L E : Type*} [Group L] [Group E]
     elemRep q σ l (Additive.ofMul x) = Additive.ofMul (σ l x) := rfl
 
 end Rep
-
-theorem not_two_dvd_card_of_pGroup {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : Type*} [Group G]
-    [Finite G] (hG : IsPGroup p G) : ¬ 2 ∣ Nat.card G := by
-  obtain ⟨k, hk⟩ := hG.exists_card_eq
-  rw [hk]
-  intro h
-  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two (Fact.out : p.Prime)).mp
-    (Nat.prime_two.dvd_of_dvd_pow h)
-  exact hp2 h2.symm
-
-theorem subgroup_commutator_le_center' {P : Type*} [Group P]
-    (hclass : commutator P ≤ Subgroup.center P) (C : Subgroup P) :
-    commutator C ≤ Subgroup.center C := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  rw [Subgroup.mem_center_iff]
-  intro z
-  apply Subtype.ext
-  have hxy : ⁅(x : P), (y : P)⁆ ∈ Subgroup.center P := hclass (by
-    rw [commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
-  have hcoe : ((⁅x, y⁆ : C) : P) = ⁅(x : P), (y : P)⁆ := by
-    simp [commutatorElement_def]
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, hcoe]
-  exact Subgroup.mem_center_iff.mp hxy z
-
-theorem zpow_apply_eq_self_of_apply_eq_self' {X : Type*} [Group X] {σ : MulAut X} {x : X}
-    (h : σ x = x) (k : ℤ) : (σ ^ k) x = x := by
-  have hσ : σ ∈ MulAction.stabilizer (MulAut X) x := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := (MulAction.stabilizer (MulAut X) x).zpow_mem hσ k
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
 
 section Frattini
 
@@ -126,7 +97,7 @@ theorem exists_fixed_lift [IsElementaryAbelian q (P ⧸ frattini P)] (hP : IsPGr
       (inferInstance : (frattini P).Characteristic) (α b)
     rw [← h]
     exact Subgroup.mem_map_of_mem _ hn
-  have hcop : ¬ 2 ∣ Nat.card (frattini P) := not_two_dvd_card_of_pGroup hq2 (hP.to_subgroup _)
+  have hcop : ¬ 2 ∣ Nat.card (frattini P) := not_two_dvd_card_of_odd hq2 (hP.to_subgroup _)
   have hset := CFSG.Semidihedral.Principal.coprime_fixed_point_lifting 2 hl α (frattini P) hN hcop
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   have hvx : v = Additive.ofMul (x : P ⧸ frattini P) := by rw [hx]; rfl
@@ -143,7 +114,7 @@ theorem exists_fixed_lift [IsElementaryAbelian q (P ⧸ frattini P)] (hP : IsPGr
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hb' : (⟨ρ l ^ k, hb⟩ : Z) = ⟨ρ l, Subgroup.mem_zpowers _⟩ ^ k := Subtype.ext (by simp)
     rw [hb', map_zpow]
-    exact zpow_apply_eq_self_of_apply_eq_self' hfixa k
+    exact zpow_apply_eq_self hfixa k
   rw [hset] at hmem
   obtain ⟨c, hc, hcx⟩ := hmem
   refine ⟨c, hc ⟨ρ l, Subgroup.mem_zpowers _⟩, ?_⟩
@@ -184,7 +155,7 @@ theorem finrank_fixed_le [IsElementaryAbelian q (P ⧸ frattini P)] (hP : IsPGro
     have hCexp : ∀ x : C, x ^ q = 1 := fun x =>
       Subtype.ext (by rw [Subgroup.coe_pow, hexp, Subgroup.coe_one])
     have hrank' := (CFSG.RankThree.PartTwo.class_two_small_rank_order_bounds hC hCexp
-      (subgroup_commutator_le_center' hclass C)).1 hrank
+      (commutator_le_center_of_le hclass C)).1 hrank
     obtain ⟨k, hk⟩ := (hC.to_quotient (commutator C)).exists_card_eq
     have hk2 := (CFSG.RankThree.PartTwo.quotient_commutator_rank hq' hCexp hk).2
     rw [hk]

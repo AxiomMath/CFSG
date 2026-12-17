@@ -22,10 +22,6 @@ section GLBCore
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem normalizer_le_glbCore_three {P Q : Subgroup K} (hQP : Q ≤ P)
-    (hr : 3 ≤ CFSG.Open.pRank 3 Q) : Subgroup.normalizer (Q : Set K) ≤ GLBCore 3 3 P :=
-  le_sSup ⟨Q, hQP, hr, rfl⟩
-
 theorem top_le_glbCore_three_conj {P : Subgroup K} (h : (⊤ : Subgroup K) ≤ GLBCore 3 3 P) (g : K) :
     (⊤ : Subgroup K) ≤ GLBCore 3 3 (GLBConj g P) := by
   have h2 := gLBConj_mono g h
@@ -94,7 +90,7 @@ theorem normal_le_glbCore_three_of_coprime (N : Subgroup K) [N.Normal] (hN : Nat
       have := CFSG.SectionRank.le_pRank h3 le_rfl hQab hcardQ
       omega
     rintro _ ⟨n, hn, rfl⟩
-    refine normalizer_le_glbCore_three hQP hrQ ?_
+    refine HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore hQP hrQ ?_
     have hc : N.subtype n ∈ Subgroup.centralizer (Q : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨b, hb, rfl⟩
@@ -164,7 +160,7 @@ theorem top_le_glbCore_three_of_quotient (N : Subgroup K) [N.Normal] (hN : Nat.C
       exact Subgroup.mul_mem_sup hq' h2
     obtain ⟨y, hy, n, hn, rfl⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.i227cop_exists_normalizer_mul hN (hP.to_le hQP') x hx'
-    refine ⟨y, normalizer_le_glbCore_three hQP' hr' hy, ?_⟩
+    refine ⟨y, HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore hQP' hr' hy, ?_⟩
     have hn1 : π n = 1 := (QuotientGroup.eq_one_iff n).2 hn
     show π y = π (y * n)
     rw [map_mul, hn1, mul_one]
@@ -193,7 +189,7 @@ section Components
 
 variable {K : Type} [Group K] [Finite K]
 
-open CFSG.HardMathSupport.Solomon.Coordinator (i227cmp_elem_family i227cmp_zpowers_inter i227cmp_isPGroup_of_elem)
+open CFSG.HardMathSupport.Solomon.Coordinator (i227cmp_elem_family i227cmp_zpowers_inter)
 open CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs (exists_sylow_ge le_sup_normalizer_of_sylow)
 
 theorem top_le_glbCore_three_of_components (O : Set (Subgroup K))
@@ -251,7 +247,7 @@ theorem top_le_glbCore_three_of_components (O : Set (Subgroup K))
     exact hcard
   obtain ⟨hEel, hEc⟩ := hE Finset.univ
   obtain ⟨Q0, hEQ0, hQ0M, hQ0p, hQ0c⟩ :=
-    exists_sylow_ge Nat.prime_three hEM (i227cmp_isPGroup_of_elem hEel)
+    exists_sylow_ge Nat.prime_three hEM (GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEel)
   have hfr : (⊤ : Subgroup K) ≤ M ⊔ Subgroup.normalizer (Q0 : Set K) :=
     le_sup_normalizer_of_sylow Nat.prime_three le_top (hMn.subgroupOf ⊤) hQ0M hQ0p hQ0c
   obtain ⟨P0, hQ0P0, -, hP0p, hP0c⟩ := exists_sylow_ge Nat.prime_three
@@ -262,7 +258,7 @@ theorem top_le_glbCore_three_of_components (O : Set (Subgroup K))
     ((by omega : 3 ≤ (Finset.univ : Finset O).card).trans
       (CFSG.SectionRank.le_pRank (by norm_num) hEQ0 hEel hEc))
   have hN0 : Subgroup.normalizer (Q0 : Set K) ≤ GLBCore 3 3 P0 :=
-    normalizer_le_glbCore_three hQ0P0 hr0
+    HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore hQ0P0 hr0
   have hMH : M ≤ GLBCore 3 3 P0 := by
     refine iSup₂_le fun L hL => ?_
     set i : O := ⟨L, hL⟩ with hi
@@ -281,25 +277,13 @@ theorem top_le_glbCore_three_of_components (O : Set (Subgroup K))
       intro a ha
       have hji : j ≠ i := fun h => hiS (h ▸ hj)
       exact hcomm L hL j.1 j.2 (fun h => hji (Subtype.ext h.symm)) a ha _ (hxL j)
-    refine le_trans ?_ (normalizer_le_glbCore_three hQP hr)
+    refine le_trans ?_ (HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore hQP hr)
     intro a ha
     apply Subgroup.centralizer_le_normalizer (Es S : Set K)
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     exact ((Subgroup.mem_centralizer_iff.1 (hcent hh)) a ha).symm
   exact hfr.trans (sup_le hMH hN0)
-
-theorem three_dvd_card_of_component (hcore : GLAPPrimeCore 3 K = ⊥) {L : Subgroup K}
-    (hL : IsComponentOf L ⊤) : 3 ∣ Nat.card L := by
-  by_contra hnd
-  have hcop : Nat.Coprime 3 (Nat.card L) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hnd
-  have h1 : L ≤ GLAPPrimeCoreOf 3 (⊤ : Subgroup K) := by
-    rw [← CFSG.HardMathSupport.Timmesfeld.ComponentBalance.glaPPrimeCoreOf_eq_self_of_coprime hcop]
-    exact glaPPrimeCoreOf_le_of_isSubnormal Nat.prime_three hL.2.1
-  rw [CFSG.HardMathSupport.Timmesfeld.ComponentBalance.glaPPrimeCoreOf_top_eq_bot_of_eq_bot hcore,
-    le_bot_iff] at h1
-  have hnt : Nontrivial L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
-  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt h1
 
 end Components
 
@@ -376,7 +360,7 @@ theorem top_le_glbCore_three_of_family_core
       have htop : Subgroup.normalizer ((oThreeIn W : Subgroup K) : Set K) = ⊤ :=
         Subgroup.normalizer_eq_top_iff.2 inferInstance
       rw [← htop]
-      exact normalizer_le_glbCore_three hle h3
+      exact HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore hle h3
     ·
       have hle : CFSG.Open.pRank 3 (oThreeIn W) ≤ 2 := by omega
       have hW : W = ⊥ := i227_rank_holds K hperf hY R W hWdef hNo hle
@@ -398,7 +382,7 @@ theorem top_le_glbCore_three_of_family_core
       have hQr : 3 ≤ CFSG.Open.pRank 3 (P ⊓ L j) :=
         le_trans (by omega) ((hLr j).trans (Claims1110i.pRank_le_of_isSylowIn hS))
       intro a ha
-      refine normalizer_le_glbCore_three inf_le_left hQr ?_
+      refine HardMathSupport.Solomon.UniquenessMaximal.ia_normalizer_le_glbCore inf_le_left hQr ?_
       refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun q hq => ?_)
       have hmem : q * a * q⁻¹ * a⁻¹ ∈ ⁅L j, L i⁆ :=
         Subgroup.commutator_mem_commutator (Subgroup.mem_inf.1 hq).2 ha
@@ -522,7 +506,7 @@ theorem eq_top_of_normal_of_coprime_index {Y : Subgroup G} {𝒞 : Set (Subgroup
     have hidx' : Nat.Coprime 5 (φ.ker.map ψ).index :=
       Nat.Coprime.coprime_dvd_right (Subgroup.index_map_dvd _ hψs) hidx
     have htop : φ.ker.map ψ = ⊤ := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (φ.ker.map ψ) with
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (φ.ker.map ψ) with
         hle | htop
       · exfalso
         have hcl : StatedClassicalModel (barOf 5 L ⧸ Subgroup.center (barOf 5 L)) .POmegaPlus 4 2 1 := by
@@ -627,7 +611,7 @@ theorem inputD4LayerGen_of_schreier
       refine ⟨fun n hn g => ?_⟩
       rw [hTdef, Subgroup.mem_subgroupOf] at hn ⊢
       have h1 := (Subgroup.mem_normalizer_iff.1
-        (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf 5 Y
+        (le_normalizer_glaPPrimeCoreOf 5 Y
           (hJY g.2)) (n : G)).1 hn
       simpa using h1
     have hTc : Nat.Coprime 5 (Nat.card T) := by
@@ -716,19 +700,6 @@ theorem centMod_of_barAut_eq_one {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.n
     group
   rwa [e2] at h2
 
-theorem pRank_le_pRank_map_of_injOn {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K'] {p : ℕ}
-    (hp : 1 < p) (f : K →* K') {T : Subgroup K} (hinj : ∀ t ∈ T, f t = 1 → t = 1) :
-    CFSG.Open.pRank p T ≤ CFSG.Open.pRank p (T.map f) := by
-  obtain ⟨E, hET, hE, hEc⟩ := CFSG.SectionRank.exists_pRank hp T
-  have hinjE : Function.Injective (f.comp E.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    exact Subgroup.mem_bot.2 (Subtype.ext (hinj x (hET x.2) hx))
-  have hrange : (f.comp E.subtype).range = E.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  refine CFSG.SectionRank.le_pRank hp (Subgroup.map_mono hET) (CFSG.SectionRank.isElemAbelian_map hE f) ?_
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinjE).toEquiv, hEc]
-
 theorem inputD4UpRank_of_bar (hres : InputD4UpRankBar) : Claims1110i.InputD4UpRank := by
   intro G _ _ Y hY L hL x hxY hxN hx5 hnc K₁ hK₁ hs hlie R hRY hRN hRp hxR hfaith hrank
   have hp : Nat.Prime 5 := by norm_num
@@ -764,7 +735,7 @@ theorem inputD4UpRank_of_bar (hres : InputD4UpRankBar) : Claims1110i.InputD4UpRa
   have hxRb : xb ∈ R'.map (barAut 5 L) := ⟨⟨x, hxN⟩, Subgroup.mem_subgroupOf.2 hxR, rfl⟩
   have hRb4 : 4 ≤ CFSG.Open.pRank 5 (R'.map (barAut 5 L)) :=
     hrank.trans ((pRank_le_pRank_subgroupOf (by norm_num) hRN).trans
-      (pRank_le_pRank_map_of_injOn (by norm_num) _ hinjR))
+      (UniquenessCase.UCK.pca_pRank_le_map (by norm_num) _ hinjR))
   obtain ⟨T, hTfix, hTel, hT4⟩ := hres (barOf 5 L) hKH hcore (barOf 5 K₁) hlie xb hpump _ hRb3 hxRb hRb4
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.Open.IsElemAbelian.isPGroup hTel)
   set π : ↥L →* barOf 5 L := QuotientGroup.mk' (GLAPPrimeCore 5 ↥L) with hπdef
@@ -787,7 +758,7 @@ theorem inputD4UpRank_of_bar (hres : InputD4UpRankBar) : Claims1110i.InputD4UpRa
   refine ⟨F, sup_le (Subgroup.map_subtype_le E |>.trans hL.1) (Subgroup.zpowers_le.2 hxY), ?_,
     Subgroup.mem_sup_right (Subgroup.mem_zpowers x), ?_⟩
   · refine CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.SectionRank.isElemAbelian_map hEel _)
-      (CFSG.Open.isElemAbelian_zpowers hx5) fun a ha b hb => ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5) fun a ha b hb => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hEx a ha) m).eq
   · have h1 : Nat.card ↥(E.map L.subtype) = 5 ^ k := by

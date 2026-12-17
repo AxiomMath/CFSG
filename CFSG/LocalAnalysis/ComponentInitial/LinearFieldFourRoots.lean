@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -23,18 +24,6 @@ theorem finite_of_card_eq_four (hk : Nat.card k = 4) : Finite k :=
 theorem charP_two_of_card_eq_four (hk : Nat.card k = 4) : CharP k 2 :=
   finite_field_prime_power_characteristic Nat.prime_two (k := 2) (by norm_num)
     (by rw [hk]; norm_num)
-
-theorem pow_three_eq_one (hk : Nat.card k = 4) {a : k} (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have := finite_of_card_eq_four hk
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [← Nat.card_eq_fintype_card, hk] at h
-
-theorem pow_four_eq_self (hk : Nat.card k = 4) (a : k) : a ^ 4 = a := by
-  have := finite_of_card_eq_four hk
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card a
-  rwa [← Nat.card_eq_fintype_card, hk] at h
 
 theorem exists_ne_zero_ne_one (hk : Nat.card k = 4) : ∃ ω : k, ω ≠ 0 ∧ ω ≠ 1 := by
   classical
@@ -348,3 +337,19 @@ end Projective
 end LinearFieldFour
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+open scoped commutatorElement
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem wMat_zero : wMat (0 : F) = 1 := by
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [wMat, wM]
+
+end CFSG.QuasithinUnique.Fin257.L3

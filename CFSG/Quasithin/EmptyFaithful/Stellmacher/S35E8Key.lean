@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzF53MSecA
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Mod2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,24 +23,6 @@ open CosetGeom F53 Equiv
 namespace S35.E8
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_two_eq {Zp : Subgroup G} (h : Nat.card Zp = 2) {a b : G} (ha : a ∈ Zp) (hb : b ∈ Zp)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨x, y, hxy, hall⟩ := Nat.card_eq_two_iff.mp h
-  have key : ∀ z : ↥Zp, z = x ∨ z = y := fun z => by
-    have : z ∈ ({x, y} : Set ↥Zp) := by rw [hall]; trivial
-    simpa using this
-  have h1 := key 1
-  have h2 := key ⟨a, ha⟩
-  have h3 := key ⟨b, hb⟩
-  have na : (⟨a, ha⟩ : ↥Zp) ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
-  have nb : (⟨b, hb⟩ : ↥Zp) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
-  have : (⟨a, ha⟩ : ↥Zp) = ⟨b, hb⟩ := by
-    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
-      first | exact h2.trans h3.symm | exact absurd (h2.trans h1.symm) na |
-        exact absurd (h3.trans h1.symm) nb
-  exact congrArg Subtype.val this
 
 omit [Finite G] in
 theorem relIndex_le_two_of_cover {F W : Subgroup G} {g : G} (hg : g ∈ W)
@@ -60,18 +46,6 @@ theorem relIndex_le_two_of_cover {F W : Subgroup G} {g : G} (hg : g ∈ W)
   have := Nat.card_le_card_of_surjective f hf
   simpa using this
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {Zp L : Subgroup G} (h : Zp ≤ Subgroup.normalizer (L : Set G))
-    {u : G} (hu : u ∈ Zp ⊔ L) : ∃ z ∈ Zp, ∃ l ∈ L, u = z * l := by
-  have h' : u ∈ ((Zp ⊔ L : Subgroup G) : Set G) := hu
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right Zp L h] at h'
-  obtain ⟨z, hz, l, hl, rfl⟩ := h'
-  exact ⟨z, hz, l, hl, rfl⟩
-
-
-theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem secIdx_le_two {L W Zp Y : Subgroup G} {x : G} (hWL : W ≤ Subgroup.normalizer (L : Set G))
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hxW : x ∈ Subgroup.normalizer (W : Set G))
@@ -90,7 +64,7 @@ theorem secIdx_le_two {L W Zp Y : Subgroup G} {x : G} (hWL : W ≤ Subgroup.norm
       intro y hy
       rw [hmem]
       refine ⟨hy.2, ?_⟩
-      obtain ⟨z, hz, l, hl, hu⟩ := exists_mul_of_mem_sup hZpL (hmain y hy.1 hy.2)
+      obtain ⟨z, hz, l, hl, hu⟩ := mem_sup_decomp hZpL (hmain y hy.1 hy.2)
       have hzW : z ∈ W := by
         have : z = (x * y * x⁻¹ * y⁻¹) * l⁻¹ := by rw [hu]; group
         rw [this]
@@ -103,15 +77,15 @@ theorem secIdx_le_two {L W Zp Y : Subgroup G} {x : G} (hWL : W ≤ Subgroup.norm
       exact hl
     unfold secIdx
     refine le_trans ?_ hidx
-    exact Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero' _ _)
+    exact Subgroup.relIndex_le_of_le_left hle (Stroth.s1_relIndex_ne_zero _ _)
   · have hu : ∀ w ∈ W, ∀ w₁ ∈ W, x * w * x⁻¹ * w⁻¹ ∉ L → x * w₁ * x⁻¹ * w₁⁻¹ ∉ L →
         (x * w₁ * x⁻¹ * w₁⁻¹)⁻¹ * (x * w * x⁻¹ * w⁻¹) ∈ L := by
       intro w hw w₁ hw₁ h1 h2
-      obtain ⟨z, hz, l, hl, hzl⟩ := exists_mul_of_mem_sup hZpL (hmain w (hWY hw) hw)
-      obtain ⟨z₁, hz₁, l₁, hl₁, hzl₁⟩ := exists_mul_of_mem_sup hZpL (hmain w₁ (hWY hw₁) hw₁)
+      obtain ⟨z, hz, l, hl, hzl⟩ := mem_sup_decomp hZpL (hmain w (hWY hw) hw)
+      obtain ⟨z₁, hz₁, l₁, hl₁, hzl₁⟩ := mem_sup_decomp hZpL (hmain w₁ (hWY hw₁) hw₁)
       have hz1 : z ≠ 1 := fun h => h1 (by rw [hzl, h, one_mul]; exact hl)
       have hz11 : z₁ ≠ 1 := fun h => h2 (by rw [hzl₁, h, one_mul]; exact hl₁)
-      have := card_two_eq hZp hz hz₁ hz1 hz11
+      have := eq_of_card_two hZp hz hz₁ hz1 hz11
       subst this
       rw [hzl, hzl₁]
       have e : (z * l₁)⁻¹ * (z * l) = l₁⁻¹ * l := by group

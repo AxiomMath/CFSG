@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeOneSporPlaneThree
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporHeNine
 public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Nine
+import Certificates.Kernel.Item434Gen.HeFinal
 
 public section
 
@@ -13,8 +14,7 @@ open CFSG.Open
 section He
 
 
-open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (fixGen_of_ex27Check he_check
-  heP_eq_closure_gens factorization_card_heP)
+open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (fixGen_of_ex27Check heP_eq_closure_gens)
 open CFSG.Sporadic.HeldB (heP heEquivP card_heP rep_heGen)
 
 theorem glbCore_one_eq_top_He (K : Type) [Group K] [Finite K]
@@ -29,7 +29,7 @@ theorem glbCore_one_eq_top_He (K : Type) [Group K] [Finite K]
     norm_num
   exact glbCore_one_eq_top_of_fixGen_map Nat.prime_three φ hA
     (fixGen_of_ex27Check (rep_heGen (k := 0) (by norm_num)) (rep_heGen (k := 1) (by norm_num))
-      heP_eq_closure_gens factorization_card_heP he_check _ h9)
+      heP_eq_closure_gens CertificateChecks.KernelCo2Chain.He12636.card_three_part CertificateChecks.KernelItem434.He.heCheck_true _ h9)
 
 end He
 

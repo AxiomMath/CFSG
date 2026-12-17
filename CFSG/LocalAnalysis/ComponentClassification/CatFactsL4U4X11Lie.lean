@@ -14,13 +14,11 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11R
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -35,23 +33,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -62,6 +48,17 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -168,28 +165,8 @@ theorem center_eq_pPrimeCore {L : Type*} [Group L] [Finite L] (hq : IsQuasisimpl
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mem_center_iff.mp hz g]
     rw [hZ, mem_bot, QuotientGroup.eq_one_iff] at this
     exact this
-  · exact (CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  · exact (LocalCores.quasisimple_normal_subgroups hq
       inferInstance).resolve_left hO
-
-theorem center_eq_bot_of_perfect {X : Type*} [Group X] [IsSimpleGroup X]
-    (hp : Group.IsPerfect X) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator X = ⊥ := by
-      rw [eq_bot_iff, commutator_def, commutator_le]
-      intro x _ y _
-      rw [commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp (h ▸ mem_top y) x)]
-      exact one_mem _
-    have h1 : (⊤ : Subgroup X) = ⊥ := by
-      rw [← hc]
-      exact hp.commutator_eq_top.symm
-    exact (IsSimpleGroup.toNontrivial (G := X)).exists_pair_ne.elim fun a ha =>
-      ha.elim fun b hab => hab (by
-        have ha' : a ∈ (⊥ : Subgroup X) := h1 ▸ mem_top a
-        have hb' : b ∈ (⊥ : Subgroup X) := h1 ▸ mem_top b
-        rw [mem_bot] at ha' hb'
-        rw [ha', hb'])
 
 variable {G : Type} [Group G] [Finite G] {N : Subgroup G}
 
@@ -200,7 +177,7 @@ theorem KConf.eq_three
     (hm : Blueprint.LieModel ↥N t n p f) : p = 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hNn, hC, hs, b, K, hb, hKN, hKb, hKc, hKm⟩ := h
-  have hcK : Nat.card (↥K ⧸ pPrimeCore 2 ↥K) = 25920 := card_of_lieModel_psp_four_three hKm
+  have hcK : Nat.card (↥K ⧸ pPrimeCore 2 ↥K) = 25920 := OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm
   let σ : MulAut ↥N := MulAut.conjNormal b
   have hσapp : ∀ y : ↥N, ((σ y : ↥N) : G) = b * (y : G) * b⁻¹ := fun y => rfl
   have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
@@ -279,7 +256,7 @@ theorem KConf.eq_three
       omega
     have hsK : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) :=
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 3 1
-        (GH74.statedClassicalModel_of_lieModel (by norm_num) hKm)
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hKm)
     have hsL : IsSimpleGroup (↥L ⧸ pPrimeCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr eO).mpr hsK
     have hpL : Group.IsPerfect (↥L ⧸ pPrimeCore 2 ↥L) := by
       have hP := hq.1
@@ -288,7 +265,7 @@ theorem KConf.eq_three
       rw [show ⁅(⊤ : Subgroup ↥L), ⊤⁆ = ⊤ from hP.commutator_eq_top,
         Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h
       exact h.symm
-    have hZ := center_eq_bot_of_perfect hpL
+    have hZ := center_eq_bot_of_simple_perfect hpL
     have hcZ : Nat.card (↥L ⧸ center ↥L) = 25920 := by
       rw [← hcL]
       exact Nat.card_congr (QuotientGroup.quotientMulEquivOfEq

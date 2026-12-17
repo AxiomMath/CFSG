@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KSyl27
 public import CFSG.RankThree.Native.MathieuRealThree
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -113,16 +114,8 @@ theorem z_move : ⁅x, y⁆ * u * ⁅x, y⁆⁻¹ ≠ u := by
 
 end KM24
 
-theorem factorization_three_card_m24 :
-    (Nat.card NativeSporadic.M24).factorization 3 = 3 := by
-  rw [CFSG.Sporadic.Mathieu.card_M24,
-    show (244823040 : ℕ) = 3 ^ 3 * 9067520 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem eInvNine_m24 : EInvNine NativeSporadic.M24 := by
-  have hZ := CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  have hZ := Item21Early2Proof.center_nativeM24_eq_bot
   have hcard : Nat.card (MulAut NativeSporadic.M24) ≤ 2 * Nat.card NativeSporadic.M24 :=
     CFSG.Sporadic.Schreier.m24_mulAut_card.trans (Nat.le_mul_of_pos_left _ (by norm_num))
   exact eInvNine_of_extraspecial27 (x := KM24.x) (y := KM24.y) hZ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem sp4XI_twisted (hy : 2 * (y * y) * a = -1) :
       sA_transpose_dA_sA]
     rw [mul_assoc]
   have h2 : (sp4KRot K)ᵀ * J₁ * sp4KRot K = (2 : K) • (J₁ : Matrix (Fin 2) (Fin 2) K) := by
-    rw [J₁, transpose_mul_J₁_mul, sp4KRot_det]
+    rw [J₁, transpose_mul_gram_two_mul, sp4KRot_det]
   have h3 : (2 : K) * (y * y * -a) = 1 := by linear_combination -hy
   rw [sp4XI, kron_transpose, kron_mul, kron_mul, h1, h2, kron_smul_left, smul_smul, h3, one_smul]
 

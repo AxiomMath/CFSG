@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FactsModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerTransport
-public import Certificates.Certificate117011
+import CFSG.Mathlib.Data.Multiset.Fintype
+import Certificates.Kernel.HS3850.InnerKGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerData
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.Sporadic.SmallOddCore.Native (natArr)
 theorem innerOK_parts :
     memOK = true ∧ orderOK = true ∧ filterOK = true ∧ eOK = true ∧ presOK = true ∧
       classOK = true ∧ stabOK = true := by
-  have h := Certificates.certificate117011
+  have h := CertificateChecks.KernelHS3850.innerK
   simp only [innerOK, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -42,14 +44,6 @@ theorem fixC_conj (g x : Equiv.Perm (Fin 3850)) : fixC (g * x * g⁻¹) = fixC x
 theorem fixC_one : fixC (1 : Equiv.Perm (Fin 3850)) = 3850 := by
   simp [fixC]
 
-theorem countP_range_sum (n : ℕ) (p : ℕ → Bool) :
-    (List.range n).countP p = ∑ i : Fin n, if p i = true then 1 else 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.countP_append, ih, Fin.sum_univ_castSucc]
-    simp
-
 theorem fixN_eq {T : Tab} {X : Equiv.Perm (Fin 3850)} (h : TabRep T X) : fixN T = fixC X := by
   rw [fixN, countP_range_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -72,11 +66,11 @@ variable {G Y : Equiv.Perm (Fin 3850)} {g gi y : Tab}
 
 theorem tabRep_wordTab (hg : TabRep g G) (hgi : TabRep gi G⁻¹) (hy : TabRep y Y) :
     ∀ w : List ℕ, TabRep (wordTab g gi y w) (wordEval G Y (w.map letterOfCode))
-  | [] => by simpa [wordTab, innerWordEval_nil] using (TabRep.idTab (n := 3850))
+  | [] => by simpa [wordTab, wordEval_nil] using (TabRep.idTab (n := 3850))
   | c :: w => by
     have h1 : wordTab g gi y (c :: w) = comp 3850 (codeTab g gi y c) (wordTab g gi y w) := by
       simp only [wordTab, List.foldr_cons]
-    rw [h1, List.map_cons, innerWordEval_cons]
+    rw [h1, List.map_cons, wordEval_cons]
     refine TabRep.comp ?_ (tabRep_wordTab hg hgi hy w)
     rcases c with _ | _ | c <;> simp [codeTab, letterOfCode, Letter.eval, hg, hgi, hy]
 

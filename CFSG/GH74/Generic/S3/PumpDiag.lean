@@ -11,7 +11,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
 public import CFSG.GH74.Generic.S1.LinFull
@@ -23,7 +22,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
@@ -45,7 +43,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
@@ -58,14 +55,10 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.YGroups.Y322Central
@@ -74,25 +67,13 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -101,11 +82,21 @@ public import Certificates.Certificate3063
 public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate3951
 public import Certificates.Certificate9130
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
 
 public section
 
@@ -135,39 +126,6 @@ theorem RankCertified.of_hom_ker_le {T H' T' : Type} [Group T] [Finite T] [Group
     rw [h1] at hk
     have := hker₀ (MonoidHom.mem_ker.2 hk)
     simpa [β'] using this
-
-theorem mem_center_of_perfect_of_commutator_mem_center {E : Type*} [Group E]
-    (hE : Group.IsPerfect E) {a : E} (h : ∀ b : E, a * b * a⁻¹ * b⁻¹ ∈ center E) :
-    a ∈ center E := by
-  set N : Subgroup E := Subgroup.upperCentralSeries E 2 with hN
-  have haN : a ∈ N := by
-    rw [hN, show (2 : ℕ) = 1 + 1 from rfl, Subgroup.mem_upperCentralSeries_succ_iff,
-      Subgroup.upperCentralSeries_one]
-    exact h
-  have hNc : ⁅N, (⊤ : Subgroup E)⁆ ≤ center E := by
-    rw [Subgroup.commutator_le]
-    intro n hn y _
-    have := (Subgroup.mem_upperCentralSeries_succ_iff (G := E) (n := 1)).1
-      (by rw [hN] at hn; exact hn) y
-    rw [Subgroup.upperCentralSeries_one] at this
-    exact this
-  have hcz : ⁅center E, (⊤ : Subgroup E)⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.coe_top, Subgroup.centralizer_univ]
-  have h1 : ⁅⁅(⊤ : Subgroup E), N⁆, (⊤ : Subgroup E)⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm (⊤ : Subgroup E) N]
-    exact eq_bot_iff.2 ((Subgroup.commutator_mono hNc le_rfl).trans hcz.le)
-  have h2 : ⁅⁅N, (⊤ : Subgroup E)⁆, (⊤ : Subgroup E)⁆ = ⊥ :=
-    eq_bot_iff.2 ((Subgroup.commutator_mono hNc le_rfl).trans hcz.le)
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := (⊤ : Subgroup E))
-    (H₂ := (⊤ : Subgroup E)) (H₃ := N) h1 h2
-  have hperf : ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ = ⊤ := by
-    have := Group.IsPerfect.commutator_eq_top (G := E)
-    rwa [_root_.commutator_def] at this
-  rw [hperf] at h3
-  have h4 : N ≤ centralizer ((⊤ : Subgroup E) : Set E) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.1 (by rw [Subgroup.commutator_comm]; exact h3)
-  rw [Subgroup.coe_top, Subgroup.centralizer_univ] at h4
-  exact h4 haN
 
 theorem rankCertified_one_of_l3 {K : Type} [Group K] [Finite K] {t : StatedLieTag} {p f : ℕ}
     (ht : t = .PSL ∨ t = .PSU) (hp2 : p ≠ 2) (hX : StatedClassicalModel K t 3 p f) :

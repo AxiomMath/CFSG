@@ -10,7 +10,6 @@ public import CFSG.Quasithin.EmptyFaithful.LRed4Orth
 public import CFSG.Quasithin.EmptyFaithful.A38c5Model
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -19,8 +18,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.F918M7
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 
@@ -55,7 +57,7 @@ theorem ffJ_model :
       have : g⁻¹ * (g * Equiv.swap (0 : Fin 8) 1 * g⁻¹) * g = Equiv.swap 0 1 := by group
       rw [this]
       exact swap01_mem_Am
-    exact B6.le_ffJ hoff ⟨_, hmem, rfl⟩
+    exact B19.le_ffJ hoff ⟨_, hmem, rfl⟩
   rw [Equiv.Perm.closure_isSwap] at key
   rw [hX, Subgroup.map_le_iff_le_comap]
   exact key

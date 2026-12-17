@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
 
 public section
 
@@ -38,7 +40,7 @@ theorem taut_comp {ET : ℕ → ℕ} (htab : ∀ a < 32, ∀ b < 32, eMul ET a b
 
 theorem taut_id {ET : ℕ → ℕ} (htab : ∀ a < 32, ∀ b < 32, eMul ET a b < 32)
     (h : idK 32 6 63 = true) : TAut ET eId := by
-  have hid : ∀ a < 32, eG eId a = a := fun a ha => beq_t.1 (allN_iff.1 h a ha)
+  have hid : ∀ a < 32, eG eId a = a := fun a ha => beq_eq_true.1 (allN_iff.1 h a ha)
   refine ⟨fun a ha => by rw [hid a ha]; exact ha, fun a ha b hb e => ?_, fun a ha b hb => ?_⟩
   · rwa [hid a ha, hid b hb] at e
   · rw [hid a ha, hid b hb, hid _ (htab a ha b hb)]
@@ -48,9 +50,9 @@ theorem taut_of_eAutK {ET : ℕ → ℕ} {p q : ℕ} (h : eAutK ET p q = true) :
   simp only [bAnd_eq, Bool.and_eq_true, allN_iff, strictB_eq] at h
   obtain ⟨⟨-, -, hperm⟩, hhom⟩ := h
   have hlt : ∀ a < 32, eG p a < 32 := fun a ha => Nat.le_of_ble_eq_true (hperm a ha).1
-  refine ⟨hlt, fun a ha b hb e => ?_, fun a ha b hb => beq_t.1 ((hhom a ha) b hb)⟩
-  have h1 := beq_t.1 (hperm a ha).2
-  have h2 := beq_t.1 (hperm b hb).2
+  refine ⟨hlt, fun a ha b hb e => ?_, fun a ha b hb => beq_eq_true.1 ((hhom a ha) b hb)⟩
+  have h1 := beq_eq_true.1 (hperm a ha).2
+  have h2 := beq_eq_true.1 (hperm b hb).2
   change pg 6 63 q (eG p a) = a at h1
   change pg 6 63 q (eG p b) = b at h2
   rw [← h1, ← h2, e]
@@ -70,11 +72,11 @@ theorem ptK_spec {G T PL POS SRT SRI : ℕ → ℕ} {k cnt i : ℕ}
     rw [e] at ht
     simp only [strictB_eq, bIf_eq, Bool.and_eq_true] at ht
     obtain ⟨h1, h2, h3, -⟩ := ht
-    exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, beq_t.1 h3⟩
+    exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, beq_eq_true.1 h3⟩
   · rw [strictB_eq] at hs
     simp only [Bool.and_eq_true] at hs
     obtain ⟨h1, h2, h3⟩ := hs
-    refine ⟨Nat.le_of_ble_eq_true h1, beq_t.1 h2, fun hc => ?_⟩
+    refine ⟨Nat.le_of_ble_eq_true h1, beq_eq_true.1 h2, fun hc => ?_⟩
     have hc' : Nat.blt (Nat.succ i) cnt = true := Nat.blt_eq.mpr hc
     rw [bIf_eq, ite_eq_left hc'] at h3
     exact Nat.blt_eq.mp h3
@@ -89,43 +91,6 @@ theorem penumSlK_spec {n w m nw : ℕ} {conj : Bool} {G GI T PL POS SRT SRI : �
   rw [bIf_eq, ite_eq_left hc'] at h1
   exact h1
 
-theorem inj_of_sortE {cnt : ℕ} {T S SI : ℕ → ℕ}
-    (hS : ∀ i < cnt, S i < cnt ∧ SI (S i) = i ∧ (i + 1 < cnt → T (S i) < T (S (i + 1)))) :
-    ∀ a < cnt, ∀ b < cnt, T a = T b → a = b := by
-  have hmono : ∀ i j, i < j → j < cnt → T (S i) < T (S j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) ((hS j (by omega)).2.2 hj)
-      · subst h
-        exact (hS i (by omega)).2.2 hj
-  have hsurj : ∀ a < cnt, ∃ i < cnt, S i = a := by
-    classical
-    have himg : (Finset.range cnt).image S = Finset.range cnt := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-        exact Finset.mem_range.2 (hS i (Finset.mem_range.1 hi)).1
-      · rw [Finset.card_image_of_injOn]
-        intro i hi j hj e
-        have h1 := (hS i (Finset.mem_range.1 hi)).2.1
-        have h2 := (hS j (Finset.mem_range.1 hj)).2.1
-        rw [← h1, ← h2]
-        exact congrArg SI e
-    intro a ha
-    have : a ∈ (Finset.range cnt).image S := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := hsurj a ha
-  obtain ⟨j, hj, rfl⟩ := hsurj b hb
-  rcases Nat.lt_trichotomy i j with h | h | h
-  · exact absurd e (Nat.ne_of_lt (hmono i j h hj))
-  · rw [h]
-  · exact absurd e.symm (Nat.ne_of_lt (hmono j i h hi))
-
 theorem rec_taut {ET G GI T PL POS SRT SRI : ℕ → ℕ} {k cnt : ℕ}
     (htab : ∀ a < 32, ∀ b < 32, eMul ET a b < 32) (hhd : eRecHdK ET G GI k cnt T PL = true)
     (hsl : ∀ i < cnt, penumPtK 32 6 63 192 false G G k cnt T PL POS SRT SRI i = true) :
@@ -139,7 +104,7 @@ theorem rec_taut {ET G GI T PL POS SRT SRI : ℕ → ℕ} {k cnt : ℕ}
     intro hi
     rcases Nat.eq_zero_or_pos i with h0 | hpos
     · subst h0
-      rw [beq_t.1 hT0]
+      rw [beq_eq_true.1 hT0]
       exact taut_id htab hid
     · obtain ⟨h1, h2, h3⟩ := (ptK_spec (hsl i hi)).2.1 (by omega)
       rw [h3]
@@ -153,7 +118,7 @@ theorem rec_inj {G T PL POS SRT SRI : ℕ → ℕ} {k cnt : ℕ}
   obtain ⟨-, -, hpj, -⟩ := CFSG.KS.PF.canon_facts (ptK_spec (hsl j hj)).1
   have heq : T i = T j :=
     CFSG.KS.PF.eq_of_fields (n := 32) (w := 6) (by norm_num) hpi hpj fun a ha => h a ha
-  exact inj_of_sortE (fun i hi => (ptK_spec (hsl i hi)).2.2) i hi j hj heq
+  exact inj_of_sort (fun i hi => (ptK_spec (hsl i hi)).2.2) i hi j hj heq
 
 section Aut
 

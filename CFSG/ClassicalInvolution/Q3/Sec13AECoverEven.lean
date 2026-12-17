@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4AECoverF
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverL
 import CFSG.ClassicalInvolution.Q3.TL4AECoverG
 import CFSG.ClassicalInvolution.Q3.TL3T48
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -13,7 +14,7 @@ namespace CFSG.ClassicalInvolution.Q3.Sec13
 open CFSG CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 open CFSG.ClassicalInvolution.Q3.AE.Wr
-open CFSG.ClassicalInvolution.Q3.TL4.AECov (ePt ofVec_add conj_ePt conjSub_memBar_of_perm_eq_one)
+open CFSG.ClassicalInvolution.Q3.TL4.AECov (ePt conj_ePt conjSub_memBar_of_perm_eq_one)
 
 namespace EvenCov
 
@@ -26,11 +27,11 @@ theorem single_add_self (p : Fin n) :
   rw [← Pi.single_add, show (1 + 1 : ZMod 2) = 0 from rfl, Pi.single_zero]
 
 theorem ePt_mul_self (p : Fin n) : ePt n p * ePt n p = 1 := by
-  rw [ePt, ← map_mul, ← ofVec_add, single_add_self]
+  rw [ePt, ← map_mul, ← TL4.Mdl117.ofVec_add, single_add_self]
   rfl
 
 theorem ePt_comm (p q : Fin n) : ePt n p * ePt n q = ePt n q * ePt n p := by
-  rw [ePt, ePt, ← map_mul, ← map_mul, ← ofVec_add, ← ofVec_add, add_comm]
+  rw [ePt, ePt, ← map_mul, ← map_mul, ← TL4.Mdl117.ofVec_add, ← TL4.Mdl117.ofVec_add, add_comm]
 
 theorem conj_ePt_mul (g : AEQ n) (p q : Fin n) :
     g * (ePt n p * ePt n q) * g⁻¹ = ePt n (permQ n g p) * ePt n (permQ n g q) := by
@@ -45,7 +46,7 @@ theorem zBar_eq_ePt (α : Finset (Fin n)) (h : α.card = 4) :
     zBar α h = ePt n (emb α h 0) * ePt n (emb α h 1) *
       (ePt n (emb α h 2) * ePt n (emb α h 3)) := by
   classical
-  simp only [ePt, ← map_mul, ← ofVec_add]
+  simp only [ePt, ← map_mul, ← TL4.Mdl117.ofVec_add]
   rw [zBar]
   congr 1
   refine Wr.ext (funext fun x => ?_) (zOf_perm _)
@@ -63,10 +64,6 @@ theorem zBar_eq_ePt (α : Finset (Fin n)) (h : α.card = 4) :
 theorem loc_pair : ∀ i j : Fin 4, i ≠ j → ∃ a ∈ kList, ∃ b ∈ kStarList,
     a * b = ofVec (Pi.single i 1 + Pi.single j 1) := by
   decide +kernel
-
-theorem embed_ofVec (ι : Fin 4 ↪ Fin n) (v : Fin 4 → ZMod 2) :
-    embed ι (ofVec v) = ofVec (embedVec ι v) :=
-  Wr.ext rfl (embedPerm_one ι)
 
 theorem embedVec_pair (ι : Fin 4 ↪ Fin n) (i j : Fin 4) :
     embedVec ι (Pi.single i 1 + Pi.single j 1) = Pi.single (ι i) 1 + Pi.single (ι j) 1 := by
@@ -92,7 +89,7 @@ theorem exists_pair_mem_twin {α : Finset (Fin n)} (h : α.card = 4) {p q : Fin 
   obtain ⟨a, ha, b, hb, hab⟩ := loc_pair i j hij
   refine ⟨mkQ n (embed (emb α h) a), ⟨embed (emb α h) a, ⟨a, ha, rfl⟩, rfl⟩,
     mkQ n (embed (emb α h) b), ⟨embed (emb α h) b, ⟨b, hb, rfl⟩, rfl⟩, ?_⟩
-  rw [← map_mul, ← map_mul, hab, embed_ofVec, embedVec_pair, ofVec_add, map_mul]
+  rw [← map_mul, ← map_mul, hab, CFSG.ClassicalInvolution.Q3.TL4.embed_ofVec, embedVec_pair, TL4.Mdl117.ofVec_add, map_mul]
   rfl
 
 theorem conjSub_memBar (g : AEQ n) (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
@@ -100,7 +97,7 @@ theorem conjSub_memBar (g : AEQ n) (α : Finset (Fin n)) (h : α.card = 4) (b : 
       memBar (α.map (permQ n g).toEmbedding) (by rw [Finset.card_map]; exact h) c := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective g
   have hw : (w : AEQ n) = mkQ n (ofVec w.vec) * mkQ n (ofPerm w.perm) := by
-    rw [← map_mul, ofVec_mul_ofPerm]
+    rw [← map_mul, TL4.Mdl117.ofVec_mul_ofPerm]
     rfl
   obtain ⟨b', hb'⟩ := exists_conj_ofPerm_memBar w.perm α h b
   rw [hw, conjSub_mul]
@@ -529,7 +526,7 @@ end Pairs
 
 section SV
 
-open CFSG.ClassicalInvolution.Q3.TL4.AECov (sv pow_val_add mkQ_ofVec_pow ofVec_zero)
+open CFSG.ClassicalInvolution.Q3.TL4.AECov (sv mkQ_ofVec_pow ofVec_zero)
 
 variable {A : Type*} [CommGroup A] {k : ℕ} (u : Fin k → A)
 
@@ -545,7 +542,7 @@ theorem prod_pow_val {t : A} (ht : t * t = 1) (v : Fin k → ZMod 2) (S : Finset
   classical
   induction S using Finset.induction_on with
   | empty => simp
-  | insert a S ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, pow_val_add ht]
+  | insert a S ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, CGT.Stroth77.pow_val_add_of_sq ht]
 
 theorem sv_conj (c : A →* A) (σ : Equiv.Perm (Fin k)) {t : A} (ht : t * t = 1)
     (hc : ∀ p, c (u p) = t * u (σ p)) {v : Fin k → ZMod 2} (hv : ∑ i, v i = 0) :
@@ -563,13 +560,13 @@ theorem f_prod_vec (f : A →* AEQ k) (w : Fin k → Fin k → ZMod 2)
   | empty => rw [Finset.prod_empty, Finset.sum_empty, map_one, ofVec_zero, map_one]
   | insert a S ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha, map_mul, ih, map_pow, hf, mkQ_ofVec_pow,
-      ← map_mul, ← ofVec_add]
+      ← map_mul, ← TL4.Mdl117.ofVec_add]
 
 theorem f_sv_pair (f : A →* AEQ k) (p₀ : Fin k) (hf : ∀ p, f (u p) = ePt k p₀ * ePt k p)
     {v : Fin k → ZMod 2} (hv : ∑ i, v i = 0) : f (sv u v) = mkQ k (ofVec v) := by
   classical
   have hf' : ∀ p, f (u p) = mkQ k (ofVec (Pi.single p₀ 1 + Pi.single p 1)) := fun p => by
-    rw [hf, ePt, ePt, ← map_mul, ← ofVec_add]
+    rw [hf, ePt, ePt, ← map_mul, ← TL4.Mdl117.ofVec_add]
   rw [sv, f_prod_vec u f _ hf' v Finset.univ]
   congr 2
   have key : ∀ p, (v p).val • (Pi.single p₀ 1 + Pi.single p 1 : Fin k → ZMod 2) =
@@ -695,7 +692,7 @@ theorem ker_eq_center (hk : 5 ≤ k) (I : AEIdent P k) :
     I.φ.ker = Subgroup.center ↥(pSpan P) := by
   refine le_antisymm I.ker_le fun z hz => ?_
   rw [MonoidHom.mem_ker]
-  refine aeModel_center hk _ (TL4.AECov.mem_aeModel I z) fun m hm => ?_
+  refine aeModel_center hk _ (AEIdent.mem_aeModel I z) fun m hm => ?_
   have hm' : m ∈ I.φ.range := by
     rw [I.range_eq]
     exact hm
@@ -822,7 +819,7 @@ theorem exists_aeSub_equiv (hH : TL4.AECoverHyp I) (hk : 5 ≤ k)
   have hφχ : ∀ a, I.φ (χ a) = mkQ k (a : Wr k) := fun a => by
     show I.φ (Φ (a : Wr k).vec * s ⟨(a : Wr k).perm, hperm a⟩) = _
     rw [map_mul, hΦφ _ a.2.1, hs, ← map_mul]
-    exact congrArg (mkQ k) (ofVec_mul_ofPerm (a : Wr k))
+    exact congrArg (mkQ k) (TL4.Mdl117.ofVec_mul_ofPerm (a : Wr k))
   have hinj : Function.Injective χ := by
     rw [injective_iff_map_eq_one]
     intro a ha

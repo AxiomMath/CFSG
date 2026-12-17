@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallOrth.PlusFourMain
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,14 +13,9 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem ringChar_ne_two (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro h
-  have h3 : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).mpr (by rw [h])
-  exact h2 (by simpa using h3)
-
 theorem exists_sq_add_sq [Finite F] (h2 : (2 : F) ≠ 0) (b : F) : ∃ x y : F, x * x + y * y = b := by
   have := Fintype.ofFinite F
-  have hodd : Fintype.card F % 2 = 1 := FiniteField.odd_card_of_char_ne_two (ringChar_ne_two h2)
+  have hodd : Fintype.card F % 2 = 1 := FiniteField.odd_card_of_char_ne_two (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)
   have hf : (Polynomial.X ^ 2 : Polynomial F).degree = 2 := by
     rw [Polynomial.degree_X_pow]
     rfl
@@ -98,19 +94,5 @@ theorem exists_conj_r0 [Finite F] (h2 : (2 : F) ≠ 0) (r : SL(2, F))
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hda] <;> ring_nf <;>
     first | linear_combination v₁ * habc | linear_combination v₂ * habc
-
-theorem isQuasisimple_sl2 [Finite F] (h4 : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
-  obtain ⟨hperf, hsimple⟩ :=
-    CFSG.ClassicalGroups.Orthogonal.Small.isQuasisimple_specialLinearGroup_two (K := F) h4
-  have hP : Group.IsPerfect SL(2, F) := Group.isPerfect_def.mpr hperf
-  refine ⟨hP, hsimple, ?_⟩
-  by_contra h
-  push Not at h
-  have h1 : IsMulCommutative (SL(2, F) ⧸ Subgroup.center SL(2, F)) := ⟨⟨h⟩⟩
-  have h2 : Group.IsPerfect (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center SL(2, F)))
-      (QuotientGroup.mk'_surjective _)
-  have h3 : Nontrivial (SL(2, F) ⧸ Subgroup.center SL(2, F)) := hsimple.toNontrivial
-  exact Group.IsPerfect.not_isMulCommutative (SL(2, F) ⧸ Subgroup.center SL(2, F)) h1
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4

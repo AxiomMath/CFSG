@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.Sporadic.Schreier.PairHePairs
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -49,7 +50,7 @@ section M22
 theorem noFiveOut_of_isSporadic_M22 {X : Type} [Group X] [Finite X]
     (h : IsSporadic .M22 X) : NoFiveOut X := by
   obtain ⟨e⟩ := h
-  exact NoFiveOut.of_equiv_card_mulAut_le e CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  exact NoFiveOut.of_equiv_card_mulAut_le e H13.J4.center_M22
     (CFSG.Sporadic.Schreier.m22_mulAut_card.trans (Nat.mul_le_mul_right _ (by norm_num)))
 
 theorem out5Pow_of_isSporadic_M22 {X : Type} [Group X] [Finite X]
@@ -79,7 +80,7 @@ section M24
 theorem noFiveOut_of_isSporadic_M24 {X : Type} [Group X] [Finite X]
     (h : IsSporadic .M24 X) : NoFiveOut X := by
   obtain ⟨e⟩ := h
-  exact NoFiveOut.of_equiv_card_mulAut_le e CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  exact NoFiveOut.of_equiv_card_mulAut_le e RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     (CFSG.Sporadic.Schreier.m24_mulAut_card.trans
       (Nat.le_mul_of_pos_left _ (by norm_num)))
 

@@ -22,7 +22,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7 (Conclusion76 StronglyEmbeddedFive)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL_mk_coe)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -107,7 +106,7 @@ theorem uc22p218s_exists_mem_centralizer {p r : ℕ} (hp : p.Prime) (hr : r.Prim
         e₀ := by
       rw [show normalizerMonoidHom (zpowers e₀) (inclusion hQN x) = φ x from rfl, h1]
       rfl
-    rw [rhoL_mk_coe] at h2
+    rw [actN_mk_coe] at h2
     obtain ⟨k, hk⟩ := hpow x x.2
     have h4 : e₀ ^ k = e₀ ^ 1 := by
       rw [← hk e₀ he₀E, pow_one]
@@ -221,12 +220,12 @@ theorem uc22p218s_exists_pow_torus {L M : Subgroup G} {n p r : ℕ} (hLM : L ≤
     intro x hx g hg
     rw [← hW]
     rcases hg with hg | hg
-    · exact mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
     · obtain ⟨k, hk⟩ := hpow x hx
       have h1 := hk g (hE₀L hg) (hE₀S hg)
       have h2 : x * g * x⁻¹ = (x * g * x⁻¹ * (g ^ k)⁻¹) * g ^ k := by group
       rw [h2]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (pow_mem hg k))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (pow_mem hg k))
   obtain ⟨a, ha⟩ := hS.isPGroup.exists_card_eq
   have hWc : Nat.card (S ⊔ E₀ : Subgroup G) = 2 ^ a * r ^ 2 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer S E₀ hE₀S
@@ -399,17 +398,17 @@ theorem s21_8E_of_conclusion76 (D : Data G) (Ch : Choice2011 G) (hSg : UC6S846.S
     exact (Nat.one_lt_pow two_ne_zero hr.one_lt).ne hEc
   obtain ⟨x, hxQ, hx1, hxC⟩ := uc22p218s_exists_mem_centralizer hpp hr hQel hQc hEel hE1 hpow
   have hxle : zpowers x ≤ D.M ⊓ centralizer (E : Set G) := zpowers_le.2 ⟨hQM hxQ, hxC⟩
-  have hpos : 1 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) := UC6S846.le_pRank' hpp hxle
-    (isElemAbelian_zpowers (hQel.2 x hxQ)) (by rw [Nat.card_zpowers, orderOf_eq_prime (hQel.2 x hxQ) hx1, pow_one])
+  have hpos : 1 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) := GLTheoremA.S11.y10xE_le_pRank hpp hxle
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hQel.2 x hxQ)) (by rw [Nat.card_zpowers, orderOf_eq_prime (hQel.2 x hxQ) hx1, pow_one])
   have hXN : ∀ X : Subgroup G, X ≤ E → Nat.card X = r → 1 < CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := by
     intro X hXE _
     have hQX : Q ≤ normalizer (X : Set G) := le_normalizer_iff.2 fun x hx y hy => by
       obtain ⟨k, hk⟩ := hpow x hx
       rw [hk y (hXE hy)]
       exact pow_mem hy k
-    have h2 : 2 ≤ CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := UC6S846.le_pRank' hpp (le_inf hQM hQX) hQel hQc
+    have h2 : 2 ≤ CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hQM hQX) hQel hQc
     omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   have hEC : E ≤ centralizer (R : Set G) := uc22p218s_le_centralizer hX hr hr2 hrn hML hR hER hEL hEel.2
   have hΓ := h76 p hp hsp r hr E hEM hEel hEc hpos hXN
   exact hCL r hr hr2 hrn

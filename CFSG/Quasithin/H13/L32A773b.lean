@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.L32A774j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -82,10 +86,10 @@ theorem exists_basis_l1 : ∃ (V₂ : Subgroup G) (z a b x y : G), A6.IsV2 T V V
   have S14 := C.hyp.set14 C.h1222 C.h1332 C.h1334 hV2
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe (v_le_fsuU ha) (v_le_fsuU hb)
+    StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U ha) (L1447.V_le_U hb)
   have hV2' : ∀ a ∈ V, a * a = 1 := fun a ha => by
     rw [← pow_two]
-    exact F7.isElemAbelian_pow_eq_one hUe (v_le_fsuU ha)
+    exact F7.isElemAbelian_pow_eq_one hUe (L1447.V_le_U ha)
   obtain ⟨z, a, b, hz0, hz1, ha, haV, hb, hbV⟩ := S14.exists_basis
   have hzV₂ : z ∈ V₂ := hV2.1 hz0
   have hzV : z ∈ V := (Subgroup.mem_inf.mp hz0).1
@@ -145,9 +149,9 @@ theorem v_le_l1 : V ≤ L₁Of L (fsuV1 T V) := by
   have S14 := C.hyp.set14 C.h1222 C.h1332 C.h1334 hV2
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hVN : ∀ v ∈ V, v ∈ Subgroup.normalizer (fsuV1 T V : Set G) := fun v hv => by
-    rw [normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
     intro w hw
-    exact F7.isElemAbelian_comm hUe (v_le_fsuU (Subgroup.mem_inf.mp hw).1) (v_le_fsuU hv)
+    exact StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U (Subgroup.mem_inf.mp hw).1) (L1447.V_le_U hv)
   have haV' : a ∈ V := hV2.2.1 ha
   have hz : z ∈ L₁Of L (fsuV1 T V) := by
     have h := comm_mem_l1 hyL1 (C.v_le_L haV') (hVN a haV')
@@ -183,7 +187,7 @@ theorem sL_le_l1 : sL T L V ≤ L₁Of L (fsuV1 T V) := by
   obtain ⟨hcard, hsq, -⟩ := h1281.card_sq
   have : IsMulCommutative ↥V := (C.hMod G T L V C.hyp.hyp C.hyp.fsu).1.1
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hρs := repV_surjective hLV e (autOn_eq_top_of_hyp1281One h1281)
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1
@@ -218,7 +222,7 @@ theorem sL_le_l1 : sL T L V ≤ L₁Of L (fsuV1 T V) := by
     have h : s ∈ L ⊓ Subgroup.centralizer (V : Set G) := by
       rw [← C.pCoreOf_eq, hS]
       exact hs
-    rw [normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
     intro w hw
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp h).2 w (Subgroup.mem_inf.mp hw).1
   have hconj : ∀ (l : ↥L) (s : ↥(sL T L V)), (l : G) * s * (l : G)⁻¹ ∈ sL T L V := fun l s =>

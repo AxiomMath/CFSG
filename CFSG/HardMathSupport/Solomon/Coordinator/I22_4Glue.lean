@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Bar
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Omega
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,7 +30,7 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
   have hLX : L ≤ X := hL.1
   set A : Subgroup G := B ⊓ Subgroup.normalizer (L : Set G) with hA
   have hAB : A ≤ B := inf_le_left
-  have hAel : IsElemAbelian p A := isElemAbelian_of_le' hB hAB
+  have hAel : IsElemAbelian p A := RankThree.PartTwo.Sec5.isElemAbelian_of_le hB hAB
   have hBp : IsPGroup p B := isPGroup_of_isElemAbelian' hB
   have hAp : IsPGroup p A := isPGroup_of_isElemAbelian' hAel
   have hA'eq := i224_barX_inf_normalizer (B := B) hL
@@ -47,7 +48,7 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
         refine hgen.trans (iSup₂_le fun E hE x hx => ?_)
         refine mem_i224Pre.2 ⟨hLX hx.1, ?_⟩
         have hEA := hE.1
-        have hEel : IsElemAbelian p E := isElemAbelian_of_le' hAel hEA
+        have hEel : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hAel hEA
         have hEX : E ≤ X := hEA.trans (hAB.trans hBX)
         have hF : barX p X E ≤ barX p X A ∧
             Nat.card (barX p X A) ≤ p * Nat.card (barX p X E) := by
@@ -138,7 +139,7 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
     set E : Subgroup G := B ⊓ i224Pre p X E' with hE
     have hEB : E ≤ B := inf_le_left
     have hEX : E ≤ X := hEB.trans hBX
-    have hEel : IsElemAbelian p E := isElemAbelian_of_le' hB hEB
+    have hEel : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hB hEB
     have hEp : IsPGroup p E := isPGroup_of_isElemAbelian' hEel
     have hbarE : barX p X E = E' := by
       apply le_antisymm
@@ -178,8 +179,8 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
         ((Subgroup.mem_normalizer_iff.1 (hBK u (hEB hu)) _).1 hkK) (K.inv_mem hkK)⟩
     obtain ⟨v, hv, hfix⟩ := exists_fixed_in_coset' (p := p) (U := E)
       (V := GLAPPrimeCoreOf p X ⊓ K) hEp hVp
-      (fun e he => mem_normalizer_inf (hNX e (hEX he)) (hBK e (hEB he)))
-      (x := (k : G)) (mem_normalizer_inf (hNX k k.2) (Subgroup.le_normalizer hkK)) hx
+      (fun e he => CFSG.i183_mem_normalizer_inf (hNX e (hEX he)) (hBK e (hEB he)))
+      (x := (k : G)) (CFSG.i183_mem_normalizer_inf (hNX k k.2) (Subgroup.le_normalizer hkK)) hx
     have hk₁K : (k : G) * v ∈ K := K.mul_mem hkK hv.2
     have hk₁X : (k : G) * v ∈ X := hKX hk₁K
     have hk₁C : (k : G) * v ∈ Subgroup.centralizer (E : Set G) := by
@@ -206,7 +207,7 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
   have hbarKM : barX p X K ≤ barX p X M := (barX_le_of_pre hKpre).trans (hΩ.trans hWle)
   have hNM : K ⊓ GLAPPrimeCoreOf p X ≤ M := by
     have hBnt : Nontrivial ↥B := by
-      obtain ⟨a, ha⟩ := exists_card_eq_pow hp hAel
+      obtain ⟨a, ha⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hAel
       have h1 : 1 ≤ a := by
         rw [← i224_pRank_eq hp hAel ha]
         exact hrank
@@ -215,14 +216,14 @@ theorem input22_4_general {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
         exact Nat.one_lt_pow (by omega) hp.one_lt
       exact Finite.one_lt_card_iff_nontrivial.1 (lt_of_lt_of_le h2 (Subgroup.card_le_of_le hAB))
     have hEY : B ≤ Subgroup.normalizer ((K ⊓ GLAPPrimeCoreOf p X : Subgroup G) : Set G) :=
-      fun b hb => mem_normalizer_inf (hBK b hb) (le_normalizer_glaPPrimeCoreOf p X (hBX hb))
+      fun b hb => CFSG.i183_mem_normalizer_inf (hBK b hb) (le_normalizer_glaPPrimeCoreOf p X (hBX hb))
     have hYp : ¬ p ∣ Nat.card ↥(K ⊓ GLAPPrimeCoreOf p X) := fun h =>
       not_dvd_card_glaPPrimeCoreOf hp X (h.trans (Subgroup.card_dvd_of_le inf_le_right))
     have hY := le_iSup_inf_centralizer_hyperplane (p := p) (E := B)
       (Y := K ⊓ GLAPPrimeCoreOf p X) hB hEY hYp
     refine hY.trans (iSup₂_le fun H hH => ?_)
     have hHB := hH.1
-    have hHel : IsElemAbelian p H := isElemAbelian_of_le' hB hHB
+    have hHel : IsElemAbelian p H := RankThree.PartTwo.Sec5.isElemAbelian_of_le hB hHB
     have hcard : Nat.card B ≤ p * Nat.card H := by
       have h1 := Subgroup.card_mul_index (H.subgroupOf B)
       rw [hH.2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHB).toEquiv] at h1

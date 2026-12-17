@@ -81,7 +81,7 @@ theorem eq_one_of_fix_origin_of_commute_affPerm {l : ZMod 3} (hl : l ≠ 0) (g :
 
 theorem card_le_nine_of_not_le_baseGroup {E : Subgroup (Perm Pt)} (hE : E ≤ sylowT)
     (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (h : ¬ E ≤ baseGroup) : Nat.card E ≤ 9 := by
-  obtain ⟨x, hxE, hxB⟩ := IsConcreteLE.not_le_iff_exists.1 h
+  obtain ⟨x, hxE, hxB⟩ := not_le_iff_exists_mem_notMem.1 h
   obtain ⟨l, f, hl, rfl⟩ := exists_affPerm_of_mem_sylowT_of_not_mem_baseGroup (hE hxE) hxB
   have hinj : Function.Injective (fun y : E => (y : Perm Pt) (0, 0)) := by
     intro y y' hyy'
@@ -93,10 +93,6 @@ theorem card_le_nine_of_not_le_baseGroup {E : Subgroup (Perm Pt)} (hE : E ≤ sy
     exact Subtype.ext (inv_mul_eq_one.1 this)
   calc Nat.card E ≤ Nat.card Pt := Nat.card_le_card_of_injective _ hinj
     _ = 9 := by simp [Nat.card_eq_fintype_card]
-
-theorem mul_comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hel : IsElemAbelian p E) : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (hel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem card_le_of_le_sylowT {E : Subgroup (Perm Pt)} (hE : E ≤ sylowT)
     (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) : Nat.card E ≤ 3 ^ 3 := by
@@ -112,7 +108,7 @@ theorem eq_baseGroup_of_le_sylowT {E : Subgroup (Perm Pt)} (hE : E ≤ sylowT)
   · refine Subgroup.eq_of_le_of_card_ge h ?_
     rw [card_baseGroup, hcard]
     norm_num
-  · have := card_le_nine_of_not_le_baseGroup hE (mul_comm_of_isElemAbelian hel) h
+  · have := card_le_nine_of_not_le_baseGroup hE (RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hel) h
     rw [hcard] at this
     norm_num at this
 
@@ -139,7 +135,7 @@ theorem card_le_of_isElemAbelian {E : Subgroup (Perm Pt)} (hel : IsElemAbelian 3
     Nat.card E ≤ 3 ^ 3 := by
   obtain ⟨g, hle, hel', hcard'⟩ := exists_conj_isElemAbelian_le_sylowT hel
   rw [← hcard']
-  exact card_le_of_le_sylowT hle (mul_comm_of_isElemAbelian hel')
+  exact card_le_of_le_sylowT hle (RankThree.PartTwo.Late.b8_comm_of_isElemAbelian hel')
 
 theorem pRank_top_le_three : CFSG.Open.pRank 3 (⊤ : Subgroup (Perm Pt)) ≤ 3 :=
   CFSG.SectionRank.pRank_le (by norm_num) fun _ _ hel => card_le_of_isElemAbelian hel

@@ -6,6 +6,13 @@ public import CFSG.ClassicalInvolution.AschTight.Sec71Cases
 public import CFSG.ClassicalInvolution.AschTight.Sec71Cap2
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25A01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P1Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -183,7 +190,7 @@ open CFSG.ClassicalInvolution.Asc77.T7A
 theorem not_mem_inf_of_orderOf_four (hΩ : HypOmegaMod Ω) {K K' : Subgroup G}
     (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) {u : G} (hu4 : orderOf u = 4) (huK : u ∈ K)
     (huK' : u ∈ K') : False := by
-  have := hΩ.eq_of_le_of_le hK hK' (Asc77.T7A.isPGroup_zpowers_of_orderOf_four hu4)
+  have := hΩ.eq_of_le_of_le hK hK' (isPGroup_zpowers_of_orderOf_four hu4)
     (by rw [Nat.card_zpowers, hu4]) (Subgroup.zpowers_le.mpr huK) (Subgroup.zpowers_le.mpr huK')
   exact hne this.symm
 end T7A
@@ -218,7 +225,7 @@ theorem exists_dData [Finite G] (hΩ : Asc77.HypOmegaMod Ω)
   have hWK := Q3CL.Sec7.le_normalizer_of_mem_DSet hΩ habel h611 hW hR hK hRK
   have hW2 := Sec7.isPGroup_of_mem_WSet hW
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (Sec7.isPGroup_of_mem_RSet hR.1) hW2
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (AschTight.isPGroup_of_mem_rSet hR.1) hW2
     hR.2).exists_le_sylow
   have h8 := hΩ.eight_le_of_mem_RSet hR.1
   have hKS₁ : 2 < Nat.card ↥(K ⊓ (S₁ : Subgroup G)) := by
@@ -231,7 +238,7 @@ theorem exists_dData [Finite G] (hΩ : Asc77.HypOmegaMod Ω)
   have hKWU := Sec7.mem_USet_of_mem_etaG hη hKWη
   have hKW2 : IsPGroup 2 ↥(K ⊓ W) := hW2.to_le inf_le_right
   have hRN : R ≤ Subgroup.normalizer ((K ⊓ W : Subgroup G) : Set G) := fun x hx =>
-    Sec7.mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRK hx)) (hR.2 hx)
   have hKWR : K ⊓ W ≤ R := by
     have := hRsyl.2.2 (R ⊔ (K ⊓ W)) (sup_le hRK inf_le_left)
       (IsPGroup.to_sup_of_normal_right' hRsyl.2.1 hKW2 hRN) le_sup_left
@@ -314,8 +321,8 @@ theorem inf_normalizer_le [hcl : Fact (Q3CL.ClassicalClause Ω)] [Finite G] (_h�
   have hHO : K ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (K ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => Disconnected.AschTight.mem_normalizer_oddCoreOf_of_mem_normalizer
-      (Sec7.mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (Sec7.normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (K ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hd.le hd.memD.2, hd.sylow.2.1, fun V' hV'H hV'2 hRV' =>
       hd.sylow.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩
@@ -361,7 +368,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3T7P24.exists_conj_mem_DSet (hΩ : H
     (hW : W ∈ WSet Ω) (S : Sylow 2 G) :
     ∃ g : G, ∀ R ∈ RSet Ω, R ≤ (S : Subgroup G) → conjSub g R ∈ DSet Ω W := by
   obtain ⟨S', hWS'⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S'
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S'
   refine ⟨g, fun R hR hRS => ?_⟩
   refine Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hW hWS' (RSet.conj hΩ.conjInvariant hR g) ?_
   rw [← hg]
@@ -601,7 +608,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaMod Ω) {K K' R R' : Subgroup G}
     (hz' : IsUniqueInvolution K' z) (hR : IsSylow2In R K) (hR' : IsSylow2In R' K')
     (hc : Commutes R R') : IsSylow2In (R ⊔ R') (K ⊔ K') := by
   have hKN : K' ≤ Subgroup.normalizer (K : Set G) := hΩ.le_normalizer_of_twin hK' hK hne hz' hz
-  have hprod := card_sup_mul_card_inf hKN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hKN
   rw [sup_comm] at hprod
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have hR'set : R' ∈ RSet Ω := mem_RSet_of_isSylow2In hK' hR'
@@ -630,7 +637,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaMod Ω) {K K' R R' : Subgroup G}
       have := Subgroup.card_le_of_le h1
       rwa [Nat.card_zpowers, hz2] at this
   have hRN : R' ≤ Subgroup.normalizer (R : Set G) := le_normalizer_of_commutes hc
-  have hprodR := card_sup_mul_card_inf hRN
+  have hprodR := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hRN
   rw [hinfR] at hprodR
   have ha := natCard_eq_pow_of_isSylow2In hR
   have hb := natCard_eq_pow_of_isSylow2In hR'
@@ -640,7 +647,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaMod Ω) {K K' R R' : Subgroup G}
   have hfac : (Nat.card ↥(K ⊔ K')).factorization 2 + 1 =
       (Nat.card ↥K).factorization 2 + (Nat.card ↥K').factorization 2 := by
     have := congrArg (fun n => n.factorization 2) hprod
-    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, Finsupp.add_apply,
+    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, add_apply,
       hinfK] at this
     exact this
   have hRR : Nat.card ↥(R ⊔ R') = 2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 := by
@@ -820,7 +827,7 @@ theorem exists_sylow_pair_of_mem (hΩ : HypOmegaMod Ω) {K K' : Subgroup G}
     rwa [hgK] at this
   · have := hR₀'.conj g
     rwa [hgK'] at this
-  · rw [← conjSub_sup_eq, hg]
+  · rw [← AschTight.Sec7.conjSub_sup_eq, hg]
     exact huP (Subgroup.mem_zpowers u)
 end T7A
 end Asc77
@@ -888,7 +895,7 @@ theorem case_two_of_twin [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.Hyp
     have := (hc (Subgroup.commutator_mem_commutator (hd.le ha) (hd'.le hb))).2
     rwa [commutatorElement_def] at this
   exact hd'.mem_OCW_of_odd hΩ (oddCoreOf_le_self J hmem) (comm_mem_normalizer hd hd' ha hb)
-    (odd_orderOf_of_mem (oddCoreOf_odd_natCard J) hmem)
+    (odd_orderOf_of_odd_card (oddCoreOf_odd_natCard J) hmem)
 
 theorem case_two_of_even [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.HypOmegaMod Ω)
     (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
@@ -919,7 +926,7 @@ theorem case_two_of_even [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.Hyp
     have h1 : a * b * a⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hRJ ha) b).mp (hd'.le hb)
     exact J.mul_mem h1 (J.inv_mem (hd'.le hb))
   exact hd.mem_OCW_of_odd hΩ hK' (comm_mem_normalizer hd hd' ha hb)
-    (odd_orderOf_of_mem (Disconnected.AschTight.Sec71.odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
+    (odd_orderOf_of_odd_card (Disconnected.AschTight.Sec71.odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
 
 theorem case_three_of_odd (hΩ : Asc77.HypOmegaMod Ω)
     (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
@@ -1024,7 +1031,7 @@ theorem exists_centralizing_conj (hΩ : HypOmegaMod Ω) {L L' : Subgroup G} (hL 
         _ = ℓ⁻¹ * y * ℓ := by rw [hc'b]
         _ = b := by rw [← hℓb]; group
     exact mul_inv_eq_iff_eq_mul.mp this
-  obtain ⟨c, hcC, hfix⟩ := Thompson.exists_fixed_mem_of_odd hx2 hinv hCodd
+  obtain ⟨c, hcC, hfix⟩ := exists_fixed_mem_of_odd hx2 hinv hCodd
   obtain ⟨hcL', hcb, -⟩ := hCmem c hcC
   refine ⟨c, hcL', hcb, ?_⟩
   exact (mul_inv_eq_iff_eq_mul.mp (hfix x (Subgroup.mem_zpowers x))).symm
@@ -1099,7 +1106,7 @@ theorem cap_case_one [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.HypOmeg
   have hVU : Subgroup.zpowers v = Subgroup.zpowers u := hd'.inf_eq.symm.trans hd.inf_eq
   have hrN : r ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_UV ?_ ?_)
+    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
     · rw [hd.conj_u]
       exact Subgroup.mem_sup_left (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))
     · have hv : v ∈ Subgroup.zpowers u := hVU ▸ Subgroup.mem_zpowers v
@@ -1128,10 +1135,10 @@ theorem cap_case_one [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.HypOmeg
     rcases hs with (hsR | hsT) | hsX
     · exact hRstep x hx s (Or.inl (Or.inl hsR))
     · have hsK : s ∈ K ⊓ Subgroup.normalizer (W : Set G) := ⟨hd'.le hsT, hd'.memD.2 hsT⟩
-      obtain ⟨ρ, hρ, c, hc, rfl⟩ := exists_mul_of_mem_sup hRX (hd.inf_normalizer_le hΩ hsK)
+      obtain ⟨ρ, hρ, c, hc, rfl⟩ := mem_sup_decomp hRX (hd.inf_normalizer_le hΩ hsK)
       obtain ⟨y, hy, x', hx', he⟩ := hRstep x hx ρ (Or.inl (Or.inl hρ))
       refine ⟨y * (x' * c * x'⁻¹), Subgroup.mul_mem _ hy
-        (conj_mem_of_mem_normalizer (hFN x' hx') (Subgroup.mem_sup_right hc)), x', hx', ?_⟩
+        (conj_mem_of_mem_normalizer' (hFN x' hx') (Subgroup.mem_sup_right hc)), x', hx', ?_⟩
       calc x * (ρ * c) = (x * ρ) * c := by group
         _ = y * x' * c := by rw [he]
         _ = y * (x' * c * x'⁻¹) * x' := by group

@@ -23,7 +23,7 @@ include hWs hWnab hCW ha hLW hL
 theorem gsRestricted_even_psu (hs : SmallSource L) {n e : ℕ} (hm : LieModel W .PSU n 2 e) :
     GSRestricted W := by
   obtain ⟨p, f, hp, hp2, hf, hsrc⟩ := exists_selector_source hs
-  obtain ⟨⟨-, he, hn, hne⟩, K, _, _, hK, ⟨φ⟩⟩ := statedClassicalModel_of_lieModel (by decide) hm
+  obtain ⟨⟨-, he, hn, hne⟩, K, _, _, hK, ⟨φ⟩⟩ := HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have hUd : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 e K :=
     ⟨Nat.prime_two, he, by rw [hK, ← pow_mul, mul_comm]⟩
   have hq : ¬ (n = 3 ∧ 2 ^ e = 2) := fun ⟨h3, h2⟩ => hne (by rw [h3, h2])

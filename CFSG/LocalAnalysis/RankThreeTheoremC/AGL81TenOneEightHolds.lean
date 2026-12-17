@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.AltCentre
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K541EvenExcl
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.Quasithin.Vol2.Ch11SecD557NatA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -29,9 +31,9 @@ theorem nonempty_barM_mulEquiv_SL3
     Nonempty (↥(barM X L) ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 n)) := by
   classical
   have hSL := le_normalizer_of_isWeakSBlock hX hA hL
-  have hq : CFSG.IsQuasisimple ↥(barM X L) := isQuasisimple_of_open' hL.component.2.2
+  have hq : CFSG.IsQuasisimple ↥(barM X L) := B1Red.isQuasisimple_of_open hL.component.2.2
   have hodd : Odd (Nat.card (Subgroup.center ↥(barM X L))) := by
-    rw [CFSG.HardMathSupport.Cooperstein.Proving.card_center_eq_of_mulEquiv
+    rw [GLTheoremA.Y10F.card_center_congr
       (CFSG.HardMathSupport.Cooperstein.Proving.barMEquiv hL.le (le_sup_left : L ≤ L ⊔ S)
         (inf_pCoreOf_eq_inf_pCoreOf_sup hA hL hSL)).symm]
     exact CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.odd_card_center_barM_sup
@@ -41,7 +43,7 @@ theorem nonempty_barM_mulEquiv_SL3
   subst hd
   have hn1 : 1 ≤ n := hqe ▸ q.exponent_pos
   have hmodel : StatedClassicalModel (↥(barM X L) ⧸ Subgroup.center ↥(barM X L)) .PSL 3 2 n := by
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rwa [hqp, hqe] at h
   obtain ⟨F, iF, iFin, φ, hFcard, hcov⟩ := X7Sec.exists_cover_of_model hq.1 hodd hn1 hmodel
   have : Fintype F := Fintype.ofFinite F
@@ -64,16 +66,16 @@ theorem nonempty_barM_mulEquiv_SL3
   let eh : ↥(barM X L) ≃* ↥(autOn L (blockV S L)) := MulEquiv.ofBijective h ⟨hinjh, hs⟩
   have hcs : Subgroup.center ↥(autOn L (blockV S L)) = ⊥ := by
     refine Subgroup.eq_bot_of_card_eq _ ?_
-    rw [CFSG.HardMathSupport.Cooperstein.Proving.card_center_eq_of_mulEquiv eh, hc,
+    rw [GLTheoremA.Y10F.card_center_congr eh, hc,
       Subgroup.card_bot]
   have hV2 : ∀ v : ↥(blockV S L), v ^ 2 = 1 := fun v =>
-    Subtype.ext ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _).2 _ v.2)
+    Subtype.ext ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _).2 _ v.2)
   obtain ⟨hLF, hLq, hO2, -⟩ := ffHyp_autOn hA hL hSL hX
   obtain ⟨W, _, _, LW, E, hW, hLWq, hirr, ⟨eW⟩, hEN, hE1, hEel, hEq, hoff⟩ :=
     exists_irrFFOffender_of_center_eq_bot hV2 hLF hLq hO2 hcs (isFFModule_autOn_blockV hA hL hSL)
   have hcW : Subgroup.center ↥LW = ⊥ := by
     refine Subgroup.eq_bot_of_card_eq _ ?_
-    rw [CFSG.HardMathSupport.Cooperstein.Proving.card_center_eq_of_mulEquiv (eh.trans eW),
+    rw [GLTheoremA.Y10F.card_center_congr (eh.trans eW),
       hc, Subgroup.card_bot]
   let q₁ : ↥(barM X L) ⧸ Subgroup.center ↥(barM X L) ≃* ↥(barM X L) :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot

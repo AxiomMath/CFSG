@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9GenD
 public import CFSG.LargeExtraspecial.S9GenC
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -116,7 +118,7 @@ theorem exists_Nbar_fix_move {s u : S.O} (hsF : s ∈ Fbar S g t) (huF : u ∈ F
   have haQ := H.conj_mem
   have hsN := Fbar_le_of_subset hFN hsF
   have hsL := Fbar_le_Lbar hsF
-  have hst : s * t = t * s := Lbar_comm S haQ hsL ht
+  have hst : s * t = t * s := Setting.Lbar_comm S haQ hsL ht
   have hyt : ∀ y ∈ Nbar S g t, y * t * y⁻¹ = t := fun y hy => by
     rw [commute_of_mem_Rbar haQ (Nbar_le_Rbar hy), mul_inv_cancel_right]
   obtain ⟨y₂, hy₂, h2u⟩ := exists_Nbar_conj_eq_mul H C ht hkey huF hu
@@ -161,13 +163,13 @@ theorem exists_GamF_conj {fc fv : S.O} (hfcF : fc ∈ Fbar S g t) (hfvF : fv ∈
   have hfvu : fv = n * (n⁻¹ * fv * n) * n⁻¹ := by group
   have hu : n⁻¹ * fv * n ∉ zpowers t := by
     intro h
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt h with h1 | h1
+    rcases mem_zpowers_involution htt h with h1 | h1
     · exact hfv_t (by rw [hfvu, h1]; simp)
     · exact hfvc (by rw [hfvu, h1, ← hfcn, inv_mul_cancel]; exact one_mem _)
   have hus : n⁻¹ * fv * n * (n⁻¹ * t * n) ∉ zpowers t := by
     intro h
     have hsL := Fbar_le_Lbar hsF
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt h with h1 | h1
+    rcases mem_zpowers_involution htt h with h1 | h1
     · have : fv = t := by
         calc fv = n * (n⁻¹ * fv * n * (n⁻¹ * t * n)) * (n⁻¹ * t * n)⁻¹ * n⁻¹ := by group
           _ = t := by

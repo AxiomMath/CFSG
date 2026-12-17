@@ -13,6 +13,9 @@ public import CFSG.Certificates.Kernel.SporSch.PairHeCntSound
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Quasithin.H13.LocDblOdd
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.SporSch.HeT.Out2116
+import Certificates.Kernel.Sporadic.He.Order2112
 
 set_option maxRecDepth 100000
 
@@ -43,10 +46,6 @@ theorem ab_lt : ∀ l < 4, ∀ p < 8330, ab l p < 8330
   | 3, _, p, hp => (inv_all (abc 1, P.TF 1) (by simp [NA.invPairs]) p hp).2.2.2
   | _ + 4, h, _, _ => absurd h (by omega)
 
-theorem good_ofFn {n : Nat} {f : Nat → Nat} (hf : ∀ p < n, f p < n) :
-    Good n (Array.ofFn (n := n) fun i => f i.val) f :=
-  ⟨Array.size_ofFn, fun p hp => ⟨by simp [Array.getD_eq_getD_getElem?, hp], hf p hp⟩⟩
-
 theorem AB8_get : ∀ l < 4, AB8.getD l #[] = Array.ofFn (n := 8330) fun i => ab l i.val
   | 0, _ => by simp only [AB8, Array.getD_eq_getD_getElem?, List.getElem?_toArray]; rfl
   | 1, _ => by simp only [AB8, Array.getD_eq_getD_getElem?, List.getElem?_toArray]; rfl
@@ -56,7 +55,7 @@ theorem AB8_get : ∀ l < 4, AB8.getD l #[] = Array.ofFn (n := 8330) fun i => ab
 
 theorem ab_good (l : Nat) (hl : l < 4) : Good 8330 (AB8.getD l #[]) (ab l) := by
   rw [AB8_get l hl]
-  exact good_ofFn (ab_lt l hl)
+  exact J27031.good_ofFn (ab_lt l hl)
 
 theorem slp8_rep : ∀ j < prog.length + 2,
     CFSG.KC.LQT.BW.Pf.Rep 8330 14 (S.TF j)
@@ -176,10 +175,10 @@ theorem rel : Rel D8 K := by
       NR_eq := rfl
       rpar := fun k hk => by
         change (bfsEnumL 8330 B RT8 600).1.getD k 0 = ER.par k
-        rw [rpar_eq]; exact CFSG.KD.He589203.getD_range_map _ hk
+        rw [rpar_eq]; exact getD_range_map _ hk
       rlab := fun k hk => by
         change (bfsEnumL 8330 B RT8 600).2.getD k 0 = ER.lab k
-        rw [rpar_eq]; exact CFSG.KD.He589203.getD_range_map _ hk
+        rw [rpar_eq]; exact getD_range_map _ hk
       lb := fun q hq => orbitLabels_of_orbCK rt_all r_orb q hq
       reps_eq := by
         change parseWords repsStr = _
@@ -208,8 +207,8 @@ theorem rel : Rel D8 K := by
         rw [vs_eq]
         refine List.Forall₂.cons ⟨rfl, rfl, fun i hi p _ => rfl, fun k hk => ?_⟩
           (List.Forall₂.cons ⟨rfl, rfl, fun i hi p _ => rfl, fun k hk => ?_⟩ List.Forall₂.nil)
-        · exact ⟨CFSG.KD.He589203.getD_range_map _ hk, CFSG.KD.He589203.getD_range_map _ hk⟩
-        · exact ⟨CFSG.KD.He589203.getD_range_map _ hk, CFSG.KD.He589203.getD_range_map _ hk⟩ }
+        · exact ⟨getD_range_map _ hk, getD_range_map _ hk⟩
+        · exact ⟨getD_range_map _ hk, getD_range_map _ hk⟩ }
 
 theorem chkK : chkAllK K IV HitV = true := by
   unfold chkAllK
@@ -229,7 +228,7 @@ noncomputable abbrev E (F : Nat) : Equiv.Perm (Fin 8330) :=
 theorem E_mem {F : Nat} (hF : nfValidK 5 HeC.LR F = true) :
     E F ∈ heP := by
   rw [heP_eq_originalSubgroup]
-  exact nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
+  exact nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
     (nfPtT_sound HeTc.tc hF).1
 
 theorem hF : nfValidK 5 HeC.LR (Mem.F 0) = true ∧ nfValidK 5 HeC.LR (Mem.F 1) = true := by
@@ -265,13 +264,10 @@ theorem gen0_eq : heGen 0 = unpack 8330 14 (HeC.S 0) := by
   rw [heGenArrs, getElem!_pos _ 0 (by simp), Array.getElem_ofFn] at h
   exact h
 
-theorem unpackGet {p x : Nat} (hx : x < 8330) : (unpack 8330 14 p)[x]! = pg 14 (mask 14) p x := by
-  rw [unpack, getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
 theorem t0_map (x : Fin 8330) :
     ((heGenPerm 0 x : Fin 8330) : Nat) = t0 x := by
   have h := rep_heGen (k := 0) (by norm_num) x
-  rw [← h, gen0_eq, unpackGet x.2]
+  rw [← h, gen0_eq, HeO16.unpackGet x.2]
   rfl
 
 theorem comm_pt (l : Nat) (hl : l < 2) : ∀ x ∈ [0, 1, 2, 3, 4],

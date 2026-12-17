@@ -108,7 +108,7 @@ theorem mem_omegaOrb_of_mem_omegaSetIn (h : Hyp83 V H T)
   have hcent := h.le_centralizer_kGen_of_not_mem_omegaOrb hOmH hΓ hΩ
   have hnorm : kGen V H T ≤ Subgroup.normalizer (U : Set G) :=
     (Subgroup.le_centralizer_iff.mp hcent).trans (Subgroup.centralizer_le_normalizer _)
-  have hUp : IsPGroup 2 ↥U := (isElemAbelian_of_mem_omegaSet h.elemAbelian hΓ).isPGroup
+  have hUp : IsPGroup 2 ↥U := (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hΓ).isPGroup
   exact hO (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hUK hnorm hUp)
 
 theorem inf_centralizer_kGen_eq_bot (h : Hyp83 V H T)

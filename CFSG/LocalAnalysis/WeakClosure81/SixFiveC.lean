@@ -35,7 +35,7 @@ theorem L0_isElemAbelian (h : Hyp65 n M V₀ V g) : IsElemAbelian 2 (L0Of M V₀
   have hZ : IsElemAbelian 2 (Z0Of M V₀ g) :=
     h.elemAbelian.mono (inf_le_left.trans h.le)
   have hY : IsElemAbelian 2 (YOf M V₀ g) :=
-    h.swap.elemAbelian.mono (inf_le_left.trans (conjSubgroup_mono h.le g))
+    h.swap.elemAbelian.mono (inf_le_left.trans (nineThree_conj_mono h.le g))
   rw [show L0Of M V₀ g = Z0Of M V₀ g ⊔ YOf M V₀ g from rfl]
   exact IsElemAbelian.sup_of_commute hZ hY fun a ha b hb => Z0_Y_comm h ha hb
 

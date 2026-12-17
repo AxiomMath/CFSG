@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1c
 import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
 import CFSG.Milestones.ASVolI.C31.J4NP.Orbit
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -16,23 +19,6 @@ open CFSG.Open Subgroup
 namespace P2251c
 
 variable {G : Type} [Group G]
-
-theorem not_dvd_card_of_isPGroup_two [Finite G] {H : Subgroup G} (hH : IsPGroup 2 H) {q : ℕ}
-    (hq : q.Prime) (hq2 : q ≠ 2) : ¬ q ∣ Nat.card H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hH.exists_card_eq
-  rw [hn]
-  exact fun h => hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
-
-theorem not_mem_of_orderOf_eq_three {O : Subgroup G} (hO : IsPGroup 2 O) {b : G}
-    (hb : orderOf b = 3) : b ∉ O := by
-  intro hbO
-  obtain ⟨k, hk⟩ := hO ⟨b, hbO⟩
-  have h : orderOf b ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  rw [hb] at h
-  have h3 := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at h3
 
 theorem exists_mem_centralizer_of_coset [Finite G] {O P₁ P₂ : Subgroup G} {p q : ℕ}
     [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hO : IsPGroup 2 O)
@@ -82,7 +68,7 @@ theorem exists_orderOf_three [Finite G] {L P₁ P₂ : Subgroup G} {p : ℕ} [Fa
   have hbc' : ((⟨b, hbL⟩ : ↥L) : Bar2 L) = ((⟨c, hcL⟩ : ↥L) : Bar2 L) := QuotientGroup.eq.2 hmem
   have hb1 : ((⟨b, hbL⟩ : ↥L) : Bar2 L) ≠ 1 := by
     rw [Ne, QuotientGroup.eq_one_iff]
-    exact fun h => not_mem_of_orderOf_eq_three hO hb (mem_map.2 ⟨⟨b, hbL⟩, h, rfl⟩)
+    exact fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two hO hb (mem_map.2 ⟨⟨b, hbL⟩, h, rfl⟩)
   have hord : orderOf ((⟨b, hbL⟩ : ↥L) : Bar2 L) = 3 := by
     have hdvd := orderOf_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ⟨b, hbL⟩
     rw [QuotientGroup.mk'_apply, Subgroup.orderOf_mk, hb] at hdvd
@@ -138,7 +124,7 @@ theorem exists_elemAbelian_of_list [Finite G] {M : Subgroup G} :
     ∀ Ls : List (Subgroup G), Ls.Nodup →
       (∀ L ∈ Ls, L ∈ calC M ∧ 3 ∣ Nat.card (Bar2 L) ∧ center (Bar2 L) = ⊥) →
       ∃ E : Subgroup G, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ Ls.length ∧ E ≤ ⨆ L ∈ Ls, L
-  | [], _, _ => ⟨⊥, CFSG.SectionRank.isElemAbelian_bot 3, by simp, bot_le⟩
+  | [], _, _ => ⟨⊥, PartOne.Section8.isElemAbelian_bot_aux 3, by simp, bot_le⟩
   | L :: Ls, hnd, hLs => by
     obtain ⟨hLnot, hnd'⟩ := List.nodup_cons.1 hnd
     obtain ⟨hL, hL3, hLZ⟩ := hLs L List.mem_cons_self
@@ -154,7 +140,7 @@ theorem exists_elemAbelian_of_list [Finite G] {M : Subgroup G} :
       (fun _ _ => mem_centralizer_iff.2 fun h hh => by rw [mem_bot.1 hh, one_mul, mul_one])
       bot_le (fun v hv => (hEL hv).1) hbL hb (fun u hu => by rw [mem_bot.1 hu]; simp)
       fun v hv => inv_mul_conj_mem_of_mem_centralizerMod (hEL hv) hbL
-    have haE' : a ∉ E := fun h => not_mem_of_orderOf_eq_three
+    have haE' : a ∉ E := fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) ha
       (mem_pCoreOf_of_mem_centralizerMod hLZ haL (hEL h))
     obtain ⟨hE', hE'c⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hE ha
@@ -185,7 +171,7 @@ theorem mem_normalizer_of_pRank_le [Finite G] {M K L : Subgroup G} (hK : K ∈ c
       3 ∣ Nat.card (Bar2 (L.map (MulAut.conj g).toMonoidHom)) ∧
       center (Bar2 (L.map (MulAut.conj g).toMonoidHom)) = ⊥ := by
     intro g hg
-    refine ⟨UC6S846.calC_map M _ (UC6S846.mem_normalizer_iff_map_conj.1 (le_normalizer hg)) hL,
+    refine ⟨UC6S846.calC_map M _ (sz32b_mem_normalizer_iff_map.1 (le_normalizer hg)) hL,
       hL3.trans (dvd_of_eq (Nat.card_congr (UC6S846.bar2Equiv
         (Subgroup.equivMapOfInjective L (MulAut.conj g).toMonoidHom
           (MulAut.conj g).injective)).toEquiv)),
@@ -193,7 +179,7 @@ theorem mem_normalizer_of_pRank_le [Finite G] {M K L : Subgroup G} (hK : K ∈ c
     rw [UC6S846.card_center_bar2_map, hLZ, card_bot]
   have hKc : ∀ g ∈ M, K ≠ L.map (MulAut.conj g).toMonoidHom := fun g hg h => hKL <|
     map_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-      ((UC6S846.mem_normalizer_iff_map_conj.1 (hMK hg)).trans h)
+      ((sz32b_mem_normalizer_iff_map.1 (hMK hg)).trans h)
   have hx2 : x ^ 2 ∉ normalizer (L : Set G) := by
     intro h
     obtain ⟨m, hm⟩ := hx
@@ -202,9 +188,9 @@ theorem mem_normalizer_of_pRank_le [Finite G] {M K L : Subgroup G} (hK : K ∈ c
         one_mul]
     exact hxN (e ▸ pow_mem h (m + 1))
   have hne1 : L ≠ L.map (MulAut.conj x).toMonoidHom :=
-    fun h => hxN (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+    fun h => hxN (sz32b_mem_normalizer_iff_map.2 h.symm)
   have hne2 : L ≠ L.map (MulAut.conj (x ^ 2)).toMonoidHom :=
-    fun h => hx2 (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+    fun h => hx2 (sz32b_mem_normalizer_iff_map.2 h.symm)
   have hne12 : L.map (MulAut.conj x).toMonoidHom ≠ L.map (MulAut.conj (x ^ 2)).toMonoidHom := by
     intro h
     have h' := CFSG.ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff.1 h
@@ -261,7 +247,7 @@ theorem mem_centralizer_of_isCyclic [Finite G] {R L : Subgroup G} (hR : IsPGroup
       exact mem_zpowers _
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h
     exact mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
-  rcases CFSG.Semidihedral.GL2Recognition.SharpFourM11.eq_of_mem_zpowers_of_pow_three ha3 hmem
+  rcases mem_zpowers_cube ha3 hmem
     with h | h | h
   · rw [h, orderOf_one] at hord
     norm_num at hord

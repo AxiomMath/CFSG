@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryMain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,8 +90,8 @@ theorem pieceCards_of_graphKindModelInput {κ : Sp6Kind} (hκF : κ ≠ .field) 
     (hM : GraphKindModelInput κ) [Finite K] {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f)
     (e : L ≃* adjointGroup .F4 K) {N : AmalgamNeighbour} (hN : N ≠ .X') (h : HR8Kind e t f N κ) :
     neighbourPieceCards e N = pieceOrders κ (2 ^ f) := by
-  have : CharP K 2 := charP_two_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow hw.card_eq
+  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   cases N with
   | X =>
     obtain ⟨M, _, ι, Φ, hE, -, hA, h₂, h₃, hP⟩ :=

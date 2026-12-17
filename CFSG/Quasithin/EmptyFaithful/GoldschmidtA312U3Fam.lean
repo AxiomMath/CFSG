@@ -5,13 +5,14 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.A38c15Core
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuPerf
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.A312U3
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native.A312L CFSG.Quasithin.A38c15
-open CFSG.Quasithin.A312Ru (nonabelian_of_simple)
 
 theorem exists_hom_alt6_of_isHat {K : Type} [Group K]
     (h : IsHat K (alternatingGroup (Fin 6))) :
@@ -26,13 +27,6 @@ theorem exists_hom_alt6_of_isHat {K : Type} [Group K]
   rw [hker]
   exact Group.isSolvable_of_comm fun a b => Subtype.ext
     ((Subgroup.mem_center_iff.mp b.2) a.1)
-
-theorem alt6_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    decide
-  exact nonabelian_of_simple (by rw [hcard]; norm_num)
 
 theorem lFamily_block {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {blocks : ∀ (K : Type) [Group K], Prop}
@@ -74,6 +68,6 @@ theorem lFamily_block {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X
     exact ⟨lFamily_eq_perfectCore hB hnab f hf hker, Or.inl ⟨hSL, hp5⟩⟩
   · obtain ⟨f, hf, hker⟩ := hblk _ hbl
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-    exact ⟨lFamily_eq_perfectCore hB alt6_nonabelian f hf hker, Or.inr hbl⟩
+    exact ⟨lFamily_eq_perfectCore hB LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian f hf hker, Or.inr hbl⟩
 
 end CFSG.Quasithin.A312U3

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.TitsCoverForms
 public import Batteries.Data.Nat.Bitwise.Lemmas
 public import Mathlib.Data.LawfulXor.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -19,13 +20,6 @@ private def Lead (piv : Array ℕ) : Prop :=
 
 private def InSpan (M : ℕ) (piv : Array ℕ) (x : ℕ) : Prop :=
   ∃ b : ℕ → Bool, comb piv b M = x
-
-private theorem xor_xor_xor_comm (a b c d : ℕ) :
-    (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
 
 private theorem getElem!_eq_zero {piv : Array ℕ} {k : ℕ} (hk : piv.size ≤ k) : piv[k]! = 0 :=
   getElem!_neg piv k (Nat.not_lt.2 hk)
@@ -89,7 +83,7 @@ private theorem comb_xor (piv : Array ℕ) (b c : ℕ → Bool) :
   | 0 => by simp [comb]
   | n + 1 => by
     simp only [comb]
-    rw [xor_xor_xor_comm, sel_xor, comb_xor piv b c n]
+    rw [xor_xor_xor, sel_xor, comb_xor piv b c n]
 
 private theorem comb_false (piv : Array ℕ) : ∀ n, comb piv (fun _ => false) n = 0
   | 0 => by simp only [comb]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152Y26
 public import CFSG.Quasithin.EmptyFaithful.S152Y10
 public import CFSG.Quasithin.EmptyFaithful.S152Y25
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,25 +16,6 @@ open scoped commutatorElement
 namespace S152Y
 
 variable {G : Type} [Group G] [Finite G] {T Mc M : Subgroup G}
-
-theorem inf_pCoreOf_le_pCoreOf {X : Subgroup G} (hXM : X ≤ M) :
-    X ⊓ pCoreOf 2 M ≤ pCoreOf 2 X := by
-  refine BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
-  · intro x hx
-    exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx, BorelTits.le_normalizer_pCoreOf 2 M (hXM hx)⟩
-  · exact (BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right
-
-theorem eq_one_of_odd_two_power {B : Type*} [Group B] {x : B} (ho : Odd (orderOf x)) {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · exfalso
-    rw [hj, pow_succ] at ho
-    exact (Nat.not_even_iff_odd.mpr ho) (by simp)
 
 theorem not_le_Mc {Y₁ : Subgroup G}
     (hRY : rcOf Mc M ≤ Subgroup.normalizer (Y₁ : Set G))
@@ -58,8 +41,8 @@ theorem not_le_Mc {Y₁ : Subgroup G}
   have hmk : (QuotientGroup.mk ⟨y * r * y⁻¹ * r⁻¹, hcM⟩ : OTwoQuot M) = 1 := by
     obtain ⟨k, hk⟩ := (BorelTits.pCoreOf_isPGroup 2 (Mc ⊓ M)) ⟨_, hc1⟩
     have hk' : (y * r * y⁻¹ * r⁻¹) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    refine eq_one_of_odd_two_power (hodd _ (mem_imageOTwoQuot_iff.mpr ⟨_, hcM, hc2, rfl⟩))
-      (k := k) ?_
+    refine eq_one_of_odd_orderOf (hodd _ (mem_imageOTwoQuot_iff.mpr ⟨_, hcM, hc2, rfl⟩))
+      (n := k) ?_
     rw [← QuotientGroup.mk_pow]
     have : (⟨y * r * y⁻¹ * r⁻¹, hcM⟩ : ↥M) ^ 2 ^ k = 1 := Subtype.ext hk'
     rw [this]
@@ -135,7 +118,7 @@ theorem inf_centralizer_eq_pCoreOf {Y₁ : Subgroup G} (hY₁ : Y₁ ≤ M)
         imageOTwoQuot M Y₁ ⊓ (piStar h).ker :=
       ⟨mem_imageOTwoQuot_iff.mpr ⟨y, hyM, hy.1, rfl⟩, (piStar_mk_eq_one_iff h hyM).mpr hy.2⟩
     rw [hK, Subgroup.mem_bot] at hu
-    exact inf_pCoreOf_le_pCoreOf hY₁ ⟨hy.1, (mk_eq_one_iff_mem_pCoreOf ⟨y, hyM⟩).mp hu⟩
+    exact C24Pf.inf_pCoreOf_le hY₁ ⟨hy.1, (mk_eq_one_iff_mem_pCoreOf ⟨y, hyM⟩).mp hu⟩
   · intro z hz
     have hzY : z ∈ Y₁ := BorelTits.pCoreOf_le 2 Y₁ hz
     have hzM : z ∈ M := hY₁ hzY
@@ -143,8 +126,8 @@ theorem inf_centralizer_eq_pCoreOf {Y₁ : Subgroup G} (hY₁ : Y₁ ≤ M)
     obtain ⟨k, hk⟩ := (BorelTits.pCoreOf_isPGroup 2 Y₁) ⟨z, hz⟩
     have hz2 : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hmk : (QuotientGroup.mk ⟨z, hzM⟩ : OTwoQuot M) = 1 := by
-      refine eq_one_of_odd_two_power (hodd _ (mem_imageOTwoQuot_iff.mpr ⟨z, hzM, hzY, rfl⟩))
-        (k := k) ?_
+      refine eq_one_of_odd_orderOf (hodd _ (mem_imageOTwoQuot_iff.mpr ⟨z, hzM, hzY, rfl⟩))
+        (n := k) ?_
       rw [← QuotientGroup.mk_pow]
       have : (⟨z, hzM⟩ : ↥M) ^ 2 ^ k = 1 := Subtype.ext hz2
       rw [this]

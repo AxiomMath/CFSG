@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerChar
 import CFSG.Monster.B.GSide.TriangleHom1782
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.EvenSmallLie.TwoE6.Stroth23Inner
 
 open Subgroup CFSG.Monster CFSG.Monster.B CFSG.Monster.B.GSide CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Amalgam
-
-theorem commute_inv_mul_of_conj_eq {X : Type*} [Group X] {w k₀ k : X}
-    (h : k₀ * k * k₀⁻¹ = w * k * w⁻¹) : Commute (w⁻¹ * k₀) k := by
-  calc w⁻¹ * k₀ * k = w⁻¹ * (k₀ * k * k₀⁻¹) * k₀ := by group
-    _ = w⁻¹ * (w * k * w⁻¹) * k₀ := by rw [h]
-    _ = k * (w⁻¹ * k₀) := by group
 
 theorem mem_HS_of_centralizes (j : Fin 2) {k : Shat} (hk : k ∈ triKer j)
     (hc : ∀ x ∈ triKer j, x ∈ HS → Commute k x) : k ∈ HS := by
@@ -36,7 +31,7 @@ theorem clabelS_mem_triKer_HS (j : Fin 2) {v : CVert}
 theorem conj_clabelS_of_mem_triKer {j : Fin 2} {w : Shat} (hw : w ∈ triKer j) {v : CVert}
     (hv : v ∈ ({cv0, cw0, cu j} : Set CVert)) : w * clabelS v * w⁻¹ = clabelS v := by
   have h1 : cvMul v w⁻¹ = v := cvMul_inv_of_eq (fix_of_mem_triKer hw hv)
-  have h2 := GSide.clabelS_cvMul v w⁻¹
+  have h2 := Amalgam.clabelS_cvMul v w⁻¹
   rw [h1, inv_inv] at h2
   exact h2.symm
 

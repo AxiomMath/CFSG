@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2C2a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitMacWilliams
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public noncomputable section
 
@@ -82,7 +84,7 @@ theorem qc_conj_tbeta (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerInput)
     exact hs.beta.not_mem (by
       have e : β₀ = t⁻¹ * (t * β₀) := by group
       rw [e, this, mul_one]
-      exact inv_mem (mem_sup_left (mem_zpowers t)))
+      exact inv_mem (Subgroup.mem_sup_left (mem_zpowers t)))
   · exfalso
     have : t * β₀ = z := by
       have h' : n * (t * β₀) * n⁻¹ = n * z * n⁻¹ := by rw [h, hz]
@@ -90,7 +92,7 @@ theorem qc_conj_tbeta (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerInput)
     exact hs.beta.not_mem (by
       have e : β₀ = t⁻¹ * (t * β₀) := by group
       rw [e, this]
-      exact mul_mem (inv_mem (mem_sup_left (mem_zpowers t))) (mem_sup_right hs.setup.z_mem))
+      exact mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers t))) (Subgroup.mem_sup_right hs.setup.z_mem))
   · exact Or.inl h
   · exact Or.inr (by rw [h]; group)
 
@@ -103,7 +105,7 @@ theorem false_of_not_isSylowOf_two
   obtain ⟨-, -, hWS, hST2⟩ := hc.qc_structure hKF hSV
   obtain ⟨hWV, -⟩ := hc.qc_relIndex hKF hSV
   have hST := hc.qc_S_ne hKF hSV
-  obtain ⟨𝒮, h𝒮, hV𝒮⟩ := exists_isSylowOf_ge hs.sylow_V.isPGroup (le_top : V ≤ ⊤)
+  obtain ⟨𝒮, h𝒮, hV𝒮⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hs.sylow_V.isPGroup (le_top : V ≤ ⊤)
   have hne : V ≠ 𝒮 := fun h => hV (h ▸ h𝒮)
   have h𝒮β : 𝒮 ⊓ centralizer ({β₀} : Set X) = W :=
     hc.sylow.eq_of_le (le_inf (hWV.trans hV𝒮) hc.sylow.le) inf_le_right
@@ -127,7 +129,7 @@ theorem false_of_not_isSylowOf_two
   have hP2 : IsPGroup 2 ↥(𝒮 ⊓ normalizer (V : Set X)) := h𝒮.isPGroup.to_le inf_le_left
   have h2V : 2 * Nat.card V ≤ Nat.card ↥(𝒮 ⊓ normalizer (V : Set X)) := by
     obtain ⟨n, hn, hnV, hnN⟩ :=
-      L415.exists_mem_normalizer_of_lt h𝒮.isPGroup (lt_of_le_of_ne hV𝒮 hne)
+      RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt h𝒮.isPGroup (lt_of_le_of_ne hV𝒮 hne)
     have hlt : Nat.card V < Nat.card ↥(𝒮 ⊓ normalizer (V : Set X)) := by
       refine lt_of_le_of_ne (Subgroup.card_le_of_le hVP) fun h => hnV ?_
       rw [Subgroup.eq_of_le_of_card_ge hVP h.ge]

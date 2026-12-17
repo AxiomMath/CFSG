@@ -15,32 +15,16 @@ private lemma pff_foldl_add_zeros (n : ℕ) :
   | zero => rfl
   | succ n ih => rw [List.replicate_succ, List.foldl_cons]; simpa using ih
 
-private lemma pff_dot_add (P : Pt) (f x y : P.V) :
-    P.dot f (x + y) = P.dot f x + P.dot f y := by
-  simp only [Pt.dot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
-
-private lemma pff_dot_sub (P : Pt) (f x y : P.V) :
-    P.dot f (x - y) = P.dot f x - P.dot f y := by
-  simp only [Pt.dot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-private lemma pff_dot_smul (P : Pt) (f x : P.V) (a : ZMod P.p) :
-    P.dot f (a • x) = a * P.dot f x := by
-  simp only [Pt.dot, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
 private noncomputable def pff_reflLM (P : Pt) [Fact P.p.Prime] (r : Refl) :
     P.V →ₗ[ZMod P.p] P.V where
   toFun w := w - P.dot (P.vec r.f) w • P.vec r.h
   map_add' x y := by
     ext i
-    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, pff_dot_add]
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, tnw_dot_add]
     ring
   map_smul' a x := by
     ext i
-    simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, RingHom.id_apply, pff_dot_smul]
+    simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, RingHom.id_apply, tnw_dot_smul]
     ring
 
 private lemma pff_reflLM_involutive (P : Pt) [Fact P.p.Prime] (hwf : P.WF) (r : Refl)
@@ -50,7 +34,7 @@ private lemma pff_reflLM_involutive (P : Pt) [Fact P.p.Prime] (hwf : P.WF) (r : 
   have hd : P.dot (P.vec r.f) (P.vec r.h) = 2 := hwf r hr
   have h2 : P.dot (P.vec r.f) (w - P.dot (P.vec r.f) w • P.vec r.h)
       = -(P.dot (P.vec r.f) w) := by
-    rw [pff_dot_sub, pff_dot_smul, hd]
+    rw [tnw_dot_sub, tnw_dot_smul, hd]
     ring
   show (w - P.dot (P.vec r.f) w • P.vec r.h)
       - P.dot (P.vec r.f) (w - P.dot (P.vec r.f) w • P.vec r.h) • P.vec r.h = w
@@ -64,93 +48,9 @@ private lemma pff_reflLE_apply (P : Pt) [Fact P.p.Prime] (hwf : P.WF) (r : Refl)
     (hr : r ∈ P.gens) (v : P.V) :
     pff_reflLE P hwf r hr v = v - P.dot (P.vec r.f) v • P.vec r.h := rfl
 
-private lemma pff_lin_ext_unit (P : Pt) [Fact P.p.Prime] {W : Type*} [AddCommMonoid W]
-    [Module (ZMod P.p) W] {f g : P.V →ₗ[ZMod P.p] W}
-    (h : ∀ j : Fin P.D, f (P.vec (P.unit j)) = g (P.vec (P.unit j))) : f = g := by
-  apply LinearMap.ext
-  intro z
-  have hz : z = ∑ j : Fin P.D, z j • Pi.single j (1 : ZMod P.p) := by
-    funext i
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single i]
-    · rw [Pi.single_eq_same]; ring
-    · intro k _ hk
-      rw [Pi.single_apply, ite_eq_right (Ne.symm hk), mul_zero]
-    · intro hi
-      exact absurd (Finset.mem_univ i) hi
-  rw [hz]
-  simp only [map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← Pt.vec_unit P j]
-  exact congrArg (fun w => z j • w) (h j)
-
-private lemma pff_le_ext_unit (P : Pt) [Fact P.p.Prime] {f g : P.V ≃ₗ[ZMod P.p] P.V}
-    (h : ∀ j : Fin P.D, f (P.vec (P.unit j)) = g (P.vec (P.unit j))) : f = g := by
-  have hlm : (f : P.V →ₗ[ZMod P.p] P.V) = (g : P.V →ₗ[ZMod P.p] P.V) := by
-    apply pff_lin_ext_unit P
-    exact h
-  apply LinearEquiv.ext
-  intro z
-  exact congrFun (congrArg (fun m : P.V →ₗ[ZMod P.p] P.V => (m : P.V → P.V)) hlm) z
-
-private lemma pff_le_eq_one_of_unit (P : Pt) [Fact P.p.Prime] (f : P.V ≃ₗ[ZMod P.p] P.V)
-    (h : ∀ j : Fin P.D, f (P.vec (P.unit j)) = P.vec (P.unit j)) : f = 1 := by
-  apply pff_le_ext_unit P
-  intro j
-  rw [h j]
-  rfl
-
-private lemma pff_applyWord_append (P : Pt) (x y : Word) (v : Vec) :
-    P.applyWord (x ++ y) v = P.applyWord x (P.applyWord y v) := by
-  simp only [Pt.applyWord, List.foldr_append]
-
 private lemma pff_applyWord_singleton (P : Pt) (k : Nat) (v : Vec) (hk : k < P.gens.length) :
     P.applyWord [k] v = P.applyRefl (P.gens[k]'hk) v := by
   simp only [Pt.applyWord, List.foldr_cons, List.foldr_nil, List.getElem?_eq_getElem hk]
-
-private lemma pff_wordOK_reverse (P : Pt) (w : Word) (hw : P.wordOK w = true) :
-    P.wordOK w.reverse = true := by
-  simpa only [Pt.wordOK, List.all_reverse] using hw
-
-private lemma pff_vec_applyRefl_eq (P : Pt) [Fact P.p.Prime] (r : Refl) (a b : Vec)
-    (h : P.vec a = P.vec b) : P.vec (P.applyRefl r a) = P.vec (P.applyRefl r b) := by
-  rw [Pt.vec_applyRefl, Pt.vec_applyRefl, h]
-
-private lemma pff_applyRefl_invol (P : Pt) [Fact P.p.Prime] (hwf : P.WF) (r : Refl)
-    (hr : r ∈ P.gens) (v : Vec) :
-    P.vec (P.applyRefl r (P.applyRefl r v)) = P.vec v := by
-  rw [Pt.vec_applyRefl P r (P.applyRefl r v), Pt.vec_applyRefl P r v]
-  have hd : P.dot (P.vec r.f) (P.vec v - P.dot (P.vec r.f) (P.vec v) • P.vec r.h)
-      = -(P.dot (P.vec r.f) (P.vec v)) := by
-    rw [pff_dot_sub, pff_dot_smul, hwf r hr]; ring
-  rw [hd, neg_smul, sub_neg_eq_add, sub_add_cancel]
-
-private lemma pff_applyWord_reverse_inv (P : Pt) [Fact P.p.Prime] (hwf : P.WF) :
-    ∀ (w : Word), P.wordOK w = true →
-      ∀ v : Vec, P.vec (P.applyWord w (P.applyWord w.reverse v)) = P.vec v := by
-  intro w
-  induction w with
-  | nil =>
-      intro _ v
-      simp only [Pt.applyWord, List.reverse_nil, List.foldr_nil]
-  | cons i w ih =>
-      intro hw v
-      have hw' : ∀ x ∈ i :: w, decide (x < P.gens.length) = true :=
-        List.all_eq_true.mp (by simpa only [Pt.wordOK] using hw)
-      have hir : i < P.gens.length := by simpa using hw' i (by simp)
-      have hwt : P.wordOK w = true := by
-        apply List.all_eq_true.mpr
-        intro x hx
-        exact hw' x (List.mem_cons_of_mem i hx)
-      have hword : P.applyWord (i :: w) (P.applyWord (i :: w).reverse v)
-          = P.applyRefl (P.gens[i]'hir)
-              (P.applyWord w (P.applyWord w.reverse (P.applyRefl (P.gens[i]'hir) v))) := by
-        rw [List.reverse_cons, pff_applyWord_append]
-        simp only [Pt.applyWord, List.foldr_cons, List.foldr_nil, List.getElem?_eq_getElem hir]
-      rw [hword, pff_vec_applyRefl_eq P (P.gens[i]'hir) _ _
-          (ih hwt (P.applyRefl (P.gens[i]'hir) v)),
-        pff_applyRefl_invol P hwf _ (List.getElem_mem hir) v]
 
 private lemma pff_range_map_getD_lt {D p : ℕ} (F : ℕ → ℕ) (hF : ∀ i, i < D → F i < p)
     (hp : 0 < p) (k : ℕ) : (((List.range D).map F).getD k 0) < p := by
@@ -292,11 +192,11 @@ theorem verifyC_sound {Q : SPt} [Fact Q.pt.p.Prime] (hwf : Q.pt.WF) {c : CWit} (
   let ht : P.V := ψ (P.vec rjC.h)
   let αt : Module.Dual (ZMod P.p) P.V :=
     { toFun := fun w => P.dot (P.vec rjC.f) (δ w)
-      map_add' := by intro x y; rw [map_add, pff_dot_add]
+      map_add' := by intro x y; rw [map_add, tnw_dot_add]
       map_smul' := by
         intro a x
         rw [map_smul]
-        simpa [smul_eq_mul] using pff_dot_smul P (P.vec rjC.f) (δ x) a }
+        simpa [smul_eq_mul] using tnw_dot_smul P (P.vec rjC.f) (δ x) a }
   have hconj : ∀ w, (ψ * rj * ψ⁻¹) w = w - αt w • ht := by
     intro w
     rw [hψinv]
@@ -335,7 +235,7 @@ theorem verifyC_sound {Q : SPt} [Fact Q.pt.p.Prime] (hwf : Q.pt.WF) {c : CWit} (
     show ψ (rj (δ (rj' (P.vec (P.unit i))))) = _
     rw [hs4]
     congr 1
-    rw [pff_applyWord_append, pff_applyWord_append, pff_applyWord_append]
+    rw [LaneSound.applyWord_append, LaneSound.applyWord_append, LaneSound.applyWord_append]
   have ht1 : δ (P.vec (P.unit i)) = P.vec (P.applyWord c.psi.reverse (P.unit i)) := by
     rw [hδ]
   have ht2 : rj (δ (P.vec (P.unit i)))
@@ -356,7 +256,7 @@ theorem verifyC_sound {Q : SPt} [Fact Q.pt.p.Prime] (hwf : Q.pt.WF) {c : CWit} (
     show rj' (ψ (rj (δ (P.vec (P.unit i))))) = _
     rw [ht4]
     congr 1
-    rw [pff_applyWord_append, pff_applyWord_append, pff_applyWord_append]
+    rw [LaneSound.applyWord_append, LaneSound.applyWord_append, LaneSound.applyWord_append]
   have hcomm : ψ * rj * ψ⁻¹ * rj' ≠ rj' * (ψ * rj * ψ⁻¹) := by
     intro heq
     have hvec : P.vec (P.applyWord ((c.psi ++ [c.j] ++ c.psi.reverse) ++ [c.j']) (P.unit i))

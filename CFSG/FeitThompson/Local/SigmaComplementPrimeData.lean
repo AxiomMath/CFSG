@@ -134,7 +134,7 @@ theorem FNI_sigma_complement_prime_data
     intro r hr hd
     obtain ⟨hdM, hrσ⟩ := (hπE r hr).1 hd
     have hfac : (Nat.card ↥E).factorization r = (Nat.card ↥M).factorization r := by
-      rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
         Nat.factorization_eq_zero_of_not_dvd (hnotdvdS r hr hrσ), zero_add]
     refine ⟨elementaryAbelianPRank_eq_of_le_of_factorization_eq hr hEM hfac, ?_⟩
     by_contra h3

@@ -43,7 +43,7 @@ theorem eval_homogeneousComponent_eq_zero [Infinite k] {σ : Type*} [Fintype σ]
       eval_smul_of_isHomogeneous (homogeneousComponent_isHomogeneous e f), mul_comm]
   have hcoeff := congrArg (fun q : Polynomial k => q.coeff n) hQ
   simp only [Q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply, Polynomial.coeff_zero,
-    Finset.sum_ite_eq', Finset.mem_range] at hcoeff
+    Finset.sum_ite_eq, Finset.mem_range] at hcoeff
   rwa [ite_eq_left (Nat.lt_succ_of_le hn)] at hcoeff
 
 theorem IsZariskiClosed.exists_isHomogeneous [Infinite k] {V : Type v} [AddCommGroup V]

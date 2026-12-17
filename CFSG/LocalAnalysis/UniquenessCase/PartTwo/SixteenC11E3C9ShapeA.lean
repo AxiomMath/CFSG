@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Recognition.LyonsAmalgamExtAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupAlmostSimple
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem s1611e3_inFGroup_of_normal_simple_l3 {A : Type} [Group A] [Finite A]
     (hshape : IsL3 ↥L 1) : InFGroup 2 A := by
   have hm : CFSG.Open.pRank 2 (⊤ : Subgroup A) ≤ 2 := by
     have hinj : Function.Injective (MulAut.conjNormal : A →* MulAut ↥L) :=
-      CFSG.Sporadic.Recognition.LyonsSims.conjNormal_injective_of_centralizer_eq_bot L hC
+      conjNormal_injective_of_centralizer L hC
     refine (CFSG.SectionRank.pRank_top_le_of_injective (by norm_num) _ hinj).trans ?_
     refine CFSG.SectionRank.pRank_le (by norm_num) ?_
     intro E _ hE
@@ -47,7 +50,7 @@ theorem s1611e3_inFGroup_quot_of_normal_simple_l3 {N : Type} [Group N] [Finite N
     push Not at h
     exact hperf.not_isMulCommutative ↥L ⟨⟨fun a b => h a b⟩⟩
   have hcenter : Subgroup.center ↥L = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hLC : L ⊓ C = ⊥ := by
     rw [hC]
     refine le_bot_iff.mp ?_
@@ -146,7 +149,7 @@ theorem s1611e3_cFAutInFGroup_of_shapeL3 {Q : Type} [Group Q] [Finite Q] (S : Su
     CFAutInFGroup 2 Q S := by
   intro X hX hXne hmin hnc L hL
   have hshapeL : IsL3 ↥L 1 := hshape X hX hXne hmin hnc L hL
-  have hsimpleL : IsSimpleGroup ↥L := isSimpleGroup_of_isL3 hshapeL
+  have hsimpleL : IsSimpleGroup ↥L := s168e3_isSimpleGroup_of_isL3 hshapeL
   have hperfL : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   let N : Subgroup Q := F12.autNL S L
   let Lq : Subgroup ↥N := L.subgroupOf N

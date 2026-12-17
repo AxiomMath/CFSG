@@ -1,9 +1,34 @@
 module
 
-public import Certificates.Kernel.Fi23Y.Sound
 import Certificates.Kernel.Fi23Y.ChkE
 import Certificates.Kernel.Fi23Y.ChkC
 import Certificates.Kernel.Fi23O4.Glue
+import Certificates.Kernel.Fi23Y.KSFacts
+public import CFSG.Blueprint.MatrixSeedIdentification
+public import CFSG.F3.SepSpec
+public import CFSG.Foundations.Basic
+public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Pair
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Roots
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi23Facts
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSLP
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Perm.ChainSpec
+public import CFSG.Sporadic.Fi23.SlpSpec
+public import CFSG.Sporadic.Th.OrbitSpec
+public import Certificates.Certificate9206
+public meta import Certificates.Data.CFSGNative.Fi23.Certificate
+public import Certificates.Data.CFSGNative.Schreier.SetOrbit
+public import Certificates.Kernel.Fi23K.Card
+public import Certificates.Kernel.Fi23K.Chain
+public import Certificates.Kernel.Fi23Y.ChkDefs
+public import Certificates.Kernel.Sporadic.Fi23Br.Words
 
 public section
 
@@ -45,7 +70,7 @@ theorem ent_all : ∀ i < 3, ∀ r < 96, entY CFSG.KD.Fi23Y.GL TR CD FW i r = tr
 
 theorem facts_Xc :
     Fi23CensusFactsOn Xc :=
-  facts_of_K roots_all.1 roots_all.2 cen_all ent_all
+  KSF.facts_of_checks roots_all.1 roots_all.2 cen_all ent_all
 
 theorem closure_gens_eq :
     Subgroup.closure (CFSG.RankThree.Native.permsA 31671 fi23Gens) = Xc := by
@@ -60,10 +85,10 @@ theorem closure_gens_eq :
     interval_cases k
     · change CFSG.Monster.B.Co2.permOfArr 31671 (orbLit.alpha.map UInt32.toNat) ∈ Xc
       rw [CFSG.RankThree.Native.permOfArr_eq_of_rep CertificateChecks.KernelFi23O4.rep_alpha]
-      exact CertificateChecks.KernelFi23R.phiX_mem' _
+      exact KernelFi23M.phiX_mem _
     · change CFSG.Monster.B.Co2.permOfArr 31671 (orbLit.beta.map UInt32.toNat) ∈ Xc
       rw [CFSG.RankThree.Native.permOfArr_eq_of_rep CertificateChecks.KernelFi23O4.rep_beta]
-      exact CertificateChecks.KernelFi23R.phiX_mem' _
+      exact KernelFi23M.phiX_mem _
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_Xc_eq, ← fi23P_eq_closure_permsA, card_fi23P]
 

@@ -21,7 +21,7 @@ theorem fsu_conj_structure {T L I : Subgroup G} (hF : FSU G T L I) (h37 : A37For
   have hLc : L ∈ cComp (L ⊔ T) := hloc.2.1
   have htX : t ∈ L ⊔ T := Subgroup.mem_sup_right htT
   have hLt : conjSub t L ∈ cComp (L ⊔ T) := map_conj_mem_cComp hLc htX
-  have hne : L ≠ conjSub t L := fun h => htL (A38.map_conj_eq_iff.mp h.symm)
+  have hne : L ≠ conjSub t L := fun h => htL (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have h2 := lemma_1_2_1_two hF.qtke hF.simple hF.nonabelian h37 hX2 hLc hLt hne
   have h3 := lemma_1_2_1_three hF.qtke hF.simple hF.nonabelian h37 h38 hX2 hLc
   rcases h3 with hN | ⟨hcard, -⟩

@@ -170,7 +170,7 @@ theorem exists_twE6Coord
     rw [ggLAut_apply]
     congr 2
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe, hll', inv_inv]
+    rw [nmh_coe, hll', inv_inv]
   have hker' : ∀ b ∈ Bs, u b = 0 ↔ b ∈ Subgroup.zpowers x := by
     intro b hb
     rw [hkeru b hb, MonoidHom.comp_apply]

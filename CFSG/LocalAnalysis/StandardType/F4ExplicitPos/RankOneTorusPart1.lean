@@ -57,16 +57,6 @@ theorem rootGroup_neg_single_eq
   rfl
 
 omit [CharP K 2] in
-theorem xPar_single_eq
-    (F : RootOperatorFamily Tag.F4) (i : Fin Tag.F4.rank) (c : K) :
-    xPar F (Pi.single i 1) c = F.eltElement (simpleRoot Tag.F4 i) c := by
-  classical
-  rw [show xPar F (Pi.single i 1) c =
-      F.eltElement ⟨Pi.single i 1, isRoot_single Tag.F4 i⟩ c from
-    dite_eq_left (isRoot_single Tag.F4 i)]
-  rfl
-
-omit [CharP K 2] in
 theorem xPar_neg_single_eq
     (F : RootOperatorFamily Tag.F4) (i : Fin Tag.F4.rank) (c : K) :
     xPar F (-Pi.single i 1) c = F.eltElement (-simpleRoot Tag.F4 i) c := by
@@ -351,13 +341,6 @@ theorem torus_commute
   obtain ⟨t, rfl⟩ := (MonoidHom.mem_range.1 hg)
   obtain ⟨u, rfl⟩ := (MonoidHom.mem_range.1 hh)
   exact Subtype.ext (torusElt_mul_comm i j t u)
-
-theorem zpow_finset_sum' {G : Type*} [CommGroup G] (a : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih => rw [Finset.sum_insert hx, Finset.prod_insert hx, zpow_add, ih]
 
 end CFSG.StandardType.F4ExplicitPos.RankOneTorus
 end

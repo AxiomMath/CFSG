@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.M11Local.Sound
 public import Certificates.Data.ONanSmallM11
 public import CFSG.GH74.KGroups.M11
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction.OfStabilizer
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -25,7 +27,7 @@ theorem evalW_mem (w : List Bool) : evalW m11gA m11gB w ∈ NativeSporadic.M11 :
 theorem m11_free :
     ∀ g ∈ NativeSporadic.M11, g 0 = 0 → g 1 = 1 → g 2 = 2 → g 3 = 3 → g = 1 := by
   intro g hg h0 h1 h2 h3
-  have hQ := M11.Q_ok
+  have hQ := CertificateChecks.KernelMisc.M11C.valid
   have hbase : M11.Q.base.toList = [1, 0, 2, 3] := rfl
   have hmem : g ∈ M11.Q.levelSubgroup M11.Q.baseCount := by
     rw [M11.Q.mem_levelSubgroup_iff hQ M11.Q.baseCount le_rfl]
@@ -36,49 +38,6 @@ theorem m11_free :
     exacts [h1, h0, h2, h3]
   rw [M11.Q.levelSubgroup_terminal_eq_bot hQ] at hmem
   exact Subgroup.mem_bot.1 hmem
-
-theorem exists_smul_four_of_card {G : Subgroup (Equiv.Perm (Fin 11))} (hcard : Nat.card G = 7920)
-    (hfree : ∀ g ∈ G, g 0 = 0 → g 1 = 1 → g 2 = 2 → g 3 = 3 → g = 1) :
-    ∀ u v w z : Fin 11, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
-      ∃ g : G, g • (0 : Fin 11) = u ∧ g • (1 : Fin 11) = v ∧ g • (2 : Fin 11) = w ∧
-        g • (3 : Fin 11) = z := by
-  classical
-  let c : Fin 4 ↪ Fin 11 := Fin.castLEEmb (by norm_num)
-  let f : G → (Fin 4 ↪ Fin 11) := fun g => c.trans (g : Equiv.Perm (Fin 11)).toEmbedding
-  have hfinj : Function.Injective f := by
-    intro g h hgh
-    have h0 : (g : Equiv.Perm (Fin 11)) 0 = (h : Equiv.Perm (Fin 11)) 0 :=
-      DFunLike.congr_fun hgh 0
-    have h1 : (g : Equiv.Perm (Fin 11)) 1 = (h : Equiv.Perm (Fin 11)) 1 :=
-      DFunLike.congr_fun hgh 1
-    have h2 : (g : Equiv.Perm (Fin 11)) 2 = (h : Equiv.Perm (Fin 11)) 2 :=
-      DFunLike.congr_fun hgh 2
-    have h3 : (g : Equiv.Perm (Fin 11)) 3 = (h : Equiv.Perm (Fin 11)) 3 :=
-      DFunLike.congr_fun hgh 3
-    have hmem : (h : Equiv.Perm (Fin 11))⁻¹ * (g : Equiv.Perm (Fin 11)) ∈ G :=
-      G.mul_mem (G.inv_mem h.2) g.2
-    have key := hfree _ hmem
-      (by rw [Equiv.Perm.mul_apply, h0]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h1]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h2]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h3]; exact Equiv.symm_apply_apply _ _)
-    apply Subtype.ext
-    exact (inv_mul_eq_one.1 key).symm
-  have hbij : Function.Bijective f := by
-    rw [Fintype.bijective_iff_injective_and_card]
-    refine ⟨hfinj, ?_⟩
-    rw [← Nat.card_eq_fintype_card, hcard, Fintype.card_embedding_eq]
-    simp [Nat.descFactorial]
-  intro u v w z huv huw huz hvw hvz hwz
-  let t : Fin 4 ↪ Fin 11 := ⟨![u, v, w, z], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> tauto⟩
-  obtain ⟨g, hg⟩ := hbij.2 t
-  refine ⟨g, ?_, ?_, ?_, ?_⟩
-  · exact DFunLike.congr_fun hg 0
-  · exact DFunLike.congr_fun hg 1
-  · exact DFunLike.congr_fun hg 2
-  · exact DFunLike.congr_fun hg 3
 
 theorem isPretransitive_duads_of_four {G : Subgroup (Equiv.Perm (Fin 11))}
     (h4 : ∀ u v w z : Fin 11, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
@@ -104,7 +63,7 @@ theorem m11_four :
     ∀ u v w z : Fin 11, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
       ∃ g : ↥NativeSporadic.M11, g • (0 : Fin 11) = u ∧ g • (1 : Fin 11) = v ∧
         g • (2 : Fin 11) = w ∧ g • (3 : Fin 11) = z :=
-  exists_smul_four_of_card M11.card_M11 m11_free
+  exists_smul_four_of_card CFSG.Sporadic.Mathieu.card_M11 m11_free
 
 theorem mem_stabilizer_duad_iff (g : ↥NativeSporadic.M11) :
     g ∈ MulAction.stabilizer ↥NativeSporadic.M11 (duad (0 : Fin 11) 1 (by decide)) ↔
@@ -136,7 +95,7 @@ theorem card_stabilizer_duad :
   rw [Set.powersetCard.card, Nat.card_eq_fintype_card, Fintype.card_fin] at hidx
   have h := Subgroup.index_mul_card
     (MulAction.stabilizer ↥NativeSporadic.M11 (duad (0 : Fin 11) 1 (by decide)))
-  rw [hidx, M11.card_M11] at h
+  rw [hidx, CFSG.Sporadic.Mathieu.card_M11] at h
   rw [show Nat.choose 11 2 = 55 by decide] at h
   omega
 
@@ -306,7 +265,7 @@ theorem normalizer_eT_eq (hx : m11x ∈ NativeSporadic.M11)
     have := Subgroup.card_dvd_of_le hNleH
     rwa [hH] at this
   have h72 : 72 ∣ Nat.card N := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h9 h8
-  have hM : Nat.card ↥NativeSporadic.M11 = 7920 := M11.card_M11
+  have hM : Nat.card ↥NativeSporadic.M11 = 7920 := CFSG.Sporadic.Mathieu.card_M11
   have hcardN : Nat.card N = 144 := by
     have hpos : 0 < Nat.card N := Nat.card_pos
     have hle : Nat.card N ≤ 144 := Nat.le_of_dvd (by norm_num) h144

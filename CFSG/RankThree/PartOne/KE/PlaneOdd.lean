@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.NativeCyclicAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,46 +11,6 @@ namespace CFSG.RankThree.PartOne.KE
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree.Chevalley CFSG.RankThree.GroupTheory
 open CFSG.RankThree.LocalRank CFSG.ComponentClassification.OuterAutomorphisms
 open scoped Pointwise commutatorElement
-
-theorem odd_card_sup_of_odd {G : Type*} [Group G] [Finite G] {N I : Subgroup G}
-    (hI : I ≤ Subgroup.normalizer (N : Set G)) (hN : Odd (Nat.card N)) (hIo : Odd (Nat.card I)) :
-    Odd (Nat.card ↥(N ⊔ I)) := by
-  classical
-  set W : Subgroup G := N ⊔ I with hW
-  have hNW : N ≤ W := le_sup_left
-  have hIW : I ≤ W := le_sup_right
-  have hWnorm : W ≤ Subgroup.normalizer (N : Set G) :=
-    sup_le Subgroup.le_normalizer hI
-  have hnormal : (N.subgroupOf W).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNW).2
-    hWnorm
-  let f : I →* W ⧸ N.subgroupOf W :=
-    (QuotientGroup.mk' (N.subgroupOf W)).comp (Subgroup.inclusion hIW)
-  have hfsurj : Function.Surjective f := by
-    intro y
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective y
-    have hw : (w : G) ∈ ((N : Set G) * (I : Set G)) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left N I hI]
-      exact w.2
-    obtain ⟨n, hn, i, hi, hni⟩ := hw
-    have hni' : n * i = (w : G) := hni
-    refine ⟨⟨i, hi⟩, ?_⟩
-    change (QuotientGroup.mk (Subgroup.inclusion hIW ⟨i, hi⟩) : W ⧸ N.subgroupOf W) =
-      QuotientGroup.mk w
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h1 : i⁻¹ * (n * i) ∈ N := by
-      have := (Subgroup.mem_normalizer_iff.1 (hI (inv_mem hi)) n).1 hn
-      simpa [mul_assoc] using this
-    have h2 : (((Subgroup.inclusion hIW ⟨i, hi⟩)⁻¹ * w : W) : G) = i⁻¹ * (n * i) := by
-      rw [Subgroup.coe_mul, hni']
-      rfl
-    rw [h2]
-    exact h1
-  have hq : Nat.card (W ⧸ N.subgroupOf W) ∣ Nat.card I := Subgroup.card_dvd_of_surjective hfsurj
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf W)
-  have hN' : Nat.card (N.subgroupOf W) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNW).toEquiv
-  rw [hcard, hN']
-  exact (Odd.of_dvd_nat hIo hq).mul hN
 
 theorem odd_card_commutator_of_odd_inner {C : Type*} [Group C] [Finite C]
     (hout : ¬ 2 ∣ Nat.card (commutator (Outer C))) {S A : Subgroup (MulAut C)}
@@ -101,7 +63,7 @@ theorem odd_card_inf_range_of_solvable {C : Type*} [Group C] [Finite C] {p : ℕ
         (MulAut.conj : C →* MulAut C).range)) := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
@@ -190,13 +152,6 @@ theorem conj_mem_commutator_of_mem_left {G : Type*} [Group G] {S A : Subgroup G}
     rw [this]
     exact inv_mem hy
 
-theorem le_normalizer_commutator_left {G : Type*} [Group G] (S A : Subgroup G) :
-    S ≤ Subgroup.normalizer ((⁅S, A⁆ : Subgroup G) : Set G) := fun s hs =>
-  Subgroup.mem_normalizer_iff.2 fun y => ⟨fun hy => conj_mem_commutator_of_mem_left hs hy,
-    fun hy => by
-      have := conj_mem_commutator_of_mem_left (inv_mem hs) hy
-      simpa [mul_assoc] using this⟩
-
 theorem native_plane_of_odd_kernels_abstract {C : Type*} [Group C] [Finite C] {p : ℕ}
     (hp : p.Prime) (hC : Subgroup.center C = ⊥)
     (hsolv : ∀ x : C, orderOf x = p → ∀ V : Subgroup (Subgroup.centralizer ({x} : Set C)),
@@ -229,7 +184,7 @@ theorem native_plane_of_odd_kernels_abstract {C : Type*} [Group C] [Finite C] {p
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
         B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
     obtain ⟨S, hS⟩ : ∃ S : Subgroup (MulAut C), S = inSubgroup (aschbacherSolvableCore p) M :=
@@ -273,7 +228,7 @@ theorem native_plane_of_odd_kernels_abstract {C : Type*} [Group C] [Finite C] {p
         exact Odd.of_dvd_nat haodd (Subgroup.card_dvd_of_le (hthetaT_le a haA ha1))
     have hplane : autPlaneProduct p B A (MulAut.conj x) = ⁅S, A⁆ ⊔ autThetaT p B A := by
       rw [autPlaneProduct, ← hM, ← hS]
-    have hodd := odd_card_sup_of_odd ((hIS.trans (le_normalizer_commutator_left S A))) hN hI
+    have hodd := odd_card_sup_of_odd ((hIS.trans (Subgroup.normalizer_commutator_ge_left S A))) hN hI
     rw [hplane]
     exact ⟨hodd.not_two_dvd_nat, fun h => absurd ⟨x, rfl⟩ h⟩
   · have hθt := hcore B hB t (hAB htA) htn htp

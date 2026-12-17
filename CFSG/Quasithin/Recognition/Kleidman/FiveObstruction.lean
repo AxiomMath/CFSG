@@ -42,16 +42,6 @@ theorem mem_pCoreOf_iff (x : ↥(Subgroup.centralizer ({z} : Set G))) :
     exact ⟨x, hx, rfl⟩
 
 omit [Finite G] in
-theorem conj_mem_pCoreOf {x q : G} (hx : x ∈ Subgroup.centralizer ({z} : Set G))
-    (hq : q ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))) :
-    x * q * x⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
-  set H := Subgroup.centralizer ({z} : Set G) with hH
-  have hqH : q ∈ H := pCoreOf_le 2 H hq
-  have hq' := (mem_pCoreOf_iff (z := z) ⟨q, hqH⟩).mp hq
-  have h := (CFSG.LieType.BorelTits.pCore_normal (G := ↥H) 2).conj_mem _ hq' ⟨x, hx⟩
-  exact (mem_pCoreOf_iff (z := z) (⟨x, hx⟩ * ⟨q, hqH⟩ * ⟨x, hx⟩⁻¹)).mpr h
-
-omit [Finite G] in
 theorem mem_pCoreOf_of_commute (h : IsTypeH2 G z) {v f : G}
     (hv : v ∈ Subgroup.centralizer ({z} : Set G)) (hf : f ∈ Subgroup.centralizer ({z} : Set G))
     (hv2 : v * v = 1) (hfQ : f ∉ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)))
@@ -95,7 +85,7 @@ theorem eq_one_or_eq_of_orderOf_five (h : IsTypeH2 G z) {f : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQc : Nat.card Q = 32 := h.card_pCoreOf
   have hmod := CFSG.Quasithin.H23P4.card_modEq_card_fixed (X := Q) (y := f)
-    (fun x hx => conj_mem_pCoreOf hf hx) (k := 1) (by rw [pow_one, ← hf5]; exact pow_orderOf_eq_one f)
+    (fun x hx => H13.Sec1216Gen.Ctx0.Qv_normal hf hx) (k := 1) (by rw [pow_one, ← hf5]; exact pow_orderOf_eq_one f)
   set F := Q ⊓ Subgroup.centralizer ({f} : Set G) with hF
   have hdvd : Nat.card F ∣ 32 := hQc ▸ Subgroup.card_dvd_of_le inf_le_left
   rw [hQc] at hmod

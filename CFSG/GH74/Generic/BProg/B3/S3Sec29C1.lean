@@ -65,7 +65,7 @@ theorem zstar_Jstar_le_cSec (hB : B ≤ centralizer ({y} : Set G))
     have : ⁅j, z⁆ = j * (z * j⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
     rw [this]
     exact mul_mem hj ((Subgroup.mem_normalizer_iff.1 hzN j⁻¹).1 (inv_mem hj))
-  exact S3Ctx29Layer.inf_pPrimeCoreOf_le (le_Jstar B J) ⟨h2, h1⟩
+  exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf (le_Jstar B J) ⟨h2, h1⟩
 
 theorem Zstar_conj_mem (X : Subgroup G) {g z : G} (hg : g ∈ normalizer (X : Set G))
     (hz : z ∈ Zstar X) : g * z * g⁻¹ ∈ Zstar X :=

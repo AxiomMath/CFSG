@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorOrbits
 public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorOrbitsAut
 public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorOrbitsLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -97,9 +102,6 @@ theorem exists_conj_eq_tS {x : S} (hx : x * x = 1) (h1 : x ≠ 1) : ∃ g : S, g
   calc h * g⁻¹ * x * (h * g⁻¹)⁻¹ = h * (g⁻¹ * x * g) * h⁻¹ := by group
     _ = tS := by rw [hh']; group
 
-theorem not_commute_U3 : unitriGL 1 0 0 * unitriGL 0 0 1 ≠ unitriGL 0 0 1 * unitriGL 1 0 0 :=
-  fun h => absurd (congrArg Units.val h) (by decide)
-
 theorem card_le_four_of_elementary {E : Subgroup S} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (hsq : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
   have hP : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by
@@ -122,7 +124,7 @@ theorem card_le_four_of_elementary {E : Subgroup S} (hcomm : ∀ x ∈ E, ∀ y 
     have hc' : ∀ x ∈ E', ∀ y ∈ E', x * y = y * x := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul, hcomm x hx y hy]
-    exact not_commute_U3 (hc' _ (hEq ▸ ⟨1, 0, 0, rfl⟩) _ (hEq ▸ ⟨0, 0, 1, rfl⟩))
+    exact OddStandard.Harada75.unitriGL_mul_ne (hc' _ (hEq ▸ ⟨1, 0, 0, rfl⟩) _ (hEq ▸ ⟨0, 0, 1, rfl⟩))
   have h8' : Nat.card E ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
   interval_cases h : Nat.card E <;> simp_all
 
@@ -160,13 +162,6 @@ theorem transM_repM (k : K) (X : Mat3) : transM (repM k X) = repM k.swap (transM
 theorem transM_mul_repM (k : K) : transM * repM k = repM k.swap * transM :=
   LinearMap.ext (transM_repM k)
 
-theorem mult_two_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  induction x using Multiplicative.rec with
-  | ofAdd a =>
-    fin_cases a
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-
 theorem prodComm_mul_self : (MulEquiv.prodComm : MulAut K) * MulEquiv.prodComm = 1 :=
   MulEquiv.ext fun _ => rfl
 
@@ -174,7 +169,7 @@ theorem prodComm_mul_self : (MulEquiv.prodComm : MulAut K) * MulEquiv.prodComm =
   toFun ε := if Multiplicative.toAdd ε = 0 then 1 else MulEquiv.prodComm
   map_one' := by simp
   map_mul' ε ε' := by
-    rcases mult_two_cases ε with rfl | rfl <;> rcases mult_two_cases ε' with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl <;> rcases zmodTwo_cases ε' with rfl | rfl
     · simp
     · simp
     · simp
@@ -204,7 +199,7 @@ theorem transPow_s : transPow (Multiplicative.ofAdd 1) = transM := rfl
 
 theorem transPow_mul (ε ε' : Multiplicative (ZMod 2)) :
     transPow (ε * ε') = transPow ε * transPow ε' := by
-  rcases mult_two_cases ε with rfl | rfl <;> rcases mult_two_cases ε' with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl <;> rcases zmodTwo_cases ε' with rfl | rfl
   · rfl
   · simp [transPow_one]
   · simp [transPow_one]
@@ -213,7 +208,7 @@ theorem transPow_mul (ε ε' : Multiplicative (ZMod 2)) :
 
 theorem transPow_mul_repM (ε : Multiplicative (ZMod 2)) (k : K) :
     transPow ε * repM k = repM (swapAct ε k) * transPow ε := by
-  rcases mult_two_cases ε with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl
   · rw [transPow_one, one_mul, mul_one]
     rfl
   · rw [transPow_s, transM_mul_repM]
@@ -435,7 +430,7 @@ theorem mem_centralizer_t1_iff (e : Ehat) :
     e ∈ centralizer {(SemidirectProduct.inl ((tS, 1) : K) : Ehat)} ↔
       e.left.1 ∈ U3 ∧ e.right = 1 := by
   rw [left_conj_cond]
-  rcases mult_two_cases e.right with h | h
+  rcases zmodTwo_cases e.right with h | h
   · rw [h, swapAct_one_apply, Prod.ext_iff]
     simp only [Prod.fst_mul, Prod.snd_mul, mul_one, one_mul, and_true]
     exact commute_tS_iff _
@@ -452,16 +447,13 @@ theorem mem_centralizer_tt_iff (e : Ehat) :
       e.left.1 ∈ U3 ∧ e.left.2 ∈ U3 := by
   rw [left_conj_cond]
   have hsw : swapAct e.right ((tS, tS) : K) = (tS, tS) := by
-    rcases mult_two_cases e.right with h | h
+    rcases zmodTwo_cases e.right with h | h
     · rw [h, swapAct_one_apply]
     · rw [h, swapAct_s_apply]
       rfl
   rw [hsw, Prod.ext_iff]
   simp only [Prod.fst_mul, Prod.snd_mul]
   exact and_congr (commute_tS_iff _) (commute_tS_iff _)
-
-theorem card_mult_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
 
 theorem card_centralizer_t1 :
     Nat.card (centralizer {(SemidirectProduct.inl ((tS, 1) : K) : Ehat)}) = 1344 := by
@@ -475,7 +467,7 @@ theorem card_centralizer_t1 :
         · exact ((mem_centralizer_t1_iff x.1).1 x.2).2.symm
       right_inv := fun p => rfl }
   rw [Nat.card_congr e, Nat.card_prod, card_U3,
-    CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3]
+    card_GL_three_two]
 
 theorem card_centralizer_tt :
     Nat.card (centralizer {(SemidirectProduct.inl ((tS, tS) : K) : Ehat)}) = 128 := by
@@ -487,7 +479,7 @@ theorem card_centralizer_tt :
         (mem_centralizer_tt_iff _).2 ⟨p.1.1.2, p.1.2.2⟩⟩
       left_inv := fun x => rfl
       right_inv := fun p => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, Nat.card_prod, card_U3, card_mult_two]
+  rw [Nat.card_congr e, Nat.card_prod, Nat.card_prod, card_U3, card_multiplicative_zmod_two]
 
 abbrev c7M : Mat3 := !![0, 0, 1; 1, 0, 1; 0, 1, 0]
 
@@ -551,7 +543,7 @@ theorem card_fixM_pair_le {x y : S} (hx : x * x = 1) (hx1 : x ≠ 1) (hy : y * y
 theorem exists_conj_eq_sE {b : Ehat} (hb : b.right ≠ 1) (hb2 : b * b = 1) :
     ∃ c : Ehat, c * b * c⁻¹ = sE := by
   obtain ⟨⟨g, h⟩, ε⟩ := b
-  have hε : ε = Multiplicative.ofAdd 1 := (mult_two_cases ε).resolve_left hb
+  have hε : ε = Multiplicative.ofAdd 1 := (zmodTwo_cases ε).resolve_left hb
   subst hε
   have hl : (((g, h) : K) * ((g, h) : K).swap) = 1 := by
     have := congrArg SemidirectProduct.left hb2
@@ -586,12 +578,6 @@ theorem exists_ne_one_map_eq_one {G H : Type*} [Group G] [Group H] [Finite G] (f
   have := Subgroup.card_ker_mul_card_range f
   rw [hker, Subgroup.card_bot, one_mul] at this
   omega
-
-theorem exists_ne_one_of_ne_bot {G : Type*} [Group G] {B : Subgroup G} (hB : B ≠ ⊥) :
-    ∃ b ∈ B, b ≠ 1 := by
-  by_contra h
-  push Not at h
-  exact hB (eq_bot_iff.2 fun x hx => (Subgroup.mem_bot).2 (h x hx))
 
 theorem card_fixM_mul_card_lt (B : Subgroup Ehat) (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
     (hsq : ∀ x ∈ B, x * x = 1) (hB : B ≠ ⊥) : Nat.card (FixM B) * Nat.card B < 512 := by
@@ -699,7 +685,7 @@ theorem card_fixM_mul_card_lt (B : Subgroup Ehat) (hcomm : ∀ x ∈ B, ∀ y �
         _ = SemidirectProduct.inl ((x.left.1, x.left.1) : K) :=
           congrArg _ (Prod.ext rfl (congrArg Prod.snd h2).symm)
     set f := (SemidirectProduct.rightHom : Ehat →* Multiplicative (ZMod 2)).domRestrict B''
-    have hrange : Nat.card f.range ≤ 2 := (Subgroup.card_le_card_group _).trans card_mult_two.le
+    have hrange : Nat.card f.range ≤ 2 := (Subgroup.card_le_card_group _).trans card_multiplicative_zmod_two.le
     have hcardker := Subgroup.card_ker_mul_card_range f
     let g₀ : f.ker →* S :=
       { toFun := fun x => (x : B'').1.left.1
@@ -832,11 +818,6 @@ theorem absIrr_repM : AbsIrr repM :=
 theorem repM_end (F : Module.End (ZMod 2) Mat3) (hF : ∀ k, F * repM k = repM k * F) :
     ∃ c : ZMod 2, F = c • 1 :=
   absIrr_repM.eq_smul F hF
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem repM_end_cases (F : Module.End (ZMod 2) Mat3) (hF : ∀ k, F * repM k = repM k * F) :
     F = 0 ∨ F = 1 := by

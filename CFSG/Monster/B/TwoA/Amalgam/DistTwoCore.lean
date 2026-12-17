@@ -517,3 +517,23 @@ theorem ncard_sphereFour_mul (hval : Nat.card (cgraph.neighborSet cv0) = 3968055
 end Global
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.Monster.B.TwoA.Amalgam
+
+public theorem mem_sphereFour_symm
+    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
+  have hord : ∀ a b : CVert, LabelFour a b → LabelFour b a := by
+    intro a b h
+    have e : lblOrd b a = lblOrd a b := by
+      rw [lblOrd, lblOrd, ← MulEquiv.orderOf_eq (MulAut.conj (clabel a)) (clabel b * clabel a),
+        MulAut.conj_apply]
+      congr 1
+      group
+    rw [LabelFour, e]
+    exact h
+  exact ⟨fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord v w h.2⟩,
+    fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord w v h.2⟩⟩
+
+end CFSG.Monster.B.TwoA.Amalgam

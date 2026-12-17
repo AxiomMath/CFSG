@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Galois
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Shape
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -55,7 +57,7 @@ theorem burgOddCoreFor_fieldActor_triality
   dsimp only at hgε
   have hσ3 : ∀ c, σ (σ (σ c)) = c := fun c => by
     rw [hσ, hσ, hσ, ← pow_mul, ← pow_mul, show (p ^ a) ^ 2 * ((p ^ a) ^ 2 * (p ^ a) ^ 2) =
-      (p ^ a) ^ 6 by ring, ← hK, pow_natCard_eq_self]
+      (p ^ a) ^ 6 by ring, ← hK, pow_natCard]
   have hδε : δ * ε = ε * δ := RingEquiv.ext fun c => by
     change δ (ε c) = ε (δ c)
     rw [hδ, hδ, map_pow]
@@ -138,6 +140,6 @@ theorem burgOddCoreFor_fieldActor_triality
   have hε2 := sq_eq_one_of_fixes_eqLocus (m := (p ^ a) ^ 3) (by rw [hK]; ring) δ hK₀c ε hεK₀
   have hβ2 : β ^ 2 = 1 := by
     rw [hgε, hg1, map_one, one_mul, sq, ← fieldActor_mul, ← sq, hε2, fieldActor_one]
-  exact eq_one_of_sq_eq_one_of_odd hβ hβ2
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq hβ hβ2
 
 end CFSG.ComponentClassification.CatLeafProof

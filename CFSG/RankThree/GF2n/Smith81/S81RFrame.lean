@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Lin213Outside
 public import CFSG.CGT.Timmesfeld75.ListWCLinPair
 public import CFSG.RankThree.GF2n.Smith81.S81NTk
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 open CFSG.RankThree.GF2n.Smith81.A5Cube
 open scoped Matrix
@@ -28,8 +29,8 @@ private theorem m1_isTransvection {n : ℕ} {x : Matrix.SpecialLinearGroup (Fin 
     have := congrArg (fun M => M - 1) hx
     simpa using this.symm
   · refine LinearEquiv.ext fun v => ?_
-    rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, hx,
-      CFSG.CGT.Timmesfeld75.one_add_vecMulVec_mulVec]
+    rw [Matrix.SpecialLinearGroup.toLin'_apply, hx,
+      transv_mulVec]
     rfl
 
 private theorem m1_tInv1_coe :

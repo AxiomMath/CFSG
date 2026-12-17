@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.Background.HSporLatInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4075
 
 set_option maxRecDepth 100000
 
@@ -50,14 +52,6 @@ theorem good_tabF {x : G} {t : List ℕ} (hx : (tab 22 x).toArray = t.toArray)
 
 @[irreducible] noncomputable def E (j : ℕ) : G := (slpElts m22a m22b m22Prog).getD j 1
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem m22_ta : (tab 22 m22a).toArray = m22ta.toArray := by rw [m22_tab_a]
 
 theorem m22_tb : (tab 22 m22b).toArray = m22tb.toArray := by rw [m22_tab_b]
@@ -70,9 +64,9 @@ theorem tab_node {j : ℕ} (hj : j < m22Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using m22_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4075.v22)
   have hs : j < (m22Prog.foldl slpStepA #[(tab 22 m22a).toArray, (tab 22 m22b).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : m22Prog.foldl slpStepA #[(tab 22 m22a).toArray, (tab 22 m22b).toArray] = m22SLP := by
@@ -141,7 +135,7 @@ theorem m22_sGens : genTabs 22 m22Sg = m22STabs ∧
     rw [m22_ta, m22_tb]
     exact m22_cert
   have := sGens_of_baseCertS (n := 22) (List.range 22) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m22a m22b m22Prog m22_valid m22Qp 163 205 209 207 211 m22Enum.1
+    base_of_faithful m22a m22b m22Prog LQT.C4075.v22 m22Qp 163 205 209 207 211 m22Enum.1
     m22Enum.2.1 m22Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [m22Sg, this.1, m22_ta, m22_tb]

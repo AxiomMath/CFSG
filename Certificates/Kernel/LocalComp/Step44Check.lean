@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.LocalCompUnpackList
 public import CFSG.Certificates.Kernel.HeAutKSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.HexaStabKGlue
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
 
 public section
 
@@ -41,19 +42,12 @@ open CFSG.ComponentClassification.AS81.HeSylow CertificateChecks.KernelLC
   Nat.beq gs.toArray.size g && allN g fun k =>
     Nat.beq gs.toArray[k]!.size n && bindListFromK gs.toArray[k]!.toList w (G k) 0
 
-theorem bindA_eq {A : Array Nat} {n w P : Nat}
-    (h : (Nat.beq A.size n && bindListFromK A.toList w P 0) = true) : A = unpack n w P := by
-  rw [Bool.and_eq_true] at h
-  have e := toArray_eq_of_bindListFromK h.2
-  rw [Array.toArray_toList, Array.length_toList, Nat.eq_of_beq_eq_true h.1] at e
-  exact e
-
 theorem bindL_get {gs : List (Array Nat)} {n w g : Nat} {G : Nat → Nat}
     (h : bindL gs n w g G = true) :
     gs.toArray.size = g ∧ ∀ k < g, gs.toArray[k]! = unpack n w (G k) := by
   unfold bindL at h
   rw [Bool.and_eq_true] at h
-  exact ⟨Nat.eq_of_beq_eq_true h.1, fun k hk => bindA_eq (allN_spec h.2 k hk)⟩
+  exact ⟨Nat.eq_of_beq_eq_true h.1, fun k hk => BindL.bindA_eq (allN_spec h.2 k hk)⟩
 
 theorem kV : (Nat.beq hexaV0.length 4 && allN 4 fun i => bindArrK hexaV0[i]! 64 7 (PV i) &&
     permOK 64 7 (mask 7) (64 * 7) (PV i) (pinvS 64 7 (mask 7) (PV i))) = true := by quickRfl
@@ -95,12 +89,6 @@ theorem kPair : (pairG 32 6 S44LP.G S44Ab.G S44PP.G S44PP.ng &&
 
 open CFSG.KLie.CT (sumN)
 
-theorem strictN_eqV (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eqV (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def cjV0 (m v v' : Nat) : Bool :=
   allN 64 fun x => Nat.beq (pg 7 (mask 7) m (pg 7 (mask 7) v x)) (pg 7 (mask 7) v' (pg 7 (mask 7) m x))
 
@@ -118,7 +106,7 @@ theorem conj_cjV0 {m v v' : Nat} (hm : PP 64 7 m) (hv : PP 64 7 v) (hv' : PP 64 
   have h32 : (64 : Nat) < 2 ^ 32 := by decide
   have hc : conj 64 7 m v =
       pcomp 64 7 (mask 7) m (pcomp 64 7 (mask 7) v (pinvS 64 7 (mask 7) m)) := by
-    simp only [conj, mul, inv, strictN_eqV]
+    simp only [conj, mul, inv, CFSG.KS.PF.strictN_eqP]
   have hpc : PP 64 7 (conj 64 7 m v) := hc ▸ hm.mul (hv.mul hm.inv)
   have ev : ∀ x < 64, pg 7 (mask 7) (conj 64 7 m v) x =
       pg 7 (mask 7) m (pg 7 (mask 7) v (pg 7 (mask 7) (pinvS 64 7 (mask 7) m) x)) := by
@@ -146,13 +134,6 @@ theorem conj_cjV0 {m v v' : Nat} (hm : PP 64 7 m) (hv : PP 64 7 v) (hv' : PP 64 
     rw [e]
     exact Nat.beq_refl _
 
-theorem allN_congrV {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allN n f = allN n g := by
-  rw [allN_eq', allN_eq']
-  apply Bool.eq_iff_iff.2
-  simp only [List.all_eq_true, List.mem_range]
-  exact ⟨fun H i hi => by rw [← h i hi]; exact H i hi, fun H i hi => by rw [h i hi]; exact H i hi⟩
-
 theorem anyN_congrV {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
     CFSG.KLie.CT.anyN n f = CFSG.KLie.CT.anyN n g := by
   rw [anyN_eq, anyN_eq]
@@ -164,15 +145,15 @@ theorem anyN_congrV {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
 theorem normV0_eqI {PV : Nat → Nat} (hPV : ∀ i < 4, PP 64 7 (PV i)) {m : Nat} (hm : PP 64 7 m) :
     normV0 PV m = nvI PV m := by
   unfold normV0 nvI inV0
-  exact allN_congrV fun i hi => by
-    rw [strictB_eqV]
+  exact CFSG.KC.U43Case.allN_congr fun i hi => by
+    rw [CFSG.KS.PF.strictB_eqP]
     exact anyN_congrV fun j hj => conj_cjV0 hm (hPV i hi) (hPV j hj)
 
 theorem sixTriv_eqI {PV : Nat → Nat} (hPV : ∀ i < 4, PP 64 7 (PV i)) {m : Nat} (hm : PP 64 7 m) :
     sixTriv PV m = sixI PV m := by
   unfold sixTriv sixI
   congr 1
-  exact allN_congrV fun j hj => conj_cjV0 hm (hPV j hj) (hPV j hj)
+  exact CFSG.KC.U43Case.allN_congr fun j hj => conj_cjV0 hm (hPV j hj) (hPV j hj)
 
 @[expose] noncomputable def mValI (PV : Nat → Nat) (NK : Nat) (TK : Nat → Nat) (m : Nat) : Nat :=
   Bool.rec (motive := fun _ => Nat)
@@ -200,7 +181,7 @@ theorem mVal_spec {PV : Nat → Nat} (hPV : ∀ i < 4, PP 64 7 (PV i)) (NK : Nat
       (inV0 PV m) = true ∧
     mVal PV NK TK m = Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) (normV0 PV m) := by
   unfold mVal at h ⊢
-  rw [strictN_eqV] at h ⊢
+  rw [CFSG.KS.PF.strictN_eqP] at h ⊢
   rw [normV0_eqI hPV hm, sixTriv_eqI hPV hm]
   unfold mValI at h ⊢
   generalize nvI PV m = a at h ⊢
@@ -222,13 +203,6 @@ theorem sumN_le_of {n : Nat} {f : Nat → Nat} : ∀ k < n, f k ≤ sumN n f := 
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | hk
     · exact Nat.le_add_left_of_le (ih k hk)
     · subst hk; omega
-
-theorem sumN_congrV {n : Nat} {f g : Nat → Nat} (h : ∀ k < n, f k = g k) : sumN n f = sumN n g := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = g n + sumN n g
-    rw [h n (Nat.lt_succ_self n), ih fun k hk => h k (Nat.lt_succ_of_lt hk)]
 
 theorem kMV0 : Nat.beq (sumN HexaM.N fun k => mVal PV S44K.N S44K.T (HexaM.T k)) 144 = true := by
   quickRfl
@@ -258,19 +232,19 @@ theorem kV0 : v0K PV Om Mu MP HexaM.N HexaM.T S44K.N S44K.T S44W.N S44W.T S44H.n
     exact fun k hk => h k (List.mem_range.1 hk)
   have hA : (allN HexaM.N fun k => strictB (HexaM.T k) fun m =>
       CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (fix16 m)) (inV0 PV m)) = true :=
-    all4 fun k hk => by rw [strictB_eqV]; exact (sp k hk).1
+    all4 fun k hk => by rw [CFSG.KS.PF.strictB_eqP]; exact (sp k hk).1
   have hB : (allN HexaM.N fun k => strictB (HexaM.T k) fun m =>
       CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (CFSG.KLie.CT.andB (normV0 PV m) (inV0 PV (pw 64 7 m 9))))
         (inL S44K.N S44K.T m)) = true :=
-    all4 fun k hk => by rw [strictB_eqV]; exact (sp k hk).2.1
+    all4 fun k hk => by rw [CFSG.KS.PF.strictB_eqP]; exact (sp k hk).2.1
   have hC : (allN HexaM.N fun k => strictB (HexaM.T k) fun m =>
       CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (normV0 PV m))
         (allN 16 fun v => Nat.blt (pg 7 (mask 7) m v) 16)) = true :=
-    all4 fun k hk => by rw [strictB_eqV]; exact (sp k hk).2.2.1
+    all4 fun k hk => by rw [CFSG.KS.PF.strictB_eqP]; exact (sp k hk).2.2.1
   have hD : (allN HexaM.N fun k => strictB (HexaM.T k) fun m =>
       CFSG.KLie.CT.orB (CFSG.KLie.CT.notB (CFSG.KLie.CT.andB (normV0 PV m) (sixTriv PV m)))
         (inV0 PV m)) = true :=
-    all4 fun k hk => by rw [strictB_eqV]; exact (sp k hk).2.2.2.1
+    all4 fun k hk => by rw [CFSG.KS.PF.strictB_eqP]; exact (sp k hk).2.2.2.1
   have hN : normCount PV HexaM.N HexaM.T = 144 := by
     rw [← hs]
     exact sumN_congrV fun k hk => ((sp k hk).2.2.2.2).symm
@@ -309,7 +283,7 @@ theorem sel4K_eq (a : Nat → Nat) (c : Nat) :
 theorem compB_eq (Om Mu : Nat) (MP : Nat → Nat) (s1 s2 d : Nat × Nat) (y : Nat)
     (k : (Nat → Nat) → Nat) : compB Om Mu MP s1 s2 d y k = k (compK Om Mu MP s1 s2 d y) := by
   unfold compB
-  rw [strictN_eq', strictN_eq', strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   congr 1
   funext c
   rw [sel4K_eq (compK Om Mu MP s1 s2 d y) c]
@@ -361,8 +335,8 @@ theorem autK_of_autGK {lo len : Nat} (h : autGK PV Om Mu MP NFP S44N.N S44N.T lo
   simp only [List.all_eq_true] at hk ⊢
   intro y0 h0 y1 h1 y2 h2 y3 h3
   have e := hk y0 h0 y1 h1 y2 h2 y3 h3
-  rw [strictB_eq', orB_eq, notB_eq, candBK_eq] at e
-  rw [strictB_eq', orB_eq, notB_eq]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, candBK_eq] at e
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq]
   rcases hh : homK PV (candK PV Om Mu MP NFP _ _ y0 y1 y2 y3) with _ | _
   · rfl
   · rw [homGK_of hh] at e
@@ -397,7 +371,7 @@ theorem autK_of_autGK {lo len : Nat} (h : autGK PV Om Mu MP NFP S44N.N S44N.T lo
 theorem compBB_eq (Om Mu : Nat) (MP : Nat → Nat) (s1 s2 d : Nat × Nat) (y : Nat)
     (k : (Nat → Nat) → Bool) : compBB Om Mu MP s1 s2 d y k = k (compK Om Mu MP s1 s2 d y) := by
   unfold compBB
-  rw [strictB_eqV, strictB_eqV, strictB_eqV]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
   congr 1
   funext c
   rw [sel4K_eq (compK Om Mu MP s1 s2 d y) c]
@@ -452,7 +426,7 @@ theorem autGK_of_autPK (hPV : ∀ i < 4, PP 64 7 (PV i)) (po : PP 64 7 Om) (pm :
   intro y0 h0 y1 h1 y2 h2 y3 h3
   have e := hk y0 h0 y1 h1 y2 h2 y3 h3
   simp only [candTB_eq] at e
-  rw [orB_eq, notB_eq] at e
+  rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at e
   rw [candBK_eq]
   unfold candK
   have hF : ∀ x < 256, candAtK PV Om Mu MP NFP (smSigmas.getD k ((0, 0), (0, 0))).1
@@ -470,7 +444,7 @@ theorem autGK_of_autPK (hPV : ∀ i < 4, PP 64 7 (PV i)) (po : PP 64 7 Om) (pm :
       · rfl
       · rw [preK_of_homGK hPV hF hh] at hp
         exact absurd hp (by decide)
-    rw [strictB_eqV, hg]
+    rw [CFSG.KS.PF.strictB_eqP, hg]
     rfl
   · rw [hp, Bool.not_true, Bool.false_or] at e
     exact e
@@ -593,7 +567,7 @@ theorem step44Check_true : step44Check = true := by
       simp only [Bool.and_eq_true] at h
       exact ⟨unpack_eq_of_bindArrK h.1, h.2⟩⟩
     (unpack_eq_of_bindArrK bo) (unpack_eq_of_bindArrK bm) po pm
-    ⟨Nat.eq_of_beq_eq_true hmp, fun _ _ => rfl⟩ (bindA_eq kNF)
+    ⟨Nat.eq_of_beq_eq_true hmp, fun _ _ => rfl⟩ (BindL.bindA_eq kNF)
     (pinB bM gM HexaM.ok (by decide)) (pinB bK gK S44K.ok (by decide))
     (pinB bW gW S44W.ok (by decide)) (pinB bH gH S44H.ok (by decide))
     (pinB bN gN S44N.ok (by decide)) (pinB bE gE S44E.ok (by decide))

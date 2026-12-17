@@ -6,6 +6,9 @@ public import CFSG.Sporadic.Schreier.J4SKCentBase
 public import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public import CFSG.Sporadic.Schreier.PairText
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -34,16 +37,12 @@ private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
 private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-private theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 private theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all
 
-private theorem ent_pg (w P i : Nat) : ent w P i = pg w (mask w) P i := rfl
+public theorem ent_pg (w P i : Nat) : ent w P i = pg w (mask w) P i := rfl
 
-private theorem colK_ent (P j : Nat) : colK P j = ent 11 P j := rfl
+public theorem colK_ent (P j : Nat) : colK P j = ent 11 P j := rfl
 
 private theorem ent_lt (w P i : Nat) : ent w P i < 2 ^ w := by
   rw [ent_pg]
@@ -52,14 +51,6 @@ private theorem ent_lt (w P i : Nat) : ent w P i < 2 ^ w := by
 private theorem unpackW_getD {w m P j : Nat} (hj : j < m) :
     (unpackW w m P)[j]?.getD 0 = ent w P j := by
   simp [unpackW, hj]
-
-private theorem bit_beq (a j : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight a j) (nat_lit 1)) (nat_lit 1) = a.testBit j := by
-  have e : Nat.land (Nat.shiftRight a j) 1 = a / 2 ^ j % 2 := by
-    change (a >>> j) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  exact Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
 
 private theorem app_rec (P a : Nat) : ∀ n, n ≤ 11 →
     (List.range n).foldl
@@ -71,15 +62,15 @@ private theorem app_rec (P a : Nat) : ∀ n, n ≤ 11 →
   | n + 1, h => by
     rw [List.range_succ, List.foldl_append, app_rec P a n (by omega)]
     change _ = strictN _ _
-    rw [sN, nIf_eq, bit_beq, List.foldl_cons, List.foldl_nil, unpack11, unpackW_getD (by omega),
+    rw [sN, nIf_eq, KC.Fi22Snd.beq_bit, List.foldl_cons, List.foldl_nil, unpack11, unpackW_getD (by omega),
       colK_ent]
     rfl
 
-private theorem app_eq' (P a : Nat) : app11 (unpack11 P) a = appK P a := by
+public theorem app_eq' (P a : Nat) : app11 (unpack11 P) a = appK P a := by
   unfold app11 vecMulN
   exact app_rec P a 11 le_rfl
 
-private theorem appK_lt (P a : Nat) : appK P a < 2 ^ 11 := by
+public theorem appK_lt (P a : Nat) : appK P a < 2 ^ 11 := by
   suffices h : ∀ n, Nat.rec (motive := fun _ => Nat) (nat_lit 0)
       (fun j acc => strictN acc (fun s => nIf(Nat.beq (Nat.land (Nat.shiftRight a j) (nat_lit 1))
         (nat_lit 1), Nat.xor s (colK P j), s))) n < 2 ^ 11 from h 11
@@ -113,7 +104,7 @@ private theorem fld_packR (f : Nat → Nat) (hf : ∀ j, j < 11 → f j < 2 ^ 11
         have h5 : i - n ≠ 0 := by omega
         simp [h1, h4, h5]
 
-private theorem unpack11_packK (f : Nat → Nat) (hf : ∀ j, j < 11 → f j < 2 ^ 11) :
+public theorem unpack11_packK (f : Nat → Nat) (hf : ∀ j, j < 11 → f j < 2 ^ 11) :
     unpack11 (packK f) = Array.ofFn (n := 11) fun j => f j.val := by
   refine Array.ext (by simp [unpack11, unpackW]) (fun j h1 h2 => ?_)
   have hj : j < 11 := by simpa [unpack11, unpackW] using h1
@@ -144,7 +135,7 @@ private theorem bindW_rec {w m P : Nat} : ∀ (l : List Nat) (j acc : Nat),
     obtain ⟨ha, hb, hc⟩ := bindW_rec xs _ _ h2
     have hx : x < 2 ^ w := by
       have := Nat.blt_eq.mp h1
-      rwa [PackFld.shl_eq, Nat.one_mul] at this
+      rwa [PF.shl_eq, Nat.one_mul] at this
     refine ⟨?_, by simp only [List.length_cons] at hb ⊢; omega, ?_⟩
     · intro y hy
       rcases List.mem_cons.mp hy with rfl | hy
@@ -216,7 +207,7 @@ theorem comp_sound {P Q R : Nat} (h : Nat.beq (compK P Q) R = true) :
 
 theorem id_sound {R : Nat} (h : Nat.beq pidK R = true) : idRows 11 = unpack11 R := by
   have hf : ∀ j, j < 11 → Nat.shiftLeft (nat_lit 1) j < 2 ^ 11 := fun j hj => by
-    rw [PackFld.shl_eq, Nat.one_mul]
+    rw [PF.shl_eq, Nat.one_mul]
     exact Nat.pow_lt_pow_right (by decide) hj
   rw [← Nat.eq_of_beq_eq_true h, pidK, unpack11_packK _ hf]
   rfl
@@ -232,7 +223,7 @@ private theorem eq_of_unpack {P Q : Nat} (hP : canonK P = true) (hQ : canonK Q =
   · have hd := Nat.div_add_mod k 11
     have hj : k / 11 < 11 := by omega
     have t := congrArg (fun x => x.testBit (k % 11)) (hf _ hj)
-    simp only [ent_pg, PackFld.testBit_pgM, hd, Nat.mod_lt k (by decide : 11 > 0), decide_true,
+    simp only [ent_pg, PF.testBit_pgM, hd, Nat.mod_lt k (by decide : 11 > 0), decide_true,
       Bool.true_and] at t
     exact t
   · have e1 : k = 121 + (k - 121) := by omega
@@ -354,13 +345,13 @@ theorem wordCols_sound {X XI Y YI P : Nat} {w : List Int}
     (h : Nat.beq (wordColsK X XI Y YI w) P = true) : wordCols w = unpack11 P := by
   have E := wordAppK_eq (bindW_sound hX) (bindW_sound hXI) (bindW_sound hY) (bindW_sound hYI) w
   have hs : ∀ j, j < 11 → Nat.shiftLeft (nat_lit 1) j < 2 ^ 11 := fun j hj => by
-    rw [PackFld.shl_eq, Nat.one_mul]
+    rw [PF.shl_eq, Nat.one_mul]
     exact Nat.pow_lt_pow_right (by decide) hj
   rw [← Nat.eq_of_beq_eq_true h, wordColsK, unpack11_packK _ (fun j hj => (E _ (hs j hj)).2)]
   unfold wordCols
   congr 1
   funext j
-  have e : Nat.shiftLeft (nat_lit 1) j.val = 2 ^ j.val := by rw [PackFld.shl_eq, Nat.one_mul]
+  have e : Nat.shiftLeft (nat_lit 1) j.val = 2 ^ j.val := by rw [PF.shl_eq, Nat.one_mul]
   rw [e]
   exact (E _ (by rw [← e]; exact hs j j.isLt)).1
 
@@ -468,8 +459,6 @@ theorem tokWords_sound {L : List Int} {ws : List (List Int)} (h : tokWordsK L ws
 
 theorem app_sound {P a b : Nat} (h : Nat.beq (appK P a) b = true) : app11 (unpack11 P) a = b := by
   rw [app_eq', Nat.eq_of_beq_eq_true h]
-
-theorem app_eq (P a : Nat) : app11 (unpack11 P) a = appK P a := app_sound (Nat.beq_refl _)
 
 theorem comp_eq (P Q : Nat) : comp11 (unpack11 P) (unpack11 Q) = unpack11 (compK P Q) :=
   comp_sound (Nat.beq_refl _)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4Five
 public import Certificates.Certificate89405
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -307,19 +308,13 @@ theorem chi_surjective
     rw [MonoidHom.mem_ker, chi_ker hst, mem_subgroupOf]
   have hcard : Nat.card ↥gammaZ = 1920 := by rw [← gZGrp_eq_gammaZ hst, card_gZGrp]
   have h1 := Subgroup.card_mul_index chi.ker
-  rw [Subgroup.index_ker, hker, card_subgroupOf_eq, inf_of_le_right
+  rw [Subgroup.index_ker, hker, card_subgroupOf_eq_inf, inf_of_le_right
     (by rw [← gZGrp_eq_gammaZ hst]; exact p2Grp_le_gZGrp), card_p2Grp, hcard] at h1
   have h120 : Nat.card chi.range = Nat.card (Equiv.Perm (Fin 5)) := by
     rw [Nat.card_perm, Nat.card_fin, show Nat.factorial 5 = 120 from rfl]
     omega
   rw [← MonoidHom.range_eq_top]
   exact Subgroup.eq_top_of_card_eq _ h120
-
-theorem perm5_eq_one_of_commute (σ : Equiv.Perm (Fin 5))
-    (h1 : σ * Equiv.swap 0 1 = Equiv.swap 0 1 * σ) (h2 : σ * finRotate 5 = finRotate 5 * σ) :
-    σ = 1 := by
-  revert σ
-  decide +kernel
 
 theorem eq_one_of_fix_perp {U : V12 ≃ₗ[ZMod 2] V12}
     (hU : U ∈ p2Grp) (h4 : U (vecOf 4) = vecOf 4) (h24 : U (vecOf 24) = vecOf 24) : U = 1 := by

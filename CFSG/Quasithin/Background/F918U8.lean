@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918U4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,17 +21,10 @@ attribute [local irreducible] invMask
 theorem childOf_M_lt (nd : Node) (g : ℕ) : (childOf nd g).M < 2 ^ 1024 :=
   Nat.and_lt_two_pow _ (look_lt _ _ _)
 
-private theorem topBit_spec {r : ℕ} (h0 : r ≠ 0) (h1 : r < 2 ^ 1024) :
+public theorem topBit_spec {r : ℕ} (h0 : r ≠ 0) (h1 : r < 2 ^ 1024) :
     r.testBit (topBit r) = true ∧ topBit r < 1024 := by
   rw [topBit_eq_log2 (Nat.pos_of_ne_zero h0) h1]
   exact ⟨Nat.testBit_log2 h0, (Nat.log2_lt h0).2 h1⟩
-
-private theorem xor_pow_lt {r g : ℕ} (h1 : r < 2 ^ 1024) (hg : g < 1024) : r ^^^ 2 ^ g < 2 ^ 1024 :=
-  Nat.xor_lt_two_pow h1 (Nat.pow_lt_pow_right Nat.one_lt_two hg)
-
-private theorem testBit_xor_pow (r g g' : ℕ) :
-    (r ^^^ 2 ^ g).testBit g' = (r.testBit g' ^^ decide (g = g')) := by
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
 
 theorem runAux_sound : ∀ (f : ℕ) (st : List (Node × ℕ)), (∀ fr ∈ st, fr.2 < 2 ^ 1024) →
     runAux f st = true → ∀ fr ∈ st, Cov fr.1 fr.2 := by
@@ -87,11 +81,11 @@ theorem runAux_sound : ∀ (f : ℕ) (st : List (Node × ℕ)), (∀ fr ∈ st, 
             · exact hCh g'' hg'' nd' hrest'
           · refine hNd g' ?_ nd' hpath
             simp only [Nat.pow_eq, Nat.xor_eq]
-            rw [testBit_xor_pow, hg']
+            rw [cv_flip_bit, hg']
             simp [Ne.symm hgg]
         · exact ih _ hlt' hrec _ (by simp [hfr])
 
-private theorem root_M_lt : root.M < 2 ^ 1024 := by
+public theorem root_M_lt : root.M < 2 ^ 1024 := by
   simp only [root]
   exact invMask_lt
 

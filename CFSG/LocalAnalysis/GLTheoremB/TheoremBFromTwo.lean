@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Statements
 public import CFSG.LocalAnalysis.GLTheoremB.Connected
 public import CFSG.LocalAnalysis.GLTheoremB.Equivariant
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCore
+import CFSG.Shared.LocalAnalysis.LargeEvenClassification.WeakCore
 
 public section
 
@@ -17,12 +18,6 @@ variable {G : Type*} [Group G]
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (G : Type) [Group G] [Finite G] (R : Subgroup G),
     IsPGroup p R → 2 ≤ pRank p R →
       ∃ U : Subgroup G, U ≤ R ∧ IsPPlane p U ∧ R ≤ Subgroup.normalizer (U : Set G)
-
-theorem glaWeakCore_eq_weakTwoGeneratedPCore [Finite G] (p : ℕ) (P : Subgroup G) :
-    GLAWeakCore p P = CFSG.LargeEvenClassification.Helpers.weakTwoGeneratedPCore p P := by
-  refine le_antisymm (sSup_le ?_) (iSup_le fun Q => le_sSup ⟨Q.1, Q.2.1, Q.2.2.1, Q.2.2.2, rfl⟩)
-  rintro _ ⟨Q, hQP, h2, h3, rfl⟩
-  exact CFSG.LargeEvenClassification.Helpers.eligible_normalizer_le_weak_core P Q ⟨hQP, h2, h3⟩
 
 theorem glaWeakCore_map_conj [Finite G] {p : ℕ} (hp : 1 < p) (g : G) (P : Subgroup G) :
     GLAWeakCore p (P.map (MulAut.conj g).toMonoidHom) =
@@ -57,7 +52,7 @@ theorem eq_of_isPGroup_of_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] {P M
     intro h
     exact hne (le_antisymm (Subgroup.subgroupOf_eq_top.1 h) hPS)
   have : Group.IsNilpotent ↥S := hS.isNilpotent
-  obtain ⟨s, hs, hsn⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨s, hs, hsn⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hsN : (s : G) ∈ Subgroup.normalizer (P : Set G) := by
     have := Subgroup.subgroupOf_normalizer_eq hPS
     rw [← Subgroup.mem_subgroupOf, this]

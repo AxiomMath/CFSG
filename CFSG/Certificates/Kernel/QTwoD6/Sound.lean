@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.QTwoD6K2
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6LinDefs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -173,14 +177,6 @@ theorem beq_decide (b k : ℕ) : (b == k) = decide (k = b) := by
   rw [Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_iff]
   exact eq_comm
 
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-theorem testBit_land' (a b i : ℕ) : (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_and a b i
-
-theorem testBit_lor' (a b i : ℕ) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_or a b i
-
 theorem testBit_cbitK (c k b : ℕ) :
     (cbitK c k).testBit b = ((c == 1 && b == k) || (c == 2 && b == k + 7)) := by
   unfold cbitK
@@ -188,7 +184,7 @@ theorem testBit_cbitK (c k b : ℕ) :
   by_cases h1 : c = 1
   · subst h1
     simp only [show Nat.beq 1 1 = true from rfl, ite_true]
-    rw [shl_eq, one_mul, Nat.testBit_two_pow]
+    rw [k7_shl, one_mul, Nat.testBit_two_pow]
     simp only [show ((1 : ℕ) == 1) = true from rfl, show ((1 : ℕ) == 2) = false from rfl,
       Bool.true_and, Bool.false_and, Bool.or_false]
     exact (beq_decide b k).symm
@@ -196,7 +192,7 @@ theorem testBit_cbitK (c k b : ℕ) :
     · subst h2
       simp only [show Nat.beq 2 1 = false from rfl, show Nat.beq 2 2 = true from rfl,
         Bool.false_eq_true, ite_true, ite_false]
-      rw [shl_eq, one_mul, Nat.testBit_two_pow]
+      rw [k7_shl, one_mul, Nat.testBit_two_pow]
       simp only [show ((2 : ℕ) == 1) = false from rfl, show ((2 : ℕ) == 2) = true from rfl,
         Bool.true_and, Bool.false_and, Bool.false_or]
       exact (beq_decide b (k + 7)).symm
@@ -204,17 +200,10 @@ theorem testBit_cbitK (c k b : ℕ) :
         Nat.zero_testBit, beq_eq_false_iff_ne.mpr h1, beq_eq_false_iff_ne.mpr h2]
       rfl
 
-theorem bit_eq (v j : ℕ) : Nat.land (Nat.shiftRight v j) 1 = if v.testBit j then 1 else 0 := by
-  change (v >>> j) &&& 1 = _
-  rw [Nat.and_one_is_mod]
-  have h : v.testBit j = (v >>> j).testBit 0 := by rw [Nat.testBit_shiftRight, Nat.add_zero]
-  rw [h, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one (v >>> j) with h' | h' <;> simp [h']
-
 theorem coordK_eq (v j : ℕ) :
     coordK v j = (if v.testBit j then 1 else 0) + 2 * (if v.testBit (j + 7) then 1 else 0) := by
   unfold coordK
-  rw [bit_eq, bit_eq]
+  rw [ExcExtK.land_one_bit, ExcExtK.land_one_bit]
   rfl
 
 @[expose] noncomputable def code7 (c : Fin 7 → ℕ) : ℕ :=
@@ -288,7 +277,7 @@ theorem pc7_cast (x : ℕ) : (pc7 x : ZMod 3) = ∑ j : Fin 7, b3 (x.testBit j) 
       (Nat.land (Nat.shiftRight x 4) 1 + (Nat.land (Nat.shiftRight x 5) 1 +
       Nat.land (Nat.shiftRight x 6) 1))))) := rfl
   rw [e]
-  simp only [bit_eq, Fin.sum_univ_seven, b3]
+  simp only [ExcExtK.land_one_bit, Fin.sum_univ_seven, b3]
   push_cast
   norm_num; ring
 
@@ -332,10 +321,10 @@ theorem dotK_cast {a v : ℕ} (ha : Nat.land (pM a) (nM a) = 0) :
     intro ⟨h1, h2⟩
     have := congrArg (fun x => Nat.testBit x j) ha
     simp only [Nat.zero_testBit] at this
-    rw [testBit_land', testBit_pM _ _ hj, testBit_nM _ _ hj, h1, h2] at this
+    rw [tb_land, testBit_pM _ _ hj, testBit_nM _ _ hj, h1, h2] at this
     exact Bool.noConfusion this
   rw [← lane3 _ _ _ _ hna]
-  simp only [testBit_lor', testBit_land', testBit_pM _ _ hj, testBit_nM _ _ hj]
+  simp only [tb_lor, tb_land, testBit_pM _ _ hj, testBit_nM _ _ hj]
 
 theorem dotK_lt (a v : ℕ) : dotK a v < 3 := by
   unfold dotK
@@ -457,7 +446,7 @@ theorem validC_pq {P Q : ℕ} (hP : P < 2 ^ 7) (hQ : Q < 2 ^ 7)
 
 theorem testBit_xz (x j : ℕ) (hj : j < 7) :
     (Nat.xor 127 (Nat.lor (pM x) (nM x))).testBit j = !(x.testBit j || x.testBit (j + 7)) := by
-  rw [show ∀ a b : ℕ, Nat.xor a b = a ^^^ b from fun _ _ => rfl, Nat.testBit_xor, testBit_lor',
+  rw [show ∀ a b : ℕ, Nat.xor a b = a ^^^ b from fun _ _ => rfl, Nat.testBit_xor, tb_lor,
     testBit_pM _ _ hj, testBit_nM _ _ hj,
     show (127 : ℕ) = 2 ^ 7 - 1 from rfl, Nat.testBit_two_pow_sub_one]
   simp [hj]
@@ -492,11 +481,11 @@ theorem addV_spec {x y : ℕ} (hx : ValidC x) (hy : ValidC y) :
       (nM_lt y))) (Nat.and_lt_two_pow _ (pM_lt y))
   rw [e]
   refine ⟨validC_pq hP hQ fun j hj => ?_, fun j hj => ?_⟩
-  · simp only [testBit_lor', testBit_land', testBit_xz _ _ hj, testBit_pM _ _ hj, testBit_nM _ _ hj]
+  · simp only [tb_lor, tb_land, testBit_xz _ _ hj, testBit_pM _ _ hj, testBit_nM _ _ hj]
     exact (lane_add _ _ _ _ (hx.2 j hj) (hy.2 j hj)).2
   · rw [cast_coordK, cast_coordK, cast_coordK, testBit_pq hP, testBit_pq hP, ite_eq_left hj,
       ite_eq_right (by omega), Nat.add_sub_cancel]
-    simp only [testBit_lor', testBit_land', testBit_xz _ _ hj, testBit_pM _ _ hj, testBit_nM _ _ hj]
+    simp only [tb_lor, tb_land, testBit_xz _ _ hj, testBit_pM _ _ hj, testBit_nM _ _ hj]
     exact (lane_add _ _ _ _ (hx.2 j hj) (hy.2 j hj)).1
 
 theorem negV_spec {x : ℕ} (hx : ValidC x) :
@@ -514,7 +503,7 @@ theorem negV_spec {x : ℕ} (hx : ValidC x) :
 
 theorem validC_land {x : ℕ} (hx : ValidC x) : Nat.land (pM x) (nM x) = 0 := by
   refine Nat.eq_of_testBit_eq fun b => ?_
-  rw [testBit_land', Nat.zero_testBit]
+  rw [tb_land, Nat.zero_testBit]
   by_cases hb : b < 7
   · rw [testBit_pM _ _ hb, testBit_nM _ _ hb]
     have := hx.2 b hb
@@ -669,7 +658,7 @@ theorem validC_of_validV {x : ℕ} (h : validV x = true) : ValidC x := by
   rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   refine ⟨h.1, fun j hj hb => ?_⟩
   have := congrArg (fun y => Nat.testBit y j) h.2
-  simp only [testBit_land', testBit_pM _ _ hj, testBit_nM _ _ hj, hb.1, hb.2, Nat.zero_testBit,
+  simp only [tb_land, testBit_pM _ _ hj, testBit_nM _ _ hj, hb.1, hb.2, Nat.zero_testBit,
     Bool.and_self] at this
   exact Bool.noConfusion this
 
@@ -994,7 +983,7 @@ theorem testBit_129 (b : ℕ) : (129 : ℕ).testBit b = (b == 0 || b == 7) := by
     rfl
 
 theorem land129_bits (x b : ℕ) : (Nat.land x 129).testBit b = (x.testBit b && (b == 0 || b == 7)) := by
-  rw [testBit_land', testBit_129]
+  rw [tb_land, testBit_129]
 
 theorem cd0_of_land {x : ℕ} (hx : ValidC x) :
     (Nat.land x 129 = 0 → cd x 0 = 0) ∧ (Nat.land x 129 = 1 → cd x 0 = 1) ∧
@@ -1069,7 +1058,7 @@ theorem validC_code7 {c : Fin 7 → ℕ} : ValidC (code7 c) := by
 theorem epsK_eq (row : ℕ → ℕ) (v : ℕ) : epsK row v =
     code7 fun j => if (j : ℕ) = 0 then 0 else dotK (row ((j : ℕ) - 1)) v := by
   refine Nat.eq_of_testBit_eq fun b => ?_
-  simp only [epsK, epsBit_eq, code7, testBit_lor', Nat.testBit_or, testBit_cbitK]
+  simp only [epsK, epsBit_eq, code7, tb_lor, Nat.testBit_or, testBit_cbitK]
   simp [Bool.or_assoc]
 
 noncomputable def epsF (i : Fin 6) : Dual (ZMod 3) V7 := ∑ k : Fin 7, cd (cRow i) k • us k
@@ -1132,7 +1121,7 @@ theorem suppRow_bits {he ae : ℕ} (_hhe : ValidC he) (hae : ValidC ae) (i : ℕ
   have ee : Nat.shiftLeft 1 (Nat.succ i) =
       code7 fun j => if (j : ℕ) = i + 1 then 1 else 0 := by
     refine Nat.eq_of_testBit_eq fun b => ?_
-    rw [shl_eq, one_mul, Nat.testBit_two_pow]
+    rw [k7_shl, one_mul, Nat.testBit_two_pow]
     simp only [code7, Nat.testBit_or, testBit_cbitK]
     by_cases hb : b = i + 1
     · subst hb
@@ -1164,7 +1153,7 @@ theorem suppRow_bits {he ae : ℕ} (_hhe : ValidC he) (hae : ValidC ae) (i : ℕ
   obtain ⟨hv, hc⟩ := axpy_spec hve hae (dotK_lt (Nat.shiftLeft 1 (Nat.succ i)) he)
   rw [e]
   refine ⟨Nat.or_lt_two_pow (pM_lt _) (nM_lt _), fun j hj => ?_⟩
-  rw [testBit_lor', testBit_pM _ _ hj, testBit_nM _ _ hj, (lane_bits hv j hj).1,
+  rw [tb_lor, testBit_pM _ _ hj, testBit_nM _ _ hj, (lane_bits hv j hj).1,
     (lane_bits hv j hj).2]
   have hcj : cd (axpy (Nat.shiftLeft 1 (Nat.succ i)) (dotK (Nat.shiftLeft 1 (Nat.succ i)) he) ae)
       ⟨j, hj⟩ = (if j = i + 1 then 1 else 0) - cd he ⟨i + 1, by omega⟩ * cd ae ⟨j, hj⟩ := by
@@ -1265,7 +1254,7 @@ theorem monoK_of_mono {t : ℕ} (_ht : ReflC t) (_hh0 : cd (hK t) 0 = 0) (hm : M
         (by omega)).1 (Nat.or_lt_two_pow (suppRow_bits hve hva 3 (by omega)).1
         (Nat.or_lt_two_pow (suppRow_bits hve hva 4 (by omega)).1
         (suppRow_bits hve hva 5 (by omega)).1))))
-    · simp only [testBit_lor', hbits _ (by omega : 0 < 6) j hj, hbits _ (by omega : 1 < 6) j hj,
+    · simp only [tb_lor, hbits _ (by omega : 0 < 6) j hj, hbits _ (by omega : 1 < 6) j hj,
         hbits _ (by omega : 2 < 6) j hj, hbits _ (by omega : 3 < 6) j hj,
         hbits _ (by omega : 4 < 6) j hj, hbits _ (by omega : 5 < 6) j hj]
       rcases Nat.eq_zero_or_pos j with rfl | hj0

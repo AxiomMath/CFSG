@@ -56,7 +56,7 @@ theorem ggA8Nbr_omLift
     (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .POmegaMinus 4 2 3) :
     ∃ φ : ↥omΩ →* G, Function.Injective φ ∧ φ.range = L := by
   have hqs : CFSG.Assembly.IsQuasisimple L := isQuasisimple_of_largeEvenMarking hInnL
-  have hY : CFSG.IsQuasisimple ↥L := (TableBSymp.isQuasisimple_iff ↥L).mp hqs
+  have hY : CFSG.IsQuasisimple ↥L := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).mp hqs
   have : Group.IsPerfect ↥L := hY.1
   have hZ : Subgroup.center ↥L = ⊥ := HalfRowData.center_eq_bot_of_pomegaMinus_two hmod
   obtain ⟨φs, hinj, hrange⟩ := om1_spinLift hZ hmod
@@ -84,7 +84,7 @@ theorem ggA8Nbr_omInner
     (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .POmegaMinus 4 2 3) :
     ∀ b ∈ Bs, ∃ g ∈ L, ∀ k ∈ L, b * k * b⁻¹ = g * k * g⁻¹ := by
   have hqs : CFSG.Assembly.IsQuasisimple L := isQuasisimple_of_largeEvenMarking hInnL
-  have hY : CFSG.IsQuasisimple ↥L := (TableBSymp.isQuasisimple_iff ↥L).mp hqs
+  have hY : CFSG.IsQuasisimple ↥L := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).mp hqs
   have : Group.IsPerfect ↥L := hY.1
   have hZ : Subgroup.center ↥L = ⊥ := HalfRowData.center_eq_bot_of_pomegaMinus_two hmod
   obtain ⟨φ, hinj, hrange⟩ := om1_spinLift hZ hmod

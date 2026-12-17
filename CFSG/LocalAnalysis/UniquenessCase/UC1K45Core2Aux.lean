@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45K22pDefs
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,65 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.UC46
 
 open Subgroup
 open scoped commutatorElement
-
-lemma not_isSolvable_alternatingGroup_five : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  intro h
-  have hcomm : ∀ a b : alternatingGroup (Fin 5), a * b = b * a :=
-    (@IsSimpleGroup.comm_iff_isSolvable _ _ hsimple).mpr h
-  obtain ⟨a, b, hab⟩ : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide
-  exact hab (hcomm a b)
-
-lemma card_sup_dvd_mul_card {G : Type*} [Group G] (H K : Subgroup G) [H.Normal] :
-    Nat.card ↥(H ⊔ K) ∣ Nat.card ↥H * Nat.card ↥K := by
-  let M : Subgroup ↥(H ⊔ K) := H.subgroupOf (H ⊔ K)
-  let φ : ↥K →* ↥(H ⊔ K) ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : K ≤ H ⊔ K))
-  have hφ : Function.Surjective φ := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := H) (t := K)).mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [φ, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using (inferInstance : H.Normal).conj_mem' a ha b
-  have hcard : Nat.card ↥(H.subgroupOf (H ⊔ K)) = Nat.card H :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : H ≤ H ⊔ K)).toEquiv
-  have hq : Nat.card (↥(H ⊔ K) ⧸ M) ∣ Nat.card K :=
-    Subgroup.card_dvd_of_surjective hφ
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup M, hcard]
-  have h := mul_dvd_mul_right hq (Nat.card H)
-  rw [mul_comm (Nat.card K) (Nat.card H)] at h
-  exact h
-
-lemma isSolvable_sup_of_isSolvable_of_normal {G : Type*} [Group G] {H K : Subgroup G}
-    [H.Normal] (hH : Group.IsSolvable ↥H) (hK : Group.IsSolvable ↥K) :
-    Group.IsSolvable ↥(H ⊔ K) := by
-  have : Group.IsSolvable ↥H := hH
-  let M : Subgroup ↥(H ⊔ K) := H.subgroupOf (H ⊔ K)
-  have hM : M.Normal := Subgroup.normal_subgroupOf
-  have : M.Normal := hM
-  have hMsolv : Group.IsSolvable ↥M :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe (le_sup_left : H ≤ H ⊔ K)).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe le_sup_left).injective
-  let φ : ↥K →* ↥(H ⊔ K) ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : K ≤ H ⊔ K))
-  have hφ : Function.Surjective φ := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := H) (t := K)).mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [φ, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using (inferInstance : H.Normal).conj_mem' a ha b
-  have : Group.IsSolvable ↥K := hK
-  have : Group.IsSolvable ↥M := hMsolv
-  have hQsolv : Group.IsSolvable (↥(H ⊔ K) ⧸ M) := Group.isSolvable_of_surjective hφ
-  have : Group.IsSolvable (↥(H ⊔ K) ⧸ M) := hQsolv
-  exact Group.isSolvable_of_subgroup_quotient M
 
 lemma map_conj_le_sup {Γ : Type*} [Group Γ] (K D : Subgroup Γ) [K.Normal] (k : Γ) (hk : k ∈ K) :
     D.map (MulAut.conj k).toMonoidHom ≤ K ⊔ D := by
@@ -119,7 +63,7 @@ lemma pairSubgroup_shape {Γ : Type} [Group Γ] {Dbar Kbar : Subgroup Γ} [Kbar.
   have hdvd : Nat.card ↥(Dbar ⊔ Dbar.map (MulAut.conj k).toMonoidHom) ∣ 3 * Nat.card Kbar := by
     refine (Subgroup.card_dvd_of_le hYle).trans ?_
     rw [← hD, mul_comm]
-    exact card_sup_dvd_mul_card Kbar Dbar
+    exact natCard_sup_dvd Kbar Dbar
   have h3 : 3 ∣ Nat.card Kbar := by
     have h : 3 * 3 ∣ 3 * Nat.card Kbar := by
       rw [show (9 : ℕ) = 3 * 3 from rfl] at h9dvd
@@ -218,7 +162,7 @@ lemma inv_mul_conj_mem {Γ : Type} [Group Γ] {Kbar : Subgroup Γ} [Kbar.Normal]
 lemma exists_orderOf_dvd_two_of_mem_pCoreOf {Γ : Type} [Group Γ] {Y : Subgroup Γ} {e : Γ}
     (heY : e ∈ Y) (he : e ∈ CFSG.Open.pCoreOf 2 Y) : ∃ m, orderOf e ∣ 2 ^ m := by
   have hmem : (⟨e, heY⟩ : ↥Y) ∈ CFSG.pCore 2 ↥Y :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := Y) ⟨e, heY⟩).mp he
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := Y) ⟨e, heY⟩).mp he
   obtain ⟨m, hm⟩ := IsPGroup.exists_orderOf_dvd_pow
     (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)) (⟨⟨e, heY⟩, hmem⟩ : ↥(CFSG.pCore 2 ↥Y))
   refine ⟨m, ?_⟩

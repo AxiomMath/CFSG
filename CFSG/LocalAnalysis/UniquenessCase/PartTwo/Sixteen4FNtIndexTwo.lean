@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -101,14 +106,10 @@ private lemma w183_conjH_apply {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     (s : G) (h : H) : ((w183_conjH s h : H) : G) = s * h * s⁻¹ :=
   MulAut.conjNormal_apply s h
 
-private lemma w183_inv_eq_self {G : Type} [Group G] {s : G} (hs : s ^ 2 = 1) : s⁻¹ = s := by
-  have h : s * s = 1 := by simpa [pow_two] using hs
-  exact (eq_inv_of_mul_eq_one_right h).symm
-
 private lemma w183_conjH_apply_s {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     (s : G) (hs : s ^ 2 = 1) (h : H) :
     ((w183_conjH s h : H) : G) = s * h * s := by
-  rw [w183_conjH_apply, w183_inv_eq_self hs]
+  rw [w183_conjH_apply, sq_eq_one_inv hs]
 
 private lemma w183_s_mul_conjH {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     (s : G) (hs : s ^ 2 = 1) (h : H) :
@@ -146,12 +147,6 @@ private lemma w183_tauLin_mem_Z1 {G : Type} [Group G] {H : Subgroup G} [H.Normal
   congr 1
   rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   rw [w183_s_mul_conjH s hs h1]
-
-private lemma w183_add_self {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    x + x = 0 := by
-  calc x + x = 2 • x := (two_nsmul x).symm
-    _ = (2 : ZMod 2) • x := (Nat.cast_smul_eq_nsmul (R := ZMod 2) 2 x).symm
-    _ = 0 := by rw [show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 private lemma w183_tauLin_comp_self {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     {N : Type} [AddCommGroup N] [Module (ZMod 2) N]
@@ -235,18 +230,6 @@ private lemma w183_tauZ_mem_B1H {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     exact w183_tauLin_coboundary (H := H) ρ s hs n
   rw [h1]
   exact ⟨ρ s n, rfl⟩
-
-private lemma w183_neg_eq_self {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    -x = x := (eq_neg_of_add_eq_zero_right (w183_add_self x)).symm
-
-private lemma w183_sub_eq_add {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x y : M) :
-    x - y = x + y := by
-  rw [sub_eq_add_neg, w183_neg_eq_self]
-
-private lemma w183_rho_mul_apply {G : Type} [Group G] {N : Type} [AddCommGroup N]
-    [Module (ZMod 2) N] (ρ : Representation (ZMod 2) G N) (a b : G) (x : N) :
-    ρ (a * b) x = ρ a (ρ b x) := by
-  rw [map_mul, mul_apply_eq_comp]
 
 private lemma w183_conj_mul {G : Type} [Group G] {s : G} (hs : s ^ 2 = 1) (a b : G) :
     (a * s) * (s * b) = a * b := by
@@ -373,7 +356,7 @@ private theorem w183_extend_cocycle {G : Type} [Group G] {H : Subgroup G} [H.Nor
               f (w183_conjH s ⟨g₂, h2⟩) +
                 ((ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b + b) +
                   (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b + b)) by abel,
-            w183_add_self (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b + b), add_zero]
+            add_self_V (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b + b), add_zero]
         calc f (w183_conjH s ⟨g₂, h2⟩) +
               ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b
             = (ρ s (f ⟨g₂, h2⟩) +
@@ -386,7 +369,7 @@ private theorem w183_extend_cocycle {G : Type} [Group G] {H : Subgroup G} [H.Nor
                   (ρ s (f ⟨g₂, h2⟩) + b) +
                     (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b +
                       ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b) by abel,
-                w183_add_self (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b), add_zero]
+                add_self_V (ρ ((w183_conjH s ⟨g₂, h2⟩ : H) : G) b), add_zero]
               rw [add_comm]
       calc f ⟨(g₁ * g₂) * s, h12s⟩ + ρ ((g₁ * g₂) * s) b
           = (f ⟨g₁ * s, h1s⟩ + ρ (g₁ * s) (f (w183_conjH s ⟨g₂, h2⟩))) +
@@ -447,7 +430,7 @@ private theorem w183_extend_cocycle {G : Type} [Group G] {H : Subgroup G} [H.Nor
                 (ρ (s * g₂ * s) b + b) =
               f (w183_conjH s ⟨g₂ * s, h2s⟩) +
                 ((ρ (s * g₂ * s) b + b) + (ρ (s * g₂ * s) b + b)) by abel,
-            w183_add_self (ρ (s * g₂ * s) b + b), add_zero]
+            add_self_V (ρ (s * g₂ * s) b + b), add_zero]
         rw [hfh]
         abel
       have hρs : ρ s (f ⟨g₂ * s, h2s⟩ + ρ (g₂ * s) b) =
@@ -508,7 +491,7 @@ private lemma w183_rho_s_b_eq {G : Type} [Group G] {H : Subgroup G} [H.Normal]
   have hleft : w183_tauZ (H := H) ρ s hs
       (w183_tauZ (H := H) ρ s hs f - f) =
       w183_tauZ (H := H) ρ s hs f - f := by
-    rw [map_sub, hττ, w183_sub_eq_add, w183_sub_eq_add, add_comm]
+    rw [map_sub, hττ, sub_V, sub_V, add_comm]
   have hright : w183_tauZ (H := H) ρ s hs
       ⟨coboundary (ρ.comp H.subtype) b, (B1_le_Z1 _) ⟨b, rfl⟩⟩ =
       ⟨coboundary (ρ.comp H.subtype) (ρ s b), (B1_le_Z1 _) ⟨ρ s b, rfl⟩⟩ :=
@@ -530,9 +513,9 @@ private lemma w183_rho_s_b_eq {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     change ρ h (b - ρ s b) - (b - ρ s b) = 0 at this
     exact sub_eq_zero.mp this
   have hfix' : b - ρ s b = 0 := hfix (b - ρ s b) hinv
-  rw [w183_sub_eq_add] at hfix'
+  rw [sub_V] at hfix'
   have : b = -ρ s b := eq_neg_of_add_eq_zero_left hfix'
-  rw [w183_neg_eq_self] at this
+  rw [neg_V] at this
   exact this.symm
 
 private def w183_tauBar {G : Type} [Group G] {H : Subgroup G} [H.Normal] {N : Type}
@@ -605,7 +588,7 @@ private lemma w183_Z1_tau_restrict {G : Type} [Group G] {H : Subgroup G} [H.Norm
     have h := hF s s
     rw [← pow_two, hs, hF1] at h
     have h3 : ρ s (F s) = -F s := eq_neg_of_add_eq_zero_right h.symm
-    rwa [w183_neg_eq_self] at h3
+    rwa [neg_V] at h3
   have hr1 : F (s * (h : G)) = F s + ρ s (F (h : G)) := by
     have := hF s (h : G)
     simpa using this
@@ -624,10 +607,10 @@ private lemma w183_Z1_tau_restrict {G : Type} [Group G] {H : Subgroup G} [H.Norm
   calc ρ s (F (w183_conjH s h)) - F (h : G)
       = (ρ s (F s) + F (h : G) + ρ (h : G) (F s)) - F (h : G) := by rw [hstep]
     _ = ρ (h : G) (F s) - F s := by
-        rw [w183_sub_eq_add, w183_sub_eq_add, hFs]
+        rw [sub_V, sub_V, hFs]
         rw [show (F s + F (h : G) + ρ (h : G) (F s)) + F (h : G) =
               F s + ρ (h : G) (F s) + (F (h : G) + F (h : G)) by abel,
-            w183_add_self (F (h : G)), add_zero]
+            add_self_V (F (h : G)), add_zero]
         abel
 
 private lemma w183_resBar_tauBar {G : Type} [Group G] {H : Subgroup G} [H.Normal] {N : Type}
@@ -671,12 +654,12 @@ private lemma w183_tauBar_sub_one_comp_self {G : Type} [Group G] {H : Subgroup G
       w183_tauBar (H := H) ρ s hs x - x := by
     rw [LinearMap.sub_apply, one_apply_eq_self]
   rw [hinner, LinearMap.sub_apply, one_apply_eq_self, map_sub, hT]
-  simp only [w183_sub_eq_add]
+  simp only [sub_V]
   rw [show (x + w183_tauBar (H := H) ρ s hs x) +
         (w183_tauBar (H := H) ρ s hs x + x) =
       (x + x) + (w183_tauBar (H := H) ρ s hs x + w183_tauBar (H := H) ρ s hs x)
       by abel,
-    w183_add_self x, w183_add_self (w183_tauBar (H := H) ρ s hs x), zero_add]
+    add_self_V x, add_self_V (w183_tauBar (H := H) ρ s hs x), zero_add]
 
 private lemma w183_mem_range_resBar {G : Type} [Group G] {H : Subgroup G} [H.Normal]
     {N : Type} [AddCommGroup N] [Module (ZMod 2) N]
@@ -704,11 +687,11 @@ private lemma w183_mem_range_resBar {G : Type} [Group G] {H : Subgroup G} [H.Nor
       change ρ s (f.1 (w183_conjH s h)) - f.1 h = ρ (h : G) b - b at hh
       exact hh
     have h'' : ρ s (f.1 (w183_conjH s h)) + f.1 h = ρ (h : G) b + b := by
-      rw [w183_sub_eq_add, w183_sub_eq_add] at h'
+      rw [sub_V, sub_V] at h'
       exact h'
     calc ρ s (f.1 (w183_conjH s h))
         = (ρ s (f.1 (w183_conjH s h)) + f.1 h) + f.1 h := by
-            rw [add_assoc, w183_add_self, add_zero]
+            rw [add_assoc, add_self_V, add_zero]
       _ = (ρ (h : G) b + b) + f.1 h := by rw [h'']
       _ = f.1 h + (ρ (h : G) b + b) := by abel
   have hF : w183_extendFun ρ s hG f.1 b ∈ Z1 ρ :=

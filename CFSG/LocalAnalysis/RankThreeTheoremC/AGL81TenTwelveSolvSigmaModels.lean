@@ -67,8 +67,6 @@ theorem solvSigmaSylowFacts_alt9 : SolvSigmaSylowFacts (alternatingGroup (Fin 9)
     revert this
     decide
 
-private theorem genB_cIo : genB cIo = true := by decide
-
 private theorem sg_not_mem_B0 : elt cSg ∉ B0 := by
   intro h
   have hc : elt cSg * elt cW0 = elt cW0 * elt cSg :=
@@ -95,7 +93,7 @@ private theorem mem_zpowers_z0_of_comm :
   have hcomm : commB t cSg = true :=
     beq_iff_eq.2 ((hrep.comm_iff (rep_elt (genB_isoB TenNineOneThree.genB_cSg))).1 hc.symm)
   have hZt : inZ t = true := by
-    have h := forall_of_allCheck Certificates.certificate5169 t ht
+    have h := forall_of_allCheck CertificateChecks.KernelSp62L.check5169 t ht
     simpa [hcomm] using h
   exact mem_zpowers_z0 hrep hZt
 
@@ -122,7 +120,7 @@ theorem solvSigmaSylowFacts_H6 :
 
 private theorem elt_cA_mem_normalizer_B0 :
     elt cA ∈ normalizer (B0 : Set H6) := by
-  have rA := TenNineOneThree.genB_cA'
+  have rA := CFSG.AGLEmbedding.KFactProofs.Sp62Local.genB_cA
   have r0 := rep_elt (genB_isoB (c := cW0) (by decide))
   have r1 := rep_elt (genB_isoB (c := cW1) (by decide))
   have r2 := rep_elt (genB_isoB (c := cW2) (by decide))
@@ -166,7 +164,7 @@ theorem solvSigmaSylowFacts_V0 :
     (z := z0) (f := elt cA) T0_le_V0 (by rw [card_T0]; norm_num) hidx B0_le_T0 B0_elemAbelian
     (by rw [card_B0]; norm_num) hσT sg_not_mem_B0 z0_mem_B0 z0_ne_one (z0_comm_E0 _ hσE).symm
     mem_zpowers_z0_of_comm (elt_mem_Hgen cA_mem_gensV) elt_cA_mem_normalizer_B0 ?_
-  refine not_mem_zpowers_z0 (rep_conj_elt TenNineOneThree.genB_cA' rep_z0) ?_
+  refine not_mem_zpowers_z0 (rep_conj_elt CFSG.AGLEmbedding.KFactProofs.Sp62Local.genB_cA rep_z0) ?_
   rw [TenNineOneThree.conjC_cA_cZ]
   exact TenNineOneThree.not_inZ_cAz
 

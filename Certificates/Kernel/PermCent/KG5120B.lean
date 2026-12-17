@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.PermCent.KGrpC
 public import CFSG.GH74.KGroups.L33Inputs
 import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem kE9 : e9freeC (elemsC QA) = true := by
     exacts [kE9B0, kE9B1, kE9B2, kE9B3]
   unfold e9freeC
   simp only [kE9_at]
-  exact PkEnum.all_of_chunks _ _ 2808 4 (by decide +kernel) hb
+  exact all_of_keyChunks _ _ 2808 4 (by decide +kernel) hb
 
 theorem kE9_neg : ((elemsC QA).all fun τ => bif powOneC τ 2 && !decide (τ = 1) then
     (centL (elemsC QA) τ).all fun X => !powOneC X 3 || decide (X = 1) else true) = false := by

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3InspC48
 public import CFSG.Quasithin.Background.C48AsmLine
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4D
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -28,7 +32,7 @@ theorem c48Case6_of_cases {H R M L V K : Subgroup G}
       obtain ⟨e⟩ := h
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.Mathieu.card_M24
-    · exact Or.inr (F420.card_of_l52 h)
+    · exact Or.inr (StatedAPI.card_of_statedClassicalModel_psl_five_two h)
   have key : ∀ N : ℕ, Nat.card (ModO2 L) = N → N ≠ 244823040 → N ≠ 9999360 → False := by
     intro N hN h1 h2
     rcases hcard with h | h <;> rw [hN] at h
@@ -37,7 +41,7 @@ theorem c48Case6_of_cases {H R M L V K : Subgroup G}
   have halt6 : IsAltBlockType L 6 → False := by
     rintro ⟨-, α, hα, hker, -⟩
     refine key 360 ?_ (by norm_num) (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_of_alt' (by norm_num) (MulEquiv.refl _)]
+    rw [card_modO2_of_surjective α hα hker, card_of_alt (by norm_num) (MulEquiv.refl _)]
     decide
   rcases hc with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9
   ·
@@ -53,31 +57,31 @@ theorem c48Case6_of_cases {H R M L V K : Subgroup G}
     exfalso
     obtain ⟨m, hm, hPSL, -⟩ := h2
     rcases hm with rfl | rfl
-    · exact key 168 (card_of_l32 hPSL) (by norm_num) (by norm_num)
-    · exact key 20160 (F420.card_of_l42 hPSL) (by norm_num) (by norm_num)
+    · exact key 168 (StatedAPI.card_of_statedClassicalModel_psl_three_two hPSL) (by norm_num) (by norm_num)
+    · exact key 20160 (StatedAPI.card_of_statedClassicalModel_psl_four_two hPSL) (by norm_num) (by norm_num)
   · exact (halt6 h3.2).elim
   ·
     exfalso
     obtain ⟨-, ⟨α, hα, hker⟩, -⟩ := h4.2
     refine key 2520 ?_ (by norm_num) (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_of_alt' (by norm_num) (MulEquiv.refl _)]
+    rw [card_modO2_of_surjective α hα hker, card_of_alt (by norm_num) (MulEquiv.refl _)]
     decide
   ·
     exfalso
     obtain ⟨-, ⟨-, hc, ⟨e⟩⟩, -⟩ := h5.2
     refine key 1080 ?_ (by norm_num) (by norm_num)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (ModO2 L)), hc,
-      Nat.card_congr e.toEquiv, card_of_alt' (by norm_num) (MulEquiv.refl _)]
+      Nat.card_congr e.toEquiv, card_of_alt (by norm_num) (MulEquiv.refl _)]
     decide
   · exact h6
   ·
-    exact (key 6048 (F420.card_of_u33 h7.2.2.1) (by norm_num) (by norm_num)).elim
+    exact (key 6048 (StatedAPI.card_of_statedClassicalModel_psu_three_three h7.2.2.1) (by norm_num) (by norm_num)).elim
   · exact (halt6 h8.2).elim
   ·
     exfalso
     obtain ⟨-, α, hα, hker, -⟩ := h9.2.1
     refine key 168 ?_ (by norm_num) (by norm_num)
-    rw [card_modO2_of_surjective α hα hker, card_statedSL_three_two]
+    rw [card_modO2_of_surjective α hα hker, StatedAPI.card_statedSL_three_zmod_two]
 
 theorem pCoreOf_centralizer_ne_bot {r : G} (hr1 : r ≠ 1) (hr2 : r * r = 1) :
     pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) ≠ ⊥ := by

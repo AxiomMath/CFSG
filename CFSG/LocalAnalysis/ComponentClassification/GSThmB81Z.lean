@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81U2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -108,7 +113,7 @@ theorem sigma_not_mem_DP (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (
     show d.tau = d.tau * d.b * d.b
     rw [mul_assoc, d.b_mul_self, mul_one]
   rw [this]
-  exact mul_mem hσ (mem_sup_right d.b_mem_P)
+  exact mul_mem hσ (Subgroup.mem_sup_right d.b_mem_P)
 
 section ZF
 
@@ -116,10 +121,10 @@ variable (I : In81) (F : d.Facts)
 include I F
 
 theorem a_mem_F : h.a ∈ h.F32 :=
-  d.sigma_sup_T_le_F I.sy I.cf1 I.cf2 F (mem_sup_right (d.T_eq ▸ mem_sup_left (mem_zpowers _)))
+  d.sigma_sup_T_le_F I.sy I.cf1 I.cf2 F (Subgroup.mem_sup_right (d.T_eq ▸ Subgroup.mem_sup_left (mem_zpowers _)))
 
 theorem sigma_mem_F : d.sigma ∈ h.F32 :=
-  d.sigma_sup_T_le_F I.sy I.cf1 I.cf2 F (mem_sup_left (mem_zpowers _))
+  d.sigma_sup_T_le_F I.sy I.cf1 I.cf2 F (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem z_mem_ZF : d.z ∈ h.ZF32 :=
   mem_inf.mpr ⟨d.D_le_F I.sy I.cf1 I.cf2 F d.z_D, mem_centralizer_iff.mpr fun _ hu =>
@@ -147,29 +152,29 @@ theorem mem_ZF_cases {u : H} (hu : u ∈ zpowers d.z ⊔ zpowers h.a ⊔ zpowers
       u = e₀ * e₁ * e₂ := by
   have hza : ∀ x ∈ zpowers d.z, ∀ y ∈ zpowers h.a, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.z_mul_self hx with rfl | rfl
+    rcases mem_zpowers_involution d.z_mul_self hx with rfl | rfl
     · rw [one_mul, mul_one]
-    · rcases eq_one_or_of_mem_zpowers_of_mul_self (Six.a_mul_a_self h.toHyp52) hy with rfl | rfl
+    · rcases mem_zpowers_involution (Six.a_mul_a_self h.toHyp52) hy with rfl | rfl
       · rw [one_mul, mul_one]
       · exact d.z_comm_a
   have hσS : d.sigma ∈ h.S := d.sigma_mem_S
   have hs : ∀ x ∈ zpowers d.z ⊔ zpowers h.a, ∀ y ∈ zpowers d.sigma, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hy with rfl | rfl
+    rcases mem_zpowers_involution d.sigma_mul_self hy with rfl | rfl
     · rw [one_mul, mul_one]
-    · obtain ⟨x₀, hx₀, x₁, hx₁, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hza hx
-      rcases eq_one_or_of_mem_zpowers_of_mul_self d.z_mul_self hx₀ with rfl | rfl <;>
-      rcases eq_one_or_of_mem_zpowers_of_mul_self (Six.a_mul_a_self h.toHyp52) hx₁ with
+    · obtain ⟨x₀, hx₀, x₁, hx₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hza hx
+      rcases mem_zpowers_involution d.z_mul_self hx₀ with rfl | rfl <;>
+      rcases mem_zpowers_involution (Six.a_mul_a_self h.toHyp52) hx₁ with
         rfl | rfl
       · simp
       · rw [one_mul, h.toHyp52.comm_a hσS]
       · rw [mul_one, d.comm_z_of_mem_S hσS]
       · rw [mul_assoc, ← h.toHyp52.comm_a hσS, ← mul_assoc, ← d.comm_z_of_mem_S hσS, mul_assoc]
-  obtain ⟨w, hw, e₂, he₂, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hs hu
-  obtain ⟨e₀, he₀, e₁, he₁, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hza hw
-  exact ⟨e₀, eq_one_or_of_mem_zpowers_of_mul_self d.z_mul_self he₀, e₁,
-    eq_one_or_of_mem_zpowers_of_mul_self (Six.a_mul_a_self h.toHyp52) he₁, e₂,
-    eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self he₂, rfl⟩
+  obtain ⟨w, hw, e₂, he₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs hu
+  obtain ⟨e₀, he₀, e₁, he₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hza hw
+  exact ⟨e₀, mem_zpowers_involution d.z_mul_self he₀, e₁,
+    mem_zpowers_involution (Six.a_mul_a_self h.toHyp52) he₁, e₂,
+    mem_zpowers_involution d.sigma_mul_self he₂, rfl⟩
 
 section Fusion
 

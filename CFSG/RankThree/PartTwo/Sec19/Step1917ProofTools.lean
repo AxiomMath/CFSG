@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec3.ThreeGroupCentralizer
 import CFSG.RankThree.PartTwo.Sec19.Step1919Narrow
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,7 +112,7 @@ theorem map_conj_eq_of_mem_of_isMaximalTwoLocal (hst : PartTwoStanding G)
   have hJY : J ∈ oTwoComponentsIn Y := Sec18.map_conj_mem_oTwoComponentsIn hK hm
   have hJK : J ≠ K := hne
   have hF₂ : CFSG.Assembly.IsElemAbelian 3 (F.map (MulAut.conj m).toMonoidHom) :=
-    Sec13.isElemAbelian_map hF _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom hF _
   have hF₂9 : Nat.card (F.map (MulAut.conj m).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj m).injective, hF9]
   have hF₂J : F.map (MulAut.conj m).toMonoidHom ≤ J :=
@@ -134,7 +135,7 @@ theorem normalizer_zpowers_le (d : G) :
     Subgroup.normalizer (Subgroup.zpowers d : Set G) ≤ Subgroup.normalizer
       (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({d} : Set G)) : Set G) := by
   intro g hg
-  have h1 := Step1919Narrow.mem_normalizer_centralizer hg
+  have h1 := mem_normalizer_centralizer_of_mem hg
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at h1
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ h1
 

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Local.MaximalNormalizedPSubgroupSingletonTrivial
 public import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreCoverage
 import CFSG.FeitThompson.Foundations.PGroupFixedPointCongruence
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -19,22 +20,13 @@ theorem pointwise_smul_eq_map (σ : MulAut G) (Q : Subgroup G) :
     (σ • Q : Subgroup G) = Q.map (σ : G →* G) :=
   Subgroup.toSubmonoid_inj.mp rfl
 
-theorem conj_smul_eq_self_iff_mem_normalizer {g : G} {Q : Subgroup G} :
-    (MulAut.conj g • Q : Subgroup G) = Q ↔ g ∈ normalizer (Q : Set G) := by
-  rw [pointwise_smul_eq_map, mem_normalizer_iff_map_conj_eq]
-
-theorem normalizer_pointwise_smul (σ : MulAut G) (Q : Subgroup G) :
-    normalizer ((σ • Q : Subgroup G) : Set G) = (σ • normalizer (Q : Set G) : Subgroup G) := by
-  rw [pointwise_smul_eq_map, pointwise_smul_eq_map,
-    Subgroup.map_normalizer_eq_of_bijective _ σ.bijective]
-
 theorem isPGroup_pointwise_smul (σ : MulAut G) (h : IsPGroup q Q) :
     IsPGroup q (σ • Q : Subgroup G) :=
   h.of_equiv (Subgroup.equivSMul σ Q)
 
 theorem le_normalizer_pointwise_smul {σ : MulAut G} (hσ : σ • A = A)
     (h : A ≤ normalizer (Q : Set G)) : A ≤ normalizer ((σ • Q : Subgroup G) : Set G) := by
-  rw [normalizer_pointwise_smul, ← hσ]
+  rw [normalizer_smul, ← hσ]
   exact Subgroup.pointwise_smul_le_pointwise_smul_iff.2 h
 
 theorem mem_maximalNormalizedPSubgroups_of_le_normalizer {P : Subgroup G} (hAP : A ≤ P)
@@ -46,10 +38,10 @@ theorem mem_maximalNormalizedPSubgroups_of_le_normalizer {P : Subgroup G} (hAP :
 def conjPerm (A : Subgroup G) (q : ℕ) (g : ↥(normalizer (A : Set G))) :
     Equiv.Perm ↥(maximalNormalizedPSubgroups A q) where
   toFun Q := ⟨MulAut.conj (g : G) • (Q : Subgroup G),
-    smul_mem_maximalNormalizedPSubgroups (conj_smul_eq_self_iff_mem_normalizer.2 g.2) Q.2⟩
+    smul_mem_maximalNormalizedPSubgroups (conj_smul_eq_iff_mem_normalizer.2 g.2) Q.2⟩
   invFun Q := ⟨(MulAut.conj (g : G))⁻¹ • (Q : Subgroup G),
     smul_mem_maximalNormalizedPSubgroups
-      (by rw [inv_smul_eq_iff, conj_smul_eq_self_iff_mem_normalizer.2 g.2]) Q.2⟩
+      (by rw [inv_smul_eq_iff, conj_smul_eq_iff_mem_normalizer.2 g.2]) Q.2⟩
   left_inv Q := Subtype.ext (inv_smul_smul _ _)
   right_inv Q := Subtype.ext (smul_inv_smul _ _)
 
@@ -79,7 +71,7 @@ theorem conjPermHom_eq_one_of_mem (g : ↥(normalizer (A : Set G))) (hg : (g : G
     conjPermHom A q g = 1 :=
   Equiv.ext fun Q => Subtype.ext (by
     rw [coe_conjPermHom_apply, Equiv.Perm.one_apply]
-    exact conj_smul_eq_self_iff_mem_normalizer.2 (le_normalizer_of_mem Q.2 hg))
+    exact conj_smul_eq_iff_mem_normalizer.2 (le_normalizer_of_mem Q.2 hg))
 
 def conjPermRange (A : Subgroup G) (q : ℕ) {H : Subgroup G} (hH : H ≤ normalizer (A : Set G)) :
     Subgroup (Equiv.Perm ↥(maximalNormalizedPSubgroups A q)) :=
@@ -149,7 +141,7 @@ theorem exists_mem_maximalNormalizedPSubgroups_le_normalizer
     · exact IsPGroup.of_card (n := 1) (by simpa using h)
   obtain ⟨Q, hQ⟩ := hPr.nonempty_fixed_point_of_prime_not_dvd_card _ hnd
   refine ⟨Q, Q.2, fun g hg => ?_⟩
-  rw [← conj_smul_eq_self_iff_mem_normalizer, ← coe_conjPermRange_smul hPnorm hg Q]
+  rw [← conj_smul_eq_iff_mem_normalizer, ← coe_conjPermRange_smul hPnorm hg Q]
   exact congrArg Subtype.val (mem_fixedPoints.1 hQ
     ⟨conjPermHom A q ⟨g, hPnorm hg⟩, conjPermHom_mem_conjPermRange hPnorm hg⟩)
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkB2G4Def
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -114,7 +117,7 @@ theorem cenBar_facts (hG : IsKProperSimple G) (hgen4 : CFSG.GH74.Gen4 G) (hz2 : 
     IsKGroupNative (CentralizerBar z) ∧ CFSG.GH74.Gen4 (CentralizerBar z) ∧
       pPrimeCore 2 (CentralizerBar z) = ⊥ := by
   set Y' := centralizer ({z} : Set G) with hY'
-  have hY'ne : Y' ≠ ⊤ := centralizer_involution_ne_top hG.1 hG.2.1 hz2
+  have hY'ne : Y' ≠ ⊤ := barC_proper hG.1 hG.2.1 hz2
   have hX : IsKGroupNative (barQ ↥Y') :=
     isKGroupNative_of_surjective (X := ↥Y') (isKGroupNative_of_kProper hG.2.2 hY'ne) ⊤
       ((barMk ↥Y').comp (⊤ : Subgroup ↥Y').subtype)
@@ -152,11 +155,6 @@ section Swaps
 
 variable {G : Type} [Group G] [Finite G] {z t : G}
 
-omit [Finite G] in
-theorem swaps_symm {L₁ L₂ : Subgroup (CentralizerBar z)} (h : Swaps z t L₁ L₂) : Swaps z t L₂ L₁ := by
-  obtain ⟨ht, h1, h2⟩ := h
-  exact ⟨ht, h2, h1⟩
-
 theorem swaps_of_swapsComps {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     (hpair : Stage1Pair G z S q L₁ L₂) (h : SwapsComps z t) : Swaps z t L₁ L₂ := by
   obtain ⟨L₁', L₂', hne, hcomp, hsw⟩ := h
@@ -174,7 +172,7 @@ theorem swaps_of_swapsComps {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (Ce
   · rw [h1, h2] at hsw
     exact hsw
   · rw [h1, h2] at hsw
-    exact swaps_symm hsw
+    exact Stage1.Main.swaps_symm hsw
   · exact absurd (h1.trans h2.symm) hne
 
 end Swaps
@@ -183,11 +181,6 @@ end Swaps
 section LayerFacts
 
 variable {A : Type} [Group A]
-
-theorem isComponent_map_subtype {W : Subgroup A} [W.Normal] {K : Subgroup ↥W} (hK : IsComponent K) :
-    IsComponent (K.map W.subtype) :=
-  ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (K.equivMapOfInjective W.subtype W.subtype_injective) hK.1,
-    hK.2.trans' (inferInstance : W.Normal).isSubnormal⟩
 
 theorem map_layer_le_layer_of_normal {W : Subgroup A} [W.Normal] : (layer ↥W).map W.subtype ≤ layer A := by
   rw [Subgroup.map_le_iff_le_comap]
@@ -240,26 +233,6 @@ theorem exists_noncomm_of_layer_ne_bot {A : Type} [Group A] (h : layer A ≠ ⊥
 section Aux
 
 variable {C : Type} [Group C] [Finite C]
-
-theorem pPrimeCore_eq_bot_of_simple {A : Type} [Group A] [Finite A] (hs : IsSimpleGroup A)
-    (hn : ∃ a b : A, a * b ≠ b * a) : pPrimeCore 2 A = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (pPrimeCore 2 A) with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card A) := by
-      have := TwoThin.odd_card_pPrimeCore A
-      rwa [h, Subgroup.card_top] at this
-    have hsolv : Group.IsSolvable A := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-    have hperf : Group.IsPerfect A := by
-      rcases hs.eq_bot_or_eq_top_of_normal (commutator A) with h' | h'
-      · exfalso
-        obtain ⟨a, b, hab⟩ := hn
-        apply hab
-        have hm : ⁅a, b⁆ ∈ commutator A := Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-        rw [h', Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-        exact hm
-      · exact ⟨h'⟩
-    exact Group.IsPerfect.not_isSolvable A hsolv
 
 theorem quotient_equiv_of_map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (I' : Subgroup X)
     (f : X →* Y) (Λ : Subgroup Y) (hΛ : I'.map f = Λ) (hker : ¬ 2 ∣ Nat.card f.ker)
@@ -316,7 +289,7 @@ theorem simple_pLayer {Y W : Subgroup C} (hWY : W ≤ Y) (hn : (W.subgroupOf Y).
     (MulEquiv.subgroupCongr hΛ).trans
       ((layer ↥W').equivMapOfInjective W'.subtype W'.subtype_injective).symm
   let e : ↥W' ≃* ↥W := Subgroup.subgroupOfEquivOfLe hWY
-  have hlayer : (layer ↥W').map e.toMonoidHom = layer ↥W := layer_map_mulEquiv e
+  have hlayer : (layer ↥W').map e.toMonoidHom = layer ↥W := OddStandard.SmallF3.Omega.ff_layer_map e
   let e2 : ↥(layer ↥W') ≃* ↥(layer ↥W) :=
     ((layer ↥W').equivMapOfInjective e.toMonoidHom e.injective).trans (MulEquiv.subgroupCongr hlayer)
   let eΛ : ↥(pLayer ↥Y 2) ≃* ↥(layer ↥W) := e1.trans e2
@@ -341,11 +314,11 @@ theorem Iof_quotient_simple (hB2 : B_B2_g4) (ctx : Stage2Ctx G z k S) {q : ℕ}
   have htC : t ∈ Cen z := hSC htS
   have hzU : z ∈ (zpowers z ⊔ zpowers t : Subgroup G) := mem_sup_left'
   have htU : t ∈ (zpowers z ⊔ zpowers t : Subgroup G) := mem_sup_right'
-  have hzt : z * t = t * z := mul_comm_of_isFour hU hzU htU
-  have ht2 : t * t = 1 := sq_eq_one_of_isFour hU htU
+  have hzt : z * t = t * z := Odd87.comm_of_mem_four hU hzU htU
+  have ht2 : t * t = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU htU
   have ht2o : orderOf t = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 htc
-    rw [← hc, orderOf_conj_eq]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hz2
   obtain ⟨f, hfsurj, hker, hfx⟩ := exists_fXY hzt ht2 htC
   have hker' : ¬ 2 ∣ Nat.card f.ker := fun h2 =>
@@ -411,7 +384,7 @@ theorem Iof_quotient_simple (hB2 : B_B2_g4) (ctx : Stage2Ctx G z k S) {q : ℕ}
   have hcore : pPrimeCore 2 ↥(pLayer ↥(YU z t htC) 2) = ⊥ :=
     pPrimeCore_eq_bot_of_simple hΛsimp.1 hΛsimp.2
   have hI : Iof (zpowers z ⊔ zpowers t) = (pLayer ↥(XU z t) 2).map (XU z t).subtype :=
-    CFSG.GH74.GLS.Stage2.Final.Thm4.pLayerOf_eq_map 2 (XU z t)
+    P34.pLayerOf_eq_map_P34 2 (XU z t)
   let eI : ↥(Iof (zpowers z ⊔ zpowers t)) ≃* ↥(pLayer ↥(XU z t) 2) :=
     (MulEquiv.subgroupCongr hI).trans
       ((pLayer ↥(XU z t) 2).equivMapOfInjective (XU z t).subtype (XU z t).subtype_injective).symm

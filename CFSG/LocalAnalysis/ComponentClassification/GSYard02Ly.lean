@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Simple
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02CoverGH
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -48,7 +49,7 @@ theorem leafLy_of_coverAlt
   have hfac : (Nat.card ↥(lyC lySeed)).factorization 2 = 8 := by
     rw [CFSG.Sporadic.Recognition.LyonsSims.card_lyC,
       show (39916800 : ℕ) = 2 ^ 8 * 155925 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardP : Nat.card ↥((lyS lySeed).subgroupOf (lyC lySeed)) =

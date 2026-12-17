@@ -21,7 +21,7 @@ theorem rank3II_6_6Used (h65 : Item6_5Used) : Item6_6 := by
   set D := A ⊓ thetaQuotCentralizer L with hD
   have hAab := hA.1.1
   have hDab : CFSG.Assembly.IsElemAbelian 3 D := Sec5.isElemAbelian_of_le hAab inf_le_left
-  have hD3 : IsPGroup 3 D := Sec5.isPGroup_of_isElemAbelian hDab
+  have hD3 : IsPGroup 3 D := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hDab
   obtain ⟨k, hk⟩ := hD3.exists_card_eq
   by_contra hnc
   have hk2 : 2 ≤ k := by

@@ -29,7 +29,7 @@ theorem exists_mem_of_mem_pcTups {n : ℕ} : ∀ {gw : List (List ℕ)}, (∀ w 
   | [], _, t, ht => by
     simp only [pcTups, List.foldr_nil, List.mem_singleton] at ht
     subst ht
-    exact ⟨1, one_mem _, RootCertificate.represents_one e6Certificate_check⟩
+    exact ⟨1, one_mem _, RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check⟩
   | w :: ws, hl, t, ht => by
     rw [pcTups, List.foldr_cons] at ht
     simp only [List.mem_flatMap, List.mem_map, List.mem_range] at ht
@@ -65,7 +65,7 @@ theorem exists_subgroup_of_subCheck {n N : ℕ} {gw : List (List ℕ)}
   have hcover : ∀ g ∈ pSub gw, ∃ t ∈ Q, e6Certificate.Represents t g := by
     intro g hg
     induction hg using Subgroup.closure_induction_left with
-    | one => exact ⟨_, hid, RootCertificate.represents_one e6Certificate_check⟩
+    | one => exact ⟨_, hid, RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check⟩
     | mul_left x hx z _ ih =>
       obtain ⟨w, hw, rfl⟩ := hx
       exact hstep w hw z ih
@@ -131,11 +131,6 @@ theorem shL_eq {t : List ℕ} {y : WeylGroup Tag.E6} (hrep : e6Certificate.Repre
     shL t = List.ofFn (e6Shift y) := by
   rw [shL, om3L_eq, actV_ofFn hrep, negV_eq, addV_eq, List.map_ofFn]
   congr 1
-
-theorem tp_smul_single (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing b (Pi.single j 1) = b j := by
-  have h := triPairing_zsmul_single b 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at h
 
 theorem col_spec {t : List ℕ} {y : WeylGroup Tag.E6} (hrep : e6Certificate.Represents t y)
     {c : ℕ} {b : Fin Tag.E6.rank → ZMod 3} (hb : InS y (c : ZMod 3) b) {j : ℕ} (_hj : j < 7) :
@@ -242,7 +237,7 @@ theorem o2Check_sound {Q : List (List ℕ)} {W : List (List (List ℕ))} (h : o2
   simp only [o2At, Bool.or_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at ha
   rcases ha with hid | hall
   · exact absurd (RootCertificate.represents_unique hrep
-      (hid ▸ RootCertificate.represents_one e6Certificate_check)) hy
+      (hid ▸ RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check)) hy
   · have e := witOK_sound hrep (hall c.val (ZMod.val_lt c))
     rwa [ZMod.natCast_zmod_val] at e
 

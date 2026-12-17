@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Planes
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Proved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3QStruct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,25 +66,6 @@ theorem exists_mem_normalizer_conj_of_le_centralizer {x : G} {Q : Subgroup G}
   · have : g * k * x * (g * k)⁻¹ = g * (k * x * k⁻¹) * g⁻¹ := by group
     rw [this, hkx]
     group
-
-omit [Finite G] in
-theorem inv_conj_mem_commutator_of_mem_normalizer {Q : Subgroup G} {h y : G}
-    (hh : h ∈ normalizer (Q : Set G)) (hy : y ∈ ⁅Q, Q⁆) : h⁻¹ * y * h ∈ ⁅Q, Q⁆ := by
-  have hQ : Q.map (MulAut.conj h⁻¹).toMonoidHom = Q := by
-    ext q
-    constructor
-    · rintro ⟨q', hq', rfl⟩
-      have := (mem_normalizer_iff.mp (Subgroup.inv_mem _ hh) q').mp hq'
-      simpa using this
-    · intro hq
-      refine ⟨h * q * h⁻¹, (mem_normalizer_iff.mp hh q).mp hq, ?_⟩
-      simp [mul_assoc]
-  have h1 : (⁅Q, Q⁆).map (MulAut.conj h⁻¹).toMonoidHom = ⁅Q, Q⁆ := by
-    rw [Subgroup.map_commutator, hQ]
-  have h2 : (MulAut.conj h⁻¹).toMonoidHom y ∈ (⁅Q, Q⁆).map (MulAut.conj h⁻¹).toMonoidHom :=
-    mem_map_of_mem _ hy
-  rw [h1] at h2
-  simpa using h2
 
 private theorem u3wc_commutator_mem {T : Subgroup G} (hc : Nat.card T = 3 ^ 3)
     (hnc : ¬ IsMulCommutative T) {a b : G} (ha : a ∈ T) (hb : b ∈ T) :
@@ -150,7 +134,7 @@ theorem u3_lineWeaklyClosed (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     have hz3 : z ^ 3 = 1 := by
       have h := (Commute.mul_pow (show Commute t z from htz) 3).symm.trans hy3
       rwa [ht3, one_mul] at h
-    have hzx : z ∈ zpowers x := mem_zpowers_of_isCyclic_of_pow_three hZc hxZ hz hx1 hx3 hz3
+    have hzx : z ∈ zpowers x := mem_zpowers_of_isCyclic hZc hxZ hz hx1 hx3 hz3
     by_cases ht1 : t = 1
     · rw [ht1, one_mul]
       exact hzx
@@ -223,7 +207,7 @@ theorem u3_lineWeaklyClosed (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
         calc h⁻¹ * t * h = h⁻¹ * (h * x * h⁻¹) * h := by rw [h1]
           _ = x := by group
       have hxQ' : x ∈ ⁅Q, Q⁆ := by
-        have := inv_conj_mem_commutator_of_mem_normalizer hhN htQ'
+        have := conj_mem_comm_of_normalizer hhN htQ'
         rwa [hx'] at this
       have hQ'T : ⁅Q, Q⁆ ≤ T := Subgroup.commutator_le.mpr fun a ha b hb =>
         u3l42_commutator_mem hZcomm hZab (by rw [← hQeq]; exact ha) (by rw [← hQeq]; exact hb)
@@ -236,13 +220,13 @@ theorem u3_lineWeaklyClosed (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
       have hnx : n * x * n⁻¹ = x := mul_inv_eq_iff_eq_mul.mpr
         (mem_centralizer_singleton_iff.mp hnC)
       have hyD : t * z ∈ zpowers t ⊔ zpowers x :=
-        Subgroup.mul_mem _ (mem_sup_left (mem_zpowers t)) (mem_sup_right hzx)
+        Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hzx)
       have hyk : t * z ∉ zpowers t := fun h => by
         have hz' : z ∈ zpowers t := by
           have := Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_zpowers t)) h
           simpa using this
         have hcx : zpowers z = zpowers x :=
-          p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hzx hz1
+          zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hzx hz1
         have hxz : x ∈ zpowers z := by
           rw [hcx]
           exact mem_zpowers x
@@ -265,7 +249,7 @@ theorem u3_lineWeaklyClosed (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theo
     rw [MonoidHom.map_zpowers]
     rfl
   rw [hconj]
-  exact p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
+  exact zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hyx hyLO.2.1
 
 theorem GL83GenericPrimeThreeU3Fusion.of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G)
     (hD1 : TheoremD1 G) (K1 : StronglyEmbeddedRankTwoKFactNoBM)

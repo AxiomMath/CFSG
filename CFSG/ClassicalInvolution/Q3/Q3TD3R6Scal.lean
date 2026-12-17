@@ -26,18 +26,6 @@ section Model
 variable {V : Type} [AddCommGroup V] [Module (GaloisField 3 1) V]
   {Q : QuadraticForm (GaloisField 3 1) V}
 
-theorem commute_spin_of_fixed3 {X : Type} [Group X] (θ : spinGroup Q →* X)
-    (hker : θ.ker ≤ Subgroup.center (spinGroup Q)) (hcop : ∀ z ∈ θ.ker, ¬ 3 ∣ orderOf z)
-    (σ : X ≃* X) (α : spinGroup Q ≃* spinGroup Q) (hαθ : ∀ y, θ (α y) = σ (θ y))
-    {R : Subgroup (spinGroup Q)} (hR : Pow3 R) (hfix : ∀ r ∈ R, σ (θ r) = θ r)
-    {g₀ : V ≃ₗ[GaloisField 3 1] V}
-    (hconj : ∀ y v, spinAction Q (α y) (g₀ v) = g₀ (spinAction Q y v)) :
-    ∀ l ∈ R.map (spinAction Q), g₀ * l = l * g₀ := by
-  rintro _ ⟨r, hr, rfl⟩
-  have hαr : α r = r := eq_of_fixed_of_pow3 θ hker hcop α σ hαθ hR hfix r hr
-  refine LinearEquiv.ext fun v => ?_
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
-
 end Model
 
 section Group
@@ -94,7 +82,7 @@ theorem scalar_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t :
   classical
   have hΩ := c.hΩ
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have cq := centralQuot3_plus (m := 6) (by norm_num : 4 ≤ 6)
   have hQ : (polarBilin (quadPlus 6 (GaloisField 3 1))).Nondegenerate :=
@@ -159,16 +147,16 @@ theorem scalar_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t :
   have hKJ : ∀ a (h : a < 6), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hn45 : Commutes (nd.J ⟨4, by omega⟩) (nd.J ⟨5, by omega⟩) :=
-    nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => hN5 (h ▸ hn45)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hcentM : M ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hMβ t ht.mem n hn).symm
   have hcentN : N ≤ Subgroup.centralizer ({t} : Set G) := fun n hn => by

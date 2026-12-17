@@ -284,10 +284,10 @@ theorem nmhCardFixed_eq (σ : Equiv.Perm (Fin 8)) (s : Fin 8 → ZMod 3)
 private theorem nmhEvenFixed (σ : Equiv.Perm (Fin 8)) (hσ2 : σ * σ = 1) :
     Even (Finset.univ.filter (fun j => σ j = j)).card := by
   have hsupp : (Finset.univ.filter (fun j => σ j ≠ j)).card
-      = (Equiv.Perm.support σ).card := by
+      = (Equiv.Perm.supportFinset σ).card := by
     congr 1
-  have h2 : 2 ∣ (Equiv.Perm.support σ).card :=
-    Equiv.Perm.two_dvd_card_support (by simpa [pow_two] using hσ2)
+  have h2 : 2 ∣ (Equiv.Perm.supportFinset σ).card :=
+    Equiv.Perm.two_dvd_card_supportFinset (by simpa [pow_two] using hσ2)
   have hsum : (Finset.univ.filter (fun j => σ j = j)).card
       + (Finset.univ.filter (fun j => σ j ≠ j)).card = 8 := by
     rw [Finset.card_filter_add_card_filter_not (s := Finset.univ)

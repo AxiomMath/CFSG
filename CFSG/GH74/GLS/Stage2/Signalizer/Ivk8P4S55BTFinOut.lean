@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinM22
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinOutC
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,11 +16,11 @@ namespace FinOut
 theorem noPerfLocal_mulAut {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
     (h : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) (hY : NoPerfLocal Y) : NoPerfLocal (MulAut Y) := by
   intro p hp hp2 X I hX hX1 hI1 hI hIX
-  have hInj := conj_injective_of_center' hc
+  have hInj := conj_inj_of_center_bot hc
   have : (inner Y).Normal := inner_normal Y
   have hfin : Finite (MulAut Y) :=
     Finite.of_injective (fun α : MulAut Y => (α : Y → Y)) DFunLike.coe_injective
-  have hO := card_outer_le hc h
+  have hO := Quasithin.H13.KGSpor726.card_outer_le_two_of_card_mulAut_le hc h
   let π : MulAut Y →* Outer Y := QuotientGroup.mk' (inner Y)
   have hker : ∀ φ : MulAut Y, π φ = 1 ↔ φ ∈ inner Y := fun φ => QuotientGroup.eq_one_iff φ
   have hcomm : ∀ a b : Outer Y, a * b = b * a := by

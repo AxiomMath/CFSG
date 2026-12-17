@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.TFA
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.RankThree.PartOne.FOC.PSUModel
 import CFSG.Models.Blueprint
+import CFSG.Shared.Models.Blueprint
 
 public section
 
@@ -38,12 +39,6 @@ theorem center_eq_bot_of_simple_witness {X : Type} [Group X] [IsSimpleGroup X]
       have h3 : 3 ∣ 2 ^ k := this
       have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
       omega
-
-theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaOdd ∨ t = .POmegaPlus ∨
-      t = .POmegaMinus) (hm : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Models.LieModel.statedClassicalModel hm
-    (by rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
 
 theorem exists_equiv_projectiveSL {X : Type} [Group X] {n p f : ℕ}
     (hC : StatedClassicalModel X .PSL n p f) :

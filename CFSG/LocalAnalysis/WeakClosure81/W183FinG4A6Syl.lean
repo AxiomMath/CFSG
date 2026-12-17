@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinG4A6S6
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54AS
 import CFSG.Quasithin.EmptyFaithful.S146xB2Aut
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Fin
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem w183finG4A6_exists_inner_conj_le_sylow {G : Type} [Group G] [Finite G]
   have hnormI : P ≤ Subgroup.normalizer (I : Set G) :=
     hP.le.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hIX).1 hIn)
   obtain ⟨i, hiI, p, hpP, hip⟩ :=
-    (Ch1Sec3.mem_sup_iff_of_le_normalizer hnormI).1 hxIP
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hnormI).1 hxIP
   refine ⟨i⁻¹, I.inv_mem hiI, ?_⟩
   rintro b ⟨c, hc, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -119,7 +120,7 @@ theorem w183finG4A6_br2NormalConj_autS6 {M : Type} [Group M]
     rw [hI₀map, hX₀map] at hmap
     rw [← hmap, (w183finG4A6_model_psl_s6).2]
   have hP₀card : Nat.card P₀ = 16 := by
-    rw [IsSylowIn.card_eq hP₀, hX₀card, CFSG.QuasithinUnique.Out21.A6.factorization_720]
+    rw [IsSylowIn.card_eq hP₀, hX₀card, factorization_720]
     norm_num
   have hPI : ¬ P₀ ≤ I₀ := by
     intro hle

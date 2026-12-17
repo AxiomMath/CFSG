@@ -5,6 +5,15 @@ public import CFSG.GH74.Uniqueness.SU.SU7Gen5
 public import CFSG.GH74.Uniqueness.SU.SU7Gen6
 public import Certificates.Data.A5
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,13 +22,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU7
 open Subgroup CFSG.GH74.Uniqueness.SU.SU4 CFSG.GH74.Uniqueness.SU.SU5 CFSG
 
 namespace Gen
-
-theorem inv_conj_mem {G : Type*} [Group G] {K : Subgroup G} [Finite K] {n : G}
-    (hn : ∀ s ∈ K, n * s * n⁻¹ ∈ K) : ∀ s ∈ K, n⁻¹ * s * n ∈ K := by
-  have hnN : n ∈ normalizer (K : Set G) := Gen.mem_normalizer_of_conj_le hn
-  intro s hs
-  have := (mem_normalizer_iff.1 ((normalizer (K : Set G)).inv_mem hnN) s).1 hs
-  simpa using this
 
 end Gen
 
@@ -51,7 +53,7 @@ theorem conj_U (hc : Ctx19 S U M V x z A B R) {n : G}
     ∀ u ∈ U, n * u * n⁻¹ ∈ U := by
   have hJ := Base.j2facts hc.hyp hc.conf hc.concl
   have hmemZ := Base.mem_Zc_iff hc.hyp hc.conf hc.concl
-  have hn' := Gen.inv_conj_mem hn
+  have hn' := conj_inv_mem_of_conj_mem hn
   set N' : Subgroup G := U.map (MulAut.conj n).toMonoidHom with hN'
   have hN'S : N' ≤ (S : Subgroup G) := by
     rintro _ ⟨u, hu, rfl⟩
@@ -72,8 +74,8 @@ theorem mem_normalizer_T (hc : Ctx19 S U M V x z A B R) {n : G}
     n ∈ normalizer ((Tsub S U : Subgroup G) : Set G) := by
   have hU1 := conj_U hc hn
   have hU2 : ∀ u ∈ U, n⁻¹ * u * n ∈ U := fun u hu => by
-    simpa using conj_U hc (n := n⁻¹) (fun s hs => by simpa using Gen.inv_conj_mem hn s hs) u hu
-  apply Gen.mem_normalizer_of_conj_le
+    simpa using conj_U hc (n := n⁻¹) (fun s hs => by simpa using conj_inv_mem_of_conj_mem hn s hs) u hu
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   intro t ht
   have ht' : t ∈ centralizer (U : Set G) ⊓ (S : Subgroup G) := ht
   obtain ⟨htc, htS⟩ := Subgroup.mem_inf.1 ht'
@@ -90,7 +92,7 @@ theorem mem_normalizer_T (hc : Ctx19 S U M V x z A B R) {n : G}
 theorem normalizer_T_le_M (hc : Ctx19 S U M V x z A B R) {n : G}
     (hn : n ∈ normalizer ((Tsub S U : Subgroup G) : Set G)) : n ∈ M := by
   have hmemZ := Base.mem_Zc_iff hc.hyp hc.conf hc.concl
-  have hnU : n ∈ normalizer (U : Set G) := Gen.mem_normalizer_of_conj_le (fun p hp =>
+  have hnU : n ∈ normalizer (U : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun p hp =>
     (hmemZ _).1 (Base.mem_Zc_of_normalizer hn ((hmemZ p).2 hp)))
   have hA := hc.c19.isE16_A
   exact Claim.normalizer_le_M_of_isE hc.hyp (E := U) (F := A) (n := 2) (m := 4)
@@ -190,11 +192,11 @@ theorem exists_three_elt (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A
         have : o = r⁻¹ * s := by rw [← hro]; group
         rw [this]; exact S₀.mul_mem (S₀.inv_mem (hRS hr)) hsS
       have h1 : o ∈ S₀ ⊓ pPrimeCore 2 ↥C := ⟨hoS, ho⟩
-      rw [Gen.inf_eq_bot_of_isPGroup hS₀p hOodd, Subgroup.mem_bot] at h1
+      rw [Quasithin.RonanF13.inf_eq_bot_of_odd hS₀p hOodd, Subgroup.mem_bot] at h1
       rw [← hro, h1, mul_one]; exact hr
     · exact le_inf hRS (by rw [hker]; exact le_sup_left)
   have hP4 : Nat.card (S₀.map ψ) = 4 := by
-    have h := Gen.card_map_mul_card_inf_ker ψ S₀
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ψ S₀
     rw [hkerS, hS128, hR32'] at h
     omega
   have hPe : ∀ g ∈ S₀.map ψ, g * g = 1 := by
@@ -211,7 +213,7 @@ theorem exists_three_elt (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A
   have hψn : ψ n = c := by rw [hnψ, hc₀]
   have hn3 : ψ n * ψ n * ψ n = 1 := by rw [hψn]; exact hc3
   obtain ⟨j, hjodd, hjψ⟩ := Gen.exists_odd_pow ψ hn3
-  have hnN : n ∈ normalizer (S₀ : Set ↥C) := Gen.mem_normalizer_of_conj_le hnS
+  have hnN : n ∈ normalizer (S₀ : Set ↥C) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hnS
   have hbS : ∀ s ∈ S₀, n ^ j * s * (n ^ j)⁻¹ ∈ S₀ := fun s hs =>
     (mem_normalizer_iff.1 ((normalizer (S₀ : Set ↥C)).pow_mem hnN j) s).1 hs
   have hbfpf : ∀ p ∈ S₀.map ψ, p ≠ 1 → ψ (n ^ j) * p * (ψ (n ^ j))⁻¹ ≠ p := by
@@ -228,7 +230,7 @@ theorem exists_three_elt (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A
   refine ⟨((n ^ j : ↥C) : G), ?_, ?_, ?_, ?_, ?_⟩
   · intro s hs
     exact hbS ⟨s, hSC hs⟩ hs
-  · exact RF.cent_comm (n ^ j : ↥C).2
+  · exact commute_t_of_mem_C (n ^ j : ↥C).2
   · rw [Subgroup.orderOf_coe]; exact hjodd
   · by_contra hcon
     push Not at hcon
@@ -395,7 +397,7 @@ theorem lemma192_c (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
             T.subgroupOf M := hcomm'
         have hmem4 : (⟨o, hoM⟩ : ↥M) * ⟨t', hTM ht'⟩ * ⟨o, hoM⟩⁻¹ * ⟨t', hTM ht'⟩⁻¹ ∈
             T.subgroupOf M ⊓ pPrimeCore 2 ↥M := ⟨hmem3, hmem2⟩
-        rw [Gen.inf_eq_bot_of_isPGroup (Bar.isPGroup_subgroupOf hTp M) (Bar.odd_pPrimeCore M),
+        rw [Quasithin.RonanF13.inf_eq_bot_of_odd (Bar.isPGroup_subgroupOf hTp M) (Bar.odd_pPrimeCore M),
           Subgroup.mem_bot] at hmem4
         have h5 := congrArg Subtype.val hmem4
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] at h5
@@ -406,9 +408,9 @@ theorem lemma192_c (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
       rw [hnn]
       exact Subgroup.mul_mem_sup ht hoC
     · intro hnD
-      obtain ⟨t, ht, c, hcC, hn⟩ := SU5.mem_sup_of_commute (fun a ha b hb =>
+      obtain ⟨t, ht, c, hcC, hn⟩ := mem_sup_of_comm (fun a ha b hb =>
         mem_centralizer_iff.1 hb a ha) hnD
-      have hcN : c ∈ N := Gen.mem_normalizer_of_conj_le (fun y hy => by
+      have hcN : c ∈ N := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun y hy => by
         have h1 : y * c = c * y := mem_centralizer_iff.1 hcC y hy
         have : c * y * c⁻¹ = y := by
           calc c * y * c⁻¹ = (y * c) * c⁻¹ := by rw [h1]
@@ -440,7 +442,7 @@ theorem lemma192_c (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
   have e1 : ↥N ⧸ D.subgroupOf N ≃* ↥Hh :=
     (QuotientGroup.quotientMulEquivOfEq hΦker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective Φ hΦs)
-  obtain ⟨e2⟩ := Gen.nonempty_mulEquiv_prod hcomm hH₀C
+  obtain ⟨e2⟩ := nonempty_mulEquiv_prod hcomm hH₀C
   have e2' : ↥Hh ≃* ↥(H₀ ⊔ (centralizer ((barImage M U : Subgroup (Mbar M)) : Set (Mbar M)) ⊓ Hh)) :=
     MulEquiv.subgroupCongr hHh
   have e3 : ↥(centralizer ((barImage M U : Subgroup (Mbar M)) : Set (Mbar M)) ⊓ Hh) ≃*

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A723b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +35,7 @@ theorem s_le_h (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) : L32A.sL
 
 theorem mem_h_of_mem_normalizer (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {x : G}
     (hx : x ∈ Subgroup.normalizer (fsuV1 T V : Set G)) : x ∈ H := by
-  rw [L32A.normalizer_eq_centralizer_of_card_two D.card_v1] at hx
+  rw [CFSG.normalizer_eq_centralizer_of_card_two D.card_v1] at hx
   rw [C.eq_hz]
   exact hx
 
@@ -45,7 +48,7 @@ theorem s_inf_l1_le_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     L32A.sL T L V ⊓ L32A.l1 T L V ≤ pCoreOf 2 (oTwoUpper H) := by
   rw [← C.o2_l1]
   exact le_pCoreOf_of_le_normalizer inf_le_right
-    (F7.le_normalizer_inf (fun x hx => le_normalizer_conjClosure _ L (l1_le_l D hx))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun x hx => le_normalizer_conjClosure _ L (l1_le_l D hx))
       Subgroup.le_normalizer) ((isPGroup_s C D).to_le inf_le_left)
 
 theorem comm_mem_p_of_mem_l1 (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {l s : G}
@@ -114,7 +117,7 @@ theorem exists_gen_u (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     obtain ⟨l, hl, rfl⟩ := hBmem hb
     exact le_normalizer_e ⟨l.2, (D.ll l).mp (Subgroup.mem_inf.mp (show θ l ∈ Lp ⊓ Ll from hl)).2⟩
   have hUE : fsuU T V ≤ Subgroup.normalizer ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) :
-      Set G) := le_normalizer_of_comm hEU fun a ha b hb => u_comm C ha hb
+      Set G) := le_normalizer_of_le_of_comm hEU fun a ha b hb => u_comm C ha hb
   have hne : ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ ≠ fsuU T V := by
     intro h
     have h1 := C.relIndex_eu
@@ -127,28 +130,11 @@ theorem u_eq_closure (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {m 
     (hm : m ∈ fsuU T V) (hmE : m ∉ ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆) :
     fsuU T V = Subgroup.closure ({y | ∃ a ∈ L32A.l1 T L V, a * m * a⁻¹ = y} ∪
       ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G)) :=
-  eq_closure_of_fpf (e_le_u C D) (le_normalizer_of_comm (e_le_u C D)
+  eq_closure_of_fpf (e_le_u C D) (le_normalizer_of_le_of_comm (e_le_u C D)
       fun _ ha _ hb => u_comm C ha hb)
     (fun _ hx => le_normalizer_u C D (l1_le_h C hx))
     (fun _ hx => le_normalizer_e (D.l1_le hx)) C.relIndex_eu
     (fun _ hw h => fpf_ue C D hw (h c D.c_mem)) hm hmE
-
-theorem relIndex_sup_eq {A R : Subgroup G} (hAR : A ≤ Subgroup.normalizer (R : Set G)) :
-    R.relIndex (A ⊔ R) = (A ⊓ R).relIndex A := by
-  have h1 := card_sup_mul_card_inf' hAR
-  have h2 := Subgroup.relIndex_mul_card R (A ⊔ R)
-  have h3 := Subgroup.relIndex_mul_card (A ⊓ R) A
-  rw [inf_eq_left.mpr le_sup_right] at h2
-  rw [inf_eq_left.mpr inf_le_left] at h3
-  have hR : 0 < Nat.card R := Nat.card_pos
-  have hAR' : 0 < Nat.card ↥(A ⊓ R) := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hR hAR')
-  calc R.relIndex (A ⊔ R) * (Nat.card R * Nat.card ↥(A ⊓ R))
-      = (R.relIndex (A ⊔ R) * Nat.card R) * Nat.card ↥(A ⊓ R) := by ring
-    _ = Nat.card ↥(A ⊔ R) * Nat.card ↥(A ⊓ R) := by rw [h2]
-    _ = Nat.card A * Nat.card R := h1
-    _ = (A ⊓ R).relIndex A * Nat.card ↥(A ⊓ R) * Nat.card R := by rw [h3]
-    _ = (A ⊓ R).relIndex A * (Nat.card R * Nat.card ↥(A ⊓ R)) := by ring
 
 theorem isPGroup_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     IsPGroup 2 ↥(conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L) := fun x =>
@@ -163,7 +149,7 @@ theorem conj_c_mem_r (D : Data T L V θ c) {r : G}
 theorem s_le_normalizer_r (C : Ctx722 G T L V H γ γ' g k) :
     L32A.sL T L V ≤
       Subgroup.normalizer ((conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_of_forall_conj (Q := L32A.sL T L V) (fun q hq r hr => by
+  fun _ hs => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := L32A.sL T L V) (fun q hq r hr => by
     rw [Subgroup.mem_centralizer_iff.mp (C.r_center hr).2 q hq, mul_inv_cancel_right]
     exact hr) hs
 
@@ -221,7 +207,7 @@ theorem lemma14_7_24_cases (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ 
       · exact Subgroup.mem_sup_right hr
   have hWY : (conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L).relIndex
       (fsuU T V ⊔ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L) = 4 := by
-    rw [relIndex_sup_eq ((u_le_s).trans (s_le_normalizer_r C)), u_inf_r C D, C.relIndex_eu]
+    rw [relIndex_sup_eq_inf ((u_le_s).trans (s_le_normalizer_r C)), u_inf_r C D, C.relIndex_eu]
   have hR3 := not_three_dvd_card (isPGroup_r C D)
   have hC : ∀ s, s ∈ cfix c (L32A.sL T L V) ⊔ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ↔
       s ∈ L32A.sL T L V ∧ c * s * c⁻¹ * s⁻¹ ∈ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L :=

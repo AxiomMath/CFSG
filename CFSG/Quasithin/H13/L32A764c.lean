@@ -38,9 +38,6 @@ theorem f4_upper_fix : ∀ a : F4,
 theorem f4_swap_sq : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) F4) * !![0, 1; 1, 0] = 1 := by
   decide
 
-theorem f4_e1_ne : (![1, 0] : Fin 2 → F4) ≠ 0 := by
-  decide
-
 @[expose] def upper24 (a : F4) : SL(2, F4) :=
   ⟨!![1, a; 0, 1], by simp [Matrix.det_fin_two]⟩
 
@@ -166,7 +163,7 @@ theorem exists_fix (π : ↥(kz T V) →* SL(2, F4))
     intro k hk h1
     have h2 : (⟨k, hk⟩ : ↥(kz T V)) ∈ π.ker := h1
     rw [hπk, Subgroup.mem_subgroupOf] at h2
-    exact pCoreOf_kz_le (T := T) (V := V) h2
+    exact pCoreOf_kz_le_QH (T := T) (V := V) h2
   have hQn : ∀ g ∈ hz T V, ∀ q ∈ pCoreOf 2 (hz T V), g * q * g⁻¹ ∈ pCoreOf 2 (hz T V) :=
     fun g hg q hq => (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 _ hg) q).mp hq
   have hπ₁ : π ⟨k₁, hk₁K⟩ ≠ 1 := fun h1 => hs₁Q (mul_mem (hkQ _ _ h1) hq₁)

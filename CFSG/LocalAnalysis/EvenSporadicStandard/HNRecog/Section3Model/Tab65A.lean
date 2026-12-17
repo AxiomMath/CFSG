@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.Tab6Spec
-public import Certificates.Certificate441706
+import Certificates.Kernel.HN1408.Tab65A
 
 public section
 
@@ -16,7 +16,7 @@ section Cert
 
 theorem tab6_5A_b (hP : Nat.card ↥P1408 = 177408000) :
     ∃ s ∈ Gx (pA * pZ) ⊓ Gx (tab6C 5), IsConj pB s := by
-  have h := Certificates.certificate441706
+  have h := KD.HN1408.tab65AOK_true
   simp only [tab65AOK, Bool.and_eq_true] at h
   obtain ⟨⟨hg, hw⟩, hc⟩ := h
   have hmem := (Certificates.certificate441694 hP).mem5A

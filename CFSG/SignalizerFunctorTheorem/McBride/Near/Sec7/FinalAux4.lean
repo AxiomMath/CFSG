@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,8 +54,8 @@ theorem Concl71.exists_mem_zpowers (hC : Concl71 p A θ E B W) (hp : p.Prime)
   obtain ⟨a, ha, hij⟩ := hC.trans i j
   have haA : a ∈ B ⊔ Subgroup.zpowers f := hsup ▸ ha
   have hcomm : ∀ x ∈ B, ∀ y ∈ Subgroup.zpowers f, Commute x y := fun x hx y hy =>
-    commute_of_mem hA.1 (hB.1 hx) ((Subgroup.zpowers_le.mpr hfA) hy)
-  obtain ⟨β, hβ, c, hc, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp haA
+    commute_of_mem_comm hA.1 (hB.1 hx) ((Subgroup.zpowers_le.mpr hfA) hy)
+  obtain ⟨β, hβ, c, hc, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp haA
   obtain ⟨j', hj'⟩ := hC.perm c ((Subgroup.zpowers_le.mpr hfA) hc) i
   have hβ' : β ∈ A ⊓ Subgroup.normalizer (W j' : Set G) := by
     rw [hC.stab j']
@@ -142,7 +144,7 @@ theorem Concl71.isPerfect_cen (hC : Concl71 p A θ E B W) (hp : p.Prime)
     obtain ⟨c, hc, hcj⟩ := hC.exists_mem_zpowers hp hA hAc hB hfA hfB i₀ j
     exact ⟨c, hc, (Concl71.cj_inf_eq hXA (hzA hc) hcj).symm⟩
   have hcen : Subgroup.centralizer (Subgroup.zpowers f : Set G) =
-      Subgroup.centralizer ({f} : Set G) := centralizer_zpowers_eq_singleton f
+      Subgroup.centralizer ({f} : Set G) := centralizer_zpowers_om f
   have hproj := hC.projIn_eq hp hXA hQ hQne hfA hfp hfB i₀
   rw [hcen] at hproj
   let φ : ↥X →* ↥(W i₀ ⊓ X) := hQ.coord hJ
@@ -185,8 +187,8 @@ theorem Data.wsub_eq_sup
     (hf₂E : f₂ ∉ E) (hf₁B₂ : f₁ ∉ B₂) : wsub p A θ = kOf (θ f₁) ⊔ kOf (θ f₂) := by
   have hθ := h.hyp.nearFunctor
   have hf₂A := hS₂.mem_A hf₂
-  have hmem1 := kOf_mem_assoc hθ hf₁A (ne_one_of_not_mem hf₁E)
-  have hmem2 := kOf_mem_assoc hθ hf₂A (ne_one_of_not_mem hf₂E)
+  have hmem1 := kOf_mem_assoc hθ hf₁A (ne_one_of_not_mem_sup hf₁E)
+  have hmem2 := kOf_mem_assoc hθ hf₂A (ne_one_of_not_mem_sup hf₂E)
   have hsub : ({kOf (θ f₁), kOf (θ f₂)} : Set (Subgroup G)) ⊆ assoc p A θ := by
     rintro _ (rfl | rfl)
     · exact hmem1
@@ -203,7 +205,7 @@ theorem Data.wsub_eq_sup
     have hcomm : ∀ x ∈ L, Commute f₁ x := by
       intro x hx
       have hx1 : x ∈ θ f₁ := h1 (le_sup_right (a := kOf (θ f₁)) (hLK hx))
-      have := hθ.isFunctor.le_centralizer f₁ hf₁A (ne_one_of_not_mem hf₁E) hx1
+      have := hθ.isFunctor.le_centralizer f₁ hf₁A (ne_one_of_not_mem_sup hf₁E) hx1
       exact (Subgroup.mem_centralizer_singleton_iff.mp this).symm
     have hN : f₁ ∈ Subgroup.normalizer (L : Set G) := mem_normalizer_of_forall_commute hcomm
     have : f₁ ∈ A ⊓ Subgroup.normalizer (L : Set G) := ⟨hf₁A, hN⟩
@@ -273,7 +275,7 @@ theorem Concl71.card_inf_centralizer_le (hC : Concl71 p A θ E B W) (hp : p.Prim
     exact ⟨c, hc, hcj.symm⟩
   have hbot := inf_centralizer_inf_sSup_eq_bot_of_transitive hdp hA' hJ₀ htrans
   have hcen : Subgroup.centralizer (Subgroup.zpowers f : Set G) =
-      Subgroup.centralizer ({f} : Set G) := centralizer_zpowers_eq_singleton f
+      Subgroup.centralizer ({f} : Set G) := centralizer_zpowers_om f
   rw [hcen] at hbot
   let ψ : ↥(wsub p A θ ⊓ Subgroup.centralizer ({f} : Set G)) →* ↥(W i₀) :=
     (hdp.coord hJ₀).comp (Subgroup.inclusion inf_le_left)
@@ -325,26 +327,26 @@ theorem key_lemma
   have hp := h.hyp.prime
   have hf₁A := hS₁.mem_A hf₁
   have hf₂A := hS₂.mem_A hf₂
-  have hf₁1 := ne_one_of_not_mem hf₁E
-  have hf₂1 := ne_one_of_not_mem hf₂E
+  have hf₁1 := ne_one_of_not_mem_sup hf₁E
+  have hf₂1 := ne_one_of_not_mem_sup hf₂E
   have hWK := D.wsub_eq_sup hS₂ hf₁A hf₁E hf₂ hf₂E hf₁B₂
   have hK₁A : Admits A (kOf (θ f₁)) :=
     Thm41Aux.admits_kOf (hθ.isFunctor.normalized f₁ hf₁A hf₁1)
   have hQ := hC.comp f₁ hf₁ hf₁E
   have hK₁perf : Group.IsPerfect ↥(kOf (θ f₁)) := h.isPerfect_kOf (D.cset_apply hf₁A hf₁E)
   have hK₁ne : kOf (θ f₁) ≠ ⊥ :=
-    Counterexample.kOf_ne_bot_of_not_isSolvable (D.nonsolv f₁ hf₁A hf₁E)
+    Thm53B.kOf_ne_bot_of_not_isSolvable (D.nonsolv f₁ hf₁A hf₁E)
   have hQne := hC.inf_ne_bot hK₁A hQ hK₁ne
   have hf₂p : f₂ ^ p = 1 := hθ.elemAbelian.2 f₂ hf₂A
   have hcen : Subgroup.centralizer (Subgroup.zpowers f₂ : Set G) =
-      Subgroup.centralizer ({f₂} : Set G) := centralizer_zpowers_eq_singleton f₂
+      Subgroup.centralizer ({f₂} : Set G) := centralizer_zpowers_om f₂
   set i₀ : Fin p := ⟨0, hp.pos⟩ with hi₀
   have hKperf := hC.isPerfect_cen hp hθ.elemAbelian h.hyp.card hS₁.hB hK₁A hQ hQne hf₂A hf₂p
     hf₂B₁ hK₁perf
   have hKθ : kOf (θ f₁) ⊓ Subgroup.centralizer ({f₂} : Set G) ≤ θ f₂ := fun x hx =>
     hθ.isFunctor.balance f₁ hf₁A hf₁1 f₂ hf₂A hf₂1 ⟨kOf_le _ hx.1, hx.2⟩
   have hKK₂ : kOf (θ f₁) ⊓ Subgroup.centralizer ({f₂} : Set G) ≤ kOf (θ f₂) := by
-    have h1 := Nonsolvable.le_perfectResidual_map_of_isPerfect hKperf hKθ
+    have h1 := RankThree.Classical2.le_map_perfectResidual hKperf hKθ
     have h2 := h.perfRes_eq_kOf (D.cset_apply hf₂A hf₂E)
     exact h2 ▸ h1
   have hproj := hC.projIn_eq hp hK₁A hQ hQne hf₂A hf₂p hf₂B₁ i₀

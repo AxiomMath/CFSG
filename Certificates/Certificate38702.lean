@@ -6,6 +6,7 @@ public import CFSG.GF2Type.SmithTypeE.DMod.Planes
 import Certificates.Kernel.SmithD6Wt.TreeMath
 import Certificates.Kernel.SmithD6Adj.Glue
 import CFSG.Certificates.Kernel.SmithD6KcSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 namespace Certificates
 
@@ -70,11 +71,11 @@ theorem planeFacts38702 {s : ℕ} {B P : Array ℕ} (h : planeL s B.toList P.toL
   obtain ⟨-, hlB, hlP, hann, hpiv⟩ := planeL_sound h
   have hB : ∀ m < 6, B[m]! < 4096 := fun m hm => by
     refine (hann _ ?_).1
-    rw [getElem!_eq_getD_toList, List.getD_eq_getElem _ _ (by rw [hlB]; exact hm)]
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN, List.getD_eq_getElem _ _ (by rw [hlB]; exact hm)]
     exact List.getElem_mem _
   rcases P with ⟨ps⟩
   have hp : ∀ j < 6, ∀ k < 6, B[k]!.testBit (ps.getD j 0) = (k == j) := fun j hj k hk => by
-    rw [getElem!_eq_getD_toList]
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN]
     exact hpiv j hj k hk
   have hc : ∀ d < 64, coefOf ⟨ps⟩ (xorComb B d) = d := fun d hd => by
     apply Nat.eq_of_testBit_eq

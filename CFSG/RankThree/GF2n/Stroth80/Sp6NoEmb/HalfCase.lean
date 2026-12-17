@@ -86,7 +86,7 @@ theorem half_case_false (hnm : n = 2 * m) (hm : 0 < m) (p pY : (Fin 3 → Finset
       by_contra hl
       have := congrFun h l₁
       rw [slotLabel_self, slotLabel_of_ne hl] at this
-      exact Finset.insert_ne_empty _ _ this
+      exact (Finset.insert_nonempty _ _).ne_empty this
     subst hl
     have h' := congrFun h l₁
     rw [slotLabel_self, slotLabel_self] at h'

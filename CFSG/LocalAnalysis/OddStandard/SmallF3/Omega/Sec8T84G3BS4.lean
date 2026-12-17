@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BAut
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3Fin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84GTab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -30,7 +32,7 @@ theorem sec8t84g3b_pfacts_quot (hP : Sec8T84FactP) {A : Type} [Group A] [Finite 
     rwa [hPN] at hx'
   have hFab : IsElemAb2 (F.map (QuotientGroup.mk' N)) 4 :=
     ⟨CFSG.Open.IsElemAbelian.map hF.1 (QuotientGroup.mk' N),
-      by rw [sec8t84g3b_card_map_quot N F hFN, hF.2]⟩
+      by rw [lemmaQ_card_map N F hFN, hF.2]⟩
   have hFeq : F.map (QuotientGroup.mk' N) = Fb := by
     rcases hFb.only _ (Subgroup.map_mono hFP) hFab with h | h
     · exfalso
@@ -146,7 +148,7 @@ theorem sec8t84g3b_pfacts_ydata (hP : Sec8T84FactP) {G : Type} [Group G] [Finite
     exact hPY.2.2
   have hFY : F ≤ Y := hFP.trans hPY.1
   refine sec8t84g3b_pfacts_quot hP hNo hV hVN hA6 hHN hHsup htr hP' (fun x hx => hFP hx)
-    ⟨hF.1.subgroupOf Y, by rw [sec8t84g3b_card_subgroupOf hFY, hF.2]⟩ (fun h => hFV ?_)
+    ⟨hF.1.subgroupOf Y, by rw [toAConfig_aux_card hFY, hF.2]⟩ (fun h => hFV ?_)
   have h1 := Subgroup.subgroupOf_inj.mp h
   rwa [inf_eq_left.mpr hFY, inf_eq_left.mpr hY.V_le] at h1
 
@@ -164,7 +166,7 @@ theorem sec8t84g3b_S4_ydata (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4) {G : Type}
     exact hPY.2.2
   have hFY : F ≤ Y := hFP.trans hPY.1
   refine sec8t84g3b_S4_quot hP hS4 hNo hV hVN hA6 hHN hHsup htr hP' (fun x hx => hFP hx)
-    ⟨hF.1.subgroupOf Y, by rw [sec8t84g3b_card_subgroupOf hFY, hF.2]⟩ (fun h => hFV ?_)
+    ⟨hF.1.subgroupOf Y, by rw [toAConfig_aux_card hFY, hF.2]⟩ (fun h => hFV ?_)
   have h1 := Subgroup.subgroupOf_inj.mp h
   rwa [inf_eq_left.mpr hFY, inf_eq_left.mpr hY.V_le] at h1
 

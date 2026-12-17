@@ -46,7 +46,7 @@ theorem isNormalTwoIn_Qz (z : G) : IsNormalTwoIn (Qz z) z := by
 omit [Finite G] in
 theorem le_Qz {P : Subgroup G} {z : G} (hP : IsNormalTwoIn P z) : P ≤ Qz z := by
   obtain ⟨hPC, hP2, hPn⟩ := hP
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 P _ hPC
+  refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 P _ hPC
     ⟨fun p hp c => ?_⟩ hP2
   exact Subgroup.mem_subgroupOf.mpr (hPn c c.2 p (Subgroup.mem_subgroupOf.mp hp))
 

@@ -1,7 +1,32 @@
 module
 
 public import Certificates.Kernel.BabyMonster.SevenElem
-public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.All
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check0
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check2
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check3
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check4
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check5
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check6
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Check7
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlF
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlT1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlX
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlxF3
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlxF5
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkAlxF6
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkS3
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkS4
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkT1X
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkT1xF
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkT1xF2
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkT1xF4
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkTs4
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkU1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkU12
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkU122
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.RkU2
+public import CFSG.Certificates.Kernel.BabyMonster.SevenLocal.Wf
 
 public section
 
@@ -149,17 +174,17 @@ theorem fact17450 : CFSG.KC.BM.SevenFacts.Fact17450 := by
     rw [pu2, pp4, pp3, pp0, pp1, r43_eq, e2_eq, y4_eq, y2_eq, v2W]
     simp only [mul_assoc, sq]
   have hs3sq : stripMat SevenLocal.s3 * stripMat SevenLocal.s3 = 1 :=
-    p1one SevenLocal.wf_s3 SevenLocal.wf_s3 (by bm_strips4 CFSG.KC.BM.SevenLocal.inv_s3 69)
+    E35.oneA SevenLocal.wf_s3 SevenLocal.wf_s3 (by bm_strips4 CFSG.KC.BM.SevenLocal.inv_s3 69)
   have hs4sq : stripMat SevenLocal.s4 * stripMat SevenLocal.s4 = 1 :=
-    p1one SevenLocal.wf_s4 SevenLocal.wf_s4 (by bm_strips4 CFSG.KC.BM.SevenLocal.inv_s4 69)
+    E35.oneA SevenLocal.wf_s4 SevenLocal.wf_s4 (by bm_strips4 CFSG.KC.BM.SevenLocal.inv_s4 69)
   have hu1c : stripMat SevenLocal.u1 ^ 3 = 1 := by
     rw [← pow3, p1 SevenLocal.u1p2 SevenLocal.wf_u1 SevenLocal.wf_u1
       (by bm_strips4 CFSG.KC.BM.SevenLocal.c_u1p2 69)]
-    exact p1one SevenLocal.wf_u1p2 SevenLocal.wf_u1 (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_u1 69)
+    exact E35.oneA SevenLocal.wf_u1p2 SevenLocal.wf_u1 (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_u1 69)
   have hu2c : stripMat SevenLocal.u2 ^ 3 = 1 := by
     rw [← pow3, p1 SevenLocal.u2p2 SevenLocal.wf_u2 SevenLocal.wf_u2
       (by bm_strips4 CFSG.KC.BM.SevenLocal.c_u2p2 69)]
-    exact p1one SevenLocal.wf_u2p2 SevenLocal.wf_u2 (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_u2 69)
+    exact E35.oneA SevenLocal.wf_u2p2 SevenLocal.wf_u2 (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_u2 69)
   have ef2 : stripMat SevenLocal.f2 = stripMat SevenLocal.f ^ 2 := by
     rw [← p1 SevenLocal.f2 SevenLocal.wf_f SevenLocal.wf_f
       (by bm_strips4 CFSG.KC.BM.SevenLocal.c_f2 69), sq]
@@ -177,7 +202,7 @@ theorem fact17450 : CFSG.KC.BM.SevenFacts.Fact17450 := by
       (by bm_strips4 CFSG.KC.BM.SevenLocal.c_f6 69), ef3, ← pow_add]
   have hf7 : stripMat SevenLocal.f ^ 7 = 1 := by
     rw [pow_succ, ← ef6]
-    exact p1one SevenLocal.wf_f6 SevenLocal.wf_f (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_f 69)
+    exact E35.oneA SevenLocal.wf_f6 SevenLocal.wf_f (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_f 69)
   have et1x : stripMat Seven.t1 * stripMat Seven.x = stripMat SevenElem.t1x :=
     p1 SevenElem.t1x Seven.wf_t1 Seven.wf_x (by bm_strips4 CFSG.KC.BM.SevenElem.c_t1x 69)
   have ealx : stripMat Seven.al * stripMat Seven.x = stripMat SevenLocal.alx :=
@@ -240,20 +265,20 @@ theorem fact17450 : CFSG.KC.BM.SevenFacts.Fact17450 := by
       (by bm_stripsx CFSG.KC.BM.SevenLocal.rkS3_ 69) SevenLocal.shape_rkS3 SevenLocal.ech_rkS3
   · rw [ets3, ← pow3, p1 SevenLocal.ts3p2 SevenLocal.wf_ts3 SevenLocal.wf_ts3
       (by bm_strips4 CFSG.KC.BM.SevenLocal.c_ts3p2 69)]
-    exact p1one SevenLocal.wf_ts3p2 SevenLocal.wf_ts3
+    exact E35.oneA SevenLocal.wf_ts3p2 SevenLocal.wf_ts3
       (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_ts3 69)
   · rw [ets3]
     exact notId_sound SevenLocal.wf_ts3 SevenLocal.ne_ts3
   · exact rk _ _ _ (by norm_num) SevenLocal.wf_s4 SevenLocal.wf_PrkS4 SevenLocal.wf_RrkS4
       (by bm_stripsx CFSG.KC.BM.SevenLocal.rkS4_ 69) SevenLocal.shape_rkS4 SevenLocal.ech_rkS4
   · rw [show 4 = 2 * 2 by norm_num, pow_mul, ets4p2, sq]
-    exact p1one SevenLocal.wf_ts4p2 SevenLocal.wf_ts4p2
+    exact E35.oneA SevenLocal.wf_ts4p2 SevenLocal.wf_ts4p2
       (by bm_strips4 CFSG.KC.BM.SevenLocal.ord_ts4 69)
   · rw [ets4p2]
     exact ne_one_of_rank hrts4 (by norm_num)
   · rw [ets4p2]
     exact hrts4
-  · exact q11 SevenLocal.wf_f Seven.wf_t1 Seven.wf_t1 SevenLocal.wf_f
+  · exact Fi23Mem.conj1 SevenLocal.wf_f Seven.wf_t1 Seven.wf_t1 SevenLocal.wf_f
       (by bm_strips2_4 CFSG.KC.BM.SevenLocal.cm_ft1 69)
   · intro i _ e
     apply move_row_f

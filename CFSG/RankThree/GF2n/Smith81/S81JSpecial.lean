@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Rank
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -12,17 +13,6 @@ variable {K : Type} [Field K]
 
 @[expose] def Special (K : Type) [Field K] (g : Cube K ≃ₗ[K] Cube K) : Prop :=
   beta K (p0 K) (g (p0 K)) = 0 ∧ g (p0 K) ∉ Wsp (Submodule.span K {p0 K}) (U0 K)
-
-private theorem range_vec2 {α : Type*} (x y : α) : Set.range ![x, y] = {x, y} :=
-  Matrix.range_cons_cons_empty x y _
-
-private theorem range_vec3 {α : Type*} (x y z : α) : Set.range ![x, y, z] = {x, y, z} := by
-  rw [Matrix.range_cons, Matrix.range_cons_cons_empty, Set.singleton_union]
-
-private theorem range_vec5 {α : Type*} (a b c d e : α) :
-    Set.range ![a, b, c, d, e] = {a, b, c, d, e} := by
-  rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_cons, Matrix.range_cons_cons_empty,
-    Set.singleton_union, Set.singleton_union, Set.singleton_union]
 
 private theorem finrank_span_li {m : ℕ} {w : Fin m → (Fin 6 → K)} (hw : LinearIndependent K w) :
     finrank K ↥(Submodule.span K (Set.range w)) = m := by
@@ -38,7 +28,7 @@ private theorem li_of_comp {n m : ℕ} {v : Fin n → (Fin 6 → K)} (hv : Linea
 private theorem finrank_span_pair_le (a b : Fin 6 → K) :
     finrank K ↥(Submodule.span K {a, b}) ≤ 2 := by
   have h := finrank_range_le_card (R := K) ![a, b]
-  rw [range_vec2, Fintype.card_fin] at h
+  rw [range_two, Fintype.card_fin] at h
   exact h
 
 private theorem finrank_span_lt_of_mem {s t : Set (Fin 6 → K)} (hst : s ⊆ t) {x : Fin 6 → K}
@@ -145,7 +135,7 @@ private theorem exists_five_vectors {S T : Submodule K (Fin 6 → K)} (hS : finr
     rw [habc, hade, hinf] at h
     omega
   have hli : LinearIndependent K ![a, b, c, d, e] := by
-    rw [linearIndependent_iff_card_eq_finrank_span, Fintype.card_fin, range_vec5, Set.finrank,
+    rw [linearIndependent_iff_card_eq_finrank_span, Fintype.card_fin, range_five, Set.finrank,
       ← hsup, hfin5]
   exact ⟨a, b, c, d, e, hli, hSeq, hTeq⟩
 
@@ -176,31 +166,31 @@ private theorem exists_two_planes {S T : Submodule K (Fin 6 → K)} (hS : finran
       (fun i => by fin_cases i <;> rfl)
   have hfabd : finrank K ↥(Submodule.span K {a, b, d}) = 3 := by
     have h := finrank_span_li h3abd
-    rw [range_vec3] at h
+    rw [range_three] at h
     exact h
   have hface : finrank K ↥(Submodule.span K {a, c, e}) = 3 := by
     have h := finrank_span_li h3ace
-    rw [range_vec3] at h
+    rw [range_three] at h
     exact h
   have hfab : finrank K ↥(Submodule.span K {a, b}) = 2 := by
     have h := finrank_span_li h2ab
-    rw [range_vec2] at h
+    rw [range_two] at h
     exact h
   have hfac : finrank K ↥(Submodule.span K {a, c}) = 2 := by
     have h := finrank_span_li h2ac
-    rw [range_vec2] at h
+    rw [range_two] at h
     exact h
   have hfad : finrank K ↥(Submodule.span K {a, d}) = 2 := by
     have h := finrank_span_li h2ad
-    rw [range_vec2] at h
+    rw [range_two] at h
     exact h
   have hfae : finrank K ↥(Submodule.span K {a, e}) = 2 := by
     have h := finrank_span_li h2ae
-    rw [range_vec2] at h
+    rw [range_two] at h
     exact h
   have hfive : finrank K ↥(Submodule.span K {a, b, c, d, e}) = 5 := by
     have h := finrank_span_li hli
-    rw [range_vec5] at h
+    rw [range_five] at h
     exact h
   refine ⟨Submodule.span K {a, b, d}, Submodule.span K {a, c, e}, hfabd, hface, ?_, ?_, ?_, ?_,
     ?_⟩
@@ -274,11 +264,6 @@ private theorem exists_imgS0_eq {W : Submodule K (Fin 6 → K)} (hW : finrank K 
   rw [Function.comp_apply, Matrix.mulVecLin_apply]
   exact hgv i
 
-private theorem imgS0_mul' (H G : GL (Fin 6) K) :
-    imgS0 (H * G) = (imgS0 G).map (Matrix.mulVecLin (H : Matrix (Fin 6) (Fin 6) K)) := by
-  unfold imgS0
-  rw [Units.val_mul, Matrix.mulVecLin_mul, Submodule.map_comp]
-
 private theorem finrank_map_inf_conj (G : GL (Fin 6) K) (X : Submodule K (Fin 6 → K)) :
     finrank K ↥(X.map (Matrix.mulVecLin ((G⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) ⊓ S0 K) =
       finrank K ↥(X ⊓ imgS0 G) := by
@@ -346,19 +331,19 @@ theorem a5_special_common_collinear {g : Cube K ≃ₗ[K] Cube K} (hg : g ∈ Ga
   have hB₁ : (rhoEquiv K G)⁻¹ (rhoEquiv K H₁ (p0 K)) ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
     have hkey : (rhoEquiv K G)⁻¹ (rhoEquiv K H₁ (p0 K)) = rhoEquiv K (G⁻¹ * H₁) (p0 K) := by
       rw [map_mul, map_inv, mul_apply_eq_comp]
-    rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₁, imgS0_mul', hH₁,
+    rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₁, a8_imgS0_mul, hH₁,
       finrank_map_inf_conj G W₁]
     exact hW₁T
   have hB₂ : (rhoEquiv K G)⁻¹ (rhoEquiv K H₂ (p0 K)) ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
     have hkey : (rhoEquiv K G)⁻¹ (rhoEquiv K H₂ (p0 K)) = rhoEquiv K (G⁻¹ * H₂) (p0 K) := by
       rw [map_mul, map_inv, mul_apply_eq_comp]
-    rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₂, imgS0_mul', hH₂,
+    rw [hkey, rhoEquiv_apply, rho_p0_mem_W0_iff hdetGH₂, a8_imgS0_mul, hH₂,
       finrank_map_inf_conj G W₂]
     exact hW₂T
   have hD : Special K ((rhoEquiv K H₁)⁻¹ * rhoEquiv K H₂) := by
     have hkey : (rhoEquiv K H₁)⁻¹ * rhoEquiv K H₂ = rhoEquiv K (H₁⁻¹ * H₂) := by
       rw [map_mul, map_inv]
-    rw [hkey, special_rhoEquiv_iff hdet12, imgS0_mul', hH₂, finrank_map_inf_conj H₁ W₂, hH₁,
+    rw [hkey, special_rhoEquiv_iff hdet12, a8_imgS0_mul, hH₂, finrank_map_inf_conj H₁ W₂, hH₁,
       inf_comm]
     exact hW₁₂
   exact ⟨rhoEquiv K H₁, hmem₁, rhoEquiv K H₂, hmem₂, hA₁, hA₂, hB₁, hB₂, hD⟩
@@ -387,7 +372,7 @@ theorem IsTransvec.conj' {τ : GL (Fin 6) K} (h : IsTransvec K τ) (G : GL (Fin 
     (Matrix.isUnit_det_of_right_inverse (Units.mul_inv G))
     (Matrix.isUnit_det_of_right_inverse (Units.inv_mul G)) h1 h2
 
-private theorem a5_isTransvec_of_inter {S S' : Submodule K (Fin 6 → K)} {τ : GL (Fin 6) K}
+public theorem a5_isTransvec_of_inter {S S' : Submodule K (Fin 6 → K)} {τ : GL (Fin 6) K}
     (hτ : τ ∈ UnipGL K S ⊓ UnipGL K S') (hL : Module.finrank K ↥(S ⊓ S') = 1) (hne : τ ≠ 1) :
     IsTransvec K τ := by
   obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin 6) (Fin 6) K, N = (τ : Matrix (Fin 6) (Fin 6) K) - 1 :=
@@ -424,8 +409,7 @@ private theorem a5_isTransvec_of_inter {S S' : Submodule K (Fin 6 → K)} {τ : 
     exact hcon ⟨v, hv⟩
   have hrank_pos : 0 < Matrix.rank N := by
     obtain ⟨v, hv⟩ := hex
-    unfold Matrix.rank
-    rw [Module.finrank_pos_iff_exists_ne_zero]
+    rw [← Matrix.finrank_range_mulVecLin, Module.finrank_pos_iff_exists_ne_zero]
     exact ⟨⟨N.mulVec v, LinearMap.mem_range.mpr ⟨v, rfl⟩⟩, fun h => hv (congrArg Subtype.val h)⟩
   have hrank_le : Matrix.rank N ≤ 1 := by
     have hle : LinearMap.range N.mulVecLin ≤ S ⊓ S' := by
@@ -433,6 +417,7 @@ private theorem a5_isTransvec_of_inter {S S' : Submodule K (Fin 6 → K)} {τ : 
       exact hmem v
     have h := Submodule.finrank_mono hle
     rw [hL] at h
+    rw [← Matrix.finrank_range_mulVecLin]
     exact h
   unfold IsTransvec
   rw [← hN]
@@ -504,7 +489,7 @@ private theorem s81j_mem_W0_iff {s : Cube K ≃ₗ[K] Cube K} (hs : s ∈ Gam K)
   have hU : conjSub s (U0 K) = U0 K := U0_norm (K := K) s hs ⟨c, hc, hsp⟩
   have hL : (Submodule.span K {p0 K}).map (s : Cube K →ₗ[K] Cube K) =
       Submodule.span K {p0 K} := by
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hsp]
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hsp]
     exact Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr hc) _
   have hW := Wsp_map s (Submodule.span K {p0 K}) (U0 K)
   rw [hL, hU] at hW

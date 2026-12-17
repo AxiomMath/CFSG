@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofFactor
 import CFSG.Foundations.KCoreClosure
 public import CFSG.Quasithin.Vol2.E2SevenStatement
+import CFSG.Shared.LocalAnalysis.SectionRank.NativeKGroup
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique B6
 
 namespace E2
-
-theorem isKGroupCat_of_solvable {Y : Type} [Group Y] [Finite Y] (hY : Group.IsSolvable Y) :
-    CFSG.SectionRank.IsKGroupCat Y :=
-  CFSG.KCore.KGroupAllSimple.of_isSolvable CFSG.SectionRank.catalog_containsAbelianSimple hY
 
 theorem sqtkGroup_top {X : Type} [Group X] [Finite X] (hS : SQTKGroup X) :
     SQTKGroup ↥(⊤ : Subgroup X) := by

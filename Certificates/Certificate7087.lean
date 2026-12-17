@@ -4,8 +4,6 @@ public import CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 import CFSG.LocalAnalysis.QuasithinUnique.Setting
 import CFSG.Sporadic.HS
-import Certificates.Certificate3167
-import Certificates.Certificate4102
 import Certificates.Certificate4140
 
 public section
@@ -19,7 +17,7 @@ theorem certificate7087 : ∀ (T : Sylow 2 CFSG.Blueprint.NativeSporadic.HS)
     Nat.card W ∈ ({512, 1536, 7680, 10752, 44352000} : Finset ℕ) := by
   intro T W hTW
   rcases HS.hs_overgroups (X := NativeSporadic.HS) ⟨MulEquiv.refl _⟩
-      (isSylowTwoOf_top_of_sylow T) hTW with h | ⟨m, hm, hc, -, -⟩
+      (CFSG.Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow T) hTW with h | ⟨m, hm, hc, -, -⟩
   · subst h
     rw [Subgroup.card_top, CFSG.Sporadic.HS.card_HS]
     decide

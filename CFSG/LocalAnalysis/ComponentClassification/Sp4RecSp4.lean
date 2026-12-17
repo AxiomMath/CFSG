@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorInner
 public import CFSG.GH74.Generic.Context
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -17,12 +18,12 @@ theorem pairConfig_psp_four {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.car
     (hc : PairConfig _ x K K') :
     Nonempty (K ≃* Matrix.SpecialLinearGroup (Fin 2) F) ∧ 5 ≤ Nat.card F := by
   classical
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨g, hg⟩ := CatFactsSp4.exists_conj_of_orderOf_eq_two hodd hc.orderOf_x
   set φ : StatedProj (StatedSp 2 F) ≃* StatedProj (StatedSp 2 F) := MulAut.conj g⁻¹ with hφ
   have hφx : φ x = g⁻¹ * x * g := by simp [hφ]
   have hC : (centralizer ({x} : Set _)).map φ.toMonoidHom = centralizer ({g⁻¹ * x * g} : Set _) :=
-    by rw [map_centralizer_singleton_equiv, hφx]
+    by rw [map_centralizer_singleton_eq, hφx]
   have hK1 : IsPComponent 2 ((K.map φ.toMonoidHom).subgroupOf (centralizer {g⁻¹ * x * g})) := by
     rw [← hC]
     exact (isPComponent_subgroupOf_map_iff φ hc.K_le).mp hc.isPComponent_K
@@ -66,13 +67,13 @@ theorem Config.lieModel_J_of_psp {H : Type} [Group H] [Finite H] (c : Config H) 
     Blueprint.LieModel (c.J ⧸ pPrimeCore 2 c.J) .PSL 2 p f := by
   obtain ⟨hp, hf, F, _, _, hF, ⟨θ⟩⟩ := GH74.Generic.lieModel_psp_data hG
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨⟨eK₁⟩, h5⟩ := pairConfig_psp_four hodd (c.pairConfig θ)
   have eK : c.K ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (subgroupOfEquivOfLe c.K_le_G).symm.trans
       (((c.K.subgroupOf (generalizedFitting H)).equivMapOfInjective _ θ.injective).trans eK₁)
   obtain ⟨eJ⟩ := c.quotient_J_K
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     ((eJ.trans (zStarQuotientCongr eK)).trans (slZStarEquiv h2 (by omega))).symm
     (lieModel_projectiveSL_two hp hf hF (hF ▸ h5))
 

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,32 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434SporMcL9
 open scoped commutatorElement
 
 variable {Y : Type*} [Group Y]
-
-theorem comm_mul_central_left {z : Y} (hz : z ∈ Subgroup.center Y) (x y : Y) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h1 : z * y = y * z := (Subgroup.mem_center_iff.mp hz y).symm
-  simp only [commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [h1]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem comm_mul_central_right {z : Y} (hz : z ∈ Subgroup.center Y) (x y : Y) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h1 : z * x⁻¹ = x⁻¹ * z := (Subgroup.mem_center_iff.mp hz x⁻¹).symm
-  simp only [commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [h1]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem comm_inv_right_of_central {x y : Y} (h : ⁅x, y⁆ ∈ Subgroup.center Y) :
-    ⁅x, y⁻¹⁆ = ⁅x, y⁆⁻¹ := by
-  have hc := Subgroup.mem_center_iff.mp h y⁻¹
-  simp only [commutatorElement_def] at hc ⊢
-  have e1 : y⁻¹ * (x * y * x⁻¹ * y⁻¹) * y = x * y * x⁻¹ * y⁻¹ := by
-    calc y⁻¹ * (x * y * x⁻¹ * y⁻¹) * y = (x * y * x⁻¹ * y⁻¹) * y⁻¹ * y := by rw [hc]
-      _ = x * y * x⁻¹ * y⁻¹ := by group
-  have e2 : x * y⁻¹ * x⁻¹ * y⁻¹⁻¹ = (y⁻¹ * (x * y * x⁻¹ * y⁻¹) * y)⁻¹ := by group
-  rw [e2, e1]
 
 theorem comm_eq_one_of_conj_inv {Z : Subgroup Y} (hZ : Z ≤ Subgroup.center Y)
     (hZ3 : ∀ z ∈ Z, z ^ 3 = 1) {a b g ζ₁ ζ₂ : Y} (hab : ⁅a, b⁆ ∈ Z) (hζ₁ : ζ₁ ∈ Z)
@@ -48,8 +24,8 @@ theorem comm_eq_one_of_conj_inv {Z : Subgroup Y} (hZ : Z ≤ Subgroup.center Y)
   have h2 : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
     simp only [commutatorElement_def]
     group
-  rw [ha, hb, comm_mul_central_left (hZ hζ₁), comm_mul_central_right (hZ hζ₂),
-    comm_inv_right_of_central hcen] at h2
+  rw [ha, hb, commutatorElement_mul_center_left (hZ hζ₁), commutator_mul_central_right (hZ hζ₂),
+    commutatorElement_inv_right_of_mem_center hcen] at h2
   have h3 : ⁅a, b⁆ = ⁅a, b⁆⁻¹ := h1.symm.trans h2
   have h4 : ⁅a, b⁆ ^ 2 = 1 := by
     rw [pow_two]

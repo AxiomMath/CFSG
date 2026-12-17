@@ -2,25 +2,16 @@ module
 
 public import Certificates.Data.Kernel.GMS78RuN
 public import CFSG.Certificates.Kernel.GMS78RuGen
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.GMS.NG
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.GMS CFSG.GMS78Ru CFSG.GMS78RuSim
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
@@ -29,35 +20,19 @@ theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
   change 1 <<< w = 2 ^ w
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
-theorem fget_eq (X i w : Nat) : fget X i w = X >>> (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& (pw2 w - 1) = _
-  rw [pw2_eq, Nat.and_two_pow_sub_one_eq_mod]
-
 theorem fget_lt (X i w : Nat) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
+  rw [U6.Snd.fget_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 theorem fget_shift (X a j w : Nat) : fget (X >>> (a * w)) j w = fget X (a + j) w := by
-  rw [fget_eq, fget_eq, ← Nat.shiftRight_add, Nat.add_mul]
-
-theorem getD_of_lt {α : Type} (l : List α) (d : α) {i : Nat} (h : i < l.length) : l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  have h1 : (X >>> i) &&& 1 = X / 2 ^ i % 2 := by
-    rw [Nat.shiftRight_eq_div_pow]
-    exact Nat.and_two_pow_sub_one_eq_mod _ 1
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [h1, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h <;> rw [h] <;> rfl
+  rw [U6.Snd.fget_eq, U6.Snd.fget_eq, ← Nat.shiftRight_add, Nat.add_mul]
 
 theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
@@ -66,46 +41,15 @@ theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem anyN_iff (n : Nat) (f : Nat → Bool) : anyN n f = true ↔ ∃ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun h => (Bool.false_ne_true h).elim, fun ⟨i, hi, _⟩ => absurd hi (Nat.not_lt_zero i)⟩
-  | succ n ih =>
-    change orB (f n) (anyN n f) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨n, Nat.lt_succ_self n, h⟩
-      · exact ⟨i, Nat.lt_succ_of_lt hi, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h' | h'
-      · exact Or.inr ⟨i, h', h⟩
-      · exact Or.inl (h' ▸ h)
-
 theorem allN_of {n : Nat} {f : Nat → Bool} (h : allN n f = true) {i : Nat} (hi : i < n) :
     f i = true := (allN_iff n f).1 h i hi
 
 theorem enum_allN8 {f : Nat → Bool} (h : CFSG.KC.Enum.allN 8 f = true) {d : Nat} (hd : d < 8) :
     f d = true := by
   have e : CFSG.KC.Enum.allN 8 f = andB (allN 8 fun l => f (0 + l)) true := rfl
-  rw [e, andB_eq, Bool.and_true] at h
+  rw [e, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_true] at h
   have := allN_of h hd
   rwa [Nat.zero_add] at this
-
-theorem xorN_succ (n : Nat) (f : Nat → Nat) : xorN (n + 1) f = f n ^^^ xorN n f := rfl
-
-theorem xorN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) : xorN n f = xorN n g := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [xorN_succ, xorN_succ, h n (Nat.lt_succ_self n), ih fun i hi => h i (Nat.lt_succ_of_lt hi)]
-
-theorem xorN_xor (n : Nat) (f g : Nat → Nat) :
-    xorN n (fun i => f i ^^^ g i) = xorN n f ^^^ xorN n g := by
-  induction n with
-  | zero => exact (Nat.xor_zero 0).symm
-  | succ n ih =>
-    rw [xorN_succ, xorN_succ, xorN_succ, ih]
-    ac_rfl
 
 theorem xorN_lt {n w : Nat} {f : Nat → Nat} (h : ∀ i < n, f i < 2 ^ w) : xorN n f < 2 ^ w := by
   induction n with
@@ -120,10 +64,6 @@ theorem selN_succ (n c : Nat) (f : Nat → Nat) :
     selN (n + 1) c f = (if c.testBit n then f n else 0) ^^^ selN n c f := rfl
 
 theorem selN_zero (c : Nat) (f : Nat → Nat) : selN 0 c f = 0 := rfl
-
-theorem ite_xor_bool (a b : Bool) (x : Nat) :
-    (if (a ^^ b) = true then x else 0) = (if a = true then x else 0) ^^^ (if b = true then x else 0) := by
-  cases a <;> cases b <;> simp
 
 theorem selN_xor_set (n c d : Nat) (f : Nat → Nat) :
     selN n (c ^^^ d) f = selN n c f ^^^ selN n d f := by
@@ -190,7 +130,7 @@ theorem selN_two_pow {n k : Nat} (f : Nat → Nat) (hk : k < n) : selN n (2 ^ k)
 theorem xorN_sel (n c : Nat) (f : Nat → Nat) :
     xorN n (fun i => Bool.rec (motive := fun _ => Nat) 0 (f i) (bit c i)) = selN n c f := by
   unfold selN
-  exact xorN_congr fun i _ => by rw [nIf_eq, bit_eq]
+  exact xorN_congr fun i _ => by rw [nIf_eq, F2Mat.bit_eq_testBit]
 
 theorem xs8K_eq (c : Nat) (f : Nat → Nat) : xs8K c f = selN 8 c f := xorN_sel 8 c f
 
@@ -216,14 +156,12 @@ theorem selN_three (c : Nat) (f : Nat → Nat) : selN 3 c f =
 theorem selN_mod (n c : Nat) (f : Nat → Nat) : selN n (c % 2 ^ n) f = selN n c f :=
   selN_congr_set f fun i hi => by rw [Nat.testBit_mod_two_pow]; simp [hi]
 
-theorem fxor_val (a b : Fin 8) : (a ^^^ b).val = a.val ^^^ b.val := Fin.xor_val_of_two_pow (w := 3) a b
-
 theorem fite_val (p : Prop) [Decidable p] (a : Fin 8) :
     (if p then a else (0 : Fin 8)).val = if p then a.val else 0 := by
   split <;> rfl
 
 theorem xs8_val (c : Nat) (f : Nat → Fin 8) : (CFSG.GMS78RuN.xs8 c f).val = selN 8 c fun i => (f i).val := by
-  simp only [CFSG.GMS78RuN.xs8, fxor_val, fite_val, selN_eight, Nat.xor_zero]
+  simp only [CFSG.GMS78RuN.xs8, fin8_xor_val, fite_val, selN_eight, Nat.xor_zero]
   ac_rfl
 
 theorem maskApply_eq (cols : List Nat) (m : Nat) : maskApply cols m = selN 8 m fun k => cols.getD k 0 := by
@@ -277,7 +215,7 @@ theorem packV_inj {r s : Lin8} (h : packV r = packV s) : r = s := by
 theorem linApply_val (r : Lin8) (t : Fin 8) : (linApply r t).val = linAppK (packV r) t.val := by
   obtain ⟨a, b, c⟩ := r
   obtain ⟨h0, h1, h2⟩ := fget_packV a b c
-  simp only [linAppK_eq, selN_three, h0, h1, h2, linApply, fxor_val, fite_val, Nat.xor_zero]
+  simp only [linAppK_eq, selN_three, h0, h1, h2, linApply, fin8_xor_val, fite_val, Nat.xor_zero]
   ac_rfl
 
 theorem linAppK_lt (R t : Nat) : linAppK R t < 8 := by
@@ -334,7 +272,7 @@ theorem fget_orN (w n : Nat) (f : Nat → Nat) (hf : ∀ i < n, f i < 2 ^ w) (j 
     fget (orN n fun i => Nat.shiftLeft (f i) (Nat.mul w i)) j w = f j := by
   apply Nat.eq_of_testBit_eq
   intro t
-  rw [fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  rw [U6.Snd.fget_eq, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   by_cases ht : t < w
   · rw [testBit_orN_fields w f n hf j t ht]
     simp [hj, ht]
@@ -485,7 +423,7 @@ theorem glK_facts (R : Nat) (h : glK R = true) (hR : R < 512) :
       (∀ k < 8, (adMat (unV R)).getD k 0 = fget (adK R (packV (linInv (unV R)))) k 8) ∧
       glList.idxOf (unV R) = glIdxK R := by
   have := allN_of gl_closed hR
-  rw [h, notB_eq, orB_eq, Bool.not_true, Bool.false_or] at this
+  rw [h, O8.PA.ctNotB_eq, HeAutK.oB_eq, Bool.not_true, Bool.false_or] at this
   obtain ⟨h1, h2⟩ := andB_true this
   obtain ⟨h2, h3⟩ := andB_true h2
   obtain ⟨h3, h4⟩ := andB_true h3
@@ -495,9 +433,9 @@ theorem glK_facts (R : Nat) (h : glK R = true) (hR : R < 512) :
 theorem linAppK_inj {R : Nat} (h : glK R = true) (hR : R < 512) {a b : Nat} (ha : a < 8) (hb : b < 8)
     (e : linAppK R a = linAppK R b) : a = b := by
   have := allN_of gl_inj hR
-  rw [h, notB_eq, orB_eq, Bool.not_true, Bool.false_or] at this
+  rw [h, O8.PA.ctNotB_eq, HeAutK.oB_eq, Bool.not_true, Bool.false_or] at this
   have := allN_of (allN_of this ha) hb
-  rw [e, Nat.beq_refl, notB_eq, orB_eq, Bool.not_true, Bool.false_or] at this
+  rw [e, Nat.beq_refl, O8.PA.ctNotB_eq, HeAutK.oB_eq, Bool.not_true, Bool.false_or] at this
   exact Nat.eq_of_beq_eq_true this
 
 theorem inv_eq {R I : Nat} (h : glK R = true) (hR : R < 512) (hI : I < 512) (e : linCompK R I = LINID) :
@@ -511,7 +449,7 @@ theorem inv_eq {R I : Nat} (h : glK R = true) (hR : R < 512) (hI : I < 512) (e :
 theorem invTab_eq {INV R : Nat} (hI : invTabOK INV = true) (h : glK R = true) (hR : R < 512) :
     fget INV R 9 = packV (linInv (unV R)) := by
   have := allN_of hI hR
-  rw [h, notB_eq, orB_eq, Bool.not_true, Bool.false_or] at this
+  rw [h, O8.PA.ctNotB_eq, HeAutK.oB_eq, Bool.not_true, Bool.false_or] at this
   obtain ⟨-, h2⟩ := andB_true this
   exact inv_eq h hR (fget_lt INV R 9) (Nat.eq_of_beq_eq_true h2)
 
@@ -558,7 +496,7 @@ theorem sMaskN_K {sb : List Nat} (hSB : ∀ i < 8, sb.getD i 0 = fget SB i 8) (c
 theorem bC_val {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {m n : Nat} (hm : m < 256)
     (hn : n < 256) : (Gen.bC qt m n).val = bCK QT m n := by
   have hmn : m ^^^ n < 256 := Nat.xor_lt_two_pow (n := 8) hm hn
-  simp only [Gen.bC, Gen.qC, fxor_val, bindFin8_getD hQ hm, bindFin8_getD hQ hn, bindFin8_getD hQ hmn]
+  simp only [Gen.bC, Gen.qC, fin8_xor_val, bindFin8_getD hQ hm, bindFin8_getD hQ hn, bindFin8_getD hQ hmn]
   rfl
 
 theorem gamN_val {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb : List Nat}
@@ -569,7 +507,7 @@ theorem gamN_val {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb : 
   | zero => intro _; rfl
   | succ n ih =>
     intro hn
-    rw [Gen.gamN, fxor_val, ih (by omega), selN_succ, fite_val, hSB n (by omega),
+    rw [Gen.gamN, fin8_xor_val, ih (by omega), selN_succ, fite_val, hSB n (by omega),
       sMaskN_K hSB c' (Nat.le_of_lt hn), bC_val hQ (fget_lt SB n 8) (sMaskNK_lt c' n), Nat.xor_comm]
 
 theorem gam_val {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb : List Nat}
@@ -598,9 +536,6 @@ theorem dMul_closed : ∀ d < 8, ∀ n < 8,
 theorem foldUp_succ (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldUp (n + 1) f s = strictN (foldUp n f s) (f n) := rfl
 
-theorem fin8Of_val (d : Fin 8) : CFSG.GMS78RuS.fin8Of d.val = d :=
-  Fin.ext (Nat.mod_eq_of_lt d.isLt)
-
 theorem dPartK_go {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb : List Nat}
     (hSB : ∀ i < 8, sb.getD i 0 = fget SB i 8) (d : Fin 8) (c : Nat) : ∀ n ≤ 8,
     foldUp n (fun n s => Bool.rec (motive := fun _ => Nat) s
@@ -616,24 +551,24 @@ theorem dPartK_go {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb :
   | succ n ih =>
     intro hn
     obtain ⟨e, hlt⟩ := ih (by omega)
-    rw [foldUp_succ, strictN_eq, e]
+    rw [foldUp_succ, KS.Ord.strictN_eqO, e]
     generalize hp : Gen.dPartN qt sb d c n = p at hlt
     obtain ⟨x, δ⟩ := p
     have hand := land_255 δ.val hlt
     have hshr := shr_8 δ.val hlt
     have hb : pw2 (dMulK d.val n) = 2 ^ (CFSG.GMS78RuS.dMul d (CFSG.GMS78RuS.fin8Of n)).val := by
-      rw [pw2_eq, dMul_closed d.val d.isLt n (by omega), fin8Of_val]
+      rw [pw2_eq, dMul_closed d.val d.isLt n (by omega), ComponentClassification.GMS78.RuSModel.fin8Of_val]
     have hblt : 2 ^ (CFSG.GMS78RuS.dMul d (CFSG.GMS78RuS.fin8Of n)).val < 256 :=
       Nat.pow_lt_pow_right (by decide) (CFSG.GMS78RuS.dMul d (CFSG.GMS78RuS.fin8Of n)).isLt
     simp only [Gen.dPartN, hp]
-    rw [hand, hshr, hb, bit_eq]
+    rw [hand, hshr, hb, F2Mat.bit_eq_testBit]
     cases hc : c.testBit n
     · exact ⟨rfl, hlt⟩
     · have hx : x ^^^ 2 ^ (CFSG.GMS78RuS.dMul d (CFSG.GMS78RuS.fin8Of n)).val < 256 :=
         Nat.xor_lt_two_pow (n := 8) hlt hblt
       refine ⟨?_, hx⟩
       simp only [ite_true]
-      rw [fxor_val, gam_val hQ hSB]
+      rw [fin8_xor_val, gam_val hQ hSB]
       exact lor_shl_eq _ hx
 
 theorem dPartK_eq {qt : List (Fin 8)} {QT : Nat} (hQ : bindQ qt QT = true) {sb : List Nat}
@@ -685,3 +620,10 @@ theorem gamTab_fget (R A : Nat) {i j : Nat} (hi : i < 8) (hj : j < 8) :
 end CFSG.KC.GMS.NG
 
 end
+
+namespace CFSG.KC.GMS
+open CFSG.GMS78RuSim
+
+public theorem packV_linId : packV linId = LINID := by decide +kernel
+
+end CFSG.KC.GMS

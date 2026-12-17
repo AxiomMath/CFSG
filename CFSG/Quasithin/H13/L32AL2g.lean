@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2f
 public import CFSG.Quasithin.H13.L32AM50b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_9
 
 public section
 
@@ -35,13 +38,6 @@ theorem exists_mem_irrPlus {X : Subgroup (MulAut W')} (hfix : fixV X = ⊥)
     by_cases h : J' = ⊥
     · exact Or.inl h
     · exact Or.inr (le_antisymm hJ'J (hJ.2 ⟨h, hJ'inv⟩ hJ'J))
-
-theorem alt5_noncomm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide +kernel⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by decide +kernel⟩, fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide +kernel
 
 end General
 
@@ -147,7 +143,7 @@ theorem isQuasisimple_img_K (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma
   obtain ⟨φ⟩ := X.nonempty_equiv_img_K hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334
   have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(X.img K) := (MulEquiv.isSimpleGroup_congr φ).mpr hs
-  obtain ⟨a, b, hab⟩ := alt5_noncomm
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ⟨φ.symm a, φ.symm b, fun h => hab ?_⟩).1
   have := congrArg φ h
   simpa using this
@@ -161,7 +157,7 @@ theorem img_K₀_le : X.img (conjClosure K T) ≤ X.img (A6.g1 T V) :=
 theorem isSylowTwoOf_img_T : IsSylowTwoOf (X.img T) (X.img (A6.g1 T V)) := by
   have hTH : T ≤ A6.g1 T V := by rw [X.R.hG1]; exact le_sup_right
   exact isSylowTwoOf_map_subgroupOf X.top.act
-    (isSylowTwoOf_of_quasithinIsSylowTwo X.R.S.hyp.fsu.sylow hTH)
+    (isSylowTwoOf_of_isSylowTwo X.R.S.hyp.fsu.sylow hTH)
 
 theorem d31 (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma14_7_6)
     (h33 : Lemma14_7_33) (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (h1222 : Stmt12_2_2)

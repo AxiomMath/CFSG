@@ -30,7 +30,7 @@ theorem fzc_sy2_rho_QW (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x�
         = (rho * q * rho⁻¹ * q⁻¹) * (q * t * q⁻¹) * (rho * q * rho⁻¹ * q⁻¹)⁻¹ := by group
       _ = (rho * q * rho⁻¹ * q⁻¹) * (t * f) * (rho * q * rho⁻¹ * q⁻¹)⁻¹ := by rw [hf]
       _ = t * f := by
-        rw [fzc_sy2_W_comm h _ hc (t * f) (mul_mem htW hfW)]
+        rw [S4A.p2_commW h _ hc (t * f) (mul_mem htW hfW)]
         group
   have h2 : (rho * q * rho⁻¹) * t * (rho * q * rho⁻¹)⁻¹ = t * (rho * f * rho⁻¹) := by
     calc (rho * q * rho⁻¹) * t * (rho * q * rho⁻¹)⁻¹
@@ -72,7 +72,7 @@ theorem fzc_sy2_str (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ 
       card_E := (h.wreath.baseGrp_eq).2.2
       card_W := hW32
       card_Q := ?_
-      W_comm := fzc_sy2_W_comm h
+      W_comm := S4A.p2_commW h
       W_rank := fzc_sy2_W_rank h
       t_mem := fzc_sy2_t_mem h
       t_sq := fzc_sy2_t_sq h

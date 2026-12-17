@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlkSylow
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.CenterCyclic
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem comp_isQuasisimple (C : ComponentIndex Y) : CFSG.Open.IsQuasisimple ↥C
 theorem Cfg.isSylowOf_inf_comp (h : Cfg p P x z) (C : ComponentIndex Y) :
     CFSG.ABGLocalTools.IsSylowOf p (P ⊓ C.1) C.1 := by
   have : Fact p.Prime := ⟨h.prime⟩
-  exact isSylowOf_inf_of_isSubnormal' h.sylow (comp_isSubnormal C)
+  exact K62BSplit.isSylowOf_inf_subnormal h.sylow (comp_isSubnormal C)
 
 theorem Cfg.dvd_card_comp (h : Cfg p P x z) (C : ComponentIndex Y) : p ∣ Nat.card C.1 := by
   have : Fact p.Prime := ⟨h.prime⟩
@@ -54,14 +56,6 @@ theorem Cfg.z_mem_comp_of_fixed (h : Cfg p P x z) {C : ComponentIndex Y} (hC : F
 theorem comp_commute {C C' : ComponentIndex Y} (hne : C ≠ C') :
     ∀ a ∈ C.1, ∀ b ∈ C'.1, a * b = b * a := fun a ha b hb =>
   componentIndex_commute hne a b ha hb
-
-omit [Finite Y] in
-theorem isCyclic_subgroupOf_iff {A C : Subgroup Y} (hAC : A ≤ C) :
-    IsCyclic ↥(A.subgroupOf C) ↔ IsCyclic ↥A :=
-  ⟨fun _h => isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAC).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hAC).surjective,
-   fun _h => isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hAC).symm.toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hAC).symm.surjective⟩
 
 theorem Cfg.not_isCyclic_inf_comp (h : Cfg p P x z) (h610 : GL83.I_6_10_1)
     (C : ComponentIndex Y) (hdvd : p ∣ Nat.card (center C.1)) : ¬ IsCyclic ↥(P ⊓ C.1) := by
@@ -151,7 +145,7 @@ theorem Cfg.false_of_two_fixed (h : Cfg p P x z) (h64 : KFactCenterCyclicGeFive)
   have hVe' : IsElemAbelian p V' := ⟨⟨⟨fun a b => Subtype.ext (hVab' a a.2 b b.2)⟩⟩, hVp'⟩
   have hVV' : ∀ a ∈ V, ∀ b ∈ V', a * b = b * a := fun a ha b hb =>
     comp_commute hne a (hVR ha).2 b (hVR' hb).2
-  have hEe := isElemAbelian_sup hVe hVe' hVV'
+  have hEe := GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hVe hVe' hVV'
   have hcomm := h.comm_mem_sup hVP hVP'
     (fun e he => h.comm_mem_zpowers hVP hVn hVc x h.x_mem e he)
     (fun e he => h.comm_mem_zpowers hVP' hVn' hVc' x h.x_mem e he)

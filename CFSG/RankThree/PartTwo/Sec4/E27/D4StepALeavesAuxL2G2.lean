@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4G2Aux
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofCent
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,27 +21,10 @@ section Plain
 
 variable {G : Type*} [Group G]
 
-theorem map_centralizer_conj (m z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj m).toMonoidHom =
-      Subgroup.centralizer ({m * z * m⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    calc m * c * m⁻¹ * (m * z * m⁻¹) = m * (c * z) * m⁻¹ := by group
-      _ = m * (z * c) * m⁻¹ := by rw [hc]
-      _ = m * z * m⁻¹ * (m * c * m⁻¹) := by group
-  · intro hy
-    refine ⟨m⁻¹ * y * m, ?_, by group⟩
-    calc m⁻¹ * y * m * z = m⁻¹ * (y * (m * z * m⁻¹)) * m := by group
-      _ = m⁻¹ * ((m * z * m⁻¹) * y) * m := by rw [hy]
-      _ = z * (m⁻¹ * y * m) := by group
-
 noncomputable def centralizerConjEquiv (m z : G) :
     Subgroup.centralizer ({z} : Set G) ≃* Subgroup.centralizer ({m * z * m⁻¹} : Set G) :=
   ((Subgroup.centralizer ({z} : Set G)).equivMapOfInjective (MulAut.conj m).toMonoidHom
-    (MulAut.conj m).injective).trans (MulEquiv.subgroupCongr (map_centralizer_conj m z))
+    (MulAut.conj m).injective).trans (MulEquiv.subgroupCongr (map_conj_cen m z))
 
 end Plain
 

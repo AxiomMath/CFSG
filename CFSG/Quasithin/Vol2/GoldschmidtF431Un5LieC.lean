@@ -109,11 +109,6 @@ section Aut
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
 
-theorem normalizer_U_eq_borel_Y :
-    Subgroup.normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1)) = hypProjBorel h 2 1 :=
-  CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.normalizer_hypProjUnitriangular h
-    (by norm_num) (by norm_num)
-
 theorem map_U_le_of_stab {φ : MulAut (hypPSU h 2 1)} (h1 : φ ∈ autStab (u5PtP h))
     (h2 : φ ∈ autStab (u5LnP h)) :
     ∀ x ∈ hypProjUnitriangular h 2 1, φ x ∈ hypProjUnitriangular h 2 1 := by

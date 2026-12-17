@@ -37,7 +37,7 @@ theorem exists_marked_cover_position
           J.map (theta.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))) =
             component M j ∧
           M.row.D.orbits[j].lab = labJ ∧ ∀ k, k = j := by
-  have hb := s2_1586_three_dvd labL.n
+  have hb := ltqS1_three_dvd labL.n
   have hKac : GGKacExcPair labL 3 :=
     ⟨Nat.prime_three, by decide, hb,
       hpair.2.1.elim Or.inl (fun h => Or.inr (Or.inl h))⟩

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2L2S
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrFrames
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrHyp51
 public import CFSG.ClassicalInvolution.Q3.TL4S289U1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -126,7 +127,7 @@ theorem hyp51_z2Frame_r (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Thm4RBelow r n)
   have htu : t ≠ u := fun h' => hJ.2.1 (eq_core_of_isUniqueInvolution hL hJ.1 (h' ▸ hu))
   have hw1 : w ≠ 1 := fun h' => hwE (h' ▸ Subgroup.one_mem _)
   have hBe : IsElemAbelian 2 (Subgroup.closure ({t, u, w} : Set Y)) :=
-    T8T.isElemAbelian_closure_three ht.sq hu.sq hw2 ctu hwt.symm hwu.symm
+    ConnectedA2.isElemAbelian_closure_triple ht.sq hu.sq hw2 ctu hwt.symm hwu.symm
   have hB8 : Nat.card ↥(Subgroup.closure ({t, u, w} : Set Y)) = 8 :=
     T8T.natCard_closure_three ht.sq hu.sq hw2 ctu hwt.symm hwu.symm ht.ne_one hu.ne_one htu hw1
       hwE
@@ -550,8 +551,8 @@ theorem false_of_caseA1_r (hr : 4 ≤ r) (hNo : NoQ16E4) (h4 : Thm4RBelow r n)
         _ = (w * u) * t := by rw [hwu]
         _ = w * (u * t) := by group
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := LinkZ2S.caseA1_mul hw2 hwt hwu hwE hR₀w hT₀w hut2 hutt hutu hutw
-      (Subgroup.mul_mem _ huE htE) (fun x hx => LinkZ2S.mem_centralizer_mul (hR₀u hx) (hR₀t hx))
-      (fun x hx => LinkZ2S.mem_centralizer_mul (hT₀u hx) (hT₀t hx))
+      (Subgroup.mul_mem _ huE htE) (fun x hx => mem_centralizer_mul (hR₀u hx) (hR₀t hx))
+      (fun x hx => mem_centralizer_mul (hT₀u hx) (hT₀t hx))
     have e1 : w * (u * t) = w * u * t := by group
     have e2 : w * (u * t) = w * t * u := by rw [← ctu]; group
     refine frame _ a1 a2 a3 a4 a5 a6 ?_ ?_

@@ -15,7 +15,7 @@ theorem card_sq_le_of_semilinear [Finite V] {z t : MulAut V} (hfp : ∀ v, z v =
     (htz : ∀ v, t (z v) = z (z (t v))) {U : Subgroup V} (hzU : ∀ u ∈ U, z u ∈ U) :
     Nat.card ↥(U ⊓ fixV (Subgroup.zpowers t)) ^ 2 ≤ Nat.card U := by
   set C := U ⊓ fixV (Subgroup.zpowers t) with hC
-  have htC : ∀ c ∈ C, t c = c := fun c hc => (mem_fixV_zpowers_iff).1 hc.2
+  have htC : ∀ c ∈ C, t c = c := fun c hc => (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 hc.2
   let f : ↥C × ↥C → ↥U := fun p => ⟨(p.1 : V) * z (p.2 : V), U.mul_mem p.1.2.1 (hzU _ p.2.2.1)⟩
   have hinj : Function.Injective f := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
@@ -108,7 +108,7 @@ theorem offender_facts (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
   have hGN := le_normalizer_of_b4Hyp hHyp
   have hoff : Nat.card V ≤ Nat.card B * Nat.card (fixV B) := by
     have h := hB.2.2.2 ⊥ bot_le
-    rwa [Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top] at h
+    rwa [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top] at h
   have hcomm : ∀ b ∈ B, b * z = z * b := by
     by_contra hcon
     push Not at hcon
@@ -154,9 +154,9 @@ theorem offender_facts (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
       ext v
       constructor
       · intro hv
-        exact ⟨fun b hb => hv b (hB₀B hb), (mem_fixV_zpowers_iff).2 (hv t htB)⟩
+        exact ⟨fun b hb => hv b (hB₀B hb), (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hv t htB)⟩
       · rintro ⟨hv0, hvt⟩ b hb
-        have hvt' : t v = v := (mem_fixV_zpowers_iff).1 hvt
+        have hvt' : t v = v := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 hvt
         by_cases hb0 : b ∈ B₀
         · exact hv0 b hb0
         · have ht22 : t * t = 1 := by rw [← pow_two]; exact hB.2.2.1.2 t htB
@@ -247,16 +247,16 @@ theorem offender_facts (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
   have hbz : ∀ w, b (z w) = z (b w) := fun w => congrArg (fun y : MulAut V => y w) (hcomm b hb)
   have hzb : ∀ w ∈ fixV (Subgroup.zpowers b), z w ∈ fixV (Subgroup.zpowers b) := by
     intro w hw
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw ⊢
     rw [hbz, hw]
   have hle' : fixV B ≤ fixV (Subgroup.zpowers b) := by
     intro w hw
-    exact (mem_fixV_zpowers_iff).2 (hw b hb)
+    exact (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hw b hb)
   have hb2 : ∀ w, b (b w) = w := fun w => by
     have := congrArg (fun y : MulAut V => y w) (hB.2.2.1.2 b hb)
     simpa [pow_two, MulAut.mul_apply] using this
   have hcomm_mem : b v * v⁻¹ ∈ fixV (Subgroup.zpowers b) := by
-    rw [mem_fixV_zpowers_iff, map_mul, map_inv, hb2]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, map_mul, map_inv, hb2]
     have hsq' : ∀ w : V, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_right (hsq w)
     rw [hsq' (b v), hsq' v, mul_comm]
   rcases card_cases_of_inv hcard h3 hfp hzb with h | h | h | h
@@ -272,7 +272,7 @@ theorem offender_facts (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
     exact hcomm_mem
   · have htop : fixV (Subgroup.zpowers b) = ⊤ :=
       Subgroup.eq_top_of_card_eq _ (h.trans hcard.symm)
-    have hbv : b v = v := (mem_fixV_zpowers_iff).1 (htop ▸ Subgroup.mem_top v)
+    have hbv : b v = v := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 (htop ▸ Subgroup.mem_top v)
     rw [hbv, mul_inv_cancel]
     exact (fixV B).one_mem
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L43L34
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Nat
 public import CFSG.Quasithin.Background.OperatorJordanHolderJH2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,17 +104,6 @@ theorem eig_count {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) {ω
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_bot' (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := fun x _ =>
-  Subgroup.mem_normalizer_iff.mpr fun y => by
-    simp only [Subgroup.mem_bot]
-    constructor
-    · rintro rfl
-      group
-    · intro hy
-      calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        _ = 1 := by rw [hy]; group
-
 theorem gap432L34Twisted_holds (hJH : OperatorJHNatEig) (hB414 : LemmaB414Corrected) :
     Gap432L34Twisted := by
   intro G _ _ T M L n I H K t F _ _ ZS K₂ R₂ X KZ Γ A B α P c k hk hTw
@@ -179,8 +170,8 @@ theorem gap432L34Twisted_holds (hJH : OperatorJHNatEig) (hB414 : LemmaB414Correc
   have hUnotO : ¬ U ≤ pCoreOf 2 KZ := by
     intro hUO
     obtain ⟨l₁, l₂, hl₁, -, hsum⟩ := (hJ ⊥ (pCoreOf 2 KZ) _ ((hlB.append hlW).append hlA)).2
-      U bot_le hUO (le_normalizer_bot' U) hO2U hYU
-    obtain ⟨l₃, l₄, -, hl₄, hsum2⟩ := (hJ ⊥ U l₁ hl₁).2 ZS bot_le hZSU (le_normalizer_bot' ZS)
+      U bot_le hUO (le_normalizer_bot U) hO2U hYU
+    obtain ⟨l₃, l₄, -, hl₄, hsum2⟩ := (hJ ⊥ U l₁ hl₁).2 ZS bot_le hZSU (le_normalizer_bot ZS)
       hUZS hYZS
     have h4 := (hJ ZS U _ (isLabSeries_singleton hUfac)).1 l₄ hl₄
     have hmem : μ ∈ labMultiset l₁ := by
@@ -248,7 +239,7 @@ theorem gap432L34Twisted_holds (hJH : OperatorJHNatEig) (hB414 : LemmaB414Correc
   have hZSAB : ZS ⊓ A ≤ B := by
     have hZAN : ZS ⊓ A ≤ Subgroup.normalizer (B : Set G) := fun z hz => c.Γ_B (hAΓ hz.2)
     have hΓJ' : Γ ≤ Subgroup.normalizer ((ZS ⊓ A ⊔ B : Subgroup G) : Set G) :=
-      le_normalizer_sup_of_le (fun g hg => A4.mem_normalizer_inf (hΓZS hg) (c.Γ_A hg)) c.Γ_B
+      CentK.le_normalizer_sup_centKU5 (fun g hg => A4.mem_normalizer_inf (hΓZS hg) (c.Γ_A hg)) c.Γ_B
     rcases c.irred (ZS ⊓ A ⊔ B) le_sup_right (_root_.sup_le inf_le_right c.B_lt.le) hΓJ' with
       h1 | h2
     · rw [← h1]

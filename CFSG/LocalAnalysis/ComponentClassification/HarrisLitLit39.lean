@@ -45,3 +45,15 @@ open CFSG Subgroup
           K ⊔ K.map (MulAut.conj z).toMonoidHom
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P54
+
+public theorem isTwoComponentIn_of_normal {G : Type*} [Group G] {J A : Subgroup G} (hJA : J ≤ A)
+    (hn : (J.subgroupOf A).Normal) (hq : IsQuasisimple J) (hO : pPrimeCore 2 J = ⊥) :
+    IsTwoComponentIn J A :=
+  ⟨hJA, Subgroup.Normal.isSubnormal hn, hq.1, LocalCores.isQuasisimple_of_mulEquiv
+    ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hq⟩
+
+end CFSG.ComponentClassification.HarrisLit.T1.P54

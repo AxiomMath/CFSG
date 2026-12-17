@@ -7,19 +7,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGE6ToralInnerAction
 public import CFSG.LocalAnalysis.StandardType.GGE6M6cTransfer
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfE6Toral
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.StandardType.E6ThreeWNorm
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBExc
-
-theorem exists_pow_three_eq_of_not_dvd {K : Type} [Field K] [Finite K]
-    (hK3 : ¬ 3 ∣ Nat.card K - 1) (s : Kˣ) : ∃ u : Kˣ, u ^ 3 = s := by
-  have hcop : (Nat.card Kˣ).Coprime 3 := by
-    rw [Nat.card_units]
-    exact (Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hK3))
-  exact (powCoprime hcop).surjective s
 
 theorem torusSubgroup_E6_eq_top_of_not_dvd {K : Type} [Field K] [Finite K]
     (hK3 : ¬ 3 ∣ Nat.card K - 1) : TableB.torusSubgroup Tag.E6.cartan K = ⊤ := by

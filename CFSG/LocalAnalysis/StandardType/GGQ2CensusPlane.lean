@@ -16,15 +16,6 @@ noncomputable section
 private def cplSign {t : ℕ} (e : PlaneRaw.V t) (k : Fin t) : PlaneRaw.F :=
   if e k = -1 then -1 else 1
 
-private lemma cpl_sq_eq_one (a : PlaneRaw.F) (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
-private lemma cpl_span_singleton_eq_of_mem {t : ℕ} {v w : PlaneRaw.V t} (hv : v ≠ 0)
-    (hw : w ∈ Submodule.span PlaneRaw.F {v}) (hw0 : w ≠ 0) :
-    Submodule.span PlaneRaw.F {v} = Submodule.span PlaneRaw.F {w} :=
-  eq_span_singleton_of_mem_of_finrank_eq_one (by rw [finrank_span_singleton hv]) hw hw0
-
 private lemma cpl_eq_one_or_neg_one (a : PlaneRaw.F) (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
   revert a
   decide
@@ -43,16 +34,6 @@ private lemma cpl_orient_apply {t : ℕ} (e : PlaneRaw.V t) (v : PlaneRaw.V t) (
   by_cases h : e k = -1
   · rw [ite_eq_left h, ite_eq_left h, LinearEquiv.neg_apply]; ring
   · rw [ite_eq_right h, ite_eq_right h, LinearEquiv.refl_apply]; ring
-
-private lemma cpl_orient_mul_self {t : ℕ} (e : PlaneRaw.V t) :
-    PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
-  ext w k
-  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
-  split_ifs <;> simp
-
-private lemma cpl_orient_inv {t : ℕ} (e : PlaneRaw.V t) :
-    (PlaneRaw.orientEquiv t e)⁻¹ = PlaneRaw.orientEquiv t e :=
-  inv_eq_of_mul_eq_one_right (cpl_orient_mul_self e)
 
 private lemma cpl_swapEquiv_apply {t : ℕ} (i j : Fin t) (v : PlaneRaw.V t) (k : Fin t) :
     PlaneRaw.swapEquiv t i j v k = if k = i then v j else if k = j then v i else v k := by
@@ -144,70 +125,6 @@ private lemma cpl_swapTwist_eq_swap_mul_neg {t : ℕ} {e : PlaneRaw.V t} {i j : 
   have hsign : cplSign e i * cplSign e j = -1 := by rw [cplSign_mul_eq hi hj, h]
   simp only [hsign, neg_mul, one_mul]
 
-private lemma cpl_zero_cent {t : ℕ} {k : PlaneRaw.PlaneKind} {S : Finset (Fin t)}
-    {z : PlaneRaw.V t} (hz : z ≠ 0)
-    (h : PlaneRaw.cent k (PlaneRaw.Code.zero S) = Submodule.span PlaneRaw.F {z}) :
-    ∃ i₁ : Fin t, S = Finset.univ.erase i₁ ∧
-      Submodule.span PlaneRaw.F {z} =
-        Submodule.span PlaneRaw.F {Pi.single i₁ (1 : PlaneRaw.F)} := by
-  have hdelta : ∀ i, i ∉ S → Pi.single i (1 : PlaneRaw.F) ∈ Submodule.span PlaneRaw.F {z} := by
-    intro i hi
-    rw [← h, PlaneRaw.mem_cent_zero]
-    intro j hj
-    exact Pi.single_eq_of_ne (fun hji : j = i => hi (hji ▸ hj)) 1
-  have hex : ∃ i, i ∉ S := by
-    by_contra hall
-    have hall' : ∀ i, i ∈ S := by
-      intro i
-      by_contra hmem
-      exact hall ⟨i, hmem⟩
-    have hSup : S = Finset.univ := Finset.eq_univ_of_forall hall'
-    have hzmem : z ∈ PlaneRaw.cent k (PlaneRaw.Code.zero S) := by
-      rw [h]
-      exact Submodule.mem_span_singleton_self z
-    have hzero : ∀ i ∈ S, z i = 0 := (PlaneRaw.mem_cent_zero k S z).mp hzmem
-    refine hz (funext fun i => ?_)
-    exact hzero i (by simp [hSup])
-  obtain ⟨i₁, hi₁⟩ := hex
-  have huniq : ∀ i, i ∉ S → i = i₁ := by
-    intro i hi
-    by_contra hne
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hdelta i hi)
-    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (hdelta i₁ hi₁)
-    have hai : a * z i = 1 := by
-      have hh := congrFun ha i
-      simpa [Pi.single_eq_same] using hh
-    have ha1 : a * z i₁ = 0 := by
-      have hh := congrFun ha i₁
-      rw [Pi.single_eq_of_ne (Ne.symm hne) 1] at hh
-      simpa using hh
-    have hb1 : b * z i₁ = 1 := by
-      have hh := congrFun hb i₁
-      simpa [Pi.single_eq_same] using hh
-    have hz1 : z i₁ ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at hb1
-      exact zero_ne_one hb1
-    rcases mul_eq_zero.mp ha1 with h0 | h0
-    · rw [h0, zero_mul] at hai
-      exact zero_ne_one hai
-    · exact hz1 h0
-  refine ⟨i₁, ?_, ?_⟩
-  · ext i
-    rw [Finset.mem_erase]
-    simp only [Finset.mem_univ, and_true]
-    constructor
-    · intro hi
-      exact fun h => hi₁ (h ▸ hi)
-    · intro hi
-      by_contra hmem
-      exact hi (huniq i hmem)
-  · apply eq_span_singleton_of_mem_of_finrank_eq_one
-      (by rw [finrank_span_singleton hz]) (hdelta i₁ hi₁)
-    intro hzero
-    have := congrFun hzero i₁
-    simp at this
-
 private lemma cpl_ext_shape {t : ℕ} {k : PlaneRaw.PlaneKind} {e v : PlaneRaw.V t}
     (hv : v ≠ 0) (he : e ≠ 0)
     (hcent : PlaneRaw.cent k (PlaneRaw.Code.extension e) = Submodule.span PlaneRaw.F {v}) :
@@ -227,7 +144,7 @@ private lemma cpl_ext_shape {t : ℕ} {k : PlaneRaw.PlaneKind} {e v : PlaneRaw.V
   have he_cent : e ∈ PlaneRaw.cent k (PlaneRaw.Code.extension e) := by
     rw [PlaneRaw.mem_cent_extension]
     intro i _ j _
-    rw [cpl_sq_eq_one (e i) (hei i), cpl_sq_eq_one (e j) (hei j)]
+    rw [PlaneRaw.pls_sq_eq_one (e i) (hei i), PlaneRaw.pls_sq_eq_one (e j) (hei j)]
   have he_mem : e ∈ Submodule.span PlaneRaw.F {v} := by rw [← hcent]; exact he_cent
   exact ⟨hei, cpl_span_singleton_eq_of_mem hv he_mem he⟩
 
@@ -264,15 +181,6 @@ private lemma cpl_ext_cent_shape {t : ℕ} {k : PlaneRaw.PlaneKind} {e' : PlaneR
 private lemma cpl_zero_normalizer_linear {t : ℕ} (ε : Fin 2) (i : Fin t) :
     PlaneRaw.normalizerOf (.linear ε) t (.zero (Finset.univ.erase i)) =
       PlaneRaw.signedPermGroupOn t (Finset.univ.erase i) := rfl
-
-private lemma cpl_zero_normalizer_symp {t : ℕ} (ht : 4 ≤ t) (i : Fin t) :
-    PlaneRaw.normalizerOf .symplectic t (.zero (Finset.univ.erase i)) =
-      PlaneRaw.signedPermGroupOn t (Finset.univ.erase i) := by
-  have hcard : (Finset.univ.erase i : Finset (Fin t)).card = t - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-  simp only [PlaneRaw.normalizerOf]
-  rw [ite_eq_right]
-  omega
 
 private lemma cpl_zero_normalizer_orth {t : ℕ} (δ : Fin 2) (i : Fin t) :
     PlaneRaw.normalizerOf (.orthogonal δ) t (.zero (Finset.univ.erase i)) =
@@ -344,7 +252,7 @@ private lemma cpl_cent_ext_self {t : ℕ} {k : PlaneRaw.PlaneKind} {z : PlaneRaw
   have hzc : z ∈ PlaneRaw.cent k (.extension z) := by
     rw [PlaneRaw.mem_cent_extension]
     intro a _ b _
-    rw [cpl_sq_eq_one (z a) (hz a), cpl_sq_eq_one (z b) (hz b)]
+    rw [PlaneRaw.pls_sq_eq_one (z a) (hz a), PlaneRaw.pls_sq_eq_one (z b) (hz b)]
   have hcard : (PlaneRaw.Code.extSupport z).card = t := by
     have hsupp : PlaneRaw.Code.extSupport z = Finset.univ :=
       Finset.eq_univ_of_forall (fun j => by simpa using hz j)
@@ -693,7 +601,7 @@ private theorem cpl_censusCases_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ
                 intro h0
                 exact hzx (by rw [h0]; exact Submodule.zero_mem _)
               obtain ⟨hzfull, hspan_ze⟩ := cpl_ext_shape hz0 hcadm.2.1 hccent
-              obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hS'ne
+              obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hS'ne
               have hzU' : z ∈ PlaneRaw.cent k (.zero S') := by rw [hcentj]; exact hzU
               have hzi : z i = 0 := (PlaneRaw.mem_cent_zero k S' z).mp hzU' i hi
               have he''mem : e'' ∈ Submodule.span PlaneRaw.F {z} := by
@@ -773,8 +681,8 @@ private theorem cpl_censusCases_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ
             have hzq : (e' + (Pi.single i₁ (1 : PlaneRaw.F) : PlaneRaw.V t)) q = e' q := by
               simp [Pi.add_apply, Pi.single_eq_of_ne hq']
             rw [hzp, hzq]
-            exact (cpl_sq_eq_one (e' p) (by simpa using hp)).trans
-              (cpl_sq_eq_one (e' q) (by simpa using hq)).symm
+            exact (PlaneRaw.pls_sq_eq_one (e' p) (by simpa using hp)).trans
+              (PlaneRaw.pls_sq_eq_one (e' q) (by simpa using hq)).symm
           have hzx : (e' + (Pi.single i₁ (1 : PlaneRaw.F) : PlaneRaw.V t)) ∉
               Submodule.span PlaneRaw.F {vx} := by
             intro hmem
@@ -856,7 +764,7 @@ private theorem cpl_censusCases_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ
               simp
             rw [hdt] at hU
             omega
-          · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hS'
+          · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hS'
             have hvxU' : vx ∈ PlaneRaw.cent k (.zero S') := by rw [hcentj]; exact hvxU
             have hvi : vx i = 0 := (PlaneRaw.mem_cent_zero k S' vx).mp hvxU' i hi
             have hve : vx i = a * e i := by rw [← ha]; simp [Pi.smul_apply, smul_eq_mul]

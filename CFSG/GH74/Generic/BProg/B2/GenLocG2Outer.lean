@@ -6,6 +6,10 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocRee
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Exc
 import CFSG.GH74.Generic.BProg.B2.GenLocG2SL2
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableExc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -110,7 +114,7 @@ theorem g2_outer_fixed_datum (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 
   have hα2 : (MulAut.congr e σ) ^ 2 = 1 := by rw [sq, ← map_mul, hσ, map_one]
   have hnot : MulAut.congr e σ ∉ (MulAut.conj : CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.G2g F →*
       MulAut (CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.G2g F)).range :=
-    fun h => hout ((GenLocG2Basic.congr_mem_range_conj_iff e σ).1 h)
+    fun h => hout ((congr_mem_range_iff e σ).1 h)
   rcases CFSG.LieType.AlgebraicGroups.G2_three_involution_inner_quadratic_or_exceptional
       (by omega) hcard hα2 with
     ⟨g, a, hαg⟩ | ⟨e', he', hKe, δ, hδ, g, a, hαg⟩ | ⟨b, g, hfb, hαb⟩
@@ -254,7 +258,7 @@ theorem false_of_stable_J (hf : 3 ≤ f) (hodd : Odd f) (hJ : LieModel J .G2 0 3
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       have hbu : Commute b u := Subgroup.mem_centralizer_singleton_iff.1 (hF0c hb)
       exact (hbu.zpow_right k).symm.eq
-    obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute hcomm hgc
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm hgc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hbΦ' : (b : J) ∈ Φ' := ⟨b, hb, rfl⟩
     have hbC : (b : J) ∈ centralizer ({v} : Set J) := hΦ'C hbΦ'
@@ -283,11 +287,6 @@ theorem mem_fixedIn_pair {x y : MulAut J} {g : J} (hx : x g = g) (hy : y g = g) 
       (zpowers_le.2 (by rw [MulAction.mem_stabilizer_iff]; exact hy))
   simpa using MulAction.mem_stabilizer_iff.1 (hle hφ)
 
-theorem aut_mul_conj (σ : MulAut J) (b : J) :
-    σ * MulAut.conj b = MulAut.conj (σ b) * σ := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem pRank_le_three {H : Type} [Group H] [Finite H] (hH : Nat.card H ≤ 8) : pRank 2 H ≤ 3 := by
   refine csSup_le' ?_
   rintro r ⟨A, -, hA⟩
@@ -303,19 +302,19 @@ theorem card_inn_sup_le [Finite J] (V₀ : Subgroup J) (hV4 : Nat.card ↥V₀ =
     Nat.card ↥(V₀.map (MulAut.conj : J →* MulAut J) ⊔ zpowers σ) ≤ 8 := by
   have hcomm : ∀ a ∈ V₀.map (MulAut.conj : J →* MulAut J), ∀ s ∈ zpowers σ, a * s = s * a := by
     rintro _ ⟨b, hb, rfl⟩ s hs
-    have hc : σ * MulAut.conj b = MulAut.conj b * σ := by rw [aut_mul_conj, hfix b hb]
-    rcases mem_zpowers_of_sq hσ hs with rfl | rfl
+    have hc : σ * MulAut.conj b = MulAut.conj b * σ := by rw [mulAut_mul_conj_eq, hfix b hb]
+    rcases zpowers_cases hσ hs with rfl | rfl
     · simp
     · exact hc.symm
   let F : ↥V₀ × Fin 2 → ↥(V₀.map (MulAut.conj : J →* MulAut J) ⊔ zpowers σ) := fun p =>
     ⟨MulAut.conj (p.1 : J) * σ ^ (p.2 : ℕ), mul_mem
-      (mem_sup_left (mem_map_of_mem _ p.1.2))
-      (pow_mem (mem_sup_right (mem_zpowers σ)) _)⟩
+      (Subgroup.mem_sup_left (mem_map_of_mem _ p.1.2))
+      (pow_mem (Subgroup.mem_sup_right (mem_zpowers σ)) _)⟩
   have hsurj : Function.Surjective F := by
     rintro ⟨d, hd⟩
-    obtain ⟨a, ha, s, hs, rfl⟩ := CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute hcomm hd
+    obtain ⟨a, ha, s, hs, rfl⟩ := exists_mul_of_mem_sup' hcomm hd
     obtain ⟨b, hb, rfl⟩ := ha
-    rcases mem_zpowers_of_sq hσ hs with rfl | rfl
+    rcases zpowers_cases hσ hs with rfl | rfl
     · exact ⟨(⟨b, hb⟩, 0), Subtype.ext (by simp [F])⟩
     · exact ⟨(⟨b, hb⟩, 1), Subtype.ext (by simp [F])⟩
   have := Nat.card_le_card_of_surjective F hsurj
@@ -404,12 +403,12 @@ theorem g2_centralizer_le_gammaSub_outer_of_L3
       gammaSub J (V₀.map (MulAut.conj : J →* MulAut J) ⊔ Subgroup.zpowers σ) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (MulAut J) := MulEquiv.finite_left
-  obtain ⟨hab, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hV
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hV
   have hv2 : orderOf v = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [sq]; exact hsq v hv) hv1
   obtain ⟨w, hw, hw1, hwv⟩ : ∃ w ∈ V₀, w ≠ 1 ∧ w ≠ v := by
-    obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := GenLocBasic.exists_two_ne_one (B := V₀) (by omega)
+    obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := exists_ne_one_of_two_lt (B := V₀) (by omega)
     by_cases htv : t = v
     · exact ⟨u, hu, hu1, fun h => htu (htv ▸ h.symm)⟩
     · exact ⟨t, ht, ht1, htv⟩
@@ -426,7 +425,7 @@ theorem g2_centralizer_le_gammaSub_outer_of_L3
       (CFSG.GH74.GLS.IVK.chevalleyExceptionalModel_of_lieModel_G2 hJ)).2
   have hZ := g2_center_trivial_of_shape hJs S hq₁
   have hinj : Function.Injective (MulAut.conj : J →* MulAut J) :=
-    GenLocBasic.conj_injective_of_center_trivial hZ
+    conj_injective_of_center_trivial hZ
   have hDfin : Finite (MulAut J) := inferInstance
   have hD3 : pRank 2 ↥(V₀.map (MulAut.conj : J →* MulAut J) ⊔ zpowers σ) ≤ 3 :=
     pRank_le_three (card_inn_sup_le V₀ hV4 σ hσ hfix)
@@ -436,12 +435,12 @@ theorem g2_centralizer_le_gammaSub_outer_of_L3
     hb1 (hinj (h.trans (map_one _).symm))
   have hσ1 : σ ≠ 1 := fun h => hout ⟨1, by rw [h, map_one]⟩
   have hσconj : ∀ b ∈ V₀, σ * MulAut.conj b = MulAut.conj b * σ := fun b hb => by
-    rw [aut_mul_conj, hfix b hb]
+    rw [mulAut_mul_conj_eq, hfix b hb]
   have hDc : ∀ b ∈ V₀, (MulAut.conj b : MulAut J) ∈
       V₀.map (MulAut.conj : J →* MulAut J) ⊔ zpowers σ := fun b hb =>
-    mem_sup_left (mem_map_of_mem _ hb)
+    Subgroup.mem_sup_left (mem_map_of_mem _ hb)
   have hDσ : σ ∈ V₀.map (MulAut.conj : J →* MulAut J) ⊔ zpowers σ :=
-    mem_sup_right (mem_zpowers σ)
+    Subgroup.mem_sup_right (mem_zpowers σ)
   have hcomm_conj : ∀ a ∈ V₀, ∀ b ∈ V₀, (MulAut.conj a : MulAut J) * MulAut.conj b =
       MulAut.conj b * MulAut.conj a := fun a ha b hb => by
     rw [← map_mul, ← map_mul, hab a ha b hb]
@@ -488,7 +487,7 @@ theorem g2_centralizer_le_gammaSub_outer_of_L3
   · exact (false_of_stable_J hf hodd hJ hσ hout hv2 hσv hF S hSz h1 h2).elim
   · have hwz : (⟨w, hwC⟩ : ↥(centralizer ({v} : Set J))) ∉ zpowers S.z := by
       intro hmem
-      rcases mem_zpowers_of_sq S.z_sq hmem with h | h
+      rcases zpowers_cases S.z_sq hmem with h | h
       · exact hw1 (congrArg Subtype.val h)
       · exact hwv ((congrArg Subtype.val h).trans hSz)
     obtain ⟨G1, hG1⟩ : ∃ G1 : Subgroup ↥(centralizer ({v} : Set J)), G1 =

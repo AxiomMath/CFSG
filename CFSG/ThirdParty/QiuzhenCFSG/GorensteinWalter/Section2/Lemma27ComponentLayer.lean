@@ -196,3 +196,52 @@ public theorem componentLayerOf_eq_bot_of_Lemma27Hypothesis
   exact hEt htE
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A finite group with cyclic Sylow `2`-subgroups is solvable. -/
+public theorem isSolvable_of_cyclic_sylow_two
+    {G : Type u} [Group G] [Finite G]
+    (hcyc : ∀ P : Sylow 2 G, IsCyclic P) :
+    Group.IsSolvable G := by
+  classical
+  have hcomp : HasNormalPComplement 2 G := by
+    by_cases h2 : 2 ∣ Nat.card G
+    · let S : Sylow 2 G := Classical.choice Sylow.nonempty
+      have hmin : (Nat.card G).minFac = 2 :=
+        (Nat.minFac_eq_two_iff (Nat.card G)).2 h2
+      have hNC : Subgroup.normalizer (S : Set G) ≤
+          Subgroup.centralizer (S : Set G) :=
+        (hcyc S).normalizer_le_centralizer hmin
+      have hScenter : (S : Subgroup G) ≤
+          centerIn (G := G) (Subgroup.normalizer (S : Set G)) := by
+        intro s hs
+        refine ⟨Subgroup.le_normalizer hs, ?_⟩
+        change s ∈ Subgroup.centralizer
+          (Subgroup.normalizer (S : Set G) : Set G)
+        rw [Subgroup.mem_centralizer_iff]
+        intro g hg
+        exact (Subgroup.mem_centralizer_iff.mp (hNC hg) s hs).symm
+      exact hasNormalPComplement_of_sylow_le_center_normalizer
+        (G := G) 2 S hScenter
+    · have hodd : Odd (Nat.card G) := by
+        rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
+        exact h2
+      refine ⟨⊤, inferInstance, ?_, ?_⟩
+      · simpa using hodd.coprime_two_left
+      · intro x
+        refine ⟨0, ?_⟩
+        have hsub : Subsingleton (G ⧸ (⊤ : Subgroup G)) :=
+          QuotientGroup.subsingleton_quotient_top
+        simpa using (@Subsingleton.elim _ hsub x 1)
+  rcases hcomp with ⟨K, hKnormal, hKcop, hQp⟩
+  let : K.Normal := hKnormal
+  have hKodd : Odd (Nat.card K) := Nat.coprime_two_left.mp hKcop
+  have hKsolv : Group.IsSolvable K := odd_order_theorem K hKodd
+  have hQsolv : Group.IsSolvable (G ⧸ K) := isSolvable_of_isPGroup hQp
+  exact isSolvable_of_normal_solvable_quotient_solvable K hKsolv hQsolv
+
+end CFSG.GorensteinWalter

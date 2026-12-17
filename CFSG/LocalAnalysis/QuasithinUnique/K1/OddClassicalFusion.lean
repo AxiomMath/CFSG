@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassicalCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,80 +10,6 @@ namespace CFSG.QuasithinUnique.K1
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.RankOneRecog
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_two_closure_dihedral {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab4 : (a * b) ^ 4 = 1) : IsPGroup 2 (Subgroup.closure ({a, b} : Set X)) := by
-  set r : X := a * b with hr
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbr : b = a * r := by
-    rw [hr]
-    calc b = (a * a) * b := by rw [ha, one_mul]
-      _ = a * (a * b) := by group
-  have hconj1 : a * r * a⁻¹ = r⁻¹ := by
-    rw [hr, hainv]
-    calc a * (a * b) * a = (a * a) * b * a := by group
-      _ = b * a := by rw [ha, one_mul]
-      _ = (a * b)⁻¹ := by rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hb, hainv]
-  have hconj : ∀ j : ℤ, a * r ^ j * a⁻¹ = r ^ (-j) := by
-    intro j
-    rw [← conj_zpow, hconj1, inv_zpow']
-  have hra : ∀ j : ℤ, r ^ j * a = a * r ^ (-j) := by
-    intro j
-    have h := hconj (-j)
-    rw [neg_neg, hainv] at h
-    calc r ^ j * a = (a * r ^ (-j) * a) * a := by rw [h]
-      _ = a * r ^ (-j) * (a * a) := by group
-      _ = a * r ^ (-j) := by rw [ha, mul_one]
-  have h1 : ∀ i j : ℤ, r ^ i * (a * r ^ j) = a * r ^ (j - i) := by
-    intro i j
-    calc r ^ i * (a * r ^ j) = (r ^ i * a) * r ^ j := by group
-      _ = (a * r ^ (-i)) * r ^ j := by rw [hra i]
-      _ = a * (r ^ (-i) * r ^ j) := by group
-      _ = a * r ^ (j - i) := by rw [← zpow_add, neg_add_eq_sub]
-  have h2 : ∀ i j : ℤ, (a * r ^ i) * (a * r ^ j) = r ^ (j - i) := by
-    intro i j
-    calc (a * r ^ i) * (a * r ^ j) = a * (r ^ i * a) * r ^ j := by group
-      _ = a * (a * r ^ (-i)) * r ^ j := by rw [hra i]
-      _ = (a * a) * (r ^ (-i) * r ^ j) := by group
-      _ = r ^ (j - i) := by rw [ha, one_mul, ← zpow_add, neg_add_eq_sub]
-  let S₈ : Subgroup X :=
-    { carrier := {x | ∃ i : ℤ, x = r ^ i ∨ x = a * r ^ i}
-      mul_mem' := by
-        rintro x y ⟨i, hi | hi⟩ ⟨j, hj | hj⟩
-        · exact ⟨i + j, Or.inl (by rw [hi, hj, zpow_add])⟩
-        · exact ⟨j - i, Or.inr (by rw [hi, hj, h1])⟩
-        · exact ⟨i + j, Or.inr (by rw [hi, hj, mul_assoc, ← zpow_add])⟩
-        · exact ⟨j - i, Or.inl (by rw [hi, hj, h2])⟩
-      one_mem' := ⟨0, Or.inl (by simp)⟩
-      inv_mem' := by
-        rintro x ⟨i, hi | hi⟩
-        · exact ⟨-i, Or.inl (by rw [hi, zpow_neg])⟩
-        · refine ⟨i, Or.inr ?_⟩
-          rw [hi]
-          exact inv_eq_of_mul_eq_one_right (by rw [h2, sub_self, zpow_zero]) }
-  have hr4 : r ^ (4 : ℤ) = 1 := by simpa using hab4
-  have hS₈ : IsPGroup 2 S₈ := by
-    intro x
-    obtain ⟨i, hi | hi⟩ := x.2
-    · refine ⟨2, Subtype.ext ?_⟩
-      show (x : X) ^ (2 ^ 2) = 1
-      have : (x : X) ^ (2 ^ 2) = (r ^ (4 : ℤ)) ^ i := by
-        rw [hi, ← zpow_natCast, ← zpow_mul, ← zpow_mul]
-        congr 1
-        omega
-      rw [this, hr4, one_zpow]
-    · refine ⟨1, Subtype.ext ?_⟩
-      show (x : X) ^ (2 ^ 1) = 1
-      rw [hi, pow_one, pow_two, h2, sub_self, zpow_zero]
-  have hle : Subgroup.closure ({a, b} : Set X) ≤ S₈ := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · exact ⟨1, Or.inr (by rw [hbr]; simp)⟩
-  exact hS₈.to_le hle
 
 omit [Finite X] in
 theorem exists_involution_of_isPGroup' {B : Subgroup X} (hB2 : IsPGroup 2 B) (hB : B ≠ ⊥)
@@ -353,14 +280,6 @@ theorem odd_torus_data {T₀ : Subgroup X} (hT : IsCyclic T₀)
   · intro hbot
     exact hT₁ne ((Subgroup.map_eq_bot_iff_of_injective T₁ (MulAut.conj c⁻¹).injective).mp hbot)
 
-theorem two_dvd_card_of_isPGroup {B : Subgroup X} (hB2 : IsPGroup 2 B) (hB : B ≠ ⊥) :
-    2 ∣ Nat.card B := by
-  obtain ⟨n, hn⟩ := hB2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hB (Subgroup.card_eq_one.mp (by simpa using hn))
-  rw [hn]; exact dvd_pow_self 2 hn0
-
 theorem exists_ne_one_commuting {P B : Subgroup X} (hP : IsPGroup 2 P)
     (hBn : ∀ q ∈ P, ∀ b ∈ B, q * b * q⁻¹ ∈ B) (hB2 : 2 ∣ Nat.card B) :
     ∃ z ∈ B, z ≠ 1 ∧ ∀ q ∈ P, q * z = z * q := by
@@ -469,27 +388,6 @@ theorem nasc_of_centralizer {a b c : X} (ha : a * a = 1) (hb : b * b = 1)
       _ = (m * b * m⁻¹) * (m * a * m⁻¹) := hcomm'
       _ = m * (b * a) * m⁻¹ := by group
   exact mul_left_cancel (mul_right_cancel this)
-
-theorem card_sylow_eq {Q : Subgroup X} (hQ : IsSylowTwoOf Q ⊤) {e k : ℕ} (hk : Odd k)
-    (hX : Nat.card X = 2 ^ e * k) : Nat.card Q = 2 ^ e := by
-  obtain ⟨n, hn⟩ := hQ.2.1.exists_card_eq
-  have hidx : ¬ 2 ∣ Q.index := by
-    have h : (Q.subgroupOf ⊤).index = Q.index := Subgroup.relIndex_top_right _
-    rw [← h]; exact hQ.2.2
-  have hmul := Subgroup.card_mul_index Q
-  rw [hn, hX] at hmul
-  have hidx_odd : Nat.Coprime 2 Q.index :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hidx
-  have hk' : Nat.Coprime 2 k := Nat.coprime_two_left.mpr hk
-  have h1 : 2 ^ n ∣ 2 ^ e := by
-    have : 2 ^ n ∣ 2 ^ e * k := ⟨Q.index, hmul.symm⟩
-    exact (Nat.Coprime.pow_left n hk').dvd_of_dvd_mul_right this
-  have h2 : 2 ^ e ∣ 2 ^ n := by
-    have : 2 ^ e ∣ 2 ^ n * Q.index := ⟨k, hmul⟩
-    exact (Nat.Coprime.pow_left e hidx_odd).dvd_of_dvd_mul_right this
-  rw [hn]
-  exact congrArg (2 ^ ·) (le_antisymm ((Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h1)
-    ((Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h2))
 
 @[expose] def OddTorusData (Ω : Type) [Group Ω] : Prop :=
   ∀ t : Ω, t * t = 1 → t ≠ 1 → ∃ T : Subgroup Ω, (∀ y ∈ T, y * t = t * y) ∧

@@ -46,7 +46,7 @@ theorem commU_range_le_fixV (hV : ∀ v : V, v ^ 2 = 1) (haU : ∀ u ∈ U, a u 
     rw [pow_two] at this
     exact inv_eq_of_mul_eq_one_right this
   rintro _ ⟨u, rfl⟩
-  refine ⟨commU_range_le haU ⟨u, rfl⟩, mem_fixV_zpowers_iff.2 ?_⟩
+  refine ⟨commU_range_le haU ⟨u, rfl⟩, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
   have haa : a (a (u : V)) = u := by
     have h1 : (a ^ 2) (u : V) = u := by rw [ha2]; rfl
     rwa [pow_two] at h1
@@ -56,7 +56,7 @@ theorem card_range_commU_mul [Finite V] :
     Nat.card (commU U a).range * Nat.card ↥(U ⊓ fixV (Subgroup.zpowers a)) = Nat.card U := by
   have hker : Nat.card (commU U a).ker = Nat.card ↥(U ⊓ fixV (Subgroup.zpowers a)) := by
     refine Nat.card_congr
-      { toFun := fun u => ⟨((u : ↥U) : V), (u : ↥U).2, mem_fixV_zpowers_iff.2 ?_⟩
+      { toFun := fun u => ⟨((u : ↥U) : V), (u : ↥U).2, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
         invFun := fun x => ⟨⟨(x : V), x.2.1⟩, ?_⟩
         left_inv := fun u => rfl
         right_inv := fun x => rfl }
@@ -65,7 +65,7 @@ theorem card_range_commU_mul [Finite V] :
       exact h1
     · show commU U a _ = 1
       rw [commU_apply, mul_inv_eq_one]
-      exact mem_fixV_zpowers_iff.1 x.2.2
+      exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 x.2.2
   rw [← hker, Subgroup.card_eq_card_quotient_mul_card_subgroup (commU U a).ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivRange (commU U a)).toEquiv]
 
@@ -76,17 +76,17 @@ theorem card_inf_fixV_conj {U : Subgroup V} {g : MulAut V} (hg : ∀ u ∈ U, g 
     Nat.card ↥(U ⊓ fixV (Subgroup.zpowers (g * a * g⁻¹))) =
       Nat.card ↥(U ⊓ fixV (Subgroup.zpowers a)) := by
   refine Nat.card_congr
-    { toFun := fun x => ⟨g⁻¹ (x : V), hg' _ x.2.1, mem_fixV_zpowers_iff.2 ?_⟩
-      invFun := fun y => ⟨g (y : V), hg _ y.2.1, mem_fixV_zpowers_iff.2 ?_⟩
+    { toFun := fun x => ⟨g⁻¹ (x : V), hg' _ x.2.1, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
+      invFun := fun y => ⟨g (y : V), hg _ y.2.1, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩
       left_inv := fun x => Subtype.ext (by simp)
       right_inv := fun y => Subtype.ext (by simp) }
-  · have h1 := mem_fixV_zpowers_iff.1 x.2.2
+  · have h1 := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 x.2.2
     have h2 : (g * a * g⁻¹) (x : V) = g (a (g⁻¹ (x : V))) := rfl
     rw [h2] at h1
     apply g.injective
     rw [h1]
     simp
-  · have h1 := mem_fixV_zpowers_iff.1 y.2.2
+  · have h1 := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 y.2.2
     show g (a (g⁻¹ (g (y : V)))) = g (y : V)
     rw [show g⁻¹ (g (y : V)) = (y : V) by simp, h1]
 
@@ -136,7 +136,7 @@ theorem card_inf_fixV_invol (hV : ∀ v : V, v ^ 2 = 1) (hU16 : Nat.card U = 16)
         Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h16, hU16])
       obtain ⟨u, hu, hbu⟩ := exists_not_fixed D hb hb1
       have : u ∈ U ⊓ fixV (Subgroup.zpowers b) := by rw [heq]; exact hu
-      exact hbu (mem_fixV_zpowers_iff.1 this.2)
+      exact hbu (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this.2)
     rw [hU16] at h1
     have h5 : 16 ≤ Nat.card ↥(U ⊓ fixV (Subgroup.zpowers b)) *
         Nat.card ↥(U ⊓ fixV (Subgroup.zpowers b)) := by
@@ -247,21 +247,6 @@ section Main
 
 variable [Finite V] {G L : Subgroup (MulAut V)}
 
-theorem exists_isSylowTwoOf_ge {X P : Subgroup (MulAut V)} (hPX : P ≤ X) (hP2 : IsPGroup 2 ↥P) :
-    ∃ T : Subgroup (MulAut V), IsSylowTwoOf T X ∧ P ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(P.subgroupOf X) :=
-    hP2.of_equiv (Subgroup.subgroupOfEquivOfLe hPX).symm
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥X).map X.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩, ?_⟩
-  · have : ((Q : Subgroup ↥X).map X.subtype).subgroupOf X = (Q : Subgroup ↥X) :=
-      Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-    rw [this]
-    exact Q.not_dvd_index
-  · intro a ha
-    have : (⟨a, hPX ha⟩ : ↥X) ∈ P.subgroupOf X := ha
-    exact ⟨⟨a, hPX ha⟩, hQ this, rfl⟩
-
 theorem fixV_inf_commV_eq_bot_of_l3 (hV : ∀ v : V, v ^ 2 = 1)
     (h : B51Hyp G L) (hU : commV L ∈ IrrPlus L ⊤)
     (hnat : BinaryNaturalSL L (commV L) (fixV L ⊓ commV L) 3 1)
@@ -306,7 +291,7 @@ theorem fixV_inf_commV_eq_bot_of_l3 (hV : ∀ v : V, v ^ 2 = 1)
   have hCA4 : Nat.card ↥(commV L ⊓ fixV A) = 4 := by
     rw [hA4'] at hcardA
     omega
-  obtain ⟨T, hT, hAT⟩ := exists_isSylowTwoOf_ge hAL hAel.isPGroup
+  obtain ⟨T, hT, hAT⟩ := G2D.exists_sylow_le hAL hAel.isPGroup
   have hT8 : Nat.card T = 8 := D.card_sylow hT
   have hidx : (A.subgroupOf T).index = 2 := by
     have := Subgroup.index_mul_card (A.subgroupOf T)

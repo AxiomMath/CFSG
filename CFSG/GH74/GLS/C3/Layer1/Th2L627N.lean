@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2L625c2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,7 +18,7 @@ variable {X Y : Type} [Group X] [Group Y]
 theorem isElementaryAbelian_map {U : Subgroup X} (hU : IsElementaryAbelian 2 ↥U) (f : X →* Y) :
     IsElementaryAbelian 2 ↥(U.map f) := by
   obtain ⟨hc, hs⟩ := Back.forall_of_isElementaryAbelian hU
-  refine Back.isElementaryAbelian_of_forall ?_ ?_
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc a ha b hb]
   · rintro _ ⟨a, ha, rfl⟩
@@ -56,7 +57,7 @@ theorem normal_of_pRank_le_four
   have hx2 : x * x = 1 := by rw [← sq]; exact hxK.1 ▸ pow_orderOf_eq_one x
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K.map (MulAut.conj c).toMonoidHom ≠ K := by
     intro h
     apply hkc

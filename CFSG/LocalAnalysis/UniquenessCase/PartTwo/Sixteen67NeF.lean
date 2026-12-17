@@ -356,7 +356,7 @@ theorem K_inf_centralizer_V_le (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOSt
         ((Subgroup.centralizer (V : Set G)).inv_mem huC) hkV
     rwa [inv_mul_cancel_left] at h2
   have hbCT : b ∈ F11.CTilde M V₀ V := by
-    rw [CFSG.LocalAnalysis.WeakClosure81.FourteenTwo.mem_cTilde_iff_comm]
+    rw [c23ne_mem_cTilde_iff]
     refine ⟨hb.2, h.le_normalizer₀ hb.2, fun v hv => ?_⟩
     have hcomm : v * b = b * v := Subgroup.mem_centralizer_iff.1 hbC v hv
     have h1 : b * v * b⁻¹ * v⁻¹ = 1 := by rw [← hcomm]; group
@@ -451,7 +451,7 @@ theorem mem_M_of_commutator_mem_E (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCal
       8 * Nat.card V₀ * Nat.card V₀ := by
     have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute
       (V ⊓ conjSubgroup M g) (conjSubgroup V₀ g) hcommUV0).1
-    rw [hUbot, Subgroup.card_bot, card_U h hs.1, E3.card_conjSubgroup] at hcard
+    rw [hUbot, Subgroup.card_bot, card_U h hs.1, S153E.card_conjSubgroup153] at hcard
     simpa using hcard
   have hPset : (((V ⊓ conjSubgroup M g) ⊔ conjSubgroup V₀ g : Subgroup G) : Set G) =
       (↑(V ⊓ conjSubgroup M g) : Set G) * (↑(conjSubgroup V₀ g) : Set G) :=
@@ -518,7 +518,7 @@ theorem mem_M_of_commutator_mem_E (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCal
           Nat.card (V ⊓ conjSubgroup M g : Subgroup G)
         = Nat.card (V ⊓ conjSubgroup M g : Subgroup G) *
           Nat.card (conjSubgroup (V ⊓ conjSubgroup M g) c⁻¹ : Subgroup G) := by
-          rw [E3.card_conjSubgroup]
+          rw [S153E.card_conjSubgroup153]
       _ = Nat.card ((V ⊓ conjSubgroup M g) ⊔
             conjSubgroup (V ⊓ conjSubgroup M g) c⁻¹ : Subgroup G) *
           Nat.card ((V ⊓ conjSubgroup M g) ⊓

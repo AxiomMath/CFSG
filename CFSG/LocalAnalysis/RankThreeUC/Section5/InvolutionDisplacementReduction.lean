@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeUC.Section5.TwoPowLeCardDelta
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HBasic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicSubgroupCharacteristic
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -174,7 +175,7 @@ theorem two_mul_card_Delta_le_finrank (hc : BinaryActionRankCounterexample G p P
     2 * Nat.card ↥(Delta p P ρ) ≤ Module.finrank (ZMod 2) V := by
   classical
   have : FiniteDimensional (ZMod 2) V :=
-    CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional.finiteDimensional_of_irreducible
+    finiteDimensional_of_irreducible
       ρ hc.faithfulBinaryIrreducibleAction.irreducible
   have : Fintype ↥(Delta p P ρ) := Fintype.ofFinite _
   have hdec := isInternal_hyperplane_fixedSubmodule_of_binary_rank_counterexample hc
@@ -189,7 +190,7 @@ theorem lt_commRank_of_not_mem_alphaSet (hc : BinaryActionRankCounterexample G p
     (hOt : ⁅CFSG.Open.pCoreOf q (⊤ : Subgroup G), Subgroup.zpowers t⁆ ≠ ⊥) : e + 1 < commRank ρ t := by
   have hF := hc.faithfulBinaryIrreducibleAction
   have : FiniteDimensional (ZMod 2) V :=
-    CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional.finiteDimensional_of_irreducible
+    finiteDimensional_of_irreducible
       ρ hF.irreducible
   have htt : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have hq2 : q ≠ 2 := by

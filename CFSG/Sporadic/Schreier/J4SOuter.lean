@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SOuterBase1
 
 public import CFSG.Sporadic.Schreier.J4SAut
 public import CFSG.Sporadic.Schreier.J4SKernel
@@ -12,7 +11,6 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SFive
 public import CFSG.Sporadic.Schreier.J4SPointwise
 public meta import CFSG.Sporadic.J4.PrimSpec
-public import Certificates.Certificate2177
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SPrimes
@@ -22,6 +20,7 @@ public meta import CFSG.Sporadic.Schreier.J4SProfile
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+public import CFSG.Sporadic.Schreier.J4SOuterBase
 
 public noncomputable section
 
@@ -36,7 +35,7 @@ theorem S0_le_H : S0 ≤ H := by
 
 theorem normalizer_N :
     Subgroup.normalizer (N : Set J) = H := by
-  have := isSimpleGroup_J j4Facts
+  have := J4Facts.simple j4Facts
   rcases H_isCoatom.le_iff.1 H_le_normalizer with h | h
   · exfalso
     have hN : N.Normal := Subgroup.normalizer_eq_top_iff.1 h
@@ -45,7 +44,7 @@ theorem normalizer_N :
       rw [h1, Subgroup.card_bot] at h2
       norm_num at h2
     · have h2 := card_N
-      rw [h1, Subgroup.card_top, card_J j4Facts] at h2
+      rw [h1, Subgroup.card_top, J4Facts.cardJ j4Facts] at h2
       norm_num at h2
   · exact h
 
@@ -72,7 +71,7 @@ theorem R3E_J4_outer_automorphism_group_no_large_primes
   obtain ⟨e⟩ := hT
   have eJ : T ≃* J := e.trans (seedEquiv j4Facts.mat)
   have hcard : Nat.card (Outer T) = Nat.card (Outer J) := by
-    have h := @card_outer_congr T J _ (Subgroup.toGroup J) eJ
+    have h := @RankThree.PartOne.card_outer_eq_of_mulEquiv T J _ (Subgroup.toGroup J) eJ
     exact h
   have hno : ∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ∣ Nat.card (Outer T) := fun p hp hp5 => by
     rw [hcard]

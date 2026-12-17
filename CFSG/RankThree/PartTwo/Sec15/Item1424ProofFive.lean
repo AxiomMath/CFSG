@@ -9,6 +9,10 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.CGT.Timmesfeld75.CentralQuotient
 
 public section
 
@@ -17,10 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Proof1424
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (localRank)
 open scoped commutatorElement Pointwise
-
-theorem isElemAbelian_map1424 {M M' : Type*} [Group M] [Group M'] {p : ℕ} {E : Subgroup M}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (φ : M →* M') :
-    CFSG.Assembly.IsElemAbelian p (E.map φ) := CFSG.Open.IsElemAbelian.map hE _
 
 theorem eq_bot_or_eq_of_commutator_eq {Γ : Type*} [Group Γ] [Finite Γ] {A E F : Subgroup Γ}
     (hA3 : IsPGroup 3 A) (hE : CFSG.Assembly.IsElemAbelian 5 E) (hE25 : Nat.card E = 25)
@@ -75,13 +75,6 @@ theorem eq_bot_or_eq_of_commutator_eq {Γ : Type*} [Group Γ] [Finite Γ] {A E F
   · right
     exact Subgroup.eq_of_le_of_card_ge hFE (by rw [hE25, hFk]; norm_num)
 
-theorem commutator_le_of_le1424 {Γ : Type*} [Group Γ] {X Y N : Subgroup Γ} (hX : X ≤ N)
-    (hY : Y ≤ N) : ⁅X, Y⁆ ≤ N := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem (hX ha) (hY hb)) (inv_mem (hX ha))) (inv_mem (hY hb))
-
 theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
     (hloc : ∀ r : ℕ, r.Prime → 3 < r → localRank r Γ < 3) {q : ℕ} (hq : q.Prime) (hq3 : 3 < q)
     {A E U Q : Subgroup Γ} (hA3 : IsPGroup 3 A) (hE : CFSG.Assembly.IsElemAbelian 5 E)
@@ -101,7 +94,7 @@ theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
   have hK2 : IsPGroup 2 K := hU2.to_le hKU
   have hCN : ∀ {Y : Subgroup Γ}, Y ≤ Subgroup.normalizer (U : Set Γ) →
       Y ≤ Subgroup.normalizer (Q : Set Γ) → Y ≤ N := fun h1 h2 =>
-    (le_inf h1 (h2.trans (Sec16.Proof169.normalizer_le_normalizer_centralizer Q))).trans
+    (le_inf h1 (h2.trans (normalizer_le_normalizer_CE Q))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hUN : U ≤ N := hCN Subgroup.le_normalizer hUQ
   have hEN : E ≤ N := hCN hEU hEQ
@@ -140,7 +133,7 @@ theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
   have hmapN : ∀ {X Y : Subgroup Γ}, X ≤ Subgroup.normalizer (Y : Set Γ) →
       (X.subgroupOf N).map π ≤
         Subgroup.normalizer (((Y.subgroupOf N).map π : Subgroup (↥N ⧸ K')) : Set (↥N ⧸ K')) :=
-    fun h => (Subgroup.map_mono (Sec16.Proof169.subgroupOf_le_normalizer_subgroupOf h)).trans
+    fun h => (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf h)).trans
       (Subgroup.le_normalizer_map π)
   have hEK : E ⊓ K = ⊥ := (Subgroup.disjoint_of_coprime_natCard (by
     rw [hE25, show (25 : ℕ) = 5 ^ 2 by norm_num]
@@ -167,7 +160,7 @@ theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
       refine ⟨⟨⟨fun y z => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => ?_⟩
       · exact hcomm _ (Subgroup.mem_subgroupOf.mp y.2) _ (Subgroup.mem_subgroupOf.mp z.2)
       · exact Subtype.ext (by simpa using hE.2 _ (Subgroup.mem_subgroupOf.mp hy))
-    exact isElemAbelian_map1424 hEs π
+    exact CGT.Timmesfeld75.isElemAbelian_map_of_hom hEs π
   have hE'1 : E' ≠ ⊥ := by
     intro h0
     rw [h0, Subgroup.card_bot] at hE'card
@@ -231,7 +224,7 @@ theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
     have hAF : A' ≤ Subgroup.normalizer
         ((E' ⊓ Subgroup.centralizer (U' : Set (↥N ⧸ K')) : Subgroup (↥N ⧸ K')) :
           Set (↥N ⧸ K')) :=
-      (le_inf hA'E' (hA'U'.trans (Sec16.Proof169.normalizer_le_normalizer_centralizer U'))).trans
+      (le_inf hA'E' (hA'U'.trans (normalizer_le_normalizer_CE U'))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     rcases eq_bot_or_eq_of_commutator_eq hA'3 hE'e hE'card hA'E' hE'A' inf_le_left hAF with
       h | h
@@ -258,7 +251,7 @@ theorem false_of_commutator_action_five {Γ : Type} [Group Γ] [Finite Γ]
       have hw1 : e * u * v * (e * u)⁻¹ * v⁻¹ ∈ U' :=
         mul_mem ((Subgroup.mem_normalizer_iff.mp (hEUN hzEU) v).mp hv) (inv_mem hv)
       have hvC : v * (e * u)⁻¹ * v⁻¹ ∈ Subgroup.centralizer (Q' : Set (↥N ⧸ K')) :=
-        (Subgroup.mem_normalizer_iff.mp (Sec16.Proof169.normalizer_le_normalizer_centralizer Q'
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE Q'
           (hU'Q' hv)) _).mp (inv_mem hzC)
       have hw2 : e * u * v * (e * u)⁻¹ * v⁻¹ ∈ Subgroup.centralizer (Q' : Set (↥N ⧸ K')) := by
         have e1 : e * u * v * (e * u)⁻¹ * v⁻¹ = (e * u) * (v * (e * u)⁻¹ * v⁻¹) := by group
@@ -358,8 +351,8 @@ theorem le_pCoreOf_two_of_commutator_action_five {Γ₀ : Type} [Group Γ₀] [F
   have hNQ : ∀ H : Subgroup (Γ₀ ⧸ O₂), H ≤ Subgroup.normalizer (Q₁ : Set (Γ₀ ⧸ O₂)) := by
     intro H
     have : (CFSG.pCore r ↥N₁).Characteristic := inferInstance
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := N₁) (CFSG.pCore r ↥N₁)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := N₁) (CFSG.pCore r ↥N₁)
     rw [Subgroup.normalizer_eq_top_iff.mpr hN₁n] at h
     exact le_top.trans h
   have hEO : E ⊓ O₂ = ⊥ := (Subgroup.disjoint_of_coprime_natCard (by
@@ -377,7 +370,7 @@ theorem le_pCoreOf_two_of_commutator_action_five {Γ₀ : Type} [Group Γ₀] [F
     have hE'eq : E.map π = (π.comp E.subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [hE'eq, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hE25]
-  exact false_of_commutator_action_five hlocΓ hr hr3 (hA3.map π) (isElemAbelian_map1424 hE π)
+  exact false_of_commutator_action_five hlocΓ hr hr3 (hA3.map π) (CGT.Timmesfeld75.isElemAbelian_map_of_hom hE π)
     hE₁card hU₁2 (by rw [← Subgroup.map_commutator, hUE])
     ((Subgroup.map_mono hEU).trans (Subgroup.le_normalizer_map π)) hQ₁r (hNQ _) (hNQ _) (hNQ _)
     ((Subgroup.map_mono hAU).trans (Subgroup.le_normalizer_map π))
@@ -385,16 +378,6 @@ theorem le_pCoreOf_two_of_commutator_action_five {Γ₀ : Type} [Group Γ₀] [F
     (by rw [← Subgroup.map_commutator, ← hEA]) hrU
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_map {N M : Subgroup G} (hNM : N ≤ M) :
-    (CFSG.Open.pCoreOf 2 (N.subgroupOf M)).map M.subtype = CFSG.Open.pCoreOf 2 N := by
-  set e := Subgroup.subgroupOfEquivOfLe hNM
-  have hcomp : M.subtype.comp (N.subgroupOf M).subtype = N.subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  rw [CFSG.Open.pCoreOf, CFSG.Open.pCoreOf, Subgroup.map_map, hcomp, ← Subgroup.map_map,
-    CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e]
 
 end CFSG.RankThree.PartTwo.Sec15.Proof1424
 
@@ -438,17 +421,17 @@ theorem step1424Five :
     apply Subgroup.map_injective M.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hX,
       Subgroup.map_subgroupOf_eq_of_le hY,
-      Subgroup.map_subgroupOf_eq_of_le (Proof1424.commutator_le_of_le1424 hX hY)]
+      Subgroup.map_subgroupOf_eq_of_le (commutator_le_of_le1424 hX hY)]
   have hU2' : IsPGroup 2 (U.subgroupOf M) := hU2.comap_subtype
   have hA3' : IsPGroup 3 (A.subgroupOf M) := hA3.comap_subtype
   have hle := Proof1424.le_pCoreOf_two_of_commutator_action_five hlocM hNn hNs' hN3'
     hU2' (Subgroup.subgroupOf_mono _ hUN) hE' hE25'
-    (Sec16.Proof169.subgroupOf_le_normalizer_subgroupOf hEU)
+    (subgroupOf_le_normalizer_subgroupOf hEU)
     (by rw [hcommap hUM hEM, hUE]) hA3'
-    (Sec16.Proof169.subgroupOf_le_normalizer_subgroupOf hAU)
-    (Sec16.Proof169.subgroupOf_le_normalizer_subgroupOf hAE)
+    (subgroupOf_le_normalizer_subgroupOf hAU)
+    (subgroupOf_le_normalizer_subgroupOf hAE)
     (by rw [hcommap hEM hAN, ← hEA])
-  rw [← Proof1424.pCoreOf_subgroupOf_map hNM]
+  rw [← LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map hNM]
   intro u hu
   exact ⟨⟨u, hUM hu⟩, hle (Subgroup.mem_subgroupOf.mpr hu), rfl⟩
 

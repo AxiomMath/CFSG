@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -27,14 +28,10 @@ theorem az_s_sq_ne : az_s ^ 2 ≠ 1 := by decide
 
 theorem az_t_conj : az_t * az_s * az_t⁻¹ * az_s = 1 := by decide
 
-theorem az_card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem az_card {K : Type} [Group K] (f : K →* alternatingGroup (Fin 5))
     (hf : Function.Surjective f) (h3 : Nat.card f.ker = 3) : Nat.card K = 180 := by
   have h := f.ker.card_mul_index
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hf, Subgroup.card_top, h3, az_card_A5] at h
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hf, Subgroup.card_top, h3, card_alternatingGroup_fin_five] at h
   omega
 
 theorem az_comm_ker {K : Type} [Group K] (f : K →* alternatingGroup (Fin 5))
@@ -124,7 +121,7 @@ theorem az_index {K : Type} [Group K] (f : K →* alternatingGroup (Fin 5))
     (hf : Function.Surjective f) : ((Subgroup.zpowers az_s).comap f).index = 20 := by
   rw [Subgroup.index_comap_of_surjective _ hf]
   have h := (Subgroup.zpowers az_s).index_mul_card
-  rw [Nat.card_zpowers, orderOf_eq_prime az_s_pow az_s_ne, az_card_A5] at h
+  rw [Nat.card_zpowers, orderOf_eq_prime az_s_pow az_s_ne, card_alternatingGroup_fin_five] at h
   omega
 
 theorem az_chi {K : Type} [Group K] [Finite K] (f : K →* alternatingGroup (Fin 5))
@@ -184,7 +181,7 @@ theorem az_z3 {K : Type} [Group K] [Finite K] (f : K →* alternatingGroup (Fin 
     by_contra hk1
     exact hχ k hk.2 hk1 hk.1
   have hcard : Nat.card (Multiplicative (ZMod 3) × alternatingGroup (Fin 5)) ≤ Nat.card K := by
-    rw [Nat.card_prod, az_card f hf h3, az_card_A5]
+    rw [Nat.card_prod, az_card f hf h3, card_alternatingGroup_fin_five]
     simp
   exact ⟨MulEquiv.ofBijective _ (hinj.bijective_of_nat_card_le hcard)⟩
 

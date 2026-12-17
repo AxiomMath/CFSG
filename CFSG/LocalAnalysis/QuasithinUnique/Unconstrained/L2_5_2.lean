@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -97,7 +99,7 @@ theorem mem_normalizer_of_lattice {B L X Y Z : Subgroup G} {g : G}
   have h2 : Y.map (MulAut.conj g).toMonoidHom < L := by
     have := (Subgroup.map_lt_map_iff_of_injective hinj).mpr hYL
     rwa [hL'] at this
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq'
   rcases hlat _ h1 h2 with h | h
   · exfalso
     apply hXY
@@ -279,7 +281,7 @@ theorem lemma252_of_inputs (h237 : Lemma2_3_9_7) (hB : BenderBorelFacts) (hR : R
         exact pow_orderOf_eq_one x
       have := congrArg (fun w : ↥(Subgroup.center ↥L) => ((w : ↥L) : G)) h3
       simpa using this
-    have h1 := Unc25G2.eq_one_of_pow_eq_one_of_two_pow Nat.prime_three (by norm_num) hx3 hk
+    have h1 := eq_one_of_two_pow_of_exp Nat.prime_three (by norm_num) hx3 hk
     have hx1 : x = 1 := by
       apply Subtype.ext
       apply Subtype.ext

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF165ABal
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuMain
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Q3.Q3NM
   CFSG.ClassicalInvolution.Balance.StrongBalance CFSG.ClassicalInvolution.Generic
   CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
 open scoped commutatorElement MatrixGroups
-
-theorem pow_three_of_mem_center_sl3 {F : Type} [Field F] {z : SL(3, F)}
-    (hz : z ∈ Subgroup.center SL(3, F)) : z ^ 3 = 1 := by
-  obtain ⟨r, hr, hzr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hzr, ← map_pow, hr, map_one]
-  rfl
 
 theorem pow_three_of_mem_center_unitarySU {F : Type} [Field F] [Finite F] {p e : ℕ}
     [Fact p.Prime] [CharP F p] (hF : Nat.card F = (p ^ e) ^ 2) (hq : p ^ e ≠ 2)
@@ -35,7 +28,7 @@ theorem pow_three_of_mem_center_unitarySU {F : Type} [Field F] [Finite F] {p e :
   rw [(Unitary.isQuasisimple_statedSU_of_card hF le_rfl (by simp [hq])).2] at hz'
   have hsc : ((E z : StatedSU 3 (p ^ e) F) : GL (Fin 3) F) ∈ StatedScalars (Fin 3) F :=
     Subgroup.mem_subgroupOf.mp hz'
-  have hdet := Unitary.det_eq_one_of_mem_statedSU (E z).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (E z).2
   have h3 : ((E z : StatedSU 3 (p ^ e) F) : GL (Fin 3) F) ^ 3 = 1 := by
     obtain ⟨u, hu⟩ := hsc
     rw [← hu] at hdet ⊢
@@ -66,7 +59,7 @@ theorem statedLieAdmissible_three {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU
 theorem center_pow_three_psl {p e : ℕ} (hp : p.Prime) :
     ∀ z ∈ Subgroup.center (modelUniv .PSL 3 p e hp).K, z ^ 3 = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  exact fun z hz => pow_three_of_mem_center_sl3 (F := GaloisField p e) hz
+  exact fun z hz => QuasithinUnique.Setup.Family.center_cube (K := GaloisField p e) hz
 
 theorem center_pow_three_psu {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hq : p ^ e ≠ 2) :
     ∀ z ∈ Subgroup.center (modelUniv .PSU 3 p e hp).K, z ^ 3 = 1 := by

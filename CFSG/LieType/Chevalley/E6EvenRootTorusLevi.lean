@@ -5,6 +5,7 @@ public import CFSG.LieType.Universal.SpecialLinear
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -36,13 +37,6 @@ theorem sl6_quot_facts {F : Type} [Field F] [Finite F] {L : Type} [Group L]
   rw [Nat.card_congr (SpecialLinearGroup.center_equiv_rootsOfUnity'
     (⟨0, by decide⟩ : Fin (5 + 1))).toEquiv]
   exact card_subgroup_dvd_card _
-
-theorem odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  obtain ⟨i, rfl⟩ : ∃ i, f = i + 1 := ⟨f - 1, by omega⟩
-  refine ⟨2 ^ i - 1, ?_⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ i := Nat.one_le_two_pow
-  omega
 
 theorem subsystemGroup_facts
     {f : ℕ} (hf : 1 ≤ f) {k : Type} [Field k]
@@ -82,7 +76,7 @@ theorem subsystemGroup_facts
     exact one_ne_zero (pinnedX_injective _ _ _ h1)
   have hodd : Odd (Nat.card kˣ) := by
     rw [Nat.card_units, hk]
-    exact odd_two_pow_sub_one hf
+    exact odd_two_pow_sub_one' hf
   exact sl6_quot_facts ψ hψ hψ1 hodd
 
 theorem centralizer_thetaRankOneGroup

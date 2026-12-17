@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128Layer
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -42,11 +43,6 @@ theorem sec128_card_join {Y : Type} [Group Y] [Finite Y] (Z O : Subgroup Y) [Z.N
   rw [hZO, Subgroup.card_bot, mul_one] at h2
   rw [← h1, h2]
 
-theorem sec128_odd_dvd_six {n : ℕ} (hodd : Odd n) (hdvd : n ∣ 6) : n = 1 ∨ n = 3 := by
-  have hn6 : n ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd
-  interval_cases n <;>
-    first | exact Or.inl rfl | exact Or.inr rfl | (exfalso; revert hodd hdvd; decide)
-
 theorem sec128_alt2 {G : Type} [Group G] [Finite G] {V : Subgroup G}
     {Y Xt Z : Subgroup (MulAut ↥V)} (hZY : Z ≤ Y) (hXZ : Xt ≤ Z)
     (hDc : Nat.card ↥(Subgroup.centralizer (Xt : Set (MulAut ↥V))) ∣ 6)
@@ -79,7 +75,7 @@ theorem sec128_alt2 {G : Type} [Group G] [Finite G] {V : Subgroup G}
     rw [← h1]
     exact (Subgroup.card_dvd_of_le hOle).trans hDc
   have hOodd : Odd (Nat.card ↥O) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
-  have hOcard := sec128_odd_dvd_six hOodd hOdvd
+  have hOcard := eq_one_or_three_of_odd_dvd_six hOodd hOdvd
   have hOsol : Group.IsSolvable ↥O := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hpg : IsPGroup 3 ↥O := by

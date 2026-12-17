@@ -142,10 +142,10 @@ theorem hsru_le_of_fixed {R V : Subgroup G} (hVR : V ≤ R) (hR2 : IsPGroup 2 �
   simpa using V.inv_mem this
 
 theorem factorization_21_mul_two_pow_seven (m : ℕ) : (21 * 2 ^ m).factorization 7 = 1 := by
-  rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_apply]
   rw [show (21 : ℕ) = 3 * 7 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_seven,
+    add_apply, Nat.Prime.factorization_self Nat.prime_seven,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 3)]
   simp
 

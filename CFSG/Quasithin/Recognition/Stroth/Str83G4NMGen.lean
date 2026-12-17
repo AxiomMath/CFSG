@@ -67,7 +67,7 @@ theorem str83G4_sectionRep_ne_one_of_le_q1
     ∃ g, sectionRep hHL hHN hNL hE hO e g ≠ 1 := by
   let : CommGroup (Ch3z.chiefMod L N) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod L N)) := l2ChiefSectionModule hE
-  obtain ⟨y, hyR, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+  obtain ⟨y, hyR, hyC⟩ := not_le_iff_exists_mem_notMem.mp hnc
   have hyH : y ∈ L1 ⊔ S := twoResidual_le _ hyR
   obtain ⟨n, hnN, hn⟩ : ∃ n ∈ N, y * n * y⁻¹ * n⁻¹ ∉ L := by
     by_contra hall

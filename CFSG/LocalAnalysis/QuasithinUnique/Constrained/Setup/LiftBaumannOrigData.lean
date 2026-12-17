@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannSp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAut
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannGen
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -49,7 +51,7 @@ theorem mem_fixGL_map_autOn_iff {A : Subgroup G} (hA : A ≤ Subgroup.normalizer
   · intro h a ha
     have h1 : binPsi θ (conjAct V ⟨a, hA ha⟩) (vecOf θ v) = vecOf θ v :=
       h ((binPsi θ).toMonoidHom (conjAct V ⟨a, hA ha⟩))
-        ⟨conjAct V ⟨a, hA ha⟩, mem_autOn_iff.2 ⟨⟨a, hA ha⟩, ha, rfl⟩, rfl⟩
+        ⟨conjAct V ⟨a, hA ha⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, hA ha⟩, ha, rfl⟩, rfl⟩
     rw [binPsi_conjAct_vecOf] at h1
     have h2 : conjAct V ⟨a, hA ha⟩ v = v := by
       apply θ.injective
@@ -57,15 +59,15 @@ theorem mem_fixGL_map_autOn_iff {A : Subgroup G} (hA : A ≤ Subgroup.normalizer
       exact h1
     have h3 : (a : G) * (v : G) * (a : G)⁻¹ = (v : G) := by
       have h3' := congrArg (fun x : ↥V => (x : G)) h2
-      simpa [coe_conjAct_apply] using h3'
+      simpa [Quasithin.F95gens_conjAct_apply] using h3'
     calc (a : G) * (v : G) = ((a : G) * v * (a : G)⁻¹) * a := by group
       _ = (v : G) * a := by rw [h3]
   · intro h x hx
     obtain ⟨φ, hφ, rfl⟩ := hx
-    obtain ⟨g, hg, rfl⟩ := mem_autOn_iff.1 hφ
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     have h3 : conjAct V g v = v := by
       apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Quasithin.F95gens_conjAct_apply]
       have h4 := h g hg
       rw [h4, mul_inv_cancel_right]
     show binPsi θ (conjAct V g) (vecOf θ v) = vecOf θ v
@@ -119,7 +121,7 @@ theorem vspan_of_dict [V.Normal] {J L : Subgroup G}
       refine elOf_mem_of_span θ _ ?_ hw
       rintro w ⟨k, hk, y, hy, rfl⟩
       obtain ⟨φ', hφ', rfl⟩ := hk
-      obtain ⟨l, hl, rfl⟩ := mem_autOn_iff.1 hφ'
+      obtain ⟨l, hl, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ'
       have hv₀ := (mem_fixGL_map_autOn_iff θ hJ (elOf θ y)).1
         (by rw [vecOf_elOf]; exact hy)
       have h1 : elOf θ ((binPsi θ).toMonoidHom (conjAct V l) y) = conjAct V l (elOf θ y) := by
@@ -134,7 +136,7 @@ theorem vspan_of_dict [V.Normal] {J L : Subgroup G}
           Campbell.cj (V ⊓ Subgroup.centralizer (J : Set G)) ((l : G)⁻¹) := by
         rw [Campbell.mem_cj]
         simpa [mul_assoc] using hv₀A
-      rw [h1, coe_conjAct_apply]
+      rw [h1, Quasithin.F95gens_conjAct_apply]
       exact Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hlL hcj)
     simpa [elOf_vecOf] using hmem
 
@@ -154,7 +156,7 @@ theorem split_of_dict [V.Normal] {L : Subgroup G} (hL : L ≤ Subgroup.normalize
     refine elOf_mem_of_span θ _ ?_ hy
     rintro w ⟨b, hb, u, -, rfl⟩
     obtain ⟨φ', hφ', rfl⟩ := hb
-    obtain ⟨l, hl, rfl⟩ := mem_autOn_iff.1 hφ'
+    obtain ⟨l, hl, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ'
     have h1 : elOf θ ((MonoidHom.id (W ≃ₗ[ZMod 2] W)) ((binPsi θ).toMonoidHom (conjAct V l)) u - u) =
         conjAct V l (elOf θ u) * (elOf θ u)⁻¹ := by
       have h3 := binPsi_conjAct_vecOf θ l (elOf θ u)
@@ -166,7 +168,7 @@ theorem split_of_dict [V.Normal] {L : Subgroup G} (hL : L ≤ Subgroup.normalize
     rw [h1]
     have h5 : ((conjAct V l (elOf θ u) * (elOf θ u)⁻¹ : ↥V) : G) =
         ⁅(l : G), ((elOf θ u : ↥V) : G)⁆ := by
-      simp [coe_conjAct_apply, commutatorElement_def]
+      simp [Quasithin.F95gens_conjAct_apply, commutatorElement_def]
     rw [h5, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hl (elOf θ u).2
   have hc1 : ((elOf θ c : ↥V) : G) ∈ V ⊓ Subgroup.centralizer (L : Set G) := by
@@ -217,13 +219,6 @@ structure NaturalOriginalData (R V : Subgroup G) : Prop where
   V_split : V = ⁅V, oddOrderSubgroup (⊤ : Subgroup G)⁆ ⊔
     (V ⊓ Subgroup.centralizer (oddOrderSubgroup (⊤ : Subgroup G) : Set G))
 
-theorem relIndex_eq_of_card {V Y : Subgroup G} {m : ℕ}
-    (hc : Nat.card ↥V = m * Nat.card ↥(V ⊓ Y)) : (V ⊓ Y).relIndex V = m := by
-  have h1 := Subgroup.relIndex_mul_card (V ⊓ Y) V
-  rw [inf_eq_left.2 (inf_le_left : V ⊓ Y ≤ V), hc] at h1
-  have hpos : 0 < Nat.card ↥(V ⊓ Y) := Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_right hpos h1
-
 theorem natural_original_data
     {R M V : Subgroup G} {n : ℕ} {F : Type} [Field F]
     (hS : EvenSL2Setting (⊤ : Subgroup G) R M V n F) {r : ℕ} {Lc : Fin r → Subgroup (MulAut V)}
@@ -267,7 +262,7 @@ theorem natural_original_data
     rw [hKL, ctx.layer.K_eq]
     exact Subgroup.inv_mem _ hgK
   obtain ⟨φ, hφ, hφg⟩ := hgK'
-  obtain ⟨x, hxL, hxφ⟩ := mem_autOn_iff.1 hφ
+  obtain ⟨x, hxL, hxφ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   have hφg' : binPsi θ φ = g⁻¹ := hφg
   have := hVn
   have hψc : binPsi θ (MulAut.conjNormal (H := V) ((x : G)⁻¹)) = g := by
@@ -298,21 +293,21 @@ theorem natural_original_data
       ((CFSG.conjugate (thompsonJ R) (x : G) : Subgroup G) : Set G)) =
       Nat.card ↥(fixGL ((autOn (thompsonJ R) V).map ψ)) := by
     rw [natCard_centralizer_eq θ (hnorm _), hconj, fixGL_conjSub]
-    exact natCard_map_linearEquiv g _
+    exact natCard_map_equiv g _
   have hcardL : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) =
       Nat.card ↥(fixGL (oddGen ((autOn (⊤ : Subgroup G) V).map ψ))) := by
     rw [natCard_centralizer_eq θ (hnorm _), hKL]
   have hKcard := card_V_natural ctx hnat
   have hr1 : (V ⊓ Subgroup.centralizer (thompsonJ R : Set G)).relIndex V = 2 ^ (n * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hD4, hcardJ]
   have hr2 : (V ⊓ Subgroup.centralizer
       ((CFSG.conjugate (thompsonJ R) (x : G) : Subgroup G) : Set G)).relIndex V =
         2 ^ (n * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hD4, hcardJl]
   have hr3 : (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V = 2 ^ (2 * n * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hKcard, hcardL, mul_comm]
   have hcodim : (V ⊓ Subgroup.centralizer (thompsonJ R : Set G)).relIndex V *
       (V ⊓ Subgroup.centralizer
@@ -341,5 +336,149 @@ theorem natural_original_data
     simpa [commutatorElement_def, mul_assoc] using h2
 
 end Natural
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.Layer
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+public theorem binPsi_vecOf (φ : MulAut V) (v : ↥V) : binPsi θ φ (vecOf θ v) = vecOf θ (φ v) := by
+  simp [binPsi_apply, vecOf]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+omit [Module (ZMod 2) W] in
+public theorem vecOf_mul (u v : ↥V) : vecOf θ (u * v) = vecOf θ u + vecOf θ v := by
+  simp [vecOf]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+omit [Module (ZMod 2) W] in
+public theorem vecOf_inv (u : ↥V) : vecOf θ u⁻¹ = - vecOf θ u := by
+  simp [vecOf]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+omit [Module (ZMod 2) W] in
+public theorem vecOf_one : vecOf θ (1 : ↥V) = 0 := by
+  simp [vecOf]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+omit [Module (ZMod 2) W] in
+public theorem vecOf_injective : Function.Injective (vecOf θ) := by
+  intro u v h
+  exact θ.injective (Multiplicative.toAdd.injective h)
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.Layer
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+public theorem binPsi_sub_vecOf (φ : MulAut V) (v : ↥V) :
+    binPsi θ φ (vecOf θ v) - vecOf θ v = vecOf θ (φ v * v⁻¹) := by
+  rw [binPsi_vecOf, vecOf_mul, vecOf_inv, sub_eq_add_neg]
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+namespace CFSG.QuasithinUnique.Setup.Lift.Piece
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.Layer
+open CFSG.QuasithinUnique.Setup.Offender
+open CFSG.QuasithinUnique.Setup.Lift
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+public theorem elOf_mem_modComm' (A : Subgroup (MulAut V)) {w : W}
+    (hw : w ∈ commGL (A.map (binPsi θ).toMonoidHom) ⊤) :
+    ((elOf θ w : ↥V) : G) ∈ modComm V A := by
+  refine elOf_mem_of_span θ (modComm V A) ?_ hw
+  rintro _ ⟨b, hb, u, -, rfl⟩
+  obtain ⟨a, ha, rfl⟩ := hb
+  have h1 : elOf θ ((MonoidHom.id (W ≃ₗ[ZMod 2] W)) ((binPsi θ).toMonoidHom a) u - u) =
+      a (elOf θ u) * (elOf θ u)⁻¹ := by
+    have h3 := binPsi_sub_vecOf θ a (elOf θ u)
+    rw [vecOf_elOf] at h3
+    have h4 : (MonoidHom.id (W ≃ₗ[ZMod 2] W)) ((binPsi θ).toMonoidHom a) u - u =
+        binPsi θ a u - u := rfl
+    rw [h4, h3, elOf_vecOf]
+  rw [h1]
+  exact Subgroup.subset_closure ⟨a, ha, elOf θ u, rfl⟩
+
+end CFSG.QuasithinUnique.Setup.Lift.Piece
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open CFSG.QuasithinUnique.Setup.Layer
+open CFSG.QuasithinUnique.Setup.Offender
+open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {G : Type} [Group G] {V : Subgroup G} {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (θ : ↥V ≃* Multiplicative W)
+
+public theorem mem_modComm_imp (A : Subgroup (MulAut V)) {g : G} (hg : g ∈ modComm V A) :
+    ∃ hgV : g ∈ V, vecOf θ ⟨g, hgV⟩ ∈ commGL (A.map (binPsi θ).toMonoidHom) ⊤ := by
+  induction hg using Subgroup.closure_induction with
+  | mem x hx =>
+    obtain ⟨a, ha, v, rfl⟩ := hx
+    refine ⟨V.mul_mem (a v).2 (V.inv_mem v.2), ?_⟩
+    have h1 : (⟨((a v : V) : G) * (v : G)⁻¹, V.mul_mem (a v).2 (V.inv_mem v.2)⟩ : ↥V) =
+        a v * v⁻¹ := rfl
+    rw [h1, ← binPsi_sub_vecOf θ a v]
+    exact mem_commSub_of (b := binPsi θ a)
+      (Subgroup.mem_map.2 ⟨a, ha, rfl⟩ : binPsi θ a ∈ A.map (binPsi θ).toMonoidHom)
+      Submodule.mem_top
+  | one =>
+    refine ⟨V.one_mem, ?_⟩
+    have : (⟨1, V.one_mem⟩ : ↥V) = 1 := rfl
+    rw [this, vecOf_one]
+    exact Submodule.zero_mem _
+  | mul x y _ _ hx hy =>
+    obtain ⟨hxV, hx⟩ := hx
+    obtain ⟨hyV, hy⟩ := hy
+    refine ⟨V.mul_mem hxV hyV, ?_⟩
+    have : (⟨x * y, V.mul_mem hxV hyV⟩ : ↥V) = ⟨x, hxV⟩ * ⟨y, hyV⟩ := rfl
+    rw [this, vecOf_mul]
+    exact Submodule.add_mem _ hx hy
+  | inv x _ hx =>
+    obtain ⟨hxV, hx⟩ := hx
+    refine ⟨V.inv_mem hxV, ?_⟩
+    have : (⟨x⁻¹, V.inv_mem hxV⟩ : ↥V) = ⟨x, hxV⟩⁻¹ := rfl
+    rw [this, vecOf_inv]
+    exact Submodule.neg_mem _ hx
 
 end CFSG.QuasithinUnique.Setup.Lift

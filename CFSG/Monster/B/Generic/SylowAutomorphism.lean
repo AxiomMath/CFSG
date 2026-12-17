@@ -85,7 +85,7 @@ theorem coprime_sylow_automorphism_prime_test {T : Type*} [Group T] [Finite T] {
     have hnr : ¬ r ∣ Nat.card (Sylow p T) := fun h =>
       hrT (h.trans (by rw [Sylow.card_eq_index_normalizer P₀]; exact index_dvd_card _))
     have hne : (fixedPoints (zpowers σ) (Sylow p T)).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro he
       have h0 : Nat.card (∅ : Set (Sylow p T)) = 0 := by simp
       rw [he, h0] at hmod

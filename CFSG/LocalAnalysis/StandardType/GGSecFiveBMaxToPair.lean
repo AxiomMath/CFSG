@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterBReflJoin
 import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoRowE
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -30,9 +31,6 @@ private theorem range_subtype_comp {X Y : Type*} [Group X] [Group Y] {H : Subgro
     (φ : X →* ↥H) (hφ : Function.Surjective φ) : (H.subtype.comp φ).range = H := by
   rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hφ, Subgroup.map_top,
     Subgroup.range_subtype]
-
-private theorem ggIsWeylMatrix_B {n : ℕ} (hn : 2 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.B n) :=
-  Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inl ⟨hn, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
 
 private theorem not_g2_reindex_B {n : ℕ} (hn : 2 ≤ n) :
     ¬ ∃ e : Fin 2 ≃ Fin n, CoxeterMatrix.B n = CoxeterMatrix.G₂.reindex e := by
@@ -313,7 +311,7 @@ private theorem neighbour_closure_eq_top
   exact coxeterB_closure_eq_top_of_fix_eq_zero hp2 hn ((ggLin (p := p) ι).comp F)
     ((ggLin_injective ι).comp hFinj) hrefl s hconj hconn hD hfix
 
-private theorem automizer_sup_le_automizerJoin {G : Type} [Group G] {Bs L : Subgroup G}
+public theorem automizer_sup_le_automizerJoin {G : Type} [Group G] {Bs L : Subgroup G}
     {𝒦 : Finset (Subgroup G)} {K : Subgroup G} (hK : K ∈ 𝒦) :
     ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizerJoin L Bs 𝒦 := by
   rw [ggAutomizerJoin]

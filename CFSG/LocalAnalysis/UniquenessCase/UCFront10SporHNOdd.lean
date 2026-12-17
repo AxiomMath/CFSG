@@ -8,7 +8,6 @@ import CFSG.LargeExtraspecial.S4EightRes
 import CFSG.GH74.GLS.LU.Local.Core
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -23,7 +22,6 @@ public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S4EightOdd
 import CFSG.LargeExtraspecial.S4SevenC
 import CFSG.LargeExtraspecial.S4SevenCases
@@ -61,7 +59,7 @@ private theorem card_inf_centralizer_le
     Nat.card ↥(A ⊓ centralizer {g}) ≤ 25 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hc : Nat.card (centralizer {g}) = 3686400 :=
-    (card_centralizer_of_isConj hg).symm.trans card_CJ_t4
+    (KC.OrbGroup.card_centralizer_of_isConj hg).symm.trans card_CJ_t4
   obtain ⟨k, hk⟩ := (hA.isPGroup.to_le inf_le_left :
     IsPGroup 5 ↥(A ⊓ centralizer {g})).exists_card_eq
   have hdvd : 5 ^ k ∣ 3686400 := by

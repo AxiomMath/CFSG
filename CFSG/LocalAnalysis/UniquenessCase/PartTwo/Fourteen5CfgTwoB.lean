@@ -52,7 +52,7 @@ theorem isSylowOf_inf_of_forall {p : ℕ} [Fact p.Prime] {J₁ J₂ : Subgroup K
     hQ.inf_of_le_normalizer le_top (Subgroup.normalizer_eq_top_iff.mpr hE).ge
   have hEN : (J₁ ⊔ J₂ : Subgroup K) ≤ normalizer (J₁ : Set K) :=
     sup_le Subgroup.le_normalizer
-      ((le_centralizer_of_isComponentOf hJ₁ hJ₂ hne).trans (Subgroup.centralizer_le_normalizer _))
+      ((GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₁ hJ₂ hne).trans (Subgroup.centralizer_le_normalizer _))
   have hQ'' := hQ'.inf_of_le_normalizer le_sup_left hEN
   have hJ₁inf : (J₁ ⊔ J₂) ⊓ J₁ = J₁ := inf_eq_right.mpr le_sup_left
   simpa only [inf_assoc, hJ₁inf] using hQ''
@@ -113,7 +113,7 @@ theorem not_seven_dvd_card (c : Cfg145 M X₁ X₂ P) {J₁ J₂ : Subgroup K}
     rw [hbot, Subgroup.card_bot] at hcard
     have hpos : 0 < (Nat.card J₁).factorization 7 :=
       (by norm_num : Nat.Prime 7).factorization_pos_of_dvd (Nat.card_pos (α := ↥J₁)).ne' h7
-    exact (one_lt_pow' (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
+    exact (one_lt_pow (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
   have hBne : P ⊓ J₂ ≠ ⊥ := by
     intro hbot
     have hcard := hB.card_eq
@@ -121,7 +121,7 @@ theorem not_seven_dvd_card (c : Cfg145 M X₁ X₂ P) {J₁ J₂ : Subgroup K}
     have hpos : 0 < (Nat.card J₂).factorization 7 :=
       (by norm_num : Nat.Prime 7).factorization_pos_of_dvd (Nat.card_pos (α := ↥J₂)).ne'
         (by rw [hcardJ₂]; exact h7)
-    exact (one_lt_pow' (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
+    exact (one_lt_pow (by norm_num : 1 < 7) hpos.ne').ne' hcard.symm
   have hbot : (P ⊓ J₁) ⊓ (P ⊓ J₂) = ⊥ := by
     apply le_antisymm _ bot_le
     have hle₁ : (P ⊓ J₁) ⊓ (P ⊓ J₂) ≤ J₁ := inf_le_left.trans inf_le_right
@@ -190,7 +190,7 @@ theorem inf_normalizer_le (c : Cfg145 M X₁ X₂ P) {J₁ J₂ : Subgroup K} (h
     SetLike.coe_subset_coe.mpr inf_le_right
   have hnZ₂ : n ∈ normalizer (((X₁ ⊔ X₂) ⊓ J₂ : Subgroup K) : Set K) :=
     (Subgroup.centralizer_le_normalizer _)
-      (Subgroup.centralizer_le hZ₂J₂ ((le_centralizer_of_isComponentOf hJ₂ hJ₁ hne.symm) hnJ₁))
+      (Subgroup.centralizer_le hZ₂J₂ ((GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₂ hJ₁ hne.symm) hnJ₁))
   have hnX : n ∈ normalizer ((X₁ ⊔ X₂ : Subgroup K) : Set K) := by
     rw [← c.inf_sup_inf_eq hJ₁ hJ₂ hne]
     exact Subgroup.inf_normalizer_le_normalizer_sup (((X₁ ⊔ X₂) ⊓ J₁ : Subgroup K))

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JC5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JF1
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.L64Setup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,26 +16,6 @@ variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y 
 
 @[expose] def IsZJMh (y z v₁ v₂ : H) (Mh : Subgroup H) : Prop :=
   ∀ g : H, g ∈ Mh ↔ zjMat y z v₁ v₂ g ∈ ZJFin.Mlist
-
-private theorem range_card_index {N α : Type*} [Group N] (K : Subgroup N) (f : N → α)
-    (hf : ∀ n m : N, f n = f m ↔ n⁻¹ * m ∈ K) : Nat.card (Set.range f) = K.index := by
-  let g : N ⧸ K → α := Quotient.lift f fun a b hab =>
-    (hf a b).mpr (QuotientGroup.leftRel_apply.mp hab)
-  have hg : Function.Injective g := by
-    intro a b hab
-    induction a using QuotientGroup.induction_on
-    induction b using QuotientGroup.induction_on
-    exact QuotientGroup.eq.mpr ((hf _ _).mp hab)
-  have hrange : Set.range f = Set.range g := by
-    ext x
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨(n : N ⧸ K), rfl⟩
-    · rintro ⟨q, rfl⟩
-      induction q using QuotientGroup.induction_on with
-      | H n => exact ⟨n, rfl⟩
-  rw [hrange, Nat.card_range_of_injective hg]
-  rfl
 
 namespace ZJData
 
@@ -126,7 +107,7 @@ theorem card_Mh : Nat.card Mh = 512 := by
     rw [Nat.card_coe_set_eq, Set.ncard_coe_finset, List.toFinset_card_of_nodup ZJFin.M_card.2,
       ZJFin.M_card.1]
   have hidx : K.index = 4 := by
-    rw [← range_card_index K f hf, hcard4]
+    rw [← natCard_range_eq_index K f hf, hcard4]
   have hKcard : Nat.card K = 128 := by
     have hc := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
     rw [hc]

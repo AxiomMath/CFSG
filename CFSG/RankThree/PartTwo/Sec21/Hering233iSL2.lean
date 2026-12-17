@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,28 +32,6 @@ private theorem sq_eq_one_aux {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) (a b c 
       apply mul_left_cancel₀ ha0
       rw [hda, ha]
     exact ⟨rfl, rfl, hd, mul_self_eq_one_iff.1 ha⟩
-
-theorem sl2_eq_one_or_neg_one_of_mul_self {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {g : Matrix.SpecialLinearGroup (Fin 2) F} (hg : g * g = 1) : g = 1 ∨ g = -1 := by
-  have hm := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (A : Matrix (Fin 2) (Fin 2) F)) hg
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at hm
-  have h00 := congrFun (congrFun hm 0) 0
-  have h01 := congrFun (congrFun hm 0) 1
-  have h10 := congrFun (congrFun hm 1) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10
-  have hdet := g.2
-  rw [Matrix.det_fin_two] at hdet
-  obtain ⟨hb, hc, hd, h1⟩ := sq_eq_one_aux h2 _ _ _ _ h00 h01 h10 hdet
-  rcases h1 with h1 | h1
-  · left
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hd, hb, hc]
-  · right
-    apply Subtype.ext
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, hd, hb, hc]
 
 theorem false_of_sl2_quotient {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) (e : Y ⧸ N ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod p))

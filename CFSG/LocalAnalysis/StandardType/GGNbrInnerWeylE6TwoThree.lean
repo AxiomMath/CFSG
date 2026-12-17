@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBE6TwoPilotToral
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylScIrred
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestCenter
 public import CFSG.LieType.Steinberg.CentralExt.FieldTwoMultiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -25,22 +26,6 @@ theorem ggE6TwoThree_mem_zpowers_map_mulEquiv_iff {G H : Type} [Group G] [Group 
     exact ⟨k, e.injective (by rw [map_zpow, hk])⟩
   · rintro ⟨k, hk⟩
     exact ⟨k, by rw [← map_zpow, hk]⟩
-
-theorem ggE6TwoThree_normalizer_of_action {M : Type} [Group M] {G : Type} [Group G]
-    (f : M →* G) (n : G) (φ : M ≃* M) (h : ∀ m, n * f m * n⁻¹ = f (φ m)) :
-    n ∈ Subgroup.normalizer (f.range : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨v, rfl⟩
-    exact ⟨φ v, (h v).symm⟩
-  · rintro ⟨v, hv⟩
-    refine ⟨φ.symm v, ?_⟩
-    have h1 := h (φ.symm v)
-    rw [φ.apply_symm_apply] at h1
-    rw [hv] at h1
-    have h2 := congrArg (fun y => n⁻¹ * y * n) h1
-    simpa [mul_assoc] using h2
 
 theorem ggSCNoLine_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     (h : GGSCNoLine p r R') : GGSCNoLine p r R := by

@@ -29,7 +29,7 @@ theorem excres_false_of_char3_of_index (hKD : KDCharP 3) {P : Type} [Group P] [F
     simp [MulAut.conj_apply]
   have hcomp := glaPComponent_map_fixSubgroup (e : P →* (TauCeti.CFSGIndex.lie d).Group) hker
     (MulAut.conj x) (MulAut.conj (e x)) hcomm e.surjective Nat.prime_three hJ
-  rw [t6char3_fixSubgroup_conj_eq_centralizer] at hcomp
+  rw [StandardType.ggTBJ_fixSubgroup_conj] at hcomp
   have hle : J.map (e : P →* (TauCeti.CFSGIndex.lie d).Group) ≤
       GLAPLayer 3 (Subgroup.centralizer ({e x} : Set (TauCeti.CFSGIndex.lie d).Group)) :=
     le_sSup hcomp

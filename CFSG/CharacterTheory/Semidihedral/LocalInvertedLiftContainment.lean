@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.LocalInvertedHallSubgroups
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public noncomputable section
 
@@ -413,7 +414,7 @@ theorem original_all_prime_stationary_inverted_subgroups_lie_in_lift_join_hall
     exact ⟨P, hP.2.2⟩
   have hLift : OriginalCentralizingLiftFacts i :=
     PerfectLayerNormalization.original_all_local_prime_covers_give_actual_perfect_layer
-      n hn S0 f0 (PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab)
+      n hn S0 f0 (index_ne_two_of_isSimpleGroup hGnonab)
       i hi hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov
   obtain ⟨hodd, hsolv, hscalar, hhallA, U, hU⟩ :=
     LocalInvertedHallSubgroups.original_all_prime_stationary_local_inverted_hall_subgroup
@@ -464,7 +465,7 @@ theorem original_all_prime_stationary_inverted_subgroups_lie_in_lift_join_hall
   obtain ⟨hNY, hsurj, hquotodd, gamma, hgamma, hgammaValue⟩ :=
     normal_join_quotient_is_image_of_odd_factor
     Y J (N i) Ui (show Y = J ⊔ N i from hLift.2.2.2.2.2.1)
-    (StationaryOddLocalization.actual_centralizer_core_odd i)
+    (Local.odd_card_N i)
   obtain ⟨hNtrivial, hNaction⟩ := normal_complement_quotient_conjugation_trivial
     (N i) Ui A hNprod ⟨t, htC⟩ hAfixed
   have hQuotient : OriginalLiftHallQuotientFacts i t htC U := by

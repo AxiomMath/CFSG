@@ -10,6 +10,9 @@ public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.WeakCT.TwistedE6Basic
 
 public section
 
@@ -41,29 +44,12 @@ section Transport
 
 variable {K K' : Type} [Field K] [Field K'] {X : Type} [Group X] {n : ℕ} {U : Fin n → Subgroup X}
 
-private theorem map_comp_blk (φ : K →+* K') (s : Fin 2) :
-    (Matrix.SpecialLinearGroup.map φ : SL(3, K) →* SL(3, K')).comp (blk K s) =
-      (blk K' s).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) :=
-  MonoidHom.ext fun A => map_blk φ s A
-
-private theorem spMap_comp_spBlock_one (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 1) =
-      (spBlock K' 1).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_one_eq_longBlock, spBlock_one_eq_longBlock]
-  exact MonoidHom.ext fun A => spMap_longBlock φ 1 A
-
-private theorem spMap_comp_spBlock_zero (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 0) =
-      (spBlock K' 0).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_zero_eq_shortBlock, spBlock_zero_eq_shortBlock]
-  exact MonoidHom.ext fun A => spMap_shortBlock φ zero_ne_one A
-
 @[expose] noncomputable def SpFrame.ofRingEquiv (e : K ≃+* K') (fr : SpFrame K n U) :
     SpFrame K' n U where
   ρ k := (fr.ρ k).comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(2, K') →* SL(2, K))
   ρ_inj k := (fr.ρ_inj k).comp (slMap_injective e.symm 2)
   ρ_range k := by
-    rw [range_comp_of_surjective _ (slMap_surjective e.symm 2), fr.ρ_range]
+    rw [ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), fr.ρ_range]
   ψ i h :=
     (fr.ψ i h).comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(3, K') →* SL(3, K))
   ψ_zero i j h hj := by

@@ -130,7 +130,7 @@ theorem sec8t84a1_O_norm (n : G) (hn : n ∈ Nsub8 t B) :
   exact (Subgroup.mem_normalizer_iff.mp (hnormO hn) o).mp ho
 
 theorem sec8t84a1_O_odd : Odd (Nat.card (oddCoreIn (Nsub8 t B))) := by
-  exact odd_card_oddCoreIn (Nsub8 t B)
+  exact s888GT3_odd_card_oddCoreIn (Nsub8 t B)
 
 theorem sec8t84a1_L_norm_le (hctx : Sec8Ctx G t L S z g B) :
     L ⊓ normalizer (B : Set G) ≤ Nsub8 t B ⊓ centralizer ({t} : Set G) := by

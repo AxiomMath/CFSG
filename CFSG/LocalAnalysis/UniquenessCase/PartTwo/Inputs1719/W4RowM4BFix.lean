@@ -25,7 +25,7 @@ theorem fixedCount_eq_two_pow_sub_rank {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZM
   congr 1
   have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (M - 1))
   rw [Module.finrank_fin_fun] at hrn
-  unfold Matrix.rank
+  rw [Matrix.finrank_range_mulVecLin] at hrn
   omega
 
 theorem fixedCount_B_eq (g : NativeSporadic.B) :

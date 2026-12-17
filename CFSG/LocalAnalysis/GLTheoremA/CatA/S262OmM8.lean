@@ -19,6 +19,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedBlocks
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbTwDChar
 import CFSG.LocalAnalysis.GLTheoremA.CatA.HDescLift
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,12 +73,12 @@ theorem e9GoodOn_gf2OmMinus8 (hPL : KD264PL 3) : E9GoodOn gf2OmMinus8 := by
   subst hdd
   let T := (TauCeti.CFSGIndex.lie d').Group
   obtain ⟨hp2, hexp⟩ :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq
+    primePower_card_two hq
   have hmodel : StatedClassicalModel T .POmegaMinus 4 2 1 := by
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 q hv hp2
       (MulEquiv.refl T)
     rwa [hp2, hexp] at h
-  have : IsSimpleGroup T := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+  have : IsSimpleGroup T := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   obtain ⟨-, K, hfieldK, hfiniteK, hcardK, b, c, hbc, ⟨eK⟩⟩ := hmodel
   let : Field K := hfieldK
   let : Finite K := hfiniteK
@@ -132,7 +134,7 @@ theorem e9GoodOn_gf2OmMinus8 (hPL : KD264PL 3) : E9GoodOn gf2OmMinus8 := by
     have hcard : Nat.card ↥A = 1 := by rw [hbot]; simp
     omega
   have hconj_inj : Function.Injective (MulAut.conj : T →* MulAut T) :=
-    CFSG.SignalizerFunctorTheorem.McBride.Near.KAPI.conj_injective_of_isSimpleGroup hnonab
+    conj_injective_of_simple hnonab
   let F : Subgroup T := A.comap (MulAut.conj : T →* MulAut T)
   have hFcard : Nat.card ↥F = Nat.card ↥A := by
     have hmap : F.map (MulAut.conj : T →* MulAut T) = A := Subgroup.map_comap_eq_self hAinn

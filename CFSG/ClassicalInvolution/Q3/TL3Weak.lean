@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Tight
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 
 public section
@@ -33,7 +34,7 @@ theorem normalOddByQuaternionLarge_of_tightHasMember3Large (h : CIT3Inductive)
   intro G _ _ _ hFnonab R S hS t ht hto hRC hRn h2 hlarge
   obtain ⟨z, J, hJ⟩ := hlift G hFnonab hlarge R S hS t ht hto hRC hRn h2
   obtain ⟨hC, hO⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hFnonab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have := oddLieType_or_isSporadic_of_aschbacherCIT3 (aschbacherCIT3_of_cit3Inductive h h0 hM)
     (genFittingFStar G) hFnonab hC hO hJ.orderOf_eq_two hJ.mem hJ.subnormal hJ.isSolvable
     hJ.witness

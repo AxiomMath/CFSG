@@ -15,10 +15,6 @@ variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : Quad
 
 section Supp
 
-theorem inv_apply_self (g : V ≃ₗ[K] V) (y : V) : g⁻¹ (g y) = y := by
-  rw [← mul_apply_eq_comp, inv_mul_cancel]
-  rfl
-
 theorem orthogonalBilin_orthogonalBilin [FiniteDimensional K V] (hQ : Q.polarBilin.Nondegenerate)
     (X : Submodule K V) :
     (X.orthogonalBilin (polarBilin Q)).orthogonalBilin (polarBilin Q) = X :=
@@ -135,7 +131,7 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
         rw [← hspan₁, Submodule.span_le]
         rintro _ ⟨x, rfl⟩
         refine mem_fixSpace.mpr ?_
-        rw [← hgF x, mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_self,
+        rw [← hgF x, mul_apply_eq_comp, mul_apply_eq_comp, Quasithin.SimsG4.inv_mul_apply,
           mem_fixSpace.mp (hfix x)]
       exact fun x hx => mem_fixSpace.mp (hle hx)
     exact (commute_of_fix hU₁ hz₁off hz₁U₁ hvU fun y hy => map_mem_orth_of_fix hvO hvU hy).symm
@@ -153,7 +149,7 @@ theorem exists_conj_commute_block [Finite K] [FiniteDimensional K V] [Finite V] 
         _ = 1 := by rw [huu]; group
     have hv1 : ∀ x, v (fvec e₁ f₁ a₁ b₁ x) = fvec e₂ f₂ a₂ b₂ x := fun x => by
       rw [← (hgF x).1, hvdef, mul_apply_eq_comp, mul_apply_eq_comp,
-        inv_apply_self, (hgF x).2]
+        Quasithin.SimsG4.inv_mul_apply, (hgF x).2]
     have hv2 : ∀ x, v (fvec e₂ f₂ a₂ b₂ x) = fvec e₁ f₁ a₁ b₁ x := fun x => by
       rw [← hv1 x, ← mul_apply_eq_comp, hvv, FunLike.coe_one_eq_id, id]
     have hvU₁ : ∀ x ∈ U₁, v x ∈ U₂ := by

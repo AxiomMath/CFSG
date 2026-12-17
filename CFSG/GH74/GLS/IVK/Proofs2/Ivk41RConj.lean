@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk41RStd
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -119,7 +120,7 @@ theorem not_dvd_pow_sub_one {p q : ℕ} (hp : p.Prime) (hpq : p ∣ q) (hq : 1 �
 
 theorem card_GL2_factor [Finite F] {p n : ℕ} (hp : p.Prime) [CharP F p] (hF : Nat.card F = p ^ n) :
     ∃ m : ℕ, Nat.card (GL (Fin 2) F) = p ^ n * m ∧ ¬ p ∣ m := by
-  have hpq : p ∣ Nat.card F := CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.p_dvd_card
+  have hpq : p ∣ Nat.card F := Stage2.Signalizer.Odd87.dvd_card_field
   have hq : 1 ≤ Nat.card F := Nat.card_pos
   refine ⟨(Nat.card F - 1) * (Nat.card F ^ 2 - 1), ?_, ?_⟩
   · rw [card_GL_eq 2, hF]
@@ -146,7 +147,7 @@ theorem exists_conj_of_card_eq {G : Type*} [Group G] [Finite G] {p k m : ℕ} [F
     exact lt_irrefl _ this
   have hfac : (Nat.card G).factorization p = k := by
     rw [hG, Nat.factorization_mul (pow_ne_zero _ (Fact.out : p.Prime).ne_zero) hm0,
-      Finsupp.add_apply, (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same,
+      add_apply, (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   let SA : Sylow p G := Sylow.ofCard A (by rw [hA, hfac])
   let SB : Sylow p G := Sylow.ofCard B (by rw [hB, hfac])
@@ -239,7 +240,7 @@ theorem rgood_sl3 {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP F p] (hF : N
     rw [← hh, Subgroup.map_map]
     rfl
   exact RGood.congr ε.symm ((MulEquiv.symm_apply_eq _).2 hεz.symm)
-    (by rw [← hεX]; exact map_map_symm_mulEquiv ε X) (rgood_std hp hF)
+    (by rw [← hεX]; exact map_symm_map_equiv ε X) (rgood_std hp hF)
 
 end Main
 

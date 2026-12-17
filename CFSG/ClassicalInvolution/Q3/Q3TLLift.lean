@@ -35,7 +35,7 @@ theorem exists_lift_of_sq_eq_one (t : StatedProj (StatedOmega (StatedQuadPlus 4 
     rw [map_pow, sq] at hO
     have hv : ∃ v, quadPlus 4 K v ≠ 0 :=
       ⟨(plusPair K (0 : Fin 4)).e + (1 : K) • (plusPair K 0).f, by
-        rw [CFSG.ClassicalInvolution.map_hypPair_add_smul]
+        rw [LieType.Universal.Spin.map_hyp]
         exact one_ne_zero⟩
     rcases CFSG.ClassicalInvolution.eq_one_or_eq_neg_of_mem_scalars h2 hO hv with h | h
     · exact Or.inl h

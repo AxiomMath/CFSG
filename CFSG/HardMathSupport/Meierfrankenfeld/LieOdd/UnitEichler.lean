@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisLift
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -210,13 +211,6 @@ theorem smat_injective : Function.Injective (smat h G) :=
 theorem SU_ext_mulVec {g g' : ↥(gramSU h G)} (H : ∀ w, smat h G g *ᵥ w = smat h G g' *ᵥ w) :
     g = g' :=
   smat_injective h G (Matrix.ext_iff_mulVec.2 H)
-
-theorem scalar_val (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K) =
-      (c : K) • (1 : Matrix ι ι K) := by
-  ext i j
-  by_cases hij : i = j <;>
-    simp [Matrix.GeneralLinearGroup.scalar, hij]
 
 theorem mk_ne_one_of_fixed_su {m : ℕ} (g : ↥(gramSU h G)) (hg : g ≠ 1) {w₀ : ι → K}
     (hw₀ : w₀ ≠ 0) (hfix : smat h G g *ᵥ w₀ = w₀) :

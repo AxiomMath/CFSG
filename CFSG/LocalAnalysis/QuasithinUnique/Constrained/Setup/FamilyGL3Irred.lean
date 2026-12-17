@@ -105,3 +105,38 @@ theorem traceZero_irreducible {B : Submodule (ZMod 2) Mat3} (hB : B ≤ traceZer
   exact hmem
 
 end CFSG.QuasithinUnique.Setup.Family
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813
+open CFSG.QuasithinUnique.Setup.Family
+
+public theorem kl_det_eq_one (y : GL32) : (y : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
+  have h : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by decide
+  rw [← Matrix.GeneralLinearGroup.val_det_apply]
+  exact h _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open Subgroup
+open CFSG.QuasithinUnique.Setup.Family
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {f : ↥K →* GL32}
+
+omit [Finite G] in
+public theorem parab_normalizer_map {Q : Subgroup G} {k : ↥K}
+    (hk : (k : G) ∈ normalizer (Q : Set G)) :
+    f k ∈ normalizer (((Q.subgroupOf K).map f : Subgroup GL32) : Set GL32) := by
+  have key : ∀ {k : ↥K}, (k : G) ∈ normalizer (Q : Set G) → ∀ v ∈ (Q.subgroupOf K).map f,
+      f k * v * (f k)⁻¹ ∈ (Q.subgroupOf K).map f := by
+    rintro k hk _ ⟨k', hk', rfl⟩
+    refine ⟨k * k' * k⁻¹, ?_, by simp⟩
+    have hk'' : (k' : G) ∈ Q := hk'
+    exact (mem_normalizer_iff.1 hk _).1 hk''
+  rw [mem_normalizer_iff]
+  intro v
+  refine ⟨key hk v, fun hv => ?_⟩
+  have := key (k := k⁻¹) (by simpa using inv_mem hk) _ hv
+  simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

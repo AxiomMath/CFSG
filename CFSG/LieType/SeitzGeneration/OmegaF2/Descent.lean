@@ -245,11 +245,6 @@ private theorem sigma_mem_span_of_eigen_sum {σ : K ≃+* K} {G : Matrix (Fin d)
   rw [Submodule.mem_span_pair]
   exact ⟨l, l - θ, by linear_combination (norm := module) hv - hx⟩
 
-private theorem isRat_smul_of_mem {c : K} {p : Fin d → K} (hc : c ∈ k) (hp : IsRat k p) :
-    IsRat k (c • p) := by
-  intro i
-  exact k.mul_mem hc (hp i)
-
 private theorem Q_sing_tail (S : HypCoord Q) {j t : Fin d} {c : K} (hj : j ∈ S.hyp)
     (ht : t ∉ S.hyp) (hc : Q (Pi.single t 1 : Fin d → K) + c = 0) :
     Q ((Pi.single j 1 + c • (Pi.single (S.star j) 1 : Fin d → K)) + Pi.single t 1) = 0 := by
@@ -283,7 +278,7 @@ private theorem sigEigen_sing_tail (S : HypCoord Q) (_hext : IsExtension k Q₀ 
   have hi₁t : i₁ ≠ t := fun h => ht (h ▸ hi₁)
   have hi₂t : i₂ ≠ t := fun h => ht (h ▸ hi₂)
   have hrat : IsRat k ((Pi.single j 1 + c • (Pi.single (S.star j) 1 : Fin d → K)) + Pi.single t 1) :=
-    ((isRat_single k j).add (isRat_smul_of_mem hck (isRat_single k (S.star j)))).add
+    ((isRat_single k j).add (cb_isRat_smul hck (isRat_single k (S.star j)))).add
       (isRat_single k t)
   have hQx := Q_sing_tail S hj ht hc
   have hpt : ∀ i ∈ S.hyp, polar Q (Pi.single t 1 : Fin d → K) (Pi.single i 1) = 0 := by

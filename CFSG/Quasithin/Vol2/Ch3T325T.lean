@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3D310C0
 public import CFSG.Quasithin.Vol2.Ch3T325D
 public import CFSG.Quasithin.Vol2.Ch3T325J
 public import CFSG.Quasithin.Vol2.Ch3T325N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,7 +64,7 @@ theorem case_three_c0 (h316 : Theorem316Statement) (hD310 : D310C0)
   · exfalso
     apply hV
     refine le_antisymm hV₀V (conjClosure_le fun t ht v hv => ?_)
-    have h1 := hstab (conjAct VM ⟨t, hTVM ht⟩) (Setup.mem_autOn_iff.mpr ⟨_, ht, rfl⟩)
+    have h1 := hstab (conjAct VM ⟨t, hTVM ht⟩) (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, ht, rfl⟩)
     exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_of_mem_stabSub hV₀VM _ h1) v).mp hv
   refine ⟨hC, ?_, ?_, fun t ht htn => ?_⟩
   · rw [hfix, inf_bot_eq] at hlist
@@ -74,7 +75,7 @@ theorem case_three_c0 (h316 : Theorem316Statement) (hD310 : D310C0)
       (Subgroup.mem_normalizer_iff.mp (hall t ht) v).mp hv))
   have htinv : t⁻¹ ∈ Subgroup.normalizer (VM : Set G) := hTVM (T.inv_mem ht)
   have hτT : conjAct VM ⟨t⁻¹, htinv⟩ ∈ autOn T VM :=
-    Setup.mem_autOn_iff.mpr ⟨_, T.inv_mem ht, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, T.inv_mem ht, rfl⟩
   have hτs : conjAct VM ⟨t⁻¹, htinv⟩ ∉ stabSub (V₀.subgroupOf VM) := by
     intro h
     apply htn
@@ -87,10 +88,10 @@ theorem case_three_c0 (h316 : Theorem316Statement) (hD310 : D310C0)
   set W := CFSG.conjugate V₀ t with hWdef
   have htN : t ∈ Subgroup.normalizer (VM : Set G) := hTVM ht
   have hWVM : W ≤ VM := fun x hx =>
-    (Subgroup.mem_normalizer_iff.mp htN x).mpr (hV₀VM (mem_conjugate_iff.mp hx))
+    (Subgroup.mem_normalizer_iff.mp htN x).mpr (hV₀VM (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
   have hsum' : VM = V₀ ⊔ W := by
     have h1 := congrArg (Subgroup.map VM.subtype) htop
-    rwa [map_subtype_top, Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hV₀VM,
+    rwa [CFSG.map_top_subtype, Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hV₀VM,
       Subgroup.map_subgroupOf_eq_of_le hWVM] at h1
   have hinf' : V₀ ⊓ W = ⊥ := by
     rw [eq_bot_iff]
@@ -99,13 +100,13 @@ theorem case_three_c0 (h316 : Theorem316Statement) (hD310 : D310C0)
     rw [Subgroup.mem_bot] at h1 ⊢
     exact congrArg Subtype.val h1
   have hWV : W ≤ V := fun x hx => by
-    have h1 := mem_conjClosure (T.inv_mem ht) (mem_conjugate_iff.mp hx)
+    have h1 := mem_conjClosure (T.inv_mem ht) (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
     have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
     rwa [e] at h1
   have hVM_eq : VM = V := le_antisymm (hsum'.le.trans (sup_le hV₀V hWV)) hVVM
   refine ⟨hVM_eq, hVM_eq.symm.trans hsum', hinf', fun hiso => hniso ?_⟩
   exact secIsoL_of_isXSectionIso₂ hV₀VM hWVM c.L_le_NV₀
-    (le_normalizer_conjugate c.L_le_NV₀ (c.T_le_M ht)) hiso
+    (Vol2.Ch11.O10.le_normalizer_conjugate c.L_le_NV₀ (c.T_le_M ht)) hiso
 
 end T325.Ctx
 

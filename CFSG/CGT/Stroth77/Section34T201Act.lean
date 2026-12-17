@@ -52,11 +52,6 @@ theorem matAct_matOf (φ : Torus k →+ Torus k) : matAct k (matOf φ) (compat_m
   push_cast
   rw [ZMod.natCast_zmod_val, zsmul_eq_mul]
 
-theorem MatEq.symm' {A B : IntMat} (h : MatEq k A B) : MatEq k B A := fun i j => (h i j).symm
-
-theorem MatEq.trans {A B C : IntMat} (h₁ : MatEq k A B) (h₂ : MatEq k B C) : MatEq k A C :=
-  fun i j => (h₁ i j).trans (h₂ i j)
-
 theorem MatEq.mono {k' : Fin 3 → ℕ} (hk : ∀ i, k' i ≤ k i) {A B : IntMat} (h : MatEq k A B) :
     MatEq k' A B := fun i j =>
   Int.ModEq.of_dvd (pow_dvd_pow 2 (hk i)) (h i j)

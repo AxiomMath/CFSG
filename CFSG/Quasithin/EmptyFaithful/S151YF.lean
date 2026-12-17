@@ -28,13 +28,13 @@ theorem ya7Rel_inv' (π : Equiv.Perm (Fin 7)) (P : Finset (Finset (Fin 7))) :
 theorem ya7Rel_type {P : Finset (Finset (Fin 7))} {sizes : Multiset ℕ}
     (hP : IsPartitionOfType P sizes) (π : Equiv.Perm (Fin 7)) :
     IsPartitionOfType (ya7Rel π P) sizes :=
-  ya7_isPartitionOfType_image hP π
+  S151TB.isPartitionOfType_image hP π
 
 theorem ya7_stab_conj_iff (π : Equiv.Perm (Fin 7)) {σ : Equiv.Perm (Fin 7)}
     {P : Finset (Finset (Fin 7))} :
     StabilizesPartition (π * σ * π⁻¹) (ya7Rel π P) ↔ StabilizesPartition σ P := by
-  refine ⟨fun h => ?_, ya7_stab_conj π⟩
-  have h' := ya7_stab_conj π⁻¹ h
+  refine ⟨fun h => ?_, S151TB.stabilizes_conj π⟩
+  have h' := S151TB.stabilizes_conj π⁻¹ h
   have e : π⁻¹ * (π * σ * π⁻¹) * π⁻¹⁻¹ = σ := by group
   rw [e] at h'
   have h'' : StabilizesPartition σ (ya7Rel π⁻¹ (ya7Rel π P)) := h'
@@ -126,7 +126,7 @@ theorem ya7_data (D : Subgroup (alternatingGroup (Fin 7))) (hD : IsSylowTwoOf D 
       · simp [MulAut.conj_apply]
     have h1 : StabilizesPartition (g⁻¹ * ((h * (⟨ya7E i, Equiv.Perm.mem_alternatingGroup.mpr (ya7E_sign i)⟩ :
         alternatingGroup (Fin 7)) * h⁻¹ : alternatingGroup (Fin 7)) : Equiv.Perm (Fin 7)) * g⁻¹⁻¹)
-        (ya7Rel g⁻¹ P') := ya7_stab_conj g⁻¹ (hst' _ hmem)
+        (ya7Rel g⁻¹ P') := S151TB.stabilizes_conj g⁻¹ (hst' _ hmem)
     have hcoe : ((h * (⟨ya7E i, Equiv.Perm.mem_alternatingGroup.mpr (ya7E_sign i)⟩ :
         alternatingGroup (Fin 7)) * h⁻¹ : alternatingGroup (Fin 7)) : Equiv.Perm (Fin 7)) =
           g * ya7E i * g⁻¹ := rfl

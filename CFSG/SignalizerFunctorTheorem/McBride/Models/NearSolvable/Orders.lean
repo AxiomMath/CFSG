@@ -9,6 +9,8 @@ import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Bridge
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 public import CFSG.ClassicalGroups.UnitaryFlag.HyperbolicData
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -18,11 +20,6 @@ open CFSG.SignalizerFunctorTheorem.NearModels.UnitaryAut
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 namespace NearSolvable
-
-theorem card_psl2_even {p : ℕ} (hp : p ≠ 0) :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 p)) =
-      2 ^ p * ((2 ^ p) ^ 2 - 1) :=
-  CFSG.Walter.psl2_even_card hp
 
 theorem card_psl2_three {p : ℕ} (hp : p ≠ 0) :
     Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 p)) =
@@ -68,7 +65,7 @@ theorem card_psu3 {p : ℕ} (hp : 1 ≤ p) :
 
 theorem card_psu3_of_odd {p : ℕ} (hp : Odd p) :
     Nat.card (PSU3 2 p) = (2 ^ p) ^ 3 * ((2 ^ p) ^ 3 + 1) * ((2 ^ p) ^ 2 - 1) / 3 := by
-  have h3 : 3 ∣ 2 ^ p + 1 := by have := two_pow_mod_three hp; omega
+  have h3 : 3 ∣ 2 ^ p + 1 := by have := two_pow_mod_three_odd hp; omega
   rw [card_psu3 hp.pos, Nat.gcd_eq_left h3]
   congr 1
   ring
@@ -86,7 +83,7 @@ theorem nearSimpleModel_card
   rcases hS with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, rfl, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · left
     rw [Nat.card_congr e.toEquiv]
-    exact card_psl2_even hp.ne_zero
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hp.ne_zero
   · right; left
     rw [Nat.card_congr e.toEquiv]
     exact card_psl2_three hp.ne_zero
@@ -98,3 +95,16 @@ theorem nearSimpleModel_card
     exact card_psu3_of_odd (hp.odd_of_ne_two hodd)
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
+open CFSG.Open
+open scoped MatrixGroups
+
+public theorem five_dvd_card_sz (a : ℕ) : 5 ∣ Nat.card (Sz a) := by
+  rw [McBride.NearSolvable.card_sz]
+  exact ((McBride.NearSolvable.five_dvd_sq_add_one
+    (two_pow_odd_mod_five (odd_two_mul_add_one a))).mul_left _).mul_right _
+
+end CFSG.SignalizerFunctorTheorem.CatalogBridge

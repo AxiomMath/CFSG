@@ -30,7 +30,7 @@ theorem edge_sylow (hd : Q8TwinDatum R S t)
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hT
   have huT : u ∈ T := mem_of_isPGroup hu hTJ hTs.2.1 (by omega)
   have hTc : T ≤ Subgroup.centralizer ({t} : Set Y) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' huniq hTN
+    T3.le_centralizer_of_le_normalizer' huniq hTN
   have hnt : J ∉ twinSet (CoreAssembly.conjClass (tightCore R)) (tightCore R) := by
     rintro ⟨-, z, hzK, hzJ⟩
     exact hut ((hzJ.eq hu).symm.trans (hzK.eq huniq))

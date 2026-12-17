@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FifteenOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenCorr
 import TauCeti.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,32 +43,6 @@ theorem s16c167_le_conj_of_rk_le_gen (D : Data G) {V L : Subgroup G} (hV : IsEle
   intro c hc'
   exact (Subgroup.mem_centralizer_iff.1 hc'.2 v hv).symm
 
-omit [Finite G] in
-theorem s16c167_relIndex_dvd_two_of_sq_mem {H : Subgroup G} {t : G}
-    (hn : t ∈ normalizer (H : Set G)) (hsq : t ^ 2 ∈ H) :
-    H.relIndex (H ⊔ zpowers t) ∣ 2 := by
-  rw [Subgroup.relIndex_dvd_two_iff]
-  refine ⟨t, Subgroup.mem_sup_right (Subgroup.mem_zpowers t), ?_⟩
-  intro b hb
-  have hle : zpowers t ≤ normalizer (H : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact hn
-  obtain ⟨x, hx, s, hs, rfl⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hle).1 hb
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  have h2 : t ^ (2 : ℤ) ∈ H := by simpa using hsq
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · right
-    refine H.mul_mem hx ?_
-    rw [zpow_mul]
-    exact H.zpow_mem h2 m
-  · left
-    have h3 : t ^ (2 * m + 1) * t = (t ^ (2 : ℤ)) ^ (m + 1) := by
-      rw [← zpow_add_one, ← zpow_mul]
-      congr 1
-      ring
-    rw [mul_assoc, h3]
-    exact H.mul_mem hx (H.zpow_mem h2 (m + 1))
-
 theorem Desc1614Three.relIndex_le_two (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D ⊥ V L hV) {U : Subgroup G} (h : Desc1614Three D V L hV U) :
     (D.M ⊓ centralizer (V : Set G)).relIndex (D.M ⊓ centralizer (U : Set G)) ≤ 2 := by
@@ -95,7 +70,7 @@ theorem Desc1614Three.relIndex_le_two (D : Data G) {V L : Subgroup G} {hV : IsEl
     have e : t⁻¹ * (t * y * t⁻¹) * t⁻¹⁻¹ = y := by group
     rwa [e] at h
   rw [hCU]
-  exact Nat.le_of_dvd (by norm_num) (s16c167_relIndex_dvd_two_of_sq_mem hn
+  exact Nat.le_of_dvd (by norm_num) (relIndex_sup_zpowers_le_two hn
     (Subgroup.mem_inf.2 ⟨D.M.pow_mem htM 2, ht2⟩))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

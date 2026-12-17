@@ -2,8 +2,6 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBH2T3
 public import CFSG.ClassicalInvolution.AschTight.StronglyClosed
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -111,6 +109,7 @@ public import Certificates.Certificate8046
 public import Certificates.Certificate8048
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -126,11 +125,6 @@ local notation "𝒞" => Generic.CoreAssembly.conjClass
 namespace NDBH2
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b :=
-  CFSG.ClassicalInvolution.Asc77.ChainFrame.mem_closure_four ha hb hab hx
 
 theorem false_of_hTri [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K : Subgroup G}
     {z : G} (C : Asc77.XCtx p f (𝒞 K) z)
@@ -180,7 +174,7 @@ theorem false_of_hTri [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K
     exacts [Commute.refl _, hcomm, hcomm.symm, Commute.refl _])
   have hcl : ∀ a ∈ E, ∀ g : G, g⁻¹ * a * g ∈ (S : Subgroup G) → g⁻¹ * a * g ∈ E := by
     intro a ha g hg
-    rcases mem_closure_pair hz2 hz₂2 hcomm ha with h | h | h | h <;> rw [h] at hg ⊢
+    rcases mem_closure_pair_of_comm hz2 hz₂2 hcomm ha with h | h | h | h <;> rw [h] at hg ⊢
     · rw [mul_one, inv_mul_cancel]
       exact Subgroup.one_mem _
     · have e : g⁻¹ * z * g = g⁻¹ * z * g⁻¹⁻¹ := by rw [inv_inv]

@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.AscP1Nine3
 public import CFSG.ClassicalInvolution.Asc77.AscT8Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,18 +21,6 @@ namespace T8R
 section Pure
 
 variable {Γ : Type} [Group Γ]
-
-theorem braid_conj_gen {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) (h3 : (a * b) ^ 3 = 1) :
-    a * b * a * b⁻¹ * a⁻¹ = b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3' : a * b * a * b * a * b = 1 := by
-    have : (a * b) ^ 3 = a * b * a * b * a * b := by
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rwa [this] at h3
-  rw [hai, hbi]
-  calc a * b * a * b * a = (a * b * a * b * a * b) * b⁻¹ := by group
-    _ = b := by rw [h3', one_mul, hbi]
 
 end Pure
 
@@ -102,7 +91,7 @@ theorem extraTrans_core (hcl : ConjInvariant Ω) (ρK ρM : Rep Ω W) (hzMsq : z
       piG_mul hcN hrN, piG_inv hcN, hcdef,
       piG_mul ((Subgroup.normalizer (W : Set G)).mul_mem hrN hsN)
         ((Subgroup.normalizer (W : Set G)).inv_mem hrN), piG_mul hrN hsN, piG_inv hrN]
-    have hb := braid_conj_gen ha1 hb1 hcube
+    have hb := braid_conj ha1 hb1 hcube
     calc piG W r * piG W s * (piG W r)⁻¹ * piG W r * (piG W r * piG W s * (piG W r)⁻¹)⁻¹
         = piG W r * piG W s * piG W r * (piG W s)⁻¹ * (piG W r)⁻¹ := by group
       _ = piG W s := hb

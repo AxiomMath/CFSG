@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiRelations
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -82,7 +83,7 @@ theorem isConj_of_involutions_of_isSz {S : Type} [Group S] [Finite S] {n : ℕ}
   let e' : S ≃* CFSG.Open.Sz a :=
     e.trans ((MulEquiv.subgroupCongr (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
       (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hK))
-  have hM := CFSG.ComponentClassification.AschbacherToolkit.Bender.isStronglyEmbedded_of_fusion
+  have hM := ShultStronglyClosedTI.native_strong_embedding_of_order_conditions
     ((CFSG.ComponentClassification.Asc76X.fusionBenderBorel_of_mulEquiv_sz ha e') default).1
   obtain ⟨g, hg⟩ := hM.involutions_conjugate ⟨hx1, by rw [pow_two]; exact hx⟩
     ⟨hy1, by rw [pow_two]; exact hy⟩

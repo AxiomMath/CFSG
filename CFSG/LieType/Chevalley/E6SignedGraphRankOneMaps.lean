@@ -43,12 +43,6 @@ theorem diagConjFun_11 (s : Kˣ) (M : SL2 K) :
     ((diagConjFun s M : SL2 K) : Matrix (Fin 2) (Fin 2) K) 1 1 =
       (M : Matrix (Fin 2) (Fin 2) K) 1 1 := rfl
 
-theorem SL2_mul_apply (M N : SL2 K) (i j : Fin 2) :
-    ((M * N : SL2 K) : Matrix (Fin 2) (Fin 2) K) i j =
-      (M : Matrix (Fin 2) (Fin 2) K) i 0 * (N : Matrix (Fin 2) (Fin 2) K) 0 j +
-        (M : Matrix (Fin 2) (Fin 2) K) i 1 * (N : Matrix (Fin 2) (Fin 2) K) 1 j := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 end DiagConjFun
 
 @[expose] def diagConj (s : Kˣ) : SL2 K →* SL2 K where
@@ -58,17 +52,17 @@ end DiagConjFun
   map_mul' M N := by
     have hs : (s : K) * ((s⁻¹ : Kˣ) : K) = 1 := Units.mul_inv s
     refine SL2_ext ?_ ?_ ?_ ?_
-    · rw [diagConjFun_00, SL2_mul_apply, SL2_mul_apply, diagConjFun_00, diagConjFun_00,
+    · rw [diagConjFun_00, E6GraphRootSL2.entry_mul, E6GraphRootSL2.entry_mul, diagConjFun_00, diagConjFun_00,
         diagConjFun_01, diagConjFun_10]
       linear_combination -((M : Matrix (Fin 2) (Fin 2) K) 0 1 *
         (N : Matrix (Fin 2) (Fin 2) K) 1 0) * hs
-    · rw [diagConjFun_01, SL2_mul_apply, SL2_mul_apply, diagConjFun_00, diagConjFun_01,
+    · rw [diagConjFun_01, E6GraphRootSL2.entry_mul, E6GraphRootSL2.entry_mul, diagConjFun_00, diagConjFun_01,
         diagConjFun_01, diagConjFun_11]
       ring
-    · rw [diagConjFun_10, SL2_mul_apply, SL2_mul_apply, diagConjFun_10, diagConjFun_00,
+    · rw [diagConjFun_10, E6GraphRootSL2.entry_mul, E6GraphRootSL2.entry_mul, diagConjFun_10, diagConjFun_00,
         diagConjFun_11, diagConjFun_10]
       ring
-    · rw [diagConjFun_11, SL2_mul_apply, SL2_mul_apply, diagConjFun_10, diagConjFun_01,
+    · rw [diagConjFun_11, E6GraphRootSL2.entry_mul, E6GraphRootSL2.entry_mul, diagConjFun_10, diagConjFun_01,
         diagConjFun_11, diagConjFun_11]
       linear_combination -((M : Matrix (Fin 2) (Fin 2) K) 1 0 *
         (N : Matrix (Fin 2) (Fin 2) K) 0 1) * hs

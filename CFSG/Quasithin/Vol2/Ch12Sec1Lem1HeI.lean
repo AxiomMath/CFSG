@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1HeE
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
 public import CFSG.LieType.BorelTits.Ree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,20 +19,6 @@ open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists le
 namespace Sec1211He
 
 variable {X : Type} [Group X] [Finite X] {m : ℕ}
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  generalize q ^ 2 = r at hq2 ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 3)).mp h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 3)).mp h1 with h2 | h2 <;> omega
-  · omega
 
 theorem not_heInspCfg_F4
     {f : ℕ} (hX : ReeTitsModel X .twistedF4 2 f) (hm : m = 3 ∨ m = 4) : ¬ HeInspCfg X m := by

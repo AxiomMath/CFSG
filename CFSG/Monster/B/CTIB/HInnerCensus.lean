@@ -3,15 +3,11 @@ module
 public import CFSG.Monster.B.CTIB.HInnerCert
 public import CFSG.Monster.B.CTIB.FourClasses
 public import CFSG.Monster.B.TwoA.Sp8.Par1
-public import Certificates.Certificate3011
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
@@ -20,14 +16,8 @@ public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate16022
 public import Certificates.Certificate3027
@@ -54,10 +44,6 @@ local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
   (natBfs censusAct 2 (censusRecs.getD k (0, 0)).1 ((censusRecs.getD k (0, 0)).2 + 1)).1
 
 theorem censusRecs_length : censusRecs.length = 5 := rfl
-
-theorem censusRecs_getD_mem {k : ℕ} (hk : k < 5) : censusRecs.getD k (0, 0) ∈ censusRecs := by
-  rw [List.getD_eq_getElem censusRecs (0, 0) (by rw [censusRecs_length]; exact hk)]
-  exact List.getElem_mem _
 
 theorem jOrbit_eq_innerPts
     {k : ℕ} (hk : k < 5) :
@@ -141,7 +127,7 @@ theorem innerRank_spec
   · have hn0 : n ≠ 0 := by
       rintro rfl
       rw [qS_zero, psiS_one] at hmem
-      exact ne_zero_of_mem_census (censusRecs_getD_mem hk) hmem rfl
+      exact ne_zero_of_mem_census (CertificateChecks.KernelBM.CTIB.Inner.rec_mem hk) hmem rfl
     rw [ht]
     interval_cases k
     · change psiS (qS n) ∈ jOrbit (qS 1) at hmem
@@ -313,8 +299,6 @@ theorem sq_mul_of_comm {c y : Sbp} (hc : c * c = 1) (h : y * c = c * y) :
 theorem qS_one_mul_self :
     qS 1 * qS 1 = 1 := sq_qS_one (.inl rfl)
 
-theorem xs_ne_one' : xs ≠ (1 : Sbp) := xs_ne_one
-
 theorem pair_iff
     {n : ℕ} (hn : n < 2 ^ 23) (hcn : qmul gArr n 1 = qmul gArr 1 n) {a b : ℕ}
     (ha : a ≠ 1) (hb : b ≠ 1) :
@@ -329,9 +313,9 @@ theorem pair_iff
   constructor
   · rintro ⟨hsq1, hra, hrb⟩
     have hA : innerTyRank (innerTy innerTab n) ≠ 1 := fun h =>
-      xs_ne_one' ((h1 h).symm.trans hsq1)
+      CFSG.Monster.B.CTIB.xs_ne_one ((h1 h).symm.trans hsq1)
     have hB : innerTyRank (innerTy innerTab (qmul gArr 1 n)) ≠ 1 := fun h =>
-      xs_ne_one' ((h1' h).symm.trans (hsq hsq1))
+      CFSG.Monster.B.CTIB.xs_ne_one ((h1' h).symm.trans (hsq hsq1))
     exact ⟨(h2 hA).2.symm.trans hra, (h2' hB).2.symm.trans hrb⟩
   · rintro ⟨hA, hB⟩
     obtain ⟨hsq1, hra⟩ := h2 (hA ▸ ha)
@@ -407,11 +391,11 @@ theorem census_q1 :
     obtain ⟨hA0, hA1, hA2⟩ := innerRank_spec hn
     obtain ⟨hB0, hB1, hB2⟩ := innerRank_spec (qmul_lt 1 n)
     have hcq : qS n * qS 1 = qS 1 * qS n := by rw [qS_mul, qS_mul, hcn]
-    have hA : innerTyRank (innerTy innerTab n) ≠ 1 := fun h => xs_ne_one' ((hA1 h).symm.trans hsq)
+    have hA : innerTyRank (innerTy innerTab n) ≠ 1 := fun h => CFSG.Monster.B.CTIB.xs_ne_one ((hA1 h).symm.trans hsq)
     have hsq' : qS (qmul gArr 1 n) * qS (qmul gArr 1 n) = 1 := by
       rw [← qS_mul, sq_mul_of_comm qS_one_mul_self hcq, hsq]
     have hB : innerTyRank (innerTy innerTab (qmul gArr 1 n)) ≠ 1 := fun h =>
-      xs_ne_one' ((hB1 h).symm.trans hsq')
+      CFSG.Monster.B.CTIB.xs_ne_one ((hB1 h).symm.trans hsq')
     have hn0 : n ≠ 0 := by rintro rfl; exact h1 qS_zero
     have hm0 : qmul gArr 1 n ≠ 0 := by
       intro h
@@ -439,7 +423,7 @@ theorem census_q1 :
       by_contra hne
       exact hsq (h2 hne).1
     · intro h hsq
-      exact xs_ne_one' ((h1 h).symm.trans hsq)
+      exact CFSG.Monster.B.CTIB.xs_ne_one ((h1 h).symm.trans hsq)
   · intro y hy hc hsq
     obtain ⟨n, hn, rfl, -⟩ := mem_centQ_iff.1 ⟨hy, hc⟩
     obtain ⟨-, h1, h2⟩ := innerRank_spec hn

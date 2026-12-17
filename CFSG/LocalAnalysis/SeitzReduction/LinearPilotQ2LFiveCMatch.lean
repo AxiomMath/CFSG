@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2HR8Kinds
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,15 +30,6 @@ end Orders
 section KMOne
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem card_specialLinearGroup_three_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) = 168 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  classical
-  rw [Matrix.card_SL_field, hq]
-  decide
 
 theorem not_five_dvd_card_of_perfect_of_swap
     (hset : SeitzSetting G L)
@@ -68,7 +60,7 @@ theorem not_five_dvd_card_of_perfect_of_swap
     nonempty_map_oddCore_mulEquiv_specialLinear_two hK e (by norm_num) htC hab hX₀ hX₀c hX hDe
   obtain ⟨ψ⟩ := hiso
   have h3 : Nat.card (Matrix.SpecialLinearGroup (Fin (5 - 2)) K) = 168 :=
-    card_specialLinearGroup_three_of_card_two hK
+    card_specialLinearGroup_fin_three_eq hK
   have hKhc : Nat.card (oddCoreLift Kc) = 168 := by
     rw [Nat.card_congr ((φ.trans ψ).trans eDb).toEquiv]
     exact h3

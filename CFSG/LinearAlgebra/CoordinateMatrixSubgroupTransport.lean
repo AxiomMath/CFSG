@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.CoordinateSemilinearMatrixAction
 public import CFSG.Quasithin.Background.E2Basic
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 

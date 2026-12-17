@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU1BgMaxClass
 public import CFSG.GH74.Uniqueness.SU.SU1BgTwoMaxClass
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,35 +12,6 @@ namespace CFSG.GH74.GLS.IVK
 open Subgroup DihedralGroup
 
 section DihedralAux
-
-theorem two_mul_eq_zero_zmod_pow {k : ℕ} (hk : 1 ≤ k) (j : ZMod (2 ^ k)) (h : 2 * j = 0) :
-    j = 0 ∨ j = ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k)) := by
-  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-  have : NeZero (2 ^ (k' + 1)) := ⟨by positivity⟩
-  have hv := j.val_lt
-  have hj : j = ((j.val : ℕ) : ZMod (2 ^ (k' + 1))) := (ZMod.natCast_zmod_val j).symm
-  have h2 : (((2 * j.val : ℕ)) : ZMod (2 ^ (k' + 1))) = 0 := by
-    rw [Nat.cast_mul, ← hj]
-    simpa using h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  obtain ⟨c, hc⟩ := h2
-  generalize j.val = v at hv hc hj
-  have hpos : 0 < 2 ^ k' := by positivity
-  have hpow : 2 ^ (k' + 1) = 2 * 2 ^ k' := by ring
-  rw [hpow] at hc hv
-  have hc' : v = 2 ^ k' * c := by nlinarith
-  have hc2 : c < 2 := by
-    by_contra hcon
-    push Not at hcon
-    have : 2 ^ k' * 2 ≤ 2 ^ k' * c := Nat.mul_le_mul_left _ hcon
-    omega
-  interval_cases c
-  · left
-    rw [hj, show v = 0 by simpa using hc']
-    simp
-  · right
-    rw [hj, show v = 2 ^ k' by simpa using hc']
-    simp
 
 theorem dihedral_centralizer_sr {k : ℕ} (hk : 1 ≤ k) (i : ZMod (2 ^ k))
     (y : DihedralGroup (2 ^ k)) (hy : y * sr i = sr i * y) :

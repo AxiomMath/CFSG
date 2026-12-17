@@ -49,7 +49,7 @@ theorem exists_involution_over_z :
         = ((((ℓ₀ : G)⁻¹ * t) * u * ((ℓ₀ : G)⁻¹ * t)⁻¹)) * ((ℓ₀ : G)⁻¹ * t) := by rw [this]
       _ = ((ℓ₀ : G)⁻¹ * t) * u := by group
   obtain ⟨u, hu, d, hd, hyud⟩ := C.exists_UD hyQ
-  have huL : u ∈ L := C1.blockQ_le L (C1.blockU_le_blockQ C.hL hu)
+  have huL : u ∈ L := Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ C.hL hu)
   refine ⟨ℓ₀ * ⟨u, huL⟩, ?_, ?_⟩
   · apply Subtype.ext
     show ((ℓ₀ : G) * u) * ((ℓ₀ : G) * u) = 1
@@ -70,25 +70,25 @@ theorem exists_involution_over_z :
       _ = 1 := ht2
   · have hu' : (⟨u, huL⟩ : ↥L) ∈ C.P.α.ker := by
       rw [C.P.hαk]
-      exact (mem_pCore_iff_mem_blockQ _).2 (C1.blockU_le_blockQ C.hL hu)
+      exact (ModA5.mem_pCore_iff_mem_blockQ' _).2 (H13.Ch4.G2Ru.blockU_le_blockQ C.hL hu)
     rw [map_mul, MonoidHom.mem_ker.1 hu', mul_one, hℓ₀]
 
 theorem blockQ_eq_blockU : blockQ L = blockU L := by
-  refine le_antisymm ?_ (C1.blockU_le_blockQ C.hL)
+  refine le_antisymm ?_ (H13.Ch4.G2Ru.blockU_le_blockQ C.hL)
   obtain ⟨ℓ, hℓ, hαℓ⟩ := Mate.exists_involution_over_z (m := m) C
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ C.hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ C.hL).trans (Setup.Campbell.blockQ_le_self L)
   have hN : ((blockU L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUL).mpr (C1.le_normalizer_blockU L)
   have hmem : ∀ q ∈ C.P.α.ker, (q : G) ∈ blockQ L := fun q hq => by
     rw [C.P.hαk] at hq
-    exact (mem_pCore_iff_mem_blockQ q).1 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' q).1 hq
   have key := central_cover_trivial (Λ := ↥L) C.hL.1 C.P.α C.P.hα ((blockU L).subgroupOf L)
     (fun u hu => by
       rw [MonoidHom.mem_ker]
       have hu' : u ∈ C.P.α.ker := by
         rw [C.P.hαk]
-        exact (mem_pCore_iff_mem_blockQ u).2
-          (C1.blockU_le_blockQ C.hL (Subgroup.mem_subgroupOf.1 hu))
+        exact (ModA5.mem_pCore_iff_mem_blockQ' u).2
+          (H13.Ch4.G2Ru.blockU_le_blockQ C.hL (Subgroup.mem_subgroupOf.1 hu))
       exact hu')
     (fun q hq => by
       have hqQ : (q : G) ∈ pCoreOf 2 H := C56.blockQ_le_pCoreOf C.hcs C.hj (hmem q hq)
@@ -98,10 +98,10 @@ theorem blockQ_eq_blockU : blockQ L = blockU L := by
     (fun q hq g => Subgroup.mem_subgroupOf.2 (C1.commutator_mem_blockU (hmem q hq) g.2))
     ℓ hℓ hαℓ
   intro q hq
-  have hqL : q ∈ L := C1.blockQ_le L hq
+  have hqL : q ∈ L := Setup.Campbell.blockQ_le_self L hq
   have hk : (⟨q, hqL⟩ : ↥L) ∈ C.P.α.ker := by
     rw [C.P.hαk]
-    exact (mem_pCore_iff_mem_blockQ _).2 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).2 hq
   exact Subgroup.mem_subgroupOf.1 (key hk)
 
 end Mate

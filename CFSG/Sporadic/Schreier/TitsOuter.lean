@@ -37,13 +37,6 @@ theorem centralizer_subgroupOf_eq {X : Subgroup G} (hX : X ≤ D) :
   · intro h x hx
     exact congrArg Subtype.val (h ⟨x, hX hx⟩ hx)
 
-theorem map_center_map_subtype (Q : Subgroup D) :
-    ((Subgroup.center Q).map Q.subtype).map D.subtype =
-      (Subgroup.center (Q.map D.subtype)).map (Q.map D.subtype).subtype := by
-  set e := Q.equivMapOfInjective D.subtype D.subtype_injective
-  rw [← center_map_equiv e, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 end Transport
 
 theorem titsSubD_le {X Y : Subgroup (Equiv.Perm (Fin 1755))} (h : X ≤ Y) :
@@ -56,7 +49,7 @@ theorem AT_Tits_derived_group_Schreier :
     AT_Tits_intrinsic_local_pair
   have hZ : ((Subgroup.center (P : Subgroup titsD)).map (P : Subgroup titsD).subtype).map
       titsD.subtype = (Subgroup.center titsS).map titsS.subtype := by
-    rw [map_center_map_subtype, hP, subgroupOf_map_titsD titsS_le_titsD]
+    rw [LocalAnalysis.GorensteinLyons.SteinbergBK.map_center_map_subtype_eq, hP, subgroupOf_map_titsD titsS_le_titsD]
   have hH' : titsH.subgroupOf titsD = Subgroup.centralizer
       (((Subgroup.center (P : Subgroup titsD)).map (P : Subgroup titsD).subtype :
         Subgroup titsD) : Set titsD) := by
@@ -115,7 +108,7 @@ theorem titsModelEquiv
   have e' := e.trans (CFSG.LieType.BorelTits.derivedCentralQuotientEquiv _
     ((MulEquiv.subgroupCongr (reeFixedGroup_eq_map_reeFixed ReeTag.F4 K 0)).trans
       ((reeFixed ReeTag.F4 K 0).equivMapOfInjective _ Subtype.val_injective).symm))
-  exact ⟨e'.trans (((QuotientGroup.quotientMulEquivOfEq (center_commutator_reeFixed hK2)).trans
+  exact ⟨e'.trans (((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2)).trans
     QuotientGroup.quotientBot).trans titsDerivedIso)⟩
 
 theorem AT_Tits_model_Schreier

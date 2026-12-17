@@ -19,10 +19,6 @@ namespace Data
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem B₆_eq_oTwo (d : Data G h) :
-    d.B₆ = oTwo (normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G)) :=
-  pCore_map_eq_oTwo _
-
 theorem Hyp.FB₃_le_normalizer_F (hd : d.Hyp) : d.F ⊔ d.B₃ ≤ normalizer (d.F : Set G) :=
   sup_le le_normalizer hd.B₃_le_normalizer_F
 
@@ -109,7 +105,7 @@ theorem Hyp.exists_mul_B₆_of_mem_normalizer (hGMS : GMSK.GMSUnitarySharpKRankO
     exact mem_lift_of_proj_mem hob
   rw [← map_mul, proj_eq_proj_iff] at hgco
   change g⁻¹ * (c * s₀) ∈ d.F at hgco
-  have hfB : (g⁻¹ * (c * s₀))⁻¹ ∈ d.B₆ := hd.FB₃_le_B₆ hGMS (mem_sup_left (inv_mem hgco))
+  have hfB : (g⁻¹ * (c * s₀))⁻¹ ∈ d.B₆ := hd.FB₃_le_B₆ hGMS (Subgroup.mem_sup_left (inv_mem hgco))
   exact ⟨c, Subgroup.mem_inf.2 ⟨hd.normalizer_B₁_le hc.1, hc.2⟩, s₀ * (g⁻¹ * (c * s₀))⁻¹,
     mul_mem hs₀ hfB, by group⟩
 
@@ -150,7 +146,7 @@ theorem Hyp.exists_A₃_equiv (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
       (θ (QuotientGroup.mk a) : Bar d.F) = proj d.F ⟨a, hd.A₃_le_normalizer_F hGMS a.2⟩ := by
   let θ₀ : d.A₃ →* YB d :=
     { toFun := fun a => ⟨proj d.F ⟨a, hd.A₃_le_normalizer_F hGMS a.2⟩,
-        proj_mem_bar (mem_sup_right a.2)⟩
+        proj_mem_bar (Subgroup.mem_sup_right a.2)⟩
       map_one' := by
         apply Subtype.ext
         change proj d.F ⟨1, _⟩ = 1
@@ -170,9 +166,9 @@ theorem Hyp.exists_A₃_equiv (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
       exact Subtype.ext (proj_eq_one_iff.2 (Subgroup.mem_inf.1 e).1)
   have hsurj : Function.Surjective θ₀ := by
     rintro ⟨y, hy⟩
-    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := exists_proj_of_mem_bar hy
+    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hy
     obtain ⟨y₁, hy₁, a, ha, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer (hd.A₃_le_normalizer_F hGMS) hx
+      ABGTheoremB.exists_mul_of_mem_sup (hd.A₃_le_normalizer_F hGMS) hx
     refine ⟨⟨a, ha⟩, Subtype.ext ?_⟩
     change proj d.F ⟨a, _⟩ = proj d.F ⟨y₁ * a, hxN⟩
     rw [proj_eq_proj_iff]
@@ -224,7 +220,7 @@ theorem Hyp.exists_B₆_hom (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     intro q
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective q
     have haY : proj d.F ⟨a, hd.A₃_le_normalizer_F hGMS a.2⟩ ∈ YB d :=
-      proj_mem_bar (mem_sup_right a.2)
+      proj_mem_bar (Subgroup.mem_sup_right a.2)
     obtain ⟨o, ho, hot⟩ := h4 _ haY
     obtain ⟨s₀, rfl⟩ := proj_surjective o
     have hs₀ : (s₀ : G) ∈ d.B₆ := by

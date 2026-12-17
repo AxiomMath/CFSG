@@ -47,3 +47,22 @@ structure L1Rep (ρ : Γ →* SL(3, F)) : Prop where
 end Base
 
 end CFSG.Quasithin.RonanG25
+
+end
+
+namespace CFSG.Quasithin.RonanG25
+open CFSG.Quasithin
+open CFSG.Quasithin.SL3Model
+open scoped MatrixGroups Matrix
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] [CharP F 2] in
+public theorem ablk_dualHom_blk (N : SL(2, F)) :
+    ablk (dualHom F 3 (CFSG.Quasithin.SL3Model.blk N)) =
+      ((N⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ := by
+  rw [dualHom_apply, ← map_inv CFSG.Quasithin.SL3Model.blk N]
+  generalize (N⁻¹ : SL(2, F)) = P
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ablk, slT_coe, blk_coe]
+
+end CFSG.Quasithin.RonanG25

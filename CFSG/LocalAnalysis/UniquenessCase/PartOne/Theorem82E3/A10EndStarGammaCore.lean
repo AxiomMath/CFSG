@@ -109,7 +109,7 @@ theorem eq_bot_of_glbCore_eq_top
     rw [eq_top_iff, ← hgen]
     simpa using glbCore_le_normalizer_thetaClosure (p := p) (k := 1) hp le_rfl hA hbal1
   have hθbot : thetaClosure p 1 A = ⊥ := by
-    have hle := CFSG.le_pPrimeCore_of_normal_coprime (p := p)
+    have hle := ComponentInitial.le_pPrimeCore (p := p)
       (Subgroup.normalizer_eq_top_iff.mp hnormθ) hcopθ
     rw [hcore] at hle
     exact le_bot_iff.mp hle

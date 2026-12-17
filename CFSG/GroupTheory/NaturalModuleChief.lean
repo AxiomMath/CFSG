@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.AschbacherBlock
 import CFSG.CGT.PushingUpLit.Glue.BlockInX
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -90,7 +92,7 @@ private theorem not_commutator_shortU_le_shortC_of_isNaturalSLTwoModule_nmc {B :
     have h1 := congrFun hh (1 : Fin 2)
     rw [Pi.single_eq_same, Pi.zero_apply] at h1
     exact one_ne_zero h1
-  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq_of_ne_zero (F := GaloisField 2 n) hv hw
+  obtain ⟨A, hA⟩ := exists_SL_mulVec_eq (F := GaloisField 2 n) hv hw
   have h := hfix A (Pi.single (M := F2) (0 : Fin 2) (1 : F2 0))
   rw [hA] at h
   have h1 := congrFun h (1 : Fin 2)
@@ -153,7 +155,7 @@ private theorem not_commutator_shortU_le_shortC_of_isNaturalAltModule_nmc {B : T
   have hbc : b ≠ c := by
     intro hh; have := congrArg Fin.val hh; simp [b, c] at this
   have hσ : Equiv.swap a b * Equiv.swap b c ∈ alternatingGroup (Fin (2 * n + 1)) :=
-    swap_mul_swap_mem_alternatingGroup hab hbc
+    swap_mul_swap_even hab hbc
   have hv : ∑ i, pairVec a b i = 0 :=
     (mem_evenWeight_iff (pairVec a b)).mp (pairVec_mem_evenWeight a b)
   have hfixσ := hfix (Equiv.swap a b * Equiv.swap b c) hσ (pairVec a b) hv

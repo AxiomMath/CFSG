@@ -10,20 +10,10 @@ namespace CFSG.Quasithin.RonanH49
 open CFSG.Quasithin CFSG.Quasithin.H.L3Wr
 open scoped Matrix
 
-theorem orb_det_mat_ne_zero (g : ↥SL32) : (mat g).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp g.1.isUnit).ne_zero
-
 theorem orb_mem_img {g : MulAut WMod} : g ∈ img ↔ ∃ γ, rho γ = g :=
   MonoidHom.mem_range
 
-theorem orb_toAdd_eW (i j : Fin 3) : Multiplicative.toAdd (eW i j) = Matrix.single i j 1 := rfl
-
 theorem orb_toAdd_yW : Multiplicative.toAdd yW = Matrix.single 0 1 1 + Matrix.single 1 0 1 := rfl
-
-theorem orb_toAdd_dWd : Multiplicative.toAdd dWd = 1 := by
-  show (Matrix.single 0 0 1 + Matrix.single 1 1 1 + Matrix.single 2 2 1 :
-    Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1
-  decide +kernel
 
 @[expose] def orbKerCard (X : Matrix (Fin 3) (Fin 3) (ZMod 2)) : ℕ :=
   (Finset.univ.filter fun v : Fin 3 → ZMod 2 => X *ᵥ v = 0).card
@@ -110,11 +100,11 @@ theorem orb_cover_of_normal {v : WMod} {P Q : Matrix (Fin 3) (Fin 3) (ZMod 2)}
   rcases orb_diag_normal_form D hD with
     ⟨p, hp, q, hq, h⟩ | ⟨p, hp, q, hq, h⟩ | ⟨p, hp, q, hq, h⟩
   · exact Or.inl (orb_exists_img_of_eq (hPp p hp) (hQq q hq)
-      (by rw [orb_toAdd_eW]; exact orb_mat_of_normal hX h))
+      (by rw [H.L3Wr.toAdd_eW]; exact orb_mat_of_normal hX h))
   · exact Or.inr (Or.inl (orb_exists_img_of_eq (hPp p hp) (hQq q hq)
       (by rw [orb_toAdd_yW]; exact orb_mat_of_normal hX h)))
   · exact Or.inr (Or.inr (orb_exists_img_of_eq (hPp p hp) (hQq q hq)
-      (by rw [orb_toAdd_dWd]; exact orb_mat_of_normal hX h)))
+      (by rw [toAdd_dWd]; exact orb_mat_of_normal hX h)))
 
 theorem orbit_cover (v : WMod) (hv : v ≠ 1) :
     (∃ g ∈ img, g (eW 0 0) = v) ∨ (∃ g ∈ img, g yW = v) ∨ (∃ g ∈ img, g dWd = v) := by
@@ -133,8 +123,8 @@ theorem not_orbit_x_y : ¬ ∃ g ∈ img, g (eW 0 0) = yW := by
   rintro ⟨g, hg, h⟩
   obtain ⟨γ, rfl⟩ := orb_mem_img.mp hg
   have h' := congrArg Multiplicative.toAdd h
-  rw [toAdd_rho, orb_toAdd_eW, orb_toAdd_yW] at h'
-  have hk := orb_kerCard_mul_mul (orb_det_mat_ne_zero γ.1) (orb_det_mat_ne_zero γ.2)
+  rw [toAdd_rho, H.L3Wr.toAdd_eW, orb_toAdd_yW] at h'
+  have hk := orb_kerCard_mul_mul (H.L3Wr.det_mat_ne_zero γ.1) (H.L3Wr.det_mat_ne_zero γ.2)
     (Matrix.single 0 0 1)
   rw [h', orb_kerCard_yX, orb_kerCard_E00] at hk
   omega
@@ -143,8 +133,8 @@ theorem not_orbit_x_d : ¬ ∃ g ∈ img, g (eW 0 0) = dWd := by
   rintro ⟨g, hg, h⟩
   obtain ⟨γ, rfl⟩ := orb_mem_img.mp hg
   have h' := congrArg Multiplicative.toAdd h
-  rw [toAdd_rho, orb_toAdd_eW, orb_toAdd_dWd] at h'
-  have hk := orb_kerCard_mul_mul (orb_det_mat_ne_zero γ.1) (orb_det_mat_ne_zero γ.2)
+  rw [toAdd_rho, H.L3Wr.toAdd_eW, toAdd_dWd] at h'
+  have hk := orb_kerCard_mul_mul (H.L3Wr.det_mat_ne_zero γ.1) (H.L3Wr.det_mat_ne_zero γ.2)
     (Matrix.single 0 0 1)
   rw [h', orb_kerCard_one, orb_kerCard_E00] at hk
   omega
@@ -153,8 +143,8 @@ theorem not_orbit_y_d : ¬ ∃ g ∈ img, g yW = dWd := by
   rintro ⟨g, hg, h⟩
   obtain ⟨γ, rfl⟩ := orb_mem_img.mp hg
   have h' := congrArg Multiplicative.toAdd h
-  rw [toAdd_rho, orb_toAdd_yW, orb_toAdd_dWd] at h'
-  have hk := orb_kerCard_mul_mul (orb_det_mat_ne_zero γ.1) (orb_det_mat_ne_zero γ.2)
+  rw [toAdd_rho, orb_toAdd_yW, toAdd_dWd] at h'
+  have hk := orb_kerCard_mul_mul (H.L3Wr.det_mat_ne_zero γ.1) (H.L3Wr.det_mat_ne_zero γ.2)
     (Matrix.single 0 1 1 + Matrix.single 1 0 1)
   rw [h', orb_kerCard_one, orb_kerCard_yX] at hk
   omega

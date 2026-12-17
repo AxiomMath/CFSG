@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFieldCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -15,29 +19,12 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U (barEq barEq_apply map_bar_fmap exists_fmap_of_bar
   fmap_injective eq_one_of_odd_of_fix fix_fixedField_of_fix_circle)
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF
-  signMat reflGL reflGL_mem rotGL rotGL_mem rotMat_neg_one_zero rotMat_apply_left
-  commutatorElement_reflGL_rotGL isSubnormal_subgroupOf_of_normalizes mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL orthComponentData OrthNF signMat
+  reflGL reflGL_mem rotGL rotGL_mem rotMat_neg_one_zero rotMat_apply_left
+  commutatorElement_reflGL_rotGL isSubnormal_subgroupOf_of_normalizes)
 open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {d : ℕ}
-
-theorem two_ne_zero_fixedField (hp2 : p ≠ 2) : ringChar h.fixedField ≠ 2 := by
-  have := h.charP
-  have h2K : (2 : K) ≠ 0 := by
-    intro e
-    have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-    rw [CharP.cast_eq_zero_iff K p] at e'
-    have := Nat.le_of_dvd (by norm_num) e'
-    have := h.prime.two_le
-    exact hp2 (by omega)
-  have h2F : (2 : h.fixedField) ≠ 0 := fun e => h2K (by
-    have h1 : ((1 + 1 : h.fixedField) : K) = 1 + 1 := by rw [Subfield.coe_add, Subfield.coe_one]
-    rw [← one_add_one_eq_two] at e ⊢
-    rw [← h1, e, Subfield.coe_zero])
-  exact fun e => h2F (by
-    have := ringChar.spec h.fixedField 2
-    exact_mod_cast (this.2 (by rw [e])))
 
 theorem field_fix_of_components (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : Fin d → h.fixedField}
     (hwF : ∀ i, wF i ≠ 0) (hd3 : 3 ≤ d) (hexc : ¬ (Nat.card h.fixedField = 3 ∧ d ≤ 4))
@@ -101,7 +88,7 @@ theorem field_fix_of_components (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : Fin d
     rw [mem_subgroupOf] at hY ⊢
     exact conj_mem_omegaF h hwF hgI hc' hY
   obtain ⟨hle, hsub⟩ := isSubnormal_map_fixedH hinj hB φ hφt hF1 hF2
-  obtain ⟨hperf, m, L, hsup, hL⟩ := orthComponentData (two_ne_zero_fixedField h hp2) hd3
+  obtain ⟨hperf, m, L, hsup, hL⟩ := orthComponentData (GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2) hd3
     (diagGL hwF) (diagGL_transpose hwF) hexc
   set L' := fun i => (L i).map (iotaF h) with hL'
   have hL'le : ∀ i, L' i ≤ matrixDerived (oQ (diagGL (wK_ne_zero h hwF))) := fun i =>
@@ -129,9 +116,9 @@ theorem field_fix_of_components (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) {wF : Fin d
       simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
       rw [← hxx, ← hll]
     have hc := commute_of_mem_pPrimeCore ((map_mono hLF).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change _ * conjProjH (matrixDerived (oQ (diagGL (wK_ne_zero h hwF)))) Y * _ =
       conjProjH (matrixDerived (oQ (diagGL (wK_ne_zero h hwF)))) Y
     rw [hc, mul_inv_cancel_right]
@@ -259,6 +246,6 @@ theorem field_oddCoreIn_eq_bot (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hd : 5 ≤ 
       rw [e3, ha0, neg_zero]
   have hτF := fix_fixedField_of_fix_circle h hp2 hcirc
   have hτ1 : τ = 1 := eq_one_of_odd_of_fix h hodd hτm fun c hc => hτF ⟨c, hc⟩
-  exact eq_one_of_odd_of_sq hodd (kappa_sq_eq_one_of_diag h2 (wK_ne_zero h hw0) hτ1 hdiag)
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq hodd (kappa_sq_eq_one_of_diag h2 (wK_ne_zero h hw0) hτ1 hdiag)
 
 end CFSG.ComponentClassification.Burgoyne.O

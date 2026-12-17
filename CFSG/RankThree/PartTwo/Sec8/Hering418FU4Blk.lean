@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4Inner
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FU4Tr
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -11,10 +10,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -37,11 +34,11 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate7233Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -119,7 +116,7 @@ open CFSG.RankThree.PartOne.KFU (det_diagU)
 theorem bar_mul_self_of_pow_three (h : UnitaryFieldData 2 f K) (h3 : 3 ∣ 2 ^ f + 1) {c : Kˣ}
     (hc : c ^ 3 = 1) : h.bar (c : K) * (c : K) = 1 := by
   have hc' : (c : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  exact CFSG.RankThree.PartOne.KCUnitaryPlane.bar_eq_inv_of_pow_eq_one h h3 hc'
+  exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h h3 hc'
 
 theorem bar_inv_mul_inv (h : UnitaryFieldData 2 f K) {c : Kˣ} (hc : h.bar (c : K) * (c : K) = 1) :
     h.bar ((c⁻¹ : Kˣ) : K) * ((c⁻¹ : Kˣ) : K) = 1 := by
@@ -252,7 +249,7 @@ theorem blockData_A (h : UnitaryFieldData 2 f K) (hf2 : 2 ≤ f) (h3 : 3 ∣ 2 ^
       funext i
       fin_cases i <;> simp
   exact ⟨blk3SU h, blk3SU h, hNC, hNC, by rw [sup_idem]; exact hcomm,
-    normal_subgroupOf_of_commutator_le hcomm, normal_subgroupOf_of_commutator_le hcomm, hq', hq',
+    LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hcomm, LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hcomm, hq', hq',
     hy, hy⟩
 
 end TypeA
@@ -348,7 +345,7 @@ theorem blockData_B (h : UnitaryFieldData 2 f K) (hf2 : 2 ≤ f) (h3 : 3 ∣ 2 ^
       funext i
       fin_cases i <;> simp
   exact ⟨blkSU2 f K, blkSU2 f K, hNC, hNC, by rw [sup_idem]; exact hcomm,
-    normal_subgroupOf_of_commutator_le hcomm, normal_subgroupOf_of_commutator_le hcomm, hq, hq,
+    LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hcomm, LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hcomm, hq, hq,
     hy, hy⟩
 
 end TypeB

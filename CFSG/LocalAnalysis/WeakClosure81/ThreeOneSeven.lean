@@ -59,7 +59,7 @@ theorem card_mem_of_le_alternatingGroup_seven
     rw [← hKi]
     exact (Subgroup.card_map_of_injective (K := K) (f := (MulAut.conj g).toMonoidHom)
       (MulAut.conj g).injective).symm
-  rw [hcard, card_Z hi]
+  rw [hcard, H23P4.card_lat_a7 hi]
   interval_cases i <;> decide
 
 theorem isL3_of_card_eq_168
@@ -71,7 +71,7 @@ theorem isL3_of_card_eq_168
     rw [← hKi]
     exact (Subgroup.card_map_of_injective (K := K) (f := (MulAut.conj g).toMonoidHom)
       (MulAut.conj g).injective).trans h168
-  rw [card_Z hi] at hcardZ
+  rw [H23P4.card_lat_a7 hi] at hcardZ
   have hcases : i = 8 ∨ i = 9 := by
     interval_cases i <;> simp_all [List.getD]
   rcases hcases with rfl | rfl

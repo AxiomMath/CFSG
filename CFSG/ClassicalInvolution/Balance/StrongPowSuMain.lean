@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.StrongPowSu
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalancePow
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,7 +18,7 @@ theorem strongLocalTwoBalanceToralPowOn_PSU_two :
   have hn : 3 ≤ n := hadm.2.2.1
   obtain ⟨e', -⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq h5
+    card_K h5
   set ψ' : Su (GaloisField p (2 * e)) p e n →* X := ψ.comp e'.symm.toMonoidHom with hψ'
   have hker' : ψ'.ker ≤ Subgroup.center (Su (GaloisField p (2 * e)) p e n) := by
     intro x hx

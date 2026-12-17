@@ -45,7 +45,7 @@ theorem card_sylowLs
     {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) {p : ℕ} (hp : p = 7 ∨ p = 13)
     {Y : Subgroup G} (hYL : Y ≤ Ls s) (hY : Nat.card Y = p) :
     Nat.card (Y.subgroupOf (Ls s)) = p ^ (Nat.card (Ls s)).factorization p := by
-  rw [card_subgroupOf_of_le hYL, hY, M.card_Ls hs hs1]
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hYL, hY, M.card_Ls hs hs1]
   rcases hp with rfl | rfl
   · rw [factorization_29120_seven, pow_one]
   · rw [factorization_29120_thirteen, pow_one]
@@ -73,15 +73,15 @@ theorem sylowLs_props
   have hnorm : ∀ x : X, (∀ y ∈ Y, (x : G) * y * (x : G)⁻¹ ∈ Y) →
       x ∈ Subgroup.normalizer ((P : Subgroup X) : Set X) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
     rw [hmemP] at hy ⊢
     exact hx _ hy
   set N := Subgroup.normalizer ((P : Subgroup X) : Set X)
   have hPN : ((P : Subgroup X).subgroupOf N).Normal := Subgroup.normal_in_normalizer
   have hQcard : Nat.card (N ⧸ (P : Subgroup X).subgroupOf N) = (p - 1) / 3 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup ((P : Subgroup X).subgroupOf N)
-    rw [hN, card_subgroupOf_of_le Subgroup.le_normalizer, P.card_eq_multiplicity,
-      ← (M.card_sylowLs hs hs1 hp hYL hY), card_subgroupOf_of_le hYL, hY] at h
+    rw [hN, GH74.GLS.TwoThin.card_subgroupOf_eq Subgroup.le_normalizer, P.card_eq_multiplicity,
+      ← (M.card_sylowLs hs hs1 hp hYL hY), GH74.GLS.TwoThin.card_subgroupOf_eq hYL, hY] at h
     have hp0 : 0 < p := hpp.pos
     rw [mul_comm] at h
     exact (Nat.eq_of_mul_eq_mul_right hp0 h).symm
@@ -143,7 +143,7 @@ theorem exists_conj_three
         rw [Subgroup.zpowers_le]
         exact M.cel_mem_Ls hs
       let P0 : Sylow 7 X := Sylow.ofCard (M.B7.subgroupOf X) (by
-        rw [card_subgroupOf_of_le hB7L, M.card_B7, M.card_Ls hs hs1, factorization_29120_seven,
+        rw [GH74.GLS.TwoThin.card_subgroupOf_eq hB7L, M.card_B7, M.card_Ls hs hs1, factorization_29120_seven,
           pow_one])
       refine ⟨P0, fun y hy => ?_⟩
       have hy' : (y : G) ∈ M.B7 := Subgroup.mem_subgroupOf.mp hy

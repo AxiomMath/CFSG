@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesSign
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -93,11 +94,6 @@ theorem sec8t84g6_U_le_KD [Finite G] {K U : Subgroup G} {γ y k₀ c : G}
       rw [← hdK k₀⁻¹ (Subgroup.inv_mem _ hk₀)]
     _ = (v⁻¹ * k₀ * v) * k₀⁻¹ * d := by group
 
-theorem sec8t84g6_pow_odd_of_sq {u : G} (hu : u * u = 1) {m : ℕ} (hm : Odd m) : u ^ m = u := by
-  obtain ⟨j, rfl⟩ := hm
-  have h2 : u ^ 2 = 1 := by rw [pow_two]; exact hu
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-
 theorem sec8t84g6_dec_sq {K D : Subgroup G} (hKD : ∀ k ∈ K, ∀ d ∈ D, k * d = d * k)
     (hZ : ∀ z ∈ K ⊓ D, Odd (orderOf z)) {u k d : G} (hk : k ∈ K) (hd : d ∈ D) (hu : u = k * d)
     (hu2 : u * u = 1) : ∃ k' ∈ K, ∃ d' ∈ D, d' * d' = 1 ∧ u = k' * d' := by
@@ -117,7 +113,7 @@ theorem sec8t84g6_dec_sq {K D : Subgroup G} (hKD : ∀ k ∈ K, ∀ d ∈ D, k *
       rw [← pow_add, ← two_mul, pow_mul, pow_two]
     rw [h3, hmdef, pow_orderOf_eq_one]
   · rw [← hkd.mul_pow, ← hu]
-    exact (sec8t84g6_pow_odd_of_sq hu2 hm).symm
+    exact (pow_odd_of_mul_self hu2 hm).symm
 
 theorem sec8t84g6_pair {K D : Subgroup G} (hKD : ∀ k ∈ K, ∀ d ∈ D, k * d = d * k)
     (hZ : ∀ z ∈ K ⊓ D, Odd (orderOf z)) {k₁ k₂ d₁ d₂ : G} (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)

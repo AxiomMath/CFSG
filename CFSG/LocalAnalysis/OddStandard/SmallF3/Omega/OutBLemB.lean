@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBLemD
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
 public import TauCeti.GroupTheory.OrderOfElement.PPart
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,7 +23,7 @@ theorem aor_odd_mem_sup [Finite G] {H M W : Subgroup G} (hMH : M ≤ H)
     have hwm : m * w = w * m := (Subgroup.mem_centralizer_iff.mp hw) m hm
     rw [← hwm, mul_inv_cancel_right]
     exact hm
-  obtain ⟨m, hmM, c, hcCent, hy_eq⟩ := aor_exists_mul_of_mem_sup hCentNorm hin
+  obtain ⟨m, hmM, c, hcCent, hy_eq⟩ := mem_sup_of_normalizes hCentNorm hin
   have hmH : m ∈ H := hMH hmM
   have hcH : c ∈ H := by
     have hc_eq : c = m⁻¹ * y := by rw [hy_eq]; group

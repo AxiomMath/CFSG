@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Sylow
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35NaturalGL42Fix
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -11,19 +12,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Q35Natural
 
 variable {Γ : Type*} [Group Γ] [Finite Γ] {Z N : Subgroup Γ}
 
-private instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
-
 private instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by decide⟩
-
-private lemma orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 :=
-  (orderOf_eq_iff (by norm_num)).mpr ⟨by decide, by decide⟩
-
-private lemma four_dvd_of_two_pow_modEq_one {j : ℕ} (h : 2 ^ j ≡ 1 [MOD 5]) : 4 ∣ j := by
-  have hz : (2 : ZMod 5) ^ j = 1 := by
-    have h' := (ZMod.natCast_eq_natCast_iff (2 ^ j) 1 5).mpr h
-    simpa only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using h'
-  have hd := orderOf_dvd_of_pow_eq_one hz
-  rwa [orderOf_two_zmod_five] at hd
 
 private lemma le_of_pow_two_dvd_five_mul_pow {d k : ℕ} (h : 2 ^ d ∣ 5 * 2 ^ k) : d ≤ k := by
   have hcop : Nat.Coprime (2 ^ d) 5 :=

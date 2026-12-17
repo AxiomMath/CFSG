@@ -76,7 +76,7 @@ theorem r18_7b_of_bot (hx : DataExt D) (h61 : UC6.R6_1 D) (h126 : R126 D)
     · exact hh
     · exact absurd hh h18_4
   have hU : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le h.hL.1.1.le) hUL
   have h1223 := twelve_twentyThree_one D hx h61 h126 h111 h.hyp125 hV₀ h.hL.1.1 h.hL.1.2.2 hL1 hU
   have hlt := (h.hyp125.mBarGT_iff_lt_mBar _).1 hgt
@@ -131,7 +131,7 @@ theorem eighteen_one_four_max (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hNi : ¬ normalizer (E3.wClos V i D.T : Set G) ≤ D.M :=
     not_normalizer_wClos_le_of_no_calO1 D hx h61 h127 h1114 h126 h.hyp125 hV₀
       (hkr _ hlt') hlt' (hno _ hlt')
-  have hVT := TwelveTwentyTwo.le_T_of_hyp125 h.hyp125
+  have hVT := s15_13A_le_T h.hyp125
   have hW0 : E3.wClos V 0 D.T ≠ ⊥ := E3.wClos_ne_bot hV hVT (by omega)
   have hW02 : IsPGroup 2 (E3.wClos V 0 D.T) :=
     (TwelveTwentyTwo.isPGroup_T D).to_le (E3.wClos_le 0 D.T)
@@ -148,7 +148,7 @@ theorem eighteen_one_four_max (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   rw [Subgroup.commutator_comm] at hC
   have hR : CFSG.Quasithin.twoResidual H ≤ centralizer (E3.cClos V i D.T : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hC
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hNi
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 hNi
   apply hO2 H hH g hgM
   rw [oUpperTwo_eq_twoResidual]
   exact TwelveTwentyTwo.le_conjSubgroup_of_le_centralizer_cClos h.hyp125 hV₀ (by omega) hR hgN

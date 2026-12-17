@@ -11,6 +11,9 @@ public import CFSG.GroupTheory.SylowNormalElements
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -99,7 +102,7 @@ private theorem E_le_centralizer_of_inverting (D : Data G) (hUZ : D.U = D.Z)
     intro t ht
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
+    exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
   have hC_le : C ≤ D.M := inf_le_left
   have htC : t ∈ C :=
     CFSG.GroupTheory.mem_of_normal_of_isSylowOf (M := D.M) (K := C) (P := D.T)
@@ -189,7 +192,7 @@ theorem inf_map_conj_eq_bot_of_gamma_le (D : Data G) (h63 : UC6.R6_3 D) (hUZ : D
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeven.normalizer_le_of_uniqueMax_le D hEU
       (hE₀Q.trans hQR) hR.le
   have hRtop : CFSG.ABGLocalTools.IsSylowOf q R ⊤ :=
-    uc22p22q_isSylowOf_top_of_normalizer hR hNR
+    RankThreeUC.isSylowOf_top_of_normalizer_le hR hNR
   have hRidx : ¬ q ∣ R.index := by
     have h := (CFSG.ABGLocalTools.isSylowOf_iff.1 hRtop).2.2
     rwa [Subgroup.relIndex_top_right] at h

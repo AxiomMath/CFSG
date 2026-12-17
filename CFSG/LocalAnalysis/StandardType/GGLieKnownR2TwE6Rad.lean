@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.TwistedE6.Unipotent
 public import CFSG.LieType.Steinberg.TwistedE6.Roots
 public import CFSG.LieType.Steinberg.Exceptional.Fields
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -28,19 +29,13 @@ open scoped commutatorElement
     {k : Type} [Field k] (θ : k →+* k) : Subgroup (fixedGroup k θ) :=
   ggSub (twistedDatum k θ) {γ | γ ∈ (twistedDatum k θ).roots ∧ 2 ≤ γ twE6Last}
 
-private theorem teRad_f4_level_le_two :
+public theorem teRad_f4_level_le_two :
     ∀ v ∈ rootFinset Tag.F4, v twE6Last ≤ 2 := by decide +kernel
 
 private theorem teRad_f4_level_ge_neg_two :
     ∀ v ∈ rootFinset Tag.F4, -2 ≤ v twE6Last := by decide +kernel
 
-private theorem teRad_alpha_level : twE6Alpha twE6Last = 2 := by decide +kernel
-
-private theorem teRad_level_smul_add {ι : Type} (i : ι) (a b : ℕ)
-    (γ δ : ι → ℤ) :
-    (a • γ + b • δ) i = (a : ℤ) * γ i + (b : ℤ) * δ i := by
-  simp only [Pi.add_apply, Pi.smul_apply]
-  rw [nsmul_eq_mul, nsmul_eq_mul]
+public theorem teRad_alpha_level : twE6Alpha twE6Last = 2 := by decide +kernel
 
 private theorem teRad_level_neg {ι : Type} (i : ι) (γ : ι → ℤ) :
     (-γ) i = -γ i := rfl
@@ -66,7 +61,7 @@ private theorem teRad_level_ge_neg_two
   have hmem : γ ∈ rootFinset Tag.F4 := mem_rootFinset.2 hγ'
   simpa [teRad_last] using teRad_f4_level_ge_neg_two γ hmem
 
-private theorem teRad_two_smul_notMem
+public theorem teRad_two_smul_notMem
     {k : Type} [Field k] (θ : k →+* k) {γ : Fin (twistedDatum k θ).rank → ℤ}
     (hγ : γ ∈ (twistedDatum k θ).roots) : 2 • γ ∉ (twistedDatum k θ).roots :=
   two_smul_notMem_roots (twistedDatum k θ).isFiniteType
@@ -125,7 +120,7 @@ private theorem teRad_commute_of_level_sum
       rintro ε ⟨hε, a, b, ha, hb, rfl⟩
       have hlevel : (a • δ + b • γ) (teRad_last θ) =
           (a : ℤ) * (δ (teRad_last θ)) + (b : ℤ) * (γ (teRad_last θ)) :=
-        teRad_level_smul_add (teRad_last θ) a b δ γ
+        teNV_apply_nsmul_add (teRad_last θ) a b δ γ
       have h3 : 3 ≤ (a • δ + b • γ) (teRad_last θ) := by
         rw [hlevel]
         have ha1 : (1 : ℤ) ≤ a := by exact_mod_cast ha
@@ -137,7 +132,7 @@ private theorem teRad_commute_of_level_sum
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at hc
     exact commutatorElement_eq_one_iff_commute.1 hc
 
-private theorem teRad_cen_le_centralizer_rad
+public theorem teRad_cen_le_centralizer_rad
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
     twE6Cen θ ≤ Subgroup.centralizer ((twE6Rad θ : Subgroup _) : Set (fixedGroup k θ)) := by
   refine iSup₂_le fun δ hδ x hx => ?_
@@ -183,7 +178,7 @@ private theorem teRad_commutator_mem_cen
       obtain ⟨a, b, ha, hb, rfl⟩ := hε.2
       refine le_iSup₂_of_le (a • δ + b • γ) ⟨hε.1, ?_⟩ le_rfl
       change 2 ≤ (a • δ + b • γ) (teRad_last θ)
-      rw [teRad_level_smul_add (teRad_last θ) a b δ γ]
+      rw [teNV_apply_nsmul_add (teRad_last θ) a b δ γ]
       have ha1 : (1 : ℤ) ≤ a := by exact_mod_cast ha
       have hb1 : (1 : ℤ) ≤ b := by exact_mod_cast hb
       nlinarith
@@ -296,9 +291,43 @@ theorem twE6_commutator_rad_le_cen
       exact mul_mem ((Subgroup.mem_normalizer_iff.1 (hN hx.1) _).1 hx'.2) hx.2⟩)
   exact h.2
 
-theorem twE6Cen_le_centralizer_rad
-    {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) :
-    twE6Cen θ ≤ Subgroup.centralizer ((twE6Rad θ : Subgroup _) : Set (fixedGroup k θ)) :=
-  teRad_cen_le_centralizer_rad θ hθ
+end CFSG.StandardType.LieKnownR2.Short
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.StandardType
+open CFSG.LieType.RootSystem
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem form_toRat_twE6Alpha (v : Fin (Tag.rank .F4) → ℤ) :
+    form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat v) (toRat twE6Alpha) =
+      symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) twE6Last *
+        (v twE6Last : ℚ) := by
+  rw [form_comm, form_eq_sum]
+  have hsingle : ∀ l : Fin (Tag.rank .F4),
+      form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat twE6Alpha)
+        (Pi.single l 1) =
+      symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) l *
+        (coroot (Tag.cartan .F4) l twE6Alpha : ℚ) := by
+    intro l
+    rw [form_single_right, coroot_apply]
+    congr 1
+    push_cast
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [toRat_apply]
+  have hcor : ∀ l : Fin (Tag.rank .F4),
+      coroot (Tag.cartan .F4) l twE6Alpha = if l = twE6Last then 1 else 0 := by
+    intro l
+    fin_cases l <;> decide
+  simp only [hsingle, hcor]
+  rw [Finset.sum_eq_single twE6Last]
+  · simp [toRat_apply, mul_comm]
+  · intro l _ hl
+    rw [ite_eq_right hl]
+    ring
+  · intro h
+    exact absurd (Finset.mem_univ twE6Last) h
 
 end CFSG.StandardType.LieKnownR2.Short

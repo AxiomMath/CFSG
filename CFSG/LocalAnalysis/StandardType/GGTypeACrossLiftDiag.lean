@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeACompatDiagCompat
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNode
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -14,13 +15,6 @@ private theorem ggDiagConj_eq_conjSL_diagGL {m : ℕ} {F : Type} [Field F]
     ggDiagConj h s = InnerDiagA.conjSL (InnerDiagA.diagGL h) s := by
   apply Subtype.ext
   rw [coe_ggDiagConj, InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL, InnerDiagA.coe_diagGL_inv]
-
-private theorem conjSL_eq_slConjugation {m : ℕ} {F : Type} [Field F]
-    (A : GL (Fin (m + 1)) F) (s : SpecialLinearGroup (Fin (m + 1)) F) :
-    InnerDiagA.conjSL A s =
-      CatalogueBHigherLinearAction.slConjugation (m + 1) F A s := by
-  apply Subtype.ext
-  rw [InnerDiagA.coe_conjSL, CatalogueBHigherLinearAction.slConjugation_matrix]
 
 private theorem slConjugation_conj_field {m : ℕ} {F : Type} [Field F]
     (A : GL (Fin (m + 1)) F) (σ : F ≃+* F) (Y : GL (Fin (m + 1)) F) :

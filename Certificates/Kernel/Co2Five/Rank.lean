@@ -27,7 +27,7 @@ theorem lineDiff_eq {r i : Nat} (hr : r < 2) (hi : i < 2300) (hlt : lineK r i < 
     · exact arr_eq (r := 1) (by norm_num)
   unfold co2LineDiff lineDiffK
   have hk : pg 12 (CFSG.KS.mask 12) (Co2FiveTxt.F r) i = lineK r i := rfl
-  rw [e, CFSG.KC.Misc.PairCount.unpack_get hi, hk, V_get hlt, V_get hi]
+  rw [e, CFSG.KS.SporSch.unpack_getT hi, hk, V_get hlt, V_get hi]
 
 theorem rankOf_eq {r : Nat} (hr : r < 2) (hlt : ∀ i < 2300, lineK r i < 2300)
     (idx dual : List Nat) : co2RankCheckOf r idx dual = rankOfK r idx dual := by

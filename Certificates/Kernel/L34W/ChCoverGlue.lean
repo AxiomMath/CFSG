@@ -4,6 +4,8 @@ public import Certificates.Kernel.L34W.ChCover
 public import Certificates.Kernel.L34W.Glue
 public import CFSG.Certificates.Kernel.L34W.ChCoverSound
 import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
+import CFSG.Certificates.Kernel.L34ScanSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -20,7 +22,7 @@ theorem kap1 : kapOf 1 = ((1 : ZMod 4), (0 : ZMod 4)) := rfl
 
 theorem frame4_true : frame4OK = true := by
   have h := ch6136_f4
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   unfold frame4OK
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [frM_eq (by norm_num : 0 < 3), frM_eq (by norm_num : 1 < 3), kap0, kap1,
@@ -29,7 +31,7 @@ theorem frame4_true : frame4OK = true := by
 
 theorem act4_true : act4OK = true := by
   have h := ch6136_a4
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   unfold act4OK
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [frM_eq (by norm_num : 0 < 3), frM_eq (by norm_num : 1 < 3), kap0, kap1,
@@ -48,7 +50,7 @@ theorem frame2_true : frame2OK = true := by
 
 theorem act2_true : act2OK = true := by
   have h := ch6136_a2
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   unfold act2OK
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [frM_eq (by norm_num : 2 < 3),
@@ -70,7 +72,7 @@ theorem gTrivial_true : gTrivialOK = true := by
 
 theorem gAct_true : gActOK = true := by
   have h := ch6136_g
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   unfold gActOK
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [frM_eq (by norm_num : 0 < 3), frM_eq (by norm_num : 1 < 3), frM_eq (by norm_num : 2 < 3),
@@ -118,7 +120,7 @@ theorem wordTabs_frTg : wordTabs frTg = #[wordTab (tg 4), wordTab (tg 8), wordTa
 
 theorem gensCC : GensOK 42 6 6 CC.G (wordTabs frTg) := by
   have h := ch6136_gens
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
   rw [wordTabs_frTg]
   refine ⟨rfl, fun j hj => ?_⟩
@@ -134,22 +136,22 @@ theorem genT0_true : genT0OK = true := by
   have hp : ∀ i < 64, penumPtK 42 6 (mask 6) (42 * 6) false CC.G CC.GI 6 64 CC.T CC.PL
       CC.POS CC.SRT CC.SRI i = true := fun i hi =>
     penumSl_spec ch6136_sl i (Nat.zero_le _) (by omega) hi
-  have henum := penumK_left_sound (cap := 64) szOK42 gensCC ch6136_hd hp
+  have henum := penumK_left_sound (cap := 64) CFSG.KC.L34Scan.hsz42 gensCC ch6136_hd hp
   unfold genT0OK
   rw [henum.1, henum.2, penumRec_eq, Array.size_ofFn]
   rfl
 
 theorem comm_true : CFSG.OddStandard.ChengHeldData.commOK = true := by
   have h := ch6136_comm
-  simp only [bAnd_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   have r3 := repK_eq gensG (i := 3) (by norm_num)
   have r4 := repK_eq gensG (i := 4) (by norm_num)
   have r5 := repK_eq gensG (i := 5) (by norm_num)
   unfold CFSG.OddStandard.ChengHeldData.commOK
   simp only [List.all_cons, List.all_nil, Bool.and_true]
-  rw [r3.2, r4.2, r5.2, CFSG.KC.L34KSnd.comp_unpack' r4.1 r3.1,
-    CFSG.KC.L34KSnd.comp_unpack' r3.1 r4.1, CFSG.KC.L34KSnd.comp_unpack' r5.1 r3.1,
-    CFSG.KC.L34KSnd.comp_unpack' r3.1 r5.1, Nat.eq_of_beq_eq_true h.1,
+  rw [r3.2, r4.2, r5.2, CFSG.KD.LQT.HO.comp_unp r4.1 r3.1,
+    CFSG.KD.LQT.HO.comp_unp r3.1 r4.1, CFSG.KD.LQT.HO.comp_unp r5.1 r3.1,
+    CFSG.KD.LQT.HO.comp_unp r3.1 r5.1, Nat.eq_of_beq_eq_true h.1,
     Nat.eq_of_beq_eq_true h.2]
   simp
 

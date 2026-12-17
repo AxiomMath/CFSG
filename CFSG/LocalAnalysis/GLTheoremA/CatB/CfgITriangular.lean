@@ -188,7 +188,7 @@ theorem card_closure_of_triangular (hx3 : ∀ i, x i ^ 3 = 1) (hx1 : ∀ i, x i 
             _ = h * y⁻¹ := by group
         have e : h = y * h * y⁻¹ := (mul_right_cancel e2).symm
         rw [e]; exact hh
-    have hprod := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hyN
+    have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hyN
     have hcy : Nat.card (Subgroup.zpowers y) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hx3 _) (hx1 _)]
     have hinf : Nat.card ↥(Subgroup.zpowers y ⊓ H) = 1 := by

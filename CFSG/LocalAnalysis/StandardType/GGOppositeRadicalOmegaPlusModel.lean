@@ -121,12 +121,6 @@ theorem exists_spinAction_eq_of_mem_omegaGroup_plus [Finite K] [CharP K 2] (hn :
     ← range_spinAction_quadPlus hn] at h1
   exact h1
 
-theorem finite_spinGroup_quadPlus [Finite K] [CharP K 2] : Finite (spinGroup (quadPlus n K)) := by
-  have : Finite ((Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K)) :=
-    Finite.of_injective (fun e : (Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K) =>
-      (e : (Fin n ⊕ Fin n → K) → (Fin n ⊕ Fin n → K))) fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  exact Finite.of_injective _ RootCentOmega.spinAction_quadPlus_injective
-
 end GGOppRadOmega
 
 end CFSG.StandardType

@@ -5,6 +5,10 @@ public import Certificates.Data.Kernel.CoreD2K.Check
 public import CFSG.Certificates.Kernel.MaxD2.Sound
 public import CFSG.Certificates.Kernel.Spor.BaseMaskGlue
 public import CFSG.Certificates.Kernel.CoreD2K.Lines
+import CFSG.Init.Prelude
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -59,7 +63,7 @@ variable {n w : Nat}
 abbrev PR (n w p : Nat) (g : Equiv.Perm (Fin n)) : Prop := Cn n w p ∧ TabRep (unpack n w p) g
 
 theorem pr_one (hn : szOK n w = true) : PR n w (pidn n w) 1 :=
-  ⟨pidn_canon hn, by rw [← id_u hn]; exact TabRep.idTab⟩
+  ⟨pidn_canon hn, by rw [← PEnum.idTab_unpack hn]; exact TabRep.idTab⟩
 
 theorem pr_mul {p q : Nat} {g h : Equiv.Perm (Fin n)} (hp : PR n w p g) (hq : PR n w q h) :
     PR n w (pcomp n w (mask w) p q) (g * h) :=
@@ -274,7 +278,7 @@ theorem lines_facts {n w : Nat} {V : VData} {GP GPI GT GTI EG EGI T PL POS SRT S
     exact ⟨Le.getD j 1, hLmem j hj, by rw [hgget j hj]; exact (hEP j hj).2⟩
   have hE := enumerates_closure hA hgensE henum
   have hEc : Nat.card E = p ^ 3 := by
-    rw [hE.card, Array.length_toList, rec_size, H.hcnt]
+    rw [hE.card, Array.length_toList, LQT.TL.penumRec_size, H.hcnt]
   have hEp : IsPGroup p E := IsPGroup.of_card hEc
   have hEG : E ≤ G := by
     rw [hEdef, Subgroup.closure_le]
@@ -408,7 +412,7 @@ theorem lines_facts {n w : Nat} {V : VData} {GP GPI GT GTI EG EGI T PL POS SRT S
     obtain ⟨hvE', hvp', hzv', hvz'⟩ := hvfacts f.idx hidx'
     have hyP := pr_mul (pr_pow hn huP f.f1) (pr_pow hn hvfP f.f2)
     by_cases hk0 : f.kind = 0
-    · have hk' := bif_t (by rw [hk0]; rfl) hk
+    · have hk' := Raw.bIf_of_true (by rw [hk0]; rfl) hk
       obtain ⟨e1, e2⟩ := band_e hk'
       left
       refine ⟨⟨j, by rw [hgkl']; exact hj, by rw [hf]; exact hk0⟩, z, v f.idx, hzE, hvE', hzp',
@@ -494,7 +498,7 @@ theorem exists_normalizer_gens_of_kchecks {n w : Nat} {V : VData}
     · exact absurd hk (hk0 j hj)
     · obtain ⟨y', hy'A, rfl⟩ := Subgroup.mem_map.1 hyA
       refine ⟨Subgroup.zpowers y', Subgroup.zpowers_le.2 hy'A, ?_,
-        mem_normalizer_zpowers_of_mul_eq (α := α) (Subtype.ext (by simpa using h1))⟩
+        mem_normalizer_zpowers_of_mul_eq (e := α) (Subtype.ext (by simpa using h1))⟩
       intro hbot
       apply hy1
       rw [Subgroup.zpowers_eq_bot.1 hbot]

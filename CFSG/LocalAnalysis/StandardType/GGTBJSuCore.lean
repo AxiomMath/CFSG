@@ -70,7 +70,7 @@ theorem ggTBJ_su_core {K : Type} [Field K] [Finite K] {n d p : ℕ} {u : Kˣ}
               (pow_pos hp.pos _)
       exact absurd hle (not_le.mpr hlt)
     · have hS0_ge : p ^ (d - I.card) ≤ Nat.card ↥(ggTBJsuC_S0 (p := p) I) :=
-        ggTBJsuC_card_S0_ge hp (Finset.nonempty_iff_ne_empty.mpr hIempty)
+        ggTBJsuC_card_S0_ge hp (Finset.ne_empty_iff_nonempty.mp hIempty)
       have hC_ge : p ^ (d - I.card) ≤ Nat.card C := hS0_ge.trans hcard_le
       have hcontra : p ^ 2 * p ^ (d - I.card) ≤ p ^ (d - 1) := by
         calc p ^ 2 * p ^ (d - I.card) ≤ p ^ 2 * Nat.card C := Nat.mul_le_mul_left _ hC_ge

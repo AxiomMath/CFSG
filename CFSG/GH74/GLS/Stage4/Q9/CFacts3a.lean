@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage4.Q9.CFacts5b
 public import CFSG.GH74.GLS.Stage4.Q9.Key3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -185,13 +190,13 @@ theorem card_sup_inf_centralizer_K₁ : ∀ y ∈ K₁,
       · exact le_inf le_sup_right hK₂x
     · intro g hg
       obtain ⟨hgK, hgx⟩ := hg
-      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hgK
+      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hgK
       have hk₂x : k₂ ∈ centralizer ({y} : Set G) := hK₂x hk₂
       have hk₁x : k₁ ∈ centralizer ({y} : Set G) := by
         have : k₁ = k₁ * k₂ * k₂⁻¹ := by group
         rw [this]
         exact mul_mem hgx (inv_mem hk₂x)
-      exact mul_mem (mem_sup_left ⟨hk₁, hk₁x⟩) (mem_sup_right hk₂)
+      exact mul_mem (Subgroup.mem_sup_left ⟨hk₁, hk₁x⟩) (Subgroup.mem_sup_right hk₂)
   have hinf : H₁ ⊓ K₂ = zpowers z := by
     apply le_antisymm
     · intro g hg
@@ -204,7 +209,7 @@ theorem card_sup_inf_centralizer_K₁ : ∀ y ∈ K₁,
       refine mem_centralizer_singleton_iff.mpr ?_
       have hyz : z * y = y * z := S.z_comm₁ hy
       exact ((Commute.zpow_left (show Commute z y from hyz) n).eq)
-  have h := card_sup_mul_card_inf_of_commute (H₁ := H₁) (H₂ := K₂)
+  have h := card_sup_mul_card_inf_of_comm (A := H₁) (B := K₂)
     (fun a ha b hb => S.comm a ha.1 b hb)
   rw [hsup, hinf, Nat.card_zpowers, S.z_ord, S.card_K₂] at h
   exact h
@@ -218,7 +223,7 @@ theorem inf_centralizer_le_sup_K₁ :
   · exact h
   · exfalso
     obtain ⟨ψ₁, ψ₂, hz₁, hz₂, ht₁, ht₂⟩ := q9_link S
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hk
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hk
     have h1 : k₁ * k₂ * S.t * y = y * (k₁ * k₂ * S.t) := mem_centralizer_singleton_iff.mp hgy
     have hy' : S.t * y * S.t⁻¹ ∈ K₁ := S.normal₁ S.t S.t_mem y hy
     have e1 : k₁ * (S.t * y * S.t⁻¹) * (k₂ * S.t) = y * k₁ * (k₂ * S.t) := by

@@ -21,10 +21,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.GroupTheory.PCore.SubgroupCore
 public import CFSG.LargeExtraspecial.OfFStar
@@ -58,7 +55,6 @@ import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -92,6 +88,9 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import Certificates.Data.Fi22PairSize
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 
 public section
 
@@ -186,13 +185,6 @@ theorem inducesInnerMod_of_mem_not_shape {G : Type} [Group G] [Finite G] {p : �
     {L J A : Subgroup G} {d b : G} (hS : Setup p L J A d b)
     (hshape : ¬ I171.I171LieShapeAt p L) {a : G} (ha : a ∈ A) : InducesInnerMod p L a :=
   (inducesInnerMod_or_shape_of_mem hS ha).resolve_right hshape
-
-theorem pow_eq_one_of_conj_pow_eq_one' {R : Type} [Group R]
-    (hZ : Subgroup.center R = ⊥) {x : R} {p : ℕ} (h : (MulAut.conj x) ^ p = 1) : x ^ p = 1 := by
-  have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
-  apply hinj
-  rw [map_pow, h, map_one]
 
 theorem innDiagOn_of_inducesInnerMod_setup {G : Type} [Group G] [Finite G] {p : ℕ}
     {L J A : Subgroup G} {d b : G} (hS : Setup p L J A d b) (h : InducesInnerMod p J b) :

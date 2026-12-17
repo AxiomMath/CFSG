@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81NMask
 public import CFSG.RankThree.GF2n.Smith81.S81NComm
 public import CFSG.RankThree.GF2n.Smith81.S81NModelDef
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -142,26 +143,6 @@ theorem model3_F_ranPre (i : Fin 10) : (rho K (tInv3 K) - 1) (ranPre3 K i) = ran
     model3_F_ranPre_4, model3_F_ranPre_5, model3_F_ranPre_6, model3_F_ranPre_7,
     model3_F_ranPre_8, model3_F_ranPre_9]
 
-private theorem model3_neg_eq_self (x : Cube K) : -x = x := by
-  have h2 : (2 : K) • x = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
-  rw [two_smul] at h2
-  exact neg_eq_of_add_eq_zero_left h2
-
-private theorem model3_sq_pair {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-    _ = x * (x * y) * y := by rw [← hxy]
-    _ = x * x * (y * y) := by simp only [mul_assoc]
-    _ = 1 := by rw [hx, hy, one_mul]
-
-private theorem model3_sq_triple {G : Type*} [Group G] {a b c : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a)
-    (hbc : b * c = c * b) : a * b * c * (a * b * c) = 1 := by
-  have hp : a * b * (a * b) = 1 := model3_sq_pair ha hb hab
-  have hpc : a * b * c = c * (a * b) := by
-    rw [← mul_assoc c a b, ← hac, mul_assoc a c b, ← hbc, mul_assoc a b c]
-  exact model3_sq_pair hp hc hpc
-
 private theorem model3_tInv3_mul_self : tInv3 K * tInv3 K = 1 := by
   have h2 : (1 : K) + 1 = 0 := by rw [one_add_one_eq_two, CharTwo.two_eq_zero]
   have hz : ∀ (i j : Fin 6) (hij : i ≠ j), transvGL K i j hij 0 = 1 := by
@@ -172,7 +153,7 @@ private theorem model3_tInv3_mul_self : tInv3 K * tInv3 K = 1 := by
     intro i j hij
     rw [transvGL_mul_same, h2, hz]
   unfold tInv3 tInv2 tInv1
-  exact model3_sq_triple (hsq 0 1 (by decide)) (hsq 2 3 (by decide)) (hsq 4 5 (by decide))
+  exact prod_mul_self (hsq 0 1 (by decide)) (hsq 2 3 (by decide)) (hsq 4 5 (by decide))
     (transvGL_commute 0 1 2 3 (by decide) (by decide) (by decide) (by decide) 1 1)
     (transvGL_commute 0 1 4 5 (by decide) (by decide) (by decide) (by decide) 1 1)
     (transvGL_commute 2 3 4 5 (by decide) (by decide) (by decide) (by decide) 1 1)
@@ -235,7 +216,7 @@ theorem model3_beta_ne : ∃ p₁ p₂ : Cube K, IsPure K p₁ ∧ IsPure K p₂
     p₁ + p₂ ∈ LinearMap.range (rho K (tInv3 K) - 1) ∧ beta K p₁ p₂ ≠ 0 := by
   have hpure : IsPure K (ub K 1 3 5) := isPure_cubeBasis _
   refine ⟨rho K (tInv3 K) (ub K 1 3 5), ub K 1 3 5, hpure.rho _, hpure, ⟨ub K 1 3 5, ?_⟩, ?_⟩
-  · rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, model3_neg_eq_self]
+  · rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, neg_eq_self_cube]
   · have z1 : beta K (ub K 1 3 5) (ub K 1 3 5) = 0 :=
       model3_beta_ub_zero (by decide) (by decide) (by decide) (by decide) (by decide)
     have z2 : beta K (ub K 0 2 5) (ub K 1 3 5) = 0 :=

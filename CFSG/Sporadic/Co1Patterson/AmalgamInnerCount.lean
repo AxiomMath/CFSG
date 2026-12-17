@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co1Patterson.AmalgamInnerData
 public import CFSG.Sporadic.Co1Patterson.AmalgamRigidCent
 public import CFSG.Sporadic.Co1Patterson.TwistNativeRM
 public import CFSG.Sporadic.Co1.Module.InvSpec
+import Certificates.Kernel.Co1P.C21235
 
 public section
 
@@ -24,21 +25,21 @@ theorem foldl_mul_six_CA (f : ℕ → CA) (j : ℕ) :
 
 
 theorem innerOrbOK_parts : zRows = yRow 0 ∧ (ptSet orbQ).contains qRows = true := by
-  have h := inner_orb_check
+  have h := CertificateChecks.KernelCo1P.inner_orb
   simp only [innerOrbOK, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
 theorem innerBfsOK_parts : innerWords.length = 20160 ∧
     (innerWords.map fun u => wKey (wMat u)).Nodup ∧
     ∀ v ∈ wVecs, actWord [0, 0, 0, 0, 0, 0] v = v := by
-  have h := inner_bfs_check
+  have h := CertificateChecks.KernelCo1P.inner_bfs
   simp only [innerBfsOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   exact ⟨h.1.1, CFSG.Sporadic.Co1.Module.distinctKeys_nodup h.1.2, h.2⟩
 
 theorem coe_repV_zero :
     ((repV 0 : Vt) : NativeSporadic.Co1) = ((yH 0 : CA) : NativeSporadic.Co1) := by
   have h1 : NRep zRows (repV 0 : NativeSporadic.Co1) := nrep_zRows
-  have h2 : NRep (yRow 0) ((yH 0 : CA) : NativeSporadic.Co1) := (nrep_iff_mrep _ _).2 rep_w'
+  have h2 : NRep (yRow 0) ((yH 0 : CA) : NativeSporadic.Co1) := (nrep_iff_mrep _ _).2 TwistNative.rep_w_row
   rw [innerOrbOK_parts.1] at h1
   exact NRep.unique h1 h2
 
@@ -98,13 +99,6 @@ theorem actV_kW_bv {w : List ℕ} (hw : ∀ j ∈ w, j < 2) {v : ℕ} (hv : v �
       actV_kH_bv hj]
     rfl
 
-theorem actWord_lt {w : List ℕ} {v : ℕ} (hv : v < 256) : actWord w v < 256 := by
-  cases w with
-  | nil => exact hv
-  | cons j w =>
-    show actW (kCols.getD j []) (actWord w v) < 256
-    exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
 @[expose] noncomputable def eltW (u : List ℕ) : CA := kW (expandWord u)
 
 theorem eltW_mem_K₀ (u : List ℕ) : eltW u ∈ K₀ := kW_mem_K₀ (expandWord_lt u)
@@ -134,7 +128,7 @@ theorem wMat_eq_of_mul_mem {u u' : List ℕ} (h : (eltW u')⁻¹ * eltW u ∈ R�
   have h1 : actV (eltW u) (bv b) = actV (eltW u') (bv b) := by
     rw [e, actV_mul (eltW_mem_K₀ u'), h.2 _ (bv_mem_W₀ hbW)]
   rw [eltW, eltW, actV_kW_bv (expandWord_lt u) hbW, actV_kW_bv (expandWord_lt u') hbW] at h1
-  exact bv_inj (actWord_lt hb256) (actWord_lt hb256) h1
+  exact bv_inj (CertificateChecks.KernelCo1P.actWord_lt hb256) (CertificateChecks.KernelCo1P.actWord_lt hb256) h1
 
 theorem K₀_le_of_words (W : List (List ℕ)) (hlen : W.length = 20160)
     (hnd : (W.map fun u => wKey (wMat u)).Nodup) (D : Subgroup CA) (hDK : D ≤ K₀) (hRD : R₀ ≤ D)

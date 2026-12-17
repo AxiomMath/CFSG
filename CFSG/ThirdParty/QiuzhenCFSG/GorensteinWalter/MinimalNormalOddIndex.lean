@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -43,38 +44,6 @@ private theorem sylowTwoResidual_characteristic
     Sylow.mapSurjective (f := e.toMonoidHom) e.surjective P
   change (Pe : Subgroup Q) ≤ ⨆ S : Sylow 2 Q, (S : Subgroup Q)
   exact le_iSup (fun S : Sylow 2 Q => (S : Subgroup Q)) Pe
-
-/-- A normal subgroup of odd index contains every Sylow `2`-subgroup. -/
-private theorem sylow_le_of_normal_odd_index
-    {Q : Type u} [Group Q] [Finite Q]
-    (L : Subgroup Q) (hLnormal : L.Normal) (hLindex : Odd L.index)
-    (P : Sylow 2 Q) :
-    (P : Subgroup Q) ≤ L := by
-  let : L.Normal := hLnormal
-  let pi : Q →* Q ⧸ L := QuotientGroup.mk' L
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmapP : IsPGroup 2 ((P : Subgroup Q).map pi) :=
-    P.isPGroup.map pi
-  rcases IsPGroup.iff_card.mp hmapP with ⟨n, hn⟩
-  have hcard_dvd :
-      Nat.card ((P : Subgroup Q).map pi) ∣ Nat.card (Q ⧸ L) :=
-    Subgroup.card_subgroup_dvd_card ((P : Subgroup Q).map pi)
-  have hquot_odd : Odd (Nat.card (Q ⧸ L)) := by
-    simpa only [Subgroup.index_eq_card] using hLindex
-  cases n with
-  | zero =>
-      have hmap_bot : (P : Subgroup Q).map pi = ⊥ := by
-        exact Subgroup.eq_bot_of_card_eq
-          ((P : Subgroup Q).map pi) (by simpa using hn)
-      have hle_ker : (P : Subgroup Q) ≤ pi.ker :=
-        (Subgroup.map_eq_bot_iff (H := (P : Subgroup Q)) (f := pi)).mp hmap_bot
-      simpa [pi, QuotientGroup.ker_mk'] using hle_ker
-  | succ n =>
-      have htwo_dvd_map : 2 ∣ Nat.card ((P : Subgroup Q).map pi) := by
-        rw [hn]
-        exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-      exact False.elim
-        (hquot_odd.not_two_dvd_nat (htwo_dvd_map.trans hcard_dvd))
 
 /-- Let `H` be a minimal normal subgroup of an ambient finite group.  If `H`
 has dihedral Sylow `2`-subgroups, then every normal odd-index subgroup of `H`
@@ -124,7 +93,7 @@ public theorem normal_odd_index_eq_top_of_minimalNormal_dihedral
       hRmap_ne
   have hRleL : R ≤ L := by
     dsimp [R, sylowTwoResidual]
-    exact iSup_le fun P => sylow_le_of_normal_odd_index L hLnormal hLindex P
+    exact iSup_le fun P => sylow_le_of_normal_odd_index_local L hLnormal hLindex P
   apply top_unique
   intro x _hx
   have hxmap : (x : G) ∈ R.map H.subtype := by

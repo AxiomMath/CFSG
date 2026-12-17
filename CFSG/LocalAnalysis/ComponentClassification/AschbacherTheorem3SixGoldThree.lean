@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixGoldTwo
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3GoldschmidtFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -93,12 +97,7 @@ theorem le_normalizer_component {Y : Type} [Group Y] [Finite Y] {Gb Zb Pb Tb : S
       rw [hlay, Subgroup.coe_top, Subgroup.centralizer_univ, hcen, Subgroup.mem_bot] at hzC
       exact hz1 (by rw [hzC]; rfl)
   intro t ht
-  exact mem_normalizer_of_conj_le (hmain t ht) (by simpa using hmain t⁻¹ (Tb.inv_mem ht))
-
-omit [Finite X] in
-theorem isSimpleGroup_of_center_eq_bot {Q : Type*} [Group Q] (hc : Subgroup.center Q = ⊥)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : IsSimpleGroup Q :=
-  ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm.isSimpleGroup
+  exact keyRR_mem_normalizer_of (hmain t ht) (by simpa using hmain t⁻¹ (Tb.inv_mem ht))
 
 omit [Finite X] in
 theorem mem_normalizer_omegaOne {P : Subgroup X} {s : X}
@@ -177,7 +176,7 @@ theorem goldschmidt_two (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CF
   obtain ⟨ha, hb, hcomp⟩ := goldschmidt_subgroup hG SY hZbS hZbab hcl hMb hObar
   rw [hSYc] at hb
   rw [hPbar, bot_sup_eq] at ha hb
-  have hlay : CFSG.layer Gb = ⊤ := by rw [← goldschmidtLayer_eq_layer]; exact ha
+  have hlay : CFSG.layer Gb = ⊤ := by rw [← Adapters.goldschmidtLayer_eq_foundations]; exact ha
   refine ⟨hObar, hlay, center_eq_bot_of_cores hObar hPbar, ?_, hcomp⟩
   have hZbG : Zb ≤ Gb := Subgroup.map_mono ((omegaOne_le _).trans inf_le_right)
   have h1 := congrArg (Subgroup.map Gb.subtype) hb
@@ -249,7 +248,7 @@ theorem simple_bar (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.od
           rintro x hx _ ⟨k, hk, rfl⟩
           exact ⟨⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹, hKn.conj_mem k hk _, rfl⟩
         intro x hx
-        exact mem_normalizer_of_conj_le (hconj x hx) (by simpa using hconj x⁻¹ (Gb.inv_mem hx))
+        exact keyRR_mem_normalizer_of (hconj x hx) (by simpa using hconj x⁻¹ (Gb.inv_mem hx))
       set Kh := Kt.comap π with hKh
       have hKhn : Kh.Normal := hKtn.comap π
       have hCG : C ≤ G := hC ▸ CFSG.LieType.BorelTits.pCoreOf_le 2 G
@@ -261,7 +260,7 @@ theorem simple_bar (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.od
       have hKhlt : Kh < G := by
         refine lt_of_le_of_ne hKhG fun heq => hKne ?_
         apply Subgroup.map_injective Gb.subtype_injective
-        rw [← hKt, ← hKhmap, heq, map_subtype_top]
+        rw [← hKt, ← hKhmap, heq, map_top_subtype]
       have h1 := c.commutator_eq_bot_of_lt htop hO IH hnn hMG hKhn hKhlt
       have h2 := congrArg (Subgroup.map π) h1
       rwa [Subgroup.map_commutator, hKhmap, Subgroup.map_bot] at h2
@@ -307,7 +306,7 @@ theorem simple_bar (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.od
     exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.topEquiv (G := Gb)).injective).mp h1
   have hstop : IsSimpleGroup (⊤ : Subgroup Gb) := isSimpleGroup_of_center_eq_bot hctop hex.2.2.2
   refine ⟨(Subgroup.topEquiv (G := Gb)).symm.isSimpleGroup, ?_⟩
-  exact goldschmidtSimpleType_of_mulEquiv
+  exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
     (QuotientGroup.congr (Subgroup.center Gb) (Subgroup.center (⊤ : Subgroup Gb))
       (Subgroup.topEquiv (G := Gb)).symm (Subgroup.map_center_eq _)) (hcomp ⊤ hex)
 

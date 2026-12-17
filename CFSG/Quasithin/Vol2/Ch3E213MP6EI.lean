@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MP6EH
 public import CFSG.Quasithin.Vol2.Ch3E213MP6EF
 public import CFSG.Quasithin.Vol2.Ch3E213MP6EG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,38 +13,6 @@ namespace CFSG.Quasithin.Ch3E213M.P6E
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252.A6
 
 variable {A : Type} [Group A]
-
-theorem mem_normalizer_of_map_eq {X : Subgroup A} {s : A}
-    (h : X.map (MulAut.conj s).toMonoidHom = X) : s ∈ Subgroup.normalizer (X : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have h1 : z = y := by
-      have := congrArg (fun w => s⁻¹ * w * s) hzy
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rwa [← h1]
-
-theorem map_conj_eq_of_mem {X : Subgroup A} {s : A} (hs : s ∈ Subgroup.normalizer (X : Set A)) :
-    X.map (MulAut.conj s).toMonoidHom = X := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hs z).1 hz
-  · intro hy
-    refine ⟨s⁻¹ * y * s, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have h1 := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hs) y).1 hy
-    simpa using h1
-
-theorem mem_normalizer_sup {X Y : Subgroup A} {s : A}
-    (hX : s ∈ Subgroup.normalizer (X : Set A)) (hY : s ∈ Subgroup.normalizer (Y : Set A)) :
-    s ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup A) : Set A) :=
-  mem_normalizer_of_map_eq (by rw [Subgroup.map_sup, map_conj_eq_of_mem hX, map_conj_eq_of_mem hY])
 
 variable [Finite A] {K : Subgroup A} [K.Normal]
 
@@ -79,7 +49,7 @@ theorem model_sp4_one {S B E : Subgroup A} (hS : IsSylowTwoOf S ⊤)
   have hFn : (K ⊔ E).Normal := by
     have hle : K ⊔ S ≤ Subgroup.normalizer ((K ⊔ E : Subgroup A) : Set A) := by
       refine sup_le (le_sup_left.trans Subgroup.le_normalizer) fun s hs => ?_
-      refine mem_normalizer_sup ?_ (hSE hs)
+      refine mem_normalizer_sup_of_mem ?_ (hSE hs)
       rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top _
     rw [hKS] at hle

@@ -107,7 +107,7 @@ theorem card_ringEquiv_fixing {F K₀ : Type} [Field F] [Finite F] [Field K₀] 
     Nat.card {σ : F ≃+* F // ∀ x, σ (β x) = β x} = d := by
   let : Algebra K₀ F := β.toAlgebra
   have e : {σ : F ≃+* F // ∀ x, σ (β x) = β x} ≃ (F ≃ₐ[K₀] F) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ.1) σ.2
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ.1) σ.2
       invFun := fun τ => ⟨τ.toRingEquiv, fun x => τ.commutes x⟩
       left_inv := fun σ => by
         apply Subtype.ext

@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.L32ARuTwo
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem fsuU_eq_conjClosure_hz_F4 (hMod : StmtL32NModule_F4) (h : Hyp147 G T L V
     fsuU T V = conjClosure V (L32A.hz T V) := by
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   show conjClosure V (Subgroup.normalizer (fsuV1 T V : Set G)) = _
-  rw [normalizer_eq_centralizer_of_card_two hV1]
+  rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
 
 end Setting
 

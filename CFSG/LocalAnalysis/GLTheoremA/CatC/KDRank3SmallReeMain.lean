@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallReeF2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS01Rest
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_2
 
 public section
 
@@ -16,24 +18,6 @@ open scoped Pointwise
 section Transport
 
 variable {S T : Type} [Group S] [Group T] [Finite S] (e : S ≃* T)
-
-omit [Finite S] in
-theorem congr_conj (g : S) : MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext t
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-omit [Finite S] in
-theorem congr_mem_inner_iff (f : MulAut S) :
-    MulAut.congr e f ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner T ↔
-      f ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner S := by
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨e.symm t, ?_⟩
-    apply (MulAut.congr e).injective
-    rw [congr_conj, e.apply_symm_apply]
-    exact ht
-  · rintro ⟨g, rfl⟩
-    exact ⟨e g, (congr_conj e g).symm⟩
 
 omit [Finite S] in
 theorem map_inf_inner (E : Subgroup (MulAut S)) :

@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCellCoord
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS1Transport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -34,7 +40,7 @@ private theorem ggQ2xBC4_simple_conj (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
     (hroot : ∀ i v, D.root (e i) v = ∑ j, ggBCRootFun 4 ε i j * τ v j) (i : Fin 4) :
     ggLinConj τ (D.simpleRefl (e i)) = ggQ2xBC4_rS i := by
   refine LinearEquiv.ext fun v => ?_
-  rw [ggLinConj_apply]
+  rw [ggQ2xT_apply]
   set w : D.V := τ.symm v with hw
   have hv : v = τ w := by rw [hw]; simp
   rw [hv]
@@ -47,12 +53,6 @@ private theorem ggQ2xBC4_simple_conj (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
   ext k
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact ggQ2xBC4a_simple_coord ε hε i (τ w) k
-
-private lemma ggQ2xBC4a_simplePair_mem (D : GGQ2Lin 3) (k : D.ι) :
-    (D.root k, D.coroot k) ∈ D.rootPairs :=
-  ⟨k, 1, D.weyl.one_mem, rfl, by
-    change D.root k = (D.root k).comp (LinearMap.id : D.V →ₗ[ZMod 3] D.V)
-    rw [LinearMap.comp_id]⟩
 
 private lemma ggQ2xBC4a_rootFun_eq_coroot (i : Fin 4) (h : (i:ℕ)+1 < 4) (ε : ZMod 3) :
     ggBCRootFun 4 ε i = ggBCCoroot 4 ε i := by
@@ -96,10 +96,6 @@ private lemma ggQ2xBC4a_pairing (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
   simp only [dotProduct]
   rw [← h]
 
-private lemma ggQ2xBC4a_eq_one_or_neg_one (l : ZMod 3) (hl : l ≠ 0) :
-    l = 1 ∨ l = -1 := by
-  revert l; decide +kernel
-
 private lemma ggQ2xBC4a_di_eqs (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1) :
     ∀ d0 d1 d2 d3 : ZMod 3,
       d0 * (ggBCRootFun 4 ε 0 ⬝ᵥ ggBCCoroot 4 ε 1) =
@@ -130,7 +126,7 @@ private lemma ggQ2xBC4a_form_eq (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ 
     ∃ lam : ZMod 3, lam ≠ 0 ∧ ∀ u v : GGBCV 4, β (τ.symm u) (τ.symm v) = lam * (u ⬝ᵥ v) := by
   classical
   let pair : Fin 4 → ↥D.rootPairs :=
-    fun i => ⟨(D.root (e i), D.coroot (e i)), ggQ2xBC4a_simplePair_mem D (e i)⟩
+    fun i => ⟨(D.root (e i), D.coroot (e i)), ggQ2x_simplePair_mem D (e i)⟩
   let di : Fin 4 → ZMod 3 := fun i => d (pair i)
   have hdi_ne : ∀ i, di i ≠ 0 := fun i => hd (pair i)
   have hβhi : ∀ i v, β (D.coroot (e i)) v = di i * D.root (e i) v :=
@@ -250,7 +246,7 @@ private theorem ggQ2xBC4_S1 (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ D.ι
     have h1 : τ (g w) = Module.reflection h (τ w) := by
       have hh : (ggLinConj τ g) (τ w) = (Module.reflection h) (τ w) :=
         DFunLike.congr_fun hg_eq (τ w)
-      rw [ggLinConj_apply, LinearEquiv.symm_apply_apply] at hh
+      rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at hh
       exact hh
     rw [h1, Module.reflection_apply (τ w) h, Module.reflection_apply w hh',
       map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -262,7 +258,7 @@ private theorem ggQ2xBC4_S1 (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ D.ι
     ggQ2_refl_orthogonal (p := 3) rfl D hbas h4 β hβ d hd hβh A hW hTF
       (c := τ.symm c) (φ := h') hh' hgA'
   refine ⟨ε'' * lam, ?_, ?_⟩
-  · rcases hε'' with h1 | h1 <;> rcases ggQ2xBC4a_eq_one_or_neg_one lam hlam_ne with h2 | h2 <;>
+  · rcases hε'' with h1 | h1 <;> rcases omm_sign_eq lam hlam_ne with h2 | h2 <;>
       rw [h1, h2] <;> decide +kernel
   · intro v
     have h1 := hφ'' (τ.symm v)
@@ -1286,7 +1282,7 @@ private theorem ggQ2xBC4b_M_le_gm {N : Matrix (Fin 4) (Fin 4) (ZMod 3)}
 private noncomputable def ggQ2xBC4b_toP : ggBCReflGp (Set.univ : Set (GGBCV 4)) → ggQ2xBC4b_M :=
   fun g => ⟨ggQ2xBC4b_gm g.val, ggQ2xBC4b_gm_mem_of_mem_P g.val g.property⟩
 
-private theorem ggQ2xBC4b_card_P :
+public theorem ggQ2xBC4b_card_P :
     Nat.card (ggBCReflGp (Set.univ : Set (GGBCV 4))) = 1152 := by
   have hinj : Function.Injective ggQ2xBC4b_toP := by
     intro g h e
@@ -1297,22 +1293,6 @@ private theorem ggQ2xBC4b_card_P :
     exact ⟨⟨g, hg⟩, Subtype.ext hgm⟩
   have h := Nat.card_congr (Equiv.ofBijective ggQ2xBC4b_toP ⟨hinj, hsurj⟩)
   rw [h, ggQ2xBC4b_card_M]
-
-private theorem ggQ2xBC4_card_all :
-    Nat.card (ggBCReflGp (Set.univ : Set (GGBCV 4))) = 1152 :=
-  ggQ2xBC4b_card_P
-
-private lemma ggQ2xBC4c_conj_reflection {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
-    (a : V ≃ₗ[ZMod 3] V) {ψ : Module.Dual (ZMod 3) V} {c : V} (h : ψ c = 2) :
-    a * Module.reflection h * a.symm =
-      Module.reflection (show (ψ.comp (a.symm : V →ₗ[ZMod 3] V)) (a c) = 2 by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-        exact h) := by
-  ext w
-  rw [mul_apply_eq_comp, mul_apply_eq_comp,
-    Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
 
 private lemma ggQ2xBC4c_refl_eq_bc {c : GGBCV 4}
     {φ : Module.Dual (ZMod 3) (GGBCV 4)} (hφ : φ c = 2) (ε : ZMod 3)
@@ -1463,7 +1443,7 @@ private theorem ggQ2xBC4_core (A : Subgroup (GGBCV 4 ≃ₗ[ZMod 3] GGBCV 4)) (h
       rw [LinearEquiv.symm_apply_apply]
       exact hψ
     have hconj : e * Module.reflection hψ * e.symm = Module.reflection hφ :=
-      ggQ2xBC4c_conj_reflection e hψ
+      ggQ2xF1_conj_reflection e hψ
     have htA : e * Module.reflection hψ * e.symm ∈ A := by
       change ggBCRefl z hz * ggBCRefl w hw0 * (ggBCRefl z hz)⁻¹ ∈ A
       exact A.mul_mem (A.mul_mem hzA hwA) (A.inv_mem hzA)
@@ -1571,7 +1551,7 @@ private theorem ggQ2xBC4_core (A : Subgroup (GGBCV 4 ≃ₗ[ZMod 3] GGBCV 4)) (h
       rw [hreflSet]
     refine ⟨?_, fun z hz => hAZ z (by rw [hZeq]; exact hz) hz⟩
     rw [hgp]
-    exact ggQ2xBC4_card_all
+    exact ggQ2xBC4b_card_P
 
 private theorem ggQ2xBC4_coords (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ D.ι)
     (hB : D.coxeter = (CoxeterMatrix.B 4).reindex e)
@@ -1620,14 +1600,6 @@ theorem ggQ2_thmB_BC4 (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ D.ι)
 private def ggQ2xBC4_fix (i : Fin 4) : GGBCV 4 :=
   (![![1, 0, 0, 0], ![1, 1, 0, 0], ![1, 1, 1, 0], ![1, 1, 1, 1]] : Fin 4 → GGBCV 4) i
 
-private lemma ggQ2xBC4_weyl_le_reflGp (D : GGQ2Lin 3) (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V))
-    (hW : D.weyl ≤ A) : D.weyl ≤ reflGp A := by
-  unfold GGQ2Lin.weyl GGQ2Lin.parab
-  rw [Subgroup.closure_le]
-  rintro _ ⟨k, -, rfl⟩
-  exact Subgroup.subset_closure ⟨hW (Subgroup.subset_closure ⟨k, Set.mem_univ k, rfl⟩),
-    D.coroot k, D.root k, D.root_coroot_self k, rfl⟩
-
 private lemma ggQ2xBCc1_rS_apply (i : Fin 4) (v : GGBCV 4) :
     ggQ2xBC4_rS i v = v +
       ((ggBCCoroot 4 1 i ⬝ᵥ v) * (ggBCCoroot 4 1 i ⬝ᵥ ggBCCoroot 4 1 i)) •
@@ -1674,7 +1646,7 @@ private lemma ggQ2xBCc1_parab_fixed_iff (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
     have hfix : D.simpleRefl (e i) v = v := hv _ hmem
     calc ggQ2xBC4_rS i (τ v)
         = ggLinConj τ (D.simpleRefl (e i)) (τ v) := by rw [hs i]
-      _ = τ (D.simpleRefl (e i) (τ.symm (τ v))) := ggLinConj_apply τ _ (τ v)
+      _ = τ (D.simpleRefl (e i) (τ.symm (τ v))) := ggQ2xT_apply τ _ (τ v)
       _ = τ (D.simpleRefl (e i) v) := by rw [LinearEquiv.symm_apply_apply]
       _ = τ v := by rw [hfix]
   · intro hv g hg
@@ -1689,7 +1661,7 @@ private lemma ggQ2xBCc1_parab_fixed_iff (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
         exact hk (by rw [h0])
       calc τ (D.simpleRefl (e i) v)
           = ggLinConj τ (D.simpleRefl (e i)) (τ v) := by
-            rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+            rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
         _ = ggQ2xBC4_rS i (τ v) := by rw [hs i]
         _ = τ v := hv i hi
     · rfl
@@ -1757,84 +1729,6 @@ private theorem ggQ2xBC4_cell_dat (j : Fin 4) (hj : j ≠ 0) :
   · left
     decide +kernel
 
-private lemma ggQ2xBCt_span_sup_le_pair {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (a b : V) :
-    Submodule.span (ZMod 3) ({a} : Set V) ⊔ Submodule.span (ZMod 3) ({b} : Set V) ≤
-      Submodule.span (ZMod 3) ({a, b} : Set V) := by
-  apply sup_le
-  · rw [Submodule.span_le]
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst hz
-    exact Submodule.subset_span (by simp)
-  · rw [Submodule.span_le]
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst hz
-    exact Submodule.subset_span (by simp)
-
-private lemma ggQ2xBCt_map_span_singleton {V W : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup W] [Module (ZMod 3) W] (τ : V ≃ₗ[ZMod 3] W) (a : V) :
-    Submodule.map τ.toLinearMap (Submodule.span (ZMod 3) {a}) =
-      Submodule.span (ZMod 3) {τ a} := by
-  rw [Submodule.map_span]
-  simp
-
-private lemma ggQ2xBCt_span_eq_map_iff {V W : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup W] [Module (ZMod 3) W] (τ : V ≃ₗ[ZMod 3] W) (a b : V) :
-    (Submodule.span (ZMod 3) {a} = Submodule.span (ZMod 3) {b}) ↔
-      (Submodule.span (ZMod 3) {τ a} = Submodule.span (ZMod 3) {τ b}) := by
-  constructor
-  · intro h
-    rw [← ggQ2xBCt_map_span_singleton τ a, ← ggQ2xBCt_map_span_singleton τ b, h]
-  · intro h
-    have h' := congrArg (Submodule.map (τ.symm : W ≃ₗ[ZMod 3] V).toLinearMap) h
-    simpa [Submodule.map_span] using h'
-
-private lemma ggQ2xBCt_mem_span_pair {V W : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup W] [Module (ZMod 3) W] (τ : V ≃ₗ[ZMod 3] W) (x y : V) (x' y' : W)
-    (hx : Submodule.span (ZMod 3) {τ x} = Submodule.span (ZMod 3) {x'})
-    (hy : Submodule.span (ZMod 3) {τ y} = Submodule.span (ZMod 3) {y'}) (u : V) :
-    u ∈ Submodule.span (ZMod 3) ({x, y} : Set V) ↔
-      τ u ∈ Submodule.span (ZMod 3) ({x', y'} : Set W) := by
-  have hxmem : τ x ∈ Submodule.span (ZMod 3) ({x'} : Set W) := by
-    rw [← hx]
-    exact Submodule.subset_span (by simp)
-  have hymem : τ y ∈ Submodule.span (ZMod 3) ({y'} : Set W) := by
-    rw [← hy]
-    exact Submodule.subset_span (by simp)
-  have hx'mem : x' ∈ Submodule.span (ZMod 3) ({τ x} : Set W) := by
-    rw [hx]
-    exact Submodule.subset_span (by simp)
-  have hy'mem : y' ∈ Submodule.span (ZMod 3) ({τ y} : Set W) := by
-    rw [hy]
-    exact Submodule.subset_span (by simp)
-  constructor
-  · intro hu
-    rw [Submodule.mem_span_pair] at hu
-    obtain ⟨a, b, hab⟩ := hu
-    have hmem : τ u ∈ Submodule.span (ZMod 3) ({x', y'} : Set W) := by
-      rw [← hab, map_add, map_smul, map_smul]
-      exact ggQ2xBCt_span_sup_le_pair x' y'
-        (Submodule.add_mem_sup (Submodule.smul_mem _ a hxmem)
-          (Submodule.smul_mem _ b hymem))
-    exact hmem
-  · intro hu
-    rw [Submodule.mem_span_pair] at hu
-    obtain ⟨a, b, hab⟩ := hu
-    have hmem : τ u ∈ Submodule.span (ZMod 3) ({τ x, τ y} : Set W) := by
-      rw [← hab]
-      exact ggQ2xBCt_span_sup_le_pair (τ x) (τ y)
-        (Submodule.add_mem_sup (Submodule.smul_mem _ a hx'mem)
-          (Submodule.smul_mem _ b hy'mem))
-    rw [Submodule.mem_span_pair] at hmem
-    obtain ⟨c, d, hcd⟩ := hmem
-    rw [Submodule.mem_span_pair]
-    refine ⟨c, d, ?_⟩
-    have h2 := congrArg τ.symm hcd
-    simp only [map_add, map_smul, LinearEquiv.symm_apply_apply] at h2
-    exact h2
-
 private theorem ggQ2xBC4_cell_transport (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] GGBCV 4)
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (x y : D.V) (x' y' : GGBCV 4)
     (hx : Submodule.span (ZMod 3) {τ x} = Submodule.span (ZMod 3) {x'})
@@ -1867,10 +1761,10 @@ private theorem ggQ2xBC4_cell_transport (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3]
       obtain ⟨r, hr, hrr'⟩ := Subgroup.mem_map.mp hr'
       have hrr'' : ggLinConj τ r = r' := hrr'
       refine ⟨r, hr, ?_⟩
-      have h1 : (ggLinConj τ φ) u' = τ (φ (τ.symm u')) := ggLinConj_apply τ φ u'
+      have h1 : (ggLinConj τ φ) u' = τ (φ (τ.symm u')) := ggQ2xT_apply τ φ u'
       have h2 : r' u' = τ (r (τ.symm u')) := by
         rw [← hrr'']
-        exact ggLinConj_apply τ r u'
+        exact ggQ2xT_apply τ r u'
       have hline' : Submodule.span (ZMod 3) {τ (φ (τ.symm u'))} =
           Submodule.span (ZMod 3) {τ (r (τ.symm u'))} := by
         rw [← h1, ← h2]
@@ -1899,10 +1793,10 @@ private theorem ggQ2xBC4_cell_transport (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3]
         rw [τ.apply_symm_apply, map_zero] at h1
         exact h1)
     · have h1 : (ggLinConj τ φ) (τ w) = τ (φ w) := by
-        rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+        rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
       have h2 : r' w'' = τ (r (τ.symm w'')) := by
         rw [← hrr'']
-        exact ggLinConj_apply τ r w''
+        exact ggQ2xT_apply τ r w''
       have hline' : Submodule.span (ZMod 3) {τ (φ w)} =
           Submodule.span (ZMod 3) {τ (r (τ.symm w''))} := by
         rw [← h1, ← h2]
@@ -1951,7 +1845,7 @@ theorem ggQ2_cell_BC4 (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 4 ≃ D.ι)
       rw [← hmapW] at h1
       exact (Subgroup.map_le_map_iff_of_injective (ggLinConj τ).injective).mp h1
     intro φ hφ w hw hw0
-    exact ⟨φ, ggQ2xBC4_weyl_le_reflGp D A hW (hA hφ), w, hw, hw0, rfl⟩
+    exact ⟨φ, ggQ2xE7_weyl_le_reflGp D A hW (hA hφ), w, hw, hw0, rfl⟩
   · refine ggQ2xBC4_cell_transport D τ A x y _ _ hxτ hyτ ?_
     refine ggQ2_cell_coord 1 (Or.inr rfl) _ ?_ ?_ _ _ (ggQ2xBC4_cell_dat j hj0)
     · intro c φ h ht

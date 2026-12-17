@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1P41L42
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +48,7 @@ theorem lemma42T
       have := pumpUpLT_cmap hlt d
       rwa [hdx_c, hdK] at this
     have hx'2 : orderOf x' = 2 := hlt.2.1.1
-    have hx''o : orderOf (d * x' * d⁻¹) = 2 := by rw [orderOf_conj']; exact hx'2
+    have hx''o : orderOf (d * x' * d⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx'2
     have hx''Q : d * x' * d⁻¹ ∈ Q := by
       rw [← hdQ]; exact ⟨x', hx'Q', by simp [MulAut.conj_apply]⟩
     have hx''c : ∀ q ∈ Q, (d * x' * d⁻¹) * q = q * (d * x' * d⁻¹) := by

@@ -85,7 +85,7 @@ theorem E3Frame.secH_eq_orbGen (hF : E3Frame n R S t J u) :
   · refine subnormalClosure_le ?_ ?_
     · rw [tightCore_subgroupOf hKC]
       exact Subgroup.subgroupOf_mono C hKX
-    · exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    · exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   · have claim : ∀ H M : Subgroup C, IsSubnormal H M → M = ⊤ →
         (tightCore R).subgroupOf C ≤ H → X ≤ H.map C.subtype := by
       intro H M hsub
@@ -366,7 +366,7 @@ theorem E3Frame.eq_of_cent_modO (hF : E3Frame n R S t J u) {v : Y} (hv2 : v * v 
       (∀ y ∈ X₀, ⁅w, y⁆ ∈ oddCoreOf X₀) → X₀ ≤ Subgroup.centralizer ({w} : Set Y) := by
     intro w hw2 hwO hw y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    refine (E3.commute_of_comm_mem_odd hNodd (Balance.isPGroup_zpowers_of_mul_self_eq_one hw2)
+    refine (E3.commute_of_comm_mem_odd hNodd (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hw2)
       (fun m hm => (Subgroup.mem_centralizer_singleton_iff.mp (hwO (hO₀ hm))).symm)
       (hw y hy)).symm
   rcases h with h0 | h0

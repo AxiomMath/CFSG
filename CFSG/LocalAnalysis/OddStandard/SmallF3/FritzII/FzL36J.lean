@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL36Hom
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY11a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY11
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,25 +13,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33 Certificates.FzJ36
 open CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal
 
 variable {G : Type} [Group G]
-
-private lemma fzl_conj_sq (g a : G) : (g⁻¹ * a * g) ^ 2 = g⁻¹ * a ^ 2 * g := by
-  have h : g⁻¹ * a * g = g⁻¹ * a * (g⁻¹)⁻¹ := by rw [inv_inv]
-  rw [h, conj_pow, inv_inv]
-
-private lemma fzl_q8Hom_a1 {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) :
-    q8Hom h (QuaternionGroup.a 1) = p := by
-  change zmod4Pow p (1 : ZMod 4) = p
-  rw [zmod4Pow, show (1 : ZMod 4).val = 1 from rfl, pow_one]
-
-private lemma fzl_q8Hom_a2 {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) :
-    q8Hom h (QuaternionGroup.a 2) = p ^ 2 := by
-  change zmod4Pow p (2 : ZMod 4) = p ^ 2
-  rw [zmod4Pow, show (2 : ZMod 4).val = 2 from rfl]
-
-private lemma fzl_q8Hom_xa0 {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) :
-    q8Hom h (QuaternionGroup.xa 0) = q := by
-  change q * zmod4Pow p (0 : ZMod 4) = q
-  rw [zmod4Pow_zero, mul_one]
 
 private lemma fzl_mul_t_sq {G : Type} [Group G] [Finite G] {t x₁ x₂ lam : G} {L S : Subgroup G}
     {rho : G} (h : Ctx0 t L S x₁ x₂ lam rho) : (x₁ * t) ^ 2 = x₁ ^ 2 := by
@@ -65,18 +47,18 @@ theorem fzl_J_conj {T : Subgroup G} {u x g : G} (hg : g⁻¹ * u * g = x)
   · intro h
     apply hy1
     have h' : g * (g⁻¹ * y ^ 2 * g) * g⁻¹ = 1 := by
-      rw [← fzl_conj_sq g y, h, mul_one, mul_inv_cancel]
+      rw [← conj_sq g y, h, mul_one, mul_inv_cancel]
     rwa [show g * (g⁻¹ * y ^ 2 * g) * g⁻¹ = y ^ 2 by group] at h'
   · rw [← hg]
     intro h
     have h' : y ^ 2 = u ^ 2 := by
       have h2 : g * (g⁻¹ * y ^ 2 * g) * g⁻¹ = g * (g⁻¹ * u ^ 2 * g) * g⁻¹ := by
-        rw [← fzl_conj_sq g y, ← fzl_conj_sq g u, h]
+        rw [← conj_sq g y, ← conj_sq g u, h]
       rwa [show g * (g⁻¹ * y ^ 2 * g) * g⁻¹ = y ^ 2 by group,
         show g * (g⁻¹ * u ^ 2 * g) * g⁻¹ = u ^ 2 by group] at h2
     exact hyu h'
-  · rw [← hg, fzl_conj_sq g v, fzl_conj_sq g u, hv2]
-  · rw [← hg, fzl_conj_sq g w, fzl_conj_sq g u, hw2]
+  · rw [← hg, conj_sq g v, conj_sq g u, hv2]
+  · rw [← hg, conj_sq g w, conj_sq g u, hw2]
   · have h2 : g⁻¹ * (w * v * w⁻¹) * g = g⁻¹ * v⁻¹ * g := by rw [hwv]
     rwa [show g⁻¹ * (w * v * w⁻¹) * g
         = (g⁻¹ * w * g) * (g⁻¹ * v * g) * (g⁻¹ * w * g)⁻¹ by group,
@@ -102,23 +84,23 @@ theorem fzl_J_holds (hset : FzSetting7 t L S T₂ x₁ x₂ lam rho tau a₁₂ 
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at he
     rcases he with rfl | rfl | rfl | rfl | rfl | rfl
     · refine ⟨(QuaternionGroup.a 1, 1, 1), ?_⟩
-      exact (hπ1 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a1 hsh.quat₁)
+      exact (hπ1 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a_one hsh.quat₁)
     · refine ⟨(QuaternionGroup.xa 0, 1, 1), ?_⟩
-      exact (hπ1 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa0 hsh.quat₁)
+      exact (hπ1 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa_zero hsh.quat₁)
     · refine ⟨(1, QuaternionGroup.a 1, 1), ?_⟩
-      exact (hπ2 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a1 hsh.quat₂)
+      exact (hπ2 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a_one hsh.quat₂)
     · refine ⟨(1, QuaternionGroup.xa 0, 1), ?_⟩
-      exact (hπ2 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa0 hsh.quat₂)
+      exact (hπ2 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa_zero hsh.quat₂)
     · refine ⟨(1, 1, QuaternionGroup.a 1), ?_⟩
-      exact (hπ3 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a1 hsh.quat₃)
+      exact (hπ3 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a_one hsh.quat₃)
     · refine ⟨(1, 1, QuaternionGroup.xa 0), ?_⟩
-      exact (hπ3 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa0 hsh.quat₃)
+      exact (hπ3 (QuaternionGroup.xa 0)).trans (fzl_q8Hom_xa_zero hsh.quat₃)
   obtain ⟨n, hπu⟩ := MonoidHom.mem_range.mp
     ((by rw [fzR6, Subgroup.closure_le]; exact hgen : fzR6 t x₁ x₂ a₁₂ a₂₂ a₃₂ ≤
       (π.comp (SemidirectProduct.inl : N3 →* Model)).range) hu)
   have hπu' : π (⟨n, 1⟩ : Model) = u := hπu
   have hπxt : π xt = (x₁ * x₂)⁻¹ * t :=
-    (hπ3 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a1 hsh.quat₃)
+    (hπ3 (QuaternionGroup.a 1)).trans (fzl_q8Hom_a_one hsh.quat₃)
   have hR3le : fzR3 t x₁ x₂ a₃₂ ≤ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) := by
     rw [fzR3, fourGrp]
     refine fz_closure_le_centralizer ?_
@@ -154,10 +136,10 @@ theorem fzl_J_holds (hset : FzSetting7 t L S T₂ x₁ x₂ lam rho tau a₁₂ 
         Subgroup.mem_centralizer_iff.mp (hR3le hr_mem) _ hε_mem
       have h1i : q8Hom hsh.quat₁ ((QuaternionGroup.a 2 : Q8) ^ (i : ℕ))
           = (x₁ ^ 2) ^ (i : ℕ) := by
-        rw [map_pow, fzl_q8Hom_a2, fzl_mul_t_sq hctx0]
+        rw [map_pow, fzl_q8Hom_a_two, fzl_mul_t_sq hctx0]
       have h2j : q8Hom hsh.quat₂ ((QuaternionGroup.a 2 : Q8) ^ (j : ℕ))
           = (x₂ ^ 2) ^ (j : ℕ) := by
-        rw [map_pow, fzl_q8Hom_a2, fzl_mul_t_sq₂ hctx0]
+        rw [map_pow, fzl_q8Hom_a_two, fzl_mul_t_sq₂ hctx0]
       have hsplit : (⟨(QuaternionGroup.a 2 ^ (i : ℕ), QuaternionGroup.a 2 ^ (j : ℕ), q),
           1⟩ : Model) =
           (⟨(QuaternionGroup.a 2 ^ (i : ℕ), 1, 1), 1⟩ : Model)

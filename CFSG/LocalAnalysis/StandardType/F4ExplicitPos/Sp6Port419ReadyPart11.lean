@@ -86,12 +86,6 @@ open CFSG.LieType.Universal CFSG.StandardType
 
 namespace CFSG.StandardType.F4ExplicitPos.RootScalar
 
-private theorem xPar_simple_local
-    {K : Type} [Field K] (F : RootOperatorFamily .F4)
-    (i : Fin Tag.F4.rank) (c : K) :
-    xPar F (Pi.single i 1) c = F.eltElement (simpleRoot .F4 i) c :=
-  dite_eq_left (isRoot_single .F4 i)
-
 theorem f4_xPar_simple_scalar_of_mem_ggTorus
     (K : Type) [Field K] [CharP K 2] (i : Fin Tag.F4.rank)
     (h : adjointGroup .F4 K) (hh : h ∈ ggTorus (f4Datum K)) :
@@ -123,7 +117,7 @@ theorem f4_xPar_simple_scalar_of_mem_ggTorus
   have hpos : ∀ c : K, ∃ c' : K,
       (h : ModGL .F4 K) * xUnit .F4 K i c * (h : ModGL .F4 K)⁻¹ = xUnit .F4 K i c' := by
     intro c
-    have hN := hnormal (Pi.single i 1) (CFSG.StandardType.single_mem_roots (D := D) i)
+    have hN := hnormal (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i)
     have hx : F.eltElement (simpleRoot .F4 i) c ∈ D.rootGroup (Pi.single i 1) := by
       rw [hroot_pos]
       exact F.eltElement_mem_rootSubgroup (simpleRoot .F4 i) c
@@ -136,7 +130,7 @@ theorem f4_xPar_simple_scalar_of_mem_ggTorus
     simpa [F.eltUnit_simple, Subgroup.coe_mul, Subgroup.coe_inv] using hc''.symm
   have hneg : ∃ a : K,
       (h : ModGL .F4 K) * yUnit .F4 K i 1 * (h : ModGL .F4 K)⁻¹ = yUnit .F4 K i a := by
-    have hN := hnormal (-Pi.single i 1) (CFSG.StandardType.neg_single_mem_roots (D := D) i)
+    have hN := hnormal (-Pi.single i 1) (F4Pilot.neg_single_mem_roots (D := D) i)
     have hx : F.eltElement (-simpleRoot .F4 i) 1 ∈ D.rootGroup (-Pi.single i 1) := by
       rw [hroot_neg]
       exact F.eltElement_mem_rootSubgroup (-simpleRoot .F4 i) 1
@@ -153,10 +147,10 @@ theorem f4_xPar_simple_scalar_of_mem_ggTorus
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   rw [show (↑(xPar F (Pi.single i 1) c) : ModGL .F4 K) = xUnit .F4 K i c from by
-        rw [xPar_simple_local F i c, F.coe_eltElement, F.eltUnit_simple],
+        rw [RankOneTorus.xPar_single_eq F i c, F.coe_eltElement, F.eltUnit_simple],
       show (↑(xPar F (Pi.single i 1) ((χ : K) * c)) : ModGL .F4 K) =
           xUnit .F4 K i ((χ : K) * c) from by
-        rw [xPar_simple_local F i ((χ : K) * c), F.coe_eltElement, F.eltUnit_simple]]
+        rw [RankOneTorus.xPar_single_eq F i ((χ : K) * c), F.coe_eltElement, F.eltUnit_simple]]
   exact hχ c
 
 end CFSG.StandardType.F4ExplicitPos.RootScalar

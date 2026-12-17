@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightAbelian
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightGraph
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64PointStabilizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -61,7 +63,7 @@ theorem ptLevi_conj_ptGr (s : bilinIsometryGroup (b.restrict 𝔼)) (w : 𝔼) :
     rw [OddQuadraticFive.hV_apply, grV]
     refine Prod.ext (Prod.ext rfl ?_) rfl
     change ptQuad e w + ptQuad e w + _ = _
-    rw [OddQuadraticFive.zmod2_add_self, zero_add]
+    rw [two_add_self, zero_add]
   rw [ptGr, grV, ptLevi_conj_ptHom, h]
 
 omit [Finite G] in
@@ -79,8 +81,8 @@ theorem not_conj_z_mul_tauHom
     ¬ ∃ g : G, g * z * g⁻¹ = z * tauHom φ he (Multiplicative.ofAdd B) := by
   rintro ⟨g, hg⟩
   have hR : z * tauHom φ he (Multiplicative.ofAdd B) ∈ (ℛ : Set G) :=
-    mul_mem (mem_sup_right (mem_zpowers z))
-      (mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
+    mul_mem (Subgroup.mem_sup_right (mem_zpowers z))
+      (Subgroup.mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
   have heq := conj_set_eq hzC hsup hinf hz hb hnd hV φ (isTotallyIsotropic_lagrangianOf he)
     finrank_lagrangianOf
   have hN : z * tauHom φ he (Multiplicative.ofAdd B) ∈ conjClass 𝒩 z := by
@@ -153,9 +155,9 @@ theorem conj_inter_ptSub_eq
   · rintro ⟨⟨g, rfl⟩, hx⟩
     obtain ⟨⟨w, t⟩, hwt⟩ := (mem_smul_ptA_iff he hb φ hzC hz).1
       (conj_mem_ptSub he hb hnd φ hzC hsup hinf hz hV hx)
-    rcases zmod_two_cases (t + ptQuad e w) with h0 | h1
+    rcases zmod2_cases (t + ptQuad e w) with h0 | h1
     · refine ⟨w, ?_⟩
-      rw [← hwt, ptGr, grV, OddQuadraticFive.eq_of_add_eq_zero_zmod2 h0]
+      rw [← hwt, ptGr, grV, eq_of_add_eq_zero_V h0]
     · exfalso
       have ht : t = ptQuad e w + 1 := zmod_two_eq_add_one_of_add_eq_one _ _ h1
       by_cases hw : w = 0
@@ -171,7 +173,7 @@ theorem conj_inter_ptSub_eq
         dsimp only at h2
         rw [hs, ht, ptQuad_ptE₂] at h2
         have h3 : ptQuad e w + 1 + ptQuad e w + 0 = 1 := by
-          rw [add_zero, add_right_comm, OddQuadraticFive.zmod2_add_self, zero_add]
+          rw [add_zero, add_right_comm, two_add_self, zero_add]
         rw [h3, ptHom_e₂_one_z] at h2
         refine not_conj_z_mul_tauHom hzC hsup hinf hz hb hnd hV φ he halt _
           symE₁₂_add_symE₁₁_diag ⟨ptLevi he hb φ s * g, ?_⟩
@@ -201,7 +203,7 @@ theorem conjClass_ptSub_eq
   apply le_antisymm
   · rw [← conj_inter_ptSub_eq hzC hsup hinf hz hb hnd hV φ he halt]
     rintro x ⟨g, hg, rfl⟩
-    exact ⟨⟨g, rfl⟩, (mem_normalizer_iff.1 hg z).1 (mem_sup_right (mem_zpowers z))⟩
+    exact ⟨⟨g, rfl⟩, (mem_normalizer_iff.1 hg z).1 (Subgroup.mem_sup_right (mem_zpowers z))⟩
   obtain ⟨ν, hν1, hν2, hν3, -, -, -, -⟩ :=
     translation_group_structure hzC hsup hinf hz hb hnd hV φ he halt
   set ν' : G → binarySymMatrices 3 := fun g => if h : g ∈ 𝒟 then

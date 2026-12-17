@@ -11,15 +11,6 @@ namespace CFSG.Timmesfeld.Bridge
 
 open CFSG.Open CFSG.Timmesfeld.Connectivity CFSG.DisconnectedInvolutionGraph.Helpers
 
-theorem isBenderGroup_of_fusionIsBenderGroup {X : Type*} [Group X] (h : fusionIsBenderGroup X) :
-    CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · exact .isPSL2 f hf e
-  · have hmodel : CFSG.Theory.Comparator.PSU3Model f = PSU3 2 f := CFSG.Models.benderPSU3Model_eq_psu3 f
-    exact .isPSU3 f hf (e.trans (MulEquiv.subgroupCongr hmodel.symm))
-  · have hmodel : CFSG.Theory.Comparator.SzModel a = Sz a := CFSG.Models.benderSzModel_eq_sz a
-    exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr hmodel.symm))
-
 theorem not_orderOf_mul_eq_four_of_fusionIsBenderGroup {X : Type*} [Group X] [Finite X]
     (h : fusionIsBenderGroup X) {s t : X} (hs : orderOf s = 2) (ht : orderOf t = 2) :
     orderOf (s * t) ≠ 4 := by
@@ -28,13 +19,6 @@ theorem not_orderOf_mul_eq_four_of_fusionIsBenderGroup {X : Type*} [Group X] [Fi
   exact not_orderOf_mul_eq_four (fun Q => (hB Q).1) hs ht
 
 variable {G : Type} [Group G] {D : Set G}
-
-theorem mem_of_odd_index {N : Subgroup G} [N.Normal] (hN : Odd N.index) {x : G}
-    (hx : x * x = 1) : x ∈ N := by
-  obtain ⟨k, hk⟩ := hN
-  have hpow : x ^ N.index ∈ N := Subgroup.pow_index_mem N x
-  have hsq : x ^ 2 = 1 := by rw [pow_two, hx]
-  rwa [hk, pow_succ, pow_mul, hsq, one_pow, one_mul] at hpow
 
 theorem noCommutingDistinctInvolutions_of_sylow [Finite G]
     (h : ∀ S : Sylow 2 G, IsCyclic (S : Subgroup G) ∨

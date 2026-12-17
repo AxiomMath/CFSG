@@ -29,7 +29,7 @@ private theorem slU_mulVec_e0 {k : ℕ} [NeZero k] {K : Type} [Field K]
   · subst hi
     rw [Pi.single_eq_same, hg.2 0]
   · rw [Pi.single_eq_of_ne hi]
-    exact hg.1 i 0 ((Fin.pos_iff_ne_zero' i).mpr hi)
+    exact hg.1 i 0 (Fin.pos_iff_ne_zero.mpr hi)
 
 private theorem sl_conj_eq_one_of_mem_vecStab {k : ℕ} [NeZero k] {K : Type} [Field K] [Finite K]
     [CharP K 2] (hk : 2 ≤ k) {t : ↥(StatedSL k K)}
@@ -109,7 +109,7 @@ theorem kTab23cNineAt_sl {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulA
     have h0 : n = 0 := by omega
     subst h0
     norm_num at hcard
-  have : CharP K 2 := uc22p22d_charP_two hn hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hn hKcard
   have : NeZero k := ⟨by omega⟩
   exact kTab23cNineAt_of_realizes_sl H (k := k) (K := K) hk hreal
 

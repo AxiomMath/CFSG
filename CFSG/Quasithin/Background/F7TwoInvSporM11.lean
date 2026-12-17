@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvSporGen
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
 
 public section
 
@@ -16,7 +17,7 @@ theorem m11_involution_conj
     ∃ c ∈ NativeSporadic.M11, u = c * evalCodes [m11gA, m11gB] [1] * c⁻¹ := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, -, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, -, -, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -46,11 +47,11 @@ theorem invAutGen_carrier_M11 :
   have hin : ∀ φ : MulAut NativeSporadic.M11, ∃ x : NativeSporadic.M11, MulAut.conj x = φ := by
     intro φ
     have : φ ∈ inner NativeSporadic.M11 := by
-      rw [inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card]
+      rw [inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card]
       trivial
     exact this
   refine invAutGen_of_inner_classes NativeSporadic.M11 {evalCodes [m11gA, m11gB] [1]}
-    m11_center_eq_bot' hin (fun u hu ho => ?_) (fun r hr x c h => ?_)
+    ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot hin (fun u hu ho => ?_) (fun r hr x c h => ?_)
   · obtain ⟨c, hc, hur⟩ := m11_involution_conj hu ho
     exact ⟨_, rfl, c, hc, hur⟩
   · rw [Set.mem_singleton_iff] at hr

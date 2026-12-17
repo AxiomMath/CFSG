@@ -8,6 +8,9 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaMixedBalance
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,12 +31,6 @@ theorem mem_normalizer_thetaT {p : ℕ} {B : Subgroup G} {g : G}
   exact ⟨fun hx b hb hb1 => (mem_normalizer_iff.mp (hg b hb hb1) x).mp (hx b hb hb1),
     fun hx b hb hb1 => (mem_normalizer_iff.mp (hg b hb hb1) x).mpr (hx b hb hb1)⟩
 
-theorem thetaT_le_inSubgroup {p : ℕ} {B : Subgroup G} {b : G} (hb : b ∈ B) (hb1 : b ≠ 1) :
-    thetaT p B ≤ inSubgroup (aschbacherSolvableCore p) (centralizer ({b} : Set G)) := by
-  intro x hx
-  simp only [thetaT, mem_iInf] at hx
-  exact hx b hb hb1
-
 theorem exists_isSylowOf_two_invariant_le [Finite G] {p : ℕ} (hp : p.Prime)
     {A X U : Subgroup G} (hA : IsPGroup p A) (hX : ¬ p ∣ Nat.card X)
     (hAX : A ≤ normalizer (X : Set G)) (hUX : U ≤ X) (hU2 : IsPGroup 2 U)
@@ -49,7 +46,7 @@ theorem exists_isSylowOf_two_invariant_le [Finite G] {p : ℕ} (hp : p.Prime)
   obtain ⟨P, hUP, hPinv⟩ := CFSG.SignalizerFunctor.Helpers.invariant_sylow_containing p 2 hp
     Nat.prime_two hA hcop _ hU2' hUinv
   refine ⟨(P : Subgroup X).map X.subtype, ⟨P, rfl⟩, fun u hu => ⟨⟨u, hUX hu⟩, hUP hu, rfl⟩, ?_⟩
-  refine le_normalizer_of_forall_conj_mem fun a ha g hg => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha g hg => ?_
   obtain ⟨x, hx, rfl⟩ := hg
   have heq : (⟨a, ha⟩ : A) • (P : Subgroup X) = (P : Subgroup X) := by
     rw [← Sylow.pointwise_smul_def, hPinv]
@@ -127,7 +124,7 @@ theorem le_inSubgroup_aschbacherSolvableCore_of_residual [Finite G] (hZ : center
     refine RankThreeEvenClassification.Helpers.theta_element_centralizer_intersection_le p hp K b
       ⟨x.2, ?_⟩
     rw [← inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
-    exact thetaT_le_inSubgroup (B := B) (b := b) hb hb1' (hUB hx)
+    exact Chevalley.PlaneAssembly.thetaT_le_core (E := B) (b := b) hb hb1' (hUB hx)
   have hU2' : IsPGroup 2 (U.subgroupOf K) := hU2.of_equiv (subgroupOfEquivOfLe hUK).symm
   have hUres : U.subgroupOf K ≤ aschbacherSolvableCore p K := by
     refine le_trans ?_ (hres B hBA hB K hBK hKtop ⟨t, hBK htB⟩ htB ht1')
@@ -161,7 +158,7 @@ theorem residual_common_plane_core_sylow_two [Finite G] (hZ : center G = ⊥) {p
   have := hA
   have hAp : IsPGroup p A := IsPGroup.of_card hAcard
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hθsolv : ∀ H : Subgroup G, Group.IsSolvable (inSubgroup (aschbacherSolvableCore p) H) :=
     fun H => by
       rw [inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
@@ -174,7 +171,7 @@ theorem residual_common_plane_core_sylow_two [Finite G] (hZ : center G = ⊥) {p
       (inSubgroup (aschbacherSolvableCore p) H : Set G) := fun H =>
     le_normalizer.trans (SteinbergBY.normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore p H)
   have hCN : ∀ c : G, centralizer ({c} : Set G) ≤ normalizer (zpowers c : Set G) := fun c => by
-    rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact centralizer_le_normalizer _
   have hθCN : ∀ c : G, inSubgroup (aschbacherSolvableCore p) (centralizer ({c} : Set G)) ≤
       inSubgroup (aschbacherSolvableCore p) (normalizer (zpowers c : Set G)) := fun c => by
@@ -182,8 +179,8 @@ theorem residual_common_plane_core_sylow_two [Finite G] (hZ : center G = ⊥) {p
       inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
     refine RankThreeEvenClassification.Helpers.thetaCoreOf_mono_of_normal p hp _ _ (hCN c) ?_
     refine (normal_subgroupOf_iff_le_normalizer (hCN c)).mpr ?_
-    rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-    exact GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _
+    rw [centralizer_singleton_eq_centralizer_zpowers]
+    exact normalizer_le_centralizer_normalizer _
   have hAθ : ∀ c ∈ A, A ≤ normalizer
       (inSubgroup (aschbacherSolvableCore p) (normalizer (zpowers c : Set G)) : Set G) :=
     fun c hc x hx =>
@@ -206,7 +203,7 @@ theorem residual_common_plane_core_sylow_two [Finite G] (hZ : center G = ⊥) {p
       nlinarith
     obtain ⟨⟨d₀, hd₀⟩, hd₀1⟩ := ne_bot_iff_exists_ne_one.mp hD0
     have hd₀1' : d₀ ≠ 1 := fun h => hd₀1 (Subtype.ext h)
-    have hle := thetaT_le_inSubgroup (p := p) hd₀ hd₀1'
+    have hle := Chevalley.PlaneAssembly.thetaT_le_core (p := p) hd₀ hd₀1'
     have hCD : centralizer (D : Set G) ≤ normalizer (thetaT p D : Set G) := fun g hg =>
       mem_normalizer_thetaT fun b hb _ => hθN _ (mem_centralizer_singleton_iff.mpr
         (mem_centralizer_iff.mp hg b hb).symm)
@@ -226,7 +223,7 @@ theorem residual_common_plane_core_sylow_two [Finite G] (hZ : center G = ⊥) {p
     obtain ⟨⟨d₀, hd₀⟩, hd₀1⟩ := ne_bot_iff_exists_ne_one.mp hD0
     have hd₀1' : d₀ ≠ 1 := fun h => hd₀1 (Subtype.ext h)
     exact h2 d₀ (hDA hd₀) hd₀1' U
-      ((hUD.trans (thetaT_le_inSubgroup hd₀ hd₀1')).trans (hθCN d₀)) hU2 hAU
+      ((hUD.trans (Chevalley.PlaneAssembly.thetaT_le_core hd₀ hd₀1')).trans (hθCN d₀)) hU2 hAU
   have htrans : ∀ B : Subgroup G, B ≤ A → Nat.card B = p ^ 2 → ∀ U : Subgroup G,
       IsPGroup 2 U → U ≤ centralizer (A : Set G) → U ≤ thetaT p B →
       ∀ D : Subgroup G, D ≤ A → U ≤ thetaT p D := by

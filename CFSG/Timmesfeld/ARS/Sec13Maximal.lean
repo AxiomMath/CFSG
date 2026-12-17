@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec13Connected
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -94,8 +95,8 @@ theorem isSigmaMaximal_centGen {B : Subgroup G} (hB : B ∈ lambdaStar R A A₀)
     · exact hZ.2 Y hY.1 h1
     · have hCΨ : ⁅Z, Y⁆ ∈ Ψ :=
         ⟨Levi.commutator_mem_leviSet hR hS.mem hS.opp hZ.1.1 hY.1.1 h1,
-          QD.commutator_le_of_le hZ.1.2 hY.1.2⟩
-      have hCN : ⁅Z, Y⁆ ≤ N := QD.commutator_le_of_le (hΩN Z hZ) (hΩN Y hY)
+          commutator_le_of_le1424 hZ.1.2 hY.1.2⟩
+      have hCN : ⁅Z, Y⁆ ≤ N := commutator_le_of_le1424 (hΩN Z hZ) (hΩN Y hY)
       exact hZN _ (hΨN _ hCΨ hCN) (Subgroup.commutator_mono le_rfl (hΩN Y hY))
   set Zs := {X | X ∈ isolatedIn Ψ ∧ ∀ Y ∈ isolatedIn Ψ, Commuting X Y} with hZsdef
   have hZsΔ : Zs ⊆ deltaSet R A A₀ B := by

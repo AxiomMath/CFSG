@@ -88,8 +88,8 @@ theorem sylow_transport {Γ : Type} [Group Γ] [Finite Γ] {P₀ : Subgroup Γ}
     (hP0 : IsSylowTwoOf P₀ ⊤) {Q : Type} [Group Q] [Finite Q] (φ : Q ≃* Γ) {S : Subgroup Q}
     (hS : IsSylowTwoOf S ⊤) : ∃ ψ : Q ≃* Γ, Subgroup.map (ψ : Q →* Γ) S = P₀ := by
   have hSΓ : IsSylowTwoOf (Subgroup.map (φ : Q →* Γ) S) ⊤ :=
-    CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map φ hS
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hSΓ hP0
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv φ hS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hSΓ hP0
   refine ⟨φ.trans (MulAut.conj g), ?_⟩
   rw [← hg, Subgroup.map_map]
   rfl

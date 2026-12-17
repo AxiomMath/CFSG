@@ -2,58 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGD5Defs
 public import CFSG.LocalAnalysis.StandardType.GGXInLSCLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
-
-private theorem lup10sc_card_comap_eq_card_mul_card_ker {A B : Type} [Group A] [Finite A]
-    [Group B] (π : A →* B) (hπ : Function.Surjective π) (E : Subgroup B) :
-    Nat.card (E.comap π) = Nat.card E * Nat.card π.ker := by
-  let N : Subgroup A := E.comap π
-  let Z : Subgroup A := π.ker
-  have hZN : Z ≤ N := by
-    intro z hz
-    exact Subgroup.mem_comap.mpr (by rw [MonoidHom.mem_ker.mp hz]; exact E.one_mem)
-  let f : N →* E :=
-    { toFun := fun x => ⟨π x, x.2⟩
-      map_one' := by ext; simp
-      map_mul' := by intro x y; ext; simp }
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨x, hx⟩ := hπ y.1
-    refine ⟨⟨x, ?_⟩, ?_⟩
-    · rw [Subgroup.mem_comap]
-      rw [hx]
-      exact y.2
-    · ext
-      exact hx
-  have hker : f.ker = Z.subgroupOf N := by
-    ext x
-    constructor
-    · intro hx
-      rw [Subgroup.mem_subgroupOf]
-      have hx' : f x = 1 := MonoidHom.mem_ker.mp hx
-      have hv : π (x : A) = 1 := by
-        have := congrArg Subtype.val hx'
-        simpa [f] using this
-      exact MonoidHom.mem_ker.mpr hv
-    · intro hx
-      rw [MonoidHom.mem_ker]
-      ext
-      exact Subgroup.mem_subgroupOf.mp hx
-  have hmap : Subgroup.map N.subtype (Z.subgroupOf N) = Z := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hZN]
-  have hcardZ : Nat.card (Z.subgroupOf N) = Nat.card Z := by
-    rw [← Subgroup.card_map_of_injective (K := Z.subgroupOf N) N.subtype_injective, hmap]
-  calc
-    Nat.card N = Nat.card f.ker * Nat.card E :=
-      (Subgroup.card_ker_mul_card_of_surjective (f := f) hf).symm
-    _ = Nat.card (Z.subgroupOf N) * Nat.card E := by rw [hker]
-    _ = Nat.card Z * Nat.card E := by rw [hcardZ]
-    _ = Nat.card E * Nat.card Z := Nat.mul_comm _ _
 
 private theorem lup10sc_coprime_center {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {J : Subgroup G}
@@ -79,36 +34,6 @@ private theorem lup10sc_coprime_center {G : Type} [Group G] [Finite G] {p : ℕ}
     exact Nat.Coprime.mul_right hcopC hcopO
   exact hcopComap.of_dvd_right (Subgroup.card_dvd_of_le hle)
 
-private theorem lup10sc_card_sup_mul_card_inf {G : Type} [Group G] [Finite G]
-    {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  set N := Subgroup.normalizer (B : Set G) with hN
-  have hB : B ≤ N := Subgroup.le_normalizer
-  have hAB : A ⊔ B ≤ N := sup_le h hB
-  have h1 := Subgroup.relIndex_sup_right (H := A.subgroupOf N) (K := B.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := B.subgroupOf N)
-    (K := A.subgroupOf N ⊔ B.subgroupOf N)
-  have h3 := Subgroup.relIndex_mul_card (H := B.subgroupOf N) (K := A.subgroupOf N)
-  rw [inf_eq_left.2 le_sup_right, h1] at h2
-  have eA : Nat.card ↥(A.subgroupOf N) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  have eB : Nat.card ↥(B.subgroupOf N) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
-  have eAB : Nat.card ↥(A.subgroupOf N ⊔ B.subgroupOf N) = Nat.card ↥(A ⊔ B) := by
-    rw [← Subgroup.subgroupOf_sup h hB]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAB).toEquiv
-  have eI : Nat.card ↥(B.subgroupOf N ⊓ A.subgroupOf N) = Nat.card ↥(A ⊓ B) := by
-    have : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-      ext x
-      simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-      exact and_comm
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans h)).toEquiv
-  rw [eAB, eB] at h2
-  rw [eI, eA] at h3
-  rw [← h2, ← h3]
-  ring
-
 theorem lup10d_sc_lift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting p B Bs x L D J) (hp : p = 3) (hI1 : GGQTwoI1 Bs D J)
@@ -126,7 +51,7 @@ theorem lup10d_sc_lift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hBs.2.2.2
   have hinner : ∀ b ∈ Bs, ∃ j ∈ J, ∀ k ∈ J, b * k * b⁻¹ = j * k * j⁻¹ := hLab.2.2.2
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   have hEJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBs.1 hStdPre hN
   have hcop : Nat.Coprime p (Nat.card (Subgroup.center ↥J)) :=
@@ -155,7 +80,7 @@ theorem lup10d_sc_lift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     exact hcomm b hb.1 a ha.1
-  have hformula := lup10sc_card_sup_mul_card_inf (A := A) (B := B) hnorm
+  have hformula := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := A) (K := B) hnorm
   rw [show A ⊔ B = Bs from hsup, show A ⊓ B = ⊥ from hinf, Subgroup.card_bot,
     mul_one] at hformula
   have h243 : Nat.card Bs = 243 := by

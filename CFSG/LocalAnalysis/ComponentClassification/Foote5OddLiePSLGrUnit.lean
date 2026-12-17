@@ -57,11 +57,11 @@ theorem eq_one_unitary {p e : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
       proj n K (CatalogueBGraphField.slGraphFieldAut n K σ g) := fun g => by
     rw [fieldAut_mul_dualAut_proj, slGraphFieldAut_apply]
   intro r hr
-  obtain ⟨D, τ, rfl⟩ := Burgoyne.PSL.exists_semilinear_of_odd hn (odd_orderOf_of_mem hRodd hr)
+  obtain ⟨D, τ, rfl⟩ := Burgoyne.PSL.exists_semilinear_of_odd hn (SectionRank.OddCover.odd_orderOf_of_mem hRodd hr)
   have hfix : ∀ g ∈ unitarySL n σ,
       (conjAut n K D * fieldAut n K τ) (proj n K g) = proj n K g :=
     fun g hg => fix_of_component hinj _ hδ hQ₀ hRodd hRi hRc hr hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   have hex : ∀ g ∈ unitarySL n σ, (D : Matrix (Fin n) (Fin n) K) *
       ((SpecialLinearGroup.map τ.toRingHom g : SpecialLinearGroup (Fin n) K) :
         Matrix (Fin n) (Fin n) K) * ((D⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = g := by

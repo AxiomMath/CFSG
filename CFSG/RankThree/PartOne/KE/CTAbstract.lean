@@ -184,3 +184,79 @@ theorem cyclic_sylow_of_twisted_torus {τ : Tag} (d : ℕ) {C : Type} [Group C] 
   exact (MulEquiv.orderOf_eq (MulAut.conj g) x).trans hx
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_orbitWord_one : TwistTag.E6.orbitWord (f4FoldedIndex 1) = [3] := by decide
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_orbitWord_two : TwistTag.E6.orbitWord (f4FoldedIndex 2) = [2, 4] := by decide
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_orbitWord_zero : TwistTag.E6.orbitWord (f4FoldedIndex 0) = [1] := by decide
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_orbitWord_three : TwistTag.E6.orbitWord (f4FoldedIndex 3) = [0, 5] := by decide
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_local_one (L : Type) [Field L] :
+    f4OrbitXUnit L 1 1 * f4OrbitYUnit L 1 (-1) * f4OrbitXUnit L 1 1 =
+      ((TwistTag.E6.orbitWord (f4FoldedIndex 1)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
+  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_one, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.weylElt_one_xyx]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint.Chevalley.TwistTag
+set_option linter.unusedSectionVars false
+
+public theorem f4_local_zero (L : Type) [Field L] :
+    f4OrbitXUnit L 0 1 * f4OrbitYUnit L 0 (-1) * f4OrbitXUnit L 0 1 =
+      ((TwistTag.E6.orbitWord (f4FoldedIndex 0)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
+  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_zero, List.map_cons, List.map_nil,
+    List.prod_cons, List.prod_nil, mul_one, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.weylElt_one_xyx]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree

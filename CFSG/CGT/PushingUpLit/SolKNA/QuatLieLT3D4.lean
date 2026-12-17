@@ -24,7 +24,7 @@ theorem lie3At_trialityD4 (n : ℕ) : Lie3At .trialityD4 n := by
   have hZ : Subgroup.center X = (Subgroup.center _).map ψ :=
     (CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel ψ hψ hker).symm
   have hmodelX : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .trialityD4 0 3 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective ψ hψ hker hZ) hmodel
   have hZX : Subgroup.center X = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
@@ -33,7 +33,7 @@ theorem lie3At_trialityD4 (n : ℕ) : Lie3At .trialityD4 n := by
       obtain ⟨a, b, hab⟩ := hK.nonab
       exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
   have hLie : CFSG.Blueprint.LieModel X .trialityD4 0 3 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZX).trans QuotientGroup.quotientBot) hmodelX
   exact negModel_TD4 X hLie K hK R₀ hq
 

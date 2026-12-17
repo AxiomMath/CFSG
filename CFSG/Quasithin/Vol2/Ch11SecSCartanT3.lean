@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT2
 public import CFSG.Quasithin.Vol2.Ch11SecSFactsCartan
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,13 +31,6 @@ theorem inv_mul_mem_centralizer {V : Subgroup G} {a x : G}
     _ = a⁻¹ * x * v := by group
 
 omit [Finite G] in
-theorem odd_orderOf_of_mem {X : Subgroup G} (hX : Odd (Nat.card ↥X)) {x : G} (hx : x ∈ X) :
-    Odd (orderOf x) := by
-  have h := orderOf_dvd_natCard (⟨x, hx⟩ : ↥X)
-  rw [Subgroup.orderOf_mk] at h
-  exact hX.of_dvd_nat h
-
-omit [Finite G] in
 theorem le_normalizer_lOf_of_centralizer {L V U : Subgroup G} (hU : U ≤ V) :
     L ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (LOf L U : Set G) := by
   refine le_trans ?_ (normalizer_le_normalizer_perfectCore _)
@@ -61,7 +56,7 @@ theorem autOn_inf_lOf {L V U X : Subgroup G} (hL : L ≤ Subgroup.normalizer (V 
     (hC : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G))) :
     autOn (X ⊓ LOf L U) V = autOn X V ⊓ gammaW (autOn L V) (U.subgroupOf V) := by
   rw [← autOn_lOf hL hU]
-  refine le_antisymm (le_inf (autOn_mono inf_le_left) (autOn_mono inf_le_right)) ?_
+  refine le_antisymm (le_inf (SmithC27.autOn_mono' inf_le_left) (SmithC27.autOn_mono' inf_le_right)) ?_
   rintro g ⟨hgX, hgU⟩
   obtain ⟨x, hxX, hxV, rfl⟩ := mem_autOn_iff.mp hgX
   obtain ⟨a, haU, haV, hag⟩ := mem_autOn_iff.mp hgU
@@ -71,8 +66,8 @@ theorem autOn_inf_lOf {L V U X : Subgroup G} (hL : L ≤ Subgroup.normalizer (V 
   have hxs : x ∈ LOf L U ⊔ (L ⊓ Subgroup.centralizer (V : Set G)) := by
     have := Subgroup.mul_mem_sup haU hc
     rwa [mul_inv_cancel_left] at this
-  have hxU := mem_of_mem_sup_of_odd hC (le_normalizer_lOf_of_centralizer hU) hxs
-    (odd_orderOf_of_mem hX hxX)
+  have hxU := odd_mem_of_sup hC (le_normalizer_lOf_of_centralizer hU) hxs
+    (odd_orderOf_of_odd_card hX hxX)
   exact conjV_mem_autOn (Subgroup.mem_inf.mpr ⟨hxX, hxU⟩) hxV
 
 end CFSG.Quasithin.Vol2.Ch11.SecS

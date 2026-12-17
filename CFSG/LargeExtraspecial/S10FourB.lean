@@ -16,25 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
 
-theorem exists_odd_normal_of_isolated {X : Type u} [Group X] [Finite X] (t : X) (ht1 : t ≠ 1)
-    (ht2 : t * t = 1)
-    (hiso : ∀ g : X, (g * t * g⁻¹) * t = t * (g * t * g⁻¹) → g * t * g⁻¹ = t) :
-    ∃ N : Subgroup X, N.Normal ∧ Odd (Nat.card N) ∧ ∀ g : X, g * t * g⁻¹ * t⁻¹ ∈ N := by
-  let e : Shrink.{0} X ≃* X := Shrink.mulEquiv
-  have : Finite (Shrink.{0} X) := Finite.of_equiv X e.toEquiv.symm
-  let := Fintype.ofFinite (Shrink.{0} X)
-  obtain ⟨N, hNn, hNodd, hN⟩ := CFSG.ZStar.glauberman_zStar (Shrink.{0} X) (e.symm t)
-    (fun h => ht1 (by simpa using congrArg e h))
-    (by rw [← map_mul, ht2, map_one])
-    (fun g hg => by
-      apply e.injective
-      simpa using hiso (e g) (by simpa using congrArg e hg))
-  refine ⟨N.map e.toMonoidHom, hNn.map e.toMonoidHom e.surjective, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective e.injective]
-    exact hNodd
-  · intro g
-    exact ⟨e.symm g * e.symm t * (e.symm g)⁻¹ * (e.symm t)⁻¹, hN (e.symm g), by simp⟩
-
 theorem commSpace_mul_le {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (x y : V ≃ₗ[ZMod 2] V) : commSpace (x * y) ≤ commSpace (x * y * x⁻¹) ⊔ commSpace x := by
   intro w hw
@@ -127,7 +108,7 @@ theorem false_of_order_three (X : Hyp10 S g t) {k : S.O} (hk3 : k ^ 3 = 1) (hk1 
   obtain ⟨w, hw⟩ := mem_commSpace.mp ha2
   have hpow : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, hk3, Subgroup.coe_one]
-  exact cl_conj_z_ne_zero S X.haQ X.H.conj_ne
+  exact Setting.cl_conj_z_ne_zero S X.haQ X.H.conj_ne
     (S5.eq_zero_of_apply_eq_of_sub_eq (by decide : Odd 3) hpow (mem_fixSpace.mp ha1) hw)
 
 theorem finrank_commSpace_conj_mul_le (X : Hyp10 S g t) (m : S.M) :
@@ -162,7 +143,7 @@ theorem exists_conj_commute_ne (X : Hyp10 S g t) : ∃ m : S.M, S.ρ m * t * (S.
   have htt : t * t = 1 := S4.mul_self_of_mem_Lbar S X.haQ X.ht
   have htM1 : (⟨t, htM⟩ : S.Mbar) ≠ 1 := fun h => X.ht1 (congrArg Subtype.val h)
   have htM2 : (⟨t, htM⟩ : S.Mbar) * ⟨t, htM⟩ = 1 := Subtype.ext htt
-  obtain ⟨N, hNn, hNodd, hN⟩ := exists_odd_normal_of_isolated _ htM1 htM2 (fun y hy => by
+  obtain ⟨N, hNn, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal _ htM1 htM2 (fun y hy => by
     obtain ⟨m, hm⟩ := MonoidHom.mem_range.mp y.2
     have hy' : y = ⟨S.ρ m, MonoidHom.mem_range.mpr ⟨m, rfl⟩⟩ := Subtype.ext hm.symm
     subst hy'

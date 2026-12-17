@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofKP1Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -187,36 +188,6 @@ theorem commutator_radV_parB [Finite F] [CharP F 2] {t : F} (ht0 : t ≠ 0) (ht1
     rw [← uVec_radCoord hu, ← hw', ← commutator_lev_uVec, map_mul, map_mul, map_inv, map_inv]
     exact Subgroup.commutator_mem_commutator ⟨_, lev_mem_parK _, rfl⟩
       ⟨_, uVec_mem_radU w', rfl⟩
-
-theorem exists_sl2_first_column {w : Fin 2 → F} (hw : w ≠ 0) :
-    ∃ M : SpecialLinearGroup (Fin 2) F, M.val *ᵥ Pi.single 0 1 = w := by
-  by_cases h0 : w 0 = 0
-  · have h1 : w 1 ≠ 0 := by
-      intro h1
-      apply hw
-      ext i
-      fin_cases i
-      · exact h0
-      · exact h1
-    refine ⟨⟨!![0, -(w 1)⁻¹; w 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![w 0, 0; w 1, (w 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec_eq {w w' : Fin 2 → F} (hw : w ≠ 0) (hw' : w' ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 2) F, A.val *ᵥ w = w' := by
-  obtain ⟨M, hM⟩ := exists_sl2_first_column hw
-  obtain ⟨M', hM'⟩ := exists_sl2_first_column hw'
-  refine ⟨M' * M⁻¹, ?_⟩
-  have hinv : (M⁻¹).val * M.val = 1 := congrArg Subtype.val (inv_mul_cancel M)
-  calc (M' * M⁻¹).val *ᵥ w = M'.val *ᵥ ((M⁻¹).val *ᵥ (M.val *ᵥ Pi.single 0 1)) := by
-        rw [hM, show (M' * M⁻¹).val = M'.val * (M⁻¹).val from rfl, ← Matrix.mulVec_mulVec]
-    _ = M'.val *ᵥ Pi.single 0 1 := by
-        congr 1
-        rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
-    _ = w' := hM'
 
 theorem lev_conj_uVec (A : SpecialLinearGroup (Fin 2) F) (w : Fin 2 → F) :
     lev F A * uVec w * (lev F A)⁻¹ = uVec (A.val *ᵥ w) := by

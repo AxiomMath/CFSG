@@ -279,13 +279,6 @@ theorem l5_mem_pure2 (ψ : SL(3, K) →* ModGL Tag.F4 K)
   exact mul_mem (pinnedX_mem_rootSpan (by simp [pureNegRoots2]) _)
     (pinnedX_mem_rootSpan (by simp [pureNegRoots2]) _)
 
-theorem l5_conjSub_eq_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : conjSub g A = A := by
-  ext x
-  rw [mem_conjSub_iff]
-  have h := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).symm
-  simpa using h
-
 theorem l5_exists_factor {p : ModGL Tag.F4 K} (hp : p ∈ Pθ Tag.F4 K) :
     ∃ q ∈ Qθ Tag.F4 K, ∃ l ∈ Lθ Tag.F4 K, p = q * l := by
   obtain ⟨-, -, -, -, -, -, hfac, -⟩ := parabolic_root_radical_Levi_factors Tag.F4 K (Jθ Tag.F4)
@@ -340,7 +333,7 @@ theorem l5_comm_comm {p : ModGL Tag.F4 K} (hp : p ∈ Pθ Tag.F4 K) {β : Fin Ta
   · have hθ : β = theta := deg_eq_two β (mem_rootFinset.2 hβ) h2
     subst hθ
     have hD : conjSub p (rootSubgroup Tag.F4 K theta) = Uθ Tag.F4 K :=
-      l5_conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.F4 K hp)
+      Heis.conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.F4 K hp)
     rw [hD] at hd'
     obtain ⟨s, rfl⟩ := mem_rootSubgroup.1 hu
     obtain ⟨t, rfl⟩ := mem_rootSubgroup.1 hd'
@@ -404,12 +397,12 @@ theorem l5_central_involution (h2 : (2 : K) ≠ 0) {p : ModGL Tag.F4 K} (hp : p 
       (∀ x ∈ Uθ Tag.F4 K, z₀ * x = x * z₀) ∧
       (∀ x ∈ conjSub p (Heis.Uneg Tag.F4 K), z₀ * x = x * z₀) := by
   obtain ⟨q, hq, l, hl, rfl⟩ := l5_exists_factor K hp
-  rw [conjSub_mul, l5_conjSub_eq_of_mem_normalizer (Lθ_le_normalizer_Uneg Tag.F4 K hl)]
+  rw [conjSub_mul, Heis.conjSub_eq_of_mem_normalizer (Lθ_le_normalizer_Uneg Tag.F4 K hl)]
   have hρinj : Function.Injective (rootSL2 Tag.F4 K theta) :=
     CFSG.RankThree.Chevalley.rootSL2_injective_of_field theta
   have hρrange : (rootSL2 Tag.F4 K theta).range =
       rootSubgroup Tag.F4 K theta ⊔ rootSubgroup Tag.F4 K (-theta) :=
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_theta
+    ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_theta
   set c : ModGL Tag.F4 K := rootSL2 Tag.F4 K theta (HSL (-1 : Kˣ)) with hc
   have hUle : Uθ Tag.F4 K ≤ (rootSL2 Tag.F4 K theta).range := by
     rw [hρrange]; exact le_sup_left
@@ -426,7 +419,7 @@ theorem l5_central_involution (h2 : (2 : K) ≠ 0) {p : ModGL Tag.F4 K} (hp : p 
     exact this
   have hqP : q ∈ Pθ Tag.F4 K := (parabolic_root_radical_Levi_factors Tag.F4 K (Jθ Tag.F4)).1 hq
   have hqU : conjSub q (Uθ Tag.F4 K) = Uθ Tag.F4 K :=
-    l5_conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.F4 K hqP)
+    Heis.conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.F4 K hqP)
   have hqpos : q ∈ posUnipotent Tag.F4 K := parabolicRadical_le_posUnipotent (Jθ Tag.F4) hq
   refine ⟨q * c * q⁻¹, ?_, ?_, ?_, ?_, ?_⟩
   · have h1 : q * c * q⁻¹ ∈ conjSub q (Uθ Tag.F4 K ⊔ Heis.Uneg Tag.F4 K) := by
@@ -527,8 +520,8 @@ theorem lemma5_neg (K : Type) [Field K] [Finite K] {D : Subgroup (ModGL Tag.F4 K
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hn1, hn2⟩ := hcon
-  obtain ⟨d1, hd1, hd1n⟩ := IsConcreteLE.not_le_iff_exists.1 hn1
-  obtain ⟨d2, hd2, hd2n⟩ := IsConcreteLE.not_le_iff_exists.1 hn2
+  obtain ⟨d1, hd1, hd1n⟩ := not_le_iff_exists_mem_notMem.1 hn1
+  obtain ⟨d2, hd2, hd2n⟩ := not_le_iff_exists_mem_notMem.1 hn2
   have hDr : D ≤ ψ.range := by
     intro d hd
     obtain ⟨a, b, z, hz⟩ := l5_mem_R1neg K ψ h21 h32 h31 (hle hd)

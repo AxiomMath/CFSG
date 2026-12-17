@@ -7,6 +7,8 @@ public import Certificates.Kernel.Co1M.K73F1
 public import Certificates.Kernel.Co1M.C10071
 public import CFSG.Certificates.Kernel.Co1M.FixSlice73Sound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -40,7 +42,7 @@ theorem c73_valid : validOK = true := by
     rw [c71_rr (by rw [c71_len]; exact List.mem_range.1 hi)]
     exact c73_validRows _
   have hid : validRows (idRows 24) = true := by
-    rw [← CFSG.KC.VecK.unpackR_idF]
+    rw [← CFSG.KC.SurjSeed.unpackR_idF_gen]
     exact c73_validRows _
   unfold validOK isT4 type4N
   rw [h94, hid, c73_inPts, c73_rr]
@@ -63,12 +65,8 @@ theorem c73_conj : conjOK = true := by
 
 theorem c73_QT : transposeRows 24 qRows = unpackR 24 QT73 := eq_of_beq (by quickRfl)
 
-theorem c73_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq, Nat.beq_eq]
-
 theorem c73_isFixed (T x : Nat) : isFixedN (unpackR 24 T) x = Nat.beq (vmF 24 T x) x := by
-  rw [isFixedN, CFSG.KC.F2W.vecMulN_unpackR, c73_beq]
+  rw [isFixedN, CFSG.KC.F2W.vecMulN_unpackR, CFSG.KC.NatBuckets.beqN]
 
 theorem c73_t4 (x : Nat) : type4N (transposeRows 24 qRows) (orbitOf 2 98280).pts
     (posTable 24 (orbitOf 2 98280).pts) 98280 x = t4K73 x := by
@@ -77,7 +75,7 @@ theorem c73_t4 (x : Nat) : type4N (transposeRows 24 qRows) (orbitOf 2 98280).pts
   rw [c73_inPts, c73_QT, CFSG.KC.F2W.vecMulN_unpackR, hd]
   cases h1 : Nat.beq x 0 <;> cases dotK 24 x (vmF 24 QT73 x) <;>
     cases orbMemK 98280 (lk CertificateChecks.KernelVec.Co1.S 32) 17 x <;>
-    simp_all [andB, notB, bne, c73_beq]
+    simp_all [andB, notB, bne, CFSG.KC.NatBuckets.beqN]
 
 theorem c73_Mt {i : Nat} (hi : i < 94) : Mt i = unpackR 24 (trK 24 (getL 0 cmRP71 i)) := by
   rw [Mt, c71_rr (by rw [c71_len]; exact hi), CFSG.KC.F2W.transposeRows_unpackR]
@@ -88,15 +86,13 @@ theorem c73_spanK_len : ∀ (F : List Nat) (acc : Nat), (spanK F acc).length = 2
     rw [spanK, List.length_append, c73_spanK_len F, c73_spanK_len F, List.length_cons, pow_succ]
     ring
 
-theorem c73_fixK : fixK 24 (trK 24 (getL 0 cmRP71 27)) 0 FR3 YR3 16 65536 0 = true := w71_fix
-
 theorem c73_slice {j : Nat} (hj : j < 64) :
     cnt7K t4K73 (trK 24 (getL 0 R73 70)) (trK 24 (getL 0 R73 73)) (trK 24 (getL 0 R73 76))
       (List.drop 6 FR3) (offK FR3 6 j) = pack7 (List.getD FC73 j List.nil) := by
   apply Nat.eq_of_beq_eq_true
   by_cases h : j < 32
-  · exact FX73x0.all j (w73_lt (b := 32) h rfl)
-  · have := FX73x1.all (j - 32) (w73_lt (b := 32) (by omega) rfl)
+  · exact FX73x0.all j (Nat.lt_of_lt_of_eq (m := 32) h rfl)
+  · have := FX73x1.all (j - 32) (Nat.lt_of_lt_of_eq (m := 32) (by omega) rfl)
     unfold fx73G at this
     have e : Nat.add 32 (j - 32) = j := by
       change 32 + (j - 32) = j
@@ -140,7 +136,7 @@ theorem c73_count {k : Nat} (hk : k < 7) :
     countBelow (fun x => Nat.beq (vmF 24 (trK 24 (getL 0 cmRP71 27)) x) x &&
       test7 t4K73 (trK 24 (getL 0 R73 70)) (trK 24 (getL 0 R73 73)) (trK 24 (getL 0 R73 76)) k x)
       16777216 0 = [32535, 1024, 405, 256, 135, 256, 75].getD k 0 := by
-  rw [slices_count c73_fixK, c73_sum hk, c73_total hk]
+  rw [slices_count CertificateChecks.KernelCo1M.w71_fix, c73_sum hk, c73_total hk]
 
 theorem c73_fix2 : fixOK₂ = true := by
   have h1 : fixCount [Mt 27] = 65536 := by
@@ -150,7 +146,7 @@ theorem c73_fix2 : fixOK₂ = true := by
         fun x => Nat.beq (vmF 24 (trK 24 (getL 0 cmRP71 27)) x) x && (fun _ => true) x := by
       funext x
       simp only [List.all_cons, List.all_nil, Bool.and_true, c73_isFixed]
-    rw [e, slices_count c73_fixK]
+    rw [e, slices_count CertificateChecks.KernelCo1M.w71_fix]
     simp only [List.filter_true, c73_spanK_len]
     rfl
   have h2 : fixCount4 [Mt 27] (transposeRows 24 qRows) (orbitOf 2 98280).pts

@@ -3,6 +3,18 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.SporJ3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.SporM
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicBMData
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 
@@ -33,22 +45,22 @@ theorem dichThreeSpor_holds
       rcases hs' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl
       · exact dichThreeAt_of_J3 e
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.McL_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Suz_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.ON_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Co3_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Co2_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Co1_elementary_three_rank_four
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.mcl_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.suz_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.on_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.co3_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.co2_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.co1_elem
       · exact dichThreeAt_of_elemAbelian_mulEquiv e
-          CFSG.SectionRank.Fi22_elementary_three_rank_four
+          CertificateChecks.KernelLocalQT.fi22_elem
       · exact dichThreeAt_of_elemAbelian_mulEquiv e
-          CFSG.SectionRank.Fi23_elementary_three_rank_four
+          CertificateChecks.KernelLocalQT.fi23_elem
       · exact dichThreeAt_of_elemAbelian_mulEquiv e
           CFSG.SectionRank.Fi24prime_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.HN_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Ly_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.Th_elementary_three_rank_four
-      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.SectionRank.B_elementary_three_rank_four
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.hn_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.ly_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CertificateChecks.KernelLocalQT.th_elem
+      · exact dichThreeAt_of_elemAbelian_mulEquiv e CFSG.KC.BM.E35Group.elemAbelian_three_four_B
       · exact dichThreeAt_of_M e
     · omega
     · omega

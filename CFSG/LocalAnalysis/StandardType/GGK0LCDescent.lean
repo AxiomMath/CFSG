@@ -80,7 +80,7 @@ theorem stab_le_refl_of_free
       by_cases hempty : K.inv z = ∅
       · rw [h0 z hz hempty]
         exact K.refl.one_mem
-      · have hne : (K.inv z).Nonempty := Set.nonempty_iff_ne_empty.mpr hempty
+      · have hne : (K.inv z).Nonempty := Set.ne_empty_iff_nonempty.mp hempty
         rcases exists_neg_simple hT K hz hne with ⟨j, hj⟩ | hext
         · have hj0 : K.s j = 0 := neg_node_zero hT K hz j hj
           obtain ⟨r, hr_mem, hr1, hr2, hr3⟩ := exists_refl_node K j hj0

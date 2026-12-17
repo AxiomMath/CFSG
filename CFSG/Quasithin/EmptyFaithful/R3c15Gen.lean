@@ -50,7 +50,7 @@ theorem elConfig_of_data {S Q V₂ Yp L : Subgroup G} [Group.IsPerfect ↥L]
       rw [← hker]
       exact h1
     have h3 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ centerOf L :=
-      SBc2.mem_centerOf_iff_center.mpr h2
+      C35Pf.mem_centerOf_iff.mpr h2
     have h4 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ V₂ := by
       have h5 : (a₀ : G) * v₀ * (a₀ : G)⁻¹ ∈ V₂ :=
         (Subgroup.mem_normalizer_iff.mp (hYN ha) (v₀ : G)).mp hv
@@ -73,7 +73,7 @@ theorem elConfig_of_data {S Q V₂ Yp L : Subgroup G} [Group.IsPerfect ↥L]
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V₂ := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card ((V₂.subgroupOf L).map π) = 4 := by

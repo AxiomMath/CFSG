@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedL3BB2CAABAAB
 
 public section
 
@@ -19,30 +20,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-theorem s16h_e3_l3_bb2bababba_central_conj_rank_of_not_normalizer
-    (hW : ∀ w : W, w ^ 2 = 1)
-    {A L : Subgroup (MulAut W)} {t : MulAut W}
-    (ht : t ∈ A) (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)
-    (htr : rk ↥(commSub ⊤ (Subgroup.zpowers t)) ≤ 3)
-    (hconc : Conc4_136W A t L)
-    (hcomp : IsComponentOf L A)
-    (hthin : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q L ≤ 1)
-    (hZ : commSub ⊤ L ⊓ fixV L ≠ ⊥)
-    (hL3 : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 3)
-    (hd2 : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ 2)
-    {τ : MulAut W} (hτ : τ ∈ A) (hτ2 : τ ^ 2 = 1) (hτ1 : τ ≠ 1)
-    (hτN : τ ∈ normalizer (L : Set (MulAut W)))
-    (hτC : τ ∈ centSub (commSub ⊤ L))
-    {g : MulAut W} (hg : g ∈ A)
-    (hgN : g ∉ normalizer (L : Set (MulAut W)))
-    (hne : commSub ((commSub ⊤ L).map g.toMonoidHom) (Subgroup.zpowers τ) ≠ ⊥) :
-    3 ≤ rk ↥(commSub ((commSub ⊤ L).map g.toMonoidHom) (Subgroup.zpowers τ)) := by
-  by_cases hstab : τ ∈ stabSub ((commSub ⊤ L).map g.toMonoidHom)
-  · exact s16h_e3_l3_central_conj_comm_rank_stab hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3 hd2 hτ
-      hτ2 hτ1 hτN hτC hg hgN hstab hne
-  · exact s16h_e3_l3_central_conj_comm_rank_move hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3 hd2 hτ
-      hτ2 hτ1 hτN hτC hg hgN hstab hne
 
 variable {W : Type} [CommGroup W] [Finite W]
 
@@ -78,7 +55,7 @@ theorem s16h_e3_l3_bb2bababba_central_conj_rank_le_two
     refine hne ?_
     rw [hmap]
     exact commSub_eq_bot_iff.mpr hfix
-  · exact s16h_e3_l3_bb2bababba_central_conj_rank_of_not_normalizer hW ht ht2 ht1 htr hconc hcomp
+  · exact s16h_e3_l3_central_conj_comm_rank_of_not_normalizer hW ht ht2 ht1 htr hconc hcomp
       hthin hZ hL3 hd2 hτ hτ2 hτ1 hτN hτC hg hgN hne
 
 variable {W : Type} [CommGroup W] [Finite W]
@@ -158,7 +135,7 @@ theorem s16h_e3_l3_bb2bababba_central_rank
     3 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hV := h.hyp151.isElemAbelian
-  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   exact s16h_e3_l3_bb2bababba_rank_normalizer_of_central hpow ht ht2 ht1 htr hW hcomp
     hthin hZ hL3 hd2 hτ hτ2 hτ1 hτN hτC
 
@@ -191,7 +168,7 @@ theorem s16h_e3_l3_bb2bababba_involution_rank_normalizer
     3 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hV := h.hyp151.isElemAbelian
-  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   by_cases hτC : τ ∈ centSub (commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L))
   · exact s16h_e3_l3_bb2bababba_central_rank D S h hs2 ht ht2 ht1 htr hW hcomp
       hthin hZ hL3 hd2 hτ hτ2 hτ1 hτN hτC

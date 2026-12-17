@@ -46,7 +46,7 @@ theorem le_centralizerSection_of_ne {X : Type} [Group X] [Finite X] {p : ℕ} (h
       exact hxMnormL
     exact Subgroup.mem_subgroupOf.mp hmem
   have hxNormQ : x ∈ Subgroup.normalizer (Q : Set X) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pPrimeCore p ↥L) hxNormL
   refine ⟨hxNormL, hxNormQ, ?_⟩
   intro l hl
@@ -202,7 +202,7 @@ private theorem map_conj_component_of_mem (h : P812Hyp G M p L₁ L₂) {g : G} 
     ((Subgroup.normal_subgroupOf_iff_le_normalizer h.le₁).mp h.normal₁) hgM
   have hconjL₂g : CFSG.conjugate L₂g g = L₂ := by
     rw [show L₂g = CFSG.conjugate L₂ g⁻¹ from rfl,
-      CFSG.LocalCores.conjugate_conjugate, inv_mul_cancel]
+      Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel]
     ext x
     simp [CFSG.conjugate]
   have hconjL₁ : CFSG.conjugate L₁ g = L₁ := by

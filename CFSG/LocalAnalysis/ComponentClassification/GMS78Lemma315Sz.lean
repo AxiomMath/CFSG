@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315Torus
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313Sz
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,29 +93,6 @@ theorem inv_mul_mem_of_sq_eq_of_sz {L P : Subgroup G} (hZ : Odd (Nat.card (cente
   rw [← map_inv, ← map_mul] at h1
   simpa using (hcen (⟨x, hx⟩⁻¹ * ⟨x', hx'⟩)).mpr h1
 
-omit [Finite G] in
-theorem conj_eq_of_odd_of_conj_eq_mul {x b a : G} (hx : Odd (orderOf x)) (hxa : x * a = a * x)
-    (ha : a * a = 1) (hxb : x * b * x⁻¹ = b * a) : x * b * x⁻¹ = b := by
-  have hpow : ∀ k : ℕ, x ^ k * b * (x ^ k)⁻¹ = b * a ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hxak : x * a ^ k * x⁻¹ = a ^ k := by
-        rw [(Commute.pow_right hxa k).eq]
-        group
-      calc x ^ (k + 1) * b * (x ^ (k + 1))⁻¹ = x * (x ^ k * b * (x ^ k)⁻¹) * x⁻¹ := by group
-        _ = x * b * x⁻¹ * (x * a ^ k * x⁻¹) := by rw [ih]; group
-        _ = b * a ^ (k + 1) := by rw [hxb, hxak, pow_succ']; group
-  obtain ⟨m, hm⟩ := hx
-  have h1 := hpow (orderOf x)
-  rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one, hm] at h1
-  have h2 : a ^ (2 * m + 1) = a := by
-    rw [pow_succ, pow_mul, sq, ha, one_pow, one_mul]
-  rw [h2] at h1
-  rw [hxb]
-  exact h1.symm
-
 namespace Sec3
 
 variable {L T : Subgroup G} {a : ℕ}
@@ -132,9 +110,9 @@ theorem commute_of_odd_of_mem_gmsTrans_of_sz
     have hav : x * v * x⁻¹ * v⁻¹ ∈ gmsA L T := conj_mul_inv_mem hx hv
     obtain ⟨-, hVel, -, -, -⟩ := hX.vFacts h hF
     have hcomm : v * (x * v * x⁻¹ * v⁻¹) = (x * v * x⁻¹ * v⁻¹) * v :=
-      congrArg Subtype.val (hVel.1.is_comm.comm ⟨v, hv⟩ ⟨_, mem_sup_left hav⟩)
+      congrArg Subtype.val (hVel.1.is_comm.comm ⟨v, hv⟩ ⟨_, Subgroup.mem_sup_left hav⟩)
     have hsq := hA₁sq _ hav
-    refine conj_eq_of_odd_of_conj_eq_mul hxo (commute_of_mem_gmsTrans hx hav)
+    refine conj_eq_of_odd_of_eq_mul hxo (commute_of_mem_gmsTrans hx hav)
       (by rw [← pow_two]; exact hsq) ?_
     rw [hcomm]
     group
@@ -142,7 +120,7 @@ theorem commute_of_odd_of_mem_gmsTrans_of_sz
   rw [rightConjugate_one, rightConjugate_one] at hN
   have hxL : x ∈ normalizer (L : Set G) := hN (Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun t ht => by
-      have := hxV t (mem_sup_right ht)
+      have := hxV t (Subgroup.mem_sup_right ht)
       calc t * x = x * t * x⁻¹ * x := by rw [this]
         _ = x * t := by group))
   have hTW : T = gmsW L T := h.eq_sup_of_sz ha e
@@ -159,7 +137,7 @@ theorem commute_of_odd_of_mem_gmsTrans_of_sz
       rw [this, commute_of_mem_gmsTrans hx ht2]
       group
     have hb := inv_mul_mem_of_sq_eq_of_sz hZ ha e h.isSylowOf_T₁ ht (hxT₁ t ht) hxt2.symm
-    refine conj_eq_of_odd_of_conj_eq_mul hxo (commute_of_mem_gmsTrans hx hb)
+    refine conj_eq_of_odd_of_eq_mul hxo (commute_of_mem_gmsTrans hx hb)
       (by rw [← pow_two]; exact hA₁sq _ hb) ?_
     group
   have hle : gmsW L T ≤ centralizer ({x} : Set G) := by
@@ -169,7 +147,7 @@ theorem commute_of_odd_of_mem_gmsTrans_of_sz
       calc t * x = x * t * x⁻¹ * x := by rw [this]
         _ = x * t := by group
     · rw [mem_centralizer_singleton_iff]
-      have := hxV t (mem_sup_right ht)
+      have := hxV t (Subgroup.mem_sup_right ht)
       calc t * x = x * t * x⁻¹ * x := by rw [this]
         _ = x * t := by group
   rw [mem_centralizer_iff]

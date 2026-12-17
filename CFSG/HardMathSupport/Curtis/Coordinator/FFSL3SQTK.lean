@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.LIT.RankPSL3
 import CFSG.RankThree.PartOne.LIT.RankMatrix
 import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,21 +20,6 @@ section Centre
 
 variable {F : Type} [Field F]
 
-theorem pow_three_eq_one_of_mem_center {g : SpecialLinearGroup (Fin 3) F}
-    (hg : g ∈ Subgroup.center (SpecialLinearGroup (Fin 3) F)) : g ^ 3 = 1 := by
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have h : ((g ^ 3 : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, ← hrg, ← map_pow, hr3, map_one]
-  exact Subtype.ext h
-
-theorem card_center_sl_three_le :
-    Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) F)) ≤ 3 := by
-  have e := SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := F) 0
-  rw [Nat.card_congr e.toEquiv]
-  rw [Fintype.card_fin]
-  exact card_rootsOfUnity F 3
-
 theorem eq_bot_or_eq_center_of_le_center [Finite F] (N : Subgroup (SpecialLinearGroup (Fin 3) F))
     (hN : N ≤ Subgroup.center (SpecialLinearGroup (Fin 3) F)) :
     N = ⊥ ∨ N = Subgroup.center (SpecialLinearGroup (Fin 3) F) := by
@@ -42,7 +28,7 @@ theorem eq_bot_or_eq_center_of_le_center [Finite F] (N : Subgroup (SpecialLinear
   right
   obtain ⟨⟨g, hgN⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hbot
   have hg3 : (g : SpecialLinearGroup (Fin 3) F) ^ 3 = 1 :=
-    pow_three_eq_one_of_mem_center (hN hgN)
+    QuasithinUnique.Setup.Family.center_cube (hN hgN)
   have hord : orderOf (g : SpecialLinearGroup (Fin 3) F) = 3 := by
     have hdvd : orderOf (g : SpecialLinearGroup (Fin 3) F) ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
@@ -54,7 +40,7 @@ theorem eq_bot_or_eq_center_of_le_center [Finite F] (N : Subgroup (SpecialLinear
     calc 3 = Nat.card (Subgroup.zpowers (g : SpecialLinearGroup (Fin 3) F)) := by
           rw [Nat.card_zpowers, hord]
       _ ≤ Nat.card N := Subgroup.card_le_of_le hz
-  exact Subgroup.eq_of_le_of_card_ge hN (card_center_sl_three_le.trans h3)
+  exact Subgroup.eq_of_le_of_card_ge hN (Quasithin.Vol2.Ch11.SecA.card_center_SL_three_le.trans h3)
 
 end Centre
 
@@ -68,7 +54,7 @@ theorem pRank_sl_three_le {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
     (specialLinearGroupEquivStatedSL 3 (GaloisField 2 f))]
   have hH : ∀ h ∈ StatedSL 3 (GaloisField 2 f), (h : Matrix (Fin 3) (Fin 3) (GaloisField 2 f)).det = 1 :=
     fun h hh => by
-      have := MonoidHom.mem_ker.mp ((statedSL_eq_det_ker 3 (GaloisField 2 f)) ▸ hh)
+      have := MonoidHom.mem_ker.mp ((Open.StatedAPI.statedSL_eq_ker_det 3 (GaloisField 2 f)) ▸ hh)
       simpa [Units.ext_iff] using this
   exact pRank_le_two_of_det_gl hr (natCast_ne_zero_of_charTwo hr hr2) (by simp)
     (StatedSL 3 (GaloisField 2 f)) hH
@@ -78,7 +64,7 @@ theorem pRank_psl_three_le (hf : 1 ≤ f) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 
       (SpecialLinearGroup (Fin 3) (GaloisField 2 f) ⧸
         Subgroup.center (SpecialLinearGroup (Fin 3) (GaloisField 2 f)))) ≤ 2 := by
   have hproj : projSL 3 (GaloisField 2 f) = projImage (StatedSL 3 (GaloisField 2 f)) := by
-    rw [statedSL_eq_det_ker]
+    rw [Open.StatedAPI.statedSL_eq_ker_det]
     rfl
   have e1 : (SpecialLinearGroup (Fin 3) (GaloisField 2 f) ⧸
       Subgroup.center (SpecialLinearGroup (Fin 3) (GaloisField 2 f))) ≃*
@@ -128,7 +114,7 @@ theorem sqtkGroup_of_sl3_cover {Lb K : Type} [Group Lb] [Finite Lb] [Group K] [F
       exact pRank_psl_three_le hf hr hr2
   · intro H N _ hsimple
     by_cases hcomm : ∀ a b : H ⧸ N, a * b = b * a
-    · exact CFSG.RankThree.PartOne.catalog_of_comm_simple _ hcomm
+    · exact QuasithinUnique.catalog_of_commutative _ hcomm
     · push Not at hcomm
       exact hbridge (H ⧸ N) hcomm (hcat H N ‹_› hsimple hcomm)
 

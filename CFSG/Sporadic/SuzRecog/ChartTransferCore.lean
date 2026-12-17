@@ -2,11 +2,12 @@ module
 
 public import CFSG.Sporadic.SuzRecog.RigidL2
 public import CFSG.Sporadic.SuzRecog.ChartTransferTests
-public import Certificates.Certificate15111
 public import CFSG.Sporadic.SuzRecog.Rigid
 public import CFSG.LargeExtraspecial.S3Eight
 public import CFSG.Sporadic.Co1Patterson.AmalgamKey
 public import CFSG.Sporadic.Co1Patterson.SettingOmega
+import Certificates.Kernel.Sporadic.OddCore.SuzChart
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -20,9 +21,6 @@ open Subgroup CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS8
   CFSG.LargeExtraspecial CFSG.Open
 
 local notation "C[" x "]" => Subgroup.centralizer ({x} : Set _)
-
-theorem chartSwap_check : chartSwapOK = true :=
-  Certificates.certificate15111
 
 section TrivMod
 
@@ -53,16 +51,6 @@ variable {Γ : Type*} [Group Γ]
 theorem mem_trivMod {K : Subgroup Γ} {g : Γ} :
     g ∈ trivMod K ↔ (∀ k, k ∈ K ↔ g * k * g⁻¹ ∈ K) ∧ ∀ k ∈ K, g * k * g⁻¹ * k⁻¹ ∈ coreOf K :=
   Iff.rfl
-
-theorem mem_coreOf_of_pgroup {K P : Subgroup Γ} (hP : IsPGroup 2 P)
-    (hnorm : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) {x : Γ} (hxK : x ∈ K) (hxP : x ∈ P) :
-    x ∈ coreOf K := by
-  have hle : P.subgroupOf K ≤ CFSG.pCore 2 K := by
-    refine le_sSup ⟨⟨fun n hn k => ?_⟩, ?_⟩
-    · rw [mem_subgroupOf] at hn ⊢
-      simpa using hnorm k.1 k.2 n.1 hn
-    · exact hP.comap_of_injective K.subtype K.subtype_injective
-  exact ⟨⟨x, hxK⟩, hle (by rw [mem_subgroupOf]; exact hxP), rfl⟩
 
 structure QData (z : Γ) (Q : Subgroup Γ) : Prop where
   le : Q ≤ C[z]
@@ -225,7 +213,7 @@ theorem wq_mem_q1M : wq ∈ q1M := mem_q1M.2 w0P_mem
 
 theorem wq_mem_cent : wq ∈ C[t1'] := qData_q1M.le wq_mem_q1M
 
-@[expose] noncomputable def x2M : ↥suzM := ⟨qVec 2, invE_le_suzM (qVec_mem_invE 2)⟩
+@[expose] noncomputable def x2M : ↥suzM := ⟨qVec 2, C1Model.invE_le_suzM (qVec_mem_invE 2)⟩
 
 theorem x2M_mem : x2M ∈ q1M := mem_q1M.2 (coord_qVec.q_mem (v := 2) (by norm_num))
 
@@ -248,7 +236,7 @@ section Model
 theorem chartSwap_parts :
     bWord chartWord * suzInv 1 = qVec 1 * bWord chartWord ∧
       suzInv 1 * bWord chartWord = bWord chartWord * qVec 1 := by
-  have h := chartSwap_check
+  have h := CertificateChecks.KernelSpor.SuzChart.facts15111
   rw [chartSwapOK, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨-, h1⟩, h2⟩ := h
   have hg := rep_bWord chartWord
@@ -321,7 +309,7 @@ theorem exists_model_swap :
 
 @[expose] noncomputable def centT1Equiv : ↥(C[t1'] : Subgroup ↥suzM) ≃* ↥(invE 1) where
   toFun x := ⟨(x : ↥suzM), mem_invE_iff.2 (mem_centralizer_singleton_iff.1 x.2)⟩
-  invFun y := ⟨⟨y, invE_le_suzM y.2⟩, mem_centralizer_singleton_iff.2 (comm_t1' y.2)⟩
+  invFun y := ⟨⟨y, C1Model.invE_le_suzM y.2⟩, mem_centralizer_singleton_iff.2 (comm_t1' y.2)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -403,7 +391,7 @@ theorem chartTransfer_conj {G : Type} [Group G] [Finite G]
     ∃ ζ : centM (c * qVec 1 * c⁻¹) →* G, ∀ x (hx : x ∈ invE 1)
       (hxw : x ∈ centM (c * qVec 1 * c⁻¹)), ζ ⟨x, hxw⟩ = (σ.symm ⟨x, hx⟩ : G) := by
   obtain ⟨ζ, hζ⟩ := chartTransfer_wq S hw hΩ hNWC σ
-  have hcM : c ∈ suzM := invE_le_suzM hc
+  have hcM : c ∈ suzM := C1Model.invE_le_suzM hc
   have hmem : ∀ x : centM (c * qVec 1 * c⁻¹), c⁻¹ * (x : Equiv.Perm (Fin 1782)) * c ∈
       centM (qVec 1) := fun x => by
     refine mem_inf.2 ⟨?_, mul_mem (mul_mem (inv_mem hcM) x.2.2) hcM⟩

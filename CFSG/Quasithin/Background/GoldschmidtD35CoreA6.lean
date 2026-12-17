@@ -29,7 +29,7 @@ theorem exists_fixTwo_ne_one : ∀ c d : Fin 6, c ≠ d → ∃ v : alternatingG
   decide +kernel
 
 theorem exists_three_cycle_fixing : ∀ a b : Fin 6, a ≠ b → ∃ x : alternatingGroup (Fin 6),
-    (x : Perm (Fin 6)).support.card = 3 ∧ (x : Perm (Fin 6)) a = a ∧ (x : Perm (Fin 6)) b = b := by
+    (x : Perm (Fin 6)).supportFinset.card = 3 ∧ (x : Perm (Fin 6)) a = a ∧ (x : Perm (Fin 6)) b = b := by
   decide +kernel
 
 set_option synthInstance.maxSize 1024 in
@@ -38,7 +38,7 @@ theorem card_support_of_order_three : ∀ c d : Fin 6, c ≠ d → ∀ x : alter
       ((x⁻¹ : alternatingGroup (Fin 6)) : Perm (Fin 6)) c = d →
     ((x⁻¹ : alternatingGroup (Fin 6)) : Perm (Fin 6)) d = c ∨
       ((x⁻¹ : alternatingGroup (Fin 6)) : Perm (Fin 6)) d = d →
-    (x : Perm (Fin 6)).support.card = 3 := by
+    (x : Perm (Fin 6)).supportFinset.card = 3 := by
   decide +kernel
 
 theorem fixTwo_conj {a b : Fin 6} {x v : alternatingGroup (Fin 6)}
@@ -69,7 +69,7 @@ theorem isThreeCycle_of_normalizes {c d : Fin 6} (hcd : c ≠ d) {x : alternatin
     simpa using this
   have hc := hmoves c h.1 (Or.inl rfl)
   have hd := hmoves d h.2.1 (Or.inr rfl)
-  exact card_support_eq_three_iff.mp
+  exact card_supportFinset_eq_three_iff.mp
     (card_support_of_order_three c d hcd x hx3 hx1 hc (by simpa using hd))
 
 theorem exists_perm_of_fixTwo (α : MulAut (alternatingGroup (Fin 6))) {a b c d : Fin 6}
@@ -77,7 +77,7 @@ theorem exists_perm_of_fixTwo (α : MulAut (alternatingGroup (Fin 6))) {a b c d 
     ∃ σ : Perm (Fin 6), ∀ g : alternatingGroup (Fin 6),
       ((α g : alternatingGroup (Fin 6)) : Perm (Fin 6)) = σ * g * σ⁻¹ := by
   obtain ⟨x₀, hs, hxa, hxb⟩ := exists_three_cycle_fixing a b hab
-  have h3 : (x₀ : Perm (Fin 6)).IsThreeCycle := card_support_eq_three_iff.mp hs
+  have h3 : (x₀ : Perm (Fin 6)).IsThreeCycle := card_supportFinset_eq_three_iff.mp hs
   have hx3 : x₀ * x₀ * x₀ = 1 := by
     apply Subtype.ext
     have := pow_orderOf_eq_one (x₀ : Perm (Fin 6))

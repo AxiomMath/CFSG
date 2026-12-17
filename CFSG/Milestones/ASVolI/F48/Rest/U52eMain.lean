@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Rest.U52eClass
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Main
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -79,7 +80,7 @@ theorem burnsideF48t_small_U5_two_ext (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Gr
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ, hBθ, hor, hXθ⟩ := burnsideF48t_u52e_chart hyp hGp
   have hcardE : Nat.card E = 27371520 := by
     rw [← Nat.card_congr θ.toEquiv, burnsideF48t_u52e_card_Xh]

@@ -25,11 +25,6 @@ structure B3Checks : Prop where
 variable (hc : B3Checks)
 
 include hc in
-theorem card_phanB3Group_le :
-    Finite PhanB3Group ∧ Nat.card PhanB3Group ≤ 176904 * 51840 :=
-  hc.card
-
-include hc in
 theorem exists_ker_le_ker {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hnab : ∃ x y : G, x * y ≠ y * x) (π : PhanB3Group →* G) (hπ : Function.Surjective π) :
     ∃ N : Subgroup PhanB3Group, N ≤ π.ker ∧

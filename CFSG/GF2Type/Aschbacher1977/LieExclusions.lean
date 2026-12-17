@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvRee
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93G2Sylow
 public import CFSG.LargeExtraspecial.AS35WLocal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem lieModel_G2_three_one {G : Type} [Group G] {p f : ℕ} (hp : p.Prime)
     obtain rfl : f = 0 := by omega
     rw [pow_zero] at h3
     norm_num at h3
-  obtain ⟨rfl, rfl⟩ := CFSG.GH74.Generic.eq_three_of_pow_eq_three hp hf h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
   exact h
 
 theorem not_lieModel_trialityD4

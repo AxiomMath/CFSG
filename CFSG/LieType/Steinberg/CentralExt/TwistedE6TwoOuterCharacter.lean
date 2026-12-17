@@ -44,7 +44,7 @@ private theorem nativeDiag_map_mk_card_le
     CFSG.ComponentClassification.OuterAutomorphisms.innerNormal ↥stdGroup
   rw [show nativeDiag = twistedE6Diag K barEquivStd from rfl]
   exact CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.card_twistedE6Diag_map_le_three
-    K natCard_K barEquivStd (fun c => by
+    K CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.card_K' barEquivStd (fun c => by
       change barEquivStd.toRingHom c = c ^ 2
       rw [show barEquivStd.toRingHom = barHom from rfl, barHom_apply, bar])
 

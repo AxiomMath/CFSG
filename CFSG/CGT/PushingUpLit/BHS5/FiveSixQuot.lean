@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.BHS5.QuotAct
 public import CFSG.CGT.PushingUpLit.BHS5.ThreeFour
 public import CFSG.CGT.PushingUpLit.BHS.AltCore
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSixD
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -217,11 +218,6 @@ section Hyp
 
 variable {P T M : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem quot_sq_eq_one (hV : ∀ v : V, v ^ 2 = 1) (Z : Subgroup V) (x : V ⧸ Z) : x ^ 2 = 1 := by
-  induction x using QuotientGroup.induction_on with
-  | H v => rw [← QuotientGroup.mk_pow, hV v, QuotientGroup.mk_one]
-
 theorem not_forall_fix_quot (hV : ∀ v : V, v ^ 2 = 1) (hmin : MinPar P T M)
     (hinj : Function.Injective (quotHom P)) :
     ¬ ∀ g ∈ (⊤ : Subgroup ↥P).map (quotHom P),
@@ -241,7 +237,7 @@ theorem not_forall_fix_quot (hV : ∀ v : V, v ^ 2 = 1) (hmin : MinPar P T M)
     have hg1 : g = 1 := congrArg Subtype.val this
     rw [hg1]
     exact Subgroup.one_mem _
-  obtain ⟨m, -, hm1, hmfix⟩ := B1.exists_fixed_ne_one (quot_sq_eq_one hV (fixOp P))
+  obtain ⟨m, -, hm1, hmfix⟩ := B1.exists_fixed_ne_one (quot_sq_of hV (fixOp P))
     hmin'.syl.2.1 (fun _ _ _ _ => Subgroup.mem_top _) hnt
   obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective m
   have hfixP : ∀ g : ↥P, ((g : MulAut V) v) * v⁻¹ ∈ fixOp P := by

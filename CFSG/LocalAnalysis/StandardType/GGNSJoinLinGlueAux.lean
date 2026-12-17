@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyNbrFieldRows
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrEnnola
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRowMember
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -66,26 +67,8 @@ theorem nsLG_label_J_ennola (hKn : GGTCJEnnolaKnown) {G : Type} [Group G] [Finit
     QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL) (Subgroup.map_center_eq _)
   obtain ⟨labJ, hlabJ, hhasJ, hd, h2⟩ :=
     hTC hEnnola ↥L ψ hψsurj hψker hLperf _ hep hφe (J.subgroupOf L) hJcomp labJ₀ hΛ₀
-      (ggHasLabel_of_mulEquiv eJ.symm hhas₀)
-  exact ⟨labJ, hlabJ, ggHasLabel_of_mulEquiv eJ hhasJ, hd, h2⟩
-
-theorem nsLG_odd_of_three_dvd_two_pow_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  have key : ∀ k : ℕ, (2 ^ k + 1) % 3 = if k % 2 = 0 then 2 else 0 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ]
-      split_ifs at ih ⊢ with h1 h2 h2 <;> omega
-  have h3 := key n
-  have h0 : (2 ^ n + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h
-  rw [h3] at h0
-  by_cases h4 : n % 2 = 0
-  · rw [ite_eq_left h4] at h0
-    norm_num at h0
-  · rw [ite_eq_right h4] at h0
-    rw [Nat.odd_iff]
-    omega
+      (ggTP_hasLabel_of_mulEquiv eJ.symm hhas₀)
+  exact ⟨labJ, hlabJ, ggTP_hasLabel_of_mulEquiv eJ hhasJ, hd, h2⟩
 
 theorem nsLG_common_label_J (hRig : GGLabelRigidInput) (hTCJ : GGTCJKnown) (hKn : GGTCJEnnolaKnown)
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -98,7 +81,7 @@ theorem nsLG_common_label_J (hRig : GGLabelRigidInput) (hTCJ : GGTCJKnown) (hKn 
     ggNbr_label_J_of_tcj_onLabel hTCJ hcfg hQ4 hnb
   obtain ⟨labJ₁, hΛ₁, hhas₁, hdvd₁, hnot₁⟩ :=
     nsLG_label_J_ennola hKn hcfg hnb hLrow labJ₂ hΛ₂ hhas₂
-  have hodd : Odd labJ₁.n := nsLG_odd_of_three_dvd_two_pow_add_one hdvd₁
+  have hodd : Odd labJ₁.n := odd_of_three_dvd_two_pow_add_one hdvd₁
   have hJ₂ : 2 ≤ labJ₂.n := le_trans hq4 (Nat.le_of_dvd (by have := hΛ₂.1; omega) hdvd₂)
   have hiso : GGLabelIso labJ₁ labJ₂ :=
     hRig labJ₁ labJ₂ (J ⧸ Subgroup.center J) hΛ₁ hΛ₂ hhas₁ hhas₂

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S118D2PX
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118DS
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118F
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -101,7 +102,7 @@ theorem sec11d2_S6 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc82L
     fun V hVT hzV hV hc' => sec11_lemmaB hWT hzW hWel hJT hVT hzV hV hc'
   have hCW : ∀ w ∈ secCTQ K1 K2 T ⊔ secQ K1 K2, w * t = t * w → w ∈ secW t K1 K2 := by
     intro w hw hwt
-    obtain ⟨c1, hc1, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hCQ hw
+    obtain ⟨c1, hc1, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCQ hw
     have hct : c1 * t = t * c1 := by
       have h1 : c1 * t * y = t * c1 * y := by
         calc c1 * t * y = c1 * (t * y) := by group
@@ -124,7 +125,7 @@ theorem sec11d2_S6 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc82L
   obtain ⟨hqq', hqne, hqnez⟩ := sec11d2_swap_Q hP5 hC5 hpsp h10 hax.swap haa hq hq2 hQz
   have hd'cases : a⁻¹ * d * a = d ∨ a⁻¹ * d * a = d * z := by
     have e : a⁻¹ * d * a = (a * d * a⁻¹ * d⁻¹) * d := by rw [ainv]; group
-    rcases sec11d2_zpowers_cases hz2 (hcomm_mod d hd) with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hcomm_mod d hd) with h1 | h1
     · left
       rw [e, h1, one_mul]
     · right

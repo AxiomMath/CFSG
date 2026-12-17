@@ -97,7 +97,7 @@ theorem not_isUniqueMaximalOvergroup_of_isPiSubgroup_compl_sigmaPrimes
     exact hqπ hmem
   have hfacM : (Nat.card ↥M).factorization q = (Nat.card ↥E).factorization q := by
     have h1 : Nat.card ↥E' * E'.index = Nat.card ↥M := card_mul_index E'
-    rw [← h1, Nat.factorization_mul Nat.card_pos.ne' index_ne_zero_of_finite, Finsupp.add_apply,
+    rw [← h1, Nat.factorization_mul Nat.card_pos.ne' index_ne_zero_of_finite, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, ← hcardE]
     simp
   have hEnorm : E ≤ normalizer (P : Set G) :=

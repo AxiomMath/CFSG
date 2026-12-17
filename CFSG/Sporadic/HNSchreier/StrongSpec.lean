@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.ONWordDatum
 public import CFSG.Sporadic.Schreier.ONCompactSpec
 public import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 public section
 
@@ -29,17 +30,6 @@ theorem gStrong_of_ge {G : Type*} [Group G] (orig : List G) (W : Array (List ℤ
       (ptoLetters j W[j]!) := by
   rw [gStrong, dite_eq_right (by omega : ¬ j < orig.length)]
 
-theorem map_evalWord' {G H : Type*} [Group G] [Group H] (φ : G →* H) {S : Type*} (ι : S → G)
-    (w : List (S × Bool)) :
-    φ (Quiver.SchreierGraph.evalWord ι w) = Quiver.SchreierGraph.evalWord (φ ∘ ι) w := by
-  induction w with
-  | nil => simp
-  | cons a w ih =>
-    obtain ⟨s, b⟩ := a
-    cases b
-    · simp [ih]
-    · simp [ih]
-
 theorem map_gStrong {G H : Type*} [Group G] [Group H] (φ : G →* H) (orig : List G)
     (W : Array (List ℤ)) : ∀ j, φ (gStrong orig W j) = gStrong (orig.map φ) W j := by
   intro j
@@ -47,7 +37,7 @@ theorem map_gStrong {G H : Type*} [Group G] [Group H] (φ : G →* H) (orig : Li
   | _ j ih =>
     by_cases hj : j < orig.length
     · rw [gStrong_of_lt _ _ hj, gStrong_of_lt _ _ (by simpa using hj), List.getElem_map]
-    · rw [gStrong_of_ge _ _ (by omega), gStrong_of_ge _ _ (by simp; omega), map_evalWord']
+    · rw [gStrong_of_ge _ _ (by omega), gStrong_of_ge _ _ (by simp; omega), map_evalWord]
       congr 1
       funext h
       exact ih h.val h.isLt

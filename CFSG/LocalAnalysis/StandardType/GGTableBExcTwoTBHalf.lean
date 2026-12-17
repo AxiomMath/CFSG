@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBToral
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralE7
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralE8
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -68,7 +69,7 @@ theorem toral_of_card_of_weylX (hτ : τ = .E7 ∨ τ = .E8) (F : OrthFrame τ d
   set Y := (X.map (MulAut.conj g).toMonoidHom).comap j with hY
   have hYidx : ¬ 3 ∣ Y.index := fun h => hidx (h.trans (index_comap_dvd hjinj g hXj))
   obtain ⟨x, hx⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hYidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   set E' := ((E.map (MulAut.conj x).toMonoidHom).map j).map (MulAut.conj g⁻¹).toMonoidHom with
     hE'def
   have hE'X : E' ≤ X := by

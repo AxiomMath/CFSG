@@ -25,7 +25,7 @@ theorem twoPartCard_eq_of_card_kBar {G : Type} [Group G] [Finite G] (K : Subgrou
   have h2 : (Nat.card (pPrimeCore 2 ↥K)).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.odd_iff, Nat.dvd_iff_mod_eq_zero] using hodd)
   unfold twoPartCard
-  rw [h1, Nat.factorization_mul hne1 hne2, Finsupp.add_apply, h2, add_zero, hn]
+  rw [h1, Nat.factorization_mul hne1 hne2, add_apply, h2, add_zero, hn]
 
 theorem twoPartCard_of_l2_five {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (h : HasL2Model (kBar K) (fun q => q = 5)) : twoPartCard K = 4 := by

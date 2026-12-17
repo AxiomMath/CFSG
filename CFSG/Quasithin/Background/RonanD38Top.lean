@@ -42,7 +42,7 @@ theorem d38_qstar_pair
     exact hqU
   have h2sec := H13.two_le_qhatOf_autSec_of_suzuki hB45 hF hexpV hQ hS hsK hszK hqV
   have hV'c : V.map t.toMonoidHom = commV (conjAutSub t L) := by
-    rw [← hcomm, H13.map_commV_conjAutSub]
+    rw [← hcomm, map_commV_conj]
   have hmapV : ∀ g ∈ Mp ⊔ T, (V.map g.toMonoidHom = V ∧
       (V.map t.toMonoidHom).map g.toMonoidHom = V.map t.toMonoidHom) ∨
       (V.map g.toMonoidHom = V.map t.toMonoidHom ∧
@@ -51,12 +51,12 @@ theorem d38_qstar_pair
     rcases H13.d38_conj_pair hD.hyp htT htn hMp hL38 g hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
       constructor
-      · rw [← hcomm, H13.map_commV_conjAutSub, h1]
-      · rw [hV'c, H13.map_commV_conjAutSub, h2]
+      · rw [← hcomm, map_commV_conj, h1]
+      · rw [hV'c, map_commV_conj, h2]
     · right
       constructor
-      · rw [← hcomm, H13.map_commV_conjAutSub, h1, ← hV'c, hcomm]
-      · rw [hV'c, H13.map_commV_conjAutSub, h2, hcomm]
+      · rw [← hcomm, map_commV_conj, h1, ← hV'c, hcomm]
+      · rw [hV'c, map_commV_conj, h2, hcomm]
   have hsum : V ⊔ V.map t.toMonoidHom = ⊤ := by
     rw [eq_top_iff, ← htop]
     refine orbSup_le fun s hs => ?_
@@ -70,14 +70,14 @@ theorem d38_qstar_pair
     rw [hUV] at hsum0
     exact ⟨hxV, (hsum0.2 ⟨Subgroup.mem_sup_left hxV, Subgroup.mem_sup_left hxV'⟩).2⟩
   have hfixVL : V ⊓ fixV Mp = V ⊓ fixV L := by
-    rw [hMp, fixV_sup_eq_inf_fixV]
+    rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact le_antisymm (inf_le_inf_left _ inf_le_left)
       (le_inf inf_le_left (le_inf inf_le_right (inf_le_left.trans hVfix)))
   have hV3 : 3 + rk ↥(V ⊓ fixV Mp) ≤ rk ↥V := by
     rw [hfixVL]
     exact three_add_rk_le_of_binaryNaturalSz inf_le_left hBN
   by_contra hnot
-  obtain ⟨a, haA, haV⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨a, haA, haV⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hperm : ∀ b ∈ A, (b ∈ stabSub V ∧ b ∈ stabSub (V.map t.toMonoidHom)) ∨
       (V.map b.toMonoidHom = V.map t.toMonoidHom ∧
         (V.map t.toMonoidHom).map b.toMonoidHom = V) := by

@@ -1,20 +1,17 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.Perms
-public import CFSG.Sporadic.SuzOddCore.RelabelCheck
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+import Certificates.Kernel.Sporadic.SuzK.Relabel
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
 
 public noncomputable section
 
 namespace CFSG.Sporadic.SuzOddCore
 
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Th
-
-theorem perm_apply_inv' {α : Type*} (σ : Equiv.Perm α) (x : α) : σ (σ⁻¹ x) = x := by
-  rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-
-theorem perm_inv_apply' {α : Type*} (σ : Equiv.Perm α) (x : α) : σ⁻¹ (σ x) = x := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
 
 theorem perm_conj_apply' {α : Type*} (τ σ : Equiv.Perm α) (x : α) :
     (MulAut.conj τ σ) x = τ (σ (τ⁻¹ x)) := by
@@ -24,12 +21,12 @@ theorem perm_conj_apply' {α : Type*} (τ σ : Equiv.Perm α) (x : α) :
 
 theorem rep_relabelPerm :
     CFSG.Monster.B.Co2.Rep 22880 relabelArr relabelPerm :=
-  (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.2.2.1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.2.2.1).2).1
 
 theorem relabel_facts (i : ℕ) (hi : i < 22880) :
     relabelArr[Native.ap CFSG.Sporadic.Suz.orb.alpha i]! = (certArr 0)[relabelArr[i]!]! ∧
       relabelArr[Native.ap CFSG.Sporadic.Suz.orb.beta i]! = (certArr 1)[relabelArr[i]!]! := by
-  have h := relabel_check
+  have h := CertificateChecks.KernelSpor.SuzK.relabel_ok
   simp only [relabelOK, Bool.and_eq_true, beq_iff_eq] at h
   have := allLt_spec h.2 hi
   simp only [Bool.and_eq_true, beq_iff_eq] at this
@@ -66,7 +63,7 @@ theorem relabel_smul
   ext x
   rw [psiJ_apply]
   set y := relabelPerm⁻¹ x with hy
-  have hx : x = relabelPerm y := by rw [hy, perm_apply_inv']
+  have hx : x = relabelPerm y := by rw [hy, perm_apply_inv_self]
   rw [hx]
   have e := h y.val y.isLt
   rw [hT y.val y.isLt, idx_of_lt g y.isLt, Fin.eta, rep_relabelPerm (g • y), rep_relabelPerm y,
@@ -215,11 +212,11 @@ theorem suzP_isPreprimitive :
   have key : ∀ (g : CFSG.Sporadic.Suz.J) (x : Fin 22880),
       (suzJEquivP g : suzP) • relabelPerm x = relabelPerm (g • x) := by
     intro g x
-    rw [Subgroup.smul_def, Equiv.Perm.smul_def, suzJEquivP_apply, psiJ_apply, perm_inv_apply']
+    rw [Subgroup.smul_def, Equiv.Perm.smul_def, suzJEquivP_apply, psiJ_apply, pinv_apply_self]
   let f : Fin 22880 →ₑ[(suzJEquivP : CFSG.Sporadic.Suz.J → suzP)] Fin 22880 :=
     { toFun := fun x => relabelPerm x
       map_smul' := fun g x => (key g x).symm }
-  have hf : Function.Surjective f := fun y => ⟨relabelPerm⁻¹ y, perm_apply_inv' relabelPerm y⟩
+  have hf : Function.Surjective f := fun y => ⟨relabelPerm⁻¹ y, perm_apply_inv_self relabelPerm y⟩
   exact MulAction.IsPreprimitive.of_surjective hf
 
 end CFSG.Sporadic.SuzOddCore

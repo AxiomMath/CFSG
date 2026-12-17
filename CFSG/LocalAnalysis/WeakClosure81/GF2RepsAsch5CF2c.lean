@@ -14,18 +14,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
   (uc22p20bSimpSec uc22p20b_simpSec_of_cf uc22p20b_simpSec_restrict
     uc22p20b_simpSec_of_surjective uc22p20b_simpSec_comm uc22p20b_simpSec_simple)
 
-theorem outSolvable_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : OutSolvable A) : OutSolvable B := by
-  obtain ⟨n, hn⟩ := h
-  let φ : MulAut A →* MulAut B := (MulAut.congr e).toMonoidHom
-  have hφ : Function.Surjective φ := (MulAut.congr e).surjective
-  refine ⟨n, (Subgroup.derivedSeries_le_map_derivedSeries (f := φ) hφ n).trans ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨a, rfl⟩ := hn hy
-  refine ⟨e a, ?_⟩
-  ext b
-  simp [φ, MulAut.congr_apply]
-
 theorem nonempty_mulEquiv_of_simpSec_genFittingFStar {K : Type} [Group K] [Finite K]
     {Λ : Type} [Group Λ] (hnc : ∃ a b : Λ, a * b ≠ b * a) (hs : uc22p20bSimpSec K Λ)
     {X : Type} [Group X] (hX : IsSimpleGroup X) (hXout : OutSolvable X)

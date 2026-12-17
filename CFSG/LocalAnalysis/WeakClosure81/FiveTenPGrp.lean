@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FiveTenWeak
 public import CFSG.LocalAnalysis.WeakClosure81.FiveNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,7 +54,7 @@ private theorem b5_FiveTenPGrp_aux (n : ℕ) :
     ·
       have hWU : ∀ w ∈ W, w ∈ normalizer (U : Set G) := by
         intro w hw
-        apply E1.mem_normalizer_of_conj_mem
+        apply mem_normalizer_of_forall
         intro x hx
         have : w * x * w⁻¹ ∈ A1b.conjSub w U := A1b.mem_conjSub_of_mem hx
         rw [hRU]

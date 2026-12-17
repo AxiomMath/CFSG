@@ -232,3 +232,13 @@ theorem mem_map_conj_permSp_iff {τ : Equiv.Perm (Fin n ⊕ Fin n)} (hτ : τ �
 end Torus
 
 end CFSG.RankThree.PartOne.KFCL.Sp
+
+end
+
+namespace CFSG.RankThree.PartOne.KFCL.Sp
+
+public theorem sumCongr_mem_Hp {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.sumCongr π π ∈ Hp n := by
+  intro a
+  rcases a with i | i <;> rfl
+
+end CFSG.RankThree.PartOne.KFCL.Sp

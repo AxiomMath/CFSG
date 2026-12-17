@@ -23,8 +23,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.LieType.Multipliers.ProductKernel
@@ -33,7 +31,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -55,7 +52,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -67,20 +63,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -94,7 +85,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.YGroups.Y322Central
 public import Certificates.Certificate10
 public import Certificates.Certificate10005
@@ -102,25 +92,13 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3
 public import Certificates.Certificate3006
@@ -139,6 +117,31 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -197,7 +200,7 @@ theorem exists_component_l3_of_twoComponent (hcat : L3TwoPowProperFixedCatalog)
       exact absurd (Nat.dvd_gcd (dvd_refl 2) (h2.trans hdvd)) (by rw [hc]; norm_num)
     obtain ⟨e⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hfs hfk
     exact Blueprint.LieModel.of_mulEquiv e hΛL
-  have hOL : pPrimeCore 2 ↥L = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
+  have hOL : pPrimeCore 2 ↥L = ⊥ := HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
   have hZL : Open.fusionZStar ↥L = center ↥L := by
     refine CatLeaf.fusionZStar_eq_center_of_quasisimple hL.1 ?_
     rw [hOL]
@@ -232,7 +235,7 @@ theorem exists_component_l3_of_twoComponent (hcat : L3TwoPowProperFixedCatalog)
       have hfixC : fixedSubgroup c =
           (L ⊓ centralizer ({u} : Set (H ⧸ pPrimeCore 2 H))).subgroupOf L := by
         ext x
-        rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+        rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
           mem_centralizer_singleton_iff]
         constructor
         · intro hx
@@ -298,7 +301,7 @@ theorem exists_component_l3_of_twoComponent (hcat : L3TwoPowProperFixedCatalog)
       rintro _ ⟨x, rfl⟩
       exact hcj ▸ swapDiag_mem_sup hAB x
     have hT := Burgoyne.C.isPComponent_subgroupOf_of_le hTC inf_le_right hΛbp
-    obtain ⟨e⟩ := CatLeaf.swap_case_type hu2 L (CatLeafProof.isPComponent_two_of_isComponent hL)
+    obtain ⟨e⟩ := CatLeaf.swap_case_type hu2 L (GH74.E2.isPComponent_two_of_component hL)
       hne' Λb hTC hT
     refine ⟨L, m, hL, ?_, Or.inl rfl, ?_, fun _ h => absurd (hconj.trans h) hne⟩
     · rw [← hconj]
@@ -313,7 +316,7 @@ theorem center_eq_bot_of_isComponent_l3 (hmult : Quasithin.SchurMult2L3) {X : Ty
     · exact h
     all_goals exact absurd h (by norm_num)
   exact hmult n hn ↥L ⟨hL.1.1.commutator_eq_top, hL.1.2.1⟩
-    (Sol78.center_isPGroup_two (pPrimeCore_eq_bot_of_isSubnormal hO hL.2)) hPSL
+    (Sol78.center_isPGroup_two (HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hO hL.2)) hPSL
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S
 

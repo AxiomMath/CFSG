@@ -157,7 +157,7 @@ theorem factorization_card_sl2_prime {p n : ℕ} [hp : Fact p.Prime] (hn : 1 ≤
       rwa [Nat.sub_sub_self h3] at this
     exact hp.out.one_lt.ne' (Nat.dvd_one.mp h4)
   have hne : (p ^ n) ^ 2 - 1 ≠ 0 := fun h => hodd (by rw [h]; exact dvd_zero p)
-  rw [Nat.factorization_mul (by have := hp.out.pos; positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by have := hp.out.pos; positivity) hne, add_apply,
     Nat.Prime.factorization_pow hp.out, Nat.factorization_eq_zero_of_not_dvd hodd]
   simp
 

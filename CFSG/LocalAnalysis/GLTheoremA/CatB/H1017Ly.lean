@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperShared
 public import CFSG.LocalAnalysis.EvenSporadicStandard.LyStd.Ly
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltInputs
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG.SignalizerFunctor.Helpers
 section Generic
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem comm_of_elemAbelian {p : ℕ} {E : Subgroup X} (hE : IsElemAbelian p E) {x y : X}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1
-  have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  simpa using this
 
 theorem exists_hyperplane_fixed_three {E Q : Subgroup X} (hE : IsElemAbelian 3 E) (hEne : E ≠ ⊥)
     (hQ : ¬ 3 ∣ Nat.card Q) (hQne : Q ≠ ⊥) (hEQ : E ≤ Subgroup.normalizer (Q : Set X)) :
@@ -138,7 +132,7 @@ theorem card_le_of_involution_data
   have hvC : v ∈ Subgroup.centralizer (F : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
-    have hfe : f * e = e * f := comm_of_elemAbelian hE (hFE hf) heE
+    have hfe : f * e = e * f := RankThreeUC.S15.tiPair_comm hE (hFE hf) heE
     have hfu : f * u = u * f := (Subgroup.mem_centralizer_iff.1 huV.2) f hf
     calc f * v = e * (f * u) * e⁻¹ := by
           rw [hvdef]
@@ -261,11 +255,11 @@ theorem ly_involution_data {K : Type} [Group K] [Finite K] (hK : IsSporadic K .L
     intro F hFC hF
     have hF' : IsElemAbelian 3 (F.subgroupOf C) := by
       refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-      · exact comm_of_elemAbelian hF a.2 b.2
+      · exact RankThreeUC.S15.tiPair_comm hF a.2 b.2
       · exact hF.2 _ hx
     have hinj := injective_of_center_two hZ φ hker hF'
     refine ⟨isElemAbelian_range _ (fun a b => Subtype.ext (Subtype.ext
-      (comm_of_elemAbelian hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
+      (RankThreeUC.S15.tiPair_comm hF a.2 b.2))) (fun a => Subtype.ext (Subtype.ext (hF.2 _ a.2))), ?_⟩
     rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFC).toEquiv
   refine ⟨fun F hFC hF => ?_, fun F hFC hF hF27 u hu hufF hut => ?_⟩
@@ -327,9 +321,9 @@ theorem i1016LyFact_holds : I1016LyFact := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Ly
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Ly
   have hK : IsSporadic K .Ly := ⟨e.trans b.symm⟩
-  refine CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  refine twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R E hR hR2 hEN hE => ?_
   exact card_le_of_involution_data (fun t ht => (ly_involution_data hK ht).1)
     (fun t ht => (ly_involution_data hK ht).2) R E hR hR2 hEN hE

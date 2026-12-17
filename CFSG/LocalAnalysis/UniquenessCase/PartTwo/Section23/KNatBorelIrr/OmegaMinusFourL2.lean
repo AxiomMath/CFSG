@@ -7,7 +7,6 @@ public import Mathlib.GroupTheory.Sylow
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bOmega4
 import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -34,10 +33,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -138,6 +135,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item420
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
 import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -146,14 +144,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr
 open CFSG.Open
 
 variable {K : Type} [Field K] [Finite K] {b c : K}
-
-theorem exists_card_eq_two_pow_of_charP_two [CharP K 2] :
-    ∃ n : ℕ, 1 ≤ n ∧ Nat.card K = 2 ^ n := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  refine ⟨(n : ℕ), n.pos, ?_⟩
-  rw [Nat.card_eq_fintype_card]
-  exact hn
 
 theorem isL2_statedOmega_quadMinus_two (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
     (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :
@@ -168,7 +158,7 @@ theorem le_normalizer_of_ne_top_omegaMinusFour [CharP K 2]
     (hUP : (U : Subgroup ↥(StatedOmega (StatedQuadMinus 2 K b c))) ≤ P) (hP : P ≠ ⊤) :
     P ≤ Subgroup.normalizer ((U : Subgroup ↥(StatedOmega (StatedQuadMinus 2 K b c))) :
       Set ↥(StatedOmega (StatedQuadMinus 2 K b c))) := by
-  obtain ⟨n, hn1, hnK⟩ := exists_card_eq_two_pow_of_charP_two (K := K)
+  obtain ⟨n, hn1, hnK⟩ := spFlag_card_eq_two_pow (K := K)
   have hX : IsL2 ↥(StatedOmega (StatedQuadMinus 2 K b c)) (2 * n) :=
     isL2_statedOmega_quadMinus_two hirr hn1 hnK
   exact CFSG.LocalAnalysis.UniquenessCase.UC22.l2_sylow_le_normalizer
@@ -178,7 +168,7 @@ theorem commutator_top_statedOmega_quadMinus_two [CharP K 2]
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     ⁅(⊤ : Subgroup ↥(StatedOmega (StatedQuadMinus 2 K b c))),
       (⊤ : Subgroup ↥(StatedOmega (StatedQuadMinus 2 K b c)))⁆ = ⊤ := by
-  obtain ⟨n, hn1, hnK⟩ := exists_card_eq_two_pow_of_charP_two (K := K)
+  obtain ⟨n, hn1, hnK⟩ := spFlag_card_eq_two_pow (K := K)
   have hX : IsL2 ↥(StatedOmega (StatedQuadMinus 2 K b c)) (2 * n) :=
     isL2_statedOmega_quadMinus_two hirr hn1 hnK
   let S : Sylow 2 ↥(StatedOmega (StatedQuadMinus 2 K b c)) := default

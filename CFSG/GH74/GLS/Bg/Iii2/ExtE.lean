@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.Iii2.ExtA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem ext_of_max (hPU : PU) (hCM : CM) (h43d : II4_43d) (hquat : II4_4_quat) (
     intro h
     have h1 : x ∈ (Q : Subgroup G) := hQ hxT
     rw [h, Subgroup.mem_bot] at h1
-    exact ne_one_of_orderOf_eq_two hx h1
+    exact fendel_ne_one hx h1
   obtain ⟨y, -, hy, hyS⟩ := exists_involution_normal hSp le_rfl
     (fun s hs p hp => (Q : Subgroup G).mul_mem ((Q : Subgroup G).mul_mem hs hp)
       ((Q : Subgroup G).inv_mem hs)) hSne
@@ -66,7 +67,7 @@ theorem ext_of_max (hPU : PU) (hCM : CM) (h43d : II4_43d) (hquat : II4_4_quat) (
     rw [hTS, Subgroup.card_top]
     exact Q.card_eq_multiplicity
   obtain ⟨K₀, hK₀⟩ := hne
-  obtain ⟨n, hn⟩ := hquat G hG x hx T K₀ hT (rr_pcomp hK₀) hK₀.2
+  obtain ⟨n, hn⟩ := hquat G hG x hx T K₀ hT (IVK.Lifted.rigid_isPCompIn hK₀) hK₀.2
   obtain ⟨z, -, hzP, -, hz1, -⟩ := quat_data ⟨n, hn⟩
   have hPne : (⨆ (K : Subgroup G) (_ : IsRigidRankOneComp x K), T ⊓ K) ≠ ⊥ := by
     intro h

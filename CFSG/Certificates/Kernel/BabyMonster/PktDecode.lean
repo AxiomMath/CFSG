@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.PktCheck
 public import CFSG.Certificates.Kernel.BabyMonster.DySound
 public import Certificates.Data.CFSGNative.MonsterB.PacketData
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -91,12 +96,6 @@ theorem chAt_testBit (N i k : Nat) :
   change ((N >>> (8 * i)) &&& (2 ^ 8 - 1)).testBit k = _
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
-theorem chAt_lt (N i : Nat) : chAt N i < 256 := by
-  unfold chAt
-  change (N >>> (8 * i)) &&& (2 ^ 8 - 1) < 256
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by decide)
-
 theorem chAt_lor {A B a : Nat} (hA : A < 2 ^ (8 * a)) (i : Nat) :
     chAt (A ||| (B <<< (8 * a))) i = if i < a then chAt A i else chAt B (i - a) := by
   apply Nat.eq_of_testBit_eq
@@ -113,13 +112,6 @@ theorem chAt_lor {A B a : Nat} (hA : A < 2 ^ (8 * a)) (i : Nat) :
       simp [hk, h0, show 8 * i + k ≥ 8 * a by omega,
         show 8 * i + k - 8 * a = 8 * (i - a) + k by omega]
     · simp [hk]
-
-theorem chAt_shr8 (N i : Nat) : chAt (Nat.shiftRight N 8) i = chAt N (i + 1) := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  rw [chAt_testBit, chAt_testBit]
-  change (decide (k < 8) && (N >>> 8).testBit (8 * i + k)) = _
-  rw [Nat.testBit_shiftRight, show 8 + (8 * i + k) = 8 * (i + 1) + k by omega]
 
 theorem chAt_zero (N : Nat) : Nat.land N (nat_lit 255) = chAt N 0 := rfl
 
@@ -473,7 +465,7 @@ theorem stepEntries (N : Nat) (G : Array (Array (Array (Nat × Int)))) : ∀ (e 
     have e3 : (((List.range 3).map (3 * e + ·)).map (chAt N)).map UInt8.ofNat =
         [UInt8.ofNat (chAt N (3 * e)), UInt8.ofNat (chAt N (3 * e + 1)),
           UInt8.ofNat (chAt N (3 * e + 2))] := rfl
-    rw [e3, step3 G _ _ (chAt_lt N _) (chAt_lt N _) (chAt_lt N _) d1 d2 d3, ← ev,
+    rw [e3, step3 G _ _ (B64.chAt_lt N _) (B64.chAt_lt N _) (B64.chAt_lt N _) d1 d2 d3, ← ev,
       List.range_succ, List.map_append, List.foldl_append]
     rfl
 
@@ -511,11 +503,11 @@ theorem lineOK_bytes {p : Nat × Nat} (h : lineOK p = true) : ∀ b ∈ pieceByt
     have hk3 : k = 3 * (k / 3) ∨ k = 3 * (k / 3) + 1 ∨ k = 3 * (k / 3) + 2 := by omega
     rcases hk3 with e | e | e
     · rw [e]
-      exact (dig_facts _ (chAt_lt _ _) d1).2.1
+      exact (dig_facts _ (B64.chAt_lt _ _) d1).2.1
     · rw [e]
-      exact (dig_facts _ (chAt_lt _ _) d2).2.1
+      exact (dig_facts _ (B64.chAt_lt _ _) d2).2.1
     · rw [e]
-      exact (dig_facts _ (chAt_lt _ _) d3).2.1
+      exact (dig_facts _ (B64.chAt_lt _ _) d3).2.1
   · rw [show k = 3 * (p.2 / 3) by omega, h3]
     decide
 
@@ -607,23 +599,16 @@ theorem utf8_ofNat : ∀ b < 256, String.utf8EncodeChar (Char.ofNat b) = encB b 
 theorem encB_ne : ∀ b < 256, b ≠ 10 → ∀ x ∈ encB b, x ≠ 10 := by
   decide +kernel
 
-theorem flatMap_congr' {α β : Type} {f g : α → List β} :
-    ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.flatMap f = l.flatMap g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.flatMap_cons, List.flatMap_cons, h x (by simp),
-      flatMap_congr' (fun y hy => h y (List.mem_cons_of_mem _ hy))]
-
 theorem text_bytes (CH : List (Nat × Nat)) :
     (String.ofList (charsOf CH)).toUTF8.data.toList = (bytesOf CH).flatMap encB := by
   rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode,
-    List.toList_data_toByteArray, charsOf_eq, List.flatMap_map]
+    charsOf_eq, List.flatMap_map]
   apply flatMap_congr'
   intro b hb
   rw [bytesOf_eq] at hb
   obtain ⟨q, -, hq⟩ := List.mem_flatMap.1 hb
   obtain ⟨k, -, rfl⟩ := List.mem_map.1 hq
-  exact utf8_ofNat _ (chAt_lt _ _)
+  exact utf8_ofNat _ (B64.chAt_lt _ _)
 
 theorem flatMap_encB {L : List Nat} (h : ∀ b ∈ L, b < 128) : L.flatMap encB = L.map UInt8.ofNat := by
   induction L with
@@ -678,14 +663,9 @@ theorem decode_text {CH : List (Nat × Nat)} {S : List Nat} (hc : piecesOK CH = 
   obtain ⟨q, hq, hbq⟩ := List.mem_flatMap.1 hb
   refine encB_ne b ?_ ?_ x hx
   · obtain ⟨k, -, rfl⟩ := List.mem_map.1 hbq
-    exact chAt_lt _ _
+    exact B64.chAt_lt _ _
   · intro e
     exact htail q hq (e ▸ hbq)
-
-theorem getElem!_map_range {α : Type} [Inhabited α] (f : Nat → α) {n t : Nat} (h : t < n) :
-    ((List.range n).map f)[t]! = f t := by
-  rw [getElem!_pos ((List.range n).map f) t (by simp [h])]
-  simp
 
 theorem tfld_eq (T k : Nat) :
     Nat.land (Nat.shiftRight T (Nat.mul (nat_lit 16) k)) (nat_lit 65535) = fld T k := by
@@ -735,7 +715,7 @@ theorem mono_rows {p : Nat × Nat} {T : Nat} (h : monoOK p T = true) {t : Nat} (
       obtain ⟨k, hk', rfl⟩ := List.mem_map.1 hv
       exact (hk k (List.mem_range.1 hk')).1), hp, List.map_map]
   simp only [List.nil_append]
-  rw [getElem!_map_range _ ht, Function.comp_apply, (hk t ht).2.1, (hk t ht).2.2]
+  rw [collAux_range_map_get _ ht, Function.comp_apply, (hk t ht).2.1, (hk t ht).2.2]
 
 @[expose] noncomputable def sstep (SG : List (List Nat)) (st : Nat × Nat) (v : Nat) : Nat × Nat :=
   (fun j c l => (fun f =>
@@ -807,7 +787,7 @@ theorem chAt_land_ones {N h j : Nat} (hj : j < h) :
   rw [chAt_testBit, chAt_testBit]
   have e : ones (Nat.mul 8 h) = 2 ^ (8 * h) - 1 := by
     unfold ones
-    rw [shl1]
+    rw [bmS_shl]
     rfl
   change (decide (k < 8) && (N &&& ones (Nat.mul 8 h)).testBit (8 * j + k)) = _
   rw [e, Nat.testBit_and, Nat.testBit_two_pow_sub_one]
@@ -834,7 +814,7 @@ theorem splitN_chars (k : Nat) : ∀ (d N : Nat), (splitN k d N).length = 2 ^ d 
       ∀ m < 2 ^ (d + 1), ∀ i < k, chAt ((appN (splitN k d (Nat.land N (ones (Nat.mul 8
         (Nat.mul k (Nat.shiftLeft 1 d)))))) (splitN k d (Nat.shiftRight N (Nat.mul 8
           (Nat.mul k (Nat.shiftLeft 1 d)))))).getD m 0) i = chAt N (k * m + i)
-    rw [appN_eq, shl1]
+    rw [appN_eq, bmS_shl]
     obtain ⟨l1, c1⟩ := splitN_chars k d (Nat.land N (ones (Nat.mul 8 (Nat.mul k (2 ^ d)))))
     obtain ⟨l2, c2⟩ := splitN_chars k d (Nat.shiftRight N (Nat.mul 8 (Nat.mul k (2 ^ d))))
     refine ⟨by rw [List.length_append, l1, l2, Nat.pow_succ]; omega, fun m hm i hi => ?_⟩
@@ -877,16 +857,6 @@ theorem sumAt_push (r : Array (Nat × Int)) (x : Nat × Int) (u : Nat) :
   unfold sumAt
   rw [Array.foldl_push]
   split <;> simp
-
-theorem getElem!_push {α : Type} [Inhabited α] (R : Array α) (x : α) (t : Nat) :
-    (R.push x)[t]! = if t < R.size then R[t]! else if t = R.size then x else default := by
-  by_cases h1 : t < R.size
-  · rw [ite_eq_left h1, getElem!_pos (R.push x) t (by simp; omega), getElem!_pos R t h1,
-      Array.getElem_push_lt h1]
-  · by_cases h2 : t = R.size
-    · subst h2
-      rw [ite_eq_right h1, ite_eq_left rfl, getElem!_pos (R.push x) _ (by simp), Array.getElem_push_eq]
-    · rw [ite_eq_right h1, ite_eq_right h2, getElem!_neg (R.push x) t (by simp; omega)]
 
 theorem numCode_facts : ∀ c ≤ 5, gF (numCode c) = numOfCode c ∧ 0 < numCode c ∧
     numCode c < 2048 := by
@@ -993,7 +963,7 @@ theorem sparse_rows {SG : List (List Nat)} : ∀ (vs : List Nat) (k F : Nat)
       rw [hent]
       refine sparse_rows vs (k + 1) 0 _ #[] (by simp [hR]) (fun u => by simp [sumAt, gF, fld])
         (fun t ht u => ?_) hfin
-      rw [getElem!_push]
+      rw [push_get]
       rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | rfl
       · rw [ite_eq_left (by omega)]
         exact hrows t ht u

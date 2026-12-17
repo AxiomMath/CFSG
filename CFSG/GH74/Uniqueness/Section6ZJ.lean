@@ -95,7 +95,7 @@ theorem le_normalizer_zjSubgroup_of_odd {p : ℕ} (hp : p.Prime) {H R : Subgroup
   have h62 := theorem_6_2 (G := ↥H) hHodd S
   rw [hOp, sup_bot_eq] at h62
   have hN : (thompsonCenter (S : Subgroup ↥H)).Normal := h62
-  have hle := ABGLocalTools.le_normalizer_map_subtype H (thompsonCenter (S : Subgroup ↥H))
+  have hle := le_normalizer_map_subtype' H (thompsonCenter (S : Subgroup ↥H))
   rw [thompsonCenter_map_of_injective' H.subtype H.subtype_injective] at hle
   exact hle.trans (normalizer_thompsonCenter_le_normalizer_zjSubgroup p _)
 

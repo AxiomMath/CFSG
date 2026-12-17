@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.IVK.Lifted.YImg
 public import CFSG.GH74.GLS.IVK.Lifted.Lem13a52
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue73
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Prop66
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -81,7 +85,7 @@ theorem phi_w_facts (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ 
   have hM := m4_of_std hII hstd
   obtain ⟨hwS, hw12, htw, ⟨hPY, hSPY⟩, hS1, hint, hpgl⟩ := hconcl
   have hw2 : orderOf w = 2 := hw12.resolve_left hw1
-  have hww : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hw2
+  have hww : w * w = 1 := mul_self_of_orderOf_eq_two hw2
   have hz2 : orderOf z = 2 := hstd.orderOf_z
   have hAmem : A ∈ ({K₁, K₂} : Set (Subgroup G)) := by simpa using hAc
   have hOK := std4_hatOK h44 hstd hAmem
@@ -101,7 +105,7 @@ theorem phi_w_facts (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ 
     intro h1
     have hwc : w ∈ cSec A := (phi_eq_one_iff A hwNA).1 h1
     have hwz : w = z := eq_z_of_mem_Qof hM hAc hmQA hz2 ⟨hwS, hwc⟩ hw2
-    have h2 : z ∈ Pz S z ⊓ Ysub t w := ⟨hzP, hwz ▸ mem_sup_right (mem_zpowers w)⟩
+    have h2 : z ∈ Pz S z ⊓ Ysub t w := ⟨hzP, hwz ▸ Subgroup.mem_sup_right (mem_zpowers w)⟩
     rw [hPY, Subgroup.mem_bot] at h2
     rw [h2, orderOf_one] at hz2
     omega
@@ -180,7 +184,7 @@ theorem yconf_of_G (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ K
     rcases hw12 with h | h
     · rw [h]
       simp
-    · exact mul_self_eq_one_of_orderOf_eq_two h
+    · exact mul_self_of_orderOf_eq_two h
   have hz2 : z * z = 1 := hM.z_sq
   have hz1 : z ≠ 1 := hM.z_ne
   have hKC : K₁ ≤ Cz z := hM.K₁_le
@@ -206,7 +210,7 @@ theorem yconf_of_G (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ K
   have hwN : w ∈ normalizer (K₁ : Set G) := by
     have : w ∈ S1 S K₁ := by
       rw [hS1]
-      exact mem_sup_right (mem_zpowers w)
+      exact Subgroup.mem_sup_right (mem_zpowers w)
     exact this.2
   have hωA : ∀ a ∈ imgT π K₁, π w0 * a * (π w0)⁻¹ ∈ imgT π K₁ := by
     intro a ha
@@ -257,7 +261,7 @@ theorem yconf_of_G (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ K
   have hζ1 : π z0 ≠ 1 := by
     intro h
     have hzO : z ∈ Oz z := (hπker z0).1 h
-    exact hz1 (eq_one_of_sq_eq_one_of_odd card_Oz_odd hzO hz2)
+    exact hz1 (eq_one_of_sq_eq_one_of_mem_odd card_Oz_odd hzO hz2)
   let ρ₁ : ↥K₁ →* ↥(imgT π K₁) :=
     (π.subgroupMap (K₁.subgroupOf X)).comp (Subgroup.subgroupOfEquivOfLe hK₁X).symm.toMonoidHom
   have hρ₁ : ∀ k : ↥K₁, (((ρ₁ k : ↥(imgT π K₁)) : ↥X ⧸ N₀)) = π ⟨(k : G), hK₁X k.2⟩ := fun k => rfl
@@ -319,7 +323,7 @@ theorem yconf_of_G (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ K
       rw [this]
       obtain ⟨a, ha⟩ := hα
       refine ⟨iA.symm a, ?_⟩
-      rw [← ha, mulAut_congr_conj]
+      rw [← ha, congr_conj']
     · have : MulAut.congr e (TwoThin.conjAut hωN) = MulAut.congr eG (phi K₁ w hwN) := by
         rw [← hphi]
         apply MulEquiv.ext
@@ -355,7 +359,7 @@ theorem yconf_of_G (h44 : II4_44) (hII : II4_4_4_center) (hC : Cfg7 G z S K₁ K
     · exact S.mul_mem (S.mul_mem hwS hs.1) (S.inv_mem hwS)
     · exact (Subgroup.mem_normalizer_iff.1 hwN s).1 hs.2
   have hKgN : X ≤ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := fun x hx =>
-    M.mem_normalizer_of_both (fun y hy => hM.C_norm_K (hXC hx) hy)
+    mem_normalizer_of_both (fun y hy => hM.C_norm_K (hXC hx) hy)
       (fun y hy => hM.C_norm_K' (hXC hx) hy)
   have hKgX : K₁ ⊔ K₂ ≤ X := le_sup_left
   have hKgnormal : ((K₁ ⊔ K₂).subgroupOf X).Normal :=

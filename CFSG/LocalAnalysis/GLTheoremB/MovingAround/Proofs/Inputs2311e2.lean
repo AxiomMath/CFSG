@@ -9,6 +9,12 @@ public import CFSG.HardMathSupport.Malle.Coordinator.SubfieldPairs.SUOddTwoBig
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e2
 public import CFSG.LieType.SeitzGeneration.OuterSUData
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2323b2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -21,43 +27,6 @@ section RootElements
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 
-
-theorem xOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
-    xOp τ R i c ^ n = xOp τ R i (n * c) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, xOp_zero]
-  | succ n ih => rw [pow_succ, ih, xOp_mul_xOp (upTransport τ), Nat.cast_succ, add_mul, one_mul]
-
-theorem yOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
-    yOp τ R i c ^ n = yOp τ R i (n * c) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, yOp_zero]
-  | succ n ih => rw [pow_succ, ih, yOp_mul_yOp (downTransport τ), Nat.cast_succ, add_mul, one_mul]
-
-theorem closure_pow_ringChar_adjointGroup (τ : Tag) (K : Type) [Field K] :
-    Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨g, hg⟩ -
-  have key : ∀ (x : ModGL τ K) (hx : x ∈ Subgroup.closure {g : ModGL τ K | ∃ (i : Fin τ.rank) (c : K),
-      (g : Module.End K (RootModule τ K)) = xOp τ K i c ∨
-        (g : Module.End K (RootModule τ K)) = yOp τ K i c}),
-      (⟨x, hx⟩ : adjointGroup τ K) ∈ Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      refine Subgroup.subset_closure ?_
-      show (⟨x, Subgroup.subset_closure hx⟩ : adjointGroup τ K) ^ ringChar K = 1
-      apply Subtype.ext
-      rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-      apply Units.ext
-      rw [Units.val_pow_eq_pow_val, Units.val_one]
-      obtain ⟨i, c, h | h⟩ := hx
-      · rw [h, xOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, xOp_zero]
-      · rw [h, yOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, yOp_zero]
-    | one => exact one_mem _
-    | mul x y _ _ ihx ihy => exact mul_mem ihx ihy
-    | inv x _ ih => exact inv_mem ih
-  exact key g hg
 
 end RootElements
 
@@ -83,49 +52,11 @@ theorem fixedSubgroup_le_closure_of_conj {K : Type*} [Group K] {n : ℕ} {α β 
     simp [MulAut.mul_apply, hy]
   · rw [← map_pow, hyn, map_one]
 
-theorem exists_noncomm_of_conj_injective {P : Type*} [Group P] [Nontrivial P]
-    (hinj : Function.Injective (MulAut.conj : P →* MulAut P)) : ∃ a b : P, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨a, ha⟩ := exists_ne (1 : P)
-  apply ha
-  apply hinj
-  ext y
-  rw [MulAut.conj_apply, map_one, MulAut.one_apply, hcon a y, mul_inv_cancel_right]
-
 section G2Even
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.SEITZ2
 
-
-theorem g2Fixed_le_closure {K : Type} [Field K] [Finite K] (σ : K ≃+* K) :
-    g2Fixed σ ≤ Subgroup.closure {x : adjointGroup .G2 K |
-      entrywiseAdjointAut .G2 σ x = x ∧ x ^ ringChar K = 1} := by
-  have hchar : ringChar (fixSubfield σ) = ringChar K := by
-    have : CharP (fixSubfield σ) (ringChar K) := inferInstance
-    exact ringChar.eq _ _
-  intro y hy
-  have hz : g2FixedEquiv σ ⟨y, hy⟩ ∈ Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
-      z ^ ringChar (fixSubfield σ) = 1} := by
-    rw [closure_pow_ringChar_adjointGroup]
-    exact Subgroup.mem_top _
-  have h1 : (⟨y, hy⟩ : ↥(g2Fixed σ)) ∈ (Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
-      z ^ ringChar (fixSubfield σ) = 1}).map (g2FixedEquiv σ).symm.toMonoidHom := ⟨_, hz, by simp⟩
-  rw [MonoidHom.map_closure] at h1
-  have h2 := Subgroup.mem_map_of_mem (g2Fixed σ).subtype h1
-  rw [MonoidHom.map_closure] at h2
-  refine Subgroup.closure_mono ?_ h2
-  rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-  refine ⟨?_, ?_⟩
-  · have hmem : (((g2FixedEquiv σ).symm z : ↥(g2Fixed σ)) : adjointGroup .G2 K) ∈
-        fixedSubgroup (entrywiseAdjointAut .G2 σ) := by
-      rw [fixedSubgroup_entrywise_eq]
-      exact ((g2FixedEquiv σ).symm z).2
-    exact hmem
-  · have hz' : z ^ ringChar K = 1 := by rw [← hchar]; exact hz
-    simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rw [← Subgroup.coe_pow, ← map_pow, hz', map_one, Subgroup.coe_one]
 
 
 theorem uniPlaneGen_outer_G2_even {f p : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K]
@@ -144,7 +75,7 @@ theorem uniPlaneGen_outer_G2_even {f p : ℕ} (hf : 2 ≤ f) {K : Type} [Field K
     obtain ⟨h, σ, -, hh⟩ := exists_conj_entrywise hp hf hK τ hτ
     refine fixedSubgroup_le_closure_of_conj hh ?_
     rw [fixedSubgroup_entrywise_eq]
-    exact g2Fixed_le_closure σ
+    exact Inputs2311d.g2Fixed_le_closure σ
   exact uniPlaneGen_of_fieldAutData hnab hp hd hfix E hc hout
 
 
@@ -158,7 +89,7 @@ theorem uniSeitzPlanes_G2_outer_even :
   have hK' : Nat.card K = 2 ^ q.exponent := by rw [hK, TauCeti.PrimePower.card_def, hq2']
   have hchar : ringChar K = q.p := by
     rw [hq2']
-    have : CharP K 2 := charP_two_of_card hK'
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
     exact ringChar.eq K 2
   have hf : 2 ≤ q.exponent := by
     have h3 : 3 ≤ q.card := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
@@ -218,7 +149,7 @@ theorem uniPlaneGen_of_fieldAutData_dvd {K : Type} [Group K] [IsSimpleGroup K] (
   have hστo : IsOuterOfOrder p (σ * MulAut.conj k) := by
     refine ⟨orderOf_eq_prime hστp hστ1, fun g h => hσinn (g * k⁻¹) ?_⟩
     rw [map_mul, map_inv, ← h, mul_assoc, mul_inv_cancel, mul_one]
-  have hσk : σ k = k := apply_eq_of_commute_conj hinj hcomm
+  have hσk : σ k = k := apply_eq_of_commute hinj hcomm
   have hkP : k ∈ fixedSubgroup σ := hσk
   have hord : orderOf k = p := (orderOf_eq_prime hkp hk1 : orderOf k = p)
   have hpdvd : p ∣ Nat.card (fixedSubgroup σ) := by
@@ -613,7 +544,7 @@ theorem reeGamma_le_closure_of_le_levi
     intro k
     by_cases hk : k = j
     · subst hk
-      exact fun m hm => mem_normalizer_sup_of_mem (hLV (Subgroup.mem_sup_left hm))
+      exact fun m hm => mem_normalizer_sup' (hLV (Subgroup.mem_sup_left hm))
         (hLV' (Subgroup.mem_sup_left hm))
     · exact (hMW k hk).trans Subgroup.le_normalizer
   have hΓN : F4.reeGamma K a ≤
@@ -720,7 +651,7 @@ theorem uniPlaneGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G}
   have hEmap : E₀.map (MulAut.conj : C →* MulAut C) = E := Subgroup.map_comap_eq_self hin
   have hE₀card : Nat.card E₀ = p ^ 2 := by
     rw [← hcard, ← hEmap, Subgroup.card_map_of_injective hconj]
-  have hE₀el : IsElemAbelian p E₀ := isElemAbelian_comap_of_injective _ hconj hE
+  have hE₀el : IsElemAbelian p E₀ := StandardType.ExcFrames.isElemAbelian_comap_frame _ hconj hE
   let ι : C →* G := N.subtype.comp e.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
   have hιN : ∀ c, ι c ∈ N := fun c => (e c).2
@@ -733,7 +664,7 @@ theorem uniPlaneGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G}
     rintro _ ⟨c, -, rfl⟩
     exact hιN c
   have hAel : IsElementaryAbelian p ↥A :=
-    isElementaryAbelian_of_isElemAbelian (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE₀el ι)
+    IsElemAbelian.isElementaryAbelian (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE₀el ι)
   have hAcard : p ^ 2 ≤ Nat.card A := by
     rw [hA, Subgroup.card_map_of_injective hι, hE₀card]
   have hR'p : IsPGroup r ↥R' :=
@@ -859,14 +790,14 @@ theorem fixedSubgroup_reeGammaFieldAut_le_closure {a : ℕ} {K : Type} [Field K]
       CFSG.Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
     have hZD := CFSG.LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hk2
     have hnaD : ∃ x y : commutator (reeFixed F4 (fixSubfield β) 0), x * y ≠ y * x :=
-      exists_noncomm_of_conj_injective (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZD)
+      exists_noncomm_of_conj_injective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZD)
     exact closure_two_pow_eq_top_of_derived hnaD (isPGroup_reeFixed_quotient (t := F4) rfl hk2)
   ·
     have hs : IsSimpleGroup (F4.reeGamma (fixSubfield β) b) :=
-      CFSG.RankThree.PartOne.Sec66T.isSimpleGroup_reeGamma_F4' hb1 hbcard
+      StandardType.gff_isSimpleGroup_reeGamma hb1 hbcard
     have hZ := large_Ree_fixed_group_center_trivial b (fixSubfield β) hbcard
     have hna0 : ∃ x y : F4.reeGamma (fixSubfield β) b, x * y ≠ y * x :=
-      exists_noncomm_of_conj_injective (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+      exists_noncomm_of_conj_injective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
     rw [eq_top_iff, ← closure_pow_two_eq_top_of_simple hna0]
     exact Subgroup.closure_mono fun x hx => ⟨1, by rw [pow_one]; exact hx⟩
 
@@ -881,7 +812,7 @@ theorem uniPlaneGen_outer_reeF4 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
   have : Finite (ModGL F4.tag K) := finite_modGL
   have hZ := large_Ree_fixed_group_center_trivial a K hK
   have hnab : ∃ x y : F4.reeGamma K a, x * y ≠ y * x :=
-    exists_noncomm_of_conj_injective (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+    exists_noncomm_of_conj_injective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hd : FieldAutData (F4.reeGamma K a) p :=
     fieldAutData_reeF4 CFSG.RankThree.PartOne.SEITZRF.subfieldPairReeF4_holds hp hp5 ha hK
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -, -⟩ :=
@@ -1111,7 +1042,7 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
     have hli : LinearIndependent F u := by
       refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B') lam hlam u fun k => ?_
       refine Module.End.hasEigenvector_iff.2 ⟨?_, hu0 k⟩
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hBu k
     have : Nonempty (Fin p) := ⟨⟨0, hp.pos⟩⟩
     have hcard : Fintype.card (Fin p) = Module.finrank F (Fin n → F) := by
@@ -1158,9 +1089,9 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
       have h6 : σ = 1 := sub_eq_zero.1 (mul_self_eq_zero.1 h5)
       rw [h1, h6, one_smul]
     have hTone : T = 1 := by
-      have h1 : Matrix.toLin' T = Matrix.toLin' 1 := 𝔅.ext fun k => by
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h𝔅, hTu k, Matrix.one_mulVec]
-      exact Matrix.toLin'.injective h1
+      have h1 : T.mulVecLin = (1 : Matrix (Fin n) (Fin n) F).mulVecLin := 𝔅.ext fun k => by
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h𝔅, hTu k, Matrix.one_mulVec]
+      exact Matrix.mulVecLin_injective h1
     exact Units.ext (by rw [Units.val_one]; exact hTone)
   ·
     push Not at hsplit
@@ -1168,11 +1099,11 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
     set N : Matrix (Fin n) (Fin n) F := T - 1 with hN
     let Cs : Submodule F (Fin n → F) := LinearMap.ker (Matrix.toLin' N)
     have hmemC : ∀ w, w ∈ Cs ↔ T.mulVec w = w := fun w => by
-      simp [Cs, LinearMap.mem_ker, Matrix.toLin'_apply, hN, sub_eq_zero]
+      simp [Cs, LinearMap.mem_ker, Matrix.toLin'_apply', hN, sub_eq_zero]
     have hBC : ∀ w ∈ Cs, Matrix.toLin' B w ∈ Cs := by
       intro w hw
       rw [hmemC] at hw ⊢
-      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hTB, ← Matrix.mulVec_mulVec, hw]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hTB, ← Matrix.mulVec_mulVec, hw]
     have hN2 : N * N = 0 := by
       have hTT : T + T = 0 := by rw [← two_smul F T, h2F, zero_smul]
       have h11 : (1 : Matrix (Fin n) (Fin n) F) + 1 = 0 := by
@@ -1187,7 +1118,7 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
         rw [← LinearMap.ker_eq_bot]
         exact h0
       have hz : Matrix.toLin' N ∘ₗ Matrix.toLin' N = 0 := by
-        rw [← Matrix.toLin'_mul, hN2, map_zero]
+        rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN2, Matrix.mulVecLin_zero]
       have : Nontrivial (Fin n → F) := by
         have : Nonempty (Fin n) := ⟨⟨0, hn0⟩⟩
         infer_instance
@@ -1204,7 +1135,7 @@ theorem eq_one_of_commute_heis [CharP F 2] {p : ℕ} (hp : p.Prime) (hn : n = p)
       obtain ⟨w, hw⟩ := x
       simp only [LinearMap.sub_apply, Module.algebraMap_end_apply, LinearMap.zero_apply,
         Submodule.coe_sub, Submodule.coe_smul, Submodule.coe_zero, _root_.LinearMap.coe_restrict_apply]
-      rw [← Matrix.toLin'_pow, hBp, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec,
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hBp, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec,
         sub_self]
     have hmin : (X ^ p - C β : F[X]) = minpoly F bC :=
       minpoly.eq_of_irreducible_of_monic hirr haeval (monic_X_pow_sub_C β hp.ne_zero)
@@ -1238,19 +1169,12 @@ theorem pow_card_sub_one_of_mem_scalars {z : Matrix.SpecialLinearGroup (Fin n) F
   rw [Matrix.SpecialLinearGroup.coe_pow, hc, Matrix.SpecialLinearGroup.coe_one, ← map_pow,
     ← Units.val_pow_eq_pow_val, ← Nat.card_units, pow_card_eq_one', Units.val_one, map_one]
 
-theorem odd_natCard_sub_one_of_charTwo [CharP F 2] : Odd (Nat.card F - 1) := by
-  have := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hk]
-  have h1 : 1 ≤ 2 ^ (k : ℕ) := Nat.one_le_two_pow
-  exact Nat.Even.sub_odd h1 (Nat.even_pow.2 ⟨even_two, k.ne_zero⟩) odd_one
-
 theorem exists_gl_involution_of_fixed [CharP F 2] {b : GL (Fin n) F} {s : projectiveSL n F}
     (hs1 : s ≠ 1) (hs2 : s ^ 2 = 1) (hfix : conjAut n F b s = s) :
     ∃ t : GL (Fin n) F, t ≠ 1 ∧ t ^ 2 = 1 ∧ t * b = b * t := by
   obtain ⟨g₀, rfl⟩ := proj_surjective n F s
   obtain ⟨m, hm⟩ : ∃ m, m = Nat.card F - 1 := ⟨_, rfl⟩
-  obtain ⟨k, hk⟩ := odd_natCard_sub_one_of_charTwo (F := F)
+  obtain ⟨k, hk⟩ := odd_card_sub_one (F := F)
   have hmk : m = 2 * k + 1 := hm.trans hk
   have hsq : g₀ ^ 2 ∈ scalars n F := by
     rw [← proj_eq_one_iff, map_pow]; exact hs2
@@ -1314,7 +1238,7 @@ theorem uniPlaneGen_psl_nonCpf [CharP F 2] {f : ℕ} (hf : 1 ≤ f)
     h | ⟨hD, hnp, A, B, hA, hB, hAB⟩
   · exact h
   exfalso
-  have hζ := exists_primitiveRoot_of_dvd_card_sub_one hp hpq
+  have hζ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq
   obtain ⟨e₁, he₁E, he₁1, hns⟩ := hns
   have hfin : Finite E := Nat.finite_of_card_ne_zero (by rw [hc]; exact pow_ne_zero 2 hp.ne_zero)
   have hord : orderOf e₁ = p := orderOf_eq_prime (hE.2 _ he₁E) he₁1

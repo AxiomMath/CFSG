@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G6Swap
 public import CFSG.Quasithin.Background.G6SQTK
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -66,19 +68,6 @@ theorem card_commV_zpowers_conj (g a : MulAut V) :
   rw [commV_zpowers_conj]
   exact Subgroup.card_map_of_injective g.injective
 
-theorem iSup_fin_two {α : Type*} [CompleteLattice α] (f : Fin 2 → α) : ⨆ i, f i = f 0 ⊔ f 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i <;> simp) (sup_le (le_iSup f 0) (le_iSup f 1))
-
-theorem mem_sup_of_centralizes {G : Type*} [Group G] {H K : Subgroup G}
-    (h : H ≤ Subgroup.centralizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hn : H ≤ Subgroup.normalizer (K : Set G) :=
-    h.trans (Subgroup.centralizer_le_normalizer _)
-  have := Subgroup.coe_mul_of_left_le_normalizer_right H K hn
-  have hx' : x ∈ ((H ⊔ K : Subgroup G) : Set G) := hx
-  rw [this] at hx'
-  exact hx'
-
 namespace IsTransvectionDecomposition
 
 variable {K : Subgroup (MulAut V)} {s : ℕ} {Ks : Fin s → Subgroup (MulAut V)}
@@ -115,7 +104,7 @@ theorem exists_mem_of_transvection (h : IsTransvectionDecomposition K Ks) {c : M
   · rw [← h.iSup_eq, iSup_unique] at hc
     exact ⟨default, hc⟩
   · rw [← h.iSup_eq, iSup_fin_two] at hc
-    obtain ⟨c₀, h₀, c₁, h₁, rfl⟩ := mem_sup_of_centralizes (h.centralize 0 1 (by decide)) hc
+    obtain ⟨c₀, h₀, c₁, h₁, rfl⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer (h.centralize 0 1 (by decide)) hc
     have hV : commV (Ks 0) ⊔ commV (Ks 1) = ⊤ := by
       have := iSup_fin_two (fun i => commV (Ks i))
       rw [h.iSup_commV] at this
@@ -157,10 +146,10 @@ theorem exists_mem_of_transvection (h : IsTransvectionDecomposition K Ks) {c : M
       exact h.apply_eq_of_ne (by decide : (0 : Fin 2) ≠ 1) h₀
         (h.isHSubmodule 1 c₁ h₁ v₁ hv₁)
     have hm₀ : x₀ ∈ commV (Subgroup.zpowers (c₀ * c₁)) := by
-      have := mem_commV_of_mem (Subgroup.mem_zpowers (c₀ * c₁)) v₀
+      have := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers (c₀ * c₁)) v₀
       rwa [hcv₀] at this
     have hm₁ : x₁ ∈ commV (Subgroup.zpowers (c₀ * c₁)) := by
-      have := mem_commV_of_mem (Subgroup.mem_zpowers (c₀ * c₁)) v₁
+      have := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers (c₀ * c₁)) v₁
       rwa [hcv₁] at this
     by_cases hx : x₀ = x₁
     · have : x₀ ∈ commV (Ks 0) ⊓ commV (Ks 1) := ⟨hx₀V, hx ▸ hx₁V⟩
@@ -236,7 +225,7 @@ theorem IsTransvectionDecomposition.ne_bot {K : Subgroup (MulAut V)} {s : ℕ}
     Ks i ≠ ⊥ := by
   intro hbot
   have hcomm : commV (Ks i) = ⊥ := by
-    rw [hbot, eq_bot_iff, commV_le_iff]
+    rw [hbot, eq_bot_iff, FixVLat.commV_le_iff]
     intro x hx v
     rw [Subgroup.mem_bot] at hx
     subst hx
@@ -336,23 +325,6 @@ theorem conjSubgroup_inj {G : Type*} [Group G] {A B : Subgroup G} {g : G}
   have := congrArg (fun C => conjSubgroup C g⁻¹) h
   simpa [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] using this
 
-theorem eq_of_mul_eq_mul_of_disjoint {G : Type*} [Group G] {A B : Subgroup G}
-    (hdis : Disjoint A B) {a a' b b' : G} (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B)
-    (hb' : b' ∈ B) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, eq_mul_inv_iff_mul_eq, h]
-  have hA : a'⁻¹ * a ∈ A := A.mul_mem (A.inv_mem ha') ha
-  have hB : a'⁻¹ * a ∈ B := h1 ▸ B.mul_mem hb' (B.inv_mem hb)
-  have h2 : a'⁻¹ * a = 1 := by
-    have := hdis.le_bot ⟨hA, hB⟩
-    simpa using this
-  have h3 : a = a' := by
-    rw [inv_mul_eq_one] at h2
-    exact h2.symm
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
-
 theorem lemma_G64_3_one [Finite V] (Q2 : QuotedTransvectionNormalizers.{u}) (h : Hypothesis61 X a)
     {Ks : Fin 1 → Subgroup (MulAut V)} (hd : G64Decomposition X a Ks) :
     X = classClosure X a := by
@@ -450,7 +422,7 @@ theorem lemma_G64_3_two [Finite V] (Q2 : QuotedTransvectionNormalizers.{u}) (h :
   have hgg : g * g ∈ K := by
     refine hX0 (g * g) (X.mul_mem hgX hgX) ?_
     rw [← conjSubgroup_conjSubgroup, hg0, hg1]
-  obtain ⟨k₀, hk₀, k₁, hk₁, hk₀₁⟩ := mem_sup_of_centralizes (hdd.centralize 0 1 h01)
+  obtain ⟨k₀, hk₀, k₁, hk₁, hk₀₁⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer (hdd.centralize 0 1 h01)
     (hKeq ▸ hgg)
   have hgk₀ : g * k₀ * g⁻¹ ∈ Ks 1 := by
     have : k₀ ∈ conjSubgroup (Ks 1) g := by rw [hg1]; exact hk₀
@@ -466,7 +438,7 @@ theorem lemma_G64_3_two [Finite V] (Q2 : QuotedTransvectionNormalizers.{u}) (h :
       _ = g * (g * g) * g⁻¹ := by rw [hk₀₁]
       _ = g * g := by group
       _ = k₀ * k₁ := hk₀₁.symm
-  obtain ⟨e1, e0⟩ := eq_of_mul_eq_mul_of_disjoint hdis hgk₁ hk₀ hgk₀ hk₁ hprod
+  obtain ⟨e1, e0⟩ := wreath_uniq hdis hgk₁ hk₀ hgk₀ hk₁ hprod
   have h1 : g * k₁ = k₀ * g := by rw [← e1]; group
   have h2 : k₀⁻¹ * g = g * k₁⁻¹ := by
     rw [inv_mul_eq_iff_eq_mul]

@@ -41,8 +41,8 @@ theorem sec717CardDvd_of_omegaPlus (h51 : Stroth51Statement) (hA : Sec7AExistsSt
   have hNnorm : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.toSec5.mem hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.toSec5.mem hg)
   have hZ0n : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, g * y * g⁻¹ ∈ Z0 := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
       (hZ0.mem_normalizer (fun ρ hρ y hy => hnormQ ρ (hRM hρ) y hy) hg) y).mp hy
@@ -58,7 +58,7 @@ theorem sec717CardDvd_of_omegaPlus (h51 : Stroth51Statement) (hA : Sec7AExistsSt
     hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
   have hP' := hP
   obtain ⟨K₀, _, _, hK₀, hrep₀⟩ := hP'
-  have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+  have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
   have hι₀ : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
@@ -68,7 +68,7 @@ theorem sec717CardDvd_of_omegaPlus (h51 : Stroth51Statement) (hA : Sec7AExistsSt
     ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', hu0, hu0', huu', hrange, hker, hsec, hLu, hLu'⟩
   · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
         (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -94,7 +94,7 @@ theorem sec717CardDvd_of_omegaPlus (h51 : Stroth51Statement) (hA : Sec7AExistsSt
     have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
         (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
         (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega

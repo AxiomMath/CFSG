@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCore
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCoreA5J2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -235,9 +237,9 @@ theorem a5_factor {Ybar Abar Xbar Rbar : Subgroup M} {abar : M}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ψ⟩ := hV
   have hcenV : Function.Injective (MulAut.conj : ↥V →* MulAut ↥V) :=
-    HJProd.conj_injective_of_mulEquiv ψ HJProd.a5_facts.1
+    conj_injective_of_mulEquiv ψ HJProd.a5_facts.1
   have hinnV : ∀ α : MulAut ↥V, α ^ 3 = 1 → α ∈ (MulAut.conj : ↥V →* MulAut ↥V).range :=
-    HJProd.mem_range_conj_of_mulEquiv ψ HJProd.a5_facts.2
+    mem_range_conj_of_mulEquiv ψ HJProd.a5_facts.2
   set κ : ↥Abar →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hAV) with hκ
   have hκapp : ∀ (ε : ↥Abar) (v : ↥V), ((κ ε v : ↥V) : M) = (ε : M) * v * (ε : M)⁻¹ :=
     fun ε v => rfl
@@ -285,7 +287,7 @@ theorem a5_factor {Ybar Abar Xbar Rbar : Subgroup M} {abar : M}
       have h := Subgroup.card_le_of_le hle
       rw [Nat.card_zpowers, orderOf_eq_prime (hA3 abar hset.mem_A) hset.ne_one] at h
       omega
-    obtain ⟨e, ⟨ε, hε, rfl⟩, he⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨e, ⟨ε, hε, rfl⟩, he⟩ := not_le_iff_exists_mem_notMem.mp hnle
     exact ⟨ε, ε.2, hkerC ε hε, he⟩
   ·
     have hWne : W ≠ ⊥ := by

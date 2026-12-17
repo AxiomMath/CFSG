@@ -1,29 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.O8EnumDefs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.O8
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.EvenSmallLie.OmegaEight.Stage2
-
-private theorem strictN_eqF (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem blt_t {a b : ℕ} (h : a < b) : Nat.blt a b = true := by simpa using h
-
-private theorem blt_f {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (by simpa using e) h
-
-private theorem beq_t {a b : ℕ} (h : a = b) : Nat.beq a b = true := by simpa using h
-
-private theorem beq_f {a b : ℕ} (h : ¬ a = b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 private theorem enFind_succ(D : Nat → Nat) (k f lo hi : Nat) :
     enFind D k (f + 1) lo hi =
@@ -40,7 +25,7 @@ private theorem enFind_succ(D : Nat → Nat) (k f lo hi : Nat) :
               (Nat.blt K k))
             1 (Nat.beq K k))
         (Nat.blt lo hi) := rfl
-  rw [e0, strictN_eqF, strictN_eqF]
+  rw [e0, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   by_cases h1 : lo < hi
   · rw [blt_t h1]
     by_cases h2 : enKey D ((lo + hi) / 2) = k
@@ -50,9 +35,9 @@ private theorem enFind_succ(D : Nat → Nat) (k f lo hi : Nat) :
       by_cases h3 : enKey D ((lo + hi) / 2) < k
       · rw [blt_t h3]
         simp [h1, h2, h3]
-      · rw [blt_f h3]
+      · rw [blt_false h3]
         simp [h1, h2, h3]
-  · rw [blt_f h1]
+  · rw [blt_false h1]
     simp [h1]
 
 private theorem enFind_sound (D : Nat → Nat) (k : Nat) : ∀ f lo hi, enFind D k f lo hi = 1 →

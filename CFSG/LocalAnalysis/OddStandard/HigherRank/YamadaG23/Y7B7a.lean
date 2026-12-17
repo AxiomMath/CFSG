@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B7Defs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B5a
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BAbsF
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,10 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma y7b_t_sq (c : Ctx7 G L) : c.s.t * c.s.t = 1 := by
-  rw [← pow_two, ← c.s.t_order]
-  exact pow_orderOf_eq_one c.s.t
 
 private lemma y7b_t_zpowers_eq_one_or_t (c : Ctx7 G L) {a : G}
     (ha : a ∈ zpowers c.s.t) : a = 1 ∨ a = c.s.t := by
@@ -33,7 +30,7 @@ private lemma y7b_t_mem_H (c : Ctx7 G L) : c.s.t ∈ c.s.H := by
   change c.s.t ∈ Subgroup.centralizer ({c.s.t} : Set G)
   exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
 
-private lemma y7b_B_le_H (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.B ≤ c.s.H :=
+public lemma y7b_B_le_H (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.B ≤ c.s.H :=
   (s3_B_le_S c.s).trans ((s3_S_le_L c.s).trans (s3_L_le_H c.s hb.hH.hS))
 
 private lemma y7b_t_mem_f4N (c : Ctx7 G L) : c.s.t ∈ f4N c.s := by
@@ -70,7 +67,7 @@ theorem y7b_B_le_NM3 (c : Ctx7 G L) (hb : B5Std c) :
 
 theorem y7b_mem_BM (c : Ctx7 G L) (hb : B5Std c) {x : G} :
     x ∈ y7bBM c.s ↔ ∃ b ∈ c.s.fr.B, ∃ m ∈ M3 c.s, x = b * m :=
-  mem_sup_iff_exists_mul_of_le_normalizer (y7b_B_le_NM3 c hb)
+  mem_sup_exists_mul_of_le_normalizer_aux (y7b_B_le_NM3 c hb)
 
 theorem y7b_t_norm_BM (c : Ctx7 G L) (hb : B5Std c) :
     c.s.t ∈ normalizer (y7bBM c.s : Set G) := by
@@ -201,11 +198,11 @@ theorem y7b_H_inf_W (c : Ctx7 G L) (hb : B5Std c) :
 
 theorem y7b_relIndex_F_B (c : Ctx7 G L) (hb : B5Std c) :
     c.s.fr.F.relIndex c.s.fr.B = 4 :=
-  relIndex_eq_of_card_eq_mul (y54_F_le_B hb.hH) (by
+  relIndex_eq_of_card (y54_F_le_B hb.hH) (by
     norm_num [y54_card_B hb.hH, y7b_card_F hb.hH])
 
 theorem y7b_card_BM (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(y7bBM c.s) = 2 ^ 8 := by
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.B) (K := M3 c.s)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.B) (N := M3 c.s)
     (y7b_B_le_NM3 c hb)
   rw [y7b_B_inf_M3 c hb, y7b_card_F hb.hH, y54_card_B hb.hH, y7b_card_M3 c hb] at h
   change Nat.card ↥(c.s.fr.B ⊔ M3 c.s) = 2 ^ 8
@@ -220,7 +217,7 @@ theorem y7b_card_W (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(y7bW c.s) = 2 ^ 
 
 theorem y7b_relIndex_M3_BM (c : Ctx7 G L) (hb : B5Std c) :
     (M3 c.s).relIndex (y7bBM c.s) = 4 :=
-  relIndex_eq_of_card_eq_mul le_sup_right (by
+  relIndex_eq_of_card le_sup_right (by
     norm_num [y7b_card_BM c hb, y7b_card_M3 c hb])
 
 theorem y7b_relIndex_M3_W (c : Ctx7 G L) (hb : B5Std c) :
@@ -228,7 +225,7 @@ theorem y7b_relIndex_M3_W (c : Ctx7 G L) (hb : B5Std c) :
   have hM3le : M3 c.s ≤ y7bW c.s := by
     rw [y7bW, y54_C3_eq_M3 c.toCtx5 hb.hH]
     exact le_sup_left.trans le_sup_right
-  exact relIndex_eq_of_card_eq_mul hM3le (by
+  exact relIndex_eq_of_card hM3le (by
     norm_num [y7b_card_W c hb, y7b_card_M3 c hb])
 
 end CFSG.OddStandard.HigherRank.YamadaG23

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6RowCT
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphTwistedFamily
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -119,8 +120,8 @@ theorem commute_twLevi_zero_two (hθ : ∀ c, θ (θ c) = c) :
   dsimp only [twLevi]
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_twistedRootGroup_zero_two hθ (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_twistedRootGroup_zero_two hθ (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_twistedRootGroup_zero_two hθ (Or.inr rfl) (Or.inl rfl) hx hy
@@ -362,9 +363,9 @@ theorem twTwoFamily_mem_sup (J : {J : Finset (Fin (Tag.rank .F4)) // J.card ≤ 
             (le_sup_of_le_left (range_twLeviRestrict_le_range _ _))
         exact hr ⟨_, rfl⟩
       · rw [twTwoFamily_of_zero_one h0 h2 h3]
-        exact mem_sup_right (range_twLeviRestrict_le_range _ _ ⟨x, rfl⟩)
+        exact Subgroup.mem_sup_right (range_twLeviRestrict_le_range _ _ ⟨x, rfl⟩)
   · rw [twTwoFamily_of_zero_not_mem h0]
-    exact mem_sup_left (range_twLeviRestrict_le_range _ _ ⟨x, rfl⟩)
+    exact Subgroup.mem_sup_left (range_twLeviRestrict_le_range _ _ ⟨x, rfl⟩)
 
 theorem twoFamilySpan_twTwoFamily
     (hagree : ∀ x : twLevi k θ {1}, twLeviRestrict ΦL one_subset_zero_one x =

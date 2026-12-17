@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ12.CaseB1
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ theorem phi4B_normalizer_grow {S T : Subgroup G} [Finite T] (hST : S ≤ T) (hT 
     have hx' : (⟨x, hx⟩ : ↥T) ∈ S.subgroupOf T := by rw [htop]; trivial
     exact hx'
   have hnorm := Group.normalizerCondition_of_isNilpotent (G := ↥T) _ hlt
-  obtain ⟨n, hn, hnS⟩ := IsConcreteLE.exists_of_lt hnorm
+  obtain ⟨n, hn, hnS⟩ := exists_mem_notMem_of_lt hnorm
   refine ⟨n.1, n.2, fun hmem => hnS hmem, ?_⟩
   intro s hs
   exact (mem_normalizer_iff.1 hn ⟨s, hST hs⟩).1 hs
@@ -105,8 +107,8 @@ theorem cls_Z₁ (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {z : G} (hz : z ∈ co
     h.cls₂ _ (phi4B_tau_mem' hc.t_sq hz) (hc.tau_ne_one hz1)
   have h3 := h.cls_conj t h.tD _ h2
   have e : t * (t * z * t) * t⁻¹ = z := by
-    rw [phi4B_inv_eq hc.t_sq]
-    exact phi4B_tau_tau hc.t_sq z
+    rw [inv_eq_of_sq hc.t_sq]
+    exact invol_conj_invol hc.t_sq z
   rwa [e] at h3
 
 theorem pure_of_cls (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {w : G} (hw : w ∈ phi4B_Om Z₂ t)
@@ -132,7 +134,7 @@ theorem dichotomy (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {n : G} (hnD : n ∈ 
     intro z hz hz1
     refine ⟨?_, ?_⟩
     · have hΩ : n * z * n⁻¹ ∈ phi4B_Om Z₂ t :=
-        hc.conj_Om_le hn (mem_sup_left hz)
+        hc.conj_Om_le hn (Subgroup.mem_sup_left hz)
       exact h.pure_of_cls hΩ (h.cls_conj n hnD z (h.cls_Z₁ hz hz1))
     · intro e
       apply hz1
@@ -189,7 +191,7 @@ theorem B2_fix (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {T : Subgroup G} (hTD : 
   obtain ⟨z, hz, hz1⟩ := hc.Z₁_ne
   have hmem := h.B z hz hz1 n (hTD hnT) (hcent z hz)
   obtain ⟨a, ha, r, hr, hnr⟩ :=
-    (phi4B_mem_sup_iff (fun _ ha _ hb => hc.comm_SX ha hb)).1 hmem
+    (reduce_mem_sup_of_commute (fun _ ha _ hb => hc.comm_SX ha hb)).1 hmem
   have haT : a ∈ T := hST (hc.B0_le_S (hc.S₁_le_B0 ha))
   have hrT : r ∈ T := by
     have e : r = a⁻¹ * n := by rw [hnr]; group
@@ -216,7 +218,7 @@ theorem B2 [Finite D] (h : phi4B_Ctx D X₂ S₂ Z₂ t q cls) {T : Subgroup G} 
     have hn2 : ∀ z ∈ conjSub Z₂ t, (t * n) * z * (t * n)⁻¹ ∈ conjSub Z₂ t := by
       intro z hz
       have e : (t * n) * z * (t * n)⁻¹ = t * (n * z * n⁻¹) * t := by
-        rw [mul_inv_rev, phi4B_inv_eq hc.t_sq]
+        rw [mul_inv_rev, inv_eq_of_sq hc.t_sq]
         simp only [mul_assoc]
       rw [e]
       exact phi4B_tau_mem hc.t_sq (h2 z hz)

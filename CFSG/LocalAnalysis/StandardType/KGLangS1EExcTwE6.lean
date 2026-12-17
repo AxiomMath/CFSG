@@ -68,22 +68,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.C14Exc
 
-private theorem kgLangS1EExcTwE6Aux_prod_range_three {K : Type} [Group K] (ξ : MulAut K) (e : K)
-    (hξe : ξ e = e) (he : e ^ 3 = 1) :
-    ((List.range 3).map fun i => (ξ ^ i) e).prod = 1 := by
-  have hpow : ∀ i : ℕ, (ξ ^ i) e = e := by
-    intro i
-    induction i with
-    | zero => rfl
-    | succ i ih => rw [pow_succ, MulAut.mul_apply, hξe, ih]
-  have hlist : (List.range 3).map (fun i => (ξ ^ i) e) = [e, e, e] := by
-    rw [show List.range 3 = [0, 1, 2] from rfl]
-    simp only [List.map_cons, List.map_nil, hpow 0, hpow 1, hpow 2]
-  rw [hlist]
-  simp only [List.prod_cons, List.prod_nil, mul_one]
-  have h3 : e * (e * e) = e ^ 3 := by rw [pow_succ, pow_succ, pow_one, mul_assoc]
-  rw [h3, he]
-
 private noncomputable def kgLangS1EExcTwE6Aux_I (K₁ : Type) [Field K₁] (n : ℕ) :
     Set (MulAut
       (LargeEvenCenterQuot (LargeEvenTwistedH (LargeEvenCartanE 6) K₁ LargeEvenRhoE6 n))) :=
@@ -207,7 +191,7 @@ theorem kgLangS1E_cont_twE6_even
       (P := fun E => ExcFramesHalf.IsToralSubgroup TwistTag.E6.tag L E) hPconj hT
       θ hcomm A hA hAIF hA0 hPtoral ξ hξ hξI
   have hprod : ((List.range 3).map fun i => (ξ ^ i) eM).prod = 1 :=
-    kgLangS1EExcTwE6Aux_prod_range_three ξ eM hξe heMp
+    kgLangS1EExcAux_prod_range_three ξ eM hξe heMp
   obtain ⟨s, hsM, hse⟩ := hM90 eM heM hprod
   let k : K := s⁻¹
   have hke : k * (ξ k)⁻¹ = eM := by

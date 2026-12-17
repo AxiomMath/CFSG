@@ -28,9 +28,6 @@ variable {α : Type} {G : Type*} [Monoid G]
 @[expose] def RepL (Rep : α → G → Prop) (one : α) (R : List α) (RG : List G) : Prop :=
   R.length = RG.length ∧ ∀ i, Rep (R.getD i one) (RG.getD i 1)
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem getD_push {β : Type*} (L : List β) (y d : β) (n : ℕ) :
     (L ++ [y]).getD n d = if n < L.length then L.getD n d else if n = L.length then y else d := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]

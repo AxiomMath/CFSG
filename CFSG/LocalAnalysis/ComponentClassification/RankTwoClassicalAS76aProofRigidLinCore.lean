@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinTorus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinBarW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -100,29 +104,9 @@ theorem midBlockShape_blkSL₁ (hk : 2 ≤ k) (X : SpecialLinearGroup (Fin 2) K)
 
 end Shapes
 
-theorem exists_ne_zero_ne_one_of_four {K : Type} [Field K] (h4 : ∃ s : Finset K, s.card = 4) :
-    ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
-  classical
-  obtain ⟨s, hs⟩ := h4
-  by_contra hcon
-  push Not at hcon
-  have hsub : s ⊆ {0, 1} := fun x _ => by
-    by_cases h0 : x = 0
-    · simp [h0]
-    · simp [hcon x h0]
-  have := (Finset.card_le_card hsub).trans Finset.card_le_two
-  omega
-
 section ConjHelpers
 
 variable {K : Type} [Field K]
-
-theorem slConjugation_toGL_eq_mul_mul_inv {n : ℕ} (u g : SpecialLinearGroup (Fin n) K) :
-    CatalogueBHigherLinearAction.slConjugation n K (SpecialLinearGroup.toGL u) g = u * g * u⁻¹ := by
-  apply Subtype.ext
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ← map_inv]
-  rfl
 
 theorem proj_slConjugation_mul_conj {n : ℕ} (H₁ : GL (Fin n) K)
     (u g : SpecialLinearGroup (Fin n) K) :
@@ -132,11 +116,6 @@ theorem proj_slConjugation_mul_conj {n : ℕ} (H₁ : GL (Fin n) K)
     slConjugation_toGL_eq_mul_mul_inv]
 
 end ConjHelpers
-
-theorem commutator_subgroupOf_eq_self {G : Type*} [Group G] {Y X : Subgroup G} (hYX : Y ≤ X)
-    (hY : ⁅Y, Y⁆ = Y) : ⁅Y.subgroupOf X, Y.subgroupOf X⁆ = Y.subgroupOf X := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hYX, hY]
 
 section Levi
 
@@ -377,7 +356,7 @@ theorem exists_map_theta_rightConjugate_le (hk : 2 ≤ k) (hk3 : 3 ≤ k) (h4 : 
   have hW₃perf : ⁅((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map Φ,
       ((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map Φ⁆ =
       ((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map Φ := by
-    rw [← map_commutator, commutator_subgroupOf_eq_self hYX hYperf]
+    rw [← map_commutator, perfect_subgroupOf hYX hYperf]
   have hW₃X : ((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map Φ ≤
       stdX K hk := by
     rintro _ ⟨y, -, rfl⟩
@@ -456,7 +435,7 @@ theorem rigidCore_leviW_of_three_le (hk : 2 ≤ k) (hk3 : 3 ≤ k) (h4 : 4 ≤ N
         (conjAut (2 + k) K H).injective,
       card_map_theta_rightConjugate_leviW hk hm2 hK hker hθ hodd hq4 hYcA]
   refine noNormalTwo_inf_centralizer_of_quot hθ hker hodd hYcA hYcperf ?_
-  rw [heq, ← centralizer_map_mulAut]
+  rw [heq, ← map_centralizer_aut]
   exact noNormalTwo_map_mulAut (noNormalTwo_centralizer_barW hk hq4 (by omega) hK) _
 
 end Core

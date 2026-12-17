@@ -19,10 +19,6 @@ structure SolomonA12HypK (K : Type) [Group K] : Prop where
     Nonempty (↥(normalizer (E : Set K)) ⧸ E.subgroupOf (normalizer (E : Set K)) ≃*
       GL (Fin 3) (ZMod 2))
 
-theorem card_gl_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field (𝔽 := ZMod 2) 3, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 @[expose] def SolomonA12InputK : Prop :=
   ∀ (K : Type) [Group K] [Finite K], IsKGroupCat K → SolomonA12HypK K → LieModel K .PSp 3 2 1
 

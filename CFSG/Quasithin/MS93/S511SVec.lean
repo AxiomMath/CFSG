@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S511SBase
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -243,41 +244,14 @@ theorem card_commSp_le_relIndex (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a
       hw
     exact Subtype.ext h1
 
-theorem uq_inf_centralizer_eq_of_commutator_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
-    {E E' : Subgroup G} (hE : E ≤ M) (hE' : E' ≤ M) (heq : ⁅Uq M T L, E⁆ = ⁅Uq M T L, E'⁆) :
-    Uq M T L ⊓ Subgroup.centralizer (E : Set G) =
-      Uq M T L ⊓ Subgroup.centralizer (E' : Set G) := by
-  obtain ⟨nv⟩ := hd.nonempty_natVec
-  have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
-  have hMU := le_normalizer_Uq (T := T) h.le_normalizer
-  have hcomm : MSP.commSp (S5.imSp a E) = MSP.commSp (S5.imSp a E') := by
-    refine le_antisymm ((commSp_le_iff_vec h nv hE).2 fun x hx => ?_)
-      ((commSp_le_iff_vec h nv hE').2 fun x hx => ?_)
-    · exact (commSp_le_iff_vec h nv hE').1 le_rfl x (heq ▸ hx)
-    · exact (commSp_le_iff_vec h nv hE).1 le_rfl x (heq.symm ▸ hx)
-  have hfix : MSP.fixSp (S5.imSp a E) = MSP.fixSp (S5.imSp a E') := by
-    rw [S33.fixSp_eq_perp_commSp, S33.fixSp_eq_perp_commSp, hcomm]
-  ext x
-  constructor
-  · rintro ⟨hxU, hxC⟩
-    refine ⟨hxU, ?_⟩
-    have := (nv.mem_centralizer_iff_vec_mem_fixSp hMU hlift hE ⟨x, hxU⟩).1 hxC
-    rw [hfix] at this
-    exact (nv.mem_centralizer_iff_vec_mem_fixSp hMU hlift hE' ⟨x, hxU⟩).2 this
-  · rintro ⟨hxU, hxC⟩
-    refine ⟨hxU, ?_⟩
-    have := (nv.mem_centralizer_iff_vec_mem_fixSp hMU hlift hE' ⟨x, hxU⟩).1 hxC
-    rw [← hfix] at this
-    exact (nv.mem_centralizer_iff_vec_mem_fixSp hMU hlift hE ⟨x, hxU⟩).2 this
-
 theorem z0q_le_sup (h32 : S32) (h53 : S53) (h : PUHyp M T L) (hmin : PUMin M T L)
     (hb : 2 < critDist (puAmalgam h.le)) (hd : S5.IsSp4Data M T L k F a) :
     Z0q M T ≤ Uq M T L ⊔ M ⊓ Subgroup.centralizer (M : Set G) := by
-  have key := zm_le_sup' h32 h53 h hmin hb hd (isMVtx_baseA (puAmalgam h.le))
+  have key := zm_le_sup' h32 h53 h hmin hb hd (PU.isMVtx_baseA (puAmalgam h.le))
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hCM : Xq M ⊓ (M ⊓ Subgroup.centralizer (M : Set G)) ≤ M := inf_le_right.trans inf_le_left
-  rw [puAmalgam.zm_baseA, S5B.uSub_baseA h, S5B.xm_baseA_eq h, S5B.stabCenter_baseA, ← imM_inf,
-    ← S5B.imM_sup_of_le h.le hUM hCM, imM_le_imM_iff h.le (Z0q_le M T)] at key
+  rw [puAmalgam.zm_baseA, S5B.uSub_baseA h, S5.xm_baseA_eq h, S5.stabCenter_baseA, ← imM_inf,
+    ← S33.imM_sup h.le hUM hCM, imM_le_imM_iff h.le (Z0q_le M T)] at key
   exact key.trans (sup_le_sup_left inf_le_right _)
 
 theorem relIndex_stabCenter_le_card (h32 : S32) (h53 : S53) (h : PUHyp M T L)
@@ -298,7 +272,7 @@ theorem relIndex_stabCenter_le_card (h32 : S32) (h53 : S53) (h : PUHyp M T L)
       rw [← inf_assoc, imM_inf_centralizer h.le _ hE₂M, imM_inf_centralizer h.le _ hE₁M]
       exact le_inf (le_inf le_rfl (hHE.trans inf_le_left)) (hHE.trans inf_le_right)
     exact ((imM_le_imM_iff h.le hH₀M).1 h1).trans inf_le_right
-  rw [S5B.stabCenter_baseA, S5B.relIndex_imM h.le hH₀M, S5B.vIm_imM h.le, S5B.vIm_imM h.le]
+  rw [S5.stabCenter_baseA, S33.relIndex_imM h.le hH₀M, S5B.vIm_imM h.le, S5B.vIm_imM h.le]
   exact relIndex_center_le_card h hd (hH₀Z.trans (z0q_le_sup h32 h53 h hmin hb hd)) hE₁M hE₂M
     hHE₀
 
@@ -316,11 +290,11 @@ theorem le_stabCenter_of_fixSp (h32 : S32) (h53 : S53) (h : PUHyp M T L)
   rw [hfix] at key
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hZβ : ZM _ (baseA (puAmalgam h.le)) ≤ Qv _ (baseB (puAmalgam h.le)) :=
     (zm_le_qv_self _ hα hb0).trans (qv_le_qv _ hyp hα (adj_baseA_baseB _))
   have : Finite ↥(Qv (puAmalgam h.le) (baseB (puAmalgam h.le))) :=
-    finite_qv _ hyp (not_isMVtx_baseB _)
+    finite_qv _ hyp (PU.not_isMVtx_baseB _)
   have : Finite ↥(ZM (puAmalgam h.le) (baseA (puAmalgam h.le)) ⊓
       Subgroup.centralizer (E₁ : Set _) ⊓ Subgroup.centralizer (E₂ : Set _)) :=
     Finite.of_injective _ (Subgroup.inclusion_injective
@@ -347,8 +321,8 @@ theorem card_commSp_le_relIndex_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hKU : ⁅Uq M T L, E₀⁆ ≤ Uq M T L :=
     commutator_le_left_of_le_normalizer (hE₀M.trans (le_normalizer_Uq h.le_normalizer))
-  rw [S5B.uSub_baseA h, ← imM_commutator h.le hUM hE₀M, S5B.stabCenter_baseA,
-    S5B.relIndex_imM h.le (hKU.trans hUM), S5B.vIm_imM h.le]
+  rw [S5B.uSub_baseA h, ← imM_commutator h.le hUM hE₀M, S5.stabCenter_baseA,
+    S33.relIndex_imM h.le (hKU.trans hUM), S5B.vIm_imM h.le]
   exact card_commSp_le_relIndex h hd hE₀M
 
 theorem uSub_inf_centralizer_eq_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
@@ -371,7 +345,7 @@ theorem uSub_inf_centralizer_eq_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
     le_antisymm ((imM_le_imM_iff h.le (hKU.trans hUM)).1 heq.le)
       ((imM_le_imM_iff h.le (hKU'.trans hUM)).1 heq.ge)
   rw [S5B.uSub_baseA h, ← imM_inf_centralizer h.le _ hE₀M, ← imM_inf_centralizer h.le _ hE₀M',
-    uq_inf_centralizer_eq_of_commutator_eq h hd hE₀M hE₀M' heq₀]
+    S5B.uq_inf_centralizer_eq h hd hE₀M hE₀M' heq₀]
 
 end S511S
 

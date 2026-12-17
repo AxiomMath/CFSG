@@ -11,7 +11,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.PartOne.KE CFSG.Open
 open CFSG.HardMathSupport.Lang.TwE6Step3 (exists_fixed_split exists_fixed_split₂
-  canonicalRep_conj_mem_rootSpan canonicalRep_inv_conj_mem_rootSpan rootSpan_union')
+  canonicalRep_conj_mem_rootSpan canonicalRep_inv_conj_mem_rootSpan)
 
 set_option linter.unusedSectionVars false
 
@@ -61,7 +61,7 @@ theorem theta_mem_rootSpan [IsAlgClosed L] {Fr : L →+* L} (hFrb : Function.Bij
     {g : ModGL Tag.E7 L} (hg : g ∈ rootSpan Tag.E7 L (parabolicRoots Tag.E7 J)) :
     n * Units.map (entrywiseHom Fr) g * n⁻¹ ∈ rootSpan Tag.E7 L (parabolicRoots Tag.E7 J) := by
   have h1 : Units.map (entrywiseHom Fr) g ∈ rootSpan Tag.E7 L (parabolicRoots Tag.E7 J) := by
-    have h := CFSG.RankThree.PartOne.KLR.map_entrywise_rootSpan (τ := Tag.E7)
+    have h := LocalAnalysis.GLTheoremA.S267.BadExc.map_entrywise_rootSpan (τ := Tag.E7)
       (RingEquiv.ofBijective Fr hFrb) (parabolicRoots Tag.E7 J)
     have h2 : (RingEquiv.ofBijective Fr hFrb).toRingHom = Fr := RingHom.ext fun _ => rfl
     rw [h2] at h

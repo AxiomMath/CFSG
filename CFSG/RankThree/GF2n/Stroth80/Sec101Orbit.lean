@@ -53,7 +53,7 @@ theorem Ctx.centralizes_of_comm (hc : Ctx M Q Z B) {y b : G} (hy : y ∈ Q) (hb 
   have hsurj : Function.Surjective φ := commHom_surjective hc hy hcB hcy'
   have hcardBZ : Nat.card ↥B = Nat.card ↥Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   let : Fintype ↥B := Fintype.ofFinite _
   let : Fintype ↥Z := Fintype.ofFinite _
   have hFcard : Fintype.card ↥B = Fintype.card ↥Z := by
@@ -79,7 +79,7 @@ theorem IsRootB.isZConjugate (hc : Ctx M Q Z B) {E : Subgroup G}
 private theorem conj_inf_QB_of_mem_QB (hc : Ctx M Q Z B) {E : Subgroup G}
     (hE : IsRootB M B E) {c : G} (hcE : c ∈ QB E) :
     conjSubgroup c (Q ⊓ QB E) = Q ⊓ QB E := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSubgroup c _).ge
+  refine Subgroup.eq_of_le_of_card_ge ?_ (natCard_conjSubgroup c _).ge
   intro x hx
   have hy : c⁻¹ * x * c ∈ Q ⊓ QB E := mem_conjSubgroup.mp hx
   obtain ⟨hyQ, hyQB⟩ := Subgroup.mem_inf.mp hy
@@ -96,7 +96,7 @@ private theorem conj_inf_QB_of_mem_QB (hc : Ctx M Q Z B) {E : Subgroup G}
 private theorem conj_sup_Z_of_mem_QB (hc : Ctx M Q Z B) {E : Subgroup G}
     (hE : IsRootB M B E) {c : G} (hcE : c ∈ QB E) :
     conjSubgroup c (E ⊔ Z) = E ⊔ Z := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSubgroup c _).ge
+  refine Subgroup.eq_of_le_of_card_ge ?_ (natCard_conjSubgroup c _).ge
   intro x hx
   have hx' : c⁻¹ * x * c ∈ E ⊔ Z := mem_conjSubgroup.mp hx
   have hmem := (IsRootB.ctx hc hE).conj_mem_sup (IsRootB.ctx hc hE).Z_le_QB.1 hcE hx'

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviFrobenius
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,29 +15,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stein
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.Chevalley
 
 variable {τ : Tag} {K : Type} [Field K]
-
-private theorem exists_eq_zpowers_of_isCyclic' {G : Type*} [Group G] {X : Subgroup G}
-    (hX : IsCyclic X) : ∃ x ∈ X, X = Subgroup.zpowers x := by
-  obtain ⟨⟨x, hxX⟩, hgen⟩ := IsCyclic.exists_generator (α := X)
-  refine ⟨x, hxX, le_antisymm (fun y hy => ?_) (Subgroup.zpowers_le.2 hxX)⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hgen ⟨y, hy⟩)
-  exact Subgroup.mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-private theorem zpowers_le_centralizer_zpowers' {G : Type*} [Group G] (x : G) :
-    Subgroup.zpowers x ≤ centralizer (Subgroup.zpowers x : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact (Commute.zpow_zpow_self x b a).eq
-
-theorem eq_one_of_mem_center_SL2 [CharP K 2] {B : SL2 K} (hB : B ∈ center (SL2 K)) : B = 1 := by
-  obtain ⟨r, hr, hrB⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hB
-  rw [Fintype.card_fin] at hr
-  refine Subtype.ext ?_
-  rw [← hrB, F4Pilot.eq_one_of_sq_eq_one_of_charTwo hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
 
 section RootSL2
 
@@ -56,7 +36,7 @@ theorem rootSL2_highRoot_HSL (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) [CharP K
     rootSL2 τ K (highRoot τ) (HSL c) = rootDiagUnit τ (EPilot.highDiag τ c) := by
   obtain ⟨-, -, -, -, -, -, hv, -⟩ := even_Chevalley_pinned_root_SL2_maps τ K (isRoot_highRoot τ)
   obtain ⟨hh, hr⟩ := hv c
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · change (rootTorusSL2 τ K (highRoot τ) c : Module.End K (RootModule τ K)) (hVec τ K j) =
       rootDiag (EPilot.highDiag τ c) (hVec τ K j)
     rw [hh, rootDiag_hVec]
@@ -133,7 +113,7 @@ theorem disjoint_highRootSL2_perpLevi (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     apply rootSL2_highRoot_injective
     rw [map_mul, map_mul]
     exact commute_of_mem_highRootSL2_of_mem_perpLevi hτ (rootSL2_highRoot_mem_highRootSL2 A) hgD
-  rw [eq_one_of_mem_center_SL2 hB, map_one]
+  rw [ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hB, map_one]
 
 end Levi
 
@@ -165,7 +145,7 @@ theorem exists_mem_zpowers_mul_of_commute_nonsplit_of_descent
   have hK₂ : ringChar (FiniteField.Extension K 2 2) = 2 := ringChar.eq _ 2
   obtain ⟨l, P, -, hl1, -, hP⟩ := F4Pilot.exists_inv_mul_map_mul_eq_HSL hA
   have hl3 : 3 ≤ orderOf l := by
-    have hl2 : l ^ 2 ≠ 1 := fun h => hl1 (Units.ext (F4Pilot.eq_one_of_sq_eq_one_of_charTwo (by
+    have hl2 : l ^ 2 ≠ 1 := fun h => hl1 (Units.ext (gmb_eq_one_of_sq_eq_one (by
       rw [← Units.val_pow_eq_pow_val, h, Units.val_one])))
     have hpos : 0 < orderOf l := orderOf_pos l
     by_contra hlt
@@ -261,7 +241,7 @@ theorem adjointGroup_inf_centralizer_nonsplit_of_descent (hτ : τ = .E6 ∨ τ 
         X ⊔ rootSpan τ K (EPilot.perpRoots τ) ∧
       Disjoint X (rootSpan τ K (EPilot.perpRoots τ)) ∧
       X ≤ centralizer (rootSpan τ K (EPilot.perpRoots τ) : Set (ModGL τ K)) := by
-  obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic' hcyc
+  obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic hcyc
   have hx : orderOf x = Nat.card K + 1 := by rw [← Nat.card_zpowers, hX]
   have hxJ : x ∈ EPilot.highRootSL2 τ K := hXJ (Subgroup.mem_zpowers x)
   have hXD : Subgroup.zpowers x ≤
@@ -269,7 +249,7 @@ theorem adjointGroup_inf_centralizer_nonsplit_of_descent (hτ : τ = .E6 ∨ τ 
     hXJ.trans (EPilot.highRootSL2_le_centralizer_perpLevi hτ)
   refine ⟨le_antisymm (fun g hg => ?_)
     (sup_le (le_inf (hXJ.trans EPilot.highRootSL2_le_adjointGroup)
-      (zpowers_le_centralizer_zpowers' x)) (le_inf (EPilot.rootSpan_le_adjointGroup' _)
+      (zpowers_le_centralizer_zpowers x)) (le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
         (Subgroup.le_centralizer_iff.1 hXD))),
     (disjoint_highRootSL2_perpLevi hτ).mono_left hXJ, hXD⟩
   obtain ⟨hgC, hgX⟩ := Subgroup.mem_inf.1 hg
@@ -285,7 +265,7 @@ theorem exists_mul_of_mem_centralizer_nonsplit_of_descent (hτ : τ = .E6 ∨ τ
     (hc : c ∈ centralizer (X : Set (adjointGroup τ K))) :
     ∃ y ∈ X, ∃ d ∈ (rootSpan τ K (EPilot.perpRoots τ)).subgroupOf (adjointGroup τ K),
       c = y * d := by
-  obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic' hcyc
+  obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic hcyc
   have hx : orderOf (x : ModGL τ K) = Nat.card K + 1 := by
     rw [Subgroup.orderOf_coe, ← Nat.card_zpowers, hX]
   have hxJ : (x : ModGL τ K) ∈ EPilot.highRootSL2 τ K := by
@@ -296,7 +276,7 @@ theorem exists_mul_of_mem_centralizer_nonsplit_of_descent (hτ : τ = .E6 ∨ τ
   obtain ⟨y, hy, d, hd, hcyd⟩ :=
     exists_mem_zpowers_mul_of_commute_nonsplit_of_descent hτ hdesc hxJ hx c.2 hcx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨x ^ k, Subgroup.zpow_mem_zpowers x k, ⟨d, EPilot.rootSpan_le_adjointGroup' _ hd⟩,
+  refine ⟨x ^ k, Subgroup.zpow_mem_zpowers x k, ⟨d, HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hd⟩,
     Subgroup.mem_subgroupOf.2 hd, Subtype.ext ?_⟩
   rw [Subgroup.coe_mul, Subgroup.coe_zpow, hcyd]
 
@@ -327,8 +307,8 @@ theorem centralizer_nonsplit_of_descent (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
   · obtain ⟨y, hy, d, hd, rfl⟩ :=
       exists_mul_of_mem_centralizer_nonsplit_of_descent hτ hdesc hXJ hcyc hX hc
     exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hd)
-  · obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic' hcyc
-    exact zpowers_le_centralizer_zpowers' x
+  · obtain ⟨x, -, rfl⟩ := exists_eq_zpowers_of_isCyclic hcyc
+    exact zpowers_le_centralizer_zpowers x
   · rw [Subgroup.disjoint_def]
     intro g hgX hgD
     exact Subtype.ext ((Subgroup.disjoint_def.1 (disjoint_highRootSL2_perpLevi hτ))

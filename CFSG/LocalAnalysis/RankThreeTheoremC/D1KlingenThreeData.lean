@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA9Data
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA9Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1Component3
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_sigma_z_of_klingenData {T : Sylow 3 Y} {B Y₀ : Subgroup Y}
       hweak)
     · exact le_csSup (pRank_bddAbove 3 hp D) ⟨D, le_rfl, hDel, hDc⟩
     · exact le_csSup (pRank_bddAbove 3 hp B) ⟨B, le_rfl, hBel, hBc⟩
-  obtain ⟨σ, hσD, hσB⟩ := IsConcreteLE.not_le_iff_exists.mp hDB
+  obtain ⟨σ, hσD, hσB⟩ := not_le_iff_exists_mem_notMem.mp hDB
   have hσT : σ ∈ (T : Subgroup Y) := hET (hDE hσD)
   have hDT : D ≤ (T : Subgroup Y) := hDE.trans hET
   have hTeq : (T : Subgroup Y) = B ⊔ Subgroup.zpowers σ :=
@@ -208,7 +209,7 @@ theorem exists_d1A9DataCore_of_local {P : Sylow 3 G} {M H R X : Subgroup G}
     rw [← hT, hRbar, card_map_mk_of_isPGroup hp _ hO hRp,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRH).toEquiv]
   ·
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun k hk x hx => ?_
+    refine le_normalizer_of_forall_conj fun k hk x hx => ?_
     obtain ⟨⟨hkH, hkM⟩, hkN⟩ := hk
     have hxR : x ∈ R := hXR hx
     have hkx : k * x * k⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hkN _).mp hxR

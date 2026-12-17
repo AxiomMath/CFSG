@@ -3,13 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagFinalDefs
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofU43
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofMcL
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
 public import CFSG.RankThree.OddKernel.EightGroupDims
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
 public import Certificates.Certificate8058
-public import Certificates.Certificate8059
+import Certificates.Kernel.LocalQT.SR.ON
 
 public section
 
@@ -27,7 +26,7 @@ theorem e81McL_holds : E81McL := by
   exact ⟨P, hP, h81⟩
 
 theorem e81ON_holds : E81ON := by
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.on_elem
   exact ⟨E, hE, by norm_num [hc]⟩
 
 end CFSG.RankThree.PartTwo.Sec4

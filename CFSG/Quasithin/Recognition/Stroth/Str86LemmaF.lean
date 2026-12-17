@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth2
 public import CFSG.Quasithin.Recognition.Stroth.BenderCaseIIFacts
 public import CFSG.GroupTheory.ChiefSectionPGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
+import CFSG.Shared.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 
 public section
 
@@ -30,12 +34,12 @@ private theorem lemmaF_oTwoUpper_le_of_not_le {L1 L2 S K : Subgroup G}
   have hK'le : K ⊔ Q2 L1 L2 S ≤ u3H L1 L2 S := sup_le hK hQ2H
   have hHK' : u3H L1 L2 S ≤
       Subgroup.normalizer ((K ⊔ Q2 L1 L2 S : Subgroup G) : Set G) :=
-    D14.le_normalizer_sup hKn
+    le_normalizer_sup' hKn
       ((u3H_le_p2 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S)))
   rcases eq_or_eq_sup_of_normal_of_isL2Quot hF.toW hn hL2 hK'le hHK' le_sup_right with h | h
   · exact absurd (h ▸ le_sup_left) hKQ
-  · exact CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup'
-      (X := u3H L1 L2 S) (Y := K) (T := Q2 L1 L2 S) (le_of_eq h.symm)
+  · exact SBd2.oTwoUpper_le_of_le_sup_two
+      (X := u3H L1 L2 S) (A := K) (B := Q2 L1 L2 S) (le_of_eq h.symm)
       (pCoreOf_isPGroup 2 (P2 L1 L2 S)) (hQ2H.trans hKn)
 
 private theorem lemmaF_double_commutator_eq_bot {L1 L2 S F : Subgroup G}
@@ -48,16 +52,6 @@ private theorem lemmaF_double_commutator_eq_bot {L1 L2 S F : Subgroup G}
     (u3H_le_p2 L1 L2 S).trans hFn
   exact le_bot_iff.mp ((D14.commutator_le_commutator_commutator hW hWH hHW).trans
     (le_of_eq h))
-
-private theorem lemmaF_bigB_le_normalizer_L2 {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
-    bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) := by
-  have h := bigB_le_normalizer_of_hyp111 hF.1.symm
-  rwa [bigB_comm L1 L2 S] at h
-
-private theorem lemmaF_P2_le_normalizer_u3H {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
-    P2 L1 L2 S ≤ Subgroup.normalizer (u3H L1 L2 S : Set G) :=
-  D14.le_normalizer_sup (sup_le Subgroup.le_normalizer (lemmaF_bigB_le_normalizer_L2 hF))
-    (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
 
 private theorem lemmaF_part_i {L1 L2 S F : Subgroup G}
     (hF : F112Hyp L1 L2 S) (hFQ : F ≤ Q2 L1 L2 S)
@@ -79,7 +73,7 @@ private theorem lemmaF_part_i {L1 L2 S F : Subgroup G}
     (Subgroup.le_normalizer_iff_commutator_le_left).mp hH0F
   have hF1n : P2 L1 L2 S ≤
       Subgroup.normalizer (⁅F, oTwoUpper (u3H L1 L2 S)⁆ : Subgroup G) :=
-    D14.le_normalizer_commutator hFn hP2H0
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hFn hP2H0
   have hF1eq : ⁅F, oTwoUpper (u3H L1 L2 S)⁆ = F := by
     by_contra hne
     have hdouble : ⁅⁅F, oTwoUpper (u3H L1 L2 S)⁆, oTwoUpper (u3H L1 L2 S)⁆ = ⊥ := by
@@ -109,7 +103,7 @@ private theorem lemmaF_part_ii {L1 L2 S F : Subgroup G}
         exact le_top) bot_le (Ne.symm hFne)
     simpa using h
   have hF2n : P2 L1 L2 S ≤ Subgroup.normalizer (⁅F, Q2 L1 L2 S⁆ : Subgroup G) :=
-    D14.le_normalizer_commutator hFn (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hFn (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hF2c : ⁅⁅F, Q2 L1 L2 S⁆, oTwoUpper (u3H L1 L2 S)⁆ = ⊥ := by
     by_contra h2'
     exact (ne_of_lt hF2lt) (hFmin ⁅F, Q2 L1 L2 S⁆ hF2lt.le hF2n h2')
@@ -266,7 +260,7 @@ private theorem lemmaF_part_iii
       (((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans hFn) hx)
   have hMB : bigB L1 L2 S ≤
       Subgroup.normalizer (⁅U ⊓ F, Q2 L1 L2 S⁆ : Subgroup G) :=
-    D14.le_normalizer_commutator hBA
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hBA
       ((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans hP2Q2)
   have hMleC : ⁅U ⊓ F, Q2 L1 L2 S⁆ ≤
       Subgroup.centralizer (oTwoUpper (u3H L1 L2 S) : Set G) :=
@@ -341,7 +335,7 @@ private theorem lemmaF_part_iv
     F7.isSylowTwoOf_pCoreOf_le
       (F112W.isSylowTwoOf_parabolic (Hyp111R.of_hyp111 rankOneListedFacts hF.1))
   have hZ1H : Z1 L1 L2 S ≤ u3H L1 L2 S :=
-    ((omegaOneCenterOf_le (Q1 L1 L2 S)).trans hQ1S).trans hSleH
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans hQ1S).trans hSleH
   have hFQ1C : F ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G) :=
     hFQ1.trans (Q1_le_centralizer_Z1 L1 L2 S)
   have hZ1C : Z1 L1 L2 S ≤ Subgroup.centralizer (F : Set G) :=

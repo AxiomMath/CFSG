@@ -76,7 +76,7 @@ theorem final_of_starOut {B : Subgroup G} {x : G} {L : Subgroup G} (hBmax : GLAI
   · intro h
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 h
     have hx : rho L ⟨x, hxN⟩ = 1 :=
-      (rho_eq_one_iff L hxN).2 (centMod_iff.1 (centMod_of_mem_centralizer hxcent))
+      (rho_eq_one_iff L hxN).2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxcent))
     have e : (⟨sb, hsb⟩ : ↥(Subgroup.normalizer (L : Set G))) = ⟨x, hxN⟩ ^ n :=
       Subtype.ext (by simp [hn])
     have h1 : ψ = 1 := by rw [← hρ, e, map_zpow, hx, one_zpow]

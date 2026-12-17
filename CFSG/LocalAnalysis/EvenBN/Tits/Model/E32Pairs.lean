@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32Orbits
 public import Certificates.Certificate27582
 public import Certificates.Certificate27583
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public section
 
@@ -26,16 +27,13 @@ theorem rep_jElt {w : List ℕ}
   rw [titsJ_eq_closure_chainGen]
   exact subset_closure ⟨⟨i, hl i hi⟩, rfl⟩
 
-theorem pairCheck_eq_true : pairCheck () = true :=
-  Certificates.certificate27582
-
 theorem exists_mem_titsJ_comm_conj
     {a b : Equiv.Perm (Fin 1755)} (ha : a ∈ hatE) (hb : b ∈ hatE) (ha1 : a ≠ 1)
     (haz : a ≠ titsZ) (hb1 : b ≠ 1) (hbz : b ≠ titsZ) (hba : b ≠ a) (hbaz : b ≠ a * titsZ) :
     ∃ x ∈ titsJ, x * a = a * x ∧ x * b * x⁻¹ = b * titsZ := by
   obtain ⟨m₁, hm₁, rfl⟩ := mem_hatE_iff.1 ha
   obtain ⟨m₂, hm₂, rfl⟩ := mem_hatE_iff.1 hb
-  have h := pairCheck_eq_true
+  have h := CertificateChecks.Batch27582.tits_e32_pair_check_0
   unfold pairCheck at h
   have hok := List.all_eq_true.1 (List.all_eq_true.1 h m₁ (List.mem_range.2 hm₁)) m₂
     (List.mem_range.2 hm₂)
@@ -43,7 +41,7 @@ theorem exists_mem_titsJ_comm_conj
   have ra := rep_eArrs hm₁
   have rb := rep_eArrs hm₂
   have rz : Rep 1755 (vA 12) titsZ := by
-    rw [← parrottV_twelve_eq]
+    rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
     exact rep_vA (by norm_num)
   have f1 : eqA 1755 ((eArrs ()).getD m₁ #[]) (idA 1755) = false :=
     Bool.eq_false_iff.2 fun h => ha1 ((eqA_iff ra rep_idA).1 h)
@@ -67,14 +65,6 @@ theorem exists_mem_titsJ_comm_conj
   · exact (eqA_iff (rep_compA rx ra) (rep_compA ra rx)).1 hc
   · exact conj_eq_of_conjToA rx rb (rep_compA rb rz) hcj
 
-theorem titsQH_baseCount_five :
-    titsQH.baseCount = 5 := by
-  show (finList 1755 titsHBase).length = 5
-  simp [finList, titsCentral_check.2.1]
-
-theorem centFCheck_eq_true : centFCheck () = true :=
-  Certificates.certificate27583
-
 theorem titsA_centralizer_parrottF
     : titsA ⊓ centralizer (parrottF : Set (Equiv.Perm (Fin 1755))) = parrottF := by
   apply le_antisymm
@@ -89,19 +79,19 @@ theorem titsA_centralizer_parrottF
       exact (mem_centralizer_iff.1 hxC _ hiF).symm
     have hi13 : ∀ i ∈ fIdx, i < 13 := by decide
     have hzF : titsZ ∈ parrottF := by
-      rw [← parrottV_twelve_eq]
+      rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
       exact subset_closure ⟨12, by simp, rfl⟩
     have hxz : x ∈ titsA ⊓ centralizer {titsZ} :=
       mem_inf.2 ⟨hxA, mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hxC _ hzF).symm⟩
     rw [centralizer_titsZ_eq] at hxz
-    have hcheck := centFCheck_eq_true
+    have hcheck := CertificateChecks.Batch27583.tits_e32_cent_check_0
     unfold centFCheck at hcheck
     rcases hxz with hxH | hxH
     · have hxQ : x ∈ titsQH.originalSubgroup := by
         rw [titsQH_facts.2.2.1]
         exact hxH
       obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-        titsLocalChains_check.1 titsQH_baseCount_five hcheck hxQ
+        CertificateChecks.KernelSpor.Tits2268.chains.1 titsQH_baseCount_five hcheck hxQ
       rw [Bool.and_eq_true] at hp
       have hcF : commF a = true := List.all_eq_true.2 fun i hi =>
         (eqA_iff (rep_compA ha (rep_vA (hi13 i hi))) (rep_compA (rep_vA (hi13 i hi)) ha)).2
@@ -116,7 +106,7 @@ theorem titsA_centralizer_parrottF
         rw [titsQH_facts.2.2.1]
         exact hxH
       obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-        titsLocalChains_check.1 titsQH_baseCount_five hcheck hQ
+        CertificateChecks.KernelSpor.Tits2268.chains.1 titsQH_baseCount_five hcheck hQ
       rw [Bool.and_eq_true] at hp
       have hrep := rep_compA ha CFSG.Quasithin.tπ_rep
       rw [inv_mul_cancel_right] at hrep

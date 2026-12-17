@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.HNB.F25
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -29,14 +30,6 @@ theorem land_shift_mask (x p w : ℕ) : x &&& 2 ^ p * (2 ^ w - 1) = 2 ^ p * (x /
   have h := land_split x 0 (2 ^ w - 1) p (Nat.two_pow_pos p)
   rw [Nat.zero_add] at h
   rw [h, Nat.and_zero, Nat.zero_add, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem add_two_pow_mul_lt {L v p w : ℕ} (hL : L < 2 ^ p) (hv : v < 2 ^ w) :
-    L + 2 ^ p * v < 2 ^ (p + w) := by
-  rw [Nat.pow_add]
-  have : 2 ^ p * v + 2 ^ p ≤ 2 ^ p * 2 ^ w := by
-    rw [← Nat.mul_succ]
-    exact Nat.mul_le_mul_left _ hv
-  omega
 
 theorem split_div {L H p : ℕ} (hL : L < 2 ^ p) : (L + 2 ^ p * H) / 2 ^ p = H := by
   rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos p), Nat.div_eq_of_lt hL, Nat.zero_add]

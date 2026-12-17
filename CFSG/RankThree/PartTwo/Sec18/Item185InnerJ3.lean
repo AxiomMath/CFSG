@@ -38,6 +38,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof429
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofTools
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofE27
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -64,9 +65,9 @@ private theorem card_centralizer_iso_J3 {Q : Type} [Group Q] (e : Q ≃* NativeS
     (x : Q) :
     Nat.card (Subgroup.centralizer ({x} : Set Q)) =
       Nat.card (Subgroup.centralizer ({e x} : Set NativeSporadic.J3)) := by
-  have hcard1 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard1 := card_centralizer_of_mulEquiv
     CFSG.RankThree.PartTwo.Sec21.Item228CensusProof.j3CarrierEquiv (e x)
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard2 := card_centralizer_of_mulEquiv
     (e.trans CFSG.RankThree.PartTwo.Sec21.Item228CensusProof.j3CarrierEquiv) x
   exact hcard2.trans hcard1.symm
 
@@ -101,7 +102,7 @@ theorem j3_centralizer_E27 {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
     Subgroup.centralizer (A : Set Q) = A := by
   have hN := CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.j3_e27_card_normalizer e hA h27
   have hq := card_normalizer_eq_J3 e hA h27
-  have hcomm := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hA).1
+  have hcomm := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hA).1
   have hAC : A ≤ Subgroup.centralizer (A : Set Q) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
@@ -138,7 +139,7 @@ private theorem j3_stab_le {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
     {x : Q} (hxA : x ∈ A) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hC : Nat.card (Subgroup.centralizer ({x} : Set Q)) = 1080) :
     Nat.card ↥(Subgroup.normalizer (A : Set Q) ⊓ Subgroup.centralizer ({x} : Set Q)) ≤ 108 := by
-  have hcomm := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hA).1
+  have hcomm := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hA).1
   have h5 : 5 ∣ Nat.card (Subgroup.centralizer ({e x} : Set NativeSporadic.J3)) := by
     rw [← card_centralizer_iso_J3 e x, hC]
     norm_num
@@ -185,7 +186,7 @@ private theorem j3_stab_le {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
         rw [hCeq]
         exact hg.2
       obtain ⟨d, hd, i, hi, rfl⟩ :=
-        (CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.mem_sup_of_commute hDcomm').1 hgC
+        (GL83.CompFam.mem_sup_of_commute hDcomm').1 hgC
       have hdN : d ∈ Subgroup.normalizer (A : Set Q) :=
         Subgroup.le_normalizer ((Subgroup.zpowers_le.2 hxA) hd)
       have hiN : i ∈ Subgroup.normalizer (A : Set Q) := by
@@ -193,7 +194,7 @@ private theorem j3_stab_le {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
           ((Subgroup.normalizer (A : Set Q)).inv_mem hdN) hg.1
         simpa using this
       have hi' : i ∈ Subgroup.normalizer ((A ⊓ I : Subgroup Q) : Set Q) :=
-        CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.mem_normalizer_inf_out hiN
+        mem_normalizer_inf_of_mem hiN
           (Subgroup.le_normalizer hi)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right ⟨hi, hi'⟩)
     have hM₀N : I ⊓ Subgroup.normalizer ((A ⊓ I : Subgroup Q) : Set Q) ≤
@@ -227,7 +228,7 @@ theorem j3_normalizer_transitive {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Nat
   intro x hxA hxB y hyA hyB
   have h3B := j3_plane_classes e hA h27 hB₁ h9 hcl
   have hx1 : x ≠ 1 := fun h => hxB (h ▸ B₁.one_mem)
-  have hx3 : x ^ 3 = 1 := (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.1 hA).2 x hxA
+  have hx3 : x ^ 3 = 1 := (PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hA).2 x hxA
   have hC : Nat.card (Subgroup.centralizer ({x} : Set Q)) = 1080 := hcl x hxA hxB
   have hN := j3_card_normalizer_E27 e hA h27
   have hH := j3_stab_le e hA h27 hxA hx3 hx1 hC
@@ -241,7 +242,7 @@ theorem j3_normalizer_transitive {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Nat
     refine ⟨(Subgroup.mem_normalizer_iff.1 n.2 x).1 hxA, fun hB => ?_⟩
     have hne : (n : Q) * x * (n : Q)⁻¹ ≠ 1 := fun h1 => hx1 (conj_eq_one_iff.1 h1)
     have h1 := h3B _ hB hne
-    rw [CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.card_cent_conj] at h1
+    rw [natCard_centralizer_conj] at h1
     omega
   let φ : ↥N ⧸ H → Q :=
     Quotient.lift (fun n : ↥N => (n : Q) * x * (n : Q)⁻¹) (by
@@ -343,7 +344,7 @@ theorem j3_oTwoThree_small {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
       rw [hCeq]
       exact hg
     obtain ⟨d, hd, j, hj, rfl⟩ :=
-      (CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.mem_sup_of_commute hDcomm').1 hg'
+      (GL83.CompFam.mem_sup_of_commute hDcomm').1 hg'
     have hk : j * i * j⁻¹ ∈ I := I.mul_mem (I.mul_mem hj hi) (I.inv_mem hj)
     have hdk : d * (j * i * j⁻¹) = j * i * j⁻¹ * d := hDcomm d hd _ (hIC hk)
     have e1 : d * j * i * (d * j)⁻¹ = j * i * j⁻¹ := by
@@ -379,7 +380,7 @@ theorem j3_oTwoThree_small {Q : Type} [Group Q] [Finite Q] (e : Q ≃* NativeSpo
       rw [hCeq]
       exact g.2
     obtain ⟨d, hd, j, hj, hdj⟩ :=
-      (CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.mem_sup_of_commute hDcomm').1 hg'
+      (GL83.CompFam.mem_sup_of_commute hDcomm').1 hg'
     have hcomm : ∀ i ∈ I, (g : Q) * i = i * (g : Q) := by
       intro i hi
       have hmem : (⟨i, hIC hi⟩ : ↥H) ∈ (I.subgroupOf H : Set ↥H) :=
@@ -421,7 +422,7 @@ theorem noInnerData_J3 : NoInnerData (Sec4.Spor .J3) := by
   let e : Sec4.Spor .J3 ≃* NativeSporadic.J3 := b.symm
   have : Finite (Sec4.Spor .J3) := Finite.of_equiv _ b.toEquiv
   have hAe : IsElementaryAbelian 3 A :=
-    Sec4.Item434Spor.isElementaryAbelian_of_isElemAbelian hd.isElemAbelian
+    HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hd.isElemAbelian
   obtain ⟨B₁, hB₁A, hB₁9, -, hB₁3A⟩ := j3_e27_class_split e hAe hd.card_A
   have hBB₁ : B = B₁ := j3_invariant_plane_eq e hAe hd.card_A hB₁A hB₁9 hB₁3A hd.le_B hd.card_B
     hd.normalizer_le

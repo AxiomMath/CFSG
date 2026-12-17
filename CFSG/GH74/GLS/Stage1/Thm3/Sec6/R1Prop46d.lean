@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Prop46c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -15,10 +19,10 @@ namespace Cfg1
 theorem S_le_normalizer_R (h : Cfg1 G z S P Q F FA) : S ≤ normalizer ((P ⊔ Q : Subgroup G) : Set G) := by
   have key : ∀ s ∈ S, ∀ r ∈ P ⊔ Q, s * r * s⁻¹ ∈ P ⊔ Q := by
     intro s hs r hr
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) hr
+    obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) hr
     have e : s * (p * q) * s⁻¹ = (s * p * s⁻¹) * (s * q * s⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (h.P_norm s hs p hp)) (mem_sup_right (h.Q_norm s hs q hq))
+    exact mul_mem (Subgroup.mem_sup_left (h.P_norm s hs p hp)) (Subgroup.mem_sup_right (h.Q_norm s hs q hq))
   intro s hs
   refine mem_normalizer_of_both (fun x hx => key s hs x hx) (fun x hx => ?_)
   have := key s⁻¹ (S.inv_mem hs) x hx
@@ -113,9 +117,9 @@ theorem final_block (h : Cfg1K G z S P Q F FA) {y : G} (hy : Is47b S P F y) (hzy
     intro b hb
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hb)
   obtain ⟨g, hg, hgB⟩ := h.exists_g_into_S hzy hBS hBy
-  have hyuB : y * u ∈ zpowers (y * u) ⊔ zpowers z := mem_sup_left (mem_zpowers _)
+  have hyuB : y * u ∈ zpowers (y * u) ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers _)
   have hyuzB : y * u * z ∈ zpowers (y * u) ⊔ zpowers z :=
-    mul_mem hyuB (mem_sup_right (mem_zpowers z))
+    mul_mem hyuB (Subgroup.mem_sup_right (mem_zpowers z))
   have he₁S := hgB _ hyuB
   have he₂S := hgB _ hyuzB
   have hconjg : ∀ w : G, (g * w * g⁻¹) * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := fun w => by group
@@ -144,7 +148,7 @@ theorem final_block (h : Cfg1K G z S P Q F FA) {y : G} (hy : Is47b S P F y) (hzy
     apply hyuPF
     have : y * u = z⁻¹ := eq_inv_of_mul_eq_one_left e
     rw [this, inv_eq_of_mul_eq_one_right hz2]
-    exact mem_sup_left h.z_P
+    exact Subgroup.mem_sup_left h.z_P
   have he₂1 : g * (y * u * z) * g⁻¹ ≠ 1 := fun e => hyuz1 (hconj1 _ e)
   have he₂z : g * (y * u * z) * g⁻¹ ≠ z := by
     intro e
@@ -165,8 +169,8 @@ theorem final_block (h : Cfg1K G z S P Q F FA) {y : G} (hy : Is47b S P F y) (hzy
     have hnorm : zpowers y ≤ normalizer ((P ⊔ Q : Subgroup G) : Set G) :=
       zpowers_le.2 (h.toCfg1.S_le_normalizer_R hyS)
     rw [sup_comm] at hmem
-    obtain ⟨b, hb, r, hr, rfl⟩ := mem_sup_of_le_normalizer hnorm hmem
-    rcases (mem_zpowers_of_sq hy2).1 hb with hb1 | hb1
+    obtain ⟨b, hb, r, hr, rfl⟩ := mem_sup_of_normalizer hnorm hmem
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hb with hb1 | hb1
     · exfalso
       rw [hb1, one_mul] at he2 he1 hez hze
       exact hR r hr he2 he1 hez hze
@@ -194,7 +198,7 @@ theorem final_block (h : Cfg1K G z S P Q F FA) {y : G} (hy : Is47b S P F y) (hzy
       calc y = g⁻¹ * z * g := hg.symm
         _ = g⁻¹ * (g * z * g⁻¹) * g := by rw [he₃z]
         _ = z := by group
-    exact hyPF (hyz' ▸ mem_sup_left h.z_P)
+    exact hyPF (hyz' ▸ Subgroup.mem_sup_left h.z_P)
   · exact hR _ he₃R he₃2 he₃1 he₃z hze₃
 
 theorem prop46 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)

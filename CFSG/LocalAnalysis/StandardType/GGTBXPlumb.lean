@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGLabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySplitRefl
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -46,7 +50,7 @@ inductive GGTBTorRowAt (p : ℕ) (lab : LargeEvenLabel) :
   | d : ((lab.tag = .D ∧ (p ∣ 2 ^ lab.n - 1 ∨ (p ∣ 2 ^ lab.n + 1 ∧ Even lab.rank))) ∨
         (lab.tag = .twD ∧ p ∣ 2 ^ lab.n + 1 ∧ Odd lab.rank)) →
       GGTBTorRowAt p lab (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-        (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank)
+        ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD lab.rank)
   | e6Ind : p ≠ 3 → (lab.tag = .E6 ∨ lab.tag = .twE6) → p ∣ ggTorM lab →
       GGTBTorRowAt p lab (6 - ggTorEnn p lab) (ggTorM lab) 6 (CartanMatrix.E 6) CoxeterMatrix.E₆
   | e7 : lab.tag = .E7 → p ∣ (2 ^ lab.n - 1) * (2 ^ lab.n + 1) →
@@ -105,68 +109,33 @@ theorem ggTBTorWRows_of_all (h : GGTBTorAll) : GGTBTorWRows := by
   | relE6 h1 h2 => exact hRE6 p hp hp2 h1 lab hlab h2
   | relA5 h1 h2 => exact hRA5 p hp hp2 lab hlab h1 h2
 
-private lemma l05nPlB1_coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma l05nPlB1_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  exact ⟨2 ^ k - 1, by omega⟩
-
-private lemma l05nPlB1_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  exact ⟨2 ^ k, by omega⟩
-
-private lemma l05nPlB1_odd_ggTorM {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
+public lemma l05nPlB1_odd_ggTorM {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
     Odd (ggTorM lab) := by
   unfold ggTorM
   split_ifs with h
-  · exact l05nPlB1_odd_two_pow_add_one hlab.1
-  · exact l05nPlB1_odd_two_pow_sub_one hlab.1
+  · exact odd_two_pow_add_one_of_pos hlab.1
+  · exact odd_two_pow_sub_one' hlab.1
 
 private lemma l05nPlB1_odd_ggTorME8 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
     Odd (ggTorME8 lab) := by
   unfold ggTorME8
   split_ifs with h
-  · exact l05nPlB1_odd_two_pow_sub_one hlab.1
-  · exact l05nPlB1_odd_two_pow_add_one hlab.1
+  · exact odd_two_pow_sub_one' hlab.1
+  · exact odd_two_pow_add_one_of_pos hlab.1
 
 private lemma l05nPlB1_odd_ggTorMpm {p : ℕ} {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) : Odd (ggTorMpm p lab) := by
   unfold ggTorMpm
   split_ifs with h
-  · exact l05nPlB1_odd_two_pow_sub_one hlab.1
-  · exact l05nPlB1_odd_two_pow_add_one hlab.1
-
-private lemma l05nPlB1_three_dvd_two_pow_sub_or_add (n : ℕ) :
-    3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
+  · exact odd_two_pow_sub_one' hlab.1
+  · exact odd_two_pow_add_one_of_pos hlab.1
 
 private lemma l05nPlB1_three_dvd_ggTorME8 {lab : LargeEvenLabel} :
     3 ∣ ggTorME8 lab := by
   unfold ggTorME8
   split_ifs with h
   · exact h
-  · rcases l05nPlB1_three_dvd_two_pow_sub_or_add lab.n with h1 | h1
+  · rcases ltqS1_three_dvd lab.n with h1 | h1
     · exact absurd h1 h
     · exact h1
 
@@ -177,7 +146,7 @@ private lemma l05nPlB1_dvd_ggTorMpm {p : ℕ} (hp : p.Prime) {lab : LargeEvenLab
   · exact h1
   · exact (hp.dvd_mul.mp h).resolve_left h1
 
-private lemma l05nPlB1_rank_A {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
+public lemma l05nPlB1_rank_A {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (h : lab.tag = .A ∨ lab.tag = .twA) : 1 ≤ lab.rank := by
   rcases h with h | h
   · have h2 := hlab.2; rw [h] at h2; exact h2.1
@@ -189,17 +158,6 @@ private lemma l05nPlB1_rank_BC {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2
   · have h2 := hlab.2; rw [h] at h2; exact h2.1
   · have h2 := hlab.2; rw [h] at h2; exact h2.1
 
-private lemma l05nPlB1_rank_D {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .D) : 3 ≤ lab.rank := by
-  have h2 := hlab.2; rw [h] at h2; exact h2
-
-private lemma l05nPlB1_rank_twD {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .twD) : 2 ≤ lab.rank := by
-  have h2 := hlab.2; rw [h] at h2; exact h2
-
-private lemma l05nPlB1_weyl_A {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl _, hn, Or.inl (l05nPlB1_coxeter_reindex_refl _)⟩
-
 private lemma l05nPlB1_weyl_B {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.B n) := by
   by_cases h1 : n = 1
   · subst h1
@@ -208,12 +166,12 @@ private lemma l05nPlB1_weyl_B {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (Coxeter
       ext i j
       fin_cases i; fin_cases j; decide
     exact Or.inl ⟨1, Equiv.refl _, le_rfl,
-      Or.inl (hBA.trans (l05nPlB1_coxeter_reindex_refl _))⟩
+      Or.inl (hBA.trans (ggHLT_coxeter_reindex_refl _))⟩
   · have hn2 : 2 ≤ n := by omega
     exact Or.inl ⟨n, Equiv.refl _, by omega,
-      Or.inr (Or.inl ⟨hn2, l05nPlB1_coxeter_reindex_refl _⟩)⟩
+      Or.inr (Or.inl ⟨hn2, ggHLT_coxeter_reindex_refl _⟩)⟩
 
-private lemma l05nPlB1_weyl_D {n : ℕ} (hn : 3 ≤ n) : GGIsWeylMatrix (ggCoxeterMatrixD n) := by
+public lemma l05nPlB1_weyl_D {n : ℕ} (hn : 3 ≤ n) : GGIsWeylMatrix (ggCoxeterMatrixD n) := by
   by_cases h3 : n = 3
   · subst h3
     have hDA : ggCoxeterMatrixD 3 = (CoxeterMatrix.A 3).reindex (Equiv.swap 0 1) := by
@@ -223,22 +181,10 @@ private lemma l05nPlB1_weyl_D {n : ℕ} (hn : 3 ≤ n) : GGIsWeylMatrix (ggCoxet
     exact Or.inl ⟨3, Equiv.swap 0 1, by norm_num, Or.inl hDA⟩
   · have hn4 : 4 ≤ n := by omega
     exact Or.inl ⟨n, Equiv.refl _, by omega,
-      Or.inr (Or.inr ⟨hn4, l05nPlB1_coxeter_reindex_refl _⟩)⟩
-
-private lemma l05nPlB1_weyl_E6 : GGIsWeylMatrix CoxeterMatrix.E₆ :=
-  Or.inr (Or.inl ⟨Equiv.refl _, l05nPlB1_coxeter_reindex_refl _⟩)
-
-private lemma l05nPlB1_weyl_E7 : GGIsWeylMatrix CoxeterMatrix.E₇ :=
-  Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, l05nPlB1_coxeter_reindex_refl _⟩))
-
-private lemma l05nPlB1_weyl_E8 : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, l05nPlB1_coxeter_reindex_refl _⟩)))
-
-private lemma l05nPlB1_weyl_F4 : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, l05nPlB1_coxeter_reindex_refl _⟩))))
+      Or.inr (Or.inr ⟨hn4, ggHLT_coxeter_reindex_refl _⟩)⟩
 
 private lemma l05nPlB1_weyl_G2 : GGIsWeylMatrix CoxeterMatrix.G₂ :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Equiv.refl _, l05nPlB1_coxeter_reindex_refl _⟩))))
+  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Equiv.refl _, ggHLT_coxeter_reindex_refl _⟩))))
 
 theorem l05nPlP1_row_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) {r m N : ℕ} {C : Matrix (Fin N) (Fin N) ℤ}
@@ -247,17 +193,17 @@ theorem l05nPlP1_row_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Large
   cases hrow with
   | aDep h1 h2 h3 h4 h5 =>
       exact ⟨l05nPlB1_odd_ggTorM hlab, h4,
-        l05nPlB1_weyl_A (by omega), ggIntCartan_A lab.rank⟩
+        ggResII_isWeyl_A (by omega), ggIntCartan_A lab.rank⟩
   | e6Three h1 h2 h3 =>
       subst h2
-      exact ⟨l05nPlB1_odd_ggTorM hlab, h3, l05nPlB1_weyl_E6, ggIntCartan_E₆⟩
+      exact ⟨l05nPlB1_odd_ggTorM hlab, h3, ggResII_isWeyl_E6, ggIntCartan_E₆⟩
   | e8Three h1 h2 =>
       subst h2
       exact ⟨l05nPlB1_odd_ggTorME8 hlab, l05nPlB1_three_dvd_ggTorME8,
-        l05nPlB1_weyl_E8, ggIntCartan_E₈⟩
+        ggQ2xE8_isWeyl, ggIntCartan_E₈⟩
   | aInd h1 h2 h3 =>
       exact ⟨l05nPlB1_odd_ggTorM hlab, h3,
-        l05nPlB1_weyl_A (l05nPlB1_rank_A hlab h1), ggIntCartan_A lab.rank⟩
+        ggResII_isWeyl_A (l05nPlB1_rank_A hlab h1), ggIntCartan_A lab.rank⟩
   | c h1 h2 =>
       exact ⟨l05nPlB1_odd_ggTorMpm hlab, l05nPlB1_dvd_ggTorMpm hp h2,
         l05nPlB1_weyl_B (by have := l05nPlB1_rank_BC hlab h1; omega),
@@ -266,54 +212,54 @@ theorem l05nPlP1_row_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Large
       rcases h1 with ⟨htD, h | ⟨h, _⟩⟩ | ⟨htwD, h, hodd⟩
       · exact ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_left h _),
-          l05nPlB1_weyl_D (l05nPlB1_rank_D hlab htD), ggIntCartan_D lab.rank⟩
+          l05nPlB1_weyl_D (ggKacLambda2_D_rank hlab htD), ggIntCartan_D lab.rank⟩
       · exact ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_right h _),
-          l05nPlB1_weyl_D (l05nPlB1_rank_D hlab htD), ggIntCartan_D lab.rank⟩
+          l05nPlB1_weyl_D (ggKacLambda2_D_rank hlab htD), ggIntCartan_D lab.rank⟩
       · refine ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_right h _), ?_,
           ggIntCartan_D lab.rank⟩
-        have hr := l05nPlB1_rank_twD hlab htwD
+        have hr := LocalAnalysis.GLTheoremA.T263.DX.two_le_rank_of_twD hlab htwD
         rcases hodd with ⟨k, hk⟩
         exact l05nPlB1_weyl_D (by omega)
   | e6Ind h1 h2 h3 =>
-      exact ⟨l05nPlB1_odd_ggTorM hlab, h3, l05nPlB1_weyl_E6, ggIntCartan_E₆⟩
+      exact ⟨l05nPlB1_odd_ggTorM hlab, h3, ggResII_isWeyl_E6, ggIntCartan_E₆⟩
   | e7 h1 h2 =>
       exact ⟨l05nPlB1_odd_ggTorMpm hlab, l05nPlB1_dvd_ggTorMpm hp h2,
-        l05nPlB1_weyl_E7, ggIntCartan_E₇⟩
+        ggIsWeylMatrix_E7, ggIntCartan_E₇⟩
   | e8Ind h1 h2 h3 =>
       exact ⟨l05nPlB1_odd_ggTorMpm hlab, l05nPlB1_dvd_ggTorMpm hp h3,
-        l05nPlB1_weyl_E8, ggIntCartan_E₈⟩
+        ggQ2xE8_isWeyl, ggIntCartan_E₈⟩
   | f4 h1 h2 h3 =>
       exact ⟨l05nPlB1_odd_ggTorMpm hlab, l05nPlB1_dvd_ggTorMpm hp h2,
-        l05nPlB1_weyl_F4, ggIntCartan_F₄⟩
+        ggIsWeylMatrix_F₄, ggIntCartan_F₄⟩
   | g2 h1 h2 =>
-      exact ⟨l05nPlB1_odd_two_pow_sub_one hlab.1, h2, l05nPlB1_weyl_G2, ggIntCartan_G₂⟩
+      exact ⟨odd_two_pow_sub_one' hlab.1, h2, l05nPlB1_weyl_G2, ggIntCartan_G₂⟩
   | relD h1 =>
       rcases h1 with ⟨htD, h, hodd⟩ | ⟨htwD, h | ⟨h, _⟩⟩
       · refine ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_right h _), ?_,
           ggIntCartan_B (lab.rank - 1)⟩
-        have hr := l05nPlB1_rank_D hlab htD
+        have hr := ggKacLambda2_D_rank hlab htD
         exact l05nPlB1_weyl_B (by omega)
       · refine ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_left h _), ?_,
           ggIntCartan_B (lab.rank - 1)⟩
-        have hr := l05nPlB1_rank_twD hlab htwD
+        have hr := LocalAnalysis.GLTheoremA.T263.DX.two_le_rank_of_twD hlab htwD
         exact l05nPlB1_weyl_B (by omega)
       · refine ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_right h _), ?_,
           ggIntCartan_B (lab.rank - 1)⟩
-        have hr := l05nPlB1_rank_twD hlab htwD
+        have hr := LocalAnalysis.GLTheoremA.T263.DX.two_le_rank_of_twD hlab htwD
         exact l05nPlB1_weyl_B (by omega)
   | relE6 h1 h2 =>
       rcases h2 with ⟨ht, h⟩ | ⟨ht, h⟩
       · exact ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_right h _),
-          l05nPlB1_weyl_F4, ggIntCartan_F₄⟩
+          ggIsWeylMatrix_F₄, ggIntCartan_F₄⟩
       · exact ⟨l05nPlB1_odd_ggTorMpm hlab,
           l05nPlB1_dvd_ggTorMpm hp (dvd_mul_of_dvd_left h _),
-          l05nPlB1_weyl_F4, ggIntCartan_F₄⟩
+          ggIsWeylMatrix_F₄, ggIntCartan_F₄⟩
   | relA5 h1 h2 =>
       rcases h2 with ⟨ht, h⟩ | ⟨ht, h⟩
       · exact ⟨l05nPlB1_odd_ggTorMpm hlab,
@@ -352,10 +298,10 @@ theorem l05nPlQ_marking_with (hW : GGTBTorWRows) (hLift : GGTBTorLiftRows) {G : 
     by_cases hrow' : GGTBTorRowAt p lab' r m N C M
     · have hW' := hW p lab' r m N C M hp hp2 hlab' hrow'
       have hLift' := hLift p lab' r m N C M hp hp2 hlab' hrow'
-      refine ggL45_labelAll_mono (lab := lab') (largeEvenLabelAll_and hW' hLift') ?_
+      refine ta4_labelAll_mono (lab := lab') (largeEvenLabelAll_and hW' hLift') ?_
       intro R _ I _ h
       exact fun _ => h
-    · refine ggL45_labelAll_mono (lab := lab') (P := fun _ _ _ _ => True)
+    · refine ta4_labelAll_mono (lab := lab') (P := fun _ _ _ _ => True)
         (P' := P' lab') ?_ ?_
       · exact fun Q hQ => largeEvenRawDatum_mono (fun _ _ _ _ h => ⟨h, trivial⟩) hQ
       · intro R _ I _ _ hrow''

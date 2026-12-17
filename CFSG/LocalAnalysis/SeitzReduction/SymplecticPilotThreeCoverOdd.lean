@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeGraphNormalOdd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -78,7 +80,7 @@ theorem spThreeOddNormalized_false_or_true {f : ℕ}
   let ιD : StatedSp 2 K →* centralizerPerfectCore (modelToG e (rootTorusSp K k)) :=
     ((L.subtype.comp e.symm.toMonoidHom).comp
       ((complSp K k).subtype.comp (complSpEquiv k).toMonoidHom)).codRestrict _ hDE
-  have : Group.IsPerfect (StatedSp 2 K) := isPerfect_statedSp_of_four_le hK4 2
+  have : Group.IsPerfect (StatedSp 2 K) := SymplecticSixCover.isPerfect_statedSp_of_four_le hK4 2
   have key : ∀ (β : StatedSp 2 K →* StatedSp 2 K),
       (∀ (x : StatedSp 2 K) (y : centralizerPerfectCore (modelToG e (rootTorusSp K k))),
         (y : G) = ((e.symm (complSpEquiv k x : complSp K k) : L) : G) →

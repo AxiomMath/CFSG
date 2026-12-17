@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.Dihedral.GorensteinWalter.PSL2OddCentralizerNormalizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -74,7 +76,7 @@ theorem exists_pgl2_psl2_embedding (F : Type) [Field F] [Finite F] (hodd : Odd (
       Odd (Nat.card E) ∧ Function.Injective Ψ := by
   obtain ⟨E, hE, hfin, ι, hEodd, hsq⟩ := exists_quadratic_overfield F hodd
   let Φ : PGL2 F →* PGL2 E := Matrix.ProjGenLinGroup.map ι
-  have hΦ : Function.Injective Φ := CFSG.Semidihedral.FixedFieldCentralizer.pgl_map_injective ι
+  have hΦ : Function.Injective Φ := pgl_map_injective ι
   have hrange : ∀ g : PGL2 F, Φ g ∈
       (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := E)).range := by
     intro g
@@ -229,7 +231,7 @@ theorem mem_normalizer_map_conj_iff (hinj : Function.Injective (MulAut.conj : K 
       Set (MulAut K)) ↔ g ∈ MulAction.stabilizer (MulAut K) X := by
   rw [Subgroup.mem_normalizer_iff, mem_stabilizer_subgroup_iff]
   have key : ∀ (h : MulAut K) (k : K), h * MulAut.conj k * h⁻¹ = MulAut.conj (h k) :=
-    fun h k => mul_conj_mul_inv_eq_conj_apply h k
+    fun h k => mul_conj_mul_inv h k
   have hmem : ∀ k : K, MulAut.conj k ∈ X.map (MulAut.conj : K →* MulAut K) ↔ k ∈ X :=
     fun k => Subgroup.mem_map_iff_mem hinj
   constructor
@@ -295,10 +297,10 @@ theorem ivk_1_3c : IVK_1_3c := by
   have hXic : Xi ≤ centralizer ({u} : Set (MulAut K)) := by
     rintro _ ⟨k, hk, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := mul_conj_mul_inv_eq_conj_apply u k
+    have h1 := mul_conj_mul_inv u k
     rw [hXfix k hk] at h1
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  have key := normalizer_inf_eq_centralizer_inf (isOddPrimePower_of_odd_card hEodd) (innDiagSub e) Ψ hΨ
+  have key := normalizer_inf_eq_centralizer_inf (ABGLocalTools.isOddPrimePower_card hEodd) (innDiagSub e) Ψ hΨ
     hu hu2 Xi hXiD hXine hXiodd hXic
   ext g
   show g ∈ autNormalizer (innDiagSub e) X ↔ g ∈ centralizer ({u} : Set (MulAut K)) ⊓ innDiagSub e

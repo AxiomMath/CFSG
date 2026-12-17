@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Linear.CentreTransvections
 public import CFSG.ClassicalGroups.Linear.TwoCentres
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -97,12 +98,6 @@ lemma exists_transvection_not_isometry {F V : Type*} [Field F]
   · exact ClassicalGroups.Linear.det_id_add_smulRight (Module.finBasis F V) hφv
   · exact ftv_not_isometry_of_dual H v φ haddR hsmulR hφv hφ0 hv
 
-private lemma ftv_neg_eq_self {F : Type*} [Field F] [CharP F 2] (x : F) : -x = x := by
-  have htwo : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [neg_eq_iff_add_eq_zero]
-  calc x + x = (2 : F) * x := by ring
-    _ = 0 := by rw [htwo, zero_mul]
-
 private lemma ftv_form_sub_second {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (H : V → V → F) (haddR : ∀ x y z, H x (y + z) = H x y + H x z)
     (hsmulR : ∀ (a : F) x y, H x (a • y) = a * H x y) (x y z : V) :
@@ -117,7 +112,7 @@ private lemma ftv_alt_comm {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V]
   have h0 : H (x + y) (x + y) = 0 := halt (x + y)
   rw [haddL, haddR, haddR, halt x, halt y] at h0
   have h1 : H y x = -H x y := by linear_combination h0
-  rw [ftv_neg_eq_self] at h1
+  rw [four_neg] at h1
   exact h1.symm
 
 private lemma ftv_exists_alt_pair {F V : Type*} [Field F]

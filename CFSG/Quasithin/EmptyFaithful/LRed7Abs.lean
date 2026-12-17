@@ -19,7 +19,7 @@ theorem u33_fixbound (hcard : Nat.card M = 2 ^ 6) (φ : U33G →* MulAut M)
     Nat.card {g : U33G // ∀ w ∈ W, φ g w = w} ≤ 2 := by
   classical
   have : Fintype M := Fintype.ofFinite M
-  have : Finite U33G := finite_u33
+  have : Finite U33G := F6.GoldAmL4.u33_finite
   have hstab := stab_eq_A hcard φ hirr hz hz2 hzT
   have hst : ∀ g, φ g z = z ↔ vHom g 0 = 0 := by
     intro g

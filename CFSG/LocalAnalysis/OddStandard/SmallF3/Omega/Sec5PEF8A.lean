@@ -6,20 +6,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
 import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.GorensteinWalter
-
-private lemma sec5pef_isInvolution_of_orderOf_eq_two {G : Type*} [Group G] {y : G}
-    (hy : orderOf y = 2) : BenderSuzuki.PFAppendixIII.IsInvolution y := by
-  constructor
-  · rintro rfl
-    simp at hy
-  · have h := pow_orderOf_eq_one y
-    rwa [hy] at h
 
 private lemma sec5pef_conj_data
     {K : Type*} [Field K] [Finite K]
@@ -41,7 +36,7 @@ private lemma sec5pef_conj_data
       (Subgroup.centralizer ({s} : Set (PGL2 K))).map
         (MulAut.conj g).toMonoidHom := by
     rw [← hg]
-    exact CFSG.Walter.centralizer_conj_eq_map g s
+    exact Assembly.Dichotomy.centralizer_conj_eq g s
   have hUle : U ≤ Subgroup.centralizer ({s} : Set (PGL2 K)) := by
     rw [hcent]
     exact le_sup_left
@@ -80,7 +75,7 @@ private lemma sec5pef_exists_conj_of_torus_data
   let J : Subgroup (PGL2 K) := commutator (PGL2 K)
   have hnotboth_in : ¬ (s₁ ∈ J ∧ s₂ ∈ J) := by
     rintro ⟨h1, h2⟩
-    obtain ⟨g, _, hg⟩ := pgl2_inner_involutions_conjugate hK hcard h1 hI₁ h2 hI₂
+    obtain ⟨g, _, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard h1 hI₁ h2 hI₂
     exact hnotconj (isConj_iff.mpr ⟨g, hg⟩)
   have hnotboth_out : ¬ (s₁ ∉ J ∧ s₂ ∉ J) := by
     rintro ⟨h1, h2⟩
@@ -94,10 +89,10 @@ private lemma sec5pef_exists_conj_of_torus_data
   by_cases hyJ : y ∈ J
   · rcases hcases with ⟨h1, _⟩ | ⟨_, h2⟩
     · obtain ⟨g, _, hg⟩ :=
-        pgl2_inner_involutions_conjugate hK hcard h1 hI₁ hyJ hIy
+        GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard h1 hI₁ hyJ hIy
       exact Or.inl ⟨g, hg⟩
     · obtain ⟨g, _, hg⟩ :=
-        pgl2_inner_involutions_conjugate hK hcard h2 hI₂ hyJ hIy
+        GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard h2 hI₂ hyJ hIy
       exact Or.inr ⟨g, hg⟩
   · rcases hcases with ⟨_, h2⟩ | ⟨h1, _⟩
     · exact Or.inr (isConj_iff.mp (pgl2_outer_involutions_conjugate K hK hcard hI₂ hIy h2 hyJ))
@@ -149,12 +144,12 @@ theorem sec5pef_pgl2_involution_centralizer
     intro hconj
     obtain ⟨g, hg⟩ := isConj_iff.mp hconj
     apply hne_card
-    have h := CFSG.Walter.centralizer_conj_eq_map g s₁
+    have h := Assembly.Dichotomy.centralizer_conj_eq g s₁
     rw [hg] at h
     rw [h]
     exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
   have hIy : BenderSuzuki.PFAppendixIII.IsInvolution y :=
-    sec5pef_isInvolution_of_orderOf_eq_two hy
+    ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy
   obtain hconj | hconj :=
     sec5pef_exists_conj_of_torus_data hK hcard hI₁ hI₂ hnotconj hIy
   · obtain ⟨g, hg⟩ := hconj

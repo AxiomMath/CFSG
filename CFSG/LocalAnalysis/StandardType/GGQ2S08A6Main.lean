@@ -112,7 +112,7 @@ theorem a6_main {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V6 
         simp only [hκ]
         group
       have h3 := congrArg (fun g : V6 ≃ₗ[ZMod 3] V6 => g (e6 j)) h2
-      simp only [mul_apply_eq_comp, perm6_e6, hsymm] at h3
+      simp only [mul_apply_eq_comp, a6_perm6_e6, hsymm] at h3
       exact h3
     · intro g hg
       have hgM : κ * g * κ⁻¹ ∈ M.map (MulAut.conj κ).toMonoidHom := by

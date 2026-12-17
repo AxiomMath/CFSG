@@ -11,6 +11,7 @@ public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem ggRootCentralizerCyclicTag_F4 : GGRootCentralizerCyclicTag .F4 := by
   obtain ⟨g, hg, hyg⟩ :=
     PsiDiag.Adj.exists_mem_centralizer_F4 (K := GaloisField 2 f) ψ hker (hYd y hy)
   exact Subgroup.mem_inf.mpr
-    ⟨RootCentExc.mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
+    ⟨mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
 
 theorem ggRootCentralizerCyclicTag_E8 : GGRootCentralizerCyclicTag .E8 := by
   intro G _ _ n f ψ _ _ hker hC r hr Y hY hYd
@@ -64,7 +65,7 @@ theorem ggRootCentralizerCyclicTag_E8 : GGRootCentralizerCyclicTag .E8 := by
   obtain ⟨g, hg, hyg⟩ :=
     PsiDiag.Adj.exists_mem_centralizer_E8 (K := GaloisField 2 f) ψ hker (hYd y hy)
   exact Subgroup.mem_inf.mpr
-    ⟨RootCentExc.mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
+    ⟨mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
 
 theorem RootCentExc.centTwoGen_e7Isogeny (K : Type) [Field K] [Finite K] [CharP K 2]
     {γ : Fin Tag.E7.rank → ℤ} (hγ : γ ∈ (e7Datum K).roots) {z : e7Data_valid.minGroup K}
@@ -101,7 +102,7 @@ theorem ggRootCentralizerCyclicTag_E7 : GGRootCentralizerCyclicTag .E7 := by
   obtain ⟨g, hg, hyg⟩ :=
     PsiDiag.Minu.exists_mem_centralizer_E7 (k := GaloisField 2 f) ψ hker (hYd y hy)
   exact Subgroup.mem_inf.mpr
-    ⟨RootCentExc.mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
+    ⟨mem_range_of_mul_mem_centralizer hC hg hyg, (hY hy).2⟩
 
 end Tags
 

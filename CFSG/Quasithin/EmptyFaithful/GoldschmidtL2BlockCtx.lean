@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockArith
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem no4 : ∀ g : ↥L, g ^ 4 = 1 → g ^ 2 = 1 := by
   intro g hg
   apply e.injective
   rw [map_pow, map_one]
-  exact GoldL2.sl2_sq_eq_one_of_pow_four (e g) (by rw [← map_pow, hg, map_one])
+  exact sq_eq_one_of_pow_four_eq_one (e g) (by rw [← map_pow, hg, map_one])
 
 omit [Finite S] in
 theorem normal : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L :=
@@ -58,7 +59,7 @@ theorem le_ffJ {A : Subgroup (MulAut S)} (hA : IsFFStarOffender G A) : L ≤ ffJ
 omit [Finite S] in
 theorem hnorm : (L.subgroupOf (ffJ G)).Normal := ⟨fun l hl g => by
   rw [Subgroup.mem_subgroupOf] at hl ⊢
-  exact C.normal (g : MulAut S) (Alt57.ffJ_le G g.2) _ hl⟩
+  exact C.normal (g : MulAut S) (TypeList.ffJ_le_self G g.2) _ hl⟩
 
 end Ctx
 

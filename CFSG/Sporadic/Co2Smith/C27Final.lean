@@ -33,7 +33,7 @@ abbrev D0G (z g : G) : Subgroup G :=
 
 omit [Finite G] in
 theorem mem_D0G {g y : G} : y ∈ D0G z g ↔ g * y * g⁻¹ ∈ EG z ∧ y ∈ centralizer ({z} : Set G) := by
-  rw [Subgroup.mem_inf, mem_map_conj_inv]
+  rw [Subgroup.mem_inf, mem_conjMap]
 
 theorem conj_not_mem_EG
     (hc : CCFacts) (hG : SmithHyp G z) (φ : centralizer ({z} : Set G) ≃* Cz) {g : G}
@@ -349,7 +349,7 @@ theorem smith_2_7
       invEInv ((φ.trans (MulAut.conj k)) ⟨_, ht⟩) = Native.ccInvE[(i : ℕ)]! := by
     intro k i h hh
     simp only [MulEquiv.trans_apply, MulAut.conj_apply]
-    rw [invEInv_conj, ← cz_invE hc i, ← hh, invEInv_conj]
+    rw [invEInv_conj, ← CCFacts.invE hc i, ← hh, invEInv_conj]
   rcases smith_conj_classes hc hG φ g ht with h1 | ⟨i, hi, h, hh⟩
   · exact hte h1
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi
@@ -360,7 +360,7 @@ theorem smith_2_7
     simp only [MulEquiv.trans_apply, MulAut.conj_apply]
     exact hh
   ·
-    obtain ⟨h2, hh2⟩ := c1_two hc
+    obtain ⟨h2, hh2⟩ := CCFacts.c1_two hc
     have ht₁ : g⁻¹ * z * g * z ∈ centralizer ({z} : Set G) :=
       (centralizer ({z} : Set G)).mul_mem ht (mem_centralizer_singleton_iff.mpr rfl)
     refine false_of_first hc hG (φ.trans (MulAut.conj (h2 * h))) (hAk (h2 * h)) ht hte ht₁ ?_

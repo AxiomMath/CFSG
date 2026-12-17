@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3NoProper
 public import CFSG.Quasithin.Background.A3Structure314Radical
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -44,11 +45,6 @@ section Basic
 
 variable {X : Type} [Group X]
 
-theorem evenWeight_add_self (w : evenWeight 5) : w + w = 0 := by
-  apply Subtype.ext
-  funext i
-  simp [CharTwo.add_self_eq_zero]
-
 theorem IsDelta5Group.card_pCore [Finite X] (h : IsDelta5Group X) :
     Nat.card (CFSG.pCore 2 X) = 16 := by
   obtain ⟨α, β, -, -, hβ, -⟩ := h
@@ -70,7 +66,7 @@ theorem IsDelta5Group.mul_self_eq_one (h : IsDelta5Group X) (u : ↥(CFSG.pCore 
   apply hβ.1
   rw [map_mul, map_one]
   apply Multiplicative.toAdd.injective
-  simp [evenWeight_add_self]
+  simp [Kc3L3.add_self_evenWeight]
 
 theorem IsDelta5Group.isAlt_modO2 (h : IsDelta5Group X) :
     IsAlt 5 (X ⧸ CFSG.pCore 2 X) := by
@@ -94,7 +90,7 @@ theorem IsDelta5Group.solvableRadical_eq [Finite X] (h : IsDelta5Group X) :
   have hna : ∃ a b : X ⧸ CFSG.pCore 2 X, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
-    apply not_solvable_alt5
+    apply not_isSolvable_alternatingGroup_five
     apply Group.isSolvable_of_comm
     intro a b
     apply e.symm.injective
@@ -144,7 +140,7 @@ theorem isDelta5Group_of_block {L : Subgroup G} (hLa : IsAltType L 5) (hZ : bloc
   have hβinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, hZ, Subgroup.bot_subgroupOf]
   have hmem : ∀ x : ↥L, x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ blockU L := fun x =>
-    (mem_pCore_iff_mem_pCoreOf x).trans (by rw [← hQ]; rfl)
+    (Quasithin.szN4_mem_pCore_iff x).trans (by rw [← hQ]; rfl)
   have hUL : blockU L ≤ L := by
     rw [← hQ]
     exact CFSG.LieType.BorelTits.pCoreOf_le 2 L
@@ -194,7 +190,7 @@ theorem IsDelta5Group.not_isQuasisimple (h : IsDelta5Group X) : ¬ CFSG.IsQuasis
         (CFSG.pCore 2 X).map (QuotientGroup.mk' (Subgroup.center X)) := ⟨x, hx, rfl⟩
     rw [h0] at this
     exact (QuotientGroup.eq_one_iff x).mp this
-  · apply not_solvable_alt5
+  · apply not_isSolvable_alternatingGroup_five
     apply Group.isSolvable_of_comm
     have hrep : ∀ σ : alternatingGroup (Fin 5), ∃ z ∈ Subgroup.center X, α z = σ := by
       intro σ

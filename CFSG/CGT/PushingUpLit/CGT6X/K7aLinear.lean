@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6X.K7aOrth
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -27,10 +28,6 @@ theorem dualAut_proj_of_mem {A : SpecialLinearGroup (Fin 3) K} (hA : A ∈ orthS
   congr 1
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_transpose, coe_inv_eq_transpose hA, transpose_transpose]
-
-theorem scalar_eq_smul_one (a : K) : scalar (Fin 3) a = a • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Matrix.smul_one_eq_diagonal]
-  rfl
 
 theorem dualAut_fixed_iff (x : projectiveSL 3 K) : dualAut 3 K x = x ↔ x ∈ orthProj K := by
   constructor

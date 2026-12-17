@@ -31,6 +31,7 @@ import all CFSG.Sporadic.Th.Max3.AllConjBase1
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Sporadic.Bridge.Common
 public import CFSG.Sporadic.ThSchreier.LocalData
+import CFSG.TauCeti.GroupTheory.Presentation.Relator
 
 public section
 
@@ -80,14 +81,6 @@ theorem th_relator_lengths :
     Relator.toWord_gen, Relator.toWord_inv, Relator.toWord_mul, Relator.toWord_pow,
     Relator.toWord_comm]
   decide
-
-/-- Transporting a relator expression along an equality of generator counts transports its compiled
-word letterwise. -/
-private theorem toWord_cast {n m : ℕ} (h : n = m) (r : TauCeti.Relator (Fin n)) :
-    (cast (congrArg (fun k => TauCeti.Relator (Fin k)) h) r : TauCeti.Relator (Fin m)).toWord =
-      r.toWord.map (Prod.map (Fin.cast h) id) := by
-  cases h
-  simp
 
 /-- Membership in a list transported along an equality of element types is membership of a
 transported element. -/
@@ -169,7 +162,7 @@ private theorem sylow3_conjs (D : Sylow3Data) (h : sylow3Chk D = true) :
       CFSG.KC.Th.BigS.pwOK D.ThS_RBp3 D.ThS_PW3 D.ThS_c D.ThS_rm D.ThS_PR3 D.sf5 3 = true ∧
       CFSG.KC.Th.BigS.regsIn D.ThS_PR3 D.ThS_n3 D.sf1 = true ∧
       eqN D.ThS_n3 10 = true ∧ eqN D.sf1 67 = true ∧ eqN D.sf2 11 = true ∧ eqN D.sf5 10 = true := by
-  simp only [sylow3Chk, sylow3ChkGen, sylow3Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow3Chk, sylow3ChkGen, sylow3Pins, Spec.stAndB] at h
   tauto
 
 private theorem sylow3_of_orbit (sA sB : String) (D : Sylow3Data)
@@ -221,7 +214,7 @@ private theorem sylow5_conjs (D : Sylow5Data) (h : sylow5Chk D = true) :
       CFSG.KC.Th.BigS.pwOK D.ThS_RBp5 D.ThS_PW5 D.ThS_c D.ThS_rm D.ThS_PR5 3 5 = true ∧
       CFSG.KC.Th.BigS.regsIn D.ThS_PR5 D.ThS_n5 D.sf1 = true ∧
       eqN D.ThS_n5 3 = true ∧ eqN D.sf1 39 = true ∧ eqN D.sf2 4 = true := by
-  simp only [sylow5Chk, sylow5ChkGen, sylow5Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow5Chk, sylow5ChkGen, sylow5Pins, Spec.stAndB] at h
   tauto
 
 private theorem sylow5_of_orbit (sA sB : String) (D : Sylow5Data)
@@ -271,7 +264,7 @@ private theorem sylow7_conjs (D : Sylow7Data) (h : sylow7Chk D = true) :
       CFSG.KC.Th.BigS.pwOK D.ThS_RBp7 D.ThS_PW7 D.ThS_c D.ThS_rm D.ThS_PR7 2 7 = true ∧
       CFSG.KC.Th.BigS.regsIn D.ThS_PR7 D.ThS_n7 D.sf1 = true ∧
       eqN D.ThS_n7 2 = true ∧ eqN D.sf1 36 = true ∧ eqN D.sf2 3 = true := by
-  simp only [sylow7Chk, sylow7ChkGen, sylow7Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow7Chk, sylow7ChkGen, sylow7Pins, Spec.stAndB] at h
   tauto
 
 private theorem sylow7_of_orbit (sA sB : String) (D : Sylow7Data)
@@ -372,7 +365,7 @@ private theorem sylow3_orbit_bound (D : Sylow3Data) (h : sylow3Chk D = true)
     ∀ g : ℕ → Sˣ, (∀ k < 10, CFSG.KC.Th.Spec.SylowPc.unitsHom S (g k) =
       CFSG.KC.Th.Spec.pkMat (D.ThS_RBp3 (CFSG.KC.Th.BigS.regAt D.ThS_PR3 k))) →
       3 ^ 10 ≤ Nat.card (CFSG.KC.Th.Spec.SylowPc.pcSub g 10 0) := by
-  simp only [sylow3Chk, sylow3ChkGen, sylow3Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow3Chk, sylow3ChkGen, sylow3Pins, Spec.stAndB] at h
   have hk := h.1.1.2.1.2.1
   have hbl := h.1.2.2.2.2.2.2
   have hn := h.2.1
@@ -481,7 +474,7 @@ private theorem sylow5_orbit_bound (D : Sylow5Data) (h : sylow5Chk D = true)
     ∀ g : ℕ → Sˣ, (∀ k < 3, CFSG.KC.Th.Spec.SylowPc.unitsHom S (g k) =
       CFSG.KC.Th.Spec.pkMat (D.ThS_RBp5 (CFSG.KC.Th.BigS.regAt D.ThS_PR5 k))) →
       5 ^ 3 ≤ Nat.card (CFSG.KC.Th.Spec.SylowPc.pcSub g 3 0) := by
-  simp only [sylow5Chk, sylow5ChkGen, sylow5Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow5Chk, sylow5ChkGen, sylow5Pins, Spec.stAndB] at h
   have hk := h.1.1.2.1.1.2
   have hbl := h.1.2.2.2.2.2.2
   have hn := h.2.1
@@ -561,7 +554,7 @@ private theorem sylow7_orbit_bound (D : Sylow7Data) (h : sylow7Chk D = true)
     ∀ g : ℕ → Sˣ, (∀ k < 2, CFSG.KC.Th.Spec.SylowPc.unitsHom S (g k) =
       CFSG.KC.Th.Spec.pkMat (D.ThS_RBp7 (CFSG.KC.Th.BigS.regAt D.ThS_PR7 k))) →
       7 ^ 2 ≤ Nat.card (CFSG.KC.Th.Spec.SylowPc.pcSub g 2 0) := by
-  simp only [sylow7Chk, sylow7ChkGen, sylow7Pins, CFSG.KC.Th.Spec.SylowPc.sylow_andB_iff] at h
+  simp only [sylow7Chk, sylow7ChkGen, sylow7Pins, Spec.stAndB] at h
   have hk := h.1.1.2.1.1.1
   have hbl := h.1.2.2.2.2.2
   have hn := h.2.1

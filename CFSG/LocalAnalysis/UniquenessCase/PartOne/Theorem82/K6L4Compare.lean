@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -60,18 +62,11 @@ theorem ker_of_card (f : Multiplicative (Fin 4 → ZMod 3) →* Y) (h27 : Nat.ca
 private lemma sum_four_const (t : ZMod 3) : (∑ _ : Fin 4, t) = t := by
   decide +revert
 
-private lemma sum_sub_sum_const (a : Fin 4 → ZMod 3) :
-    (∑ j, (a j - ∑ k, a k)) = 0 := by
-  decide +revert
-
 private lemma sum_single_eq (v : Fin 4 → ZMod 3) :
     (∑ i, Pi.single i (v i)) = v := by
   decide +revert
 
 private lemma neg_eq_add_self (p : Fin 4 → ZMod 3) : -p = p + p := by
-  decide +revert
-
-private lemma neg_eq_add_self_zmod (x : ZMod 3) : -x = x + x := by
   decide +revert
 
 omit [Finite Y] in
@@ -177,7 +172,7 @@ private lemma action_eq_of_columns {c c₀ : Multiplicative (Fin 4 → ZMod 3) �
     funext j
     simp only [N, Pi.neg_apply, Pi.add_apply]
     rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun i _ => by rw [neg_eq_add_self_zmod (p i), mul_add])
+    exact Finset.sum_congr rfl (fun i _ => by rw [StandardType.E6Dep.zmod_neg_eq_add (p i), mul_add])
   let T : AddSubgroup (Fin 4 → ZMod 3) :=
     { carrier := {u | c (Multiplicative.ofAdd u) = c₀ (Multiplicative.ofAdd (N u))}
       zero_mem' := action_eq_of_columns_zero hN0
@@ -256,7 +251,7 @@ theorem compare_columns {A : Subgroup Y} {c c₀ : Multiplicative (Fin 4 → ZMo
   have hMdef : ∀ j i, M j i = w i j - ∑ k, w i k := fun _ _ => rfl
   have hM := action_eq_of_columns h₀k hMdef hw
   have hcol : ∀ i, ∑ j, M j i = 0 := fun i => by
-    simpa only [hMdef] using sum_sub_sum_const (w i)
+    simpa only [hMdef] using det_stdDiagHom_sum (w i)
   exact ⟨M, hM, row_sum_eq_zero hc h₀k hM hcol, hcol, inj_of_action hc hM⟩
 
 private lemma sum_sum_mul_eq_zero (M : Fin 4 → Fin 4 → ZMod 3)

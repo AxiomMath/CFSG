@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7RowA2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,15 +33,13 @@ theorem qE8_eq (e : Coords 8) : qE8 e = 2 * (e 0 ^ 2 + e 1 ^ 2) +
   rw [qE8_eq']
   ring
 
-theorem zmod3_three : (3 : ZMod 3) = 0 := rfl
-
 theorem qE8_eq_b8 (x : Coords 8) : qE8 x = 2 * b8 x x := by
   rw [qE8_eq, b8_eq]
-  linear_combination (-(x 2 ^ 2 + x 3 ^ 2 + x 4 ^ 2 + x 5 ^ 2 + x 6 ^ 2 + x 7 ^ 2)) * zmod3_three
+  linear_combination (-(x 2 ^ 2 + x 3 ^ 2 + x 4 ^ 2 + x 5 ^ 2 + x 6 ^ 2 + x 7 ^ 2)) * three_eq_zero
 
 theorem b8_self (x : Coords 8) : b8 x x = 2 * qE8 x := by
   have h := qE8_eq_b8 x
-  linear_combination (-2) * h + (-b8 x x) * zmod3_three
+  linear_combination (-2) * h + (-b8 x x) * three_eq_zero
 
 theorem b8_comm (x y : Coords 8) : b8 x y = b8 y x := by
   rw [b8_eq, b8_eq]
@@ -67,7 +66,7 @@ theorem b8_neg_right (x y : Coords 8) : b8 x (-y) = -b8 x y := by
 theorem qE8_add (x y : Coords 8) : qE8 (x + y) = qE8 x + qE8 y + b8 x y := by
   rw [qE8_eq, qE8_eq, qE8_eq, b8_eq]
   simp only [Pi.add_apply]
-  linear_combination (x 0 * y 0 + x 1 * y 1) * zmod3_three
+  linear_combination (x 0 * y 0 + x 1 * y 1) * three_eq_zero
 
 theorem qE8_neg (x : Coords 8) : qE8 (-x) = qE8 x := by
   rw [qE8_eq, qE8_eq]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerThreePart
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,16 +15,6 @@ open scoped commutatorElement
 section Bridge
 
 variable {G : Type*} [Group G]
-
-theorem comm_central {k : G} (hk : k ∈ center G) (n m : G) : ⁅k * n, m⁆ = ⁅n, m⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hk
-  rw [commutatorElement_def, commutatorElement_def]
-  have e : k * n * m * (k * n)⁻¹ * m⁻¹ = (k * (n * m * n⁻¹)) * k⁻¹ * m⁻¹ := by group
-  rw [e, ← h1 (n * m * n⁻¹)]
-  group
-
-theorem comm_central' {k : G} (hk : k ∈ center G) (n m : G) : ⁅n, k * m⁆ = ⁅n, m⁆ := by
-  rw [← commutatorElement_inv, comm_central hk, commutatorElement_inv]
 
 end Bridge
 
@@ -45,7 +38,7 @@ theorem lift_unique {π : H →* A6} (hker : π.ker ≤ center H) (hper : commut
     show γ ⁅g₁, g₂⁆ = ⁅g₁, g₂⁆
     obtain ⟨c₁, hc₁, e1⟩ : ∃ c ∈ center H, γ g₁ = c * g₁ := ⟨_, hk g₁, by group⟩
     obtain ⟨c₂, hc₂, e2⟩ : ∃ c ∈ center H, γ g₂ = c * g₂ := ⟨_, hk g₂, by group⟩
-    rw [map_commutatorElement, e1, e2, comm_central hc₁, comm_central' hc₂]
+    rw [map_commutatorElement, e1, e2, commutatorElement_central_mul_left hc₁, comm_central_mul_right hc₂]
   rw [hper] at hle
   exact hle (Subgroup.mem_top h)
 
@@ -184,7 +177,7 @@ theorem cover_card_cent {x : H} (hx : orderOf x = 3) :
     obtain ⟨h, rfl⟩ := hπ a
     rw [hΦ]
     simp [MulAut.conj_apply]
-  rw [← card_centralizer_singleton_equiv Φ (MulAut.conj x), hc]
+  rw [← card_centralizer_equiv Φ (MulAut.conj x), hc]
   exact card_centralizer_conj_of_orderOf_eq_three (cover_orderOf hker hc2 hx)
 
 include hAut hπ hker hc2 hper in

@@ -75,7 +75,7 @@ theorem exists_octStab_conj_koPerm (t : Fin 16) (ht : t ≠ 0) :
   · show m ∈ M24g
     exact mem_AutPerm_of_arr hok (tr_aut (t : ℕ) t.2)
   · exact smul_octad0_eq_of_arr hma (tr_stab (t : ℕ) t.2)
-  · refine perm_eq_of_hasArr (a := koArr t) ?_ (hasArr_permOfArr (koArr_ok t).1)
+  · refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (a := koArr t) ?_ (hasArr_permOfArr (koArr_ok t).1)
     rw [← hconj]
     exact hasArr_mul (hasArr_mul hma (hasArr_permOfArr (koArr_ok 1).1)) hmb
 

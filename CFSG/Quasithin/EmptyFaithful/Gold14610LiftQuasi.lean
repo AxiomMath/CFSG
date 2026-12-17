@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Gold14610LiftMaps
 public import CFSG.Quasithin.EmptyFaithful.Gold14610LiftSL2
 public import CFSG.Quasithin.Background.A3Structure313Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -23,12 +24,6 @@ theorem exists_sl2_of_case34 {X : Type} [Group X] (hcommon : A36Common X)
   · exact ⟨p, hp, by omega, A313.isSL2_quotient_of_natural hF hnat⟩
   · exact ⟨5, Nat.prime_five, by norm_num,
       IsSL2.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hF) h4.2.2.1⟩
-
-theorem two_ne_zero_zmod {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 this)
 
 theorem isQuasisimple_pCore_quotient (hloc : LocalSQTK G) (h36 : A36CoreForSQTKCat)
     (hI : pCoreOf 2 I ≠ ⊥) (hKc : K ∈ cComp I)
@@ -62,7 +57,7 @@ theorem isQuasisimple_pCore_quotient (hloc : LocalSQTK G) (h36 : A36CoreForSQTKC
         e₂.injective (by rw [hx1, map_one])
       have hx3 : e (QuotientGroup.mk' (CFSG.pCore 2 ↥K) x) ∈ CFSG.oddCore X :=
         (QuotientGroup.eq_one_iff _).mp hx2
-      refine ⟨Nat.card (CFSG.oddCore X), A312.odd_card_oddCore X, ?_⟩
+      refine ⟨Nat.card (CFSG.oddCore X), ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X, ?_⟩
       have h4 : (e (QuotientGroup.mk' (CFSG.pCore 2 ↥K) x)) ^ Nat.card (CFSG.oddCore X) = 1 := by
         have := pow_card_eq_one' (G := ↥(CFSG.oddCore X)) (x := ⟨_, hx3⟩)
         exact congrArg Subtype.val this

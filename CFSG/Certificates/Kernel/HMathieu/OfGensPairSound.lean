@@ -40,7 +40,7 @@ theorem okPair_of_mem : ∀ σ ∈ m24Pair, ∀ a b, HasArr σ a → HasArr σ�
   obtain ⟨hA, hY⟩ := mem_m24Pair.1 hσ
   have key : ∀ x, x < 2 ^ 24 → G6.permAct 24 σ dodecadE = Multiplicative.ofAdd (bvec 24 x) →
       permM a dodecadMask = x := fun x hx e =>
-    CFSG.Quasithin.H.Mathieu.bvec_inj (permM_lt ha _) hx
+    BvecLoop.bvec_inj (permM_lt ha _) hx
       (congrArg Multiplicative.toAdd ((permAct_dodecadE_of_arr ha rfl).symm.trans e))
   have ec : dodecadE * G6.allOnes 24 =
       Multiplicative.ofAdd (bvec 24 (dodecadMask ^^^ (2 ^ 24 - 1))) := by

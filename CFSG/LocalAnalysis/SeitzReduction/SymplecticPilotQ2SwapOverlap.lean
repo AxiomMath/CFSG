@@ -98,7 +98,7 @@ theorem perfectCore_spBlock_of_card_two [Finite K] [CharP K 2] (hK : Nat.card K 
     · rw [hcore]
       exact ψ.isSimpleGroup
     · rw [hcore]
-      exact F4Pilot.center_eq_bot_congr ψ.symm (alternatingGroup.center_eq_bot (by simp))
+      exact center_eq_bot_congr ψ.symm (alternatingGroup.center_eq_bot (by simp))
   ·
     have hq : CFSG.IsQuasisimple (spBlock K N) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (spBlockEquiv N)
@@ -116,10 +116,6 @@ theorem perfectCore_spBlock_of_card_two [Finite K] [CharP K 2] (hK : Nat.card K 
     · rw [hcore]
       exact hZ
     · rw [hperf, hcore]
-
-theorem card_compl_pair_planes {i j : Fin n} (hij : i ≠ j) :
-    (({i, j}ᶜ : Finset (Fin n))).card = n - 2 := by
-  rw [Finset.card_compl, Finset.card_pair hij, Fintype.card_fin]
 
 theorem perfectCore_modelToG_complSp_inf_centralizer_nsTorusSp {G : Type} [Group G] [Finite G]
     {L : Subgroup G} [Finite K] [CharP K 2] (hK : Nat.card K = 2) (e : L ≃* StatedSp n K)

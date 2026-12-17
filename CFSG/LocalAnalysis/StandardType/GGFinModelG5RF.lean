@@ -63,11 +63,6 @@ private theorem g5_mem_centralizer_conj {G : Type*} [Group G] (H : Subgroup G) (
       _ = Y * (x * k) * Y⁻¹ := by rw [h2]
       _ = (Y * x * Y⁻¹) * (Y * k * Y⁻¹) := by group
 
-private theorem g5_conj_conj_map {C : Type*} [Group C] (S : Subgroup C) (a : C) :
-    (S.map (MulAut.conj : C →* MulAut C)).map (MulAut.conj (MulAut.conj a)).toMonoidHom
-      = (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj : C →* MulAut C) :=
-  (Subgroup.map_map_conj S (MulAut.conj : C →* MulAut C) a).symm
-
 theorem ggG5_rf
     {t : StatedLieTag} {n f p : ℕ} [NeZero p] {ht : GGExcFive t} (hf : 1 ≤ f)
     (hp : p.Prime) (hp2 : p ≠ 2) (hreg : GGExcRegime p f) (F : GGLangFrame t p f ht) :

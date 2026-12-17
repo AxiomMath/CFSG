@@ -7,6 +7,7 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -32,26 +33,26 @@ theorem lceOk_reps {blk WT RT ST LVs : ℕ → ℕ}
   set H := Subgroup.closure ((fun j => bv gen (wWord (ST j)) (wLen (ST j))) '' {j | j < nS})
   set K := Subgroup.closure (gen '' {g | 2 * g < L})
   unfold CFSG.Certificates.LCE.lceOk at h
-  obtain ⟨hinv, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hwords, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨halive, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnC, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hle, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hper, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnorm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hrun, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hcov, hX1⟩ := (andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨halive, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnC, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hle, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hper, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnorm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hrun, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hcov, hX1⟩ := (Co1D.andB_iff _ _).1 h
   have hnC' : nC = nCl := Nat.eq_of_beq_eq_true hnC
   subst hnC'
   have hle' : nC ≤ 1048576 := Nat.le_of_ble_eq_true hle
-  have hnf': nf < 4294967296 := blt_true hnf
-  have hm' : 0 < m := blt_true hm
+  have hnf': nf < 4294967296 := lt_of_blt hnf
+  have hm' : 0 < m := lt_of_blt hm
   have hS0' : S0 = mkS 0 1 := Nat.eq_of_beq_eq_true hS0
   have hrun' := Nat.eq_of_beq_eq_true hrun
   have hS1' : S1 = mkS nf nC := Nat.eq_of_beq_eq_true hS1

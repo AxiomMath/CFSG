@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch7Faith
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem21Post
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -86,12 +87,12 @@ theorem lem12212Comp_of (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3) (hS : StabSimple
   have hTvNV : hH.Tv v ≤ Subgroup.normalizer (V : Set G) := hTv.1.trans hMvNV
   have hO2Lv : pCoreOf 2 (autOn (hH.Lv v) V) = ⊥ := by
     rw [eq_bot_iff, ← hO2]
-    refine pCoreOf_le_pCoreOf_of_normal (A4.autOn_mono le_sup_left) ?_
+    refine S1549D.pCoreOf_le_pCoreOf_of_normalizes (A4.autOn_mono le_sup_left) ?_
     rw [autOn_sup_eq_sup_autOn hLvNV hTvNV]
     exact sup_le Subgroup.le_normalizer
-      (autOn_le_normalizer_autOn hLvNV hTvNV (hTv.1.trans hMvN))
+      (autOn_le_normalizer hLvNV hTvNV (hTv.1.trans hMvN))
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
-    (pCoreOf_le_pCoreOf_of_normal (le_sup_left : L ≤ L ⊔ T)
+    (S1549D.pCoreOf_le_pCoreOf_of_normalizes (le_sup_left : L ≤ L ⊔ T)
       (sup_le Subgroup.le_normalizer hH.normalizes)).trans
       (Lem21Post.pCoreOf_sup_le_centralizer (hVT.trans le_sup_right) hred)
   have hsimple : IsSimpleGroup ↥(autOn (hH.Lv v) V) :=
@@ -107,7 +108,7 @@ theorem lem12212Comp_of (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3) (hS : StabSimple
   have hYL : Y ≤ L := hYLv.trans ((oTwoUpper_le _).trans inf_le_left)
   have hYNV : Y ≤ Subgroup.normalizer (V : Set G) := hYLv.trans hLvNV
   have haut : autOn Y V = autOn (hH.Lv v) V := by
-    rw [hY, autOn_perfectCore_eq hLvNV]
+    rw [hY, Vol2.Ch11.SecA.autOn_perfectCore hLvNV]
     exact hperf.symm
   have hmemY : ∀ y : ↥Y, A4.actionOn V Y hYNV y ∈ autOn (hH.Lv v) V := fun y => by
     rw [← haut]

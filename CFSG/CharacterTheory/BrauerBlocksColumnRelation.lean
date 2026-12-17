@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.NormalKernelBlockInfla
 public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterBasisDegreeSum
 public import CFSG.CharacterTheory.OddOrderBasics.Schur
 public import CFSG.CharacterTheory.Wreathed.AbelianQuotientTwists
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,11 +87,6 @@ theorem sum_classFinset_mul_character (data : FiniteComplexRepresentation G)
     (-(cg * data.character 1)) * hch'
 
 omit [Fintype G] in
-theorem sq_eq_one_of_isConj {σ x : G} (hσ : orderOf σ = 2) (hx : IsConj σ x) : x ^ 2 = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hx
-  rw [conj_pow, ← hσ, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
-
-omit [Fintype G] in
 theorem isConj_inv_of_mem_zpowers_mul {x y a : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
     (ha : a ∈ Subgroup.zpowers (x * y)) : IsConj a a⁻¹ := by
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -155,8 +151,8 @@ theorem nonreal_column_relation (blockLabel : basis.index) {π σ τ : G}
             finite_prime_primary_factorization (x * y) 2 Nat.prime_two
           have hconj : ¬ IsConj a π⁻¹ := by
             intro h
-            have h1 := isConj_inv_of_mem_zpowers_mul (sq_eq_one_of_isConj hσ hx)
-              (sq_eq_one_of_isConj hτ hy) ha
+            have h1 := isConj_inv_of_mem_zpowers_mul (pow_two_eq_one_of_isConj hσ hx)
+              (pow_two_eq_one_of_isConj hτ hy) ha
             have h2 := isConj_inv_inv h
             rw [inv_inv] at h2
             exact hπinv ((h2.symm.trans h1.symm).trans h)
@@ -306,9 +302,9 @@ theorem brauer_blocks_nonreal_involution_column_relation (principal : basis.inde
         rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
         exact hK
       have hf : (Nat.card K * 2 ^ m).factorization 2 = m := by
-        rw [Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ two_ne_zero), Finsupp.add_apply,
+        rw [Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ two_ne_zero), add_apply,
           Nat.factorization_eq_zero_of_not_dvd hKodd, zero_add, Nat.factorization_pow,
-          Finsupp.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self, mul_one]
+          smul_apply, smul_eq_mul, Nat.prime_two.factorization_self, mul_one]
       rw [Subgroup.index, hm, hcard, hf]
   ·
     have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' W).ker := by

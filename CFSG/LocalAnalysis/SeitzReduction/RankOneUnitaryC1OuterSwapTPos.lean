@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterSwapTBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,7 +69,7 @@ theorem false_of_conj_mem_U₁ {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ 
     exact hCcard
   set H := T.map (MulAut.conj c).toMonoidHom with hHdef
   have hCH : C ≤ H := fun z hz => hW.mem_map_of_commute hcT
-    (hW.le_S₂ (mem_sup_left (hL.U₁_le (mem_inf.mp hz).2)))
+    (hW.le_S₂ (Subgroup.mem_sup_left (hL.U₁_le (mem_inf.mp hz).2)))
     (mem_centralizer_singleton_iff.mp (mem_inf.mp hz).1)
   have hHcard := hW.card_map c
   have hle : Nat.card H ≤ Nat.card C := by
@@ -80,7 +81,7 @@ theorem false_of_conj_mem_U₁ {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ 
   refine hL.muOne_false_of_conj_mem_U₁ hS hc hW.mu hK hμ (g := c) (fun τ hτ => ?_) hx
   have h1 : c * τ * c⁻¹ ∈ H := ⟨τ, hτ, by simp⟩
   rw [← hCeq] at h1
-  exact mem_sup_left (hL.U₁_le (mem_inf.mp h1).2)
+  exact Subgroup.mem_sup_left (hL.U₁_le (mem_inf.mp h1).2)
 
 theorem card_le_of_comm_of_le_map {c : G} {B : Subgroup G}
     (hBH : B ≤ T.map (MulAut.conj c).toMonoidHom) (hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) :
@@ -113,7 +114,7 @@ theorem false_of_conj_mem_tw {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ sw
     rw [Commute.mul_pow hW.wt_comm.symm 2, hS.start.sq_eq_one, hW.w_sq, one_mul]
   have hw₁S : t * w ∉ szT₁ L T ⊔ zpowers t := fun hm => hW.w_not_mem (by
     rw [show w = t⁻¹ * (t * w) by group]
-    exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm)
   have hw₁V : ∀ r ∈ V, t * w * r * (t * w)⁻¹ = r⁻¹ := fun r hr => by
     rw [show t * w * r * (t * w)⁻¹ = t * (w * r * w⁻¹) * t⁻¹ by group, hW.w_cent r hr]
     exact hS.conf.inv r hr
@@ -124,8 +125,8 @@ theorem false_of_conj_mem_tw {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ sw
   have hWN : W ≤ normalizer (V : Set G) := hWT₁.trans (hL.muOne_T₁_le_normalizer hS)
   have hMab : ∀ a ∈ W ⊔ V, ∀ b ∈ W ⊔ V, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup hWN ha
-    obtain ⟨y', hy', r', hr', rfl⟩ := ncyc_exists_mul_of_mem_sup hWN hb
+    obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hWN ha
+    obtain ⟨y', hy', r', hr', rfl⟩ := gmh_exists_mul_of_mem_sup hWN hb
     have c1 := hL.muOne_T₁_comm hS (hWT₁ hy) hr'
     have c2 := hL.muOne_T₁_comm hS (hWT₁ hy') hr
     have c3 := hWab y hy y' hy'
@@ -179,8 +180,8 @@ theorem false_of_conj_mem_tw {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ sw
     exact (Commute.zpow_left (Commute.symm (hNx n hn)) k).eq
   have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxNorm) ha
-    obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxNorm) hb
+    obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxNorm) ha
+    obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxNorm) hb
     have e1 := hca a₂ ha₂ n₁ hn₁
     have e2 := hca a₁ ha₁ n₂ hn₂
     have e3 := hNab n₁ hn₁ n₂ hn₂

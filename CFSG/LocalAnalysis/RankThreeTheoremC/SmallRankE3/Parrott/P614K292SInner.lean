@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsForm
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsLifts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -88,7 +89,7 @@ theorem exists_isLiftAt_commutator [L.Normal] (M : LModel L π p f K ν) (g h : 
       MulAut.congr M.barEquiv.symm (centerDescend ↥L (MulAut.conjNormal w)) := by
     show MulAut.congr pkg.η.symm
       (MulAut.congr e (centerDescend ↥L (MulAut.conjNormal w))) = _
-    rw [he, congr_trans', congr_symm_congr]
+    rw [he, congr_trans_apply, congr_symm_congr]
   rw [hτ'] at hHeq
   refine ⟨H, hH, fun s t ht => ?_⟩
   rw [M.conj_eq_of_congr hHeq s]

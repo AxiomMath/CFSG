@@ -81,3 +81,20 @@ open CFSG.Sporadic.Th.Native
     c.2.1.size * Y.countP (pairTest n r s mx my c.1)).sum
 
 end CFSG.Sporadic.Schreier.Native
+
+end
+
+namespace CertificateChecks.KernelSporSch.J1
+open CFSG.KS
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier.Native
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KS.MulH.tblEqH_self (n : Nat) (T : Table) : tblEq n T T = true := by
+  unfold tblEq
+  rw [PK.mth_allIn_iff]
+  intro i _ _
+  exact beq_self_eq_true _
+
+end CertificateChecks.KernelSporSch.J1

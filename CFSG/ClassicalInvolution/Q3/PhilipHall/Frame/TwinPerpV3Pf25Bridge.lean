@@ -20,20 +20,6 @@ open CFSG.ClassicalInvolution.Balance.Bootstrap (trivialOnQuot)
 
 section Equiv
 
-theorem classicalInvolutionOddCore_map_equiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) :
-    (classicalInvolutionOddCore A).map e.toMonoidHom = classicalInvolutionOddCore B := by
-  apply le_antisymm
-  · exact le_sSup ⟨(inferInstance : (classicalInvolutionOddCore A).Normal).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]
-         exact CFSG.ComponentClassification.OddCore.odd_card A⟩
-  · have hle : (classicalInvolutionOddCore B).map e.symm.toMonoidHom ≤ classicalInvolutionOddCore A :=
-      le_sSup ⟨(inferInstance : (classicalInvolutionOddCore B).Normal).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]
-           exact CFSG.ComponentClassification.OddCore.odd_card B⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
-
 end Equiv
 
 section Bridge

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -14,19 +16,6 @@ open CFSG.Open
 open scoped MatrixGroups
 
 namespace CFSG.SignalizerFunctorTheorem.McBride
-
-private theorem exists_subgroup_card_two_mul {K : Type*} [Group K] [Finite K] [Nontrivial K]
-    (h2 : IsPGroup 2 K) : ∃ M : Subgroup K, Nat.card K = 2 * Nat.card M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := h2.exists_card_eq
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have h1 : Nat.card K = 1 := by simpa using hm
-    exact (Finite.one_lt_card (α := K)).ne' h1
-  obtain ⟨M, hM⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card (n := m - 1) Nat.prime_two
-    h2 (by rw [hm]; exact Nat.pow_le_pow_right (by norm_num) (Nat.sub_le m 1))
-  refine ⟨M, ?_⟩
-  rw [hm, hM, ← pow_succ', Nat.sub_add_cancel (Nat.pos_of_ne_zero hm0)]
 
 private theorem ker_eq_center_of_center_eq_bot {C J : Type*} [Group C] [Group J]
     (hJ : Subgroup.center J = ⊥) (ψ : C →* J) (hψ : Function.Surjective ψ)
@@ -198,7 +187,7 @@ private theorem false_of_sz_two_kernel
     ⟨⟨e1⟩⟩ | ⟨⟨e1⟩⟩
   ·
     have h60 : Nat.card (CFSG.Theory.Comparator.PSL2Model 2) = 60 := by
-      rw [NearSolvable.card_psl2_even (by norm_num)]
+      rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
       norm_num
     rw [Nat.card_congr e1.toEquiv, h60] at hcardJ
     omega

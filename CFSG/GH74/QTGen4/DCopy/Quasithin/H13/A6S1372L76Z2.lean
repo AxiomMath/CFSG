@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76Z2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76P4b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -90,7 +91,7 @@ theorem a319Hyp_of_even_F4 (hNS : ¬ LieModel G .PSp 3 2 1)
     exact Subtype.ext hκ
   have hrange : (q.comp (K.subgroupOf H).subtype).range = Kh := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  obtain ⟨ψ₁, hψ₁⟩ := A6L76Z.exists_hom_range _ ψ₀ hle
+  obtain ⟨ψ₁, hψ₁⟩ := exists_hom_range _ ψ₀ hle
   set ψ : ↥Kh →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) :=
     ψ₁.comp (MulEquiv.subgroupCongr hrange).symm.toMonoidHom with hψ
   have hψmk : ∀ (x : ↥(K.subgroupOf H)) (hx : q x ∈ Kh), ψ ⟨q x, hx⟩ = ψ₀ x := fun x hx =>
@@ -198,7 +199,7 @@ theorem lem1376L1KSmallEven_of_F4 (hF : A318Facts)
     ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) with hKt
   obtain ⟨F, _, _, hF2, π₀, hR⟩ := id hSL
   set π : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) →* ↥Kt := π₀ with hπ
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR
   obtain ⟨hπs, hKU, β, hβs, hβk, hβe⟩ := A6L76Z.natRealizes_clean (π := π) hR
 
   obtain ⟨ω, hω3, hω1⟩ := R3c.exists_cube_root_of_card_two_pow hn hF2

@@ -2,30 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
 public import CFSG.RankThree.PartOne.KF.LayerGen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.SeitzReduction.F4Pilot
 
 open Subgroup CFSG.Blueprint.Chevalley
-
-theorem mul_mul_inv_mul_inv_eq_of_commute {G : Type*} [Group G] {y₁ y₂ d₁ d₂ : G}
-    (hy : Commute y₁ y₂) (h₁₁ : Commute y₁ d₁) (h₁₂ : Commute y₁ d₂) (h₂₁ : Commute y₂ d₁)
-    (h₂₂ : Commute y₂ d₂) :
-    y₁ * d₁ * (y₂ * d₂) * (y₁ * d₁)⁻¹ * (y₂ * d₂)⁻¹ = d₁ * d₂ * d₁⁻¹ * d₂⁻¹ := by
-  have e1 : y₁ * d₁ * (y₂ * d₂) = y₁ * y₂ * (d₁ * d₂) := h₂₁.symm.mul_mul_mul_comm y₁ d₂
-  have e2 : y₂ * d₂ * (y₁ * d₁) = y₂ * y₁ * (d₂ * d₁) := h₁₂.symm.mul_mul_mul_comm y₂ d₁
-  have hY : Commute (y₁ * y₂) (d₁ * d₂ * (d₂ * d₁)⁻¹) := by
-    have h1 : Commute (y₁ * y₂) d₁ := h₁₁.mul_left h₂₁
-    have h2 : Commute (y₁ * y₂) d₂ := h₁₂.mul_left h₂₂
-    exact (h1.mul_right h2).mul_right (h2.mul_right h1).inv_right
-  calc y₁ * d₁ * (y₂ * d₂) * (y₁ * d₁)⁻¹ * (y₂ * d₂)⁻¹
-      = (y₁ * d₁ * (y₂ * d₂)) * (y₂ * d₂ * (y₁ * d₁))⁻¹ := by group
-    _ = (y₁ * y₂) * (d₁ * d₂ * (d₂ * d₁)⁻¹) * (y₁ * y₂)⁻¹ := by
-        rw [e1, e2, ← hy.eq]
-        group
-    _ = d₁ * d₂ * (d₂ * d₁)⁻¹ := by rw [hY.eq, mul_inv_cancel_right]
-    _ = d₁ * d₂ * d₁⁻¹ * d₂⁻¹ := by group
 
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {X : Subgroup (adjointGroup .F4 K)}
@@ -58,7 +41,7 @@ theorem commutator_mem_C3Levi_of_mem_centralizer_nonsplit
   have hy : Commute y₁ y₂ := (Subgroup.mem_centralizer_iff.1 (hXX hy₂) y₁ hy₁)
   have hc : ∀ {y d : adjointGroup .F4 K}, y ∈ X → d ∈ C3Levi K → Commute y d := fun hy hd =>
     commute_of_mem_highestRootRankOne_of_mem_C3Levi (hXJ hy) hd
-  rw [mul_mul_inv_mul_inv_eq_of_commute hy (hc hy₁ hd₁) (hc hy₁ hd₂) (hc hy₂ hd₁) (hc hy₂ hd₂)]
+  rw [commutatorElement_eq_of_commute hy (hc hy₁ hd₁) (hc hy₁ hd₂) (hc hy₂ hd₁) (hc hy₂ hd₂)]
   exact mul_mem (mul_mem (mul_mem hd₁ hd₂) (inv_mem hd₁)) (inv_mem hd₂)
 
 theorem inSubgroup_layer_inf_centralizer_nonsplit {G : Type} [Group G] {L : Subgroup G}

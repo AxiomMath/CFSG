@@ -77,7 +77,7 @@ theorem card_conjOrbit_mul_card_stab (L : Subgroup G) (z : G) :
   exact hcard
 
 omit [Finite G] in
-private lemma mem_sylow_smul_iff {p : ℕ} {P : Sylow p G} {g y : G} :
+public lemma mem_sylow_smul_iff {p : ℕ} {P : Sylow p G} {g y : G} :
     y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G) := by
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
   constructor
@@ -150,7 +150,7 @@ theorem maximal_pSubgroup_of_normalizer_le {p : ℕ} [Fact p.Prime] {P C K : Sub
     exact le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hPQ
   have : Group.IsNilpotent Q := IsPGroup.isNilpotent hQ
   obtain ⟨y, hyN, hyP⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hPQ, Subgroup.mem_subgroupOf] at hyN
   have hyP' : (y : G) ∉ P := fun h => hyP (Subgroup.mem_subgroupOf.mpr h)
   have hPR : P ≤ Subgroup.normalizer (P : Set G) ⊓ Q := le_inf Subgroup.le_normalizer hPQ
@@ -203,7 +203,7 @@ theorem exists_normal_of_card_mul {p m : ℕ} [Fact p.Prime] (hpm : ¬ p ∣ m)
   have hp1 : p.Prime := Fact.out
   have hm0 : m ≠ 0 := fun h => hpm (h ▸ dvd_zero p)
   have hfact : (Nat.card G).factorization p = 1 := by
-    rw [hcard, Nat.factorization_mul hp1.ne_zero hm0, Finsupp.add_apply, hp1.factorization_self,
+    rw [hcard, Nat.factorization_mul hp1.ne_zero hm0, add_apply, hp1.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd hpm, add_zero]
   have hcardP : Nat.card (P : Subgroup G) = p := by
     rw [Sylow.card_eq_multiplicity, hfact, pow_one]

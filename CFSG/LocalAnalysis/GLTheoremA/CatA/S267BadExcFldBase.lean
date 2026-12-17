@@ -6,6 +6,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.RankThree.Chevalley.SteinbergCFERootSL2Traces
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneEInnerRoots
 public import CFSG.GH74.GLS.IVK.L2.TorusMatrices
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -20,51 +22,6 @@ section SL2
 
 variable {L : Type} [Field L]
 
-theorem uSL_pow (s : L) (n : ℕ) : uSL s ^ n = uSL ((n : L) * s) := by
-  induction n with
-  | zero =>
-    refine Subtype.ext ?_
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-  | succ n ih =>
-    rw [pow_succ, ih]
-    refine Subtype.ext ?_
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two];
-      ring
-
-theorem HSL_pow (c : Lˣ) (n : ℕ) : HSL c ^ n = HSL (c ^ n) := by
-  induction n with
-  | zero =>
-    refine Subtype.ext ?_
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_HSL]
-  | succ n ih =>
-    rw [pow_succ, ih]
-    refine Subtype.ext ?_
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-        pow_succ]; ring
-
-theorem HSL_one : HSL (1 : Lˣ) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_HSL]
-
-theorem inv_mul_mul_pow_eq {G : Type*} [Group G] (Q A : G) (n : ℕ) :
-    (Q⁻¹ * A * Q) ^ n = Q⁻¹ * A ^ n * Q := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, pow_succ]; group
-
-theorem HSL_neg_one_mul_comm (g : SL2 L) : HSL (-1) * g = g * HSL (-1) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem exists_conj_eq_HSL_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpL : (p : L) ≠ 0) {A : SL2 L} (hAp : A ^ p = 1) (hA1 : A ≠ 1) :
     ∃ (P : SL2 L) (c : Lˣ), c ^ p = 1 ∧ c ≠ 1 ∧ c ^ 2 ≠ 1 ∧ P⁻¹ * A * P = HSL c := by
@@ -76,7 +33,7 @@ theorem exists_conj_eq_HSL_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : p.Prime
     exact h1
   obtain ⟨Q, hQ⟩ := exists_conj_lower_eq_zero_of_isAlgClosed A
   set M := Q⁻¹ * A * Q with hM
-  have hMp : M ^ p = 1 := by rw [hM, inv_mul_mul_pow_eq, hAp, mul_one, inv_mul_cancel]
+  have hMp : M ^ p = 1 := by rw [hM, Wreathed.BrauerWong.inv_conj_pow, hAp, mul_one, inv_mul_cancel]
   have hM1 : M ≠ 1 := fun h => hA1 (by
     have : A = Q * M * Q⁻¹ := by rw [hM]; group
     rw [this, h, mul_one, mul_inv_cancel])
@@ -97,12 +54,12 @@ theorem exists_conj_eq_HSL_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : p.Prime
         · exact Or.inl (Units.ext (by simpa using sub_eq_zero.1 h))
         · exact Or.inr (Units.ext (by simpa using eq_neg_of_add_eq_zero_left h))
       rcases ha' with h1 | h1
-      · rw [h1, HSL_one]
+      · rw [h1, LieType.Chevalley.HSL_one]
         exact Commute.one_left _
       · rw [h1]
-        exact HSL_neg_one_mul_comm _
+        exact ClassicalInvolution.ModelFacts.E7Model.HSL_neg_one_mul _
     have h1 := hMp
-    rw [hMe, hcomm.mul_pow, HSL_pow, uSL_pow] at h1
+    rw [hMe, hcomm.mul_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, ComponentClassification.ExcSelector.uSL_pow] at h1
     have hap : a ^ p = 1 := by
       have := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L) 0 0) h1
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, coe_HSL,
@@ -110,13 +67,13 @@ theorem exists_conj_eq_HSL_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : p.Prime
       simp at this
       exact Units.ext (by simpa using this)
     have hs0 : s = 0 := by
-      rw [hap, HSL_one, one_mul] at h1
+      rw [hap, LieType.Chevalley.HSL_one, one_mul] at h1
       have := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L) 0 1) h1
       simp only [coe_uSL, Matrix.SpecialLinearGroup.coe_one] at this
       have hps : (p : L) * s = 0 := by simpa using this
       exact (mul_eq_zero.1 hps).resolve_left hpL
     apply hM1
-    rw [hMe, hsq a hap ha2, hs0, HSL_one, one_mul]
+    rw [hMe, hsq a hap ha2, hs0, LieType.Chevalley.HSL_one, one_mul]
     refine Subtype.ext ?_
     ext i j
     fin_cases i <;> fin_cases j <;> simp [coe_uSL]
@@ -152,16 +109,16 @@ theorem exists_conj_eq_HSL_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : p.Prime
     fin_cases i <;> fin_cases j <;>
       simp [coe_HSL, coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
         hc]
-  have hDp : D ^ p = 1 := by rw [hD, inv_mul_mul_pow_eq, hAp, mul_one, inv_mul_cancel]
+  have hDp : D ^ p = 1 := by rw [hD, Wreathed.BrauerWong.inv_conj_pow, hAp, mul_one, inv_mul_cancel]
   have hcp : c ^ p = 1 := by
-    rw [hDc, HSL_pow] at hDp
+    rw [hDc, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units] at hDp
     have := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L) 0 0) hDp
     simp [coe_HSL] at this
     exact Units.ext (by simpa using this)
   have hc1 : c ≠ 1 := by
     intro h1
     apply hA1
-    have hD1 : D = 1 := by rw [hDc, h1, HSL_one]
+    have hD1 : D = 1 := by rw [hDc, h1, LieType.Chevalley.HSL_one]
     have : A = P * D * P⁻¹ := by rw [hD]; group
     rw [this, hD1, mul_one, mul_inv_cancel]
   exact ⟨P, c, hcp, hc1, fun h2 => hc1 (hsq c hcp h2), hDc⟩
@@ -227,10 +184,10 @@ theorem centralizer_rootSL2_highRoot_le (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E
     rfl
   have hPt : ρ P * rootDiagUnit τ (Pi.mulSingle (highNode τ) (-1 : Lˣ)) =
       rootDiagUnit τ (Pi.mulSingle (highNode τ) (-1 : Lˣ)) * ρ P := by
-    rw [htL, ← map_mul, ← map_mul, HSL_neg_one_mul_comm]
+    rw [htL, ← map_mul, ← map_mul, ClassicalInvolution.ModelFacts.E7Model.HSL_neg_one_mul]
   have hft : baseChangeGL f (rootDiagUnit τ (Pi.mulSingle (highNode τ) (-1 : Kˣ))) =
       rootDiagUnit τ (Pi.mulSingle (highNode τ) (-1 : Lˣ)) := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     by_cases h : i = highNode τ

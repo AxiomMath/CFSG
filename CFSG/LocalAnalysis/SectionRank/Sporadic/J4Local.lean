@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2

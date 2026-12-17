@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataSplitBits
 public import Certificates.Certificate25150
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -10,10 +11,10 @@ namespace CFSG.EvenSporadicStandard.J4Std.DataSplit
 open CFSG.Sporadic.J4.QT Matrix
 
 theorem chkRel_true : chkRel = true :=
-  (Bool.and_eq_true_iff.1 Certificates.certificate25150).1
+  (Bool.and_eq_true_iff.1 chkSplit_true).1
 
 theorem chkDual_true : chkDual = true :=
-  (Bool.and_eq_true_iff.1 Certificates.certificate25150).2
+  (Bool.and_eq_true_iff.1 chkSplit_true).2
 
 @[expose] def toMat (X : List ℕ) : Mat := maskMatrix F2 (fun i => X.getD i 0)
 
@@ -25,18 +26,13 @@ theorem chkDual_true : chkDual = true :=
 
 @[expose] def splitWordsF (r : Fin 5) : List (Fin 6) := splitWords.getD r []
 
-theorem getD_range_map {α : Type*} (f : ℕ → α) (d : α) {n i : ℕ} (hi : i < n) :
-    ((List.range n).map f).getD i d = f i := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi)]
-  simp
-
 theorem toMat_apply (X : List ℕ) (i j : Fin 11) :
     toMat X i j = vecOfMask (X.getD i 0) j := rfl
 
 theorem toMat_pMul (X Y : List ℕ) : toMat (pMul X Y) = toMat X * toMat Y := by
   ext i j
   have h1 : (pMul X Y).getD i 0 = rowsXor (fun j => Y.getD j 0) 11 (X.getD i 0) :=
-    getD_range_map (fun i => rowsXor (fun j => Y.getD j 0) 11 (X.getD i 0)) 0 i.2
+    getD_map_range (fun i => rowsXor (fun j => Y.getD j 0) 11 (X.getD i 0)) 0 i.2
   have h2 := congrFun (vecOfMask_rowsXor (fun j => Y.getD j 0) (X.getD i 0)) j
   rw [toMat_apply, h1, h2]
   rfl
@@ -44,13 +40,13 @@ theorem toMat_pMul (X Y : List ℕ) : toMat (pMul X Y) = toMat X * toMat Y := by
 theorem toMat_pAdd (X Y : List ℕ) : toMat (pAdd X Y) = toMat X + toMat Y := by
   ext i j
   have h1 : (pAdd X Y).getD i 0 = X.getD i 0 ^^^ Y.getD i 0 :=
-    getD_range_map (fun i => X.getD i 0 ^^^ Y.getD i 0) 0 i.2
+    getD_map_range (fun i => X.getD i 0 ^^^ Y.getD i 0) 0 i.2
   rw [toMat_apply, h1, vecOfMask_xor]
   rfl
 
 theorem toMat_pOne : toMat pOne = 1 := by
   ext i j
-  have h1 : pOne.getD i 0 = 2 ^ (i : ℕ) := getD_range_map (2 ^ ·) 0 i.2
+  have h1 : pOne.getD i 0 = 2 ^ (i : ℕ) := getD_map_range (2 ^ ·) 0 i.2
   rw [toMat_apply, h1, Matrix.one_apply]
   simp only [vecOfMask, Nat.testBit_two_pow]
   by_cases h : (i : ℕ) = j
@@ -71,7 +67,7 @@ theorem toMat_pZero : toMat pZero = 0 := by
 
 theorem toMat_pLetter (k : Fin 6) : toMat (pLetter k) = Amat k := by
   ext i j
-  have h1 : (pLetter k).getD i 0 = letterRow (letterOf k) i := getD_range_map _ 0 i.2
+  have h1 : (pLetter k).getD i 0 = letterRow (letterOf k) i := getD_map_range _ 0 i.2
   rw [toMat_apply, h1]
   rfl
 

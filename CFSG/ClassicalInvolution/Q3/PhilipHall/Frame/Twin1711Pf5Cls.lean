@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5ClsData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Cov
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5R4
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Sp6Cover.Glue
 
 public section
 
@@ -149,7 +151,7 @@ theorem qYc_zY : qYc zY = 1 := by
 theorem card_ker_qY : Nat.card qYc.ker = 2 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup qYc.ker
   have h2 := Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective qYc qYc_surjective).toEquiv
-  rw [card_ySub, h2] at h1
+  rw [CertificateChecks.KernelSp6Cover.card_Y, h2] at h1
   have h3 : Nat.card ModSp0 = 1451520 := card_co3X36
   rw [h3] at h1
   omega

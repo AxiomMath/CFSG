@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.OneBasics
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 public import CFSG.RankThree.PartTwo.Sec20.OneFrontierCleanStatements
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -81,13 +82,13 @@ theorem map_autIn_le_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.Item18
   rw [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply,
     MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
   apply Subtype.ext
-  rw [Sec4.normalizerMonoidHom_apply_coe, quotientRestrictEquiv_apply,
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, quotientRestrictEquiv_apply,
     quotientRestrictEquiv_apply]
   have hval : (⟨((A ⊓ L).normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w : G),
       hBL ((A ⊓ L).normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w).2⟩ : ↥L) =
       b * m * ⟨w, hBL w.2⟩ * (b * m)⁻¹ := by
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   rw [hval, map_mul, map_mul, map_mul, map_mul, map_mul, map_inv, map_mul, ho1, mul_one]
 
@@ -102,7 +103,7 @@ theorem hasSection_autIn_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.It
     rw [Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective,
       card_map_inf_of_hyp201One h1812 h184 h]
   obtain ⟨q⟩ := KFacts.L34.nonempty_automizer_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two hBb'
+    card_galoisField_two_two hBb'
   let qB : Sec4.autIn ⊤ Bb ≃* QuaternionGroup 2 :=
     (KFacts.L34.automizerEquivAutIn Bb).symm.trans
       ((CFSG.RankThree.Asc83Table.automizerCongr e' Bb).trans q)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowSFacts
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -23,11 +25,6 @@ theorem eq_one_or_zero_of_eq_smul {M : Type} [AddCommGroup M] [Module k M] (c : 
   rcases smul_eq_zero.mp h1 with h2 | h2
   · exact Or.inl (sub_eq_zero.mp h2).symm
   · exact Or.inr h2
-
-theorem vec2_ext {R : Type} {u w : Fin 2 → R} (h0 : u 0 = w 0) (h1 : u 1 = w 1) : u = w := by
-  funext i; fin_cases i
-  · exact h0
-  · exact h1
 
 theorem upper_comm [Nontrivial E] (T : (Fin 2 → E) →ₗ[k] (Fin 2 → E))
     (hinj : Function.Injective T)
@@ -97,7 +94,7 @@ theorem commutant_V [Nontrivial E] (T : (Fin 2 → E) →ₗ[k] (Fin 2 → E))
     have e : ![v 0 + x * v 1, v 1] = v + ![x * v 1, 0] := by
       ext i; fin_cases i <;> simp
     rw [e, map_add] at h
-    refine vec2_ext ?_ ?_
+    refine planeVec_ext ?_ ?_
     · have := congrFun h 0
       simp only [Pi.add_apply, Matrix.cons_val_zero] at this ⊢
       linear_combination this
@@ -110,7 +107,7 @@ theorem commutant_V [Nontrivial E] (T : (Fin 2 → E) →ₗ[k] (Fin 2 → E))
     have e : ![v 0, x * v 0 + v 1] = v + ![0, x * v 0] := by
       ext i; fin_cases i <;> simp [add_comm]
     rw [e, map_add] at h
-    refine vec2_ext ?_ ?_
+    refine planeVec_ext ?_ ?_
     · have := congrFun h 0
       simp only [Pi.add_apply, Matrix.cons_val_zero] at this ⊢
       linear_combination this
@@ -219,13 +216,6 @@ section Transport
 
 variable {k : Type} [Field k] (ν : kˣ) {m : ℕ}
   (Ψ : (Fin 2 → extension (ν : k)) ≃ₗ[k] (Fin m → k))
-
-theorem gl_scalar_mulVec (c : kˣ) (v : Fin m → k) :
-    ((GeneralLinearGroup.scalar (Fin m) c : GL (Fin m) k) : Matrix (Fin m) (Fin m) k) *ᵥ v =
-      (c : k) • v := by
-  rw [GeneralLinearGroup.coe_scalar, scalar_apply]
-  ext i
-  simp [mulVec_diagonal]
 
 theorem transport_apply (B : GL (Fin m) k) (h : GL (Fin 2) (extension (ν : k))) (c : kˣ)
     (hB : B * rowSPi ν Ψ h = GeneralLinearGroup.scalar (Fin m) c * rowSPi ν Ψ h * B)
@@ -337,7 +327,7 @@ theorem exists_mul_of_normalizes [Nontrivial (extension (ν : k))] (B : GL (Fin 
   rw [rowSTrans_apply, LinearEquiv.apply_symm_apply] at h1
   apply Ψ.symm.injective
   rw [LinearEquiv.symm_apply_apply, h1]
-  refine vec2_ext ?_ ?_ <;> simp
+  refine planeVec_ext ?_ ?_ <;> simp
 
 end Normalizer
 
@@ -362,7 +352,7 @@ theorem rowS_commutant (hν : ¬ IsSquare (ν : k)) (h2 : (2 : k) ≠ 0) (B : GL
     have h1 : ∀ w : Fin 4 → k, (B : Matrix (Fin 4) (Fin 4) k) *ᵥ
         ((B : Matrix (Fin 4) (Fin 4) k) *ᵥ w) = (c : k) • w := by
       intro w
-      rw [mulVec_mulVec, ← Units.val_mul, ← sq, hc, RowSComm.gl_scalar_mulVec]
+      rw [mulVec_mulVec, ← Units.val_mul, ← sq, hc, gl_scalar_mulVec]
     set u : Fin 2 → extension (ν : k) := fun _ => 1 with hu
     have h2' := h1 (Ψ u)
     simp only [hc0, LinearEquiv.symm_apply_apply] at h2'
@@ -375,12 +365,12 @@ theorem rowS_commutant (hν : ¬ IsSquare (ν : k)) (h2 : (2 : k) ≠ 0) (B : GL
   · refine ⟨x, Or.inl ?_⟩
     apply eq_of_mulVec_eq
     intro w
-    rw [hc0, RowSComm.gl_scalar_mulVec, hx, algebraMap_smul, map_smul,
+    rw [hc0, gl_scalar_mulVec, hx, algebraMap_smul, map_smul,
       LinearEquiv.apply_symm_apply]
   · refine ⟨x, Or.inr ?_⟩
     apply eq_of_mulVec_eq
     intro w
-    rw [hc0, Units.val_mul, ← mulVec_mulVec, RowSComm.rowSU_mulVec, RowSComm.gl_scalar_mulVec, hx,
+    rw [hc0, Units.val_mul, ← mulVec_mulVec, RowSComm.rowSU_mulVec, gl_scalar_mulVec, hx,
       mul_smul, algebraMap_smul, map_smul]
 
 end Commutant

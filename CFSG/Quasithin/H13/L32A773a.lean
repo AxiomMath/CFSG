@@ -19,35 +19,6 @@ structure Ctx73 (G : Type) [Group G] [Finite G] (T L V : Subgroup G) (l₀ : G) 
   l71 : Lemma14_7_71
   uα : (pCoreOf 2 (hz T V)).relIndex (conjSub l₀ (fsuU T V) ⊔ pCoreOf 2 (hz T V)) = 2
 
-omit [Finite G] in
-theorem mem_normalizer_conjClosure_of {Z H : Subgroup G} {t : G}
-    (hZ : t ∈ Subgroup.normalizer (Z : Set G)) (hH : t ∈ Subgroup.normalizer (H : Set G)) :
-    t ∈ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (Z : Set G) →
-      g ∈ Subgroup.normalizer (H : Set G) →
-      ∀ x ∈ conjClosure Z H, g * x * g⁻¹ ∈ conjClosure Z H := by
-    intro g hgZ hgH x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hx
-      have e : g * (h * z * h⁻¹) * g⁻¹ = (g * h * g⁻¹) * (g * z * g⁻¹) * (g * h * g⁻¹)⁻¹ := by
-        group
-      rw [e]
-      exact mem_conjClosure ((Subgroup.mem_normalizer_iff.mp hgH h).mp hh)
-        ((Subgroup.mem_normalizer_iff.mp hgZ z).mp hz)
-    | one => simp
-    | mul a b _ _ iha ihb =>
-      rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
-      exact mul_mem iha ihb
-    | inv a _ iha =>
-      rw [show g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ by group]
-      exact inv_mem iha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key t hZ hH x, fun hx => ?_⟩
-  have := key t⁻¹ (inv_mem hZ) (inv_mem hH) _ hx
-  simpa [mul_assoc] using this
-
 theorem perm5_no_comm_invol : ∀ c n : Equiv.Perm (Fin 5), c ^ 3 = 1 → c ≠ 1 → n ^ 2 = 1 →
     n ≠ 1 → Equiv.Perm.sign n = 1 → n * c ≠ c * n := by
   decide +kernel
@@ -58,7 +29,7 @@ variable {T L V : Subgroup G} {l₀ : G} (C : Ctx73 G T L V l₀)
 include C
 
 theorem T_le_normalizer_sL : T ≤ Subgroup.normalizer (sL T L V : Set G) := fun _ ht =>
-  mem_normalizer_conjClosure_of
+  mem_normalizer_conjClosure_ch62
     (le_normalizer_conjClosure V _ (C.hF.T_normalizes_V₁ ht)) (C.hyp.normalizes C.h13322 ht)
 
 theorem l1T_le_normalizer_sL :
@@ -115,7 +86,7 @@ theorem sup_eq_R1 :
       (pCoreOf_le 2 _).trans (sup_le hL1H hTH)
     have hQ1 : ∀ y (hy : y ∈ hz T V), φ ⟨y, hy⟩ = 1 ↔ y ∈ pCoreOf 2 (hz T V) := by
       intro y hy
-      rw [← MonoidHom.mem_ker, hk, ← mem_pCoreOf_iff']
+      rw [← MonoidHom.mem_ker, hk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
     obtain ⟨s, hs1, hs2⟩ : ∃ s ∈ sL T L V ⊔ pCoreOf 2 (hz T V), s ∉ pCoreOf 2 (hz T V) := by
       by_contra hc
       push Not at hc
@@ -138,11 +109,11 @@ theorem sup_eq_R1 :
     have hxS : x ∈ Subgroup.normalizer (sL T L V : Set G) := le_normalizer_conjClosure _ _ hxL
     have hxsup : x ∈ Subgroup.normalizer
         ((sL T L V ⊔ pCoreOf 2 (hz T V) : Subgroup G) : Set G) := by
-      rw [← conjSub_eq_self_iff, conjSub, Subgroup.map_sup,
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub, Subgroup.map_sup,
         show (sL T L V).map (MulAut.conj x).toMonoidHom = sL T L V from
-          conjSub_eq_self_iff.mpr hxS,
+          ASVolI.burnsideF437_conjSub_eq_iff.mpr hxS,
         show (pCoreOf 2 (hz T V)).map (MulAut.conj x).toMonoidHom = pCoreOf 2 (hz T V) from
-          conjSub_eq_self_iff.mpr hxQH]
+          ASVolI.burnsideF437_conjSub_eq_iff.mpr hxQH]
     have hcard : Nat.card ↥(sL T L V ⊔ pCoreOf 2 (hz T V)) =
         2 * Nat.card ↥(pCoreOf 2 (hz T V)) := by
       have := Subgroup.relIndex_mul_card (pCoreOf 2 (hz T V)) (sL T L V ⊔ pCoreOf 2 (hz T V))

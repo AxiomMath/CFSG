@@ -67,8 +67,8 @@ theorem false_of_d4_four {C : XCtx p f (𝒞 K) z}
   obtain ⟨h1tq, h1cl, R₁, hR₁, himg₁, r₁, hr₁R, hm₁, hr₁⟩ := hN i₁
   obtain ⟨h2tq, h2cl, R₂, hR₂, himg₂, r₂, hr₂R, hm₂, hr₂⟩ := hN i₂
   set m : G := g⁻¹ * z * g with hmdef
-  have hmsq : m * m = 1 := (isCentralInvolution_of_isClassicalMember h0cl).sq
-  have hm1 : m ≠ 1 := (isCentralInvolution_of_isClassicalMember h0cl).ne_one
+  have hmsq : m * m = 1 := (IsClassicalMember.isCentralInvolution h0cl).sq
+  have hm1 : m ≠ 1 := (IsClassicalMember.isCentralInvolution h0cl).ne_one
   have hi₀ := isInvIn_of_psi_eq hb hR₀ hr₀R hm₀ hmsq hm1 hr₀
   have hi₁ := isInvIn_of_psi_eq hb hR₁ hr₁R hm₁ hmsq hm1 hr₁
   have hi₂ := isInvIn_of_psi_eq hb hR₂ hr₂R hm₂ hmsq hm1 hr₂
@@ -84,8 +84,8 @@ theorem false_of_d4_four {C : XCtx p f (𝒞 K) z}
   obtain ⟨n₃, hn₃⟩ := C.hΩ.classical N₃ hN₃.1
   have hn₃E : n₃ ∈ exactCore z N₃ := C.involution_mem_exactCore hN₃ hn₃
   have hn₃C : n₃ ∈ Subgroup.centralizer ({z} : Set G) := C.involution_mem_centralizer hN₃ hn₃
-  have hn₃2 : n₃ * n₃ = 1 := (isCentralInvolution_of_isClassicalMember hn₃).sq
-  have hn₃1 : n₃ ≠ 1 := (isCentralInvolution_of_isClassicalMember hn₃).ne_one
+  have hn₃2 : n₃ * n₃ = 1 := (IsClassicalMember.isCentralInvolution hn₃).sq
+  have hn₃1 : n₃ ≠ 1 := (IsClassicalMember.isCentralInvolution hn₃).ne_one
   obtain ⟨x, hxR, hx⟩ : oddQuotMk z ⟨n₃, hn₃C⟩ ∈ R₃.map (C.psi b) :=
     himg₃ ▸ oddQuotMk_mem_modOdd hn₃E hn₃C
   have hxinv := isInvIn_of_psi_eq hb hR₃ hxR hn₃C hn₃2 hn₃1 hx
@@ -129,7 +129,7 @@ theorem false_of_d4_four {C : XCtx p f (𝒞 K) z}
   have hR₃eq : ∀ {R : Subgroup (compModel C.D b).K} (hR : R ∈ fundamentalSubgroups (C.D.tag b)
       (compModel C.D b).D), modOdd z (exactCore z (N j)) = R.map (C.psi b) → R₃ = R := by
     intro R hR himg
-    refine Asc77.ih8_eq_of_map_eq (C.psi b) (C.psi_ker b) ?_ ?_ ?_
+    refine RouteD.eq_of_map_eq_of_perfect (C.psi b) (C.psi_ker b) ?_ ?_ ?_
     · exact ModelFacts.fundPerfect_core (C.D.tag b) (C.D.rank b) p (C.D.exp b) C.hp
         (C.D.isFundTag b) (C.D.admissible b) (C.four_le b hbD4) R₃ hR₃
     · exact ModelFacts.fundPerfect_core (C.D.tag b) (C.D.rank b) p (C.D.exp b) C.hp

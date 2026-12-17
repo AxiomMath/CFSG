@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PLayer
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -14,16 +15,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 variable {K : Type} [Field K] [Finite K]
 
 
-theorem isCyclic_ringEquiv' : IsCyclic (K ≃+* K) := by
-  let p := ringChar K
-  have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
-  let : Algebra (ZMod p) K := ZMod.algebra K p
-  exact (CFSG.Semidihedral.FixedFieldData.primeFieldAutEquiv p K).isCyclic.mpr inferInstance
-
 theorem aut_cube_cases {σ τ : K ≃+* K} (hσ : σ ^ 3 = 1) (hτ : τ ^ 3 = 1) (hσ1 : σ ≠ 1) :
     τ = 1 ∨ τ = σ ∨ τ = σ ^ 2 := by
   classical
-  have := isCyclic_ringEquiv' (K := K)
+  have := isCyclic_ringAut (K := K)
   have : Fintype (K ≃+* K) := Fintype.ofFinite _
   have hle := IsCyclic.card_pow_eq_one_le (α := K ≃+* K) (n := 3) (by norm_num)
   by_contra hne
@@ -133,24 +128,24 @@ theorem fieldpair_stable {y b : MulAut ↥(adjointGroup Tag.D4 K)} (hy3 : y ^ 3 
     fun f g σf σg laf lag h3 h1 hrf ε hε hrg hf hg =>
       card_pow_le_of_pair h3 h1 laf lag hrf hε hrg hA0 hf hg
   have hy_triv : εy = 0 → ∀ k δ, lay.r k δ = δ := fun h k δ => Subtype.ext (by
-    rw [hry, h, mul_zero, pow_zero, permLattice_one'])
+    rw [hry, h, mul_zero, pow_zero, StandardType.GGFinModel.permLattice_one_aux])
   have hb_triv : εb = 0 → ∀ k δ, lab.r k δ = δ := fun h k δ => Subtype.ext (by
-    rw [hrb, h, mul_zero, pow_zero, permLattice_one'])
+    rw [hrb, h, mul_zero, pow_zero, StandardType.GGFinModel.permLattice_one_aux])
   have hsy_ne : εy = 0 → σy ≠ 1 := fun h => layerAct_sigma_ne_one hy3 hUy hyn lay (hy_triv h)
   have hsb_ne : εb = 0 → σb ≠ 1 := fun h => layerAct_sigma_ne_one hb3 hUb hbn lab (hb_triv h)
   have hrcomp : ∀ k δ, (layb.r k δ).1 =
       permLattice (d4Rho ^ (2 * εb) * d4Rho ^ (2 * εy)) δ.1 := fun k δ => by
     show (lab.r k (lay.r k δ)).1 = _
-    rw [hrb, hry, permLattice_mul']
+    rw [hrb, hry, LieType.Chevalley.permLattice_mul]
   have hrcomp2 : ∀ k δ, (laybb.r k δ).1 =
       permLattice (d4Rho ^ (2 * εb) * (d4Rho ^ (2 * εb) * d4Rho ^ (2 * εy))) δ.1 := fun k δ => by
     show (lab.r k (layb.r k δ)).1 = _
     rw [hrb, hrcomp]
-    simp only [permLattice_mul']
+    simp only [LieType.Chevalley.permLattice_mul]
   have hrcomp_triv : d4Rho ^ (2 * εb) * d4Rho ^ (2 * εy) = 1 → ∀ k δ, layb.r k δ = δ :=
-    fun h k δ => Subtype.ext (by rw [hrcomp, h, permLattice_one'])
+    fun h k δ => Subtype.ext (by rw [hrcomp, h, StandardType.GGFinModel.permLattice_one_aux])
   have hrcomp2_triv : d4Rho ^ (2 * εb) * (d4Rho ^ (2 * εb) * d4Rho ^ (2 * εy)) = 1 →
-      ∀ k δ, laybb.r k δ = δ := fun h k δ => Subtype.ext (by rw [hrcomp2, h, permLattice_one'])
+      ∀ k δ, laybb.r k δ = δ := fun h k δ => Subtype.ext (by rw [hrcomp2, h, StandardType.GGFinModel.permLattice_one_aux])
   obtain hεy | hεy | hεy : εy = 0 ∨ εy = 1 ∨ εy = 2 := by omega
   · obtain hεb | hεb | hεb : εb = 0 ∨ εb = 1 ∨ εb = 2 := by omega
     ·

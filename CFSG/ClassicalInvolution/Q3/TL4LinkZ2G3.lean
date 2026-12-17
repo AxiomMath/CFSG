@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2G3Defs
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ODefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Uniform
 section TwinQuot
 
 variable {W : Type} [Group W] {Φ : Set (Subgroup W)} {K K' : Subgroup W} {k k' : W}
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {c x : W} (hc : c * c = 1)
-    (hx : x ∈ Subgroup.zpowers c) : x = 1 ∨ x = c := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two, hc]
-  obtain ⟨q, rfl | rfl⟩ := Int.even_or_odd' j
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem TwinBase3.commute_involutions (hT : TwinBase3 Φ K K' k k') : k' * k = k * k' := by
   have h1 : k * (k * k') = (k * k') * k := Subgroup.mem_center_iff.mp hT.center k
@@ -155,7 +146,7 @@ theorem gapOmegaLargeF_of (h : OrthThreeCommutingFacts) :
   have hOT : OrthThreeCommuting t m := orthThreeCommuting_of_isOrthTag h hOrth hd
   have hN2 : IsPGroup 2 ↥N := by
     rw [hN]
-    exact Balance.isPGroup_zpowers_of_mul_self_eq_one hT.mul_mul_self
+    exact RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hT.mul_mul_self
   obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := hT.exists_ne_comm
   obtain ⟨R, hR, hRΛ⟩ := D.meets i
   obtain ⟨c, hcR⟩ := hRΛ

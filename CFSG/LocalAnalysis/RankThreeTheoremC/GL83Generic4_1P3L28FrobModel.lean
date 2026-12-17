@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6ResL28
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -102,25 +103,6 @@ theorem l28m_cocycle {g : G8} (h : (MulAut.conj g * frob) ^ 3 = 1) :
     exact mul_inv_eq_iff_eq_mul.mp ((hz y).symm.trans (h3 y))
   exact eq_one_of_commute _ (hcomm ga) (hcomm gb)
 
-private theorem frob_not_conj : ∀ g : G8, MulAut.conj g ≠ frob := by
-  intro g h
-  obtain ⟨h1, -⟩ := frob_not_inner g
-  refine h1 ⟨?_, ?_⟩
-  · rw [← MulAut.conj_apply, h]
-    rfl
-  · rw [← MulAut.conj_apply, h]
-    rfl
-
-private theorem map_inv_eq_of_map_eq {G : Type*} [Group G] {U : Subgroup G} {β : MulAut G}
-    (h : U.map β.toMonoidHom = U) : U.map β⁻¹.toMonoidHom = U := by
-  ext y
-  rw [Subgroup.mem_map_equiv]
-  have h1 := (Subgroup.ext_iff.mp h (β y)).symm
-  rw [Subgroup.mem_map_equiv] at h1
-  have h2 : (β⁻¹).symm = β := rfl
-  rw [h2]
-  simpa using h1
-
 theorem l28m_outer_three_invariant {α : MulAut G8} (hα3 : orderOf α = 3)
     (hα : ∀ g : G8, MulAut.conj g ≠ α) :
     ∃ U : Subgroup G8, IsPGroup 2 U ∧ Nat.card U = 8 ∧ U.map α.toMonoidHom = U := by
@@ -133,11 +115,11 @@ theorem l28m_outer_three_invariant {α : MulAut G8} (hα3 : orderOf α = 3)
     subst hβ
     exact l28m_frob_invariant (l28m_cocycle hβ3)
   have hα3' : α ^ 3 = 1 := hα3 ▸ pow_orderOf_eq_one α
-  rcases l28m_exists_conj_mul_of_outer hZ hA frob_not_conj hα with ⟨g, hg⟩ | ⟨g, hg⟩
+  rcases l28m_exists_conj_mul_of_outer hZ hA BlockB.SylowThreeAbelian.frob_outer hα with ⟨g, hg⟩ | ⟨g, hg⟩
   · exact key α hα3' g hg
   · obtain ⟨U, h2, h8, hU⟩ := key α⁻¹ (by rw [inv_pow, hα3', inv_one]) g hg
     refine ⟨U, h2, h8, ?_⟩
-    have := map_inv_eq_of_map_eq hU
+    have := map_inv_of_map_eq hU
     simpa using this
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Borel
 public import CFSG.Quasithin.Vol2.KGNatSL3Lev
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -126,28 +127,17 @@ theorem g2T_conj_mem_stabV0 (s : Fˣ × Fˣ) {γ : ↥(cayleyGroup F)} (hγ : γ
   have hγ' := mem_stabV0.mp hγ
   rw [mem_stabV0, ← map_inv, g2Act_mul_apply, g2Act_mul_apply, g2Act_g2T_eu, mul_one,
     show (eu 0 ((s⁻¹).1 : F) : Ix3 → F) = ((s⁻¹).1 : F) • eu 0 1 by rw [smul_eu, mul_one],
-    g2Act_smul, hγ', g2Act_smul, g2Act_g2T_eu, smul_eu]
+    JonesParshall.g2Act_smul, hγ', JonesParshall.g2Act_smul, g2Act_g2T_eu, smul_eu]
   congr 1
   simp
-
-theorem map_conj_eq_of_mem {G : Type*} [Group G] {S : Subgroup G} {d : G} (hd : d ∈ S) :
-    S.map (MulAut.conj d).toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact S.mul_mem (S.mul_mem hd hy) (S.inv_mem hd)
-  · intro hx
-    refine ⟨d⁻¹ * x * d, S.mul_mem (S.mul_mem (S.inv_mem hd) hx) hd, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem g2T_conj_mem_gam2 (s : Fˣ × Fˣ) {γ : ↥(cayleyGroup F)}
     (hγ : γ ∈ perfectCore (stabQ (stdF F 2))) :
     g2T s * γ * (g2T s)⁻¹ ∈ perfectCore (stabQ (stdF F 2)) := by
   have h1 : g2T s * γ * (g2T s)⁻¹ ∈
       (perfectCore (stabQ (stdF F 2))).map (MulAut.conj (g2T s)).toMonoidHom := ⟨γ, hγ, rfl⟩
-  rwa [← perfectCore_map _ (MulAut.conj (g2T s)).injective,
-    map_conj_eq_of_mem (g2T_mem_stabQ s 2)] at h1
+  rwa [← H13.F431.perfectCore_map_of_injective _ (MulAut.conj (g2T s)).injective,
+    map_conj_self_of_mem (g2T_mem_stabQ s 2)] at h1
 
 theorem g2T_conj_mem_pCoreOf_stabV0 [Finite F] (s : Fˣ × Fˣ) {k : ↥(cayleyGroup F)}
     (hk : k ∈ pCoreOf 2 (stabV0 F)) : g2T s * k * (g2T s)⁻¹ ∈ pCoreOf 2 (stabV0 F) := by
@@ -237,10 +227,6 @@ theorem torusG_inf_stabV0 :
 theorem card_torusG_inf_stabV0 [Finite F] : Nat.card ↥(torusG F ⊓ stabV0 F) = Nat.card F - 1 := by
   rw [torusG_inf_stabV0, card_range_g2T_comp _ fun a b h => (Prod.ext_iff.mp h).2]
 
-theorem cayley_ext {g h : ↥(cayleyGroup F)} (H : ∀ w, g2Act g w = g2Act h w) : g = h := by
-  have h1 : h⁻¹ * g = 1 := cayley_eq_one fun w => by rw [g2Act_mul_apply, H, g2Act_inv_apply]
-  exact (inv_mul_eq_one.mp h1).symm
-
 theorem g2Act_swapW (a b k d e f : F) :
     g2Act (g2Y ![0, 1, 0] * g2X ![0, 1, 0] * g2Y ![0, 1, 0]) (q6 a b k d e f) =
       q6 f e d k b a := by
@@ -272,7 +258,7 @@ theorem g2T_torHom2_eq (c : Fˣ) :
     g2T (torHom2 F c) = g2Y ![0, (c : F), 0] * g2X ![0, (c : F)⁻¹, 0] * g2Y ![0, (c : F), 0] *
       (g2Y ![0, 1, 0] * g2X ![0, 1, 0] * g2Y ![0, 1, 0]) := by
   have hc : (c : F) ≠ 0 := c.ne_zero
-  apply cayley_ext
+  apply cayley_ext_Q
   intro w
   rw [q6_eta w, g2Act_mul_apply (g2Y _ * _ * _), g2Act_swapW, g2Act_wElt hc, g2Act_g2T,
     torHom2_apply]

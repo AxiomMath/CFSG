@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.E6TorusFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,31 +16,6 @@ namespace E2
 namespace TorusCover
 
 variable {X X' : Type} [Group X] [Group X'] [Finite X] {φ : X →* X'}
-
-omit [Finite X] in
-theorem eq_one_of_pow_two_pow {K : Subgroup X} (hK : Odd (Nat.card K)) {k : X} (hk : k ∈ K)
-    {m : ℕ} (h : k ^ 2 ^ m = 1) : k = 1 := by
-  have h1 : orderOf k ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf k ∣ Nat.card K := by
-    have := orderOf_dvd_natCard (⟨k, hk⟩ : K)
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨i, -, hik⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have hodd : Odd (orderOf k) := Odd.of_dvd_nat hK h2
-  rw [hik] at hodd
-  have hi : i = 0 := by
-    by_contra hi
-    rw [Nat.odd_pow_iff hi] at hodd
-    exact absurd hodd (by decide)
-  rw [hi, pow_zero] at hik
-  exact orderOf_eq_one_iff.1 hik
-
-omit [Finite X] in
-theorem conj_central {z : X} (hz : z ∈ Subgroup.center X) (g : X) : z * g * z⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-
-omit [Finite X] in
-theorem conj_of_central {z : X} (hz : z ∈ Subgroup.center X) (g : X) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
 
 omit [Finite X] in
 theorem conj_mem_of_map (hker : φ.ker ≤ Subgroup.center X) (hodd : Odd (Nat.card φ.ker))
@@ -65,7 +43,7 @@ theorem conj_mem_of_map (hker : φ.ker ≤ Subgroup.center X) (hodd : Odd (Nat.c
     have h := hN1
     rw [hts, hcomm.mul_pow, hN2, one_mul] at h
     exact h
-  have hk' := eq_one_of_pow_two_pow hodd hkK hk1
+  have hk' := eq_one_of_mem_odd_of_pow hodd hkK hk1
   rw [hts, hk', mul_one]
   exact hs'
 
@@ -133,7 +111,7 @@ theorem mul_comm_of_inv (hker : φ.ker ≤ Subgroup.center X) (hodd : Odd (Nat.c
       rw [hk₁c u⁻¹]
       have e4 : k₁ * u⁻¹ * (p * k₂) * (k₁ * u⁻¹)⁻¹ = k₁ * (u⁻¹ * (p * k₂) * u) * k₁⁻¹ := by
         group
-      rw [e4, conj_central (hker hu)]
+      rw [e4, central_conj_eq (hker hu)]
       have e5 : u⁻¹ * (p * k₂) * u = u⁻¹ * p * (k₂ * u) := by group
       rw [e5, ← hk₂c u]
       group
@@ -146,7 +124,7 @@ theorem mul_comm_of_inv (hker : φ.ker ≤ Subgroup.center X) (hodd : Odd (Nat.c
     rw [pow_one, sq]
     nth_rewrite 2 [← hcc']
     exact mul_inv_cancel c
-  have hc1 := eq_one_of_pow_two_pow hodd hc hc2
+  have hc1 := eq_one_of_mem_odd_of_pow hodd hc hc2
   have e : u * p = c * (p * u) := by rw [hcdef]; group
   rw [e, hc1, one_mul]
 
@@ -274,7 +252,7 @@ theorem e22TorusCover_of_facts (h : E22TorusFacts) : E22TorusCover := by
         rw [hy1] at h3
         nth_rewrite 2 [h3]
         exact mul_inv_cancel _
-      exact Subtype.ext (eq_one_of_pow_two_pow hodd hyK hy2)
+      exact Subtype.ext (eq_one_of_mem_odd_of_pow hodd hyK hy2)
     have hsurj' : Function.Surjective ψ := by
       rintro ⟨y₀, hy₀⟩
       obtain ⟨x, rfl⟩ := hsurj y₀

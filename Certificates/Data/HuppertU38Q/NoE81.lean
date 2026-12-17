@@ -27,3 +27,18 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Fischer C
 @[expose] def u38NoE81Check (_ : Unit := ()) : Bool := u38SylowCheck () && noE81Check ()
 
 end U38Sylow
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open U38Sylow
+open scoped Classical
+
+public theorem ys07_commAt_iff {a b : Array ℕ} (ha : validA 513 a = true) (hb : validA 513 b = true) :
+    commAt a b = true ↔ permOfArr 513 a * permOfArr 513 b = permOfArr 513 b * permOfArr 513 a :=
+  eqA_iff (rep_compA (rep_of_validA ha) (rep_of_validA hb)) (rep_compA (rep_of_validA hb) (rep_of_validA ha))
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB

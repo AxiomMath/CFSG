@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB3Aut
 public import CFSG.Quasithin.Vol2.Ch10SecB3Comm
 public import CFSG.Quasithin.Vol2.Ch11SecB21Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -59,15 +60,11 @@ theorem mem_normalizer_conjugate_of_pow_prime (h37 : Vol2Native.A37ForSQTKCat)
   have e : t * b = t * b * t⁻¹ * t := by group
   rw [e, ← SecA.conjugate_conjugate, SecA.conjugate_eq_self_iff.mpr h1]
 
-omit [Finite G] in
-theorem finite_mulAut (Q : Type*) [Group Q] [Finite Q] : Finite (MulAut Q) :=
-  Finite.of_injective (fun φ : MulAut Q => (φ : Q → Q)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem conj_mem_pCoreOf_of_pow_prime {K : Subgroup G} {b : G}
     (hb : b ∈ Subgroup.normalizer (K : Set G)) {p : ℕ} (hp : p.Prime) (hbp : b ^ p = 1)
     (hpK : ¬ p ∣ Nat.card (MulAut (↥K ⧸ CFSG.pCore 2 ↥K))) :
     ∀ k ∈ K, b * k * b⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
-  have := finite_mulAut (↥K ⧸ CFSG.pCore 2 ↥K)
+  have := finite_mulAut_of_finite (↥K ⧸ CFSG.pCore 2 ↥K)
   set β : MulAut ↥K := conjAct K ⟨b, hb⟩ with hβ
   have hα : autQuot2 ↥K β = 1 := by
     refine eq_one_of_pow_prime_eq_one hp ?_ hpK
@@ -82,7 +79,7 @@ theorem conj_mem_pCoreOf_of_pow_prime {K : Subgroup G} {b : G}
   rw [QuotientGroup.eq_iff_div_mem] at h1
   refine ⟨_, h1, ?_⟩
   simp only [Subgroup.coe_subtype, div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv, hβ,
-    conjAct_apply_coe]
+    M22F.conjAct_apply_m22f]
 
 omit [Finite G] in
 theorem mem_cenL0_of_sup {b : G} (hbM : b ∈ fsuM T L) {K₁ K₂ : Subgroup G}
@@ -138,7 +135,7 @@ theorem mem_cenL0_of_pow_prime (h37 : Vol2Native.A37ForSQTKCat)
   have hO2 : pCoreOf 2 (CFSG.conjugate L t) ≤ Subgroup.centralizer (fsuVM T L I : Set G) := by
     rw [SecA.pCoreOf_conjugate]
     intro x hx
-    rw [SecA.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have htN : t⁻¹ ∈ Subgroup.normalizer
         ((Subgroup.centralizer (fsuVM T L I : Set G) : Subgroup G) : Set G) :=
       SecA.le_normalizer_centralizer (SecA.le_normalizer_fsuVM T L I) (T.inv_mem ht)

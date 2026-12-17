@@ -60,7 +60,7 @@ theorem isSLNatSection_of_quadratic [Finite V] {n : ℕ} (hn : 1 ≤ n) {G A : S
       a' • (a • v - v) = a • v - v := by
     intro a ha a' ha' v
     have h1 : (φ.symm a : MulAut V) (Additive.toMul v) * (Additive.toMul v)⁻¹ ∈ commV A :=
-      G6.mem_commV_of_mem (hup a ha) _
+      AGLEmbeddingD2.GN.mem_commV_gen' (hup a ha) _
     have h2 := (mem_fixV.1 (hquad h1)) _ (hup a' ha')
     simp only [hact]
     apply Additive.toMul.injective

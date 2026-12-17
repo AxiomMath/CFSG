@@ -4,6 +4,13 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOverCDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Cited
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der61a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -62,30 +69,8 @@ theorem Rigid.inverts (h : Rigid z M) : Inverts z (Fm M) := by
   rw [h.Fm_inf_Cen, Subgroup.mem_bot] at hmem
   exact hmem
 
-omit [Finite G] in
-private theorem core_inverts_comm {u : G} {A : Subgroup G} (h : Inverts u A) :
-    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
-  intro x hx y hy
-  have h1 := h (x * y) (A.mul_mem hx hy)
-  have h2 : u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) := by group
-  rw [h2, h x hx, h y hy, mul_inv_rev] at h1
-  have h3 := congrArg (fun t => t⁻¹) h1
-  simpa using h3.symm
-
 theorem Rigid.Fm_comm (h : Rigid z M) : ∀ x ∈ Fm M, ∀ y ∈ Fm M, x * y = y * x :=
   core_inverts_comm h.inverts
-
-omit [Finite G] in
-private theorem core_zpowers_cases {u : G} (hu : u * u = 1) {y : G} (hy : y ∈ zpowers u) :
-    y = 1 ∨ y = u := by
-  have hu2 : u ^ 2 = 1 := by rw [pow_two]; exact hu
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk := Int.mul_ediv_add_emod k 2
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← hk, h0, add_zero, zpow_mul, zpow_ofNat, hu2, one_zpow]
-  · right
-    rw [← hk, h1, zpow_add, zpow_mul, zpow_ofNat, hu2, one_zpow, one_mul, zpow_one]
 
 omit [Finite G] in
 private theorem core_zpowers_le_centralizer {u v : G} (hc : u * v = v * u) :
@@ -106,8 +91,8 @@ private theorem core_four_mem {u v : G} (hu : u * u = 1) (hv : v * v = 1) (hc : 
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn]
     exact hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  rcases core_zpowers_cases hu ha with rfl | rfl <;>
-    rcases core_zpowers_cases hv hb with rfl | rfl <;> simp
+  rcases zpowers_cases hu ha with rfl | rfl <;>
+    rcases zpowers_cases hv hb with rfl | rfl <;> simp
 
 omit [Finite G] in
 private theorem core_four_group {u v : G} (hu : u * u = 1) (hv : v * v = 1) (hc : u * v = v * u)
@@ -125,31 +110,20 @@ private theorem core_four_group {u v : G} (hu : u * u = 1) (hv : v * v = 1) (hc 
   have hdisj : Disjoint (zpowers u) (zpowers v) := by
     rw [Subgroup.disjoint_def]
     intro x hxu hxv
-    rcases core_zpowers_cases hu hxu with h1 | h1
+    rcases zpowers_cases hu hxu with h1 | h1
     · exact h1
-    · rcases core_zpowers_cases hv hxv with h2 | h2
+    · rcases zpowers_cases hv hxv with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) hne
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hn hdisj,
     Nat.card_zpowers, Nat.card_zpowers, hu2, hv2]
   norm_num
 
-omit [Finite G] in
-private theorem core_eq_one_of_odd {F : Subgroup G} (hF : Odd (Nat.card ↥F)) {w : G} (hw : w ∈ F)
-    (hw2 : w * w = 1) : w = 1 := by
-  have hdvd : orderOf w ∣ Nat.card ↥F := by
-    have := orderOf_dvd_natCard (⟨w, hw⟩ : ↥F)
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
-  have h3 : orderOf w ∣ Nat.gcd 2 (Nat.card ↥F) := Nat.dvd_gcd h2 hdvd
-  rw [Nat.coprime_two_left.mpr hF] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
 theorem Rigid.cenF_ne_bot (h : Rigid z M) {t : G} (ht : t ∈ Cen z) (ht2 : orderOf t = 2)
     (htz : t ≠ z) : Fm M ⊓ centralizer ({t} : Set G) ≠ ⊥ := by
   intro hbot
   have hz2 : z * z = 1 := h.core_mul_self
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   have hcomm : z * t = t * z := (Subgroup.mem_centralizer_singleton_iff.mp ht).symm
   obtain ⟨hVel, hVcard⟩ := core_four_group hz2 ht2' hcomm htz.symm h.z_ord ht2
   have hVn : zpowers z ⊔ zpowers t ≤ normalizer ((Fm M : Subgroup G) : Set G) :=
@@ -173,7 +147,7 @@ theorem Rigid.cenF_ne_bot (h : Rigid z M) {t : G} (ht : t ∈ Cen z) (ht2 : orde
       _ = z * (z * t) * t := by rw [hcomm]
       _ = (z * z) * (t * t) := by group
       _ = 1 := by rw [hz2, ht2', one_mul]
-  have h1 := core_eq_one_of_odd h.odd_Fm hztF hzt2
+  have h1 := eq_one_of_mul_self_of_odd h.odd_Fm hztF hzt2
   apply htz
   calc t = z⁻¹ * (z * t) := by group
     _ = z⁻¹ := by rw [h1, mul_one]
@@ -269,7 +243,7 @@ theorem Rigid.exists_X (h : Rigid z M) {t : G} (ht : t ∈ Cen z) (ht2 : orderOf
         rw [inv_inv] at h1
         calc x * x = x * (z * x⁻¹ * z⁻¹) := by rw [h1]
           _ = x * z * x⁻¹ * z⁻¹ := by group
-      refine mem_of_sq_mem (N := p ^ n) hpodd.pow hn ?_
+      refine mem_of_sq_mem (m := p ^ n) hpodd.pow hn ?_
       rw [hsq]
       exact Subgroup.commutator_mem_commutator hx (Subgroup.mem_zpowers z)
 

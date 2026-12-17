@@ -24,7 +24,7 @@ theorem e22pl2_le_of_ne_seven {p : ℕ} [Fact p.Prime] (hp8 : p % 8 = 1 ∨ p % 
 theorem nParam_pgl2_prime_le_one {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K]
     (hp8 : p % 8 = 1 ∨ p % 8 = 7) (hp17 : 17 ≤ p) (hK : Nat.card K = p) :
     nParam (⊤ : Subgroup (PGL2 K)) ≤ 1 := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   obtain ⟨T, hT⟩ := exists_isSylowIn_two (⊤ : Subgroup (PGL2 K))
   have h := (nParam_le_iff (H := (⊤ : Subgroup (PGL2 K))) (n := 1) one_pos).mpr
     ((inE_iff_inEFor hT).mpr (inEFor_pgl2_prime hp8 hp17 hK hT))
@@ -40,7 +40,7 @@ theorem nParam_psl2_seven_le_one {K : Type} [Field K] [Finite K]
 theorem nParam_pgl2_seven_le_one {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 7) : nParam (⊤ : Subgroup (PGL2 K)) ≤ 1 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   obtain ⟨T, hT⟩ := exists_isSylowIn_two (⊤ : Subgroup (PGL2 K))
   have hcoat : ∀ {z : PGL2 K}, orderOf z = 2 → z ∈ commutator (PGL2 K) →
       IsCoatom (Subgroup.centralizer ({z} : Set (PGL2 K))) := fun hz hzJ =>
@@ -60,7 +60,7 @@ theorem nParam_le_one_of_psl2_prime {G : Type} [Group G] [Finite G] {p : ℕ} [F
     · subst h7
       exact nParam_psl2_seven_le_one hK
     · exact nParam_psl2_prime_le_one hp8 (e22pl2_le_of_ne_seven hp8 hp7 h7) hK
-  · have := e22pl2pgl_finite (ZMod p)
+  · have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
     rw [E1.Eleven.nParam_top_mulEquiv e]
     by_cases h7 : p = 7
     · subst h7

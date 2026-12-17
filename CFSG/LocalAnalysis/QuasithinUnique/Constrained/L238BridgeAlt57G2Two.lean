@@ -115,24 +115,6 @@ theorem g2A_zU0 {A : SL3 K} (hA : A ∈ S0 K) : cgE (g2A A) (zU0 K) = zU0 K := b
   rw [zU0, gAFun_zmk]
   apply zmk_congr <;> simp [h0, h1, h2]
 
-omit [CharP K 2] in
-theorem g2A_injective : Function.Injective (g2A : SL3 K →* ↥(cayleyGroup K)) := by
-  intro A B h
-  have key : ∀ x : quasithinZorn K, gAFun (A : Matrix (Fin 3) (Fin 3) K) x =
-      gAFun (B : Matrix (Fin 3) (Fin 3) K) x := fun x =>
-    congrArg (fun g : ↥(cayleyGroup K) => ((g : quasithinZorn K ≃ₗ[K] quasithinZorn K)) x) h
-  have e0' := key (zmk 0 1 0 0 0 0 0 0)
-  have e1' := key (zmk 0 0 1 0 0 0 0 0)
-  have e2' := key (zmk 0 0 0 1 0 0 0 0)
-  rw [gAFun_zmk, gAFun_zmk] at e0' e1' e2'
-  obtain ⟨-, a00, a10, a20, -, -, -, -⟩ := zmk_inj e0'
-  obtain ⟨-, a01, a11, a21, -, -, -, -⟩ := zmk_inj e1'
-  obtain ⟨-, a02, a12, a22, -, -, -, -⟩ := zmk_inj e2'
-  simp only [mul_one, mul_zero, add_zero, zero_add] at a00 a10 a20 a01 a11 a21 a02 a12 a22
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
-
 @[expose] noncomputable def stabElt (p : K × K × K × ↥(S0 K)) : ↥(cayleyGroup K) :=
   g2X ![p.1, 0, 0] * g2Y ![0, p.2.1, p.2.2.1] * g2A (p.2.2.2 : SL3 K)
 
@@ -154,7 +136,7 @@ theorem stabElt_injective : Function.Injective (stabElt (K := K)) := by
     have h' := h
     rw [stabElt, stabElt, h1, h2, h3] at h'
     exact mul_left_cancel h'
-  exact Prod.ext h1 (Prod.ext h2 (Prod.ext h3 (Subtype.ext (g2A_injective hA))))
+  exact Prod.ext h1 (Prod.ext h2 (Prod.ext h3 (Subtype.ext (H13.g2A_injective hA))))
 
 theorem stab_card (hK : Nat.card K = 2) :
     Nat.card (MulAction.stabilizer ↥(cayleyGroup K) (zU0 K)) = 8 * Nat.card ↥(S0 K) := by

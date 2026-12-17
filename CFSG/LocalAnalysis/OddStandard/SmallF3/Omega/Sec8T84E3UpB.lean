@@ -10,17 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private lemma sec8t84_isElemAbelian_of_le {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {H : Subgroup G} (hH : H ≤ E) :
-    CFSG.Open.IsElemAbelian 2 H := by
-  refine ⟨?_, ?_⟩
-  · rw [isMulCommutative_iff]
-    intro a b
-    apply Subtype.ext
-    simpa using isMulCommutative_iff.mp hE.1 ⟨a, hH a.2⟩ ⟨b, hH b.2⟩
-  · intro x hx
-    exact hE.2 x (hH hx)
-
 theorem sec8t84_rank_up {G : Type} [Group G] [Finite G] {t : G} {S P B1 B2 : Subgroup G}
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) (hPS : P ≤ S)
     (hSP : Nat.card S ≤ 2 * Nat.card P)
@@ -68,7 +57,7 @@ theorem sec8t84_rank_up {G : Type} [Group G] [Finite G] {t : G} {S P B1 B2 : Sub
   have hcardA' : Nat.card A' = Nat.card A := Subgroup.card_map_of_injective hf
   have hA'e : CFSG.Open.IsElemAbelian 2 A' := CFSG.SectionRank.isElemAbelian_map hAe f
   have hQel : CFSG.Open.IsElemAbelian 2 (P ⊓ A') :=
-    sec8t84_isElemAbelian_of_le hA'e inf_le_right
+    isElemAbelian_of_le_up4 hA'e inf_le_right
   have hcardQ : Nat.card (P ⊓ A' : Subgroup G) ≤ 16 := sec8t84_no_e32 hP inf_le_left hQel
   have hrelS_ne : P.relIndex S ≠ 0 := by
     intro h0

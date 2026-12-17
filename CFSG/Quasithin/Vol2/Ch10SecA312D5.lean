@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312D1
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Lie
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -17,7 +19,7 @@ theorem ne_top_of_le_normalizer (hq : CFSG.IsQuasisimple X) (hB₁ : B₁ ∈ lF
   rintro rfl
   have hn : B₁.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hM)
   have hB : B₁ ∈ cComp (B₁ ⊔ T) := hB₁
-  rcases A3.eq_top_or_le_center_of_subnormal hq hn.isSubnormal with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hn.isSubnormal with h | h
   · exact hne₁ h
   · apply ne_bot_of_mem_cComp hB
     rw [← perfect_of_mem_cComp hB, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -32,7 +34,7 @@ theorem not_isSolvable_of_le (hB₁ : B₁ ∈ lFamily T) {M : Subgroup X} (hM :
 
 theorem dInf_sup_eq (hB : B₁ ∈ lFamily T) (hT : IsPGroup 2 T)
     (hN : T ≤ Subgroup.normalizer (B₁ : Set X)) : Setup.X6.dInf (B₁ ⊔ T) = B₁ := by
-  rw [Vol2Native.A312L.dInf_eq_perfectCore,
+  rw [A5.Kc3G2.dInf_eq_perfectCore',
     H13.perfectCore_sup_eq (perfect_of_mem_cComp (show B₁ ∈ cComp (B₁ ⊔ T) from hB)) hT hN]
 
 theorem false_of_residual (hq : CFSG.IsQuasisimple X) (hT : IsSylowTwoOf T ⊤)
@@ -41,7 +43,7 @@ theorem false_of_residual (hq : CFSG.IsQuasisimple X) (hT : IsSylowTwoOf T ⊤)
     (hN₁ : T ≤ Subgroup.normalizer (B₁ : Set X)) (hN₂ : T ≤ Subgroup.normalizer (B₂ : Set X))
     (hc : ⁅B₁, B₂⁆ ≤ B₁) : False := by
   have hM : B₁ ⊔ B₂ ⊔ T ≠ ⊤ := ne_top_of_le_normalizer hq hB₁ hne₁
-    (sup_le (sup_le Subgroup.le_normalizer (le_normalizer_of_commutator_le hc)) hN₁)
+    (sup_le (sup_le Subgroup.le_normalizer (le_normalizer_of_commutator_le_self hc)) hN₁)
   have hres := hP.2.2.2.2.1
   obtain ⟨j, hj, hdj⟩ := hres _ le_sup_right hM
     (not_isSolvable_of_le hB₁ (le_sup_left.trans le_sup_left))

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJE8LangModel
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8InnerModel
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8ComponentTransport
 import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -109,7 +110,7 @@ theorem ggE8LangWitness_of_inner
       apply hconj_inj
       have h1 : b * MulAut.conj k * b⁻¹ = MulAut.conj k := by
         rw [hcomm, mul_inv_cancel_right]
-      rwa [CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv b k] at h1
+      rwa [Fischer.mul_conj_mul_inv b k] at h1
     let yX : ↥X := e.symm (α.symm k)
     have he_yX : e yX = α.symm k := by
       change e (e.symm (α.symm k)) = α.symm k

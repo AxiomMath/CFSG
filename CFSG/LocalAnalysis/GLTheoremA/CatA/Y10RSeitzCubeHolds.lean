@@ -28,7 +28,7 @@ private theorem seitzSimpleStmt_of_isSmallTwo {S : Type} [Group S] [Finite S]
   · rcases hn with rfl | rfl | rfl
     ·
       have hm : StatedClassicalModel S .PSL 2 2 2 :=
-        (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e).statedClassicalModel
+        (OddStandard.Seitz77.lieModel_of_alt e).statedClassicalModel
           (by simp [classicalTags])
       exact seitzSimpleStmt_of_twoGen (seitzTwoGen_of_statedPSL_two hm)
     ·

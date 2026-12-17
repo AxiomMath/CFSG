@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Defs
 public import CFSG.RankThree.PartOne.KF.ClsCenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,9 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open CFSG.Blueprint.Multiplier
 
 namespace Sp4Mult
-
-theorem card_multiplicative_zmod (k : ℕ) : Nat.card (Multiplicative (ZMod k)) = k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
 
 theorem card_multiplier_psp4_two {n : ℕ} (hn : 1 ≤ n) :
     Nat.card (generic .PSp 2 2 n × exceptional .PSp 2 2 n) = 1 := by

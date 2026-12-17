@@ -128,13 +128,6 @@ private theorem plo_swap_matrix (i : Fin m) :
     (coe_transvection_mul_transvection_mul_transvection (R := K) (a := i.castSucc)
       (b := i.succ) hpq)
 
-omit [Finite K] in
-private theorem plo_weylSign_eq_one (s t : Fin (m + 1)) : weylSign (R := K) s t = 1 := by
-  have h : weylSign (R := K) s t * weylSign (R := K) s t = 1 := weylSign_mul_self s t
-  rcases (mul_self_eq_one_iff.mp h) with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
 omit [Finite K] [CharP K 2] in
 private theorem plo_signedPerm_mulVec (π : Equiv.Perm (Fin (m + 1))) (ε : Fin (m + 1) → K)
     (v : Fin (m + 1) → K) :
@@ -153,7 +146,7 @@ private theorem plo_weylMatrix_mulVec (a b : Fin (m + 1)) (v : Fin (m + 1) → K
   rw [weylMatrix, plo_signedPerm_mulVec]
   funext r
   have hsymm : (Equiv.swap a b).symm = Equiv.swap a b := rfl
-  rw [hsymm, plo_weylSign_eq_one, one_mul]
+  rw [hsymm, hmbSL_weylSign_eq_one, one_mul]
 
 omit [Finite K] in
 private theorem plo_swap_glLin (i : Fin m) (v : Fin (m + 1) → K) :

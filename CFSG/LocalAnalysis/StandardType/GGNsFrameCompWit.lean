@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNsFrameCompTwo
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -107,8 +108,8 @@ local notation "Xe" x:max => ((toUnitHom x : LinearMap.GeneralLinearGroup K (Fin
 theorem det_lin (g : ↥(unitarySU 2 f K n)) (h : UnitaryFieldData 2 f K) :
     LinearMap.det (lin g) = 1 := by
   have h1 : lin g = Matrix.toLin' (mx g) := LinearMap.ext fun v => by
-    rw [lin_apply, Matrix.toLin'_apply]
-  rw [h1, LinearMap.det_toLin']
+    rw [lin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [h1, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact ((mem_unitarySU_iff h).mp g.2).1
 
 theorem lin_pow_apply_of_fix {g : ↥(unitarySU 2 f K n)} {v : Fin n → K} (hv : lin g v = v)
@@ -287,7 +288,7 @@ theorem not_dvd_card_sb_zero (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (
     by_cases hb1 : b = X - C 1
     · subst hb1
       have hm : primaryProjection (Xe x) (X - C 1) u ∈ rng (F.y i) :=
-        aeval_mem_of_inv (X := Xe x) (rng_inv hA (F.y_mem i) hxA) _ hu
+        SpNS.aeval_mem_of_forall_mem (z := Xe x) (rng_inv hA (F.y_mem i) hxA) _ hu
       have hm' := hfixV _ (primaryProjection_mem hsq hb u)
       have h0 : primaryProjection (Xe x) (X - C 1) u = 0 := by
         refine eq_zero_of_pow_fix h hA (F.y_mem i) hkp hm ?_

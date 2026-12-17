@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMFive
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMGroup
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMThree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -48,7 +54,7 @@ theorem Ctx.cent_le_pair (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : Ex
     exact (Commute.zpow_zpow (show Commute c₁ z from hzc) i j).eq
   set Y := zpowers c₁ ⊔ zpowers z with hY
   have hYc : ∀ u ∈ Y, ∀ v ∈ Y, u * v = v * u :=
-    comm_sup_of_commuting (comm_zpowers c₁) (comm_zpowers z) hcomm1
+    comm_sup_of_commuting (szh1c_syl_zpowers_comm c₁) (szh1c_syl_zpowers_comm z) hcomm1
   have hYs : ∀ u ∈ Y, u ^ 2 = 1 ∨ u ^ 2 = z := by
     intro u hu
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := mem_sup_of_commuting hcomm1 u hu
@@ -56,7 +62,7 @@ theorem Ctx.cent_le_pair (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : Ex
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hu₂
     rw [Commute.mul_pow (hcomm1 _ hu₁ _ hu₂) 2]
     have h1 : (z ^ j) ^ 2 = 1 := by
-      rcases zpow_mem_pair hzz j with h | h
+      rcases zpow_eq_one_or_eq hzz j with h | h
       · rw [h]; simp
       · rw [h, pow_two, hzz]
     rw [h1, mul_one]
@@ -65,7 +71,7 @@ theorem Ctx.cent_le_pair (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : Ex
     rw [h2]
     rcases hn2 with h | h
     · left; rw [h, one_zpow]
-    · rcases zpow_mem_pair hzz i with h' | h'
+    · rcases zpow_eq_one_or_eq hzz i with h' | h'
       · left; rw [h, h']
       · right; rw [h, h']
   have hYS : Y ≤ centralizer (S : Set G) := by
@@ -94,7 +100,7 @@ theorem Ctx.cent_le_pair (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : Ex
       have hc₁Y : c₁ ∈ Y := (le_sup_left : zpowers c₁ ≤ Y) (mem_zpowers c₁)
       rw [← heq] at hc₁Y
       obtain ⟨i, hi⟩ := mem_zpowers_iff.1 hc₁Y
-      rcases zpow_mem_pair hzz i with h | h
+      rcases zpow_eq_one_or_eq hzz i with h | h
       · exact hn1 (by rw [← hi, h])
       · exact hnz (by rw [← hi, h])
     have := card_ge_of_lt hlt
@@ -128,7 +134,7 @@ theorem Ctx.normalizer_le (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : E
     le_normalizer_zpowers_of_comm (fun x hx y hy => c.comm hx hy) a.hb
   have hKn : A ≤ normalizer (K : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro k hk
     refine mem_inf.2 ⟨?_, ?_⟩
     · exact (mem_normalizer_iff.1 (c.norm hg) k).1 (mem_inf.1 hk).1
@@ -167,7 +173,7 @@ theorem Ctx.normalizer_le (c : Ctx p A T) (a : Atom p A T b S H) {z : G} (hz : E
       rw [← commutatorElement_inv]
       exact inv_mem h1
     obtain ⟨i, hi⟩ := mem_zpowers_iff.1 h2
-    rcases zpow_mem_pair hzz i with h | h
+    rcases zpow_eq_one_or_eq hzz i with h | h
     · left
       rw [h] at hi
       exact commutatorElement_eq_one_iff_mul_comm.1 hi.symm
@@ -215,7 +221,7 @@ theorem Ctx.false_of_five (c : Ctx p A T) (hp5 : 5 ≤ p) : False := by
   set C := T ⊓ centralizer (S₁ : Set G) with hC
   have hCn : A ≤ normalizer (C : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro k hk
     obtain ⟨hkT, hkC⟩ := mem_inf.1 hk
     refine mem_inf.2 ⟨(mem_normalizer_iff.1 (c.norm hg) k).1 hkT, mem_centralizer_iff.2 ?_⟩
@@ -241,8 +247,8 @@ theorem Ctx.false_of_five (c : Ctx p A T) (hp5 : 5 ≤ p) : False := by
       have h1 : z * z₂ = z₂ * z :=
         mem_centralizer_iff.1 (mem_inf.1 (hS₂C hz₂.zS)).2 z hz.zS
       exact (Commute.zpow_zpow (show Commute z z₂ from h1) i j).eq
-    obtain ⟨hVe, -⟩ := isElemAbelian_sup_of_commuting (isElemAbelian_zpowers hz.z2)
-      (isElemAbelian_zpowers hz₂.z2) hcom
+    obtain ⟨hVe, -⟩ := isElemAbelian_sup_of_commuting (Quasithin.isElemAbelian_zpowers151b hz.z2)
+      (Quasithin.isElemAbelian_zpowers151b hz₂.z2) hcom
     have hVA : zpowers z ⊔ zpowers z₂ ≤ T ⊓ centralizer (A : Set G) := by
       refine sup_le (zpowers_le.2 (mem_inf.2 ⟨hST₁ hz.zS, mem_centralizer_iff.2 hzA⟩))
         (zpowers_le.2 (mem_inf.2 ⟨hST₂ hz₂.zS, mem_centralizer_iff.2 hz₂A⟩))

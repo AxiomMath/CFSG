@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzg
 public import CFSG.Quasithin.Vol2.Ch10SecKRSza
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,7 +58,7 @@ theorem Conf.false_of_multi_E3_nat3 (c : Conf T L I t w J)
     (hUN : uniSL 5 ≤ Subgroup.normalizer ((piL C.ρ c.le).range : Set SL5)) : False := by
   have huW := Conf.u_mem_VI c hTw h37 h38
   have hfixu : ∀ j : ↥J, C.ρ j ∈ uniSL 5 → (j : G) * (t * w * t⁻¹) * (j : G)⁻¹ = t * w * t⁻¹ :=
-    fun j hj => conj_eq_of_mem_centralizer (X := Subgroup.zpowers (t * w * t⁻¹))
+    fun j hj => conj_self_eq_of_centralizes (X := Subgroup.zpowers (t * w * t⁻¹))
       (Subgroup.mem_centralizer_iff.mpr fun h hh => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
         exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp

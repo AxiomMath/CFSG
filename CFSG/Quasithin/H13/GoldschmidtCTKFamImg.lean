@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamRed
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamDelta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -104,7 +106,7 @@ theorem delta5_img : IsDelta5Ext ↥(imgJ J K) ((imgJ J V).subgroupOf (imgJ J K)
 omit [Finite G] in
 theorem T₁_img_norm :
     imgJ J T₁ ≤ Subgroup.normalizer (imgJ J K : Set (↥J ⧸ Subgroup.center ↥J)) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro s hs y hy
   obtain ⟨t, ht, rfl⟩ := mem_imgJ.1 hs
   obtain ⟨k, hk, rfl⟩ := mem_imgJ.1 hy
@@ -138,7 +140,7 @@ theorem normalizer_img : Subgroup.normalizer ((imgJ J V : Subgroup (↥J ⧸ Sub
     rw [map_mul]
     exact Subgroup.mul_mem_sup (mem_imgJ.2 ⟨k, hk, rfl⟩) (mem_imgJ.2 ⟨t, ht, rfl⟩)
   · refine sup_le ?_ ?_
-    · apply le_normalizer_of_conj
+    · apply CFSG.le_normalizer_of_conj
       intro s hs y hy
       obtain ⟨k, hk, rfl⟩ := mem_imgJ.1 hs
       obtain ⟨v, hv, rfl⟩ := mem_imgJ.1 hy
@@ -147,7 +149,7 @@ theorem normalizer_img : Subgroup.normalizer ((imgJ J V : Subgroup (↥J ⧸ Sub
         rwa [h.pCore_K] at this
       refine mem_imgJ.2 ⟨k * v * k⁻¹, ?_, by simp [map_mul, map_inv]⟩
       exact (Subgroup.mem_normalizer_iff.1 hkn v).1 hv
-    · apply le_normalizer_of_conj
+    · apply CFSG.le_normalizer_of_conj
       intro s hs y hy
       obtain ⟨t, ht, rfl⟩ := mem_imgJ.1 hs
       obtain ⟨v, hv, rfl⟩ := mem_imgJ.1 hy

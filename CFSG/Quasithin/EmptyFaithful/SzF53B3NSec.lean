@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.F112WChief
 public import CFSG.Quasithin.EmptyFaithful.SzF53MDefs
 public import CFSG.Quasithin.EmptyFaithful.SzF53A1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,18 +19,11 @@ namespace N37
 
 variable {G : Type} [Group G]
 
-theorem fixSecIn_le (A L N : Subgroup G) : fixSecIn A L N ≤ N :=
-  (Subgroup.closure_le N).mpr fun _ hx => hx.1
-
 theorem mem_fixSecIn_iff {A L N : Subgroup G} (hLN : L ≤ N)
     (hN : N ≤ Subgroup.normalizer (L : Set G)) {x : G} :
     x ∈ fixSecIn A L N ↔ x ∈ N ∧ ∀ a ∈ A, a * x * a⁻¹ * x⁻¹ ∈ L := by
   have : (L.subgroupOf N).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr hN
   exact X1512.mem_fixSecIn hLN
-
-theorem mem_cSecIn_iff {F L X : Subgroup G} (hF : F ≤ Subgroup.normalizer (L : Set G)) {f : G} :
-    f ∈ cSecIn F L X ↔ f ∈ F ∧ ∀ x ∈ X, f * x * f⁻¹ * x⁻¹ ∈ L :=
-  ⟨X1512.mem_cSecIn_of_normalizes hF, fun h => Subgroup.subset_closure h⟩
 
 theorem commutator_le_of_central_steps [Finite G] {H U W N : Subgroup G}
     (hUH : U ≤ H) (hUQ : U ≤ pCoreOf 2 H) (hW : IsNormalIn H U W) (hN : IsNormalIn H U N)
@@ -73,7 +68,7 @@ theorem relIndex_sup_eq_four {F L X R Y : Subgroup G} {a : G}
   have hCm : commSec (Subgroup.zpowers a) L X ≤ R ⊔ L :=
     sup_le_sup_right ((Subgroup.commutator_mono le_rfl hzY).trans hcomm) L
   have e1 : L.relIndex Fx * Fx.relIndex X = L.relIndex X :=
-    Subgroup.relIndex_mul_relIndex L Fx X hLFx (fixSecIn_le _ _ _)
+    Subgroup.relIndex_mul_relIndex L Fx X hLFx (F53.Stellmacher.S43.Even.EvenMod.fixSecIn_le _ _ _)
   have e2 : Fx.relIndex X = 4 := h4.1
   have e3 : L.relIndex Fx = 4 := by rw [e2, h16] at e1; omega
   have e4 : L.relIndex (R ⊔ L) * (R ⊔ L).relIndex Fx = L.relIndex Fx :=
@@ -86,9 +81,6 @@ theorem relIndex_sup_eq_four {F L X R Y : Subgroup G} {a : G}
     ⟨(commSec (Subgroup.zpowers a) L X).relIndex (R ⊔ L), by rw [← e5, h4.2]⟩
   exact Nat.dvd_antisymm d1 d2
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_sup_le_two [Finite G] {K T Q W : Subgroup G} (hKT : K ≤ T)
     (hQ : Q.relIndex T = 4) (hWK : W ≤ K) (hWQ : ¬ W ≤ Q) :
     ((K ⊓ Q) ⊔ W).relIndex K ≤ 2 := by
@@ -99,7 +91,7 @@ theorem relIndex_sup_le_two [Finite G] {K T Q W : Subgroup G} (hKT : K ≤ T)
   have hYK : (K ⊓ Q) ⊔ W ≤ K := sup_le inf_le_left hWK
   have h2 := Subgroup.relIndex_mul_relIndex (K ⊓ Q) ((K ⊓ Q) ⊔ W) K le_sup_left hYK
   have h3 : 2 ≤ (K ⊓ Q).relIndex ((K ⊓ Q) ⊔ W) := by
-    have hne0 := relIndex_ne_zero_of_finite (K ⊓ Q) ((K ⊓ Q) ⊔ W)
+    have hne0 := Stroth.s1_relIndex_ne_zero (K ⊓ Q) ((K ⊓ Q) ⊔ W)
     have hne1 : (K ⊓ Q).relIndex ((K ⊓ Q) ⊔ W) ≠ 1 := by
       intro h
       rw [Subgroup.relIndex_eq_one] at h
@@ -123,9 +115,9 @@ theorem secIdx_le_of_centralizes [Finite G] {A B K Y W Vb : Subgroup G} {v : G}
     exact A.inv_mem h1
   unfold secIdx
   calc (fixSecIn (Subgroup.zpowers v) A B).relIndex B ≤ (Y ⊓ B).relIndex B :=
-        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hle (Stroth.s1_relIndex_ne_zero _ _)
     _ = Y.relIndex B := Subgroup.inf_relIndex_right Y B
-    _ ≤ Y.relIndex K := Subgroup.relIndex_le_of_le_right hBK (relIndex_ne_zero_of_finite _ _)
+    _ ≤ Y.relIndex K := Subgroup.relIndex_le_of_le_right hBK (Stroth.s1_relIndex_ne_zero _ _)
 
 theorem le_cSecIn_sup {S₀ F L R A : Subgroup G} (hA : A ≤ S₀) (hS₀F : S₀ ≤ F)
     (hFL : F ≤ Subgroup.normalizer (L : Set G)) (hR : R ≤ Subgroup.normalizer (L : Set G))
@@ -155,7 +147,7 @@ theorem cSecIn_eq_pCoreOf_of_nat [Finite G] {F L X : Subgroup G}
   obtain ⟨_, θ, β, hθs, hθk, _⟩ := hN
   have hc : ((cSecIn F L X).subgroupOf F).index = 120 := by
     rw [← hθk, Subgroup.index_ker, θ.range_eq_top_of_surjective hθs, Subgroup.card_top]
-    exact S152Fin.card_Perm_five
+    exact card_perm_five
   have hp := SzF53A1.index_pCoreOf_eq hq
   have hsub : (pCoreOf 2 F).subgroupOf F ≤ (cSecIn F L X).subgroupOf F := fun x hx => hle hx
   have hrel := Subgroup.relIndex_mul_index hsub

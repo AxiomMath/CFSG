@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XSL2Basis
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

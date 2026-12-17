@@ -38,7 +38,7 @@ theorem normalizer_cent_le
     have := Subgroup.card_le_of_le hVC
     rw [S.card8, Subgroup.card_bot] at this
     omega
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge (⟨_, hne, S.isPGroup_cent, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨_, hne, S.isPGroup_cent, rfl⟩ : IsTwoLocal _)
   have hMeq := huniq M hM (S.le_normalizer_cent.trans hle)
   rw [hMeq, hNL] at hle
   exact hle
@@ -266,7 +266,7 @@ theorem T_le_L (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥)
       M = Subgroup.normalizer (L : Set G))
     (hNL : Subgroup.normalizer (L : Set G) = L ⊔ T) : T ≤ L := by
   by_contra hTL
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+  obtain ⟨t, htT, htL⟩ := not_le_iff_exists_mem_notMem.mp hTL
   obtain ⟨l, hl, hlt⟩ := S.exists_mem_L_conj_eq (Subgroup.mem_sup_right htT)
   have hs₀ : l⁻¹ * t ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨(L ⊔ T).mul_mem ((L ⊔ T).inv_mem (Subgroup.mem_sup_left hl))

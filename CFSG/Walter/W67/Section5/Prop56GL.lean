@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.W67.Section5.Prop52
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,14 +34,14 @@ theorem eq_of_le_of_weaklyClosed {p : ℕ} [Fact p.Prime] {W Q : Subgroup G} (hW
     exact this
   have : Group.IsNilpotent S := hS.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨⟨g, hgS⟩, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨⟨g, hgS⟩, hgN, hgQ⟩ := exists_mem_notMem_of_lt hnc
   have hgNQ : ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := by
     intro y hy
     have := (Subgroup.mem_normalizer_iff.mp hgN ⟨y, hQS hy⟩).mp hy
     exact this
   have hgW : g ∈ Subgroup.normalizer (W : Set G) :=
-    Sec53.mem_normalizer_of_conj_le (hweak g fun w hw => hgNQ w (hWQ hw))
-  have hgQN : g ∈ Subgroup.normalizer (Q : Set G) := Sec53.mem_normalizer_of_conj_le hgNQ
+    mem_normalizer_of_forall_conj_mem (hweak g fun w hw => hgNQ w (hWQ hw))
+  have hgQN : g ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_of_forall_conj_mem hgNQ
   have hp : IsPGroup p (Q ⊔ Subgroup.zpowers g : Subgroup G) :=
     hS.to_le (sup_le hQS (Subgroup.zpowers_le.mpr hgS))
   have hle := hQmax _ hp le_sup_left (sup_le hQN (Subgroup.zpowers_le.mpr hgW))
@@ -98,7 +102,7 @@ theorem exists_not_comm_B (h26i : S_lemma_2_6_i) (f5 : Frame5 s) {y : G} (hy : y
   have hBK : f5.B ≤ s.KX Y := by
     intro b hb
     refine Subgroup.mem_inf.mpr ⟨f5.B_le hb, ?_⟩
-    rw [hYdef, centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [hYdef, centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     exact (h b hb).symm
   have hdvd := Subgroup.card_dvd_of_le hBK
   have hFcard : Nat.card (GaloisField s.p f') = s.p ^ f' := GaloisField.card _ _ hf'pos.ne'
@@ -155,7 +159,7 @@ theorem not_mem_hallPResidual
       ((Subgroup.mem_normalizer_iff.mp (f5.E_le_normalizer_B hxE) b).mp hb) (f5.B.inv_mem hb)
     have h2 : x * b * x⁻¹ * b⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
       have h3 : b * x⁻¹ * b⁻¹ ∈ Subgroup.centralizer (P : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (Sec54.mem_normalizer_centralizer (hBN hb)) x⁻¹).mp
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of (hBN hb)) x⁻¹).mp
           (Subgroup.inv_mem _ hxC)
       rw [show x * b * x⁻¹ * b⁻¹ = x * (b * x⁻¹ * b⁻¹) by group]
       exact Subgroup.mul_mem _ hxC h3
@@ -194,14 +198,14 @@ theorem not_mem_hallPResidual
   have hzJ : ∀ y : G, y * s.J = s.J * y →
       y ∈ Subgroup.normalizer ((Subgroup.zpowers s.J : Subgroup G) : Set G) := by
     intro y hy
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [show y * s.J ^ k * y⁻¹ = s.J ^ k by
       rw [(Commute.zpow_right (show Commute y s.J from hy) k).eq, mul_inv_cancel_right]]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
   have hH₁N : ∀ y ∈ s.fr.E, y ∈ Subgroup.normalizer ((H₁ : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_sup (hzJ y (hJcomm y hy)) (f5.E_le_normalizer_B hy)
+    mem_normalizer_sup_of (hzJ y (hJcomm y hy)) (f5.E_le_normalizer_B hy)
   have hHcard : ¬ 3 ∣ Nat.card H := by
     have hB3 : ¬ 3 ∣ Nat.card f5.B := by
       intro h3
@@ -233,14 +237,14 @@ theorem not_mem_hallPResidual
   have hMN : M ≤ Subgroup.normalizer (P : Set G) :=
     sup_le (Subgroup.centralizer_le_normalizer _) hHN
   have hgE' : g ∈ Subgroup.normalizer ((E' : Subgroup G) : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [(Commute.zpow_right (Commute.pow_right (Commute.refl g) _) k).eq, mul_inv_cancel_right]
     exact hz
   have hgM : g ∈ Subgroup.normalizer ((M : Subgroup G) : Set G) :=
-    mem_normalizer_sup (Sec54.mem_normalizer_centralizer hgN)
-      (mem_normalizer_sup (hH₁N g hgE) hgE')
+    mem_normalizer_sup_of (mem_normalizer_centralizer_of hgN)
+      (mem_normalizer_sup_of (hH₁N g hgE) hgE')
   have hzgM : Subgroup.zpowers g ≤ Subgroup.normalizer ((M : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr hgM
   have hNPM : Subgroup.normalizer (P : Set G) ≤ M ⊔ Subgroup.zpowers g := by
@@ -289,7 +293,7 @@ theorem not_mem_hallPResidual
     intro hxM
     have hxNC : Subgroup.zpowers x ≤ Subgroup.normalizer
         ((Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-      Subgroup.zpowers_le.mpr (Sec54.mem_normalizer_centralizer (hEN hxE))
+      Subgroup.zpowers_le.mpr (mem_normalizer_centralizer_of (hEN hxE))
     have hinf : Subgroup.centralizer (P : Set G) ⊓ Subgroup.zpowers x = ⊥ := by
       have hdvd : Nat.card (Subgroup.centralizer (P : Set G) ⊓ Subgroup.zpowers x :
           Subgroup G) ∣ 3 := by
@@ -312,7 +316,7 @@ theorem not_mem_hallPResidual
       hc1 ▸ Subgroup.card_dvd_of_le hle
     have hCN : H ≤ Subgroup.normalizer
         ((Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-      fun h hh => Sec54.mem_normalizer_centralizer (hHN hh)
+      fun h hh => mem_normalizer_centralizer_of (hHN hh)
     have hc2 := card_sup_mul_card_inf hCN
     have hdvd2 : Nat.card M ∣ Nat.card (Subgroup.centralizer (P : Set G)) * Nat.card H := by
       rw [hMdef, sup_comm]

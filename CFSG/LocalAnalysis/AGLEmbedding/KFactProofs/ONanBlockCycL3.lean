@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SteinbergR3ELinearThreePlaneCore
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -28,10 +30,6 @@ theorem det_diagA (hω : ω ^ 3 = 1) : (diagA ω).det = 1 := by
 theorem det_permB : (permB : Matrix (Fin 3) (Fin 3) K).det = 1 := by
   simp [permB, Matrix.det_fin_three]
 
-theorem ne_zero_of_pow_three (hω : ω ^ 3 = 1) : ω ≠ 0 := by
-  rintro rfl
-  norm_num at hω
-
 @[expose] def slA (hω : ω ^ 3 = 1) : SpecialLinearGroup (Fin 3) K := ⟨diagA ω, det_diagA hω⟩
 
 @[expose] def slB : SpecialLinearGroup (Fin 3) K := ⟨permB, det_permB⟩
@@ -55,7 +53,7 @@ theorem slA_pow_three (hω : ω ^ 3 = 1) : (slA hω : SpecialLinearGroup (Fin 3)
     rw [← pow_mul, mul_comm, pow_mul, hω, one_pow]
 
 @[expose] def omegaSq (hω : ω ^ 3 = 1) : Kˣ :=
-  Units.mk0 (ω ^ 2) (pow_ne_zero 2 (ne_zero_of_pow_three hω))
+  Units.mk0 (ω ^ 2) (pow_ne_zero 2 (ω_ne_zero hω))
 
 theorem omegaSq_pow (hω : ω ^ 3 = 1) : omegaSq hω ^ 3 = 1 := by
   apply Units.ext
@@ -118,13 +116,6 @@ end L3E9
 
 section L3Aut
 
-theorem four_pow_mod_five (k : ℕ) : 4 ^ k % 5 = 1 ∨ 4 ^ k % 5 = 4 := by
-  induction k with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ]
-    omega
-
 variable {K : Type} [Field K] [Finite K]
 
 theorem not_five_dvd_card_SL_three {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : Odd f) :
@@ -160,22 +151,6 @@ theorem not_five_dvd_card_SL_three {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : Odd
     · omega
     · omega
 
-omit [Field K] [Finite K] in
-theorem isCyclic_quotient_of_gen {A : Type*} [Group A] {D E : Subgroup A}
-    [(D.subgroupOf E).Normal] (hE : ∃ g ∈ E, ∀ x ∈ E, ∃ k : ℤ, g ^ k * x ∈ D) :
-    IsCyclic (↥E ⧸ D.subgroupOf E) := by
-  obtain ⟨g, hgE, hg⟩ := hE
-  set ρ : ↥E →* ↥E ⧸ D.subgroupOf E := QuotientGroup.mk' _ with hρ
-  refine ⟨ρ ⟨g, hgE⟩, fun q => ?_⟩
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  obtain ⟨k, hk⟩ := hg x.1 x.2
-  refine ⟨-k, ?_⟩
-  change (ρ ⟨g, hgE⟩) ^ (-k) = ρ x
-  rw [← map_zpow]
-  refine (QuotientGroup.eq).2 ?_
-  rw [Subgroup.mem_subgroupOf]
-  simpa [mul_assoc] using hk
-
 theorem aut5Le_projectiveSL_three (h5 : ¬ 5 ∣ Nat.card (projectiveSL 3 K)) :
     Aut5Le (projectiveSL 3 K) := by
   intro W hW
@@ -197,7 +172,7 @@ theorem aut5Le_projectiveSL_three (h5 : ¬ 5 ∣ Nat.card (projectiveSL 3 K)) :
     mem_of_pow_mem_of_index_le_two E hidx' (N := 5) (by decide)
       (by rw [hWpow x hx]; exact one_mem _)
   have : (D.subgroupOf E).Normal := Subgroup.Normal.subgroupOf hDnorm E
-  have : IsCyclic (↥E ⧸ D.subgroupOf E) := isCyclic_quotient_of_gen (D := D) (E := E) hE
+  have : IsCyclic (↥E ⧸ D.subgroupOf E) := isCyclic_quotient_of_exists_zpow (N := D) (H := E) hE
   have hcard := card_le_mul_card_inf_of_cyclic_quotient (p := 5) (D := D) (by norm_num) hWE hWpow
   have hbot : W ⊓ D = ⊥ := by
     rw [eq_bot_iff]

@@ -12,7 +12,6 @@ import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.Milestones.ASVolI.A3Aut.C5L3
 import CFSG.Dihedral.GorensteinWalter.PSL2EvenOuterOddSylow
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -35,11 +34,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec8.Steps
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
+public import CFSG.Foundations.Catalog
 
 public section
 

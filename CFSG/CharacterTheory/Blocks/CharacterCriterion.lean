@@ -55,3 +55,17 @@ theorem blocksBrauerElementary_iff (G : Type*) [Group G] :
       exact ⟨first, first.property, second, second.property, helement.symm⟩
 
 end CFSG
+
+end
+
+namespace CFSG.DirectProduct
+open scoped BigOperators Classical
+open TwoRankLowerBound.Helpers
+
+public theorem one_mem_blocksIrr (G : Type) [Group G] : (1 : G → ℂ) ∈ BlocksIrr G := by
+  rw [blocksIrr_eq_irreducible_characters]
+  exact ⟨principalFiniteComplexRepresentation G,
+    principalFiniteComplexRepresentation_isIrreducible G,
+    principalFiniteComplexRepresentation_character G⟩
+
+end CFSG.DirectProduct

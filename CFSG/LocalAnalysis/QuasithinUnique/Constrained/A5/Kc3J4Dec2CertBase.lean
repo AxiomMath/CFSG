@@ -42,24 +42,6 @@ theorem mem_eList {e : Array V2} : e ∈ eList ws ↔ ∃ m < 16, e = eR ws m :=
   · rintro ⟨m, hm, h⟩
     exact ⟨m, hm, h.symm⟩
 
-theorem el5_nil : QT2A.el5 [] = 1 := by simp [QT2A.el5, wordProd]
-
-theorem el5_append (w w' : List ℤ) : QT2A.el5 (w ++ w') = QT2A.el5 w * QT2A.el5 w' :=
-  QT2A.wordProd_append QT2A.gen5 w w'
-
-theorem el5_flatMap_mem {Q : Subgroup J} (l : List ℕ) (f : ℕ → List ℤ)
-    (h : ∀ i ∈ l, QT2A.el5 (f i) ∈ Q) : QT2A.el5 (l.flatMap f) ∈ Q := by
-  induction l with
-  | nil => simp [el5_nil]
-  | cons i l ih =>
-    rw [List.flatMap_cons, el5_append]
-    exact Q.mul_mem (h i (List.mem_cons_self ..))
-      (ih fun j hj => h j (List.mem_cons_of_mem _ hj))
-
-theorem xor_lt_sixteen {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 := by
-  have h := Nat.xor_lt_two_pow (n := 4) (x := a) (y := b) (by simpa using ha) (by simpa using hb)
-  simpa using h
-
 theorem chkGrp_parts (h : chkGrp ws = true) :
     ws.length = 4 ∧ (∀ m < 16, wfR (eR ws m) = true) ∧ eqRows (eR ws 0) idRows = true ∧
     allDistinct ((List.range 16).map (eR ws)) = true ∧

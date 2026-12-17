@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6W.T6HInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +60,7 @@ theorem RA_struct {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃
     rw [hAeq] at hy
     have hcomm : ∀ x ∈ A₁, ∀ y ∈ A₂, x * y = y * x := fun x hx y hy =>
       h.sec5.loc.K_comm x (hA₁K hx) y (hA₂K hy)
-    obtain ⟨x₁, hx₁, x₂, hx₂, hx⟩ := (mem_sup_iff_of_comm hcomm _).1 hy
+    obtain ⟨x₁, hx₁, x₂, hx₂, hx⟩ := (mem_sup_iff_of_comm' hcomm _).1 hy
     have hc12 : Commute x₁ x₂ := hcomm x₁ hx₁ x₂ hx₂
     have h1 : (N.a * r * N.a⁻¹) ^ p = 1 := by
       rw [hx, hc12.mul_pow, he₁ x₁ hx₁, he₂ x₂ hx₂, one_mul]

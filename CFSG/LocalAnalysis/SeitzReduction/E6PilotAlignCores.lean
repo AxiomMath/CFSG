@@ -294,7 +294,7 @@ theorem modelToG_rootSpan_le_pieceCore_of_perfect (J : Finset (Fin (Tag.rank .E6
     (hperf : ⁅rootSpan .E6 K (amalgamRoots J), rootSpan .E6 K (amalgamRoots J)⁆ =
       rootSpan .E6 K (amalgamRoots J)) :
     modelToG e (rootSpan .E6 K (amalgamRoots J)) ≤ pieceCore e J := by
-  have hC := rootSpan_le_adjointGroup_E6 (K := K) (amalgamRoots J)
+  have hC := RankThree.Lattice.e6RootSpan_le_adjointGroup (Ω := K) (amalgamRoots J)
   refine modelToG_rootSpan_le_pieceCore e J ?_
   rw [← modelToG_commutator e hC hC, hperf]
 

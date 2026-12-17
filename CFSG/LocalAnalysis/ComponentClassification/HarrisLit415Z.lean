@@ -22,8 +22,8 @@ theorem eq_of_centralizer_le {G : Type*} [Group G] [Finite G] {A : Subgroup G}
     A = zpowers z₁ ⊔ zpowers (t * z₁ * t⁻¹) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have hz₁A : z₁ ∈ A := hZA (mem_sup_left (mem_zpowers z₁))
-  have hz₂A : t * z₁ * t⁻¹ ∈ A := hZA (mem_sup_right (mem_zpowers _))
+  have hz₁A : z₁ ∈ A := hZA (Subgroup.mem_sup_left (mem_zpowers z₁))
+  have hz₂A : t * z₁ * t⁻¹ ∈ A := hZA (Subgroup.mem_sup_right (mem_zpowers _))
   have hzA : z ∈ A := hz ▸ mul_mem hz₁A hz₂A
   have hz2 : z * z = 1 := by
     rcases hC (z * z) (mul_mem hzA hzA) (by

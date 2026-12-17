@@ -31,30 +31,6 @@ public theorem section14_characteristicSubgroupIn_of_le_cyclic
   have : IsCyclic H := hcyc
   exact ⟨hUH, section12_subgroup_characteristic_of_cyclic (U.subgroupOf H)⟩
 
-public theorem section14_isHallSubgroup_map_of_surjective
-    {G : Type u} {G' : Type u} [Group G] [Finite G] [Group G'] [Finite G']
-    {π : Set Nat.Primes} {H : Subgroup G} (hHall : IsHallSubgroup π H)
-    (f : G →* G') (hf : Function.Surjective f) :
-    IsHallSubgroup π (H.map f) := by
-  refine isHallSubgroup_of (G := G') (π := π) (H := H.map f)
-    (hcard := ?_) (hindex := ?_)
-  · intro q hq_dvd
-    exact hHall.p_in_pi_of_p_dvd_card q
-      (hq_dvd.trans (Subgroup.card_map_dvd (H := H) f))
-  · intro q hq_mem hq_dvd_idx
-    have hidx_dvd : (H.map f).index ∣ H.index :=
-      Subgroup.index_map_dvd (H := H) hf
-    exact (hHall.p_in_pi_of_p_dvd_index q (hq_dvd_idx.trans hidx_dvd)) hq_mem
-
-public theorem section14_subgroupPrimeSet_conjBy
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (g : G) :
-    subgroupPrimeSet (H.conjBy g) = subgroupPrimeSet H := by
-  have hcard : Nat.card (H.conjBy g) = Nat.card H :=
-    section11_card_conjBy (G := G) H g
-  ext p
-  rw [subgroupPrimeSet, subgroupPrimeSet, hcard]
-
 public theorem section14_subgroupOf_conjBy_eq_map
     {G : Type u} [Group G] [Finite G]
     {H M : Subgroup G} (hHM : H ≤ M) (g : G) :
@@ -100,31 +76,8 @@ public theorem section14_section16NilpotentNormalHallIn_conjBy
           (H.subgroupOf M).map eM.toMonoidHom :=
       section14_subgroupOf_conjBy_eq_map hHM g
     rw [hsub_eq]
-    rw [section14_subgroupPrimeSet_conjBy (G := G) H g]
-    exact section14_isHallSubgroup_map_of_surjective hHall eM.toMonoidHom eM.surjective
-
-public theorem section14_section16MFSubgroup_conjBy
-    {G : Type u} [Group G] [Finite G]
-    {M MF : Subgroup G} (hMF : section16MFSubgroup M MF) (g : G) :
-    section16MFSubgroup (M.conjBy g) (MF.conjBy g) := by
-  classical
-  refine ⟨section14_section16NilpotentNormalHallIn_conjBy hMF.1 g, ?_⟩
-  intro H hH
-  have hback : section16NilpotentNormalHallIn (H.conjBy g⁻¹) M := by
-    have htmp := section14_section16NilpotentNormalHallIn_conjBy hH g⁻¹
-    simpa [section11_conjBy_inv] using htmp
-  have hle_back : H.conjBy g⁻¹ ≤ MF := hMF.2 (H.conjBy g⁻¹) hback
-  simpa using
-    (section11_le_conjBy_inv_of_conjBy_le
-      (G := G) (H := H) (K := MF) (g := g⁻¹) hle_back)
-
-public theorem section16MFSubgroup_unique_local
-    {G : Type u} [Group G] [Finite G]
-    {M MF MF' : Subgroup G}
-    (hMF : section16MFSubgroup M MF)
-    (hMF' : section16MFSubgroup M MF') :
-    MF = MF' := by
-  exact le_antisymm (hMF'.2 MF hMF.1) (hMF.2 MF' hMF'.1)
+    rw [Section8.theorem_8_18_subgroupPrimeSet_conjBy (G := G) H g]
+    exact Section6.theorem_6_8_isHallSubgroup_map_of_surjective hHall eM.toMonoidHom eM.surjective
 
 public theorem section14_isCyclic_of_conjBy_eq
     {G : Type u} [Group G] [Finite G]
@@ -178,9 +131,9 @@ public theorem section14_theorem_14_12_conjBy_eq_source_bridge
       _hψmem, _hψirr, _hψdeg, _hβM⟩
   rcases hLMconj with ⟨g, hLM⟩
   have hHconjMF : section16MFSubgroup M (H.conjBy g) := by
-    have htmp := section14_section16MFSubgroup_conjBy hHMF g
+    have htmp := Section13.section13_section16MFSubgroup_conjBy hHMF g
     simpa [hLM] using htmp
-  exact ⟨g, section16MFSubgroup_unique_local hHconjMF hKMF⟩
+  exact ⟨g, Section8.theorem_8_18_mfSubgroup_eq hHconjMF hKMF⟩
 
 public theorem section14_theorem_14_12_cyclicity_from_14_11_source_bridge
     {G : Type u} [Group G] [Finite G]
@@ -307,7 +260,7 @@ public theorem section14_theorem_14_12_characteristic_source_bridge
   have hd : d = 1 :=
     Section13.theorem_13_12 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   exact section14_theorem_14_12_characteristic_from_14_11_source_bridge
     Smax Tmax W W1 W2 P Q U V C D L H M K Sfam Tfam τS τT
     Lfam RL τL τL₁ φ μ01 ν10 βS βT βL Mfam τM τM₁ ψ βM

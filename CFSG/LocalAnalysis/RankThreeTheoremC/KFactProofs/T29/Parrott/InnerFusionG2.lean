@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusionBasic
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofSL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartOne.S9.Planes.Basic
 
 public section
 
@@ -65,7 +68,7 @@ variable {K : Type} [Field K]
 theorem rootSL2_mem_adjointGroup_G2 {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot .G2 β) (A : SL2 K) :
     rootSL2 .G2 K β A ∈ adjointGroup .G2 K := by
   have h : rootSL2 .G2 K β A ∈ (rootSL2 .G2 K β).range := ⟨A, rfl⟩
-  rw [range_rootSL2_of_isRoot hβ] at h
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at h
   exact sup_le (rootSubgroup_le_adjointGroup β) (rootSubgroup_le_adjointGroup (-β)) h
 
 @[expose] noncomputable def g2RootElt {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot .G2 β) (A : SL2 K) :
@@ -92,19 +95,19 @@ theorem exists_g2RootElt_eq {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot .G2 β)
     {y : adjointGroup .G2 K}
     (hy : (y : ModGL .G2 K) ∈ rootSubgroup .G2 K β ⊔ rootSubgroup .G2 K (-β)) :
     ∃ B : SL2 K, g2RootElt hβ B = y := by
-  rw [← range_rootSL2_of_isRoot hβ] at hy
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hy
   obtain ⟨B, hB⟩ := hy
   exact ⟨B, Subtype.ext hB⟩
 
 theorem g2RootElt_mem_short (A : SL2 K) : g2RootElt isRoot_g2δ A ∈ g2ShortSL2 K := by
   show rootSL2 .G2 K g2δ A ∈ rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ)
-  rw [← range_rootSL2_of_isRoot isRoot_g2δ]
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_g2δ]
   exact ⟨A, rfl⟩
 
 theorem g2RootElt_mem_long (A : SL2 K) :
     g2RootElt (isRoot_single .G2 g2l) A ∈ g2LongSL2 K := by
   show rootSL2 .G2 K g2e0 A ∈ rootSubgroup .G2 K g2e0 ⊔ rootSubgroup .G2 K (-g2e0)
-  rw [← range_rootSL2_of_isRoot (isRoot_single .G2 g2l)]
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single .G2 g2l)]
   exact ⟨A, rfl⟩
 
 @[expose] noncomputable def g2ShortThree (K : Type) [Field K] : adjointGroup .G2 K :=
@@ -125,13 +128,13 @@ theorem g2LongThree_pow_three : g2LongThree K ^ 3 = 1 := by
   exact Subtype.ext (map_one _)
 
 theorem orderOf_g2ShortThree : orderOf (g2ShortThree K) = 3 := by
-  refine orderOf_eq_three g2ShortThree_pow_three fun h => sl2Three_ne_one (K := K) ?_
+  refine orderOf_eq_three_of_ne_one g2ShortThree_pow_three fun h => sl2Three_ne_one (K := K) ?_
   apply g2RootElt_injective isRoot_g2δ
   rw [← g2ShortThree, h]
   exact (Subtype.ext (map_one _)).symm
 
 theorem orderOf_g2LongThree : orderOf (g2LongThree K) = 3 := by
-  refine orderOf_eq_three g2LongThree_pow_three fun h => sl2Three_ne_one (K := K) ?_
+  refine orderOf_eq_three_of_ne_one g2LongThree_pow_three fun h => sl2Three_ne_one (K := K) ?_
   apply g2RootElt_injective (isRoot_single .G2 g2l)
   rw [← g2LongThree, h]
   exact (Subtype.ext (map_one _)).symm
@@ -237,13 +240,13 @@ theorem exists_conj_eq_g2Three [Finite K] (hK3 : ringChar K ≠ 3) {x : adjointG
     (hx : orderOf x = 3) :
     ∃ g, g * x * g⁻¹ = g2ShortThree K ∨ g * x * g⁻¹ = g2LongThree K := by
   have h3 := three_ne_zero_of_ringChar hK3
-  obtain ⟨g, hg⟩ := g2_exists_conj_short_or_long hK3 (pow_three_eq_one_of_orderOf hx)
+  obtain ⟨g, hg⟩ := g2_exists_conj_short_or_long hK3 (pow_three_of_orderOf hx)
     (ne_one_of_orderOf_three hx)
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := by
-    rw [← orderOf_conj_eq g x] at hx
-    exact pow_three_eq_one_of_orderOf hx
+    rw [← ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g x] at hx
+    exact pow_three_of_orderOf hx
   have hy1 : g * x * g⁻¹ ≠ 1 := by
-    rw [← orderOf_conj_eq g x] at hx
+    rw [← ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g x] at hx
     exact ne_one_of_orderOf_three hx
   have hconj : ∀ c : adjointGroup .G2 K, c * (g * x * g⁻¹) * c⁻¹ = (c * g) * x * (c * g)⁻¹ :=
     fun c => by group

@@ -25,7 +25,7 @@ theorem basisDiagForm_nondegenerate (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (
     have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
     exact hp ((Nat.prime_dvd_prime_iff_eq (Fact.out) (by norm_num)).mp hdvd))
   have hQ : (QuadraticMap.weightedSumSquares (ZMod p) w).Nondegenerate := by
-    refine QuadraticMap.nondegenerate_weightedSumSquares fun i => ?_
+    refine QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr fun i => ?_
     rw [isRegular_iff_ne_zero]
     exact hw i
   have hB : (QuadraticMap.polarBilin

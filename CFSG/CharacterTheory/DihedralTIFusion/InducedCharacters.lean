@@ -100,11 +100,11 @@ theorem induced_nontrivial_character (hab : IsMulCommutative K)
   have hprincipal : inducedFunction K μ ≠ 1 := by
     intro h1
     have hrec := blocksInnerProduct_inducedFunction_left K μ 1 (fun _ _ => rfl)
-    rw [h1, Semidihedral.Principal.blocksInnerProduct_of_mem_blocksIrr (f := (1 : N → ℂ))
-      (g := 1) (trivial_mem_irr N) (trivial_mem_irr N), ite_eq_left rfl] at hrec
+    rw [h1, SmallDefect.blocksInnerProduct_irr (χ := (1 : N → ℂ))
+      (ψ := 1) (trivial_mem_irr N) (trivial_mem_irr N), ite_eq_left rfl] at hrec
     have h0 : BlocksInnerProduct μ (fun h : K => (1 : N → ℂ) h) = 0 := by
       rw [show (fun h : K => (1 : N → ℂ) h) = (1 : K → ℂ) from rfl,
-        Semidihedral.Principal.blocksInnerProduct_of_mem_blocksIrr (g := (1 : K → ℂ)) hμ.1
+        SmallDefect.blocksInnerProduct_irr (ψ := (1 : K → ℂ)) hμ.1
           (trivial_mem_irr K)]
       exact ite_eq_right fun h => hμ.2 h
     rw [h0] at hrec

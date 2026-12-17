@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTriple
 public import CFSG.ClassicalInvolution.Balance.QNineStage
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -94,11 +95,11 @@ theorem component_le_modOdd_of_hgen {A : Subgroup G} (hA : IsElemAbelian 2 A)
       (Subgroup.mem_centralizer_singleton_iff.mp hqk).symm
     obtain ⟨y, hyC, hyY, hyk, hyq⟩ := exists_lift_centralizer (E := Subgroup.zpowers (k : G))
       (fun e he => by
-        rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
         exacts [one_mul 1, hF'2 _ hkF'])
       (Subgroup.zpowers_le.mpr (hAY hkA)) hqJ
       (fun e he heC => by
-        rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
         · change oddQuotMk a 1 * q = q * oddQuotMk a 1
           rw [map_one, one_mul, mul_one]
         · exact hkq)

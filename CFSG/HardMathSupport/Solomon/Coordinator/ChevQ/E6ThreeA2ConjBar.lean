@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjOrbit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsFusion
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_conj_e6Line_bar {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     rw [Subgroup.zpowers_le]
     exact hsL
   obtain ⟨c₁, hc₁, hc₁m⟩ := exists_conj_le_monomial_bar (ℓ := p) (p := 3) hp3
-    (isAlgebraic_zmod_algebraicClosure_of_finite K p) hzle hfin hexp
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K p) hzle hfin hexp
   have hn := hc₁m sL (Subgroup.mem_zpowers sL)
   have hn3 : (c₁ * sL * c₁⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hsL3, mul_one, mul_inv_cancel]
@@ -82,7 +83,7 @@ theorem exists_conj_e6Line_bar {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
       rw [map_pow, map_one]
       change (rootDiagUnit Tag.E6 a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := Tag.E6)
+    have h2 := C14W1.rootDiagUnit_injective' (τ := Tag.E6)
       (K := AlgebraicClosure K) h1
     intro i
     have := congrFun h2 i
@@ -132,7 +133,7 @@ theorem exists_conj_e6Line_bar {ω : Kˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     rw [rootChar_map_tuple]
   have hnt : nw * t * nw⁻¹ = baseChangeGL (algebraMap K (AlgebraicClosure K))
       (rootDiagUnit Tag.E6 (e6LineChar ω)) := by
-    rw [baseChangeGL_rootDiagUnit, hnw, hta, canonicalRep_conj_rootDiagUnit, hwa]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hnw, hta, canonicalRep_conj_rootDiagUnit, hwa]
   obtain ⟨y, hy⟩ : ∃ y, y = (nw * (c₂ * c₁))⁻¹ := ⟨_, rfl⟩
   have hyG : y ∈ adjointGroup Tag.E6 (AlgebraicClosure K) :=
     hy ▸ inv_mem (mul_mem hnwG (mul_mem hc₂ hc₁))

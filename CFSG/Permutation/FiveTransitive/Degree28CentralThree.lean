@@ -58,7 +58,7 @@ theorem false_of_local_fixed_three
     have hsum := z.val.val.sum_cycleType
     rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,
       Subgroup.orderOf_coe z.val,Subgroup.orderOf_coe z,hz] at hsum
-    have hbound := Finset.card_le_univ z.val.val.support
+    have hbound := Finset.card_le_univ z.val.val.supportFinset
     rw [hcard] at hbound
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.val.sum_cycleType,hcard]
     omega

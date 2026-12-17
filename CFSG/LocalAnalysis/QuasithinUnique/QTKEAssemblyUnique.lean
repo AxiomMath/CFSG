@@ -10,7 +10,7 @@ namespace CFSG.QuasithinUnique
 theorem uniqueMaximalLocalCat_proved
     : UniqueMaximalLocalCat :=
   fun G _ _ _ hnonab hqtke T hT =>
-    CFSG.Milestones.qt_unique_maximal_local_classification G hnonab hqtke T hT
+    qt_unique_maximal_local_classification_proved G hnonab hqtke T hT
 
 theorem cls_qtke_classification_of_D_E
     (hE : FaithfulLocalEmptyCat) (hD : FaithfulLocalNonemptyCat) (G : Type) [Group G] [Finite G]

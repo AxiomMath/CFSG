@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Odd
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Three
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6ToralD5
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit rootCh
   root_diagonal_conjugation)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LieType.HighestRoot (rankOneGroup rankOneGroup_adjDatum centralizerCondition_rankOneGroup
-  noG2_E6' symmetrizer_le_one neg_one_eq_HSL_neg_one isolatedCheck_E6)
+  noG2_E6' symmetrizer_le_one isolatedCheck_E6)
 open scoped MatrixGroups
 
 @[expose] def e6Gamma1 : List ((Fin (Tag.rank .E6) → ℤ) × ℤ) :=
@@ -125,7 +126,7 @@ theorem rhoZero_injective {K : Type} [Field K] (hK2 : ringChar K ≠ 2) :
 
 theorem rhoZero_neg_one (K : Type) [Field K] : rhoZero K (-1) = torusEltE6 K (e6Node 0) (-1) := by
   apply Subtype.ext
-  rw [coe_rhoZero, neg_one_eq_HSL_neg_one, simpleRootSL2_HSL]
+  rw [coe_rhoZero, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, simpleRootSL2_HSL]
 
 @[expose] def e6RootZeroEquiv {K : Type} [Field K] (hK2 : ringChar K ≠ 2) :
     e6RootZero K ≃* SL2 K :=

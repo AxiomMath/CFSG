@@ -4,6 +4,10 @@ public import CFSG.Quasithin.MS93.MSPGen3
 public import CFSG.Quasithin.MS93.MSPSix
 public import CFSG.Quasithin.MS93.S5AGeo2
 public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,21 +31,9 @@ theorem isPerfect_sp4_of_card (hF : 4 ≤ Nat.card F) : Group.IsPerfect (Sp4 F) 
 
 variable [Finite F] [CharP F 2]
 
-theorem card_eq_two_or_four_le : Nat.card F = 2 ∨ 4 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
-  · left
-    have : (n : ℕ) = 1 := by have := n.pos; omega
-    rw [this, pow_one]
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h
-
 theorem transv_mul_transv_mem_commutator {u v : V4 F} (hu : u ≠ 0) (hv : v ≠ 0) {c d : F}
     (hc : c ≠ 0) (hd : d ≠ 0) : transv u c * transv v d ∈ commutator (Sp4 F) := by
-  rcases card_eq_two_or_four_le (F := F) with h2 | h4
+  rcases spFlag_card_eq_two_or_four_le (K := F) with h2 | h4
   · obtain ⟨e⟩ := nonempty_ringEquiv_of_card_two h2
     rw [Subgroup.mul_mem_iff_of_index_two (index_commutator e)]
     exact iff_of_false (transv_not_mem_commutator_of_card_two h2 hu c hc)
@@ -168,12 +160,6 @@ theorem sup_eq_top_std_of_card {J : Subgroup (Sp4 F)} (hJ : J ≤ Q₁ F)
   rw [sup_assoc, sup_comm]
   exact h
 
-omit [Finite F] in
-theorem qe_zero_mem_Q₁ (x s : F) : qe x 0 s ∈ Q₁ F := fun v hv => by
-  obtain ⟨h0, h1⟩ := mem_ln₀.1 hv
-  rw [qe_mulVec, h0, h1]
-  simp
-
 theorem sup_eq_top_std_of_le_Q₂ {J : Subgroup (Sp4 F)} (hJ : J ≤ Q₁ F) (hJ₂ : J ≤ Q₂ F)
     (hJc : Nat.card J = Nat.card F ^ 2) :
     J ⊔ xPoint (F ∙ f₂ F) ⊔ xPoint (F ∙ f₁ F) = ⊤ := by
@@ -182,7 +168,7 @@ theorem sup_eq_top_std_of_le_Q₂ {J : Subgroup (Sp4 F)} (hJ : J ≤ Q₁ F) (hJ
     Subgroup.eq_of_le_of_card_ge (le_inf hJ hJ₂) (by rw [hJc, card_Q₁_inf_Q₂])
   have hq0 : ∀ x s : F, qe x 0 s ∈ H := fun x s =>
     Subgroup.mem_sup_left (Subgroup.mem_sup_left
-      (hJeq ▸ ⟨qe_zero_mem_Q₁ x s, qe_mem_Q₂ x 0 s⟩))
+      (hJeq ▸ ⟨S37.qe_mem_Q₁ x s, qe_mem_Q₂ x 0 s⟩))
   have hf₂ : ∀ c : F, transv (f₂ F) c ∈ H := fun c =>
     Subgroup.mem_sup_left (Subgroup.mem_sup_right (transv_mem_xPoint _ c))
   have hf₁ : transv (f₁ F) 1 ∈ H := Subgroup.mem_sup_right (transv_mem_xPoint _ 1)
@@ -256,9 +242,6 @@ section XElem
 variable [CharP F 2]
 
 omit [CharP F 2] in
-theorem e₁_add_e₂_ne_zero' : e₁ F + e₂ F ≠ 0 := fun h => by simpa using congrFun h (.inl 0)
-
-omit [CharP F 2] in
 theorem f₁_add_f₂_ne_zero : f₁ F + f₂ F ≠ 0 := fun h => by simpa using congrFun h (.inr 0)
 
 omit [CharP F 2] in
@@ -296,7 +279,7 @@ theorem xZero_mem_commutator : xZero F ∈ commutator (Sp4 F) := by
   rw [e]
   have h := fun {u v : V4 F} (hu : u ≠ 0) (hv : v ≠ 0) =>
     transv_mul_transv_mem_commutator hu hv (one_ne_zero (α := F)) (one_ne_zero (α := F))
-  exact mul_mem (mul_mem (h e₁_ne_zero e₂_ne_zero) (h e₁_add_e₂_ne_zero' e₁_add_e₂_ne_zero'))
+  exact mul_mem (mul_mem (h e₁_ne_zero e₂_ne_zero) (h MSP.e₁_add_e₂_ne_zero MSP.e₁_add_e₂_ne_zero))
     (h f₁_add_f₂_ne_zero e₁_add_e₂_add_f₁_add_f₂_ne_zero)
 
 theorem xOne_mem_commutator : xOne F ∈ commutator (Sp4 F) := by
@@ -308,7 +291,7 @@ theorem xOne_mem_commutator : xOne F ∈ commutator (Sp4 F) := by
   rw [e]
   have h := fun {u v : V4 F} (hu : u ≠ 0) (hv : v ≠ 0) =>
     transv_mul_transv_mem_commutator hu hv (one_ne_zero (α := F)) (one_ne_zero (α := F))
-  exact mul_mem (mul_mem (h e₁_ne_zero e₂_ne_zero) (h e₁_add_e₂_ne_zero' f₂_add_e₁_ne_zero))
+  exact mul_mem (mul_mem (h e₁_ne_zero e₂_ne_zero) (h MSP.e₁_add_e₂_ne_zero f₂_add_e₁_ne_zero))
     (h f₂_ne_zero e₁_ne_zero)
 
 omit [Finite F] in
@@ -355,28 +338,11 @@ end XElem
 section Transport
 
 omit [Field F] in
-theorem map_conj_map_conj' {Γ : Type*} [Group Γ] (K : Subgroup Γ) (a b : Γ) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom :=
-  map_conj_map_conj K b a
-
-omit [Field F] in
 theorem eq_top_of_map_conj {Γ : Type*} [Group Γ] {K : Subgroup Γ} (c : Γ)
     (h : K.map (MulAut.conj c).toMonoidHom = ⊤) : K = ⊤ := by
   have hs : Function.Surjective (MulAut.conj c).toMonoidHom := (MulAut.conj c).surjective
   rw [← Subgroup.map_top_of_surjective _ hs] at h
   exact Subgroup.map_injective (MulAut.conj c).injective h
-
-omit [Field F] in
-theorem map_conj_one {Γ : Type*} [Group Γ] (K : Subgroup Γ) :
-    K.map (MulAut.conj (1 : Γ)).toMonoidHom = K := by
-  ext x
-  simp
-
-theorem map_span_eq (g : Sp4 F) (v : V4 F) :
-    (F ∙ v).map (mulVecLin (mat g)) = F ∙ (mat g *ᵥ v) := by
-  rw [Submodule.map_span, Set.image_singleton]
-  rfl
 
 variable [CharP F 2]
 
@@ -424,13 +390,13 @@ theorem transport_conj (K : Subgroup (Sp4 F)) (φ x₀ : Sp4 F) :
       K.map (MulAut.conj (sig F * φ⁻¹)).toMonoidHom =
         (K.map (MulAut.conj φ⁻¹).toMonoidHom).map (MulAut.conj (sig F)).toMonoidHom := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [map_conj_map_conj']
+  · rw [Subgroup.map_conj_map_conj]
     congr 3
     group
-  · rw [map_conj_map_conj', map_conj_map_conj', map_conj_map_conj']
+  · rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
     congr 3
     group
-  · rw [map_conj_map_conj']
+  · rw [Subgroup.map_conj_map_conj]
 
 end Transport
 
@@ -556,7 +522,7 @@ theorem exists_caseP {l p : Submodule F (V4 F)} (hl : IsLine l) (hp : IsPoint p)
     rw [← nuE_mulVec_e₂ lam, ← hν, mat_inv_mulVec]
   set J₀ := J.map (MulAut.conj (φ₀ * ν)⁻¹).toMonoidHom with hJ₀
   have hJ₀' : J₀ = (J.map (MulAut.conj φ₀⁻¹).toMonoidHom).map (MulAut.conj ν⁻¹).toMonoidHom := by
-    rw [hJ₀, map_conj_map_conj', _root_.mul_inv_rev]
+    rw [hJ₀, Subgroup.map_conj_map_conj, _root_.mul_inv_rev]
   have hmem : ∀ y ∈ J.map (MulAut.conj φ₀⁻¹).toMonoidHom, ν⁻¹ * y * ν⁻¹⁻¹ ∈ J₀ := fun y hy => by
     rw [hJ₀']
     exact ⟨y, hy, rfl⟩
@@ -584,7 +550,7 @@ theorem exists_caseP {l p : Submodule F (V4 F)} (hl : IsLine l) (hp : IsPoint p)
       obtain ⟨c, rfl⟩ := (mem_xPoint_span e₂_ne_zero).1 hy
       exact hall c
     have hX' := Subgroup.map_mono (f := (MulAut.conj (φ₀ * ν)).toMonoidHom) hX
-    rw [xPoint_map_conj, hJ₀, map_conj_map_conj', mul_inv_cancel, map_conj_one] at hX'
+    rw [xPoint_map_conj, hJ₀, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one'] at hX'
     refine h51 _ ?_ ?_ ?_ (sup_le hXp hX')
     · rw [map_span_eq]
       exact isPoint_span fun h => e₂_ne_zero (mulVec_mat_injective _ (h.trans (mulVec_zero _).symm))
@@ -618,16 +584,11 @@ theorem conj_transv_mul_transv (g : Sp4 F) (u v : V4 F) (c d : F) :
   rw [← transv_conj, ← transv_conj]
   group
 
-omit [CharP F 2] in
-theorem eq_zero_or_eq_one_of_card_two (hq : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  obtain ⟨c⟩ := nonempty_ringEquiv_of_card_two hq
-  exact eq_zero_or_eq_one_of_ringEquiv c a
-
 theorem exists_frame_two (hq : Nat.card F = 2) {l : Submodule F (V4 F)} (hl : IsLine l)
     {v₁ v₂ : V4 F} (h₁ : v₁ ≠ 0) (h₁₂ : v₁ ≠ v₂) (hv₁ : v₁ ∈ l) (hv₂ : v₂ ∈ l) (h₂ : v₂ ≠ 0) :
     ∃ φ : Sp4 F, mat φ *ᵥ e₁ F = v₁ ∧ mat φ *ᵥ e₂ F = v₂ ∧
       (ln₀ F).map (mulVecLin (mat φ)) = l := by
-  have h01 := eq_zero_or_eq_one_of_card_two hq
+  have h01 := eq_zero_or_eq_one_of_card hq
   obtain ⟨φ₀, hφ₀p, hφ₀l⟩ := exists_map_flag (isPoint_span h₁) hl
     ((Submodule.span_singleton_le_iff_mem _ _).2 hv₁)
   have hw₁ : mat φ₀⁻¹ *ᵥ v₁ ∈ pt₀ F :=
@@ -946,12 +907,6 @@ omit [CharP F 2] in
 theorem transv_e₁_add_e₂_mem_Q₁ (s : F) : transv (e₁ F + e₂ F) s ∈ Q₁ F :=
   transv_mem_qLine isLine_ln₀ (mem_ln₀.2 ⟨by simp, by simp⟩) s
 
-theorem eq_of_sq_eq {x y : F} (h : x ^ 2 = y ^ 2) : x = y := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have : (x - y) ^ 2 = 0 := by linear_combination h + (y ^ 2 - x * y) * h2
-  have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this
-  linear_combination this
-
 variable [Finite F]
 
 theorem levi_invariant {J : Subgroup (Sp4 F)} (hJ : J ≤ Q₁ F)
@@ -1019,25 +974,25 @@ theorem levi_invariant {J : Subgroup (Sp4 F)} (hJ : J ≤ Q₁ F)
       · simp only [f, hnc, huc, Prod.mk.injEq] at e'
         obtain ⟨e1, e2, e3⟩ := e'
         have ha : a' = 0 := by
-          have := eq_of_sq_eq (x := a') (y := 0)
+          have := eq_of_sq_eq_sq (x := a') (y := 0)
             (by rw [zero_pow two_ne_zero]; exact (mul_eq_zero.1 e1.symm).resolve_right hd₀)
           exact this
-        have hb' : b'' = 0 := eq_of_sq_eq (x := b'') (y := 0)
+        have hb' : b'' = 0 := eq_of_sq_eq_sq (x := b'') (y := 0)
           (by rw [zero_pow two_ne_zero]; exact (mul_eq_zero.1 e3.symm).resolve_right hd₀)
         rw [ha, hb', zero_add, zero_mul] at e2
         exact absurd (sub_eq_zero.1 ((mul_eq_zero.1 e2).resolve_right hd₀)) hb
       · simp only [f, hnc, huc, Prod.mk.injEq] at e'
         obtain ⟨e1, e2, e3⟩ := e'
-        have ha : a = 0 := eq_of_sq_eq (x := a) (y := 0)
+        have ha : a = 0 := eq_of_sq_eq_sq (x := a) (y := 0)
           (by rw [zero_pow two_ne_zero]; exact (mul_eq_zero.1 e1).resolve_right hd₀)
-        have hb' : b' = 0 := eq_of_sq_eq (x := b') (y := 0)
+        have hb' : b' = 0 := eq_of_sq_eq_sq (x := b') (y := 0)
           (by rw [zero_pow two_ne_zero]; exact (mul_eq_zero.1 e3).resolve_right hd₀)
         rw [ha, hb', zero_add, zero_mul] at e2
         exact absurd (sub_eq_zero.1 ((mul_eq_zero.1 e2.symm).resolve_right hd₀)) hb
       · simp only [f, huc, Prod.mk.injEq] at e'
         obtain ⟨e1, -, e3⟩ := e'
-        have ha := eq_of_sq_eq (mul_right_cancel₀ hd₀ e1)
-        have hb' := eq_of_sq_eq (mul_right_cancel₀ hd₀ e3)
+        have ha := eq_of_sq_eq_sq (mul_right_cancel₀ hd₀ e1)
+        have hb' := eq_of_sq_eq_sq (mul_right_cancel₀ hd₀ e3)
         rw [ha, hb']
     have := Nat.card_le_card_of_injective f hf
     rw [Finite.card_option, Nat.card_prod, hJc, sq] at this

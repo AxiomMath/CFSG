@@ -15,10 +15,6 @@ open CFSG.Open
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-theorem mQuot_bot_eq_rk {G : Type*} [Group G] (A : Subgroup G) : E3.mQuot A ⊥ = rk ↥A := by
-  unfold E3.mQuot rk
-  rw [Subgroup.relIndex_bot_left]
-
 abbrev congrHom (e : V ≃* W) : MulAut V →* MulAut W := (MulAut.congr e).toMonoidHom
 
 theorem congrHom_injective (e : V ≃* W) : Function.Injective (congrHom e) :=
@@ -231,3 +227,59 @@ theorem hypBang_map_congrHom (e : V ≃* W) {X : Subgroup (MulAut V)} :
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H156
+open scoped Matrix
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+variable {V : Type*} {W : Type*} [CommGroup V] [CommGroup W]
+
+public theorem congrHom_apply_eg (eg : V ≃* W) (g : MulAut V) (v : V) :
+    congrHom eg g (eg v) = eg (g v) := by
+  rw [congrHom_apply, MulEquiv.symm_apply_apply]
+
+end CFSG.Quasithin.H156
+
+namespace CFSG.ASVolI.H16
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+variable {V : Type*} {W : Type*} [CommGroup V] [CommGroup W]
+
+public theorem congrHom_conj (e : V ≃* W) (h g : MulAut V) :
+    congrHom e (h * g * h⁻¹) = congrHom e h * congrHom e g * (congrHom e h)⁻¹ := by
+  simp only [map_mul, map_inv]
+
+end CFSG.ASVolI.H16
+
+namespace CFSG.ASVolI.H16
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+variable {V : Type*} {W : Type*} [CommGroup V] [CommGroup W]
+
+public theorem congrHom_mul_inv (e : V ≃* W) (g : MulAut V) (y : V) :
+    congrHom e g (e y) * (e y)⁻¹ = e.toMonoidHom (g y * y⁻¹) := by
+  simp
+
+end CFSG.ASVolI.H16
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+open scoped Matrix
+
+public theorem e_congrHom_apply {V U : Type} [CommGroup V] [CommGroup U] (e : V ≃* U)
+    (g : MulAut V) (v : V) : H.congrHom e g (e v) = e (g v) := by
+  rw [H.congrHom_apply, MulEquiv.symm_apply_apply]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+
+namespace CFSG.Quasithin.H13.L3321
+
+public theorem isFFStarOffender_map_congr {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
+    {X A : Subgroup (MulAut V)} (h : IsFFStarOffender X A) :
+    IsFFStarOffender (X.map (H.congrHom e)) (A.map (H.congrHom e)) :=
+  CFSG.Quasithin.isFFStarOffender_map_congr_equiv e h
+
+end CFSG.Quasithin.H13.L3321

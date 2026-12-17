@@ -159,3 +159,17 @@ theorem BenderType.le_borel_of_sylow_le
   exact hc.le_borel_of_le hQJ hJ
 
 end CFSG.GH74.Uniqueness.Bender
+
+end
+
+namespace CFSG.Asc75
+
+public theorem isConj_of_involutions_bender {K : Type*} [Group K] [Finite K]
+    (h : CFSG.BenderSuzuki.IsBenderGroup K) {x y : K} (hx : orderOf x = 2) (hy : orderOf y = 2) :
+    IsConj x y := by
+  obtain ⟨n, i, e, hT⟩ := CFSG.GH74.Uniqueness.Bender.isBenderGroup_iff_exists_benderType.mp h
+  have hx' := orderOf_eq_prime_iff.mp hx
+  have hy' := orderOf_eq_prime_iff.mp hy
+  exact hT.lemma_3_4_a (by simpa [sq] using hx'.1) hx'.2 (by simpa [sq] using hy'.1) hy'.2
+
+end CFSG.Asc75

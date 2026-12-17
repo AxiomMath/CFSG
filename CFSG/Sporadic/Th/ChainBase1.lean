@@ -33,10 +33,10 @@ theorem yJ_mem_H :
     yJ ∈ H := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 theorem z0J_mem_H :
-    z0J ∈ H := wordG_mem H (pairLetters_mem H xJ_mem_H yJ_mem_H) _
+    z0J ∈ H := Quasithin.KGC31.wordG_mem_of H (pairLetters_mem H xJ_mem_H yJ_mem_H) _
 
 theorem z1J_mem_H :
-    z1J ∈ H := wordG_mem H (pairLetters_mem H xJ_mem_H yJ_mem_H) _
+    z1J ∈ H := Quasithin.KGC31.wordG_mem_of H (pairLetters_mem H xJ_mem_H yJ_mem_H) _
 
 theorem L_le_H : L ≤ H := by
   rw [L, Subgroup.closure_le]

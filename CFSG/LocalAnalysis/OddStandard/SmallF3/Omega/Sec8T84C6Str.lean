@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C3Tors
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,7 +85,7 @@ theorem HCtx.cent_P (S : HCtx E B u A H) (O : OddNormal H P) :
     exact Commute.zpow_right (show Commute a u from S.A_comm a ha) i
   intro p hp hpu
   obtain ⟨a, ha, v, hv, hpav⟩ :=
-    A3.exists_mul_of_comm hAcomm (S.cent p (O.le hp) hpu)
+    exists_mul_of_mem_sup_of_comm hAcomm (S.cent p (O.le hp) hpu)
   have hcases : v = 1 ∨ v = u := by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     have h2 : orderOf u = 2 := by

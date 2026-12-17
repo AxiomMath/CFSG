@@ -9,8 +9,6 @@ namespace CFSG.LargeExtraspecial.S63
 
 open Subgroup CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 CFSG.Sporadic.Schreier
 
-theorem u33CentCheck_eq_true : u33CentCheck = true := Certificates.certificate21110
-
 theorem mem_u33Cent {L : List (Equiv.Perm (Fin 28))} {s x : Equiv.Perm (Fin 28)} :
     x ∈ u33Cent L s ↔ x ∈ L ∧ x * s = s * x := by
   simp [u33Cent]
@@ -163,7 +161,7 @@ theorem u33CentInput : U33CentInput := by
     rw [this, orderOf_one] at hs
     exact absurd hs (by norm_num)
   have hchk : u33InvCheck (elemsT QP) (φ s) = true := by
-    have h := List.all_eq_true.1 u33CentCheck_eq_true (φ s) (hmem s)
+    have h := List.all_eq_true.1 Certificates.certificate21110 (φ s) (hmem s)
     simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
       decide_eq_true_eq] at h
     rcases h with (h | h) | h

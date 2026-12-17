@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,7 +35,7 @@ theorem false_of_commuting_copy (he : CFSG.Assembly.evenRank G ≤ 2) {X K K' : 
 
 theorem mem_normalizer_Kz {S : Subgroup G} {y : G} (hy : y ∈ Subgroup.normalizer (S : Set G)) :
     y ∈ Subgroup.normalizer (Kz S : Set G) := by
-  apply normalizer_closure_of_forall
+  apply mem_normalizer_closure
   intro g hg
   apply Subgroup.subset_closure
   refine ⟨?_, ?_⟩
@@ -52,14 +55,6 @@ section Config
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedSetting G T M}
   (N : Notation25 hs) {t zK : G}
-
-theorem t_mul_self (hf : Facts2511 N t zK) : t * t = 1 := by
-  have := hf.t_sq
-  rwa [sq] at this
-
-theorem t_mem_center (hf : Facts2511 N t zK) : t ∈ centerOf N.S := by
-  rw [hf.centerS_z]
-  exact Subgroup.subset_closure (by simp)
 
 theorem zK_mem_center (hf : Facts2511 N t zK) : zK ∈ centerOf N.S := by
   rw [hf.centerS_zK]
@@ -90,7 +85,7 @@ theorem mem_centralizer_centerOf_iff (hf : Facts2511 N t zK) {g : G} :
     g ∈ Subgroup.centralizer (centerOf N.S : Set G) ↔ g * t = t * g ∧ g * zK = zK * g := by
   constructor
   · intro hg
-    have h1 := (Subgroup.mem_centralizer_iff.mp hg) t (t_mem_center N hf)
+    have h1 := (Subgroup.mem_centralizer_iff.mp hg) t (Notation25.t_mem_centerOf_S N hf)
     have h2 := (Subgroup.mem_centralizer_iff.mp hg) zK (zK_mem_center N hf)
     exact ⟨h1.symm, h2.symm⟩
   · rintro ⟨h1, h2⟩
@@ -118,14 +113,14 @@ theorem H_le_normalizer_K (h : Lv2513 N t zK) (F : K33Facts N.K) :
       refine false_of_commuting_copy hs.setting.qtke.2.2 (X := N.H) N.tuple.gamma0.isGamma.1
         N.K_le_H ?_ hcomm F.rank ?_ ?_
       · exact le_sup_right.trans (hK0 ▸ N.K0_le_H)
-      · rw [BenderBranch.card_conjugate]
+      · rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
         rcases F.card with h3 | h3 <;> rw [h3] <;> norm_num
       · intro x hx hxc hx3
-        have hk : s * x * s⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hx
+        have hk : s * x * s⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
         have hkc : ∀ w ∈ N.K, (s * x * s⁻¹) * w = w * (s * x * s⁻¹) := by
           intro w hw
           have hw' : s⁻¹ * w * s ∈ CFSG.conjugate N.K s := by
-            rw [BenderBranch.mem_conjugate_iff]
+            rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
             simpa [mul_assoc] using hw
           have := hxc _ hw'
           calc (s * x * s⁻¹) * w = s * (x * (s⁻¹ * w * s)) * s⁻¹ := by group
@@ -143,7 +138,7 @@ theorem centralizer_t_le_normalizer_K (h : Lv2513 N t zK) (F : K33Facts N.K) :
   have hsimple : IsSimpleGroup ↥N.K := h.facts258.simple
   have hZK : ∀ x ∈ N.K, (∀ y ∈ N.K, x * y = y * x) → x = 1 := fun x hx hc =>
     N.center_K_trivial hsimple hx hc
-  have ht2 := t_mul_self N hf
+  have ht2 := Notation25.t_mul_self' N hf
   have hne : Subgroup.zpowers t ≠ ⊥ := by
     intro hbot
     apply hf.t_ne_one
@@ -155,15 +150,15 @@ theorem centralizer_t_le_normalizer_K (h : Lv2513 N t zK) (F : K33Facts N.K) :
     rw [normalizer_zpowers_eq_centralizer ht2]
     intro s hs'
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp (t_mem_center N hf).2 s hs'
+    exact Subgroup.mem_centralizer_iff.mp (Notation25.t_mem_centerOf_S N hf).2 s hs'
   have hcomp : IsComponentIn N.K (Subgroup.centralizer ({t} : Set G)) := by
     obtain ⟨-, -, hc | ⟨-, ⟨e6⟩, -⟩⟩ := h.concl256 (Subgroup.zpowers t) hne hle hnorm
     · rwa [normalizer_zpowers_eq_centralizer ht2] at hc
     · exfalso
-      have : Nat.card N.K = 360 := (Nat.card_congr e6.toEquiv).trans card_alt_six
+      have : Nat.card N.K = 360 := (Nat.card_congr e6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       rcases F.card with h1 | h1 <;> omega
   intro g hg
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
   by_contra hne'
   have hKg : IsComponentIn (CFSG.conjugate N.K g) (Subgroup.centralizer ({t} : Set G)) :=
     Unc25G2.isComponentIn_conjugate hcomp hg
@@ -171,14 +166,14 @@ theorem centralizer_t_le_normalizer_K (h : Lv2513 N t zK) (F : K33Facts N.K) :
     (BenderBranch.eq_or_commute_of_isComponentIn hcomp hKg).resolve_left fun h' => hne' h'.symm
   refine false_of_commuting_copy hs.setting.qtke.2.2 hf.gammaU.isGamma.1 hcomp.1 hKg.1 hcomm
     F.rank ?_ ?_
-  · rw [BenderBranch.card_conjugate]
+  · rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     rcases F.card with h3 | h3 <;> rw [h3] <;> norm_num
   · intro x hx hxc hx3
-    have hk : g * x * g⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hx
+    have hk : g * x * g⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
     have hkc : ∀ w ∈ N.K, (g * x * g⁻¹) * w = w * (g * x * g⁻¹) := by
       intro w hw
       have hw' : g⁻¹ * w * g ∈ CFSG.conjugate N.K g := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         simpa [mul_assoc] using hw
       have := hxc _ hw'
       calc (g * x * g⁻¹) * w = g * (x * (g⁻¹ * w * g)) * g⁻¹ := by group
@@ -217,7 +212,7 @@ theorem mem_K_of_pow_three (h : Lv2513 N t zK) (F : K33Facts N.K)
     have h1 := congrArg (fun ψ : MulAut ↥N.K => ((ψ x : ↥N.K) : G)) ha
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h1
     rw [h1, hφ]
-    exact conjAct_apply' N.K ⟨g, hgN⟩ x
+    exact AutOn.coe_conjAct_apply N.K ⟨g, hgN⟩ x
   set c : G := (a : G)⁻¹ * g with hc
   have hcK : ∀ x ∈ N.K, c * x = x * c := by
     intro x hx

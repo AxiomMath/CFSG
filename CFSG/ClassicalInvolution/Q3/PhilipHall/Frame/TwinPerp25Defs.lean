@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.WP2Defs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,21 +29,9 @@ abbrev cA (S : Sylow 2 G) (R R' : Subgroup G) : Subgroup G :=
 @[expose] def BadSub (z : G) (D : Subgroup G) : Prop :=
   z ∉ zStarOf (Subgroup.centralizer (D : Set G))
 
-theorem centralizer_zpowers (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h a (Subgroup.mem_zpowers a)
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left (show Commute a x from h) k).eq
-
 theorem badSub_zpowers_iff (z a : G) : BadSub z (Subgroup.zpowers a) ↔ BadElt z a := by
   unfold BadSub BadElt
-  rw [centralizer_zpowers]
+  rw [centralizer_zpowers']
 
 end Vocab
 

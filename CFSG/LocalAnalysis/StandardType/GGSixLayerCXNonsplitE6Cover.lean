@@ -17,13 +17,6 @@ section Cover
 
 variable {C C' : Type} [Group C] [Group C']
 
-theorem ggFix_conj_eq_centralizer (a : C) :
-    ggFix (MulAut.conj a) = Subgroup.centralizer ({a} : Set C) := by
-  ext x
-  rw [mem_ggFix, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem isComponentOf_map_centralizer_of_central_cover (π : C →* C')
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center C) (a : C) {X : Subgroup C}
     (hX : IsComponentOf X (Subgroup.centralizer ({a} : Set C))) :

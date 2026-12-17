@@ -31,23 +31,6 @@ end Defs
 @[expose] def Preserves (A : Set (Subgroup G)) (z : G) : Prop :=
   ∀ Q, Q ∈ A ↔ rightConjugate Q z ∈ A
 
-theorem rightConjugate_inv_cancel (A : Subgroup G) (y : G) :
-    rightConjugate (rightConjugate A y) y⁻¹ = A := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-theorem rightConjugate_inv_cancel' (A : Subgroup G) (y : G) :
-    rightConjugate (rightConjugate A y⁻¹) y = A := by
-  rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
-
-theorem rightConjugate_injective (y : G) :
-    Function.Injective (fun A : Subgroup G => rightConjugate A y) := fun A B h => by
-  have := congrArg (fun C => rightConjugate C y⁻¹) h
-  simpa only [rightConjugate_inv_cancel] using this
-
-theorem rightConjugate_le {A B : Subgroup G} (h : A ≤ B) (y : G) :
-    rightConjugate A y ≤ rightConjugate B y :=
-  map_mono h
-
 theorem rightConjugate_eq_of_mem {A : Subgroup G} {y : G}
     (hy : y ∈ normalizer (A : Set G)) : rightConjugate A y = A :=
   (rightConjugate_eq_self_iff A y).mpr hy
@@ -76,7 +59,7 @@ theorem preserves_of_le_normalizer {A : Set (Subgroup G)} {c : Subgroup G}
     exact hQ
   · intro hQ
     have h := rightConjugate_eq_of_mem (hc _ hQ (c.inv_mem hy))
-    rw [rightConjugate_inv_cancel] at h
+    rw [L26.rightConjugate_inv] at h
     rw [h]
     exact hQ
 
@@ -100,7 +83,7 @@ theorem preserves_orbit {X P : Subgroup G} {x : G} (hx : x ∈ X) : Preserves (o
     exact ⟨y * x, mul_mem hy hx, by rw [rightConjugate_mul]⟩
   · rintro ⟨y, hy, h⟩
     refine ⟨y * x⁻¹, mul_mem hy (inv_mem hx), ?_⟩
-    rw [← rightConjugate_mul, ← h, rightConjugate_inv_cancel]
+    rw [← rightConjugate_mul, ← h, L26.rightConjugate_inv]
 
 theorem orbit_mono {X Y P : Subgroup G} (h : X ≤ Y) : orbit X P ⊆ orbit Y P := by
   rintro _ ⟨x, hx, rfl⟩
@@ -134,7 +117,7 @@ variable {Ω : Set (Subgroup G)}
 
 theorem Hyp.adj_conj (hΩ : Hyp Ω) {K J : Subgroup G} (h : Adj Ω K J) (g : G) :
     Adj Ω (rightConjugate K g) (rightConjugate J g) := by
-  refine ⟨hΩ.conj_mem J h.1 g, fun e => h.2.1 (rightConjugate_injective g e), fun y hy => ?_⟩
+  refine ⟨hΩ.conj_mem J h.1 g, fun e => h.2.1 (Asc76X.rightConjugate_injective g e), fun y hy => ?_⟩
   rw [mem_rightConjugate_iff] at hy
   have h1 := rightConjugate_eq_of_mem (h.2.2 hy)
   rw [← rightConjugate_eq_self_iff, rightConjugate_mul,
@@ -143,7 +126,7 @@ theorem Hyp.adj_conj (hΩ : Hyp Ω) {K J : Subgroup G} (h : Adj Ω K J) (g : G) 
 theorem Hyp.adj_of_conj (hΩ : Hyp Ω) {K J : Subgroup G} {g : G}
     (h : Adj Ω (rightConjugate K g) (rightConjugate J g)) : Adj Ω K J := by
   have := hΩ.adj_conj h g⁻¹
-  rwa [rightConjugate_inv_cancel, rightConjugate_inv_cancel] at this
+  rwa [L26.rightConjugate_inv, L26.rightConjugate_inv] at this
 
 theorem nbrGroup_le_normalizer (K : Subgroup G) : nbrGroup Ω K ≤ normalizer (K : Set G) :=
   iSup₂_le fun _ hJ => hJ.2.2
@@ -196,14 +179,14 @@ theorem Hyp.nbrGroup_conj (hΩ : Hyp Ω) (K : Subgroup G) (g : G) :
   · refine iSup₂_le fun J hJ => ?_
     have h1 : Adj Ω K (rightConjugate J g⁻¹) := by
       have := hΩ.adj_conj hJ g⁻¹
-      rwa [rightConjugate_inv_cancel] at this
-    have h2 := rightConjugate_le (le_nbrGroup h1) g
+      rwa [L26.rightConjugate_inv] at this
+    have h2 := AschbacherTheorem3.rightConjugate_le_rightConjugate (le_nbrGroup h1) g
     rwa [rightConjugate_inv_cancel'] at h2
   · have h1 : nbrGroup Ω K ≤ rightConjugate (nbrGroup Ω (rightConjugate K g)) g⁻¹ := by
       refine iSup₂_le fun J hJ => ?_
-      have h2 := rightConjugate_le (le_nbrGroup (hΩ.adj_conj hJ g)) g⁻¹
-      rwa [rightConjugate_inv_cancel] at h2
-    have h3 := rightConjugate_le h1 g
+      have h2 := AschbacherTheorem3.rightConjugate_le_rightConjugate (le_nbrGroup (hΩ.adj_conj hJ g)) g⁻¹
+      rwa [L26.rightConjugate_inv] at h2
+    have h3 := AschbacherTheorem3.rightConjugate_le_rightConjugate h1 g
     rwa [rightConjugate_inv_cancel'] at h3
 
 variable [Finite G]
@@ -214,7 +197,7 @@ theorem Hyp.ncard_orbit_le (hΩ : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {m : 
   obtain ⟨h, rfl⟩ := hΩ.trans K hK x hx
   have hR' : Adj Ω K (rightConjugate R h⁻¹) := by
     have := hΩ.adj_conj hR h⁻¹
-    rwa [rightConjugate_inv_cancel] at this
+    rwa [L26.rightConjugate_inv] at this
   have heq : orbit (nbrGroup Ω (rightConjugate K h)) R =
       (fun A => rightConjugate A h) '' orbit (nbrGroup Ω K) (rightConjugate R h⁻¹) := by
     rw [hΩ.nbrGroup_conj, ← orbit_conj, rightConjugate_inv_cancel']
@@ -282,7 +265,7 @@ theorem Hyp.preserves_common (hΩ : Hyp Ω) {ρ : Set (Subgroup G)} {z : G}
   · rintro ⟨hM, h⟩
     refine ⟨?_, fun P hP => ?_⟩
     · have := hΩ.conj_mem _ hM z⁻¹
-      rwa [rightConjugate_inv_cancel] at this
+      rwa [L26.rightConjugate_inv] at this
     · exact hΩ.adj_of_conj (g := z) (h _ ((hz P).mp hP))
 
 theorem Hyp.lemma28 (hΩ : Hyp Ω) (hgen : sSup Ω = ⊤)
@@ -315,7 +298,7 @@ theorem Hyp.lemma28 (hΩ : Hyp Ω) (hgen : sSup Ω = ⊤)
     rintro g _ ⟨P, hP, rfl⟩
     exact hΩ.conj_mem P (hπΩ hP) g
   have hπcm : ∀ g, m ≤ (πc g).ncard := fun g =>
-    (Set.ncard_image_of_injective _ (rightConjugate_injective g)).ge
+    (Set.ncard_image_of_injective _ (Asc76X.rightConjugate_injective g)).ge
   have hπcorb : ∀ g, πc g = orbit (nbrGroup Ω (rightConjugate K g)) (rightConjugate P₀ g) := by
     intro g
     rw [hΩ.nbrGroup_conj, orbit_conj]
@@ -360,7 +343,7 @@ theorem Hyp.lemma28 (hΩ : Hyp Ω) (hgen : sSup Ω = ⊤)
             hMg'.2 (hπM a ha) hna)
         have heq : π = πc g' :=
           Set.eq_of_subset_of_ncard_le hsub (by
-            rw [Set.ncard_image_of_injective _ (rightConjugate_injective g')]) (Set.toFinite _)
+            rw [Set.ncard_image_of_injective _ (Asc76X.rightConjugate_injective g')]) (Set.toFinite _)
         rw [← hαc g', ← heq]
     have hπα : π ⊆ (fun A => rightConjugate A g) '' α := hsubC g ⟨M, hMg, hMα⟩ hne
     have hπgα : πc g ⊆ α := by
@@ -375,7 +358,7 @@ theorem Hyp.lemma28 (hΩ : Hyp Ω) (hgen : sSup Ω = ⊤)
               simp only [rightConjugate_inv_cancel', Set.image_id']
       have hmeet'' : ∃ M ∈ (fun A => rightConjugate A g⁻¹) '' α, M ∈ α := by
         obtain ⟨M', hM'α, rfl⟩ := hMg
-        exact ⟨M', ⟨rightConjugate M' g, hMα, rightConjugate_inv_cancel M' g⟩, hM'α⟩
+        exact ⟨M', ⟨rightConjugate M' g, hMα, L26.rightConjugate_inv M' g⟩, hM'α⟩
       have := hsubC g⁻¹ hmeet'' hne'
       rintro _ ⟨P, hP, rfl⟩
       obtain ⟨M', hM', e⟩ := this hP

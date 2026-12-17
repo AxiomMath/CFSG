@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoChartDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartTwoThreeCent
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartTwoThreeBlk
 import CFSG.LocalAnalysis.StandardType.GGQTwoChartTwoThreeSym
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -38,35 +39,6 @@ private theorem qTwoChartTwoThree_diag_inv_mulVec_single (c : Fin m → F0ˣ) (k
       Pi.single k 1 = Pi.single k ((((c k)⁻¹ : F0ˣ)) : F0) := by
   rw [qTwoChartTwoThree_diag_inv_coe, Matrix.diagonal_mulVec_single, mul_one]
 
-private theorem qTwoChartTwoThree_extendDomain_swap (ε0 : Fin m ↪ Fin (n + 1))
-    (i j : Fin m) :
-    (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective) =
-      Equiv.swap (ε0 i) (ε0 j) := by
-  classical
-  apply Equiv.ext
-  intro y
-  by_cases hy : y ∈ Set.range ε0
-  · obtain ⟨k, hk⟩ := hy
-    rw [← hk]
-    change (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective)
-        (Equiv.ofInjective ε0 ε0.injective k) = Equiv.swap (ε0 i) (ε0 j) (ε0 k)
-    rw [Equiv.Perm.extendDomain_apply_image]
-    change ε0 (Equiv.swap i j k) = Equiv.swap (ε0 i) (ε0 j) (ε0 k)
-    rcases eq_or_ne k i with h | h
-    · subst h
-      rw [Equiv.swap_apply_left, Equiv.swap_apply_left]
-    rcases eq_or_ne k j with h' | h'
-    · subst h'
-      rw [Equiv.swap_apply_right, Equiv.swap_apply_right]
-    · rw [Equiv.swap_apply_of_ne_of_ne h h', Equiv.swap_apply_of_ne_of_ne]
-      · intro hx
-        exact h (ε0.injective hx)
-      · intro hx
-        exact h' (ε0.injective hx)
-  · rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hy]
-    exact (Equiv.swap_apply_of_ne_of_ne (fun h => hy ⟨i, h.symm⟩)
-      (fun h => hy ⟨j, h.symm⟩)).symm
-
 private theorem qTwoChartTwoThree_swap_fix
     (S : QTwoChartSetting B Bs x L D J 𝒦 m n)
     {ψ : Su F0 2 1 m →* G} {ε0 : Fin m ↪ Fin (n + 1)} (hε0 : QTwoFrameMatch S ψ ε0)
@@ -83,7 +55,7 @@ private theorem qTwoChartTwoThree_swap_fix
     rfl
   obtain ⟨u, hu1, hu2⟩ := hε0 (Equiv.swap i j)
   have hσt : (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective) =
-      Equiv.swap (ε0 i) (ε0 j) := qTwoChartTwoThree_extendDomain_swap ε0 i j
+      Equiv.swap (ε0 i) (ε0 j) := qTwoChartHub_extendDomain_swap ε0 i j
   rw [hσt] at hu2
   let β : MulAut ↥Bs :=
     ((S.ρA (Equiv.swap (ε0 i) (ε0 j)) : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs)
@@ -249,7 +221,7 @@ theorem qTwoChartTwoThree_const_of_mem_fixI (S : QTwoChartSetting B Bs x L D J �
       MulAut ↥Bs) b = b := hbF' ⟨_, hmem⟩
   obtain ⟨u, hu1, hu2⟩ := hε0 (Equiv.swap i j)
   have hσt : (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective) =
-      Equiv.swap (ε0 i) (ε0 j) := qTwoChartTwoThree_extendDomain_swap ε0 i j
+      Equiv.swap (ε0 i) (ε0 j) := qTwoChartHub_extendDomain_swap ε0 i j
   rw [hσt] at hu2
   let β : MulAut ↥Bs :=
     ((S.ρA (Equiv.swap (ε0 i) (ε0 j)) : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs)

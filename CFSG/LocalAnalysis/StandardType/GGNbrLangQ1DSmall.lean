@@ -10,6 +10,9 @@ public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.LieType.SemisimpleCentralizers.HeldSLFacts
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Unitary
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,22 +23,6 @@ open CFSG.StandardType.S2MathAs51642Interfaces
 
 @[expose] def LowDTwD (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   CenterPrimeTo p lab ∧ (lab.tag = .D ∨ lab.tag = .twD) ∧ lab.rank < 4
-
-theorem inLambda2_D3_iff_A3 (n : ℕ) :
-    LargeEvenInLambda2 (⟨.D, 3, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
-
-theorem inLambda2_twD3_iff_twA3 (n : ℕ) :
-    LargeEvenInLambda2 (⟨.twD, 3, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
-
-theorem inLambda2_twD2_iff_A1 (n : ℕ) :
-    LargeEvenInLambda2 (⟨.twD, 2, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
 
 theorem labelIso_D3_A3 (n : ℕ) :
     GGLabelIso (⟨.D, 3, n⟩ : LargeEvenLabel) ⟨.A, 3, n⟩ :=
@@ -127,8 +114,8 @@ theorem largeEvenMarking_twD2_iff_A1 {X : Type*} [Group X] (n : ℕ)
         (fun lab R _ I F θ => lab = (⟨.twD, 2, n⟩ : LargeEvenLabel) ∧ P R I F θ) ↔
       LargeEvenMarking X
         (fun lab R _ I F θ => lab = (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) ∧ P R I F θ) :=
-  ⟨largeEvenMarking_relabel (inLambda2_twD2_iff_A1 n) (rawDatum_twD2_iff_A1 n),
-    largeEvenMarking_relabel (inLambda2_twD2_iff_A1 n).symm
+  ⟨largeEvenMarking_relabel (inLambda2_twD2_iff_A1' n) (rawDatum_twD2_iff_A1 n),
+    largeEvenMarking_relabel (inLambda2_twD2_iff_A1' n).symm
       (fun Q => (rawDatum_twD2_iff_A1 n Q).symm)⟩
 
 theorem q1Quotient_inner_actor_component_action
@@ -183,9 +170,9 @@ theorem q1Quotient_inner_actor_component_action
     exact hcomm.map (MulAut.congr e.symm)
   have hfix : ggAutFixedSubgroup uH = Subgroup.centralizer ({s} : Set H) := by
     rw [show uH = MulAut.conj s from hs.symm]
-    exact ggAutFixedSubgroup_mulAut_conj s
+    exact D4Inner.four_ggAutFixed_conj s
   have hCH : CFSG.Open.IsComponentOf C (ggAutFixedSubgroup uH) := by
-    have h := isComponentOf_map_mulEquiv e.symm (CFSG.Assembly.isComponentOf_iff_open.mpr hJ)
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv e.symm (CFSG.Assembly.isComponentOf_iff_open.mpr hJ)
     change CFSG.Assembly.IsComponentOf (J.map e.symm.toMonoidHom)
       ((ggAutFixedSubgroup u).map e.symm.toMonoidHom) at h
     rw [← gdf_fixed_congr e.symm u] at h
@@ -268,7 +255,7 @@ theorem q1StrongDonor_of_mulEquiv
       apply e.injective
       simpa only [map_mul, e.apply_symm_apply] using hx'
   have hC' : CFSG.Assembly.IsComponentOf C' (Subgroup.centralizer ({e s} : Set R)) := by
-    have h := isComponentOf_map_mulEquiv e hC
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv e hC
     rwa [hcent] at h
   obtain ⟨hnorm', hmark'⟩ := hdonor (e s) hs' C' hC'
   refine ⟨?_, ?_⟩
@@ -328,14 +315,14 @@ theorem q1RToralTransfer_DTwD_low :
     obtain ⟨K, fieldK, finiteK, hK, hQK⟩ := hQ
     let : Field K := fieldK
     let : Finite K := finiteK
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hIinn : LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin 4) K)) Set.univ ⊆
         LargeEvenInnSet (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) := by
       refine CFSG.StandardType.matConjImage_gl_subset_inn (K := K) (d := 4) ?_
       have hcard : Nat.card Kˣ = 2 ^ n - 1 := by rw [Nat.card_units, hK]
       rw [hcard]
       exact Nat.Coprime.pow_right 2
-        (Nat.coprime_two_right.mpr (CFSG.StandardType.ggOdd_two_pow_sub_one hn1))
+        (Nat.coprime_two_right.mpr (odd_two_pow_sub_one' hn1))
     have hscal : (LargeEvenScalars (Fin 4) K).subgroupOf (CFSG.Open.StatedSL 4 K) = ⊥ := by
       rw [CFSG.Assembly.largeEvenScalars_eq_statedScalars]
       rw [eq_bot_iff]
@@ -344,7 +331,7 @@ theorem q1RToralTransfer_DTwD_low :
       have hdet := CFSG.Open.StatedAPI.det_of_mem_statedSL g.2
       rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
         Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-      have hc1 : (c : K) = 1 := CFSG.SectionRank.EvenCover.eq_one_of_det_scalar_four hdet
+      have hc1 : (c : K) = 1 := eq_one_of_pow_four_eq_one hdet
       rw [Subgroup.mem_bot]
       apply Subtype.ext
       rw [← hc]
@@ -366,7 +353,7 @@ theorem q1RToralTransfer_DTwD_low :
         (f := eG.toMonoidHom) eG.injective).mp hmap
     have hconj : Function.Injective (MulAut.conj :
         LargeEvenSLGroup (Fin 4) K →* MulAut (LargeEvenSLGroup (Fin 4) K)) :=
-      CFSG.StandardType.mulAut_conj_injective hZH
+      conj_injective_of_center_bot hZH
     let e : LargeEvenSLGroup (Fin 4) K ≃* LargeEvenProj (LargeEvenSLGroup (Fin 4) K) :=
       ((QuotientGroup.quotientMulEquivOfEq hscalH).trans
         (QuotientGroup.quotientBot (G := LargeEvenSLGroup (Fin 4) K))).symm
@@ -392,14 +379,14 @@ theorem q1RToralTransfer_DTwD_low :
       let : Finite K := finiteK
       have hK2 : Nat.card K = 2 ^ (2 * n) := by
         rw [hK, ← pow_mul, Nat.mul_comm]
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK2
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
       have hIinn : LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin 2) K)) Set.univ ⊆
           LargeEvenInnSet (LargeEvenProj (LargeEvenSLGroup (Fin 2) K)) := by
         refine CFSG.StandardType.matConjImage_gl_subset_inn (K := K) (d := 2) ?_
         have hcard : Nat.card Kˣ = (2 ^ n) ^ 2 - 1 := by rw [Nat.card_units, hK]
         have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
           rw [← pow_mul]
-          exact CFSG.StandardType.ggOdd_two_pow_sub_one (by omega : 1 ≤ n * 2)
+          exact odd_two_pow_sub_one' (by omega : 1 ≤ n * 2)
         rw [hcard]
         exact Nat.coprime_two_right.mpr hodd
       have hscal : (LargeEvenScalars (Fin 2) K).subgroupOf (CFSG.Open.StatedSL 2 K) = ⊥ :=
@@ -419,7 +406,7 @@ theorem q1RToralTransfer_DTwD_low :
           (f := eG.toMonoidHom) eG.injective).mp hmap
       have hconj : Function.Injective (MulAut.conj :
           LargeEvenSLGroup (Fin 2) K →* MulAut (LargeEvenSLGroup (Fin 2) K)) :=
-        CFSG.StandardType.mulAut_conj_injective hZH
+        conj_injective_of_center_bot hZH
       let e : LargeEvenSLGroup (Fin 2) K ≃* LargeEvenProj (LargeEvenSLGroup (Fin 2) K) :=
         ((QuotientGroup.quotientMulEquivOfEq hscalH).trans
           (QuotientGroup.quotientBot (G := LargeEvenSLGroup (Fin 2) K))).symm
@@ -442,7 +429,7 @@ theorem q1RToralTransfer_DTwD_low :
       let : Finite K := finiteK
       have hK2 : Nat.card K = 2 ^ (2 * n) := by
         rw [hK, ← pow_mul, Nat.mul_comm]
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK2
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hIinn : LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin 4) K (2 ^ n)))
           (LargeEvenGUSet (Fin 4) K (2 ^ n)) ⊆
@@ -459,7 +446,7 @@ theorem q1RToralTransfer_DTwD_low :
         exact CFSG.SectionRank.EvenCover.statedScalars_subgroupOf_statedSU_four_eq_bot (q := 2 ^ n)
       have hconj : Function.Injective (MulAut.conj :
           CFSG.Open.StatedSU 4 (2 ^ n) K →* MulAut (CFSG.Open.StatedSU 4 (2 ^ n) K)) :=
-        CFSG.StandardType.mulAut_conj_injective hZ
+        conj_injective_of_center_bot hZ
       let e : CFSG.Open.StatedSU 4 (2 ^ n) K ≃*
           LargeEvenProj (CFSG.Open.StatedSU 4 (2 ^ n) K) :=
         ((QuotientGroup.quotientMulEquivOfEq hscal).trans

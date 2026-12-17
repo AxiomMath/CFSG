@@ -31,7 +31,7 @@ theorem sixFF_ff8_factor5 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     (by have := hS.fc.setup.two_le; omega) hS.fc.setup.card_K i.swap
   obtain ⟨c, hc⟩ := ffLayer_A φ i.swap hμ hχ
   have hMhatZ : Z₀ φ ≤ Mhat φ t i i := fun z hz =>
-    mem_sup_left ((NextCores.F_le_M hFC i hne hbot)
+    Subgroup.mem_sup_left ((NextCores.F_le_M hFC i hne hbot)
       ((FullCenterTorus.ZP_le_Fi hFC i.swap hz).1))
   have hMC : Mhat φ t i i ⊓ centralizer ({t} : Set G) = A φ i := SixF.Mhat_inf_C hFC i hne hbot
   have hAA : A φ i ⊓ A φ i.swap = Z₀ φ := by
@@ -72,7 +72,7 @@ theorem sixFF_ff8_factor5 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
         rw [FullCenterWeyl.K_mul hFC i.swap]
         exact hk
       obtain ⟨a, ha, f', hf', rfl⟩ := Set.mem_mul.mp hk'
-      have hfM : f' ∈ Mhat φ t i i := mem_sup_left ((NextCores.F_le_M hFC i hne hbot) hf'.1)
+      have hfM : f' ∈ Mhat φ t i i := Subgroup.mem_sup_left ((NextCores.F_le_M hFC i hne hbot) hf'.1)
       refine ⟨m * f', mul_mem hm hfM, a, ha, ?_⟩
       calc m * (a * f') = m * (f' * a) := by rw [FullCenterWeyl.A_comm_D hFC i.swap ha hf'.2]
         _ = m * f' * a := (mul_assoc _ _ _).symm

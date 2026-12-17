@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Kill
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Main
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,7 +16,7 @@ theorem ivk73_j1 :
   obtain ⟨e0⟩ := hJ
   let e : ↥L ≃* CFSG.Open.walterJ1 := e0.trans CFSG.Walter.walterJ1EquivNative.symm
   obtain ⟨E, -, hc⟩ := h.exists_aut_rank_four
-  have hin := GHInv.all_inner_of_mulEquiv e CFSG.Walter.J1Props.J3_aut
+  have hin := exists_conj_of_equiv e CFSG.Walter.J1Props.J3_aut
   have hcard : Nat.card (MulAut ↥L) = 175560 := by
     rw [GHInv.card_mulAut_eq_card_of_inner h.center_L_eq_bot hin, Nat.card_congr e.toEquiv]
     exact CFSG.Walter.J1Props.card_walterJ1

@@ -90,9 +90,9 @@ theorem P_comm_sq_mem_V₃ (h : d.Hyp) (hKl : d.KLinear) :
         rw [e]
         exact inv_mem hx2 }
   have hQSq : d.D₂ ⊔ U₁ ⊔ U₂ ≤ Sq := by
-    refine sup_le (sup_le (fun x hx => ⟨mem_sup_left (mem_sup_left hx), ?_⟩)
-      (fun x hx => ⟨mem_sup_left (mem_sup_right hx), ?_⟩))
-      (fun x hx => ⟨mem_sup_right hx, ?_⟩)
+    refine sup_le (sup_le (fun x hx => ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left hx), ?_⟩)
+      (fun x hx => ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hx), ?_⟩))
+      (fun x hx => ⟨Subgroup.mem_sup_right hx, ?_⟩)
     · exact hYV (h.D₂_mul_self_mem_Y hK hx)
     · rw [hU₁s x hx]
       exact one_mem _
@@ -107,7 +107,7 @@ theorem S₃_le_commutator_T (h : d.Hyp) (hKl : d.KLinear) :
   have hD := h.D₁_le_normalizer_D₂ hK hKY
   obtain ⟨U₁, U₂, hU₁, hU₂, -, -, -, -, -, -, -, -, hII⟩ := h.exists_quad_pkg hKl hD
   have hPT : d.P ≤ d.P ⊔ zpowers d.t := le_sup_left
-  have htT : d.t ∈ d.P ⊔ zpowers d.t := mem_sup_right (mem_zpowers _)
+  have htT : d.t ∈ d.P ⊔ zpowers d.t := Subgroup.mem_sup_right (mem_zpowers _)
   have hMYP : d.M ⊔ d.Y ≤ d.P :=
     sup_le (M_le_D₁.trans D₁_le_P) (h.Y_le_D₂.trans D₂_le_P)
   have hD₂T : d.D₂ ≤ d.P ⊔ zpowers d.t := D₂_le_P.trans hPT

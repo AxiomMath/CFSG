@@ -8,6 +8,8 @@ public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -48,14 +50,6 @@ theorem gd_dedekind {K : Type*} [Field K] (σ : RingAut K) {m : ℕ} (hm : m = o
     (Fin.sum_univ_eq_sum_range (fun i => b i * (σ ^ i) (u : K)) (orderOf σ)).trans (h u)
   simpa [Finset.sum_apply, hχ, smul_eq_mul] using hu
 
-theorem gd_sum_range_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) (m : ℕ) (h : f m = f 0) :
-    ∑ i ∈ range m, f (i + 1) = ∑ i ∈ range m, f i := by
-  have h1 := Finset.sum_range_succ' f m
-  have h2 := Finset.sum_range_succ f m
-  have h3 : (∑ i ∈ range m, f (i + 1)) + f 0 = (∑ i ∈ range m, f i) + f 0 := by
-    rw [← h1, h2, h]
-  exact add_right_cancel h3
-
 theorem gd_hilbert90 {K : Type*} [Field K] (σ : RingAut K) {m : ℕ} (hm : m = orderOf σ)
     (hmpos : 0 < m) (x : K) (_hx : x ≠ 0) (hN : ∏ i ∈ range m, (σ ^ i) x = 1) :
     ∃ z : K, z ≠ 0 ∧ x * σ z = z := by
@@ -92,7 +86,7 @@ theorem gd_hilbert90 {K : Type*} [Field K] (σ : RingAut K) {m : ℕ} (hm : m = 
     show b m * (σ ^ m) y = b 0 * (σ ^ 0) y
     rw [hσm_apply, hσ0_apply, hbm, hb0]
   have hshift : ∑ j ∈ range m, f (j + 1) = ∑ j ∈ range m, f j :=
-    gd_sum_range_shift f m hfm
+    LieType.SeitzGeneration.HeisP.sum_range_shift f m hfm
   show x * σ (∑ j ∈ range m, f j) = ∑ j ∈ range m, f j
   rw [map_sum, Finset.mul_sum, ← hshift]
   apply Finset.sum_congr rfl
@@ -215,7 +209,7 @@ theorem gd_speiser {K : Type*} [Field K] (σ : RingAut K) {m : ℕ} (hm : m = or
     have e : ∀ i, ψ (ψ^[i] (a • w)) = ψ^[i + 1] (a • w) := fun i =>
       (Function.iterate_succ_apply' ψ i _).symm
     simp only [e]
-    exact gd_sum_range_shift (fun i => ψ^[i] (a • w)) m (hpow (a • w))
+    exact LieType.SeitzGeneration.HeisP.sum_range_shift (fun i => ψ^[i] (a • w)) m (hpow (a • w))
   have hex : ∃ a : K, T a ≠ 0 := by
     by_contra hcon
     push Not at hcon

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XFamily
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -45,7 +47,7 @@ theorem type126_of_model [Finite G₀] (hp : p.Prime) (M : S172X.S172Model S B G
 theorem exists_two_subgroup_le_K (hcfg : Cfg173 p S B N D K x) :
     ∃ U : Subgroup Ω, U ≤ K ∧ U ≠ ⊥ ∧ IsPGroup 2 U := by
   have hqs : CFSG.Open.IsQuasisimple ↥K := hcfg.std.2.2.2.2.2.1.2.2
-  have : Nontrivial ↥K := isQuasisimple_nontrivial hqs
+  have : Nontrivial ↥K := ComponentClassification.Quasisimple.nontrivial hqs
   have : Group.IsPerfect ↥K := isPerfect_K hcfg
   have hnotsolv : ¬ Group.IsSolvable ↥K := Group.IsPerfect.not_isSolvable ↥K
   have hEven : Even (Nat.card ↥K) := by
@@ -60,25 +62,6 @@ theorem exists_two_subgroup_le_K (hcfg : Cfg173 p S B N D K x) :
   refine ⟨Subgroup.zpowers (t : Ω), Subgroup.zpowers_le.2 t.2, ?_, ?_⟩
   · exact Subgroup.zpowers_eq_bot.not.mpr hne
   · exact IsPGroup.of_card (p := 2) (n := 1) (by simp [Nat.card_zpowers, ho])
-
-private lemma exists_alt_iv_of_model_aux0 {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, K.one_mem, by simp⟩
-    · exact ⟨1, H.one_mem, y, hy, by simp⟩
-  · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-  · rintro a b _ _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * b₁, H.mul_mem ha₁ hb₁, a₂ * b₂, K.mul_mem ha₂ hb₂, ?_⟩
-    calc (a₁ * b₁) * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [hc b₁ hb₁ a₂ ha₂]
-      _ = (a₁ * a₂) * (b₁ * b₂) := by group
-  · rintro a _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-    refine ⟨a₁⁻¹, H.inv_mem ha₁, a₂⁻¹, K.inv_mem ha₂, ?_⟩
-    rw [mul_inv_rev]
-    exact hc a₁⁻¹ (H.inv_mem ha₁) a₂⁻¹ (K.inv_mem ha₂)
 
 theorem piImg_inf_ker_eq_bot (M : S172X.S172Model S B G₀) {P : Subgroup Ω} (hPS : P ≤ S)
     {E : Subgroup G₀} (hPE : piImg M P = E) (hPcard : Nat.card P = Nat.card E) :
@@ -176,7 +159,7 @@ theorem pLift_eq_sup (M : S172X.S172Model S B G₀) (hZ : ¬ p ∣ Nat.card (Sub
     exact Subgroup.mem_map_of_mem M.π hu
   have hEel : IsElemAbelian p E := hPE ▸ (hPel.subgroupOf S).map M.π
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    exists_alt_iv_of_model_aux0
+    mem_sup_of_comm
       (fun a ha b hb => hEel.comm (Subgroup.mem_inf.mp ha).1 (Subgroup.mem_inf.mp hb).1) hπu
   have haP : a ∈ piImg M P := by rw [hPE]; exact ha.1
   have hbP : b ∈ piImg M P := by rw [hPE]; exact hb.1
@@ -283,7 +266,7 @@ theorem isElemAbelian_zpowers_sup_of_le_S (hcfg : Cfg173 p S B N D K x) {P' : Su
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hxb : Commute x b := (Subgroup.mem_centralizer_iff.1 hxcent b (hP'S hb)).symm
     exact (hxb.zpow_left n).eq
-  exact (isElemAbelian_zpowers (hcfg.elem.2 x hcfg.mem)).sup_of_commute hP'el hcomm
+  exact (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hcfg.elem.2 x hcfg.mem)).sup_of_commute hP'el hcomm
 
 theorem exists_alt_iv_of_model (hcfg : Cfg173 p S B N D K x) (M : S172X.S172Model S B G₀)
     (hZ : ¬ p ∣ Nat.card (Subgroup.center ↥S)) {d : G₀} (hd : piImg M K = stdLayer d)
@@ -292,7 +275,7 @@ theorem exists_alt_iv_of_model (hcfg : Cfg173 p S B N D K x) (M : S172X.S172Mode
       B' = (B' ⊓ K) ⊔ (B' ⊓ Subgroup.normalizer (U : Set Ω)) := by
   obtain ⟨y, hyA, hyK, hyp, hyA'⟩ := hext.2
   have hEab : IsElemAbelian p (M.β.range ⊔ Subgroup.zpowers y) :=
-    (M.isElemAbelian_range_β hcfg.elem).sup_of_commute (isElemAbelian_zpowers hyp)
+    (M.isElemAbelian_range_β hcfg.elem).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp)
       (fun a ha b hb => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         have hay : Commute a y := Subgroup.mem_centralizer_iff.1 hyA a ha

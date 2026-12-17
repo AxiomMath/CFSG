@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -67,52 +68,6 @@ reproved here so that the definitions below can use them.
 
 variable {G : Type u} [Group G]
 
-/-- `centerIn H` is the image of the center of `H` in the ambient group. -/
-theorem centerIn_eq_map_center_local (H : Subgroup G) :
-    centerIn (G := G) H = (Subgroup.center H).map H.subtype := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨hxH, hx_centralizer⟩
-    exact Subgroup.mem_map.mpr ⟨⟨x, hxH⟩,
-      Subgroup.mem_center_iff.mpr (fun h =>
-        Subtype.ext (Subgroup.mem_centralizer_iff.mp hx_centralizer (h : G) h.property)), rfl⟩
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨h, hh, rfl⟩
-    refine ⟨h.property, ?_⟩
-    exact Subgroup.mem_centralizer_iff.mpr (fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hh ⟨y, hy⟩))
-
-/-- `J(P) ≤ P`. -/
-theorem thompsonSubgroup_le_local (P : Subgroup G) :
-    thompsonSubgroup (G := G) P ≤ P := by
-  refine sSup_le ?_
-  intro A hA
-  exact hA.1
-
-/-- `Z(J(P)) ≤ P`. -/
-theorem thompsonCenter_le_local (P : Subgroup G) :
-    thompsonCenter (G := G) P ≤ P := by
-  calc
-    thompsonCenter (G := G) P ≤ thompsonSubgroup (G := G) P := by
-      exact inf_le_left
-    _ ≤ P := thompsonSubgroup_le_local (G := G) P
-
-/-- `Z(J(P))` is abelian. -/
-theorem thompsonCenter_isMulCommutative_local (P : Subgroup G) :
-    IsMulCommutative (thompsonCenter (G := G) P) := by
-  refine (Subgroup.le_centralizer_iff_isMulCommutative (K := thompsonCenter (G := G) P)).1 ?_
-  have hle_left : thompsonCenter (G := G) P ≤ thompsonSubgroup (G := G) P := by
-    exact inf_le_left
-  have hle_right :
-      thompsonCenter (G := G) P ≤
-        Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
-    exact inf_le_right
-  exact hle_right.trans <|
-    Subgroup.centralizer_le
-      (show (thompsonCenter (G := G) P : Set G) ⊆ (thompsonSubgroup (G := G) P : Set G) from
-        hle_left)
-
 /-- The abelian subgroups of `S` of maximal order form a non-empty set (finite `S`). -/
 theorem exists_mem_thompsonAbelianSubgroups (S : Subgroup G) [Finite ↥S] :
     ∃ A : Subgroup G, A ∈ thompsonAbelianSubgroups S := by
@@ -150,7 +105,7 @@ theorem centerIn_isMulCommutative_local (S : Subgroup G) :
   exact ((Subgroup.mem_centralizer_iff.mp x.2.2 (y : G) y.2.1)).symm
 
 /-- `Z(S) ≤ J(S)` for every subgroup `S` of `G`. -/
-theorem centerIn_le_thompsonSubgroup (S : Subgroup G) [Finite ↥S] :
+public theorem centerIn_le_thompsonSubgroup (S : Subgroup G) [Finite ↥S] :
     centerIn (G := G) S ≤ thompsonSubgroup S := by
   classical
   intro z hz
@@ -204,7 +159,7 @@ theorem centerIn_ne_bot_of_isPGroup_ne_bot {p : ℕ} [Fact p.Prime]
   · intro hz
     have hzMap : ((z : ↥S) : G) ∈ (Subgroup.center ↥S).map S.subtype := ⟨z, hz, rfl⟩
     have hzCenterIn : ((z : ↥S) : G) ∈ centerIn (G := G) S := by
-      simpa [centerIn_eq_map_center_local] using hzMap
+      simpa [centerIn_eq_map_center] using hzMap
     have hzBot : ((z : ↥S) : G) ∈ (⊥ : Subgroup G) := by
       simpa [hcenterIn_bot] using hzCenterIn
     have hz_one : ((z : ↥S) : G) = 1 := by simpa using hzBot
@@ -221,7 +176,7 @@ theorem centerIn_thompsonSubgroup_ne_bot_of_isPGroup_ne_bot {p : ℕ} [Fact p.Pr
   have hcenterS_ne_bot : centerIn (G := G) S ≠ ⊥ :=
     centerIn_ne_bot_of_isPGroup_ne_bot (G := G) (p := p) hSp hSne
   have hJ_le_S : thompsonSubgroup S ≤ S :=
-    thompsonSubgroup_le_local (G := G) S
+    CFSG.thompsonSubgroup_le (G := G) S
   have hcenterS_le_centerJ :
       centerIn (G := G) S ≤ centerIn (G := G) (thompsonSubgroup S) := by
     intro z hz
@@ -284,29 +239,6 @@ private theorem thompsonSubgroup_top_map_subtype (S : Subgroup G) :
         rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA.1]
       _ ≤ (thompsonSubgroup (G := S) (⊤ : Subgroup S)).map S.subtype := by
         exact Subgroup.map_mono (le_sSup hAin)
-
-/-- `centerIn` commutes with the subgroup map. -/
-private theorem centerIn_top_map_subtype (S : Subgroup G) (H : Subgroup S) :
-    (centerIn (G := S) H).map S.subtype = centerIn (G := G) (H.map S.subtype) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hyH : y ∈ H := hy.1
-    have hyC : y ∈ Subgroup.centralizer (H : Set S) := hy.2
-    refine ⟨Subgroup.mem_map_of_mem S.subtype hyH, ?_⟩
-    show ∀ h ∈ (H.map S.subtype : Set G), h * S.subtype y = S.subtype y * h
-    intro z hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
-    exact congrArg S.subtype ((Subgroup.mem_centralizer_iff.mp hyC) _ hw)
-  · intro hx
-    rcases Subgroup.mem_map.mp hx.1 with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨y, ⟨hy, ?_⟩, rfl⟩
-    have hxC : S.subtype y ∈ Subgroup.centralizer (H.map S.subtype : Set G) := hx.2
-    show ∀ h ∈ (H : Set S), h * y = y * h
-    intro z hz
-    have hzmap : S.subtype z ∈ H.map S.subtype := Subgroup.mem_map_of_mem S.subtype hz
-    exact S.subtype_injective <| by
-      simpa using (Subgroup.mem_centralizer_iff.mp hxC) _ hzmap
 
 /-- `Z(J(⊤))` inside a subgroup maps to `Z(J(S))` in the ambient group. -/
 private theorem thompsonCenter_top_map_subtype (S : Subgroup G) :
@@ -533,7 +465,7 @@ public def zjCharacteristicFunctor (p : ℕ) [Fact p.Prime] : CharacteristicFunc
   K := zjFunctor
   K_le := by
     intro H _ P
-    exact thompsonCenter_le_local (G := H) P
+    exact CFSG.thompsonCenter_le (G := H) P
   K_nontrivial := by
     intro H _ P hfinite hPp hPne
     let : Finite ↥P := hfinite
@@ -716,25 +648,6 @@ public theorem cp_of_cpStar (K : CharacteristicFunctor p) (S : Sylow p G) :
   refine ⟨c, n, ?_, hn, hg⟩
   exact (Subgroup.centralizer_le (show W ⊆ (W' : Set G) from Subgroup.subset_closure)) hc
 
-omit [Finite G] [Fact (Nat.Prime p)] in
-/-- The conjugation action of an element `m` on a Sylow subgroup, viewed as a
-subgroup, is conjugation by the element `m`:
-`(m • P) = P.map (MulAut.conj m)`. -/
-public theorem sylow_smul_subgroup_eq_map_conj (m : G) (P : Sylow p G) :
-    ((m • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj (m : G)).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def]
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨(MulAut.conj m)⁻¹ x, hx, ?_⟩
-    simp
-    group
-  · rintro ⟨y, hy, rfl⟩
-    convert hy using 1
-    simp
-    group
-
 omit [Finite G] in
 /-- The conjugate inside a subgroup `N` of a subgroup `W ≤ N`, pushed back to `G`,
 is the conjugate in `G`. -/
@@ -882,22 +795,6 @@ public def Theorem51HypA (p : ℕ) [Fact p.Prime] (G : Type u) [Group G] [Finite
 public def Theorem51HypB (p : ℕ) [Fact p.Prime] (G : Type u) [Group G] [Finite G] : Prop :=
   ∀ M : Subgroup G, M ∈ MpSet p G → SatisfiesCp (zjCharacteristicFunctor p) ↥M
 
-omit [Finite G] in
-public theorem le_pCore_of_normal_isPGroup {p : ℕ} {N : Subgroup G} (hN : N.Normal)
-    (hNp : IsPGroup p N) : N ≤ pCore p G := by
-  unfold pCore
-  exact le_sSup ⟨hN, hNp⟩
-
-omit [Finite G] in
-/-- The normal `p`-core is contained in every Sylow `p`-subgroup. -/
-public theorem pCore_le_sylow {p : ℕ} [Fact p.Prime] (S : Sylow p G) :
-    pCore p G ≤ (S : Subgroup G) := by
-  have hsup : IsPGroup p (((S : Subgroup G) ⊔ pCore p G : Subgroup G)) :=
-    IsPGroup.to_sup_of_normal_right S.isPGroup (pCore_isPGroup (G := G) (p := p))
-  have heq : (S : Subgroup G) ⊔ pCore p G = (S : Subgroup G) :=
-    S.maximal_isPGroup.eq_of_ge hsup le_sup_left
-  exact sup_eq_left.mp heq
-
 /-- If `S` is a Sylow `p`-subgroup of `G` and `N` is a normal subgroup of `G`, then
 `S ∩ N` is a Sylow `p`-subgroup of `N`. -/
 
@@ -973,14 +870,6 @@ public theorem normalizer_conjSubgroup (g : G) (W : Subgroup G) :
   unfold conjSubgroup
   rw [Subgroup.map_normalizer_eq_of_bijective (H := W) (f := (MulAut.conj g⁻¹).toMonoidHom)
     (hf := (MulAut.conj g⁻¹).bijective)]
-
-omit [Finite G] in
-/-- The subgroup of `N` equal to `H.subgroupOf N` maps to `H` under `N.subtype`. -/
-
-
-public theorem map_subgroupOf_eq_of_le' {N : Subgroup G} {H : Subgroup G} (h : H ≤ N) :
-    (H.subgroupOf N).map N.subtype = H := by
-  exact Subgroup.map_subgroupOf_eq_of_le (H := H) (K := N) h
 
 omit [Finite G] in
 /-- Step IV of Theorem 5.1, given step (III): `G` satisfies `(C_p)` for every
@@ -1078,7 +967,7 @@ theorem step_III_M_part (S : Sylow p G) (W M : Subgroup G) (g : G)
   have hW_M_le_NM : W_M ≤ Subgroup.normalizer (ZJ (S_M : Subgroup ↥M) : Set ↥M) := by
     rw [hNM_eq]
     rw [← Subgroup.map_le_iff_le_comap]
-    rw [map_subgroupOf_eq_of_le' hWg_le_M]
+    rw [map_subgroupOf_eq hWg_le_M]
     exact hWg_le_NZJ
   let g_M : ↥M := ⟨c, hc_mem_M⟩
   have hconjWg_M_le_NM : conjSubgroup g_M W_M ≤ Subgroup.normalizer (ZJ (S_M : Subgroup ↥M) : Set ↥M) := by
@@ -1323,7 +1212,7 @@ theorem step_III_scratch (S : Sylow p G) (h : Theorem51HypA p G ∨ Theorem51Hyp
         calc
           conjSubgroup (a₀ : G) Z₁ = Z₁.map (MulAut.conj (a₀ : G)⁻¹).toMonoidHom := rfl
           _ = ((Z₁.subgroupOf C).map C.subtype).map (MulAut.conj (a₀ : G)⁻¹).toMonoidHom := by
-                rw [map_subgroupOf_eq_of_le' hZ1_le_C]
+                rw [map_subgroupOf_eq hZ1_le_C]
           _ = (Z₁.subgroupOf C).map ((MulAut.conj (a₀ : G)⁻¹).toMonoidHom.comp C.subtype) := by
                 rw [Subgroup.map_map]
           _ = (Z₁.subgroupOf C).map (C.subtype.comp (MulAut.conj (a₀⁻¹ : ↥C)).toMonoidHom) := by
@@ -1381,11 +1270,11 @@ theorem step_III_scratch (S : Sylow p G) (h : Theorem51HypA p G ∨ Theorem51Hyp
       have hXcore : pCore p ↥X ≠ ⊥ := by
         intro hcore
         have hZ'_le_core : Z.subgroupOf X ≤ pCore p ↥X :=
-          le_pCore_of_normal_isPGroup (G := ↥X) (N := Z.subgroupOf X) hZnormal hZ'p
+          Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := ↥X) (N := Z.subgroupOf X) hZnormal hZ'p
         have hZ'_ne_bot : Z.subgroupOf X ≠ ⊥ := by
           intro hb
           apply hZ_ne_bot
-          have hmap : (Z.subgroupOf X).map X.subtype = Z := map_subgroupOf_eq_of_le' hZ_le_X
+          have hmap : (Z.subgroupOf X).map X.subtype = Z := map_subgroupOf_eq hZ_le_X
           simpa [hb] using hmap.symm
         exact hZ'_ne_bot (le_bot_iff.mp (hZ'_le_core.trans (le_of_eq hcore)))
       obtain ⟨M, hM_mpset, hX_le_M⟩ := exists_MpSet_of_core_ne_bot (G := G) (p := p) hXcore
@@ -1543,7 +1432,7 @@ theorem step_IV_scratch (S : Sylow p G) (_h : Theorem51HypA p G ∨ Theorem51Hyp
             rw [Subgroup.map_inf (H := (NSV : Subgroup ↥NV)) (K := C')
               (f := NV.subtype) NV.subtype_injective]
       _ = (S : Subgroup G) ⊓ NV ⊓ C := by
-            rw [hNSV_map, map_subgroupOf_eq_of_le' hC_le_NV]
+            rw [hNSV_map, map_subgroupOf_eq hC_le_NV]
       _ = C ⊓ (S : Subgroup G) := by
             rw [inf_assoc, inf_eq_right.2 hC_le_NV, inf_comm]
   -- apply (III) to V with element x
@@ -1672,59 +1561,9 @@ private lemma pPart_card_eq_card_of_sylow {p : ℕ} [Fact p.Prime] {G : Type*} [
   rw [hv]
   exact hn.symm
 
-/-- A proper subgroup of a finite `p`-group is properly contained in its normalizer
-(Gorenstein, *Finite Groups*, Theorem 2.7; [6], §5, proof of step (I): "We require
-the methods of Burnside"). -/
-private lemma normalizer_lt_of_lt_of_isPGroup {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P) {H : Subgroup P} (hH : H < ⊤) :
-    H < Subgroup.normalizer (H : Set P) := by
-  classical
-  have htop : IsPGroup p (⊤ : Subgroup P) :=
-    IsPGroup.of_equiv (hG := hP) (Subgroup.topEquiv (G := P)).symm
-  have hHp : IsPGroup p H := htop.to_le hH.le
-  have hmod : Nat.card (P ⧸ H) ≡ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) [MOD p] :=
-    hHp.card_modEq_card_fixedPoints (α := P ⧸ H)
-  have htotal : p ∣ Nat.card (P ⧸ H) := by
-    rw [← Subgroup.index_eq_card]
-    have hindex_ne_one : H.index ≠ 1 := by
-      intro h1
-      exact hH.ne' (Subgroup.index_eq_one.mp h1).symm
-    rcases (hP.index H) with ⟨k, hk⟩
-    have hk0 : k ≠ 0 := by
-      intro hk0
-      apply hindex_ne_one
-      simp [hk, hk0]
-    rw [hk]
-    exact dvd_pow_self p hk0
-  have hfixed : p ∣ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) :=
-    Nat.modEq_zero_iff_dvd.mp ((hmod.symm).trans htotal.modEq_zero_nat)
-  have hfixed_card : Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-      (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-    calc
-      Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-          Nat.card (Subgroup.normalizer (H : Set P) ⧸
-            H.comap (Subgroup.normalizer (H : Set P)).subtype) := by
-            exact Nat.card_congr
-              (Sylow.fixedPointsMulLeftCosetsEquivQuotient (H := H))
-      _ = (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-            rw [Subgroup.index_eq_card]
-  have hfixed' : p ∣ (H.subgroupOf (Subgroup.normalizer (H : Set P))).index := by
-    simpa [hfixed_card, Subgroup.comap_subtype] using hfixed
-  have hindex_ne_one : (H.subgroupOf (Subgroup.normalizer (H : Set P))).index ≠ 1 := by
-    intro h1
-    have : p ∣ (1 : ℕ) := by
-      simpa [h1] using hfixed'
-    exact (Nat.Prime.not_dvd_one (Fact.out : Nat.Prime p)) this
-  refine lt_of_le_of_ne H.le_normalizer ?_
-  intro heq
-  apply hindex_ne_one
-  rw [← heq]
-  rw [Subgroup.subgroupOf_self]
-  exact Subgroup.index_top
-
 /-- A Sylow `p`-subgroup of its own normalizer is a Sylow `p`-subgroup of `G`
 (Sylow's theorem; cf. [6, §5, proof of step (I)]). -/
-private lemma isSylow_of_sylow_normalizer {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
+public lemma isSylow_of_sylow_normalizer {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
     [Finite G] {T : Subgroup G} (hTp : IsPGroup p T)
     (TN : Sylow p ↥(Subgroup.normalizer (T : Set G)))
     (hTN_eq : (TN : Subgroup ↥(Subgroup.normalizer (T : Set G))) =
@@ -1753,7 +1592,7 @@ private lemma isSylow_of_sylow_normalizer {p : ℕ} [Fact p.Prime] {G : Type*} [
           _ = T := by
             exact (Subgroup.map_subgroupOf_eq_of_le hTS))
     have hHp : IsPGroup p (↥(S : Subgroup G)) := S.isPGroup
-    have hgrowth := normalizer_lt_of_lt_of_isPGroup (P := ↥(S : Subgroup G)) (p := p) hHp hHlt
+    have hgrowth := p_group_normalizer_condition (P := ↥(S : Subgroup G)) (p := p) hHp hHlt
     have hnorm : Subgroup.normalizer (H : Set ↥(S : Subgroup G)) =
         ((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)).subgroupOf (S : Subgroup G) := by
       have h : (Subgroup.normalizer (T : Set G)).subgroupOf (S : Subgroup G) =
@@ -1808,7 +1647,7 @@ private theorem thompsonSubgroup_eq_of_sylow_le_core (S₁ S₂ : Sylow p G)
   have hS₂ : (S₂ : Subgroup G) =
       (S₁ : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom := by
     have h' := congrArg (fun Q : Sylow p G => (Q : Subgroup G)) hx
-    rw [sylow_smul_subgroup_eq_map_conj (m := x) (P := S₁)] at h'
+    rw [sylow_smul_subgroup_eq_map_conj (g := x) (P := S₁)] at h'
     exact h'.symm
   have hA : ∀ A : Subgroup G, A ∈ thompsonAbelianSubgroups (S₂ : Subgroup G) →
       A ∈ thompsonAbelianSubgroups (S₁ : Subgroup G) := by
@@ -1960,7 +1799,7 @@ private lemma exists_sylow_normalizer_conjugate_contains
         rw [Subgroup.map_inf (H := (Sstar : Subgroup ↥NV)) (K := C_NV)
           (f := NV.subtype) NV.subtype_injective]
       _ = SstarG ⊓ C := by
-        rw [map_subgroupOf_eq_of_le' hC_le_NV]
+        rw [map_subgroupOf_eq hC_le_NV]
       _ = C ⊓ SstarG := inf_comm _ _
   let J_C : Subgroup ↥C := J.subgroupOf C
   have hJ_Cp : IsPGroup p J_C :=
@@ -2092,7 +1931,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
   let D : Subgroup G := Subgroup.normalizer (J : Set G) ⊓ (S₁ : Subgroup G)
   have hJp : IsPGroup p J := by
     apply IsPGroup.to_le S.isPGroup
-    exact thompsonSubgroup_le_local (S : Subgroup G)
+    exact CFSG.thompsonSubgroup_le (S : Subgroup G)
   have hZ_le_ZJ : Z ≤ ZJ (S : Subgroup G) := by
     intro z hz
     change z ∈ centerIn J
@@ -2100,7 +1939,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     refine ⟨centerIn_le_thompsonSubgroup (S : Subgroup G) hz, ?_⟩
     exact Subgroup.mem_centralizer_iff.mpr (fun y hy =>
       (Subgroup.mem_centralizer_iff.mp hz.2) y
-        (thompsonSubgroup_le_local (S : Subgroup G) hy))
+        (CFSG.thompsonSubgroup_le (S : Subgroup G) hy))
   have hJ_not_le_S₁ : ¬ J ≤ (S₁ : Subgroup G) := by
     intro hJ_le_S₁
     have hJ_eq : thompsonSubgroup (S : Subgroup G) =
@@ -2117,7 +1956,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
       intro y hy
       rw [← hJ_eq] at hy
       exact (Subgroup.mem_centralizer_iff.mp hz.2) y
-        (thompsonSubgroup_le_local (S : Subgroup G) hy)
+        (CFSG.thompsonSubgroup_le (S : Subgroup G) hy)
   have hD_lt_S₁ : D < (S₁ : Subgroup G) := by
     refine lt_of_le_of_ne inf_le_right ?_
     intro hD_eq
@@ -2138,7 +1977,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
       Subgroup.subgroupOf_eq_top.mp (by simpa [D₁] using htop)
     exact hD_lt_S₁.2 hS₁_le_D
   have hD₁_lt_normalizer : D₁ < Subgroup.normalizer (D₁ : Set ↥(S₁ : Subgroup G)) :=
-    normalizer_lt_of_lt_of_isPGroup (P := ↥(S₁ : Subgroup G)) (p := p)
+    p_group_normalizer_condition (P := ↥(S₁ : Subgroup G)) (p := p)
       S₁.isPGroup hD₁_lt_top
   have hnormalizer_D₁ :
       Subgroup.normalizer (D₁ : Set ↥(S₁ : Subgroup G)) =
@@ -2179,9 +2018,9 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
   have hJ_Jp : IsPGroup p J_J :=
     hJp.of_equiv (Subgroup.subgroupOfEquivOfLe hJ_le_NJ).symm
   have hJ_J_le_P : J_J ≤ (P : Subgroup ↥NJ) := by
-    exact (le_pCore_of_normal_isPGroup (G := ↥NJ) (p := p)
+    exact (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := ↥NJ) (p := p)
       (N := J_J) (inferInstance : J_J.Normal) hJ_Jp).trans
-        (pCore_le_sylow (G := ↥NJ) P)
+        (section9_pCore_le_sylow (G := ↥NJ) P)
   have hD_J_lt_P : D_J < (P : Subgroup ↥NJ) := by
     refine lt_of_le_of_ne hD_J_le_P ?_
     intro hD_J_eq
@@ -2204,7 +2043,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     exact hD_J_lt_P.2 hP_le_D_J
   have hD_P_lt_normalizer :
       D_P < Subgroup.normalizer (D_P : Set ↥(P : Subgroup ↥NJ)) :=
-    normalizer_lt_of_lt_of_isPGroup (P := ↥(P : Subgroup ↥NJ)) (p := p)
+    p_group_normalizer_condition (P := ↥(P : Subgroup ↥NJ)) (p := p)
       P.isPGroup hD_P_lt_top
   let ιP : ↥(P : Subgroup ↥NJ) →* G :=
     NJ.subtype.comp (P : Subgroup ↥NJ).subtype
@@ -2639,8 +2478,8 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
       _ = (⊥ : Subgroup ↥N).map N.subtype := by rw [hbot]
       _ = ⊥ := by simp
   have hH_N_le_T : H_N ≤ (T : Subgroup ↥N) := by
-    exact (le_pCore_of_normal_isPGroup (G := ↥N) (p := p) (N := H_N)
-      (inferInstance : H_N.Normal) hH_Np).trans (pCore_le_sylow (G := ↥N) T)
+    exact (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := ↥N) (p := p) (N := H_N)
+      (inferInstance : H_N.Normal) hH_Np).trans (section9_pCore_le_sylow (G := ↥N) T)
   have hH_le_TG : H ≤ TG := by
     intro x hx
     refine Subgroup.mem_map.mpr ⟨⟨x, hH_le_N hx⟩, ?_, rfl⟩
@@ -2654,7 +2493,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     intro hcore
     apply hH_N_ne
     have hle : H_N ≤ pCore p ↥N :=
-      le_pCore_of_normal_isPGroup (G := ↥N) (p := p) (N := H_N)
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := ↥N) (p := p) (N := H_N)
         (inferInstance : H_N.Normal) hH_Np
     exact le_bot_iff.mp (hle.trans (le_of_eq hcore))
   have hCpN : SatisfiesCp (zjCharacteristicFunctor p) ↥N := by
@@ -2847,10 +2686,10 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     refine ⟨centerIn_le_thompsonSubgroup (G := G) TG hzTG, ?_⟩
     exact Subgroup.mem_centralizer_iff.mpr (fun y hy =>
       (Subgroup.mem_centralizer_iff.mp hz.2) y
-        (hTG_le_S₃ (thompsonSubgroup_le_local (G := G) TG hy)))
+        (hTG_le_S₃ (CFSG.thompsonSubgroup_le (G := G) TG hy)))
   have hL_le_TG : L ≤ TG := by
     intro x hx
-    exact thompsonSubgroup_le_local (G := G) TG hx.1
+    exact CFSG.thompsonSubgroup_le (G := G) TG hx.1
   have hTG_ne : TG ≠ ⊥ := by
     intro hbot
     exact hH_ne (le_bot_iff.mp (hH_le_TG.trans (le_of_eq hbot)))
@@ -2930,7 +2769,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     hS_le_CZ.trans (Subgroup.centralizer_le_normalizer (Z : Set G))
   let JT : Subgroup G := thompsonSubgroup TG
   have hJTp : IsPGroup p JT :=
-    hTGp.to_le (thompsonSubgroup_le_local (G := G) TG)
+    hTGp.to_le (CFSG.thompsonSubgroup_le (G := G) TG)
   have hJT_le_CZ : JT ≤ Subgroup.centralizer (Z : Set G) := by
     intro j hj
     rw [Subgroup.mem_centralizer_iff]
@@ -3081,7 +2920,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
       rfl
     have hZJ_le_S : ZJ (S : Subgroup G) ≤ (S : Subgroup G) := by
       intro x hx
-      exact thompsonSubgroup_le_local (G := G) (S : Subgroup G) hx.1
+      exact CFSG.thompsonSubgroup_le (G := G) (S : Subgroup G) hx.1
     have hY_le_M : Y ≤ M := hY_le_ZJ.trans (hZJ_le_S.trans hS_le_M)
     have hYp : IsPGroup p Y := S.isPGroup.to_le (hY_le_ZJ.trans hZJ_le_S)
     let Y_M : Subgroup ↥M := Y.subgroupOf M
@@ -3162,7 +3001,7 @@ public theorem theorem5_1_step_I (S : Sylow p G) (h : Theorem51HypA p G ∨ Theo
     have hXZcore : pCore p ↥XZ ≠ ⊥ := by
       intro hcore
       have hZsub_le_core : Z.subgroupOf XZ ≤ pCore p ↥XZ :=
-        le_pCore_of_normal_isPGroup hZnormal hZ_XZp
+        Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hZnormal hZ_XZp
       have hZsub_ne : Z.subgroupOf XZ ≠ ⊥ := by
         intro hbot
         apply hZ_ne
@@ -3246,7 +3085,7 @@ public theorem theorem5_1_step_II (S : Sylow p G)
   have hJ'p : IsPGroup p J' := by
     apply IsPGroup.to_le (hK := IsPGroup.map (H := (S : Subgroup G)) S.isPGroup
       (MulAut.conj g).toMonoidHom)
-    exact thompsonSubgroup_le_local (G := G) ((S : Subgroup G).map (MulAut.conj g).toMonoidHom)
+    exact CFSG.thompsonSubgroup_le (G := G) ((S : Subgroup G).map (MulAut.conj g).toMonoidHom)
   let J₀ : Subgroup ↥C := J'.subgroupOf C
   have hJ₀p : IsPGroup p J₀ := hJ'p.of_equiv (Subgroup.subgroupOfEquivOfLe hJ'_le_CZ).symm
   obtain ⟨P, hJ₀_le_P⟩ := IsPGroup.exists_le_sylow (G := ↥C) (p := p) hJ₀p
@@ -3257,7 +3096,7 @@ public theorem theorem5_1_step_II (S : Sylow p G)
           ≤ (P : Subgroup ↥C).map (MulAut.conj (c' : ↥C)).toMonoidHom := by
             exact Subgroup.map_mono hJ₀_le_P
       _ = ((c' • P : Sylow p ↥C) : Subgroup ↥C) := by
-            exact (sylow_smul_subgroup_eq_map_conj (m := c') (P := P)).symm
+            exact (sylow_smul_subgroup_eq_map_conj (g := c') (P := P)).symm
       _ = (S₀ : Subgroup ↥C) := by
             exact congrArg (fun Q : Sylow p ↥C => (Q : Subgroup ↥C)) hc'
   have hS₀map : (S₀ : Subgroup ↥C).map C.subtype = (S : Subgroup G) := by
@@ -3294,7 +3133,7 @@ public theorem theorem5_1_step_II (S : Sylow p G)
     calc
       thompsonSubgroup (Sn : Subgroup G)
           = thompsonSubgroup ((S : Subgroup G).map (MulAut.conj (n⁻¹)).toMonoidHom) := by
-            rw [sylow_smul_subgroup_eq_map_conj (m := n⁻¹) (P := S)]
+            rw [sylow_smul_subgroup_eq_map_conj (g := n⁻¹) (P := S)]
       _ = (thompsonSubgroup (S : Subgroup G)).map (MulAut.conj (n⁻¹)).toMonoidHom := by
             exact thompsonSubgroup_map_mulEquiv (G := G) (MulAut.conj (n⁻¹)) (S : Subgroup G)
   have hJn_eq_J : (J S).map (MulAut.conj (n⁻¹)).toMonoidHom = (J S) := by
@@ -3456,3 +3295,42 @@ public theorem theorem5_1 (S : Sylow p G) (h : Theorem51HypA p G ∨ Theorem51Hy
   rcases hIV W hWp hWle g hWg' with ⟨c, n, hc, hn, hg⟩
   refine ⟨c, n, hc, ?_, hg⟩
   simpa [zjCharacteristicFunctor, zjFunctor, ZJ] using hn
+
+end CFSG.Glauberman
+
+namespace CFSG.ComponentClassification.Sol76.Sig.GSYard02.L4U4
+open CFSG
+open Subgroup
+variable {K : Type} [Group K] [Finite K]
+
+public theorem card_inf_eq_of_normal {A B N : Subgroup K} (hNB : N ≤ B)
+    (hn : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N)
+    (hAB : Nat.card ↥(A ⊓ B) = 2 ^ (Nat.card ↥B).factorization 2) :
+    Nat.card ↥(A ⊓ N) = 2 ^ (Nat.card ↥N).factorization 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hS : Nat.card ↥((A ⊓ B).subgroupOf B) = 2 ^ (Nat.card ↥B).factorization 2 := by
+    rw [← hAB]
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
+  let S : Sylow 2 ↥B := Sylow.ofCard _ hS
+  have : (N.subgroupOf B).Normal :=
+    ⟨fun x hx g => by
+      rw [Subgroup.mem_subgroupOf] at hx ⊢
+      exact hn g g.2 x hx⟩
+  obtain ⟨Q, hQ⟩ := CFSG.Glauberman.sylow_inf_normal S (N := N.subgroupOf B)
+  have hcard := Sylow.card_eq_multiplicity Q
+  have h1 : Nat.card ↥(Q : Subgroup ↥(N.subgroupOf B)) = Nat.card ↥(A ⊓ N) := by
+    rw [hQ]
+    refine (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).trans ?_
+    have hSc : (S : Subgroup ↥B) = (A ⊓ B).subgroupOf B := rfl
+    have : (S : Subgroup ↥B) ⊓ N.subgroupOf B = (A ⊓ N).subgroupOf B := by
+      rw [hSc]
+      ext x
+      simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
+      exact ⟨fun ⟨⟨h1, _⟩, h3⟩ => ⟨h1, h3⟩, fun ⟨h1, h3⟩ => ⟨⟨h1, x.2⟩, h3⟩⟩
+    rw [this]
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hNB)).toEquiv
+  have h2 : Nat.card ↥(N.subgroupOf B) = Nat.card ↥N :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNB).toEquiv
+  rw [← h1, hcard, h2]
+
+end CFSG.ComponentClassification.Sol76.Sig.GSYard02.L4U4

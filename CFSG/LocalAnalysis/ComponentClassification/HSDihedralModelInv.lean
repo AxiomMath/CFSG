@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralModelKlein
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsRank
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralDihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -74,14 +75,14 @@ theorem card_centralizer_le_two
     have hne : ∃ a ∈ C, a ≠ 1 := by
       by_contra h
       push Not at h
-      have := card_le_of_forall_mem_finset C {1} fun x hx => by simp [h x hx]
+      have := card_le_of_forall_mem C {1} fun x hx => by simp [h x hx]
       simp at this
       omega
     obtain ⟨a, haC, ha1⟩ := hne
     have hne2 : ∃ b ∈ C, b ≠ 1 ∧ b ≠ a := by
       by_contra h
       push Not at h
-      have := card_le_of_forall_mem_finset C {1, a} fun x hx => by
+      have := card_le_of_forall_mem C {1, a} fun x hx => by
         by_cases hx1 : x = 1
         · simp [hx1]
         · simp [h x hx hx1]

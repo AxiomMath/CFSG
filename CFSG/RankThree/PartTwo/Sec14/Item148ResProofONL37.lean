@@ -6,7 +6,6 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
-import CFSG.Foundations
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -177,28 +176,6 @@ theorem diagTau_mem_ker_det {τ : F} (hτ : τ ^ 3 = 1) :
   rw [← pow_succ']
   exact hτ
 
-theorem diagTau_pow_three {τ : F} (hτ : τ ^ 3 = 1) : Sec4.diagTau hτ ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_diagTau, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ] <;>
-    first | linear_combination hτ | linear_combination (τ ^ 3 + 1) * hτ
-
-theorem mk_diagTau_ne_one {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    ProjGenLinGroup.mk (Sec4.diagTau hτ) ≠ 1 := by
-  intro h
-  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar] at h
-  obtain ⟨μ, hμ⟩ := h
-  have h' := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) hμ
-  simp only [GeneralLinearGroup.coe_scalar, Sec4.coe_diagTau] at h'
-  have h00 : (μ : F) = τ := by
-    have := congrFun (congrFun h' 0) 0
-    simpa [Matrix.scalar_apply] using this
-  have h22 : (μ : F) = 1 := by
-    have := congrFun (congrFun h' 2) 2
-    simpa [Matrix.scalar_apply] using this
-  exact hτ1 (h00.symm.trans h22)
-
 theorem mk_diagTau_mem_normalizer {τ : F} (hτ : τ ^ 3 = 1) :
     ProjGenLinGroup.mk (Sec4.diagTau hτ) ∈
       Subgroup.normalizer ((uniBar : Subgroup (ProjGenLinGroup (Fin 3) F)) : Set _) := by
@@ -213,7 +190,7 @@ theorem mk_diagTau_mem_normalizer {τ : F} (hτ : τ ^ 3 = 1) :
     intro g hg
     set d := Sec4.diagTau hτ with hd
     have hdd : d * d = d⁻¹ := by
-      rw [← mul_eq_one_iff_eq_inv, ← pow_three', hd, diagTau_pow_three]
+      rw [← mul_eq_one_iff_eq_inv, ← pow_three', hd, Sec4.diagTau_pow_three]
     have h1 := key _ (key g hg)
     have he : d⁻¹ * g * d = d * (d * g * d⁻¹) * d⁻¹ := by
       calc d⁻¹ * g * d = (d * d) * g * (d * d)⁻¹ := by rw [hdd, inv_inv]
@@ -303,10 +280,10 @@ theorem three_dvd_card_normalizer_sylow_seven_l37 (S : Sylow 7 L₃₇) :
   set d : L₃₇ := ⟨_, hdL⟩ with hd
   have hd3 : d ^ 3 = 1 := by
     apply Subtype.ext
-    rw [Subgroup.coe_pow, hd, ← map_pow, diagTau_pow_three, map_one, Subgroup.coe_one]
+    rw [Subgroup.coe_pow, hd, ← map_pow, Sec4.diagTau_pow_three, map_one, Subgroup.coe_one]
   have hd1 : d ≠ 1 := by
     intro h
-    exact mk_diagTau_ne_one hτ two_ne_one_galoisField_seven (congrArg Subtype.val h)
+    exact L3PGL.mk_d_ne_one hτ two_ne_one_galoisField_seven (congrArg Subtype.val h)
   have hdord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   have hdN : d ∈ Subgroup.normalizer ((S₀ : Subgroup L₃₇) : Set L₃₇) := by
     rw [hS₀eq, Subgroup.mem_normalizer_iff]

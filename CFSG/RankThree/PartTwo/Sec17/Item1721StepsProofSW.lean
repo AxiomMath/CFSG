@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofT
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofS
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -62,7 +67,7 @@ theorem exists_inverts_c_of_omega (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
   have hcA : c ∈ A := hs.c_mem
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hs.commute_of_mem ha hcA)
-  obtain ⟨T, hT, hAT⟩ := Item134SylowBarProof.exists_isSylowOf_le hAc hs.isE27.isPGroup
+  obtain ⟨T, hT, hAT⟩ := Ronan148D.exists_isSylowOf_ge hAc hs.isE27.isPGroup
   obtain ⟨h₀, hh₀⟩ := exists_conj_eq_inv_of_weaklyClosed hs.isSimpleGroup hs.nonabelian hc hT
     (hAT hcA) (h175 hΩ) (hcomm T hT hAT) hcL
   have hh₀H : h₀ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
@@ -75,7 +80,7 @@ theorem exists_inverts_c_of_omega (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
   set E := A ⊓ L with hE
   have hEL : E ≤ L := inf_le_right
   have hE' : E.map (MulAut.conj h₀).toMonoidHom ≤ L := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hh₀L]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hh₀L]
     exact Subgroup.map_mono hEL
   have hE'9 : Nat.card (E.map (MulAut.conj h₀).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj h₀).injective, h9]
@@ -83,13 +88,13 @@ theorem exists_inverts_c_of_omega (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
     (isSylowOf_of_card_nine hEL h9 h27) (isSylowOf_of_card_nine hE' hE'9 h27)
   have hgc : g * c = c * g := Subgroup.mem_centralizer_singleton_iff.mp (hs.le_centralizer_c hgL)
   have hgH : g⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    inv_mem (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+    inv_mem (mem_normalizer_zpowers_uc6b
       (hs.le_centralizer_c hgL))
   have hsE : g⁻¹ * h₀ ∈ Subgroup.normalizer (E : Set G) :=
-    inv_mul_mem_normalizer_of_map_conj_eq hg.symm
+    inv_mul_mem_normalizer_of_map_conjHom_eq hg.symm
   have hsA : g⁻¹ * h₀ ∈ Subgroup.normalizer (A : Set G) := by
     rw [eq_zpowers_sup_inf hs h9]
-    exact mem_normalizer_sup (mul_mem hgH hh₀H) hsE
+    exact mem_normalizer_sup_of_mem (mul_mem hgH hh₀H) hsE
   refine ⟨g⁻¹ * h₀, hsA, ?_⟩
   have hgc' : g⁻¹ * c⁻¹ * g⁻¹⁻¹ = c⁻¹ := conj_inv_eq_of_commute hgc
   calc g⁻¹ * h₀ * c * (g⁻¹ * h₀)⁻¹ = g⁻¹ * (h₀ * c * h₀⁻¹) * g⁻¹⁻¹ := by group

@@ -40,35 +40,19 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGNbrLangS1KGFieldLin
 import CFSG.LocalAnalysis.StandardType.KGLangS1ALinInput
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTransport
 import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGLabel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggNbrLangS1LinAux_two_le_div {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
-    (h3 : p = 3 ∨ p = 5) (hsplit : p ∣ 2 ^ n - 1) (hpn : p ∣ n) : 2 ≤ n / p := by
-  have hnne : n ≠ p := by
-    rintro hn'
-    rcases h3 with h3 | h5
-    · subst h3; subst hn'; norm_num at hsplit
-    · subst h5; subst hn'; norm_num at hsplit
-  obtain ⟨k, hk⟩ := hpn
-  have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr (by rintro rfl; simp at hk; omega)
-  have hkne : k ≠ 1 := fun h => hnne (by rw [hk, h, mul_one])
-  rw [Nat.le_div_iff_mul_le hp.pos]
-  calc 2 * p = p * 2 := by ring
-    _ ≤ p * k := Nat.mul_le_mul_left p (by omega)
-    _ = n := hk.symm
 
 private theorem ggNbrLangS1LinAux_thetaAt {G : Type} [Group G] {Bs K : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (K : Set G)) {J : Subgroup G} (hJK : J ≤ K)
@@ -122,10 +106,10 @@ theorem ggNbrLangAxisOuterOn_s1Lin (hsub : GGNbrSubcomponentInput)
   have hBsab : IsElemAbelian p Bs := hBstar.2.1
   have hS1A : KGLangAxisS1LinInput := kgLangAxisS1LinInput_holds
   refine NbrLangTypeA.ggMarkingAll_mono ?_
-    (ggRegKG_markingAll_and
-      (ggRegKG_markingAll_and
-        (ggRegKG_markingAll_and
-          (ggRegKG_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
+    (ggL45_markingAll_and
+      (ggL45_markingAll_and
+        (ggL45_markingAll_and
+          (ggL45_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
             (ggRegKG_markingAll_guard (S := fun _ lab => lab.tag = .A)
               (P := GGRawInnField p) (p := p)
               (fun lab hlab hs => ggRawInnFieldOn_typeA p hp hp2 lab hlab (Or.inl hs)) ↥K))
@@ -197,14 +181,14 @@ theorem ggNbrLangAxisOuterOn_s1Lin (hsub : GGNbrSubcomponentInput)
       constructor
       · rintro ⟨-, hk⟩
         apply Subtype.ext
-        rw [normalizerMonoidHom_coe]
+        rw [nmh_coe]
         have hkC : (k : G) * x = x * (k : G) := Subgroup.mem_centralizer_singleton_iff.mp hk
         calc x * (k : G) * x⁻¹ = (k : G) * x * x⁻¹ := by rw [← hkC]
           _ = (k : G) := by group
       · intro hk
         refine ⟨k.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
         have h2 := congrArg Subtype.val hk
-        rw [normalizerMonoidHom_coe] at h2
+        rw [nmh_coe] at h2
         calc (k : G) * x = (x * (k : G) * x⁻¹) * x := by rw [h2]
           _ = x * (k : G) := by group
     have h := ggIsComponentOf_subgroupOf hJc inf_le_left

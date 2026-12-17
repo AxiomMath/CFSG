@@ -178,7 +178,7 @@ theorem uc22r8u2d_exists_pElement {D : Data G} (hSg : UC6S846.SigmaStd D) {L K :
       rw [QuotientGroup.ker_mk']
       exact IsPGroup.disjoint_of_ne _ _ hp2 _ _ hBel.isPGroup.comap_subtype CFSG.pCore_isPGroup
     have hc : Nat.card (barImage D.M B) = p ^ 3 := by
-      rw [barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj, ← hBc]
+      rw [barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj, ← hBc]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBM).toEquiv
     have hle' : barImage D.M B ≤ barImage D.M L ⊔ barImage D.M K := by
       rw [← u4x_barImage_sup hLM hKM]
@@ -193,7 +193,7 @@ theorem uc22r8u2d_exists_pElement {D : Data G} (hSg : UC6S846.SigmaStd D) {L K :
     have h₀ := pRank_le_one_of_isL2_or_isSz hbarL hpP hp2
     have h₁ := pRank_le_one_of_isL2_or_isSz hbarK hpP hp2
     omega
-  obtain ⟨e, heB, heX⟩ := IsConcreteLE.not_le_iff_exists.1 hBX
+  obtain ⟨e, heB, heX⟩ := not_le_iff_exists_mem_notMem.1 hBX
   obtain ⟨y, hyS, hyo⟩ := uc22r8u2d_exists_orderOf_normalizer hXM hMX hr
     (hR.inf_of_le_normalizer hXM hMX) hpP (hBM heB) heX (hBel.2 e heB)
   have hES : E ≤ R ⊓ (L ⊔ K) := le_inf hER hEX

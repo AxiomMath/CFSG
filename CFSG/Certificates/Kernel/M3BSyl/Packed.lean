@@ -57,21 +57,6 @@ theorem toMatK_idK : toMatK idK = 1 := by
 
 theorem goodMat_of_goodK {A : MatK} (h : goodK A = true) : GoodMat A := M3BF.goodMat_of_goodM h
 
-theorem goodRow_inj {a b : ℕ} (ha : GoodRow a) (hb : GoodRow b) (h : vz a = vz b) : a = b := by
-  suffices hd : dig3 a = dig3 b by
-    calc a = enc (dig3 a) := ha.symm
-      _ = enc (dig3 b) := by rw [hd]
-      _ = b := hb
-  refine List.ext_getElem (by rw [M3BF.dig3_length, M3BF.dig3_length]) fun k h1 h2 => ?_
-  have hk : k < 12 := by rwa [M3BF.dig3_length] at h1
-  have e := congrFun h ⟨k, hk⟩
-  simp only [vz] at e
-  rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2] at e
-  have l1 := M3BF.dig3_lt a _ (List.getElem_mem h1)
-  have l2 := M3BF.dig3_lt b _ (List.getElem_mem h2)
-  have := congrArg ZMod.val e
-  rwa [ZMod.val_cast_of_lt l1, ZMod.val_cast_of_lt l2] at this
-
 @[expose] def Rep (A : MatK) (w : WT) : Prop :=
   GoodMat A ∧ toMatK A = toMatrix (matOf (LM ()) w)
 

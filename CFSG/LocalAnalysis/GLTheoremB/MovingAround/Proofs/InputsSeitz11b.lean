@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz11
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310t
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Field
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TwE6Aux.Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -41,12 +45,12 @@ theorem twE6Eight_fixed_layer {L : Type} [Field L] [Finite L] (hL : Nat.card L =
     exact pow_orderOf_eq_one fr
   obtain ⟨ε, hεdef⟩ : ∃ ε, fr ^ (3 + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ 2 ^ (1 * (3 + 1)) := fun c => by
-    rw [← hεdef, CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr, one_mul]
+    rw [← hεdef, pow_apply_eq_pow_of_frobenius hfr, one_mul]
   have hε3 : ε ^ 3 = 1 := by
     rw [← hεdef, ← pow_mul, show (3 + 1) * 3 = 2 * 3 * 2 by norm_num, pow_mul, hT6, one_pow]
   obtain ⟨κ, hκdef⟩ : ∃ κ, fr ^ 2 = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ 2 ^ (2 * 1) := fun c => by
-    rw [← hκdef, CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hfr, mul_one]
+    rw [← hκdef, pow_apply_eq_pow_of_frobenius hfr, mul_one]
   have hσ₀ : ∀ c, (fixSubfieldRestrict fr κ c : L) = (c : L) ^ 2 ^ 1 := fun c => by
     rw [coe_fixSubfieldRestrict, hT]
   obtain ⟨-, hkcard, hJC, hδord, hderived, -, -, -, -, -, hcent, -⟩ :=
@@ -58,9 +62,9 @@ theorem twE6Eight_fixed_layer {L : Type} [Field L] [Finite L] (hL : Nat.card L =
   have hεo : orderOf ε = 3 := orderOf_eq_prime hε3 hεne
   have hz : Subgroup.zpowers ε = Subgroup.zpowers η := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num)
+    · exact mem_zpowers_of_pow_eq_one (by norm_num)
         hη hε3
-    · exact CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num)
+    · exact mem_zpowers_of_pow_eq_one (by norm_num)
         hεo (by rw [← hη]; exact pow_orderOf_eq_one _)
   have hzA : Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ ε) =
       Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ η) := by
@@ -147,7 +151,7 @@ theorem add_le_pRank_of_fixed_twE6Out {K : Subgroup X} {a : X} (ha3 : a ^ 3 = 1)
   have ha1 : a ≠ 1 := fun h => haK (h ▸ K.one_mem)
   have hao : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hZel : IsElemAbelian 3 (Subgroup.zpowers a) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerExAux.isElemAbelian_zpowers ha3
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha3
   have hZc : Nat.card (Subgroup.zpowers a) = 3 ^ 1 := by rw [Nat.card_zpowers, hao, pow_one]
   have hEXel : IsElemAbelian 3 (E.map K.subtype) := CFSG.SectionRank.isElemAbelian_map hE _
   have hEXc : Nat.card (E.map K.subtype) = 3 ^ r := by
@@ -181,7 +185,7 @@ theorem exists_elemAbelian_five_twE6Two {k : Type} [Field k] [Finite k] (hk : Na
     ∃ E : Subgroup ↥(twistedE6RootGroup k σ₀), IsElemAbelian 3 E ∧ ∃ r, 5 ≤ r ∧ Nat.card E = 3 ^ r := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have he : orderOf (((2 ^ 1 : ℕ)) : ZMod 3) = 2 := by
-    rcases CFSG.LieType.SeitzGeneration.orderOf_natCast_three (by norm_num : ¬ 3 ∣ 2 ^ 1) with h | h
+    rcases orderOf_natCast_three (by norm_num : ¬ 3 ∣ 2 ^ 1) with h | h
     · exfalso
       rw [orderOf_eq_one_iff] at h
       revert h
@@ -309,7 +313,7 @@ theorem exists_twoGroup_of_layer_twE6Out {K T : Type} [Group K] [Finite K] [Grou
   obtain ⟨D4, hD4c, -, hD4le⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_three (n := 4)
     (H := ⊥) (L := Dbar) (by rw [Subgroup.card_bot]; exact one_dvd _)
     (by rw [hs]; exact Nat.pow_dvd_pow 3 hs4) bot_le
-  obtain ⟨E, hED4, hE9, V, hV0, hV2, hEV⟩ := hT D4 (GL83.CompFam.elem_mono hDbarel hD4le) hD4c
+  obtain ⟨E, hED4, hE9, V, hV0, hV2, hEV⟩ := hT D4 (IsElemAbelian.mono hDbarel hD4le) hD4c
   refine ⟨(E.comap ρD).map D.subtype, Subgroup.map_subtype_le _, ?_, V.map ι,
     fun h => hV0 ((Subgroup.map_eq_bot_iff_of_injective V hι).1 h), hV2.map ι, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective D.subtype_injective, ← Subgroup.card_map_of_injective hρDinj,
@@ -348,7 +352,7 @@ theorem le_glbCore_of_outer_twoGroup_twE6Out {B K : Subgroup X} (hB : IsElemAbel
   have hMc : Nat.card M = Nat.card E := Subgroup.card_map_of_injective hconj
   set F₀ := Subgroup.zpowers xa ⊔ M with hF₀
   have hF₀A : F₀ ≤ A := sup_le ((Subgroup.zpowers_le).2 hxaA) hEA
-  have hF₀el : IsElemAbelian 3 F₀ := GL83.CompFam.elem_mono hAel hF₀A
+  have hF₀el : IsElemAbelian 3 F₀ := IsElemAbelian.mono hAel hF₀A
   have hxa3 : xa ^ 3 = 1 := hAel.2 xa hxaA
   have hxa1 : xa ≠ 1 := fun h => hxaI ⟨1, by rw [h, map_one]⟩
   have hxao : orderOf xa = 3 := orderOf_eq_prime hxa3 hxa1
@@ -369,7 +373,7 @@ theorem le_glbCore_of_outer_twoGroup_twE6Out {B K : Subgroup X} (hB : IsElemAbel
         exact Subgroup.mem_zpowers xa
       exact hxaI (hMI hxM.2)
   have hF₀27 : 27 ≤ Nat.card F₀ := by
-    rw [hF₀, ClassicalEA.card_sup_of_inf_eq_bot hcommF hdisjF, hZc, hMc]
+    rw [hF₀, reduce_card_sup hcommF hdisjF, hZc, hMc]
     omega
   obtain ⟨F, hFF₀, hFc⟩ := InputsSeitz10.exists_card_twentySeven_orthEight hF₀el hF₀27
   let St : Subgroup (MulAut ↥K) :=
@@ -423,8 +427,8 @@ theorem le_glbCore_of_twE6Eight_field (hR7 : Claims1310t.Rank3CuResExcSeven)
   have hZ : Subgroup.center ↥K = ⊥ := by
     by_contra hZ
     exact InputsSeitz7.cen_ne_bot_of_center_ne_bot hcore hB hrk hK hZ hBN hC
-  have hKs : IsSimpleGroup ↥K := InputsSeitz3.isSimpleGroup_of_center_eq_bot hK.2.2 hZ
-  have hna : ∃ a b : ↥K, a * b ≠ b * a := InputsSeitz3.exists_noncomm_of_quasisimple hK.2.2
+  have hKs : IsSimpleGroup ↥K := HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin hK.2.2 hZ
+  have hna : ∃ a b : ↥K, a * b ≠ b * a := UniquenessCase.UC22.uc22p20g_nonab_of_quasisimple hK.2.2
   have hconj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro g hg
@@ -450,7 +454,7 @@ theorem le_glbCore_of_twE6Eight_field (hR7 : Claims1310t.Rank3CuResExcSeven)
   have hAel : IsElemAbelian 3 A := InputsSeitz3.isElemAbelian_autIm hB K
   have hAc : Nat.card A = 3 ^ CFSG.Open.pRank 3 B :=
     (InputsSeitz3.card_autIm hBN hC).trans (GL83.PiGen.card_eq_pow_pRank hB)
-  obtain ⟨y, hyA, hyD⟩ := IsConcreteLE.not_le_iff_exists.1 (hfield L σ hL64 hσ8 θ)
+  obtain ⟨y, hyA, hyD⟩ := not_le_iff_exists_mem_notMem.1 (hfield L σ hL64 hσ8 θ)
   obtain ⟨x, hxA, rfl⟩ := hyA
   have hxA' := hxA
   obtain ⟨n, hn, rfl⟩ := hxA
@@ -476,12 +480,12 @@ theorem le_glbCore_of_twE6Eight_field (hR7 : Claims1310t.Rank3CuResExcSeven)
     rw [hrk]
     omega
   set A₁ := A ⊓ (MulAut.conj : ↥K →* MulAut ↥K).range with hA₁def
-  have hA₁el : IsElemAbelian 3 A₁ := GL83.CompFam.elem_mono hAel inf_le_left
+  have hA₁el : IsElemAbelian 3 A₁ := IsElemAbelian.mono hAel inf_le_left
   set D : Subgroup ↥K := A₁.comap (MulAut.conj : ↥K →* MulAut ↥K) with hDdef
   have hDmap : D.map MulAut.conj = A₁ := Subgroup.map_comap_eq_self inf_le_right
   have hDc : Nat.card D = Nat.card A₁ := by
     rw [← hDmap, Subgroup.card_map_of_injective hconj]
-  have hDel : IsElemAbelian 3 D := InputsSeitz7.isElemAbelian_comap_of_injective hconj hA₁el
+  have hDel : IsElemAbelian 3 D := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hconj hA₁el
   have hidx := KSFourU.kd26_twE6Eight ↥K hKs hna ⟨.twistedE6 q, hv⟩ hq eK A hAel
   have hD4 : 3 ^ 4 ≤ Nat.card D := by
     rw [hDc]
@@ -503,7 +507,7 @@ theorem le_glbCore_of_twE6Eight_field (hR7 : Claims1310t.Rank3CuResExcSeven)
       rw [e1, hcomm, mul_inv_cancel_right]
     exact hconj h1
   have : Finite (MulAut ↥(twistedE6RootGroup k σ₀)) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.CartanConjAux.finite_mulAut _
+    quotFiniteMulAut _
   obtain ⟨E, hED, hE9, U, hU0, hU2, hUfix, hEU⟩ :=
     exists_twoGroup_of_layer_twE6Out (hR7 k σ₀ hk4 hσ₀) hι hιfix hρ hρι hDel hDfix hD4
   refine le_glbCore_of_outer_twoGroup_twE6Out (d := ⟨.twistedE6 q, hv⟩) hB hq.1 eK hC hconj hxA' hxaI

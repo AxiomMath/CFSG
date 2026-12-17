@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -221,39 +222,6 @@ theorem card_modEq_card_centralizer_five614 [Finite G] {X : Subgroup G} {p : G}
     calc p * x = p * x * p⁻¹ * p := by group
       _ = x * p := by rw [this]
 
-theorem commutator_sup_le614 {U E : Subgroup G} (hE : E ≤ Subgroup.normalizer (U : Set G))
-    (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) : ⁅U ⊔ E, U ⊔ E⁆ ≤ U := by
-  set M := Subgroup.normalizer (U : Set G) with hM
-  have hUM : U ≤ M := Subgroup.le_normalizer
-  have hn : (U.subgroupOf M).Normal := Subgroup.normal_in_normalizer
-  set π := QuotientGroup.mk' (U.subgroupOf M) with hπ
-  have hπU : ∀ u (hu : u ∈ U), π ⟨u, hUM hu⟩ = 1 := fun u hu => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact hu
-  have hdecomp : ∀ x ∈ U ⊔ E, ∃ e, ∃ he : e ∈ E, ∃ hx : x ∈ M, π ⟨x, hx⟩ = π ⟨e, hE he⟩ := by
-    intro x hx
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left U E hE] at hx
-    obtain ⟨u, hu, e, he, rfl⟩ := hx
-    refine ⟨e, he, M.mul_mem (hUM hu) (hE he), ?_⟩
-    have : (⟨u * e, M.mul_mem (hUM hu) (hE he)⟩ : M) = ⟨u, hUM hu⟩ * ⟨e, hE he⟩ := rfl
-    rw [this, map_mul, hπU u hu, one_mul]
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨e, he, hxM, hxe⟩ := hdecomp x hx
-  obtain ⟨e', he', hyM, hye⟩ := hdecomp y hy
-  have hc : ⁅x, y⁆ ∈ M := M.mul_mem (M.mul_mem (M.mul_mem hxM hyM) (M.inv_mem hxM)) (M.inv_mem hyM)
-  have hπc : π ⟨⁅x, y⁆, hc⟩ = 1 := by
-    have : (⟨⁅x, y⁆, hc⟩ : M) = ⁅(⟨x, hxM⟩ : M), (⟨y, hyM⟩ : M)⁆ := by
-      apply Subtype.ext
-      simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [this, map_commutatorElement, hxe, hye, ← map_commutatorElement]
-    have hee : ⁅(⟨e, hE he⟩ : M), (⟨e', hE he'⟩ : M)⁆ = 1 := by
-      rw [commutatorElement_eq_one_iff_mul_comm]
-      exact Subtype.ext (hab e he e' he')
-    rw [hee, map_one]
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hπc
-  exact hπc
-
 theorem le_or_le_of_five614 [Finite G] {J E U : Subgroup G} {p z : G} (hEJ : E ≤ J)
     (hEc : E ≤ ⁅J, J⁆) (hJ : Nat.card J = 512) (hE : Nat.card E = 32)
     (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : p ^ 5 = 1)
@@ -312,7 +280,7 @@ theorem le_or_le_of_five614 [Finite G] {J E U : Subgroup G} {p z : G} (hEJ : E �
     right
     have hXeq : X = J := Subgroup.eq_of_le_of_card_ge hXJ (by rw [hk, hJ]; norm_num)
     have hEN : E ≤ Subgroup.normalizer (U : Set G) := hEJ.trans hJU
-    have hJ' : ⁅J, J⁆ ≤ U := hXeq ▸ commutator_sup_le614 hEN hab
+    have hJ' : ⁅J, J⁆ ≤ U := hXeq ▸ commutator_sup_le_of_comm hEN hab
     rw [← hXeq]
     exact sup_le le_rfl (hEc.trans hJ')
 

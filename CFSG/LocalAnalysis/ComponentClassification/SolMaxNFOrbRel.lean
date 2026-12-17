@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrbFamily
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -116,7 +117,7 @@ theorem false_of_three [Fintype Ω] [DecidableEq Ω] (ht : ∀ c d e, t c d * t 
   have hninv : ¬ ∀ g : alternatingGroup ι, g • pairRel t ω = pairRel t ω := by
     intro hinv
     have hab' : a ≠ b := fun h => hab (by rw [h, pair_self ht, Perm.one_apply])
-    obtain ⟨τ, hτ, hτd, hτe⟩ := exists_mem_alternatingGroup_apply_eq_apply_eq (by omega) hde hab'
+    obtain ⟨τ, hτ, hτd, hτe⟩ := exists_alt_two_trans (by omega) hde hab'
     apply hab
     have h1 : (a, b) ∈ (⟨τ, hτ⟩ : alternatingGroup ι) • pairRel t ω :=
       Set.mem_smul_set.mpr ⟨(d, e), hfix, by rw [Prod.smul_mk]; simp [hτd, hτe, Perm.smul_def]⟩

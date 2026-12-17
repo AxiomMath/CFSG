@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnSpecial
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddBT
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

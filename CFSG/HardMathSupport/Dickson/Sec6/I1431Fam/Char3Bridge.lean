@@ -62,7 +62,7 @@ private theorem t6char3_equiv_of_fixedField_model {ι : Type} [Fintype ι] [Deci
     (d : ValidLieTypeIndex) (eT : d.Group ≃* StatedProj (H ↥d.fixedField))
     {G : Type} [Group G] {K : Type} [Field K] [Finite K] (hK : Nat.card K = d.fieldOrder)
     (θ : G ≃* StatedProj (H K)) : Nonempty (G ≃* d.Group) := by
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let φ : K ≃+* ↥d.fixedField :=
     fieldIsoOfCard (hK.trans (ValidLieTypeIndex.card_fixedField d).symm)
   exact ⟨(θ.trans (statedProjCongr (glCongr φ) (hH φ) (glCongr_statedScalars φ))).trans eT.symm⟩
@@ -236,12 +236,12 @@ theorem t6char3_index_pomegaMinus {P : Type} [Group P] {n p f : ℕ}
       n q hv
   obtain ⟨φ⟩ : Nonempty (K ≃+* ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩)) := by
     have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     exact ⟨fieldIsoOfCard (by
       rw [ValidLieTypeIndex.card_fixedField]
       simp [ValidLieTypeIndex.fieldOrder, q, hK])⟩
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -266,13 +266,6 @@ theorem exists_tauCeti_index_of_statedClassicalModel {P : Type} [Group P] {t : S
 
 end Classical
 
-theorem t6char3_characteristic_of_namesTag {d : LieTypeIndex} {t : StatedLieTag} {p f : ℕ}
-    (h : CFSG.Models.NamesTag d t p f) : d.characteristic = p := by
-  cases d <;> cases t <;> first
-    | exact absurd h id
-    | exact h.1
-    | (obtain ⟨rfl, -⟩ := h; rfl)
-
 theorem exists_tauCeti_index_of_blueprint_lieModel_odd (hB : CFSG.TauCetiBridge.TypewiseBridges)
     {P : Type} [Group P] {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Blueprint.LieModel P t n p f)
     (hp2 : p ≠ 2) (hdup : ¬ TauCetiDuplicate t n p f) :
@@ -282,9 +275,9 @@ theorem exists_tauCeti_index_of_blueprint_lieModel_odd (hB : CFSG.TauCetiBridge.
   rcases hm with ⟨-, h⟩ | ⟨rfl, ht, h⟩ | ⟨rfl, ht, h⟩ | ⟨-, -, h⟩
   · exact exists_tauCeti_index_of_statedClassicalModel h hdup
   · obtain ⟨d, hd, he⟩ := CFSG.TauCetiBridge.exists_index_of_exceptional hB hp hp2 (.inl ⟨ht, h⟩)
-    exact ⟨d, t6char3_characteristic_of_namesTag hd, he⟩
+    exact ⟨d, LocalAnalysis.WeakClosure81.characteristic_eq_of_namesTag hd, he⟩
   · obtain ⟨d, hd, he⟩ := CFSG.TauCetiBridge.exists_index_of_exceptional hB hp hp2 (.inr ⟨ht, h⟩)
-    exact ⟨d, t6char3_characteristic_of_namesTag hd, he⟩
+    exact ⟨d, LocalAnalysis.WeakClosure81.characteristic_eq_of_namesTag hd, he⟩
   · exact absurd h.1 hp2
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

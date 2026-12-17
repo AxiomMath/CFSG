@@ -14,6 +14,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_c
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.RepresentationTheory.Character
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 namespace CFSG
 end CFSG
@@ -54,18 +61,6 @@ theorem theorem_6_8_uliftRepresentation_character
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
 
-public theorem theorem_6_8_isCharacter_of_irreducible
-    {X : Type u} [Group X] [Finite X]
-    {χ : Section1.ClassFunction X}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsCharacter χ := by
-  rcases hχ with ⟨n, ρ, _hρirr, hχeq⟩
-  refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-    theorem_6_8_uliftRepresentation ρ, ?_⟩
-  rw [hχeq]
-  ext g
-  exact (theorem_6_8_uliftRepresentation_character ρ g).symm
-
 theorem theorem_6_8_left_normal_of_semidirect_top
     {L : Type u} [Group L]
     {H W1 : Subgroup L}
@@ -90,88 +85,18 @@ public theorem theorem_6_8_nilpotentQuotient_bot
   · infer_instance
   · infer_instance
 
-theorem theorem_6_8_subgroupOf_commutator_eq
-    {L : Type u} [Group L]
-    (H : Subgroup L) :
-    (⁅H, H⁆.subgroupOf H) = (commutator H) := by
-  ext x
-  constructor
-  · intro hx
-    have hxmap : (x : L) ∈ (commutator H).map H.subtype := by
-      rw [Subgroup.map_subtype_commutator]
-      exact hx
-    rcases hxmap with ⟨y, hycomm, hyx⟩
-    have hy_eq : y = x := Subtype.ext hyx
-    simpa [hy_eq] using hycomm
-  · intro hx
-    have hxmap : (x : L) ∈ (commutator H).map H.subtype := ⟨x, hx, rfl⟩
-    rwa [Subgroup.map_subtype_commutator] at hxmap
-
-theorem theorem_6_8_representationCharacter_mul_of_fin_one
-    {G : Type u} [Group G]
-    (ρ : Representation ℂ G (Fin 1 → ℂ)) (g h : G) :
-    ρ.character (g * h) = ρ.character g * ρ.character h := by
-  have hdim : Module.finrank ℂ (Fin 1 → ℂ) = 1 := by simp
-  obtain ⟨c, hc, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ g)
-  obtain ⟨d, hd, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ h)
-  have hρgh : ρ (g * h) = (c * d) • (1 : Module.End ℂ (Fin 1 → ℂ)) := by
-    rw [map_mul, hc, hd]
-    ext v i
-    simp [mul_smul, mul_left_comm]
-  have hρg : ρ.character g = c := by
-    rw [Representation.character, hc]
-    simp [hdim]
-  have hρh : ρ.character h = d := by
-    rw [Representation.character, hd]
-    simp [hdim]
-  rw [Representation.character, hρgh, hρg, hρh]
-  simp [hdim]
-
-theorem theorem_6_8_representationCharacter_ne_zero_of_fin_one
-    {G : Type u} [Group G]
-    (ρ : Representation ℂ G (Fin 1 → ℂ)) (g : G) :
-    ρ.character g ≠ 0 := by
-  have hmul := theorem_6_8_representationCharacter_mul_of_fin_one ρ g g⁻¹
-  have hone : ρ.character (g * g⁻¹) = 1 := by simp [Representation.character]
-  intro hzero
-  rw [hone, hzero] at hmul
-  simp at hmul
-
 noncomputable def theorem_6_8_linearCharacterOfFinOneRepresentation
     {G : Type u} [Group G]
     (ρ : Representation ℂ G (Fin 1 → ℂ)) : G →* ℂˣ where
   toFun g :=
     Units.mk0 (ρ.character g)
-      (theorem_6_8_representationCharacter_ne_zero_of_fin_one ρ g)
+      (Section1.representationCharacter_ne_zero_of_fin_one ρ g)
   map_one' := by
     apply Units.ext
     simp [Representation.character]
   map_mul' g h := by
     apply Units.ext
-    simp [theorem_6_8_representationCharacter_mul_of_fin_one ρ g h]
-
-public theorem theorem_6_8_subgroupInKernel_commutator_of_irreducible_degree_one
-    {G : Type u} [Group G] [Finite G]
-    {θ : Section1.ClassFunction G}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθdeg : Section1.degree θ = 1) :
-    Section1.subgroupInKernel' θ (commutator G) := by
-  classical
-  rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-  have hnC : (n : ℂ) = 1 := by
-    simpa [hθeq, Section1.degree_representation_character ρ] using hθdeg
-  have hn : n = 1 := by exact_mod_cast hnC
-  subst n
-  let lam : G →* ℂˣ := theorem_6_8_linearCharacterOfFinOneRepresentation ρ
-  intro a
-  have hlam : lam (a : G) = 1 :=
-    Group.Abelianization.commutator_le_ker lam a.2
-  have hchar : ρ.character (a : G) = 1 := by
-    have hcoe := congrArg (fun z : ℂˣ => (z : ℂ)) hlam
-    simpa [lam, theorem_6_8_linearCharacterOfFinOneRepresentation] using hcoe
-  simpa [hθeq, Section1.degree_representation_character ρ] using hchar
+    simp [representationCharacter_mul_of_fin_one ρ g h]
 
 theorem theorem_6_8_not_le_commutator_of_nontrivial_nilpotent
     {L : Type u} [Group L]
@@ -196,7 +121,7 @@ theorem theorem_6_8_not_le_commutator_of_nontrivial_nilpotent
         ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ from rfl] using
       (nilpotent_commutator_lt_self_of_normal (⊤ : Subgroup H) htop_ne)
   have hcomm_eq_top : commutator H = (⊤ : Subgroup H) := by
-    rw [← theorem_6_8_subgroupOf_commutator_eq H]
+    rw [← subgroupOf_commutator_self H]
     apply le_antisymm le_top
     intro x _hx
     exact hle x.property
@@ -219,7 +144,7 @@ public theorem theorem_6_8_commutatorQuotient_bot_commutator
       exact Subgroup.map_top_of_surjective q (QuotientGroup.mk'_surjective _)
     calc
       (⁅H, H⁆.subgroupOf H).map q = (commutator H).map q := by
-        rw [theorem_6_8_subgroupOf_commutator_eq H]
+        rw [subgroupOf_commutator_self H]
       _ = commutator (H ⧸ (⊥ : Subgroup L).subgroupOf H) := by
         rw [show commutator H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ from rfl]
         rw [Subgroup.map_commutator]
@@ -303,24 +228,6 @@ theorem theorem_6_8_caseA_card_W2_map_mk'_eq
   exact theorem_6_8_natCard_map_mk'_eq_of_inf_eq_bot W2 Z
     (theorem_6_8_caseA_Z_inf_W2_eq_bot hA)
 
-public theorem theorem_6_8_internalSemidirectProduct_top_of_normal_isComplement'
-    {L : Type u} [Group L]
-    {H K : Subgroup L} [H.Normal]
-    (hcomp : H.IsComplement' K) :
-    Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) H K := by
-  refine ⟨by intro x _; trivial, by intro x _; trivial, ?_, ?_, ?_⟩
-  · intro k _ h hh
-    simpa [Section2.conjBy] using
-      (inferInstance : H.Normal).conj_mem h hh k
-  · apply le_antisymm
-    · intro x hx
-      exact (Subgroup.disjoint_def.mp hcomp.disjoint) hx.1 hx.2
-    · exact bot_le
-  · intro c _hc
-    rcases hcomp.2 c with ⟨⟨⟨h, hhH⟩, ⟨k, hkK⟩⟩, hck⟩
-    refine ⟨h, hhH, k, hkK, ?_⟩
-    exact hck.symm
-
 theorem theorem_6_8_internalDirectProduct_map_mk'_of_inf_eq_bot
     {L : Type u} [Group L]
     (W W1 W2 Z : Subgroup L) [Z.Normal]
@@ -380,7 +287,7 @@ theorem theorem_6_8_internalDirectProduct_map_mk'_of_inf_eq_bot
       _ = q (a * b) := by rw [hwab]
       _ = q a * q b := by simp [q]
 
-theorem theorem_6_8_isHallSubgroup_map_of_surjective
+public theorem theorem_6_8_isHallSubgroup_map_of_surjective
     {G G' : Type u} [Group G] [Finite G] [Group G'] [Finite G']
     {π : Set Nat.Primes} {H : Subgroup G}
     (hHall : IsHallSubgroup π H)
@@ -562,37 +469,7 @@ theorem theorem_6_8_hypothesis_5_2_setup_of_hypothesis
   change Section1.IsCharacter χ
   rw [hχeq]
   exact Section1.isCharacter_inducedCF_of_isCharacter H θ
-    (theorem_6_8_isCharacter_of_irreducible hθirr)
-
-theorem theorem_6_8_isVirtualCharacter_zsmul
-    {X : Type u} [Group X]
-    (z : ℤ) {χ : Section1.ClassFunction X}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter ((z : ℂ) • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => z * m i, k, ρ, ?_⟩
-  ext x
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-theorem theorem_6_8_isVirtualCharacter_finset_sum
-    {X : Type u} [Group X]
-    {ι : Type*} (s : Finset ι) (Φ : ι → Section1.ClassFunction X)
-    (hΦ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Φ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i), (fun i => nomatch i), ?_⟩
-      ext x
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (Φ a) := hΦ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-        refine ih ?_
-        intro i hi
-        exact hΦ i (Finset.mem_insert_of_mem hi)
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
+    (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
 
 theorem theorem_6_8_isVirtualCharacter_evalCoeff
     {X : Type u} [Group X]
@@ -603,12 +480,12 @@ theorem theorem_6_8_isVirtualCharacter_evalCoeff
     Theory.Character.IsVirtualCharacter (Section1.evalCoeff μ v) := by
   classical
   rw [Section1.evalCoeff]
-  refine theorem_6_8_isVirtualCharacter_finset_sum (Finset.univ : Finset ι)
+  refine BenderSuzuki.PFAppendixIV.lemma_2_b_virtualCharacter_finset_sum (Finset.univ : Finset ι)
     (fun i => ((v i : ℂ) • μ i)) ?_
   intro i _hi
-  simpa using theorem_6_8_isVirtualCharacter_zsmul (v i) (hμ i)
+  simpa using BenderSuzuki.PFAppendixIV.lemma_2_b_virtualCharacter_zsmul (v i) (hμ i)
 
-theorem theorem_6_8_isClassFunction_evalCoeff
+public theorem theorem_6_8_isClassFunction_evalCoeff
     {X : Type u} [Group X]
     {ι : Type*} [Fintype ι]
     (μ : ι → Section1.ClassFunction X)
@@ -687,7 +564,7 @@ public theorem theorem_6_8_CFOn_subgroupImagePuncturedSet_of_integerSpanOn
         rcases (hSbot.2 (X : Section1.ClassFunction L)).mp X.2 with
           ⟨θ, _hθirr, _hθker, _hθne, hXeq⟩
         rw [hXeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal H θ hlnotH
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem H θ hlnotH
       simp [hXzero]
 
 theorem theorem_6_8_hypothesis_5_2_a_of_hypothesis
@@ -752,7 +629,7 @@ theorem theorem_6_8_sourceVirtualCharacters_of_hypothesis
   rw [hχeq]
   exact Section5.isVirtualCharacter_of_isCharacter
     (Section1.isCharacter_inducedCF_of_isCharacter H θ
-      (theorem_6_8_isCharacter_of_irreducible hθirr))
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr))
 
 theorem theorem_6_8_hypothesis_5_2_b_of_hypothesis
     {G : Type u} [Group G] [Finite G]
@@ -837,7 +714,7 @@ theorem theorem_6_8_hypothesis_5_2_of_hypothesis_and_irreducible
     (theorem_6_8_hypothesis_5_2_b_of_hypothesis h68)
     hIrr
 
-theorem theorem_6_8_not_subgroupInKernel_top_of_ne_principal
+public theorem theorem_6_8_not_subgroupInKernel_top_of_ne_principal
     {H : Type u} [Group H] [Finite H]
     {θ : Section1.ClassFunction H}
     (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
@@ -1621,7 +1498,7 @@ theorem theorem_6_8_frobeniusQuotient_commutator_of_caseC2
           ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ from rfl] using
         (nilpotent_commutator_lt_self_of_normal (⊤ : Subgroup H) htop_ne)
     have hcomm_eq_top : commutator H = (⊤ : Subgroup H) := by
-      rw [← theorem_6_8_subgroupOf_commutator_eq H]
+      rw [← subgroupOf_commutator_self H]
       apply le_antisymm le_top
       intro x _hx
       exact hle x.property
@@ -1679,7 +1556,7 @@ theorem theorem_6_8_frobeniusQuotient_commutator_of_caseC2
   have hR0normH : R0 ≤ Subgroup.normalizer (H : Set L) := by
     exact hR0_le_W1.trans (Subgroup.le_normalizer_of_normal (H := H))
   have hR0card_dvd_W1 : Nat.card R0 ∣ Nat.card W1 := by
-    rw [← natCard_subgroupOf_eq R0 W1 hR0_le_W1]
+    rw [← rankThree_card_subgroupOf_eq R0 W1 hR0_le_W1]
     exact Subgroup.card_subgroup_dvd_card (R0.subgroupOf W1)
   have hcopHR0 : Nat.Coprime (Nat.card H) (Nat.card R0) :=
     Nat.Coprime.of_dvd_right hR0card_dvd_W1 hcopHW1
@@ -1905,7 +1782,7 @@ public theorem theorem_6_8_frobeniusQuotient_commutator_of_frobenius
           ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ from rfl] using
         (nilpotent_commutator_lt_self_of_normal (⊤ : Subgroup H) htop_ne)
     have hcomm_eq_top : commutator H = (⊤ : Subgroup H) := by
-      rw [← theorem_6_8_subgroupOf_commutator_eq H]
+      rw [← subgroupOf_commutator_self H]
       apply le_antisymm le_top
       intro x _hx
       exact hle x.property
@@ -2714,18 +2591,6 @@ theorem theorem_6_8_sylow_map_subtype_of_sylow_normalizer
   exact ⟨Pamb, by
     simp [Pamb, Hmap, IsPGroup.toSylow_coe]⟩
 
-theorem theorem_6_8_map_subtype_ne_bot
-    {G : Type u} [Group G] {L : Subgroup G} {Z : Subgroup L}
-    (hZne : Z ≠ ⊥) :
-    Z.map L.subtype ≠ (⊥ : Subgroup G) := by
-  intro hmap
-  apply hZne
-  have hpre : Subgroup.comap L.subtype (Z.map L.subtype) = Z :=
-    Subgroup.comap_map_eq_self_of_injective L.subtype_injective Z
-  rw [← hpre, hmap]
-  ext z
-  simp
-
 theorem theorem_6_8_map_subtype_le_centerIn
     {G : Type u} [Group G] {L : Subgroup G} {H Z : Subgroup L}
     (hZcent : Z ≤ centerIn H) :
@@ -2822,7 +2687,7 @@ theorem theorem_6_8_pow_mem_normal_subgroup_iff_of_coprime_natCard
   have heQ : e.Coprime (Nat.card (L ⧸ H)) :=
     Nat.Coprime.of_dvd_right (Subgroup.card_quotient_dvd_card H) he
   have hsurj : Function.Surjective (fun q : L ⧸ H => q ^ e) :=
-    Section5.pow_surjective_of_coprime_natCard_pf59 (G := L ⧸ H) (e := e) heQ
+    pow_surjective_of_coprime_natCard_pf59 (G := L ⧸ H) (e := e) heQ
   have hinj : Function.Injective (fun q : L ⧸ H => q ^ e) := by
     rw [Finite.injective_iff_surjective]
     exact hsurj
@@ -2865,103 +2730,6 @@ theorem theorem_6_8_inducedCF_argumentPow_of_normal
           (H := H) he (x * l * x⁻¹)).1 hpowConj)
     simp [hxH, hxpowH]
 
-public theorem theorem_6_8_coprime_of_valueOrderCardPart
-    {a c n : ℕ} (hpart : Section3.valueOrderCardPart a c)
-    (hn : n.Coprime a) :
-    n.Coprime c := by
-  by_contra hnc
-  rcases Nat.Prime.not_coprime_iff_dvd.mp hnc with ⟨p, hp, hpn, hpc⟩
-  have hpa : p ∣ a := (hpart.2 p hp).1 hpc
-  exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hpn, hpa⟩) hn
-
-public theorem theorem_6_8_natAbs_coprime_of_int_isCoprime
-    {k : ℤ} {a : ℕ} (hk : IsCoprime k (a : ℤ)) :
-    k.natAbs.Coprime a := by
-  rw [Nat.coprime_iff_gcd_eq_one]
-  have hg : k.gcd (a : ℤ) = 1 := Int.isCoprime_iff_gcd_eq_one.mp hk
-  rw [Int.gcd_eq_natAbs] at hg
-  simpa using hg
-
-public theorem theorem_6_8_int_isCoprime_of_natAbs_coprime
-    {k : ℤ} {c : ℕ} (hkc : k.natAbs.Coprime c) :
-    IsCoprime k (c : ℤ) := by
-  rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd_eq_natAbs]
-  simpa using (Nat.Coprime.gcd_eq_one hkc)
-
-public theorem theorem_6_8_exists_valueOrderCardPart_factorization
-    {a n : ℕ} (ha0 : 0 < a) (han : a ∣ n) (hn0 : n ≠ 0) :
-    ∃ c b : ℕ, Section3.valueOrderCardPart a c ∧ n = c * b ∧ c.Coprime b := by
-  classical
-  let fA : ℕ →₀ ℕ := n.factorization.filter (fun p => p ∣ a)
-  let fB : ℕ →₀ ℕ := n.factorization.filter (fun p => ¬ p ∣ a)
-  let c : ℕ := fA.prod (fun p e => p ^ e)
-  let b : ℕ := fB.prod (fun p e => p ^ e)
-  have hfA_le : fA ≤ n.factorization := by
-    intro p
-    by_cases hp : p ∣ a <;> simp [fA, hp]
-  have hfB_le : fB ≤ n.factorization := by
-    intro p
-    by_cases hp : p ∣ a <;> simp [fB, hp]
-  have hc_factor : c.factorization = fA := by
-    simpa [c] using Nat.factorization_prod_pow_eq_self_of_le_factorization hfA_le
-  have hb_factor : b.factorization = fB := by
-    simpa [b] using Nat.factorization_prod_pow_eq_self_of_le_factorization hfB_le
-  have hcb : c * b = n := by
-    calc
-      c * b = n.factorization.prod (fun p e => p ^ e) := by
-        simp [c, b, fA, fB, Finsupp.prod_filter_mul_prod_filter_not]
-      _ = n := Nat.prod_factorization_pow_eq_self hn0
-  have hc0 : c ≠ 0 := by
-    intro hc
-    apply hn0
-    rw [← hcb, hc]
-    simp
-  have hb0 : b ≠ 0 := by
-    intro hb
-    apply hn0
-    rw [← hcb, hb]
-    simp
-  have ha_ne : a ≠ 0 := Nat.ne_of_gt ha0
-  have ha_fac_le_n : a.factorization ≤ n.factorization :=
-    (Nat.factorization_le_iff_dvd ha_ne hn0).2 han
-  have ha_fac_le_c : a.factorization ≤ c.factorization := by
-    rw [hc_factor]
-    intro p
-    by_cases hpa : p ∣ a
-    · simpa [fA, hpa] using ha_fac_le_n p
-    · have hazero : a.factorization p = 0 := by
-        by_cases hpprime : p.Prime
-        · by_contra hnonzero
-          have hone : 1 ≤ a.factorization p := Nat.pos_of_ne_zero hnonzero
-          exact hpa ((Nat.Prime.dvd_iff_one_le_factorization hpprime ha_ne).2 hone)
-        · exact Nat.factorization_eq_zero_of_not_prime a hpprime
-      simp [fA, hpa, hazero]
-  have ha_dvd_c : a ∣ c := (Nat.factorization_le_iff_dvd ha_ne hc0).1 ha_fac_le_c
-  have hprime_c_iff : ∀ p : ℕ, p.Prime → (p ∣ c ↔ p ∣ a) := by
-    intro p hp
-    constructor
-    · intro hpc
-      have hone : 1 ≤ c.factorization p :=
-        (Nat.Prime.dvd_iff_one_le_factorization hp hc0).1 hpc
-      by_contra hpa
-      have hfzero : fA p = 0 := by
-        simp [fA, hpa]
-      rw [hc_factor, hfzero] at hone
-      omega
-    · intro hpa
-      exact dvd_trans hpa ha_dvd_c
-  have hcop : c.Coprime b := by
-    by_contra hnot
-    rcases Nat.Prime.not_coprime_iff_dvd.mp hnot with ⟨p, hp, hpc, hpb⟩
-    have hpa : p ∣ a := (hprime_c_iff p hp).1 hpc
-    have hone : 1 ≤ b.factorization p :=
-      (Nat.Prime.dvd_iff_one_le_factorization hp hb0).1 hpb
-    have hfzero : fB p = 0 := by
-      simp [fB, hpa]
-    rw [hb_factor, hfzero] at hone
-    omega
-  exact ⟨c, b, ⟨ha_dvd_c, hprime_c_iff⟩, hcb.symm, hcop⟩
-
 public theorem theorem_6_8_exists_coprime_natCard_intModEq_orderOf
     {G : Type u} [Group G] [Finite G] (z : G) {n : ℤ}
     (hn : IsCoprime n (orderOf z : ℤ)) :
@@ -2971,10 +2739,10 @@ public theorem theorem_6_8_exists_coprime_natCard_intModEq_orderOf
   have horder_dvd : orderOf z ∣ Nat.card G := orderOf_dvd_natCard z
   have hcard_ne : Nat.card G ≠ 0 := Nat.card_pos.ne'
   obtain ⟨c, b, hcpart, hcard, hcop⟩ :=
-    theorem_6_8_exists_valueOrderCardPart_factorization
+    Section3.exists_valueOrderCardPart_factorization_pf39
       horder_pos horder_dvd hcard_ne
   have hnc_nat : n.natAbs.Coprime c :=
-    theorem_6_8_coprime_of_valueOrderCardPart hcpart
+    Section3.coprime_of_valueOrderCardPart_pf39 hcpart
       (theorem_6_8_natAbs_coprime_of_int_isCoprime hn)
   have hnc : IsCoprime n (c : ℤ) :=
     theorem_6_8_int_isCoprime_of_natAbs_coprime hnc_nat
@@ -3856,7 +3624,7 @@ theorem theorem_6_8_center_restriction_smul_of_irreducible
     Section1.characterInflationByHom (MonoidHom.id Z) lambda
   have hφirr : Section1.IsIrreducibleCharacterOnGroup φ := by
     simpa [φ] using
-      characterInflationByHom_isIrreducibleCharacterOnGroup (MonoidHom.id Z) lambda
+      Section1.characterInflationByHom_isIrreducibleCharacterOnGroup (MonoidHom.id Z) lambda
   refine ⟨φ, hφirr, ?_⟩
   ext z
   let zZ : Z := ⟨((z : Z.subgroupOf H) : H), z.2⟩
@@ -4316,7 +4084,7 @@ theorem theorem_6_8_theorem_6_7_base_hypothesis_ambient_card_of_caseB
     · exact hodd
     · simpa [hPamb, theorem_6_8_subgroupImagePuncturedSet_eq_map_punctured
         (L := L) (H := H)] using hTI
-    · exact theorem_6_8_map_subtype_ne_bot hZne
+    · exact map_subtype_ne_bot_of_ne_bot hZne
     · simpa [hPamb] using
         theorem_6_8_map_subtype_le_centerIn
           (G := G) (L := L) (H := H) (Z := Z) hZcent
@@ -4331,7 +4099,7 @@ theorem theorem_6_8_theorem_6_7_base_hypothesis_ambient_card_of_caseB
           (Z.subgroupOf H).index * Nat.card (Z.subgroupOf H) = Nat.card H := by
         exact Subgroup.index_mul_card (H := Z.subgroupOf H)
       have hcard : Nat.card (Z.subgroupOf H) = Nat.card Z := by
-        exact natCard_subgroupOf_eq Z H hZH
+        exact rankThree_card_subgroupOf_eq Z H hZH
       have hidx_eq : (Z.subgroupOf H).index = Z.relIndex H := by
         rfl
       rw [hidx_eq, hcard] at hidx
@@ -4443,7 +4211,7 @@ theorem theorem_6_8_frobeniusQuotient_Z_of_caseB
   have hR0normH : R0 ≤ Subgroup.normalizer (H : Set L) := by
     exact hR0_le_W1.trans (Subgroup.le_normalizer_of_normal (H := H))
   have hR0card_dvd_W1 : Nat.card R0 ∣ Nat.card W1 := by
-    rw [← natCard_subgroupOf_eq R0 W1 hR0_le_W1]
+    rw [← rankThree_card_subgroupOf_eq R0 W1 hR0_le_W1]
     exact Subgroup.card_subgroup_dvd_card (R0.subgroupOf W1)
   have hcopHR0 : Nat.Coprime (Nat.card H) (Nat.card R0) :=
     Nat.Coprime.of_dvd_right hR0card_dvd_W1 hcopHW1
@@ -4570,7 +4338,7 @@ theorem theorem_6_8_caseA_quotient_centralizerIn_eq_W2_map
     have hR0normH : R0 ≤ Subgroup.normalizer (H : Set L) := by
       exact hR0_le_W1.trans (Subgroup.le_normalizer_of_normal (H := H))
     have hR0card_dvd_W1 : Nat.card R0 ∣ Nat.card W1 := by
-      rw [← natCard_subgroupOf_eq R0 W1 hR0_le_W1]
+      rw [← rankThree_card_subgroupOf_eq R0 W1 hR0_le_W1]
       exact Subgroup.card_subgroup_dvd_card (R0.subgroupOf W1)
     have hcopHR0 : Nat.Coprime (Nat.card H) (Nat.card R0) :=
       Nat.Coprime.of_dvd_right hR0card_dvd_W1 hcopHW1
@@ -4702,7 +4470,7 @@ theorem theorem_6_8_caseA_quotient_hypothesis_4_2
   have hsemiQuot :
       Section2.IsInternalSemidirectProduct
         (⊤ : Subgroup (L ⧸ Z)) (H.map q) (W1.map q) :=
-    theorem_6_8_internalSemidirectProduct_top_of_normal_isComplement'
+    Section9.internalSemidirectProduct_top_of_normal_isComplement'_sec9
       hcompQuot
   have hHallQuot : ∃ π : Set Nat.Primes, IsHallSubgroup π (W1.map q) := by
     rcases hHall with ⟨π, hπ⟩
@@ -5098,50 +4866,6 @@ theorem theorem_6_8_caseA_quotient_notation_3_3
   exact theorem_6_8_notation_3_3_transport eW hcard1 hcard2 hV1 hV2 hω
 
 
-theorem theorem_6_8_quotientInducedCF_eq_of_inducedCF_eq
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [H.Normal] [Z.Normal]
-    {θ η : Section1.ClassFunction H}
-    (h : Section1.inducedCF H θ = Section1.inducedCF H η) :
-    Section1.quotientInducedCF H Z θ = Section1.quotientInducedCF H Z η := by
-  classical
-  ext q
-  simp [Section1.quotientInducedCF, h]
-
-theorem theorem_6_8_quotientInflatedCharacter_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [Z.Normal]
-    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
-    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) := by
-  classical
-  rcases hθbar with ⟨n, ρ, hρirr, hθeq⟩
-  let qH : H →* H.map (QuotientGroup.mk' Z) := (QuotientGroup.mk' Z).subgroupMap H
-  refine ⟨n, ρ.comp qH, ?_, ?_⟩
-  · exact representation_isIrreducible_comp_surjective ρ qH
-      (MonoidHom.subgroupMap_surjective (QuotientGroup.mk' Z) H) hρirr
-  · ext h
-    simp [qH, hθeq, Representation.character]
-
-theorem theorem_6_8_quotientInflatedCharacter_subgroupInKernel
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [Z.Normal]
-    (θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))) :
-    Section1.subgroupInKernel'
-      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))
-      (Z.subgroupOf H) := by
-  classical
-  intro z
-  let qH : H →* H.map (QuotientGroup.mk' Z) := (QuotientGroup.mk' Z).subgroupMap H
-  have hzq : qH z = 1 := by
-    apply Subtype.ext
-    change QuotientGroup.mk' Z ((z : H) : L) = 1
-    exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
-  change θbar (qH z) = θbar (qH 1)
-  rw [hzq]
-  rfl
-
 theorem theorem_6_8_quotientInflatedCharacter_ne_principal
     {L : Type u} [Group L] [Finite L]
     {H Z : Subgroup L} [Z.Normal]
@@ -5171,122 +4895,9 @@ theorem theorem_6_8_inducedCF_mem_SZ_of_quotient_irreducible
   classical
   refine (hSZ.2 _).mpr ?_
   exact ⟨fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h),
-    theorem_6_8_quotientInflatedCharacter_irreducible hθbar,
-    theorem_6_8_quotientInflatedCharacter_subgroupInKernel θbar,
+    Section9.quotientInflatedCharacter_irreducible_sec9 hθbar,
+    Section9.quotientInflatedCharacter_subgroupInKernel_sec9 θbar,
     theorem_6_8_quotientInflatedCharacter_ne_principal hθbar_ne, rfl⟩
-
-theorem theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [H.Normal] [Z.Normal]
-    (hZH : Z ≤ H)
-    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
-    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar) :
-    Section1.quotientInducedCF H Z
-      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) =
-        Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar := by
-  classical
-  let qH : H →* H.map (QuotientGroup.mk' Z) :=
-    (QuotientGroup.mk' Z).subgroupMap H
-  rcases hθbar with ⟨n, ρ, _hρirr, hθeq⟩
-  let θrep : Representation ℂ H (Fin n → ℂ) := ρ.comp qH
-  have hθrep_char :
-      θrep.character = fun h : H => θbar (qH h) := by
-    ext h
-    simp [θrep, qH, hθeq, Representation.character]
-  have hker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
-    rw [hθrep_char]
-    intro z
-    let qH : H →* H.map (QuotientGroup.mk' Z) :=
-      (QuotientGroup.mk' Z).subgroupMap H
-    have hzq : qH z = 1 := by
-      apply Subtype.ext
-      change QuotientGroup.mk' Z ((z : H) : L) = 1
-      exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
-    change θbar (qH z) = θbar (qH 1)
-    rw [hzq]
-    rfl
-  have hkerRep : Section1.subgroupInRepresentationKernel θrep (Z.subgroupOf H) :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
-      (Z.subgroupOf H)).mp hker
-  have hthetaQuot_eq : Section1.quotientThetaCharacter H Z θrep = θbar := by
-    ext y
-    rcases Section1.quotientImageSubgroup_exists_preimage H Z y with ⟨h, hy⟩
-    let hmem : ((h : L) : L ⧸ Z) ∈ Section1.quotientImageSubgroup H Z :=
-      ⟨(h : L), h.2, rfl⟩
-    have hy' : y = ⟨((h : L) : L ⧸ Z), hmem⟩ := by
-      ext
-      exact hy.symm
-    rw [hy']
-    calc
-      Section1.quotientThetaCharacter H Z θrep ⟨((h : L) : L ⧸ Z), hmem⟩ =
-          θrep.character h := by
-            exact Section1.quotientThetaCharacter_mk H Z θrep hkerRep h hmem
-      _ = θbar (qH h) := by rw [hθrep_char]
-      _ = θbar ⟨((h : L) : L ⧸ Z), hmem⟩ := by rfl
-  calc
-    Section1.quotientInducedCF H Z
-        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) =
-        Section1.quotientInducedCF H Z θrep.character := by
-          rw [hθrep_char]
-    _ = Section1.inducedCF (Section1.quotientImageSubgroup H Z)
-          (Section1.quotientThetaCharacter H Z θrep) := by
-          exact Section1.proposition_1_6_b_classFunction H Z hZH θrep hker
-    _ = Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar := by
-          simp [Section1.quotientImageSubgroup, hthetaQuot_eq]
-
-theorem theorem_6_8_quotientInflatedInducedCF_irreducible_of_quotient
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [H.Normal] [Z.Normal]
-    (hZH : Z ≤ H)
-    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
-    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar)
-    (hquotIrr : Section1.IsIrreducibleCharacterOnGroup
-      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar)) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.inducedCF H
-        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))) := by
-  classical
-  let qH : H →* H.map (QuotientGroup.mk' Z) :=
-    (QuotientGroup.mk' Z).subgroupMap H
-  rcases hθbar with ⟨m, θρ, hθρirr, hθeq⟩
-  let θrep : Representation ℂ H (Fin m → ℂ) := θρ.comp qH
-  have hθrep_char :
-      θrep.character = fun h : H => θbar (qH h) := by
-    ext h
-    simp [θrep, qH, hθeq, Representation.character]
-  have hθker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
-    rw [hθrep_char]
-    intro z
-    have hzq : qH z = 1 := by
-      apply Subtype.ext
-      change QuotientGroup.mk' Z ((z : H) : L) = 1
-      exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
-    change θbar (qH z) = θbar (qH 1)
-    rw [hzq]
-    rfl
-  have hqeq := theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
-    (H := H) (Z := Z) hZH (θbar := θbar) ⟨m, θρ, hθρirr, hθeq⟩
-  have hquotIrr' : Section1.IsIrreducibleCharacterOnGroup
-      (Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))) := by
-    simpa [qH, hqeq] using hquotIrr
-  rcases hquotIrr' with ⟨n, ρq, hρqirr, hρqeq⟩
-  let q : L →* L ⧸ Z := QuotientGroup.mk' Z
-  let ρorig : Representation ℂ L (Fin n → ℂ) := ρq.comp q
-  refine ⟨n, ρorig, ?_, ?_⟩
-  · exact representation_isIrreducible_comp_surjective ρq q
-      (QuotientGroup.mk'_surjective Z) hρqirr
-  · ext g
-    calc
-      Section1.inducedCF H (fun h : H => θbar (qH h)) g =
-          Section1.quotientInducedCF H Z (fun h : H => θbar (qH h)) (q g) := by
-        rw [← hθrep_char]
-        exact (Section1.quotientInducedCF_mk H Z hZH θrep
-          ((Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
-            (Z.subgroupOf H)).mp hθker) g).symm
-      _ = ρq.character (q g) := by
-        exact congrFun hρqeq (q g)
-      _ = ρorig.character g := by
-        simp [ρorig, q, Representation.character]
 
 public theorem theorem_6_8_inducedKernelFamily_irreducible_of_frobeniusQuotient
     {L : Type u} [Group L] [Finite L]
@@ -5373,7 +4984,7 @@ public theorem theorem_6_8_inducedKernelFamily_irreducible_of_frobeniusQuotient
     ⟨n, θbarRep, hθbar_irr, rfl⟩
   have hOrig : Section1.IsIrreducibleCharacterOnGroup
       (Section1.inducedCF H (fun h : H => θbarRep.character (qH h))) :=
-    theorem_6_8_quotientInflatedInducedCF_irreducible_of_quotient
+    Section9.quotientInflatedInducedCF_irreducible_of_quotient_sec9
       (H := H) (Z := H1) hH1H hθbarIrr hquotIrr
   have hInfl : (fun h : H => θbarRep.character (qH h)) = θ := by
     ext h
@@ -5381,88 +4992,6 @@ public theorem theorem_6_8_inducedKernelFamily_irreducible_of_frobeniusQuotient
       θbarRep.character (qH h) = ρ.character h := hθbar_mk h
       _ = θ h := by rw [hθeq]
   simpa [hηeq, hInfl] using hOrig
-
-theorem theorem_6_8_quotientInflatedInducedCF_not_irreducible_of_quotient
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [H.Normal] [Z.Normal]
-    (hZH : Z ≤ H)
-    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
-    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar)
-    (hquotRed : ¬ Section1.IsIrreducibleCharacterOnGroup
-      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar)) :
-    ¬ Section1.IsIrreducibleCharacterOnGroup
-      (Section1.inducedCF H
-        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))) := by
-  classical
-  intro horig
-  let qH : H →* H.map (QuotientGroup.mk' Z) :=
-    (QuotientGroup.mk' Z).subgroupMap H
-  rcases hθbar with ⟨m, θρ, hθρirr, hθeq⟩
-  let θrep : Representation ℂ H (Fin m → ℂ) := θρ.comp qH
-  have hθrep_char :
-      θrep.character = fun h : H => θbar (qH h) := by
-    ext h
-    simp [θrep, qH, hθeq, Representation.character]
-  have hθker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
-    rw [hθrep_char]
-    intro z
-    have hzq : qH z = 1 := by
-      apply Subtype.ext
-      change QuotientGroup.mk' Z ((z : H) : L) = 1
-      exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
-    change θbar (qH z) = θbar (qH 1)
-    rw [hzq]
-    rfl
-  have hindKer : Section1.subgroupInKernel'
-      (Section1.inducedCF H θrep.character) Z :=
-    (Section1.proposition_1_6_a H Z hZH θrep).mp hθker
-  have hindKer' : Section1.subgroupInKernel'
-      (Section1.inducedCF H (fun h : H => θbar (qH h))) Z := by
-    simpa [hθrep_char] using hindKer
-  rcases horig with ⟨n, ρ, hρirr, hρeq⟩
-  have hρkerCF : Section1.subgroupInKernel' ρ.character Z := by
-    simpa [← hρeq, qH] using hindKer'
-  have hρkerRep : Section1.subgroupInRepresentationKernel ρ Z :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ Z).mp hρkerCF
-  let q : L →* L ⧸ Z := QuotientGroup.mk' Z
-  let ρq : Representation ℂ (L ⧸ Z) (Fin n → ℂ) :=
-    Section1.quotientRepresentationOfKernelSubgroup ρ Z hρkerRep
-  have hcomp_eq : ρq.comp q = ρ := by
-    apply MonoidHom.ext
-    intro g
-    exact Section1.quotientRepresentationOfKernelSubgroup_mk ρ Z hρkerRep g
-  have hρqirr : Representation.IsIrreducible ρq := by
-    apply representation_isIrreducible_of_comp_surjective ρq q
-      (QuotientGroup.mk'_surjective Z)
-    simpa [hcomp_eq] using hρirr
-  have hquotIrr : Section1.IsIrreducibleCharacterOnGroup
-      (Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))) := by
-    refine ⟨n, ρq, hρqirr, ?_⟩
-    symm
-    ext y
-    rcases QuotientGroup.mk'_surjective Z y with ⟨g, rfl⟩
-    calc
-      ρq.character (QuotientGroup.mk' Z g) = ρ.character g := by
-        simpa [ρq, Representation.character] using
-          congrArg (LinearMap.trace ℂ (Fin n → ℂ))
-            (Section1.quotientRepresentationOfKernelSubgroup_mk ρ Z hρkerRep g)
-      _ = Section1.inducedCF H (fun h : H => θbar (qH h)) g := by
-        change ρ.character g =
-          Section1.inducedCF H
-            (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) g
-        exact (congrFun hρeq g).symm
-      _ = Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))
-            (QuotientGroup.mk' Z g) := by
-        rw [← hθrep_char]
-        exact (Section1.quotientInducedCF_mk H Z hZH θrep
-          ((Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
-            (Z.subgroupOf H)).mp hθker) g).symm
-  have hqeq := theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
-    (H := H) (Z := Z) hZH (θbar := θbar) ⟨m, θρ, hθρirr, hθeq⟩
-  have hquotIrr' : Section1.IsIrreducibleCharacterOnGroup
-      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar) := by
-    simpa [qH, hqeq] using hquotIrr
-  exact hquotRed hquotIrr'
 
 public theorem theorem_6_8_reducible_subfamily_card_SZ_lower_of_quotient_family
     {L : Type u} [Group L] [Finite L]
@@ -5491,12 +5020,12 @@ public theorem theorem_6_8_reducible_subfamily_card_SZ_lower_of_quotient_family
       (hirr i) (hne i)
   have hredf : ∀ i, ¬ Section1.IsIrreducibleCharacterOnGroup (f i) := by
     intro i
-    exact theorem_6_8_quotientInflatedInducedCF_not_irreducible_of_quotient
+    exact Section9.quotientInflatedInducedCF_not_irreducible_of_quotient_sec9
       hZH (hirr i) (hred i)
   have hinjf : Function.Injective f := by
     intro i j hij
     apply hinj
-    have hqeq := theorem_6_8_quotientInducedCF_eq_of_inducedCF_eq
+    have hqeq := Section9.quotientInducedCF_eq_of_inducedCF_eq_sec9
       (H := H) (Z := Z)
       (θ := fun h : H => θbar i (((QuotientGroup.mk' Z).subgroupMap H) h))
       (η := fun h : H => θbar j (((QuotientGroup.mk' Z).subgroupMap H) h)) hij
@@ -5506,118 +5035,6 @@ public theorem theorem_6_8_reducible_subfamily_card_SZ_lower_of_quotient_family
       (H := H) (Z := Z) hZH (θbar := θbar j) (hirr j)
     simpa [f, hi, hj] using hqeq
   exact theorem_6_8_reducible_subfamily_card_lower_of_injective f hmem hredf hinjf
-
-theorem theorem_6_8_exists_ne_one_mem_of_natCard_ne_one
-    {L : Type u} [Group L] [Finite L]
-    (K : Subgroup L) (hK : Nat.card K ≠ 1) :
-    ∃ x, x ∈ K ∧ x ≠ 1 := by
-  by_contra hcontra
-  have hforall : ∀ x : K, x = 1 := by
-    intro x
-    by_contra hx
-    have hx' : (x : L) ≠ 1 := by
-      intro hx1
-      exact hx (Subtype.ext hx1)
-    exact hcontra ⟨x, x.2, hx'⟩
-  have hcard : Nat.card K = 1 := by
-    rw [Nat.card_eq_one_iff_exists]
-    exact ⟨1, fun x => hforall x⟩
-  exact hK hcard
-
-theorem theorem_6_8_w2_le_K_of_hypothesis_4_2
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W : Subgroup L}
-    (h42 : Section4.hypothesis_4_2_statement K W1 W2 W) :
-    W2 ≤ K := by
-  rcases h42 with ⟨_hsemi, _hHall, _hcyc1, hcard1, _hcyc2, _hcard2,
-    hcent, _hW1, _hW2, _hW, _hodd⟩
-  rcases theorem_6_8_exists_ne_one_mem_of_natCard_ne_one W1 hcard1 with
-    ⟨x, hxW1, hx1⟩
-  have hcentx : Section2.centralizerIn K x = W2 := by
-    exact hcent ⟨x, hxW1⟩ (by
-      intro hxsub
-      exact hx1 (Subtype.ext_iff.mp hxsub))
-  intro z hz
-  have hz' : z ∈ Section2.centralizerIn K x := by
-    simpa [hcentx] using hz
-  exact (Subgroup.mem_inf.mp hz').1
-
-theorem theorem_6_8_hypothesis_4_6_self_of_hypothesis_4_2
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W : Subgroup L}
-    (h42 : Section4.hypothesis_4_2_statement K W1 W2 W) :
-    Section4Scratch.hypothesis_4_6_statement K W1 W2 W K
-      ({x : L | x ∈ K ∧ x ≠ 1}) := by
-  classical
-  have h42' := h42
-  rcases h42 with ⟨hsemi, _hHall, _hcyc1, _hcard1, _hcyc2, _hcard2,
-    _hcent, _hW1, _hW2, _hW, _hodd⟩
-  have hKnorm : K.Normal := theorem_6_8_left_normal_of_semidirect_top hsemi
-  have hW2K : W2 ≤ K := theorem_6_8_w2_le_K_of_hypothesis_4_2 h42'
-  refine ⟨h42', hKnorm, hW2K, le_rfl, ?_, ?_⟩
-  · intro x hx
-    rcases Set.mem_iUnion.mp hx with ⟨k, hxk⟩
-    exact ⟨(Subgroup.mem_inf.mp hxk.1).1, by simpa using hxk.2⟩
-  · intro x hx
-    exact hx
-
-theorem theorem_6_8_piColumn_injective_of_pf45
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W : Subgroup L}
-    {I J : Type*} [Fintype I] [Fintype J]
-    [DecidableEq I] [DecidableEq J]
-    {i0 : I} {j0 : J}
-    {ω : I → J → Section1.ClassFunction W}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction L}
-    {piChar : I → J → Section1.ClassFunction L}
-    {xChar : J → Section1.ClassFunction K}
-    {deltaSign : J → ℂ}
-    (hω : Section3.notation_3_3_statement W1 W2 W I J i0 j0 ω)
-    (h43b : Section4.theorem_4_3_b_statement
-      W1 W2 W I J i0 j0 ω σ piChar deltaSign hω)
-    (h45a : Section4Scratch.theorem_4_5_a_statement K piChar xChar) :
-    Function.Injective (fun j : J => Section4Scratch.piColumn piChar j) := by
-  classical
-  have hresCol :
-      ∀ j : J,
-        Section1.subgroupRestriction K (Section4Scratch.piColumn piChar j) =
-          (Fintype.card I : ℂ) • xChar j := by
-    intro j
-    ext t
-    calc
-      Section1.subgroupRestriction K (Section4Scratch.piColumn piChar j) t =
-          ∑ i : I, piChar i j t := by
-            simp [Section4Scratch.piColumn, Section1.subgroupRestriction]
-      _ = ∑ _i : I, xChar j t := by
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            simpa [Section1.subgroupRestriction] using congrFun (h45a.1 i j) t
-      _ = (Fintype.card I : ℂ) * xChar j t := by
-            simp [Finset.sum_const]
-      _ = ((Fintype.card I : ℂ) • xChar j) t := by
-            simp
-  have hcardI_ne : (Fintype.card I : ℂ) ≠ 0 := by
-    exact_mod_cast (Fintype.card_pos_iff.mpr ⟨i0⟩).ne'
-  have hxInj : Function.Injective xChar :=
-    Section4Scratch.xChar_injective_pf45 K piChar xChar h45a i0 j0 ω σ
-      deltaSign hω h43b
-  intro j k hEq
-  have hsmul :
-      (Fintype.card I : ℂ) • xChar j =
-        (Fintype.card I : ℂ) • xChar k := by
-    calc
-      (Fintype.card I : ℂ) • xChar j =
-          Section1.subgroupRestriction K (Section4Scratch.piColumn piChar j) :=
-        (hresCol j).symm
-      _ = Section1.subgroupRestriction K (Section4Scratch.piColumn piChar k) := by
-        exact congrArg (Section1.subgroupRestriction K) hEq
-      _ = (Fintype.card I : ℂ) • xChar k :=
-        hresCol k
-  have hxEq : xChar j = xChar k := by
-    ext t
-    have ht := congrFun hsmul t
-    exact mul_left_cancel₀ hcardI_ne (by simpa using ht)
-  exact hxInj hxEq
 
 theorem theorem_6_8_base_xChar_principal_of_pf45
     {L : Type u} [Group L] [Finite L]
@@ -5715,14 +5132,14 @@ public theorem theorem_6_8_reducible_subfamily_card_SZ_lower_of_quotient_pf45
     have h46 : Section4Scratch.hypothesis_4_6_statement
         (H.map q) (W1.map q) (W2.map q) (W.map q) (H.map q)
         ({x : L ⧸ Z | x ∈ H.map q ∧ x ≠ 1}) :=
-      theorem_6_8_hypothesis_4_6_self_of_hypothesis_4_2 h42
+      Section9.pf4_hypothesis_4_6_self_of_hypothesis_4_2_sec9 h42
     have hpiRed :
         ¬ Section1.IsIrreducibleCharacterOnGroup
           (Section4Scratch.piColumn piChar (j : J)) :=
       Section5.piColumn_not_irreducible_pf53 h46 hω h43b (j : J)
     simpa [θbar, q, h45a.2.2 (j : J)] using hpiRed
   have hpiInj : Function.Injective (fun j : J => Section4Scratch.piColumn piChar j) :=
-    theorem_6_8_piColumn_injective_of_pf45
+    Section9.pf4_piColumn_injective_of_xChar_sec9
       (K := H.map q) (W1 := W1.map q) (W2 := W2.map q) (W := W.map q)
       (i0 := i0) (j0 := j0) (ω := ω) (σ := σ) (piChar := piChar)
       (xChar := xChar) (deltaSign := deltaSign) hω h43b h45a
@@ -6124,7 +5541,7 @@ theorem theorem_6_8_Y_argumentPow_closed_of_familyData
     apply hθne
     ext h
     obtain ⟨x, hx⟩ :=
-      Section5.pow_surjective_of_coprime_natCard_pf59 (G := H) (e := e) heH h
+      pow_surjective_of_coprime_natCard_pf59 (G := H) (e := e) heH h
     calc
       θ h = θ (x ^ e) := by rw [← hx]
       _ = θu x := rfl
@@ -6363,39 +5780,6 @@ theorem theorem_6_8_scalarProduct_regular_add_principal_right_star
     simp [Section1.scalarProduct, Finset.sum_add_distrib, mul_add]
   rw [hadd, Section1.scalarProduct_smul_right, Section1.scalarProduct_smul_right,
     theorem_6_8_scalarProduct_regularCharacter_right, hprincipal, hφone]
-  simp
-
-theorem theorem_6_8_subgroupRestriction_isVirtualCharacter
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G)
-    {φ : Section1.ClassFunction G}
-    (hφ : Theory.Character.IsVirtualCharacter φ) :
-    Theory.Character.IsVirtualCharacter (Section1.subgroupRestriction H φ) := by
-  classical
-  rcases hφ with ⟨r, m, n, ρ, hφeq⟩
-  refine ⟨r, m, n, fun i => (ρ i).comp H.subtype, ?_⟩
-  ext h
-  rw [hφeq]
-  simp [Theory.Character.virtualCharacterOfRepresentations,
-    Section1.subgroupRestriction, Representation.character]
-
-theorem theorem_6_8_source_scalarProduct_star_eq_self_of_virtual
-    {G : Type u} [Group G] [Finite G]
-    {L : Subgroup G}
-    {χ : Section1.ClassFunction L}
-    (hχirr : Section1.IsIrreducibleCharacterOnGroup χ)
-    {ψ : Section1.ClassFunction G}
-    (hψvirt : Theory.Character.IsVirtualCharacter ψ) :
-    star (Section1.scalarProduct L χ (Section1.subgroupRestriction L ψ)) =
-      Section1.scalarProduct L χ (Section1.subgroupRestriction L ψ) := by
-  have hχvirt : Theory.Character.IsVirtualCharacter χ :=
-    Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hχirr
-  have hresvirt :
-      Theory.Character.IsVirtualCharacter (Section1.subgroupRestriction L ψ) :=
-    theorem_6_8_subgroupRestriction_isVirtualCharacter L hψvirt
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hχvirt hresvirt with
-    ⟨n, hn⟩
-  rw [hn]
   simp
 
 theorem theorem_6_8_regular_add_coefficient_eq_sub_values
@@ -7224,7 +6608,7 @@ theorem theorem_6_8_theorem_6_7_base_hypothesis_ambient_card_of_caseA
     · exact hodd
     · simpa [hPamb, theorem_6_8_subgroupImagePuncturedSet_eq_map_punctured
         (L := L) (H := H)] using hTI
-    · exact theorem_6_8_map_subtype_ne_bot hZne
+    · exact map_subtype_ne_bot_of_ne_bot hZne
     · simpa [hPamb] using
         theorem_6_8_map_subtype_le_centerIn
           (G := G) (L := L) (H := H) (Z := Z) hZdata.1
@@ -7237,7 +6621,7 @@ theorem theorem_6_8_theorem_6_7_base_hypothesis_ambient_card_of_caseA
           (Z.subgroupOf H).index * Nat.card (Z.subgroupOf H) = Nat.card H := by
         exact Subgroup.index_mul_card (H := Z.subgroupOf H)
       have hcard : Nat.card (Z.subgroupOf H) = Nat.card Z := by
-        exact natCard_subgroupOf_eq Z H hZH
+        exact rankThree_card_subgroupOf_eq Z H hZH
       have hidx_eq : (Z.subgroupOf H).index = Z.relIndex H := by
         rfl
       rw [hidx_eq, hcard] at hidx
@@ -7311,8 +6695,8 @@ theorem theorem_6_8_regular_add_coefficient_mem_int_of_virtual
   have hresvirt :
       Theory.Character.IsVirtualCharacter
         (Section1.subgroupRestriction (Z.map L.subtype) ψ) :=
-    theorem_6_8_subgroupRestriction_isVirtualCharacter (Z.map L.subtype) hψvirt
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hφvirt hresvirt with
+    Section4.isVirtualCharacter_subgroupRestriction_pf43 (Z.map L.subtype) hψvirt
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hφvirt hresvirt with
     ⟨n, hn⟩
   have hcoeff :
       Section1.scalarProduct (Z.map L.subtype)
@@ -7369,17 +6753,6 @@ theorem theorem_6_8_subgroupRestriction_isClassFunction
   intro x h
   exact hφ x h
 
-theorem theorem_6_8_isClassFunction_of_isVirtualCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Section1.IsClassFunction χ := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, hχeq⟩
-  rw [hχeq]
-  intro x g
-  simp [Theory.Character.virtualCharacterOfRepresentations]
-
 theorem theorem_6_8_coherentExtension_mem_isClassFunction
     {G : Type u} [Group G] [Finite G]
     {L : Type u} [Group L] [Finite L]
@@ -7388,7 +6761,7 @@ theorem theorem_6_8_coherentExtension_mem_isClassFunction
     (hτ₁ : coherentExtension Y T τ₁)
     {η : Section1.ClassFunction L} (hηY : η ∈ Y) :
     Section1.IsClassFunction (τ₁ η) := by
-  exact theorem_6_8_isClassFunction_of_isVirtualCharacter
+  exact Section1.isVirtualCharacter_isClassFunction
     (hτ₁.2.1 η (Section5.integerSpan_of_mem Y hηY))
 
 theorem theorem_6_8_coherentExtension_scalarProduct_of_mem
@@ -7423,7 +6796,7 @@ public theorem theorem_6_8_coherentExtension_mem_signedIrreducible
   have hself : Section1.scalarProduct G (τ₁ η) (τ₁ η) = 1 := by
     rw [theorem_6_8_coherentExtension_scalarProduct_of_mem hτ₁ hηY hηY,
       hself_src]
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself
 
 theorem theorem_6_8_regular_add_coefficient_multiple_of_caseB_familyData
     {G : Type u} [Group G] [Finite G]
@@ -7456,7 +6829,7 @@ theorem theorem_6_8_regular_add_coefficient_multiple_of_caseB_familyData
   rcases theorem_6_8_caseB_Z_center_normal_ne_bot h68 hcase hB with
     ⟨hZne, _hZcent, _hZnorm⟩
   have hZmapne : Z.map L.subtype ≠ (⊥ : Subgroup G) :=
-    theorem_6_8_map_subtype_ne_bot hZne
+    map_subtype_ne_bot_of_ne_bot hZne
   rcases Subgroup.ne_bot_iff_exists_ne_one.mp hZmapne with ⟨z, hz⟩
   have hconst : constantOnNonidentitySubgroup (Z.map L.subtype) (τ₁ η) :=
     theorem_6_8_2_1_constantOn_image_subgroup_of_statement
@@ -7499,7 +6872,7 @@ theorem theorem_6_8_scalarProduct_transform_sub_induced_eq
         (Section1.subgroupRestriction L ψ) := by
   rw [theorem_6_8_scalarProduct_transform_eq_restriction_of_induction
     hTα hψclass]
-  rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left]
+  rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
   rw [theorem_6_8_scalarProduct_inducedCF_subgroupRestriction_left
     L Z hψclass, hcoeff]
 
@@ -7806,7 +7179,7 @@ theorem theorem_6_8_X_degree_ratio_gt_one
     exact hratio_eq.symm.trans hχratio
   by_contra hcnot
   have hc_le : c ≤ 1 := Nat.le_of_not_gt hcnot
-  rcases theorem_6_6_positive_degree_nat_of_irreducible hθirr with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43 hθirr with
     ⟨d, hdpos, hθdegree_nat⟩
   have hdc : d = c := by
     have hcast : (d : ℂ) = (c : ℂ) := by
@@ -7817,10 +7190,10 @@ theorem theorem_6_8_X_degree_ratio_gt_one
   have hθdegree_one : Section1.degree θ = 1 := by
     simpa [hc_eq_one] using hθdegree_eq_c
   have hθcomm : Section1.subgroupInKernel' θ (commutator H) :=
-    theorem_6_8_subgroupInKernel_commutator_of_irreducible_degree_one
+    BenderSuzuki.External.huppert_XI_6_3_subgroupInKernel_commutator_of_degree_one
       hθirr hθdegree_one
   have hθcomm' : Section1.subgroupInKernel' θ (⁅H,H⁆.subgroupOf H) := by
-    simpa [theorem_6_8_subgroupOf_commutator_eq H] using hθcomm
+    simpa [subgroupOf_commutator_self H] using hθcomm
   have hθZ : Section1.subgroupInKernel' θ (Z.subgroupOf H) := by
     intro z
     exact hθcomm' ⟨(z : H), hZcomm z.property⟩
@@ -8081,7 +7454,7 @@ theorem theorem_6_8_scalarProduct_subsetSum_right_eq_zero_of_orthogonalToFinset
       simp [Section1.scalarProduct]
   | @insert a E ha ih =>
       intro hE
-      rw [Finset.sum_insert ha, Section5.scalarProduct_add_right]
+      rw [Finset.sum_insert ha, Section3.sp_add_right]
       have ha0 : Section1.scalarProduct G φ a = 0 :=
         horth (hE (Finset.mem_insert_self a E))
       have hEsub : E ⊆ R := by
@@ -8332,28 +7705,6 @@ theorem theorem_6_8_integerSpan_R_X_orthogonal_tau1Y
   exact theorem_6_8_scalarProduct_subsetSum_right_eq_zero_of_orthogonalToFinset
     hXbig_orth hη_subset
 
-theorem theorem_6_8_integerSpan_of_subsetSum
-    {G : Type u} [Group G]
-    {R : Finset (Section1.ClassFunction G)}
-    {φ : Section1.ClassFunction G}
-    (hsubset : Section5.isSubsetSumOf R φ) :
-    Section5.integerSpan R φ := by
-  classical
-  rcases hsubset with ⟨E, hE, rfl⟩
-  revert hE
-  induction E using Finset.induction_on with
-  | empty =>
-      intro _hE
-      refine ⟨0, ?_⟩
-      ext g
-      simp [Section1.evalCoeff]
-  | @insert a E ha ih =>
-      intro hE
-      rw [Finset.sum_insert ha]
-      exact Section5.integerSpan_add
-        (Section5.integerSpan_of_mem R (hE (Finset.mem_insert_self a E)))
-        (ih (fun χ hχ => hE (Finset.mem_insert_of_mem hχ)))
-
 theorem theorem_6_8_transformed_X_Y_orthogonal_of_extensions
     {G : Type u} [Group G] [Finite G]
     {L : Subgroup G}
@@ -8379,7 +7730,7 @@ theorem theorem_6_8_transformed_X_Y_orthogonal_of_extensions
   have hχ_span :
       Section5.integerSpan
         (R ⟨χ, Finset.mem_union.mpr (Or.inl hχX)⟩) (τ₂ χ) :=
-    theorem_6_8_integerSpan_of_subsetSum hχ_subset
+    Section5.integerSpan_of_subsetSum_pf57 hχ_subset
   exact theorem_6_8_integerSpan_R_X_orthogonal_tau1Y
     hfamily hZcomm R hsetup h52a h52b h52c h52d h52e hτ₁
     hχX hηY hχ_span
@@ -8409,7 +7760,7 @@ theorem theorem_6_8_projection_scalar_eq_neg_remainder
     (hXzero : Section1.scalarProduct G Xbig ψ = 0) :
     Section1.scalarProduct G A ψ =
       -Section1.scalarProduct G Yrem ψ := by
-  rw [hA, Section5.scalarProduct_sub_left, hXzero]
+  rw [hA, Section5.scalarProduct_sub_left_pf53, hXzero]
   ring
 
 theorem theorem_6_8_induced_constituent_pf54_projection_scalar_data
@@ -8572,22 +7923,6 @@ theorem theorem_6_8_linearMap_weightedFamilySum
   ext g
   simp [Section1.weightedFamilySum]
 
-theorem theorem_6_8_scalarProduct_weightedFamilySum_left
-    {G ι : Type*} [Finite G] [Finite ι]
-    (w : ι → ℂ) (φ : ι → Section1.ClassFunction G)
-    (ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (Section1.weightedFamilySum w φ) ψ =
-      ∑ i : ι, w i * Section1.scalarProduct G (φ i) ψ := by
-  classical
-  change Section1.scalarProduct G (fun g => ∑ i : ι, w i * φ i g) ψ =
-    ∑ i : ι, w i * Section1.scalarProduct G (φ i) ψ
-  rw [Section1.scalarProduct_fintype_sum_left]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  change Section1.scalarProduct G (w i • φ i) ψ =
-    w i * Section1.scalarProduct G (φ i) ψ
-  rw [Section1.scalarProduct_smul_left]
-
 
 theorem theorem_6_8_sum_sq_coeff_eq_relIndex_of_subgroup_decomposition_nonzero
     {L : Type u} [Group L] [Finite L]
@@ -8682,7 +8017,7 @@ theorem theorem_6_8_central_subgroup_induction_decomposition
     exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hirr i)
   have hψchar : ∀ i, Section1.IsCharacter (ψ i) := by
     intro i
-    exact theorem_6_8_isCharacter_of_irreducible (hψirr i)
+    exact Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hψirr i)
   have horthψ :
       ∀ i j,
         Section1.scalarProduct H (ψ i) (ψ j) = if i = j then 1 else 0 := by
@@ -8694,7 +8029,7 @@ theorem theorem_6_8_central_subgroup_induction_decomposition
     exact Section1.representation_completeFamily_orthonormal
       (chi := χ) hχcomplete i j
   have hφchar : Section1.IsCharacter φ :=
-    theorem_6_8_isCharacter_of_irreducible hφ
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ
   have hφsubChar :
       Section1.IsCharacter
         (Section1.subgroupOfClassFunction (T := H) φ) :=
@@ -8858,7 +8193,7 @@ theorem theorem_6_8_induced_span_of_principal_scalar_zero
     exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hirr i)
   have hψchar : ∀ i, Section1.IsCharacter (ψ i) := by
     intro i
-    exact theorem_6_8_isCharacter_of_irreducible (hψirr i)
+    exact Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hψirr i)
   have horthψ :
       ∀ i j,
         Section1.scalarProduct H (ψ i) (ψ j) = if i = j then 1 else 0 := by
@@ -8940,7 +8275,7 @@ theorem theorem_6_8_induced_span_of_nonprincipal_subgroup_induction
     (hφne : φ ≠ Section1.principalCharacter Z) :
     Section5.integerSpan S (Section1.inducedCF Z φ) := by
   have hφchar : Section1.IsCharacter φ :=
-    theorem_6_8_isCharacter_of_irreducible hφ
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ
   have hprincipal :
       Section1.scalarProduct H
           (Section1.inducedCF (Z.subgroupOf H)
@@ -9197,8 +8532,8 @@ theorem theorem_6_8_scalarProduct_transform_sub_tau1_int_relIndex_multiple_of_ca
   have hresvirt :
       Theory.Character.IsVirtualCharacter
         (Section1.subgroupRestriction L (τ₁ η)) :=
-    theorem_6_8_subgroupRestriction_isVirtualCharacter L hτηvirt
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+    Section4.isVirtualCharacter_subgroupRestriction_pf43 L hτηvirt
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int
       hη₁virt hresvirt with
     ⟨m, hm⟩
   refine ⟨k - m, ?_⟩
@@ -9276,7 +8611,7 @@ theorem theorem_6_8_scalarProduct_inducedCF_nonprincipal_Y_eq_zero_of_caseB_fami
   have hηirr : Section1.IsIrreducibleCharacterOnGroup η :=
     theorem_6_8_Y_irreducible_of_familyData h68 hfamily η hηY
   have hηclass : Section1.IsClassFunction η :=
-    theorem_6_8_isClassFunction_of_isVirtualCharacter
+    Section1.isVirtualCharacter_isClassFunction
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hηirr)
   rw [Section1.inducedClassFunction_frobenius_general Z φ η hηclass]
   have hHnorm : H.Normal := theorem_6_8_left_normal_of_semidirect_top h68.1
@@ -9333,8 +8668,8 @@ theorem theorem_6_8_scalarProduct_source_alpha_Y_diff_eq_relIndex_of_caseB_famil
       rcases hη₁irr with ⟨_n, ρ, hρirr, hη₁eq⟩
       rw [hη₁eq]
       exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
-  rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-    Section5.scalarProduct_sub_right]
+  rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+    Section5.scalarProduct_sub_right_pf53]
   simp [Section1.scalarProduct_smul_left, hIndη, hIndη₁, hη₁η, hη₁self]
 
 theorem theorem_6_8_scalarProduct_transform_sub_tau1_Y_diff_eq_relIndex_of_caseB_familyData
@@ -9775,7 +9110,7 @@ theorem theorem_6_8_left_candidate_scalarProduct_Y_diff_eq_zero_of_caseB_familyD
       hη₁self]
   have hτ₁diff :
       Section1.scalarProduct G (τ₁ η₁) (τ₁ η - τ₁ η₁) = -1 := by
-    rw [Section5.scalarProduct_sub_right, hτ₁η₁η, hτ₁η₁self]
+    rw [Section5.scalarProduct_sub_right_pf53, hτ₁η₁η, hτ₁η₁self]
     norm_num
   rw [Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left,
     hdiff, hτ₁diff]
@@ -9813,7 +9148,7 @@ theorem theorem_6_8_left_candidate_scalarProduct_Y_eq_anchor_of_caseB_familyData
           (τ₁ η - τ₁ η₁) = 0 :=
       theorem_6_8_left_candidate_scalarProduct_Y_diff_eq_zero_of_caseB_familyData
         h68 hcase hB hfamily hτ₁ hφ hφne hη₁Y hηY hηne
-    rw [Section5.scalarProduct_sub_right] at hdiff0
+    rw [Section5.scalarProduct_sub_right_pf53] at hdiff0
     exact sub_eq_zero.mp hdiff0
   · have hηeq : η = η₁ := not_not.mp hηne
     simp [hηeq]
@@ -9939,7 +9274,7 @@ theorem theorem_6_8_right_candidate_scalarProduct_Y_eq_anchor_of_caseB_familyDat
           (T (Section1.inducedCF Z φ - (Z.relIndex H : ℂ) • η₁))
           (τ₁ η₁) =
             (Z.relIndex H : ℂ) := by
-      simpa [Section5.scalarProduct_sub_right] using hdiff
+      simpa [Section5.scalarProduct_sub_right_pf53] using hdiff
     set A2 : ℂ :=
       Section1.scalarProduct G
         (T (Section1.inducedCF Z φ - (Z.relIndex H : ℂ) • η₁))
@@ -9993,7 +9328,7 @@ theorem theorem_6_8_right_candidate_orthogonal_of_anchor_zero_caseB_familyData
   rw [theorem_6_8_right_candidate_scalarProduct_Y_eq_anchor_of_caseB_familyData
     h68 hcase hB hfamily hτ₁ hφ hφne hcard hη₁Y hη₂Y hη₂ne hηY, hanchor]
 
-theorem theorem_6_8_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq
+public theorem theorem_6_8_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq
     {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
     (w : ι → ℂ) (χ : ι → Section1.ClassFunction G)
     (horth : ∀ i j : ι,
@@ -10024,7 +9359,7 @@ theorem theorem_6_8_cfNormSq_weightedFamilySum_orthonormal_eq_sum_normSq
   rw [hnorm]
   simp
 
-theorem theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
+public theorem theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
     {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
     (χ : ι → Section1.ClassFunction G)
     (horth : ∀ i j : ι,
@@ -10043,7 +9378,7 @@ theorem theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
   have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
     intro i
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
     dsimp [w]
     simp
   have hRP : Section1.scalarProduct G R P = 0 := by
@@ -10142,7 +9477,7 @@ theorem theorem_6_8_coeff_eq_nat_mul_x_of_anchor_and_diff
   have hsub :
       Section1.scalarProduct G A ψη - Section1.scalarProduct G A η₁ =
         (c : ℂ) := by
-    simpa [Section5.scalarProduct_sub_right] using hdiff
+    simpa [Section5.scalarProduct_sub_right_pf53] using hdiff
   calc
     Section1.scalarProduct G A ψη =
         (Section1.scalarProduct G A ψη - Section1.scalarProduct G A η₁) +
@@ -10346,7 +9681,7 @@ theorem theorem_6_8_coeff_eq_relIndex_mul_x_of_anchor_and_diff
   have hsub :
       Section1.scalarProduct G A ψη - Section1.scalarProduct G A η₁ =
         (Z.relIndex H : ℂ) := by
-    simpa [Section5.scalarProduct_sub_right] using hdiff
+    simpa [Section5.scalarProduct_sub_right_pf53] using hdiff
   calc
     Section1.scalarProduct G A ψη =
         (Section1.scalarProduct G A ψη - Section1.scalarProduct G A η₁) +
@@ -10860,7 +10195,7 @@ theorem theorem_6_8_scalarProduct_commonY_induced_shift_eq_neg
       -(Z.relIndex H : ℂ) * Section1.scalarProduct G Ycf (τ₁ η) := by
   rcases hcommon with ⟨_hη₁Y, _hYcf, hφdata⟩
   rcases hφdata φ hφ hφne with ⟨Xφ, horth, hTφ⟩
-  rw [hTφ, Section5.scalarProduct_sub_left,
+  rw [hTφ, Section5.scalarProduct_sub_left_pf53,
     Section1.scalarProduct_smul_left, horth η hηY]
   ring
 
@@ -10892,7 +10227,7 @@ theorem theorem_6_8_weighted_shift_scalar_sum_eq_commonY_of_decomposition
       hcommon hφ hφne hηY
   rw [hshift] at hscalar
   rw [theorem_6_8_linearMap_weightedFamilySum] at hscalar
-  rw [theorem_6_8_scalarProduct_weightedFamilySum_left] at hscalar
+  rw [Section1.scalarProduct_weightedFamilySum_left] at hscalar
   exact hscalar
 
 
@@ -10995,13 +10330,13 @@ theorem theorem_6_8_projection_integer_coeff_sq_le_norm
       Section1.scalarProduct G A Ycf = (b : ℂ) ∧
         ((b : ℝ) ^ (2 : ℕ)) ≤ Section5.cfNormSq A := by
   classical
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hAvirt hYcfvirt with
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hAvirt hYcfvirt with
     ⟨b, hb⟩
   refine ⟨b, hb, ?_⟩
   let R : Section1.ClassFunction G := A - (b : ℂ) • Ycf
   have hRYcf : Section1.scalarProduct G R Ycf = 0 := by
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hb, Section1.scalarProduct_smul_left,
+    rw [Section5.scalarProduct_sub_left_pf53, hb, Section1.scalarProduct_smul_left,
       hYself]
     norm_num
   have hYcfR : Section1.scalarProduct G Ycf R = 0 := by
@@ -11088,7 +10423,7 @@ theorem theorem_6_8_eq_smul_of_scalarProduct_eq_and_cfNormSq_eq
   let R : Section1.ClassFunction G := A - (b : ℂ) • Ycf
   have hRYcf : Section1.scalarProduct G R Ycf = 0 := by
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hcoeff, Section1.scalarProduct_smul_left,
+    rw [Section5.scalarProduct_sub_left_pf53, hcoeff, Section1.scalarProduct_smul_left,
       hYself]
     norm_num
   have hYcfR : Section1.scalarProduct G Ycf R = 0 := by
@@ -11137,7 +10472,7 @@ theorem theorem_6_8_eq_nat_smul_of_scalarProduct_eq_and_cfNormSq_le
   let R : Section1.ClassFunction G := A - (e : ℂ) • Ycf
   have hRYcf : Section1.scalarProduct G R Ycf = 0 := by
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hcoeff, Section1.scalarProduct_smul_left,
+    rw [Section5.scalarProduct_sub_left_pf53, hcoeff, Section1.scalarProduct_smul_left,
       hYself]
     norm_num
   have hYcfR : Section1.scalarProduct G Ycf R = 0 := by
@@ -11527,7 +10862,7 @@ theorem theorem_6_8_scalarProduct_eq_nat_mul_base_of_left_sub_orthogonal
   have h : Section1.scalarProduct L χ ψ -
       (d : ℂ) * Section1.scalarProduct L χ₀ ψ = 0 := by
     rw [← horth]
-    rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left]
+    rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
   calc
     Section1.scalarProduct L χ ψ =
         (Section1.scalarProduct L χ ψ -
@@ -11591,7 +10926,7 @@ theorem theorem_6_8_caseA_source_coeff_eq_nat_mul_base_of_degree_multiple
     have hagree :
         τ₂ (χ - (d : ℂ) • χ₀) = T (χ - (d : ℂ) • χ₀) :=
       hτ₂.2.2 (χ - (d : ℂ) • χ₀) hdiffOnX
-    rw [← hagree, map_sub, map_smul, Section5.scalarProduct_sub_left,
+    rw [← hagree, map_sub, map_smul, Section5.scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left]
     have hχorth :
         Section1.scalarProduct G (τ₂ χ) (τ₁ η₁) = 0 :=
@@ -11661,8 +10996,8 @@ theorem theorem_6_8_caseA_source_X_shift_Y_diff_scalar
   have hχratio' :
       Section1.degree χ / (Fintype.card W1 : ℂ) = (a : ℂ) := by
     simpa [Nat.card_eq_fintype_card] using hχratio
-  rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-    Section5.scalarProduct_sub_right]
+  rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+    Section5.scalarProduct_sub_right_pf53]
   simp [Section1.scalarProduct_smul_left, hχη, hχη₁, hη₁η, hη₁self,
     Nat.card_eq_fintype_card, hχratio']
 
@@ -12044,7 +11379,7 @@ theorem theorem_6_8_caseA_left_candidate_scalarProduct_Y_eq_anchor
         hτ₁ hη₁Y hη₁Y, hη₁self]
     have hτ₁diff :
         Section1.scalarProduct G (τ₁ η₁) (τ₁ η - τ₁ η₁) = -1 := by
-      rw [Section5.scalarProduct_sub_right, hτ₁η₁η, hτ₁η₁self]
+      rw [Section5.scalarProduct_sub_right_pf53, hτ₁η₁η, hτ₁η₁self]
       norm_num
     have hdiff0 :
         Section1.scalarProduct G
@@ -12054,7 +11389,7 @@ theorem theorem_6_8_caseA_left_candidate_scalarProduct_Y_eq_anchor
       rw [Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left,
         hdiff, hτ₁diff]
       ring
-    rw [Section5.scalarProduct_sub_right] at hdiff0
+    rw [Section5.scalarProduct_sub_right_pf53] at hdiff0
     exact sub_eq_zero.mp hdiff0
   · have hηeq : η = η₁ := not_not.mp hηne
     simp [hηeq]
@@ -12181,7 +11516,7 @@ theorem theorem_6_8_caseA_right_candidate_scalarProduct_Y_eq_anchor
           (T (χ - (Section1.degree χ / (Nat.card W1 : ℂ)) • η₁))
           (τ₁ η₁) =
             (c : ℂ) := by
-      simpa [Section5.scalarProduct_sub_right] using hdiff
+      simpa [Section5.scalarProduct_sub_right_pf53] using hdiff
     set A2 : ℂ :=
       Section1.scalarProduct G
         (T (χ - (Section1.degree χ / (Nat.card W1 : ℂ)) • η₁))
@@ -12305,8 +11640,8 @@ theorem theorem_6_8_caseA_anchor_multiple_of_source_coeff_multiple
   have hresvirt :
       Theory.Character.IsVirtualCharacter
         (Section1.subgroupRestriction L (τ₁ η₁)) :=
-    theorem_6_8_subgroupRestriction_isVirtualCharacter L hτη₁virt
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hη₁virt hresvirt with
+    Section4.isVirtualCharacter_subgroupRestriction_pf43 L hτη₁virt
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hη₁virt hresvirt with
     ⟨m, hm⟩
   rcases hsource_multiple with ⟨k, hk⟩
   refine ⟨k - m, ?_⟩
@@ -12322,7 +11657,7 @@ theorem theorem_6_8_caseA_anchor_multiple_of_source_coeff_multiple
         (Section1.degree χ / (Nat.card W1 : ℂ)) *
           Section1.scalarProduct L η₁
             (Section1.subgroupRestriction L (τ₁ η₁)) := by
-          rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left]
+          rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
     _ = (Section1.degree χ / (Nat.card W1 : ℂ)) * ((k - m : ℤ) : ℂ) := by
           have hkm : ((k - m : ℤ) : ℂ) = (k : ℂ) - (m : ℂ) := by
             norm_num
@@ -12533,7 +11868,7 @@ theorem theorem_6_8_caseB_unionImage_X_Y_orthogonal
     theorem_6_8_caseB_orthogonal_commonY_right hcommon hχorth
   rw [theorem_6_8_caseB_unionImage_of_mem_Y
     (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁) η hηY]
-  rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right]
+  rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53]
   simp [hχorth (η : Section1.ClassFunction L) hηY, hχorth η₁ hη₁Y,
     hYcf0]
 
@@ -12975,7 +12310,7 @@ theorem theorem_6_8_caseB_commonY_virtual
   · rcases hYcf with ⟨η₂, _hcard, hη₂Y, _hη₂ne, hYcf⟩
     have hη₂virt : Theory.Character.IsVirtualCharacter (τ₁ η₂) :=
       hvirt η₂ (Section5.integerSpan_of_mem Y hη₂Y)
-    simpa [hYcf] using Section3.isVirtualCharacter_neg hη₂virt
+    simpa [hYcf] using Section2.isVirtualCharacter_neg hη₂virt
 
 theorem theorem_6_8_selected_shift_scalar_eq_of_projection_int_coefficients
     {G : Type u} [Group G] [Finite G]
@@ -13410,7 +12745,7 @@ theorem theorem_6_8_caseB_unionImage_Y_virtual
       (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁)
       η hηY
   simpa [himg] using
-    Section3.isVirtualCharacter_add
+    Section2.isVirtualCharacter_add
       (Section3.isVirtualCharacter_sub hηvirt hη₁virt) hYcfvirt
 
 theorem theorem_6_8_caseB_unionImage_X_virtual
@@ -13480,11 +12815,11 @@ theorem theorem_6_8_caseB_unionImage_X_virtual
     theorem_6_8_caseB_commonY_virtual
       (T := T) (τ₁ := τ₁) hτ₁ hcommon'
   have hYcfScaled : Theory.Character.IsVirtualCharacter ((a : ℂ) • Ycf) := by
-    simpa using theorem_6_8_isVirtualCharacter_zsmul (a : ℤ) hYcfvirt
+    simpa using BenderSuzuki.PFAppendixIV.lemma_2_b_virtualCharacter_zsmul (a : ℤ) hYcfvirt
   have hsum :
       Theory.Character.IsVirtualCharacter
         ((img - (a : ℂ) • Ycf) + (a : ℂ) • Ycf) :=
-    Section3.isVirtualCharacter_add hdiffvirt hYcfScaled
+    Section2.isVirtualCharacter_add hdiffvirt hYcfScaled
   have hcancel : (img - (a : ℂ) • Ycf) + (a : ℂ) • Ycf = img := by
     ext g
     simp [sub_eq_add_neg, add_assoc]
@@ -13729,8 +13064,8 @@ theorem theorem_6_8_caseB_unionImage_X_X_gram
           (img ξ - (b : ℂ) • Ycf) =
         Section1.scalarProduct G (img χ) (img ξ) +
           ((a : ℂ) * (b : ℂ)) * Section1.scalarProduct G Ycf Ycf := by
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
     simp [hχYcf, hYcfξ, mul_assoc]
@@ -13740,8 +13075,8 @@ theorem theorem_6_8_caseB_unionImage_X_X_gram
           (ξ : Section1.ClassFunction L) +
           ((a : ℂ) * (b : ℂ)) * Section1.scalarProduct L η₁ η₁ := by
     dsimp [χ0, ξ0]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
     simp [hχY, hYξ, mul_assoc]
@@ -13810,7 +13145,7 @@ theorem theorem_6_8_caseB_unionImage_gram
         (W1 := W1) (hshift := hshift)
         hSbot hsemi hfamily hZcomm h52union' hτ₁ hcommon η ξ hηX hξX
 
-theorem theorem_6_8_map_evalCoeff
+public theorem theorem_6_8_map_evalCoeff
     {L : Type u} [Group L]
     {G : Type u} [Group G]
     {ι : Type*} [Fintype ι]
@@ -13820,113 +13155,6 @@ theorem theorem_6_8_map_evalCoeff
     T (Section1.evalCoeff μ v) = Section1.evalCoeff (fun i => T (μ i)) v := by
   ext g
   simp [Section1.evalCoeff, Finset.sum_apply]
-
-theorem theorem_6_8_unionImage_agreesOnIntegerSpanOn_of_split
-    {G : Type u} [Group G] [Finite G]
-    {L : Subgroup G}
-    {W1 : Subgroup L}
-    {U : Finset (Section1.ClassFunction L)}
-    {Tnew T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-    {η₁ : Section1.ClassFunction L}
-    {Ycf : Section1.ClassFunction G}
-    {img : U → Section1.ClassFunction G}
-    (hsplit : ∀ η : U,
-      T ((η : Section1.ClassFunction L) -
-          (Section1.degree (η : Section1.ClassFunction L) /
-            (Nat.card W1 : ℂ)) • η₁) =
-        img η -
-          (Section1.degree (η : Section1.ClassFunction L) /
-            (Nat.card W1 : ℂ)) • Ycf)
-    (hTnew : ∀ η : U,
-      Tnew (η : Section1.ClassFunction L) = img η) :
-    Section5.agreesOnIntegerSpanOn U Section5.puncturedSet T Tnew := by
-  classical
-  intro χ hχ
-  rcases hχ with ⟨hχspan, hχon⟩
-  rcases hχspan with ⟨v, hv⟩
-  let μU : U → Section1.ClassFunction L := fun η => (η : Section1.ClassFunction L)
-  let ratio : U → ℂ := fun η =>
-    Section1.degree (η : Section1.ClassFunction L) / (Nat.card W1 : ℂ)
-  let gen : U → Section1.ClassFunction L := fun η =>
-    (η : Section1.ClassFunction L) - ratio η • η₁
-  let s : ℂ := ∑ η : U, (v η : ℂ) * ratio η
-  have hW1ne : (Nat.card W1 : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := W1)).ne'
-  have hdegχ : Section1.degree χ = 0 :=
-    (Section5.supportedOn_puncturedSet_iff_degree_eq_zero χ).1 hχon
-  have hdeg_eval :
-      Section1.degree χ =
-        ∑ η : U,
-          ((v η : ℂ) *
-            Section1.degree (η : Section1.ClassFunction L)) := by
-    rw [hv, Section1.evalCoeff, Section1.degree_apply]
-    simp [Section1.degree_apply]
-  have hfactor :
-      (∑ η : U,
-          ((v η : ℂ) *
-            Section1.degree (η : Section1.ClassFunction L))) =
-        s * (Nat.card W1 : ℂ) := by
-    calc
-      (∑ η : U,
-          ((v η : ℂ) *
-            Section1.degree (η : Section1.ClassFunction L))) =
-          ∑ η : U, ((v η : ℂ) * ratio η * (Nat.card W1 : ℂ)) := by
-            refine Finset.sum_congr rfl ?_
-            intro η _hη
-            dsimp [ratio]
-            field_simp [hW1ne]
-      _ = s * (Nat.card W1 : ℂ) := by
-            simp [s, Finset.sum_mul, mul_assoc]
-  have hs0 : s = 0 := by
-    have hs_mul : s * (Nat.card W1 : ℂ) = 0 := by
-      rw [← hfactor, ← hdeg_eval, hdegχ]
-    exact (mul_eq_zero.mp hs_mul).resolve_right hW1ne
-  have hsource_eval :
-      Section1.evalCoeff gen v = χ - s • η₁ := by
-    rw [hv]
-    ext g
-    simp [Section1.evalCoeff, gen, ratio, s, Pi.smul_apply,
-      Finset.sum_add_distrib, Finset.sum_neg_distrib,
-      mul_comm, mul_left_comm, sub_eq_add_neg]
-    rw [Finset.mul_sum]
-  have htarget_eval :
-      Section1.evalCoeff (fun η : U => T (gen η)) v =
-        Section1.evalCoeff img v - s • Ycf := by
-    have hsplit_eval :
-        Section1.evalCoeff (fun η : U => T (gen η)) v =
-          Section1.evalCoeff (fun η : U => img η - ratio η • Ycf) v := by
-      congr 1
-      funext η
-      exact hsplit η
-    rw [hsplit_eval]
-    ext g
-    simp [Section1.evalCoeff, ratio, s, Pi.smul_apply,
-      Finset.sum_add_distrib, Finset.sum_neg_distrib,
-      mul_comm, mul_left_comm, sub_eq_add_neg]
-    rw [Finset.mul_sum]
-  have himg_eval : Section1.evalCoeff img v = T χ := by
-    have hEq :
-        Section1.evalCoeff img v - s • Ycf = T (χ - s • η₁) := by
-      calc
-        Section1.evalCoeff img v - s • Ycf =
-            Section1.evalCoeff (fun η : U => T (gen η)) v := by
-              exact htarget_eval.symm
-        _ = T (Section1.evalCoeff gen v) := by
-              exact (theorem_6_8_map_evalCoeff T gen v).symm
-        _ = T (χ - s • η₁) := by rw [hsource_eval]
-    have hEq' := hEq
-    rw [hs0, zero_smul, sub_zero] at hEq'
-    simpa using hEq'
-  calc
-    Tnew χ = Tnew (Section1.evalCoeff μU v) := by rw [hv]
-    _ = Section1.evalCoeff (fun η : U => Tnew (η : Section1.ClassFunction L)) v := by
-          exact theorem_6_8_map_evalCoeff Tnew μU v
-    _ = Section1.evalCoeff img v := by
-          congr 1
-          funext η
-          ext g
-          exact congrArg (fun f : Section1.ClassFunction G => f g) (hTnew η)
-    _ = T χ := himg_eval
 
 theorem theorem_6_8_caseB_unionImage_agreesOnIntegerSpanOn
     {G : Type u} [Group G] [Finite G]
@@ -14162,7 +13390,7 @@ theorem theorem_6_8_caseA_shift_data_all_of_base_decomposition
     have hτχ₀ := horthτ₂ χ₀ hχ₀X η hηY
     have hX₀ := horth₀ η hηY
     dsimp [Xχ]
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
     simp [hτχ, hτχ₀, hX₀]
   refine ⟨Xχ, horthχ, ?_⟩
@@ -14368,7 +13596,7 @@ theorem theorem_6_8_caseA_signedYShape_virtual
   · rcases hYcf with ⟨η₂, _hcard, hη₂Y, _hη₂ne, hYcf⟩
     have hη₂virt : Theory.Character.IsVirtualCharacter (τ₁ η₂) :=
       hvirt η₂ (Section5.integerSpan_of_mem Y hη₂Y)
-    simpa [hYcf] using Section3.isVirtualCharacter_neg hη₂virt
+    simpa [hYcf] using Section2.isVirtualCharacter_neg hη₂virt
 
 theorem theorem_6_8_caseA_signedYShape_self_gram
     {G : Type u} [Group G] [Finite G]
@@ -14484,7 +13712,7 @@ theorem theorem_6_8_caseA_signed_unionImage_Y_virtual
       (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁)
       η hηY
   simpa [himg] using
-    Section3.isVirtualCharacter_add
+    Section2.isVirtualCharacter_add
       (Section3.isVirtualCharacter_sub hηvirt hη₁virt) hYcfvirt
 
 theorem theorem_6_8_caseA_signed_unionImage_X_virtual
@@ -14552,11 +13780,11 @@ theorem theorem_6_8_caseA_signed_unionImage_X_virtual
   have hYcfvirt : Theory.Character.IsVirtualCharacter Ycf :=
     theorem_6_8_caseA_signedYShape_virtual hτ₁ hshape'
   have hYcfScaled : Theory.Character.IsVirtualCharacter ((a : ℂ) • Ycf) := by
-    simpa using theorem_6_8_isVirtualCharacter_zsmul (a : ℤ) hYcfvirt
+    simpa using BenderSuzuki.PFAppendixIV.lemma_2_b_virtualCharacter_zsmul (a : ℤ) hYcfvirt
   have hsum :
       Theory.Character.IsVirtualCharacter
         ((img - (a : ℂ) • Ycf) + (a : ℂ) • Ycf) :=
-    Section3.isVirtualCharacter_add hdiffvirt hYcfScaled
+    Section2.isVirtualCharacter_add hdiffvirt hYcfScaled
   have hcancel : (img - (a : ℂ) • Ycf) + (a : ℂ) • Ycf = img := by
     ext g
     simp [sub_eq_add_neg, add_assoc]
@@ -14718,7 +13946,7 @@ theorem theorem_6_8_caseA_signed_unionImage_X_Y_orthogonal
     theorem_6_8_caseA_signedYShape_orthogonal_right hshape hχorth
   rw [theorem_6_8_caseB_unionImage_of_mem_Y
     (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁) η hηY]
-  rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right]
+  rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53]
   simp [hχorth (η : Section1.ClassFunction L) hηY, hχorth η₁ hη₁Y,
     hYcf0]
 
@@ -15126,8 +14354,8 @@ theorem theorem_6_8_caseA_signed_unionImage_X_X_gram
           (img ξ - (b : ℂ) • Ycf) =
         Section1.scalarProduct G (img χ) (img ξ) +
           ((a : ℂ) * (b : ℂ)) * Section1.scalarProduct G Ycf Ycf := by
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
     simp [hχYcf, hYcfξ, mul_assoc]
@@ -15137,8 +14365,8 @@ theorem theorem_6_8_caseA_signed_unionImage_X_X_gram
           (ξ : Section1.ClassFunction L) +
           ((a : ℂ) * (b : ℂ)) * Section1.scalarProduct L η₁ η₁ := by
     dsimp [χ0, ξ0]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
     simp [hχY, hYξ, mul_assoc]
@@ -15230,9 +14458,9 @@ theorem theorem_6_8_caseA_signed_unionImage_agreesOnIntegerSpanOn
           (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁)
           η₁ Ycf hshift η) :
     Section5.agreesOnIntegerSpanOn (X ∪ Y) Section5.puncturedSet T Tnew := by
-  exact theorem_6_8_unionImage_agreesOnIntegerSpanOn_of_split
+  exact BenderSuzuki.PFAppendixIV.appendixIV_unionImage_agreesOnIntegerSpanOn_of_split
     (W1 := W1) (U := X ∪ Y) (Tnew := Tnew) (T := T)
-    (η₁ := η₁) (Ycf := Ycf)
+    (eta1 := η₁) (Ycf := Ycf)
     (img := theorem_6_8_caseB_unionImage
       (W1 := W1) (X := X) (Y := Y) (T := T) (τ₁ := τ₁)
       η₁ Ycf hshift)
@@ -15888,28 +15116,6 @@ theorem theorem_6_8_pf56_numeric_obstruction_with_degree_data
     ⟨d, dψ, hdsq, hψdeg, hdψ, hineq⟩
   exact ⟨dS1, hdS1, d, dψ, hdsq, hψdeg, hdψ, hineq⟩
 
-theorem theorem_6_8_scalarProduct_self_irreducible
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct L χ χ = 1 := by
-  rcases hχ with ⟨_n, ρ, hρirr, hχchar⟩
-  rw [hχchar]
-  exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
-
-
-theorem theorem_6_8_X_degree_sq_sum_add_quotient_card
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (dX : X → ℕ)
-    (hdegX : ∀ χ : X,
-      Section1.degree (χ : Section1.ClassFunction L) = (dX χ : ℂ)) :
-    (∑ χ : X, dX χ ^ (2 : ℕ)) + Nat.card (L ⧸ Z) = Nat.card L :=
-  theorem_6_6_Xset_sum_degree_sq_add_quotient_card hXchar dX hdegX
 
 theorem theorem_6_8_X_weighted_degree_sum_apply_one
     {L : Type u} [Group L] [Finite L]
@@ -15956,209 +15162,6 @@ theorem theorem_6_8_X_weighted_degree_sum_apply_mem_Z_ne_one
   exact theorem_6_6_Xset_weighted_degree_sum_eq_neg_quotient_card_of_mem_Z_ne_one
     hXchar dX hdegX z hz
 
-theorem theorem_6_8_isClassFunction_weightedFamilySum
-    {G : Type u} [Group G]
-    {ι : Type*} [Finite ι]
-    (w : ι → ℂ)
-    (φ : ι → Section1.ClassFunction G)
-    (hφ : ∀ i : ι, Section1.IsClassFunction (φ i)) :
-    Section1.IsClassFunction (Section1.weightedFamilySum w φ) := by
-  classical
-  intro x g
-  rw [Section1.weightedFamilySum]
-  exact Finset.sum_congr rfl fun i _hi => by
-    simp [hφ i x g]
-
-theorem theorem_6_8_X_weighted_degree_sum_scalarProduct
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (dX : X → ℕ) (χ : X) :
-    Section1.scalarProduct L
-      (Section1.weightedFamilySum (fun ξ : X => (dX ξ : ℂ))
-        (fun ξ : X => (ξ : Section1.ClassFunction L)))
-      (χ : Section1.ClassFunction L) = (dX χ : ℂ) := by
-  classical
-  have horth : ∀ i j : X,
-      Section1.scalarProduct L (i : Section1.ClassFunction L)
-        (j : Section1.ClassFunction L) = if i = j then 1 else 0 := by
-    intro i j
-    by_cases hij : i = j
-    · subst j
-      rw [ite_eq_left rfl]
-      exact theorem_6_8_scalarProduct_self_irreducible
-        ((hXchar (i : Section1.ClassFunction L)).1 i.2).1
-    · have hi : Section1.IsIrreducibleCharacterOnGroup
-          (i : Section1.ClassFunction L) :=
-        ((hXchar (i : Section1.ClassFunction L)).1 i.2).1
-      have hj : Section1.IsIrreducibleCharacterOnGroup
-          (j : Section1.ClassFunction L) :=
-        ((hXchar (j : Section1.ClassFunction L)).1 j.2).1
-      have hne : (i : Section1.ClassFunction L) ≠
-          (j : Section1.ClassFunction L) := by
-        intro h
-        exact hij (Subtype.ext h)
-      rcases hi with ⟨ni, ρi, hρi, hiEq⟩
-      rcases hj with ⟨nj, ρj, hρj, hjEq⟩
-      rw [ite_eq_right hij]
-      exact Section1.scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
-        (i : Section1.ClassFunction L) (j : Section1.ClassFunction L) ρi ρj
-        hiEq hjEq hρi hρj hne
-  exact Section1.scalarProduct_weightedFamilySum_left_orthonormal
-    (fun ξ : X => (dX ξ : ℂ))
-    (fun ξ : X => (ξ : Section1.ClassFunction L)) horth χ
-
-theorem theorem_6_8_caseA_source_residual_subgroupInKernel
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (dX : X → ℕ)
-    {ψ : Section1.ClassFunction L}
-    (hψclass : Section1.IsClassFunction ψ)
-    (χ₀ : X) {c : ℂ}
-    (hcstar : star c = c)
-    (hdeg0_ne : (dX χ₀ : ℂ) ≠ 0)
-    (hcoeff : ∀ χ : X,
-      Section1.scalarProduct L (χ : Section1.ClassFunction L) ψ =
-        ((dX χ : ℂ) / (dX χ₀ : ℂ)) * c) :
-    Section1.subgroupInKernel'
-      (ψ - (c / (dX χ₀ : ℂ)) •
-        Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
-          (fun χ : X => (χ : Section1.ClassFunction L))) Z := by
-  classical
-  let W : Section1.ClassFunction L :=
-    Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
-      (fun χ : X => (χ : Section1.ClassFunction L))
-  have hWclass : Section1.IsClassFunction W := by
-    dsimp [W]
-    exact theorem_6_8_isClassFunction_weightedFamilySum
-      (fun χ : X => (dX χ : ℂ))
-      (fun χ : X => (χ : Section1.ClassFunction L))
-      (fun χ => Section1.isCharacter_isClassFunction
-        (χ : Section1.ClassFunction L)
-        (theorem_6_8_isCharacter_of_irreducible
-          ((hXchar (χ : Section1.ClassFunction L)).1 χ.2).1))
-  have hφclass : Section1.IsClassFunction
-      (ψ - (c / (dX χ₀ : ℂ)) • W) := by
-    intro x g
-    change ψ (x * g * x⁻¹) -
-        (c / (dX χ₀ : ℂ)) * W (x * g * x⁻¹) =
-      ψ g - (c / (dX χ₀ : ℂ)) * W g
-    rw [hψclass x g, hWclass x g]
-  have horth : ∀ χ : X,
-      Section1.scalarProduct L (ψ - (c / (dX χ₀ : ℂ)) • W)
-        (χ : Section1.ClassFunction L) = 0 := by
-    intro χ
-    have hψχ : Section1.scalarProduct L ψ
-        (χ : Section1.ClassFunction L) =
-          ((dX χ : ℂ) / (dX χ₀ : ℂ)) * c := by
-      calc
-        Section1.scalarProduct L ψ (χ : Section1.ClassFunction L) =
-            star (Section1.scalarProduct L
-              (χ : Section1.ClassFunction L) ψ) := by
-          exact (Section1.scalarProduct_star_swap (G := L)
-            (phi := ψ) (psi := (χ : Section1.ClassFunction L))).symm
-        _ = star (((dX χ : ℂ) / (dX χ₀ : ℂ)) * c) := by
-          rw [hcoeff χ]
-        _ = ((dX χ : ℂ) / (dX χ₀ : ℂ)) * c := by
-          simp [hcstar]
-    have hWχ : Section1.scalarProduct L W
-        (χ : Section1.ClassFunction L) = (dX χ : ℂ) := by
-      dsimp [W]
-      exact theorem_6_8_X_weighted_degree_sum_scalarProduct hXchar dX χ
-    rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left,
-      hψχ, hWχ]
-    field_simp [hdeg0_ne]
-    ring
-  simpa [W] using theorem_6_6_orthogonal_Xset_complement_subgroupInKernel
-    hXchar hφclass horth
-
-theorem theorem_6_8_sub_values_of_residual_kernel_weighted_X
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (dX : X → ℕ)
-    (hdegX : ∀ χ : X,
-      Section1.degree (χ : Section1.ClassFunction L) = (dX χ : ℂ))
-    {ψ : Section1.ClassFunction L} {A : ℂ}
-    (hker : Section1.subgroupInKernel'
-      (ψ - A •
-        Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
-          (fun χ : X => (χ : Section1.ClassFunction L))) Z)
-    (z : Z) (hz : z ≠ 1) :
-    ψ 1 - ψ (z : L) = A * (Nat.card L : ℂ) := by
-  classical
-  let W : Section1.ClassFunction L :=
-    Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
-      (fun χ : X => (χ : Section1.ClassFunction L))
-  have hker' : Section1.subgroupInKernel' (ψ - A • W) Z := by
-    simpa [W] using hker
-  have hkerz :
-      (ψ - A • W) (z : L) = (ψ - A • W) (1 : L) := by
-    exact (hker' z).trans (hker' (1 : Z)).symm
-  have hW1 : W (1 : L) =
-      (Nat.card L : ℂ) - (Nat.card (L ⧸ Z) : ℂ) := by
-    dsimp [W]
-    exact theorem_6_8_X_weighted_degree_sum_apply_one hXchar dX hdegX
-  have hWz : W (z : L) = - (Nat.card (L ⧸ Z) : ℂ) := by
-    dsimp [W]
-    exact theorem_6_8_X_weighted_degree_sum_apply_mem_Z_ne_one
-      hXchar dX hdegX z hz
-  have hsub : ψ 1 - ψ (z : L) = A * (W 1 - W (z : L)) := by
-    have hψ1 : ψ 1 = ψ (z : L) - A * W (z : L) + A * W 1 := by
-      have h := hkerz
-      change ψ (z : L) - A * W (z : L) = ψ 1 - A * W 1 at h
-      calc
-        ψ 1 = (ψ 1 - A * W 1) + A * W 1 := by ring
-        _ = (ψ (z : L) - A * W (z : L)) + A * W 1 := by rw [← h]
-        _ = ψ (z : L) - A * W (z : L) + A * W 1 := by ring
-    rw [hψ1]
-    ring
-  have hWdiff : W 1 - W (z : L) = (Nat.card L : ℂ) := by
-    rw [hW1, hWz]
-    ring
-  rw [hsub, hWdiff]
-
-theorem theorem_6_8_constantOnNonidentitySubgroup_of_residual_kernel_weighted_X
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (dX : X → ℕ)
-    (hdegX : ∀ χ : X,
-      Section1.degree (χ : Section1.ClassFunction L) = (dX χ : ℂ))
-    {ψ : Section1.ClassFunction L} {A : ℂ}
-    (hker : Section1.subgroupInKernel'
-      (ψ - A •
-        Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
-          (fun χ : X => (χ : Section1.ClassFunction L))) Z) :
-    constantOnNonidentitySubgroup Z ψ := by
-  intro z1 z2 hz1 hz2
-  have h1 :
-      ψ 1 - ψ (z1 : L) = A * (Nat.card L : ℂ) :=
-    theorem_6_8_sub_values_of_residual_kernel_weighted_X
-      hXchar dX hdegX hker z1 hz1
-  have h2 :
-      ψ 1 - ψ (z2 : L) = A * (Nat.card L : ℂ) :=
-    theorem_6_8_sub_values_of_residual_kernel_weighted_X
-      hXchar dX hdegX hker z2 hz2
-  calc
-    ψ (z1 : L) = ψ 1 - (ψ 1 - ψ (z1 : L)) := by ring
-    _ = ψ 1 - A * (Nat.card L : ℂ) := by rw [h1]
-    _ = ψ 1 - (ψ 1 - ψ (z2 : L)) := by rw [h2]
-    _ = ψ (z2 : L) := by ring
-
 theorem theorem_6_8_regular_add_restrictions_of_residual_kernel_subtypeMap
     {G : Type u} [Group G] [Finite G]
     {L : Subgroup G}
@@ -16187,7 +15190,7 @@ theorem theorem_6_8_regular_add_restrictions_of_residual_kernel_subtypeMap
   have hconstLocal :
       constantOnNonidentitySubgroup Z
         (Section1.subgroupRestriction L ψ) :=
-    theorem_6_8_constantOnNonidentitySubgroup_of_residual_kernel_weighted_X
+    BenderSuzuki.PFAppendixIV.step8_constantOnNonidentitySubgroup_of_residual_kernel
       hXchar dX hdegX hker
   have hconstMap :
       constantOnNonidentitySubgroup (Z.map L.subtype) ψ :=
@@ -16301,7 +15304,7 @@ theorem theorem_6_8_caseA_regular_coeff_link_of_residual_kernel
     (z : Z) (hz : z ≠ 1) :
     regularCoeff * ratio = (Z.relIndex H : ℂ) * c := by
   have hsub : ψ 1 - ψ (z : L) = A * (Nat.card L : ℂ) :=
-    theorem_6_8_sub_values_of_residual_kernel_weighted_X
+    BenderSuzuki.PFAppendixIV.step8_sub_values_of_residual_kernel_weighted_X
       hXchar dX hdegX hker z hz
   have hscale : A * (Nat.card W1 : ℂ) * ratio = c :=
     theorem_6_8_scale_identity_of_div_eq_mul hdeg0_ne hA hratio
@@ -16573,7 +15576,7 @@ theorem theorem_6_8_caseA_base_shift_data_of_residual_kernel_selected
   let A : ℂ := c / (dX χ₀x : ℂ)
   have hχ₀irr : Section1.IsIrreducibleCharacterOnGroup χ₀ :=
     ((hXchar χ₀).1 hχ₀X).1
-  rcases theorem_6_6_positive_degree_nat_of_irreducible hχ₀irr with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43 hχ₀irr with
     ⟨d₀, hd₀pos, hχ₀deg⟩
   have hdeg0_eq : dX χ₀x = d₀ := by
     have hcast : (dX χ₀x : ℂ) = (d₀ : ℂ) := by
@@ -16586,7 +15589,7 @@ theorem theorem_6_8_caseA_base_shift_data_of_residual_kernel_selected
     hτ₁.2.1 η₁ (Section5.integerSpan_of_mem Y hη₁Y)
   have hcstar : star c = c := by
     dsimp [c]
-    exact theorem_6_8_source_scalarProduct_star_eq_self_of_virtual
+    exact BenderSuzuki.PFAppendixIV.step8_source_scalarProduct_star_eq_self_of_virtual
       hχ₀irr hτη₁virt
   have hψclass :
       Section1.IsClassFunction (Section1.subgroupRestriction L (τ₁ η₁)) :=
@@ -16620,7 +15623,7 @@ theorem theorem_6_8_caseA_base_shift_data_of_residual_kernel_selected
         Section1.weightedFamilySum (fun χ : X => (dX χ : ℂ))
           (fun χ : X => (χ : Section1.ClassFunction L))) Z := by
     simpa [A] using
-      theorem_6_8_caseA_source_residual_subgroupInKernel
+      BenderSuzuki.PFAppendixIV.step8_source_residual_subgroupInKernel
         hXchar dX hψclass χ₀x hcstar hdeg0_ne hcoeff
   rcases theorem_6_8_regular_add_restrictions_of_residual_kernel_subtypeMap
       hXchar dX hdegX hker z hz with
@@ -17246,90 +16249,6 @@ theorem theorem_6_8_X_degree_data_of_character
     exact Classical.choose_spec (hXdeg_exists χ)
   exact ⟨dX, hdegX⟩
 
-theorem theorem_6_8_complete_nonkernel_degree_data
-    {K : Type u} [Group K] [Finite K]
-    {A : Subgroup K} [A.Normal] :
-    ∃ X : Finset (Section1.ClassFunction K),
-      (∀ θ : Section1.ClassFunction K, θ ∈ X ↔
-        Section1.IsIrreducibleCharacterOnGroup θ ∧
-          ¬ Section1.subgroupInKernel' θ A) ∧
-        ∃ dX : X → ℕ,
-          (∀ θ : X,
-            Section1.degree (θ : Section1.ClassFunction K) = (dX θ : ℂ)) ∧
-            (∑ θ : X, dX θ ^ (2 : ℕ)) +
-                Nat.card (K ⧸ A) = Nat.card K := by
-  classical
-  rcases Theory.Character.exists_completeIrreducibleCharacterFamily_sum_degree_normSq
-      (G := K) with
-    ⟨ι, hι, χ, hχ, _hsumχ⟩
-  let : Fintype ι := hι
-  let : DecidableEq ι := Classical.decEq ι
-  let θ : ι → Section1.ClassFunction K :=
-    fun i => Section1.ofConjClassFunction (χ i)
-  let X : Finset (Section1.ClassFunction K) :=
-    (Finset.univ.filter fun i : ι =>
-      ¬ Section1.subgroupInKernel' (θ i) A).image θ
-  have hθirr :
-      ∀ i, Section1.IsIrreducibleCharacterOnGroup (θ i) := by
-    intro i
-    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hχ.1 i)
-  have hXchar : ∀ θ0 : Section1.ClassFunction K, θ0 ∈ X ↔
-      Section1.IsIrreducibleCharacterOnGroup θ0 ∧
-        ¬ Section1.subgroupInKernel' θ0 A := by
-    intro θ0
-    constructor
-    · intro hθ0
-      rcases Finset.mem_image.mp hθ0 with ⟨i, hi, hiθ⟩
-      have hi_not :
-          ¬ Section1.subgroupInKernel' (θ i) A := by
-        exact (Finset.mem_filter.mp hi).2
-      constructor
-      · simpa [hiθ] using hθirr i
-      · intro hker
-        exact hi_not (by simpa [hiθ] using hker)
-    · intro hθ0
-      have hθ0class : Section1.IsClassFunction θ0 := by
-        rcases hθ0.1 with ⟨_n, ρ, _hρirr, hθ0eq⟩
-        intro x g
-        rw [hθ0eq]
-        simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-      have hθ0rep :
-          Theory.Character.IsIrreducibleConjCharacter
-            (Section1.toConjClassFunction θ0 hθ0class) := by
-        rcases hθ0.1 with ⟨n, ρ, hρirr, hθ0eq⟩
-        constructor
-        · refine ⟨n, ρ, ?_⟩
-          ext c
-          rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
-          change θ0 g = ρ.character g
-          rw [hθ0eq]
-        · have hnorm :=
-            (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
-          have hto :
-              Section1.toConjClassFunction θ0 hθ0class =
-                (Theory.Character.characterClassFunction ρ) := by
-            refine Section1.toConjClassFunction_eq_of_apply θ0 hθ0class
-              (Theory.Character.characterClassFunction ρ) ?_
-            intro g
-            rw [hθ0eq]
-            rfl
-          rw [hto]
-          exact hnorm
-      rcases hχ.2.1 (Section1.toConjClassFunction θ0 hθ0class) hθ0rep with
-        ⟨i, hi⟩
-      have hiθ : θ i = θ0 := by
-        dsimp [θ]
-        rw [hi]
-        ext g
-        rfl
-      refine Finset.mem_image.mpr ⟨i, ?_, hiθ⟩
-      exact Finset.mem_filter.mpr
-        ⟨Finset.mem_univ i, by simpa [hiθ] using hθ0.2⟩
-  rcases theorem_6_8_X_degree_data_of_character hXchar with
-    ⟨dX, hdegX⟩
-  refine ⟨X, hXchar, dX, hdegX, ?_⟩
-  exact theorem_6_8_X_degree_sq_sum_add_quotient_card hXchar dX hdegX
-
 theorem theorem_6_8_nonkernel_source_lower_bound
     {L : Type u} [Group L] [Finite L]
     {H W1 Z : Subgroup L} [Z.Normal]
@@ -17351,8 +16270,8 @@ theorem theorem_6_8_nonkernel_source_lower_bound
   have : (Z.subgroupOf H).Normal :=
     Subgroup.Normal.subgroupOf (H := Z) (K := H)
       (inferInstance : Z.Normal)
-  rcases theorem_6_8_complete_nonkernel_degree_data
-      (K := H) (A := Z.subgroupOf H) with
+  rcases theorem_6_6_complete_nonkernel_degree_data
+      (L := H) (Z := Z.subgroupOf H) with
     ⟨XH, hXHchar, dXH, hdegXH, hsumXH⟩
   have hlower :=
     theorem_6_8_induced_indexed_degree_sum_le_intermediate_sum
@@ -17376,7 +16295,7 @@ theorem theorem_6_8_nonkernel_source_lower_bound
         Nat.card (H ⧸ Z.subgroupOf H) * Nat.card (Z.subgroupOf H) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup (Z.subgroupOf H)
     have hcardZ : Nat.card (Z.subgroupOf H) = Nat.card Z :=
-      natCard_subgroupOf_eq Z H hZH
+      rankThree_card_subgroupOf_eq Z H hZH
     have hquot : Nat.card (H ⧸ Z.subgroupOf H) = Z.relIndex H := by
       rw [← Subgroup.index_eq_card]
       rfl

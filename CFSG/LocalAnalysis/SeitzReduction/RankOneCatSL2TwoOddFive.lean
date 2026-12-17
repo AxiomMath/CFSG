@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2SporadicBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.CatLeaf (GLS3OddLieAutComponentsInput)
-
-theorem statedClassicalModel_of_lieModel_PSp {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSp n p f) : StatedClassicalModel X .PSp n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 @[expose] def OddFiveSL2ListFamilyInput (t : StatedLieTag) : Prop :=
   ∀ (J : Type) [Group J] [Finite J], IsSimpleGroup J → (∃ a b : J, a * b ≠ b * a) →
@@ -44,10 +41,10 @@ theorem oddFiveSL2ListFamilyInput_Tits : OddFiveSL2ListFamilyInput .Tits :=
 theorem autTwoBound_two_of_PSp4_5 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J)
     (hna : ∃ a b : J, a * b ≠ b * a) (h : LieModel J .PSp 2 5 1) : AutTwoBound J 2 := by
   obtain ⟨hcard, hO, -⟩ := LocalAnalysis.ComponentInitial.symplectic_model_outer_two_part_bound
-    J 2 5 1 (statedClassicalModel_of_lieModel_PSp h)
+    J 2 5 1 (GH74.Generic.stated_of_lieModel_PSp h)
   have hc : Nat.card J = 2 ^ 6 * 73125 := by rw [hcard]; decide
   have hO4 : Nat.card (Outer J) ≤ 4 := Nat.le_of_dvd (by norm_num) (hO.trans (by decide))
-  exact autTwoBound_of_card (center_eq_bot_of_simple_nonabelian hJ hna) (by decide) hc.dvd hO4
+  exact autTwoBound_of_card (sd_center_eq_bot_of_simple hJ hna) (by decide) hc.dvd hO4
     (by norm_num)
 
 end CFSG.SeitzReduction.RankOne

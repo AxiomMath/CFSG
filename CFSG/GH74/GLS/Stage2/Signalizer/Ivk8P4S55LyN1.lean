@@ -4,35 +4,14 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55N1Core
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55PermStep
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55LyStar
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.LyN1
 
 open Subgroup CFSG CFSG.ABGLocalTools
-
-theorem exists_conj_of_equiv {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
-    (h : ∀ φ : MulAut T, ∃ g : T, φ = MulAut.conj g) (α : MulAut Y) :
-    ∃ t : Y, α = MulAut.conj t := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e α)
-  refine ⟨e.symm g, ?_⟩
-  ext y
-  have h1 := congrArg (fun φ : MulAut T => φ (e y)) hg
-  have h2 : (MulAut.congr e α) (e y) = e (α y) := by
-    show e (α (e.symm (e y))) = e (α y)
-    rw [MulEquiv.symm_apply_apply]
-  simp only [h2, MulAut.conj_apply] at h1
-  show α y = e.symm g * y * (e.symm g)⁻¹
-  apply e.injective
-  rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem center_eq_bot_of_simple_card {Y : Type*} [Group Y] [Finite Y] (hs : IsSimpleGroup Y)
-    (hnp : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup Y := Group.commGroupOfCenterEqTop h
-    exact hnp (IsSimpleGroup.prime_card (α := Y))
 
 theorem ly_n1
     {Y : Type} [Group Y] [Finite Y] (hY : Blueprint.NativeSporadic.IsSporadic Y .Ly) {p : ℕ}
@@ -50,14 +29,14 @@ theorem ly_n1
     exact CFSG.Sporadic.Ly.card_Ly'
   have hfact : (Nat.card Y).factorization 2 = 8 := by
     rw [hcard, show (51765179004000000 : ℕ) = 2 ^ 8 * 202207730484375 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hs : IsSimpleGroup Y :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ly.isSimpleGroup_Ly e
   have hZ : Subgroup.center Y = ⊥ :=
-    center_eq_bot_of_simple_card hs (by rw [hcard]; norm_num)
-  have hinj := N1Core.conj_injective hZ
+    Quasithin.S143.InspW2.center_eq_bot_of_simple hs (by rw [hcard]; norm_num)
+  have hinj := conj_injective_of_center_bot hZ
   have hinnerT : ∀ φ : MulAut Blueprint.NativeSporadic.Ly, ∃ g : Blueprint.NativeSporadic.Ly,
       φ = MulAut.conj g := fun φ => by
     obtain ⟨g, hg⟩ := (Subgroup.eq_top_iff' _).mp

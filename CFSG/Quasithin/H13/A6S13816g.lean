@@ -4,6 +4,17 @@ public import CFSG.Quasithin.H13.A6S13816f
 public import CFSG.Quasithin.H13.A6S13816Sz
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.Quasithin.H13.A6HatPlusB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -16,23 +27,11 @@ namespace SzCase
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {g h : G}
-    (e : K.map (MulAut.conj g).toMonoidHom = K.map (MulAut.conj h).toMonoidHom) :
-    h⁻¹ * g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 : g * y * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom ↔
-      g * y * g⁻¹ ∈ K.map (MulAut.conj h).toMonoidHom := by rw [e]
-  rw [A38.mem_map_conj, A38.mem_map_conj] at h1
-  have e1 : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-  have e2 : h⁻¹ * (g * y * g⁻¹) * h = h⁻¹ * g * y * (h⁻¹ * g)⁻¹ := by group
-  rwa [e1, e2] at h1
-
 theorem mem_normalizer_of_ncard_two {H K : Subgroup G}
     (h2 : Set.ncard (conjSubgroupsBy H K) = 2) {x : G} (hx : x ∈ H) (hx3 : x ^ 3 = 1) :
     x ∈ Subgroup.normalizer (K : Set G) := by
   by_contra hne
-  have hne' : K.map (MulAut.conj x).toMonoidHom ≠ K := fun h => hne (A38.map_conj_eq_iff.mp h)
+  have hne' : K.map (MulAut.conj x).toMonoidHom ≠ K := fun h => hne (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   obtain ⟨a, b, hab, hS⟩ := Set.ncard_eq_two.mp h2
   have hK : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, by
     ext y
@@ -62,33 +61,13 @@ theorem mem_normalizer_of_ncard_two {H K : Subgroup G}
       rw [h]
       ext y
       simp
-    have h2 := mem_normalizer_of_map_conj_eq h1
+    have h2 := L1233.mem_normalizer_inv_mul_of_map_eq h1
     rw [inv_one, one_mul, ← hxinv] at h2
     simpa using Subgroup.inv_mem _ h2
   · apply hne
-    have h2 := mem_normalizer_of_map_conj_eq h
+    have h2 := L1233.mem_normalizer_inv_mul_of_map_eq h
     have e : x⁻¹ * (x * x) = x := by group
     rwa [e] at h2
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  generalize q ^ 2 = q2 at hq2 ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h <;> omega
-  · omega
-
-theorem not_three_dvd_of_isSz {X : Type} [Group X] {n : ℕ}
-    (h : IsSz n X) : ¬ 3 ∣ Nat.card X := by
-  obtain ⟨-, a, -, F, _, _, rfl, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hF]
-  exact not_three_dvd_suzuki_order a
 
 theorem card_sup_dvd_of_comm {Q : Type} [Group Q] [Finite Q] {A B : Subgroup Q}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ∣ Nat.card A * Nat.card B := by
@@ -106,7 +85,7 @@ theorem card_sup_dvd_of_comm {Q : Type} [Group Q] [Finite Q] {A B : Subgroup Q}
     · rintro _ ⟨p, rfl⟩
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
     · intro x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := L32Comm.exists_mul_of_mem_sup hAB hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   rw [← hrange, ← Nat.card_prod]
   exact Subgroup.card_range_dvd μ
@@ -140,7 +119,7 @@ theorem centralizes_of_szCent {Q : Type} [Group Q] [Finite Q] (hSzC : SzCent)
       rw [e]
       exact Ki.mul_mem hdK h1
     exact ⟨hLBT _ hwL hwB, hwK⟩
-  have hxN : Ki.map (MulAut.conj x).toMonoidHom = Ki := A38.map_conj_eq_iff.mpr (hLKi hx)
+  have hxN : Ki.map (MulAut.conj x).toMonoidHom = Ki := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hLKi hx)
   let α : MulAut ↥Ki := ((MulAut.conj x).subgroupMap Ki).trans (MulEquiv.subgroupCongr hxN)
   have hα : ∀ k : ↥Ki, ((α k : ↥Ki) : Q) = x * k * x⁻¹ := fun k => rfl
   have hα3 : α ^ 3 = 1 := by
@@ -237,7 +216,7 @@ theorem isTwoThreeGroup_L1T (h1334 : Stmt13_3_4) (hS : S.Hyp138) :
 
 theorem inf_G1_le_normalizer_L1 :
     Subgroup.normalizer (L : Set G) ⊓ S.G1 ≤ Subgroup.normalizer (S.L1 : Set G) := by
-  refine A5.le_normalizer_oTwoRes_of_le_normalizer (F7.le_normalizer_inf inf_le_left
+  refine A5.le_normalizer_oTwoRes_of_le_normalizer (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf inf_le_left
     ((?_ : Subgroup.normalizer (L : Set G) ⊓ S.G1 ≤ Subgroup.normalizer (fsuV1 T V : Set G)).trans
       Subgroup.le_normalizer))
   intro g hg
@@ -288,7 +267,7 @@ theorem comm_L1_K0_of_Sz
     have hsup : IsPGroup 2 ↥(T ⊔ pCoreOf 2 S.L1) :=
       hTs.2.1.to_sup_of_normal_right' (pCoreOf_isPGroup 2 S.L1)
         (S.T_le_normalizer_L1.trans (normalizer_le_normalizer_pCoreOf 2 S.L1))
-    exact le_sup_right.trans (L2Comm.le_of_isSylowTwoOf hTs le_sup_left le_top hsup)
+    exact le_sup_right.trans (ASVolI.burnsideAut_le_of_sylow hTs le_sup_left le_top hsup)
   have hN₀ : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
   set π : ↥H →* ↥H ⧸ CFSG.pCore 2 ↥H := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -314,14 +293,14 @@ theorem comm_L1_K0_of_Sz
       have := (Subgroup.mem_normalizer_iff.mp (S.T_le_normalizer_L1 (T.inv_mem ht₀T)) x).mp hx
       simpa using this
     have h1 := hL1K hx'
-    rw [← A38.map_conj_eq_iff] at h1 ⊢
+    rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff] at h1 ⊢
     ext y
-    rw [A38.mem_map_conj, A38.mem_map_conj, A38.mem_map_conj]
+    rw [burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj]
     have h2 : (t₀ : G)⁻¹ * (x⁻¹ * y * x) * (t₀ : G) ∈ K ↔
         ((t₀ : G)⁻¹ * x * (t₀ : G))⁻¹ * ((t₀ : G)⁻¹ * y * (t₀ : G)) *
           ((t₀ : G)⁻¹ * x * (t₀ : G)) ∈ K := by
       constructor <;> intro h <;> convert h using 1 <;> group
-    rw [h2, ← A38.mem_map_conj, h1]
+    rw [h2, ← burnsideJ27_mem_map_conj, h1]
   set Lb := (S.L1.subgroupOf H).map π with hLb
   have hLKb : Lb ≤ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     L32Case.map_le_normalizer_map hL1K π
@@ -329,13 +308,13 @@ theorem comm_L1_K0_of_Sz
     rw [hK₂eq]
     exact L32Case.map_le_normalizer_map hL1K' π
   have hcomm : ∀ x ∈ Kb, ∀ y ∈ K₂, x * y = y * x :=
-    L32Comm.mul_comm_of_commutator_eq_bot hcomm'
+    nb_comm_of_commutator_eq_bot hcomm'
   have hcomm2 : ∀ x ∈ K₂, ∀ y ∈ Kb, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hK₂c : K₂ ∈ cComp (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) := A38.cComp_conj hKbc
   have hU₁ : IsSylowTwoOf (Tb ⊓ Kb) Kb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKbc) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKbc) hTbs
   have hU₂ : IsSylowTwoOf (Tb ⊓ K₂) K₂ :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₂c) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₂c) hTbs
   have hK0N1 : Kb ⊔ K₂ ≤ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     sup_le Subgroup.le_normalizer fun x hx => L2Comm.mem_normalizer_of_comm hcomm le_rfl hx
   have hK0N2 : Kb ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
@@ -383,16 +362,16 @@ theorem comm_L1_K0_of_Sz
         rw [Subgroup.coe_pow, ← hk, pow_orderOf_eq_one, Subgroup.coe_one])⟩
     have hTN' : Tb ≤ Subgroup.normalizer ((Rb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-      F7.le_normalizer_inf (hTR.trans Subgroup.le_normalizer) hTN
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTR.trans Subgroup.le_normalizer) hTN
     have hsup : IsPGroup 2 ↥(Tb ⊔ (Rb ⊓ (Kb ⊔ K₂))) := hTbs.2.1.to_sup_of_normal_right' h2 hTN'
-    exact le_sup_right.trans (L2Comm.le_of_isSylowTwoOf hTbs le_sup_left le_top hsup)
+    exact le_sup_right.trans (ASVolI.burnsideAut_le_of_sylow hTbs le_sup_left le_top hsup)
   have hLW : Lb ≤ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
       Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx u hu => ?_
     have hxK0 : x ∈ Subgroup.normalizer ((Kb ⊔ K₂ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-      rw [← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr (hLKb hx),
-        A38.map_conj_eq_iff.mpr (hLK₂ hx)]
+      rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hLKb hx),
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hLK₂ hx)]
     have h1 : x * u * x⁻¹ ∈ Kb ⊔ K₂ := (Subgroup.mem_normalizer_iff.mp hxK0 u).mp hu.2
     have h2 : x * u * x⁻¹ ∈ Rb :=
       Rb.mul_mem (Rb.mul_mem (hLR hx) (hTR hu.1)) (Rb.inv_mem (hLR hx))
@@ -400,14 +379,14 @@ theorem comm_L1_K0_of_Sz
   have hLU₁ : Lb ≤ Subgroup.normalizer ((Tb ⊓ Kb : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
       Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
     intro x hx
-    have h1 := F7.mem_normalizer_inf (hLW hx) (hLKb hx)
+    have h1 := ABGLocalTools.mem_normalizer_inf (hLW hx) (hLKb hx)
     have e : Tb ⊓ (Kb ⊔ K₂) ⊓ Kb = Tb ⊓ Kb := by
       rw [inf_assoc, inf_eq_right.mpr (le_sup_left : Kb ≤ Kb ⊔ K₂)]
     rwa [e] at h1
   have hLU₂ : Lb ≤ Subgroup.normalizer ((Tb ⊓ K₂ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
       Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
     intro x hx
-    have h1 := F7.mem_normalizer_inf (hLW hx) (hLK₂ hx)
+    have h1 := ABGLocalTools.mem_normalizer_inf (hLW hx) (hLK₂ hx)
     have e : Tb ⊓ (Kb ⊔ K₂) ⊓ K₂ = Tb ⊓ K₂ := by
       rw [inf_assoc, inf_eq_right.mpr (le_sup_right : K₂ ≤ Kb ⊔ K₂)]
     rwa [e] at h1
@@ -419,38 +398,38 @@ theorem comm_L1_K0_of_Sz
     apply le_antisymm
     · exact sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right)
     · intro u hu
-      obtain ⟨k, hk⟩ := L32Comm.exists_pow_of_isPGroup hTbs.2.1 hu.1
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hTbs.2.1 hu.1
       refine L2Comm.mem_sup_of_two_elt hcomm hinf hU₁ hU₂ hu.2 ?_ ?_ hk
-      · exact F7.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N1 hu.2)
-      · exact F7.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N2 hu.2)
+      · exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N1 hu.2)
+      · exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N2 hu.2)
   have hTB : Tb ≤ Subgroup.normalizer (B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun s hs g hg => ?_
+    refine CFSG.le_normalizer_of_conj fun s hs g hg => ?_
     have hgW : g ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-      rw [← hW, ← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hg.1.2,
-        A38.map_conj_eq_iff.mpr hg.2]
+      rw [← hW, ← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.1.2,
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.2]
     have hsW : s ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-      F7.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
+      ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
     have hsg : s * g * s⁻¹ ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) :
         Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hsW hgW) (Subgroup.inv_mem _ hsW)
     have hsgK : s * g * s⁻¹ ∈ Kb ⊔ K₂ := (Subgroup.mem_normalizer_iff.mp (hTN hs) g).mp hg.1.1
     refine ⟨⟨hsgK, ?_⟩, ?_⟩
-    · have h1 := F7.mem_normalizer_inf hsg (hK0N1 hsgK)
+    · have h1 := ABGLocalTools.mem_normalizer_inf hsg (hK0N1 hsgK)
       have e : Tb ⊓ (Kb ⊔ K₂) ⊓ Kb = Tb ⊓ Kb := by
         rw [inf_assoc, inf_eq_right.mpr (le_sup_left : Kb ≤ Kb ⊔ K₂)]
       rwa [e] at h1
-    · have h1 := F7.mem_normalizer_inf hsg (hK0N2 hsgK)
+    · have h1 := ABGLocalTools.mem_normalizer_inf hsg (hK0N2 hsgK)
       have e : Tb ⊓ (Kb ⊔ K₂) ⊓ K₂ = Tb ⊓ K₂ := by
         rw [inf_assoc, inf_eq_right.mpr (le_sup_right : K₂ ≤ Kb ⊔ K₂)]
       rwa [e] at h1
   have hLB : Lb ≤ Subgroup.normalizer (B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx g hg => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx g hg => ?_
     have hxK0 : x ∈ Subgroup.normalizer ((Kb ⊔ K₂ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-      rw [← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr (hLKb hx),
-        A38.map_conj_eq_iff.mpr (hLK₂ hx)]
+      rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hLKb hx),
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hLK₂ hx)]
     refine ⟨⟨(Subgroup.mem_normalizer_iff.mp hxK0 g).mp hg.1.1, ?_⟩, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLU₁ hx) hg.1.2) (Subgroup.inv_mem _ (hLU₁ hx))
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLU₂ hx) hg.2) (Subgroup.inv_mem _ (hLU₂ hx))
@@ -467,13 +446,13 @@ theorem comm_L1_K0_of_Sz
         (MulEquiv.surjective _)
     exact Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective π _)
   have hYbsol : Group.IsSolvable ↥(B ⊔ Rb) :=
-    C126.isSolvable_sup_of_le_normalizer' hRB hBsol hRsol
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hRB hBsol hRsol
   set Y := ((B ⊔ Rb).comap π).map H.subtype with hY
   have hkerπ : Group.IsSolvable π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact isSolvable_pCore_two_group ↥H
   have hYsol : Group.IsSolvable Y := by
-    have h1 := L2Case.isSolvable_comap π hkerπ hYbsol
+    have h1 := isSolvable_comap π hkerπ hYbsol
     exact Group.isSolvable_of_surjective
       (f := (((B ⊔ Rb).comap π).equivMapOfInjective _ H.subtype_injective).toMonoidHom)
       (MulEquiv.surjective _)
@@ -529,7 +508,7 @@ theorem comm_L1_K0_of_Sz
     ⟨⟨Subgroup.mem_sup_right hd, L2Comm.mem_normalizer_of_comm hcomm hU₁.1 hd⟩, hdN⟩
   have hcent : ∀ x ∈ Lb, x ^ 3 = 1 → ∀ q ∈ Kb ⊔ K₂, x * q = q * x := by
     intro x hx hx3 q hq
-    obtain ⟨a, ha, b, hb, rfl⟩ := L32Comm.exists_mul_of_mem_sup hcomm hq
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hq
     have h1 := key Kb hSzKb hU₁ hLKb hLU₁ hKbB x hx hx3 a ha
     have h2 := key K₂ hSzK₂ hU₂ hLK₂ hLU₂ hK₂B x hx hx3 b hb
     calc x * (a * b) = (x * a * x⁻¹) * (x * b * x⁻¹) * x := by group
@@ -591,7 +570,7 @@ theorem comm_L1_K0_of_Sz
   have h2 := (QuotientGroup.eq_one_iff _).mp h1
   have h3 : (⟨x * k * x⁻¹ * k⁻¹, H.mul_mem (H.mul_mem (H.mul_mem hxH hkH) (H.inv_mem hxH))
       (H.inv_mem hkH)⟩ : ↥H) ∈ (pCoreOf 2 H).subgroupOf H := by
-    rw [pCoreOf_subgroupOf_eq]
+    rw [subgroupOf_pCoreOf_eq]
     exact h2
   exact Subgroup.mem_subgroupOf.mp h3
 
@@ -611,7 +590,7 @@ theorem comm_L1_K_of_Sz_normal
     have hsup : IsPGroup 2 ↥(T ⊔ pCoreOf 2 S.L1) :=
       hTs.2.1.to_sup_of_normal_right' (pCoreOf_isPGroup 2 S.L1)
         (S.T_le_normalizer_L1.trans (normalizer_le_normalizer_pCoreOf 2 S.L1))
-    exact le_sup_right.trans (L2Comm.le_of_isSylowTwoOf hTs le_sup_left le_top hsup)
+    exact le_sup_right.trans (ASVolI.burnsideAut_le_of_sylow hTs le_sup_left le_top hsup)
   have hN₀ : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
   set π : ↥H →* ↥H ⧸ CFSG.pCore 2 ↥H := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -626,7 +605,7 @@ theorem comm_L1_K_of_Sz_normal
   have hTKb : Tb ≤ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     L32Case.map_le_normalizer_map (hTH.trans hKN) π
   have hU₁ : IsSylowTwoOf (Tb ⊓ Kb) Kb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKbc) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKbc) hTbs
   obtain ⟨e₁⟩ := modO2_mulEquiv hK
   have h3Kb : ¬ 3 ∣ Nat.card Kb := by
     intro h
@@ -662,12 +641,12 @@ theorem comm_L1_K_of_Sz_normal
         rw [Subgroup.coe_pow, ← hk, pow_orderOf_eq_one, Subgroup.coe_one])⟩
     have hTN' : Tb ≤ Subgroup.normalizer ((Rb ⊓ Kb : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-      F7.le_normalizer_inf (hTR.trans Subgroup.le_normalizer) hTKb
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTR.trans Subgroup.le_normalizer) hTKb
     have hsup : IsPGroup 2 ↥(Tb ⊔ (Rb ⊓ Kb)) := hTbs.2.1.to_sup_of_normal_right' h2 hTN'
-    exact le_sup_right.trans (L2Comm.le_of_isSylowTwoOf hTbs le_sup_left le_top hsup)
+    exact le_sup_right.trans (ASVolI.burnsideAut_le_of_sylow hTbs le_sup_left le_top hsup)
   have hLU₁ : Lb ≤ Subgroup.normalizer ((Tb ⊓ Kb : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
       Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx u hu => ?_
     have h1 : x * u * x⁻¹ ∈ Kb := (Subgroup.mem_normalizer_iff.mp (hLKb hx) u).mp hu.2
     have h2 : x * u * x⁻¹ ∈ Rb :=
       Rb.mul_mem (Rb.mul_mem (hLR hx) (hTR hu.1)) (Rb.inv_mem (hLR hx))
@@ -699,16 +678,16 @@ theorem comm_L1_K_of_Sz_normal
       rw [this, h1]
       group
   have hTB : Tb ≤ Subgroup.normalizer (B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun s hs g hg => ?_
+    refine CFSG.le_normalizer_of_conj fun s hs g hg => ?_
     have hsU : s ∈ Subgroup.normalizer ((Tb ⊓ Kb : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-      F7.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTKb hs)
+      ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTKb hs)
     refine ⟨⟨?_, Subgroup.mul_mem _ (Subgroup.mul_mem _ hsU hg.1.2) (Subgroup.inv_mem _ hsU)⟩,
       hN0 _⟩
     have hgK : g ∈ Kb := by simpa using hg.1.1
     exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hTKb hs) g).mp hgK)
   have hLB : Lb ≤ Subgroup.normalizer (B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx g hg => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx g hg => ?_
     refine ⟨⟨?_, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLU₁ hx) hg.1.2)
       (Subgroup.inv_mem _ (hLU₁ hx))⟩, hN0 _⟩
     have hgK : g ∈ Kb := by simpa using hg.1.1
@@ -726,13 +705,13 @@ theorem comm_L1_K_of_Sz_normal
         (MulEquiv.surjective _)
     exact Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective π _)
   have hYbsol : Group.IsSolvable ↥(B ⊔ Rb) :=
-    C126.isSolvable_sup_of_le_normalizer' hRB hBsol hRsol
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hRB hBsol hRsol
   set Y := ((B ⊔ Rb).comap π).map H.subtype with hY
   have hkerπ : Group.IsSolvable π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact isSolvable_pCore_two_group ↥H
   have hYsol : Group.IsSolvable Y := by
-    have h1 := L2Case.isSolvable_comap π hkerπ hYbsol
+    have h1 := isSolvable_comap π hkerπ hYbsol
     exact Group.isSolvable_of_surjective
       (f := (((B ⊔ Rb).comap π).equivMapOfInjective _ H.subtype_injective).toMonoidHom)
       (MulEquiv.surjective _)
@@ -816,7 +795,7 @@ theorem comm_L1_K_of_Sz_normal
   have h2 := (QuotientGroup.eq_one_iff _).mp h1
   have h3 : (⟨x * k * x⁻¹ * k⁻¹, H.mul_mem (H.mul_mem (H.mul_mem hxH hkH) (H.inv_mem hxH))
       (H.inv_mem hkH)⟩ : ↥H) ∈ (pCoreOf 2 H).subgroupOf H := by
-    rw [pCoreOf_subgroupOf_eq]
+    rw [subgroupOf_pCoreOf_eq]
     exact h2
   exact Subgroup.mem_subgroupOf.mp h3
 
@@ -836,12 +815,12 @@ theorem normal_L1_of_comm (h139 : Stmt13_3_9)
   have hmapX : ∀ g : G, g ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) →
       S.L1.map (MulAut.conj g).toMonoidHom ≤ X → g ∈ Subgroup.normalizer (X : Set G) := by
     intro g hgO hgL
-    refine A5.le_normalizer_of_forall_conj_mem (X := Subgroup.zpowers g) ?_
+    refine CFSG.le_normalizer_of_conj (T := Subgroup.zpowers g) ?_
       (Subgroup.mem_zpowers g)
     intro g' hg' y hy
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg'
     have hXg : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-      rw [hX, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hgO]
+      rw [hX, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hgO]
       exact sup_le hgL le_sup_right
     have key : ∀ m : ℕ, ∀ y ∈ X, g ^ m * y * (g ^ m)⁻¹ ∈ X := by
       intro m
@@ -876,10 +855,10 @@ theorem normal_L1_of_comm (h139 : Stmt13_3_9)
     rw [e]
     exact X.mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right h1)
   have hTX : T ≤ Subgroup.normalizer (X : Set G) := fun t ht =>
-    hmapX t (hON (hTH ht)) ((A38.map_conj_eq_iff.mpr (S.T_le_normalizer_L1 ht)).le.trans
+    hmapX t (hON (hTH ht)) ((LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (S.T_le_normalizer_L1 ht)).le.trans
       le_sup_left)
   have hLX : S.L1 ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-    hmapX x (hON (hℓH hx)) ((A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hx)).le.trans
+    hmapX x (hON (hℓH hx)) ((LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hx)).le.trans
       le_sup_left)
   have hHX : H ≤ Subgroup.normalizer (X : Set G) := by
     rw [hHeq]
@@ -911,7 +890,7 @@ theorem normal_L1_of_comm (h139 : Stmt13_3_9)
       rintro y ⟨hy, m, hm, hym⟩
       exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hy, m, hm, hym⟩, m, hm, hym⟩
     rw [← h1]
-    exact oTwoRes_mono le_sup_left
+    exact ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
   obtain ⟨ℓ, c, hℓ, -, hc, hc3, hcO, -⟩ := S.exists_ell
   have hc1 : c ≠ 1 := fun h => hcO (h ▸ Subgroup.one_mem _)
   rcases h139 G T L V H Y S.z S.h13 S.irr S.a6 ⟨hTH, hH.1.2⟩ hH.2.2 hYY (hYX.trans hXH) hHY hz
@@ -928,7 +907,7 @@ theorem normal_L1_of_comm (h139 : Stmt13_3_9)
       have h3 : c₀ ∈ pCoreOf 2 L := S.hatL1Plus hh ⟨h2, oTwoRes_le _ hc₀⟩
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨_, h3⟩
       have hk' : c₀ ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      exact hc₀O (by rw [L32Comm.eq_one_of_pow_of_cube hk' hc₀3]; exact Subgroup.one_mem _)
+      exact hc₀O (by rw [eq_one_of_pow_two_pow_of_pow_three hk' hc₀3]; exact Subgroup.one_mem _)
     refine ⟨hnh, ?_⟩
     have hYL : Y = S.L1 := hA6 (S.nonempty_alt6_of_not_hat hnh)
     rw [← hYL]

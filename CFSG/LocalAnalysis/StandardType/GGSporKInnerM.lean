@@ -9,8 +9,6 @@ public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 
 public section

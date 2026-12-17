@@ -272,7 +272,7 @@ theorem ggExcPlusModel_exists_conj_of_isReflection
       _ = TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd (Φ b)) := hρ i b
       _ = Multiplicative.toAdd (Φ b) -
             (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * (Multiplicative.toAdd (Φ b)) j) •
-              Pi.single i 1 := ggExcPlus_torusAct_simple_eq τ i _
+              Pi.single i 1 := ExcFrames.torusAct_simple τ i _
       _ = v - α i v • h i := by
           have hb : Multiplicative.toAdd (Φ b) = v := hv
           rw [hb, ← hα_apply]

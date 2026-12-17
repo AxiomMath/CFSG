@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E54A
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -108,9 +109,6 @@ theorem gen_rel {L : Subgroup Γ} (e : ↥L ≃* DihedralGroup 3) :
           (e.symm (DihedralGroup.r 1)) ^ (k : ℕ) * e.symm (DihedralGroup.sr 0) := by
         rw [← map_pow, ← map_mul, ← hk, MulEquiv.symm_apply_apply]
       exact congrArg Subtype.val this
-
-theorem nat_card_of_equiv {L : Subgroup Γ} (e : ↥L ≃* DihedralGroup 3) : Nat.card ↥L = 6 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_dih]
 
 theorem unique_decomp {K₁ K₂ L₁ L₂ : Subgroup Γ}
     (hK : K₁ ⊓ K₂ = ⊥) (hKc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -34,12 +36,12 @@ theorem PropCData.map {P P' : Type} [Group P] [Group P'] [Finite P] {x : P} {R�
   have hmap : ∀ {R : Subgroup P}, R ≤ centralizer ({x} : Set P) →
       R.map e.toMonoidHom ≤ centralizer ({e x} : Set P') := by
     intro R hR
-    rw [← map_centralizer_singleton e x]
+    rw [← lmap_centralizer e x]
     exact map_mono hR
   have hcomp : ∀ {R : Subgroup P}, IsPComponent 2 (R.subgroupOf (centralizer ({x} : Set P))) →
       IsPComponent 2 ((R.map e.toMonoidHom).subgroupOf (centralizer ({e x} : Set P'))) := by
     intro R hR
-    rw [← map_centralizer_singleton e x]
+    rw [← lmap_centralizer e x]
     exact (isPComponent_subgroupOf_map_iff 2 Nat.prime_two e.injective).1 hR
   have hiso : ∀ (R : Subgroup P), R.map e.toMonoidHom ≃* R := fun R =>
     (R.equivMapOfInjective e.toMonoidHom e.injective).symm
@@ -85,7 +87,7 @@ theorem exists_propCData_of_socle (hsimple : IsSimpleGroup (GeneralizedFitting.s
     rw [MulEquiv.symm_apply_apply]
   have hjc : (centralizer ({x} : Set P)).map j =
       GeneralizedFitting.subgroup X ⊓ centralizer ({r} : Set X) := by
-    rw [map_centralizer_singleton_of_injective hjinj, hjrange, hjx]
+    rw [map_cen_eq hjinj, hjrange, hjx]
   have hmapR : ∀ {R : Subgroup X}, R ≤ GeneralizedFitting.subgroup X → (R.comap j).map j = R :=
     fun hRF =>
     map_comap_eq_self (hjrange.symm ▸ hRF)
@@ -142,34 +144,14 @@ theorem card_PSL_mul_two {F : Type*} [Field F] [Finite F] (hF : ringChar F ≠ 2
   rw [hc] at h
   exact h.symm
 
-theorem lt_of_lt_cube {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) : a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 - 1 ≤ b ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hab.le 2) 1
-  have hb1 : 1 < b ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
-  rcases Nat.eq_zero_or_pos (a ^ 2 - 1) with h0 | h0
-  · rw [h0, mul_zero]
-    exact Nat.mul_pos (by omega) (by omega)
-  · calc a * (a ^ 2 - 1) < b * (a ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hab h0
-      _ ≤ b * (b ^ 2 - 1) := Nat.mul_le_mul_left b h1
-
-theorem eq_of_mul_sq_sub_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (lt_of_lt_cube ha hab).ne
-  · exact hab
-  · exact absurd h (lt_of_lt_cube hb hab).ne'
-
 theorem card_eq_of_card_SL_eq {F F' : Type*} [Field F] [Field F'] [Finite F] [Finite F']
     (h : Nat.card SL(2, F) = Nat.card SL(2, F')) : Nat.card F = Nat.card F' := by
   rw [GorensteinWalter.sl2_card_formula, GorensteinWalter.sl2_card_formula] at h
-  exact eq_of_mul_sq_sub_eq Nat.card_pos Nat.card_pos h
+  exact eq_of_mul_sq_sub_one_eq Nat.card_pos Nat.card_pos h
 
 theorem card_eq_card_pPrimeCore_mul {R : Type*} [Group R] :
     Nat.card R = Nat.card (pPrimeCore 2 R) * Nat.card (R ⧸ pPrimeCore 2 R) := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 R), mul_comm]
-
-theorem odd_card_pPrimeCore {R : Type*} [Group R] [Finite R] : Odd (Nat.card (pPrimeCore 2 R)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
 theorem not_SL_of_PSL {R : Type*} [Group R] [Finite R] {F F' : Type*} [Field F] [Field F']
     [Finite F] [Finite F'] (hF : ringChar F ≠ 2) (hcard : Nat.card F = Nat.card F')
@@ -217,32 +199,12 @@ end Orders
 
 section Gen
 
-open Matrix in
-theorem sq_eq_one_of_mem_center_SL {F : Type*} [Field F] {z : SL(2, F)} (hz : z ∈ center SL(2, F)) :
-    z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr
-  rw [pow_two]
-  apply Subtype.ext
-  change (z : Matrix (Fin 2) (Fin 2) F) * z = 1
-  rw [← hrz, Matrix.scalar_apply, diagonal_mul_diagonal, ← pow_two, hr, diagonal_one]
-
-theorem two_ne_zero_galoisField {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : GaloisField p n) ≠ 0 := by
-  have : ringChar (GaloisField p n) = p := ringChar.eq (GaloisField p n) p
-  exact Ring.two_ne_zero (by rw [this]; exact hp2)
-
-theorem ringChar_galoisField_ne_two {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    ringChar (GaloisField p n) ≠ 2 := by
-  rw [ringChar.eq (GaloisField p n) p]
-  exact hp2
-
 theorem pPrimeCore_eq_bot_of_center {R : Type*} [Group R] [Finite R] (hR : IsQuasisimple R)
     {a : R} (ha : orderOf a = 2) (hZ : ∀ z ∈ center R, z ^ 2 = 1) : pPrimeCore 2 R = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hR
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hR
       (Normal.isSubnormal (pPrimeCore_normal (p := 2) (G := R))) with h | h
-  · exact absurd (h.symm ▸ mem_top a) (not_mem_pPrimeCore_of_orderOf ha)
+  · exact absurd (h.symm ▸ mem_top a) (FooteLit.not_mem_pPrimeCore_two_of_orderOf ha)
   · refine eq_bot_iff.2 fun y hy => ?_
     rw [mem_bot]
     have hy2 := hZ y (h hy)
@@ -278,14 +240,6 @@ theorem isSolvable_of_prime_dvd_two_three {G : Type*} [Group G] [Finite G]
   refine Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
     Nat.prime_three (by norm_num) (a := a) (b := b) ?_
   rw [← Nat.card_eq_fintype_card, hm, hk, hk1, mul_one]
-
-theorem isSolvable_SL_two_of_card_three {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Group.IsSolvable SL(2, F) := by
-  refine isSolvable_of_prime_dvd_two_three fun q hq hdvd => ?_
-  rw [GorensteinWalter.sl2_card_formula, hF, show 3 * (3 ^ 2 - 1) = 2 ^ 3 * 3 by norm_num] at hdvd
-  rcases (Nat.Prime.dvd_mul hq).1 hdvd with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 h)
 
 end Gen
 

@@ -143,3 +143,54 @@ theorem exists_g2Comp (hΩ : HypOmegaModU (.sl2 3 1) Ω) (D : OmegaLieU 3 1 Ω) 
 end Comp
 
 end CFSG.ClassicalInvolution.Uniform
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6D
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3Typed
+open CFSG.ClassicalInvolution.Asc77.T3CII
+open CFSG.ClassicalInvolution.Uniform
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
+
+public theorem exists_g2Comp_of_quotViol (hΦ : HypOmegaModU (.sl2 3 1) Φ) (D : OmegaLieU 3 1 Φ)
+    {K J : Subgroup X} {z j a : X} (hQ : QuotViol Φ K J z j a) :
+    ∃ (C : G2Comp Φ) (R S : Subgroup G2Model), R ∈ G2Fund ∧ S ∈ G2Fund ∧ K = R.map C.ψ ∧
+      J = S.map C.ψ := by
+  obtain ⟨i, R, hR, hKR⟩ := D.fundamental K hQ.mem_left
+  obtain ⟨j', S, hS, hJS⟩ := D.fundamental J hQ.mem_right
+  obtain rfl : j' = i := by
+    by_contra hij
+    refine quotViol_false_of_commutes hQ ?_
+    rw [hKR, hJS]
+    rintro _ ⟨x, -, rfl⟩ _ ⟨y, -, rfl⟩
+    exact D.commute i j' (Ne.symm hij) x y
+  have hQ' : QuotViol Φ (R.map (D.hom j')) (S.map (D.hom j')) z j a := hKR ▸ hJS ▸ hQ
+  have hc : D.kind j' = compModel 3 1 .G2 0 := D.kind_eq_g2_of_quotViol hΦ hR hS hQ'
+  have hker := castHom_ker_le_center hc (D.hom j') (D.ker_le_center j')
+  have hinj : Function.Injective (castHom hc (D.hom j')) :=
+    RouteD.G2D4.injective_of_ker_le_center (p := 3) (e := 1) (by norm_num) (Or.inl rfl) 0 le_rfl
+      _ hker
+  obtain ⟨R', hR', hRR'⟩ := exists_map_castHom hc (D.hom j') hR
+  obtain ⟨S', hS', hSS'⟩ := exists_map_castHom hc (D.hom j') hS
+  refine ⟨⟨castHom hc (D.hom j'), hinj, ?_⟩, R', S', hR', hS', hKR.trans hRR'.symm,
+    hJS.trans hSS'.symm⟩
+  intro L hL
+  obtain ⟨l, T, hT, hLT⟩ := D.fundamental L hL
+  by_cases hlj : l = j'
+  · subst hlj
+    obtain ⟨T', hT', hTT'⟩ := exists_map_castHom hc (D.hom l) hT
+    exact Or.inl ⟨T', hT', hLT.trans hTT'.symm⟩
+  · right
+    intro x hx y hy
+    rw [hLT] at hx
+    obtain ⟨x', -, rfl⟩ := hx
+    rw [range_castHom hc] at hy
+    obtain ⟨y', rfl⟩ := hy
+    exact D.commute l j' hlj x' y'
+
+end CFSG.ClassicalInvolution.Q3.Q3T6D

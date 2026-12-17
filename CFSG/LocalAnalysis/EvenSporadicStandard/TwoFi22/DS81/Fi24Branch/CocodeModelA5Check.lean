@@ -27,6 +27,7 @@ theorem qCols_lt : ∀ c ∈ qCols, c < 2 ^ 4 := by decide
 
 theorem actM_qCols_of_mem : ∀ m ∈ combos w0Basis, actM qCols m = 0 := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem mem_combos_of_actM_qCols : ∀ m < 2 ^ 11, actM qCols m = 0 → m ∈ combos w0Basis := by
   decide +kernel
 

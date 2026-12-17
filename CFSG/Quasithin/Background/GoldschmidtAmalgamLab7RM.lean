@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7RGrp
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Bound
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,15 +44,6 @@ theorem inf_zpowers_eq_bot {Q : Subgroup D} (hQ : IsPGroup 2 Q) {y : D} (hy3 : o
   exact h5
 
 
-theorem le_normalizer_of_forall {Q M : Subgroup D}
-    (hQ : ∀ t ∈ Q, ∀ m ∈ M, t * m * t⁻¹ ∈ M) : Q ≤ Subgroup.normalizer (M : Set D) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨hQ t ht m, fun hm => ?_⟩
-  have := hQ t⁻¹ (Q.inv_mem ht) _ hm
-  simpa [mul_assoc] using this
-
 variable [Finite D] {A B : Subgroup D}
 
 section MH
@@ -80,7 +72,7 @@ theorem pCoreOf_le_normalizer_sup :
       (((pCoreOf 2 A ⊓ pCoreOf 2 B) ⊔ Subgroup.zpowers y : Subgroup D) : Set D) := by
   set R : Subgroup D := pCoreOf 2 A ⊓ pCoreOf 2 B with hR
   set M : Subgroup D := R ⊔ Subgroup.zpowers y with hM
-  refine le_normalizer_of_forall fun t ht m hm => ?_
+  refine le_normalizer_of_forall_conj fun t ht m hm => ?_
   by_cases htR : t ∈ R
   · exact M.mul_mem (M.mul_mem (Subgroup.mem_sup_left htR) hm)
       (M.inv_mem (Subgroup.mem_sup_left htR))

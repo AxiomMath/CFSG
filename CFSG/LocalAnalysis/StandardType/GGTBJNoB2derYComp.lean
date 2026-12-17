@@ -96,7 +96,7 @@ theorem ggB2der_y_component {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} 
     exact h
   have hlabel : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel)
       (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
-    ggHasLabel_of_mulEquiv
+    ggTP_hasLabel_of_mulEquiv
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
         (Subgroup.map_center_eq _)).symm hJ
   exact ⟨he1, he3, hcompL, hlabel⟩

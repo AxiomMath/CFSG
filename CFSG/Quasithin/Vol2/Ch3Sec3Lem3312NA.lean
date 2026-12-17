@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.S1567ASymm
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -125,15 +126,6 @@ theorem le_pCore_of_le_fitting {q : ℕ} [Fact q.Prime] {X : Subgroup Q}
   exact (Subgroup.map_mono hP).trans
     (Sylow.map_le_pCore CFSG.fittingSubgroup_normal CFSG.fittingSubgroup_nilpotent q P)
 
-omit [Finite Q] in
-theorem odd_card_oddCore [Finite Q] : Odd (Nat.card (CFSG.oddCore Q)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : CFSG.oddCore Q = CFSG.pPrimeCore 2 Q := by
-    unfold CFSG.oddCore CFSG.pPrimeCore
-    simp_rw [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem isPGroup_ker_frattiniAction {q : ℕ} [hq : Fact q.Prime] {R : Type} [Group R] [Finite R]
     {P : Subgroup R} [P.Characteristic]
     (hPfaith : ∀ α : MulAut R, (orderOf α).Coprime q → (∀ x ∈ P, x⁻¹ * α x ∈ frattiniIn P) →
@@ -164,7 +156,7 @@ theorem inv_frattini (hcomm : A36Common Q) (hcase : A36Case3 Q ∨ A36Case4 Q) {
   have := hPs.characteristic
   have hq2 : q ≠ 2 := by
     rintro rfl
-    have hodd := odd_card_oddCore (Q := Q)
+    have hodd := OddTranspositions.oddCore_odd_cfsg (X := Q)
     rw [← hcomm.1] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hqF)
   have hker := isPGroup_ker_frattiniAction (P := P) hPfaith
@@ -204,12 +196,6 @@ theorem mem_of_sq_mem_of_odd {X : Type} [Group X] [Finite X] {S : Subgroup X} {w
   rw [h1]
   exact S.pow_mem hw _
 
-omit [Finite Q] in
-theorem mulAut_comm_of_isCyclic {X : Type} [Group X] [IsCyclic X] (σ τ : MulAut X) :
-    σ * τ = τ * σ := by
-  apply (IsCyclic.mulAutMulEquiv X).injective
-  rw [map_mul, map_mul, mul_comm]
-
 theorem le_centralizer_of_pCore (hcomm : A36Common Q) (hcase : A36Case3 Q ∨ A36Case4 Q)
     (hext : A36Extra Q) {H : Subgroup Q} [Group.IsPerfect ↥H] {z : Q} (hzH : z ∈ H)
     (hz2 : z * z = 1) (hzF : z ∉ CFSG.fittingSubgroup Q) {q : ℕ} [hq : Fact q.Prime] {y : Q}
@@ -234,7 +220,7 @@ theorem le_centralizer_of_pCore (hcomm : A36Common Q) (hcase : A36Case3 Q ∨ A3
     hqR.trans (Subgroup.card_dvd_of_le (CFSG.pCore_le_fitting Q q))
   have hq2 : q ≠ 2 := by
     rintro rfl
-    have hodd := odd_card_oddCore (Q := Q)
+    have hodd := OddTranspositions.oddCore_odd_cfsg (X := Q)
     rw [← hcomm.1] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hqF)
   obtain ⟨P, hPs, hPfaith, hPiso, hPiff⟩ := hext q hq.out hqF

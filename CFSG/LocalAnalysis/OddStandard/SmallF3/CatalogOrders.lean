@@ -25,7 +25,7 @@ theorem not_card_dvd_card_of_isSporadic
   simp only [smallF3Orders, Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hG with h | h | h | h
   · have hc : Nat.card G = 7920 :=
-      CFSG.GH74.card_eq_of_isSporadic (s := .M11) (n := 7920)
+      EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) (n := 7920)
         CFSG.Sporadic.Mathieu.card_M11 h
     rw [hc]
     rcases hmem with h | h | h | h | h | h | h | h <;>
@@ -41,7 +41,7 @@ theorem not_card_dvd_card_of_isSporadic
     rcases hmem with h | h | h | h | h | h | h | h <;>
       rw [h, Nat.dvd_iff_mod_eq_zero] <;> decide +kernel
   · have hc : Nat.card G = 44352000 :=
-      CFSG.GH74.card_eq_of_isSporadic (s := .HS) (n := 44352000)
+      EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .HS) (n := 44352000)
         CFSG.Sporadic.HS.card_HS h
     rw [hc]
     rcases hmem with h | h | h | h | h | h | h | h <;>

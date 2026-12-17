@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2b
 public import CFSG.Quasithin.Vol2.Ch11SecE42A36
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,15 +26,15 @@ theorem inf_lOf_le_pCoreOf (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Su
   have hKO : K ≤ Subgroup.normalizer (O : Set G) :=
     Subgroup.le_normalizer.trans (SecD.normalizer_le_normalizer_oTwoTwoPrime K)
   have hAn : A.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-    fun l hl => SecD.mem_normalizer_inf (hKO (hLK hl)) (Subgroup.le_normalizer hl)
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKO (hLK hl)) (Subgroup.le_normalizer hl)
   have hO2L : pCoreOf 2 K ⊓ L₁ ≤ pCoreOf 2 L₁ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun l hl => SecD.mem_normalizer_inf
+      (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K (hLK hl)) (Subgroup.le_normalizer hl))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_left)
   have hmkO2 : ∀ a : ↥L₁, (a : G) ∈ pCoreOf 2 L₁ → mk a = 1 := by
     intro a ha
-    rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf]
+    rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq]
     exact ha
   set M := A.map mk with hM
   have hMn : M.Normal := hAn.map mk (QuotientGroup.mk'_surjective _)
@@ -76,7 +78,7 @@ theorem inf_lOf_le_pCoreOf (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Su
   have h1 : mk ⟨x, hx.2⟩ = 1 := by
     have : mk ⟨x, hx.2⟩ ∈ M := ⟨_, hxA, rfl⟩
     rwa [hM0, Subgroup.mem_bot] at this
-  rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf] at h1
+  rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq] at h1
   exact h1
 
 theorem commutator_lOf_eq_top (L V₁ : Subgroup G) : commutator ↥(LOf L V₁) = ⊤ := by
@@ -171,7 +173,7 @@ theorem inf_normalizer_le_rOf (h : Hyp11 G T L I n) {V₁ K : Subgroup G} (hLK :
   have hom : o ^ m ∈ Q := SecD.mem_pCoreOf_of_mem_oTwoTwoPrime
     ((oTwoTwoPrime K).pow_mem hoO m) (k := j)
     (by rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one])
-  have hoQ : o ∈ Q := mem_of_pow_mem_of_coprime (Nat.coprime_two_left.mpr hm) ho2 hom
+  have hoQ : o ∈ Q := mem_of_pow_mem_of_coprime_GB1 (Nat.coprime_two_left.mpr hm) ho2 hom
   exact pCoreOf_le_rOf' h hLK hTK hoQ
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

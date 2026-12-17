@@ -150,7 +150,7 @@ theorem delta_inf_le_normalizer {A : Subgroup G} {c : G} {L : Subgroup G}
   obtain ⟨e⟩ := Proof155R2.isoQuot_of_le_sup hX''K hKX'' (hX''K.trans hKV) hKV hV2
   have hX''4 : X ⊔ ⁅X, Q⁆ ∈ scriptY4 A (lB A) :=
     ⟨⟨fun htop => hK4.1.1 (top_le_iff.mp (htop ▸ hX''K)),
-        Sec14.le_normalizer_sup hAX (Proof1418Res3.le_normalizer_commutator hAX hQ.1.2.2)⟩,
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAX (Proof1418Res3.le_normalizer_commutator hAX hQ.1.2.2)⟩,
       hX''3.symm, hX''Δ, CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK4.2.2.2⟩
   have hlt : X < X ⊔ ⁅X, Q⁆ := by
     refine lt_of_le_of_ne le_sup_left fun heq => hQX fun q hq => ?_

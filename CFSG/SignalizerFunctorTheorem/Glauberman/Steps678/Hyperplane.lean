@@ -46,7 +46,7 @@ theorem exists_Ek_le_of_card (hp : p.Prime) {A C : Subgroup G} (hA : IsElemAbeli
     (hCA : C ≤ A) (hC : p ≤ Nat.card C) : ∃ S ∈ signalizerFunctorEk p 1 A, S ≤ C := by
   have hCe : IsElemAbelian p C := elementary_abelian_of_le p hA hCA
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card hp
-    (elementary_abelian_isPGroup p C hCe) (n := 1) (by simpa using hC)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p C hCe) (n := 1) (by simpa using hC)
   have hKC : K.map C.subtype ≤ C := Subgroup.map_subtype_le K
   refine ⟨K.map C.subtype, ⟨hKC.trans hCA, ?_⟩, hKC⟩
   rw [Subgroup.card_map_of_injective C.subtype_injective]
@@ -93,7 +93,7 @@ theorem exists_Ek_le_inf_hyperplanes (hp : p.Prime) {A B B' : Subgroup G}
 theorem exists_mem_hyperplanes (hp : p.Prime) {A : Subgroup G} (hA : IsElemAbelian p A)
     (hA2 : p ^ 2 ≤ Nat.card A) : ∃ B, B ∈ Coprime.hyperplanes p A := by
   have : Fact p.Prime := ⟨hp⟩
-  have hAp := elementary_abelian_isPGroup p A hA
+  have hAp := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA
   obtain ⟨n, hn⟩ := hAp.exists_card_eq
   have hn1 : 1 ≤ n := by
     by_contra hlt

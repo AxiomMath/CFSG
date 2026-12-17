@@ -18,35 +18,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private theorem t_mul_t_mul (h : Ctx t L S x₁ x₂ lam rho tau) (v : G) : t * (t * v) = v := by
-  rw [← mul_assoc, t_mul_self h.hyp, one_mul]
-
-private theorem zpowers_t_le_S (h : Ctx t L S x₁ x₂ lam rho tau) : zpowers t ≤ S :=
-  Subgroup.zpowers_le.mpr (by
-    rw [h.S_eq]
-    exact Subgroup.mem_sup_left h.hyp.mem_twoCore)
-
-private theorem zpowers_t_commute_S (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) {g : G} (hg : g ∈ S) : p * g = g * p := by
-  have hgt : g * t = t * g := mem_invCent_iff.mp (h.le_invCent hg)
-  have hc : Commute t g := (commute_iff_eq t g).mpr hgt.symm
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  rw [← hk]
-  exact hc.zpow_left k
-
 omit [Finite G] in
 private theorem commutator_mul_left_of_commute {p a b : G}
     (hpa : Commute p a) (hpb : Commute p b) : ⁅p * a, b⁆ = ⁅a, b⁆ := by
   rw [commutatorElement_mul_left_eq_conj_mul, hpb.commutator_eq, mul_one]
-  have hpc : Commute p ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((hpa.mul_right hpb).mul_right hpa.inv_right).mul_right hpb.inv_right
-  rw [hpc.eq, mul_inv_cancel_right]
-
-omit [Finite G] in
-private theorem commutator_mul_right_of_commute {p a b : G}
-    (hpa : Commute p a) (hpb : Commute p b) : ⁅a, p * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, hpa.symm.commutator_eq, one_mul]
   have hpc : Commute p ⁅a, b⁆ := by
     rw [commutatorElement_def]
     exact ((hpa.mul_right hpb).mul_right hpa.inv_right).mul_right hpb.inv_right

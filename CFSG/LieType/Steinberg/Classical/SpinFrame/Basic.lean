@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Spin.Datum
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -19,18 +20,6 @@ theorem isLong_single_add_single {i j : Fin n} (hij : i ≠ j) (s t : Bool) :
     IsLong (Pi.single i (boolSign s) + Pi.single j (boolSign t) : Fin n → ℤ) :=
   ⟨i, j, hij, s, t, rfl⟩
 
-theorem single_add_single_apply_left {i j : Fin n} (hij : i ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) i = a := by
-  rw [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero]
-
-theorem single_add_single_apply_right {i j : Fin n} (hij : i ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) j = b := by
-  rw [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hij), zero_add]
-
-theorem single_add_single_apply_of_ne {i j m : Fin n} (hmi : m ≠ i) (hmj : m ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) m = 0 := by
-  rw [Pi.add_apply, Pi.single_eq_of_ne hmi, Pi.single_eq_of_ne hmj, add_zero]
-
 theorem eq_or_eq_of_single_add_single_apply_ne_zero {i j m : Fin n} {a b : ℤ}
     (h : (Pi.single i a + Pi.single j b : Fin n → ℤ) m ≠ 0) : m = i ∨ m = j := by
   by_contra hm
@@ -38,9 +27,6 @@ theorem eq_or_eq_of_single_add_single_apply_ne_zero {i j m : Fin n} {a b : ℤ}
   exact h (single_add_single_apply_of_ne hm.1 hm.2 a b)
 
 theorem boolSign_add_boolSign_not (s : Bool) : boolSign s + boolSign (!s) = 0 := by
-  cases s <;> rfl
-
-theorem boolSign_mul_self (s : Bool) : boolSign s * boolSign s = 1 := by
   cases s <;> rfl
 
 theorem boolSign_eq_boolSign_iff {s t : Bool} : boolSign s = boolSign t ↔ s = t :=
@@ -55,7 +41,7 @@ theorem IsLong.apply_mem {e : Fin n → ℤ} (he : IsLong e) (m : Fin n) :
     exact Or.inr (boolSign_eq_one_or_eq_neg_one s)
   · by_cases hmj : m = j
     · subst hmj
-      rw [single_add_single_apply_right hij]
+      rw [ggDPair_apply_right hij]
       exact Or.inr (boolSign_eq_one_or_eq_neg_one t)
     · exact Or.inl (single_add_single_apply_of_ne hmi hmj _ _)
 
@@ -214,3 +200,17 @@ theorem exists_rootElt_eq_iff {e : Fin n → ℤ} {i j : Fin n} (hij : i ≠ j) 
     exact ⟨_, rfl⟩
 
 end CFSG.LieType.Steinberg.SpinFrame
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.SpinFrame
+open CFSG.LieType.Universal.Spin
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem repSign_cast_charTwo (i j : Fin 4) (s t : Bool) : ((repSign i j s t : ℤ) : K) = 1 := by
+  unfold repSign boolSign
+  split_ifs <;> simp [CharTwo.neg_eq]
+
+end CFSG.SeitzReduction.F4Pilot

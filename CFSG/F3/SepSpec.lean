@@ -87,11 +87,6 @@ theorem toMat_negM {d : ℕ} {X : Array V} (hXs : X.size = d) (hX : RowsWF X) :
 
 theorem negM_size (X : Array V) : (negM X).size = X.size := by unfold Native.negM; simp
 
-theorem idM_size (d : ℕ) : (idM d).size = d := by unfold Native.idM; simp
-
-theorem mul_size (d : ℕ) (X Y : Array V) : (mul d X Y).size = X.size := by
-  unfold Native.mul; simp
-
 section Algebra
 
 variable {d : ℕ} (mats : Array (Array V))
@@ -113,7 +108,7 @@ theorem prodM_spec (hm : ∀ i < mats.size, RowsWF mats[i]!) (w : List ℕ)
     intro M0 h1 h2 h3
     have hx : x < mats.size := hw x (List.mem_cons_self ..)
     rw [List.foldl_cons]
-    refine ih (fun y hy => hw y (List.mem_cons_of_mem _ hy)) _ (by rw [mul_size, h1])
+    refine ih (fun y hy => hw y (List.mem_cons_of_mem _ hy)) _ (by rw [KS.ONOut.mul_size', h1])
       (RowsWF.mul _ d h2 (hm x hx)) ?_
     rw [toMat_mul h1 h2 (hm x hx)]
     exact Subalgebra.mul_mem _ h3 (Algebra.subset_adjoin ⟨x, hx, rfl⟩)
@@ -131,7 +126,7 @@ theorem combM_spec (hm : ∀ i < mats.size, RowsWF mats[i]!) (terms : List (ℕ 
     intro M0 h1 h2 h3
     rw [List.foldl_cons]
     obtain ⟨hps, hpw, hpm⟩ := prodM_spec hm t.2 (ht t (List.mem_cons_self ..)) (idM d)
-      (idM_size d) (RowsWF.idM d) (by rw [toMat_idM]; exact Subalgebra.one_mem _)
+      (idM_size' d) (RowsWF.idM d) (by rw [toMat_idM]; exact Subalgebra.one_mem _)
     change (prodM d mats t.2).size = d at hps
     change RowsWF (prodM d mats t.2) at hpw
     change toMat d (prodM d mats t.2) ∈ matsAlgebra mats at hpm

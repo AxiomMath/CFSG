@@ -56,7 +56,7 @@ theorem ggTorusLiftFix_of_fixDataKX {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Gr
   have hxp : x ^ p = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [ggInduced_pow ψ hxψ p l, hfp]
+    rw [induced_pow ψ hxψ p l, hfp]
     rfl
   obtain ⟨R₀, _, I₀, -, θ₀, hs, hna, -, hlift, -⟩ := hfix x hx hxI hxp
   obtain ⟨ψ'', -, hsurj, hker', hkerc, hperf''⟩ :=
@@ -169,7 +169,7 @@ theorem ggTorusNoLineFieldComp_of_fixDataKX {p : ℕ} {Kp : ℕ → Prop} (hp : 
       le_trans (Nat.pow_le_pow_right hp.pos (Nat.zero_le 1)) hcard1
     obtain ⟨W, h1, h2⟩ := hin L' ψ hψ hker hperf A hAe hind hc1 hcard3 hsc
     exact ⟨W, h1, fun hN' a₀ ha₀ hne _ hcl => h2 hN' a₀ ha₀ hne hcl⟩
-  · obtain ⟨b, hbA, hbA₀⟩ := IsConcreteLE.not_le_iff_exists.mp hAA₀
+  · obtain ⟨b, hbA, hbA₀⟩ := not_le_iff_exists_mem_notMem.mp hAA₀
     set x : MulAut R := Ind ⟨b, hbA⟩ with hx
     have hxcl : x ∈ Subgroup.closure (I ∪ F) := hIndcl _
     have hxI : x ∉ I := fun h => hbA₀ ((hmem ⟨b, hbA⟩).mpr ((hIJ _).mp h))
@@ -301,12 +301,6 @@ theorem ggTorusFieldTransferKX {p : ℕ} {Kp : ℕ → Prop} (hp : p.Prime) {R :
   ⟨ggTorusLiftFix_of_fixDataKX hfix,
     ggTorusNoLineFieldComp_of_fixDataKX hp hInn hin hKp hKdvd hcyc hfix⟩
 
-theorem ggConj_commute_line {R : Type} [Group R] {φ f u : MulAut R}
-    (hφ : φ * (u * f * u⁻¹) = (u * f * u⁻¹) * φ) : (u⁻¹ * φ * u) * f = f * (u⁻¹ * φ * u) :=
-  calc u⁻¹ * φ * u * f = u⁻¹ * (φ * (u * f * u⁻¹)) * u := by group
-    _ = u⁻¹ * ((u * f * u⁻¹) * φ) * u := by rw [hφ]
-    _ = f * (u⁻¹ * φ * u) := by group
-
 theorem ggFix_conj_eq_map {R : Type} [Group R] (φ u : MulAut R) :
     ggFix (u⁻¹ * φ * u) = (ggFix φ).map (u⁻¹ : MulAut R).toMonoidHom := by
   ext g
@@ -329,9 +323,9 @@ theorem ggFixDataKX_conj {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Group R]
     GGFixDataKX p Kp (J : Set (MulAut R)) (u * f * u⁻¹) := by
   obtain ⟨R₀, i₀, I₀, X₀, θ₀, hs, hna, hgeom, hlift, hline, hX⟩ := h
   let e : ggFixDer (u * f * u⁻¹) ≃* ggFixDer f :=
-    { toFun := fun g => ⟨u⁻¹ (g : R), (ggFixDer_conj_mem f u (g : R)).1 g.2⟩
+    { toFun := fun g => ⟨u⁻¹ (g : R), (LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u (g : R)).1 g.2⟩
       invFun := fun k => ⟨u (k : R), by
-        rw [ggFixDer_conj_mem]
+        rw [LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj]
         simp⟩
       left_inv := fun g => Subtype.ext (by simp)
       right_inv := fun k => Subtype.ext (by simp)
@@ -342,7 +336,7 @@ theorem ggFixDataKX_conj {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Group R]
       (hg : g ∈ ggFixDer (u * f * u⁻¹)),
       (e.trans θ₀) ⟨φ g, ggFixDer_map_mem hφ hg⟩ =
         θ₀ ⟨(u⁻¹ * φ * u) (u⁻¹ g),
-          ggFixDer_map_mem (ggConj_commute_line hφ) ((ggFixDer_conj_mem f u g).1 hg)⟩ := by
+          ggFixDer_map_mem (ggConj_commute_line hφ) ((LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u g).1 hg)⟩ := by
     intro φ hφ g hg
     rw [MulEquiv.trans_apply]
     congr 1
@@ -350,7 +344,7 @@ theorem ggFixDataKX_conj {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Group R]
     rw [he]
     simp only [MulAut.mul_apply, MulAut.apply_inv_self]
   have hres' : ∀ (g : R) (hg : g ∈ ggFixDer (u * f * u⁻¹)),
-      (e.trans θ₀) ⟨g, hg⟩ = θ₀ ⟨u⁻¹ g, (ggFixDer_conj_mem f u g).1 hg⟩ := by
+      (e.trans θ₀) ⟨g, hg⟩ = θ₀ ⟨u⁻¹ g, (LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u g).1 hg⟩ := by
     intro g hg
     rw [MulEquiv.trans_apply]
     congr 1
@@ -366,7 +360,7 @@ theorem ggFixDataKX_conj {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Group R]
     have hfixpt' : ∀ g ∈ ggFixDer f, (u⁻¹ * φ * u) g = g := by
       intro g hg
       have hgx : u g ∈ ggFixDer (u * f * u⁻¹) := by
-        rw [ggFixDer_conj_mem]
+        rw [LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj]
         simpa using hg
       have h1 := hfixpt (u g) hgx
       simp [MulAut.mul_apply, h1]
@@ -380,15 +374,15 @@ theorem ggFixDataKX_conj {p : ℕ} {Kp : ℕ → Prop} {R : Type} [Group R]
           φ₀ (θ₀ ⟨g, hg⟩) := by
       intro g hg
       have hgx : u g ∈ ggFixDer (u * f * u⁻¹) := by
-        rw [ggFixDer_conj_mem]
+        rw [LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj]
         simpa using hg
       have h1 := hφ₀ (u g) hgx
       rw [hres φ hφ (u g) hgx, hres' (u g) hgx] at h1
       have e1 : (⟨(u⁻¹ * φ * u) (u⁻¹ (u g)), ggFixDer_map_mem (ggConj_commute_line hφ)
-          ((ggFixDer_conj_mem f u (u g)).1 hgx)⟩ : ggFixDer f) =
+          ((LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u (u g)).1 hgx)⟩ : ggFixDer f) =
           ⟨(u⁻¹ * φ * u) g, ggFixDer_map_mem (ggConj_commute_line hφ) hg⟩ :=
         Subtype.ext (by simp)
-      have e2 : (⟨u⁻¹ (u g), (ggFixDer_conj_mem f u (u g)).1 hgx⟩ : ggFixDer f) = ⟨g, hg⟩ :=
+      have e2 : (⟨u⁻¹ (u g), (LocalAnalysis.GLTheoremA.T156.mem_ggFixDer_conj f u (u g)).1 hgx⟩ : ggFixDer f) = ⟨g, hg⟩ :=
         Subtype.ext (by simp)
       rw [e1, e2] at h1
       exact h1

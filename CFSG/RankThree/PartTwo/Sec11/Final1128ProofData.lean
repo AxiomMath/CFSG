@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1133Proof
 import CFSG.RankThree.PartTwo.Sec11.Final1128Item1130
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +34,7 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup 
   {R Y : Subgroup G} {d x s r g e : G}
 
 theorem A_le_R (h : Data G A c L a R Y d x s r g e) : A ≤ R :=
-  Item1115Proof.A_le_R h.toHyp91
+  le_R_of_hyp91 h.toHyp91
 
 theorem A_le_P (h : Data G A c L a R Y d x s r g e) : A ≤ sec11P R g :=
   h.A_le_R.trans le_sup_left
@@ -76,7 +79,7 @@ theorem c_x (h : Data G A c L a R Y d x s r g e) : c * x = x * c := by
 
 theorem mem_normalizer_A (h : Data G A c L a R Y d x s r g e) {y : G}
     (hy : y ∈ sec11P R g) : y ∈ Subgroup.normalizer (A : Set G) := by
-  refine Item1133Proof.le_normalizer_of_commutator_le h.A_le_P ?_ hy
+  refine le_normalizer_of_commutator_self h.A_le_P ?_ hy
   rw [h.commutator_eq', Subgroup.closure_le]
   simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
   exact ⟨h.e_mem, h.d_mem_A⟩
@@ -112,7 +115,7 @@ theorem commutator_g_c (h : Data G A c L a R Y d x s r g e) : ⁅g, c⁆ ∈ Sub
   have hcd' : ⁅g, c⁆ ∈ Subgroup.closure {c, d} := by
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ h.conj_mem (Subgroup.inv_mem _ (Subgroup.subset_closure (by simp)))
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hcd'
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hcd'
   have hci : c ^ i ∈ Subgroup.closure {e, d} := by
     have e1 : c ^ i = ⁅g, c⁆ * (d ^ j)⁻¹ := by rw [hij, mul_inv_cancel_right]
     rw [e1]
@@ -122,7 +125,7 @@ theorem commutator_g_c (h : Data G A c L a R Y d x s r g e) : ⁅g, c⁆ ∈ Sub
   exact Subgroup.zpow_mem_zpowers d j
 
 theorem g_c (h : Data G A c L a R Y d x s r g e) : g * c ≠ c * g := fun hgc =>
-  h.g_not_mem (Item1133Proof.mem_normalizer_zpowers_of_commute hgc)
+  h.g_not_mem (normalizer_zpowers_of_commute hgc)
 
 theorem g_d (h117 : Item117) (h : Data G A c L a R Y d x s r g e) : g * d = d * g := by
   have hcard : Nat.card (Subgroup.zpowers d) = 3 := by rw [Nat.card_zpowers, h.orderOf_d]
@@ -141,7 +144,7 @@ theorem card_T (h : Data G A c L a R Y d x s r g e) :
     Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers s : Subgroup G) = 27 := by
   have hsx : s * x = x * s := h.toSec11Data.commute_s_x
   have hN : Subgroup.zpowers s ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
-    Subgroup.zpowers_le.mpr (Item1133Proof.mem_normalizer_zpowers_of_commute hsx)
+    Subgroup.zpowers_le.mpr (normalizer_zpowers_of_commute hsx)
   have hdisj : Disjoint (Subgroup.zpowers x) (Subgroup.zpowers s) := by
     rw [disjoint_iff, inf_comm]
     exact Item1115Proof.inf_zpowers_eq_bot h.toSec11Data
@@ -231,7 +234,7 @@ theorem pow_three_mem_R (h : Data G A c L a R Y d x s r g e) {g' : G}
     rw [Final1128Proof.commutatorElement_pow_left_of_commute hcom, hδ3]
   have hg3c : g' ^ 3 * c = c * g' ^ 3 := commutatorElement_eq_one_iff_mul_comm.mp h3
   have hg3H : g' ^ 3 ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Item1133Proof.mem_normalizer_zpowers_of_commute hg3c
+    normalizer_zpowers_of_commute hg3c
   have hgP3 : IsPGroup 3 (Subgroup.zpowers g') := by
     obtain ⟨k, hk⟩ := hg'3
     rintro ⟨y, hy⟩
@@ -294,13 +297,13 @@ theorem d_comm (h117 : Item117) (h : Data G A c L a R Y d x s r g e) :
 theorem closure_le_normalizer_d (h117 : Item117) (h : Data G A c L a R Y d x s r g e) :
     Subgroup.closure ({c, a, x, g} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers d : Set G) := fun _ hy =>
-  Item1133Proof.mem_normalizer_zpowers_of_commute
+  normalizer_zpowers_of_commute
     (Subgroup.mem_centralizer_singleton_iff.mp (h.closure_le_centralizer_d h117 hy))
 
 theorem A_le_normalizer_d (h : Data G A c L a R Y d x s r g e) :
     Subgroup.closure ({c, a, d} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
   rw [← h.closure_eq]
-  exact fun y hy => Item1133Proof.mem_normalizer_zpowers_of_commute
+  exact fun y hy => normalizer_zpowers_of_commute
     (h.mul_comm_A y hy d h.d_mem_A)
 
 theorem commutator_mem (h117 : Item117) (h : Data G A c L a R Y d x s r g e) :
@@ -366,14 +369,14 @@ theorem exists_pow_mul_comm (h117 : Item117) (h : Data G A c L a R Y d x s r g e
   obtain ⟨m, hm⟩ := Final1128Proof.exists_pow_eq_of_orderOf_eq_three h.orderOf_d hxe h.x_e_ne
     (Subgroup.inv_mem _ hge)
   refine ⟨m, commutatorElement_eq_one_iff_mul_comm.mp ?_⟩
-  rw [Final1128Proof.commutatorElement_mul_left', h.pow_x_comm hge, mul_inv_cancel_right,
+  rw [commutatorElement_mul_left_eq_conj_mul, h.pow_x_comm hge, mul_inv_cancel_right,
     Final1128Proof.commutatorElement_pow_left_of_commute (Item1133Proof.commute_of_mem_zpowers rfl
       (Subgroup.zpowers_le.mpr (Item1115Proof.d_mem_zpowers_x h.toSec11Data) hxe)), hm,
     mul_inv_cancel]
 
 theorem commutator_g₁_c (h : Data G A c L a R Y d x s r g e) (m : ℕ) :
     ⁅x ^ m * g, c⁆ = ⁅g, c⁆ := by
-  rw [Final1128Proof.commutatorElement_mul_left', h.pow_x_comm h.commutator_g_c,
+  rw [commutatorElement_mul_left_eq_conj_mul, h.pow_x_comm h.commutator_g_c,
     mul_inv_cancel_right, commutatorElement_eq_one_iff_mul_comm.mpr
       ((show Commute x c from h.c_x.symm).pow_left m).eq, mul_one]
 
@@ -431,7 +434,7 @@ theorem card_D (h : Data G A c L a R Y d x s r g e) :
     · exact sup_le (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
         (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
   have hN : Subgroup.zpowers e ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-    Subgroup.zpowers_le.mpr (Item1133Proof.mem_normalizer_zpowers_of_commute hed)
+    Subgroup.zpowers_le.mpr (normalizer_zpowers_of_commute hed)
   have hdisj : Disjoint (Subgroup.zpowers d) (Subgroup.zpowers e) := by
     rw [Subgroup.disjoint_def]
     intro z hzd hze
@@ -540,11 +543,11 @@ theorem theta_ne (h117 : Item117) (h : Data G A c L a R Y d x s r g e) {m : ℕ}
       Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
     rw [Subgroup.closure_le]
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
-    exact ⟨Item1133Proof.mem_normalizer_zpowers_of_commute (h.mul_comm_A c h.mem_A d h.d_mem_A),
-      Item1133Proof.mem_normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem_A),
-      Item1133Proof.mem_normalizer_zpowers_of_commute (Item1133Proof.commute_of_mem_zpowers rfl
+    exact ⟨normalizer_zpowers_of_commute (h.mul_comm_A c h.mem_A d h.d_mem_A),
+      normalizer_zpowers_of_commute (h.mul_comm_A a h.a_mem d h.d_mem_A),
+      normalizer_zpowers_of_commute (Item1133Proof.commute_of_mem_zpowers rfl
         (Item1115Proof.d_mem_zpowers_x h.toSec11Data)),
-      Item1133Proof.mem_normalizer_zpowers_of_commute hd⟩
+      normalizer_zpowers_of_commute hd⟩
   have hPA := h.commutator_mem h117
   have hAP : ∀ u ∈ A, ∀ v ∈ sec11P R g, ⁅u, v⁆ ∈ Subgroup.zpowers d := fun u hu v hv => by
     rw [← commutatorElement_inv]
@@ -558,7 +561,7 @@ theorem theta_ne (h117 : Item117) (h : Data G A c L a R Y d x s r g e) {m : ℕ}
     rw [← commutatorElement_inv]
     exact Subgroup.inv_mem _ hw
   have hPP : ⁅sec11P R g, sec11P R g⁆ ≤ Subgroup.zpowers d := by
-    refine (Subgroup.commutator_mono hle hle).trans (commutator_closure_le hN ?_)
+    refine (Subgroup.commutator_mono hle hle).trans (commutator_le_of_gens hN ?_)
     intro u hu v hv
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
     rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>

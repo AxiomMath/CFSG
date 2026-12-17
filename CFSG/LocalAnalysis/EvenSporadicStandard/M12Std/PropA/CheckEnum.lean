@@ -118,7 +118,7 @@ theorem Enum.memT_iff {A : Array Table} {S : Set (Perm (Fin n))} (h : Enum n A.t
     memT n A x = true ↔ g ∈ S := by
   rw [memT]
   have hiff := Enum.any_iff_array h (f := tblEq n x) (P := fun g' => g = g')
-    (fun T g' hT => tblEq_iff_eq hx hT)
+    (fun T g' hT => KS.Tbl.tblEq_iff_eq hx hT)
   rw [hiff]
   constructor
   · rintro ⟨g', hg', rfl⟩; exact hg'
@@ -151,7 +151,7 @@ theorem closure_tp_eq {gs : Array Table} {gg : ℕ → Perm (Fin n)}
     (hrep : ∀ l < gs.size, Th.Rep n gs[l]! (gg l)) (hp : ∀ x ∈ gs, permOK n x = true) :
     closure (tp n '' {x | x ∈ gs}) = closure (gg '' {l | l < gs.size}) := by
   have key : ∀ l < gs.size, tp n gs[l]! = gg l := fun l hl =>
-    rep_unique (rep_tp (hp gs[l]! (getElem!_mem_array hl))) (hrep l hl)
+    TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hp gs[l]! (getElem!_mem_array hl))) (hrep l hl)
   apply le_antisymm
   · rw [closure_le]
     rintro _ ⟨x, hx, rfl⟩
@@ -212,37 +212,16 @@ theorem enumP_spec (hn : n < 2 ^ 32) {cap N : ℕ} {gs : Array Table}
       exact List.mem_map.mpr ⟨(mulClosureH n gs cap).1[k]!,
         Array.mem_toList_iff.mpr (getElem!_mem_array hk), tablePerm_eq hrep⟩
 
-private theorem exists_mem_of_forall₂ {E : List Table} {ps : List (Perm (Fin n))}
-    (h : List.Forall₂ (Th.Rep n) E ps) {T : Table} (hT : T ∈ E) : ∃ g ∈ ps, Th.Rep n T g := by
-  induction h with
-  | nil => exact absurd hT (by simp)
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp hT with rfl | hT
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨g, hg, hrep⟩ := ih hT
-      exact ⟨g, List.mem_cons_of_mem _ hg, hrep⟩
-
-private theorem exists_mem_of_forall₂_right {E : List Table} {ps : List (Perm (Fin n))}
-    (h : List.Forall₂ (Th.Rep n) E ps) {g : Perm (Fin n)} (hg : g ∈ ps) :
-    ∃ T ∈ E, Th.Rep n T g := by
-  induction h with
-  | nil => exact absurd hg (by simp)
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp hg with rfl | hg
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨T, hT, hrep⟩ := ih hg
-      exact ⟨T, List.mem_cons_of_mem _ hT, hrep⟩
-
 theorem Enum.mem_of_rep {E : List Table} {S : Set (Perm (Fin n))} (h : Enum n E S) {T : Table}
     (hT : T ∈ E) : ∃ g ∈ S, Th.Rep n T g := by
   obtain ⟨ps, h2, -, hmem⟩ := h
-  obtain ⟨g, hg, hrep⟩ := exists_mem_of_forall₂ h2 hT
+  obtain ⟨g, hg, hrep⟩ := Quasithin.KGC31.exists_rep_of_mem h2 hT
   exact ⟨g, (hmem g).1 hg, hrep⟩
 
 theorem Enum.rep_of_mem {E : List Table} {S : Set (Perm (Fin n))} (h : Enum n E S)
     {g : Perm (Fin n)} (hg : g ∈ S) : ∃ T ∈ E, Th.Rep n T g := by
   obtain ⟨ps, h2, -, hmem⟩ := h
-  exact exists_mem_of_forall₂_right h2 ((hmem g).2 hg)
+  exact Quasithin.KGC31.exists_tab_of_mem h2 ((hmem g).2 hg)
 
 theorem Enum.all_imp_array {A : Array Table} {S : Set (Perm (Fin n))} (h : Enum n A.toList S)
     {f : Table → Bool} {P : Perm (Fin n) → Prop}

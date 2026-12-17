@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeMain
 import CFSG.RankThree.PartTwo.Sec13.K135D1cA
 import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofTools
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -60,7 +62,7 @@ private theorem hasPPlane_central_sl3 {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
   have hcard : Nat.card ρ.ker ≤ 3 :=
     (Nat.card_le_card_of_injective (Subgroup.inclusion hker)
       (Subgroup.inclusion_injective hker)).trans
-      (CFSG.AGLEmbedding.ToralCensus.card_center_sl_three_le F)
+      (sl3_center_card_le F)
   have hpker : ¬ p ∣ Nat.card ρ.ker := by
     intro hdvd
     have hle := Nat.le_of_dvd (Nat.card_pos : 0 < Nat.card ρ.ker) hdvd
@@ -111,7 +113,7 @@ private theorem hasPPlane_comps_G2 {p : ℕ} [hp : Fact p.Prime] (hp7 : 7 ≤ p)
   have hF3 : 3 ≤ Nat.card F := by omega
   have : IsSimpleGroup (adjointGroup .G2 F) :=
     CFSG.Quasithin.H13.isSimpleGroup_adjointGroup_G2 hF3
-  have hq := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+  have hq := GLTheoremA.T263.DX.open_of_native
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card F hF3)
   have : Group.IsPerfect (adjointGroup .G2 F) := ⟨hq.1⟩
   have hnc : ∃ a b : adjointGroup .G2 F, a * b ≠ b * a := by

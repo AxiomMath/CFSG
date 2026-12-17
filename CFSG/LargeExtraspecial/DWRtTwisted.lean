@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.DWRtAbstract
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -96,7 +97,7 @@ theorem not_isTransClass34_graphFixedRootGroup
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C T S
     refine ⟨g * d₀ * g⁻¹, hD.conj_mem g hd₀, ?_⟩
     have hmem : g * d₀ * g⁻¹ ∈ ((g • T : Sylow 2 C) : Subgroup C) := by
-      rw [coe_smul_sylow_eq_map]
+      rw [Glauberman.sylow_smul_subgroup_eq_map_conj]
       exact ⟨d₀, hT (Subgroup.mem_zpowers d₀), rfl⟩
     rw [hg, hS] at hmem
     exact hmem

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import Certificates.Data.CFSGNative.AS91.M24Geom
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -18,15 +19,9 @@ theorem labelClass_eq (l : List ℕ) (f : ℕ → List Bool) (i : ℕ) :
   rw [List.filter_map, List.map_map]
   exact List.map_id _
 
-theorem length_filter_range (k : ℕ) (q : ℕ → Bool) :
-    ((List.range k).filter q).length = ((Finset.range k).filter fun i => q i = true).card := by
-  show _ = Multiset.card (Multiset.filter (fun i => q i = true) (Multiset.range k))
-  rw [Multiset.range, Multiset.filter_coe, Multiset.coe_card]
-  simp
-
 theorem length_filter_range_eq_one {k : ℕ} {q : ℕ → Bool} :
     ((List.range k).filter q).length = 1 ↔ ∃! i, i < k ∧ q i = true := by
-  rw [length_filter_range, Finset.card_eq_one]
+  rw [len_filter_range, Finset.card_eq_one]
   constructor
   · rintro ⟨a, ha⟩
     have hmem : ∀ i, (i < k ∧ q i = true) ↔ i = a := by
@@ -105,7 +100,7 @@ theorem ncard_eq_length_filter {β : Type*} {n : ℕ} {F : ℕ → β}
       exact ⟨p, ⟨hp, (hQ p hp).1 hq⟩, rfl⟩
     · rintro ⟨p, ⟨hp, hb⟩, rfl⟩
       exact ⟨(hP _).2 ⟨p, hp, rfl⟩, (hQ p hp).2 hb⟩
-  rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injOn, length_filter_range]
+  rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injOn, len_filter_range]
   intro p hp p' hp' he
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hp hp'
   exact hinj p hp.1 p' hp'.1 he

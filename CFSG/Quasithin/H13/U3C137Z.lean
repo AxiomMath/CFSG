@@ -82,7 +82,7 @@ theorem centralizer_subgroupOf_eq_bot_of_natural {G : Type} [Group G] {L V : Sub
     rw [mem_subgroupOf] at h3
     have h4 : (show G6.PermMod 6 from (m⁻¹ * ⟨_, hm'⟩ : ↥(FFModel.altDn 6).sec).1) ∈
         Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6 := h3
-    exact B5FinPerm.mem_zpowers_allOnes_iff.1 (mem_inf.1 h4).1
+    exact A6.L13825.mem_zpowers_allOnes.1 (mem_inf.1 h4).1
   have hm1 := d6_fixed_trivial (show G6.PermMod 6 from m.1) (G6.mem_coreMod.1 m.2)
     (hgen _ (Perm.mem_alternatingGroup.2 (by decide)))
     (hgen _ (Perm.mem_alternatingGroup.2 (by decide)))
@@ -91,7 +91,7 @@ theorem centralizer_subgroupOf_eq_bot_of_natural {G : Type} [Group G] {L V : Sub
   have hβu : β u = 1 := by
     rw [← hm, QuotientGroup.eq_one_iff, mem_subgroupOf]
     show (show G6.PermMod 6 from m.1) ∈ Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6
-    exact mem_inf.2 ⟨B5FinPerm.mem_zpowers_allOnes_iff.2 hm1, m.2⟩
+    exact mem_inf.2 ⟨A6.L13825.mem_zpowers_allOnes.2 hm1, m.2⟩
   have := (hβ1 u).1 hβu
   rw [mem_bot] at this
   rw [mem_bot]

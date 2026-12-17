@@ -408,3 +408,25 @@ theorem eq_conj_A1 [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n)
   rw [← hEq, map_map_conj_inv]
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.G2Q8
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.JonesParshall
+open Matrix
+open scoped IsMulCommutative
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem qr_Z1 {z : ↥(cayleyGroup K)} (hz : z ∈ Z1 K) (x : Ix3 → K) : qr z x = 0 := by
+  obtain ⟨v, rfl⟩ := hz
+  conv_lhs => rw [q6_eta x]
+  simp only [qr, g2Act_g2A_uSL, polarQ, q6_apply_inl0, q6_apply_inl1, q6_apply_inl2,
+    q6_apply_inr0, q6_apply_inr1, q6_apply_inr2]
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  linear_combination (x (.inl 0) * x (.inr 0) + x (.inl 1) * x (.inr 1) + x (.inl 2) * x (.inr 2) +
+    v.1 * x (.inl 1) * x (.inr 0) + v.2 * x (.inl 2) * x (.inr 0)) * h2
+
+end CFSG.Quasithin.Vol2.Ch11.G2Q8

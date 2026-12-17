@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5F
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem5D
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_type3_F4 (h331 : Stmt3_3_1_F4) (h615 : Stmt6_1_5_F4)
   obtain ⟨t₀, ht₀T, ht₀⟩ := h.exists_not_lin_T_F4 h331 h615
   have ht₀M : t₀ ∈ ch6MV M V := h.T_le_MV_ch625 ht₀T
   set d := h.det625 ⟨t₀, ht₀M.2⟩ with hd
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 hK
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
   obtain ⟨c, hc0, hcd⟩ : ∃ c : h.data.K, c ≠ 0 ∧ c ≠ d⁻¹ := by
     by_cases h1 : (1 : h.data.K) = d⁻¹
     · exact ⟨ω, hω0, fun h2 => hω1 (h2.trans h1.symm)⟩

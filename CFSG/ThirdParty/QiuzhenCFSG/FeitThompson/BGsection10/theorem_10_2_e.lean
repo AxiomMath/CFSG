@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.theorem_10_2_d
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 namespace CFSG
 end CFSG
@@ -24,13 +25,6 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-public theorem CFSG.section10_not_isCyclic_min_ce :
-    ¬ IsCyclic G := by
-  intro hcyc
-  let : IsCyclic G := hcyc
-  let : CommGroup G := IsCyclic.commGroup
-  exact IsMinCE.not_solvable (G := G) (_root_.Group.isSolvable_of_comm (fun a b : G => mul_comm a b))
-
 private theorem CFSG.section10_maximalSubgroup_ne_bot
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) :
     M ≠ ⊥ := by
@@ -40,7 +34,7 @@ private theorem CFSG.section10_maximalSubgroup_ne_bot
     intro g _hg
     by_cases hgcyc : Subgroup.zpowers g = ⊤
     · exact False.elim <|
-        section10_not_isCyclic_min_ce
+        CFSG.section9_c92_not_isCyclic_min_ce
           ((isCyclic_iff_exists_zpowers_eq_top (α := G)).2 ⟨g, hgcyc⟩)
     · have hzg_eq_M : Subgroup.zpowers g = M :=
         (hM.le_iff_eq hgcyc).mp (by simp [hMbot])
@@ -48,7 +42,7 @@ private theorem CFSG.section10_maximalSubgroup_ne_bot
         simpa [hzg_eq_M] using (Subgroup.mem_zpowers g)
       simpa [hMbot] using hgM
   have hbot_top : (⊥ : Subgroup G) = ⊤ := top_le_iff.mp htop_le_bot
-  exact section10_not_isCyclic_min_ce <| by
+  exact CFSG.section9_c92_not_isCyclic_min_ce <| by
     refine (isCyclic_iff_exists_zpowers_eq_top (α := G)).2 ⟨1, ?_⟩
     simp [hbot_top]
 
@@ -59,7 +53,7 @@ private theorem CFSG.section10_groupRank_le_of_quotient_bot
     groupRank H ≤ groupRank (H ⧸ K) := by
   let e : H ⧸ K ≃* H :=
     (QuotientGroup.quotientMulEquivOfEq hK).trans QuotientGroup.quotientBot
-  exact section10_groupRank_le_of_equiv_pre (R := H ⧸ K) (S := H) e
+  exact CFSG.groupRank_le_of_equiv (R := H ⧸ K) (S := H) e
 
 omit [IsMinCE G] in
 public theorem CFSG.section10_exists_largest_prime_divisor_of_nontrivial
@@ -80,26 +74,6 @@ public theorem CFSG.section10_exists_largest_prime_divisor_of_nontrivial
       Nat.Prime.mem_primeFactors hr hrdvd Nat.card_pos.ne'
     exact Finset.le_max' _ _ hr_mem
 
-omit [IsMinCE G] in
-omit [Finite G] in
-public theorem CFSG.section10_map_subtype_ne_bot_of_ne_bot
-    {M : Subgroup G} {K : Subgroup M} (hK : K ≠ ⊥) :
-    K.map M.subtype ≠ (⊥ : Subgroup G) := by
-  intro hmap
-  have hmap_bot : K.map M.subtype = (⊥ : Subgroup M).map M.subtype := by
-    simpa using hmap
-  exact hK ((Subgroup.map_injective M.subtype_injective) hmap_bot)
-
-public theorem CFSG.section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    (N : Subgroup M) [N.Normal] (hNne : N ≠ ⊥) :
-    Subgroup.normalizer (((N : Subgroup M).map M.subtype : Subgroup G) : Set G) = M := by
-  have hM8 : M ∈ section8MaximalSubgroups G := by
-    simpa [section8MaximalSubgroups, section9MaximalSubgroups] using hM
-  simpa [section8SubgroupInAmbient] using
-    (section8_normalizer_subgroupInAmbient_eq_of_nontrivial_normal_in_maximal
-      (G := G) (M := M) hM8 (K := N) hNne (by infer_instance))
-
 public theorem CFSG.section10_exists_sigma_prime_of_malpha_eq_bot
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
     (hα : section10MalphaSubgroup M = ⊥) :
@@ -110,7 +84,7 @@ public theorem CFSG.section10_exists_sigma_prime_of_malpha_eq_bot
   have hMsolv : Group.IsSolvable M :=
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hMrank : groupRank M ≤ 2 :=
     (section10_groupRank_le_of_quotient_bot
       (H := M) (K := section10MalphaSubgroup M) hα).trans
@@ -202,7 +176,7 @@ public theorem CFSG.section10_exists_sigma_prime_of_malpha_eq_bot
     hqS.trans (Subgroup.card_subgroup_dvd_card (S : Subgroup M))
   have hnorm_eq :
       Subgroup.normalizer (((S : Subgroup M).map M.subtype : Subgroup G) : Set G) = M :=
-    section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot hM
+    CFSG.section9_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot hM
       (S : Subgroup M) hSne
   refine ⟨q, ?_, hqM⟩
   refine ⟨?_, S, ?_⟩
@@ -237,47 +211,6 @@ private theorem CFSG.section10_msigmaSubgroup_ne_bot_of_mem_sigma
     exact q.property.not_dvd_one (by simpa [hcardK] using hqK)
   · exact False.elim (hq_not_index hqidx)
 
-public theorem CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_groupRank_pre
-    {R : Type*} [Group R] [Finite R] (hrank : 2 ≤ groupRank R) :
-    ∃ q : Nat.Primes, ∃ A : Subgroup R,
-      IsPGroup q.val A ∧ IsMulCommutative A ∧ 2 ≤ generatorRank A := by
-  let S : Set ℕ := {n : ℕ | ∃ q : ℕ, Nat.Prime q ∧ n ≤ primeRank q R}
-  have hrank' : 1 < sSup S := by
-    exact lt_of_lt_of_le (by decide : 1 < 2) (by simpa [groupRank, S] using hrank)
-  have hSbdd : BddAbove S := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨q, _hqprime, hnq⟩
-    exact hnq.trans (section10_primeRank_le_natCard_pre (q := q) R)
-  have hSnonempty : S.Nonempty := by
-    by_contra hS
-    have hSempty : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hS
-    have : ¬ 1 < sSup S := by simp [hSempty]
-    exact this hrank'
-  have hsSup_mem : sSup S ∈ S := Nat.sSup_mem hSnonempty hSbdd
-  rcases hsSup_mem with ⟨q, hqprime, hsSup_le⟩
-  have hqrank : 1 < primeRank q R := lt_of_lt_of_le hrank' hsSup_le
-  let T : Set ℕ :=
-    {n : ℕ | ∃ A : Subgroup R, IsPGroup q A ∧ IsMulCommutative A ∧
-      n ≤ generatorRank A}
-  have hqrank' : 1 < sSup T := by
-    simpa [primeRank, T] using hqrank
-  have hTbdd : BddAbove T := by
-    refine ⟨Nat.card R, ?_⟩
-    intro n hn
-    rcases hn with ⟨A, _hAq, _hAcomm, hnA⟩
-    exact hnA.trans <|
-      (section10_generatorRank_le_natCard_pre A).trans (Subgroup.card_le_card_group A)
-  have hTnonempty : T.Nonempty := by
-    by_contra hT
-    have hTempty : T = ∅ := Set.not_nonempty_iff_eq_empty.mp hT
-    have : ¬ 1 < sSup T := by simp [hTempty]
-    exact this hqrank'
-  have htSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
-  rcases htSup_mem with ⟨A, hAq, hAcomm, htSup_le⟩
-  exact ⟨⟨q, hqprime⟩, A, hAq, hAcomm,
-    Nat.succ_le_of_lt (lt_of_lt_of_le hqrank' htSup_le)⟩
-
 /-- Theorem 10.2(e). -/
 public theorem CFSG.theorem_10_2_e
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) :
@@ -289,14 +222,14 @@ public theorem CFSG.theorem_10_2_e
     have hKne : section10MsigmaSubgroup M ≠ ⊥ :=
       section10_msigmaSubgroup_ne_bot_of_mem_sigma hM hqσ hqM
     simpa [section10Msigma] using
-      section10_map_subtype_ne_bot_of_ne_bot (M := M)
-        (K := section10MsigmaSubgroup M) hKne
+      CFSG.map_subtype_ne_bot_of_ne_bot (L := M)
+        (U := section10MsigmaSubgroup M) hKne
   · have hKne : section10MsigmaSubgroup M ≠ ⊥ := by
       intro hσbot
       exact hα <| le_bot_iff.mp <|
         (section10_malphaSubgroup_le_msigmaSubgroup hM).trans (le_of_eq hσbot)
     simpa [section10Msigma] using
-      section10_map_subtype_ne_bot_of_ne_bot (M := M)
-        (K := section10MsigmaSubgroup M) hKne
+      CFSG.map_subtype_ne_bot_of_ne_bot (L := M)
+        (U := section10MsigmaSubgroup M) hKne
 
 end Section10

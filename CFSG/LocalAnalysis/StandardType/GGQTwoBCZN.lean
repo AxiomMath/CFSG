@@ -5,6 +5,8 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.NormNum
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,23 +14,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private lemma ggQ2xN_ztri (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = -1 := by
-  have hval := ZMod.val_lt a
-  have ha : a = (a.val : ZMod 3) := (ZMod.natCast_zmod_val a).symm
-  interval_cases a.val
-  · left; rw [ha]; decide
-  · right; left; rw [ha]; decide
-  · right; right; rw [ha]; decide
-
-private lemma ggQ2xN_dot_self_eq_wt {n : ℕ} (v : GGBCV n) :
-    v ⬝ᵥ v = (ggBCWt v : ZMod 3) := by
-  rw [ggBCWt, dotProduct]
-  rw [← Finset.sum_boole (fun i => v i ≠ 0) Finset.univ]
-  apply Finset.sum_congr rfl
-  intro i _
-  rcases ggQ2xN_ztri (v i) with h | h | h <;> rw [h] <;> decide
-
-private lemma ggQ2xN_wt_eq_zero_iff {n : ℕ} (v : GGBCV n) : ggBCWt v = 0 ↔ v = 0 := by
+public lemma ggQ2xN_wt_eq_zero_iff {n : ℕ} (v : GGBCV n) : ggBCWt v = 0 ↔ v = 0 := by
   rw [ggBCWt, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   constructor
   · intro h
@@ -51,18 +37,18 @@ private lemma ggQ2xN_refl_apply {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) 
   change v - ((2 / (c ⬝ᵥ c)) * (ggBCDot c v)) • c = v + ((c ⬝ᵥ v) * (c ⬝ᵥ c)) • c
   rw [hdot]
   have hsq : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := by
-    rcases ggQ2xN_ztri (c ⬝ᵥ c) with h | h | h
+    rcases zmod_three_cases (c ⬝ᵥ c) with h | h | h
     · exact absurd h hc
     · rw [h]; decide
     · rw [h]; decide
   have hcoef : (2 / (c ⬝ᵥ c)) * (c ⬝ᵥ v) = -((c ⬝ᵥ v) * (c ⬝ᵥ c)) := by
     rw [div_eq_mul_inv, inv_eq_of_mul_eq_one_left hsq]
-    rcases ggQ2xN_ztri (c ⬝ᵥ c) with hX | hX | hX
+    rcases zmod_three_cases (c ⬝ᵥ c) with hX | hX | hX
     · exact absurd hX hc
     · rw [hX]
-      rcases ggQ2xN_ztri (c ⬝ᵥ v) with hY | hY | hY <;> rw [hY] <;> decide
+      rcases zmod_three_cases (c ⬝ᵥ v) with hY | hY | hY <;> rw [hY] <;> decide
     · rw [hX]
-      rcases ggQ2xN_ztri (c ⬝ᵥ v) with hY | hY | hY <;> rw [hY] <;> decide
+      rcases zmod_three_cases (c ⬝ᵥ v) with hY | hY | hY <;> rw [hY] <;> decide
   rw [hcoef, show (-((c ⬝ᵥ v) * (c ⬝ᵥ c))) • c =
       -(((c ⬝ᵥ v) * (c ⬝ᵥ c)) • c) from neg_smul _ _]
   abel
@@ -74,22 +60,6 @@ private lemma ggQ2xN_sum_single {n : ℕ} (i : Fin n) (a : ZMod 3) :
   · intro j _ hj; rw [Pi.single_eq_of_ne hj]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-private lemma ggQ2xN_wt_single_one {n : ℕ} (i : Fin n) :
-    ggBCWt (Pi.single i (1 : ZMod 3) : GGBCV n) = 1 := by
-  rw [ggBCWt]
-  have h : (Finset.univ.filter fun j => (Pi.single i (1 : ZMod 3) : GGBCV n) j ≠ 0) = {i} := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro hj
-      by_contra hji
-      rw [Pi.single_eq_of_ne hji] at hj
-      exact hj rfl
-    · intro hji
-      rw [hji, Pi.single_eq_same]
-      exact one_ne_zero
-  rw [h, Finset.card_singleton]
-
 private lemma ggQ2xN_single_one_dot_self {n : ℕ} (i : Fin n) :
     (Pi.single i (1 : ZMod 3) : GGBCV n) ⬝ᵥ Pi.single i 1 ≠ 0 := by
   rw [single_dotProduct, Pi.single_eq_same, one_mul]
@@ -97,7 +67,7 @@ private lemma ggQ2xN_single_one_dot_self {n : ℕ} (i : Fin n) :
 
 private lemma ggQ2xN_single_one_mem_roots {n : ℕ} (i : Fin n) :
     (Pi.single i (1 : ZMod 3) : GGBCV n) ∈ ggBCRoots n := by
-  rw [ggBCRoots, Set.mem_ofPred_eq, ggQ2xN_wt_single_one]
+  rw [ggBCRoots, Set.mem_ofPred_eq, ggQ2x_wt_single]
   norm_num
 
 private noncomputable def ggQ2xN_flip {n : ℕ} (i : Fin n) (v : GGBCV n) : GGBCV n :=
@@ -112,7 +82,7 @@ private lemma ggQ2xN_flip_apply {n : ℕ} (i : Fin n) (v : GGBCV n) :
 private lemma ggQ2xN_flip_apply_self {n : ℕ} (i : Fin n) (v : GGBCV n) :
     ggQ2xN_flip i v i = - v i := by
   rw [ggQ2xN_flip_apply, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-  rcases ggQ2xN_ztri (v i) with h | h | h <;> rw [h] <;> decide
+  rcases zmod_three_cases (v i) with h | h | h <;> rw [h] <;> decide
 
 private lemma ggQ2xN_flip_apply_of_ne {n : ℕ} (i j : Fin n) (hij : j ≠ i) (v : GGBCV n) :
     ggQ2xN_flip i v j = v j := by
@@ -167,7 +137,7 @@ private lemma ggQ2xN_wt_diff {n : ℕ} (i m : Fin n) (him : i ≠ m) :
       · rw [Pi.single_eq_of_ne (Ne.symm him), Pi.single_eq_same]; decide
   rw [h, Finset.card_insert_of_notMem (by simp [him]), Finset.card_singleton]
 
-private lemma ggQ2xN_sum_diff {n : ℕ} (i m : Fin n) (him : i ≠ m) :
+public lemma ggQ2xN_sum_diff {n : ℕ} (i m : Fin n) (him : i ≠ m) :
     ∑ j, ((Pi.single i (1 : ZMod 3) : GGBCV n) - (Pi.single m (1 : ZMod 3) : GGBCV n)) j = 0 := by
   have h : ((Pi.single i (1 : ZMod 3) : GGBCV n) - (Pi.single m (1 : ZMod 3) : GGBCV n)) =
       (Pi.single i (1 : ZMod 3) : GGBCV n) + (Pi.single m (-1) : GGBCV n) := by
@@ -182,11 +152,6 @@ private lemma ggQ2xN_sum_diff {n : ℕ} (i m : Fin n) (him : i ≠ m) :
   simp only [Pi.add_apply]
   rw [Finset.sum_add_distrib, ggQ2xN_sum_single, ggQ2xN_sum_single]
   decide
-
-private lemma ggQ2xN_dot_diff {n : ℕ} (z : GGBCV n) (i m : Fin n) :
-    z ⬝ᵥ ((Pi.single i (1 : ZMod 3) : GGBCV n) -
-      (Pi.single m (1 : ZMod 3) : GGBCV n)) = z i - z m := by
-  rw [dotProduct_sub, dotProduct_single_one, dotProduct_single_one]
 
 private lemma ggQ2xN_wt_refl_ge {n : ℕ} (z : GGBCV n) (hz : z ⬝ᵥ z ≠ 0) (i m : Fin n)
     (him : i ≠ m) (hi : z i ≠ 0) (hm : z m = 0) :
@@ -292,7 +257,7 @@ private lemma ggQ2xN_partA {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
     · omega
     · exfalso
       have h3z : ((3 : ℕ) : ZMod 3) = 0 := by decide
-      exact hZ0 z hz (by rw [ggQ2xN_dot_self_eq_wt]; simpa [h3] using h3z)
+      exact hZ0 z hz (by rw [ggQ2x_dot_self_eq_wt]; simpa [h3] using h3z)
   by_cases hfull : ∀ k, z k ≠ 0
   · have : NeZero n := ⟨by omega⟩
     have hfullWt : ggBCWt z = n := by
@@ -304,7 +269,7 @@ private lemma ggQ2xN_partA {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
       rw [h, Finset.card_univ, Fintype.card_fin]
     have hn3 : (n : ZMod 3) ≠ 0 := by
       have h0 := hZ0 z hz
-      rw [ggQ2xN_dot_self_eq_wt, hfullWt] at h0
+      rw [ggQ2x_dot_self_eq_wt, hfullWt] at h0
       exact h0
     have hne : ∃ i j, z i ≠ z j := by
       by_contra h
@@ -321,7 +286,7 @@ private lemma ggQ2xN_partA {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
     obtain ⟨i, j, hzij⟩ := hne
     have hsign : ∀ k, z k = 1 ∨ z k = -1 := by
       intro k
-      rcases ggQ2xN_ztri (z k) with h0 | h1 | h1
+      rcases zmod_three_cases (z k) with h0 | h1 | h1
       · exact absurd h0 (hfull k)
       · exact Or.inl h1
       · exact Or.inr h1
@@ -389,7 +354,7 @@ private lemma ggQ2xN_partB {n : ℕ} (Z : Set (GGBCV n))
     omega
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hcard
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
-  rcases ggQ2xN_ztri (∑ k, z k) with hs | hs | hs
+  rcases zmod_three_cases (∑ k, z k) with hs | hs | hs
   · exact ⟨z, hz, hs, rfl⟩
   · by_cases hneg : ∃ k, z k = -1
     · obtain ⟨k, hk⟩ := hneg
@@ -397,12 +362,12 @@ private lemma ggQ2xN_partB {n : ℕ} (Z : Set (GGBCV n))
         ggQ2xN_flip_wt k z⟩
       rw [ggQ2xN_flip_sum, hs, hk]; decide
     · have hzi : z i = 1 := by
-        rcases ggQ2xN_ztri (z i) with h0 | h1 | h1
+        rcases zmod_three_cases (z i) with h0 | h1 | h1
         · exact absurd h0 hi
         · exact h1
         · exact absurd h1 (fun hh => hneg ⟨i, hh⟩)
       have hzj : z j = 1 := by
-        rcases ggQ2xN_ztri (z j) with h0 | h1 | h1
+        rcases zmod_three_cases (z j) with h0 | h1 | h1
         · exact absurd h0 hj
         · exact h1
         · exact absurd h1 (fun hh => hneg ⟨j, hh⟩)
@@ -418,12 +383,12 @@ private lemma ggQ2xN_partB {n : ℕ} (Z : Set (GGBCV n))
         ggQ2xN_flip_wt k z⟩
       rw [ggQ2xN_flip_sum, hs, hk]; decide
     · have hzi : z i = -1 := by
-        rcases ggQ2xN_ztri (z i) with h0 | h1 | h1
+        rcases zmod_three_cases (z i) with h0 | h1 | h1
         · exact absurd h0 hi
         · exact absurd h1 (fun hh => hpos ⟨i, hh⟩)
         · exact h1
       have hzj : z j = -1 := by
-        rcases ggQ2xN_ztri (z j) with h0 | h1 | h1
+        rcases zmod_three_cases (z j) with h0 | h1 | h1
         · exact absurd h0 hj
         · exact absurd h1 (fun hh => hpos ⟨j, hh⟩)
         · exact h1

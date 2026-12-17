@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.E8
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.ExcFG
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.TrialityD4
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.TwistedE6
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -22,7 +24,7 @@ theorem exceptionalTowers : ExceptionalTowers where
   sporadic := fun s p hp hp2 =>
     outTowerAt_of_not_dvd_card_outer hp
       (CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s p hp hp2)
+        RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s p hp hp2)
   lie := by
     rintro ⟨d, hv⟩ hd p hp hp2
     have : Fact p.Prime := ⟨hp⟩
@@ -45,7 +47,7 @@ theorem exceptionalTowers : ExceptionalTowers where
         (CFSG.TauCetiBridge.Even.chevalleyBridgesAll).f4 q hv
       exact OutTowerAt.of_mulEquiv e (outTowerAt_of_outerComm (outerComm_adjoint_F4 F))
     | G2 q =>
-      obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_adjoint_card
+      obtain ⟨F, _, _, hF, ⟨e⟩⟩ := RankThree.PartOne.SLB4A.exists_equiv_adjointGroup
         (CFSG.TauCetiBridge.Even.chevalleyBridgesAll).g2 q hv
       have h3 : 3 ≤ Nat.card F := by
         rw [hF]

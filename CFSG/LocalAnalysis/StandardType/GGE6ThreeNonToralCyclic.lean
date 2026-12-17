@@ -200,7 +200,7 @@ theorem normFun_mem_closedIdentityComponent
       change (sT : ModGL .E6 L) * (n * sT * n⁻¹) *
         (n ^ 2 * sT * (n ^ 2)⁻¹) ∈ _
       rw [← heval sT]
-      refine ⟨CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+      refine ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (normFun φ sT).property, ?_⟩
       change ((normFun φ sT : torusGroup .E6 L) : ModGL .E6 L) ∈
         Subgroup.centralizer (E : Set (ModGL .E6 L))
@@ -235,7 +235,7 @@ private theorem normFun_exists_pow_roots
   let c' : ModGL .E6 L := (normFun (normPhi n (hEM hnE)) Sm : torusGroup .E6 L)
   have hc'T : c' ∈ torusGroup .E6 L := (normFun (normPhi n (hEM hnE)) Sm).2
   have hc'G : c' ∈ adjointGroup .E6 L :=
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hc'T
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hc'T
   have hc'comm : ∀ e ∈ E, c' * e = e * c' :=
     normFun_commutes_E hEM hE hEA hnE hnρ hAeq hTcomm Sm
   refine ⟨c', hc'G, hc'comm, ?_⟩
@@ -800,12 +800,6 @@ private theorem modelHomE6_modelVec (v : Fin 3 → ZMod 3) (m : ZMod 3) :
     (coxeterSystem .E6).wordProd (List.replicate m.val wordE6C).flatten
   rw [← CFSG.StandardType.TableBExc.wordProd_replicate]
 
-theorem modelHomE6_inl_single_one (i : Fin 3) : modelHomE6
-    (SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single i 1))) = gE6 i := by
-  rw [modelHomE6_inl]
-  congr 1
-  fin_cases i <;> rfl
-
 theorem modelHomE6_inl_single_two (i : Fin 3) : modelHomE6
     (SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single i 2))) = (gE6 i)⁻¹ := by
   rw [modelHomE6_inl]
@@ -927,7 +921,7 @@ private theorem rootChar_three_smul_eq_one {L : Type} [Field L] {a : WeylGroup .
     (hβ : β + a • β + a • (a • β) = 0)
     (hrootfix : ∀ lam : Fin Tag.E6.rank → ℤ, rootChar u (a • lam) = rootChar u lam) :
     rootChar u ((3 : ℤ) • β) = 1 := by
-  rw [rootChar_zsmul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
   have h := congrArg (rootChar u) hβ
   rw [rootChar_add, rootChar_add, rootChar_zero] at h
   have h2 : rootChar u (a • (a • β)) = rootChar u β :=
@@ -940,7 +934,7 @@ private theorem rootChar_three_smul_eq_zeta {L : Type} [Field L]
     {x : Fin Tag.E6.rank → ZMod 3} {β : Fin Tag.E6.rank → ℤ}
     (hu3 : u ^ 3 = zetaVec ζ hζ x) :
     rootChar u ((3 : ℤ) • β) = rootChar (zetaVec ζ hζ x) β := by
-  rw [rootChar_zsmul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
   rw [← rootChar_pow u 3 β, hu3]
 
 private theorem form_eq_zero_of_torus_root
@@ -1079,13 +1073,6 @@ private theorem mem_of_set
     exact ht3.trans (hdt.symm.trans hxd)
   exact ⟨x, hxfix, hxd, form_eq_zero_of_torus_root hEM hnE hnρ hζo hζ hβ htcomm hv hv3⟩
 
-private theorem adAct_zero_E6 (a : WeylGroup .E6) :
-    adAct .E6 3 a (0 : Fin Tag.E6.rank → ZMod 3) = 0 := by
-  have h := NoOffRest.adAct_add (τ := .E6) (p := 3) a
-    (0 : Fin Tag.E6.rank → ZMod 3) (0 : Fin Tag.E6.rank → ZMod 3)
-  have h' : adAct .E6 3 a 0 = adAct .E6 3 a 0 + adAct .E6 3 a 0 := by simpa using h
-  exact (add_left_cancel h').symm
-
 private def fixSubmodule (A : Subgroup (WeylGroup .E6)) :
     Submodule (ZMod 3) (Fin Tag.E6.rank → ZMod 3) where
   carrier := {x | ∀ a ∈ A, adAct .E6 3 a x = x}
@@ -1095,7 +1082,7 @@ private def fixSubmodule (A : Subgroup (WeylGroup .E6)) :
     rw [NoOffRest.adAct_add, hx a ha, hy a ha]
   zero_mem' := by
     intro a ha
-    exact adAct_zero_E6 a
+    exact adAct_zero a
   smul_mem' := by
     intro c x hx a ha
     change adAct .E6 3 a (c • x) = c • x
@@ -1165,13 +1152,6 @@ private theorem card_betaHom_ker
   rw [hV, hquot] at hcard
   have h9 : Nat.card f.ker = 9 := by omega
   simpa [f] using h9
-
-private theorem exists_zeta_order_three {L : Type} [Field L] [IsAlgClosed L]
-    (hL : ringChar L ≠ 3) : ∃ ζ : Lˣ, orderOf ζ = 3 ∧ ζ ^ 3 = 1 := by
-  have h3L : (3 : L) ≠ 0 :=
-    CharP.cast_ne_zero_of_ne_of_prime L (p := ringChar L) Nat.prime_three hL
-  obtain ⟨ζ, hζo⟩ := CFSG.exists_unit_orderOf_eq_of_isAlgClosed (k := L) (n := 3) h3L
-  exact ⟨ζ, hζo, hζo ▸ pow_orderOf_eq_one ζ⟩
 
 private theorem modelData_of_generator
     {L : Type} [Field L]
@@ -1299,7 +1279,7 @@ theorem encard_le_nine
   classical
   obtain ⟨A, hAcard, hEA, hAS', hA, hAne, hAgA, n, hnE, a, hnρ, hAeq, ha3, ha1,
     haine, hainv⟩ := exists_weylGenerator hEM hE hET hAS hAg hA3
-  obtain ⟨ζ, hζo, hζ⟩ := exists_zeta_order_three hL
+  obtain ⟨ζ, hζo, hζ⟩ := exists_zeta hL
   obtain ⟨y, β, x0, hya, hy3, hy1, hβ, hx0, hdot⟩ :=
     modelData_of_generator hEM hAS hnE hnρ ha3 ha1 haine hainv
   have hx0V : x0 ∈ fixSubmodule A := fixed_of_zpowers_gen hAeq ha3 hx0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestTorus
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -35,7 +36,7 @@ theorem ggLAut_mk_self (k : K) :
   induction q using QuotientGroup.induction_on with
   | H l =>
     have h : (K.normalizerMonoidHom ⟨(k : G), Subgroup.le_normalizer k.2⟩ l : K) =
-        k * l * k⁻¹ := Subtype.ext (by rw [normalizerMonoidHom_coe]; simp)
+        k * l * k⁻¹ := Subtype.ext (by rw [nmh_coe]; simp)
     rw [ggLAut_apply, h, MulAut.conj_apply]
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_inv]
 
@@ -137,7 +138,7 @@ theorem GGL45Config.torusAbPow_of_coprime (hraw : GGRawInnFieldInput)
       show (a : MulAut R) * b = b * a
       rw [← hab, ← hbb, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb₁.1 hb₂.1)
+      exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb₁.1 hb₂.1)
     · obtain ⟨b, hb, hbN, rfl⟩ := hmemE e he
       have h1 : (⟨b, hbN⟩ : Subgroup.normalizer (K : Set G)) ^ p = 1 :=
         Subtype.ext (by simpa using hcfg.isElemAbelian.2 b hb.1)
@@ -151,7 +152,7 @@ theorem GGL45Config.torusAbPow_of_coprime (hraw : GGRawInnFieldInput)
     obtain ⟨b, hb, hbN, rfl⟩ := hmemE e he
     rw [hψ, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb.1
+    exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb.1
       (inv_mem hcfg.x_mem))
   have hH2 : ∀ r : R, MulAut.conj r ^ p = 1 →
       (∀ e ∈ E, MulAut.conj r * e = e * MulAut.conj r) →

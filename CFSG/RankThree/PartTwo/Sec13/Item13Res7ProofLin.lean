@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofAct
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofGL
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofLinAlg
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,19 +81,15 @@ theorem frattiniLinN_mul_comm [IsElementaryAbelian p (D ⧸ frattini D)]
     frattiniLinN p D n * frattiniLinN p D n' = frattiniLinN p D n' * frattiniLinN p D n := by
   rw [← map_mul, ← map_mul, show n * n' = n' * n from Subtype.ext h]
 
-theorem mul_self_eq_one_of_orderOf {M : Type*} [Monoid M] {x : M} (h : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← sq, ← h, pow_orderOf_eq_one]
-
 omit [Finite G] in
 theorem orderOf_mul_eq_two {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 2) (hne : x ≠ y)
     (hc : x * y = y * x) : orderOf (x * y) = 2 := by
   refine orderOf_eq_prime ?_ ?_
-  · rw [sq, mul_assoc, ← mul_assoc y x y, ← hc, mul_assoc, mul_self_eq_one_of_orderOf hy,
-      mul_one, mul_self_eq_one_of_orderOf hx]
+  · rw [sq, mul_assoc, ← mul_assoc y x y, ← hc, mul_assoc, sq_of_order_two hy,
+      mul_one, sq_of_order_two hx]
   · intro h
     apply hne
-    have hy1 := mul_self_eq_one_of_orderOf hy
+    have hy1 := sq_of_order_two hy
     calc x = x * (y * y) := by rw [hy1, mul_one]
       _ = (x * y) * y := by rw [mul_assoc]
       _ = y := by rw [h, one_mul]
@@ -109,9 +107,9 @@ theorem false_of_four_group (hD : DData p D) {f₁ f₂ : G}
   have h₃N : f₁ * f₂ ∈ Subgroup.normalizer (D : Set G) := mul_mem h₁N h₂N
   have ho₃ := orderOf_mul_eq_two ho₁ ho₂ hne hc
   have hA : ρ n₁ * ρ n₁ = 1 := by
-    rw [← map_mul, show n₁ * n₁ = 1 from Subtype.ext (mul_self_eq_one_of_orderOf ho₁), map_one]
+    rw [← map_mul, show n₁ * n₁ = 1 from Subtype.ext (sq_of_order_two ho₁), map_one]
   have hB : ρ n₂ * ρ n₂ = 1 := by
-    rw [← map_mul, show n₂ * n₂ = 1 from Subtype.ext (mul_self_eq_one_of_orderOf ho₂), map_one]
+    rw [← map_mul, show n₂ * n₂ = 1 from Subtype.ext (sq_of_order_two ho₂), map_one]
   have hAB : ρ n₁ * ρ n₂ = ρ n₂ * ρ n₁ := frattiniLinN_mul_comm hc
   have hn₃ : ρ ⟨f₁ * f₂, h₃N⟩ = ρ n₁ * ρ n₂ := by rw [← map_mul]; rfl
   set ρY := ρ.comp (Subgroup.inclusion hYN) with hρY
@@ -161,14 +159,14 @@ theorem false_of_quaternion (hD : DData p D) {z i j e : G}
   obtain ⟨a, b, hab⟩ := ZMod.sq_add_sq p (-1)
   have hq : QuatData (ρ nz) (ρ ni) (ρ nj) (ρ ne) a b :=
     { zz := by
-        rw [← map_mul, show nz * nz = 1 from Subtype.ext (mul_self_eq_one_of_orderOf hz),
+        rw [← map_mul, show nz * nz = 1 from Subtype.ext (sq_of_order_two hz),
           map_one]
       ii := by rw [← map_mul, show ni * ni = nz from Subtype.ext hii]
       jj := by rw [← map_mul, show nj * nj = nz from Subtype.ext hjj]
       ij := by
         rw [← map_mul, ← map_mul, ← map_mul, show ni * nj = nz * (nj * ni) from Subtype.ext hij]
       ee := by
-        rw [← map_mul, show ne * ne = 1 from Subtype.ext (mul_self_eq_one_of_orderOf he),
+        rw [← map_mul, show ne * ne = 1 from Subtype.ext (sq_of_order_two he),
           map_one]
       ez := frattiniLinN_mul_comm hez
       ab := hab }

@@ -9,6 +9,14 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1113b
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -49,7 +57,7 @@ theorem le_centBar_of_ne {X L J : Subgroup G} (hL : GLAPComponent 3 X L)
   have hjX : j ∈ X := hJ.1 hj
   have hjs : (⟨j, hjX⟩ : ↥X) ∈ J.subgroupOf X := Subgroup.mem_subgroupOf.2 hj
   have hjN : j ∈ Subgroup.normalizer (L : Set G) :=
-    Inputs1114.mem_normalizer_of_subgroupOf hL.1 (n := ⟨j, hjX⟩) (hn2 hjs)
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hL.1 (d := ⟨j, hjX⟩) (hn2 hjs)
   refine Inputs1114.mem_centBar_iff_forall.2 ⟨hjX, hjN, fun l hl => ?_⟩
   have hls : (⟨l, hL.1 hl⟩ : ↥X) ∈ L.subgroupOf X := Subgroup.mem_subgroupOf.2 hl
   have h1 := hcomm (Subgroup.commutator_mem_commutator hjs hls)
@@ -97,13 +105,13 @@ theorem rank_bound {n : ℕ} {K Q₁ Q₂ : Subgroup G} {a : G}
     have hz2 : z ∈ Q₂ ⊓ K := Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hz).2, hT.Q₁K (Subgroup.mem_inf.1 hz).1⟩
     rw [h2] at hz2
     exact hz2
-  have hcard := CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute hT.comm hdisj
-  obtain ⟨k₁, hk₁⟩ := exists_card_eq_pow (Lemma118T.isPGroup_of_isElemAbelian hT.Q₁ab)
-  obtain ⟨k₂, hk₂⟩ := exists_card_eq_pow (Lemma118T.isPGroup_of_isElemAbelian hT.Q₂ab)
+  have hcard := card_sup_of_comm hT.comm hdisj
+  obtain ⟨k₁, hk₁⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hT.Q₁ab)
+  obtain ⟨k₂, hk₂⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hT.Q₂ab)
   have hr₁ : CFSG.Open.pRank 3 Q₁ = k₁ := Lemma118T.pRank_eq_of_isElemAbelian_card hT.Q₁ab hk₁
   have hr₂ : CFSG.Open.pRank 3 Q₂ = k₂ := Lemma118T.pRank_eq_of_isElemAbelian_card hT.Q₂ab hk₂
   have hQab : IsElemAbelian 3 (Q₁ ⊔ Q₂) := by
-    refine isElemAbelian_sup_of_commute hT.Q₁ab hT.Q₂ab ?_
+    refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hT.Q₁ab hT.Q₂ab ?_
     exact fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => (hT.comm x hx y hy).symm
   have hr : CFSG.Open.pRank 3 (Q₁ ⊔ Q₂) = k₁ + k₂ :=
     Lemma118T.pRank_eq_of_isElemAbelian_card hQab (by rw [hcard, hk₁, hk₂, pow_add])
@@ -119,7 +127,7 @@ theorem rank_bound {n : ℕ} {K Q₁ Q₂ : Subgroup G} {a : G}
   have hn3 : 3 ≤ n / 3 := by omega
   refine ⟨by omega, fun U hUC hU => ?_⟩
   have hUr := hT.Q₂max U hUC hU
-  obtain ⟨k, hk⟩ := exists_card_eq_pow (Lemma118T.isPGroup_of_isElemAbelian hU)
+  obtain ⟨k, hk⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU)
   have hUr' : CFSG.Open.pRank 3 U = k := Lemma118T.pRank_eq_of_isElemAbelian_card hU hk
   have hk1 : k ≤ 1 := by omega
   rw [hk]
@@ -154,7 +162,7 @@ theorem faithful_A0 {E A K : Subgroup G} {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) 
   by_contra hx1
   have ha3 : a ^ 3 = 1 := hAel.2 a ha
   have hx3 : x ^ 3 = 1 := hAel.2 x hx.2
-  have haN : a ∈ Subgroup.normalizer (K : Set G) := Lemma1112b.mem_normalizer_of_central hKa
+  have haN : a ∈ Subgroup.normalizer (K : Set G) := normalizer_of_commute hKa
   have hac : a ∈ centBar 3 ⊤ K := Lemma1112b.mem_centBar_top_of_central haN hKa
   have hza : Subgroup.zpowers a ≤ A ⊓ centBar 3 ⊤ K :=
     Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨ha, hac⟩)
@@ -215,13 +223,13 @@ theorem mem_A0_of_central (h1112 : Lemma1112Statement) (h104ii : Lemma104_iiStat
   have hz1 : z ≠ 1 := fun h1 => hzA0 (h1 ▸ (E ⊓ A).one_mem)
   obtain ⟨⟨-, hCa⟩, -, hconj⟩ := h1112 h
   have hIE : IsEkIn 3 1 A (Subgroup.zpowers z) :=
-    ⟨Subgroup.zpowers_le.2 hzA, CFSG.Open.isElemAbelian_zpowers hz3, by
+    ⟨Subgroup.zpowers_le.2 hzA, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3, by
       rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1]; norm_num⟩
   obtain ⟨g, hg⟩ := (hconj _ hIE).1 fun hle => hzA0 (Subgroup.zpowers_le.1 hle)
   have hCz : Cg z = GLBConj g (Cg a) := by
-    rw [Lemma1114.glbConj_centralizer_singleton]
-    exact (Lemma1114.centralizer_singleton_eq_of_zpowers_eq
-      ((Lemma1114.glbConj_zpowers g a).symm.trans hg)).symm
+    rw [HardMathSupport.Solomon.UniquenessMaximal.gLBConj_centralizer_singleton]
+    exact (centralizer_singleton_eq_of_zpowers_eq
+      ((Lemma1112b.glbConj_zpowers g a).symm.trans hg)).symm
   have hrCz : CFSG.Open.pRank 3 (Cg z) = 3 := by
     rw [hCz, Lemma118T.pRank_gLBConj' (by norm_num)]
     exact hCa
@@ -231,7 +239,7 @@ theorem mem_A0_of_central (h1112 : Lemma1112Statement) (h104ii : Lemma104_iiStat
   have hBr : CFSG.Open.pRank 3 B = GLATwoLocalRank 3 G :=
     Lemma118T.pRank_eq_of_isElemAbelian_card hBab hBcard
   obtain ⟨y, -, hy⟩ := exists_conj_le_of_isSylowIn hR hBM
-    (Lemma118T.isPGroup_of_isElemAbelian hBab)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBab)
   have hBy : GLBConj y B ≤ R := by
     intro x hx
     have hx' := (mem_gLBConj).1 hx
@@ -280,7 +288,7 @@ theorem exists_A0_mem_layer (h1112 : Lemma1112Statement) (h104ii : Lemma104_iiSt
     rw [hx₀, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
   have hAM : A ≤ M := h.pair.1.2.1.1.1.1
   have hAel : IsElemAbelian 3 A := h.pair.1.2.1.1.1.2.1
-  obtain ⟨R, hR, hAR⟩ := Lemma1112b.exists_isSylowIn_ge hAM (Lemma118T.isPGroup_of_isElemAbelian hAel)
+  obtain ⟨R, hR, hAR⟩ := Lemma135.sylow_above3 hAM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hx₀p : IsPGroup 3 (Subgroup.zpowers x₀) := by
     rw [IsPGroup.iff_card, Nat.card_zpowers, hx₀3]
     exact ⟨1, by norm_num⟩
@@ -456,7 +464,7 @@ theorem exists_lift_of_coprime (N : Subgroup Y) [N.Normal] (hN : Nat.Coprime 3 (
   set π := QuotientGroup.mk' N with hπ
   set P : Subgroup Y := H ⊓ T'.comap π with hP
   have hSP : S ≤ P := le_inf hSH (fun s hs => hST ⟨s, hs, rfl⟩)
-  obtain ⟨T, hT, hST'⟩ := Lemma1112b.exists_isSylowIn_ge hSP hS3
+  obtain ⟨T, hT, hST'⟩ := Lemma135.sylow_above3 hSP hS3
   have hTP : T ≤ P := hT.1
   have hT3' : IsPGroup 3 ↥T := hT.2.1
   have hinj : ∀ x ∈ T, ∀ y ∈ T, π x = π y → x = y := by
@@ -634,7 +642,7 @@ theorem tilde_centralizer_facts (h1111 : Lemma1111Statement) (h1112 : Lemma1112S
     · obtain ⟨E', hE'C, hE'el, hE'card⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num)
         (Subgroup.centralizer ({π a'} : Set (↥M ⧸ GLAPPrimeCore 3 ↥M)))
       obtain ⟨T, hTC, -, hTm, hinj⟩ := exists_lift_centralizer haM ha3 hE'C
-        (Lemma118T.isPGroup_of_isElemAbelian hE'el)
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE'el)
       rw [← hTm] at hE'el hE'card
       obtain ⟨hTel, hTcard⟩ := isElemAbelian_of_injOn π hinj hE'el
       have hTGel : IsElemAbelian 3 (T.map M.subtype) := CFSG.SectionRank.isElemAbelian_map hTel _
@@ -671,20 +679,6 @@ theorem tilde_centralizer_facts (h1111 : Lemma1111Statement) (h1112 : Lemma1112S
     rw [hcent]
     exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_map π hS'
 
-theorem ddKey_le_of {p : ℕ} {E A E' A' : Subgroup G}
-    (h1 : CFSG.Open.pRank p (E ⊓ A) ≤ CFSG.Open.pRank p (E' ⊓ A'))
-    (h2 : min (CFSG.Open.pRank p E) (CFSG.Open.pRank p A) ≤
-      min (CFSG.Open.pRank p E') (CFSG.Open.pRank p A'))
-    (h3 : CFSG.Open.pRank p E ≤ CFSG.Open.pRank p E') (h4 : CFSG.Open.pRank p A ≤ CFSG.Open.pRank p A')
-    (h5 : IsPGroup p ↥(E' ⊔ A')) : ddKey p E A ≤ ddKey p E' A' := by
-  classical
-  unfold ddKey
-  have h6 : (if IsPGroup p ↥(E ⊔ A) then 1 else 0) ≤ (if IsPGroup p ↥(E' ⊔ A') then 1 else 0) := by
-    rw [ite_eq_left h5]
-    split_ifs <;> norm_num
-  exact Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h1, Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h2,
-    Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h3, Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h4, h6⟩)⟩)⟩)⟩)
-
 theorem plane_of_commute {Y : Type} [Group Y] [Finite Y] {w z : Y} (hw3 : w ^ 3 = 1) (hz3 : z ^ 3 = 1)
     (hz1 : z ≠ 1) (hwz : w * z = z * w) (hwnz : w ∉ Subgroup.zpowers z) :
     IsElemAbelian 3 (Subgroup.zpowers w ⊔ Subgroup.zpowers z) ∧
@@ -698,8 +692,8 @@ theorem plane_of_commute {Y : Type} [Group Y] [Finite Y] {w z : Y} (hw3 : w ^ 3 
     exact ((Commute.zpow_zpow (show Commute w z from hwz) i j)).eq
   have hcz : Subgroup.zpowers w ≤ Subgroup.centralizer (Subgroup.zpowers z : Set Y) := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun y hy => (hc x hx y hy).symm
-  have hel := isElemAbelian_sup_of_commute (CFSG.Open.isElemAbelian_zpowers hw3)
-    (CFSG.Open.isElemAbelian_zpowers hz3) hcz
+  have hel := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw3)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3) hcz
   have hcz3 : Nat.card (Subgroup.zpowers z) = 3 := by rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1]
   have hcw3 : Nat.card (Subgroup.zpowers w) = 3 := by rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1]
   have hdisj : Subgroup.zpowers w ⊓ Subgroup.zpowers z = ⊥ := by
@@ -708,7 +702,7 @@ theorem plane_of_commute {Y : Type} [Group Y] [Finite Y] {w z : Y} (hw3 : w ^ 3 
     obtain ⟨huw, huz⟩ := Subgroup.mem_inf.1 hu
     by_contra hu1
     have hu1' : u ≠ 1 := fun h1 => hu1 (by rw [h1]; exact Subgroup.one_mem _)
-    have hu3 : u ^ 3 = 1 := (CFSG.Open.isElemAbelian_zpowers hw3).2 u huw
+    have hu3 : u ^ 3 = 1 := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw3).2 u huw
     have hcu : Nat.card (Subgroup.zpowers u) = 3 := by rw [Nat.card_zpowers, orderOf_eq_prime hu3 hu1']
     have h1 : Subgroup.zpowers u = Subgroup.zpowers w :=
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 huw) (by rw [hcu, hcw3])
@@ -716,7 +710,7 @@ theorem plane_of_commute {Y : Type} [Group Y] [Finite Y] {w z : Y} (hw3 : w ^ 3 
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 huz) (by rw [hcu, hcz3])
     exact hwnz (by rw [← h2, h1]; exact Subgroup.mem_zpowers w)
   refine ⟨hel, ?_⟩
-  rw [CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute hc hdisj, hcw3, hcz3]
+  rw [card_sup_of_comm hc hdisj, hcw3, hcz3]
 
 theorem comm_of_card_dvd {Y : Type} [Group Y] [Finite Y] (hP : IsPGroup 3 Y)
     (hdvd : Nat.card Y ∣ 20160) : ∀ x y : Y, x * y = y * x := by
@@ -778,37 +772,6 @@ open CFSG.HallHigman (IsPSolvable)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
   (isPSolvable_of_le isPSolvable_map isPSolvable_of_normal)
 open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal (isPSolvable_of_mulEquiv)
-
-theorem isPSolvable_of_isPGroup_three' {X : Type} [Group X] [Finite X] (h : IsPGroup 3 X) :
-    IsPSolvable 3 X := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro H _ T _ hs
-  left
-  have hQ : IsPGroup 3 (↥H ⧸ T) := ((h.to_subgroup H).to_quotient T)
-  have := hs
-  have hcen : Subgroup.center (↥H ⧸ T) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (↥H ⧸ T)) with hb | ht
-    · exact absurd hb ((Subgroup.nontrivial_iff_ne_bot _).mp hQ.center_nontrivial)
-    · exact ht
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a := fun a b =>
-    (Subgroup.mem_center_iff.mp (hcen ▸ Subgroup.mem_top b) a)
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hprime : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
-  rw [Subgroup.index_eq_card, hk]
-  rw [hk] at hprime
-  rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-  · rw [hk0, pow_zero] at hprime
-    exact absurd hprime Nat.not_prime_one
-  · rcases hprime.eq_one_or_self_of_dvd 3 (dvd_pow_self 3 hkpos.ne') with h1 | h1
-    · omega
-    · exact h1.symm
-
-theorem isPSolvable_of_coprime_three' {X : Type} [Group X] [Finite X]
-    (h : Nat.Coprime 3 (Nat.card X)) : IsPSolvable 3 X := by
-  intro H _ T _ _
-  right
-  exact Nat.Coprime.coprime_dvd_right ((T.index_dvd_card).trans (Subgroup.card_subgroup_dvd_card H)) h
 
 theorem isPSolvable_of_isSolvable' {X : Type*} [Group X] (hX : Group.IsSolvable X) :
     IsPSolvable 3 X := by
@@ -947,9 +910,9 @@ theorem lemma1113SolvClaim_of_inputs (h1111 : Lemma1111Statement) (h1112 : Lemma
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 P.isPGroup
       refine IsPGroup.of_card (n := k) ?_
       rw [← Subgroup.index, hK₀idx, hk]
-    exact isPSolvable_of_normal K₀ (isPSolvable_of_coprime_three' hK₀c) (isPSolvable_of_isPGroup_three' hq3)
-  have hA0el : IsElemAbelian 3 (E ⊓ A) := isElemAbelian_mono hcfg.hAel inf_le_right
-  have hA0p : IsPGroup 3 ↥(E ⊓ A) := Lemma118T.isPGroup_of_isElemAbelian hA0el
+    exact isPSolvable_of_normal K₀ (RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three hK₀c) (RankThree.PartTwo.Sec21.FF84.S4.pSolv3_of_pGroup hq3)
+  have hA0el : IsElemAbelian 3 (E ⊓ A) := RankFourTheoremC.crossRank_isElemAbelian_of_le hcfg.hAel inf_le_right
+  have hA0p : IsPGroup 3 ↥(E ⊓ A) := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA0el
   have hNA0 : Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) ≤ M :=
     l1110_normalizer_A0_le h.pair.1.1 (h119 h).1
   have hOK : GLAPPrimeCoreOf 3 K ≤ M :=
@@ -1005,7 +968,7 @@ theorem lemma1113SolvClaim_of_inputs (h1111 : Lemma1111Statement) (h1112 : Lemma
       rw [sup_comm, hNK, ← hMK]
       exact ⟨hkM, k.2⟩
     obtain ⟨n, hn, o, ho, hno⟩ :=
-      Inputs1114.exists_mul_of_mem_sup (inf_le_right.trans le_normalizer_core) hkMK
+      mem_sup_prod (inf_le_right.trans le_normalizer_core) hkMK
     refine ⟨⟨n, hNKN hn⟩, Subgroup.mem_subgroupOf.2 hn, ?_⟩
     have hoN : o ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer (hOKK ho)
     have hk_eq : (⟨k, hkN⟩ : ↥(Subgroup.normalizer (K : Set G))) = ⟨n, hNKN hn⟩ * ⟨o, hoN⟩ :=

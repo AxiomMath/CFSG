@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -10,19 +14,6 @@ open CFSG.QuasithinUnique.Setup.Offender
 
 variable {k : Type*} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 variable {X : Type*} [Group X]
-
-theorem add_self_eq_zero_charTwo [CharP k 2] {M : Type*} [AddCommGroup M] [Module k M] (x : M) :
-    x + x = 0 := by
-  rw [← two_smul k x, show (2 : k) = 0 from CharP.cast_eq_zero k 2, zero_smul]
-
-theorem neg_eq_self_charTwo [CharP k 2] {M : Type*} [AddCommGroup M] [Module k M] (x : M) :
-    -x = x :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero_charTwo (k := k) x)
-
-theorem natCast_eq_one_of_odd [CharP k 2] {n : ℕ} (h : Odd n) : (n : k) = 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have h2 : ((2 : ℕ) : k) = 0 := CharP.cast_eq_zero k 2
-  rw [Nat.cast_add, Nat.cast_mul, h2, zero_mul, zero_add, Nat.cast_one]
 
 theorem isInvariant_commSub {ρ : X →* (V ≃ₗ[k] V)} {H : Subgroup X} {U : Submodule k V}
     (h : Offender.IsInvariant ρ H U) : Offender.IsInvariant ρ H (commSub ρ H U) := by
@@ -50,7 +41,7 @@ theorem fix_of_quadratic_oddOrder [CharP k 2] (ρ : X →* (V ≃ₗ[k] V)) {x :
       calc ρ x (ρ x u) = (ρ x (ρ x u) - ρ x u) + ρ x u := by abel
         _ = (ρ x u - u) + ρ x u := by rw [h]
         _ = (ρ x u + ρ x u) - u := by abel
-    rw [e, add_self_eq_zero_charTwo (k := k), zero_sub, neg_eq_self_charTwo (k := k)]
+    rw [e, Quasithin.G11.g119geom_add_self (F := k), zero_sub, neg_eq_self_charTwo (k := k)]
   have hit : ∀ n : ℕ, ρ ((x * x) ^ n) u = u := by
     intro n
     induction n with
@@ -109,7 +100,7 @@ theorem inf_fixSub_eq_bot [CharP k 2] [Finite X] (hodd : Odd (Nat.card L)) {I : 
   have he_mul : ∀ (l₀ : L) (x : V), e (ρ l₀ x) = e x := by
     intro l₀ x
     show (∑ l : L, (ρ l : V →ₗ[k] V)) (ρ l₀ x) = (∑ l : L, (ρ l : V →ₗ[k] V)) x
-    simp only [LinearMap.sum_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
     have hl : ∀ l : L, ρ l (ρ l₀ x) = ρ ((l * l₀ : L)) x := by
       intro l; rw [← ρ_mul_apply]; rfl
     simp only [hl]
@@ -117,7 +108,7 @@ theorem inf_fixSub_eq_bot [CharP k 2] [Finite X] (hodd : Odd (Nat.card L)) {I : 
   have he_fix : ∀ x ∈ fixSub ρ L, e x = x := by
     intro x hx
     show (∑ l : L, (ρ l : V →ₗ[k] V)) x = x
-    simp only [LinearMap.sum_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
     have : ∀ l : L, ρ l x = x := fun l => hx l l.2
     simp only [this, Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card]
     rw [← Nat.cast_smul_eq_nsmul k, natCast_eq_one_of_odd hodd, one_smul]

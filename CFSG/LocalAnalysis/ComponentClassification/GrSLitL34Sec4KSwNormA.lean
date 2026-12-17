@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwFusIDef
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHoltX
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,7 +55,7 @@ theorem not_odd_card_commutator_of_perfect {L A B : Subgroup G} (hLper : ⁅L, L
     have h1 : C.subgroupOf L ⊔ pPrimeCore 2 ↥L = ⊤ := by
       have h2 := congrArg (fun H : Subgroup G => H.subgroupOf L) hC
       unfold oddIn at h2
-      rwa [subgroupOf_sup hCL (map_subtype_le _), map_subtype_subgroupOf_self,
+      rwa [subgroupOf_sup hCL (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq,
         subgroupOf_self] at h2
     have h3 : (⊤ : Subgroup ↥L).map π = ⊤ := by
       rw [← MonoidHom.range_eq_map, MonoidHom.range_eq_top]
@@ -92,7 +95,7 @@ theorem mem_normalizer_of_commute
   have hmL' : m ∈ normalizer (L' : Set G) := hCN (mem_centralizer_singleton_iff.mpr hms)
   have hL'm : conjugate L' m = L' := conjugate_eq_of_mem_normalizer hmL'
   have hOm : conjugate (oddIn L') m = oddIn L' := conjugate_eq_of_mem_normalizer
-    (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L' (pPrimeCore 2 L') hmL')
+    (normalizer_le_normalizer_map_characteristic L' (pPrimeCore 2 L') hmL')
   have hFmL' : conjugate F m ≤ L' := by
     rw [← hL'm]
     exact map_mono hFL'
@@ -101,15 +104,15 @@ theorem mem_normalizer_of_commute
       Subgroup.map_sup _ _ _
     rw [hFsup, hL'm, hOm] at h1
     exact h1.symm
-  have hKm : conjugate K m ≠ K := fun h' => hmK (mem_normalizer_of_conjugate_eq h')
+  have hKm : conjugate K m ≠ K := fun h' => hmK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h')
   have hcomm : ⁅F, conjugate F m⁆ ≤ oddIn K :=
     (commutator_mono hFK (map_mono hFK)).trans
       ((GrS5.commutator_le_inf_oddIn hs.le_normalizer (conjugate_le_of_mem hs.le_normalizer hm)
         hs.isPComponent_K (isPComponent_conjugate_subgroupOf hm hs.isPComponent_K)
         fun e => hKm e.symm).trans inf_le_left)
-  exact not_odd_card_commutator_of_perfect (commutator_eq_of_isPComponent hL's hL'c)
-    (GrS4.not_odd_card_of_isPComponent hL's hL'c) hFL' hFmL' hFsup hFmsup
-    ((UnbalancedCorr.odd_card_map_pPrimeCore K).of_dvd_nat (card_dvd_of_le hcomm))
+  exact not_odd_card_commutator_of_perfect (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL's hL'c)
+    (HeDB.not_odd_card hL's hL'c) hFL' hFmL' hFsup hFmsup
+    ((UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (card_dvd_of_le hcomm))
 
 theorem false_of_sylowIncl
     (hMax : MaximalTwoComponentInput)
@@ -167,7 +170,7 @@ theorem false_of_sylowIncl
       exact fun s hs => mem_centralizer_singleton_iff.mpr (hcent s hs)⟩
   rcases hHS G hnab M hMtop a ha2 hTa hfix with ⟨M', hM'⟩ | ⟨n, -, ⟨e⟩⟩
   · obtain ⟨-, ⟨hAe, hA8⟩, -⟩ := hrun
-    obtain ⟨V, hVA, hV4⟩ := exists_le_card_four hAe.isPGroup (by omega)
+    obtain ⟨V, hVA, hV4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four hAe.isPGroup (by omega)
     have hJ1 : J ≠ ⊥ := by
       intro hJb
       have hd : Nat.card (↥J ⧸ Open.fusionZStar ↥J) ∣ Nat.card ↥J :=

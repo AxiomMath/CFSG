@@ -37,7 +37,7 @@ theorem exists_x
     exact Dvd.intro _ (Subgroup.relIndex_mul_card (H := pCoreOf 2 (XOf L)) (K := XOf L))
   obtain ⟨⟨x, hxX⟩, hx3⟩ := exists_prime_orderOf_dvd_card' 3 h3X
   rw [Subgroup.orderOf_mk] at hx3
-  have hxL : x ∈ L := XOf_le L hxX
+  have hxL : x ∈ L := L5.XOf_le L hxX
   have hxV : x ∉ Subgroup.centralizer (V : Set G) := by
     intro hc
     have hxO : x ∈ pCoreOf 2 L := by

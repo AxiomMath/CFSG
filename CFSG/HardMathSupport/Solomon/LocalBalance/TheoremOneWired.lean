@@ -153,7 +153,7 @@ public import CFSG.RankThree.Native.Fi22FiveCheckInputs
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
+public import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -180,7 +180,7 @@ theorem Sec2Rest.toInputs
     (i1910 : Input19_10) (i1969 : Lemma25Ns.Input19_6_9) :
     Sec2Inputs input18_3_4_holds (input11_2Full_of_tables T TL TT) where
   i19_10 := i1910
-  i19_5_2 := input19_5_2_of_simple isLocallyBalancedAbs_L2OddPow isLocallyBalancedAbs_A6
+  i19_5_2 := input19_5_2_of_simple isLocallyBalancedAbs_L2OddPow CFSG.HardMathSupport.Solomon.Coordinator.i1910a3_altSix
       isLocallyBalancedAbs_A7 isLocallyBalancedAbs_M22
   l25a := lemma25_input11_2_2_of_tables T TL TT TM
   l25c := i1969

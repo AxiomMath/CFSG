@@ -49,12 +49,12 @@ theorem exists_smul_semiPerm_of_generic [Finite F] (hF : Nat.card F = 4)
     apply b.repr.injective
     ext i
     fin_cases i
-    · simp only [Fin.zero_eta, map_smul, Finsupp.smul_apply, smul_eq_mul, ← ha0, ← hc0]
+    · simp only [Fin.zero_eta, map_smul, smul_apply, smul_eq_mul, ← ha0, ← hc0]
       field_simp
-    · simp only [Fin.mk_one, map_smul, Finsupp.smul_apply, smul_eq_mul, ← ha1, ← hc1]
+    · simp only [Fin.mk_one, map_smul, smul_apply, smul_eq_mul, ← ha1, ← hc1]
       rw [eq1', h, eq1]
       field_simp
-    · simp only [Fin.reduceFinMk, map_smul, Finsupp.smul_apply, smul_eq_mul, ← ha2, ← hc2]
+    · simp only [Fin.reduceFinMk, map_smul, smul_apply, smul_eq_mul, ← ha2, ← hc2]
       rw [e2', h, e2]
       field_simp
   have hs's : s' = s ^ 2 :=
@@ -63,14 +63,14 @@ theorem exists_smul_semiPerm_of_generic [Finite F] (hF : Nat.card F = 4)
   apply b.repr.injective
   ext i
   fin_cases i
-  · simp only [Fin.zero_eta, repr_semiPerm, hσ, map_smul, Finsupp.smul_apply, smul_eq_mul, ← ha0,
+  · simp only [Fin.zero_eta, repr_semiPerm, hσ, map_smul, smul_apply, smul_eq_mul, ← ha0,
       ← hc0]
     field_simp
-  · simp only [Fin.mk_one, repr_semiPerm, hσ, map_smul, Finsupp.smul_apply, smul_eq_mul, ← ha1,
+  · simp only [Fin.mk_one, repr_semiPerm, hσ, map_smul, smul_apply, smul_eq_mul, ← ha1,
       ← hc1]
     rw [eq1', hs's, eq1]
     field_simp
-  · simp only [Fin.reduceFinMk, repr_semiPerm, hσ, map_smul, Finsupp.smul_apply, smul_eq_mul,
+  · simp only [Fin.reduceFinMk, repr_semiPerm, hσ, map_smul, smul_apply, smul_eq_mul,
       ← ha2, ← hc2]
     rw [e2', hs's, e2]
     field_simp

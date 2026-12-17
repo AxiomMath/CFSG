@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxK
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxRed2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,10 +25,10 @@ namespace Red
 theorem A_cen_DA (c : Red p H A D D₁ D₂ E L R) {e : Γ} (heA : e ∈ A) :
     ∀ t ∈ D ⊔ A, e * t = t * e := by
   intro t ht
-  obtain ⟨d, hd, a, ha, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' (S := D) (X := A)
+  obtain ⟨d, hd, a, ha, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' (Q := D) (P := A)
     (le_sup_right.trans c.h15.admits_D)).mp ht
   have h1 : e * d = d * e := Subgroup.mem_centralizer_iff.mp (c.h15.D_le_centralizer hd) e heA
-  have h2 : e * a = a * e := (commute_of_mem c.h15.a1_elemAbelian.1 heA ha).eq
+  have h2 : e * a = a * e := (commute_of_mem_comm c.h15.a1_elemAbelian.1 heA ha).eq
   rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
 
 theorem comm_mem_of_cen (c : Red p H A D D₁ D₂ E L R) {K K₁ : Subgroup Γ}
@@ -115,14 +119,14 @@ theorem eq_one_of_cen [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K K₁ : Su
       simp only [commutatorElement_def]
       group
     rw [this, hgz, hid _ (hK.conj_mem hg hk₀) k hk z' hz']
-  have hWK : ⁅K, Z⁆ ≤ K := Thm210.commutator_le_of_normalizes hZK
+  have hWK : ⁅K, Z⁆ ≤ K := comm_le_of_le_normalizer hZK
   have : IsMulCommutative K := ⟨⟨fun a b => Subtype.ext (hKab a a.2 b b.2)⟩⟩
   have hZe : IsElemAbelian p Z := by
     refine ⟨inferInstance, fun x hx => ?_⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have := c.h15.a1_elemAbelian.2 e heA
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, this, one_zpow]
-  have hZp : IsPGroup p Z := HypAAux.isPGroup_of_isElemAbelian hZe
+  have hZp : IsPGroup p Z := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hZe
   have hZA : Z ≤ A := Subgroup.zpowers_le.mpr heA
   have hDZ : D ≤ Subgroup.centralizer (Z : Set Γ) :=
     c.h15.D_le_centralizer.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hZA))
@@ -152,7 +156,7 @@ theorem eq_one_of_cen [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {K K₁ : Su
       _ ≤ ⁅K, Z⁆ := Subgroup.commutator_mono hK₁comm le_rfl
       _ = ⊥ := hW0
   have hK₁C : K₁ ≤ Subgroup.centralizer {e} := by
-    rw [← HypAAux.centralizer_zpowers_eq e]
+    rw [← centralizer_zpowers_om e]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hK₁0
   have hDC : D ≤ Subgroup.centralizer {e} := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr

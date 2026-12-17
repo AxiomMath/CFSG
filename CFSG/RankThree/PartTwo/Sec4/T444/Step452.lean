@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.PartTwo.Sec4.T444.Step451
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -90,7 +94,7 @@ theorem exists_exponent_three_card_nine :
     ∃ E : Subgroup (projSL 3 (GaloisField 2 2)), Monoid.exponent E ∣ 3 ∧ Nat.card E = 9 := by
   set e := (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)).symm
   set E₀ := KFacts.L34.eZero (GaloisField 2 2)
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have := KFacts.L34.isElementaryAbelian_eZero hk
   refine ⟨E₀.map e.toMonoidHom, ?_, ?_⟩
   · rw [← Monoid.exponent_eq_of_mulEquiv (E₀.equivMapOfInjective e.toMonoidHom e.injective)]
@@ -103,7 +107,7 @@ theorem quasisimple_of_item4_4 (h44 : Item4_4) (hres : Item4_52Residual) (hX : S
     [Group.IsPerfect X] {K : Subgroup X} [K.Normal] (hK : Group.IsSolvable K)
     (h9 : ¬ 9 ∣ Nat.card K) (ψ : X ⧸ K ≃* projSL 3 (GaloisField 2 2)) :
     IsQuasisimple (X ⧸ CFSG.pCore 2 X) := by
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (X ⧸ K) := ψ.isSimpleGroup
   have hcardK : K.index = 20160 := by
     change Nat.card (X ⧸ K) = 20160
@@ -150,7 +154,7 @@ theorem quasisimple_of_item4_4 (h44 : Item4_4) (hres : Item4_52Residual) (hX : S
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h := hdvd _ inferInstance (isSolvable_oTwoP 3)
     rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr Census.sl3EquivProjSL.toEquiv,
-      Census.card_SL3_three] at h
+      card_specialLinearGroup_fin_three_zmod_three] at h
     norm_num at h
   ·
     exfalso
@@ -239,7 +243,7 @@ theorem rank3II_4_52_of (h434 : Item4_34Sec) (h45 : Item4_5) (h44 : Item4_4)
   obtain ⟨K, _, hKs, h9, ⟨ψ⟩⟩ := exists_solvable_quotient_projSL hA3 hL h3L hAL hZ
   have : Group.IsPerfect L := hL.1
   exact ⟨hL.1, hL.2.1,
-    quasisimple_of_item4_4 h44 hres (sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ⟩
+    quasisimple_of_item4_4 h44 hres (Census.sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ⟩
 
 end Main
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalance
 import CFSG.LocalAnalysis.RankThreeTheoremC.HasPrimeConstraintBridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
 import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem signalizer_le_glbPrimeCore_normalizer_zpowers_of_isPConstrained (hS : Se
     le_normalizer_zpowers_of_le_centralizer hzc
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   exact CFSG.AGLEmbedding.signalizer_le_glbPrimeCore_of_contains hprime hodd
     (hasPrimeConstraint_of_isPConstrained hcon) (P.isPGroup.to_le hDP) (hDP.trans hPN₀)
     (fun y _ hyC hyo => hext.mem_of_mem_centralizer_of_isMulCommutative hS hD1 hp hDab hCD hyC
@@ -51,7 +52,7 @@ theorem inf_centralizer_le_glbPrimeCore_of_isPConstrained (hS : Setting G)
       GLBPrimeCore p (normalizer ((zpowers d : Subgroup G) : Set G)) := by
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   obtain ⟨g, hgD, hgz⟩ := hext.exists_mem_normalizer_zpowers_eq hS hD1 hp hPD hDab hCD hzD hz1
     hzc hN₀M hdD hd1
   have hNd : normalizer ((zpowers d : Subgroup G) : Set G) =
@@ -66,7 +67,7 @@ theorem inf_centralizer_le_glbPrimeCore_of_isPConstrained (hS : Setting G)
       hN₀M hcon hYN hY hDY) ?_ (hT.of_dvd_right (Subgroup.card_dvd_of_le inf_le_left))
     (le_trans (le_inf hDT (hdC.trans le_normalizer)) inf_normalizer_le_normalizer_inf)
   rw [← hNd]
-  exact inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers d)
+  exact inf_le_right.trans (ggCentralizer_le_normalizer_zpowers d)
 
 theorem inf_centralizer_le_pPrimeCoreIn_of_isPConstrained (hS : Setting G)
     (hD1 : TheoremD1 G) {p : ℕ} (hp : p ∈ rankThreeSigmaA G)

@@ -15,6 +15,7 @@ public meta import CFSG.GH74.GLS.C3.Layer2.L5B2
 public meta import CFSG.GH74.GLS.C3.Layer2.L5C0
 public import CFSG.GH74.GLS.C3.Layer2.L5C9Inputs
 public meta import CFSG.GH74.GLS.C3.Layer2.L5C9Inputs
+import CFSG.Certificates.Kernel.L5.HFCSound
 
 @[expose] public section
 
@@ -23,20 +24,9 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5.HF
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
   CFSG.GH74.GLS.C3.Layer2.Model CFSG.GH74.GLS.C3.Layer2.L5
 
-theorem xor16_comm (a b : Fin 16) : xor16 a b = xor16 b a := Fin.ext (Nat.xor_comm _ _)
-
-theorem xor16_assoc (a b c : Fin 16) : xor16 (xor16 a b) c = xor16 a (xor16 b c) :=
-  Fin.ext (Nat.xor_assoc _ _ _)
-
-theorem xor16_zero (a : Fin 16) : xor16 a 0 = a := Fin.ext (by simp [xor16])
-
-theorem zero_xor16 (a : Fin 16) : xor16 0 a = a := by rw [xor16_comm, xor16_zero]
-
-theorem xor16_self (a : Fin 16) : xor16 a a = 0 := Fin.ext (by simp [xor16])
-
 theorem lin_zero {m : Perm (Fin 16)} (h : IsLin16 m) : m 0 = 0 := by
   have := h 0 0
-  rw [xor16_self, xor16_self] at this
+  rw [Rec1.x16_self, Rec1.x16_self] at this
   exact this
 
 theorem lin_eq {m : Perm (Fin 16)} (h : IsLin16 m) (i : Fin 16) :
@@ -53,7 +43,7 @@ theorem lin_eq {m : Perm (Fin 16)} (h : IsLin16 m) (i : Fin 16) :
   have h13 : m 13 = xor16 (m 5) (m 8) := h 5 8
   have h14 : m 14 = xor16 (m 6) (m 8) := h 6 8
   have h15 : m 15 = xor16 (m 7) (m 8) := h 7 8
-  fin_cases i <;> simp [linFun, xor16_zero, zero_xor16, xor16_assoc, h0, h3, h5, h6, h7, h9, h10,
+  fin_cases i <;> simp [linFun, Rec1.x16_zero, Rec1.x16_zero_left, Rec1.x16_assoc, h0, h3, h5, h6, h7, h9, h10,
     h11, h12, h13, h14, h15]
 
 theorem invTab_coe (m : Perm (Fin 16)) (j : Fin 16) : invTab (⇑m) j = m.symm j := by
@@ -69,15 +59,9 @@ theorem invTab_coe (m : Perm (Fin 16)) (j : Fin 16) : invTab (⇑m) j = m.symm j
   rw [← h1]
   simp
 
-theorem isPermChk_coe (m : Perm (Fin 16)) : isPermChk (⇑m) = true := by
-  simp only [isPermChk, List.all_eq_true, List.mem_finRange, Bool.and_eq_true,
-    decide_eq_true_eq, true_implies, invTab_coe]
-  intro i
-  simp
-
 theorem mkPerm_coe (m : Perm (Fin 16)) : mkPerm (⇑m) = m := by
   unfold mkPerm
-  simp only [isPermChk_coe m, dite_true]
+  simp only [Certificates.Kernel.L5H.isPermChk_perm m, dite_true]
   ext i
   rfl
 
@@ -93,7 +77,7 @@ theorem lin_check2 (g : Fin 16 → Fin 16 → Bool) (c : Perm (Fin 16) → Bool)
     have hq : linFun (m 1, m 2, m 4, m 8) = ⇑m := funext fun i => (lin_eq hm i).symm
     rw [hq] at h2
     rcases h2 with h2 | h2
-    · rw [isPermChk_coe] at h2
+    · rw [Certificates.Kernel.L5H.isPermChk_perm] at h2
       exact absurd h2 (by simp)
     · rwa [mkPerm_coe] at h2
 
@@ -101,24 +85,6 @@ theorem isLin16_of_chk {m : Perm (Fin 16)} (h : linChk m = true) : IsLin16 m := 
   intro i j
   simp only [linChk, List.all_eq_true, List.mem_finRange, decide_eq_true_eq, true_implies] at h
   exact h i j
-
-theorem getD_tabL (p : Perm (Fin 16)) (j : Fin 16) : (tabL p).getD j.val 0 = p j := by
-  simp [tabL, List.getD_eq_getElem?_getD]
-
-theorem tabL_mul (a b : Perm (Fin 16)) : tmulL (tabL a) (tabL b) = tabL (a * b) := by
-  simp only [tmulL, tabL, List.map_map]
-  refine List.map_congr_left fun j _ => ?_
-  simp only [Function.comp_apply]
-  rw [← tabL, getD_tabL]
-  rfl
-
-theorem tabL_one : tabL 1 = List.finRange 16 := by simp [tabL]
-
-theorem tabL_injective : Function.Injective tabL := by
-  intro p q h
-  refine Equiv.ext fun i => ?_
-  have := (List.map_inj_left.1 h) i (List.mem_finRange i)
-  exact this
 
 theorem one_mem_closureL (gens : List (List (Fin 16))) (k : ℕ) :
     List.finRange 16 ∈ closureL gens k := by
@@ -135,7 +101,7 @@ theorem closureL_sound (gens : List (Perm (Fin 16))) (k : ℕ) :
   | zero =>
     intro t ht
     simp only [closureL, Function.iterate_zero, id, List.mem_singleton] at ht
-    exact ⟨1, one_mem _, by rw [ht, tabL_one]⟩
+    exact ⟨1, one_mem _, by rw [ht, Certificates.Kernel.L5H.tabL_one]⟩
   | succ k ih =>
     intro t ht
     simp only [closureL, Function.iterate_succ_apply'] at ht
@@ -147,12 +113,12 @@ theorem closureL_sound (gens : List (Perm (Fin 16))) (k : ℕ) :
       rw [List.mem_map] at hs'
       obtain ⟨s, hs, rfl⟩ := hs'
       obtain ⟨g, hg, rfl⟩ := ih g' hg'
-      exact ⟨g * s, mul_mem hg (Subgroup.subset_closure hs), (tabL_mul g s).symm⟩
+      exact ⟨g * s, mul_mem hg (Subgroup.subset_closure hs), (Certificates.Kernel.L5H.tabL_mul g s).symm⟩
 
 theorem mem_closure_of_tab (gens : List (Perm (Fin 16))) (k : ℕ) {A : Perm (Fin 16)}
     (h : tabL A ∈ closureL (gens.map tabL) k) : A ∈ Subgroup.closure {x | x ∈ gens} := by
   obtain ⟨g, hg, hgA⟩ := closureL_sound gens k _ h
-  rw [← tabL_injective hgA]
+  rw [← Certificates.Kernel.L5H.tabL_injective hgA]
   exact hg
 
 theorem closure_sub_tab (gens : List (Perm (Fin 16))) (T : List (List (Fin 16)))
@@ -161,12 +127,12 @@ theorem closure_sub_tab (gens : List (Perm (Fin 16))) (T : List (List (Fin 16)))
     {y : Perm (Fin 16)} (hy : y ∈ Subgroup.closure {x | x ∈ gens}) : tabL y ∈ T := by
   refine Subgroup.closure_induction_right (s := {x | x ∈ gens})
     (p := fun y _ => tabL y ∈ T) ?_ ?_ ?_ hy
-  · rwa [tabL_one]
+  · rwa [Certificates.Kernel.L5H.tabL_one]
   · intro x _ s hs ih
-    rw [← tabL_mul]
+    rw [← Certificates.Kernel.L5H.tabL_mul]
     exact (hr _ ih s hs).1
   · intro x _ s hs ih
-    rw [← tabL_mul]
+    rw [← Certificates.Kernel.L5H.tabL_mul]
     exact (hr _ ih s hs).2
 
 theorem orbList_mem {gs : List (Perm (Fin 16))} {F : Finset (Finset (Fin 16))} (hQ : Qpl ∈ F)

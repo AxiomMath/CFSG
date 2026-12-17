@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Conj
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81E8
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem not_conj_t_of_isOfType (h : Standing t L 3 4) {β : X}
       (MulAut.conj c⁻¹).toMonoidHom with hJX
   have hCt : (centralizer ({β} : Set X)).map (MulAut.conj c⁻¹).toMonoidHom =
       centralizer {t} := by
-    rw [L415.map_conj_centralizer, ← hc]
+    rw [conjugation_centralizer_singleton_eq, ← hc]
     congr 2
     group
   have hJXt : JX ≤ centralizer {t} := by
@@ -135,7 +136,7 @@ theorem mk_conj_t_not_mem (hs : Setting46e t L 3 4 S w z V i₀ j₀)
   have hZp : IsPGroup 2 (zpowers (g⁻¹ * (w ^ (orderOf w / 2) * t ^ i * z ^ j) * g)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hβ'2, pow_one])
   obtain ⟨P, hP, hPle⟩ := Q81.exists_isSylowOf_ge hZp (zpowers_le.mpr hβ'H)
-  obtain ⟨k, hk, hkP⟩ := L415.exists_map_conj hs.sylow hP
+  obtain ⟨k, hk, hkP⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hs.sylow hP
   have hβ'P := hPle (mem_zpowers (g⁻¹ * (w ^ (orderOf w / 2) * t ^ i * z ^ j) * g))
   rw [hkP] at hβ'P
   obtain ⟨s, hsS, hse⟩ := hβ'P
@@ -174,8 +175,8 @@ theorem mk_conj_t_not_mem (hs : Setting46e t L 3 4 S w z V i₀ j₀)
     have hmap : (centralizer ({g * t * g⁻¹} : Set X) ⊓
         centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j}).map
           (MulAut.conj (k⁻¹ * g⁻¹)).toMonoidHom = centralizer ({t} : Set X) ⊓ centralizer {s} := by
-      rw [map_inf_eq _ _ _ (MulAut.conj (k⁻¹ * g⁻¹)).injective, L415.map_conj_centralizer,
-        L415.map_conj_centralizer, hdτ, hdβ]
+      rw [map_inf_eq _ _ _ (MulAut.conj (k⁻¹ * g⁻¹)).injective, conjugation_centralizer_singleton_eq,
+        conjugation_centralizer_singleton_eq, hdτ, hdβ]
     let e₂ := ((((centralizer ({g * t * g⁻¹} : Set X) ⊓
       centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j})).equivMapOfInjective _
         (MulAut.conj (k⁻¹ * g⁻¹)).injective).trans (MulEquiv.subgroupCongr hmap)).symm
@@ -197,7 +198,7 @@ theorem mk_conj_t_not_mem (hs : Setting46e t L 3 4 S w z V i₀ j₀)
     rw [hΨ, Q81.mbarConj_mk _ hcβ hg
       (by rw [hcτ]; exact hs.setup.t_mem_centralizer_beta i'' j'')]
     exact congrArg QuotientGroup.mk (Subtype.ext hcτ)
-  have hΨE := Q81.map_layer_equiv Ψ
+  have hΨE := OddStandard.SmallF3.Omega.ff_layer_map Ψ
   let eE := ((layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))).equivMapOfInjective _
     Ψ.injective).trans (MulEquiv.subgroupCongr hΨE)
   have hE'' : IsQuasisimple ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i'' * z ^ j''))) :=
@@ -208,8 +209,8 @@ theorem mk_conj_t_not_mem (hs : Setting46e t L 3 4 S w z V i₀ j₀)
       Blueprint.LieModel (↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i'' * z ^ j''))) ⧸
         center ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i'' * z ^ j'')))) .PSU 4 3 1 := by
     rcases hD.card_center_dvd.2 with hL | hU
-    · exact .inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eZ hL)
-    · exact .inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eZ hU)
+    · exact .inl (Blueprint.LieModel.of_mulEquiv eZ hL)
+    · exact .inr (Blueprint.LieModel.of_mulEquiv eZ hU)
   have hD'' := hQ i'' j'' hE'' hm''
   have hI'' := hI.map Ψ
   rw [hΨE] at hI''

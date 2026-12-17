@@ -40,3 +40,20 @@ structure IsQmModel (m : ℕ) (V : Type) [Group V] (ρ : Equiv.Perm (Fin m) →*
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+open CFSG.Blueprint
+open CFSG.Open
+open CFSG.StandardType.UCoord
+open CFSG.StandardType.SpCoord
+open Multiplicative
+open Subgroup
+open scoped BigOperators
+
+public theorem qTwoLMH_crd_oneVec {m : ℕ} (h3 : 3 ∣ m) (k : Fin m) :
+    crd (qTwoOneVec m h3) k = 1 := by
+  change toAdd ((fun _ : Fin m => Multiplicative.ofAdd (1 : ZMod 3)) k) = 1
+  simp
+
+end CFSG.StandardType.QTwo

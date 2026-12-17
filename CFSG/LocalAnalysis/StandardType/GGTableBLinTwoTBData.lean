@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBLinTwoTBAlg
 public import Mathlib.Tactic.Group
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinTwoTvSign
 public import Mathlib.LinearAlgebra.StdBasis
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -230,15 +232,10 @@ theorem module_core (hA : D.IsTorusAut A) (h3 : 3 ^ 3 ≤ Nat.card A) :
 
 section Wt
 
-theorem mulAut_conj_conj (ψ : MulAut G) (b : G) :
-    ψ * MulAut.conj b * ψ⁻¹ = MulAut.conj (ψ b) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem fix_of_commute_conj (hZ : ∀ g h : G, MulAut.conj g = MulAut.conj h → g = h)
     {ψ : MulAut G} {y : G} (h : ψ * MulAut.conj y = MulAut.conj y * ψ) : ψ y = y := by
   apply hZ
-  rw [← mulAut_conj_conj, h, mul_inv_cancel_right]
+  rw [← Fischer.mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 theorem eq_one_of_inv_apply {ψ : MulAut G} {y : G} (hy3 : y ^ 3 = 1) (hψ : ψ y = y⁻¹) {m : ℕ}
     (hm : Odd m) (hfix : (ψ ^ m) y = y) : y = 1 := by
@@ -296,7 +293,7 @@ theorem nbr_core (hZ : ∀ g h : G, MulAut.conj g = MulAut.conj h → g = h) (hA
   have hstab : ∀ ψ ∈ Y, ∀ v, ∃ w, ψ (D.el v) = D.el w := by
     intro ψ hψ v
     have h1 := hYA ψ hψ (MulAut.conj (D.el v)) ((hA _).mpr ⟨v, rfl⟩)
-    rw [mulAut_conj_conj] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     obtain ⟨w, hw⟩ := (hA _).mp h1
     exact ⟨w, hZ _ _ hw⟩
   have hpow : ∀ ψ ∈ Y, ∃ m : ℕ, Odd m ∧ ∀ v, (ψ ^ m) (D.el v) = D.el v := by
@@ -361,7 +358,7 @@ theorem nbr_core (hZ : ∀ g h : G, MulAut.conj g = MulAut.conj h → g = h) (hA
     exact this
   obtain ⟨v, rfl⟩ := (hA a).mp ha
   have h1 : φ * MulAut.conj (D.el v) * φ⁻¹ = MulAut.conj (D.el v) := by
-    rw [mulAut_conj_conj, hfix]
+    rw [Fischer.mul_conj_mul_inv, hfix]
   calc φ * MulAut.conj (D.el v) = φ * MulAut.conj (D.el v) * φ⁻¹ * φ := by group
     _ = MulAut.conj (D.el v) * φ := by rw [h1]
 

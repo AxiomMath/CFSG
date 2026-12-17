@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S11c.Sec66F4ReeK1
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalReeFinal
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeBZero
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -142,11 +145,11 @@ theorem tagFixedFacts_twistedF4 (hTits : LargeReeTitsNonLocalized) :
       fieldAutT_of_conj_fix e hM hff' (by omega) α (ReeTag.F4.reeGammaFieldAut K a β) ψ hψ hfix
     obtain ⟨-, hcommu, -, -⟩ := ReeTag.ree_generic_fixed_group_perfect ReeTag.F4 b hb
       (fixSubfield β) hbcard
-    have hsimple := isSimpleGroup_reeGamma_F4' hb hbcard
+    have hsimple := StandardType.gff_isSimpleGroup_reeGamma hb hbcard
     have hnab : ∃ x y : ReeTag.F4.reeGamma (fixSubfield β) b, x * y ≠ y * x :=
-      exists_noncomm_of_perfect hcommu
+      exists_mul_ne_of_perfect hcommu
     have hperfG : Group.IsPerfect ↥(ReeTag.F4.reeGamma (fixSubfield β) b) :=
-      isPerfect_of_simple_nonabelian hnab
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
     have hperf : Group.IsPerfect ↥(fixSub (ReeTag.F4.reeGammaFieldAut K a β)) :=
       Group.IsPerfect.ofSurjective (f := eC.symm.toMonoidHom) eC.symm.surjective
     have hres := fixRes_eq_fixSub_of_perfect hperf

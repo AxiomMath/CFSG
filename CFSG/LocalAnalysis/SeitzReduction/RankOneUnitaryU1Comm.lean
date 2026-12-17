@@ -24,7 +24,7 @@ theorem exists_coord_sup {K : Type*} [AddCommGroup K] {L₀ T₁ R₂ : Subgroup
   classical
   refine ⟨fun x => if hx : x ∈ T₁ ⊔ R₂ then u (Classical.choose (hR.mem_sup_iff.mp hx)) else 0,
     fun w hw r hr => ?_⟩
-  have hx : w * r ∈ T₁ ⊔ R₂ := mul_mem (mem_sup_left hw) (mem_sup_right hr)
+  have hx : w * r ∈ T₁ ⊔ R₂ := mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hr)
   simp only [hx, dite_true]
   obtain ⟨hw', r', hr', hwr'⟩ := Classical.choose_spec (hR.mem_sup_iff.mp hx)
   set w' := Classical.choose (hR.mem_sup_iff.mp hx)
@@ -93,12 +93,12 @@ theorem comm_mem_of_mem_u3U₁_of_card_sylow (h : U3Start G L f t T)
         have := mul_mem hwr (inv_mem hr)
         rwa [mul_inv_cancel_right] at this⟩
       rwa [hR.inf] at h1
-  have hψR₂ : ∀ a ∈ R₂, ψ a = 0 := fun a ha => (hψ0 a (mem_sup_right ha)).mpr ha
+  have hψR₂ : ∀ a ∈ R₂, ψ a = 0 := fun a ha => (hψ0 a (Subgroup.mem_sup_right ha)).mpr ha
   have hψconj : ∀ v ∈ U, ∀ a ∈ H, ψ (v * a * v⁻¹) = ψ a := by
     intro v hv a ha
     have h1 := htriv v hv a ha
     have e : v * a * v⁻¹ = a * (a⁻¹ * (v * a * v⁻¹)) := by group
-    rw [e, hψadd _ ha _ (mem_sup_right h1), hψR₂ _ h1, add_zero]
+    rw [e, hψadd _ ha _ (Subgroup.mem_sup_right h1), hψR₂ _ h1, add_zero]
   have hψd : ∀ a ∈ H, ψ (d * a * d⁻¹) = μ * ψ a := by
     intro a ha
     obtain ⟨w, hw, r, hr, rfl⟩ := hR.mem_sup_iff.mp ha

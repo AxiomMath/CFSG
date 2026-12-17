@@ -59,7 +59,7 @@ private theorem kd264CoreGoal_of_trialityD4 {p : ℕ} {d : TauCeti.ValidLieTypeI
   have hm3 : 3 ≤ m := by have := h.four_le; omega
   have hm : m = 3 := le_antisymm hmle hm3
   refine Or.inr ⟨rfl, hbig, hm, rfl, ?_⟩
-  exact IsConcreteLE.not_le_iff_exists.mp hout
+  exact not_le_iff_exists_mem_notMem.mp hout
 
 private theorem kd264_false_of_good_element_lie {p : ℕ} {d : TauCeti.ValidLieTypeIndex}
     [Finite (TauCeti.CFSGIndex.lie d).Group]
@@ -287,7 +287,7 @@ private theorem kd264_false_of_selfCentralizing {p : ℕ} (hI : KD264LieInputs) 
     have hpow : p ^ m = p ^ 2 := by rw [← h.card, hAeq, hDcard]
     have h32 : m = 2 := Nat.pow_right_injective h.prime.two_le hpow
     omega
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.mp hAle
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.mp hAle
   have hbne : b ≠ 1 := by
     rintro rfl
     exact hbout (Subgroup.one_mem _)

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SpanPin
 public import CFSG.Certificates.Kernel.XorSpanSound
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -130,43 +131,6 @@ theorem ptK_of_slices {d w m dw h hm k : Nat} {A B K W : Nat → Nat} {X : Nat �
   have e : Nat.add (L * (i / L)) (i % L) = i := Nat.div_add_mod i L
   rw [e, Nat.blt_eq.mpr hi] at hsl
   simpa using hsl
-
-theorem inj_of_sort {cnt : Nat} {T S SI : Nat → Nat}
-    (hS : ∀ i < cnt, S i < cnt ∧ SI (S i) = i ∧ (i + 1 < cnt → T (S i) < T (S (i + 1)))) :
-    ∀ a < cnt, ∀ b < cnt, T a = T b → a = b := by
-  have hmono : ∀ i j, i < j → j < cnt → T (S i) < T (S j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) ((hS j (by omega)).2.2 hj)
-      · subst h
-        exact (hS i (by omega)).2.2 hj
-  have hsurj : ∀ a < cnt, ∃ i < cnt, S i = a := by
-    classical
-    have himg : (Finset.range cnt).image S = Finset.range cnt := by
-      apply Finset.eq_of_subset_of_card_le
-      · intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-        exact Finset.mem_range.2 (hS i (Finset.mem_range.1 hi)).1
-      · rw [Finset.card_image_of_injOn]
-        intro i hi j hj e
-        have h1 := (hS i (Finset.mem_range.1 hi)).2.1
-        have h2 := (hS j (Finset.mem_range.1 hj)).2.1
-        rw [← h1, ← h2]
-        exact congrArg SI e
-    intro a ha
-    have : a ∈ (Finset.range cnt).image S := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := hsurj a ha
-  obtain ⟨j, hj, rfl⟩ := hsurj b hb
-  rcases Nat.lt_trichotomy i j with h | h | h
-  · exact absurd e (Nat.ne_of_lt (hmono i j h hj))
-  · rw [h]
-  · exact absurd e.symm (Nat.ne_of_lt (hmono j i h hi))
 
 theorem inj_of_sortK {N L S : Nat} {K SR : Nat → Nat} (hNS : N ≤ L * S)
     (hs : ∀ s < S, sortK N K SR (L * s) L = true) :

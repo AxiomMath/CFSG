@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.L54
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Borel
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.CentC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem fr_cT_eq_bot [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : 
     obtain ⟨hn, -⟩ := fr_normalizer_ne_top hG hl hzp (zpowers_le.mpr hwZ)
     intro htop
     refine hn (top_le_iff.mp ?_)
-    rw [← htop, ← centralizer_zpowers_eq]
+    rw [← htop, ← centralizer_zpowers']
     exact centralizer_le_normalizer _
   have hW1 := fr_L54_N hK hG hl hNtop hLN hcase hWp inf_le_right hUW
   exact fr_two_group_le_centralizer_layer hG hl hW2 hW1

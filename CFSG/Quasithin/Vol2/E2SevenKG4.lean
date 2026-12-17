@@ -72,7 +72,7 @@ theorem kgL2OddPrime_holds :
   by_contra hV2
   push Not at hV2
   have hV4 : Nat.card W = 4 := by
-    have hVp : IsPGroup 2 V := B6.isPGroup_of_isElemAbelian hVab
+    have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem hVab
     obtain ⟨k, hk⟩ := hVp.exists_card_eq
     rw [hWcard, hk] at hW4 ⊢
     rw [hk] at hV2

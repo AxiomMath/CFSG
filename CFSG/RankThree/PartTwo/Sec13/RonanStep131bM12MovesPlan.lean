@@ -70,19 +70,6 @@ structure RhoData {G : Type} [Group G] [Finite G] (E L : Subgroup G) (b c ρ : G
     (R Y : Subgroup G), YCfg G A c L E F a b R Y →
       E ≤ L ⊔ Sec4.thetaQuotCentralizer L
 
-theorem conj_mem_sup_thetaQuotCentralizer {G : Type} [Group G] [Finite G] {L : Subgroup G}
-    {k x : G} (hk : k ∈ Subgroup.normalizer (L : Set G))
-    (hx : x ∈ L ⊔ Sec4.thetaQuotCentralizer L) :
-    k * x * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L := by
-  have hle : L ⊔ Sec4.thetaQuotCentralizer L ≤
-      (L ⊔ Sec4.thetaQuotCentralizer L).comap (MulAut.conj k).toMonoidHom := by
-    refine sup_le (fun l hl => ?_) (fun d hd => ?_)
-    · change k * l * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L
-      exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hk l).mp hl)
-    · change k * d * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L
-      exact Subgroup.mem_sup_right (Sec6.conj_mem_thetaQuotCentralizer hd hk)
-  exact hle hx
-
 theorem m12MovesL_of_parts (h1 : S1) (h2 : S2) (h3 : S3) (h4 : S4) (h5 : S5) (h6 : S6)
     (h7 : S7) (hmix : YCfgMixed) : M12MovesL := by
   intro G _ _ A c L E F a b R Y hY _ hM t EY hd htL

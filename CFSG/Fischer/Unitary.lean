@@ -106,7 +106,7 @@ theorem candC_codeOf {i : ℕ} (hi : i < 6) {v : W} (hv : v ∈ cand i) :
   · refine ⟨k.val, k.isLt, hk, ?_⟩
     rw [coord_codeOf]
     intro h0
-    exact hk0 (code_inj (by rw [h0]; rfl))
+    exact hk0 (Quasithin.H.L34Z.f4_eq_of_code (by rw [h0]; rfl))
 
 open CFSG.F4.Native in
 theorem card_cand_le {i : ℕ} (hi : i < 6) : (cand i).card ≤ countC i := by
@@ -276,8 +276,6 @@ theorem ker_detGU : detGU.ker = SU0.subgroupOf GU0 := by
         show (4 : Fin 6) ≠ 0 by decide, show (5 : Fin 6) ≠ 0 by decide, ite_false, mul_one]
       exact c.ne_zero)
 
-private theorem unit_cube : ∀ c : F4, c ≠ 0 → c * c ^ 2 = 1 := by decide
-
 theorem diagGL_val (c : F4ˣ) : ((diagGL c : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) =
     Matrix.diagonal fun i => if i = 0 then (c : F4) else 1 :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
@@ -291,7 +289,7 @@ theorem diagGL_isom (c : F4ˣ) :
   rw [Matrix.mulVec_diagonal, Matrix.mulVec_diagonal]
   by_cases hi : i = 0
   · simp only [hi, ite_true]
-    rw [mul_pow, mul_mul_mul_comm, unit_cube _ c.ne_zero, one_mul]
+    rw [mul_pow, mul_mul_mul_comm, Monster.B.Classical.Plane.cube_eq_one_of_ne_zero _ c.ne_zero, one_mul]
   · simp [hi]
 
 theorem det_diagGL (c : F4ˣ) : Matrix.GeneralLinearGroup.det (diagGL c) = c := by
@@ -324,8 +322,6 @@ theorem card_SU0_mul_three_le : Nat.card SU0 * 3 ≤ Nat.card GU0 := by
     rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin]
     exact pow_ne_zero _ c.ne_zero)
 
-private theorem unit_pow_six : ∀ c : F4, c ≠ 0 → c ^ 6 = 1 := by decide
-
 theorem scalarGL_val (c : F4ˣ) :
     ((scalarGL c : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) = (c : F4) • 1 :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
@@ -343,7 +339,7 @@ theorem scalarGL_mem (c : F4ˣ) : scalarGL c ∈ SU0 := by
     apply Finset.sum_congr rfl
     intro i _
     simp only [Pi.smul_apply, smul_eq_mul]
-    rw [mul_pow, mul_mul_mul_comm, unit_cube _ c.ne_zero, one_mul]
+    rw [mul_pow, mul_mul_mul_comm, Monster.B.Classical.Plane.cube_eq_one_of_ne_zero _ c.ne_zero, one_mul]
 
 theorem scalarGL_central (c : F4ˣ) (g : GL (Fin 6) F4) : scalarGL c * g = g * scalarGL c := by
   apply Units.ext
@@ -382,3 +378,63 @@ theorem card_psu_le : Nat.card (SU0 ⧸ Subgroup.center SU0) ≤ 9196830720 := b
   omega
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.RankThree.PartOne
+open CFSG.Fischer
+open Matrix
+
+public theorem isIsom_iff_stated {A : Matrix (Fin 6) (Fin 6) F4} :
+    IsIsom A ↔ (A.map (· ^ 2))ᵀ * A = 1 := by
+  constructor
+  · intro h
+    ext a b
+    have hab := h (Pi.single b 1) (Pi.single a 1)
+    rw [herm_eq, herm_eq] at hab
+    simp only [mulVec_single_one] at hab
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Matrix.one_apply]
+    simp only [Pi.single_apply] at hab
+    have e2 : ∑ x : Fin 6, (if x = b then (1 : F4) else 0) * (if x = a then 1 else 0) ^ 2 =
+        if a = b then 1 else 0 := by
+      rw [Finset.sum_eq_single b]
+      · by_cases hba : b = a
+        · subst hba
+          simp
+        · simp [hba, Ne.symm hba]
+      · intro x _ hx
+        simp [hx]
+      · intro hb
+        exact absurd (Finset.mem_univ b) hb
+    rw [e2] at hab
+    rw [← hab]
+    exact Finset.sum_congr rfl fun x _ => by simp [Matrix.col_apply, mul_comm]
+  · intro h x y
+    rw [herm_eq, herm_eq]
+    have hh : ∀ a b : Fin 6, ∑ k, A k a ^ 2 * A k b = if a = b then 1 else 0 := fun a b => by
+      have := congrFun (congrFun h a) b
+      simpa [Matrix.mul_apply, Matrix.one_apply] using this
+    have e1 : ∀ k, ((A.mulVec y) k) ^ 2 = ∑ b, A k b ^ 2 * y b ^ 2 := fun k => by
+      rw [Matrix.mulVec, dotProduct, sum_pow_char 2]
+      simp only [mul_pow]
+    calc ∑ k, (A.mulVec x) k * ((A.mulVec y) k) ^ 2
+        = ∑ k, ∑ a, ∑ b, (x a * (y b) ^ 2) * (A k a * A k b ^ 2) := by
+          refine Finset.sum_congr rfl fun k _ => ?_
+          rw [e1 k]
+          simp only [Matrix.mulVec, dotProduct]
+          rw [Finset.sum_mul_sum]
+          exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      _ = ∑ a, ∑ b, (x a * (y b) ^ 2) * ∑ k, A k a * A k b ^ 2 := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun b _ => by rw [Finset.mul_sum]
+      _ = ∑ a, x a * (y a) ^ 2 := by
+          refine Finset.sum_congr rfl fun a _ => ?_
+          have hk : ∀ b, ∑ k, A k a * A k b ^ 2 = if b = a then 1 else 0 := fun b => by
+            rw [← hh b a]
+            exact Finset.sum_congr rfl fun k _ => mul_comm _ _
+          simp_rw [hk]
+          simp
+
+end CFSG.RankThree.PartOne

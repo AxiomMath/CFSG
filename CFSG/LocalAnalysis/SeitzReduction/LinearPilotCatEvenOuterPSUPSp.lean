@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSU
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem false_of_spFixedOrNoPComponent {m : ℕ} (hdet : SLmEvenTypeDetAt m) {X 
     {f : ℕ} (hm : 3 ≤ m) (hDm : LieModel (D ⧸ center D) .PSL m 2 f) : False := by
   rcases h with ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · exact no_component_statedSp hdet hk hr Φ hD hm hDm
-  · exact h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+  · exact h D (GH74.E2.isPComponent_two_of_component hD)
 
 section Unitary
 
@@ -53,7 +54,7 @@ theorem psu_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
     (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective α).trans hα
   have hβo : MulAut.congr ψ α ∉
       inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq _ hβ
   rcases hcases with hid | hbar
@@ -72,7 +73,7 @@ theorem psu_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
   have := fixedField_finite h
   rcases F4Pilot.psu_fieldBar_cases h hn hq hC₀ hcase₀ _ hbar with ⟨r, hr1, -, ⟨Φ⟩⟩ | hch
   · exact Or.inl ⟨h.fixedField, inferInstance, inferInstance, r, h.card_fixedField, hr1, ⟨Φ⟩⟩
-  · exact Or.inr (CatLeafProof.not_isPComponent_of_isCharacteristicP hch)
+  · exact Or.inr (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch)
 
 theorem catSLmEvenOuterFamilyAt_PSU {m : ℕ} (hm : 3 ≤ m) (hdet : SLmEvenTypeDetAt m) :
     CatSLmEvenOuterFamilyAt .PSU m := by
@@ -121,7 +122,7 @@ theorem psp_suzuki_fixed {m : ℕ} (hm : 1 ≤ m)
   have hLie : LieModel (Blueprint.suzukiGroup m K) .twistedB2 0 2 (2 * m + 1) :=
     Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl, m, hm, K, inferInstance, inferInstance, rfl, hK,
       ⟨MulEquiv.refl _⟩⟩))
-  exact ⟨Φ.isSimpleGroup, hadm, LieType.CurtisTits.lieModel_of_mulEquiv Φ.symm hLie⟩
+  exact ⟨Φ.isSimpleGroup, hadm, LieModel.of_mulEquiv Φ.symm hLie⟩
 
 theorem psp_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
     (hadm : StatedLieAdmissible .PSp n 2 e) (hm : LieModel J .PSp n 2 e) (α : MulAut J)
@@ -141,7 +142,7 @@ theorem psp_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
   have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let Ψ := fixedSubgroupCongrEquiv eJ α
   have hE : MulAut.congr eJ α ∈ spSemilinearAutGroup n K →
@@ -172,7 +173,7 @@ theorem psp_outer_fixed_exact {J : Type} [Group J] {n e : ℕ}
         exact hnf rfl
       rw [eq_exceptionalAut hγ] at hs
       obtain ⟨hS, hadmB, hLie⟩ := psp_suzuki_fixed hm hK hβ2 s hs
-      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieType.CurtisTits.lieModel_of_mulEquiv Ψ.symm hLie⟩
+      exact Or.inr ⟨Ψ.isSimpleGroup, hadmB, LieModel.of_mulEquiv Ψ.symm hLie⟩
 
 theorem catSLmEvenOuterFamilyAt_PSp {m : ℕ} (hm : 3 ≤ m)
     (hdet : SLmEvenTypeDetAt m) : CatSLmEvenOuterFamilyAt .PSp m := by
@@ -183,7 +184,7 @@ theorem catSLmEvenOuterFamilyAt_PSp {m : ℕ} (hm : 3 ≤ m)
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     have hDs : IsSimpleGroup D := eD.isSimpleGroup
     obtain ⟨htt, -, -⟩ := typeDet_of_simple hdet hD.1 hDs hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)
+      (LieModel.of_mulEquiv eD.symm hLie)
     exact absurd htt (by decide)
 
 theorem catSLmEvenOuterFamily_PSp (hdet : SLmEvenTypeDet) :

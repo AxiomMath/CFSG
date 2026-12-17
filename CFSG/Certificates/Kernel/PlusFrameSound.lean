@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.PlusFrameK
 public import CFSG.Certificates.Kernel.PlusQuandleSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -49,10 +50,6 @@ theorem rd_lt (P q : Nat) : rd P q < 64 := by
   rw [rd_eq]
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
-theorem testBit_lt64 {v i : Nat} (hv : v < 64) (hi : 6 ≤ i) : v.testBit i = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (show v < 2 ^ 6 by omega)
-    (Nat.pow_le_pow_right (n := 2) (by norm_num) hi))
-
 theorem rd_wr {P p v q : Nat} (hv : v < 64) : rd (wr P p v) q = if q = p then v else rd P q := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -69,11 +66,11 @@ theorem rd_wr {P p v q : Nat} (hv : v < 64) : rd (wr P p v) q = if q = p then v 
       simp only [hi, decide_true, Bool.true_and]
       rcases Nat.lt_or_gt_of_ne hq with h | h
       · simp [show ¬(6 * q + i ≥ 6 * p) by omega]
-      · rw [testBit_lt64 hw (by omega)]
+      · rw [testBit_lt_64 hw (by omega)]
         simp
   · simp only [hi, decide_false, Bool.false_and]
     split_ifs
-    · exact (testBit_lt64 hv (by omega)).symm
+    · exact (testBit_lt_64 hv (by omega)).symm
     · rw [testBit_rd]
       simp [hi]
 
@@ -196,7 +193,8 @@ theorem der_inv {R DS : Nat → Nat} (hR : rowsOK R = true) (hDS : dsOK DS = tru
         rw [get_of_map hf hx, get_of_map hf hy, plusT_eq hR (hbd _ hx) (hbd _ hy)]
     have eD : deriveFun a b (initArr a b) (k + 1) =
         (deriveFun a b (initArr a b) k).set! o v := by
-      rw [deriveFun, eV, eo]
+      rw [deriveFun]
+      simp only [eV, eo]
     rw [eK, eD]
     refine ⟨?_, fun q hq => ?_⟩
     · rw [Array.set!, Array.toList_setIfInBounds, hf]

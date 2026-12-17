@@ -9,6 +9,7 @@ import CFSG.Adapters.LieModelSimple
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.StatementsL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,33 +28,6 @@ variable {G : Type} [Group G]
 theorem isSimpleGroup_of_lieModel_PSL2 {X : Type} [Group X] {f : ℕ}
     (h : LieModel X .PSL 2 2 f) : IsSimpleGroup X :=
   CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
-theorem isQuasisimple_of_isSimpleGroup_of_isPerfect {Q : Type*} [Group Q] [hs : IsSimpleGroup Q]
-    [hp : Group.IsPerfect Q] : CFSG.IsQuasisimple Q := by
-  have hnc : ¬ IsMulCommutative Q := Group.IsPerfect.not_isMulCommutative Q
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.mp h) hnc
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := e.toEquiv.nontrivial
-  refine ⟨hp, IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective, ?_⟩
-  obtain ⟨a, b, hab⟩ : ∃ a b : Q, a * b ≠ b * a := by
-    by_contra hall
-    exact hnc ⟨⟨fun a b => by_contra fun h => hall ⟨a, b, h⟩⟩⟩
-  exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
-
-theorem pow_mul_mem_of_mem_normalizer {L : Subgroup G} {x t : G} (hx : x ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (m : ℕ) : ∃ x' ∈ L, (x * t) ^ m = x' * t ^ m := by
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨x', hx', he⟩ := ih
-    refine ⟨x' * (t ^ m * x * (t ^ m)⁻¹), L.mul_mem hx' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht m) x).mp hx
-    · rw [pow_succ, he]
-      group
 
 theorem eq_oTwoUpper_sup_of_isSylowTwoOf' [Finite G] {H T : Subgroup G}
     (hT : IsSylowTwoOf T H) : H = oTwoUpper H ⊔ T := by
@@ -251,7 +225,7 @@ theorem sup_inf_centralizer_eq (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L V)
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := h.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_mem_of_mem_normalizer hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) :=
       Subgroup.pow_mem _ hxC _

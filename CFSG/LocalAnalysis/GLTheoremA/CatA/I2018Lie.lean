@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem i2018_lie (hOdd : I2018OddB3) (hChar : I2018U38Char2) (hBT : I2018BorelT
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hK
   have := hsimple
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hK
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hα3 : (chevAut 3 K ⟨x, hxN⟩) ^ 3 = 1 := chevAut_pow_eq_one 3 K hxN hx3
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hJ
@@ -40,7 +41,7 @@ theorem i2018_lie (hOdd : I2018OddB3) (hChar : I2018U38Char2) (hBT : I2018BorelT
   have hT_ne : chevTransfer 3 K S₀ ≠ ⊥ := chevTransfer_ne_bot hJK hS₀K hJS hS₀n
   have hT_p : IsPGroup 2 (chevTransfer 3 K S₀) := isPGroup_chevTransfer hS₀2 hS₀K
   have hT_comm := chevTransfer_commutator hJK hS₀K hJS
-  have hJN := le_normalizer_of_commutator_eq hT_comm
+  have hJN := le_normalizer_of_commutator_eq1521 hT_comm
   obtain ⟨P, hP, hTP, hNP⟩ := hBT (PSimple 3 K) hsimple hχ _ hT_p hT_ne
   have hJP : chevTransfer 3 K J ≤ P := hJN.trans hNP
   obtain ⟨hnotTD4, lab, hlab, hbd, hraw⟩ :=

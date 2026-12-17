@@ -10,25 +10,6 @@ namespace CFSG.QuasithinUnique.Setup.Family
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ComponentClassification Matrix CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 
-theorem fieldAut_zmod_two (n : ℕ) (σ : ZMod 2 ≃+* ZMod 2) : fieldAut n (ZMod 2) σ = 1 := by
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective n (ZMod 2) x
-  rw [fieldAut_proj]
-  have hσ : σ.toRingHom = RingHom.id _ := Subsingleton.elim _ _
-  have hmap : Matrix.SpecialLinearGroup.map (RingHom.id (ZMod 2)) g = g := by
-    apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    rfl
-  rw [hσ, hmap]
-  rfl
-
-theorem descendAut_injective_zmod_two (n : ℕ) : Function.Injective (descendAut n (ZMod 2)) := by
-  intro e e' h
-  refine MulEquiv.ext fun g => ?_
-  have := congrArg (fun φ : MulAut (projectiveSL n (ZMod 2)) => φ (proj n (ZMod 2) g)) h
-  simp only [descendAut_proj] at this
-  exact proj_injective_zmod_two n this
-
 theorem aut_SL3_cases (α : MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))) :
     (∃ A : GL (Fin 3) (ZMod 2),
         α = CatalogueBHigherLinearAction.slConjugation 3 (ZMod 2) A) ∨
@@ -37,14 +18,14 @@ theorem aut_SL3_cases (α : MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)))
           CatalogueBGraphForm.slGraphAut 3 (ZMod 2)) := by
   obtain ⟨-, hgen⟩ := automorphism_generation (K := ZMod 2) (n := 3) le_rfl
   obtain ⟨A, σ, ε, hε, h⟩ := hgen (descendAut 3 (ZMod 2) α)
-  rw [fieldAut_zmod_two, mul_one] at h
+  rw [Quasithin.G11.P4GL.fieldAut_trivial, mul_one] at h
   rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
   · left
     rw [pow_zero, mul_one] at h
-    exact ⟨A, descendAut_injective_zmod_two 3 (by rw [h]; rfl)⟩
+    exact ⟨A, Quasithin.G11.P4GL.descendAut_inj 3 (by rw [h]; rfl)⟩
   · right
     rw [pow_one] at h
-    exact ⟨A, descendAut_injective_zmod_two 3 (by rw [h, map_mul]; rfl)⟩
+    exact ⟨A, Quasithin.G11.P4GL.descendAut_inj 3 (by rw [h, map_mul]; rfl)⟩
 
 theorem congr_slConjugation (A : GL (Fin 3) (ZMod 2)) :
     MulAut.congr (slEquivGL 3) (CatalogueBHigherLinearAction.slConjugation 3 (ZMod 2) A) =
@@ -111,12 +92,16 @@ theorem glGraphAut_ne_conj (s : GL32) :
   · rw [← e]; exact k1
   · rw [← e]; exact k2
 
-theorem center_GL32 : Subgroup.center GL32 = ⊥ := by
-  have h := Subgroup.map_center_eq (slEquivGL 3)
-  have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [← scalars_eq_center]
-    exact scalars_zmod_two 3
-  rw [hc, Subgroup.map_bot] at h
-  exact h.symm
-
 end CFSG.QuasithinUnique.Setup.Family
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.L32Insp
+open CFSG.QuasithinUnique.Setup.Family
+open scoped MatrixGroups
+
+public theorem card_GL : Nat.card GL32 = 168 := by
+  rw [Matrix.card_GL_field, ZMod.card]
+  decide
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.L32Insp

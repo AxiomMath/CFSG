@@ -3,7 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThShapeSMain
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThShapeZ
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCentU
-public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.QuotientCentralizer
+public import CFSG.RankThree.PartTwo.KFacts.K426A6
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG.Open CFSG.Sporadic.Th CFSG.Blueprint
 
 section Components
 
-
-theorem th_orders : thS ^ 3 = 1 ∧ thZ ^ 3 = 1 ∧ thU ^ 3 = 1 := by
-  obtain ⟨hs, hz, hu⟩ := th_orderOf
-  exact ⟨by rw [← hs]; exact pow_orderOf_eq_one _, by rw [← hz]; exact pow_orderOf_eq_one _,
-    by rw [← hu]; exact pow_orderOf_eq_one _⟩
 
 end Components
 
@@ -43,7 +40,7 @@ theorem th_centShapeRk :
     · exact ⟨hU3, th_shape_U⟩
   obtain ⟨hc3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (c ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three hGood hRk (MulAut.conj h) hshape'
   have hk : (MulAut.conj h) (c ^ e) = k := by
     rw [MulAut.conj_apply]

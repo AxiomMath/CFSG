@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CoverThree
 public import CFSG.RankThree.PartTwo.KFacts.K426J3
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import Certificates.Certificate589303
+import Certificates.Kernel.Cover3.J3Facts
+public import Certificates.Data.J3Cover3
 
 public section
 
@@ -64,7 +65,7 @@ theorem covJ_dist (ha : j3CovSift (j3CovArr 2) = true) (hb : j3CovSift (j3CovArr
     (i j k l : Fin 3)
     (h : covJ ha ^ (i : ℕ) * covJ hb ^ (j : ℕ) = covJ ha ^ (k : ℕ) * covJ hb ^ (l : ℕ)) :
     i = k ∧ j = l := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := Certificates.certificate589303
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hd, -⟩ := CertificateChecks.KernelCover3.facts589303
   have hrep : ∀ u : ℕ, Rep 6156 (j3CovProd u)
       ((covJ ha : Equiv.Perm (Fin 6156)) ^ (u % 3) *
         (covJ hb : Equiv.Perm (Fin 6156)) ^ (u / 3)) :=
@@ -94,7 +95,7 @@ theorem KConf.false_of_threeJ3
     (e : K ⧸ Subgroup.center K ≃* CFSG.Blueprint.NativeSporadic.Carrier .J3)
     (hZ : Nat.card (Subgroup.center K) = 3) : False := by
   obtain ⟨s0, s1, s2, s3, s4, s5, hq1, hq2, hq12, hq1ne, ha3, hb3, hab, -, haq1, haq2, hbq1,
-    hbq2, hg1, hg2a, hg2b⟩ := Certificates.certificate589303
+    hbq2, hg1, hg2a, hg2b⟩ := CertificateChecks.KernelCover3.facts589303
   set q₁ := covJ s0
   set q₂ := covJ s1
   set a := covJ s2

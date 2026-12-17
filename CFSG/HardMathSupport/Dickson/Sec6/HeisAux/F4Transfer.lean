@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.F4Data
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -23,14 +25,12 @@ omit [CharP K 2] in
 omit [CharP K 2] in
 @[simp] theorem ev_three : ev ω 3 = ω + 1 := rfl
 
-theorem two_eq_zero_K : (2 : K) = 0 := CharP.cast_eq_zero K 2
-
 theorem ev_add4 (a b : Fin 4) : ev ω (add4 a b) = ev ω a + ev ω b := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   fin_cases a <;> fin_cases b <;> simp [add4, ev] <;> ring_nf <;> simp [h2]
 
 theorem ev_mul4 (hω : ω ^ 2 + ω + 1 = 0) (a b : Fin 4) : ev ω (mul4 a b) = ev ω a * ev ω b := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hω2 : ω ^ 2 = ω + 1 := by linear_combination hω - h2 * (ω + 1)
   fin_cases a <;> fin_cases b <;> simp [mul4, ev] <;> ring_nf <;> simp [hω2, h2] <;> ring_nf <;> simp [h2]
 
@@ -56,7 +56,7 @@ theorem toMat_mpow (hω : ω ^ 2 + ω + 1 = 0) (A : M3) (n : ℕ) :
   | succ n ih => rw [mpow, toMat_mmul hω, ih, pow_succ]
 
 theorem det_toMat (hω : ω ^ 2 + ω + 1 = 0) (A : M3) : (toMat ω A).det = ev ω (mdet A) := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hneg : ∀ x : K, -x = x := fun x => by linear_combination (-x) * h2
   simp only [Matrix.det_fin_three, toMat_apply, mdet, ev_add4, ev_mul4 hω, sub_eq_add_neg, hneg]
   ring

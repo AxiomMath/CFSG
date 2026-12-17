@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.TitsCert
 public import CFSG.Sporadic.Schreier.TitsLocalCheck
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public noncomputable section
 
@@ -45,22 +46,22 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 @[expose] def titsR : Subgroup (Equiv.Perm (Fin 1755)) := titsWordGroup titsRWords
 
 theorem titsHArrs_size :
-    titsHArrs.size = 9 := titsLocalData_check.2.2.2.2.1
+    titsHArrs.size = 9 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.1
 
 theorem titsSArrs_size :
-    titsSArrs.size = 9 := titsLocalData_check.2.2.2.2.2.1
+    titsSArrs.size = 9 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.1
 
 theorem titsNArrs_size :
-    titsNArrs.size = 10 := titsLocalData_check.2.2.2.2.2.2.1
+    titsNArrs.size = 10 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.1
 
 theorem titsJArrs_size :
-    titsJArrs.size = 9 := titsLocalData_check.2.2.2.2.2.2.2.1
+    titsJArrs.size = 9 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.1
 
 theorem titsKArrs_size :
-    titsKArrs.size = 7 := titsLocalData_check.2.2.2.2.2.2.2.2.1
+    titsKArrs.size = 7 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.1
 
 theorem titsRArrs_size :
-    titsRArrs.size = 8 := titsLocalData_check.2.2.2.2.2.2.2.2.2.1
+    titsRArrs.size = 8 := CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.1
 
 @[expose] def titsQH : RawSchreierDatum 1755 :=
   RawSchreierDatum.ofArrays 1755 (by norm_num) titsHArrs 3 (by rw [titsHArrs_size]; norm_num)
@@ -145,7 +146,7 @@ theorem titsY_mem_titsD : titsY ∈ titsD :=
 theorem titsKappa_rep
     (j : Fin 8775) : (titsKappa j : ℕ) = titsKappaArr[(j : ℕ)]! :=
   finPt_val (of_decide_eq_true
-    (allLt_spec titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2))
+    (allLt_spec CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j.2))
 
 theorem AT_Tits_local_certificate_data :
     titsQD.strongCount = 13 ∧ (∀ j : Fin titsQD.strongCount, titsQD.strong.get j = titsT j) ∧
@@ -171,19 +172,19 @@ theorem AT_Tits_local_certificate_data :
     titsProvenance.length = titsRWords.length ∧ titsRWords.length = 3 ∧
     titsOtherReps.length = 6 ∧ titsOtherSizes.length = 6 ∧
     (∀ l < 5, (titsOtherMerge l).length = 2923) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, lR, -⟩ := titsLocalChains_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, lR, -⟩ := CertificateChecks.KernelSpor.Tits2268.chains
   refine ⟨by simp [titsQD, RawSchreierDatum.ofArrays_strongCount, titsDerivedArrs_size],
     titsQD_strong_get, rfl, rfl, titsKappa_rep, fun i hi => ?_, fun j hj => ⟨?_, ?_⟩,
-    titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, titsH_le_titsD,
+    CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, titsH_le_titsD,
     titsS_le_titsD, titsN_le_titsD, titsJ_le_titsD, titsK_le_titsD, titsR_le_titsD,
     titsZ_mem_titsD, titsX_mem_titsD, titsY_mem_titsD, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, rfl, rfl, ?_, lR, rfl, rfl, fun l _ => by simp [titsOtherMerge, titsOtherMergeVals]⟩
-  · exact rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.1]; exact hi)
-  · exact rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.2.1]; exact hj)
-  · exact rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsLocalData_check.2.2.2.1]; exact hj)
+  · exact rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.1]; exact hi)
+  · exact rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.2.1]; exact hj)
+  · exact rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [CertificateChecks.KernelSpor.Tits2268.data.2.2.2.1]; exact hj)
   · show (3, titsHArrs.size) = titsHCounts
     rw [titsHArrs_size]
     rfl
@@ -217,3 +218,13 @@ theorem AT_Tits_local_certificate_data :
   · rfl
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem burnsideF4h_invree_titsZ_mem : titsZ ∈ titsA := titsD_le_titsA titsZ_mem_titsD
+
+end CFSG.ASVolI

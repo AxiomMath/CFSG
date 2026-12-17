@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -89,7 +91,7 @@ theorem normalizer_inf_le (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (l
     (hS : S ∈ scriptQPiStar A (lB A) (Subgroup.normalizer (Y : Set G)) (piOf 2)) :
     Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer (Y : Set G) :=
-  (Sec14.le_normalizer_sup inf_le_left inf_le_right).trans (normalizer_sup_le h153 hobs hn hY hS)
+  (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 inf_le_left inf_le_right).trans (normalizer_sup_le h153 hobs hn hY hS)
 
 theorem exists_conj_mem_qStarN (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A))
     (h1411 : Item1411_1 A (lB A)) {S : Subgroup G}
@@ -184,10 +186,6 @@ theorem conj_of_card_lt {LB : Subgroup G → Subgroup G} {Y₁ Y₂ S₁ S₂ : 
   exact absurd (hmax.2 Y₁' Y₂' S₁' S₂' ⟨h₁, h₂, hs₁, hs₂, hne, hnc⟩) (not_le.mpr hlt)
 
 omit [Finite G] in
-theorem xA_le_normalizer (A : Subgroup G) : xA A ≤ Subgroup.normalizer (A : Set G) :=
-  (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite G] in
 theorem conj_trans {Y₁ Y₂ Y₃ : Subgroup G} {x y : G} (hx : x ∈ xA A) (hy : y ∈ xA A)
     (h₁ : Y₁ = Y₂.map (MulAut.conj x).toMonoidHom) (h₂ : Y₂ = Y₃.map (MulAut.conj y).toMonoidHom) :
     ∃ z ∈ xA A, Y₁ = Y₃.map (MulAut.conj z).toMonoidHom :=
@@ -197,7 +195,7 @@ omit [Finite G] in
 theorem conj_symm {Y₁ Y₂ : Subgroup G} {x : G} (hx : x ∈ xA A)
     (h : Y₁ = Y₂.map (MulAut.conj x).toMonoidHom) :
     ∃ z ∈ xA A, Y₂ = Y₁.map (MulAut.conj z).toMonoidHom :=
-  ⟨x⁻¹, inv_mem hx, by rw [h, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]⟩
+  ⟨x⁻¹, inv_mem hx, by rw [h, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]⟩
 
 theorem not_conj_normalizer {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A))
@@ -233,7 +231,7 @@ theorem not_conj_normalizer {c : G} {L : Subgroup G} (h : Sec15R G A c L)
   obtain ⟨y, hy, hyS⟩ := htr _ hSg _ hS₂
   rw [Late.map_conj_map_conj] at hyS
   have hyg : y * g ∈ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (S : Set G) :=
-    ⟨mul_mem (Subgroup.mem_inf.mp hy).1 hg, mem_normalizer_of_map_conj_eq hyS.symm⟩
+    ⟨mul_mem (Subgroup.mem_inf.mp hy).1 hg, mem_normalizer_of_map_conj_eq_self hyS.symm⟩
   have hygY : y * g ∈ Subgroup.normalizer (Y₂ : Set G) :=
     normalizer_inf_le h153 hobs hn hce.mem₂ hce.s₂ hyg
   have hyY : y ∈ Subgroup.normalizer (Y₂ : Set G) := delta_le _ (Subgroup.mem_inf.mp hy).2
@@ -242,10 +240,10 @@ theorem not_conj_normalizer {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     rwa [inv_mul_cancel_left] at h1
   have hY₁ : Y₁ = Y₂ := by
     have h1 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) hgY
-    rw [Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one,
-      Late.map_conj_eq_of_mem_normalizer (inv_mem hgN)] at h1
+    rw [Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hgN)] at h1
     exact h1.symm
-  exact hce.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, hY₁]⟩
+  exact hce.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, hY₁]⟩
 
 theorem eq_of_le_normalizer_of_mem_scriptY4 {LB : Subgroup G → Subgroup G}
     {K₁ K₂ X : Subgroup G} (h₁ : K₁ ∈ scriptY0Star A LB) (h₂ : K₂ ∈ scriptY0 A LB)
@@ -263,10 +261,10 @@ theorem eq_of_le_normalizer_of_mem_scriptY4 {LB : Subgroup G → Subgroup G}
   set D := (K₁ ⊓ K₂).subgroupOf K₁ with hD
   have hDn : D.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (Late.le_normalizer_inf Subgroup.le_normalizer hN)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hN)
   have hDmap : (D.map (QuotientGroup.mk' P)).Normal :=
     hDn.map (QuotientGroup.mk' P) (QuotientGroup.mk'_surjective P)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       (D.map (QuotientGroup.mk' P)) with hc | ht
   ·
     exfalso

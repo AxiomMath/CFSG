@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y06
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223W3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Quot
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,27 +18,12 @@ namespace S15223
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_normal_subgroupOf (H : Subgroup G) : ((oTwoUpper H).subgroupOf H).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le H)).mpr (le_normalizer_oTwoUpper H)
-
 theorem le_normalizer_pCoreOf_oTwoUpper (H : Subgroup G) :
     H ≤ Subgroup.normalizer (pCoreOf 2 (oTwoUpper H) : Set G) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer
-    ((CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _).trans (oTwoUpper_le H))).mp
+    ((RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans (oTwoUpper_le H))).mp
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 _ H (oTwoUpper_le H)
-      (oTwoUpper_normal_subgroupOf H))
-
-theorem pCoreOf_oTwoUpper_eq [Finite G] (H : Subgroup G) :
-    pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := by
-  apply le_antisymm
-  · exact le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _)
-      (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 _ H
-        (oTwoUpper_le H) (oTwoUpper_normal_subgroupOf H))
-  · refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_left
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        (le_normalizer_inf_of_both Subgroup.le_normalizer
-          ((oTwoUpper_le H).trans (le_normalizer_pCoreOf 2 H))))
-      ((CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 H).to_inf_right)
+      (H13.KGRu.oTwoUpper_normal H))
 
 section Image
 
@@ -45,7 +31,7 @@ variable [Finite G]
 
 theorem map_imageOTwoQuot_oTwoUpper (H : Subgroup G) (φ : OTwoQuot H ≃* S152N.W3) :
     (imageOTwoQuot H (oTwoUpper H)).map (φ : OTwoQuot H →* S152N.W3) = S152N.W3.N0 := by
-  rw [S152Y.imageOTwoQuot_oTwoUpper le_rfl, imageOTwoQuot_self_top, ← oTwoUpper_map,
+  rw [S152Y.imageOTwoQuot_oTwoUpper le_rfl, QA12.imageOTwoQuot_self, ← oTwoUpper_map,
     Subgroup.map_top_of_surjective _ φ.surjective]
   exact oTwoUpper_top_eq_N0
 
@@ -57,7 +43,7 @@ theorem input15209Irr_of (h15208 : StageLemma15208) : Input15209Irr := by
   have hT : IsSylowTwoOf T H := S152N.isSylowTwoOf_hStar hs hH
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
-  have hOK := pCoreOf_oTwoUpper_eq H
+  have hOK := ASVolI.burnsideC56_pCoreOf_oTwoUpper H
   have hKimg := map_imageOTwoQuot_oTwoUpper H φ
   have hP := S152N.isSylowTwoOf_image hT φ
   have hN0 : S152N.W3.N0 ≠ ⊥ := by
@@ -67,7 +53,7 @@ theorem input15209Irr_of (h15208 : StageLemma15208) : Input15209Irr := by
     omega
   unfold IsIrredOnSection
   refine ⟨?_, hT.1.trans hHK, hT.1.trans (le_normalizer_pCoreOf_oTwoUpper H), ?_⟩
-  · refine lt_of_le_of_ne (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _) fun h => hN0 ?_
+  · refine lt_of_le_of_ne (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _) fun h => hN0 ?_
     have hle : oTwoUpper H ≤ pCoreOf 2 H := by
       have h1 : oTwoUpper H = oTwoUpper H ⊓ pCoreOf 2 H := by rw [← hOK]; exact h.symm
       exact h1.trans_le inf_le_right

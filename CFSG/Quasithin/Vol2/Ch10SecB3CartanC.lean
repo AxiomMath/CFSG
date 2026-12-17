@@ -39,7 +39,7 @@ theorem fact10_2_3CartanLe_of (hE22 : E2.E22StatementC) (hDHB : Ch11.SecB.Derive
   obtain ⟨d, hdN, hdo⟩ := hBC _ n hn2 htype _ (isSylowTwoOf_top_subgroupOf hS)
   have hdM : (d : E2.StarQuot X H) ∈ E2.star X H (X ⊓ K) := by
     rw [hBor]
-    exact ⟨d.2, coe_mem_normalizer hS.1 hdN⟩
+    exact ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hdN⟩
   obtain ⟨⟨x, hxH⟩, hx, hxe⟩ := hdM
   have hxXK : x ∈ X ⊓ K := hx
   have hdvd : 2 ^ n - 1 ∣ orderOf x := by

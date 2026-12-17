@@ -48,9 +48,9 @@ theorem exists_gen_three {E : Type*} [Group E] [Finite E] (hcard : Nat.card E �
     · rw [closure_le]
       intro x hx
       rcases hx with rfl | rfl | rfl
-      · exact mem_sup_left (mem_sup_left (mem_zpowers _))
-      · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-      · exact mem_sup_right (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+      · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
     · refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le] <;> apply subset_closure <;> simp
   rw [e1]
   have hsup : ∀ H K : Subgroup E, H = ⊤ → H ≤ H ⊔ K := fun H K _ => le_sup_left
@@ -66,12 +66,12 @@ theorem exists_gen_three {E : Type*} [Group E] [Finite E] (hcard : Nat.card E �
     · rw [eq_top_iff]
       intro x _
       have : x ∈ (zpowers a : Subgroup E) := by rw [hb]; trivial
-      exact mem_sup_left (mem_sup_left this)
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left this)
     · rcases hc with hc | ⟨-, hc⟩
       · rw [eq_top_iff]
         intro x _
         have : x ∈ (zpowers a ⊔ zpowers b : Subgroup E) := by rw [hc]; trivial
-        exact mem_sup_left this
+        exact Subgroup.mem_sup_left this
       · apply Subgroup.eq_top_of_le_card
         calc Nat.card E ≤ 8 := hcard
           _ ≤ Nat.card (zpowers a ⊔ zpowers b ⊔ zpowers c : Subgroup E) := by

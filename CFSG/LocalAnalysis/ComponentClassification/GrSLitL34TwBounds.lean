@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwGen
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRLev
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwSmall
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwTrans
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,15 +19,7 @@ variable {G : Type} [Group G] [Finite G] {a x : G} {J S' W K T : Subgroup G} {t 
   {ρ : ↥(normalizer (W : Set G)) →* WrE}
 
 omit [Finite G] in
-private theorem isPGroup_zpowers_of_mul_self {a : G} (ha2 : a * a = 1) :
-    IsPGroup 2 (zpowers a) := by
-  rintro ⟨h, n, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, ha2, one_zpow]
-
-omit [Finite G] in
-private theorem mem_normalizer_zpowers_of_comm (u v : G) (huv : u * v = v * u) :
+public theorem mem_normalizer_zpowers_of_comm (u v : G) (huv : u * v = v * u) :
     u ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
   have h1 : Commute u v := huv
   rw [mem_normalizer_iff]
@@ -101,8 +94,8 @@ private theorem core (hMax : MaximalTwoComponentInput)
   have hc' : c⁻¹ ∈ wrR := wrR.inv_mem (hρ.mem_wrR m)
   have hmemQ : ∀ (z : ↥(normalizer (W : Set G))), (z : G) ∈ P' → ρ z ∈ Q := fun z hz =>
     Subgroup.mem_map.mpr ⟨z, mem_subgroupOf.mpr hz, rfl⟩
-  have haP' : a ∈ P' := mem_sup_left (mem_sup_right (mem_zpowers a))
-  have hyP' : (y : G) ∈ P' := mem_sup_right (mem_zpowers _)
+  have haP' : a ∈ P' := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers a))
+  have hyP' : (y : G) ∈ P' := Subgroup.mem_sup_right (mem_zpowers _)
   have hconj : ∀ z : ↥(normalizer (W : Set G)), (z : G) ∈ P' →
       c⁻¹ * ρ z * c ∈ imgT T (normalizer (W : Set G)) ρ := fun z hz => hm _ (hmemQ z hz)
   refine ⟨c⁻¹ * ρ ⟨a, haM⟩ * c, c⁻¹ * ρ y * c,
@@ -141,7 +134,7 @@ private theorem core (hMax : MaximalTwoComponentInput)
       exact this
     exact Subtype.ext this
   · intro p
-    have hpP' : (p : G) ∈ P' := mem_sup_left (mem_sup_left p.2)
+    have hpP' : (p : G) ∈ P' := Subgroup.mem_sup_left (Subgroup.mem_sup_left p.2)
     have hpM : (p : G) ∈ normalizer (W : Set G) := hPM p.2
     have hphi : ((MulAut.conj c⁻¹).toMonoidHom.comp (ρ.comp (Subgroup.inclusion hPM))) p =
         c⁻¹ * ρ ⟨p, hpM⟩ * c := by

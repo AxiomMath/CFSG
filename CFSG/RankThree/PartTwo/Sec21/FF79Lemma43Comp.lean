@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Gen
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_2
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
-
-theorem lay_le (H : Subgroup G) : Lay H ≤ H := Subgroup.map_subtype_le _
-
-theorem lay_conj_mem {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Lay H) :
-    g * z * g⁻¹ ∈ Lay H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  have := CFSG.LocalCores.layer_characteristic (G := ↥H)
-  exact Subgroup.Normal.conj_mem (self := (layer ↥H).normal_of_characteristic) z' hz' ⟨g, hg⟩
 
 theorem lay_mem_nor {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor (Lay H) := by
   rw [Subgroup.mem_normalizer_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenHeRec
 public import Certificates.Certificate17486
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem heWordPerm_nil : heWordPerm [] = 1 := by
 
 theorem heWordPerm_cons (k : ℕ) (w : List ℕ) :
     heWordPerm (k :: w) = heGenPerm k * heWordPerm w := by
-  simp [heWordPerm]
+  simp -implicitDefEqProofs [heWordPerm]
 
 theorem heWordPerm_append (v w : List ℕ) :
     heWordPerm (v ++ w) = heWordPerm v * heWordPerm w := by
@@ -78,15 +79,6 @@ theorem heWordPerm_heE8Word (v : Bool × Bool × Bool) : heWordPerm (heE8Word v)
 
 theorem mem_boolTriples (v : Bool × Bool × Bool) : v ∈ boolTriples := by
   obtain ⟨_ | _, _ | _, _ | _⟩ := v <;> simp [boolTriples]
-
-theorem mul_comm_of_mul_mul_eq_one {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b * a * b = 1) : a * b = b * a := by
-  have h : a * b * (a * b) = 1 := by
-    rw [← mul_assoc]
-    exact hab
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
 
 theorem hePE8_of {a b c : Equiv.Perm (Fin 8330)} (ha : a ∈ heP) (hb : b ∈ heP) (hc : c ∈ heP)
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hc2 : c * c = 1) (hab : a * b = b * a)

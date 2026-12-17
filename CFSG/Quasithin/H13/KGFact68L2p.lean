@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.KGFact68Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L2pB
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L33
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +21,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 theorem not_e68Hyp_of_smallList {L A R : Subgroup Y} {z : Y} (h : E6.E68Hyp L A R z)
     (hS : SmallListFacts ↥L) (hF : FixPointwiseInner ↥L) : False := by
   set P := ((sylowIn h : Sylow 2 ↥L) : Subgroup ↥L) with hPdef
-  have hPsyl : IsSylowTwoOf P ⊤ := isSylowTwoOf_top_of_sylow (sylowIn h)
+  have hPsyl : IsSylowTwoOf P ⊤ := L32A.C.SkPf.isSylowTwoOf_sylow (sylowIn h)
   have hshape := hS.sylow_shape P hPsyl
   have hP2 : IsPGroup 2 P := (sylowIn h).isPGroup
   have hcZ : Nat.card (Subgroup.center ↥P) = 2 := card_center_of_shape P hP2 hshape
@@ -275,7 +277,7 @@ theorem e68Concl_of_psl2_five
     have h1 := Subgroup.map_center_eq e
     rw [psl2_center_eq_bot K] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-  have hinj := conj_injective_of_center hZL
+  have hinj := conj_inj_of_center_bot hZL
   have hfix : ∀ φ : MulAut ↥L, (∀ x ∈ P, φ x = x) → ∃ g ∈ P, φ = MulAut.conj g := by
     intro φ hφ
     set φ' : MulAut PSL(2, K) := (e.symm.trans φ).trans e with hφ'def
@@ -332,7 +334,7 @@ theorem e68Concl_of_psl2_five
       congr 1
     rw [hax] at hcomm
     have h1 : MulAut.conj ((conjOn L r (h.normalizer hr)) x) = MulAut.conj x := by
-      rw [← mulAut_conj_conj, hcomm, mul_inv_cancel_right]
+      rw [← mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
     exact hinj h1
   have hperf : commutator ↥L = ⊤ := Group.isPerfect_def.mp h.quasisimple.1
   have hP1 : P ≠ ⊥ := by

@@ -39,13 +39,13 @@ private theorem s15_Three_semisimple_of_sSup_irr {A : Subgroup (MulAut W)}
       rw [← hgen]
       exact sSup_le h'
     exact hnot hle
-  have hSsup : StableUnder A (S ⊔ S') := s15_Three_stableUnder_sup hS hS'mem.1
+  have hSsup : StableUnder A (S ⊔ S') := WeakClosure81.GF2Reps136.w1369_stableUnder_sup hS hS'mem.1
   have hdisjI : I ⊓ (S ⊔ S') = ⊥ := by
     rcases s15_Three_irr_inf_or_le hIirr hSsup with h | h
     · exact h
     · exact absurd h hInle
   have hTmem : S' ⊔ I ∈ F := by
-    refine ⟨s15_Three_stableUnder_sup hS'mem.1 hIirr.2.1, ?_⟩
+    refine ⟨WeakClosure81.GF2Reps136.w1369_stableUnder_sup hS'mem.1 hIirr.2.1, ?_⟩
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_inf, Subgroup.mem_sup] at hx

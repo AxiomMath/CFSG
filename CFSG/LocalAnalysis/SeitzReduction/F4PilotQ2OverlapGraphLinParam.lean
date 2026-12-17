@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapGraphLinear
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphParamExists
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RootSL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,8 +38,8 @@ theorem exists_graphLift_aut_nonsplit_F4_two {t : G}
         τ * τ = 1 ∧ τ ∉ (MulAut.conj : S →* MulAut S).range ∧
         LieModel (fixedSubgroup τ) .PSp 3 2 1 := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -129,7 +133,7 @@ theorem exists_graphLift_aut_nonsplit_F4_two {t : G}
     fun y => ?_, ?_, fun hin => ?_, hov.2.2.2⟩
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker hx
+    exact mem_center_of_map_mem_center qh hqker hx
   · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hθ, centerQuotientAut_mk]
   · rw [← centerQuotientAut_mul, hτK2, centerQuotientAut_one]
   · exact hov.1 (mem_range_conj_of_centerQuotientAut (MonoidHom.id Kb)
@@ -190,7 +194,7 @@ theorem exists_mulEquiv_centralizerPerfectCore_linear_two {t : G}
   have hρinj : Function.Injective ρ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans hZ.le
-  have hadm := statedLieAdmissible_of_lieModel hS
+  have hadm := LieModel.admissible hS
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   set εS : S ≃* LinearFlag.projectiveSL (r' + 1) F :=
@@ -213,9 +217,9 @@ theorem exists_mulEquiv_centralizerPerfectCore_linear_two {t : G}
   · rw [h1, ← map_mul, hττ, map_one]
   · intro hin
     rw [h1] at hin
-    exact hout ((FixedFourGroup.congr_mem_inner_iff εS τ).1 hin)
+    exact hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv εS τ).1 hin)
   · rw [h1]
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv εS τ) hfix
 
 open CFSG.SeitzReduction.SymplecticPilot (spBlock blockComplEquiv q2Block planeCoordsQ2
@@ -271,10 +275,10 @@ theorem exists_twoLinParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {t : G}
   have hαα : α * α = 1 := (MulAut.congr χ).injective (by
     rw [map_mul, hαcongr, hα2, map_one])
   have hαo' : α ∉ (MulAut.conj : q2Block ε K ({3} : Finset (Fin 4)) →* MulAut _).range :=
-    fun h' => hαo (by rw [← hαcongr]; exact (FixedFourGroup.congr_mem_inner_iff χ α).2 h')
+    fun h' => hαo (by rw [← hαcongr]; exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv χ α).2 h')
   have hαfix' : LieModel (fixedSubgroup α) .PSp 3 2 1 := by
     rw [← hαcongr] at hαfix
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv χ α).symm hαfix
   obtain ⟨β, hβ⟩ := CFSG.SeitzReduction.SymplecticPilot.exists_eq_mul_q2GraphBlock_mul_inv hK hε
     (le_refl 3) (3 : Fin 4) hF χ hαα hαo' hαfix'
@@ -320,7 +324,7 @@ theorem exists_twoLinParam [Finite K] [CharP K 2] (hK : Nat.card K = 2) {t : G}
     rw [CFSG.Quasithin.map_perfectCore]
     change _ = perfectCore ((MonoidHom.eqLocus θ.toMonoidHom (MonoidHom.id _)).map
       (centralizerPerfectCore (subgroupToG e X₀)).subtype)
-    rw [hθ, CFSG.SeitzReduction.SymplecticPilot.map_eqLocus_normalizerMonoidHom_eq hN,
+    rw [hθ, map_eqLocus_normalizerMonoidHom_eq hN,
       perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_F4 hw e hXJ hcyc hX₀',
       MonoidHom.map_range, ← hι₀r]
     rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
 import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,25 +44,6 @@ theorem three_dvd_card_M11 : 3 ∣ Nat.card (NativeSporadic.Carrier .M11) := by
   have := orderOf_dvd_natCard (a * b * b * a * b * b)
   rwa [hord] at this
 
-theorem two_mul_card_alternating (n : ℕ) (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, two_mul_card_alternatingGroup, Fintype.card_perm, Fintype.card_fin]
-
-theorem three_dvd_card_alternating (n : ℕ) (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have h := two_mul_card_alternating n (by omega)
-  have h3 : 3 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
-  rw [← h] at h3
-  exact (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h3)
-
-theorem statedClassicalModel_of_alternating_eight {X : Type} [Group X]
-    (h : Nonempty (X ≃* alternatingGroup (Fin 8))) : StatedClassicalModel X .PSL 4 2 1 := by
-  rcases (CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff X).mpr h with
-    ⟨-, hc⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact hc
-  all_goals exact absurd ht (by decide)
-
 theorem dispatch (hF : Facts134E9He) {A : Type} [Group A] [Finite A] {L P T : Subgroup A}
     (hL : CFSG.Milestones.SQTKSimpleList ↥L) :
     (∃ f : ℕ, SuzukiModel ↥L 2 f) ∨
@@ -71,11 +53,11 @@ theorem dispatch (hF : Facts134E9He) {A : Type} [Group A] [Finite A] {L P T : Su
   ·
     have hcard : Nat.card L = Nat.card (alternatingGroup (Fin n)) := Nat.card_congr e.toEquiv
     right
-    refine ⟨hcard ▸ three_dvd_card_alternating n (by omega), fun hcfg => ?_⟩
+    refine ⟨hcard ▸ CFSG.three_dvd_card_alternating n (by omega), fun hcfg => ?_⟩
     interval_cases n
     · exfalso
       have h9 : 9 ∣ Nat.card L := hcfg.card ▸ Subgroup.card_dvd_of_le hcfg.le
-      have h60 := two_mul_card_alternating 5 (by norm_num)
+      have h60 := LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt 5 (by norm_num)
       rw [← hcard] at h60
       norm_num [Nat.factorial] at h60
       omega

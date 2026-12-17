@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ThreeTranspositions.Basic
 import CFSG.GH74.KGroups.PSL2
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR2Basic
 import CFSG.Walter.PSL2Facts.FieldGenerator
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -148,7 +149,7 @@ private theorem n924x_hasE9_psl2_of_outer_three {S₀ : Type} [Group S₀] [Fini
       have h13 : (1 : ℕ) = 3 := by simp [hd1] at hdord
       omega
   have hψcd : ψ * MulAut.conj d * ψ⁻¹ = MulAut.conj d := by
-    rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hψd]
+    rw [Fischer.mul_conj_mul_inv, hψd]
   have hcomm : Commute ψ (MulAut.conj d) := by
     rw [commute_iff_eq]
     calc ψ * MulAut.conj d = ψ * MulAut.conj d * ψ⁻¹ * ψ := by group

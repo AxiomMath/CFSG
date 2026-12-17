@@ -15,7 +15,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk rhoL_mk_coe rhoL_fix_iff)
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk rhoL_fix_iff)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -31,7 +31,7 @@ theorem uc22s218k_odd {L M : Subgroup G} {n p : ℕ} (hLM : L ≤ M)
   obtain ⟨E₀, Q₀, hEQ, hQp, hEmap, hQmap, hEel, hEc⟩ :=
     uc22s218k_exists_lift hEbel hEbc hQbp hEQb
   obtain ⟨R, hR, hQR⟩ :=
-    UC6.exists_isSylowOf_ge ((map_subtype_le Q₀).trans hLM) (hQp.map L.subtype)
+    RankThreeTheoremC.zje_exists_isSylowOf_ge ((map_subtype_le Q₀).trans hLM) (hQp.map L.subtype)
   have hER : E₀.map L.subtype ≤ R := (map_mono hEQ).trans hQR
   have hRb : (R.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = Qb := by
     have h := (hQbp.toSylow hQbi).maximal_isPGroup.eq_of_ge (hR.isPGroup.comap_subtype.map _) (by
@@ -53,7 +53,7 @@ theorem uc22s218k_odd {L M : Subgroup G} {n p : ℕ} (hLM : L ≤ M)
       obtain ⟨e', he', rfl⟩ := hy
       rw [← hRb]
       refine ⟨Subgroup.normalizerMonoidHom L m e', ?_, (rhoL_mk L m e').symm⟩
-      rw [SetLike.mem_coe, mem_subgroupOf, rhoL_mk_coe]
+      rw [SetLike.mem_coe, mem_subgroupOf, actN_mk_coe]
       exact mul_mem (mul_mem hx (hER (mem_map_of_mem _ he'))) (inv_mem hx)
     have h1 := hfix (rhoL L m) k hρ hρE _ (hEmap ▸ mem_map_of_mem _ he)
     have h2 := (rhoL_fix_iff L m e).1 h1

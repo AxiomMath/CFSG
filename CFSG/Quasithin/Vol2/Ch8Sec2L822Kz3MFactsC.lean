@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HCocCode22
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Facts
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -136,7 +138,7 @@ theorem card_inf_kzFix_kz3
       ((natCard_congr_kzc (he₀.trans range_rhoC10_eq_imgC)).trans card_imgC_mog22)
   have hS2 : Nat.card ↥S = 2 ^ (Nat.card ↥A).factorization 2 := by
     rw [hS, hcardA, show (443520 : ℕ) = 2 ^ 7 * 3465 by norm_num,
-      factorization_eq Nat.prime_two (by norm_num)]
+      factorization_pow_mul Nat.prime_two (by norm_num)]
     norm_num
   obtain ⟨e, he, hez⟩ := exists_equiv_z0 hA hz1 hSA hS2 hzS
   have h1 : (A ⊓ centSub (Subgroup.zpowers z)).map (congrHom e) =

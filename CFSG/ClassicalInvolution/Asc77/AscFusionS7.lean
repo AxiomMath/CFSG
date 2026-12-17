@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS1
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,99 +13,17 @@ namespace CFSG.ClassicalInvolution.Asc77.AscFusion
 open QuaternionGroup
 open scoped MatrixGroups
 
-theorem isSolvable_of_cyclic_sylow_two {H : Type*} [Group H] [Finite H]
-    (hcyc : ∀ P : Sylow 2 H, IsCyclic P) : Group.IsSolvable H := by
-  classical
-  by_cases hodd : Odd (Nat.card H)
-  · exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  · have h2 : 2 ∣ Nat.card H := by
-      have := Nat.not_odd_iff_even.mp hodd
-      exact even_iff_two_dvd.mp this
-    have hmin : (Nat.card H).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨P⟩ : Nonempty (Sylow 2 H) := inferInstance
-    have hP : IsCyclic P := hcyc P
-    have hc := hP.normalizer_le_centralizer hmin
-    let f := MonoidHom.transferSylow P hc
-    have hNodd : Odd (Nat.card f.ker) := by
-      have h2' : ¬ 2 ∣ Nat.card f.ker := MonoidHom.not_dvd_card_ker_transferSylow P hc
-      exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2')
-    have hNsolv : Group.IsSolvable f.ker := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hNodd
-    have : Group.IsSolvable ↥(P : Subgroup H) := inferInstance
-    have : Group.IsSolvable f.range := inferInstance
-    exact Group.isSolvable_of_ker_le_range f.ker.subtype f (by rw [Subgroup.range_subtype])
-
 
 section Quat
 
 variable {n : ℕ} [NeZero n]
-
-omit [NeZero n] in
-theorem zmod_two_mul_self_eq_zero : ((n : ZMod (2 * n)) + n) = 0 := by
-  have : ((2 * n : ℕ) : ZMod (2 * n)) = 0 := ZMod.natCast_self (2 * n)
-  push_cast at this
-  linear_combination this
-
-theorem zmod_double_eq_zero {i : ZMod (2 * n)} (h : i + i = 0) : i = 0 ∨ i = n := by
-  have h1 : ((2 * i.val : ℕ) : ZMod (2 * n)) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-    linear_combination h
-  have h2 := (ZMod.natCast_eq_zero_iff (2 * i.val) (2 * n)).mp h1
-  have h3 : n ∣ i.val := Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 2) h2
-  obtain ⟨c, hc⟩ := h3
-  have hlt : i.val < 2 * n := ZMod.val_lt i
-  have hpos : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have hc2 : c < 2 := by
-    by_contra hcc
-    push Not at hcc
-    have : n * 2 ≤ n * c := Nat.mul_le_mul_left n hcc
-    omega
-  interval_cases c
-  · left
-    rw [← ZMod.natCast_zmod_val i, hc]
-    simp
-  · right
-    rw [← ZMod.natCast_zmod_val i, hc]
-    simp
-
-theorem quaternion_involution {x : QuaternionGroup n} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    x = a n := by
-  cases x with
-  | a i =>
-    rw [a_mul_a] at hx
-    have h1 : i + i = 0 := QuaternionGroup.a.inj (hx.trans one_def)
-    rcases zmod_double_eq_zero h1 with h | h
-    · exact absurd (by rw [h, one_def]) hx1
-    · rw [h]
-  | xa i =>
-    exfalso
-    rw [xa_mul_xa] at hx
-    have h1 : (n : ZMod (2 * n)) = 0 := by
-      have := QuaternionGroup.a.inj (hx.trans one_def)
-      simpa using this
-    have h2 := (ZMod.natCast_eq_zero_iff n (2 * n)).mp h1
-    have hpos : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-    have := Nat.le_of_dvd hpos h2
-    omega
-
-omit [NeZero n] in
-theorem a_pow (j : ZMod (2 * n)) (m : ℕ) :
-    (a j : QuaternionGroup n) ^ m = a ((m : ZMod (2 * n)) * j) := by
-  induction m with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, a_zero]
-  | succ m ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
 
 theorem cyclic_of_no_quaternion_pair (S : Subgroup (QuaternionGroup n))
     (hS2 : ∀ x ∈ S, ∃ s : ℕ, orderOf x = 2 ^ s)
     (hno : ∀ x ∈ S, ∀ y ∈ S, x * x = a n → y * y = a n → x * y = a n * (y * x) → False) :
     IsCyclic S := by
   classical
-  have hnn : (n : ZMod (2 * n)) + n = 0 := zmod_two_mul_self_eq_zero
+  have hnn : (n : ZMod (2 * n)) + n = 0 := n_add_n
   by_cases hA : ∀ x ∈ S, ∃ i, x = a i
   ·
     have hle : S ≤ Subgroup.zpowers (a 1 : QuaternionGroup n) := by
@@ -141,7 +63,7 @@ theorem cyclic_of_no_quaternion_pair (S : Subgroup (QuaternionGroup n))
           omega
         rw [this, Nat.mul_div_cancel_left _ (by positivity)]
       have hww : w * w = a n := by
-        apply quaternion_involution
+        apply quat_invol_unique
         · have : w ^ 4 = 1 := by rw [← hw4]; exact pow_orderOf_eq_one w
           calc w * w * (w * w) = w ^ 4 := by simp [pow_succ, mul_assoc]
             _ = 1 := this
@@ -149,7 +71,7 @@ theorem cyclic_of_no_quaternion_pair (S : Subgroup (QuaternionGroup n))
           have : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
           rw [hw4] at this
           omega
-      obtain ⟨j', hj'⟩ : ∃ j', w = a j' := ⟨_, by rw [hw, a_pow]⟩
+      obtain ⟨j', hj'⟩ : ∃ j', w = a j' := ⟨_, by rw [hw, a_pow_nat]⟩
       apply hno (xa i₀) hx₀S w hwS (xa_sq i₀ ▸ (by simp [sq])) hww
       ·
         rw [hj'] at hww ⊢
@@ -201,14 +123,6 @@ section Quat2
 
 variable {n : ℕ} [NeZero n]
 
-theorem a_n_ne_one : (a (n : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := by
-  intro h
-  have h1 := QuaternionGroup.a.inj (h.trans one_def)
-  have h2 := (ZMod.natCast_eq_zero_iff n (2 * n)).mp h1
-  have hpos : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have := Nat.le_of_dvd hpos h2
-  omega
-
 end Quat2
 
 
@@ -224,10 +138,10 @@ theorem isCyclic_of_no_quaternion_pair_sl2 (F : Type*) [Field F] [Finite F]
   have hezz : e zq = a ((2 ^ k : ℕ) : ZMod (2 * 2 ^ k)) := by rw [hz, MulEquiv.apply_symm_apply]
   have hzz : zq * zq = 1 := by
     apply e.injective
-    rw [map_mul, hezz, a_mul_a, zmod_two_mul_self_eq_zero, a_zero, map_one]
+    rw [map_mul, hezz, a_mul_a, n_add_n, a_zero, map_one]
   have hz1 : zq ≠ 1 := by
     intro h
-    apply a_n_ne_one (n := 2 ^ k)
+    apply Q3.TL4.LinkDisc.B2b.quat_a_n_ne_one (n := 2 ^ k)
     rw [← hezz, h, map_one]
   have hzq : ((zq : ↥(Q : Subgroup SL(2, F))) : SL(2, F)) = -1 := by
     have hord : orderOf ((zq : ↥(Q : Subgroup SL(2, F))) : SL(2, F)) = 2 := by
@@ -318,7 +232,7 @@ variable {F : Type} [Field F]
 @[expose] def signFix (ζ : MulAut SL(2, F)) : Subgroup SL(2, F) where
   carrier := {h | ζ h = h ∨ ζ h = (-1 : SL(2, F)) * h}
   mul_mem' := by
-    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := sl2_neg_one_central
+    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := neg_one_comm
     have hcc : (-1 : SL(2, F)) * (-1) = 1 := by
       apply Subtype.ext
       simp
@@ -345,7 +259,7 @@ variable {F : Type} [Field F]
         _ = h₁ * h₂ := by rw [hcc, one_mul]
   one_mem' := Or.inl (map_one ζ)
   inv_mem' := by
-    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := sl2_neg_one_central
+    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := neg_one_comm
     have hcc : (-1 : SL(2, F)) * (-1) = 1 := by
       apply Subtype.ext
       simp
@@ -367,11 +281,11 @@ variable [Finite F]
 theorem signFix_isSolvable (hF : ringChar F ≠ 2) (ζ : MulAut SL(2, F))
     (hbad : ∀ g : SL(2, F), g * g = -1 → ζ g ≠ g) : Group.IsSolvable (signFix ζ) := by
   classical
-  have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := sl2_neg_one_central
+  have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := neg_one_comm
   have hcc : (-1 : SL(2, F)) * (-1) = 1 := by
     apply Subtype.ext
     simp
-  refine isSolvable_of_cyclic_sylow_two fun P => ?_
+  refine GorensteinWalter.isSolvable_of_cyclic_sylow_two fun P => ?_
   set P' : Subgroup SL(2, F) := (P : Subgroup ↥(signFix ζ)).map (signFix ζ).subtype with hP'
   have hP'2 : IsPGroup 2 P' := P.isPGroup.map _
   have hno : ∀ g₁ ∈ P', ∀ g₂ ∈ P', g₁ * g₁ = -1 → g₂ * g₂ = -1 →

@@ -56,8 +56,8 @@ theorem toAdd_symm_apply (f : Multiplicative (Fin 4 → ZMod 3) ≃* A) (φ : Mu
 theorem natCard_range_mulVecLin {k : Type*} [Field k] [Finite k] {d : ℕ}
     (N : Matrix (Fin d) (Fin d) k) :
     Nat.card (LinearMap.range N.mulVecLin) = Nat.card k ^ N.rank := by
-  unfold Matrix.rank
-  exact Module.natCard_eq_pow_finrank
+  rw [← Matrix.finrank_range_mulVecLin]
+  exact Module.natCard_eq_pow_finrank (K := k) (V := LinearMap.range N.mulVecLin)
 
 theorem isTransvectionOn_iff_GL4 (hA : IsMulCommutative A)
     (f : Multiplicative (Fin 4 → ZMod 3) ≃* A) (φ : MulAut A) :

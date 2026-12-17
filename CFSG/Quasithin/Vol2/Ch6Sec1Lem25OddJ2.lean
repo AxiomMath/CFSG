@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25OddA
 import CFSG.RankThree.PartOne.KS.J2
 public import CFSG.Sporadic.SmallOddCore.J2Data
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,43 +13,6 @@ namespace CFSG.Quasithin.H13.OddSyl
 
 open CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
-
-theorem card_modEq_card_inf_centralizer {X : Type} [Group X] [Finite X] {p : ℕ}
-    [hp : Fact p.Prime] {x : X} (hx : x ^ p = 1) {Y : Subgroup X}
-    (hxY : x ∈ Subgroup.normalizer (Y : Set X)) :
-    Nat.card Y ≡ Nat.card (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) [MOD p] := by
-  classical
-  set R := Subgroup.zpowers x with hR
-  have hRY : R ≤ Subgroup.normalizer (Y : Set X) := Subgroup.zpowers_le.mpr hxY
-  let := Subgroup.conjMulDistribMulActionOfLeNormalizer R Y hRY
-  have hRp : IsPGroup p R := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp
-      (orderOf_dvd_of_pow_eq_one (show x ^ p ^ 1 = 1 by rw [pow_one]; exact hx))
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hmod := hRp.card_modEq_card_fixedPoints Y
-  have hsmul : ∀ (r : R) (y : Y), ((r • y : Y) : X) = (r : X) * y * (r : X)⁻¹ := fun r y =>
-    Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe_explicit R Y hRY r y
-  let e : MulAction.fixedPoints R Y ≃
-      (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) :=
-    { toFun := fun y => ⟨((y : Y) : X), Subgroup.mem_inf.mpr ⟨(y : Y).2, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have h1 := congrArg Subtype.val (y.2 ⟨x, Subgroup.mem_zpowers x⟩)
-        rw [hsmul] at h1
-        calc ((y : Y) : X) * x = x * (y : Y) * x⁻¹ * x := by rw [h1]
-          _ = x * (y : Y) := by group⟩⟩
-      invFun := fun z => ⟨⟨z, (Subgroup.mem_inf.mp z.2).1⟩, fun r => by
-        apply Subtype.ext
-        rw [hsmul]
-        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp r.2
-        have hc : Commute x (z : X) :=
-          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp z.2).2).symm
-        have hcj : Commute (x ^ j) (z : X) := hc.zpow_left j
-        rw [← hj]
-        change x ^ j * (z : X) * (x ^ j)⁻¹ = z
-        rw [hcj.eq, mul_inv_cancel_right]⟩
-      left_inv := fun y => rfl
-      right_inv := fun z => rfl }
-  rwa [Nat.card_congr e] at hmod
 
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier CFSG.Sporadic.Th.Native
 open CFSG.RankThree.PartOne
@@ -173,7 +138,7 @@ theorem oddSylowJ2_holds :
     omega
   have hinn := mem_innAut_of_not_dvd hr hd hout
   refine ⟨?_, hinn⟩
-  obtain ⟨g, hgN, rfl, hgo⟩ := exists_conj_of_mem_innAut (conj_injective hS hna) hd hdP hinn
+  obtain ⟨g, hgN, rfl, hgo⟩ := exists_conj_of_mem_innAut (conj_injective_of_isSimpleGroup hS hna) hd hdP hinn
   obtain ⟨x0, hx0P, hx0⟩ := hx
   have hnc : ¬ P ≤ Subgroup.centralizer ({g} : Set S) := by
     intro h
@@ -228,7 +193,7 @@ theorem oddSylowJ2_holds :
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 h
   have : Fact r.Prime := ⟨hr⟩
   have hmod : Nat.card P ≡ Nat.card F [MOD r] :=
-    card_modEq_card_inf_centralizer (by rw [← hgo, pow_orderOf_eq_one]) hgN
+    CFSG.card_modEq_card_inf_centralizer (by rw [← hgo, pow_orderOf_eq_one]) hgN
   rw [hP128, hj] at hmod
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases hr357 with h3 | h5 | h7

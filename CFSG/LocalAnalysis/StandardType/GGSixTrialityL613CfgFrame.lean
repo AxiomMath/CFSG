@@ -129,7 +129,7 @@ theorem decomp_fix_comm [CharP K 2] {y : Om8 K} (hy3 : y ^ 3 = 1) (v : Fin (2 * 
 theorem commute_of_fix [CharP K 2] {y g h : Om8 K} (hy3 : y ^ 3 = 1) (hgy : g * y = y * g)
     (hhy : h * y = y * h) (hg : ∀ w, act g (act y w - w) = act y w - w)
     (hh : ∀ v, act y v = v → act h v = v) : g * h = h * g := by
-  refine om8_ext fun v => ?_
+  refine OrdPTriLayer.eq_of_act fun v => ?_
   obtain ⟨ha, hv⟩ := decomp_fix_comm hy3 v
   generalize v + act y v + act y (act y v) = a at ha hv
   generalize act y v = w at hv

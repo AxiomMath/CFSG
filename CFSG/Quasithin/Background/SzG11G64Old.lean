@@ -14,7 +14,7 @@ open CFSG.Quasithin.G64 CFSG.Assembly.LowTwoRank
 variable {V : Type} [CommGroup V]
 
 theorem isHSubmodule_commV (K : Subgroup (MulAut V)) : G6.IsHSubmodule K (commV K) :=
-  fun _ hh _ hu => G6.apply_mem_commV (X := K)
+  fun _ hh _ hu => commV_apply_mem_of_normalizes (Y := K)
     (fun _ hx => K.mul_mem (K.mul_mem hh hx) (K.inv_mem hh)) hu
 
 theorem g64Decomposition_of_conclusion [Finite V] {X : Subgroup (MulAut V)} {a : MulAut V} {s : ℕ}

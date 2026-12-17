@@ -33,7 +33,7 @@ theorem commutator_eq (c : Core49 A T S Q H) : ⁅T, A⁆ = A := by
     Subgroup.le_normalizer_iff_commutator_le_right.mp c.frame.le_normalizer
   have : (⁅T, A⁆.subgroupOf A).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_right T A)
-  rcases Quasisimple.normal_le_center_or_eq_top c.quasisimple (⁅T, A⁆.subgroupOf A) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple c.quasisimple (⁅T, A⁆.subgroupOf A) with
     hZ | htop
   · exfalso
     have : Group.IsPerfect A := ⟨c.quasisimple.1⟩
@@ -55,13 +55,6 @@ theorem commutator_eq (c : Core49 A T S Q H) : ⁅T, A⁆ = A := by
     intro a ha
     have : (⟨a, ha⟩ : A) ∈ ⁅T, A⁆.subgroupOf A := htop ▸ Subgroup.mem_top _
     exact this
-
-omit [Finite X] in
-theorem card_le_two_of_isCyclic {G : Type*} [Group G] [IsCyclic G] (h : ∀ g : G, g ^ 2 = 1) :
-    Nat.card G ≤ 2 := by
-  have hexp : Monoid.exponent G ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one h
-  rw [IsCyclic.exponent_eq_card] at hexp
-  exact Nat.le_of_dvd two_pos hexp
 
 variable {N : Subgroup X} [N.Normal]
 
@@ -149,7 +142,7 @@ theorem false_of_mulEquiv (c : Core49 A T S Q H)
     have hθinj : Function.Injective θ := fun a b hab =>
       hφinj (congrArg (fun z : ψ.ker => ((z : A) : X)) hab)
     have : IsCyclic T := isCyclic_of_injective θ hθinj
-    have h1 := card_le_two_of_isCyclic (G := T) fun t => Subtype.ext (hTel.2 _ t.2)
+    have h1 := Walter.Transitivity.card_le_two_of_isCyclic (E := T) fun t => Subtype.ext (hTel.2 _ t.2)
     rw [card_eq_two_pow_pRank hTel] at h1
     have h2 : 2 ^ 2 ≤ 2 ^ pRank 2 T := Nat.pow_le_pow_right two_pos c.pRank_lt
     omega

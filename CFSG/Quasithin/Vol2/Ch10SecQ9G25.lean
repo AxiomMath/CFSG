@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G24
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G17
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G23
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -68,13 +71,13 @@ theorem dichotomy_case5 (h37 : Vol2Native.A37ForSQTKCat)
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   have hV1V : fsuUL T L I ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hLN
   have hc : ∀ a ∈ W, ∀ b ∈ CFSG.conjugate W s, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV (hV1V (hWV1 ha)) (hV1V (hWsV1 hb))
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hV1V (hWV1 ha)) (hV1V (hWsV1 hb))
   have hWne : ⁅W, L⁆ ≠ ⊥ := fun h => not_le_centralizer_of_natural hWnat
     (Subgroup.le_centralizer_iff.mpr (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (by rw [Subgroup.commutator_comm]; exact h)))
   have hC1 := SecB.mem_centralizer_iff_of_le_fsuUL h37 h38 h322 hyp hWV1 hLW hWne
   rw [← hsup] at hv
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hv
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hc hv
   rcases flag_fact (C.D.b a) (C.c b) with ⟨γ, hγ3, hγ1, hγa, hγb⟩ | ⟨h, hha, hhb⟩
   · exact Or.inl (C.exists_three_of_fix h37 h38 h1011 hyp (fun l hl => (hC1 _ l.2).mpr hl) hLW
       hLWs ha hb hγ3 hγ1 hγa hγb)
@@ -126,15 +129,15 @@ theorem dichotomy_case5 (h37 : Vol2Native.A37ForSQTKCat)
   rw [Subgroup.mem_centralizer_singleton_iff]
   have huV1 : u ∈ Subgroup.normalizer ((W ⊔ CFSG.conjugate W s : Subgroup G) : Set G) := by
     rw [hsup]
-    exact SecA.le_normalizer_commutator (X := T1 T L)
+    exact A5.le_normalizer_commutator (N := T1 T L)
       (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)) inf_le_right hu
   have hcard : Nat.card W = Nat.card ↥(CFSG.conjugate W s) :=
     (Subgroup.card_map_of_injective (MulAut.conj s⁻¹).injective).symm
   have hua : u * a₀ * u⁻¹ ∈ CFSG.conjugate W u⁻¹ := by
-    rw [SecA.mem_conjugate_iff, show u⁻¹ * (u * a₀ * u⁻¹) * u⁻¹⁻¹ = a₀ by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show u⁻¹ * (u * a₀ * u⁻¹) * u⁻¹⁻¹ = a₀ by group]
     exact ha₀W
   have hub : u * b₀ * u⁻¹ ∈ CFSG.conjugate (CFSG.conjugate W s) u⁻¹ := by
-    rw [SecA.mem_conjugate_iff, show u⁻¹ * (u * b₀ * u⁻¹) * u⁻¹⁻¹ = b₀ by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show u⁻¹ * (u * b₀ * u⁻¹) * u⁻¹⁻¹ = b₀ by group]
     exact hb₀W
   have hua1 : u * a₀ * u⁻¹ ≠ 1 := fun h1 => ha₀1 (by
     calc a₀ = u⁻¹ * (u * a₀ * u⁻¹) * u := by group

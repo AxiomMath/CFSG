@@ -48,7 +48,7 @@ theorem ker_pGroup_phi (hS : Q8Section X Φ) (φ : ↥(pSpan Φ) →* AEQ n)
   let e : ↥(pSpan Φ) ≃* X := (MulEquiv.subgroupCongr hgen).trans Subgroup.topEquiv
   have hodd : classicalInvolutionOddCore ↥(pSpan Φ) = ⊥ :=
     classicalInvolutionOddCore_eq_bot_of_mulEquiv e.symm hS.oddFree
-  exact (TL4.Vtx.isPGroup_center_of_oddFree hodd).to_le hker
+  exact (Generic.isPGroup_center_of_corefree hodd).to_le hker
 
 theorem members_two_phi (hn : 5 ≤ n) (hS : Q8Section X Φ) (φ : ↥(pSpan Φ) →* AEQ n)
     (hker : φ.ker ≤ Subgroup.center ↥(pSpan Φ))

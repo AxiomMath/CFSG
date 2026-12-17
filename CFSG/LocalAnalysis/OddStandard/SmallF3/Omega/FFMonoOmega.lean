@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Mono1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,37 +15,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ffMono_commSp_signChange {ι : Type} [Fintype ι] [DecidableEq ι] {c : ZMod 3}
-    (fr : NFrame Q ι c) (J : Finset ι) :
-    commSp (fr.signChange J) = Submodule.span (ZMod 3) (fr.b '' (J : Set ι)) := by
-  ext v
-  rw [mem_commSp_iff (fr.signChange_mul_self J), Module.Basis.mem_span_image]
-  constructor
-  · intro hv i hi
-    rw [Finset.mem_coe, Finsupp.mem_support_iff] at hi
-    by_contra hiJ
-    have h1 : fr.b.repr (((fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V) v) i =
-        fr.b.repr (-v) i := by rw [hv]
-    rw [fr.repr_signChange J v i, map_neg, Finsupp.neg_apply,
-      ite_eq_right (by simpa only [Finset.mem_coe] using hiJ)] at h1
-    have h2 : (2 : ZMod 3) * fr.b.repr v i = 0 := by
-      rw [two_mul]
-      exact eq_neg_iff_add_eq_zero.mp h1
-    exact hi ((mul_eq_zero.mp h2).resolve_left (by decide))
-  · intro hsupp
-    apply fr.b.repr.injective
-    ext i
-    rw [fr.repr_signChange J v i, map_neg, Finsupp.neg_apply]
-    by_cases hiJ : i ∈ J
-    · simp [hiJ]
-    · have h0 : fr.b.repr v i = 0 := by
-        by_contra hne
-        have hmem : i ∈ ↑(fr.b.repr v).support :=
-          Finset.mem_coe.mpr (Finsupp.mem_support_iff.mpr hne)
-        exact hiJ (by simpa only [Finset.mem_coe] using hsupp hmem)
-      simp [hiJ, h0]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffMono_finrank_span_frame {ι : Type} [Fintype ι] [DecidableEq ι] {c : ZMod 3}
@@ -180,20 +150,6 @@ theorem ffMono_detSpinor_swap (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1) {
   rw [hunit, squareClassHom_apply, TauCeti.squareClass_def]
   rfl
 
-private theorem ffMono_prod_mul_self
-    (a : (ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3))) : a * a = 1 := by
-  obtain ⟨u, b⟩ := a
-  refine Prod.ext ?_ ?_
-  · show u * u = 1
-    rcases aux_units_zmod3 u with h | h <;> rw [h] <;> decide
-  · show b * b = 1
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_mul, toAdd_one]
-    have h : (2 : ℕ) • Multiplicative.toAdd b = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 (Multiplicative.toAdd b),
-        CharP.cast_eq_zero (ZMod 2) 2, zero_smul]
-    simpa [two_nsmul] using h
-
 theorem ffMono_detSpinor_permOrth (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
     (σ : Equiv.Perm (Fin 6)) :
     detSpinorNorm hQ (fr.permOrth σ) =
@@ -214,7 +170,7 @@ theorem ffMono_detSpinor_permOrth (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 
         · exact absurd h hs
         · exact h
       rw [ih, hs', ite_eq_right (by decide : (-1 : ℤˣ) ≠ 1),
-        ite_eq_left (by decide : (-1 : ℤˣ) * (-1) = 1), ffMono_prod_mul_self]
+        ite_eq_left (by decide : (-1 : ℤˣ) * (-1) = 1), mul_self_eq_one_prod]
 
 theorem ffMono_mem_omega_iff (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
     (σ : Equiv.Perm (Fin 6)) (K : Finset (Fin 6)) :
@@ -238,7 +194,7 @@ theorem ffMono_mem_omega_iff (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
       have h2 : Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) = 1 := by
         have := (Prod.ext_iff.mp h).2
         simpa using this
-      exact absurd h2 aux_squareClass_neg_one_ne_zero
+      exact absurd h2 sqNegOne_ne_zero
     · rintro ⟨hs', -⟩
       exact absurd hs' hs
 

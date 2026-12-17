@@ -28,7 +28,7 @@ theorem omegaNbr_coreLinkFam_of_secFam (hL : TightLargeHypR r n Y R S t) {J M : 
       omegaNbr (coreLinkFam R t) (secImg (CoreAssembly.conjClass (tightCore R)) t J) := by
   have hΦ := (TightLargeHypR.typeRFam hL).secFam (x := t)
   obtain ⟨-, hne, T, hT, hTM, hTN⟩ := h
-  have hTs := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp
+  have hTs := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp
     (secImg_mem (xMem_of_mem_omegaNbr_core hL hM)) hT hTM
   exact ⟨⟨M, hM, rfl⟩, hne, T, mem_RSet_of_isSylow2In ⟨M, hM, rfl⟩ hTs, hTM, hTN⟩
 

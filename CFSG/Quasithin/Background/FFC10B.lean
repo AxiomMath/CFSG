@@ -103,8 +103,8 @@ theorem sec_card_le_of_offender {X A L : Subgroup (MulAut V)} (hA : IsFFStarOffe
     (hnt : commSub W A ≠ ⊥) :
     Nat.card (Sec W (W ⊓ fixV L)) ≤
       Nat.card (autSec A W (W ⊓ fixV L)) * Nat.card (fixV (autSec A W (W ⊓ fixV L))) := by
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
-  have hAut := B1_5_1 hA hAW hnt
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
+  have hAut := B7_1_1 hA hAW hnt
   have h1 : Nat.card W ≤ Nat.card (autSub A W) * Nat.card (fixV (autSub A W)) := by
     have h := hAut.2.2.2 ⊥ bot_le
     have e : fixV (⊥ : Subgroup (MulAut ↥W)) = ⊤ := eq_top_iff.2 fun v _ x hx => by
@@ -113,7 +113,7 @@ theorem sec_card_le_of_offender {X A L : Subgroup (MulAut V)} (hA : IsFFStarOffe
     rwa [Subgroup.card_bot, one_mul, e, Subgroup.card_top] at h
   have hUW : W ⊓ fixV L ≤ W := inf_le_left
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hker : A ⊓ centSec W (W ⊓ fixV L) = A ⊓ centSub W := by
     apply le_antisymm
     · rintro a ⟨haA, ha⟩
@@ -178,8 +178,8 @@ theorem exists_act_natural {X L B : Subgroup (MulAut V)} (hL : CFSG.Open.IsQuasi
   set X' : Subgroup (MulAut V) := stabSub W ⊓ stabSub (W ⊓ fixV L) with hX'
   have hX'W : X' ≤ stabSub W := inf_le_left
   have hX'Z : X' ≤ stabSub (W ⊓ fixV L) := inf_le_right
-  have hLX' : L ≤ X' := le_inf (B1.le_stabSub_of_invariant hLinv) (B1.le_stabSub_of_invariant hLU)
-  have hBX' : B ≤ X' := le_inf (B1.le_stabSub_of_invariant hBW) (B1.le_stabSub_of_invariant hBU)
+  have hLX' : L ≤ X' := le_inf (le_stabSub_of_forall hLinv) (le_stabSub_of_forall hLU)
+  have hBX' : B ≤ X' := le_inf (le_stabSub_of_forall hBW) (le_stabSub_of_forall hBU)
   set Φ : ↥X' →* MulAut (StdMod (Fin 2) K) :=
     (congrHom ε).comp (B5.secHom X' hX'W hX'Z) with hΦ
   have hΦπ : ∀ γ : ↥(StatedSL 2 K),
@@ -252,7 +252,7 @@ theorem exists_act_natural {X L B : Subgroup (MulAut V)} (hL : CFSG.Open.IsQuasi
   have hoffE : Nat.card (StdMod (Fin 2) K) ≤ Nat.card E * Nat.card ↥(fixV E) := by
     rw [hcardE, hfixE, hSec]
     exact sec_card_le_of_offender hB hL hBn hW hBW hnt
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hEim := le_natImage_of_offender he hK hEN hE2 hEc hoffE
   intro b hb
   have hbE : Φ ⟨b, hbX' b hb⟩ ∈ E :=
@@ -323,7 +323,7 @@ theorem exists_act_blk (hV : ∀ v : V, v ^ 2 = 1) (hP4 : AsB15Part4) {X T M B L
     obtain ⟨l, hl, hlb⟩ := exists_act_natural hL.2.2 hW he hnat hB hBn hBW b hb
     exact ⟨l, le_blk_self hl, hlb⟩
   · intro b hb
-    have hgst : b ∈ stabSub (commV L) := B1.le_stabSub_of_invariant hBW hb
+    have hgst : b ∈ stabSub (commV L) := le_stabSub_of_forall hBW hb
     have hgn' : ∀ l ∈ L, b⁻¹ * l * b ∈ L := fun l hl => by
       have := hBn b⁻¹ (B.inv_mem hb) l hl
       simpa using this

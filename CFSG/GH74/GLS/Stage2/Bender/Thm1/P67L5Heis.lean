@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.OddAut.HeisFrameN
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisPairR
 public import CFSG.GH74.GLS.Stage2.OddAut.LinNSmall
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -73,7 +75,7 @@ theorem false_of_heis5 {p f : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hf : 1 ≤ f)
   have hxy' : (x : Matrix (Fin 5) (Fin 5) K) * (y : Matrix (Fin 5) (Fin 5) K) =
       (ξ : K) • ((y : Matrix (Fin 5) (Fin 5) K) * (x : Matrix (Fin 5) (Fin 5) K)) := by
     have := congrArg (fun g : GL (Fin 5) K => (g : Matrix (Fin 5) (Fin 5) K)) hxy
-    simp only [Units.val_mul, coe_scalar_smul_n, Matrix.smul_mul, Matrix.one_mul] at this
+    simp only [Units.val_mul, coe_scalarGL, Matrix.smul_mul, Matrix.one_mul] at this
     exact this
   have hξprim : IsPrimitiveRoot (ξ : K) 5 := by
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -96,7 +98,7 @@ theorem false_of_heis5 {p f : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hf : 1 ≤ f)
     have hD1 : ((GeneralLinearGroup.scalar (Fin 5) (Units.mk0 lam hlam0) *
         Ln.diagGLK (fun i : Fin 5 => (ξ : K) ^ (i : ℕ)) hdiag : GL (Fin 5) K) :
           Matrix (Fin 5) (Fin 5) K) = diagonal (fun i : Fin 5 => (ξ : K) ^ (i : ℕ) * lam) := by
-      rw [Units.val_mul, coe_scalar_smul_n, Ln.coe_diagGLK, Units.val_mk0, Matrix.smul_mul,
+      rw [Units.val_mul, coe_scalarGL, Ln.coe_diagGLK, Units.val_mk0, Matrix.smul_mul,
         Matrix.one_mul, hdm]
     rw [Units.val_mul x Bg, Units.val_mul Bg, hD1, hBgmat]
     exact hB
@@ -107,13 +109,13 @@ theorem false_of_heis5 {p f : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hf : 1 ≤ f)
       V.map (MulAut.congr φ).toMonoidHom := by
     refine ⟨conjAut 5 K x, hxV, ?_⟩
     show MulAut.congr φ (conjAut 5 K x) = _
-    rw [congr_eq_mul_mul_inv, hφ, ← map_inv, ← map_mul, ← map_mul, inv_inv, hconjD, map_mul,
+    rw [congr_self_eq, hφ, ← map_inv, ← map_mul, ← map_mul, inv_inv, hconjD, map_mul,
       conjAut_scalar, one_mul]
   have hZD₁ : ∀ z' ∈ Z.map (MulAut.congr φ).toMonoidHom, z' ∈ linearAutGroup 5 K → z' = 1 := by
     rintro _ ⟨z, hz, rfl⟩ hzD
     have hφD : φ ∈ linearAutGroup 5 K := conjAut_mem_linearAutGroup _
     have hz' : z ∈ linearAutGroup 5 K := by
-      have : z = φ⁻¹ * (MulAut.congr φ z) * φ := by rw [congr_eq_mul_mul_inv]; group
+      have : z = φ⁻¹ * (MulAut.congr φ z) * φ := by rw [congr_self_eq]; group
       rw [this]
       exact mul_mem (mul_mem (inv_mem hφD) hzD) hφD
     have hz1 := hZD z hz hz'

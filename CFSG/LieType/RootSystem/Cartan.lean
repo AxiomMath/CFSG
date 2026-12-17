@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.CurtisTits.RootData
 public import CFSG.LieType.RootSystem.Parabolic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -38,35 +39,6 @@ private theorem exists_toRat_eq_smul (x : I → ℚ) :
   rw [← Finset.mul_prod_erase Finset.univ (fun l => ((x l).den : ℚ)) (Finset.mem_univ k),
     ← Rat.mul_den_eq_num]
   ring
-
-private theorem exists_forall_ne_zero {V ι : Type*} [AddCommGroup V] [Module ℚ V] (P : V → Prop)
-    (h0 : P 0) (hP : ∀ x y (c : ℚ), P x → P y → P (x + c • y)) (f : ι → V → ℚ)
-    (hf : ∀ t x y (c : ℚ), f t (x + c • y) = f t x + c * f t y) (F : Finset ι)
-    (hF : ∀ t ∈ F, ∃ y, P y ∧ f t y ≠ 0) : ∃ x, P x ∧ ∀ t ∈ F, f t x ≠ 0 := by
-  classical
-  induction F using Finset.induction_on with
-  | empty => exact ⟨0, h0, by simp⟩
-  | insert t F ht ih =>
-    obtain ⟨x, hx, hxF⟩ := ih fun s hs => hF s (Finset.mem_insert_of_mem hs)
-    obtain ⟨y, hy, hty⟩ := hF t (Finset.mem_insert_self t F)
-    obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset
-      (insert (-(f t x) / f t y) (F.image fun s => -(f s x) / f s y))
-    refine ⟨x + c • y, hP x y c hx hy, fun s hs => ?_⟩
-    rw [hf]
-    have key : ∀ s, c ≠ -(f s x) / f s y → f s x ≠ 0 → f s x + c * f s y ≠ 0 := by
-      intro s hcs hsx h
-      by_cases hsy : f s y = 0
-      · rw [hsy, mul_zero, add_zero] at h
-        exact hsx h
-      · exact hcs (by field_simp; linarith)
-    rcases Finset.mem_insert.mp hs with rfl | hs
-    · intro h
-      apply hc
-      refine Finset.mem_insert.mpr (Or.inl ?_)
-      field_simp
-      linarith
-    · exact key s (fun h => hc (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨s, hs, h.symm⟩)))
-        (hxF s hs)
 
 private theorem exists_orthogonal {a b g : I → ℚ} (ha : a ≠ 0)
     (hg : ∀ p q : ℚ, g ≠ p • a + q • b) :
@@ -136,25 +108,13 @@ private theorem exists_generic (D : Set I) {α β : I → ℤ} (hα : α ∈ roo
     exact mul_ne_zero (by positivity)
       (hyF δ (Finset.mem_filter.mpr ⟨(finite_roots hA D).mem_toFinset.mpr hδ, hδU⟩))
 
-private theorem exists_dominant (x : I → ℤ) :
-    ∃ u : (coxeterMatrix hA).Group, ∀ k, 0 ≤ coroot A k (weylAction hA u x) := by
-  have := finite_group hA
-  obtain ⟨u, hu⟩ := Finite.exists_max fun u : (coxeterMatrix hA).Group =>
-    ∑ l, weylAction hA u x l
-  refine ⟨u, fun k => by_contra fun hk => ?_⟩
-  push Not at hk
-  have h := hu ((coxeterMatrix hA).toCoxeterSystem.simple k * u)
-  rw [weylAction_mul_apply, weylAction_simple, reflection_apply_coroot] at h
-  simp [Finset.sum_sub_distrib, Pi.single_apply] at h
-  linarith
-
 private noncomputable def ratExt (f : Module.End ℤ (I → ℤ)) : Module.End ℚ (I → ℚ) :=
   Matrix.toLin' ((LinearMap.toMatrix' f).map (Int.cast : ℤ → ℚ))
 
 private theorem ratExt_toRat (f : Module.End ℤ (I → ℤ)) (v : I → ℤ) :
     ratExt f (toRat v) = toRat (f v) := by
   funext k
-  rw [ratExt, Matrix.toLin'_apply, toRat_apply, ← LinearMap.toMatrix'_mulVec f v]
+  rw [ratExt, Matrix.toLin'_apply', Matrix.mulVecLin_apply, toRat_apply, ← LinearMap.toMatrix'_mulVec f v]
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, toRat_apply]
   push_cast
   rfl
@@ -183,7 +143,7 @@ theorem exists_weylAction_support_subset (D : Set I) {α β : I → ℤ} (hα : 
   classical
   have _ := hβ
   obtain ⟨x, hxα, hxβ, hxgen⟩ := exists_generic hA D hα (β := β)
-  obtain ⟨u, hu⟩ := exists_dominant hA x
+  obtain ⟨u, hu⟩ := StandardType.exists_dominant hA x
   refine ⟨u, Finset.univ.filter fun l => ∃ a b : ℚ, ∀ k,
     (weylAction hA u⁻¹ (Pi.single l 1) k : ℚ) = a * α k + b * β k, ?_, ?_⟩
   · set J := Finset.univ.filter fun l => ∃ a b : ℚ, ∀ k,
@@ -232,3 +192,256 @@ theorem exists_weylAction_support_subset (D : Set I) {α β : I → ℤ} (hα : 
     exact hl
 
 end CFSG.LieType.RootSystem
+
+end
+
+namespace CFSG.RankThree.PartOne.K159.Klein
+open Matrix
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem center_sl4_eq_bot : Subgroup.center (SpecialLinearGroup (Fin 4) K) = ⊥ := by
+  rw [Subgroup.eq_bot_iff_forall]
+  intro z hz
+  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
+  rw [Fintype.card_fin] at hr
+  have e : (r + 1) ^ 4 = r ^ 4 + 1 := by
+    calc (r + 1) ^ 4 = ((r + 1) ^ 2) ^ 2 := by ring
+      _ = (r ^ 2 + 1 ^ 2) ^ 2 := by rw [CharTwo.add_sq]
+      _ = (r ^ 2) ^ 2 + (1 ^ 2) ^ 2 := CharTwo.add_sq _ _
+      _ = r ^ 4 + 1 := by ring
+  have h4 : (r + 1) ^ 4 = 0 := by
+    rw [e, hr]
+    exact CharTwo.add_self_eq_zero 1
+  have h1 : r + 1 = 0 := (pow_eq_zero_iff (by norm_num)).1 h4
+  have hr1 : r = 1 := CharTwo.add_eq_zero.1 h1
+  apply Subtype.ext
+  rw [← hrz, hr1, map_one]
+  rfl
+
+end CFSG.RankThree.PartOne.K159.Klein
+
+namespace CFSG
+open scoped Classical
+open Module
+open QuadraticMap
+universe u v
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {U : Type} [AddCommGroup U] [Module K U] {Q : QuadraticForm K U}
+
+omit [Finite K] [CharP K 2] in
+public theorem exists_map_ne_zero_plane (hU : Module.finrank K U = 2)
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) : ∃ u : U, Q u ≠ 0 := by
+  classical
+  have : Nontrivial U := Module.nontrivial_of_finrank_pos (by rw [hU]; norm_num)
+  by_contra h
+  push Not at h
+  obtain ⟨u, hu⟩ := exists_ne (0 : U)
+  refine hu (hQ.1 u fun v => ?_)
+  simp [polarBilin_apply_apply, polar, h]
+
+end CFSG
+
+namespace CFSG.AGLEmbedding
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem _root_.CFSG.c8_zero_or_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
+  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
+  have : Fintype K := Fintype.ofFinite K
+  have h := FiniteField.pow_card c
+  rw [← Nat.card_eq_fintype_card, hK, sq] at h
+  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
+  rcases mul_eq_zero.1 h' with h0 | h1
+  · exact Or.inl h0
+  · exact Or.inr (sub_eq_zero.1 h1)
+
+end CFSG.AGLEmbedding
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem card_center_SL_three_le :
+    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) ≤ 3 := by
+  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv]
+  have := card_rootsOfUnity (R := K) (Fintype.card (Fin 3))
+  simpa using this
+
+end CFSG.Quasithin.Vol2.Ch11.SecA
+
+namespace CFSG.LieType.Chevalley
+variable {k : Type} {L : Type} [Field k] [Finite k] [Field L] [Algebra k L]
+
+public theorem mem_range_algebraMap_of_pow_card_eq {c : L} (hc : c ^ Nat.card k = c) :
+    c ∈ Set.range (algebraMap k L) := by
+  classical
+  have : Fintype k := Fintype.ofFinite k
+  rw [Nat.card_eq_fintype_card] at hc
+  have hq1 : 1 < Fintype.card k := Fintype.one_lt_card
+  have hP0 : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L) ≠ 0 :=
+    Polynomial.X_pow_sub_X_ne_zero (R := L) hq1
+  have hroot : ∀ x : L, x ^ Fintype.card k = x →
+      x ∈ (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset :=
+    fun x hx => by
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot.def,
+        Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, hx, sub_self]
+  have hS : Finset.univ.image (algebraMap k L) ⊆
+      (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset := fun x hx => by
+    obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hx
+    exact hroot _ (by rw [← map_pow, FiniteField.pow_card])
+  have hcard : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset.card ≤
+      (Finset.univ.image (algebraMap k L)).card := by
+    rw [Finset.card_image_of_injective _ (algebraMap k L).injective, Finset.card_univ]
+    exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
+      (Polynomial.natDegree_X_pow_sub_X (R := L) hq1).le)
+  have hc' := hroot c hc
+  rw [← Finset.eq_of_subset_of_card_le hS hcard] at hc'
+  obtain ⟨a, -, ha⟩ := Finset.mem_image.1 hc'
+  exact ⟨a, ha⟩
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.KTabD.charP_two_of_card_D21 {k : Type} [Field k] [Finite k] {m : ℕ} (hm : m ≠ 0)
+    (hk : Nat.card k = 2 ^ m) : CharP k 2 := by
+  have : Fintype k := Fintype.ofFinite k
+  have h : ((Fintype.card k : ℕ) : k) = 0 := Nat.cast_card_eq_zero k
+  rw [← Nat.card_eq_fintype_card, hk, Nat.cast_pow, Nat.cast_ofNat] at h
+  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (pow_eq_zero_iff hm |>.mp h)
+
+end CFSG
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open scoped Matrix
+variable {L : Type} [Field L] [Finite L] {ℓ : ℕ} {f : ℕ}
+
+public theorem psu_two_le (hL : Nat.card L = (ℓ ^ f) ^ 2) : 2 ≤ ℓ ^ f := by
+  have h1 : 1 < Nat.card L := Finite.one_lt_card
+  rw [hL] at h1
+  by_contra h
+  have h2 : ℓ ^ f ≤ 1 := by omega
+  have h3 : (ℓ ^ f) ^ 2 ≤ 1 := by
+    calc (ℓ ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
+      _ = 1 := by norm_num
+  omega
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG
+
+public theorem eq_one_of_mem_center_sl2' {K : Type*} [Field K] [CharP K 2]
+    {A : Matrix.SpecialLinearGroup (Fin 2) K}
+    (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : A = 1 := by
+  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
+  have h2 : r ^ 2 = 1 := by simpa using hr
+  have h3 : (r + 1) ^ 2 = 0 := by
+    rw [add_sq, h2, one_pow, mul_one, CharTwo.two_eq_zero, zero_mul, add_zero,
+      CharTwo.add_self_eq_zero]
+  have h4 : r = 1 := by
+    have := pow_eq_zero_iff (two_ne_zero) |>.1 h3
+    rw [CharTwo.add_eq_zero] at this
+    exact this
+  subst h4
+  ext i j
+  have := congrFun (congrFun hrA i) j
+  simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
+
+end CFSG
+
+namespace CFSG
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one {d : ℕ} (hd : d ∣ Nat.card K - 1) : ∃ x : Kˣ, orderOf x = d := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
+  have hord : orderOf g = Nat.card Kˣ := orderOf_eq_card_of_forall_mem_zpowers hg
+  rw [← Nat.card_units, ← hord] at hd
+  exact ⟨g ^ (orderOf g / d), orderOf_pow_orderOf_div (orderOf_pos g).ne' hd⟩
+
+end CFSG
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem eq_zero_or_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
+  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
+  by_cases hc : c = 0
+  · exact Or.inl hc
+  · exact Or.inr ((huniq c hc).trans (huniq 1 one_ne_zero).symm)
+
+end CFSG.ClassicalInvolution.WeakCT
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL (A : GL (Fin 4) F) : (A : Matrix (Fin 4) (Fin 4) F).det ≠ 0 :=
+  ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+
+namespace CFSG
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
+    (ρ : K ≃+* K) : ρ = 1 := by
+  classical
+  have : Fintype K := Fintype.ofFinite K
+  have huniv : ({0, 1} : Finset K) = Finset.univ := Finset.eq_univ_of_card _ (by
+    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK])
+  refine RingEquiv.ext fun x => ?_
+  have hx : x ∈ ({0, 1} : Finset K) := huniv ▸ Finset.mem_univ x
+  rw [Finset.mem_insert, Finset.mem_singleton] at hx
+  rcases hx with rfl | rfl
+  · exact map_zero ρ
+  · exact map_one ρ
+
+end CFSG
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
+
+public theorem card_ge_two (K : Type) [Field K] [Finite K] : 2 ≤ Nat.card K := Finite.one_lt_card
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open scoped Matrix
+variable {L : Type} [Field L] [Finite L] {ℓ : ℕ} {f : ℕ} {p : ℕ}
+
+public theorem psu_exists_zeta (hp : p.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2)
+    (hpq1 : p ∣ ℓ ^ f + 1) : ∃ ζ : Lˣ, orderOf ζ = p := by
+  have : Fact p.Prime := ⟨hp⟩
+  refine exists_prime_orderOf_dvd_card' p ?_
+  rw [Nat.card_units, hL]
+  refine hpq1.trans ⟨ℓ ^ f - 1, ?_⟩
+  have h2 := psu_two_le hL
+  obtain ⟨m, hm⟩ : ∃ m, ℓ ^ f = m + 1 := ⟨ℓ ^ f - 1, by omega⟩
+  rw [hm]
+  apply Nat.sub_eq_of_eq_add
+  simp only [Nat.add_sub_cancel]
+  ring
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SpSeitz
+variable {K : Type} [Field K]
+
+public theorem exists_sq_add_sq [Finite K] (h2K : (2 : K) ≠ 0) {α β : K} (hα : α ≠ 0) (hβ : β ≠ 0)
+    (γ : K) : ∃ s t : K, α * s ^ 2 + β * t ^ 2 + γ = 0 := by
+  classical
+  have := Fintype.ofFinite K
+  have hch : ringChar K ≠ 2 := fun h => h2K (by
+    have := ringChar.spec K 2
+    exact_mod_cast this.2 (by rw [h]))
+  obtain ⟨s, t, h⟩ := FiniteField.exists_root_sum_quadratic
+    (f := Polynomial.C α * Polynomial.X ^ 2 + Polynomial.C γ)
+    (g := Polynomial.C β * Polynomial.X ^ 2) (by compute_degree!) (by compute_degree!)
+    (FiniteField.odd_card_of_char_ne_two hch)
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_X] at h
+  exact ⟨s, t, by linear_combination h⟩
+
+end CFSG.LocalAnalysis.WeakClosure81.SpSeitz

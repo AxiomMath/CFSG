@@ -8,13 +8,6 @@ namespace CFSG.KC.LyDce
 
 open CFSG.KC CFSG.KC.Loop
 
-theorem cwS_andB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem cwS_strictBN (y : Nat) (k : Nat → Bool) : strictBN y k = k y := by
-  cases y <;> rfl
-
 theorem cwS_walk {Nc Nd P K Tc Td : Nat} {Q : Nat → Prop} (hc : ∀ X, Q X → Q (net2 Nc X))
     (hd : ∀ X, Q X → Q (net2 Nd X)) : ∀ (es st : List (Nat × Nat × Nat)),
       (∀ t ∈ st, Q t.1 ∧ t.2.1 = net2 Nc t.1 ∧ t.2.2 = net2 Nd t.1) →
@@ -31,10 +24,10 @@ theorem cwS_walk {Nc Nd P K Tc Td : Nat} {Q : Nat → Prop} (hc : ∀ X, Q X →
     | cons top rest =>
       rw [hdr] at h
       dsimp only at h
-      rw [cwS_strictBN] at h
-      rw [cwS_strictBN] at h
-      rw [cwS_strictBN] at h
-      obtain ⟨h1, h2⟩ := cwS_andB h
+      rw [strictBN_eq] at h
+      rw [strictBN_eq] at h
+      rw [strictBN_eq] at h
+      obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
       have hmem : ∀ t ∈ top :: rest, t ∈ st := fun t ht => List.mem_of_mem_drop (hdr ▸ ht)
       obtain ⟨hq, hqc, hqd⟩ := hst top (hmem top List.mem_cons_self)
       have hX : Q (selG e.2.2 top) := by
@@ -69,7 +62,7 @@ theorem walkSFrom_sound {Nc Nd P K Tc Td M₀ : Nat} {es : List (Nat × Nat × N
     (hd : ∀ X, Q X → Q (net2 Nd X)) (h : walkSFrom Nc Nd P K Tc Td M₀ es = true) :
     ∀ e ∈ es, ∃ X, Q X ∧ lineS P K Tc Td e.1 X (net2 Nc X) (net2 Nd X) = true := by
   unfold walkSFrom at h
-  rw [cwS_strictBN] at h
+  rw [strictBN_eq] at h
   refine cwS_walk hc hd es _ ?_ h
   intro t ht
   rcases List.mem_singleton.1 ht with rfl

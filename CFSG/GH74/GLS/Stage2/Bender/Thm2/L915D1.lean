@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Pgl3
 public import CFSG.Walter.Bender1970.S3.Involution
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915A1
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoI1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,38 +22,6 @@ section D1
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ}
   {N A B : Subgroup G}
-
-theorem mem_normalizer_centralizer_of_comm {Q : Type} [Group Q] {S : Set Q} {g : Q}
-    (hg : ∀ s ∈ S, s * g = g * s) : g ∈ normalizer ((centralizer S : Subgroup Q) : Set Q) := by
-  have key : ∀ g : Q, (∀ s ∈ S, s * g = g * s) → ∀ x ∈ centralizer S,
-      g * x * g⁻¹ ∈ centralizer S := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro s hs
-    have h1 := hg s hs
-    have h2 := hx s hs
-    have h3 : s * g⁻¹ = g⁻¹ * s := by
-      calc s * g⁻¹ = g⁻¹ * (g * s) * g⁻¹ := by group
-        _ = g⁻¹ * (s * g) * g⁻¹ := by rw [h1]
-        _ = g⁻¹ * s := by group
-    calc s * (g * x * g⁻¹) = (s * g) * x * g⁻¹ := by group
-      _ = (g * s) * x * g⁻¹ := by rw [h1]
-      _ = g * (s * x) * g⁻¹ := by group
-      _ = g * (x * s) * g⁻¹ := by rw [h2]
-      _ = g * x * (s * g⁻¹) := by group
-      _ = g * x * g⁻¹ * s := by rw [h3]; group
-  have hg' : ∀ s ∈ S, s * g⁻¹ = g⁻¹ * s := by
-    intro s hs
-    have h1 := hg s hs
-    calc s * g⁻¹ = g⁻¹ * (g * s) * g⁻¹ := by group
-      _ = g⁻¹ * (s * g) * g⁻¹ := by rw [h1]
-      _ = g⁻¹ * s := by group
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have h2 := key g⁻¹ hg' _ hx
-  have h3 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [h3] at h2
 
 theorem exists_I_d1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B)
     (hAE : ¬ A ≤ centralizer (Em N : Set G))
@@ -144,10 +114,10 @@ theorem exists_I_d1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B)
         (Subgroup.mem_centralizer_singleton_iff.mp hc)
       rw [map_mul, map_mul] at h1
       exact h1.symm
-    refine Thm1.mem_normalizer_inf ?_ ?_
+    refine mem_normalizer_inf_of ?_ ?_
     · rw [Subgroup.normalizer_eq_top_iff.mpr (inferInstance : (ncl Xb).Normal)]
       exact Subgroup.mem_top _
-    · refine mem_normalizer_centralizer_of_comm (S := {zb}) fun s hs => ?_
+    · refine y5x_mem_normalizer_centralizer (S := {zb}) fun s hs => ?_
       rw [Set.mem_singleton_iff.mp hs]
       exact hcz
   ·
@@ -161,10 +131,10 @@ theorem exists_I_d1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B)
       obtain ⟨a, ha, rfl⟩ := hx
       have h1 := Subgroup.mem_centralizer_iff.mp hc a ha
       rw [← map_mul, ← map_mul, h1]
-    refine Thm1.mem_normalizer_inf ?_ ?_
+    refine mem_normalizer_inf_of ?_ ?_
     · rw [Subgroup.normalizer_eq_top_iff.mpr (inferInstance : (⁅ncl Xb, ncl Xb⁆).Normal)]
       exact Subgroup.mem_top _
-    · exact mem_normalizer_centralizer_of_comm (S := (Xb : Set (↥N ⧸ pCore p ↥N))) hXc
+    · exact y5x_mem_normalizer_centralizer (S := (Xb : Set (↥N ⧸ pCore p ↥N))) hXc
 
 omit [Finite G] in
 theorem no_quasisimple_normal_of_Em_bot {N : Subgroup G} (Y' : Subgroup ↥N)
@@ -201,7 +171,7 @@ theorem no_quasisimple_normal_of_Em_bot {N : Subgroup G} (Y' : Subgroup ↥N)
   have hc2 := CFSG.LocalCores.isComponent_map_mulEquiv e hcomp
   have hlayer : layer ↥(N ⊓ centralizer (Y : Set G)) = ⊥ := by
     have := hE
-    rw [Em_def', Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Em_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have hle := CFSG.LocalCores.component_le_layer hc2
   rw [hlayer] at hle
@@ -249,9 +219,9 @@ theorem false_of_d1 (h512 : IG_5_12) (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N 
       have hcC : (c : G) ∈ Cen z := Subgroup.mem_centralizer_singleton_iff.mpr hcz
       have hcM : (c : G) ∈ M := hC.cen_le hcC
       have h1 : (c : G) ∈ normalizer ((Op p M ⊓ N ⊓ Cen z : Subgroup G) : Set G) :=
-        Thm1.mem_normalizer_inf (Thm1.mem_normalizer_inf (le_normalizer_Op' p M hcM)
+        mem_normalizer_inf_of (mem_normalizer_inf_of (le_normalizer_Op' p M hcM)
           (Subgroup.le_normalizer c.2))
-          (mem_normalizer_centralizer_of_comm (S := {z}) fun s hs => by
+          (y5x_mem_normalizer_centralizer (S := {z}) fun s hs => by
             rw [Set.mem_singleton_iff.mp hs]; exact hcz.symm)
       rw [mem_normalizer_iff]
       intro x

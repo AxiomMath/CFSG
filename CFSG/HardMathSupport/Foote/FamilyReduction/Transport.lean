@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.FamilyReduction.Abstract
 public import CFSG.Sporadic.HeldB.FixedTransport
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GH74.GLS.LU.Local.FiveSL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +18,7 @@ theorem Comp5.congr {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (h : Comp
   obtain ⟨α, hα, K, hK, ⟨eK⟩⟩ := h
   let f := CFSG.Sporadic.HeldB.fixedSubgroupCongr e α
   refine ⟨MulAut.congr e α, ?_, K.map f.toMonoidHom, ?_, ?_⟩
-  · rw [CFSG.Sporadic.HeldB.orderOf_congr, hα]
+  · rw [gdf_orderOf_congr, hα]
   · exact CFSG.LocalCores.isComponent_map_mulEquiv f hK
   · exact ⟨(K.equivMapOfInjective f.toMonoidHom f.injective).symm.trans eK⟩
 

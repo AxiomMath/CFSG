@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
 public import CFSG.Quasithin.Background.RonanE43FamilyS5
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -90,12 +91,10 @@ abbrev Cm (j : ℕ) : Subgroup (Perm (Fin 22)) := Subgroup.closure {g | g ∈ Lm
 
 abbrev Pm (j : ℕ) : Subgroup ↥Mgrp := (Cm j).subgroupOf Mgrp
 
-theorem m22_len : (cert.tGens :: cert.lat).length = 6 := by simp [cert, lat]
-
 theorem m22_Cm_card (j : ℕ) (hj : j < 6) : Nat.card (Cm j) = cert.sizes.getD j 0 := by
   have hcl := LatCert.closedOK_of_check cert_check
   have hsz := LatCert.sizesOK_of_check cert_check
-  have hj' : j < (cert.tGens :: cert.lat).length := by rw [m22_len]; exact hj
+  have hj' : j < (cert.tGens :: cert.lat).length := by rw [H13.L32A.C.M22Hex.len_eq]; exact hj
   have := cert.card_member_idx (rawIsEnc 22) hcl hsz j hj'
   have h2 : Lm j = (cert.tGens :: cert.lat)[j] := List.getD_eq_getElem _ _ hj'
   show Nat.card (Subgroup.closure {g | g ∈ Lm j}) = _
@@ -118,7 +117,7 @@ theorem m22_Cm_four : Cm 4 = Mgrp := by
   have hck := cert_check
   obtain ⟨j, hj0, hLM, hYL, hcard⟩ :=
     cert.overgroup_cases_idx (rawIsEnc 22) hck (⊤ : Subgroup ↥Mgrp) le_top
-  have hj : j < 6 := by rw [← m22_len]; exact hj0
+  have hj : j < 6 := by rw [← H13.L32A.C.M22Hex.len_eq]; exact hj0
   have hMle : Mgrp ≤ Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[j]} := fun g hg => by
     have : (⟨g, hg⟩ : ↥Mgrp) ∈ (⊤ : Subgroup ↥Mgrp) := Subgroup.mem_top _
     rw [hYL] at this
@@ -168,21 +167,13 @@ theorem m22_U_le_Pm (j : ℕ) (hj : j < 6) : Ugrp ≤ Pm j :=
 
 theorem m22_overgroup (Y : Subgroup ↥Mgrp) (hY : Ugrp ≤ Y) : ∃ j : ℕ, j < 6 ∧ Y = Pm j := by
   obtain ⟨j, hj0, hLM, hYL, hcard⟩ := cert.overgroup_cases_idx (rawIsEnc 22) cert_check Y hY
-  have hj : j < 6 := by rw [← m22_len]; exact hj0
+  have hj : j < 6 := by rw [← H13.L32A.C.M22Hex.len_eq]; exact hj0
   have h2 : Lm j = (cert.tGens :: cert.lat)[j] := List.getD_eq_getElem _ _ hj0
   refine ⟨j, hj, ?_⟩
   rw [hYL]
   show _ = (Subgroup.closure {g | g ∈ Lm j}).subgroupOf Mgrp
   rw [h2]
   rfl
-
-theorem map_map_symm {X : Type*} [Group X] (α : MulAut X) (H : Subgroup X) :
-    (H.map α.toMonoidHom).map α.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : α.symm.toMonoidHom.comp α.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
 
 theorem m22_symm_normalizes (α : MulAut ↥Mgrp) (hα : Ugrp.map α.toMonoidHom = Ugrp) :
     Ugrp.map α.symm.toMonoidHom = Ugrp := by
@@ -241,7 +232,7 @@ theorem m22_hAL : Subgroup.closure {g | g ∈ p5Gens} ≤ Cm 2 := by
   have h1920 : cert.sizes.getD 2 0 = 1920 := rfl
   have ha := List.all_eq_true.mp incl5 2 (by simp)
   simp only [h1920, bne_self_eq_false, Bool.false_or] at ha
-  have hlen2 : 2 < (cert.tGens :: cert.lat).length := by rw [m22_len]; norm_num
+  have hlen2 : 2 < (cert.tGens :: cert.lat).length := by rw [H13.L32A.C.M22Hex.len_eq]; norm_num
   have hmem : (cert.tGens :: cert.lat)[2] ∈ cert.tGens :: cert.lat := List.getElem_mem hlen2
   have h2 : Lm 2 = (cert.tGens :: cert.lat)[2] := List.getD_eq_getElem _ _ hlen2
   show _ ≤ Subgroup.closure {g | g ∈ Lm 2}
@@ -257,7 +248,7 @@ theorem m22_Acard : Nat.card (Subgroup.closure {g | g ∈ p5Gens}) = 960 := ext5
 theorem m22_comm : ⁅Cm 2, Cm 2⁆ = Subgroup.closure {g | g ∈ p5Gens} := by
   have hAL := m22_hAL
   have h1 : ⁅Cm 2, Cm 2⁆ ≤ Subgroup.closure {g | g ∈ p5Gens} :=
-    commutator_le_of_card_eq_two_mul hAL (by
+    commutator_le_of_card_two_mul hAL (by
       rw [m22_Cm_card 2 (by norm_num), m22_Acard]
       rfl)
   have hperf : ⁅Subgroup.closure {g | g ∈ p5Gens}, Subgroup.closure {g | g ∈ p5Gens}⁆ =

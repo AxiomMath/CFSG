@@ -41,7 +41,7 @@ private lemma rhoGL_mem {K M V U : Type} [Field K] [Finite K] [Field M] [Finite 
   intro x y
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective x
   obtain ⟨⟨d', w'⟩, rfl⟩ := Φ.surjective y
-  simp only [coe_rhoGL, LinearEquiv.coe_coe]
+  simp only [coe_rhoGL, LinearEquiv.coe_toLinearMap]
   calc
     B (rhoEquiv Φ (A : GL (Fin n) M) (Φ (d, w)))
         (rhoEquiv Φ (A : GL (Fin n) M) (Φ (d', w')))
@@ -105,7 +105,7 @@ private lemma rho_apply {K M V U : Type} [Field K] [Finite K] [Field M] [Finite 
   change ((rhoGL Φ (A : GL (Fin n) M) : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V)
       (Φ (d, w)) = Φ (((A : GL (Fin n) M) : Matrix (Fin n) (Fin n) M) *ᵥ d, w)
   rw [coe_rhoGL]
-  simp only [LinearEquiv.coe_coe, rhoEquiv_apply]
+  simp only [LinearEquiv.coe_toLinearMap, rhoEquiv_apply]
 
 private lemma rho_injective {K M V U : Type} [Field K] [Finite K] [Field M] [Finite M]
     [Algebra K M] [AddCommGroup V] [Module K V] [AddCommGroup U] [Module K U]
@@ -161,7 +161,7 @@ private lemma frob_conj {K M V U : Type} [Field K] [Finite K] [Field M] [Finite 
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul]
   rw [mul_apply_eq_comp, mul_apply_eq_comp]
-  simp only [coe_rho, coe_rhoGL, LinearEquiv.coe_coe]
+  simp only [coe_rho, coe_rhoGL, LinearEquiv.coe_toLinearMap]
   rw [coe_frobUnit_apply, coe_frobUnit_apply]
   simp only [frobEquivV_apply, rhoEquiv_apply]
   rw [hvec d]

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4N
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenB
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylowHom
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,7 +41,7 @@ theorem mem_normalizer_preGL_of_lin [Finite K] {A : GL (HypIndex 2 0) K}
     (hx : (⟨A, RingEquiv.refl K⟩ : SemiGL (HypIndex 2 0) K) ∈ semilinearSimilitudes h 2 0)
     (hW : ∀ w ∈ W, semilinearAutHom h (by norm_num) (by norm_num) ⟨_, hx⟩ w ∈ W) :
     A ∈ normalizer ((preGL h W : Subgroup (GL (HypIndex 2 0) K)) : Set _) := by
-  refine mem_normalizer_of_conj_le fun x hxW => ?_
+  refine mem_normalizer_of_forall fun x hxW => ?_
   obtain ⟨s, hs, rfl⟩ := hxW
   refine ⟨⟨_, conj_mem_hypSU hx s⟩, ?_, ?_⟩
   · show hypProj h 2 0 ⟨_, conj_mem_hypSU hx s⟩ ∈ W
@@ -53,7 +54,7 @@ theorem mem_normalizer_preGL_of_proj [Finite K] {g : hypSU h 2 0}
     (hg : ∀ w ∈ W, hypProj h 2 0 g * w * (hypProj h 2 0 g)⁻¹ ∈ W) :
     (g : GL (HypIndex 2 0) K) ∈ normalizer ((preGL h W : Subgroup (GL (HypIndex 2 0) K)) :
       Set _) := by
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨s, hs, rfl⟩ := hx
   refine ⟨g * s * g⁻¹, ?_, rfl⟩
   show hypProj h 2 0 (g * s * g⁻¹) ∈ W

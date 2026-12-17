@@ -146,7 +146,7 @@ theorem s168e3_card_center_eq_one_of_isSLn_two_of_five_le
   let : Finite K := hKfinite
   let : Fintype K := Fintype.ofFinite K
   have hK2 : Nat.card K = 2 := by simpa using hKcard
-  obtain ⟨fproj⟩ := s15k_jp_projEquiv hK2 (StatedSL n K)
+  obtain ⟨fproj⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL n K)
   let ePSL : B ≃* Matrix.ProjectiveSpecialLinearGroup (Fin n) K :=
     (eSL.trans fproj.symm).trans
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K).symm
@@ -190,7 +190,7 @@ theorem s168e3_three_not_dvd_kBar_of_sl_six_seven
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := charP_of_card_eq_prime (p := 2) (by
     rw [Fintype.card_eq_nat_card, hK2])
-  obtain ⟨fproj⟩ := s15k_jp_projEquiv hK2 (StatedSL n K)
+  obtain ⟨fproj⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL n K)
   let eProj : ↥(lBar V₀ V hV L) ≃* StatedProj (StatedSL n K) := eSL.trans fproj.symm
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(lBar V₀ V hV L)) := by
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) eProj]
@@ -267,7 +267,7 @@ theorem s168e3_three_not_dvd_kBar_of_alt_nine_to_eleven
     (hAlt : UC22.IsAlt ↥(lBar V₀ V hV L) n) :
     ¬ 3 ∣ Nat.card ↥(s1t3KBar (Mbar D.M V₀ V hV) (lBar V₀ V hV L)) := by
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) :=
-    s16c167_cfg2_simple_alt (by omega) hAlt
+    UCK.K332Route.isSimpleGroup_of_isAlt (by omega) hAlt
   obtain ⟨eA⟩ := hAlt
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(lBar V₀ V hV L)) := by
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) eA]

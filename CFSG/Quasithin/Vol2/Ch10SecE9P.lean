@@ -13,15 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin CFSG.QuasithinUn
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {t : G}
   {Ψ : ↥(fsuL0 T L) →* L32.Γ × L32.Γ} {c : L32.Γ} {A K E : Subgroup L32.Γ}
 
-omit [Finite G] in
-theorem le_pRank_of_card' {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H] (B : Subgroup H)
-    (hB : IsElementaryAbelian p B) {k : ℕ} (hk : Nat.card B = p ^ k) : k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨B, hB, hk⟩
-  rintro r ⟨B', -, hB'⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B' := hB'.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B'
-
 theorem false_of_normalizes_XOf (h : MaxCtx T L I t Ψ c) (hD : ParData A K E)
     (hD2 : ParData2 K E) {y : G} (hy3 : orderOf y = 3)
     (hyT : y ∈ Subgroup.normalizer (T1 T L : Set G))
@@ -68,7 +59,7 @@ theorem false_of_normalizes_XOf (h : MaxCtx T L I t Ψ c) (hD : ParData A K E)
   have hcard' : Nat.card ↥(B.subgroupOf N) = 3 ^ k := by
     rw [← hcardB]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN).toEquiv
-  have := le_pRank_of_card' (by norm_num) (B.subgroupOf N) hBA' hcard'
+  have := RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) (B.subgroupOf N) hBA' hcard'
   omega
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.E9

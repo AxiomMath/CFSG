@@ -67,49 +67,6 @@ theorem eq_one_of_odd_of_centralizes [Finite G] {X Q₀ : Subgroup G} (hX : Char
   have h1 : orderOf c ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hcb
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (hcop b) dvd_rfl h1)
 
-theorem exists_pow_mul_mem {N : Subgroup G} {n s : G} (hn : n ∈ N)
-    (hs : s ∈ Subgroup.normalizer (N : Set G)) (k : ℕ) :
-    ∃ n' ∈ N, (n * s) ^ k = n' * s ^ k := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    have hsk : s ^ k ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hs k
-    have h1 : s ^ k * n * (s ^ k)⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp hsk n).mp hn
-    refine ⟨n' * (s ^ k * n * (s ^ k)⁻¹), N.mul_mem hn' h1, ?_⟩
-    rw [pow_succ, h]
-    group
-
-theorem mem_of_odd_of_mem_sup {N S : Subgroup G} (hS2 : IsPGroup 2 S)
-    (hSN : S ≤ Subgroup.normalizer (N : Set G)) {c : G} (hc : c ∈ N ⊔ S)
-    (hodd : Odd (orderOf c)) : c ∈ N := by
-  have hmul : ((N ⊔ S : Subgroup G) : Set G) = (N : Set G) * (S : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left N S hSN
-  have hc' : c ∈ (N : Set G) * (S : Set G) := by rw [← hmul]; exact hc
-  obtain ⟨n, hn, s, hs, rfl⟩ := hc'
-  obtain ⟨n', hn', h⟩ := exists_pow_mul_mem hn (hSN hs) (orderOf (n * s))
-  rw [pow_orderOf_eq_one] at h
-  have hsm : s ^ orderOf (n * s) ∈ N := by
-    have : s ^ orderOf (n * s) = n'⁻¹ := by
-      have : n' * s ^ orderOf (n * s) = 1 := h.symm
-      exact eq_inv_of_mul_eq_one_right this
-    rw [this]
-    exact N.inv_mem hn'
-  obtain ⟨a, ha⟩ := hS2 ⟨s, hs⟩
-  have hsa : s ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have hcop : IsCoprime (orderOf (n * s) : ℤ) ((2 ^ a : ℕ) : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_two_right.mpr hodd).pow_right a)
-  obtain ⟨u, v, huv⟩ := hcop
-  have hsN : s ∈ N := by
-    have : s = (s ^ orderOf (n * s)) ^ u * (s ^ 2 ^ a) ^ v := by
-      rw [← zpow_natCast s (orderOf (n * s)), ← zpow_natCast s (2 ^ a), ← zpow_mul, ← zpow_mul,
-        ← zpow_add]
-      have e : ((orderOf (n * s) : ℕ) : ℤ) * u + ((2 ^ a : ℕ) : ℤ) * v = 1 := by linarith
-      rw [e, zpow_one]
-    rw [this, hsa, one_zpow, mul_one]
-    exact Subgroup.zpow_mem _ (by simpa using hsm) u
-  exact N.mul_mem hn hsN
-
 theorem exists_conj_mem_of_not_dvd [Finite G] {N H : Subgroup G} {p : ℕ} [hp : Fact p.Prime]
     (hidx : ¬ p ∣ H.relIndex N) {c : G} (hcN : c ∈ N) {k : ℕ} (hck : c ^ p ^ k = 1) :
     ∃ g ∈ N, g⁻¹ * c * g ∈ H := by

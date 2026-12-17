@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,15 +15,11 @@ variable {G : Type} [Group G]
 private def conjFixRel (N : Subgroup G) (c a b : G) : Prop :=
   ∃ n ∈ N, n * c * n⁻¹ = c ∧ n * a * n⁻¹ = b
 
-private theorem inv_conj_eq_self {g c : G} (h : g * c * g⁻¹ = c) : g⁻¹ * c * g = c := by
-  have := congrArg (fun z => g⁻¹ * z * g) h
-  simpa [mul_assoc] using this.symm
-
 private theorem conjFixRel_symm {N : Subgroup G} {c a b : G}
     (h : conjFixRel N c a b) : conjFixRel N c b a := by
   obtain ⟨n, hn, hnc, hnab⟩ := h
   refine ⟨n⁻¹, N.inv_mem hn, ?_, ?_⟩
-  · simpa using inv_conj_eq_self hnc
+  · simpa using inv_fix hnc
   · have := congrArg (fun z => n⁻¹ * z * n) hnab
     simpa [mul_assoc] using this.symm
 
@@ -45,7 +43,7 @@ private theorem conj_conj_fix {g n c : G} (hg : g * c * g⁻¹ = c) (hn : n * c 
   rw [h]
   calc g * n * g⁻¹ * c * (g * n⁻¹ * g⁻¹)
       = g * (n * (g⁻¹ * c * g) * n⁻¹) * g⁻¹ := by group
-    _ = g * (n * c * n⁻¹) * g⁻¹ := by rw [inv_conj_eq_self hg]
+    _ = g * (n * c * n⁻¹) * g⁻¹ := by rw [inv_fix hg]
     _ = g * c * g⁻¹ := by rw [hn]
     _ = c := hg
 
@@ -54,11 +52,6 @@ private theorem conj_conj_mul (g n a : G) :
   have h : (g * n * g⁻¹)⁻¹ = g * n⁻¹ * g⁻¹ := by group
   rw [h]
   group
-
-private theorem conj_injective (g : G) : Function.Injective (fun u : G => g * u * g⁻¹) := by
-  intro u v h
-  have := congrArg (fun z => g⁻¹ * z * g) h
-  simpa [mul_assoc] using this
 
 private theorem conjFixRel_mem_sdiff {N P : Subgroup G} {T : Set G} (hNP : N ≤ P)
     (hT : ∀ n ∈ P, ∀ a ∈ T, n * a * n⁻¹ ∈ T) {c a u : G}
@@ -120,7 +113,7 @@ theorem sec9n_stab_trans {P N : Subgroup G} {T : Set G} (hNP : N ≤ P)
           · exact absurd h hpN
           · exact h
         have hn₁c : (p₀⁻¹ * p) * c * (p₀⁻¹ * p)⁻¹ = c := by
-          have hpc' := inv_conj_eq_self hp₀c
+          have hpc' := inv_fix hp₀c
           calc (p₀⁻¹ * p) * c * (p₀⁻¹ * p)⁻¹
               = p₀⁻¹ * (p * c * p⁻¹) * p₀ := by group
             _ = p₀⁻¹ * c * p₀ := by rw [hpc]
@@ -170,7 +163,7 @@ theorem sec9n_stab_trans {P N : Subgroup G} {T : Set G} (hNP : N ≤ P)
           refine ⟨p₀⁻¹ * v * p₀, ?_, ?_⟩
           · refine ⟨p₀⁻¹ * n * p₀, by simpa using hnorm p₀⁻¹ hp₀invP n hn, ?_, ?_⟩
             · simpa using conj_conj_fix (g := p₀⁻¹) (n := n)
-                (by simpa using inv_conj_eq_self hp₀c) hnc
+                (by simpa using inv_fix hp₀c) hnc
             · calc (p₀⁻¹ * n * p₀) * x * (p₀⁻¹ * n * p₀)⁻¹
                   = (p₀⁻¹ * n * p₀) * (p₀⁻¹ * (p₀ * x * p₀⁻¹) * p₀)
                       * (p₀⁻¹ * n * p₀)⁻¹ := by group
@@ -189,7 +182,7 @@ theorem sec9n_stab_trans {P N : Subgroup G} {T : Set G} (hNP : N ≤ P)
       have hYfin : Y.Finite := hTfin.subset (hYsub.trans Set.sdiff_subset)
       have hdisj : Disjoint X Y := Set.disjoint_iff_inter_eq_empty.mpr hinter
       have hYcard : Y.ncard = X.ncard := by
-        rw [himage, Set.ncard_image_of_injective X (conj_injective p₀)]
+        rw [himage, Set.ncard_image_of_injective X (Fischer.conj_injective p₀)]
       have hcard : (T \ {c}).ncard = 2 * X.ncard := by
         calc (T \ {c}).ncard = (X ∪ Y).ncard := by rw [hunion]
           _ = X.ncard + Y.ncard := Set.ncard_union_eq hdisj hXfin hYfin

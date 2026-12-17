@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -317,18 +318,6 @@ theorem exists_centralizing_copy {G : Type*} [Group G] [Finite G] {ℓ p : ℕ} 
     exact s.2
   · exact ⟨((Subgroup.equivMapOfInjective S B.subtype B.subtype_injective).symm.trans e).trans
       (Subgroup.subgroupOfEquivOfLe hAB)⟩
-
-theorem card_map_of_disjoint_ker {H K : Type*} [Group H] [Group K] (f : H →* K) (Q : Subgroup H)
-    (hQ : Disjoint Q f.ker) : Nat.card (Q.map f) = Nat.card Q := by
-  have hinj : Function.Injective (f.domRestrict Q) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    have hx1 : (x : H) ∈ f.ker := hx
-    have := Subgroup.disjoint_def.1 hQ x.2 hx1
-    exact Subtype.ext this
-  have h := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [MonoidHom.domRestrict_range] at h
-  exact h.symm
 
 theorem isElemAbelian_of_disjoint_ker {H K : Type*} [Group H] [Group K] (f : H →* K)
     (Q : Subgroup H) (hQ : Disjoint Q f.ker) {p : ℕ} (h : CFSG.Open.IsElemAbelian p (Q.map f)) :

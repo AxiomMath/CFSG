@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.GF2Type.Smith1979W3.CaseD.Jordan
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactSeitzOutsideDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -199,16 +200,12 @@ theorem closure_hset_E₀ : Subgroup.closure (hset 3 E₀) = ⊤ := by
   exact this ▸ hy
 
 
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem isPGroup_three_of_card_nine {E : Subgroup (alternatingGroup (Fin 8))}
     (hE : Nat.card E = 9) : IsPGroup 3 E ∧ ¬ 3 ∣ E.index := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨IsPGroup.of_card (n := 2) (by rw [hE]; norm_num), ?_⟩
   have h := Subgroup.card_mul_index E
-  rw [hE, card_alt_eight] at h
+  rw [hE, card_alt8] at h
   have : E.index = 2240 := by omega
   rw [this]
   decide

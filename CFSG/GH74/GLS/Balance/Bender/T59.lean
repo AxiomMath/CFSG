@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Balance.Bender.OpStarP
 public import CFSG.GH74.GLS.Balance.Bender.Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -96,18 +99,6 @@ theorem t59_le_sup_sylow {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G
 
 
 
-theorem t59_mul_pow_mem {G : Type*} [Group G] {A : Subgroup G} {a b : G} (ha : a ∈ A)
-    (hb : b ∈ normalizer (A : Set G)) (j : ℕ) : ∃ a' ∈ A, (a * b) ^ j = a' * b ^ j := by
-  induction j with
-  | zero => exact ⟨1, A.one_mem, by simp⟩
-  | succ j ih =>
-    obtain ⟨a', ha', h⟩ := ih
-    have hbj : b ^ j ∈ normalizer (A : Set G) := Subgroup.pow_mem _ hb j
-    have hc : b ^ j * a * (b ^ j)⁻¹ ∈ A := (mem_normalizer_iff.mp hbj a).mp ha
-    refine ⟨a' * (b ^ j * a * (b ^ j)⁻¹), A.mul_mem ha' hc, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem t59_core {p : ℕ} [Fact p.Prime] (h53 : BenderL53 p) (h56 : BenderL56 p)
     {G : Type} [Group G] [Finite G] {X P M : Subgroup G}
     (hP : IsSylowIn p P (OpStarP p X))
@@ -130,7 +121,7 @@ theorem t59_core {p : ℕ} [Fact p.Prime] (h53 : BenderL53 p) (h56 : BenderL56 p
   have hNOP : N ≤ O ⊔ P := t59_le_sup_sylow hOnN (fun n hn => opStarP_pow_mem p X hn) hP
   have hMND : ∀ m ∈ M, ∃ n ∈ N, ∃ c ∈ D, n * c = m := by
     intro m hm
-    obtain ⟨n, hn, c, hc, hnc⟩ := (mem_sup_of_le_normalizer (inf_le_left.trans hXN)).1 (hMW hm)
+    obtain ⟨n, hn, c, hc, hnc⟩ := (mem_sup_of_le_normalizer_he_kz (inf_le_left.trans hXN)).1 (hMW hm)
     refine ⟨n, hn, c, Subgroup.mem_inf.mpr ⟨?_, hc.2⟩, hnc⟩
     have : c = n⁻¹ * m := by rw [← hnc]; group
     rw [this]
@@ -139,7 +130,7 @@ theorem t59_core {p : ℕ} [Fact p.Prime] (h53 : BenderL53 p) (h56 : BenderL56 p
   have hDO : D ≤ normalizer (O : Set G) := fun d hd => hXO (hMX hd.1)
   have hfwd : ∀ x ∈ P, ∀ w ∈ E, x * w * x⁻¹ ∈ E := by
     intro x hx w hw
-    obtain ⟨o, ho, d, hd, rfl⟩ := (mem_sup_of_le_normalizer hDO).1 hw
+    obtain ⟨o, ho, d, hd, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hDO).1 hw
     have hxd : x * d = d * x := mem_centralizer_iff.mp hd.2 x hx
     have hxo : x * o * x⁻¹ ∈ O := (mem_normalizer_iff.mp (hXO (hNX (hPN hx))) o).mp ho
     have hd' : x * d * x⁻¹ = d := by rw [hxd]; group
@@ -158,14 +149,14 @@ theorem t59_core {p : ℕ} [Fact p.Prime] (h53 : BenderL53 p) (h56 : BenderL56 p
     intro m hm hcop
     obtain ⟨n, hn, c, hc, hnc⟩ := hMND m hm
     obtain ⟨o, ho, x, hx, hox⟩ :=
-      (mem_sup_of_le_normalizer (hPN.trans (hNX.trans hXO))).1 (hNOP hn)
+      (mem_sup_of_le_normalizer_he_kz (hPN.trans (hNX.trans hXO))).1 (hNOP hn)
     have hxc : x * c = c * x := mem_centralizer_iff.mp hc.2 x hx
     have hm' : m = (o * c) * x := by
       rw [← hnc, ← hox, mul_assoc, hxc, ← mul_assoc]
     have he : o * c ∈ E := Subgroup.mul_mem_sup ho hc
     obtain ⟨k, hk⟩ := hP.2.1 ⟨x, hx⟩
     have hxk : x ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨a', ha', hpow⟩ := t59_mul_pow_mem he (hPE hx) (p ^ k)
+    obtain ⟨a', ha', hpow⟩ := mul_pow_mem_of_normalizes he (hPE hx) (p ^ k)
     have hmpow : m ^ p ^ k ∈ E := by
       rw [hm', hpow, hxk, mul_one]; exact ha'
     exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left k hcop.symm) hmpow
@@ -197,7 +188,7 @@ theorem bender_t59 {p : ℕ} [Fact p.Prime] (h52iii : BenderL52iii p) (h53 : Ben
   have hgW : ∀ g ∈ X ⊓ normalizer (P : Set G), ∀ w ∈ W, g * w * g⁻¹ ∈ W := by
     intro g hg w hw
     obtain ⟨hgX, hgP⟩ := hg
-    obtain ⟨n, hn, c, hc, rfl⟩ := (mem_sup_of_le_normalizer (hCX.trans hXN)).1 hw
+    obtain ⟨n, hn, c, hc, rfl⟩ := (mem_sup_of_le_normalizer_he_kz (hCX.trans hXN)).1 hw
     have hgn : g * n * g⁻¹ ∈ N := (mem_normalizer_iff.mp (hXN hgX) n).mp hn
     have hgc : g * c * g⁻¹ ∈ C := by
       refine Subgroup.mem_inf.mpr ⟨X.mul_mem (X.mul_mem hgX (hCX hc)) (X.inv_mem hgX), ?_⟩
@@ -216,7 +207,7 @@ theorem bender_t59 {p : ℕ} [Fact p.Prime] (h52iii : BenderL52iii p) (h53 : Ben
   have hXW : ∀ x ∈ X, ∀ w ∈ W, x * w * x⁻¹ ∈ W := by
     intro x hx w hw
     obtain ⟨n', hn', g, hg, rfl⟩ :=
-      (mem_sup_of_le_normalizer (inf_le_left.trans hXN)).1 (hFr hx)
+      (mem_sup_of_le_normalizer_he_kz (inf_le_left.trans hXN)).1 (hFr hx)
     have h1 := hgW g hg w hw
     have hn'W : n' ∈ W := Subgroup.mem_sup_left hn'
     have : n' * g * w * (n' * g)⁻¹ = n' * (g * w * g⁻¹) * n'⁻¹ := by group

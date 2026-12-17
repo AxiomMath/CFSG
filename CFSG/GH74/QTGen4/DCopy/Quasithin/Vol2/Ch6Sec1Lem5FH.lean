@@ -4,6 +4,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FA
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FG
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FH
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FGS432
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -67,11 +70,11 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
       hGsn.isSubnormal
   have hn₁ : (G₁.subgroupOf (G₁ ⊔ G₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le_normalizer_ch615 hcomm)
+      (sup_le_normalizer_of_commute hcomm)
   have hn₂ : (G₂.subgroupOf (G₁ ⊔ G₂)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
+    exact sup_le_normalizer_of_commute hc'
   have hS : ∀ Gi : Subgroup (MulAut (IntMod (UX615 T L H) hU)), Gi ≤ G₁ ⊔ G₂ →
       (Gi.subgroupOf (G₁ ⊔ G₂)).Normal → IsSylowTwoOf (autI hU T ⊓ Gi) Gi := by
     intro Gi hGi hn
@@ -83,7 +86,7 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
     rintro ⟨h1, h2⟩
     apply c.not_hall_normalizes_ch615 hU hD hN
     intro y hy k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hcomm).mp (hKG hk)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp (hKG hk)
     have hya := Subgroup.mem_centralizer_iff.mp (h1 hy) a ha
     have hyb := Subgroup.mem_centralizer_iff.mp (h2 hy) b hb
     have : y * (a * b) * y⁻¹ = a * b := by
@@ -109,7 +112,7 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
     · right
       intro x hx
       rcases map_conj_eq_or_le_ch615 hcomm hsimple hZ₁ (hnorm x hx) with h | h
-      · exact mem_normalizer_of_map_eq_ch615 h
+      · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h
       · exfalso
         refine not_pow_four_of_binaryNaturalSL_ch615 hm (h ⟨g₄, hg₄G, rfl⟩) ?_ ?_
         · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -127,14 +130,14 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
     · have hZ₂ : ∀ g ∈ G₂, (∀ y ∈ G₂, g * y = y * g) → g = 1 := fun g hg h =>
         eq_one_of_commute_l32_ch615 e₂ hg h
       rcases map_conj_eq_or_le_ch615 hcomm hsimple hZ₁ (hnorm x hx) with h | h
-      · exact mem_normalizer_of_map_eq_ch615 h
+      · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h
       · have hcard : Nat.card G₂ ≤ Nat.card (G₁.map (MulAut.conj x).toMonoidHom) := by
           rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, card_l32_ch615 e,
             card_l32_ch615 e₂]
         have hmap : G₁.map (MulAut.conj x).toMonoidHom = G₂ := Subgroup.eq_of_le_of_card_ge h hcard
         have hmap2 := map_conj_le_of_swap_ch615 hcomm hZ₂ (hnorm x hx) hmap
         have hx2 : x ^ 2 ∈ Subgroup.normalizer (G₁ : Set (MulAut _)) := by
-          refine mem_normalizer_of_conj_mem_l32_ch615 fun g hg => ?_
+          refine mem_normalizer_of_forall fun g hg => ?_
           have h1 : x * g * x⁻¹ ∈ G₂ := by
             rw [← hmap]
             exact ⟨g, hg, rfl⟩
@@ -179,7 +182,7 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
       (B := autI hU (oTwoUpper H) ⊓ G₂) inf_le_left inf_le_left
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hsw ht⟩)
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hTs₂ ht⟩)
-      (fun k hk => (mem_sup_iff_of_commute_ch615 (fun a ha b hb =>
+      (fun k hk => (mem_sup_iff_of_comm (fun a ha b hb =>
         hcomm a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp (hsplit hk))
     have hK₁ : autI hU (oTwoUpper H) ≤ G₁ := by
       rcases hor with h | h
@@ -207,13 +210,13 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
         omega
       · exact commV_ne_bot_of_binaryNaturalSL_ch615 hm
     obtain ⟨w, hwW, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-      hW₂ fun t ht w hw => mem_commV_of_conj_ch615
+      hW₂ fun t ht w hw => commV_apply_mem_of_normalizes
         (fun x hx => (Subgroup.mem_normalizer_iff.mp (hTs₂ ht) x).mp hx) hw
     have hG₁W : ∀ g ∈ G₁, g w = w := by
       intro g hg
       have h1 : g w * w⁻¹ ∈ commV G₁ := Subgroup.subset_closure ⟨g, hg, w, rfl⟩
       have h2 : g w * w⁻¹ ∈ commV G₂ :=
-        (commV G₂).mul_mem (mem_commV_of_conj_ch615 (fun x hx => by
+        (commV G₂).mul_mem (commV_apply_mem_of_normalizes (fun x hx => by
           rw [hcomm g hg x hx, mul_inv_cancel_right]; exact hx) hwW) ((commV G₂).inv_mem hwW)
       have h12 : g w * w⁻¹ ∈ commV G₁ ⊓ commV G₂ := ⟨h1, h2⟩
       rw [hdir.2, Subgroup.mem_bot, mul_inv_eq_one] at h12
@@ -221,11 +224,11 @@ theorem false_of_b56Case5_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
     exact c.false_of_fix_ch615_F4 h432 hU hD hw1 hwT (fun k hk => hG₁W k (hK₁ hk)) hd₃D hd₃1
       (hG₁W d₃ hd₃G)
   ·
-    obtain ⟨t, htT, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hsw
+    obtain ⟨t, htT, htn⟩ := not_le_iff_exists_mem_notMem.mp hsw
     rcases hcase with ⟨e₂, -⟩ | hb
     · have hmap : G₁.map (MulAut.conj t).toMonoidHom = G₂ := by
         rcases map_conj_eq_or_le_ch615 hcomm hsimple hZ₁ (hnorm t (hTsX htT)) with h | h
-        · exact absurd (mem_normalizer_of_map_eq_ch615 h) htn
+        · exact absurd (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h) htn
         · refine Subgroup.eq_of_le_of_card_ge h ?_
           rw [Subgroup.card_map_of_injective (MulAut.conj t).injective, card_l32_ch615 e,
             card_l32_ch615 e₂]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoNorm
 public import CFSG.Quasithin.AppendixH.Common.OctadCentralizer
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,19 +18,6 @@ variable {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (
   {β : ↥(⊤ : Subgroup V) →* ↥(mathModel false d a b Γ).sec ⧸
     (mathModel false d a b Γ).ker.subgroupOf (mathModel false d a b Γ).sec}
 
-private theorem isSylowIn_of_le_aux {G : Type*} [Group G] {T M H : Subgroup G}
-    (hT : IsSylowIn 2 T H) (hTM : T ≤ M) (hMH : M ≤ H) : IsSylowIn 2 T M := by
-  refine ⟨hTM, hT.isPGroup, fun hdvd => hT.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex T M H hTM hMH]
-  exact Dvd.dvd.mul_right hdvd _
-
-private theorem isPGroup_zpowers_of_sq_aux {G : Type*} [Group G] {z : G} (hz : z ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) := fun g => ⟨1, by
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  apply Subtype.ext
-  change (g : G) ^ 2 ^ 1 = 1
-  rw [pow_one, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]⟩
-
 theorem mem_of_centralizes_sylow {G : Type*} [Group G] {Q : Subgroup G} {H : Subgroup G}
     [Finite H] (hQ : IsSylowIn 2 Q H) {z : G} (hzH : z ∈ H) (hz2 : orderOf z = 2)
     (hc : ∀ q ∈ Q, q * z = z * q) : z ∈ Q := by
@@ -38,7 +26,7 @@ theorem mem_of_centralizes_sylow {G : Type*} [Group G] {Q : Subgroup G} {H : Sub
   let H' : Subgroup G := Q ⊔ N
   have hH'H : H' ≤ H := sup_le hQ.le (Subgroup.zpowers_le.2 hzH)
   have hzsq : z ^ 2 = 1 := by simpa [hz2] using pow_orderOf_eq_one z
-  have hN2 : IsPGroup 2 N := isPGroup_zpowers_of_sq_aux hzsq
+  have hN2 : IsPGroup 2 N := GroupTheory.isPGroup_zpowers_of_sq_eq_one hzsq
   have hH'cent : H' ≤ Subgroup.centralizer ({z} : Set G) := by
     refine sup_le ?_ ?_
     · intro q hq

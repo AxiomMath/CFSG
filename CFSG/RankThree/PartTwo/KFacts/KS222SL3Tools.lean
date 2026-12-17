@@ -8,6 +8,10 @@ import CFSG.RankThree.SubgroupLists.SL3Involutions
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -130,7 +134,7 @@ theorem params_eq {n : ℕ} (hn : 0 < n) (he : Even n) {π : Bool} {p f : ℕ} {
     have hε' : 2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) =
         2 ^ (f * 3) * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
       rw [hε, pow_mul, mul_assoc]
-    have hnf := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (o2.mul o3) (o2'.mul o3'') hε'
+    have hnf := eq_of_pow_mul_odd (o2.mul o3) (o2'.mul o3'') hε'
     have hfn : f = n := by omega
     subst hfn
     obtain ⟨k, hk⟩ := he
@@ -149,22 +153,12 @@ theorem params_eq {n : ℕ} (hn : 0 < n) (he : Even n) {π : Bool} {p f : ℕ} {
     have hε' : 2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) =
         2 ^ (f * 3) * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1)) := by
       rw [hε, pow_mul, mul_assoc]
-    have hnf := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (o2.mul o3) (o2'.mul o3') hε'
+    have hnf := eq_of_pow_mul_odd (o2.mul o3) (o2'.mul o3') hε'
     omega
 
 section Centralizers
 
 variable {K : Type} [Field K]
-
-theorem scalar_mul_comm (l : Kˣ) (M : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) l * M = M * GeneralLinearGroup.scalar (Fin 3) l :=
-  (commute_of_mem_statedScalars ⟨l, rfl⟩ M).symm
-
-theorem det_conj (w M : GL (Fin 3) K) :
-    ((w * M * w⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (M : Matrix (Fin 3) (Fin 3) K).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, mul_comm, ← mul_assoc,
-    ← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one, one_mul]
 
 theorem inf_centralizer_conj (q : ℕ) (w z : GL (Fin 3) K) (l : Kˣ) :
     slPi true 3 q K ⊓ Subgroup.centralizer
@@ -176,11 +170,11 @@ theorem inf_centralizer_conj (q : ℕ) (w z : GL (Fin 3) K) (l : Kˣ) :
     constructor
     · intro h
       apply mul_left_cancel (a := S)
-      calc S * (N * z) = N * (S * z) := by rw [← mul_assoc, scalar_mul_comm, mul_assoc]
+      calc S * (N * z) = N * (S * z) := by rw [← mul_assoc, km4_scalar_comm, mul_assoc]
         _ = (S * z) * N := h
         _ = S * (z * N) := mul_assoc _ _ _
     · intro h
-      calc N * (S * z) = S * (N * z) := by rw [← mul_assoc, ← scalar_mul_comm, mul_assoc]
+      calc N * (S * z) = S * (N * z) := by rw [← mul_assoc, ← km4_scalar_comm, mul_assoc]
         _ = S * (z * N) := by rw [h]
         _ = (S * z) * N := (mul_assoc _ _ _).symm
   ext M
@@ -189,7 +183,7 @@ theorem inf_centralizer_conj (q : ℕ) (w z : GL (Fin 3) K) (l : Kˣ) :
   constructor
   · rintro ⟨hM, hMc⟩
     refine ⟨w⁻¹ * M * w, ⟨?_, ?_⟩, by group⟩
-    · have := det_conj w⁻¹ M
+    · have := det_conj_eq w⁻¹ M
       rw [inv_inv] at this
       rw [this, hM]
     · show (w⁻¹ * M * w) * z = z * (w⁻¹ * M * w)
@@ -198,7 +192,7 @@ theorem inf_centralizer_conj (q : ℕ) (w z : GL (Fin 3) K) (l : Kˣ) :
         _ = w⁻¹ * ((w * (S * z) * w⁻¹) * M) * w := by rw [hMc]
         _ = S * z * (w⁻¹ * M * w) := by group
   · rintro ⟨N, ⟨hN, hNc⟩, rfl⟩
-    refine ⟨by rw [det_conj, hN], ?_⟩
+    refine ⟨by rw [det_conj_eq, hN], ?_⟩
     have h := (key N).mpr hNc
     calc w * N * w⁻¹ * (w * (S * z) * w⁻¹) = w * (N * (S * z)) * w⁻¹ := by group
       _ = w * ((S * z) * N) * w⁻¹ := by rw [h]
@@ -274,18 +268,6 @@ theorem perfectResidual_centralizer_diagE [Finite K] {n : ℕ} (hPi : PiField tr
   rw [CFSG.RankThree.PartOne.KFU.inSubgroup_perfectResidual_eq_of_ker hBC hperf Φ hker]
   exact ⟨(MonoidHom.ofInjective hιinj).symm⟩
 
-theorem diagUnits_one_one_one : diagUnits (1 : Kˣ) 1 1 = 1 := by
-  apply Units.ext
-  rw [Units.val_one, coe_diagUnits, ← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {a : K} (h : a * a = 1) : a = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) ^ 2 = 0 := by linear_combination h - (a - 1) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h3)
-
 theorem perfectResidual_centralizer_of_conj [Finite K] [CharP K 2] {n : ℕ}
     (hPi : PiField true 2 n K) (hK4 : 4 ≤ Nat.card K) {y g : GL (Fin 3) K} {l s t : Kˣ}
     (hy : g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t)
@@ -307,8 +289,8 @@ theorem perfectResidual_centralizer_of_conj [Finite K] [CharP K 2] {n : ℕ}
     apply hM
     have hgS : g * GeneralLinearGroup.scalar (Fin 3) l * g⁻¹ =
         GeneralLinearGroup.scalar (Fin 3) l := by
-      rw [← scalar_mul_comm, mul_assoc, mul_inv_cancel, mul_one]
-    rw [hyg, diagUnits_one_one_one, mul_one, hgS, scalar_mul_comm]
+      rw [← km4_scalar_comm, mul_assoc, mul_inv_cancel, mul_one]
+    rw [hyg, Sec12.KS128Move.diagUnits_one, mul_one, hgS, km4_scalar_comm]
   have hnd : ¬ (s ≠ 1 ∧ t ≠ 1 ∧ s ≠ t) := by
     rintro ⟨hs1, ht1, hst'⟩
     have h1s : (1 : K) ≠ (s : K) := fun h => hs1 (Units.ext h.symm)
@@ -339,19 +321,19 @@ theorem perfectResidual_centralizer_of_conj [Finite K] [CharP K 2] {n : ℕ}
       simp only [Subgroup.coe_mul, Units.val_mul, Subgroup.coe_one, Units.val_one] at hxm
       have hz := hd x x.2
       have hd0 : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
-        apply eq_one_of_mul_self_eq_one
+        apply Census.eq_one_of_mul_self_eq_one
         have e := congrFun (congrFun hxm 0) 0
         rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 0 1 (by decide),
           hz 0 2 (by decide)] at e
         simpa using e
       have hd1 : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 1 1 = 1 := by
-        apply eq_one_of_mul_self_eq_one
+        apply Census.eq_one_of_mul_self_eq_one
         have e := congrFun (congrFun hxm 1) 1
         rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 1 0 (by decide),
           hz 1 2 (by decide)] at e
         simpa using e
       have hd2 : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 2 2 = 1 := by
-        apply eq_one_of_mul_self_eq_one
+        apply Census.eq_one_of_mul_self_eq_one
         have e := congrFun (congrFun hxm 2) 2
         rw [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply_eq, hz 2 0 (by decide),
           hz 2 1 (by decide)] at e

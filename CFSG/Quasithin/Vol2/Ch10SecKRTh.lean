@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKRTg
 public import CFSG.Quasithin.Vol2.Ch10SecKRTc
 public import CFSG.Quasithin.Vol2.Ch10SecKRTf
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases1
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -23,7 +25,7 @@ theorem b56Card_of_lieModel {X : Type} [Group X] {n : ℕ} (h : LieModel X .PSL 
 theorem b56Card_of_statedSL3 {X : Type} [Group X] {F : Type} [Field F] [Finite F] {m : ℕ}
     (hF : Nat.card F = 2 ^ m) (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) :
     SecC.C10KH.B56Card (Nat.card X) := by
-  refine Or.inr (Or.inl ⟨m, SecC.C10KH.one_le_of_card_field hF, ?_⟩)
+  refine Or.inr (Or.inl ⟨m, one_le_of_card_field hF, ?_⟩)
   rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hF]
 
 variable {G : Type} [Group G] [Finite G] {T L I H K M₁ J : Subgroup G} {n m : ℕ}
@@ -49,7 +51,7 @@ theorem card_of_not_normal (h56 : AsB56) (h37 : Vol2Native.A37ForSQTKCat)
   have hJtV : Jt ≤ Subgroup.normalizer (V : Set G) := le_sup_right.trans hNV
   have htV : t ∈ Subgroup.normalizer (V : Set G) := hH₀V (Subgroup.mem_sup_right ht)
   have hOV : pCoreOf 2 M₁ ≤ Subgroup.centralizer (V : Set G) :=
-    ff.o2.trans (pCoreOf_le_centralizer_of_isTwoReducedIn ff.red)
+    ff.o2.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn ff.red)
   have hO : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set G) :=
     (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp cfg.hJ)).trans hOV
   have hnt : ¬ J ≤ Subgroup.centralizer (V : Set G) := fun h => ff.K_not (cfg.hKJ.trans h)
@@ -83,7 +85,7 @@ theorem card_of_not_normal (h56 : AsB56) (h37 : Vol2Native.A37ForSQTKCat)
   set s := conjAct V ⟨t, htV⟩ with hs
   have hK₂eq : K₂ = K₁.map (MulAut.conj s).toMonoidHom := H13.autOn_map_conj htV
   have hsX : s ∈ autOn ((J ⊔ Jt) ⊔ T) V :=
-    CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨t, htV⟩, Subgroup.mem_sup_right ht, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨t, htV⟩, Subgroup.mem_sup_right ht, rfl⟩
   let c : ↥K₁ ≃* ↥(K₁.map (MulAut.conj s).toMonoidHom) :=
     K₁.equivMapOfInjective _ (MulAut.conj s).injective
   have hq₂ : CFSG.IsQuasisimple ↥K₂ := by
@@ -102,7 +104,7 @@ theorem card_of_not_normal (h56 : AsB56) (h37 : Vol2Native.A37ForSQTKCat)
     rw [hZ, Subgroup.mem_bot] at hyz
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hyz)
   set X := autOn ((J ⊔ Jt) ⊔ T) V with hX
-  have hKsup : autOn (J ⊔ Jt) V = K₁ ⊔ K₂ := H13.autOn_sup hJV hJtV
+  have hKsup : autOn (J ⊔ Jt) V = K₁ ⊔ K₂ := H13.autOn_sup_eq_sup_autOn hJV hJtV
   have hKX : K₁ ⊔ K₂ ≤ X := hKsup ▸ InternalSec.autOn_le_autOn_of_le le_sup_left
   have hNN : (J ⊔ Jt) ⊔ T ≤ Subgroup.normalizer ((J ⊔ Jt : Subgroup G) : Set G) :=
     sup_le Subgroup.le_normalizer hTN
@@ -122,7 +124,7 @@ theorem card_of_not_normal (h56 : AsB56) (h37 : Vol2Native.A37ForSQTKCat)
   obtain ⟨hK₁J, hK₂J⟩ := le_ffJ_of_simple hs₁ hperf₁ hsX hK₂eq hc hKX hXK h2X hO2 hA
   have hJK := (B6.ffJ_le X).trans hXK
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hel.2 v v.2)
-  have hJne : ffJ X ≠ ⊥ := fun h => hA.2.1 (le_bot_iff.mp (h ▸ B6.le_ffJ hA))
+  have hJne : ffJ X ≠ ⊥ := fun h => hA.2.1 (le_bot_iff.mp (h ▸ B19.le_ffJ hA))
   have hcases := h56 ↥V hV2 (ffJ X) hJne (InternalSec.b53Hyp_ffJ_autOn hH₀V ff.sqtk hO2)
   have hcard : Nat.card ↥(modO2Image M₁ J) = Nat.card ↥K₁ := Nat.card_congr eπ.toEquiv
   rcases Ch3Sec3.type_of_b56Cases hq₁ hs₁ hq₂ hs₂ hc hinf hK₁J hK₂J hJK hcases with

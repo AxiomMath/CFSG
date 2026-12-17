@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,10 +64,6 @@ theorem snd_mem_normalizer_map_snd {S : Subgroup (G × H)} {x : G × H}
     exact ⟨y * t * y⁻¹, (mem_normalizer_iff.1 hy t).1 ht, rfl⟩
   exact mem_normalizer_of_conj_mem (key x hx) (key x⁻¹ (inv_mem hx))
 
-theorem card_prod_subgroup (A : Subgroup G) (B : Subgroup H) :
-    Nat.card (A.prod B) = Nat.card A * Nat.card B := by
-  rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
-
 end General
 
 variable {k : Type*} [Field k] [CharP k 2]
@@ -100,11 +98,11 @@ theorem eq_prod_map_fst_map_snd [Finite k] {S : Subgroup (SL(2, k) × SL(2, k))}
   have h1 := hbound S₁ (hS ▸ S.card_map_dvd (MonoidHom.fst _ _))
   have h2 := hbound S₂ (hS ▸ S.card_map_dvd (MonoidHom.snd _ _))
   have h3 : Nat.card S ≤ Nat.card (S₁.prod S₂) := Subgroup.card_le_of_le hle
-  rw [card_prod_subgroup, hS] at h3
+  rw [card_subgroup_prod, hS] at h3
   have e1 : Nat.card S₁ = Nat.card k := le_antisymm h1 (by nlinarith)
   have e2 : Nat.card S₂ = Nat.card k := le_antisymm h2 (by nlinarith)
   refine ⟨Subgroup.eq_of_le_of_card_ge hle ?_, e1, e2⟩
-  rw [card_prod_subgroup, e1, e2, hS, sq]
+  rw [card_subgroup_prod, e1, e2, hS, sq]
 
 theorem torusSL_prod_le_normalizer [Finite k] {S : Subgroup (SL(2, k) × SL(2, k))}
     (hS : Nat.card S = Nat.card k ^ 2) {μ : kˣ} (hμ : μ ≠ 1)
@@ -132,7 +130,7 @@ theorem exists_mulEquiv_map_centralizer_zpowers_prod [Finite k]
   have hψ'd : (ψ.trans (MulAut.conj (x, x))) d = (diagSL μ, diagSL μ) := by
     simp [MulAut.conj_apply, hψd, hx]
   refine ⟨ψ.trans (MulAut.conj (x, x)), μ, hμ, hψ'd, ?_⟩
-  rw [centralizer_zpowers, map_equiv_centralizer, Set.image_singleton, hψ'd,
+  rw [centralizer_zpowers, map_centralizer_set, Set.image_singleton, hψ'd,
     centralizer_singleton_prod, centralizer_diagSL hμ]
 
 theorem card_centralizer_zpowers_prod [Finite k] (ψ : X ≃* SL(2, k) × SL(2, k)) {d : X}
@@ -140,7 +138,7 @@ theorem card_centralizer_zpowers_prod [Finite k] (ψ : X ≃* SL(2, k) × SL(2, 
     Nat.card (centralizer (zpowers d : Set X)) = (Nat.card k - 1) ^ 2 := by
   obtain ⟨ψ', -, -, -, hC⟩ := exists_mulEquiv_map_centralizer_zpowers_prod ψ hψd hg1 hg
   rw [← Subgroup.card_map_of_injective (f := ψ'.toMonoidHom) ψ'.injective, hC,
-    card_prod_subgroup, card_torusSL, sq]
+    card_subgroup_prod, card_torusSL, sq]
 
 theorem centralizer_zpowers_le_normalizer_and_inf_prod [Finite k]
     (ψ : X ≃* SL(2, k) × SL(2, k)) {d : X} {g : SL(2, k)} (hψd : ψ d = (g, g)) (hg1 : g ≠ 1)
@@ -157,7 +155,7 @@ theorem centralizer_zpowers_le_normalizer_and_inf_prod [Finite k]
     exact ⟨d, hdS, rfl⟩
   obtain ⟨hN, hI⟩ := torusSL_prod_le_normalizer hS' hμ hdS'
   rw [← hC, ← map_equiv_normalizer_eq] at hN
-  rw [← hC, coe_map, MulEquiv.coe_toMonoidHom, ← map_equiv_centralizer,
+  rw [← hC, coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_set,
     ← Subgroup.map_inf_eq _ _ _ ψ'.injective] at hI
   exact ⟨(Subgroup.map_le_map_iff_of_injective ψ'.injective).1 hN,
     (Subgroup.map_eq_bot_iff_of_injective _ ψ'.injective).1 hI⟩
@@ -185,7 +183,7 @@ theorem card_sylow_two_eq_prod [Finite k] (ψ : X ≃* SL(2, k) × SL(2, k)) (P 
     ring
   have hne : (Nat.card k ^ 2 - 1) ^ 2 ≠ 0 := fun h => hodd (h ▸ dvd_zero 2)
   rw [P.card_eq_multiplicity, hX, Nat.factorization_mul (by positivity) hne,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hn, ← pow_mul, mul_comm]
 
 end CFSG.LocalAnalysis.EvenBN.Common

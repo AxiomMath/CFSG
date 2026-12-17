@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,7 +42,7 @@ theorem mem_normalizer_of_three {X : Subgroup G} (hXo : X = oTwoUpper X)
     (hcube : ∀ x ∈ X, x ^ 3 ∈ pCoreOf 2 X) {g : G}
     (hg : ∀ x ∈ X, orderOf x = 3 → g * x * g⁻¹ ∈ X) :
     g ∈ Subgroup.normalizer (X : Set G) := by
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   have hle : (oTwoUpper X).map (MulAut.conj g).toMonoidHom ≤ X := by
     rw [oTwoUpper, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨x, ⟨hx, ho⟩, rfl⟩

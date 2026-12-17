@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12c2Ext
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
 public import CFSG.LocalAnalysis.WeakClosure81.W162FiveMain
 public import CFSG.LocalAnalysis.WeakClosure81.W16Holds
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -29,9 +30,9 @@ theorem exists_elemAbelian_uniqueMax_of_dataExt (D : Data G) (hx : DataExt D)
   · rw [hEcard]
     exact Nat.pow_le_pow_right hpP.pos (hx.three_le p hp)
   · intro B hBE hBcard
-    have hB : IsElemAbelian p B := uc22p22n_isElemAbelian_of_le hBE hE
+    have hB : IsElemAbelian p B := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hBE hE
     refine h61 p hp B (hBE.trans hEM) (CFSG.Open.IsElemAbelian.isPGroup hB) ?_
-    refine uc22p22n_not_isCyclic_of_card hpP hB ?_
+    refine PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hB ?_
     rw [hBcard]
 
 namespace Cex16

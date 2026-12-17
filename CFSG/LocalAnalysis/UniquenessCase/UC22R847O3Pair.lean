@@ -5,14 +5,14 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22R8107Shape
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22finA
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229KOut
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Z5
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.R847O3
 
 open CFSG.Open Subgroup
-open CFSG.RankThree.PartTwo.Sec21 (sl2OrderThree coe_sl2OrderThree orderOf_sl2OrderThree
-  eq_one_of_mem_center_sl2)
+open CFSG.RankThree.PartTwo.Sec21 (sl2OrderThree coe_sl2OrderThree orderOf_sl2OrderThree)
 
 @[expose] def ThreeInvPair (X : Type) [Group X] : Type :=
   {xg : X × X // orderOf xg.1 = 3 ∧ xg.2 * xg.1 * xg.2⁻¹ = xg.1⁻¹}

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityResidual
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityStd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -169,7 +172,7 @@ theorem exists_conj_eq_mul_transvection_of_fieldComponent_ne_one (hset : SeitzSe
     rw [hβ, normalizerAut_conjChart e g htN' hgtN]
     refine normalizerAut_ne_one e hgtN fun hC => hfc ?_
     have hmem : g * t * g⁻¹ ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hC, hgtC⟩
-    rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h1 | h1
     · exfalso
       have h0 : t = 1 := by
         have e1 : t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -201,7 +204,7 @@ theorem exists_conj_eq_mul_transvection_of_fieldComponent_ne_one (hset : SeitzSe
   have hyL' : y ∈ L' := by
     rw [← hzy]
     exact (e'.symm z).2
-  have hgyL : g * y * g⁻¹ ∈ L := mem_conjugate_iff_mul_mul_inv_mem.1 hyL'
+  have hgyL : g * y * g⁻¹ ∈ L := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyL'
   refine ⟨g * φ₁ m * g⁻¹, ⟨g * y * g⁻¹, hgyL⟩, ?_, ?_⟩
   · have hzy' : ((e'.symm z : L') : G) = y := hzy
     have h1 : (⟨g * y * g⁻¹, hgyL⟩ : L) = conjugateToSelf L g (e'.symm z) :=

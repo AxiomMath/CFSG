@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H93.ExplicitDefs
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,12 +33,8 @@ theorem one_add_Nmat_mul (ε ε' : Fin 4 → ZMod 2) :
       = 1 + Nmat ε + Nmat ε' + Nmat ε * Nmat ε' := by noncomm_ring
     _ = 1 + Nmat (ε + ε') := by rw [Nmat_mul_Nmat, add_zero, Nmat_add, add_assoc]
 
-private theorem add_self_fin4 (ε : Fin 4 → ZMod 2) : ε + ε = 0 := by
-  funext i
-  simpa using CharTwo.add_self_eq_zero (ε i)
-
 theorem one_add_Nmat_sq (ε : Fin 4 → ZMod 2) : (1 + Nmat ε) * (1 + Nmat ε) = 1 := by
-  rw [one_add_Nmat_mul, add_self_fin4, Nmat_zero, add_zero]
+  rw [one_add_Nmat_mul, A2_add_self, Nmat_zero, add_zero]
 
 @[expose] def radicalGL (ε : Fin 4 → ZMod 2) : GL (Fin 4) (ZMod 2) :=
   invGL4 (1 + Nmat ε) (one_add_Nmat_sq ε)
@@ -147,12 +145,6 @@ theorem radicalHom_range : radicalHom.range = Rg4 := by
     · exact ⟨Multiplicative.ofAdd (Pi.single 2 1), by rw [radicalHom_ofAdd, radicalGL_single_two]⟩
     · exact ⟨Multiplicative.ofAdd (Pi.single 3 1), by rw [radicalHom_ofAdd, radicalGL_single_three]⟩
 
-private theorem mult_fin4_sq (x : Multiplicative (Fin 4 → ZMod 2)) : x ^ 2 = 1 := by
-  rw [pow_two]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_mul, toAdd_one]
-  exact add_self_fin4 _
-
 theorem radicalHom_range_isElemAbelian2 : IsElemAbelian2 radicalHom.range := by
   refine ⟨?_, ?_⟩
   · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
@@ -160,7 +152,7 @@ theorem radicalHom_range_isElemAbelian2 : IsElemAbelian2 radicalHom.range := by
       ((congrArg radicalHom (mul_comm x y)).trans (map_mul radicalHom y x))
   · rintro _ ⟨x, rfl⟩
     exact (map_pow radicalHom x 2).symm.trans
-      ((congrArg radicalHom (mult_fin4_sq x)).trans (map_one radicalHom))
+      ((congrArg radicalHom (sq_rho x)).trans (map_one radicalHom))
 
 theorem card_radicalHom_range : Nat.card radicalHom.range = 16 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective radicalHom_injective).toEquiv,

@@ -79,9 +79,6 @@ def IsConstrained [Finite G] (A : Subgroup G) : Prop :=
     IsPiSubgroup (subgroupPrimeSupportCompl A) Y → A ≤ normalizer (Y : Set G) →
       Y ≤ (piCore (subgroupPrimeSupportCompl A) H).map H.subtype
 
-theorem map_top_subtype (H : Subgroup G) : (⊤ : Subgroup H).map H.subtype = H := by
-  rw [← Subgroup.subgroupOf_self H, Subgroup.map_subgroupOf_eq_of_le le_rfl]
-
 variable [Finite G]
 
 theorem isConstrained_iff {A : Subgroup G} :

@@ -42,14 +42,14 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
 
 public section
 
 namespace CFSG.Quasithin.H13.GM22
 
 open Module
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by revert c; decide
 
 @[expose] noncomputable def tmap {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
     (χ : A →ₗ[ZMod 2] ZMod 2) (u : A) : A →ₗ[ZMod 2] A :=
@@ -63,7 +63,7 @@ theorem tmap_apply {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
   LinearEquiv.ofInvolutive (tmap χ u) (by
       intro x
       rw [tmap_apply, tmap_apply, map_add, map_smul, hχu, smul_zero, add_zero, add_assoc,
-        ← add_smul, zmod2_add_self, zero_smul, add_zero])
+        ← add_smul, two_add_self, zero_smul, add_zero])
 
 theorem tvec_apply {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
     (χ : A →ₗ[ZMod 2] ZMod 2) (u : A) (hχu : χ u = 0) (x : A) :
@@ -132,28 +132,6 @@ theorem ofLin_apply (g : Additive V ≃ₗ[ZMod 2] Additive V) (v : V) :
   invFun := ofLin
   left_inv _ := MulEquiv.ext fun _ => rfl
   right_inv _ := LinearEquiv.ext fun _ => rfl
-
-omit [Module (ZMod 2) (Additive V)] in
-theorem card_mulAut [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hcard : Nat.card V = 2 ^ n) :
-    Nat.card (MulAut V) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) := by
-  let _ := zmodInst hV
-  have hfin : finrank (ZMod 2) (Additive V) = n := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive V)
-    have h2 : Nat.card (Additive V) = 2 ^ n := hcard
-    rw [h2, Nat.card_zmod] at h
-    exact (Nat.pow_right_injective (le_refl 2) h).symm
-  let b : Additive V ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
-    LinearEquiv.ofFinrankEq _ _ (by simp [hfin])
-  let e1 : (Additive V ≃ₗ[ZMod 2] Additive V) ≃ ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :=
-    { toFun := fun g => b.symm.trans (g.trans b)
-      invFun := fun h => b.trans (h.trans b.symm)
-      left_inv := fun g => LinearEquiv.ext fun x => by simp
-      right_inv := fun h => LinearEquiv.ext fun x => by simp }
-  let e2 : Matrix.GeneralLinearGroup (Fin n) (ZMod 2) ≃* ((Fin n → ZMod 2) ≃ₗ[ZMod 2]
-      (Fin n → ZMod 2)) :=
-    Matrix.GeneralLinearGroup.toLin.trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin n → ZMod 2))
-  exact Nat.card_congr (mulAutEquivLin.trans (e1.trans e2.toEquiv.symm))
 
 omit [Module (ZMod 2) (Additive V)] in
 theorem exists_not_comm [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 3 ≤ n)
@@ -230,7 +208,7 @@ theorem exists_mem_not_comm [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn
   obtain ⟨e⟩ := hX
   have hXtop : X = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
-    rw [Nat.card_congr e.toEquiv, card_mulAut hV hcard]
+    rw [Nat.card_congr e.toEquiv, card_mulAut_of_sq_eq_one hV hcard]
   obtain ⟨g, hg, hga⟩ := exists_not_comm hV hn hcard hw hform ha1
   exact ⟨g, hXtop ▸ Subgroup.mem_top g, hg, hga⟩
 

@@ -10,39 +10,15 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.U42
 public import CFSG.GH74.KGroups.U33
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Narrow
 public import CFSG.Adapters.TauCetiLieModels
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
-
-private theorem autL3_index_A2 (d : TauCeti.LieTypeIndex) (hv : d.Valid)
-    (h : S9.isL3char2 (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) :
-    ∃ q : TauCeti.PrimePower, d = TauCeti.LieTypeIndex.A 2 q ∧ q.p = 2 ∧ q.card % 3 = 1 := by
-  match d, hv, h with
-  | .A r q, hv, h =>
-    rcases r with _ | _ | _ | r
-    · exact (show False from h).elim
-    · exact (show False from h).elim
-    · exact ⟨q, rfl, h⟩
-    · exact (show False from h).elim
-  | .twistedA _ _, _, h => exact (show False from h).elim
-  | .B _ _, _, h => exact (show False from h).elim
-  | .C _ _, _, h => exact (show False from h).elim
-  | .D _ _, _, h => exact (show False from h).elim
-  | .twistedD _ _, _, h => exact (show False from h).elim
-  | .E6 _, _, h => exact (show False from h).elim
-  | .E7 _, _, h => exact (show False from h).elim
-  | .E8 _, _, h => exact (show False from h).elim
-  | .F4 _, _, h => exact (show False from h).elim
-  | .G2 _, _, h => exact (show False from h).elim
-  | .twistedE6 _, _, h => exact (show False from h).elim
-  | .trialityD4 _, _, h => exact (show False from h).elim
-  | .suzuki _, _, h => exact (show False from h).elim
-  | .reeG2 _, _, h => exact (show False from h).elim
-  | .reeF4 _, _, h => exact (show False from h).elim
-  | .tits, _, h => exact (show False from h).elim
 
 theorem autL3At_holds (G : Type) [Group G] [Finite G] : AutL3At G := by
   intro X L A hL hcat hAN hA
@@ -175,27 +151,12 @@ private theorem u33_index_twistedA (d : TauCeti.LieTypeIndex) (hv : d.Valid)
   | .reeF4 _, _, h => exact (show False from h).elim
   | .tits, _, h => exact (show False from h).elim
 
-private theorem u33_pq {q : TauCeti.PrimePower} (hq : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 := by
-  have hcard3 : q.p ^ q.exponent = 3 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  have hpq : q.p = 3 := by
-    have hdvd : q.p ∣ 3 := by
-      rw [← hcard3]
-      exact dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 hdvd
-  refine ⟨hpq, ?_⟩
-  rw [hpq] at hcard3
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ q.exponent = 3 ^ 1 by simpa using hcard3)
-
 private theorem u33_lieModel
     {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA 2 q).Valid) (hq : q.card = 3) :
     Nonempty ((TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group ≃*
       CFSG.GH74.KGroups.U33.QP.originalSubgroup) := by
-  obtain ⟨hpq, hfq⟩ := u33_pq hq
+  obtain ⟨hpq, hfq⟩ := primePower_eq_three hq
   have hmodel' := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group)
   rw [hpq, hfq] at hmodel'
@@ -266,13 +227,13 @@ theorem u33SolvCentAt_holds (G : Type) [Group G] [Finite G] :
     obtain ⟨hsimple, hnonab⟩ := CFSG.LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp hI
     have hz : Subgroup.center (CFSG.Yardstones.Md0ec50421ce4.PSimple 3 I) = ⊥ := by
       have := hsimple
-      exact CFSG.LocalAnalysis.GLTheoremA.chev_center_eq_bot_of_simple_nonabelian hnonab
+      exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
     have hmem := u33_mem_inner hz hS hA
       (CFSG.LocalAnalysis.GLTheoremA.chevAut 3 I ⟨y, hyN⟩)
       (CFSG.LocalAnalysis.GLTheoremA.chevAut_pow_eq_one 3 I hyN hy3)
     have hin : CFSG.Yardstones.Md0ec50421ce4.InducesInnerMod 3 I y :=
       (CFSG.LocalAnalysis.GLTheoremA.chevAut_mem_inner_iff hp hI hyN).1 hmem
-    obtain ⟨hpq, -⟩ := u33_pq hq
+    obtain ⟨hpq, -⟩ := primePower_eq_three hq
     have hchev : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 3
         (CFSG.Yardstones.Md0ec50421ce4.PSimple 3 I) := by
       refine Or.inl ⟨TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩, ?_, ⟨f⟩⟩

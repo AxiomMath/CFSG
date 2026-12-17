@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE5F
 public import CFSG.Quasithin.Vol2.Ch11SecGTBar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,9 +16,6 @@ open CFSG.Open CFSG.Blueprint
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem finite_mulAut (V : Type) [Group V] [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun α : MulAut V => α.toEquiv) fun _ _ h => MulEquiv.toEquiv_injective h
 
 theorem card_mulAut_eq {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 4) {X : Type} [Group X] (e : X ≃* SL(2, F)) :
@@ -32,7 +32,7 @@ theorem not_dvd_card_mulAut {V : Type} [Group V] [Finite V] (hV : IsPGroup 2 V)
   intro h5
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_mulAut V
+  have := quotFiniteMulAut V
   obtain ⟨α, hα⟩ := exists_prime_orderOf_dvd_card' 5 h5
   set A := Subgroup.zpowers α with hAdef
   have hA : IsPGroup 5 A := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hα, pow_one])
@@ -229,7 +229,7 @@ theorem range_eq_bot_of_not_dvd [Finite G] {S B : Subgroup G}
         QuotientGroup.eq_one_iff] at h1
       exact h1
     have h60 : O.index = 60 := by
-      rw [Subgroup.index, Nat.card_congr e.toEquiv, O11.card_sl2_four hF]
+      rw [Subgroup.index, Nat.card_congr e.toEquiv, card_sl2_four hF]
     rw [← Subgroup.index_ker]
     exact (Dvd.intro_left 12 (by norm_num : 12 * 5 = 60)).trans
       (h60 ▸ Subgroup.index_dvd_of_le hKO)
@@ -257,7 +257,7 @@ theorem range_eq_bot_of_not_dvd [Finite G] {S B : Subgroup G}
       Group.IsPerfect.ofSurjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Finite ↥f.range := Finite.of_surjective f.rangeRestrict f.rangeRestrict_surjective
     have := h2.isNilpotent
-    have hsub := OE5.subsingleton_of_perfect_solvable (R := ↥f.range)
+    have hsub := ComponentClassification.SolvableKernelContainment.perfect_solvable_subsingleton (G := ↥f.range)
     rw [eq_bot_iff]
     intro y hy
     have := Subsingleton.elim (⟨y, hy⟩ : ↥f.range) 1
@@ -267,7 +267,7 @@ theorem le_centralizer_of_card_le [Finite G] {S B : Subgroup G}
     (hB : IsL24Sub S B) {V : Subgroup G} (hV : IsPGroup 2 V) (h8 : Nat.card V ≤ 8)
     (hBV : B ≤ Subgroup.normalizer (V : Set G)) : B ≤ Subgroup.centralizer (V : Set G) := by
   set f : ↥B →* MulAut ↥V := (SecG.conjK V).comp (Subgroup.inclusion hBV) with hf
-  have := finite_mulAut ↥V
+  have := quotFiniteMulAut ↥V
   have h5 : ¬ 5 ∣ Nat.card f.range := fun h =>
     not_dvd_card_mulAut hV h8 (h.trans (Subgroup.card_subgroup_dvd_card _))
   have hbot := range_eq_bot_of_not_dvd hB f h5

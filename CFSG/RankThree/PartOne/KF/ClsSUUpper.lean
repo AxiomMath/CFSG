@@ -14,11 +14,6 @@ open CFSG.Assembly.RankThreeEven (localRank)
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ}
 
-omit [Finite K] in
-theorem unitaryFieldData_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    UnitaryFieldData 2 f K :=
-  ⟨Nat.prime_two, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-
 theorem exists_flag_of_two_le_localRank_statedSU [CharP K 2] (hK : Nat.card K = (2 ^ f) ^ 2)
     {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d : ℕ} (hd : 0 < d)
     (hdiv : ∀ i : ℕ, 0 < i → i < d → ¬ p ∣ Nat.card K ^ i - 1)

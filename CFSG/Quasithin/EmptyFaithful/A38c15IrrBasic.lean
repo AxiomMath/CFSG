@@ -6,6 +6,9 @@ public import CFSG.RankThree.SubgroupLists2.OmegaThree
 public import CFSG.RankThree.PartOne.N1322.CaseGL32
 public import CFSG.RankThree.PartOne.N1322.Pure
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -182,27 +185,13 @@ theorem mem_center_of_scalar {g : GL (Fin 3) (ZMod p)} {c : ZMod p}
     g ∈ Subgroup.center (GL (Fin 3) (ZMod p)) :=
   Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr ⟨c, h.symm⟩
 
-theorem alt5_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨inv5, c5, fun h => ?_⟩
-  have h1 : inv5 * c5 * inv5⁻¹ = c5 := by rw [h, mul_inv_cancel_right]
-  rw [inv5_conj] at h1
-  have h3 : c5 ^ 3 = 1 := by
-    have : c5 * c5 ^ 3 = c5 * 1 := by rw [← pow_succ', mul_one]; exact h1
-    exact mul_left_cancel this
-  have h2 : c5 ^ 2 = 1 := by
-    have : c5 ^ 3 * c5 ^ 2 = c5 ^ 3 * 1 := by rw [← pow_add, mul_one, h3]; exact c5_pow_five
-    exact mul_left_cancel this
-  apply c5_ne_one
-  calc c5 = c5 ^ 3 := by rw [pow_succ, h2, one_mul]
-    _ = 1 := h3
-
 theorem false_of_alt5 (hp2 : p ≠ 2) {M : Subgroup SL(3, ZMod p)} (hodd : Odd M.index)
     {H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ glImage M)
     (hirr : IsIrreducibleMatrixRep H.subtype) (e : H ≃* alternatingGroup (Fin 5))
     (hdec : ∀ g ∈ glImage M, ∃ h ∈ H, ∃ z ∈ glImage M,
       (∀ y ∈ glImage M, z * y = y * z) ∧ g = h * z) : False := by
   have hnab : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt5_nonabelian
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨(e.symm a : GL (Fin 3) (ZMod p)), (e.symm a).2, (e.symm b : GL (Fin 3) (ZMod p)),
       (e.symm b).2, fun h => hab ?_⟩
     have h' : e.symm a * e.symm b = e.symm b * e.symm a := Subtype.ext h
@@ -222,7 +211,7 @@ theorem false_of_alt5 (hp2 : p ≠ 2) {M : Subgroup SL(3, ZMod p)} (hodd : Odd M
   obtain ⟨u, hu, hdvd⟩ := exists_odd_dvd_of_decomp hodd
     (fun y hy => det_of_mem_glImage (hHG hy)) hdecomp
   have h16 := sixteen_dvd_card_sl3 (p := p) hp2
-  have hH : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, card_alt_five_fin]
+  have hH : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   rw [hH] at hdvd
   have h := h16.trans hdvd
   obtain ⟨v, rfl⟩ := hu
@@ -231,38 +220,6 @@ theorem false_of_alt5 (hp2 : p ≠ 2) {M : Subgroup SL(3, ZMod p)} (hodd : Odd M
 section Omega
 
 open CFSG.RankThree.SubgroupLists (soGL omegaGL card_soGL_three mem_soGL)
-
-theorem commute_inv_mul_forms {σ K : Type*} [Field K] [Fintype σ] [DecidableEq σ]
-    {M M' : Matrix σ σ K} (hdet : M.det ≠ 0) {h : GL σ K}
-    (hM : (h : Matrix σ σ K)ᵀ * M * (h : Matrix σ σ K) = M)
-    (hM' : (h : Matrix σ σ K)ᵀ * M' * (h : Matrix σ σ K) = M') :
-    (h : Matrix σ σ K) * (M⁻¹ * M') = (M⁻¹ * M') * (h : Matrix σ σ K) := by
-  have hu : IsUnit M.det := isUnit_iff_ne_zero.mpr hdet
-  set H : Matrix σ σ K := (h : Matrix σ σ K) with hH
-  set Hi : Matrix σ σ K := ((h⁻¹ : GL σ K) : Matrix σ σ K) with hHi
-  have hHHi : H * Hi = 1 := by rw [hH, hHi, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hHit : Hiᵀ * Hᵀ = 1 := by rw [← Matrix.transpose_mul, hHHi, Matrix.transpose_one]
-  have hNM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hu
-  have hMN : M * M⁻¹ = 1 := Matrix.mul_nonsing_inv M hu
-  have s1 : M * H = Hiᵀ * M := by
-    calc M * H = (Hiᵀ * Hᵀ) * M * H := by rw [hHit, Matrix.one_mul]
-      _ = Hiᵀ * (Hᵀ * M * H) := by simp only [Matrix.mul_assoc]
-      _ = Hiᵀ * M := by rw [hM]
-  have s2 : M' * H = Hiᵀ * M' := by
-    calc M' * H = (Hiᵀ * Hᵀ) * M' * H := by rw [hHit, Matrix.one_mul]
-      _ = Hiᵀ * (Hᵀ * M' * H) := by simp only [Matrix.mul_assoc]
-      _ = Hiᵀ * M' := by rw [hM']
-  have s3 : H * M⁻¹ = M⁻¹ * Hiᵀ := by
-    calc H * M⁻¹ = M⁻¹ * (M * H) * M⁻¹ := by
-          rw [← Matrix.mul_assoc, hNM, Matrix.one_mul]
-      _ = M⁻¹ * (Hiᵀ * M) * M⁻¹ := by rw [s1]
-      _ = M⁻¹ * Hiᵀ := by
-          rw [Matrix.mul_assoc, Matrix.mul_assoc, hMN, Matrix.mul_one]
-  calc H * (M⁻¹ * M') = (H * M⁻¹) * M' := by rw [Matrix.mul_assoc]
-    _ = (M⁻¹ * Hiᵀ) * M' := by rw [s3]
-    _ = M⁻¹ * (Hiᵀ * M') := by rw [Matrix.mul_assoc]
-    _ = M⁻¹ * (M' * H) := by rw [s2]
-    _ = (M⁻¹ * M') * H := by rw [Matrix.mul_assoc]
 
 theorem sub_eq_pred (p : ℕ) (hp : 1 ≤ p) : (p ^ 3 - 1) - p * (p ^ 2 - 1) = p - 1 := by
   obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
@@ -403,10 +360,6 @@ theorem false_of_omega (hp2 : p ≠ 2) {M : Subgroup SL(3, ZMod p)} (hodd : Odd 
 
 end Omega
 
-theorem card_alt_six_fin : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem false_of_threeA6 (hN6 : CFSG.RankThree.PartOne.N1322.KF1322ThreeA6Norm) (hp2 : p ≠ 2)
     {M : Subgroup SL(3, ZMod p)} (hodd : Odd M.index)
     {H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ glImage M)
@@ -430,7 +383,7 @@ theorem false_of_threeA6 (hN6 : CFSG.RankThree.PartOne.N1322.KF1322ThreeA6Norm) 
   have hH : Nat.card H = 1080 := by
     obtain ⟨e'⟩ := e
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
-    rw [Nat.card_congr e'.toEquiv, card_alt_six_fin, hZ] at h
+    rw [Nat.card_congr e'.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ] at h
     omega
   rw [hH] at hdvd
   have h := h16.trans hdvd
@@ -439,9 +392,9 @@ theorem false_of_threeA6 (hN6 : CFSG.RankThree.PartOne.N1322.KF1322ThreeA6Norm) 
 
 section L32
 
-open CFSG.RankThree.PartOne.N1322 (Mat2 matUnit matUnit_val det_GL32 G32_noncomm)
+open CFSG.RankThree.PartOne.N1322 (Mat2 matUnit matUnit_val G32_noncomm)
 open CFSG.QuasithinUnique.Setup.Family (GL32 aut_GL32_cases)
-open CFSG.LieType.SteinbergBR.AutGL32 (tau tau_val card_GL32)
+open CFSG.LieType.SteinbergBR.AutGL32 (tau tau_val)
 
 theorem mat_order7_data : ∃ X : Mat2, X.det = 1 ∧ X ^ 7 = 1 ∧ X ≠ 1 ∧
     (∃ K : Mat2, K.det = 1 ∧ K * X = X ^ 2 * K) ∧
@@ -604,7 +557,7 @@ theorem false_of_gl32 (hp2 : p ≠ 2) (hp7 : p ≠ 7) {M : Subgroup SL(3, ZMod p
     exact ⟨h, hh, z, hz, rfl⟩
   obtain ⟨u, hu, hdvd⟩ := exists_odd_dvd_of_decomp hodd hdetH hdecomp
   have h16 := sixteen_dvd_card_sl3 (p := p) hp2
-  have hH : Nat.card H = 168 := by rw [Nat.card_congr e.toEquiv, card_GL32]
+  have hH : Nat.card H = 168 := by rw [Nat.card_congr e.toEquiv, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
   rw [hH] at hdvd
   have h := h16.trans hdvd
   obtain ⟨v, rfl⟩ := hu

@@ -42,7 +42,7 @@ theorem isComponentOf_map_inj {L K : Subgroup C} (h : IsComponentOf L K) (ι : C
     (hι : Function.Injective ι) : IsComponentOf (L.map ι) (K.map ι) := by
   obtain ⟨hLK, hsub, hq⟩ := h
   exact ⟨Subgroup.map_mono hLK, isSubnormal_map hsub ι hι,
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective L ι hι) hq⟩
 
 theorem noL34Layer_of_embedding [Finite C] (ι : C →* G) (hι : Function.Injective ι) (β : MulAut C)
@@ -65,7 +65,7 @@ theorem noL34Layer_of_embedding [Finite C] (ι : C →* G) (hι : Function.Injec
     exact bot_le
   obtain ⟨eq⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf (e : ↥I →* ↥(I.map ι))
     e.surjective hker
-  obtain ⟨z, hzK, hzc, hz3, hz1⟩ := hno (I.map ι) hK (IsLThreeFour.of_mulEquiv eq hIT)
+  obtain ⟨z, hzK, hzc, hz3, hz1⟩ := hno (I.map ι) hK (I28_8.isLThreeFour_of_equiv eq hIT)
   obtain ⟨c, hcI, rfl⟩ := Subgroup.mem_map.1 hzK
   have hcent : (⟨c, hcI⟩ : ↥I) ∈ Subgroup.center ↥I := by
     rw [Subgroup.mem_center_iff]

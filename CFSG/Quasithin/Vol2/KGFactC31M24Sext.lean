@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M24Nor
 public import CFSG.Quasithin.Vol2.KGFactC31FrameSound
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.KGC31M24.Facts7217
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,8 +23,6 @@ theorem mem_tetB (i : Fin 6) (p : Fin 24) : p ∈ tetB i ↔ p.val ∈ tets.getD
 theorem tetB_inj : Function.Injective tetB := by decide
 
 theorem card_tetB : ∀ i, (tetB i).card = 4 := by decide
-
-theorem tets_lt : ∀ T ∈ tets, ∀ p ∈ T, p < 24 := by decide
 
 theorem tets_length : tets.length = 6 := rfl
 
@@ -49,9 +50,9 @@ theorem lsAct_eq_one_iff (x : ↥Ls) :
 
 theorem card_ker_lsAct : Nat.card lsAct.ker = 192 := by
   classical
-  have h := card_subtype_eq_countProducts hn24 lsChain c_ls_check
+  have h := card_subtype_eq_countProducts GH74.GLS.C3.Layer1.Bk.M12.hn24 lsChain c_ls_check
     (P := fun g => ∀ i, (tetB i).image g = tetB i)
-    fun T g hT => fixesBlocks_iff tets_length mem_tetB tets_lt hT
+    fun T g hT => fixesBlocks_iff tets_length mem_tetB CertificateChecks.KernelKGC31M24.tets_lt hT
   rw [c_ker_ls] at h
   have hQ : lsChain.originalSubgroup = Ls.map NativeSporadic.M24.subtype := by
     rw [lsChain, certificate_originalSubgroup, Ls, map_conjGenOf]
@@ -85,13 +86,9 @@ theorem s_le_ker_lsAct : (eSub basis_s).subgroupOf Ls ≤ lsAct.ker := by
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     obtain ⟨b, hb, hbi⟩ : ∃ b ∈ sT, Rep 24 b ((vS i : G₀) : Equiv.Perm (Fin 24)) :=
       exists_tab_of_mem forall₂_s (List.mem_ofFn.mpr ⟨i, rfl⟩)
-    exact (fixesBlocks_iff tets_length mem_tetB tets_lt hbi).mp
+    exact (fixesBlocks_iff tets_length mem_tetB CertificateChecks.KernelKGC31M24.tets_lt hbi).mp
       (List.all_eq_true.mp c_fix_s b hb)
   exact hle ⟨x, hx, rfl⟩
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem ls_alt_data (hperf : ⁅Ls, Ls⁆ = Ls) :
     ∃ ψ : ↥Ls →* ↥(alternatingGroup (Fin 6)), Function.Surjective ψ ∧ Nat.card ψ.ker = 192 ∧
@@ -115,7 +112,7 @@ theorem ls_alt_data (hperf : ⁅Ls, Ls⁆ = Ls) :
   apply Subgroup.eq_top_of_card_eq
   have h1 := Subgroup.card_mul_index ψ.ker
   rw [Subgroup.index_ker, hker, card_ker_lsAct, card_Ls] at h1
-  rw [card_alt6]
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   omega
 
 end CFSG.Quasithin.KGC31.M24

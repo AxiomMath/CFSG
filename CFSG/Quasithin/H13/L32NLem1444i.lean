@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444h
 public import CFSG.Quasithin.EmptyFaithful.SBc8Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -135,7 +137,7 @@ theorem exists_conj_of_mem_Wg :
     have e : t₀⁻¹ * l₀ * t₀ * ((l₀ * t₀)⁻¹ * w * (l₀ * t₀)) * (t₀⁻¹ * l₀ * t₀)⁻¹ =
         t₀⁻¹ * w * t₀⁻¹⁻¹ := by group
     rw [e]
-    exact L128A.HatU.conj_mem (L14332.l32nH_le_normalizer_fsuU T V
+    exact conj_mem_of_mem_normalizer' (L14332.l32nH_le_normalizer_fsuU T V
       ((l32nH T V).inv_mem ht₀H)) hwU
   · intro x hx hxl
     by_contra hx1
@@ -174,7 +176,7 @@ theorem comm_TL {d : G} (hd : d ∈ Subgroup.centralizer (fsuU T V : Set G)) {p 
       set c := d * w * d⁻¹ * w⁻¹ with hcdef
       have hcC : c ∈ Subgroup.centralizer (fsuU T V : Set G) := by
         have h1 : w * d⁻¹ * w⁻¹ ∈ Subgroup.centralizer (fsuU T V : Set G) :=
-          (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hwN) _).mp
+          (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hwN) _).mp
             ((Subgroup.centralizer _).inv_mem hd)
         rw [show c = d * (w * d⁻¹ * w⁻¹) by rw [hcdef]; group]
         exact (Subgroup.centralizer _).mul_mem hd h1
@@ -229,7 +231,7 @@ theorem comm_mem_center_of_mem_Q (S : Setup4 G T L V V₂ g D Q₁ Q₂) {q : G}
   have hqH : q ∈ l32nH T V := pCoreOf_le 2 _ hq
   have hqN := L14332.l32nH_le_normalizer_fsuU T V hqH
   have hρ := S.rho_eq_one_of_mem_Q hq hqN
-  have hquq : q * u * q⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem hqN hu
+  have hquq : q * u * q⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' hqN hu
   have h1 : D.π (q * u * q⁻¹) = D.π u := by
     rw [← D.ρ_π ⟨q, hqN⟩ u hu, hρ]
     rfl

@@ -49,7 +49,7 @@ theorem coprime_abelian_quotient_Sylow_action_transport {L : Type*} [Group L] [F
   have hPcard : Nat.card P = p ^ d := by
     have hA0 : Nat.card A ≠ 0 := Nat.card_pos.ne'
     rw [← hS, card_map_of_injective X.subtype_injective, S.card_eq_multiplicity, hXcard',
-      Nat.factorization_mul hA0 (pow_pos hp.pos d).ne', Finsupp.add_apply,
+      Nat.factorization_mul hA0 (pow_pos hp.pos d).ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hA, hp.factorization_pow, Finsupp.single_eq_same,
       zero_add]
   have hPA : P ⊓ A = ⊥ := disjoint_iff.1 (disjoint_of_coprime_natCard (by

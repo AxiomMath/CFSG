@@ -22,7 +22,7 @@ section Main
 
 theorem lieSEight_holds : LieSEight :=
   have hLO := CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   lieSEight_of_at (lieSEightAt_of_families
     (lieSEightAt_of_noAt (lieSEightNoAt_linear hLO))
     (lieSEightAt_of_noAt (lieSEightNoAt_unitary hLO))

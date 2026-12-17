@@ -32,7 +32,7 @@ theorem false_of_caseI {X S L Q : Subgroup G} (hA : CFSG.AGLEmbedding.Asc81bHyp 
   have hSp : IsPGroup 2 S := by
     have := hA.twoRadical.2.2
     rw [this]
-    exact CFSG.Quasithin.H13.I51.isPGroup_pCoreOf _
+    exact LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf _
   have hC1 : C ≠ ⊥ := by
     have hS1 : S ≠ ⊥ := hA.twoRadical.2.1
     have : Nontrivial S := (Subgroup.nontrivial_iff_ne_bot S).2 hS1

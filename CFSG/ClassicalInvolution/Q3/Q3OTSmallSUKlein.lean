@@ -17,11 +17,6 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem actsAsM_conj_inv3 (g : Su K p f 4) :
-    ActsAsM (MulAut.conj (QuotientGroup.mk g : PU K p f))⁻¹ (suMat g⁻¹) (suMat g) := by
-  have h := actsAsM_conj g⁻¹
-  rwa [inv_inv, QuotientGroup.mk_inv, map_inv] at h
-
 theorem actsAsM_smul3 {φ : MulAut (PU K p f)} {M Mi : Matrix (Fin 4) (Fin 4) K}
     (hφ : ActsAsM φ M Mi) {ν : K} (hν : ν ≠ 0) : ActsAsM φ (ν • M) (ν⁻¹ • Mi) := by
   obtain ⟨h1, h2, h3⟩ := hφ
@@ -71,7 +66,7 @@ theorem su4_klein_matrix3 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1
     exact actsAsM_conj g
   have hcgi : ActsAsM c⁻¹ (suMat g⁻¹) (suMat g) := by
     rw [hcdef]
-    exact actsAsM_conj_inv3 g
+    exact ModelFacts.Orth15.SqU4.actsAsM_conj_inv g
   obtain ⟨φ', hφ'def⟩ : ∃ φ' : MulAut (PU K p f), φ' = c⁻¹ * φ * c := ⟨_, rfl⟩
   have hφ'p : ∀ s : Su K p f 4, φ' (QuotientGroup.mk s) = c⁻¹ (φ (c (QuotientGroup.mk s))) := by
     intro s

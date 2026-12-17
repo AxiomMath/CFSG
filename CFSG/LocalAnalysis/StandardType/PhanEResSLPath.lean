@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.PhanEFlagOpp
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagPart
 public import CFSG.LocalAnalysis.StandardType.PhanELocalProd
 public import CFSG.Monster.B.Geometry.ResidueAdj
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -198,17 +199,6 @@ theorem reverse_e [CharP Fld 2] (L : SLPath M m) (k : Fin m) : L.reverse.e k = L
 
 end SLPath
 
-private lemma hmbSL_A_apply {m : ℕ} (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then 3 else 2 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  by_cases h : i = j
-  · simp [h]
-  · by_cases ha : i.val + 1 = j.val ∨ j.val + 1 = i.val
-    · simp [h, ha, or_comm]
-    · simp [h, ha]
-      tauto
-
 private lemma hmbSL_coxeter_apply (i j : Fin D.rank) :
     (coxeterMatrix D.isFiniteType) i j =
       TauCeti.coxeterOrder (D.cartan i j * D.cartan j i) := by
@@ -223,10 +213,10 @@ private lemma hmbSL_coxeter_eq_A {M : ChevModel2 D n H Fld} {m : ℕ} (L : SLPat
     simp
   · by_cases hadj : k.val + 1 = l.val ∨ l.val + 1 = k.val
     · have h2 : l.val + 1 = k.val ∨ k.val + 1 = l.val := Or.symm hadj
-      simp [hmbSL_A_apply, L.cartan k l, L.cartan l k, hkl,
+      simp [tbT_A_apply, L.cartan k l, L.cartan l k, hkl,
         Ne.symm hkl, hadj, h2]
     · have h2 : ¬ (l.val + 1 = k.val ∨ k.val + 1 = l.val) := fun h => hadj (Or.symm h)
-      simp [hmbSL_A_apply, L.cartan k l, L.cartan l k, hkl,
+      simp [tbT_A_apply, L.cartan k l, L.cartan l k, hkl,
         Ne.symm hkl, hadj, h2]
 
 private theorem hmbSL_pathLiftable {M : ChevModel2 D n H Fld} {m : ℕ} (L : SLPath M m) :
@@ -234,16 +224,16 @@ private theorem hmbSL_pathLiftable {M : ChevModel2 D n H Fld} {m : ℕ} (L : SLP
   intro k l
   by_cases hkl : k = l
   · subst hkl
-    rw [hmbSL_A_apply, ite_eq_left rfl]
+    rw [tbT_A_apply, ite_eq_left rfl]
     exact (cs).simple_mul_simple_self (L.e k)
-  · rw [hmbSL_A_apply, ite_eq_right hkl]
+  · rw [tbT_A_apply, ite_eq_right hkl]
     by_cases hadj : k.val + 1 = l.val ∨ l.val + 1 = k.val
     · have hM : (coxeterMatrix D.isFiniteType) (L.e k) (L.e l) = 3 := by
-        rw [hmbSL_coxeter_eq_A L k l, hmbSL_A_apply, ite_eq_right hkl, ite_eq_left hadj]
+        rw [hmbSL_coxeter_eq_A L k l, tbT_A_apply, ite_eq_right hkl, ite_eq_left hadj]
       rw [ite_eq_left hadj, ← hM]
       exact (cs).simple_mul_simple_pow (L.e k) (L.e l)
     · have hM : (coxeterMatrix D.isFiniteType) (L.e k) (L.e l) = 2 := by
-        rw [hmbSL_coxeter_eq_A L k l, hmbSL_A_apply, ite_eq_right hkl, ite_eq_right hadj]
+        rw [hmbSL_coxeter_eq_A L k l, tbT_A_apply, ite_eq_right hkl, ite_eq_right hadj]
       rw [ite_eq_right hadj, ← hM]
       exact (cs).simple_mul_simple_pow (L.e k) (L.e l)
 

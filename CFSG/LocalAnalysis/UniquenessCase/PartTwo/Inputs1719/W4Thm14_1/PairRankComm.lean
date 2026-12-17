@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4F
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4FAux1
 import CFSG.Quasithin.Background.F918J3
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -59,12 +60,12 @@ private theorem f5_exists_moved_on_summands {K K' : Subgroup (MulAut W)} {R : Su
     omega
   have hKRstable : StableUnder K R :=
     fun k hk r hr => hirr.2.1 k (Subgroup.mem_sup_left hk) r hr
-  have hKR : K ≤ stabSub R := f4f_le_stabSub hKRstable
+  have hKR : K ≤ stabSub R := Thm14_5.le_stabSub_of_stableUnder hKRstable
   have hKnotCent : ¬ K ≤ centSub R := by
     intro hle
     exact hKnt fun k hk r hr => mem_centSub.mp (hle hk) r hr
   have hfaithR : K ⊓ centSub R = ⊥ :=
-    inf_centSub_eq_bot_of_isSimpleGroup (s134b_isSimpleGroup_of_isL3 hL3) hKR hKnotCent
+    inf_centSub_eq_bot_of_isSimpleGroup (s168e3_isSimpleGroup_of_isL3 hL3) hKR hKnotCent
   have hsNotCent : s ∉ centSub R := by
     intro hsc
     have hmem : s ∈ K ⊓ centSub R := ⟨hs, hsc⟩
@@ -91,8 +92,8 @@ private theorem f5_exists_moved_on_summands {K K' : Subgroup (MulAut W)} {R : Su
     key (hiso j) (hIstable 0) hI0
   have hRfix : R ≤ fixV (Subgroup.zpowers s) := by
     rw [← hsup, bot_sup_eq]
-    exact iSup_le fun j => fun m hm => mem_fixV_zpowers_iff.mpr (hAll j m hm)
-  exact hsNotCent (mem_centSub.mpr fun r hr => mem_fixV_zpowers_iff.mp (hRfix hr))
+    exact iSup_le fun j => fun m hm => Quasithin.mem_fixV_zpowers_iff_apply.mpr (hAll j m hm)
+  exact hsNotCent (mem_centSub.mpr fun r hr => Quasithin.mem_fixV_zpowers_iff_apply.mp (hRfix hr))
 
 theorem rk_commSub_zpowers_eq_one (hW : ∀ w : W, w ^ 2 = 1) {s : MulAut W} (hs : s ^ 2 = 1)
     {M : Subgroup W} (hM : ∀ m ∈ M, s m ∈ M) (hrk : rk ↥M = 3) (hnt : ∃ m ∈ M, s m ≠ m) :

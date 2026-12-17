@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeHeisSL3
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -33,18 +34,6 @@ theorem signedCycMat_sq_mul : (signedCycMat : Matrix (Fin 3) (Fin 3) K) ^ 2 * si
 
 theorem signedCycMat_mul_sq : (signedCycMat : Matrix (Fin 3) (Fin 3) K) * signedCycMat ^ 2 = 1 := by
   rw [← pow_succ', pow_succ, signedCycMat_sq_mul]
-
-theorem eq_diagonal_of_mul_diagonal_eq {δ : Fin 3 → K} (hδ : Function.Injective δ)
-    {A : Matrix (Fin 3) (Fin 3) K} (h : A * diagonal δ = diagonal δ * A) :
-    A = diagonal fun i => A i i := by
-  ext i j
-  rcases eq_or_ne i j with rfl | hij
-  · simp
-  · rw [Matrix.diagonal_apply_ne _ hij]
-    have e := congrFun (congrFun h i) j
-    rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at e
-    have e' : A i j * (δ j - δ i) = 0 := by linear_combination e
-    exact (mul_eq_zero.1 e').resolve_right (sub_ne_zero.2 fun h' => hij (hδ h'.symm))
 
 theorem eq_diagonal_mul_signedCycMat_pow {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) {γ : GL (Fin 3) K}
     {r : K} (h : (γ : Matrix (Fin 3) (Fin 3) K) * diagonal ![1, ω ^ 2, ω] =

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidTheta
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofULevi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidBarW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,11 +19,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem perfect_subgroupOf {Y X : Subgroup G} (hYX : Y ≤ X) (hY : ⁅Y, Y⁆ = Y) :
-    ⁅Y.subgroupOf X, Y.subgroupOf X⁆ = Y.subgroupOf X := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hYX, hY]
-
 @[expose] noncomputable def conjAut {X : Subgroup G} {x : G} (hX : rightConjugate X x = X) :
     MulAut ↥X :=
   ((MulAut.conj x⁻¹).subgroupMap X).trans (MulEquiv.subgroupCongr hX)
@@ -29,13 +27,6 @@ theorem coe_conjAut {X : Subgroup G} {x : G} (hX : rightConjugate X x = X) (y : 
     ((conjAut hX y : ↥X) : G) = x⁻¹ * y * x := by
   change (MulAut.conj x⁻¹) (y : G) = x⁻¹ * y * x
   rw [MulAut.conj_apply, inv_inv]
-
-theorem mulAut_mem_center {X : Type*} [Group X] (γ : MulAut X) {y : X} (hy : y ∈ center X) :
-    γ y ∈ center X := by
-  rw [mem_center_iff]
-  intro z
-  obtain ⟨w, rfl⟩ := γ.surjective z
-  rw [← map_mul, ← map_mul, mem_center_iff.mp hy w]
 
 end Generic
 
@@ -99,7 +90,7 @@ theorem rigidCore_unitary (hf : 2 ≤ f) (hk : 3 ≤ k) (hker : θ.ker = center 
     map_theta_eq_stdW h hk2 hs hXA hΘ hWX (fun w hw => theta_mem_of_mem_levLift hw)
       (fun u hu => exists_mem_levLift hθ (commutator_uBarW hK hf) hu)
   have hstdperf : ⁅stdW (ε := k) h, stdW (ε := k) h⁆ = stdW (ε := k) h := by
-    rw [← hWstd, ← Subgroup.map_commutator, perfect_subgroupOf hWX hWperf]
+    rw [← hWstd, ← Subgroup.map_commutator, subgroupOf_perfect hWX hWperf]
   intro x hXx _ _
   have hWxX : rightConjugate (uLeviW θ) x ≤ perfectCore (A ⊓ centralizer ({p} : Set G)) :=
     (Subgroup.map_mono hWX).trans hXx.le
@@ -184,7 +175,7 @@ theorem rigidCore_unitary (hf : 2 ≤ f) (hk : 3 ≤ k) (hker : θ.ker = center 
         rfl
       rw [e1, hye, hψconj, hψs₀]
   refine noNormalTwo_inf_centralizer_of_quot hθ hker hodd hWxA hWxperf ?_
-  rw [hθW, ← centralizer_map_mulAut]
+  rw [hθW, ← map_centralizer_aut]
   exact noNormalTwo_map_mulAut (noNormalTwo_centralizer_uBarW h hf hk2) _
 
 end Core

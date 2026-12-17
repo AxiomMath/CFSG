@@ -22,7 +22,7 @@ theorem certificate22700 :
   have hl : ∀ j ∈ hfRep 12 heGSXWord, j < 9 := by decide
   unfold hfCTab
   rw [wordTabS_unpack hid hidA _ (fun k hk => cnC1 (hl k hk)) (fun k hk => c1Tab_eq (hl k hk)),
-    Nat.eq_of_beq_eq_true KernelLC.HeGSX.kX12, idTab_eq, hidA]
+    Nat.eq_of_beq_eq_true KernelLC.HeGSX.kX12, CFSG.KC.SuzCentreK.idTab_eq_idA, hidA]
 
 end Certificates
 

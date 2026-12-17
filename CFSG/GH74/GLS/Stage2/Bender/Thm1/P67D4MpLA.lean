@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -39,19 +40,6 @@ private theorem la_exists_perm_of_columns {L : Type} [Field L] (U : Matrix (Fin 
         simp
   exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj),
     fun j => ⟨hf0 j, hf1 j⟩⟩
-
-private theorem la_perm_values (p : Equiv.Perm (Fin 3)) :
-    (p 0 = 0 ∧ p 1 = 1 ∧ p 2 = 2) ∨ (p 0 = 1 ∧ p 1 = 0 ∧ p 2 = 2) ∨
-    (p 0 = 0 ∧ p 1 = 2 ∧ p 2 = 1) ∨ (p 0 = 1 ∧ p 1 = 2 ∧ p 2 = 0) ∨
-    (p 0 = 2 ∧ p 1 = 0 ∧ p 2 = 1) ∨ (p 0 = 2 ∧ p 1 = 1 ∧ p 2 = 0) := by
-  have h01 : p 0 ≠ p 1 := fun h => absurd (p.injective h) (by decide)
-  have h02 : p 0 ≠ p 2 := fun h => absurd (p.injective h) (by decide)
-  have h12 : p 1 ≠ p 2 := fun h => absurd (p.injective h) (by decide)
-  generalize p 0 = a at h01 h02 ⊢
-  generalize p 1 = b at h01 h12 ⊢
-  generalize p 2 = c at h02 h12 ⊢
-  revert a b c
-  decide
 
 theorem la_scalar_of_comm_transvections {L : Type} [Field L] (M : Matrix (Fin 3) (Fin 3) L)
     (h : ∀ i j : Fin 3, i ≠ j → M * (1 + Matrix.single i j (1 : L)) =
@@ -171,7 +159,7 @@ private theorem la_krylov_det_ne_zero {L : Type} [Field L] (X : Matrix (Fin 3) (
   have e0 := hp3 0
   have e1 := hp3 1
   rw [Matrix.det_fin_three]
-  rcases la_perm_values p with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ |
+  rcases mp_perm_values p with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ |
     ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
   · exfalso
     obtain ⟨j, hj⟩ := hp1

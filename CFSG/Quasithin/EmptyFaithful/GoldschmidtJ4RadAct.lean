@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -61,40 +63,6 @@ end Conj
 section Nine
 
 variable {Γ : Type*} [Group Γ]
-
-theorem pow_three_of_mem_closure {G : Type*} [Group G] {a b : G} (hab : a * b = b * a)
-    (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set G), x ^ 3 = 1 := by
-  have hcomm : ∀ x ∈ Subgroup.closure ({a, b} : Set G), ∀ y ∈ Subgroup.closure ({a, b} : Set G),
-      x * y = y * x := by
-    intro x hx y hy
-    induction hx, hy using Subgroup.closure_induction₂ with
-    | mem x y hx hy =>
-      rcases hx with rfl | hx
-      · rcases hy with rfl | hy
-        · rfl
-        · rw [Set.mem_singleton_iff.mp hy]; exact hab
-      · rw [Set.mem_singleton_iff] at hx
-        subst hx
-        rcases hy with rfl | hy
-        · exact hab.symm
-        · rw [Set.mem_singleton_iff.mp hy]
-    | one_left x _ => simp
-    | one_right x _ => simp
-    | mul_left x y z _ _ _ h1 h2 => rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
-    | mul_right x y z _ _ _ h1 h2 => rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
-    | inv_left x y _ _ h => exact (Commute.inv_left (h : Commute x y)).eq
-    | inv_right x y _ _ h => exact (Commute.inv_right (h : Commute x y)).eq
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ha
-    · rw [Set.mem_singleton_iff.mp hx]; exact hb
-  | one => simp
-  | mul x y hx hy h1 h2 =>
-    rw [(Commute.mul_pow (hcomm x hx y hy) 3), h1, h2, one_mul]
-  | inv x hx h => rw [inv_pow, h, inv_one]
 
 theorem nine_dvd_relIndex_kerSub [Finite Γ] (C : Subgroup Γ) (X : Set (Subgroup Γ))
     (hX : ∀ c ∈ C, ∀ A ∈ X, conjSub c A ∈ X) (g₁ g₂ : Γ) (hg₁ : g₁ ∈ C) (hg₂ : g₂ ∈ C)
@@ -181,7 +149,7 @@ theorem nine_dvd_relIndex_kerSub [Finite Γ] (C : Subgroup Γ) (X : Set (Subgrou
       simp only [Equiv.Perm.mul_apply, e1, e2] at this
       exact this.symm
   set P : Subgroup (Equiv.Perm ↥X) := Subgroup.closure ({σ₁, σ₂} : Set (Equiv.Perm ↥X)) with hP
-  have hP3 : ∀ x ∈ P, x ^ 3 = 1 := pow_three_of_mem_closure hcomm' h3a' h3b'
+  have hP3 : ∀ x ∈ P, x ^ 3 = 1 := cdP3_closure_cube hcomm' h3a' h3b'
   have hPp : IsPGroup 3 ↥P := fun x => ⟨1, by
     refine Subtype.ext ?_
     simpa using hP3 x x.2⟩
@@ -269,21 +237,6 @@ theorem index_normalizer_le [Finite Γ] (H V : Subgroup Γ) (T : Set (Subgroup �
   rw [Nat.card_coe_set_eq] at this
   exact this
 
-theorem normalizerMonoidHom_eq_one_iff' (V : Subgroup Γ) (n : Subgroup.normalizer (V : Set Γ)) :
-    V.normalizerMonoidHom n = 1 ↔ (n : Γ) ∈ Subgroup.centralizer (V : Set Γ) := by
-  constructor
-  · intro h a ha
-    have := congrArg (fun f : MulAut V => (f ⟨a, ha⟩ : Γ)) h
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at this
-    calc a * (n : Γ) = ((n : Γ) * a * (n : Γ)⁻¹) * (n : Γ) := by rw [this]
-      _ = (n : Γ) * a := by group
-  · intro h
-    ext a
-    simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply]
-    have := Subgroup.mem_centralizer_iff.mp h a a.2
-    calc (n : Γ) * (a : Γ) * (n : Γ)⁻¹ = (a : Γ) * (n : Γ) * (n : Γ)⁻¹ := by rw [this]
-      _ = a := by group
-
 @[expose] def conjAut (V N : Subgroup Γ) (hN : N ≤ Subgroup.normalizer (V : Set Γ)) :
     ↥N →* MulAut ↥V :=
   (V.normalizerMonoidHom).comp (Subgroup.inclusion hN)
@@ -292,7 +245,7 @@ theorem ker_conjAut (V N : Subgroup Γ) (hN : N ≤ Subgroup.normalizer (V : Set
     (conjAut V N hN).ker = (N ⊓ Subgroup.centralizer (V : Set Γ)).subgroupOf N := by
   ext n
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  have := normalizerMonoidHom_eq_one_iff' V (Subgroup.inclusion hN n)
+  have := normalizerMonoidHom_eq_one_iff_mem_centralizer V (Subgroup.inclusion hN n)
   constructor
   · intro h
     exact ⟨n.2, this.mp h⟩

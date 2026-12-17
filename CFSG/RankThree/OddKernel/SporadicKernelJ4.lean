@@ -2,16 +2,13 @@ module
 
 public import CFSG.RankThree.OddKernel.SporadicKernelCases
 public import CFSG.Sporadic.J4
+import CFSG.Shared.Sporadic.J4
 
 public section
 
 namespace CFSG.RankThree.OddKernel
 
 open CFSG.SectionRank CFSG.Blueprint
-
-theorem j4OrderHyp : J4OrderHyp := by
-  show Nat.card NativeSporadic.J4 ∣ 86775571046077562880
-  rw [CFSG.Sporadic.J4.card_J4]
 
 variable {E : Type*} [Group E] [Finite E] [Group.IsPerfect E] {S : Type} [Group S]
 

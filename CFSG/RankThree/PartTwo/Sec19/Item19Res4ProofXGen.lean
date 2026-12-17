@@ -9,6 +9,8 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LieType.SeitzGeneration.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -47,7 +49,7 @@ theorem quotAct_mk_eq_iff {X E : Subgroup G} (hEX : E ≤ Subgroup.normalizer (X
     Step1910Proof.quotAct hEX a (x : X ⧸ CFSG.pCore 2 X) = (x : X ⧸ CFSG.pCore 2 X) ↔
       (x : G)⁻¹ * (a * x * (a : G)⁻¹) ∈ CFSG.Open.pCoreOf 2 X := by
   obtain ⟨x', hx', hq⟩ := Step1910Proof.quotAct_mk hEX a x
-  rw [hq, eq_comm, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+  rw [hq, eq_comm, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
     Subgroup.coe_inv, hx']
 
 omit [Finite G] in
@@ -122,14 +124,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem zpow_apply_eq_self {Y : Type*} [Group Y] {ψ : MulAut Y} {y : Y} (h : ψ y = y) (k : ℤ) :
-    (ψ ^ k) y = y := by
-  have hmem : ψ ∈ MulAction.stabilizer (MulAut Y) y := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := (MulAction.stabilizer (MulAut Y) y).zpow_mem hmem k
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
 theorem le_iSup_sup_of_closure_eq_top {X E : Subgroup G}
     (hEX : E ≤ Subgroup.normalizer (X : Set G)) (hE3 : IsPGroup 3 E)
     (hEexp : ∀ e ∈ E, e ^ 3 = 1) (hE27 : Nat.card E = 27)
@@ -198,7 +192,7 @@ theorem le_iSup_sup_of_closure_eq_top {X E : Subgroup G}
       exact Subgroup.mem_sup_left (Subgroup.mem_iSup_of_mem ⟨F, hFE, hF9⟩
         ⟨hy₁X, Subgroup.mem_centralizer_iff.mpr fun b hb => hy₁F b hb⟩)
     refine ⟨⟨y₁, hy₁X⟩, Subgroup.mem_subgroupOf.mpr hy₁S, ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
       Subgroup.coe_inv]
     have := O.inv_mem hy₁
     simpa using this
@@ -208,7 +202,7 @@ theorem le_iSup_sup_of_closure_eq_top {X E : Subgroup G}
   intro x hx
   have hxT : ((⟨x, hx⟩ : X) : X ⧸ CFSG.pCore 2 X) ∈ T := by rw [hTtop]; trivial
   obtain ⟨s, hs, hsx⟩ := hxT
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
     Subgroup.coe_inv] at hsx
   have hsS : (s : G) ∈ S := Subgroup.mem_subgroupOf.mp hs
   have e : x = (s : G) * ((s : G)⁻¹ * x) := by group

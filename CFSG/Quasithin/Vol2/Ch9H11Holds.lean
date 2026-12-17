@@ -80,11 +80,6 @@ theorem exists_model_equiv {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
     rw [hpair]
     simp
 
-theorem fixV_map_congr {V W : Type} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    (A : Subgroup (MulAut V)) :
-    fixV (A.map (MulAut.congr e).toMonoidHom) = (fixV A).map e.toMonoidHom :=
-  fixV_map_congr_equiv e A
-
 end H11P
 
 open H11P in

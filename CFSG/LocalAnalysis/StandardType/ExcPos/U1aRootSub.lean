@@ -148,16 +148,6 @@ private theorem u1aE2_V0_stable {t : StatedLieTag} {X : Type} [Group X]
     (rootSubgroup (langTag t) GGL γ).map (MulAut.conj (F.Δ.g0⁻¹)).toMonoidHom
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, u1aE2_Phi_rootSubgroup ht f γ]
 
-private theorem u1aE2_mem_normalizer_conj {G : Type*} [Group G] {L : Subgroup G} {g h : G} :
-    h ∈ Subgroup.normalizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ↔
-      g⁻¹ * h * g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq L (MulAut.conj g), Subgroup.mem_map_equiv]
-  have hsymm : (MulAut.conj g).symm h = g⁻¹ * h * g := by
-    rw [MulEquiv.symm_apply_eq]
-    simp only [MulAut.conj_apply]
-    group
-  rw [hsymm]
-
 private theorem u1aE2_map_conj_inf_eq {G : Type*} [Group G] {H M : Subgroup G} {γ : G}
     (hγ : γ ∈ M) :
     H.map (MulAut.conj γ).toMonoidHom ⊓ M = (H ⊓ M).map (MulAut.conj γ).toMonoidHom := by
@@ -386,9 +376,9 @@ theorem exists_rootSub {t : StatedLieTag} (ht : t = .E6 ∨ t = .E7 ∨ t = .E8)
     intro c hc
     obtain ⟨⟨hcA, hcN0⟩, hcNm0⟩ := Subgroup.mem_inf.1 hc
     have hcP : g0 * c * g0⁻¹ ∈ Subgroup.normalizer (P : Set (ModGL (langTag t) GGL)) :=
-      (u1aE2_mem_normalizer_conj (g := g0⁻¹)).1 hcN0
+      (mem_normalizer_map_conj_iff'' (g := g0⁻¹)).1 hcN0
     have hcPm : g0 * c * g0⁻¹ ∈ Subgroup.normalizer (Pm : Set (ModGL (langTag t) GGL)) :=
-      (u1aE2_mem_normalizer_conj (g := g0⁻¹)).1 hcNm0
+      (mem_normalizer_map_conj_iff'' (g := g0⁻¹)).1 hcNm0
     have hcA' : g0 * c * g0⁻¹ ∈ A :=
       A.mul_mem (A.mul_mem hg0A hcA) (A.inv_mem hg0A)
     have hcZ : g0 * c * g0⁻¹ ∈ A ⊓
@@ -423,13 +413,13 @@ theorem exists_rootSub {t : StatedLieTag} (ht : t = .E6 ∨ t = .E7 ∨ t = .E8)
         A.mul_mem (A.mul_mem (A.inv_mem hg0A) hz'A) hg0A
       have hzN0 : g0⁻¹ * z' * g0 ∈
           Subgroup.normalizer (V0 : Set (ModGL (langTag t) GGL)) :=
-        (u1aE2_mem_normalizer_conj (g := g0⁻¹)).2 (by
+        (mem_normalizer_map_conj_iff'' (g := g0⁻¹)).2 (by
           have h : g0⁻¹⁻¹ * (g0⁻¹ * z' * g0) * g0⁻¹ = z' := by group
           rw [h]
           exact hz'P)
       have hzNm0 : g0⁻¹ * z' * g0 ∈
           Subgroup.normalizer (Vm0 : Set (ModGL (langTag t) GGL)) :=
-        (u1aE2_mem_normalizer_conj (g := g0⁻¹)).2 (by
+        (mem_normalizer_map_conj_iff'' (g := g0⁻¹)).2 (by
           have h : g0⁻¹⁻¹ * (g0⁻¹ * z' * g0) * g0⁻¹ = z' := by group
           rw [h]
           exact hz'Pm)
@@ -532,12 +522,12 @@ theorem exists_rootSub {t : StatedLieTag} (ht : t = .E6 ∨ t = .E7 ∨ t = .E8)
   have hDU : P.map (MulAut.conj D).toMonoidHom = P := by
     rw [show D = rootDiagUnit (langTag t) (fun i => Units.map
         (algebraMap K GGL).toMonoidHom (a i)) from
-      baseChangeGL_rootDiagUnit (algebraMap K GGL) a]
+      F4Pilot.baseChangeGL_rootDiagUnit_eq_map (algebraMap K GGL) a]
     exact map_conj_rootDiagUnit_rootSubgroup _ hθroot
   have hDUm : Pm.map (MulAut.conj D).toMonoidHom = Pm := by
     rw [show D = rootDiagUnit (langTag t) (fun i => Units.map
         (algebraMap K GGL).toMonoidHom (a i)) from
-      baseChangeGL_rootDiagUnit (algebraMap K GGL) a]
+      F4Pilot.baseChangeGL_rootDiagUnit_eq_map (algebraMap K GGL) a]
     exact map_conj_rootDiagUnit_rootSubgroup _ (IsRoot.neg hθroot)
   have hsz : (MulAut.conj s).toMonoidHom.comp (MulAut.conj g0⁻¹).toMonoidHom =
       (MulAut.conj g0⁻¹).toMonoidHom.comp (MulAut.conj D).toMonoidHom := by

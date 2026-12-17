@@ -12,24 +12,6 @@ open CFSG.StandardType Certificates.DepED4Low Certificates.TwoDepSmall Certifica
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma dkHH_cast_eq_of_mod_eq {x y : ℕ} (h : x % 3 = y % 3) :
-    (x : ZMod 3) = (y : ZMod 3) := (ZMod.natCast_eq_natCast_iff' x y 3).mpr h
-
-private lemma dkHH_mod_eq_of_cast_eq {x y : ℕ} (h : (x : ZMod 3) = (y : ZMod 3)) :
-    x % 3 = y % 3 := (ZMod.natCast_eq_natCast_iff' x y 3).mp h
-
-private lemma dkHH_cast_eq_zero_of_mod_eq {x : ℕ} (h : x % 3 = 0) :
-    (x : ZMod 3) = 0 :=
-  (ZMod.natCast_eq_zero_iff x 3).mpr (Nat.dvd_of_mod_eq_zero h)
-
-private lemma dkHH_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
-private lemma dkHH_refl_apply {p N : ℕ} (c f v : GGDepAE p N) :
-    ggDepARefl c f v = v - ggDepAdot f v • c := by
-  simp [ggDepARefl, dkHH_form_apply]
-
 private lemma dkHH_length_of_veceq {a b : List ℕ} (h : ggTWLVecEq 3 a b = true) :
     a.length = b.length := by
   rw [ggTWLVecEq, Bool.and_eq_true] at h
@@ -74,19 +56,6 @@ private lemma dkHH_veceq_of_toZ_eq {a b : List ℕ} (ha : a.length = 6)
   rw [List.getD_eq_getElem (l := a) (d := 0) (n := k) hka,
     List.getD_eq_getElem (l := b) (d := 0) (n := k) hkb] at hcong
   exact hcong
-
-private lemma dkHH_getD_og {α : Type*} (l : List α) (d : α) {k : ℕ} (hk : k < l.length) :
-    l.getD k d ∈ l := by
-  rw [List.getD_eq_getElem (l := l) (d := d) (n := k) hk]
-  exact List.getElem_mem hk
-
-private lemma dkHH_news_mem {news : List GGDepANPair} {q : GGDepANPair}
-    (hq : q ∈ news) : q ∈ ggDepELNOGens news :=
-  List.mem_append.mpr (Or.inr hq)
-
-private lemma dkHH_news_mem_fst {news : List GGDepANPair} {q : GGDepANPair}
-    (hq : q ∈ news) : q.1 ∈ (ggDepELNOGens news).map (·.1) :=
-  List.mem_map.mpr ⟨q, dkHH_news_mem hq, rfl⟩
 
 private lemma dkHH_H_mem_fst {news : List GGDepANPair}
     (i : {i : Fin 6 // GGDepED4In i}) :
@@ -141,7 +110,7 @@ private lemma dkHH_getD_centre {news : List GGDepANPair}
       ggDepELOCentres (ggDepELNNews news) := by
   set q : GGDepANPair := (ggDepELNOGens news).getD k ([], []) with hqdef
   have hqmem : q ∈ ggDepELNOGens news := by
-    rw [hqdef]; exact dkHH_getD_og _ _ hk
+    rw [hqdef]; exact kHK_getD_og _ _ hk
   rw [ggDepELNOGens, List.mem_append] at hqmem
   rcases hqmem with hq | hq
   · rcases List.mem_map.mp hq with ⟨c, hc, hceq⟩
@@ -153,11 +122,6 @@ private lemma dkHH_getD_centre {news : List GGDepANPair}
     rw [ggDepELNH_toZ (⟨c, hc6⟩ : Fin 6)]
     exact Or.inl ⟨⟨⟨c, hc6⟩, hcJ⟩, Set.mem_univ _, rfl⟩
   · exact Or.inr ⟨(ggDepELToZ q.1, ggDepELToZ q.2), ⟨q, hq, rfl⟩, rfl⟩
-
-private lemma dkHH_isRefl {q : GGDepANPair} (hq : GGDepELNValid q) :
-    GGDepELIsRefl (ggDepELNRflOf q) := by
-  refine ⟨ggDepELToZ q.1, ggDepELToZ q.2, ?_, rfl⟩
-  exact ggDepELNValid_dot hq
 
 private abbrev dkHH_P (Rl : List (List ℕ)) (v : GGDepAE 3 6) : Prop :=
   ∃ u0 ∈ Rl, ggDepELToZ u0 = v ∧ u0.length = 6
@@ -244,17 +208,6 @@ private lemma dkHH_roots_repr {news : List GGDepANPair}
   rcases hv with ⟨W, hW, c, hc, rfl⟩
   exact dkHH_P_closure hnews hstep hW c (dkHH_P_centres hnews hcontains c hc)
 
-private lemma dkHH_foldr_length (og : List GGDepANPair) (ow : List ℕ) (v0 : List ℕ)
-    (hL : ∀ q ∈ og, q.1.length = 6) (how : ∀ k ∈ ow, k < og.length)
-    (hv0 : v0.length = 6) :
-    (ow.foldr (fun k acc => ggTWNRefl 3 (og.getD k ([], [])) acc) v0).length = 6 := by
-  induction ow with
-  | nil => simpa using hv0
-  | cons k ow ih =>
-      rw [List.foldr_cons]
-      exact ggDepELRefl_length (hL _ (dkHH_getD_og og ([], []) (how k (List.mem_cons_self ..))))
-        (ih (fun k' hk' => how k' (List.mem_cons_of_mem k hk')))
-
 private lemma dkHH_foldr_roots {news : List GGDepANPair}
     (hnews : ∀ q ∈ news, GGDepELNValid q) (ow : List ℕ) (v0 : List ℕ)
     (how : ∀ k ∈ ow, k < (ggDepELNOGens news).length) (hv0 : v0.length = 6) :
@@ -271,7 +224,7 @@ private lemma dkHH_foldr_roots {news : List GGDepANPair}
       have how' : ∀ k' ∈ ow, k' < og.length := fun k' hk' => how k' (List.mem_cons_of_mem k hk')
       obtain ⟨W, hWmem, hWeq⟩ := ih how'
       set q : GGDepANPair := og.getD k ([], []) with hqdef
-      have hqmem : q ∈ og := dkHH_getD_og og ([], []) hk
+      have hqmem : q ∈ og := kHK_getD_og og ([], []) hk
       have hqlen := dkHH_og_lengths hnews hqmem
       have hlen := dkHH_foldr_length og ow v0
         (fun q hq => (dkHH_og_lengths hnews hq).1) how' hv0
@@ -307,10 +260,10 @@ theorem kHKTest_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepEL
       rw [dkHH_cast_eq_zero_of_mod_eq hdot] at hcast
       exact hcast.symm
     show ggDepARefl (ggDepELToZ sp.1) (ggDepELToZ sp.2) (ggDepELToZ y) = ggDepELToZ y
-    rw [dkHH_refl_apply, hdy, zero_smul, sub_zero]
+    rw [l05nPT_refl_apply, hdy, zero_smul, sub_zero]
   · obtain ⟨hcontains, hstep⟩ := dkHH_stable_implies hstab'
     have hv0 : ((og.getD w.oc ([], [])).1).length = 6 :=
-      (dkHH_og_lengths hnews (dkHH_getD_og og ([], []) hoc)).1
+      (dkHH_og_lengths hnews (kHK_getD_og og ([], []) hoc)).1
     have hvlen : vlist.length = 6 :=
       dkHH_foldr_length og w.ow (og.getD w.oc ([], [])).1
         (fun q hq => (dkHH_og_lengths hnews hq).1) how hv0

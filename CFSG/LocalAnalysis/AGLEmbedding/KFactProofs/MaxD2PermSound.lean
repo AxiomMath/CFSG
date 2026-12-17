@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.FusD2PermSound
 import CFSG.CharacterTheory.Burnside
 public import Certificates.Data.MaxD2Perm
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -188,55 +190,18 @@ theorem exists_pow_lt_of_mem_zpowers {X : Type*} [Group X] [Finite X] {y z : X}
   obtain ⟨m, hm⟩ := hz
   exact ⟨m % orderOf y, Nat.mod_lt m hpos, by rw [pow_mod_orderOf, hm]⟩
 
-theorem mem_normalizer_of_conj_gens {Q : Type*} [Group Q] [Finite Q] {A : Set Q} {a : Q}
-    (h : ∀ s ∈ A, a * s * a⁻¹ ∈ Subgroup.closure A) :
-    a ∈ Subgroup.normalizer (Subgroup.closure A : Set Q) := by
-  have hle : Subgroup.closure A ≤ (Subgroup.closure A).comap (MulAut.conj a).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    exact fun s hs => h s hs
-  exact Subgroup.mem_normalizer_fintype fun m hm => hle hm
-
-theorem foldl_range_add (f : ℕ → ℕ) (m : ℕ) :
-    (List.range m).foldl (fun s i => s + f i) 0 = ∑ i ∈ Finset.range m, f i := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]; rfl
-
 end Generic
 
 section Tables
 
-theorem countBelow_getElem! (T : Array Tab) (p : Tab → Bool) :
-    countBelow T.size (fun k => p T[k]!) = (T.toList.filter p).length := by
-  have h : (List.range T.size).map (fun k => T[k]!) = T.toList := by
-    apply List.ext_getElem
-    · simp
-    · intro i h1 h2
-      simp only [List.getElem_map, List.getElem_range]
-      rw [getElem!_pos T i (by simpa using h1)]
-      simp
-  rw [← h, List.filter_map, List.length_map]
-  rfl
-
-theorem found_of_mem_treeOK {step : ℕ → Tab → Tab} {k : ℕ} {root : Tab} {E : Enum}
-    (h : treeOK step k root E = true) {x : Tab} (hx : x ∈ E.tabs.toList) :
-    found (indexOf E.tabs) E.tabs x = true := by
-  obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem hx
-  simp only [treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allBelow_eq_true] at h
-  obtain ⟨⟨hpos, h0⟩, hall⟩ := h
-  have := (hall i hi).1.1
-  simp only [found, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  rw [this]
-  exact ⟨hi, rfl⟩
-
 theorem found_iff_of_enumOK {n : ℕ} {gens : Array Tab} {E : Enum} (h : enumOK n gens E = true)
     (x : Tab) : found (indexOf E.tabs) E.tabs x = true ↔ x ∈ E.tabs.toList :=
-  ⟨mem_of_found, found_of_mem_treeOK h⟩
+  ⟨mem_of_found, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Borel.found_of_mem_treeOK h⟩
 
 theorem memFp_iff {pts : List ℕ} {T : Array Tab} (h : fpOK pts T = true) (y : Tab) :
     memFp pts (indexOf (T.map (fpTab pts))) (T.map (fpTab pts)) T y = true ↔
       y ∈ T.toList := by
-  simp only [fpOK, allBelow_eq_true, beq_iff_eq] at h
+  simp only [fpOK, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   constructor
   · intro hy
     simp only [memFp, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hy
@@ -488,13 +453,8 @@ theorem wT_rep (hgs : ∀ j, TabRep (D.gT.getD j (idTab D.n)) (S.getD j 1))
 theorem giT_rep (hgs : ∀ j, TabRep (D.gT.getD j (idTab D.n)) (S.getD j 1))
     (h : checkInv D = true) : ∀ j, TabRep ((giT D).getD j (idTab D.n)) (S.getD j 1)⁻¹ := by
   refine inv_rep_of_check hgs (by simp [giT]) ?_
-  simp only [checkInv, allBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+  simp only [checkInv, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, beq_iff_eq] at h
   exact h
-
-theorem getD_mem_of_lt {α : Type*} {L : List α} {i : ℕ} (h : i < L.length) (d : α) :
-    L.getD i d ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  exact List.getElem_mem h
 
 theorem repElts_mem {g : Equiv.Perm (Fin D.n)} (hg : g ∈ repElts D S) : g ∈ Gsub S := by
   unfold repElts at hg
@@ -538,7 +498,7 @@ theorem N_le_normalizer (hR : checkR D = true) (hNorm : checkNormal D = true) :
   intro a ha
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
   have hj' : j < D.nW.length := by simpa using hj
-  refine mem_normalizer_of_conj_gens (A := {g | g ∈ (rWs D).map (wordVal S)}) ?_
+  refine mem_normalizer_closure (A := {g | g ∈ (rWs D).map (wordVal S)}) ?_
   intro s hs
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
   have hi' : i < (rWs D).length := by simpa using hi
@@ -556,7 +516,7 @@ theorem not_le_normalizer (hlen : S.length = D.gT.size) (hR : checkR D = true)
     simp only [checkR, Bool.and_eq_true] at hR
     exact hR.1
   have hR' := enum_R hgs hgi hR
-  simp only [checkMoves, anyBelow_eq_true, Bool.not_eq_true'] at hMoves
+  simp only [checkMoves, KS.MaxD2.anyBelow_iff, Bool.not_eq_true'] at hMoves
   obtain ⟨j, hj, hnot⟩ := hMoves
   have hjS : j < S.length := by omega
   have hsG : S[j] ∈ Gsub S := Gsub_mem_of_mem (List.getElem_mem hjS)
@@ -570,7 +530,7 @@ theorem not_le_normalizer (hlen : S.length = D.gT.size) (hR : checkR D = true)
   have hall : (allBelow (rGens D).size fun i =>
       found (indexOf (rEnum D).tabs) (rEnum D).tabs
         (conjTab D.n D.gT[j]! (giT D)[j]! (rGens D)[i]!)) = true := by
-    rw [allBelow_eq_true]
+    rw [KS.BfsReplay.allBelow_iff]
     intro i hi
     have hi' : i < (rWs D).length := by simpa [rGens] using hi
     have hr : TabRep (rGens D)[i]! (((rWs D).map (wordVal S))[i]'(by simpa using hi')) :=
@@ -594,7 +554,7 @@ theorem torus_data (hp : D.p.Prime) (hR : checkR D = true) (hN : checkN D = true
   have hNok : enumOK D.n (nGens D) (nEnum D) = true := by
     simp only [checkN, Bool.and_eq_true] at hN
     exact hN.1
-  simp only [checkTorus, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Bool.or_eq_true,
+  simp only [checkTorus, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Bool.or_eq_true,
     Bool.not_eq_true'] at hT
   obtain ⟨⟨⟨⟨⟨hsz, hinv⟩, hfound⟩, hm⟩, he⟩, hk⟩ := hT
   have hti := htrep.inv hsz hinv
@@ -639,7 +599,7 @@ theorem torus_data (hp : D.p.Prime) (hR : checkR D = true) (hN : checkN D = true
 
 theorem nGensI_rep (hinvN : invsOK D.n (nGens D) (nGensI D) = true) :
     ∀ j, TabRep ((nGensI D).getD j (idTab D.n)) ((D.nW.map (wordVal S)).getD j 1)⁻¹ := by
-  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hinvN
+  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hinvN
   obtain ⟨hsz, hinv⟩ := hinvN
   exact inv_rep_of_check (gs := nGens D) (gi := nGensI D)
     (rep_map_words S D.gT (giT D) hgs hgi D.nW) hsz hinv
@@ -649,7 +609,7 @@ theorem repT_rep : ∀ i, TabRep ((repT D).getD i (idTab D.n)) ((repElts D S).ge
 
 theorem repI_rep (hinvs : invsOK D.n (repT D) (repI D) = true) :
     ∀ j, TabRep ((repI D).getD j (idTab D.n)) ((repElts D S).getD j 1)⁻¹ := by
-  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hinvs
+  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hinvs
   exact inv_rep_of_check (gs := repT D) (gi := repI D) (repT_rep hgs hgi) hinvs.1 hinvs.2
 
 theorem conjCount_eq (hN : checkN D = true) (hfp : fpOK D.fpPts (nEnum D).tabs = true) {i : ℕ}
@@ -667,7 +627,7 @@ theorem conjCount_eq (hN : checkN D = true) (hfp : fpOK D.fpPts (nEnum D).tabs =
     rwa [show (repI D).getD i (idTab D.n) = (repI D)[i]! by simp [hi']] at this
   set g := (repElts D S).getD i 1 with hg
   unfold conjCount
-  rw [countBelow_getElem! (nEnum D).tabs (fun t => memFp D.fpPts
+  rw [KS.MaxD2.countBelow_tabs (nEnum D).tabs (fun t => memFp D.fpPts
     (indexOf ((nEnum D).tabs.map (fpTab D.fpPts))) ((nEnum D).tabs.map (fpTab D.fpPts))
     (nEnum D).tabs (comp D.n (comp D.n (repI D)[i]! t) (repT D)[i]!))]
   have hfilter := hN'.filter (K := (Nsub D S).comap (MulAut.conj g⁻¹).toMonoidHom)
@@ -700,9 +660,9 @@ theorem maximal_N (hlen : S.length = D.gT.size) (hcard : Nat.card (Gsub S) = D.g
   have hN' := enum_N hgs hgi hN
   simp only [checkMax, Bool.and_eq_true, beq_iff_eq] at hMax
   obtain ⟨⟨⟨⟨hfp, hinvs⟩, hsum⟩, hdisj⟩, hgen⟩ := hMax
-  simp only [dcDisjoint, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
-  simp only [dcGenerate, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hgen
+  simp only [dcGenerate, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hgen
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]
   have hrepT := repT_rep hgs hgi
@@ -802,7 +762,7 @@ theorem centralizer_le (hlen : S.length = D.gT.size) (hcard : Nat.card (Gsub S) 
     rep_getElem!_of_words S D.gT (giT D) hgs hgi (rWs D) (j := 1) (by simp [rWs])
   have huR : wordVal S D.uW ∈ Rsub D S := Subgroup.subset_closure (by simp [rWs])
   have hvR : wordVal S D.vW ∈ Rsub D S := Subgroup.subset_closure (by simp [rWs])
-  simp only [checkCent, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hCent
+  simp only [checkCent, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true'] at hCent
   rcases hCent k hk with h | h
   · exfalso
     have hA : (comp D.n (nEnum D).tabs[k]! (rGens D)[0]! ==

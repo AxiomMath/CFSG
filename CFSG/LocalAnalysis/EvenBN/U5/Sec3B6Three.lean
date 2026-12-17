@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6Two
 public import CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -16,26 +17,6 @@ open scoped Matrix MatrixGroups commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem proj_mul_comm_of_commutator_mem {A : Subgroup G} {x y : normalizer (A : Set G)}
-    (hxy : ⁅(x : G), (y : G)⁆ ∈ A) : proj A x * proj A y = proj A y * proj A x := by
-  have h1 : proj A ⁅x, y⁆ = 1 := proj_eq_one_iff.2 (by simpa [commutatorElement_def] using hxy)
-  rw [map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
-theorem exists_proj_of_mem_bar {A X : Subgroup G} {x : Bar A} (hx : x ∈ bar A X) :
-    ∃ y : normalizer (A : Set G), (y : G) ∈ X ∧ proj A y = x := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨y, mem_subgroupOf.1 hy, rfl⟩
-
-theorem mem_normalizer_lift_of_proj [Finite G] {A : Subgroup G} {Y : Subgroup (Bar A)}
-    {g : normalizer (A : Set G)} (hg : proj A g ∈ normalizer (Y : Set (Bar A))) :
-    (g : G) ∈ normalizer (lift Y : Set G) := by
-  refine mem_normalizer_fintype fun x hx => ?_
-  obtain ⟨hxN, hxY⟩ := mem_lift_iff.1 hx
-  refine mem_lift_iff.2 ⟨mul_mem (mul_mem g.2 hxN) (inv_mem g.2), ?_⟩
-  have := (mem_normalizer_iff.1 hg _).1 hxY
-  rwa [← map_inv, ← map_mul, ← map_mul] at this
 
 end Generic
 
@@ -76,7 +57,7 @@ abbrev AB (d : Data G h) : Subgroup (Bar d.F) := bar d.F d.N₁
 
 omit [Finite G] in
 theorem t_mem_FB₃ (d : Data G h) : d.t ∈ d.F ⊔ d.B₃ :=
-  mem_sup_right (mem_sup_left (mem_zpowers _))
+  Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
 
 omit [Finite G] in
 theorem FA₃_le_FB₃ (d : Data G h) : d.F ⊔ d.A₃ ≤ d.F ⊔ d.B₃ := sup_le_sup_left d.A₃_le_B₃ _
@@ -88,7 +69,7 @@ theorem Hyp.N₁_le_normalizer_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) 
 theorem Hyp.proj_comm_FB₃ (hd : d.Hyp) {x y : normalizer (d.F : Set G)}
     (hx : (x : G) ∈ d.F ⊔ d.B₃) (hy : (y : G) ∈ d.F ⊔ d.B₃) :
     proj d.F x * proj d.F y = proj d.F y * proj d.F x :=
-  proj_mul_comm_of_commutator_mem (hd.elemAbMod_F_FB₃.2 _ hx _ hy)
+  G2.ModCoset.proj_comm_of_commutator_mem (hd.elemAbMod_F_FB₃.2 _ hx _ hy)
 
 theorem Hyp.proj_sq_FB₃ (hd : d.Hyp) {x : normalizer (d.F : Set G)}
     (hx : (x : G) ∈ d.F ⊔ d.B₃) : proj d.F x * proj d.F x = 1 := by
@@ -103,7 +84,7 @@ theorem Hyp.cosetData_bar (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
     exact mem_centralizer_singleton_iff.2
       (hd.proj_comm_FB₃ (d.FA₃_le_FB₃ (mem_subgroupOf.1 hy)) d.t_mem_FB₃)
   isElementaryAbelian := by
-    refine isElementaryAbelian_of_forall ?_ ?_
+    refine GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       exact hd.proj_comm_FB₃ (d.FA₃_le_FB₃ (mem_subgroupOf.1 hx))
         (d.FA₃_le_FB₃ (mem_subgroupOf.1 hy))
@@ -120,7 +101,7 @@ theorem Hyp.exists_proj_eq_of_mem_HB (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     (hx : x ∈ HB d ⊓ centralizer ({hd.tB} : Set (Bar d.F))) :
     ∃ c ∈ normalizer (d.B₁ : Set G) ⊓ centralizer ({d.t} : Set G),
       ∃ hc : c ∈ normalizer (d.F : Set G), proj d.F ⟨c, hc⟩ = x := by
-  obtain ⟨⟨n, hnF⟩, -, rfl⟩ := exists_proj_of_mem_bar (Subgroup.mem_inf.1 hx).1
+  obtain ⟨⟨n, hnF⟩, -, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar (Subgroup.mem_inf.1 hx).1
   have hcomm := (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hx).2).eq
   rw [← map_mul, ← map_mul, proj_eq_proj_iff] at hcomm
   change (n * d.t)⁻¹ * (d.t * n) ∈ d.F at hcomm
@@ -198,11 +179,11 @@ theorem Hyp.range_ιHom (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
   ext y
   constructor
   · rintro ⟨m, rfl⟩
-    exact proj_mem_bar (mem_sup_right ⟨gv h _, gv_mem _, rfl⟩)
+    exact proj_mem_bar (Subgroup.mem_sup_right ⟨gv h _, gv_mem _, rfl⟩)
   · intro hy
-    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := exists_proj_of_mem_bar hy
+    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hy
     obtain ⟨y₁, hy₁, a, ⟨g, hg, rfl⟩, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer (hd.A₃_le_normalizer_F hGMS) hx
+      ABGTheoremB.exists_mul_of_mem_sup (hd.A₃_le_normalizer_F hGMS) hx
     refine ⟨Multiplicative.ofAdd (crd g), ?_⟩
     rw [hd.ιHom_apply, toAdd_ofAdd, ← hd.proj_η_eq_ιfun hg, proj_eq_proj_iff]
     change (d.η g)⁻¹ * (y₁ * d.η g) ∈ d.F
@@ -285,7 +266,7 @@ theorem Hyp.normalizes_AB (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
       x * g * x⁻¹ * w * (x * g * x⁻¹)⁻¹ = g' * w * g'⁻¹ := by
   intro x hx g hg
   obtain ⟨σ, κ, M, hκ, hM, hxs⟩ := hd.exists_semilinear_bar hGMS hx
-  obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := exists_proj_of_mem_bar hg
+  obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hg
   obtain ⟨B, hB⟩ := hd.exists_SL_of_mem_N₁ hnN
   have hMu : IsUnit M.det := isUnit_iff_ne_zero.2 hM
   have hσB : ((B : Matrix (Fin 2) (Fin 2) K).map σ).det = 1 := by
@@ -382,7 +363,7 @@ theorem Hyp.kernel_bar_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
   have hcA : ∀ a ∈ d.A₃, c * a * c⁻¹ * a⁻¹ ∈ d.A₁ := by
     intro a ha
     have haF : a ∈ normalizer (d.F : Set G) := hd.A₃_le_normalizer_F hGMS ha
-    have hcomm := mem_centralizer_iff.1 hkY (proj d.F ⟨a, haF⟩) (proj_mem_bar (mem_sup_right ha))
+    have hcomm := mem_centralizer_iff.1 hkY (proj d.F ⟨a, haF⟩) (proj_mem_bar (Subgroup.mem_sup_right ha))
     rw [← map_mul, ← map_mul, proj_eq_proj_iff] at hcomm
     change (a * c)⁻¹ * (c * a) ∈ d.F at hcomm
     have h1 : c * a * c⁻¹ * a⁻¹ ∈ d.F := by
@@ -392,7 +373,7 @@ theorem Hyp.kernel_bar_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
       mul_mem ((mem_normalizer_iff.1 (hd.normalizer_B₁_le_normalizer_A₃ hc.1) a).1 ha) (inv_mem ha)
     rw [← hd.F_inf_A₃ hGMS]
     exact Subgroup.mem_inf.2 ⟨h1, h2⟩
-  exact proj_mem_bar (mem_sup_right (hd.mem_B₃_of_commutator_mem_A₁ hc hcA))
+  exact proj_mem_bar (Subgroup.mem_sup_right (hd.mem_B₃_of_commutator_mem_A₁ hc hcA))
 
 theorem Hyp.le_BB_of_normal (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     {R : Subgroup (Bar d.F)} (hR : R ≤ HB d ⊓ centralizer ({hd.tB} : Set (Bar d.F)))
@@ -411,7 +392,7 @@ theorem Hyp.le_BB_of_normal (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
       normalizer (R' : Set G) := by
     intro c hc
     have hcF : c ∈ normalizer (d.F : Set G) := hd.normalizer_B₁_le_normalizer_F hGMS hc.1
-    exact Common.mem_normalizer_inf (mem_normalizer_lift_of_proj (g := ⟨c, hcF⟩)
+    exact mem_normalizer_inf_of_mem (mem_normalizer_lift_of_proj (g := ⟨c, hcF⟩)
       (hRn (hcH c hc hcF))) (le_normalizer hc)
   have hR'2 : IsPGroup 2 R' := by
     rintro ⟨r, hr⟩
@@ -430,7 +411,7 @@ theorem Hyp.le_BB_of_normal (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
   have hR'B := hd.le_B₃_of_normal (inf_le_right : R' ≤ _) hR'n hR'2
   intro x hx
   obtain ⟨c, hc, hcF, rfl⟩ := hd.exists_proj_eq_of_mem_HB hGMS (hR hx)
-  exact proj_mem_bar (mem_sup_right (hR'B (Subgroup.mem_inf.2
+  exact proj_mem_bar (Subgroup.mem_sup_right (hR'B (Subgroup.mem_inf.2
     ⟨mem_lift_of_proj_mem hx, hc⟩)))
 
 theorem Hyp.isPGroup_BB (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
@@ -461,7 +442,7 @@ theorem Hyp.two_core_bar (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.
   refine hc.sl_two_core (hd.ιB hGMS) (hd.htr_bar hGMS) (hd.AB_le hGMS) (fun g hg => ?_)
     (fun M => ?_) (hd.normalizes_AB hGMS) (hd.isPGroup_BB hGMS) hBK hBn
     (fun R hR hRn hR2 => hd.le_BB_of_normal hGMS hR hRn hR2) (fun a ha k hk => ?_)
-  · obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := exists_proj_of_mem_bar hg
+  · obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hg
     obtain ⟨B, hB⟩ := hd.exists_SL_of_mem_N₁ hnN
     exact ⟨B, fun v => by rw [hd.coe_ιB, hd.coe_ιB, toAdd_ofAdd, toAdd_ofAdd]; exact hB hnF v⟩
   · have hnN := d.η_leviSU_mem_N₁ M

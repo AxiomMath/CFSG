@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_mulEquiv_adjointGroup_map_eq_sylow_g2
           ((posUnipotent .G2 F).subgroupOf (adjointGroup .G2 F)).map φ.toMonoidHom := by
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ := hmodel
   have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP F p := charP_of_natCard_eq_pow hp hFcard
+  have hchar : CharP F p := Theorem82.ModelUnpack.charP_of_card_eq_pow hp hFcard
   have hZ : Subgroup.center ↥(adjointGroup .G2 F) = ⊥ := center_adjointGroup_eq_bot
   let θ : Y ≃* ↥(adjointGroup .G2 F) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)

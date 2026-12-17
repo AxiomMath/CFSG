@@ -88,8 +88,8 @@ theorem false_of_alt2_of_noncomm (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) {
   have hab := Q3.Q3CP.l67Gen G Ω hΩ S₀ _ hρ1 _ hσ1 inf_le_right inf_le_right hne'
   have hDρ := Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hW hWS₀ hρ1 inf_le_right
   have hDσ := Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hW hWS₀ hσ1 inf_le_right
-  have hSρ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ ρ.hK hρ1 inf_le_left
-  have hSσ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ σ.hK hσ1 inf_le_left
+  have hSρ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ ρ.hK hρ1 inf_le_left
+  have hSσ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ σ.hK hσ1 inf_le_left
   let ρa := Q3CL.T8.mkRep hP hW ρ.hK hDρ hSρ
   let σa := Q3CL.T8.mkRep hP hW σ.hK hDσ hSσ
   have hia : ρa.img = ρ.img := c.img_eq_of_K_eq ρa ρ rfl

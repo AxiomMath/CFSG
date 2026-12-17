@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4
 public import CFSG.Quasithin.Vol2.Ch12Sec6Statements
 public import CFSG.Quasithin.Vol2.Ch12Sec8Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +28,7 @@ theorem mem_centralizer_of_odd_of_commutator_mem [Finite G] {V V₁ : Subgroup G
       have h2 : g * d * g⁻¹ ≠ 1 := fun h => hd1 (by
         have := congrArg (fun x => g⁻¹ * x * g) h
         simpa [mul_assoc] using this)
-      exact SteinbergBS.eq_of_card_le_two hV₁2.le h1 hd h2 hd1
+      exact eq_of_mem_of_card_le_two hV₁2.le h1 hd h2 hd1
   have hg2 : ∀ v ∈ V, g ^ 2 * v * (g ^ 2)⁻¹ = v := by
     intro v hv
     set d := g * v * g⁻¹ * v⁻¹ with hd
@@ -114,7 +116,7 @@ theorem normalizer_le_of_hyp1223 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A3
     Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   have hU := lemma_1_2_7_three h.qtke h.simple h.nonabelian h37 h38 h39 h.sylow h.maximal
   rw [h.conjClosure_eq] at hU
-  obtain ⟨N, hNmax, hNle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨N, hNmax, hNle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (V : Set G)) ⟨V, h.irrPlus.2.1, hVp, rfl⟩
   have hLTN : L ⊔ T ≤ N := (sup_le h.irrPlus.2.2.1 hTV).trans hNle
   rw [← hU.2 N ⟨hNmax, hLTN⟩]
@@ -144,10 +146,10 @@ theorem lemma12_8_4_four (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQ
         ((sup_le Subgroup.le_normalizer h.hyp.normalizes).trans
           (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
         (LieType.BorelTits.pCoreOf_isPGroup 2 L)
-    exact hle.trans (pCoreOf_two_le_of_isSylowTwoOf hLT)
+    exact hle.trans (F53Push.pCoreOf_le_of_sylow hLT)
   apply le_antisymm
   · have hC2 : IsPGroup 2 (centralizerMod V₁ H (conjClosure V H)) := by
-      refine isPGroup_two_of_odd_orderOf_eq_one fun x hx hodd => ?_
+      refine isPGroup_two_of_forall_odd fun x hx hodd => ?_
       by_contra hx1
       set C := centralizerMod V₁ H (conjClosure V H) with hCdef
       set Y := oTwoUpper C with hYdef
@@ -219,7 +221,7 @@ theorem lemma12_8_4_four (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38ForSQ
         ⟨pCoreOf 2 Y, hOY, LieType.BorelTits.pCoreOf_isPGroup 2 Y, rfl⟩
       have hNY : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) :=
         LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y
-      obtain ⟨N, hNmax, hNle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨N, hNmax, hNle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hLTN : L ⊔ T ≤ N :=
         (sup_le (hLY.trans hNY) (hTH.trans (hHY.trans hNY))).trans hNle
       have hU := lemma_1_2_7_three h.hyp.qtke h.hyp.simple h.hyp.nonabelian h37 h38 h39

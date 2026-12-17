@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 import CFSG.LocalAnalysis.StandardType.GGWitSlpmConjAux
 import CFSG.LocalAnalysis.StandardType.McLaughlinOdd
 import CFSG.LocalAnalysis.StandardType.GGWitSlpm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -458,7 +459,7 @@ private theorem sp_refl_ker_w [Fact p.Prime] [Module.Finite (ZMod p) U]
     {a : U} {φ : Module.Dual (ZMod p) U} (hφ : φ a = 2) {u : U} (hu : φ u = 0)
     (hbau : B a u ≠ 0) :
     ∃ w ∈ LinearMap.ker φ, w ∉ Submodule.span (ZMod p) {u} ∧ B a w ≠ 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hφne : φ ≠ 0 := fun h => h2 (by rw [h] at hφ; exact hφ.symm)
   have hkercard : Module.finrank (ZMod p) (LinearMap.ker φ) + 1 =
       Module.finrank (ZMod p) U :=
@@ -511,7 +512,7 @@ theorem false_of_isRefl_normalizes_sp [Fact p.Prime] [Module.Finite (ZMod p) U] 
     (hnorm : ∀ g : U ≃ₗ[ZMod p] U, (∀ x y, B (g x) (g y) = B x y) →
       ∀ x y, B ((r * g * r⁻¹) x) ((r * g * r⁻¹) y) = B x y) : False := by
   obtain ⟨a, φ, hφa, rfl⟩ := (isRefl_iff hp r).mp hr
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have ha : a ≠ 0 := fun h => h2 (by rw [h, map_zero] at hφa; exact hφa.symm)
   have hker_orth : ∀ u : U, φ u = 0 → B a u = 0 := by
     intro u hu

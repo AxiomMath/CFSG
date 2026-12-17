@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderModel
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowWreathed
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderGroupModel
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public section
 
@@ -11,13 +13,6 @@ open scoped Classical
 namespace CFSG.Wreathed.BrauerWreathedOrder
 
 open Matrix CFSG.DesarguesianPlanes CFSG.BrauerLinearThree
-
-theorem factorization_two_mul_odd (a : ℕ) {m : ℕ} (hm : Odd m) :
-    (2 ^ a * m).factorization 2 = a := by
-  rw [Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
-      (even_iff_two_dvd.mpr h)), add_zero]
 
 theorem factorization_sq_sub_one {q n d : ℕ} (hq : q % 4 = 1) (hqd : q - 1 = 2 ^ n * d)
     (hd : Odd d) : 2 ^ (q ^ 2 - 1).factorization 2 = 2 * 2 ^ n := by
@@ -29,17 +24,7 @@ theorem factorization_sq_sub_one {q n d : ℕ} (hq : q % 4 = 1) (hqd : q - 1 = 2
       ring
     rw [this, hqd, hv]
     ring
-  rw [hsq, factorization_two_mul_odd _ (hd.mul (odd_two_mul_add_one v)), pow_succ, mul_comm]
-
-theorem isSquare_units_iff {F : Type} [Field F] {u : Fˣ} : IsSquare u ↔ IsSquare (u : F) := by
-  constructor
-  · rintro ⟨r, rfl⟩
-    exact ⟨r, by simp⟩
-  · rintro ⟨r, hr⟩
-    have hr0 : r ≠ 0 := by
-      rintro rfl
-      simp at hr
-    exact ⟨Units.mk0 r hr0, Units.ext (by simpa using hr)⟩
+  rw [hsq, two_val_pow_mul_odd _ (hd.mul (odd_two_mul_add_one v)), pow_succ, mul_comm]
 
 theorem exists_nonsquare_neg_nonsquare {F : Type} [Field F] [Fintype F]
     (hq : Fintype.card F % 4 = 1) : ∃ b : Fˣ, ¬ IsSquare b ∧ ¬ IsSquare (-b) := by

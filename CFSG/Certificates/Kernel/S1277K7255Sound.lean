@@ -22,14 +22,13 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.C7255
 
 open CFSG.Quasithin.H13.S127.Mod CFSG.KC.S1277ML CFSG.KC.S1277Gm CFSG.KC.C7255 CFSG.KS.S1277Gm
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
 
 theorem cntL_eq (f : ℕ → Bool) : ∀ l : List ℕ, cntL f l = (l.filter f).length
   | [] => rfl
@@ -38,16 +37,13 @@ theorem cntL_eq (f : ℕ → Bool) : ∀ l : List ℕ, cntL f l = (l.filter f).l
     rw [List.filter_cons, cntL_eq f xs]
     cases f x <;> simp
 
-theorem beq_nat (a b : ℕ) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by simp [Nat.beq_eq])
-
 theorem stab_sound (Q : List ℕ) (hQ : nm6 = Q.map B6.ofP) (c : ℕ) (h : Nat.ble (stabK Q c) 8 = true) :
     (stabC1 c).length ≤ 8 := by
   rw [stabC1, hQ, List.filter_map, List.length_map]
   rw [stabK, cntL_eq] at h
   have e : Q.filter ((fun B => B.app c == c && B.app 1 == 1) ∘ B6.ofP) =
       Q.filter (fun p => andB (Nat.beq (appP p c) c) (Nat.beq (appP p 1) 1)) :=
-    List.filter_congr fun p _ => by simp only [Function.comp, andB_eq, beq_nat, appP_eq]
+    List.filter_congr fun p _ => by simp only [Function.comp, C7213.andB_eq, nbeq_eq, appP_eq]
   rw [e]
   exact Nat.le_of_ble_eq_true h
 

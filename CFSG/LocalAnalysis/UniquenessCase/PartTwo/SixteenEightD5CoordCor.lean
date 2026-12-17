@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Coord
 public import CFSG.Quasithin.Background.B1Coprime
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
   {K : Fin 4 → Subgroup (MulAut W)} {Z : Fin 4 → Subgroup W}
-
-private theorem s16e_d5_coord_pow_three (x : Multiplicative (Fin 4 → ZMod 3)) : x ^ 3 = 1 := by
-  refine Multiplicative.ext (funext fun i => ?_)
-  rw [toAdd_pow]
-  show (3 : ℕ) • (x.toAdd i) = 0
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 private def s16e_d5_fixSub (S : Subgroup W) : Subgroup (MulAut W) where
   carrier := {g | ∀ z ∈ S, g z = z}
@@ -60,7 +55,7 @@ theorem s16e_d5_cent_pow_three (hfr : s16e_d5_Frame L K Z) {g : MulAut W}
   have h3 : (⟨g, hg⟩ : ↥(Subgroup.centralizer (L : Set (MulAut W)))) ^ 3 = 1 := by
     apply hinj
     rw [map_pow, map_one]
-    exact s16e_d5_coord_pow_three (κ ⟨g, hg⟩)
+    exact pdw_domain_pow_three (κ ⟨g, hg⟩)
   simpa using congrArg Subtype.val h3
 
 theorem s16e_d5_cent_comm (hfr : s16e_d5_Frame L K Z) {g h : MulAut W}

@@ -309,7 +309,7 @@ private theorem commutator_conj_mem_xOf (h : RootHyp M V) (hS : Sec45Shape M V H
   have huN : u ∈ Subgroup.normalizer (kOf V Hh : Set G) :=
     mem_normalizer_iff_conjSubgroup_eq.mpr
       (Subgroup.eq_of_le_of_card_ge hconjK_le
-        (le_of_eq (by rw [card_conjSubgroup])))
+        (le_of_eq (by rw [Stroth80.natCard_conjSubgroup])))
   have hk''K : ⁅u⁻¹, z⁻¹⁆ ∈ kOf V Hh := by
     have hzK : z⁻¹ * ⁅u, z⁆ * z ∈ kOf V Hh := by
       simpa using (Subgroup.mem_normalizer_iff.mp
@@ -347,7 +347,7 @@ private theorem commutator_kOf_le_xOf (h : RootHyp M V) (hS : Sec45Shape M V Hh 
     ∀ k ∈ kOf V Hh, ⁅k, u⁆ ∈ Tim79a.xOf V Hh := by
   classical
   have hKnorm : conjSubgroup y (kOf V Hh) = kOf V Hh :=
-    conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V Hh hyH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V Hh hyH)
   have hWnorm : kOf V Hh ≤ Subgroup.normalizer (Tim79a.xOf V Hh : Set G) :=
     (kOf_le V Hh).trans (Tim79a.H_le_normalizer_xOf V Hh)
   let T : Subgroup G := commMemSubgroup (kOf V Hh) (Tim79a.xOf V Hh) hWnorm u
@@ -370,7 +370,7 @@ private theorem commutator_kOf_le_xOf (h : RootHyp M V) (hS : Sec45Shape M V Hh 
     intro z hz
     refine mem_normalizer_iff_conjSubgroup_eq.mpr
       (Subgroup.eq_of_le_of_card_ge (hHconj_le z hz) (le_of_eq ?_))
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
   have hPhK_le : conjSubgroup y (Pc M V ⊓ kOf V Hh) ≤ T := by
     intro x hx
     have hx' : y⁻¹ * x * y ∈ Pc M V ⊓ kOf V Hh := by
@@ -1007,7 +1007,7 @@ private theorem normalizer_kOf_xOf_of_commutator_mem
       rw [hyform]
       exact (kOf V H).mul_mem hcomm hyx
     exact mem_normalizer_iff_conjSubgroup_eq.mpr
-      (Subgroup.eq_of_le_of_card_ge hconjK_le (le_of_eq (by rw [card_conjSubgroup])))
+      (Subgroup.eq_of_le_of_card_ge hconjK_le (le_of_eq (by rw [Stroth80.natCard_conjSubgroup])))
   · exact Subgroup.centralizer_le_normalizer _ huW
 
 omit [Finite G] in

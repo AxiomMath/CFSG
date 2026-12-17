@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Assembly.OrderReductions.SolvablePrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,7 +23,7 @@ theorem nilpotent_normal_le_complementCore {group : Type*} [Group group] [Finite
     Sylow.normal_of_normalizerCondition Group.normalizerCondition_of_isNilpotent sylow
   have : (sylow : Subgroup normal).Characteristic := sylow.characteristic_of_normal inferInstance
   let image := (sylow : Subgroup normal).map normal.subtype
-  have : image.Normal := CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal normal _
+  have : image.Normal := normal_map_subtype_of_characteristic normal _
   have image_le := normal_le_primeCore prime image (sylow.isPGroup.map normal.subtype)
   rw [core_bot] at image_le
   have image_bot := le_bot_iff.mp image_le
@@ -38,11 +42,11 @@ theorem centralizer_complementCore_le {group : Type*} [Group group] [Finite grou
       primeComplementCore prime group := by
   let core := primeComplementCore prime group
   let centralizer := Subgroup.centralizer (core : Set group)
-  have : centralizer.Characteristic := CFSG.OrderReductions.SolvablePrimeCore.centralizer_characteristic core
+  have : centralizer.Characteristic := centralizer_characteristic core
   let series := fun depth => (Subgroup.derivedSeries centralizer depth).map centralizer.subtype
   have series_normal : ∀ depth, (series depth).Normal := by
     intro depth
-    exact CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal centralizer _
+    exact normal_map_subtype_of_characteristic centralizer _
   have series_le : ∀ depth, series depth ≤ centralizer :=
     fun depth => Subgroup.map_subtype_le (Subgroup.derivedSeries centralizer depth)
   have downward : ∀ depth, series (depth + 1) ≤ core → series depth ≤ core := by

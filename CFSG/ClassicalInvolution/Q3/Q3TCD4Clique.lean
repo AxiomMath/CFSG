@@ -283,7 +283,7 @@ theorem d4Clique3_model :
       _ = v * c₁ := by rw [mul_assoc, ← hc₁eq]
   rcases Q3W.spinCtx3_sign S h₁' h₃' h₂' hc₁ hc₃ hc₂ ho₁ ho₃ ho₂ h₁₃ h₂₃ h₁₂ hcomm hne₁₃ hne₂₃
     hnc₁₃ hnc₂₃ with ⟨-, ⟨W', hW'⟩⟩ | ⟨⟨W', hu⟩, -⟩
-  · exact ⟨_, linearBlockStandardPair_symm hW'⟩
+  · exact ⟨_, Generic.linearBlockStandardPair_symm hW'⟩
   · exact (Q3W.false_of_linear_of_unitary3 ⟨_, hW⟩ ⟨_, hu⟩).elim
 
 end Clique

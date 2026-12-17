@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.AS91Sec5TwoC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,10 +12,6 @@ open Subgroup CFSG.Open MulAction CFSG.Quasithin.Asc94
 namespace Loc49
 
 variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
-
-theorem E_comm {e e' : G} (he : e ∈ c.E) (he' : e' ∈ c.E) : e * e' = e' * e :=
-  congrArg Subtype.val
-    (c.E_elem.1.is_comm.comm (⟨e, he⟩ : ↥c.E) (⟨e', he'⟩ : ↥c.E))
 
 theorem Z_le_E : c.Z ≤ c.E := by
   intro b hb
@@ -29,7 +26,7 @@ theorem Z_le_E : c.Z ≤ c.E := by
 theorem Z_le_conj_inf_E {g : G} (hg : g ∈ c.G2) :
     c.Z ≤ c.E.map (MulAut.conj g).toMonoidHom ⊓ c.E := by
   intro x hx
-  rw [Subgroup.mem_inf, mem_conjSub_iff]
+  rw [Subgroup.mem_inf, gamma_le_of_le_lift_aux_mem_map_conj]
   refine ⟨c.Z_le_E ?_, c.Z_le_E hx⟩
   simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
 
@@ -229,13 +226,13 @@ theorem le_Z_of_le_Q (W : Subgroup G) (hW : c.G2 ≤ normalizer (W : Set G))
     have hQeq : (Q z).map (MulAut.conj a).toMonoidHom =
         (Q z).map (MulAut.conj k).toMonoidHom := by
       ext x
-      rw [mem_conjSub_iff, mem_conjSub_iff]
+      rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
       have hconj' : (k * m)⁻¹ * x * (k * m) = m⁻¹ * (k⁻¹ * x * k) * m := by group
       rw [ha_eq, hconj']
       simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hmN) (k⁻¹ * x * k)).symm
     rw [hQeq]
     intro w hw
-    rw [mem_conjSub_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     exact hWQ (by simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem (hW (c.K_le_G2 hkK))) w).mp hw)
   have hg1Z : c.g₁ * z * c.g₁⁻¹ ∈ c.Z := by
     rw [c.Z_eq_closure]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveD
 public import CFSG.CGT.PushingUpLit.T2K.CoverQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -54,11 +56,11 @@ theorem oTwoIn_le_bGrp (hZ : blockZ L = ⊥)
   rw [H.bGrp_eq_sup_S hS] at hb
   have hcomm : ∀ x ∈ T ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, x * y = y * x :=
     fun x hx y hy => commute_S_V hx.2 hy
-  obtain ⟨s, hs, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
+  obtain ⟨s, hs, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
   have hoC : o ∈ Subgroup.centralizer (blockU L : Set G) := by
     rw [← H.block.inf_centralizer_blockU] at ho
     exact ho.2
-  have hos : o * s = s * o := Subgroup.mem_centralizer_iff.1 hs.2 o (oTwoIn_le L ho)
+  have hos : o * s = s * o := Subgroup.mem_centralizer_iff.1 hs.2 o (SixThree.oTwoIn_le L ho)
   have hov : v * o = o * v := Subgroup.mem_centralizer_iff.1 hoC v hv
   calc s * v * o = s * (v * o) := mul_assoc _ _ _
     _ = s * (o * v) := by rw [hov]
@@ -72,13 +74,13 @@ theorem conj_mem_bGrp (hS : IsElemAbelian 2 (T ⊓ Subgroup.centralizer (L : Set
   rw [H.bGrp_eq_sup_S hS] at hb ⊢
   have hcomm : ∀ x ∈ T ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, x * y = y * x :=
     fun x hx y hy => commute_S_V hx.2 hy
-  obtain ⟨s, hs, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
+  obtain ⟨s, hs, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
   have hpv : p⁻¹ * v * p = v := by
     have := Subgroup.mem_centralizer_iff.1 hp.2 v hv
     rw [mul_assoc, this, inv_mul_cancel_left]
   have hps : p⁻¹ * s * p ∈ T ⊓ Subgroup.centralizer (L : Set G) := by
     refine ⟨T.mul_mem (T.mul_mem (T.inv_mem hp.1) hs.1) hp.1, ?_⟩
-    have := conj_mem_centralizer_of_normalizer (x := p⁻¹) (H.normal (H.sylow.le (T.inv_mem hp.1)))
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (x := p⁻¹) (H.normal (H.sylow.le (T.inv_mem hp.1)))
       hs.2
     simpa using this
   have e : p⁻¹ * (s * v) * p = (p⁻¹ * s * p) * (p⁻¹ * v * p) := by group
@@ -154,7 +156,7 @@ theorem relIndex_bGrp_le (hS : IsElemAbelian 2 (T ⊓ Subgroup.centralizer (L : 
     · rintro x ⟨hxX, hxP⟩
       have hcomm : ∀ c ∈ M ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, c * y = y * c :=
         fun c hc y hy => commute_S_V hc.2 hy
-      obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm hxX
+      obtain ⟨c, hc, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxX
       have hcT : c ∈ T := by
         have e : c = (c * v) * v⁻¹ := by group
         rw [e]

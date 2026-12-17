@@ -14,7 +14,6 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
-public import Certificates.Certificate1020Base
 
 public section
 

@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.Levi
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -63,7 +67,7 @@ omit [Finite K] [FiniteDimensional K V] in
 theorem Q_eq_zero_of_eigen {p : ℕ} (hx : OddOrderIsometry Q p x) {v : V} {ω : K}
     (hv : x v = ω • v) (hω : ω ^ 2 ≠ 1) : Q v = 0 := by
   have h1 : Q (x v) = Q v := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem v
-  rw [hv, map_smul_eq_sq] at h1
+  rw [hv, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h1
   have h2 : (ω ^ 2 - 1) * Q v = 0 := by linear_combination h1
   exact (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hω)
 
@@ -259,18 +263,6 @@ section
 
 variable {K : Type} [Field K]
 
-theorem reciprocalPolynomial_cyclotomic_three :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hdeg : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hc : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  unfold reciprocalPolynomial Polynomial.reverse
-  rw [hdeg, hc]
-  have h1 : (reflect 2 X : K[X]) = X := by
-    have := reflect_monomial (R := K) 2 1
-    simpa [revAt_le] using this
-  simp [reflect_add, h1]
-  ring
-
 end
 
 section
@@ -426,7 +418,7 @@ theorem specialBlock_eq_levi_paired (hQ : (QuadraticMap.polarBilin Q).Nondegener
     have h1 : (pairingHom Q x h).flip (w j) = bK.coord j := Φ.apply_symm_apply (bK.coord j)
     have h2 := LinearMap.congr_fun h1 (bK i)
     rw [LinearMap.flip_apply, pairingHom_apply] at h2
-    rw [h2, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    rw [h2, Basis.coord_apply, Basis.repr_self_apply]
   have hQeig : ∀ v ∈ primaryComponent x.toLinearMap h, Q v = 0 := fun v hv =>
     Q_eq_zero_of_eigen hx (heig v hv) hω2
   have hω2' : (ω⁻¹) ^ 2 ≠ 1 := by
@@ -539,7 +531,7 @@ theorem eichler_left_upper (A B : HypPair Q) (hAB : A.Orth B) (X : Matrix (Fin 2
     eichler Q A.e (c • B.e) (matrixToOriginal A B X) =
       matrixToOriginal A B ((sl2Upper K c : Matrix (Fin 2) (Fin 2) K) * X) := by
   have hpol : polar Q A.e (c • B.e) = 0 := by rw [polar_smul_right_eq, hAB.ee, mul_zero]
-  have hQ : Q (c • B.e) = 0 := by rw [map_smul_eq_sq, B.Q_e, mul_zero]
+  have hQ : Q (c • B.e) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, B.Q_e, mul_zero]
   obtain ⟨h1, h2, h3, h4⟩ := matrixToOriginal_polar A B hAB X
   rw [eichler_apply A.Q_e hpol, polar_smul_right_eq, h3, h4, hQ]
   simp only [matrixToOriginal_apply, coe_sl2Upper, Matrix.mul_apply, Fin.sum_univ_two]
@@ -552,7 +544,7 @@ theorem eichler_left_lower (A B : HypPair Q) (hAB : A.Orth B) (X : Matrix (Fin 2
     eichler Q B.f (c • A.f) (matrixToOriginal A B X) =
       matrixToOriginal A B ((sl2Lower K c : Matrix (Fin 2) (Fin 2) K) * X) := by
   have hpol : polar Q B.f (c • A.f) = 0 := by rw [polar_smul_right_eq, hAB.symm.ff, mul_zero]
-  have hQ : Q (c • A.f) = 0 := by rw [map_smul_eq_sq, A.Q_f, mul_zero]
+  have hQ : Q (c • A.f) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, A.Q_f, mul_zero]
   obtain ⟨h1, h2, h3, h4⟩ := matrixToOriginal_polar A B hAB X
   rw [eichler_apply B.Q_f hpol, polar_smul_right_eq, h1, h2, hQ]
   simp only [matrixToOriginal_apply, coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
@@ -565,7 +557,7 @@ theorem eichler_right_lower (A B : HypPair Q) (hAB : A.Orth B) (X : Matrix (Fin 
     eichler Q A.e (c • B.f) (matrixToOriginal A B X) =
       matrixToOriginal A B (X * (sl2Lower K (-c) : Matrix (Fin 2) (Fin 2) K)) := by
   have hpol : polar Q A.e (c • B.f) = 0 := by rw [polar_smul_right_eq, hAB.ef, mul_zero]
-  have hQ : Q (c • B.f) = 0 := by rw [map_smul_eq_sq, B.Q_f, mul_zero]
+  have hQ : Q (c • B.f) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, B.Q_f, mul_zero]
   obtain ⟨h1, h2, h3, h4⟩ := matrixToOriginal_polar A B hAB X
   rw [eichler_apply A.Q_e hpol, polar_smul_right_eq, h2, h3, hQ]
   simp only [matrixToOriginal_apply, coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
@@ -579,7 +571,7 @@ theorem eichler_right_upper (A B : HypPair Q) (hAB : A.Orth B) (X : Matrix (Fin 
       matrixToOriginal A B (X * (sl2Upper K (-c) : Matrix (Fin 2) (Fin 2) K)) := by
   have hpol : polar Q B.e (c • A.f) = 0 := by
     rw [polar_smul_right_eq, polar_comm, hAB.fe, mul_zero]
-  have hQ : Q (c • A.f) = 0 := by rw [map_smul_eq_sq, A.Q_f, mul_zero]
+  have hQ : Q (c • A.f) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, A.Q_f, mul_zero]
   obtain ⟨h1, h2, h3, h4⟩ := matrixToOriginal_polar A B hAB X
   rw [eichler_apply B.Q_e hpol, polar_smul_right_eq, h1, h4, hQ]
   simp only [matrixToOriginal_apply, coe_sl2Upper, Matrix.mul_apply, Fin.sum_univ_two]
@@ -613,7 +605,7 @@ theorem supportedFixedDerived_eq_levi (hQ : (QuadraticMap.polarBilin Q).Nondegen
     intro h3
     apply hx.cast_ne_zero
     have := Fintype.ofFinite K
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rwa [← Nat.card_eq_fintype_card, h3] at this
   let m : Matrix (Fin 2) (Fin 2) K →ₗ[K] V := matrixToOriginal A B
   have hinj : Function.Injective m := matrixToOriginal_injective A B hAB
@@ -1014,7 +1006,7 @@ theorem eichler_mem_specialBlock_selfDual {p : ℕ} (hx : OddOrderIsometry Q p x
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem u, hQu]
   have hpol : polar Q u (x u) = 0 := by rw [polar_apply_self_of_sq hx hsq, hQu, neg_zero]
   refine eichler_mem_specialBlock hx hh (horb ▸ hu) (horb ▸ Submodule.smul_mem _ μ hxu) ?_
-  have hQ1 : Q ((-μ) • u) = 0 := by rw [map_smul_eq_sq, hQu, mul_zero]
+  have hQ1 : Q ((-μ) • u) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQu, mul_zero]
   have hp1 : polar Q (x u) ((-μ) • u) = 0 := by
     rw [polar_smul_right_eq, polar_comm, hpol, mul_zero]
   calc eichler Q (x u) (x (μ • x u)) = eichler Q (x u) (μ • (-u - x u)) := by
@@ -1233,8 +1225,8 @@ theorem specialBlock_eq_levi_selfDual (hQ : (QuadraticMap.polarBilin Q).Nondegen
     rw [hpolx, ← hB, hba, neg_mul, map_neg, hT1, neg_neg]
   set κ : K := (3 : K)⁻¹ with hκdef
   have hκ3 : κ * 3 = 1 := inv_mul_cancel₀ h3
-  have hQa' : Q ((-κ) • x (b : V)) = 0 := by rw [map_smul_eq_sq, hxQ, hQb, mul_zero]
-  have hQb' : Q (κ • x (a : V)) = 0 := by rw [map_smul_eq_sq, hxQ, hQa, mul_zero]
+  have hQa' : Q ((-κ) • x (b : V)) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hxQ, hQb, mul_zero]
+  have hQb' : Q (κ • x (a : V)) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hxQ, hQa, mul_zero]
   have hpolA : polar Q (a : V) ((-κ) • x (b : V)) = 1 := by
     rw [polar_smul_right_eq, P_aXb]; linear_combination hκ3
   have hpolB : polar Q (b : V) (κ • x (a : V)) = 1 := by

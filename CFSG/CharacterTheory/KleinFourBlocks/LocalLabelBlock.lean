@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.KleinFourBlocks.DefectZeroBlock
 public import CFSG.CharacterTheory.KleinFourBlocks.ExactOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -76,7 +78,7 @@ theorem closure_pair_le_centralizer (t s : C) (htcent : ∀ g : C, g * t = t * g
   intro w hw
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   have hc : s * v = v * s := by
-    rcases mem_closure_pair_of_commuting_involutions ht2 hs2 hts hv with rfl | rfl | rfl | rfl
+    rcases closure_pair_subset ht2 hs2 hts hv with rfl | rfl | rfl | rfl
     · rw [one_mul, mul_one]
     · exact hts.symm
     · rfl
@@ -97,7 +99,7 @@ theorem elemAbelianFactor_closure_pair_subgroupOf (t s : C) (htcent : ∀ g : C,
   have hs2 : s * s = 1 := by rw [← pow_two, ← hs, pow_orderOf_eq_one]
   have hts : t * s = s * t := (htcent s).symm
   have hVmem : ∀ v ∈ Subgroup.closure ({t, s} : Set C), v = 1 ∨ v = t ∨ v = s ∨ v = t * s :=
-    fun v hv => mem_closure_pair_of_commuting_involutions ht2 hs2 hts hv
+    fun v hv => closure_pair_subset ht2 hs2 hts hv
   have hV2 : ∀ v ∈ Subgroup.closure ({t, s} : Set C), v * v = 1 := by
     intro v hv
     rcases hVmem v hv with rfl | rfl | rfl | rfl

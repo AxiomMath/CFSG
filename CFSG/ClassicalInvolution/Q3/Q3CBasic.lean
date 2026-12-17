@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TAxis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,50 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem mem_closure_pair_commuting {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have h_aab : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have h_bab : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-  have h_aba : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have h_abb : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have h_abab : a * b * (a * b) = 1 := by rw [← mul_assoc, h_aba, hb]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hy
-      exact Or.inr (Or.inr (Or.inl hy))
-  | one => exact Or.inl rfl
-  | mul y z _ _ hy hz =>
-    rcases hy with h1 | h1 | h1 | h1 <;> rcases hz with h2 | h2 | h2 | h2 <;> rw [h1, h2]
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp
-    · exact Or.inl ha
-    · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl h_aab))
-    · simp
-    · exact Or.inr (Or.inr (Or.inr hba))
-    · exact Or.inl hb
-    · exact Or.inr (Or.inl h_bab)
-    · simp
-    · exact Or.inr (Or.inr (Or.inl h_aba))
-    · exact Or.inr (Or.inl h_abb)
-    · exact Or.inl h_abab
-  | inv y _ hy =>
-    rcases hy with h1 | h1 | h1 | h1 <;> rw [h1]
-    · simp
-    · exact Or.inr (Or.inl hai)
-    · exact Or.inr (Or.inr (Or.inl hbi))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, hai, hbi, hba]
 
 end Elementary
 
@@ -108,7 +65,7 @@ theorem mem_of_le_centralizer_isElemAbelian (hB : ¬ BootData3 Ω) {L : Subgroup
     have h4' : Nat.card A = 4 := by omega
     have hEq := Subgroup.eq_of_le_of_card_ge hE₀A (by omega)
     exact hzE₀ (hEq ▸ hzA)
-  have hLz : L ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz.subnormal
+  have hLz : L ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz.subnormal
   have hLA : L ≤ Subgroup.centralizer (A : Set G) := by
     rw [hA, Subgroup.centralizer_closure]
     intro k hk
@@ -142,7 +99,7 @@ theorem eq_mul_of_third (hB : ¬ BootData3 Ω) {K₁ K₂ : Subgroup G} {z₁ z�
       subst hy
       exact h23 _ he.cls₂.mem k hk
   have hmem := mem_pair_of_le_centralizer hB he hK₃ hz₃ hL
-  rcases mem_closure_pair_commuting he.cls₁.isCentralInvolution.sq
+  rcases mem_closure_pair_of_comm he.cls₁.isCentralInvolution.sq
       he.cls₂.isCentralInvolution.sq he.comm_involutions hmem with h | h | h | h
   · exact absurd h hz₃.ne_one
   · exact absurd h h1

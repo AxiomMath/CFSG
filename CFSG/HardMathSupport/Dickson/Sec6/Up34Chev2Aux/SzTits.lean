@@ -40,7 +40,7 @@ theorem up34C2_tits : Up34Chev2At FamTits := by
   cases d with
   | tits =>
     have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
-    have hm := blueprintLieModel_tits hv e
+    have hm := LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e
     obtain ⟨-, hord, -⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
       .Tits 0 2 1 hadm hm
     have h7 : 7 ∣ Nat.card S := (by norm_num : 7 ∣ 20160).trans hα.card_dvd

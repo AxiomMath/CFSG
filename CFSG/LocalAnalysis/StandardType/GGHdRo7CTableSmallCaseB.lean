@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallAux
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,7 +112,7 @@ theorem hdRo7CSmallAux_case_c1_k3
     rw [hhu]
     simp only [map_add, map_sub, map_smul, smul_eq_mul, hnf.hφ0, hcoef i1 hi1ne,
       hcoef j1 hj1ne, hcoef j2 hj2ne, hcj1, hcj2, mul_one, one_mul, mul_zero]
-    rw [hdRo7CSmallAux_zmod3_sq ha1ne, hu0val]
+    rw [sign_sq ha1ne, hu0val]
     exact hdRo7CSmallAux_zmod3_sum
   have hinv0 : h⁻¹ (b 0) = b 0 := by
     rw [hh, hdRo7CSmallAux_signedPerm_inv, hdRo7CSmallAux_signedPerm_apply,
@@ -150,7 +151,7 @@ theorem hdRo7CSmallAux_case_c1_k3
       simp only [map_add, map_sub, hdRo7CSmallAux_coord_smul_basis]
       simp [hj1i1, hi2i1, hj2i1, hi3i1]
     have hc1' : b.coord i1 (h u - u) ≠ 0 := by
-      rw [hc1]; exact mul_ne_zero hdRo7CSmallAux_zmod3_negtwo_ne ha1ne
+      rw [hc1]; exact mul_ne_zero hdRo7SUReduceVAux_neg_two_ne_zero ha1ne
     have hc2 : b.coord i2 (h u - u) = -(b.coord i2 u) := by
       rw [hd]
       simp only [map_add, map_sub, hdRo7CSmallAux_coord_smul_basis]
@@ -288,8 +289,8 @@ theorem hdRo7CSmallAux_case_c1_k4
     rw [hhu]
     simp only [map_add, map_sub, map_smul, smul_eq_mul, hnf.hφ0, hcoef i1 hi1ne,
       hcoef i2 hi2ne, hcoef i3 hi3ne, hcoef j1 hj1ne, hcj1, mul_one, one_mul, mul_zero]
-    rw [hdRo7CSmallAux_zmod3_sq ha1ne, hdRo7CSmallAux_zmod3_sq ha2ne,
-      hdRo7CSmallAux_zmod3_sq ha3ne, hu0val]
+    rw [sign_sq ha1ne, sign_sq ha2ne,
+      sign_sq ha3ne, hu0val]
     exact hdRo7CSmallAux_zmod3_sum
   have hinv0 : h⁻¹ (b 0) = b 0 := by
     rw [hh, hdRo7CSmallAux_signedPerm_inv, hdRo7CSmallAux_signedPerm_apply,
@@ -334,19 +335,19 @@ theorem hdRo7CSmallAux_case_c1_k4
       simp only [map_add, map_sub, hdRo7CSmallAux_coord_smul_basis]
       simp [hi2i1, hi3i1, hi4i1, hj1i1]
     have hc1' : b.coord i1 (h u - u) ≠ 0 := by
-      rw [hc1]; exact mul_ne_zero hdRo7CSmallAux_zmod3_negtwo_ne ha1ne
+      rw [hc1]; exact mul_ne_zero hdRo7SUReduceVAux_neg_two_ne_zero ha1ne
     have hc2 : b.coord i2 (h u - u) = -2 * (b.coord i2 u) := by
       rw [hd]
       simp only [map_add, map_sub, hdRo7CSmallAux_coord_smul_basis]
       simp [hd12, hi3i2, hi4i2, hj1i2]
     have hc2' : b.coord i2 (h u - u) ≠ 0 := by
-      rw [hc2]; exact mul_ne_zero hdRo7CSmallAux_zmod3_negtwo_ne ha2ne
+      rw [hc2]; exact mul_ne_zero hdRo7SUReduceVAux_neg_two_ne_zero ha2ne
     have hc3 : b.coord i3 (h u - u) = -2 * (b.coord i3 u) := by
       rw [hd]
       simp only [map_add, map_sub, hdRo7CSmallAux_coord_smul_basis]
       simp [hd13, hd23, hi4i3, hj1i3]
     have hc3' : b.coord i3 (h u - u) ≠ 0 := by
-      rw [hc3]; exact mul_ne_zero hdRo7CSmallAux_zmod3_negtwo_ne ha3ne
+      rw [hc3]; exact mul_ne_zero hdRo7SUReduceVAux_neg_two_ne_zero ha3ne
     have hsub : ({i1, i2, i3} : Finset (Fin (n + 1))) ⊆
         Finset.univ.filter (fun i => b.coord i (h u - u) ≠ 0) := by
       intro x hx

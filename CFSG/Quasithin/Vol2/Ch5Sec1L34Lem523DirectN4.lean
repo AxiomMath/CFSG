@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectN3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,7 +78,7 @@ theorem U_action_list (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_
     exists_frob_semilinear s h5114 hF hU D hz hzN hTN hV2
   have hK : Nat.card D.K = 4 := by rw [D.card]; norm_num
   have : CharP D.K 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D.card
+    char_two_of_card D.card
   have hσA2 : ∀ x, σA x = x ^ 2 := (semi_aut_cases hK σA).resolve_left hσA_ne
   have huL : ∀ u ∈ T, u ∈ Subgroup.normalizer (L : Set G) := fun u hu =>
     (s.hyp.hyp.toHyp5_0_1.T_le.trans s.hyp.hyp.toHyp5_0_1.normal) hu

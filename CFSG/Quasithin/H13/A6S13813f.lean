@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13813d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 open CFSG.Quasithin.F7
 
 attribute [local instance] commGroupOfFact
-
-theorem A6P.map_one_mulAut {M : Type*} [Group M] (Z : Subgroup M) :
-    Z.map (1 : MulAut M).toMonoidHom = Z := by
-  ext u
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact hv
-  · intro hu
-    exact ⟨u, hu, rfl⟩
 
 namespace Setting4
 
@@ -98,7 +90,7 @@ theorem fix_tilde_V3_c012 {c : ↥(Subgroup.normalizer (V : Set G))}
   rw [hwa, actH_modMk hV₁ hIHN hIH ⟨_, hcH⟩ haU'] at hcw
   have hcomm := (A6Tv.modMk_conj_eq_iff' hIHN haU' _).1 hcw
   rw [hwa]
-  exact (A6Tv.modMk_eq_one_iff' hIHN haU').2 (mem_V1_of_c012 hc haV3 hcomm)
+  exact (S153M.modMk_eq_one_iff hIHN haU').2 (mem_V1_of_c012 hc haV3 hcomm)
 
 theorem R1_fix_tilde_V3 {r : ↥H} (hr : (r : G) ∈ pCoreOf 2 (S.L1 ⊔ T))
     {w : ↥(tildeOf (fsuV1 T V) (conjClosure S.V3 H))}
@@ -219,7 +211,7 @@ theorem iSup_P_tilde_V3 :
         · rw [mul_inv_rev, show (b⁻¹ * a⁻¹).toMonoidHom = b⁻¹.toMonoidHom.comp a⁻¹.toMonoidHom
             from rfl, ← Subgroup.map_map]
           exact (Subgroup.map_mono ha2).trans hb2
-      one_mem' := ⟨by rw [A6P.map_one_mulAut], by rw [inv_one, A6P.map_one_mulAut]⟩
+      one_mem' := ⟨by rw [LieType.Chevalley.map_mulAut_one], by rw [inv_one, LieType.Chevalley.map_mulAut_one]⟩
       inv_mem' := by
         rintro a ⟨ha1, ha2⟩
         exact ⟨ha2, by rwa [inv_inv]⟩ }
@@ -253,7 +245,7 @@ theorem iSup_P_tilde_V3 :
   have hWZ : W ≤ Z := by
     have := le_iSup₂_of_le (f := fun (z : MulAut _) (_ : z ∈ P) => W.map z.toMonoidHom)
       1 P.one_mem le_rfl
-    rwa [A6P.map_one_mulAut] at this
+    rwa [LieType.Chevalley.map_mulAut_one] at this
   exact (Subgroup.map_mono hWZ).trans (hHK h)
 
 theorem eq_one_of_cent_P {r : MulAut ↥(tildeOf (fsuV1 T V) (conjClosure S.V3 H))}

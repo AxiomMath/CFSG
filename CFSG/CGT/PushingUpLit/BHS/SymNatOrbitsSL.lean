@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbitsAlt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,37 +15,10 @@ section SL2
 
 variable {K : Type*} [Field K]
 
-theorem natCard_SL2 [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem exists_SL2_mulVec_single (x : Fin 2 → K) (hx : x ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) K,
-      (A : Matrix (Fin 2) (Fin 2) K).mulVec ![1, 0] = x := by
-  by_cases h0 : x 0 = 0
-  · have h1 : x 1 ≠ 0 := by
-      intro h1
-      apply hx
-      funext i
-      fin_cases i <;> simp_all
-    refine ⟨⟨!![0, -(x 1)⁻¹; x 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![x 0, 0; x 1, (x 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem exists_SL2_mulVec_eq (x y : Fin 2 → K) (hx : x ≠ 0) (hy : y ≠ 0) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 2) K, (A : Matrix (Fin 2) (Fin 2) K).mulVec x = y := by
-  obtain ⟨A, hA⟩ := exists_SL2_mulVec_single x hx
-  obtain ⟨B, hB⟩ := exists_SL2_mulVec_single y hy
+  obtain ⟨A, hA⟩ := exists_sl_column x hx
+  obtain ⟨B, hB⟩ := exists_sl_column y hy
   refine ⟨B * A⁻¹, ?_⟩
   have hAinv : ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).mulVec x =
       ![1, 0] := by
@@ -52,28 +28,9 @@ theorem exists_SL2_mulVec_eq (x y : Fin 2 → K) (hx : x ≠ 0) (hy : y ≠ 0) :
 
 end SL2
 
-theorem natCard_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  have h := Polynomial.SplittingField.adjoin_rootSet
-    (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2))
-  have hpoly : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)) = 0 := by simp
-  have hempty : (Polynomial.X ^ 2 ^ 0 - Polynomial.X : Polynomial (ZMod 2)).rootSet
-      (GaloisField 2 0) = ∅ := by
-    ext x
-    simp only [Polynomial.mem_rootSet, hpoly, ne_eq, not_true_eq_false, false_and,
-      Set.mem_empty_iff_false]
-  change Algebra.adjoin (ZMod 2) ((Polynomial.X ^ 2 ^ 0 - Polynomial.X :
-    Polynomial (ZMod 2)).rootSet (GaloisField 2 0)) = ⊤ at h
-  rw [hempty, Algebra.adjoin_empty] at h
-  have hsurj : Function.Surjective (algebraMap (ZMod 2) (GaloisField 2 0)) := by
-    intro x
-    have : x ∈ (⊥ : Subalgebra (ZMod 2) (GaloisField 2 0)) := by rw [h]; trivial
-    exact Algebra.mem_bot.mp this
-  rw [← Nat.card_congr (Equiv.ofBijective _ ⟨(algebraMap (ZMod 2) (GaloisField 2 0)).injective,
-    hsurj⟩), Nat.card_zmod]
-
 theorem eq_two_of_natCard_galoisField {k : ℕ} (h : Nat.card (GaloisField 2 k) = 4) : k = 2 := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [natCard_galoisField_two_zero] at h
+  · rw [card_galoisField_two_zero] at h
     norm_num at h
   · rw [GaloisField.card 2 k hk.ne'] at h
     exact Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num))
@@ -119,7 +76,7 @@ theorem apply_mem_movFin {F : Subgroup (Equiv.Perm (Fin n))} {f : Equiv.Perm (Fi
     (hf : f ∈ F) {x : Fin n} (hx : x ∈ movFin F) : f x ∈ movFin F := by
   obtain ⟨g, hg, hgx⟩ := mem_movFin.1 hx
   refine mem_movFin.2 ⟨f * g * f⁻¹, F.mul_mem (F.mul_mem hf hg) (F.inv_mem hf), ?_⟩
-  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply_self]
+  rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, bk_inv_apply]
   exact fun h => hgx (f.injective h)
 
 theorem exists_mul_pairVec_mem_of_SL (hn : Odd n) {F : Subgroup (Equiv.Perm (Fin n))}
@@ -167,7 +124,7 @@ theorem exists_mul_pairVec_mem_of_SL (hn : Odd n) {F : Subgroup (Equiv.Perm (Fin
   have e1 : ((⟨w, hw⟩ * (⟨_, hxp⟩ : ↥(commV (F.map (coreAct n))))⁻¹ :
       ↥(commV (F.map (coreAct n)))) : ↥(coreMod n)) = w * pairVec (σ (f x₀)) (σ x₀) := by
     show w * (x.1 (pairVec (f x₀) x₀))⁻¹ = _
-    rw [hxv, coreMod_inv_eq]
+    rw [hxv, SmithC27.coreMod_inv_eq]
   rw [← e1]
   exact ⟨h3, (⟨w, hw⟩ * (⟨_, hxp⟩ : ↥(commV (F.map (coreAct n))))⁻¹).2⟩
 
@@ -302,7 +259,7 @@ theorem two_fourteen_c (n : ℕ) (hn : Odd n) {F Y : Subgroup (Equiv.Perm (Fin n
     have hFc : Nat.card F = 6 := by
       refine (Subgroup.card_map_of_injective (coreAct_injective h3n)).symm.trans
         ((Nat.card_congr θ.toEquiv).trans ?_)
-      rw [natCard_SL2, hq]
+      rw [card_specialLinear_two, hq]
       norm_num
     rcases hm34 with h3 | h4
     · have h1 := Subgroup.card_le_of_le (le_altOn_movFin hF)
@@ -357,7 +314,7 @@ theorem two_fourteen_c (n : ℕ) (hn : Odd n) {F Y : Subgroup (Equiv.Perm (Fin n
     rw [hst y hy, hst y hy]
     refine ⟨fun h => ?_, apply_mem_movFin hf⟩
     have h1 := apply_mem_movFin (F.inv_mem hf) h
-    rwa [perm_inv_apply_self] at h1
+    rwa [bk_inv_apply] at h1
   rcases em (y⁻¹ i ∈ movFin F) with h | h
   · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
   · rw [ite_eq_right (fun h' => h (hiff.1 h')), ite_eq_right h]

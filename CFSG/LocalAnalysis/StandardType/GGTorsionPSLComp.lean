@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorsionDefs
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTailDFour
 import CFSG.LocalAnalysis.StandardType.GGLinearFusionSLCent
 import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentre
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,40 +44,19 @@ private theorem tp_ker_proj_slEquiv {m : ℕ} {F : Type} [Field F] :
       rw [Matrix.GeneralLinearGroup.coe_scalar, InnerDiagA.coe_slEquiv]
       exact hru)⟩
 
-private theorem tp_mulAut_conj_shift {R : Type} [Group R] (δ : MulAut R) (x : R) :
-    δ * MulAut.conj x * δ⁻¹ = MulAut.conj (δ x) := by
-  ext r
-  simp [MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv]
-
-private theorem tp_ker_mulAut_conj {R : Type} [Group R] :
-    (MulAut.conj : R →* MulAut R).ker = Subgroup.center R := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := DFunLike.congr_fun h g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * x = (x * g * x⁻¹) * x := by rw [h1]
-      _ = x * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    calc x * g * x⁻¹ = (g * x) * x⁻¹ := by rw [h g]
-      _ = g := by group
-
 private theorem tp_map_fixed_eq {R : Type} [Group R] (δ : MulAut R)
     (hZ : Subgroup.center R = ⊥) :
     (ggAutFixedSubgroup δ).map (MulAut.conj : R →* MulAut R) =
       (MulAut.conj : R →* MulAut R).range ⊓
         Subgroup.centralizer (Subgroup.zpowers δ : Set (MulAut R)) := by
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (by rw [tp_ker_mulAut_conj, hZ])
+    (MonoidHom.ker_eq_bot_iff _).mp (by rw [conj_ker, hZ])
   ext k
   constructor
   · intro hk
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hk
     refine ⟨⟨x, rfl⟩, ?_⟩
-    rw [ggCentralizer_zpowers_eq δ]
+    rw [centralizer_zpowers' δ]
     change MulAut.conj x ∈ Subgroup.centralizer ({δ} : Set (MulAut R))
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
@@ -84,16 +64,16 @@ private theorem tp_map_fixed_eq {R : Type} [Group R] (δ : MulAut R)
     subst h
     have hx' : δ x = x := hx
     calc δ * MulAut.conj x = MulAut.conj (δ x) * δ := by
-          rw [← tp_mulAut_conj_shift δ x]; group
+          rw [← mul_conj_mul_inv δ x]; group
       _ = MulAut.conj x * δ := by rw [hx']
   · rintro ⟨⟨x, rfl⟩, hx⟩
     refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
-    rw [ggCentralizer_zpowers_eq δ] at hx
+    rw [centralizer_zpowers' δ] at hx
     change MulAut.conj x ∈ Subgroup.centralizer ({δ} : Set (MulAut R)) at hx
     rw [Subgroup.mem_centralizer_iff] at hx
     have hcomm : δ * MulAut.conj x = MulAut.conj x * δ := hx δ (Set.mem_singleton δ)
     have h2 : MulAut.conj (δ x) = MulAut.conj x := by
-      rw [← tp_mulAut_conj_shift δ x, hcomm]
+      rw [← mul_conj_mul_inv δ x, hcomm]
       group
     exact hinj h2
 
@@ -162,8 +142,8 @@ theorem ggTorsion_psl_components {m n : ℕ} {F : Type} [Field F] [Finite F]
     intro u
     rw [show ψ u = MulAut.conj (q u) from rfl,
       show ψ (InnerDiagA.conjSL A u) = MulAut.conj (q (InnerDiagA.conjSL A u)) from rfl,
-      tp_mulAut_conj_shift δ (q u), hstar u]
-  have hE : IsPGroup p (Subgroup.zpowers δ) := ggIsPGroup_zpowers_of_pow_eq_one hδp
+      mul_conj_mul_inv δ (q u), hstar u]
+  have hE : IsPGroup p (Subgroup.zpowers δ) := isPGroup_zpowers_four hδp
   have hEA : ∀ x ∈ Subgroup.zpowers δ, ∃ B, (x, B) ∈ LinFusion.ggInducedPairs ψ := by
     intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -172,7 +152,7 @@ theorem ggTorsion_psl_components {m n : ℕ} {F : Type} [Field F] [Finite F]
     exact ⟨A ^ k, hpow ▸ h⟩
   let K : Subgroup (MulAut R) := J.map (MulAut.conj : R →* MulAut R)
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (by rw [tp_ker_mulAut_conj, hZ])
+    (MonoidHom.ker_eq_bot_iff _).mp (by rw [conj_ker, hZ])
   let eJK : ↥J ≃* ↥K := Subgroup.equivMapOfInjective J (MulAut.conj : R →* MulAut R) hinj
   have hK : IsComponentOf K (ψ.range ⊓
       Subgroup.centralizer (Subgroup.zpowers δ : Set (MulAut R))) := by
@@ -184,13 +164,13 @@ theorem ggTorsion_psl_components {m n : ℕ} {F : Type} [Field F] [Finite F]
       refine ⟨?_, ?_⟩
       · rw [hψrange]
         exact ⟨j, rfl⟩
-      · rw [ggCentralizer_zpowers_eq δ]
+      · rw [centralizer_zpowers' δ]
         change MulAut.conj j ∈ Subgroup.centralizer ({δ} : Set (MulAut R))
         rw [Subgroup.mem_centralizer_singleton_iff]
         have hfix : δ j = j := hJ.1 hj
         have hcomm : δ * MulAut.conj j = MulAut.conj j * δ := by
           calc δ * MulAut.conj j = MulAut.conj (δ j) * δ := by
-                rw [← tp_mulAut_conj_shift δ j]; group
+                rw [← mul_conj_mul_inv δ j]; group
             _ = MulAut.conj j * δ := by rw [hfix]
         exact hcomm.symm
     · have hm := hJ.2.1.map (MulAut.conj : R →* MulAut R)
@@ -202,7 +182,7 @@ theorem ggTorsion_psl_components {m n : ℕ} {F : Type} [Field F] [Finite F]
   have hkerJK : eJK.toMonoidHom.ker ≤ Subgroup.center ↥J := by
     rw [MonoidHom.ker_eq_bot eJK.toMonoidHom eJK.injective]
     exact bot_le
-  obtain ⟨eJKq⟩ := ggCenterQuotEquiv_of_surjective (P := ↥J) (Q := ↥K)
+  obtain ⟨eJKq⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (P := ↥J) (Q := ↥K)
     ⟨hJ.2.2.1⟩ eJK.toMonoidHom eJK.surjective hkerJK
   exact ⟨d, D, hDfield, hDfin, hd, hD2, hFD, ⟨eJKq.trans eKD⟩⟩
 

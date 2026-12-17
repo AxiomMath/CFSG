@@ -22,7 +22,7 @@ theorem inputONGroup_holds :
   refine ⟨@MulEquiv.isSimpleGroup _ _ _ _ hs b'.symm, ?_⟩
   have h1 : Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group = 460815505920 := by
     rw [← Nat.card_congr b'.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   rw [h1]
   unfold orderON
   norm_num

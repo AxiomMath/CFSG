@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRSplitConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,7 +24,7 @@ variable {Λ}
 
 theorem Normalizes.mem_normalizer {σ : G} (h : Λ.Normalizes σ) :
     σ ∈ normalizer (Λ.L : Set G) :=
-  mem_normalizer_of_forall_conj_mem h
+  mem_normalizer_of_forall h
 
 theorem Normalizes.inv_conj_mem {σ : G} (h : Λ.Normalizes σ) {l : G} (hl : l ∈ Λ.L) :
     σ⁻¹ * l * σ ∈ Λ.L := by

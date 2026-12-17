@@ -407,7 +407,7 @@ theorem le_fixG_map (L B : Subgroup G) :
   rw [QuotientGroup.mk'_apply, thetaAct_mk]
   congr 1
   apply Subtype.ext
-  rw [normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have h := Subgroup.mem_centralizer_iff.mp hgB _ (Subgroup.mem_subgroupOf.mp hy)
   rw [← h, mul_inv_cancel_right]
 
@@ -487,7 +487,7 @@ theorem exists_lift_centralizer {L E T : Subgroup G}
       exact (hmemP ⟨x, hxL⟩).mpr ((hstab _).mp h2)
   have hESN : E ⊔ T ≤ Subgroup.normalizer (N : Set G) :=
     hETL.trans (normalizer_le_normalizer_theta L)
-  obtain ⟨hNsol, hN3⟩ := theta_solvable_and_not_dvd L
+  obtain ⟨hNsol, hN3⟩ := Item422Proof.inSubgroup_theta_solvable_coprime L
   obtain ⟨R, hRP, hR3, hRN, hcov⟩ :=
     exists_invariant_threeLift hNsol hθodd hN3 hNP hPN hP3 hE hT hET hESP hESN
   refine ⟨R, hRP.trans hPhatL, hR3, h642 R hR3 hRN, fun r hr => (hmemP r).mp (hRP hr), ?_⟩
@@ -515,7 +515,7 @@ theorem le_fixG_of_invariant {L E T : Subgroup G}
   rw [thetaAct_mk]
   congr 1
   apply Subtype.ext
-  rw [normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have h := Subgroup.mem_centralizer_iff.mp (hRT hr) t ht
   rw [h, mul_inv_cancel_right]
 
@@ -528,12 +528,12 @@ theorem false_of_invariant_elemAbelian (he : CFSG.Assembly.evenRank G = 3) {L E 
       R ≤ Subgroup.centralizer (T : Set G))
     {P : Subgroup (L ⧸ aschbacherSolvableCore 3 L)} (hPe : CFSG.Assembly.IsElemAbelian 3 P)
     (h81 : 81 ≤ Nat.card P) (hinv : E ⊔ T ≤ invG L P) : False := by
-  have hP3 : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hPe
+  have hP3 : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe
   obtain ⟨R, hRL, hR3, hRT, himg, hsurj⟩ :=
     exists_lift_centralizer hθodd hE hT hET hETL h642 hP3 hinv
   set θL := aschbacherSolvableCore 3 L with hθL
   have hdisj : Disjoint R (inSubgroup (aschbacherSolvableCore 3) L) :=
-    disjoint_of_isPGroup_three hR3 (theta_solvable_and_not_dvd L).2
+    disjoint_of_isPGroup_three hR3 (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hone : ∀ r ∈ R, ∀ hr : r ∈ L, ((⟨r, hr⟩ : L) : L ⧸ θL) = 1 → r = 1 := by
     intro r hr hrL h1
     have hθ : r ∈ inSubgroup (aschbacherSolvableCore 3) L :=

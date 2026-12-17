@@ -12,28 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem conjClosure_bot (M : Subgroup G) : conjClosure (⊥ : Subgroup G) M = ⊥ :=
-  le_bot_iff.mp (conjClosure_le fun m _ z hz => by
-    rw [Subgroup.mem_bot.mp hz, mul_one, mul_inv_cancel]
-    exact Subgroup.one_mem _)
-
-theorem card_conjugate (H : Subgroup G) (g : G) :
-    Nat.card ↥(CFSG.conjugate H g) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem le_normalizer_conjugate {L V₀ : Subgroup G} {t : G}
-    (hL : L ≤ Subgroup.normalizer (V₀ : Set G)) (ht : t ∈ Subgroup.normalizer (L : Set G)) :
-    L ≤ Subgroup.normalizer (CFSG.conjugate V₀ t : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have htl : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp ht l).mp hl
-  rw [mem_conjugate_iff, mem_conjugate_iff]
-  have e : t * (l * x * l⁻¹) * t⁻¹ = (t * l * t⁻¹) * (t * x * t⁻¹) * (t * l * t⁻¹)⁻¹ := by
-    group
-  rw [e]
-  exact Subgroup.mem_normalizer_iff.mp (hL htl) _
-
 theorem isTISetUnder_of_inf_centralizer_eq_bot [Finite G] {T L I : Subgroup G}
     (hfsu : FSU G T L I) (hC : I ⊓ Subgroup.centralizer (fsuL0 T L : Set G) = ⊥) :
     IsTISetUnder I (fsuM T L) := by
@@ -49,8 +27,8 @@ theorem isTISetUnder_of_inf_centralizer_eq_bot [Finite G] {T L I : Subgroup G}
       intro l' hl' x hx
       have hgl' : g * l' * g⁻¹ ∈ fsuL0 T L := (Subgroup.mem_normalizer_iff.mp hg l').mp hl'
       have hx1 : x ∈ I := hx.1
-      have hx2 : g * x * g⁻¹ ∈ I := mem_conjugate_iff.mp hx.2
-      refine ⟨(Subgroup.mem_normalizer_iff.mp (hL0I hl') x).mp hx1, mem_conjugate_iff.mpr ?_⟩
+      have hx2 : g * x * g⁻¹ ∈ I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2
+      refine ⟨(Subgroup.mem_normalizer_iff.mp (hL0I hl') x).mp hx1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
       have e : g * (l' * x * l'⁻¹) * g⁻¹ =
           (g * l' * g⁻¹) * (g * x * g⁻¹) * (g * l' * g⁻¹)⁻¹ := by group
       rw [e]
@@ -67,10 +45,10 @@ theorem isTISetUnder_of_inf_centralizer_eq_bot [Finite G] {T L I : Subgroup G}
     have hJc : J ≤ CFSG.conjugate I g := inf_le_right
     have hle : I ≤ CFSG.conjugate I g := h1 ▸ hJc
     have heq : CFSG.conjugate I g = I :=
-      (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjugate])).symm
+      (Subgroup.eq_of_le_of_card_ge hle (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])).symm
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff (H := I) (g := g), heq]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := I) (g := g), heq]
 
 namespace Ctx
 

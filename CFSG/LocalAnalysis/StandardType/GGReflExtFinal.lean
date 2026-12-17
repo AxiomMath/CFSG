@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGReflExtTransport
 public import CFSG.LocalAnalysis.StandardType.GGReflExtNorm
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -47,21 +48,6 @@ theorem moving_conj {p : ℕ} [Fact p.Prime] {V W : Type} [AddCommGroup V] [Modu
     rw [hxv, map_smul, LinearEquiv.symm_apply_apply]
   rw [rxConj_apply, h1, map_smul, map_smul, hxv] at heq
   exact ε.injective (smul_right_injective W (inv_ne_zero hc) heq)
-
-theorem getD_append_left' (l₁ l₂ : List ℕ) (i : ℕ) (h : i < l₁.length) :
-    (l₁ ++ l₂).getD i 0 = l₁.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (by rw [List.length_append]; omega), List.getElem?_eq_getElem h]
-  congr 1
-  rw [List.getElem_append_left h]
-
-theorem getD_append_right' (l₁ l₂ : List ℕ) (i : ℕ) (h : l₁.length ≤ i)
-    (hi : i < (l₁ ++ l₂).length) : (l₁ ++ l₂).getD i 0 = l₂.getD (i - l₁.length) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem hi,
-    List.getElem?_eq_getElem (by rw [List.length_append] at hi; omega)]
-  congr 1
-  rw [List.getElem_append_right h]
 
 theorem sum_single_id {n : ℕ} (a : Fin n → ZMod 3) :
     (∑ j : Fin n, a j • (Pi.single j (1 : ZMod 3) : Fin n → ZMod 3)) = a := by
@@ -154,7 +140,7 @@ theorem case_succ {n : ℕ}
           (Fin.castSucc j) = C i j := by
         show (((row i ++ (if n + 1 = n + 1 then [if (i : ℕ) = 0 then s else 0] else [])).getD
           (Fin.castSucc j : ℕ) 0 : ℕ) : ZMod 3) = C i j
-        rw [ite_eq_left rfl, Fin.val_castSucc, getD_append_left' _ _ _ (by rw [hlen i]; exact j.isLt)]
+        rw [ite_eq_left rfl, Fin.val_castSucc, pk4_getD_append_left _ _ _ (by rw [hlen i]; exact j.isLt)]
         exact hrow i j
       exact congrArg (· * ε w (Fin.castSucc j)) hj.symm
     · have hl : (mkFrame 3 n (n + 1) row s xl bound).vec
@@ -163,7 +149,7 @@ theorem case_succ {n : ℕ}
         show (((row i ++ (if n + 1 = n + 1 then [if (i : ℕ) = 0 then s else 0] else [])).getD
           (Fin.last n : ℕ) 0 : ℕ) : ZMod 3) = if i = i0 then (s : ZMod 3) else 0
         rw [ite_eq_left rfl, Fin.val_last,
-          getD_append_right' _ _ _ (by rw [hlen i]) (by simp [hlen i]), hlen i, Nat.sub_self]
+          pk4_getD_append_right _ _ _ (by rw [hlen i]) (by simp [hlen i]), hlen i, Nat.sub_self]
         by_cases hi : (i : ℕ) = 0
         · have hii : i = i0 := Fin.ext (by rw [hi, hi0])
           rw [ite_eq_left hii]
@@ -178,13 +164,13 @@ theorem case_succ {n : ℕ}
       by_cases hk : (k : ℕ) < n
       · rw [dite_eq_left hk]
         show c * (((xl ++ (if n + 1 = n + 1 then [0] else [])).getD k 0 : ℕ) : ZMod 3) = _
-        rw [ite_eq_left rfl, getD_append_left' _ _ _ (by rw [hxlen]; exact hk), hxl ⟨k, hk⟩]
+        rw [ite_eq_left rfl, pk4_getD_append_left _ _ _ (by rw [hxlen]; exact hk), hxl ⟨k, hk⟩]
       · rw [dite_eq_right hk]
         have hkn : (k : ℕ) = n := by
           have hk' : (k : ℕ) < n + 1 := k.isLt
           omega
         show c * (((xl ++ (if n + 1 = n + 1 then [0] else [])).getD k 0 : ℕ) : ZMod 3) = 0
-        rw [ite_eq_left rfl, getD_append_right' _ _ _ (by rw [hxlen]; omega) (by simp [hxlen]; omega),
+        rw [ite_eq_left rfl, pk4_getD_append_right _ _ _ (by rw [hxlen]; omega) (by simp [hxlen]; omega),
           hxlen, hkn]
         simp
     exact moving_conj ε x _ c hc (hεx.trans hvx.symm) t htm

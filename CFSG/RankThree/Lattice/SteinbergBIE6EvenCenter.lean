@@ -14,17 +14,10 @@ section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem torusGroup_le_supportedTorus_univ :
-    torusGroup τ K ≤ supportedTorus τ K Set.univ := by
-  rw [supportedTorus_eq_subsystemTorus]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact Subgroup.subset_closure ⟨i, Set.mem_univ _, t, rfl⟩
-
 theorem eq_one_of_torusRootChar_single {h : ModGL τ K} (hh : h ∈ torusGroup τ K)
     (h1 : ∀ i : Fin τ.rank, torusRootChar h (Pi.single i 1) = 1) : h = 1 := by
   classical
-  obtain ⟨a, rfl⟩ := mem_supportedTorus.1 (torusGroup_le_supportedTorus_univ hh)
+  obtain ⟨a, rfl⟩ := mem_supportedTorus.1 (HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift.torusGroup_le_supportedTorus_univ hh)
   refine (supportedTorusHom_eq_one_iff Set.univ a).2 fun i => Units.ext ?_
   have h2 := torusRootChar_supportedTorusHom Set.univ a (isRoot_single τ i)
   rw [h1 i] at h2

@@ -19,8 +19,8 @@ theorem card_quotient_pCore_le {X Y : Subgroup G} (hXY : X ≤ Y) :
   have hψk : ψ.ker ≤ CFSG.pCore 2 ↥X := by
     intro x hx
     rw [MonoidHom.mem_ker, hψdef, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
-      QuotientGroup.ker_mk', mem_pCore_iff_mem_pCoreOf] at hx
-    exact mem_pCore_of_mem_pCoreOf hXY x hx
+      QuotientGroup.ker_mk', szN4_mem_pCore_iff] at hx
+    exact E1.ThinA5.mem_pCore_of_mem_pCoreOf hXY x hx
   have hs : Function.Surjective (QuotientGroup.map ψ.ker (CFSG.pCore 2 ↥X) (MonoidHom.id ↥X)
       hψk) := by
     intro y
@@ -89,7 +89,7 @@ theorem complementaryEscapeThreeDivisible_of (h1323 : Stmt13_1_2_three)
   obtain ⟨-, -, -, -, -, -, hcl, hY⟩ := containing_sylow_closure (A := A) h hH hTH
   have hAL : A ≤ L := by
     obtain ⟨A', hA'm, hAA'⟩ :=
-      exists_maximalLocal_ge (QuasithinUnique.Vol2Native.isLocal_of_mem_cComp hO2 hTs hA)
+      A7.exists_maximalLocal_ge (QuasithinUnique.Vol2Native.isLocal_of_mem_cComp hO2 hTs hA)
     exact hAA'.trans (maximalLocal_eq_of_original_K_le h1323 h hA'm (hKA.trans hAA')).le
   refine ⟨h3M, ?_, fun B hB hBA hBM => ?_, hAL, h.l_le, fun hYM C hC => ?_⟩
   · rw [hY]

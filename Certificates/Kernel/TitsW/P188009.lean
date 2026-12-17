@@ -5,6 +5,7 @@ public import Certificates.Kernel.TitsW.Alg
 import CFSG.Certificates.Kernel.Spor.PinvSSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -49,8 +50,6 @@ theorem syl_eq : sylArrs () = sylWords.map fun w => unpack 1755 11 (WG w) := by
   intro w hw
   exact aArr_G (List.all_eq_true.1 h w hw)
 
-theorem range4 : List.range 4 = [0, 1, 2, 3] := rfl
-
 theorem sylow : sylowCheck () = true := by
   unfold sylowCheck
   simp (disch := hr_disch) only [syl_eq, List.all_map, List.any_map, List.pairwise_map,
@@ -67,7 +66,7 @@ theorem cover : coverCheck () = true := by
 
 theorem gen : genCheck () = true := by
   unfold genCheck
-  simp only [planeData, List.all_cons, List.all_nil, Bool.and_true, genCheckAt, range4]
+  simp only [planeData, List.all_cons, List.all_nil, Bool.and_true, genCheckAt, CFSG.range4]
   simp (disch := hr_disch) only [wordArr_listA, gen_get]
   simp (disch := hr_disch) only [cenZ, cenV, slp, List.getD_cons_zero, List.getD_cons_succ,
     List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.all_cons, List.all_nil,

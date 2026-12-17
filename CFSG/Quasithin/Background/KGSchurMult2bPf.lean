@@ -8,7 +8,7 @@ public import CFSG.Sporadic.Recognition.HSMultiplierCert
 public import CFSG.Sporadic.Recognition.RuMultiplier
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResHopf
 public import Certificates.Certificate15024
-public import Certificates.Certificate15026
+import Certificates.Kernel.CosetJ.Ru
 
 public section
 
@@ -140,10 +140,10 @@ theorem schurMult2Ru_holds :
     SchurMult2Ru := by
   intro K _ _ hK hZ ⟨e⟩
   obtain ⟨hpos, hle⟩ := card_griessHopfMultiplier_J_le
-    Certificates.certificate15024 Certificates.certificate15026
+    Certificates.certificate15024 CertificateChecks.KernelCosetJ.Ru.index_le
   have f := CFSG.Sporadic.Bridge.Ru.nativeEquiv
   have e' : K ⧸ Subgroup.center K ≃* J ruVec := e.trans f
-  have h := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := J ruVec)
+  have h := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := J ruVec)
     (isPerfect hK) e'
   exact card_dvd_two_of_le_two' hZ ((Nat.le_of_dvd hpos h).trans hle)
 

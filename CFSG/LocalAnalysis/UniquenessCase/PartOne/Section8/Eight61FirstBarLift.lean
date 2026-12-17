@@ -73,7 +73,7 @@ theorem pRank_fixed_bar_le_pRank_centralizer {G : Type} [Group G] [Finite G]
       CFSG.Open.pRank 3 (CFSG.autFixedSubgroup (barConjAut (L := L) x)) := by
     rw [hcardH, hEcard,
       Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero _ (by norm_num : (3 : ℕ) ≠ 0)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hNnot3,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hNnot3,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, zero_add]
   have hScard' : Nat.card S =
       3 ^ CFSG.Open.pRank 3 (CFSG.autFixedSubgroup (barConjAut (L := L) x)) := by

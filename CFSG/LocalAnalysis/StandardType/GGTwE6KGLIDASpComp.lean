@@ -11,7 +11,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -43,6 +42,10 @@ import CFSG.Fischer.Uniq.CompTau
 import CFSG.Monster.Existence.Defs
 import CFSG.Open.MonsterY443Defs
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -59,10 +62,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 
 variable {r g : ℕ} {K : Type} [Field K]
 
-private theorem charP_two_kglSpC [Finite K] (hK : Nat.card K = 2 ^ g) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := g) (by rw [Fintype.card_eq_nat_card, hK])
-
 private theorem not_three_dvd_kglSpC {q : ℕ} (hq : q = 2 ^ g) (hg : 3 ∣ 2 ^ g + 1) :
     ¬ 3 ∣ q - 1 := by
   have := Nat.one_le_two_pow (n := g)
@@ -77,23 +76,10 @@ private theorem primaryFactor_cases_kglSpC [Finite K] [CharP K 2] (h3 : ¬ 3 ∣
     rw [show ((X - 1) * (X ^ 2 + X + 1) : K[X]) = X ^ 3 - 1 by ring, map_sub, map_pow, aeval_X,
       map_one, spEnd_pow hx3, sub_self])
   rcases hhi.prime.dvd_or_dvd (hhd.trans hdvd) with h1 | h1
-  · exact Or.inl (eq_of_monic_of_associated hhm CFSG.RankThree.Classical.monic_X_sub_one
-      (hhi.associated_of_dvd CFSG.RankThree.Classical.irreducible_X_sub_one h1))
+  · exact Or.inl (eq_of_monic_of_associated hhm monic_X_sub_one
+      (hhi.associated_of_dvd irreducible_X_sub_one h1))
   · exact Or.inr (eq_of_monic_of_associated hhm (by monicity!)
       (hhi.associated_of_dvd (CFSG.RankThree.PartOne.KFOUT3.irreducible_quad h3) h1))
-
-private theorem reciprocal_cyc_kglSpC :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hX : reflect 2 (X : K[X]) = X := by
-    rw [← pow_one (X : K[X]), reflect_monomial]
-    rfl
-  have h0 : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  have hrev : (X ^ 2 + X + 1 : K[X]).reverse = X ^ 2 + X + 1 := by
-    rw [Polynomial.reverse, hd]
-    simp [reflect_add, reflect_monomial, hX]
-    ring
-  rw [reciprocalPolynomial, h0, hrev, inv_one, map_one, one_mul]
 
 private theorem orbit_cases_kglSpC [Finite K] [CharP K 2] (h3 : ¬ 3 ∣ Nat.card K - 1)
     {x : StatedSp r K} (hx3 : x ^ 3 = 1) {O : Set K[X]} (hO : O ∈ reciprocalOrbits (spEnd x)) :
@@ -102,7 +88,7 @@ private theorem orbit_cases_kglSpC [Finite K] [CharP K 2] (h3 : ¬ 3 ∣ Nat.car
   dsimp only
   rcases primaryFactor_cases_kglSpC h3 hx3 hh with rfl | rfl
   · exact Or.inl (by rw [reciprocalPolynomial_X_sub_one, Set.pair_eq_singleton])
-  · exact Or.inr (by rw [reciprocal_cyc_kglSpC, Set.pair_eq_singleton])
+  · exact Or.inr (by rw [HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three, Set.pair_eq_singleton])
 
 end Factors
 

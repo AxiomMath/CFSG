@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14LU
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,43 +15,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_ch6 {K R : Subgroup G} (hRK : R ≤ Subgroup.normalizer (K : Set G))
-    {x : G} (hx : x ∈ K ⊔ R) : ∃ k ∈ K, ∃ r ∈ R, x = k * r := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, R.one_mem, by rw [mul_one]⟩
-    · exact ⟨1, K.one_mem, y, hy, by rw [one_mul]⟩
-  | one => exact ⟨1, K.one_mem, 1, R.one_mem, by rw [mul_one]⟩
-  | mul y z _ _ ihy ihz =>
-    obtain ⟨k, hk, r, hr, rfl⟩ := ihy
-    obtain ⟨k', hk', r', hr', rfl⟩ := ihz
-    refine ⟨k * (r * k' * r⁻¹), K.mul_mem hk ((Subgroup.mem_normalizer_iff.mp (hRK hr) k').mp hk'),
-      r * r', R.mul_mem hr hr', by group⟩
-  | inv y _ ih =>
-    obtain ⟨k, hk, r, hr, rfl⟩ := ih
-    refine ⟨r⁻¹ * k⁻¹ * r⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (hRK (R.inv_mem hr)) k⁻¹).mp
-      (K.inv_mem hk), r⁻¹, R.inv_mem hr, by group⟩
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq_ch6 {X : Subgroup G} {x : G}
-    (h : X.map (MulAut.conj x).toMonoidHom = X) : x ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ ∈ X.map (MulAut.conj x).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have e : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-    have : z = y := mul_left_cancel (mul_right_cancel e)
-    rw [← this]
-    exact hz
 
 namespace Hyp611Nat
 
@@ -130,11 +96,6 @@ theorem solvable_le_M (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h : Hyp611Nat G T
   rw [← h319]
   exact sup_le (inf_le_right.trans hC) (inf_le_right.trans hN)
 
-omit [Finite G] in
-theorem conjAct_eq_one_iff {U : Subgroup G} (x : Subgroup.normalizer (U : Set G)) :
-    conjAct U x = 1 ↔ (x : G) ∈ Subgroup.centralizer (U : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff x
-
 theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     (h37 : Vol2Native.A37ForSQTKCat) (h39 : Vol2Native.A39ForSQTKCat)
     (h : Hyp611Nat G T M L V n) {t : G} (htT : t ∈ T) (ht : IsInvolutoryFieldAut L t)
@@ -161,7 +122,7 @@ theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     have : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
     omega
   have hU2 : IsPGroup 2 U :=
-    (F7.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left
   have hUO : U ≤ pCoreOf 2 NU := le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hU2
   have hNU1 : pCoreOf 2 NU ≠ ⊥ := fun h0 => hU1 (eq_bot_iff.mpr (h0 ▸ hUO))
   have h1 := h.lemma_6_1_14_one h432 htT ht hSyl
@@ -176,12 +137,12 @@ theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     have hxN : x ∈ Subgroup.normalizer (NU : Set G) := Subgroup.le_normalizer hx.2
     have hKx : K.map (MulAut.conj x).toMonoidHom ∈ cComp NU := by
       have := quasithinIsCComponent_map (MulAut.conj x) hKc
-      rwa [map_conj_eq_of_mem_normalizer_ch6 hxN] at this
+      rwa [map_conj_eq_self hxN] at this
     have hLUx : LU ≤ K.map (MulAut.conj x).toMonoidHom :=
       calc LU = LU.map (MulAut.conj x).toMonoidHom :=
-            (map_conj_eq_of_mem_normalizer_ch6 (h.le_normalizer_lOne_fix hx)).symm
+            (map_conj_eq_self (h.le_normalizer_lOne_fix hx)).symm
         _ ≤ K.map (MulAut.conj x).toMonoidHom := Subgroup.map_mono hLUK
-    exact mem_normalizer_of_map_conj_eq_ch6
+    exact mem_normalizer_of_map_conj_eq_self
       (Vol2Native.lemma_1_2_4_unique hK h37 hNU1 hLUfam hKx hKc hLUx hLUK)
   have hRTU : R ≤ TU := by
     refine le_inf (sup_le inf_le_left (Subgroup.zpowers_le.mpr htT)) ?_
@@ -210,7 +171,7 @@ theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
   have : Group.IsNilpotent ↥R := hR2.isNilpotent
   have : Group.IsSolvable ↥R := inferInstance
   have : Group.IsSolvable ↥(K ⊓ Subgroup.centralizer (U : Set G)) := hCKsolv
-  have hXsolv := A3.isSolvable_sup_of_le_normalizer hRN
+  have hXsolv := B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hRN
   have hXM := h.solvable_le_M h432 h6110 htT ht hSyl (by omega)
     (X := (K ⊓ Subgroup.centralizer (U : Set G)) ⊔ R) le_sup_right (sup_le inf_le_right hRU)
     hXsolv
@@ -229,7 +190,7 @@ theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
   have hNR := h.normalizer_R_le h432 htT ht
   have hYCM : (K ⊔ R) ⊓ Subgroup.centralizer (U : Set G) ≤ M := by
     intro c hc
-    obtain ⟨k, hk, r, hr, rfl⟩ := exists_mul_of_mem_sup_ch6 hRK hc.1
+    obtain ⟨k, hk, r, hr, rfl⟩ := SBd8.mem_sup_of_le_normalizer hRK hc.1
     have hkC : k ∈ Subgroup.centralizer (U : Set G) := by
       have e : k = (k * r) * r⁻¹ := by group
       rw [e]
@@ -244,7 +205,7 @@ theorem lOne_fix_mem_cComp_normalizer (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨h.normal (hKM hx), Subgroup.le_normalizer (hKNU hx)⟩)
   have hLUsub : IsSubnormal LU NU :=
-    A3.subnormal_trans (A3.subnormal_of_normal hLUK
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLUK
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLUK).mpr hKLU))
       (subnormal_of_mem_cComp hKc)
   by_cases heq : LU = K
@@ -277,7 +238,7 @@ theorem centralizer_le_normalizer_lOne_fix (h432 : Stmt4_3_2) (h6110 : Stmt6_1_1
     have : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
     omega
   have hU2 : IsPGroup 2 U :=
-    (F7.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left
   have hUO : U ≤ pCoreOf 2 NU := le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hU2
   have hNU1 : pCoreOf 2 NU ≠ ⊥ := fun h0 => hU1 (eq_bot_iff.mpr (h0 ▸ hUO))
   have hLUc := h.lOne_fix_mem_cComp_normalizer h432 h6110 h37 h39 htT ht hSyl hn4
@@ -286,10 +247,10 @@ theorem centralizer_le_normalizer_lOne_fix (h432 : Stmt4_3_2) (h6110 : Stmt6_1_1
   have haN : a ∈ NU := Subgroup.centralizer_le_normalizer _ ha
   have hLUa : LU.map (MulAut.conj a).toMonoidHom ∈ cComp NU := by
     have := quasithinIsCComponent_map (MulAut.conj a) hLUc
-    rwa [map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer haN)] at this
+    rwa [map_conj_eq_self (Subgroup.le_normalizer haN)] at this
   by_contra hna
   have hne : LU ≠ LU.map (MulAut.conj a).toMonoidHom := fun heq =>
-    hna (mem_normalizer_of_map_conj_eq_ch6 heq.symm)
+    hna (mem_normalizer_of_map_conj_eq_self heq.symm)
   obtain ⟨hcomm, -⟩ := Vol2Native.lemma_1_2_1_two hK h37 hNU1 hLUc hLUa hne
   have hO := h.pCoreOf_lOne_fix_le htT ht hn4
   apply h.false_of_lOne_fix_comm_mod htT ht hn4
@@ -302,11 +263,11 @@ theorem centralizer_le_normalizer_lOne_fix (h432 : Stmt4_3_2) (h6110 : Stmt6_1_1
   set b' : NU := ⟨b, hbN⟩
   set c' : NU := ⟨c, hcN⟩
   set a' : NU := ⟨a, haN⟩
-  have ha' : conjAct U a' = 1 := (conjAct_eq_one_iff a').mpr ha
-  have hw' : conjAct U ⁅b', a' * c' * a'⁻¹⁆ = 1 := (conjAct_eq_one_iff _).mpr hw
+  have ha' : conjAct U a' = 1 := (a6br_conjAct_eq_one_iff a').mpr ha
+  have hw' : conjAct U ⁅b', a' * c' * a'⁻¹⁆ = 1 := (a6br_conjAct_eq_one_iff _).mpr hw
   rw [map_commutatorElement, map_mul, map_mul, map_inv, ha', one_mul, inv_one, mul_one,
     ← map_commutatorElement] at hw'
-  exact (conjAct_eq_one_iff _).mp hw'
+  exact (a6br_conjAct_eq_one_iff _).mp hw'
 
 end Hyp611Nat
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 

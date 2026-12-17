@@ -6,6 +6,8 @@ public import CFSG.Quasithin.MS93.S46Aux
 public import CFSG.Quasithin.MS93.S46FFGrp
 public import CFSG.Quasithin.MS93.S46Ker
 public import CFSG.Quasithin.MS93.S46Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -24,19 +26,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
   (hC : CentHyp (puAmalgam h.le))
 include h hφ hC
 
-omit [Fintype F] hφ hC in
-theorem stab_le_normalizer_centerOf_vv (α : Vtx (puAmalgam h.le)) :
-    stab _ α ≤ Subgroup.normalizer (centerOf (Vv (puAmalgam h.le) α) : Set _) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [← PU.centerOf_map (MulAut.conj g).injective,
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h α hg)]
-
-omit [Fintype F] hφ hC in
-theorem zm_le_centerOf_vv (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.le)}
-    (hα : IsMVtx _ α) : ZM (puAmalgam h.le) α ≤ centerOf (Vv _ α) :=
-  le_inf (zm_le_vv h hα) ((zm_le_centralizer_qv _ h.hyp20 hα).trans
-    (Subgroup.centralizer_le (vv_le_qv h hb hα)))
-
 theorem centerOf_vv_le_bloc_of_commutator_le (hb : 2 < critDist (puAmalgam h.le))
     {α α' : Vtx (puAmalgam h.le)} (hc : IsCritical (puAmalgam h.le) α α')
     (hN : ⁅centerOf (Vv (puAmalgam h.le) α), ZM _ α'⁆ ≤ ZM _ α) :
@@ -49,7 +38,7 @@ theorem centerOf_vv_le_bloc_of_commutator_le (hb : 2 < critDist (puAmalgam h.le)
     zm_le_qv_geo_one _ h.hyp20 hb0 hc
   have hKQ : ¬ ZM (puAmalgam h.le) α' ≤ Qv _ α := hc'.2.2
   have hL := commutator_ltil_le_of_commutator_le h hfull hc.1 hβ
-    (stab_le_normalizer_centerOf_vv h α) (stab_le_normalizer_zm _ α) hN hKρ hKQ
+    (S34F.stab_le_normalizer_centerOf h α) (stab_le_normalizer_zm _ α) hN hKρ hKQ
   intro x hx
   rw [mem_bloc_iff h hb hc.1]
   exact ⟨hx.1, fun l hl => hL (Subgroup.commutator_mem_commutator hx hl)⟩
@@ -78,12 +67,12 @@ theorem commutator_centerOf_zm_le (hb4 : critDist (puAmalgam h.le) = 4)
   refine le_inf ?_ ?_
   · rw [Subgroup.commutator_comm, commutator_zm_eq_uloc h hfull hα' hNs]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hNs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α')) |>.trans' (by
+      (hNs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α')) |>.trans' (by
         rw [Subgroup.commutator_comm])
   · have h1 : ⁅centerOf (Vv (puAmalgam h.le) α), ZM _ α'⁆ ≤ centerOf (Vv _ α) := by
       rw [Subgroup.commutator_comm]
       exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-        (hZs.trans (stab_le_normalizer_centerOf_vv h α)) |>.trans' (by
+        (hZs.trans (S34F.stab_le_normalizer_centerOf h α)) |>.trans' (by
           rw [Subgroup.commutator_comm])
     exact h1.trans (inf_le_left.trans ((vv_le_qv h hb hc.1).trans
       (zm_le_centralizer_qv _ h20 hc.1 |> fun h' => Subgroup.le_centralizer_iff.mp h')))
@@ -141,7 +130,7 @@ theorem commutator_zm_qv_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
     rw [Subgroup.commutator_comm N, commutator_zm_eq_uloc h hfull hα' hNs]
   have hRle : critR (puAmalgam h.le) α' α ≤ ⁅Uloc h.le L α', N⁆ := by
     rw [critR, commutator_zm_eq_uloc h hfull hα' ((zm_le_stab_right _ h20 hb0 hC hc))]
-    exact Subgroup.commutator_mono le_rfl (zm_le_centerOf_vv h hb hc.1)
+    exact Subgroup.commutator_mono le_rfl (S34F.zm_le_centerOf h hb hc.1)
   have hle : ⁅Uloc h.le L α', N⁆ ≤ Uloc h.le L α' ⊓
       Subgroup.centralizer (ZM (puAmalgam h.le) α : Set _) := by
     rw [hUN]; exact commutator_centerOf_zm_le h hφ hC hb4 hc
@@ -160,10 +149,10 @@ theorem commutator_zm_qv_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
       Subgroup.commutator_mono le_rfl hNε
     have hcardN : Nat.card ↥⁅Uloc h.le L α', N⁆ = Fintype.card F ^ 2 := by
       rw [heq]; exact card_uloc_inf_centralizer_typeII h hφ hC hc' hII'
-    have hfinS : Finite ↥(stab (puAmalgam h.le) α') := finite_stab h hα'
+    have hfinS : Finite ↥(stab (puAmalgam h.le) α') := S310.finite_stab_of_isMVtx h hα'
     have hUε : ⁅Uloc h.le L α', Qv (puAmalgam h.le) ε⁆ ≤ Uloc h.le L α' :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp ((qv_le_stab_of_adj _ hα'ε.symm).trans
-        (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'))
+        (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'))
     have hfinT : Finite ↥⁅Uloc h.le L α', Qv (puAmalgam h.le) ε⁆ :=
       Finite.of_injective _ (Subgroup.inclusion_injective
         (hUε.trans (puTrans_le_stab h.le _ α')))
@@ -176,7 +165,7 @@ theorem commutator_zm_qv_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((zm_le_stab_of_isCritical _ h20 hb0 hc).trans
-        (stab_le_normalizer_centerOf_vv h α)) |>.trans' (by rw [Subgroup.commutator_comm])
+        (S34F.stab_le_normalizer_centerOf h α)) |>.trans' (by rw [Subgroup.commutator_comm])
 
 theorem commutator_vv_inf_qv_le_centerOf (hb4 : critDist (puAmalgam h.le) = 4)
     {α δ : Vtx (puAmalgam h.le)} (hc : IsCritical (puAmalgam h.le) α δ)
@@ -350,7 +339,7 @@ theorem commutator_critGen_le (hb4 : critDist (puAmalgam h.le) = 4)
   · rw [← iSup_subtype' (f := fun δ (_ : δ ∈ {δ : Vtx (puAmalgam h.le) |
       IsCritical (puAmalgam h.le) α δ ∧ geo (puAmalgam h.le) α δ 2 = γ}) =>
         ZM (puAmalgam h.le) δ), ← critGen]
-    exact hWs.trans (stab_le_normalizer_centerOf_vv h α)
+    exact hWs.trans (S34F.stab_le_normalizer_centerOf h α)
 
 omit hφ hC in
 theorem sq_mem_commutator_vv (hb0 : 0 < critDist (puAmalgam h.le)) {γ : Vtx (puAmalgam h.le)}
@@ -427,8 +416,8 @@ theorem exists_offender_centerOf (h39 : S39) (h43 : S43) (hmin : PUMin M T L)
   have hcomα : ∀ a ∈ Vv (puAmalgam h.le) α, ∀ b ∈ Vv (puAmalgam h.le) α, ⁅a, b⁆ ∈ Qv _ γ :=
     fun a ha b hb' => centerOf_vv_le_qv h20 hC hb hc.1 hγ hd
       (h39 G M T L h hb4 hfull α hc.1 (Subgroup.commutator_mem_commutator ha hb'))
-  have hfinα := finite_stab h hc.1
-  have hfinγ := finite_stab h hγ
+  have hfinα := S310.finite_stab_of_isMVtx h hc.1
+  have hfinγ := S310.finite_stab_of_isMVtx h hγ
   have hβs : Qv (puAmalgam h.le) β ≤ stab _ α := qv_le_stab_of_adj _ hαβ.symm
   have hβs' : Qv (puAmalgam h.le) β ≤ stab _ γ := qv_le_stab_of_adj _ hβγ
   have hVγβ : Vv (puAmalgam h.le) γ ≤ Qv _ β :=
@@ -476,7 +465,7 @@ theorem false_of_offender_centerOf (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGr
   have hb0 : 0 < critDist (puAmalgam h.le) := by omega
   obtain ⟨n, hF⟩ := hφ.1
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hx
-  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := finite_stab h hx
+  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hx
   have hVs : Vv (puAmalgam h.le) x ≤ stab _ x := (vv_le_qv h hb hx).trans (qv_le_stab _ x)
   have hfinV : Finite ↥(Vv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hVs)
@@ -487,8 +476,8 @@ theorem false_of_offender_centerOf (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGr
   have hK's : K' ≤ stab (puAmalgam h.le) x := hK'V.trans hVs
   have hVn := stab_le_normalizer_vv h x
   have hK'n : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (K' : Set _) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
-    rw [hK'def, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hVn hg)]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+    rw [hK'def, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)]
   have hfinKQ : Finite ↥(K' ⊔ Qv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le hK's (qv_le_stab _ x)))
   have hLK : ⁅K', Ltil h.le L x⁆ ≤ ⊥ := by
@@ -581,7 +570,7 @@ theorem not_centerOf_le_bloc_of_smul {α y : Vtx (puAmalgam h.le)} (hα : IsMVtx
     ¬ centerOf (Vv (puAmalgam h.le) y) ≤ Bloc h.le L y := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ hα hy
   rw [show Vv (puAmalgam h.le) (g • α) = Vi _ (g • α) 2 from rfl, vi_smul,
-    PU.centerOf_map (MulAut.conj g).injective, bloc_smul h g α, map_conj_le_map_conj_iff]
+    AGLEmbedding.KFactProofs.Sp48.centerOf_map (MulAut.conj g).injective, bloc_smul h g α, map_conj_le_map_conj_iff]
   exact hN
 
 omit hφ in
@@ -624,7 +613,7 @@ theorem commutator_commutator_zm_eq_bot (hb4 : critDist (puAmalgam h.le) = 4)
         Zv (puAmalgam h.le) x) μ (show _ ≤ 2 by omega) le_rfl
     rwa [zv_of_isMVtx _ hμM] at this
   have hZs : ZM (puAmalgam h.le) α' ≤ stab _ α := zm_le_stab_of_isCritical _ h20 hb0 hc
-  have hNn := stab_le_normalizer_centerOf_vv h α
+  have hNn := S34F.stab_le_normalizer_centerOf h α
   have hμγ : ¬ ZM (puAmalgam h.le) μ ≤ Qv _ γ := by
     intro hle
     apply hnorm
@@ -687,7 +676,7 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
   set N := centerOf (Vv (puAmalgam h.le) α) with hNdef
   have hVs : Vv (puAmalgam h.le) α ≤ stab _ α := (vv_le_qv h hb hα).trans (qv_le_stab _ α)
   have hVn := stab_le_normalizer_vv h α
-  have hNn := stab_le_normalizer_centerOf_vv h α
+  have hNn := S34F.stab_le_normalizer_centerOf h α
   have hDn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (Dloc h.le L α : Set _) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) α
   have hZs : ZM (puAmalgam h.le) α' ≤ stab _ α := zm_le_stab_of_isCritical _ h20 hb0 hc
@@ -723,7 +712,7 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
         exact hno ⟨_, hμ0, h'⟩
       have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
       rwa [Subgroup.map_commutator, ← zm_smul, smul_inv_smul,
-        map_conj_eq_of_mem_normalizer (hVn hg), map_conj_eq_of_mem_normalizer (hDn hg)] at h2
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg), LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hDn hg)] at h2
     have hVD : Vv (puAmalgam h.le) α ≤ Subgroup.normalizer (Dloc h.le L α : Set _) :=
       hVs.trans hDn
     have hsub : Vv (puAmalgam h.le) α ≤ vvPerp (X := puAmalgam h.le) α (Dloc h.le L α) := by
@@ -756,9 +745,9 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
     (le_inf (hβμs.trans (stab_le_normalizer_zm _ μ)) (hβs.trans hNn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hTX₂ : Qv (puAmalgam h.le) β ≤ Subgroup.normalizer (X₂ : Set _) := by
-    refine le_normalizer_of_map_conj_le fun t ht => ?_
-    rw [hX₂, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
-      (hβμs.trans (stab_le_normalizer_zm _ μ) ht), map_conj_eq_of_mem_normalizer (hVn (hβs ht))]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => ?_
+    rw [hX₂, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+      (hβμs.trans (stab_le_normalizer_zm _ μ) ht), LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn (hβs ht))]
   have hgen : stab (puAmalgam h.le) α =
       (⨆ g ∈ stab (puAmalgam h.le) α, (ZM _ α').map (MulAut.conj g).toMonoidHom) ⊔
         Qv _ β := by
@@ -775,11 +764,11 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
   have hX₁g : ∀ g ∈ stab (puAmalgam h.le) α,
       X₁.map (MulAut.conj g).toMonoidHom = ZM (puAmalgam h.le) (g • μ) ⊔ N := by
     intro g hg
-    rw [hX₁, Subgroup.map_sup, ← zm_smul, map_conj_eq_of_mem_normalizer (hNn hg)]
+    rw [hX₁, Subgroup.map_sup, ← zm_smul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNn hg)]
   have hX₂g : ∀ g ∈ stab (puAmalgam h.le) α,
       X₂.map (MulAut.conj g).toMonoidHom = ⁅ZM (puAmalgam h.le) (g • μ), Vv _ α⁆ := by
     intro g hg
-    rw [hX₂, Subgroup.map_commutator, ← zm_smul, map_conj_eq_of_mem_normalizer (hVn hg)]
+    rw [hX₂, Subgroup.map_commutator, ← zm_smul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)]
   have hcore : ∀ g ∈ stab (puAmalgam h.le) α,
       ¬ ZM (puAmalgam h.le) α' ≤ Subgroup.normalizer ((X₁.map (MulAut.conj g).toMonoidHom :
         Subgroup _) : Set _) → ⁅X₂.map (MulAut.conj g).toMonoidHom, ZM _ α'⁆ = ⊥ := by
@@ -815,7 +804,7 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
       tauto
     have h1 : ZM (puAmalgam h.le) μ ≤ Vv _ ρ ⊔ N := by
       have h0 : ZM (puAmalgam h.le) μ ≤ X₁.map (MulAut.conj g).toMonoidHom := by
-        rw [map_conj_eq_of_mem_normalizer (hX₁n hg)]; exact le_sup_left
+        rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hX₁n hg)]; exact le_sup_left
       rw [hX₁g g hg] at h0
       exact h0.trans (sup_le_sup_right (zm_le_vv_of_adj hgμ hgμM) _)
     have hρH : ¬ IsMVtx (puAmalgam h.le) ρ := by have := isMVtx_iff_of_adj _ hρ; tauto
@@ -830,7 +819,7 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
   · by_cases hX₂n : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (X₂ : Set _)
     · obtain ⟨g, hg, hng, -⟩ := ms21_vii _ hgen hTX₁ hX₁n hTX₁ hX₁n
       have hc0 := hcore g hg hng
-      rw [map_conj_eq_of_mem_normalizer (hX₂n hg)] at hc0
+      rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hX₂n hg)] at hc0
       apply hμ
       have hL := commutator_ltil_le_of_commutator_le h hfull hα hαβ (A := X₂) (B := ⊥) hX₂n
         (le_top.trans (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge) hc0.le hZβ hZQ
@@ -841,7 +830,7 @@ theorem commutator_vv_le_dloc_of_not (hb4 : critDist (puAmalgam h.le) = 4)
       exact le_dloc_of_commutator_le h hα hX₂Q (hL.trans bot_le)
     · obtain ⟨g, hg, hng, hng₂⟩ := ms21_vii _ hgen hTX₁ hX₁n hTX₂ hX₂n
       apply hng₂
-      exact le_normalizer_of_le_centralizer (by
+      exact le_normalizer_of_le_centralizer' (by
         rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
         exact hcore g hg hng)
 

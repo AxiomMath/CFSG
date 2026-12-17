@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13RecogLabel
 public import CFSG.ClassicalInvolution.Q3.Sec13RecogS
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -45,18 +47,6 @@ private abbrev e15r_commGroup {D : Subgroup G} (hab : ∀ a ∈ D, ∀ b ∈ D, 
   { (inferInstance : Group D) with
     mul_comm := fun a b => Subtype.ext (hab a a.2 b b.2) }
 
-private theorem e15r_pow_add_val {X : Type*} [Group X] {x : X} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have v0 : (0 : ZMod 2).val = 0 := rfl
-  have v1 : (1 : ZMod 2).val = 1 := rfl
-  have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-  have hcases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases hcases a with rfl | rfl <;> rcases hcases b with rfl | rfl
-  · simp [v0]
-  · simp [v0, v1]
-  · simp [v0, v1]
-  · rw [h11, v0, v1, pow_zero, pow_one, hx]
-
 omit [Finite G] in
 theorem exists_aeSplitHyp_of_points {n : ℕ} (hn : Odd n) {D H : Subgroup G}
     (hcompl : D.IsComplement' H) (hab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a)
@@ -80,7 +70,7 @@ theorem exists_aeSplitHyp_of_points {n : ℕ} (hn : Odd n) {D H : Subgroup G}
        map_mul' := fun f g => by
          simp only [toAdd_mul, Pi.add_apply]
          rw [← Finset.prod_mul_distrib]
-         exact Finset.prod_congr rfl fun i _ => e15r_pow_add_val (hpp i) _ _ }, fun f => rfl⟩
+         exact Finset.prod_congr rfl fun i _ => zpow_val_add (hpp i) _ _ }, fun f => rfl⟩
   obtain ⟨β, hβ⟩ : ∃ β : Multiplicative (Fin n → ZMod 2) →* G, ∀ f, β f = (B f : G) :=
     ⟨D.subtype.comp B, fun f => rfl⟩
   have v0 : (0 : ZMod 2).val = 0 := rfl

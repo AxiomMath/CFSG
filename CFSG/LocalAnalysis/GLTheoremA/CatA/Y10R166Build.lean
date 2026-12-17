@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Glue
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem inf_centralizer_eq_zpowers_of_le_sup {K : Type} [Group K] {B J S : Subgr
       Subgroup.mem_centralizer_singleton_iff.1 (hJx (hSJ hs))
   refine le_antisymm ?_ (Subgroup.zpowers_le.2 ⟨hx, hxS⟩)
   rintro b ⟨hbB, hbS⟩
-  obtain ⟨j, hjJ, k, rfl⟩ := exists_mul_zpow_eq_of_mem_sup_zpowers hxJ (hBJ hbB)
+  obtain ⟨j, hjJ, k, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hxJ (hBJ hbB)
   have hxB : x ^ k ∈ B := Subgroup.zpow_mem B hx k
   have hjB : j ∈ B := by
     have h := Subgroup.mul_mem B hbB (Subgroup.inv_mem B hxB)

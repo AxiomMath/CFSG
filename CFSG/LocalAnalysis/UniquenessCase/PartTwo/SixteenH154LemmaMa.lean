@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,49 +29,18 @@ structure s16h_MixedCfg {G : Type} [Group G] (M B₀ Y Z₁ : Subgroup G) (x : G
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma s16h_mixed_conj_eq_self {K : Subgroup G} {g : G}
-    (h : ∀ z ∈ K, g * z = z * g) {z : G} (hz : z ∈ K) :
-    g * z * g⁻¹ = z := by
-  rw [h z hz]
-  group
-
-omit [Finite G] in
-private lemma s16h_mixed_map_conj_eq_of_centralizes {K : Subgroup G} {g : G}
-    (h : ∀ z ∈ K, g * z = z * g) : K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · intro z hz
-    obtain ⟨z', hz', hz'eq⟩ := Subgroup.mem_map.mp hz
-    rw [← hz'eq]
-    change g * z' * g⁻¹ ∈ K
-    rw [s16h_mixed_conj_eq_self h hz']
-    exact hz'
-  · intro z hz
-    refine Subgroup.mem_map.mpr ⟨z, hz, ?_⟩
-    change g * z * g⁻¹ = z
-    exact s16h_mixed_conj_eq_self h hz
-
-omit [Finite G] in
-private lemma s16h_mixed_Z₁_le {M B₀ Y Z₁ : Subgroup G} {x : G}
+public lemma s16h_mixed_Z₁_le {M B₀ Y Z₁ : Subgroup G} {x : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) : Z₁ ≤ Y := by
   rw [hB.sup]; exact le_sup_left
 
 omit [Finite G] in
-private lemma s16h_mixed_Z₂_le {M B₀ Y Z₁ : Subgroup G} {x : G}
+public lemma s16h_mixed_Z₂_le {M B₀ Y Z₁ : Subgroup G} {x : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) :
     Z₁.map (MulAut.conj x).toMonoidHom ≤ Y := by
   rw [hB.sup]; exact le_sup_right
 
 omit [Finite G] in
-private lemma s16h_mixed_Z₂_ne_Z₁ {Z₁ : Subgroup G} {x e : G}
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    Z₁.map (MulAut.conj x).toMonoidHom ≠ Z₁ := by
-  intro h
-  obtain ⟨z, hz, hne⟩ := heZ₂
-  exact hne (heZ₁ z (h ▸ hz))
-
-omit [Finite G] in
-private lemma s16h_mixed_Z₂_map_conj_e {M B₀ Y Z₁ : Subgroup G} {x e : G}
+public lemma s16h_mixed_Z₂_map_conj_e {M B₀ Y Z₁ : Subgroup G} {x e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M)
     (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
     (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
@@ -76,44 +48,26 @@ private lemma s16h_mixed_Z₂_map_conj_e {M B₀ Y Z₁ : Subgroup G} {x e : G}
       Z₁.map (MulAut.conj x).toMonoidHom := by
   rcases hB.perm e heM with ⟨-, h2⟩ | ⟨h1, -⟩
   · exact h2
-  · exact absurd (h1 ▸ s16h_mixed_map_conj_eq_of_centralizes heZ₁)
-      (s16h_mixed_Z₂_ne_Z₁ heZ₁ heZ₂)
+  · exact absurd (h1 ▸ map_conj_eq_of_forall_commute heZ₁)
+      (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂)
 
 omit [Finite G] in
-private lemma s16h_mixed_Z₂_map_conj_x {M B₀ Y Z₁ : Subgroup G} {x e : G}
+public lemma s16h_mixed_Z₂_map_conj_x {M B₀ Y Z₁ : Subgroup G} {x e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x)
     (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
     (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
     (Z₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom = Z₁ := by
   rcases hB.perm x hB.mem with ⟨h1, -⟩ | ⟨-, h2⟩
-  · exact absurd h1 (s16h_mixed_Z₂_ne_Z₁ heZ₁ heZ₂)
+  · exact absurd h1 (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂)
   · exact h2
 
 omit [Finite G] in
-private lemma s16h_mixed_f_mem_M {M B₀ Y Z₁ : Subgroup G} {x e : G}
+public lemma s16h_mixed_f_mem_M {M B₀ Y Z₁ : Subgroup G} {x e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M) : x * e * x⁻¹ ∈ M :=
   M.mul_mem (M.mul_mem hB.mem heM) (M.inv_mem hB.mem)
 
 omit [Finite G] in
-private lemma s16h_mixed_f_pow {x e : G} {q : ℕ} (heq : e ^ q = 1) :
-    (x * e * x⁻¹) ^ q = 1 := by
-  have h : ((MulAut.conj x).toMonoidHom e) ^ q = 1 := by
-    rw [← map_pow, heq, map_one]
-  simpa using h
-
-omit [Finite G] in
-private lemma s16h_mixed_f_centralizes_Z₂ {Z₁ : Subgroup G} {x e : G}
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e) :
-    ∀ z ∈ Z₁.map (MulAut.conj x).toMonoidHom,
-      (x * e * x⁻¹) * z = z * (x * e * x⁻¹) := by
-  intro z hz
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  change (MulAut.conj x).toMonoidHom e * (MulAut.conj x).toMonoidHom z' =
-    (MulAut.conj x).toMonoidHom z' * (MulAut.conj x).toMonoidHom e
-  rw [← map_mul, heZ₁ z' hz', map_mul]
-
-omit [Finite G] in
-private lemma s16h_mixed_f_moves_Z₁ {M B₀ Y Z₁ : Subgroup G} {x e : G}
+public lemma s16h_mixed_f_moves_Z₁ {M B₀ Y Z₁ : Subgroup G} {x e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x)
     (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
     (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
@@ -138,7 +92,7 @@ private lemma s16h_mixed_f_moves_Z₁ {M B₀ Y Z₁ : Subgroup G} {x e : G}
       _ = z₂ * e := by rw [hconj]
 
 omit [Finite G] in
-private lemma s16h_mixed_f_mem_B₀ {M B₀ Y Z₁ : Subgroup G} {x e : G}
+public lemma s16h_mixed_f_mem_B₀ {M B₀ Y Z₁ : Subgroup G} {x e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M)
     (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
     (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
@@ -149,10 +103,10 @@ private lemma s16h_mixed_f_mem_B₀ {M B₀ Y Z₁ : Subgroup G} {x e : G}
   · exfalso
     have hZ₂f : (Z₁.map (MulAut.conj x).toMonoidHom).map
         (MulAut.conj (x * e * x⁻¹)).toMonoidHom = Z₁.map (MulAut.conj x).toMonoidHom :=
-      s16h_mixed_map_conj_eq_of_centralizes
-        (K := Z₁.map (MulAut.conj x).toMonoidHom) (g := x * e * x⁻¹)
-        (s16h_mixed_f_centralizes_Z₂ (x := x) heZ₁)
-    exact (s16h_mixed_Z₂_ne_Z₁ heZ₁ heZ₂) (h2.symm.trans hZ₂f).symm
+      map_conj_eq_of_forall_commute
+        (K := Z₁.map (MulAut.conj x).toMonoidHom) (a := x * e * x⁻¹)
+        (s16h_mb_f_centralizes_Z₂ (x := x) heZ₁)
+    exact (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂) (h2.symm.trans hZ₂f).symm
 
 
 theorem s16h_mixed_card_ge_eight {M B₀ Y Z₁ : Subgroup G} {x : G}
@@ -199,7 +153,7 @@ theorem s16h_mixed_card_ge_eight {M B₀ Y Z₁ : Subgroup G} {x : G}
     have hZY : Z₁.map (MulAut.conj x).toMonoidHom = Y :=
       Subgroup.eq_of_le_of_card_ge hZ₂Y (by omega)
     have hZ₁Y' : Z₁ = Y := Subgroup.eq_of_le_of_card_ge hZ₁Y (by omega)
-    exact s16h_mixed_Z₂_ne_Z₁ heZ₁ heZ₂ (hZY.trans hZ₁Y'.symm)
+    exact s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂ (hZY.trans hZ₁Y'.symm)
   · norm_num at hn
     have heZ₂' := heZ₂
     obtain ⟨z₀, hz₀, hne₀⟩ := heZ₂'
@@ -254,7 +208,7 @@ theorem s16h_mixed_card_ge_eight {M B₀ Y Z₁ : Subgroup G} {x : G}
     have hZ₁eq : Z₁ = Y := by
       rw [← s16h_mixed_Z₂_map_conj_x hB heZ₁ heZ₂, hZY]
       exact hYx
-    exact s16h_mixed_Z₂_ne_Z₁ heZ₁ heZ₂ (hZY.trans hZ₁eq.symm)
+    exact s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂ (hZY.trans hZ₁eq.symm)
 
 private lemma s16h_mixed_conj_kek_normalizes {M B₀ Y Z₁ : Subgroup G} {x k e : G}
     (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M)
@@ -312,7 +266,7 @@ theorem s16h_mixed_stab_of_two_group {M B₀ Y Z₁ : Subgroup G} {x : G}
       Subgroup.mem_normalizer_iff_map_conj_eq.mpr hκZ₁
     have he_inv_N : e⁻¹ ∈ normalizer (Z₁ : Set G) := by
       have heN : e ∈ normalizer (Z₁ : Set G) :=
-        Subgroup.mem_normalizer_iff_map_conj_eq.mpr (s16h_mixed_map_conj_eq_of_centralizes heZ₁)
+        Subgroup.mem_normalizer_iff_map_conj_eq.mpr (map_conj_eq_of_forall_commute heZ₁)
       exact (normalizer (Z₁ : Set G)).inv_mem heN
     have hc₀N : k * e * k⁻¹ * e⁻¹ ∈ normalizer (Z₁ : Set G) :=
       (normalizer (Z₁ : Set G)).mul_mem hκN he_inv_N
@@ -436,7 +390,7 @@ theorem s16h_mixed_two_reduced {M B₀ Y Z₁ : Subgroup G} {x : G}
         = z₁ * (x * e * x⁻¹) * (x * e * x⁻¹)⁻¹ := by rw [← hcomm]
       _ = z₁ := by group
   have hfqC : (x * e * x⁻¹) ^ q ∈ centralizer (Z₁ : Set G) := by
-    rw [s16h_mixed_f_pow heq]
+    rw [s16h_mb_f_pow heq]
     exact Subgroup.one_mem _
   have hKZ₁ : K ≤ centralizer (Z₁ : Set G) :=
     hc K hKB (fun g hg k hk => hKn g (hB.B₀le hg) k hk)

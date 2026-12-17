@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.CoprimeActions.AbelianCoprimeWeightSpaceDecomposition
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,7 +165,7 @@ theorem pow_le_card_of_fixedFree {ℓ : ℕ} (hℓ : ℓ.Prime) {V : Type*} [Gro
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have hVp : IsPGroup ℓ V := fun v => ⟨1, by simpa using hpow v⟩
   obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp hVp
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hd
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hd
   let : Module (ZMod ℓ) (Fin d → ZMod ℓ) :=
     Pi.Function.module (Fin d) (ZMod ℓ) (ZMod ℓ)
   let φ : MulAut V ≃* GL (Fin d) (ZMod ℓ) := CFSG.SectionRank.Ccomm.elemAutEquivGL e

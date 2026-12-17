@@ -10,122 +10,13 @@ public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.A318Excl
-
-private theorem pow_two_eq_of_mul_odd {a b x y : ℕ} (hx : Odd x) (hy : Odd y)
-    (h : 2 ^ a * x = 2 ^ b * y) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exfalso
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : x = 2 ^ (c + 1) * y := by
-      apply Nat.eq_of_mul_eq_mul_left (show 0 < 2 ^ a by positivity)
-      rw [h]; ring
-    have h3 : x = 2 * (2 ^ c * y) := by rw [h2]; ring
-    have := Nat.odd_iff.mp hx
-    omega
-  · exact hab
-  · exfalso
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : y = 2 ^ (c + 1) * x := by
-      apply Nat.eq_of_mul_eq_mul_left (show 0 < 2 ^ b by positivity)
-      rw [← h]; ring
-    have h3 : y = 2 * (2 ^ c * x) := by rw [h2]; ring
-    have := Nat.odd_iff.mp hy
-    omega
-
-private theorem two_adic_aux {t j A W : ℕ} (hA : Odd A) (ht : 1 ≤ t)
-    (hW : W = t ^ 2 * (t + 1) ∨ W = t * (t + 1) ^ 2) (h : 2 ^ (j + 3) ∣ A * (8 * W)) :
-    2 ^ (j + 2) ≤ (2 * t + 2) ^ 2 := by
-  have hcop : Nat.Coprime (2 ^ (j + 3)) A :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hA)
-  have h1 : 2 ^ (j + 3) ∣ 8 * W := hcop.dvd_of_dvd_mul_left h
-  have h2 : 2 ^ j ∣ W := by
-    have : 8 * 2 ^ j ∣ 8 * W := by
-      have e : 2 ^ (j + 3) = 8 * 2 ^ j := by rw [pow_add]; ring
-      rwa [e] at h1
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
-  have hjpos : 0 < 2 ^ j := by positivity
-  have e4 : 2 ^ (j + 2) = 4 * 2 ^ j := by rw [pow_add]; ring
-  rcases Nat.even_or_odd t with he | ho
-  ·
-    have hodd : Odd (t + 1) := he.add_one
-    have hc1 : Nat.Coprime (2 ^ j) (t + 1) := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
-    have hc2 : Nat.Coprime (2 ^ j) ((t + 1) ^ 2) := Nat.Coprime.pow_right _ hc1
-    rcases hW with rfl | rfl
-    · have h3 : 2 ^ j ∣ t ^ 2 := hc1.dvd_of_dvd_mul_right h2
-      have h4 : 2 ^ j ≤ t ^ 2 := Nat.le_of_dvd (by positivity) h3
-      rw [e4]
-      nlinarith
-    · have h3 : 2 ^ j ∣ t := hc2.dvd_of_dvd_mul_right h2
-      have h4 : 2 ^ j ≤ t := Nat.le_of_dvd (by omega) h3
-      rw [e4]
-      nlinarith
-  ·
-    have hc1 : Nat.Coprime (2 ^ j) t := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr ho)
-    have hc2 : Nat.Coprime (2 ^ j) (t ^ 2) := Nat.Coprime.pow_right _ hc1
-    rcases hW with rfl | rfl
-    · have h3 : 2 ^ j ∣ t + 1 := hc2.dvd_of_dvd_mul_left h2
-      have h4 : 2 ^ j ≤ t + 1 := Nat.le_of_dvd (by omega) h3
-      rw [e4]
-      nlinarith
-    · have h3 : 2 ^ j ∣ (t + 1) ^ 2 := hc1.dvd_of_dvd_mul_left h2
-      have h4 : 2 ^ j ≤ (t + 1) ^ 2 := Nat.le_of_dvd (by positivity) h3
-      rw [e4]
-      nlinarith
-
-private theorem odd_L3_bound {t j d T : ℕ} (ht : 1 ≤ t) (hT : 2 ^ (j + 3) ∣ T)
-    (h : (2 * t + 1) ^ 3 * (((2 * t + 1) ^ 2 - 1) * ((2 * t + 1) ^ 3 - 1)) = d * T) :
-    2 ^ (j + 2) ≤ (2 * t + 2) ^ 2 := by
-  have e1 : (2 * t + 1) ^ 2 - 1 = 4 * t * (t + 1) := by
-    apply Nat.sub_eq_of_eq_add; ring
-  have e2 : (2 * t + 1) ^ 3 - 1 = 2 * t * ((2 * t + 1) ^ 2 + (2 * t + 1) + 1) := by
-    apply Nat.sub_eq_of_eq_add; ring
-  have hA : Odd ((2 * t + 1) ^ 3 * ((2 * t + 1) ^ 2 + (2 * t + 1) + 1)) := by
-    refine Odd.mul (Odd.pow ⟨t, rfl⟩) ⟨2 * t ^ 2 + 3 * t + 1, by ring⟩
-  have hN : 2 ^ (j + 3) ∣ ((2 * t + 1) ^ 3 * ((2 * t + 1) ^ 2 + (2 * t + 1) + 1)) *
-      (8 * (t ^ 2 * (t + 1))) := by
-    have : ((2 * t + 1) ^ 3 * ((2 * t + 1) ^ 2 + (2 * t + 1) + 1)) * (8 * (t ^ 2 * (t + 1))) =
-        d * T := by
-      rw [← h, e1, e2]; ring
-    rw [this]
-    exact Dvd.dvd.mul_left hT d
-  exact two_adic_aux hA ht (Or.inl rfl) hN
-
-private theorem odd_U3_bound {t j d T : ℕ} (ht : 1 ≤ t) (hT : 2 ^ (j + 3) ∣ T)
-    (h : (2 * t + 1) ^ 3 * (((2 * t + 1) ^ 2 - 1) * ((2 * t + 1) ^ 3 + 1)) = d * T) :
-    2 ^ (j + 2) ≤ (2 * t + 2) ^ 2 := by
-  have e1 : (2 * t + 1) ^ 2 - 1 = 4 * t * (t + 1) := by
-    apply Nat.sub_eq_of_eq_add; ring
-  have hA : Odd ((2 * t + 1) ^ 3 * (4 * t ^ 2 + 2 * t + 1)) := by
-    refine Odd.mul (Odd.pow ⟨t, rfl⟩) ⟨2 * t ^ 2 + t, by ring⟩
-  have hN : 2 ^ (j + 3) ∣ ((2 * t + 1) ^ 3 * (4 * t ^ 2 + 2 * t + 1)) *
-      (8 * (t * (t + 1) ^ 2)) := by
-    have : ((2 * t + 1) ^ 3 * (4 * t ^ 2 + 2 * t + 1)) * (8 * (t * (t + 1) ^ 2)) =
-        d * T := by
-      rw [← h, e1]; ring
-    rw [this]
-    exact Dvd.dvd.mul_left hT d
-  exact two_adic_aux hA ht (Or.inr rfl) hN
-
-private theorem pow_eight_le_four_mul {Q : ℕ} (hQ : 2 ≤ Q) :
-    Q ^ 8 ≤ 4 * (Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1))) := by
-  have h1 : Q ^ 2 ≤ 2 * (Q ^ 2 - 1) := by
-    have : 4 ≤ Q ^ 2 := by nlinarith
-    omega
-  have h2 : Q ^ 3 ≤ 2 * (Q ^ 3 - 1) := by
-    have : 8 ≤ Q ^ 3 := by nlinarith [Nat.pow_le_pow_left hQ 3]
-    omega
-  have h3 : Q ^ 2 * Q ^ 3 ≤ (2 * (Q ^ 2 - 1)) * (2 * (Q ^ 3 - 1)) := Nat.mul_le_mul h1 h2
-  calc Q ^ 8 = Q ^ 3 * (Q ^ 2 * Q ^ 3) := by ring
-    _ ≤ Q ^ 3 * ((2 * (Q ^ 2 - 1)) * (2 * (Q ^ 3 - 1))) := Nat.mul_le_mul_left _ h3
-    _ = 4 * (Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1))) := by ring
-
-private theorem N_L_le_N_U (Q : ℕ) :
-    Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) :=
-  Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
 
 private theorem big_S {y Q : ℕ} (hy : 16 ≤ y) (hQ : 3 ≤ Q) (h : y ^ 2 ≤ 2 * (Q + 1) ^ 2) :
     3 * (y ^ 2 * ((y - 1) * (y ^ 2 - 1))) < Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) := by
@@ -133,7 +24,7 @@ private theorem big_S {y Q : ℕ} (hy : 16 ≤ y) (hQ : 3 ≤ Q) (h : y ^ 2 ≤ 
     by_contra hcon
     push Not at hcon
     nlinarith
-  have h8 := pow_eight_le_four_mul (Q := Q) (by omega)
+  have h8 := pow_eight_le_four_mul_N_plus (Q := Q) (by omega)
   have h9 : y ^ 8 ≤ 256 * Q ^ 8 := by
     calc y ^ 8 ≤ (2 * Q) ^ 8 := Nat.pow_le_pow_left hQy 8
       _ = 256 * Q ^ 8 := by ring
@@ -161,7 +52,7 @@ private theorem big_G {y Q : ℕ} (hy : 16 ≤ y) (hQ : 3 ≤ Q) (h : y ^ 3 ≤ 
       omega
     have h3 : 2 * y ^ 2 < y ^ 3 := by nlinarith
     omega
-  have h8 := pow_eight_le_four_mul (Q := Q) (by omega)
+  have h8 := pow_eight_le_four_mul_N_plus (Q := Q) (by omega)
   have h9 : y ^ 8 ≤ Q ^ 8 := Nat.pow_le_pow_left hQy 8
   have hT : y ^ 3 * ((y ^ 3 - 1) * (y - 1)) ≤ y ^ 7 := by
     calc y ^ 3 * ((y ^ 3 - 1) * (y - 1)) ≤ y ^ 3 * (y ^ 3 * y) :=
@@ -176,10 +67,6 @@ private theorem big_G {y Q : ℕ} (hy : 16 ≤ y) (hQ : 3 ≤ Q) (h : y ^ 3 ≤ 
 private theorem sq_pow_two_pow_eq (n j : ℕ) (hj : 4 * n = j + 3) : (2 ^ (2 * n)) ^ 2 = 2 ^ (j + 3) := by
   rw [← pow_mul, ← hj]; congr 1; ring
 
-private theorem sixteen_le_two_pow_two_mul {n : ℕ} (hn : 2 ≤ n) : 16 ≤ 2 ^ (2 * n) := by
-  calc 16 = 2 ^ 4 := by norm_num
-    _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
-
 private theorem two_pow_succ_le {j a : ℕ} (h : 2 ^ (j + 2) ≤ a ^ 2) : 2 ^ (j + 3) ≤ 2 * a ^ 2 := by
   have : 2 ^ (j + 3) = 2 * 2 ^ (j + 2) := by rw [pow_succ]; ring
   omega
@@ -193,7 +80,7 @@ private theorem no_psl3_sp4_odd {t n d : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) (hd 
   have hdvd : 2 ^ (j + 3) ∣
       (2 ^ (2 * n)) ^ 2 * ((2 ^ (2 * n) - 1) * ((2 ^ (2 * n)) ^ 2 - 1)) := by
     rw [hy]; exact Dvd.intro _ rfl
-  have h1 := odd_L3_bound ht hdvd h
+  have h1 := S1421QA20.odd_N_plus_bound ht hdvd h
   have h2 : (2 ^ (2 * n)) ^ 2 ≤ 2 * (2 * t + 1 + 1) ^ 2 := by
     rw [hy]; exact two_pow_succ_le h1
   have hb := big_S (sixteen_le_two_pow_two_mul hn) (by omega) h2
@@ -211,14 +98,14 @@ private theorem no_psu3_sp4_odd {t n d : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) (hd 
   have hdvd : 2 ^ (j + 3) ∣
       (2 ^ (2 * n)) ^ 2 * ((2 ^ (2 * n) - 1) * ((2 ^ (2 * n)) ^ 2 - 1)) := by
     rw [hy]; exact Dvd.intro _ rfl
-  have h1 := odd_U3_bound ht hdvd h
+  have h1 := S1421QA20.odd_N_minus_bound ht hdvd h
   have h2 : (2 ^ (2 * n)) ^ 2 ≤ 2 * (2 * t + 1 + 1) ^ 2 := by
     rw [hy]; exact two_pow_succ_le h1
   have hb := big_S (sixteen_le_two_pow_two_mul hn) (by omega) h2
   have h3 : d * ((2 ^ (2 * n)) ^ 2 * ((2 ^ (2 * n) - 1) * ((2 ^ (2 * n)) ^ 2 - 1))) ≤
       3 * ((2 ^ (2 * n)) ^ 2 * ((2 ^ (2 * n) - 1) * ((2 ^ (2 * n)) ^ 2 - 1))) :=
     Nat.mul_le_mul_right _ hd
-  have h4 := N_L_le_N_U (2 * t + 1)
+  have h4 := N_plus_le_N_minus (2 * t + 1)
   omega
 
 private theorem cube_pow_two_pow_eq (n j : ℕ) (hj : 6 * n = j + 3) : (2 ^ (2 * n)) ^ 3 = 2 ^ (j + 3) := by
@@ -233,7 +120,7 @@ private theorem no_psl3_g2_odd {t n d : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) (hd :
   have hdvd : 2 ^ (j + 3) ∣
       (2 ^ (2 * n)) ^ 3 * (((2 ^ (2 * n)) ^ 3 - 1) * (2 ^ (2 * n) - 1)) := by
     rw [hy]; exact Dvd.intro _ rfl
-  have h1 := odd_L3_bound ht hdvd h
+  have h1 := S1421QA20.odd_N_plus_bound ht hdvd h
   have h2 : (2 ^ (2 * n)) ^ 3 ≤ 2 * (2 * t + 1 + 1) ^ 2 := by
     rw [hy]; exact two_pow_succ_le h1
   have hb := big_G (sixteen_le_two_pow_two_mul hn) (by omega) h2
@@ -251,37 +138,21 @@ private theorem no_psu3_g2_odd {t n d : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) (hd :
   have hdvd : 2 ^ (j + 3) ∣
       (2 ^ (2 * n)) ^ 3 * (((2 ^ (2 * n)) ^ 3 - 1) * (2 ^ (2 * n) - 1)) := by
     rw [hy]; exact Dvd.intro _ rfl
-  have h1 := odd_U3_bound ht hdvd h
+  have h1 := S1421QA20.odd_N_minus_bound ht hdvd h
   have h2 : (2 ^ (2 * n)) ^ 3 ≤ 2 * (2 * t + 1 + 1) ^ 2 := by
     rw [hy]; exact two_pow_succ_le h1
   have hb := big_G (sixteen_le_two_pow_two_mul hn) (by omega) h2
   have h3 : d * ((2 ^ (2 * n)) ^ 3 * (((2 ^ (2 * n)) ^ 3 - 1) * (2 ^ (2 * n) - 1))) ≤
       3 * ((2 ^ (2 * n)) ^ 3 * (((2 ^ (2 * n)) ^ 3 - 1) * (2 ^ (2 * n) - 1))) :=
     Nat.mul_le_mul_right _ hd
-  have h4 := N_L_le_N_U (2 * t + 1)
+  have h4 := N_plus_le_N_minus (2 * t + 1)
   omega
-
-private theorem odd_two_pow_sub_one' {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ m' := Nat.one_le_two_pow
-  exact ⟨2 ^ m' - 1, by omega⟩
-
-private theorem odd_two_pow_add_one' {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m + 1) := by
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  rw [pow_succ]
-  exact ⟨2 ^ m', by ring⟩
 
 private theorem even_exp_generic {e a M m d : ℕ} (hM : Odd M) (hm : Odd m) (hd : Odd d)
     (h : (2 ^ e) ^ 3 * M = d * (2 ^ a * m)) : 3 * e = a := by
   have e1 : (2 ^ e) ^ 3 = 2 ^ (3 * e) := by rw [← pow_mul, mul_comm]
   rw [e1] at h
-  exact pow_two_eq_of_mul_odd hM (hd.mul hm) (by rw [h]; ring)
-
-private theorem odd_gcd_three (m : ℕ) : Odd (Nat.gcd 3 m) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (Nat.gcd_dvd_left 3 m) with h | h <;> rw [h]
-  · exact odd_one
-  · exact ⟨1, by norm_num⟩
+  exact eq_of_pow_mul_odd hM (hd.mul hm) (by rw [h]; ring)
 
 private theorem gcd_three_sub_eq (m : ℕ) : Nat.gcd 3 (2 ^ (2 * m) - 1) = 3 := by
   apply Nat.gcd_eq_left
@@ -523,8 +394,6 @@ private theorem prime_pow_cases {Q : ℕ} (hQ : ∃ r e : ℕ, r.Prime ∧ 1 ≤
     obtain ⟨t, ht⟩ := hodd.pow (n := e)
     have : 3 ≤ r ^ e := le_trans hr3 (Nat.le_self_pow (by omega) r)
     exact ⟨t, by omega, ht⟩
-
-private theorem gcd_three_le (m : ℕ) : Nat.gcd 3 m ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left 3 m)
 
 theorem no_psl3_sp4 {Q n : ℕ} (hn : 2 ≤ n) (hQ : ∃ r e : ℕ, r.Prime ∧ 1 ≤ e ∧ Q = r ^ e) :
     Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) ≠

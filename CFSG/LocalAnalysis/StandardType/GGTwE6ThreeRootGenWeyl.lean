@@ -84,7 +84,7 @@ theorem exists_twE6Frame
   have hT : T ≤ torusGroup TwistTag.E6.tag (AlgebraicClosure K) := inf_le_left
   have hTcomm : IsMulCommutative T :=
     ⟨⟨fun x y => Subtype.ext
-      (CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm (hT x.2) (hT y.2))⟩⟩
+      (RankThree.Chevalley.commute_of_mem_torusGroup (hT x.2) (hT y.2))⟩⟩
   let E : Subgroup (twistedE6RootGroup K σ) := twE6Three_E p g₀ T hTcomm
   have hmem : ∀ x : twistedE6RootGroup K σ, x ∈ E ↔ x ^ p = 1 ∧
       g₀⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))

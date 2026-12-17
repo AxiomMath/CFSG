@@ -30,7 +30,7 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 theorem Zv_le_Vn_inf (hS : Sit H M S) {δ l ε : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) (hε : ε ∈ nbrs l) : Zv δ ≤ Vn δ ⊓ Vn ε :=
   le_inf (Zv_le_Vn_S5 hS hδ)
-    ((S34.Zv_le_Zv_nbr hS.glob hδ hl).trans (Zv_le_Vn (mem_nbrs_symm.mp hε)))
+    ((S34.Zv_le_Zv_nbr hS.glob hδ hl).trans (S34.Zv_le_Vn_nbr (mem_nbrs_symm.mp hε)))
 
 theorem Arc.thm (hS : Sit H M S) (hA : ArcDict H M) {δ l ε : Geo H M} (c : Ch.Chart δ)
     (hδ : vtype δ = false) (hl : l ∈ nbrs δ) (hε : ε ∈ nbrs l) (hne : ε ≠ δ) {x : G}

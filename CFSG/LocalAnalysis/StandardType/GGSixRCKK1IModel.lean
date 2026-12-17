@@ -168,7 +168,7 @@ private theorem rckK1Im_two_le_markDeg {lab : LargeEvenLabel} (hlab : LargeEvenI
     simp only [markDeg, ggSixRCKLabelRow] at hrow ⊢
     split_ifs at hrow; (first | assumption)
 
-private theorem rckK1Im_markRank_zero_of_tri {lab : LargeEvenLabel}
+public theorem rckK1Im_markRank_zero_of_tri {lab : LargeEvenLabel}
     (htri : markTag lab = .trialityD4) : markRank lab = 0 := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [markTag, markRank] at htri ⊢

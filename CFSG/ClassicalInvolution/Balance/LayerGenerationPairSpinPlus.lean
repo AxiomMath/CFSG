@@ -47,7 +47,7 @@ theorem exists_frame_of_mem_fund_plus (hn : 3 ≤ n)
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ g)
   refine ⟨((plusFrame n K hn).toFrame (rootIdxD_ne n (by omega) k₀) true (rootSignD n k₀)).map hθ,
     ?_⟩
-  rw [conjSub, map_conj_map, map_rankOne_plus hn k₀]
+  rw [conjSub, k330c_map_conj_map, map_rankOne_plus hn k₀]
   exact (La_range_eq_map_conj fun A => Frame.map_La _ hθ A).symm
 
 open CFSG.LieType.CurtisTits in
@@ -138,7 +138,7 @@ theorem commutingGeneration_plus [Finite K] (hodd : Odd (Nat.card K)) (hn3 : 3 �
       ((plusFrame n K hn3).toFrame (rootIdxD_ne n (by omega) k) true (rootSignD n k)).La.range.map
         (MulAut.conj θx).toMonoidHom := by
     show ((rankOne (plusDatum n K hn3).rootGroup k).map (MulAut.conj x).toMonoidHom).map _ = _
-    rw [map_conj_map, map_rankOne_plus hn3 k]
+    rw [k330c_map_conj_map, map_rankOne_plus hn3 k]
   have hcen : ∀ c : spinGroup (quadPlus n K),
       (∀ A : SL(2, K), spinAction (quadPlus n K) c *
         (θx * ((plusFrame n K hn3).toFrame (rootIdxD_ne n (by omega) k) true (rootSignD n k)).La A *

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS2a
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootComp
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,18 +46,18 @@ theorem eq_altSub_of_normal_quasisimple_sym {t : Perm (Fin n)} (ht : orderOf t =
       isQuasisimple_of_alt hf eK⟩
   obtain ⟨hdeg, hK⟩ := ordinary_permutation_local_component_fixed_support
     (T := ⊤) (fun _ _ => Subgroup.mem_top _) Nat.prime_two (fun _ _ => Subgroup.mem_top _)
-    (isPGroup_zpowers_of_orderOf_eq_two ht) hcomp
+    (isPGroup_zpowers_of_orderOf_two ht) hcomp
   have hset : MulAction.fixedPoints (zpowers t) (Fin n) =
       ((Finset.univ.filter fun i => t i = i : Finset (Fin n)) : Set (Fin n)) := by
     ext i
-    rw [mem_fixedPoints_zpowers_iff]
+    rw [mem_fixedPoints_zpowers]
     simp
   refine ⟨?_, ?_⟩
   · rw [hK]
     convert map_ofSubtype_alternatingGroup_eq_altSub
       (fun i => i ∈ MulAction.fixedPoints (zpowers t) (Fin n))
       (Finset.univ.filter fun i => t i = i) (fun i => by
-        rw [Finset.mem_filter, mem_fixedPoints_zpowers_iff]
+        rw [Finset.mem_filter, mem_fixedPoints_zpowers]
         simp)
   · rw [hset, Nat.card_coe_set_eq, Set.ncard_coe_finset] at hdeg
     exact hdeg
@@ -70,9 +73,9 @@ theorem normalAltIdentSym_of_five_le {f : ℕ} (hf : 5 ≤ f) : NormalAltIdentSy
   obtain ⟨hK, h5⟩ := eq_altSub_of_normal_quasisimple_sym ht hKt hKn hf eK
   refine ⟨hK, ?_⟩
   have h5' : 5 ≤ (fixFin t).card := h5
-  have h1 : Nat.card K = f.factorial / 2 := card_eq_of_equiv_alt (by omega) eK
+  have h1 : Nat.card K = f.factorial / 2 := card_of_alt (by omega) eK
   have h2 : Nat.card K = (fixFin t).card.factorial / 2 :=
-    card_eq_of_equiv_alt (by omega) ((MulEquiv.subgroupCongr hK).trans (altSubEquiv (fixFin t)))
+    card_of_alt (by omega) ((MulEquiv.subgroupCongr hK).trans (altSubEquiv (fixFin t)))
   have h3 : 2 ∣ f.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h4 : 2 ∣ (fixFin t).card.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h6 : (fixFin t).card.factorial = f.factorial := by omega

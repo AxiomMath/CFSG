@@ -14,6 +14,9 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29H
 public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Blueprint.Chevalley
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -28,42 +31,12 @@ open CFSG.StandardType.LieKnownR2.Short CFSG.ClassicalInvolution.ModelFacts
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minuscule
 open scoped commutatorElement
 
-private theorem rckp5_mem_zpowers_invol {G : Type} [Group G] {v h : G} (hv : v * v = 1)
-    (hh : h ∈ Subgroup.zpowers v) : h = 1 ∨ h = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, hv2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-private theorem rckp5_comm_of_mem_zpowers {G : Type} [Group G] {v₁ v₂ : G}
-    (h₁ : v₁ * v₁ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁) :
-    ∀ h ∈ Subgroup.zpowers v₁, h * v₂ = v₂ * h := by
-  intro h hh
-  rcases rckp5_mem_zpowers_invol h₁ hh with rfl | rfl
-  · simp
-  · exact h₁₂
-
-private theorem rckp5_mem_four {G : Type} [Group G] {v₁ v₂ g : G}
-    (h₁ : v₁ * v₁ = 1) (h₂ : v₂ * v₂ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁)
-    (hg : g ∈ Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂) :
-    g = 1 ∨ g = v₁ ∨ g = v₂ ∨ g = v₁ * v₂ := by
-  obtain ⟨h, hh, rfl | rfl⟩ :=
-    CFSG.GH74.Generic.BProg.B3.S3Sec29H.mem_sup_zpowers h₂
-      (rckp5_comm_of_mem_zpowers h₁ h₁₂) hg
-  · rcases rckp5_mem_zpowers_invol h₁ hh with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · rcases rckp5_mem_zpowers_invol h₁ hh with rfl | rfl
-    · exact Or.inr (Or.inr (Or.inl (by simp)))
-    · exact Or.inr (Or.inr (Or.inr rfl))
-
 private theorem rckp5_isElemAbelian_four {G : Type} [Group G] {v₁ v₂ : G}
     (h₁ : v₁ * v₁ = 1) (h₂ : v₂ * v₂ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁) :
     IsElemAbelian 2 (Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂) := by
   have hEA : CFSG.IsElementaryAbelian 2 ↥(Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂) :=
     CFSG.GH74.Generic.BProg.B3.S3Sec29H.isElementaryAbelian_sup_zpowers
-      (CFSG.GH74.Generic.BProg.B3.S3Sec29H.isElementaryAbelian_zpowers h₁) h₂
+      (GH74.GLS.C3.Layer1.Thm1G33.elemAbelian_zpowers h₁) h₂
       (rckp5_comm_of_mem_zpowers h₁ h₁₂)
   have := hEA
   exact ⟨hEA.toIsMulCommutative, fun x hx => CFSG.elemPow_eq_one_of_isElementaryAbelian x hx⟩
@@ -74,7 +47,7 @@ private theorem rckp5_card_four {G : Type} [Group G] {v₁ v₂ : G}
     Nat.card ↥(Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂) = 4 := by
   have hnot : v₂ ∉ Subgroup.zpowers v₁ := by
     intro h
-    rcases rckp5_mem_zpowers_invol h₁ h with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ h with h0 | h0
     · exact h₂1 h0
     · exact hne h0.symm
   have hord : orderOf v₁ = 2 := orderOf_eq_prime (by rw [sq]; exact h₁) h₁1
@@ -83,16 +56,6 @@ private theorem rckp5_card_four {G : Type} [Group G] {v₁ v₂ : G}
         CFSG.GH74.Generic.BProg.B3.S3Sec29H.card_sup_zpowers
           (H := Subgroup.zpowers v₁) h₂ hnot (rckp5_comm_of_mem_zpowers h₁ h₁₂),
     Nat.card_zpowers, hord]
-
-private theorem rckp5_conj_eq_commutator_mul {G : Type*} [Group G] (a b : G) :
-    a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  rw [commutatorElement_def]; group
-
-private theorem rckp5_coe_commutator {G : Type*} [Group G] (H : Subgroup G) (x y : H) :
-    ((⁅x, y⁆ : H) : G) = ⁅(x : G), (y : G)⁆ := by
-  change (H.subtype (⁅x, y⁆) : G) = ⁅(x : G), (y : G)⁆
-  rw [map_commutatorElement H.subtype]
-  simp only [Subgroup.subtype_apply]
 
 private abbrev rckp5_zeroF4 : Fin (Tag.rank .F4) := ⟨0, by decide⟩
 
@@ -181,16 +144,6 @@ private theorem rckp5_rootForm_highRoot_pos
   exact mul_pos
     (by exact_mod_cast symmetrizer_pos (isFiniteType_cartan .F4) rckp5_zeroF4)
     (by exact_mod_cast hγ0)
-
-private theorem rckp5_isIrreducible_cartan_F4 :
-    IsIrreducible (Tag.cartan .F4) := by
-  refine isIrreducible_of_parent (0 : Fin 4) (![0, 0, 1, 2] : Fin 4 → Fin 4) (fun j => j.val) ?_
-  intro j hj
-  fin_cases j
-  · exact (hj rfl).elim
-  · decide
-  · decide
-  · decide
 
 theorem rckIIPair_TwE6
     (n : ℕ) (_hadm : StatedLieAdmissible .twistedE6 n 2 1) : RCKIIPair .twistedE6 n := by
@@ -339,7 +292,7 @@ theorem rckIIPair_TwE6
       (show (twistedDatum (GaloisField 2 2) θ).divisible = ∅ from rfl))
     (divisibleWeylMem_of_divisible_eq_empty
       (show (twistedDatum (GaloisField 2 2) θ).divisible = ∅ from rfl))
-    rckp5_isIrreducible_cartan_F4
+    LieKnownR2.Short.isIrreducible_cartan_F4
     (fun γ hγ => isPGroup_two_twistedRootGroup θ hγ)
     (isHighestRoot_twistedE6 θ)
   obtain ⟨-, hradP, hradN, hNrad, -⟩ := hgen
@@ -355,7 +308,7 @@ theorem rckIIPair_TwE6
       (rckp5_rootForm_highRoot_pos θ rckp5_gamma (by decide +kernel)) hymem
   have hVrad : V ≤ highestRootRadical (twistedDatum (GaloisField 2 2) θ) (highRoot .F4) := by
     intro v hv
-    rcases rckp5_mem_four hx2 hy2 hxy hv with rfl | rfl | rfl | rfl
+    rcases GH74.GLS.Stage2.Local.P27.mem_sup_zpowers_invol hx2 hy2 hxy hv with rfl | rfl | rfl | rfl
     · exact Subgroup.one_mem _
     · exact hxrad
     · exact hyrad
@@ -378,7 +331,7 @@ theorem rckIIPair_TwE6
       exact hxmem
   have hcomm_zx : ⁅z, x⁆ = y := by
     apply Subtype.ext
-    rw [rckp5_coe_commutator]
+    rw [coe_commutator]
     rw [hzval, hxval]
     rw [e6Data_valid.commutator_xm_commSign (GaloisField 2 2) hαz hαθ hne_sum hroot_sum 1 1]
     simp only [rckp5_commSign_eq_one, one_mul]
@@ -407,11 +360,11 @@ theorem rckIIPair_TwE6
     · exact absurd h0 hconjel1
     · exact h0
   have hzx : z * x * z⁻¹ = x * y := by
-    rw [rckp5_conj_eq_commutator_mul, hcomm_zx]
+    rw [conj_eq_commutator_mul, hcomm_zx]
     exact hxy.symm
   refine ⟨highRoot .F4, x, V, hβmem, hβlong, hroot, hx2, hx1, hxV, hVab, hVcard, hVpCore, ?_⟩
   intro v hv hv1
-  rcases rckp5_mem_four hx2 hy2 hxy hv with rfl | rfl | rfl | rfl
+  rcases GH74.GLS.Stage2.Local.P27.mem_sup_zpowers_invol hx2 hy2 hxy hv with rfl | rfl | rfl | rfl
   · exact absurd rfl hv1
   · refine ⟨1, ?_⟩
     change (x : twistedE6Group 2 1) = (1 : twistedE6Group 2 1) * (x : twistedE6Group 2 1) *

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YD4Core
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27CD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27LD4S
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Cat
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -67,7 +68,7 @@ theorem noT_inner_om8 (hcard : Nat.card ↥Om8 = 3 ^ 5 * 716800)
   obtain ⟨hSsimp, hS360⟩ := CatB.I1431YU5.isA6_isSimpleGroup hSc
   have : IsSimpleGroup S := hSsimp
   have : Finite S := Nat.finite_of_card_ne_zero (by rw [hS360]; norm_num)
-  have : Group.IsPerfect S := isPerfect_of_simple (by rw [hS360]; norm_num)
+  have : Group.IsPerfect S := isPerfect_of_isSimpleGroup_of_card (by rw [hS360]; norm_num)
   obtain ⟨L, hLA, hLperf, φ, hφ⟩ := exists_perfect_sub f hf
   have := hLperf
   have hLH : L ≤ H := hLA.trans hA₀H

@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
 import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,11 +70,11 @@ theorem j2_maxInvariant_decomp
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (Subgroup.mem_centralizer_iff.mp hz.2 x hxP).symm
   have hCZ : conjugate (Subgroup.centralizer (Z : Set Λ)) x = Subgroup.centralizer (Z : Set Λ) :=
-    KFacts.KS14.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer hxZ)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer hxZ)
   have hconjB : ∀ y ∈ B, x⁻¹ * y * x ∈ B := fun y hy => by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hxB) y).mp hy
     simpa using this
-  have hBx : conjugate B x = B := KFacts.KS14.conjugate_eq_of_mem_normalizer hxB
+  have hBx : conjugate B x = B := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hxB
   have haB : a ∈ B := hab ▸ Subgroup.subset_closure (Set.mem_insert a {b})
   have hbB : b ∈ B := hab ▸ Subgroup.subset_closure (Set.mem_insert_of_mem a rfl)
   refine ⟨⟨T, ⟨(S₀.equivMapOfInjective (MulAut.conj x⁻¹).toMonoidHom
@@ -173,13 +174,13 @@ theorem kimg_inf_centralizer {Y₀ S : Subgroup G} (hS2 : IsPGroup 2 S) {d : ↥
         (QuotientGroup.mk' (CFSG.pCore 2 ↥Y₀) d) :=
       Subgroup.mem_centralizer_singleton_iff.mp hzC
     set N := S ⊓ CFSG.Open.pCoreOf 2 Y₀ with hN
-    have hN3 : ¬ 3 ∣ Nat.card N := Proof171.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left)
-    have hD3 := Proof171.isPGroup_zpowers_of_pow_three hd3
+    have hN3 : ¬ 3 ∣ Nat.card N := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left)
+    have hD3 := isPGroup_three_zpowers hd3
     have hNY : ∀ n ∈ N, n ∈ Y₀ := fun n hn =>
       CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀ hn.2
     have hκn : ∀ (n : G) (hn : n ∈ N),
         QuotientGroup.mk' (CFSG.pCore 2 ↥Y₀) (⟨n, hNY n hn⟩ : ↥Y₀) = 1 := fun n hn =>
-      (QuotientGroup.eq_one_iff _).mpr ((Step163Alt.mem_pCore_two_iff _).mpr hn.2)
+      (QuotientGroup.eq_one_iff _).mpr ((Quasithin.szN4_mem_pCore_iff _).mpr hn.2)
     obtain ⟨n, hnN, hfix⟩ := Sec12.exists_fixed_mem_coset hD3 hN3 (u : G) (fun e he n hn => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
       have hdk : (d : G) ^ k = ((d ^ k : ↥Y₀) : G) := by simp
@@ -235,7 +236,7 @@ theorem nonempty_imgY0_equiv_kimg {A Y₀ : Subgroup G} [(kerAO2 A Y₀).Normal]
     exact Proof17Res6.mk_inclusion_eq_iff_mk_eq _ _
   have h1 : φ₁.range = imgY0 A Y₀ X := by
     ext z
-    rw [MonoidHom.mem_range, Proof17Res6.mem_imgY0_iff' hX]
+    rw [MonoidHom.mem_range, Proof17Res6.mem_imgY0_iff hX]
     constructor
     · rintro ⟨x, rfl⟩
       exact ⟨Subgroup.inclusion hX x, x.2, rfl⟩
@@ -286,7 +287,7 @@ theorem item1717OneJ2Clause_at
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hSQ : S ∈ scriptQ A (lB A) := h.mem_qStar_two.prop.1.1
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
   have hBR : Proof17Res6.kimg Y₀ (A ⊓ L) ≤
       Subgroup.normalizer (Proof17Res6.kimg Y₀ (S ⊓ Y₀) : Set _) :=
     Proof17Res6.kimg_le_normalizer_kimg (inf_le_left.trans hAS)

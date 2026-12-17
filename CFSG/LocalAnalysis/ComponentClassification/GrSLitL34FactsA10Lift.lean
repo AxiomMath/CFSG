@@ -18,8 +18,8 @@ theorem cycleType_swap_mul_swap {a b c d : Fin 10} (h : [a, b, c, d].Nodup) :
     intro hcd
     simp [hcd] at h
   rw [(Equiv.Perm.disjoint_swap_swap h).cycleType_mul, (Equiv.Perm.isCycle_swap hab).cycleType,
-    (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_support_swap hab,
-    Equiv.Perm.card_support_swap hcd]
+    (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_supportFinset_swap hab,
+    Equiv.Perm.card_supportFinset_swap hcd]
   rfl
 
 theorem a10DoubleTransLift :

@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -9,39 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem r2a_mem_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, K.one_mem, by simp⟩
-    · exact ⟨1, H.one_mem, y, hy, by simp⟩
-  · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-    have h := hc y₂ hy₂ z₁ hz₁
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by simp only [mul_assoc]
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [h]
-      _ = y₁ * z₁ * (y₂ * z₂) := by simp only [mul_assoc]
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-    rw [mul_inv_rev]
-    exact (show Commute y z from hc y hy z hz).inv_inv
-
-theorem r2a_card_sup_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card (H ⊔ K : Subgroup G) ≤ Nat.card H * Nat.card K := by
-  let f : H × K → (H ⊔ K : Subgroup G) :=
-    fun q => ⟨(q.1 : G) * (q.2 : G), Subgroup.mul_mem_sup q.1.2 q.2.2⟩
-  have hf : Function.Surjective f := by
-    intro x
-    obtain ⟨h, hh, k, hk, hx⟩ := r2a_mem_sup hc x.2
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hx⟩
-  have h := Nat.card_le_card_of_surjective f hf
-  rw [Nat.card_prod] at h
-  exact h
 
 theorem r2a_mem_of_pow_mem {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (K : Subgroup G)
     {y : G} (hy : y ^ p = 1) {i : ℤ} (hi : ¬ (p : ℤ) ∣ i) (h : y ^ i ∈ K) : y ∈ K := by
@@ -55,11 +27,6 @@ theorem r2a_mem_of_pow_mem {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (K : S
     exact K.zpow_mem h v
   rw [key]
   exact h2
-
-theorem r2a_zpow_eq_one {G : Type*} [Group G] {p : ℕ} {y : G} (hy : y ^ p = 1) {j : ℤ}
-    (hj : (p : ℤ) ∣ j) : y ^ j = 1 := by
-  obtain ⟨c, rfl⟩ := hj
-  rw [zpow_mul, zpow_natCast, hy, one_zpow]
 
 theorem r2a_pow_zpowers {G : Type*} [Group G] {p : ℕ} {a : G} (ha : a ^ p = 1) :
     ∀ x ∈ Subgroup.zpowers a, x ^ p = 1 := by
@@ -109,7 +76,7 @@ theorem r2a_exists_y2 {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     exact (hyk.zpow_left m).eq
   have hK : Nat.card (Subgroup.zpowers y₁ ⊔ Φ : Subgroup G) ≤
       Nat.card (Subgroup.zpowers y₁) * Nat.card Φ :=
-    r2a_card_sup_le hc
+    natCard_sup_le_mul_of_commute hc
   have hord : Nat.card (Subgroup.zpowers y₁) ≤ p := by
     rw [Nat.card_zpowers]
     exact Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one (hPexp y₁ hy₁P))
@@ -155,7 +122,7 @@ theorem r2a_elem_sup {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {
     fun q => ⟨(q.1 : G) * (q.2 : G), Subgroup.mul_mem_sup q.1.2 q.2.2⟩
   have hsurj : Function.Surjective f := by
     intro x
-    obtain ⟨h, hh, k, hk, hx⟩ := r2a_mem_sup hc x.2
+    obtain ⟨h, hh, k, hk, hx⟩ := mem_sup_of_comm hc x.2
     exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hx⟩
   have hinj : Function.Injective f := by
     rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ ⟨⟨u', hu'⟩, ⟨v', hv'⟩⟩ hfeq
@@ -185,8 +152,8 @@ theorem r2a_elem_sup {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {
     refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
     · apply Subtype.ext
       show (x : G) * (y : G) = (y : G) * (x : G)
-      obtain ⟨h1, hh1, k1, hk1, e1⟩ := r2a_mem_sup hc x.2
-      obtain ⟨h2, hh2, k2, hk2, e2⟩ := r2a_mem_sup hc y.2
+      obtain ⟨h1, hh1, k1, hk1, e1⟩ := mem_sup_of_comm hc x.2
+      obtain ⟨h2, hh2, k2, hk2, e2⟩ := mem_sup_of_comm hc y.2
       rw [← e1, ← e2]
       have c1 : h2 * k1 = k1 * h2 := hc h2 hh2 k1 hk1
       have c2 : h1 * k2 = k2 * h1 := hc h1 hh1 k2 hk2
@@ -200,7 +167,7 @@ theorem r2a_elem_sup {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {
         _ = h2 * (k2 * h1) * k1 := by rw [c2]
         _ = h2 * k2 * (h1 * k1) := by simp only [mul_assoc]
     · intro x hx
-      obtain ⟨h, hh, k, hk, rfl⟩ := r2a_mem_sup hc hx
+      obtain ⟨h, hh, k, hk, rfl⟩ := mem_sup_of_comm hc hx
       rw [(show Commute h k from hc h hh k hk).mul_pow, r2a_pow_zpowers ha h hh,
         r2a_pow_zpowers hb k hk, one_mul]
   exact ⟨hel, hcard⟩
@@ -241,7 +208,7 @@ theorem exists_E_two {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
       have hjp : (p : ℤ) ∣ j := by
         by_contra hj'
         exact hy₂K (r2a_mem_of_pow_mem hp _ (hPexp y₂ hy₂P) hj' hj)
-      have hyj : y₂ ^ j = 1 := r2a_zpow_eq_one (hPexp y₂ hy₂P) hjp
+      have hyj : y₂ ^ j = 1 := zpow_eq_one_of_dvd (hPexp y₂ hy₂P) hjp
       have hyi : y₁ ^ i = 1 := by rw [hyj, mul_one] at h; exact h
       refine ⟨?_, hjp⟩
       have := orderOf_dvd_iff_zpow_eq_one.mpr hyi
@@ -275,7 +242,7 @@ theorem exists_E_two {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
       have hip : (p : ℤ) ∣ i := by
         by_contra hi
         exact hy₁Φ (r2a_mem_of_pow_mem hp Φ (hPexp y₁ hy₁P) hi hyi)
-      have hyi1 : y₁ ^ i = 1 := r2a_zpow_eq_one (hPexp y₁ hy₁P) hip
+      have hyi1 : y₁ ^ i = 1 := zpow_eq_one_of_dvd (hPexp y₁ hy₁P) hip
       have hzj : z ^ j = 1 := by rw [hyi1, one_mul] at h; exact h
       refine ⟨hip, ?_⟩
       have := orderOf_dvd_iff_zpow_eq_one.mpr hzj
@@ -287,7 +254,7 @@ theorem exists_E_two {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     have hsub : (Subgroup.zpowers y₁ ⊔ Subgroup.zpowers z) ⊓ Φ ≤ Subgroup.zpowers z := by
       intro x hx
       obtain ⟨hxA, hxΦ⟩ := hx
-      obtain ⟨u, hu, v, hv, huv⟩ := r2a_mem_sup (r2a_comm_zpowers hcomm) hxA
+      obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm (r2a_comm_zpowers hcomm) hxA
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
       have hvΦ : z ^ n ∈ Φ := Φ.zpow_mem hzΦ n
       have huΦ : u ∈ Φ := by
@@ -298,7 +265,7 @@ theorem exists_E_two {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
       have hm : (p : ℤ) ∣ m := by
         by_contra hm
         exact hy₁Φ (r2a_mem_of_pow_mem hp Φ (hPexp y₁ hy₁P) hm huΦ)
-      have hu1 : y₁ ^ m = 1 := r2a_zpow_eq_one (hPexp y₁ hy₁P) hm
+      have hu1 : y₁ ^ m = 1 := zpow_eq_one_of_dvd (hPexp y₁ hy₁P) hm
       rw [← huv, hu1, one_mul]
       exact hv
     calc Nat.card ((Subgroup.zpowers y₁ ⊔ Subgroup.zpowers z) ⊓ Φ : Subgroup G)

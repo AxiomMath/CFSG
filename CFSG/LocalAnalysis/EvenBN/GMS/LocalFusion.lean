@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.GMS.LocalSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -11,12 +15,6 @@ open Subgroup CFSG.LocalAnalysis CFSG.ABGLocalTools
 section General
 
 variable {H : Type*} [Group H]
-
-theorem le_normalizer_of_conj_mem {N K : Subgroup H}
-    (hK : ∀ y ∈ N, ∀ k ∈ K, y * k * y⁻¹ ∈ K) : N ≤ normalizer (K : Set H) := fun y hy =>
-  mem_normalizer_iff.mpr fun k => ⟨hK y hy k, fun hk => by
-    have h1 := hK y⁻¹ (inv_mem hy) _ hk
-    rwa [inv_inv, show y⁻¹ * (y * k * y⁻¹) * y = k by group] at h1⟩
 
 theorem mem_or_exists_mul_of_mem_sup_zpowers {K : Subgroup H} {t x : H} (htt : t * t = 1)
     (htK : t ∈ normalizer (K : Set H)) (hx : x ∈ K ⊔ zpowers t) :
@@ -36,36 +34,7 @@ theorem mem_or_exists_mul_of_mem_sup_zpowers {K : Subgroup H} {t x : H} (htt : t
   · right
     exact ⟨k, hk, by rw [zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]⟩
 
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {E K : Subgroup H} (hEK : E ≤ K)
-    (hE : IsPGroup p E) : ∃ P : Subgroup H, IsSylowOf p P K ∧ E ≤ P := by
-  have hE' : IsPGroup p (E.subgroupOf K) := hE.of_equiv (subgroupOfEquivOfLe hEK).symm
-  obtain ⟨P, hP⟩ := hE'.exists_le_sylow
-  exact ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩, fun x hx => ⟨⟨x, hEK hx⟩, hP hx, rfl⟩⟩
-
 variable [Finite H]
-
-theorem card_le_two_mul_of_mul_mem {X K : Subgroup H}
-    (hmul : ∀ a ∈ X, ∀ b ∈ X, a ∉ K → b ∉ K → a * b ∈ K) :
-    Nat.card X ≤ 2 * Nat.card (X ⊓ K : Subgroup H) := by
-  classical
-  by_cases hXK : X ≤ K
-  · rw [inf_eq_left.mpr hXK]
-    omega
-  obtain ⟨a, haX, haK⟩ := IsConcreteLE.not_le_iff_exists.mp hXK
-  let F : X → Bool × (X ⊓ K : Subgroup H) := fun x =>
-    if hx : (x : H) ∈ K then (true, ⟨x, mem_inf.mpr ⟨x.2, hx⟩⟩)
-    else (false, ⟨a * x, mem_inf.mpr ⟨mul_mem haX x.2, hmul a haX x x.2 haK hx⟩⟩)
-  have hF : Function.Injective F := by
-    intro x y hxy
-    by_cases hx : (x : H) ∈ K <;> by_cases hy : (y : H) ∈ K <;>
-      simp only [F, hx, hy, dite_true, dite_false, Prod.mk.injEq] at hxy
-    · exact Subtype.ext (congrArg (fun z : (X ⊓ K : Subgroup H) => (z : H)) hxy.2)
-    · exact absurd hxy.1 (by decide)
-    · exact absurd hxy.1 (by decide)
-    · exact Subtype.ext (mul_left_cancel (congrArg (fun z : (X ⊓ K : Subgroup H) => (z : H))
-        hxy.2))
-  have h1 := Nat.card_le_card_of_injective F hF
-  rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
 
 end General
 
@@ -159,7 +128,7 @@ include h
 theorem card_B_le : Nat.card (U ⊔ zpowers t : Subgroup H) ≤ 2 * 2 ^ n := by
   have htN : t ∈ normalizer (U : Set H) :=
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun u hu => h.t_mul_comm u hu)
-  have h1 := card_le_two_mul_of_mul_mem (X := U ⊔ zpowers t) (K := U) fun a ha b hb haU hbU => by
+  have h1 := card_le_two_mul_inf (K := U ⊔ zpowers t) (H₀ := U) fun a ha b hb haU hbU => by
     rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t htN ha with ha' | ⟨u, hu, rfl⟩
     · exact absurd ha' haU
     rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t htN hb with hb' | ⟨w, hw, rfl⟩
@@ -175,8 +144,8 @@ theorem card_B_inf_centralizer_le (p : H) :
       2 * Nat.card (U ⊓ centralizer ({p} : Set H) : Subgroup H) := by
   have htN : t ∈ normalizer (U : Set H) :=
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun u hu => h.t_mul_comm u hu)
-  have h1 := card_le_two_mul_of_mul_mem (X := (U ⊔ zpowers t) ⊓ centralizer ({p} : Set H))
-    (K := U) fun a ha b hb haU hbU => by
+  have h1 := card_le_two_mul_inf (K := (U ⊔ zpowers t) ⊓ centralizer ({p} : Set H))
+    (H₀ := U) fun a ha b hb haU hbU => by
     rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t htN (mem_inf.mp ha).1 with
       ha' | ⟨u, hu, rfl⟩
     · exact absurd ha' haU
@@ -207,7 +176,7 @@ theorem inv_mul_mem_of_mul_self_mem {T : Subgroup H}
     refine orderOf_eq_prime ?_ (fun h1 => hxB ((hmk x).mp h1))
     rw [← QuotientGroup.mk_pow, sq, hmk]
     exact hx2
-  have heq := eq_of_orderOf_eq_two_of_isCyclic_subgroup (X := (⊤ : Subgroup (T ⧸ N)))
+  have heq := UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic (D := (⊤ : Subgroup (T ⧸ N)))
     (Subgroup.isCyclic_of_le le_top) (mem_top _) (mem_top _)
     (hord ⟨p, hp⟩ hp2 hpB) (hord ⟨p', hp'⟩ hp'2 hp'B)
   rw [QuotientGroup.eq, mem_subgroupOf] at heq
@@ -229,7 +198,7 @@ theorem card_lt_of_le_T {T E : Subgroup H} (hT : IsSylowOf 2 T (centralizer ({t}
     calc Nat.card E ≤ 2 * 2 ^ n := h1.trans h2
       _ < 2 ^ n * 2 ^ n := Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
       _ = (2 ^ n) ^ 2 := (sq _).symm
-  obtain ⟨p, hpE, hpB⟩ := IsConcreteLE.not_le_iff_exists.mp hEB
+  obtain ⟨p, hpE, hpB⟩ := not_le_iff_exists_mem_notMem.mp hEB
   have hmul : ∀ a ∈ E, ∀ b ∈ E, a ∉ U ⊔ zpowers t → b ∉ U ⊔ zpowers t →
       a * b ∈ U ⊔ zpowers t := by
     intro a ha b hb haB hbB
@@ -238,7 +207,7 @@ theorem card_lt_of_le_T {T E : Subgroup H} (hT : IsSylowOf 2 T (centralizer ({t}
     have h1 : a * b = a⁻¹ * b := by rw [inv_eq_of_mul_eq_one_right (hE2 a ha)]
     rw [h1]
     exact heq
-  have h1 := card_le_two_mul_of_mul_mem hmul
+  have h1 := card_le_two_mul_inf hmul
   have h2 : Nat.card (E ⊓ (U ⊔ zpowers t) : Subgroup H) ≤
       Nat.card ((U ⊔ zpowers t) ⊓ centralizer ({p} : Set H) : Subgroup H) :=
     card_le_of_le fun x hx => mem_inf.mpr ⟨(mem_inf.mp hx).2,
@@ -261,7 +230,7 @@ theorem card_lt_of_le_centralizer {E : Subgroup H} (hEC : E ≤ centralizer ({t}
     (hE : IsElementaryAbelian 2 E) : Nat.card E < (2 ^ n) ^ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, hT, hUT⟩ := h.exists_isSylowOf
-  obtain ⟨P, hP, hEP⟩ := exists_isSylowOf_le hEC (@IsElementaryAbelian.isPGroup 2 E _ hE)
+  obtain ⟨P, hP, hEP⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hEC (@IsElementaryAbelian.isPGroup 2 E _ hE)
   obtain ⟨k, -, hk⟩ := hT.exists_mem_conj hP
   have := hE
   set E' := E.map (MulAut.conj k⁻¹).toMonoidHom
@@ -312,7 +281,7 @@ theorem conj_not_mem_U (g : H) : g⁻¹ * t * g ∉ U := fun hU => h.conj_not_me
 theorem isStronglyClosedIn_U : CFSG.IsStronglyClosedIn (U ⊔ zpowers t) (U : Set H) := by
   have htN : t ∈ normalizer (U : Set H) :=
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun u hu => h.t_mul_comm u hu)
-  refine ⟨fun u hu => mem_sup_left hu, fun u hu g hg => ?_⟩
+  refine ⟨fun u hu => Subgroup.mem_sup_left hu, fun u hu g hg => ?_⟩
   rcases mem_or_exists_mul_of_mem_sup_zpowers h.t_mul_t htN hg with hU | ⟨u', hu', hut⟩
   · exact hU
   exfalso
@@ -328,15 +297,15 @@ theorem isStronglyClosedIn_U : CFSG.IsStronglyClosedIn (U ⊔ zpowers t) (U : Se
 
 theorem normalizer_B_le : normalizer ((U ⊔ zpowers t : Subgroup H) : Set H) ≤
     normalizer (U : Set H) := by
-  refine le_normalizer_of_conj_mem fun x hx u hu => ?_
-  have h1 := (mem_normalizer_iff.mp hx u).mp (mem_sup_left hu)
+  refine le_normalizer_of_forall_conj fun x hx u hu => ?_
+  have h1 := (mem_normalizer_iff.mp hx u).mp (Subgroup.mem_sup_left hu)
   have h2 := h.isStronglyClosedIn_U.2 u hu x⁻¹
   rw [inv_inv] at h2
   exact h2 h1
 
 theorem exists_conj_t_eq {x : H} (hx : x ∈ normalizer ((U ⊔ zpowers t : Subgroup H) : Set H)) :
     ∃ c ∈ U, x * t * x⁻¹ = t * c := by
-  have h1 := (mem_normalizer_iff.mp hx t).mp (mem_sup_right (mem_zpowers t))
+  have h1 := (mem_normalizer_iff.mp hx t).mp (Subgroup.mem_sup_right (mem_zpowers t))
   have h2 := h.exists_eq_mul_of_conj_mem x⁻¹ (by rwa [inv_inv])
   rwa [inv_inv] at h2
 

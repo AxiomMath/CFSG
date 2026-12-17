@@ -251,3 +251,15 @@ variable {Y : Type u} [Group Y]
 end YAmalgam
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.F431
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {D : Type} [Group D]
+
+public theorem yamPair_symm {T P Q : Subgroup D} (h : IsYAmalgamPair T P Q) : IsYAmalgamPair T Q P :=
+  ⟨h.1, fun e => h.2.1 e.symm, fun M => (h.2.2 M).trans or_comm⟩
+
+end CFSG.Quasithin.H13.F431

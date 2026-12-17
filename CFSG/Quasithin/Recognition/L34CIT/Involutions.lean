@@ -17,7 +17,7 @@ theorem isConj_of_mem_Z (C : Config A) [Finite A] {z e : A} (hz : z ∈ C.Z) (hz
     (he : e * e = 1) (he1 : e ≠ 1) : IsConj z e := by
   have he2 : e ^ 2 = 1 := by rwa [pow_two]
   have hP : IsPGroup 2 (Subgroup.zpowers e) :=
-    (CFSG.Open.isElemAbelian_zpowers (p := 2) he2).isPGroup
+    (isElemAbelian_zpowers_of_pow_eq_one (p := 2) he2).isPGroup
   obtain ⟨P, hleP⟩ := hP.exists_le_sylow
   have heP : e ∈ (P : Subgroup A) := hleP (Subgroup.mem_zpowers e)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq A C.T P

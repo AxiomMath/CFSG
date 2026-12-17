@@ -5,6 +5,7 @@ public import CFSG.CGT.Foote81L6.Normalizer.SmallPGL
 public import CFSG.CGT.Foote81L6.Normalizer.SymBasic
 public import CFSG.Quasithin.Background.MulAutTwo
 public import CFSG.Quasithin.Recognition.M12AscTrans
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -225,8 +226,8 @@ theorem exists_normalized {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) (h : TvHyp
   set O := pPrimeCore 2 X with hO
   set π : X →* X ⧸ O := QuotientGroup.mk' O with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective O
-  have hOY : O ≤ Y := fun o ho => mem_of_index_two_of_odd_orderOf hYi
-    (odd_orderOf_of_mem_pPrimeCore ho)
+  have hOY : O ≤ Y := fun o ho => mem_of_odd_of_index_two hYi
+    (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho)
   have hYbar : ((Y.map π).map φ.toMonoidHom).index = 2 := by
     rw [Subgroup.index_map_of_injective _ φ.injective,
       MonoidHom.range_eq_top.mpr φ.surjective, Subgroup.index_top, mul_one, Subgroup.index_map,

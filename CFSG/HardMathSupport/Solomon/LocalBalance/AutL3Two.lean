@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATCyc
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -286,12 +287,6 @@ theorem orderOf_map_eq_three_pow {Y N : Type*} [Group Y] [Group N] (Φ : Y →* 
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h2
   exact ⟨k, hk⟩
 
-theorem descend_eq_one_of_inndiag_field {Y M : Type*} [Group Y] [Group M]
-    (e : (Y ⧸ Subgroup.center Y) ≃* M) (P : PinnedAut M) (hP : GoodPinned P) {α : MulAut Y}
-    (h : MulAut.congr e (centerDescend Y α) ∈ P.inndiag) (hf : IsFieldAutThree α) :
-    centerDescend Y α = 1 :=
-  descend_eq_one_of_inndiag_field_model e P hP h hf
-
 theorem isCyclic_descend_of_model {Y M C : Type} [Group Y] [Finite Y] [Group M] [Finite M]
     [Group C] [IsCyclic C] (e : (Y ⧸ Subgroup.center Y) ≃* M) (P : PinnedAut M)
     (hP : GoodPinned P) (fld : C →* MulAut M)
@@ -326,14 +321,14 @@ theorem inputFieldAutTwo_holds : Lemma55Ns.InputFieldAutTwo := by
       rcases hf αs hαs with h | hL | hU
       · exact absurd (by rw [h, map_one]) hαsne
       · obtain ⟨F, _, hfin, e, σ, γ, he⟩ := fieldAutPSL3_data hL
-        have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+        have := fieldAut_isCyclic F
         exact isCyclic_descend_of_model e (stdPinnedPSL 3 F) (goodPinned_psl F) (fieldAut 3 F)
           (fun β k hk => by
             obtain ⟨A, σ', hA⟩ := mem_semilinearAutGroup_iff.1
               (CFSG.Quasithin.A318P.mem_semilinear_of_orderOf_three_pow hk)
             exact ⟨conjAut 3 F A, by
               rw [stdPinnedPSL_inndiag]; exact conjAut_mem_linearAutGroup A, σ', hA⟩)
-          Ab hAb (fun α hα hin => descend_eq_one_of_inndiag_field e _ (goodPinned_psl F) hin
+          Ab hAb (fun α hα hin => Coordinator.descend_eq_one_of_inndiag_field_model e _ (goodPinned_psl F) hin
             (hf α hα))
       · obtain ⟨p, f, F, _, hF, e, σ, γ, hodd, he⟩ := fieldAutPSU3_data hU
         have hfin := hF.finite
@@ -345,12 +340,12 @@ theorem inputFieldAutTwo_holds : Lemma55Ns.InputFieldAutTwo := by
           apply hαsne
           rw [hσ, map_one, mul_one, mul_inv_cancel] at he
           exact (MulAut.congr e).injective (by rw [he, map_one])
-        have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+        have := fieldAut_isCyclic F
         exact isCyclic_descend_of_model e (stdPinnedPSU3 hF) (goodPinned_psu hF hq) (psuField hF)
           (fun β k hk => by
             obtain ⟨A, σ', hA⟩ := exists_psuConj_mul_psuField hq β
             exact ⟨psuConj hF A, ⟨A, rfl⟩, σ', hA⟩)
-          Ab hAb (fun α hα hin => descend_eq_one_of_inndiag_field e _ (goodPinned_psu hF hq) hin
+          Ab hAb (fun α hα hin => Coordinator.descend_eq_one_of_inndiag_field_model e _ (goodPinned_psu hF hq) hin
             (hf α hα))
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥(Ab.map (centerDescend Y)))
     obtain ⟨α₁, hα₁, hgα₁⟩ := g.2

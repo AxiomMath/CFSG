@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Closed
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,18 +22,6 @@ open Sec2V4
 namespace Sec2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem alt5_derivedSeries_eq_top (n : ℕ) : Subgroup.derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hnab : ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
-    intro h
-    have h1 := alternatingGroup.center_eq_bot (α := Fin 5) (by simp)
-    rw [Subgroup.center_eq_top_iff.mpr h] at h1
-    exact bot_ne_top h1.symm
-  have hperf := CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup hs hnab
-  induction n with
-  | zero => exact Subgroup.derivedSeries_zero _
-  | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
 
 omit [Finite G] in
 theorem derivedSeries_sup_eq_of_alt5 {Y M : Subgroup G} (φ : ↥Y →* alternatingGroup (Fin 5))
@@ -47,7 +41,7 @@ theorem alt5_eq_top_of_index_le {K : Subgroup (alternatingGroup (Fin 5))} (hK : 
   rcases K.normalCore_normal.eq_bot_or_eq_top with h | h
   · exfalso
     have h1 := K.index_normalCore_le_factorial_index
-    rw [h, Subgroup.index_bot, card_alternatingGroup_five] at h1
+    rw [h, Subgroup.index_bot, card_alternatingGroup_fin_five] at h1
     have h2 : K.index.factorial ≤ (4 : ℕ).factorial := Nat.factorial_le hK
     have h3 : (4 : ℕ).factorial = 24 := rfl
     omega
@@ -229,7 +223,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
   have hT₀NZ : IsSylowOf 2 T₀ (normalizer (Z : Set G)) :=
     hT₀G.of_le (hT₀N.trans (normalizer_le_normalizer_sec2Z hSp)) le_top
   have hT₁ : IsSylowOf 2 (T₀ ⊓ CZ) CZ := hT₀NZ.inf_of_le_normalizer
-    (centralizer_le_normalizer _) (normalizer_le_normalizer_centralizer_of Z)
+    (centralizer_le_normalizer _) (normalizer_le_normalizer_CE Z)
   obtain ⟨Q₁, hQ₁⟩ := hT₁.exists_sylow_eq_subgroupOf
   have hT'syl : IsSylowOf 2 T' (centralizer ({z'} : Set (↥CZ ⧸ Cc))) := by
     rw [hCz']
@@ -373,7 +367,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
     have hcomm : ∀ h ∈ H, ∀ s ∈ S, h⁻¹ * s * h * s⁻¹ ∈ B := fun h hh s hs => (hHK hh).2.2 s hs
     have hS₂ : C.S₂ ≤ B := by
       obtain ⟨a₁, ha₁, hψa₁⟩ := C.onto₂ (pair 0 3) (isEven_pair 0 3)
-      obtain ⟨k, hkσ⟩ := C.surj ⟨_, cycle_mem_alternatingGroup⟩
+      obtain ⟨k, hkσ⟩ := C.surj ⟨_, mem_alt_c1⟩
       have hka := C.conj₂ k a₁ ha₁
       refine le_of_invariant_coord hZB C.add₂ C.ker₂ C.even₂ ?_
         (a₀ := (k : G) * a₁ * (k : G)⁻¹ * a₁⁻¹)
@@ -390,7 +384,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
         exact act_cycle_pair_ne
     have hS₃ : C.S₃ ≤ B := by
       obtain ⟨a₁, ha₁, hψa₁⟩ := C.onto₃ (pair 0 3) (isEven_pair 0 3)
-      obtain ⟨k, hkσ⟩ := C.surj ⟨_, cycle_mem_alternatingGroup⟩
+      obtain ⟨k, hkσ⟩ := C.surj ⟨_, mem_alt_c1⟩
       have hka := C.conj₃ k a₁ ha₁
       refine le_of_invariant_coord hZB C.add₃ C.ker₃ C.even₃ ?_
         (a₀ := (k : G) * a₁ * (k : G)⁻¹ * a₁⁻¹)
@@ -444,9 +438,9 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
       exact mem_centralizer_iff.mpr fun w hw => (mem_centralizer_iff.mp (hLCZ hw) c₀ hc₀Z).symm
     · rw [hrel]
       exact AS76b.odd_card_oddCoreIn _
-  have hCZL : CZ ≤ normalizer (L : Set G) := AS76b.le_normalizer_map_subtype_of_normal CZ L'
+  have hCZL : CZ ≤ normalizer (L : Set G) := uc22s218_le_normalizer_map_subtype CZ L'
   have hOL : AS76b.oddCoreIn L ≤ AS76b.oddCoreIn CZ :=
-    le_oddCoreIn_of_odd_normal ((AS76b.oddCoreIn_le L).trans hLCZ)
+    le_oddCoreIn_of_odd_normal ((Asc76X.oddCoreIn_le L).trans hLCZ)
       (hCZL.trans (AS76b.normalizer_le_normalizer_oddCoreIn L)) (AS76b.odd_card_oddCoreIn L)
   have hLle : L ≤ S ⊔ AS76b.oddCoreIn CZ := by
     rw [hLeq]
@@ -456,13 +450,13 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
       rw [Subgroup.map_sup, hL'def, map_comap_eq_self_of_surjective hρs]
     rw [e, comap_map_eq, sup_eq_left.mpr (hCcL.trans le_sup_right)]
   intro c hc
-  apply AS76b.mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨s, hs, rfl⟩
     have hgs : ρ ⟨c, hc⟩ * ρ ⟨s, hSCZ hs⟩ * (ρ ⟨c, hc⟩)⁻¹ ∈ Q' ⊔ O' :=
       (mem_normalizer_iff.mp (hgold (mem_top _)) _).mp
-        (mem_sup_left ⟨⟨s, hSCZ hs⟩, mem_subgroupOf.mpr hs, rfl⟩)
+        (Subgroup.mem_sup_left ⟨⟨s, hSCZ hs⟩, mem_subgroupOf.mpr hs, rfl⟩)
     rw [← map_inv, ← map_mul, ← map_mul] at hgs
     have h1 : (⟨c, hc⟩ * ⟨s, hSCZ hs⟩ * (⟨c, hc⟩ : ↥CZ)⁻¹ : ↥CZ) ∈ S.subgroupOf CZ ⊔ L' := by
       rw [← hcomap]
@@ -472,7 +466,7 @@ theorem le_normalizer_sup_oddCoreIn_sec2Z (hQO : GoldschmidtQO) (h24 : Step24) (
     have h3 : c * s * c⁻¹ ∈ S ⊔ L := by simpa using h2
     exact (sup_le le_sup_left hLle) (by simpa [MulAut.conj_apply] using h3)
   · rintro _ ⟨o, ho, rfl⟩
-    exact mem_sup_right ((mem_normalizer_iff.mp (AS76b.le_normalizer_oddCoreIn CZ hc) o).mp ho)
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (AS76b.le_normalizer_oddCoreIn CZ hc) o).mp ho)
 
 end Setting
 

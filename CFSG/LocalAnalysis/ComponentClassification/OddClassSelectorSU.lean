@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorGraphField
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryComponentsSpaces
 public import CFSG.LieType.Universal.Unitary.Model
 public import CFSG.LocalAnalysis.ComponentInitial.OddOrthogonalFourGroupCommutant
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -115,7 +116,7 @@ theorem exists_quaternion_statedProj {F : Type} [Field F] (hF2 : (2 : F) ≠ 0) 
   let φ : QuaternionGroup 2 →* StatedProj (StatedSU (2 + k) q F) :=
     (QuotientGroup.mk' _).comp ((MulEquiv.subgroupCongr hSU).toMonoidHom.comp
       ((blockDiagOneSUid (k := k) σ).comp f2))
-  refine ⟨φ, OddSelector.injective_of_quaternion φ fun h1 => ?_⟩
+  refine ⟨φ, CatLeafProof.injective_of_quaternion_a_two φ fun h1 => ?_⟩
   rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
     Subgroup.mem_subgroupOf] at h1
   obtain ⟨c, hc⟩ := h1
@@ -161,7 +162,7 @@ theorem nonempty_quotient_psu {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
   have hnq2 : Nat.card (CatalogueBLinearTwoDescent.fixedSubfield E sigma) ≠ 2 := by
     intro h2
     have : Fintype (CatalogueBLinearTwoDescent.fixedSubfield E sigma) := Fintype.ofFinite _
-    have h0 := FiniteField.cast_card_eq_zero (CatalogueBLinearTwoDescent.fixedSubfield E sigma)
+    have h0 := Nat.cast_card_eq_zero (CatalogueBLinearTwoDescent.fixedSubfield E sigma)
     rw [← Nat.card_eq_fintype_card, h2] at h0
     have h3 := congrArg (CatalogueBLinearTwoDescent.fixedSubfield E sigma).subtype h0
     rw [map_natCast, map_zero] at h3
@@ -176,7 +177,7 @@ theorem nonempty_quotient_psu {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
       _ ≤ ⁅⊤, ⊤⁆ := Subgroup.commutator_mono le_top le_top
       _ = _ := (_root_.commutator_def _).symm
   have hYeq : Y = specialIsometry h :=
-    (LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hY (hcomm ▸ hq)).trans hcomm
+    (SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hY (hcomm ▸ hq)).trans hcomm
   obtain ⟨b, hb⟩ := CatalogueBHermitian.exists_orthonormal_basis h hsym hnd hsigma hne
   have hsigU : sigma = CFSG.LieType.BorelTits.unitaryInvolution E ℓ e :=
     RingEquiv.ext fun z => by rw [hsig, CFSG.LieType.BorelTits.unitaryInvolution_apply]
@@ -256,7 +257,7 @@ theorem unitary_component_false_of_quaternion_equiv {ℓ e : ℕ} (hℓ : ℓ.Pr
     (hσk : σ.ker ≤ center Y) (hs : SmallSource X) : False := by
   let e2 := Y.equivMapOfInjective F.toMonoidHom F.injective
   exact unitary_component_false_of_quaternion hℓ hℓ2 he hE hW h hsym hnd hsigma hne hsig hab
-    (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent F hY)
+    (LocalCores.isComponent_map_mulEquiv F hY)
     (σ.comp e2.symm.toMonoidHom) (hσs.comp e2.symm.surjective)
     (ker_comp_le_center e2.symm.toMonoidHom e2.symm.injective σ hσk) hs
 

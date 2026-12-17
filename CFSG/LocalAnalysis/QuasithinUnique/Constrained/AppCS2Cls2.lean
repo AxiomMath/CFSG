@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Cls
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Tight
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -118,7 +120,7 @@ theorem A_comm_V₁ {A : Subgroup G} (hA : IsMaxElemAbelian S A) (hE : X.C.P.im 
   have hAB := X.le_baum_of_isMax hA
   have hAN : A ≤ normalizer (L : Set G) := fun a ha => X.C.hBN (hAB ha)
   have hAab : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    B2F.isElemAbelian_comm hA.2.1 ha ha'
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha ha'
   have hAsq : ∀ a ∈ A, a * a = 1 := fun a ha => by
     have := (C5.isElemAbelian_two_iff.mp hA.2.1).2 a ha
     rwa [pow_two] at this
@@ -129,8 +131,8 @@ theorem A_comm_V₁ {A : Subgroup G} (hA : IsMaxElemAbelian S A) (hE : X.C.P.im 
   have hU₁N : ∀ {u : G}, u ∈ blockU L → u ∈ normalizer (L : Set G) := fun hu =>
     Subgroup.le_normalizer (hD.blockU_le_L hu)
   have hinvE : ∀ g ∈ Eset, g⁻¹ = g := fun g hg => inv_eq_of_mul_eq_one_right (Eset_sq g hg)
-  have hP01 : swap (0 : Fin 5) 1 ∈ X.C.P.im A := by rw [hE]; exact (mem_Estd _).2 t1_mem_Eset
-  have hP23 : swap (2 : Fin 5) 3 ∈ X.C.P.im A := by rw [hE]; exact (mem_Estd _).2 t2_mem_Eset
+  have hP01 : swap (0 : Fin 5) 1 ∈ X.C.P.im A := by rw [hE]; exact (mem_Estd _).2 StdCfg.cert14951_swap_zero_one_mem_Eset
+  have hP23 : swap (2 : Fin 5) 3 ∈ X.C.P.im A := by rw [hE]; exact (mem_Estd _).2 StdCfg.cert14951_swap_two_three_mem_Eset
   obtain ⟨a₀, ha₀, hpf₀⟩ := (X.C.P.mem_im_pf hAN).1 hP01
   obtain ⟨a₁, ha₁, hpf₁⟩ := (X.C.P.mem_im_pf hAN).1 hP23
   obtain ⟨v₀, hv₀, u₀, hu₀, d₀, hd₀, he₀⟩ := X.decomp₁ (hAB ha₀)

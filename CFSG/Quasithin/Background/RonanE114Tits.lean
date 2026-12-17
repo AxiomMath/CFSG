@@ -18,7 +18,7 @@ theorem hasSolvInvPair_tits {X : Type} [Group X] [Finite X] (hX : IsTits X) :
     HasSolvInvPair X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hT := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hT := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = U at hT
   obtain ⟨H, N, hUc, hUH, hUN, hHc, hNc, hlat, hHs, hNs⟩ := titsSylowOvergroupLattice X hX U hT
   obtain ⟨hHtop, hNtop⟩ := ne_top_of_card hHc hNc
@@ -71,7 +71,7 @@ theorem nParam_eq_one_of_isTits {G : Type} [Group G] [Finite G] {T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 ↥(CFSG.generalizedFitting G)))
   obtain ⟨H, N, hUc, -⟩ := titsSylowOvergroupLattice _ hTits _
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀)
+    (H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀)
   have hev : 2 ∣ Nat.card (CFSG.generalizedFitting G) := by
     have := Subgroup.card_subgroup_dvd_card (P₀ : Subgroup ↥(CFSG.generalizedFitting G))
     rw [hUc] at this

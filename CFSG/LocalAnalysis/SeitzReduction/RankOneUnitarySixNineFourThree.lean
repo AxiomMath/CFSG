@@ -111,7 +111,7 @@ theorem exists_three_cycle_of_four (hU : U3U1Data G L f t T R₂ U₁) (h : U3St
       exact Subtype.ext (by simpa [htY, hgY] using hgw)
     obtain ⟨n, hn, hnw⟩ := Sylow.conj_eq_normalizer_conj_of_mem_centralizer P (π tY) (π gY)
       (hcent _ ((memS tY).mpr hD.t_mem))
-      (by rw [hgw']; exact hcent _ ((memS wY).mpr (mem_sup_right hwT)))
+      (by rw [hgw']; exact hcent _ ((memS wY).mpr (Subgroup.mem_sup_right hwT)))
     have hn' : n ∈ normalizer (Sb : Set (Y ⧸ K)) := by rw [← hP]; exact hn
     exact ⟨n, hn', by rw [← hnw, hgw']⟩
   obtain ⟨htvT, htv2, htvS'⟩ := h.mul_outer_of_card_sylow hS2 hvT hv2 hvS
@@ -165,7 +165,7 @@ theorem isSylowOf_normalizer_inf_centralizer (hU : U3U1Data G L f t T R₂ U₁)
     sup_le Subgroup.le_normalizer (hU.le_normalizer h hS2 hR)
   have hSyl : IsSylowOf 2 (U₁ ⊔ T) (normalizer (U₁ : Set G)) := by
     rw [← hS₀]
-    exact (SixNineFour.isSylowOf_top S₀).of_le (by rw [hS₀]; exact hSN) le_top
+    exact (gmi_isSylowOf_top S₀).of_le (by rw [hS₀]; exact hSN) le_top
   have hCN : normalizer (U₁ : Set G) ≤
       normalizer ((normalizer (U₁ : Set G) ⊓ centralizer (R₂ : Set G) : Subgroup G) : Set G) := by
     intro g hg

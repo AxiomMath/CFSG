@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F5Sq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F1Wc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F7Syl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma local_t84_zpowers_inf_eq_bot_of_notMem {t : G} {C : Subgroup G}
-    (ht : t ∉ C) (hcard : Nat.card ↥(zpowers t) = 2) : zpowers t ⊓ C = ⊥ := by
-  have : Fact (Nat.card ↥(zpowers t)).Prime := ⟨by rw [hcard]; exact Nat.prime_two⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card (C.subgroupOf (zpowers t)) with h | h
-  · have hd : Disjoint C (zpowers t) := Subgroup.subgroupOf_eq_bot.mp h
-    rw [Subgroup.disjoint_def] at hd
-    refine le_antisymm ?_ bot_le
-    intro x hx
-    rw [Subgroup.mem_bot]
-    exact hd hx.2 hx.1
-  · exact absurd ((Subgroup.subgroupOf_eq_top.mp h) (Subgroup.mem_zpowers t)) ht
 
 theorem sec8t84_S_card (F : Sec8T84Base) (hI : Asc82Step84IK)
     (hKP : CFSG.Assembly.KProper Catalog G) {t : G} {L S : Subgroup G} {z g : G}
@@ -78,7 +67,7 @@ theorem sec8t84_S_card (F : Sec8T84Base) (hI : Asc82Step84IK)
   have h2 : Nat.card ↥(zpowers t) = 2 := by
     rw [Nat.card_zpowers, hE.ctx.involution]
   have hdisj : zpowers t ⊓ (S ⊓ L) = ⊥ :=
-    local_t84_zpowers_inf_eq_bot_of_notMem htnotSL h2
+    local_zpowers_inf_eq_bot_of_notMem htnotSL h2
   have hcomm : ∀ a ∈ zpowers t, ∀ b ∈ S ⊓ L, a * b = b * a := by
     intro a ha b hb
     have hbC : b ∈ centralizer ({t} : Set G) := hSLC hb
@@ -87,7 +76,7 @@ theorem sec8t84_S_card (F : Sec8T84Base) (hI : Asc82Step84IK)
       Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hbt.symm)
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
   have hcardSup : Nat.card ↥(zpowers t ⊔ (S ⊓ L)) = 2 * Nat.card ↥(S ⊓ L) := by
-    rw [sec124_card_sup hcomm hdisj, h2]
+    rw [card_sup_eq_mul hcomm hdisj, h2]
   have hcardSL_le : Nat.card ↥(S ⊓ L) ≤ 2 ^ 7 := by
     have hle := Subgroup.card_le_of_le hsupM0
     rw [hcardSup, hM0card] at hle

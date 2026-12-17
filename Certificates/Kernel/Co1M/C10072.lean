@@ -9,7 +9,6 @@ namespace CertificateChecks.KernelCo1M
 
 open CFSG.Sporadic.Co1.Module.Odd
 
-open Certificates in
 open CFSG.Sporadic.Co1.Module.Odd CFSG.Sporadic.Co1.OddCentNative in
 theorem c10072 :
     ∃ T : VTree, centOK T = true := by

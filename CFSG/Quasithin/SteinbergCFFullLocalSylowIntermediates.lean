@@ -11,21 +11,13 @@ open CFSG Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem charTwo_iff_isCharacteristicP {K : Subgroup G} :
-    CFSG.QuasithinUnique.CharTwo K ↔ IsCharacteristicP 2 K :=
-  CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP
-
-theorem pCore_map_eq_pCoreOf (K : Subgroup G) :
-    (pCore 2 K).map K.subtype = CFSG.Open.pCoreOf 2 K := by
-  rw [CFSG.Open.pCoreOf]
-
 theorem quasithinEvenCharacteristic_of_isEvenCharacteristic (hev : IsEvenCharacteristic G) :
     CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G := fun H hH hS =>
-  charTwo_iff_isCharacteristicP.mpr (hev H hH hS)
+  QuasithinUnique.charTwo_iff_isCharacteristicP.mpr (hev H hH hS)
 
 theorem isEvenCharacteristic_of_quasithinEvenCharacteristic
     (h : CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G) : IsEvenCharacteristic G :=
-  fun H hH hS => charTwo_iff_isCharacteristicP.mp (h H hH hS)
+  fun H hH hS => QuasithinUnique.charTwo_iff_isCharacteristicP.mp (h H hH hS)
 
 theorem quasithinEvenCharacteristic_iff_isEvenCharacteristic :
     CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G ↔ IsEvenCharacteristic G :=
@@ -39,14 +31,6 @@ theorem charTwo_of_sylow_le [Finite G] {X J P : Subgroup G}
   CFSG.QuasithinUnique.charTwo_of_pCore_centralizer_le hX hJX
     (inf_le_left.trans ((CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP).trans
       hPJ))
-
-theorem isSylowTwoOf_of_le_of_le {P X H : Subgroup G}
-    (hP : CFSG.QuasithinUnique.IsSylowTwoOf P H) (hPX : P ≤ X) (hXH : X ≤ H) :
-    CFSG.QuasithinUnique.IsSylowTwoOf P X := by
-  refine ⟨hPX, hP.2.1, fun h => hP.2.2 ?_⟩
-  change 2 ∣ P.relIndex H
-  change 2 ∣ P.relIndex X at h
-  exact h.trans ⟨_, (relIndex_mul_relIndex P X H hPX hXH).symm⟩
 
 theorem full_local_Sylow_intermediates_centralizer_controls_char_two_test [Finite G]
     (hev : IsEvenCharacteristic G) (T : Sylow 2 G) {B H I : Subgroup G} (hBT : B ≤ T)
@@ -84,7 +68,7 @@ theorem full_local_Sylow_intermediates_centralizer_controls_char_two_test [Finit
     have h := mem_center_iff.mp w.2 ⟨t, ht⟩
     exact (congrArg Subtype.val h).symm
   have hBO : B ≤ (pCore 2 I).map I.subtype := by
-    rw [pCore_map_eq_pCoreOf]
+    rw [SBc13.map_pCore_eq_pCoreOf_J1]
     exact CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer hBI (hIH.trans hHB) hB2
   have hZR : Z ≤ (center R).map R.subtype := by
     intro z hz
@@ -109,15 +93,15 @@ theorem full_local_Sylow_intermediates_centralizer_controls_char_two_test [Finit
     have hCzM : centralizer ({z} : Set G) ≤ M := fun x hx => hCM hx
     have hTM : (T : Subgroup G) ≤ M := hTC.trans hCzM
     have hMchar : IsCharacteristicP 2 M := hev M hMloc.1 ⟨T, hTM⟩
-    have hMc : CFSG.QuasithinUnique.CharTwo M := charTwo_iff_isCharacteristicP.mpr hMchar
+    have hMc : CFSG.QuasithinUnique.CharTwo M := QuasithinUnique.charTwo_iff_isCharacteristicP.mpr hMchar
     have hRM : R ≤ M := hRT.trans hTM
     have hHMc := hHM M hMc (hBT.trans hTM)
     have hRsylHM : CFSG.QuasithinUnique.IsSylowTwoOf R (H ⊓ M) :=
-      isSylowTwoOf_of_le_of_le hRsyl (le_inf hRH hRM) inf_le_left
+      SmithC27.isSylowTwoOf_of_le_of_le'' hRsyl (le_inf hRH hRM) inf_le_left
     have hIMc : CFSG.QuasithinUnique.CharTwo (I ⊓ M) :=
       charTwo_of_sylow_le hHMc hRsylHM (le_inf hRI hRM) (inf_le_inf_right M hIH)
-    refine ⟨hRM, hMchar, charTwo_iff_isCharacteristicP.mp hIMc, hCzM, ?_⟩
-    rw [pCore_map_eq_pCoreOf, pCore_map_eq_pCoreOf]
+    refine ⟨hRM, hMchar, QuasithinUnique.charTwo_iff_isCharacteristicP.mp hIMc, hCzM, ?_⟩
+    rw [SBc13.map_pCore_eq_pCoreOf_J1, SBc13.map_pCore_eq_pCoreOf_J1]
     intro x hx
     have hBIM : B ≤ CFSG.Open.pCoreOf 2 (I ⊓ M) :=
       CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer (le_inf hBI (hBT.trans hTM))
@@ -139,14 +123,14 @@ theorem full_local_Sylow_intermediates_centralizer_controls_char_two_test [Finit
       obtain ⟨hxT, hxc⟩ := hZT x hx.1
       refine hbot ⟨?_, hxT, mem_centralizer_iff.mpr fun t ht => (hxc t ht).symm⟩
       have := hx.2
-      rwa [pCore_map_eq_pCoreOf] at this
+      rwa [SBc13.map_pCore_eq_pCoreOf_J1] at this
     have hNc := CFSG.QuasithinUnique.charTwo_normalizer_of_inf_center hev' hT2 hD2 hDZ
     have hIN : I ≤ normalizer (D : Set G) :=
       CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 I
     have hHNc := hHM _ hNc (hBI.trans hIN)
     have hRsylHN : CFSG.QuasithinUnique.IsSylowTwoOf R (H ⊓ normalizer (D : Set G)) :=
-      isSylowTwoOf_of_le_of_le hRsyl (le_inf hRH (hRI.trans hIN)) inf_le_left
-    exact charTwo_iff_isCharacteristicP.mp
+      SmithC27.isSylowTwoOf_of_le_of_le'' hRsyl (le_inf hRH (hRI.trans hIN)) inf_le_left
+    exact QuasithinUnique.charTwo_iff_isCharacteristicP.mp
       (charTwo_of_sylow_le hHNc hRsylHN hRI (le_inf hIH hIN))
 
 end CFSG.Quasithin.SteinbergCF

@@ -33,13 +33,13 @@ theorem exists_fixed_coset {G : Type*} [Group G] [Finite G] {P X A : Subgroup G}
         rw [QuotientGroup.leftRel_apply] at h ⊢
         exact hf p x y h
       one_smul := fun q => by
-        induction q using Quotient.inductionOn' with
+        induction q using Quotient.inductionOn with
         | h x =>
           show (Quotient.mk'' (f 1 x) : ↥X ⧸ A') = Quotient.mk'' x
           congr 1
           exact Subtype.ext (by simp [f])
       mul_smul := fun p p' q => by
-        induction q using Quotient.inductionOn' with
+        induction q using Quotient.inductionOn with
         | h x =>
           show (Quotient.mk'' (f (p * p') x) : ↥X ⧸ A') = Quotient.mk'' (f p (f p' x))
           congr 1
@@ -79,7 +79,7 @@ theorem exists_fixed_coset {G : Type*} [Group G] [Finite G] {P X A : Subgroup G}
     omega
   have hnt := Finite.one_lt_card_iff_nontrivial.mp hgt
   obtain ⟨⟨q, hq⟩, hq1⟩ := exists_ne (⟨_, h1mem⟩ : MulAction.fixedPoints ↥P (↥X ⧸ A'))
-  induction q using Quotient.inductionOn' with
+  induction q using Quotient.inductionOn with
   | h x =>
     refine ⟨x, x.2, fun hxA => hq1 (Subtype.ext ?_), fun p hp => ?_⟩
     · show (Quotient.mk'' x : ↥X ⧸ A') = ((1 : ↥X) : ↥X ⧸ A')

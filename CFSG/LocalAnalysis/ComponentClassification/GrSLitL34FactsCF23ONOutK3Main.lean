@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOut
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutInput
 public import CFSG.Sporadic.ONOddCore.FullGroup
 public import CFSG.Sporadic.ONOddCore.CertifiedSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -22,7 +27,7 @@ theorem centA5_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {z : 
   obtain ⟨F, hFC, hzF, hC, ⟨iso⟩⟩ := h
   have hcent : (centralizer ({e z} : Set Y)).map e.symm.toMonoidHom =
       centralizer ({z} : Set X) := by
-    rw [centralizer_map_equiv e.symm (e z), MulEquiv.symm_apply_apply]
+    rw [map_centralizer_singleton_eq e.symm (e z), MulEquiv.symm_apply_apply]
   refine ⟨F.map e.symm.toMonoidHom, ?_, ?_, ?_,
     ⟨(F.equivMapOfInjective _ e.symm.injective).symm.trans iso⟩⟩
   · rw [← hcent]
@@ -97,30 +102,21 @@ theorem transAut_not_inner {H H' : Type} [Group H] [Group H'] (e : H ≃* H') {�
   apply e.injective
   rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
-theorem isSimpleGroup_Pv :
-    IsSimpleGroup Pv :=
-  @MulEquiv.isSimpleGroup _ _ _ _ fam_on_certified_simplicity.2 onEquivPv.symm
-
 theorem eq_one_of_conj_eq_one
     {p : Pv} (h : MulAut.conj p = 1) : p = 1 := by
-  have := isSimpleGroup_Pv
+  have := LocalAnalysis.RankThreeTheoremC.ONPair.isSimpleGroup_Pv
   have hc : p ∈ Subgroup.center Pv := Subgroup.mem_center_iff.2 fun g => by
     have hg := congrArg (fun φ : MulAut Pv => φ g) h
     simp only [MulAut.conj_apply, MulAut.one_apply] at hg
     calc g * p = p * g * p⁻¹ * p := by rw [hg]
       _ = p * g := by group
-  rw [center_eq_bot_of_simple' pv_not_comm, Subgroup.mem_bot] at hc
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative pv_not_comm, Subgroup.mem_bot] at hc
   exact hc
-
-theorem mulAut_mul_conj {G : Type*} [Group G] (σ : MulAut G) (m : G) :
-    σ * MulAut.conj m = MulAut.conj (σ m) * σ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem sigma_conj
     (m : Pv) :
     sigmaPv * MulAut.conj m = MulAut.conj (sigmaPv m) * sigmaPv :=
-  mulAut_mul_conj sigmaPv m
+  aut_mul_conj sigmaPv m
 
 theorem centA5_sigma : CentA5 (fixSub sigmaPv) ⟨zP, sigmaPv_zP⟩ := by
   have hF0fix : F0 ≤ fixSub sigmaPv := fun x hx => F0_fix x hx

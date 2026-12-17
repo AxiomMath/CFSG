@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Basic
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -90,7 +91,7 @@ theorem F_norm_P (h : Cfg1 G z S P Q F FA) : F ≤ normalizer (P : Set G) := by
 
 theorem mem_PF (h : Cfg1 G z S P Q F FA) {n : G} (hn : n ∈ P ⊔ F) : ∃ p ∈ P, ∃ f ∈ F, n = p * f := by
   rw [sup_comm] at hn
-  obtain ⟨f, hf, p, hp, rfl⟩ := mem_sup_of_le_normalizer h.F_norm_P hn
+  obtain ⟨f, hf, p, hp, rfl⟩ := mem_sup_of_normalizer h.F_norm_P hn
   refine ⟨f * p * f⁻¹, ?_, f, hf, by group⟩
   exact (mem_normalizer_iff.mp (h.F_norm_P hf) p).1 hp |> fun h' => by simpa using h'
 

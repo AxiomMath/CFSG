@@ -64,7 +64,7 @@ theorem noCfgS427_j3 :
   have hcard : Nat.card S = 50232960 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J3.card_J3
   refine ⟨noCfgS427_of_subgroupModel (e.trans Sec21.Item228CensusProof.j3CarrierEquiv)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (not_three_dvd_outer_of_le_two card_outer_J3)) good427_j3P,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,21 +11,6 @@ namespace CFSG.CGT.PushingUpLit.BHS
 open CFSG.Quasithin CFSG.Quasithin.G6
 
 variable {n : ℕ}
-
-theorem two_mul_lt_two_pow (s : ℕ) (hs : 3 ≤ s) : 2 * s < 2 ^ s := by
-  induction s, hs using Nat.le_induction with
-  | base => norm_num
-  | succ s hs ih =>
-    rw [pow_succ]
-    have h2 : 2 ≤ 2 ^ s :=
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ s := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-
-theorem two_mul_le_two_pow (s : ℕ) : 2 * s ≤ 2 ^ s := by
-  rcases Nat.lt_or_ge s 3 with h | h
-  · interval_cases s <;> norm_num
-  · exact (two_mul_lt_two_pow s h).le
 
 theorem fix_of_fix_orbRep {A : Subgroup (Equiv.Perm (Fin n))}
     (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {b : Equiv.Perm (Fin n)} (hb : b ∈ A) {z : Fin n}
@@ -46,10 +33,10 @@ theorem evRep_injective {A : Subgroup (Equiv.Perm (Fin n))}
     fun q => congrArg Subtype.val (congrFun hab q)
   have h2 : ((b : Equiv.Perm (Fin n))⁻¹ * (a : Equiv.Perm (Fin n))) x = x := by
     refine fix_of_fix_orbRep hc (A.mul_mem (A.inv_mem b.2) a.2) ?_
-    rw [Equiv.Perm.mul_apply, h1, perm_inv_apply_self]
+    rw [Equiv.Perm.mul_apply, h1, bk_inv_apply]
   have h3 : (b : Equiv.Perm (Fin n))⁻¹ ((a : Equiv.Perm (Fin n)) x) = x := h2
   have h4 := congrArg (fun t => (b : Equiv.Perm (Fin n)) t) h3
-  rwa [perm_apply_inv_self] at h4
+  rwa [evenb_apply_inv_self] at h4
 
 theorem card_le_prod_orbSize {A : Subgroup (Equiv.Perm (Fin n))}
     (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : Nat.card A ≤ ∏ q : OrbQ A, orbSize A q := by
@@ -105,7 +92,7 @@ theorem weight_eq_of_ge (hn : Odd n) {A : Subgroup (Equiv.Perm (Fin n))}
       (g := fun q : OrbQ A => 2 ^ orbSize A q)
       (fun q _ => Nat.mul_pos (by norm_num) (orbSize_pos A q))
       (fun q _ => two_mul_le_two_pow _)
-      ⟨q, Finset.mem_univ q, two_mul_lt_two_pow _ hlt⟩
+      ⟨q, Finset.mem_univ q, two_pow_gt_two_mul _ hlt⟩
     exact absurd hP' (ne_of_lt hlt')
   have hweq : Nat.card A * Nat.card (fixV (A.map (coreAct n))) = Nat.card (coreMod n) :=
     le_antisymm h4 hge

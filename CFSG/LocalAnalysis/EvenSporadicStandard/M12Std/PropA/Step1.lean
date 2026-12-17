@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.TNormalizes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.NotComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.YSup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

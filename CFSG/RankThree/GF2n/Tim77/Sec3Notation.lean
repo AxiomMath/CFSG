@@ -3,6 +3,7 @@ module
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.RankThree.GF2n.Tim77.Cor2Hyp
 public import CFSG.RankThree.GF2n.Tim77.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgro
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem notation_isPGroup_two_of_le {E H : Subgroup G} (hE : IsElemAbelian 2 E) (hH : H ≤ E) :
-    IsPGroup 2 H := by
-  rintro ⟨w, hw⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hE.2 w (hH hw)
-
-omit [Finite G] in
-theorem notation_centralizer_le_normalizer {A : Subgroup G} :
-    centralizer (A : Set G) ≤ normalizer (A : Set G) :=
-  le_normalizer_of_comm fun _x hx y hy => (Subgroup.mem_centralizer_iff.mp hx y hy).symm
 
 omit [Finite G] in
 theorem notation_exists_noncomm_conj {A : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : IsTI A)
@@ -167,7 +156,7 @@ theorem notation_exists_B {A : Subgroup G} (hA : IsElemAbelian 2 A)
     have h1 : conjSubgroup n (conjSubgroup g₁ A) = A := by
       rw [← conjSubgroup_mul]
       exact hBA
-    have h2 : conjSubgroup n⁻¹ A = A := conjSubgroup_eq_self_iff.mpr (inv_mem hnN)
+    have h2 : conjSubgroup n⁻¹ A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (inv_mem hnN)
     calc conjSubgroup g₁ A = conjSubgroup n⁻¹ (conjSubgroup n (conjSubgroup g₁ A)) := by
           rw [← conjSubgroup_mul n⁻¹ n, inv_mul_cancel, conjSubgroup_one]
       _ = conjSubgroup n⁻¹ A := by rw [h1]

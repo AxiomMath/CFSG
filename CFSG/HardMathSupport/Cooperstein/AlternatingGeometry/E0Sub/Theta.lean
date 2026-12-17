@@ -23,17 +23,13 @@ theorem mem_setStab {Ω₁ : Finset (Fin N)} {g : Perm (Fin N)} :
     g ∈ setStab Ω₁ ↔ ∀ x, x ∈ Ω₁ ↔ g x ∈ Ω₁ :=
   Iff.rfl
 
-theorem mem_omegaOne_iff {a x : Fin N} :
-    x ∈ omegaOne Δ₀ ω a ↔ x = a ∨ x = ω a ∨ x ∈ Δ₀ := by
-  rw [omegaOne, Finset.mem_insert, Finset.mem_insert]
-
 theorem subset_omegaOne (a : Fin N) : Δ₀ ⊆ omegaOne Δ₀ ω a := fun x hx => by
-  rw [mem_omegaOne_iff]
+  rw [MS2.mem_omegaOne_iff]
   exact Or.inr (Or.inr hx)
 
 theorem mem_omegaOne_omega_iff (h : E0Data Δ₀ P ω) {a x : Fin N} (hx : x ∉ Δ₀) :
     x ∈ omegaOne Δ₀ ω a ↔ ω x ∈ omegaOne Δ₀ ω a := by
-  rw [mem_omegaOne_iff, mem_omegaOne_iff]
+  rw [MS2.mem_omegaOne_iff, MS2.mem_omegaOne_iff]
   have h1 : ω x ∉ Δ₀ := h.ω_not_mem hx
   simp only [hx, h1, or_false]
   constructor
@@ -81,13 +77,6 @@ theorem theta_mem_setStab {G : Type} [Group G] {X S L : Subgroup G}
   rw [hE.image_S] at h1
   exact image_S_le_setStab hE.toE0Data a h1
 
-theorem subgroupOf_perfectCore {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K) :
-    (perfectCore H).subgroupOf K = perfectCore (H.subgroupOf K) := by
-  have h1 : perfectCore H = (perfectCore (H.subgroupOf K)).map K.subtype := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hHK]
-  rw [h1]
-  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-
 theorem map_subL_eq {G : Type} [Group G] [Finite G] {S L : Subgroup G}
     {θ : ↥(L ⊔ S) →* Perm (Fin N)}
     (hnat : ∀ σ ∈ alternatingGroup (Fin N),
@@ -109,7 +98,7 @@ theorem map_subL_eq {G : Type} [Group G] [Finite G] {S L : Subgroup G}
         ⟨⟨(l : G), (le_sup_left : L ≤ L ⊔ S) l.2⟩, ?_, rfl⟩⟩
       rw [Subgroup.mem_comap, hl]
       exact hσ
-  rw [subL, subgroupOf_perfectCore hHK, map_perfectCore, hmap,
+  rw [subL, LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore hHK, map_perfectCore, hmap,
     perfectCore_eq_self_of_perfect (commutator_altOn hΩ)]
 
 theorem normalizer_map_comap {G : Type} [Group G] {S L : Subgroup G}

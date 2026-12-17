@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.PairNormal
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,10 +28,8 @@ theorem pow_four_of_mem_card8 {H : Type*} [Group H] (φ : H ≃* SL(2, ZMod 3)) 
     have := congrArg Subtype.val (pow_card_eq_one' (G := P) (x := ⟨h, hh⟩))
     rw [hP] at this
     simpa using this
-  apply sl23_pow_eight
+  apply Q3T6.exponent_aux
   rw [← map_pow, h8, map_one]
-
-theorem sl23_neg_one_central : ∀ u : SL(2, ZMod 3), u * -1 = -1 * u := by decide
 
 theorem pair_inf_core {G : Type*} [Group G] {L Ls K Ks X : Subgroup G} {z : G}
     (ψ : L ≃* SL(2, ZMod 3))
@@ -46,7 +48,7 @@ theorem pair_inf_core {G : Type*} [Group G] {L Ls K Ks X : Subgroup G} {z : G}
   have hψz : ψ zL = -1 := by
     have hinv : ψ zL * ψ zL = 1 := by
       rw [← map_mul, show zL * zL = 1 from Subtype.ext hz.sq, map_one]
-    refine (sl23_involution (ψ zL) hinv).resolve_left ?_
+    refine (eq_of_mul_self (ψ zL) hinv).resolve_left ?_
     intro h
     apply hz.ne_one
     have h1 : zL = 1 := ψ.injective (by rw [h, map_one])
@@ -94,7 +96,7 @@ theorem pair_inf_core {G : Type*} [Group G] {L Ls K Ks X : Subgroup G} {z : G}
   have hcz : c ∉ Subgroup.zpowers z := by
     intro hcz
     have hcases : ψ cL = 1 ∨ ψ cL = -1 := by
-      rcases mem_zpowers_of_sq_eq_one hz.sq hcz with h | h
+      rcases mem_zpowers_involution hz.sq hcz with h | h
       · left
         rw [show cL = 1 from Subtype.ext h, map_one]
       · right
@@ -105,7 +107,7 @@ theorem pair_inf_core {G : Type*} [Group G] {L Ls K Ks X : Subgroup G} {z : G}
       exact hnc (ψ kL) hu4 (hne kL hkz).1 (hne kL hkz).2 (by rw [hd])
     · have hd : x₀ * ψ kL * x₀⁻¹ = -1 * ψ kL := mul_inv_eq_iff_eq_mul.mp h
       exact hnc (ψ kL) hu4 (hne kL hkz).1 (hne kL hkz).2
-        (by rw [hd, ← mul_assoc, sl23_neg_one_central])
+        (by rw [hd, ← mul_assoc, neg_one_central])
   have hdX : (aL : G) * c * (aL : G)⁻¹ ∈ X := hLX _ ha _ hcX
   have hdL : (aL : G) * c * (aL : G)⁻¹ ∈ L := L.mul_mem (L.mul_mem ha hcL) (L.inv_mem ha)
   let dL : L := ⟨(aL : G) * c * (aL : G)⁻¹, hdL⟩

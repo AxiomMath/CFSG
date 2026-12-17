@@ -16,24 +16,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
   CFSG.HardMathSupport.Timmesfeld.RootAut
 open scoped MatrixGroups commutatorElement
 
-private lemma ncard_frameRoots_le_six
-    {τ : Tag} (σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ) :
-    (frameRoots σ).ncard ≤ 6 := by
-  classical
-  let g : Fin 6 → Fin τ.rank → ℤ :=
-    ![σ 0 1, σ 0 2, σ 1 0, σ 1 2, σ 2 0, σ 2 1]
-  have hsub : frameRoots σ ⊆ (Finset.univ.image g : Finset (Fin τ.rank → ℤ)) := by
-    rintro r ⟨i, j, hij, rfl⟩
-    fin_cases i <;> fin_cases j <;> simp_all [g]
-  have h1 : (frameRoots σ).ncard ≤ (Finset.univ.image g).card := by
-    rw [← Set.ncard_coe_finset (Finset.univ.image g)]
-    exact Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-  have h2 : (Finset.univ.image g).card ≤ 6 := by
-    calc (Finset.univ.image g).card ≤ (Finset.univ : Finset (Fin 6)).card :=
-          Finset.card_image_le
-      _ = 6 := by simp
-  omega
-
 private theorem rationalComponent_suN_quasisimple_of_not_small
     {τ : Tag} {L : Type} [Field L]
     [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p) {ta : Fin τ.rank → Lˣ}
@@ -183,7 +165,7 @@ private theorem rationalComponent_inner_small_quasisimple_of_not_rankOne
     ⁅C, C⁆ (Subgroup.commutator_le_self _ |>.trans le_rfl) hY
   have hperfD : ⁅⁅C, C⁆, ⁅C, C⁆⁆ = ⁅C, C⁆ := Subgroup.isPerfect_iff.1 hDQ.1
   rw [le_antisymm hf1 (hf2 hperfD)]
-  exact isQuasisimple_range_of_ker_le_center hDQ f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hDQ f hker
 
 theorem langQuasisimpleOfNotSmallSolv :
     ∀ (τ : Tag) (L : Type) [Field L] [IsAlgClosed L] (p₀ p : ℕ) (S : LangSetup τ L p₀),
@@ -197,7 +179,7 @@ theorem langQuasisimpleOfNotSmallSolv :
                 (componentRoots (rootCharHom a) i).ncard = 6)) →
           CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   intro τ L _ _ p₀ p S hne hp hpL a hT hap h1 i hnot
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | exc => exact langSetup_tame_exc_of_prime S hp hpL hT hTp h1 i hk
   | twoD => exact langSetup_tame_twoD_of_prime S hp hpL hT hTp h1 i hk

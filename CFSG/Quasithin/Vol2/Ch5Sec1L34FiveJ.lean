@@ -17,7 +17,7 @@ theorem fiveRigid_J1 :
   have hcard0 : Nat.card (Carrier .J1) = 175560 := CFSG.Sporadic.J1.card_J1
   have : Finite (Carrier .J1) := Nat.finite_of_card_ne_zero (by rw [hcard0]; norm_num)
   have : IsSimpleGroup (Carrier .J1) := CFSG.Sporadic.J1.isSimpleGroup_J1
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .J1) (by rw [hcard0]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .J1) (by rw [hcard0]; norm_num)
   have hout1 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Carrier .J1)) = 1 :=
     CFSG.Sporadic.Schreier.at_j1_schreier.1
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Carrier .J1)) ≤ 2 :=
@@ -44,7 +44,7 @@ theorem fiveRigid_J2 :
   have hcard0 : Nat.card (Carrier .J2) = 604800 := CFSG.Sporadic.J2.card_J2
   have : Finite (Carrier .J2) := Nat.finite_of_card_ne_zero (by rw [hcard0]; norm_num)
   have : IsSimpleGroup (Carrier .J2) := CFSG.Sporadic.J2.isSimpleGroup_J2
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .J2) (by rw [hcard0]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .J2) (by rw [hcard0]; norm_num)
   refine ⟨hZ, fiveInner_of_card_outer_le_two CFSG.Sporadic.Schreier.AT_J2_Schreier.1,
     fun S H hS hSH hcard => ?_⟩
   have hS7 : Nat.card S = 2 ^ 7 :=

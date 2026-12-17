@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3P34Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34b
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem isGenericPoint_of_abelian (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G
   have : Fact (Nat.Prime 3) := ⟨hprime⟩
   obtain ⟨hPM, hP3⟩ := sylow_le_of_isCoreMaxLocal hS hp hM
   have hPC : (P : Subgroup G) ≤ centralizer ({u} : Set G) := fun g hg =>
-    mem_centralizer_singleton_iff.mpr (p34_comm_of_isMulCommutative hPab hg huP)
+    mem_centralizer_singleton_iff.mpr (szb_comm_of_isMulComm hPab hg huP)
   have hinf : (P : Subgroup G) ⊓ centralizer ({u} : Set G) = (P : Subgroup G) :=
     inf_eq_left.mpr hPC
   have hsyl : IsSylowOf 3 (P : Subgroup G) (centralizer ({u} : Set G)) :=
@@ -46,7 +47,7 @@ theorem lemma42_of_fusion_abelian (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G
   have hu3 : u ^ 3 = 1 := hU.2 u huU
   have hgen := isGenericPoint_of_abelian hS hp hM hPab huP hu1 hu3 hCu
   have hPC : (P : Subgroup G) ≤ centralizer ({u} : Set G) := fun g hg =>
-    mem_centralizer_singleton_iff.mpr (p34_comm_of_isMulCommutative hPab hg huP)
+    mem_centralizer_singleton_iff.mpr (szb_comm_of_isMulComm hPab hg huP)
   have hinf : (P : Subgroup G) ⊓ centralizer ({u} : Set G) = (P : Subgroup G) :=
     inf_eq_left.mpr hPC
   have hxQ : x ∈ (P : Subgroup G) ⊓ centralizer ({u} : Set G) := ⟨hxP, hPC hxP⟩
@@ -61,7 +62,7 @@ theorem lemma42_of_fusion_abelian (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G
       exact hz.1.1
     refine eq_bot_iff.mpr (Subgroup.commutator_le.mpr fun a ha b hb => ?_)
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact p34_comm_of_isMulCommutative hPab (hle ha) (hle hb)
+    exact szb_comm_of_isMulComm hPab (hle ha) (hle hb)
   have hne' : zpowers x ≠ ⁅Subgroup.closure {z : G | z ∈ (P : Subgroup G) ⊓
       centralizer ({u} : Set G) ∧ z ^ 3 = 1}, Subgroup.closure {z : G | z ∈ (P : Subgroup G) ⊓
       centralizer ({u} : Set G) ∧ z ^ 3 = 1}⁆ := by

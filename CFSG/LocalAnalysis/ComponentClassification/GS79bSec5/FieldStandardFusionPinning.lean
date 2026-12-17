@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardInvolutionCentralizer
 public import CFSG.LocalAnalysis.EvenBN.U5.LinTwin39dDih
 public import CFSG.GroupTheory.ABGLocalTools.Criteria
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -226,7 +227,7 @@ theorem exists_datum_pinned_to_standard_roots
     apply Subtype.ext
     exact huA2
   have hcyc_uC : IsPGroup 2 (zpowers uC) :=
-    isPGroup_zpowers_of_pow_two (x := uC) (k := 1) (by simpa [pow_two] using huC2)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (a := uC) (k := 1) (by simpa [pow_two] using huC2)
   obtain ⟨R₂, hR₂⟩ := hcyc_uC.exists_le_sylow
   have hR₂Q : R₂ = Q := (huniq.uniq R₂).trans (huniq.uniq Q).symm
   have huC_Q : uC ∈ (Q : Subgroup C) := hR₂Q ▸ hR₂ (mem_zpowers uC)

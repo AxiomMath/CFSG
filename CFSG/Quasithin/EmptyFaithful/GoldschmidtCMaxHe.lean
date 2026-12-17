@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHeCertificate
+import Certificates.Kernel.LocalQT.Base.C4141H
 
 public section
 
@@ -35,10 +36,10 @@ theorem he_sylow_data :
     ∃ S : Subgroup CFSG.Sporadic.He.J, Nat.card S = 2 ^ 10 ∧
       ∃ z : CFSG.Sporadic.He.J, orderOf z = 2 ∧ centerOf S = Subgroup.zpowers z := by
   have hc := cmax_center_of_baseCertS (n := 8330) heB he_base_lt he_base_property
-    CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg he_valid heQp 170 249 253 251 255
+    CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg KD.LQT.C4141.valid heQp 170 249 253 251 255
     heEnum.1 heEnum.2.1 heEnum.2.2 10 he_cert'
   have hcard := (CFSG.QuasithinUnique.Ch1.SporLat.sGens_of_baseCertS (n := 8330) heB
-    he_base_lt he_base_property CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg he_valid heQp 170 249
+    he_base_lt he_base_property CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg KD.LQT.C4141.valid heQp 170 249
     253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10 he_cert').2
   exact ⟨_, hcard, _, cmax_center_eq_zpowers (IsPGroup.of_card hcard)
     (Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)) hc⟩
@@ -80,7 +81,7 @@ theorem he_centMaxProp_of_data
 theorem he_centMaxProp :
     CentMaxProp CFSG.Sporadic.He.J := by
   obtain ⟨S, hScard, z, hz2, hZ⟩ := he_sylow_data
-  exact he_centMaxProp_of_data CFSG.Sporadic.He.heEquivJ.symm heJEquivP hScard he_card hz2 hZ
+  exact he_centMaxProp_of_data CFSG.Sporadic.He.heEquivJ.symm heJEquivP hScard KD.HeDc.he_card hz2 hZ
 
 end GoldCMaxA
 

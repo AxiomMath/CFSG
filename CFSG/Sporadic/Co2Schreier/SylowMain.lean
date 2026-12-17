@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.SylowNode
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem profTable_rows : ∀ w < 32, (profTable.getD w []).length = 12 := by
 theorem unique_spec
     {k : ℕ} (hk : k < 5) {w : ℕ} (hw : w < 32) (hne : w ≠ 2 ^ k) :
     profTable.getD w [] ≠ profTable.getD (2 ^ k) [] := by
-  have h := allLt_spec (allLt_spec unique_check hk) hw
+  have h := allLt_spec (allLt_spec Certificates.unique_check hk) hw
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
   rcases h with h | h
   · exact absurd h hne
@@ -35,14 +36,7 @@ theorem rows_eq_of_getD {l₁ l₂ : List ℕ} (h₁ : l₁.length = 12) (h₂ :
 theorem bits5_two_pow {k : ℕ} (hk : k < 5) : bits5 (2 ^ k) = [k] := by
   interval_cases k <;> rfl
 
-theorem getD_one_mem {H : Subgroup (Equiv.Perm (Fin 2300))} {l : List (Equiv.Perm (Fin 2300))}
-    (hl : ∀ g ∈ l, g ∈ H) (k : ℕ) : l.getD k 1 ∈ H := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[k]? with
-  | none => exact H.one_mem
-  | some g => exact hl g (List.mem_of_getElem? h)
-
-@[expose] def yBasisSub (k : ℕ) : locS := ⟨yBasisTuple.getD k 1, getD_one_mem yBasisTuple_mem_S k⟩
+@[expose] def yBasisSub (k : ℕ) : locS := ⟨yBasisTuple.getD k 1, getD_one_mem_of yBasisTuple_mem_S k⟩
 
 theorem ySub_eq_prod (w : ℕ) : ySub w = ((bits5 w).map yBasisSub).prod := by
   apply Subtype.ext

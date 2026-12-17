@@ -6,8 +6,9 @@ public import Mathlib.Basic.Finite.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCoreSetup
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
-import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.FinalTheorem
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremBProof
+import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.TheoremC
 
 namespace CFSG
 end CFSG
@@ -30,10 +31,10 @@ public theorem firstCase_U_eq_FU_sup_B
   classical
   let : Fintype G := Fintype.ofFinite G
   have hSnormU : (bg.S : Subgroup G) ≤ Subgroup.normalizer (bg.U : Set G) :=
-    BenderGlauberman.S4_S_le_normalizer_U bg
+    BenderGlauberman.S_le_normalizer_U' bg
   let : Subgroup.Normalizes (bg.S : Subgroup G) bg.U := ⟨hSnormU⟩
   have hUodd : Nat.Coprime 2 (Nat.card bg.U) :=
-    BenderGlauberman.U_coprime_two bg
+    BenderGlauberman.U_card_coprime_two bg
   have hcop : Nat.Coprime (Nat.card (bg.S : Subgroup G)) (Nat.card bg.U) := by
     obtain ⟨n, hn⟩ := bg.S.isPGroup.exists_card_eq
     rw [hn]
@@ -86,7 +87,7 @@ public theorem firstCase_U_eq_FU_sup_B
   · apply sup_le
     · exact fittingSubgroupOf_le bg.U
     · intro x hx
-      exact BenderGlauberman.mem_U_of_mem_B_s4 bg hx
+      exact BenderGlauberman.mem_U_of_mem_B bg hx
 
 @[expose]
 public def firstCaseKleinFourOfCommutingInvolutions

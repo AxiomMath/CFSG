@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightTailPShapeSz
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPShapeBender
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDetOrders
 public import CFSG.RankThree.PartOne.S12K.OrdRigid
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -348,14 +349,6 @@ theorem notSpPSU_of_symGp_le_three {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn
   · exact h4 (dvd_trans (by norm_num : 4 ∣ 16) (w85g_sixteen_dvd_card_of_isSpGp hm hSp))
   · exact h4 (dvd_trans (by norm_num : 4 ∣ 16) (w85g_sixteen_dvd_card_of_isPSUGp hm hPSU))
 
-theorem exists_sylow_weaklyClosed_of_bender {X : Type} [Group X]
-    [Finite X] {n : ℕ} {S : Subgroup X} (hp : CFSG.pCore 2 X = ⊥)
-    (h : (∃ m : ℕ, m ≤ 3 ∧ IsSpGp (X ⧸ Subgroup.center X) m n ∧ IsSymplecticRootGroup X m n S) ∨
-      (IsPSUGp (X ⧸ Subgroup.center X) 3 n ∧ IsUnitaryRootGroup X 3 n S) ∨
-      (IsSzGp (X ⧸ Subgroup.center X) n ∧ IsSuzukiRootGroup X S)) :
-    ∃ P : Sylow 2 X, S ≤ (P : Subgroup X) ∧ IsWeaklyClosedIn S (P : Subgroup X) :=
-  exists_sylow_weaklyClosed_of_bender_root hp h
-
 theorem exists_sylow_weaklyClosed_of_isSpGp_two_one {X : Type} [Group X] [Finite X]
     {S : Subgroup X} (hS : Nat.card S = 2) (hodd : Odd (Nat.card (Subgroup.center X)))
     (h : IsSpGp (X ⧸ Subgroup.center X) 2 1) :
@@ -424,7 +417,7 @@ theorem ShapeData.kBarCenterShape (d : ShapeData V H T φ) {P : ∀ (Y : Type) [
 theorem ShapeData.odd_card_center (d : ShapeData V H T φ) :
     Odd (Nat.card (Subgroup.center X)) := by
   have := d.finite
-  exact odd_card_center_of_pCore_eq_bot d.situation.pCore_eq_bot
+  exact GroupTheory.odd_card_center_of_pCore d.situation.pCore_eq_bot
 
 private theorem w85g_isSpGp_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] {m n : ℕ}
     (e : Y ≃* Z) (h : IsSpGp Z m n) : IsSpGp Y m n := by
@@ -492,7 +485,7 @@ theorem shape86WeakC_of_weakClosed (d : ShapeData V H T φ) (hn : NotSpPSU (X �
     let := hYgrp
     have : Finite Y := Finite.of_surjective ψ hψsurj
     have hVbar_p : IsPGroup 2 (barSub (kGenIn V H) φ V) :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+      G92.isPGroup_two_of_elem
         (isElemAbelian_barSub d.hyp83.elemAbelian φ)
     obtain ⟨P₀, hP₀⟩ := w85g_exists_sylow_barSub_T (h := d.hyp83) d.eq_sup d.bar.surjective
     have hVbar_le : barSub (kGenIn V H) φ V ≤ (P₀ : Subgroup X) := by
@@ -746,7 +739,7 @@ theorem hyp85Three'_of_symGp (d : ShapeData V H T φ) {n : ℕ}
     Odd.of_dvd_nat d.odd_card_center (Subgroup.card_dvd_of_le hψker)
   obtain ⟨π, hπs, -, hπodd, hπmax, -⟩ := gap5X_exists_pi ψ hψsurj hodd e₀
   have hπker : π.ker = fusionOddCore Y := by
-    refine le_antisymm (CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hπodd) ?_
+    refine le_antisymm (EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hπodd) ?_
     exact hπmax (fusionOddCore Y) (fusionOddCore_normal Y)
       (CFSG.CGT.Timmesfeld75.odd_card_fusionOddCore Y)
   refine Or.inr (Or.inr ⟨n, by omega, Y, inferInstance, φ', hφ', ⟨?_⟩⟩)
@@ -766,13 +759,13 @@ theorem shape86C'_of_rootGroupShape (d : ShapeData V H T φ)
     exact (Nat.pow_right_injective le_rfl h1).symm
   rcases h with ⟨m, hSp, hroot⟩ | ⟨m, hPSU, hroot⟩ | ⟨hSz, hroot⟩
   · refine shape86C'_of_isSpGp d hSp (Or.inl (hrank rfl hroot.1)) fun hm _ => ?_
-    exact exists_sylow_weaklyClosed_of_bender d.situation.pCore_eq_bot
+    exact exists_sylow_weaklyClosed_of_bender_root d.situation.pCore_eq_bot
       (Or.inl ⟨m, by omega, hSp, hroot⟩)
   · refine shape86C'_of_isPSUGp d hPSU (Or.inl (hrank rfl hroot.1)) fun hm _ => ?_
     subst hm
-    exact exists_sylow_weaklyClosed_of_bender d.situation.pCore_eq_bot
+    exact exists_sylow_weaklyClosed_of_bender_root d.situation.pCore_eq_bot
       (Or.inr (Or.inl ⟨hPSU, hroot⟩))
-  · obtain ⟨P, hSP, hw⟩ := exists_sylow_weaklyClosed_of_bender d.situation.pCore_eq_bot
+  · obtain ⟨P, hSP, hw⟩ := exists_sylow_weaklyClosed_of_bender_root d.situation.pCore_eq_bot
       (Or.inr (Or.inr ⟨hSz, hroot⟩))
     exact Or.inr (Or.inr (shape86WeakC_of_weakClosed d (notSpPSU_of_isSzGp hSz) P hSP hw))
 

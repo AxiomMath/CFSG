@@ -15,7 +15,6 @@ import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -42,7 +41,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -63,7 +61,6 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeFieldFour
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 import CFSG.Quasithin.Background.A1cTransfer
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
@@ -82,20 +79,16 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -123,22 +116,6 @@ private theorem mem_range_conj_statedSp {m : ℕ} (hm : 3 ≤ m) :
   calc MulAut.conj (eP q) = MulAut.congr eP (MulAut.conj q) := hnat.symm
     _ = MulAut.congr eP δ := by rw [hq]
     _ = γ := (MulAut.congr eP).apply_symm_apply γ
-
-private theorem conj_injective_statedSp (m : ℕ) :
-    Function.Injective (MulAut.conj :
-      CFSG.Open.StatedSp m (ZMod 2) →* MulAut (CFSG.Open.StatedSp m (ZMod 2))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hZ : Subgroup.center (CFSG.Open.StatedSp m (ZMod 2)) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot m
-  have hgZ : g ∈ Subgroup.center (CFSG.Open.StatedSp m (ZMod 2)) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h : g * x * g⁻¹ = x := by
-      simpa [MulAut.conj_apply] using congrArg (fun φ => φ x) hg
-    calc x * g = (g * x * g⁻¹) * g := by rw [h]
-      _ = g * x := by group
-  rwa [hZ, Subgroup.mem_bot] at hgZ
 
 private theorem nonempty_mulEquiv_statedSp
     {L : Type} [Group L] [Finite L] {m : ℕ} {K : Type} [Field K] [Finite K]
@@ -169,7 +146,7 @@ private noncomputable def modelBeta {Bs : Subgroup G} {L : Subgroup G} {m : ℕ}
 private noncomputable def conjEquivStatedSp (m : ℕ) (hm : 3 ≤ m) :
     CFSG.Open.StatedSp m (ZMod 2) ≃* MulAut (CFSG.Open.StatedSp m (ZMod 2)) :=
   MulEquiv.ofBijective MulAut.conj
-    ⟨conj_injective_statedSp m, mem_range_conj_statedSp hm⟩
+    ⟨LocalAnalysis.GLTheoremA.S265A.conjSp_injective m, mem_range_conj_statedSp hm⟩
 
 private noncomputable def modelRho {Bs : Subgroup G} {L : Subgroup G} {m : ℕ}
     (hm : 3 ≤ m) (hBsN : Bs ≤ Subgroup.normalizer (L : Set G))
@@ -198,7 +175,7 @@ private theorem modelRho_action {Bs : Subgroup G} {L : Subgroup G} {m : ℕ}
     simp
   rw [h2]
   change ((L.normalizerMonoidHom (Subgroup.inclusion hBsN b) (e g) : L) : G) = _
-  rw [normalizerMonoidHom_coe]
+  rw [nmh_coe]
   rfl
 
 private theorem modelRho_ker {Bs : Subgroup G} {L : Subgroup G} {m : ℕ}
@@ -220,7 +197,7 @@ private theorem modelRho_ker {Bs : Subgroup G} {L : Subgroup G} {m : ℕ}
   have h2 : (b : G) * l * (b : G)⁻¹ = l := by
     have h3 : ((modelAlpha hBsN b) ⟨l, hl⟩ : L) = ⟨l, hl⟩ := by simpa using h
     have := congrArg (fun x : L => (x : G)) h3
-    simpa [modelAlpha, normalizerMonoidHom_coe] using this
+    simpa [modelAlpha, CFSG.nmh_coe] using this
   calc l * (b : G) = ((b : G) * l * (b : G)⁻¹) * (b : G) := by rw [h2]
     _ = (b : G) * l := by group
 
@@ -248,25 +225,7 @@ private theorem eq_pow_of_axis {n : ℕ} {i0 : Fin n}
   conv_rhs => rw [← ofAdd_toAdd (g i0)]
   rw [SpCoord.mulSingle_ofAdd_pow, hm]
 
-private theorem ggAutomizer_fix_of_mem_centralizer {Bs : Subgroup G} {L : Subgroup G}
-    {b : ↥Bs} (hb : (b : G) ∈ Subgroup.centralizer (L : Set G)) :
-    ∀ ψ ∈ ggAutomizer L Bs, ψ b = b := by
-  intro ψ hψ
-  induction hψ using Subgroup.closure_induction with
-  | mem u hu =>
-      obtain ⟨g, hgL, -, hgu⟩ := hu
-      refine Subtype.ext ?_
-      rw [hgu b]
-      have hcomm := (Subgroup.mem_centralizer_iff.mp hb) g hgL
-      calc g * (b : G) * g⁻¹ = ((b : G) * g) * g⁻¹ := by rw [hcomm]
-        _ = (b : G) := by group
-  | one => rfl
-  | mul u v _ _ ihu ihv => rw [MulAut.mul_apply, ihv, ihu]
-  | inv u _ ihu =>
-      calc u⁻¹ b = u⁻¹ (u b) := by rw [ihu]
-        _ = b := MulAut.inv_apply_self _ u b
-
-private theorem axis_of_fixed {Bs : Subgroup G} {L : Subgroup G} {n : ℕ}
+public theorem axis_of_fixed {Bs : Subgroup G} {L : Subgroup G} {n : ℕ}
     (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod 3))) {i0 : Fin n}
     (hb : (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom = bCoordinateBlock n 3 i0)
     {b : ↥Bs} (hfix : ∀ ψ ∈ ggAutomizer L Bs, ψ b = b) :
@@ -431,7 +390,7 @@ private theorem rho_ker_range {B Bs : Subgroup G} {x : G} {L : Subgroup G} {n : 
       rw [h'] at h
       exact L.subtype_injective h
     have hconj' : MulAut.conj (ρ ⟨x, hBle hxB⟩) = MulAut.conj 1 := by simpa using hconj
-    exact conj_injective_statedSp (n - 1) hconj'
+    exact LocalAnalysis.GLTheoremA.S265A.conjSp_injective (n - 1) hconj'
   have hker_eq := rho_ker_eq_zpowers eta hb hBle hxB hx1 hxL ρ hρx hker
   have hkerCard : Nat.card ρ.ker = 3 := by
     rw [hker_eq, Nat.card_zpowers]

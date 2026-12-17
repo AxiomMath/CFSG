@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -27,7 +33,7 @@ theorem qGen_of_lieCompsExport {T : Type} [Group T] {q : ℕ} {β : MulAut T}
     obtain ⟨e⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
       hX.perfect f hf hfk
     exact le_iSup₂_of_le (f := fun (J : Subgroup T) (_ : Inputs256e.IsChevSub q β J) => J) K
-      ⟨hK.2.1, hK.2.2, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e hX.chev⟩
+      ⟨hK.2.1, hK.2.2, GLTheoremA.I141F.isChevSimple_congr' e hX.chev⟩
       le_rfl
   exact hle (hβ.layer P hPC hP hsP)
 
@@ -63,20 +69,6 @@ theorem exists_perfect_of_centralQuotient {X T : Type} [Group X] [Finite X] [Gro
     (CFSG.HardMathSupport.Solomon.Coordinator.map_fixSubgroup_le π hker α β hαβ), ?_,
     Subgroup.mem_map_of_mem π (hgen x (mem_fixSubgroup.2 hx) ⟨n, hxn⟩)⟩
   rw [← Subgroup.map_commutator, hN]
-
-theorem commutator_le_self' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem h₁ h₂) (H.inv_mem h₁)) (H.inv_mem h₂)
-
-theorem commutator_self_of_perfect {G : Type*} [Group G] {F : Subgroup G}
-    (h : commutator ↥F = ⊤) : ⁅F, F⁆ = F := by
-  rw [← Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem commutator_iSup_eq {G : Type*} [Group G] {ι : Type*} (F : ι → Subgroup G)
-    (hF : ∀ i, ⁅F i, F i⁆ = F i) : ⁅⨆ i, F i, ⨆ i, F i⁆ = ⨆ i, F i :=
-  le_antisymm (commutator_le_self' _) (iSup_le fun i =>
-    (hF i).symm.le.trans (Subgroup.commutator_mono (le_iSup F i) (le_iSup F i)))
 
 theorem mem_of_mem_iSup_commute {G : Type*} [Group G] [Finite G] {q : ℕ} (hq : q.Prime)
     {ι : Type*} [Finite ι] (A : ι → Subgroup G)
@@ -115,16 +107,11 @@ private def QTame (q : ℕ) {G : Type*} [Group G] (A : Subgroup G) : Prop :=
   (CFSG.IsQuasisimple ↥⁅A, A⁆ ∧ ∀ a ∈ A, (∃ n : ℕ, a ^ q ^ n = 1) → a ∈ ⁅A, A⁆) ∨
     ∀ a ∈ A, (∃ n : ℕ, a ^ q ^ n = 1) → a = 1
 
-private theorem map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
-    (commutator A).map φ.toMonoidHom = commutator B := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 φ.surjective]
-
 private theorem qTame_of_mulEquiv {G H : Type*} [Group G] [Group H] {A : Subgroup G} (φ : A ≃* H)
     (h : QTameGrp q H) : QTame q A := by
   have e : ↥(commutator ↥A) ≃* ↥(commutator H) :=
     ((commutator ↥A).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
+      (MulEquiv.subgroupCongr (sk_map_commutator φ))
   have e' : ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
     ((commutator ↥A).equivMapOfInjective A.subtype A.subtype_injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))
@@ -137,7 +124,7 @@ private theorem qTame_of_mulEquiv {G H : Type*} [Group G] [Group H] {A : Subgrou
     rintro a ha ⟨n, hn⟩
     have h1 : φ ⟨a, ha⟩ ∈ commutator H := hel _ ⟨n, hpow a ha n hn⟩
     have h2 : (⟨a, ha⟩ : A) ∈ commutator ↥A := by
-      rw [← map_commutator_mulEquiv φ.symm]
+      rw [← sk_map_commutator φ.symm]
       exact ⟨φ ⟨a, ha⟩, h1, φ.symm_apply_apply _⟩
     rw [← Subgroup.map_subtype_commutator]
     exact ⟨⟨a, ha⟩, h2, rfl⟩
@@ -179,21 +166,14 @@ private theorem qTameGrp_of_injective {H H' : Type*} [Group H] [Group H'] [Finit
 
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem finite_gl {E W : Type*} [Field E] [Finite E] [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
 private theorem qTameGrp_gl {E W : Type*} [Field E] [Finite E] [AddCommGroup W] [Module E W]
     [FiniteDimensional E W] (hq : q.Prime) (hE : ringChar E = q) (h4 : 4 ≤ Nat.card E) :
     QTameGrp q (LinearMap.GeneralLinearGroup E W) := by
-  have := finite_gl (E := E) (W := W)
+  have := finite_GL (E := E) (W := W)
   by_cases hm : 2 ≤ Module.finrank E W
   · refine qTameGrp_of_ker (Units.map (LinearMap.det : Module.End E W →* E))
       (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_ker_det hm
-        (Or.inr (CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card h4)))
+        (Or.inr (exists_finset_card_four_of_le h4)))
       fun g ⟨n, hn⟩ => Inputs256e.eq_one_of_coprime_card (Inputs256e.coprime_card_units hq hE)
         (by rw [← map_pow, hn, map_one])
   · exact qTameGrp_of_injective (MonoidHom.id _) Function.injective_id
@@ -209,7 +189,7 @@ private theorem qTameGrp_unitary {ℓ g : ℕ} {E : Type} [Field E] (hE : Unitar
   have : CharP E ℓ := hE.charP
   have hEℓ : ringChar E = ℓ := ringChar.eq E ℓ
   have hQ : 5 ≤ ℓ ^ g := h5.trans (Nat.le_self_pow (by have := hE.one_le; omega) ℓ)
-  have := finite_gl (E := E) (W := W)
+  have := finite_GL (E := E) (W := W)
   by_cases hm : 2 ≤ Module.finrank E W
   · obtain ⟨-, -, -, -, hker, -⟩ :=
       CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl rfl (by omega)
@@ -342,10 +322,10 @@ theorem qGen_conj_sp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (hf : 1
       Subgroup.mem_centralizer_singleton_iff]
     exact ⟨fun h => h.symm, fun h => h.symm⟩
   have hNperf : ⁅N, N⁆ = N :=
-    commutator_iSup_eq _ fun O => commutator_self_of_perfect (Group.isPerfect_def.mp O.2.1)
+    Quasithin.A3.commutator_iSup_eq_of_perfect _ fun O => commutator_self_eq_of_commutator_eq_top (Group.isPerfect_def.mp O.2.1)
   have hNC : N ≤ fixSubgroup (MulAut.conj x) := by
     rw [hfix, ← hjoin]
-    exact iSup_le fun O => (commutator_le_self' _).trans (le_iSup A O.1)
+    exact iSup_le fun O => (Subgroup.commutator_le_self _).trans (le_iSup A O.1)
   have hgen : ∀ y ∈ fixSubgroup (MulAut.conj x), (∃ n : ℕ, y ^ ℓ ^ n = 1) → y ∈ N := by
     rintro y hy ⟨n, hn⟩
     rw [hfix, ← hjoin] at hy
@@ -378,13 +358,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem ringChar_eq_of_card {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hK : Nat.card K = ℓ ^ f) : ringChar K = ℓ := by
-  have := Fintype.ofFinite K
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : CharP K ℓ := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ringChar.eq K ℓ
-
 theorem qGen_fieldAut_sp [Finite K] {ℓ : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (hKℓ : ringChar K = ℓ)
     (hr : 2 ≤ r) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (σ : K ≃+* K) (hσ : orderOf σ = p) :
     Inputs256e.QGen ℓ (fieldAut r K σ) := by
@@ -411,26 +384,6 @@ theorem qGen_fieldAut_sp [Finite K] {ℓ : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ �
     mem_fixSubgroup.2 hs⟩
   rw [hfix, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
     hperf.commutator_eq_top]
-
-private theorem center_eq_bot_of_simple_perfect {T : Type*} [Group T] (hs : IsSimpleGroup T)
-    (hperf : Group.IsPerfect T) : Subgroup.center T = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator T = ⊥ := by
-      rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro g _
-      rw [Subgroup.mem_centralizer_iff]
-      intro k _
-      have : k ∈ Subgroup.center T := h ▸ Subgroup.mem_top k
-      exact (Subgroup.mem_center_iff.mp this g).symm
-    have htop : (⊤ : Subgroup T) = ⊥ := by rw [← hcomm]; exact hperf.commutator_eq_top.symm
-    obtain ⟨a, b, hab⟩ := exists_pair_ne T
-    have ha : a ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    exact hab (ha.trans hb.symm)
 
 theorem qGen_projSp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f)
     (hr : 2 ≤ r) (hp : p.Prime) (hp2 : p ≠ 2) (hpℓ : p ≠ ℓ) (β : MulAut (StatedProj (StatedSp r K)))
@@ -461,7 +414,7 @@ theorem qGen_projSp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (h5 : 5 ≤ ℓ) (hf : 1 
         simp only [MulAut.conj_apply, MulAut.one_apply] at h1
         calc g * t ^ p = t ^ p * g * (t ^ p)⁻¹ * t ^ p := by rw [h1]
           _ = t ^ p * g := by group
-      rw [center_eq_bot_of_simple_perfect hsimple hperf, Subgroup.mem_bot] at hc
+      rw [center_eq_bot_of_simple_perfect' hsimple hperf, Subgroup.mem_bot] at hc
       exact hc
     obtain ⟨x, hx, hxp⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_proj_eq_pow_eq_one_sp (by omega)
@@ -489,10 +442,6 @@ open CFSG.LieType.SeitzGeneration (Cat)
 @[expose] def QGenOrth : Prop :=
   Inputs256e.QGenOn fun d => (∃ r Q, d.1 = .B r Q ∧ 3 ≤ r) ∨ (∃ r Q, d.1 = .D r Q) ∨
     ∃ r Q, d.1 = .twistedD r Q
-
-theorem orderOf_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (β : MulAut S) :
-    orderOf (MulAut.congr e β) = orderOf β :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective β
 
 theorem qGenSympOrth_of_orth (hO : QGenOrth) : Inputs256e.QGenSympOrth := by
   rintro ⟨d, hv⟩ hF hd5 p hp hp2 hpd β hβ

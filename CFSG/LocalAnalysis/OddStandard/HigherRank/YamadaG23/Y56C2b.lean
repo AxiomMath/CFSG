@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56C2a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,21 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem y56_z_comm_S {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
-    {x : G} (hx : x ∈ s.fr.S) : s.fr.z * x = x * s.fr.z := by
-  have hcen : cen s.fr.S = s.fr.Z := hH.hLF.fact14.1.1
-  have hz : s.fr.z ∈ Subgroup.centralizer (s.fr.S : Set G) := by
-    have hmem : s.fr.z ∈ cen s.fr.S := hcen.symm ▸ Subgroup.mem_zpowers s.fr.z
-    exact (Subgroup.mem_inf.mp hmem).2
-  exact (Subgroup.mem_centralizer_iff.mp hz x hx).symm
-
-omit [Finite G] in
-private theorem y56_conj_eq_scalar_mul {x y w : G} (h : ⁅x, y⁆ = w) :
-    x * y * x⁻¹ = w * y := by
-  rw [commutatorElement_def] at h
-  calc x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group
-    _ = w * y := by rw [h]
 
 omit [Finite G] in
 private theorem y56_conj_eq_inv_mul {x y w : G} (h : ⁅x, y⁆ = w) :
@@ -48,7 +34,7 @@ private theorem y56_conj_inv_scalar {x y w : G} (h : ⁅x, y⁆ = w) (hw : w ^ 2
     rw [inv_eq_iff_mul_eq_one, ← pow_two]
     exact hw
   have h' : ⁅y, x⁆ = w := by rw [← commutatorElement_inv, h, hwinv]
-  exact y56_conj_eq_scalar_mul h'
+  exact conj_eq_scalar_mul h'
 
 private theorem y56_mem_B_of_conj {s : Setting3 G L} {x : G} (hxS : x ∈ s.fr.S)
     (hx : x * (s.fr.b₁ * s.fr.b₂) * x⁻¹ = s.fr.b₁ * s.fr.b₂) : x ∈ s.fr.B := by
@@ -83,7 +69,7 @@ private theorem y56_h0_conj_v0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33
           rw [y56_conj_inv_scalar hsrel.b1h hsrel.z_sq,
             y56_conj_inv_scalar hsrel.b2h hsrel.z_sq]
     _ = s.fr.b₁ * s.fr.b₂ := by
-          rw [y56_z_comm_S hH (s3_b₁_mem_S s)]
+          rw [y5_z_comm_S hH (s3_b₁_mem_S s)]
           rw [show (s.fr.b₁ * s.fr.z) * (s.fr.z * s.fr.b₂)
               = s.fr.b₁ * (s.fr.z * s.fr.z) * s.fr.b₂ from by group]
           rw [hzsq]; group
@@ -109,8 +95,8 @@ private theorem y56_h0_conj_e0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33
   have hsrel := s3_srel hH.hS hH.hZ s
   have hzsq : s.fr.z * s.fr.z = 1 := by rw [← pow_two]; exact hsrel.z_sq
   have hb1sq : s.fr.b₁ * s.fr.b₁ = s.fr.z := by rw [← pow_two, SFrame.z]
-  have hzb1 : s.fr.z * s.fr.b₁ = s.fr.b₁ * s.fr.z := y56_z_comm_S hH (s3_b₁_mem_S s)
-  have hza1 : s.fr.z * s.fr.a₁ = s.fr.a₁ * s.fr.z := y56_z_comm_S hH (s3_a₁_mem_S s)
+  have hzb1 : s.fr.z * s.fr.b₁ = s.fr.b₁ * s.fr.z := y5_z_comm_S hH (s3_b₁_mem_S s)
+  have hza1 : s.fr.z * s.fr.a₁ = s.fr.a₁ * s.fr.z := y5_z_comm_S hH (s3_a₁_mem_S s)
   have ha1b2 : s.fr.a₁ * s.fr.b₂ = s.fr.b₂ * s.fr.a₁ :=
     commutatorElement_eq_one_iff_mul_comm.mp hsrel.a1b2
   have hb1b2 : s.fr.b₁ * s.fr.b₂ = s.fr.b₂ * s.fr.b₁ :=
@@ -146,7 +132,7 @@ private theorem y56_h0_conj_e0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33
     have hb2z : (s.fr.b₂ * s.fr.z)⁻¹ = s.fr.b₂ := by
       rw [inv_eq_iff_mul_eq_one]
       calc s.fr.b₂ * s.fr.z * s.fr.b₂ = s.fr.b₂ * (s.fr.z * s.fr.b₂) := by group
-        _ = s.fr.b₂ * (s.fr.b₂ * s.fr.z) := by rw [y56_z_comm_S hH (s3_b₂_mem_S s)]
+        _ = s.fr.b₂ * (s.fr.b₂ * s.fr.z) := by rw [y5_z_comm_S hH (s3_b₂_mem_S s)]
         _ = s.fr.b₂ * s.fr.b₂ * s.fr.z := by group
         _ = s.fr.z * s.fr.z := by rw [show s.fr.b₂ * s.fr.b₂ = s.fr.z from
               by rw [← pow_two]; exact hsrel.b2_sq]
@@ -193,7 +179,7 @@ private theorem y56_b1h0_conj_e0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F
   have hzsq : s.fr.z * s.fr.z = 1 := by rw [← pow_two]; exact hsrel.z_sq
   have hv0S : s.fr.b₁ * s.fr.b₂ ∈ s.fr.S := mul_mem (s3_b₁_mem_S s) (s3_b₂_mem_S s)
   have hb1z : s.fr.b₁ * s.fr.z * s.fr.b₁⁻¹ = s.fr.z := by
-    have h := y56_z_comm_S hH (s3_b₁_mem_S s)
+    have h := y5_z_comm_S hH (s3_b₁_mem_S s)
     rw [← h]; group
   have hb1v0 : s.fr.b₁ * (s.fr.b₁ * s.fr.b₂) * s.fr.b₁⁻¹ = s.fr.b₁ * s.fr.b₂ :=
     y56_b1_conj_v0 hH
@@ -222,7 +208,7 @@ private theorem y56_b1h0_conj_e0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F
     _ = (s.fr.z * (s.fr.b₁ * s.fr.b₂)) *
           (s.fr.z * (s.fr.a₁ * s.fr.b₁ * s.fr.a₂)) := by rw [hb1zv0, hb1e0]
     _ = (s.fr.b₁ * s.fr.b₂) * (s.fr.a₁ * s.fr.b₁ * s.fr.a₂) := by
-          rw [y56_z_comm_S hH hv0S]
+          rw [y5_z_comm_S hH hv0S]
           rw [show (s.fr.b₁ * s.fr.b₂) * s.fr.z *
                 (s.fr.z * (s.fr.a₁ * s.fr.b₁ * s.fr.a₂))
               = (s.fr.b₁ * s.fr.b₂) * (s.fr.z * s.fr.z) *
@@ -309,14 +295,14 @@ theorem y56_B_conj_e0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
 theorem y56_exists_y0 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : ∃ y₀ : G, IsY0 c.s y₀ := by
   have hwt : y56v0 c.s * c.s.t ∈ c.s.tCoset (cen c.s.fr.B) :=
     ⟨y56v0 c.s, (y56_v0 hH).1, rfl⟩
-  rw [← y56_conjClass_C2 (s := c.s) (e := c.e) hH] at hwt
+  rw [← f3_c6 (s := c.s) (e := c.e) hH] at hwt
   obtain ⟨g, hgC2, hgt⟩ := hwt
   have he0E : y56e0 c.s ∈ c.s.fr.E := y56_e0_mem_E c.s
   have he0C2 : y56e0 c.s ∈ c.s.C₂ := y56_Q_le_C2 hH (Subgroup.mem_sup_left he0E)
   have hlamV : ⁅g, y56e0 c.s⁆ ∈ cen c.s.fr.B :=
     y56_C2_comm c hH g hgC2 (y56e0 c.s) he0C2
   obtain ⟨b, hbB, hbconj⟩ := y56_B_conj_e0 hH (⁅g, y56e0 c.s⁆) hlamV
-  refine ⟨g * b, mul_mem hgC2 (y56_B_le_C2 hH hbB), ?_, ?_⟩
+  refine ⟨g * b, mul_mem hgC2 (y54_B_le_C2 hH hbB), ?_, ?_⟩
   · intro f hf
     obtain ⟨κ, hκ, hcase⟩ := y56_E_eq hH f hf
     have hgV : ∀ v ∈ cen c.s.fr.B, g * v * g⁻¹ = v :=

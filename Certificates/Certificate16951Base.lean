@@ -14,7 +14,7 @@ public section
 
 namespace CertificateChecks.Batch16951
 
-private theorem XQ_dC_mem_centralizer_0 :
+public theorem XQ_dC_mem_centralizer_0 :
     ((CFSG.Monster.B.TwoA.Co2Inv.dC : CFSG.Monster.Code.C) : Fin 24 → ZMod 2) ⬝ᵥ
       (Pi.single 0 1 + Pi.single 1 1) = 0 := by
   decide +kernel

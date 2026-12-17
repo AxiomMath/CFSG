@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5ConfSpor
 public import CFSG.GH74.QTGen4.DCopy.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Sporadic
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136o
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,11 +107,11 @@ theorem factConfSpor_of_F4 (hInn : Ch1.SporadicAutInner_F4)
   have hga1 : ga ≠ 1 := by
     rintro rfl
     rw [map_one, ← hind_one] at hγa
-    exact ha1 ((normalizerMonoidHom_eq_one_iff haN).mp (hind_inj hγa))
+    exact ha1 ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff haN).mp (hind_inj hγa))
   have hgz1 : gz ≠ 1 := by
     rintro rfl
     rw [map_one, ← hind_one] at hγz
-    exact hz1 ((normalizerMonoidHom_eq_one_iff hzN).mp (hind_inj hγz))
+    exact hz1 ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hzN).mp (hind_inj hγz))
   have hgaz : ga ≠ gz := by
     intro h
     have hN' : a * z⁻¹ ∈ Subgroup.normalizer (K : Set G) :=
@@ -122,7 +123,7 @@ theorem factConfSpor_of_F4 (hInn : Ch1.SporadicAutInner_F4)
       have h2 : ind (K.normalizerMonoidHom ⟨z, hzN⟩)⁻¹ = (MulAut.conj gz)⁻¹ := by
         rw [← hγz, ← mul_eq_one_iff_eq_inv, ← hind_mul, inv_mul_cancel, hind_one]
       rw [h2, h, mul_inv_cancel]
-    exact haz ((normalizerMonoidHom_eq_one_iff hN').mp (hind_inj h1))
+    exact haz ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hN').mp (hind_inj h1))
   have h1mem : (1 : NativeSporadic.Carrier s) ∈ KG68.omegaZ (Qs : Subgroup _) :=
     KG68.mem_omegaZ_of_commute Qs (fun t _ => by rw [one_mul, mul_one]) (one_mul 1)
   exact false_of_three_le (KG68.card_omegaZ_le_two (Qs : Subgroup _) (hcyc s hs Qs)) h1mem hga

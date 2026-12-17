@@ -11,6 +11,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 import CFSG.RankThree.PartOne.KC.OrthogonalFactorization
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdSmall
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -37,7 +38,7 @@ theorem ggResX2_isU42_specialBlock (hK : Nat.card K = 2) (hQ : (polarBilin Q).No
   have hself : h = reciprocalPolynomial h := by
     rw [hcyc]
     unfold CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3
-    exact (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.reciprocalPolynomial_quadratic
+    exact (HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three
       (K := K)).symm
   obtain ⟨hdeg2, b, hb⟩ :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.exists_selfDual_matrix_data hx hh
@@ -70,7 +71,7 @@ theorem ggResX2_four_le_primaryMultiplicity (hK : Nat.card K = 2) {x : V ≃ₗ[
   have hself : h = reciprocalPolynomial h := by
     rw [hcyc]
     unfold CFSG.HardMathSupport.Timmesfeld.CrossChar.cyc3
-    exact (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.reciprocalPolynomial_quadratic
+    exact (HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three
       (K := K)).symm
   obtain ⟨hdeg2, b, hb⟩ :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.exists_selfDual_matrix_data hx hh
@@ -100,7 +101,7 @@ theorem ggResX2_isU42_fixed (hK : Nat.card K = 2) {x : V ≃ₗ[K] V} {p : ℕ}
     (hts : ∀ U : Submodule K (fixedSpace x), finrank K U = 3 →
       ∃ u ∈ U, (Q.comp (fixedSpace x).subtype) u ≠ 0) :
     LargeEvenIsU42 ↥((supportedFixedDerived Q x).subgroupOf (orthDerived Q)) := by
-  have : CharP K 2 := CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two.charP_two hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   obtain ⟨E, _, _, hE, ⟨e⟩⟩ :=
     CFSG.SeitzReduction.OmegaPilot.nonempty_orthDerived_mulEquiv_statedSU_of_six
       (f := 1) (by rw [hK, pow_one]) hx.polarBilin_fixed_nondegenerate hdim hts

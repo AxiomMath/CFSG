@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.lemma_10_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -45,21 +47,6 @@ private theorem CFSG.section10_prime_mem_and_rank_le_two_of_not_sigma_prime_orde
   exact ⟨hpM, hrank_le⟩
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq_pre
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 2) :
-    2 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  rw [hA] at hcard_dvd
-  have hle_rank : 2 ≤ Group.rank A := by
-    exact (Nat.pow_dvd_pow_iff_le_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).mp hcard_dvd
-  simpa [generatorRank_eq_group_rank] using hle_rank
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_two_le_primeRank_of_elementaryAbelian_card_p_sq_pre
     {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
     {A : Subgroup R} (hAcard : Nat.card A = p ^ 2)
@@ -67,7 +54,7 @@ private theorem CFSG.section10_two_le_primeRank_of_elementaryAbelian_card_p_sq_p
     2 ≤ primeRank p R := by
   let : IsElementaryAbelian p A := hAelem
   have hAgen : 2 ≤ generatorRank A :=
-    section10_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq_pre
+    CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
       (p := p) (A := A) hAcard
   rw [primeRank]
   refine le_csSup ?_ ?_
@@ -75,7 +62,7 @@ private theorem CFSG.section10_two_le_primeRank_of_elementaryAbelian_card_p_sq_p
     intro n hn
     rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
     exact hnB.trans <|
-      (section10_generatorRank_le_natCard_pre B).trans (Subgroup.card_le_card_group B)
+      (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
   · exact ⟨A, IsElementaryAbelian.isPGroup p A, inferInstance, hAgen⟩
 
 omit [IsMinCE G] in
@@ -99,7 +86,7 @@ public theorem CFSG.section10_sylow_isCyclic_of_primeRank_le_one
   have hEMelem : IsElementaryAbelian p.val EM := by
     let : IsElementaryAbelian p.val E := hEelem
     simpa [EM] using
-      section10_isElementaryAbelian_map_pre
+      CFSG.section10_isElementaryAbelian_map_early
         (G := P) (p := p.val) (A := E) (G' := M) (P : Subgroup M).subtype
   have htwo : 2 ≤ primeRank p.val M :=
     section10_two_le_primeRank_of_elementaryAbelian_card_p_sq_pre
@@ -133,58 +120,6 @@ public theorem CFSG.section10_characteristic_of_subgroup_of_isCyclic_pre
   exact (Subgroup.zpowers (g ^ n)).zpow_mem (Subgroup.mem_zpowers (g ^ n)) m
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
-    (H : Subgroup G) (K : Subgroup H) [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (((K : Subgroup H).map H.subtype : Subgroup G) : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem ((K : Subgroup H).map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, by simp⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_omega1_isElementaryAbelian_of_commutative_pre
-    {p : ℕ} [Fact p.Prime]
-    (H : Type*) [Group H] [IsMulCommutative H] :
-    IsElementaryAbelian p (omega₁ (G := H) (p := p)) := by
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  exact
-    Subgroup.closure_induction (k := {y : H | y ^ (p ^ 1) = 1})
-      (p := fun z _hz => z ^ p = 1) (x := x) (by
-        intro y hy
-        simpa [pow_one] using hy)
-      (by simp)
-      (by
-        intro a b _ha _hb hpa hpb
-        have hab : Commute a b :=
-          (commute_iff_eq a b).2
-            ((IsMulCommutative.is_comm (M := H)).comm a b)
-        calc
-          (a * b) ^ p = a ^ p * b ^ p := hab.mul_pow p
-          _ = 1 := by simp [hpa, hpb])
-      (by
-        intro a _ha hpa
-        rw [inv_pow, hpa, inv_one])
-      x.2
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section10_omega1Z_isElementaryAbelian_pre
     {p : ℕ} [Fact p.Prime]
     (R : Type*) [Group R] :
@@ -196,7 +131,7 @@ public theorem CFSG.section10_omega1Z_isElementaryAbelian_pre
   have hΩcelem : IsElementaryAbelian p Ωc := by
     let : IsMulCommutative (Subgroup.center R) := inferInstance
     simpa [Ωc] using
-      section10_omega1_isElementaryAbelian_of_commutative_pre
+      IsElementaryAbelian.omega₁_of_isMulCommutative
         (p := p) (Subgroup.center R)
   let : IsElementaryAbelian p Ωc := hΩcelem
   refine
@@ -217,14 +152,6 @@ public theorem CFSG.section10_omega1Z_isElementaryAbelian_pre
   simpa [hx_eq] using congrArg (fun z : Ωc => (((z : Ωc) : Subgroup.center R) : R)) hypow
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_omega1Z_le_center_pre
-    (p : ℕ) (R : Type*) [Group R] :
-    Ω₁Z p R ≤ Subgroup.center R := by
-  intro z hz
-  rcases Subgroup.mem_map.mp hz with ⟨y, _hy, rfl⟩
-  exact y.property
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section10_omega1Z_characteristic_pre
     (p : ℕ) (R : Type*) [Group R] :
     (Ω₁Z p R).Characteristic := by
@@ -237,81 +164,6 @@ public theorem CFSG.section10_omega1Z_characteristic_pre
   let : Ωc.Characteristic := hΩchar
   simpa [Ω₁Z, ZR, Ωc] using
     characteristic_map_subtype_of_characteristic (G := R) ZR Ωc
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_isElementaryAbelian_of_prime_card_isCyclic_pre
-    {p : ℕ} [Fact p.Prime]
-    {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    (hcard : Nat.card H = p) :
-    IsElementaryAbelian p H := by
-  let : CommGroup H := IsCyclic.commGroup
-  refine
-    { toIsMulCommutative := { is_comm := ⟨mul_comm⟩ }
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  exact orderOf_dvd_iff_pow_eq_one.mp <| by
-    simpa [hcard] using (orderOf_dvd_natCard x)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_isElementaryAbelian_sup_of_le_centralizer_pre
-    {p : ℕ} [Fact p.Prime]
-    {H : Type*} [Group H]
-    {E C : Subgroup H}
-    [IsElementaryAbelian p E] [IsElementaryAbelian p C]
-    (hCE : C ≤ Subgroup.centralizer (E : Set H)) :
-    IsElementaryAbelian p ↥(E ⊔ C) := by
-  classical
-  let s : Set H := (E : Set H) ∪ (C : Set H)
-  have hcomm_s : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x := by
-    intro x hx y hy
-    rcases hx with hxE | hxC
-    · rcases hy with hyE | hyC
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := E)).comm ⟨x, hxE⟩ ⟨y, hyE⟩)
-      · exact (Subgroup.mem_centralizer_iff.mp (hCE hyC)) x hxE
-    · rcases hy with hyE | hyC
-      · exact ((Subgroup.mem_centralizer_iff.mp (hCE hxC)) y hyE).symm
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := C)).comm ⟨x, hxC⟩ ⟨y, hyC⟩)
-  have hsup : E ⊔ C = Subgroup.closure s := by
-    simpa [s] using (Subgroup.sup_eq_closure E C)
-  refine
-    { toIsMulCommutative := by
-        rw [hsup]
-        exact Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm_s x hx y hy
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  have hxcl : (x : H) ∈ Subgroup.closure s := by
-    simpa [hsup] using x.property
-  exact
-    Subgroup.closure_induction (k := s)
-      (p := fun z hz => z ^ p = 1) (x := (x : H)) (by
-        intro y hy
-        rcases hy with hyE | hyC
-        · have hypow : (⟨y, hyE⟩ : E) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p E) ⟨y, hyE⟩
-          simpa using congrArg Subtype.val hypow
-        · have hypow : (⟨y, hyC⟩ : C) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p C) ⟨y, hyC⟩
-          simpa using congrArg Subtype.val hypow) (by simp) (by
-        intro y z hy hz hypow hzpow
-        have hyz_comm : Commute y z := by
-          have hclosure_comm : IsMulCommutative ↥(Subgroup.closure s) :=
-            Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm_s x hx y hy
-          show y * z = z * y
-          simpa using congrArg Subtype.val
-            (hclosure_comm.is_comm.comm
-              (⟨y, hy⟩ : Subgroup.closure s) (⟨z, hz⟩ : Subgroup.closure s))
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by simpa using hyz_comm.mul_pow p
-          _ = 1 := by simp [hypow, hzpow]) (by
-        intro y hy hypow
-        simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
 
 omit [IsMinCE G] in
 private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
@@ -365,7 +217,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
       simpa [Ω₁Z] using
         omega₁_map_subtype_ne_bot (M := Subgroup.center PG) (p := p.val) hpdvd_center
     simpa [Z, section10OmegaOneCenter] using
-      section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := PG) hΩlocal_ne_bot
+      CFSG.map_subtype_ne_bot_of_ne_bot (G := G) (L := PG) hΩlocal_ne_bot
   have hZ_not_le_X : ¬ Z ≤ X := by
     intro hZX
     have hZ_eq_X : Z = X := by
@@ -392,7 +244,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
     have hnormPG_le_normZ :
         Subgroup.normalizer (PG : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
       have hnorm :=
-        section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+        CFSG.normalizer_le_normalizer_map_characteristic
           (G := G) PG (Ω₁Z p.val PG)
       simpa [Z, section10OmegaOneCenter] using hnorm
     have hnormPG_le_M : Subgroup.normalizer (PG : Set G) ≤ M := by
@@ -427,7 +279,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
       _ = p.val := orderOf_eq_prime hzpow hzPG_ne_one
   have hS_le_center : S ≤ Subgroup.center PG := by
     refine (Subgroup.zpowers_le).2 ?_
-    exact section10_omega1Z_le_center_pre p.val PG hzΩ
+    exact CFSG.omega1Z_le_center p.val PG hzΩ
   have hSnormal : S.Normal := by
     refine ⟨?_⟩
     intro s hs g
@@ -439,17 +291,17 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
         _ = s := by simp [mul_assoc]
     simpa [hconj] using hs
   have hXPGcard : Nat.card XPG = p.val := by
-    simpa [XPG, hXcard] using natCard_subgroupOf_eq X PG hXPG
+    simpa [XPG, hXcard] using CFSG.rankThree_card_subgroupOf_eq X PG hXPG
   have hXPGelem : IsElementaryAbelian p.val XPG := by
     have hcyc : IsCyclic XPG := isCyclic_of_prime_card hXPGcard
     let : IsCyclic XPG := hcyc
-    exact section10_isElementaryAbelian_of_prime_card_isCyclic_pre
-      (p := p.val) (H := XPG) hXPGcard
+    exact CFSG.isElementaryAbelian_of_prime_card_isCyclic
+      (p := p.val) (G := XPG) hXPGcard
   have hSelem : IsElementaryAbelian p.val S := by
     have hcyc : IsCyclic S := isCyclic_of_prime_card hScard
     let : IsCyclic S := hcyc
-    exact section10_isElementaryAbelian_of_prime_card_isCyclic_pre
-      (p := p.val) (H := S) hScard
+    exact CFSG.isElementaryAbelian_of_prime_card_isCyclic
+      (p := p.val) (G := S) hScard
   have hdisj : Disjoint S XPG := by
     rw [Subgroup.disjoint_def]
     intro y hyS hyX
@@ -477,7 +329,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
     let : IsElementaryAbelian p.val S := hSelem
     let : IsElementaryAbelian p.val XPG := hXPGelem
     simpa [A0] using
-      section10_isElementaryAbelian_sup_of_le_centralizer_pre
+      CFSG.isElementaryAbelian_sup_of_le_centralizer_local
         (p := p.val) (E := S) (C := XPG) hX_le_centS
   have hA0card : Nat.card A0 = p.val ^ 2 := by
     have hcomp :
@@ -499,8 +351,8 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
         apply Subtype.ext
         simpa using hsx
     have hmul := hcomp.card_mul_card
-    rw [natCard_subgroupOf_eq S A0 le_sup_left,
-      natCard_subgroupOf_eq XPG A0 le_sup_right, hScard, hXPGcard] at hmul
+    rw [CFSG.rankThree_card_subgroupOf_eq S A0 le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq XPG A0 le_sup_right, hScard, hXPGcard] at hmul
     simpa [A0, pow_two] using hmul.symm
   let A : Subgroup G := A0.map PG.subtype
   have hAcard : Nat.card A = p.val ^ 2 := by
@@ -511,7 +363,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_over_prime_order
   have hAelem : IsElementaryAbelian p.val A := by
     let : IsElementaryAbelian p.val A0 := hA0elem
     simpa [A] using
-      section10_isElementaryAbelian_map_pre
+      CFSG.section10_isElementaryAbelian_map_early
         (G := PG) (p := p.val) (A := A0) (G' := G) PG.subtype
   have hX_le_A : X ≤ A := by
     intro x hx
@@ -566,7 +418,7 @@ private theorem CFSG.section10_primeRank_eq_two_of_prime_order_normalizer_le_not
     have hnormPG_le_normX :
         Subgroup.normalizer (PG : Set G) ≤ Subgroup.normalizer (X : Set G) := by
       have hnorm :=
-        section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+        CFSG.normalizer_le_normalizer_map_characteristic
           (G := G) PG XPG
       have hmap : (XPG.map PG.subtype : Subgroup G) = X := by
         simpa [XPG] using (Subgroup.map_subgroupOf_eq_of_le hXPG)

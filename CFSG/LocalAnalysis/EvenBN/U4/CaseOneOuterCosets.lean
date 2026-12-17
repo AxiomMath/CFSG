@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,8 +13,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo card_sup_mul_card_inf_eq
-  mem_normalizer_inf mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 section Generic
@@ -127,7 +131,7 @@ theorem card_W_eq_sq_of_card_rootA (hS : Setting h L η t Q T) {u : G} (huu : u 
       _ = u * (t * x * t⁻¹) := by rw [← hut]; group
   set V : Subgroup G := 𝓦 ⊓ centralizer ({u} : Set G) with hV
   have htV : t ∈ normalizer ((V : Subgroup G) : Set G) :=
-    mem_normalizer_inf hS.t_mem_normalizer_W htC
+    mem_normalizer_inf_of_mem hS.t_mem_normalizer_W htC
   have h2 := (card_le_card_inf_centralizer_sq (V := V) (fun v hv => hW2 v (mem_inf.1 hv).1)
     (fun a ha b hb => hWc a (mem_inf.1 ha).1 b (mem_inf.1 hb).1) htt htV).1
   have hVt : V ⊓ centralizer ({t} : Set G) =
@@ -256,7 +260,7 @@ theorem sup_zpowers_of_mem_mul_F1 (hS : Setting h L η t Q T) {u : G}
   have hzx : zpowers x ≤ normalizer (C : Set G) := by
     rw [zpowers_le]
     exact mem_normalizer_of_mem_centralizer' (mem_centralizer_iff.2 fun c hc => hxC c hc)
-  have hcard := card_sup_mul_card_inf_eq hzx
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzx
   have hinf : C ⊓ zpowers x = ⊥ := by
     refine eq_bot_iff.2 fun z hz => ?_
     obtain ⟨hzC, hzx'⟩ := mem_inf.1 hz
@@ -282,10 +286,10 @@ theorem sup_zpowers_of_mem_mul_F1 (hS : Setting h L η t Q T) {u : G}
       rwa [hxdef, mul_inv_cancel_right] at this
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, hxo] at hcard
   refine ⟨sup_le (fun c hc => mem_centralizer_singleton_iff.2 (hxC c hc)) ?_,
-    GMS.isElementaryAbelian_of_mul_self fun z hz => ?_, by rw [hcard, mul_comm]⟩
+    RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq fun z hz => ?_, by rw [hcard, mul_comm]⟩
   · rw [zpowers_le]
     exact mem_centralizer_singleton_iff.2 rfl
-  · obtain ⟨c, hc, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  · obtain ⟨c, hc, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
         exact ((Commute.zpow_right (show Commute a x from hxC a ha) k)).eq) hz
@@ -387,7 +391,7 @@ theorem conj_t_ne_of_preserves (hS : Setting h L η t Q T) {k : Type} [Field k]
     rw [← hinf]
     exact mem_inf.2 ⟨h1, h2⟩
   have hYcard : Nat.card Y = (2 ^ f + 1) ^ 2 := by
-    have := card_sup_mul_card_inf_eq hYN
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYN
     rw [hYinf, card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hord1, hord2] at this
     rw [hY, this, sq]
   have hd₁u := hcu d₁ hfix.1
@@ -399,7 +403,7 @@ theorem conj_t_ne_of_preserves (hS : Setting h L η t Q T) {k : Type} [Field k]
       d ∈ normalizer ((X : Subgroup G) : Set G) := by
     intro d hdM hdu
     have hdC : d ∈ centralizer ({u} : Set G) := mem_centralizer_singleton_iff.2 hdu
-    refine mem_normalizer_sup (mem_normalizer_inf (hS.M1_le_normalizer_F1 hdM)
+    refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_inf_of_mem (hS.M1_le_normalizer_F1 hdM)
       (le_normalizer hdC)) (mem_normalizer_of_mem_centralizer' (mem_centralizer_iff.2
         fun z hz => ?_))
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hz

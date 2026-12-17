@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSkewFour
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +81,7 @@ theorem eq_one_skewNs_three [Finite K] (h3 : Nat.card K = 3) {d : K} (hd : ∀ l
     ∀ y ∈ R, y = 1 := by
   have : Fintype K := Fintype.ofFinite K
   have hdm : d = -1 := by
-    rcases three_elements h3 d with h | h | h
+    rcases eq_zero_or_one_or_neg_one h3 d with h | h | h
     · exact absurd h hd0
     · exact absurd (by rw [h, one_pow]) (hd 1)
     · exact h
@@ -160,7 +163,7 @@ theorem eq_one_skewNs_three [Finite K] (h3 : Nat.card K = 3) {d : K} (hd : ∀ l
         ∃ m : ℕ, conjAut 2 K (D ^ 2 ^ m) = 1) →
       ∀ x ∈ R, conjProjH (StatedSp 2 K) S * x = x * conjProjH (StatedSp 2 K) S → x = 1 :=
     fun S hSS hS x hx hc => eq_one_of_commute_leg_of_odd h3 le_rfl hd0 hAA'
-      (neg_ne_zero.2 one_ne_zero) hSS hS (odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
+      (neg_ne_zero.2 one_ne_zero) hSS hS (ABGTheoremB.odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
   have hfpf₁ := hleg _ (by rw [hm]; exact hsqM _ hsq01) fun D hDA hDS =>
     ⟨3, conjAut_pow_eight_of_commute_skewNs h3 0 hDA (hcancel _ _ hDA (by rwa [hm₁] at hDS))⟩
   have hfpf₂ := hleg _ (by rw [hm]; exact hsqM _ hsq02) fun D hDA hDS =>

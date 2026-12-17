@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf36Outer
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII207Cent
 public import CFSG.ClassicalInvolution.Q3.Q3T6DExact
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -142,12 +143,12 @@ theorem exists_central_mul_oddCore_sup {w : G} (hw : w ∈ K ⊔ K')
     exact (trivialOnQuot K').mul_mem ((trivialOnQuot K').inv_mem hcn) hwK'
   obtain ⟨c₂, hc₂, n₂, hn₂, hk₂e⟩ := exists_central_mul_oddCore' d hk₂ hk₂tr
   have hO₁ : oddCoreOf K ≤ oddCoreOf (K ⊔ K') :=
-    le_oddCoreOf_of_normalizes ((oddCoreOf_le_self K).trans le_sup_left)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans le_sup_left)
       (sup_le (fun k hk => mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hk))
         (fun k hk => mem_normalizer_oddCore_of_mem_normalizer (d.late_K'_le hk)))
       (oddCoreOf_odd_natCard K)
   have hO₂ : oddCoreOf K' ≤ oddCoreOf (K ⊔ K') :=
-    le_oddCoreOf_of_normalizes ((oddCoreOf_le_self K').trans le_sup_right)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K').trans le_sup_right)
       (sup_le (fun k hk => mem_normalizer_oddCore_of_mem_normalizer (d.late_K_le hk))
         (fun k hk => mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hk)))
       (oddCoreOf_odd_natCard K')

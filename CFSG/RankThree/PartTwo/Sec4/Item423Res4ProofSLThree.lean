@@ -322,7 +322,7 @@ theorem k423SLThree_of (h45 : Item4_5) (hC : K423TypeCAlpha) (hCSL : K423TypeCAl
   rcases hany with hSL | ⟨p, e, hp, he, hiso⟩
   ·
     obtain ⟨π, p, f, K, _, hK, hq, hq2, ⟨e₁⟩⟩ :=
-      exists_slPi_model (Sec13.isSLThreePi_of_mulEquiv Φ₀ hSL) hLq
+      exists_slPi_model (Sec19.SimsC198.iso_isSLThreePi Φ₀ hSL) hLq
     have hθ₁ := aschbacherSolvableCore_eq_bot_of_slPi hK hq hLq e₁
     have hpgl : ∀ x ∈ aOne L A, ∃ y, IsPGLAt e₁ x y := by
       intro x hx
@@ -358,7 +358,7 @@ theorem k423SLThree_of (h45 : Item4_5) (hC : K423TypeCAlpha) (hCSL : K423TypeCAl
     · exact (hnofield σ hσ hσk).elim
   ·
     obtain ⟨π, K, _, hK, hq, hq2, ⟨e₁⟩⟩ :=
-      exists_pslPi_model he (Sec21.Item211Proof.isoLThreePi_of_mulEquiv Φ₀ hiso) hLq
+      exists_pslPi_model he (Sec15.isoLThreePi_of_mulEquiv' Φ₀ hiso) hLq
     have hθ₁ := aschbacherSolvableCore_eq_bot_proj hK hq hLq e₁
     have := isPerfect_projImage_of_equiv e₁
     have hpgl : ∀ x ∈ aOne L A, ∃ y, IsPGLAtP e₁ x y := by

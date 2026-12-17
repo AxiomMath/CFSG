@@ -4,6 +4,9 @@ public import CFSG.LieType.SeitzGeneration.OutdiagHeisGen
 public import CFSG.LieType.SeitzGeneration.OuterUnitaryWide
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabPlane
 public import CFSG.LieType.SeitzGeneration.HeisTorusUGen
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -30,9 +33,6 @@ section Nonsplit
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K]
 
-theorem finRotate_eq_add_one_nonsplit [NeZero p] (b : Fin p) : finRotate p b = b + 1 :=
-  finRotate_apply b
-
 theorem gj_zero_eq_companionMat [NeZero p] (ζ α : K) :
     HeisP.Gj ζ α 0 = companionMat p α := by
   ext a b
@@ -41,7 +41,7 @@ theorem gj_zero_eq_companionMat [NeZero p] (ζ α : K) :
       if a = b + 1 then 1 else 0 := by
     show (finRotate p).symm.toPEquiv.toMatrix a b = _
     simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-      Equiv.symm_apply_eq, finRotate_eq_add_one_nonsplit]
+      Equiv.symm_apply_eq, thmU_finRotate_eq_add_one]
   rw [HeisP.Gj_apply, companionMat]
   simp only [Matrix.mul_diagonal]
   rw [hperm]
@@ -236,22 +236,6 @@ open CFSG.Open
 
 variable {ℓ f n p : ℕ} {K : Type} [Field K]
 
-theorem pth_power_of_pow_coprime {K : Type} [Field K] {p : ℕ} (hp : p.Prime) {β s : K}
-    (hβ : β ≠ 0) {b : ℕ} (hb : ¬ p ∣ b) (hs : β ^ b = s ^ p) : ∃ t : K, t ^ p = β := by
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime
-    ((Nat.Prime.coprime_iff_not_dvd hp).2 hb).symm hp.one_lt
-  obtain ⟨k, hk⟩ : ∃ k : ℕ, b * m = p * k + 1 :=
-    ⟨b * m / p, by have h1 := Nat.div_add_mod (b * m) p; rw [hm] at h1; exact h1.symm⟩
-  have hpow : β ^ (b * m) = (s ^ m) ^ p := by
-    rw [pow_mul, hs, ← pow_mul, ← pow_mul, mul_comm]
-  have hpow2 : β ^ (b * m) = (β ^ k) ^ p * β := by
-    rw [hk, pow_succ, pow_mul']
-  have key : (β ^ k) ^ p * β = (s ^ m) ^ p := hpow2.symm.trans hpow
-  have hne : (β ^ k) ^ p ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hβ)
-  refine ⟨s ^ m * (β ^ k)⁻¹, ?_⟩
-  rw [mul_pow, inv_pow, ← key, mul_comm ((β ^ k) ^ p) β, mul_assoc, mul_inv_cancel₀ hne,
-    mul_one]
-
 theorem dvd_card_sub_one_of_unitary {ℓ f p : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData ℓ f K) (hpq : p ∣ ℓ ^ f + 1) : p ∣ Nat.card K - 1 := by
   rw [UnitaryFieldData.card_eq_sq h]
@@ -342,14 +326,6 @@ end Words
 section Outer
 
 open CFSG.Open
-
-theorem word_comm_left {n : ℕ} {K : Type} [Field K] {Am Bm : Matrix (Fin n) (Fin n) K} {c : K}
-    (hBA : Bm * Am = c • (Am * Bm)) (a b : ℕ) :
-    (Am ^ a * Bm ^ b) * Am = c ^ b • (Am * (Am ^ a * Bm ^ b)) := by
-  calc (Am ^ a * Bm ^ b) * Am = Am ^ a * (Bm ^ b * Am) := by rw [Matrix.mul_assoc]
-    _ = Am ^ a * (c ^ b • (Am * Bm ^ b)) := by rw [qcommMat_pow_left hBA b]
-    _ = c ^ b • (Am ^ a * (Am * Bm ^ b)) := by rw [Matrix.mul_smul]
-    _ = c ^ b • (Am * (Am ^ a * Bm ^ b)) := by rw [mat_pow_mul_comm]
 
 theorem word_comm_right {n : ℕ} {K : Type} [Field K] {Am Bm : Matrix (Fin n) (Fin n) K} {c : K}
     (hBA : Bm * Am = c • (Am * Bm)) (a b : ℕ) :
@@ -496,7 +472,7 @@ theorem outer_heis_five_prime {ℓ f p : ℕ} {K : Type} [Field K]
               (((A ^ a * B ^ b : primeFormUnitary h (idGram K p)) : GL (Fin p) K) :
                 Matrix (Fin p) (Fin p) K)) := by
         rw [hy₁m]
-        exact word_comm_left hBAm a b
+        exact planeW_comm_caseI hBAm a b
       have hα_n : ¬ ∃ μ : K, μ ^ p = (α : K) := by
         rintro ⟨μ, hμ⟩
         have hβb : (β : K) ^ b = (ν * (μ ^ a)⁻¹) ^ p := by
@@ -690,3 +666,14 @@ end Outer
 end CFSG.LieType.SeitzGeneration
 
 end
+
+namespace CFSG.StandardType.Q1DSmall
+open CFSG
+open CFSG.Assembly
+
+public theorem inLambda2_D3_iff_A3 (n : ℕ) :
+    LargeEvenInLambda2 (⟨.D, 3, n⟩ : LargeEvenLabel) ↔
+      LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) := by
+  simp [LargeEvenInLambda2]
+
+end CFSG.StandardType.Q1DSmall

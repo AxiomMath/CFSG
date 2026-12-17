@@ -22,7 +22,7 @@ theorem sec8_exists_mem_normalizer_not_mem {H : Type} [Group H] [Finite H] (T P 
   have htop : P.subgroupOf T < ⊤ := by
     refine lt_top_iff_ne_top.mpr fun h => ?_
     exact lt_irrefl P (lt_of_lt_of_le hPT (Subgroup.subgroupOf_eq_top.mp h))
-  obtain ⟨g, hgN, hgP⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ htop)
+  obtain ⟨g, hgN, hgP⟩ := _root_.exists_mem_notMem_of_lt (hnc _ htop)
   have hgN' : g ∈ (Subgroup.normalizer (P : Set H)).subgroupOf T := by
     rw [Subgroup.subgroupOf_normalizer_eq hPT.le]
     exact hgN
@@ -85,7 +85,7 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
       rwa [e] at h1
     have h1 := hZV G M Q Z B hc n t hs Z0 hZ0 (s * t * s⁻¹) hst hstQ
     have h2 := Ut_conj_of_normalizes (hc.conj_Q_eq hsM) (hc.conj_Z_eq hsM) t
-    refine conjSubgroup_eq_self_iff.mp ?_
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     calc conjSubgroup s (Vt M (LB M Q B) B Z t) = conjSubgroup s (Ut Q Z t) := by rw [← hV]
       _ = Ut Q Z (s * t * s⁻¹) := h2.symm
       _ = Vt M (LB M Q B) B Z t := h1
@@ -96,9 +96,9 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
       rw [← hgT] at hsT
       exact mem_conjSubgroup.mp hsT
     have h2 := hNV _ (M.mul_mem (M.mul_mem (M.inv_mem hg) (hTM hsT)) hg) (hTN h1)
-    refine conjSubgroup_eq_self_iff.mp ?_
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     have e : s * g = g * (g⁻¹ * s * g) := by group
-    rw [← conjSubgroup_mul, e, conjSubgroup_mul, conjSubgroup_eq_self_iff.mpr h2]
+    rw [← conjSubgroup_mul, e, conjSubgroup_mul, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h2]
   have hZ0g_le : conjSubgroup g Z0 ≤ T := by
     have h1 : conjSubgroup g Z0 ≤ conjSubgroup g T := Subgroup.map_mono (hZL.trans hLT)
     rwa [hgT] at h1
@@ -108,8 +108,8 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
     have h1 : g⁻¹ * z * g ∈ T := by
       rw [← hgT] at hzT
       exact mem_conjSubgroup.mp hzT
-    have h2 : conjSubgroup (g⁻¹ * z * g) Z0 = Z0 := conjSubgroup_eq_self_iff.mpr (hTN h1)
-    refine conjSubgroup_eq_self_iff.mp ?_
+    have h2 : conjSubgroup (g⁻¹ * z * g) Z0 = Z0 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTN h1)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     have e : z * g = g * (g⁻¹ * z * g) := by group
     rw [← conjSubgroup_mul, e, conjSubgroup_mul, h2]
   have hinter : ∀ u ∈ Z0, u ∈ conjSubgroup g Z0 → u ∈ Q := by
@@ -143,7 +143,7 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
     rwa [hc.conj_Q_eq hg] at h1
   have hZVg : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     have h1 : conjSubgroup g Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-      Subgroup.map_mono sec39_Z_le_Vt
+      Subgroup.map_mono aux_Z_le_Vt
     rwa [hc.conj_Z_eq hg] at h1
   have hZltVg : Z < conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     refine lt_of_le_of_ne hZVg fun heq => ?_
@@ -152,7 +152,7 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
     rw [← heq] at h1
     obtain ⟨g', hg'⟩ := hc.conj
     have hcard : Nat.card ↥Z ≤ Nat.card ↥(conjSubgroup g B) := by
-      rw [card_conjSubgroup, hg', card_conjSubgroup]
+      rw [natCard_conjSubgroup, hg', natCard_conjSubgroup]
     have h2 : conjSubgroup g B = Z := Subgroup.eq_of_le_of_card_ge h1 hcard
     apply hc.ne
     have h3 : conjSubgroup g⁻¹ (conjSubgroup g B) = conjSubgroup g⁻¹ Z := by rw [h2]
@@ -186,9 +186,9 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
     rw [hCQ'] at hd
     exact hd
   have hBZV : (B ⊔ Z : Subgroup G) ≤ Vt M (LB M Q B) B Z t :=
-    sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt
+    sup_le (hc.B_le_Vt ht) aux_Z_le_Vt
   have hZVV : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-    le_inf sec39_Z_le_Vt hZVg
+    le_inf aux_Z_le_Vt hZVg
   have hlt : Z < Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     refine lt_of_le_of_ne hZVV fun heq => hdZ ?_
     rw [heq]
@@ -224,8 +224,8 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
     rw [sec8_conj_V_eq_Ut hc hV hg] at h1
     exact hUtW h1
   have hgBZ : g ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G) := by
-    refine conjSubgroup_eq_self_iff.mp ?_
-    rw [conjSubgroup_sup', hc.conj_Z_eq hg, hBgZ]
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hg, hBgZ]
   have hgL : g ∈ Subgroup.normalizer (LB M Q B : Set G) :=
     (hc.mem_normalizer_LB_iff' h5.width h5.n_gt h5.noA2 hg).mpr hgBZ
   have hgR := hH G M Q Z B hc n t hs r hr m hmsp g hg hgL hVgW hcount
@@ -234,27 +234,6 @@ theorem sec8SylowCore (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement
 section Wrapper
 
 variable [(Q.subgroupOf M).Normal]
-
-omit [Finite G] in
-theorem sec8_mk_mem_normalizer_bar {S : Subgroup G} (hQS : Q ≤ S) (y : M)
-    (hy : (y : G) ∈ Subgroup.normalizer (S : Set G)) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈ Subgroup.normalizer (bar M Q S : Set (Mbar M Q)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) n
-  rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQS, mk_mem_bar_iff_sec4 hQS]
-  exact Subgroup.mem_normalizer_iff.mp hy (z : G)
-
-theorem sec8_mem_normalizer_of_mk_mem_normalizer_bar {L : Subgroup G} (hQL : Q ≤ L) (hLM : L ≤ M)
-    (y : M) (hN : QuotientGroup.mk' (Q.subgroupOf M) y ∈
-      Subgroup.normalizer (bar M Q L : Set (Mbar M Q))) :
-    (y : G) ∈ Subgroup.normalizer (L : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have h1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨z, hLM hz⟩ : M) ∈ bar M Q L :=
-    (mk_mem_bar_iff_sec4 hQL _).mpr hz
-  have h2 := (Subgroup.mem_normalizer_iff.mp hN _).mp h1
-  rw [← map_inv, ← map_mul, ← map_mul] at h2
-  exact (mk_mem_bar_iff_sec4 hQL _).mp h2
 
 @[expose] def sec8_preBar (M Q : Subgroup G) [(Q.subgroupOf M).Normal] (C : Subgroup (Mbar M Q)) :
     Subgroup G :=
@@ -318,8 +297,8 @@ theorem sec8Sylow_of (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement)
   have hLNZ : Lb ≤ NZ := by
     intro l hl
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) l
-    have hyL : (y : G) ∈ LB M Q B := (mk_mem_bar_iff_sec4 hQL y).mp hl
-    exact sec8_mk_mem_normalizer_bar hQZ0 y
+    have hyL : (y : G) ∈ LB M Q B := (mk_mem_bar_iff hQL y).mp hl
+    exact mk_mem_normalizer_bar_of_normalizer hQZ0 y
       (hZ0.mem_normalizer hnormQ (le_Rt (M := M) (LB M Q B) ht hyL))
   have hLpNZ : IsPGroup 2 (Lb.subgroupOf NZ) :=
     hLp.comap_of_injective NZ.subtype Subtype.val_injective
@@ -351,32 +330,32 @@ theorem sec8Sylow_of (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement)
   have hT2 : IsPGroup 2 ↥T := by
     obtain ⟨a, ha⟩ := (IsPGroup.iff_card).mp hS'p
     obtain ⟨b, hb⟩ := (IsPGroup.iff_card).mp hQ2
-    have hcard := bar_card_mul_card_of_le (M := M) hQT hTM
+    have hcard := Tim37.card_bar_mul_card_of_le (M := M) hQT hTM
     rw [hbarT, ha, hb] at hcard
     exact IsPGroup.of_card (n := a + b) (by rw [← hcard, pow_add])
   have hLT : LB M Q B ≤ T := by
     intro l hl
     have hlM : l ∈ M := hLM hl
     have : QuotientGroup.mk' (Q.subgroupOf M) (⟨l, hlM⟩ : M) ∈ S' :=
-      hLbS' ((mk_mem_bar_iff_sec4 hQL ⟨l, hlM⟩).mpr hl)
+      hLbS' ((mk_mem_bar_iff hQL ⟨l, hlM⟩).mpr hl)
     exact (sec8_mem_preBar ⟨l, hlM⟩).mpr this
   have hTN : T ≤ Subgroup.normalizer (Z0 : Set G) := by
     intro y hy
     have hyM : y ∈ M := hTM hy
     have h1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨y, hyM⟩ : M) ∈ S' :=
       (sec8_mem_preBar ⟨y, hyM⟩).mp hy
-    exact sec8_mem_normalizer_of_mk_mem_normalizer_bar hQZ0 hZ0M ⟨y, hyM⟩ (hS'NZ h1)
+    exact mem_normalizer_of_mk_mem_normalizer hQZ0 hZ0M ⟨y, hyM⟩ (hS'NZ h1)
   refine ?_
   obtain ⟨P, hP⟩ := sec8_exists_sylow_of_normalizer_le NZ S' hS'p hS'NZ hmax (by
     intro gb hgb
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) gb
     have hgT : (g : G) ∈ Subgroup.normalizer (T : Set G) := by
-      refine sec8_mem_normalizer_of_mk_mem_normalizer_bar hQT hTM g ?_
+      refine mem_normalizer_of_mk_mem_normalizer hQT hTM g ?_
       rw [hbarT]
       exact hgb
     have hgZ := sec8SylowCore h34 h310chi h53 hTI hZV hpt hD hD' hH hs hr hna hZ0 hZL' hT2 hTM
-      hLT hTN g.2 (conjSubgroup_eq_self_iff.mpr hgT)
-    exact sec8_mk_mem_normalizer_bar hQZ0 g hgZ)
+      hLT hTN g.2 (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgT)
+    exact mk_mem_normalizer_bar_of_normalizer hQZ0 g hgZ)
   exact ⟨P, by rw [hP]; exact hS'NZ⟩
 
 end Wrapper

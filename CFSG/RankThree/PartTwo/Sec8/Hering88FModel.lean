@@ -7,6 +7,11 @@ import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreClosed
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairModels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,18 +25,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 theorem conj_mul_mul_conj_inv_of_fixed {M : Type*} [Group M] (φ : MulAut M) {g : M}
     (hg : φ g = g) : MulAut.conj g * φ * (MulAut.conj g)⁻¹ = φ := by
-  have h := KFacts.mul_mulAutConj_mul_inv φ g
+  have h := Fischer.mul_conj_mul_inv φ g
   rw [hg, mul_inv_eq_iff_eq_mul] at h
   rw [← h]
   group
-
-theorem three_dvd_two_pow_add_one {m : ℕ} (hodd : Odd m) : 3 ∣ 2 ^ m + 1 := by
-  obtain ⟨j, rfl⟩ := hodd
-  rw [pow_succ, pow_mul]
-  have h4 : (2 ^ 2) ^ j % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
 
 section Generic
 
@@ -53,7 +50,7 @@ theorem classBDichotomy_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G
     (hS : ∀ y : H, P_S y → y ^ 3 = 1 → y ≠ 1 → IsQuasisimple (Subgroup.centralizer ({y} : Set H))) :
     ClassBDichotomy Y c d m := by
   classical
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hdin₁ : KFacts.IsInnerAut (KFacts.inducedAutHom Y E ⟨d, hdN⟩) := by
     rw [KFacts.inducedAutHom_apply, KFacts.isInnerAut_congr]
     exact hdin
@@ -64,7 +61,7 @@ theorem classBDichotomy_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G
     exact congrArg _ (Subtype.ext hcd)
   have hfix : φ w = w := by
     rw [hφ, ← hw] at hcomm
-    have h1 := KFacts.mul_mulAutConj_mul_inv φ w
+    have h1 := Fischer.mul_conj_mul_inv φ w
     rw [hcomm, mul_inv_cancel_right] at h1
     exact (hinj h1).symm
   obtain ⟨w₀, hw₀⟩ := (hrange w).mpr hfix
@@ -163,7 +160,7 @@ theorem classBDichotomy_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G
         have : E₂ y ∈ (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers c) Y ⊓
             barCentralizer (Subgroup.zpowers d) Y)).map E₂.toMonoidHom := ⟨y, hy, rfl⟩
         rw [hmap] at this
-        exact Item87Proof.residual_le _ this
+        exact PartOne.FieldFix.inSubgroup_perfectResidual_le_self _ this
       rw [← hS1] at hyw
       have hcm : E₂ y * w' = w' * E₂ y := Subgroup.mem_centralizer_singleton_iff.mp
         (show E₂ y ∈ Subgroup.centralizer ({w'} : Set M) from hyw.2)
@@ -188,15 +185,15 @@ theorem g2_classes_of_card {k₀ : Type} [Field k₀] [Finite k₀] {m : ℕ} (h
       c₀ * w₀ * c₀⁻¹ ∈ Sec11.KS11Lie4Proof.g2ShortSL2 k₀ ∨
         c₀ * w₀ * c₀⁻¹ ∈ Sec11.KS11Lie4Proof.g2LongSL2 k₀ := fun w₀ hw₀3 hw₀1 =>
   Sec11.KS11Lie7Proof.g2ThreeConjSL2_holds k₀
-    (by rw [Item8KFacts3.ringChar_eq_two_of_card hk]; decide)
-    (hk ▸ Item8KFacts3.four_le_two_pow hm2) w₀ hw₀3 hw₀1
+    (by rw [exc_ringChar_two hk]; decide)
+    (hk ▸ four_le_two_pow hm2) w₀ hw₀3 hw₀1
 
 theorem g2_threeA_quasisimple_of_card {k₀ : Type} [Field k₀] [Finite k₀] {m : ℕ} (hm2 : 2 ≤ m)
     (hodd : Odd m) (hk : Nat.card k₀ = 2 ^ m) {y : adjointGroup Tag.G2 k₀}
     (hy : y ∈ Sec11.KS11Lie4Proof.g2ShortSL2 k₀) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
     IsQuasisimple (Subgroup.centralizer ({y} : Set (adjointGroup Tag.G2 k₀))) :=
   Sec11.KS11Lie7Proof.isQuasisimple_centralizer_threeA (hk ▸ three_dvd_two_pow_add_one hodd)
-    (hk ▸ Item8KFacts3.four_le_two_pow hm2) hy hy3 hy1
+    (hk ▸ four_le_two_pow hm2) hy hy3 hy1
 
 theorem classBDichotomy_g2 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d : G}
     (hcN : c ∈ Subgroup.normalizer (Y : Set G)) (hdN : d ∈ Subgroup.normalizer (Y : Set G))
@@ -209,9 +206,9 @@ theorem classBDichotomy_g2 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d
     (E : Y ⧸ aschbacherSolvableCore 3 Y ≃* adjointGroup Tag.G2 K) :
     ClassBDichotomy Y c d m := by
   classical
-  have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK
+  have hK2 : ringChar K = 2 := exc_ringChar_two hK
   have hK3 : ringChar K ≠ 3 := by rw [hK2]; decide
-  have hK4 : 4 ≤ Nat.card K := hK ▸ Item8KFacts3.four_le_two_pow (by omega)
+  have hK4 : 4 ≤ Nat.card K := hK ▸ four_le_two_pow (by omega)
   have hZ : Subgroup.center (adjointGroup Tag.G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hα3 : (KFacts.inducedAutHom Y E ⟨c, hcN⟩) ^ 3 = 1 :=
     KFacts.inducedAutHom_pow_eq_one Y E hcN hc3
@@ -251,14 +248,6 @@ end G2Classes
 section D4
 
 
-theorem inducedAutHom_trans_mulAut {G : Type} [Group G] [Finite G] {Y : Subgroup G} {M : Type*}
-    [Group M] (E : Y ⧸ aschbacherSolvableCore 3 Y ≃* M) (φ : MulAut M)
-    (x : Subgroup.normalizer (Y : Set G)) :
-    KFacts.inducedAutHom Y (E.trans φ) x = φ * KFacts.inducedAutHom Y E x * φ⁻¹ := by
-  rw [KFacts.inducedAutHom_apply, KFacts.inducedAutHom_apply, KFacts.congr_trans]
-  ext m
-  rfl
-
 theorem ordG2_ne_ordPGU {q : ℕ} (hq : 4 ≤ q) :
     q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) ≠ q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
   intro h
@@ -295,7 +284,7 @@ theorem classBDichotomy_d4 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d
     ClassBDichotomy Y c d m := by
   classical
   have hK3 : Nat.card K = 2 ^ (3 * m) := by rw [hK, ← pow_mul, mul_comm]
-  have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK3
+  have hK2 : ringChar K = 2 := exc_ringChar_two hK3
   have hm1 : 1 ≤ m := by omega
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     exceptional_fixed_center_trivial TwistTag.D4 K σ
@@ -312,10 +301,10 @@ theorem classBDichotomy_d4 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d
           ∀ z, z ∈ (KFacts.trialityG2Incl σ hK2).range ↔ φ z = z := by
       rcases hβ with hβ | hβ
       · refine ⟨fieldActor σ σ, ?_, fun z => KFacts.mem_range_trialityG2Incl_iff σ hK2 z⟩
-        rw [hE₁, inducedAutHom_trans_mulAut, hβ]
+        rw [hE₁, Item83Proof.inducedAutHom_trans, hβ]
         group
       · refine ⟨(fieldActor σ σ)⁻¹, ?_, fun z => ?_⟩
-        · rw [hE₁, inducedAutHom_trans_mulAut, hβ]
+        · rw [hE₁, Item83Proof.inducedAutHom_trans, hβ]
           group
         · rw [KFacts.mem_range_trialityG2Incl_iff σ hK2 z, MulAut.inv_apply,
             MulEquiv.symm_apply_eq, eq_comm]

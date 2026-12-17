@@ -74,7 +74,7 @@ theorem ggPresentsG0_of_unitary_hom
         MonoidHom.range_eq_top.2 Ψ.rangeRestrict_surjective, commutator_def]
     rw [← hmap, hCT.2.1.1.commutator_eq_top, Subgroup.map_top,
       MonoidHom.range_eq_top.2 Ψ.rangeRestrict_surjective]
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hCT.2.1
         Ψ.rangeRestrict_surjective (by rwa [MonoidHom.ker_rangeRestrict])) hCT.2.2
 

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,12 +74,6 @@ theorem mc_comm_mul_mul {a b z₁ z₂ : G} (h1b : Commute z₁ b) (h12 : Commut
       = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
     _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by rw [e1]; group
     _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]; group
-
-theorem mc_comm_central {a b z₁ z₂ : G} (h1 : z₁ ∈ Subgroup.center G)
-    (h2 : z₂ ∈ Subgroup.center G) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ :=
-  mc_comm_mul_mul (show Commute b z₁ from Subgroup.mem_center_iff.1 h1 b).symm
-    (show Commute z₂ z₁ from Subgroup.mem_center_iff.1 h1 z₂).symm
-    (show Commute a z₂ from Subgroup.mem_center_iff.1 h2 a).symm
 
 theorem mc_commute_of_perfect {L : Subgroup G} (hL : ⁅L, L⁆ = L) {n : G}
     (hn : ∀ u ∈ L, n⁻¹ * u * n ∈ L)
@@ -230,7 +225,7 @@ theorem mc_final {ι : Type*} (A : ι → Subgroup G) [hA : ∀ i, (A i).Normal]
       intro b₁ hb₁ b₂ hb₂
       obtain ⟨v₁, hv₁, z₁, hz₁, rfl⟩ := hdec b₁ hb₁
       obtain ⟨v₂, hv₂, z₂, hz₂, rfl⟩ := hdec b₂ hb₂
-      rw [mc_comm_central hz₁ hz₂, commutatorElement_def]
+      rw [commutatorElement_mul_center hz₁ hz₂, commutatorElement_def]
       exact T.mul_mem (T.mul_mem (T.mul_mem hv₁ hv₂) (T.inv_mem hv₁)) (T.inv_mem hv₂)
 
 end Abstract

@@ -17,23 +17,9 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 
-private theorem ggQ2HeartJDictAux_symm_one (j : Fin Tag.E6.rank) : Tag.E6.symmetrizer j j = 1 :=
-  Matrix.one_apply_eq j
-
-private theorem ggQ2HeartJDictAux_iform_self {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) :
-    iform β β = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hβ
-  rw [hj, ggQ2HeartJDictAux_symm_one, mul_one]
-
-private theorem ggQ2HeartJDictAux_corootPair {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β)
-    (v : Fin Tag.E6.rank → ℤ) : corootPair β v = iform β v := by
-  have h := corootPair_mul hβ v
-  rw [ggQ2HeartJDictAux_iform_self hβ] at h
-  omega
-
 private theorem ggQ2HeartJDictAux_symC (k l : Fin Tag.E6.rank) :
     Tag.E6.symmetrizedCartan k l = CartanMatrix.E 6 k l := by
-  rw [symmetrizedCartan_apply, ggQ2HeartJDictAux_symm_one, one_mul]
+  rw [symmetrizedCartan_apply, e6_symmetrizer_one, one_mul]
   change Tag.cartanE 6 k l = CartanMatrix.E 6 k l
   rw [cartanE_eq]
 
@@ -80,9 +66,6 @@ private theorem ggQ2HeartJDictAux_iform_bound {β γ : Fin Tag.E6.rank → ℤ}
   rw [iform_add_left, iform_add_right, iform_add_right, iform_comm γ β, hβ, hγ] at h1
   rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm γ β, hβ, hγ] at h2
   constructor <;> omega
-
-private theorem ggQ2HeartJDictAux_C_diag : ∀ k : Fin 6, (CartanMatrix.E 6 k k : ℤ) = 2 := by
-  decide
 
 private theorem ggQ2HeartJDictAux_C_off :
     ∀ k l : Fin 6, k = l ∨ (CartanMatrix.E 6 k l : ℤ) * ((CartanMatrix.E 6 k l : ℤ) + 1) = 0 := by
@@ -317,7 +300,7 @@ theorem ggQ2HeartJ_dict {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x :
       exact D.cartan_eq k l
   have hBd : ∀ k, Tag.E6.symmetrizedCartan k k = 2 := fun k => by
     rw [ggQ2HeartJDictAux_symC]
-    exact ggQ2HeartJDictAux_C_diag k
+    exact CartanMatrix.E_diag 6 k
   have hBo : ∀ k l, k = l ∨ Tag.E6.symmetrizedCartan k l = 0 ∨
       Tag.E6.symmetrizedCartan k l = -1 := fun k l => by
     rw [ggQ2HeartJDictAux_symC]
@@ -332,7 +315,7 @@ theorem ggQ2HeartJ_dict {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x :
     exact ggQ2HeartJDictAux_C_rows k l
   choose β hβ hβv hβc using fun k : Fin Tag.E6.rank =>
     ggQ2HeartJDictAux_node M hx0 κ hker hrange hW (D.e k)
-  have hβ2 : ∀ k, iform (β k) (β k) = 2 := fun k => ggQ2HeartJDictAux_iform_self (hβ k)
+  have hβ2 : ∀ k, iform (β k) (β k) = 2 := fun k => HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (hβ k)
   have hmod : ∀ k l,
       ((iform (β k) (β l) : ℤ) : ZMod 3) = ((Tag.E6.symmetrizedCartan k l : ℤ) : ZMod 3) := by
     intro k l
@@ -396,7 +379,7 @@ theorem ggQ2HeartJ_dict {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x :
     | @reflect i v hv ih =>
         have h1 : Γ (reflect Tag.E6 i v) = rootReflection (β i) • Γ v := by
           rw [rootReflection_smul (hβ i), ggQ2HeartJDictAux_corootPair (hβ i), ← hΓsingle i,
-            hΓiso, iform_single_left, ggQ2HeartJDictAux_symm_one, one_mul]
+            hΓiso, iform_single_left, e6_symmetrizer_one, one_mul]
           change Γ (v - (∑ j, Tag.E6.cartan i j * v j) • Pi.single i 1) = _
           rw [hΓsub, hΓsmul]
         rw [h1]
@@ -404,9 +387,9 @@ theorem ggQ2HeartJ_dict {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x :
   have hΓinj : ∀ a b, IsRoot Tag.E6 a → IsRoot Tag.E6 b → Γ a = Γ b → a = b := by
     intro a b ha hb hab
     have h1 := hΓiso a b
-    rw [hab, hΓiso, ggQ2HeartJDictAux_iform_self hb] at h1
-    exact ggQ2HeartJDictAux_eq_of_iform_eq_two (ggQ2HeartJDictAux_iform_self ha)
-      (ggQ2HeartJDictAux_iform_self hb) h1.symm
+    rw [hab, hΓiso, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hb] at h1
+    exact ggQ2HeartJDictAux_eq_of_iform_eq_two (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self ha)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hb) h1.symm
   have hΓsurj : ∀ γ, IsRoot Tag.E6 γ → ∃ a, IsRoot Tag.E6 a ∧ Γ a = γ := by
     intro γ hγ
     have hsub : (rootFinset Tag.E6).image Γ ⊆ rootFinset Tag.E6 := by

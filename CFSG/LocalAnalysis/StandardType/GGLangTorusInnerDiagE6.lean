@@ -19,7 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.HardMathSupport.Dickson.Sec6 (ssTw_exists_f)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (rootDiagUnit_pow_eq_one_of_forall)
 open CFSG.StandardType.TableCRes (langFamilyCompFieldSL_holds)
 
 theorem langModel_le_familyGroup_E6_centerPrime
@@ -93,7 +92,7 @@ theorem langTorus_innerDiagOn_subgroup_E6_three
     unfold MarkedModel at hR
     rwa [hc] at hR
   have hR3 : LieModel (↥K ⧸ Subgroup.center ↥K) (markTag lab) (markRank lab) 2 (markDeg lab) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv θ.symm hR2
+    LieModel.of_mulEquiv θ.symm hR2
   have hmark : CFSG.Assembly.LargeEvenMarking ↥K (fun _ _ _ _ _ _ => True) :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial)
       (largeEvenMarking_of_lieModel_centerQuot (Group.isPerfect_def.mp hq.1) hR3)
@@ -112,7 +111,7 @@ theorem langTorus_innerDiagOn_E6_three
   intro e he
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-    rootDiagUnit_pow_eq_one_of_forall ht3, one_zpow]
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one ht3, one_zpow]
 
 end CFSG.StandardType
 

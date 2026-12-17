@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearArithmetic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -12,10 +13,6 @@ namespace CFSG.LieType.Chevalley
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
-
-theorem ordProj_two_of_odd {n : ℕ} (hn : Odd n) : ordProj[2] n = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd (fun h => by rcases hn with ⟨k, rfl⟩; omega),
-    pow_zero]
 
 theorem ordProj_two_two_mul {n : ℕ} (hn : n ≠ 0) : ordProj[2] (2 * n) = 2 * ordProj[2] n := by
   rw [Nat.ordProj_mul 2 two_ne_zero hn, Nat.Prime.factorization_self Nat.prime_two, pow_one]

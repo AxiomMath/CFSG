@@ -74,9 +74,4 @@ theorem exists_prime_ne_two_ne_three_dvd_two_pow_sub_one {n : ℕ} (hn : 3 ≤ n
       rcases ih with h | h <;> rw [h] <;> norm_num
   rcases h3mod (2 ^ n - 1).primeFactorsList.length with h | h <;> omega
 
-theorem exists_prime_five_le_dvd_two_pow_sub_one {n : ℕ} (hn : 3 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ 2 ^ n - 1 := by
-  obtain ⟨r, hr, hr2, hr3, hrd⟩ := exists_prime_ne_two_ne_three_dvd_two_pow_sub_one hn
-  exact ⟨r, hr, hr.five_le_of_ne_two_of_ne_three hr2 hr3, hrd⟩
-
 end CFSG

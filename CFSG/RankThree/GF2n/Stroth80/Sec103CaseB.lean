@@ -45,7 +45,7 @@ theorem Good101.false_of_conj_fix (h34 : Stroth34Statement)
     exact Q.inv_mem (hc.comm_mem_Q ht.2.1 hcQ)
   have hxV : ⁅t, c⁆ ∉ Vt M (LB M Q B) B Z t := fun hV =>
     ht.comm_not_mem_Tt h34 H hcQ hcW (ht.Vt_le_Tt h34 H hV)
-  have hX := Sit.ctx_conj hs (hx ▸ hxQ) (hx ▸ fun hZ => hxV (sec39_Z_le_Vt hZ))
+  have hX := Sit.ctx_conj hs (hx ▸ hxQ) (hx ▸ fun hZ => hxV (aux_Z_le_Vt hZ))
   obtain ⟨μ, hμ, hμX⟩ := H.rootTrans h34 hspread _ hX
   have hfix' : h⁻¹ * (α * s) * h = α * s := by
     calc h⁻¹ * (α * s) * h = h⁻¹ * (h * (α * s) * h⁻¹) * h := by rw [hfix]
@@ -59,7 +59,7 @@ theorem Good101.false_of_conj_fix (h34 : Stroth34Statement)
     rw [← hc.LB_conj hμ, hμX, show s = α⁻¹ * (α * s) by group]
     exact (LB M Q _).mul_mem (Subgroup.mem_sup_left (Q.inv_mem hα.1))
       (Subgroup.mem_sup_right hrX)
-  have hXV := sec39_conjB_le_Vt (B := B) (Z := Z) hμ hsL
+  have hXV := aux_le_Vt (B := B) (Z := Z) hμ hsL
   rw [ht.Vt_eq_of_mem_root h34 hspread H hs hsY hs1, hμX] at hXV
   apply hxV
   apply hXV

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem card_lt_unitary_three (hK : Nat.card K = (2 ^ n) ^ 2) (h2 : 2 < 2 ^ n) (
     simp only at this
     omega
   have hN := gu_subset_normalizer (d := 3) h
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   have hpK := dvd_card_sub_one hK hpq
   set ρ := TableB.projConj (LargeEvenSUGroup (Fin 3) K (2 ^ n)) with hρ
   set N₀ : Subgroup

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmall
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticCover
 import CFSG.RankThree.PartOne.S15K.CentralCover
 import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,12 +41,6 @@ theorem symm_mem_centralizer_singleton (e : R ≃* R') {a : R} {c : R'}
   apply e.injective
   rw [map_mul, map_mul, e.apply_symm_apply, hc]
 
-theorem apply_mem_centralizer_singleton (e : R ≃* R') {a c : R}
-    (hc : c ∈ Subgroup.centralizer ({a} : Set R)) :
-    e c ∈ Subgroup.centralizer ({e a} : Set R') := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  exact hc.map e
-
 theorem GGStdSubEltData.of_mulEquiv {p : ℕ} (e : R ≃* R') {A : Subgroup R} {a : R}
     (h : GGStdSubEltData p (A.map e.toMonoidHom) (e a)) : GGStdSubEltData p A a := by
   obtain ⟨D, hDC, hDn, hDq, U, hUD, hU1, hU2, hAU, t, htD, htp, htA, htU, ⟨j, hjD, hj⟩,
@@ -67,7 +63,7 @@ theorem GGStdSubEltData.of_mulEquiv {p : ℕ} (e : R ≃* R') {A : Subgroup R} {
   · intro c hc d hd
     rw [hmap] at hd ⊢
     rw [map_mul, map_mul, map_inv]
-    exact hDn (e c) (apply_mem_centralizer_singleton e hc) (e d) hd
+    exact hDn (e c) (map_mem_centralizer e hc) (e d) hd
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (D.equivMapOfInjective _ e.symm.injective) hDq
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective]
@@ -339,7 +335,7 @@ theorem ggStdSubTwoTorus_of_elt {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : 
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
     simpa [ht'] using hy.map ψ
-  have hEq : CFSG.IsQuasisimple E := (isQuasisimple_iff _).mp hEcomp.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hEcomp.2.2
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hEq.1
   have hEC : E ≤ C := hfix ▸ hEcomp.1
   have hECC : E ≤ ⁅C, C⁆ := by
@@ -397,7 +393,7 @@ theorem ggStdSubTwoTorus_of_elt {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : 
       exact Subgroup.commutator_mono hYc hYc
     exact hle ⟨k, hk, rfl⟩
   have hKcomp : IsComponentOf K C := by
-    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (isQuasisimple_iff _).mpr hKq⟩
+    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hKq⟩
     rw [Subgroup.normal_subgroupOf_iff hKC]
     intro k c hk hc
     exact hnormK c (fun d hd => hDn _ (hψC c hc) d hd) k hk

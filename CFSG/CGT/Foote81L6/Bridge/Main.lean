@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote81L6.Bridge.Lifts
 public import CFSG.CGT.Foote81L6.Bridge.Sylow
 public import CFSG.CGT.Foote81L6.LiftConj
 public import CFSG.CGT.Foote81L6.OddQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,8 +66,8 @@ theorem embT_injective : Function.Injective (embT e) := by
   intro x hx
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   rw [embT_mk, embS_apply, QuotientGroup.eq_one_iff,
-    mem_zpowers_of_mul_self_eq_one (zCent_zOf_mul_self e)] at hx
-  rw [QuotientGroup.eq_one_iff, mem_zpowers_of_mul_self_eq_one (zS_mul_zS n)]
+    mem_zpowers_iff_of_mul_self (zCent_zOf_mul_self e)] at hx
+  rw [QuotientGroup.eq_one_iff, mem_zpowers_iff_of_mul_self (zS_mul_zS n)]
   rcases hx with h | h
   · exact Or.inl (e.symm.injective (Subgroup.inclusion_injective _ (by rw [h, map_one, map_one])))
   · exact Or.inr (e.symm.injective (Subgroup.inclusion_injective _

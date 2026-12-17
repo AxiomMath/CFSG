@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.KGFact68Base
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,25 +22,13 @@ section S8
 
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
 
-theorem center_eq_bot_of_simple_quasisimple {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hs : IsSimpleGroup X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
-  · exact h1
-  · exfalso
-    have hcomm : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top X).2 h1
-    have htop : commutator X = ⊤ := Group.isPerfect_def.mp hq.1
-    have hbt : (⊥ : Subgroup X) = ⊤ := hcomm.symm.trans htop
-    have hs' := hs.toNontrivial
-    obtain ⟨x, hx⟩ := exists_ne (1 : X)
-    exact hx (by simpa using (show x ∈ (⊥ : Subgroup X) by rw [hbt]; trivial))
-
 theorem nonempty_quot_perm_eight (hQ2 : IsPGroup 2 Q) (hQN : Q ≤ Subgroup.normalizer (L : Set G))
     (hq : CFSG.IsQuasisimple ↥L) (hs : IsSimpleGroup ↥L) (e : ↥L ≃* alternatingGroup (Fin 8))
     (hout : ∃ s ∈ Q, InducesOuter s L) :
     Nonempty ((↥(L ⊔ Q) ⧸ CFSG.pCore 2 ↥(L ⊔ Q)) ≃* Equiv.Perm (Fin 8)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
+  have hZ : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
   have hXN : L ⊔ Q ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hQN
   let ρ : ↥(L ⊔ Q) →* MulAut ↥L := actHom L (L ⊔ Q) hXN
   let c : Equiv.Perm (Fin 8) →* MulAut (alternatingGroup (Fin 8)) :=
@@ -110,7 +99,7 @@ theorem nonempty_quot_perm_eight (hQ2 : IsPGroup 2 Q) (hQN : Q ≤ Subgroup.norm
       intro k
       have hkc : ((k : ↥(L ⊔ Q)) : G) ∈ Subgroup.centralizer (L : Set G) :=
         (conjOn_eq_one_iff L (hXN (k : ↥(L ⊔ Q)).2)).1 ((hkerφ _).1 k.2)
-      obtain ⟨m, hm⟩ := exists_pow_mem_of_mem_sup hQ2 hQN (k : ↥(L ⊔ Q)).2
+      obtain ⟨m, hm⟩ := exists_pow_mem hQ2 hQN (k : ↥(L ⊔ Q)).2
       refine ⟨m, ?_⟩
       have hmc : ((k : ↥(L ⊔ Q)) : G) ^ 2 ^ m ∈ Subgroup.centralizer (L : Set G) :=
         Subgroup.pow_mem _ hkc _

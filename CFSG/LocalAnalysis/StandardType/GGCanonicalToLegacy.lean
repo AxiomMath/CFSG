@@ -39,7 +39,7 @@ theorem largeEvenRawDatum_canonical_of_legacy_mono
          exact Subgroup.subset_closure (Or.inl hφ)
        · exact hQ)
 
-private theorem induces_pow_eq_one {G : Type*} [Group G] {R : Type}
+public theorem induces_pow_eq_one {G : Type*} [Group G] {R : Type}
     [Group R] (L : Subgroup G) (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {b : G}
     (hb : b ∈ Subgroup.normalizer (L : Set G)) {m : ℕ} (hbm : b ^ m = 1) {φ : MulAut R}
     (h : LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) φ) : φ ^ m = 1 := by
@@ -48,42 +48,6 @@ private theorem induces_pow_eq_one {G : Type*} [Group G] {R : Type}
     ext
     simp [inv_pow, hbm]
   rw [hpow, map_one]
-
-private theorem largeEvenRawDatum_legacy_of_canonical {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : CFSG.Assembly.LargeEvenRawDatum lab Q)
-    (hG2 : ∀ {K : Type} [Field K] [Finite K], Nat.card K = 2 →
-      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevParentIDImage LargeEvenCartanG2 K (LargeEvenChevGroup LargeEvenCartanG2 K)
-          (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)) →
-      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevIDImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)))
-    (hTwF4 : ∀ {a : ℕ} {K : Type} [Field K] [Finite K], a = 0 →
-      Nat.card K = 2 ^ (2 * a + 1) →
-      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
-        (LargeEvenChevParentIDImage LargeEvenCartanF4 K (LargeEvenTwF4Parent a K)
-          (LargeEvenTwF4H a K))
-        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K)) →
-      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
-        (LargeEvenChevIDImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))
-        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))) :
-    LargeEvenRawDatumLegacy lab Q := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag
-  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum, LargeEvenRawDatumLegacy] at h ⊢
-  all_goals first
-    | exact h
-    | (dsimp only [LargeEvenRecipeG2Derived, LargeEvenRecipeChevalley] at h ⊢
-       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
-       exact ⟨K, hf, hfin, hK, hG2 hK hQ⟩)
-    | (dsimp only [LargeEvenRecipeTwF4Inherited, LargeEvenRecipeTwF4] at h ⊢
-       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
-       by_cases ha : (n - 1) / 2 = 0
-       · rw [ite_eq_left ha] at hQ
-         exact ⟨K, hf, hfin, hK, hTwF4 ha hK hQ⟩
-       · rw [ite_eq_right ha] at hQ
-         exact ⟨K, hf, hfin, hK, hQ⟩)
 
 private theorem largeEvenMarkingLegacy_of_canonical_clause1
     {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

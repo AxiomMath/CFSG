@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,7 +55,7 @@ theorem alpha_facts' {R : Subgroup G} (hV : IsElemAbelian 2 V) (hVR : V ≤ R) (
       IsMaxElemAbelian Q ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) := by
     intro A hA
     have hEe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-      isElemAbelian_sup_of_commute (isElemAbelian_mono inf_le_left hA.2.1) hV
+      isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV
         fun a ha v hv => (Subgroup.mem_centralizer_iff.1 ha.2 v hv).symm
     have hEQ : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ Q :=
       sup_le (le_inf (inf_le_left.trans hA.1) inf_le_right) hVQ
@@ -74,8 +78,8 @@ theorem commutator_alpha_mem' (hred : IsTwoReducedIn H V) (hT : IsSylowTwoOf T H
     (hc : CardEq V T) {A : Subgroup G} (hA : IsMaxElemAbelian T A) {x a : G}
     (hx : x ∈ omegaOneCenterOf (thompsonJ (T ⊓ Subgroup.centralizer (V : Set G))))
     (ha : a ∈ A) : x * a * x⁻¹ * a⁻¹ ∈ V := by
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hred.2.1
   obtain ⟨-, -, -, h4⟩ := alpha_facts' hred.2.2.1 hVT hc
   have hxA := h4 A hA hx
@@ -83,7 +87,7 @@ theorem commutator_alpha_mem' (hred : IsTwoReducedIn H V) (hT : IsSylowTwoOf T H
     inf_le_left.trans (hA.1.trans hTN)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAN] at hxA
   obtain ⟨c, hc', v, hv, rfl⟩ := hxA
-  have hca : c * a = a * c := isElemAbelian_comm hA.2.1 hc'.1 ha
+  have hca : c * a = a * c := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hc'.1 ha
   have hcv : ∀ w ∈ V, c * w = w * c := fun w hw =>
     (Subgroup.mem_centralizer_iff.mp hc'.2 w hw).symm
   have hav : a * v⁻¹ * a⁻¹ ∈ V :=
@@ -124,8 +128,8 @@ theorem baumann_core (hV : IsElemAbelian 2 V) (h : MinParabolic H T M) (hred : I
   have hT := h.isSylow
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hKH : twoResidual H ≤ H := twoResidual_le H
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hHN
   obtain ⟨g, hgK, hgN, hKI⟩ := hg
   set E := omegaOneCenterOf (thompsonJ T) with hE
@@ -139,10 +143,10 @@ theorem baumann_core (hV : IsElemAbelian 2 V) (h : MinParabolic H T M) (hred : I
     simpa [mul_assoc] using this
   have hI₀N : I₀ ≤ Subgroup.normalizer (V : Set G) := hI₀H.trans hHN
   obtain ⟨-, hVα, hEα, -⟩ := alpha_facts' hV hVT hc
-  have hαel : IsElemAbelian 2 α := isElemAbelian_omegaOneCenterOf _
+  have hαel : IsElemAbelian 2 α := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   set W := E ⊔ V with hW
   have hWα : W ≤ α := sup_le hEα hVα
-  have hWel : IsElemAbelian 2 W := isElemAbelian_mono hWα hαel
+  have hWel : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWα hαel
   have hI₀C : I₀ ≤ commCentralizer α V := by
     refine sup_le (fun x hx => ?_) (cjSub_thompsonJ_le_commCentralizer' h hred hJ hc (hKH hgK))
     refine cjSub_thompsonJ_le_commCentralizer' h hred hJ hc H.one_mem ?_
@@ -178,8 +182,8 @@ theorem baumann_core (hV : IsElemAbelian 2 V) (h : MinParabolic H T M) (hred : I
   have hX₂ : ∃ x ∈ I₀, cjSub x (cjSub g (thompsonJ T)) ≤ thompsonJ T :=
     ⟨g⁻¹, I₀.inv_mem (hKI hgK), (cjSub_inv_cjSub g _).le⟩
   have hEZ : E ≤ Subgroup.centralizer (thompsonJ T : Set G) :=
-    fun x hx => (omegaOneCenterOf_le_centerOf _ hx).2
-  have hEJ : E ≤ thompsonJ T := fun x hx => (omegaOneCenterOf_le_centerOf _ hx).1
+    fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).2
+  have hEJ : E ≤ thompsonJ T := fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).1
   have hWJ : W ≤ (W ⊓ Subgroup.centralizer (thompsonJ T : Set G)) ⊔ V :=
     sup_le ((le_inf le_sup_left hEZ).trans le_sup_left) le_sup_right
   obtain ⟨hU, hWUV⟩ := W_decomp_two hWel le_sup_right hI₀W hI₀N hKI hd hX₁ hX₂ hWJ
@@ -192,8 +196,8 @@ theorem baumann_core (hV : IsElemAbelian 2 V) (h : MinParabolic H T M) (hred : I
       Subgroup.centralizer_le (le_sup_left : thompsonJ T ≤ I₀) hu'.2⟩, hWel.2 u hu'.1⟩
   have hVU : V ≤ Subgroup.normalizer
       ((W ⊓ Subgroup.centralizer (twoResidual H : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun a ha b hb =>
-      isElemAbelian_comm hWel ((le_sup_right : V ≤ W) ha) hb.1
+    shift_le_normalizer_of_comm fun a ha b hb =>
+      LocalAnalysis.RankThreeTheoremC.parity_comm hWel ((le_sup_right : V ≤ W) ha) hb.1
   refine le_antisymm ?_ (sup_le (inf_centralizer_thompsonJ_le hV hVT) inf_le_left)
   intro x hx
   have hxW : x ∈ ((V ⊔ (W ⊓ Subgroup.centralizer (twoResidual H : Set G)) : Subgroup G) :
@@ -229,11 +233,11 @@ theorem pCoreOf_twoResidual_le_baum (hV : IsElemAbelian 2 V) (h : MinParabolic H
   have hC2 : pCoreOf 2 (twoResidual H) ≤ Subgroup.centralizer
       ((V ⊓ Subgroup.centralizer (thompsonJ T : Set G) : Subgroup G) : Set G) := fun o ho =>
     Subgroup.mem_centralizer_iff.2 fun y hy =>
-      Subgroup.mem_centralizer_iff.1 (MinParabolic.pCoreOf_le_centralizer hred (hPH ho)) y hy.1
+      Subgroup.mem_centralizer_iff.1 (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred (hPH ho)) y hy.1
   have hC := le_centralizer_sup hC2 hC1
   rw [← h2] at hC
   intro o ho
-  exact ⟨B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylow (hPH ho), hC ho⟩
+  exact ⟨pCoreOf_le_of_isSylowTwoOf h.isSylow (hPH ho), hC ho⟩
 
 end LRed10
 

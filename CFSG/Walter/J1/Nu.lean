@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.J1.Good
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,7 +80,7 @@ theorem false_of_burnside {a b : G} (hT : IsFour a b) {M : Subgroup G} (hM : IsI
   obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_card ha hpp.one_lt
   have hgy : g * y * g⁻¹ ∈ M ⊓ Subgroup.centralizer ({b} : Set G) := by
     rw [← hg]
-    exact conj_mem_map_conj hy
+    exact conj_mem_map hy
   obtain ⟨n, hn, hny⟩ := exists_normalizer_conj P (x := y) (g := g) hy.1 hgy.1
   obtain ⟨m, hm, s, hs, rfl⟩ := hdec n hn
   have hsM := mem_normalizer_of_mem_four hM hs
@@ -312,7 +315,7 @@ theorem exists_involution_commute {a b ν : G} (hT : IsFour a b) (hν : orderOf 
     rw [le_antisymm hKS hSK, h.card_sylow' S]
   have hνK : ν ∈ Subgroup.normalizer (K : Set G) := by
     have hinvT : ν⁻¹ ∈ Subgroup.normalizer (T : Set G) := Subgroup.inv_mem _ hνT
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hx' : ∀ y ∈ T, x * y = y * x := by
       intro y hy
       rcases (hmemT y).mp hy with rfl | rfl | rfl | rfl
@@ -355,7 +358,7 @@ theorem exists_involution_commute {a b ν : G} (hT : IsFour a b) (hν : orderOf 
     omega
   refine ⟨k, ?_, Subgroup.mem_centralizer_singleton_iff.mp k.2.1,
     Subgroup.mem_centralizer_singleton_iff.mp k.2.2, ?_⟩
-  · refine (orderOf_eq_two_iff).mpr ⟨?_, fun h1 => hk1 (Subtype.ext h1)⟩
+  · refine (orderOf_two_iff).mpr ⟨?_, fun h1 => hk1 (Subtype.ext h1)⟩
     exact h.sq_eq_one_of_commute_four hT (Subgroup.mem_centralizer_singleton_iff.mp k.2.1)
       (Subgroup.mem_centralizer_singleton_iff.mp k.2.2)
   · have := congrArg Subtype.val (hk ⟨ν, Subgroup.mem_zpowers ν⟩)

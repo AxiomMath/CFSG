@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Mult
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UnitaryCover
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -35,10 +37,10 @@ theorem card_center_statedSU_six {n : ℕ} (F : Type) [Field F] [Finite F] [Char
     ← CFSG.ClassicalGroups.UnitaryFlag.unitaryScalars_eq hUD (n := 6) (by norm_num),
     CFSG.ClassicalGroups.UnitaryFlag.card_unitaryScalars hUD (n := 6) (by norm_num)]
   have h3dvd : 3 ∣ 2 ^ n + 1 :=
-    CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hodd
+    three_dvd_two_pow_add_one hodd
   have hqodd : Odd (2 ^ n + 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one
-      (f := 1) (n := n) (by norm_num) hodd.pos
+    simpa using CatDistinct.odd_pow_two_pow_add_one
+      (a := 1) (j := n) (by norm_num) hodd.pos
   have h3g : 3 ∣ Nat.gcd 6 (2 ^ n + 1) := Nat.dvd_gcd (by norm_num) h3dvd
   have hg3 : Nat.gcd 6 (2 ^ n + 1) ∣ 3 := by
     have hg6 : Nat.gcd 6 (2 ^ n + 1) ∣ 6 := Nat.gcd_dvd_left _ _

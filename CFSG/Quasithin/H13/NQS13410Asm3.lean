@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQS13410Asm2
 public import CFSG.Quasithin.H13.NQS13410G
 public import CFSG.Quasithin.H13.NQS13410J
 public import CFSG.Quasithin.H13.NQS13410P
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -46,7 +48,7 @@ theorem main_of_a6 (hC137 : U3.C137StatementFiveZ)
   obtain ⟨hab2, hi | hii⟩ := D.split h56
   swap
   · exfalso
-    have hK3 := l32_of_case1ii (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1)
+    have hK3 := l32_of_case1ii (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1)
       D.pCoreOf_le_R2 hii D.Ktype
     exact not_case1ii_of_a6 hC137 h1332 h1228 S he D.Kf D.KM D.L1_le_K hK3
       (nat_of_l32 D.Wirr.2.2.1 D.o2Z hK3 D.mod) D.Wirr.2.2.1 D.TW D.W_le_comm D.o2Z hii
@@ -76,7 +78,7 @@ theorem zpowers_eq_inf (hcZ : U3.cZ T K = zpowers z)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXT : W ⊓ centralizer (K : Set G) ≤ T := inf_le_left.trans D.W_le_T
   have hTX : T ≤ normalizer ((W ⊓ centralizer (K : Set G) : Subgroup G) : Set G) := fun t ht =>
-    inf_normalizer_le_normalizer_inf ⟨D.TW ht, le_normalizer_centralizer_of D.T_le_K ht⟩
+    inf_normalizer_le_normalizer_inf ⟨D.TW ht, CFSG.le_normalizer_centralizer_of_le D.T_le_K ht⟩
   have hX1 : W ⊓ centralizer (K : Set G) ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hc2
@@ -122,7 +124,7 @@ theorem one_six (hC137 : U3.C137StatementFiveZ)
     have hKK : ∀ X : Subgroup G, K ⊓ ((K ⊔ T) ⊓ X) = K ⊓ X := fun X => by
       rw [← inf_assoc, inf_eq_left.2 (le_sup_left : K ≤ K ⊔ T)]
     rw [← hKK (centralizer (conjClosure (quasithinOmegaOneCenter T) K : Set G)), h, hKK]
-  obtain ⟨e⟩ := autOn_mulEquiv_of_inf_eq (le_normalizer_conjClosure _ K) D.Wirr.2.2.1 hcent
+  obtain ⟨e⟩ := InternalSec.nonempty_autOn_equiv (le_normalizer_conjClosure _ K) D.Wirr.2.2.1 hcent
   have h360 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide

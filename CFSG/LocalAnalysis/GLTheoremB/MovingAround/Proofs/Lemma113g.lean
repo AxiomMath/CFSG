@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -399,7 +400,7 @@ theorem transfer_core {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime] {
   have hbC : Subgroup.zpowers b ≤ Subgroup.centralizer ({b} : Set X) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_centralizer_iff.2 (fun h hh => by rw [Set.mem_singleton_iff.1 hh])
-  obtain ⟨S, hS, -⟩ := Lemma113b.exists_sylowIn_above' hbC hzp
+  obtain ⟨S, hS, -⟩ := Sec13f.sylowIn_above hbC hzp
   have hSC : ∀ s ∈ S, b * s = s * b := fun s hs =>
     Subgroup.mem_centralizer_iff.1 (hS.1 hs) b (Set.mem_singleton b)
   have htr := transfer_eq_prod_fix H φ hp hbp
@@ -544,7 +545,7 @@ theorem pieceD_claims_of_inputs (hE : PieceD_SubEConj) (hN : PieceD_SubNorm) (hO
       rw [e1]
       exact hz
     have hinv : (g * z)⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro k hk
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       rw [← conj_zpow]

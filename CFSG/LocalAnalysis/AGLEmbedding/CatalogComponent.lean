@@ -21,7 +21,7 @@ theorem catalogSimpleSections_iff_isKGroup {X : Type*} [Group X] :
   refine ⟨fun h K L _ _ hs hn => h K (L.subgroupOf K) inferInstance hs hn, fun h K L hL hs hn => ?_⟩
   let : L.Normal := hL
   let : IsSimpleGroup (K ⧸ L) := hs
-  exact KCore.KGroupNonab.catalogue_of_surjective isCatalogGroup_isoInvariant h K hn
+  exact KCore.KGroupNonab.catalogue_of_surjective LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup h K hn
     (QuotientGroup.mk' L) (QuotientGroup.mk'_surjective L)
 
 theorem CatalogSimpleSections.surjective_image {X : Type*} [Group X]
@@ -56,7 +56,7 @@ theorem CatalogSimpleSections.simple_subgroup {X : Type*} [Group X]
 theorem catalogSimpleSections_of_isKProper {G : Type*} [Group G] (hK : IsKProper G)
     (H : Subgroup G) (hH : H ≠ ⊤) : CatalogSimpleSections H :=
   catalogSimpleSections_iff_isKGroup.mpr
-    (KCore.KProperNonab.kGroupNonab isCatalogGroup_isoInvariant hK H hH)
+    (KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup hK H hH)
 
 theorem isKProper_not_hasPrimeConstraint_catalog_component {G : Type*} [Group G] [Finite G]
     (hK : IsKProper G) (H : Subgroup G) (hH : H ≠ ⊤) (p : ℕ) (hp : p.Prime)
@@ -117,5 +117,21 @@ theorem isKProper_not_hasPrimeConstraint_catalog_component {G : Type*} [Group G]
   · rwa [← hquotientCard]
   · exact IsCatalogGroup.of_mulEquiv
       ((centerQuotientEquiv componentEquiv).symm.trans quotientEquiv) hfactorCatalog
+
+end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.AGLEmbedding
+
+public theorem catalogSimpleSections_of_isKGroup {X : Type*} [Group X] (hX : Open.IsKGroup X) :
+    CatalogSimpleSections X := by
+  intro K L hL hs hn
+  have e : (L.map K.subtype).subgroupOf K = L :=
+    Subgroup.comap_map_eq_self_of_injective K.subtype_injective L
+  revert hL hs hn
+  rw [← e]
+  intro hL hs hn
+  exact hX K (L.map K.subtype) (Subgroup.map_subtype_le L) hs hn
 
 end CFSG.AGLEmbedding

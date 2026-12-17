@@ -18,6 +18,8 @@ public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 
@@ -119,25 +121,9 @@ theorem exchange (D : LangLevi TwClass.e6Six.tag K TwClass.e6Six.w) :
     D.Fr_bijective.2 ((MulAut.conj D.nW).toMonoidHom.comp D.frobGL) (twist_injective D) 1 1
     (twist_13 D) (twist_56 D)
 
-theorem S₂_eq_parabolic : TwClass.S₂ TwClass.e6Six = parabolicRoots Tag.E6 supportA2A2 := by
-  have hiff : ∀ i : Fin Tag.E6.rank,
-      i ∈ CFSG.RankThree.E6.supportA2A2 ↔ i.val ∈ TwClass.J₂ TwClass.e6Six := by
-    intro i
-    rw [CFSG.RankThree.E6.mem_supportA2A2]
-    have key : ∀ k : Fin 6, i = e6Index k ↔ i.val = k.val := fun k => Fin.ext_iff
-    rw [key 0, key 2, key 4, key 5]
-    simp only [TwClass.J₂, Finset.mem_insert, Finset.mem_singleton]
-    exact Iff.rfl
-  ext α
-  constructor
-  · rintro ⟨hr, hs⟩
-    exact ⟨hr, fun i hi => hs i fun h => hi ((hiff i).2 h)⟩
-  · rintro ⟨hr, hs⟩
-    exact ⟨hr, fun i hi => hs i fun h => hi ((hiff i).1 h)⟩
-
 theorem rootSpan_S₂ (L : Type) [Field L] :
     rootSpan TwClass.e6Six.tag L (TwClass.S₂ TwClass.e6Six) = Q12 L := by
-  rw [S₂_eq_parabolic]
+  rw [PlaneCyclic.e6Six_S₂_eq]
   exact rootSpan_supportA2A2 (Ω := L)
 
 theorem exch_data (_hK : 3 ≤ Nat.card K) (D : LangLevi TwClass.e6Six.tag K TwClass.e6Six.w) :

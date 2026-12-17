@@ -2,23 +2,13 @@ module
 
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KDType
 
 open Subgroup
-
-theorem mul_mem_of_notMem_of_index_two_aux {G : Type} [Group G] {K : Subgroup G}
-    (hK : K.index = 2) {x y : G} (hx : x ∉ K) (hy : y ∉ K) : x * y ∈ K := by
-  obtain ⟨a, -, hall⟩ := Subgroup.index_eq_two_iff_exists_notMem_and.mp hK
-  have hz : ∀ z : G, z ∉ K → z * a ∈ K := fun z hz' => (hall z).resolve_right hz'
-  have hy' : y⁻¹ ∉ K := fun h => hy (by simpa using K.inv_mem h)
-  have h1 : x * a ∈ K := hz x hx
-  have h2 : y⁻¹ * a ∈ K := hz y⁻¹ hy'
-  have h3 : x * y = (x * a) * (y⁻¹ * a)⁻¹ := by simp [mul_assoc]
-  rw [h3]
-  exact K.mul_mem h1 (K.inv_mem h2)
 
 theorem commutative_of_four_abelian_index_two {H : Type} [Group H] [Finite H]
     (N : Fin 4 → Subgroup H) (hab : ∀ k, ∀ a ∈ N k, ∀ b ∈ N k, a * b = b * a)
@@ -40,11 +30,11 @@ theorem commutative_of_four_abelian_index_two {H : Type} [Group H] [Finite H]
       have h2 := hidx i
       rw [htop, Subgroup.index_top] at h2
       exact absurd h2 (by norm_num)
-    obtain ⟨b₀, hb₀j, hb₀i⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨b₀, hb₀j, hb₀i⟩ := not_le_iff_exists_mem_notMem.mp hnle
     by_cases hy : y ∈ N i
     · exact ⟨y, hy, 1, (N j).one_mem, (mul_one y).symm⟩
     · have h1 : y * b₀⁻¹ ∈ N i :=
-        mul_mem_of_notMem_of_index_two_aux (hidx i) hy
+        ComponentClassification.SolMax.Sig36.E32.mul_mem_of_index_two (hidx i) hy
           (fun h => hb₀i (by simpa using (N i).inv_mem h))
       exact ⟨y * b₀⁻¹, h1, b₀, hb₀j, by simp⟩
   have hsup : ∀ i j, i ≠ j → N i ⊔ N j = ⊤ := by

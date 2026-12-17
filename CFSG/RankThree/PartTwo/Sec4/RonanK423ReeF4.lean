@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4ThreeAux.SU3
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -28,12 +29,12 @@ theorem census423_of_twistedF4
     ReeTag.large_Ree_fixed_group_center_trivial a K hK
   refine census423_of_alphaVanishes fun D hD hD9 => alphaVanishes_of_mulEquiv e ?_
   have hE : CFSG.Assembly.IsElemAbelian 3 D := hD.prop
-  have hE' := isElemAbelian_map' e.toMonoidHom hE
+  have hE' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map e.toMonoidHom hE
   have hD'9 : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
   have hq : CFSG.IsQuasisimple (unitarySU 2 (2 * a + 1) (GaloisField 2 (2 * (2 * a + 1))) 3) :=
-    ReeF4ThreeAux.su3_isQuasisimple (by omega) (Res417Six.card_galoisField_two_mul (by omega))
-  refine alphaVanishes_of_core hZ (comm_of_isElemAbelian hE') ?_ ?_
+    ReeF4ThreeAux.su3_isQuasisimple (by omega) (card_galoisField_two_mul' (by omega))
+  refine alphaVanishes_of_core hZ (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hE') ?_ ?_
   · intro b hb hb1
     have hb3 : orderOf b = 3 :=
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -42,7 +43,7 @@ theorem census423_of_twistedF4
     refine Item21Res7Proof.theta_eq_bot_of_mulEquiv φ
       (Item21Res7Proof.theta_eq_bot_of_center hq fun z hz => ?_)
     exact ReeF4ThreeAux.pow_three_eq_one_of_mem_center_su3 (by omega)
-      (Res417Six.card_galoisField_two_mul (by omega)) hz
+      (card_galoisField_two_mul' (by omega)) hz
   · exact (Sec19.reeF4_cenGen_eq_top_three ha hK _ hE' hD'9).ge
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK423

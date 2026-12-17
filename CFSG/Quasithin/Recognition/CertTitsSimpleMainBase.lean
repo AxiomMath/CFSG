@@ -26,18 +26,10 @@ noncomputable def unitsClosurePairEquiv {n : ℕ} (σ τ : Equiv.Perm (Fin n))
     (Equiv.Perm.equivUnitsEnd τ)).trans
     ((MulEquiv.subgroupCongr hmap.symm).trans (Equiv.Perm.equivUnitsEnd.subgroupMap _).symm)
 
-private theorem titsPairO_size : titsPairO.size = 2 := by simp [titsPairO]
+public theorem titsPairO_size : titsPairO.size = 2 := by simp [titsPairO]
 
-private theorem titsPairO_zero : titsPairO[0]! = titsA := by simp [titsPairO]
+public theorem titsPairO_zero : titsPairO[0]! = titsA := by simp [titsPairO]
 
-private theorem titsPairO_one : titsPairO[1]! = titsB := by simp [titsPairO]
-
-private theorem titsGens_zero' : titsGens[0]! = titsArray CFSG.Open.quasithinTitsData1 := by
-  simp [titsGens]
-
-private theorem titsGens_one' : titsGens[1]! = titsArray CFSG.Open.quasithinTitsData2 := by
-  simp [titsGens]
-
-private theorem titsGens_size' : titsGens.size = 2 := by simp [titsGens]
+public theorem titsPairO_one : titsPairO[1]! = titsB := by simp [titsPairO]
 
 end CFSG.Quasithin

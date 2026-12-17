@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Index
 import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -206,8 +209,8 @@ theorem inj_mod [Finite G] {t t' : G} (ht : t ∈ T) (ht' : t' ∈ Tg)
     intro y hy
     rw [MonoidHom.mem_ker, hφ]
     have hyS' : (y : G) ∈ S' := Subgroup.mem_subgroupOf.mp hy
-    obtain ⟨b', hb', a, ha, hba⟩ := exists_mul_of_mem_sup
-      (le_normalizer_of_comm fun u hu v hv => D.K_comm u (hAK hu) v (D.Bg_le hv).2) hyS'
+    obtain ⟨b', hb', a, ha, hba⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm fun u hu v hv => D.K_comm u (hAK hu) v (D.Bg_le hv).2) hyS'
     rw [hba, D.comm_mul ht (D.Bg_le hb').2 (hAK ha)]
     exact S.mul_mem ((le_sup_left : B ≤ S) (D.T_Bg t ht b' hb'))
       ((le_sup_left : B ≤ S) (D.T_T0 t ht a ⟨ha.1, hAK ha⟩))
@@ -291,7 +294,7 @@ theorem T0_le_sup [Finite G] {F : Type} [AddCommGroup F] [Finite F] (hF2 : ∀ s
   have hr1 : S.relIndex (T ⊓ K) ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.mp h)
   have hT₀'S' : ¬ (Tg ⊓ K) ≤ S' := fun h => hr1 (by
     rw [← hcard]; exact Subgroup.relIndex_eq_one.mpr h)
-  obtain ⟨y₀, hy₀, hy₀S'⟩ := IsConcreteLE.not_le_iff_exists.mp hT₀'S'
+  obtain ⟨y₀, hy₀, hy₀S'⟩ := not_le_iff_exists_mem_notMem.mp hT₀'S'
   have hinj : ∀ s ≠ 0, ∀ y ∈ Tg ⊓ K, ⁅u s, y⁆ ∈ S → y ∈ S' := fun s hs =>
     D.inj_mod (hu s) (hv s) (hw s hs) hcard hS
   have hcount := D.card_le_relIndex hF2 u hu hadd hinj hS hy₀ hy₀S'

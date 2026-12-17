@@ -71,7 +71,7 @@ theorem omqnf_finrank_span_perm_sub {K : Type*} [Field K] {V : Type*} [AddCommGr
     [Module K V] {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V}
     (he : LinearIndependent K e) (σ : Equiv.Perm ι) (hσ : σ * σ = 1) :
     Module.finrank K (Submodule.span K (Set.range fun x => e (σ x) - e x)) =
-      σ.support.card / 2 := by
+      σ.supportFinset.card / 2 := by
   have hσσ : ∀ x, σ (σ x) = x := fun x => by
     have := congrArg (fun p : Equiv.Perm ι => p x) hσ
     simpa [Equiv.Perm.mul_apply] using this
@@ -113,9 +113,9 @@ theorem omqnf_finrank_span_perm_sub {K : Type*} [Field K] {V : Type*} [AddCommGr
     simp [E, Fintype.linearCombination_apply_single]
   rw [hspan, ← LinearEquiv.finrank_eq (Submodule.equivMapOfInjective E hE _)]
   have h2 : Module.finrank K (LinearMap.range (P - 1)) = M.rank := by
-    rw [Matrix.rank, hM]
+    rw [← Matrix.finrank_range_mulVecLin, hM]
   rw [h2]
-  have h3 : σ.support.card + Fintype.card {x // σ x = x} = Fintype.card ι := by
+  have h3 : σ.supportFinset.card + Fintype.card {x // σ x = x} = Fintype.card ι := by
     classical
     rw [Fintype.card_subtype, add_comm, ← Finset.card_univ]
     have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset ι))
@@ -129,14 +129,14 @@ theorem omqnf_finrank_map_hyp {n : ℕ} {K : Type*} [Field K] {b c : K}
     (h : omqnfActs n b c π s T) (hσ : spMonoPerm π s * spMonoPerm π s = 1) :
     Module.finrank K
         (Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfHyp n K)) =
-      (spMonoPerm π s).support.card / 2 := by
+      (spMonoPerm π s).supportFinset.card / 2 := by
   have hmap : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfHyp n K) =
       Submodule.span K (Set.range fun x => omqnfFrame n K (spMonoPerm π s x) -
         omqnfFrame n K x) := by
     rw [omqnfHyp, Submodule.map_span, ← Set.range_comp]
     congr 1
     refine congrArg Set.range (funext fun x => ?_)
-    simp only [Function.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, h.1 x,
+    simp only [Function.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, h.1 x,
       one_apply_eq_self]
   rw [hmap]
   exact omqnf_finrank_span_perm_sub (omqnf_linearIndependent_frame n K) _ hσ

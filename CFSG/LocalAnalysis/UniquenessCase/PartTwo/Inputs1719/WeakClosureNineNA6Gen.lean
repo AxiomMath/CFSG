@@ -53,14 +53,6 @@ theorem mem_normalizer_map {R : Subgroup X} {k : X}
     rw [map_mul, map_mul, map_inv, hry]
     group
 
-theorem mem_normalizer_of_map (hι : Function.Injective ι) {H : Subgroup X} {t : X}
-    (ht : ι t ∈ normalizer ((H.map ι : Subgroup Y) : Set Y)) : t ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff] at ht ⊢
-  intro h
-  rw [← mem_map_iff_mem hι (K := H), ← mem_map_iff_mem hι (K := H) (x := t * h * t⁻¹),
-    map_mul, map_mul, map_inv]
-  exact ht (ι h)
-
 theorem isSylowIn_of_map (hι : Function.Injective ι) {p : ℕ} {P H : Subgroup X}
     (h : IsSylowIn p (P.map ι) (H.map ι)) : IsSylowIn p P H :=
   ⟨(map_le_map_iff_of_injective hι).mp h.le,

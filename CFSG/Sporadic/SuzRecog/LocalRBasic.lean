@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2SuzNWC
 public import CFSG.Sporadic.SuzOddCore.InvCentralizers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,22 +29,6 @@ structure Comp (z : G) (A R : Subgroup G) : Prop where
 theorem exists_comp {z : G} (h : SuzL34Data z) : ∃ A R : Subgroup G, Comp z A R := by
   obtain ⟨A, R, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   exact ⟨A, R, h1, h2, h3, h4, h5, h6, h7, h8⟩
-
-theorem card_centralizer_conj (c r : G) :
-    Nat.card (centralizer ({c * r * c⁻¹} : Set G)) = Nat.card (centralizer ({r} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨c⁻¹ * x * c, mem_centralizer_singleton_iff.2 ?_⟩
-      invFun := fun x => ⟨c * x * c⁻¹, mem_centralizer_singleton_iff.2 ?_⟩
-      left_inv := fun x => Subtype.ext (by simp only; group)
-      right_inv := fun x => Subtype.ext (by simp only; group) }
-  · have h := mem_centralizer_singleton_iff.1 x.2
-    calc c⁻¹ * ↑x * c * r = c⁻¹ * (↑x * (c * r * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * r * c⁻¹ * ↑x) * c := by rw [h]
-      _ = r * (c⁻¹ * ↑x * c) := by group
-  · have h := mem_centralizer_singleton_iff.1 x.2
-    calc c * ↑x * c⁻¹ * (c * r * c⁻¹) = c * (↑x * r) * c⁻¹ := by group
-      _ = c * (r * ↑x) * c⁻¹ := by rw [h]
-      _ = c * r * c⁻¹ * (c * ↑x * c⁻¹) := by group
 
 @[expose] def NonCentralSylow (z : G) : Prop :=
   ∀ t ∈ centralizer ({z} : Set G), orderOf t = 2 → ¬ IsConj t z →
@@ -104,7 +89,7 @@ theorem not_isConj (hc : Comp z A R) (hM : Nat.card (centralizer ({z} : Set G)) 
   obtain ⟨c, hcz⟩ := isConj_iff.1 hconj
   have h7 : 7 ∣ Nat.card (centralizer ({r} : Set G)) :=
     hc.seven_dvd_card.trans (Subgroup.card_dvd_of_le (hc.le_centralizer_of_mem hr))
-  rw [← card_centralizer_conj c r, hcz, hM] at h7
+  rw [← nat_card_centralizer_conj c r, hcz, hM] at h7
   norm_num at h7
 
 theorem isSylowOf_inf (hc : Comp z A R) (hM : Nat.card (centralizer ({z} : Set G)) = 3317760)

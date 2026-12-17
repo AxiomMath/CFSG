@@ -68,8 +68,8 @@ theorem false_of_four_group {b x : H} {K : Subgroup H} (hb : orderOf b = 2) (hx2
     · exact (hxK y hy).symm
   have hcard := hsyl T hT (le_inf hTb (hTK.trans (centralizer_le_kernel K)))
   have : Fintype T := Fintype.ofFinite T
-  have hbT : b ∈ T := mem_sup_left (mem_zpowers b)
-  have hxT : x ∈ T := mem_sup_right (mem_zpowers x)
+  have hbT : b ∈ T := Subgroup.mem_sup_left (mem_zpowers b)
+  have hxT : x ∈ T := Subgroup.mem_sup_right (mem_zpowers x)
   have h3 : ({1, ⟨b, hbT⟩, ⟨x, hxT⟩} : Finset T).card = 3 := by
     rw [Finset.card_eq_three]
     refine ⟨1, ⟨b, hbT⟩, ⟨x, hxT⟩, ?_, ?_, ?_, rfl⟩
@@ -100,7 +100,7 @@ theorem false_of_psl4 (hC : centralizer (generalizedFitting H : Set H) = ⊥) {r
   classical
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   obtain ⟨-, k, _, _, hk, ⟨φ₀⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have : CharP k r := finite_field_prime_power_characteristic hr he hk
   have hk2 : ringChar k ≠ 2 := by rw [ringChar.eq k r]; exact hr2
   have htwo : (2 : k) ≠ 0 := Ring.two_ne_zero hk2

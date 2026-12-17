@@ -85,11 +85,6 @@ theorem spCurtisDatum_two_d'Scalar {n : ℕ} {χ : StatedSp n (ZMod 2) → k} (h
   exact curtisDatum_d'Scalar_eq_one (spCurtisDatum n (ZMod 2)) hχ s (sp_two_card_X n s)
     (spCurtisDatum_two_H n)
 
-omit [CharP k 2] in
-theorem isSimpleRep_representation_trivial (G : Type) [Group G] :
-    IsSimpleRep (Representation.trivial k G k) := by
-  refine ⟨inferInstance, fun W _ => Ideal.eq_bot_or_top W⟩
-
 theorem isCurtisType_sp_two_trivial {n : ℕ} {χ : StatedSp n (ZMod 2) → k} (hχ : χ 1 = 1) :
     (spCurtisDatum n (ZMod 2)).IsCurtisType
       (Representation.trivial k (StatedSp n (ZMod 2)) k) 1 χ 0 := by

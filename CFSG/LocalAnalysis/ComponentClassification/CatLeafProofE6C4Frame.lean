@@ -33,7 +33,7 @@ theorem e6C4Word_mem :
 theorem e6C4Word_smul :
     e6C4Word • (Pi.single ⟨2, by decide⟩ 1 : E6Vec) = simpleRoot 0 ∧
       e6C4Word • (Pi.single ⟨4, by decide⟩ 1 : E6Vec) = rho (simpleRoot 0) := by
-  rw [e6C4Word, wordProd_smul, wordProd_smul]
+  rw [e6C4Word, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 theorem orbitImage_e6C4Word :

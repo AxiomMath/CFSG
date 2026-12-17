@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7CentralizerWt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om4Quad
 public import CFSG.RankThree.GF2n.Stroth80.Sec78RootOrders
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,30 +16,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin QuadraticMap
 open scoped commutatorElement Matrix
-
-theorem sec7om4_sup_comm {G : Type} [Group G] {S V : Subgroup G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
-    (hSV : ∀ a ∈ S, ∀ v ∈ V, a * v = v * a) : ∀ a ∈ S ⊔ V, ∀ b ∈ S ⊔ V, a * b = b * a := by
-  have hn : V ≤ Subgroup.normalizer (S : Set G) := by
-    refine Subgroup.le_normalizer_iff.mpr fun v hv s hs => ?_
-    have : v * s * v⁻¹ = s := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact (hSV s hs v hv).symm
-    rw [this]
-    exact hs
-  intro a ha b hb
-  have ha' : a ∈ ((S ⊔ V : Subgroup G) : Set G) := ha
-  have hb' : b ∈ ((S ⊔ V : Subgroup G) : Set G) := hb
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left S V hn] at ha' hb'
-  obtain ⟨s₁, hs₁, v₁, hv₁, rfl⟩ := ha'
-  obtain ⟨s₂, hs₂, v₂, hv₂, rfl⟩ := hb'
-  calc s₁ * v₁ * (s₂ * v₂) = s₁ * (v₁ * s₂) * v₂ := by simp only [mul_assoc]
-    _ = s₁ * (s₂ * v₁) * v₂ := by rw [← hSV s₂ hs₂ v₁ hv₁]
-    _ = (s₁ * s₂) * (v₁ * v₂) := by simp only [mul_assoc]
-    _ = (s₂ * s₁) * (v₂ * v₁) := by rw [hS s₁ hs₁ s₂ hs₂, hV v₁ hv₁ v₂ hv₂]
-    _ = s₂ * (s₁ * v₂) * v₁ := by simp only [mul_assoc]
-    _ = s₂ * (v₂ * s₁) * v₁ := by rw [hSV s₁ hs₁ v₂ hv₂]
-    _ = s₂ * v₂ * (s₁ * v₁) := by simp only [mul_assoc]
 
 theorem sec7_conj_LomGL {G : Type} [Group G] {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {R : Subgroup G} {Q' : QuadraticForm K (ι → K)} {X : Subgroup (GL ι K)}
@@ -81,7 +58,7 @@ theorem sec7_om4_points (hPts : Sec5NatPointsOmegaStatement) (hc : Ctx M Q Z B) 
   · exfalso
     have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
         (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -91,7 +68,7 @@ theorem sec7_om4_points (hPts : Sec5NatPointsOmegaStatement) (hc : Ctx M Q Z B) 
   · have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
         (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
         (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+    have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
     have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -193,7 +170,7 @@ theorem sec7WVNe6Om4_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hchi := card_mul_card_of_isChiIso
     (h52c G M Q Z B hc n t h5 hs.omegaNat (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t)
-      (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl) hWQ sec39_Z_le_Vt
+      (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl) hWQ aux_Z_le_Vt
   have hV := n12N_card_V hc t 2 le_rfl (Or.inr hom)
   have hVpos : 0 < Nat.card (Vt M (LB M Q B) B Z t) := Nat.card_pos
   have hWV : Nat.card (Wt Q (Vt M (LB M Q B) B Z t)) =
@@ -216,7 +193,7 @@ theorem sec7WVNe6Om4_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
         ∀ b ∈ (QB C' ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t,
           a * b = b * a := by
     intro C' hcC'
-    refine sec7om4_sup_comm (fun a ha b hb => ?_) (fun a ha b hb => ?_) (fun a ha v hv => ?_)
+    refine comm_sup_of (fun a ha b hb => ?_) (fun a ha b hb => ?_) (fun a ha v hv => ?_)
     · have hE := hcC'.inf_QB_elemAbelian
       have := hE.1.is_comm.comm ⟨a, hWQ ha.2, ha.1⟩ ⟨b, hWQ hb.2, hb.1⟩
       exact congrArg Subtype.val this
@@ -232,7 +209,7 @@ theorem sec7WVNe6Om4_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
       ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t)
       ((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t)
       (Nat.card Z) :=
-    { ZV := sec39_Z_le_Vt
+    { ZV := aux_Z_le_Vt
       VW := hVW
       WQ := hWQ
       Qcomm := fun x hx y hy => hc.hyp.toHyp79.comm_mem_V hx hy

@@ -71,12 +71,12 @@ theorem step78_of_data {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Fi
   set β : ↥(Rt M (LB M Q B) t) := ⟨g * s * g⁻¹, hūR⟩ with hβdef
   have hβG : (β : G) = g * s * g⁻¹ := rfl
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZQ : Z ≤ Q := hc.Z_le_Q
   obtain ⟨Z0, hZ0⟩ := Ctx.exists_centre hc ht
   have hsZ0 : s ∈ Z0 := (hZ0 s).mpr ⟨hsR, hsc⟩
   have hsQ : s ∉ Q := fun hsQ' =>
-    hgN (hc.Q_le_CN ht (mem_Q_conj_of_mem_M hc hg hsQ'))
+    hgN (hc.Q_le_CN ht (HS93.norm_Q hc hg hsQ'))
   have hUtcard : Nat.card ↥(Ut Q Z (g * s * g⁻¹)) = Nat.card ↥(Vt M (LB M Q B) B Z t) := by
     rw [card_Ut_conj hc hg s, hZV G M Q Z B hc n t hs Z0 hZ0 s hsZ0 hsQ]
   have hSecQ : SecHyp (Rt M (LB M Q B) t) Q Z := sec7ctr_secHyp hc hRM

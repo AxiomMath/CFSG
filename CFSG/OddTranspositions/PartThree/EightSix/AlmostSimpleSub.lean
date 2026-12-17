@@ -58,7 +58,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 import CFSG.CGT.Timmesfeld75.Statements
 import CFSG.CGT.Timmesfeld75.Targets
@@ -84,8 +83,6 @@ import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36M
 import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDichMain
 import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallD
 import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallG
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.WreathQuotient
 import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple

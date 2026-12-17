@@ -37,10 +37,6 @@ theorem pow_three_eq_one_of_pow_nine_eq_one {n : Type} [Fintype n] [DecidableEq 
   have := (minpoly.dvd_iff).1 hm3
   simpa [sub_eq_zero] using this
 
-theorem card_weylGroup_F4 :
-    Nat.card (WeylGroup .F4) = 1152 :=
-  CFSG.Monster.B.Geometry.card_f4WeylGroup
-
 noncomputable def weylF4Matrix : WeylGroup .F4 →* Matrix (Fin Tag.F4.rank) (Fin Tag.F4.rank) ℚ :=
   (RingHom.mapMatrix (Int.castRingHom ℚ)).toMonoidHom.comp
     ((LinearMap.toMatrixAlgEquiv' (R := ℤ) (n := Fin Tag.F4.rank)).toMonoidHom.comp
@@ -56,7 +52,7 @@ theorem weylF4Matrix_injective : Function.Injective weylF4Matrix := by
 theorem orderOf_eq_one_or_three_of_odd_F4
     (w : WeylGroup .F4) (hodd : Odd (orderOf w)) :
     orderOf w = 1 ∨ orderOf w = 3 := by
-  have hdvd : orderOf w ∣ 1152 := card_weylGroup_F4 ▸ orderOf_dvd_natCard w
+  have hdvd : orderOf w ∣ 1152 := Monster.B.Geometry.card_f4WeylGroup ▸ orderOf_dvd_natCard w
   have h9 : orderOf w ∣ 9 := by
     have hc : Nat.Coprime (orderOf w) (2 ^ 7) :=
       Nat.Coprime.pow_right 7 (Nat.coprime_two_right.mpr hodd)
@@ -77,9 +73,5 @@ theorem orderOf_eq_one_or_three_of_odd_F4
     have := orderOf_dvd_of_pow_eq_one h3
     rw [h] at this
     omega
-
-theorem oddOrder_weylGroup_F4 :
-    ∀ w : WeylGroup .F4, Odd (orderOf w) → orderOf w = 1 ∨ orderOf w = 3 :=
-  orderOf_eq_one_or_three_of_odd_F4
 
 end CFSG.RankThree.PartOne.K133H

@@ -5,6 +5,8 @@ public import CFSG.GF2Type.Smith1980Orth.IdentArith
 public import CFSG.LargeExtraspecial.S14C12THyp
 public import CFSG.LargeExtraspecial.DWRtMain
 public import CFSG.Timmesfeld.Assembly
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -24,7 +26,7 @@ theorem ordA_two {n : ℕ} (hn : 1 ≤ n) :
 
 theorem ordD_two {n : ℕ} (hn : 1 ≤ n) : ordD n (2 ^ 1) = 2 ^ (n * (n - 1)) * omegaOdd true n := by
   have hg : Nat.gcd 4 (2 ^ n - 1) = 1 := by
-    have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (odd_two_pow_sub_one_of_pos hn))
+    have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hn))
     simpa using this
   unfold ordD omegaOdd sqProd
   rw [pow_one, hg, Nat.div_one, ite_eq_left rfl, mul_assoc]
@@ -142,7 +144,7 @@ theorem outcome_orthogonal {G : Type} [Group G] [Finite G] (hFI : DW.DW2FieldInp
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSL n f (by omega) (Or.inl ⟨rfl, hn⟩) h D hD
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).1 rfl, ordA_two (by omega)] at hcard
     exact psl_numeric hn hm he hi hcard
   ·
@@ -150,18 +152,18 @@ theorem outcome_orthogonal {G : Type} [Group G] [Finite G] (hFI : DW.DW2FieldInp
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSp n f (by omega) (Or.inr (Or.inl ⟨rfl, hn⟩)) h D hD
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at hcard
     obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordBC (n := n) (le_refl 1)).two
     rw [hr'] at hcard
-    have := (two_pow_mul_odd_inj hr hodd hcard).1
+    have := (two_pow_mul_odd_eq hr hodd hcard).1
     exact psp_numeric (m := m) (n := n) he (by omega)
   ·
     obtain rfl : f = 1 := by
       by_contra hne
       exact (hFI G .POmegaPlus n f (by omega) (Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, hn⟩))) h D
         hD).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl, ordD_two (by omega)] at hcard
     obtain ⟨rfl, rfl, rfl⟩ := pomega_numeric (by omega) hm he hi hcard
     exact ⟨fun _ => h, fun hb => by simp at hb⟩
@@ -170,7 +172,7 @@ theorem outcome_orthogonal {G : Type} [Group G] [Finite G] (hFI : DW.DW2FieldInp
       by_contra hne
       exact (hFI G .POmegaMinus n f (by omega) (Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, hn⟩))) h D
         hD).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl,
       ordTwistedD_two (by omega)] at hcard
     obtain ⟨rfl, rfl, rfl⟩ := pomega_numeric (by omega) hm he hi hcard
@@ -187,45 +189,45 @@ theorem outcome_orthogonal {G : Type} [Group G] [Finite G] (hFI : DW.DW2FieldInp
       refine hFI G t 0 f (by omega) (Or.inr (Or.inr (Or.inr ⟨rfl, ?_⟩))) h D hD
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht ⊢
       tauto
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · have hm' : Nat.card G = ordTrialityD4 (2 ^ 1) :=
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordTrialityD4 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 12) (by omega) (by omega)
     · have hm' : Nat.card G = ordF4 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordF4 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 24) (by omega) (by omega)
     · have hm' : Nat.card G = ordE6 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 36) (by omega) (by omega)
     · have hm' : Nat.card G = ordTwistedE6 (2 ^ 1) :=
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordTwistedE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 36) (by omega) (by omega)
     · have hm' : Nat.card G = ordE7 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE7 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 63) (by omega) (by omega)
     · have hm' : Nat.card G = ordE8 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE8 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       exact exceptional_numeric hm he (v := 120) (by omega) (by omega)
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have h6048 : Nat.card G = 6048 := by
       rw [Nat.card_congr e'.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
         Nat.prime_three le_rfl hK (by norm_num)]

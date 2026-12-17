@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8100U2
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4PA
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_inner (u : R3Pair D L K n p)
       (uc22p21cPi D.M ⟨b, c.hBM hb⟩)⁻¹ = x₀ * f * x₀⁻¹)
     (hinK : ∃ x₁ ∈ barImage D.M K, ∀ f ∈ barImage D.M K, uc22p21cPi D.M ⟨b, c.hBM hb⟩ * f *
       (uc22p21cPi D.M ⟨b, c.hBM hb⟩)⁻¹ = x₁ * f * x₁⁻¹) : False := by
-  have hq2 : q ≠ 2 := by have := PartTwo.s13_seven_le_of_dvd hm hq hqm; omega
+  have hq2 : q ≠ 2 := by have := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm; omega
   obtain ⟨hcomm, -, hZ₀, hZ₁, hX, hN, -⟩ := u4x_bar_structure u.hL u.hK u.hne u.hset u.shape
   obtain ⟨x₀, hx₀, hc₀⟩ := hinL
   obtain ⟨x₁, hx₁, hc₁⟩ := hinK

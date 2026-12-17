@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P617K
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617I
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617J
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,15 +16,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74 CFSG.GH74.GLS C
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T S : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem' {H : Subgroup G} {v : G} (h1 : ∀ n ∈ H, v * n * v⁻¹ ∈ H)
-    (h2 : ∀ n ∈ H, v⁻¹ * n * v ∈ H) : v ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  simpa [mul_assoc] using this
 
 theorem false_of_zE (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C3Hyp G)
     (hs : Th2Std x y K T S) (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7)))
@@ -110,10 +103,10 @@ theorem false_of_zE (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C3Hyp G
       simpa using this)
     have hconj : ∀ v ∈ V, ∀ n ∈ N, v * n * v⁻¹ ∈ N := by
       intro v hv n hn
-      refine ⟨?_, CxK_conj_mem hKnJ hv.2 hn.2⟩
+      refine ⟨?_, L627.CxK_conj_mem hKnJ hv.2 hn.2⟩
       exact (Subgroup.mem_normalizer_iff.1 (hs.mem_normalizer_P hKn hv.1) n).1 hn.1
     have hNn : V ≤ normalizer (N : Set G) := fun v hv =>
-      mem_normalizer_of_conj_mem' (hconj v hv) (fun n hn => by
+      mem_normalizer_of_conj' (hconj v hv) (fun n hn => by
         simpa using hconj v⁻¹ (V.inv_mem hv) n hn)
     have hbN := hobs.b_mem_of_normal_ker hG4 hBel hE4.2.2 (X := V) hV2 hBV (N := N)
       (fun n hn => hPV hn.1) hNn inf_le_right hN1
@@ -175,7 +168,7 @@ theorem false_of_zE (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C3Hyp G
   have hpB : ∀ β ∈ B, p * β * p⁻¹ ∈ B := by
     intro β hβ
     have hβ' : β ∈ U ⊔ E := hBdef ▸ hβ
-    obtain ⟨u, hu, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, e', he', rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun u hu q hq => hBc u (hUB hu) q (hEB hq)) hβ'
     have hc : p * e' * p⁻¹ = e' := by
       calc p * e' * p⁻¹ = e' * p * p⁻¹ := by rw [hcd.comm p hpP e' (hEQ he')]

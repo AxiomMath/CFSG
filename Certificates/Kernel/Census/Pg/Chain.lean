@@ -77,15 +77,11 @@ theorem pgc_gen_ok : pgcGen C.S C.BP = true := by quickRfl
 theorem pgc_dA : ∀ i < 8, ∀ j < 8, ∀ k < 8, dMul (dMul i j) k = dMul i (dMul j k) := by
   decide +kernel
 
-theorem pgc_dL : ∀ i < 8, ∀ j < 8, dMul i j < 8 := by decide +kernel
-
 theorem pgc_dZ : ∀ i < 8, dMul i 2 = dMul 2 i := by decide +kernel
 
 theorem pgc_dec : ∀ a < 128, decD a < 8 := by decide +kernel
 
 theorem pgc_eL (a b : Nat) : mulEK ET a b < 32 := pg5_lt _ _
-
-theorem pgc_eT : eT < 32 := by decide
 
 theorem pgc_eA_b : allN 32 (fun a => allN 32 fun b => allN 32 fun c =>
     Nat.beq (mulEK ET (mulEK ET a b) c) (mulEK ET a (mulEK ET b c))) = true := by quickRfl
@@ -109,8 +105,8 @@ theorem pgc_key1 {i k j l : Nat} (hi : i < 8) (hk : k < 32) (hj : j < 8) (hl : l
   rcases pgc_P i hi k hk with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
   · rw [h1, h2, pgc_dA i hi 2 (by norm_num) j hj, ← pgc_dZ j hj,
-      ← pgc_dA i hi j hj 2 (by norm_num), pgc_eA k hk eT pgc_eT l hl, ← pgc_eZ l hl,
-      ← pgc_eA k hk l hl eT pgc_eT]
+      ← pgc_dA i hi j hj 2 (by norm_num), pgc_eA k hk eT W16.eT_lt l hl, ← pgc_eZ l hl,
+      ← pgc_eA k hk l hl eT W16.eT_lt]
     exact pgc_F _ (pgc_dL i hi j hj) _ (pgc_eL k l)
 
 theorem pgc_key2 {i k j l : Nat} (hi : i < 8) (hk : k < 32) (hj : j < 8) (hl : l < 32) :
@@ -118,7 +114,7 @@ theorem pgc_key2 {i k j l : Nat} (hi : i < 8) (hk : k < 32) (hj : j < 8) (hl : l
       ixPK ET (dMul j i) (mulEK ET l k) := by
   rcases pgc_P i hi k hk with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
-  · rw [h1, h2, ← pgc_dA j hj i hi 2 (by norm_num), ← pgc_eA l hl k hk eT pgc_eT]
+  · rw [h1, h2, ← pgc_dA j hj i hi 2 (by norm_num), ← pgc_eA l hl k hk eT W16.eT_lt]
     exact pgc_F _ (pgc_dL j hj i hi) _ (pgc_eL l k)
 
 theorem pgc_assoc {a b c : Nat} (ha : a < 128) (hb : b < 128) (hc : c < 128) :

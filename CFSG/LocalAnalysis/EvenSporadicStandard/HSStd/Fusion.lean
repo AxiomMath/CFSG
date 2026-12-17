@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Layer0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.TransferFix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,51 +14,13 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 omit [Finite G] in
-theorem mem_zpowers_cases_of_orderOf_two {t b : G} (ht : orderOf t = 2) (hb : b ∈ zpowers t) :
-    b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-  · left; simp [h0]
-  · right; simp [h0]
-
-omit [Finite G] in
 theorem exists_eq_of_mem_sup_zpowers {t : G} (ht : t ∈ centralizer (L : Set G))
     (ht2 : orderOf t = 2) {x : G} (hx : x ∈ L ⊔ zpowers t) : (x ∈ L) ∨ ∃ l ∈ L, x = l * t := by
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (A := L) (B := zpowers t) (zpowers_le.2 ht) hx
-  rcases mem_zpowers_cases_of_orderOf_two ht2 hb with hb1 | hb1
+  rcases eq_one_or_eq_of_mem_zpowers_two ht2 hb with hb1 | hb1
   · left; rw [hb1, mul_one]; exact ha
   · right; exact ⟨a, ha, by rw [hb1]⟩
-
-omit [Finite G] in
-theorem isPGroup_sup_of_le_centralizer {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
-    (hAB : B ≤ centralizer (A : Set G)) : IsPGroup 2 (A ⊔ B : Subgroup G) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB hx
-  obtain ⟨i, hi⟩ := (IsPGroup.iff_orderOf.mp hA) ⟨a, ha⟩
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hB) ⟨b, hb⟩
-  rw [Subgroup.orderOf_mk] at hi hj
-  have hcomm : Commute a b := (mem_centralizer_iff.mp (hAB hb) a ha)
-  have hdvd := hcomm.orderOf_mul_dvd_lcm
-  rw [hi, hj] at hdvd
-  have hl : Nat.lcm (2 ^ i) (2 ^ j) = 2 ^ (max i j : ℕ) := by
-    rcases le_total i j with hij | hij
-    · rw [max_eq_right hij]; exact Nat.lcm_eq_right (pow_dvd_pow 2 hij)
-    · rw [max_eq_left hij]; exact Nat.lcm_eq_left (pow_dvd_pow 2 hij)
-  rw [hl] at hdvd
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  refine ⟨k, ?_⟩
-  rw [Subgroup.orderOf_mk]
-  exact hk'
-
-omit [Finite G] in
-theorem t_not_mem_of_center_eq_bot (hZ : center L = ⊥) {t : G} (ht : t ∈ centralizer (L : Set G))
-    (ht2 : orderOf t = 2) : t ∉ L := fun htL => by
-  have := eq_one_of_mem_of_mem_centralizer hZ htL ht
-  rw [this, orderOf_one] at ht2
-  omega
 
 theorem _root_.CFSG.EvenSporadicStandard.StdHyp.comm_mem_of_relIndex_dvd_two
     (h : StdHyp G L) {t : G} (ht : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
@@ -166,8 +129,8 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_conj_eq_mul_of_fusionData
     intro a ha
     exact (Commute.zpow_right (show Commute a t from mem_centralizer_iff.1 ht a (hAL ha))
       k).eq
-  have hP := isPGroup_sup_of_le_centralizer hA hB hBA
-  have htP : t ∈ A ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have hP := ThStd.isPGroup_sup_of_commute hA hB hBA
+  have htP : t ∈ A ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hPM : A ⊔ zpowers t ≤ M := sup_le (hAL.trans hLM)
     (zpowers_le.2 htM)
   have hPt : ∀ p ∈ A ⊔ zpowers t, p * t = t * p := fun p hp =>
@@ -181,7 +144,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_conj_eq_mul_of_fusionData
   have ht'M : t' ∈ M := by
     rw [mem_centralizer_singleton_iff]
     exact (hgcomm t htP).symm
-  have ht'A : ∀ a ∈ A, a * t' = t' * a := fun a ha => hgcomm a (mem_sup_left ha)
+  have ht'A : ∀ a ∈ A, a * t' = t' * a := fun a ha => hgcomm a (Subgroup.mem_sup_left ha)
   set β : MulAut L := L.normalizerMonoidHom ⟨t', hMN ht'M⟩ with hβdef
   have hβ : ∀ x : L, ((β x : L) : G) = t' * x * t'⁻¹ := fun x => rfl
   have hβR : ∀ x ∈ (R : Subgroup L), β x = x := by
@@ -217,7 +180,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_conj_eq_mul_of_fusionData
       intro x hx
       exact Subtype.ext (ha x ⟨x, hx, rfl⟩)
     rw [hCz] at this
-    exact mem_zpowers_cases_of_orderOf_two hz2 this
+    exact eq_one_or_eq_of_mem_zpowers_two hz2 this
   have ht'1 : t' ≠ 1 := by
     intro h1
     have : t = 1 := by

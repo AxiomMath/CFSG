@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.AltModelAut
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -146,13 +147,6 @@ theorem exists_action (h5 : 5 ≤ Fintype.card Ω) (h6 : Fintype.card Ω ≠ 6) 
     rw [hcc]
     simp
 
-theorem sign_eq_one_of_odd_orderOf {σ : Perm Ω} (h : Odd (orderOf σ)) : sign σ = 1 := by
-  have hpow : sign σ ^ orderOf σ = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (sign σ) with h1 | h1
-  · exact h1
-  · rw [h1, h.neg_one_pow] at hpow
-    exact absurd hpow (by decide)
-
 theorem mem_alternatingGroup_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Type*}
     [Group H] (hH : IsPGroup p H) (π : H →* Perm Ω) (h : H) : π h ∈ alternatingGroup Ω := by
   obtain ⟨k, hk⟩ := hH h
@@ -160,7 +154,7 @@ theorem mem_alternatingGroup_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hodd : Odd (orderOf (π h)) := by
     have : Odd (p ^ k) := (hp.odd_of_ne_two hp2).pow
     exact this.of_dvd_nat hord
-  exact (mem_alternatingGroup).2 (sign_eq_one_of_odd_orderOf hodd)
+  exact (mem_alternatingGroup).2 (sign_eq_one_of_odd' hodd)
 
 end Action
 

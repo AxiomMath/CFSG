@@ -40,10 +40,6 @@ theorem perfectInLayer_sp_outer {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
       (LieSemisimple.perfectInLayer_fieldAut_sp hr hp hp2 σ
         (by rw [← hσ]; exact pow_orderOf_eq_one σ))
 
-private theorem not_namesTag_psp (d : TauCeti.LieTypeIndex) (p f : ℕ) :
-    ¬ CFSG.Models.NamesTag d .PSp p f := by
-  cases d <;> exact id
-
 theorem perfectInLayer_of_lieModel_psp {S : Type} [Group S] {r ℓ f : ℕ} (hr : 2 ≤ r)
     (hS : CFSG.Models.LieModel S .PSp r ℓ f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {β : MulAut S} (hβ : β ^ p = 1) (hout : ∀ a : S, MulAut.conj a ≠ β) :

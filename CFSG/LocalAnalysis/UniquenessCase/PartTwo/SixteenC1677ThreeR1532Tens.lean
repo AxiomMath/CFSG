@@ -21,30 +21,6 @@ section Generic
 
 variable {W : Type} [CommGroup W]
 
-private theorem s168e3_pCoreOf_isPGroup {A : Type*} [Group A] (p : ℕ) (H : Subgroup A) :
-    IsPGroup p ↥(CFSG.Open.pCoreOf p H) := by
-  rw [CFSG.Open.pCoreOf]
-  exact (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
-private theorem s168e3_center_ne_top {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Subgroup.center Q ≠ ⊤ := by
-  intro h
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨p, q, hpq⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨p, rfl⟩ := QuotientGroup.mk_surjective p
-  obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective q
-  exact hpq (QuotientGroup.eq.mpr (h ▸ Subgroup.mem_top _))
-
-private theorem s168e3_not_comm_of_quasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : ¬ ∀ a b : Q, a * b = b * a := by
-  intro hc
-  refine s168e3_center_ne_top hQ ?_
-  rw [eq_top_iff]
-  intro x _
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact (hc x y).symm
-
 private theorem s168e3_not_comm_of_isAlt_five {X : Type} [Group X]
     (h : UC22.IsAlt X 5) : ¬ ∀ a b : X, a * b = b * a := by
   obtain ⟨e⟩ := h
@@ -64,7 +40,7 @@ private theorem s168e3_153_2_not_comm [Finite W] {K₀ : Subgroup (MulAut W)} {p
     ¬ ∀ a b : ↥K₀, a * b = b * a := by
   rcases hK with ⟨-, h⟩ | ⟨-, h⟩
   · exact s168e3_not_comm_of_isAlt_five h
-  · exact s168e3_not_comm_of_quasisimple (s16c7_isQuasisimple_of_isL3 h)
+  · exact ASVolI.burnside_not_commutative_of_quasisimple (s16c7_isQuasisimple_of_isL3 h)
 
 private theorem s168e3_153_2_not_prime_power {m p : ℕ} (hm : m = 60 ∨ m = 168)
     (hp : p.Prime) {n : ℕ} (h : m ^ 2 = p ^ n) : False := by
@@ -152,7 +128,7 @@ theorem s168e3_153_2_tensor [Finite W] {A L K₀ : Subgroup (MulAut W)} {t : Mul
     (p = 5 ∧ NatTensor L (commSub ⊤ L) ⊥ 2 2) ∨ (p = 7 ∧ NatTensor L (commSub ⊤ L) ⊥ 3 1) := by
   have hK0card : Nat.card ↥K₀ = 60 ∨ Nat.card ↥K₀ = 168 := by
     rcases hK with ⟨-, h⟩ | ⟨-, h⟩
-    · exact Or.inl (Om8Excl.card_isAlt_five h)
+    · exact Or.inl (s15_Three_card_alt_five h)
     · exact Or.inr (Om8Excl.card_isL3_one h)
   have hLcard : Nat.card ↥L = Nat.card ↥K₀ ^ 2 := Om8Excl.card_eq_sq_of_ncard_two hdir h2
   have hnab := s168e3_153_2_not_comm hK
@@ -160,7 +136,7 @@ theorem s168e3_153_2_tensor [Finite W] {A L K₀ : Subgroup (MulAut W)} {t : Mul
   rcases hcases with h133 | hcomp2 | hcomp3 | hcomp4
   · obtain ⟨p', hp'prime, hLpcore, -⟩ := h133
     have : Fact p'.Prime := ⟨hp'prime⟩
-    have hpgroup : IsPGroup p' ↥L := (s168e3_pCoreOf_isPGroup p' A).to_le hLpcore
+    have hpgroup : IsPGroup p' ↥L := (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p' A).to_le hLpcore
     obtain ⟨n, hn⟩ := hpgroup.exists_card_eq
     exact (s168e3_153_2_not_prime_power hK0card hp'prime (by rw [← hLcard, hn])).elim
   · obtain ⟨K, hKcomp, g, hg, hne, hLK, htens⟩ := hcomp2
@@ -190,7 +166,7 @@ theorem s168e3_153_2_tensor [Finite W] {A L K₀ : Subgroup (MulAut W)} {t : Mul
     · have hKcard : Nat.card ↥K = 168 := Om8Excl.card_isL3_one hL3K
       rw [hKcard] at hKeq
       rcases hK with ⟨hp5, hAlt⟩ | ⟨hp7, -⟩
-      · have := Om8Excl.card_isAlt_five hAlt; omega
+      · have := s15_Three_card_alt_five hAlt; omega
       · exact Or.inr ⟨hp7, hT31⟩
     · have hKcard : Nat.card ↥K = 60 := by
         have hc := uc22p22r_L2_card hL2K2

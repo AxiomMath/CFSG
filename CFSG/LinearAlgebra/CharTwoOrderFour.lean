@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.K133.PerfectUnip4
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.RingTheory.SimpleRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem sq_eq_one_of_pow_four_eq_one_of_finrank_le_two {F V : Type*} [Field F] [
       rw [show (2 : ℕ) ^ 2 = 4 from rfl, hf4, one_pow, sub_self]
     exact h
   have hsq : ((g : Module.End F V) - 1) ^ 2 = 0 :=
-    pow_eq_zero_of_le hV (CFSG.RankThree.PartOne.K133.pow_finrank_eq_zero_of_isNilpotent hnil)
+    pow_eq_zero_of_le hV (pow_finrank_eq_zero_of_isNilpotent hnil)
   have hf2 : (g : Module.End F V) ^ 2 = 1 := by
     have h := sub_pow_char_of_commute (p := 2) (Commute.one_right (g : Module.End F V))
     rw [hsq, one_pow] at h

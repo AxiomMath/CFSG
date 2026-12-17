@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsMain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

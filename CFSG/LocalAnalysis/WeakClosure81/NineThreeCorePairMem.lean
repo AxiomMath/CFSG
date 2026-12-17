@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCorePairA
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCoreEnum
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -158,7 +159,7 @@ theorem nine3_pair_psi_mul (hI : Nine3IFacts V K S) {b j j' : G} (hb : b ∈ K)
     exact hcommI
   rw [commutatorElement_mul_right_eq_mul_conj]
   have hconj : j * ⁅g⁻¹ * b * g, j'⁆ * j⁻¹ = ⁅g⁻¹ * b * g, j'⁆ := by
-    rw [CFSG.Open.IsElemAbelian.comm (isElemAbelian_conjSubgroup' hI.abelian g) hj hcj']
+    rw [CFSG.Open.IsElemAbelian.comm (Quasithin.conjSubgroup_isElemAbelian hI.abelian g) hj hcj']
     group
   rw [show ⁅g⁻¹ * b * g, j⁆ * j * ⁅g⁻¹ * b * g, j'⁆ * j⁻¹ =
       ⁅g⁻¹ * b * g, j⁆ * (j * ⁅g⁻¹ * b * g, j'⁆ * j⁻¹) by group, hconj]

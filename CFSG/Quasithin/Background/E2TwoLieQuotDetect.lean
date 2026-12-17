@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E2TwoLieQuotDisj
 public import CFSG.Quasithin.Background.E2TwoCCases
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -79,14 +80,6 @@ theorem nonempty_mulEquiv_of_mem_cComp {L X : Subgroup G} (hL : L ∈ cComp X) {
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective f₁ hf₁).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq (h1.trans h2.symm)).trans
       (QuotientGroup.quotientKerEquivOfSurjective f₂ hf₂))⟩
-
-omit [Finite G] in
-theorem cjSub_mem_cComp {H K : Subgroup G} (hK : K ∈ cComp H) {h : G} (hh : h ∈ H) :
-    cjSub h K ∈ cComp H := by
-  have h1 := cComp_map_mulEquiv (MulAut.conj h) hK
-  have h2 : cjSub h H = H := B2F.mem_normalizer_iff_cjSub_eq.mp (Subgroup.le_normalizer hh)
-  rw [show H.map (MulAut.conj h).toMonoidHom = cjSub h H from rfl, h2] at h1
-  exact h1
 
 theorem exists_eq_cjSub_of_mem_cComp {H T K K' : Subgroup G} (hTH : T ≤ H) (hT : IsPGroup 2 T)
     (hK : K ∈ cComp H) (hHK : H = K ⊔ T) (hK' : K' ∈ cComp H) : ∃ h ∈ H, K' = cjSub h K := by

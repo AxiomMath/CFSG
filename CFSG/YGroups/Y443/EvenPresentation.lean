@@ -3,6 +3,10 @@ module
 public import CFSG.YGroups.Y443.Abelianization
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -17,11 +21,6 @@ theorem pow_inv_swap {G : Type*} [Group G] {x y : G} {m : ℕ} (h : (x⁻¹ * y)
     (x * y⁻¹) ^ m = 1 := by
   have e : x * y⁻¹ = x * (x⁻¹ * y)⁻¹ * x⁻¹ := by group
   rw [e, conj_pow, inv_pow, h, inv_one, mul_one, mul_inv_cancel]
-
-theorem pow_swap_mul {G : Type*} [Group G] {x y : G} {m : ℕ} (h : (x * y) ^ m = 1) :
-    (y * x) ^ m = 1 := by
-  have e : y * x = x⁻¹ * (x * y) * (x⁻¹)⁻¹ := by group
-  rw [e, conj_pow, h, mul_one, mul_inv_cancel]
 
 end Y443
 
@@ -213,7 +212,7 @@ theorem e443_lift_alpha_RSharp :
       exact Y443.pow_inv_swap (e443_rel_nadj hlt h))
     (by
       rw [e443_lift_alpha_R, e443_lift_alpha_RSharp]
-      exact Y443.pow_swap_mul e443_rel_spider)
+      exact cox_symm e443_rel_spider)
 
 theorem e443AlphaHom_of (g : E443Gen) :
     e443AlphaHom (PresentedGroup.of g) = (PresentedGroup.of g)⁻¹ :=
@@ -266,20 +265,13 @@ theorem e443Alpha_unique {β : MulAut E443}
 
 namespace Y443
 
-theorem z2_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  revert x
-  decide
-
-theorem z2_eps_mul_self : (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by
-  decide
-
 @[expose] def z2Hom {H : Type*} [Group H] (h : H) (hh : h * h = 1) :
     Multiplicative (ZMod 2) →* H where
   toFun x := if x = 1 then 1 else h
   map_one' := by simp only [↓reduceIte]
   map_mul' x y := by
-    rcases z2_cases x with rfl | rfl <;> rcases z2_cases y with rfl | rfl <;>
-      simp only [mul_one, one_mul, z2_eps_mul_self, ↓reduceIte, ofAdd_eq_one, one_ne_zero, hh]
+    rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl <;>
+      simp only [mul_one, one_mul, ofAdd_one_mul_self, ↓reduceIte, ofAdd_eq_one, one_ne_zero, hh]
 
 @[simp] theorem z2Hom_one {H : Type*} [Group H] (h : H) (hh : h * h = 1) : z2Hom h hh 1 = 1 :=
   map_one _
@@ -301,7 +293,7 @@ end Y443
 theorem e443Act_unique {φ : Multiplicative (ZMod 2) →* MulAut E443}
     (h : φ (Multiplicative.ofAdd 1) = e443Alpha) : φ = e443Act := by
   refine MonoidHom.ext fun x => ?_
-  rcases Y443.z2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · rw [map_one, map_one]
   · rw [h, e443Act_ofAdd_one]
 
@@ -312,7 +304,7 @@ open SemidirectProduct (inl inr rightHom)
 theorem e443_inr_eps_mul_self :
     (inr (Multiplicative.ofAdd 1) : E443 ⋊[e443Act] Multiplicative (ZMod 2)) *
       inr (Multiplicative.ofAdd 1) = 1 := by
-  rw [← map_mul, Y443.z2_eps_mul_self, map_one]
+  rw [← map_mul, ofAdd_one_mul_self, map_one]
 
 theorem e443_inr_eps_inv :
     (inr (Multiplicative.ofAdd 1) : E443 ⋊[e443Act] Multiplicative (ZMod 2))⁻¹ =
@@ -497,7 +489,7 @@ theorem e443PhiHom_u (s : MonsterY443Gen) :
 theorem e443_phi_compat (x : Multiplicative (ZMod 2)) :
     e443PhiHom.comp (e443Act x).toMonoidHom =
       (MulAut.conj (e443EpsHom x)).toMonoidHom.comp e443PhiHom := by
-  rcases Y443.z2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · refine MonoidHom.ext fun u => ?_
     simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_ofClass,
       MulAut.coe_one, Function.comp_apply, id_eq, map_one]
@@ -531,7 +523,7 @@ theorem e443Psi_comp_eps :
     e443PsiHom.comp e443EpsHom =
       (inr : Multiplicative (ZMod 2) →* E443 ⋊[e443Act] Multiplicative (ZMod 2)) := by
   refine MonoidHom.ext fun x => ?_
-  rcases Y443.z2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · simp only [map_one]
   · rw [MonoidHom.comp_apply, e443EpsHom_ofAdd_one, e443PsiHom_of, e443PsiGen_none]
 
@@ -603,7 +595,7 @@ theorem y443Parity_comp_phi : y443Parity.comp e443PhiHom = 1 := by
   refine PresentedGroup.ext fun g => ?_
   rw [MonoidHom.comp_apply, e443PhiHom_of, map_mul, y443Parity_of, y443Parity_of,
     MonoidHom.one_apply]
-  exact Y443.z2_eps_mul_self
+  exact ofAdd_one_mul_self
 
 theorem e443PhiHom_mem (u : E443) : e443PhiHom u ∈ MonsterY443Derived := by
   rw [y443_mem_derived_iff, ← MonoidHom.comp_apply, y443Parity_comp_phi]

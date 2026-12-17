@@ -14,6 +14,8 @@ public import CFSG.GroupTheory.SylowInfNormal
 public import CFSG.Quasithin.Background.HL3WrNPrime
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ASeven
 public import CFSG.GroupTheory.WielandtProductAux
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +36,7 @@ theorem a7_centralizer_involution_card
   have hmap : (Subgroup.centralizer ({u} : Set (alternatingGroup (Fin 7)))).map
       (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({CFSG.GorensteinWalter.a7t} : Set (alternatingGroup (Fin 7))) := by
-    rw [CFSG.centralizer_singleton_map, he]
+    rw [map_centralizer_singleton_eq, he]
   have hcard := congrArg (fun H : Subgroup (alternatingGroup (Fin 7)) => Nat.card H) hmap
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective,
     CFSG.GorensteinWalter.a7t_centralizer_card] at hcard
@@ -64,7 +66,7 @@ theorem a7_centralizer_involution_unique_order_three
         Subgroup.centralizer ({CFSG.GorensteinWalter.a7t} :
           Set (alternatingGroup (Fin 7))) := by
       have hmap := Subgroup.map_mono hUc (f := e.toMonoidHom)
-      rwa [CFSG.centralizer_singleton_map e u, he] at hmap
+      rwa [map_centralizer_singleton_eq e u, he] at hmap
     have hodd : ∀ x ∈ U.map e.toMonoidHom, Odd (orderOf x) := by
       intro x hx
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
@@ -165,8 +167,8 @@ theorem k_A7Permuting_holds :
       rw [hKcard]
       rw [Nat.factorization_mul (a := Nat.card ↥(Subgroup.center ↥K)) (b := 2520)
         (Nat.card_pos (α := ↥(Subgroup.center ↥K))).ne' (by norm_num : (2520 : ℕ) ≠ 0)]
-      rw [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hZodd.not_two_dvd_nat,
-        CFSG.GorensteinWalter.factorization_two_2520, zero_add]
+      rw [add_apply, Nat.factorization_eq_zero_of_not_dvd hZodd.not_two_dvd_nat,
+        factorization_two_2520, zero_add]
     rw [hfac]
     norm_num
   have hTne : T ≠ ⊥ := by
@@ -241,7 +243,7 @@ theorem k_A7Permuting_holds :
       · show u ^ 2 = 1
         rw [show u = eK tK from rfl, ← map_pow, htK2, map_one]
     have hCcard : Nat.card (Subgroup.centralizer ({tK} : Set ↥K)) = 24 := by
-      have hmap := CFSG.centralizer_singleton_map eK tK
+      have hmap := map_centralizer_singleton_eq eK tK
       have hcard := congrArg (fun H : Subgroup (alternatingGroup (Fin 7)) => Nat.card H) hmap
       rw [Subgroup.card_map_of_injective eK.injective] at hcard
       rw [hcard]
@@ -266,11 +268,11 @@ theorem k_A7Permuting_holds :
       have hmapU : U.map eK.toMonoidHom ≤
           Subgroup.centralizer ({u} : Set (alternatingGroup (Fin 7))) := by
         have h := Subgroup.map_mono hUc (f := eK.toMonoidHom)
-        rwa [CFSG.centralizer_singleton_map eK tK] at h
+        rwa [map_centralizer_singleton_eq eK tK] at h
       have hmapQ : QK.map eK.toMonoidHom ≤
           Subgroup.centralizer ({u} : Set (alternatingGroup (Fin 7))) := by
         have h := Subgroup.map_mono hQKcent (f := eK.toMonoidHom)
-        rwa [CFSG.centralizer_singleton_map eK tK] at h
+        rwa [map_centralizer_singleton_eq eK tK] at h
       have hcardU : Nat.card (U.map eK.toMonoidHom) = 3 := by
         rw [Subgroup.card_map_of_injective eK.injective, hU]
       have hcardQ : Nat.card (QK.map eK.toMonoidHom) = 3 := by
@@ -470,7 +472,7 @@ theorem k_A7Permuting_holds :
     let W : Subgroup (↥K ⧸ ZK) :=
       Subgroup.centralizer ({π tK} : Set (↥K ⧸ ZK))
     have hCcardZ : Nat.card ↥W = 24 := by
-      have hmap := CFSG.centralizer_singleton_map eZ (π tK)
+      have hmap := map_centralizer_singleton_eq eZ (π tK)
       have hcard := congrArg (fun H : Subgroup (alternatingGroup (Fin 7)) => Nat.card H) hmap
       rw [Subgroup.card_map_of_injective eZ.injective] at hcard
       rw [hcard]
@@ -640,11 +642,11 @@ theorem k_A7Permuting_holds :
       have hmap1 : U₁.map eZ.toMonoidHom ≤
           Subgroup.centralizer ({uZ} : Set (alternatingGroup (Fin 7))) := by
         have h := Subgroup.map_mono h1W (f := eZ.toMonoidHom)
-        rwa [CFSG.centralizer_singleton_map eZ (π tK), show eZ (π tK) = uZ from rfl] at h
+        rwa [map_centralizer_singleton_eq eZ (π tK), show eZ (π tK) = uZ from rfl] at h
       have hmap2 : U₂.map eZ.toMonoidHom ≤
           Subgroup.centralizer ({uZ} : Set (alternatingGroup (Fin 7))) := by
         have h := Subgroup.map_mono h2W (f := eZ.toMonoidHom)
-        rwa [CFSG.centralizer_singleton_map eZ (π tK), show eZ (π tK) = uZ from rfl] at h
+        rwa [map_centralizer_singleton_eq eZ (π tK), show eZ (π tK) = uZ from rfl] at h
       have heq := a7_centralizer_involution_unique_order_three uZ huZ
         (U₁.map eZ.toMonoidHom) (U₂.map eZ.toMonoidHom)
         (by rw [Subgroup.card_map_of_injective eZ.injective, h1]) hmap1

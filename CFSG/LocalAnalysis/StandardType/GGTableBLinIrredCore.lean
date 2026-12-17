@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLModProof
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeAIrred
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -15,15 +16,6 @@ variable {d p : ℕ} {K : Type} [Field K]
 section Perm
 
 variable [CharP K 2]
-
-theorem permSL_mul (σ τ : Equiv.Perm (Fin d)) :
-    (permSL (σ * τ) : SpecialLinearGroup (Fin d) K) = permSL τ * permSL σ := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_permSL, coe_permSL, coe_permSL, permMatrix_mul]
-
-theorem permSL_one : (permSL (1 : Equiv.Perm (Fin d)) : SpecialLinearGroup (Fin d) K) = 1 := by
-  apply Subtype.ext
-  rw [coe_permSL, permMatrix_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem perm_image_mem_closure {L' : Type} [Group L'] (φ' : SpecialLinearGroup (Fin d) K →* L')
     (σ : Equiv.Perm (Fin d)) :

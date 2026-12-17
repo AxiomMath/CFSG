@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.FixedRootGeneric
 public import CFSG.LocalAnalysis.EvenBN.GMSK.StatementBender
 import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -44,21 +46,6 @@ theorem card_sylow_eq_two_of_relIndex {G : Type*} [Group G] [Finite G] {C : Subg
   rw [Nat.card_congr (Sylow.equiv S (hP2.toSylow hidx)).toEquiv]
   exact hz
 
-theorem not_isSimpleGroup_of_mulEquiv_prod {D A : Type*} [Group D] [Group A] [Nontrivial A]
-    (ψ : D ≃* A × A) : ¬ IsSimpleGroup D := by
-  intro hD
-  obtain ⟨a, ha⟩ := exists_ne (1 : A)
-  set N : Subgroup (A × A) := (⊤ : Subgroup A).prod ⊥ with hN
-  have : (N.comap ψ.toMonoidHom).Normal := Subgroup.Normal.comap inferInstance _
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.comap ψ.toMonoidHom) with h | h
-  · have hmem : ψ.symm (a, 1) ∈ N.comap ψ.toMonoidHom := by
-      simp [hN, Subgroup.mem_prod]
-    rw [h, mem_bot] at hmem
-    exact ha (by simpa using congrArg ψ hmem)
-  · have hmem : ψ.symm (1, a) ∈ N.comap ψ.toMonoidHom := h ▸ mem_top _
-    simp [hN, Subgroup.mem_prod] at hmem
-    exact ha hmem
-
 theorem surv_conjNormal_of_eq {Surv : ℕ → (D : Type) → [Group D] → MulAut D → Prop} {n : ℕ}
     {G : Type} [Group G] {t : G} {D₁ D₂ : Subgroup G} [D₁.Normal] [D₂.Normal] (h : D₁ = D₂)
     (hs : Surv n D₁ (MulAut.conjNormal t)) : Surv n D₂ (MulAut.conjNormal t) := by
@@ -92,7 +79,7 @@ theorem sharpOutcomeOf_of_selectorOf {T : StdType}
       (fun P hPC hP => card_le_two_of_sylow (card_sylow_eq_two_of_relIndex ht htA hsyl) hPC hP)
       ht htA hCt hAD.le hDs' hnt
     exact surv_conjNormal_of_eq hDE (hsel _ hDs' hcat n _ S d)
-  · exact (not_isSimpleGroup_of_mulEquiv_prod ψ hDs').elim
+  · exact (not_isSimpleGroup_of_equiv_prod ψ hDs').elim
 
 theorem gmsUnitary_sharp_of_selector (hfacts : StdTypeFacts T_U3)
     (hsel : FixedRootSelectorOf T_U3 SurvU3 fun D _ => Catalog D)

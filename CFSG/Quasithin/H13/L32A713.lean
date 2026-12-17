@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A712
 public import CFSG.Quasithin.H13.L32A73
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,43 +16,6 @@ open scoped IsMulCommutative commutatorElement
 namespace L32A
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G))
-    {x : G} (hx : x ∈ ⁅H, K⁆) : g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-  have h1 := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hx
-  rw [Subgroup.map_commutator] at h1
-  have eH : H.map (MulAut.conj g).toMonoidHom = H := conjSub_eq_self_iff.mpr hH
-  have eK : K.map (MulAut.conj g).toMonoidHom = K := conjSub_eq_self_iff.mpr hK
-  rw [eH, eK] at h1
-  simpa [MulAut.conj_apply] using h1
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [← conjSub_eq_self_iff]
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact conj_mem_commutator hH hK hx
-  · intro x hx
-    have hg' : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := inv_mem hH
-    have hK' : g⁻¹ ∈ Subgroup.normalizer (K : Set G) := inv_mem hK
-    refine ⟨g⁻¹ * x * g⁻¹⁻¹, conj_mem_commutator hg' hK' hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_normalizer_of_forall_conj {Q R : Subgroup G}
-    (h : ∀ q ∈ Q, ∀ x ∈ R, q * x * q⁻¹ ∈ R) {g : G} (hg : g ∈ Q) :
-    g ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem commutatorElement_mul_left' (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem commutator_conjClosure_eq {U L Q : Subgroup G}
     (hLQ : L ≤ Subgroup.normalizer (Q : Set G)) (hQU : Q ≤ Subgroup.normalizer (U : Set G))
@@ -63,7 +29,7 @@ theorem commutator_conjClosure_eq {U L Q : Subgroup G}
       have hq' : l⁻¹ * q * l ∈ Q := by
         have := (Subgroup.mem_normalizer_iff.mp (hLQ (inv_mem hl)) q).mp hq
         simpa using this
-      have hy' := conj_mem_commutator (hQU hq') (Subgroup.le_normalizer hq') hy
+      have hy' := conj_mem_commutator_of_normalizer (hQU hq') (Subgroup.le_normalizer hq') hy
       have e : q * (l * y * l⁻¹) * q⁻¹ = l * ((l⁻¹ * q * l) * y * (l⁻¹ * q * l)⁻¹) * l⁻¹ := by
         group
       rw [e]
@@ -78,7 +44,7 @@ theorem commutator_conjClosure_eq {U L Q : Subgroup G}
       rw [e]
       exact inv_mem hx
   have hQR : Q ≤ Subgroup.normalizer ((conjClosure ⁅U, Q⁆ L : Subgroup G) : Set G) :=
-    fun q hq => mem_normalizer_of_forall_conj hkey hq
+    fun q hq => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hkey hq
   apply le_antisymm
   · rw [Subgroup.commutator_le]
     intro s hs q hq
@@ -107,18 +73,13 @@ theorem commutator_conjClosure_eq {U L Q : Subgroup G}
   · refine conjClosure_le fun l hl x hx => ?_
     have h1 := Subgroup.mem_map_of_mem (MulAut.conj l).toMonoidHom hx
     rw [Subgroup.map_commutator] at h1
-    have eQ : Q.map (MulAut.conj l).toMonoidHom = Q := conjSub_eq_self_iff.mpr (hLQ hl)
+    have eQ : Q.map (MulAut.conj l).toMonoidHom = Q := ASVolI.burnsideF437_conjSub_eq_iff.mpr (hLQ hl)
     rw [eQ] at h1
     have hle : U.map (MulAut.conj l).toMonoidHom ≤ conjClosure U L := by
       rintro _ ⟨u, hu, rfl⟩
       exact mem_conjClosure hl hu
     have := Subgroup.commutator_mono hle le_rfl h1
     simpa [MulAut.conj_apply] using this
-
-theorem map_subtype_commutator_eq (H : Subgroup G) :
-    (_root_.commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 theorem commutator_closure_le {X : Set G} {B : Subgroup G}
     (hXB : ∀ x ∈ X, x ∈ Subgroup.normalizer (B : Set G))
@@ -196,7 +157,7 @@ theorem conjSub_le_normalizer {X Y : Subgroup G} (h : X ≤ Subgroup.normalizer 
   intro x hx
   rw [mem_conjSub] at hx
   have h1 := h hx
-  rw [← conjSub_eq_self_iff] at h1 ⊢
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff] at h1 ⊢
   rw [← conjSub_mul, show x * g = g * (g⁻¹ * x * g) by group, conjSub_mul, h1]
 
 theorem frattiniOf_eq_commutator [Finite G] {P : Subgroup G} (hP : IsPGroup 2 ↥P)
@@ -242,7 +203,7 @@ theorem fsuU_eq_conjClosure_hz (hMod : StmtL32NModule) (h : Hyp147 G T L V) :
     fsuU T V = conjClosure V (L32A.hz T V) := by
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   show conjClosure V (Subgroup.normalizer (fsuV1 T V : Set G)) = _
-  rw [normalizer_eq_centralizer_of_card_two hV1]
+  rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
 
 theorem sL_le_pCoreOf (S : Setting147 G T L V (L32A.hz T V))
     (hF : HypF98 T V L (fsuV1 T V) V (L32A.hz T V)) (hMod : StmtL32NModule) :
@@ -311,10 +272,10 @@ theorem lemma14_7_13_three (S : Setting147 G T L V (L32A.hz T V))
         (one_mem L) hk (by rw [conjSub_one]; exact Ne.symm hne)
         (by rw [conjSub_one]; exact Ne.symm hkU)
       rw [mul_one, conjSub_one] at hm1
-      have hmU : m ∈ Subgroup.normalizer (fsuU T V : Set G) := conjSub_eq_self_iff.mp hm1
+      have hmU : m ∈ Subgroup.normalizer (fsuU T V : Set G) := ASVolI.burnsideF437_conjSub_eq_iff.mp hm1
       have hmE : m ∈ Subgroup.normalizer
           ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) :=
-        mem_normalizer_commutator hmU (le_normalizer_pCoreOf_sup T L hm)
+        mem_normalizer_commutator_of_mem hmU (le_normalizer_pCoreOf_sup T L hm)
       have hx : k * u * k⁻¹ ∈ conjSub m (conjSub l₀ (fsuU T V)) := by
         rw [← conjSub_mul, hm2]
         exact mul_mem_conjSub hu
@@ -381,7 +342,7 @@ theorem lemma14_7_13_four (S : Setting147 G T L V (L32A.hz T V))
       apply mem_normalizer_conjClosure
       intro l hl
       rw [hAl l]
-      exact mem_normalizer_commutator (hpair hk hl (mul_mem_conjSub hu))
+      exact mem_normalizer_commutator_of_mem (hpair hk hl (mul_mem_conjSub hu))
         (hpair hk (mul_mem hl hl₀) (mul_mem_conjSub hu))
     · rintro _ ⟨k, hk, u, hu, rfl⟩ _ ⟨k', hk', u', hu', rfl⟩
       by_cases hkk : conjSub k (fsuU T V) = conjSub k' (fsuU T V)
@@ -389,7 +350,7 @@ theorem lemma14_7_13_four (S : Setting147 G T L V (L32A.hz T V))
           rw [hkk]
           exact mul_mem_conjSub hu'
         rw [commutatorElement_eq_one_iff_mul_comm.mpr
-          (F7.isElemAbelian_comm (F7.isElemAbelian_conjSub (g := k) hUe) (mul_mem_conjSub hu) h1)]
+          (StandardType.a8nr_comm_of_mem (F7.isElemAbelian_conjSub (g := k) hUe) (mul_mem_conjSub hu) h1)]
         exact one_mem _
       · obtain ⟨l, hl, h1, h2⟩ := lemma14_7_12_one S hF h13322 hMod (one_mem L) hl₀ hk hk'
           (by rw [conjSub_one]; exact Ne.symm hne) hkk
@@ -406,7 +367,7 @@ theorem lemma14_7_13_four (S : Setting147 G T L V (L32A.hz T V))
       exact mem_conjClosure hl₀ hu
     have hlS : l ∈ Subgroup.normalizer (L32A.sL T L V : Set G) :=
       le_normalizer_conjClosure _ _ hl
-    exact conj_mem_commutator hlS hlS (Subgroup.commutator_mono hUS hUαS hx)
+    exact conj_mem_commutator_of_normalizer hlS hlS (Subgroup.commutator_mono hUS hUαS hx)
   refine ⟨frattiniOf_eq_commutator ?_ fun x hx => ?_, le_antisymm hle hge⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) (L ⊔ T)).to_le

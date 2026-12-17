@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerS3Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +44,7 @@ theorem sq_mem_D : ∀ b ∈ natB G N A, b ^ 2 ∈ natD N A g := by
     · intro j x hx
       refine ⟨h.S_le_B F j hx, ?_⟩
       have pd := h.planeData_family F j
-      obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_mul pd.A_norm hx
+      obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup pd.A_norm hx
       have ha2 : a ^ 2 = 1 := by
         have := pow_card_eq_one' (G := ↥(natA A g j)) (x := ⟨a, ha⟩)
         rw [pd.card_A] at this

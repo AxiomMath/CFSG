@@ -22,6 +22,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSpor
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofCensusAlt
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -146,14 +148,6 @@ theorem isE9Z8_of_j3 {L : Type}
 @[expose] def spor12 : Set TauCeti.SporadicName :=
   {.M11, .M12, .M22, .M23, .M24, .J1, .J2, .J3, .J4, .HS, .He, .Ru}
 
-theorem le_center_of_map_conj_eq_bot {X : Type*} [Group X] {T : Subgroup X}
-    (h : T.map (MulAut.conj : X →* MulAut X) = ⊥) : T ≤ Subgroup.center X := by
-  intro t ht
-  rw [← ker_conj_eq_center, MonoidHom.mem_ker]
-  have : MulAut.conj t ∈ T.map (MulAut.conj : X →* MulAut X) := ⟨t, ht, rfl⟩
-  rw [h, Subgroup.mem_bot] at this
-  exact this
-
 theorem map_conj_facts {X : Type*} [Group X] [Finite X] {F T : Subgroup X} (hT2 : IsPGroup 2 T)
     (hFT : F ≤ Subgroup.normalizer (T : Set X)) :
     ¬ 3 ∣ Nat.card (T.map (MulAut.conj : X →* MulAut X)) ∧
@@ -219,7 +213,7 @@ theorem IsInnerOutConf417.rankTwo_datum (h : IsInnerOutConf417 L A E c m)
   have hFeq : F = ((A ⊓ L).subgroupOf L).map (h.lEquiv hθ φ).toMonoidHom :=
     Subgroup.eq_of_le_of_card_ge hFD (by rw [hD]; exact hF9)
   subst hFeq
-  refine ⟨hm, _, isElementaryAbelian_of_isElemAbelian hDe, hD, ⟨T, hT2, hFT, ?_⟩,
+  refine ⟨hm, _, HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hDe, hD, ⟨T, hT2, hFT, ?_⟩,
     ⟨eA.trans (Sporadic.automizerEquivAutIn _).symm⟩⟩
   rwa [Ne, Subgroup.commutator_eq_bot_iff_le_centralizer]
 
@@ -319,9 +313,9 @@ theorem IsInnerOutConf417.false_of_m11
   obtain ⟨eX⟩ := hX
   obtain ⟨hdat, -, -⟩ := h.datum ((h.lEquiv hθ φ).trans eX)
   obtain ⟨hDe, -, F, hFD, hF9, T, hT2, hFT, hTF⟩ := hdat
-  have hFe : CFSG.Assembly.IsElemAbelian 3 F := isElemAbelian_of_le hDe hFD
+  have hFe : CFSG.Assembly.IsElemAbelian 3 F := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hDe hFD
   have hcard : Nat.card NativeSporadic.M11 = 7920 := CFSG.Sporadic.Mathieu.card_M11
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hFe)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hFe)
   have hdvd : 3 ^ k ∣ 7920 := hk ▸ hcard ▸ Subgroup.card_subgroup_dvd_card F
   have hk2 : k ≤ 2 := by
     by_contra hk2
@@ -335,10 +329,10 @@ theorem IsInnerOutConf417.false_of_m11
   have hF9' : Nat.card F = 9 := by rw [hk, hk2']; norm_num
   have : IsSimpleGroup NativeSporadic.M11 := CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
   have hinj : Function.Injective (MulAut.conj : NativeSporadic.M11 →* MulAut NativeSporadic.M11) :=
-    Item434Kit.conj_injective_of_center_eq_bot (Item434Spor.center_eq_bot_of_simple
+    conj_injective_of_center_bot (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (Y := NativeSporadic.M11) (by rw [hcard]; norm_num))
   obtain ⟨hY3, hFY⟩ := map_conj_facts hT2 hFT
-  have hY := Item434SporM11.eq_bot_of_le_normalizer_mulAut (isElemAbelian_map _ hFe)
+  have hY := Item434SporM11.eq_bot_of_le_normalizer_mulAut (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hFe)
     (by rw [Subgroup.card_map_of_injective hinj, hF9']) hY3 hFY
   apply hTF
   intro t ht
@@ -387,7 +381,7 @@ theorem IsInnerOutConf417.alt417_of_j2 (h415 : Item4_15) (h : IsInnerOutConf417 
   have : Finite (NativeSporadic.Carrier .J2) := Finite.of_equiv _ (h.centerEquiv.trans φ).toEquiv
   obtain ⟨hdat, hD, ⟨eA⟩⟩ := h.datum (h.lEquiv hθ φ)
   set D := ((A ⊓ L).subgroupOf L).map (h.lEquiv hθ φ).toMonoidHom with hDdef
-  obtain ⟨P, hDP⟩ := (isPGroup_of_isElemAbelian hdat.1).exists_le_sylow
+  obtain ⟨P, hDP⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hdat.1).exists_le_sylow
   obtain ⟨⟨hPH, -⟩, -, -, h4, -⟩ := h415 _ ⟨eX⟩ P _ rfl _ rfl
   obtain ⟨hZ3, -, -⟩ := Sec14.j2_sylow_facts h415 ⟨eX⟩ P
   have hm := h.eq_three_of_heis hD hdat.1 hDP hPH.2.1 hZ3
@@ -420,7 +414,7 @@ theorem IsInnerOutConf417.alt417_of_m12
   set D := ((A ⊓ L).subgroupOf L).map ψ.toMonoidHom with hDdef
   obtain ⟨hDe, -, F, hFD, hF9, T, hT2, hFT, hTF⟩ := hdat
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card Res423Two.card_P0_eq
-    (isPGroup_of_isElemAbelian hDe)
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hDe)
   set P' := CFSG.RankThree.PartTwo.Toolkit.M12.P0.map (MulAut.conj g).toMonoidHom with hP'
   have hP'27 : Nat.card P' = 27 := by
     rw [hP', Subgroup.card_map_of_injective (MulAut.conj g).injective,
@@ -458,7 +452,7 @@ theorem IsInnerOutConf417.alt417_of_m12
   rw [CFSG.RankThree.PartTwo.Toolkit.M12.nine_eq] at hmem
   have hPeq : D = D'.map (MulAut.conj g).toMonoidHom :=
     (Item434AltPerm.map_conj_map_conj_inv D g).symm
-  have hD'e : CFSG.Assembly.IsElemAbelian 3 D' := isElemAbelian_map _ hDe
+  have hD'e : CFSG.Assembly.IsElemAbelian 3 D' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hDe
   have hnoSig : Item434SporGen.NoSignalizer D → False := by
     intro hNS
     obtain ⟨hY3, hFY⟩ := map_conj_facts hT2 hFT
@@ -499,7 +493,7 @@ theorem IsInnerOutConf417.alt417_of_j3
     have := Nat.pow_right_injective (by norm_num : 2 ≤ 3) h1
     omega
   have hE := isE9Z8_of_j3 (L := NativeSporadic.Carrier .J3) ⟨MulEquiv.refl _⟩ _
-    (isElementaryAbelian_of_isElemAbelian hdat.1) h27
+    (HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hdat.1) h27
   refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hm4,
     Or.inl ⟨(h.lEquiv hθ φ).trans eX⟩, ?_⟩))))))
   exact IsExtOf.of_mulEquiv ((eA.trans (Sporadic.automizerEquivAutIn _).symm).symm)

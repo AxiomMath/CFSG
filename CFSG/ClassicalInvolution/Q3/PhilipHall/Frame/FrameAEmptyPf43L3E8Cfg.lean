@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Shape2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Cfg
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -36,111 +38,6 @@ end Cfg
 
 section SecAux
 
-private theorem le_oddCore_of_odd {X : Type} [Group X] {N : Subgroup X} [N.Normal]
-    (h : Odd (Nat.card N)) : N ≤ classicalInvolutionOddCore X :=
-  le_sSup ⟨‹N.Normal›, h⟩
-
-private theorem odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (classicalInvolutionOddCore X)) :=
-  CFSG.ComponentClassification.OddCore.odd_card X
-
-private theorem secQuot_equiv_of_sup {A X : Type} [Group A] [Group X] [Finite X]
-    (ι : A →* X) (hι : Function.Injective ι) (N : Subgroup X) [N.Normal]
-    (hN : Odd (Nat.card N)) (hsup : ι.range ⊔ N = ⊤) :
-    Nonempty ((A ⧸ classicalInvolutionOddCore A) ≃* (X ⧸ classicalInvolutionOddCore X)) := by
-  have : Finite A := Finite.of_injective ι hι
-  have hNO : N ≤ classicalInvolutionOddCore X := le_oddCore_of_odd hN
-  let ψ : A →* X ⧸ classicalInvolutionOddCore X :=
-    (QuotientGroup.mk' (classicalInvolutionOddCore X)).comp ι
-  have hsurj : Function.Surjective ψ := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    have hx : x ∈ ι.range ⊔ N := by
-      rw [hsup]
-      exact Subgroup.mem_top x
-    obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-    obtain ⟨a, rfl⟩ := hg
-    refine ⟨a, ?_⟩
-    show (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a) =
-      (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a * n)
-    have h1 : (QuotientGroup.mk' (classicalInvolutionOddCore X)) n = 1 :=
-      (QuotientGroup.eq_one_iff n).mpr (hNO hn)
-    rw [map_mul, h1, mul_one]
-  have hker : ψ.ker = classicalInvolutionOddCore A := by
-    ext a
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro ha
-      have h1 : ι a ∈ classicalInvolutionOddCore X := (QuotientGroup.eq_one_iff _).mp ha
-      have hPodd : Odd (Nat.card ((classicalInvolutionOddCore X).comap ι)) := by
-        have e1 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) =
-            Nat.card ((classicalInvolutionOddCore X).comap ι) :=
-          Subgroup.card_map_of_injective hι
-        have e2 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) ∣
-            Nat.card (classicalInvolutionOddCore X) :=
-          Subgroup.card_dvd_of_le (Subgroup.map_comap_le ι _)
-        rw [← e1]
-        exact (odd_card_oddCore X).of_dvd_nat e2
-      exact le_oddCore_of_odd hPodd h1
-    · intro ha
-      set B : Subgroup X := (classicalInvolutionOddCore A).map ι with hB
-      have hBodd : Odd (Nat.card B) := by
-        rw [hB, Subgroup.card_map_of_injective hι]
-        exact odd_card_oddCore A
-      have hDodd : Odd (Nat.card (N ⊔ B : Subgroup X)) :=
-        CFSG.ComponentClassification.OddCore.odd_card_sup N B hN hBodd
-      have hconj : ∀ g ∈ ι.range, ∀ d ∈ N ⊔ B, g * d * g⁻¹ ∈ N ⊔ B := by
-        intro g hg d hd
-        obtain ⟨n', hn', b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hd
-        obtain ⟨a₀, rfl⟩ := hg
-        obtain ⟨b', hb', rfl⟩ := hb
-        have e : ι a₀ * (n' * ι b') * (ι a₀)⁻¹ =
-            (ι a₀ * n' * (ι a₀)⁻¹) * ι (a₀ * b' * a₀⁻¹) := by
-          rw [map_mul, map_mul, map_inv]
-          group
-        rw [e]
-        exact (N ⊔ B).mul_mem (Subgroup.mem_sup_left (‹N.Normal›.conj_mem n' hn' _))
-          (Subgroup.mem_sup_right ⟨a₀ * b' * a₀⁻¹,
-            (inferInstance : (classicalInvolutionOddCore A).Normal).conj_mem b' hb' a₀, rfl⟩)
-      have hDnormal : (N ⊔ B).Normal := by
-        refine ⟨fun d hd x => ?_⟩
-        have hx : x ∈ ι.range ⊔ N := by
-          rw [hsup]
-          exact Subgroup.mem_top x
-        obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-        have h1 : n * d * n⁻¹ ∈ N ⊔ B :=
-          (N ⊔ B).mul_mem ((N ⊔ B).mul_mem (Subgroup.mem_sup_left hn) hd)
-            ((N ⊔ B).inv_mem (Subgroup.mem_sup_left hn))
-        have h2 := hconj g hg _ h1
-        have e : g * n * d * (g * n)⁻¹ = g * (n * d * n⁻¹) * g⁻¹ := by group
-        rw [e]
-        exact h2
-      have hDle : N ⊔ B ≤ classicalInvolutionOddCore X := le_oddCore_of_odd hDodd
-      exact (QuotientGroup.eq_one_iff _).mpr (hDle (Subgroup.mem_sup_right ⟨a, ha, rfl⟩))
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)⟩
-
-private theorem isL3E8_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : IsL3E8 X) :
-    IsL3E8 Y := by
-  obtain ⟨E, hEn, hEab, hcard, ⟨q⟩⟩ := h
-  have : (E.map e.toMonoidHom).Normal := hEn.map _ e.surjective
-  have hEab' : IsElemAbelian 2 (E.map e.toMonoidHom) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-    · rcases a with ⟨_, x₁, hx₁, rfl⟩
-      rcases b with ⟨_, x₂, hx₂, rfl⟩
-      apply Subtype.ext
-      show e.toMonoidHom x₁ * e.toMonoidHom x₂ = e.toMonoidHom x₂ * e.toMonoidHom x₁
-      rw [← map_mul, ← map_mul]
-      congr 1
-      have := hEab.1.1.comm ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩
-      simpa using congrArg Subtype.val this
-    · obtain ⟨x, hx, rfl⟩ := hy
-      rw [← map_pow, hEab.2 x hx, map_one]
-  refine ⟨E.map e.toMonoidHom, inferInstance, hEab', ?_, ⟨?_⟩⟩
-  · rw [Subgroup.card_map_of_injective e.injective]
-    exact hcard
-  · exact (QuotientGroup.congr E (E.map e.toMonoidHom) e rfl).symm.trans q
-
 end SecAux
 
 section SecAux2
@@ -150,22 +47,8 @@ variable {T : Type} [Group T] [Finite T]
 private theorem eq_one_of_mem_oddCore {X : Type} [Group X] [Finite X] {x : X}
     (hx : x ∈ classicalInvolutionOddCore X) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
   have hodd : Odd (orderOf x) :=
-    (odd_card_oddCore X).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
-  exact orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk))
-
-private theorem secMk_injective_of_isPGroup {Ht R : Subgroup T} (hRHt : R ≤ Ht)
-    (hR : IsPGroup 2 R) :
-    Function.Injective ((QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
-      (Subgroup.inclusion hRHt)) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  obtain ⟨k, hk⟩ := hR a
-  have h1 : Subgroup.inclusion hRHt a ∈ classicalInvolutionOddCore ↥Ht :=
-    (QuotientGroup.eq_one_iff _).mp ha
-  have hk' : (Subgroup.inclusion hRHt a) ^ 2 ^ k = 1 := by
-    rw [← map_pow, hk, map_one]
-  have h3 : Subgroup.inclusion hRHt a = 1 := eq_one_of_mem_oddCore h1 hk'
-  exact (Subgroup.inclusion_injective hRHt) (by rw [h3, map_one])
+    (w_odd_card_oddCore X).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
+  exact orderOf_eq_one_iff.mp (Quasithin.SBc15.L3.odd_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk))
 
 private theorem q8_image {Ht R : Subgroup T} (hRHt : R ≤ Ht) (hR : IsPGroup 2 R)
     (hq : Nonempty (↥R ≃* QuaternionGroup 2)) {u : T} (hu : IsUniqueInvolution R u) :
@@ -174,7 +57,7 @@ private theorem q8_image {Ht R : Subgroup T} (hRHt : R ≤ Ht) (hR : IsPGroup 2 
         (QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht) ⟨u, hRHt hu.mem⟩) := by
   set φ : ↥R →* SecQuot Ht := (QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
     (Subgroup.inclusion hRHt) with hφ
-  have hinj : Function.Injective φ := secMk_injective_of_isPGroup hRHt hR
+  have hinj : Function.Injective φ := w_mk_inclusion_injective hRHt hR
   refine ⟨φ.range, ?_, ⟨⟨⟨u, hu.mem⟩, rfl⟩, ?_, ?_, ?_⟩⟩
   · obtain ⟨e⟩ := hq
     exact ⟨(MonoidHom.ofInjective hinj).symm.trans e⟩
@@ -251,42 +134,9 @@ private theorem exists_q8_J (hs : FrameStd K z J zJ) :
     rw [hzJ]
     exact hzR.conj g
 
-private theorem viol_comm {Λ : Set (Subgroup T)} (hΩ : HypOmegaGen Λ) {K J : Subgroup T}
-    {zK zJ : T} (h : AViol Λ K J zK zJ) : zK * zJ = zJ * zK := by
-  obtain ⟨-, -, U, hU, hUJ, hUN⟩ := h.star
-  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
-  have hU2 := Sec6Gen.isPGroup_of_mem_USet hΩ hU
-  have hj : zJ ∈ Subgroup.normalizer (K : Set T) :=
-    hUN (mem_of_isPGroup h.hzJ hUJ hU2 (by omega))
-  have h1 := h.hzK.conj_eq (mem_normalizer_iff_conjSub_eq.mp hj)
-  rw [mul_inv_eq_iff_eq_mul] at h1
-  exact h1.symm
-
-private theorem viol_ne {Λ : Set (Subgroup T)} (hΩ : HypOmegaGen Λ) {K J : Subgroup T}
-    {zK zJ : T} (hK : K ∈ Λ) (h : AViol Λ K J zK zJ) : zJ ≠ zK := by
-  intro he
-  subst he
-  refine h.not_nbr ?_
-  obtain ⟨R, hR, hRJ, -⟩ := exists_mem_RSet_ge h.mem (isPGroup_two_bot' (G := T)) bot_le
-  exact ⟨h.mem, h.ne, R, hR, hRJ.1,
-    hRJ.1.trans (Sec6Gen.le_normalizer_of_twin hΩ h.mem hK h.ne h.hzJ h.hzK)⟩
-
 end SecAux2
 
 section SecAux3
-
-private theorem isPGroup_zpowers_of_pow {X : Type} [Group X] {u : X} {k : ℕ} (h : u ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers u) := by
-  intro g
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, h, one_zpow]
-
-private theorem F_comm {X : Type} [Group X] {F : Subgroup X} (hF : IsElemAbelian 2 F) {a b : X}
-    (ha : a ∈ F) (hb : b ∈ F) : a * b = b * a := by
-  have := hF.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val this
 
 private theorem pCore_eq_of_faithful {X : Type} [Group X] {F : Subgroup X}
     (h : FaithfulL3E8 X F) : CFSG.pCore 2 X = F := by
@@ -346,7 +196,7 @@ private def phiE (cfg : L3E8Cfg K z J zJ H Q E S) : ↥E →* SecQuot (firstFact
     (Subgroup.inclusion (cfg.E_le_Q.trans cfg.Q_le_ht))
 
 private theorem phiE_injective (cfg : L3E8Cfg K z J zJ H Q E S) : Function.Injective (phiE cfg) :=
-  secMk_injective_of_isPGroup (cfg.E_le_Q.trans cfg.Q_le_ht) cfg.E_sylow.2.1
+  w_mk_inclusion_injective (cfg.E_le_Q.trans cfg.Q_le_ht) cfg.E_sylow.2.1
 
 private theorem phiE_mem (cfg : L3E8Cfg K z J zJ H Q E S)
     {F : Subgroup (SecQuot (firstFactor K))} (hF : FaithfulL3E8 (SecQuot (firstFactor K)) F)
@@ -374,7 +224,7 @@ private theorem phiE_surjective (cfg : L3E8Cfg K z J zJ H Q E S)
     simpa using this
   obtain ⟨c, hcQ, hc⟩ :=
     CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7.exists_conj_le_of_isSylow2In cfg.E_sylow
-      (isPGroup_zpowers_of_pow hu2T) (Subgroup.zpowers_le.mpr huQ)
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hu2T) (Subgroup.zpowers_le.mpr huQ)
   have hcE : c⁻¹ * (u : T) * c ∈ E :=
     mem_conjSub_iff.mp (hc (Subgroup.mem_zpowers (u : T)))
   refine ⟨⟨c⁻¹ * (u : T) * c, hcE⟩, ?_⟩
@@ -386,7 +236,7 @@ private theorem phiE_surjective (cfg : L3E8Cfg K z J zJ H Q E S)
   show QuotientGroup.mk' (classicalInvolutionOddCore ↥(firstFactor K))
     (Subgroup.inclusion (cfg.E_le_Q.trans cfg.Q_le_ht) ⟨c⁻¹ * (u : T) * c, hcE⟩) = f
   rw [e1, map_mul, map_mul, map_inv, hπu]
-  have hcomm := F_comm hF.elemAbelian hf hπc
+  have hcomm := DeltaClosure.comm_of_mem_elemAbelian hF.elemAbelian hf hπc
   rw [mul_assoc, hcomm, inv_mul_cancel_left]
 
 private theorem cfg_z_img (cfg : L3E8Cfg K z J zJ H Q E S)
@@ -431,7 +281,7 @@ theorem l3e8_isL3E8_ht (hs : L3E8Std K z J zJ H) :
   have hsup : ι.range ⊔ (oddCoreOf (sigmaGen K)).subgroupOf (firstFactor K) = ⊤ := by
     rw [hrange, ← Subgroup.subgroupOf_sup hHle hNle, hHtsup, Subgroup.subgroupOf_self]
   obtain ⟨e⟩ := secQuot_equiv_of_sup ι hι _ hodd hsup
-  exact isL3E8_of_mulEquiv e hs.row
+  exact Thm3Quot.isL3E8_of_mulEquiv e hs.row
 
 theorem l3e8_two_q8_ht (hs : FrameStd K z J zJ) :
     ∃ (P P' : Subgroup (SecQuot (firstFactor K))) (w w' : SecQuot (firstFactor K)),
@@ -443,8 +293,8 @@ theorem l3e8_two_q8_ht (hs : FrameStd K z J zJ) :
   obtain ⟨P', hP', hw'⟩ := q8_image (hRJ.trans (J_le_firstFactor hs)) hR'2 hq' hu'
   refine ⟨P, P', _, _, hP, hw, hP', hw', fun heq => ?_⟩
   have hΩ : HypOmegaGen (CoreAssembly.conjClass K) := hs.datum.hyp
-  have hne := viol_ne hΩ (CoreAssembly.mem_conjClass_self K) hs.viol
-  have hcomm := viol_comm hΩ hs.viol
+  have hne := T3CII.AViol.ne_involution_gen hΩ (CoreAssembly.mem_conjClass_self K) hs.viol
+  have hcomm := T3CII.AViol.comm_gen hΩ hs.viol
   have hz2 := hs.datum.unique.sq
   have hzJ2 := hs.viol.hzJ.sq
   have h1 := QuotientGroup.eq.mp heq
@@ -488,7 +338,7 @@ theorem E8 (cfg : L3E8Cfg K z J zJ H Q E S) : IsElemAbelian 2 E ∧ Nat.card E =
   refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
   · apply hinj
     rw [map_mul, map_mul]
-    exact F_comm hF.elemAbelian (phiE_mem cfg hF a) (phiE_mem cfg hF b)
+    exact DeltaClosure.comm_of_mem_elemAbelian hF.elemAbelian (phiE_mem cfg hF a) (phiE_mem cfg hF b)
   · have h1 : (phiE cfg ⟨x, hx⟩) ^ 2 = 1 := hF.elemAbelian.2 _ (phiE_mem cfg hF ⟨x, hx⟩)
     have h2 : (⟨x, hx⟩ : ↥E) ^ 2 = 1 := hinj (by rw [map_pow, h1, map_one])
     simpa using congrArg Subtype.val h2
@@ -553,7 +403,7 @@ theorem E_conj (cfg : L3E8Cfg K z J zJ H Q E S) {e : T} (he : e ∈ E) (he1 : e 
     show QuotientGroup.mk' (classicalInvolutionOddCore ↥(firstFactor K)) (c'⁻¹ * y' * c') =
       QuotientGroup.mk' (classicalInvolutionOddCore ↥(firstFactor K)) e'
     rw [map_mul, map_mul, map_inv, hy'π]
-    have hcomm := F_comm hF.elemAbelian hπe hπc
+    have hcomm := DeltaClosure.comm_of_mem_elemAbelian hF.elemAbelian hπe hπc
     rw [mul_assoc, hcomm, inv_mul_cancel_left]
   refine ⟨(x : T)⁻¹ * c, (firstFactor K).mul_mem ((firstFactor K).inv_mem x.2) (hQHt hcQ), ?_⟩
   calc ((x : T)⁻¹ * c)⁻¹ * z * ((x : T)⁻¹ * c) = c⁻¹ * ((x * z' * x⁻¹ : ↥(firstFactor K)) : T) * c := by

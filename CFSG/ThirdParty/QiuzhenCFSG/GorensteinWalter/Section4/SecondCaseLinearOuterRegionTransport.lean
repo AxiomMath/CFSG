@@ -35,35 +35,6 @@ private lemma conjugate_conjugate_transport
   ext x
   simp [MulAut.conj_apply, mul_assoc]
 
-private lemma conjugate_inf_transport
-    {G : Type u} [Group G] (H K : Subgroup G) (g : G) :
-    conjugateSubgroup (H ⊓ K) g =
-      conjugateSubgroup H g ⊓ conjugateSubgroup K g := by
-  change (H ⊓ K).map (MulAut.conj g).toMonoidHom =
-    H.map (MulAut.conj g).toMonoidHom ⊓
-      K.map (MulAut.conj g).toMonoidHom
-  exact Subgroup.map_inf H K (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective
-
-private lemma conjugate_sup_transport
-    {G : Type u} [Group G] (H K : Subgroup G) (g : G) :
-    conjugateSubgroup (H ⊔ K) g =
-      conjugateSubgroup H g ⊔ conjugateSubgroup K g := by
-  change (H ⊔ K).map (MulAut.conj g).toMonoidHom =
-    H.map (MulAut.conj g).toMonoidHom ⊔
-      K.map (MulAut.conj g).toMonoidHom
-  exact Subgroup.map_sup H K (MulAut.conj g).toMonoidHom
-
-private lemma conjugate_normalizer_transport
-    {G : Type u} [Group G] {H : Subgroup G} (g : G) :
-    Subgroup.normalizer (conjugateSubgroup H g : Set G) =
-      conjugateSubgroup (Subgroup.normalizer (H : Set G)) g := by
-  change Subgroup.normalizer
-      ((H.map (MulAut.conj g).toMonoidHom) : Set G) =
-    (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom
-  exact (Subgroup.map_normalizer_eq_of_bijective H
-    (MulAut.conj g).bijective).symm
-
 private lemma conjugate_centralizer_transport
     {G : Type u} [Group G] {H : Subgroup G} (g : G) :
     Subgroup.centralizer ((conjugateSubgroup H g : Subgroup G) : Set G) =
@@ -175,14 +146,14 @@ public theorem secondCase_linear_outer_region_transport
           Subgroup.centralizer (A' : Set G)) := by
   dsimp
   have hPE : conjugateSubgroup (P ⊔ E) a = P ⊔ E := by
-    rw [conjugate_sup_transport, conjugate_fix_of_centralizes hEcentP haE,
+    rw [conjugate_sup_sasc, conjugate_fix_of_centralizes hEcentP haE,
       conjugate_self_of_mem haE]
   have hM : conjugateSubgroup M a = M := conjugate_self_of_mem haM
   have hX : conjugateSubgroup X₀ a = conjugateSubgroup P (a * g) := by
     rw [hX₀, conjugate_conjugate_transport]
   have hN : Subgroup.normalizer (conjugateSubgroup X₀ a : Set G) =
       conjugateSubgroup (Subgroup.normalizer (X₀ : Set G)) a :=
-    conjugate_normalizer_transport a
+    normalizer_conjugate_eq a
   have hCA : Subgroup.centralizer
       (conjugateSubgroup A a : Set G) =
       conjugateSubgroup (Subgroup.centralizer (A : Set G)) a :=
@@ -196,16 +167,16 @@ public theorem secondCase_linear_outer_region_transport
   have hsecondCa := congrArg (fun H : Subgroup G => conjugateSubgroup H a) hsecondC
   refine ⟨hX, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hN]
-    simpa [conjugate_inf_transport, conjugate_conjugate_transport,
+    simpa [conjugate_inf_sasc, conjugate_conjugate_transport,
       hPE, hM, hX] using hfirsta
   · rw [hN]
-    simpa [conjugate_inf_transport, conjugate_conjugate_transport,
-      hPE, hX, hP, conjugate_sup_transport] using hfirstNa
-  · simpa [conjugate_sup_transport, conjugate_inf_transport,
+    simpa [conjugate_inf_sasc, conjugate_conjugate_transport,
+      hPE, hX, hP, conjugate_sup_sasc] using hfirstNa
+  · simpa [conjugate_sup_sasc, conjugate_inf_sasc,
       conjugate_conjugate_transport, hPE, hCA, hP] using hfirstCa
-  · simpa [conjugate_inf_transport, conjugate_sup_transport,
+  · simpa [conjugate_inf_sasc, conjugate_sup_sasc,
       conjugate_conjugate_transport, hM, hX] using hseconda
-  · simpa [conjugate_sup_transport, conjugate_inf_transport,
+  · simpa [conjugate_sup_sasc, conjugate_inf_sasc,
       conjugate_conjugate_transport, hCA, hX] using hsecondCa
 
 end CFSG.GorensteinWalter

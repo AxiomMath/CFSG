@@ -67,7 +67,7 @@ theorem K_elem [Finite Γ] (c : Red p H A D D₁ D₂ E L R) {r : ℕ} (hr : ∀
       _ = B ⊔ D₁ := hRB
       _ = B ⊔ L := by rw [c.hD₁, ← sup_assoc, sup_eq_left.mpr hD₂B]
   have hdec : ∀ x ∈ K, ∃ b ∈ B, ∃ l ∈ L, x = b * l := fun x hx =>
-    (mem_sup_iff_mul_of_le_normalizer hBL).mp (hKBL hx)
+    (mem_sup_iff_mul' hBL).mp (hKBL hx)
   let S : Set Γ := {z | ∃ x ∈ K, ∃ y ∈ K, z = ⁅x, y⁆} ∪ {z | ∃ x ∈ K, z = x ^ r}
   have hSBK : ∀ z ∈ S, z ∈ B ⊓ K := by
     rintro z (⟨x, hx, y, hy, rfl⟩ | ⟨x, hx, rfl⟩)

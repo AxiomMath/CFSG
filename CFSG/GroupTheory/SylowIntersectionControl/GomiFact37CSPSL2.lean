@@ -6,6 +6,8 @@ import CFSG.Quasithin.Background.B69Cent
 import CFSG.CGT.PushingUpLit.BHS.TwoSixteenSL
 import CFSG.CGT.PushingUpLit.BHS7.FiveFamily
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,20 +15,13 @@ namespace CFSG.GroupTheory
 
 open CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank
-open CFSG.CGT.PushingUpLit.BHS (two_sixteen_sl_gen normalizer_commV_le_stabSub
-  card_autSub_eq_relIndex offender_iff isQuasisimple_of_mulEquiv'
+open CFSG.CGT.PushingUpLit.BHS (two_sixteen_sl_gen card_autSub_eq_relIndex offender_iff
   isQuasisimple_special_linear_two)
 open CFSG.CGT.PushingUpLit.BHS7 (autSub_iSup_le)
 open CFSG.Quasithin.B5 (natural_invariant_eq natQuotEquiv natQuotEquiv_mk)
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {m : ℕ}
-    (hK : Nat.card K = 2 ^ m) : CharP K 2 := by
-  refine (letI : Fintype K := Fintype.ofFinite K; ?_)
-  have h : Fintype.card K = 2 ^ m := by rwa [← Nat.card_eq_fintype_card]
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m) h
 
 private theorem exists_finset_card_four_of_card {K : Type} [Field K] [Finite K] {m : ℕ}
     (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m) : ∃ s : Finset K, s.card = 4 := by
@@ -47,9 +42,9 @@ theorem isQuasisimple_of_binaryNaturalSL {L : Subgroup (MulAut W)} {U Z : Subgro
   refine (letI : Field K := hKfield; letI : Finite K := hKfin; ?_)
   have h4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four_of_card hm hK
   have hqs : CFSG.Open.IsQuasisimple ↥(StatedSL 2 K) :=
-    isQuasisimple_of_mulEquiv' (specialLinearGroupEquivStatedSL 2 K)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (specialLinearGroupEquivStatedSL 2 K)
       (isQuasisimple_special_linear_two h4)
-  exact CFSG.Quasithin.B1Red.isQuasisimple_of_open (isQuasisimple_of_mulEquiv' e hqs)
+  exact CFSG.Quasithin.B1Red.isQuasisimple_of_open (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hqs)
 
 omit [Finite W] in
 private theorem exists_nat_beta {K : Type} [Field K] {L : Subgroup (MulAut W)}
@@ -204,7 +199,7 @@ private theorem inf_centSub_commV_eq_bot {K : Type} [Field K] {L : Subgroup (Mul
   have hγcoe : ((π γ : ↥L) : MulAut W) = l := congrArg Subtype.val hγ
   let A : Matrix.SpecialLinearGroup (Fin 2) K := (specialLinearGroupEquivStatedSL 2 K).symm γ
   have hA1 : A = 1 := by
-    apply CFSG.QuasithinUnique.Setup.Campbell.eq_one_of_forall_smul_vec
+    apply eq_one_of_forall_smul_vec
     intro v
     obtain ⟨p, hp⟩ := hβs (Multiplicative.ofAdd v)
     have hpU : ((π γ : ↥L) : MulAut W) p ∈ commV L := by
@@ -303,7 +298,7 @@ private theorem autSub_ffJ_le {S L : Subgroup (MulAut W)}
       ⟨((show B ≤ ffJ S from by
           rw [ffJ]
           exact le_iSup₂ (f := fun C (_ : IsFFStarOffender S C) => C) B hB).trans hN).trans
-        (normalizer_commV_le_stabSub L), h B hB⟩
+        (Quasithin.d321p_normalizer_le_stabSub_commV L), h B hB⟩
   simpa [ffJ] using h'
 
 omit [Finite W] in
@@ -401,7 +396,7 @@ private theorem autSub_ffJ_eq_offender {K : Type} [Field K] [Finite K] [CharP K 
     rw [ffJ]
     exact le_iSup₂ (f := fun B (_ : IsFFStarOffender S B) => B) A hA
   have hAst : A ≤ stabSub (commV L) :=
-    (hAffJ.trans hN).trans (normalizer_commV_le_stabSub L)
+    (hAffJ.trans hN).trans (Quasithin.d321p_normalizer_le_stabSub_commV L)
   have hAgen := two_sixteen_sl_gen (F := K) (A := A) (E := L) (W := commV L)
     h4 rfl θ β hβs hβk hβe (hAffJ.trans hN) (offender_iff.mp hA).2 hLA
   have hAutA_card : Nat.card (autSub A (commV L)) = Nat.card K := hAgen.2.1
@@ -445,7 +440,7 @@ theorem not_inf_fixV_ffJ_le_of_binaryNaturalSL (hW : ∀ w : W, w ^ 2 = 1)
   obtain ⟨K, hKfield, hKfin, hK, e, hD⟩ :=
     CFSG.Quasithin.SmithD39Two.exists_equiv_of_binaryNaturalSL hnat
   refine (letI : Field K := hKfield; letI : Finite K := hKfin;
-    letI : CharP K 2 := charP_two_of_card_pow hK; ?_)
+    letI : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK; ?_)
   have h4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four_of_card hm hK
   obtain ⟨β, hβs, hβk, hβe₀⟩ := exists_nat_beta hD
   have hβe := theta_equivariance e hβe₀
@@ -454,12 +449,12 @@ theorem not_inf_fixV_ffJ_le_of_binaryNaturalSL (hW : ∀ w : W, w ^ 2 = 1)
     rw [MonoidHom.mem_ker, hβk u, Subgroup.mem_subgroupOf]
     rfl
   have hLst : L ≤ stabSub (commV L) :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant (CFSG.Quasithin.FFC.commV_invariant_self L)
+    Quasithin.le_stabSub_of_forall (CFSG.Quasithin.FFC.commV_invariant_self L)
   have hfaith : L ⊓ centSub (commV L) = ⊥ :=
     inf_centSub_commV_eq_bot e.surjective hβs hβe₀
   obtain ⟨hAutJ_eq, -, -, hrelA, hAst⟩ :=
     autSub_ffJ_eq_offender (e := e) hW hS hK hβs hβkeq hβe h4 hirr hLst hfaith hN hA hLA
-  have hJst : ffJ S ≤ stabSub (commV L) := hN.trans (normalizer_commV_le_stabSub L)
+  have hJst : ffJ S ≤ stabSub (commV L) := hN.trans (Quasithin.d321p_normalizer_le_stabSub_commV L)
   have hfix_eq : commV L ⊓ fixV (ffJ S) = commV L ⊓ fixV A := by
     rw [← map_subtype_fixV_autSub hJst, ← map_subtype_fixV_autSub hAst, hAutJ_eq]
   have hR_index : (commV L ⊓ fixV L).relIndex (commV L) = Nat.card K ^ 2 :=

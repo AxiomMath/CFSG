@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentra
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentralizerSylowRecognizedAction
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentralizerSylowTwoPoint
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTripleSylowMaximalityAlgebra
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

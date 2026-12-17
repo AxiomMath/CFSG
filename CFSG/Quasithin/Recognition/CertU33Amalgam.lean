@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.CertU33Wreath
 public import CFSG.Quasithin.Recognition.CertU33Psu
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -18,7 +19,7 @@ theorem g22p_amalgam_facts
   intro G _ _ P₁ P₂ h
   obtain ⟨Y, _, ⟨eY⟩, T, M₁, M₂, hpair, ⟨iso⟩⟩ := h
   obtain ⟨ePres⟩ := u33Pres_mulEquiv_PSU3
-  obtain ⟨hfin, -⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, -⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   let f : Y ≃* U33G := eY.trans ePres.symm
   have hY := IsYAmalgamPair.map f hpair
   obtain ⟨e1⟩ := u33Extra.recog hY

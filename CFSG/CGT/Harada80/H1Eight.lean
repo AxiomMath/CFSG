@@ -79,7 +79,7 @@ theorem rels_eq : ∀ r ∈ rels,
     CFSG.Quasithin.JonesParshall.wordEval gens r = 1 := by
   intro r hr
   apply Subtype.ext
-  rw [val_wordEval]
+  rw [Quasithin.JonesParshall.coe_wordEval_sub]
   apply (CFSG.ClassicalGroups.Orthogonal.toLinEquiv
     (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (ZMod 2)).injective
   refine LinearEquiv.ext fun y => ?_

@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -86,77 +87,6 @@ public theorem centralizer_odd_rotation_le_rotationSubgroup
       rw [DihedralGroup.r_pow]
       simp [h2i']
     exact hnot2 hsq
-
-public theorem mem_sup_zpowers_of_involution_inverts
-    {G : Type u} [Group G] {U : Subgroup G} {w : G}
-    (_hwU : w ∉ U) (hwsq : w * w = 1)
-    (hwinv : ∀ x : G, x ∈ U → w * x * w⁻¹ = x⁻¹) {x : G} :
-    x ∈ U ⊔ Subgroup.zpowers w ↔ ∃ u : G, u ∈ U ∧ (x = u ∨ x = u * w) := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ u : G, u ∈ U ∧ (x = u ∨ x = u * w)}
-        one_mem' := ⟨1, U.one_mem, Or.inl rfl⟩
-        mul_mem' := by
-          intro a b ha hb
-          rcases ha with ⟨u, hu, hu_or⟩
-          rcases hb with ⟨v, hv, hv_or⟩
-          rcases hu_or with heq | heq
-          · rw [heq]
-            rcases hv_or with heqv | heqv
-            · rw [heqv]
-              exact ⟨u * v, U.mul_mem hu hv, Or.inl rfl⟩
-            · rw [heqv]
-              exact ⟨u * v, U.mul_mem hu hv, Or.inr (by group)⟩
-          · rw [heq]
-            rcases hv_or with heqv | heqv
-            · rw [heqv]
-              have hwv : w * v * w⁻¹ = v⁻¹ := hwinv v hv
-              have hstep : (u * w) * v = (u * v⁻¹) * w := by
-                calc
-                  (u * w) * v = u * (w * v) := by group
-                  _ = u * ((w * v * w⁻¹) * w) := by group
-                  _ = u * (v⁻¹ * w) := by rw [hwv]
-                  _ = (u * v⁻¹) * w := by group
-              exact ⟨u * v⁻¹, U.mul_mem hu (U.inv_mem hv), Or.inr (by rw [hstep])⟩
-            · rw [heqv]
-              have hwv : w * v * w⁻¹ = v⁻¹ := hwinv v hv
-              have hstep : (u * w) * (v * w) = u * v⁻¹ := by
-                calc
-                  (u * w) * (v * w) = u * (w * v) * w := by group
-                  _ = u * ((w * v * w⁻¹) * w) * w := by group
-                  _ = u * (v⁻¹ * w) * w := by rw [hwv]
-                  _ = u * v⁻¹ := by
-                    calc
-                      u * (v⁻¹ * w) * w = u * v⁻¹ * (w * w) := by group
-                      _ = u * v⁻¹ := by simp [hwsq]
-              exact ⟨u * v⁻¹, U.mul_mem hu (U.inv_mem hv), Or.inl (by rw [hstep])⟩
-        inv_mem' := by
-          intro a ha
-          rcases ha with ⟨u, hu, hu_or⟩
-          rcases hu_or with heq | heq
-          · rw [heq]
-            exact ⟨u⁻¹, U.inv_mem hu, Or.inl (by simp)⟩
-          · rw [heq]
-            have hwinvu : w * u⁻¹ * w⁻¹ = u := by
-              simpa using hwinv (u⁻¹) (U.inv_mem hu)
-            have hstep : (u * w)⁻¹ = u * w := by
-              calc
-                (u * w)⁻¹ = w⁻¹ * u⁻¹ := by simp
-                _ = w * u⁻¹ := by rw [inv_eq_of_mul_eq_one_right hwsq]
-                _ = (w * u⁻¹ * w⁻¹) * w := by group
-                _ = u * w := by rw [hwinvu]
-            exact ⟨u, hu, Or.inr (by rw [hstep])⟩ }
-    have hUS : U ≤ S := by
-      intro x hx
-      exact ⟨x, hx, Or.inl rfl⟩
-    have hwS : Subgroup.zpowers w ≤ S := by
-      rw [Subgroup.zpowers_le]
-      exact ⟨1, U.one_mem, Or.inr (by simp)⟩
-    exact (sup_le hUS hwS) hx
-  · rintro ⟨u, hu, rfl | rfl⟩
-    · exact Subgroup.mem_sup_left hu
-    · exact Subgroup.mul_mem_sup hu (Subgroup.mem_zpowers w)
 
 /-- If a nontrivial odd-order rotation subgroup is centralized by a
 dihedral join `U ⊔ ⟨w⟩`, then every centralizer element lies in the rotation

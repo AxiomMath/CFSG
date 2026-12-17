@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Balance.Step4Split
 public import CFSG.GH74.GLS.Balance.Step4Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,11 +18,6 @@ theorem exists_cj_pow_inv {X : Type} [Group X] [Finite X] (w : X) (K : Subgroup 
   refine ⟨orderOf w - 1, ?_⟩
   have hpos : 0 < orderOf w := orderOf_pos w
   rw [← cj_mul, ← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one, cj_one]
-
-theorem mem_normalizer_of_normal {X : Type} [Group X] {H : Subgroup X} (hH : H.Normal) (g : X) :
-    g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr hH]
-  exact mem_top g
 
 variable {X : Type} [Group X] {x : X} {V : Subgroup X}
 
@@ -100,7 +96,7 @@ theorem exists_component_of_minimal (hx : orderOf x = 2) (hO : pPrimeCore 2 X = 
     · rw [← compProd_union, Set.union_sdiff_cancel hS₁S]
       exact hS.P_le
     · exact A.abelian hx (layerZ X) hZ2 (fun a ha b hb => layerZ_comm ha hb)
-        (mem_normalizer_of_normal hZn A.w) (mem_normalizer_of_normal hZn x)
+        (normalizer_of_normal hZn A.w) (normalizer_of_normal hZn x)
   have hPS₁ : A.P ≤ compProd S₁ := by
     rcases split_lemma hsplit (fun a ha b hb => layerZ_comm ha hb) with h | h
     · exact h

@@ -93,7 +93,7 @@ theorem exists_conj_eq_mul {d : H} (hdV : d ∈ h.V) (hda : d * h.a = h.a * d) (
       _ = (sigmaBar h u * sigmaBar h u) * (u * u) := by group
       _ = 1 := by rw [hs2, hk2, one_mul]
   have hcO : (cV : H) ∈ oddCoreIn h.V := (psi_eq_one_iff h cV).1 hc1
-  have ha2 := a_sq h
+  have ha2 := Six.a_mul_a_self h
   have hd' : h.a * d * (h.a * d) = 1 := by
     calc h.a * d * (h.a * d) = h.a * (d * h.a) * d := by group
       _ = h.a * (h.a * d) * d := by rw [hda]
@@ -106,7 +106,7 @@ theorem exists_conj_eq_mul {d : H} (hdV : d ∈ h.V) (hda : d * h.a = h.a * d) (
     rw [hdc]
     calc (k : H)⁻¹ * h.a * k * ((k : H)⁻¹ * h.a * k) = (k : H)⁻¹ * (h.a * h.a) * k := by group
       _ = 1 := by rw [ha2]; group
-  obtain ⟨n, hn⟩ := exists_zpow_conj_eq_of_odd hd' hdc2 (odd_orderOf_of_mem_oddCoreIn hcO)
+  obtain ⟨n, hn⟩ := exists_zpow_conj_eq_of_odd hd' hdc2 (SolMax.odd_orderOf_of_mem_oddCoreIn hcO)
   refine ⟨(k : H) * (cV : H) ^ n, mul_mem (h.K_le_V k.2) (zpow_mem cV.2 n), ?_⟩
   calc ((k : H) * (cV : H) ^ n)⁻¹ * h.a * ((k : H) * (cV : H) ^ n) =
       ((cV : H) ^ n)⁻¹ * ((k : H)⁻¹ * h.a * k) * (cV : H) ^ n := by group

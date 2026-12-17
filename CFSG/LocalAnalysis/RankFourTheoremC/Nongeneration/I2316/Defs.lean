@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,19 +25,6 @@ variable {K L : Type*} [Group K] [Group L]
 
 def transportPlane (ε : K ≃* L) (E : Subgroup (MulAut K)) : Subgroup (MulAut L) :=
   E.map (MulAut.congr ε).toMonoidHom
-
-theorem congr_apply_apply (ε : K ≃* L) (e : MulAut K) (l : L) :
-    (MulAut.congr ε e) l = ε (e (ε.symm l)) := rfl
-
-theorem congr_congr_symm (ε : K ≃* L) (e : MulAut L) :
-    MulAut.congr ε (MulAut.congr ε.symm e) = e := by
-  ext x
-  simp
-
-theorem congr_conj_apply (ε : K ≃* L) (g : K) :
-    MulAut.congr ε (MulAut.conj g) = MulAut.conj (ε g) := by
-  ext x
-  simp
 
 theorem transportPlane_isElemAbelian {p : ℕ} (ε : K ≃* L) {E : Subgroup (MulAut K)}
     (hE : IsElemAbelian p E) : IsElemAbelian p (transportPlane ε E) := by
@@ -61,7 +49,7 @@ theorem transportPlane_not_le_inner (ε : K ≃* L) {E : Subgroup (MulAut K)}
   refine ⟨ε.symm g, ?_⟩
   have h1 : MulAut.conj (ε (ε.symm g)) = MulAut.congr ε e := by
     rw [ε.apply_symm_apply]; exact hg
-  rw [← congr_conj_apply] at h1
+  rw [← congr_conj_eq] at h1
   exact (MulAut.congr ε).injective h1
 
 theorem transportPlane_fixedPts (ε : K ≃* L) (E : Subgroup (MulAut K)) :
@@ -73,7 +61,7 @@ theorem transportPlane_fixedPts (ε : K ≃* L) (E : Subgroup (MulAut K)) :
     · rintro rfl
       exact hne (map_one _)
     · apply ε.injective
-      simpa [congr_apply_apply] using hl
+      simpa [CFSG.congr_apply'] using hl
   · rintro ⟨k, ⟨e, he, hne, hk⟩, rfl⟩
     refine ⟨MulAut.congr ε e, ⟨e, he, rfl⟩, ?_, ?_⟩
     · intro h

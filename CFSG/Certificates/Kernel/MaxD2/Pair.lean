@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.MaxD2.Test
 public import Certificates.Data.Kernel.MaxD2.Pair
+import CFSG.Init.Prelude
 
 public section
 
@@ -28,7 +29,7 @@ theorem testK_spec' {n w np kw cnt : Nat} {PT T FS KS RB : Nat → Nat} {RP RPI 
   unfold testK at ht
   rw [PK.strictB_eq] at ht
   by_cases h1 : Nat.beq (Nat.land h 1) 1 = true
-  · have ht' := bif_t h1 ht
+  · have ht' := Raw.bIf_of_true h1 ht
     rw [PK.strictB_eq] at ht'
     obtain ⟨he, hq⟩ := band_e ht'
     exact ⟨fun _ => Nat.eq_of_beq_eq_true h1,
@@ -38,7 +39,7 @@ theorem testK_spec' {n w np kw cnt : Nat} {PT T FS KS RB : Nat → Nat} {RP RPI 
     have hne : Nat.land h 1 ≠ 1 := fun e => h1 (by rw [e]; rfl)
     refine ⟨fun ⟨e, he, hEq⟩ => absurd ?_ hne, fun e => absurd e hne⟩
     by_cases h2 : Nat.beq (Nat.land h 2) 0 = true
-    · have h3 := bif_t h2 ht'
+    · have h3 := Raw.bIf_of_true h2 ht'
       rw [PK.strictB_eq] at h3
       obtain ⟨hq, h3⟩ := band_e h3
       obtain ⟨h0, h1'⟩ := band_e h3

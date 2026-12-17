@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c10Env
 public import CFSG.Quasithin.EmptyFaithful.SzC4NdVMain
 public import CFSG.Quasithin.EmptyFaithful.SzC4NdDefs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,7 +28,7 @@ theorem Env4.rho_mem_autOn_iff (E : Env4 L S R Yp Y₁ Y₂ Vp) (l : ↥L) :
     E.ker_le ⟨l.2, (Setup.rho_eq_one_iff hLN l).1 h⟩
   constructor
   · intro hl
-    obtain ⟨g, hg, hgl⟩ := Setup.mem_autOn_iff.1 hl
+    obtain ⟨g, hg, hgl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hl
     have hgL : (g : G) ∈ L := hg.2
     have h1 : Setup.rho Vp L hLN ⟨g, hgL⟩ = Setup.rho Vp L hLN l := by rw [← hgl]; rfl
     have h2 : Setup.rho Vp L hLN (⟨g, hgL⟩⁻¹ * l) = 1 := by
@@ -37,7 +38,7 @@ theorem Env4.rho_mem_autOn_iff (E : Env4 L S R Yp Y₁ Y₂ Vp) (l : ↥L) :
     rw [h4]
     exact (S ⊓ L).mul_mem hg h3
   · intro hl
-    exact Setup.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, hl, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, hl, rfl⟩
 
 theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut ↥Vp)}
     {ψ : ↥P →* SLt 3} {q : ↥Vp}
@@ -78,7 +79,7 @@ theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut
   · intro s hs p hp
     have hsN : s ∈ Subgroup.normalizer (Vp : Set G) := E.S_N hs
     have hsp : s * p * s⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (E.S_L hs) p).mp (hPGL hp)
-    have hmem' : conjAct Vp ⟨s, hsN⟩ ∈ autOn S Vp := Setup.mem_autOn_iff.2 ⟨⟨s, hsN⟩, hs, rfl⟩
+    have hmem' : conjAct Vp ⟨s, hsN⟩ ∈ autOn S Vp := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s, hsN⟩, hs, rfl⟩
     have hp' : ρ ⟨p, hPGL hp⟩ ∈ P := (hmemPG ⟨p, hPGL hp⟩).1 hp
     have e : ρ ⟨s * p * s⁻¹, hsp⟩ =
         conjAct Vp ⟨s, hsN⟩ * ρ ⟨p, hPGL hp⟩ * (conjAct Vp ⟨s, hsN⟩)⁻¹ := by
@@ -93,7 +94,7 @@ theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut
       apply hXne
       refine le_antisymm hXL fun l hl => ?_
       have h1 : ρ ⟨l, hl⟩ ∈ autOn X Vp := h ▸ hρmem ⟨l, hl⟩
-      obtain ⟨x, hxX, hx⟩ := Setup.mem_autOn_iff.1 h1
+      obtain ⟨x, hxX, hx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 h1
       have hxL : (x : G) ∈ L := hXL hxX
       have h2 : ρ (⟨x, hxL⟩⁻¹ * ⟨l, hl⟩) = 1 := by
         have : ρ ⟨x, hxL⟩ = ρ ⟨l, hl⟩ := by rw [← hx]; rfl
@@ -105,12 +106,12 @@ theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut
     · intro φ' hφ'
       obtain ⟨l, rfl⟩ := hρΛ φ' (hPΛ hφ')
       have hlX : (l : G) ∈ X := hPX ((hmemPG l).2 hφ')
-      exact Setup.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, hlX, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hLN l.2⟩, hlX, rfl⟩
   · rcases hYP with h | h
     · refine Or.inl fun y hy => ?_
-      exact (hmemPG ⟨y, hYp₁ hy⟩).2 (h (Setup.mem_autOn_iff.2 ⟨⟨y, hLN (hYp₁ hy)⟩, hy, rfl⟩))
+      exact (hmemPG ⟨y, hYp₁ hy⟩).2 (h (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨y, hLN (hYp₁ hy)⟩, hy, rfl⟩))
     · refine Or.inr fun y hy => ?_
-      exact (hmemPG ⟨y, hYp₂ hy⟩).2 (h (Setup.mem_autOn_iff.2 ⟨⟨y, hLN (hYp₂ hy)⟩, hy, rfl⟩))
+      exact (hmemPG ⟨y, hYp₂ hy⟩).2 (h (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨y, hLN (hYp₂ hy)⟩, hy, rfl⟩))
   · intro t
     obtain ⟨p, hp⟩ := hψs t
     obtain ⟨l, hl⟩ := hρΛ p (hPΛ p.2)
@@ -127,7 +128,7 @@ theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut
     exact hq1 (Subtype.ext h)
   · intro a ha
     have h1 := congrArg Subtype.val (hqP (ρ ⟨a, hPGL ha⟩) ((hmemPG ⟨a, hPGL ha⟩).1 ha))
-    rw [hρconj, Setup.coe_conjAct_apply] at h1
+    rw [hρconj, F95gens_conjAct_apply] at h1
     exact h1
   · have hK : oTwoUpper P ≤ autOn (oTwoUpper PG) Vp := by
       refine (Subgroup.closure_le _).2 ?_
@@ -137,7 +138,7 @@ theorem msGat_of_msDataAt (E : Env4 L S R Yp Y₁ Y₂ Vp) {P : Subgroup (MulAut
       obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper PG hlPG
       have hmem : ρ l ^ 2 ^ k ∈ autOn (oTwoUpper PG) Vp := by
         rw [← map_pow]
-        exact Setup.mem_autOn_iff.2 ⟨⟨(l : G) ^ 2 ^ k, hLN (L.pow_mem l.2 _)⟩, hk, rfl⟩
+        exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨(l : G) ^ 2 ^ k, hLN (L.pow_mem l.2 _)⟩, hk, rfl⟩
       have hcop : Nat.Coprime (2 ^ k) (orderOf (ρ l)) :=
         Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
       exact (Subgroup.zpowers_le.2 hmem) (A4.mem_zpowers_pow_of_coprime hcop)

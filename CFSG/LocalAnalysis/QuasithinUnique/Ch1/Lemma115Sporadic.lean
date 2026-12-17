@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Families
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
 public import CFSG.Walter.Models
 public import CFSG.Walter.J1Props.Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +77,7 @@ theorem not_charTwo_centralizer_walterJ1
     have e1 : (MulAut.conj c⁻¹ : MulAut walterJ1) t = jankoHyp₀.t := by
       rw [MulAut.conj_apply, ← hc]
       group
-    rw [map_centralizer_singleton, e1]
+    rw [map_centralizer_singleton_eq, e1]
   rw [h2] at h1
   exact not_charTwo_centralizer_janko h1
 
@@ -87,7 +88,7 @@ theorem j1_involution_centralizer : ∀ (K : Type) [Group K] [Finite K],
   let ε : K ≃* walterJ1 := e.trans CFSG.Walter.walterJ1EquivNative.symm
   have h1 : CharTwo ((Subgroup.centralizer ({t} : Set K)).map ε.toMonoidHom) :=
     charTwo_map_mulEquiv ε hC
-  rw [map_centralizer_singleton] at h1
+  rw [map_centralizer_singleton_eq] at h1
   exact not_charTwo_centralizer_walterJ1 (t := ε t) (fun h => ht1 (ε.injective (by rw [h, map_one])))
     (by rw [← map_mul, ht2, map_one]) h1
 

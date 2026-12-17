@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section12Transport
 public import CFSG.GH74.Uniqueness.Section12BenderSub
 public import CFSG.GH74.Uniqueness.Bender.Embedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,15 +32,6 @@ theorem A2.eq_one_of_forall_commute
   rw [hc, mem_bot] at hvc
   exact hvc
 
-theorem A2.centralizer_ne_top
-    (S : ZDSetup X Z M) {v : X} (hv : v ≠ 1) :
-    centralizer ({v} : Set X) ≠ ⊤ := by
-  intro htop
-  apply hv
-  refine A2.eq_one_of_forall_commute S fun g => ?_
-  have hg : g ∈ centralizer ({v} : Set X) := htop ▸ mem_top g
-  exact mem_centralizer_singleton_iff.mp hg
-
 end Center
 
 section Odd
@@ -56,7 +49,7 @@ theorem A2.eq_of_inv_mul_mem_of_odd {G : Type} [Group G] {N : Subgroup G}
         _ = (a * a) * ((a⁻¹ * b) * (a⁻¹ * b)) := by group
     rw [hb, ha, one_mul] at h1
     exact h1.symm
-  have h1 := eq_one_of_mem_of_sq_eq_one hN hab hoo
+  have h1 := eq_one_of_mul_self_of_odd hN hab hoo
   rw [hbo, h1, mul_one]
 
 end Odd
@@ -74,11 +67,6 @@ theorem A2.center_le_of_benderSub (S : ZDSetup X Z M) {F : Subgroup X} {n i e : 
   have hxM : (x : X) ∈ M := S.prodDisc.centralizer_le_of_mem hz₀ hz₀M
     (mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hxz).symm)
   exact mem_subgroupOf.mpr (mem_inf.mpr ⟨hxM, x.2⟩)
-
-theorem A2.odd_card_center_of_benderSub {F : Subgroup X} {n i e : ℕ}
-    (hB : BenderSub Z M F n i e) : Odd (Nat.card (center ↥F)) := by
-  have h1 := odd_card_pPrimeCoreIn F
-  rwa [hB.core, card_map_of_injective F.subtype_injective] at h1
 
 theorem A2.mk_mem_normalizer_iff (S : ZDSetup X Z M) {F : Subgroup X} {n i e : ℕ}
     (hB : BenderSub Z M F n i e) {T : Sylow 2 (↥F ⧸ center ↥F)}
@@ -110,7 +98,7 @@ theorem A2.ncard_inter_of_benderSub
     rw [A2.mk_mem_normalizer_iff S hB hT g, mem_subgroupOf, mem_inf]
     exact ⟨fun h => ⟨h, g.2⟩, fun h => h.1⟩
   have hcount := Cor713.ncard_involutions_eq (QuotientGroup.mk' (center ↥F))
-    (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _) (A2.odd_card_center_of_benderSub hB)
+    (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _) (Cor166.benderSub_odd_card_center hB)
     (fun o ho g => (mem_center_iff.mp ho g).symm) hY
   have e1 : {k : ↥F ⧸ center ↥F | k ∈ normalizer ((T : Subgroup (↥F ⧸ center ↥F)) :
       Set (↥F ⧸ center ↥F)) ∧ orderOf k = 2} =
@@ -144,7 +132,7 @@ theorem A2.exists_conj_of_benderSub
     (hy : y ∈ Z ∩ ((F ⊓ M : Subgroup X) : Set X)) : ∃ g ∈ M ⊓ F, g⁻¹ * x * g = y := by
   obtain ⟨T, hT⟩ := hB.borel
   obtain ⟨t, hc⟩ := hB.bender.exists_benderCore T
-  have hodd := A2.odd_card_center_of_benderSub hB
+  have hodd := Cor166.benderSub_odd_card_center hB
   obtain ⟨hxZ, hxFM⟩ := hx
   obtain ⟨hxF, hxM⟩ := mem_inf.mp hxFM
   obtain ⟨hyZ, hyFM⟩ := hy
@@ -216,7 +204,7 @@ theorem ZDSetup.lemma123
   right
   have hLC : c.L ≤ centralizer ({v} : Set X) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hv y hy)
-  have hF : centralizer ({v} : Set X) ≠ ⊤ := A2.centralizer_ne_top S hv1
+  have hF : centralizer ({v} : Set X) ≠ ⊤ := ZDSetup.sec126_centralizer_singleton_ne_top S hv1
   have hFM : ¬ centralizer ({v} : Set X) ≤ M := fun hle => c.htM (hle (hLC c.t_mem_L))
   have hne : (Z ∩ ((centralizer ({v} : Set X) ⊓ M : Subgroup X) : Set X)).Nonempty :=
     ⟨c.z, c.hz, mem_inf.mpr ⟨hLC c.z_mem_L, c.hzM⟩⟩
@@ -275,7 +263,7 @@ theorem ZDSetup.lemma123
     have hcard : Nat.card (↥(cenHull Z v) ⧸ center ↥(cenHull Z v)) ≤ Nat.card ↥c.L := by
       rw [h.bender.card_eq, hB.bender.card_eq]
     have hsurj : Function.Surjective ι := (hιinj.bijective_of_nat_card_le hcard).2
-    have hodd := A2.odd_card_center_of_benderSub hB
+    have hodd := Cor166.benderSub_odd_card_center hB
     refine le_antisymm ((closure_le _).mpr ?_) hLv
     rintro s ⟨hsZ, hsC⟩
     have hsF : s ∈ cenHull Z v := subset_closure ⟨hsZ, hsC⟩
@@ -318,7 +306,7 @@ theorem ZDSetup.lemma123
     have haa1 : Subgroup.inclusion hLv l * Subgroup.inclusion hLv l = 1 := by
       rw [← map_mul, hll, map_one]
     rw [haa1, one_mul] at h1
-    have ho1 := eq_one_of_mem_of_sq_eq_one hodd hc h1
+    have ho1 := eq_one_of_mul_self_of_odd hodd hc h1
     have hsl : (⟨s, hsF⟩ : ↥(cenHull Z v)) = Subgroup.inclusion hLv l := by
       rw [hbo, ho1, mul_one]
     have hsl' : s = (l : X) := congrArg Subtype.val hsl

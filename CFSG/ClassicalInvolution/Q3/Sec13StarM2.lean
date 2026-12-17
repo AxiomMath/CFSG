@@ -23,11 +23,6 @@ private theorem add_two_lt_two_pow (n : ℕ) : n + 2 < 2 ^ (n / 2 + 2) := by
   omega
 
 omit [Finite G] in
-private theorem le_pCore_of_normal {N : Subgroup G} (hN : N.Normal) (hN2 : IsPGroup 2 N) :
-    N ≤ pCore 2 G :=
-  le_sSup (s := {K : Subgroup G | K.Normal ∧ IsPGroup 2 K}) ⟨hN, hN2⟩
-
-omit [Finite G] in
 private theorem conjSub_le_sup_of_mem {a : G} (ha : a ∈ pCore 2 G) (L : Subgroup G) :
     conjSub a L ≤ pCore 2 G ⊔ L := by
   intro x hx
@@ -57,12 +52,6 @@ private theorem exists_mul_ne {L : Subgroup G} (hL : L ∈ Ω) :
   push Not at hP
   obtain ⟨x, y, hxy⟩ := hP
   exact ⟨x, hPL.1 x.2, y, hPL.1 y.2, fun e => hxy (Subtype.ext e)⟩
-
-omit [Finite G] in
-private theorem mem_pCore_of_isUniqueInvolution {L : Subgroup G} (hL : L ∈ Ω) {z : G}
-    (hz : IsUniqueInvolution L z) : z ∈ pCore 2 G := by
-  obtain ⟨N, hN, hN2, hzN⟩ := h.thmD.inO2 L hL z hz
-  exact le_pCore_of_normal hN hN2 hzN
 
 private theorem commutes_of_le_of_isPGroup {L M : Subgroup G} (hL : L ∈ Ω) (hM : M ∈ Ω)
     (hne : L ≠ M) {P : Subgroup G} (hP : IsPGroup 2 P) (hLP : L ≤ P) (hMP : M ≤ P) :
@@ -137,7 +126,7 @@ private theorem two_pow_le_card_others {𝓟 : Finset (Subgroup G)}
   have h := c.hyp
   have hm : ∀ L ∈ 𝓟, L ∈ Ω ∧ L ≤ (S : Subgroup G) := fun L hL =>
     ⟨((h𝓟 L).1 hL).1, ((h𝓟 L).1 hL).2.1⟩
-  refine two_pow_le_card_iSup_inf pCore_normal (mem_pCore_of_isUniqueInvolution h c.hJ c.ht)
+  refine two_pow_le_card_iSup_inf pCore_normal (StarHyp.mem_pCore_of_isUniqueInvolution h c.hJ c.ht)
     c.ht.sq 𝓟 (fun L hL => card_eq_eight h (hm L hL).1)
     (fun L hL => exists_mul_ne h (hm L hL).1) (fun L hL => ?_)
     (fun L hL L' hL' hLL' => commutes_of_le_of_isPGroup h (hm L hL).1 (hm L' hL').1 hLL'
@@ -145,7 +134,7 @@ private theorem two_pow_le_card_others {𝓟 : Finset (Subgroup G)}
     (fun L hL => (h𝓟 _).2 (conjSub_mem_others c ((h𝓟 L).1 hL)))
     (fun L hL => c.conjSub_ne (c.mem_dstarComp_of_le (hm L hL).1 (hm L hL).2)) hne
   obtain ⟨z, hz⟩ := (h.thmD.hyp.omega1 L (hm L hL).1).1
-  exact ⟨z, hz, mem_pCore_of_isUniqueInvolution h (hm L hL).1 hz⟩
+  exact ⟨z, hz, StarHyp.mem_pCore_of_isUniqueInvolution h (hm L hL).1 hz⟩
 
 private theorem forall_mem_dstarComp {K₁ M₁ : Subgroup G}
     (hK₁ : K₁ ∈ Ω) (hK₁S : K₁ ≤ (S : Subgroup G)) (hK₁K : K₁ ≠ K) (hK₁t : K₁ ≠ conjSub t K)
@@ -166,7 +155,7 @@ private theorem forall_mem_dstarComp {K₁ M₁ : Subgroup G}
   · exact (h.false_of_aeIdent_three (fun L hL => (Generic.mem_centMembers.mp hL).1) I haK haK'
       hK₁a (ne_conjSub c) hK₁K.symm hK₁t.symm cKK' (hcomm c.hK hK₁ hK₁K.symm c.hKS hK₁S)
       (hcomm hK' hK₁ hK₁t.symm hK'S hK₁S)).elim
-  obtain ⟨x, hx, hxa⟩ := exists_inner_of_mem_sup hM₁ haM
+  obtain ⟨x, hx, hxa⟩ := S1916.exists_inner_of_mem_sup' hM₁ haM
   have hxa' : x * a = a * x := by
     have e := hxa x hx
     rw [mul_inv_cancel_right x x] at e

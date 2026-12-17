@@ -40,7 +40,7 @@ theorem V1_le_Uγ_of_solvable (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
   have hDU : D ≤ U := centralizerMod_le_left _ _ _
   have hidx : D.relIndex U = 2 := by
     have hU2 : IsPGroup 2 ↥(F8.Uγ S.V3 H (g : G)) :=
-      isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+      LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
     have h2 := HypF98.relIndex_eq_two_pow_mIdx
       (Y := F8.Dγ S.V3 (fsuV1 T V) H (g : G)) hU2
     rw [h1, pow_one] at h2

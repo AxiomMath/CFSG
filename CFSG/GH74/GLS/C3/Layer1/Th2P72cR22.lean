@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR21
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR13
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR16
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR6
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -77,14 +78,14 @@ theorem le_cSec_of_mem_cSec {u t : G} {L : Subgroup G}
       have h1 : Nat.card ↥(Y₁.subgroupOf L) = Nat.card ↥Y₁ :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : Y₁ ≤ L)).toEquiv
       rw [h1]
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({t} : Set G)))
+      exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({t} : Set G)))
         (Subgroup.card_dvd_of_le inf_le_right)
     have hcov : ∀ k : ↥L, ∃ l ∈ Λ.subgroupOf L, ∃ o ∈ pPrimeCore 2 ↥L, k = l * o := by
       intro k
       obtain ⟨l, hl, o, ho, hk⟩ := hΛ.cover k.1 k.2
       have hlL : l ∈ L := (hΛ.le hl).1
-      have hoL : o ∈ L := TwoThin.pPrimeCoreOf_le L ho
-      obtain ⟨hoJ', hoc⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+      have hoL : o ∈ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L ho
+      obtain ⟨hoJ', hoc⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
       refine ⟨⟨l, hlL⟩, Subgroup.mem_subgroupOf.2 hl, ⟨o, hoL⟩, hoc, Subtype.ext hk⟩
     have hnorm : ∀ l ∈ Λ.subgroupOf L, ∀ y ∈ Y₁.subgroupOf L, l * y * l⁻¹ ∈ Y₁.subgroupOf L := by
       intro l hl y hy
@@ -101,7 +102,7 @@ theorem le_cSec_of_mem_cSec {u t : G} {L : Subgroup G}
     intro g hg
     have hgL : g ∈ L := hg.1
     have : (⟨g, hgL⟩ : ↥L) ∈ pPrimeCore 2 ↥L := hle (Subgroup.mem_subgroupOf.2 hg)
-    exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hgL, this⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hgL, this⟩
   have hcomm : ∀ l ∈ Λ, ⁅l, a⁆ ∈ O := by
     intro l hl
     have hlL : l ∈ L := (hΛ.le hl).1
@@ -146,7 +147,7 @@ theorem row2_exists_a {t z : G} {A J : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hperf : Group.IsPerfect ↥J :=
     Subgroup.isPerfect_iff.mpr (C3.Layer1.Bk.perfect_of_isPCompIn hJc)
-  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 J)) := TwoThin.card_pPrimeCoreOf_odd J
+  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 J)) := Stage2.Signalizer.L52Two.odd_card_O J
   have hzO : z ∉ pPrimeCoreOf 2 J := by
     intro hzO
     have : Odd (orderOf z) := Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ hzO)
@@ -210,7 +211,7 @@ theorem row2_exists_vL (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_1
   have hv2 : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hBsq v hvB) hv1
   have hut : v * t = t * v := hBc v hvB t htB
   have hZt : Subgroup.zpowers a ≤ pPrimeCoreOf 2 (centralizer ({t} : Set G)) :=
-    Subgroup.zpowers_le.2 (pPrimeCoreOf_le_of_isPCompIn hJc haJ)
+    Subgroup.zpowers_le.2 (Bal.pPrimeCoreOf_le_of_pCompIn hJc haJ)
   have hZu : Subgroup.zpowers a ≤ centralizer ({v} : Set G) :=
     Subgroup.zpowers_le.2 (mem_centralizer_singleton_iff.2 (haV v hvV).symm)
   obtain ⟨L, hL, htN, hZN, htnot, hZnot'⟩ := exists_pComponent_of_Z ht2 hut hZt hZu hvnot
@@ -320,7 +321,7 @@ theorem row2_triple (hG : C3Hyp G) (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2
   have hEel : CFSG.IsElementaryAbelian 2 ↥E := isElementaryAbelian_le hpick.elem hEB
   have hE2' : pRank 2 ↥E = 2 :=
     le_antisymm (hstd.pRank_le_two_of_le_Q hG hL34 h102 hEQ) hE2
-  have hzel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hz2
+  have hzel := isElementaryAbelian_zpowers_of_orderOf_two hz2
   have hzP : Subgroup.zpowers z ≤ T ⊓ K := Subgroup.zpowers_le.2 hzK
   set A : Subgroup G := Subgroup.zpowers z ⊔ E with hA
   have hAel : CFSG.IsElementaryAbelian 2 ↥A := hcd.isElementaryAbelian_sup' hzel hEel hzP hEQ

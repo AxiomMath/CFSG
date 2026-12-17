@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBMain
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBPocket
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBArith
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10CorIIIBComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -31,7 +32,7 @@ theorem c3b_false_of_witness
     by_cases hp3 : p = 3
     · subst hp3
       exact hS.notChev3 ⟨τ, n, f, hadm, hmG⟩
-    · rcases c3b_lieModel_of_component hCL1 (c3b_center_eq_bot hnab) hp hp2 hadm hmG
+    · rcases c3b_lieModel_of_component hCL1 (center_eq_bot_of_nonabelian hnab) hp hp2 hadm hmG
           hS.involution hS.component with ⟨τ', n', f', hadm', hm'⟩ | h3
       · obtain ⟨-, hmul, hfac⟩ := hO _ τ' n' p f' hadm' hm'
         exact c3b_false_of_fOrder hadm' hp2 hp3 hmul hfac (c3b_card_quot_center_of_inF hS.inF)

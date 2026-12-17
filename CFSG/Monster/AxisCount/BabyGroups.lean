@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.AxisCount.SetupGroups
 public import CFSG.Monster.AxisCount.AxisFacts
 public import CFSG.Monster.B.TwoA.Triality.PermMain
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -98,8 +100,8 @@ theorem Cgen_inf_stabilizer_aStarMinus :
 
 theorem natCard_Cgen_eq_orbit_mul_Jstar :
     Nat.card Cgen = Nat.card (MulAction.orbit Cgen aStarMinus) * Nat.card Jstar := by
-  have h := card_orbit_mul_card_stabilizer (K := Cgen) aStarMinus
-  rw [natCard_stabilizer_subgroup, Cgen_inf_stabilizer_aStarMinus] at h
+  have h := card_orbit_mul_card_stabilizer (G := Cgen) aStarMinus
+  rw [card_stab, Cgen_inf_stabilizer_aStarMinus] at h
   exact h.symm
 
 @[expose] noncomputable def psiOn {H : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hH : H ≤ Gvis) :

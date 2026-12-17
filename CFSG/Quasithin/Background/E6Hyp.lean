@@ -39,12 +39,12 @@ theorem HypE61.hyp322 (h : HypE61 T M V) : E3.HypE322 T V :=
   ⟨h.isSylowIn_top, h.le, h.normal⟩
 
 theorem HypE61.isPGroup_V (h : HypE61 T M V) : IsPGroup 2 V :=
-  B2F.isPGroup_of_isElemAbelian h.isElemAbelian
+  G92.isPGroup_two_of_elem h.isElemAbelian
 
 theorem HypE61.le_inf_centralizer (h : HypE61 T M V) :
     V ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
   le_inf h.le fun _ hv => Subgroup.mem_centralizer_iff.2 fun _ hw =>
-    B2F.isElemAbelian_comm h.isElemAbelian hw hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian hw hv
 
 theorem HypE61.isPGroup_Q (h : HypE61 T M V) : IsPGroup 2 ↥(T ⊓ Subgroup.centralizer (V : Set G)) :=
   h.sylow.1.to_le inf_le_left
@@ -58,7 +58,7 @@ theorem HypE61.isUniqueM_of_le (h : HypE61 T M V) {X : Subgroup G} (hX1 : X ≠ 
       (M ⊓ Subgroup.normalizer (V : Set G)) ≤ Subgroup.normalizer (X : Set G)) :
     IsUniqueM (Subgroup.normalizer (X : Set G)) M := by
   have hloc : IsTwoLocal (Subgroup.normalizer (X : Set G)) := ⟨X, hX1, hX2, rfl⟩
-  obtain ⟨M', hM', hle'⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle'⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hMM' : M' = M := h.unique.2 M' ⟨hM', hle.trans hle'⟩
   subst hMM'
   exact ⟨⟨hM', hle'⟩, fun M'' hM'' => h.unique.2 M'' ⟨hM''.1, hle.trans hM''.2⟩⟩
@@ -119,3 +119,16 @@ end Consequences
 end E6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E6
+open CFSG.Open
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {V : Subgroup G}
+
+public theorem HypE61.charTwo_M (h : HypE61 T M V) : CharTwo M := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact h.qtke.2.1 M h.inM.1.1 ⟨h.sylow.1.toSylow h.sylow.2, h.inM.2⟩
+
+end CFSG.Quasithin.E6

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoNoTwoL28
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -153,7 +154,7 @@ theorem signalizerAutAt_linTwoEight {p : ℕ} {d : TauCeti.ValidLieTypeIndex} (h
     exact card_mulAut
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective_of_equiv ε
   set I : Subgroup (MulAut K) := (MulAut.conj : K →* MulAut K).range
-  have : I.Normal := L28Data.normal_range_conj K
+  have : I.Normal := normal_range_conj K
   have hIcard : Nat.card I = 504 := by
     rw [← hKcard]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
 import CFSG.LocalAnalysis.EvenBN.GMSK.TypeDetBender
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -132,7 +134,7 @@ theorem EvenTagDet.tag_eq_of_simple (hdet : EvenTagDet C t₀) {D : Type} [Group
     {n g : ℕ} (hadm : StatedLieAdmissible t n 2 g) (hD : LieModel D t n 2 g) : t = t₀ :=
   hdet (D ⧸ center D) t n g hC hadm
     (SeitzReduction.LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (SeitzReduction.F4Pilot.center_eq_bot_of_isQuasisimple hq hs) hD)
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs) hD)
 
 open CFSG.ComponentClassification in
 theorem EvenTagDet.false_of_isComponent_statedSp (hdet : EvenTagDet C t₀)
@@ -201,7 +203,7 @@ theorem EvenTagDet.false_of_isComponent_statedSp (hdet : EvenTagDet C t₀)
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   have hDs : IsSimpleGroup D := eD.isSimpleGroup
   have htt := hdet.tag_eq_of_simple hD.1 hDs hC hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX)
+    (LieModel.of_mulEquiv eD.symm hmX)
   subst htt
   rcases ht₀ with h | h <;> rcases ht with h' | h' <;> rw [h'] at h <;> exact absurd h (by decide)
 
@@ -212,7 +214,7 @@ theorem EvenTagDet.false_of_spFixedOrNoPComponent (hdet : EvenTagDet C t₀)
     (hD : IsComponent D) (hC : C (D ⧸ center D)) : False := by
   rcases h with ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · exact hdet.false_of_isComponent_statedSp ht₀ h64 hk hr Φ hD hC
-  · exact h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+  · exact h D (GH74.E2.isPComponent_two_of_component hD)
 
 theorem EvenTagDet.false_of_spFixedRankOrNoPComponent (hdet : EvenTagDet C t₀)
     (ht₀ : t₀ = .PSU ∨ t₀ = .twistedB2)
@@ -221,7 +223,7 @@ theorem EvenTagDet.false_of_spFixedRankOrNoPComponent (hdet : EvenTagDet C t₀)
     {D : Subgroup X} (hD : IsComponent D) (hC : C (D ⧸ center D)) : False := by
   rcases h with ⟨k, _, _, r, hk, hr, -, ⟨Φ⟩⟩ | h
   · exact hdet.false_of_isComponent_statedSp ht₀ h64 hk hr Φ hD hC
-  · exact h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+  · exact h D (GH74.E2.isPComponent_two_of_component hD)
 
 theorem EvenTagDet.false_of_omegaOuterFixed (hdet : EvenTagDet C t₀)
     (ht₀ : t₀ = .PSU ∨ t₀ = .twistedB2)
@@ -231,7 +233,7 @@ theorem EvenTagDet.false_of_omegaOuterFixed (hdet : EvenTagDet C t₀)
   rcases h with h | h
   · exact hdet.false_of_spFixedOrNoPComponent ht₀ h64 h hD hC
   · obtain ⟨t, n, f', ht, hadm, hmD⟩ :=
-      h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+      h D (GH74.E2.isPComponent_two_of_component hD)
     have htt := hdet.tag_eq_of_simple hD.1
       (SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_POmega ht hmD) hC hadm hmD
     subst htt
@@ -254,7 +256,7 @@ theorem EvenTagDet.evenOuterFamilyOf_POmega (hdet : EvenTagDet C t₀)
 
 theorem two_pow_six_dvd_card_of_lieModel_PSU3 {X : Type} [Group X] {f : ℕ}
     (h : LieModel X .PSU 3 2 f) : 2 ^ 6 ∣ Nat.card X := by
-  have hf := two_le_of_lieModel_PSU3 h
+  have hf := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   rw [card_eq_ordTwistedA_of_lieModel_PSU3 h]
   obtain ⟨hdvd, -, -⟩ :=
     SeitzReduction.UnitaryPilot.ordTwistedA_two_pow_bounds (n := 2) le_rfl (by omega : 1 ≤ f)
@@ -269,12 +271,12 @@ theorem evenOuterFamilyOf_PSL_U3 (f : ℕ) :
     EvenOuterFamilyOf (fun X _ => LieModel X .PSU 3 2 f) (fun S _ => LieModel S .PSL 3 2 (2 * f))
       .PSL := by
   intro S _ _ _ _ n e hadm hmS σ hσ hout D hD hDm
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases SeitzReduction.UnitaryPilot.psl_outer_fixed_even hadm hmS σ hσ hout with
     h | ⟨he, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, -⟩ := h D hDp
     exact absurd ((evenTagDet_U3 f).tag_eq_of_simple hD.1
-      (SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD) (by decide)
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD) (by decide)
   · obtain ⟨hadm', hmD⟩ := h D hDp
     obtain ⟨-, hnm, hef⟩ := SeitzReduction.UnitaryPilot.sumTypeDet_of_simple su3EvenTypeDet hD.1
       (SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_PSU hmD) hDm hadm' hmD
@@ -295,7 +297,7 @@ theorem evenOuterFamilyOf_PSp_U3 (f : ℕ) {R : (X : Type) → [Group X] → Pro
   · have hDtop := SeitzReduction.F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     exact absurd ((evenTagDet_U3 f).tag_eq_of_simple hD.1 eD.isSimpleGroup hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)) (by decide)
+      (LieModel.of_mulEquiv eD.symm hLie)) (by decide)
 
 theorem no_su3_component_of_excInput {τ : StatedLieTag}
     (h : SeitzReduction.F4Pilot.EvenOuterFamilyExcInput τ) {S : Type} [Group S] [Finite S]
@@ -303,7 +305,7 @@ theorem no_su3_component_of_excInput {τ : StatedLieTag}
     (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {f : ℕ}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hDm : LieModel (D ⧸ center D) .PSU 3 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
@@ -311,10 +313,10 @@ theorem no_su3_component_of_excInput {τ : StatedLieTag}
   let E : D ⧸ Open.fusionZStar D ≃* D ⧸ center D := QuotientGroup.quotientMulEquivOfEq hZ
   rcases hX with ⟨τ', e', hτ', hadm', hm'⟩ | hU
   · obtain ⟨rfl, -, -⟩ := su3EvenTypeDet (D ⧸ center D) f τ' 0 e' hDm hadm'
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      (LieModel.of_mulEquiv E hm')
     exact hτ' (by decide)
   · have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide] at h1
     have h64 := two_pow_six_dvd_card_of_lieModel_PSU3 hDm
     rw [h1] at h64
@@ -363,7 +365,7 @@ theorem psp_outer_fixed_rank_two {J : Type} [Group J] {n e : ℕ}
     have hβ2 : MulAut.congr eJ α * MulAut.congr eJ α = 1 := by
       rw [← sq, ← hβ, pow_orderOf_eq_one]
     have hβo : MulAut.congr eJ α ∉ inner (StatedProj (StatedSp n K)) := by
-      rw [FixedFourGroup.congr_mem_inner_iff]
+      rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
       exact hαo
     have hmem : MulAut.congr eJ α ∈ spSemilinearAutGroup n K := by
       rw [(SymplecticHigher.automorphism_generation (K := K) hn3).1]
@@ -409,7 +411,7 @@ theorem evenOuterFamilyExcNoSzInput_G2 :
     by_contra h
     interval_cases f <;> norm_num at hq
   have hu : UntwistedChevalleyModel K .G2 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -417,7 +419,7 @@ theorem evenOuterFamilyExcNoSzInput_G2 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, ⟨Φ⟩⟩ := even_G2_outer_fixed hf2 hF β hβ2 hβo
   have : Finite (ModGL .G2 k) := finite_modGL
@@ -437,7 +439,7 @@ theorem evenOuterFamilyExcNoSzInput_G2 :
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
       (((P.equivMapOfInjective Ψ.toMonoidHom Ψ.injective).trans
         (MulEquiv.subgroupCongr hPeq)).trans (commutatorSubtypeEquiv (adjointGroup .G2 k)))
-    exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv E.symm hL)
+    exact Or.inr (LieModel.of_mulEquiv E.symm hL)
   · have := (ExcSelector.adjointGroup_G2_even he' hk he2).1
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple_equiv Ψ hP
     exact Or.inl ⟨.G2, e', by decide, by decide, lieModel_G2_of_mulEquiv he2 hk E⟩
@@ -447,7 +449,7 @@ theorem evenOuterFamilyExcNoSzInput_F4 :
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .F4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -457,7 +459,7 @@ theorem evenOuterFamilyExcNoSzInput_F4 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF
@@ -484,7 +486,7 @@ theorem evenOuterFamilyExcNoSzInput_E6 :
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hu
   have : Finite (ModGL .E6 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -492,7 +494,7 @@ theorem evenOuterFamilyExcNoSzInput_E6 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E6 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   rcases EvenExc.even_E6_outer_lieModel_exact hf hF β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
     with h | ⟨e', -, he', h | h⟩
@@ -505,7 +507,7 @@ theorem evenOuterFamilyExcNoSzInput_twistedE6 :
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -514,7 +516,7 @@ theorem evenOuterFamilyExcNoSzInput_twistedE6 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact Or.inl ⟨.F4, f, by decide, by decide,
     even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP⟩
@@ -527,9 +529,9 @@ theorem evenOuterFamilyExcNoSzInput_E7_E8
       (t = .E7 ∧ τ = .E7 ∨ t = .E8 ∧ τ = .E8) ∧ UntwistedChevalleyModel K τ (2 ^ f) := by
     rcases ht with rfl | rfl
     · exact ⟨.E7, Or.inl rfl, Or.inl ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
     · exact ⟨.E8, Or.inr rfl, Or.inr ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hu
   have : Finite (ModGL τ F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -537,7 +539,7 @@ theorem evenOuterFamilyExcNoSzInput_E7_E8
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup τ F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, hs, ⟨Φ⟩⟩ := even_E7_E8_outer_fixed hτ hf hF β hβ2 hβo
   have : Finite (ModGL τ k) := finite_modGL
@@ -552,7 +554,7 @@ theorem evenOuterFamilyExcNoSzInput_trialityD4 :
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.D4.tag M) := finite_modGL
@@ -561,7 +563,7 @@ theorem evenOuterFamilyExcNoSzInput_trialityD4 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', hadm', hL⟩ :=
     even_triality_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -580,17 +582,17 @@ theorem szTypeDet_of_simple {D : Type} [Group D] (hq : IsQuasisimple D) (hs : Is
     t = .twistedB2 ∧ n = 0 ∧ f' = f :=
   szEvenTypeDet (D ⧸ center D) f t n f' hDm hadm
     (SeitzReduction.LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (SeitzReduction.F4Pilot.center_eq_bot_of_isQuasisimple hq hs) hD)
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs) hD)
 
 theorem evenOuterFamilyOf_PSL_Sz (f : ℕ) {R : (X : Type) → [Group X] → Prop} :
     EvenOuterFamilyOf (fun X _ => LieModel X .twistedB2 0 2 f) R .PSL := by
   intro S _ _ _ _ n e hadm hmS σ hσ hout D hD hDm
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases SeitzReduction.UnitaryPilot.psl_outer_fixed_even hadm hmS σ hσ hout with
     h | ⟨-, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, -⟩ := h D hDp
     exact absurd ((evenTagDet_Sz f).tag_eq_of_simple hD.1
-      (SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD) (by decide)
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD) (by decide)
   · obtain ⟨hadm', hmD⟩ := h D hDp
     exact absurd ((evenTagDet_Sz f).tag_eq_of_simple hD.1
       (SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_PSU hmD) hDm hadm' hmD) (by decide)
@@ -608,7 +610,7 @@ theorem evenOuterFamilyOf_PSp_Sz (f : ℕ) :
   · have hDtop := SeitzReduction.F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     obtain ⟨-, -, hef⟩ := szTypeDet_of_simple hD.1 eD.isSimpleGroup hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)
+      (LieModel.of_mulEquiv eD.symm hLie)
     subst hef
     exact hmS
 
@@ -617,7 +619,7 @@ theorem no_sz_component_of_excNoSzInput {τ : StatedLieTag} (h : EvenOuterFamily
     (hmS : LieModel S τ n 2 e) {σ : MulAut S} (hσ : orderOf σ = 2)
     (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {f : ℕ} {D : Subgroup (fixedSubgroup σ)}
     (hD : IsComponent D) (hDm : LieModel (D ⧸ center D) .twistedB2 0 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1

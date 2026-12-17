@@ -26,7 +26,7 @@ theorem orth_family_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.No
       (∃ n, 4 ≤ n ∧ LieModel W .POmegaPlus n p f) ∨
       (∃ n, 5 ≤ n ∧ LieModel W .POmegaMinus n p f)) : False := by
   classical
-  have hLCW := LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1)
+  have hLCW := Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1)
     inf_le_right
   rcases hW with ⟨n, hn, hM⟩ | ⟨n, hn, hM⟩ | ⟨n, hn, hM⟩
   · have h := statedClassicalModel_of_lieModel hM (by simp [chevalleyExceptionalTags])

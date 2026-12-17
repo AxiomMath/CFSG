@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5CentA
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -129,37 +130,17 @@ theorem nonempty_oTwoQuot_ch615 {P : Type*} [Group P] [Finite P] (ρ : P →* SL
     ((QuotientGroup.quotientKerEquivOfSurjective ρ hρs).trans
       CFSG.QuasithinUnique.Setup.Lift.sl2F2EquivPerm3)⟩
 
-theorem relIndex_sup_eq_relIndex_inf_ch615 {N B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (N : Set G)) : B.relIndex (N ⊔ B) = (N ⊓ B).relIndex N := by
-  have h1 : (B ⊓ N).relIndex B * B.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left le_sup_right
-  have h2 : (B ⊓ N).relIndex N * N.relIndex (N ⊔ B) = (B ⊓ N).relIndex (N ⊔ B) :=
-    Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_left
-  have h3 : N.relIndex (N ⊔ B) = (B ⊓ N).relIndex B := by
-    rw [sup_comm, A4.relIndex_sup_eq_of_le_normalizer' hB]
-    exact (Subgroup.inf_relIndex_left B N).symm
-  have h4 : 0 < (B ⊓ N).relIndex B :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((B ⊓ N).subgroupOf B)))
-  have h5 : B.relIndex (N ⊔ B) = (B ⊓ N).relIndex N := by
-    refine Nat.eq_of_mul_eq_mul_left h4 ?_
-    rw [h1, ← h2, h3, mul_comm]
-  rw [h5, inf_comm]
-
 theorem isSylowTwoOf_sup_ch615 {K B S : Subgroup G} (hBS : B ≤ S) (hS2 : IsPGroup 2 S)
     (hSK : S ≤ Subgroup.normalizer (K : Set G)) (hB : IsSylowTwoOf B (K ⊔ B)) :
     IsSylowTwoOf S (K ⊔ S) := by
   refine ⟨le_sup_right, hS2, ?_⟩
   show ¬ 2 ∣ S.relIndex (K ⊔ S)
-  rw [relIndex_sup_eq_relIndex_inf_ch615 hSK]
+  rw [burnsideF429_relIndex_sup hSK]
   have h2 : ¬ 2 ∣ B.relIndex (K ⊔ B) := hB.2.2
-  rw [relIndex_sup_eq_relIndex_inf_ch615 (hBS.trans hSK)] at h2
+  rw [burnsideF429_relIndex_sup (hBS.trans hSK)] at h2
   have h3 : (K ⊓ B).relIndex (K ⊓ S) * (K ⊓ S).relIndex K = (K ⊓ B).relIndex K :=
     Subgroup.relIndex_mul_relIndex _ _ _ (inf_le_inf_left K hBS) inf_le_left
   intro hd
   exact h2 (h3 ▸ Dvd.dvd.mul_left hd _)
-
-omit [Finite G] in
-theorem charTwo_of_le_ch615 {Y P : Subgroup G} (hYP : Y ≤ P) (hP : CharTwo P)
-    (hR : pCoreOf 2 P ≤ Y) : CharTwo Y := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hP hYP hR
 
 end CFSG.Quasithin.H13

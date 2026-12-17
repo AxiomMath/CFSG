@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialDimensionBoundLeTwoMulModuleRank
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.HalfExponentBoundLeExtraspecialWidth
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 namespace Section5
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem uc58_bern (j : ℕ) : 2 * j + 1 ≤ 3 ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [pow_succ]; omega
 
 private theorem uc58_arith (p n m M dO : ℕ) (hp : 3 ≤ p) (hd : 2 ≤ dO) (hm : 2 ≤ m)
     (hn : 2 ^ (m - 1) ≤ n) (h1 : p ^ (n - 1) * (p - 1) * dO ≤ 2 * M) (h2 : M ≤ 2 * m + 1) :
@@ -27,7 +23,7 @@ private theorem uc58_arith (p n m M dO : ℕ) (hp : 3 ≤ p) (hd : 2 ≤ dO) (hm
   simp only [Nat.add_sub_cancel] at h1
   have hj : m - 1 ≤ j := by omega
   have hpj : 3 ^ j ≤ p ^ j := Nat.pow_le_pow_left hp j
-  have hb := uc58_bern j
+  have hb := three_pow_ge j
   have h3 : 2 ≤ p - 1 := by omega
   have hA : 2 * 3 ^ j ≤ p ^ j * (p - 1) := by
     calc 2 * 3 ^ j = 3 ^ j * 2 := by ring

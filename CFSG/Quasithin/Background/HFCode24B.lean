@@ -57,7 +57,7 @@ theorem code24_h1607
     (hAc : Nat.card A = 2 ^ (2 * s)) (hYc : Nat.card Y = 3) (hAY : ⁅A, Y⁆ = A) :
     rkIdx (fixV (A ⊔ Y)) ≠ 2 * (s + 1) := by
   have hle : rkIdx (fixV A) ≤ rkIdx (fixV (A ⊔ Y)) :=
-    rkIdx_le_rkIdx_of_le fun v hv x hx => hv x (le_sup_left (a := A) hx)
+    Quasithin.rkIdx_anti fun v hv x hx => hv x (le_sup_left (a := A) hx)
   rcases hs with rfl | rfl
   · have h7 := code24_seven_le_rkIdx_E16 hLM h hAM hAe hAc
     omega

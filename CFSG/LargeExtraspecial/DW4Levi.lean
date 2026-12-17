@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW4Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,19 +14,6 @@ open Subgroup Module QuadraticMap
 open scoped IsMulCommutative
 
 variable {X : Type*} [Group X] [Finite X] {T : Setting X}
-
-theorem mem_normalizer_of_conj_mem {U : Subgroup X} {g : X} (h : ∀ u ∈ U, g * u * g⁻¹ ∈ U) :
-    g ∈ normalizer (U : Set X) := by
-  refine mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  let f : U → U := fun u => ⟨g * u * g⁻¹, h u u.2⟩
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (by
-    have := congrArg Subtype.val hab
-    simpa [f] using this)
-  obtain ⟨u, hu⟩ := Finite.surjective_of_injective hf ⟨_, hx⟩
-  have : (u : X) = x := by
-    have := congrArg Subtype.val hu
-    simpa [f] using this
-  exact this ▸ u.2
 
 theorem IsZCompl.map_conj {W : Submodule (ZMod 2) T.Qt}
     (hW : ∀ m : T.M, ∀ w ∈ W, ((T.ρ m : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W) {U : Subgroup X}
@@ -134,8 +122,8 @@ theorem exists_mul_mem_normalizer {U₀ U₀' : Subgroup X} (hU₀ : IsZCompl U�
     ∃ ν ∈ T.QG, ν * m ∈ normalizer (U₀ : Set X) ∧ ν * m ∈ normalizer (U₀' : Set X) := by
   obtain ⟨ν₂, hν₂, h₂⟩ := H.exists_conj_mem (hU₀.map_conj H.inv₁ hm) hU₀
   obtain ⟨ν₁, hν₁, h₁⟩ := H.symm.exists_conj_mem (hU₀'.map_conj H.inv₂ hm) hU₀'
-  refine ⟨ν₁ * ν₂, T.QG.mul_mem hν₁.1 hν₂.1, mem_normalizer_of_conj_mem fun u hu => ?_,
-    mem_normalizer_of_conj_mem fun w hw => ?_⟩
+  refine ⟨ν₁ * ν₂, T.QG.mul_mem hν₁.1 hν₂.1, mem_normalizer_of_forall fun u hu => ?_,
+    mem_normalizer_of_forall fun w hw => ?_⟩
   · have h1 : ν₂ * (m * u * m⁻¹) * ν₂⁻¹ ∈ U₀ := h₂ _ ⟨u, hu, rfl⟩
     have e : ν₁ * ν₂ * m * u * (ν₁ * ν₂ * m)⁻¹ =
         ν₁ * (ν₂ * (m * u * m⁻¹) * ν₂⁻¹) * ν₁⁻¹ := by group

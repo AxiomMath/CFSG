@@ -12,6 +12,12 @@ import CFSG.FeitThompson.Representations.ChiefActionKernelNormalQuotientLayers
 import CFSG.FeitThompson.Representations.AbelianizationLayerUniformCoherent
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -84,21 +90,6 @@ theorem eq_bot_U_iff_of_isLocalKappaSetup {M K U K' U' : Subgroup G}
     natCard_U_eq_of_isLocalKappaSetup h h']
 
 omit [Finite G] in
-theorem inf_subgroupOf (A B Y : Subgroup G) :
-    (A ⊓ B).subgroupOf Y = A.subgroupOf Y ⊓ B.subgroupOf Y := by
-  ext z; simp [Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
-theorem subgroupOf_ne_bot {A B : Subgroup G} (hAB : A ≤ B) (hA : A ≠ ⊥) : A.subgroupOf B ≠ ⊥ := by
-  rw [Ne, Subgroup.subgroupOf_eq_bot]
-  exact fun h => hA (disjoint_self.1 (h.mono_right hAB))
-
-omit [Finite G] in
-theorem exponent_subgroupOf {A B : Subgroup G} (hAB : A ≤ B) :
-    Monoid.exponent ↥(A.subgroupOf B) = Monoid.exponent ↥A :=
-  Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAB)
-
-omit [Finite G] in
 theorem centralizer_singleton_subgroupOf (Y : Subgroup G) {y : G} (hy : y ∈ Y) :
     (Subgroup.centralizer ({y} : Set G)).subgroupOf Y
       = Subgroup.centralizer ({(⟨y, hy⟩ : ↥Y)} : Set ↥Y) := by
@@ -139,10 +130,6 @@ private theorem normal_subgroupOf_subgroupOf {D E E₁ : Subgroup G} (hE₁E : E
   exact h.conj_mem (⟨((n : ↥D) : G), hE₁E hn⟩ : ↥E) hn ⟨((g : ↥D) : G), g.2⟩
 
 omit [Finite G] in
-private theorem subgroupOf_hallCoreIn (M : Subgroup G) : (hallCoreIn M).subgroupOf M = hallCore ↥M :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-
-omit [Finite G] in
 theorem hallCoreIn_bot : hallCoreIn (⊥ : Subgroup G) = ⊥ := by
   rw [hallCoreIn_eq, Subgroup.eq_bot_of_subsingleton (hallCore ↥(⊥ : Subgroup G)),
     Subgroup.map_bot]
@@ -151,15 +138,10 @@ noncomputable def hallCoreMulEquiv (M : Subgroup G) : ↥(hallCore ↥M) ≃* �
   (hallCore ↥M).equivMapOfInjective M.subtype M.subtype_injective
 
 omit [Finite G] in
-theorem natCard_hallCoreIn (M : Subgroup G) :
-    Nat.card ↥(hallCoreIn M) = Nat.card ↥(hallCore ↥M) :=
-  (Nat.card_congr (hallCoreMulEquiv M).toEquiv).symm
-
-omit [Finite G] in
 theorem isMulCommutative_hallCoreIn_iff (M : Subgroup G) :
     IsMulCommutative ↥(hallCoreIn M) ↔ IsMulCommutative ↥(hallCore ↥M) :=
-  ⟨fun _ => isMulCommutative_of_mulEquiv (hallCoreMulEquiv M),
-   fun _ => isMulCommutative_of_mulEquiv (hallCoreMulEquiv M).symm⟩
+  ⟨fun _ => isMulComm_of_mulEquiv (hallCoreMulEquiv M),
+   fun _ => isMulComm_of_mulEquiv (hallCoreMulEquiv M).symm⟩
 
 omit [Finite G] in
 theorem isCyclic_hallCoreIn_iff (M : Subgroup G) :
@@ -226,7 +208,7 @@ theorem isFrobeniusType_subgroupOf {D H E : Subgroup G} (hHD : H ≤ D) (hED : E
   case exists_abelian_normal =>
     refine ⟨E₁.subgroupOf D, Subgroup.subgroupOf_mono D hE₁E,
       normal_subgroupOf_subgroupOf hE₁E hE₁norm,
-      isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hE₁E.trans hED)), ?_⟩
+      isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (hE₁E.trans hED)), ?_⟩
     intro h hh hh1
     rw [← hHhall, Subgroup.mem_subgroupOf] at hh
     intro x hx
@@ -296,10 +278,10 @@ theorem natCard_commutator_mul_natCard {M K : Subgroup G}
     (hdisjK : Disjoint (⁅M, M⁆ : Subgroup G) K) :
     Nat.card ↥(⁅M, M⁆ : Subgroup G) * Nat.card ↥K = Nat.card ↥M := by
   have hnorm : K ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_self (hKM.trans Subgroup.le_normalizer)
+    RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (hKM.trans Subgroup.le_normalizer)
   have hset : ((⁅M, M⁆ : Subgroup G) : Set G) * (K : Set G) = (M : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm, hsupK]
-  have hkey := natCard_mul_mul_natCard_inf (⁅M, M⁆ : Subgroup G) K
+  have hkey := card_setMul_mul_card_inf (⁅M, M⁆ : Subgroup G) K
   rw [hdisjK.eq_bot, Subgroup.card_bot, mul_one,
     show Nat.card ↥(((⁅M, M⁆ : Subgroup G) : Set G) * (K : Set G)) = Nat.card ↥M from
       Nat.card_congr (Equiv.cast (congrArg (fun s : Set G => {x // x ∈ s}) hset))] at hkey
@@ -406,10 +388,10 @@ theorem isMulCommutativeQuotient_iff_of_complement {S H E : Subgroup G} (hHS : H
   · rintro ⟨hn, hq⟩
     have := hn
     have := hq
-    exact isMulCommutative_of_mulEquiv e.symm
+    exact isMulComm_of_mulEquiv e.symm
   · intro hq
     have := hq
-    exact ⟨hnorm, isMulCommutative_of_mulEquiv e⟩
+    exact ⟨hnorm, isMulComm_of_mulEquiv e⟩
 
 variable {M : Subgroup G}
 
@@ -447,7 +429,7 @@ theorem not_isTypeI_of_isWitnessedPConfiguration {E W₁ W₂ : Subgroup G}
   have hbot : hallCore ↥M ⊓ Subgroup.centralizer ((K : Set ↥M)) = ⊥ :=
     inf_centralizer_eq_bot_of_exponent_eq coprime_natCard_index_hallCore
       hfrob.sup_eq_top hfrob.inf_eq_bot hE₀E hexp hfree
-      (subgroupOf_ne_bot hc.le_M_W₁ hc.ne_bot_W₁)
+      (subgroupOf_ne_bot_of_le hc.le_M_W₁ hc.ne_bot_W₁)
       (by rw [show K.index = W₁.relIndex M from rfl, hcardK]; exact hc.hall_W₁) hKH
   obtain ⟨w, hw⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hc.ne_bot_W₂
   have hwM : (w : G) ∈ M := hc.le_M_W₂ w.2
@@ -559,15 +541,15 @@ theorem structure_data_of_ne_bot (h₃ : Statements.FBG_local_nilpotent_hall_cor
   refine ⟨hsupSU, hSU, hsupK, ?_⟩
   have hcardM := natCard_eq_of_isLocalKappaSetup h
   have hcardMM : Nat.card ↥(⁅M, M⁆ : Subgroup G) = Nat.card ↥(sigmaCore M) * Nat.card ↥U := by
-    have hc := natCard_mul_mul_natCard_inf (sigmaCore M) U
+    have hc := card_setMul_mul_card_inf (sigmaCore M) U
     rw [hSU, Subgroup.card_bot, mul_one] at hc
     rw [← hc]
     exact Nat.card_congr (Equiv.cast (congrArg (fun s : Set G => {x // x ∈ s}) hMM))
   have hnorm : K ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_self (h.le_M_K.trans Subgroup.le_normalizer)
+    RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (h.le_M_K.trans Subgroup.le_normalizer)
   have hset : ((⁅M, M⁆ : Subgroup G) : Set G) * (K : Set G) = (M : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm, hsupK]
-  have hkey := natCard_mul_mul_natCard_inf (⁅M, M⁆ : Subgroup G) K
+  have hkey := card_setMul_mul_card_inf (⁅M, M⁆ : Subgroup G) K
   rw [show Nat.card ↥(((⁅M, M⁆ : Subgroup G) : Set G) * (K : Set G)) = Nat.card ↥M from
     Nat.card_congr (Equiv.cast (congrArg (fun s : Set G => {x // x ∈ s}) hset))] at hkey
   rw [disjoint_iff, ← Subgroup.card_eq_one]
@@ -671,7 +653,7 @@ theorem isTypeI_of_eq_bot_K (h₂ : Statements.FBG_local_inertia_and_exponent_co
     rw [← hinf]
     exact le_inf (by rw [hc]; exact h.le_M_U) le_rfl
   have hfrob : IsFrobeniusType ↥M (U.subgroupOf M) :=
-    isFrobeniusType_subgroupOf (hallCoreIn_le M) h.le_M_U (subgroupOf_hallCoreIn M)
+    isFrobeniusType_subgroupOf (hallCoreIn_le M) h.le_M_U (subgroupOf_hallCoreIn_eq M)
       hHbot.ne' hHM hsup hinf hU₁U hU₁norm hU₁comm
       (fun x hx hx1 => by
         have := hU₁cent x hx hx1; rwa [centralizerWithinElem_eq] at this)
@@ -720,7 +702,7 @@ theorem isFrobeniusType_commutator
     refine hU (le_bot_iff.1 ?_)
     rw [← hinf]
     exact le_inf (by rw [hc]; exact hUMM) le_rfl
-  exact isFrobeniusType_subgroupOf hHMMle hUMM (hHMM ▸ subgroupOf_hallCoreIn _)
+  exact isFrobeniusType_subgroupOf hHMMle hUMM (hHMM ▸ subgroupOf_hallCoreIn_eq _)
     hHbot.ne' hne hsup hinf hU₁U hU₁norm hU₁comm
     (fun x hx hx1 => by have := hU₁cent x hx hx1; rwa [centralizerWithinElem_eq] at this)
     hU₀U hexp
@@ -753,13 +735,6 @@ theorem sigmaCore_eq_commutator_of_eq_bot_U
   rw [hU, sup_bot_eq] at hsupSU
   exact hsupSU
 
-omit [Finite G] in
-theorem le_normalizer_bot (K : Subgroup G) : K ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro k _
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp
-
 theorem isTypeV_of_eq_bot_U (h₃ : Statements.FBG_local_nilpotent_hall_core.{u})
     (h₄ : Statements.FBG_local_p_core_centralizer.{u})
     (h₆ : Statements.FBG_local_p_trivial_U_alternative.{u})
@@ -770,7 +745,7 @@ theorem isTypeV_of_eq_bot_U (h₃ : Statements.FBG_local_nilpotent_hall_core.{u}
   have hsup : hallCoreIn M ⊔ (⊥ : Subgroup G) = (⁅M, M⁆ : Subgroup G) := by
     rw [sup_bot_eq, hHS, hSM]
   have hpc := isWitnessedPConfiguration_of_isLocalKappaSetup h₃ h₄ h₈ hamb h hK bot_le
-    (le_normalizer_bot K) hsup (inf_bot_eq _)
+    (le_normalizer_bot_subgroup K) hsup (inf_bot_eq _)
   rcases h₆ G hamb M K U h hK hU hHS with hti | ⟨r, hr, hcyc, hdvd⟩ | ⟨r, hr, hcyc, hcard, hdvd⟩
   · exact IsTypeV.of_isTIWithNormalizer hpc (by rwa [hallCoreSharp_eq_sharp_hallCoreIn])
   · exact IsTypeV.of_dvd_sub_one hpc (by rwa [← natCard_hallCoreIn M])
@@ -803,7 +778,7 @@ theorem natCard_hallCoreIn_mul_natCard_E {M E : Subgroup G}
   have hset : ((hallCoreIn M : Subgroup G) : Set G) * (E : Set G)
       = ((⁅M, M⁆ : Subgroup G) : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm, hsupE]
-  have hkey := natCard_mul_mul_natCard_inf (hallCoreIn M) E
+  have hkey := card_setMul_mul_card_inf (hallCoreIn M) E
   rw [hdisjE, Subgroup.card_bot, mul_one,
     show Nat.card ↥(((hallCoreIn M : Subgroup G) : Set G) * (E : Set G))
         = Nat.card ↥(⁅M, M⁆ : Subgroup G) from
@@ -827,7 +802,7 @@ theorem coprime_natCard_relIndex_E {M K E : Subgroup G} (hEM : E ≤ M) (hKM : K
   refine Nat.Coprime.mul_right ?_ ?_
   · have hcop : (Nat.card ↥(hallCoreIn M)).Coprime ((hallCoreIn M).relIndex M) := by
       have h2 := coprime_natCard_index_hallCore (X := ↥M)
-      rwa [← natCard_hallCoreIn M, ← subgroupOf_hallCoreIn M, index_subgroupOf] at h2
+      rwa [← natCard_hallCoreIn M, ← subgroupOf_hallCoreIn_eq M, index_subgroupOf] at h2
     refine (Nat.Coprime.coprime_dvd_right ?_ hcop).symm
     have h1 := Subgroup.card_mul_index ((hallCoreIn M).subgroupOf M)
     rw [natCard_subgroupOf (hallCoreIn_le M), index_subgroupOf] at h1
@@ -990,7 +965,7 @@ theorem exists_localTypes (h₁ : Statements.FBG_kappa_complement_structure.{u})
   · exact ⟨3, hc⟩
   · exact ⟨4, hc⟩
 
-private theorem FBG_five_type_local_classification_aux
+public theorem FBG_five_type_local_classification_aux
     (h₁ : Statements.FBG_kappa_complement_structure.{u})
     (h₂ : Statements.FBG_local_inertia_and_exponent_complement.{u})
     (h₃ : Statements.FBG_local_nilpotent_hall_core.{u})
@@ -1005,18 +980,6 @@ private theorem FBG_five_type_local_classification_aux
     localTypes_iff_of_isLocalKappaSetup h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ hamb h⟩
   obtain ⟨i, hi⟩ := exists_localTypes h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ hamb hM
   exact ⟨i, hi, fun j hj => localTypes_unique (hamb.isSolvable M hM.1) hj hi⟩
-
-theorem FBG_five_type_local_classification
-    (h₁ : Statements.FBG_kappa_complement_structure.{u})
-    (h₂ : Statements.FBG_local_inertia_and_exponent_complement.{u})
-    (h₃ : Statements.FBG_local_nilpotent_hall_core.{u})
-    (h₄ : Statements.FBG_local_p_core_centralizer.{u})
-    (h₅ : Statements.FBG_local_p_nontrivial_U_case.{u})
-    (h₆ : Statements.FBG_local_p_trivial_U_alternative.{u})
-    (h₇ : Statements.FBG_local_type_I_alternative.{u})
-    (h₈ : Statements.FBG_paired_local_geometry.{u}) :
-    Statements.FBG_five_type_local_classification.{u} :=
-  FBG_five_type_local_classification_aux h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
 
 end Proofs
 

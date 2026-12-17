@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.PosLiftGen
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -171,16 +173,6 @@ theorem pairDiag_rev {c : Fin n} (hc : c ≠ Fin.rev c) (l : Fˣ) :
   ⟨(transferPair hσ he i f l).1 * (transferPair hσ he j f l).1,
     (transferPair hσ he i f l).2.mul (transferPair hσ he j f l).2⟩
 
-omit [Field F] in
-theorem exists_ne_four (hn : 5 ≤ n) (a b c d : Fin n) :
-    ∃ g : Fin n, g ≠ a ∧ g ≠ b ∧ g ≠ c ∧ g ≠ d := by
-  classical
-  obtain ⟨g, -, hg⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := {a, b, c, d}) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact lt_of_le_of_lt Finset.card_le_four (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hg
-  exact ⟨g, hg.1, hg.2.1, hg.2.2.1, hg.2.2.2⟩
-
 theorem units_ne_map_inv_of_norm_ne_one {μ : Fˣ} (hμ : σ (μ : F) * μ ≠ 1) :
     μ ≠ (Units.map (σ : F →* F) μ)⁻¹ := by
   intro h
@@ -189,9 +181,6 @@ theorem units_ne_map_inv_of_norm_ne_one {μ : Fˣ} (hμ : σ (μ : F) * μ ≠ 1
   simp only [Units.val_inv_eq_inv_val, Units.coe_map, MonoidHom.coe_ofClass] at h1
   rw [mul_comm]
   exact (mul_eq_one_iff_eq_inv₀ (by simp)).2 h1
-
-theorem neg_one_units_ne_one (hneg : (-1 : F) ≠ 1) : (-1 : Fˣ) ≠ 1 := fun h =>
-  hneg (by simpa using congrArg (fun v : Fˣ => (v : F)) h)
 
 theorem negPair_sep (he : Even n) (hneg : (-1 : F) ≠ 1) {i j k l : Fin n} (hik : i ≠ k)
     (hik' : i ≠ Fin.rev k) (hjk : j ≠ k) (hjk' : j ≠ Fin.rev k) (hlk : l ≠ k)
@@ -234,10 +223,6 @@ theorem doublePair_of_right (he : Even n) {i j f s : Fin n} (h1 : s ≠ i) (h2 :
 omit [Field F] in
 theorem ne_rev_of_ne_rev {i k : Fin n} (h : k ≠ Fin.rev i) : i ≠ Fin.rev k :=
   fun e => h (by rw [e, Fin.rev_rev])
-
-omit [Field F] in
-theorem rev_ne_rev_of_ne {i j : Fin n} (h : i ≠ j) : Fin.rev i ≠ Fin.rev j :=
-  fun e => h (Fin.rev_injective e)
 
 theorem doublePair_sep (he : Even n) {μ : Fˣ} (hμ : σ (μ : F) * μ ≠ 1) {i j f k l : Fin n}
     (hij : i ≠ j) (hij' : j ≠ Fin.rev i) (hif : f ≠ i) (hif' : f ≠ Fin.rev i) (hjf : f ≠ j)
@@ -568,7 +553,7 @@ theorem su_three_exists_section_of_pKernel (he : Even n) (hn : 6 ≤ n) {E : Typ
   · exact Or.inl h
   right
   intro t c
-  rw [PosLift.commute_of_rev_sep hcen (hspec a ha).1 (hspec a ha).2.1 (hspec b hb).2.1 hxy hu1
+  rw [RootLift.commute_lifts hcen (hspec a ha).1 (hspec a ha).2.1 (hspec b hb).2.1 hxy hu1
     (fun s => (hspec a ha).2.2.2 u _ (TorusLift.map_lift hπ _) s)
     (fun s => by rw [(hspec b hb).2.2.2 u _ (TorusLift.map_lift hπ _) s, hu2, one_mul]) t c,
     mul_inv_cancel_right]

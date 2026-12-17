@@ -142,7 +142,7 @@ theorem dvd_exponent_of_dvd_outer_G2 (q : TauCeti.PrimePower)
   · obtain ⟨-, Θ, -, hs, hker, -⟩ :=
       odd_F4_and_nonexceptional_G2_automorphism_normal_form q.prime_p hp2
         q.exponent_pos K hK .G2 (Or.inr ⟨rfl, h3⟩)
-    rw [card_outer_eq_of_surj Θ hs hker, card_ringEquiv_eq q.prime_p q.exponent_pos hK] at hout
+    rw [card_outer_eq_of_surj Θ hs hker, RankThree.PartTwo.Sec4.card_ringAut_eq q.prime_p q.exponent_pos hK] at hout
     exact hout
 
 end KDRank3FieldAux

@@ -16,15 +16,15 @@ section Perm
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem apply_mem_support_of_commute {σ τ : Perm α} (h : σ * τ = τ * σ) {x : α}
-    (hx : x ∈ τ.support) : σ x ∈ τ.support := by
-  rw [mem_support] at hx ⊢
+    (hx : x ∈ τ.supportFinset) : σ x ∈ τ.supportFinset := by
+  rw [mem_supportFinset_iff] at hx ⊢
   intro h'
   apply hx
   apply σ.injective
   rw [← Perm.mul_apply, h, Perm.mul_apply, h']
 
 theorem five_le_card_support_of_orderOf {σ : Perm α} (h : orderOf σ = 5) :
-    5 ≤ σ.support.card := by
+    5 ≤ σ.supportFinset.card := by
   have h1 : σ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at h
@@ -80,8 +80,8 @@ theorem fix_of_commute_viaEmbeddingHom {m N : ℕ} (hm : 5 ≤ m) (ι : Fin m �
     have hnd : [ι i, ι a, ι b].Nodup := by
       simp [ι.injective.eq_iff, hia, hib, hab]
     have h1 := apply_mem_support_of_commute hc (x := ι i)
-      (by rw [support_swap_mul_swap hnd]; simp)
-    rw [support_swap_mul_swap hnd] at h1
+      (by rw [supportFinset_swap_mul_swap hnd]; simp)
+    rw [supportFinset_swap_mul_swap hnd] at h1
     simpa using h1
   obtain ⟨a, b, c, d, hia, hib, hic, hid, hab, hac, had, hbc, hbd, hcd⟩ := exists_four_ne hm i
   have h1 := key a b hia hib hab
@@ -118,14 +118,14 @@ theorem fix_of_mem_centralizer {π : alternatingGroup (Fin (n + 4))}
   exact h1
 
 theorem card_support_le_four_of_mem_centralizer {π : alternatingGroup (Fin (n + 4))}
-    (hπ : Φ π ∈ centralizer (A : Set G)) : (π : Perm (Fin (n + 4))).support.card ≤ 4 := by
-  have hsub : (π : Perm (Fin (n + 4))).support ⊆ Finset.univ.map (Fin.natAddEmb n) := by
+    (hπ : Φ π ∈ centralizer (A : Set G)) : (π : Perm (Fin (n + 4))).supportFinset.card ≤ 4 := by
+  have hsub : (π : Perm (Fin (n + 4))).supportFinset ⊆ Finset.univ.map (Fin.natAddEmb n) := by
     intro x hx
     rw [Finset.mem_map]
     by_cases hxn : (x : ℕ) < n
     · exfalso
       have h1 := s.fix_of_mem_centralizer hπ ⟨x, hxn⟩
-      rw [mem_support] at hx
+      rw [mem_supportFinset_iff] at hx
       apply hx
       have h2 : (Fin.castLEEmb (by omega : n ≤ n + 4) ⟨x, hxn⟩ : Fin (n + 4)) = x :=
         Fin.ext (by simp)
@@ -134,7 +134,7 @@ theorem card_support_le_four_of_mem_centralizer {π : alternatingGroup (Fin (n +
     · refine ⟨⟨(x : ℕ) - n, by omega⟩, Finset.mem_univ _, Fin.ext ?_⟩
       simp only [Fin.natAddEmb_apply, Fin.val_natAdd]
       omega
-  calc (π : Perm (Fin (n + 4))).support.card ≤ (Finset.univ.map (Fin.natAddEmb n)).card :=
+  calc (π : Perm (Fin (n + 4))).supportFinset.card ≤ (Finset.univ.map (Fin.natAddEmb n)).card :=
         Finset.card_le_card hsub
     _ = 4 := by rw [Finset.card_map, Finset.card_univ, Fintype.card_fin]
 

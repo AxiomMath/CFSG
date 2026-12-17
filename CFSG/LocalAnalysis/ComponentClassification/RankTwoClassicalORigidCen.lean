@@ -45,6 +45,7 @@ variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι�
 variable (K) in
 @[expose] def oN₀ : Matrix ι ι K := single (ox oe 1) (oy oe 0) 1 + single (ox oe 0) (oy oe 1) 1
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_apply (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (c d : ι₂ ⊕ (Fin 2 ⊕ Fin 2)) : oblk oe Y X (oe c) (oe d) = fromBlocks Y 0 0 X c d := by
   simp [oblk, coe_reindexAlgEquiv, reindex_apply]

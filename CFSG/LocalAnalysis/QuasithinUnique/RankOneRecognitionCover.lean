@@ -11,6 +11,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Models
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,9 +23,6 @@ open scoped MatrixGroups
 section Ambient
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_subgroupOf {U H : Subgroup G} (hU : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hU H
 
 theorem stronglyClosed_subgroupOf {H S U : Subgroup G} {S' : Sylow 2 H}
     (hS' : (S' : Subgroup H).map H.subtype = S)
@@ -153,13 +151,6 @@ noncomputable def mulEquivOfCenterEqBot {L X : Type*} [Group L] [Group X]
     (h : Subgroup.center L = ⊥) (e : L ⧸ Subgroup.center L ≃* X) : L ≃* X :=
   QuotientGroup.quotientBot.symm.trans ((QuotientGroup.quotientMulEquivOfEq h.symm).trans e)
 
-theorem fusionIsBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : fusionIsBenderGroup X) : fusionIsBenderGroup Y := by
-  rcases h with ⟨f, hf, ⟨m⟩⟩ | ⟨f, hf, ⟨m⟩⟩ | ⟨a, ha, ⟨m⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans m⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans m⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans m⟩⟩)
-
 theorem fusionIsBenderGroup_of_center_eq_bot {L : Type*} [Group L]
     (h : Subgroup.center L = ⊥) (hmodel : fusionIsBenderGroup (L ⧸ Subgroup.center L)) :
     fusionIsBenderGroup L :=
@@ -167,11 +158,6 @@ theorem fusionIsBenderGroup_of_center_eq_bot {L : Type*} [Group L]
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq h.symm)).symm hmodel
 
 universe u
-
-theorem ker_comp_centerQuotient {L X : Type*} [Group L] [Group X]
-    (e : L ⧸ Subgroup.center L ≃* X) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).ker = Subgroup.center L := by
-  rw [MonoidHom.ker_comp_of_injective _ _ e.injective, QuotientGroup.ker_mk']
 
 theorem linear_center_eq_bot_of_noncentral_sylow_centralizer {L : Type u} [Group L] [Finite L]
     [Group.IsPerfect L] (hp : IsPGroup 2 (Subgroup.center L)) {f : ℕ} (hf : 2 ≤ f)
@@ -183,7 +169,7 @@ theorem linear_center_eq_bot_of_noncentral_sylow_centralizer {L : Type u} [Group
   let eJ := e.trans (CFSG.ShultStronglyClosedTI.glaSL2EquivNative f hf hcard).symm
   let η := eJ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
   have hsurj : Function.Surjective η := eJ.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : η.ker = Subgroup.center L := ker_comp_centerQuotient eJ
+  have hker : η.ker = Subgroup.center L := ker_comp_mk'_center eJ
   have hcentral : η.ker ≤ Subgroup.center L := hker.le
   have hp' : IsPGroup 2 η.ker := hker.symm ▸ hp
   by_cases hfour : f = 2
@@ -209,7 +195,7 @@ theorem suzuki_center_eq_bot_of_noncentral_sylow_centralizer {L : Type u} [Group
     Subgroup.center L = ⊥ := by
   let η := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
   have hsurj : Function.Surjective η := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : η.ker = Subgroup.center L := ker_comp_centerQuotient e
+  have hker : η.ker = Subgroup.center L := ker_comp_mk'_center e
   by_contra hne
   have hcen := (CFSG.ShultStronglyClosedTI.suzukiCover_native_nontrivial_Sylow_centralizer a ha η
     hsurj hker.le (hker.symm ▸ hp) (hker ▸ hne)).1 P

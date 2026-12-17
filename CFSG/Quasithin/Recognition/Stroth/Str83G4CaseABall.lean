@@ -52,7 +52,7 @@ theorem caseA_commute_Z {k : ℕ} (hb : caseABoundAt L1 L2 S k) {β β' : f112Ga
     (hx : x ∈ caseAZ β) (hy : y ∈ caseAZ β') : Commute x y := by
   have hxQ : x ∈ CosetGeom.Qy β' := hb β β' hβ h hx
   have hyC : y ∈ centerOf (CosetGeom.Qy β') :=
-    CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (CosetGeom.Qy β') hy
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (CosetGeom.Qy β') hy
   have hycent : y ∈ Subgroup.centralizer
       (CosetGeom.Qy β' : Set (f112Amalgam L1 L2 S).Ghat) :=
     (Subgroup.mem_inf.mp hyC).2

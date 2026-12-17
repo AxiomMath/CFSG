@@ -150,7 +150,7 @@ theorem ggSecFiveCompatLeviInput_of_kgPos
       k i₁ ũ hS
   unfold GGCompatPresented
   exact ⟨t', n', f', ψL, hadm', hrk', hker', hrange',
-    Pi.single i₁ 1, single_mem_roots i₁, Pi.single k 1, single_mem_roots k, u, hmatch⟩
+    Pi.single i₁ 1, AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i₁, Pi.single k 1, AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem k, u, hmatch⟩
 
 
 end CFSG.StandardType

@@ -22,7 +22,7 @@ variable {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
 
 theorem not_psl32_of_l2Odd (h2 : Comp12626L2Odd) (hQ : Vol2Native.SQTKHypCat Q)
     (h : Conf12626 K L P T v) : ¬ StatedClassicalModel ↥K .PSL 3 2 1 := fun hK => by
-  have h7 := Vol2Native.statedClassicalModel_psl_two_seven_of_three_two hK
+  have h7 := StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hK
   have := (h2 Q K L P T v hQ h 7 1 (by norm_num) (by norm_num) (Or.inl rfl) h7).1
   omega
 

@@ -44,6 +44,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -145,15 +146,15 @@ theorem exists_fixed_of_odd_card_of_involution [Fintype Ω] {σ : Perm Ω} (hσ 
     ext x
     change σ (σ (x : Ω)) = (x : Ω)
     exact hσ' x
-  have hsupp : σS.support = Finset.univ := by
+  have hsupp : σS.supportFinset = Finset.univ := by
     ext x
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     constructor
     · intro _; exact Finset.mem_univ x
     · intro _ hx
       exact h x.1 x.2 (congrArg Subtype.val hx)
   have hdvd : 2 ∣ S.card := by
-    have h := Perm.two_dvd_card_support hσS2
+    have h := Perm.two_dvd_card_supportFinset hσS2
     rwa [hsupp, Finset.card_univ, Fintype.card_coe] at h
   exact hodd.not_two_dvd_nat hdvd
 
@@ -399,9 +400,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
     (h6 : 6 ≤ Fintype.card Ω) {σ : Perm Ω} (hσ : ∀ x, σ (σ x) = x)
     (hfix : ∀ x y, σ x = x → σ y = y → x = y) {G Y : Subgroup (Perm Ω)}
     (hAG : alternatingGroup Ω ≤ G) (hYG : Y ≤ G) {S : Finset Ω} (hS : S.card = 4)
-    (hSσ : ∀ x ∈ S, σ x ∈ S) (hSY : ∀ g : Perm Ω, g.IsThreeCycle → g.support ⊆ S → g ∈ Y)
+    (hSσ : ∀ x ∈ S, σ x ∈ S) (hSY : ∀ g : Perm Ω, g.IsThreeCycle → g.supportFinset ⊆ S → g ∈ Y)
     (hRY : ∀ ω, σ ω = ω → ∃ R : Finset Ω, ω ∈ R ∧ R.card = 3 ∧
-      ∀ g : Perm Ω, g.IsThreeCycle → g.support ⊆ R → g ∈ Y) :
+      ∀ g : Perm Ω, g.IsThreeCycle → g.supportFinset ⊆ R → g ∈ Y) :
     Y ⊔ (Subgroup.centralizer {σ} ⊓ G) = G := by
   classical
   set C : Subgroup (Perm Ω) := Subgroup.centralizer ({σ} : Set (Perm Ω)) ⊓ G with hC
@@ -479,7 +480,7 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
     exact ⟨hab, hasb⟩
   have hunion : ∀ x y : Ω, σ x ≠ x → σ y ≠ y → x ≠ y → x ≠ σ y →
       ∀ g : Perm Ω, g.IsThreeCycle →
-        g.support ⊆ ({x, σ x} : Finset Ω) ∪ {y, σ y} → g ∈ H := by
+        g.supportFinset ⊆ ({x, σ x} : Finset Ω) ∪ {y, σ y} → g ∈ H := by
     intro x y hx hy hxy hxsy g hg hgsupp
     obtain ⟨τ, hτcent, hτsign, hτmap⟩ :=
       exists_pairingSwap_image_union hσ ha hb hab hasb hx hy hxy hxsy
@@ -494,9 +495,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
       dsimp [g']
       rw [hcyc]
       exact hg
-    have hsupp' : g'.support ⊆ S := by
-      have hmap : g'.support = Finset.image (⇑τ⁻¹) g.support := by
-        have h := Equiv.Perm.support_conj (σ := τ⁻¹) (τ := g)
+    have hsupp' : g'.supportFinset ⊆ S := by
+      have hmap : g'.supportFinset = Finset.image (⇑τ⁻¹) g.supportFinset := by
+        have h := Equiv.Perm.supportFinset_conj (σ := τ⁻¹) (τ := g)
         simpa [g', Finset.map_eq_image] using h
       rw [hmap]
       intro z hz
@@ -548,9 +549,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
     have hzσz : z ≠ σ z := hz.symm
     have hcc_cyc : (swap x y * swap y (σ x)).IsThreeCycle :=
       CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hxy hx.symm hyσx
-    have hcc_supp : (swap x y * swap y (σ x)).support ⊆
+    have hcc_supp : (swap x y * swap y (σ x)).supportFinset ⊆
         ({x, σ x} : Finset Ω) ∪ {y, σ y} := by
-      rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hxy hx.symm hyσx]
+      rw [support_swap_mul_swap_of_ne hxy hx.symm hyσx]
       intro t ht
       simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union] at ht ⊢
       rcases ht with rfl | rfl | rfl
@@ -561,9 +562,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
       hunion x y hx hy hxy hxσy _ hcc_cyc hcc_supp
     have hhh_cyc : (swap (σ x) z * swap z (σ z)).IsThreeCycle :=
       CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hσxz hσxσz hzσz
-    have hhh_supp : (swap (σ x) z * swap z (σ z)).support ⊆
+    have hhh_supp : (swap (σ x) z * swap z (σ z)).supportFinset ⊆
         ({x, σ x} : Finset Ω) ∪ {z, σ z} := by
-      rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hσxz hσxσz hzσz]
+      rw [support_swap_mul_swap_of_ne hσxz hσxσz hzσz]
       intro t ht
       simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union] at ht ⊢
       rcases ht with rfl | rfl | rfl
@@ -608,9 +609,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
       have hxzσ : x ≠ σ z := fun h => hyz (by rw [← hσxy, h, hσ z])
       have hcyc : (swap x y * swap y z).IsThreeCycle :=
         CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hxy hxz hyz
-      have hsupp : (swap x y * swap y z).support ⊆
+      have hsupp : (swap x y * swap y z).supportFinset ⊆
           ({x, σ x} : Finset Ω) ∪ {z, σ z} := by
-        rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hxy hxz hyz]
+        rw [support_swap_mul_swap_of_ne hxy hxz hyz]
         intro t ht
         simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union] at ht ⊢
         rcases ht with rfl | rfl | rfl
@@ -626,9 +627,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
         have hxyσ : x ≠ σ y := fun h => hxy_pair (Or.inl (by rw [h, hσ y]))
         have hcyc : (swap x y * swap y z).IsThreeCycle :=
           CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hxy hxz hyz
-        have hsupp : (swap x y * swap y z).support ⊆
+        have hsupp : (swap x y * swap y z).supportFinset ⊆
             ({x, σ x} : Finset Ω) ∪ {y, σ y} := by
-          rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hxy hxz hyz]
+          rw [support_swap_mul_swap_of_ne hxy hxz hyz]
           intro t ht
           simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union] at ht ⊢
           rcases ht with rfl | rfl | rfl
@@ -644,9 +645,9 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
           have hxyσ : x ≠ σ y := fun h => hxz (by rw [h, hσyz])
           have hcyc : (swap x y * swap y z).IsThreeCycle :=
             CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hxy hxz hyz
-          have hsupp : (swap x y * swap y z).support ⊆
+          have hsupp : (swap x y * swap y z).supportFinset ⊆
               ({x, σ x} : Finset Ω) ∪ {y, σ y} := by
-            rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hxy hxz hyz]
+            rw [support_swap_mul_swap_of_ne hxy hxz hyz]
             intro t ht
             simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union] at ht ⊢
             rcases ht with rfl | rfl | rfl
@@ -668,16 +669,16 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
             exact ⟨hyz.symm, fun h => hyz_pair (Or.inl h.symm)⟩
           exact hthree x y z hx hy hz hPxy hPxz hPyz
   have hnonfixed : ∀ g : Perm Ω, g.IsThreeCycle →
-      (∀ z ∈ g.support, σ z ≠ z) → g ∈ H := by
+      (∀ z ∈ g.supportFinset, σ z ≠ z) → g ∈ H := by
     intro g hg hgnf
-    have hgcard : g.support.card = 3 := card_support_eq_three_iff.mpr hg
+    have hgcard : g.supportFinset.card = 3 := card_supportFinset_eq_three_iff.mpr hg
     obtain ⟨x, y, z, hxy, hxz, hyz, hsupp⟩ := Finset.card_eq_three.mp hgcard
     have hx : σ x ≠ x := hgnf x (by rw [hsupp]; simp)
     have hy : σ y ≠ y := hgnf y (by rw [hsupp]; simp)
     have hz : σ z ≠ z := hgnf z (by rw [hsupp]; simp)
     rcases CFSG.AlternatingAutomorphism.eq_or_eq_inv_of_support_eq
       (CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hxy hxz hyz) hg
-      (by rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hxy hxz hyz, hsupp])
+      (by rw [support_swap_mul_swap_of_ne hxy hxz hyz, hsupp])
       with h | h
     · rw [h]
       exact hswapmem x y z hx hy hz hxy hxz hyz
@@ -712,7 +713,7 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
         exact hc
       · intro z hz
         by_contra hzf
-        exact (Perm.mem_support.mp hz) (Perm.ofSubtype_apply_of_not_mem c (by simpa using hzf))
+        exact (Perm.mem_supportFinset_iff.mp hz) (Perm.ofSubtype_apply_of_not_mem c (by simpa using hzf))
     exact (Subgroup.closure_le H).mpr (by rintro _ ⟨c, hc, rfl⟩; exact hsub c hc) hmap
   have hfixed : ∀ ω : Ω, σ ω = ω → ∀ u v : Ω, u ≠ v → σ u ≠ u → σ v ≠ v →
       swap ω u * swap u v ∈ H := by
@@ -737,8 +738,8 @@ theorem sup_centralizer_eq_of_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq
     have hωs : ω ≠ s := hsω.symm
     have hc0_cyc : (swap ω r * swap r s).IsThreeCycle :=
       CFSG.AGLEmbedding.isThreeCycle_swap_mul_swap hωr hωs hrs
-    have hc0_supp : (swap ω r * swap r s).support ⊆ R := by
-      rw [CFSG.AGLEmbedding.support_swap_mul_swap_of_ne hωr hωs hrs]
+    have hc0_supp : (swap ω r * swap r s).supportFinset ⊆ R := by
+      rw [support_swap_mul_swap_of_ne hωr hωs hrs]
       intro t ht
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl

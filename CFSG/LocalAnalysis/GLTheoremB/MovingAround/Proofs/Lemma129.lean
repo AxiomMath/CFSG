@@ -1,19 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GL83PartI.I_33
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
-
-theorem lemma129_of_printed (h : Lemma129PrintedStatement) : Lemma129Statement := by
-  intro G _ _ m p B M E A N D hcex
-  obtain ⟨K, hK, hcase⟩ := h hcex
-  refine ⟨K, hK.1, hK.2.1, hK.2.2.1, hK.2.2.2, ?_⟩
-  rcases hcase with ⟨h3, h5, hA, hAK, -⟩ | ⟨hb, hdata⟩
-  · exact Or.inl ⟨h3, h5, hA, hAK⟩
-  · obtain ⟨D, _, _, e, F, hF, -, a, ha, hA, -⟩ := hdata
-    exact Or.inr ⟨hb, F, hF, a, ha, hA⟩
 
 namespace Lemma129
 
@@ -66,22 +63,11 @@ section Basics
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_eq_pow_pRank {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E) :
-    Nat.card E = p ^ CFSG.Open.pRank p E := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hE.isPGroup
-  have h1 : n ≤ CFSG.Open.pRank p E := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hE hn
-  obtain ⟨F, hFE, -, hF⟩ := CFSG.SectionRank.exists_pRank hp.one_lt E
-  have h2 : Nat.card F ≤ Nat.card E := Subgroup.card_le_of_le hFE
-  rw [hF, hn] at h2
-  have h3 : CFSG.Open.pRank p E ≤ n := (pow_le_pow_iff_right₀ hp.one_lt).1 h2
-  rw [hn, le_antisymm h1 h3]
-
 theorem pRank_le_pRank_add_one {p : ℕ} (hp : p.Prime) {A F : Subgroup G} (hA : IsElemAbelian p A)
     (hFA : F ≤ A) (hidx : (F.subgroupOf A).index ≤ p) : CFSG.Open.pRank p A ≤ CFSG.Open.pRank p F + 1 := by
   have hF : IsElemAbelian p F := hA.mono hFA
-  have h1 := card_eq_pow_pRank hp hA
-  have h2 := card_eq_pow_pRank hp hF
+  have h1 := Claims1116.card_eq_pow_pRank' hp hA
+  have h2 := Claims1116.card_eq_pow_pRank' hp hF
   have h3 : Nat.card A = Nat.card F * (F.subgroupOf A).index := by
     have := Subgroup.card_mul_index (F.subgroupOf A)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFA).toEquiv] at this
@@ -130,7 +116,7 @@ theorem A_le_N (h : Cex127 G m p B M E A N D) : A ≤ N := by
   refine le_trans ?_ h.hD
   intro a ha
   have hc : ∀ x ∈ D, ∀ b ∈ A, b * x * b⁻¹ = x := fun x hx b hb => by
-    have := elemAbelian_comm (A_el h) hb (h.plane.1 hx)
+    have := StandardType.a8nr_comm_of_mem (A_el h) hb (h.plane.1 hx)
     rw [this]; group
   rw [Subgroup.mem_normalizer_iff]
   intro d
@@ -157,11 +143,6 @@ structure IsMinS (M N A S : Subgroup G) : Prop where
   min : ∀ T : Subgroup G, T ≤ pCoreOf 2 M → A ≤ Subgroup.normalizer (T : Set G) →
     ¬ T ≤ pCoreOf 2 N → Nat.card S ≤ Nat.card T
 
-omit [Finite G] in
-theorem A_le_normalizer_pCoreOf_two {M A : Subgroup G} (hA : A ≤ M) :
-    A ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := fun _a ha =>
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (hA ha)
-
 theorem exists_minS (h : Cex127 G m p B M E A N D) : ∃ S, IsMinS M N A S := by
   classical
   obtain ⟨S, ⟨hS1, hS2, hS3⟩, hSmin⟩ := Set.exists_min_image
@@ -181,37 +162,6 @@ theorem not_dvd_card_S (h : Cex127 G m p B M E A N D) {S : Subgroup G} (hS : S �
   have := (Nat.Prime.dvd_of_dvd_pow hp hd)
   exact ne_two_of h ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this)
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {A H : Subgroup G}
-    (h : ∀ a ∈ A, ∀ x ∈ H, a * x * a⁻¹ ∈ H) : A ≤ Subgroup.normalizer (H : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h a ha y hy, fun hy => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hy
-  have e : a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y := by group
-  rwa [e] at this
-
-omit [Finite G] in
-theorem normalizer_inf_centralizer {p : ℕ} {A S B' : Subgroup G} (hA : IsElemAbelian p A)
-    (hB' : B' ≤ A) (hSA : A ≤ Subgroup.normalizer (S : Set G)) :
-    A ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer (B' : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun a ha x hx => ?_
-  refine ⟨(Subgroup.mem_normalizer_iff.1 (hSA ha) x).1 hx.1, Subgroup.mem_centralizer_iff.2 ?_⟩
-  intro b hb
-  have hbx := Subgroup.mem_centralizer_iff.1 hx.2 b hb
-  have hab : a * b = b * a := elemAbelian_comm hA ha (hB' hb)
-  have hab' : a⁻¹ * b = b * a⁻¹ := by
-    have := elemAbelian_comm hA (A.inv_mem ha) (hB' hb)
-    exact this
-  calc b * (a * x * a⁻¹) = (b * a) * x * a⁻¹ := by group
-    _ = (a * b) * x * a⁻¹ := by rw [← hab]
-    _ = a * (b * x) * a⁻¹ := by group
-    _ = a * (x * b) * a⁻¹ := by rw [hbx]
-    _ = a * x * (b * a⁻¹) := by group
-    _ = a * x * (a⁻¹ * b) := by rw [hab']
-    _ = a * x * a⁻¹ * b := by group
-
 theorem exists_hyperplane_le_centralizer (h : Cex127 G m p B M E A N D) {S : Subgroup G}
     (hS : IsMinS M N A S) :
     ∃ B' : Subgroup G, B' ≤ A ∧ (B'.subgroupOf A).index = p ∧
@@ -221,7 +171,7 @@ theorem exists_hyperplane_le_centralizer (h : Cex127 G m p B M E A N D) {S : Sub
   by_contra hcon
   push Not at hcon
   have hrank : p ^ 2 ≤ Nat.card A := by
-    have := card_eq_pow_pRank hp (A_el h)
+    have := Claims1116.card_eq_pow_pRank' hp (A_el h)
     rw [this]
     exact Nat.pow_le_pow_right hp.pos (le_trans (by norm_num) (three_le_rank_A h))
   have hgen := le_of_forall_hyperplane_centralizer (p := p) (T := pCoreOf 2 N) (A_el h) hrank hS.norm
@@ -238,8 +188,8 @@ theorem exists_hyperplane_le_centralizer (h : Cex127 G m p B M E A N D) {S : Sub
       have hlt : (S ⊓ Subgroup.centralizer (B' : Set G)) < S :=
         lt_of_le_of_ne inf_le_left fun heq => hnc (heq ▸ inf_le_right)
       have h1 := hS.min (S ⊓ Subgroup.centralizer (B' : Set G)) (inf_le_left.trans hS.le)
-        (normalizer_inf_centralizer (A_el h) hB'A hS.norm) hnot
-      exact absurd h1 (not_le.2 (card_lt_of_lt' hlt)))
+        (RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.le_normalizer_inf_centralizer (A_el h) hB'A hS.norm) hnot
+      exact absurd h1 (not_le.2 (SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt)))
   exact hS.not_le hgen
 
 end Step1
@@ -258,7 +208,7 @@ theorem inf_pCoreOf_two_le (X C : Subgroup G) :
     (inf_le_inf_left X (CFSG.LieType.BorelTits.pCoreOf_le 2 C)) ?_
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C).to_le inf_le_right)
   intro g hg
-  exact mem_normalizer_inf (Subgroup.le_normalizer hg.1)
+  exact i183_mem_normalizer_inf (Subgroup.le_normalizer hg.1)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 C hg.2)
 
 theorem le_deltaTwo (h121 : Prop121_corStatement) (h : Cex127 G m p B M E A N D)
@@ -329,15 +279,6 @@ section Step2
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A N D : Subgroup G}
 
-omit [Finite G] in
-theorem barX_mono129 {p : ℕ} {X S T : Subgroup G} (h : S ≤ T) : barX p X S ≤ barX p X T :=
-  Subgroup.map_mono fun _ hx => (Subgroup.mem_subgroupOf).2 (h ((Subgroup.mem_subgroupOf).1 hx))
-
-omit [Finite G] in
-theorem isPGroup_barX {p q : ℕ} {X S : Subgroup G} (hS : IsPGroup q ↥S) (hSX : S ≤ X) :
-    IsPGroup q ↥(barX p X S) :=
-  (hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm).map _
-
 theorem exists_component (h191 : Input19_1_6) (h121 : Prop121_corStatement) (hI : Input19_1_two)
     (h : Cex127 G m p B M E A N D) {S F : Subgroup G} (hS : IsMinS M N A S) (hFA : F ≤ A)
     (hFS : F ≤ Subgroup.centralizer (S : Set G)) (hr : 2 ≤ CFSG.Open.pRank p F) :
@@ -351,7 +292,7 @@ theorem exists_component (h191 : Input19_1_6) (h121 : Prop121_corStatement) (hI 
   have hp := prime_of h
   have hFel : IsElemAbelian p F := (A_el h).mono hFA
   have hEk : IsEkIn p (CFSG.Open.pRank p F) N F :=
-    ⟨hFA.trans (A_le_N h), hFel, card_eq_pow_pRank hp hFel⟩
+    ⟨hFA.trans (A_le_N h), hFel, Claims1116.card_eq_pow_pRank' hp hFel⟩
   obtain ⟨⟨h1, h1'⟩, h2⟩ := hI G h.standing.kProper p hp (ne_two_of h) N (N_ne_top h)
     (CFSG.Open.pRank p F) F (by omega) hEk
   have hSΔ := le_deltaTwo h121 h hS hFA hFS
@@ -359,7 +300,7 @@ theorem exists_component (h191 : Input19_1_6) (h121 : Prop121_corStatement) (hI 
   have hSN : S ≤ N := hS.le.trans h.hO
   have hS2 : IsPGroup 2 ↥(barX p N S) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isPGroup_barX ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le hS.le) hSN
+    exact GLTheoremA.S10.lemma105more_r4_isPGroup_map ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le hS.le) hSN
   have hcop : Nat.Coprime p (Nat.card (barX p N S)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hS2
     rw [hk]
@@ -464,7 +405,7 @@ theorem not_covers {m p : ℕ} {B M E A N D : Subgroup G} (h : Cex127 G m p B M 
     exact h3
   have hcomm0 : ⁅barX p N S, barX p N K⁆ = ⊥ :=
     commutator_eq_bot_of_cover hSK hcov hcomm
-      (isPGroup_barX (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hON)
+      (GLTheoremA.S10.lemma105more_r4_isPGroup_map (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hON)
       fun T hTK hn h2 => eq_bot_of_normal_two_group hp (ne_two_of h) hK hTK hn h2
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm0
 
@@ -573,7 +514,7 @@ theorem isElemAbelian_autBar {p : ℕ} {F K : Subgroup G} (hFK : F ≤ Subgroup.
 omit [Finite G] in
 theorem isQuasisimple_barOf129 {p : ℕ} (hp : p.Prime) {X L : Subgroup G} [Finite G]
     (h : GLAPComponent p X L) : CFSG.Open.IsQuasisimple (barOf p L) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv (quotEquivBarX hp h.1 h.2.1)
+  Open.IsQuasisimple.of_mulEquiv (quotEquivBarX hp h.1 h.2.1)
     h.2.2.1.2.2
 
 theorem apply_input1916 (hI : Input19_16) {m p : ℕ} {B M E A N D : Subgroup G}
@@ -691,21 +632,21 @@ theorem exists_comm_not_mem_centBar (h : Cex127 G m p B M E A N D) {S K : Subgro
     exact (Subgroup.mem_centralizer_iff.1 this.2 a ha).symm
   have hRN : R ≤ pCoreOf 2 N := by
     by_contra hn
-    exact absurd (hS.min R (inf_le_left.trans hS.le) (le_normalizer_of_conj_mem fun a ha x hx =>
+    exact absurd (hS.min R (inf_le_left.trans hS.le) (le_normalizer_of_conj fun a ha x hx =>
       Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hS.norm ha) x).1 hx.1,
-        conj_mem_centBar (hAK ha) hx.2⟩) hn) (not_le.2 (card_lt_of_lt' hRS))
+        conj_mem_centBar (hAK ha) hx.2⟩) hn) (not_le.2 (SignalizerFunctor.Helpers.subgroup_card_strict_mono hRS))
   have hCN : S ⊓ Subgroup.centralizer (A : Set G) ≤ pCoreOf 2 N := by
     by_contra hn
     exact absurd (hS.min _ (inf_le_left.trans hS.le)
-      (normalizer_inf_centralizer (A_el h) le_rfl hS.norm) hn) (not_le.2 (card_lt_of_lt' hCS))
+      (RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.le_normalizer_inf_centralizer (A_el h) le_rfl hS.norm) hn) (not_le.2 (SignalizerFunctor.Helpers.subgroup_card_strict_mono hCS))
   have hSle : S ≤ pCoreOf 2 N := by
     intro x hx
     have hRn : A ≤ Subgroup.normalizer (R : Set G) :=
-      le_normalizer_of_conj_mem fun a ha y hy =>
+      le_normalizer_of_conj fun a ha y hy =>
         Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hS.norm ha) y).1 hy.1,
           conj_mem_centBar (hAK ha) hy.2⟩
     have hSRn : x ∈ Subgroup.normalizer (R : Set G) :=
-      (le_normalizer_of_conj_mem (A := S) (H := R) fun s hs y hy =>
+      (le_normalizer_of_conj (T := S) (X := R) fun s hs y hy =>
         Subgroup.mem_inf.2 ⟨S.mul_mem (S.mul_mem hs hy.1) (S.inv_mem hs),
           conj_mem_centBar (hSK hs) hy.2⟩) hx
     have hxcomm : ∀ u ∈ A, u * x * u⁻¹ * x⁻¹ ∈ R := by
@@ -745,13 +686,13 @@ omit [Finite G] in
 theorem le_normalizer_deltaTwo {N F A : Subgroup G} (hA : ∃ p, IsElemAbelian p A) (hFA : F ≤ A)
     (hAN : A ≤ N) : A ≤ Subgroup.normalizer (deltaTwo N F : Set G) := by
   obtain ⟨p, hAel⟩ := hA
-  refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+  refine le_normalizer_of_conj fun a ha x hx => ?_
   unfold deltaTwo at hx ⊢
   simp only [Subgroup.mem_iInf] at hx ⊢
   intro d hd hd1
   have haCd : a ∈ N ⊓ Subgroup.centralizer ({d} : Set G) :=
     Subgroup.mem_inf.2 ⟨hAN ha, Subgroup.mem_centralizer_singleton_iff.2
-      (elemAbelian_comm hAel ha (hFA hd))⟩
+      (StandardType.a8nr_comm_of_mem hAel ha (hFA hd))⟩
   have hn := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ haCd
   exact (Subgroup.mem_normalizer_iff.1 hn x).1 (hx d hd hd1)
 
@@ -799,14 +740,14 @@ theorem not_weakly_balanced (h121 : Prop121_corStatement) (h : Cex127 G m p B M 
   obtain ⟨D₂, hD₂le, hD₂el, hD₂c⟩ := by
     haveI : Fact p.Prime := ⟨hp⟩
     exact exists_le_isElemAbelian_card hFel (n := 2) (by
-      rw [card_autBar p hFK hFc, card_eq_pow_pRank hp ((A_el h).mono hFA)]
+      rw [card_autBar p hFK hFc, Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA)]
       exact pow_dvd_pow p hr)
   have hD : IsEkIn p 2 (autBar p A K) D₂ := ⟨hD₂le.trans (autBar_mono p hFA), hD₂el, hD₂c⟩
   set Δ := deltaTwo N F with hΔ
   set H := innerAut (barOf p K) ⊔ autBar p Δ K with hH
   have hAΔ := le_normalizer_deltaTwo (N := N) ⟨p, A_el h⟩ hFA (A_le_N h)
   have hBH : autBar p A K ≤ Subgroup.normalizer (H : Set (MulAut (barOf p K))) := by
-    refine le_normalizer_of_conj_mem fun b hb x hx => ?_
+    refine le_normalizer_of_conj fun b hb x hx => ?_
     obtain ⟨a', ha'K, ha'A, hba⟩ := mem_autBar_iff.1 hb
     have hW' : ∀ y ∈ autBar p Δ K, b * y * b⁻¹ ∈ autBar p Δ K := by
       intro y hy
@@ -851,20 +792,13 @@ section Cover
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A N D : Subgroup G}
 
-theorem exists_isSylowIn_above {p : ℕ} [Fact p.Prime] {X P : Subgroup G} (hPX : P ≤ X)
-    (hP : IsPGroup p ↥P) : ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
-  obtain ⟨Q, hPQ, hQmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
-  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
-    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
-
 theorem normalizer_le_of_rank_four (h : Cex127 G m p B M E A N D)
     (hA3 : CFSG.Open.pRank p A = 3) {Y X : Subgroup G} (hYM : Y ≤ M) (hYel : IsElemAbelian p Y)
     (hY4 : 4 ≤ CFSG.Open.pRank p Y) (hXY : X ≤ Y) (hX2 : 2 ≤ CFSG.Open.pRank p X) :
     Subgroup.normalizer (X : Set G) ≤ M := by
   have hp := prime_of h
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨R, hR, hYR⟩ := exists_isSylowIn_above hYM hYel.isPGroup
+  obtain ⟨R, hR, hYR⟩ := Claims1110.exists_sylowIn_above'' hYM hYel.isPGroup
   have h104 := lemma104_v_holds h.toSec11.toSec10Fails h.pair (Or.inr hA3) hR
   by_cases hX4 : 4 ≤ CFSG.Open.pRank p X
   · exact (le_sSup (show Subgroup.normalizer (X : Set G) ∈
@@ -872,8 +806,8 @@ theorem normalizer_le_of_rank_four (h : Cex127 G m p B M E A N D)
       ⟨X, hXY.trans hYR, hX4, rfl⟩)).trans h104.2
   · push Not at hX4
     have hXel : IsElemAbelian p X := hYel.mono hXY
-    have hXcard := card_eq_pow_pRank hp hXel
-    have hYcard := card_eq_pow_pRank hp hYel
+    have hXcard := Claims1116.card_eq_pow_pRank' hp hXel
+    have hYcard := Claims1116.card_eq_pow_pRank' hp hYel
     obtain ⟨E4, hE4c, hXE4, hE4Y⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp
       (show Nat.card X ∣ p ^ 4 by rw [hXcard]; exact pow_dvd_pow p (by omega))
       (show p ^ 4 ∣ Nat.card Y by rw [hYcard]; exact pow_dvd_pow p hY4) hXY
@@ -884,13 +818,6 @@ theorem normalizer_le_of_rank_four (h : Cex127 G m p B M E A N D)
     exact (le_sSup (show Subgroup.normalizer (X : Set G) ∈
       {N | ∃ Q : Subgroup G, Q ≤ E' ∧ 2 ≤ CFSG.Open.pRank p Q ∧ N = Subgroup.normalizer (Q : Set G)} from
       ⟨X, hXE4.trans hE4E', hX2, rfl⟩)).trans hcore
-
-theorem exists_isSCp_top_above {p : ℕ} {W : Subgroup G} (hW : IsElemAbelian p W) :
-    ∃ A₁ : Subgroup G, IsSCp p ⊤ A₁ ∧ W ≤ A₁ := by
-  obtain ⟨A₁, hWA₁, hmax⟩ := (Set.toFinite {E : Subgroup G | W ≤ E ∧ IsElemAbelian p E}).exists_le_maximal
-    ⟨le_rfl, hW⟩
-  exact ⟨A₁, ⟨le_top, hmax.1.2, fun E' _ hE'el hle =>
-    le_antisymm (hmax.2 ⟨hWA₁.trans hle, hE'el⟩ hle) hle⟩, hWA₁⟩
 
 theorem ddKey_not_le_of_rank_lt {p : ℕ} {E A A' : Subgroup G}
     (h1 : CFSG.Open.pRank p (E ⊓ A) ≤ CFSG.Open.pRank p (E ⊓ A'))
@@ -919,7 +846,7 @@ theorem normalizer_le_of_rank_gt (h : Cex127 G m p B M E A N D) {W : Subgroup G}
   have hA₁M : A₁ ≤ M := by
     intro x hx
     have hc : ∀ z ∈ E ⊓ A, x * z * x⁻¹ = z := fun z hz => by
-      have := elemAbelian_comm hA₁el hx (hWA₁ (hA0 hz))
+      have := StandardType.a8nr_comm_of_mem hA₁el hx (hWA₁ (hA0 hz))
       rw [this]; group
     have hxN : x ∈ Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
@@ -928,7 +855,7 @@ theorem normalizer_le_of_rank_gt (h : Cex127 G m p B M E A N D) {W : Subgroup G}
       · intro hy; rw [hc y hy]; exact hy
       · intro hy
         have hc' : ∀ z ∈ E ⊓ A, x⁻¹ * z * x⁻¹⁻¹ = z := fun z hz => by
-          have := elemAbelian_comm hA₁el (A₁.inv_mem hx) (hWA₁ (hA0 hz))
+          have := StandardType.a8nr_comm_of_mem hA₁el (A₁.inv_mem hx) (hWA₁ (hA0 hz))
           rw [this]; group
         have h1 := hc' _ hy
         have h2 : x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y := by group

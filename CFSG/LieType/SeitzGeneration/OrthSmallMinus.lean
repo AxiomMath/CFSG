@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthAnisoTorus
 public import CFSG.LieType.SeitzGeneration.OrthHyperExSplit
 public import CFSG.LieType.SeitzGeneration.OrthEx
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -332,11 +333,11 @@ theorem orthHyperExSmall_of_B3 (h : OrthHyperExSmallB3) : OrthHyperExSmall := by
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         4 q hv
     have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard := card_fixedField_eq_card ⟨.twistedD 4 q, hv⟩ (q := q) (by simp)
     have hpK : (p : ↥(ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩)) ≠ 0 :=
-      CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard, PrimePower.card_def]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp
+        (by rw [hcard, PrimePower.card_def]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadMinus (n := 4) le_rfl hirr
     have hEq := commutator_orthogonalGroup_quadMinus (n := 4) le_rfl hirr
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadMinus 4 _ b c) hEq hreg.1 e

@@ -4,6 +4,9 @@ public import CFSG.RankThree.Co2.Pairs
 public import CFSG.RankThree.Co2.SylowInv
 public import CFSG.RankThree.Co2.JFusion
 public import CFSG.RankThree.Co2.SylM
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Co2Syl.Facts
 
 public noncomputable section
 
@@ -16,21 +19,13 @@ open CFSG.Monster CFSG.Monster.B.Co2 CFSG.Monster.B.Short CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Census CFSG.Monster.B.TwoA.Co2Inv
 
 
-theorem factorization_two_eq {n k m : ℕ} (h : n = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
-    n.factorization 2 = k := by
-  subst h
-  have hm0 : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 
 @[expose] def sylowOf {ws : Array (List ℕ)} {x : Cr}
     (hle : subW ws ≤ Subgroup.centralizer ({x} : Set Cr))
     (hcard : Nat.card (subW ws) =
       2 ^ (Nat.card (Subgroup.centralizer ({x} : Set Cr))).factorization 2) :
     Sylow 2 (Subgroup.centralizer ({x} : Set Cr)) :=
-  Sylow.ofCard ((subW ws).subgroupOf _) (by rw [card_subgroupOf_eq hle, hcard])
+  Sylow.ofCard ((subW ws).subgroupOf _) (by rw [natCard_subgroupOf hle, hcard])
 
 
 theorem mem_sylowOf {ws : Array (List ℕ)} {x : Cr}
@@ -85,7 +80,7 @@ theorem fact_C {i : ℕ} (hi : i < 10) {m k o : ℕ} (hm : m * classSizes[i]! = 
     (hpos : 0 < classSizes[i]!) (hmo : m = 2 ^ k * o) (ho : ¬ 2 ∣ o) :
     (Nat.card (Subgroup.centralizer ({rep i} : Set Cr))).factorization 2 = k := by
   rw [card_C i hi hm hpos]
-  exact factorization_two_eq hmo ho
+  exact OddStandard.AltStdSmall4.factorization_two_of_eq hmo ho
 
 
 section SylMat
@@ -264,7 +259,7 @@ theorem not_partnerPair_one {j : ℕ} (hj : j < 10) : ¬ PartnerPair 1 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
   obtain rfl : j = 1 := by interval_cases j <;> simp_all [classSizes]
-  have F := sylFacts_cert.1
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.1
   obtain ⟨P, hP1, hP2⟩ := exists_sylow_counts_mat sylLetters1 F.1 F.2.2 (i := 1) (by simp)
     (by norm_num) (by rw [fact_C1])
   have h := (hp.sqrtCount_eq P P).1
@@ -275,7 +270,7 @@ theorem not_partnerPair_one {j : ℕ} (hj : j < 10) : ¬ PartnerPair 1 j := by
 theorem not_partnerPair_three {j : ℕ} (hj : j < 10) : ¬ PartnerPair 3 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
-  have F := sylFacts_cert.2.1
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.1
   obtain ⟨P, hP1, -⟩ := exists_sylow_counts_mat sylLetters3 F.1 F.2.2 (i := 3) (by simp)
     (by norm_num) (by rw [fact_C3])
   have hj23 : j = 2 ∨ j = 3 := by interval_cases j <;> simp_all [classSizes]
@@ -296,7 +291,7 @@ theorem not_partnerPair_four {j : ℕ} (hj : j < 10) : ¬ PartnerPair 4 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
   obtain rfl : j = 4 := by interval_cases j <;> simp_all [classSizes]
-  have F := sylFacts_cert.2.2.1
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.1
   obtain ⟨P, hP1, hP2⟩ := exists_sylow_counts_mat sylLetters4 F.1 F.2.2 (i := 4) (by simp)
     (by norm_num) (by rw [fact_C4])
   have h := (hp.sqrtCount_eq P P).1
@@ -307,7 +302,7 @@ theorem not_partnerPair_four {j : ℕ} (hj : j < 10) : ¬ PartnerPair 4 j := by
 theorem not_partnerPair_five {j : ℕ} (hj : j < 10) : ¬ PartnerPair 5 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
-  have F := sylFacts_cert.2.2.2.1
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.2.1
   obtain ⟨P, hP1, -⟩ := exists_sylow_counts_mat sylLetters5 F.1 F.2.2 (i := 5) (by simp)
     (by norm_num) (by rw [fact_C5])
   have hj56 : j = 5 ∨ j = 6 := by interval_cases j <;> simp_all [classSizes]
@@ -328,7 +323,7 @@ theorem not_partnerPair_six {j : ℕ} (hj : j < 10) : ¬ PartnerPair 6 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
   have hj' : j = 6 ∨ j = 5 := by interval_cases j <;> simp_all [classSizes]
-  have F := sylFacts_cert.2.2.2.2.1
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.2.2.1
   exact not_partnerPair_of_conjMul sylLetters6 F.1 F.2.1 F.2.2 (by norm_num) (by norm_num)
     fact_C6 fact_C5 hj' hp
 
@@ -337,7 +332,7 @@ theorem not_partnerPair_eight {j : ℕ} (hj : j < 10) : ¬ PartnerPair 8 j := by
   intro hp
   have hs := classSizes_eq_of_partnerPair (by norm_num) hj hp
   have hj' : j = 8 ∨ j = 7 := by interval_cases j <;> simp_all [classSizes]
-  have F := sylFacts_cert.2.2.2.2.2
+  have F := CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.2.2.2
   exact not_partnerPair_of_conjMul sylLetters8 F.1 F.2.1 F.2.2 (by norm_num) (by norm_num)
     fact_C8 fact_C7 hj' hp
 

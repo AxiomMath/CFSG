@@ -203,3 +203,15 @@ theorem inf_E {D : Subgroup G} (hD : IsMulCommutative D) (hAD : F.A ≤ D) :
 end StrothFrame
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77.Stroth42
+variable {G : Type} [Group G] [Finite G]
+
+public theorem frame_exists_mul_ne (F : StrothFrame G) : ∃ a b : G, a * b ≠ b * a := by
+  by_contra hc
+  push Not at hc
+  exact F.uv_not_mem_centralizer_A (Subgroup.mem_centralizer_iff.mpr fun y _ => hc y F.dA.uv)
+
+end CFSG.CGT.Stroth77.Stroth42

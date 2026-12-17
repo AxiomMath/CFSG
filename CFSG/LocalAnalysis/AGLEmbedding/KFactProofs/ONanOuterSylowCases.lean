@@ -35,20 +35,6 @@ theorem mem_inner_of_not_dvd_card_outer {K : Type} [Group K] [Finite K] {p : ℕ
   · exact (QuotientGroup.eq_one_iff α).1 (orderOf_eq_one_iff.1 h1)
   · exact absurd (h1 ▸ orderOf_dvd_natCard (QuotientGroup.mk α : Outer K)) h
 
-theorem statedClassicalModel_psl_quotient {K : Type} [Group K] (hZ : Subgroup.center K = ⊥)
-    {n p f : ℕ} (h : StatedClassicalModel K .PSL n p f) :
-    StatedClassicalModel (K ⧸ Subgroup.center K) .PSL n p f := by
-  obtain ⟨hadm, F, i1, i2, hF, ⟨e⟩⟩ := h
-  exact ⟨hadm, F, i1, i2, hF,
-    ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩⟩
-
-theorem statedClassicalModel_psu_quotient {K : Type} [Group K] (hZ : Subgroup.center K = ⊥)
-    {n p f : ℕ} (h : StatedClassicalModel K .PSU n p f) :
-    StatedClassicalModel (K ⧸ Subgroup.center K) .PSU n p f := by
-  obtain ⟨hadm, F, i1, i2, hF, ⟨e⟩⟩ := h
-  exact ⟨hadm, F, i1, i2, hF,
-    ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩⟩
-
 theorem localRankLeTwo_of_card_le_prime {K : Type} [Group K] {p : ℕ} (hp : p.Prime)
     (h : ∀ A : Subgroup K, IsElemAbelian p A → Nat.card A ≤ p) : LocalRankLeTwo p K := by
   intro R hR hcard _ _ _ _
@@ -81,7 +67,7 @@ theorem false_of_dvd_gcd_psl {K : Type} [Group K] [Finite K] {n ℓ f p : ℕ}
     by_cases hℓ2 : ℓ = 2
     · subst hℓ2
       exact CFSG.RankThree.PartOne.OutStructure.not_dvd_gcd_psl_of_pRank hp hp5
-        (pRank_le_one_of_card_le_prime hp hA) (statedClassicalModel_psl_quotient hZ hcl) hd
+        (pRank_le_one_of_card_le_prime hp hA) (LocalAnalysis.RankThreeTheoremC.statedClassicalModel_psl_quot hZ hcl) hd
     · exact CFSG.RankThree.PartOne.OddRank.not_localRankLeTwo_psl_odd hp (by omega) hℓ2 hcl hpn
         hpq (localRankLeTwo_of_card_le_prime hp hA)
 
@@ -101,7 +87,7 @@ theorem false_of_dvd_gcd_psu {K : Type} [Group K] [Finite K] {n ℓ f p : ℕ}
     by_cases hℓ2 : ℓ = 2
     · subst hℓ2
       exact CFSG.RankThree.PartOne.OutStructure.not_dvd_gcd_psu_of_pRank hp hp5
-        (pRank_le_one_of_card_le_prime hp hA) (statedClassicalModel_psu_quotient hZ hcl) hd
+        (pRank_le_one_of_card_le_prime hp hA) (LocalAnalysis.RankThreeTheoremC.statedClassicalModel_psu_quot hZ hcl) hd
     · exact CFSG.RankThree.PartOne.OddRank.not_localRankLeTwo_psu_odd hp (by omega) hℓ2 hcl hpn
         hpq (localRankLeTwo_of_card_le_prime hp hA)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13d
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13e
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma118R
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,20 +41,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def FrattiniBoundStatement : Prop :=
   ∀ {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A D T : Subgroup G}
     (_h : Sec13 G m p B M E A D T), CFSG.Open.pRank p (B ⊓ KBig p M D T) ≤ 1
-
-theorem center_bot_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  rw [Subgroup.mem_center_iff] at hx
-  have he : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx g']
-  rw [hY, Subgroup.mem_bot] at he
-  exact e.injective (by rw [he, map_one])
 
 theorem centre_barOf_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G}
     (hpi : IsPiGroup p (↥L ⧸ CFSG.pCore 2 ↥L)) (hnh : ¬ IsHatSeven (↥L ⧸ CFSG.pCore 2 ↥L))
@@ -101,12 +88,6 @@ theorem piType_of_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G}
     · exact h0
   · exact Or.inr (Or.inl ⟨n, ε, hn, isOmegaTwo_of_mulEquiv e2 hΩ, hfpf⟩)
   · exact Or.inr (Or.inr ⟨h3, ⟨eZ.symm.trans f⟩⟩)
-
-theorem pRank_top_barOf (p : ℕ) [Fact p.Prime] (L : Subgroup G) :
-    CFSG.Open.pRank p (⊤ : Subgroup (barOf p L)) = CFSG.Open.pRank p L := by
-  have hN : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥L) := not_dvd_card_pPrimeCore (Fact.out) L
-  have h1 := CFSG.SectionRank.pRank_quotient_eq (GLAPPrimeCore p ↥L) hN
-  exact h1.trans (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := p) L).symm
 
 theorem one_le_pRank_of_elem {p : ℕ} (hp : p.Prime) {X : Type} [Group X] [Finite X] {x : X}
     (hx : x ^ p = 1) (hx1 : x ≠ 1) : 1 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
@@ -174,12 +155,6 @@ theorem bInf_le_derivedInf {m p : ℕ} {B M E A D T : Subgroup G} (h : Sec13 G m
   intro x hx
   obtain ⟨hxB, hxL⟩ := Subgroup.mem_inf.1 hx
   exact mem_derivedInf_of_pow_eq_one hp hp2 h137.1 hidx (hBN hxB) hxL (hBel.2 x hxB)
-
-omit [Finite G] in
-theorem isElemAbelian_of_le_B {p : ℕ} {B E : Subgroup G} (hB : IsElemAbelian p B) (hE : E ≤ B) :
-    IsElemAbelian p E :=
-  isElemAbelian_of_comm_pow (fun _x hx _y hy => elemAbelian_comm hB (hE hx) (hE hy))
-    (fun _x hx => hB.2 _x (hE hx))
 
 theorem exists_nontriv_pRank {p : ℕ} (hp : p.Prime) {H : Subgroup G}
     (hH : 1 ≤ CFSG.Open.pRank p H) :
@@ -289,7 +264,7 @@ theorem two_comps_false {m p : ℕ} {B M E A D T : Subgroup G} (h : Sec13 G m p 
     Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx2B).1, hsub L2 h2 hx2B⟩)
   have hE'le : Subgroup.zpowers x1 ⊔ Subgroup.zpowers x2 ≤ B ⊓ KBig p M D T := sup_le hZ1 hZ2
   have hE'B : Subgroup.zpowers x1 ⊔ Subgroup.zpowers x2 ≤ B := hE'le.trans inf_le_left
-  have hE'el := isElemAbelian_of_le_B hBel hE'B
+  have hE'el := l1110_isElemAbelian_of_le hBel hE'B
   obtain ⟨k, hk⟩ : ∃ k : ℕ, Nat.card ↥(Subgroup.zpowers x1 ⊔ Subgroup.zpowers x2) = p ^ k := by
     have hdvd := Subgroup.card_dvd_of_le hE'B
     rw [hBc] at hdvd
@@ -346,7 +321,7 @@ theorem prop139_of_inputs (hL137i : Lemma137_iStatement) (hL137ii : Lemma137_ii_
     obtain ⟨⟨-, hpi, hnh⟩, -⟩ := (hL133 h).2 L hL
     rcases piType_of_comp hp hp2 hpi hnh hPi with ⟨k, hk1, hk⟩ | ⟨n, ε, hn, hΩ, hfpf⟩ | ⟨h3, hA7⟩
     · have hk' := pRank_top_alt hp hp2 hAlt hk1 hk
-      rw [pRank_top_barOf] at hk'
+      rw [Lemma1312b.pRank_top_barOf] at hk'
       omega
     · have hdvd : p ∣ Nat.card (barOf p L) := hOmD p hp hp2 ε n _ hn hΩ hfpf
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
@@ -354,7 +329,7 @@ theorem prop139_of_inputs (hL137i : Lemma137_iStatement) (hL137ii : Lemma137_ii_
         intro h1
         rw [h1, orderOf_one] at hx
         exact hp.one_lt.ne hx
-      rw [← pRank_top_barOf p L]
+      rw [← Lemma1312b.pRank_top_barOf p L]
       exact one_le_pRank_of_elem hp (by have h := pow_orderOf_eq_one x; rwa [hx] at h) hx1
     · exact absurd hA7 (hNo7 h hL h3)
   by_cases hp3 : p = 3
@@ -365,12 +340,12 @@ theorem prop139_of_inputs (hL137i : Lemma137_iStatement) (hL137ii : Lemma137_ii_
     obtain ⟨⟨-, hpi, hnh⟩, -⟩ := (hL133 h).2 L hL
     rcases piType_of_comp hp hp2 hpi hnh hPi with ⟨k, hk1, hk⟩ | ⟨n, ε, hn, hΩ, hfpf⟩ | ⟨h3, hA7⟩
     · have hk' := pRank_top_alt hp hp2 hAlt hk1 hk
-      rw [pRank_top_barOf, hpr1] at hk'
+      rw [Lemma1312b.pRank_top_barOf, hpr1] at hk'
       subst hk'
       rw [one_mul] at hk
       exact hk
     · have hrk : CFSG.Open.pRank 3 (⊤ : Subgroup (barOf 3 L)) = 1 := by
-        rw [pRank_top_barOf, hpr1]
+        rw [Lemma1312b.pRank_top_barOf, hpr1]
       exact hRank1 ε n (barOf 3 L) hn hΩ hfpf hrk
     · exact absurd hA7 (hNo7 h hL rfl)
   ·
@@ -422,7 +397,7 @@ theorem prop139_of_inputs (hL137i : Lemma137_iStatement) (hL137ii : Lemma137_ii_
         have hgL0 : GLBConj g L0 ≤ Istar p M D :=
           (gLBConj_mono g hL0le).trans (istar_conj_le p hg)
         have hgc : GLAPComponent p (Istar p M D) (GLBConj g L0) :=
-          glaPComponent_of_le hp (glaPComponent_conj_mem hL0.1 hg) hgL0 hIstarM
+          glaPComponent_of_le hp (Inputs1115.glaPComponent_conj_of_mem hL0.1 hg) hgL0 hIstarM
         exact (huniq _ hgc).le
       · exact (hsumle L0 hL0).trans hIof_le
     have hpr1 : CFSG.Open.pRank p L0 = 1 := le_antisymm (hrk_le L0 hL0I) (hrk_ge L0 hL0I)
@@ -432,7 +407,7 @@ theorem prop139_of_inputs (hL137i : Lemma137_iStatement) (hL137ii : Lemma137_ii_
       obtain ⟨⟨-, hpi, hnh⟩, -⟩ := (hL133 h).2 L0 hL0I
       rcases piType_of_comp hp hp2 hpi hnh hPi with ⟨k, hk1, hk⟩ | ⟨n, ε, hn, hΩ, hfpf⟩ | ⟨h3, hA7⟩
       · have hk' := pRank_top_alt hp hp2 hAlt hk1 hk
-        rw [pRank_top_barOf, hpr1] at hk'
+        rw [Lemma1312b.pRank_top_barOf, hpr1] at hk'
         subst hk'
         left
         rw [one_mul] at hk

@@ -49,15 +49,6 @@ theorem cen_edgeStab_ne_five (ℓ : Line Γ) {i : ℤ} (h5 : valence Γ (ℓ.ver
     fun h hh => hu2 h ⟨Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hh).2, (Subgroup.mem_inf.1 hh).1⟩,
       hsq h (Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hh).2, (Subgroup.mem_inf.1 hh).1⟩)⟩⟩
 
-theorem cen_mul {H : Subgroup G} {x y : G} (hx : x ∈ Cen (H : Set G)) (hy : y ∈ Cen (H : Set G)) :
-    x * y ∈ Cen (H : Set G) := by
-  refine ⟨mul_mem hx.1 hy.1, fun h hh => ?_⟩
-  calc h * (x * y) = (h * x) * y := by rw [mul_assoc]
-    _ = (x * h) * y := by rw [hx.2 h hh]
-    _ = x * (h * y) := by rw [mul_assoc]
-    _ = x * (y * h) := by rw [hy.2 h hh]
-    _ = (x * y) * h := by rw [mul_assoc]
-
 theorem fcomm_inv (a b : G) : (fcomm a b)⁻¹ = fcomm b a := by
   simp only [fcomm]
   group

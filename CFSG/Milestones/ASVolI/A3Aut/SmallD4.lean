@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.A3Aut.SmallBase
 public import CFSG.Milestones.ASVolI.A3Aut.SmallD4Inner
 public import CFSG.Milestones.ASVolI.A3Aut.SmallD4Core
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -69,7 +71,7 @@ theorem burnsideAut_a315_3D4two :
         (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom : Set (ModGL TwistTag.D4.tag K)) =
       (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom : Set (ModGL TwistTag.D4.tag K)) *
         (Bm : Set (ModGL TwistTag.D4.tag K)) := by
-    have := burnsideA315x_map_permute ψ hc.perm
+    have := GroupTheory.map_permutes_map ψ hc.perm
     rwa [hUψ] at this
   have hU2 : IsPGroup 2 ↥(graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) := by
     rw [← hUψ]

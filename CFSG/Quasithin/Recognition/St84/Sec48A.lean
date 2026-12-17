@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Recognition.St84.Sec6QQuot
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -36,7 +37,7 @@ variable {X}
 
 namespace Comm48
 
-private theorem conjSub_reflection_arcStab {i a : ℤ} {t : G}
+public theorem conjSub_reflection_arcStab {i a : ℤ} {t : G}
     (href : ∀ m : ℤ, t • X.vert (i + m) = X.vert (i - m)) :
     conjSub t (X.arcStab a (a + 1)) = X.arcStab (2 * i - a - 1) (2 * i - a) := by
   unfold Setup.arcStab
@@ -62,7 +63,7 @@ private theorem conjSub_reflection_arcStab {i a : ℤ} {t : G}
       simpa [show i + (i - j) = 2 * i - j by ring,
         show i - (i - j) = j by ring] using h
 
-private theorem conjSub_reflection_edgeSylow {i : ℤ} {t : G}
+public theorem conjSub_reflection_edgeSylow {i : ℤ} {t : G}
     (href : ∀ m : ℤ, t • X.vert (i + m) = X.vert (i - m)) :
     conjSub t (X.edgeSylow (i - 1)) = X.edgeSylow i := by
   have h1 : X.edgeSylow (i - 1) = pCoreOf 2 (X.arcStab (i - 1) ((i - 1) + 1)) := by
@@ -84,7 +85,7 @@ private theorem s48_0_sup_Q (C : X.Comm48 s r d) :
     have e : (1 : ℤ) + ((d : ℤ) - 1) = (d : ℤ) := by ring
     rwa [e] at h
   have hZ1edge : X.Z 1 ≤ X.edgeSylow d :=
-    X.le_edgeSylow_of_le_inf d ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1))
+    X.le_edgeSylow_of_le_inf d ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1))
       (le_inf hZ1d hZ1d1)
   have hnot : ¬ X.Z 1 ≤ X.Q ((d : ℤ) + 1) := by
     intro h
@@ -268,7 +269,7 @@ private theorem s48_2_Z0_arc (C : X.Comm48 s r d) :
     push_cast
     ring
   have hZ0_2 : IsPGroup 2 (X.Z 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
   have hZ0ne : X.Z 0 ≠ ⊥ := X.Z_ne_bot_of 0 (X.Q_ne_bot C.hyp.char 0)
   have hK0 : X.K ≤ Subgroup.normalizer (X.Z 0 : Set G) := by
     intro k hk
@@ -389,7 +390,7 @@ private theorem commutator_ZQ_Z_sup (_C : X.Comm48 s r d)
   have e2 : (d : ℤ) + 1 + 1 = (d : ℤ) + 2 := by ring
   have hHQb : X.ZQ d ≤ X.Q b := by unfold Setup.ZQ; exact inf_le_right
   have hH2 : IsPGroup 2 (X.ZQ d) :=
-    (pCoreOf_isPGroup' (X.Gi b)).to_le hHQb
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi b)).to_le hHQb
   have hHGi : X.ZQ d ≤ X.Gi b := hHQb.trans (X.Q_le_Gi b)
   have hHGi1 : X.ZQ d ≤ X.Gi (b + 1) :=
     hHQb.trans ((X.Q_le_Gi_adj b).trans inf_le_right)
@@ -633,7 +634,7 @@ theorem s48_3d (C : X.Comm48 s r d) (hH : ¬ X.ZQ d ≤ X.Q ((d : ℤ) + 2)) :
     commutator_ZQ_Z_le C
   have hRne : ⁅X.ZQ d, X.Z ((d : ℤ) + 2)⁆ ≠ ⊥ := commutator_ZQ_Z_ne C hH
   have hR2 : IsPGroup 2 (↥(⁅X.ZQ d, X.Z ((d : ℤ) + 2)⁆ : Subgroup G)) :=
-    (pCoreOf_isPGroup' (X.Gi ((d : ℤ) + 2))).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d : ℤ) + 2))).to_le
       (hRle.trans (X.Z_le_Q ((d : ℤ) + 2)))
   have hRfix : ⁅X.ZQ d, X.Z ((d : ℤ) + 2)⁆ ≤ X.arcStab (-1) (r : ℤ) :=
     s48_3d_R_fixes_arc C (by omega) hRle
@@ -651,7 +652,7 @@ private theorem s48_3e_hS (_C : X.Comm48 s r d)
   have hHQb : X.ZQ d ≤ X.Q ((d : ℤ) + 1) := by unfold Setup.ZQ; exact inf_le_right
   have hHQ4 : X.ZQ d ≤ X.Q 4 := by simpa [show (d : ℤ) + 1 = 4 by omega] using hHQb
   have hH2 : IsPGroup 2 (X.ZQ d) :=
-    (pCoreOf_isPGroup' (X.Gi ((d : ℤ) + 1))).to_le hHQb
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d : ℤ) + 1))).to_le hHQb
   have hHGi4 : X.ZQ d ≤ X.Gi 4 := hHQ4.trans (X.Q_le_Gi 4)
   have hHGi5 : X.ZQ d ≤ X.Gi 5 := hHQ4.trans (((X.Q_le_Gi_adj 4).trans inf_le_right))
   have hHedge : X.ZQ d ≤ X.edgeSylow 4 :=
@@ -725,7 +726,7 @@ private theorem s48_3e_exists_conj (C : X.Comm48 s r d)
       congr 1
       have hgx : conjSub g (X.Gi 4) = MulAction.stabilizer G x := by
         simpa [hxdef, Setup.Gi] using (stabilizer_smul_eq_conjSub g (X.vert 4)).symm
-      rw [conjSub_inf, hgx, conjSub_eq_of_mem hg5]
+      rw [conjSub_inf, hgx, F7.conjSub_eq_of_mem hg5]
     have hSpc : conjSub h (X.edgeSylow 5) = pCoreOf 2 (MulAction.stabilizer G x ⊓ X.Gi 5) := by
       change conjSub h (pCoreOf 2 (X.Gi 5 ⊓ X.Gi 6)) =
         pCoreOf 2 (MulAction.stabilizer G x ⊓ X.Gi 5)
@@ -733,7 +734,7 @@ private theorem s48_3e_exists_conj (C : X.Comm48 s r d)
       congr 1
       have hhx : conjSub h (X.Gi 6) = MulAction.stabilizer G x := by
         simpa [hh6, Setup.Gi] using (stabilizer_smul_eq_conjSub h (X.vert 6)).symm
-      rw [conjSub_inf, conjSub_eq_of_mem hh5, hhx, inf_comm]
+      rw [conjSub_inf, F7.conjSub_eq_of_mem hh5, hhx, inf_comm]
     exact ⟨h, hh, hPpc.trans hSpc.symm⟩
 
 private theorem s48_3e_center_le_sup (C : X.Comm48 s r d)
@@ -843,7 +844,7 @@ private theorem s48_3e_R_le_Z4 (C : X.Comm48 s r d)
   have hRleZ5 : ⁅X.ZQ d, X.Z 5⁆ ≤ X.Z 5 :=
     Subgroup.le_normalizer_iff_commutator_le_right.mp hHNZ5
   have hR2 : IsPGroup 2 (↥(⁅X.ZQ d, X.Z 5⁆ : Subgroup G)) :=
-    ((pCoreOf_isPGroup' (X.Gi 5)).to_le (X.Z_le_Q 5)).to_le hRleZ5
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 5)).to_le (X.Z_le_Q 5)).to_le hRleZ5
   have hfix01 : ⁅X.ZQ d, X.Z 5⁆ ≤ X.arcStab 0 1 :=
     commutator_ZQ_Z_five_le_arcStab C hB1 hB5
   have hfix : ⁅X.ZQ d, X.Z 5⁆ ≤ X.arcStab 0 8 := by

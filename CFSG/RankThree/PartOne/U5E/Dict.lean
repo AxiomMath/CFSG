@@ -176,7 +176,7 @@ theorem atil_eq_Hsub_gen [Fact p.Prime] {N : Subgroup G} {f : ℕ} {hf : 1 ≤ f
   have hBbEb : EbarOf hf ρ B ≤ EbarOf hf ρ E := Subgroup.map_mono (rm_mono hBE)
   have hBbD : EbarOf hf ρ B ≤
       primeFormD (u5FieldData f hf) (idGram (GaloisField 2 (2 * f)) 5) := hBbEb.trans hEbD
-  have hBel : IsElementaryAbelian p ↥B := Sec1514Five.isElementaryAbelian_of_le_aux hEel hBE
+  have hBel : IsElementaryAbelian p ↥B := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hBE
   have hBbel : IsElementaryAbelian p ↥(EbarOf hf ρ B) := by
     have := isElementaryAbelian_rm (ρ := ρ) (N := N) hBel
     exact IsElementaryAbelian.map (MulAut.congr (u5Equiv f hf)).toMonoidHom

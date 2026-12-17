@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Q27D4Balance
 import CFSG.ClassicalInvolution.RouteD.NoG2D4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,35 +32,7 @@ end Facts
 
 section Abstract
 
-private theorem exists_two_ne_one_of_card_four {X : Type*} [Group X] {F : Subgroup X}
-    (h4 : Nat.card F = 4) : ∃ x ∈ F, ∃ y ∈ F, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have hfin : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  have hc : 2 < Fintype.card F := by
-    rw [← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hc
-  by_cases ha1 : a = 1
-  · exact ⟨b, b.2, c, c.2, fun h => hab (ha1.trans (Subtype.ext h).symm),
-      fun h => hac (ha1.trans (Subtype.ext h).symm), fun h => hbc (Subtype.ext h)⟩
-  · by_cases hb1 : b = 1
-    · exact ⟨a, a.2, c, c.2, fun h => ha1 (Subtype.ext h),
-        fun h => hbc (hb1.trans (Subtype.ext h).symm), fun h => hac (Subtype.ext h)⟩
-    · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
-
 variable {K : Type} [Group K] {X : Type} [Group X]
-
-private theorem eq_of_forall_conj_eq (hZ : Subgroup.center K = ⊥) {a b : K}
-    (h : ∀ y : K, a * y * a⁻¹ = b * y * b⁻¹) : a = b := by
-  have hc : b⁻¹ * a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h g]
-      _ = (b⁻¹ * a) * g := by group
-  rw [hZ] at hc
-  exact (inv_mul_eq_one.mp (Subgroup.mem_bot.mp hc)).symm
 
 private theorem exists_inner_of_involution [Finite K] (hA : InvolutoryAutInner K) {ψ : K →* X}
     (hψ : Function.Injective ψ) {f : X} (hf2 : f * f = 1)
@@ -112,7 +85,7 @@ theorem deltaCentralizes_of_parts (hZ : Subgroup.center K = ⊥) (hA : Involutor
     calc f * ψ y = f * ψ y * f⁻¹ * f := by group
       _ = ψ y * f := by rw [h]
   have husq : ∀ f ∈ F, u f * u f = 1 := fun f hf => by
-    refine eq_of_forall_conj_eq hZ fun y => hψ ?_
+    refine eq_of_conj_eq_kz2 hZ fun y => hψ ?_
     calc ψ (u f * u f * y * (u f * u f)⁻¹)
         = ψ (u f * (u f * y * (u f)⁻¹) * (u f)⁻¹) := congrArg ψ (by group)
       _ = f * ψ (u f * y * (u f)⁻¹) * f⁻¹ := (hu f hf _).symm
@@ -121,7 +94,7 @@ theorem deltaCentralizes_of_parts (hZ : Subgroup.center K = ⊥) (hA : Involutor
       _ = ψ y := by rw [hF2 f hf]; group
       _ = ψ (1 * y * 1⁻¹) := by simp
   have humul : ∀ f ∈ F, ∀ g ∈ F, u (f * g) = u f * u g := fun f hf g hg => by
-    refine eq_of_forall_conj_eq hZ fun y => hψ ?_
+    refine eq_of_conj_eq_kz2 hZ fun y => hψ ?_
     calc ψ (u (f * g) * y * (u (f * g))⁻¹) = (f * g) * ψ y * (f * g)⁻¹ :=
           (hu _ (F.mul_mem hf hg) y).symm
       _ = f * (g * ψ y * g⁻¹) * f⁻¹ := by group
@@ -185,7 +158,7 @@ theorem deltaCentralizes_of_parts (hZ : Subgroup.center K = ⊥) (hA : Involutor
       _ = ψ c * d := by rw [mul_inv_eq_one.mp hcomm]
   intro d hd x hx
   obtain ⟨y, rfl⟩ := hx
-  obtain ⟨f₁, hf₁, f₂, hf₂, hf₁1, hf₂1, hf₁₂⟩ := exists_two_ne_one_of_card_four hcard
+  obtain ⟨f₁, hf₁, f₂, hf₂, hf₁1, hf₂1, hf₁₂⟩ := exists_two_nonid hcard
   have hf₃ : f₁ * f₂ ∈ F := F.mul_mem hf₁ hf₂
   have hf₃1 : f₁ * f₂ ≠ 1 := fun h => hf₁₂ ((eq_inv_of_mul_eq_one_left h).trans (hFinv f₂ hf₂))
   have hcomm₁₂ : u f₁ * u f₂ = u f₂ * u f₁ := by

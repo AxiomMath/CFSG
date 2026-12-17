@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim78NaturalModule
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.RankThree.GF2n.Tim78S31Count
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,32 +14,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_map_mk_mul {X H N : Subgroup G} [(N.subgroupOf X).Normal] (hH : H ≤ X) :
-    Nat.card ((H.subgroupOf X).map (QuotientGroup.mk' (N.subgroupOf X))) * Nat.card ↥(H ⊓ N) =
-      Nat.card H := by
-  set φ := (QuotientGroup.mk' (N.subgroupOf X)).comp (H.subgroupOf X).subtype with hφ
-  have hrange : φ.range = (H.subgroupOf X).map (QuotientGroup.mk' (N.subgroupOf X)) := by
-    rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hφ1 : ∀ y : ↥(H.subgroupOf X), φ y = 1 ↔ ((y : ↥X) : G) ∈ N := fun y => by
-    rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Subgroup.mem_subgroupOf]
-    rfl
-  have hker : Nat.card φ.ker = Nat.card ↥(H ⊓ N) :=
-    Nat.card_congr
-      { toFun := fun y => ⟨(((y : ↥(H.subgroupOf X)) : ↥X) : G), Subgroup.mem_inf.mpr
-          ⟨Subgroup.mem_subgroupOf.mp (y : ↥(H.subgroupOf X)).2, (hφ1 _).mp y.2⟩⟩
-        invFun := fun z => ⟨⟨⟨(z : G), hH (Subgroup.mem_inf.mp z.2).1⟩,
-          Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp z.2).1⟩,
-          (hφ1 _).mpr (Subgroup.mem_inf.mp z.2).2⟩
-        left_inv := fun y => rfl
-        right_inv := fun z => rfl }
-  have h1 := Subgroup.card_mul_index φ.ker
-  rw [Subgroup.index_ker, hrange, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
 
 namespace Data31
 
@@ -111,7 +87,7 @@ theorem comm_C_A₀ {a c : G} (ha : a ∈ PartTwo.omegaOneSub (conjSubgroup g U)
 theorem comm_S_A₀ {a s : G} (ha : a ∈ PartTwo.omegaOneSub (conjSubgroup g U))
     (hs : s ∈ (PartTwo.omegaOneSub U ⊔ PartTwo.omegaOneSub (conjSubgroup x U)) ⊔
       conjSubgroup x U) : s * a * s⁻¹ * a⁻¹ ∈ PartTwo.omegaOneSub (conjSubgroup x U) := by
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup
     (le_trans le_sup_right (D.le_normalizer hCen hU)) hs
   have hk₁ := D.comm_C_A₀ hCen hU ha hc
   have hk₂ := D.comm_N_A₀ hCen hU ha hn
@@ -194,7 +170,7 @@ theorem exists_comm_eq {a z : G} (ha : a ∈ PartTwo.omegaOneSub (conjSubgroup g
   have hrange : θ.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
     rw [← Subgroup.index_ker, hker, ← Subgroup.relIndex, D.relIndex_C, ← D.card_eq hCen hU,
-      omegaOneSub_conj K.comm x, card_conjSubgroup]
+      omegaOneSub_conj K.comm x, Stroth80.natCard_conjSubgroup]
   obtain ⟨c, hc⟩ : (⟨z, hz⟩ : ↥(PartTwo.omegaOneSub (conjSubgroup x U))) ∈ θ.range := by
     rw [hrange]
     trivial
@@ -330,7 +306,7 @@ theorem exists_mul_mem_S₁ {c : G} (hc : c ∈ conjSubgroup x U) :
       Nat.card ↥(PartTwo.omegaOneSub U) := by
     have h1 := Subgroup.relIndex_mul_card (PartTwo.omegaOneSub U) U
     rw [inf_of_le_left (PartTwo.omegaOneSub_le U), ← D.card_eq hCen hU] at h1
-    rw [hCdef, card_conjSubgroup, ← h1]
+    rw [hCdef, Stroth80.natCard_conjSubgroup, ← h1]
   have hrel : C₀.relIndex N = C₀.relIndex C := by
     have h1 := Subgroup.relIndex_mul_card C₀ N
     have h2 := Subgroup.relIndex_mul_card C₀ C
@@ -373,7 +349,7 @@ theorem exists_eq_mul {s : G}
       ∃ s₁ ∈ ((PartTwo.omegaOneSub U ⊔ PartTwo.omegaOneSub (conjSubgroup x U)) ⊔
         conjSubgroup x U) ⊓
           Subgroup.centralizer (PartTwo.omegaOneSub (conjSubgroup g U) : Set G), s = n * s₁ := by
-  obtain ⟨n', hn', c, hc, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨n', hn', c, hc, rfl⟩ := exists_mul_of_sup
     (le_trans le_sup_right (D.le_normalizer hCen hU)) hs
   obtain ⟨n, hn, hcn⟩ := D.exists_mul_mem_S₁ hCen hU hc
   have hcnX : c * n ∈ U ⊔ conjSubgroup x U :=
@@ -390,7 +366,7 @@ theorem sq_eq_one_of_mem_S₁ {s : G}
   have P := D.pair
   obtain ⟨hsS, hsA⟩ := Subgroup.mem_inf.mp hs
   rw [Subgroup.mem_centralizer_iff] at hsA
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup
     (le_trans le_sup_right (D.le_normalizer hCen hU)) hsS
   obtain ⟨a, ha, c', hc', hcc', hn', hz'⟩ := D.exists_a hCen hU ((conjSubgroup x U).inv_mem hc)
   have hNX : PartTwo.omegaOneSub U ⊔ PartTwo.omegaOneSub (conjSubgroup x U) ≤
@@ -579,11 +555,11 @@ theorem false_of_linear {f : ℕ} (hf : 3 ≤ f) (hrel : (PartTwo.omegaOneSub U)
     exact D.inf_N hCen hU
   rw [hinf] at hcard1
   have hC₀card : Nat.card ↥(PartTwo.omegaOneSub (conjSubgroup x U)) = 2 ^ f := by
-    rw [omegaOneSub_conj K.comm x, card_conjSubgroup, hce, hrel]
+    rw [omegaOneSub_conj K.comm x, Stroth80.natCard_conjSubgroup, hce, hrel]
   have hCcard : Nat.card ↥(conjSubgroup x U) = 2 ^ f * 2 ^ f := by
     have h1 := Subgroup.relIndex_mul_card (PartTwo.omegaOneSub U) U
     rw [inf_of_le_left (PartTwo.omegaOneSub_le U), hrel, hce, hrel] at h1
-    rw [card_conjSubgroup, ← h1]
+    rw [Stroth80.natCard_conjSubgroup, ← h1]
   rw [hC₀card, hCcard] at hcard1
   have hCbar := Nat.eq_of_mul_eq_mul_right (by positivity : 0 < 2 ^ f) hcard1
   have hXbar : Nat.card (↥(U ⊔ conjSubgroup α U) ⧸ (PartTwo.omegaOneSub U ⊔

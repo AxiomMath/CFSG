@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote81L6.Lemma11
 public import CFSG.CGT.Foote81L6.Normalizer.GroupAux
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -99,10 +100,6 @@ theorem mem_oddCent {F : Subgroup G} {v : G} :
     v ∈ oddCent F ↔ v ∈ F ∧ ∀ k ∈ normalizer (F : Set G), Odd (orderOf k) → k * v * k⁻¹ = v :=
   Iff.rfl
 
-private theorem mem_map_conj {F : Subgroup G} {g y : G} :
-    y ∈ F.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ F := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
 private theorem oddCent_map_conj_le (F : Subgroup G) (g : G) :
     (oddCent F).map (MulAut.conj g).toMonoidHom ≤
       oddCent (F.map (MulAut.conj g).toMonoidHom) := by
@@ -111,12 +108,12 @@ private theorem oddCent_map_conj_le (F : Subgroup G) (g : G) :
   have hconj : (MulAut.conj g).toMonoidHom v = g * v * g⁻¹ := by
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [hconj, mem_oddCent]
-  refine ⟨mem_map_conj.2 (by group; exact hvF), fun k hk hko => ?_⟩
+  refine ⟨mem_map_conj_iff'.2 (by group; exact hvF), fun k hk hko => ?_⟩
   have hk' : g⁻¹ * k * g ∈ normalizer (F : Set G) := by
     rw [mem_normalizer_iff]
     intro x
     have h1 := (mem_normalizer_iff.1 hk) (g * x * g⁻¹)
-    rw [mem_map_conj, mem_map_conj] at h1
+    rw [mem_map_conj_iff', mem_map_conj_iff'] at h1
     constructor
     · intro hx
       have := h1.1 (by group; exact hx)
@@ -141,7 +138,7 @@ theorem oddCent_map_conj (F : Subgroup G) (g : G) :
   have h1 := oddCent_map_conj_le (F.map (MulAut.conj g).toMonoidHom) g⁻¹
   have hF : (F.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = F := by
     ext x
-    rw [mem_map_conj, mem_map_conj]
+    rw [mem_map_conj_iff', mem_map_conj_iff']
     constructor <;> intro hx <;> convert hx using 1 <;> group
   rw [hF] at h1
   intro x hx
@@ -155,7 +152,7 @@ theorem mem_oddCent_iff [Finite G] {F : Subgroup G} (hnc : HasNormalPComplement 
   constructor
   · rintro ⟨-, hv⟩ o ho
     obtain ⟨k₀, rfl⟩ := NBar.π_surjective F o
-    have hoodd : Odd (orderOf (NBar.π F k₀)) := Normalizer.odd_orderOf_of_mem_pPrimeCore ho
+    have hoodd : Odd (orderOf (NBar.π F k₀)) := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho
     obtain ⟨a, M, hM, hk₀⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k₀).ne'
     have hk₁ : orderOf (k₀ ^ (2 ^ a)) = M := by
       rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨M, hk₀⟩, hk₀,

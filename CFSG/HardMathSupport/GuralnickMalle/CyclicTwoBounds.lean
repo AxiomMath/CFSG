@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.GuralnickMalle.CyclicTwoDecomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInvolution
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -71,11 +72,6 @@ lemma wedgeCross_tmul (a : A) (b : B) :
     wedgeCross (K := K) (a ⊗ₜ[K] b) = wedgeInlInr (K := K) a b := by
   rw [wedgeCross, TensorProduct.lift.tmul]
   rfl
-
-theorem add_self_eq_zero_of_char_two {V : Type*} [AddCommGroup V] [Module K V]
-    (v : V) : v + v = 0 := by
-  have h2 : (2 : K) • v = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
-  rwa [two_smul] at h2
 
 noncomputable def exteriorProdMap :
     ((⋀[K]^2 A) × (A ⊗[K] B)) × (⋀[K]^2 B) →ₗ[K] ⋀[K]^2 (A × B) :=
@@ -213,7 +209,7 @@ lemma blockAction_fixed_iff {W : Type*} [AddCommGroup W] [Module K W]
     rw [h1] at h2
     have h3 : S v = u + v := by
       have h4 : S v = u + (u + S v) := by
-        rw [← add_assoc, add_self_eq_zero_of_char_two (K := K) u, zero_add]
+        rw [← add_assoc, Quasithin.G11.g119geom_add_self (F := K) u, zero_add]
       rwa [h2] at h4
     change u = (S - 1) v
     rw [LinearMap.sub_apply, one_apply_eq_self, h3, add_sub_cancel_right]
@@ -229,7 +225,7 @@ lemma blockAction_fixed_iff {W : Type*} [AddCommGroup W] [Module K W]
         _ = N v + (v + N v) := by simp
         _ = v := by
           calc N v + (v + N v) = v + (N v + N v) := by abel
-            _ = v := by rw [add_self_eq_zero_of_char_two (K := K) (N v), add_zero]
+            _ = v := by rw [Quasithin.G11.g119geom_add_self (F := K) (N v), add_zero]
     refine Prod.ext ?_ ?_
     · rw [← hNdef]
       change S (N v) = N v

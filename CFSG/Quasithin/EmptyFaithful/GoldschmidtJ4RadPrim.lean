@@ -131,7 +131,7 @@ theorem four_dvd_ncard_of_orbits {G Ω : Type*} [Group G] [MulAction G Ω] (E : 
     · subst hS
       simp at hn
       omega
-    · obtain ⟨s, hs⟩ := Set.nonempty_iff_ne_empty.2 hS
+    · obtain ⟨s, hs⟩ := Set.ne_empty_iff_nonempty.1 hS
       set O : Set Ω := {w : Ω | ∃ e ∈ E, e • s = w} with hOdef
       have hOS : O ⊆ S := by
         rintro _ ⟨e, he, rfl⟩

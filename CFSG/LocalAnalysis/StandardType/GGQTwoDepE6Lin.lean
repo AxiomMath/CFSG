@@ -19,7 +19,7 @@ theorem ggQ2_e6_pm (hHeart : GGQ2HeartInput) (D : GGQ2Lin 3) [FiniteDimensional 
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (hW : D.weyl ≤ A) (hTF : TransvectionFree A) :
     ∀ a ∈ A, ∃ g ∈ D.weyl, (∀ v, a v = g v) ∨ (∀ v, a v = -(g v)) := by
   rcases ggQ2_e6_finrank D e hE ha x hx0 hx with h6 | h5
-  · have hcart := ggQ2xQ_cartan_E6 D e hE
+  · have hcart := ggQ2xCT_cartan_E6 D e hE
     have hsym : ∀ i j, D.cartan i j = D.cartan j i := by
       intro i j
       obtain ⟨p, rfl⟩ := e.surjective i

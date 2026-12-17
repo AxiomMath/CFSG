@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.Chevalley.SteinbergBMG2NoninnerLocalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley CFSG.RankThree.LocalRank SteinbergBT
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.ComponentClassification.UnbalancedCatalog (even_G2_exact_automorphism_normal_form)
-
-theorem two_le_of_admissible_G2 {n f : ℕ} (h : StatedLieAdmissible .G2 n 2 f) : 2 ≤ f := by
-  have h1 : 1 ≤ f := h.2.1
-  have h3 : 3 ≤ 2 ^ f := h.2.2.2
-  by_contra hlt
-  have : f = 1 := by omega
-  subst this
-  norm_num at h3
-
-theorem admissible_G2 {f : ℕ} (hf : 2 ≤ f) : StatedLieAdmissible .G2 0 2 f :=
-  CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf
 
 theorem untwistedTag_G2 : untwistedTag .G2 = some Tag.G2 := rfl
 
@@ -36,7 +26,7 @@ theorem sec66T_K2_G2 :
   intro T _ _ p hp hp5 hmodel _ E hE hcard hEinn _hra
   obtain ⟨n, f, hadm, hM⟩ := hmodel
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := exists_adjoint_equiv untwistedTag_G2 hM
-  have hf : 2 ≤ f := two_le_of_admissible_G2 hadm
+  have hf : 2 ≤ f := Quasithin.LieOver.lo1_two_le_of_g2 hadm
   obtain ⟨-, Θ, -, -, hΘker, -⟩ := even_G2_exact_automorphism_normal_form hf K hKcard
   have : IsCyclic (K ≃+* K) := isCyclic_ringAut (by omega) hKcard
   refine no_plane_of_cyclic_quotient hp (Θ.comp (MulAut.congr e).toMonoidHom) ?_ E hE hcard hEinn
@@ -53,7 +43,7 @@ theorem sec66T_K1_G2
   obtain ⟨n, f, hadmf, hM⟩ := hmodel
   have hn0 : n = 0 := ((lieModel_untwisted_iff untwistedTag_G2).mp hM).1
   subst hn0
-  have hf2 : 2 ≤ f := two_le_of_admissible_G2 hadmf
+  have hf2 : 2 ≤ f := Quasithin.LieOver.lo1_two_le_of_g2 hadmf
   obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := exists_adjoint_equiv untwistedTag_G2 hM
   set α' : MulAut (adjointGroup .G2 K) := MulAut.congr e α with hα'
   have hα'ord : orderOf α' = p := (orderOf_congr e α).trans hord
@@ -86,7 +76,7 @@ theorem sec66T_K1_G2
     have hq' : CFSG.IsQuasisimple ↥(adjointGroup .G2 (fixSubfield σ)) :=
       CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card _ hk4
     obtain ⟨hsimple, hnc⟩ := fixedFieldImage_simple_of_quasisimple σ hq'
-    exact fieldAutT_of_conj_entrywise untwistedTag_G2 hp (admissible_G2 hf'2) (by omega) hKcard e
+    exact fieldAutT_of_conj_entrywise untwistedTag_G2 hp (CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf'2) (by omega) hKcard e
       hM α σ hσord hff' (MulAut.conj h0) hh0 hJC1 hsimple hnc
 
 end CFSG.RankThree.PartOne.Sec66T

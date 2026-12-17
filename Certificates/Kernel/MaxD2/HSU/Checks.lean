@@ -22,7 +22,6 @@ open Certificates.MaxD2Perm Certificates.MaxD2Heis Certificates.HSU35
 
 theorem k_xy : allN 2 (fun k => wordEqK 100 7 (mask 7) (pidn 100 7) HSP.GP HSP.GPI 2
     (uWords[k]!) (GP k)) = true := by quickRfl
-theorem k_sz : szOK 100 7 = true := by quickRfl
 theorem k_gp : allN 2 (fun k => permOK 100 7 (mask 7) (100 * 7) (GP k) (GPI k)) = true := by
   quickRfl
 theorem n_sl0 : penumSlK 100 7 (mask 7) (100 * 7) false NE.G NE.GI NE.k NE.cnt NE.T NE.PL

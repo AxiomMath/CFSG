@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBE3SModel
 public import CFSG.ClassicalInvolution.SmallCases.NDBE1S
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,12 +16,6 @@ open scoped MatrixGroups
 
 variable {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {Q : QuadraticForm F V} {m : ℕ}
-
-theorem commutator_le_self' {G : Type*} [Group G] (J : Subgroup G) : ⁅J, J⁆ ≤ J := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem ha hb) (J.inv_mem ha)) (J.inv_mem hb)
 
 omit [Finite F] [FiniteDimensional F V] in
 theorem exists_frames (h2 : (2 : F) ≠ 0) (F₀ : HypFrame Q m) {i₀ i₁ i₂ : Fin m} (h01 : i₀ ≠ i₁)
@@ -105,7 +100,7 @@ theorem core (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) (hQ : (polarBilin
         Subgroup.centralizer ({g * θ (c⁻¹ * SL3.u₁ * c) * g⁻¹ * (g * θ (c⁻¹ * SL3.u₂ * c) * g⁻¹)} :
           Set (spinGroup Q)) = ⊤ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hrel := frameRel_sl3 h2 θ hker c
   have hκy := thetaC_π_u₁ θ c
   set y₁ := θ (c⁻¹ * SL3.u₁ * c) with hy₁
@@ -171,7 +166,7 @@ theorem core (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) (hQ : (polarBilin
     rw [e₁, e₂]
     exact key
   · have hperf : ∀ S : Submodule F V, PolarNondegOn Q S → ⁅elemOn Q S, elemOn Q S⁆ = elemOn Q S :=
-      fun S hS => le_antisymm (commutator_le_self' _)
+      fun S hS => le_antisymm (Subgroup.commutator_le_self _)
         (le_commutator_of_layerGenOn (layerGenOn_of_regular hodd h5 hS))
     have hneg : ((-1 : F) * -1) = 1 := by ring
     refine top_le_of_pieces hrange elemOn_le_elementaryGroup elemOn_le_elementaryGroup
@@ -187,6 +182,6 @@ theorem core (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) (hQ : (polarBilin
         (fun v hv => by rw [La_neg_one_of_mem_span frY' hv, neg_one_smul]) hx).symm
     · rw [hX3]
       exact (comm_of_scalar_elemOn (fr₃'.La_mem_orthogonalGroup (-1)) (one_mul 1)
-        (fun v hv => by rw [La_neg_one_of_mem_perp fr₃' hv, one_smul]) hx).symm
+        (fun v hv => by rw [Balance.Bootstrap.La_neg_one_of_mem_perp fr₃' hv, one_smul]) hx).symm
 
 end CFSG.ClassicalInvolution.NDB.SpinStd

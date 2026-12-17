@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.AUTSL.Narrow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,10 +23,6 @@ section Core
       ∀ α : MulAut Γ, B.map α.toMonoidHom = B → (∀ b ∈ B, (α ^ 3) b = b) →
         (∃ b ∈ B, α b ≠ b) → ∀ x : MulAut Γ, (∀ b ∈ B, b⁻¹ * x b ∈ S) →
           E ≤ Subgroup.normalizer (S : Set Γ) ∧ ∀ g ∈ E, g⁻¹ * x g ∈ S
-
-theorem congr_apply_apply' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) (x : X) :
-    MulAut.congr e α (e x) = e (α x) := by
-  simp [MulAut.congr_apply]
 
 theorem transport_core {X Γ : Type*} [Group X] [Finite X] [Group Γ] (e : X ≃* Γ)
     (h : CoreStmt Γ) : CoreStmt X := by
@@ -67,7 +64,7 @@ theorem transport_core {X Γ : Type*} [Group X] [Finite X] [Group Γ] (e : X ≃
     constructor
     · rintro ⟨_, ⟨b, hb, rfl⟩, rfl⟩
       have : (MulAut.congr e α).toMonoidHom (e.toMonoidHom b) = e (α b) :=
-        congr_apply_apply' e α b
+        mulAut_congr_apply_apply e α b
       rw [this]
       refine ⟨α b, ?_, rfl⟩
       rw [← hαB]
@@ -76,21 +73,21 @@ theorem transport_core {X Γ : Type*} [Group X] [Finite X] [Group Γ] (e : X ≃
       rw [← hαB] at hb
       obtain ⟨c, hc, rfl⟩ := hb
       refine ⟨e c, ⟨c, hc, rfl⟩, ?_⟩
-      exact congr_apply_apply' e α c
+      exact mulAut_congr_apply_apply e α c
   have hα3' : ∀ b ∈ B.map e.toMonoidHom, ((MulAut.congr e α) ^ 3) b = b := by
     rintro _ ⟨b, hb, rfl⟩
     rw [← map_pow]
-    have := congr_apply_apply' e (α ^ 3) b
+    have := mulAut_congr_apply_apply e (α ^ 3) b
     change (MulAut.congr e (α ^ 3)) (e b) = e b
     rw [this, hα3 b hb]
   have hα1' : ∃ b ∈ B.map e.toMonoidHom, (MulAut.congr e α) b ≠ b := by
     obtain ⟨b, hb, hne⟩ := hα1
     refine ⟨e b, ⟨b, hb, rfl⟩, ?_⟩
-    rw [congr_apply_apply']
+    rw [mulAut_congr_apply_apply]
     exact fun h => hne (e.injective h)
   have hxB' : ∀ b ∈ B.map e.toMonoidHom, b⁻¹ * (MulAut.congr e x) b ∈ S.map e.toMonoidHom := by
     rintro _ ⟨b, hb, rfl⟩
-    have := congr_apply_apply' e x b
+    have := mulAut_congr_apply_apply e x b
     change (e b)⁻¹ * (MulAut.congr e x) (e b) ∈ _
     rw [this, ← map_inv, ← map_mul]
     exact ⟨_, hxB b hb, rfl⟩
@@ -104,7 +101,7 @@ theorem transport_core {X Γ : Type*} [Group X] [Finite X] [Group Γ] (e : X ≃
     rwa [← this]
   · have h1 := hEx _ ⟨g, hg, rfl⟩
     change (e g)⁻¹ * (MulAut.congr e x) (e g) ∈ _ at h1
-    rw [congr_apply_apply', ← map_inv, ← map_mul] at h1
+    rw [mulAut_congr_apply_apply, ← map_inv, ← map_mul] at h1
     obtain ⟨s, hs, hse⟩ := h1
     have : s = g⁻¹ * x g := e.injective hse
     rwa [← this]

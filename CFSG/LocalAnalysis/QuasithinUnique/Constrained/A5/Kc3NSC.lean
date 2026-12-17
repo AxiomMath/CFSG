@@ -221,7 +221,7 @@ theorem nsc {Γ : Type*} [Group Γ] [Finite Γ] (ρ : Γ →* MulAut Dm) (L₀ :
     (hsub : IsSubnormal L₀ ⊤) (hρ : L₀.map ρ = altImg) (γ : Γ) :
     ∃ σ : Equiv.Perm (Fin 5), ρ γ = permHom σ := by
   have h1 : IsSubnormal altImg ρ.range := by
-    have := isSubnormal_map ρ hsub
+    have := IsSubnormal.map ρ hsub
     rwa [hρ, ← MonoidHom.range_eq_map] at this
   have h2 : ρ.range ≤ Subgroup.normalizer (altImg : Set (MulAut Dm)) :=
     le_normalizer_of_subnormal altImg_simple altImg_cent h1 le_rfl Subgroup.le_normalizer
@@ -253,7 +253,7 @@ theorem nsc_perm [Finite G] {L Y V : Subgroup G} (hLY : L ≤ Y) (hYV : Y ≤ Su
       Multiplicative.toAdd (β w) = vact σ (Multiplicative.toAdd (β v)) := by
   intro y hy
   have hsub' : IsSubnormal (L.subgroupOf Y) (⊤ : Subgroup ↥Y) := by
-    have := isSubnormal_subgroupOf Y hsub
+    have := Quasithin.B15P4.isSubnormal_subgroupOf Y hsub
     rwa [Subgroup.subgroupOf_self] at this
   have hρ : (L.subgroupOf Y).map (rhoY V Y hYV β) = altImg := by
     have hL : ∀ l : ↥L, rhoY V Y hYV β ⟨l, hLY l.2⟩ = permHom ((α l : ↥(alternatingGroup (Fin 5))) :

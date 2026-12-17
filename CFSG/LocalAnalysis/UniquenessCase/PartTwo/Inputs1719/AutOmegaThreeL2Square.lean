@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.GroupTheory.ConjActionModPCore
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFourFour
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,12 +25,12 @@ theorem center_eq_bot_of_isL2Square_or_isL2U3Product {X : Type} [Group X] {n : â
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hA)
     have : Finite B := CFSG.LieType.Simplicity.finite_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hB)
-    refine CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e ?_
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv e ?_
     rw [Subgroup.center_prod, S17.center_eq_bot_of_lieModel_psl2 hA,
       S17.center_eq_bot_of_lieModel_psl2 hB, Subgroup.bot_prod_bot]
   Â· have : Finite A := CFSG.LieType.Simplicity.finite_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hA)
-    refine CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e ?_
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv e ?_
     rw [Subgroup.center_prod, S17.center_eq_bot_of_lieModel_psl2 hA, S17.center_eq_bot_of_isU3 hB,
       Subgroup.bot_prod_bot]
 

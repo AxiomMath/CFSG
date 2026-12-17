@@ -72,47 +72,14 @@ theorem lieModel_of_catalogIs_isU6n {R : Type} [Group R] {m : ℕ}
   | twistedA r q =>
     rcases r with _ | _ | _ | _ | _ | _ | r
     all_goals try exact hP.elim
-    · have hm := lieModel_twistedA' 5 q hv e
+    · have hm := lieModel_twistedA_pp 5 q hv e
       rw [hP.1, hP.2] at hm
       exact CFSG.Models.LieModel.toBlueprint (by decide) hm
   | _ => exact hP.elim
 
 
-theorem tag_of_marks6 {m : ℕ} (lab : LargeEvenLabel) (ht : markTag lab = .PSU)
-    (hr : markRank lab = 6) (hn : markDeg lab = m) (h2 : markChar lab = 2) :
-    lab.tag = .twA ∧ lab.rank = 5 ∧ lab.n = m := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag <;> simp [markTag, markRank, markDeg, markChar] at ht hr hn h2 ⊢
-  all_goals first
-    | exact ⟨hr, hn⟩
-    | (by_cases h3 : rank = 3 <;> by_cases h2' : rank = 2 <;> simp_all)
-
 section Certified
 
-
-theorem label_of_markedModel6 {lab : LargeEvenLabel} {R : Type} [Group R] {m : ℕ}
-    (hM : MarkedModel lab R) (hX : CFSG.Blueprint.LieModel R .PSU 6 2 m) :
-    lab.tag = .twA ∧ lab.rank = 5 ∧ lab.n = m := by
-  by_cases h2 : markChar lab = 2
-  · have hM' : CFSG.Blueprint.LieModel R (markTag lab) (markRank lab) 2 (markDeg lab) := by
-      have := hM
-      unfold MarkedModel at this
-      rwa [h2] at this
-    obtain ⟨ht, hr, hn⟩ :=
-      CFSG.SeitzReduction.UnitaryPilot.lieModel_PSU_two_unique_of_card_eq (by norm_num) hX hM' rfl
-    exact tag_of_marks6 lab ht hr hn h2
-  · exfalso
-    have hodd : CFSG.Blueprint.OddLieType R := by
-      obtain ⟨tag, rank, n⟩ := lab
-      cases tag <;> simp [markChar] at h2
-      · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
-        exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
-      · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
-        exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
-    exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hX (by decide)
-      (by simp) (by simp) (by simp) hodd
 
 end Certified
 

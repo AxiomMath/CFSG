@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918Z6Def
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,20 +18,6 @@ noncomputable def conjEquivOfEq {D X : Subgroup (MulAut V)} {s : MulAut V}
     (h : X = D.map (MulAut.conj s).toMonoidHom) : ↥D ≃* ↥X :=
   (Subgroup.equivMapOfInjective D (MulAut.conj s).toMonoidHom (MulAut.conj s).injective).trans
     (MulEquiv.subgroupCongr h.symm)
-
-theorem sqtkGroup_of_mulEquiv_z6 {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) (h : SQTKGroup A) : SQTKGroup B := by
-  refine ⟨fun p hp hp2 => ?_, h.2.of_mulEquiv e.symm⟩
-  have h1 := CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup A) ≤ 2 := h.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup B) ≤ 2
-  omega
-
-theorem map_conj_map_conj_z6 (D : Subgroup (MulAut V)) (g s : MulAut V) :
-    (D.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      D.map (MulAut.conj (g * s)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
 
 end Conj
 
@@ -48,7 +35,7 @@ theorem Z37.symm {D X G T' : Subgroup (MulAut V)} {s : MulAut V} (h : Z37 D X G 
       simple := MulEquiv.isSimpleGroup e.symm
       nonab := ?_
       typeD := a38Types_congr e h.typeD
-      sqtkD := sqtkGroup_of_mulEquiv_z6 e h.sqtkD
+      sqtkD := SmithD37.sqtkGroup_congr e h.sqtkD
       comm := fun g hg x hx => (h.comm x hx g hg).symm
       swapDX := h.swapXD
       swapXD := h.swapDX

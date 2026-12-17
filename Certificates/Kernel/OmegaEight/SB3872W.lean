@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.OmegaEight.SB3872
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,13 +27,13 @@ open CFSG.KC.Enum CFSG.KC.SB CFSG.EvenSmallLie.OmegaEight.SpBranch CertificateCh
   else []
 
 theorem upC_add {e u : ℕ} (he : e < 128) (hu : u < 512) : upC (e + 128 * u) = u := by
-  rw [upC, l511, shr_eq]
+  rw [upC, l511, CFSG.sh_div]
   norm_num
   omega
 
 theorem upC_mulK (c d : ℕ) : upC (mulK c d) = upMul (upC c) (upC d) := by
   unfold mulK sMulG
-  rw [strictN_eq', strictN_eq', strictN_eq']
+  rw [CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q]
   have h1 : Nat.land c 127 < 2 ^ 7 := by rw [l127]; exact Nat.mod_lt _ (by norm_num)
   have h2 : Nat.land (Nat.shiftRight (sActRow (Nat.land (Nat.shiftRight c 7) 511))
       (Nat.mul 7 (Nat.land d 127))) 127 < 2 ^ 7 := by rw [l127]; exact Nat.mod_lt _ (by norm_num)

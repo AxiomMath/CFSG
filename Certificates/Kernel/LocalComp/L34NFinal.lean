@@ -12,6 +12,7 @@ public import Certificates.Data.L34OuterGen
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -33,8 +34,8 @@ theorem listed : Listed (code (pidn 42 6)) J 0 241920 0 7755 := by
     fun s hs => by
       have h1 := l34nAll s hs
       unfold l34n at h1
-      rwa [strictB_eq] at h1
-  obtain ⟨h0, h1⟩ := andT kEnds
+      rwa [CFSG.KS.PF.strictB_eqP] at h1
+  obtain ⟨h0, h1⟩ := CFSG.KC.Co1LeafP.lp_andB kEnds
   rw [Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1] at h
   exact h
 
@@ -84,7 +85,7 @@ theorem normA_iff {i : Nat} (hi : i < 241920) :
   simp only [Nat.beq_eq] at h
   have e : ∀ q, J q % 32 % 2 = J q % 2 := fun q => by omega
   simp only [e] at h
-  rw [← h, code_eq, (normCode_bits ..).1, bv_eq_one, CFSG.KC.L34KSnd.andB_iff,
+  rw [← h, code_eq, (normCode_bits ..).1, bv_eq_one, CFSG.KC.SortTree.andB_true_iff,
     inPts_iff (canonT hi) (canonK' (j := 0) (by decide)) (fun j hj => canonAP hj),
     inPts_iff (canonT hi) (canonK' (j := 1) (by decide)) (fun j hj => canonAP hj), K_tabs.1,
     K_tabs.2.1]
@@ -151,7 +152,7 @@ theorem order3_iff {i c : Nat} (hi : i < 241920) (hc : c < 3) :
       ∃ q < 7755, J q / 32 = i ∧ J q % 32 / 8 = c + 1 := by
   have h := listed_iff (B := fun v => Nat.beq (v / 8) (c + 1)) (by
     change Nat.beq 0 (c + 1) = false
-    exact beq_false (by omega)) hi
+    exact CFSG.nbeqF (by omega)) hi
   simp only [Nat.beq_eq] at h
   rw [← h, code_eq, (normCode_bits ..).2.2.2, ← and_assoc, ← o3_iff hi]
   unfold nfix

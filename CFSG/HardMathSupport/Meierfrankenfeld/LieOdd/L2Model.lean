@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsOdd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -30,12 +33,12 @@ theorem exists_mulEquiv_psl2_of_lie_A1 {W : Type} [CommGroup W] [Finite W]
   let π : ↥L →* StatedProj (StatedSL 2 K) :=
     e'.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L))
   have hπs : Function.Surjective π := e'.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : π.ker = Subgroup.center ↥L := CFSG.SectionRank.OddCover.ker_comp_mk'_center e'
+  have hker : π.ker = Subgroup.center ↥L := ker_comp_mk'_center e'
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
     CFSG.QuasithinUnique.Setup.Family.odd_card_center_of_irreducible hW hirr.2
   have h9 : q.p ^ q.exponent ≠ 9 := by
     intro h9
-    have h3 := (CFSG.SectionRank.OddCover.eq_three_of_pow_eq_nine q.prime_p h9).2
+    have h3 := (eq_of_pow_eq_nine q.prime_p h9).2
     omega
   have hbot : π.ker = ⊥ :=
     (CFSG.SectionRank.OddCover.odd_psl_two_perfect_odd_cover_kernel (p := q.p) (f := q.exponent)

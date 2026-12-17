@@ -2,35 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixE23
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecA
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
-
-theorem card_conjAut {V : Type*} [CommGroup V] (g : MulAut V) (A : Subgroup (MulAut V)) :
-    Nat.card ↥(B1.conjAut g A) = Nat.card ↥A := by
-  have hf : ∀ a : ↥A, g * (a : MulAut V) * g⁻¹ ∈ B1.conjAut g A := fun a =>
-    B1.mem_conjAut.mpr (by simp [mul_assoc])
-  let e : ↥A ≃ ↥(B1.conjAut g A) :=
-    { toFun := fun a => ⟨g * (a : MulAut V) * g⁻¹, hf a⟩
-      invFun := fun x => ⟨g⁻¹ * (x : MulAut V) * g, B1.mem_conjAut.mp x.2⟩
-      left_inv := fun a => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun x => Subtype.ext (by simp [mul_assoc]) }
-  exact (Nat.card_congr e).symm
-
-theorem two_pow_mul_ne_120 (n : ℕ) : 2 ^ n * (4 ^ n - 1) ≠ 120 := by
-  rcases Nat.lt_or_ge n 3 with h | h
-  · interval_cases n <;> norm_num
-  · have h8 : 8 ≤ 2 ^ n := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have h64 : 64 ≤ 4 ^ n := by
-      calc 64 = 4 ^ 3 := by norm_num
-        _ ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have : 63 ≤ 4 ^ n - 1 := by omega
-    nlinarith
 
 section Module
 
@@ -40,11 +18,6 @@ theorem card_of_isL2Natural {C : Subgroup W} {n : ℕ} (h : E2.IsL2Natural L C n
     Nat.card ↥L = 2 ^ n * (4 ^ n - 1) := by
   obtain ⟨-, F, _, _, hF, e, -⟩ := h
   rw [Nat.card_congr e.toEquiv, card_SL_two_pow (by rw [Nat.card_eq_fintype_card, hF])]
-
-theorem card_of_isA5Module (h : E2.IsA5Module L) : Nat.card ↥L = 120 := by
-  obtain ⟨θ, -⟩ := h
-  rw [Nat.card_congr θ.toEquiv, Nat.card_perm, Nat.card_fin]
-  rfl
 
 end Module
 
@@ -61,7 +34,7 @@ theorem autI_baum_eq_of_e23Concl {H T V : Subgroup Γ} {hV : IsElemAbelian 2 V}
       (htype L₀ hL₀).resolve_left fun ⟨n, hn⟩ => hnot n hn
     refine (h3 fun L' hL' => ?_).1
     obtain ⟨t, -, ht⟩ := hconj L₀ hL₀ L' hL'
-    have hc : Nat.card ↥L' = 120 := by rw [← ht, card_conjAut, card_of_isA5Module hA5]
+    have hc : Nat.card ↥L' = 120 := by rw [← ht, B1.card_conjAut, GE23.card_isA5Module hA5]
     rcases htype L' hL' with ⟨n, hn⟩ | h
     · exact absurd ((card_of_isL2Natural hn).symm.trans hc) (two_pow_mul_ne_120 n)
     · exact h

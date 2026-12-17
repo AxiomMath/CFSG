@@ -1,19 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusLat
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.StandardType
-
-private lemma c2slomqmep_injective_four {α : Type*} {v0 v1 v2 v3 : α}
-    (h01 : v0 ≠ v1) (h02 : v0 ≠ v2) (h03 : v0 ≠ v3)
-    (h12 : v1 ≠ v2) (h13 : v1 ≠ v3) (h23 : v2 ≠ v3) :
-    Function.Injective ![v0, v1, v2, v3] := by
-  intro i l h
-  fin_cases i <;> fin_cases l <;> simp_all
 
 private lemma c2slomqmep_act_apply {m h : ℕ} (π : Equiv.Perm (Fin 3)) (s : Fin 3 → ℤ)
     (v : Fin 3 → ZMod m) (d : ZMod h) :
@@ -120,7 +115,7 @@ theorem omq_minus_exists_exc_points_ne {m h : ℕ} (hm : Odd m) {a b : ZMod m} (
       · fin_cases i <;> simp [Equiv.swap_apply_def]
       · simp [Fin.prod_univ_three]
     refine ⟨![v0, v1, v2, v3],
-      c2slomqmep_injective_four h01 h02 h03 h12 h13 h23, ?_, ?_⟩
+      vec_injective h01 h02 h03 h12 h13 h23, ?_, ?_⟩
     · intro i
       fin_cases i
       · simpa using o0
@@ -209,7 +204,7 @@ theorem omq_minus_exists_exc_points_ne {m h : ℕ} (hm : Odd m) {a b : ZMod m} (
       · fin_cases i <;> simp
       · simp [Fin.prod_univ_three]
     refine ⟨![v0, v1, v2, v3],
-      c2slomqmep_injective_four h01 h02 h03 h12 h13 h23, ?_, ?_⟩
+      vec_injective h01 h02 h03 h12 h13 h23, ?_, ?_⟩
     · intro i
       fin_cases i
       · simpa using o0
@@ -322,7 +317,7 @@ theorem omq_minus_exists_exc_points_single {m h : ℕ} (hm : Odd m) (hh : Odd h)
     · fin_cases i <;> simp
     · simp [Fin.prod_univ_three]
   refine ⟨![v0, v1, v2, v3],
-    c2slomqmep_injective_four h01 h02 h03 h12 h13 h23, ?_, ?_⟩
+    vec_injective h01 h02 h03 h12 h13 h23, ?_, ?_⟩
   · intro i
     fin_cases i
     · simpa using o0

@@ -27,17 +27,6 @@ open CFSG.RankThree.PartTwo.Sec19 (exists_fixedSubfield_of_orderOf_three)
 open CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd
   (finrank_fixedField_eq_three)
 
-private theorem exists3_pomega8m_congr_not_inner {G H : Type*} [Group G] [Group H]
-    (θ : G ≃* H) {α : MulAut G}
-    (h : α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner G) :
-    MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner H := by
-  intro hc
-  apply h
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr θ, Subgroup.mem_map] at hc
-  obtain ⟨a, ha, haeq⟩ := hc
-  have : a = α := (MulAut.congr θ).injective haeq
-  rwa [this] at ha
-
 private theorem exists3_pomega8m_fieldPart {K : Type} [Field K] [Finite K] {d f : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hgates : OrthogonalGates Q f)
     (htop : matrixProjectiveImage Q = ⊤) {β : MulAut (matrixProjectiveDerived Q)}
@@ -153,7 +142,7 @@ private theorem exists3_pomega8m_aux {X : Type} [Group X] [Finite X] {r f : ℕ}
   have htop : matrixProjectiveImage Q = ⊤ :=
     CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_minus K 4 le_rfl b c hirr
   have hβout : MulAut.congr θ φ ∉ innAut (matrixProjectiveDerived Q) :=
-    exists3_pomega8m_congr_not_inner θ hφout
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.outerAux_not_mem_inner θ hφout
   have hβpow : ∃ m : ℕ, (MulAut.congr θ φ) ^ (3 ^ m) = 1 := by
     obtain ⟨m, hm⟩ := hφpow
     exact ⟨m, by rw [← map_pow (MulAut.congr θ) φ (3 ^ m), hm, map_one]⟩

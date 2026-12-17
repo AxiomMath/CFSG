@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.J2ModelsSound
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -14,8 +15,6 @@ namespace CFSG.KS.PEnumC
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CFSG.KS.Raw.Orb
 
 variable {n w k K cnt : Nat} {G GI S T PL POS CL SRT SRI : Nat → Nat}
-
-theorem bIf_false (t e : Bool) : Bool.rec (motive := fun _ => Bool) e t false = e := rfl
 
 theorem cl_spec (hcl : ∀ c < cnt * K, findPtK cnt T (prodQK n w (mask w) K T S) CL c = true)
     {i j : Nat} (hi : i < cnt) (hj : j < K) :
@@ -80,7 +79,7 @@ theorem penumPtK_of_C (hkK : k ≤ K) (hG : ∀ j < k, G j = pidn n w) (hS : ∀
     intro j hj x hx
     have e0 : stepK n w (mask w) true G GI j (T x) =
         pcomp n w (mask w) (pcomp n w (mask w) (G j) (T x)) (GI j) := rfl
-    rw [e0, hG _ hj, CFSG.KC.J2Models.pcomp_idL (hT x hx)]
+    rw [e0, hG _ hj, MulH.pidn_pcomp_canon (hT x hx)]
   have h := hc i hi
   unfold penumPtC at h
   unfold penumPtK

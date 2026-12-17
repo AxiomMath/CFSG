@@ -3,17 +3,15 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S265A
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {B : LinearMap.BilinForm (ZMod 2) V}
-
-private theorem zmod_two_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
-private theorem alt_symm (hB : B.IsAlt) (x y : V) : B x y = B y x :=
-  ((by decide : ∀ a : ZMod 2, -a = a) (B x y)).symm.trans (hB.neg_eq x y)
 
 private def tvf (B : LinearMap.BilinForm (ZMod 2) V) (v : V) : V →ₗ[ZMod 2] V :=
   LinearMap.id + (B.flip v).smulRight v
@@ -23,7 +21,7 @@ private theorem tvf_apply (v x : V) : tvf B v x = x + B x v • v := rfl
 private theorem tvf_invol (hB : B.IsAlt) (v : V) : Function.Involutive (tvf B v) := fun x => by
   have h1 : tvf B v (tvf B v x) = x + (B x v + B x v) • v := by
     simp only [tvf_apply, map_add, map_smul, hB.self_eq_zero v, add_zero, zero_smul, add_smul, add_assoc]
-  rw [h1, zmod_two_add_self, zero_smul, add_zero]
+  rw [h1, CFSG.two_add_self, zero_smul, add_zero]
 
 private def transvec (hB : B.IsAlt) (v : V) : V ≃ₗ[ZMod 2] V :=
   LinearEquiv.ofInvolutive (tvf B v) (tvf_invol hB v)
@@ -33,7 +31,7 @@ private theorem transvec_apply (hB : B.IsAlt) (v x : V) : transvec hB v x = x + 
 private theorem transvec_isom (hB : B.IsAlt) (v x y : V) :
     B (transvec hB v x) (transvec hB v y) = B x y := by
   simp only [transvec_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-    smul_eq_mul, hB.self_eq_zero v, mul_zero, add_zero, alt_symm hB v y]
+    smul_eq_mul, hB.self_eq_zero v, mul_zero, add_zero, alt_comm hB v y]
   generalize B x y = c
   generalize B x v = a
   generalize B y v = b
@@ -42,7 +40,7 @@ private theorem transvec_isom (hB : B.IsAlt) (v x y : V) :
 
 private theorem transvec_comm (hB : B.IsAlt) {v v' : V} (h : B v v' = 0) (x : V) :
     transvec hB v (transvec hB v' x) = transvec hB v' (transvec hB v x) := by
-  have h' : B v' v = 0 := by rw [alt_symm hB]; exact h
+  have h' : B v' v = 0 := by rw [alt_comm hB]; exact h
   simp only [transvec_apply, map_add, map_smul, h, h', zero_smul, add_zero]
   abel
 
@@ -69,7 +67,7 @@ private theorem exists_ne_transvec (hnd : B.Nondegenerate) (hB : B.IsAlt) {v : V
     rw [this, one_smul] at h
     exact hv h
   first
-    | exact hv (hnd.1 v fun y => by rw [alt_symm hB]; exact hx y)
+    | exact hv (hnd.1 v fun y => by rw [alt_comm hB]; exact hx y)
 
 variable {G : Type*} [Group G]
 

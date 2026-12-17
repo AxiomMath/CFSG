@@ -16,6 +16,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFrontier
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKleinFrontier
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Fuse
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBFinal
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -43,7 +45,7 @@ theorem census_M_three_shape_of_th (hBr : SporadicBridges) {G : Type} [Group G] 
       (fun _ _ => True) k := by
   have hcard : Nat.card ↥H = 90745943887872000 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.PartOne.CTP.card_Th
+    exact CFSG.Sporadic.Th.card_nativeTh_kernel
   have hs : IsSimpleGroup ↥H :=
     @MulEquiv.isSimpleGroup ↥H _ NativeSporadic.Th Units.instGroup
       (CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
@@ -79,7 +81,7 @@ theorem census_M_three_shape_of_cover
   have eS : ↥C ⧸ Subgroup.center ↥C ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     e.trans (hBr .Fi24Prime).some
   have hZ : Nat.card ↥(Subgroup.center ↥C) ∣ 3 :=
-    card_center_dvd_multiplier hSpM hq .Fi24Prime eS
+    Solomon.Coordinator.card_center_dvd_mult hSpM hq .Fi24Prime eS
   have hZp : IsPGroup 3 ↥(Subgroup.center ↥C) := by
     obtain ⟨n, hn⟩ : ∃ n : ℕ, Nat.card ↥(Subgroup.center ↥C) = 3 ^ n := by
       rcases (Nat.dvd_prime Nat.prime_three).1 hZ with h | h
@@ -156,7 +158,7 @@ theorem census_M_three_of_noComp (h : M3ResBNoComp) :
   have hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
     sporadicMultipliers_of_census
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
-  have hBr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   exact pCompCensus_of_centShapeRk' Nat.prime_three (CentShapeRk'.of_equiv Nat.prime_three
     catalogIs_of_mulEquiv (fun _ _ _ _ _ h => h) e
     (census_M_three_centShape hE hSpM hBr (CentThreeA.of_equiv e (centThreeA_M tabBThreeACard_thm))

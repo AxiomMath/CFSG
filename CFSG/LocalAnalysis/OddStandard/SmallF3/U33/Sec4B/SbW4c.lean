@@ -106,7 +106,7 @@ theorem w4_card_U (hc : W4Ctxb t L S x₁ x₂ lam rho tau) :
     (p0_gens_mem_M hc.toCtx10.toCtx4).2.2.2.2.2
   have hnorm : ∀ k ∈ zpowers lam, ∀ h ∈ ctxO t tau x₁ x₂, k * h * k⁻¹ ∈ ctxO t tau x₁ x₂ := by
     intro k hk h hh
-    exact (p0_normal_O t tau x₁ x₂).2 k (Subgroup.zpowers_le.mpr hlamM hk) h hh
+    exact (L34.O_normal_M t tau x₁ x₂).2 k (Subgroup.zpowers_le.mpr hlamM hk) h hh
   have hdis : ctxO t tau x₁ x₂ ⊓ zpowers lam = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx

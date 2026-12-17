@@ -43,15 +43,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -72,7 +69,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -101,6 +97,8 @@ public import CFSG.RankThree.PartTwo.Sec21.SylowThree
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate7014
 
 public section
 
@@ -249,13 +247,13 @@ theorem seitzSimpleStmt_of_mulEquiv {S S' : Type} [Group S] [Finite S] [Group S'
   set U₀ : Subgroup S := U.map e.symm.toMonoidHom with hU₀
   have hE₀el : IsElemAbelian q E₀ := by
     rw [hE₀]
-    exact isElemAbelian_map_hom _ hE
+    exact S9.l94t_isElemAbelian_map _ hE
   have hE₀0 : E₀ ≠ ⊥ := fun hbot =>
     hE0 ((Subgroup.map_eq_bot_iff_of_injective E (MulAut.congr e.symm).injective).1
       (hE₀ ▸ hbot))
   have hE₀card : Nat.card E₀ ≤ q ^ 3 := by
     rw [hE₀]
-    exact (card_map_le_of_finite (MulAut.congr e.symm).toMonoidHom E).trans hcard
+    exact (card_map_le' (MulAut.congr e.symm).toMonoidHom E).trans hcard
   have hU₀0 : U₀ ≠ ⊥ := fun hbot =>
     hU0 ((Subgroup.map_eq_bot_iff_of_injective U e.symm.injective).1 (hU₀ ▸ hbot))
   have hU₀2 : IsPGroup 2 U₀ := by

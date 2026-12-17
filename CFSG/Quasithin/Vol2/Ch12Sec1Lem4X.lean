@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4R
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9FourJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,10 +27,6 @@ theorem mem_preI {V : Subgroup G} {hV : IsElemAbelian 2 V} {B : Subgroup (MulAut
     exact ⟨hh, hb⟩
   · rintro ⟨hg, hb⟩
     exact ⟨⟨g, hg⟩, hb, rfl⟩
-
-theorem oTwoUpper_oTwoUpper (Y : Subgroup G) : oTwoUpper (oTwoUpper Y) = oTwoUpper Y := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩
 
 theorem autI_oTwoUpper [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 V) {Y : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (V : Set G)) : autI hV (oTwoUpper Y) = oTwoUpper (autI hV Y) := by
@@ -85,7 +82,7 @@ theorem inf_centralizer_le : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ 
     obtain ⟨l, hl, t, ht, rfl⟩ := Set.mem_mul.mp hdLT
     obtain ⟨a, ha⟩ := c.S.ctx.hyp.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := A4.exists_pow_mul_eq hl (c.S.ctx.hTL ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (c.S.ctx.hTL ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hl'C : l' ∈ Subgroup.centralizer (V : Set G) := he ▸ (D.pow_mem hd (2 ^ a)).2
     obtain ⟨b, hb⟩ := c.exists_pow_eq_one_of_mem_centralizer hl' hl'C
@@ -181,7 +178,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
         rw [B6.mem_conjSub]
         simpa [mul_assoc] using ha
       exact B6.le_thompsonJ hAx this
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := hle ha
     rw [B6.mem_conjSub, inv_inv] at h1
     exact h1
@@ -202,7 +199,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
     rw [pow_add, pow_mul, hb]
   have hKn : X ≤ Subgroup.normalizer (K : Set G) := by
     intro x hx
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun k hk => ⟨X.mul_mem (X.mul_mem hx hk.1)
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ⟨X.mul_mem (X.mul_mem hx hk.1)
       (X.inv_mem hx), mem_preI.mpr ⟨N.mul_mem (N.mul_mem (hXN' hx) (hXN' hk.1))
         (N.inv_mem (hXN' hx)), ?_⟩⟩
     have h2 : (⟨x * k * x⁻¹, N.mul_mem (N.mul_mem (hXN' hx) (hXN' hk.1)) (N.inv_mem (hXN' hx))⟩ :
@@ -238,7 +235,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
   have hNinv : ∀ {a : G} (ha : a ∈ N), (⟨a⁻¹, N.inv_mem ha⟩ : N) = ⟨a, ha⟩⁻¹ := fun _ => rfl
   have hTXG : T ≤ Subgroup.normalizer (X : Set G) := by
     intro t ht
-    refine normalizer_le_normalizer_oTwoUpper Y (Sec121Swap.mem_normalizer_of_conj_mem
+    refine normalizer_le_normalizer_oTwoUpper Y (mem_normalizer_of_forall_conj_mem
       fun y hy => ⟨(Subgroup.mem_normalizer_iff.mp (c.S.ctx.hTL ht) _).mp hy.1, ?_⟩)
     obtain ⟨hyN, hyb⟩ := mem_preI.mp hy.2
     refine mem_preI.mpr ⟨N.mul_mem (N.mul_mem (hTN ht) hyN) (N.inv_mem (hTN ht)), ?_⟩
@@ -285,7 +282,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
     have h2 : autI hV Z ≤ Xb := hXb ▸ autI_mono hV hZX
     have h3 : autI hV T ≤ Subgroup.normalizer (autI hV Z : Set (MulAut (IntMod V hV))) := by
       rintro _ ⟨⟨t, htN⟩, ht, rfl⟩
-      refine Sec121Swap.mem_normalizer_of_conj_mem fun φ hφ => ?_
+      refine mem_normalizer_of_forall_conj_mem fun φ hφ => ?_
       obtain ⟨⟨z, hzN⟩, hz, rfl⟩ := hφ
       have hz' : z ∈ Z := Subgroup.mem_subgroupOf.mp hz
       have htz : t * z * t⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp
@@ -357,7 +354,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
           ⟨t, hTN ht⟩ * ⟨x, hxN⟩ * ⟨t, hTN ht⟩⁻¹ * ⟨x, hxN⟩⁻¹ := rfl
       rwa [h4, map_mul, map_mul, map_mul, map_inv, map_inv] at h3
     have hφ : convI hV ⟨t, hTN ht⟩ ∈ autI hV L := hJL h1
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have h2 := hH9.inv₁ hφ (IntMod.mk hV ⟨x, c.S.ctx.V₁_le hx⟩)
     rw [mem_subI, mem_subI, convI_apply_val] at h2
     exact h2.mp hx
@@ -414,7 +411,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
   have hVO : V ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 hVX (hXN') hV2
   have hxf : IsXf X := by
     refine ⟨⟨fun hb => Sec121Thm.ne_bot_of_hyp121 c.S.ctx.hyp (eq_bot_iff.mpr (hb ▸ hVX)),
-      (oTwoUpper_oTwoUpper Y).symm, fun x hx => ?_⟩, fun hb => ?_⟩
+      (S15221.oTwoUpper_idem_eq Y).symm, fun x hx => ?_⟩, fun hb => ?_⟩
     · have hxC : x ∈ Subgroup.centralizer (V : Set G) :=
         Subgroup.centralizer_le (by exact_mod_cast hVO) hx.2
       refine hmemO hx.1 ?_
@@ -460,7 +457,7 @@ theorem exists_isXSub (hJ4 : LemH9J4) : ∃ X : Subgroup G, IsXSub T L V V₁ X 
           (⟨b, hbN⟩ * ⟨a, haN⟩ * ⟨x, hxN⟩ * (⟨b, hbN⟩ * ⟨a, haN⟩)⁻¹)⁻¹ := rfl
     rw [h2] at h1
     simpa only [map_mul, map_inv] using h1
-  exact ⟨X, ⟨hXL', hXJ, ⟨(oTwoUpper_oTwoUpper Y).symm, hTXG, hO2ne, 3, Nat.prime_three,
+  exact ⟨X, ⟨hXL', hXJ, ⟨(S15221.oTwoUpper_idem_eq Y).symm, hTXG, hO2ne, 3, Nat.prime_three,
     by norm_num, hcubeG, Or.inl (by rw [hidx]; norm_num), hirrG⟩, hidx, hsyl, hfixG, hOT,
     hkerG, hVX, hxf, hnabG⟩⟩
 

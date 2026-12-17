@@ -272,7 +272,7 @@ end Centralizer
 theorem spin_q_mul_t_add_eq_zero (m : V) :
     q (((rhoA tA : GL8) : Mat8) *ᵥ m + m) = 0 := by
   rw [q_eq_zero_iff, bitmask_add, hbadT_bitmask_t]
-  exact hbadTQSing _ (bitmask_lt m)
+  exact hbadTQSing _ (SpinFaithful.bitmask_lt m)
 
 theorem spin_exists_eq_mul_t_add_of_perp (v : V)
     (hv : ∀ k : V, ((rhoA tA : GL8) : Mat8) *ᵥ k = k → b v k = 0) :
@@ -282,7 +282,7 @@ theorem spin_exists_eq_mul_t_add_of_perp (v : V)
     have hfixk := hbadT_vec_fixed hk
     have hbk := hv _ hfixk
     rwa [b_eq_zero_iff, bitmask_vecOfNat k (hbadTFixedList_lt k hk)] at hbk
-  have hmem := hbadTPerp _ (bitmask_lt v) hperpmask
+  have hmem := hbadTPerp _ (SpinFaithful.bitmask_lt v) hperpmask
   obtain ⟨m, hm⟩ := hbadT_exists_of_mem_image hmem
   exact ⟨m, hm.symm⟩
 
@@ -290,7 +290,7 @@ theorem spin_fixed_t_eq_sigma_add (k : V) (hk : ((rhoA tA : GL8) : Mat8) *ᵥ k 
     ∃ u : V, ((rhoA tA : GL8) : Mat8) *ᵥ u = u ∧ ∃ m : V,
       k = ((rhoA (s1A * s2A⁻¹) : GL8) : Mat8) *ᵥ u + u + (((rhoA tA : GL8) : Mat8) *ᵥ m + m) := by
   have hkmem : bitmask k ∈ hbadTFixedList :=
-    (hbadTFixedList_mem (bitmask_lt k)).2 ((fixesT_iff k).1 hk)
+    (hbadTFixedList_mem (SpinFaithful.bitmask_lt k)).2 ((fixesT_iff k).1 hk)
   obtain ⟨p, hp, hpk⟩ := hbadTSigmaCover _ hkmem
   obtain ⟨-, h2, h3, h4⟩ := hbadTSigmaPre_spec p hp
   have hu_lt : p.2.1 < 256 := hbadTFixedList_lt p.2.1 h2
@@ -324,7 +324,7 @@ private theorem hbadT_count_fixed_perp (j : V) :
     obtain ⟨htv, hbv⟩ := hv
     change bitmask v ∈ (hbadTFixedPerp (bitmask j)).toFinset
     rw [List.mem_toFinset, hbadTFixedPerp, List.mem_filter, List.mem_range]
-    refine ⟨bitmask_lt v, ?_⟩
+    refine ⟨SpinFaithful.bitmask_lt v, ?_⟩
     simp only [Bool.and_eq_true, beq_iff_eq]
     exact ⟨(fixesT_iff v).1 htv, (b_eq_zero_iff j v).1 hbv⟩
   · intro v1 _ v2 _ h
@@ -347,7 +347,7 @@ theorem spin_card_fixed_t_perp (j : V) (hj : ((rhoA tA : GL8) : Mat8) *ᵥ j = j
     (hj' : ¬ ∃ m : V, j = ((rhoA tA : GL8) : Mat8) *ᵥ m + m) :
     Nat.card {k : V // ((rhoA tA : GL8) : Mat8) *ᵥ k = k ∧ b j k = 0} = 32 := by
   have hjmem : bitmask j ∈ hbadTFixedList :=
-    (hbadTFixedList_mem (bitmask_lt j)).2 ((fixesT_iff j).1 hj)
+    (hbadTFixedList_mem (SpinFaithful.bitmask_lt j)).2 ((fixesT_iff j).1 hj)
   have hjn : bitmask j ∉ hbadTImage := by
     intro h
     obtain ⟨m, hm⟩ := hbadT_exists_of_mem_image h
@@ -360,9 +360,9 @@ theorem spin_exists_of_perp_fixed_t_perp (j : V) (hj : ((rhoA tA : GL8) : Mat8) 
     ∃ m : V, v = ((rhoA tA : GL8) : Mat8) *ᵥ m + m ∨
       v = j + (((rhoA tA : GL8) : Mat8) *ᵥ m + m) := by
   have hjmem : bitmask j ∈ hbadTFixedList :=
-    (hbadTFixedList_mem (bitmask_lt j)).2 ((fixesT_iff j).1 hj)
+    (hbadTFixedList_mem (SpinFaithful.bitmask_lt j)).2 ((fixesT_iff j).1 hj)
   have hvmem : bitmask v ∈ hbadTFixedList :=
-    (hbadTFixedList_mem (bitmask_lt v)).2 ((fixesT_iff v).1 hv)
+    (hbadTFixedList_mem (SpinFaithful.bitmask_lt v)).2 ((fixesT_iff v).1 hv)
   have hcheck : ∀ k ∈ hbadTFixedList,
       bq (bitmask j) k = 0 → bq (bitmask v) k = 0 := by
     intro k hk hjk
@@ -390,7 +390,7 @@ theorem spin_card_centralizer_t_le_sixteen (j : V)
     Nat.card {a : A45 // a * tA = tA * a ∧ ∀ k : V, ((rhoA tA : GL8) : Mat8) *ᵥ k = k →
       b j k = 0 → ((rhoA a : GL8) : Mat8) *ᵥ k + k ∈ ({0, ℓ, j₁, j₁ + ℓ} : Set V)} ≤ 16 := by
   have hjmem : bitmask j ∈ hbadTFixedList :=
-    (hbadTFixedList_mem (bitmask_lt j)).2 ((fixesT_iff j).1 hj)
+    (hbadTFixedList_mem (SpinFaithful.bitmask_lt j)).2 ((fixesT_iff j).1 hj)
   have hjn : bitmask j ∉ hbadTImage := by
     intro h
     obtain ⟨m, hm⟩ := hbadT_exists_of_mem_image h
@@ -399,7 +399,7 @@ theorem spin_card_centralizer_t_le_sixteen (j : V)
   obtain ⟨mℓ, hmℓ⟩ := hℓ
   have hl : bitmask ℓ ∈ hbadTImage := by
     rw [hmℓ, bitmask_add, hbadT_bitmask_t]
-    exact hbadTImage_cover _ (bitmask_lt mℓ)
+    exact hbadTImage_cover _ (SpinFaithful.bitmask_lt mℓ)
   obtain ⟨m₁, hm₁⟩ := hj₁
   have hfix₁ : ((rhoA tA : GL8) : Mat8) *ᵥ
         (((rhoA tA : GL8) : Mat8) *ᵥ m₁ + m₁) =
@@ -409,7 +409,7 @@ theorem spin_card_centralizer_t_le_sixteen (j : V)
     rw [hm₁, Matrix.mulVec_add, hj, hfix₁]
   have hj1class : bitmask j₁ ∈ hbadTImage.map (fun r => j0 ^^^ r) := by
     have hs : bapply bT (bitmask m₁) ^^^ bitmask m₁ ∈ hbadTImage :=
-      hbadTImage_cover _ (bitmask_lt m₁)
+      hbadTImage_cover _ (SpinFaithful.bitmask_lt m₁)
     obtain ⟨r', hr', hxor⟩ :=
       hbadTClassCover_mul j0 hj0 r hr (bapply bT (bitmask m₁) ^^^ bitmask m₁) hs
     refine List.mem_map.2 ⟨r', hr', ?_⟩

@@ -119,7 +119,7 @@ theorem exists_three_element (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvab
     by_contra hcon
     push Not at hcon
     have h0 : commSub (fixV F) (Subgroup.zpowers b) = ⊥ :=
-      commSub_eq_bot_iff.mpr fun v hv => mem_fixV_zpowers_iff.mpr (hcon v hv)
+      commSub_eq_bot_iff.mpr fun v hv => mem_fixV_zpowers_iff_apply.mpr (hcon v hv)
     rw [h0, rk_bot] at hbC
     omega
   obtain ⟨c₀, hc₀, hc₀ne⟩ := hnontriv
@@ -156,7 +156,7 @@ theorem exists_three_element (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvab
   set t' : ↥X := g * t * g⁻¹ with ht'
   have ht'val : ((t' : ↥X) : MulAut V) = (g : MulAut V) * b * (g : MulAut V)⁻¹ := by
     simp [ht', ht]
-  have hb'J : (g : MulAut V) * b * (g : MulAut V)⁻¹ ∈ Jhat X := conj_mem_Jhat g.2 hbJ
+  have hb'J : (g : MulAut V) * b * (g : MulAut V)⁻¹ ∈ Jhat X := mem_Jhat_conj g.2 hbJ
   have hb'2 : ((g : MulAut V) * b * (g : MulAut V)⁻¹) ^ 2 = 1 := by
     rw [conj_pow, hb2]; simp
   set A₀ : ↥X := t * t' with hA₀

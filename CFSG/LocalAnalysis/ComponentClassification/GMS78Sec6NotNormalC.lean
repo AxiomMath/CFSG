@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormal
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6MainC
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormalBender
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormalLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -77,7 +85,7 @@ theorem exists_conj_centralized_by_delta
     hKV.trans (h3.centralizer_gmsV_le_normalizer_conj hF hnV)
   have hKnN : Kn ≤ normalizer (T₁ : Set G) := by
     intro x hx
-    rw [← hT₁n, mem_normalizer_rightConjugate_iff]
+    rw [← hT₁n, AS76b.mem_normalizer_rightConjugate_iff]
     exact hKN ((mem_rightConjugate_iff K n x).mp hx)
   have hT₁L'syl : IsSylowOf 2 T₁ L' := by
     refine isSylowOf_of_card hT₁L' ?_
@@ -91,20 +99,20 @@ theorem exists_conj_centralized_by_delta
     (mem_rightConjugate_iff (T₁ ⊔ K) n x).mp hx
   have hN₁N : N₁ ≤ normalizer (T₁ : Set G) := by
     intro x hx
-    rw [← hT₁n, mem_normalizer_rightConjugate_iff]
+    rw [← hT₁n, AS76b.mem_normalizer_rightConjugate_iff]
     exact (mem_inf.mp (mem_inf.mp (hKH' ▸ hN₁L x hx)).1).2
   have hKN₁ : K ≤ normalizer (N₁ : Set G) := by
     intro k hk
-    rw [hN₁def, mem_normalizer_rightConjugate_iff, hKH']
+    rw [hN₁def, AS76b.mem_normalizer_rightConjugate_iff, hKH']
     have hk1 : n * k * n⁻¹ ∈ normalizer (L : Set G) :=
-      (mem_normalizer_rightConjugate_iff L n k).mp (hKNL' hk)
+      (AS76b.mem_normalizer_rightConjugate_iff L n k).mp (hKNL' hk)
     have hk2 : n * k * n⁻¹ ∈ normalizer (T₁ : Set G) := by
-      rw [← mem_normalizer_rightConjugate_iff, hT₁n]
+      rw [← AS76b.mem_normalizer_rightConjugate_iff, hT₁n]
       exact hKN hk
     have hk3 : n * k * n⁻¹ ∈ centralizer (A₁ : Set G) := by
       rw [← mem_centralizer_rightConjugate_iff, hA₁n]
       exact hKA hk
-    exact mem_normalizer_inf (mem_normalizer_inf hk1 (le_normalizer hk2))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hk1 (le_normalizer hk2))
       (le_normalizer hk3)
   have hT₁N₁ : T₁ ≤ N₁ := hN₁ ▸ le_sup_left
   have hN₁L' : N₁ ≤ L' := hN₁ ▸ sup_le hT₁L' hKnL'
@@ -130,25 +138,25 @@ theorem exists_conj_centralized_by_delta
     intro k hk
     obtain ⟨t, htT₁, ht⟩ := hconj k hk
     have hd : t⁻¹ * k ∈ D := by
-      refine mem_inf.mpr ⟨mul_mem (inv_mem (mem_sup_left htT₁)) (mem_sup_right hk), ?_⟩
+      refine mem_inf.mpr ⟨mul_mem (inv_mem (Subgroup.mem_sup_left htT₁)) (Subgroup.mem_sup_right hk), ?_⟩
       rw [mem_normalizer_iff]
       intro y
       have h1 := SetLike.ext_iff.mp ht (k * y * k⁻¹)
-      rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+      rw [gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj] at h1
       have e1 : k⁻¹ * (k * y * k⁻¹) * k = y := by group
       have e2 : t⁻¹ * (k * y * k⁻¹) * t = t⁻¹ * k * y * (t⁻¹ * k)⁻¹ := by group
       rw [e1, e2] at h1
       exact h1
     have hk' : k = t * (t⁻¹ * k) := by group
     rw [hk']
-    exact mul_mem (mem_sup_left htT₁) (mem_sup_right hd)
+    exact mul_mem (Subgroup.mem_sup_left htT₁) (Subgroup.mem_sup_right hd)
   have hHN : T₁ ⊔ K ≤ normalizer (T₁ : Set G) := sup_le le_normalizer hKN
   have hT₁H : IsSylowOf 2 T₁ (T₁ ⊔ K) := hP.of_le le_sup_left (sup_le inf_le_right hKL)
   have hDN : D ≤ normalizer (T₁ : Set G) := inf_le_left.trans hHN
   have hDsyl : IsSylowOf 2 (T₁ ⊓ D) D :=
     isSylowOf_inf_of_sup_eq hT₁H hDN (by rw [sup_comm]; exact hDsup)
   have hDN' : D ≤ normalizer ((T₁ ⊓ D : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_inf (hDN hd) (le_normalizer hd)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDN hd) (le_normalizer hd)
   obtain ⟨D₀, hD₀D, hD₀o, hD₀sup⟩ := exists_odd_sup_eq hDsyl hDN'
   have hD₀H : T₁ ⊔ D₀ = T₁ ⊔ K := by
     refine le_antisymm (sup_le le_sup_left (hD₀D.trans inf_le_left)) ?_
@@ -165,7 +173,7 @@ theorem exists_conj_centralized_by_delta
     have hdN : d ∈ normalizer (Kn : Set G) := (mem_inf.mp (hD₀D hd)).2
     rw [mem_normalizer_iff]
     intro y
-    rw [hKgdef, mem_map_conj_iff, mem_map_conj_iff]
+    rw [hKgdef, gamma_le_of_le_lift_aux_mem_map_conj, gamma_le_of_le_lift_aux_mem_map_conj]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have e1 : g⁻¹ * (g * d * g⁻¹ * y * (g * d * g⁻¹)⁻¹) * g = d * (g⁻¹ * y * g) * d⁻¹ := by
       group
@@ -252,7 +260,7 @@ theorem exists_conj_centralized_by_delta
       intro y
       obtain ⟨w, rfl⟩ := eY.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-    rw [u3_center_SL2_eq_bot, mem_bot] at h1
+    rw [center_sl_eq_bot, mem_bot] at h1
     rw [mem_bot]
     exact eY.injective (h1.trans (map_one eY).symm)
   have hYe : Even (Nat.card (rankTwoQuot Y)) := by
@@ -300,7 +308,7 @@ theorem not_normal_oddQuotImageC_of_conj {K X₀ Y A T₀ Q : Subgroup G}
     have haZ : a' ∈ center Y := by
       rw [← QuotientGroup.eq_one_iff]
       exact hπa
-    have ha1 : a' = 1 := eq_one_of_pow_two_pow_of_mem_odd hZY haZ ha2
+    have ha1 : a' = 1 := eq_one_of_mem_odd hZY haZ ha2
     have ha1' : a = 1 := congrArg Subtype.val ha1
     rw [ha1', one_mul] at hxT₀
     exact hxT₀ htT₀

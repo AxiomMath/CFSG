@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -93,7 +95,7 @@ theorem plane_model {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
       rw [thetaQuotMulAut_mk, MulAut.one_apply]
       congr 1
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hlc : (l : G) * c ^ k = c ^ k * l :=
         (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp (hLc l.2)) k)
       rw [← hlc, mul_inv_cancel_right]
@@ -118,7 +120,7 @@ theorem plane_model {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
   have hdb1 : db ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (Sec16.Proof1613Inv.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _)
       (Subgroup.one_mem _) (by rw [map_one]; exact h1)
     exact hd1 (congrArg Subtype.val h2)
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e db).2
@@ -137,7 +139,7 @@ theorem plane_model {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     rw [hσx, hdb, QuotientGroup.mk'_apply, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, hxd, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxd, mul_inv_cancel_right]
   have h1 := hact db
   change ((e (σx db) : projImage (slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) = _ at h1
   rw [hfix, ← hse] at h1

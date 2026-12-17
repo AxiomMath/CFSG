@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockOriginalKSingleton
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 

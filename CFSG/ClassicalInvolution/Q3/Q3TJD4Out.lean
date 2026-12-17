@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TJExc
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -81,7 +83,7 @@ theorem exists_eq_conj_of_smul_statedPointFamily
     (hβ : β • statedPointFamily (coe_quadPlus 4 (GaloisField 3 1)) =
       statedPointFamily (coe_quadPlus 4 (GaloisField 3 1)))
     (hodd : Odd (orderOf β)) : ∃ y, β = MulAut.conj y := by
-  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [natCard_galoisField_three, pow_one]
+  have hK : Nat.card (GaloisField 3 1) = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three, pow_one]
   have hT : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))))
       .POmegaPlus 4 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl⟩, GaloisField 3 1, inferInstance, inferInstance, hK,
@@ -97,7 +99,7 @@ theorem exists_eq_conj_of_smul_statedPointFamily
   have hab := orthogonal_model_isometry_abelianization_order_bound _ .POmegaPlus
     (.inr (.inl rfl)) 4 3 1 hT (GaloisField 3 1) hK (quadPlus 4 (GaloisField 3 1))
     (coe_quadPlus 4 (GaloisField 3 1)) (MulEquiv.refl _)
-  obtain ⟨a, ha⟩ := relIndex_inner_matrixImage_dvd_two_pow natCard_galoisField_three
+  obtain ⟨a, ha⟩ := relIndex_inner_matrixImage_dvd_two_pow Q3Z.natCard_galoisField_three
     (plusIndexEquiv 4) (quadPlus 4 (GaloisField 3 1)) hab
     (Qc := coordinateQuadPlus 4 (GaloisField 3 1)) rfl
     (coordinate_model_intrinsic_plus hT _ hK (MulEquiv.refl _)).1

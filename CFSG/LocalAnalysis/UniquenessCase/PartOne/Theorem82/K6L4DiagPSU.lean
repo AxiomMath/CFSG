@@ -29,7 +29,7 @@ theorem d₀_le_su {r : ℕ} (hr : r.Prime) (hK : Nat.card K = r ^ 2) (h3 : r % 
       h_ufd.bar ((ζ.pow (Multiplicative.toAdd v i - ∑ j, Multiplicative.toAdd v j) : Kˣ) : K) *
       ((ζ.pow (Multiplicative.toAdd v i - ∑ j, Multiplicative.toAdd v j) : Kˣ) : K) = 1 := by
     intro i
-    apply CFSG.RankThree.PartOne.KCUnitaryPlane.bar_eq_inv_of_pow_eq_one h_ufd hpq
+    apply GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h_ufd hpq
     have h3' : (ζ.pow (Multiplicative.toAdd v i - ∑ j, Multiplicative.toAdd v j)) ^ 3 = 1 := by
       simp only [CubeRoot.pow]
       rw [← pow_mul, mul_comm, pow_mul, ζ.pow_three, one_pow]

@@ -5,6 +5,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4RootSL2Shape
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.SEITZ7.D4Swap
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -49,8 +51,6 @@ section CharTwo
 
 variable [CharP L 2]
 
-theorem rs_two : (2 : L) = 0 := CharTwo.two_eq_zero
-
 theorem rsLie_x0 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     xOp Tag.D4 L 0 c (rsLie N) =
       rsLie ((1 + Matrix.single 0 1 c) * N * (1 + Matrix.single 0 1 c)) := by
@@ -78,12 +78,12 @@ theorem rsLie_x0 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     rw [xOp_hVec_D4, hc, Nat.cast_one, one_mul]
   have h8 : xOp Tag.D4 L 0 c (hVec Tag.D4 L 0) = hVec Tag.D4 L 0 := by
     have hc : (Tag.D4.cartan 0 0).natAbs = 2 := by decide
-    rw [xOp_hVec_D4, hc, Nat.cast_ofNat, rs_two, zero_mul, zero_smul, add_zero]
+    rw [xOp_hVec_D4, hc, Nat.cast_ofNat, GF2n.Smith81.seg_two, zero_mul, zero_smul, add_zero]
   simp only [rsLie, map_add, map_smul, h1, h2, h3, h4, h5, h6, h7, h8]
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   simp
-  match_scalars <;> first | ring1 | (ring_nf; simp [rs_two])
+  match_scalars <;> first | ring1 | (ring_nf; simp [GF2n.Smith81.seg_two])
 
 theorem rsLie_y0 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     yOp Tag.D4 L 0 c (rsLie N) =
@@ -115,12 +115,12 @@ theorem rsLie_y0 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     rw [yOp_hVec_D4, hc, Nat.cast_one, one_mul]
   have h8 : yOp Tag.D4 L 0 c (hVec Tag.D4 L 0) = hVec Tag.D4 L 0 := by
     have hc : (Tag.D4.cartan 0 0).natAbs = 2 := by decide
-    rw [yOp_hVec_D4, hc, Nat.cast_ofNat, rs_two, zero_mul, zero_smul, add_zero]
+    rw [yOp_hVec_D4, hc, Nat.cast_ofNat, GF2n.Smith81.seg_two, zero_mul, zero_smul, add_zero]
   simp only [rsLie, map_add, map_smul, h1, h2, h3, h4, h5, h6, h7, h8]
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   simp
-  match_scalars <;> first | ring1 | (ring_nf; simp [rs_two])
+  match_scalars <;> first | ring1 | (ring_nf; simp [GF2n.Smith81.seg_two])
 
 theorem rsLie_x2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     xOp Tag.D4 L 2 c (rsLie N) =
@@ -146,7 +146,7 @@ theorem rsLie_x2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     decide
   have h7 : xOp Tag.D4 L 2 c (hVec Tag.D4 L 2) = hVec Tag.D4 L 2 := by
     have hc : (Tag.D4.cartan 2 2).natAbs = 2 := by decide
-    rw [xOp_hVec_D4, hc, Nat.cast_ofNat, rs_two, zero_mul, zero_smul, add_zero]
+    rw [xOp_hVec_D4, hc, Nat.cast_ofNat, GF2n.Smith81.seg_two, zero_mul, zero_smul, add_zero]
   have h8 : xOp Tag.D4 L 2 c (hVec Tag.D4 L 0) = hVec Tag.D4 L 0 + c • rootVec Tag.D4 L rsE2 := by
     have hc : (Tag.D4.cartan 0 2).natAbs = 1 := by decide
     rw [xOp_hVec_D4, hc, Nat.cast_one, one_mul]
@@ -154,7 +154,7 @@ theorem rsLie_x2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   simp
-  match_scalars <;> first | ring1 | (ring_nf; simp [rs_two])
+  match_scalars <;> first | ring1 | (ring_nf; simp [GF2n.Smith81.seg_two])
 
 theorem rsLie_y2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
     yOp Tag.D4 L 2 c (rsLie N) =
@@ -182,7 +182,7 @@ theorem rsLie_y2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
       rs_not_root (v := -(rsE0 + rsE2) - Pi.single 2 1) (by decide), smul_zero, add_zero]
   have h7 : yOp Tag.D4 L 2 c (hVec Tag.D4 L 2) = hVec Tag.D4 L 2 := by
     have hc : (Tag.D4.cartan 2 2).natAbs = 2 := by decide
-    rw [yOp_hVec_D4, hc, Nat.cast_ofNat, rs_two, zero_mul, zero_smul, add_zero]
+    rw [yOp_hVec_D4, hc, Nat.cast_ofNat, GF2n.Smith81.seg_two, zero_mul, zero_smul, add_zero]
   have h8 : yOp Tag.D4 L 2 c (hVec Tag.D4 L 0) =
       hVec Tag.D4 L 0 + c • rootVec Tag.D4 L (-rsE2) := by
     have hc : (Tag.D4.cartan 0 2).natAbs = 1 := by decide
@@ -191,7 +191,7 @@ theorem rsLie_y2 (c : L) (N : Matrix (Fin 3) (Fin 3) L) :
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   simp
-  match_scalars <;> first | ring1 | (ring_nf; simp [rs_two])
+  match_scalars <;> first | ring1 | (ring_nf; simp [GF2n.Smith81.seg_two])
 
 theorem rs_inv_transvection {a b : Fin 3} (hab : a ≠ b) (c : L) :
     (1 + Matrix.single a b c)⁻¹ = 1 + Matrix.single a b c := by

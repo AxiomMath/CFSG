@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem not_isL3TwoPow_of_a7 {L : Subgroup G}
   have h2 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
     rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact not_isoLThreePi_of_card_eq_2520 h2 2 n hn
+  exact Item148Rank.not_isoLThreePi_of_card_2520 h2 2 n hn
 
 theorem cover_of_isL3TwoPow {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (h1514 : Item1514 A (lB A) c L) (hMeets : Step163Meets) (h32 : IsL3TwoPow L)
@@ -66,7 +67,7 @@ theorem hasInvEven_of_not_odd {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec
   refine ⟨θ.map L.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · have := hchar
     exact h.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic θ)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map θ)
   · rwa [hcard]
   · rw [hcard]
     exact even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hθ)
@@ -79,7 +80,7 @@ theorem exists_scriptQPi_two_of_hasInvEven {A : Subgroup G} {c : G} {L : Subgrou
   obtain ⟨K, hKL, hAK, hK3, hK2⟩ := hK
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
   obtain ⟨R, hRK, hR2, hAR, hRcard⟩ :=
-    Sec17.HeadProof.exists_invariant_sylow hA3 hK3 hAK Nat.prime_two
+    Ronan1422IQB.exists_invariant_sylow_of_three hA3 hK3 hAK Nat.prime_two
   have hR1 : R ≠ ⊥ := by
     intro h0
     have hpos : 0 < (Nat.card K).factorization 2 :=
@@ -92,7 +93,7 @@ theorem exists_scriptQPi_two_of_hasInvEven {A : Subgroup G} {c : G} {L : Subgrou
   have hR3 : ¬ 3 ∣ Nat.card R := fun h3 => hK3 (h3.trans (Subgroup.card_dvd_of_le hRK))
   have hRH : R ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
-    ⟨hRL.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hRL.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   exact ⟨R, ⟨⟨mem_scriptQ_of_concl142 h142 h.zpowers_mem_omegaA hRH, hRL⟩,
     (isPiSubgroup_piOf_iff Nat.prime_two R).mpr hR2⟩, hR1⟩
@@ -137,7 +138,7 @@ theorem pCoreOf_delta_mem_scriptQPi {A : Subgroup G} (h142 : Concl142 A (lB A))
   have hRQ : R ∈ scriptQ A (lB A) := by
     by_cases hΩ : Subgroup.zpowers a ∈ omegaA A
     · exact mem_scriptQ_of_concl142 h142 hΩ ⟨(hRD.trans hDC).trans
-        (centralizer_singleton_le_normalizer_zpowers a),
+        (ggCentralizer_le_normalizer_zpowers a),
         (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
     · obtain ⟨Q', hQ', hRQ'⟩ := exists_le_mem_maxInvariantPiSubgroups
         (⟨hRD, (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩ :
@@ -155,10 +156,10 @@ theorem xA_le_normalizer_pCoreOf_delta {A : Subgroup G} {a : G} (ha : a ∈ A) :
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha) hxC
   have hCa : (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj x).toMonoidHom =
       Subgroup.centralizer ({a} : Set G) :=
-    Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hxa)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hxa)
   have hD : x ∈ Subgroup.normalizer
       ((delta A (lB A) (Subgroup.centralizer ({a} : Set G)) : Subgroup G) : Set G) :=
-    mem_normalizer_of_map_conj_eq (by rw [Sec17.HeadProof.map_conj_delta hxN, hCa])
+    mem_normalizer_of_map_conj_eq_self (by rw [Sec17.HeadProof.map_conj_delta hxN, hCa])
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hD
 
 theorem xA_le_normalizer_of_goodR163 {A : Subgroup G} {c : G} {L : Subgroup G}
@@ -287,7 +288,7 @@ theorem eq_delta_of_cover {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R 
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hY.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
   have hLH : L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hO3 : ¬ 3 ∣ Nat.card O := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hO2
     rw [hn]
@@ -307,7 +308,7 @@ theorem eq_delta_of_cover {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R 
     have hR : (Q ⊔ O) ⊓ L ≤ D := hmem _ inf_le_right
       (fun h3 => (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQO
         (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      ((le_inf (le_normalizer_sup hQ.1.2.2 hAO) hD.le_normalizer).trans
+      ((le_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.2.2 hAO) hD.le_normalizer).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
     intro q hq
     have hqY : q ∈ ((L ⊔ O : Subgroup G) : Set G) := hcov (hQY hq)
@@ -447,7 +448,7 @@ theorem delta_normalizer_le_of_centralizer {A : Subgroup G} {c : G} {L : Subgrou
   have hLP : L ≤ Subgroup.normalizer (P : Set G) :=
     le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (R ⊔ L))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    (le_normalizer_sup hR.1.1.1.1.2.2 hD.le_normalizer).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hR.1.1.1.1.2.2 hD.le_normalizer).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (R ⊔ L))
   have hQ2 : IsPGroup 2 Q := hP2.to_le inf_le_left
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) := hD.le_centralizer
@@ -461,7 +462,7 @@ theorem delta_normalizer_le_of_centralizer {A : Subgroup G} {c : G} {L : Subgrou
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
     (le_inf hAP (hAc.trans hCN)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hQL : Q ≤ Subgroup.normalizer (L : Set G) :=
-    (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers c)).trans
+    (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers c)).trans
       (normalizer_zpowers_le_normalizer_L h
         (three_dvd_card_of_mem_lA h h.zpowers_mem_omegaA h.mem_lA))
   have hQ3 : ¬ 3 ∣ Nat.card Q := by
@@ -472,7 +473,7 @@ theorem delta_normalizer_le_of_centralizer {A : Subgroup G} {c : G} {L : Subgrou
       (Nat.prime_three.dvd_of_dvd_pow h3)
     omega
   have hQQ : Q ∈ scriptQ A (lB A) := hQ142 Q ⟨inf_le_right.trans
-    (centralizer_singleton_le_normalizer_zpowers c),
+    (ggCentralizer_le_normalizer_zpowers c),
     (isPiSubgroup_piCompl_iff Nat.prime_three Q).mpr hQ3, hAQ⟩
   have hY'c : Y' ≤ Subgroup.centralizer ({c} : Set G) := sup_le hLc inf_le_right
   have hY'L : Y' ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hQL
@@ -492,9 +493,9 @@ theorem delta_normalizer_le_of_centralizer {A : Subgroup G} {c : G} {L : Subgrou
     le_antisymm (sup_le (hL4.2.2.1.le.trans (delta_mono le_sup_left)) (le_delta hQQ le_sup_right))
       (delta_le _)
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
   have hY'3 : Y' ∈ scriptY3 A (lB A) :=
-    ⟨⟨⟨hY'top, le_normalizer_sup hD.le_normalizer hAQ⟩, hO2⟩, hY'Δ⟩
+    ⟨⟨⟨hY'top, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer hAQ⟩, hO2⟩, hY'Δ⟩
   have hres : oPrimeResidualOf 3 Y' = L :=
     ((oPrimeResidualOf_eq_of_le le_sup_left fun x hx k hk =>
       mem_of_pow_three_of_mem_sup hQL hQ2 hx hk).symm.trans hL4.2.1.symm)
@@ -590,7 +591,7 @@ theorem exists_deltaY_of_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
   have hLP : L ≤ Subgroup.normalizer (P : Set G) :=
     le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (R ⊔ L))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    (le_normalizer_sup hR.1.1.1.1.2.2 hD.le_normalizer).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hR.1.1.1.1.2.2 hD.le_normalizer).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (R ⊔ L))
   have hPY : P ≤ Subgroup.normalizer (Y : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 (R ⊔ L)).trans
@@ -598,7 +599,7 @@ theorem exists_deltaY_of_mem_scriptQ {A : Subgroup G} {c : G} {L : Subgroup G}
   have hY'P : Y' ≤ Subgroup.normalizer (P : Set G) := sup_le hLP Subgroup.le_normalizer
   have hPO : P ≤ CFSG.Open.pCoreOf 2 Y' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hY'P hP2
-  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hD.le_normalizer hAP
+  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer hAP
   have hY'top : Y' ≠ ⊤ := fun htop =>
     normalizer_ne_top_of_isPGroup h.toTheoremFourHyp.isSimpleGroup h.toTheoremFourHyp.nonabelian
       hPne hP2 (top_le_iff.mp (htop ▸ hY'P))
@@ -738,7 +739,7 @@ theorem step163Q2TwoPow_of (hTwo : Step163TwoPowNE) (hΔ : Step163Delta) (h153 :
   have hxY : x ∈ Subgroup.normalizer (Y₂ : Set G) := hXY Y₂ hY₂ (Subgroup.mem_inf.mp hx).1
   have hS₁Y₂ : S₁ ≤ Subgroup.normalizer (Y₂ : Set G) := by
     have hmap := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hS₂Y
-    rwa [Subgroup.map_equiv_normalizer_eq, Late.map_conj_eq_of_mem_normalizer hxY, ← hS₁x]
+    rwa [Subgroup.map_equiv_normalizer_eq, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxY, ← hS₁x]
       at hmap
   have hR1 : R ≠ ⊥ := by
     rintro rfl

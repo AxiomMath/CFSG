@@ -24,7 +24,7 @@ private theorem Hinf_subgroupOf (c : Ctx23L D Ch) {A : Subgroup G} (hA : A ≤ c
     Hinf (A.subgroupOf c.L) = (Hinf A).subgroupOf c.L := by
   apply Subgroup.map_subtype_inj.mp
   rw [Hinf_map, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le ((uc22p21c_Hinf_le A).trans hA)]
+    Subgroup.map_subgroupOf_eq_of_le ((uc22s209_hinf_le A).trans hA)]
 
 theorem map_inf_eq_stabilizer_Ztil (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (h4 : S23_4 D Ch) (h1930 : H1930 D) :
@@ -174,12 +174,12 @@ private theorem false_of_K_mem_calC {D : Data G} {Ch : Choice2011 G}
       · exact Or.inl ⟨2 * a, Or.inl hL2⟩
   obtain ⟨N, hN, ⟨e⟩⟩ :=
     exists_quotient_bar2 c hV (K := K)
-      (show K ≤ c.L from (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)
+      (show K ≤ c.L from (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)
       (show (K.subgroupOf c.L).map (c.phiL hV) = Kstar from hKstar_eq)
   have : N.Normal := hN
   refine hNL.1 (Bar2 K) hshapeQ N n hn ?_
   rcases hlarge with hSL | hSp | hU
-  · exact Or.inl (IsSLn.of_mulEquiv e hSL)
+  · exact Or.inl (KAdjE.isSLn_of_mulEquiv_A01 e hSL)
   · exact Or.inr (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e hSp))
   · exact Or.inr (Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e hU))
 
@@ -196,7 +196,7 @@ private theorem false_of_su4 {D : Data G} {Ch : Choice2011 G}
   have e : Bar2 Kstar ⧸ (⊥ : Subgroup (Bar2 Kstar)) ≃* Bar2 Kstar :=
     QuotientGroup.quotientBot
   rcases hlarge with hSL | hSp | hU
-  · exact hcontra (Or.inl (IsSLn.of_mulEquiv e.symm hSL))
+  · exact hcontra (Or.inl (KAdjE.isSLn_of_mulEquiv_A01 e.symm hSL))
   · exact hcontra (Or.inr (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hSp)))
   · exact hcontra (Or.inr (Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e.symm hU)))
 

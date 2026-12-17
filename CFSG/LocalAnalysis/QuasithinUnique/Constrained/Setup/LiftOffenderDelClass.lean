@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderDel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderNatClass
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -17,19 +19,6 @@ universe v
 section Combinatorics
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-omit [Fintype Ω] in
-theorem swap_disjoint {a b c d : Ω} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    (Equiv.swap a b).Disjoint (Equiv.swap c d) := by
-  intro p
-  by_cases hp : p = a ∨ p = b
-  · right
-    rcases hp with rfl | rfl
-    · exact Equiv.swap_apply_of_ne_of_ne hac had
-    · exact Equiv.swap_apply_of_ne_of_ne hbc hbd
-  · left
-    push Not at hp
-    exact Equiv.swap_apply_of_ne_of_ne hp.1 hp.2
 
 omit [Fintype Ω] in
 theorem swap_ne_of_commute {a b c d : Ω} (hab : a ≠ b) (hcd : c ≠ d)
@@ -79,24 +68,6 @@ theorem not_three_disjoint_swaps (h5 : Fintype.card Ω = 5) {a b c d e f : Ω}
       Finset.card_insert_of_notMem (by simp [hde, hdf]),
       Finset.card_insert_of_notMem (by simp [hef]), Finset.card_singleton]
   have := Finset.card_le_univ ({a, b, c, d, e, f} : Finset Ω)
-  omega
-
-theorem exists_avoiding (h5 : Fintype.card Ω = 5) (x y z t : Ω) :
-    ∃ ω : Ω, ω ≠ x ∧ ω ≠ y ∧ ω ≠ z ∧ ω ≠ t := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset Ω) ⊆ {x, y, z, t} := by
-    intro ω _
-    by_cases h1 : ω = x
-    · simp [h1]
-    by_cases h2 : ω = y
-    · simp [h2]
-    by_cases h3 : ω = z
-    · simp [h3]
-    simp [hcon ω h1 h2 h3]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, h5] at h1
-  have h2 : ({x, y, z, t} : Finset Ω).card ≤ 4 := Finset.card_le_four
   omega
 
 end Combinatorics
@@ -362,7 +333,7 @@ theorem deleted_iSup_weight (ctx : FamilyCtx H T n F r Lc)
   | empty =>
     have hbot : (⨆ i ∈ (∅ : Finset (Fin r)), U i) = ⊥ := by simp
     rw [hbot]
-    exact ⟨isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
+    exact ⟨Quasithin.BlueprintB2.isElementaryAbelian_bot 2, weight_bot _, bot_le⟩
   | insert j I' hj ih =>
     have hU' : ∀ i ∈ I', IsTranspGroup (blockB H (Lc i)) (U i) (delModelOf ctx hdel i).ψ :=
       fun i hi => hU i (Finset.mem_insert_of_mem hi)

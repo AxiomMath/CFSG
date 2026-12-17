@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusThreeTwRank
 public import CFSG.LieType.SeitzGeneration.ExcTorusNeg
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_isElemAbelian_lift {L' R : Type*} [Group L'] [Group R] [Finite L'
       rw [hj'] at h2
       exact (dvd_pow_self p (Nat.succ_ne_zero j)).trans h2
   have hcardQ : Nat.card (Q₀ : Subgroup Y) = Nat.card E := by
-    rw [← TableBExc.E6Three.card_map_eq_of_ker f hinj, hQ, Subgroup.card_top]
+    rw [← Quasithin.RonanE43.card_map_of_injOn f hinj, hQ, Subgroup.card_top]
   have hQab : IsElemAbelian p (Q₀ : Subgroup Y) := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
     · have hc : f a * f b = f b * f a :=
@@ -123,7 +124,7 @@ theorem ggTwE6ThreeCoverRankInput_of_inputs
     (hS : GGTwE6ThreeSixInput) (hC : GGTwE6ThreeCoverCenterInput) :
     GGTwE6ThreeCoverRankInput := by
   intro K _ _ n hn hK h3 L' _ _ ψ hψ hker hperf
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker
     (TwE6Delta.center_recipeR_eq_bot hn hK)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_cases hz : 3 ∣ Nat.card (Subgroup.center L')

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AscEx
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.StrongEmbeddingFusion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,36 +69,6 @@ theorem cent_of_mem_F (h : E8Data z F) {j : G} (hj : j ∈ F) (hj1 : j ≠ 1) {g
   have : g = m * (m⁻¹ * g * m) * m⁻¹ := by group
   rw [this]
   exact mul_mem (mul_mem hm hcM) (inv_mem hm)
-
-theorem two_elems_of_card_two {K : Type*} [Group K] (hK : Nat.card K = 2) {a : K} (ha : a ≠ 1)
-    (x : K) : x = 1 ∨ x = a := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hcon
-  push Not at hcon
-  have h3 : ({1, a, x} : Set K).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem, Set.ncard_pair (Ne.symm hcon.2)]
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨Ne.symm ha, Ne.symm hcon.1⟩
-  have h4 := Set.ncard_le_ncard (Set.subset_univ ({1, a, x} : Set K)) (Set.toFinite _)
-  rw [Set.ncard_univ] at h4
-  omega
-
-theorem exists_ne_one_ne_of_card_four {K : Type*} [Group K] (hK : Nat.card K = 4) (a : K) :
-    ∃ b : K, b ≠ 1 ∧ b ≠ a := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Set.univ : Set K) ⊆ {1, a} := fun x _ => by
-    by_cases hx : x = 1
-    · simp [hx]
-    · simp [hcon x hx]
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, a} : Set K).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : K) ({a} : Set K)
-    rw [Set.ncard_singleton] at this
-    exact this
-  rw [Set.ncard_univ] at h1
-  omega
 
 theorem cent_of_mem_M [Finite G] (h : E8Data z F) {j : G}
     (hjM : j ∈ Subgroup.normalizer (F : Set G)) (hjF : j ∉ F) (hj2 : j * j = 1) {g : G}

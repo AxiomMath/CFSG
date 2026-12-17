@@ -3,6 +3,12 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoIn
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodUntwist
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,21 +20,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 namespace Bal209TwoOuterInAux
 
 section Abstract
-
-theorem mem_of_coprime_of_exponent_three {A : Type*} [Group A] {N H : Subgroup A}
-    [N.Normal] (h3 : ∀ a : ↥H ⧸ N.subgroupOf H, a ^ 3 = 1) {α : A} (hαH : α ∈ H)
-    (hα3 : Nat.Coprime 3 (orderOf α)) : α ∈ N := by
-  set a : ↥H ⧸ N.subgroupOf H := QuotientGroup.mk ⟨α, hαH⟩ with ha
-  have ha3 := h3 a
-  have haord : a ^ orderOf α = 1 := by
-    have h1 : (⟨α, hαH⟩ : ↥H) ^ orderOf α = 1 := Subtype.ext (by simp [pow_orderOf_eq_one])
-    rw [ha, ← QuotientGroup.mk_pow, h1]
-    rfl
-  have ha1 : a = 1 := by
-    have h := pow_gcd_eq_one.2 ⟨ha3, haord⟩
-    rwa [Nat.Coprime.gcd_eq_one hα3, pow_one] at h
-  have h2 := (QuotientGroup.eq_one_iff _).1 ha1
-  exact Subgroup.mem_subgroupOf.1 h2
 
 theorem core_eq_bot_of_commute_mem {A : Type*} [Group A] [Finite A] {I N : Subgroup A} [I.Normal]
     (h3 : ∀ a : ↥N ⧸ I.subgroupOf N, a ^ 3 = 1) {δ : A}
@@ -51,19 +42,13 @@ theorem core_eq_bot_of_commute_mem {A : Type*} [Group A] [Finite A] {I N : Subgr
       have h2 : orderOf x = orderOf (⟨x, hx⟩ : Q) := (Subgroup.orderOf_mk x hx).symm
       rw [h2]
       exact hcop.coprime_dvd_right h1
-    exact ⟨mem_of_coprime_of_exponent_three h3 hxN hord, hxC⟩
+    exact ⟨Timmesfeld.CrossChar.SmallQ3.mem_inner_of_coprime_of_exponent_three h3 hxN hord, hxC⟩
   have hle : Q ≤ GLAPPrimeCoreOf 3 (I ⊓ Subgroup.centralizer ({δ} : Set A)) := by
     refine le_GLAPPrimeCoreOf_of_normal hQI ?_ hcop
     intro g hg y hy
     exact GLAPPrimeCoreOf_conj_mem g (Subgroup.mem_inf.2 ⟨hH hg.1, hg.2⟩) y hy
   rw [hcore] at hle
   exact le_bot_iff.1 hle
-
-theorem conj_commute_iff {G : Type*} [Group G] (g a b : G) :
-    (g⁻¹ * a * g) * (g⁻¹ * b * g) = (g⁻¹ * b * g) * (g⁻¹ * a * g) ↔ a * b = b * a := by
-  have h1 : (g⁻¹ * a * g) * (g⁻¹ * b * g) = g⁻¹ * (a * b) * g := by group
-  have h2 : (g⁻¹ * b * g) * (g⁻¹ * a * g) = g⁻¹ * (b * a) * g := by group
-  rw [h1, h2, mul_right_cancel_iff, mul_left_cancel_iff]
 
 theorem core_centralizer_of_conj {G : Type*} [Group G] {Γ : Subgroup G} [Finite Γ]
     (φ : ↥Γ ≃* ↥Γ) {m' m m₁ : G} (hφ : ∀ g : ↥Γ, ((φ g : ↥Γ) : G) = m' * g * m'⁻¹)
@@ -113,12 +98,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAn
 
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem unit_pow_three_of_card_four (hK : Nat.card K = 4) (c : K) (hc : c ≠ 0) : c ^ 3 = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [← Nat.card_eq_fintype_card, hK] at h
 
 theorem orbitUnitsMap_eq_inv (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2)
     (v : (a : Fin TwistTag.E6.foldedTag.rank) → (orbitField TwistTag.E6 K σ.toRingHom a)ˣ) :
@@ -334,7 +313,7 @@ theorem outer_of_mulEquiv {S S' : Type*} [Group S] [Group S'] (e : S ≃* S')
     simp [ψ, MulAut.congr_apply, MulAut.conj_apply]
   have hψd3 : ψ δ ^ 3 = 1 := by rw [← map_pow, hδ3, map_one]
   have h0 := h (ψ δ) hψd3 hψd (H.map ψ) (hinn.trans (Subgroup.map_mono hH))
-  rw [← map_inf_centralizer_of_injective ψ hψ, ← map_glaPPrimeCoreOf_of_injective 3 ψ hψ] at h0
+  rw [← map_inf_centralizer_singleton ψ hψ, ← map_glaPPrimeCoreOf_of_injective 3 ψ hψ] at h0
   exact (Subgroup.map_eq_bot_iff_of_injective _ hψ).1 h0
 
 end Transport
@@ -432,8 +411,8 @@ theorem rootChar_eq_one_of_reflection_mem {a : Fin Tag.E6.rank → Kˣ} (h3 : �
     {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
     (hr : rootReflection α ∈ rootCharStabilizer a) : rootChar a α = 1 := by
   have h1 : rootChar a (rootReflection α • α) = rootChar a α := hr α
-  rw [CFSG.HardMathSupport.Timmesfeld.LangTorus.rootReflection_smul_self hα,
-    rootChar_neg_vec_E6Four] at h1
+  rw [CFSG.LieType.Chevalley.rootReflection_smul_self hα,
+    ClassicalInvolution.G2D4Models.rootChar_neg_inv] at h1
   have hcube : rootChar a α ^ 3 = 1 :=
     CFSG.RankThree.Chevalley.rootChar_pow_of_pow_eq_one (funext fun i => by simpa using h3 i) α
   have hsq : rootChar a α * rootChar a α = 1 := by
@@ -461,14 +440,14 @@ theorem FamData.append (h : FamData ω kb) {al : List ℕ}
         simpa using h1
       · rintro (rfl | rfl)
         · exact ⟨Or.inl rfl, hαa⟩
-        · exact ⟨Or.inr rfl, by rw [rootChar_neg_vec_E6Four, hαa, inv_one]⟩
+        · exact ⟨Or.inr rfl, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hαa, inv_one]⟩
     · left
       refine ⟨Set.eq_empty_iff_forall_notMem.2 fun β hβ => ?_, fun w hw => ?_⟩
       · obtain ⟨h1, h2⟩ := (mem_familyKernel_append al).1 hβ
         rw [hK, Set.mem_insert_iff, Set.mem_singleton_iff] at h1
         rcases h1 with rfl | rfl
         · exact hαa h2
-        · rw [rootChar_neg_vec_E6Four, inv_eq_one] at h2
+        · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, inv_eq_one] at h2
           exact hαa h2
       · obtain ⟨hw1, hw2⟩ := (mem_familyStabilizer_append al).1 hw
         rcases hW w hw1 with rfl | rfl
@@ -719,38 +698,6 @@ set_option linter.unusedSectionVars false
 
 variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
 
-theorem exists_model_conj_of_cocycle {y : ModGL Tag.E6 L} (hy : y ∈ adjointGroup Tag.E6 L)
-    (a : Fin Tag.E6.rank → Lˣ) (hc : y⁻¹ * twE6TwoF L y ∈ toralRootGroup Tag.E6 L a) :
-    ∃ u' ∈ twE6TwoModel L, u' * rootDiagUnit Tag.E6 a * u'⁻¹ =
-      y * rootDiagUnit Tag.E6 a * y⁻¹ := by
-  obtain ⟨z, hz, hzc⟩ := toralRootGroup_lang_tw a _ hc
-  obtain ⟨hzG, hzd⟩ := mem_toralCentralizer.1 (toralRootGroup_le a hz)
-  have hFz : twE6TwoF L z = z * (y⁻¹ * twE6TwoF L y) := by rw [← hzc]; group
-  have hadj : y * z⁻¹ ∈ adjointGroup Tag.E6 L := mul_mem hy (inv_mem hzG)
-  refine ⟨y * z⁻¹, ⟨hadj, ?_⟩, ?_⟩
-  · change twE6TwoF L (y * z⁻¹) = y * z⁻¹
-    rw [map_mul, map_inv, hFz]
-    group
-  · have h1 : rootDiagUnit Tag.E6 a * z = z * rootDiagUnit Tag.E6 a := by
-      rw [mul_inv_eq_iff_eq_mul] at hzd
-      exact hzd
-    calc y * z⁻¹ * rootDiagUnit Tag.E6 a * (y * z⁻¹)⁻¹ =
-        y * (z⁻¹ * (rootDiagUnit Tag.E6 a * z)) * y⁻¹ := by group
-      _ = y * (z⁻¹ * (z * rootDiagUnit Tag.E6 a)) * y⁻¹ := by rw [h1]
-      _ = y * rootDiagUnit Tag.E6 a * y⁻¹ := by group
-
-theorem exists_model_conj_dV {ω : Lˣ} {s y : ModGL Tag.E6 L} (hy : y ∈ adjointGroup Tag.E6 L)
-    {a : Fin Tag.E6.rank → Lˣ} (hsy : s = y * rootDiagUnit Tag.E6 a * y⁻¹)
-    (hc : y⁻¹ * twE6TwoF L y ∈ toralRootGroup Tag.E6 L a) {x : Fin Tag.E6.rank → ZMod 3}
-    (hax : a = torV ω x) :
-    ∃ m ∈ twE6TwoModel L, m * s * m⁻¹ = dV (τ := Tag.E6) ω x := by
-  obtain ⟨u', hu'M, hu'⟩ := exists_model_conj_of_cocycle hy a hc
-  have hu'G : u' ∈ adjointGroup Tag.E6 L := hu'M.1
-  refine ⟨u'⁻¹, (twE6TwoModel L).inv_mem hu'M, ?_⟩
-  have hd : dV (τ := Tag.E6) ω x = rootDiagUnit Tag.E6 a := by rw [hax]; rfl
-  rw [hd, hsy, ← hu']
-  group
-
 theorem cocycle_mem_toralRootGroup_of_nonInner
     {s y : ModGL Tag.E6 L} (hsM : s ∈ twE6TwoModel L)
     (hy : y ∈ adjointGroup Tag.E6 L) {a : Fin Tag.E6.rank → Lˣ} (ha3 : ∀ i, a i ^ 3 = 1)
@@ -840,7 +787,7 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.C
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley in
 theorem twE6TwoOuterInnCore_of_model (h : TwE6TwoOuterModel) : TwE6TwoOuterInnCore := by
   intro K _ _ hK σ hσ δ hδ3 hδ
-  have hcK : CharP K 2 := charP_two_of_card_four hK
+  have hcK : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   obtain ⟨ĝ, hĝ, hĝC, hĝ3, hĝδ⟩ := Bal209TwoOuterInAux.exists_ghat hK σ hσ hδ3 hδ
   obtain ⟨g0, hg0C, hg0⟩ := exists_twE6Two_lang K
   set L := AlgebraicClosure K with hL
@@ -894,13 +841,13 @@ theorem twE6TwoOuterInnCore_of_model (h : TwE6TwoOuterModel) : TwE6TwoOuterInnCo
         ModGL Tag.E6 L) * m = m * ((e c : ↥(⁅twE6TwoModel L, twE6TwoModel L⁆ :
           Subgroup (ModGL Tag.E6 L))) : ModGL Tag.E6 L)
       rw [h2, hm]
-      exact (Bal209TwoOuterInAux.conj_commute_iff g0 _ _).2 h3
+      exact (inv_conj_comm_iff g0 _ _).2 h3
     · intro hc
       have hc' : ((e c : ↥(⁅twE6TwoModel L, twE6TwoModel L⁆ : Subgroup (ModGL Tag.E6 L))) :
           ModGL Tag.E6 L) * m = m * ((e c : ↥(⁅twE6TwoModel L, twE6TwoModel L⁆ :
             Subgroup (ModGL Tag.E6 L))) : ModGL Tag.E6 L) := hc
       rw [h2, hm] at hc'
-      have h3 := (Bal209TwoOuterInAux.conj_commute_iff g0 _ _).1 hc'
+      have h3 := (inv_conj_comm_iff g0 _ _).1 hc'
       rw [← map_mul, ← map_mul] at h3
       exact baseChangeGL_injective ι h3
   have hmapA : A.map e.toMonoidHom = B := by
@@ -946,13 +893,13 @@ theorem twE6TwoOuterInnCore_of_model (h : TwE6TwoOuterModel) : TwE6TwoOuterInnCo
       rw [SetLike.mem_coe, ← hδA]
       have h1 := Subgroup.mem_centralizer_singleton_iff.1 hx
       have h2 : δ * MulAut.conj c * δ⁻¹ = MulAut.conj (δ c) :=
-        CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv δ c
+        Fischer.mul_conj_mul_inv δ c
       have h3 : δ * MulAut.conj c * δ⁻¹ = MulAut.conj c := by rw [← h1]; group
       exact hinj (h2.symm.trans h3)
     · rintro ⟨c, hc, rfl⟩
       refine ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have h2 : δ * MulAut.conj c * δ⁻¹ = MulAut.conj (δ c) :=
-        CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv δ c
+        Fischer.mul_conj_mul_inv δ c
       rw [(hδA c).2 hc] at h2
       have : MulAut.conj c * δ = δ * MulAut.conj c := by
         calc MulAut.conj c * δ = MulAut.conj c * δ := rfl
@@ -996,7 +943,7 @@ theorem twE6TwoOuterModel_of_exotic
     have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
     have hFin : Finite ↥(⁅twE6TwoModel L, twE6TwoModel L⁆ : Subgroup (ModGL Tag.E6 L)) :=
       Finite.of_equiv _ (twE6TwoEquiv hK σ hσ hg0C hg0).toEquiv
-    obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_four hK])
+    obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_three hK])
     set ω : Lˣ := Units.map (algebraMap K L).toMonoidHom ω₀ with hωdef
     have hω : orderOf ω = 3 := by
       rw [hωdef, orderOf_injective (Units.map (algebraMap K L).toMonoidHom)
@@ -1014,7 +961,7 @@ theorem twE6TwoOuterModel_of_exotic
       have := pow_mod_orderOf ω (mm i)
       rw [hω] at this
       exact this.symm
-    obtain ⟨m', hm'M, hm'⟩ := Bal209TwoOuterInAux.exists_model_conj_dV hyG hsy
+    obtain ⟨m', hm'M, hm'⟩ := Timmesfeld.CrossChar.SmallQ3.exists_twE6TwoModel_conj_dV hyG hsy
       (Bal209TwoOuterInAux.cocycle_mem_toralRootGroup_of_nonInner hmM hyG ha3 hsy hnon) hax
     have hcore := Bal209TwoOuterInAux.gLAPPrimeCoreOf_centralizer_dV_twE6Two (L := L) hω
       (fun i => (mm i : ZMod 3))

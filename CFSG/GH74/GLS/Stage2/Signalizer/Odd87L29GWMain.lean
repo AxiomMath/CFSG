@@ -20,7 +20,7 @@ theorem layer_classification (hGW : gorensteinWalterStatement.{0}) {D : Type} [G
     (hq : IsPGroup 2 (D ⧸ M)) (hns : ¬ Group.IsSolvable ↥M)
     (hS : ∀ S : Sylow 2 ↥M, IsCyclic ↥S ∨ IsDihedral ↥S) :
     Nonempty (↥(layer D) ≃* alternatingGroup (Fin 7)) ∨ IVK.IsL2 ↥(layer D) Odd := by
-  have hOM := pPrimeCore_eq_bot_of_normal hO M
+  have hOM := pPrimeCore_normal_eq_bot hO M
   have hdih := hasDihedralSylowTwo_of_cyclic_or_dihedral hns hS
   obtain ⟨L₀, hLn, hsimp, hnab, hperf, hcase⟩ := dgroup_structure hGW hOM hns hdih
   have hqs : Group.IsSolvable (D ⧸ M) := by
@@ -59,7 +59,7 @@ omit [Finite G] in
 theorem hat_pLayerOf_equiv_gw (X : Subgroup G) :
     Nonempty ((↥(pLayerOf 2 X) ⧸ pPrimeCore 2 ↥(pLayerOf 2 X)) ≃*
       (↥(pLayer ↥X 2) ⧸ pPrimeCore 2 ↥(pLayer ↥X 2))) := by
-  have h : pLayerOf 2 X = (pLayer ↥X 2).map X.subtype := Stage2.Final.ModelLQ.pLayerOf_eq_map 2 X
+  have h : pLayerOf 2 X = (pLayer ↥X 2).map X.subtype := Stage1.Thm2.Recip.IG327B.pLayerOf_eq_map' 2 X
   let e : ↥(pLayerOf 2 X) ≃* ↥(pLayer ↥X 2) :=
     (MulEquiv.subgroupCongr h).trans
       (Subgroup.equivMapOfInjective _ X.subtype X.subtype_injective).symm

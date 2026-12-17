@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -179,9 +180,6 @@ theorem card_modEq_one_of_perm {W : Type*} [Finite W] (σ : Equiv.Perm W) (hσ :
 section Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem five_nsmul (v : V) : (5 : ℕ) • v = v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), show ((5 : ℕ) : ZMod 2) = 1 from rfl, one_smul]
 
 theorem exists_fixed_ker_ne_zero {x c : Module.End (ZMod 2) V} (hx : x ^ 13 = 1)
     (hc : c ^ 3 = 1) (hcx : c * x = x ^ 3 * c) (hx1 : x ≠ 1) :

@@ -5,7 +5,6 @@ public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.OddTranspositions.PartThree.Eleven.Minus.DerivedCheck
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-public import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -29,21 +28,10 @@ theorem perm : ∀ k < PL.ng,
   rw [nums.1] at hk
   exact AI.1 kPerm k hk
 
-theorem keysOKm : ∀ p ∈ minusBase, p < 65 := by decide
-
 theorem pinL : (minusLEnum ()).pts = Array.ofFn (n := PL.N) fun i => unpack 65 7 (PL.T i.val) :=
   enumBfs_pts_base (by rw [bind.1, nums.1])
-    (fun k hk => bind.2 k (by rw [nums.1] at hk; exact hk)) PL.ok keysOKm kK
+    (fun k hk => bind.2 k (by rw [nums.1] at hk; exact hk)) PL.ok KernelMinusEnum.keysM kK
     (by rw [nums.2])
-
-theorem enum_ok : minusLEnumCheck (minusLEnum ()) = true := by
-  have he : enumOK 65 minusLGens minusBase (minusLEnum ()) = true :=
-    enumOK_of_bfsK_base (by rw [bind.1, nums.1])
-      (fun k hk => bind.2 k (by rw [nums.1] at hk; exact hk)) perm PL.ok keysOKm kK
-      (by rw [nums.2])
-  unfold minusLEnumCheck
-  rw [he, pinL, Array.size_ofFn, nums.2]
-  rfl
 
 theorem size_ok : minusLSizeCheck (minusLEnum ()) = true := by
   unfold minusLSizeCheck

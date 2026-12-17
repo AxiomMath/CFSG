@@ -35,7 +35,7 @@ include hc hS
 theorem muSet_eq {p q : Pt} (hpq : p ≠ q) : muSet E (φ p) (φ q) = {e | Cent E φ e} := by
   ext e
   exact ⟨fun he => hc.cent_of_mem_muSet hS hpq he,
-    fun he => ⟨mem_localClass_symm he.1 (he.2 p), mem_localClass_symm he.1 (he.2 q)⟩⟩
+    fun he => ⟨LocalR3.mem_localClass_symm he.1 (he.2 p), LocalR3.mem_localClass_symm he.1 (he.2 q)⟩⟩
 
 theorem inter_subset_cent {w : X} (hw : Cent E φ w) {p₀ s : Pt} (hs : s ≠ 0)
     (hst : s ∈ typ E φ w) : LocalClass E w ∩ LocalClass E (φ p₀) ⊆ {e | Cent E φ e} := by
@@ -138,7 +138,7 @@ theorem commute_of_mem_fib_of_ne_zero {w : X} (hw : Cent E φ w) {p₀ s : Pt} (
   set Λ := LocalClass E w ∩ LocalClass E (φ p₀)
   have hΛM : Λ ⊆ M := hc.inter_subset_cent hS hw hs hst
   have hwmu : w ∈ muSet E (φ p₀) y :=
-    ⟨mem_localClass_symm hw.1 hxw, mem_localClass_symm hw.1 hyw⟩
+    ⟨LocalR3.mem_localClass_symm hw.1 hxw, LocalR3.mem_localClass_symm hw.1 hyw⟩
   have hwW : IsWit E w (φ p₀) y := ⟨hwmu, hy.2⟩
   have hΛmu : Λ ⊆ muSet E (φ p₀) y := by
     rintro c ⟨hcw, hcx⟩
@@ -163,7 +163,7 @@ theorem commute_of_mem_fib_of_ne_zero {w : X} (hw : Cent E φ w) {p₀ s : Pt} (
     intro u hu huw
     obtain ⟨hcu, s', hs', hs't⟩ := hU u hu
     have hzu := hc.not_commute_of_not_cent hS hzmu.1 hzM hcu hs' hs't
-    exact Pair.isWit_of_not_commute hP hzW (hΛmu ⟨huw, mem_localClass_symm hcu.1 (hcu.2 p₀)⟩)
+    exact Pair.isWit_of_not_commute hP hzW (hΛmu ⟨huw, LocalR3.mem_localClass_symm hcu.1 (hcu.2 p₀)⟩)
       hzu
   set I := insert w Λ
   have hIM : I ⊆ M := Set.insert_subset hw hΛM
@@ -231,7 +231,7 @@ theorem commute_of_mem_fib_of_typ_zero {w : X} (hw : Cent E φ w) (hw0 : typ E �
     have huw : u ∈ LocalClass E w := hc.mem_localClass_of_typ_ne hS hcu hw fun h => by
       rw [h, hw0] at hst
       exact hs hst
-    have hux : u ∈ LocalClass E (φ p₀) := mem_localClass_symm hcu.1 (hcu.2 p₀)
+    have hux : u ∈ LocalClass E (φ p₀) := LocalR3.mem_localClass_symm hcu.1 (hcu.2 p₀)
     refine ⟨hux, hux.1, fun h => hxy (by rw [← h]; exact hux.2.2.symm),
       Pair.commute_of_mem_fib hP huw hxw hux.2.1 hux.2.2 hy⟩
   obtain ⟨u, hu, hnu⟩ : ∃ u ∈ U, ¬ IsWit E u (φ p₀) y := by
@@ -293,7 +293,7 @@ theorem commute_of_mem_fib_of_typ_zero {w : X} (hw : Cent E φ w) (hw0 : typ E �
   have hmmu : m ∈ muSet E (planePt (φ p₀) (φ (p₀ + s)) y 0)
       (planePt (φ p₀) (φ (p₀ + s)) y (1, 0)) := by
     rw [h0, h10]
-    exact ⟨mem_localClass_symm hm.1 (hm.2 p₀), mem_localClass_symm hm.1 (hm.2 (p₀ + s))⟩
+    exact ⟨LocalR3.mem_localClass_symm hm.1 (hm.2 p₀), LocalR3.mem_localClass_symm hm.1 (hm.2 (p₀ + s))⟩
   have hcm := hconf.cent_of_mem_muSet hS (p := 0) (q := (1, 0)) (by decide) hmmu
   have h1 := (hcm.2 (0, 1)).2.2
   rw [h01] at h1

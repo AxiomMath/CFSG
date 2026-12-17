@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec53aProof
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Nat
 public import CFSG.RankThree.GF2n.Stroth80.Sec92Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -36,18 +38,6 @@ theorem comm_LB_inf_QB (hc : Ctx M Q Z B) {l x : G} (hl : l ∈ LB M Q B) (hx : 
   rw [e]
   exact (B ⊔ Z : Subgroup G).mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left h3)
 
-theorem bilin_orthogonal_sup_eq_inf' {K E : Type} [Field K] [AddCommGroup E] [Module K E]
-    (B : LinearMap.BilinForm K E) (U W : Submodule K E) :
-    B.orthogonal (U ⊔ W) = B.orthogonal U ⊓ B.orthogonal W := by
-  ext e
-  constructor
-  · intro h
-    exact ⟨fun u hu => h u (Submodule.mem_sup_left hu),
-      fun w hw => h w (Submodule.mem_sup_right hw)⟩
-  · rintro ⟨h1, h2⟩ x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [map_add, LinearMap.add_apply, h1 y hy, h2 z hz, add_zero]
-
 theorem exists_trivial_on_WV6 (h34 : Stroth34Statement) (h2 : Step91OrderVQBStatement)
     {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) (hn6 : n = 6) :
     ∃ C : Subgroup G, C ≤ LB M Q B ∧
@@ -65,7 +55,7 @@ theorem exists_trivial_on_WV6 (h34 : Stroth34Statement) (h2 : Step91OrderVQBStat
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hWQ : W ≤ Q := inf_le_left
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVW : V ≤ W := HS6.Vt_le_Wt h34 hc hs5
   have hZW : Z ≤ W := hZV.trans hVW
   have hMQ : ∀ m ∈ M, ∀ x ∈ Q, m * x * m⁻¹ ∈ Q := fun m hm x hx =>
@@ -173,7 +163,7 @@ theorem exists_trivial_on_WV6 (h34 : Stroth34Statement) (h2 : Step91OrderVQBStat
       exact hh2
     exact Nat.pow_right_injective hK2 h1
   have horthsup : M₀.B.orthogonal (U ⊔ Wsub) = U ⊓ Vsub := by
-    rw [bilin_orthogonal_sup_eq_inf', hUlag, hWorth,
+    rw [bilin_orthogonal_sup_eq_inf, hUlag, hWorth,
       LinearMap.BilinForm.orthogonal_orthogonal hB hrefl Vsub]
   have hUWdim : Module.finrank K ↥(U ⊓ Wsub) = n - 1 := by
     have e1 := Submodule.finrank_sup_add_finrank_inf_eq U Wsub

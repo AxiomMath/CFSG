@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.B45Nor.Defs
 public import CFSG.Quasithin.Background.SmithB45MatIndDefs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -17,15 +19,6 @@ theorem papK_cons (c : ℕ) (cs : List ℕ) (v : ℕ) :
   congr 1
   rcases Nat.mod_two_eq_zero_or_one v with h | h <;> rw [h] <;> rfl
 
-theorem foldl_xor_init (p : ℕ → Bool) (g : ℕ → ℕ) : ∀ (l : List ℕ) (a : ℕ),
-    l.foldl (fun acc j => if p j then acc ^^^ g j else acc) a =
-      a ^^^ l.foldl (fun acc j => if p j then acc ^^^ g j else acc) 0
-  | [], a => by simp
-  | j :: l, a => by
-    simp only [List.foldl_cons]
-    rw [foldl_xor_init p g l, foldl_xor_init p g l (if p j then 0 ^^^ g j else 0)]
-    split_ifs <;> simp [Nat.xor_assoc]
-
 theorem papK_eq : ∀ (cs : List ℕ) (v : ℕ), papK cs v = papply cs.length cs v
   | [], _ => rfl
   | c :: cs, v => by
@@ -33,7 +26,7 @@ theorem papK_eq : ∀ (cs : List ℕ) (v : ℕ), papK cs v = papply cs.length cs
     unfold papply
     rw [List.length_cons, List.range_succ_eq_map, List.foldl_cons, List.foldl_map]
     simp only [Nat.testBit_add_one, List.getD_cons_succ, List.getD_cons_zero]
-    conv_rhs => rw [foldl_xor_init]
+    conv_rhs => rw [foldl_xor_acc]
     congr 1
     rw [Nat.testBit_zero]
     by_cases h : v % 2 = 1 <;> simp [h]
@@ -67,10 +60,6 @@ theorem aCK_eq {d : ℕ} {cols : Bool → List ℕ} (hc : ∀ b, (cols b).length
     (aW : List (List Bool)) : aCK d cols aW = aColsOf d cols aW := by
   unfold aCK aColsOf
   exact List.map_congr_left fun k _ => sumW_eq hc aW _
-
-theorem getD_map_of_lt {α β : Type} (f : α → β) {l : List α} {k : ℕ} (a : α) (b : β)
-    (hk : k < l.length) : (l.map f).getD k b = f (l.getD k a) := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
 
 theorem allIx_spec (p : ℕ → ℕ → Bool) : ∀ (xs : List ℕ) (i : ℕ), allIx p xs i = true →
     ∀ j < xs.length, p (i + j) (xs.getD j 0) = true
@@ -164,7 +153,7 @@ theorem papK_spin {d T c : ℕ} {cols : Bool → List ℕ} (hc : ∀ b, (cols b)
   unfold papply xorSelW
   refine List.foldl_ext _ _ _ fun acc l hl => ?_
   rw [List.mem_range] at hl
-  rw [getD_map_of_lt _ [] 0 hl, wapK_eq hc]
+  rw [Co2SmithS.getD_map _ [] 0 hl, wapK_eq hc]
 
 theorem dual_col {d psi k : ℕ} {cols ht : Bool → List ℕ} {dw : List (List Bool)}
     (hh : ∀ b, (ht b).length = d)
@@ -176,7 +165,7 @@ theorem dual_col {d psi k : ℕ} {cols ht : Bool → List ℕ} {dw : List (List 
   intro l
   rw [ofBits_testBit, rowK_testBit, List.length_map, hdw]
   by_cases hl : l < d
-  · rw [getD_map_of_lt _ 0 0 (by simpa using hl), getD_map_of_lt _ [] 0 (by omega),
+  · rw [Co2SmithS.getD_map _ 0 0 (by simpa using hl), Co2SmithS.getD_map _ [] 0 (by omega),
       List.getD_eq_getElem?_getD, List.getElem?_range hl, Option.getD_some]
     unfold rowAt
     rw [ofBits_testBit, dotb_wapp hh hb _ _ hk]
@@ -225,7 +214,7 @@ theorem nortonFastOK_of_norKP {d T psi : ℕ} {cols ht : Bool → List ℕ}
       exact papply_aCols hc hlt hAT
     · intro k hk
       have := allIx_spec _ _ 0 hS k (by rw [List.length_map]; omega)
-      rw [Nat.zero_add, Nat.beq_eq, getD_map_of_lt _ 0 0 (by omega), papK_spin hc] at this
+      rw [Nat.zero_add, Nat.beq_eq, Co2SmithS.getD_map _ 0 0 (by omega), papK_spin hc] at this
       exact this
   · intro k hk
     have := hAk k hk
@@ -233,7 +222,7 @@ theorem nortonFastOK_of_norKP {d T psi : ℕ} {cols ht : Bool → List ℕ}
     exact this.2
   · intro k hk
     have := allIx_spec _ _ 0 hM k (by simpa using hk)
-    rw [Nat.zero_add, Nat.beq_eq, getD_map_of_lt _ 0 0 (by simpa using hk),
+    rw [Nat.zero_add, Nat.beq_eq, Co2SmithS.getD_map _ 0 0 (by simpa using hk),
       List.getD_eq_getElem?_getD, List.getElem?_range hk, Option.getD_some,
       papK_eq' hmi] at this
     rw [beq_iff_eq, dual_col hh htr hdw hk]

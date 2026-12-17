@@ -119,50 +119,30 @@ section Index
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_or_inv_mul_mem {A F : Subgroup G} (hFA : F ≤ A) (hcard : Nat.card A = 2 * Nat.card F)
-    {y g : G} (hy : y ∈ A) (hyF : y ∉ F) (hg : g ∈ A) : g ∈ F ∨ y⁻¹ * g ∈ F := by
-  have hpos : 0 < Nat.card F := Nat.card_pos
-  have h2 : F.relIndex A = 2 := by
-    have h := Subgroup.relIndex_mul_card (H := F) (K := A)
-    rw [inf_eq_left.mpr hFA, hcard] at h
-    exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h, mul_comm])
-  obtain ⟨a, haA, ha⟩ := Subgroup.relIndex_eq_two_iff'.mp h2
-  by_cases hgF : g ∈ F
-  · exact Or.inl hgF
-  · right
-    have h1 := ha g hg
-    have h3 := ha y hy
-    have hag : a * g ∈ F := by
-      rcases h1 with ⟨h, _⟩ | ⟨h, h'⟩
-      · exact h
-      · exact absurd h hgF
-    have hay : a * y ∈ F := by
-      rcases h3 with ⟨h, _⟩ | ⟨h, h'⟩
-      · exact h
-      · exact absurd h hyF
-    have : y⁻¹ * g = (a * y)⁻¹ * (a * g) := by group
-    rw [this]
-    exact F.mul_mem (F.inv_mem hay) hag
-
-omit [Finite G] in
-theorem card_zpowers_of_involution {d : G} (hd : d * d = 1) (hd1 : d ≠ 1) :
-    Nat.card (Subgroup.zpowers d) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hd) hd1
-
-omit [Finite G] in
-theorem mem_zpowers_involution {d x : G} (hd : d * d = 1) (hx : x ∈ Subgroup.zpowers d) :
-    x = 1 ∨ x = d := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hsq : d ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hd
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, hsq]
-    simp
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, hsq]
-    simp
-
 end Index
 
 end CFSG.ClassicalInvolution.Balance.Bootstrap
+
+end
+
+namespace CFSG.ClassicalInvolution.Generic.TypeCSetup
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Balance
+open CFSG.ClassicalInvolution.Balance.Bootstrap
+open scoped commutatorElement
+variable {f : ℕ} {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot {F : Subgroup G} {x : G}
+    (hxF : x ∈ F) (hx1 : x ≠ 1) (h : alphaCore F = ⊥) :
+    oddCoreIn (Subgroup.centralizer ({x} : Set G)) ≤ Subgroup.centralizer (F : Set G) := by
+  intro u hu
+  have huF : u ∈ uCore F := involutionOddCore_le_uCore hxF hx1 hu
+  rw [Subgroup.mem_centralizer_iff]
+  intro f hf
+  have h1 : ⁅u, f⁆ ∈ alphaCore F := commutator_le_alphaCore (Subgroup.commutator_mem_commutator
+    huF hf)
+  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
+  exact h1.symm
+
+end CFSG.ClassicalInvolution.Generic.TypeCSetup

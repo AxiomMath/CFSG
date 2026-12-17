@@ -44,7 +44,7 @@ theorem hjInvolution_facts :
       exact h0
     have h1 := HJBridge.rowsOf_mul htr htr
     rw [htt] at h1
-    refine rows_eq_of_rowsOf h1 HJBridge.rowsOf_one ⟨?_, mulR_lt hcan.2⟩ ⟨rfl, by decide⟩
+    refine rows_eq_of_rowsOf h1 HJBridge.rowsOf_one ⟨?_, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hcan.2⟩ ⟨rfl, by decide⟩
     rw [CFSG.GF2Type.Smith1979.GammaU.StepA.mulR, Array.size_map, hcan.1]
   have hmem : r ∈ (CFSG.GF2Type.Smith1979.GammaU.Enum.enumGrp
       (HJ12.hj_t0Words.map wordR ++ [hjTauc])).filter HJ12.isInvol := by

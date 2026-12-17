@@ -41,6 +41,17 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public noncomputable section
 
@@ -107,7 +118,7 @@ theorem TorusData.rightConjugate {B V : Subgroup G} {y : G} (d : TorusData B V y
         AschbacherTightEmbedding.rightConjugate (zpowers y ⊔ centralizer (V : Set G)) x := by
       rw [mem_rightConjugate_iff]
       simpa [mul_assoc] using h
-    rw [RankTwoClassical.rightConjugate_sup, RankTwoClassical.rightConjugate_zpowers,
+    rw [AS81.rightConjugate_sup, RankTwoClassical.rightConjugate_zpowers,
       ← centralizer_rightConjugate] at h2
     have h3 : x⁻¹ * ((x * z * x⁻¹)⁻¹ * y * (x * z * x⁻¹)) * x = z⁻¹ * (x⁻¹ * y * x) * z := by
       group
@@ -194,7 +205,7 @@ variable {G : Type} [Group G] [Finite G] {A R T : Subgroup G} {g : G}
 
 theorem card_sup_sec3 (hc : Sec3 A R T g) :
     Nat.card (R ⊔ T : Subgroup G) = Nat.card R * Nat.card R := by
-  rw [card_sup_eq_mul hc.le_normalizer_R hc.inf_eq_bot, hc.card_eq]
+  rw [inv_card_sup hc.le_normalizer_R hc.inf_eq_bot, hc.card_eq]
 
 theorem isElemAbelian_sup_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) :
     IsElemAbelian 2 (R ⊔ T : Subgroup G) := by
@@ -207,24 +218,16 @@ theorem sup_inf_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4)
   (eq_sup_inf_of_le_sup le_sup_left (hc.sylowR.le.trans (centralizer_le_normalizer _))
     (sup_le le_sup_left (hc.le_sup h32 h4 h34))).symm
 
-theorem inf_eq_bot_sec3 (hc : Sec3 A R T g) (hZA : Odd (Nat.card (center A))) :
-    R ⊓ A = ⊥ := by
-  have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
-  refine two_subgroup_of_odd_eq_bot _ _ (hc.sylowR.isPGroup.to_le inf_le_left) hZ ?_
-  intro x hx
-  exact mem_inf.2 ⟨(mem_inf.1 hx).2, hc.sylowR.le (mem_inf.1 hx).1⟩
-
 theorem card_inf_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4)
     (h34 : Asc08Lemma34) (hZA : Odd (Nat.card (center A))) :
     Nat.card ((R ⊔ T) ⊓ A : Subgroup G) = Nat.card R := by
   have hRZ : R ⊓ ((R ⊔ T) ⊓ A) = ⊥ :=
-    eq_bot_iff.2 ((inf_le_inf_left R inf_le_right).trans (inf_eq_bot_sec3 hc hZA).le)
+    eq_bot_iff.2 ((inf_le_inf_left R inf_le_right).trans (RankTwoClassical.Sec3.R_inf_A hc hZA).le)
   have hN : (R ⊔ T) ⊓ A ≤ normalizer (R : Set G) := by
     intro x hx
     refine centralizer_le_normalizer _ (mem_centralizer_iff.2 fun r hr => ?_)
     exact (mem_centralizer_iff.1 (hc.sylowR.le hr) x (mem_inf.1 hx).2).symm
-  have h1 := card_sup_eq_mul hN hRZ
+  have h1 := inv_card_sup hN hRZ
   rw [sup_inf_sec3 hc h32 h4 h34, card_sup_sec3 hc] at h1
   have hR0 : 0 < Nat.card R := Nat.card_pos
   exact (Nat.eq_of_mul_eq_mul_left hR0 h1).symm
@@ -248,7 +251,7 @@ theorem psi_conj_eq_conj {n b : G} (hn : n ∈ normalizer (A : Set G)) (hb : b �
     ψ ⟨n * b * n⁻¹, le_normalizer hnb⟩ = MulAut.conj (ψ ⟨n, hn⟩ x) := by
   have e : (⟨n * b * n⁻¹, le_normalizer hnb⟩ : normalizer (A : Set G)) =
       ⟨n, hn⟩ * ⟨b, le_normalizer hb⟩ * ⟨n, hn⟩⁻¹ := rfl
-  rw [e, map_mul, map_mul, map_inv, hbx, RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv]
+  rw [e, map_mul, map_mul, map_inv, hbx, conj_apply_eq]
 
 omit [Finite K] [CharP K 2] in
 theorem rootSubgroup_comm
@@ -287,7 +290,7 @@ theorem inf_eq_twoLift_of_actsIn
     (R ⊔ T) ⊓ A = twoLift ψ (rootSubgroup .G2 K γ) := by
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have hVe := isElemAbelian_sup_sec3 hc h32
   have hle : (R ⊔ T) ⊓ A ≤ twoLift ψ (rootSubgroup .G2 K γ) := by
@@ -321,9 +324,9 @@ theorem torusData_of_actsIn
     ∃ y, TorusData A (R ⊔ T) y := by
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hUc := rootSubgroup_comm (K := K) γ
   have hU2 := rootSubgroup_sq (K := K) γ
   have hVA : (R ⊔ T) ⊓ A = twoLift ψ (rootSubgroup .G2 K γ) :=
@@ -381,7 +384,7 @@ theorem torusData_of_actsIn
     fun k => pow_mem hy₀Z k
   refine ⟨y₀⁻¹, inv_mem hy₀, ?_, ?_, ?_, ?_⟩
   · rw [← hRZ]
-    refine inv_mem (RankTwoClassical.mem_normalizer_sup (centralizer_le_normalizer _ ?_) hy₀Z)
+    refine inv_mem (mem_normalizer_sup_of_mem (centralizer_le_normalizer _ ?_) hy₀Z)
     rw [mem_centralizer_iff]
     intro r hr
     exact (mem_centralizer_iff.1 (hc.sylowR.le hr) y₀ hy₀).symm
@@ -495,7 +498,7 @@ theorem torusData_of_actsIn
         _ = b := by group
     have hwC : w ∈ centralizer ((R ⊔ T : Subgroup G) : Set G) := by
       rw [← hRZ]
-      refine RankTwoClassical.mem_centralizer_sup ?_ ?_
+      refine mem_centralizer_sup ?_ ?_
       · rw [mem_centralizer_iff]
         intro r hr
         exact (mem_centralizer_iff.1 (hc.sylowR.le hr) w hwA).symm
@@ -508,7 +511,7 @@ theorem torusData_of_actsIn
       rw [hw, inv_pow]
       group
     rw [e]
-    exact mul_mem (mem_sup_right hwC) (mem_sup_left (pow_mem (mem_zpowers _) k))
+    exact mul_mem (Subgroup.mem_sup_right hwC) (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) k))
 
 
 abbrev g2TorusHomR
@@ -549,7 +552,7 @@ theorem torusData_of_mem {T : Subgroup G} {y a : G}
     rw [mem_centralizer_iff]
     intro r hr
     exact (mem_centralizer_iff.1 (hRA hr) a ha).symm
-  rw [hA, RankTwoClassical.rightConjugate_sup, hR, rightConjugate_mul, mul_inv_cancel,
+  rw [hA, AS81.rightConjugate_sup, hR, rightConjugate_mul, mul_inv_cancel,
     rightConjugate_one, inv_inv] at d'
   exact d'
 

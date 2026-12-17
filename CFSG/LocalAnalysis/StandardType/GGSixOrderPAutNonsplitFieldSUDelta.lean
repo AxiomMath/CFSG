@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitFieldSU
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagSUFrame
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdUnitary
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryMat
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -291,7 +292,7 @@ theorem exists_conj_mem_centralizer_of_frame {G : Type} [Group G] [Finite G] {p 
   have hθτ : ∀ i, Units.map (θ : F →* F) (τ i) = lam * τ i := by
     intro i
     have hr : (τ i * (τ i₀)⁻¹) ^ p = 1 := by rw [mul_pow, inv_pow, hτp, hτp, mul_inv_cancel]
-    have hfix := OrdPRest.ringAut_fix_of_pow_eq_one hpp hθp
+    have hfix := ringAut_fix_of_pow_eq_one hpp hθp
       (x := ((τ i * (τ i₀)⁻¹ : Fˣ) : F)) (by rw [← Units.val_pow_eq_pow_val, hr, Units.val_one])
     have hu : Units.map (θ : F →* F) (τ i * (τ i₀)⁻¹) = τ i * (τ i₀)⁻¹ :=
       Units.ext (by rw [Units.coe_map]; exact hfix)

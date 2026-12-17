@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentLift
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,19 +24,12 @@ theorem map_not_mem_zpowers {G H : Type*} [Group G] [Group H] {φ : G →* H}
   rintro ⟨k, hk⟩
   exact h ⟨k, hφ (by rw [map_zpow]; exact hk)⟩
 
-theorem commutator_subgroupOf_of_le {G : Type*} [Group G] {H P : Subgroup G} (hPH : P ≤ H)
-    (hP : ⁅P, P⁆ = P) : ⁅P.subgroupOf H, P.subgroupOf H⁆ = P.subgroupOf H := by
-  have hmap : (P.subgroupOf H).map H.subtype = P := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPH]
-  apply Subgroup.map_injective (Subgroup.subtype_injective H)
-  rw [Subgroup.map_commutator, hmap, hP]
-
 theorem PerfectNoncycThreeIn.top_of_le {G : Type*} [Group G] {C H : Subgroup G}
     (h : PerfectNoncycThreeIn C) (hCH : C ≤ H) : PerfectNoncycThreeIn (⊤ : Subgroup H) := by
   obtain ⟨V, hVC, hV, Q, hQV, hQ, hnc⟩ := h
   have hVH := hVC.trans hCH
   have hQH := hQV.trans hVH
-  refine ⟨V.subgroupOf H, le_top, commutator_subgroupOf_of_le hVH hV, Q.subgroupOf H,
+  refine ⟨V.subgroupOf H, le_top, commutator_subgroupOf_self hVH hV, Q.subgroupOf H,
     Subgroup.subgroupOf_mono H hQV, ?_, fun hc => hnc ?_⟩
   · exact hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQH).symm
   · have e := Subgroup.subgroupOfEquivOfLe hQH
@@ -45,7 +39,7 @@ theorem PerfectThreeIn.top_of_le {G : Type*} [Group G] {C H : Subgroup G} (h : P
     (hCH : C ≤ H) : PerfectThreeIn (⊤ : Subgroup H) := by
   obtain ⟨V, hVC, hV, x, hxV, hx3, hx1⟩ := h
   have hVH := hVC.trans hCH
-  exact ⟨V.subgroupOf H, le_top, commutator_subgroupOf_of_le hVH hV, ⟨x, hVH hxV⟩, hxV,
+  exact ⟨V.subgroupOf H, le_top, commutator_subgroupOf_self hVH hV, ⟨x, hVH hxV⟩, hxV,
     Subtype.ext (by simpa using hx3), fun h1 => hx1 (congrArg Subtype.val h1)⟩
 
 section Diagonal

@@ -2,21 +2,14 @@ module
 
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup
-
-private lemma zpow_eq_one_or_self_of_mul_self {G : Type*} [Group G] {t : G} (ht : t * t = 1)
-    (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  have hk : t ^ k = t ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, zpow_two, ht, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · exact Or.inl (by rw [hk, h, zpow_zero])
-  · exact Or.inr (by rw [hk, h, zpow_one])
 
 private lemma goldH_arith {k r n b m i₁ i₂ : ℕ} (E1 : k * r = n) (E2 : m * i₂ = n)
     (E3 : i₁ * b = k) (E4 : i₂ ≤ i₁) (hi : i₁ ≠ 0) (hkm : k ≤ m) :
@@ -86,7 +79,7 @@ theorem goldH_count {G : Type*} [Group G] [Finite G] {A B₁ : Subgroup G} {t : 
     rw [Subgroup.commutator_le]
     intro a ha s hs
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    rcases zpow_eq_one_or_self_of_mul_self ht k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht k with h | h
     · rw [h, commutatorElement_one_right]
       exact one_mem _
     · rw [h]

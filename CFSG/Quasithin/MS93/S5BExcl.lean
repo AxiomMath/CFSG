@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.MS93.S5BEqv
 public import CFSG.Quasithin.MS93.S5BXZ
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -44,7 +45,7 @@ theorem commutator_zHat_le_critR (hc : IsCritical _ (baseA (puAmalgam h.le)) α'
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hC := h.centHyp
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ hyp
   have hd := hc.2.1
   set R := critR (puAmalgam h.le) (baseA _) α' with hR
@@ -147,18 +148,13 @@ theorem zq_le_centralizer (hq2 : Q2Cent) (h : PUHyp M T L) (hmin : PUMin M T L)
     refine (eq_sup_pCoreOf h hd hk).le.trans (sup_le ?_ ?_)
     · exact Subgroup.le_centralizer_iff.1 inf_le_right
     · refine Subgroup.le_centralizer_iff.1 (inf_le_left.trans ?_)
-      exact (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)).trans inf_le_right
+      exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M)).trans inf_le_right
 
 theorem zq_le_z0q (h : PUHyp M T L) (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) :
     Zq M L ≤ Z0q M T := by
-  refine le_trans ?_ (le_normalClosureIn (PU.omegaOneCenterOf_le T |>.trans h.le))
+  refine le_trans ?_ (le_normalClosureIn (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T |>.trans h.le))
   rw [h.omegaOneCenterOf_eq]
   exact le_inf inf_le_left (hZc.trans (Subgroup.centralizer_le h.le))
-
-omit [Finite G] in
-theorem imM_sup_of_le (hTM : T ≤ M) {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
-    imM hTM (K ⊔ K') = imM hTM K ⊔ imM hTM K' := by
-  rw [imM, imM, imM, ← Subgroup.map_sup, Subgroup.subgroupOf_sup hK hK']
 
 theorem xm_eq_uSub_sup (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
     (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) :
@@ -171,10 +167,10 @@ theorem xm_eq_uSub_sup (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
     · calc Xq M = Uq M T L ⊔ Zq M L := hXU
         _ ≤ Uq M T L ⊔ Xq M ⊓ C := sup_le_sup_left hZC _
     · exact sup_le h.Uq_le_Xq inf_le_left
-  have hsup := imM_sup_of_le h.le (Uq_le (T := T) h.L_le)
+  have hsup := S33.imM_sup h.le (Uq_le (T := T) h.L_le)
     (inf_le_left.trans (Xq_le M) : Xq M ⊓ C ≤ M)
   have hinf := imM_inf h.le (Xq M) C
-  rw [xm_baseA_eq h, uSub_baseA h, stabCenter_baseA h.le, ← hC, ← hinf, ← hsup, ← hM]
+  rw [S5.xm_baseA_eq h, uSub_baseA h, S5.stabCenter_baseA h.le, ← hC, ← hinf, ← hsup, ← hM]
 
 theorem xm_eq_zm (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
     (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) :
@@ -183,7 +179,7 @@ theorem xm_eq_zm (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
     refine le_antisymm ?_ h.Z0q_le_Xq
     rw [hXU]
     exact sup_le (Uq_le_Z0q h.L_le) (zq_le_z0q h hZc)
-  rw [xm_baseA_eq h, puAmalgam.zm_baseA, hM]
+  rw [S5.xm_baseA_eq h, puAmalgam.zm_baseA, hM]
 
 end XZ
 

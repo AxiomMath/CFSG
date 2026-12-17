@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.Leech.TypeUniqueFiber
 public import CFSG.Monster.GMS.Facts.LeechType
 public import CFSG.Sporadic.Co1.Module.InvReps
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_isCo1TwoB :
   have hempty := (Set.ncard_eq_zero hfin).1 hqB
   by_contra hne
   have h1 : CFSG.Sporadic.Co1.Module.q₀ v = 1 :=
-    (CFSG.Sporadic.Co1.Module.zmod2_cases _).resolve_left hne
+    (zmod2_cases _).resolve_left hne
   have hmem : v ∈ {v : CFSG.Sporadic.Co1.Module.Vec24 |
       CFSG.Sporadic.Co1.Module.co1Act sB v = v ∧ CFSG.Sporadic.Co1.Module.q₀ v = 1} := ⟨hv, h1⟩
   rw [hempty] at hmem

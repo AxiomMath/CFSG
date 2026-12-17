@@ -15,16 +15,12 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Bridge.SurjD.Native TauCeti
 
-theorem ly_bridge :
-    Nonempty (SporadicName.Ly.Group ≃* Blueprint.NativeSporadic.Ly) :=
-  Certificates.certificate8160
-
 theorem nonempty_mulEquiv_Ly_of_eq
     (P : GroupPresentation) (hP : P = Sporadic.Lyons.presentation)
     [IsSimpleGroup P.Group] : Nonempty (P.Group ≃* Blueprint.NativeSporadic.Ly) := by
   subst hP
   have e : SporadicName.Ly.presentation = Sporadic.Lyons.presentation := rfl
-  have h := ly_bridge
+  have h := Certificates.certificate8160
   change Nonempty (SporadicName.Ly.presentation.Group ≃* Blueprint.NativeSporadic.Ly) at h
   rwa [e] at h
 

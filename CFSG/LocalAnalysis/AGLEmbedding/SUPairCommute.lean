@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CZeroSubnormalCommute
 public import CFSG.LocalAnalysis.AGLEmbedding.SUPairInduction
 public import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -14,13 +15,9 @@ open scoped commutatorElement
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem oUpperTwo_le (X : Subgroup Y) : oUpperTwo X ≤ X :=
-  (closure_le _).mpr fun _ hx => hx.1
-
 theorem isSubnormal_oUpperTwo {T : Subgroup Y} (hT : IsSubnormal T ⊤) :
     IsSubnormal (oUpperTwo T) ⊤ := by
-  refine IsSubnormal.step (oUpperTwo_le T) ⟨fun n hn g => ?_⟩ hT
+  refine IsSubnormal.step (oUpperTwo_le_self T) ⟨fun n hn g => ?_⟩ hT
   rw [mem_subgroupOf] at hn ⊢
   have hTg : T.map (MulAut.conj (g : Y)).toMonoidHom = T := by
     apply le_antisymm
@@ -36,15 +33,6 @@ theorem isSubnormal_oUpperTwo {T : Subgroup Y} (hT : IsSubnormal T ⊤) :
     ⟨n, hn, by simp [MulAut.conj_apply]⟩
   rw [h] at hmem
   simpa using hmem
-
-theorem exists_two_pow_mem {T : Subgroup Y} {t : Y} (ht : t ∈ T) :
-    ∃ a : ℕ, t ^ (2 ^ a) ∈ oUpperTwo T := by
-  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos t).ne'
-  refine ⟨a, subset_closure ⟨T.pow_mem ht _, ?_⟩⟩
-  have hdvd : 2 ^ a ∣ orderOf t := ⟨m, hn⟩
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd, hn,
-    Nat.mul_div_cancel_left m (pow_pos two_pos a)]
-  exact hm
 
 theorem le_normalizer_commutator_zpowers {N : Subgroup Y} {t : Y}
     (_ht : t ∈ normalizer (N : Set Y)) :
@@ -150,19 +138,6 @@ theorem conj_mem_oUpperTwo {T : Subgroup Y} {g a : Y} (hg : g ∈ T) (ha : a ∈
   have hmem : g * a * g⁻¹ ∈ (oUpperTwo T).map (MulAut.conj g).toMonoidHom :=
     ⟨a, ha, by simp [MulAut.conj_apply]⟩
   rwa [h] at hmem
-
-theorem mem_normalizer_sup_of {A₁ A₂ : Subgroup Y} {g : Y}
-    (h₁ : ∀ a ∈ A₁, g * a * g⁻¹ ∈ A₁ ⊔ A₂) (h₂ : ∀ a ∈ A₂, g * a * g⁻¹ ∈ A₁ ⊔ A₂) :
-    g ∈ normalizer ((A₁ ⊔ A₂ : Subgroup Y) : Set Y) := by
-  refine mem_normalizer_fintype fun x hx => ?_
-  have hle : (A₁ ⊔ A₂).map (MulAut.conj g).toMonoidHom ≤ A₁ ⊔ A₂ := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using h₁ a ha
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using h₂ a ha
-  exact hle ⟨x, hx, by simp [MulAut.conj_apply]⟩
 
 theorem exists_common_two_subgroup {D : Subgroup Y} [D.Normal] (hD3 : IsPGroup 3 D)
     {T₁ T₂ : Subgroup Y} (h₁ : IsSubnormal T₁ ⊤) (h₂ : IsSubnormal T₂ ⊤)
@@ -416,8 +391,8 @@ theorem subnormalSUThreeTwoCommute_holds : SubnormalSUThreeTwoCommute := by
   set K := A₁ ⊔ A₂ with hK
   have hKD : K ≤ D := sup_le hA₁D hA₂D
   have hKN : D ≤ normalizer (K : Set Y) := fun x hx =>
-    mem_normalizer_sup_of (fun a ha => mem_sup_left (hnorm hA₁N x hx a ha))
-      (fun a ha => mem_sup_right (hnorm hA₂N x hx a ha))
+    mem_normalizer_sup_of' (fun a ha => Subgroup.mem_sup_left (hnorm hA₁N x hx a ha))
+      (fun a ha => Subgroup.mem_sup_right (hnorm hA₂N x hx a ha))
   have hKcard : Nat.card K ≤ 243 := by
     have hle : A₁ ≤ normalizer (A₂ : Set Y) := hA₁D.trans hA₂N
     have := Subgroup.normal_subgroupOf_of_le_normalizer hle
@@ -449,11 +424,11 @@ theorem subnormalSUThreeTwoCommute_holds : SubnormalSUThreeTwoCommute := by
       rcases hTA with h | h <;> rw [h]
       · exact le_sup_left
       · exact le_sup_right
-    refine mem_normalizer_sup_of (fun a ha => ?_) (fun a ha => ?_)
+    refine mem_normalizer_sup_of' (fun a ha => ?_) (fun a ha => ?_)
     · rw [key a (hA₁D ha)]
-      exact mul_mem (mem_sup_left ha) (hTK (hcm a (hA₁D ha)))
+      exact mul_mem (Subgroup.mem_sup_left ha) (hTK (hcm a (hA₁D ha)))
     · rw [key a (hA₂D ha)]
-      exact mul_mem (mem_sup_right ha) (hTK (hcm a (hA₂D ha)))
+      exact mul_mem (Subgroup.mem_sup_right ha) (hTK (hcm a (hA₂D ha)))
   have hf₁K : f₁ ∈ normalizer (K : Set Y) := hfK h₁ hf₁T hf₁4 (Or.inl rfl)
   have hf₂K : f₂ ∈ normalizer (K : Set Y) := hfK h₂ hf₂T hf₂4 (Or.inr rfl)
   have hf₁Z : ∀ w ∈ Z, f₁ * w = w * f₁ := by
@@ -471,12 +446,12 @@ theorem subnormalSUThreeTwoCommute_holds : SubnormalSUThreeTwoCommute := by
     exact ((Commute.zpow_right (hDz hH₂ hA₂N x hx) k : Commute x (z₂ ^ k))).eq
   have haOf₁ : SUPair.aOf K f₁ = A₁ :=
     eq_of_le_of_noncomm hH₁' ((commutator_mono hKD le_rfl).trans hDu₁.le)
-      (hsq_mem (mem_sup_left hs₁O) hs₁u (hH₁.cube _ hs₁O))
-      (hsq_mem (mem_sup_left hd₁O) hd₁u (hH₁.cube _ hd₁O)) hsd₁
+      (hsq_mem (Subgroup.mem_sup_left hs₁O) hs₁u (hH₁.cube _ hs₁O))
+      (hsq_mem (Subgroup.mem_sup_left hd₁O) hd₁u (hH₁.cube _ hd₁O)) hsd₁
   have haOf₂ : SUPair.aOf K f₂ = A₂ :=
     eq_of_le_of_noncomm hH₂ ((commutator_mono hKD le_rfl).trans hDu₂.le)
-      (hsq_mem (mem_sup_right hs₂O) hs₂u (hH₂.cube _ hs₂O))
-      (hsq_mem (mem_sup_right hd₂O) hd₂u (hH₂.cube _ hd₂O)) hsd₂
+      (hsq_mem (Subgroup.mem_sup_right hs₂O) hs₂u (hH₂.cube _ hs₂O))
+      (hsq_mem (Subgroup.mem_sup_right hd₂O) hd₂u (hH₂.cube _ hd₂O)) hsd₂
   have hgood₁ : Good K Z f₁ :=
     ⟨hf₁4, haOf₁ ▸ hH₁', haOf₁ ▸ le_sup_left, haOf₁ ▸ hKD.trans hA₁N⟩
   have hgood₂ : Good K Z f₂ :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.RegimesOuterNarrow
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,25 +19,12 @@ theorem seitzU1_psuField_conj_mem {p f : ℕ} {K : Type} [Field K] {h : UnitaryF
   obtain ⟨A, rfl⟩ := hx
   exact ⟨_, (psuField_mul_psuConj_mul_inv σ A).symm⟩
 
-theorem seitzU1_conj_injective {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun φ : MulAut G => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    exact (mul_inv_eq_iff_eq_mul.1 hx).symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact hmem
-
 theorem seitzU1_rankLE2_unitaryPSU {p f : ℕ} {K : Type} [Field K] [Finite K]
     {h : UnitaryFieldData p f K} (h3 : (3 : K) ≠ 0) (hq : 2 < p ^ f) :
     RankLE2 3 (unitaryPSU h 3) := by
   intro F hF
   have hinj : Function.Injective (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3)) :=
-    seitzU1_conj_injective (CFSG.RankThree.PartTwo.KFacts.center_unitaryPSU_three_eq_bot h hq)
+    conj_injective_of_center_bot (CFSG.RankThree.PartTwo.KFacts.center_unitaryPSU_three_eq_bot h hq)
   have hF' := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3 hF
     (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3))
   have hsub : F.map (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3)) ≤

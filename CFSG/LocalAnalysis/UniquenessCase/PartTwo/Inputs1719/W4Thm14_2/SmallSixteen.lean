@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.H47WW16
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34KGMPf
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -82,7 +83,7 @@ private theorem nat_card_ker_le_of_normalizes
       ↥(LinearMap.ker (Matrix.toLin' (T - 1))) :=
     { toFun := fun w =>
         ⟨Multiplicative.toAdd (w : CFSG.Quasithin.H.Mathieu.Wn 16), by
-          rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+          rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
             sub_eq_zero]
           have hw := CFSG.Quasithin.mem_fixV_zpowers_iff_apply.mp w.2
           exact Multiplicative.ofAdd.injective (by
@@ -92,9 +93,8 @@ private theorem nat_card_ker_le_of_normalizes
         ⟨Multiplicative.ofAdd (v : Fin 16 → ZMod 2), by
           refine (CFSG.Quasithin.mem_fixV_zpowers_iff_apply).mpr ?_
           have hv : T.mulVec (v : Fin 16 → ZMod 2) = (v : Fin 16 → ZMod 2) := by
-            have h := v.2
-            rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
-              sub_eq_zero] at h
+            have h : (T - 1).mulVec (v : Fin 16 → ZMod 2) = 0 := LinearMap.mem_ker.mp v.2
+            rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h
             exact h
           exact (ht_apply (Multiplicative.ofAdd (v : Fin 16 → ZMod 2))).trans (by
             rw [toAdd_ofAdd, hv])⟩
@@ -170,7 +170,7 @@ theorem five_le_rank_of_finrank_sixteen
         simp [ρ₁, ρF4, LinearEquiv.symm_apply_apply]
       rw [h_eq] at hx
       exact hx
-    have h := (X7.isIrreducible_iff ρ).mp hirr
+    have h := (SL2Modules.isIrreducible_iff ρ).mp hirr
     rcases h.2 N' hN' with hbot | htop
     · left
       rw [Submodule.eq_bot_iff]
@@ -333,7 +333,7 @@ theorem five_le_rank_of_finrank_sixteen
         ↥(LinearMap.ker (Matrix.toLin' ((M * A₀ * N) - 1))) :=
       { toFun := fun u =>
           ⟨M.mulVec (e (u : U)), by
-            rw [LinearMap.mem_ker, Matrix.toLin'_apply, hTid]
+            rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hTid]
             have hu : a (u : U) = u := by
               have h := u.2
               simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
@@ -346,9 +346,8 @@ theorem five_le_rank_of_finrank_sixteen
         invFun := fun w =>
           ⟨e.symm (N.mulVec (w : Fin 16 → ZMod 2)), by
             rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
-            have hw : ((M * A₀ * N) - 1).mulVec (w : Fin 16 → ZMod 2) = 0 := by
-              have h := w.2
-              rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at h
+            have hw : ((M * A₀ * N) - 1).mulVec (w : Fin 16 → ZMod 2) = 0 :=
+              LinearMap.mem_ker.mp w.2
             have hMw : M.mulVec (N.mulVec (w : Fin 16 → ZMod 2)) = (w : Fin 16 → ZMod 2) := by
               rw [Matrix.mulVec_mulVec, hMN, Matrix.one_mulVec]
             have h0 : M.mulVec ((A₀ - 1).mulVec (N.mulVec (w : Fin 16 → ZMod 2))) = 0 := by

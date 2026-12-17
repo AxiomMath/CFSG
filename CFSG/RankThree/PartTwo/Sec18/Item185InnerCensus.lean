@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowSpor
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowAlt
 import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
 public import CFSG.RankThree.PartTwo.Sec10.Item1015Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.McL.Bridge
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -44,7 +47,7 @@ theorem noE27_projSL_two_three_of_le_two {e : ℕ} (he1 : 1 ≤ e) (he2 : e ≤ 
       Nat.card (CFSG.Assembly.LowTwoRank.StatedProj
         (CFSG.Assembly.LowTwoRank.StatedSL 2 (GaloisField 3 e))) :=
     (Nat.card_congr ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 2 _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 2 _))
         |>.toEquiv)).symm
   rw [hφ, CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num),
     GaloisField.card 3 e (by omega)]
@@ -70,7 +73,7 @@ theorem noE27_projSL_three_three : NoE27 (projSL 3 (GaloisField 3 1)) := by
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3
           (GaloisField 3 1)).trans
         ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-          (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 _)))
+          (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 _)))
     rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) φ]
     have h1 : CFSG.Open.pRank 3
         (⊤ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 3 1))) =
@@ -104,22 +107,22 @@ theorem innerCase_one (hL227 : NormIrred (projSL 2 (GaloisField 3 3))) : InnerCa
   by_cases hp3 : p = 3
   · subst hp3
     by_cases he2 : e ≤ 2
-    · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_projSL_two_three_of_le_two he he2))
+    · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_projSL_two_three_of_le_two he he2))
         _ _ _ (hd.quotient hX)
     · by_cases he3 : e = 3
       · subst he3
         exact (NormIrred.of_mulEquiv φ hL227).noInnerData _ _ _ (hd.quotient hX)
       · exact false_of_four_le_pRank hX (hd.three_not_dvd_card_center hX) φ
           (four_le_pRank_projSL_two_three (by omega))
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_projSL_two_of_ne_three hp3))
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_projSL_two_of_ne_three hp3))
       _ _ _ (hd.quotient hX)
 
 theorem innerCase_two : InnerCase Alt42Two := InnerCase.of_autNoE27 fun S _ _ hP => by
   obtain ⟨p, e, hp, hp3, he1, he2, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ := hP
   all_goals have h3e : ¬ 3 ∣ e := fun h => by have := Nat.le_of_dvd (by omega) h; omega
-  · exact autNoE27_of_mulEquiv φ (autNoE27_of_card_le_nine
+  · exact Sec4.RonanK429.AutNoE27.of_mulEquiv φ (autNoE27_of_card_le_nine
       (Sec10.Item1015Proof.card_le_nine_of_mulAut_projSL (Nat.ne_of_gt hp3) he1 h3e))
-  · exact autNoE27_of_mulEquiv φ (autNoE27_of_card_le_nine
+  · exact Sec4.RonanK429.AutNoE27.of_mulEquiv φ (autNoE27_of_card_le_nine
       (Sec10.Item1015Proof.card_le_nine_of_mulAut_projSU (Nat.ne_of_gt hp3) he1
         (lt_of_lt_of_le (by omega : 2 < p) (Nat.le_self_pow (by omega : e ≠ 0) p)) h3e))
 
@@ -141,12 +144,12 @@ theorem innerCase_nine : InnerCase Alt42Nine := by
   rcases hP with ⟨e, he1, he3, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
   · by_cases he : e = 1
     · subst he
-      exact noInnerData_of_noE27 (noE27_of_mulEquiv φ noE27_projSL_three_three) _ _ _
+      exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ noE27_projSL_three_three) _ _ _
         (hd.quotient hX)
     · exact Sec19.SimsC198.false_of_rankHyp_PSL3_three hX (by omega) φ
   · by_cases he : e = 1
     · subst he
-      exact noInnerData_of_noE27 (noE27_of_mulEquiv φ noE27_projSU_three_three) _ _ _
+      exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ noE27_projSU_three_three) _ _ _
         (hd.quotient hX)
     · exact Sec19.SimsC198.false_of_rankHyp_PSU3_three hX (by omega) φ
   · exact Sec19.SimsC198.false_of_rankHyp_G2_three hX φ
@@ -157,7 +160,7 @@ end Cases
 
 theorem noE27_alternatingGroup_of_le_eight {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
     NoE27 (alternatingGroup (Fin n)) :=
-  Sec4.RonanK429.noE27_of_not_dvd (Sec4.RonanK429.not_dvd_card_alternatingGroup_le_eight h5 h8)
+  Sec4.RonanK429.noE27_of_not_dvd (not_dvd_card_alt h5 h8)
 
 section AltE81
 
@@ -165,24 +168,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
 
 private def e81Perm (v : Fin 4 → ZMod 3) : Equiv.Perm (Fin 12) :=
   vecPerm 12 ![v 0, v 1, v 2] * dd 12 ^ (v 3).val
-
-private theorem dd_pow_val_add (x y : ZMod 3) :
-    dd 12 ^ (x + y).val = dd 12 ^ x.val * dd 12 ^ y.val := by
-  revert x y
-  decide +kernel
-
-private theorem commute_dd_vecPerm (w : Fin 3 → ZMod 3) : Commute (dd 12) (vecPerm 12 w) := by
-  have hc1 : Commute (dd 12) (c1 12) := w12Facts.dd_c1
-  have hc2 : Commute (dd 12) (c2 12) := w12Facts.dd_c2
-  have hc3 : Commute (dd 12) (c3 12) := w12Facts.dd_c3
-  unfold vecPerm
-  exact ((hc1.pow_right _).mul_right (hc2.pow_right _)).mul_right (hc3.pow_right _)
-
-private theorem mul_mul_mul_comm_aux {G : Type*} [Group G] (A B a b : G)
-    (h : B * a = a * B) : A * B * (a * b) = A * a * (B * b) := by
-  calc A * B * (a * b) = A * (B * a) * b := by group
-    _ = A * (a * B) * b := by rw [h]
-    _ = A * a * (B * b) := by group
 
 private theorem e81Perm_add (v w : Fin 4 → ZMod 3) :
     e81Perm (v + w) = e81Perm v * e81Perm w := by
@@ -193,7 +178,7 @@ private theorem e81Perm_add (v w : Fin 4 → ZMod 3) :
     (commute_dd_vecPerm _).pow_left _
   unfold e81Perm
   rw [hv, (w12Facts.w.toA0Facts).add, Pi.add_apply, dd_pow_val_add]
-  exact mul_mul_mul_comm_aux _ _ _ _ hc.symm.eq
+  exact swap_middle _ _ _ _ hc.symm.eq
 
 private theorem sign_e81Perm (v : Fin 4 → ZMod 3) : Equiv.Perm.sign (e81Perm v) = 1 := by
   have h1 : Equiv.Perm.sign (c1 12) = 1 := by decide +kernel
@@ -237,7 +222,7 @@ theorem innerCase_five (h9 : NormIrred (alternatingGroup (Fin 9)))
   obtain ⟨n, h5, h12, ⟨φ⟩⟩ := hP
   have hq := hd.quotient hX
   by_cases h8 : n ≤ 8
-  · exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (noE27_alternatingGroup_of_le_eight h5 h8))
+  · exact noInnerData_of_noE27 (Sec4.RonanK429.NoE27.of_mulEquiv φ (noE27_alternatingGroup_of_le_eight h5 h8))
       _ _ _ hq
   · have h9' : 9 ≤ n := by omega
     interval_cases n
@@ -251,7 +236,7 @@ section Spor
 
 
 instance fourLePRankMcL_finiteSporMcL : Finite (Sec4.Spor .McL) :=
-  CFSG.Sporadic.Presentation.McL.finite_card_le.1
+  CertificateChecks.KernelMcL.mcl.1
 
 theorem four_le_pRank_mcl : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Sec4.Spor .McL)) := by
   have h := Sec4.Census.SporadicTwoCover.three_lt_pRank_mcl
@@ -272,35 +257,35 @@ theorem innerCase_six (hJ3 : NoInnerData (Sec4.Spor .J3)) : InnerCase Alt42Six :
   simp only [Sec4.sporadics42, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_m11).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_m11).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_m12).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_m12).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_m22).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_m22).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_m23).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_m23).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_m24).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_m24).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_j1).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_j1).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_j2).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_j2).2) _ _ _ hq
   ·
     exact NoInnerData.of_mulEquiv φ hJ3 _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_j4).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_j4).2) _ _ _ hq
   ·
     exact false_of_four_le_pRank hX (hd.three_not_dvd_card_center hX) φ four_le_pRank_mcl
   ·
     exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_hs).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_hs).2) _ _ _ hq
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_he).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_he).2) _ _ _ hq
   ·
     exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   ·
-    exact noInnerData_of_noE27 (noE27_of_mulEquiv φ (spor_ru).2) _ _ _ hq
+    exact noInnerData_of_noE27 (NoE27.of_mulEquiv φ (spor_ru).2) _ _ _ hq
   ·
     exact false_of_four_le_pRank hX (hd.three_not_dvd_card_center hX) φ four_le_pRank_onan
   ·

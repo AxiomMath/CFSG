@@ -11,6 +11,9 @@ public import CFSG.Sporadic.ONOddCore.LocalComp
 public import CFSG.RankThree.PartOne.KP.Co3Aut
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -22,14 +25,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open CFSG Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.CatLeaf (isComponent_map_mulEquiv exists_conj_or_not_mem_range)
+open CFSG.ComponentClassification.CatLeaf (exists_conj_or_not_mem_range)
 open CFSG.Sporadic.Schreier (fixSub)
 
 theorem center_eq_bot_and_card_quotient_of_lieModel_PSp {X : Type} [Group X] {D : Subgroup X}
     (hD : IsComponent D) {n f : ℕ} (hDm : LieModel D .PSp n 2 f) :
     center D = ⊥ ∧ Nat.card (D ⧸ center D) = Nat.card D := by
-  have hs := F4Pilot.isSimpleGroup_of_lieModel_PSp hDm
-  have hZ := F4Pilot.center_eq_bot_of_isQuasisimple hD.1 hs
+  have hs := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm
+  have hZ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 hs
   exact ⟨hZ, Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).toEquiv⟩
 
@@ -61,22 +64,6 @@ theorem sp6_false_of_baby {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
 end Baby
 
 section Th
-
-theorem false_of_th_component {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.Carrier .Th) {σ : MulAut S}
-    (hσ : orderOf σ = 2) {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D) : False := by
-  have hinn : σ ∈ ComponentClassification.OuterAutomorphisms.inner S := by
-    rw [(Sporadic.ThSchreier.ctuc_Th_full_automorphism_group.2 S ⟨e⟩).1]
-    exact Subgroup.mem_top σ
-  obtain ⟨u, rfl⟩ := hinn
-  have hu := OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-  have hB := isComponent_map_mulEquiv φ hD
-  have hchar :=
-    ((Sporadic.ThSchreier.ctuc_Th_inner_involution_centralizers_characteristic_two).2.2 S
-      ⟨e⟩).1 u hu
-  exact ComponentClassification.RestrictedStd.Spor.compsSatisfy_of_charP hchar.1
-    (fun (_ : Type) [Group _] => False) _ hB
 
 end Th
 
@@ -114,22 +101,13 @@ theorem sp6_false_of_co1 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     ComponentClassification.BMCase.inner_of_equiv e RankThree.PartOne.SPOR.allInner_Co1 σ
   obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
   have h := (ComponentClassification.RestrictedStd.Spor.co1LocalComponentsInput_holds S e u
-    (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB).1
+    (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB).1
   rw [hcard, card_quotient_center_sp6_two hD hDm] at h
   omega
 
 end Co1
 
 section Co2
-
-theorem false_of_co2_component {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.Carrier .Co2) {σ : MulAut S}
-    (hσ : orderOf σ = 2) {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D) : False := by
-  obtain ⟨u, rfl⟩ :=
-    ComponentClassification.BMCase.inner_of_equiv e RankThree.PartOne.SPOR.allInner_Co2 σ
-  obtain ⟨B, hB, -⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
-  exact Sporadic.Co2Schreier.CTI_Co2_involution_centralizers_have_no_components e u
-    (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
 
 end Co2
 
@@ -142,7 +120,7 @@ theorem sp6_false_of_hn {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   rcases exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     have h := ComponentClassification.RestrictedStd.Spor.hnLocalComponentsInput_holds S e u
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+      (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
     rw [hcard, card_quotient_center_sp6_two hD hDm] at h
     omega
   · obtain ⟨φ⟩ := ComponentClassification.RestrictedStd.Spor.hnOuterFixInput S e σ hσ hout
@@ -168,7 +146,7 @@ theorem sp6_false_of_suz {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   rcases exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     have h := Sporadic.SuzOddCore.CTI_Suz_involution_local_components_simple_quotient_order e u
-      (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+      (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
     rw [hcard, card_quotient_center_sp6_two hD hDm] at h
     omega
   · apply suz_outer_not_dvd_card_fixedSubgroup e hσ hout
@@ -188,7 +166,7 @@ theorem sp6_false_of_on {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   rcases exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     have h := Sporadic.ONOddCore.cti_on_involution_local_components_projective_linear_quotient_order
-      ⟨e⟩ u (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+      ⟨e⟩ u (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
     rw [hcard, card_quotient_center_sp6_two hD hDm] at h
     omega
   · exact on_outer_false_of_lieModel e hσ hout hDm
@@ -206,7 +184,7 @@ theorem sp6_false_of_fi22 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   rcases exists_conj_or_not_mem_range σ with ⟨u, rfl⟩ | hout
   · obtain ⟨B, hB, hcard⟩ := OmegaPilot.exists_component_centralizer_of_conj u hD
     have h := Sporadic.FischerOddCore.CTI_Fi22_involution_local_components_unitary_quotient_order
-      e u (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+      e u (orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
     rw [hcard, card_quotient_center_sp6_two hD hDm] at h
     omega
   · exact fi22_outer_not_twoFree_of_lieModel e hσ hout hD hDm (hcase.resolve_left hout)
@@ -220,9 +198,9 @@ theorem sp6_false_of_co3 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hσ : orderOf σ = 2) {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hDm : LieModel D .PSp 3 2 1) : False := by
   obtain ⟨u, rfl⟩ := RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.2.2.2.2 S ⟨e⟩ σ
-  have hu := OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-  have hB := isComponent_map_mulEquiv φ hD
+  have hu := orderOf_eq_two_of_conj_of_simple hS hna hσ
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   obtain ⟨hc1, hc2⟩ :=
     card_center_and_quotient_of_mulEquiv (D.equivMapOfInjective φ.toMonoidHom φ.injective)
   obtain ⟨hZ, -⟩ := center_eq_bot_and_card_quotient_of_lieModel_PSp hD hDm
@@ -250,7 +228,7 @@ theorem catSp6SporadicResidual_holds : F4Pilot.CatSp6SporadicResidual := by
     · exact sp6_false_of_fi23 hS hna e hσ hD hDm
     · exact sp6_false_of_fi24 hS hna e hσ hD hDm
     · exact sp6_false_of_hn hS hna e hσ hD hDm
-    · exact false_of_th_component hS hna e hσ hD
+    · exact LinearPilot.false_of_th_component hS hna e hσ hD
     · exact sp6_false_of_baby hS hna e hσ (.inl rfl) hD hDm
   · exact sp6_false_of_baby hS hna e hσ (.inr rfl) hD hDm
 

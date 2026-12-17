@@ -32,7 +32,7 @@ theorem not_five_dvd_ker {K : Subgroup G} (f : ↥K →* Perm (Fin 7))
   rw [hf, nat_card_alternatingGroup, Nat.card_fin] at h1
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
   have hO2 : IsPGroup 2 (CFSG.pCore 2 ↥K) := by
-    rw [← SecD.pCoreOf_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq]
     exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).comap_of_injective K.subtype
       K.subtype_injective
   obtain ⟨m, hm⟩ := hO2.exists_card_eq

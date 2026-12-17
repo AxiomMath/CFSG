@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ theorem normalizer_centralizer_eq_of_even {L : Subgroup H}
         (centralizer (L : Set H)).map (MulAut.conj g).toMonoidHom : Subgroup H)))) :
     normalizer ((centralizer (L : Set H) : Subgroup H) : Set H) = normalizer (L : Set H) := by
   refine le_antisymm (fun g hg => ?_)
-    (GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
+    (normalizer_le_centralizer_normalizer L)
   by_contra hgL
   have hodd := htight g hgL
   have hmap : (centralizer (L : Set H)).map (MulAut.conj g).toMonoidHom =

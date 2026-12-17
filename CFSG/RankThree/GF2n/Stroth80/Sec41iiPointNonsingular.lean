@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec41iiTensorNat
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -15,13 +18,6 @@ open scoped Matrix
 section Nonsingular
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-private theorem polarBilin_isRefl' : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rwa [polar_comm Q]
-
-private theorem polar_self_char_two [CharP K 2] (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
 
 private theorem exists_singular_add_smul [Finite K] [CharP K 2] {u y : V} (hQu : Q u ≠ 0)
     (hyu : polar Q y u = 0) : ∃ t : K, Q (y + t • u) = 0 := by
@@ -53,7 +49,7 @@ private theorem irreducible_perp [Finite K] [CharP K 2] [FiniteDimensional K V]
       σ ∉ Submodule.span K {u} := by
     obtain ⟨t, ht⟩ := exists_singular_add_smul hQu hyu
     refine ⟨y + t • u, X.add_mem hyX (X.smul_mem t hu_mem), ht, ?_, ?_⟩
-    · rw [polar_add_right, polar_smul_right_eq, polar_self_char_two, mul_zero, add_zero, hyu']
+    · rw [polar_add_right, polar_smul_right_eq, onPolar_self, mul_zero, add_zero, hyu']
     · intro hmem
       apply hyL
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
@@ -71,13 +67,13 @@ private theorem irreducible_perp [Finite K] [CharP K 2] [FiniteDimensional K V]
   obtain ⟨a, haQ, hau, hσa⟩ : ∃ a : V, Q a = 0 ∧ polar Q a u = 0 ∧ polar Q σ a ≠ 0 := by
     obtain ⟨t', ht'⟩ := exists_singular_add_smul hQu hzu''
     refine ⟨z + t' • u, ht', ?_, ?_⟩
-    · rw [polar_add_left, polar_smul_left_eq, polar_self_char_two, mul_zero, add_zero, hzu'']
+    · rw [polar_add_left, polar_smul_left_eq, onPolar_self, mul_zero, add_zero, hzu'']
     · rw [polar_add_right, polar_smul_right_eq, hσu'', mul_zero, add_zero]
       exact hσz
   have hua : polar Q u a = 0 := by rw [polar_comm Q]; exact hau
   have hEmem : Eom Q a u ∈ pointStabilizer Q u := by
     refine mem_pointStabilizer.mpr ⟨1, ?_⟩
-    simp only [Eom_app haQ hau, hua, polar_self_char_two, zero_smul, mul_zero, add_zero, sub_zero, one_smul]
+    simp only [Eom_app haQ hau, hua, onPolar_self, zero_smul, mul_zero, add_zero, sub_zero, one_smul]
   have hwX := hXinv _ hEmem σ hσX
   rw [Eom_app haQ hau, hσu''] at hwX
   have h1 : polar Q σ a • (u - Q u • a) ∈ X := by
@@ -120,7 +116,7 @@ private theorem irreducible_perp [Finite K] [CharP K 2] [FiniteDimensional K V]
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with h | h | h
-    · rw [h]; exact mem_orth_span_single_iff.mpr (polar_self_char_two u)
+    · rw [h]; exact mem_orth_span_single_iff.mpr (onPolar_self u)
     · rw [h]; exact mem_orth_span_single_iff.mpr hσu
     · rw [h]; exact mem_orth_span_single_iff.mpr hua
   have hfin : Module.finrank K (Submodule.span K {u, σ, a}) = 3 := by
@@ -158,7 +154,7 @@ private theorem trivial_of_normal_two_group [Finite K] [CharP K 2] [FiniteDimens
     intro x hx
     rw [Set.mem_singleton_iff] at hx
     rw [hx]
-    exact mem_orth_span_single_iff.mpr (polar_self_char_two u)
+    exact mem_orth_span_single_iff.mpr (onPolar_self u)
   have hP : ∀ s ∈ pointStabilizer Q u,
       ∀ x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) (Submodule.span K {u}),
         s.app x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) (Submodule.span K {u}) := by
@@ -209,7 +205,7 @@ private theorem trivial_of_normal_two_group [Finite K] [CharP K 2] [FiniteDimens
       have h1 : polar Q (t.app x) (t.app x₀) = polar Q x x₀ := Gom.polar_app t x x₀
       rw [hfix x hx] at h1
       rw [polar_sub_right, h1, sub_self]
-    rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ polarBilin_isRefl'] at hmem
+    rwa [LinearMap.BilinForm.orthogonal_orthogonal hQ ClassicalGroups.Orthogonal.polarBilin_isRefl] at hmem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hz
   have hc' : c • u = t.app x₀ - x₀ := hc
   have hTx₀ : t.app x₀ = x₀ + c • u := by rw [hc']; abel

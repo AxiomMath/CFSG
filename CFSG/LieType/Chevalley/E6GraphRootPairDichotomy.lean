@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphRootPairHeisenberg
 public import CFSG.LieType.Chevalley.E6GraphHighestRootNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -13,29 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley.E6GraphHighe
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_mul (a b : G) (H : Subgroup G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.coe_comp,
-    Function.comp_apply]
-  group
-
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
-theorem map_conj_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-  · refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-    simpa using this
 
 theorem map_conj_of_forall {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ = x) :
     H.map (MulAut.conj g).toMonoidHom = H := by
@@ -74,7 +53,7 @@ theorem map_conj_canonicalRep_thetaRootGroup
   congr 2
   funext c
   simp only [Function.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 w isRoot_e6HighestRoot (ι c)
+  exact StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w isRoot_e6HighestRoot (ι c)
 
 theorem sup_map_conj_dichotomy
     (h2 : (2 : E) = 0) (ι : F₀ →+* E) (w : WeylGroup TwistTag.E6.tag)
@@ -90,8 +69,8 @@ theorem sup_map_conj_dichotomy
   have e : thetaRootGroup ι ⊔ (thetaRootGroup ι).map (MulAut.conj (b₁ * n * b₂)).toMonoidHom =
       (thetaRootGroup ι ⊔ (thetaRootGroup ι).map (MulAut.conj n).toMonoidHom).map
         (MulAut.conj b₁).toMonoidHom := by
-    rw [Subgroup.map_sup, map_conj_of_mem_normalizer hb₁, map_conj_mul, map_conj_mul,
-      map_conj_of_mem_normalizer hb₂]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hb₁, map_conj_mul, map_conj_mul,
+      map_conj_eq_of_mem_normalizer' hb₂]
   rw [e, map_conj_canonicalRep_thetaRootGroup h2 ι w]
   by_cases hθ : w • e6HighestRoot = e6HighestRoot
   · left
@@ -197,7 +176,7 @@ theorem involution_consequence
       (thetaRootGroup ι).map (MulAut.conj g₁).toMonoidHom := by
   set R₁ := (thetaRootGroup ι).map (MulAut.conj g₁).toMonoidHom with hR₁
   have hjj' : (R₁.map (MulAut.conj j).toMonoidHom).map (MulAut.conj j).toMonoidHom = R₁ := by
-    rw [← map_conj_mul, hjj, map_conj_one]
+    rw [← map_conj_mul, hjj, map_conj_one']
   have hR₂ : ∃ g₂ ∈ G, R₁.map (MulAut.conj j).toMonoidHom =
       (thetaRootGroup ι).map (MulAut.conj g₂).toMonoidHom := by
     rcases mem_or_of_mem_sup_zpowers hPG hPP hj with hjG | ⟨a, ha, rfl⟩

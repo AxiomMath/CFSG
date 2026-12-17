@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC40b
 public import CFSG.Quasithin.H13.L32AC40a
 public import CFSG.RankThree.PartOne.S12.TerminalWeylPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,34 +13,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
 
 attribute [local instance] commGroupOfFact
-
-theorem exists_of_card_eq_two {Γ : Type*} [Group Γ] {P : Subgroup Γ} (hP : Nat.card P = 2) :
-    ∃ r ∈ P, r ≠ 1 ∧ r * r = 1 ∧ ∀ x ∈ P, x = 1 ∨ x = r := by
-  obtain ⟨x, y, hxy, hU⟩ := Nat.card_eq_two_iff.mp hP
-  have hall : ∀ z : ↥P, z = x ∨ z = y := fun z => by
-    have : z ∈ ({x, y} : Set ↥P) := hU ▸ Set.mem_univ z
-    simpa using this
-  obtain ⟨r, hr1⟩ : ∃ r : ↥P, r ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hxy ((h x).trans (h y).symm)
-  have hor : ∀ z : ↥P, z = 1 ∨ z = r := fun z => by
-    by_contra hz
-    push Not at hz
-    rcases hall 1 with h1 | h1 <;> rcases hall r with h2 | h2 <;> rcases hall z with h3 | h3 <;>
-      first
-      | exact hr1 (h2.trans h1.symm)
-      | exact hz.1 (h3.trans h1.symm)
-      | exact hz.2 (h3.trans h2.symm)
-  have hr2 : r * r = 1 := by
-    rcases hor (r * r) with h | h
-    · exact h
-    · exfalso
-      exact hr1 (by simpa using h)
-  refine ⟨r, r.2, fun h => hr1 (Subtype.ext h), congrArg Subtype.val hr2, fun z hz => ?_⟩
-  rcases hor ⟨z, hz⟩ with h | h
-  · exact Or.inl (congrArg Subtype.val h)
-  · exact Or.inr (congrArg Subtype.val h)
 
 theorem card_eq_of_isSylowTwoOf {Γ : Type*} [Group Γ] [Finite Γ] {P X : Subgroup Γ}
     (h : IsSylowTwoOf P X) {n m : ℕ} (hX : Nat.card X = 2 ^ n * m) (hm : Odd m) :
@@ -101,11 +75,11 @@ theorem s5_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   obtain ⟨eL⟩ := nonempty_cStar_equiv_map Φ hker hF.K_cComp
   obtain ⟨eA⟩ := hA5
   let e : ↥Lb ≃* alternatingGroup (Fin 5) := eL.symm.trans eA
-  obtain ⟨π, hπL, hπC⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv e hLX
+  obtain ⟨π, hπL, hπC⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt e hLX
     (fun g hg y hy => (Subgroup.mem_normalizer_iff.mp (hXN hg) y).mp hy)
   have hZ : ∀ y : ↥Lb, (∀ y' : ↥Lb, y * y' = y' * y) → y = 1 := by
     intro y hy
-    have := alt5_center (e y) (fun g => by
+    have := alternatingGroup_five_center (e y) (fun g => by
       obtain ⟨y', rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, hy y'])
     exact e.injective (this.trans (map_one e).symm)
@@ -200,7 +174,7 @@ theorem s5_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   let φ : ↥H →* Equiv.Perm (Fin 5) := π.comp Φ.rangeRestrict
   have hφker : φ.ker = CFSG.pCore 2 ↥H := by
     ext x
-    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf_eq_pCore H, Subgroup.mem_subgroupOf, ← hker]
+    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf_eq H, Subgroup.mem_subgroupOf, ← hker]
     constructor
     · intro h
       exact congrArg Subtype.val (hπinj (h.trans (map_one π).symm))

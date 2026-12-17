@@ -42,7 +42,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -53,9 +52,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -160,7 +157,7 @@ theorem three56ResA_holds (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54)
     exact Subgroup.map_mono hstar
   have hdwγ : (puAmalgam h.le).treeGraph.dist (baseA _)
       (w • geo _ (baseA (puAmalgam h.le)) α' 2) = 2 := by
-    have := dist_smul _ w (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
+    have := PU.dist_smul _ w (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
     rw [hwα] at this
     rw [this]
     exact dist_geo _ (by omega)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,7 +11,7 @@ variable {V : Type*} [CommGroup V]
 
 theorem commHom_comp_self (hV : ∀ v : V, v ^ 2 = 1) (g : MulAut V) (v : V) :
     commHom g (commHom g v) = commHom (g ^ 2) v := by
-  have h1 : ∀ x : V, x⁻¹ = x := inv_eq_self_of_sq_eq_one hV
+  have h1 : ∀ x : V, x⁻¹ = x := inv_eq_self_of hV
   have h2 : g v * g v = 1 := by rw [← pow_two]; exact hV _
   simp only [commHom_apply, map_mul, pow_two, MulAut.mul_apply, h1 (g v), h1 v]
   calc g (g v) * g v * (g v * v) = g (g v) * (g v * g v) * v := by ac_rfl
@@ -69,6 +70,6 @@ omit [Finite V] in
 theorem eq_one_of_commV_eq_bot {g : MulAut V} (h : commV (Subgroup.zpowers g) = ⊥) : g = 1 := by
   rw [commV_eq_commSub, commSub_eq_bot_iff] at h
   ext v
-  exact mem_fixV_zpowers_iff.mp (h (Subgroup.mem_top v))
+  exact mem_fixV_zpowers_iff_apply.mp (h (Subgroup.mem_top v))
 
 end CFSG.Quasithin

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.IrredClassification
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,22 +34,6 @@ private theorem exists_moved {M : Model 5} (hA : fixW M (alternatingGroup (Fin 5
   by_contra h
   push Not at h
   exact hA (eq_top_iff.mpr fun w _ b _ => h b w)
-
-private theorem card_lt_of_ne_top {G : Type*} [Group G] [Finite G] {U : Subgroup G} (h : U ≠ ⊤) :
-    Nat.card U < Nat.card G := by
-  have h1 := Subgroup.card_mul_index U
-  have h2 : U.index ≠ 1 := fun h' => h (Subgroup.index_eq_one.mp h')
-  have h3 : U.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-  have h4 : 0 < Nat.card U := Nat.card_pos
-  nlinarith [Nat.pos_of_ne_zero h3, show 2 ≤ U.index by omega]
-
-private theorem index_lt_card_of_ne_bot {G : Type*} [Group G] [Finite G] {U : Subgroup G}
-    (h : U ≠ ⊥) : U.index < Nat.card G := by
-  have h1 := Subgroup.card_mul_index U
-  have h2 : Nat.card U ≠ 1 := fun h' => h (Subgroup.card_eq_one.mp h')
-  have h4 : 0 < Nat.card U := Nat.card_pos
-  have h3 : 0 < U.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  nlinarith [show 2 ≤ Nat.card U by omega]
 
 private theorem fixW_alt_eq_top_of_trivial {M : Model 5} {U : Subgroup M.W} (hU : IsInvSub M ⊤ U)
     (h1 : fixW (M.restrict U hU) (alternatingGroup (Fin 5)) = ⊤)
@@ -80,7 +66,7 @@ private theorem cf_aux : ∀ (k : ℕ) (M : Model 5), Nat.card M.W ≤ k →
       push Not at hnot
       obtain ⟨U, hU, hbot, htop⟩ := hnot
       have hc1 : Nat.card (M.restrict U hU).W < Nat.card M.W := card_lt_of_ne_top htop
-      have hc2 : Nat.card (M.quot U hU).W < Nat.card M.W := index_lt_card_of_ne_bot hbot
+      have hc2 : Nat.card (M.quot U hU).W < Nat.card M.W := index_lt_natCard hbot
       by_cases h1 : fixW (M.restrict U hU) (alternatingGroup (Fin 5)) = ⊤
       · by_cases h2 : fixW (M.quot U hU) (alternatingGroup (Fin 5)) = ⊤
         · exact absurd (fixW_alt_eq_top_of_trivial hU h1 h2) hA

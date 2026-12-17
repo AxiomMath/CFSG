@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelfE
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -213,11 +217,6 @@ theorem eq_one_of_scalar_pairSupp {ι : Type} [Fintype ι] [DecidableEq ι] {J :
   have := pairSupp_iff.1 h x x (Or.inl hx)
   simpa using this
 
-theorem exists_ne_index (hr : 2 ≤ r) (i₀ : Fin r) : ∃ j : Fin r, j ≠ i₀ := by
-  by_cases h : i₀ = ⟨0, by omega⟩
-  · exact ⟨⟨1, by omega⟩, by rw [h]; simp [Fin.ext_iff]⟩
-  · exact ⟨⟨0, by omega⟩, Ne.symm h⟩
-
 theorem lrPair_scalar_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
     (hinj : Function.Injective
       (MulAut.conj : StatedProj (StatedSp r K) →* MulAut (StatedProj (StatedSp r K))))
@@ -238,7 +237,7 @@ theorem lrPair_scalar_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 ≤ r)
         (Sum.inl j) (Sum.inl j) =
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
         (Sum.inr j) (Sum.inr j) := by
-  obtain ⟨j', hj'⟩ := exists_ne_index hr j
+  obtain ⟨j', hj'⟩ := exists_ne_of_two_le hr j
   have hx : (Sum.inl j' : Fin r ⊕ Fin r) ∉ lrPair j := by simp [hj']
   set M := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   set Mi := (((D : GL (Fin r ⊕ Fin r) K)⁻¹ : GL (Fin r ⊕ Fin r) K) :
@@ -311,7 +310,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
     oddCoreIn B (conjAut r K (lrInvGsp r K i₀)) = ⊥ := by
   have : Fintype K := Fintype.ofFinite K
   have hp3 : (Nat.card K).Prime := by rw [h3]; norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
@@ -326,7 +325,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
   have hUJ : Uᵀ * formJ r K * U = ((1 : K) ^ 2) • formJ r K := by
     rw [one_pow, one_smul]
     exact mem_statedSp_iff.1 (lrInv K i₀).2
-  obtain ⟨j₀, hj₀⟩ := exists_ne_index hr i₀
+  obtain ⟨j₀, hj₀⟩ := exists_ne_of_two_le hr i₀
   have hAns : ∀ c : Kˣ, (lrInvGsp r K i₀ : GL (Fin r ⊕ Fin r) K) ≠
       GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
     intro c hc
@@ -395,7 +394,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
       exact (mem_VPl_lrInv h2 i₀).1 hv x (by rw [hcompl] at hx; tauto)
     ·
       have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K _⟩
-      have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+      have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
       have hJA : Uᵀ * formJ r K = formJ r K * U :=
         transpose_mul_formJ (by norm_num) hUJ hUU
       have hAA' := linA_mul_self hUU
@@ -407,7 +406,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
             pairedSympForm K r v w := by
         intro v w
         simp only [invSMulOp, inv_one, one_smul, linA_apply]
-        rw [form_similitude hUJ, one_pow, one_mul]
+        rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hUJ, one_pow, one_mul]
       have hAns' : ∀ c : K, ((linA (lrInvGsp r K i₀) : LinearMap.GeneralLinearGroup K
           (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
         CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns
@@ -422,7 +421,7 @@ theorem lrInv_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hr : 2 �
         change (e (spCentEquiv _ g)).2 = 1 ↔ _
         rw [← OneMemClass.coe_eq_one, glW_eq_one_iff (he (spCentEquiv _ g)).2]
         simp only [spCentEquiv_apply]
-      have hc := UnitaryHigher.isCompl_ker_sub_one_ker_add_one h2
+      have hc := isCompl_ker_sq_one h2
         (UnitaryHigher.invSMulOp_mul_self one_ne_zero hAA')
       have hsum : Module.finrank K (VPl (lrInvGsp r K i₀) 1) +
           Module.finrank K (VMl (lrInvGsp r K i₀) 1) = 2 * r := by

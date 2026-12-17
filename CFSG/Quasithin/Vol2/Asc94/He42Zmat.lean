@@ -24,11 +24,6 @@ private theorem he42zm_fin_conj : ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 →
     (g : M2) * (!![0, 1; 1, 0] : M2) * ((g⁻¹ : GL2) : M2)ᵀ ≠ (!![0, 1; 1, 0] : M2) := by
   decide +kernel
 
-private theorem he42zm_m_conj (S : HeSetup G) {y : G} (hy : y ∈ S.N) {z : G} (hz : z ∈ S.Z) :
-    S.m (y * z * y⁻¹) = ((S.rhoG y).1 : M2) * S.m z * ((S.rhoG y).2 : M2)ᵀ := by
-  rw [S.rhoG_of_mem hy]
-  exact S.hD.hT.m_conj S.N S.hD.hK.norm ⟨y, hy⟩ hz
-
 theorem HeSetup.stepZmat (S : HeSetup G) (_hB : S.BaseFacts) {y₁ y₂ : G} (hY : YSpec S y₁ y₂) :
     S.StepZmat y₁ y₂ := by
   have g3 : S.g ^ 3 = 1 := S.hD.g_pow_three S.hxN S.hx3
@@ -55,7 +50,7 @@ theorem HeSetup.stepZmat (S : HeSetup G) (_hB : S.BaseFacts) {y₁ y₂ : G} (hY
     have hmul : S.m (y₁ * z * y₁⁻¹ * z⁻¹) = S.m (y₁ * z * y₁⁻¹) + S.m z := by
       rw [S.hD.hT.mmul _ hw _ hzi, S.hD.hT.m_inv hz]
     have hc : S.m (y₁ * z * y₁⁻¹) = (S.g : M2) * S.m z := by
-      rw [he42zm_m_conj S hY.mem₁ hz, hY.rho₁]
+      rw [HeSetup.m_conj_422 S hY.mem₁ hz, hY.rho₁]
       simp
     have hcomm := ((S.hD.mem_B_iff S.hxN S.hxa).1 hB0).2
     rw [hmul, hc] at hcomm
@@ -68,7 +63,7 @@ theorem HeSetup.stepZmat (S : HeSetup G) (_hB : S.BaseFacts) {y₁ y₂ : G} (hY
     have hmul : S.m (y₂ * z * y₂⁻¹ * z⁻¹) = S.m (y₂ * z * y₂⁻¹) + S.m z := by
       rw [S.hD.hT.mmul _ hw _ hzi, S.hD.hT.m_inv hz]
     have hc : S.m (y₂ * z * y₂⁻¹) = S.m z * (S.g : M2)ᵀ := by
-      rw [he42zm_m_conj S hY.mem₂ hz, hY.rho₂]
+      rw [HeSetup.m_conj_422 S hY.mem₂ hz, hY.rho₂]
       simp
     have hcomm := ((S.hD.mem_B_iff S.hxN S.hxa).1 hB0).2
     rw [hmul, hc] at hcomm
@@ -77,7 +72,7 @@ theorem HeSetup.stepZmat (S : HeSetup G) (_hB : S.BaseFacts) {y₁ y₂ : G} (hY
   · obtain ⟨z, hz, hzs⟩ := S.hD.hT.msurj (!![0, 1; 1, 0] : M2)
     refine ⟨z, hz, fun h => ?_⟩
     have h1 := congrArg S.m h
-    rw [he42zm_m_conj S hy0N hz, hρ0, hzs] at h1
+    rw [HeSetup.m_conj_422 S hy0N hz, hρ0, hzs] at h1
     dsimp only at h1
     exact he42zm_fin_conj S.g g3 g1 h1
 

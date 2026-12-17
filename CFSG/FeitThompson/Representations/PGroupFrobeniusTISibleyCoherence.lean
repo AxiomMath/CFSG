@@ -84,21 +84,6 @@ theorem sdiff_eq_sdiff_map_subgroupOf (hPL : P ≤ L) :
     ((P : Set G) \ {1}) = (((P.subgroupOf L).map L.subtype : Subgroup G) : Set G) \ {1} := by
   rw [Subgroup.map_subgroupOf_eq_of_le hPL]
 
-theorem isComplement'_subgroupOf (hPL : P ≤ L) (hEL : E ≤ L)
-    (hnormP : L ≤ normalizer (P : Set G)) (hsup : P ⊔ E = L) (hinf : P ⊓ E = ⊥) :
-    (P.subgroupOf L).IsComplement' (E.subgroupOf L) := by
-  have _ : (P.subgroupOf L).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hPL).2 hnormP
-  have hsupOf : P.subgroupOf L ⊔ E.subgroupOf L = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hPL hEL, hsup, Subgroup.subgroupOf_self]
-  have hinfOf : P.subgroupOf L ⊓ E.subgroupOf L = ⊥ := by
-    refine le_bot_iff.1 fun x hx => ?_
-    obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
-    rw [Subgroup.mem_subgroupOf] at hx1 hx2
-    have hmem : (x : G) ∈ P ⊓ E := Subgroup.mem_inf.2 ⟨hx1, hx2⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    exact Subgroup.mem_bot.2 (Subtype.ext hmem)
-  exact (isComplement'_of_sup_eq_top_of_inf_eq_bot hsupOf hinfOf).symm
-
 theorem isTIWithNormalizer_sdiff (hp : p.Prime) (ha : 1 ≤ a) (hPcard : Nat.card ↥P = p ^ a)
     (hPL : P ≤ L)
     (hstab : ∀ g : G, (fun x => g⁻¹ * x * g) '' ((P : Set G) \ {1}) = (P : Set G) \ {1} ↔ g ∈ L)

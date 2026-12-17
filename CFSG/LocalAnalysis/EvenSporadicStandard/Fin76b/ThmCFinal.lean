@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCAssemble
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,13 +46,13 @@ theorem fin76bThmCSimple_of_outerRest
   intro G _ _ L h hJ hS hidx
   rcases hJ with hL | hL
   · obtain ⟨e⟩ := hL
-    have hcN : center NativeSporadic.J2 = ⊥ := HypOne.center_eq_bot_of_mulEquiv
+    have hcN : center NativeSporadic.J2 = ⊥ := center_eq_bot_congr
       ComponentClassification.J2Cover.nativeEquivP.symm
       ComponentClassification.J2Cover.center_P
-    have hZ : center L = ⊥ := HypOne.center_eq_bot_of_mulEquiv e.symm hcN
-    have hq : IsSporadic (L ⧸ center L) .J2 := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+    have hZ : center L = ⊥ := center_eq_bot_congr e.symm hcN
+    have hq : IsSporadic (L ⧸ center L) .J2 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
     obtain ⟨eq⟩ := hq
-    have hcZ : center (L ⧸ center L) = ⊥ := HypOne.center_eq_bot_of_mulEquiv eq.symm hcN
+    have hcZ : center (L ⧸ center L) = ⊥ := center_eq_bot_congr eq.symm hcN
     have hout : (innAut (L ⧸ center L)).index ∣ 2 :=
       index_dvd_two_of_mulEquiv eq hcN ComponentClassification.J2Cover.j2_mulAut_card
     exact false_of_outerRest hR h (Or.inl ⟨e⟩) hS hZ hcZ
@@ -59,12 +60,12 @@ theorem fin76bThmCSimple_of_outerRest
         ComponentClassification.J2Cover.Models.P_eq_autP).trans
           (ComponentClassification.J2Cover.nativeEquivP.symm.trans eq.symm))) hout hidx
   · obtain ⟨e⟩ := hL
-    have hcP : center j3P = ⊥ := HypOne.J3.center_j3P
-    have hZ : center L = ⊥ := HypOne.center_eq_bot_of_mulEquiv (e.trans j3PermEquiv).symm hcP
-    have hq : IsSporadic (L ⧸ center L) .J3 := isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
+    have hcP : center j3P = ⊥ := GH74.GLS.Stage2.Signalizer.Ivk8.j3P_center_eq_bot
+    have hZ : center L = ⊥ := center_eq_bot_congr (e.trans j3PermEquiv).symm hcP
+    have hq : IsSporadic (L ⧸ center L) .J3 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ ⟨e⟩
     obtain ⟨eq⟩ := hq
     have hcZ : center (L ⧸ center L) = ⊥ :=
-      HypOne.center_eq_bot_of_mulEquiv (eq.trans j3PermEquiv).symm hcP
+      center_eq_bot_congr (eq.trans j3PermEquiv).symm hcP
     have hout : (innAut (L ⧸ center L)).index ∣ 2 := by
       obtain ⟨-, -, -, -, hAut⟩ :=
         CFSG.Sporadic.SmallOddCore.ctuc_j3_full_automorphism_permutation_model

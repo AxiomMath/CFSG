@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.LRed4Lines
 public import CFSG.Quasithin.EmptyFaithful.LRed4Orth
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -312,14 +313,6 @@ theorem index_stab_NS (x : NEV) (hx : qP8 x.1 = 1) :
 
 end Orbit
 
-theorem three_le_card {G : Type} [Finite G] {a b c : G} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    3 ≤ Nat.card G := by
-  have hinj : Function.Injective (![a, b, c] : Fin 3 → G) := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all [Ne.symm]
-  calc 3 = Nat.card (Fin 3) := by simp
-    _ ≤ Nat.card G := Nat.card_le_card_of_injective _ hinj
-
 section Main
 
 theorem ctrivial {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
@@ -342,7 +335,7 @@ theorem ctrivial {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     · have hmem : ρ σ z ∈ Z := hZinv (π σ) z hz
       have hne : ρ σ z ≠ 1 := fun h => hz1 ((ρ σ).injective (h.trans (map_one _).symm))
       by_contra hne'
-      have h3 := three_le_card (G := ↥Z) (a := ⟨1, Z.one_mem⟩) (b := ⟨z, hz⟩) (c := ⟨ρ σ z, hmem⟩)
+      have h3 := m6e8_three_le_card_of_pairwise (α := ↥Z) (a := ⟨1, Z.one_mem⟩) (b := ⟨z, hz⟩) (c := ⟨ρ σ z, hmem⟩)
         (fun h => hz1 (congrArg Subtype.val h).symm) (fun h => hne (congrArg Subtype.val h).symm)
         (fun h => hne' (congrArg Subtype.val h).symm)
       omega

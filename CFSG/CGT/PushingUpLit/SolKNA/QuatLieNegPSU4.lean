@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSU4Twin
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUGroup
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieTable3
 import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUNormal
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -159,15 +161,6 @@ theorem dgnL_zero_right {a : ℕ} (μ : K) :
     · exact j.elim0
   · exact i.elim0
 
-theorem eq_smul_one_of_mul_eq' {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι']
-    [DecidableEq ι'] {g : Matrix ι ι K} {Q : Matrix ι ι' K} {Q' : Matrix ι' ι K}
-    {D : Matrix ι' ι' K} {d : K} (h1 : Q * Q' = 1) (hgQ : g * Q = Q * D)
-    (hD : D = d • 1) : g = d • 1 := by
-  calc g = g * (Q * Q') := by rw [h1, Matrix.mul_one]
-    _ = (g * Q) * Q' := by rw [Matrix.mul_assoc]
-    _ = d • 1 := by
-        rw [hgQ, hD, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, h1]
-
 end Helpers
 
 section Main
@@ -179,7 +172,7 @@ theorem twinAt_su4_of_involution (hcard : Nat.card K = (3 ^ 1) ^ 2)
   have hE : Nat.card K = 9 := by rw [hcard]; norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP K 3 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq hcard
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   have hneg : (-1 : K) ≠ 1 := fun h => h2 (by linear_combination -h)
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective s
   have hSU : SUid (unitaryInvolution K 3 1) 4 = StatedSU 4 (3 ^ 1) K := SUid_eq_statedSU hcard 4
@@ -261,14 +254,14 @@ theorem twinAt_su4_of_involution (hcard : Nat.card K = (3 ^ 1) ^ 2)
         obtain rfl : a = 0 := by omega
         apply hs1
         have hgd : gM = (-μ) • (1 : Matrix (Fin 4) (Fin 4) K) :=
-          eq_smul_one_of_mul_eq' h1 hgQ (dgnL_zero_left μ)
+          eq_smul_one_of_mul_eq h1 hgQ (dgnL_zero_left μ)
         exact mk_eq_one_of_smul_one _ g (-μ) (neg_ne_zero.mpr hμ0) hgd
       have hb1 : 1 ≤ b := by
         by_contra h0
         obtain rfl : b = 0 := by omega
         apply hs1
         have hgd : gM = μ • (1 : Matrix (Fin 4) (Fin 4) K) :=
-          eq_smul_one_of_mul_eq' h1 hgQ (dgnL_zero_right μ)
+          eq_smul_one_of_mul_eq h1 hgQ (dgnL_zero_right μ)
         exact mk_eq_one_of_smul_one _ g μ hμ0 hgd
       have hpow : (-1 : K) ^ b = 1 := by
         have h5 : μ ^ a * (-μ) ^ b = (-1) ^ b * μ ^ (a + b) := by

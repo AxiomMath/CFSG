@@ -56,7 +56,7 @@ theorem ggOrdPToralMax_twistedE6RootGroup_three
     omega
   have hKpow : Nat.card K = 2 ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
   have hring : ringChar K = 2 :=
-    CFSG.RankThree.Chevalley.ringChar_eq_of_card Nat.prime_two (by omega) hKpow
+    ComponentClassification.CatLeafProof.ringChar_eq_of_card Nat.prime_two (by omega) hKpow
   have : CharP K 2 := hring ▸ ringChar.charP K
   let k := RingHom.eqLocusField σ.toRingHom (RingHom.id K)
   have hkcard : Nat.card k = 2 ^ f := by
@@ -87,7 +87,7 @@ theorem ggOrdPToralMax_twistedE6RootGroup_three
   intro u hu
   obtain ⟨g, hg⟩ :=
     threeSubgroup_conj_into_F4 (k := k) (K := K) σ hσ' hK' hfix hq hq2
-      (Subgroup.zpowers u) (isElemAbelian_zpowers hu).2
+      (Subgroup.zpowers u) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu).2
   have hurel : (MulAut.conj g).toMonoidHom u ∈ φ.range :=
     hg ⟨u, Subgroup.mem_zpowers u, rfl⟩
   obtain ⟨v, hv⟩ := hurel

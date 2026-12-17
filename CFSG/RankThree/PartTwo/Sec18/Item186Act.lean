@@ -6,6 +6,14 @@ import CFSG.RankThree.PartTwo.Sec18.SylowFiveAct
 import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -20,32 +28,16 @@ namespace Item186Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {X : Type*} [Group X] {τ y : X} (hττ : τ * τ = 1)
-    (hy : y ∈ Subgroup.zpowers τ) : y = 1 ∨ y = τ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hττ, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hττ, one_zpow, one_mul]
-
-omit [Finite G] in
-theorem mulAut_congr_conj {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) (y : X) :
-    MulAut.congr ψ (MulAut.conj y) = MulAut.conj (ψ y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem inf_thetaQuotCentralizer_le {L : Subgroup G} (hLp : ⁅L, L⁆ = L)
     (eL : L ⧸ CFSG.pCore 2 L ≃* projSL 3 (GaloisField 2 2)) :
     L ⊓ Sec4.thetaQuotCentralizer L ≤ CFSG.Open.pCoreOf 2 L := by
   have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-    Item18ResProof.isSimpleGroup_projSL_three_four
+    Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   obtain ⟨hZ, -⟩ := SylowFive.center_eq_bot_and_card_mulAut hLp eL
   rintro x ⟨hxL, hxD⟩
   set x' : L := ⟨x, hxL⟩ with hx'
@@ -71,13 +63,13 @@ theorem inv_mul_mem_thetaQuotCentralizer {L B U : Subgroup G} (hLp : ⁅L, L⁆ 
     (huD : u ∉ Sec4.thetaQuotCentralizer L) (hvD : v ∉ Sec4.thetaQuotCentralizer L) :
     u⁻¹ * v ∈ Sec4.thetaQuotCentralizer L := by
   have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-    Item18ResProof.isSimpleGroup_projSL_three_four
+    Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   set θ := aschbacherSolvableCore 3 L with hθ
   set NL := Subgroup.normalizer (L : Set G) with hNL
   set D := Sec4.thetaQuotCentralizer L with hD
@@ -95,7 +87,7 @@ theorem inv_mul_mem_thetaQuotCentralizer {L B U : Subgroup G} (hLp : ⁅L, L⁆ 
       MulAut.conj (ψ (QuotientGroup.mk' θ ⟨b, hb⟩)) := by
     intro b hb
     rw [hβ, MonoidHom.comp_apply, Sec12.thetaBarAct_of_mem hb, MulEquiv.coe_toMonoidHom,
-      mulAut_congr_conj]
+      congr_conj_eq]
   set X : Subgroup (MulAut (projectiveSL 3 (GaloisField 2 2))) := (U.subgroupOf NL).map β
     with hXdef
   have hX2 : IsPGroup 2 X := (hU2.comap_subtype (K := NL)).map β
@@ -113,7 +105,7 @@ theorem inv_mul_mem_thetaQuotCentralizer {L B U : Subgroup G} (hLp : ⁅L, L⁆ 
   have hE'card : Nat.card E' = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv, hB9]
   have hEb9 : Nat.card Eb = 9 := by
-    have h1 := Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
+    have h1 := card_map_mul_card_ker_subgroupOf (QuotientGroup.mk' θ) E'
     have h2 : (QuotientGroup.mk' θ).ker.subgroupOf E' = ⊥ := by
       rw [Subgroup.eq_bot_iff_forall]
       intro x hx
@@ -168,8 +160,8 @@ theorem inv_mul_mem_thetaQuotCentralizer {L B U : Subgroup G} (hLp : ⁅L, L⁆ 
   · have hu' := hmemX u huN hu
     have hv' := hmemX v hvN hv
     rw [hτ] at hu' hv'
-    have hu1 := (eq_one_or_eq_of_mem_zpowers hττ hu').resolve_left hβu
-    have hv1 := (eq_one_or_eq_of_mem_zpowers hττ hv').resolve_left hβv
+    have hu1 := (mem_zpowers_involution hττ hu').resolve_left hβu
+    have hv1 := (mem_zpowers_involution hττ hv').resolve_left hβv
     have hmem : u⁻¹ * v ∈ NL := NL.mul_mem (NL.inv_mem huN) hvN
     refine (hβker _ hmem).mp ?_
     have e : (⟨u⁻¹ * v, hmem⟩ : NL) = (⟨u, huN⟩ : NL)⁻¹ * ⟨v, hvN⟩ := rfl

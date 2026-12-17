@@ -8,6 +8,8 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
 public import CFSG.HardMathSupport.Solomon.LocalBalance.InnDiagThree
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,24 +26,6 @@ structure IsOmegaCentral {G : Type} [Group G] (P : Subgroup G) (z : G) : Prop wh
   central : ∀ y ∈ P, z * y = y * z
   order : orderOf z = 3
   unique : ∀ g ∈ P, (∀ y ∈ P, g * y = y * g) → g ^ 3 = 1 → g ∈ zpowers z
-
-theorem normal_map_center_subtype {G : Type*} [Group G] (L : Subgroup G) [L.Normal] :
-    ((center ↥L).map L.subtype).Normal := by
-  constructor
-  rintro _ ⟨c, hc, rfl⟩ g
-  have hgL : g * (c : G) * g⁻¹ ∈ L := (inferInstance : L.Normal).conj_mem (c : G) c.2 g
-  refine ⟨⟨g * (c : G) * g⁻¹, hgL⟩, Subgroup.mem_center_iff.mpr fun l => ?_, rfl⟩
-  have hl : g⁻¹ * (l : G) * g ∈ L := by
-    have := (inferInstance : L.Normal).conj_mem (l : G) l.2 g⁻¹
-    simpa using this
-  have hcc := Subgroup.mem_center_iff.mp hc ⟨g⁻¹ * (l : G) * g, hl⟩
-  have hcc' : (c : G) * (g⁻¹ * (l : G) * g) = (g⁻¹ * (l : G) * g) * (c : G) :=
-    congrArg Subtype.val hcc.symm
-  apply Subtype.ext
-  show (l : G) * (g * (c : G) * g⁻¹) = g * (c : G) * g⁻¹ * (l : G)
-  calc (l : G) * (g * (c : G) * g⁻¹) = g * ((g⁻¹ * (l : G) * g) * (c : G)) * g⁻¹ := by group
-    _ = g * ((c : G) * (g⁻¹ * (l : G) * g)) * g⁻¹ := by rw [hcc']
-    _ = g * (c : G) * g⁻¹ * (l : G) := by group
 
 theorem card_le_three_of_cyclic {W : Type*} [Group W] [Finite W] [IsCyclic W]
     (h3 : ∀ w : W, w ^ 3 = 1) : Nat.card W ≤ 3 := by
@@ -116,7 +100,7 @@ theorem exists_normal_elementary_sq_of_not_isCyclic {S : Type} [Group S] [Finite
       intro b hb g
       have hle' : B ≤ B.comap (MulAut.conj g).toMonoidHom := by
         refine sup_le (fun a ha => ?_) (zpowers_le.mpr ?_)
-        · exact mem_sup_left (hAn.conj_mem a ha g)
+        · exact Subgroup.mem_sup_left (hAn.conj_mem a ha g)
         ·
           change g * x * g⁻¹ ∈ B
           have hc : π (g * x * g⁻¹) = π x := by
@@ -125,11 +109,11 @@ theorem exists_normal_elementary_sq_of_not_isCyclic {S : Type} [Group S] [Finite
           have hmem : (g * x * g⁻¹)⁻¹ * x ∈ A := hc
           have he : g * x * g⁻¹ = x * ((g * x * g⁻¹)⁻¹ * x)⁻¹ := by group
           rw [he]
-          exact mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left (inv_mem hmem))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left (inv_mem hmem))
       exact hle' hb
     have hBA : B ≤ A := hAmax.2 ⟨hBC, hBn, fun u hu v hv => mem_centralizer_iff.mp (hBc hv) u hu⟩
       le_sup_left
-    exact hxA (hBA (mem_sup_right (mem_zpowers x)))
+    exact hxA (hBA (Subgroup.mem_sup_right (mem_zpowers x)))
   by_cases hAcyc : IsCyclic A
   ·
     let φ : C →* MulAut A := (MulAut.conjNormal : S →* MulAut A).comp C.subtype
@@ -204,7 +188,7 @@ theorem exists_normal_elementary_sq_of_not_isCyclic {S : Type} [Group S] [Finite
       exact Nat.pow_le_pow_right hp.out.pos hk2
     obtain ⟨E, hEn, hED, hEel, hEcard⟩ :=
       CFSG.GH74.Uniqueness.SU.SU1.exists_normal_Ep2 hp.out hS hDel hcard
-    obtain ⟨hEcomm, hEexp⟩ := CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mp hEel
+    obtain ⟨hEcomm, hEexp⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel
     exact ⟨E, (hED.trans hDA).trans hAC, hEn, hEcard, hEexp, hEcomm⟩
 
 theorem exists_normal_E9_of_type {S : Type} [Group S] [Finite S] (hS : IsPGroup 3 S)
@@ -231,7 +215,7 @@ theorem exists_normal_E9 {P N : Subgroup G} (hP : IsPGroup 3 P) (hNP : N ≤ P)
   refine ⟨D.map P.subtype, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨d, hd, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hDC hd)
-  · refine CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mpr ⟨?_, ?_⟩
+  · refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨?_, ?_⟩
     · rintro _ ⟨d, hd, rfl⟩ _ ⟨d', hd', rfl⟩
       exact congrArg Subtype.val (hDcomm d hd d' hd')
     · rintro _ ⟨d, hd, rfl⟩
@@ -546,27 +530,6 @@ theorem three_le_pRank_centralizer_of_unipotent {x z : G} {V : Subgroup G}
 
 end PGroups
 
-theorem centralizer_normal_of_normal {G : Type} [Group G] (L : Subgroup G) [L.Normal] :
-    (centralizer (L : Set G)).Normal := by
-  refine ⟨fun c hc g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ L := by
-    have h := (inferInstance : L.Normal).conj_mem l hl g⁻¹
-    rwa [inv_inv] at h
-  have h := hc (g⁻¹ * l * g) hl'
-  calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * l := by group
-
-theorem card_sup_mul_card_inf_of_normal {X : Type} [Group X] (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
 theorem exists_cover_subgroup {G : Type} [Group G] (E X Y : Subgroup G)
     (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
     ∃ S : Subgroup G, ∀ s, s ∈ S ↔ (s ∈ X ∧ ∃ y ∈ Y, s * y ∈ E) := by
@@ -610,7 +573,7 @@ theorem exists_abelian_of_elemAbelian_cover {L E : Subgroup G} [L.Normal]
   rw [← hCdef] at hLE hEC hZ hC3
   have hCnormal : C.Normal := by
     rw [hCdef]
-    exact centralizer_normal_of_normal L
+    exact HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal L
   have hCmem : ∀ c ∈ C, ∀ l ∈ L, l * c = c * l := by
     intro c hc l hl
     rw [hCdef] at hc
@@ -716,11 +679,11 @@ theorem exists_abelian_of_elemAbelian_cover {L E : Subgroup G} [L.Normal]
     exact (A ⊔ C).mul_mem ((le_sup_left : A ≤ A ⊔ C) hlA) ((le_sup_right : C ≤ A ⊔ C) hc)
   have hcardEAC : Nat.card ↥(E ⊔ C) ≤ Nat.card ↥(A ⊔ C) := Subgroup.card_le_of_le hEAC
   have hprodA : Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card ↥C * Nat.card ↥A := by
-    have h := card_sup_mul_card_inf_of_normal C A
+    have h := pu_card_sup_mul_card_inf C A
     rw [sup_comm, inf_comm] at h
     exact h
   have hprodE : Nat.card ↥(E ⊔ C) * Nat.card ↥(E ⊓ C) = Nat.card ↥C * 27 := by
-    have h := card_sup_mul_card_inf_of_normal C E
+    have h := pu_card_sup_mul_card_inf C E
     rw [sup_comm, inf_comm, hE] at h
     exact h
   have hCpos : 0 < Nat.card ↥C := Nat.card_pos

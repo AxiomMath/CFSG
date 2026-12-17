@@ -11,16 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
 
-private theorem lup10as_card_Bs {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hbas : M.toLin.Basis) : Nat.card Bs = p ^ 5 := by
-  have h1 : Nat.card Bs = Nat.card M.V := Nat.card_congr M.model.toEquiv
-  have h3 : Fintype.card M.ι = Module.finrank (ZMod p) M.V := hbas.2
-  have h2 : Module.finrank (ZMod p) M.V = 5 := by
-    rw [← h3, Fintype.card_congr e.symm, Fintype.card_fin]
-  have : Module.Finite (ZMod p) M.V := Module.finite_of_finrank_pos (by rw [h2]; norm_num)
-  rw [h1, Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod, h2]
-
 theorem ggQ2GammaXGraphD5Amb_of_inputs
     (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput) (h5 : GGQTwoCentralizerInput)
     (hlab : GGD5LabelDataInput) (hforced : GGD5ForcedInput) : GGQ2GammaXGraphD5AmbInput := by
@@ -28,7 +18,7 @@ theorem ggQ2GammaXGraphD5Amb_of_inputs
     π μ c w hSc hw hT hπb hπ1
   have : Fact p.Prime := hpp
   have hbas : M.toLin.Basis := lup10d_caseI M e hecart he0 hV hp
-  have hcard5 : Nat.card Bs = p ^ 5 := lup10as_card_Bs M e hbas
+  have hcard5 : Nat.card Bs = p ^ 5 := lup10j_card_Bs M e hbas
   have hTF : lup10fa_TwistFacts := lup10fa_twistFacts_of_check
   have hx1 : x ≠ 1 := fun h => hxL (by rw [h]; exact L.one_mem)
   have hajK := ggQ2_ajOfSetting hP h5 hS

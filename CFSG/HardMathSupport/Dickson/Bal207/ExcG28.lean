@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.G28Shape
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +55,7 @@ theorem excG28_clauses
       rw [ctx.scp.2.1.2 a₀ haB]
       exact one_mem _
     have haK : a₀ ∉ Subgroup.centralizer (K : Set X) :=
-      not_mem_centralizer_of_inf_eq_bot ctx.disj ha₀ ha₀1
+      not_mem_centralizer_of_faithful ctx.disj ha₀ ha₀1
     exact compShape_lift isoInvariant_g28CompType ctx.prime ctx.comp.2.2 e
       (fun β hβ hβ1 => g28_compShape hK hβ hβ1) (ctx.norm haB) hap haK hJ
   have hb1 : ∀ a₀ ∈ A, a₀ ≠ 1 → ∀ J : Subgroup X,

@@ -34,14 +34,6 @@ theorem normal_of_isComponent_of_card_le_two [Finite Y] {Kc D P : Subgroup Y}
     have h2 := hsyl _ (hP.map _) ((map_mono hPK).trans hle)
     omega
 
-theorem eq_one_of_mem_oddCore_of_mul_self [Finite Y] {h : Y} (hO : h ∈ oddCore Y)
-    (h2 : h * h = 1) : h = 1 := by
-  have hodd : Odd (Nat.card (oddCore Y)) := CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
-  have hd1 : orderOf h ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
-  have hd2 : orderOf h ∣ Nat.card (oddCore Y) := (oddCore Y).orderOf_dvd_natCard hO
-  have hcop : Nat.Coprime 2 (Nat.card (oddCore Y)) := Nat.coprime_two_left.2 hodd
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
-
 theorem card_map_mk_oddCore_of_mul_self [Finite Y] {P : Subgroup Y}
     (hP : ∀ x ∈ P, x * x = 1) :
     Nat.card (P.map (QuotientGroup.mk' (oddCore Y))) = Nat.card P := by
@@ -50,7 +42,7 @@ theorem card_map_mk_oddCore_of_mul_self [Finite Y] {P : Subgroup Y}
     intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    have h1 := eq_one_of_mem_oddCore_of_mul_self hx (hP x x.2)
+    have h1 := EvenSporadicStandard.HSStd.eq_one_of_sq_mem_oddCore hx (hP x x.2)
     exact (Subgroup.mem_bot).2 (Subtype.ext h1)
   have hrange : P.map (QuotientGroup.mk' (oddCore Y)) =
       ((QuotientGroup.mk' (oddCore Y)).comp P.subtype).range := by
@@ -106,7 +98,7 @@ theorem false_of_lFive_smallKind_of_wZero {G : Type} [Group G] [Finite G]
     (hsC : QuotientGroup.mk' (oddCore H) ⟨t, htX⟩ ∉ centralizer (Kc : Set (H ⧸ oddCore H)))
     (hZ : center Kc = ⊥) (hsm : SLmSmall (Kc ⧸ center Kc) 3 1) : False := by
   have hWc : ∀ v ∈ W₀, ∀ w ∈ W₀, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₀2 hv hw
+    comm_of_sq hW₀2 hv hw
   have hyH : y ∈ H := hDX hyD
   have hDK' := hDK.le
   have hyK : QuotientGroup.mk' (oddCore H) ⟨y, hyH⟩ ∈ Kc :=
@@ -158,7 +150,7 @@ theorem false_of_lFive_smallKind_of_wZero {G : Type} [Group G] [Finite G]
     have hc2 : (⟨t, htX⟩ * w * ⟨t, htX⟩⁻¹ * w⁻¹) * (⟨t, htX⟩ * w * ⟨t, htX⟩⁻¹ * w⁻¹) =
         (1 : H) :=
       Subtype.ext (hW₀2 _ (tcomm_mem htW₀ (mem_subgroupOf.1 hw)))
-    have hc1 := eq_one_of_mem_oddCore_of_mul_self hc hc2
+    have hc1 := EvenSporadicStandard.HSStd.eq_one_of_sq_mem_oddCore hc hc2
     have hwt : (w : G) ∈ centralizer ({t} : Set G) :=
       tcomm_eq_one_iff.1 (congrArg Subtype.val hc1)
     exact ⟨w, mem_subgroupOf.2 (hV₀D (Subgroup.mem_inf.2 ⟨mem_subgroupOf.1 hw, hwt⟩)), rfl⟩

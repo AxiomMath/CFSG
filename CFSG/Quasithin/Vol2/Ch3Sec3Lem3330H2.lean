@@ -88,7 +88,7 @@ theorem eq_of_normal_offenders {e : V ≃* ModQ} {Tb : Subgroup (MulAut V)}
       change φ t * φ a * (φ t)⁻¹ = ρ s * ρ x * (ρ s)⁻¹
       rw [hte, hae]
     have hfixF : Nat.card (fixV (F.map ρ)) = 8 := by
-      rw [hFmap, B1Red.fixV_map_congr',
+      rw [hFmap, fixV_map_congr_equiv,
         Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hf]
     exact idx_eq_of_normal hFS hF2 hFc hidx8 hNF hfixF
   have hS₁ := key hE₁ hN₁ he₁ h8₁ hf₁

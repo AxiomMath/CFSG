@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16Dyn
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem lemma2516 (hA6 : A6OuterTypes) : Lemma2516 := by
   have hsimple : IsSimpleGroup ↥N.K := h258.simple
   have hpc : CFSG.pCore 2 ↥N.K = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Unc25K1.normal_pGroup_eq_bot_of_simple hsimple (Unc25K1.exists_noncomm_K N) _
+    exact normal_pGroup_eq_bot_of_simple hsimple (Unc25K1.exists_noncomm_K N) _
       CFSG.pCore_isPGroup
   let e0 : (↥N.K ⧸ CFSG.pCore 2 ↥N.K) ≃* ↥N.K :=
     (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot

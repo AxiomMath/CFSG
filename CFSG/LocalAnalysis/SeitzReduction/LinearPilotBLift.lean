@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLiftF4
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,21 +14,10 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup
 open CFSG.SeitzReduction.F4Pilot (HasBLift oddCoreLift)
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 
 variable {G : Type*} [Group G]
 
 section OddOrder
-
-private theorem odd_card_of_forall_odd_orderOf [Finite G] {H : Subgroup G}
-    (h : ∀ x ∈ H, Odd (orderOf x)) : Odd (Nat.card H) := by
-  rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-  intro h2
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have h1 := h g g.2
-  rw [orderOf_submonoid, hg] at h1
-  exact (Nat.not_even_iff_odd.2 h1) even_two
 
 theorem sup_zpowers_odd_abelian [Finite G] {Y : Subgroup G} (hYc : Y ≤ centralizer (Y : Set G))
     (hYo : Odd (Nat.card Y)) {c : G} (hcY : c ∈ centralizer (Y : Set G))
@@ -42,7 +33,7 @@ theorem sup_zpowers_odd_abelian [Finite G] {Y : Subgroup G} (hYc : Y ≤ central
   have hYz : Y ≤ centralizer ((zpowers c : Subgroup G) : Set G) := le_centralizer_iff.1 hcz
   refine ⟨sup_le (le_centralizer_iff.1 (sup_le hYc hcz))
     (le_centralizer_iff.1 (sup_le hYz hzz)), ?_⟩
-  refine odd_card_of_forall_odd_orderOf fun x hx => ?_
+  refine Semidihedral.FixedCoreNontrivial.odd_card_of_forall_odd fun x hx => ?_
   have hYN : Y ≤ normalizer ((zpowers c : Subgroup G) : Set G) :=
     hYz.trans (centralizer_le_normalizer _)
   have hx' : x ∈ ((Y ⊔ zpowers c : Subgroup G) : Set G) := hx
@@ -80,7 +71,7 @@ theorem exists_odd_abelian_forall_odd_mem [Finite G] {Q X₀ : Subgroup G} (hX�
       obtain ⟨c, ⟨hcQ, hcY⟩, hco, hcn⟩ := hmax
       obtain ⟨hY'c, hY'o⟩ := sup_zpowers_odd_abelian hYc hYo hcY hco
       have hlt : Y < Y ⊔ zpowers c :=
-        lt_of_le_of_ne le_sup_left fun h => hcn (h ▸ mem_sup_right (mem_zpowers c))
+        lt_of_le_of_ne le_sup_left fun h => hcn (h ▸ Subgroup.mem_sup_right (mem_zpowers c))
       have h1 : Nat.card Y < Nat.card (Y ⊔ zpowers c : Subgroup G) := card_lt_of_lt hlt
       have h2 : Nat.card (Y ⊔ zpowers c : Subgroup G) ≤ Nat.card G := card_le_card_group _
       exact ih _ (by omega) _ rfl (hX₀Y.trans le_sup_left) (sup_le hYQ (zpowers_le.2 hcQ))
@@ -220,7 +211,7 @@ theorem mem_of_forall_fix_eq_conj {L : Subgroup G} {t : G} (htC : t ∈ centrali
         _ = (t * (y : G)⁻¹) * c := by rw [hyt']
         _ = t * ((y : G)⁻¹ * c) := by group
   rw [hK] at hcen
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hcen with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hcen with h1 | h1
   · have hcy : c = y := by
       calc c = (y : G) * ((y : G)⁻¹ * c) := by group
         _ = y := by rw [h1, mul_one]

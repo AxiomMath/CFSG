@@ -5,6 +5,10 @@ public import CFSG.GH74.Uniqueness.SU.SU7Sec
 public import CFSG.GH74.Uniqueness.SU.SU7Op
 public import CFSG.GH74.Uniqueness.SU.SU7Gen4
 public import CFSG.GH74.Uniqueness.SU.SU7B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -57,7 +61,7 @@ theorem exists_surj_alt5_G (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z
   have hJ := Base.j2facts hc.hyp hc.conf hc.concl
   let z₀ : ↥C := ⟨z, hzC⟩
   have hGH : SU0.GHGroup ↥C := SU0.GHGroup.of_kgh hc.hyp.kgh (cent_ne_top hc)
-  have hzc : ∀ g : ↥C, g * z₀ = z₀ * g := fun g => Subtype.ext (RF.cent_comm g.2)
+  have hzc : ∀ g : ↥C, g * z₀ = z₀ * g := fun g => Subtype.ext (commute_t_of_mem_C g.2)
   have hzz : z₀ * z₀ = 1 := Subtype.ext hz2
   have hz1' : z₀ ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have hS₀p : IsPGroup 2 ↥((S : Subgroup G).subgroupOf C) :=
@@ -90,7 +94,7 @@ theorem exists_surj_alt5_G (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z
     · exact Or.inr (congrArg Subtype.val h)
   have hsc' : ∀ r ∈ R.subgroupOf C, ∀ h : ↥C, h⁻¹ * r * h ∈ (S : Subgroup G).subgroupOf C →
       h⁻¹ * r * h ∈ R.subgroupOf C := fun r hr h hy =>
-    RF.sc hKI3 hc (r := (r : G)) (h := (h : G)) hr (RF.cent_comm h.2) hy
+    RF.sc hKI3 hc (r := (r : G)) (h := (h : G)) hr (commute_t_of_mem_C h.2) hy
   have hmemI : ∀ r : ↥C, r ∈ {r : ↥C | r ∈ R.subgroupOf C ∧ r * r = 1 ∧ r ≠ 1 ∧ r ≠ z₀} ↔
       (r : G) ∈ {g : G | g ∈ R ∧ g * g = 1 ∧ g ≠ 1 ∧ g ≠ z} := by
     intro r
@@ -220,7 +224,7 @@ theorem lemma192_b (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
   have hOodd : Odd (Nat.card (pPrimeCore 2 ↥C)) :=
     Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥C))
   have hJ := Base.j2facts hc.hyp hc.conf hc.concl
-  have hxS := Base.x_mem_S hc.conf
+  have hxS := Conf18H.x_mem_S hc.conf
   have hxT : x ∉ Tsub S U := hJ.x_not_mem
   have hx2 := hc.conf.hx
   obtain ⟨u₀, hu₀U, hu₀1, hu₀z⟩ := RF.exists_u₀ hc
@@ -236,7 +240,7 @@ theorem lemma192_b (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
   obtain ⟨n, hnN, r₁, hr₁, hnr⟩ := Gen.exists_normalizer_conj (R := R.subgroupOf C)
     (O := pPrimeCore 2 ↥C) hR₀p hOodd hKn ⟨g, hgC⟩
   have hnR : (n : G) ∈ normalizer (R : Set G) := by
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro y hy
     exact (mem_normalizer_iff.1 hnN ⟨y, hRC hy⟩).1 hy
   have hnM : (n : G) ∈ M := hN hnR

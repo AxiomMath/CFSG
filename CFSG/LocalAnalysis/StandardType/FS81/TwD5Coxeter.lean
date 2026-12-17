@@ -417,7 +417,7 @@ theorem card_wE6_dvd
             rw [hfun]
       _ = wE6 ε := closure_range_wE6Gen hε
   have hdvd := Subgroup.card_range_dvd φ
-  rw [hrange, card_coxeterE6_group] at hdvd
+  rw [hrange, OrthF3.ct_od2_card_coxeterE6] at hdvd
   exact hdvd
 
 end CFSG.StandardType.FrameRoute.FS81

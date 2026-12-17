@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseLayerSingle
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwapCaseCatalog
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,7 +23,7 @@ variable {Γ : Type} [Group Γ] [Finite Γ] {J : Subgroup Γ} {τ : Γ} {K : Sub
 theorem SwapOrbit.pair_comm (hK : SwapOrbit J τ K) (hcj : PartA.cj τ K ≠ K) :
     ∀ a ∈ K, ∀ b ∈ PartA.cj τ K, a * b = b * a := by
   intro a ha b hb
-  have := PartA.le_centralizer_of_ne hK.comp (PartA.isComponent_cj τ hK.comp) hcj.symm
+  have := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK.comp (PartA.isComponent_cj τ hK.comp) hcj.symm
   exact (mem_centralizer_iff.1 (this ha) b hb).symm
 
 @[expose] def diagHom (hcomm : ∀ a ∈ K, ∀ b ∈ PartA.cj τ K, a * b = b * a) :
@@ -56,7 +59,7 @@ theorem SwapOrbit.exists_diag_mul (hX : SwapX Γ J τ) (hK : SwapOrbit J τ K)
     (hcomm : ∀ a ∈ K, ∀ b ∈ PartA.cj τ K, a * b = b * a) {j : Γ} (hj : j ∈ J) :
     ∃ k ∈ K, ∃ c ∈ K ⊓ PartA.cj τ K, j = k * (τ * k * τ⁻¹) * c := by
   have ht2 := hX.sq
-  obtain ⟨a, ha, b, hb, rfl⟩ := PartA.exists_mul_of_mem_sup hcomm (hK.le hj)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hK.le hj)
   have hjτ : τ * (a * b) * τ⁻¹ = a * b := by
     have := hX.cent _ hj
     rw [← this]; group

@@ -12,6 +12,4 @@ namespace CFSG.LinearAlgebra
 
 open Module
 
-theorem zmod_three_eq_one_or_neg_one : ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by decide
-
 end CFSG.LinearAlgebra

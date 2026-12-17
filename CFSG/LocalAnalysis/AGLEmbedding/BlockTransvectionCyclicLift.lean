@@ -55,7 +55,7 @@ theorem citedBlockTransvectionCyclic_of (hTPLT : CitedBlockTransvectionPLType)
     change l * y * l⁻¹ = (n : ↥M ⧸ CFSG.pCore 2 ↥M) * y * (n : ↥M ⧸ CFSG.pCore 2 ↥M)⁻¹
     rw [← hue]
     exact (hlx y y.2).symm
-  have hXp : IsPGroup p X := ((isPGroup_barM hUp).comap_subtype (K := NL)).map c
+  have hXp : IsPGroup p X := ((HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hUp).comap_subtype (K := NL)).map c
   have hXc : IsCyclic X := by
     set B := Pb' ⊓ X.comap c
     have hBX : ∀ b : ↥B, c b ∈ X := fun b => b.2.2

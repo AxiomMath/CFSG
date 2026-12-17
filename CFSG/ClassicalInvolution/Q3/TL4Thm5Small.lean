@@ -11,6 +11,8 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafTwistedG2
 public import CFSG.ClassicalInvolution.Q3.TA3SmallBase
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6PSp43
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Split
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -98,9 +100,9 @@ theorem leaf_of_noQ8Datum {P : ∀ (F : Type) [Group F], Prop}
   exfalso
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   obtain ⟨hd, hc, -, -⟩ := tightCls_of_gen hΦ hO htr hgen hK hz S
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   exact h _ hPF X (genFittingFStar X) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hG K S z hd hc.1
+    (centralizer_genFittingFStar_eq_bot hnab) hG K S z hd hc.1
 
 theorem leaf_of_noDatum {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → Nobq.NoDatum F) : Thm5SmallLeaf P := by
@@ -108,10 +110,10 @@ theorem leaf_of_noDatum {P : ∀ (F : Type) [Group F], Prop}
   exfalso
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   obtain ⟨hd, -, -, -⟩ := tightCls_of_gen hΦ hO htr hgen hK hz S
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨r, hr, ⟨eS⟩⟩ := hd.quat
   exact h _ hPF X (genFittingFStar X) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) K S r hr ⟨eS⟩ z hd.mem hd.order hd.cent
+    (centralizer_genFittingFStar_eq_bot hnab) K S r hr ⟨eS⟩ z hd.mem hd.order hd.cent
     hd.normal
 
 theorem leaf_of_oddCore {P : ∀ (F : Type) [Group F], Prop}
@@ -131,18 +133,18 @@ theorem leaf_of_autOddFreeInner {P : ∀ (F : Type) [Group F], Prop}
   obtain ⟨-, hzt⟩ := Outer.ne_and_commute_of_mem_omegaNbr hΦ hK hz hJ ht
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   obtain ⟨hd, -, -, -⟩ := tightCls_of_gen hΦ hO htr hgen hK hz S
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨hAI, hOut⟩ := h _ hnab hPF
   obtain ⟨hzF, -⟩ := TA3.TightDatum.exists_cyclic4_of_outTwoCyclic hd
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hOut
+    (centralizer_genFittingFStar_eq_bot hnab) hOut
   obtain ⟨g, hg⟩ := Outer.exists_conj_of_trans htr hK hz hJ.1 ht
-  have htF : t ∈ genFittingFStar X := hg ▸ (genFittingFStar_normal X).conj_mem z hzF g
+  have htF : t ∈ genFittingFStar X := hg ▸ (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzF g
   exact Outer.alphaOf_eq_bot_of_autOddFreeInner hO hs hnab hAI hzF htF hz.sq ht.sq hzt hz.ne_one
 
 theorem leaf_m11 :
     Thm5SmallLeaf TA3.SmallM11 :=
   leaf_of_oddCore fun X _ _ hs hnab hPF a ha => by
-    have : (genFittingFStar X).Normal := genFittingFStar_normal X
+    have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
     obtain ⟨ψ⟩ := hPF
     have h := CFSG.Sporadic.Schreier.oddCore_centralizer_eq_bot_of_normal
       CFSG.Sporadic.Schreier.m11_inner_oddCore
@@ -178,12 +180,12 @@ theorem leaf_g23 : Thm5SmallLeaf fun F _ => LieModel F .G2 0 3 1 :=
     ⟨autOddFreeInner_of_lieModel3 (t := .G2) (m := 0) trivial ⟨Nat.prime_three, le_rfl, by decide⟩
       (by decide) (by decide) F h,
       TA3.outTwoCyclic_G2 (by norm_num)
-        (Upgrade.chevalleyExceptionalModel_of_lieModel (by decide) h)⟩
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)⟩
 
 theorem leaf_d43 : Thm5SmallLeaf fun F _ => LieModel F .trialityD4 0 3 1 :=
   leaf_of_autOddFreeInner fun F _ _ _ _ h =>
     ⟨autOddFreeInner_of_lieModel_td4 F h, TA3.outTwoCyclic_trialityD4 (by norm_num)
-      (Upgrade.chevalleyExceptionalModel_of_lieModel (by decide) h)⟩
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)⟩
 
 theorem leaf_l53 : Thm5SmallLeaf fun F _ => LieModel F .PSL 5 3 1 :=
   leaf_of_autOddFreeInner fun F _ _ _ _ h =>
@@ -194,7 +196,7 @@ theorem leaf_u33 : Thm5SmallLeaf fun F _ => LieModel F .PSU 3 3 1 :=
   leaf_of_autOddFreeInner fun F _ _ _ _ h =>
     ⟨autOddFreeInner_of_lieModel3 (t := .PSU) (m := 3) trivial ⟨Nat.prime_three, le_rfl, by decide⟩
       (by decide) (by decide) F h,
-      TA3.outTwoCyclic_PSU (Upgrade.statedClassicalModel_of_lieModel (by decide) h) (by decide)⟩
+      TA3.outTwoCyclic_PSU (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h) (by decide)⟩
 
 theorem leaf_l33 : Thm5SmallLeaf fun F _ => LieModel F .PSL 3 3 1 :=
   leaf_of_autOddFreeInner fun F _ _ _ _ h =>
@@ -216,12 +218,12 @@ theorem leaf_l2 : Thm5SmallLeaf TA3.SmallL2 := by
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hpq : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     omega
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   let e : genFittingFStar X ≃* GorensteinWalter.PSL2 F :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have hsurj := GorensteinWalter.pGammaL2ToMulAutPSL2_surjective F hcard hKodd hK3
   have hι := GorensteinWalter.normalPSL2ToPGammaL2_injective (genFittingFStar X) F hKodd hK3 e
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hsurj
+    (centralizer_genFittingFStar_eq_bot hnab) hsurj
   exact false_of_tightEdgeless hK hcl hcore (TA3.tightEdgeless_of_embedding hKodd hd hc _ hι) hJ
 
 theorem leaf_psp4 : Thm5SmallLeaf TA3.SmallPSp4 :=
@@ -285,10 +287,10 @@ theorem thm5SmallR_three_of (hGH : GH74SectionalModels) (hL3 : Thm5SmallLeaf TA3
   · exfalso
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
     obtain ⟨hd, -, -, -⟩ := Small.tightCls_of_gen hΦ hO htr hgen hK hz S
-    have := genFittingFStar_normal X
+    have := Quasithin.G11.SzG11S.B5b.fstar_normal X
     obtain ⟨r, hr, ⟨eS⟩⟩ := hd.quat
     exact (Nobq.smallNoDatum_of_dvd Nobq.card_outer_Ly_dvd_two).noDatum _ hex X
-      (genFittingFStar X) ⟨MulEquiv.refl _⟩ (Nobq.centralizer_genFittingFStar_eq_bot hnab) K S r
+      (genFittingFStar X) ⟨MulEquiv.refl _⟩ (centralizer_genFittingFStar_eq_bot hnab) K S r
       hr ⟨eS⟩ z hd.mem hd.order hd.cent hd.normal
 
 end CFSG.ClassicalInvolution.Q3.TL4

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CenterAndDihedralQuotient
 public import CFSG.CharacterTheory.Wreathed.MaximalOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -133,7 +134,7 @@ theorem base_conjugacy_iff (m : ℕ) (a b : ZMod m) (g : Wreath m) :
   · rintro ⟨c, hc⟩
     obtain ⟨⟨u, v, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective c
     change element m u v e * element m a b 0 * (element m u v e)⁻¹ = g at hc
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · left
       rw [conjugate_base_by_base] at hc
       exact hc.symm
@@ -158,7 +159,7 @@ theorem swap_conjugacy_iff (m : ℕ) (g : Wreath m) :
   · rintro ⟨c, hc⟩
     obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective c
     change element m a b e * element m 0 0 1 * (element m a b e)⁻¹ = g at hc
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [conjugate_swap_by_base] at hc
       refine ⟨a - b, ?_⟩
       rw [← hc]
@@ -218,7 +219,7 @@ theorem involution_three_classes (k : ℕ) (g : Wreath (2 ^ (k + 1)))
   change orderOf (element (2 ^ (k + 1)) a b e) = 2 at hg
   change IsConj _ (element (2 ^ (k + 1)) a b e) ∨
     IsConj _ (element (2 ^ (k + 1)) a b e) ∨ IsConj _ (element (2 ^ (k + 1)) a b e)
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rcases (element_base_involution_iff k a b).mp hg with h | h | h
     · rcases h with ⟨rfl, rfl⟩
       exact Or.inl (IsConj.refl _)
@@ -233,3 +234,21 @@ theorem involution_three_classes (k : ℕ) (g : Wreath (2 ^ (k + 1)))
     exact Or.inr (Or.inr (outside_involution_conjugate _ a))
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+
+public theorem wreath_half_involution (k : ℕ) :
+    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
+      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
+          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
+          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
+        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
+  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
+  rw [Wreathed.conjugate_base_by_swap]
+  intro h
+  rw [Wreathed.element_eq_iff] at h
+  exact Wreathed.half_residue_ne_zero k h.1.symm
+
+end CFSG.Semidihedral.AllPrime

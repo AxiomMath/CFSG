@@ -140,7 +140,7 @@ theorem lemma2524 : Lemma2524 := by
       have hmem := D.inv_mul_mem_SC hK0 (N.S.mul_mem hqaS hqbS) (N.S.mul_mem hqbS hqaS) hΦeq
       have hw : (a * b)⁻¹ * (b * a) ∈ N.SK ⊓ CFSG.conjugate N.SC N.x := by
         refine ⟨N.SK.mul_mem (N.SK.inv_mem (N.SK.mul_mem haSK hbSK)) (N.SK.mul_mem hbSK haSK),
-          mem_conjugate_iff.mpr ?_⟩
+          GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
         have e : N.x * ((a * b)⁻¹ * (b * a)) * N.x⁻¹ =
             ((N.x * a * N.x⁻¹) * (N.x * b * N.x⁻¹))⁻¹ *
               ((N.x * b * N.x⁻¹) * (N.x * a * N.x⁻¹)) := by group
@@ -182,13 +182,13 @@ theorem lemma2524 : Lemma2524 := by
       hE'SK hE'4
     have hQs : CFSG.conjugate (N.CS E₁) s = N.CS E' := by
       ext b
-      rw [mem_conjugate_iff, Notation25.mem_CS_iff, Notation25.mem_CS_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, Notation25.mem_CS_iff, Notation25.mem_CS_iff]
       constructor
       · rintro ⟨hsb, hcomm⟩
         refine ⟨?_, fun c hc => ?_⟩
         · have := N.S.mul_mem (N.S.mul_mem (N.S.inv_mem hsS) hsb) hsS
           simpa [mul_assoc] using this
-        · rw [hEs, mem_conjugate_iff] at hc
+        · rw [hEs, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hc
           have := hcomm _ hc
           calc c * b = s⁻¹ * ((s * c * s⁻¹) * (s * b * s⁻¹)) * s := by group
             _ = s⁻¹ * ((s * b * s⁻¹) * (s * c * s⁻¹)) * s := by rw [this]
@@ -196,7 +196,7 @@ theorem lemma2524 : Lemma2524 := by
       · rintro ⟨hbS, hcomm⟩
         refine ⟨N.S.mul_mem (N.S.mul_mem hsS hbS) (N.S.inv_mem hsS), fun c hc => ?_⟩
         have hc' : s⁻¹ * c * s ∈ E' := by
-          rw [hEs, mem_conjugate_iff]
+          rw [hEs, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
           have : s * (s⁻¹ * c * s) * s⁻¹ = c := by group
           rw [this]
           exact hc
@@ -206,7 +206,7 @@ theorem lemma2524 : Lemma2524 := by
           _ = (s * b * s⁻¹) * c := by group
     have hQx : CFSG.conjugate (N.CS E₁) N.x ≤ N.CS E' := by
       intro b hb
-      rw [mem_conjugate_iff, Notation25.mem_CS_iff] at hb
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, Notation25.mem_CS_iff] at hb
       obtain ⟨hxbS, hxbE⟩ := hb
       have hbS : b ∈ N.S := by
         have := N.x_conj_S' hxbS
@@ -242,9 +242,9 @@ theorem lemma2524 : Lemma2524 := by
           _ = (b * zK) * k' := by rw [hbzK]
           _ = b * (zK * k') := by group
     have hcardx : Nat.card (CFSG.conjugate (N.CS E₁) N.x) = Nat.card (N.CS E₁) :=
-      card_conjugate _ _
+      LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _
     have hcards : Nat.card (CFSG.conjugate (N.CS E₁) s) = Nat.card (N.CS E₁) :=
-      card_conjugate _ _
+      LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _
     have hQeq : CFSG.conjugate (N.CS E₁) N.x = CFSG.conjugate (N.CS E₁) s := by
       have h1 : CFSG.conjugate (N.CS E₁) N.x = N.CS E' :=
         Subgroup.eq_of_le_of_card_ge hQx (by rw [← hQs, hcards, hcardx])

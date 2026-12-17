@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUA6Wr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUA6Def
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem eq_one_of_cx {x : Yaut} (hx : x ∈ Yone) (h₁ : cx₁ x = 1) (h₂ : c
   rw [cx_apply hx, h₁, h₂]
   rfl
 
-theorem card_A6 : Nat.card A6 = 360 := CFSG.EvenSporadicStandard.M24Std.DRes.card_alt6
+theorem card_A6 : Nat.card A6 = 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem conj_prod_injective : Function.Injective (MulAut.conj : A6 × A6 →* Yaut) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -57,8 +60,8 @@ theorem conj_prod_injective : Function.Injective (MulAut.conj : A6 × A6 →* Ya
     have := congrArg (fun τ : Yaut => (τ (1, y)).2) h
     simp only [MulAut.conj_apply, Prod.mk_mul_mk, Prod.inv_mk, MulAut.one_apply] at this
     exact mul_inv_eq_iff_eq_mul.1 (by simpa using this)
-  have ha1 := CFSG.EvenSporadicStandard.M24Std.DRes.alt6_central ha
-  have hb1 := CFSG.EvenSporadicStandard.M24Std.DRes.alt6_central hb
+  have ha1 := eq_one_of_forall_commute_alternatingGroup_six ha
+  have hb1 := eq_one_of_forall_commute_alternatingGroup_six hb
   rw [ha1, hb1]
   exact Subgroup.one_mem _
 
@@ -296,7 +299,7 @@ theorem a6x_aut (hA : A6AutFacts) (X : Subgroup Yaut)
   have hAb1 : Ab ≤ Yone := le_Yone_of_simple eAb
   let p₁ : ↥Ab →* MulAut A6 := coord₁.comp (Subgroup.inclusion hAb1)
   let p₂ : ↥Ab →* MulAut A6 := coord₂.comp (Subgroup.inclusion hAb1)
-  have : IsSimpleGroup A6 := CFSG.EvenSporadicStandard.M24Std.DRes.alt6_simple
+  have : IsSimpleGroup A6 := isSimpleGroup_alt6
   have : IsSimpleGroup ↥Ab := eAb.isSimpleGroup
   have hker₁ : ∀ x (hx : x ∈ Ab), cx₁ x = 1 ↔ (⟨x, hx⟩ : ↥Ab) ∈ p₁.ker := fun x hx => by
     rw [MonoidHom.mem_ker, cx₁_eq (hAb1 hx)]

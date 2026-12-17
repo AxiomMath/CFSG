@@ -38,7 +38,7 @@ theorem exists_heisenberg_pair_of_localDeltaIn_ne_bot {D H : Subgroup (MulAut (p
   have h1 : conjAut 3 F (A * B * A⁻¹ * B⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
     group
-  obtain ⟨c, hc⟩ := (ProjectivePlane.conjAut_eq_one_iff (n := 3) le_rfl _).1 h1
+  obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (n := 3) le_rfl _).1 h1
   have hc1 : c ≠ 1 := by
     rintro rfl
     apply hAB
@@ -66,7 +66,7 @@ theorem l3gl_cube_of_localDeltaIn_ne_bot {D H : Subgroup (MulAut (projectiveSL 3
       rw [hconj] at this
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← this]
       group
-    obtain ⟨d, hd⟩ := (ProjectivePlane.conjAut_eq_one_iff (n := 3) le_rfl _).1 h1
+    obtain ⟨d, hd⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (n := 3) le_rfl _).1 h1
     refine ⟨d, ?_⟩
     calc W * X * W⁻¹ = (W * X * W⁻¹ * X⁻¹) * X := by group
       _ = S d * X := by rw [hd]

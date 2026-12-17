@@ -547,3 +547,28 @@ public theorem weaklyClosedIn_normalizer_le_normalizer
 end External
 end CFSG.BenderSuzuki
 
+namespace CFSG.BenderSuzuki.PFchapter2
+
+/-- A normal subgroup with quotient cardinality coprime to every generator of
+Hall's `p`-residual contains that residual. -/
+public theorem chapter2_claim12_hallPResidual_le_of_quotient_card_eq
+    {H : Type*} [Group H] (p : ℕ) (M : Subgroup H) [M.Normal]
+    (hcard : Nat.card (H ⧸ M) = p) :
+    External.hallPResidual p H ≤ M := by
+  change Subgroup.closure {x : H | Nat.Coprime p (orderOf x)} ≤ M
+  rw [Subgroup.closure_le]
+  intro x hx
+  change Nat.Coprime p (orderOf x) at hx
+  let q : H →* H ⧸ M := QuotientGroup.mk' M
+  have hq_dvd_p : orderOf (q x) ∣ p := by
+    rw [← hcard]
+    exact orderOf_dvd_natCard (q x)
+  have hq_dvd_x : orderOf (q x) ∣ orderOf x :=
+    orderOf_map_dvd q x
+  have hq_dvd_one : orderOf (q x) ∣ 1 := by
+    rw [← hx.gcd_eq_one]
+    exact Nat.dvd_gcd hq_dvd_p hq_dvd_x
+  have hq_order : orderOf (q x) = 1 := Nat.dvd_one.mp hq_dvd_one
+  exact (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp hq_order)
+
+end CFSG.BenderSuzuki.PFchapter2

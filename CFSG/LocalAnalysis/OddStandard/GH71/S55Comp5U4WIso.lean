@@ -40,14 +40,6 @@ theorem natCast_ne_zero_of_dvd_sq_add_one {K : Type} [Field K] {r f p : ℕ} [Ch
 
 variable {r f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData r f K) {n : ℕ}
 
-theorem stdHermForm_mulVec_mulVec {A : Matrix (Fin n) (Fin n) K} (hA : (A.map h.bar)ᵀ * A = 1)
-    (x y : Fin n → K) : stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  have hbarmv : (fun i => h.bar ((A *ᵥ x) i)) = (A.map h.bar) *ᵥ (fun i => h.bar (x i)) := by
-    funext i
-    simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, Matrix.map_apply]
-  rw [stdHermForm_eq_dotProduct, stdHermForm_eq_dotProduct, hbarmv, Matrix.dotProduct_mulVec,
-    ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, hA, Matrix.vecMul_one]
-
 theorem exists_isotropic_invariant [NeZero n] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ (r ^ f) ^ 2 + 1) {A : Matrix (Fin n) (Fin n) K} (hAu : (A.map h.bar)ᵀ * A = 1)
     (hAp : A ^ p = 1) (hA1 : A ≠ 1) :
@@ -119,13 +111,13 @@ theorem exists_isotropic_invariant [NeZero n] {p : ℕ} (hp : p.Prime) (hp2 : p 
       rw [hM, sub_mulVec, Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec, sub_eq_zero]
     refine ⟨LinearMap.ker (Matrix.toLin' M), ?_, ?_, ?_⟩
     · obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hdet
-      exact (Submodule.ne_bot_iff _).2 ⟨v, by rwa [LinearMap.mem_ker, Matrix.toLin'_apply], hv0⟩
+      exact (Submodule.ne_bot_iff _).2 ⟨v, by rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply], hv0⟩
     · intro v hv w hw
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, hmem] at hv hw
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmem] at hv hw
       have hadjA : ∀ x y, stdHermForm h n (A *ᵥ x) y = stdHermForm h n x (B *ᵥ y) := by
         intro x y
         conv_lhs => rw [show y = A *ᵥ (B *ᵥ y) by rw [mulVec_mulVec, hAB, one_mulVec]]
-        exact stdHermForm_mulVec_mulVec h hAu x (B *ᵥ y)
+        exact ComponentClassification.Burgoyne.U.stdHermForm_mulVec h hAu x (B *ᵥ y)
       have hadjB : ∀ x y, stdHermForm h n (B *ᵥ x) y = stdHermForm h n x (A *ᵥ y) := by
         intro x y
         rw [← bar_stdHermForm h, ← hadjA, bar_stdHermForm h]
@@ -138,7 +130,7 @@ theorem exists_isotropic_invariant [NeZero n] {p : ℕ} (hp : p.Prime) (hp2 : p 
       rw [← sub_mul] at e4
       exact (mul_eq_zero.1 e4).resolve_left (sub_ne_zero.2 hβ')
     · intro w hw
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
       have hMA : M * A = A * M := by
         rw [hM, sub_mul, mul_sub, add_mul, mul_add, hcomm.eq, Algebra.commutes]
       rw [mulVec_mulVec, hMA, ← mulVec_mulVec, hw, mulVec_zero]

@@ -50,7 +50,7 @@ theorem noOuterIrr_L3big
     exact hne
   obtain ⟨ψ, hψ, E', hE'⟩ := B42SL3.natural_of_offender (B42SL3.repOf θ φ₀)
     (B42SL3.repOf_ker θ hcov) A (B42SL3.intertwines_map θ hcov.surjective hN) hf hFcard
-    (B42SL3.repOf_irreducible θ hirr.2 hcov.surjective) hA1 (B42SL3.quad_map θ hquad) hoff
+    (B42SL3.repOf_irreducible θ hirr.2 hcov.surjective) hA1 (B42L2.quad_map θ hquad) hoff
   have hAcard : Nat.card ↥A ≤ 4 := by
     rw [hAdef, Subgroup.card_map_of_injective (binPsi θ).injective]
     exact h4

@@ -72,7 +72,7 @@ theorem isConjIn_of_l3_two_point
     fun V hV2 hVL hAV => Proof1413Res7.le_theta_of_two he hiso hEe hE9 htr hV2 hVL hAV
   obtain ⟨hZq, -⟩ := Proof1413Res7.theta_sup_xA_mem_scriptQ h142All h'
   have hZYq : (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hZq inf_le_left (le_normalizer_inf hZq.1.2.2 hAY)
+    mem_scriptQ_of_le hZq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZq.1.2.2 hAY)
   have hle : ∀ U ∈ scriptQPiStar A (lB A) Y (piOf 2),
       U ≤ (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y := fun U hU =>
     le_inf (Proof1413Res7.le_theta_sup_xA h142All hbot h' hAa hL2

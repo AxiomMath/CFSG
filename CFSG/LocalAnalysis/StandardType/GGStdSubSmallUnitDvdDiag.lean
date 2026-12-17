@@ -14,21 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 variable {K : Type} [Field K] {n d p : ℕ} {L' : Type} [Group L']
   {φ : ↥(unitarySU 2 n K d) →* L'}
 
-theorem actsDiagU_exists_units {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) :
-    ∃ (σ : Fin d → Kˣ) (hD : diagHom d σ ∈
-        Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K))),
-      (∀ k, ((σ k : Kˣ) : K) = t k) ∧
-        ∀ s : ↥(unitarySU 2 n K d), a (φ s) = φ (conjN (diagHom d σ) hD s) := by
-  obtain ⟨D, hD, hDt, hact⟩ := ha
-  have h0 : ∀ k, t k ≠ 0 := fun k => diag_ne_zero_of_eq hDt k
-  set σ : Fin d → Kˣ := fun k => Units.mk0 (t k) (h0 k) with hσ
-  have hDσ : D = diagHom d σ := by
-    apply Units.ext
-    rw [hDt, coe_diagHom]
-    rfl
-  subst hDσ
-  exact ⟨σ, hD, fun k => rfl, hact⟩
-
 theorem exists_nu (hM : Model φ) (hd : 3 ≤ d) {A : Subgroup (MulAut L')}
     (hdiag : ∀ a ∈ A, ∃ t : Fin d → K, ActsDiagU φ a t) (s₀ : Fin d) :
     ∃ ν : A →* (Fin d → Kˣ), ∀ a : A,

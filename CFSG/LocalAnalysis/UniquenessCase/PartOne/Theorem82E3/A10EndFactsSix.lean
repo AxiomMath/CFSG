@@ -20,6 +20,7 @@ import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -52,9 +53,9 @@ private theorem exists_eq_zpowers_of_card_eq_three (F : A10Frame c) {B : Subgrou
       (by rw [hcard, hB3])).symm⟩
 
 private theorem exists_lift_phiA (F : A10Frame c) {w : Equiv.Perm (Fin 10)}
-    (hw : w ∈ A10Perm.atilde) (hw0 : w.support.card ≠ 0) :
+    (hw : w ∈ A10Perm.atilde) (hw0 : w.supportFinset.card ≠ 0) :
     ∃ w₁ : G, ∃ hw₁A : w₁ ∈ F.A, F.phiA ⟨w₁, F.A_le_M hw₁A⟩ = w ∧
-      w₁ ≠ 1 ∧ F.deg (Subgroup.zpowers w₁) = w.support.card := by
+      w₁ ≠ 1 ∧ F.deg (Subgroup.zpowers w₁) = w.supportFinset.card := by
   have hw' : w ∈ Subgroup.map F.phiA (F.A.subgroupOf D.M) := by
     rwa [F.map_A_phiA]
   obtain ⟨a, ha, hφa⟩ := Subgroup.mem_map.mp hw'
@@ -63,7 +64,7 @@ private theorem exists_lift_phiA (F : A10Frame c) {w : Equiv.Perm (Fin 10)}
     intro h
     have ha_eq : a = 1 := Subtype.ext h
     have hw1 : w = 1 := by rw [← hφa, ha_eq, map_one]
-    rw [hw1, Equiv.Perm.support_one, Finset.card_empty] at hw0
+    rw [hw1, Equiv.Perm.supportFinset_one, Finset.card_empty] at hw0
     exact hw0 rfl
   refine ⟨(a : G), haA, hφa, ha1, ?_⟩
   rw [F.deg_zpowers_eq (F.P_le_L (F.A_le haA)), hφa]
@@ -86,13 +87,13 @@ private structure SixBasis (F : A10Frame c) (B : Subgroup G) where
   z : Equiv.Perm (Fin 10)
   hφy : F.phiA ⟨y₁, hy₁M⟩ = y
   hφz : F.phiA ⟨z₁, hz₁M⟩ = z
-  hy3 : y.support.card = 3
+  hy3 : y.supportFinset.card = 3
   hydeg : F.deg (Subgroup.zpowers y₁) = 3
   hzdeg : F.deg (Subgroup.zpowers z₁) = 6
-  hdisj : Disjoint y.support (F.phiA ⟨b, hbM⟩).support
-  hz_supp : z.support = (F.phiA ⟨b, hbM⟩).support
+  hdisj : Disjoint y.supportFinset (F.phiA ⟨b, hbM⟩).supportFinset
+  hz_supp : z.supportFinset = (F.phiA ⟨b, hbM⟩).supportFinset
   hz_not : z ∉ Subgroup.zpowers (F.phiA ⟨b, hbM⟩)
-  hxz3 : (F.phiA ⟨b, hbM⟩ * z).support.card = 3
+  hxz3 : (F.phiA ⟨b, hbM⟩ * z).supportFinset.card = 3
   hbz_deg : F.deg (Subgroup.zpowers (b * z₁)) = 3
   hgen : A10Perm.atilde ≤ Subgroup.zpowers (F.phiA ⟨b, hbM⟩) ⊔
     Subgroup.zpowers y ⊔ Subgroup.zpowers z
@@ -100,7 +101,7 @@ private structure SixBasis (F : A10Frame c) (B : Subgroup G) where
 private theorem deg_zpowers_mul_of_lift (F : A10Frame c) {b z₁ : G}
     {z : Equiv.Perm (Fin 10)} (hbA : b ∈ F.A) (hz₁A : z₁ ∈ F.A) (hbM : b ∈ D.M)
     (hφz : F.phiA ⟨z₁, F.A_le_M hz₁A⟩ = z)
-    (hxz3 : (F.phiA ⟨b, hbM⟩ * z).support.card = 3) :
+    (hxz3 : (F.phiA ⟨b, hbM⟩ * z).supportFinset.card = 3) :
     F.deg (Subgroup.zpowers (b * z₁)) = 3 := by
   have hbzA : b * z₁ ∈ F.A := F.A.mul_mem hbA hz₁A
   have hbzL : b * z₁ ∈ c.L := F.P_le_L (F.A_le hbzA)
@@ -121,7 +122,7 @@ private theorem exists_six_basis (F : A10Frame c) {B : Subgroup G}
   have hx_mem : F.phiA ⟨b, hbM⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr hbA)
-  have hx_supp : (F.phiA ⟨b, hbM⟩).support.card = 6 := by
+  have hx_supp : (F.phiA ⟨b, hbM⟩).supportFinset.card = 6 := by
     rw [← F.deg_zpowers_eq hbL, ← hB_eq, hB6]
   obtain ⟨y, hy_mem, z, hz_mem, hy3, hdisj, -, hz_supp, hz_not, hxz3, -,
     hgen⟩ := A10Perm.exists_basis_of_card_support_eq_six hx_mem hx_supp
@@ -198,13 +199,6 @@ private theorem A_le_sup_zpowers_of_map (F : A10Frame c) {b y₁ z₁ : G}
   have hmap := congrArg (Subgroup.map D.M.subtype) hVeq
   rw [Subgroup.map_subgroupOf_eq_of_le F.A_le_M] at hmap
   simpa [V, Subgroup.map_sup, MonoidHom.map_zpowers] using hmap.ge
-
-private theorem A_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A) :
-    F.A ≤ Subgroup.centralizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (F.elemAbelian.1.is_comm.comm ⟨b, hBA hb⟩ ⟨a, ha⟩)
 
 private theorem centralizer_zpowers_subgroupOf_le_M (F : A10Frame c)
     (hN1 : ∀ B ≤ F.A, Nat.card B = 3 → F.deg B = 3 → Subgroup.normalizer (B : Set G) ≤ D.M)
@@ -409,7 +403,7 @@ private theorem top_le_sup_pPrimeCore_centralizer (F : A10Frame c) (hK332 : UCK.
     rw [hbot, Subgroup.card_bot] at hB3
     omega
   have hHtop : H ≠ ⊤ :=
-    CFSG.SeitzReduction.F4Pilot.centralizer_ne_top_of_ne_bot D.standing.simple
+    CFSG.centralizer_ne_top_of_ne_bot D.standing.simple
       D.standing.nonab hBne
   have hK : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper D.standing.kProper hHtop

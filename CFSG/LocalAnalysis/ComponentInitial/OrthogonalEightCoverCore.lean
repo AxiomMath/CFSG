@@ -68,7 +68,7 @@ theorem kernel_sq_eq_one_of_model {X : Type*} [Group X] (ρ : GL (Fin 4) (ZMod 2
     hρ.comp fun A B h => Subtype.ext (congrArg Units.val h)
   set R := ρ'.range with hR
   have : Group.IsPerfect (SpecialLinearGroup (Fin 4) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have : Group.IsPerfect R := Group.IsPerfect.range _
   set F₀ := leviLift θ R with hF₀
   have : Group.IsPerfect F₀ := isPerfect_leviLift θ R hθ hC

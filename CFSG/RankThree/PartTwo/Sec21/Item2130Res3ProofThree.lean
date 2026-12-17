@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartTwo.Sec21.Implications
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,12 +41,12 @@ theorem exists_mem_of_mem_thetaComponentsIn (h48 : Sec4.Item4_8) (h426 : Sec4.It
   have hcb : c * b = b * c := hcomm c hcA b hbA
   set D := Subgroup.centralizer ({b} : Set G) with hD
   have hS4 : SectionFourHyp ↥D :=
-    hst.toTheoremFourHyp.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hb1)
+    hst.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hb1)
   set c' : ↥D := ⟨c, Subgroup.mem_centralizer_singleton_iff.mpr hcb⟩ with hc'
   set Z₂ := Subgroup.centralizer ({c'} : Set ↥D) with hZ₂
   set CB := Subgroup.centralizer ((Subgroup.closure {c, b} : Subgroup G) : Set G) with hCB
   have hZ₂map : Z₂.map D.subtype = CB := by
-    rw [hZ₂, SteinbergBY.map_subtype_centralizer_singleton D c', hCB,
+    rw [hZ₂, map_subtype_centralizer D c', hCB,
       Subgroup.centralizer_closure]
     ext x
     simp only [hD, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
@@ -70,9 +72,9 @@ theorem exists_mem_of_mem_thetaComponentsIn (h48 : Sec4.Item4_8) (h426 : Sec4.It
       Subgroup.map_subgroupOf_eq_of_le hICB]
   have hID : I ≤ D := hK'map ▸ Subgroup.map_subtype_le K'
   have hAD : A ≤ D := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (hcomm a ha b hbA)
-  have hA'el : IsElemAbelian 3 (A.subgroupOf D) := Sec10.Sec10XProof.isElemAbelian_subgroupOf D hAe
+  have hA'el : IsElemAbelian 3 (A.subgroupOf D) := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf D hAe
   have hA'card : ∃ n : ℕ, 3 ≤ n ∧ Nat.card (A.subgroupOf D) = 3 ^ n :=
-    ⟨4, by norm_num, by rw [Sec10.Sec10XProof.card_subgroupOf_of_le hAD, hA81]⟩
+    ⟨4, by norm_num, by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAD, hA81]⟩
   have hc'1 : c' ≠ 1 := fun h1 => hc1 (congrArg Subtype.val h1)
   obtain ⟨X₀, hX₀, hK'X₀⟩ := h48 ↥D hS4 (A.subgroupOf D) hA'el hA'card c'
     (Subgroup.mem_subgroupOf.mpr hcA) hc'1 K' hK'at
@@ -86,7 +88,7 @@ theorem exists_mem_of_mem_thetaComponentsIn (h48 : Sec4.Item4_8) (h426 : Sec4.It
   let eK : ↥K' ≃* ↥I :=
     (K'.equivMapOfInjective D.subtype D.subtype_injective).trans (MulEquiv.subgroupCongr hK'map)
   have hK'SL : Sec4.IsSLThreePiAt (K' ⧸ aschbacherSolvableCore 3 K') (2 ^ n) :=
-    Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eK).symm hISL
+    Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eK).symm hISL
   have htype : Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K')
         (alternatingGroup (Fin 6)) ∨
       Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K') (alternatingGroup (Fin 7)) ∨
@@ -98,7 +100,7 @@ theorem exists_mem_of_mem_thetaComponentsIn (h48 : Sec4.Item4_8) (h426 : Sec4.It
   have hYmap : (K' ⊓ Subgroup.centralizer (K' : Set ↥D)).map D.subtype =
       I ⊓ Subgroup.centralizer (I : Set G) := by
     rw [Subgroup.map_inf_eq _ _ D.subtype D.subtype_injective, hK'map, hK'eq,
-      Sec10.Sec10XProof.centralizer_subgroupOf hID, Subgroup.subgroupOf_map_subtype,
+      partIM_centralizer_subgroupOf hID, Subgroup.subgroupOf_map_subtype,
       inf_comm (Subgroup.centralizer (I : Set G)) D, ← inf_assoc, inf_eq_left.mpr hID]
   have hpmap : (inSubgroup (CFSG.pCore 3) (K' ⊓ Subgroup.centralizer (K' : Set ↥D))).map
       D.subtype = inSubgroup (CFSG.pCore 3) (I ⊓ Subgroup.centralizer (I : Set G)) := by
@@ -136,10 +138,10 @@ theorem exists_mem_of_mem_thetaComponentsIn (h48 : Sec4.Item4_8) (h426 : Sec4.It
     rw [Subgroup.map_sup, hK'map, ← inSubgroup_theta_map_subtype] at h2
     exact h2
   ·
-    exact Or.inr ⟨m, hm, Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eX) hX₀m,
-      Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eK) hK'm⟩
+    exact Or.inr ⟨m, hm, Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eX) hX₀m,
+      Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eK) hK'm⟩
   ·
-    exact absurd hK'SL (Sec13.not_isSLThreePiAt_two_pow (Sec13.card_eq_of_isTripleCover_six hK'A6)
+    exact absurd hK'SL (Sec13.not_isSLThreePiAt_two_pow (Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hK'A6)
       hn)
 
 end Item2130Res3Proof

@@ -19,18 +19,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
 
-private theorem evalWord_append {n : ℕ} (g : Fin n → Mat6) (l₁ l₂ : List (Fin n)) :
-    evalWord g (l₁ ++ l₂) = evalWord g l₁ * evalWord g l₂ := by
-  induction l₁ with
-  | nil => simp [evalWord]
-  | cons i l ih => simp only [List.cons_append, evalWord, ih, mul_assoc]
-
-private theorem evalWord_singleton (i : Fin 6) : evalWord gensL [i] = gensL i := by
-  simp [evalWord]
-
-private theorem gensL_mem_refl36_all : ∀ i : Fin 6, gensL i ∈ refl36 := by
-  decide +kernel
-
 private theorem evalWord_conj_refl36 {t : Mat6} (ht : t ∈ refl36) (w : List (Fin 6)) :
     evalWord gensL w * t * evalWord gensL w.reverse ∈ refl36 := by
   induction w with
@@ -42,21 +30,7 @@ private theorem evalWord_conj_refl36 {t : Mat6} (ht : t ∈ refl36) (w : List (F
         rw [show evalWord gensL (i :: w) = gensL i * evalWord gensL w from rfl]
         ac_rfl
       rw [heq]
-      exact refl36_conj_mem (gensL_mem_refl36_all i) ih
-
-private theorem gensL_mulVec_single5 (i : Fin 6) :
-    (gensL i).mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  revert i
-  decide +kernel
-
-private theorem closureL_mulVec_single5 {g : Mat6} (hg : g ∈ closureL) :
-    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
-  induction hg using Submonoid.closure_induction with
-  | mem g hg =>
-      obtain ⟨i, rfl⟩ := hg
-      exact gensL_mulVec_single5 i
-  | one => exact Matrix.one_mulVec _
-  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
+      exact refl36_conj_mem_private (gensL_mem_refl36 i) ih
 
 private theorem actsAs_conj_of_coord {Bs : Subgroup G} {ι ι' : Additive ↥Bs ≃+ Vec6}
     {k k' : Mat6}
@@ -152,7 +126,7 @@ theorem ggE6Dep_standardPosition {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs)
     obtain ⟨hbU, hbC⟩ := Finset.mem_filter.mp hb
     refine Finset.mem_filter.mpr ⟨?_, ?_⟩
     · rw [reflFix, Finset.mem_filter] at haU hbU ⊢
-      exact ⟨refl36_conj_mem haU.1 hbU.1, by
+      exact ⟨refl36_conj_mem_private haU.1 hbU.1, by
         rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, haU.2, hbU.2, haU.2]⟩
     · exact Submonoid.mul_mem _ (Submonoid.mul_mem _ haC hbC) haC
   have hTS : T ⊆ S₀ := by
@@ -176,17 +150,17 @@ theorem ggE6Dep_standardPosition {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs)
   set k₀' : Mat6 := evalWord gensL w₀.reverse with hk₀'
   have hk0_mem : k₀ ∈ closureL := by
     rw [hk₀]
-    exact evalWord_gensL_mem w₀
+    exact evalWord_mem_closureL w₀
   have hk0k0' : k₀ * k₀' = 1 := by
     rw [hk₀, hk₀']
-    exact (evalWord_gensL_mul_reverse w₀).1
+    exact (evalWord_reverse_both w₀).1
   have hk0'k0 : k₀' * k₀ = 1 := by
     rw [hk₀', hk₀]
-    exact (evalWord_gensL_mul_reverse w₀).2
+    exact (evalWord_reverse_both w₀).2
   have hk0_v : k₀.mulVec v = xs := by
     rw [hk₀, hw₀, evalWord_append, ← Matrix.mulVec_mulVec]
     have hA1rev : (evalWord gensL w₁.reverse).mulVec v = hB := by
-      rw [← hw₁, Matrix.mulVec_mulVec, (evalWord_gensL_mul_reverse w₁).2, Matrix.one_mulVec]
+      rw [← hw₁, Matrix.mulVec_mulVec, (evalWord_reverse_both w₁).2, Matrix.one_mulVec]
     rw [hA1rev, hw₂]
   have hk0'_xs : k₀'.mulVec xs = v := by
     rw [← hk0_v, Matrix.mulVec_mulVec, hk0'k0, Matrix.one_mulVec]
@@ -194,7 +168,7 @@ theorem ggE6Dep_standardPosition {Bs L : Subgroup G} {x y : G} (hxBs : x ∈ Bs)
   have hxx_eq : (xx : Vec6) = Pi.single 5 (1 : ZMod 3) := by decide +kernel
   have hι_y : ι' (Additive.ofMul (⟨y, hyBs⟩ : ↥Bs)) = xs + c₀ • xx := by
     rw [hι'b ⟨y, hyBs⟩, hw_eq, Matrix.mulVec_add, Matrix.mulVec_smul, hk0_v,
-      closureL_mulVec_single5 hk0_mem, hxx_eq]
+      closureL_fix_x hk0_mem, hxx_eq]
   have haux : ∀ m ∈ Submonoid.closure (T : Set Mat6),
       ∃ φ ∈ Subgroup.closure (Set.range fun l : {l : Λ // l ≠ b} => ρ l),
         ActsAs ι φ m := by

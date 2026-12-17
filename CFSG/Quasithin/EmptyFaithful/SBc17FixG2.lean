@@ -22,10 +22,10 @@ theorem lines_data (hdec : IsDecP T M H p H₀ H₁ H₂ t) :
       oTwoUpper (oTwoUpper H₂) = oTwoUpper H₂) :=
   ⟨⟨oTwoUpper_mono (hdec.le₁.trans hdec.le), fun _ hx =>
       le_normalizer_oTwoUpper H₁ (hdec.Q₁ ((SBc16.mem_pCoreOf_oTwoUpper_iff H).mp hx).2),
-      oTwoUpper_idem_P H₁⟩,
+      S15221.oTwoUpper_idem_eq H₁⟩,
     ⟨oTwoUpper_mono (hdec.le₂.trans hdec.le), fun _ hx =>
       le_normalizer_oTwoUpper H₂ (hdec.Q₂ ((SBc16.mem_pCoreOf_oTwoUpper_iff H).mp hx).2),
-      oTwoUpper_idem_P H₂⟩⟩
+      S15221.oTwoUpper_idem_eq H₂⟩⟩
 
 theorem gap3Fix_of_noFive (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
     (hred : IsRedCE T M H PQ p) (hdec : IsDecP T M H p H₀ H₁ H₂ t)

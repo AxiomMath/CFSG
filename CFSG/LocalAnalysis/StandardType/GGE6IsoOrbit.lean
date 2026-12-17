@@ -233,10 +233,6 @@ private theorem isoNorm_adAct (u : WeylGroup Tag.E6) {x : Fin Tag.E6.rank → ZM
   rw [← adWord_eq_adAct]
   exact isoNorm_adWord ω (mem_hypE6.1 hx)
 
-private theorem adAct_zero (u : WeylGroup Tag.E6) : adAct Tag.E6 3 u 0 = 0 := by
-  funext i
-  simp [adAct]
-
 private theorem adAct_ne_zero (u : WeylGroup Tag.E6) {x : Fin Tag.E6.rank → ZMod 3} (hx : x ≠ 0) :
     adAct Tag.E6 3 u x ≠ 0 := by
   intro h

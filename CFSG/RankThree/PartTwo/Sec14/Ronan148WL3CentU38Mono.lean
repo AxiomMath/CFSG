@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK432L3HardMat
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem mk_frob_diag_eq {σ : K ≃+* K} {N : ℕ} (hN : N = 4 ∨ N = 16) (hσ 
   have hσρ : Units.map (σ : K →* K) ρ = ρ ^ N := Units.ext (by
     rw [Units.coe_map, Units.val_pow_eq_pow_val]
     exact hσ _)
-  rw [frobGL_diagUnits, map_inv, map_mul, hσρ, RonanK432.L3Hard.mk_diagUnits_eq_iff]
+  rw [Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, map_inv, map_mul, hσρ, RonanK432.L3Hard.mk_diagUnits_eq_iff]
   refine ⟨ρ * (ρ ^ N)⁻¹, by group, by group, ?_⟩
   rcases hN with rfl | rfl
   · calc (ρ ^ 4 * ρ ^ 4)⁻¹ * (ρ * (ρ ^ 4)⁻¹) = (ρ * ρ)⁻¹ * (ρ ^ 9)⁻¹ := by group
@@ -135,16 +136,16 @@ theorem CentConfig.false_of_field_diag (hK : PiField false 2 3 K)
     rw [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, he₀d, hw,
       ← map_inv, ← map_mul, ← map_mul, Sec12.KS128Move.diagUnits_comm, mul_inv_cancel_right])
   have hw2 : γ w = w := Subtype.ext (by
-    rw [hwdef, hγ, coe_projOf, frobGL_diagUnits, Sec12.KS128Move.diagUnits_comm,
-      mul_inv_cancel_right, ← frobGL_diagUnits]
+    rw [hwdef, hγ, coe_projOf, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, Sec12.KS128Move.diagUnits_comm,
+      mul_inv_cancel_right, ← Sec15.F153L3K.FusTor.frobGL_diagUnits_fus]
     exact mk_frob_diag_eq hN hσ hρ9)
   have hfix : ∀ x, α x w = w := fun x => fixed_of_mem_sup hw1 hw2 (hgen x)
   have hw3 : w ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hw, ← map_pow, htdef, Sec12.KS128Move.diagUnits_pow]
+    rw [Subgroup.coe_pow, hw, ← map_pow, htdef, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
     apply ProjGenLinGroup.mk_eq_one.mpr
     rw [GeneralLinearGroup.center_eq_range_scalar]
     refine ⟨ρ ^ 3, ?_⟩
-    rw [Sec12.KS128Move.scalar_eq_diagUnits]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
     congr 1
     calc ρ ^ 3 = (ρ * ρ)⁻¹ ^ 3 * ρ ^ 9 := by group
       _ = (ρ * ρ)⁻¹ ^ 3 := by rw [hρ9, mul_one])
@@ -171,7 +172,7 @@ theorem CentConfig.false_of_field_diag (hK : PiField false 2 3 K)
     have h0 : τ * (τ - 1) = 0 := by linear_combination -this
     exact sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left hτ0)
   · have h' := congrArg Subtype.val h
-    rw [hw, Subgroup.coe_inv, he₀d, ← map_inv, Sec12.KS128Move.diagUnits_inv] at h'
+    rw [hw, Subgroup.coe_inv, he₀d, ← map_inv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv] at h'
     obtain ⟨u, h1, h2, -⟩ := (RonanK432.L3Hard.mk_diagUnits_eq_iff _ _ _ _ _ _).mp h'
     apply hτ1
     have h12 : (Units.mk0 τ hτ0)⁻¹ = (Units.mk0 τ hτ0 ^ 2)⁻¹ := h1.symm.trans h2
@@ -283,7 +284,7 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
         (d₂ * d₁ ^ N * d₀ ^ (N ^ 2)) := by
     have hsq : ∀ u : Kˣ, (u ^ N) ^ N = u ^ (N ^ 2) := fun u => by rw [← pow_mul, sq]
     rw [hg]
-    simp only [map_mul, frobGL_cycThree, frobGL_diagUnits, hσu, hsq]
+    simp only [map_mul, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, hσu, hsq]
     calc diagUnits d₀ d₁ d₂ * cycThree * (diagUnits (d₀ ^ N) (d₁ ^ N) (d₂ ^ N) * cycThree) *
           (diagUnits (d₀ ^ (N ^ 2)) (d₁ ^ (N ^ 2)) (d₂ ^ (N ^ 2)) * cycThree) =
         diagUnits d₀ d₁ d₂ * (cycThree * diagUnits (d₀ ^ N) (d₁ ^ N) (d₂ ^ N) * cycThree⁻¹) *
@@ -291,10 +292,10 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
             cycThree⁻¹) * cycThree⁻¹) * cycThree ^ 3 := by group
       _ = _ := by
         rw [cycThree_conj_diagUnits, cycThree_conj_diagUnits, cycThree_conj_diagUnits,
-          RonanK432.L3Hard.cycThree_cube, mul_one, diagUnits_mul, diagUnits_mul]
+          Sec13.RonanItem137PGL.cycThree_cube, mul_one, diagUnits_mul, diagUnits_mul]
   rw [hNm] at hNsc
   obtain ⟨μ, hμ⟩ := hNsc
-  rw [Sec12.KS128Move.scalar_eq_diagUnits, Sec12.KS128Move.diagUnits_eq_iff] at hμ
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, Sec12.KS128Move.diagUnits_eq_iff] at hμ
   have hR : d₁ * d₀ ^ N * d₂ ^ (N ^ 2) = d₂ * d₁ ^ N * d₀ ^ (N ^ 2) := hμ.2.1.symm.trans hμ.2.2
   have hR' : (d₁ : K) * (d₀ : K) ^ N * (d₂ : K) ^ (N ^ 2) =
       (d₂ : K) * (d₁ : K) ^ N * (d₀ : K) ^ (N ^ 2) := by
@@ -309,13 +310,13 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
     have : (x ^ N) ^ 9 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hx9, one_pow]
     rw [hy, mul_pow, mul_pow, this, h1, inv_pow, h0, inv_one, mul_one, mul_one]
   have hkey : g * frobGL σ (diagUnits x y 1 * cycThree) * g⁻¹ = diagUnits x y 1 * cycThree := by
-    rw [map_mul, frobGL_cycThree, frobGL_diagUnits, hσu, hσu, map_one, hg]
+    rw [map_mul, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, hσu, hσu, map_one, hg]
     calc diagUnits d₀ d₁ d₂ * cycThree * (diagUnits (x ^ N) (y ^ N) 1 * cycThree) *
           (diagUnits d₀ d₁ d₂ * cycThree)⁻¹ =
         diagUnits d₀ d₁ d₂ * (cycThree * diagUnits (x ^ N) (y ^ N) 1 * cycThree⁻¹) *
           (cycThree * (diagUnits d₀ d₁ d₂)⁻¹ * cycThree⁻¹) * cycThree := by group
       _ = diagUnits (d₀ * 1 * d₂⁻¹) (d₁ * x ^ N * d₀⁻¹) (d₂ * y ^ N * d₁⁻¹) * cycThree := by
-        rw [cycThree_conj_diagUnits, Sec12.KS128Move.diagUnits_inv, cycThree_conj_diagUnits,
+        rw [cycThree_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, cycThree_conj_diagUnits,
           diagUnits_mul, diagUnits_mul]
       _ = diagUnits x y 1 * cycThree := by
         congr 1
@@ -364,7 +365,7 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
         (x : K) * (y : K) := by
       rw [coe_diagUnits, det_diagonal, Fin.prod_univ_three]
       simp
-    rw [hs₀def, Units.val_mul, Units.val_mul, det_mul, det_mul, det_scalar, hdt, hdc, mul_one,
+    rw [hs₀def, Units.val_mul, Units.val_mul, det_mul, det_mul, det_scalar_val, hdt, hdc, mul_one,
       ← Units.val_pow_eq_pow_val, hlam3, ← Units.val_mul, ← Units.val_mul, inv_mul_cancel,
       Units.val_one]
   set w : projImage (slPi false 3 (2 ^ 3) K) := projOf _ ⟨s₀, hs₀⟩ with hwdef
@@ -386,7 +387,7 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
       calc diagTau hτ * (diagUnits x y 1 * cycThree) * (diagTau hτ)⁻¹ =
           (diagTau hτ * diagUnits x y 1) * cycThree * (diagTau hτ)⁻¹ := by group
         _ = diagUnits x y 1 * (diagTau hτ * cycThree * (diagTau hτ)⁻¹) := by rw [hdt]; group
-        _ = _ := by rw [diagTau_conj_cycThree hτ hτ0, ← mul_assoc, hsc, mul_assoc]
+        _ = _ := by rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagTau_conj_cycThree hτ hτ0, ← mul_assoc, hsc, mul_assoc]
     rw [this, map_mul, ProjGenLinGroup.mk_scalar, one_mul])
   have hw2 : γ w = w := by
     have hγs : (γ w : ProjGenLinGroup (Fin 3) K) = pmk (g * frobGL σ s₀ * g⁻¹) := hγ s₀ hs₀
@@ -406,10 +407,10 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
     apply ProjGenLinGroup.mk_eq_one.mpr
     rw [GeneralLinearGroup.center_eq_range_scalar]
     refine ⟨x * y, ?_⟩
-    rw [Sec12.KS128Move.scalar_eq_diagUnits]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
     calc diagUnits (x * y) (x * y) (x * y) =
         diagUnits x y 1 * diagUnits 1 x y * diagUnits y 1 x * cycThree ^ 3 := by
-          rw [RonanK432.L3Hard.cycThree_cube, mul_one, diagUnits_mul, diagUnits_mul]
+          rw [Sec13.RonanItem137PGL.cycThree_cube, mul_one, diagUnits_mul, diagUnits_mul]
           exact Sec12.KS128Move.diagUnits_eq_iff.mpr ⟨by rw [mul_one], by rw [mul_one, mul_comm],
             by rw [one_mul, mul_comm]⟩
       _ = diagUnits x y 1 * (cycThree * diagUnits x y 1 * cycThree⁻¹) *
@@ -432,7 +433,7 @@ theorem CentConfig.false_of_field_mono (hK : PiField false 2 3 K)
     rw [hw, he₀d] at h'
     exact mk_monomial_ne_mk_diagUnits x y 1 _ _ _ h'
   · have h' := congrArg Subtype.val h
-    rw [hw, Subgroup.coe_inv, he₀d, ← map_inv, Sec12.KS128Move.diagUnits_inv] at h'
+    rw [hw, Subgroup.coe_inv, he₀d, ← map_inv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv] at h'
     exact mk_monomial_ne_mk_diagUnits x y 1 _ _ _ h'
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148W

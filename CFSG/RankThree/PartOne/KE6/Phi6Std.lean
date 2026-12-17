@@ -25,7 +25,7 @@ theorem entrywise_canonicalRep' (ς : Ω →+* Ω) (hς : Function.Bijective ς)
 
 theorem entrywise_mem_adjointGroup' (ς : Ω →+* Ω) {x : ModGL Tag.E6 Ω}
     (hx : x ∈ adjointGroup Tag.E6 Ω) : Units.map (entrywiseHom ς) x ∈ adjointGroup Tag.E6 Ω := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   exact baseChangeGL_mem_adjointGroup ς hx
 
 theorem diagL_mem_adjointGroup [Algebra K Ω] [IsAlgClosed Ω] (a : Fin Tag.E6.rank → Kˣ) :

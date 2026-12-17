@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5Models
 public import CFSG.GH74.Uniqueness.SU.SU5Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -98,7 +101,7 @@ theorem isE4_unique (E : Subgroup L34Syl) (hE : IsE 4 E) : E = A ∨ E = B := by
   have hE' := isElemAbelian_iff.1 hE.1
   have h : ∀ e ∈ E, e ∈ A ∨ e ∈ B := fun e he =>
     mem_A_or_B_of_sq (by rw [← pow_two]; exact hE'.2 e he)
-  rcases le_or_le_of_subset_union h with h1 | h1
+  rcases le_or_le_of_forall_mem_or h with h1 | h1
   · left; exact Subgroup.eq_of_le_of_card_ge h1 (by rw [card_A, hE.2]; norm_num)
   · right; exact Subgroup.eq_of_le_of_card_ge h1 (by rw [card_B, hE.2]; norm_num)
 
@@ -106,7 +109,7 @@ theorem card_le_16 (E : Subgroup L34Syl) (hE : Open.IsElemAbelian 2 E) : Nat.car
   have hE' := isElemAbelian_iff.1 hE
   have h : ∀ e ∈ E, e ∈ A ∨ e ∈ B := fun e he =>
     mem_A_or_B_of_sq (by rw [← pow_two]; exact hE'.2 e he)
-  rcases le_or_le_of_subset_union h with h1 | h1
+  rcases le_or_le_of_forall_mem_or h with h1 | h1
   · exact (Subgroup.card_le_of_le h1).trans card_A.le
   · exact (Subgroup.card_le_of_le h1).trans card_B.le
 
@@ -179,7 +182,7 @@ theorem L34Syl.facts_map {f : L34Syl →* G} (hf : Function.Injective f) :
   · rw [← Subgroup.map_sup, L34Syl.A_sup_B, Subgroup.map_top]
   · rw [← Subgroup.map_inf_eq _ _ f hf, L34Syl.A_inf_B, hrange, Zc_map hf, L34Syl.Zc_top]
   · rw [hrange, Zc_map hf, L34Syl.Zc_top]; exact (isE_map hf).2 L34Syl.isE_U
-  · rw [card_range_of_injective hf]; exact card_L34Syl
+  · rw [card_range_eq_of_injective hf]; exact card_L34Syl
   · rintro t ⟨m, rfl⟩ h1 h2
     have hm : m * m = 1 := hf (by rw [map_mul, map_one, ← pow_two]; exact h2)
     rcases L34Syl.mem_A_or_B_of_sq hm with h | h

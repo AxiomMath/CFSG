@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapGamma
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapDS
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,13 +20,6 @@ variable {X : Type} [Group X] [Finite X] {S : A7Base X} {F : S.Frame} {T₁ : Su
 
 namespace GapSuz
 
-omit [Finite X] in
-theorem mem_zpowers_of_sq {a x : X} (ha : a * a = 1) (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' n
-  · left; rw [hm, zpow_mul, zpow_two, ha, one_zpow]
-  · right; rw [hm, zpow_add, zpow_mul, zpow_two, ha, one_zpow, one_mul, zpow_one]
-
 @[expose] noncomputable def K0 (F : S.Frame) : Subgroup X := zpowers F.kF ⊔ zpowers S.t
 
 theorem mem_K0 {x : X} (hx : x ∈ K0 F) : x = 1 ∨ x = F.kF ∨ x = S.t ∨ x = S.t * F.kF := by
@@ -34,15 +28,15 @@ theorem mem_K0 {x : X} (hx : x ∈ K0 F) : x = 1 ∨ x = F.kF ∨ x = S.t ∨ x 
     rw [show S.t * F.kF = F.kF * S.t from
       (commute_of_mem_B t_mem_B (kF_mem_B F)), mul_inv_cancel_right]
   have hn : ∀ h ∈ zpowers F.kF, S.t * h * S.t⁻¹ ∈ zpowers F.kF := fun h hh => by
-    rcases GapSuz.mem_zpowers_of_sq hk2 hh with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hk2 hh with rfl | rfl
     · simp
     · rw [htk]; exact mem_zpowers _
   rcases mem_or_mem_of_mem_sup (by rw [t_mul_t]; exact one_mem _) hn hx with h | h
-  · rcases GapSuz.mem_zpowers_of_sq hk2 h with h | h
+  · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hk2 h with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   · have ht' : S.t⁻¹ = S.t := by rw [inv_eq_iff_mul_eq_one, t_mul_t]
-    rcases GapSuz.mem_zpowers_of_sq hk2 h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hk2 h with h | h
     · right; right; left
       rw [ht'] at h
       calc x = S.t * (S.t * x) := by rw [← mul_assoc, t_mul_t, one_mul]
@@ -118,7 +112,7 @@ variable {A} (Y : A.Syl)
 
 theorem Q_le_R : Y.Q ≤ Y.R := le_sup_left
 
-theorem t_mem_R : S.t ∈ Y.R := mem_sup_right (mem_zpowers _)
+theorem t_mem_R : S.t ∈ Y.R := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem VV_le_R : A.VV ≤ Y.R := (A.VV_le_AA.trans Y.AA_le_Q).trans Y.Q_le_R
 
@@ -247,7 +241,7 @@ theorem UU_ne_top : Y.UU ≠ ⊤ := by
 theorem centralizer_UU_le (hnc : ¬ SubConj F.E₁ F.E₂) :
     (⊤ : Subgroup Y.RV) ⊓ centralizer (Y.UU : Set Y.RV) ≤ Y.UU := by
   rintro g ⟨-, hg⟩
-  have htU : Y.pi Y.tR ∈ Y.UU := ⟨Y.tR, (mem_sup_right (mem_zpowers _) : S.t ∈ GapSuz.K0 F),
+  have htU : Y.pi Y.tR ∈ Y.UU := ⟨Y.tR, (Subgroup.mem_sup_right (mem_zpowers _) : S.t ∈ GapSuz.K0 F),
     rfl⟩
   have hgt := mem_centralizer_iff.mp hg _ htU
   obtain ⟨r, rfl⟩ := Y.pi_surjective g
@@ -269,7 +263,7 @@ theorem centralizer_UU_le (hnc : ¬ SubConj F.E₁ F.E₂) :
     have hmem : A.Φ ![0, 0, w 2] ∈ GapSuz.K0 F := by
       rcases hk with h | h <;> rw [h]
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
     refine ⟨⟨A.Φ ![0, 0, w 2], (Y.K0_le_R hmem)⟩, hmem, ?_⟩
     rw [pi_eq_iff]
     change (A.Φ ![0, 0, w 2])⁻¹ * (q : X) ∈ A.VV

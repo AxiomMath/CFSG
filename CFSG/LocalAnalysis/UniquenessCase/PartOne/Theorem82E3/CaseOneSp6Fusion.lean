@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneSp6Plane
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qs
 import CFSG.RankThree.PartOne.CTP.StrongPTransport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -156,7 +157,7 @@ theorem isSylowOf_top (h : Case811Sylow c)
     (hNP : Subgroup.normalizer (h.P : Set G) ≤ D.M) :
     CFSG.ABGLocalTools.IsSylowOf 3 h.P ⊤ := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22q_isSylowOf_top_of_normalizer h.sylow hNP
+  exact RankThreeUC.isSylowOf_top_of_normalizer_le h.sylow hNP
 
 end Case811Sylow
 

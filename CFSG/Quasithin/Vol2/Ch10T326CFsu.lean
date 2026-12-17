@@ -10,21 +10,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem map_centralizer_equiv (σ : G ≃* G) (X : Subgroup G) :
-    (Subgroup.centralizer (X : Set G)).map σ.toMonoidHom =
-      Subgroup.centralizer ((X.map σ.toMonoidHom : Subgroup G) : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    obtain ⟨w, hw, rfl⟩ := hz
-    have h1 := congrArg σ (h w hw)
-    simpa using h1
-  · intro h w hw
-    have h1 := h (σ.toMonoidHom w) ⟨w, hw, rfl⟩
-    apply σ.injective
-    simpa using h1
-
 theorem map_conjClosure (σ : G ≃* G) (Z H : Subgroup G) :
     (conjClosure Z H).map σ.toMonoidHom =
       conjClosure (Z.map σ.toMonoidHom) (H.map σ.toMonoidHom) := by

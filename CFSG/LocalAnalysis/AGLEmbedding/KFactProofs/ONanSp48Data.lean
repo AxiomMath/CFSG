@@ -19,24 +19,6 @@ section Injective
 
 variable {G H : Type*} [Group G] [Group H] {f : G →* H}
 
-theorem centerOf_map (hf : Function.Injective f) (X : Subgroup G) :
-    centerOf (X.map f) = (centerOf X).map f := by
-  ext z
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, hz⟩
-    refine ⟨x, ⟨hx, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩, rfl⟩
-    have := Subgroup.mem_centralizer_iff.1 hz (f y) ⟨y, hy, rfl⟩
-    apply hf
-    rw [map_mul, map_mul]
-    exact this
-  · rintro ⟨x, ⟨hx, hxc⟩, rfl⟩
-    refine ⟨⟨x, hx, rfl⟩, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 hxc y hy]
-
-theorem isElemAbelian_comap (hf : Function.Injective f) {E : Subgroup H} {p : ℕ}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap f) := CFSG.Open.IsElemAbelian.comap hE hf
-
 end Injective
 
 end KFactProofs.Sp48
@@ -59,7 +41,7 @@ theorem kFactSp48Data : KFactSp48Data := by
     let κ : Sp8 →* Y := K.subtype.comp eK.symm.toMonoidHom
     have hκ : Function.Injective κ := fun a b h => eK.symm.injective (Subtype.val_injective h)
     have hEκ : E ≤ κ.range := fun x hx => ⟨eK ⟨x, hTK (hET hx)⟩, by simp [κ]⟩
-    have hF : IsElemAbelian 3 (E.comap κ) := isElemAbelian_comap hκ hE
+    have hF : IsElemAbelian 3 (E.comap κ) := KFactProofs.Sp48.isElemAbelian_comap_of_inj hκ hE
     have h9 := elem_le_nine L hcardS _ hF
     have hc : Nat.card (E.comap κ) = Nat.card E := by
       conv_rhs => rw [← Subgroup.map_comap_eq_self hEκ]

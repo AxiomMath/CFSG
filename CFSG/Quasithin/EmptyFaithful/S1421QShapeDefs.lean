@@ -28,3 +28,19 @@ structure Shape1428 (T H K1 : Subgroup G) : Prop where
     (oTwoUpper H ∈ cComp H ∧ K1 < oTwoUpper H ∧ ShapeL3Sp4 T K1 (oTwoUpper H))
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+
+public theorem _root_.CFSG.Quasithin.QEx.isPerfect_oTwoQuot_of_commutator_eq {G : Type} [Group G] {L : Subgroup G} (hperf : ⁅L, L⁆ = L) :
+    Group.IsPerfect (OTwoQuot L) := by
+  have hL : Group.IsPerfect ↥L := by
+    refine ⟨?_⟩
+    rw [commutator_def]
+    apply Subgroup.map_injective L.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hperf]
+  exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥L))
+    (QuotientGroup.mk'_surjective _)
+
+end CFSG.Quasithin

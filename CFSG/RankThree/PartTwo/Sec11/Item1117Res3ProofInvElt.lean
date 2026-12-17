@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -37,18 +39,6 @@ open CFSG.RankThree.PartTwo.Sec4
 namespace Item1117Res3Proof
 
 section Generic
-
-theorem pow_conj_eq_of_conj_eq {G : Type*} [Group G] {w c u : G} (hwc : w * c * w⁻¹ = u * c)
-    (hwu : w * u = u * w) (k : ℕ) : w ^ k * c * (w ^ k)⁻¹ = u ^ k * c := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hwu' : Commute w (u ^ k) := (Commute.pow_right hwu k)
-    calc w ^ (k + 1) * c * (w ^ (k + 1))⁻¹ = w * (w ^ k * c * (w ^ k)⁻¹) * w⁻¹ := by
-          rw [pow_succ']; group
-      _ = w * u ^ k * w⁻¹ * (w * c * w⁻¹) := by rw [ih]; group
-      _ = u ^ k * (u * c) := by rw [hwc, hwu'.eq, mul_inv_cancel_right]
-      _ = u ^ (k + 1) * c := by rw [pow_succ, mul_assoc]
 
 end Generic
 
@@ -125,7 +115,7 @@ theorem exists_orderOf_eq_three_of_lift (h117 : Item117) (h : Sec11Data G A c L 
     have hu₀1 : u₀ ≠ 1 := by
       intro h1
       apply h.g_not_mem
-      apply Sec10.mem_normalizer_zpowers_of_conj_mem
+      apply mem_normalizer_zpowers
       have : g * c * g⁻¹ = c := by
         calc g * c * g⁻¹ = u₀ * c := by rw [hu₀]; group
           _ = c := by rw [h1, one_mul]
@@ -190,7 +180,7 @@ theorem exists_orderOf_eq_three_of_family (h45 : Sec4.Item4_5) (h117 : Item117)
   have hdpow : ∀ n : ℤ, π ⟨d ^ n, Y.zpow_mem hdY n⟩ = 1 → d ^ n = 1 := by
     intro n h1
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (by
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by
       apply Subtype.ext
       simp only [pow_one, SubgroupClass.coe_pow, Subgroup.coe_one]
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3, one_zpow])
@@ -234,7 +224,7 @@ theorem exists_orderOf_eq_three_of_family (h45 : Sec4.Item4_5) (h117 : Item117)
   have hcomm' : gb * z * gb⁻¹ * z⁻¹ = v ^ j := by
     have h1 : MulAut.conj ((v ^ j)⁻¹ * (gb * z * gb⁻¹ * z⁻¹)) = 1 := by
       rw [map_mul, map_inv, hcomm, inv_mul_cancel]
-    have h2 := Sec12.mem_center_of_conj_eq_one h1
+    have h2 := mem_center_of_conj_eq_one h1
     rw [hcen, Subgroup.mem_bot] at h2
     calc gb * z * gb⁻¹ * z⁻¹ = v ^ j * ((v ^ j)⁻¹ * (gb * z * gb⁻¹ * z⁻¹)) := by group
       _ = v ^ j := by rw [h2, mul_one]
@@ -249,7 +239,7 @@ theorem exists_orderOf_eq_three_of_family (h45 : Sec4.Item4_5) (h117 : Item117)
       rfl
     have h4 := hdpow j h3
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have : g * c * g⁻¹ = c := by
       calc g * c * g⁻¹ = g * c * g⁻¹ * c⁻¹ * c := by group
         _ = c := by rw [← hj, h4, one_mul]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.SylowPermute
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaCoreFree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NormalizerTransitive
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -143,7 +144,7 @@ theorem exists_conj_eq_of_escape (hOnly : D2OnlyL34At P M) {N X : Subgroup G}
     rw [hK₀c] at hmul
     have hidx0 : K₀.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h2 : (K₀.index * 20160).factorization 3 = 2 := by rw [hmul, hfac]
-    rw [Nat.factorization_mul hidx0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hidx0 (by norm_num), add_apply,
       factorization_20160_three] at h2
     have h1 := (Nat.prime_three.dvd_iff_one_le_factorization hidx0).mp h3
     omega
@@ -192,10 +193,10 @@ theorem exists_conj_eq_of_escape (hOnly : D2OnlyL34At P M) {N X : Subgroup G}
   ·
     have hn : c * g ∈ Subgroup.normalizer (X : Set G) := by
       apply mem_normalizer_of_map_conj_eq_self
-      rw [map_conj_mul', hcX]
+      rw [swap_map_conj_mul, hcX]
     exact hNX hn
   · apply mem_normalizer_of_map_conj_eq_self
-    rw [map_conj_mul', hcX]
+    rw [swap_map_conj_mul, hcX]
   · have hcy : c * y = y * c := Subgroup.mem_centralizer_singleton_iff.mp hcσ.2
     calc c * g * x * (c * g)⁻¹ = c * (g * x * g⁻¹) * c⁻¹ := by group
       _ = c * y * c⁻¹ := by rw [hg]

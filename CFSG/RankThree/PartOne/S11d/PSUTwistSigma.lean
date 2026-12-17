@@ -46,7 +46,7 @@ theorem TwistSetup.finrank_range_eq_one [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p
       have h3 := congrFun h1 0
       simpa using h3
     have hdet : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = c ^ 3 := by
-      rw [← LinearMap.det_toLin' ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)]
+      rw [← Matrix.det_mulVecLin ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)]
       change LinearMap.det (linOf (A : GL (Fin 3) K)) = _
       rw [hAc1, LinearMap.det_smul, LinearMap.det_id, mul_one, Module.finrank_fin_fun]
     have hdet1 : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
@@ -130,8 +130,9 @@ theorem TwistSetup.sigma_eq [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p) (hAp : A ^
       calc (c * c) • (u * u) - (c * (1 + ν)) • (c • u) + (c ^ 2 * ν) • (1 : Module.End K _)
           = c ^ 2 • (u * u - (1 + ν) • u + ν • (1 : Module.End K _)) := by module
         _ = 0 := by rw [hu2, smul_zero]
-    rw [map_zero, map_add, map_sub, Matrix.toLin'_mul, map_smul, map_smul, Matrix.toLin'_one,
-      hMlin]
+    rw [map_zero, map_add, map_sub, map_smul, map_smul,
+      Matrix.toLin'_apply' (1 : Matrix (Fin 3) (Fin 3) K), Matrix.mulVecLin_one,
+      Matrix.toLin'_apply' (M * M), Matrix.mulVecLin_mul, ← Matrix.toLin'_apply' M, hMlin]
     rw [Module.End.mul_eq_comp, Module.End.one_eq_id] at hT
     exact hT
   have hMσ : M.map σ = M := by
@@ -162,7 +163,7 @@ theorem TwistSetup.sigma_eq [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p) (hAp : A ^
     intro d hd
     have hfr := S.finrank_range_eq_one hp hp5 hAp hA1
     have hd' : c • u = d • (LinearMap.id : Module.End K (Fin 3 → K)) := by
-      rw [← hMlin, hd, map_smul, Matrix.toLin'_one]
+      rw [← hMlin, hd, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     have hu : u = (c⁻¹ * d) • (LinearMap.id : Module.End K (Fin 3 → K)) := by
       calc u = c⁻¹ • (c • u) := (inv_smul_smul₀ hc0 u).symm
         _ = (c⁻¹ * d) • LinearMap.id := by rw [hd', smul_smul]

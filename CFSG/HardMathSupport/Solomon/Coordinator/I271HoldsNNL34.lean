@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsNN
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL34
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KEvenSLTwo
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem nnExc_slThreeFour : NNExc (fun _ _ K => IsSLThreeFour ↥K) := by
   set A : Subgroup X := B ⊓ Subgroup.normalizer (K : Set X) with hA
   have hAB : A ≤ B := inf_le_left
   have hAN : A ≤ Subgroup.normalizer (K : Set X) := inf_le_right
-  have hAel : IsElemAbelian 3 A := elem_mono hBel hAB
+  have hAel : IsElemAbelian 3 A := IsElemAbelian.mono hBel hAB
   have hOK : GLAPPrimeCore 3 ↥K = ⊥ := i271h_primeCore_eq_bot hH.core hH.comp
   have hOKof : GLAPPrimeCoreOf 3 K = ⊥ := i271h_primeCoreOf_eq_bot hH.core hH.comp
   have hbar : IsLThreeFour (↥K ⧸ GLAPPrimeCore 3 ↥K) ∨
@@ -31,7 +33,7 @@ theorem nnExc_slThreeFour : NNExc (fun _ _ K => IsSLThreeFour ↥K) := by
     right
     let e : ↥K ≃* (↥K ⧸ GLAPPrimeCore 3 ↥K) :=
       (QuotientGroup.quotientBot (G := ↥K)).symm.trans (QuotientGroup.quotientMulEquivOfEq hOK.symm)
-    exact i271h_isSLThreeFour_of_mulEquiv e hSL
+    exact MovingAround.sec9_isSLThreeFour_of_mulEquiv e hSL
   have hmain := input23_20_proved X ⊤ K A hH.comp hbar le_top hAel hAN
   rcases hmain with h | ⟨hinn, hrel⟩
   ·
@@ -41,7 +43,7 @@ theorem nnExc_slThreeFour : NNExc (fun _ _ K => IsSLThreeFour ↥K) := by
       have hCA : B ⊓ Subgroup.centralizer (K : Set X) ≤ A :=
         inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _)
       have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) :=
-        elem_mono hBel inf_le_left
+        IsElemAbelian.mono hBel inf_le_left
       obtain ⟨j, hj⟩ := exists_card_eq_pow hCel
       have hj1 : 1 ≤ j := by
         by_contra h0
@@ -56,7 +58,7 @@ theorem nnExc_slThreeFour : NNExc (fun _ _ K => IsSLThreeFour ↥K) := by
       refine iSup₂_le fun E hE => ?_
       have hE3 : CFSG.Open.pRank 3 A - 1 ≤ CFSG.Open.pRank 3 E := by
         have := hE.2
-        rw [i271h_pRank_coe, i271h_pRank_coe] at this
+        rw [SectionRank.pRank_coe_eq_openPRank, SectionRank.pRank_coe_eq_openPRank] at this
         exact this
       refine sup_le ?_ ?_
       · exact (Subgroup.map_subtype_le _).trans (i224_le_gammaPrimeIn hE.1 hE3)
@@ -85,7 +87,7 @@ theorem nnExc_slThreeFour : NNExc (fun _ _ K => IsSLThreeFour ↥K) := by
       calc y * (k⁻¹ * b) = k⁻¹ * (k * y * k⁻¹) * b := by group
         _ = k⁻¹ * (b * y * b⁻¹) * b := by rw [h2]
         _ = k⁻¹ * b * y := by group
-    exact ⟨EvenSL.isLThreeFour_quot_center_of_isSLThreeFour hSL, h4, hAut9, hInn⟩
+    exact ⟨MovingAround.Sec13c.isLThreeFour_quotient_center_of_SL hSL, h4, hAut9, hInn⟩
 
 end Main
 

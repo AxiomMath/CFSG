@@ -17,6 +17,8 @@ public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.Quasithin.Recognition.F112Crit.APrime.Config
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -62,16 +64,16 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
     have hprime : ((pCoreOf 2 G₁).relIndex M).Prime := by
       rw [hM.relIndex]
       exact Nat.prime_three
-    obtain ⟨x, hxK, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hK
+    obtain ⟨x, hxK, hxQ⟩ := _root_.exists_mem_notMem_of_lt hK
     exact le_antisymm hKM
-      (CFSG.GroupTheory.SmallFixedTwoGroup.le_of_relIndex_prime hK.le hKM hprime hxK hxQ)
+      (le_of_relIndex_prime hK.le hKM hprime hxK hxQ)
   have hmin : MinParabolic M (pCoreOf 2 G₁) (pCoreOf 2 G₁) :=
     CFSG.Quasithin.EmptyFaithfulMultiple.L15412.minParabolic_of_isMaxSubgroupIn
       hM.isSylowTwoOf hM.not_le_normalizer hmax
   have hU : M ∈ uFamHat M (pCoreOf 2 G₁) := CFSG.Quasithin.C126.mem_uFamHat_self hmin
   obtain ⟨a, ha⟩ := hM.card
   have hsolvM : Group.IsSolvable ↥M :=
-    CFSG.Quasithin.F6.isSolvable_of_card_eq_two_pow_mul_three (Y := M) ha
+    zb_isSolvable_of_card (Y := M) ha
   have hSQ : IsSQTKTC M :=
     CFSG.Quasithin.C116Bridge.isSQTKTC_of_isSQTKIn
       (CFSG.Quasithin.F6.isSQTKIn_of_card_eq_two_pow_mul_three (Y := M) ha)
@@ -89,14 +91,14 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
   have hC2char : ((C₂ (pCoreOf 2 G₁)).subgroupOf (baum (pCoreOf 2 G₁))).Characteristic :=
     hpair.2.2.2.2.2.1
   have hC1leQ : C₁ (pCoreOf 2 G₁) ≤ pCoreOf 2 G₁ :=
-    hC1Z.trans (C1GN.omegaOneCenterOf_le_self _)
+    hC1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hQ1centC1 : pCoreOf 2 G₁ ≤
       Subgroup.centralizer (C₁ (pCoreOf 2 G₁) : Set G) := by
     intro q hq
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     have hcz : c ∈ centerOf (pCoreOf 2 G₁) :=
-      C1GN.omegaOneCenterOf_le_centerOf _ (hC1Z hc)
+      RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hC1Z hc)
     exact (Subgroup.mem_centralizer_iff.mp hcz.2 q hq).symm
   have hNQ1C2 : Subgroup.normalizer (pCoreOf 2 G₁ : Set G) ≤
       Subgroup.normalizer (C₂ (pCoreOf 2 G₁) : Set G) :=
@@ -278,7 +280,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
       have hprime : ((blockQ K).relIndex K).Prime := by
         rw [hrelK]
         exact Nat.prime_three
-      exact CFSG.GroupTheory.SmallFixedTwoGroup.le_of_relIndex_prime le_sup_left
+      exact le_of_relIndex_prime le_sup_left
         (sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 K) (Subgroup.zpowers_le.mpr hzK))
         hprime (Subgroup.mem_sup_right (Subgroup.mem_zpowers z)) hznotQ
     have hKeq : K = blockQ K ⊔ Subgroup.zpowers z :=
@@ -359,7 +361,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
   have hKleO2 : K ≤ twoResidual M :=
     CFSG.Quasithin.C126.le_twoResidual_of_short hKleM hKshort
   have hO2leK : twoResidual M ≤ K :=
-    CFSG.Quasithin.RonanE111.twoResidual_le_of_le_sup_two hQ1N_K hQ1_2 hMle
+    LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteen.twoResidual_le_of_le_sup_two hQ1N_K hQ1_2 hMle
   have hKtwoRes : K = twoResidual M := le_antisymm hKleO2 hO2leK
   have hG2N_K : G₂ ≤ Subgroup.normalizer (K : Set G) := by
     rw [hKtwoRes]
@@ -384,7 +386,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
     rw [← hWU]
     rfl
   have hZbot' : blockZ K = ⊥ :=
-    CFSG.Quasithin.H13.VolI.blockZ_eq_bot_of_alt3 hKshort hKalt
+    L246C127.Deg.blockZ_eq_bot_of_alt3 hKshort hKalt
   have hWleD : blockU K ≤ D := by
     rw [← hDM, ← hKMsup, hD1]
     exact le_sup_left
@@ -482,7 +484,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
       exact Nat.prime_three
     refine le_antisymm ?_ (sup_le (by rw [hWQ]; exact
       CFSG.LieType.BorelTits.pCoreOf_le 2 K) (Subgroup.zpowers_le.mpr hrK))
-    exact CFSG.GroupTheory.SmallFixedTwoGroup.le_of_relIndex_prime le_sup_left
+    exact le_of_relIndex_prime le_sup_left
       (sup_le (by rw [hWQ]; exact CFSG.LieType.BorelTits.pCoreOf_le 2 K)
         (Subgroup.zpowers_le.mpr hrK))
       hprime (Subgroup.mem_sup_right (Subgroup.mem_zpowers r)) hrnotW
@@ -561,7 +563,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
           exact hne (Subgroup.eq_of_le_of_card_ge hCWle (le_of_eq hcard.symm))
         rwa [hWcard] at hcardlt
       have : Nontrivial ↥CW := by
-        obtain ⟨x, hx, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hCW_ne_bot
+        obtain ⟨x, hx, hx1⟩ := CFSG.exists_ne_one_of_ne_bot hCW_ne_bot
         exact ⟨⟨⟨x, hx⟩, ⟨1, CW.one_mem⟩,
           fun h => hx1 (congrArg Subtype.val h)⟩⟩
       have hge2 : 2 ≤ Nat.card ↥CW := by
@@ -631,7 +633,7 @@ theorem ParabolicA.exists_block (hA : AmalgamS3 G₀ G₁ G₂ T L) (hM : Parabo
           _ = (c⁻¹ * r * q) * y * r⁻¹ := by group
           _ = (q * r) * y * r⁻¹ := by rw [← hqr]
           _ = q * (r * y * r⁻¹) := by group).symm
-      obtain ⟨x, hxCW, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hCW_ne_bot
+      obtain ⟨x, hxCW, hx1⟩ := CFSG.exists_ne_one_of_ne_bot hCW_ne_bot
       obtain ⟨z, hz1, hzuniq⟩ := (Nat.card_eq_two_iff' (1 : ↥CW)).mp hcardCW
       have hxeq : (⟨x, hxCW⟩ : ↥CW) = z :=
         hzuniq ⟨x, hxCW⟩ (fun h => hx1 (congrArg Subtype.val h))

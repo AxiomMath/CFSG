@@ -2,9 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphUFourHat
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Geom
-public import Certificates.Certificate2012
 public import Certificates.Certificate4161
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphQuasi
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8U42
@@ -18,15 +16,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -88,7 +82,6 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.BenderNormalSeries
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Background.F9FiveStruct
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 import CFSG.Quasithin.H13.A5S1326
@@ -112,7 +105,7 @@ theorem exists_order_three_normalizer
   obtain ⟨hPY, T, hT, hTN⟩ := hP
   have hTP : T ≤ P := fun x hx => hTN ⟨hT.1 hx, Subgroup.le_normalizer hx⟩
   have hT'' : IsSylowTwoOf ((T.subgroupOf Y).map e.toMonoidHom) ⊤ :=
-    CFSG.Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e (UFourTwo.isSylowTwoOf_top_subgroupOf hT)
+    CFSG.Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e (Quasithin.isSylowTwoOf_top_subgroupOf' hT)
   obtain ⟨c, hc⟩ := CFSG.Quasithin.H13.F431.U42.exists_conj_isSylowTwoOf_top hT''
     CFSG.Quasithin.H13.F431.U42.isSylow_T
   let e' : ↥Y ≃* CFSG.Quasithin.H13.F431.U42.Y := e.trans (MulAut.conj c)

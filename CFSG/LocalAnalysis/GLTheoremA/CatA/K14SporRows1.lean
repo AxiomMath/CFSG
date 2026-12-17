@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1ThreeRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24Five
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711c2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartOne.N143.O7
 
 public section
 
@@ -52,7 +57,7 @@ theorem cardRow_of_model {n : ℕ} {s : TauCeti.SporadicName} {Q : Type} [Group 
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = 3 := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hJ
+  rw [u42_fix_conj] at hJ
   have hk : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq, hxo]
   have := noCardComp_of_mulEquiv φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -83,49 +88,6 @@ theorem noCardComp_of_not_dvd {Q : Type} [Group Q] [Finite Q] {n : ℕ} {k : Q}
   exact h2.trans (h3.trans (Subgroup.card_dvd_of_le hI.1))
 
 
-theorem card_u5two {S : Type} [Group S] [Finite S] (hcat : catalogIs S S9.isU5two) :
-    Nat.card S = 13685760 := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := hcat
-  cases i with
-  | lie d =>
-    obtain ⟨d, hv⟩ := d
-    cases d with
-    | twistedA n q =>
-      rcases n with _ | _ | _ | _ | _ | n
-      · exact False.elim hi
-      · exact False.elim hi
-      · exact False.elim hi
-      · exact False.elim hi
-      · have hq : q.card = 2 := hi
-        rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨_, hv⟩ S ⟨f⟩]
-        show orderTwistedA 4 q.card = 13685760
-        rw [hq]
-        decide
-      · exact False.elim hi
-    | _ => exact False.elim hi
-  | _ => exact False.elim hi
-
-theorem card_sp6two {S : Type} [Group S] [Finite S] (hcat : catalogIs S S9.isSp6two) :
-    Nat.card S = 1451520 := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := hcat
-  cases i with
-  | lie d =>
-    obtain ⟨d, hv⟩ := d
-    cases d with
-    | B n q =>
-      rcases n with _ | _ | _ | _ | n
-      · exact False.elim hi
-      · exact False.elim hi
-      · exact False.elim hi
-      · have hq : q.card = 2 := hi
-        rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨_, hv⟩ S ⟨f⟩]
-        show orderBC 3 q.card = 1451520
-        rw [hq]
-        decide
-      · exact False.elim hi
-    | _ => exact False.elim hi
-  | _ => exact False.elim hi
-
 theorem k14Row_of_card {s : TauCeti.SporadicName} (h1 : CardRow 13685760 s)
     (h2 : CardRow 1451520 s) : K14Row s := by
   intro S _ _ e β hβ hβ1 J hJ hT
@@ -150,21 +112,21 @@ theorem cardRow_shape (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporad
       Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
     have : IsSimpleGroup (NativeSporadic.Carrier .Fi22) := CFSG.Sporadic.Fi22.isSimpleGroup_Fi22
     refine cardRow_of_centShapeRk (s := .Fi22) hOut (hbr .Fi22).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       fi22CentShapeRk_native ?_
     intro T _ hT hcT
     obtain ⟨e⟩ := hT
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Multipliers.U43.card_X₀] at hcT
     rcases hn with rfl | rfl <;> norm_num at hcT
   · have hc : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.PartOne.CTP.card_Th
+      CFSG.Sporadic.Th.card_nativeTh_kernel
     have : Finite (NativeSporadic.Carrier .Th) :=
       Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
     have : IsSimpleGroup (NativeSporadic.Carrier .Th) :=
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     refine cardRow_of_centShapeRk (s := .Th) hOut (hbr .Th).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       thCentShapeRk_native ?_
     intro T _ hT hcT
     obtain ⟨e⟩ := hT
@@ -176,20 +138,20 @@ theorem cardRow_shape (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporad
       Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
     have : IsSimpleGroup (NativeSporadic.Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
     refine cardRow_of_centShapeRk (s := .Fi23) hOut (hbr .Fi23).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       fi23CentShapeRk_native ?_
     intro T _ hT hcT
     obtain ⟨e⟩ := hT
-    rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Dickson.I271.tabFi23_card_om] at hcT
+    rw [Nat.card_congr e.toEquiv, AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om] at hcT
     rcases hn with rfl | rfl <;> norm_num at hcT
-  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.Fi24FiveRows.fi24_model hbr
+  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Dickson.I271.Fi7.fi24_model hbr
     have hC := CFSG.HardMathSupport.Dickson.I271.TabFi24.centShapeRk_J_good
       (Good := fun T _ => Nat.card T ≠ n)
       (fun T T' _ _ e h hc => h ((Nat.card_congr e.toEquiv).trans hc))
       (fun _ _ _ _ hT => by rw [hT]; rcases hn with rfl | rfl <;> norm_num)
       (fun _ _ _ _ hT => by rw [hT]; rcases hn with rfl | rfl <;> norm_num)
     exact @cardRow_of_centShapeRk n .Fi24Prime _ _ hfin hs hOut b hnc _ _ hC (fun _ _ h => h)
-  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.co1_model_five hbr
+  · obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model hbr
     have hC := CFSG.HardMathSupport.Dickson.I271.TabCo1.tabCo1_centShapeRk_three_good
       (Good := fun T _ => Nat.card T ≠ n)
       (fun T T' _ _ e h hc => h ((Nat.card_congr e.toEquiv).trans hc))
@@ -200,7 +162,7 @@ theorem cardRow_shape (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporad
         rcases hn with rfl | rfl <;> norm_num at hc)
       (by
         show Nat.card ↥(alternatingGroup (Fin 9)) ≠ n
-        rw [CFSG.HardMathSupport.Dickson.I271.TabCo1.card_alt_nine]
+        rw [card_alt9]
         rcases hn with rfl | rfl <;> norm_num)
       (fun _ _ hc _ => by
         show _ ≠ n
@@ -209,17 +171,17 @@ theorem cardRow_shape (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporad
       (hbr .Suz)
     exact @cardRow_of_centShapeRk n .Co1 _ _ hfin hs hOut b hnc _ _ hC (fun _ _ h => h)
   · have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-      CFSG.Sporadic.ON.card_ON
+      CFSG.Sporadic.ON.card_ON_eq
     have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
       Finite.of_equiv _ CFSG.ONSchreier.onEquivPv.symm.toEquiv
     have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
       CFSG.Sporadic.ON.isSimpleGroup_ON
     refine cardRow_of_centShapeRk (s := .ONan) hOut (hbr .ONan).some
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
       CFSG.HardMathSupport.Dickson.I271.onThree_centShapeRk ?_
     intro T _ hT hcT
     obtain ⟨-, ⟨e⟩⟩ := hT
-    rw [Nat.card_congr e.toEquiv, I1431Z.card_alt_six_eq] at hcT
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcT
     rcases hn with rfl | rfl <;> norm_num at hcT
 
 end Shape

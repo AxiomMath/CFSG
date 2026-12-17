@@ -5,6 +5,8 @@ public import CFSG.GH74.KGroups.CoverRank
 public import CFSG.GH74.KGroups.CoverJ2Tables
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverLift
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Kernel.J2Cover.G5110
 
 public section
 
@@ -55,21 +57,21 @@ theorem gR_injective
   carrier := {x | ∃ p ∈ uList, x = gR p}
   mul_mem' := by
     rintro _ _ ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩
-    exact ⟨mulM p q, uList_mul p hp q hq, gR_mul (uList_lt p hp).2 (uList_lt q hq).2⟩
-  one_mem' := ⟨(0, 0), uList_one, gR_zero.symm⟩
+    exact ⟨mulM p q, CertificateChecks.KernelJ2Cover.u_mul p hp q hq, gR_mul (CertificateChecks.KernelJ2Cover.u_lt p hp).2 (CertificateChecks.KernelJ2Cover.u_lt q hq).2⟩
+  one_mem' := ⟨(0, 0), CertificateChecks.KernelJ2Cover.u_one, gR_zero.symm⟩
   inv_mem' := by
     rintro _ ⟨p, hp, rfl⟩
     obtain ⟨q, hq, hpq⟩ := uList_inv p hp
     refine ⟨q, hq, ?_⟩
     apply inv_eq_of_mul_eq_one_right
-    rw [gR_mul (uList_lt p hp).2 (uList_lt q hq).2, hpq, gR_zero]
+    rw [gR_mul (CertificateChecks.KernelJ2Cover.u_lt p hp).2 (CertificateChecks.KernelJ2Cover.u_lt q hq).2, hpq, gR_zero]
 
 theorem mem_Usub
     {x : RfN} : x ∈ Usub ↔ ∃ p ∈ uList, x = gR p := Iff.rfl
 
 theorem gR_nElt_sq
     : gR nElt * gR nElt = 1 := by
-  rw [gR_mul (uList_lt _ nElt_mem).2 (uList_lt _ nElt_mem).2, nElt_sq, gR_zero]
+  rw [gR_mul (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem).2 (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem).2, nElt_sq, gR_zero]
 
 @[expose] noncomputable def Nsub
     : Subgroup RfN where
@@ -90,19 +92,19 @@ theorem Nsub_le
     : Nsub ≤ Usub := by
   rintro x (rfl | rfl)
   · exact Usub.one_mem
-  · exact ⟨nElt, nElt_mem, rfl⟩
+  · exact ⟨nElt, CertificateChecks.KernelJ2Cover.n_mem, rfl⟩
 
 theorem gR_nElt_ne_one
     : gR nElt ≠ 1 := by
   intro h
   rw [← gR_zero] at h
-  exact nElt_ne (gR_injective (uList_lt _ nElt_mem) ⟨by norm_num, by norm_num⟩ h)
+  exact nElt_ne (gR_injective (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem) ⟨by norm_num, by norm_num⟩ h)
 
 theorem gR_nElt_central
     {x : RfN} (hx : x ∈ Usub) : x * gR nElt = gR nElt * x := by
   obtain ⟨p, hp, rfl⟩ := hx
-  rw [gR_mul (uList_lt p hp).2 (uList_lt _ nElt_mem).2,
-    gR_mul (uList_lt _ nElt_mem).2 (uList_lt p hp).2, nElt_central p hp]
+  rw [gR_mul (CertificateChecks.KernelJ2Cover.u_lt p hp).2 (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem).2,
+    gR_mul (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem).2 (CertificateChecks.KernelJ2Cover.u_lt p hp).2, nElt_central p hp]
 
 theorem card_Usub
     : Nat.card Usub = 64 := by
@@ -110,7 +112,7 @@ theorem card_Usub
       (⟨gR p.1, ⟨p.1, p.2, rfl⟩⟩ : Usub)) := by
     constructor
     · intro p q h
-      exact Subtype.ext (gR_injective (uList_lt _ p.2) (uList_lt _ q.2) (congrArg Subtype.val h))
+      exact Subtype.ext (gR_injective (CertificateChecks.KernelJ2Cover.u_lt _ p.2) (CertificateChecks.KernelJ2Cover.u_lt _ q.2) (congrArg Subtype.val h))
     · rintro ⟨x, p, hp, rfl⟩
       exact ⟨⟨p, hp⟩, rfl⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij)]
@@ -149,7 +151,7 @@ theorem five_le_rank_Usub
     intro x
     obtain ⟨p, hp, hx⟩ := x.2
     show ((x ^ 2 : Usub) : RfN) ∈ Nsub
-    rw [Subgroup.coe_pow, pow_two, hx, gR_mul (uList_lt p hp).2 (uList_lt p hp).2]
+    rw [Subgroup.coe_pow, pow_two, hx, gR_mul (CertificateChecks.KernelJ2Cover.u_lt p hp).2 (CertificateChecks.KernelJ2Cover.u_lt p hp).2]
     rcases u_sq p hp with h | h
     · rw [h, gR_zero]; exact Nsub.one_mem
     · rw [h]; exact Or.inr rfl
@@ -158,18 +160,18 @@ theorem five_le_rank_Usub
     obtain ⟨p, hp, hx⟩ := x.2
     obtain ⟨q, hq, hy⟩ := y.2
     show ((x * y * (y * x)⁻¹ : Usub) : RfN) ∈ Nsub
-    have hqp : (mulM q p).2 < 128 := (uList_lt _ (uList_mul q hq p hp)).2
+    have hqp : (mulM q p).2 < 128 := (CertificateChecks.KernelJ2Cover.u_lt _ (CertificateChecks.KernelJ2Cover.u_mul q hq p hp)).2
     have hxy : (x : RfN) * (y : RfN) = gR (mulM p q) := by
-      rw [hx, hy, gR_mul (uList_lt p hp).2 (uList_lt q hq).2]
+      rw [hx, hy, gR_mul (CertificateChecks.KernelJ2Cover.u_lt p hp).2 (CertificateChecks.KernelJ2Cover.u_lt q hq).2]
     have hyx : (y : RfN) * (x : RfN) = gR (mulM q p) := by
-      rw [hx, hy, gR_mul (uList_lt q hq).2 (uList_lt p hp).2]
+      rw [hx, hy, gR_mul (CertificateChecks.KernelJ2Cover.u_lt q hq).2 (CertificateChecks.KernelJ2Cover.u_lt p hp).2]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [hxy, hyx]
     rcases u_comm p hp q hq with h | h
     · have h0 : ((0, 0) : ℕ × ℕ).2 < 128 := by norm_num
       rw [h, ← gR_mul h0 hqp, gR_zero, one_mul, mul_inv_cancel]
       exact Nsub.one_mem
-    · have hn : nElt.2 < 128 := (uList_lt _ nElt_mem).2
+    · have hn : nElt.2 < 128 := (CertificateChecks.KernelJ2Cover.u_lt _ CertificateChecks.KernelJ2Cover.n_mem).2
       rw [h, ← gR_mul hn hqp, mul_assoc, mul_inv_cancel, mul_one]
       exact Or.inr rfl
   have hcardN : Nat.card N = 2 := by
@@ -182,7 +184,7 @@ theorem not_genLE4_of_J2Cover
     (hLq : CFSG.Assembly.IsQuasisimple C) (hZ : Nat.card (Subgroup.center C) = 2)
     (eP : C ⧸ Subgroup.center C ≃* CFSG.ComponentClassification.J2Cover.P) : ¬ GenLE4 C := by
   intro hG
-  obtain ⟨t, htZ, ht1, htall⟩ := exists_unique_ne_one_of_card_two (Subgroup.center C) hZ
+  obtain ⟨t, htZ, ht1, htall⟩ := exists_pair_of_card_two (Subgroup.center C) hZ
   have ht2 : t ^ 2 = 1 := sq_eq_one_of_card_two (Subgroup.center C) hZ t htZ
   have ht : orderOf t = 2 := orderOf_eq_prime ht2 ht1
   have hZ' : Subgroup.center C = Subgroup.zpowers t := by

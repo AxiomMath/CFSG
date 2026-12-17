@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRootData
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPolar
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -250,7 +252,7 @@ variable {A : Type*} [AddCommGroup A] [Module K A] {r : ℕ} {qA : QuadraticForm
 
 theorem nondegenerate_polarBilin_quadTail (hreg : (polarBilin qA).Nondegenerate) :
     (polarBilin (quadTail r qA)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have h1 : v.1 = 0 := eq_zero_of_polar_eq_zero (nondegenerate_polarBilin_quadPlus r K) fun w => by
     have := hv (w, 0)
     rwa [polar_quadTail, polar_zero_right, add_zero] at this

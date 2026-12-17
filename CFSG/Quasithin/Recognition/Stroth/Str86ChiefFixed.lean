@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F112WChief
 public import CFSG.GroupTheory.WielandtProductBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -170,11 +171,6 @@ private theorem map_subgroupOf_conj_normalizer {Hi M : Subgroup G} {h : G}
       change h * (h⁻¹ * (y : G) * h) * h⁻¹ = (y : G)
       group
 
-private theorem pow_eq_self_of_odd_of_sq {M : Type*} [Monoid M] {a : M} (ha : a * a = 1)
-    {o : ℕ} (ho : Odd o) : a ^ o = a := by
-  obtain ⟨k, hk⟩ := ho
-  rw [hk, pow_succ, pow_mul, show a ^ 2 = 1 by rw [pow_two]; exact ha, one_pow, one_mul]
-
 theorem exists_fixed_norm
     {Q : Type*} [CommGroup Q] {H : Type*} [Group H] [Finite H]
     (act : H →* MulAut Q) {S : Subgroup H} (hodd : ¬ 2 ∣ S.index)
@@ -224,7 +220,7 @@ theorem exists_fixed_norm
     rw [Finset.prod_mul_distrib]
     congr 1
     rw [Finset.prod_const, Finset.card_univ]
-    exact (pow_eq_self_of_odd_of_sq hv2inv hodd').symm
+    exact (cbtPow_odd hv2inv hodd').symm
   refine ⟨y, hyfix, ?_⟩
   rw [hprod]
   exact Subgroup.prod_mem N (fun q _ => hterm q)
@@ -357,7 +353,7 @@ theorem mem_of_comm_mem_of_fixedPointFree {Y Lo L : Subgroup G} {d y : G}
     rw [Finset.prod_mul_distrib]
     congr 1
     rw [Finset.prod_const, Finset.card_range]
-    exact (pow_eq_self_of_odd_of_sq hyinvY hodd).symm
+    exact (cbtPow_odd hyinvY hodd).symm
   have hprodL : w * y⁻¹ ∈ L := by
     have hterm : ∀ j ∈ Finset.range o, (f j * (⟨y, hy⟩ : ↥Y)⁻¹ : ↥Y) ∈ L.subgroupOf Y := by
       intro j _

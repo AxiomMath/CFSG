@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,14 +105,6 @@ theorem transv_comm (hcomm : ∀ a b : A, a * b = b * a) {z u : A} {φ ψ : MulA
   · rw [h2, map_mul, hφu, h1, h2]
   · rw [h2, h1, map_mul, h2, hψz]
   · rw [h2, map_mul, hφu, h1, map_mul, h2, hψz, mul_assoc, mul_assoc, hcomm z u]
-
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {p : G} (hp : p * p = 1) :
-    IsPGroup 2 (Subgroup.zpowers p) := by
-  have h2 : p ^ 2 = 1 := by rw [pow_two, hp]
-  have hd : orderOf p ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
 
 theorem isPGroup_sup_of_commute' {G : Type*} [Group G] [Finite G] (Q T : Subgroup G)
     (hQ : IsPGroup 2 Q) (hT : IsPGroup 2 T) (hcomm : ∀ q ∈ Q, ∀ t ∈ T, q * t = t * q) :
@@ -262,8 +255,8 @@ theorem false_of_transv_sylow [Finite A] (hcomm : ∀ a b : A, a * b = b * a)
   have hp2 : p * p = 1 := Subtype.ext ((hP p hp).mul_self hsq hz)
   have hq2 : q * q = 1 := Subtype.ext (hqtr.mul_self hsq hw1)
   have hE : IsPGroup 2 ↥(Subgroup.zpowers p ⊔ Subgroup.zpowers q) := by
-    refine isPGroup_sup_of_commute' _ _ (isPGroup_zpowers_of_sq hp2)
-      (isPGroup_zpowers_of_sq hq2) ?_
+    refine isPGroup_sup_of_commute' _ _ (isPGroup_two_zpowers_of_mul_self hp2)
+      (isPGroup_two_zpowers_of_mul_self hq2) ?_
     intro x hx y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy

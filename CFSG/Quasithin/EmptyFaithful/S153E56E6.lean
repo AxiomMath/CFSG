@@ -28,10 +28,6 @@ theorem bar_comm' (cx : Ctx15350 T Mc M V₁ V₂ t) {x x' : G}
   rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
   rfl
 
-theorem R_two_pow (J : Subgroup G) {x : G} (hx : x ∈ pCoreOf 2 J) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 J ⟨x, hx⟩
-  exact ⟨k, congrArg Subtype.val hk⟩
-
 theorem comm_j_R_mem_C (H : Hyps56 cx N₁ N₂ g s y) {j : G} (hj : j ∈ Jgp153 T M V₁ Mc y)
     (hjy : y⁻¹ * j ∈ Subgroup.centralizer (VZ T M : Set G)) {ρ : G}
     (hρ : ρ ∈ pCoreOf 2 (Jgp153 T M V₁ Mc y)) :
@@ -85,9 +81,9 @@ theorem V_le_J (H : Hyps56 cx N₁ N₂ g s y) : VZ T M ≤ Jgp153 T M V₁ Mc y
   have hyN := y_mem_N H
   have hB : VZ T M ⊓ conjSubgroup (UH153 T M V₁ Mc) y =
       conjSubgroup (VZ T M ⊓ UH153 T M V₁ Mc) y := by
-    rw [conjSubgroup_inf, conjSubgroup_eq_iff_mem_normalizer.2 hyN]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_conjSubgroup_inf, conjSubgroup_eq_iff_mem_normalizer.2 hyN]
   have hBcard : Nat.card ↥(VZ T M ⊓ conjSubgroup (UH153 T M V₁ Mc) y) = 8 := by
-    rw [hB, card_conjSubgroup, hAcard]
+    rw [hB, H13.Sec1217.card_conj1217, hAcard]
   have hne : VZ T M ⊓ UH153 T M V₁ Mc ≠ VZ T M ⊓ conjSubgroup (UH153 T M V₁ Mc) y := by
     intro hAB
     have hst : ∀ x : G, x ∈ VZ T M ⊓ UH153 T M V₁ Mc ↔ y * x * y⁻¹ ∈ VZ T M ⊓ UH153 T M V₁ Mc := by

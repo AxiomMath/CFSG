@@ -144,10 +144,12 @@ theorem cartanMatrix_D_pair (n : ℕ) {i j : Fin n} (hij : i ≠ j) :
   simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;> omega
 
-theorem ggIntCartan_D (n : ℕ) : GGIntCartan (ggCoxeterMatrixD n) (CartanMatrix.D n) := by
+theorem ggIntCartan_D (n : ℕ) :
+    GGIntCartan (ggCoxeterMatrixD n) ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
   refine ⟨fun i => by simp, fun i j hij => ?_⟩
   rw [ggCoxeterMatrixD_apply]
-  rcases cartanMatrix_D_pair n hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  simp only [Matrix.submatrix_apply]
+  rcases cartanMatrix_D_pair n (fun h => hij (Fin.rev_injective h)) with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inl ⟨by simp [hij, h1], h1, h2⟩
   · exact Or.inr (Or.inl ⟨by simp [hij, h1], h1, h2⟩)
 
@@ -244,7 +246,8 @@ theorem isFiniteType_of_ggIsWeylMatrixFixed {Γ : Type} [Fintype Γ] {M : Coxete
   · exact isFiniteType_of_ggIntCartan_reindex (ggIntCartan_B n)
       (TauCeti.isFiniteType_cartanMatrix_B n) (ggAtMostOneMultipleEdge_B n) e hC
   · exact isFiniteType_of_ggIntCartan_reindex (ggIntCartan_D n)
-      (TauCeti.isFiniteType_cartanMatrix_D n) (ggAtMostOneMultipleEdge_D n) e hC
+      ((TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective)
+      (ggAtMostOneMultipleEdge_D n) e hC
   · have h := TauCeti.DynkinType.isFiniteType_cartanMatrix_E6
     rw [TauCeti.DynkinType.cartanMatrix_E6] at h
     exact isFiniteType_of_ggIntCartan_reindex ggIntCartan_E₆ h ggAtMostOneMultipleEdge_E₆ e hC
@@ -290,5 +293,134 @@ theorem ggCartanFaithful_of_ggIsWeylMatrix {p : ℕ} [Fact p.Prime] (hp2 : p ≠
       ⟨fun i => reflection (hα i), isLiftable_reflection_of_intCartan hC h α hα hP⟩) :=
   ggCartanFaithfulInputFixed_holds p Fact.out hp2 Γ M C (hM.fixed_or_D.resolve_right hD) hC V h
     α hα hP hind
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem tw_coxeterMatrixE6_eq :
+    CFSG.LieType.RootSystem.coxeterMatrix
+      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6) =
+      CoxeterMatrix.E₆ :=
+  coxeterMatrix_eq_of_ggIntCartan
+    (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6)
+    (by
+      rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E6 =
+          CartanMatrix.E 6 from CFSG.LieType.Chevalley.cartanE_eq 6]
+      exact ggIntCartan_E₆)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.FrameRoute
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+end CFSG.StandardType.FrameRoute
+
+namespace CFSG.StandardType.FrameRoute
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+end CFSG.StandardType.FrameRoute
+
+namespace CFSG.StandardType
+
+public lemma ggIsWeylMatrixFixed_of_ggIsWeylMatrix {ι' : Type} {M : CoxeterMatrix ι'}
+    (hM : GGIsWeylMatrix M) : GGIsWeylMatrixFixed M := by
+  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
+  · exact Or.inl ⟨n, e, hn, Or.inl h⟩
+  · exact Or.inl ⟨n, e, hn, Or.inr (Or.inl ⟨hn2, h⟩)⟩
+  · exact Or.inl ⟨n, e, hn, Or.inr (Or.inr ⟨hn4, h⟩)⟩
+  · exact Or.inr (Or.inl ⟨e, h⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨e, h⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e, h⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, h⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, h⟩))))
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem ggWTTw_isWeylMatrix_E6 :
+    GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .E6)) := by
+  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
+    CFSG.LieType.Chevalley.cartanE_eq 6
+  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
+      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
+    exact (coxeterMatrix_eq_of_ggIntCartan
+      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
+      (M := CoxeterMatrix.E₆)
+      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
+      (hc.symm ▸ ggIntCartan_E₆)).symm
+  exact hmat ▸ (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩))
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nL3_det_eq_of_reindex {n : ℕ} {M₀ : CoxeterMatrix (Fin n)}
+    {C₀ : Matrix (Fin n) (Fin n) ℤ} (hC₀ : GGIntCartan M₀ C₀)
+    (hone : GGAtMostOneMultipleEdge M₀) {ι : Type} [Fintype ι] [DecidableEq ι]
+    (e : Fin n ≃ ι) {C : Matrix ι ι ℤ} (hC : GGIntCartan (M₀.reindex e) C) :
+    C.det = C₀.det := by
+  rcases hC.eq_or_eq_transpose (hC₀.reindex e) (hone.reindex e) with rfl | h
+  · rw [Matrix.det_reindex_self]
+  · rw [h, Matrix.det_transpose, Matrix.det_reindex_self]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem e6Cartan_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
+    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
+    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
+    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
+  intro i j
+  by_cases hij : i = j
+  · subst hij
+    rw [hCL.1]
+    fin_cases i <;> decide
+  · have heij : e i ≠ e j := fun h => hij (e.injective h)
+    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
+      rw [hML]
+      exact GGIntCartan.reindex e ggIntCartan_E₆
+    have hMle : ML.M (e i) (e j) ≤ 3 := by
+      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+      fin_cases i <;> fin_cases j <;> decide
+    have h1 := (hCL.pair h₂ heij).2 hMle
+    rw [h1.1]
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l05nTn_graph_adj {Λ : Type} [Fintype Λ] {M : CoxeterMatrix Λ}
+    {C : Matrix Λ Λ ℤ} (hWM : GGIsWeylMatrix M) (hC : GGIntCartan M C) (i j : Λ) :
+    (TauCeti.diagramGraph C).Adj i j ↔ i ≠ j ∧ M.M i j ≠ 2 := by
+  have hFT : TauCeti.IsFiniteType C :=
+    isFiniteType_of_ggIsWeylMatrixFixed (ggIsWeylMatrixFixed_of_ggIsWeylMatrix hWM) hC
+  rw [TauCeti.IsFiniteType.diagramGraph_adj_iff hFT]
+  constructor
+  · rintro ⟨hij, hCij⟩
+    exact ⟨hij, fun hM => hCij ((l05nTn_cartan_eq_zero_iff hC hij).2 hM)⟩
+  · rintro ⟨hij, hMij⟩
+    exact ⟨hij, fun h0 => hMij ((l05nTn_cartan_eq_zero_iff hC hij).1 h0)⟩
 
 end CFSG.StandardType

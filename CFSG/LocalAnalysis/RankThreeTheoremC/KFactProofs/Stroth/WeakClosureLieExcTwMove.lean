@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcLines
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -18,33 +21,6 @@ open scoped commutatorElement Matrix
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem tw_mem_sylow_of_commute {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x : G} {k : ℕ}
-    (hx : x ^ p ^ k = 1) (hc : ∀ s ∈ (P : Subgroup G), s * x = x * s) :
-    x ∈ (P : Subgroup G) := by
-  have hz : IsPGroup p (Subgroup.zpowers x) := by
-    refine IsPGroup.of_card_dvd_pow (n := k) ?_
-    rw [Nat.card_zpowers]
-    exact orderOf_dvd_of_pow_eq_one hx
-  have hnorm : (P : Subgroup G) ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-    intro s hs
-    apply Subgroup.centralizer_le_normalizer
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz'
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz'
-    exact ((Commute.zpow_right (show Commute s x from hc s hs) i).eq).symm
-  have hQ : IsPGroup p ((P : Subgroup G) ⊔ Subgroup.zpowers x : Subgroup G) :=
-    P.isPGroup.to_sup_of_normal_right' hz hnorm
-  have hQeq : ((P : Subgroup G) ⊔ Subgroup.zpowers x : Subgroup G) = (P : Subgroup G) :=
-    (P.maximal_isPGroup.eq_of_le hQ le_sup_left).symm
-  rw [← hQeq]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-
-theorem tw_pow_eq_one_of_card_eq_prime {p : ℕ} {A : Subgroup G} (hA : Nat.card A = p) {x : G}
-    (hx : x ∈ A) : x ^ p = 1 := by
-  have := pow_card_eq_one' (G := A) (x := ⟨x, hx⟩)
-  rw [hA] at this
-  exact congrArg Subtype.val this
 
 theorem tw_commutator_mem_normalizer {S : Subgroup G} {a b : G}
     (ha : a ∈ Subgroup.normalizer (S : Set G)) (hb : b ∈ Subgroup.normalizer (S : Set G)) :
@@ -62,7 +38,7 @@ theorem exists_tw_dc_moves_line {p : ℕ} [Fact p.Prime] {Γ S A : Subgroup G} (
       A.map (MulAut.conj n).toMonoidHom ≠ A := by
   have hmove := exists_not_normalizes_of_doubleCommutator_fpf (p := p) (E := A) (A := A) le_rfl hA
     (c₁ := c₁) (c₂ := c₂) (c₃ := c₃) (c₄ := c₄)
-    (fun x hx hxu => hfpf x (hAS hx) (tw_pow_eq_one_of_card_eq_prime hA hx) hxu)
+    (fun x hx hxu => hfpf x (hAS hx) (pow_eq_one_of_card_eq_prime hA hx) hxu)
   rcases hmove with h | h
   · exact ⟨⁅c₁, c₂⁆, hΓ₁, tw_commutator_mem_normalizer h₁ h₂, h⟩
   · exact ⟨⁅c₃, c₄⁆, hΓ₂, tw_commutator_mem_normalizer h₃ h₄, h⟩
@@ -75,42 +51,10 @@ theorem exists_tw_sc_moves_line {p : ℕ} [Fact p.Prime] {Γ S A : Subgroup G} (
       A.map (MulAut.conj n).toMonoidHom ≠ A := by
   have hmove := exists_not_normalizes_of_commutator_fpf (p := p) (E := A) (A := A) le_rfl hA
     (c₁ := c₁) (c₂ := c₂)
-    (fun x hx hxu => hfpf x (hAS hx) (tw_pow_eq_one_of_card_eq_prime hA hx) hxu)
+    (fun x hx hxu => hfpf x (hAS hx) (pow_eq_one_of_card_eq_prime hA hx) hxu)
   rcases hmove with h | h
   · exact ⟨c₁, hΓ₁, h₁, h⟩
   · exact ⟨c₂, hΓ₂, h₂, h⟩
-
-theorem exists_mem_normalizer_move_of_ambient' {Γ : Subgroup G} {S₀ A : Subgroup Γ} {n : G}
-    (hnΓ : n ∈ Γ) (hn : n ∈ Subgroup.normalizer ((S₀.map Γ.subtype : Subgroup G) : Set G))
-    (hmove : (A.map Γ.subtype).map (MulAut.conj n).toMonoidHom ≠ A.map Γ.subtype) :
-    ∃ m ∈ Subgroup.normalizer (S₀ : Set Γ), A.map (MulAut.conj m).toMonoidHom ≠ A := by
-  refine ⟨⟨n, hnΓ⟩, ?_, fun heq => hmove ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have h1 := Subgroup.mem_normalizer_iff.1 hn (x : G)
-    have e1 : (x ∈ S₀) ↔ ((x : G) ∈ S₀.map Γ.subtype) :=
-      (Subgroup.mem_map_iff_mem Γ.subtype_injective).symm
-    have e2 : (⟨n, hnΓ⟩ * x * ⟨n, hnΓ⟩⁻¹ ∈ S₀) ↔
-        (((⟨n, hnΓ⟩ * x * ⟨n, hnΓ⟩⁻¹ : Γ) : G) ∈ S₀.map Γ.subtype) :=
-      (Subgroup.mem_map_iff_mem Γ.subtype_injective).symm
-    rw [e1, e2]
-    exact h1
-  · ext g
-    constructor
-    · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-      have : (⟨n, hnΓ⟩ * a * ⟨n, hnΓ⟩⁻¹ : Γ) ∈ A.map (MulAut.conj (⟨n, hnΓ⟩ : Γ)).toMonoidHom :=
-        ⟨a, ha, by simp [MulAut.conj_apply]⟩
-      rw [heq] at this
-      exact ⟨_, this, by simp⟩
-    · rintro ⟨a, ha, rfl⟩
-      have hn' : (⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ : Γ) ∈ A := by
-        have : a ∈ A.map (MulAut.conj (⟨n, hnΓ⟩ : Γ)).toMonoidHom := by rw [heq]; exact ha
-        obtain ⟨b, hb, hba⟩ := this
-        have : b = ⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ := by
-          rw [← hba]; simp [MulAut.conj_apply, mul_assoc]
-        rw [← this]; exact hb
-      refine ⟨_, ⟨(⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ : Γ), hn', rfl⟩, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
 
 end Group
 
@@ -123,25 +67,6 @@ omit [IsAlgClosed L] in
 theorem tw_mem_model {y : ModGL τ L} (hy : y ∈ monomialSubgroup τ L)
     (hf : D.n * D.Φ y * D.n⁻¹ = y) : y ∈ D.model :=
   ⟨monomialSubgroup_le_adjointGroup' hy, hf⟩
-
-omit [IsAlgClosed L] in
-theorem tw_Γ_le_model : D.Γ ≤ D.model := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-omit [IsAlgClosed L] in
-theorem tw_model_conj_mem_Γ {y g : ModGL τ L} (hy : y ∈ D.model) (hg : g ∈ D.Γ) :
-    y * g * y⁻¹ ∈ D.Γ := by
-  have hgM : g ∈ D.model := tw_Γ_le_model D hg
-  have h := (commutator_subgroupOf_normal D.model).conj_mem ⟨g, hgM⟩
-    (Subgroup.mem_subgroupOf.2 hg) ⟨y, hy⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
-omit [IsAlgClosed L] in
-theorem tw_commutator_mem_Γ {y₁ y₂ : ModGL τ L} (h₁ : y₁ ∈ D.model) (h₂ : y₂ ∈ D.model) :
-    ⁅y₁, y₂⁆ ∈ D.Γ :=
-  Subgroup.commutator_mem_commutator h₁ h₂
 
 omit [IsAlgClosed L] in
 theorem tw_conj_mem_torus {y t : ModGL τ L} (hy : y ∈ monomialSubgroup τ L)
@@ -170,7 +95,7 @@ theorem tw_conj_mem_sylow (S₀ : Sylow p D.Γ)
   have hyM : y ∈ D.model := tw_mem_model D hy hf
   have hs'T : (s' : ModGL τ L) ∈ D.torus := Subgroup.mem_subgroupOf.1 (hS₀ hs'S)
   have hzT : y * (s' : ModGL τ L) * y⁻¹ ∈ D.torus := tw_conj_mem_torus D hy hf hs'T
-  have hzΓ : y * (s' : ModGL τ L) * y⁻¹ ∈ D.Γ := tw_model_conj_mem_Γ D hyM s'.2
+  have hzΓ : y * (s' : ModGL τ L) * y⁻¹ ∈ D.Γ := Untw.model_conj_mem_Γ D hyM s'.2
   set z : D.Γ := ⟨y * (s' : ModGL τ L) * y⁻¹, hzΓ⟩ with hz
   obtain ⟨k, hk⟩ := S₀.isPGroup ⟨s', hs'S⟩
   have hs'k : (s' : ModGL τ L) ^ p ^ k = 1 := by
@@ -186,7 +111,7 @@ theorem tw_conj_mem_sylow (S₀ : Sylow p D.Γ)
     have htT : (t : ModGL τ L) ∈ D.torus := Subgroup.mem_subgroupOf.1 (hS₀ ht)
     apply Subtype.ext
     exact torusGroup_mul_comm (mem_twistedTorusOf.1 htT).1 (mem_twistedTorusOf.1 hzT).1
-  exact ⟨z, tw_mem_sylow_of_commute S₀ hzk hcomm, rfl⟩
+  exact ⟨z, mem_sylow_of_commute S₀ hzk hcomm, rfl⟩
 
 theorem tw_mem_normalizer_sylow (S₀ : Sylow p D.Γ)
     (hS₀ : (S₀ : Subgroup D.Γ) ≤ D.torus.subgroupOf D.Γ) {y : ModGL τ L}
@@ -274,12 +199,12 @@ theorem normalizerMovesLines_of_tw_dc {p : ℕ} [Fact p.Prime] (S₀ : Sylow p D
   obtain ⟨m, hmΓ, hmN, hmove⟩ := exists_tw_dc_moves_line (Γ := D.Γ) hA' hA'card
     (tw_mem_normalizer_sylow D S₀ hS₀ hma hfa) (tw_mem_normalizer_sylow D S₀ hS₀ hmb hfb)
     (tw_mem_normalizer_sylow D S₀ hS₀ hmc hfc) (tw_mem_normalizer_sylow D S₀ hS₀ hmd hfd)
-    (tw_commutator_mem_Γ D (tw_mem_model D hma hfa) (tw_mem_model D hmb hfb))
-    (tw_commutator_mem_Γ D (tw_mem_model D hmc hfc) (tw_mem_model D hmd hfd))
+    (Untw.commutator_mem_Γ D (tw_mem_model D hma hfa) (tw_mem_model D hmb hfb))
+    (Untw.commutator_mem_Γ D (tw_mem_model D hmc hfc) (tw_mem_model D hmd hfd))
     (fun x hx hxp hfix => by
       obtain ⟨x', hx'S, rfl⟩ := hx
       exact tw_eq_one_of_fixed D hΦ hn hv hfpf hact (Subgroup.mem_subgroupOf.1 (hS₀ hx'S)) hxp hfix)
-  exact exists_mem_normalizer_move_of_ambient' hmΓ hmN hmove
+  exact exists_mem_normalizer_move_of_ambient hmΓ hmN hmove
 
 include hq hFr hΦ hn hv hN0 hpow in
 theorem normalizerMovesLines_of_tw_sc {p : ℕ} [Fact p.Prime] (hMΓ : D.model ≤ D.Γ)
@@ -300,7 +225,7 @@ theorem normalizerMovesLines_of_tw_sc {p : ℕ} [Fact p.Prime] (hMΓ : D.model �
     (fun x hx hxp hfix => by
       obtain ⟨x', hx'S, rfl⟩ := hx
       exact tw_eq_one_of_fixed D hΦ hn hv hfpf hact (Subgroup.mem_subgroupOf.1 (hS₀ hx'S)) hxp hfix)
-  exact exists_mem_normalizer_move_of_ambient' hmΓ hmN hmove
+  exact exists_mem_normalizer_move_of_ambient hmΓ hmN hmove
 
 end Engine
 

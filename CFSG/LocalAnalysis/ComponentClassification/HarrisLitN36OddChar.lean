@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,15 +13,6 @@ namespace OddChar
 open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 
 variable {Q : ℕ}
-
-theorem pow_add_one_le_pow_succ (hQ : 2 ≤ Q) (i : ℕ) : Q ^ i + 1 ≤ Q ^ (i + 1) := by
-  rw [pow_succ]
-  have : 1 ≤ Q ^ i := Nat.one_le_pow _ _ (by omega)
-  nlinarith
-
-theorem mul_le_pow_add {a b i j : ℕ} (ha : a ≤ Q ^ i) (hb : b ≤ Q ^ j) : a * b ≤ Q ^ (i + j) := by
-  rw [pow_add]
-  exact Nat.mul_le_mul ha hb
 
 theorem pow_sub_one_le (i : ℕ) : Q ^ i - 1 ≤ Q ^ i := Nat.sub_le _ _
 
@@ -63,7 +55,7 @@ theorem psu_lt (hQ : 2 ≤ Q) {n : ℕ} (hn : 3 ≤ n) :
     intro i
     split_ifs
     · exact (pow_sub_one_le i).trans (Nat.pow_le_pow_right hQ0 (by omega))
-    · exact pow_add_one_le_pow_succ hQ i
+    · exact pow_add_one_le hQ i
   induction n, hn using Nat.le_induction with
   | base =>
     rw [show (3 : ℕ) * (3 - 1) / 2 = 3 by norm_num, show (3 : ℕ) = 2 + 1 by rfl,
@@ -144,7 +136,7 @@ theorem numerator_lt {t : StatedLieTag} {n r f : ℕ} (hadm : StatedLieAdmissibl
   have hQ : 2 ≤ Q := by omega
   have hQ1 : 1 < Q := by omega
   have h1 : ∀ i, Q ^ i - 1 ≤ Q ^ i := pow_sub_one_le
-  have h2 : ∀ i, Q ^ i + 1 ≤ Q ^ (i + 1) := pow_add_one_le_pow_succ hQ
+  have h2 : ∀ i, Q ^ i + 1 ≤ Q ^ (i + 1) := pow_add_one_le hQ
   cases t with
   | PSL => exact psl_lt hQ hcase.1
   | PSU => exact psu_lt hQ hcase.1
@@ -216,7 +208,7 @@ theorem pslTwoOddCharacteristicFact_holds :
     PSLTwoOddCharacteristicFact := by
   intro X _ p m t n r f hp hp2 h7 hr2 hX hL
   by_contra hrp
-  have hadm := admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   obtain ⟨-, hmul, hfac⟩ := CatLeafProof.lieOrderFormulasInput X t n r f hadm hL
   have hr : r.Prime := hadm.1
   have hr3 : 3 ≤ r := by have := hr.two_le; omega

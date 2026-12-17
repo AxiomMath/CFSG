@@ -7,6 +7,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems144CTL8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems144CTL9
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1445a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -92,7 +95,7 @@ theorem lemma1444CTL_holds_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4)
     Lemma1444CTL_F4 := by
   intro G _ _ T L V h hext h32 hG2
   by_contra hD
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
   obtain ⟨D, Q₁, Q₂, S⟩ :=
@@ -107,7 +110,7 @@ theorem lemma1444CTL_holds_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4)
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact false_of_normalizes_F4 S h12213 h13322 hV hD hxW hxQ
-      (Q8SqE9.mem_normalizer_of_map_eq h1) (Q8SqE9.mem_normalizer_of_map_eq h2)
+      (linodd_mem_normalizer_of_map_eq h1) (linodd_mem_normalizer_of_map_eq h2)
   · obtain ⟨σ, hσW, hσQ, hσ2, h12, h21⟩ := exists_swap_invol S hxW hxQ h1 h2
     exact false_of_swap_F4 S h331 h12213 h13322 hV h37 h39 hRest
       (lemma1434One_of_inputs_F4 h1332 h1352 h1381) hK9 hD hσW hσQ hσ2

@@ -14,20 +14,6 @@ open scoped MatrixGroups
 
 variable {F : Type*} [Field F] [Finite F]
 
-theorem index_ne_two_of_perfect {X : Type*} [Group X] (hX : Group.IsPerfect X) (S : Subgroup X) :
-    S.index ≠ 2 := by
-  intro h2
-  have hle : commutator X ≤ S := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ∀ u w : X, u * w ∈ S ↔ (u ∈ S ↔ w ∈ S) := fun u w =>
-      Subgroup.mul_mem_iff_of_index_two h2
-    rw [commutatorElement_def, key, key, key, inv_mem_iff (x := a), inv_mem_iff (x := b)]
-    tauto
-  rw [hX.commutator_eq_top, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at h2
-  omega
-
 theorem cocycle_eq_coboundary (hF : Nat.card F = 2) (δ : SL(3, F) → (Fin 3 → F))
     (hδ : ∀ g h, δ (g * h) = δ g + g • δ h) (hQ : ∀ q ∈ Qv (vE F 0), δ q = 0)
     {y : SL(3, F)} (hy : orderOf y = 3) (hyδ : δ y = 0) :
@@ -104,7 +90,7 @@ theorem cocycle_eq_coboundary (hF : Nat.card F = 2) (δ : SL(3, F) → (Fin 3 �
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) this
   have hpos : 0 < S₀.index := Nat.pos_of_ne_zero (fun h => by rw [h, mul_zero] at hkn; omega)
   have hne2 : S₀.index ≠ 2 :=
-    index_ne_two_of_perfect (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+    ComponentClassification.UnbalancedGS.index_ne_two_of_perfect (ClassicalModels.specialLinear_isPerfect_of_three_le
       le_rfl) S₀
   have hcases : S₀.index = 1 ∨ S₀.index = 7 := by
     have hdvd : S₀.index ∣ 14 := ⟨k, by rw [← hkn, mul_comm]⟩

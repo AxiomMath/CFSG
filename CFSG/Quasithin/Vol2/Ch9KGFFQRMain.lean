@@ -85,18 +85,18 @@ theorem a314QuasiRankFact_of
   · exact hzero (CenterRankLe.of_eq_bot fun K _ _ hK hZ ⟨e⟩ =>
       hU35 K hK hZ (IsPSU.of_mulEquiv e.symm h))
   · exact hbound (autRankLe_of_m22 h) (CenterRankLe.of_cyclic fun K _ _ hK hZ ⟨e⟩ =>
-      (hM22 K hK hZ (IsSporadic.of_mulEquiv e.symm h)).1) (by norm_num)
+      (hM22 K hK hZ (isSporadic_congr e.symm h)).1) (by norm_num)
   · exact hzero (CenterRankLe.of_eq_bot fun K _ _ hK hZ ⟨e⟩ =>
-      hM23 K hK hZ (IsSporadic.of_mulEquiv e.symm h))
+      hM23 K hK hZ (isSporadic_congr e.symm h))
   · exact hzero (CenterRankLe.of_eq_bot fun K _ _ hK hZ ⟨e⟩ =>
-      hJ1 K hK hZ (IsSporadic.of_mulEquiv e.symm h))
+      hJ1 K hK hZ (isSporadic_congr e.symm h))
   · exact hbound (autRankLe_of_j2 h) (CenterRankLe.of_dvd_two fun K _ _ hK hZ ⟨e⟩ =>
-      hJ2 K hK hZ (IsSporadic.of_mulEquiv e.symm h)) (by norm_num)
+      hJ2 K hK hZ (isSporadic_congr e.symm h)) (by norm_num)
   · exact hzero (CenterRankLe.of_eq_bot fun K _ _ hK hZ ⟨e⟩ =>
-      hJ4 K hK hZ (IsSporadic.of_mulEquiv e.symm h))
+      hJ4 K hK hZ (isSporadic_congr e.symm h))
   · exact hbound (autRankLe_of_hs h) (CenterRankLe.of_dvd_two fun K _ _ hK hZ ⟨e⟩ =>
-      hHS K hK hZ (IsSporadic.of_mulEquiv e.symm h)) (by norm_num)
+      hHS K hK hZ (isSporadic_congr e.symm h)) (by norm_num)
   · exact hbound (autRankLe_ru h) (CenterRankLe.of_dvd_two fun K _ _ hK hZ ⟨e⟩ =>
-      hRu K hK hZ (IsSporadic.of_mulEquiv e.symm h)) (by norm_num)
+      hRu K hK hZ (isSporadic_congr e.symm h)) (by norm_num)
 
 end CFSG.Quasithin.H13.Ch9

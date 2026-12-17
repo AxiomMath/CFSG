@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerFowler.Helpers
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -45,7 +46,7 @@ theorem brauer_fowler :
     exact hxne (by simpa using this)
   calc
     Nat.card G ≤ H.index.factorial :=
-      natCard_le_factorial_index_of_simple H hH
+      card_le_factorial_index_of_simple H hH
     _ ≤ (Nat.card (Subgroup.centralizer ({t} : Set G)) ^ 2 +
           Nat.card (Subgroup.centralizer ({t} : Set G))).factorial :=
       Nat.factorial_le (by simpa [H] using hindex)

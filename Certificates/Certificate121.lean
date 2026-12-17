@@ -30,8 +30,8 @@ variable {τ : Tag} (D : AdjData τ)
 
 end AdjData
 
-private theorem f4Data_checkPinned : f4Data.checkPinned = true := by decide +kernel
-private theorem e8Data_checkPinned : e8Data.checkPinned = true := by decide +kernel
+public theorem f4Data_checkPinned : f4Data.checkPinned = true := by decide +kernel
+public theorem e8Data_checkPinned : e8Data.checkPinned = true := by decide +kernel
 
 end CertificateChecks.Batch121
 

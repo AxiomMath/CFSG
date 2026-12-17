@@ -72,7 +72,7 @@ theorem conjAut_eq_of_mem (hS : BlockSystem Xh Y I) {g : MulAut W} (hg : g ∈ Y
 
 theorem mem_stabSub_of_mem (hS : BlockSystem Xh Y I) (hYX : Y ≤ Xh) {g : MulAut W} (hg : g ∈ Y)
     {L : Subgroup (MulAut W)} (hL : L ∈ I) : g ∈ stabSub (commV L) := by
-  apply S1417.mem_stabSub_of_map_eq
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq
   rw [(hS.perm g (hYX hg) L hL).2, conjAut_eq_of_mem hS hg hL]
 
 theorem eq_of_agree (hS : BlockSystem Xh Y I) {g g' : MulAut W}
@@ -152,22 +152,22 @@ theorem conjAut_eq_of_odd (hS : BlockSystem Xh Y I) (hI : I.card ≤ 2) {g : Mul
   have hgL' : B1.conjAut g L' = L := by
     rcases hpair _ (hS.perm g hg L' hL').1 with h | h
     · exact h
-    · exact absurd (conjAut_injective (h.trans hL'def)) hne
+    · exact absurd (A6.A6Tv.conjAut_inj (h.trans hL'def)) hne
   have h2 : B1.conjAut (g ^ 2) L = L := by
-    rw [pow_two, conjAut_mul, ← hL'def, hgL']
+    rw [pow_two, A6.A6Tv.conjAut_mul', ← hL'def, hgL']
   have h2j : ∀ j : ℕ, B1.conjAut ((g ^ 2) ^ j) L = L := by
     intro j
     induction j with
     | zero =>
       ext x
       simp [B1.mem_conjAut]
-    | succ j ih => rw [pow_succ, conjAut_mul, h2, ih]
+    | succ j ih => rw [pow_succ, A6.A6Tv.conjAut_mul', h2, ih]
   obtain ⟨j, hj⟩ := hodd
   have hg1 : g * (g ^ 2) ^ j = 1 := by
     rw [← pow_mul, ← pow_succ', ← hj, pow_orderOf_eq_one]
   apply hne
   calc L' = B1.conjAut g (B1.conjAut ((g ^ 2) ^ j) L) := by rw [h2j]
-    _ = B1.conjAut (g * (g ^ 2) ^ j) L := (conjAut_mul _ _ _).symm
+    _ = B1.conjAut (g * (g ^ 2) ^ j) L := (A6.A6Tv.conjAut_mul' _ _ _).symm
     _ = L := by
       rw [hg1]
       ext x

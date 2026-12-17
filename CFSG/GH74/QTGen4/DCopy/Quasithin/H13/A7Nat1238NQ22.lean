@@ -170,7 +170,7 @@ theorem false_of_case22_F4
       rw [Subgroup.commutator_le]
       intro k hk j hj
       have hjU := hJU hj
-      have hkN := B2F.le_normalizer_centralizer hK₀N hk
+      have hkN := B6.le_normalizer_centralizer hK₀N hk
       have h1 : k * j * k⁻¹ ∈ centralizer (U : Set G) := (mem_normalizer_iff.1 hkN j).1 hjU
       rw [commutatorElement_def]
       exact mul_mem h1 (inv_mem hjU)

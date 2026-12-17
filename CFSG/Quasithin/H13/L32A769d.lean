@@ -51,14 +51,14 @@ theorem false_of_u0_eq (hV1 : ¬ fsuV1 T V ≤ conjSub x (fsuU T V))
       exact C.hF.conjClosure_Vp_le_pCoreOf.trans ((pCoreOf_le 2 _).trans C.hF.H_normalizes_V₁)
     have hN : fsuU T V ⊓ conjSub x (fsuU T V) ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
       inf_le_left.trans hUN
-    have h1 := L32NSet14.card_sup_mul_card_inf hN
+    have h1 := TJ1.card_sup_mul_card_inf hN
     rw [hFV, S.inf_V1_eq_bot hV1, Subgroup.card_bot, hV8, C.hF.card_V₁] at h1
     omega
   have hFW : fsuU T V ⊓ conjSub x (fsuU T V) ≤ conjSub y V := by
     have h1 : fsuU T V ⊓ conjSub x (fsuU T V) ≤
         conjSub x (fsuU T V) ⊓ Subgroup.centralizer (fsuU T V : Set G) := by
       refine le_inf inf_le_right fun f hf => Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-      exact F7.isElemAbelian_comm (isElemAbelian_fsuU_of C.hyp C.hMod) hu hf.1
+      exact StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of C.hyp C.hMod) hu hf.1
     rw [S.cent_W, hu0, sup_eq_left.mpr hV1V] at h1
     exact h1
   have hVy := conjSub_V_eq C.hyp C.h1222 C.h1332 C.h1334 C.h63 C.hF hFle hF4 hFW

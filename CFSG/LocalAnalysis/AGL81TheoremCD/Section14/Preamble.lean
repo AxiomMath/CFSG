@@ -208,7 +208,7 @@ theorem not_pLayerIn_le_of_component {p : ℕ} {M H : Subgroup G}
     (hLM : ¬ L ≤ barInf p M H) : ¬ pLayerIn p H ≤ M := by
   intro hple
   apply hLM
-  obtain ⟨J, hJ, hJmap⟩ := P614.P614K136.exists_isPComponent_map_eq p hL
+  obtain ⟨J, hJ, hJmap⟩ := ComponentInitial.exists_isPComponent_of_isComponent p hL
   have hJle : J ≤ CFSG.pLayer ↥H p := le_sSup hJ
   have hJsub : J ≤ (H ⊓ M).subgroupOf H := fun x hx =>
     Subgroup.mem_subgroupOf.mpr

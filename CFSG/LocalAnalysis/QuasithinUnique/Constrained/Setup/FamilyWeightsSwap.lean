@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyWeights
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -140,7 +142,7 @@ theorem card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E]
       have hsx : s (lineProj ρ u y) = lineProj ρ u y := by
         have := hx0
         simp only [LinearMap.domRestrict_apply, sub1_apply'] at this
-        exact e_eq_of_add_eq_zero this
+        exact eq_of_add_eq_zero_V this
       have h4 := lineProj_mul_of_indep h hodd (show det2 (τ u) u ≠ 0 by
         rw [det2_swap]; exact neg_ne_zero.2 (hself u hu))
       have h1 := lineProj_mul_self h hodd u
@@ -149,7 +151,7 @@ theorem card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E]
       have hxa' : lineProj ρ (τ u) (lineProj ρ u y) = lineProj ρ u y := by
         have := lineProj_swap hs hτ2 hτk hsρ u
         have h5 := LinearMap.congr_fun this (lineProj ρ u y)
-        simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at h5
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] at h5
         have e1 : lineProj ρ u (s (lineProj ρ u y)) = lineProj ρ u y := by
           rw [hsx]
           rw [← mul_apply_eq_comp, h1]

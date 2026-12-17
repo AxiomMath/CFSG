@@ -13,8 +13,7 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_apply adjEmb_injective
-  adjEmb_mem twistedFixedPoints mem_twistedFixedPoints aut_mul_conj_mul_inv fixes_of_commute_conj
-  conj_injective_of_center_eq_bot
+  adjEmb_mem twistedFixedPoints mem_twistedFixedPoints fixes_of_commute_conj
   ordinary_E_descended_root_SL2_pointwise_automorphisms_field_free)
 open CFSG.RankThree.Classical2 (torusRootKernel)
 open scoped Matrix MatrixGroups Pointwise commutatorElement
@@ -147,7 +146,7 @@ theorem eqp_perx_core (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ}
             (Matrix.SpecialLinearGroup.map (algebraMap K L) Y)) * h''⁻¹ → η' u = u := by
       intro η' hη'Z u Y hu
       obtain ⟨y, hyP, hy⟩ := hKey Y
-      rw [phi3_conjGL_one, ← hy] at hu
+      rw [KE.conjGL_one, ← hy] at hu
       have hu' : adjEmb Tag.E6 K L u = adjEmb Tag.E6 K L (y : adjointGroup Tag.E6 K) := by
         rw [adjEmb_apply, hu]
       rw [adjEmb_injective hu']
@@ -158,7 +157,7 @@ theorem eqp_perx_core (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ}
         (adjointGroup Tag.E6 K).map (baseChangeGL (algebraMap K L)) := by
       intro Y
       obtain ⟨y, -, hy⟩ := hKey Y
-      rw [phi3_conjGL_one, ← hy]
+      rw [KE.conjGL_one, ← hy]
       exact ⟨((y : adjointGroup Tag.E6 K) : ModGL Tag.E6 K), (y : adjointGroup Tag.E6 K).2, rfl⟩
     exact (ordinary_E_descended_root_SL2_pointwise_automorphisms_field_free Tag.E6
       (Or.inl rfl) K L m 1 h'' hU Z hZ).1 η hηZ g a σ ε hexpr

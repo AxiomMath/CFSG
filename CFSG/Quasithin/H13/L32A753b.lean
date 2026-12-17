@@ -116,7 +116,7 @@ theorem index_fixV_le_pow [Finite V] {A : Subgroup (MulAut V)} {m : ℕ} (l : Fi
     intro i
     have e1 := (fixV (A.map (MulAut.conj (l i)).toMonoidHom)).card_mul_index
     have e2 := (fixV A).card_mul_index
-    rw [HatA6.card_fixV_conj] at e1
+    rw [QuasithinUnique.B42A57.card_fixV_map_conj] at e1
     have hpos : 0 < Nat.card (fixV A) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (e1.trans e2.symm)
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1

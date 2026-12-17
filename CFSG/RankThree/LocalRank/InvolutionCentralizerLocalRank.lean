@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvolutionLocal
 import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -28,7 +29,7 @@ theorem two_rank_two_involution_centralizer_local_rank {T : Type*} [Group T] [Fi
     apply csSup_le'
     rintro k ⟨H, ⟨U, hUne, hU2, rfl⟩, rfl⟩
     obtain ⟨V, hVH, hVab, hVcard⟩ :=
-      CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hp
+      PreuniquenessRankFour.Helpers.pRank_attained p hp
         (Subgroup.normalizer (U : Set T))
     let Z : Subgroup T :=
       { carrier := {z | z ∈ U ∧ (∀ u ∈ U, u * z = z * u) ∧ z ^ 2 = 1}
@@ -85,7 +86,7 @@ theorem two_rank_two_involution_centralizer_local_rank {T : Type*} [Group T] [Fi
         refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hx.2.2⟩
         exact (a.2.2.1 b b.2.1).symm
       have hle : n ≤ pRank 2 (⊤ : Subgroup T) :=
-        le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 2 Nat.prime_two ⊤)
+        le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 2 Nat.prime_two ⊤)
           ⟨Z, le_top, hab, hn⟩
       have h2' : pRank 2 (⊤ : Subgroup T) ≤ 2 := h2
       rw [hn]
@@ -108,7 +109,7 @@ theorem two_rank_two_involution_centralizer_local_rank {T : Type*} [Group T] [Fi
       exact Subgroup.mem_centralizer_iff.mp htC v hv
     have ht : orderOf t = 2 := orderOf_eq_prime htZ.2.2 ht1
     calc pRank p (Subgroup.normalizer (U : Set T)) ≤ pRank p (Subgroup.centralizer {t}) :=
-          le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove p hp _)
+          le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove p hp _)
             ⟨V, htV, hVab, hVcard⟩
       _ ≤ _ := le_csSup hSbdd ⟨t, ht, rfl⟩
   · apply csSup_le'

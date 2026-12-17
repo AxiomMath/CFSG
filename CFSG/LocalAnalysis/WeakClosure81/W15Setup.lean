@@ -121,7 +121,7 @@ theorem V_le_S (h : Cex15 M V₀ V U S) : V ≤ S := by
   have hVc : V ≤ centralizer (U : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact (B2F.isElemAbelian_comm hH.h6.elemAbelian hv (h.le hw)).symm
+    exact (RankThreeTheoremC.parity_comm hH.h6.elemAbelian hv (h.le hw)).symm
   have hVK : V ≤ M ⊓ centralizer (U : Set G) := le_inf hH.le_M hVc
   have hVnorm : (V.subgroupOf (M ⊓ centralizer (U : Set G))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVK]
@@ -133,7 +133,7 @@ theorem centralizer_le_cTilde (h : Cex15 M V₀ V U S) :
   intro x hx
   have hH := h.hyp
   have hxN : x ∈ normalizer (V₀ : Set G) := hH.h6.le_normalizer₀ hx.1
-  refine FourteenTwo.mem_cTilde_iff_comm.2 ⟨hx.1, hxN, fun v hv => ?_⟩
+  refine UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.2 ⟨hx.1, hxN, fun v hv => ?_⟩
   obtain ⟨w, hw, u, hu, rfl⟩ := h.decomp hv
   have hxu : x * u * x⁻¹ = u := by
     rw [mul_inv_eq_iff_eq_mul]

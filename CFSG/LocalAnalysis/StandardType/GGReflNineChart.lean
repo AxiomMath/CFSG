@@ -176,7 +176,7 @@ theorem ninedep_chart_norm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : 
   refine ⟨{ e := E', h_eq := ?_, x_eq := ?_, α_eq := ?_ }⟩
   · intro i j
     have hi8 : E (h i) 8 = 0 := by
-      rw [C.h_eq i 8, List.getD_eq_default (hvec8 i) 0 (by simp [pk5_hvec8_length])]
+      rw [C.h_eq i 8, List.getD_eq_default (hvec8 i) 0 (by simp [TwoNodeSmall.pk4_hvec8_length])]
       simp
     rw [hE', pk5_T_fix du mv (E (h i)) hi8]
     exact C.h_eq i j

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus7
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2TorusGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -26,7 +28,7 @@ theorem chart_antidiag_of_inverts (h4 : 4 ≤ Nat.card F) (hΦ : Function.Inject
   simp only [glConjSL_coe] at h3
   have h4' : (D : Matrix (Fin 2) (Fin 2) F) * (HSL t : Matrix (Fin 2) (Fin 2) F) =
       (((HSL t)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) := by
-    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, gl_inv_mul D, Matrix.mul_one]
+    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, glInv_mul D, Matrix.mul_one]
   have e00 := congrFun (congrFun h4' 0) 0
   have e11 := congrFun (congrFun h4' 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two, coe_HSL, Matrix.SpecialLinearGroup.coe_inv,
@@ -103,7 +105,7 @@ theorem chart_le_sup_centralizer (h7 : 7 ≤ Nat.card F) (h2 : (2 : F) ≠ 0)
       ext i j
       fin_cases i <;> fin_cases j <;> simp [B₀, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
     have hglB : glConjSL D B₀ = B₀ :=
-      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one])
+      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, mul_glInv, Matrix.mul_one])
     have hyB : y * Φ B₀ = Φ B₀ * y := by
       have := hD B₀
       rw [hglB] at this

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.MergeTG
 public import CFSG.Certificates.Kernel.MergeGSound
 public import CFSG.Quasithin.Recognition.CertMergeTargets
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -50,7 +52,7 @@ theorem mergeTargetsOK_of_mergeTCKG {n w kG b x Lc S NS TP PP : Nat} {GS RI RU R
     intro s hs
     have h := allN_spec hseg s hs
     unfold segCG at h
-    simp only [strictB_eqM] at h
+    simp only [CFSG.KS.Raw.strictB_eq] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     refine ⟨fun k hk1 hk2 => ?_, fun y hy => Nat.eq_of_beq_eq_true (allN_spec h2 y hy)⟩
     have h3 := allN_spec h1 (k - S * s) (by
@@ -248,7 +250,7 @@ theorem mergeTargetsOK_of_mergeTCKG {n w kG b x Lc S NS TP PP : Nat} {GS RI RU R
       have := Nat.mul_le_mul_left S (Nat.le_of_not_lt hc')
       omega
     have hG : ∀ y < n, (G[RI k]!)[y]! = pgW w (GS (RI k)) y := fun y hy => by
-      rw [hg.2 _ hi, unpackW_get hy, pgW_eq]
+      rw [hg.2 _ hi, CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
     unfold mergeStep
     dsimp only
     refine ⟨?_, by simp [relabel, hsz], fun y hy => ?_⟩

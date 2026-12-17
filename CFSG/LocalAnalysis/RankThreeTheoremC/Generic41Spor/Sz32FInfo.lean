@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Fcases
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,35 +27,10 @@ structure Sz32FInfo (x : G) (U F : Subgroup G) : Prop where
 section Helpers
 
 omit [Finite G] in
-private theorem sfi_mem_map_conj {A : Subgroup G} {g y : G} :
-    y ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ A := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hz
-  · intro h
-    exact ⟨g⁻¹ * y * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
 private theorem sfi_conj_mem_map_iff (w f : G) (A : Subgroup G) :
     w * f * w⁻¹ ∈ A.map (MulAut.conj w).toMonoidHom ↔ f ∈ A := by
-  rw [sfi_mem_map_conj]
+  rw [mem_conj_map]
   simp [mul_assoc]
-
-omit [Finite G] in
-private theorem sfi_map_conj_map_conj (g h : G) (A : Subgroup G) :
-    (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private theorem sfi_map_conj_cancel (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [sfi_map_conj_map_conj]
-  ext y
-  simp [Subgroup.mem_map]
 
 omit [Finite G] in
 private theorem sfi_conj_pow_eq_one_iff (w f : G) (n : ℕ) : (w * f * w⁻¹) ^ n = 1 ↔ f ^ n = 1 := by
@@ -150,7 +126,7 @@ private theorem sfi_eq_of_normalizer {F N : Subgroup G} (hF5 : IsPGroup 5 F) (hN
     exact hne (le_antisymm hNF (Subgroup.subgroupOf_eq_top.1 htop))
   have hlt : N.subgroupOf F < Subgroup.normalizer ((N.subgroupOf F : Subgroup F) : Set F) :=
     hnc _ (lt_top_iff_ne_top.2 hIPne)
-  obtain ⟨y, hyN, hyIP⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyN, hyIP⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hyNorm : (y : G) ∈ Subgroup.normalizer (N : Set G) := by
     have hysub : y ∈ (Subgroup.normalizer (N : Set G)).subgroupOf F := by
       rw [Subgroup.subgroupOf_normalizer_eq hNF]
@@ -181,19 +157,19 @@ private theorem sfi_plane_conj (hQ : Sz32QFacts (P : Subgroup G) a c y x)
   · intro v hv
     exact hQ.Om_all v (hwP hv) (hel.2 v hv)
   · set U' : Subgroup G := U.map (MulAut.conj w).toMonoidHom with hU'
-    have hxZ : x ∈ sz32Z a c := szk_x_mem_Z hQ
+    have hxZ : x ∈ sz32Z a c := szd_x_mem_Z hQ
     have hle : Subgroup.zpowers x ≤ U' ⊓ sz32Z a c :=
       le_inf (Subgroup.zpowers_le.2 hxmem) (Subgroup.zpowers_le.2 hxZ)
     by_contra hne
     have h5 : 5 ∣ Nat.card (U' ⊓ sz32Z a c : Subgroup G) := by
       have := Subgroup.card_dvd_of_le hle
-      rwa [szk_card_zpowers_x hQ] at this
+      rwa [szd_card_zpowers_x hQ] at this
     have h25 : Nat.card (U' ⊓ sz32Z a c : Subgroup G) ∣ 5 ^ 2 := by
       have := Subgroup.card_dvd_of_le (inf_le_left : U' ⊓ sz32Z a c ≤ U')
       rwa [hcard] at this
     have hn5 : Nat.card (U' ⊓ sz32Z a c : Subgroup G) ≠ 5 := by
       intro h
-      exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [h, szk_card_zpowers_x hQ])).symm
+      exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [h, szd_card_zpowers_x hQ])).symm
     have h25' : Nat.card (U' ⊓ sz32Z a c : Subgroup G) = 5 ^ 2 := by
       obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow (by norm_num : Nat.Prime 5)).1 h25
       interval_cases i
@@ -208,7 +184,7 @@ private theorem sfi_plane_conj (hQ : Sz32QFacts (P : Subgroup G) a c y x)
       Subgroup.eq_of_le_of_card_ge hU'Z (by rw [hQ.Z_card, hcard])
     have hZmap : (sz32Z a c).map (MulAut.conj w⁻¹).toMonoidHom = U := by
       rw [← hU'eq, hU']
-      exact sfi_map_conj_cancel w U
+      exact wj_map_conj_map_conj_inv w U
     have hZe : Subgroup.zpowers (a ^ 5) ⊔ Subgroup.zpowers x = sz32Z a c := by
       rw [hQ.x_eq]
       rfl
@@ -218,7 +194,7 @@ private theorem sfi_plane_conj (hQ : Sz32QFacts (P : Subgroup G) a c y x)
       calc U = U ⊓ sz32Z a c := (inf_eq_left.2 hZwc.le).symm
         _ = Subgroup.zpowers x := hU.abs.inf_Z
     have h2 := hU.abs.card
-    rw [hUx, szk_card_zpowers_x hQ] at h2
+    rw [hUx, szd_card_zpowers_x hQ] at h2
     norm_num at h2
 
 end PlaneConj
@@ -254,7 +230,7 @@ private theorem sfi_core (hc : PointConfig IsSz32Type G 5 P M x J)
     intro E hE hEel
     have hE1 : E.map (MulAut.conj w⁻¹).toMonoidHom ≤ F₁ := by
       have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hE
-      rwa [sfi_map_conj_cancel] at this
+      rwa [wj_map_conj_map_conj_inv] at this
     have := hrank _ hE1 (hEel.map _)
     rwa [Subgroup.card_map_of_injective (MulAut.conj w⁻¹).injective] at this
   obtain ⟨hnot, hcases⟩ := sz32_Fcases hQ hU' (Subgroup.map_mono hUF₁) hw hrank'
@@ -364,16 +340,16 @@ theorem sz32_F_info (hc : PointConfig IsSz32Type G 5 P M x J) {a c y : G}
     intro g hg
     have h1 : ((Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom).map (MulAut.conj w).toMonoidHom ≤
         F.map (MulAut.conj w).toMonoidHom := Subgroup.map_mono hg
-    rw [sfi_map_conj_map_conj] at h1
+    rw [a6vi_map_conj_mul] at h1
     rcases hL.lines (w * g) (h1.trans hwP) with h | h
     · have h2 : ((Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom).map
           (MulAut.conj w).toMonoidHom = Subgroup.zpowers x := by
-        rw [sfi_map_conj_map_conj]
+        rw [a6vi_map_conj_mul]
         exact h
       have h3 := congrArg (fun A : Subgroup G => A.map (MulAut.conj w⁻¹).toMonoidHom) h2
-      simp only [sfi_map_conj_cancel] at h3
+      simp only [wj_map_conj_map_conj_inv] at h3
       rw [h3]
-      have h4 := sfi_map_conj_cancel w (Subgroup.zpowers x)
+      have h4 := wj_map_conj_map_conj_inv w (Subgroup.zpowers x)
       rwa [hxw] at h4
     · exfalso
       apply hnot

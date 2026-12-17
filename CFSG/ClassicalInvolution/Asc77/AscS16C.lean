@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS16A
 public import CFSG.ClassicalInvolution.Asc77.AscT7HC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +58,7 @@ theorem commutator_right {R R' R₃ : Subgroup G} {j₁ j₂ : G}
 
 theorem not_mem_of_sq {z : G} (hz1 : z ≠ 1) (hz : z * z = 1) {N : Subgroup G}
     (hN : Odd (Nat.card N)) : z ∉ N := fun hzN =>
-  hz1 (T7H.eq_one_of_mem_odd_of_sq hN hzN hz)
+  hz1 (eq_one_of_mul_self_of_odd hN hzN hz)
 
 theorem not_mem_trivialOnQuot_left {R R' R₃ : Subgroup G} {j₁ j₂ : G}
     (d : InvData z u₁ u₂ j₁ j₂ R R' R₃) (hz : IsUniqueInvolution K z) (hj₁ : j₁ ∈ K) :

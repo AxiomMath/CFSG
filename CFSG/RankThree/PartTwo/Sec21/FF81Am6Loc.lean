@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec53
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec54
 import CFSG.RankThree.PartTwo.Sec21.FF81Step0
 import CFSG.RankThree.PartTwo.Sec21.FF81F4Fusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 @[expose] public section
 
@@ -14,31 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81.Am6
 
 open CFSG.RankThree.PartTwo.Sec21.FF79 CFSG.RankThree.PartTwo.Sec21.FF79.L41
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-
-theorem mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ K, Commute x y) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, x, hx, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-      have := (h y₂ hy₂ z₁ hz₁).eq
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [this]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-      have := (h y hy z hz).eq
-      calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by group
-        _ = (y * z)⁻¹ := by rw [← this]
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
 
 section Loc
 
@@ -107,7 +85,7 @@ theorem cenS_K4_eq (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : Subgroup 
     have hMs : ∀ m ∈ M, s₀ * m = m * s₀ := fun m hm =>
       Subgroup.mem_centralizer_iff.1 (hMc hm) s₀ (Subgroup.subset_closure (by simp))
     rw [← hMβ] at hxβ
-    obtain ⟨y, hy, m, hm, rfl⟩ := (mem_sup_of_commute (H := Subgroup.zpowers (β' b₂ b₃)) (K := M)
+    obtain ⟨y, hy, m, hm, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (L₁ := Subgroup.zpowers (β' b₂ b₃)) (L₂ := M)
       (fun x hx y hy => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
         exact (hMβc y hy).zpow_left k)).1 hxβ
@@ -149,7 +127,7 @@ theorem card_cen_beta (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : Subgro
     have : Commute (β' b₂ b₃) m :=
       Subgroup.mem_centralizer_iff.1 (hM.1 hm) (β' b₂ b₃) (Subgroup.subset_closure (by simp))
     exact (this.zpow_left k).eq
-  rw [← hM.2.2.2.1, CFSG.SeitzReduction.F4Pilot.card_sup_eq_mul_of_le_centralizer hcomm
+  rw [← hM.2.2.2.1, card_sup_of_commute hcomm
     hM.2.2.2.2.1, Nat.card_zpowers, h5.β_orderOf]
 
 omit [Finite G] in
@@ -182,11 +160,11 @@ theorem card_eq_mul_of_setMul {H K C : Subgroup G} (h : setMul H K = (C : Set G)
 
 theorem op_two_inf_eq_bot {x : G} {M : Subgroup G} (hM : StatedClassicalModel M .PSp 3 2 1)
     (hMc : M ≤ Cen x) : Op 2 (Cen x) ⊓ M = ⊥ := by
-  have : IsSimpleGroup ↥M := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hM
+  have : IsSimpleGroup ↥M := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hM
   have hN : ((Op 2 (Cen x) ⊓ M).subgroupOf M).Normal := ⟨fun n hn m => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     refine ⟨?_, M.mul_mem (M.mul_mem m.2 hn.2) (M.inv_mem m.2)⟩
-    have := Op_conj_mem (p := 2) (H := Cen x) (hMc m.2) hn.1
+    have := FF79.Op_conj_mem (p := 2) (H := Cen x) (hMc m.2) hn.1
     simpa using this⟩
   have := hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Op 2 (Cen x) ⊓ M).subgroupOf M) with h | h
@@ -204,7 +182,7 @@ theorem op_two_inf_eq_bot {x : G} {M : Subgroup G} (hM : StatedClassicalModel M 
       (Op_isPGroup (p := 2) (Cen x)).of_injective (Subgroup.inclusion hle)
         (Subgroup.inclusion_injective hle)
     obtain ⟨n, hn⟩ := hp.exists_card_eq
-    rw [CFSG.RankThree.PartTwo.Sec21.FF81.F4.card_model_sp6 hM] at hn
+    rw [card_of_model_sp6 hM] at hn
     have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
@@ -216,12 +194,12 @@ theorem card_cen_of_decomp {x : G} {M : Subgroup G} (hM : StatedClassicalModel M
     Nat.card ↥(Cen x) = 2 ^ 24 * 3 ^ 4 * 5 * 7 := by
   have hS : Nat.card ↥(Op 2 (Cen x)) = 2 ^ 15 := by
     rw [← hsup, sup_comm,
-      CFSG.SeitzReduction.F4Pilot.card_sup_eq_mul_of_le_centralizer hc
+      card_sup_of_commute hc
         (by rw [inf_comm]; exact hinf),
       h0.2, h1.2.1]
     norm_num
   rw [card_eq_mul_of_setMul hdec (op_two_inf_eq_bot hM hMc), hS,
-    CFSG.RankThree.PartTwo.Sec21.FF81.F4.card_model_sp6 hM]
+    card_of_model_sp6 hM]
   norm_num
 
 theorem K0_le_cenS (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {R : Subgroup G} (hRL : R ≤ L) :
@@ -304,7 +282,7 @@ theorem exists_mem_M_conj_b (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : 
     exact (mul_inv_eq_iff_eq_mul.1 this)
   have hnC : n ∈ Cen (β' b₂ b₃) := Subgroup.mem_centralizer_singleton_iff.2 hnβ
   rw [← hM.2.2.2.1] at hnC
-  obtain ⟨y, hy, m, hm, hnm⟩ := (mem_sup_of_commute (H := Subgroup.zpowers (β' b₂ b₃)) (K := M)
+  obtain ⟨y, hy, m, hm, hnm⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (L₁ := Subgroup.zpowers (β' b₂ b₃)) (L₂ := M)
     (fun x hx y hy => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       exact (Commute.zpow_left (Subgroup.mem_centralizer_iff.1 (hM.1 hy) (β' b₂ b₃)
@@ -386,12 +364,12 @@ theorem card_M_inf_cenS_K2 (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : S
     rw [eq_bot_iff] at this
     exact this ⟨hK₂'L hx2, hK₀L hx0⟩
   have hU : Nat.card ↥(K₀ ⊔ K₂') = 36 := by
-    rw [CFSG.SeitzReduction.F4Pilot.card_sup_eq_mul_of_le_centralizer hK₀K₂' hdisj, hK₀card,
+    rw [card_sup_of_commute hK₀K₂' hdisj, hK₀card,
       hK₂'6]
   have hK₀K₂'c : ∀ x ∈ K₀, ∀ w ∈ K₂', Commute x w := fun x hx w hw => hK₀x x hx w (hK₂'L hw)
   have hUc : ∀ u ∈ K₀ ⊔ K₂', ∀ k ∈ K₂, u * k = k * u := by
     intro u hu k hk
-    obtain ⟨x, hx, w, hw, rfl⟩ := (mem_sup_of_commute hK₀K₂'c).1 hu
+    obtain ⟨x, hx, w, hw, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hK₀K₂'c).1 hu
     have h1 : x * k = k * x := hK₀x x hx k (hK₂L hk)
     have h2 : w * k = k * w := (hcomm k hk w hw).symm
     calc x * w * k = x * (w * k) := by group
@@ -404,7 +382,7 @@ theorem card_M_inf_cenS_K2 (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : S
     rw [eq_bot_iff]
     rintro x ⟨hxb, hxU⟩
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxb
-    obtain ⟨y, hy, w, hw, hyw⟩ := (mem_sup_of_commute hK₀K₂'c).1 hxU
+    obtain ⟨y, hy, w, hw, hyw⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hK₀K₂'c).1 hxU
     have hyL : y ∈ L := by
       have : y = b₁ ^ i * w⁻¹ := by rw [← hyw]; group
       rw [this]
@@ -433,7 +411,7 @@ theorem card_M_inf_cenS_K2 (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : S
     intro a ha
     exact (hb₁c a ha u hu).eq
   have hV : Nat.card ↥(Subgroup.zpowers b₁ ⊔ (K₀ ⊔ K₂')) = 108 := by
-    rw [CFSG.SeitzReduction.F4Pilot.card_sup_eq_mul_of_le_centralizer hUb₁ hb₁U, Nat.card_zpowers,
+    rw [card_sup_of_commute hUb₁ hb₁U, Nat.card_zpowers,
       hb₁3, hU]
   have hVle : Subgroup.zpowers b₁ ⊔ (K₀ ⊔ K₂') ≤ M ⊓ Cen b₁ := by
     refine sup_le ?_ ?_
@@ -450,7 +428,7 @@ theorem card_M_inf_cenS_K2 (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) {M : S
       have hxb : x ∈ M ⊓ Cen b₁ := ⟨hxM, Subgroup.mem_centralizer_singleton_iff.2
         (Subgroup.mem_centralizer_iff.1 hxC b₁ hb₁K₂).symm⟩
       rw [← hVeq] at hxb
-      obtain ⟨y, hy, u, hu, hyu⟩ := (mem_sup_of_commute hb₁c).1 hxb
+      obtain ⟨y, hy, u, hu, hyu⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hb₁c).1 hxb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       subst hyu
       have hct : t₁ * (b₁ ^ i * u) = (b₁ ^ i * u) * t₁ :=

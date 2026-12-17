@@ -58,7 +58,7 @@ theorem mem_autOn_centralizer (h9 : Stmt3_3_9) (h : Hyp331 G T M L D) (hML : mPl
     have hzV : z ∈ vPlus L T := le_conjClosure _ _ hz.1
     have h1 := hfix ⟨z, hzV⟩ hz.1 hz.2
     have h2 := congrArg (fun w : ↥(vPlus L T) => (w : G)) h1
-    simp only [FLc.conjAct_coe hl] at h2
+    simp only [SimsF5.tr_conjAct_apply hl] at h2
     calc z * l = (l * z * l⁻¹) * l := by rw [h2]
       _ = l * z := by group
   rw [← h9'] at hlZ
@@ -79,7 +79,7 @@ theorem setting_facts (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L
   have hTV := Hyp331.le_normalizer_vPlus L T
   set C := L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) with hC
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
     intro t ht
     rw [Subgroup.mem_normalizer_iff]
@@ -110,7 +110,7 @@ theorem setting_facts (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L
   have hCTn : C ⊔ T ≤ Subgroup.normalizer (rD T L : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (C ⊔ T)
   have hTsyl : IsSylowTwoOf T (C ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hRT : rD T L ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl
   have hOR : pCoreOf 2 (L ⊔ T) ≤ rD T L := by
     have hOT : pCoreOf 2 (L ⊔ T) ≤ T :=
@@ -127,9 +127,9 @@ theorem fix_of_mem_autOn_inf {x : MulAut ↥(vPlus L T)} (hx : x ∈ autOn (T �
     {v : ↥(vPlus L T)} (hv : (v : G) ∈ quasithinOmegaOneCenter T) : x v = v := by
   obtain ⟨y, hy, hyS, rfl⟩ := FLc.mem_autOn_iff.1 hx
   apply Subtype.ext
-  rw [FLc.conjAct_coe hy]
+  rw [SimsF5.tr_conjAct_apply hy]
   have h1 := Subgroup.mem_centralizer_iff.mp
-    (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T hyS.1) (v : G) hv
+    (A5.T_le_centralizer_omegaOneCenter T hyS.1) (v : G) hv
   rw [← h1]
   group
 
@@ -143,7 +143,7 @@ omit [Finite G] in
 theorem conj_omegaOneCenter {s z : G} (hs : s ∈ T) (hz : z ∈ quasithinOmegaOneCenter T) :
     s * z * s⁻¹ = z := by
   have h1 := Subgroup.mem_centralizer_iff.mp
-    (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T hs) z hz
+    (A5.T_le_centralizer_omegaOneCenter T hs) z hz
   rw [← h1]
   group
 
@@ -230,10 +230,10 @@ theorem no_offender_sum (h9 : Stmt3_3_9) (h : Hyp331 G T M L D) (hML : mPlus L T
   have hst := FLc.stSetting_ctx hVe ρ hinj hLV (fun s hs l hl =>
       (Subgroup.mem_normalizer_iff.mp (hTL hs) l).mp hl) (vPlus_le_conjClosure hML)
     (le_conjClosure _ _) (fun s hs z hz => conj_omegaOneCenter hs hz) h.sylow.1 hr1 hr2
-    (fun u hu => FLc.autOn_mono' inf_le_left (hT u hu))
+    (fun u hu => SBc17.autOn_mono_left inf_le_left (hT u hu))
   have hnormQ := FLc.normQ_of_ctx ρ hLV hCR inf_le_left hQJ
   exact FLc.not_ff_sum_any (m := 2) (by norm_num) hst hV2 hdirect.2 D₁' D₂'
-    (FLc.autOn_mono' hRT) hnormQ hAR hA
+    (SBc17.autOn_mono_left hRT) hnormQ hAR hA
 
 theorem no_offender (h9 : Stmt3_3_9) (h : Hyp331 G T M L D) (hML : mPlus L T = L)
     (hTL : T ≤ Subgroup.normalizer (L : Set G))
@@ -279,10 +279,10 @@ theorem le_centralizer_of_isMaxElemAbelian (h9 : Stmt3_3_9) (h : Hyp331 G T M L 
     calc v * a = (a * v * a⁻¹) * a := by rw [← h4]
       _ = a * v := by group
   have hlt := no_offender h9 h hML hTL e hmod hVe (A := autOn A (vPlus L T))
-    (FLc.autOn_mono' hA.1) hAs
+    (SBc17.autOn_mono_left hA.1) hAs
   have hcore := (offender_core hVe (hVO.trans hOR) hRN hA
     (bot_le : (⊥ : Subgroup (MulAut (IntMod (vPlus L T) hVe))) ≤ autI hVe A)).1
-  rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at hcore
+  rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at hcore
   exact absurd hlt (not_lt.2 hcore)
 
 theorem step3_3_21d_of (h5 : Stmt3_3_5) (h7 : Stmt3_3_7) (h9 : Stmt3_3_9) (h14 : Stmt3_3_14) :

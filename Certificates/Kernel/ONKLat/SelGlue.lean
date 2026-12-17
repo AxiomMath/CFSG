@@ -45,10 +45,8 @@ theorem rec_get120 {cnt i : ℕ} {T PL : ℕ → ℕ} (hi : i < cnt) :
   rw [getElem!_pos _ i (by simp [penumRec, hi])]
   simp [penumRec]
 
-theorem m120_eq : m120Enum = penumRec 120 7 ON5M.cnt ON5M.T ON5M.PL := m120_sound.1
-
 theorem m120_size : m120Enum.tabs.size = 40320 := by
-  rw [m120_eq]
+  rw [ON2127.m120_eq]
   simp [penumRec]
   rfl
 
@@ -58,7 +56,7 @@ theorem code_M {k : ℕ}
   have hs : k < m120Enum.tabs.size := by rw [m120_size]; exact hk
   obtain ⟨g, hg, hr⟩ := m120_enumerates.exists_elt hs
   have hc : k < ON5M.cnt := hk
-  rw [m120_eq, rec_get120 hc] at hr
+  rw [ON2127.m120_eq, rec_get120 hc] at hr
   exact ⟨g, hg, wcode_of_tab (by norm_num) (shr_of_canon (penumPt_canon (m_pt hc))) hr, hr⟩
 
 theorem powP_zero (n w y : ℕ) : powP n w y 0 = pidn n w := rfl
@@ -129,7 +127,7 @@ theorem y_facts {r Y p : ℕ}
     (fun t g hg => by
       rw [← wcode_eq_tcode (fun i => hg.2 i), ← hyc, commF_iff, mem_centralizer_singleton_iff,
         commute_iff_eq])
-  rw [hF.card, ← Array.toList_filter, Array.length_toList, m120_eq]
+  rw [hF.card, ← Array.toList_filter, Array.length_toList, ON2127.m120_eq]
   simp only [penumRec]
   rw [filter_ofFn (m := ON5M.cnt) (f := fun i => unpack 120 7 (ON5M.T i)), List.size_toArray,
     List.length_map]
@@ -142,7 +140,7 @@ theorem y_facts {r Y p : ℕ}
     obtain ⟨g, -, hgc, hgr⟩ := code_M hi'
     rw [← wcode_eq_tcode (fun x => hgr.2 x), hgc]
     unfold qC
-    rw [strictB_app']
+    rw [CFSG.KC.C690.gcSB]
   rw [e, hcnt, blocks_eq (qC Y) 2016 (slIn c) 20 fun s hs => by
     have h := selFrom_spec (qC Y) 2016 _ _ (hsel s hs)
     have e2 : Nat.mul s 2016 = 2016 * s := Nat.mul_comm s 2016

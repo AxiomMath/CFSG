@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +26,7 @@ variable {L T W : Subgroup G}
 theorem exists_mul_eq (hW : Sec4Frame L T W) {x : G} (hx : x ∈ W ⊔ T) :
     ∃ w ∈ W, ∃ t ∈ T, w * t = x := by
   obtain ⟨t, ht, w, hw, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hW.le_normalizer (by rwa [sup_comm] at hx)
+    gmh_exists_mul_of_mem_sup hW.le_normalizer (by rwa [sup_comm] at hx)
   exact ⟨t * w * t⁻¹, (mem_normalizer_iff.mp (hW.le_normalizer ht) w).mp hw, t, ht, by group⟩
 
 theorem mul_mem_iff (hW : Sec4Frame L T W) {w t : G} (hw : w ∈ W) (ht : t ∈ T) :

@@ -40,6 +40,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,54 +82,13 @@ theorem normal_of_commutator {C : Type*} [Group C] {Q K H : Subgroup C} [K.Norma
   rw [← h1]
   exact Subgroup.commutator_normal K K
 
-theorem commutator_self_eq {C : Type*} [Group C] {Q : Subgroup C}
-    (h : commutator ↥Q = ⊤) : ⁅Q, Q⁆ = Q := by
-  have hr : (⊤ : Subgroup ↥Q).map Q.subtype = Q := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h1 : (commutator ↥Q).map Q.subtype = ⁅Q, Q⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, hr]
-  rw [← h1, h, hr]
-
-theorem center_eq_bot_of_simple_nonab {J : Type*} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : Subgroup.center J = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a)
-
-theorem commutator_eq_top_of_simple_nonab {J : Type*} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : commutator J = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator J) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
-
 theorem eq_one_of_central {G : Type*} [Group G] {Q : Subgroup G} [IsSimpleGroup ↥Q]
     (hnab : ∃ a b : ↥Q, a * b ≠ b * a) : ∀ z ∈ Q, (∀ q ∈ Q, q * z = z * q) → z = 1 := by
   intro z hz hc
   have hmem : (⟨z, hz⟩ : ↥Q) ∈ Subgroup.center ↥Q :=
     Subgroup.mem_center_iff.2 fun q => Subtype.ext (hc q q.2)
-  rw [center_eq_bot_of_simple_nonab hnab, Subgroup.mem_bot] at hmem
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hmem
   exact congrArg Subtype.val hmem
-
-theorem commutator_mul_central_left {C : Type*} [Group C] {a g z : C}
-    (hz : ∀ h : C, z * h = h * z) : ⁅a * z, g⁆ = ⁅a, g⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * g * (a * z)⁻¹ * g⁻¹ = a * (z * g) * z⁻¹ * a⁻¹ * g⁻¹ := by group
-    _ = a * (g * z) * z⁻¹ * a⁻¹ * g⁻¹ := by rw [hz g]
-    _ = a * g * a⁻¹ * g⁻¹ := by group
-
-theorem commutator_mul_central_right {C : Type*} [Group C] {a b z : C}
-    (hz : ∀ h : C, z * h = h * z) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem conj_mem_of_small_index {G : Type*} [Group G] [Finite G] {x : G} {Q : Subgroup G}
     [IsSimpleGroup ↥Q] (hnab : ∃ a b : ↥Q, a * b ≠ b * a)
@@ -207,9 +172,9 @@ theorem conj_mem_of_small_index {G : Type*} [Group G] [Finite G] {x : G} {Q : Su
       (Subgroup.mem_center_iff.1 (hzc hz₁) h).symm
     have hz₂c : ∀ h : ↥C, z₂ * h = h * z₂ := fun h =>
       (Subgroup.mem_center_iff.1 (hzc hz₂) h).symm
-    rw [commutator_mul_central_left hz₁c, commutator_mul_central_right hz₂c, commutatorElement_def]
+    rw [commutator_mul_central_left hz₁c, commutatorElement_mul_central_right hz₂c, commutatorElement_def]
     exact Q'.mul_mem (Q'.mul_mem (Q'.mul_mem ha hb) (Q'.inv_mem ha)) (Q'.inv_mem hb)
-  have hperf' : ⁅Q', Q'⁆ = Q' := commutator_self_eq (commutator_eq_top_of_simple_nonab hnab')
+  have hperf' : ⁅Q', Q'⁆ = Q' := commutator_self_eq_of_commutator_eq_top (commutator_eq_top_of_simple hnab')
   have : H.normalCore.Normal := inferInstance
   have hQn : Q'.Normal := normal_of_commutator hcore (Subgroup.normalCore_le H) hcomm hperf'
   intro g hg l hl

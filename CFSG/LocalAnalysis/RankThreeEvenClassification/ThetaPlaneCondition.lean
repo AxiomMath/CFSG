@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaQuotientCriterion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneIndependence
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,28 +19,6 @@ universe u
     ∀ element ∈ plane, element ≠ 1 →
       ⁅thetaCoreOf prime (Subgroup.centralizer (plane : Set G)), actor⁆ ≤
         thetaCoreOf prime (Subgroup.centralizer ({element} : Set G))
-
-theorem centralizer_join_zpowers {G : Type u} [Group G] (first second : G) :
-    Subgroup.centralizer ((Subgroup.zpowers first ⊔ Subgroup.zpowers second : Subgroup G) : Set G) =
-      Subgroup.centralizer ({first} : Set G) ⊓ Subgroup.centralizer ({second} : Set G) := by
-  apply le_antisymm
-  · exact le_inf
-      (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr
-        (Subgroup.mem_sup_left (Subgroup.mem_zpowers first))))
-      (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers second))))
-  · intro element helement
-    apply Subgroup.mem_centralizer_iff.mpr
-    have hfirst : Subgroup.zpowers first ≤ Subgroup.centralizer ({element} : Set G) := by
-      apply Subgroup.zpowers_le.mpr
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp helement.1).symm
-    have hsecond : Subgroup.zpowers second ≤ Subgroup.centralizer ({element} : Set G) := by
-      apply Subgroup.zpowers_le.mpr
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp helement.2).symm
-    intro member hmember
-    exact Subgroup.mem_centralizer_singleton_iff.mp ((sup_le hfirst hsecond) hmember)
 
 theorem theta_internal_element_commutator_le_local_alpha
     {G : Type u} [Group G] [Finite G]
@@ -77,7 +57,7 @@ theorem thetaPlaneCondition_of_rank_three_local_planes
     have hcard := congrArg (fun subgroup : Subgroup G => Nat.card subgroup) heq
     rw [hlineCard, hplaneCard] at hcard
     nlinarith [hprime.two_le]
-  obtain ⟨other, hother, houtside⟩ := IsConcreteLE.exists_of_lt hlineLt
+  obtain ⟨other, hother, houtside⟩ := exists_mem_notMem_of_lt hlineLt
   have hotherNe : other ≠ 1 := fun heq => houtside (heq ▸ (Subgroup.zpowers element).one_mem)
   have hotherCard := elementary_line_card prime hprime actor hab other (hplaneLe hother) hotherNe
   have helementOutside : element ∉ Subgroup.zpowers other := by
@@ -95,7 +75,7 @@ theorem thetaPlaneCondition_of_rank_three_local_planes
     rank_three_actor_complementary_plane prime hprime actor hab hactorCard other element
       (hplaneLe hother) (hplaneLe helement) hotherNe helementOutside
   have hcomplementCentralizer := hcomplementLe.trans
-    (commutative_plane_le_element_centralizer actor hab.1 element (hplaneLe helement))
+    (abelian_actor_le_element_centralizer actor hab.1 element (hplaneLe helement))
   have hlineNormalizes : Subgroup.zpowers element ≤ Subgroup.normalizer (complement : Set G) :=
     (Subgroup.zpowers_le_of_mem (hplaneLe helement)).trans
       (commutative_actor_normalizes_plane actor complement hab.1 hcomplementLe)
@@ -110,7 +90,7 @@ theorem thetaPlaneCondition_of_rank_three_local_planes
   rw [hactorEq, Subgroup.commutator_comm,
     normalized_sup_commutator_eq_of_fixed complement (Subgroup.zpowers element) _
       hlineNormalizes hlineFixed, Subgroup.commutator_comm]
-  rw [hplaneEq, centralizer_join_zpowers]
+  rw [hplaneEq, centralizer_zpowers_sup_zpowers]
   exact hlocalAlpha.trans (Subgroup.map_mono
     (f := (Subgroup.centralizer ({element} : Set G)).subtype)
       (hlocal element (hplaneLe helement) hne complement hcomplementLe hcomplementCard))
@@ -148,7 +128,7 @@ theorem ThetaPlaneCondition.mixed_balance
       (Subgroup.centralizer ({second} : Set G)) first
     have hcentralizerEq : Subgroup.centralizer (plane : Set G) =
         Subgroup.centralizer ({second} : Set G) ⊓ Subgroup.centralizer ({first} : Set G) :=
-      centralizer_join_zpowers second first
+      centralizer_zpowers_sup_zpowers second first
     rw [← hcentralizerEq] at hthetaLe
     exact (Subgroup.commutator_mono hthetaLe le_rfl).trans
       (hcondition plane hplaneLe hplaneCard second (Subgroup.mem_sup_left
@@ -160,7 +140,7 @@ theorem ThetaPlaneCondition.solvable_signalizer
     (hcondition : ThetaPlaneCondition prime actor) :
     IsSolvableSignalizerFunctor prime actor (thetaActorSignalizer prime actor) := by
   apply thetaActorSignalizer_isSolvableSignalizerFunctor prime hprime actor hab.1
-    (isElemAbelian_isPGroup prime actor hab)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor hab)
   intro first hfirst hfirstNe second hsecond hsecondNe
   exact ThetaPlaneCondition.mixed_balance prime hprime actor hab hcondition first second
     hfirst hsecond hfirstNe hsecondNe

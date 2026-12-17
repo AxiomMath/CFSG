@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0A
 public import CFSG.ClassicalInvolution.Q3.TL4E3Norm
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoS1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -59,7 +63,7 @@ theorem nonempty_equiv_of_surjective (hL₀ : CFSG.IsComponent L₀) (hn : L₀.
         intro q
         obtain ⟨a, rfl⟩ := hφs q
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hm a]
-      rw [center_eq_bot_of_isSimpleGroup hQ, Subgroup.mem_bot] at hc
+      rw [center_eq_bot_of_nonabelian hQ, Subgroup.mem_bot] at hc
       exact hc
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hφs)⟩
@@ -68,14 +72,14 @@ theorem simple_nonabelian_of_e4 {Q : Type} [Group Q]
     (hQ : LieModel Q .PSp 3 2 1 ∨ LieModel Q .POmegaPlus 4 2 1) :
     IsSimpleGroup Q ∧ ∃ a b : Q, a * b ≠ b * a := by
   have hs : IsSimpleGroup Q := by
-    rcases hQ with h | h <;> exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+    rcases hQ with h | h <;> exact Evidence.isSimpleGroup_of_lieModel h
   have hcard : ¬ (Nat.card Q).Prime := by
     rcases hQ with h | h
-    · rw [card_of_lieModel_psp_three_two_one h]
+    · rw [LieModel.card_psp_three_two h]
       norm_num
     · rw [card_of_lieModel_pomegaPlus_four_two_one h]
       norm_num
-  exact ⟨hs, exists_ne_comm_of_not_prime hcard⟩
+  exact ⟨hs, exists_noncomm_of_simple_not_prime hcard⟩
 
 omit [Finite G] in
 theorem socleType_of_e4_equiv {Q : Type} [Group Q] (e : ↥L₀ ⧸ Subgroup.center ↥L₀ ≃* Q)
@@ -83,9 +87,9 @@ theorem socleType_of_e4_equiv {Q : Type} [Group Q] (e : ↥L₀ ⧸ Subgroup.cen
     SocleType (↥L₀ ⧸ Subgroup.center ↥L₀) := by
   rcases hQ with h | h
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))))))
+      (LieModel.of_mulEquiv e.symm h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))))))
+      (LieModel.of_mulEquiv e.symm h))))))
 
 theorem socleType_of_twinE4 (hc : F2CoreConfig J L L₀) {W : Subgroup G} (hWs : IsSubnormal W ⊤)
     (hLW : L₀ ≤ W) (h : PhilipHall.Frame.TwinE4 ↥W) :
@@ -120,7 +124,7 @@ theorem socleType_of_center_M12 (hc : F2CoreConfig J L L₀)
   have hs : IsSimpleGroup (NativeSporadic.Carrier .M12) :=
     CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   have hcard : Nat.card (NativeSporadic.Carrier .M12) = 95040 := CFSG.Sporadic.Mathieu.card_M12
-  have hnab := exists_ne_comm_of_not_prime (Q := NativeSporadic.Carrier .M12)
+  have hnab := exists_noncomm_of_simple_not_prime (S := NativeSporadic.Carrier .M12)
     (by rw [hcard]; norm_num)
   have hker : ∀ w ∈ (e₀.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥W))).ker,
       (w : G) ∈ Subgroup.center G := by

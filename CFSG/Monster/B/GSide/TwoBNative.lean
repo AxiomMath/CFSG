@@ -5,14 +5,10 @@ public import CFSG.Monster.B.GSide.HSylowCenter
 public import CFSG.Monster.B.Cbar.Simple
 public import CFSG.Monster.B.CTIB.OddCoreFree
 public import CFSG.Monster.B.CTIB.Rep4371Rho
-public import Certificates.Certificate3011
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
@@ -21,23 +17,16 @@ public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate16022
 public import Certificates.Certificate3027
 public import Certificates.Certificate16951
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -158,16 +147,6 @@ theorem mem_QhatS_of_conj
     rw [e, hxc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers _
 
-theorem commutator_mul_central {G : Type*} [Group G] {a b z w : G} (hzb : z * b = b * z)
-    (hwa : w * a = a * w) (hzw : z * w = w * z) :
-    a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hwa' : w * a⁻¹ = a⁻¹ * w := (Commute.inv_right (show Commute w a from hwa)).eq
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by
-        group
-    _ = a * b * (z * w) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]; group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [hzw]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hwa']; group
-
 theorem comm_of_mem_zpowers_xbar
     {z h : Cbar} (hz : z ∈ Subgroup.zpowers xbar) (hh : h ∈ Jbar) :
     z * h = h * z := by
@@ -193,7 +172,7 @@ theorem xbar_mem_of_invariant
     refine ⟨_, hgr, ?_⟩
     rw [psiBar_conj g.2 (hRE hr), toAdd_ofAdd]
   have hU0 : U ≠ ⊥ := by
-    obtain ⟨r, hr, hrz⟩ := IsConcreteLE.not_le_iff_exists.1 hsub
+    obtain ⟨r, hr, hrz⟩ := not_le_iff_exists_mem_notMem.1 hsub
     intro h
     have hw : Multiplicative.toAdd (psiBar ⟨r, hRE hr⟩) ∈ U := (hmemU _).2 ⟨r, hr, rfl⟩
     rw [h, Submodule.mem_bot] at hw
@@ -225,7 +204,7 @@ theorem xbar_mem_of_invariant
   have hJ : ∀ {y : Cbar}, y ∈ Ebar → y ∈ Jbar := fun hy => Ebar_le_Jbar hy
   have e₀ : r₀ * (r₀⁻¹ * q₀) = q₀ := mul_inv_cancel_left r₀ q₀
   have e₁ : r₁ * (r₁⁻¹ * q₁) = q₁ := mul_inv_cancel_left r₁ q₁
-  have hcomm := commutator_mul_central (a := r₁) (b := r₀)
+  have hcomm := comm_mul_mul_eq (a := r₁) (b := r₀)
     (comm_of_mem_zpowers_xbar hz₁ (hJ (hRE hr₀)))
     (comm_of_mem_zpowers_xbar hz₀ (hJ (hRE hr₁)))
     (comm_of_mem_zpowers_xbar hz₁ (hJ (Ebar.mul_mem (Ebar.inv_mem (hRE hr₀)) hq₀)))
@@ -322,25 +301,18 @@ theorem eq_of_normal_QhatS
   · exact Or.inl map_Ebar_cbarEquiv
   · exact Or.inr map_Jbar_cbarEquiv
 
-theorem coe_sEquiv (u : Sbp) : ((sEquiv u : Shat) : Dfull) = (iotaD u.unop)⁻¹ := rfl
-
 theorem sEquiv_mem_QhatS {u : Sbp} : sEquiv u ∈ QhatS ↔ u ∈ Qs := by
-  rw [mem_QhatS, coe_sEquiv, inv_mem_iff, Ehat, Subgroup.mem_map_iff_mem iotaD_injective]
+  rw [mem_QhatS, CFSG.Monster.B.CTIB.coe_sEquiv, inv_mem_iff, Ehat, Subgroup.mem_map_iff_mem iotaD_injective]
   rfl
 
 theorem sEquiv_mem_centralizer {u : Sbp} :
     sEquiv u ∈ Subgroup.centralizer {xhatS} ↔ u.unop ∈ Jbar := by
-  rw [mem_centralizer_xhatS, coe_sEquiv, inv_mem_iff, Jhat_eq_map,
+  rw [mem_centralizer_xhatS, CFSG.Monster.B.CTIB.coe_sEquiv, inv_mem_iff, Jhat_eq_map,
     Subgroup.mem_map_iff_mem iotaD_injective]
 
 theorem coe_cV0_dfull :
     (((cV0 : vStab cv0) : Shat) : Dfull) = cQ := by
   rw [coe_cV0, coe_clabelS, clabel_cv0]
-
-theorem isConj_sEquiv_iff {a b : Sbp} : IsConj (sEquiv a) (sEquiv b) ↔ IsConj a b := by
-  refine ⟨fun h => ?_, fun h => sEquiv.toMonoidHom.map_isConj h⟩
-  have h' := sEquiv.symm.toMonoidHom.map_isConj h
-  simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] using h'
 
 theorem mem_jClass_of_isConj_labelS
     {t : Sbp} (ht : t ∈ Qs) (hc : IsConj labelS t) :
@@ -380,11 +352,11 @@ theorem twoA_QhatS_eq :
     have ha' : sEquiv (sEquiv.symm a) ∈ QhatS := by rwa [MulEquiv.apply_symm_apply]
     have hc' : IsConj (sEquiv labelS) (sEquiv (sEquiv.symm a)) := by
       rwa [MulEquiv.apply_symm_apply, sEquiv_labelS_eq_cV0]
-    exact mem_jClass_of_isConj_labelS (sEquiv_mem_QhatS.1 ha') (isConj_sEquiv_iff.1 hc')
+    exact mem_jClass_of_isConj_labelS (sEquiv_mem_QhatS.1 ha') (CFSG.Monster.B.CTIB.isConj_map_sEquiv_iff.1 hc')
   · rintro ⟨t, ht, rfl⟩
     refine ⟨sEquiv_mem_QhatS.2 (qS_mem_Qs_of_mem_jClass ht), ?_⟩
     rw [← sEquiv_labelS_eq_cV0]
-    exact isConj_sEquiv_iff.2 (isConj_labelS_of_mem_jClass ht)
+    exact CFSG.Monster.B.CTIB.isConj_map_sEquiv_iff.2 (isConj_labelS_of_mem_jClass ht)
 
 theorem ncard_twoA_QhatS :
     {a : Shat | a ∈ QhatS ∧ IsConj (cV0 : Shat) a}.ncard = 4600 := by
@@ -521,18 +493,11 @@ theorem fpCode_mem_jClass
   ⟨liftWordS (fpWord k), liftWordS_unop_mem _ (fpWord_lt hk),
     ((conj_liftWordS_qS _ (fpWord_lt hk) 1).trans (congrArg qS (wordImg_fpWord hk))).symm⟩
 
-theorem conj_hs_qS
-    {k : ℕ} (hk : IsRank k) (n : ℕ) :
-    (hs k)⁻¹ * qS n * hs k = qS (autApply gArr (liftImgsK k).toArray n) :=
-  conj_qS (hs_mem_Jbar hk) (fun i hi => by
-    rw [conj_hs hk hi, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
-      List.getD_eq_getElem?_getD]) n
-
 theorem fpCode_hs
     {k : ℕ} (hk : IsRank k) :
     (hs k)⁻¹ * qS (fpCode k) * hs k = qS (fpCode k) ∨
       (hs k)⁻¹ * qS (fpCode k) * hs k = qS (fpCode k) * xs := by
-  rw [conj_hs_qS hk]
+  rw [CFSG.Monster.B.CTIB.conj_hs_qS hk]
   rcases fpCode_fixed hk with h | h
   · exact Or.inl (by rw [h])
   · exact Or.inr (by rw [h, ← qS_mul, qS_two_pow_22])
@@ -582,7 +547,7 @@ theorem exists_twoA_fixed_QhatS
   · exact conj_mem_QhatS (Subgroup.inv_mem _ hG) hA
   · refine IsConj.trans ?_ (isConj_iff.2 ⟨(sEquiv g)⁻¹, rfl⟩)
     rw [← sEquiv_labelS_eq_cV0]
-    exact isConj_sEquiv_iff.2 (isConj_labelS_of_mem_jClass (fpCode_mem_jClass hk))
+    exact CFSG.Monster.B.CTIB.isConj_map_sEquiv_iff.2 (isConj_labelS_of_mem_jClass (fpCode_mem_jClass hk))
 
 theorem oddCore_P1 :
     CFSG.oddCore P1 = ⊥ := by
@@ -623,23 +588,6 @@ theorem conj_mem_centralizer_singleton {X : Type*} [Group X] {g x y : X}
     _ = g * (y * x) * g⁻¹ := by rw [h]
     _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
 
-theorem map_conj_centralizer_inf {X : Type*} [Group X] (g y z : X) :
-    (Subgroup.centralizer {y} ⊓ Subgroup.centralizer {z}).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * y * g⁻¹} ⊓ Subgroup.centralizer {g * z * g⁻¹} := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · rintro ⟨h1, h2⟩
-    have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    rw [e]
-    exact ⟨conj_mem_centralizer_singleton h1, conj_mem_centralizer_singleton h2⟩
-  · rintro ⟨h1, h2⟩
-    have h1' := conj_mem_centralizer_singleton (g := g⁻¹) h1
-    have h2' := conj_mem_centralizer_singleton (g := g⁻¹) h2
-    rw [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group, inv_inv] at h1'
-    rw [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group, inv_inv] at h2'
-    exact ⟨h1', h2'⟩
-
 theorem oddCore_centralizer_twoA_QhatS
     {a : Shat} (ha : a ∈ QhatS)
     (hc : IsConj (cV0 : Shat) a) :
@@ -660,7 +608,7 @@ theorem oddCore_centralizer_twoA_QhatS
     rw [inv_inv, h]
   have hxG : (sEquiv g)⁻¹ * xhatS * (sEquiv g)⁻¹⁻¹ = xhatS := by
     rw [xhatS_comm hG, mul_inv_cancel_right]
-  have hmap := map_conj_centralizer_inf ((sEquiv g)⁻¹) (cV0 : Shat) xhatS
+  have hmap := map_conj_inf ((sEquiv g)⁻¹) (cV0 : Shat) xhatS
   rw [haG, hxG] at hmap
   exact oddCore_eq_bot_of_equiv (((MulAut.conj (sEquiv g)⁻¹).subgroupMap _).trans
     (MulEquiv.subgroupCongr hmap)) oddCore_centralizer_cV0_xhatS
@@ -682,10 +630,10 @@ theorem exists_twoA_pair_QhatS :
   have hB : sEquiv (qS 1190513) ∈ QhatS := sEquiv_mem_QhatS.2 (qS_mem _)
   have hcA : IsConj (cV0 : Shat) (sEquiv (qS 1)) := by
     rw [← sEquiv_labelS_eq_cV0]
-    exact isConj_sEquiv_iff.2 (isConj_labelS_of_mem_jClass (mem_jClass_self _))
+    exact CFSG.Monster.B.CTIB.isConj_map_sEquiv_iff.2 (isConj_labelS_of_mem_jClass (mem_jClass_self _))
   have hcB : IsConj (cV0 : Shat) (sEquiv (qS 1190513)) := by
     rw [← sEquiv_labelS_eq_cV0]
-    exact isConj_sEquiv_iff.2 (isConj_labelS_of_mem_jClass hmemB)
+    exact CFSG.Monster.B.CTIB.isConj_map_sEquiv_iff.2 (isConj_labelS_of_mem_jClass hmemB)
   refine ⟨_, hA, _, hB, hcA, hcB, ?_, ?_, ?_, oddCore_centralizer_twoA_QhatS hA hcA,
     oddCore_centralizer_twoA_QhatS hB hcB⟩
   · rw [← map_mul, ← map_mul, hab, hba]

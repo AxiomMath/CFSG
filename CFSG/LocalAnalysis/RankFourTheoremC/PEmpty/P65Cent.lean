@@ -6,6 +6,10 @@ import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -38,38 +42,11 @@ private theorem isSylowOf_of_normalizer_le {f : ℕ} [Fact f.Prime] {M C S : Sub
   rcases hST.eq_or_lt with rfl | hlt
   · exact hT
   · exfalso
-    have hgrow := CFSG.RankThree.PartTwo.Sec21.lt_inf_normalizer_of_lt hT.isPGroup hlt
+    have hgrow := fail614_lt_inf_normalizer hT.isPGroup hlt
     have hle : T ⊓ normalizer (S : Set G) ≤ M ⊓ C :=
       le_inf (inf_le_right.trans hN) (inf_le_left.trans hT.le)
     have := hS.eq_of_le hgrow.le hle hT.isPGroup.to_inf_left
     exact hgrow.ne this.symm
-
-private theorem exists_conj_of_isSylowOf {f : ℕ} [Fact f.Prime] {C S S' : Subgroup G}
-    (hS : CFSG.ABGLocalTools.IsSylowOf f S C) (hS' : CFSG.ABGLocalTools.IsSylowOf f S' C) :
-    ∃ c ∈ C, S' = S.map (MulAut.conj c).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hS
-  obtain ⟨Q', rfl⟩ := hS'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C Q Q'
-  exact ⟨g, g.2, by rw [← hg, CFSG.Goldschmidt.G310.map_subtype_smul_sylow]⟩
-
-omit [Finite G] in
-private theorem centralizer_zpowers_eq (y : G) :
-    centralizer ((zpowers y : Subgroup G) : Set G) = centralizer ({y} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-private theorem centralizer_le_normalizer_zpowers (y : G) :
-    centralizer ({y} : Set G) ≤ normalizer ((zpowers y : Subgroup G) : Set G) := by
-  rw [← centralizer_zpowers_eq]
-  exact Subgroup.centralizer_le_normalizer _
-
-omit [Finite G] in
-private theorem normalizer_zpowers_le_normalizer_centralizer (y : G) :
-    normalizer ((zpowers y : Subgroup G) : Set G) ≤
-      normalizer ((centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-  have hn := Subgroup.normal_subgroupOf_centralizer_normalizer ((zpowers y : Subgroup G) : Set G)
-  rw [centralizer_zpowers_eq] at hn
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer_zpowers y)).mp hn
 
 private theorem normalizer_le_normalizer_zpowers {F : Subgroup G} (hcyc : IsCyclic F) {y : G}
     (hy : y ∈ F) :
@@ -97,15 +74,15 @@ private theorem normalizer_zpowers_le_of_centralizer_le {f : ℕ} [Fact f.Prime]
     (hSM : normalizer (S : Set G) ≤ M) (hCM : centralizer ({y} : Set G) ≤ M) :
     normalizer ((zpowers y : Subgroup G) : Set G) ≤ M := by
   intro h hh
-  have hhC := normalizer_zpowers_le_normalizer_centralizer y hh
+  have hhC := CFSG.normalizer_zpowers_le_normalizer_centralizer' y hh
   have hCh : (centralizer ({y} : Set G)).map (MulAut.conj h).toMonoidHom =
       centralizer ({y} : Set G) := mem_normalizer_iff_map_conj_eq.mp hhC
   have hT : CFSG.ABGLocalTools.IsSylowOf f (S.map (MulAut.conj h).toMonoidHom)
       (centralizer ({y} : Set G)) := by
     have := isSylowOf_map_conj hS h
     rwa [hCh] at this
-  obtain ⟨c, hcC, hc⟩ := exists_conj_of_isSylowOf hS hT
-  have hn := p65_mem_normalizer_of_map_eq hc
+  obtain ⟨c, hcC, hc⟩ := RankThreeUC.S15.normalizer_inf_le_of_sylow_aux2 hS hT
+  have hn := AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq hc
   have := M.mul_mem (hCM hcC) (hSM hn)
   simpa using this
 
@@ -123,7 +100,7 @@ private theorem exists_sylow_centralizer (hS : Situation G p P M) {f : ℕ} (hf 
   obtain ⟨S₁, hS₁⟩ := CFSG.ABGLocalTools.exists_isSylowOf f (M ⊓ centralizer ({y} : Set G))
   have hyS₁ : y ∈ S₁ :=
     CFSG.ClassicalInvolution.GlaubermanAut.isSylowOf_le_of_le_normalizer hS₁ hyp
-      (zpowers_le.mpr ⟨hyM, hyC⟩) (inf_le_right.trans (centralizer_le_normalizer_zpowers y))
+      (zpowers_le.mpr ⟨hyM, hyC⟩) (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers y))
       (mem_zpowers y)
   have hS₁M : S₁ ≤ M := hS₁.le.trans inf_le_left
   have hS₁C : S₁ ≤ centralizer ({y} : Set G) := hS₁.le.trans inf_le_right
@@ -226,7 +203,7 @@ private theorem inf_normalizer_le_normalizer_of_almostStrong {f : ℕ} (hf : f.P
     have heq : Y.map (MulAut.conj ((m : G) * s)).toMonoidHom =
         Y.map (MulAut.conj (m : G)).toMonoidHom :=
       (hYN _ (M.mul_mem m.2 hsM) h2).trans (hYN _ m.2 h1).symm
-    simpa using p65_mem_normalizer_of_map_eq heq
+    simpa using AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq heq
 
 theorem p65_pRank_centralizer_le_two (hS : Situation G p P M) (hx : Point P M x)
     (hz : Central P z)

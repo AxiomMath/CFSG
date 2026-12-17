@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +23,7 @@ theorem eq_of_permBar_eq_one {M B : Subgroup (AEQ n)} {w : AEQ n}
   · exact M.mul_mem (M.mul_mem hg ht.2) (M.inv_mem hg)
   · refine fun g => ⟨1, ?_⟩
     rw [pow_one, pow_two]
-    exact Subtype.ext (mul_self_of_permBar_eq_one (MonoidHom.mem_ker.mp g.2.1))
+    exact Subtype.ext (Sec13.endH_mul_self_of_permBar (MonoidHom.mem_ker.mp g.2.1))
 
 theorem modPi_add_swap {b u q : Fin n → ZMod 2} (h : ModPi (b + u) q) : ModPi (q + b) u := by
   rcases h with h | h
@@ -56,7 +58,7 @@ theorem pairCond_of_conj {P : Subgroup (Perm (Fin n))} {B : Subgroup (AEQ n)} {w
   have hgw : vbar n (pairVec a c) * w = w * vbar n (pairVec a c) := by
     rw [hwu, ← vbar_add, ← vbar_add, add_comm]
   have hginv : (vbar n (pairVec a c))⁻¹ = vbar n (pairVec a c) :=
-    inv_eq_of_mul_eq_one_right (by rw [← vbar_add, add_self_vec, vbar_zero])
+    inv_eq_of_mul_eq_one_right (by rw [← vbar_add, inv_add_self_fin, vbar_zero])
   have hconj : ∀ z : AEQ n, vbar n (pairVec a c) * z * (vbar n (pairVec a c))⁻¹ =
       vbar n (pairVec a c + actV (permBar n z) (pairVec a c)) * z := fun z => by
     rw [vbar_add, ← conj_vbar (g := z) rfl, hginv]

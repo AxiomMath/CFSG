@@ -58,9 +58,9 @@ theorem phiL_mem_pointStab_iff (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) (x :
     rw [hcoe]
     constructor
     · intro hset
-      exact mem_stabSub_iff_map_eq.mpr (Subgroup.ext (Set.ext_iff.mp hset))
+      exact StabLat.mem_stabSub_iff_map.mpr (Subgroup.ext (Set.ext_iff.mp hset))
     · intro hsub
-      rw [mem_stabSub_iff_map_eq.mp hsub]
+      rw [StabLat.mem_stabSub_iff_map.mp hsub]
   rw [hstab]
   constructor
   · intro hsub

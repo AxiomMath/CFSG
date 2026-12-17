@@ -92,7 +92,7 @@ theorem exists_elemAb_fixed_of_outer {θ : MulAut (hypPSU h 2 1)} (hθ : θ * θ
   set E₁ : Subgroup (hypPSU h 2 1) :=
     (Vsub h).map (hypProj h 2 1) ⊓ MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id _) with hE₁
   have hmem : ∀ t, ι t ∈ E₁ := fun t => Subgroup.mem_inf.2 ⟨hιV t, hιfix σ hσ t⟩
-  have hE₁e : CFSG.IsElementaryAbelian 2 E₁ := isElementaryAbelian_of_forall
+  have hE₁e : CFSG.IsElementaryAbelian 2 E₁ := GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
     (fun x hx y hy => (Vhat_comm_sq h).1 x (Subgroup.mem_inf.1 hx).1 y (Subgroup.mem_inf.1 hy).1)
     (fun x hx => (Vhat_comm_sq h).2 x (Subgroup.mem_inf.1 hx).1)
   refine ⟨E₁.map β.toMonoidHom, CFSG.IsElementaryAbelian.map _, ?_, ?_⟩
@@ -114,7 +114,7 @@ theorem exists_elemAb_fixed_of_inner (hf : 2 ≤ f) (hZ : Subgroup.center (hypPS
   obtain ⟨w, hw⟩ := involutionsConjIntoV h hf hZ z hz
   obtain ⟨ι, hinj, hιV, -⟩ := exists_family_Vhat h
   have hÊe : CFSG.IsElementaryAbelian 2 ((Vsub h).map (hypProj h 2 1)) :=
-    isElementaryAbelian_of_forall (Vhat_comm_sq h).1 (Vhat_comm_sq h).2
+    GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (Vhat_comm_sq h).1 (Vhat_comm_sq h).2
   refine ⟨((Vsub h).map (hypProj h 2 1)).map (MulAut.conj w).toMonoidHom,
     CFSG.IsElementaryAbelian.map _, ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
@@ -163,9 +163,6 @@ theorem involutoryFixedElemAb_of_hyp : CaseBParts.InvolutoryFixedElemAbStatement
 end Data
 
 namespace CaseBParts
-
-theorem involutoryFixedElemAb : InvolutoryFixedElemAbStatement :=
-  Data.involutoryFixedElemAb_of_hyp
 
 end CaseBParts
 

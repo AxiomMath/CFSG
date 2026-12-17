@@ -193,7 +193,7 @@ theorem pPrimeCore_Xt (hO : pPrimeCore 2 Y = ⊥)
       exact (hK k₀).mp hk₀
     exact ⟨_, ⟨_, (hK _).mpr hodd, rfl⟩, rfl⟩
   have hKbot : KG = ⊥ := by
-    have := hKG.trans (GrSLit.map_pPrimeCore_le_of_normal (N := D.Y1))
+    have := hKG.trans (CGT.Foote81L6.Normalizer.map_pPrimeCore_le (N := D.Y1))
     rwa [hO, le_bot_iff] at this
   rw [eq_bot_iff]
   intro nt hnt

@@ -47,3 +47,14 @@ theorem normalOddByQuaternionSmall_of_outLy_dvd (hGH : GH74SectionalModels)
   normalOddByQuaternionSmall_of_gh74 hGH (smallNoDatum_of_dvd hOut)
 
 end CFSG.ClassicalInvolution.Nobq
+
+end
+
+namespace CFSG.GH74.GLS.IVK
+open Subgroup
+open CFSG
+open CFSG.Sporadic.SmallOddCore
+open CFSG.ComponentClassification.PSL3Four (TabRep Enumerates enumerates_R enumerates_C₂ enumerates_C₃ tabRep_r₂ tabRep_r₃ full_automorphism_action S_le_R conj_mem_S centralizer_S_inf_R r₁R r₂R r₃R r₄R orderOf_eq_two_iff eq_conj_of_isConj card_C₁ card_C₂ card_C₃ card_C₄ nonempty_equiv_of_stated r₁ r₂ r₃ r₄ C₁ C₂ C₃ C₄)
+open scoped commutatorElement
+
+end CFSG.GH74.GLS.IVK

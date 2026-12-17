@@ -40,22 +40,6 @@ theorem aut_mul_conj_mul_inv (α : MulAut lineGroup) (t : lineGroup) :
   refine MulEquiv.ext fun x => ?_
   simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
 
-theorem lineGroup_induction {P : lineGroup → Prop} (hl : ∀ k < 18, P (letterX k)) (h1 : P 1)
-    (hm : ∀ a b, P a → P b → P (a * b)) (hi : ∀ a, P a → P a⁻¹) : ∀ g, P g := by
-  rintro ⟨g, hg⟩
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨k, hk, rfl⟩ := hy
-    have hk' : k < 18 := hk
-    have : (⟨CFSG.AGLEmbedding.D4Two.letterGL k, Subgroup.subset_closure ⟨k, hk, rfl⟩⟩ :
-        lineGroup) = letterX k := by
-      simp [letterX, hk']
-    rw [this]
-    exact hl k hk'
-  | one => exact h1
-  | mul y z hy hz ihy ihz => exact hm ⟨y, hy⟩ ⟨z, hz⟩ ihy ihz
-  | inv y hy ihy => exact hi ⟨y, hy⟩ ihy
-
 theorem slp_rep {F : Subgroup lineGroup} (entry : ℕ → Pr)
     (hentry : ∀ j, ∃ s ∈ F, Rep (entry j) (MulAut.conj s)) :
     ∀ (ids : List ℕ) (acc : Pr) (g : lineGroup), g ∈ F → Rep acc (MulAut.conj g) →
@@ -89,7 +73,7 @@ theorem fixed_of_comm_wordP (hZ : Subgroup.center lineGroup = ⊥) {α : MulAut 
   rw [hwt] at hcomm
   have h2 : MulAut.conj (α t) = MulAut.conj t := by
     rw [← aut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
-  exact (conj_injective_of_center hZ h2 : α t = t)
+  exact (KC.HTD42G.conj_injective hZ h2 : α t = t)
 
 theorem classGen_of_check (hZ : Subgroup.center lineGroup = ⊥) {i : ℕ} (h : classCheck i = true) :
     Subgroup.closure (fixSet (repLine1 i) ∪ fixSet (repLine2 i)) = ⊤ := by
@@ -157,12 +141,12 @@ theorem classGen_of_check (hZ : Subgroup.center lineGroup = ⊥) {i : ℕ} (h : 
       have := rep_sym k
       simpa [symP, hk] using this
     have hconj : MulAut.conj g = MulAut.conj (letterX k) := rep_ext hg hrep rfl
-    have hg' : g = letterX k := conj_injective_of_center hZ hconj
+    have hg' : g = letterX k := KC.HTD42G.conj_injective hZ hconj
     rw [← hg']
     exact hgF
   rw [eq_top_iff]
   intro g _
-  exact lineGroup_induction (P := fun g => g ∈ F) hletter (one_mem _)
+  exact AGLEmbedding.ChevOuter.lineGroup_induction (P := fun g => g ∈ F) hletter (one_mem _)
     (fun a b ha hb => mul_mem ha hb) (fun a ha => inv_mem ha) g
 
 end Generation

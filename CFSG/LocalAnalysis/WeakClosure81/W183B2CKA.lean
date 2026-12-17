@@ -65,7 +65,7 @@ theorem w183b2_core_k_caseA_of_abs {G : Type} [Group G] [Finite G] {Q : Type} [A
     intro a
     apply LinearMap.ext
     intro q
-    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply]
     rw [hE₁ a (E.symm q), E.apply_symm_apply]
   have hconj₂ : ∀ b : ↥A₂, (E.conjAlgEquiv (AlgebraicClosure (ZMod 2))) (ρ (b : G)) =
@@ -73,7 +73,7 @@ theorem w183b2_core_k_caseA_of_abs {G : Type} [Group G] [Finite G] {Q : Type} [A
     intro b
     apply LinearMap.ext
     intro q
-    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply]
     rw [hE₂ b (E.symm q), E.apply_symm_apply]
   have hker₁ : ∀ x : ↥A₁, ρ₁ x = 1 → x ∈ Subgroup.center ↥A₁ := by

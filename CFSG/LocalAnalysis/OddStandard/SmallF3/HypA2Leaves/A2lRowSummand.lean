@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -25,7 +26,7 @@ variable (S : A2lSummand Q₀ Q)
 
 theorem Q_incl (h2 : (2 : K) ≠ 0) (d : U) : Q (S.incl d) = Q₀ d := by
   have h := S.polar_incl (S.incl d) d
-  rw [S.coords_incl, polar_self_eq_two_mul, polar_self_eq_two_mul] at h
+  rw [S.coords_incl, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
   exact mul_left_cancel₀ h2 h
 
 theorem incl_injective : Function.Injective S.incl := fun a b h => by

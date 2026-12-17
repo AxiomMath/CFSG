@@ -19,10 +19,6 @@ open CFSG.Blueprint (LieModel)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem c8k_opp_le (Y : Subgroup G) : Opp 3 Y ≤ Y :=
-  (Subgroup.closure_le Y).mpr fun _ hz => hz.1
-
-omit [Finite G] in
 theorem c8k_opp_le_l9 {Y H : Subgroup G} (_hYH : Y ≤ H) : Opp 3 Y ≤ L9 Y H := by
   intro x hx
   exact Subgroup.mem_iSup_of_mem (1 : ↥H) ⟨x, hx, by simp⟩

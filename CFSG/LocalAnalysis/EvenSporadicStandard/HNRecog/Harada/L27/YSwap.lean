@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -8,25 +12,11 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open Subgroup
 
-private lemma le_normalizer_right_of_comm {Y : Type*} [Group Y] {T₁ T₂ : Subgroup Y}
-    (hcomm : ∀ a ∈ T₁, ∀ b ∈ T₂, a * b = b * a) : T₁ ≤ Subgroup.normalizer T₂ := by
-  rw [Subgroup.le_normalizer_iff]
-  intro a ha b hb
-  rw [show a * b * a⁻¹ = b by rw [hcomm a ha b hb]; group]
-  exact hb
-
-private lemma le_normalizer_left_of_comm {Y : Type*} [Group Y] {T₁ T₂ : Subgroup Y}
-    (hcomm : ∀ a ∈ T₁, ∀ b ∈ T₂, a * b = b * a) : T₂ ≤ Subgroup.normalizer T₁ := by
-  rw [Subgroup.le_normalizer_iff]
-  intro b hb a ha
-  rw [show b * a * b⁻¹ = a by rw [← hcomm a ha b hb]; group]
-  exact ha
-
 theorem exists_conj_of_involution_mul {Y : Type*} [Group Y] {T₁ T₂ : Subgroup Y} {v : Y}
     (hv2 : v * v = 1) (hcomm : ∀ a ∈ T₁, ∀ b ∈ T₂, a * b = b * a) (hdisj : T₁ ⊓ T₂ = ⊥)
     (hswap : T₁.map (MulAut.conj v).toMonoidHom = T₂) {e : Y} (he : e ∈ T₁ ⊔ T₂)
     (hev : (e * v) * (e * v) = 1) : ∃ t ∈ T₂, e * v = t * v * t⁻¹ := by
-  have hle : T₁ ≤ Subgroup.normalizer T₂ := le_normalizer_right_of_comm hcomm
+  have hle : T₁ ≤ Subgroup.normalizer T₂ := shift_le_normalizer_of_comm hcomm
   obtain ⟨a, ha, b, hb, hab⟩ : ∃ a ∈ T₁, ∃ b ∈ T₂, a * b = e := by
     have hx : e ∈ (↑(T₁ ⊔ T₂) : Set Y) := he
     rw [Subgroup.coe_mul_of_left_le_normalizer_right T₁ T₂ hle, Set.mem_mul] at hx
@@ -94,9 +84,9 @@ theorem eq_or_inf_eq_bot_of_le_sup {Y : Type*} [Group Y] {T₁ T₂ F : Subgroup
     (eF : F ≃* alternatingGroup (Fin 5)) (h₁ : Nat.card T₁ = 60) (h₂ : Nat.card T₂ = 60) :
     F = T₁ ∨ F = T₂ ∨ (F ⊓ T₁ = ⊥ ∧ F ⊓ T₂ = ⊥) := by
   have hsup_n₁ : T₁ ⊔ T₂ ≤ Subgroup.normalizer T₁ :=
-    sup_le Subgroup.le_normalizer (le_normalizer_left_of_comm hcomm)
+    sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm)
   have hsup_n₂ : T₁ ⊔ T₂ ≤ Subgroup.normalizer T₂ :=
-    sup_le (le_normalizer_right_of_comm hcomm) Subgroup.le_normalizer
+    sup_le (shift_le_normalizer_of_comm hcomm) Subgroup.le_normalizer
   have hFn₁ : F ≤ Subgroup.normalizer T₁ := hF.trans hsup_n₁
   have hFn₂ : F ≤ Subgroup.normalizer T₂ := hF.trans hsup_n₂
   have hnorm₁ : (T₁.subgroupOf F).Normal :=
@@ -106,7 +96,7 @@ theorem eq_or_inf_eq_bot_of_le_sup {Y : Type*} [Group Y] {T₁ T₂ F : Subgroup
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup F := eF.isSimpleGroup
   have hFcard : Nat.card F = 60 := by
-    rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_fin_five]
   have hcase₁ : T₁.subgroupOf F = ⊥ ∨ F ≤ T₁ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (T₁.subgroupOf F) with h | h
     · exact Or.inl h
@@ -137,7 +127,7 @@ private theorem centralizes_left_of_diagonal {Y : Type*} [Group Y] {T₁ T₂ F 
     (hv₁ : ∀ t ∈ T₁, v * t * v⁻¹ ∈ T₁) (hv₂ : ∀ t ∈ T₂, v * t * v⁻¹ ∈ T₂)
     (hFv : ∀ f ∈ F, f * v = v * f) :
     ∀ t ∈ T₁, t * v = v * t := by
-  have hle : T₁ ≤ Subgroup.normalizer T₂ := le_normalizer_right_of_comm hcomm
+  have hle : T₁ ≤ Subgroup.normalizer T₂ := shift_le_normalizer_of_comm hcomm
   have hdecomp : ∀ x : Y, x ∈ T₁ ⊔ T₂ → ∃ a : T₁, ∃ b : T₂, (a : Y) * (b : Y) = x := by
     intro x hx
     have hx' : x ∈ (↑(T₁ ⊔ T₂) : Set Y) := hx

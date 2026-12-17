@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightCOne
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightLeviFix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -100,7 +104,7 @@ theorem mem_J_iff {g : G} :
       change pointMap b (e (Sum.inl 0)) w c (e (Sum.inl j)) = e (Sum.inl j) at h
       rw [pointMap_apply, bilin_ee he 0 j, zero_smul, add_zero, add_eq_left] at h
       have hu : e (Sum.inl 0) ≠ 0 := e.ne_zero _
-      rcases BinarySymplecticTransvection.zmod_two_cases (b (e (Sum.inl j)) w) with h0 | h1
+      rcases zmod2_cases (b (e (Sum.inl j)) w) with h0 | h1
       · exact h0
       · rw [h1, one_smul] at h
         exact absurd h hu
@@ -194,7 +198,7 @@ omit [Finite G] [FiniteDimensional (ZMod 2) V] in
 include hinf he in
 theorem orderOf_ptB₁ : orderOf 𝐛₁ = 2 := by
   have hsq : 𝐛₁ ^ 2 = 1 := by
-    rw [ptB₁_eq, sq, ← pt₁_add, add_self_eq_zero_zmod_two, pt₁_zero]
+    rw [ptB₁_eq, sq, ← pt₁_add, f2_add_self, pt₁_zero]
   have hne : 𝐛₁ ≠ 1 := by
     rw [ptB₁_eq, ← pt₁_zero hzC hz hb φ he]
     intro h
@@ -208,7 +212,7 @@ theorem ptI_inf_radI :
     zpowers 𝐛₁ ⊓ BinarySymThreeOrbit.layerSub θ₂ BinarySymThreeOrbit.altSym = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hx1, hx2⟩
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ hzC hinf hz hb φ he) hx1 with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ hzC hinf hz hb φ he) hx1 with h | h
   · exact h ▸ one_mem _
   · exfalso
     obtain ⟨B, hB, hBx⟩ := (BinarySymThreeOrbit.mem_layerSub θ₂).1 hx2
@@ -227,7 +231,7 @@ theorem radA_le_stab :
   intro a ha
   have haL : a ∈ L := pullSub_le φ _ ha
   have hza : a * z = z * a := RadicalLabels.mul_comm_z hzC haL
-  refine mem_inf.2 ⟨mem_normalizer_of_map_le ?_, mem_centralizer_singleton_iff.2 hza⟩
+  refine mem_inf.2 ⟨mem_normalizer_of_map_conj_le ?_, mem_centralizer_singleton_iff.2 hza⟩
   have hav : a ∈ pullSub φ (vecStabilizer b (e (Sum.inl 0))) := by
     obtain ⟨haL', haW⟩ := mem_pullSub.1 ha
     exact mem_pullSub.2 ⟨haL', mem_vecStabilizer.2
@@ -243,7 +247,7 @@ theorem radA_le_stab :
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ht
     rw [mul_inv_eq_iff_eq_mul, (Commute.zpow_right hza k).eq]
   rw [show a * (y * t) * a⁻¹ = (a * y * a⁻¹) * (a * t * a⁻¹) by group, htz]
-  exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 haN y).1 hy)) (mem_sup_right ht)
+  exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 haN y).1 hy)) (Subgroup.mem_sup_right ht)
 
 theorem radA_inf_ptD₁ : 𝒜 ⊓ 𝒟₁ = 𝒜₁ ⊓ 𝒜 := by
   obtain ⟨-, -, -, hBL⟩ := ptSub_facts he hb hnd φ hzC hinf hz
@@ -257,7 +261,7 @@ theorem radA_inf_ptD₁ : 𝒜 ⊓ 𝒟₁ = 𝒜₁ ⊓ 𝒜 := by
     rw [← hBL]
     exact ⟨haB, pullSub_le φ _ ha⟩
   · rintro a ⟨haA₁, ha⟩
-    exact ⟨ha, ptSub_le_ptD₁ hzC hsup hinf hz hb hnd hV φ he halt (mem_sup_left haA₁)⟩
+    exact ⟨ha, ptSub_le_ptD₁ hzC hsup hinf hz hb hnd hV φ he halt (Subgroup.mem_sup_left haA₁)⟩
 
 include hzC hsup hinf hz hnd hV he halt in
 theorem mem_ptN_iff_of_mem_D₂ {d : G} (hd : d ∈ 𝒟) :
@@ -280,10 +284,10 @@ theorem mem_ptN_iff_of_mem_D₂ {d : G} (hd : d ∈ 𝒟) :
   · intro hdN
     obtain ⟨-, -, -, hBL⟩ := ptSub_facts he hb hnd φ hzC hinf hz
     have h1 : d⁻¹ * z * d ∈ ptSub φ z hb e := by
-      have h2 := (mem_normalizer_iff.1 (inv_mem hdN) z).1 (mem_sup_right (mem_zpowers z))
+      have h2 := (mem_normalizer_iff.1 (inv_mem hdN) z).1 (Subgroup.mem_sup_right (mem_zpowers z))
       rwa [inv_inv] at h2
     have h3 : z⁻¹ * d⁻¹ * z * d ∈ ptSub φ z hb e := by
-      have h4 := mul_mem (inv_mem (mem_sup_right (mem_zpowers z) : z ∈ ptSub φ z hb e)) h1
+      have h4 := mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers z) : z ∈ ptSub φ z hb e)) h1
       simpa only [mul_assoc] using h4
     rw [← hBL]
     refine ⟨h3, ?_⟩

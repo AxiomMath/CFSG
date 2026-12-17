@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.LeechMG
 public import CFSG.Monster.Existence.TwoPoint.LeechShape
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -13,8 +14,6 @@ namespace CFSG.Monster.Existence
 open CFSG CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.ScalarKernel CFSG.Monster.Visible CFSG.Monster.VisQuot
   CFSG.Monster.VisCert CFSG.Monster.Generated CFSG.Monster.B.Short CFSG.Monster.B Subgroup
-
-theorem leech_zmod_two_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 section Generic
 
@@ -142,7 +141,7 @@ theorem exists_leech_fourA_class :
     rw [Submodule.span_le]
     intro w hw
     rw [SetLike.mem_coe, LinearMap.mem_ker]
-    exact (leech_zmod_two_cases _).resolve_right (hcon w hw)
+    exact (zmod2_cases _).resolve_right (hcon w hw)
   refine Co2.v0_ne_zero (bL_nondegenerate.1 _ fun y => ?_)
   have hy : y ∈ LinearMap.ker (bL Co2.v0) := hker (htop ▸ Submodule.mem_top)
   exact hy

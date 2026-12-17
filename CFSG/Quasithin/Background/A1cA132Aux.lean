@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A1cA132Action
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -44,7 +45,7 @@ theorem two_lt_pRank_of_centralizing {Q : Subgroup G} (hQ : pRank p Q = 2) {x : 
   obtain ⟨E, hEQ, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp.out.one_lt Q
   obtain ⟨hA, hAcard⟩ := exists_elemAbelian_sup_zpowers hE hxp
     (fun e he => (hxc e (hEQ he)).symm) (fun h => hxQ (hEQ h))
-  have h3 := le_pRank hp.out (le_top : E ⊔ Subgroup.zpowers x ≤ ⊤) hA (k := 3)
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp.out (le_top : E ⊔ Subgroup.zpowers x ≤ ⊤) hA (k := 3)
     (by rw [hAcard, hcard, hQ]; ring)
   omega
 

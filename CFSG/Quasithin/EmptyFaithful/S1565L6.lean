@@ -119,10 +119,4 @@ theorem exists_sylow_borel_lift {M' H K : Subgroup G} (hKH : K ≤ H) {L : Type}
 end Lift
 
 
-theorem isSimpleGroup_of_psl2_or_sz {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X ∨ IsSz n X) :
-    IsSimpleGroup X := by
-  rcases h with h | h
-  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 2 n h).2
-  · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity X 2 n h).2
-
 end CFSG.Quasithin

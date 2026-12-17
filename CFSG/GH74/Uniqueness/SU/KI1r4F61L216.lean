@@ -38,6 +38,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -52,8 +53,6 @@ theorem QP_valid :
 theorem QA_valid :
     QA.check = true ∧ QA.orderCertificate = 16320 :=
   Certificates.certificate5137.2.1
-
-theorem QP_ok : ValidSchreier QP := QP_valid.1
 
 theorem QA_ok : ValidSchreier QA := QA_valid.1
 
@@ -115,7 +114,7 @@ theorem card_psl_GF16 : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) GF
   have e := CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv
     (CFSG.ClassicalModels.finiteFieldEquivGaloisField GF16 2 4 (by norm_num) card_GF16) (Fin 2)
   rw [Nat.card_congr e.toEquiv]
-  have h := CFSG.Walter.psl2_even_card (f := 4) (by norm_num)
+  have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 4) (by norm_num)
   norm_num at h
   exact h
 
@@ -124,7 +123,7 @@ theorem equiv_psl_P :
   refine PSL2.psl2_equiv_closure (PSL2.ptEquiv enum enum_bij) mA mB pa pb
     (PSL2.pointwise_of_exists enum enum_bij mA pa actA)
     (PSL2.pointwise_of_exists enum enum_bij mB pb actB) QP.originalSubgroup QP_closure ?_
-  rw [card_group QP QP_ok, QP_valid.2, card_psl_GF16]
+  rw [card_group QP KC.L216Syl.QP_ok', QP_valid.2, card_psl_GF16]
 
 theorem equiv_of_lieModel
     {K : Type} [Group K] (h : LieModel K .PSL 2 2 4) :
@@ -138,7 +137,7 @@ theorem autModel {K : Type} [Group K] (h : LieModel K .PSL 2 2 4) :
       M.A = QA.originalSubgroup := by
   obtain ⟨e⟩ := equiv_of_lieModel h
   have ho := orders_ok
-  exact autModel_exists QP QA QP_ok QA_ok pa pb QP_closure 2 3 (by norm_num) (by norm_num) ws
+  exact autModel_exists QP QA KC.L216Syl.QP_ok' QA_ok pa pb QP_closure 2 3 (by norm_num) (by norm_num) ws
     ws_pos ((orderIs_iff _ (by norm_num)).1 ho.1) ((orderIs_iff _ (by norm_num)).1 ho.2.1)
     ((pairInvB_iff ws ws_pos _ _).1 ho.2.2) count_ok norm_ok cent_ok e
 
@@ -152,7 +151,7 @@ theorem mem_invP {u : Equiv.Perm (Fin 17)} (hu : u ∈ invP) :
     u ∈ QP.originalSubgroup ∧ u ≠ 1 ∧ u * u = 1 := by
   obtain ⟨h1, h2⟩ := List.mem_filter.1 hu
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h2
-  exact ⟨(mem_elemsT QP QP_ok u).1 h1, h2.1, h2.2⟩
+  exact ⟨(mem_elemsT QP KC.L216Syl.QP_ok' u).1 h1, h2.1, h2.2⟩
 
 theorem modE4 :
     ∀ g ∈ QA.originalSubgroup, g ^ 2 = 1 → ModE4 QP.originalSubgroup g := by

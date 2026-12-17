@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.Bender1970.S38.Omega
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_regular_of_card_eq (h2 : ∀ v : Q, v ^ 2 = 1)
         have h1 : S ⊓ R = S := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h, hS])
         have h2 : S ⊓ R = R := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, hRcard])
         rw [← h1, h2]
-    have := card_mul_card_le_of_inf_eq_bot hSN hRN hinf
+    have := card_mul_le_of_inf_eq_bot hSN hRN hinf
     rw [hS, hRcard] at this
     exact absurd this (not_le.mpr hpN.2)
   have hfree : ∀ r ∈ R, ∀ v : Q, r v = v → v ≠ 1 → r = 1 := by

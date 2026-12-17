@@ -126,3 +126,40 @@ theorem evalW_flatMap_substLetter (g : Fin 12 → G) (a b : List (Fin 12 × Bool
 end Subst
 
 end CFSG.ClassicalInvolution.Q3.Q3Z
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TW
+open CFSG.ClassicalInvolution.Q3.Q3Z
+variable {m : ℕ}
+
+public theorem evalW_eq_lift {G : Type*} [Group G] (g : Fin m → G) (w : List (Fin m × Bool)) :
+    FreeGroup.lift g (FreeGroup.mk w) = evalW g w := by
+  induction w with
+  | nil => simp [evalW]
+  | cons p w ih =>
+    have hc : FreeGroup.mk (p :: w) = FreeGroup.mk [p] * FreeGroup.mk w := by
+      rw [FreeGroup.mul_mk]
+      rfl
+    rw [hc, map_mul, ih, evalW_cons]
+    obtain ⟨i, b⟩ := p
+    cases b <;> simp
+
+end CFSG.ClassicalInvolution.Q3.Q3TW
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TW
+open CFSG.CosetTable
+open CFSG.ClassicalInvolution.Q3.Q3Z
+variable {m : ℕ}
+
+public theorem relsHold_of (ws : List (List (Fin m × Bool))) :
+    RelsHold (fun j => (PresentedGroup.of j : PG m ws)) ws := by
+  intro w hw
+  have h : FreeGroup.lift (fun j => (PresentedGroup.of j : PG m ws)) =
+      PresentedGroup.mk _ := by
+    ext j
+    rfl
+  rw [← evalW_eq_lift, h]
+  exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
+
+end CFSG.ClassicalInvolution.Q3.Q3TW

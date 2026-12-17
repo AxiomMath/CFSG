@@ -4,6 +4,8 @@ public import CFSG.Walter.Cited.SuzukiCases
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,88 +31,9 @@ theorem S36_mem_cen_of {x c : G} (h : c * x = x * c) : x ∈ Cen c :=
   Subgroup.mem_centralizer_singleton_iff.2 h.symm
 
 omit [Finite G] in
-theorem S36_sq_of_orderOf_two {t : G} (ht : orderOf t = 2) : t ^ 2 = 1 := by
-  rw [← ht]
-  exact pow_orderOf_eq_one t
-
-omit [Finite G] in
-theorem S36_sq_eq_inv {b₂ : G} (h3 : b₂ ^ 3 = 1) : b₂ ^ 2 = b₂⁻¹ :=
-  eq_inv_of_mul_eq_one_right (by rw [← pow_succ']; exact h3)
-
-omit [Finite G] in
-theorem S36_sq_zpowers {t : G} (ht : orderOf t = 2) {z : G} (hz : z ∈ Subgroup.zpowers t) :
-    z ^ 2 = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have ht2 : t ^ ((2 : ℕ) : ℤ) = 1 := by
-    rw [zpow_natCast]
-    exact S36_sq_of_orderOf_two ht
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, ht2, one_zpow]
-
-omit [Finite G] in
-theorem S36_isPGroup_zpowers {t : G} (ht : orderOf t = 2) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using S36_sq_zpowers ht g.2
-
-omit [Finite G] in
-theorem S36_isPGroup_mono {N P : Subgroup G} (hP : IsPGroup 2 P) (h : N ≤ P) :
-    IsPGroup 2 N := by
-  intro g
-  obtain ⟨k, hk⟩ := hP ⟨g, h g.2⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have h1 := congrArg Subtype.val hk
-  simpa using h1
-
-omit [Finite G] in
-theorem S36_op2_le (H : Subgroup G) : Op 2 H ≤ H := by
-  intro x hx
-  have hx' : x ∈ (pCore 2 H).map H.subtype := hx
-  obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.1 hx'
-  exact y.2
-
-omit [Finite G] in
-theorem S36_op2_isPGroup (H : Subgroup G) : IsPGroup 2 (Op 2 H) := by
-  intro g
-  have hg2 : (g : G) ∈ (pCore 2 H).map H.subtype := g.2
-  obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.1 hg2
-  obtain ⟨k, hk⟩ := (pCore_isPGroup (p := 2) (G := H)) ⟨y, hy⟩
-  have h2 : (y : G) ^ 2 ^ k = 1 := by
-    have h1 := congrArg (fun z : ↥(pCore 2 H) => ((z : H) : G)) hk
-    simpa using h1
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [show (g : G) = (y : G) from hyg.symm]
-  exact h2
-
-omit [Finite G] in
-theorem S36_op2_of_normal {H N : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
-    (hp : IsPGroup 2 N) : N ≤ Op 2 H := by
-  have hp' : IsPGroup 2 (N.subgroupOf H) := by
-    intro g
-    obtain ⟨k, hk⟩ := hp ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
-    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-    have h1 := congrArg Subtype.val hk
-    simpa using h1
-  have hle : N.subgroupOf H ≤ pCore 2 H := le_sSup ⟨hN, hp'⟩
-  intro x hx
-  show x ∈ (pCore 2 H).map H.subtype
-  exact Subgroup.mem_map.2 ⟨⟨x, hNH hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
-omit [Finite G] in
-theorem S36_op2_conj {H : Subgroup G} {g x : G} (hg : g ∈ H) (hx : x ∈ Op 2 H) :
-    g * x * g⁻¹ ∈ Op 2 H := by
-  have hx' : x ∈ (pCore 2 H).map H.subtype := hx
-  show g * x * g⁻¹ ∈ (pCore 2 H).map H.subtype
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx'
-  refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : H) * y * (⟨g, hg⟩ : H)⁻¹, ?_, ?_⟩
-  · exact (pCore_normal (p := 2) (G := H)).conj_mem y hy _
-  · simp
-
-omit [Finite G] in
 theorem S36_zpowers_op2 {H : Subgroup G} {t : G} (ht : orderOf t = 2) (htH : t ∈ H)
     (hcomm : ∀ g ∈ H, Commute g t) : Subgroup.zpowers t ≤ Op 2 H := by
-  apply S36_op2_of_normal (Subgroup.zpowers_le.2 htH)
+  apply S4.op2_of_normal (Subgroup.zpowers_le.2 htH)
   · refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hn
@@ -118,7 +41,7 @@ theorem S36_zpowers_op2 {H : Subgroup G} {t : G} (ht : orderOf t = 2) (htH : t �
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hk, hc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩
-  · exact S36_isPGroup_zpowers ht
+  · exact isPGroup_zpowers_of_two ht
 
 omit [Finite G] in
 theorem S36_centre_trivial {K : Subgroup G} (hK : Nat.card K = 60) (hKs : IsSimpleGroup K)
@@ -126,26 +49,6 @@ theorem S36_centre_trivial {K : Subgroup G} (hK : Nat.card K = 60) (hKs : IsSimp
   have h := CFSG.Walter.Suzuki.eq_one_of_central_of_card_sixty (X := K) hK
     (z := (⟨z, hz⟩ : K)) (fun y => Subtype.ext (hc y y.2))
   exact congrArg Subtype.val h
-
-omit [Finite G] in
-theorem S36_cen_le_nor (c' : G) : Cen c' ≤ Nor (Subgroup.zpowers c') := by
-  have fwd : ∀ y ∈ Cen c', ∀ n ∈ Subgroup.zpowers c', y * n * y⁻¹ ∈ Subgroup.zpowers c' := by
-    intro y hy n hn
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-    have hc : y * c' * y⁻¹ = c' := by
-      have := S36_comm_of_cen hy
-      rw [← this]
-      group
-    exact Subgroup.mem_zpowers_iff.2 ⟨k, by rw [← conj_zpow, hc]⟩
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · exact fwd x hx n
-  · intro hn
-    have h := fwd x⁻¹ (Subgroup.inv_mem _ hx) _ hn
-    have e : x⁻¹ * (x * n * x⁻¹) * x⁻¹⁻¹ = n := by group
-    rwa [e] at h
 
 omit [Finite G] in
 theorem S36_closure_zpowers {b t x : G} (hb3 : orderOf b = 3) (ht2 : orderOf t = 2)
@@ -174,7 +77,7 @@ theorem S36_closure_zpowers {b t x : G} (hb3 : orderOf b = 3) (ht2 : orderOf t =
       have h := hfwd _ hn
       have e : t * (t * n * t⁻¹) * t⁻¹ = n := by
         have : t * (t * n * t⁻¹) * t⁻¹ = (t * t) * n * (t * t)⁻¹ := by group
-        rw [this, ← pow_two, S36_sq_of_orderOf_two ht2]
+        rw [this, ← pow_two, OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf ht2]
         simp
       rwa [e] at h
   have hx' : x ∈ (↑(Subgroup.zpowers b ⊔ Subgroup.zpowers t) : Set G) := hsub hx

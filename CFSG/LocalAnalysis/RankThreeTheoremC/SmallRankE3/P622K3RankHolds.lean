@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3Defs
 public import CFSG.HardMathSupport.Dickson.I271.Support.CyclicRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2401ThreeLie
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

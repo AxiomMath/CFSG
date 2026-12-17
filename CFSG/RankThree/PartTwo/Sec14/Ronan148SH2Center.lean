@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item134Dichotomy
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProof
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_pCore_center_eq_zpowers {K : Subgroup Γ} (hKq : IsQuasisimple �
       inSubgroup (CFSG.pCore 3) (K ⊓ Subgroup.centralizer (K : Set Γ)) = Subgroup.zpowers z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨-, -, hcen⟩ := CFSG.LocalCores.quasisimple_central_quotient hKq
-    (aschbacherSolvableCore 3 ↥K) (Sec4.aschbacherSolvableCore_le_center hKq)
+    (aschbacherSolvableCore 3 ↥K) (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hKq)
   have h3 : 3 ∣ Nat.card (Subgroup.center ↥K) := by
     have hdvd := Subgroup.card_map_dvd (Subgroup.center ↥K)
       (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥K))
@@ -137,19 +138,6 @@ end Commute
 section Transport
 
 omit [Finite Γ] in
-theorem isSubnormal_subgroupOf_subgroupOf {C M K : Subgroup Γ} (hMC : M ≤ C)
-    (h : (K.subgroupOf M).IsSubnormal) :
-    ((K.subgroupOf C).subgroupOf (M.subgroupOf C)).IsSubnormal := by
-  let e : ↥(M.subgroupOf C) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hMC
-  have heq : (K.subgroupOf M).comap (e : ↥(M.subgroupOf C) →* ↥M) =
-      (K.subgroupOf C).subgroupOf (M.subgroupOf C) := by
-    ext x
-    simp only [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
-    rfl
-  rw [← heq]
-  exact h.comap _
-
-omit [Finite Γ] in
 theorem subgroupOf_inf_centralizer {C L : Subgroup Γ} {d : Γ} (hdC : d ∈ C) :
     (L ⊓ Subgroup.centralizer {d}).subgroupOf C =
       L.subgroupOf C ⊓ Subgroup.centralizer {(⟨d, hdC⟩ : ↥C)} := by
@@ -214,14 +202,14 @@ theorem isTripleCover_ON_of_center (h426 : Sec4.Item4_26ThetaA6)
     exact Subgroup.subgroupOf_mono _ hKM
   have hK₀sn : (K₀.subgroupOf (L₀ ⊓ Subgroup.centralizer {d'})).IsSubnormal := by
     rw [← hMeq]
-    exact isSubnormal_subgroupOf_subgroupOf (inf_le_left.trans hLC) hKsn
+    exact isSubnormal_subgroupOf_sub (inf_le_left.trans hLC) hKsn
   have hK₀q : IsQuasisimple ↥K₀ := CFSG.LocalCores.isQuasisimple_of_mulEquiv eK.symm hKq
   have hK₀in : K₀ ∈ thetaComponentsIn (L₀ ⊓ Subgroup.centralizer {d'}) := by
     refine mem_thetaComponentsIn_iff.mpr ⟨hK₀M, mem_thetaComponents_of_isComponent3 ⟨?_, hK₀sn⟩⟩
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK₀M).symm
       hK₀q
   have hK₀A6 : IsTripleCover (↥K₀ ⧸ aschbacherSolvableCore 3 ↥K₀) (alternatingGroup (Fin 6)) :=
-    Sec13.isTripleCover_of_mulEquiv (thetaQuotCongr eK.symm) hA6
+    KFacts.KS14.isTripleCover_congr (thetaQuotCongr eK.symm) hA6
   have hzC : z ∈ C := hKC hzK
   set z' : ↥C := ⟨z, hzC⟩ with hz'
   have hz'K : z' ∈ K₀ := hzK
@@ -277,8 +265,8 @@ theorem isTripleCover_ON_of_center (h426 : Sec4.Item4_26ThetaA6)
       rw [h1] at hl0
       exact hl0
     exact hLd (hLK.trans hKd)
-  · exact absurd hn2 (Sec13.not_isSLThreePiAt_two_pow (Sec13.card_eq_of_isTripleCover_six hK₀A6) hn)
-  · exact Sec13.isTripleCover_of_mulEquiv ((thetaBotEquiv hL₀θ).trans eL) hON
+  · exact absurd hn2 (Sec13.not_isSLThreePiAt_two_pow (Res7DescFix.card_eq_of_isTripleCover_a6 hK₀A6) hn)
+  · exact KFacts.KS14.isTripleCover_congr ((thetaBotEquiv hL₀θ).trans eL) hON
 
 end Center426
 

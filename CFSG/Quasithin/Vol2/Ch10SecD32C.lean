@@ -77,7 +77,7 @@ theorem exists_isWOffenderAt {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hT : H
     have hTN : IsSylowIn 2 T (Subgroup.normalizer (V : Set G)) :=
       B6.isSylowTwoOf_mono hT.sylow hT.normal le_top
     have hB2 : IsPGroup 2 ↥(conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)) :=
-      (isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g).to_le inf_le_left
+      (isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g).to_le inf_le_left
     obtain ⟨n, hn, hle⟩ := exists_le_conj_of_isSylowIn hTN inf_le_right hB2
     have h1 : conjSubgroup (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)) n⁻¹ ≤ T := by
       have := conjSubgroup_mono_left n⁻¹ hle
@@ -98,7 +98,7 @@ theorem exists_isWOffenderAt {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hT : H
     rwa [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one, conjSubgroup_centralizer,
       hnV] at h3
   refine ⟨g, fun hbot => hAC (hAg.trans ?_), by rw [hk, hBk']⟩
-  exact le_centralizer_iff_comm.mp (commutator_eq_bot_iff_le_centralizer'.mp hbot)
+  exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
 
 theorem inf_centralizer_eq_bot_of_fusionIsTI {T V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hT : HypE322 T V) (h24 : HypE324 T V hV) (hTI : fusionIsTI V) {k : ℕ} (hk : wParam T V = k)
@@ -122,7 +122,7 @@ theorem inf_centralizer_eq_bot_of_fusionIsTI {T V : Subgroup G} (hV : IsElemAbel
     (inf_le_left : A ⊓ Subgroup.centralizer (V : Set G) ≤ A)
   have h0 : mQuot (A ⊓ Subgroup.centralizer (V : Set G)) ⊥ = 0 := by omega
   have hp : IsPGroup 2 ↥(A ⊓ Subgroup.centralizer (V : Set G)) :=
-    (isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g).to_le
+    (isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g).to_le
       (inf_le_left.trans inf_le_left)
   exact ((mQuot_eq_zero_iff hp bot_le).mp h0).symm
 

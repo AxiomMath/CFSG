@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoU3C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +65,7 @@ theorem false_of_mixed (hψi : Function.Injective ψ) {P A : Subgroup M}
   have hc₁J : c₁ ∈ J := conj_mem_conjSub hc₀K'
   have hc₁t : c₁ * t = t * c₁ := hψi (by rw [hc₁]; simp only [map_mul, map_inv]; exact hct)
   have hc₁2 : c₁ * c₁ = g * t * g⁻¹ := by rw [hc₁, ← hc₀2]; group
-  have hc₁4 : orderOf c₁ = 4 := orderOf_eq_four hc₁2 hJs.sq hJs.ne_one
+  have hc₁4 : orderOf c₁ = 4 := l515S_orderOf_eq_four hc₁2 hJs.sq hJs.ne_one
   have hc₁p : IsPGroup 2 ↥(Subgroup.zpowers c₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hc₁4]; norm_num)
   have hnc : ¬ ∀ w ∈ J, c₁ * w = w * c₁ := by

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen3
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L283
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,16 +40,7 @@ theorem sup_conjugate_le_normalizer {x y : G} (hxy : x * y = y * x) {L : Subgrou
 
 omit [Finite G] in
 theorem IDiag_le_sup (y : G) (L : Subgroup G) : IDiag y L ≤ L ⊔ conjugate L y :=
-  (TwoThin.pLayerOf_le 2 _).trans inf_le_right
-
-omit [Finite G] in
-theorem mem_center_of_conj_eq_one {Q : Type*} [Group Q] {c : Q} (h : (MulAut.conj c : MulAut Q) = 1) :
-    c ∈ center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h2 := congrArg (fun f : MulAut Q => f g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  exact (mul_inv_eq_iff_eq_mul.mp h2).symm
+  (Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_right
 
 omit [Finite G] in
 theorem hatMk_mem_center {K : Subgroup G} {t : G} (ht : t ∈ K) (htc : t ∈ cSec K) :
@@ -76,7 +71,7 @@ theorem eq_one_or_eq_of_mem_inf_conjugate (h44 : II4_44) (hG : IsKProperSimple G
     exact eq_of_hatMk_eq hS hz2 (mem_zpowers z) (one_mem _) (h.trans (map_one _).symm)
   have hx1' : hatMk (conjugate L y) ⟨x, hxL'⟩ ≠ 1 := by
     intro h
-    exact ne_one_of_orderOf_eq_two hx
+    exact fendel_ne_one hx
       (eq_of_hatMk_eq hS hz2 hxz (one_mem _) (h.trans (map_one _).symm))
   have heq := eq_of_mem_center_of_card_two hcard hzc hxc hz1' hx1'
   exact eq_of_hatMk_eq hS hz2 (mem_zpowers z) hxz heq
@@ -84,7 +79,7 @@ theorem eq_one_or_eq_of_mem_inf_conjugate (h44 : II4_44) (hG : IsKProperSimple G
 theorem hat_sq_eq_one {t : G} {K : Subgroup G} (hK : IsIntrinsic t K) (ht : orderOf t = 2)
     {q : Hat K} (hq : q * q = 1) : q = 1 ∨ q = hatMk K ⟨t, hK.2.2⟩ := by
   obtain ⟨S, hS, -⟩ := exists_isSylow2In_of_le
-    (isPGroup_zpowers_of_mul_self_eq_one (mul_self_eq_one_of_orderOf_eq_two ht))
+    (isPGroup_two_zpowers_of_mul_self (mul_self_of_orderOf_eq_two ht))
     (zpowers_le.mpr hK.2.2)
   have hq2 : ∃ n : ℕ, q ^ (2 ^ n) = 1 := ⟨1, by simpa [pow_two] using hq⟩
   obtain ⟨i, -, hi⟩ := exists_conj_mem_of_isSylow2In (G := Hat K) (H := ⊤)
@@ -106,7 +101,7 @@ theorem hat_sq_eq_one {t : G} {K : Subgroup G} (hK : IsIntrinsic t K) (ht : orde
     calc q = i * (i⁻¹ * q * i) * i⁻¹ := by group
       _ = 1 := by rw [← hai]; group
   · right
-    have ha2 : orderOf (a : G) = 2 := orderOf_eq_two_of_mul_self_eq_one haa' ha1
+    have ha2 : orderOf (a : G) = 2 := orderOf_eq_two' haa' ha1
     have hat : (a : G) = t := hK.eq_of_involution ht a.2 ha2
     have hat' : a = ⟨t, hK.2.2⟩ := Subtype.ext hat
     rw [hat'] at hai
@@ -135,9 +130,9 @@ theorem mem_pPrimeCoreOf_of_cover {J D Y : Subgroup G} (hDJ : D ≤ J) (hDY : D 
     obtain ⟨k, rfl⟩ := hatMk_surjective J q
     obtain ⟨d, hd, o, ho, hk⟩ := hcov k k.2
     refine ⟨⟨d, hd⟩, ?_⟩
-    have hko : k = ⟨d, hDJ hd⟩ * ⟨o, TwoThin.pPrimeCoreOf_le J ho⟩ := Subtype.ext hk
+    have hko : k = ⟨d, hDJ hd⟩ * ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho⟩ := Subtype.ext hk
     show hatMk J ⟨d, hDJ hd⟩ = hatMk J k
-    rw [hko, map_mul, (hatMk_eq_one_iff J ⟨o, TwoThin.pPrimeCoreOf_le J ho⟩).mpr ho, mul_one]
+    rw [hko, map_mul, (hatMk_eq_one_iff J ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho⟩).mpr ho, mul_one]
   let M0 : Subgroup ↥D := (pPrimeCoreOf 2 Y).subgroupOf D
   have hM0n : M0.Normal := ⟨fun n hn g => by
     have h1 : (n : G) ∈ pPrimeCoreOf 2 Y := hn
@@ -153,12 +148,12 @@ theorem mem_pPrimeCoreOf_of_cover {J D Y : Subgroup G} (hDJ : D ≤ J) (hDY : D 
       apply Subtype.ext
       apply Subtype.ext
       exact congrArg (fun z : ↥(pPrimeCoreOf 2 Y) => (z : G)) h
-    exact (TwoThin.card_pPrimeCoreOf_odd Y).of_dvd_nat (Subgroup.card_dvd_of_injective incl hinj)
+    exact (Stage2.Signalizer.L52Two.odd_card_O Y).of_dvd_nat (Subgroup.card_dvd_of_injective incl hinj)
   have hodd : Odd (Nat.card (M0.map f)) := hM0odd.of_dvd_nat (Subgroup.card_map_dvd M0 f)
   have hnorm : (M0.map f).Normal := hM0n.map f hf
   have hle : M0.map f ≤ pPrimeCore 2 (Hat J) :=
     le_sSup ⟨hnorm, Nat.coprime_two_left.mpr hodd⟩
-  rw [pPrimeCore_quotient_eq_bot ↥J] at hle
+  rw [Uniqueness.pPrimeCore_quotient_pPrimeCore ↥J] at hle
   have hmem : f ⟨c, hcD⟩ ∈ M0.map f := Subgroup.mem_map_of_mem f (show (⟨c, hcD⟩ : ↥D) ∈ M0 from hcY)
   have h1 : f ⟨c, hcD⟩ = 1 := Subgroup.mem_bot.mp (hle hmem)
   exact (hatMk_eq_one_iff J ⟨c, hDJ hcD⟩).mp h1
@@ -169,7 +164,7 @@ theorem eq_one_of_mem_pPrimeCoreOf {K : Subgroup G} {c : G} (hc : c ∈ pPrimeCo
   have h1 : orderOf (⟨c, hc⟩ : ↥(pPrimeCoreOf 2 K)) ∣ Nat.card (pPrimeCoreOf 2 K) :=
     orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk] at h1
-  have hodd : Odd (orderOf c) := (TwoThin.card_pPrimeCoreOf_odd K).of_dvd_nat h1
+  have hodd : Odd (orderOf c) := (Stage2.Signalizer.L52Two.odd_card_O K).of_dvd_nat h1
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hc2) ⟨c, Subgroup.mem_zpowers c⟩
   have hk' : orderOf c = 2 ^ k := by simpa using hk
   have hk0 : k = 0 := by

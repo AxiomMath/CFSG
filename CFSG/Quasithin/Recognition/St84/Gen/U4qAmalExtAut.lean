@@ -29,7 +29,7 @@ private theorem mem_radQ_iff_of_mulAut_u4ExtAut (hm : 2 ≤ m) (θ : MulAut ↥(
     have e := Subgroup.mem_map_equiv (f := θ) (K := CFSG.pCore 2 ↥(parP h)) (x := θ x)
     rw [CFSG.pCore_map_iso, MulEquiv.symm_apply_apply] at e
     exact e
-  rw [← U4qModel.pCoreOf_parP_eq h hm, CFSG.mem_openPCoreOf_iff, CFSG.mem_openPCoreOf_iff]
+  rw [← U4qModel.pCoreOf_parP_eq h hm, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   exact key.symm
 
 theorem exists_stdAut_eq_of_agree_inf_u4 (hm : 2 ≤ m) (θ₁ : MulAut ↥(parP h))

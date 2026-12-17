@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -22,14 +23,6 @@ theorem isPGroup_of_card_dvd_two {H : Type*} [Group H] (h : Nat.card H ∣ 2) : 
   rcases (Nat.dvd_prime Nat.prime_two).mp h with h1 | h1
   · exact IsPGroup.of_card (n := 0) (by rw [h1, pow_zero])
   · exact IsPGroup.of_card (n := 1) (by rw [h1, pow_one])
-
-theorem isPGroup_outer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsPGroup 2 (Outer Y)) : IsPGroup 2 (Outer X) :=
-  h.of_equiv (equivalence e).symm
-
-theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
 
 theorem card_outer_matrixProjectiveDerived_dvd_two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 1) {d : ℕ} (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0)
@@ -63,7 +56,7 @@ theorem card_outer_matrixProjectiveDerived_dvd_two {K : Type} [Field K] [Finite 
 
 theorem isPGroup_outer_POmegaPlus {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
     (h : LieModel X .POmegaPlus n 2 1) : IsPGroup 2 (Outer X) := by
-  have hT := statedClassicalModel_of_lieModel (by decide) h
+  have hT := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have h0 := hT
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h0
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus
@@ -82,7 +75,7 @@ theorem isPGroup_outer_POmegaPlus {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
 
 theorem isPGroup_outer_POmegaMinus {X : Type} [Group X] {n : ℕ}
     (h : LieModel X .POmegaMinus n 2 1) : IsPGroup 2 (Outer X) := by
-  have hT := statedClassicalModel_of_lieModel (by decide) h
+  have hT := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have h0 := hT
   obtain ⟨⟨-, -, hn⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h0
   have hn1 : 1 ≤ n := by omega

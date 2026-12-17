@@ -33,7 +33,7 @@ theorem s168e3_false_of_sl_three_natural
     rw [commV_eq_commSub]
     exact hwT
   have hZbot : fixV H = ⊥ :=
-    sl3_cover ha hKcard (s15_Infra_vtil_sq_eq_one V₀ V hV) (le_refl _) hcomm hRtop
+    sl3_cover ha hKcard (s15_LP_vtil_sq_eq_one V₀ V hV) (le_refl _) hcomm hRtop
   obtain ⟨π₀, b₀, -, -, hbk, hbe⟩ :=
     topBot_data (D := FFModel.nat (StatedSL 3 K)) rfl rfl hRtop
   let π : ↥(StatedSL 3 K) →* ↥H := π₀

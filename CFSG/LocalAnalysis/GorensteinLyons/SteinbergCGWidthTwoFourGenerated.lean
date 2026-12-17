@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCGCoreOrthogonal
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLSmallBinaryOrthogonal
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticSixLayer
 public import CFSG.LinearAlgebra.SteinbergBQKernelBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +64,7 @@ theorem card_quotient_layer_le_of_le {X : Type*} [Group X] [Finite X] (K C : Sub
       refine Nat.card_le_card_of_injective
         (fun v : WR => (⟨Multiplicative.ofAdd (v : V), ?_⟩ : φM.range)) ?_
       · obtain ⟨k, hkM, hk⟩ := hWRsub v v.2
-        exact ⟨⟨k, mem_subgroupOf.mpr (mem_sup_right hkM)⟩, hk⟩
+        exact ⟨⟨k, mem_subgroupOf.mpr (Subgroup.mem_sup_right hkM)⟩, hk⟩
       · intro v w hvw
         have := congrArg (fun x : φM.range => Multiplicative.toAdd (x : Multiplicative V)) hvw
         exact Subtype.ext this
@@ -104,15 +109,6 @@ theorem two_mul_finrank_le_of_forall_eq_zero (hb : (polarBilin q).Nondegenerate)
   rw [LinearMap.BilinForm.finrank_orthogonal hb] at h1
   have h2 := Submodule.finrank_le W
   omega
-
-theorem isCyclic_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) :
-    IsCyclic G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  rcases (show Nat.card G = 1 ∨ Nat.card G = 2 by omega) with h1 | h2
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact isCyclic_of_subsingleton
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
 
 theorem card_le_two_of_finrank_moved_le_one (hb : (polarBilin q).Nondegenerate)
     (hV : finrank (ZMod 2) V = 4) (A : Subgroup (orthogonalGroup q)) (R : Submodule (ZMod 2) V)
@@ -231,10 +227,10 @@ theorem pGeneratorRank_add_le_four (hb : (polarBilin q).Nondegenerate)
         omega
     · have h3 : finrank (ZMod 2) W = 3 → 1 ≤ finrank (ZMod 2) WR := fun h3 => by
         by_contra h0
-        exact hAc (isCyclic_of_card_le_two (hst3 h3 (by omega)))
+        exact hAc (isCyclic_of_natCard_le_two (hst3 h3 (by omega)))
       have h4 : finrank (ZMod 2) W = 4 → 2 ≤ finrank (ZMod 2) WR := fun h4 => by
         by_contra h0
-        exact hAc (isCyclic_of_card_le_two (hst4 h4 (by omega)))
+        exact hAc (isCyclic_of_natCard_le_two (hst4 h4 (by omega)))
       omega
   · have h2 := hts hq0
     by_cases hAc : IsCyclic A
@@ -242,7 +238,7 @@ theorem pGeneratorRank_add_le_four (hb : (polarBilin q).Nondegenerate)
       omega
     · have h3 : finrank (ZMod 2) W = 2 → 1 ≤ finrank (ZMod 2) WR := fun hW2 => by
         by_contra h0
-        exact hAc (isCyclic_of_card_le_two (hst2 hW2 hq0 (by omega)))
+        exact hAc (isCyclic_of_natCard_le_two (hst2 hW2 hq0 (by omega)))
       omega
 
 end Orth
@@ -297,7 +293,7 @@ theorem pGeneratorRank_le_four_of_extraspecial {H : Type*} [Group H] [Finite H]
         exact mul_mem hu hv
       zero_mem' := one_mem φ.range
       smul_mem' := fun a {v} hv => by
-        rcases SymplecticSixLayer.zmod_two_cases a with rfl | rfl
+        rcases zmod2_cases a with rfl | rfl
         · rw [zero_smul]
           exact one_mem φ.range
         · rwa [one_smul] }
@@ -345,7 +341,7 @@ theorem pGeneratorRank_le_four_of_extraspecial {H : Type*} [Group H] [Finite H]
           ⟨k * l, mul_mem hk hl, by rw [map_mul, hku, hlv]; rfl⟩
         zero_mem' := ⟨1, one_mem _, map_one φ⟩
         smul_mem' := fun a {v} hv => by
-          rcases SymplecticSixLayer.zmod_two_cases a with rfl | rfl
+          rcases zmod2_cases a with rfl | rfl
           · rw [zero_smul]
             exact ⟨1, one_mem _, map_one φ⟩
           · rwa [one_smul] }
@@ -422,7 +418,7 @@ theorem pGeneratorRank_le_four_of_extraspecial {H : Type*} [Group H] [Finite H]
           (congrArg Multiplicative.toAdd hx).symm
         have hq1 : sqVal z ((⟨((x : P) : H), x.2⟩ : CFSG.pCore 2 H) :
             CFSG.pCore 2 H ⧸ center (CFSG.pCore 2 H)) = 1 :=
-          SmallBinaryOrthogonal.eq_one_of_ne_zero (by
+          zmod_two_eq_one (by
             rw [sqQuad_apply, hwx] at hqw
             exact hqw)
         have hsq : (⟨((x : P) : H), x.2⟩ : CFSG.pCore 2 H) ^ 2 = z := by
@@ -434,14 +430,14 @@ theorem pGeneratorRank_le_four_of_extraspecial {H : Type*} [Group H] [Finite H]
           intro c hc
           obtain ⟨c', hc', hc'eq⟩ := mem_subgroupOf.mp hc
           rw [hz] at hc'
-          rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two HQ.orderOf_eq hc' with h1 | h1
+          rcases ProperTwoGeneratedCore.involution_zpowers_elements HQ.orderOf_eq hc' with h1 | h1
           · have : c = 1 := by
               apply Subtype.ext
               rw [← hc'eq, h1]
               rfl
             rw [this]
             exact one_mem _
-          · refine mem_sup_left ⟨x ^ 2, hx2, ?_⟩
+          · refine Subgroup.mem_sup_left ⟨x ^ 2, hx2, ?_⟩
             apply Subtype.ext
             rw [← hc'eq, h1, ← hsq]
             rfl

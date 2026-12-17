@@ -14,24 +14,6 @@ section Count
 
 variable {G : Type} [Group G] {T T₁ T₃ : Subgroup G} {n m : ℕ} {x : G}
 
-theorem card_mul_le_of_inf_eq_bot [Finite G] {P Q R : Subgroup G} (hP : P ≤ R) (hQ : Q ≤ R)
-    (hPQ : P ⊓ Q = ⊥) : Nat.card P * Nat.card Q ≤ Nat.card R := by
-  let φ : P × Q → R := fun p => ⟨(p.1 : G) * p.2, R.mul_mem (hP p.1.2) (hQ p.2.2)⟩
-  have hinj : Function.Injective φ := by
-    rintro ⟨p, q⟩ ⟨p', q'⟩ h
-    have h1 : (p : G) * q = p' * q' := congrArg Subtype.val h
-    have h2 : (p' : G)⁻¹ * p = q' * (q : G)⁻¹ := by
-      calc (p' : G)⁻¹ * p = (p' : G)⁻¹ * (p * q) * (q : G)⁻¹ := by group
-        _ = q' * (q : G)⁻¹ := by rw [h1]; group
-    have hmem : (p' : G)⁻¹ * p ∈ P ⊓ Q :=
-      ⟨P.mul_mem (P.inv_mem p'.2) p.2, by rw [h2]; exact Q.mul_mem q'.2 (Q.inv_mem q.2)⟩
-    rw [hPQ, Subgroup.mem_bot] at hmem
-    have hp : p' = p := Subtype.ext (inv_mul_eq_one.1 hmem)
-    have hq : q' = q := Subtype.ext (mul_inv_eq_one.1 (h2 ▸ hmem))
-    rw [hp, hq]
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective φ hinj
-
 theorem Sec63Cfg.sec3Iso (c : Sec63Cfg T T₁ n m x T₃) : Sec3Iso T T₃ := by
   have := c.ctx.finite
   obtain ⟨g, hg⟩ := c.conj
@@ -75,7 +57,7 @@ theorem Sec63Cfg.inf_ne_bot (c : Sec63Cfg T T₁ n m x T₃) :
     normIn T T₁ ⊓ normIn T T₃ ≠ ⊥ := by
   have := c.ctx.finite
   intro hbot
-  have h1 := card_mul_le_of_inf_eq_bot (normIn_le T T₁) (normIn_le T T₃) hbot
+  have h1 := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot (normIn_le T T₁) (normIn_le T T₃) hbot
   have h2 := c.card_lt_mul
   have h3 : Nat.card ↥(normIn T₃ T) = Nat.card ↥(normIn T T₃) := c.sec3.card_normIn_swap
   rw [h3] at h2

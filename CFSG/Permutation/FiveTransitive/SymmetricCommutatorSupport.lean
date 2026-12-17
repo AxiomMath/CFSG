@@ -28,13 +28,13 @@ private theorem inter_inverse_image_eq_filter
 
 theorem card_support_commutator_add_edges_le
     {X : Type*} [Fintype X] [DecidableEq X] (g h : Perm X) :
-    let A := g.support ∩ h.support
-    ⁅g, h⁆.support.card + (A.filter (fun x => g x ∈ A)).card +
+    let A := g.supportFinset ∩ h.supportFinset
+    ⁅g, h⁆.supportFinset.card + (A.filter (fun x => g x ∈ A)).card +
       (A.filter (fun x => h x ∈ A)).card ≤ 3 * A.card := by
-  let A := g.support ∩ h.support
+  let A := g.supportFinset ∩ h.supportFinset
   let B := A.image (g⁻¹ : Perm X)
   let C := A.image (h⁻¹ : Perm X)
-  have hc : ⁅g, h⁆.support.card = (CommutatorSupportIntersection.disagreement g h).card := by
+  have hc : ⁅g, h⁆.supportFinset.card = (CommutatorSupportIntersection.disagreement g h).card := by
     rw [CommutatorSupportIntersection.support_commutator_eq_image]
     exact Finset.card_image_of_injective _ (h * g).injective
   have hd := Finset.card_le_card (CommutatorSupportIntersection.disagreement_subset g h)
@@ -52,7 +52,7 @@ theorem card_support_commutator_add_edges_le
     congrArg Finset.card (inter_inverse_image_eq_filter A g)
   have hhfilter : (A ∩ C).card = (A.filter (fun x => h x ∈ A)).card :=
     congrArg Finset.card (inter_inverse_image_eq_filter A h)
-  change ⁅g, h⁆.support.card + (A.filter (fun x => g x ∈ A)).card +
+  change ⁅g, h⁆.supportFinset.card + (A.filter (fun x => g x ∈ A)).card +
       (A.filter (fun x => h x ∈ A)).card ≤ 3 * A.card
   omega
 

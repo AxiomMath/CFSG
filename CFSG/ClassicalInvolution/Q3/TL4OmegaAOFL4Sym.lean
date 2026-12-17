@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFL4Aut
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFInn
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3S
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3N
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -12,9 +14,9 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.L4
 open Matrix CFSG.ClassicalInvolution.Balance CFSG.ClassicalInvolution.Q3.Q3NM
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification.Burgoyne.PSL
 open CFSG.GH74.GLS.Stage2.Signalizer.Ivk8 (kaGO3S_hom_units_trivial kaGO3SLift toGL_kaGO3SLift
-  kaGO3S_isometry_of_odd ka_odd_mem_of_sq_mem KAL4Split ka_ringChar_ne_two_of_card_three
-  kaGO3S_inv_transpose kaGO3STheta kaGO3STheta_mem kaGO3STheta_surj kaGO3STheta_mulVec
-  kaGO3S_center_of_sandwich ka_orthData_nonsplit_three ka_noSplit_congr)
+  kaGO3S_isometry_of_odd ka_odd_mem_of_sq_mem KAL4Split kaGO3S_inv_transpose kaGO3STheta
+  kaGO3STheta_mem kaGO3STheta_surj kaGO3STheta_mulVec kaGO3S_center_of_sandwich
+  ka_orthData_nonsplit_three ka_noSplit_congr)
 open CFSG.ComponentClassification.CatalogueBLinearHigherB (matrixQuadraticForm
   polarBilin_matrixQuadraticForm_nondegenerate)
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
@@ -77,7 +79,7 @@ theorem oddCoreIn_fixed_of_model (h3 : Nat.card F = 3) (A : GL (Fin 4) F)
 theorem oddCoreIn_fixed_split (h3 : Nat.card F = 3) (A : GL (Fin 4) F)
     (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A) (hsp : KAL4Split A) :
     oddCoreIn (fixedSubgroup (conjAut 4 F A * dualAut 4 F)) = ⊥ := by
-  have hK : ringChar F ≠ 2 := ka_ringChar_ne_two_of_card_three h3
+  have hK : ringChar F ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   have hR := kaGO3S_inv_transpose A hA
   obtain ⟨S, hS2, hS0⟩ := hsp
   obtain ⟨ψ, e, -, -, hψ⟩ := split_four_determinant_form_isometry (matrixQuadraticForm A⁻¹)
@@ -100,7 +102,7 @@ theorem oddCoreIn_fixed_split (h3 : Nat.card F = 3) (A : GL (Fin 4) F)
 theorem oddCoreIn_fixed_nonsplit (h3 : Nat.card F = 3) (A : GL (Fin 4) F)
     (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A) (hns : ¬ KAL4Split A) :
     oddCoreIn (fixedSubgroup (conjAut 4 F A * dualAut 4 F)) = ⊥ := by
-  have hK : ringChar F ≠ 2 := ka_ringChar_ne_two_of_card_three h3
+  have hK : ringChar F ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   have hR := inv_transpose_of_transpose_eq A hA
   obtain ⟨P, w, hw, hP⟩ := exists_orth_normal_form hK (by norm_num : 3 ≤ 4) A⁻¹ hR
   set H := P⁻¹ with hH

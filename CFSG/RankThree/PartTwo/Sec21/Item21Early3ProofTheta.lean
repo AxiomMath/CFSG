@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,15 +25,6 @@ section General
 
 variable {L : Type} [Group L] [Finite L]
 
-omit [Finite L] in
-theorem zpowers_normal_of_mem_center {z : L} (hz : z ∈ Subgroup.center L) :
-    (Subgroup.zpowers z).Normal := by
-  constructor
-  intro n hn g
-  have hnc : n ∈ Subgroup.center L := (Subgroup.zpowers_le.mpr hz) hn
-  rw [(Subgroup.mem_center_iff.mp hnc g), mul_inv_cancel_right]
-  exact hn
-
 theorem isTwoCover_quot_oddCore [hLp : Group.IsPerfect L] (T : Subgroup L) [T.Normal]
     [hsimp : IsSimpleGroup (L ⧸ centerPre T)] (hTs : Group.IsSolvable T)
     (hTL : ⁅T, (⊤ : Subgroup L)⁆ ≤ CFSG.oddCore L) (hTe : Even (Nat.card T)) :
@@ -38,7 +32,7 @@ theorem isTwoCover_quot_oddCore [hLp : Group.IsPerfect L] (T : Subgroup L) [T.No
   set M := CFSG.oddCore L with hMdef
   set K₀ := centerPre T with hK₀def
   have hK₀s : Group.IsSolvable K₀ := isSolvable_centerPre T hTs
-  have hModd : Odd (Nat.card M) := CFSG.ABGDGroups.odd_card_oddCore L
+  have hModd : Odd (Nat.card M) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
   have hMK : M ≤ K₀ := by
     by_contra h
     have htop : M = ⊤ := Sec4.Census.eq_top_of_not_le hK₀s h
@@ -172,7 +166,7 @@ theorem theta_commutator_le_oddCore (h45 : Sec4.Item4_5) {A E U L : Subgroup G} 
   have hNM : N ≤ CFSG.oddCore L := le_sSup ⟨hNn, hNodd⟩
   set TG : Subgroup G := T.map L.subtype with hTG
   have hAT : A ≤ Subgroup.normalizer (TG : Set G) :=
-    hAL.trans (SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L T)
+    hAL.trans (normalizer_le_normalizer_map_characteristic L T)
   have hodd := hpair.mem_S.2.1 c hcA hc1
   have hTθ : TG ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({c} : Set G)) :=
     theta_le_theta_centralizer hLc

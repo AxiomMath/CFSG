@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Fuse
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Perp
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Four
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -76,13 +77,13 @@ private theorem card_sup_mul_card_inf_AP (hc : Ctx M Q Z B) (Y : Subgroup G) :
     Nat.card ↥(Q ⊓ QB B ⊔ (QB B ⊓ QB Y ⊓ M)) *
         Nat.card ↥(Q ⊓ QB B ⊓ (QB B ⊓ QB Y ⊓ M)) =
       Nat.card ↥(Q ⊓ QB B) * Nat.card ↥(QB B ⊓ QB Y ⊓ M) := by
-  refine card_sup_mul_card_inf_of_normalizer (A := Q ⊓ QB B) (C := QB B ⊓ QB Y ⊓ M) ?_
+  refine GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q ⊓ QB B) (B := QB B ⊓ QB Y ⊓ M) ?_
   intro p hp
   obtain ⟨⟨hpB, hpY⟩, hpM⟩ := Subgroup.mem_inf.mp hp
-  refine conjSubgroup_eq_self_iff.mp ?_
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
   show conjSubgroup p (Q ⊓ QB B) = Q ⊓ QB B
   rw [conjSubgroup_inf, hc.conj_Q_eq hpM,
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpB)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpB)]
 
 private theorem inf_centralizer_le_Wt (hc : Ctx M Q Z B) (Y : Subgroup G) :
     Q ⊓ QB B ⊓ Subgroup.centralizer ((QB B ⊓ QB Y ⊓ M : Subgroup G) : Set G) ≤
@@ -166,8 +167,8 @@ theorem Sec10Hyp.inf_centralizer_le_Vt (h34 : Stroth34Statement)
   have hn1 : 1 ≤ n := by have := H.n_gt; omega
   obtain ⟨g, hg⟩ := hc.conj
   have hQBcard : Nat.card (QB B) = Nat.card Z ^ (2 * n + 1) := by
-    rw [(Ctx.QB_eq hc hg).2, card_conjSubgroup, H.width]
-  have hBcard : Nat.card B = Nat.card Z := by rw [hg, card_conjSubgroup]
+    rw [(Ctx.QB_eq hc hg).2, natCard_conjSubgroup, H.width]
+  have hBcard : Nat.card B = Nat.card Z := by rw [hg, natCard_conjSubgroup]
   have hBleA : B ≤ A := by
     refine le_inf hc.le ?_
     rw [(Ctx.QB_eq hc hg).2, hg]
@@ -199,8 +200,8 @@ theorem Sec10Hyp.comm_mem_Vt_of_mem_centralizer (h34 : Stroth34Statement)
   have hct' : c * t = t * c :=
     (Subgroup.mem_centralizer_iff.mp hct t (Set.mem_singleton t)).symm
   have hQBYc : c ∈ Subgroup.normalizer (QB Y : Set G) := by
-    refine conjSubgroup_eq_self_iff.mp ?_
-    rw [← QB_conj c Y, conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_comm_Y hs hct')]
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
+    rw [← QB_conj c Y, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_comm_Y hs hct')]
   have hsup : x ∈ Q ⊔ QB Y ⊓ M := (H.CN_le_sup h34 h311a hspread ht hs) hx
   have hsup' : x ∈ (QB Y ⊓ M) ⊔ Q := by rw [sup_comm]; exact hsup
   obtain ⟨y, hy, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
@@ -226,7 +227,7 @@ theorem Sec10Hyp.comm_mem_Vt_of_mem_centralizer (h34 : Stroth34Statement)
     have h1 : y * ⁅c, a⁆ * y⁻¹ ∈ Z :=
       (Subgroup.mem_normalizer_iff.mp (hs.hyp.Z_normal.2 hy.2) _).mp
         (comm_mem_Z hs.hyp hcQ ha)
-    exact sec39_Z_le_Vt h1
+    exact aux_Z_le_Vt h1
   rw [show ⁅c, y * a⁆ = ⁅c, y⁆ * (y * ⁅c, a⁆ * y⁻¹) by
     simp only [commutatorElement_def]; group]
   exact V.mul_mem hcy hya
@@ -686,7 +687,7 @@ private theorem Rt_normalizes_Tt (hc : Ctx M Q Z B) {t : G} (ht : Good103 M Q Z 
       (φ ⟨s, hsH0⟩) (fun z hz => hφπ ⟨s, hsH0⟩ z hz)
       ((M₀.mem_img_iff hZT hxQ).mpr hxT)
   intro r hr
-  refine conjSubgroup_eq_self_iff.mp ?_
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
   show conjSubgroup r T = T
   refine le_antisymm (hle r hr) ?_
   calc T = conjSubgroup r (conjSubgroup r⁻¹ T) := by
@@ -704,13 +705,13 @@ private theorem Rt_le_normalizer_commutator (hc : Ctx M Q Z B) {t : G}
   have h1 : r ∈ Subgroup.normalizer (T : Set G) := Rt_normalizes_Tt hc ht hr
   have h2 : r ∈ Subgroup.normalizer (N : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => Ctx.CN_conj_mem hc ht.1.mem_LB hr hx
-  refine conjSubgroup_eq_self_iff.mp ?_
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
   show conjSubgroup r (⁅T, N⁆ ⊔ Z) = ⁅T, N⁆ ⊔ Z
-  rw [conjSubgroup_sup', hc.conj_Z_eq (hc.Rt_le_M t hr)]
+  rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq (hc.Rt_le_M t hr)]
   have e : conjSubgroup r ⁅T, N⁆ = ⁅T, N⁆ := by
     have hmap : conjSubgroup r ⁅T, N⁆ = ⁅conjSubgroup r T, conjSubgroup r N⁆ :=
       Subgroup.map_commutator (H₁ := T) (H₂ := N) (f := (MulAut.conj r).toMonoidHom)
-    rw [hmap, conjSubgroup_eq_self_iff.mpr h1, conjSubgroup_eq_self_iff.mpr h2]
+    rw [hmap, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h1, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h2]
   rw [e]
 
 theorem Sec10Hyp.comm_Tt_CN_le_Z (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
@@ -731,7 +732,7 @@ theorem Sec10Hyp.comm_Tt_CN_le_Z (h34 : Stroth34Statement) (h311a : Stroth311aSt
     have h1 := hc.comm_Rt_Tt_le_Vt ht.1.mem_LB y hyR x hxT
     rw [show ⁅x, y⁆ = (⁅y, x⁆)⁻¹ by rw [← commutatorElement_inv x y, inv_inv]]
     exact V.inv_mem h1
-  have hXV : X ≤ V := sup_le hTV sec39_Z_le_Vt
+  have hXV : X ≤ V := sup_le hTV aux_Z_le_Vt
   have hZX : Z ≤ X := le_sup_right
   obtain ⟨m, hm2, hsl⟩ := SLlike.exists_SLMNat (H.slLike ht.1)
   have hVcard : Nat.card V = Nat.card Z ^ (m + 1) := SLMNat.card_Vt hsl

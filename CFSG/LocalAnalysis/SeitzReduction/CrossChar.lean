@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharEven
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharOdd
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem eq_of_PSL_two_odd {t : StatedLieTag} {n f q' M : ℕ} (hadm : StatedLieA
     have h : ordProj[2] (2 * M) = ordProj[2] (q' * ((q' - 1) * (q' + 1))) := by rw [h2M]
     rw [Nat.ordProj_mul 2 two_ne_zero hM0, Nat.ordProj_mul 2 (by omega)
       (mul_ne_zero (by omega) (by omega)), Nat.ordProj_mul 2 (by omega) (by omega),
-      ordProj_two_of_odd hodd, one_mul,
+      CFSG.ordProj_two_of_odd hodd, one_mul,
       show ordProj[2] 2 = 2 by rw [Nat.Prime.factorization_self Nat.prime_two, pow_one]] at h
     exact h.symm
   obtain ⟨k, hk, hu⟩ := exists_odd_mul_of_ordProj (by omega) hodd h2T
@@ -204,14 +205,10 @@ theorem eq_of_crossChar_arith {t t' : StatedLieTag} {n n' f q' : ℕ}
   rcases h with ⟨h1, h2, h3, -⟩ | ⟨h1, h2, h3, -⟩ | ⟨h1, h2, h3, -⟩
   exacts [Or.inl ⟨h1, h2, h3⟩, Or.inr (Or.inl ⟨h1, h2, h3⟩), Or.inr (Or.inr ⟨h1, h2, h3⟩)]
 
-theorem statedLieAdmissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
 theorem eq_of_lieModel_two_of_oddLieType (hO : LieOrderFormulasInput) {X : Type} [Group X]
     {t : StatedLieTag} {n f : ℕ} (hX : LieModel X t n 2 f) (hodd : OddLieType X) :
     (t = .PSL ∧ n = 2 ∧ f = 2) ∨ (t = .PSL ∧ n = 3 ∧ f = 1) ∨ (t = .PSU ∧ n = 4 ∧ f = 1) := by
-  have hadm := statedLieAdmissible_of_lieModel hX
+  have hadm := LieModel.admissible hX
   obtain ⟨t', n', p, g, -, hp2, hadm', hY⟩ := hodd
   exact eq_of_crossChar_arith
     (crossChar_arith hadm hadm' hp2 (hO X t n 2 f hadm hX).2.1 (hO X t' n' p g hadm' hY).2.1)

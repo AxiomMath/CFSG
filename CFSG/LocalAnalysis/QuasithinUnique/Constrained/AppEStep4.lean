@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep3
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Transfer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEBaum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -92,16 +95,16 @@ theorem U₁_inf_U₂ : blockU L ⊓ conjSubgroup (blockU L) t = ⊥ := by
   have hxX : x ∈ normalizer ((blockU L ⊓ conjSubgroup (blockU L) t : Subgroup G) : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp heq.symm
   have hLU₂ : L ≤ normalizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute fun l hl a ha => P.D.comm_elem l hl a (P.U₂_le_L₂ ha)
+    shift_le_normalizer_of_comm fun l hl a ha => P.D.comm_elem l hl a (P.U₂_le_L₂ ha)
   have hL₂U₁ : conjR L t ≤ normalizer (blockU L : Set G) :=
-    C5.le_normalizer_of_commute fun a ha u hu => (P.D.comm_elem u (P.U₁_le_L hu) a ha).symm
+    shift_le_normalizer_of_comm fun a ha u hu => (P.D.comm_elem u (P.U₁_le_L hu) a ha).symm
   have hL₂U₂ : conjR L t ≤ normalizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) := by
     have h := C1.le_normalizer_blockU (conjR L t)
-    rw [blockU_conjR] at h
+    rw [YG.DoubleA3.blockU_conjR] at h
     exact h
   refine P.eq_bot_of_normalized (inf_le_left.trans (P.U₁_le_B.trans inf_le_left))
-    (fun l hl => C5.mem_normalizer_inf (C1.le_normalizer_blockU L hl) (hLU₂ hl))
-    (fun l hl => C5.mem_normalizer_inf (hL₂U₁ hl) (hL₂U₂ hl)) ?_ hxX
+    (fun l hl => mem_normalizer_inf_of_mem (C1.le_normalizer_blockU L hl) (hLU₂ hl))
+    (fun l hl => mem_normalizer_inf_of_mem (hL₂U₁ hl) (hL₂U₂ hl)) ?_ hxX
   intro g hg
   rw [← conjSubgroup_eq_iff_mem_normalizer, C5.conjSubgroup_inf]
   rcases P.D.U_cases₂ hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -137,10 +140,10 @@ theorem R1_fixes_X₁ {s : G} (hs : s ∈ R1 S L) :
         baum S ⊓ centralizer (blockU L : Set G) := by
       rw [e1, h]; exact P.U₂x_le_Q₁
     have hsQ : s ∈ normalizer ((baum S ⊓ centralizer (blockU L : Set G) : Subgroup G) : Set G) :=
-      C5.mem_normalizer_inf (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hsS))
-        (C5.mem_normalizer_centralizer (C1.mem_normalizer_blockU hsN))
+      mem_normalizer_inf_of_mem (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hsS))
+        (mem_normalizer_centralizer_of_mem (C1.mem_normalizer_blockU hsN))
     have h3 := conjSubgroup_mono hle s⁻¹
-    rw [C5.conjSubgroup_conjSubgroup_inv, C5.conjSubgroup_eq_self (inv_mem hsQ)] at h3
+    rw [E3.conjSubgroup_conj_inv, C5.conjSubgroup_eq_self (inv_mem hsQ)] at h3
     exact P.good h3
 
 theorem x_normalizes_R1 : x ∈ normalizer ((R1 S L : Subgroup G) : Set G) := by
@@ -156,9 +159,9 @@ theorem x_normalizes_R1 : x ∈ normalizer ((R1 S L : Subgroup G) : Set G) := by
         have e1 : conjSubgroup (blockU L) (x * r * x⁻¹) =
             conjSubgroup (conjSubgroup (conjSubgroup (blockU L) x) r) x⁻¹ := by
           simp only [conjSubgroup_conjSubgroup, mul_assoc]
-        rw [e1, P.R1_fixes_X₁ hr, C5.conjSubgroup_conjSubgroup_inv]
-      have h1 := blockU_conjR L (x * r * x⁻¹)
-      rw [h, blockU_conjR L t] at h1
+        rw [e1, P.R1_fixes_X₁ hr, E3.conjSubgroup_conj_inv]
+      have h1 := YG.DoubleA3.blockU_conjR L (x * r * x⁻¹)
+      rw [h, YG.DoubleA3.blockU_conjR L t] at h1
       have h3 : conjSubgroup (blockU L) t = blockU L := h1.trans e
       exact P.U₁_ne_U₂ h3.symm
   have heq : R1 S L = conjSubgroup (R1 S L) x :=

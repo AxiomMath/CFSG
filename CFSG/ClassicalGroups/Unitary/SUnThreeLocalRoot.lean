@@ -248,12 +248,6 @@ theorem rootPos_mulVec_single_pos_ne (hσ : ∀ c, σ (σ c) = c) (hn : n = 6 �
     Pi.single_eq_of_ne (pos_ne_rev_pos hn i j)] at h1
   exact hc (by simpa using h1)
 
-theorem one_le_pRank_of_orderOf {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
-    {H : Subgroup G} {x : G} (hx : x ∈ H) (hxo : orderOf x = r) : 1 ≤ pRank r H := by
-  have hcard : Nat.card (Subgroup.zpowers x) = r := by rw [Nat.card_zpowers, hxo]
-  exact CFSG.SectionRank.le_pRank (Fact.out : r.Prime).one_lt (Subgroup.zpowers_le.mpr hx)
-    (CFSG.GroupTheory.isElemAbelian_of_card_prime hcard) (by simpa using hcard)
-
 theorem two_le_pRank_of_mulVec [Finite L] {r : ℕ} [Fact r.Prime] {H : Subgroup (SU σ n)}
     {x y : SU σ n} (hx : x ∈ H) (hy : y ∈ H) (hxo : orderOf x = r) (hyo : orderOf y = r)
     (hxy : Commute x y) {w : Fin n → L}

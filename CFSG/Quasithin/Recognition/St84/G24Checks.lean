@@ -26,7 +26,4 @@ theorem pc_checkQ1 :
       Nat.card (CFSG.CosetTable.PG 10 G24Pc.relsQ1) ≤ 1024 :=
   Certificates.certificate733004.2.1
 
-theorem wit_check : G24Wit.witCheck () = true :=
-  Certificates.certificate733006
-
 end CFSG.Quasithin.St84

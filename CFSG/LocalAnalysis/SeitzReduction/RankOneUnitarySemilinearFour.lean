@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySemilinearCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
           _ = (a * y) * w := by rw [hya]
           _ = a * (y * w) := by group
       · exact (hS.comm_szA₁_and_exists_u_of_sq_mem h hS2 hxT hxS
-          (mem_sup_left (szA₁_le _ hx2A))).1 a ha
+          (Subgroup.mem_sup_left (szA₁_le _ hx2A))).1 a ha
     have hra : r * a = a * r := hR.comm r hr a (hR.le ha)
     calc a * (x * r) = (a * x) * r := by group
       _ = (x * a) * r := by rw [hxa]
@@ -135,9 +136,9 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
       _ = x * r * a := by group
   constructor
   · intro ha
-    exact ⟨mem_sup_right (hR.le ha), hR.sq_A₁ z ha, fun s hs hs2 => hinvA s hs hs2 z ha⟩
+    exact ⟨Subgroup.mem_sup_right (hR.le ha), hR.sq_A₁ z ha, fun s hs hs2 => hinvA s hs hs2 z ha⟩
   rintro ⟨hz, hz2, hzc⟩
-  have hzt : z * t = t * z := hzc t (mem_sup_left htT) h.sq_eq_one
+  have hzt : z * t = t * z := hzc t (Subgroup.mem_sup_left htT) h.sq_eq_one
   have hzT : z ∈ T := by
     obtain ⟨x, hxT, r, hr, rfl⟩ := hdec z hz
     have hxt : x * t = t * x := mem_centralizer_singleton_iff.mp (h.le hxT)
@@ -158,8 +159,8 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
       rcases hR.exists_sq_eq_one hA₁card hsq hy with ⟨-, r, hr, -, hs⟩ | ⟨-, r, hr, -, hs⟩
       · refine ⟨r, hr, ?_⟩
         have hsS : y * r * t ∈ T ⊔ R₂ :=
-          mul_mem (mul_mem (mem_sup_left (szT₁_le_left L T hy)) (mem_sup_right hr))
-            (mem_sup_left htT)
+          mul_mem (mul_mem (Subgroup.mem_sup_left (szT₁_le_left L T hy)) (Subgroup.mem_sup_right hr))
+            (Subgroup.mem_sup_left htT)
         have h1 := hzc _ hsS hs
         have hzt' : z⁻¹ * t = t * z⁻¹ := by
           calc z⁻¹ * t = z⁻¹ * (t * z) * z⁻¹ := by group
@@ -173,7 +174,7 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
         exact mul_right_cancel h2
       · refine ⟨r, hr, ?_⟩
         have hsS : y * r ∈ T ⊔ R₂ :=
-          mul_mem (mem_sup_left (szT₁_le_left L T hy)) (mem_sup_right hr)
+          mul_mem (Subgroup.mem_sup_left (szT₁_le_left L T hy)) (Subgroup.mem_sup_right hr)
         have h1 := hzc _ hsS hs
         calc (z * y * z⁻¹) * (z * r * z⁻¹) = z * (y * r) * z⁻¹ := by group
           _ = y * r := by rw [h1, mul_inv_cancel_right]
@@ -195,7 +196,7 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
   obtain ⟨y₀, hy₀, w, hw, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hzS
   have hy₀w : y₀ * w = w * y₀ :=
     commute_of_mem_zpowers hw (mem_centralizer_iff.mp h.mem_centralizer_szT₁ y₀ hy₀)
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hw with hw1 | hwt
+  rcases mem_zpowers_of_sq h.sq_eq_one hw with hw1 | hwt
   · rw [hw1, mul_one] at hz2 ⊢
     exact hinvT₁ y₀ hy₀ hz2
   · exfalso
@@ -219,7 +220,7 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
     rcases hR.sq_eq_one_or with hel | hΩ
     ·
       have hle : R₂ ≤ szA₁ (szT₁ L T) := fun r hr =>
-        hR.rho_ker r hr (htc r (mem_sup_right hr) (hel r hr)).symm
+        hR.rho_ker r hr (htc r (Subgroup.mem_sup_right hr) (hel r hr)).symm
       have h1 := card_le_of_le hle
       rw [hR.card, hA₁card] at h1
       have : 2 ^ f < (2 ^ f) ^ 2 := by
@@ -242,7 +243,7 @@ theorem mem_szA₁_iff_of_normalizer (h : U3Start G L f t T)
             omega
           exact absurd (hΩ r hr (hel' r hr)) hrA
         · have hsS : y * r ∈ T ⊔ R₂ :=
-            mul_mem (mem_sup_left (szT₁_le_left L T hy)) (mem_sup_right hr)
+            mul_mem (Subgroup.mem_sup_left (szT₁_le_left L T hy)) (Subgroup.mem_sup_right hr)
           have h1 := htc _ hsS hs
           have hyt : y * t = t * y := hR.t_comm y hy
           have hrt : r * t = t * r := by

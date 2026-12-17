@@ -200,3 +200,20 @@ theorem extendTuple_mem {G : Type*} [Group G] (H : Subgroup G) :
       exact wordValue_mem gs H h w
 
 end CFSG.Sporadic.Co2Schreier
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2
+open CFSG.Monster.B.Co2
+open CFSG.Sporadic.Co2Schreier
+set_option linter.unusedSectionVars false
+
+public theorem repTuple_pair {x y : Array ℕ} {a b : Equiv.Perm (Fin 2300)} (hx : Rep 2300 x a)
+    (hy : Rep 2300 y b) : RepTuple 2300 #[x, y] [a, b] := by
+  refine ⟨rfl, fun h hh => ?_⟩
+  have hh' : h < 2 := hh
+  interval_cases h
+  · exact hx
+  · exact hy
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2

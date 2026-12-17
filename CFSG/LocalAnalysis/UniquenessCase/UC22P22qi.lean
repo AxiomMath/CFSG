@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qk
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResCore
 public import CFSG.Models.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,34 +19,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers (gamma_le_iff)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22p22qi_mem_map {m x : G} {H : Subgroup G} :
-    x ∈ H.map (MulAut.conj m).toMonoidHom ↔ m⁻¹ * x * m ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨m⁻¹ * x * m, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem uc22p22qi_centralizer_map (m : G) (X : Subgroup G) :
-    centralizer ((X.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (X : Set G)).map (MulAut.conj m).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_centralizer_iff, uc22p22qi_mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    have h1 := h (m * x * m⁻¹) (uc22p22qi_mem_map.2 (by simpa [mul_assoc] using hx))
-    calc x * (m⁻¹ * y * m) = m⁻¹ * ((m * x * m⁻¹) * y) * m := by group
-      _ = m⁻¹ * (y * (m * x * m⁻¹)) * m := by rw [h1]
-      _ = (m⁻¹ * y * m) * x := by group
-  · intro h z hz
-    have hz' : m⁻¹ * z * m ∈ X := uc22p22qi_mem_map.1 hz
-    have h1 := h (m⁻¹ * z * m) hz'
-    calc z * y = m * ((m⁻¹ * z * m) * (m⁻¹ * y * m)) * m⁻¹ := by group
-      _ = m * ((m⁻¹ * y * m) * (m⁻¹ * z * m)) * m⁻¹ := by rw [h1]
-      _ = y * z := by group
-
-omit [Finite G] in
 theorem uc22p22qi_inftyOf_map (m : G) (H : Subgroup G) :
     UC6.inftyOf (H.map (MulAut.conj m).toMonoidHom) =
       (UC6.inftyOf H).map (MulAut.conj m).toMonoidHom := by
@@ -54,18 +29,6 @@ theorem uc22p22qi_inftyOf_map (m : G) (H : Subgroup G) :
   rw [hcard, ← Subgroup.map_derivedSeries_eq (φ.subgroupMap_surjective H) (Nat.card H), Subgroup.map_map,
     Subgroup.map_map]
   rfl
-
-omit [Finite G] in
-theorem uc22p22qi_map_eq_of_conj_mem {M K : Subgroup G} (hK : ∀ k ∈ M, ∀ x ∈ K, k * x * k⁻¹ ∈ K) {m : G}
-    (hm : m ∈ M) : K.map (MulAut.conj m).toMonoidHom = K := by
-  ext x
-  rw [uc22p22qi_mem_map]
-  constructor
-  · intro h
-    have := hK m hm _ h
-    simpa [mul_assoc] using this
-  · intro h
-    simpa using hK m⁻¹ (M.inv_mem hm) x h
 
 omit [Finite G] in
 theorem uc22p22qi_frobenius_map (m : G) {X K V : Subgroup G}
@@ -95,15 +58,15 @@ theorem uc22p22qi_weak_map {m : G} {P₀ P : Subgroup G} (h : IsWeaklyClosedIn P
   have hle : CFSG.conjugate (P₀.map (MulAut.conj m).toMonoidHom) g ≤ P₀.map (MulAut.conj m).toMonoidHom := by
     rintro _ ⟨x, hx, rfl⟩
     have hx' : x ∈ P₀.map (MulAut.conj m).toMonoidHom := hx
-    rw [uc22p22qi_mem_map] at hx'
-    rw [uc22p22qi_mem_map]
+    rw [burnsideJ27_mem_map_conj] at hx'
+    rw [burnsideJ27_mem_map_conj]
     have h1 : ∀ y ∈ P₀, (m⁻¹ * g * m)⁻¹ * y * (m⁻¹ * g * m) ∈ P := by
       intro y hy
       have hmem : m * y * m⁻¹ ∈ P₀.map (MulAut.conj m).toMonoidHom :=
-        uc22p22qi_mem_map.2 (by simpa [mul_assoc] using hy)
+        burnsideJ27_mem_map_conj.2 (by simpa [mul_assoc] using hy)
       have h2 := hg (show (MulAut.conj g⁻¹).toMonoidHom (m * y * m⁻¹) ∈
         CFSG.conjugate (P₀.map (MulAut.conj m).toMonoidHom) g from ⟨m * y * m⁻¹, hmem, rfl⟩)
-      rw [uc22p22qi_mem_map] at h2
+      rw [burnsideJ27_mem_map_conj] at h2
       have e : (m⁻¹ * g * m)⁻¹ * y * (m⁻¹ * g * m) =
           m⁻¹ * ((MulAut.conj g⁻¹).toMonoidHom (m * y * m⁻¹)) * m := by
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -129,12 +92,12 @@ theorem uc22p22qi_normalizer_map {M P₁ : Subgroup G} {m : G} (hm : m ∈ M)
   set Y₀ : Subgroup G := Y.map (MulAut.conj m⁻¹).toMonoidHom with hY₀
   have hY₀P : Y₀ ≤ P₁ := by
     rintro _ ⟨y, hy, rfl⟩
-    have := uc22p22qi_mem_map.1 (hY hy)
+    have := burnsideJ27_mem_map_conj.1 (hY hy)
     simpa [MulAut.conj_apply, mul_assoc] using this
   have hY₀1 : Y₀ ≠ ⊥ := fun h0 =>
     hY1 ((Subgroup.map_eq_bot_iff_of_injective Y (MulAut.conj m⁻¹).injective).1 h0)
   have hg' : m⁻¹ * g * m ∈ normalizer (Y₀ : Set G) := by
-    refine uc22p22qk_mem_normalizer fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨y, hy, rfl⟩ := hw
     refine ⟨g * y * g⁻¹, (mem_normalizer_iff.1 hg y).1 hy, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -150,7 +113,7 @@ theorem uc22p22qi_r613defAt_map (D : Data G) {p : ℕ} (hpP : p.Prime) {P P₀ :
   obtain ⟨⟨hp3, hsolv, hwc, hΓ, hL, hfrob⟩, hcent⟩ := hd
   have hinj : Function.Injective (MulAut.conj m).toMonoidHom := (MulAut.conj m).injective
   have hC : centralizer ((P₀.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (P₀ : Set G)).map (MulAut.conj m).toMonoidHom := uc22p22qi_centralizer_map m P₀
+      (centralizer (P₀ : Set G)).map (MulAut.conj m).toMonoidHom := s39a1_conj_r_centralizer_map m P₀
   have hL' : UC6.inftyOf (centralizer ((P₀.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G)) =
       (UC6.inftyOf (centralizer (P₀ : Set G))).map (MulAut.conj m).toMonoidHom := by
     rw [hC]
@@ -164,13 +127,13 @@ theorem uc22p22qi_r613defAt_map (D : Data G) {p : ℕ} (hpP : p.Prime) {P P₀ :
       (centralizer ((UC6.inftyOf (centralizer (P₀ : Set G)) : Subgroup G) : Set G)).map
         (MulAut.conj m).toMonoidHom := by
     rw [hL']
-    exact uc22p22qi_centralizer_map m _
+    exact s39a1_conj_r_centralizer_map m _
   refine ⟨⟨hp3, hsolv, uc22p22qi_weak_map hwc, ?_, ?_, ?_⟩, ?_⟩
   · rw [hP₁]
     have hΓ' := (gamma_le_iff 1 p _ D.M).1 hΓ
     refine (gamma_le_iff 1 p _ D.M).2 fun Y' hY' hr' => ?_
     refine uc22p22qi_normalizer_map hm (fun Y hY hY1 => hΓ' Y hY
-      (UC6.one_le_pRank_of_ne_bot hpP (hP.to_le (hY.trans inf_le_left)) hY1)) Y' hY'
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpP (hP.to_le (hY.trans inf_le_left)) hY1)) Y' hY'
       (uc22p22qv_ne_bot_of_pRank hpP hr')
   · obtain ⟨n, hn, hmodel⟩ := hL
     refine ⟨n, hn, ?_⟩
@@ -182,11 +145,11 @@ theorem uc22p22qi_r613defAt_map (D : Data G) {p : ℕ} (hpP : p.Prime) {P P₀ :
         CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_conj_mem hx hk) hm
     have e2 : (pCoreOf 2 D.M).map (MulAut.conj m).toMonoidHom = pCoreOf 2 D.M :=
       uc22p22qi_map_eq_of_conj_mem (M := D.M) (K := pCoreOf 2 D.M)
-        (fun k hk x hx => uc22p22qh_conj_mem_pCoreOf hk hx) hm
+        (fun k hk x hx => Quasithin.H13.kzPCoreOfConj_kz3 hk hx) hm
     rw [Subgroup.map_sup, e1, e2] at h1
     rw [hD']
     exact h1
-  · rw [hP₁, uc22p22qi_centralizer_map m]
+  · rw [hP₁, s39a1_conj_r_centralizer_map m]
     exact Subgroup.map_mono hcent
 
 theorem uc22p22qi_pair_conj (D : Data G) {p : ℕ} {P P₀ P' P₀' : Subgroup G} (hH : UC6.Hyp612 D p P P₀)
@@ -200,7 +163,7 @@ theorem uc22p22qi_pair_conj (D : Data G) {p : ℕ} {P P₀ P' P₀' : Subgroup G
   obtain ⟨k, hkM, hk⟩ := hH.sylow.exists_mem_conj hH'.sylow
   have hPP : P' = P.map (MulAut.conj k).toMonoidHom := by
     ext x
-    rw [hk x, uc22p22qi_mem_map]
+    rw [hk x, burnsideJ27_mem_map_conj]
   set Y : Subgroup G := P₀'.map (MulAut.conj k⁻¹).toMonoidHom with hY
   have hYP : Y ≤ P := by
     rintro _ ⟨z, hz, rfl⟩
@@ -227,7 +190,7 @@ theorem uc22p22qi_pair_conj (D : Data G) {p : ℕ} {P P₀ P' P₀' : Subgroup G
     exact D.M.mul_mem (D.M.mul_mem hkM h1) (D.M.inv_mem hkM)
   refine ⟨k, hkM, hPP, ?_⟩
   ext x
-  rw [uc22p22qi_mem_map, ← hYeq, hY, uc22p22qi_mem_map]
+  rw [burnsideJ27_mem_map_conj, ← hYeq, hY, burnsideJ27_mem_map_conj]
   simp only [inv_inv]
   rw [show k * (k⁻¹ * x * k) * k⁻¹ = x by group]
 

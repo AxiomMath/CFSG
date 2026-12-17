@@ -12,10 +12,6 @@ section General
 
 variable {Γ : Type} [Group Γ]
 
-private theorem isSylowTwoOf_of_ge {Q S C : Subgroup Γ} (hQ : IsSylowTwoOf Q C) (hQS : Q ≤ S)
-    (hSC : S ≤ C) (hS : IsPGroup 2 S) : IsSylowTwoOf S C :=
-  ⟨hSC, hS, fun h2 => hQ.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left C hQS))⟩
-
 private theorem isSylowTwoOf_of_isSylowTwoOf_le {S Y X T : Subgroup Γ} (hS : IsSylowTwoOf S Y)
     (hYX : Y ≤ X) (hT : IsSylowTwoOf T X) (hTY : T ≤ Y) : IsSylowTwoOf S X := by
   refine ⟨hS.1.trans hYX, hS.2.1, fun h2 => ?_⟩
@@ -59,7 +55,7 @@ private theorem exists_sylow_le_normalizer_core {Xs Ks Rs Ms Ns S : Subgroup Γ}
   have hWN : (Ms ⊓ Ks) ⊔ Rs ≤ Subgroup.normalizer ((Ms ⊓ Ks : Subgroup Γ) : Set Γ) :=
     sup_le Subgroup.le_normalizer hRMK
   obtain ⟨T₁, hT₁, hRT₁⟩ :=
-    A4.exists_isSylowTwoOf_ge (le_sup_right : Rs ≤ (Ms ⊓ Ks) ⊔ Rs) hRsyl.2.1
+    Loc442Q.exists_sylowTwo_ge (le_sup_right : Rs ≤ (Ms ⊓ Ks) ⊔ Rs) hRsyl.2.1
   have hU : IsSylowTwoOf (T₁ ⊓ (Ms ⊓ Ks)) (Ms ⊓ Ks) :=
     A4.isSylowTwoOf_inf_normal hT₁ le_sup_left hWN
   have hUK : IsSylowTwoOf (T₁ ⊓ (Ms ⊓ Ks)) Ks :=
@@ -85,8 +81,8 @@ private theorem exists_sylow_le_normalizer_core {Xs Ks Rs Ms Ns S : Subgroup Γ}
   have hT2 : IsPGroup 2 ↥((T₁ ⊓ (Ms ⊓ Ks)) ⊔ Rs) := hT₁.2.1.to_le (sup_le inf_le_left hRT₁)
   have hTX : (T₁ ⊓ (Ms ⊓ Ks)) ⊔ Rs ≤ Xs := sup_le (hUK.1.trans hKX) hRX
   have hTK : IsSylowTwoOf (((T₁ ⊓ (Ms ⊓ Ks)) ⊔ Rs) ⊓ Ks) Ks :=
-    isSylowTwoOf_of_ge hUK (le_inf le_sup_left hUK.1) inf_le_right (hT2.to_le inf_le_left)
-  have h1 := isSylowTwoOf_sup_of_le_normalizer' (hTX.trans hXK) hT2 hTK
+    H13.S127.L5.isSylowTwoOf_of_ge hUK (le_inf le_sup_left hUK.1) inf_le_right (hT2.to_le inf_le_left)
+  have h1 := S151S4.sylow_sup_of_normalizes (hTX.trans hXK) hT2 hTK
   have e : Ks ⊔ ((T₁ ⊓ (Ms ⊓ Ks)) ⊔ Rs) = Xs :=
     le_antisymm (sup_le hKX hTX) (hXs.trans (sup_le_sup_left le_sup_right _))
   rw [e] at h1
@@ -105,10 +101,10 @@ theorem exists_sylow_le_normalizer_of_star (hs : StarHyp R K V) {T' : Subgroup (
   have hYX : (K ⊔ R) ⊓ Subgroup.normalizer (R : Set G) ≤ K ⊔ R := inf_le_left
   have hQY : pCoreOf 2 (K ⊔ R) ≤ (K ⊔ R) ⊓ Subgroup.normalizer (R : Set G) :=
     le_inf (pCoreOf_le 2 _) (hs.core.trans Subgroup.le_normalizer)
-  obtain ⟨T, hT, hQT⟩ := A4.exists_isSylowTwoOf_ge hQY (pCoreOf_isPGroup 2 _)
+  obtain ⟨T, hT, hQT⟩ := Loc442Q.exists_sylowTwo_ge hQY (pCoreOf_isPGroup 2 _)
   have hTC : IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G))
       ((K ⊔ R) ⊓ Subgroup.centralizer (V : Set G)) :=
-    isSylowTwoOf_of_ge hs.centralizer_isSylow (le_inf hQT hs.pCore_le_centralizer)
+    H13.S127.L5.isSylowTwoOf_of_ge hs.centralizer_isSylow (le_inf hQT hs.pCore_le_centralizer)
       (inf_le_inf_right _ (hT.1.trans hYX)) (hT.2.1.to_le inf_le_left)
   have hTCY : IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G))
       ((K ⊔ R) ⊓ Subgroup.normalizer (R : Set G) ⊓ Subgroup.centralizer (V : Set G)) :=
@@ -152,7 +148,7 @@ theorem exists_sylow_le_normalizer_R (h : Hyp27 H R M K) (hs : StarHyp R K V)
   rw [← hs.autOn_inf_R] at hDn
   obtain ⟨T', hT', hT'R⟩ := exists_sylow_le_normalizer_core hs.normalizes
     (autOn_mono' le_sup_left) hs.autOn_sup.le (autOn_mono' (le_conjClosure R _))
-    (autOn_mono' hNM) (autOn_le_normalizer_autOn (le_normalizer_conjClosure R _))
+    (autOn_mono' hNM) (H13.autOn_le_normalizer_82 (le_normalizer_conjClosure R _))
     (autOn_mono' inf_le_right) hRsyl hS (hSMK.trans inf_le_left) hDn
   exact exists_sylow_le_normalizer_of_star hs hT' hT'R
 
@@ -174,7 +170,7 @@ theorem isMSPair_of (h : Hyp27 H R M K)
   · intro C hCR hC1 hCh hXC
     apply h.not_le
     intro k hk
-    exact h.hyp.cgs (inf_normalizer_le_cgsIn_of_char hCR hC1 hCh
+    exact h.hyp.cgs (L246.C123.le_cgsIn_of_char hCR hC1 hCh
       ⟨h.K_le hk, hXC (Subgroup.mem_sup_left hk)⟩)
 
 theorem maxParabolic_of (h : Hyp27 H R M K) (hs : StarHyp R K V)

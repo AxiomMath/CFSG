@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsBS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Bd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -47,7 +50,7 @@ theorem eq_oTwoUpper_of_bender_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOn
     rw [hK₂eq]
     exact hRS₁.of_mulEquiv
       (A312.modO2Equiv (L₂.equivMapOfInjective _ (MulAut.conj t).injective))
-  have hTK₂ : IsSylowTwoOf (T ⊓ K₂) K₂ := A312.isSylowTwoOf_inf_of_subnormal hK₂.2.2.1 hTH
+  have hTK₂ : IsSylowTwoOf (T ⊓ K₂) K₂ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₂.2.2.1 hTH
   obtain ⟨-, -, hBorel, -⟩ := h510 G T M L H B D n hyp.toHyp5_1_8 hN
   have hSK : S ⊓ oTwoUpper H = T ⊓ oTwoUpper H := hyp.toHyp5_1_8.inf_oTwoUpper_eq hBorel
   have hTK₂S : T ⊓ K₂ ≤ S := fun x hx => (hSK.ge ⟨hx.1, hK₂K hx.2⟩).1
@@ -63,7 +66,7 @@ theorem eq_oTwoUpper_of_bender_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOn
     have h1 : π ⟨x, hL₂H hx₁⟩ ∈ modO2Image H L₂ ⊓ modO2Image H K₂ :=
       ⟨⟨⟨x, hL₂H hx₁⟩, hx₁, rfl⟩, ⟨⟨x, hL₂H hx₁⟩, hx₂, rfl⟩⟩
     rw [tc.inf, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, h1, rfl⟩
   refine false_of_isSylowTwoOf_of_le_two hK₂.2.1 hRS₂ hTK₂ ?_
   rcases hS2 with hSL₂ | ⟨t, ht2, htN, hO⟩
@@ -81,11 +84,11 @@ theorem eq_oTwoUpper_of_bender_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOn
     rcases tc.cK _ hKs with h1 | h1
     · exfalso
       apply tc.ne
-      have h2 := map_mulAut_inv_map (MulAut.conj s) K₂
+      have h2 := map_aut_map_inv (MulAut.conj s) K₂
       rw [h1, ← map_inv,
         CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp (hSN (S.inv_mem hs))] at h2
       exact h2.symm
-    · exact A38.map_conj_eq_iff.mp h1
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1
   have hOT : pCoreOf 2 H ≤ T := F7.isSylowTwoOf_pCoreOf_le hTH
   have hOS : pCoreOf 2 H ≤ S :=
     le_pCoreOf_of_le_normalizer 2 (le_inf (hOT.trans h.T_le) (pCoreOf_le 2 H))
@@ -107,10 +110,10 @@ theorem eq_oTwoUpper_of_bender_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOn
       · rintro _ ⟨y, hy, rfl⟩
         have h1 := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hkH) y).mp hy
         exact Subgroup.mem_sup_right (by simpa [MulAut.conj_apply] using h1)
-    exact mem_normalizer_of_conj_mem' fun y hy => by
+    exact mem_normalizer_of_forall_conj_mem fun y hy => by
       simpa [MulAut.conj_apply] using hmap ⟨y, hy, rfl⟩
   have hSY : S ≤ Subgroup.normalizer (Y : Set G) := by
-    refine F1.le_normalizer_sup (fun s hs => Subgroup.inf_normalizer_le_normalizer_inf
+    refine A1a.le_normalizer_sup (fun s hs => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (h.pCoreOf_inf_le hyp.hStar.1.1 hs), hSK₂ hs⟩)
       (hSH.trans (le_normalizer_pCoreOf 2 H))
   have hY : Y ≤ pCoreOf 2 (L₂ ⊔ S) :=
@@ -122,7 +125,7 @@ theorem eq_oTwoUpper_of_bender_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOn
   have hcoset : ∀ x ∈ T ⊓ K₂, x ∉ pCoreOf 2 L₂ → x * t⁻¹ ∈ pCoreOf 2 L₂ := by
     intro x hx hxO
     obtain ⟨a, ha, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hzt).mp (hTK₂O hx)
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 hs with rfl | rfl
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq ht2 hs with rfl | rfl
     · exact absurd (by simpa using ha) hxO
     · simpa [mul_assoc] using ha
   intro x hx y hy hxO hyO

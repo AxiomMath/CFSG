@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,14 +46,6 @@ namespace CFSG.LargeExtraspecial.S4
 open Subgroup
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem inf_eq_bot_of_odd_of_isPGroup {F P : Subgroup X} (hF : Odd (Nat.card F))
-    (hP : IsPGroup 2 P) : F ⊓ P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  refine (disjoint_of_coprime_natCard ?_).eq_bot
-  rw [hn]
-  exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hF)
 
 theorem commute_of_mem_normalizer {F L : Subgroup X} (hF : Odd (Nat.card F))
     (hL : IsPGroup 2 L) (hLF : L ≤ normalizer (F : Set X)) {f : X} (hf : f ∈ F)

@@ -142,14 +142,8 @@ theorem lieModel_quotient_of_surjective {K G : Type} [Group K] [Group G] (hK : I
     {t : StatedLieTag} {n p f : ℕ} (hmodel : LieModel (K ⧸ Subgroup.center K) t n p f)
     {ψ : K →* G} (hsurj : Function.Surjective ψ) (hnt : ∃ k, ψ k ≠ 1) :
     LieModel (G ⧸ Subgroup.center G) t n p f :=
-  CurtisTits.lieModel_of_mulEquiv (CurtisTits.centralQuotientEquivOfIsQuasisimple hK hsurj
+  LieModel.of_mulEquiv (CurtisTits.centralQuotientEquivOfIsQuasisimple hK hsurj
     (CurtisTits.ker_le_center_of_isQuasisimple hK hnt)) hmodel
-
-theorem lieModel_of_center_eq_bot {G : Type} [Group G] (hZ : Subgroup.center G = ⊥)
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel (G ⧸ Subgroup.center G) t n p f) :
-    LieModel G t n p f :=
-  CurtisTits.lieModel_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) h
 
 theorem lieModel_SL3_quotient {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (hF : Nat.card F = p ^ f) :
@@ -195,7 +189,7 @@ theorem exists_lieModel_of_coneCompatible (hP : PresentationA.{u, 0, 0} Φ X)
   obtain ⟨ψ, hψ, hsurj, hker, -, hZK, -, ⟨e⟩⟩ :=
     exists_surjective_of_coneCompatible hP hK h hgen hnt
   refine ⟨ψ, hψ, hsurj, le_antisymm hker fun z hz => ?_,
-    lieModel_of_center_eq_bot hZ (CurtisTits.lieModel_of_mulEquiv e hmodel)⟩
+    LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ (LieModel.of_mulEquiv e hmodel)⟩
   have : ψ z ∈ Subgroup.center G := hZK ▸ Subgroup.mem_map_of_mem ψ hz
   rw [hZ, Subgroup.mem_bot] at this
   exact this
@@ -365,7 +359,7 @@ theorem lieModel_of_curtisTitsConclusion (hCT : CurtisTits.CurtisTitsConclusion.
     ∃ ψ : K →* G, (∀ J (x : D.leviAmalgam J), ψ x = φ J x) ∧ Function.Surjective ψ ∧
       ψ.ker = Subgroup.center K ∧ LieModel G t n p f := by
   obtain ⟨ψ, hψ, hsurj, hker, -, hZK, -, hmodel⟩ := hCT.2.2.1 G φ hφ hgen hnt
-  refine ⟨ψ, hψ, hsurj, le_antisymm hker fun z hz => ?_, lieModel_of_center_eq_bot hZ hmodel⟩
+  refine ⟨ψ, hψ, hsurj, le_antisymm hker fun z hz => ?_, LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel⟩
   have : ψ z ∈ Subgroup.center G := hZK ▸ Subgroup.mem_map_of_mem ψ hz
   rw [hZ, Subgroup.mem_bot] at this
   exact this

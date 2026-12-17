@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.SporSch.Co2S.ItStab
 public import CFSG.Certificates.Kernel.SporSch.KeySearchOrbit
 public import CFSG.Sporadic.Co2Schreier.OrbitCheck
+import Certificates.Kernel.SporSch.Co2M.Seeds
 
 public section
 
@@ -24,10 +25,6 @@ theorem permA_of_rep {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (h : Rep
   · rw [h ⟨x, hx⟩, h ⟨y, hy⟩] at e
     exact congrArg Fin.val (g.injective (Fin.ext e))
 
-theorem aArrs_size : aArrs.size = 2 := by
-  rw [aArrs, Co2Order.orig_eq, Array.size_extract, Co2A.binds.2.2.2.1]
-  rfl
-
 theorem aArrs_get (k : Nat) (hk : k < 2) : aArrs[k]! = unpack 2300 12 (Co2ItC.S k) := by
   rw [aArrs, Co2Order.a_eq k hk, Nat.eq_of_beq_eq_true (allN_spec gens k hk)]
 
@@ -41,7 +38,7 @@ theorem perm_hd (k : Nat) (hk : k < 2) :
   exact ((bAnd_iff _ _).1 h).1
 
 theorem aArrs_perm : ∀ k < aArrs.size, PermA 2300 aArrs[k]! := fun k hk => by
-  rw [aArrs_size] at hk
+  rw [Co2M.aArrs_size] at hk
   rw [aArrs_get k hk]
   exact permA_of_rep (Co2Order.rep_unpack (perm_hd k hk)).1
 
@@ -53,13 +50,13 @@ theorem closure_aArrs : co2P = Subgroup.closure (Set.range fun j : Fin aArrs.siz
     simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨j, rfl⟩
-      have hj : j.val < 2 := aArrs_size ▸ j.isLt
+      have hj : j.val < 2 := Co2M.aArrs_size ▸ j.isLt
       rcases (by omega : j.val = 0 ∨ j.val = 1) with h | h
       · exact Or.inl (by rw [h]; rfl)
       · exact Or.inr (by rw [h]; rfl)
     · rintro (rfl | rfl)
-      · exact ⟨⟨0, by rw [aArrs_size]; norm_num⟩, rfl⟩
-      · exact ⟨⟨1, by rw [aArrs_size]; norm_num⟩, rfl⟩
+      · exact ⟨⟨0, by rw [Co2M.aArrs_size]; norm_num⟩, rfl⟩
+      · exact ⟨⟨1, by rw [Co2M.aArrs_size]; norm_num⟩, rfl⟩
   rw [e]
   rfl
 

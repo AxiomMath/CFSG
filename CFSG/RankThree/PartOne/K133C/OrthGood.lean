@@ -44,15 +44,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
-import CFSG.Foundations
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.SpinOmega
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -330,7 +329,7 @@ theorem good_of_model_POmegaMinus {X : Type} [Group X] [Finite X] {m p : ℕ} (h
   have hO := (outPNice_POmegaMinus hp hp2 (le_refl 4) h).toChain
   refine good_of_movingPlanes hp hZ hO fun P hPe hPc => ?_
   obtain ⟨hadm, K, hKf, hKfin, hK, b, c, hirr, ⟨e⟩⟩ := id h
-  have : CharP K 2 := charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Nonempty (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) := ⟨Sum.inl ⟨0, by norm_num⟩⟩
   refine movingPlane_of_matrix_model (StatedOmega (StatedQuadMinus 4 K b c)) e hp (d := 1) ?_
     (fun hd => by have := Nat.le_of_dvd one_pos hd; omega) ?_ hPe hPc
@@ -341,7 +340,7 @@ theorem good_of_model_POmegaMinus {X : Type} [Group X] [Finite X] {m p : ℕ} (h
     rw [statedScalars_subgroupOf_statedOmega_quadMinus_eq_bot, Subgroup.mem_bot] at hmem
     have h1 : Matrix.GeneralLinearGroup.scalar (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2) z = 1 :=
       congrArg Subtype.val hmem
-    have : z = 1 := scalar_unit_injective (by rw [h1, map_one])
+    have : z = 1 := PartTwo.Sec4.HeringOF.scalar_gl_injective (by rw [h1, map_one])
     rw [this, one_pow]
   · intro F hFM hFe hFc
     exact exists_moving_statedOmega_quadMinus hK hirr hp h5 F hFM hFe hFc
@@ -352,6 +351,6 @@ theorem kf133ResMaxAt_leaf8_two (hTypes : ∀ r, 9 ≤ r → r ≤ 12 → KF132T
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 q hv hq2 e0
   rw [hq2] at hmod
-  exact (good_of_model_POmegaMinus hp h5 (center_bot_of_simple hne) hmod).goodRes
+  exact (good_of_model_POmegaMinus hp h5 (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hmod).goodRes
 
 end CFSG.RankThree.PartOne.K133C

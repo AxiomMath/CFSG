@@ -17,10 +17,6 @@ section Types
 variable {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
 omit [Finite K] in
-theorem finrank_quadPlus_space (m : ℕ) : finrank K (Fin m ⊕ Fin m → K) = 2 * m := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin, two_mul]
-
-omit [Finite K] in
 theorem finrank_quadMinus_space {m : ℕ} (hm : 1 ≤ m) :
     finrank K (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K) = 2 * m := by
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,

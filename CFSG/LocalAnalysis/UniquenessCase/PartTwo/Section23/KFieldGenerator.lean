@@ -27,7 +27,7 @@ private theorem fieldGen_transport {X : Type} [Group X] {K : Type} [Field K]
   have hpow : MulAut.congr φ.symm ((MulAut.congr φ θ₀) ^ j) = θ₀ ^ j := by
     rw [map_pow, hsymmθ]
   have hconj : MulAut.congr φ.symm (MulAut.conj y) = MulAut.conj (φ.symm y) :=
-    CFSG.mulAut_congr_conj φ.symm y
+    congr_conj_eq φ.symm y
   have hmap := congrArg (MulAut.congr φ.symm) hy
   rw [map_mul, hpow, hconj, hsymm] at hmap
   exact hmap
@@ -96,7 +96,7 @@ theorem fieldGen_of_isL2 {X : Type} [Group X] [Finite X] {e : ℕ} (hX : IsL2 X 
         θ₀' ^ (2 ^ (e - 1)) := by
       rw [← map_pow]
     have hconj : MulAut.congr φ (MulAut.conj (φ.symm y)) = MulAut.conj y := by
-      rw [CFSG.mulAut_congr_conj]
+      rw [congr_conj_eq]
       simp
     rw [hpow, hy, hconj]
   have hσ₀' : orderOf (psl2FieldPart K θ₀') = 2 ^ e :=

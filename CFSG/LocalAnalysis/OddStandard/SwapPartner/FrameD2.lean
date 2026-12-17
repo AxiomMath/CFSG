@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.FrameD
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.FrameD2Perm
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.FrameD2Comp
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.WpGTypes
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G] [Finite G] {z : G} {ι : Perm (Fin 10) →* G} {g : G}
-
-private theorem liftS8_swap01 : liftS8 (swap (0 : Fin 8) 1) = swap (0 : Fin 10) 1 := by
-  simpa only [r₁', r₁] using liftS8_r₁'
 
 private theorem liftS8_swap23 : liftS8 (swap (2 : Fin 8) 3) = swap (2 : Fin 10) 3 := by
   simpa using liftS8_swap (2 : Fin 8) (3 : Fin 8)
@@ -34,21 +32,6 @@ private theorem liftS8_apply_one (ρ : Perm (Fin 8)) (h : ρ 1 = 1) :
   rw [liftS8, Equiv.Perm.viaEmbeddingHom_apply]
   rw [show (1 : Fin 10) = (Fin.castLEEmb (by norm_num : 8 ≤ 10)) (1 : Fin 8) from rfl]
   rw [happ, h]
-
-private theorem cD₀_conj_conj (σ : Perm (Fin 10)) :
-    cD₀ * (cD₀ * σ * cD₀⁻¹) * cD₀⁻¹ = σ := by
-  calc cD₀ * (cD₀ * σ * cD₀⁻¹) * cD₀⁻¹
-      = (cD₀ * cD₀) * σ * (cD₀⁻¹ * cD₀⁻¹) := by group
-    _ = σ := by rw [cD₀_mul_self, ← mul_inv_rev, cD₀_mul_self, inv_one, one_mul, mul_one]
-
-private theorem cD₀_conj_mem_stab2 {σ : Perm (Fin 10)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :
-    cD₀ * σ * cD₀⁻¹ ∈ stab2 8 9 := by
-  rw [mem_stab2]
-  constructor
-  · change cD₀ (σ (cD₀⁻¹ 8)) = 8
-    rw [show cD₀⁻¹ 8 = 0 by decide, h0, show cD₀ 0 = 8 by decide]
-  · change cD₀ (σ (cD₀⁻¹ 9)) = 9
-    rw [show cD₀⁻¹ 9 = 1 by decide, h1, show cD₀ 1 = 9 by decide]
 
 private theorem swap01_comm {σ : Perm (Fin 10)} (h0 : σ 0 = 0) (h1 : σ 1 = 1) :
     swap (0 : Fin 10) 1 * σ = σ * swap (0 : Fin 10) 1 := by
@@ -82,12 +65,6 @@ private theorem swap18_comm_liftS8 (ρ' : Perm (Fin 8)) (hρ'1 : ρ' 1 = 1) :
 private theorem q_conj_cπ : swap (1 : Fin 10) 8 * (swap (0 : Fin 10) 1 * τ₀) *
     (swap (1 : Fin 10) 8)⁻¹ = cD₀ := by
   decide
-
-private theorem comm_pow_mul {G : Type} [Group G] {a b : G} (h : a * b = b * a) (n : ℕ) :
-    a ^ n * b = b * a ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_assoc, h, ← mul_assoc, ih, mul_assoc, ← pow_succ]
 
 private theorem pi_data {G : Type} [Group G] [Finite G] {z : G} {ι : Perm (Fin 10) →* G} {g : G}
     (_hC : CentData z ι) (hg : GElt z ι g) (hg1 : g * g = 1)
@@ -176,9 +153,9 @@ private theorem frame_d_of_pi {G : Type} [Group G] [Finite G] {z : G}
   have hagree₁ : ∀ σ : Perm (Fin 10), σ 0 = 0 → σ 1 = 1 → frameConj κ₀ cD₀ σ = ι σ := by
     intro σ h0 h1
     rw [frameConj_apply]
-    have hmem : cD₀ * σ * cD₀⁻¹ ∈ stab2 8 9 := cD₀_conj_mem_stab2 h0 h1
+    have hmem : cD₀ * σ * cD₀⁻¹ ∈ stab2 8 9 := mem_stab2_cD₀_conj h0 h1
     obtain ⟨ρ, hρ⟩ := mem_stab2_iff_exists_liftS8.1 hmem
-    rw [← hρ, hκ₀lift ρ, hρ, cD₀_conj_conj]
+    rw [← hρ, hκ₀lift ρ, hρ, cD₀_conj_inv]
   rcases hπ with h | h
   · refine ⟨frameConj κ₀ cD₀, centData_comp_conj hκ₀ cD₀, hbase, hagree₁, ?_⟩
     rw [hg, h, frameConj_apply]
@@ -222,7 +199,7 @@ theorem GElt.exists_frame_at_d_eq (hC : CentData z ι) (hx : IsConj z (ι τ₀)
   have hκ₁lift' : ∀ ρ : Perm (Fin 8), κ₁ (liftS8 ρ) = ι (cD₁ * liftS8 ρ * cD₁⁻¹) := hκ₁lift hp
   have hκ₀swap : κ₀ (swap 0 1) = ι τ₀ := by
     have h := hκ₀lift' (swap (0 : Fin 8) 1)
-    rwa [liftS8_swap01, cD₀_conj_swap] at h
+    rwa [liftS8_swap_zero_one, cD₀_conj_swap] at h
   have hκ₀s23 : κ₀ (swap 2 3) = ι (swap 2 3) := by
     have h := hκ₀lift' (swap (2 : Fin 8) 3)
     rw [liftS8_swap23] at h
@@ -230,7 +207,7 @@ theorem GElt.exists_frame_at_d_eq (hC : CentData z ι) (hx : IsConj z (ι τ₀)
     exact h
   have hκ₁swap01 : κ₁ (swap 0 1) = ι (swap 0 1) := by
     have h := hκ₁lift' (swap (0 : Fin 8) 1)
-    rw [liftS8_swap01] at h
+    rw [liftS8_swap_zero_one] at h
     rw [show cD₁ * swap (0 : Fin 10) 1 * cD₁⁻¹ = swap (0 : Fin 10) 1 by decide] at h
     exact h
   have hκ₁swap23 : κ₁ (swap 2 3) = ι τ₀ := by
@@ -247,7 +224,7 @@ theorem GElt.exists_frame_at_d_eq (hC : CentData z ι) (hx : IsConj z (ι τ₀)
     rw [hκ₁lift' ρ, ← frameConj_apply ι cD₁ (liftS8 ρ),
       frameConj_cD₁_liftS8_of_fixed ι h2 h3]
   have hgd₀ : g * ι (swap 0 1) = ι (swap 0 1) * g := by
-    simpa only [liftS8_swap01] using hSig (swap (0 : Fin 8) 1)
+    simpa only [liftS8_swap_zero_one] using hSig (swap (0 : Fin 8) 1)
   have hgd₁ : g * ι (swap 2 3) = ι (swap 2 3) * g := by
     simpa only [liftS8_swap23] using hSig (swap (2 : Fin 8) 3)
   obtain ⟨π₀, ε₀, hε₀, hgπ₀, hπ₀sq, hπ₀comm, hπ₀τ, hπ₀s⟩ :=
@@ -327,7 +304,7 @@ theorem isConj_gElt_mul_of_pairOrder_N10_one (hC : CentData z ι) (hx : IsConj z
         = ι (liftS8 (swap 0 1 ^ (ε : ℕ) * ρ')) := by rw [hsρ]
       _ = ι (liftS8 (swap 0 1 ^ (ε : ℕ)) * liftS8 ρ') := by rw [map_mul]
       _ = ι ((liftS8 (swap 0 1)) ^ (ε : ℕ) * liftS8 ρ') := by rw [map_pow]
-      _ = ι ((swap 0 1 : Perm (Fin 10)) ^ (ε : ℕ) * liftS8 ρ') := by rw [liftS8_swap01]
+      _ = ι ((swap 0 1 : Perm (Fin 10)) ^ (ε : ℕ) * liftS8 ρ') := by rw [liftS8_swap_zero_one]
       _ = (ι (swap 0 1)) ^ (ε : ℕ) * ι (liftS8 ρ') := by rw [map_mul, map_pow]
       _ = (ι (swap 0 1)) ^ (ε : ℕ) * ιd (liftS8 ρ') := by rw [hdρ']
   have hA' : ι (liftS8 s) * (z * ι τ₀ * ι (liftS8 ρ)) * (ι (liftS8 s))⁻¹ =

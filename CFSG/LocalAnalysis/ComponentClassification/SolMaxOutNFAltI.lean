@@ -7,7 +7,6 @@ public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -26,8 +25,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallN
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -40,6 +37,8 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -141,19 +140,19 @@ theorem mem_coreActionKernel_of_support_subset_fix [Finite X] {J Jc : Subgroup X
     {c : X} {τ : Perm (Fin n)} (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hres : CatalogueBPrimeJoin.primeResidual 2 ↥Jc = ⊤)
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θJ hx).support ⊆ τ.supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θJ hx).support ⊆ τ.supportᶜ)
-    (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup ↥(τ.supportᶜ : Finset (Fin n)))
+      (coreImage θJ hx).supportFinset ⊆ τ.supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θJ hx).supportFinset ⊆ τ.supportFinsetᶜ)
+    (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥(τ.supportᶜ : Finset (Fin n))) = coreImage θJ hx)
+        Perm ↥(τ.supportFinsetᶜ : Finset (Fin n))) = coreImage θJ hx)
     {w : X} (hwN : w ∈ normalizer (J : Set X)) (hwc : w * c = c * w)
-    (hwD : (ρJ ⟨w, hwN⟩).support ⊆ τ.support) :
+    (hwD : (ρJ ⟨w, hwN⟩).supportFinset ⊆ τ.supportFinset) :
     w ∈ normalizer (Jc : Set X) ∧ w ∈ UnbalancedLayer.coreActionKernel Jc := by
   classical
   have hJcJ' : Jc ≤ J := hJcJ.trans inf_le_left
   have hJcC : Jc ≤ centralizer ({c} : Set X) := hJcJ.trans inf_le_right
-  have hconj : ∀ (x : X) (hx : x ∈ J), (coreImage θJ hx).support ⊆ τ.supportᶜ →
+  have hconj : ∀ (x : X) (hx : x ∈ J), (coreImage θJ hx).supportFinset ⊆ τ.supportFinsetᶜ →
       coreImage θJ ((mem_normalizer_iff.mp hwN x).mp hx) = coreImage θJ hx := by
     intro x hx hxs
     have h1 := hρJ ⟨w, hwN⟩ ⟨x, hx⟩
@@ -163,7 +162,7 @@ theorem mem_coreActionKernel_of_support_subset_fix [Finite X] {J Jc : Subgroup X
     change coreImage θJ _ = ρJ ⟨w, hwN⟩ * coreImage θJ hx * (ρJ ⟨w, hwN⟩)⁻¹ at h1
     rw [h1]
     have hd : (ρJ ⟨w, hwN⟩).Disjoint (coreImage θJ hx) := by
-      rw [Perm.disjoint_iff_disjoint_support]
+      rw [Perm.disjoint_iff_disjoint_supportFinset]
       exact Finset.disjoint_of_subset_left hwD
         (Finset.disjoint_of_subset_right hxs disjoint_compl_right)
     rw [hd.commute.eq]
@@ -175,7 +174,7 @@ theorem mem_coreActionKernel_of_support_subset_fix [Finite X] {J Jc : Subgroup X
   refine ⟨hwJc, hwJc, fun l hl => ?_⟩
   have hlJ := hJcJ' hl
   obtain ⟨hlJ', hls'⟩ := hsubP l hl
-  have hls : (coreImage θJ hlJ).support ⊆ τ.supportᶜ := hls'
+  have hls : (coreImage θJ hlJ).supportFinset ⊆ τ.supportFinsetᶜ := hls'
   have hwinv : w⁻¹ ∈ normalizer (J : Set X) := inv_mem hwN
   have hwl : w⁻¹ * l * w⁻¹⁻¹ ∈ J := (mem_normalizer_iff.mp hwinv l).mp hlJ
   have h1 := hρJ ⟨w⁻¹, hwinv⟩ ⟨l, hlJ⟩
@@ -183,11 +182,11 @@ theorem mem_coreActionKernel_of_support_subset_fix [Finite X] {J Jc : Subgroup X
   rw [h2] at h1
   change coreImage θJ hwl = ρJ ⟨w⁻¹, hwinv⟩ * coreImage θJ hlJ * (ρJ ⟨w⁻¹, hwinv⟩)⁻¹ at h1
   have hd : (ρJ ⟨w⁻¹, hwinv⟩).Disjoint (coreImage θJ hlJ) := by
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     have h9 : ρJ ⟨w⁻¹, hwinv⟩ = (ρJ ⟨w, hwN⟩)⁻¹ := by
       rw [← map_inv]
       rfl
-    rw [h9, Perm.support_inv]
+    rw [h9, Perm.supportFinset_inv]
     exact Finset.disjoint_of_subset_left hwD
       (Finset.disjoint_of_subset_right hls disjoint_compl_right)
   have h3 : coreImage θJ hwl = coreImage θJ hlJ := by
@@ -207,8 +206,8 @@ theorem mem_coreActionKernel_of_support_subset_fix [Finite X] {J Jc : Subgroup X
       rfl
     rw [h7, h3, inv_mul_cancel]
   have h8 : ((χ ((⟨_, hz⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) :
-      alternatingGroup ↥(τ.supportᶜ : Finset (Fin n))) :
-        Perm ↥(τ.supportᶜ : Finset (Fin n))) = 1 := by
+      alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n))) :
+        Perm ↥(τ.supportFinsetᶜ : Finset (Fin n))) = 1 := by
     apply Perm.ofSubtype_injective
     rw [hχ ⟨_, hz⟩ (hJcJ' hz), h5, map_one]
   have h9 : χ ((⟨_, hz⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) = 1 := Subtype.ext h8
@@ -224,18 +223,18 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
     (hMH : M ≤ H) (hMpc : IsPComponent 2 (M.subgroupOf H)) (hHN : H ≤ normalizer (M : Set X))
     (hρ : IsPermAction θ ρ) {Q : Subgroup X} (hQK : Q ≤ H ⊓ UnbalancedLayer.coreActionKernel M)
     (hQ2 : IsPGroup 2 Q)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ H)
     (hNT : ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ → normalizer (T : Set X) ≤ H) {a g : X}
     (ha : a ∈ Q) (ha1 : a ≠ 1) (hs : g⁻¹ * a * g ∈ H)
     (hs2 : g⁻¹ * a * g * (g⁻¹ * a * g) = 1) {x : X} (hxM : x ∈ M)
     (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X))) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).support.card = 4)
+    (hx4 : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card = 4)
     (hxf : FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hxM⟩))
-    (hx' : g * x * g⁻¹ ∈ H) (hx'5 : n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card < 5)
-    (h5 : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card)
-    (h9 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card < 6 →
-      9 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card) :
+    (hx' : g * x * g⁻¹ ∈ H) (hx'5 : n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card < 5)
+    (h5 : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card)
+    (h9 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card < 6 →
+      9 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card) :
     ∃ (T : Subgroup X) (r : ℕ), 5 ≤ r ∧
       T ≤ centralizer ({a} : Set X) ⊓ (H ⊓ UnbalancedLayer.coreActionKernel M) ∧
       ∃ f : ↥T →* alternatingGroup (Fin r), Function.Surjective f := by
@@ -253,7 +252,7 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, hLapc, -, ⟨θLa, hθLa⟩, hLaN⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa
@@ -272,7 +271,7 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
   have hx1 : x ≠ 1 := by
     rintro rfl
     have h1 : ρ ⟨1, le_normalizer hxM⟩ = 1 := map_one ρ
-    rw [h1, Perm.support_one, Finset.card_empty] at hx4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hx4
     omega
   have hx'1 : g * x * g⁻¹ ≠ 1 := by
     intro h
@@ -286,10 +285,10 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
   have hσ2 : σ * σ = 1 := by
     rw [hσdef, ← map_mul, show (⟨s, hsN⟩ : ↥(normalizer (M : Set X))) * ⟨s, hsN⟩ = 1 from
       Subtype.ext hs2, map_one]
-  have hσev : 2 ∣ σ.support.card := Perm.two_dvd_card_support (by rw [sq]; exact hσ2)
+  have hσev : 2 ∣ σ.supportFinset.card := Perm.two_dvd_card_supportFinset (by rw [sq]; exact hσ2)
   obtain ⟨Ms, hMsle, hMspc, hinvs, hsubPs, χs, hχs⟩ :=
     exists_fixed_component_of_perm hMH hMpc hρ hsN hs2 h5
-  have hk : Fintype.card ↥(σ.supportᶜ : Finset (Fin n)) = n - σ.support.card := by
+  have hk : Fintype.card ↥(σ.supportFinsetᶜ : Finset (Fin n)) = n - σ.supportFinset.card := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
   set θs := χs.trans (Fintype.equivFinOfCardEq hk).altCongrHom with hθsdef
   have hMsH : Ms ≤ H ⊓ centralizer ({s} : Set X) := fun z hz =>
@@ -310,23 +309,23 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
     have hres := primeResidual_eq_top_of_isPComponent hMsH hMspc
     rcases hxf with ⟨h6, i, hi, i', hi', hii', hii'σ, hδ⟩ | ⟨h6, hδs⟩
     ·
-      have hxD : (ρ ⟨x, le_normalizer hxM⟩).support ⊆ σ.support := by
+      have hxD : (ρ ⟨x, le_normalizer hxM⟩).supportFinset ⊆ σ.supportFinset := by
         rw [hδ]
         intro v hv
-        have h1 := Perm.support_mul_le _ _ hv
+        have h1 := Perm.supportFinset_mul_subset _ _ hv
         rw [Finset.mem_union] at h1
-        have hiσ : σ i ≠ i := Perm.mem_support.mp hi
-        have hi'σ : σ i' ≠ i' := Perm.mem_support.mp hi'
+        have hiσ : σ i ≠ i := Perm.mem_supportFinset_iff.mp hi
+        have hi'σ : σ i' ≠ i' := Perm.mem_supportFinset_iff.mp hi'
         have hσσ : ∀ w, σ (σ w) = w := fun w => by rw [← Perm.mul_apply, hσ2, Perm.one_apply]
         rcases h1 with h1 | h1
-        · rw [Perm.support_swap hiσ.symm, Finset.mem_insert, Finset.mem_singleton] at h1
+        · rw [Perm.supportFinset_swap hiσ.symm, Finset.mem_insert, Finset.mem_singleton] at h1
           rcases h1 with rfl | rfl
           · exact hi
-          · exact Perm.mem_support.mpr (by rw [hσσ]; exact hiσ.symm)
-        · rw [Perm.support_swap hi'σ.symm, Finset.mem_insert, Finset.mem_singleton] at h1
+          · exact Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hiσ.symm)
+        · rw [Perm.supportFinset_swap hi'σ.symm, Finset.mem_insert, Finset.mem_singleton] at h1
           rcases h1 with rfl | rfl
           · exact hi'
-          · exact Perm.mem_support.mpr (by rw [hσσ]; exact hi'σ.symm)
+          · exact Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hi'σ.symm)
       obtain ⟨hxNs, hxK⟩ := mem_coreActionKernel_of_support_subset_fix hρ hMsle hres hinvs
         hsubPs χs hχs (le_normalizer hxM) hxs hxD
       have hce : x * (1 : X)⁻¹ ∈ UnbalancedLayer.coreActionKernel Ms := by
@@ -340,10 +339,10 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
             unfold coreImage
             rw [h2, map_one]
             rfl
-          rw [h1, Perm.support_one, Finset.card_empty, Nat.sub_zero]
+          rw [h1, Perm.supportFinset_one, Finset.card_empty, Nat.sub_zero]
           exact h5)
-      have hcard : Fintype.card ↥((coreImage θs (one_mem Ms)).supportᶜ :
-          Finset (Fin (n - σ.support.card))) = n - σ.support.card := by
+      have hcard : Fintype.card ↥((coreImage θs (one_mem Ms)).supportFinsetᶜ :
+          Finset (Fin (n - σ.supportFinset.card))) = n - σ.supportFinset.card := by
         rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
         have h1 : coreImage θs (one_mem Ms) = 1 := by
           have h2 : ((⟨1, one_mem Ms⟩ : ↥Ms) : ↥Ms ⧸ pPrimeCore 2 ↥Ms) = 1 :=
@@ -351,27 +350,27 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
           unfold coreImage
           rw [h2, map_one]
           rfl
-        rw [h1, Perm.support_one, Finset.card_empty, Nat.sub_zero]
-      refine ⟨R₀, n - σ.support.card, h5, ?_, ?_, ⟨χ₀.trans
+        rw [h1, Perm.supportFinset_one, Finset.card_empty, Nat.sub_zero]
+      refine ⟨R₀, n - σ.supportFinset.card, h5, ?_, ?_, ⟨χ₀.trans
         (Fintype.equivFinOfCardEq hcard).altCongrHom⟩⟩
       · rw [← hamb]
         exact fun z hz => mem_inf.mpr ⟨hMsH (mem_inf.mp (hR₀ hz)).1, (mem_inf.mp (hR₀ hz)).2⟩
       · rw [← hamb]
         exact hR₀pc
     ·
-      have h4s : σ.support.card ≤ 4 := by
+      have h4s : σ.supportFinset.card ≤ 4 := by
         obtain ⟨q, hq⟩ := hσev
         omega
       have h9' := h9 h6
       have hxMs : x ∈ Ms := hinvs x hxM hxs ⟨1, by rw [pow_one, sq]; exact hx2⟩ (by
         have h1 := hρ.apply_of_mem (by omega) ⟨x, hxM⟩
-        change (θ ((⟨x, hxM⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) : Perm (Fin n)).support ⊆ _
+        change (θ ((⟨x, hxM⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) : Perm (Fin n)).supportFinset ⊆ _
         rw [← h1]
         exact hδs)
       have hce : x * x⁻¹ ∈ UnbalancedLayer.coreActionKernel Ms := by
         rw [mul_inv_cancel]
         exact one_mem _
-      have h4 : (coreImage θs hxMs).support.card = 4 := by
+      have h4 : (coreImage θs hxMs).supportFinset.card = 4 := by
         unfold coreImage
         rw [hθsdef, MulEquiv.trans_apply, Equiv.altCongrHom_apply_coe,
           card_support_permCongr, ← card_support_ofSubtype, hχs ⟨x, hxMs⟩ hxM]
@@ -380,10 +379,10 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
         exact hx4
       obtain ⟨R₀, hR₀, hR₀pc, -, -, χ₀, -⟩ := exists_fixed_component_of_acts hMsH hMspc θs
         (le_normalizer hxMs) hx2 hxMs hce (by rw [h4]; omega)
-      have hcard : Fintype.card ↥((coreImage θs hxMs).supportᶜ :
-          Finset (Fin (n - σ.support.card))) = n - σ.support.card - 4 := by
+      have hcard : Fintype.card ↥((coreImage θs hxMs).supportFinsetᶜ :
+          Finset (Fin (n - σ.supportFinset.card))) = n - σ.supportFinset.card - 4 := by
         rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
-      refine ⟨R₀, n - σ.support.card - 4, by omega, ?_, ?_, ⟨χ₀.trans
+      refine ⟨R₀, n - σ.supportFinset.card - 4, by omega, ?_, ?_, ⟨χ₀.trans
         (Fintype.equivFinOfCardEq hcard).altCongrHom⟩⟩
       · rw [← hamb]
         exact fun z hz => mem_inf.mpr ⟨hMsH (mem_inf.mp (hR₀ hz)).1, (mem_inf.mp (hR₀ hz)).2⟩
@@ -392,8 +391,8 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
   have hCmap : (centralizer ({x} : Set X) ⊓ centralizer ({s} : Set X)).map
       (MulAut.conj g).toMonoidHom =
       centralizer ({a} : Set X) ⊓ centralizer ({g * x * g⁻¹} : Set X) := by
-    rw [map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_centralizer_singleton,
-      map_conj_centralizer_singleton, inf_comm, show g * s * g⁻¹ = a by rw [hsdef]; group]
+    rw [map_inf_eq _ _ _ (MulAut.conj g).injective, map_centralizer_conj,
+      map_centralizer_conj, inf_comm, show g * s * g⁻¹ = a by rw [hsdef]; group]
   set T := R₀.map (MulAut.conj g).toMonoidHom with hTdef
   have hTY : T ≤ centralizer ({a} : Set X) ⊓ centralizer ({g * x * g⁻¹} : Set X) := by
     rw [← hCmap]
@@ -401,7 +400,7 @@ theorem exists_alt_of_five_fix (S : Sig36 X t J n e E D) (hn : 11 ≤ n) {H : Su
   have hTpc : IsPComponent 2
       (T.subgroupOf (centralizer ({a} : Set X) ⊓ centralizer ({g * x * g⁻¹} : Set X))) := by
     rw [← hCmap]
-    exact isPComponent_map_conj hR₀le hR₀pc g
+    exact isPComponent_subgroupOf_map_conj hR₀le hR₀pc g
   have hx'Ca : g * x * g⁻¹ ∈ centralizer ({a} : Set X) := oddGen_le _ hx'o
   obtain ⟨M₁, hM₁Y, hM₁pc, hTM, hTpc'⟩ := pump_location_in hx'Ca hx'o2 hTY hTpc
   by_cases hM₁K : M₁ ≤ UnbalancedLayer.coreActionKernel M

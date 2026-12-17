@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.LocalAnalysis.StandardType.GGHypSixTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -21,24 +22,6 @@ section Hom
 variable {m : ℕ} {F : Type} [Field F] {G : Type*} [Group G]
   {ψ : SpecialLinearGroup (Fin (m + 1)) F →* G}
 
-theorem slConjugation_eq_conjSL (A : GL (Fin (m + 1)) F) (y : SpecialLinearGroup (Fin (m + 1)) F) :
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) F A y =
-      InnerDiagA.conjSL A y := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, toGL_conjSL]
-
-theorem conjSL_mul (A A' : GL (Fin (m + 1)) F) (y : SpecialLinearGroup (Fin (m + 1)) F) :
-    InnerDiagA.conjSL (A * A') y = InnerDiagA.conjSL A (InnerDiagA.conjSL A' y) := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [toGL_conjSL, toGL_conjSL, toGL_conjSL]
-  group
-
-theorem conjSL_one (y : SpecialLinearGroup (Fin (m + 1)) F) :
-    InnerDiagA.conjSL (1 : GL (Fin (m + 1)) F) y = y := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [toGL_conjSL]
-  group
-
 theorem conjAut_eq_of_psi_eq
     (hker : ψ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (m + 1)) F))
     {A A' : GL (Fin (m + 1)) F}
@@ -46,7 +29,7 @@ theorem conjAut_eq_of_psi_eq
     conjAut (m + 1) F A = conjAut (m + 1) F A' := by
   ext z
   obtain ⟨y, rfl⟩ := proj_surjective (m + 1) F z
-  rw [conjAut_proj, conjAut_proj, slConjugation_eq_conjSL, slConjugation_eq_conjSL,
+  rw [conjAut_proj, conjAut_proj, LinModel.slConjugation_eq_conjSL, LinModel.slConjugation_eq_conjSL,
     proj_eq_proj_iff, scalars_eq_center]
   apply hker
   rw [MonoidHom.mem_ker, map_mul, map_inv, h y, inv_mul_cancel]
@@ -69,7 +52,7 @@ theorem ggBstarToralA_of_card [Finite F] {p : ℕ} (hm : 2 ≤ m)
     intro x hx y hy
     rw [← map_mul]
     refine (hrep (x * y) (Bs.mul_mem hx hy) (Ab y * Ab x) fun u => ?_).symm
-    rw [conjSL_mul, ← hAb y hy, ← hAb x hx]
+    rw [LinFusion.conjSL_mul, ← hAb y hy, ← hAb x hx]
     group
   let θ : ↥Bs →* MulAut (projectiveSL (m + 1) F) :=
     MonoidHom.mk' (fun b => conjAut (m + 1) F (Ab b)) fun x y => by
@@ -86,12 +69,12 @@ theorem ggBstarToralA_of_card [Finite F] {p : ℕ} (hm : 2 ≤ m)
       intro y
       have h2 := congrArg (fun α : MulAut (projectiveSL (m + 1) F) => α (proj (m + 1) F y)) hb1
       simp only [MulAut.one_apply] at h2
-      rw [conjAut_proj, slConjugation_eq_conjSL] at h2
+      rw [conjAut_proj, LinModel.slConjugation_eq_conjSL] at h2
       have h3 := proj_eq_proj_iff.mp h2.symm
       rwa [scalars_eq_center] at h3
     have hn : 3 ≤ m + 1 := by omega
     have hperf : ⁅(⊤ : Subgroup (SpecialLinearGroup (Fin (m + 1)) F)), ⊤⁆ = ⊤ :=
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn).commutator_eq_top
+      (ClassicalModels.specialLinear_isPerfect_of_three_le hn).commutator_eq_top
     have hφ₂ : ∀ y, ((MulAut.conj (b : G)⁻¹).toMonoidHom.comp ψ) y =
         ψ (InnerDiagA.conjSL (Ab b) y) := fun y => by
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -206,7 +189,7 @@ theorem sub_one_le_twoLocalRank {p : ℕ} (hp : p.Prime) (hpK : p ∣ Nat.card F
     exact one_ne_zero (InnerDiagA.eq_zero_of_transvection_mem_center h01 (hker hmem))
   have hEN : E₀.map ψ ≤ Subgroup.normalizer ((U₀.map ψ : Subgroup G) : Set G) :=
     (Subgroup.map_mono hN).trans (Subgroup.le_normalizer_map ψ)
-  have hk := TableB.le_pRank_of_le hp.one_lt hEN hEel hEcard
+  have hk := LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hEN hEel hEcard
   have h := TableB.le_twoLocalRank hp.one_lt ⟨U₀.map ψ, hU1, hU2, rfl⟩ hk
   have hmm : m + 1 - 2 = m - 1 := by omega
   rwa [hmm] at h

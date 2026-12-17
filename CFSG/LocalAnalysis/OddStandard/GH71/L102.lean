@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.L102J
 public import CFSG.LocalAnalysis.OddStandard.GH71.L102Choice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,8 +52,8 @@ theorem lemma_10_2 (h : Ctx71 G z S U u) (hB0 : SpecB0) (hB1 : SpecB1) (hB4 : Sp
     ∃ P K : Subgroup G, MaxSInv 3 S ⊤ P ∧ P₁ ≤ P ∧ normalizer (P : Set G) ≤ K ∧ K ≠ ⊤ ∧
       Covers K (Cen z) (pPrimeCoreOf 2 (Cen z)) := by
   have hP₁cov : Covers (normalizer (P₁ : Set G)) (Cen z) (pPrimeCoreOf 2 (Cen z)) :=
-    covers_frattini Nat.prime_three (pPrimeCoreOf_le' _) (le_normalizer_pPrimeCoreOf' _)
-      (odd_card_pPrimeCoreOf' _) hP₁
+    covers_frattini Nat.prime_three (L128.pPrimeCoreOf_le _) (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' _)
+      (L52Two.odd_card_O _) hP₁
   obtain ⟨Q, P, hadm, hmaxP, hmaxQ⟩ := exists_adm102_max (z := z) (S := S) (P₁ := P₁)
     ⟨hP₁1, hP₁.2.1, hSP₁, hP₁cov, le_normalizer, hP₁.2.1, hSP₁, le_rfl⟩
   obtain ⟨hH, hbar, hP, hP₁Q, hRQ⟩ := h.choice_102 hB1 h812 hP₁ hP₁1 hadm hmaxP hmaxQ
@@ -64,13 +66,13 @@ theorem lemma_10_2 (h : Ctx71 G z S U u) (hB0 : SpecB0) (hB1 : SpecB1) (hB4 : Sp
     refine ⟨le_top, hP3, hSP, fun W _ hW3 hSW hPW => ?_⟩
     by_contra hne
     have hlt : P < W := lt_of_le_of_ne hPW (Ne.symm hne)
-    have h1 := lt_inf_normalizer_of_lt Nat.prime_three hW3 hlt
+    have h1 := lt_inf_normalizer_of_lt' Nat.prime_three hW3 hlt
     have hadm' : Adm102 z S P₁ X (W ⊓ normalizer (X : Set G)) :=
       ⟨hX1, hX3, hSP.trans hPX, hXcov, inf_le_right, hW3.to_le inf_le_left,
         fun s hs => inf_normalizer_le_normalizer_inf ⟨hSW hs, le_normalizer (hPX (hSP hs))⟩,
         le_inf (hP₁P.trans hPW) (hP₁P.trans (le_normalizer.trans hPX))⟩
     have h3 : P < W ⊓ normalizer (X : Set G) := lt_of_lt_of_le h1 (inf_le_inf_left _ hPX)
-    exact absurd (card_lt_of_lt' h3) (not_lt.mpr (hmaxP _ _ hadm'))
+    exact absurd (r889_card_lt_of_lt h3) (not_lt.mpr (hmaxP _ _ hadm'))
   rcases h.case_split_102 hB5 hSQ hQcov hbar hP hRQ le_rfl hP₁Q hP₁S with hZ | hL
   ·
     have hZ3 : IsPGroup 3 ↥(zIn P) := hP3.to_le (zIn_le P)
@@ -81,7 +83,7 @@ theorem lemma_10_2 (h : Ctx71 G z S U u) (hB0 : SpecB0) (hB1 : SpecB1) (hB4 : Sp
     have hJ : Open.thompsonSubgroup P = Open.thompsonSubgroup Q :=
       thompson_eq_of_forall_le (by rw [← hRQ]; exact inf_le_left)
         (fun D hD => h.le_of_isMaxAbelianIn hB0 hB4 h812 hH hSQ hQcov hbar hP hRQ le_rfl hL hD)
-    have hJ3 : IsPGroup 3 ↥(Open.thompsonSubgroup P) := hP3.to_le (thompson_le P)
+    have hJ3 : IsPGroup 3 ↥(Open.thompsonSubgroup P) := hP3.to_le (LocalAnalysis.RankThreeUC.thompsonSubgroup_le' P)
     have hJ1 := thompson_ne_bot hP3 hP1
     have hcovJ : Covers (normalizer (Open.thompsonSubgroup P : Set G)) (Cen z)
         (pPrimeCoreOf 2 (Cen z)) :=

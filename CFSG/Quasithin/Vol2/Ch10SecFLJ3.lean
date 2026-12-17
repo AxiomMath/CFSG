@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecFLJ2
 public import CFSG.Quasithin.Vol2.Ch10SecERho
 public import CFSG.Quasithin.Vol2.Ch10SecFLJ1
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,18 +17,6 @@ open CFSG.QuasithinUnique.A5.Delta5 (pact isEven)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_two_ne_one_of_card_eq_four {Q : Type*} [Group Q] [Finite Q] (h : Nat.card Q = 4) :
-    ∃ a b : Q, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  have : Fintype Q := Fintype.ofFinite Q
-  have h2 : 2 < Fintype.card Q := by rw [← Nat.card_eq_fintype_card, h]; norm_num
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp h2
-  by_cases ha : a = 1
-  · exact ⟨b, c, fun h => hab (ha.trans h.symm), fun h => hac (ha.trans h.symm), hbc⟩
-  · by_cases hb : b = 1
-    · exact ⟨a, c, ha, fun h => hbc (hb.trans h.symm), hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
-
 theorem false_of_relIndex_eq_three {L Y P : Subgroup G} (hA : IsAltType L 5)
     (hZ : blockZ L = ⊥) (hYL : Y ≤ Subgroup.normalizer (L : Set G)) (hP : IsSylowTwoOf P L)
     (hPY : P ≤ Subgroup.normalizer (Y : Set G)) {v : G} (hv : v ∈ blockU L)
@@ -34,7 +26,7 @@ theorem false_of_relIndex_eq_three {L Y P : Subgroup G} (hA : IsAltType L 5)
   set Nn := Subgroup.normalizer (L : Set G) with hNn
   set Z := conjClosure (Subgroup.zpowers v) Y with hZdef
   set C := Subgroup.centralizer (Z : Set G) with hCdef
-  have hNU : Nn ≤ Subgroup.normalizer (blockU L : Set G) := SecA.le_normalizer_commutator
+  have hNU : Nn ≤ Subgroup.normalizer (blockU L : Set G) := H13.A5.le_normalizer_commutator
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) le_rfl
   have hZU : Z ≤ blockU L := conjClosure_le fun y hy z hz =>
     (Subgroup.mem_normalizer_iff.mp (hNU (hYL hy)) z).mp (Subgroup.zpowers_le.mpr hv hz)
@@ -106,10 +98,10 @@ theorem false_of_relIndex_eq_three {L Y P : Subgroup G} (hA : IsAltType L 5)
     · left; rw [hfinal, pow_zero]
     · right; left; rw [hfinal, pow_one]
     · right; right; rw [hfinal, pow_two]
-  have hQsyl := SecE.isSylowTwoOf_map_range'' hP α
+  have hQsyl := A38c7.isSylowTwoOf_map_hom_range hP α
   have hrange : α.range = ⊤ := MonoidHom.range_eq_top.mpr hαs
   have hQ4 : Nat.card ↥((P.subgroupOf L).map α) = 4 := SecE.card_eq_four_of_sylow hQsyl
-    (by rw [hrange, Subgroup.card_top, SecE.card_alt_five])
+    (by rw [hrange, Subgroup.card_top, card_alternatingGroup_fin_five])
   obtain ⟨⟨a₁, ha₁Q⟩, ⟨b₁, hb₁Q⟩, ha₁, hb₁, hab₁⟩ := exists_two_ne_one_of_card_eq_four hQ4
   have hsq : ∀ x ∈ (P.subgroupOf L).map α, (x : Perm (Fin 5)) * x = 1 := by
     intro x hx
@@ -120,7 +112,7 @@ theorem false_of_relIndex_eq_three {L Y P : Subgroup G} (hA : IsAltType L 5)
       have := congrArg (fun y : ↥((P.subgroupOf L).map α) => ((y : ↥(alternatingGroup (Fin 5))) :
         Perm (Fin 5))) h4
       simpa using this
-    exact alt_pow_four _ (Perm.mem_alternatingGroup.mp x.2) h4'
+    exact dec_sq _ (Perm.mem_alternatingGroup.mp x.2) h4'
   obtain ⟨ua, hua, rfl⟩ := Subgroup.mem_map.mp ha₁Q
   obtain ⟨ub, hub, rfl⟩ := Subgroup.mem_map.mp hb₁Q
   have hA1 : ((α ua : ↥(alternatingGroup (Fin 5))) : Perm (Fin 5)) ≠ 1 := fun h =>

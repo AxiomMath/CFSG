@@ -6,7 +6,6 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4Pre
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5Cx
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -28,6 +27,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma8
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Para
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Sporadic.Schreier.J4SSylow
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -80,36 +83,6 @@ theorem exists_wedge_mulEquiv
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem irr_autOn (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hirr : IsIrreducibleUnder L V) :
-    ∀ W : Subgroup ↥V, (∀ a ∈ autOn L V, ∀ w ∈ W, (a : MulAut ↥V) w ∈ W) → W = ⊥ ∨ W = ⊤ := by
-  intro W hW
-  have hconj : ∀ l ∈ L, ∀ x ∈ W.map V.subtype, l * x * l⁻¹ ∈ W.map V.subtype := by
-    intro l hl x hx
-    obtain ⟨w, hw, rfl⟩ := hx
-    have ha : conjAct V ⟨l, hLV hl⟩ ∈ autOn L V :=
-      Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hl)
-    exact ⟨conjAct V ⟨l, hLV hl⟩ w, hW _ ha w hw, rfl⟩
-  have hnorm : L ≤ Subgroup.normalizer ((W.map V.subtype : Subgroup G) : Set G) := by
-    intro l hl
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    refine ⟨hconj l hl x, fun hx => ?_⟩
-    have := hconj l⁻¹ (L.inv_mem hl) _ hx
-    simpa [mul_assoc] using this
-  rcases hirr.2 (W.map V.subtype) (Subgroup.map_subtype_le W) hnorm with h | h
-  · left
-    exact (Subgroup.map_eq_bot_iff_of_injective _ V.subtype_injective).1 h
-  · right
-    rw [eq_top_iff]
-    intro w _
-    have hw : (w : G) ∈ W.map V.subtype := by
-      rw [h]
-      exact w.2
-    obtain ⟨w', hw', hww'⟩ := hw
-    rw [show w = w' from Subtype.ext hww'.symm]
-    exact hw'
-
 structure Facts125 (G : Type) [Group G] (T L V : Subgroup G) : Prop where
   comm : IsMulCommutative ↥V
   sq : ∀ v ∈ V, v ^ 2 = 1
@@ -161,7 +134,7 @@ theorem exists_coords
   have := hf.comm
   obtain ⟨φ⟩ := lbar_equiv hH hf
   exact exists_wedge_mulEquiv (fun v => Subtype.ext (hf.sq v v.2)) hf.card φ
-    (irr_autOn hf.normalizes hf.irr)
+    (End1222.irr_of_irreducibleUnder hf.normalizes hf.irr)
 
 omit [Finite G] in
 theorem mem_lbar_of_normalizes (e : ↥V ≃* Multiplicative (Fin 10 → ZMod 2))
@@ -227,10 +200,10 @@ theorem frame125Exists_of
     have hmem : conjAct V ⟨t, hf.T_le ht⟩ ∈ autOn T V :=
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ht)
     exact mem_lbar_of_normalizes e₁ γ₁ hw₁
-      (autOn_le_normalizer_autOn hf.normalizes hf.T_le hH.hyp.normalizes hmem)
+      (autOn_le_normalizer hf.normalizes hf.T_le hH.hyp.normalizes hmem)
   have hTLe : autOn T V ≤ autOn L V := by
     intro a ha
-    obtain ⟨t, ht, htT, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨t, ht, htT, rfl⟩ := FLc.mem_autOn_iff.mp ha
     exact hTL t htT
   set P₀ : Subgroup SL5 := ((autOn T V).subgroupOf (autOn L V)).map γ₁.toMonoidHom with hP₀
   have hP₀2 : IsPGroup 2 P₀ := by
@@ -258,7 +231,7 @@ theorem frame125Exists_of
   have hw : ∀ (h : ↥(autOn L V)) (v : ↥V), e ((h : MulAut ↥V) v) =
       Multiplicative.ofAdd (JonesParshall.wedgeRep (γ h) (Multiplicative.toAdd (e v))) := by
     intro h v
-    rw [he, he, hw₁, toAdd_ofAdd, toAdd_ofAdd, hγ, wedgeRep_mul_apply, wedgeRep_mul_apply,
+    rw [he, he, hw₁, toAdd_ofAdd, toAdd_ofAdd, hγ, L3319.wedgeRep_mul_apply, L3319.wedgeRep_mul_apply,
       wedgeRep_apply_inv]
   refine ⟨⟨e, γ, hw, fun t ht => ?_⟩⟩
   let h : ↥(autOn L V) := ⟨conjAct V ⟨t, hf.T_le ht⟩, hTL t ht⟩

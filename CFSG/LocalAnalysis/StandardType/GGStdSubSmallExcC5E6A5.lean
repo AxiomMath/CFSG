@@ -44,7 +44,7 @@ variable
   {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem neg_bE6_mem_perpB0 {k : Fin 4} (hk : k ≠ 0) : -bE6 k ∈ perpB0 :=
-  ⟨isRoot_neg_bE6 k, by rw [iform_neg_left, (iform_bE6 k 0 hk).1, neg_zero]⟩
+  ⟨isRoot_neg_bE6 k, by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, (iform_bE6 k 0 hk).1, neg_zero]⟩
 
 omit [Finite K] [CharP K 2] in
 theorem uE6Two_mem_leviB0 {k : Fin 4} (hk : k ≠ 0) : uE6Two (K := K) k ∈ leviB0 K := by

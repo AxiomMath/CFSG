@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.CenBSylow
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.LMonomial
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.LNormalizer
 public import CFSG.Mathlib.GroupTheory.OddInvariantSylow
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 @[expose] public section
 
@@ -26,18 +27,6 @@ private theorem mem_normalizer_centralizer {G : Type} [Group G] [Finite G] {B : 
     _ = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by rw [hyc]
     _ = (g * y * g⁻¹) * x := by group
 
-private theorem mem_normalizer_zpowers_of_mul_comm {G : Type} [Group G] [Finite G] {x t : G}
-    (h : x * t = t * x) : x ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  have hxt : (MulAut.conj x) t = t := by
-    rw [MulAut.conj_apply, h, mul_inv_cancel_right]
-  refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hx : x * t ^ k * x⁻¹ = t ^ k := by
-    have : (MulAut.conj x) (t ^ k) = t ^ k := by rw [map_zpow, hxt]
-    simpa [MulAut.conj_apply] using this
-  rw [hx]
-  exact Subgroup.zpow_mem_zpowers t k
-
 theorem odd_cen_b2 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {B₂ : Subgroup G}
     (hB₂ : B2Package b z B₂) : Odd (Nat.card ↥(Subgroup.centralizer (B₂ : Set G))) := by
@@ -57,7 +46,7 @@ theorem odd_cen_b2 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
   have hT2 : IsPGroup 2 (Subgroup.zpowers (t : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, htG]; norm_num)
   have hle : B₂ ≤ Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G) := fun x hx =>
-    mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp t.2 x hx)
+    mem_normalizer_zpowers_of_central (Subgroup.mem_centralizer_iff.mp t.2 x hx)
   have hbound := card_le_of_normalizer_isPGroup_two h.hypA h.model hTne hT2 hle hB₂.abel
   rw [hB₂.card] at hbound
   norm_num at hbound

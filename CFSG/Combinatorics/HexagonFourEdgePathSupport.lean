@@ -23,12 +23,6 @@ abbrev IsFrameData (G : SimpleGraph V) [DecidableRel G.Adj] (col : G.Coloring Bo
     (∀ t, (pointGraph G col).Adj (z x y) t ∧ (pointGraph G col).dist w t = 1 ↔ t = q x y) ∧
     q x y = p (c x y) (ε x y)
 
-omit [Fintype V] [DecidableEq V] in
-theorem nodup_five {a b c d e : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hcd : c ≠ d) (hce : c ≠ e) (hde : d ≠ e) :
-    [a, b, c, d, e].Nodup := by
-  simp [hab, hac, had, hae, hbc, hbd, hbe, hcd, hce, hde]
-
 theorem count_eq_two_of (a : Fin 6 → Fin 3) (b : Fin 6 → Fin 2) (h1 : ∀ n, a n ≠ a (n + 1))
     (h2 : ∀ n, a n = a (n + 2) → b n ≠ b (n + 2)) (i : Fin 3) :
     (univ.filter fun n => a n = i).card = 2 := by

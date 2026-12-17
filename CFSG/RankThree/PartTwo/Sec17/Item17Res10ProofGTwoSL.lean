@@ -383,7 +383,7 @@ theorem exists_sylow_of_weaklyClosed {Z : Subgroup X} (hZ3 : Nat.card Z = 3)
     set H := (S : Subgroup X) ⊓ Subgroup.normalizer (Z : Set X) with hH
     have hHS : H ≠ (S : Subgroup X) := fun h => hne (h ▸ inf_le_right)
     have hlt := CFSG.Goldschmidt.G310.lt_inf_normalizer hSp inf_le_left hHS
-    obtain ⟨s, hs, hsH⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s, hs, hsH⟩ := exists_mem_notMem_of_lt hlt
     have hZH : Z ≤ H := le_inf hZS Subgroup.le_normalizer
     have hmap : Z.map (MulAut.conj s).toMonoidHom ≤ Subgroup.normalizer (Z : Set X) := by
       rintro _ ⟨z, hz, rfl⟩

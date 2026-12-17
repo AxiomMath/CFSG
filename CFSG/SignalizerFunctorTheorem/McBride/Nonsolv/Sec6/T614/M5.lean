@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.M3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem isFunctor_thetaStar
     have hEcent : ∀ e ∈ E, e ≠ 1 → Subgroup.centralizer ({e} : Set G) =
         Subgroup.centralizer (E : Set G) := by
       intro e he he1
-      rw [← centralizer_zpowers_eq_singleton, h.line_eq_zpowers S.mem he he1]
+      rw [← centralizer_zpowers_om, h.line_eq_zpowers S.mem he he1]
     by_cases haE : a ∈ E <;> by_cases hbE : b ∈ E
     · rw [thetaStar_of_mem haE, thetaStar_of_mem hbE]
       exact inf_le_left
@@ -82,8 +83,8 @@ theorem isFunctor_thetaStar
           have hxE : x ∈ Subgroup.centralizer (E : Set G) := by
             have : x ∈ Subgroup.centralizer
                 ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-              rw [centralizer_sup, centralizer_zpowers_eq_singleton,
-                centralizer_zpowers_eq_singleton]
+              rw [centralizer_sup, centralizer_zpowers_om,
+                centralizer_zpowers_om]
               exact ⟨hxa, hxc⟩
             exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hET) this
           obtain ⟨Ba, hBa, hEBa, haBa⟩ := S.exists_complement h ha haE

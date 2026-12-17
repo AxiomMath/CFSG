@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Hyp
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Natural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem blockConclusion_of_natural (h : CampbellHyp X K R P)
     have h2 : (u : A) = q := by simpa [mul_inv_eq_one] using h1
     exact h2 ▸ hu
   refine ⟨B₀ ⊓ ⊥, B₀, inf_le_left, h.commutator_W_le,
-    normalizer_inf_of_normalizes h.normalizer_B0 hbotX, h.normalizer_B0, ?_, ?_,
+    le_normalizer_inf_of h.normalizer_B0 hbotX, h.normalizer_B0, ?_, ?_,
     h.relIndex_eight_of_hasNatSection inf_le_left hbotK hN,
     h.faithful_of_hasNatSection inf_le_left hbotK hbotX hN⟩
   · intro k hk

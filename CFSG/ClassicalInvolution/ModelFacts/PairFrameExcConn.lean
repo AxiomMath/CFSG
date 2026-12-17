@@ -30,21 +30,12 @@ section Tau
 
 variable {τ : Tag} {k : Type} [Field k]
 
-theorem iform_eq_sum_single (θ v : Fin τ.rank → ℤ) :
-    iform θ v = ∑ j, v j * iform θ (Pi.single j 1) := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => by ring
-
 @[expose] noncomputable def thetaDiag (θ : Fin τ.rank → ℤ) (c : kˣ) : Fin τ.rank → kˣ :=
   fun i => c ^ iform θ (Pi.single i 1)
 
 theorem rootChar_thetaDiag (θ : Fin τ.rank → ℤ) (c : kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (thetaDiag θ c) v = c ^ iform θ v := by
-  rw [iform_eq_sum_single, rootChar]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right, rootChar]
   simp only [thetaDiag, ← zpow_mul]
   rw [← Finset.prod_zpow_eq_zpow_sum]
   refine Finset.prod_congr rfl fun j _ => ?_
@@ -52,10 +43,6 @@ theorem rootChar_thetaDiag (θ : Fin τ.rank → ℤ) (c : kˣ) (v : Fin τ.rank
 
 
 
-
-theorem rootChar_mul (a b : Fin τ.rank → kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
 theorem rootReflection_mem_kernelReflectionGroup {a : Fin τ.rank → kˣ} {σ : Fin τ.rank → ℤ}
     (hσ : σ ∈ rootCharKernel a) : rootReflection σ ∈ kernelReflectionGroup a := by
@@ -99,5 +86,37 @@ theorem toralCentralizer_le_toralRootGroup (a : Fin τ.rank → kˣ)
 
 
 end Tau
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem thetaDiag_neg_one_sign_E6 {F : Type} [Field F] (δ : Fin (Tag.rank .E6) → ℤ)
+    (i : Fin (Tag.rank .E6)) :
+    thetaDiag δ (-1 : Fˣ) i = 1 ∨ thetaDiag δ (-1 : Fˣ) i = -1 := by
+  rcases Int.even_or_odd (iform δ (Pi.single i 1)) with h | h
+  · exact Or.inl h.neg_one_zpow
+  · exact Or.inr h.neg_one_zpow
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem thetaDiag_neg_E6 {k : Type} [Field k] (δ : Fin (Tag.rank .E6) → ℤ) :
+    thetaDiag (-δ) (-1 : kˣ) = thetaDiag δ (-1 : kˣ) := by
+  funext i
+  have h1 : iform (-δ) (Pi.single i 1) = -iform δ (Pi.single i 1) := by
+    rw [show (-δ : Fin (Tag.rank .E6) → ℤ) = (-1 : ℤ) • δ by simp, iform_smul_left]
+    ring
+  simp only [thetaDiag, h1]
+  rcases Int.even_or_odd (iform δ (Pi.single i 1)) with he | ho
+  · rw [he.neg_one_zpow, (he.neg).neg_one_zpow]
+  · rw [ho.neg_one_zpow, (ho.neg).neg_one_zpow]
 
 end CFSG.ClassicalInvolution.ModelFacts.Levi

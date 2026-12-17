@@ -65,7 +65,7 @@ theorem PhanFamilyE.Good.weakPhanSL (hS : S.Good)
     exact S.comm i j h2 x y
   · intro i j h3
     obtain ⟨W, hW⟩ := hS.exists_unitaryBlockStandardPair h3
-    rwa [CFSG.GH74.L5U5.unitaryBlockStandardPair_eq_sup hF (by omega) hW] at hW
+    rwa [RouteD.typeU_standardPair_eq_sup hF (by omega) hW] at hW
 
 end WeakSystem
 

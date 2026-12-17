@@ -73,19 +73,13 @@ theorem injOn_mk_of_inf_eq_bot {G : Type*} [Group G] {D J : Subgroup G} [D.Norma
   rw [h, Subgroup.mem_bot] at hmem
   exact inv_mul_eq_one.1 hmem
 
-theorem perfectResidual_map_subtype_congr {A : Type*} [Group A] {X Y : Subgroup A}
-    (h : X = Y) :
-    (CFSG.perfectResidual X).map X.subtype = (CFSG.perfectResidual Y).map Y.subtype := by
-  subst h
-  rfl
-
 theorem map_perfectResidual_subgroup {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
     (π : G →* A) (Q : Subgroup G) :
     ((CFSG.perfectResidual Q).map Q.subtype).map π =
       (CFSG.perfectResidual (Q.map π)).map (Q.map π).subtype := by
   obtain ⟨h, -, -⟩ := CFSG.perfect_residual_transport (π.comp Q.subtype)
   rw [Subgroup.map_map, h]
-  exact perfectResidual_map_subtype_congr (by rw [MonoidHom.range_comp, Subgroup.range_subtype])
+  exact ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq (by rw [MonoidHom.range_comp, Subgroup.range_subtype])
 
 theorem det_eq_one_of_unipotent {W : Submodule F (Fin n → F)} {M : Matrix (Fin n) (Fin n) F}
     (h1 : ∀ v, M *ᵥ v - v ∈ W) (h2 : ∀ w ∈ W, M *ᵥ w = w) : M.det = 1 := by
@@ -96,12 +90,12 @@ theorem det_eq_one_of_unipotent {W : Submodule F (Fin n → F)} {M : Matrix (Fin
     rw [hN, ← mulVec_mulVec, ← mulVec_mulVec]
   have hA : ∀ v, N *ᵥ v - v ∈ flagSpace n F (finrank F W) := fun v => by
     have := h1 (s.val *ᵥ v)
-    rw [← hs', mem_map_iff_inv, mulVec_sub, inv_val_mulVec_val_mulVec] at this
+    rw [← hs', mem_map_iff_inv, mulVec_sub, RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec] at this
     rw [hNv]
     exact this
   have hB : ∀ w ∈ flagSpace n F (finrank F W), N *ᵥ w = w := fun w hw => by
     have hw' : s.val *ᵥ w ∈ W := hs' ▸ ⟨w, hw, rfl⟩
-    rw [hNv, h2 _ hw', inv_val_mulVec_val_mulVec]
+    rw [hNv, h2 _ hw', RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec]
   rw [forall_sub_mem_flagSpace_iff] at hA
   rw [forall_mulVec_eq_iff] at hB
   have htri : N.IsUpperTriangular := fun i j hij => by

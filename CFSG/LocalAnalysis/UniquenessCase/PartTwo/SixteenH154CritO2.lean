@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritS2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Stab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -168,10 +170,6 @@ theorem s16h_card_le_of_two_blocks {W : Type} [CommGroup W] [Finite W]
     _ = q ^ (c₁ + c₂) * Nat.card ↥(E ⊓ centSub (commSub (⊤ : Subgroup W) L₁ ⊔
         commSub (⊤ : Subgroup W) L₂)) := by rw [pow_add, mul_assoc]
 
-theorem s16h_le_stabTil {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :
-    D.M ≤ stabTil V₀ V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-
 omit [Finite G] in
 theorem s16h_barSub_le_normalizer_of_le_nBar (M V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
     {L E : Subgroup G} (hE : E ≤ nBar M V₀ V hV L) :
@@ -189,10 +187,10 @@ theorem s16h_card_le_three_mul_card_inf_nBar (D : Data G) {V₀ V L : Subgroup G
   have : Finite (MulAut (Vtil V₀ V hV)) := MulEquiv.finite_left
   refine s16h_card_le_mul_card_preBarSub hV hEM (hEM.trans (s16h_le_stabTil h)) _ ?_
   refine s16h_card_le_three_mul_card_inf_normalizer hs ?_
-    (L := barSub V₀ V hV L) ⟨1, (Mbar D.M V₀ V hV).one_mem, (s15GapFour_map_conj_one _).symm⟩
+    (L := barSub V₀ V hV L) ⟨1, (Mbar D.M V₀ V hV).one_mem, (conj_map_one _).symm⟩
   rintro x hx T ⟨φ, hφ, rfl⟩
   exact ⟨x * φ, (Mbar D.M V₀ V hV).mul_mem (barSub_mono V₀ V hV hEM hx) hφ,
-    (s15GapFour_map_conj_mul _ x φ).symm⟩
+    (conj_map_mul _ x φ).symm⟩
 
 theorem s16h_barSub_inf_nBar_le_normalizer_conj (D : Data G) {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hs : s15 D.M V₀ V h.isElemAbelian L = 3) {q : ℕ} (hq : q.Prime)
@@ -211,7 +209,7 @@ theorem s16h_barSub_inf_nBar_le_normalizer_conj (D : Data G) {V₀ V L : Subgrou
   exact uc22r899_mem_normalizer_of_fix (M := Mbar D.M V₀ V hV) (L := barSub V₀ V hV L) hs hφM
     hq hq2 (k := 1) (by rw [pow_one]; exact (s16h_barSub_isElemAbelian hV hE).2 φ hφE)
     (fun _ => ⟨barSub V₀ V hV L, ⟨1, (Mbar D.M V₀ V hV).one_mem,
-      (s15GapFour_map_conj_one _).symm⟩, hφn⟩) T hT
+      (conj_map_one _).symm⟩, hφn⟩) T hT
 
 theorem s16h_card_le_sq_mul_card_inf_preBarSub_sup (D : Data G) {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) (hs : s15 D.M V₀ V h.isElemAbelian L = 3) {q : ℕ} (hq : q.Prime)
@@ -251,7 +249,7 @@ theorem s16h_dvd_card_cent_of_cElt (D : Data G) (h127 : R127 D) {V₀ V : Subgro
     (hwV : w ∈ V) (hwV₀ : w ∉ V₀) (hP : P ≤ F11.CElt D.M V₀ w) (hqP : q ∣ Nat.card ↥P) :
     q ∣ Nat.card ↥(D.M ⊓ centralizer ({w} : Set G)) := by
   obtain ⟨n, -, hn⟩ := r113_holds D V₀ V (Hyp125.hyp11 h127 h.hyp125)
-    (s16c34_card_v0_le_four D h) w hwV hwV₀
+    (c23_card_v0_le_four D h) w hwV hwV₀
   have hmul := Subgroup.relIndex_mul_card (H := D.M ⊓ centralizer ({w} : Set G))
     (K := F11.CElt D.M V₀ w)
   rw [hn] at hmul

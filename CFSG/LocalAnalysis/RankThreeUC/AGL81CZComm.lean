@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,35 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.Open Subgroup
 
 variable {X : Type*} [Group X] [Finite X]
-
-private theorem card_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (fun p : ↥A × ↥B => (⟨(p.1 : G) * p.2, ?_⟩ : ↥(A ⊔ B))) ⟨?_, ?_⟩
-  · exact Subgroup.mul_mem_sup p.1.2 p.2.2
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-    have h1 : a * b = a' * b' := congrArg Subtype.val h
-    have h2 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h1]
-        _ = b' * b⁻¹ := by group
-    have hmem : a'⁻¹ * a ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem ha') ha, h2 ▸ B.mul_mem hb' (B.inv_mem hb)⟩
-    rw [hinf, Subgroup.mem_bot] at hmem
-    have : a = a' := by
-      calc a = a' * (a'⁻¹ * a) := by group
-        _ = a' := by rw [hmem, mul_one]
-    have hb2 : b = b' := by
-      have h : b' * b⁻¹ = 1 := by rw [← h2, hmem]
-      calc b = (b' * b⁻¹)⁻¹ * b' := by group
-        _ = b' := by rw [h]; group
-    subst this; subst hb2; rfl
-  · rintro ⟨g, hg⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm hg
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
 
 private theorem pRank_coe_top (p : ℕ) :
     CFSG.pRank p (⊤ : Subgroup X) = CFSG.Open.pRank p (⊤ : Subgroup X) :=
@@ -80,7 +52,7 @@ theorem isElemAbelian_sup_zpowers {p : ℕ} (hp : p.Prime) {A C : Subgroup X} {e
     (he : e ∈ C) (hord : orderOf e = p) (hnc : ∃ c ∈ C, e * c ≠ c * e) :
     IsElemAbelian p (A ⊔ zpowers e) ∧ Nat.card ↥(A ⊔ zpowers e) = p ^ (a + 1) := by
   have hep : e ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one e
-  have hEab : IsElemAbelian p (zpowers e) := isElemAbelian_zpowers hep
+  have hEab : IsElemAbelian p (zpowers e) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep
   have hcardE : Nat.card (zpowers e) = p := by rw [Nat.card_zpowers, hord]
   have heA : e ∈ centralizer (A : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -96,7 +68,7 @@ theorem isElemAbelian_sup_zpowers {p : ℕ} (hp : p.Prime) {A C : Subgroup X} {e
           le_inf inf_le_right (inf_le_left.trans hAC)
       _ = ⊥ := zpowers_inf_centralizer_eq_bot hp hord hnc
   refine ⟨IsElemAbelian.sup_of_commute hA hEab hc, ?_⟩
-  rw [card_sup_of_commute hc hinf, hAc, hcardE, pow_succ]
+  rw [card_sup_of_comm hc hinf, hAc, hcardE, pow_succ]
 
 theorem add_one_le_pRank_of_le_centralizer {p : ℕ} (hp : p.Prime) {A C : Subgroup X} {e : X}
     {a : ℕ} (hA : IsElemAbelian p A) (hAc : Nat.card A = p ^ a)
@@ -118,7 +90,7 @@ theorem card_le_pRank_of_components {p : ℕ} (hp : p.Prime) (s : Finset (Subgro
     induction s using Finset.induction_on with
     | empty =>
         intro _
-        refine ⟨⊥, bot_le, CFSG.SectionRank.isElemAbelian_bot p, ?_⟩
+        refine ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
         rw [Finset.card_empty, pow_zero]
         exact Subgroup.card_bot
     | insert D s hD ih =>

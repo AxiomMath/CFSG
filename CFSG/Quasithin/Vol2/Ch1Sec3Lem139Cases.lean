@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139A5Case
 public import CFSG.Quasithin.Vol2.Ch1Eight
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -144,7 +145,7 @@ theorem lemma139One_of_cases (h128two : Lemma128Two) (h128four : Lemma128Four)
   ·
     have hlt : K < conjClosure K T := by
       refine lt_of_le_of_ne (le_conjClosure K T) fun h => htK ?_
-      apply L139.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall
       intro k hk
       rw [h]
       exact mem_conjClosure htT hk

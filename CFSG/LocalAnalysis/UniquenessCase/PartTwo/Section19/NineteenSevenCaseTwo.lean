@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24R
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteen
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenEightTorus
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -153,7 +154,7 @@ theorem nineteen_seven_not_inCalOStar
       (inferInstance : IsMulCommutative ↥(conjSubgroup V g))
   have hVg_le_M : conjSubgroup V g ≤ D.M := by
     intro x hx
-    exact centralizer_singleton_le_M_of_mem_V₀' D h125 hzV₀ hzno
+    exact centralizer_singleton_le_M_of_mem_V₀ D h125 hzV₀ hzno
       (Subgroup.mem_centralizer_iff.2 fun w hw => by
         rw [Set.mem_singleton_iff.1 hw]
         exact hVg_comm z hzVg x hx)
@@ -206,7 +207,7 @@ theorem nineteen_seven_case_two (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   have hWc : E3.wClos V 0 D.T ≤ centralizer (V : Set G) :=
     nineteen_seven_wClos_le_centralizer D hV hS h3 h5 h61 hSg h1219 S hSω hSK
   have hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.pRank p ↥D.M := fun p hp => by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hx.three_le p hp
   have hN : Subgroup.normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
     fifteen_thirteen_a D (r129_1_of_r127 D h127) h61 hx.sig_nonempty hrk h125 hWc

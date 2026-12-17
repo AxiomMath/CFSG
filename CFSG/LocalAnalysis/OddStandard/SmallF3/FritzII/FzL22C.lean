@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL22B
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ private lemma fzl_gam_mul_central_right (hS : FzSuz S) {z : S} (hz : z ∈ cente
 
 private lemma fzl_sq_inv (hS : FzSuz S) (g : S) : g⁻¹ * g⁻¹ = g * g := by
   rw [← mul_inv_rev]
-  exact fzl_center_inv hS (hS.sq_central g)
+  exact fzl_center_inv_aux hS (hS.sq_central g)
 
 theorem fzl_no_sigma3 (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
     (hfix : ∀ g : S, f g = g → g = 1) (hu2 : u * u = 1) (huf : u * f * u⁻¹ = f⁻¹) : False := by
@@ -70,7 +71,7 @@ theorem fzl_no_sigma3 (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
     apply hacZ
     have hc_inv : c⁻¹ = c * z₁ := by
       calc c⁻¹ = c * (c * c)⁻¹ := by group
-        _ = c * z₁ := by rw [hcc, fzl_center_inv hS hZ1]
+        _ = c * z₁ := by rw [hcc, fzl_center_inv_aux hS hZ1]
     have hprod : a * c⁻¹ = (a * c) * z₁ := by
       rw [hc_inv]
       group
@@ -147,7 +148,7 @@ theorem fzl_no_sigma3 (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
       _ = f⁻¹ (c * (u c * c⁻¹)) := by conv_lhs => rw [huc]
       _ = f⁻¹ c * f⁻¹ (u c * c⁻¹) := map_mul (f⁻¹) c (u c * c⁻¹)
       _ = f (f c) * f⁻¹ (u c * c⁻¹) := by rw [hf_inv_apply c]
-  have hζcZ : f⁻¹ (u c * c⁻¹) ∈ center S := fzl_map_center (f⁻¹) hc_u
+  have hζcZ : f⁻¹ (u c * c⁻¹) ∈ center S := aut_mem_center (f⁻¹) hc_u
   have hud_cd : u (f c) * (c * f c) ∈ center S := by
     have heq : u (f c) * (c * f c) = (f (f c) * (c * f c)) * f⁻¹ (u c * c⁻¹) := by
       rw [hud_eq, mul_assoc, ← (Subgroup.mem_center_iff.mp hζcZ) (c * f c), ← mul_assoc]

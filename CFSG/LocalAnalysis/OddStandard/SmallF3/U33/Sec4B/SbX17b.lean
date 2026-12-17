@@ -23,7 +23,7 @@ theorem l17_false (hG : Sec4Glob G) (hc : Ctx17 t L S x₁ x₂ lam rho tau om �
   have hT := l17_T_le_sylow hc
   have htℰ : t ∈ ℰ := h𝒮ℰ hT.1
   have hlamℰ : lam ∈ ℰ := h𝒮ℰ hT.2.2.2
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hlam2 : lam * lam = 1 := by
     have h := (ctx13_lam_facts hc.toCtx13).1
     simpa [pow_two] using h

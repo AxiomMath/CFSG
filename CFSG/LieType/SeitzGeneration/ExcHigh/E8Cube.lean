@@ -4,6 +4,10 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Rank4
 public import CFSG.LieType.SeitzGeneration.ExcHigh.FrameGlue
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerBridge
 public import CFSG.LieType.SeitzGeneration.ExcHigh.FrameLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,9 +56,9 @@ theorem planeGen_of_frame_E8 {q : PrimePower} (hv : (LieTypeIndex.E8 q).Valid) {
     (hin : InnerPlane ⟨.E8 q, hv⟩ p E) : PlaneGen E := by
   obtain ⟨V₁, V₂, X₁, X₂, hV₁, hV₂, hV₁c, hV₂c, hdisj, hcomm, -, -, hXc, hX₁V₂, hX₂V₁,
     hPG₁, hPG₂, hXb₁, hXb₂, hclose, hsolv⟩ := hfr
-  have hVel : IsElemAbelian p (V₁ ⊔ V₂) := isElemAbelian_sup_of_commute hV₁ hV₂ hcomm
+  have hVel : IsElemAbelian p (V₁ ⊔ V₂) := IsElemAbelian.sup_of_commute hV₁ hV₂ hcomm
   have hVc : Nat.card ↥(V₁ ⊔ V₂) = p ^ 4 := by
-    rw [card_sup_eq_mul_of_commute_disjoint hcomm hdisj, hV₁c, hV₂c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, hV₁c, hV₂c]
     ring
   obtain ⟨P, hlayer, hQS, hPbig⟩ := hlay (V₁ ⊔ V₂) hVel hVc
   have : Finite (Cat ⟨.E8 q, hv⟩) :=

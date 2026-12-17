@@ -58,13 +58,13 @@ theorem le_sup_delta_of_two_subgroup (hA : Late.IsE27 A) (h146 : Item146 A (lB A
   have hUR2 : IsPGroup 2 ↥(U ⊔ R) := IsPGroup.to_sup_of_normal_right' hU2 hR2 hUR
   set Z := (U ⊔ R) ⊓ K with hZdef
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    Late.le_normalizer_inf (le_normalizer_sup hU.1.2.2 hAR) hAK
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hU.1.2.2 hAR) hAK
   have hZ : Z ∈ scriptQ A (lB A) := hF Z inf_le_right (hUR2.to_le inf_le_left) hAZ
   have hUZ : U ≤ Subgroup.normalizer (Z : Set G) :=
-    Late.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hUK
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hUK
   have hW := sup_mem_scriptQ_of_item146 hA h146 hU hZ hUZ
   have hAWR : A ≤ Subgroup.normalizer (((U ⊔ Z) ⊓ R : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hW.1.2.2 hAR
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hW.1.2.2 hAR
   have hWR : (U ⊔ Z) ⊓ R ≤ delta A (lB A) R :=
     le_delta (mem_scriptQ_of_le hW inf_le_left hAWR) inf_le_right
   intro u hu
@@ -134,7 +134,7 @@ theorem pCoreOf_mem_scriptQ_of_front (hA : Late.IsE27 A) (h146 : Item146 A (lB A
     exact le_sup_delta_of_mem_scriptQ hA h146 hF hXK hAK hR2 hAR hRX hQ.1 (hQY.trans hYK)
       (hQY.trans hYR) (hQY.trans hY.le)
   have hRX' : R ⊓ X ∈ scriptQ A (lB A) :=
-    hF (R ⊓ X) (inf_le_right.trans hXK) (hR2.to_le inf_le_left) (Late.le_normalizer_inf hAR hAX)
+    hF (R ⊓ X) (inf_le_right.trans hXK) (hR2.to_le inf_le_left) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR hAX)
   have hRle : R ≤ delta A (lB A) R := by
     intro r hr
     have hr' : r ∈ ((X : Set G) * (delta A (lB A) R : Set G)) := by
@@ -170,15 +170,15 @@ theorem pCoreOf_sup_mem_scriptQ_of_front (hA : Late.IsE27 A) (h146 : Item146 A (
   have hPQ : P ≤ Subgroup.normalizer (Q : Set G) :=
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    (le_normalizer_sup hP.1.2.2 hAJ).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hP.1.2.2 hAJ).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hPQ2 : IsPGroup 2 ↥(P ⊔ Q) := IsPGroup.to_sup_of_normal_right' hP2 hQ2 hPQ
   set Z := (P ⊔ Q) ⊓ J with hZdef
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    Late.le_normalizer_inf (le_normalizer_sup hP.1.2.2 hAQ) hAJ
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hP.1.2.2 hAQ) hAJ
   have hZ : Z ∈ scriptQ A (lB A) := hF Z inf_le_right (hPQ2.to_le inf_le_left) hAZ
   have hPZ : P ≤ Subgroup.normalizer (Z : Set G) :=
-    Late.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hPJ
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans Subgroup.le_normalizer) hPJ
   have hW := sup_mem_scriptQ_of_item146 hA h146 hP hZ hPZ
   refine mem_scriptQ_of_le hW (fun q hq => ?_) hAQ
   have hqJP : q ∈ J ⊔ P := by

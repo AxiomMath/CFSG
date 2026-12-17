@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.ProperSubgroupRegularity
 public import CFSG.CharacterTheory.Semidihedral.LocalCoverFocal
 public import CFSG.CharacterTheory.Wreathed.OriginalSylowNormalizerWitness
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -91,7 +92,7 @@ theorem original_layer_cover_preserves_intrinsic_local_parameter
   have hLUnc : ∀ P : Sylow 2 LU, ¬ IsCyclic P :=
     not_isCyclic_sylow_of_mulEquiv eU.symm (hJnc hnc)
   have hLUmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel LU .PSL 2 p f :=
-    statedClassicalModel_PSL_of_mulEquiv eU.symm (hJmodel p f hp hpodd hf hmodel)
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv eU.symm (hJmodel p f hp hpodd hf hmodel)
   let iota := iotaB.comp theta.toMonoidHom
   have hthetaLU : LU.map theta.toMonoidHom = J := by
     rw [← hJmap, Subgroup.map_map]
@@ -473,7 +474,7 @@ theorem original_layer_cover_produces_focal_and_factorization
         (Subgroup.normal_of_index_eq_two hJ) hJ
   have hfactor : CFSG.pPrimeCore 2 H ⊔ C tH = ⊤ := by
     have h := original_oddCore_centralizer_sup n hn SH fH hfocalH
-    simpa only [oddCore_eq_twoPrimeCore, hinv] using h
+    simpa only [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, hinv] using h
   have hcentralizerMap : (C tH).map H.subtype = H ⊓ C t := by
     ext x
     constructor
@@ -488,7 +489,7 @@ theorem original_layer_cover_produces_focal_and_factorization
   have hfactorAmbient : ambientOddCore H ⊔ (H ⊓ C t) = H := by
     have h := congrArg (Subgroup.map H.subtype) hfactor
     rw [Subgroup.map_sup, hcentralizerMap, Subgroup.map_top, Subgroup.range_subtype] at h
-    simpa only [ambientOddCore, oddCore_eq_twoPrimeCore] using h
+    simpa only [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using h
   have hwitness : ∀ x : H, ∃ a ∈ CFSG.pPrimeCore 2 H,
         ∃ c ∈ Subgroup.centralizer ({t} : Set G), (a : G) * c = (x : G) := by
     intro x
@@ -499,7 +500,7 @@ theorem original_layer_cover_produces_focal_and_factorization
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc))
     have haR : a ∈ CFSG.pPrimeCore 2 H := by
-      rwa [oddCore_eq_twoPrimeCore] at ha
+      rwa [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at ha
     exact ⟨a, haR, c, hcG, congrArg Subtype.val hac⟩
   have htHorder : orderOf tH = 2 := (Subgroup.orderOf_coe tH).symm.trans ht
   obtain ⟨-, -, -, -, -, hcore, -⟩ :=
@@ -510,7 +511,7 @@ theorem original_layer_cover_produces_focal_and_factorization
     change CFSG.oddCore (C (originalInvolution n SH fH)) =
       (CFSG.oddCore H).subgroupOf (C (originalInvolution n SH fH)) at h
     rw [hinv] at h
-    simpa only [oddCore_eq_twoPrimeCore] using h
+    simpa only [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using h
   have hcommute : (C t).subtype.comp
       (B.subtype.comp (subgroupCentralizerEquiv H tH).toMonoidHom) =
         H.subtype.comp (C tH).subtype := rfl
@@ -529,7 +530,7 @@ theorem original_layer_cover_produces_focal_and_factorization
       (N t).map (C t).subtype ⊓ H := by
     rw [inf_assoc, inf_eq_right.mpr hNle, inf_comm]
   have hinter : ambientOddCore H ⊓ C t = (N t).map (C t).subtype ⊓ H := by
-    rw [ambientOddCore, oddCore_eq_twoPrimeCore]
+    rw [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     rw [inf_comm (C t) H] at hcoreAmbient
     change (CFSG.pPrimeCore 2 H).map H.subtype ⊓ (H ⊓ C t) =
       (H ⊓ C t) ⊓ (N t).map (C t).subtype at hcoreAmbient
@@ -564,7 +565,7 @@ theorem original_layer_cover_preserves_original_centralizer_quotient_parameter
   obtain ⟨hR, iota, hinj, hrep, hrange, hJmap, hJcentral, ⟨eL, heL⟩, hJmodel, hJnc⟩ :=
     CFSG.Semidihedral.Local.centralizer_layer_cover_preserves_actual_local_parameter
       (tInC t) (tInC_central t) htC hnonab
-        (CFSG.Semidihedral.SameParameterQuotientTransport.even_card_of_noncyclic_sylow hnc)
+        (even_card_of_noncyclic_sylow hnc)
           hcentral B htH hLB
   have hJsimple : IsSimpleGroup
       (CFSG.generalizedFitting (B ⧸

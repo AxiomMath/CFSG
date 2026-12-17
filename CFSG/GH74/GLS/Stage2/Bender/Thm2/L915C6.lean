@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C3
 public import CFSG.GH74.GLS.Stage2.Local.P34Perf
 public import CFSG.GH74.GLS.Stage2.Local.P34Two
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L203PSp4
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -24,24 +25,6 @@ namespace L915
 section CaseA
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pPrimeCoreOf_conj {H : Subgroup G} {h : G} (hh : h ∈ H) {o : G} (ho : o ∈ pPrimeCoreOf 2 H) :
-    h * o * h⁻¹ ∈ pPrimeCoreOf 2 H := by
-  obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨h, hh⟩ * o' * ⟨h, hh⟩⁻¹, (inferInstance : (pPrimeCore 2 ↥H).Normal).conj_mem o' ho' ⟨h, hh⟩, rfl⟩
-
-theorem odd_orderOf_of_mem_pPrimeCoreOf {H : Subgroup G} {o : G} (ho : o ∈ pPrimeCoreOf 2 H) :
-    Odd (orderOf o) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨o', ho', rfl⟩ := ho
-  have hc : Nat.Coprime 2 (Nat.card (pPrimeCore 2 ↥H)) := pPrimeCore_coprime_card (p := 2) (G := ↥H)
-  have h1 : orderOf (o' : ↥H) ∣ Nat.card (pPrimeCore 2 ↥H) := Subgroup.orderOf_dvd_natCard _ ho'
-  have h2 : Odd (Nat.card (pPrimeCore 2 ↥H)) := Nat.coprime_two_left.mp hc
-  have h3 : orderOf (((o' : ↥H) : G)) = orderOf (o' : ↥H) := Subgroup.orderOf_coe (o' : ↥H)
-  show Odd (orderOf (((o' : ↥H) : G)))
-  rw [h3]
-  exact Odd.of_dvd_nat h2 h1
 
 theorem false_of_caseA {z : G} {H J : Subgroup G} (hCH : Cen z ≤ H) (hJH : J ≤ H)
     (hJ : IsQuasisimple ↥J) (hzJ : z ∈ J) (hz : orderOf z = 2)
@@ -83,7 +66,7 @@ theorem false_of_caseA {z : G} {H J : Subgroup G} (hCH : Cen z ≤ H) (hJH : J �
     intro htop
     have hzN : (⟨z, hzJ⟩ : ↥J) ∈ N := by rw [htop]; trivial
     rw [hN, Subgroup.mem_subgroupOf] at hzN
-    have := odd_orderOf_of_mem_pPrimeCoreOf hzN.1
+    have := LU.Local.odd_orderOf_pPrimeCoreOf hzN.1
     rw [hz] at this
     exact absurd this (by decide)
   have hNc : N ≤ center ↥J := (CFSG.LocalCores.quasisimple_normal_subgroups hJ hNnorm).resolve_left hNtop
@@ -134,7 +117,7 @@ theorem transport_center {X Y : Type} [Group X] [Group Y] [Finite X] (hX : Group
     Odd (Nat.card ↥(center Y)) ∧ LieModel (Y ⧸ center Y) .PSL 3 p n := by
   have hcenter : (center Y).comap ρ = center X :=
     CFSG.LocalCores.comap_center_eq_of_perfect hX ρ hs hker
-  refine ⟨?_, Odd87.Transport.lieModel_of_mulEquiv (quotientCenterEquiv hX ρ hs hker) hLie⟩
+  refine ⟨?_, LieModel.of_mulEquiv (quotientCenterEquiv hX ρ hs hker) hLie⟩
   have hm : (center X).map ρ = center Y := by
     rw [← hcenter]
     exact Subgroup.map_comap_eq_self_of_surjective hs _
@@ -220,7 +203,7 @@ theorem false_of_caseC (hK2 : NoL3InPSp4) {z : G} {H J : Subgroup G} (hJH : J �
         have := congrArg Subtype.val hzk
         exact this
       have hzO : (⟨z, hJH hzJ⟩ : ↥H) ∈ pPrimeCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hz1
-      have := odd_orderOf_of_mem_pPrimeCoreOf (H := H) (o := z) ⟨⟨z, hJH hzJ⟩, hzO, rfl⟩
+      have := LU.Local.odd_orderOf_pPrimeCoreOf (X := H) (a := z) ⟨⟨z, hJH hzJ⟩, hzO, rfl⟩
       rw [hz] at this
       exact absurd this (by decide)
     exact (CFSG.LocalCores.quasisimple_normal_subgroups hJ hkn).resolve_left hktop

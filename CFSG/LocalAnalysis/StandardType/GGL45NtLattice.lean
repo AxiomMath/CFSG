@@ -18,67 +18,6 @@ open scoped Pointwise
 
 section Lattice
 
-open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley in
-private theorem lattice_exists_zpow_form {τ : Tag} {K : Type} [Field K] {p : ℕ} (hp : p.Prime)
-    {a : Fin τ.rank → Kˣ}
-    (ha : ∀ i, a i ^ p = 1) :
-    ∃ (g : Kˣ) (f₀ : (Fin τ.rank → ℤ) →+ ℤ), g ^ p = 1 ∧ ∀ v, rootChar a v = g ^ f₀ v := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := rootsOfUnity p K)
-  have hc : ∀ i, ∃ c : ℤ, (g : Kˣ) ^ c = a i := fun i => by
-    obtain ⟨c, hc⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨a i, (mem_rootsOfUnity p (a i)).2 (ha i)⟩)
-    exact ⟨c, by simpa using congrArg Subtype.val hc⟩
-  choose c hc using hc
-  refine ⟨g, AddMonoidHom.mk' (fun v => ∑ i, c i * v i) fun x y => by
-      simp [mul_add, Finset.sum_add_distrib], (mem_rootsOfUnity p (g : Kˣ)).1 g.2, fun v => ?_⟩
-  simp only [rootChar, AddMonoidHom.mk'_apply, ← hc, ← zpow_mul, prod_zpow_eq_zpow_sum]
-
-open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley in
-private theorem lattice_exists_invariant_form_of_coprime {τ : Tag} {K : Type} [Field K] {p : ℕ} (hp : p.Prime)
-    {a : Fin τ.rank → Kˣ}
-    (ha : ∀ i, a i ^ p = 1) {w : WeylGroup τ} (hw : w ∈ rootCharStabilizerSubgroup a)
-    (hcop : Nat.Coprime (orderOf w) p) :
-    ∃ f : (Fin τ.rank → ℤ) →+ ℤ, (∀ v, f (w • v) = f v) ∧ ∀ v, f v = 0 → rootChar a v = 1 := by
-  obtain ⟨g, f₀, hgp, hχ⟩ := lattice_exists_zpow_form (K := K) hp ha
-  set r := orderOf w
-  set q := orderOf g
-  have hqp : q ∣ p := orderOf_dvd_of_pow_eq_one hgp
-  have hcop' : Nat.Coprime r q := Nat.Coprime.coprime_dvd_right hqp hcop
-  obtain ⟨u, s, hus⟩ : IsCoprime (r : ℤ) (q : ℤ) := Nat.isCoprime_iff_coprime.2 hcop'
-  refine ⟨AddMonoidHom.mk' (fun v => u * ∑ j ∈ Finset.range r, f₀ ((w ^ j) • v)) fun x y => by
-      simp [smul_add, Finset.sum_add_distrib, mul_add], ?_, ?_⟩
-  · intro v
-    simp only [AddMonoidHom.mk'_apply]
-    congr 1
-    have e : ∀ j : ℕ, f₀ (w ^ j • w • v) = f₀ (w ^ (j + 1) • v) := fun j => by
-      rw [← mul_smul, ← pow_succ]
-    simp only [e]
-    have h1 := Finset.sum_range_succ (fun j => f₀ (w ^ j • v)) r
-    have h2 := Finset.sum_range_succ' (fun j => f₀ (w ^ j • v)) r
-    have h3 : w ^ r = 1 := pow_orderOf_eq_one w
-    simp only [h3, one_smul, pow_zero] at h1 h2
-    linarith
-  · intro v hv
-    simp only [AddMonoidHom.mk'_apply] at hv
-    have hwv : ∀ (j : ℕ) (x : Fin τ.rank → ℤ), rootChar a ((w ^ j) • x) = rootChar a x :=
-      fun j x => (Subgroup.pow_mem _ hw j : w ^ j ∈ rootCharStabilizerSubgroup a) x
-    have hdvd : ∀ j : ℕ, (q : ℤ) ∣ f₀ v - f₀ ((w ^ j) • v) := fun j => by
-      have h := hwv j v
-      rw [hχ, hχ] at h
-      exact Int.modEq_iff_dvd.1 (zpow_eq_zpow_iff_modEq.1 h)
-    set S := ∑ j ∈ Finset.range r, f₀ ((w ^ j) • v)
-    have hD : (q : ℤ) ∣ (r : ℤ) * f₀ v - S := by
-      have h : (q : ℤ) ∣ ∑ j ∈ Finset.range r, (f₀ v - f₀ ((w ^ j) • v)) :=
-        Finset.dvd_sum fun j _ => hdvd j
-      rwa [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
-    have hdv : (q : ℤ) ∣ f₀ v := by
-      have e : f₀ v = u * ((r : ℤ) * f₀ v - S) + (q : ℤ) * (s * f₀ v) := by
-        linear_combination (-(f₀ v)) * hus + hv
-      rw [e]
-      exact dvd_add (Dvd.dvd.mul_left hD u) (dvd_mul_right _ _)
-    rw [hχ]
-    exact orderOf_dvd_iff_zpow_eq_one.1 hdv
-
 
 theorem eq_zero_of_fin_sum_digits (B : ℤ) (hB : 0 ≤ B) :
     ∀ (n : ℕ) (c : Fin n → ℤ), (∀ k, |c k| ≤ B) →
@@ -121,7 +60,7 @@ theorem mem_familyReflectionGroup_of_coprime {τ : Tag} {K : Type} [Field K] {ι
   have : Fintype ι := Fintype.ofFinite ι
   have hwj : ∀ j, w ∈ rootCharStabilizerSubgroup (a j) := fun j =>
     (Subgroup.mem_iInf.1 hw) j
-  choose f hfw hfker using fun j => lattice_exists_invariant_form_of_coprime hp (ha j) (hwj j) hcop
+  choose f hfw hfker using fun j => Solomon.Coordinator.LieSemisimple.exists_invariant_form_of_coprime hp (ha j) (hwj j) hcop
   have : Finite (WeylGroup τ) := (exceptional_Lang_Weyl_chamber_point_stabilizers τ).2.1
   have hfin : {β : Fin τ.rank → ℤ | IsRoot τ β}.Finite :=
     (Set.finite_range (fun x : WeylGroup τ × Fin τ.rank =>
@@ -213,7 +152,7 @@ theorem fixReflectionGroup_le_family {τ : Tag} {K : Type} [Field K] {ι : Type}
   refine Subgroup.closure_mono ?_
   rintro _ ⟨u, i, hu, rfl⟩
   refine ⟨u, i, ⟨IsRoot.smul (isRoot_single τ i) u, fun j => ?_⟩, rfl⟩
-  obtain ⟨g, f₀, hgp, hχ⟩ := lattice_exists_zpow_form (K := K) hp (ha j)
+  obtain ⟨g, f₀, hgp, hχ⟩ := Solomon.Coordinator.LieSemisimple.exists_zpow_form (K := K) hp (ha j)
   have hzj : z ∈ rootCharStabilizerSubgroup (a j) := (Subgroup.mem_iInf.1 hz) j
   have hdvd : ∀ v, (orderOf g : ℤ) ∣ f₀ (z • v) - f₀ v := fun v => by
     have h := hzj v
@@ -467,7 +406,7 @@ theorem sylowCert_D4_3 : SylowCert .D4 3 :=
     (fun i => if i.val = 0 then ![1, 2, 0, 0] else if i.val = 2 then ![2, 2, 0, 0] else 0) (fun i => if i.val = 0 then ![0, 0, -1, 0] else if i.val = 2 then ![0, 0, -1, 0] else 0) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem sylowCert_E6_5 : SylowCert .E6 5 :=
-  sylowCert_of_chain (by norm_num) (by rw [CFSG.StandardType.NoOffExc.card_weyl_E6]; norm_num) [(⟨0, by decide⟩ : Fin Tag.E6.rank), (⟨2, by decide⟩ : Fin Tag.E6.rank), (⟨3, by decide⟩ : Fin Tag.E6.rank), (⟨4, by decide⟩ : Fin Tag.E6.rank)]
+  sylowCert_of_chain (by norm_num) (by rw [Timmesfeld.Tables.T1b.card_weylGroup_E6]; norm_num) [(⟨0, by decide⟩ : Fin Tag.E6.rank), (⟨2, by decide⟩ : Fin Tag.E6.rank), (⟨3, by decide⟩ : Fin Tag.E6.rank), (⟨4, by decide⟩ : Fin Tag.E6.rank)]
     (fun i => if i.val = 0 then ![1, 2, 3, 0, 0, 0] else if i.val = 2 then ![2, 2, 3, 0, 0, 0] else if i.val = 3 then ![2, 2, 4, 0, 0, 0] else if i.val = 4 then ![2, 2, 4, 1, 0, 0] else 0) (fun i => if i.val = 0 then ![0, 0, 0, -1, 0, 0] else if i.val = 2 then ![0, 0, 0, -1, 0, 0] else if i.val = 3 then ![0, 0, 0, -1, 0, 0] else if i.val = 4 then ![0, 0, 0, -1, 0, 0] else 0) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem sylowCert_E7_5 : SylowCert .E7 5 :=
@@ -551,7 +490,7 @@ theorem not_dvd_or_sylowCert (τ : Tag) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · left; rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]; norm_num
     · exact Or.inl (CFSG.RankThree.PartOne.KE.not_dvd_card_weylGroup_F4 (by norm_num) (by norm_num))
     · exact Or.inl (CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 (by norm_num) (by norm_num))
-    · left; rw [CFSG.StandardType.NoOffExc.card_weyl_E6]; norm_num
+    · left; rw [Timmesfeld.Tables.T1b.card_weylGroup_E6]; norm_num
     · exact Or.inr sylowCert_E7_7
     · exact Or.inr sylowCert_E8_7
   · left

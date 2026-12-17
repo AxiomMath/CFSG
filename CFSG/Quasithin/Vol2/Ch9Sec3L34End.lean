@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3L34Res
 public import CFSG.Quasithin.Vol2.Ch9Lem935
 public import CFSG.Quasithin.Vol2.Ch9Lem934
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Branch
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -24,7 +27,7 @@ theorem m23_of_embLoc (hM : Vol2.Ch11.SecB.FactMathieuOrders)
     (hSL : IsSL3Ch5 2 (O2Q K)) : IsSporadic .M23 ↥(modO2Image X Kh) := by
   have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr l.perfect
   obtain ⟨Y, _, _, _, ψ, hψ, hY, hQ⟩ := exists_psl3_quotient le_rfl hSL
-  have hYab := Vol2.Ch11.SecB.nonabelian_of_perfect_surjective ψ hψ
+  have hYab := nonabelian_of_perfect_surjective ψ hψ
   rcases l.cases h312 with hc | hnq
   · exact Vol2.Ch11.SecB.m23_of_case_of_l34 hYab (isPGroup_openPCore K) hQ ψ hψ hY hM
       (barMap l.le_X) (barMap_surjective _) hc
@@ -33,7 +36,7 @@ theorem m23_of_embLoc (hM : Vol2.Ch11.SecB.FactMathieuOrders)
 
 theorem mem_normalizer_map_subtype {X : Subgroup G} {N : Subgroup ↥X} (hN : N.Normal)
     {x : G} (hx : x ∈ X) : x ∈ Subgroup.normalizer ((N.map X.subtype : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hv
   exact ⟨⟨x, hx⟩ * w * ⟨x, hx⟩⁻¹, hN.conj_mem w hw ⟨x, hx⟩, rfl⟩
 

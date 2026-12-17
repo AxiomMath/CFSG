@@ -7,6 +7,8 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.GH74.Bender.Suzuki
 public import CFSG.GH74.Bender.Unitary
 public import CFSG.Milestones.SE_simple_strong_embedding_models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -35,47 +37,14 @@ theorem sylow_comm_of_psl2Model {G : Type} [Group G] [Finite G] {n : ℕ} (hn : 
   have := congrArg Subtype.val key
   simpa using this
 
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq := two_pow_odd_mod_three a
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
-
 theorem three_not_dvd_card_of_szModel
     {G : Type} [Group G] {n : ℕ} (hn : 1 ≤ n)
     (e : G ≃* CFSG.Theory.Comparator.SzModel n) : ¬ 3 ∣ Nat.card G := by
-  have e' : G ≃* CFSG.Open.Sz n := e.trans (MulEquiv.subgroupCongr (Bender.szModel_eq_sz n))
+  have e' : G ≃* CFSG.Open.Sz n := e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz n))
   obtain ⟨-, a, -, K, _, _, hfa, hK, ⟨e''⟩⟩ := Bender.suzukiModel_of_mulEquiv_sz hn e'
   obtain rfl : a = n := by omega
   rw [Nat.card_congr e''.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
   exact not_three_dvd_suzuki_order a
-
-theorem three_dvd_mul_sq_sub_one (m : ℕ) : 3 ∣ m * (m ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  have h : (k + 1) ^ 2 - 1 = k * (k + 2) := by
-    have : (k + 1) ^ 2 = k * (k + 2) + 1 := by ring
-    omega
-  rw [h]
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h0 | h1 | h2
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h0) _) _
-  · exact Dvd.dvd.mul_left
-      (Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (by omega : (k + 2) % 3 = 0)) _) _
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero (by omega : (k + 1) % 3 = 0)) _
 
 theorem three_dvd_card_statedSL {F : Type} [Field F] [Finite F] :
     3 ∣ Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 F) := by
@@ -102,7 +71,7 @@ theorem no_stronglyEmbedded
   have hrank : 3 ≤ CFSG.Open.twoRank G := by
     rw [← pRank_two_eq_twoRank]
     exact hStd.rank.1
-  rcases CFSG.Milestones.bender_suzuki M hM with ⟨n, hn, e⟩ | ⟨n, hn, e⟩ | ⟨n, hn, e⟩
+  rcases BenderSuzuki.bender_suzuki M hM with ⟨n, hn, e⟩ | ⟨n, hn, e⟩ | ⟨n, hn, e⟩
   · obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 G))
     exact hStd.nonab S (sylow_comm_of_psl2Model (by omega) e S)
   · exact three_not_dvd_card_of_szModel hn e (three_dvd_card_of_g2 hG2)

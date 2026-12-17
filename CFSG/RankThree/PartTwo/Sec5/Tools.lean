@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_le_of_le_normalizer (he : CFSG.Assembly.evenRank G = 3) {T E : Subg
   have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨k, hk⟩ := hE3.exists_card_eq
   have hk3 : k ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (T : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨E, hET, hE, hk⟩
   have hloc := CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank 3 Nat.prime_three
     (by norm_num) (Subgroup.normalizer (T : Set G)) ⟨T, hT, hT2, rfl⟩
@@ -84,7 +85,7 @@ theorem exists_elemAbelian_le_of_le_pRank {p : ℕ} (hp : p.Prime) {X : Subgroup
     ∃ E : Subgroup G, E ≤ X ∧ CFSG.Assembly.IsElemAbelian p E ∧ Nat.card E = p ^ k := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E₀, hE₀X, hE₀, hcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hp X
+    PreuniquenessRankFour.Helpers.pRank_attained p hp X
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := E₀) p (n := k)
     (by rw [hcard]; exact pow_dvd_pow p hk)
   refine ⟨K.map E₀.subtype, (Subgroup.map_subtype_le K).trans hE₀X, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
@@ -95,18 +96,6 @@ theorem exists_elemAbelian_le_of_le_pRank {p : ℕ} (hp : p.Prime) {X : Subgroup
   · rintro _ ⟨x, -, rfl⟩
     exact hE₀.2 x x.2
   · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hK]
-
-theorem le_pRank_of_elemAbelian {p : ℕ} (hp : p.Prime) {X E : Subgroup G} {k : ℕ} (hEX : E ≤ X)
-    (hE : CFSG.Assembly.IsElemAbelian p E) (hcard : Nat.card E = p ^ k) :
-    k ≤ CFSG.Assembly.pRank p X := CFSG.SectionRank.le_pRank hp.one_lt hEX hE hcard
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hF : CFSG.Assembly.IsElemAbelian p F)
-    (hEF : E ≤ F) : CFSG.Assembly.IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 omit [Finite G] in
 theorem sup_inf_centralizer_le {P B : Subgroup G}

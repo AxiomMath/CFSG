@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUAux
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ELin
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdL4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUType
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -37,7 +40,7 @@ theorem false_of_psu4 (hsimp : IsSimpleGroup ↥(generalizedFitting H))
   classical
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   obtain ⟨-, Kf, _, _, hKf, ⟨φ⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have hud : UnitaryFieldData r e Kf := ⟨hr, he, by rw [hKf, ← pow_mul, mul_comm]⟩
   have : Fact r.Prime := ⟨hr⟩
   let psi : ↥(generalizedFitting H) ≃* unitaryPSU hud 4 :=
@@ -60,9 +63,9 @@ theorem false_of_psu4 (hsimp : IsSimpleGroup ↥(generalizedFitting H))
       have h2 := congrArg Subtype.val h3
       simpa using h2
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h1]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, hinj, hρW, -, hρg⟩ := OutcomeLocal.socle_extension hC φ hZ
-  have hcj := OddClassSelector.conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   have h5' : 5 ≤ p ^ (2 * f) := h5.trans (Nat.pow_le_pow_right hp.pos (by omega))
   have hpow : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [← pow_mul, mul_comm]
   have hq3 : 3 ≤ r ^ e := by

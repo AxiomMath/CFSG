@@ -28,7 +28,7 @@ theorem local_of_psu3 (e : X ≃* PSU3 2 2) (K R S : Subgroup X) (hK : TightlyEm
   have hB := fusionBenderBorel_of_mulEquiv_psu3 (le_refl 2) e
   have : IsSimpleGroup (PSU3 2 2) := CFSG.ShultStronglyClosedTI.unitaryCover_native_simple 2 le_rfl
   have hXs : IsSimpleGroup X := e.isSimpleGroup
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hcard := card_sylow_of_mulEquiv_psu3 (le_refl 2) e P
   set H := normalizer (K : Set X) with hHdef
   have hHtop : H ≠ ⊤ := fun h => hKn (normalizer_eq_top_iff.mp h)

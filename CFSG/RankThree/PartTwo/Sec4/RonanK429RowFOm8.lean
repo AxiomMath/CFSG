@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowESp6
 public import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 public import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.KGHS3ClassicalMinus
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -470,7 +472,7 @@ theorem good429_t {t : Om8} (ht : IsTForm t) :
     rintro _ ⟨P, rfl⟩
     exact psiD_mem_cent ht P
   have := D_simple
-  have : Group.IsPerfect psiD.range := isPerfect_of_simple D_nonab
+  have : Group.IsPerfect psiD.range := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup D_nonab
   have hGood : Good429 psiD.range :=
     good429_self card_D (B := 28) (by norm_num) (by norm_num) (by decide +kernel)
       (not_isType429_quot_of_simple_20160 card_D D_order6)
@@ -496,7 +498,7 @@ theorem not_three_dvd_card_outer_projOmegaMinus {b c : GaloisField 2 1}
       StatedProj (StatedOmega (StatedQuadMinus 4 (GaloisField 2 1) b c)) :=
     ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c))).symm
+        (PGLModel.projImage_statedOmegaMinus 4 _ b c))).symm
   have hmod : StatedClassicalModel (projOmegaMinus 3 (GaloisField 2 1) b c) .POmegaMinus 4 2 1 :=
     ⟨⟨Nat.prime_two, le_rfl, le_rfl⟩, GaloisField 2 1, inferInstance, inferInstance, hK, b, c, hbc,
       ⟨e₀⟩⟩
@@ -539,7 +541,7 @@ theorem noCfgS429_om8 {S : Type} [Group S] [Finite S]
   obtain ⟨φ⟩ := nonempty_projOmegaMinus_equiv_om8 hbc
   have hOut : ¬ 3 ∣ Nat.card (Outer Om8) :=
     not_three_dvd_outer_of_mulEquiv φ.symm (Om8.not_three_dvd_card_outer_projOmegaMinus hbc)
-  exact noCfgS429_of_model (e.trans φ) (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model (e.trans φ) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv (e.trans φ) hOut)
     (fun x hx => Om8.good429_om8 hbc x hx)
 

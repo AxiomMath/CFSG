@@ -12,7 +12,6 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.SimpleCase
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import Certificates.Certificate113
@@ -29,7 +28,7 @@ variable {K K' : Type*} [Group K] [Group K']
 
 theorem StrongWC.map_mulEquiv (e : K ≃* K') {T : Subgroup K} (h : StrongWC T) :
     StrongWC (T.map e.toMonoidHom) := by
-  refine ⟨isElemAbelian_map_mulEquiv e h.1, ?_⟩
+  refine ⟨LocalAnalysis.GLTheoremA.S8.CoRows.isElemAbelian_map_equiv e h.1, ?_⟩
   intro t' ht' ht'1 a' ha' g' hg'
   obtain ⟨t, ht, rfl⟩ := ht'
   obtain ⟨a, ha, rfl⟩ := ha'
@@ -72,7 +71,7 @@ theorem eq_center_of_strongWC (hK : IsBenderGroup K) {T : Subgroup K} (hT : Stro
 theorem card_eq_of_strongWC_sz {a : ℕ} (ha : 1 ≤ a) (e : K ≃* Sz a) {T : Subgroup K}
     (hT : StrongWC T) (hT1 : T ≠ ⊥) : Nat.card T = 2 ^ (2 * a + 1) := by
   have hK : IsBenderGroup K := isBenderGroup_of_mulEquiv_sz ha e
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
   have hQ := ((bender_suzuki_borel_full a ha).map_mulEquiv e.symm) Q
   have hcen : Nat.card (Subgroup.center (Q : Subgroup K)) = 2 ^ (2 * a + 1) := hQ.2.2.2.1
@@ -170,7 +169,7 @@ omit [Finite G] in
 theorem card_normIn_right (hS : Sec3 T T₁) :
     Nat.card (normIn T₁ T) = Nat.card (normIn T T₁) := by
   obtain ⟨x, -, -, h⟩ := exists_normIn_right_eq hS
-  rw [h, card_conjSubgroup]
+  rw [h, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 end Conj
 

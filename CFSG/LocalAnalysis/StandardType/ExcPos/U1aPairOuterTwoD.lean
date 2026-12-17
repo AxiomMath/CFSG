@@ -2,9 +2,7 @@ module
 
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import CFSG.LocalAnalysis.StandardType.ExcPos.UnitDefs
@@ -52,23 +50,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.TableCRes CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256j
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-
-private theorem u1aO4_ratOrbit_eq_of_image_eq {τ : Tag}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ) :
-    LieCore.ratOrbit (fun u => ρ u) Ψ = Ψ := by
-  have hiter : ∀ k : ℕ, (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] '' Ψ = Ψ := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [Function.iterate_succ', Set.image_comp, ih, h]
-  ext γ
-  constructor
-  · rintro ⟨k, δ, hδ, rfl⟩
-    rw [← hiter k]
-    exact Set.mem_image_of_mem _ hδ
-  · intro hγ
-    exact ⟨0, γ, hγ, rfl⟩
 
 private theorem u1aO4_mem_ratComp_of_perfect {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     (Δ : LangDatum τ GGL) (Ψ : Set (Fin τ.rank → ℤ))
@@ -266,7 +247,7 @@ private theorem u1aO4_perfect_high {τ : Tag} {p₀ : ℕ} (hτ : τ = .E6 ∨ �
   have hΨ : IsRootComponent Ψ := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ),
       torusGroup τ GGL ⊔ rootSpan τ GGL T ≤ adjointGroup τ GGL := fun T =>
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG, m, hm, ε, hε⟩ :=
     fam_exists_graphTwist_labelled S χ i hρΨ h5 hD hout
   have hiso := S.iform_rhoTwist v
@@ -301,7 +282,7 @@ private theorem u1aO4_perfect_high {τ : Tag} {p₀ : ℕ} (hτ : τ = .E6 ∨ �
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ GGL ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots χ i,
       (rootSubgroup τ GGL γ).map (frobTwistGL τ GGL 2 e (y * Q)) =
@@ -313,7 +294,7 @@ private theorem u1aO4_perfect_high {τ : Tag} {p₀ : ℕ} (hτ : τ = .E6 ∨ �
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots χ i), ∀ A : SL2 GGL,
@@ -331,7 +312,7 @@ private theorem u1aO4_perfect_high {τ : Tag} {p₀ : ℕ} (hτ : τ = .E6 ∨ �
         (K := ZMod 2) Nat.prime_two (ringChar.eq (ZMod 2) 2) l
     refine ⟨N, hN, ?_⟩
     exact
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall
+      HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one
         hlN
   have hτ' : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
     rcases hτ with h | h | h
@@ -380,7 +361,7 @@ private theorem u1aO4_perfect_high {τ : Tag} {p₀ : ℕ} (hτ : τ = .E6 ∨ �
       · rw [hφapp]
         group
   have hspan : (rootSpan τ GGL Ψ).map φ = rootSpan τ GGL Ψ :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hPapp : ∀ x, (MulAut.conj z).toMonoidHom x = z * x * z⁻¹ := fun x => rfl
   refine ⟨C.map (MulAut.conj z).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
@@ -429,7 +410,7 @@ theorem outerTwo_mem_ratComp_typeD {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ �
   classical
   set Ψ : Set (Fin τ.rank → ℤ) := componentRoots (LieCore.jointChar a₁ a₂) iJ with hΨdef
   have hst : (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ :=
-    CFSG.StandardType.LangRat.j4d_image_eq_of_componentOrbitLength_eq_one hb
+    u1aE3i_image_eq_of_componentOrbitLength_eq_one hb
   have hρΨ : ∀ γ ∈ Ψ, ρ γ ∈ Ψ := fun γ hγ => by
     rw [← hst]
     exact ⟨γ, hγ, rfl⟩

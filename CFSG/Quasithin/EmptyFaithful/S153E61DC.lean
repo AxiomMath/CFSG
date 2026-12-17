@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E61DB
 public import CFSG.Quasithin.EmptyFaithful.S153E55C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -149,7 +151,7 @@ theorem exists_d_aux (cx : Ctx15350 T Mc M V₁ V₂ t) {g : G}
     simp only [a₀, MulEquiv.apply_symm_apply, map_one] at h1
     exact absurd h1 (by decide)
   obtain ⟨y', hy'YU, hy'⟩ := (mem_autI hV).1 (hNY a₀.2)
-  obtain ⟨k, hk⟩ := S153E55.exists_pow_two_pow_odd (y' : G)
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd (y' : G)
   have hyN : (y' : G) ^ 2 ^ k ∈ Subgroup.normalizer (VZ T M : Set G) := Subgroup.pow_mem _ y'.2 _
   have hyYU : (y' : G) ^ 2 ^ k ∈ Y153 Mc M ⊔ UH153 T M V₁ Mc := Subgroup.pow_mem _ hy'YU _
   have hconv : convI hV ⟨(y' : G) ^ 2 ^ k, hyN⟩ = (a₀ : MulAut (IntMod (VZ T M) hV)) ^ 2 ^ k := by
@@ -204,7 +206,7 @@ theorem exists_d_aux (cx : Ctx15350 T Mc M V₁ V₂ t) {g : G}
       ha3 ha1
     have hw : IntMod.mk hV ⟨v, hv⟩ ∈
         fixV (Subgroup.zpowers ((a₀ : MulAut (IntMod (VZ T M) hV)) ^ 2 ^ k)) := by
-      rw [mem_fixV_zpowers_iff, ← hconv]
+      rw [mem_fixV_zpowers_iff_apply, ← hconv]
       refine IntMod.val_injective ?_
       rw [convI_apply_val]
       exact hvy

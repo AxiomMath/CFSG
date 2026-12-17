@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.ChengHeldEAK
 public import CFSG.Certificates.Kernel.ChengHeldPropsAutSound
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelEA
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -347,31 +350,10 @@ theorem subM_iff (A B : ℕ) : subM A B = true ↔ ∀ i, A.testBit i = true →
 theorem bEqv_iff (p q : Bool) : bEqv p q = true ↔ p = q := by
   cases p <;> cases q <;> decide
 
-theorem pg_lt (w P i : ℕ) : pg w (mask w) P i < 2 ^ w := by
-  unfold pg mask
-  change P >>> (w * i) &&& (1 <<< w - 1) < 2 ^ w
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by positivity)
-
 theorem eaMask_pair (a : ℕ) : eaMask #[0, a] = Nat.lor 1 (Nat.shiftLeft 1 a) := by
   unfold eaMask
   rw [← Array.foldl_toList]
   rfl
-
-theorem bIf_pos {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem ne_of_notBeq {a b : ℕ} (h : (!Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  subst e
-  simp [Nat.beq_refl] at h
-
-theorem notBeq_of_ne {a b : ℕ} (h : a ≠ b) : (!Nat.beq a b) = true := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem testBit_lt {r i N : ℕ} (hr : r < 2 ^ N) (hi : r.testBit i = true) : i < N := by
   have := Nat.ge_two_pow_of_testBit hi
@@ -422,23 +404,23 @@ theorem eaInvW_parts (hW : Rows M n w T IXP IVP) (h : eaInvW n w T IXP AP RK cI 
   have hN := hW.N_eq
   refine ⟨fun t ht => ?_, fun g hg1 hg2 => ?_⟩
   · have h1 := allN_spec h.1 t ht
-    simp only [strictB_eq] at h1
+    simp only [PackFld.strictB_eqP] at h1
     rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h1
     obtain ⟨a1, a2, a3⟩ := h1
     obtain ⟨g, hg⟩ := R.pt_surj _ (by rw [hN]; exact a1)
-    refine ⟨g, hg, fun e => ne_of_notBeq a2 (by rw [← hg, e, R.pt_one]), pt_sq R ?_⟩
+    refine ⟨g, hg, fun e => ne_of_not_beq a2 (by rw [← hg, e, R.pt_one]), pt_sq R ?_⟩
     rw [hg, ← hW.row _ _ a1 a1]
     exact Nat.eq_of_beq_eq_true a3
   · have hx : R.pt g < n := hN ▸ R.pt_lt g
     have h1 := allN_spec h.2 (R.pt g) hx
-    simp only [strictB_eq] at h1
+    simp only [PackFld.strictB_eqP] at h1
     have hc : bAnd(Bool.not (Nat.beq (R.pt g) 0),
         Nat.beq (pg w (mask w) (T (pg w (mask w) IXP (R.pt g))) (R.pt g)) 0) = true := by
       rw [bAnd_iff]
       refine ⟨notBeq_of_ne fun e => hg1 (R.pt_inj (by rw [e, R.pt_one])), ?_⟩
       rw [hW.row _ _ hx hx, ← R.pt_mul, hg2, R.pt_one]
       exact Nat.beq_refl 0
-    have h2 := bIf_pos h1 hc
+    have h2 := CertificateChecks.KernelO8.bImp h1 hc
     rw [bAnd_iff, Nat.blt_eq] at h2
     exact ⟨h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
@@ -449,7 +431,7 @@ theorem eaCMW_parts (hW : Rows M n w T IXP IVP) (h : eaCMW n w T IXP IVP AP CMP 
   have hx : R.pt x < n := hN ▸ R.pt_lt x
   have hgn : R.pt g < n := hN ▸ R.pt_lt g
   have h1 := allN_spec h t ht
-  simp only [strictB_eq] at h1
+  simp only [PackFld.strictB_eqP] at h1
   rw [← hg] at h1
   have h2 := allN_spec h1 (R.pt x) hx
   rw [bEqv_iff, bitM_eq] at h2
@@ -526,7 +508,7 @@ theorem levelOK_succ (hW : Rows M n w T IXP IVP) {k L0 c0 L1 c1 PJ PT b : ℕ} {
   have sound : ∀ i < c1, SK R (k + 1) (pg n (mask n) L1 i) := by
     intro i hi
     have h1 := allN_spec hU.1 i hi
-    simp only [strictB_eq] at h1
+    simp only [PackFld.strictB_eqP] at h1
     rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, Nat.blt_eq, Nat.blt_eq] at h1
     obtain ⟨hj, ht, hbit, hsub, hF⟩ := h1
     obtain ⟨g, hg, hg1, hg2⟩ := hI1 _ ht
@@ -537,7 +519,7 @@ theorem levelOK_succ (hW : Rows M n w T IXP IVP) {k L0 c0 L1 c1 PJ PT b : ℕ} {
     have hc : ∀ x ∈ K, g * x = x * g := fun x hx =>
       (eaCMW_parts R hW hC ht hg hg2 x).1 ((subM_iff _ _).1 hsub _ ((hEK.2 x).2 hx))
     refine ⟨extSub K g hg2 hc, isEA_ext hK hg2 hc hgK,
-      lt_of_lt_of_le (pg_lt n L1 i) (Nat.pow_le_pow_right (by norm_num) (by omega)), fun h => ?_⟩
+      lt_of_lt_of_le (L34W.OCS.pg_lt' n L1 i) (Nat.pow_le_pow_right (by norm_num) (by omega)), fun h => ?_⟩
     have hy := allN_spec hF (R.pt h) (hN ▸ R.pt_lt h)
     rw [bEqv_iff, bitM_eq, bitM_eq, bitM_eq, ← hg, hW.row _ _ (hN ▸ R.pt_lt g) (hN ▸ R.pt_lt h),
       ← R.pt_mul] at hy
@@ -564,7 +546,7 @@ theorem levelOK_succ (hW : Rows M n w T IXP IVP) {k L0 c0 L1 c1 PJ PT b : ℕ} {
     obtain ⟨ht, hap⟩ := hI2 g hg1 (h2 g hgX)
     have hrYE : Rp R (pg n (mask n) L0 j) Y := by rw [hjY]; exact hrY
     have h1 := allN_spec hV j hj
-    simp only [strictB_eq] at h1
+    simp only [PackFld.strictB_eqP] at h1
     have h3 := allN_spec h1 _ ht
     rw [hap] at h3
     have hc : bAnd(Bool.not (bitM (pg n (mask n) L0 j) (R.pt g)),
@@ -579,7 +561,7 @@ theorem levelOK_succ (hW : Rows M n w T IXP IVP) {k L0 c0 L1 c1 PJ PT b : ℕ} {
       obtain ⟨y, rfl⟩ := R.pt_surj i (testBit_lt hrYE.1 hi)
       rw [eaCMW_parts R hW hC ht hap.symm (h2 g hgX) y]
       exact hab g hgX y (hYX ((hrYE.2 y).1 hi))
-    have h4 := bIf_pos h3 hc
+    have h4 := CertificateChecks.KernelO8.bImp h3 hc
     rw [bAnd_iff, Nat.blt_eq, bAnd_iff, bitM_eq] at h4
     obtain ⟨hi1, hsub, hgF⟩ := h4
     refine ⟨_, List.mem_range.2 hi1, ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBTwist
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,15 +12,12 @@ namespace CFSG.Quasithin.H13.Ch4.NSB
 
 open Matrix
 
-private theorem nsbK_zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
-  decide
-
 private def nsbK_lin {m n : ℕ} (Φ : (Fin m → ZMod 2) →+ (Fin n → ZMod 2)) :
     (Fin m → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2) where
   toFun := fun x => Φ x
   map_add' := fun x y => Φ.map_add x y
   map_smul' := fun c x => by
-    rcases nsbK_zmod_two_cases c with rfl | rfl <;> simp
+    rcases zmod2_cases c with rfl | rfl <;> simp
 
 theorem natural_hom_injective {Γ : Type*} [Group Γ] {m n : ℕ}
     (ρ : Γ →* GL (Fin m) (ZMod 2)) (hρ : Function.Surjective ρ)
@@ -138,7 +136,7 @@ theorem natural_hom_zero_or_eq {Γ : Type*} [Group Γ] {m n : ℕ} (_hm : 2 ≤ 
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hM]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hM]
     exact (hcomm γ v).symm
   have htrans : ∀ t : Matrix.TransvectionStruct (Fin m) (ZMod 2), Commute t.toMatrix M := by
     intro t
@@ -153,7 +151,7 @@ theorem natural_hom_zero_or_eq {Γ : Type*} [Group Γ] {m n : ℕ} (_hm : 2 ≤ 
     rw [← hM v, ← hc, Matrix.scalar_apply]
     funext i
     simp [Matrix.mulVec_diagonal]
-  rcases nsbK_zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   ·
     exfalso
     apply hΦ0

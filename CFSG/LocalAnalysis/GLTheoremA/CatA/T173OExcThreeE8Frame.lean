@@ -9,7 +9,6 @@ public import CFSG.RankThree.PartTwo.Census.CommonUnipotent
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
@@ -18,6 +17,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KGD.D4QA1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +45,7 @@ omit [Finite K] in
 private theorem coe_tGen_eq_pinnedX_mul {τ : Tag} {d : ℕ} (F : OrthFrame τ d) (i : Fin (d + 1)) :
     ((tGen K F i : adjointGroup τ K) : ModGL τ K) =
       pinnedX τ K (F.root i) 1 * pinnedX τ K (-(F.root i)) 1 := by
-  rw [tGen, coe_rho, map_mul, rootSL2_uSL_two, rootSL2_vSL_two (F.isRoot i)]
+  rw [tGen, coe_rho, map_mul, rootSL2_uSL_two, RankThree.Chevalley.rootSL2_vSL_of_charTwo (F.isRoot i)]
 
 theorem e7LeviEquiv_symm_tGen (i : Fin 7) :
     (((e7LeviEquiv K).symm (tGen K frameE7 i) : e7Levi K) : ↥(adjointGroup .E8 K)) =
@@ -232,7 +233,7 @@ theorem exists_conj_eq_e8FrameV_of_le_e7Levi (hF : Nat.card K = 2)
       _ = (e8FrameV K).map (MulAut.conj (M.subtype a)).toMonoidHom := by
           rw [Subgroup.map_subgroupOf_eq_of_le (e8FrameV_le_e7Levi)]
   refine ⟨((M.subtype a)⁻¹), M.inv_mem a.2, ?_⟩
-  rw [hEeq, CFSG.LieType.Chevalley.map_conj_inv_map_conj]
+  rw [hEeq, conj_conj_inv]
 
 end Frame
 

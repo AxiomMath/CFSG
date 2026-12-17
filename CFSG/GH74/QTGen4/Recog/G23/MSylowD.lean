@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.MSylow
 public import Mathlib.GroupTheory.Sylow
 public meta import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -126,7 +128,7 @@ theorem card_involutions_conj (P : Subgroup SL(3, ZMod 2)) (g : SL(3, ZMod 2))
 
 theorem exists_conj_eq_upperSub (P : Subgroup SL(3, ZMod 2)) (hP : Nat.card P = 8) :
     ∃ g : SL(3, ZMod 2), ∀ u : SL(3, ZMod 2), u ∈ P ↔ g⁻¹ * u * g ∈ upperSub := by
-  have hG : Nat.card SL(3, ZMod 2) = 168 := card_SL3_two
+  have hG : Nat.card SL(3, ZMod 2) = 168 := Quasithin.E9P2.FinL3.card_sl3
   have hdiv : ∀ H : Subgroup SL(3, ZMod 2), Nat.card H = 8 → ¬ 2 ∣ H.index := by
     intro H hH h2
     have hm := Subgroup.card_mul_index H

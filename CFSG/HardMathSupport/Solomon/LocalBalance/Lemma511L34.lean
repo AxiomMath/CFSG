@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510ii
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,43 +33,6 @@ namespace Lemma511L34Ns
 section Elem
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem barAut_eq_conj' {L : Subgroup G} {z : G} (hn : z ∈ Subgroup.normalizer (L : Set G))
-    (hz : z ∈ L) :
-    barAut 3 L ⟨z, hn⟩ = MulAut.conj (QuotientGroup.mk (⟨z, hz⟩ : ↥L) : barOf 3 L) := by
-  ext w
-  induction w using QuotientGroup.induction_on with
-  | H x =>
-    rw [barAut_mk]
-    show (QuotientGroup.mk (L.normalizerMonoidHom ⟨z, hn⟩ x) : barOf 3 L) = _
-    rw [MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    rfl
-
-theorem eq_one_of_mem_core' {L : Subgroup G} {z : G} (hz : z ∈ L) (hz3 : z ^ 3 = 1)
-    (hcore : (⟨z, hz⟩ : ↥L) ∈ GLAPPrimeCore 3 ↥L) : z = 1 := by
-  let w : ↥(GLAPPrimeCore 3 ↥L) := ⟨⟨z, hz⟩, hcore⟩
-  have hw3 : w ^ 3 = 1 := Subtype.ext (Subtype.ext hz3)
-  have hd1 : orderOf w ∣ Nat.card (GLAPPrimeCore 3 ↥L) := orderOf_dvd_natCard w
-  have hd2 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one hw3
-  have hcop := coprime_card_gLAPPrimeCore_aux 3 ↥L
-  have h3 : orderOf w = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hd2 hcop) hd1
-  have h4 : w = 1 := orderOf_eq_one_iff.1 h3
-  have h6 : z = (((w : ↥(GLAPPrimeCore 3 ↥L)) : ↥L) : G) := rfl
-  rw [h6, h4]
-  rfl
-
-theorem mem_normalizer_of_conj_mem {M : Type*} [Group M] {S : Subgroup M} {g : M}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) (h' : ∀ x ∈ S, g⁻¹ * x * g⁻¹⁻¹ ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_of_forall_conj_mem {M : Type*} [Group M] {S K : Subgroup M}
-    (h : ∀ g ∈ K, ∀ x ∈ S, g * x * g⁻¹ ∈ S) : K ≤ Subgroup.normalizer (S : Set M) :=
-  fun g hg => mem_normalizer_of_conj_mem (h g hg) (h g⁻¹ (K.inv_mem hg))
 
 theorem coprime_card_sup_of_normalizes {O S₀ : Subgroup G} (hO : Nat.Coprime 3 (Nat.card O))
     (hS : Nat.Coprime 3 (Nat.card S₀)) (hn : S₀ ≤ Subgroup.normalizer (O : Set G)) :
@@ -140,7 +105,7 @@ theorem not_slob_of_witness {L F A S₀ : Subgroup G} {b : G}
     have := hle hx
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   have hFnorm : F ≤ Subgroup.normalizer ((O ⊔ S₀ : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun f hf => hconj f ?_ ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun f hf => hconj f ?_ ?_
     · intro x hx
       exact (Subgroup.mem_normalizer_iff.1
         (Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf 3 (Subgroup.le_normalizer (hFL hf))) x).1 hx
@@ -152,7 +117,7 @@ theorem not_slob_of_witness {L F A S₀ : Subgroup G} {b : G}
       rw [h2]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right hs)
   have hAnorm : A ≤ Subgroup.normalizer ((O ⊔ S₀ : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun a ha => hconj a ?_ ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha => hconj a ?_ ?_
     · intro x hx
       exact (Subgroup.mem_normalizer_iff.1 (Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf 3 (hAN ha)) x).1 hx
     · intro s hs
@@ -211,9 +176,9 @@ theorem not_slob_of_branch_a (h31 : Lemma31) (h59 : Lemma59) (i34 : InputL34AutI
   have hE9 : Nat.card (autBar 3 B L) = 9 := Lemma510iiNs.card_autBar_eq_of_relIndex hLC hrel
   have hEinn : autBar 3 B L ≤ innerAut (barOf 3 L) := Lemma510iiNs.autBar_le_innerAut hLC hinn
   have hBel' : IsElemAbelian 3 (B ⊓ Subgroup.normalizer (L : Set G)) :=
-    Lemma54Ns.isElemAbelian_of_le' hBel inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel inf_le_left
   have hEel : IsElemAbelian 3 (autBar 3 B L) :=
-    isElemAbelian_map (CFSG.HardMathSupport.Solomon.LocalBalance.isElemAbelian_subgroupOf hBel') _
+    SectionRank.isElemAbelian_map (CFSG.HardMathSupport.Solomon.LocalBalance.isElemAbelian_subgroupOf hBel') _
   set St : Subgroup (MulAut (barOf 3 L)) :=
     (S₀.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut 3 L) with hSt
   have hStc : Nat.Coprime 3 (Nat.card St) := by
@@ -224,7 +189,7 @@ theorem not_slob_of_branch_a (h31 : Lemma31) (h59 : Lemma59) (i34 : InputL34AutI
     rw [h2] at h1
     exact Nat.Coprime.coprime_dvd_right h1 hS₀c
   have hEnorm : autBar 3 B L ≤ Subgroup.normalizer (St : Set (MulAut (barOf 3 L))) := by
-    refine le_normalizer_of_forall_conj_mem ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
     rintro e ⟨γ, hγ, rfl⟩ _ ⟨τ, hτ, rfl⟩
     have hg : (γ : G) ∈ B ⊓ Subgroup.normalizer (L : Set G) := Subgroup.mem_subgroupOf.1 hγ
     have hτS : (τ : G) ∈ S₀ := Subgroup.mem_subgroupOf.1 hτ
@@ -247,7 +212,7 @@ theorem not_slob_of_branch_a (h31 : Lemma31) (h59 : Lemma59) (i34 : InputL34AutI
     have hcomm : (QuotientGroup.mk ⟨f, hfL⟩ : barOf 3 L) * x = x * QuotientGroup.mk ⟨f, hfL⟩ := by
       rw [hx, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-      exact Subtype.ext (elemAbelian_comm hFel hf hyF)
+      exact Subtype.ext (StandardType.a8nr_comm_of_mem hFel hf hyF)
     exact commutator_mem_core_of_fix hsN hfL (hfix _ hmem _ hcomm)
   exact not_slob_of_witness hLb hFL hAN hS₀ hS₀c hS₀not (fun a ha => hS₀n ⟨hA.1 ha, hAN ha⟩) hFS
 
@@ -273,7 +238,7 @@ theorem not_slob_of_branch_b (h191 : Lemma54Ns.Input19_1_2) (i34 : InputL34AutOu
   have hbD : b ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact elemAbelian_comm hBel (hDB hd) hb
+    exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
   obtain ⟨hnorm, hmain⟩ :=
     h191 G hS.nonabelian hS.kProper 3 Nat.prime_three D hDel hDne b hbD hb1 (hBel.2 b hb)
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hnorm L hLC
@@ -299,9 +264,9 @@ theorem not_slob_of_branch_b (h191 : Lemma54Ns.Input19_1_2) (i34 : InputL34AutOu
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hle)
       (Lemma512Ns.card_gLAPPrimeCoreOf_coprime 3 _)
   have hAcomm : ∀ a ∈ A, ∀ z ∈ B, a * z = z * a := fun a ha z hz =>
-    elemAbelian_comm hBel (hA.1 ha) hz
+    StandardType.a8nr_comm_of_mem hBel (hA.1 ha) hz
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun a ha x hx => ⟨?_, ?_⟩
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha x hx => ⟨?_, ?_⟩
     · refine mem_gLADelta_iff.2 fun d hd hd1 => ?_
       have had : a ∈ Subgroup.centralizer ({d} : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
@@ -326,9 +291,9 @@ theorem not_slob_of_branch_b (h191 : Lemma54Ns.Input19_1_2) (i34 : InputL34AutOu
         _ = (a * x * a⁻¹) * (a * b * a⁻¹) := by group
         _ = (a * x * a⁻¹) * b := by rw [hab]; group
   have hBel' : IsElemAbelian 3 (B ⊓ Subgroup.normalizer (L : Set G)) :=
-    Lemma54Ns.isElemAbelian_of_le' hBel inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel inf_le_left
   have hBtel : IsElemAbelian 3 (autBar 3 B L) :=
-    isElemAbelian_map (CFSG.HardMathSupport.Solomon.LocalBalance.isElemAbelian_subgroupOf hBel') _
+    SectionRank.isElemAbelian_map (CFSG.HardMathSupport.Solomon.LocalBalance.isElemAbelian_subgroupOf hBel') _
   set Dt : Subgroup (MulAut (barOf 3 L)) :=
     (D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut 3 L) with hDt
   have hDcard9 : Nat.card Dt = 9 := by
@@ -374,7 +339,7 @@ theorem not_slob_of_branch_b (h191 : Lemma54Ns.Input19_1_2) (i34 : InputL34AutOu
     have hcomm : (QuotientGroup.mk ⟨f, hfL⟩ : barOf 3 L) * x = x * QuotientGroup.mk ⟨f, hfL⟩ := by
       rw [hx, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-      exact Subtype.ext (elemAbelian_comm hFel hf hyF)
+      exact Subtype.ext (StandardType.a8nr_comm_of_mem hFel hf hyF)
     exact commutator_mem_core_of_fix hsN hfL (hfix _ hmem _ hcomm)
   exact not_slob_of_witness hLb hFL hAN (fun x hx => ⟨hXN hx, hx.2⟩) hXc
     (fun h => hnot h) hAX hFS

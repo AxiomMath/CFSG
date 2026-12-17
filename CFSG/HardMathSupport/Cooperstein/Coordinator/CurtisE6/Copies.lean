@@ -39,7 +39,7 @@ theorem exists_letter_moving {v : N6 → ℤ} {l : List N6}
     (h : (coxeterSystem Tag.E6).wordProd l • v ≠ v) : ∃ j ∈ l, reflect Tag.E6 j v ≠ v := by
   by_contra hcon
   push Not at hcon
-  exact h (by rw [wordProd_smul_foldr]; exact foldr_reflect_eq_of_fix hcon)
+  exact h (by rw [CurtisExc.wordProd_smul']; exact foldr_reflect_eq_of_fix hcon)
 
 theorem linearIndependent_translates_support
     {ρ : Representation k ↥(e6Data_valid.minGroup K) V} (hρ : IsSimpleRep ρ) {y : V}
@@ -98,9 +98,9 @@ theorem canonMin_commute_rankOne (w : WeylGroup Tag.E6) (s : N6)
   have hcm : canonMin K ((coxeterSystem Tag.E6).wordProd ω) = nProd K ω := canonMin_wordProd hω
   rw [hcm]
   have hf1 : ω.foldr (reflect Tag.E6) (Pi.single s 1 : N6 → ℤ) = Pi.single s 1 := by
-    rw [← wordProd_smul_foldr]; exact hws
+    rw [← CurtisExc.wordProd_smul']; exact hws
   have hf2 : ω.foldr (reflect Tag.E6) (-Pi.single s 1 : N6 → ℤ) = -Pi.single s 1 := by
-    rw [← wordProd_smul_foldr, smul_neg, hws]
+    rw [← CurtisExc.wordProd_smul', smul_neg, hws]
   have hcl := CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := K)
   set S : Subgroup (SL(2, K)) :=
     (Subgroup.centralizer ({nProd K ω} : Set ↥(e6Data_valid.minGroup K))).comap (rankOne6 K s)

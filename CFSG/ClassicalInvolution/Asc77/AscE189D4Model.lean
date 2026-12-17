@@ -38,11 +38,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.ModelFacts
 
 variable {p e : ℕ} [Fact p.Prime]
 
-private theorem e189_commutator_eq_of_le' {G : Type} [Group G] {R : Subgroup G}
-    (h : R ≤ ⁅R, R⁆) : ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
-
 theorem e189ModelAt_plus_four (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (hadm : StatedLieAdmissible .POmegaPlus 4 p e) : E189ModelAt p e .POmegaPlus 4 := by
   have hn4 : 4 ≤ 4 := le_rfl
@@ -60,7 +55,7 @@ theorem e189ModelAt_plus_four (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     refine e189AtFam_spin_of_eight hodd (nondegenerate_polarBilin_quadPlus 4 _) hdim
       (centerScalar_quadPlus hn3) _ ?_ ?_ (fundCorr_plus hp2 hq hn4).1
     · intro R hR
-      exact e189_commutator_eq_of_le' (hP R hR)
+      exact eq_commutator_of_le (hP R hR)
     · intro R hR g
       exact conjSub_mem_fundamentalSubgroups hR g
   exact key _ (ModelFacts.modelUniv_POmegaPlus hn3) hperf

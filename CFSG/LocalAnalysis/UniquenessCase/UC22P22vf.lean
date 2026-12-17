@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6R2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22vf_gamma_le (D : Data G) (Ch : Choice2011 G) (h77 : F07.R77Eq D)
-    (hsp : ∀ p ∈ D.sig1, CFSG.RankThree.PartOne.IsStronglyPEmbedded p D.M) (h8 : S22_8 D Ch)
-    (hne : D.sig.Nonempty) (hrk : ∀ p ∈ D.sig, 3 ≤ CFSG.Open.pRank p D.M)
-    (h1930 : H1930 D) (c : Ctx22b D Ch) (q : ℕ) (hq : q.Prime) (hq2 : q ≠ 2) (Q : Subgroup G)
-    (hQM : Q ≤ D.M) (hQq : IsPGroup q ↥Q) (hexp : ∀ x ∈ Q, x ^ q = 1) (hcl : ⁅⁅Q, Q⁆, Q⁆ = ⊥)
-    (hnc : ¬ IsCyclic ↥Q) (hn : (barImage D.M Q).Normal) : rankThreeGamma 1 q Q ≤ D.M :=
-  gam2210_of D Ch h77 hsp h8 hne hrk h1930 c q hq hq2 Q hQM hQq hexp hcl hnc hn
 
 theorem uc22p22vf_rank_bridge (D : Data G) (Ch : Choice2011 G) (h8 : S22_8 D Ch)
     (hSg : UC6S846.SigmaStd D) (h1930 : H1930 D) (c : Ctx22b D Ch) {q : ℕ}
@@ -37,44 +30,12 @@ theorem uc22p22vf_rank_bridge (D : Data G) (Ch : Choice2011 G) (h8 : S22_8 D Ch)
     { c with B := c.B0, hB := c.hB0, hle := le_rfl } hσ hqd
 
 omit [Finite G] in
-private theorem uc22p22vf_mem_zpowers_two {z x : G} (hz2 : z ^ 2 = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : z ^ (2 : ℤ) = 1 := by simpa using hz2
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private theorem uc22p22vf_mem_normalizer_zpowers {b e : G} (h : e * b = b * e) :
-    e ∈ Subgroup.normalizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
-  have hcen : e ∈ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hc : Commute b e := h.symm
-    exact (hc.zpow_left k).eq
-  exact Subgroup.centralizer_le_normalizer _ hcen
-
-omit [Finite G] in
-private theorem uc22p22vf_pCoreOf_conj {K : Subgroup G} {h w : G} (hh : h ∈ K)
-    (hw : w ∈ pCoreOf 2 K) : h * w * h⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hw
-  have hchar := Subgroup.characteristic_iff_map_le.mp
-    (CFSG.pCore_characteristic (p := 2) (G := ↥K))
-  have hx' : (MulAut.conj (⟨h, hh⟩ : ↥K)) x ∈ CFSG.pCore 2 ↥K :=
-    hchar (MulAut.conj (⟨h, hh⟩ : ↥K)) (Subgroup.mem_map_of_mem _ hx)
-  exact Subgroup.mem_map.2 ⟨_, hx', rfl⟩
-
-omit [Finite G] in
 private theorem uc22p22vf_conj_mem {M : Subgroup G} {b h w : G}
     (hhM : h ∈ M) (hh : h ∈ Subgroup.normalizer ((Subgroup.zpowers b : Subgroup G) : Set G))
     (hw : w ∈ pCoreOf 2 M ⊓ Subgroup.centralizer ({b} : Set G)) :
     h * w * h⁻¹ ∈ pCoreOf 2 M ⊓ Subgroup.centralizer ({b} : Set G) := by
   obtain ⟨hwO, hwC⟩ := Subgroup.mem_inf.1 hw
-  refine Subgroup.mem_inf.2 ⟨uc22p22vf_pCoreOf_conj hhM hwO, ?_⟩
+  refine Subgroup.mem_inf.2 ⟨Quasithin.H13.kzPCoreOfConj_kz3 hhM hwO, ?_⟩
   rw [Subgroup.mem_centralizer_iff] at hwC ⊢
   intro y hy
   have hy' : y = b := hy
@@ -120,7 +81,7 @@ theorem uc22p22vf_cyclic_cent (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
   have hEb : ∀ e ∈ E, e * b = b * e := fun e he =>
     (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 (hEA he)).2 b rfl).symm
   set H : Subgroup G := Subgroup.normalizer ((Subgroup.zpowers b : Subgroup G) : Set G) with hH
-  have hEH : E ≤ H := fun e he => uc22p22vf_mem_normalizer_zpowers (hEb e he)
+  have hEH : E ≤ H := fun e he => R847O3.mem_normalizer_zpowers_of_mul_comm (hEb e he)
   have hHtop : H ≠ ⊤ := by
     intro htop
     have hnorm : (Subgroup.zpowers b).Normal := Subgroup.normalizer_eq_top_iff.1 htop
@@ -148,7 +109,7 @@ theorem uc22p22vf_cyclic_cent (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
   have hWK : (pCoreOf 2 D.M ⊓ centralizer ({b} : Set G)) ≤ H ⊓ D.M := by
     intro w hw
     obtain ⟨hwO, hwC⟩ := Subgroup.mem_inf.1 hw
-    refine Subgroup.mem_inf.2 ⟨uc22p22vf_mem_normalizer_zpowers ?_, Subgroup.map_subtype_le _ hwO⟩
+    refine Subgroup.mem_inf.2 ⟨R847O3.mem_normalizer_zpowers_of_mul_comm ?_, Subgroup.map_subtype_le _ hwO⟩
     exact (Subgroup.mem_centralizer_iff.1 hwC b rfl).symm
   have hWnorm : H ⊓ D.M ≤ Subgroup.normalizer ((pCoreOf 2 D.M ⊓ centralizer ({b} : Set G) :
       Subgroup G) : Set G) := by
@@ -160,7 +121,7 @@ theorem uc22p22vf_cyclic_cent (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     have := uc22p22vf_conj_mem (Subgroup.inv_mem _ hkM) ((Subgroup.normalizer _).inv_mem hkH) hx
     simpa [mul_assoc] using this
   have hW2 : IsPGroup 2 ↥(pCoreOf 2 D.M ⊓ centralizer ({b} : Set G)) :=
-    (D.sylowM.isPGroup.to_le (uc22p22f_pCoreOf_le_T D)).to_le inf_le_left
+    (D.sylowM.isPGroup.to_le (uc22p22c_pCoreOf_le_T D)).to_le inf_le_left
   have hzK : z ∈ pCoreOf 2 (H ⊓ D.M) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWK hWnorm hW2 hzW
   have hpc : pCoreOf 2 (H ⊓ D.M) ≠ ⊥ := fun h => hz1 (by simpa [h] using hzK)
@@ -170,7 +131,7 @@ theorem uc22p22vf_cyclic_cent (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     rw [← ht2]
     exact pow_orderOf_eq_one t
   have hzt : z ∈ Subgroup.zpowers t := hpceq ▸ hzK
-  have hztz : z = t := (uc22p22vf_mem_zpowers_two ht2' hzt).resolve_left hz1
+  have hztz : z = t := (eq_one_or_eq_of_mem_zpowers_of_sq ht2' hzt).resolve_left hz1
   subst hztz
   have hEz : E ≤ centralizer ({z} : Set G) := by
     intro e he
@@ -179,14 +140,14 @@ theorem uc22p22vf_cyclic_cent (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
     have heK : e ∈ H ⊓ D.M := Subgroup.mem_inf.2 ⟨hEH he, hEM he⟩
-    have hconj : e * z * e⁻¹ ∈ pCoreOf 2 (H ⊓ D.M) := uc22p22vf_pCoreOf_conj heK hzK
+    have hconj : e * z * e⁻¹ ∈ pCoreOf 2 (H ⊓ D.M) := Quasithin.H13.kzPCoreOfConj_kz3 heK hzK
     rw [hpceq] at hconj
-    rcases uc22p22vf_mem_zpowers_two ht2' hconj with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2' hconj with h | h
     · exact absurd (by simpa using h) hz1
     · calc z * e = (e * z * e⁻¹) * e := by rw [h]
         _ = e * z := by group
   have hH2 : IsTwoLocal (centralizer ({z} : Set G)) := uc22p22f_isTwoLocal_centralizer hz1 hz2
-  obtain ⟨N, hN, hHN⟩ := uc22p22f_exists_maxTwoLocal_ge hH2
+  obtain ⟨N, hN, hHN⟩ := Section12.NonTI.exists_max_above hH2
   have hNmem : N ∈ calMOf E := ⟨hN, hEz.trans hHN⟩
   rw [hU] at hNmem
   have hNM : N = D.M := hNmem

@@ -50,7 +50,7 @@ theorem exists_Phi {K : Type} [Group K] [Finite K] [Finite F] {M : ModelData F} 
     (hzc : ∀ x ∈ (S' : Subgroup K), x * z' = z' * x) : ∃ Φ : K ≃* PG M, Φ z' = yP M := by
   obtain ⟨a, b, hab, hH⟩ := hG.quat
   obtain ⟨S₁, hS₁⟩ := exists_sylow_center M hG.two_ne_zero hG.odd_index (rhoQ hab) hH
-    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) isPGroup_q8q8
+    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) Generic.BProg.B2.PumpupTableTwoInv.isPGroup_q8_prod
   obtain ⟨z₀, hz₀, hc₀⟩ := sylow_center_transport e S₁ (yP M) (orderOf_yP M hG.two_ne_zero)
     ((centerIs_iff _ _).1 hS₁) S'
   have hmem : z' ∈ (Subgroup.center ↥(S' : Subgroup K)).map (S' : Subgroup K).subtype := by

@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch10SecD211D
 public import CFSG.Quasithin.Vol2.Ch10SecD211C
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts211
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -63,9 +70,9 @@ theorem pCore_quotient_eq_bot (h37 : Vol2Native.A37ForSQTKCat)
       (X.inv_mem hx)
     simpa [mul_assoc] using X.mul_mem hx h1
   have hTR : T ≤ Subgroup.normalizer ((T ⊓ Pt : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx) (hGzPt (hTz hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hGzPt (hTz hx))
   have hY3 : T ≤ Subgroup.normalizer ((⁅X, T ⊓ Pt⁆ ⊔ pCoreOf 2 X : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_sup (SecA.le_normalizer_commutator hTX hTR hx)
+    fun x hx => mem_normalizer_sup_of_mem (A5.le_normalizer_commutator hTX hTR hx)
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X (hTX hx))
   rcases hXI G T L I h h3 hc t v₁ v₂ hd _ le_sup_right (sup_le hcommX hO2X) hY3 with hYO | hYX
   ·
@@ -128,7 +135,7 @@ theorem pCore_quotient_eq_bot (h37 : Vol2Native.A37ForSQTKCat)
     exact h1.trans inf_le_left
   have h3dvd : 3 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
     obtain ⟨e⟩ := h3.1
-    rw [Nat.card_congr e.toEquiv, card_SL_three_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     norm_num
   have hL0 := h1013 G T L I h 3 Nat.prime_three (by norm_num) h3dvd
   have hO3 : oPrimeResidualOf 3 (Gz ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G)) ≤ X := by
@@ -138,7 +145,7 @@ theorem pCore_quotient_eq_bot (h37 : Vol2Native.A37ForSQTKCat)
     have hyo : Odd (orderOf y) := by rw [hk]; exact Odd.pow (by decide)
     exact mem_oTwoUpper_of_odd ⟨hyM, hGz ▸ hy.1⟩ hyo
   have hXeq : X = oPrimeResidualOf 3 (Gz ⊓ Subgroup.centralizer (Vz v₁ v₂ : Set G)) :=
-    le_antisymm ((hX3 G T L I h h3 hc t v₁ v₂ hd).trans (oPrimeResidualOf_mono' 3 hXC)) hO3
+    le_antisymm ((hX3 G T L I h h3 hc t v₁ v₂ hd).trans (S152U.oPrimeResidualOf_mono_aux 3 hXC)) hO3
   have hGzVz : Gz ≤ Subgroup.normalizer (Vz v₁ v₂ : Set G) := hGz ▸ le_normalizer_conjClosure _ _
   have hGzX : Gz ≤ Subgroup.normalizer (X : Set G) := by
     intro g hg
@@ -149,7 +156,7 @@ theorem pCore_quotient_eq_bot (h37 : Vol2Native.A37ForSQTKCat)
       (fun y hy => ?_) (by simp) (fun a b _ _ ha hb => ?_) (fun a _ ha => ?_) hx
     · obtain ⟨hyC, k, hk⟩ := hy
       refine Subgroup.subset_closure ⟨⟨Gz.mul_mem (Gz.mul_mem hg hyC.1) (Gz.inv_mem hg),
-        conj_mem_centralizer (hGzVz hg) hyC.2⟩, k, ?_⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hGzVz hg) hyC.2⟩, k, ?_⟩
       rw [← hk]
       exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
     · have := Subgroup.mul_mem _ ha hb
@@ -182,6 +189,6 @@ theorem stmt10_2_11_two (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38Fo
     exact ⟨Monoid.exponent_dvd_of_forall_pow_eq_one fun g => Subtype.ext (Subtype.ext (by
       simpa using hsq _ (Subgroup.mem_subgroupOf.mp g.2)))⟩
   · exact pCore_quotient_eq_bot h37 h38 h1013 h1029 hXI hX3 h h3 hc hd hlt rfl _
-      (mem_centralizer_subgroupOf_iff hVzGz)
+      (F53Push.mem_centralizer_subgroupOf_iff hVzGz)
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

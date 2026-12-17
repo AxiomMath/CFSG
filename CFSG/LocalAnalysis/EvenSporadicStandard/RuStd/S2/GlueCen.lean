@@ -16,18 +16,6 @@ variable {G : Type} [Group G]
 
 abbrev CenG (a : G) : Type := ↥(centralizer ({a} : Set G))
 
-theorem card_cen_eq {K : Subgroup G} (v : K) :
-    Nat.card (centralizer ({v} : Set K)) =
-      Nat.card (K ⊓ centralizer ({(v : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨((x : K) : G), Subgroup.mem_inf.2 ⟨(x : K).2,
-        mem_centralizer_singleton_iff.2
-          (congrArg Subtype.val (mem_centralizer_singleton_iff.1 x.2))⟩⟩
-      invFun := fun y => ⟨⟨y, (Subgroup.mem_inf.1 y.2).1⟩, mem_centralizer_singleton_iff.2
-        (Subtype.ext (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 y.2).2))⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem card_cen_dvd (a : G) (x : CenG a) :
     Nat.card (centralizer ({x} : Set (CenG a))) ∣ Nat.card (centralizer ({(x : G)} : Set G)) := by
   rw [card_cen_eq]
@@ -57,7 +45,7 @@ theorem oddCoreCen_norm (r : G) {y : G} (hy : y ∈ centralizer ({r} : Set G)) {
 
 theorem odd_card_oddCoreCen [Finite G] (r : G) : Odd (Nat.card (oddCoreCen r)) := by
   rw [oddCoreCen, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact odd_card_oddCore _
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 theorem le_oddCoreCen {r : G} {N : Subgroup G} (hN : N ≤ centralizer ({r} : Set G))
     (hnorm : ∀ y ∈ centralizer ({r} : Set G), ∀ n ∈ N, y * n * y⁻¹ ∈ N)
@@ -66,7 +54,7 @@ theorem le_oddCoreCen {r : G} {N : Subgroup G} (hN : N ≤ centralizer ({r} : Se
     ⟨fun n hn g => hnorm g g.2 n hn⟩
   have hcard : Nat.card (N.subgroupOf (centralizer ({r} : Set G))) = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN).toEquiv
-  have hle := le_oddCore hnormal (hcard ▸ hodd)
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnormal (hcard ▸ hodd)
   intro n hn
   exact ⟨⟨n, hN hn⟩, hle hn, rfl⟩
 

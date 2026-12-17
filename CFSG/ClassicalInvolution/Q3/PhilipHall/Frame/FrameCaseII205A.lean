@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf36Outer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf7C207
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -50,14 +52,14 @@ theorem le_join_of_psi {X M V : Subgroup G} (ψ : ↥X →* P3)
     have h2 : (ψ ⟨v, hvX⟩).2 * (ψ ⟨v, hvX⟩).2 = 1 := congrArg Prod.snd hv2
     by_cases hc : (ψ ⟨v, hvX⟩).1 = 1
     · have hs : Equiv.Perm.sign (ψ ⟨v, hvX⟩).2 = 1 := by rw [← hsign, hc]; simp
-      have hc2 : (ψ ⟨v, hvX⟩).2 = 1 := perm3_eq_one_of_even_invol _ h2 hs
+      have hc2 : (ψ ⟨v, hvX⟩).2 = 1 := alt3_trivial _ h2 hs
       exact absurd (Prod.ext hc hc2) hv1
     · have h1s := sign_of_invol _ hc h1
       exact ⟨h1s, by rw [← hsign]; exact h1s⟩
   have hodd : ∀ g : ↥X, Equiv.Perm.sign (ψ g).1 = 1 → ∃ y : ↥X, (y : G) ∈ T ∧ ψ y = ψ g := by
     intro g hg1
     have hg2 : Equiv.Perm.sign (ψ g).2 = 1 := by rw [← hsign]; exact hg1
-    have hg3 : ψ g ^ 3 = 1 := Prod.ext (cube_of_sign _ hg1) (cube_of_sign _ hg2)
+    have hg3 : ψ g ^ 3 = 1 := Prod.ext (perm_three_alternating_cube _ hg1) (perm_three_alternating_cube _ hg2)
     have hord0 : orderOf g ≠ 0 := (orderOf_pos g).ne'
     obtain ⟨e, r, hr2, hre⟩ := Nat.exists_eq_pow_mul_and_not_dvd hord0 2 (by norm_num)
     have hdvd : 2 ^ e ∣ orderOf g := ⟨r, hre⟩
@@ -163,11 +165,11 @@ theorem frame20ACentX_of_gen (d : Std20Frame K K' J S R R' W V z t) {a : G}
     have h1 : y ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
       le_normalizer_sup_pair d.hyp.conjInvariant d.viol.hzK d.twins d.ne (hXz hy)
     have h2 : y ∈ Subgroup.normalizer (sec20O2 X : Set G) :=
-      Asc77.T3CII.mem_normalizer_of_conjSub_le (conjSub_sec20O2_le (Subgroup.le_normalizer hy))
+      Thompson.mem_normalizer_of_conjSub_le (conjSub_sec20O2_le (Subgroup.le_normalizer hy))
     rw [mem_normalizer_iff_conjSub_eq] at h1 h2 ⊢
-    rw [hLdef, conjSub_sup, h1, h2]
+    rw [hLdef, Sec7.conjSub_sup_eq, h1, h2]
   have hOL : oddCoreOf L ≤ oddCoreOf X :=
-    AscFusion.le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self L).trans hLX)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self L).trans hLX)
       (fun c hc => mem_normalizer_oddCore_of_mem_normalizer (hXL hc)) (oddCoreOf_odd_natCard L)
   set T := centModSub X (oddCoreOf X) a hXO with hTdef
   have hOT : oddCoreOf X ≤ T := fun o ho => ⟨oddCoreOf_le_self X ho,

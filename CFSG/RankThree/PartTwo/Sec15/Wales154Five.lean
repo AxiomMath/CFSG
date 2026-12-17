@@ -74,7 +74,7 @@ theorem three_dvd_card_perfectResidual_oPrimeResidual {K S : Type} [Group K] [Fi
     3 ∣ Nat.card (inSubgroup perfectResidual (oPrimeResidual 3 K)) := by
   have hN : (oPrimeResidual 3 K).map φ = ⊤ := by
     rw [Stage1.Thm6.Prod.map_oPrimeResidual φ hφ Nat.prime_three]
-    exact Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup h3
+    exact Sec21.Item222Proof.oPrimeResidual_three_eq_top h3
   have hP : (inSubgroup perfectResidual (oPrimeResidual 3 K)).map φ = ⊤ := by
     rw [KFacts.map_inSubgroup_perfectResidual_hom φ, hN, eq_top_iff]
     intro s _
@@ -175,14 +175,14 @@ theorem eq_one_of_trivial_of_case5 {A : Subgroup G} {c₀ : G} {L₀ : Subgroup 
     · rw [hx]; exact heA
     · rw [Set.mem_singleton_iff.mp hx]; exact hcA
   have hB : IsHyperplane A B := ⟨hBA, by rw [hA.2, hB9]⟩
-  have hK₀H : K₀ ≤ H := (Sec6.inSubgroup_perfectResidual_le _).trans (Subgroup.map_subtype_le _)
+  have hK₀H : K₀ ≤ H := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (Subgroup.map_subtype_le _)
   have hK₀Z : K₀ ≤ Z := hK₀H.trans inf_le_left
   have hK₀C : K₀ ≤ Subgroup.centralizer ({c} : Set G) := hK₀H.trans inf_le_right
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hAe.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩)
   have hAH : A ≤ Subgroup.normalizer (H : Set G) :=
-    Late.le_normalizer_inf hAZ (hAC.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAZ (hAC.trans Subgroup.le_normalizer)
   have hAK₀ : A ≤ Subgroup.normalizer (K₀ : Set G) :=
     Proof155w2.le_normalizer_inSubgroup_perfectResidual_of
       (Sec14.le_normalizer_oPrimeResidualOf hAH)
@@ -283,7 +283,7 @@ theorem read154_nhj5 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8)
       exact Or.inl ⟨e0.symm.trans φ⟩
     · obtain ⟨φ⟩ := hφ
       exact Or.inr (Or.inl ⟨hL, ⟨e0.symm.trans φ⟩⟩)
-    · exact Or.inr (Or.inr ⟨p, f, e, hp, hf, he, hiso, IsLThreeEpsAt.of_mulEquiv e0 hε⟩)
+    · exact Or.inr (Or.inr ⟨p, f, e, hp, hf, he, hiso, Main148.isLThreeEpsAt_congr148 e0 hε⟩)
     · exact (hHJ c' L' hc' hL' hJ).elim
   ·
     obtain ⟨c', -, L', hc', hL', hJ, -⟩ := h3
@@ -295,7 +295,7 @@ theorem read154_nhj5 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8)
     have h5raw := h5
     obtain ⟨c', hc'A, L', n, m, hc', hL', hn, hm, hiso, -, -, hfield, hε, hK₀, K, hKLZ, hKn, hKp,
       -⟩ := h5
-    refine Or.inr (Or.inr ⟨c', L', n, m, hc', hL', hn, hm, Proof1515.isoLThreePi_congr e0 hiso,
+    refine Or.inr (Or.inr ⟨c', L', n, m, hc', hL', hn, hm, isoLThreePi_of_mulEquiv' e0 hiso,
       hε, fun a ha htriv => ?_, h5raw⟩)
     rw [← hZΔ] at hfield hK₀
     exact eq_one_of_trivial_of_case5 hR.toSec14Std hLB hZ.1.2 hc'A hL' hn hfield hK₀ hKLZ hKn hKp
@@ -343,7 +343,7 @@ theorem read154_nhj5 (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8)
     have key : ∀ J : Subgroup G, J ≤ Z → img148 A Z J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Z (J ⊔ A)) p f → False := by
       intro J hJZ hJ p f hZ'
-      rw [Sec15.img148_sup (hJZ.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ'
+      rw [Sec14.img148_sup (hJZ.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ'
       obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ'
       exact hab (Sec15.img148_comm hR.isElemAbelian.1 a b)
     rcases hbot with h | h

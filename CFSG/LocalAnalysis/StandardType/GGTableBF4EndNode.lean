@@ -12,8 +12,6 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
@@ -24,6 +22,8 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -53,13 +53,13 @@ theorem EndNodeAt.map (e : G ≃* H) {A : Subgroup G} {t : G} (h : EndNodeAt A t
   obtain ⟨htA, ht1, hcomp, hcent⟩ := h
   have hC : Subgroup.centralizer ({e t} : Set H) =
       (Subgroup.centralizer ({t} : Set G)).map e.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton e t).symm
+    (map_centralizer_singleton_eq e t).symm
   have hL : LargeEvenLayer (Subgroup.centralizer ({e t} : Set H)) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set G))).map e.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ e.injective]
   refine ⟨⟨t, htA, rfl⟩, fun h1 => ht1 (e.injective (by rw [h1, map_one])), ?_, ?_⟩
   · rw [hL, hC]
-    exact isComponentOf_map_of_injective _ e.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ e.injective hcomp
   · rintro _ ⟨s, hs, rfl⟩
     rw [hL]
     constructor
@@ -180,11 +180,6 @@ theorem layer_centralizer_endNodeElt [Finite K] (hK : ringChar K = 2) {ζ : Kˣ}
     rw [mem_centralizer_endNodeElt_iff, hTD] at hg hh
     rw [C3Levi_eq_subgroupOf_rootSpan_C3Set, Subgroup.mem_subgroupOf]
     exact commutator_mem_rootSpan_C3Set hg hh
-
-theorem rootChar_single_F4 (b : Fin Tag.F4.rank → Kˣ) (i : Fin Tag.F4.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  rw [rootChar, Finset.prod_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, zpow_zero])
-    (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, zpow_one]
 
 theorem endNodeAt_torusPow [Finite K] (hK : ringChar K = 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {ζ : Kˣ} (hζo : orderOf ζ = p) : EndNodeAt (torusPow K p) (endNodeElt K ζ) := by

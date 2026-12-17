@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma21b
 public import CFSG.GH74.GLS.Bg.TwoGroups.Free2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,19 +17,19 @@ theorem mem_sup_zpowers_of_involutions {A : Type*} [Group A] {s t : A} (hs : s *
     a ∈ zpowers s ⊔ zpowers t ↔ a = 1 ∨ a = s ∨ a = t ∨ a = s * t := by
   constructor
   · intro ha
-    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_commute' (Q₁ := zpowers s) (Q₂ := zpowers t)
+    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm (H := zpowers s) (K := zpowers t)
       (by
         intro a ha b hb
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact ((Commute.zpow_zpow (show Commute s t from hst) i j).eq)) ha
-    rcases zpowers_of_sq_eq_one s hs u hu with rfl | rfl <;>
-      rcases zpowers_of_sq_eq_one t ht v hv with rfl | rfl <;> simp [← huv]
+    rcases zpowers_sq_cases s hs u hu with rfl | rfl <;>
+      rcases zpowers_sq_cases t ht v hv with rfl | rfl <;> simp [← huv]
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 namespace A44
 

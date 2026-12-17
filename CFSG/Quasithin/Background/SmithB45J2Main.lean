@@ -73,7 +73,7 @@ theorem asB45J2_of_small
     have h1 : Nat.card (MulAut ↥L6) = Nat.card (MulAut (NativeSporadic.Carrier .J2)) :=
       Nat.card_congr (MulAut.congr (φ.symm.trans θ)).toEquiv
     have h2 : Nat.card (MulAut (NativeSporadic.Carrier .J2)) = 1209600 := by
-      rw [← Nat.card_congr Φ.toEquiv, CFSG.QuasithinUnique.Bridge.J2Excl.card_j2R]
+      rw [← Nat.card_congr Φ.toEquiv, KD.J2Five.card_j2R]
     rw [h1, h2, hcardL6]
   have hZ6 : Subgroup.center ↥L6 = ⊥ := by
     rw [eq_bot_iff]
@@ -108,14 +108,14 @@ theorem asB45J2_of_small
     unfold qhatOf
     rw [le_kq_iff]
     intro A hA _
-    rw [two_le_rAV_iff hV hA, hcardV]
+    rw [RAV.two_le_rAV_iff hV hA, hcardV]
     have h := (card_bound hcardΓ hAut hZ6 hXN hrank (isA2_map_congr e hA)).1
     rwa [card_map_congr, card_fixV_map_congr] at h
   have hq : ((2 : ℚ) : WithTop ℚ) < qOf G := by
     unfold qOf
     rw [lt_kq_iff]
     intro A hA hAq
-    rw [two_lt_rAV_iff hV hA, hcardV]
+    rw [RAV.two_lt_rAV_iff hV hA, hcardV]
     have h := (card_bound hcardΓ hAut hZ6 hXN hrank (isA2_map_congr e hA)).2
       (quad_map_congr e hAq)
     rwa [card_map_congr, card_fixV_map_congr] at h

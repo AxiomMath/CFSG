@@ -89,18 +89,18 @@ private theorem four_dvd_card_orderFiveSupport_of_sylow_card_five
       Nat.card
         {u : G //
           orderOf u = 5 ∧
-            (ρ u).support.card = d} := by
+            (ρ u).supportFinset.card = d} := by
   classical
   let : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   let A :=
     Σ S : Sylow 5 G,
       {u : S //
         u ≠ 1 ∧
-          (ρ (u : G)).support.card = d}
+          (ρ (u : G)).supportFinset.card = d}
   let B :=
     {u : G //
       orderOf u = 5 ∧
-        (ρ u).support.card = d}
+        (ρ u).supportFinset.card = d}
   let f : A → B :=
     fun a =>
       ⟨(a.2.1 : G),
@@ -169,21 +169,21 @@ private theorem four_dvd_card_orderFiveSupport_of_sylow_card_five
         Nat.card
           {u : S //
             u ≠ 1 ∧
-              (ρ (u : G)).support.card = d} := by
+              (ρ (u : G)).supportFinset.card = d} := by
     have hScard : Nat.card S = 5 :=
       Degree15.sylow_card_eq_of_card_eq
         S₀ hS₀ S
     by_cases hex :
         ∃ u : S,
           u ≠ 1 ∧
-            (ρ (u : G)).support.card = d
+            (ρ (u : G)).supportFinset.card = d
     · obtain ⟨u, huNe, huSupport⟩ := hex
       have hsupport
           (v : S) (hvNe : v ≠ 1) :
-          (ρ (v : G)).support.card = d := by
+          (ρ (v : G)).supportFinset.card = d := by
         have hSupportEq :
-            (ρ (v : G)).support =
-              (ρ (u : G)).support := by
+            (ρ (v : G)).supportFinset =
+              (ρ (u : G)).supportFinset := by
           apply le_antisymm
           · have hvGen :
                 v ∈ Subgroup.zpowers u :=
@@ -199,7 +199,7 @@ private theorem four_dvd_card_orderFiveSupport_of_sylow_card_five
                 (fun w : S => ρ (w : G))
                 hz.symm
             rw [hzρ]
-            exact Equiv.Perm.support_zpow_le _ _
+            exact Equiv.Perm.supportFinset_zpow_subset _ _
           · have huGen :
                 u ∈ Subgroup.zpowers v :=
               mem_zpowers_of_prime_card
@@ -214,12 +214,12 @@ private theorem four_dvd_card_orderFiveSupport_of_sylow_card_five
                 (fun w : S => ρ (w : G))
                 hz.symm
             rw [hzρ]
-            exact Equiv.Perm.support_zpow_le _ _
+            exact Equiv.Perm.supportFinset_zpow_subset _ _
         rw [hSupportEq, huSupport]
       let e :
           {v : S //
             v ≠ 1 ∧
-              (ρ (v : G)).support.card = d} ≃
+              (ρ (v : G)).supportFinset.card = d} ≃
             {v : S // v ≠ 1} := {
         toFun v := ⟨v.1, v.2.1⟩
         invFun v :=
@@ -243,7 +243,7 @@ private theorem four_dvd_card_orderFiveSupport_of_sylow_card_five
           IsEmpty
             {u : S //
               u ≠ 1 ∧
-                (ρ (u : G)).support.card = d} :=
+                (ρ (u : G)).supportFinset.card = d} :=
         ⟨fun u => hex ⟨u.1, u.2⟩⟩
       simp
   have hAdiv : 4 ∣ Nat.card A := by
@@ -274,7 +274,7 @@ theorem four_dvd_card_localOrderFiveSupportElements
       Nat.card
         {u : H //
           orderOf u = 5 ∧
-            (ρ u).support.card = d}
+            (ρ u).supportFinset.card = d}
   exact
     four_dvd_card_orderFiveSupport_of_sylow_card_five
       H X ρ S hScard d
@@ -295,8 +295,8 @@ instance orderFiveSupportElementsSMul
               Equiv.Perm X) *
             (u.1 : P) *
             ((ConjAct.ofConjAct g : P) :
-              Equiv.Perm X)⁻¹).support.card) = d)
-        rw [Equiv.Perm.card_support_conj]
+              Equiv.Perm X)⁻¹).supportFinset.card) = d)
+        rw [Equiv.Perm.card_supportFinset_conj]
         exact u.2.2⟩⟩
 
 instance orderFiveSupportElementsMulAction

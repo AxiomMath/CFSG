@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec34TailModule
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open
 namespace TailFalse
 
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-
-theorem bf_map_map (Bf : LinearMap.BilinForm K E) (Qf : E → K)
-    (hQadd : ∀ e f : E, Qf (e + f) = Qf e + Qf f + Bf e f) (h : E ≃ₗ[K] E)
-    (hh : ∀ e, Qf (h e) = Qf e) (x y : E) : Bf (h x) (h y) = Bf x y := by
-  have e1 := hQadd (h x) (h y)
-  rw [← map_add, hh, hh, hh] at e1
-  linear_combination hQadd x y - e1
 
 theorem span_singleton_eq_of_eq_smul {x y : E} {c : K} (hx : x ≠ 0) (h : x = c • y) :
     Submodule.span K {x} = Submodule.span K {y} := by
@@ -51,12 +46,6 @@ theorem eichler_fixed (Bf : LinearMap.BilinForm K E) (t : E ≃ₗ[K] E)
   have e := ht x p
   rw [← hμ] at e
   exact hbp (by rw [← hx', LinearMap.map_sub₂, e, sub_self])
-
-theorem eq_one_of_sq_eq_one [CharP K 2] {μ : K} (h : μ ^ 2 = 1) : μ = 1 := by
-  have h2 : (μ + 1) ^ 2 = 0 := by
-    linear_combination h + (μ + 1) * CharTwo.two_eq_zero (R := K)
-  have h3 : μ + 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h2
-  linear_combination h3 - CharTwo.two_eq_zero (R := K)
 
 theorem ncard_le_of_ovoid [Finite K] [Module.Finite K E]
     (hdim : Module.finrank K E = 6) (Bf : LinearMap.BilinForm K E) (Qf : E → K)
@@ -313,7 +302,7 @@ theorem exists_normal_sl2 (hHKS : HKSStatement) {k : ℕ} (hk : 2 ≤ k)
           nth_rewrite 2 [h12']
           exact e3
         have hμ1 : μ = 1 := by
-          rw [eq_one_of_sq_eq_one hsq, mul_one] at e1
+          rw [gmb_eq_one_of_sq_eq_one hsq, mul_one] at e1
           exact e1
         rw [← hμp, hμ1, one_smul]
       have hid : ((g : E ≃ₗ[GaloisField 2 k] E) : E →ₗ[GaloisField 2 k] E) = LinearMap.id :=

@@ -6,6 +6,11 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.RankThree.PartTwo.Sec21.FF81HoltHyp4
 import CFSG.RankThree.PartTwo.Sec21.FF81Step0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -32,22 +37,15 @@ theorem le_op_two_of_normalizes {S Q : Subgroup G} (hQS : Q ≤ S)
   exact ⟨⟨q, hQS hq⟩, hle (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
 
 omit [Finite G] in
-theorem op_two_le' (K : Subgroup G) : Op 2 K ≤ K := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem isPGroup_op_two (K : Subgroup G) : IsPGroup 2 (Op 2 K) :=
-  CFSG.pCore_isPGroup.map K.subtype
-
-omit [Finite G] in
 theorem conj_mem_op_two_of_mem_nor {K : Subgroup G} {g o : G} (hg : g ∈ Nor K)
     (ho : o ∈ Op 2 K) : g * o * g⁻¹ ∈ Op 2 K := by
   have hON := CFSG.pCore_normal (p := 2) (G := ↥K)
   have hle : conjBy g (Op 2 K) ≤ Op 2 K := by
-    refine le_op_two_of_normalizes ?_ ?_ ((isPGroup_op_two K).map _)
+    refine le_op_two_of_normalizes ?_ ?_ ((FF84.S3.S36_op2_isPGroup K).map _)
     · rintro _ ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hg y).mp (op_two_le' K hy)
+      exact (Subgroup.mem_normalizer_iff.mp hg y).mp (FF84.S3.S36_op2_le K hy)
     · intro s hs q hq
-      rw [mem_conjBy_iff] at hq ⊢
+      rw [StandardType.GGFF.mem_conjBy] at hq ⊢
       have hs' : g⁻¹ * s * g ∈ K := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
         rwa [inv_inv] at this
@@ -56,41 +54,6 @@ theorem conj_mem_op_two_of_mem_nor {K : Subgroup G} {g o : G} (hg : g ∈ Nor K)
         group]
       exact this
   exact hle ⟨o, ho, rfl⟩
-
-omit [Finite G] in
-theorem mem_cenS_pair {p q y : G} :
-    y ∈ CenS (Subgroup.closure {p, q}) ↔ y * p = p * y ∧ y * q = q * y := by
-  rw [CenS, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨(h p (by simp)).symm, (h q (by simp)).symm⟩
-  · rintro ⟨hp, hq⟩ z (rfl | rfl)
-    · exact hp.symm
-    · exact hq.symm
-
-omit [Finite G] in
-theorem commute_conj {g x y : G} (h : x * y = y * x) :
-    (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹) := by
-  simp only [mul_assoc, inv_mul_cancel_left]
-  rw [← mul_assoc x, h, mul_assoc]
-
-omit [Finite G] in
-theorem commute_of_conj {g x y : G}
-    (h : (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹)) : x * y = y * x :=
-  calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
-    _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h]
-    _ = y * x := by group
-
-omit [Finite G] in
-theorem commute_conj_inv {g h z : G} (H : h * (g * z * g⁻¹) = (g * z * g⁻¹) * h) :
-    (g⁻¹ * h * g) * z = z * (g⁻¹ * h * g) :=
-  calc (g⁻¹ * h * g) * z = g⁻¹ * (h * (g * z * g⁻¹)) * g := by group
-    _ = g⁻¹ * ((g * z * g⁻¹) * h) * g := by rw [H]
-    _ = z * (g⁻¹ * h * g) := by group
-
-omit [Finite G] in
-theorem orderOf_conj'' (g k : G) : orderOf (g * k * g⁻¹) = orderOf k :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective k
 
 variable {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
 
@@ -106,7 +69,7 @@ theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.B₁_le (hB : FF81Bas
 theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.B₁_comm (hB : FF81Basis b L B b₁ b₂ b₃) {β γ : G}
     (hβ : β ∈ Subgroup.closure {b₁, b₂, b₃}) (hγ : γ ∈ Subgroup.closure {b₁, b₂, b₃}) :
     β * γ = γ * β :=
-  comm_of_isElemAb hB.elem β hβ γ hγ
+  S59.comm_elemAb hB.elem β hβ γ hγ
 
 theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.mem_B₁_of_mem (hB : FF81Basis b L B b₁ b₂ b₃) {z : G} (hzB : z ∈ B)
     (hzL : z ∈ L) : z ∈ Subgroup.closure {b₁, b₂, b₃} := by
@@ -129,7 +92,7 @@ theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.mem_B₁_of_mem (hB :
 theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.t₀_mem_nor (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G} (ht₀L : t₀ ∈ CenS L)
     (ht₀b : t₀ * b * t₀⁻¹ = b⁻¹) : t₀ ∈ Nor B := by
   rw [hB.mono.2.1]
-  refine Subgroup.mem_normalizer_fintype fun y hy => conj_mem_of_closure (fun w hw => ?_) hy
+  refine Subgroup.mem_normalizer_fintype fun y hy => StandardType.GGFF.Setting.conj_mem_closure (fun w hw => ?_) hy
   have hfix : ∀ c ∈ L, t₀ * c * t₀⁻¹ = c := fun c hc => by
     rw [(Subgroup.mem_centralizer_iff.mp ht₀L c hc).symm, mul_inv_cancel_right]
   rcases hw with rfl | rfl | rfl | rfl
@@ -169,7 +132,7 @@ theorem local_bound (hKF : KF_Sp6RefS)
   have hcenA : ∀ z : G, z * ε3 b₁ b₂ b₃ u = ε3 b₁ b₂ b₃ u * z →
       z * ε3 b₁ b₂ b₃ (a + t • u) = ε3 b₁ b₂ b₃ (a + t • u) * z → z ∈ CenS A := by
     intro z h1 h2
-    rw [hA, hyp, mem_cenS_pair]
+    rw [hA, hyp, mem_cenS_pair_iff]
     refine ⟨h1, ?_⟩
     have he : ε3 b₁ b₂ b₃ a = ε3 b₁ b₂ b₃ (a + t • u) * (ε3 b₁ b₂ b₃ u ^ t.val)⁻¹ := by
       rw [hB.ε3_add, hB.ε3_smul, mul_inv_cancel_right]
@@ -189,12 +152,12 @@ theorem local_bound (hKF : KF_Sp6RefS)
     rcases hgu with h | h
     · rw [h]; exact hz
     · rw [h]; exact (Commute.inv_right hz).eq
-  have hs2 : orderOf s = 2 := by rw [hs, orderOf_conj'', ht₀]
-  have hsw : s * w = w * s := commute_conj (ht₀β _ (ε3_mem u))
+  have hs2 : orderOf s = 2 := by rw [hs, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ht₀]
+  have hsw : s * w = w * s := conj_commute (ht₀β _ (ε3_mem u))
   have hsb : s * b = b * s := hcen_b s hsw
-  have hsl : s * ε3 b₁ b₂ b₃ x = ε3 b₁ b₂ b₃ x * s := by rw [← hgl]; exact commute_conj (ht₀β _ (ε3_mem _))
+  have hsl : s * ε3 b₁ b₂ b₃ x = ε3 b₁ b₂ b₃ x * s := by rw [← hgl]; exact conj_commute (ht₀β _ (ε3_mem _))
   have hsl' : s * ε3 b₁ b₂ b₃ y = ε3 b₁ b₂ b₃ y * s := by
-    rw [← hgl']; exact commute_conj (ht₀β _ (ε3_mem _))
+    rw [← hgl']; exact conj_commute (ht₀β _ (ε3_mem _))
   have hsL : s ∈ L := by
     refine hB.mem_of_pow_two (Subgroup.mem_centralizer_singleton_iff.mpr hsb) (k := 1) ?_
     rw [pow_one, ← hs2]; exact pow_orderOf_eq_one s
@@ -218,14 +181,14 @@ theorem local_bound (hKF : KF_Sp6RefS)
   set R := conjBy g C with hR
   have hCp : IsPGroup 2 C := (op_two_isPGroup t₀).to_le inf_le_left
   have hRp : IsPGroup 2 R := hCp.map _
-  have hRmem : ∀ r ∈ R, g⁻¹ * r * g ∈ C := fun r hr => mem_conjBy_iff.mp hr
+  have hRmem : ∀ r ∈ R, g⁻¹ * r * g ∈ C := fun r hr => StandardType.GGFF.mem_conjBy.mp hr
   have hconjC : ∀ c ∈ C, g * c * g⁻¹ ∈ R := fun c hc => ⟨c, hc, rfl⟩
   have hRb : R ≤ Cen b := by
     intro r hr
     have hc := hRmem r hr
     have h1 : (g⁻¹ * r * g) * ε3 b₁ b₂ b₃ u = ε3 b₁ b₂ b₃ u * (g⁻¹ * r * g) :=
       hcomA _ hc.2 _ huA
-    have h2 := commute_conj (g := g) h1
+    have h2 := conj_commute (g := g) h1
     rw [show g * (g⁻¹ * r * g) * g⁻¹ = r by group] at h2
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hcen_b r h2)
   have hRH : R ≤ H := by
@@ -235,11 +198,11 @@ theorem local_bound (hKF : KF_Sp6RefS)
     refine ⟨⟨hB.le_of_isPGroup hRb hRp hr, ?_⟩, ?_⟩
     · have h1 : (g⁻¹ * r * g) * t₀ = t₀ * (g⁻¹ * r * g) :=
         Subgroup.mem_centralizer_singleton_iff.mp (op_two_le t₀ hc.1)
-      have h2 := commute_conj (g := g) h1
+      have h2 := conj_commute (g := g) h1
       rw [hr'] at h2
       exact Subgroup.mem_centralizer_singleton_iff.mpr h2
     · have h1 := hcomA _ hc.2 _ haA
-      have h2 := commute_conj (g := g) h1
+      have h2 := conj_commute (g := g) h1
       rw [hr', hgl] at h2
       exact Subgroup.mem_centralizer_singleton_iff.mpr h2
   have hRnorm : ∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R := by
@@ -255,10 +218,10 @@ theorem local_bound (hKF : KF_Sp6RefS)
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp hhl
       rw [← hgl] at h1
       exact commute_conj_inv h1
-    rw [hR, mem_conjBy_iff]
+    rw [hR, StandardType.GGFF.mem_conjBy]
     rw [show g⁻¹ * (h * r * h⁻¹) * g = h' * (g⁻¹ * r * g) * h'⁻¹ by rw [hh']; group]
     set c := g⁻¹ * r * g
-    refine ⟨op_two_conj (Subgroup.mem_centralizer_singleton_iff.mpr hh's) hc.1, ?_⟩
+    refine ⟨FF79.op2_conj_mem (Subgroup.mem_centralizer_singleton_iff.mpr hh's) hc.1, ?_⟩
     have hcu := hcomA _ hc.2 _ huA
     have hca := hcomA _ hc.2 _ haA
     refine hcenA _ ?_ ?_
@@ -276,19 +239,19 @@ theorem local_bound (hKF : KF_Sp6RefS)
         _ = (h' * ε3 b₁ b₂ b₃ (a + t • u)) * c * h'⁻¹ := by group
         _ = ε3 b₁ b₂ b₃ (a + t • u) * (h' * c * h'⁻¹) := by rw [hh'a]; group
   have hRO : R ≤ Op 2 H := le_op_two_of_normalizes hRH hRnorm hRp
-  have hcard : Nat.card R = Nat.card C := card_conjBy g C
+  have hcard : Nat.card R = Nat.card C := L41.card_conjBy g C
   have hle : Nat.card C ≤ Nat.card (Op 2 H) := hcard ▸ Subgroup.card_le_of_le hRO
   have hwx' : ∀ w0, hypW i = w0 → wt3 x = φw w0 := fun w0 h => h ▸ hwx
   refine ⟨fun h1 => ?_, fun h2 => ?_, fun h3 => ?_⟩
   · exact hle.trans (k2 (hwx' 1 h1))
   · obtain ⟨c8, cab, -⟩ := k1 (hwx' 2 h2)
     refine ⟨c8 ▸ hle, fun p hp q hq => ?_, ?_⟩
-    · exact commute_of_conj (g := g) (cab _ (hRO (hconjC p hp)) _ (hRO (hconjC q hq)))
-    · refine ⟨conjBy g⁻¹ (Op 2 H), (isPGroup_op_two H).map _, by rw [card_conjBy, c8], ?_, ?_⟩
+    · exact CFSG.comm_of_conj_comm (g := g) (cab _ (hRO (hconjC p hp)) _ (hRO (hconjC q hq)))
+    · refine ⟨conjBy g⁻¹ (Op 2 H), (FF84.S3.S36_op2_isPGroup H).map _, by rw [L41.card_conjBy, c8], ?_, ?_⟩
       · intro z hz
-        rw [mem_conjBy_iff, inv_inv] at hz
+        rw [StandardType.GGFF.mem_conjBy, inv_inv] at hz
         set o := g * z * g⁻¹ with ho
-        have hoH := op_two_le' H hz
+        have hoH := FF84.S3.S36_op2_le H hz
         obtain ⟨⟨hoL, hos⟩, hol⟩ := hoH
         have hz' : z = g⁻¹ * o * g := by rw [ho]; group
         refine ⟨?_, ?_⟩
@@ -307,10 +270,10 @@ theorem local_bound (hKF : KF_Sp6RefS)
         refine mem_nor_conjBy fun o ho => ?_
         rw [inv_inv]
         set γ := g * β * g⁻¹ with hγ
-        have hγs : γ * s = s * γ := commute_conj (ht₀β β hβ).symm
-        have hγw : γ * w = w * γ := commute_conj (hB.B₁_comm hβ (ε3_mem u))
+        have hγs : γ * s = s * γ := conj_commute (ht₀β β hβ).symm
+        have hγw : γ * w = w * γ := conj_commute (hB.B₁_comm hβ (ε3_mem u))
         have hγl : γ * ε3 b₁ b₂ b₃ x = ε3 b₁ b₂ b₃ x * γ := by
-          rw [← hgl]; exact commute_conj (hB.B₁_comm hβ (ε3_mem _))
+          rw [← hgl]; exact conj_commute (hB.B₁_comm hβ (ε3_mem _))
         have hγb : γ ∈ Cen b := Subgroup.mem_centralizer_singleton_iff.mpr (hcen_b γ hγw)
         have hγN : γ ∈ Nor H := by
           refine Subgroup.mem_normalizer_fintype fun h hh => ?_

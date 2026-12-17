@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -131,9 +132,6 @@ theorem norm_fixed {Q Z : Subgroup G} (h : ClassTwo Q Z) {g : G} (hg3 : g ^ 3 = 
   have hc1 : c = 1 := hZ3 c hcZ hc3
   rw [k1, hc1, mul_one]
 
-theorem conj_eq_of_mul_comm {x z : G} (h : x * z = z * x) : x * z * x⁻¹ = z := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem central_closure {S : Set G} {Z : Subgroup G} (hS : ∀ s ∈ S, ∀ z ∈ Z, s * z = z * s) :
     ∀ q ∈ Subgroup.closure S, ∀ z ∈ Z, q * z = z * q := by
   intro q hq z hz
@@ -150,7 +148,7 @@ theorem comm_mem_closure {S : Set G} {Z : Subgroup G} (hS : ∀ s ∈ S, ∀ z �
     ∀ q ∈ Subgroup.closure S, ∀ q' ∈ Subgroup.closure S, q * q' * q⁻¹ * q'⁻¹ ∈ Z := by
   have hc := central_closure hS
   have hconj : ∀ x ∈ Subgroup.closure S, ∀ z ∈ Z, x * z * x⁻¹ = z :=
-    fun x hx z hz => conj_eq_of_mul_comm (hc x hx z hz)
+    fun x hx z hz => conj_eq_of_comm (hc x hx z hz)
   have hconj' : ∀ x ∈ Subgroup.closure S, ∀ z ∈ Z, x⁻¹ * z * x = z := fun x hx z hz => by
     have := hconj x⁻¹ (Subgroup.inv_mem _ hx) z hz
     simpa using this
@@ -185,19 +183,6 @@ theorem comm_mem_closure {S : Set G} {Z : Subgroup G} (hS : ∀ s ∈ S, ∀ z �
     have e : x⁻¹ * q' * x⁻¹⁻¹ * q'⁻¹ = x⁻¹ * (q' * x * q'⁻¹ * x⁻¹) * x := by group
     rw [e, hconj' x hxm _ (hinv _ _ hxZ)]
     exact hinv _ _ hxZ
-
-theorem conj_mem_closure {S : Set G} {g : G} (h : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    ∀ q ∈ Subgroup.closure S, g * q * g⁻¹ ∈ Subgroup.closure S := by
-  intro q hq
-  induction hq using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]; exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]; exact Subgroup.inv_mem _ hx
 
 theorem conj_eq_comm_mul (g h : G) : g * h * g⁻¹ = (g * h * g⁻¹ * h⁻¹) * h := by group
 

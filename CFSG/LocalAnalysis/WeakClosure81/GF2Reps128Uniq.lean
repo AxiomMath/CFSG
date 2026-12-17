@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Lift
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Bound
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -9,25 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartTwo Subgroup
 open scoped commutatorElement
-
-theorem self_mem_conjSet {A : Type*} [Group A] (K N : Subgroup A) : K ∈ conjSet K N := by
-  refine ⟨1, N.one_mem, ?_⟩
-  ext x
-  simp
-
-theorem sup_mul_comm {G : Type*} [Group G] {A B D : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) (hB : ∀ b ∈ B, ∀ d ∈ D, b * d = d * b) :
-    ∀ x ∈ A ⊔ B, ∀ d ∈ D, x * d = d * x := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer (D : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro d hd
-      exact (hA a ha d hd).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro d hd
-      exact (hB b hb d hd).symm
-  intro x hx d hd
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) d hd).symm
 
 theorem map_conj_map_conj_of_mul_eq_one {W : Type} [CommGroup W] (K : Subgroup (MulAut W))
     {t : MulAut W} (ht2 : t * t = 1) :
@@ -52,7 +35,7 @@ theorem commSub_le_of_ne_of_ne (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mu
     (hKLt : K ≠ L.map (MulAut.conj t).toMonoidHom) : commSub U K ≤ fixV H := by
   by_contra hKU
   obtain ⟨-, hLH, hHY, hn, -, -⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have hHstab : H ≤ stabSub (fixV H) := hHY.trans hstab
   have ht2' : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2'
@@ -61,10 +44,10 @@ theorem commSub_le_of_ne_of_ne (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mu
   obtain ⟨hLtcomp, hLtH, -⟩ := conjSet_facts hL hH hLt
   have hKt : K.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := by
     obtain ⟨n, hn', rfl⟩ := hK
-    exact ⟨t * n, Y.mul_mem ht hn', CFSG.Quasithin.B19.map_conj_map_conj L _ _⟩
+    exact ⟨t * n, Y.mul_mem ht hn', Asc81c.Pf.map_conj_map_conj L _ _⟩
   obtain ⟨hKtcomp, hKtH, -⟩ := conjSet_facts hL hH hKt
   have hAK := sup_inf_trivMod_eq hL hH hU hK hKU
-  have hAL := sup_inf_trivMod_eq hL hH hU (self_mem_conjSet L Y) hLU
+  have hAL := sup_inf_trivMod_eq hL hH hU (UniquenessCase.PartTwo.s15_T7_mem_conjSet_self L Y) hLU
   have hKle := le_commutator_sup_conj hKcomp ht ht2'
     (not_commute_of_not_commSub_le hW hL hH ht hm hU hUt htU hK hKU)
   have hKtL : K.map (MulAut.conj t).toMonoidHom ≠ L := by
@@ -103,7 +86,7 @@ theorem commSub_le_of_ne_of_ne (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mu
   set U' := U.map (QuotientGroup.mk' C) with hU'
   set B' := autQuot B₀ C with hB'
   have hU's := map_mk_stable_irr hHstab hU
-  have hU'H : autQuot H C ≤ stabSub U' := B1.le_stabSub_of_invariant hU's.1
+  have hU'H : autQuot H C ≤ stabSub U' := Quasithin.le_stabSub_of_forall hU's.1
   have hU'ne : U' ≠ ⊥ := by
     intro h
     apply not_le_fixV_of_mem_irrSet hU
@@ -196,7 +179,7 @@ theorem commSub_le_of_ne_of_ne (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mu
     exact mem_autQuot.mpr ⟨_, hB₀t g.1 hg, rfl⟩
   have hτJ : ∀ J ∈ minStab B' U', τ ∈ stabSub J := fun J hJ =>
     mem_stabSub_of_rkIdx_lt hτB hJ
-      (lt_of_le_of_lt (rkIdx_fixV_quotHom_le (hstab ht)) (hm.trans_le (hrkJ J hJ)))
+      (lt_of_le_of_lt (Inputs1719.Thm13_10.rkIdx_fixV_zpowers_quotHom_le (hstab ht)) (hm.trans_le (hrkJ J hJ)))
   have hperm : ∀ m ∈ M, ∀ hmC : m ∈ stabSub C, ∀ J ∈ minStab B' U',
       J.map (quotHom C ⟨m, hmC⟩).toMonoidHom ∈ minStab B' U' := by
     intro m hm hmC J hJ

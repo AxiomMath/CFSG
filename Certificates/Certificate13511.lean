@@ -12,7 +12,6 @@ import Certificates.Kernel.B3S3.M11Facts
 import Certificates.Kernel.B3S3.M12Facts
 import Certificates.Kernel.B3S3.M22Facts
 import Certificates.Kernel.B3S3.M23Facts
-import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 

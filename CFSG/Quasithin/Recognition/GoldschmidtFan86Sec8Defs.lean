@@ -56,3 +56,14 @@ variable {L : ZLab Γ G} {α : V} (D : D10Set L α)
 end D10Set
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.D10Set
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} {L : ZLab Γ G} {α : V} (D : D10Set L α)
+
+public theorem y_zero (δ' : V) : D.y δ' 0 = L.z (D.delta 0) * L.z δ' := by
+  simp [D10Set.y]
+
+end CFSG.Quasithin.Fan86.D10Set

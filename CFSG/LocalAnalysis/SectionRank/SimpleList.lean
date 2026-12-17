@@ -116,15 +116,11 @@ theorem sqtk_simple_list_of_sporadic
       · obtain ⟨E, hE, k, hk, hcard⟩ := hw s hs hM
         exact not_isStronglyQuasithin_of_mulEquiv e hE hk hcard hSQT
 
-theorem layer_eq_top_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnonab : ∃ a b : S, a * b ≠ b * a) : layer S = ⊤ :=
-  CFSG.WholeGroup.layer_eq_top_of_isSimpleGroup hnonab
-
 theorem sqt_catalog_of_simple_section (hcent : OddKernelCentralization) (hcat : CatalogStepHyp)
     {X : Type} [Group X] [Finite X] (hX : IsSQTKCat X) (H : Subgroup X) (N : Subgroup H)
     [N.Normal] [IsSimpleGroup (H ⧸ N)] (hnonab : ∃ a b : H ⧸ N, a * b ≠ b * a) :
     IsStronglyQuasithin (H ⧸ N) ∧ Catalog (H ⧸ N) :=
   ⟨sqtk_semisimple_section_rank_of_catalog hcent hcat hX H N
-    (layer_eq_top_of_isSimpleGroup hnonab), hX.2 H N inferInstance⟩
+    (WholeGroup.layer_eq_top_of_isSimpleGroup hnonab), hX.2 H N inferInstance⟩
 
 end CFSG.SectionRank

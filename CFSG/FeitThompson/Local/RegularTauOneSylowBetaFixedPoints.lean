@@ -34,6 +34,10 @@ public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Foundations.NilpotentSubgroupNilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -65,19 +69,6 @@ theorem centralizer_coe_mul_coe (P Q : Subgroup G) :
     have h2 := (mem_centralizer_iff.1 hx.2) b hb
     rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
 
-theorem centralizer_coe_sup (P Q : Subgroup G) :
-    centralizer ((P ⊔ Q : Subgroup G) : Set G)
-      = centralizer (P : Set G) ⊓ centralizer (Q : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  refine le_antisymm (le_inf (Subgroup.centralizer_le Set.subset_union_left)
-    (Subgroup.centralizer_le Set.subset_union_right)) ?_
-  intro x hx
-  rw [Subgroup.mem_inf] at hx
-  refine mem_centralizer_iff.2 ?_
-  rintro y (hy | hy)
-  · exact (mem_centralizer_iff.1 hx.1) y hy
-  · exact (mem_centralizer_iff.1 hx.2) y hy
-
 theorem prime_dvd_natCard_of_natCard_eq_pow {Q : Subgroup G} {q e : ℕ}
     (hQcard : Nat.card ↥Q = q ^ e) (hQbot : Q ≠ ⊥) : q ∣ Nat.card ↥Q := by
   rcases Nat.eq_zero_or_pos e with rfl | he
@@ -101,7 +92,7 @@ theorem elementaryAbelianPRank_eq_of_le_of_natCard_eq_pow_factorization [Finite 
     (hcard : Nat.card ↥R = r ^ (Nat.card ↥M).factorization r) :
     elementaryAbelianPRank r ↥R = elementaryAbelianPRank r ↥M := by
   have h1 : Nat.card ↥(R.subgroupOf M) = r ^ (Nat.card ↥M).factorization r := by
-    rw [natCard_subgroupOf_of_le' hRM, hcard]
+    rw [natCard_subgroupOf hRM, hcard]
   have h2 := elementaryAbelianPRank_eq_of_natCard_eq_pow_factorization hr h1
   rwa [elementaryAbelianPRank_subgroupOf hr.one_lt hRM] at h2
 
@@ -113,7 +104,7 @@ theorem isSylowSubgroupOf_of_isSylowIn_sigmaCore [Finite G] [IsSimpleGroup G]
   have hrσ : r ∈ sigmaPrimes M := alphaPrimes_subset_sigmaPrimes hna hodd hsolv hM hrα
   have hfac := factorization_natCard_eq_of_isHallSubgroup
     (isHallSubgroup_subgroupOf_sigmaCore hna hodd hsolv hM) hr hrσ
-  rw [natCard_subgroupOf_of_le' (sigmaCore_le M)] at hfac
+  rw [natCard_subgroupOf (sigmaCore_le M)] at hfac
   exact ⟨hR.1.trans (sigmaCore_le M), by rw [hR.2, ← hfac]⟩
 
 theorem isCoatom_ge_eq_singleton_of_three_le_rank [Finite G] [IsSimpleGroup G]
@@ -176,7 +167,7 @@ theorem le_normalizer_of_isNilpotent_commutator [Finite G] {M Q : Subgroup G} {q
   have : Fact q.Prime := ⟨hq⟩
   have hc : Nat.card ↥(Q.subgroupOf ⁅M, M⁆)
       = q ^ (Nat.card ↥(⁅M, M⁆ : Subgroup G)).factorization q := by
-    rw [natCard_subgroupOf_of_le' hQC, hQcard]
+    rw [natCard_subgroupOf hQC, hQcard]
   have hchar : (Q.subgroupOf ⁅M, M⁆).Characteristic := by
     have h := sylow_characteristic_of_isNilpotent (Sylow.ofCard (Q.subgroupOf ⁅M, M⁆) hc)
     rwa [Sylow.coe_ofCard] at h
@@ -265,7 +256,7 @@ theorem FBG_regular_tau_one_sylow_beta_fixed_points
   rw [hAcoreOf, hAB] at hfix1 hfix2
   refine ⟨hαβ, hAB, by rw [← hAB]; exact hAne, hqβ, hfix1, ?_⟩
   rw [centralizer_coe_mul_coe]
-  rw [centralizer_coe_sup, inf_comm (centralizer (Q : Set G))] at hfix2
+  rw [centralizer_sup_eq_inf, inf_comm (centralizer (Q : Set G))] at hfix2
   exact hfix2
 
 end

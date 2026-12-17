@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Cfg2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Loc
 public import CFSG.Quasithin.Background.G2A5Iso
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -48,7 +49,7 @@ theorem e9_normalizer_le_of_E3 (h35 : Lemma1435) (h36 : A36ForSQTK) (hlist : SQT
   have hK₂G : conjSub s K₁ ≤ mcOf T := le_of_mem_cComp (conjSub_mem_cComp_of_mem hK₁ hsG)
   have hsup : imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) =
       imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁) := by
-    rw [hKz, q_image_sup hK₁G hK₂G]
+    rw [hKz, imageOTwoQuot_sup hK₁G hK₂G]
   obtain ⟨Eh, -, hloc⟩ := e9Local_of_config h35 S hred hshape'
   have hSyl := q_hatT_sylow S
   have hSyl₁ := q_isSylowTwoOf_inf_fst hF hSyl
@@ -79,7 +80,7 @@ theorem e9_normalizer_le_of_E3 (h35 : Lemma1435) (h36 : A36ForSQTK) (hlist : SQT
     fun A hHA hA r hr hd => e9_primes_of_solvable S hred hmax hshape' hHA hA r hr hd
   have hcard : Nat.card ↥(imageOTwoQuot (mcOf T) K₁) = 60 := by
     rw [← Nat.card_congr e1.toEquiv]
-    exact CFSG.Quasithin.A5Model.card_sl2_gf4
+    exact card_sl2_gf4
   have hL3 : ∀ P : Subgroup (OTwoQuot (mcOf T)),
       P ≤ imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) →
         IsPGroup 3 ↥P → Nat.card P ≤ 9 := by
@@ -88,7 +89,7 @@ theorem e9_normalizer_le_of_E3 (h35 : Lemma1435) (h36 : A36ForSQTK) (hlist : SQT
     rw [hsup, q_card_sup_pair hF, hcard]
     norm_num
   exact e9_normalizer_le_of_hat S hred h1 h2
-    (hloc.normalizer_le (e9_hX_of_eq_sup S hG) hHU hNs hr hL3 (q_image_mono h1) (q_image_mono h2))
+    (hloc.normalizer_le (e9_hX_of_eq_sup S hG) hHU hNs hr hL3 (imageOTwoQuot_mono h1) (imageOTwoQuot_mono h2))
 
 end Normalizer
 

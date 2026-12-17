@@ -14,23 +14,13 @@ theorem braid_check : ∀ i j : Fin 6,
     pwL (mulL (reflL i) (reflL j)) (braidLength (Tag.E6.cartan i j * Tag.E6.cartan j i)) = idL := by
   decide +kernel
 
-theorem coxeterOrder_eq_braidLength' (c : ℤ) : TauCeti.coxeterOrder c = braidLength c := by
-  unfold braidLength
-  split_ifs with h₀ h₁ h₂ h₃ h₄
-  · rw [h₀, TauCeti.coxeterOrder_zero]
-  · rw [h₁, TauCeti.coxeterOrder_one]
-  · rw [h₂, TauCeti.coxeterOrder_two]
-  · rw [h₃, TauCeti.coxeterOrder_three]
-  · rw [h₄, TauCeti.coxeterOrder_four]
-  · exact TauCeti.coxeterOrder_eq_zero_iff.2 (by simp [h₀, h₁, h₂, h₃, h₄])
-
 theorem isLiftable_reflGL :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.E6)).IsLiftable
       fun i : Fin Tag.E6.rank => reflGL i := by
   intro i j
   have hM : (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.E6)) i j =
       braidLength (Tag.E6.cartan i j * Tag.E6.cartan j i) := by
-    rw [← coxeterOrder_eq_braidLength']
+    rw [← CFSG.LieType.Chevalley.RootWalk.coxeterOrder_eq_braidLength]
     simp [CFSG.LieType.RootSystem.coxeterMatrix]
   rw [hM]
   apply Units.ext
@@ -155,7 +145,7 @@ theorem rootRankQ_image (i : Fin 6) (C : Set (Fin 6 → ℤ)) :
     exact (rootReflQ_cast i α).symm
   have hspan : ∀ X : Set (Fin 6 → ℚ), Submodule.span ℚ (L '' X) =
       (Submodule.span ℚ X).map (L : (Fin 6 → ℚ) →ₗ[ℚ] (Fin 6 → ℚ)) := fun X => by
-    rw [Submodule.map_span, LinearEquiv.coe_coe]
+    rw [Submodule.map_span, LinearEquiv.coe_toLinearMap]
   unfold rootRankQ
   rw [hset, hspan, LinearEquiv.finrank_map_eq]
 
@@ -221,18 +211,6 @@ theorem rootGood_image {g : GL6} (hg : g ∈ W3) {F : Set (Fin 6 → ZMod 3)} (h
       exact hx.1 F hF
   exact (key g hg).1 F h
 
-theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] (f : G →* H) {p : ℕ}
-    {E : Subgroup G} (h : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    apply Subtype.ext
-    change f x * f y = f y * f x
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (h.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, h.2 x hx, map_one]
-
 theorem fixVec_conj (c : GL6) (R : Subgroup GL6) :
     fixVec (R.map (MulAut.conj c).toMonoidHom) =
       (fun v => Matrix.mulVec (c : Matrix (Fin 6) (Fin 6) (ZMod 3)) v) '' fixVec R := by
@@ -277,7 +255,7 @@ theorem x2e6WeylCore_of_checks
     intro R hRW hA r hr
     have hp : IsPGroup 3 R := IsPGroup.of_card hr
     obtain ⟨g, hgW, hg⟩ := exists_conj_le_qSub hq hRW hp
-    refine ⟨g, hgW, ?_, isElemAbelian_map' _ hA, ?_⟩
+    refine ⟨g, hgW, ?_, HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hA, ?_⟩
     · rintro _ ⟨x, hx, rfl⟩
       have e : (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by
         simp

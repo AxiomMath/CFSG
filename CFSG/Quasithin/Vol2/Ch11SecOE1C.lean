@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE1B
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 
 public section
@@ -37,10 +38,6 @@ theorem conjClosure_conjClosure_of_le {I T M : Subgroup G} (hTM : T ≤ M) :
       exact inv_mem hx
   · exact conjClosure_mono (le_conjClosure I T) le_rfl
 
-theorem conj_mem_centralizer {X : Subgroup G} {m z : G} (hm : m ∈ normalizer (X : Set G))
-    (hz : z ∈ centralizer (X : Set G)) : m * z * m⁻¹ ∈ centralizer (X : Set G) :=
-  (mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer X hm) z).mp hz
-
 end OE1
 
 theorem tmpL6_3_2_2_four_of (h322 : Ch10.TmpL6_3_2_2_two) : TmpL6_3_2_2_four := by
@@ -66,7 +63,7 @@ theorem tmpL6_3_2_2_four_of (h322 : Ch10.TmpL6_3_2_2_two) : TmpL6_3_2_2_four := 
   have hcl : ∀ Y : Subgroup G, Y ≤ fsuVM T L I →
       conjClosure (Y ⊓ centralizer (fsuL0 T L : Set G)) (fsuM T L) ≤ fsuCVM T L I := by
     intro Y hY
-    refine conjClosure_le fun m hm z hz => ⟨?_, OE1.conj_mem_centralizer hm hz.2⟩
+    refine conjClosure_le fun m hm z hz => ⟨?_, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hm hz.2⟩
     exact (mem_normalizer_iff.mp (le_normalizer_conjClosure (fsuV T I) (fsuM T L) hm) z).mp
       (hY hz.1)
   have hIV : I ≤ fsuV T I := le_conjClosure I T

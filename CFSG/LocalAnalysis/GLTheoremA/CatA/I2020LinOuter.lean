@@ -15,6 +15,8 @@ public import CFSG.GroupTheory.CyclicSubgroup.PowerCriterion
 public import CFSG.Algebra.FiniteFieldFrobeniusPower
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutFieldAutCommutator
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -126,7 +128,7 @@ private theorem ordProj_card_projectiveSL_eq_of_card_eq_pow {F₀ F : Type} [Fie
         have : 1 < Nat.card K := Finite.one_lt_card
         exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by omega) this)))]
     have hodd : ordProj[2] (Nat.card K ^ (n * (n - 1) / 2)) = 1 :=
-      ordProj_two_eq_one_of_odd hKodd.pow
+      ordProj_two_of_odd hKodd.pow
     rw [hodd, one_mul, ordProj_two_prod]
     exact fun j hj => Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by
       have h2 : 2 ≤ j := (Finset.mem_Icc.mp hj).1; omega) Finite.one_lt_card)
@@ -229,7 +231,7 @@ theorem i2020LinOuter : I2020LinOuter := by
     change IsSimpleGroup ↥(J₀.map γ.toMonoidHom)
     exact (J₀.equivMapOfInjective γ.toMonoidHom γ.injective).symm.isSimpleGroup
   have hZ : Subgroup.center (projectiveSL n F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn
   have : (linearAutGroup n F).Normal := linearAutGroup_normal_of_three_le hn
   have : ((MulAut.conj : projectiveSL n F →* MulAut (projectiveSL n F)).range).Normal :=
     CFSG.Fischer.innerAut_normal
@@ -295,7 +297,7 @@ theorem i2020LinOuter : I2020LinOuter := by
   have hsn : IsSubnormal J J₁ := by
     have h1 := hJ.2.1.inf_of_le hJ₁C
     rwa [inf_eq_left.2 hJle] at h1
-  have hJne : J ≠ ⊥ := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ
+  have hJne : J ≠ ⊥ := GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ
   have hJeq : J = J₁ := (hsn.eq_bot_or_eq_of_isSimpleGroup hJ₁s).resolve_left hJne
   rw [hJeq]
   have hJ₁card : Nat.card J₁ = Nat.card J₀ := Subgroup.card_map_of_injective γ.injective

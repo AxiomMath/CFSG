@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5HypII
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Elem
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -26,7 +30,7 @@ variable {A R T : Subgroup G} {g : G}
 
 omit [Finite G] in
 theorem tight (h : Overlap A R g T) : TightlyEmbedded (centralizer (A : Set G)) :=
-  tightlyEmbedded_centralizer h.standard
+  standardComponentIsStandard.tightlyEmbedded_centralizer h.standard
 
 omit [Finite G] in
 theorem not_mem_K (h : Overlap A R g T) :
@@ -42,7 +46,7 @@ theorem sylowK (h : Overlap A R g T) :
   exact h.sylow
 
 theorem inf_eq_bot (h : Overlap A R g T) : R ⊓ T = ⊥ := by
-  refine two_subgroup_of_odd_eq_bot _ _ (h.sylowR.isPGroup.to_inf_left) (h.tight.2 g h.not_mem_K)
+  refine two_in_odd_eq_bot _ _ (h.sylowR.isPGroup.to_inf_left) (h.tight.2 g h.not_mem_K)
     (inf_le_inf h.sylowR.le (h.sylow.le.trans inf_le_left))
 
 theorem inf_normalizer_eq (h : Overlap A R g T) :
@@ -72,7 +76,7 @@ theorem card_lt (h : Overlap A R g T)
 
 theorem one_lt_pRank_rightConjugate {K : Subgroup G} (hm : 1 < Open.pRank 2 K) (g : G) :
     1 < Open.pRank 2 (rightConjugate K g) := by
-  obtain ⟨E, hEK, hE, hE4⟩ := Asc76X.exists_fourGroup_le hm
+  obtain ⟨E, hEK, hE, hE4⟩ := AS76b.exists_elemAbelian_four hm
   exact Asc76X.one_lt_pRank_of_fourGroup (rightConjugate_le_rightConjugate hEK g)
     (Asc76X.isElemAbelian_rightConjugate hE g) (by rw [rightConjugate_card, hE4])
 
@@ -86,7 +90,7 @@ theorem lemma22_hyps (h : Overlap A R g T) (hm : 1 < Open.pRank 2 (centralizer (
       (Nat.card (centralizer (A : Set G))).factorization 2 =
         (Nat.card (rightConjugate (centralizer (A : Set G)) g)).factorization 2 ∧
       1 < Open.pRank 2 (rightConjugate (centralizer (A : Set G)) g) :=
-  ⟨h.tight, tightlyEmbedded_rightConjugate h.tight g, h.tight.2 g h.not_mem_K,
+  ⟨h.tight, CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj h.tight g, h.tight.2 g h.not_mem_K,
     by rw [rightConjugate_card], one_lt_pRank_rightConjugate hm g⟩
 
 include h22 in
@@ -139,7 +143,7 @@ theorem four_le_card_omegaOne (h : Overlap A R g T)
   by_contra hlt
   apply h.not_isCyclic h22 hm hRd hnot
   refine isCyclic_of_pRank_le_one h.sylow.isPGroup hTc fun hr => hlt ?_
-  obtain ⟨E, hET, hE, hE4⟩ := Asc76X.exists_fourGroup_le hr
+  obtain ⟨E, hET, hE, hE4⟩ := AS76b.exists_elemAbelian_four hr
   rw [← hE4]
   exact card_le_of_le fun x hx => mem_omegaOne (hET hx) (hE.2 x hx)
 

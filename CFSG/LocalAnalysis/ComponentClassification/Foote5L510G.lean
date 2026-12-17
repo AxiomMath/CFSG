@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -69,38 +73,38 @@ theorem R_le_jeSub5
       exact one_mem _
     have hcz : ∀ q ∈ E ⊓ Q, ∀ y ∈ zpowers e', q * y = y * q := by
       intro q hq y hy
-      rcases eq_one_or_eq_of_mem_zpowers_sq he'2 hy with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self he'2 hy with rfl | rfl
       · rw [mul_one, one_mul]
       · exact (he'Q q hq).symm
     have hdisj : E ⊓ Q ⊓ zpowers e' = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
-      rcases eq_one_or_eq_of_mem_zpowers_sq he'2 (mem_inf.mp hy).2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self he'2 (mem_inf.mp hy).2 with rfl | rfl
       · exact one_mem _
       · exact absurd (hinnQR y (mem_inf.mp (mem_inf.mp hy).1).2) he'inn
     have hXcard : Nat.card ↥(E ⊓ Q ⊔ zpowers e') = 8 := by
       rw [card_sup_eq_mul_of_disjoint_of_le_normalizer (E ⊓ Q) (zpowers e')
-        (le_normalizer_of_commute hcz) (disjoint_iff.mpr hdisj), hEQ4, Nat.card_zpowers, he'o]
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcz) (disjoint_iff.mpr hdisj), hEQ4, Nat.card_zpowers, he'o]
     have hXS : E ⊓ Q ⊔ zpowers e' ≤ S := sup_le (inf_le_left.trans hES) (zpowers_le.mpr he'S)
     have hXsq : ∀ x ∈ E ⊓ Q ⊔ zpowers e', x * x = 1 :=
       fun x hx => sq_eq_one_of_mem_sup (fun e he => hEsq e (mem_inf.mp he).1)
         (fun y hy => by
-          rcases eq_one_or_eq_of_mem_zpowers_sq he'2 hy with rfl | rfl
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self he'2 hy with rfl | rfl
           · exact one_mul 1
           · exact he'2) hcz hx
     have hXc : ∀ x ∈ E ⊓ Q ⊔ zpowers e', ∀ r ∈ S ⊓ L, x * r = r * x := by
       intro x hx r hr
-      obtain ⟨q, hq, y, hy, rfl⟩ := exists_mul_of_mem_sup_commute hcz hx
+      obtain ⟨q, hq, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hcz hx
       have hyr : y * r = r * y := by
-        rcases eq_one_or_eq_of_mem_zpowers_sq he'2 hy with rfl | rfl
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self he'2 hy with rfl | rfl
         · rw [mul_one, one_mul]
         · exact he'R r hr
       rw [mul_assoc, hyr, ← mul_assoc, h.commute_Q_R (mem_inf.mp hq).2 hr, mul_assoc]
     have hXR : (E ⊓ Q ⊔ zpowers e') ⊓ (S ⊓ L) = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      obtain ⟨q, hq, y, hy, hqy⟩ := exists_mul_of_mem_sup_commute hcz (mem_inf.mp hx).1
-      rcases eq_one_or_eq_of_mem_zpowers_sq he'2 hy with hy1 | hye
+      obtain ⟨q, hq, y, hy, hqy⟩ := exists_mul_of_mem_sup_of_comm hcz (mem_inf.mp hx).1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self he'2 hy with hy1 | hye
       · rw [hy1, mul_one] at hqy
         have h4 : q ∈ Q ⊓ L := mem_inf.mpr ⟨(mem_inf.mp hq).2,
           (mem_inf.mp (hqy ▸ (mem_inf.mp hx).2 : q ∈ S ⊓ L)).2⟩
@@ -131,7 +135,7 @@ theorem card_T_of_lemmas
   set S₁ := T ⊓ normalizer (S : Set G) with hS₁
   have hS₁le := h.card_normalizer_le_of_R_le ε hD hna hQ hCt (H := S) inf_le_left le_rfl
   have hSS₁ : S ≤ S₁ := le_inf h.ST le_normalizer
-  obtain ⟨u, huT, huS, huN⟩ := exists_mem_normalizer_not_mem_of_lt hT hST
+  obtain ⟨u, huT, huS, huN⟩ := exists_mem_normalizer_of_lt hT hST
   have hS₁ge : 2 * Nat.card S ≤ Nat.card S₁ := by
     obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hSS₁
     have hlt : Nat.card S < Nat.card S₁ := by
@@ -198,7 +202,7 @@ theorem card_T_of_lemmas
     refine lt_of_le_of_ne (card_le_of_le le_sup_left) fun h2 => hxS₁ ?_
     have h3 := eq_of_le_of_card_ge (le_sup_left : S₁ ≤ S₁ ⊔ zpowers x) h2.ge
     rw [h3]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   have h2 := card_le_of_le hle
   omega
 

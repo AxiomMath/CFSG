@@ -25,6 +25,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models_2
 
 public section
 
@@ -32,17 +34,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open CFSG CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (projSL projSU)
-
-theorem card_scalars_dvd_three {K : Type} [Field K] [Finite K] {p f : ℕ}
-    {H : Subgroup (GL (Fin 3) K)}
-    (hH : (Nat.card K = p ^ f ∧ H = StatedSL 3 K) ∨
-      (Nat.card K = (p ^ f) ^ 2 ∧ H = StatedSU 3 (p ^ f) K)) :
-    Nat.card ((StatedScalars (Fin 3) K).subgroupOf H) ∣ 3 :=
-  SectionRank.OddCover.card_scalars_dvd (by norm_num) H fun x c hc => by
-    have hdet := SectionRank.OddCover.det_eq_one_of_linUni hH x.1.2
-    rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-    exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
 
 theorem nonempty_mulEquiv_of_odd_splitting {X H : Type} [Group X] [Finite X]
     [Group.IsPerfect X] [Group H] [Finite H] {D : Subgroup H} [D.Normal]
@@ -78,15 +69,6 @@ theorem sq_mod_three_ne_two (p : ℕ) : p ^ 2 % 3 ≠ 2 := by
   have h := Nat.mod_lt p (show 0 < 3 by norm_num)
   interval_cases (p % 3) <;> norm_num
 
-theorem false_of_isQuasisimple_projSU_three_two {X : Type} [Group X] (hq : IsQuasisimple X)
-    (f : X ⧸ Subgroup.center X ≃* projSU 3 2 1) : False := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  have := Sec13.isSolvable_projSU_two
-  have hsolv : Group.IsSolvable (X ⧸ Subgroup.center X) :=
-    Group.isSolvable_of_surjective (f := f.symm.toMonoidHom) f.symm.surjective
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv x y)
-
 theorem statedSL_three_exists_section {K : Type} [Field K] [Finite K] (hK : 5 ≤ Nat.card K)
     {E : Type} [Group E] {π : E →* StatedSL 3 K} (hπ : Function.Surjective π)
     (hcen : π.ker ≤ Subgroup.center E) : ∃ s : StatedSL 3 K →* E, ∀ g, π (s g) = g := by
@@ -113,7 +95,7 @@ theorem isSLThreeEpsAt_of_linear {X : Type} [Group X] [Finite X] [Group.IsPerfec
   have hK : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e (by omega)
   have e' : X ⧸ Subgroup.center X ≃* StatedProj (StatedSL 3 (GaloisField p e)) :=
     f.trans ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL 3 _))).symm
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 _))).symm
   have hsplit : ∀ (E : Type) [Group E] [Finite E] (π : E →* StatedSL 3 (GaloisField p e)),
       Function.Surjective π → π.ker ≤ Subgroup.center E → Odd (Nat.card π.ker) →
       ∃ s : StatedSL 3 (GaloisField p e) →* E, ∀ g, π (s g) = g := by
@@ -129,7 +111,7 @@ theorem isSLThreeEpsAt_of_linear {X : Type} [Group X] [Finite X] [Group.IsPerfec
       rw [hK]
       exact hp5.trans (Nat.le_self_pow (by omega) p)
   obtain ⟨φ⟩ := nonempty_mulEquiv_of_odd_splitting hodd hZ e'
-    (card_scalars_dvd_three (Or.inl ⟨hK, rfl⟩)) hsplit
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (Or.inl ⟨hK, rfl⟩)) hsplit
   exact ⟨GaloisField p e, inferInstance, inferInstance, Or.inl ⟨hK, ⟨φ⟩⟩⟩
 
 theorem isSLThreeEpsAt_of_unitary {X : Type} [Group X] [Finite X] [Group.IsPerfect X]
@@ -171,7 +153,7 @@ theorem isSLThreeEpsAt_of_unitary {X : Type} [Group X] [Finite X] [Group.IsPerfe
         exact ⟨s, fun g => DFunLike.congr_fun hs g⟩
       exact hsplitq (p ^ 1) (pow_one p)
   obtain ⟨φ⟩ := nonempty_mulEquiv_of_odd_splitting hodd hZ e'
-    (card_scalars_dvd_three (Or.inr ⟨hK, rfl⟩)) hsplit
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (Or.inr ⟨hK, rfl⟩)) hsplit
   exact ⟨GaloisField p (2 * e), inferInstance, inferInstance, Or.inr ⟨hK, ⟨φ⟩⟩⟩
 
 theorem coverSLThree46 : CoverSLThree46 := by

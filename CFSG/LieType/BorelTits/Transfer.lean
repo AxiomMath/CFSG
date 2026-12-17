@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,11 +26,6 @@ theorem le_of_isPGroup_of_coprime_index [Finite Γ] {p : ℕ} [Y.Normal]
       (orderOf_dvd_of_pow_eq_one hpow)
   rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at hord
   exact hord
-
-theorem coe_mem_normalizer_map_subtype {H : Subgroup Y} {x : Y}
-    (hx : x ∈ Subgroup.normalizer (H : Set Y)) :
-    (x : Γ) ∈ Subgroup.normalizer ((H.map Y.subtype : Subgroup Γ) : Set Γ) :=
-  Subgroup.le_normalizer_map Y.subtype (Subgroup.mem_map_of_mem _ hx)
 
 theorem map_conjNormal_le [Y.Normal] {V : Subgroup Y} {x : Γ}
     (hx : x ∈ Subgroup.normalizer ((V.map Y.subtype : Subgroup Γ) : Set Γ)) :
@@ -91,7 +87,7 @@ theorem pCoreOf_normalizer_le_subgroupOf [Finite Γ] {p : ℕ} [Fact p.Prime] [Y
     simpa [mul_assoc] using this
   have hQ₁'N : Q₁' ≤ Subgroup.normalizer ((V.map Y.subtype : Subgroup Γ) : Set Γ) := by
     rintro _ ⟨q, hq, rfl⟩
-    exact coe_mem_normalizer_map_subtype (hQ₁M hq)
+    exact coe_mem_normalizer_map (hQ₁M hq)
   have hQ₁'core : Q₁' ≤ pCoreOf p P :=
     (le_pCoreOf_of_le_normalizer p hQ₁'N hnorm hQ₁p).trans hcore
   set C := (pCoreOf p P).subgroupOf Y with hC
@@ -114,7 +110,7 @@ theorem pCoreOf_normalizer_le_subgroupOf [Finite Γ] {p : ℕ} [Fact p.Prime] [Y
 theorem normalizer_le_subgroupOf {V : Subgroup Y} {P : Subgroup Γ}
     (hN : Subgroup.normalizer ((V.map Y.subtype : Subgroup Γ) : Set Γ) ≤ P) :
     Subgroup.normalizer (V : Set Y) ≤ P.subgroupOf Y := fun _ hx =>
-  Subgroup.mem_subgroupOf.mpr (hN (coe_mem_normalizer_map_subtype hx))
+  Subgroup.mem_subgroupOf.mpr (hN (coe_mem_normalizer_map hx))
 
 theorem Holds.of_normal_of_coprime_index [Finite Γ] {p : ℕ} [Fact p.Prime] [Y.Normal]
     (hY : Nat.Coprime Y.index p) (h : Holds Γ p) : Holds Y p := by
@@ -145,7 +141,7 @@ theorem Holds.of_normal_of_coprime_index [Finite Γ] {p : ℕ} [Fact p.Prime] [Y
   · intro x hx
     rw [Subgroup.mem_subgroupOf]
     apply hS
-    have := coe_mem_normalizer_map_subtype hx
+    have := coe_mem_normalizer_map hx
     rwa [hS₀] at this
 
 theorem conclusion_of_normal_of_index_eq [Finite Γ] {p : ℕ} [Fact p.Prime] [Y.Normal]

@@ -139,14 +139,6 @@ theorem sec73b_core {H : Type*} [Group H] (A L F : Subgroup H) {t : H}
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem s73b_bar_mono [(Q.subgroupOf M).Normal] {S T : Subgroup G} (hST : S ≤ T) :
-    bar M Q S ≤ bar M Q T := by
-  intro x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  exact Subgroup.mem_map.mpr
-    ⟨y, Subgroup.mem_subgroupOf.mpr (hST (Subgroup.mem_subgroupOf.mp hy)), rfl⟩
-
-omit [Finite G] in
 theorem s73b_mk_eq_one [(Q.subgroupOf M).Normal] {y : G} (hy : y ∈ M) (hyQ : y ∈ Q) :
     QuotientGroup.mk' (Q.subgroupOf M) (⟨y, hy⟩ : M) = 1 := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -204,18 +196,6 @@ theorem s73b_isConj_iff [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {σ y : G}
     apply s73b_mk_eq_of_mem
     have hxM : g * σ * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg hσ) (M.inv_mem hg)
     simpa [Subgroup.coe_mul, Subgroup.coe_inv] using s73b_inv_mul_mem hc hxM hq
-
-omit [Finite G] in
-theorem s73b_mem_normalizer_bar [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
-    (γ : M) (hγ : (γ : G) ∈ Subgroup.normalizer (S : Set G)) :
-    QuotientGroup.mk' (Q.subgroupOf M) γ ∈
-      Subgroup.normalizer ((bar M Q S : Subgroup (Mbar M Q)) : Set (Mbar M Q)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-  rw [← map_inv, ← map_mul, ← map_mul, Tim37.mk_mem_bar_iff' hQS, Tim37.mk_mem_bar_iff' hQS]
-  have h1 := Subgroup.mem_normalizer_iff.mp hγ (y : G)
-  simpa [Subgroup.coe_mul, Subgroup.coe_inv] using h1
 
 omit [Finite G] in
 theorem s73b_mem_normalizer_of_bar [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
@@ -300,9 +280,9 @@ theorem stroth73b_of_72 (h72 : Stroth72Statement) (h73a : Stroth73aStatement)
     (Tim37.mk_mem_bar_iff' hQZ0 ⟨t, htM⟩).mpr htZ0
   have ht1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨t, htM⟩ : M) ≠ 1 :=
     s73b_mk_ne_one htM htQ
-  have hAL : bar M Q Z0 ≤ bar M Q (LB M Q B) := s73b_bar_mono hZ0L
+  have hAL : bar M Q Z0 ≤ bar M Q (LB M Q B) := Smith81.Smith23E1.B8.bar_mono_le hZ0L
   have hFL : bar M Q (Fgen M Q (LB M Q B) Z0) ≤ bar M Q (LB M Q B) :=
-    s73b_bar_mono (Fgen_le M Q (LB M Q B) Z0)
+    Smith81.Smith23E1.B8.bar_mono_le (Fgen_le M Q (LB M Q B) Z0)
   have hLab : ∀ x ∈ bar M Q (LB M Q B), ∀ y ∈ bar M Q (LB M Q B), x * y = y * x :=
     fun x hx y hy => congrArg Subtype.val
       (hc.isElemAbelian_bar_LB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -368,7 +348,7 @@ theorem stroth73b_of_72 (h72 : Stroth72Statement) (h73a : Stroth73aStatement)
     have hγ : (γ : G) ∈ Subgroup.normalizer (Z0 : Set G) :=
       Z0_normalizes_of_ZV h73a hZV G M Q Z B hc n t hs hno Z0 hZ0 (γ : G) γ.2 (σ : G) hσZ hσQ
         (by simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hgA)
-    exact s73b_mem_normalizer_bar hQZ0 γ hγ
+    exact mk_mem_normalizer_bar_of_normalizer hQZ0 γ hγ
   have hConjc : ∀ s ∈ bar M Q Z0, ∀ x ∈ bar M Q (LB M Q B), IsConj s x →
       ∃ h ∈ Subgroup.normalizer ((bar M Q (LB M Q B) : Subgroup (Mbar M Q)) : Set (Mbar M Q)),
         h * s * h⁻¹ = x := by
@@ -384,7 +364,7 @@ theorem stroth73b_of_72 (h72 : Stroth72Statement) (h73a : Stroth73aStatement)
       · exact hNC4 G M Q Z B hc n t hs hom Z0 hZ0 (σ : G) hσZ (y : G) hyL hcm
       · exact hNC G M Q Z B hc n t hs hom Z0 hZ0 (σ : G) hσZ (y : G) hyL hcm
     refine ⟨QuotientGroup.mk' (Q.subgroupOf M) (⟨ν, hνM⟩ : M),
-      s73b_mem_normalizer_bar hQL ⟨ν, hνM⟩ hνN, ?_⟩
+      mk_mem_normalizer_bar_of_normalizer hQL ⟨ν, hνM⟩ hνN, ?_⟩
     rw [← map_inv, ← map_mul, ← map_mul]
     apply s73b_mk_eq_of_mem
     have hxM : (ν : G) * (σ : G) * (ν : G)⁻¹ ∈ M := M.mul_mem (M.mul_mem hνM σ.2) (M.inv_mem hνM)

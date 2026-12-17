@@ -37,14 +37,8 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Chev2GlueHolds
 import CFSG.LocalAnalysis.UniquenessCase.UC22K108BigRow
@@ -52,7 +46,6 @@ import CFSG.Milestones.ASVolI.I2
 import CFSG.RankThree.PartOne.FOCD.LyFive
 import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -72,7 +65,6 @@ import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
 import CFSG.LinearAlgebra.SelfAdjointRankFactorization
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
 import CFSG.RankThree.Native.LyCertifiedOrder
-import CFSG.RankThree.Native.LySeedCheckBase
 import CFSG.RankThree.Native.LySeedOperatorBase
 import CFSG.RankThree.PartOne.Census3.Assembly
 import CFSG.RankThree.PartOne.FOCD.CycSylow
@@ -85,6 +77,10 @@ import CFSG.RankThree.PartOne.S11c.LyPlaneCore
 import CFSG.RankThree.PartOne.S11d.PSLDescent
 import CFSG.Sporadic.Schreier.LyFixedSet
 import Certificates.Certificate8160
+public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -122,17 +118,6 @@ theorem chev2star_mem_of_isPGroup_outer {Y : Type} [Group Y] {K : Subgroup Y} [K
   rw [hcent, Subgroup.mem_bot, inv_mul_eq_one] at hmem
   rw [← hmem]
   exact c.2
-
-theorem chev2star_ne_top_of_dvd_card {S : Type} [Group S] {p : ℕ} {B N : Subgroup S}
-    (hBN : IsSplitBNPair p B N) (hp : p ∣ Nat.card S) : B ≠ ⊤ := by
-  rintro rfl
-  obtain ⟨U, -, -, -, hUi, hUN, -, hsat⟩ := hBN.split
-  have hconj : ∀ g : S, CFSG.conjugate (⊤ : Subgroup S) g = ⊤ := fun g =>
-    Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective
-  simp only [hconj, iInf_top, top_inf_eq] at hsat
-  rw [← hsat, inf_top_eq] at hUN
-  rw [hUN, Subgroup.index_bot] at hUi
-  exact hUi hp
 
 theorem chev2star_isSylowOf_sup {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
     {P K E : Subgroup Y} [K.Normal] (hP : IsSylowOf p P K) (hE : ¬ p ∣ Nat.card E) :
@@ -181,7 +166,7 @@ theorem chev2StarGen_holds : Chev2StarGen := by
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
     have hEQ : Permutes (Eb.subgroupOf Kb) (Q : Subgroup ↥Kb) := by
       rw [hQ']
-      exact CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hEK inf_le_right
+      exact subgroupOf_mul_comm hEK inf_le_right
         (CFSG.GroupTheory.permutes_inf_of_le hEK hperm)
     rcases le_normalizer_or_fermat_of_splitBN hBN Q hr (by omega) hEcard hEQ with h | ⟨k, hk⟩
     · have h1 := Subgroup.map_mono (f := Kb.subtype) h

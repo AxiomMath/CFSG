@@ -37,20 +37,6 @@ theorem perm5_sq_eq_one_of_sign_one {σ : Perm (Fin 5)} (hs : Perm.sign σ = 1)
     decide +kernel
   exact key σ hs h8
 
-theorem perm5_pow_eight_of_two_power {σ : Perm (Fin 5)} {k : ℕ} (h : σ ^ 2 ^ k = 1) :
-    σ ^ 8 = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  have h120 : orderOf σ ∣ 120 := by
-    have := orderOf_dvd_natCard σ
-    rwa [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at this
-  rw [hj] at h120
-  have hj3 : j ≤ 3 := by
-    by_contra hlt
-    have h16 : 2 ^ 4 ∣ 120 := (pow_dvd_pow 2 (by omega)).trans h120
-    norm_num at h16
-  rw [← orderOf_dvd_iff_pow_eq_one, hj]
-  exact pow_dvd_pow 2 hj3
-
 theorem card_centralizer_swap (x y : Fin 5) (hxy : x ≠ y) :
     Nat.card (Subgroup.centralizer ({swap x y} : Set (Perm (Fin 5)))) = 12 := by
   classical

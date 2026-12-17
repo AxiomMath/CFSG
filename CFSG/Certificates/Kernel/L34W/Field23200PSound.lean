@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L34W.Field23200P
 public import CFSG.Certificates.Kernel.L34W.Field23200Sound
 public import CFSG.Certificates.Kernel.L34W.Tab42Sound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -17,7 +18,7 @@ theorem fieldP_eq {T G : ℕ → ℕ} {R : ℕ} (hG : GensG G) (hr2 : r₂T = un
   unfold fieldK fieldP
   refine congrArg (CFSG.KC.Mono.allR 0 64) (funext fun k => ?_)
   obtain ⟨ct, et⟩ := tgK_eq hG k
-  rw [strictB_eq23200, et, hr2, comp_unpack' ct hR, comp_unpack' hR ct,
+  rw [PackFld.strictB_eqP, et, hr2, KD.LQT.HO.comp_unp ct hR, KD.LQT.HO.comp_unp hR ct,
     beq_unpack (CFSG.KC.BfsPin.canonK_pcomp ct hR) (CFSG.KC.BfsPin.canonK_pcomp hR ct)]
 
 theorem fieldK_of_fieldP {T G : ℕ → ℕ} {R : ℕ} (hG : GensG G) (hr2 : r₂T = unpack 42 6 R)

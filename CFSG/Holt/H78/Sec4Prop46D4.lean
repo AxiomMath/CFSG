@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Holt.H78.Sec4Prop46D3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -595,7 +598,7 @@ theorem not_parallel (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) {β'
     fun g hg => (Subgroup.mem_centralizer_iff.mp (hU.1 hg).1.1 v (Subgroup.mem_zpowers v)).symm
   obtain ⟨W, hUW, hW, -, x, hxW, hx2, hxv, hxc⟩ :=
     hS.exists_sylow_centralizer_mul hU.2.1 h3 hv2 hvU hw hwv hwU
-      (zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq]; exact hv2))
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact hv2))
       (Subgroup.mem_zpowers v) (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hvU))
   have hxbar : restrictCentralizer Ω U ⟨x, Subgroup.centralizer_le hUW hxW⟩ =
       restrictCentralizer Ω U ⟨v, hvU⟩ :=
@@ -686,7 +689,7 @@ theorem not_parallel (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P) {β'
       have h2 := congrFun heq i
       simp only [psiHom, MonoidHom.pi_apply, Pi.mul_apply, Pi.one_apply] at h1 h2
       rw [h2, h1]
-    exact Subtype.ext (eq_one_of_pow_two_pow_eq_one_of_mem odd_card_jOddCore hk
+    exact Subtype.ext (eq_one_of_mem_odd odd_card_jOddCore hk
       (by rw [← Subgroup.coe_pow, hēn, Subgroup.coe_one]))
   have hfixē : ∀ ω : fixSet Ω U, DK.coord ω k = DK.coord a k → e • (ω : Ω) = ω :=
     fun ω hω => congrArg Subtype.val (DK.smul_eq_of_rho_eq h24 hēS hēē fun i => by
@@ -765,7 +768,7 @@ theorem exists_w₂ (hT : ¬ Odd (Nat.card (twoPointKernel G Ω α H.β₁))) :
     ∃ w₂ ∈ longInv G Ω, w₂ * v ∈ longInv G Ω ∧ w₂ ∈ Subgroup.normalizer (H.VΔ : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set w := H.X₀.w
-  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, sq]; exact mul_self_eq_one_of_mem_longInv H.X₀.w_mem.1)
   have hwΔ : w • holtDelta G Ω α H.β₁ = holtDelta G Ω α H.β₁ := by
     have := stabilizer_pair_le (G := G) α H.X₀.β H.X₀.w_mem_pair

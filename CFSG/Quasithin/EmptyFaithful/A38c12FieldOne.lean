@@ -106,7 +106,7 @@ theorem e22_cases_full' (hA : ArithAll) {H T M' K₂ : Subgroup G} {c : ℕ} (hp
     · have h4 : n = 1 := hF1 n (Or.inr (Or.inr ⟨hn1', hshape, hdiag, hB⟩))
       subst h4
       left
-      exact ⟨hshape.imp_right isSp4Prime_one_iff.mp, hdiag⟩
+      exact ⟨hshape.imp_right E2P.isSp4Prime_one_iff.mp, hdiag⟩
     · right
       have hT1 : IsT1 p e := ⟨hp, hp3, he, h8⟩
       obtain ⟨-, rfl, rfl⟩ := hA.t1 c p e hprof hT1 _ hPSL hcard
@@ -237,7 +237,7 @@ theorem rank2_main' (hE22 : E2.E22StatementNoN) (hF : FieldOne146) (h1435 : Lemm
     (hLat : LatShape (KBar K) (imgJ K (pCoreOf 2 K) (T ⊓ K))) :
     (KbarIsL3Two K ∨ KbarIsA6 K) ∧
       ∃ s ∈ T ⊓ Subgroup.normalizer (K : Set G), KbarNontrivialOnDynkin K s := by
-  obtain ⟨H₂, hStar, hH₂⟩ := exists_hstar_below c.htm.1 c.htm.2
+  obtain ⟨H₂, hStar, hH₂⟩ := H13.A5.exists_isHStar_le' c.htm.1 c.htm.2
   by_cases hY : H₂ ⊓ K = K
   · have hKH₂ : K ≤ H₂ := hY ▸ inf_le_left
     have hH : H₂ = K ⊔ T := le_antisymm hH₂ (sup_le hKH₂ hStar.1.1)
@@ -320,7 +320,7 @@ theorem input14620Bender_of'
       have h5 : t ∈ Subgroup.normalizer
           ((K.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := hTN htT
       have h6 := Subgroup.mem_normalizer_iff_map_conj_eq.mp h5
-      exact A38.map_conj_eq_iff.mp (Subgroup.map_injective (MulAut.conj t).injective (h6.trans rfl))
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (Subgroup.map_injective (MulAut.conj t).injective (h6.trans rfl))
 
 theorem input14620Rank2_Bender_of_fieldOne (hE22 : E2.E22StatementNoN) (hF : FieldOne146)
     (h1435 : Lemma1435) : Input14620Rank2 ∧ Input14620Bender :=

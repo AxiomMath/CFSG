@@ -12,12 +12,6 @@ namespace OutInv
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.ComponentClassification.UnbalancedLayer
 
-theorem isSimpleGroup_of_center_eq_bot {Y : Type*} [Group Y] (hY : IsQuasisimple Y)
-    (hZ : center Y = ⊥) : IsSimpleGroup Y := by
-  have : IsSimpleGroup (Y ⧸ center Y) := hY.2.1
-  exact (MulEquiv.isSimpleGroup_congr (QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hZ.symm))).mpr this
-
 theorem nonempty_quotient_center_equiv {X Q Y : Type*} [Group X] [Group Q] [Group Y]
     [Finite Q] (hQ : IsQuasisimple Q) (θ : X →* Q) (hθ : Function.Surjective θ)
     (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card (O.map θ))) (e : X ⧸ O ≃* Y)
@@ -25,14 +19,14 @@ theorem nonempty_quotient_center_equiv {X Q Y : Type*} [Group X] [Group Q] [Grou
   set M : Subgroup X := (center Q).comap θ with hM
   have hOM : O ≤ M := by
     have hn : (O.map θ).Normal := Subgroup.Normal.map inferInstance θ hθ
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (O.map θ) with hc | ht
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (O.map θ) with hc | ht
     · intro x hx
       exact hc (mem_map_of_mem θ hx)
     · exfalso
       have hodd : Odd (Nat.card Q) := by
         rw [ht, Subgroup.card_top] at hO
         exact hO
-      exact false_of_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
   have hMO : M ≤ O := by
     have hMn : M.Normal := Subgroup.Normal.comap inferInstance θ
     set Mb : Subgroup Y := (M.map (QuotientGroup.mk' O)).map e.toMonoidHom with hMb
@@ -173,7 +167,7 @@ theorem phi_abar_not_mem (hout : h.a ∉ h.K ⊔ coreActionKernel h.K) :
   apply hout
   have e : h.a = (k : H) * ((k : H)⁻¹ * h.a) := by group
   rw [e]
-  refine mul_mem (mem_sup_left k.2) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right ?_)
   simpa using h2
 
 theorem orderOf_phi_abar (hout : h.a ∉ h.K ⊔ coreActionKernel h.K) :
@@ -238,7 +232,7 @@ theorem nonempty_Jhat_equiv (hZJ : center (OddBar h.J) = ⊥) :
   let e2 : JB ≃* JB' := (subgroupOfEquivOfLe hJBW).symm
   let e3 : JB ⧸ pPrimeCore 2 JB ≃* JB' ⧸ pPrimeCore 2 JB' :=
     QuotientGroup.congr (pPrimeCore 2 JB) (pPrimeCore 2 JB') e2 (pPrimeCore_map_iso 2 e2)
-  have hsimp : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_center_eq_bot h.isQuasisimple_J hZJ
+  have hsimp : IsSimpleGroup (OddBar h.J) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_J hZJ
   have hQ : IsQuasisimple ↥(JB'.map χ) := by
     rw [← heq]
     exact (Jhat_standard hKa).1

@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs522
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Basic
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5111
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 namespace CFSG.Quasithin.H13

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeModel
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeAutCore
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -168,10 +170,10 @@ theorem card_le_of_pow_three_le_sylow (hK : Nat.card K = 3 ^ (2 * a + 1))
   refine ⟨h1, fun hlt x hx => ?_⟩
   have hx' : e' x ∈ stdU a K ⊓ Subgroup.centralizer ((stdU a K : Subgroup
       ↥(ReeTag.G2.reeGamma K a)) : Set ↥(ReeTag.G2.reeGamma K a)) := by
-    rw [Subgroup.mem_inf, ← hT, mem_map_iff, mem_centralizer_map_iff]
+    rw [Subgroup.mem_inf, ← hT, mem_map_equiv_iff, mem_centralizer_map_iff]
     exact Subgroup.mem_inf.1 hx
   have := h2 hlt hx'
-  exact (mem_map_iff e' D x).1 this
+  exact (mem_map_equiv_iff e' D x).1 this
 
 theorem card_le_of_elemAbelian (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1))
     (e : L ≃* ↥(ReeTag.G2.reeGamma K a))

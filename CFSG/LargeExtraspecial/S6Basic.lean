@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S3bTenB
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S4FiveConj
 public import CFSG.LargeExtraspecial.S4FiveRad
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -123,7 +124,7 @@ theorem finrank_clSub_inf_Wt (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t 
     rintro _ ⟨v, hv, rfl⟩
     exact Lbar_apply_sub_mem_span' H.conj_mem hv ht
   have h2 := Submodule.finrank_mono hmap
-  rw [finrank_span_singleton (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)] at h2
+  rw [finrank_span_singleton (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)] at h2
   have hlt : S.clSub (S.QG ⊓ S.Qa g) ⊓ Wt S g t < S.clSub (S.QG ⊓ S.Qa g) :=
     lt_of_le_of_ne inf_le_left fun heq => clSub_not_le_Wt H C hVQ (heq ▸ inf_le_right)
   have h3 := Submodule.finrank_lt_finrank_of_lt hlt
@@ -156,7 +157,7 @@ theorem finrank_clSub_inf_Vt :
       by_contra h
       push Not at h
       exact hB0 (LinearMap.ext h)
-    have hy1 := OrthoF2.zmod2_eq_one_of_ne_zero hy
+    have hy1 := zmod_two_eq_one hy
     rw [LinearMap.range_eq_top]
     intro c
     exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearData
 public import CFSG.LocalAnalysis.SteinbergBTGMSNormalRootSinger
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -65,7 +68,7 @@ theorem centralizer_le_normalizer : centralizer ({t} : Set H) ≤ normalizer (A 
   (normal_subgroupOf_iff_le_normalizer h.le_centralizer).mp h.app.2.2.2.1.2.2.2
 
 theorem normalizer_zpowers : normalizer (zpowers t : Set H) = centralizer ({t} : Set H) :=
-  CFSG.SeitzReduction.RankOne.normalizer_zpowers_eq_centralizer_of_involution h.orderOf_t
+  normalizer_zpowers_eq_centralizer h.orderOf_t
 
 theorem U_le : U ≤ A := h.app.2.2.2.2.1.1
 
@@ -131,7 +134,7 @@ theorem center_eq_bot : center A = ⊥ := by
   let e' : A ≃* SL(2, GaloisField 2 n) := e.trans CFSG.Walter.psl2MulEquivSL2OfCharTwo
   have h1 : (center A).map e'.toMonoidHom = ⊥ := by
     have h2 : (center A).map e'.toMonoidHom = center SL(2, GaloisField 2 n) := map_center_eq e'
-    rw [h2, CFSG.Walter.sl2_center_eq_bot_of_charTwo]
+    rw [h2, ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   exact (map_eq_bot_iff_of_injective _ e'.injective).mp h1
 
 theorem inf_centralizer_eq_bot : A ⊓ centralizer (A : Set H) = ⊥ := by
@@ -215,7 +218,7 @@ theorem mem_zpowers_of_pow_eq_one {c : H} (hcA : c ∈ centralizer (A : Set H))
   have heq : zpowers t = zpowers c ⊔ zpowers t :=
     eq_of_le_of_card_ge le_sup_right (by rw [Nat.card_zpowers, h.orderOf_t]; exact hcard)
   rw [heq]
-  exact mem_sup_left (mem_zpowers c)
+  exact Subgroup.mem_sup_left (mem_zpowers c)
 
 theorem exists_isSylowOf : ∃ T : Subgroup H, IsSylowOf 2 T (centralizer ({t} : Set H)) ∧ U ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -244,7 +247,7 @@ theorem mem_T : t ∈ T := by
   have hKC : T ⊔ zpowers t ≤ centralizer ({t} : Set H) :=
     sup_le hT.le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
   rw [← hT.eq_of_le le_sup_left hKC hK]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem T_le_normalizer_A : T ≤ normalizer (A : Set H) := hT.le.trans h.centralizer_le_normalizer
 
@@ -303,11 +306,11 @@ theorem mem_of_inner {x : H} (hx : x ∈ T) {a : H} (ha : a ∈ A)
     exact mem_inf.mpr ⟨haT, ha⟩
   have h4 : x = a * (a⁻¹ * x) := by group
   rw [h4]
-  exact mul_mem (mem_sup_left haU) (mem_sup_right hcz)
+  exact mul_mem (Subgroup.mem_sup_left haU) (Subgroup.mem_sup_right hcz)
 
 theorem T_inf_sup : T ⊓ (A ⊔ centralizer (A : Set H)) = U ⊔ zpowers t := by
   refine le_antisymm (fun x hx => ?_) (le_inf (h.B_le_T hT hUT)
-    (sup_le (h.U_le.trans le_sup_left) (zpowers_le.mpr (mem_sup_right h.t_mem_centralizer))))
+    (sup_le (h.U_le.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right h.t_mem_centralizer))))
   obtain ⟨hxT, hxAC⟩ := mem_inf.mp hx
   have hAN : A ≤ normalizer (centralizer (A : Set H) : Set H) :=
     (le_centralizer_iff.mpr le_rfl).trans (Subgroup.centralizer_le_normalizer _)

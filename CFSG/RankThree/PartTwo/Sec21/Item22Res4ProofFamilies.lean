@@ -32,7 +32,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
@@ -47,7 +46,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -58,14 +56,12 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -106,7 +102,6 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.YGroups.Y322Central
@@ -115,23 +110,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -141,11 +124,20 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3084
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate9130
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import Certificates.Data.CFSGNative.J3.Data
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public import Certificates.Data.CFSGNative.ON.Certificate
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -252,10 +244,6 @@ theorem five_dvd_card_projSL_two {m : ℕ} (hm : 0 < m) (he : Even m) :
   have h15 : 15 ∣ 16 ^ r - 1 := by simpa using Nat.sub_dvd_pow_sub_pow 16 1 r
   exact (show 5 ∣ 15 by norm_num).trans h15
 
-theorem card_of_statedU34 {N : Type} [Group N] (h : StatedClassicalModel N .PSU 3 2 2) :
-    Nat.card N = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four h
-
 theorem le_two_of_card_dvd {m N b : ℕ} (hm : 0 < m) (he : Even m)
     (hdvd : Nat.card (projSL 2 (GaloisField 2 m)) ∣ N) (hN : 0 < N) (hb : N < 2 ^ b)
     (hcheck : ∀ k < b, 2 < k → Even k → ¬ 2 ^ k * ((2 ^ k) ^ 2 - 1) ∣ N) : m = 2 := by
@@ -279,7 +267,7 @@ namespace Config228
 variable {Y : Type} [Group Y] {E : Subgroup (MulAut Y)} {y : Y} {N Kb : Subgroup Y} {m : ℕ}
 
 theorem pow_three_mem_center (h : Config228 Y E y N Kb m) : y ^ 3 ∈ Subgroup.center Y := by
-  rw [← Sec4.ker_conj_eq_center, MonoidHom.mem_ker, map_pow]
+  rw [← conj_ker_eq_center, MonoidHom.mem_ker, map_pow]
   exact h.elemAbelian.2 _ h.mem_E
 
 theorem isSimpleGroup_Kb (h : Config228 Y E y N Kb m) : IsSimpleGroup Kb := by
@@ -363,7 +351,7 @@ theorem le_perfectResidual [Finite Y] (h : Config228 Y E y N Kb m) :
   obtain ⟨eK⟩ := h.equiv
   have hKp : Group.IsPerfect Kb :=
     isPerfect_of_mulEquiv_projSL (by obtain ⟨r, hr⟩ := h.even; have := h.pos; omega) eK
-  refine CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect ?_ hKp
+  refine PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect ?_ hKp
   intro k hk
   exact mem_cent_iff.mpr (h.comm k (h.le hk)).symm
 
@@ -405,7 +393,7 @@ theorem eq_of_perfectResidual [Finite Y] (h : Config228 Y E y N Kb m) {k : ℕ} 
       eK.symm.trans ((MulEquiv.subgroupCongr hKbP).trans eP)
     exact eq_of_mulEquiv_projSL_two (by have := h.pos; omega) (by omega) e'
   · right
-    have h62 := card_of_statedU34 hU
+    have h62 := Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hU
     have hPd : Nat.card (projSL 2 (GaloisField 2 k)) ∣ 62400 := by
       rw [← Nat.card_congr eP.toEquiv, ← h62]
       exact Subgroup.card_dvd_of_le hPN
@@ -501,7 +489,7 @@ theorem list228_of_u54 (h : Config228 Y E y N Kb m) (eY : Y ≃* projSU 5 2 2) :
   ·
     have hP := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ _ _ _ hU).2
     have hPN := h.le_of_simple hP
-    have h62 := card_of_statedU34 hU
+    have h62 := Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hU
     obtain ⟨eK⟩ := h.equiv
     rcases h.eq_or with heq | hNU
     ·
@@ -518,7 +506,7 @@ theorem list228_of_u54 (h : Config228 Y E y N Kb m) (eY : Y ≃* projSU 5 2 2) :
         norm_num at this
       interval_cases m <;> norm_num at hc
     · have hKd : Nat.card (projSL 2 (GaloisField 2 m)) ∣ 62400 := by
-        rw [← Nat.card_congr eK.toEquiv, ← card_of_statedU34 hNU]
+        rw [← Nat.card_congr eK.toEquiv, ← Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hNU]
         exact Subgroup.card_dvd_of_le h.le
       have hm2 := le_two_of_card_dvd h.pos h.even hKd (by norm_num)
         (show 62400 < 2 ^ 16 by norm_num) (by decide)
@@ -538,7 +526,7 @@ theorem false_of_card_le_three (h : Config228 Y E y N Kb m) (hZ : Subgroup.cente
     rw [injective_iff_map_eq_one]
     intro z hz
     have hzc : z ∈ Subgroup.center Y := by
-      rw [← Sec4.ker_conj_eq_center]
+      rw [← conj_ker_eq_center]
       exact hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc

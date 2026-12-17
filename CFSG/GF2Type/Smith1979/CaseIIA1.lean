@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA0
 public import CFSG.GF2Type.Smith1979.CaseIIASp
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -130,7 +131,7 @@ end Data
       (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ≃ₗ[ZMod 2] commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :=
   restrictHom (S.O.subtype.comp (centralizer ({t} : Set S.O)).subtype)
     (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt))
-    (fun x _ hu => apply_mem_commSpace_of_commute (mem_centralizer_singleton_iff.mp x.2) hu)
+    (fun x _ hu => S7.apply_mem_commSpace_of_comm (mem_centralizer_singleton_iff.mp x.2) hu)
 
 theorem coe_resCt (c : ↥(centralizer ({t} : Set S.O)))
     (u : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :

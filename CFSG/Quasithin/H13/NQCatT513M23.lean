@@ -55,11 +55,9 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -73,7 +71,7 @@ theorem cycOddPerm_m23Grp :
   refine cycOddPerm_of_overgroups m23_S_sylow fun Z hZ m hm => ?_
   obtain ⟨j, hj, rfl⟩ := m23_complete Z hZ
   have hS : Nat.card ↥m23Ctx.S = 128 :=
-    card_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
+    ModH.card_eq_pow_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
       (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num) (by decide)
   rw [A314D.card_memberOrTop hj, hS] at hm
   interval_cases j <;> simp at hm <;> omega

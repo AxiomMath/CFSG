@@ -151,15 +151,6 @@ theorem index_two_of_lt {S Q : Subgroup G} (hQS : Q ≤ S) (hne : Q ≠ S)
   have : 3 * Nat.card ↥Q ≤ (Q.subgroupOf S).index * Nat.card ↥Q := Nat.mul_le_mul_right _ hge
   omega
 
-omit [Finite G] in
-theorem inv_mul_mem_of_index_two {S Q : Subgroup G} (hidx : (Q.subgroupOf S).index = 2)
-    {u v : G} (hu : u ∈ S) (hv : v ∈ S) (hun : u ∉ Q) (hvn : v ∉ Q) : u⁻¹ * v ∈ Q := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := Q.subgroupOf S) hidx
-    (a := (⟨u, hu⟩ : S)⁻¹) (b := ⟨v, hv⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false hun hvn)
-  exact Subgroup.mem_subgroupOf.1 key
-
 end IndexTwo
 
 namespace Cfg3

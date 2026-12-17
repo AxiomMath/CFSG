@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zUC1Main
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoK
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -91,7 +92,7 @@ theorem kActionTwo_data_L216 (hA21 : AsA21SQTKSection) (h56 : AsB56)
   have hqK := isQuasisimple_subgroupOf hKH hF.K_quasisimple
   have hKn : (K.subgroupOf H ⊔ (K.subgroupOf H).map (MulAut.conj t').toMonoidHom).Normal := by
     rw [hsup]
-    exact normal_subgroupOf_of_le (K := conjClosure K T) hF.K₀_le_H hF.K₀_normal
+    exact normal_subgroupOf_of_le (Z := conjClosure K T) hF.K₀_le_H hF.K₀_normal
   have hcomm' : ⁅K.subgroupOf H, (K.subgroupOf H).map (MulAut.conj t').toMonoidHom⁆ ≤
       CFSG.pCore 2 ↥H := by
     rw [hmapconj]

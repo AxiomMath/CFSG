@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Config
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -20,26 +24,10 @@ structure M10Config {K : Type*} [Group K] (z : K) (D : Subgroup K) : Prop where
     c ∈ zpowers z ⊔ D
   noncentral : ∃ s : K, z * s * z⁻¹ * s⁻¹ ≠ 1 ∧ ∃ n : ℕ, (z * s * z⁻¹ * s⁻¹) ^ (2 ^ n) = 1
 
-theorem mem_of_odd_orderOf_of_index_two {X : Type*} [Group X] {H : Subgroup X}
-    (hH : H.index = 2) {x : X} (hx : Odd (orderOf x)) : x ∈ H := by
-  obtain ⟨k, hk⟩ := hx
-  have hxk : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have hx2 : x * x ∈ H := by rw [Subgroup.mul_mem_iff_of_index_two hH]
-  have : x = (x * x) ^ (k + 1) := by
-    calc x = x ^ (2 * k + 1) * x := by rw [hxk, one_mul]
-      _ = x ^ (2 * (k + 1)) := by rw [← pow_succ, show 2 * k + 1 + 1 = 2 * (k + 1) by ring]
-      _ = (x * x) ^ (k + 1) := by rw [pow_mul, sq]
-  rw [this]
-  exact pow_mem hx2 _
-
-theorem fusionOddCoreOf_le {K : Type*} [Group K] (D : Subgroup K) : fusionOddCoreOf D ≤ D := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 theorem odd_card_fusionOddCoreOf {K : Type*} [Group K] [Finite K] (D : Subgroup K) :
     Odd (Nat.card (fusionOddCoreOf D)) := by
   rw [fusionOddCoreOf, Subgroup.card_map_of_injective D.subtype_injective]
-  exact odd_natCard_fusionOddCore D
+  exact CGT.Timmesfeld75.odd_card_fusionOddCore D
 
 theorem mem_oddCore_of_mem_O {K : Type*} [Group K] [Finite K] (D : Subgroup K) {d : ↥D}
     (hd : (d : K) ∈ fusionOddCore K) : d ∈ fusionOddCore ↥D := by
@@ -51,8 +39,8 @@ theorem mem_oddCore_of_mem_O {K : Type*} [Group K] [Finite K] (D : Subgroup K) {
       exact hm
     have h1 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective D.subtype_injective] at h1
-    exact Odd.of_dvd_nat (odd_natCard_fusionOddCore K) h1
-  exact le_fusionOddCore hodd hd
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore K) h1
+  exact M23Std.le_fusionOddCore_of_odd hodd hd
 
 namespace M10Config
 
@@ -81,8 +69,8 @@ theorem C₀_le_C : zpowers z ⊔ D ≤ centralizer ({z} : Set K) :=
 include h in
 theorem mem_C₀_of_odd {c : K} (hc : c ∈ centralizer ({z} : Set K)) (hodd : Odd (orderOf c)) :
     c ∈ zpowers z ⊔ D := by
-  have h1 := mem_of_odd_orderOf_of_index_two h.index_two
-    (x := (⟨c, hc⟩ : ↥(centralizer ({z} : Set K)))) (by rwa [← Subgroup.orderOf_coe])
+  have h1 := mem_of_odd_of_index_two h.index_two
+    (g := (⟨c, hc⟩ : ↥(centralizer ({z} : Set K)))) (by rwa [← Subgroup.orderOf_coe])
   exact mem_subgroupOf.1 h1
 
 include h in
@@ -105,7 +93,7 @@ theorem mem_D_of_odd {c : K} (hc : c ∈ zpowers z ⊔ D) (hodd : Odd (orderOf c
     rw [this]
     exact inv_mem (pow_mem hb _)
   have h3 : a ^ (2 * k + 1) = 1 := Subgroup.disjoint_def.1 h.disjoint (pow_mem ha _) h2
-  rcases mem_zpowers_sq_eq_one h.z_sq ha with ha1 | ha1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq ha with ha1 | ha1
   · rw [hcab, ha1, one_mul]
     exact hb
   · exfalso
@@ -124,7 +112,7 @@ variable [Finite K]
 include h in
 theorem oddCoreOf_le_O : fusionOddCoreOf D ≤ fusionOddCore K := by
   have := h.oddCoreOf_normal
-  exact le_fusionOddCore (odd_card_fusionOddCoreOf D)
+  exact M23Std.le_fusionOddCore_of_odd (odd_card_fusionOddCoreOf D)
 
 include h in
 theorem centralizer_inf_odd :
@@ -132,7 +120,7 @@ theorem centralizer_inf_odd :
   apply le_antisymm
   · rintro x ⟨hxC, hxO⟩
     have hord : Odd (orderOf x) :=
-      Odd.of_dvd_nat (odd_natCard_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ hxO)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ hxO)
     have hxD := h.mem_D_of_odd (h.mem_C₀_of_odd hxC hord) hord
     exact ⟨⟨x, hxD⟩, mem_oddCore_of_mem_O D (d := ⟨x, hxD⟩) hxO, rfl⟩
   · intro x hx
@@ -161,7 +149,7 @@ theorem cMap_surjective {K : Type*} [Group K] [Finite K] {z : K} (hz : orderOf z
   have hz1 : z ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hz; omega
   have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
   obtain ⟨x, hx, hxy⟩ := CFSG.GorensteinWalter.exists_centralizer_lift_of_odd_kernel
-    (fusionOddCore K) (odd_natCard_fusionOddCore K) ⟨hz1, hz2⟩ y.1 y.2
+    (fusionOddCore K) (CGT.Timmesfeld75.odd_card_fusionOddCore K) ⟨hz1, hz2⟩ y.1 y.2
   exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
 
 namespace M10Config
@@ -191,7 +179,7 @@ theorem fusionOddCore_C :
   · intro y hy
     have hyodd : Odd (orderOf (y : K)) := by
       rw [Subgroup.orderOf_coe]
-      exact Odd.of_dvd_nat (odd_natCard_fusionOddCore _) (Subgroup.orderOf_dvd_natCard _ hy)
+      exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _) (Subgroup.orderOf_dvd_natCard _ hy)
     have hyD : (y : K) ∈ D :=
       h.mem_D_of_odd (h.mem_C₀_of_odd y.2 hyodd) hyodd
     let W : Subgroup ↥D := (fusionOddCore ↥(centralizer ({z} : Set K))).comap
@@ -199,9 +187,9 @@ theorem fusionOddCore_C :
     have hWn : W.Normal :=
       (inferInstance : (fusionOddCore ↥(centralizer ({z} : Set K))).Normal).comap _
     have hWodd : Odd (Nat.card W) :=
-      Odd.of_dvd_nat (odd_natCard_fusionOddCore _)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _)
         (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective h.D_le_C))
-    have hWle : W ≤ fusionOddCore ↥D := le_fusionOddCore hWodd
+    have hWle : W ≤ fusionOddCore ↥D := M23Std.le_fusionOddCore_of_odd hWodd
     have hmem : (⟨y, hyD⟩ : ↥D) ∈ fusionOddCore ↥D := hWle (by
       show Subgroup.inclusion h.D_le_C ⟨y, hyD⟩ ∈ fusionOddCore ↥(centralizer ({z} : Set K))
       exact hy)
@@ -214,7 +202,7 @@ theorem fusionOddCore_C :
         (fusionOddCoreOf_le D).trans h.D_le_C
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
       exact odd_card_fusionOddCoreOf D
-    exact le_fusionOddCore hodd
+    exact M23Std.le_fusionOddCore_of_odd hodd
 
 include h in
 theorem fusionOddCore_hat_eq_bot :

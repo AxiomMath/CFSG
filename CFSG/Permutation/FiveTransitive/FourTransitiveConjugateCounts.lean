@@ -53,7 +53,7 @@ theorem card_moved
     (huα : u α = α) (huβ : u β ≠ β) (hγα : γ ≠ α) (hγβ : γ ≠ β) :
     Nat.card {k : twoPointFixer P α β // conjugate u k γ ≠ γ} *
       (Fintype.card X - 2) =
-      Nat.card (twoPointFixer P α β) * (u.support.card - 1) := by
+      Nat.card (twoPointFixer P α β) * (u.supportFinset.card - 1) := by
   classical
   let K := twoPointFixer P α β
   let Y := SubMulAction.ofFixingSubgroup P ({α, β} : Set X)
@@ -71,7 +71,7 @@ theorem card_moved
   have hY : Nat.card Y = Fintype.card X - 2 := by
     change Nat.card (Remainder α β) = _
     rw [card_remainder hαβ, Nat.card_eq_fintype_card]
-  have hb : Nat.card {a : Y // u a.val ≠ a.val} = u.support.card - 1 :=
+  have hb : Nat.card {a : Y // u a.val ≠ a.val} = u.supportFinset.card - 1 :=
     card_moved_remainder u huα huβ
   rw [hY, hb] at hc
   exact hc
@@ -114,7 +114,7 @@ theorem card_maps_other
     (hγα : γ ≠ α) (hγβ : γ ≠ β) (hδα : δ ≠ α) (hδβ : δ ≠ β) (hγδ : γ ≠ δ) :
     Nat.card {k : twoPointFixer P α β // conjugate u k γ = δ} *
       (Fintype.card X - 2) * (Fintype.card X - 3) =
-      Nat.card (twoPointFixer P α β) * (u.support.card - 2) := by
+      Nat.card (twoPointFixer P α β) * (u.supportFinset.card - 2) := by
   classical
   let K := twoPointFixer P α β
   let Y := SubMulAction.ofFixingSubgroup P ({α, β} : Set X)
@@ -146,7 +146,7 @@ theorem card_maps_other
     rw [Nat.card_eq_fintype_card, Fintype.card_embedding_eq, Fintype.card_fin,
       ← Nat.card_eq_fintype_card, hY]
     simp [Nat.descFactorial, Nat.sub_sub, Nat.mul_comm]
-  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val = (a 1).val} = u.support.card - 2 :=
+  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val = (a 1).val} = u.supportFinset.card - 2 :=
     card_directed_pairs u huα huβ
   rw [hpairs, hb] at hc
   simpa only [mul_assoc] using hc
@@ -160,7 +160,7 @@ theorem card_fixed_moved
     Nat.card {k : twoPointFixer P α β // conjugate u k γ = γ ∧ conjugate u k δ ≠ δ} *
       (Fintype.card X - 2) * (Fintype.card X - 3) =
       Nat.card (twoPointFixer P α β) *
-        ((Fintype.card X - u.support.card - 1) * (u.support.card - 1)) := by
+        ((Fintype.card X - u.supportFinset.card - 1) * (u.supportFinset.card - 1)) := by
   classical
   let K := twoPointFixer P α β
   let Y := SubMulAction.ofFixingSubgroup P ({α, β} : Set X)
@@ -196,7 +196,7 @@ theorem card_fixed_moved
       ← Nat.card_eq_fintype_card, hY]
     simp [Nat.descFactorial, Nat.sub_sub, Nat.mul_comm]
   have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val = (a 0).val ∧ u (a 1).val ≠ (a 1).val} =
-      (Fintype.card X - u.support.card - 1) * (u.support.card - 1) :=
+      (Fintype.card X - u.supportFinset.card - 1) * (u.supportFinset.card - 1) :=
     card_fixed_moved_pairs u huα huβ
   rw [hpairs, hb] at hc
   simpa only [mul_assoc] using hc

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape
 public import CFSG.GroupTheory.CentreOfMassModulo
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4C22
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -113,7 +116,7 @@ theorem str83G4_x_eq_n_sup_x1
     str83G4_z2_le_n_sup_x1 hfr d hX
   have hHK : L1 ⊔ S ≤ Subgroup.normalizer
       (((str83N L1 L2 S ⊔ str83X1 L1 L2 S : Subgroup G)) : Set G) :=
-    D14.le_normalizer_sup
+    le_normalizer_sup'
       (D14.le_normalizer_of_isNormalIn (str83N_normal hfr))
       (D14.le_normalizer_of_isNormalIn (str83G4_x1_normal hfr))
   have hbigB : bigB L1 L2 S ≤ Subgroup.normalizer (L1 : Set G) := by
@@ -193,7 +196,7 @@ theorem str83G4_not_twoResidual_le_centralizerMod_x1
     ¬ twoResidual (L1 ⊔ S) ≤
       centralizerMod (str83X1 L1 L2 S) (L1 ⊔ S) (str83X L1 L2 S) := by
   intro hc
-  rw [F6.twoResidual_eq_oTwoUpper] at hc
+  rw [H13.twoResidual_eq_oTwoUpper_bridge] at hc
   have hXO : ⁅str83X L1 L2 S, oTwoUpper (L1 ⊔ S)⁆ ≤ str83X1 L1 L2 S := by
     refine Subgroup.commutator_le.mpr fun x hx u hu => ?_
     have h1 : u * x * u⁻¹ * x⁻¹ ∈ str83X1 L1 L2 S := (hc hu).2.2 x hx

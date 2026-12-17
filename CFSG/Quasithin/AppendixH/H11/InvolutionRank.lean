@@ -77,12 +77,6 @@ theorem exists_inverted_orderOf_eleven
     rw [MulAut.conj_apply, MulAut.conj_apply]
     group
 
-private theorem mul_conj_inv_cancel {G : Type*} [Group G] (t x : G) (ht : t * t = 1) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  rw [show t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ by group]
-  rw [ht]
-  simp
-
 private theorem pi_apply_alpha {V : Type*} [CommGroup V] {L M : Subgroup (MulAut V)}
     (c : NativeCoords L) (hLM : IsOver L M) {t : MulAut V} (htM : t ∈ M)
     (α : MulAut ↥CFSG.Blueprint.NativeSporadic.M12)
@@ -146,7 +140,7 @@ theorem five_le_rkIdx_of_not_mem_of_orderOf_eq_two [Finite V] [Finite (MulAut V)
     apply Subtype.ext
     rw [MulAut.mul_apply, pi_apply_alpha c hLM htM α hαeq (α γ),
       pi_apply_alpha c hLM htM α hαeq γ]
-    exact mul_conj_inv_cancel t ((c.π γ : ↥L) : MulAut V) ht2
+    exact HardMathSupport.Seitz.TrialityOdd.Inner.invol_conj_aux t ((c.π γ : ↥L) : MulAut V) ht2
   have hαne : α ≠ 1 := by
     intro hα1
     have hmem : t ∈ Subgroup.centralizer (L : Set (MulAut V)) := by

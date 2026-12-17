@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ASimple
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.C2Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -20,8 +21,8 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp : Subgroup G} {t :
 
 theorem oTwoUpper_eq (h : Hyp15310 G T Mc M V₁ V₂ Yp t) : oTwoUpper Yp = Yp := by
   rcases h.cases with hY | ⟨-, hY⟩
-  · rw [hY]; exact A4.oTwoUpper_oTwoUpper _
-  · rw [hY]; exact A4.oTwoUpper_oTwoUpper _
+  · rw [hY]; exact Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
+  · rw [hY]; exact Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
 
 end Hyp15310
 
@@ -125,18 +126,14 @@ theorem mem_of_commutators_mem {X : Subgroup G} (hperf : ⁅X, X⁆ = X) (N : Su
         (QuotientGroup.eq_one_iff b').mpr (htop trivial)])
 
 omit [Finite G] in
-theorem mem_pCore_iff {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
-
-omit [Finite G] in
 theorem mem_pCoreOf_of_commutators {I L : Subgroup G} (hL : L ∈ cComp I)
     (hsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L)) {y : G} (hyL : y ∈ L)
     (hy : ∀ l ∈ L, l * y * l⁻¹ * y⁻¹ ∈ pCoreOf 2 L) : y ∈ pCoreOf 2 L := by
   have hN : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
   have := hsimple
   have h1 := mem_of_commutators_mem hL.2.1 (CFSG.pCore 2 ↥L) (y := ⟨y, hyL⟩) (fun l =>
-    (mem_pCore_iff _).mpr (hy l l.2))
-  exact (mem_pCore_iff _).mp h1
+    (szN4_mem_pCore_iff _).mpr (hy l l.2))
+  exact (szN4_mem_pCore_iff _).mp h1
 
 theorem sup_Sgp153_le_normalizer_Yp (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
     (hI : IsHPlus Yp (Sgp153 T V₁) M I) (hF : Facts15311 T M V₁ Yp I) :
@@ -170,7 +167,7 @@ theorem R153_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
   set L' := L.map (MulAut.conj r).toMonoidHom with hL'
   have hL'c : L' ∈ cComp I := map_conj_mem_cComp hL (hRI hr)
-  have hne : L ≠ L' := fun h' => hrn (A38.map_conj_eq_iff.mp h'.symm)
+  have hne : L ≠ L' := fun h' => hrn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h'.symm)
   obtain ⟨hc1, hc2⟩ := lemma_1_2_1_two hq.qtke hq.simple hq.nonabelian h37 hI.1.2 hL hL'c hne
   have key : ∀ y ∈ Yp ⊓ L, Odd (orderOf y) → y = 1 := by
     rintro y ⟨hyY, hyL⟩ hodd
@@ -179,7 +176,7 @@ theorem R153_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hr' : r ∈ Yp ⊔ Sgp153 T V₁ := pCoreOf_le 2 _ hr
     have hy'Y : r * y * r⁻¹ ∈ Yp := (Subgroup.mem_normalizer_iff.mp (hYSn hr') y).mp hyY
     have hy'L' : r * y * r⁻¹ ∈ L' := by
-      rw [hL', A38.mem_map_conj]
+      rw [hL', burnsideJ27_mem_map_conj]
       simpa [mul_assoc] using hyL
     have hy'I : r * y * r⁻¹ ∈ I := hYI hy'Y
     have hcomm : y * (r * y * r⁻¹) * y⁻¹ * (r * y * r⁻¹)⁻¹ ∈ pCoreOf 2 I :=

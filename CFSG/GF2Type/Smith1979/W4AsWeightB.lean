@@ -99,7 +99,7 @@ theorem prL_ne_zero_of_conj_z (C : Omega83Pre S) {E : Subgroup S.O} (hEM : E ≤
       rw [hk, map_zero, ite_eq_left rfl]
     · rw [ite_eq_right hik]
       exact C.q_eq_one i _ (C.prL_mem_plane i b) (hothers i hik)
-  have hq : S.q b = 0 := S4.q_cl_conj_z S H.conj_mem
+  have hq : S.q b = 0 := Setting.q_cl_conj_z S H.conj_mem
   rw [hsum] at hq
   simp only [hval] at hq
   revert hq

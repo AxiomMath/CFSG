@@ -24,3 +24,12 @@ theorem isPerfect_statedSL_two_of_four_le_card {K : Type} [Field K] [Finite K] (
     (specialLinearGroupEquivStatedSL 2 K).surjective
 
 end CFSG.Open.StatedAPI
+
+end
+
+namespace CFSG.Quasithin.LRed6
+
+public theorem isPerfect_statedSL_three_two : Group.IsPerfect ↥(CFSG.Open.StatedSL 3 (ZMod 2)) :=
+  CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) (ZMod 2)
+
+end CFSG.Quasithin.LRed6

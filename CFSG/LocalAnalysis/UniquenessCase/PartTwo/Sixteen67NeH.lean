@@ -168,7 +168,7 @@ theorem mul_inv_mem_M_of_cube (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOSta
       (fun y z hyz => Subtype.ext (by
         have := congrArg Subtype.val hyz
         simpa using this))
-    rw [E3.card_conjSubgroup B x⁻¹, card_B h hs.1] at hle
+    rw [S153E.card_conjSubgroup153 B x⁻¹, card_B h hs.1] at hle
     have h8 : 8 ≤ 8 * Nat.card V₀ := by
       have := Nat.card_pos (α := V₀)
       omega
@@ -256,7 +256,7 @@ theorem cube_mem_K (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar 1 M V₀ 
               Nat.mul_le_mul_left _ (Nat.card_pos (α := ↥(conjSubgroup V₀ g ⊓ N)))
         _ = Nat.card (conjSubgroup V₀ g) * Nat.card N := hcard
     have hcardB : Nat.card B = 8 * Nat.card V₀ := card_B h hs.1
-    have hcardA : Nat.card (conjSubgroup V₀ g) = Nat.card V₀ := E3.card_conjSubgroup V₀ g
+    have hcardA : Nat.card (conjSubgroup V₀ g) = Nat.card V₀ := S153E.card_conjSubgroup153 V₀ g
     have hcardN : Nat.card N = 2 := by
       change Nat.card ((V ⊓ conjSubgroup M g) ⊓ (conjSubgroup V g ⊓ M) : Subgroup G) = 2
       exact card_U_inf_B h hs

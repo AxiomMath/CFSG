@@ -175,7 +175,7 @@ theorem ggActsDiag_of_compat {X : Type} [Group X] {F : Type} [Field F] [Finite F
       exact mul_inv_mul_inv_of_mem_center (p := P t) (q := Q t)
         (p' := P t') (q' := Q t') (hu_center t') }
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin n) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
+    ClassicalModels.specialLinear_isPerfect_of_three_le hn
   have hker_top : uc.ker = ⊤ := eq_top_iff.mpr (by
     rw [← hperf.commutator_eq_top]
     exact Group.Abelianization.commutator_le_ker uc)

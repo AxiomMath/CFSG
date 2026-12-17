@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Levi
-public import Certificates.Certificate3183
 import all CFSG.Fischer.F4
+import Certificates.Kernel.TwoE6.InnerLevi
+public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerLeviInputs
 
 public section
 
@@ -16,24 +17,22 @@ open CFSG.Monster.B.Classical.UnitarySix
 
 
 theorem Ymat_det : Ymat.det = 1 :=
-  Certificates.certificate3183.1
+  CertificateChecks.KernelTwoE6.cert3183.1
 
 theorem Ymat_iso : (Ymat.map bar)ᵀ * antidiag 6 * Ymat = antidiag 6 :=
-  Certificates.certificate3183.2.1
+  CertificateChecks.KernelTwoE6.cert3183.2.1
 
 theorem Ymat_comm : Ymat * (1 + Matrix.single 2 3 1) = (1 + Matrix.single 2 3 1) * Ymat :=
-  Certificates.certificate3183.2.2.1
+  CertificateChecks.KernelTwoE6.cert3183.2.2.1
 
 theorem Ymat_trace : (Ymat * Ymat * Ymat).trace ≠ bar (Ymat * Ymat * Ymat).trace :=
-  Certificates.certificate3183.2.2.2
+  CertificateChecks.KernelTwoE6.cert3183.2.2.2
 
 @[expose] noncomputable def YSU : SU frobeniusF4 6 :=
   mkSU Ymat Ymat_det ((isIsometry_iff_map_bar _).2 Ymat_iso)
 
 theorem YSU_comm : YSU * rep₁ = rep₁ * YSU :=
   SU_ext (by rw [coe_SU_mul, coe_SU_mul, YSU, coe_mkSU, coe_rep₁]; exact Ymat_comm)
-
-theorem pow_three_F4 : ∀ b : F4, b ≠ 0 → b ^ 3 = 1 := by decide
 
 theorem trace_betaM (M : Matrix (Fin 6) (Fin 6) F4) : (betaM M).trace = bar M.trace := by
   rw [Matrix.trace, Matrix.trace, bar_sum]
@@ -77,7 +76,7 @@ theorem not_conj_Y (A : SU frobeniusF4 6) :
     rw [ha, Matrix.scalar_apply, Matrix.det_diagonal] at hd
     simp at hd
   apply Ymat_trace
-  refine trace_eq_bar_of_conj (pow_three_F4 a ha0) (coe_SU_inv_mul A) ?_
+  refine trace_eq_bar_of_conj (Monster.B.Classical.ThreePlane.cube_eq_one a ha0) (coe_SU_inv_mul A) ?_
   conv_lhs => rw [hm]
   rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one,
     Matrix.smul_mul]
@@ -144,14 +143,14 @@ theorem exists_inner_not_commute_outer {r : stdGroup} (hr : r ∈ levPoints (rep
   have hcomm : ∀ g : stdGroup, g ∈ PJ → Commute g rootInv := fun g hg =>
     mul_inv_eq_iff_eq_mul.1 ((mem_centralizer_rootInv_iff g).2 (Subgroup.mem_subgroupOf.1 hg))
   refine ⟨p * leviY * p⁻¹, hcomm _ (mul_mem (mul_mem hp (leviG_mem_PJ _)) (inv_mem hp)),
-    conj_commute leviY_comm p, fun x hx hxr hc => ?_⟩
+    Commute.conj leviY_comm p, fun x hx hxr hc => ?_⟩
   have hpS : SemidirectProduct.inl p ∈ parStar firstJ :=
     mem_parStar.2 (by rw [SemidirectProduct.left_inl]; exact Subgroup.mem_subgroupOf.1 hp)
   refine not_commute_leviY (x := (SemidirectProduct.inl p)⁻¹ * x * SemidirectProduct.inl p)
     (mul_mem (mul_mem (inv_mem hpS) hx) hpS) ?_ ?_
   · simpa only [SemidirectProduct.mul_right, SemidirectProduct.inv_right,
       SemidirectProduct.right_inl, inv_one, one_mul, mul_one] using hxr
-  · have h := conj_commute hc (SemidirectProduct.inl p)⁻¹
+  · have h := Commute.conj hc (SemidirectProduct.inl p)⁻¹
     rw [inv_inv] at h
     have e : (SemidirectProduct.inl p)⁻¹ * SemidirectProduct.inl (p * leviY * p⁻¹) *
         SemidirectProduct.inl p = (SemidirectProduct.inl leviY : GStar) := by

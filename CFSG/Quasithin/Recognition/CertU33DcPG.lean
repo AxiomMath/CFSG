@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertU33Dc
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -45,21 +46,9 @@ theorem u33Gen4_wordProd_hom (d : U33G) (w : List (ℕ × Bool)) :
   rw [map_wordProd]
   exact congrArg (fun f => wordProd f w) (funext (u33Gen4_hom d))
 
-theorem wordProd_mem_pred {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G} {P : ℕ → Prop}
-    (hx : ∀ i, P i → x i ∈ K) {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, P l.1) :
-    wordProd x w ∈ K := by
-  induction w with
-  | nil => exact K.one_mem
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    refine K.mul_mem ?_ (ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
-    split
-    · exact hx _ (hw l List.mem_cons_self)
-    · exact K.inv_mem (hx _ (hw l List.mem_cons_self))
-
 theorem u33_Tel_mem (i : Fin 32) :
     u33Tel u33GenPG i ∈ Subgroup.closure ({u33GenPG 0, u33GenPG 1, u33GenPG 2} : Set U33G) := by
-  refine wordProd_mem_pred (P := fun k => k < 3) ?_ (u33P_letters.1 i i.2)
+  refine wordProd_mem_pred (P := fun k => k < 3) ?_ (CertificateChecks.Batch19953.u33P_letters_5.1 i i.2)
   intro k hk
   apply Subgroup.subset_closure
   interval_cases k <;> simp
@@ -221,7 +210,7 @@ theorem u33_inj
     have hj2 : j.val < 2 := by
       rcases hj with rfl | rfl <;> decide
     exact ⟨⟨u33DecXk j i % 14, Nat.mod_lt _ (by norm_num)⟩, by
-      rcases u33P_decXA j hj2 i i.2 with h | h
+      rcases CertificateChecks.Batch19953.u33P_decXA_36 j hj2 i i.2 with h | h
       · exact Or.inl (Fin.ext h)
       · exact Or.inr (Fin.ext h),
       ⟨u33DecXa j i % 32, Nat.mod_lt _ (by norm_num)⟩, ⟨u33DecXb j i % 32, Nat.mod_lt _ (by norm_num)⟩,
@@ -230,31 +219,31 @@ theorem u33_inj
     have hj2 : j.val < 3 ∧ j.val ≠ 1 := by
       rcases hj with rfl | rfl <;> decide
     exact ⟨⟨u33DecYk j i % 14, Nat.mod_lt _ (by norm_num)⟩, by
-      rcases u33P_decYB j hj2.1 hj2.2 i i.2 with h | h
+      rcases CertificateChecks.Batch19953.u33P_decYB_37 j hj2.1 hj2.2 i i.2 with h | h
       · exact Or.inl (Fin.ext h)
       · exact Or.inr (Fin.ext h),
       ⟨u33DecYa j i % 32, Nat.mod_lt _ (by norm_num)⟩, ⟨u33DecYb j i % 32, Nat.mod_lt _ (by norm_num)⟩,
       u33_decY_eq j i⟩
   D_ja := by
-    refine wordProd_mem_pred (P := fun k => k < 4) ?_ u33P_letters.2.2.1
+    refine wordProd_mem_pred (P := fun k => k < 4) ?_ CertificateChecks.Batch19953.u33P_letters_5.2.2.1
     intro k hk
     apply Subgroup.subset_closure
     interval_cases k <;> simp
   D_jb := by
-    refine wordProd_mem_pred (P := fun k => k = 4) ?_ u33P_letters.2.2.2
+    refine wordProd_mem_pred (P := fun k => k = 4) ?_ CertificateChecks.Batch19953.u33P_letters_5.2.2.2
     intro k hk
     apply Subgroup.subset_closure
     subst hk
     simp
-  genA := u33_memX 1 u33P_mem_ne.1
-  genB := u33_memY 2 u33P_mem_ne.2.1
+  genA := u33_memX 1 CertificateChecks.Batch19953.u33P_mem_ne_40.1
+  genB := u33_memY 2 CertificateChecks.Batch19953.u33P_mem_ne_40.2.1
   genO := fun j h0 ha hb => by
     have hj3 : 3 ≤ j.val := by
       have h0' : j.val ≠ 0 := fun h => h0 (Fin.ext h)
       have h1' : j.val ≠ 1 := fun h => ha (Fin.ext h)
       have h2' : j.val ≠ 2 := fun h => hb (Fin.ext h)
       omega
-    exact ⟨u33_memX j (u33P_mem_ne.2.2 j hj3).1, u33_memY j (u33P_mem_ne.2.2 j hj3).2⟩
+    exact ⟨u33_memX j (CertificateChecks.Batch19953.u33P_mem_ne_40.2.2 j hj3).1, u33_memY j (CertificateChecks.Batch19953.u33P_mem_ne_40.2.2 j hj3).2⟩
   sepA := fun i h => by
     have h' := congrArg u33PresHom h
     simp only [u33Tel_hom, u33D_hom] at h'
@@ -429,3 +418,23 @@ theorem u33_conj_Z
     · exact u33_conj_Z 4 (by simp)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F6.GoldAmL4
+
+public theorem u33_finite : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
+
+end CFSG.Quasithin.F6.GoldAmL4
+
+namespace CFSG.Quasithin.GoldC3
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+
+public theorem u33_isSylowT : IsSylowTwoOf u33Data.T ⊤ := by
+  refine ⟨le_top, u33_syl.1, ?_⟩
+  have h : (u33Data.T.subgroupOf ⊤).index = u33Data.T.index := Subgroup.relIndex_top_right _
+  rw [h]
+  exact u33_syl.2
+
+end CFSG.Quasithin.GoldC3

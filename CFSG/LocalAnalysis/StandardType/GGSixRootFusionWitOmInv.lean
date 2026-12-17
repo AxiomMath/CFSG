@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalDiag
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.LieType.SeitzGeneration.OrthEvenSingular
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -17,9 +19,6 @@ variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K 
   {Q : QuadraticForm K V} {t : V ≃ₗ[K] V}
 
 section Moving
-
-theorem apply_sub_eq (htt : t * t = 1) (x : V) : t (t x - x) = t x - x :=
-  mem_fixSpace.mp (commSpace_le_fixSpace htt (sub_mem_commSpace t x))
 
 theorem wallForm_sub_right (htt : t * t = 1) (x z : V) : wallForm Q t x (t z - z) = 0 := by
   rw [wallForm_apply, apply_sub_eq htt, sub_self, polar_zero_right]
@@ -206,17 +205,6 @@ theorem partner_spec {x y : V} (hx : Q x = 0) (hxy : polar Q x y ≠ 0) :
   · rw [map_add_eq, hsm, add_zero, polar_smul_right, polar_comm, hxu, smul_eq_mul, mul_one]
     exact CharTwo.add_self_eq_zero _
   · rw [polar_add_right, hxu, polar_smul_right, polar_self_eq_zero, smul_zero, add_zero]
-
-omit [CharP K 2] in
-theorem finrank_le_finrank_inf_ker_add_one [FiniteDimensional K V] (A : Submodule K V)
-    (φ : V →ₗ[K] K) : finrank K A ≤ finrank K ↥(A ⊓ LinearMap.ker φ) + 1 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq A (LinearMap.ker φ)
-  have h2 := Submodule.finrank_le (A ⊔ LinearMap.ker φ)
-  have h3 := LinearMap.finrank_range_add_finrank_ker φ
-  have h4 : finrank K (LinearMap.range φ) ≤ 1 := by
-    have := Submodule.finrank_le (LinearMap.range φ)
-    rwa [Module.finrank_self] at this
-  omega
 
 theorem exists_hypFamily_fixed [FiniteDimensional K V] [Finite K]
     (hQ : Q.polarBilin.Nondegenerate) (hO : t ∈ TauCeti.QuadraticMap.orthogonalGroup Q)

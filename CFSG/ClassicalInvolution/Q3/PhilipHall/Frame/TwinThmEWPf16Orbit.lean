@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf182
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWHyp
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8Eng182
 
 public section
 
@@ -33,7 +34,7 @@ theorem habel_of_WSet (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) :
 theorem mem_dstarComp_of_inf_W (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {M : Subgroup G}
     (hK : K ∈ Ω) (hM : M ∈ Ω) (hKW : K ⊓ W ∈ USet Ω) (hMW : M ⊓ W ∈ USet Ω) :
     M ∈ dstarComp Ω K :=
-  mem_dstarComp_of_mem_USet_le_W hΩ hK hM hKW inf_le_left inf_le_right hMW inf_le_left inf_le_right
+  MinCexQ8Frame.mem_dstarComp_of_mem_USet_le_W hΩ hK hM hKW inf_le_left inf_le_right hMW inf_le_left inf_le_right
     (habel_of_WSet hΩ hW)
 
 theorem centAll_of_centAllK (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω) (hW : W ∈ WSet Ω)
@@ -44,7 +45,7 @@ theorem centAll_of_centAllK (hΩ : HypOmegaGen Ω) (hK : K ∈ Ω) (hW : W ∈ W
   obtain ⟨h, hhH, rfl⟩ := htrans M (mem_dstarComp_of_inf_W hΩ hW hK hM hKW hMW)
   have hU : K ⊓ conjSub h⁻¹ W ∈ USet Ω := by
     have := USet.conj hΩ.conjInvariant hMW h⁻¹
-    rwa [conjSub_inf', conjSub_inv_conjSub] at this
+    rwa [T3CII.late_conjSub_infE, conjSub_inv_conjSub] at this
   have := (hcent h⁻¹ (H.inv_mem hhH) hU).conj hΩ.conjInvariant h
   rwa [conjSub_conjSub_inv, conjSub_eq_self_of_mem hhH] at this
 

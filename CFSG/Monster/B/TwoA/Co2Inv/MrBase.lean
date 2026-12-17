@@ -65,7 +65,7 @@ theorem permC_dC_iff (p : AutPerm) : permC p dC = dC ↔ PresJ (p : Equiv.Perm (
   · intro h
     apply Subtype.ext
     funext i
-    rw [coe_permC, permWord_apply', dC_apply, dC_apply]
+    rw [coe_permC, CFSG.Monster.Visible.permWord_apply', dC_apply, dC_apply]
     have := presJ_inv h i
     by_cases hi : (i : ℕ) < 8
     · rw [ite_eq_left (this.1 hi), ite_eq_left hi]

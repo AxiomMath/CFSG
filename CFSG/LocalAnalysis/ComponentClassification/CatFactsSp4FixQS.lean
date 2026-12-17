@@ -108,3 +108,29 @@ theorem eq_map_fixOf_of_isPComponent [Finite K] (θ : MulAut (StatedSp 2 K))
   exact this
 
 end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.ConfP
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open CatFactsSp4
+variable {K : Type} [Field K]
+
+public theorem mem_fixOf_of_comm (A : gsp 2 K) {Z : StatedSp 2 K}
+    (h : ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
+        ((Z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
+      ((Z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
+        ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :
+    Z ∈ fixOf (conjSp 2 K A) := by
+  show conjSp 2 K A Z = Z
+  apply sp_ext
+  rw [coe_conjSp, Units.val_mul, Units.val_mul, h, Matrix.mul_assoc, Units.mul_inv,
+    Matrix.mul_one]
+
+end CFSG.ComponentClassification.GSThmB.ConfP

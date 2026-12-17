@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Twist
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 open Matrix CFSG.RankThree.PartOne.CTP
 open scoped commutatorElement MatrixGroups
@@ -176,15 +177,6 @@ theorem t23_eq_u3 (a : K) : t23 a = u3 0 a 0 := by
 theorem comm_z_aux (f s c : K) : ⁅t12 f * t13 s, t23 1 * t13 c⁆ = t13 f := by
   rw [t12_eq_u3, t13_eq_u3, t23_eq_u3, t13_eq_u3, t13_eq_u3, u3_mul, u3_mul, comm_u3]
   congr 1; ring
-
-theorem zero_or_one_of_mem_card_two {k : Subfield K} (hk : Nat.card k = 2) {c : K} (hc : c ∈ k) :
-    c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : k)).1 hk
-  have h1 : (⟨1, k.one_mem⟩ : k) = y := huniq _ (fun h' => one_ne_zero (congrArg Subtype.val h'))
-  have h2 : (⟨c, hc⟩ : k) = y := huniq _ (fun h' => h.1 (congrArg Subtype.val h'))
-  exact h.2 (congrArg Subtype.val (h2.trans h1.symm))
 
 end A2Gen
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Coprime
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -108,20 +110,6 @@ theorem le_prodCent (x : G) (M N : Subgroup G) : N ≤ prodCent x M N := le_sup_
 theorem cent_le_prodCent (x : G) (M N : Subgroup G) :
     Subgroup.centralizer ({x} : Set G) ⊓ M ≤ prodCent x M N := le_sup_right
 
-theorem relIndex_sup_right_of_le_normalizer {H K : Subgroup G}
-    (hLE : H ≤ Subgroup.normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hLE
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hLE
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hLE).toEquiv.symm
-
-theorem relIndex_inf_left_of_le {C M N : Subgroup G} (hNM : N ≤ M) :
-    (C ⊓ M).relIndex N = C.relIndex N := by
-  unfold Subgroup.relIndex
-  congr 1
-  ext n
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun h => h.1, fun h => ⟨h, hNM n.2⟩⟩
-
 namespace CoprimeLayer
 
 variable {x : G} {M N : Subgroup G}
@@ -142,7 +130,7 @@ theorem relIndex_centralizer_eq_mul (h : CoprimeLayer x M N) :
   have e1 : N.relIndex (prodCent x M N) = N.relIndex (C ⊓ M) := by
     have : prodCent x M N = (C ⊓ M) ⊔ N := sup_comm _ _
     rw [this]
-    exact relIndex_sup_right_of_le_normalizer hnorm
+    exact QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hnorm
   have hA1 := Subgroup.relIndex_mul_relIndex (N ⊓ (C ⊓ M)) N (prodCent x M N) inf_le_left hND
   have hA2 := Subgroup.relIndex_mul_relIndex (N ⊓ (C ⊓ M)) (C ⊓ M) (prodCent x M N)
     inf_le_right hC'D
@@ -150,7 +138,7 @@ theorem relIndex_centralizer_eq_mul (h : CoprimeLayer x M N) :
     Subgroup.inf_relIndex_right N (C ⊓ M)
   have e3 : (N ⊓ (C ⊓ M)).relIndex N = C.relIndex N := by
     rw [Subgroup.inf_relIndex_left N (C ⊓ M)]
-    exact relIndex_inf_left_of_le h.le
+    exact relIndex_inf_of_le h.le
   have hne : N.relIndex (C ⊓ M) ≠ 0 := by
     have : Finite (C ⊓ M : Subgroup G) :=
       Finite.of_injective (Subgroup.inclusion hC'M) (Subgroup.inclusion_injective hC'M)

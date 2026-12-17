@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltThreePair
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +48,7 @@ theorem odd_card_commutator_outer_of_cover {L : Type*} [Group L] (hL : commutato
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center L) q'
     have h2 : MulAut.conj x = a :=
       PerfectAutomorphisms.centerQuotientHom_injective L
-        ((OuterAutomorphisms.centerQuotient_conj x).trans hq')
+        ((PerfectAutomorphisms.centerQuotientHom_conj x).trans hq')
     rw [mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← h2]
     exact ⟨x, rfl⟩
   have hL' : IsMulCommutative (OuterAutomorphisms.Outer L) :=
@@ -121,18 +126,6 @@ section PartB
 
 variable {G : Type} [Group G] [Finite G] {A R T : Subgroup G} {g : G}
 
-omit [Finite G] in
-theorem mul_self_mul_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) :
-    (x * y) * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hxy]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
-
-omit [Finite G] in
-theorem conj_mul_self {x p : G} (hp : p * p = 1) : (x * p * x⁻¹) * (x * p * x⁻¹) = 1 := by
-  rw [show x * p * x⁻¹ * (x * p * x⁻¹) = x * (p * p) * x⁻¹ by group, hp, mul_one, mul_inv_cancel]
-
 theorem le_of_odd_center (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4)
     (h34 : Asc08Lemma34) (h2 : Asc76Theorem2)
     (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup ↥A)))) {n : ℕ} (hn : 7 ≤ n)
@@ -186,16 +179,16 @@ theorem le_of_odd_center (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4
   have hp₂' : p₂ = t₂ * r₂⁻¹ := by rw [he₂]; group
   have hp₁2 : p₁ * p₁ = 1 := by
     rw [hp₁']
-    exact mul_self_mul_of_commute (hT2 ht₁) (hR2 hr₁) (htr ht₁ hr₁).inv_right.eq
+    exact mul_self_of_commute (hT2 ht₁) (hR2 hr₁) (htr ht₁ hr₁).inv_right.eq
   have hp₂2 : p₂ * p₂ = 1 := by
     rw [hp₂']
-    exact mul_self_mul_of_commute (hT2 ht₂) (hR2 hr₂) (htr ht₂ hr₂).inv_right.eq
+    exact mul_self_of_commute (hT2 ht₂) (hR2 hr₂) (htr ht₂ hr₂).inv_right.eq
   have hpc : Commute p₁ p₂ := by
     rw [hp₁', hp₂']
     exact (hTc.mul_right (htr ht₁ hr₂).inv_right).mul_left
       (((htr ht₂ hr₁).symm.mul_right hRc.inv_right).inv_left)
-  have hp₁₂2 : (p₁ * p₂) * (p₁ * p₂) = 1 := mul_self_mul_of_commute hp₁2 hp₂2 hpc.eq
-  have hp₂₁2 : (p₂ * p₁) * (p₂ * p₁) = 1 := mul_self_mul_of_commute hp₂2 hp₁2 hpc.symm.eq
+  have hp₁₂2 : (p₁ * p₂) * (p₁ * p₂) = 1 := mul_self_of_commute hp₁2 hp₂2 hpc.eq
+  have hp₂₁2 : (p₂ * p₁) * (p₂ * p₁) = 1 := mul_self_of_commute hp₂2 hp₁2 hpc.symm.eq
   have hne1 : ∀ t : normalizer (A : Set G), ∀ k : Perm (Fin 4), k ≠ 1 →
       ψ t = viaEmbeddingHom ι k → (t : G) ≠ 1 := by
     intro t k hk hte h
@@ -216,7 +209,7 @@ theorem le_of_odd_center (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4
   have hmemA : ∀ {u v : G}, u ∈ A → v ∈ A → u * v * u⁻¹ ∈ A := fun hu hv =>
     mul_mem (mul_mem hu hv) (inv_mem hu)
   have c11 : x₁ * p₁ * x₁⁻¹ = p₁ := by
-    have h := hinj (xN₁ * pN₁ * xN₁⁻¹) pN₁ (hmemA hx₁ hp₁) hp₁ (conj_mul_self hp₁2) hp₁2 (by
+    have h := hinj (xN₁ * pN₁ * xN₁⁻¹) pN₁ (hmemA hx₁ hp₁) hp₁ (sec41_conj_sq hp₁2) hp₁2 (by
       rw [map_mul, map_mul, map_inv, hψx₁, hψp₁, hψ₁, conj_mul_swap ι ha hb,
         show (swap 0 1 : Perm (Fin 4)) * (swap 0 1 * swap 2 3) * (swap 0 1)⁻¹ =
           swap 0 1 * swap 2 3 by decide])
@@ -229,20 +222,20 @@ theorem le_of_odd_center (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem4
     rw [map_mul, hψp₁, hψp₂, hψ₁, hψ₂, ← map_mul]
   have c12 : x₁ * p₂ * x₁⁻¹ = p₁ * p₂ := by
     have h := hinj (xN₁ * pN₂ * xN₁⁻¹) (pN₁ * pN₂) (hmemA hx₁ hp₂) (mul_mem hp₁ hp₂)
-      (conj_mul_self hp₂2) hp₁₂2 (by
+      (sec41_conj_sq hp₂2) hp₁₂2 (by
       rw [hprod, map_mul, map_mul, map_inv, hψx₁, hψp₂, hψ₂, conj_mul_swap ι ha hb,
         show (swap 0 1 : Perm (Fin 4)) * (swap 0 2 * swap 1 3) * (swap 0 1)⁻¹ =
           swap 0 1 * swap 2 3 * (swap 0 2 * swap 1 3) by decide])
     exact congrArg Subtype.val h
   have c22 : x₂ * p₂ * x₂⁻¹ = p₂ := by
-    have h := hinj (xN₂ * pN₂ * xN₂⁻¹) pN₂ (hmemA hx₂ hp₂) hp₂ (conj_mul_self hp₂2) hp₂2 (by
+    have h := hinj (xN₂ * pN₂ * xN₂⁻¹) pN₂ (hmemA hx₂ hp₂) hp₂ (sec41_conj_sq hp₂2) hp₂2 (by
       rw [map_mul, map_mul, map_inv, hψx₂, hψp₂, hψ₂, conj_mul_swap ι ha hb,
         show (swap 0 2 : Perm (Fin 4)) * (swap 0 2 * swap 1 3) * (swap 0 2)⁻¹ =
           swap 0 2 * swap 1 3 by decide])
     exact congrArg Subtype.val h
   have c21 : x₂ * p₁ * x₂⁻¹ = p₂ * p₁ := by
     have h := hinj (xN₂ * pN₁ * xN₂⁻¹) (pN₂ * pN₁) (hmemA hx₂ hp₁) (mul_mem hp₂ hp₁)
-      (conj_mul_self hp₁2) hp₂₁2 (by
+      (sec41_conj_sq hp₁2) hp₂₁2 (by
       rw [hprod', map_mul, map_mul, map_inv, hψx₂, hψp₁, hψ₁, conj_mul_swap ι ha hb,
         show (swap 0 2 : Perm (Fin 4)) * (swap 0 1 * swap 2 3) * (swap 0 2)⁻¹ =
           swap 0 2 * swap 1 3 * (swap 0 1 * swap 2 3) by decide])
@@ -307,7 +300,7 @@ theorem exists_side_six (hc : Sec3 A R T g) (h32 : Lemma32)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hA := hc.hyp.standard.1.1
   have hZ6 : center (alternatingGroup (Fin 6)) = ⊥ :=
-    CatalogueSchreierAlternating.DegreeSix.center_eq_bot
+    center_alternatingGroup_six
   obtain ⟨ψ, hψ⟩ := exists_isActionHom (RankTwoHypIIY.autModel_mulAut hZ6) hA e
   set c := Cov.ofMulAut hψ hZ6 with hcdef
   have hOut := odd_card_commutator_outer_of_cover hA (by norm_num) e
@@ -369,7 +362,7 @@ theorem exists_side_six (hc : Sec3 A R T g) (h32 : Lemma32)
   have hPcomm : ∀ x ∈ φ.range, ∀ y ∈ φ.range, x * y = y * x := by
     rintro _ ⟨t, rfl⟩ _ ⟨t', rfl⟩
     rw [← map_mul, ← map_mul, hTab.1.is_comm.comm t t']
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one hPcard
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one_of_four_le hPcard
   obtain ⟨φ0, hφa, hφb⟩ := exists_mulAut_pair (hP2 a ha) (hP2 b hb) ha1 hb1 hab
     (hPcomm a ha b hb)
   set c' := c.relabel φ0 with hc'
@@ -409,7 +402,7 @@ theorem exists_side_six (hc : Sec3 A R T g) (h32 : Lemma32)
       (c'.π x : Perm (Fin 6)) * c'.π y * (c'.π x : Perm (Fin 6))⁻¹ = c'.π z →
       (x : G) * y * (x : G)⁻¹ = z := by
     intro x y z hy hz h
-    have hxy : (x * y * x⁻¹) * (x * y * x⁻¹) = 1 := conj_mul_self hy
+    have hxy : (x * y * x⁻¹) * (x * y * x⁻¹) = 1 := sec41_conj_sq hy
     have : x * y * x⁻¹ = z :=
       c'.eq_of_π_eq hodd hxy hz (Subtype.ext (by simpa [map_mul, map_inv] using h))
     exact congrArg Subtype.val this

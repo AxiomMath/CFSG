@@ -22,11 +22,6 @@ variable {K : Type} [Group K] {D : UniversalRootDatum K} {F : Type} [Field F]
 variable (hE : Steinberg.ChevalleyExtras D F x C O)
 include hE
 
-theorem comm_eq_one (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2)
-    (hcls : D.cartan l s = -1) {z w : ℤ × ℤ} (hz : z ∈ zB2) (hw : w ∈ zB2) (hzw : z + w ≠ 0)
-    (hl : eList z w = []) (c d : F) : ⁅x (pair s l z) c, x (pair s l w) d⁆ = 1 :=
-  comm_rel_nil hE hdiv hcsl hcls hz hw hzw hl c d
-
 theorem comm_eq_term (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2)
     (hcls : D.cartan l s = -1) {z w u : ℤ × ℤ} (hz : z ∈ zB2) (hw : w ∈ zB2) (hzw : z + w ≠ 0)
     (hl : eList z w = [(1, 1)]) (hu : z + w = u) (c d : F) :
@@ -163,7 +158,7 @@ theorem b2_V (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2) (hcls : D.car
       rcases hz with rfl | rfl | rfl <;> assumption
     rw [(wsign_spec hE (pair_mem_roots_zB2 hcsl hcls z hzm)).2 t u]
     congr 2
-    rw [pairing_pair, hcsl, D.isFiniteType.apply_self s,
+    rw [pairing_pair, hcsl, D.isFiniteType.isGeneralizedCartan.diag s,
       unit_zpow_even t ht (by simpa using even_neg_pairing z), mul_one]
   have hNb : ∀ v, x (pair s l (σ, 0)) 1 * x (pair s l (-σ, 0)) (-1) * x (pair s l (σ, 0)) 1 *
       x (pair s l (0, σ)) v * (x (pair s l (σ, 0)) 1 * x (pair s l (-σ, 0)) (-1) *
@@ -229,9 +224,9 @@ theorem b2_V (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2) (hcls : D.car
         rw [conj_eq_comm hE rA, comm_eq_term hE hdiv hcsl hcls mA mC zAC lAC sAC]
         exact (cCD _ _).symm
       conj_a_d := fun t' v => by
-        rw [conj_eq_comm hE rA, comm_eq_one hE hdiv hcsl hcls mA mD zAD lAD, one_mul]
+        rw [conj_eq_comm hE rA, comm_rel_nil hE hdiv hcsl hcls mA mD zAD lAD, one_mul]
       conj_a'_b := fun t' v => by
-        rw [conj_eq_comm hE rA', comm_eq_one hE hdiv hcsl hcls mA' mB zA'B lA'B, one_mul]
+        rw [conj_eq_comm hE rA', comm_rel_nil hE hdiv hcsl hcls mA' mB zA'B lA'B, one_mul]
       conj_a'_c := fun t' v => by
         rw [conj_eq_comm hE rA', comm_eq_term hE hdiv hcsl hcls mA' mC zA'C lA'C sA'C]
         exact cBC _ _
@@ -341,19 +336,19 @@ theorem b2_H (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2) (hcls : D.car
         rw [conj_eq_comm hE rB, comm_eq_two' hE hdiv hcsl hcls (u₁ := (1, 1)) (u₂ := (2, 1)) mB mA
           (by decide) (by decide) (by decide) (by decide)]
       conj_b_c := fun t' v => by
-        rw [conj_eq_comm hE rB, comm_eq_one hE hdiv hcsl hcls mB mC (by decide) (by decide),
+        rw [conj_eq_comm hE rB, comm_rel_nil hE hdiv hcsl hcls mB mC (by decide) (by decide),
           one_mul]
       conj_b_d := fun t' v => by
-        rw [conj_eq_comm hE rB, comm_eq_one hE hdiv hcsl hcls mB mD (by decide) (by decide),
+        rw [conj_eq_comm hE rB, comm_rel_nil hE hdiv hcsl hcls mB mD (by decide) (by decide),
           one_mul]
       conj_b'_a := fun t' v => by
-        rw [conj_eq_comm hE rB', comm_eq_one hE hdiv hcsl hcls mB' mA (by decide) (by decide),
+        rw [conj_eq_comm hE rB', comm_rel_nil hE hdiv hcsl hcls mB' mA (by decide) (by decide),
           one_mul]
       conj_b'_c := fun t' v => by
         rw [conj_eq_comm hE rB', comm_eq_two' hE hdiv hcsl hcls (u₁ := (1, 0)) (u₂ := (2, 1)) mB' mC
           (by decide) (by decide) (by decide) (by decide)]
       conj_b'_d := fun t' v => by
-        rw [conj_eq_comm hE rB', comm_eq_one hE hdiv hcsl hcls mB' mD (by decide) (by decide),
+        rw [conj_eq_comm hE rB', comm_rel_nil hE hdiv hcsl hcls mB' mD (by decide) (by decide),
           one_mul]
       conj_n_a := hNa
       conj_n_c := hNc

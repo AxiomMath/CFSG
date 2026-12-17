@@ -7,6 +7,7 @@ public import Certificates.Data.CFSGNative.ExcCensus.Nbr
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusLin
 public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrFrameAut
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcRawInternal
+import CFSG.Init.Data.Nat.Fold
 
 @[expose] public section
 
@@ -26,12 +27,6 @@ theorem root_eq_zero_of_reflection_apply (t : Root m) {v : V m} (h : reflection 
   · have h2 := root_coroot m t
     rw [h, map_zero] at h2
     exact absurd h2 (by decide)
-
-private theorem sgnN_cast_ne_zero (w : Chk.LinW) (i : ℕ) : (Chk.sgnN w i : ZMod 3) ≠ 0 := by
-  have h : Chk.sgnN w i = 1 ∨ Chk.sgnN w i = -1 := by
-    unfold Chk.sgnN
-    split <;> simp
-  rcases h with h | h <;> rw [h] <;> norm_num
 
 theorem linOf_root_eq_zero_iff (hT : Chk.tabsOK m T = true) (hw : Chk.linOK T (nroots m) w = true)
     {k : ℕ} {L : List (ℕ × ℕ)}
@@ -54,7 +49,7 @@ theorem linOf_root_eq_zero_iff (hT : Chk.tabsOK m T = true) (hw : Chk.linOK T (n
       rw [MulAction.mem_stabilizer_iff, LinearEquiv.smul_def, reflection_apply]
       have h := hv i
       rw (config := { transparency := .all }) [hroot i] at h
-      rw [(mul_eq_zero.mp h).resolve_left (sgnN_cast_ne_zero w i), zero_smul]
+      rw [(mul_eq_zero.mp h).resolve_left (lin_sgnN_ne_zero w i), zero_smul]
       exact sub_zero v
     have hpar := linOf_parab_eq (m := m) hT hw (p := fun _ => true) hgen hb
     rw [normalizerGroup_ofMask hb, linOf_parab] at hpar
@@ -95,33 +90,6 @@ theorem codeWeylDatum_of_genOK (hT : Chk.tabsOK m T = true) (hw : Chk.linOK T (n
     closure_refl := hcl
     ker_iff := linOf_root_eq_zero_iff hT hw hgen hb }⟩
 
-private theorem tbnx_nat_all_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  induction n with
-  | zero => rw [Nat.all_zero]; simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_or_ge i n with h | h
-      · exact ih.mp h1 i h
-      · have : i = n := by omega
-        subst this
-        simpa using h2
-    · intro h
-      exact ⟨ih.mpr fun i hi => h i (by omega), h n (by omega)⟩
-
-private theorem tbnx_testBit_of_subN {a b t : ℕ} (h : Chk.subN a b = true)
-    (ht : a.testBit t = true) : b.testBit t = true := by
-  have h' : a &&& b = a := by simpa [Chk.subN] using h
-  have h'' := congrArg (fun n => n.testBit t) h'
-  simp only [Nat.testBit_land, ht, Bool.true_and] at h''
-  exact h''
-
-private theorem tbnx_testBit_trunc {r c t : ℕ} (ht : t < r) :
-    (Chk.trunc r c).testBit t = c.testBit t := by
-  simp [Chk.trunc, ht]
-
 private theorem tbnx_eq_ofMask (hT : Chk.tabsOK m T = true) {v : V m} {z k' : ℕ}
     (hz : ∀ t : Root m, t ∈ ofMask m z ↔ root m t v = 0)
     (hconn : Chk.connN T (nroots m) k' = true) (hsub : Chk.subN (Chk.trunc (nroots m) k') z = true)
@@ -133,13 +101,13 @@ private theorem tbnx_eq_ofMask (hT : Chk.tabsOK m T = true) {v : V m} {z k' : �
     rw [vanish_span_singleton_iff, hz]
   have hK'S : ∀ i ∈ ofMask m k', Vanish m (Submodule.span (ZMod 3) {v}) i := fun i hi => by
     rw [hS, mem_ofMask]
-    exact tbnx_testBit_of_subN hsub (by rw [tbnx_testBit_trunc i.isLt]; exact mem_ofMask.mp hi)
+    exact ec_testBit_of_subN hsub (by rw [ec_testBit_trunc_of_lt i.isLt]; exact mem_ofMask.mp hi)
   have hK'cl : ∀ i ∈ ofMask m k', ∀ j, Vanish m (Submodule.span (ZMod 3) {v}) j → Adj m i j →
       j ∈ ofMask m k' := fun i hi j hj hij => by
     have hadj : (T.adj[i.val]!).testBit j = true := (tabsOK_adj hT i j).mpr ⟨j.isLt, hij⟩
     have hzj : z.testBit j = true := mem_ofMask.mp ((hS j).mp hj)
     rw [mem_ofMask]
-    exact tbnx_testBit_of_subN (hcl i i.isLt (mem_ofMask.mp hi))
+    exact ec_testBit_of_subN (hcl i i.isLt (mem_ofMask.mp hi))
       (by rw [Nat.testBit_land, hadj, hzj]; rfl)
   have hconn' := connN_sound hT hconn
   refine le_antisymm ?_ ?_
@@ -169,7 +137,7 @@ theorem nbrWeylDataVx_of_nbrLineOK (hT : Chk.tabsOK m T = true) {X : Chk.NSearch
   obtain ⟨t, htk⟩ := hocc.1
   have htz : (T.zm[code m v]!).testBit t = true :=
     mem_ofMask.mp ((hz t).mpr (vanish_span_singleton_iff.mp (hocc.2.1 t htk)))
-  have hcov := (tbnx_nat_all_iff.mp hcover) t t.isLt
+  have hcov := (nat_all_iff.mp hcover) t t.isLt
   simp only [htz, Bool.not_true, Bool.false_or, List.any_eq_true, List.mem_map] at hcov
   obtain ⟨_, ⟨⟨k', W⟩, he, rfl⟩, hk't⟩ := hcov
   have hkk := List.all_eq_true.mp hks k' (List.mem_map.mpr ⟨(k', W), he, rfl⟩)
@@ -177,7 +145,7 @@ theorem nbrWeylDataVx_of_nbrLineOK (hT : Chk.tabsOK m T = true) {X : Chk.NSearch
   obtain ⟨⟨hconn, hsub⟩, hcl⟩ := hkk
   have hcl' : ∀ i < nroots m, k'.testBit i = true →
       Chk.subN (T.adj[i]! &&& T.zm[code m v]!) k' = true := fun i hi hb => by
-    have h := (tbnx_nat_all_iff.mp hcl) i hi
+    have h := (nat_all_iff.mp hcl) i hi
     simp only [hb, Bool.not_true, Bool.false_or] at h
     exact h
   have hkeq : k = ofMask m k' := tbnx_eq_ofMask hT hz hconn hsub hcl' hocc htk (mem_ofMask.mpr hk't)

@@ -38,7 +38,7 @@ noncomputable def commutantCenterTorsion {K : Type} [Field K] {V : Type} [AddCom
     intro a b ha hb
     rw [Set.mem_ofPred_eq] at ha hb ⊢
     rw [mul_pow, ha, hb, one_mul]
-  one_mem' := by simp
+  one_mem' := by rw [Set.mem_ofPred_eq, one_pow]
   inv_mem' := by
     intro a ha
     rw [Set.mem_ofPred_eq] at ha ⊢

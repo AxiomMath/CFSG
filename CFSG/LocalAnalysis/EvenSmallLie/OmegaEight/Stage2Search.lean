@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Fix
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -69,24 +70,6 @@ theorem card_fixV_le {X : Subgroup GL12} {Z : Set Vec12} {fix : List ℕ}
   have hinj : Function.Injective f := fun a b hab =>
     Subtype.ext (by rw [← hf a, ← hf b, hab])
   simpa using Nat.card_le_card_of_injective f hinj
-
-theorem exists_first {α : Type*} (p : α → Prop) :
-    ∀ l : List α, (∃ a ∈ l, p a) →
-      ∃ pre a post, l = pre ++ a :: post ∧ p a ∧ ∀ b ∈ pre, ¬ p b
-  | [], h => by simp at h
-  | a :: l, h => by
-    by_cases ha : p a
-    · exact ⟨[], a, l, rfl, ha, by simp⟩
-    · obtain ⟨b, hb, hpb⟩ := h
-      have hb' : b ∈ l := by
-        rcases List.mem_cons.1 hb with rfl | hb
-        · exact absurd hpb ha
-        · exact hb
-      obtain ⟨pre, c, post, rfl, hc, hpre⟩ := exists_first p l ⟨b, hb', hpb⟩
-      refine ⟨a :: pre, c, post, rfl, hc, fun d hd => ?_⟩
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact ha
-      · exact hpre d hd
 
 theorem repSet_le {X : Subgroup GL12} {span : List ℕ} (h : ∀ t ∈ span, ∃ g ∈ X, Rep t g)
     {g : GL12} (hg : g ∈ repSet span) : g ∈ X := by

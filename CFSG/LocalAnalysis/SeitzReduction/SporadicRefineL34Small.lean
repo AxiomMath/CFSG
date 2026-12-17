@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporLocal
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRu
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,22 +24,9 @@ open CFSG.ComponentClassification.RestrictedStd.Spor (CompsSatisfy transportAut
   compsSatisfy_centralizer_of_mulEquiv isoInvariant_not_three_dvd isoInvariant_card_dvd
   isoInvariant_card_quotient_center compsSatisfy_of_isQuasisimple)
 
-theorem orderOf_eq_two_of_conj_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) {s : S} (hσ : orderOf (MulAut.conj s) = 2) :
-    orderOf s = 2 := by
-  have := hS
-  rw [← orderOf_injective _
-    (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna) s]
-  exact hσ
-
 theorem three_dvd_card_of_card_quotient_center {G : Type*} [Group G] {D : Subgroup G}
     (hcard : Nat.card (D ⧸ center D) = 20160) : 3 ∣ Nat.card D :=
   (show 3 ∣ 20160 by norm_num).trans (hcard ▸ card_quotient_dvd_card _)
-
-theorem fixedSubgroup_eq_fixSub' {S : Type*} [Group S] (σ : MulAut S) :
-    fixedSubgroup σ = fixSub σ := by
-  ext x
-  exact Iff.rfl
 
 theorem transportAut_ne_one {G H : Type*} [Group G] [Group H] (e : G ≃* H) {σ : MulAut G}
     (hσ : orderOf σ = 2) : transportAut e σ ≠ 1 := by
@@ -59,7 +48,7 @@ theorem m22_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   by_cases hin : σ ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨s, rfl⟩ := hin
     have hs := orderOf_eq_two_of_conj_of_simple hS hna hσ
-    let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+    let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
     have h : Nat.card (D.map φ.toMonoidHom) ∣ 384 :=
       compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M22 (isoInvariant_card_dvd 384)
         ComponentClassification.RestrictedStd.Spor.m22_centralizerIn_comps e s hs _
@@ -68,7 +57,7 @@ theorem m22_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     have h2 : 20160 ∣ 384 := hcard ▸ (card_quotient_dvd_card _).trans h
     norm_num at h2
   · have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
-    let φ := (MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub' σ)).trans
+    let φ := (MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub σ)).trans
       (fixSubTransportEquiv e σ)
     have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
       ComponentClassification.RestrictedStd.Spor.m22_outer_comps (transportAut e σ)
@@ -90,7 +79,7 @@ theorem m23_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     obtain ⟨h, hh⟩ := QuasithinUnique.Ch1.m23_all_inner β
     exact ⟨h, hh.symm⟩) σ
   have hs := orderOf_eq_two_of_conj_of_simple hS hna hσ
-  let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
     compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M23 isoInvariant_not_three_dvd
       ComponentClassification.RestrictedStd.Spor.m23_centralizerIn_comps e s hs _
@@ -111,7 +100,7 @@ theorem m24_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     obtain ⟨h, hh⟩ := QuasithinUnique.Ch1.m24_all_inner β
     exact ⟨h, hh.symm⟩) σ
   have hs := orderOf_eq_two_of_conj_of_simple hS hna hσ
-  let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
     compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M24 isoInvariant_not_three_dvd
       ComponentClassification.RestrictedStd.Spor.m24_centralizerIn_comps e s hs _
@@ -130,7 +119,7 @@ theorem j2_false_of_l34 {S : Type} [Group S] (e : S ≃* NativeSporadic.J2) {σ 
   set θ := e.trans ComponentClassification.J2Cover.nativeEquivP
   have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hc : Nat.card (fixedSubgroup σ) = Nat.card (fixSub (transportAut θ σ)) :=
-    Nat.card_congr ((MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub' σ)).trans
+    Nat.card_congr ((MulEquiv.subgroupCongr (fixedSubgroup_eq_fixSub σ)).trans
       (fixSubTransportEquiv θ σ)).toEquiv
   have hdvd := card_quotient_center_dvd_card_fixedSubgroup D
   rw [hcard, hc] at hdvd
@@ -150,7 +139,7 @@ theorem ru_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   set θ := e.trans Sporadic.RuSchreier.ruEquivP
   obtain ⟨s, rfl⟩ := mem_inner_of_mulEquiv θ Sporadic.RuSchreier.mulAut_inner σ
   have hs := orderOf_eq_two_of_conj_of_simple hS hna hσ
-  let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
     compsSatisfy_centralizer_of_mulEquiv Sporadic.RuSchreier.ruP isoInvariant_not_three_dvd
       ComponentClassification.RestrictedStd.Spor.ru_centralizerIn_comps θ s hs _
@@ -184,11 +173,11 @@ theorem ly_false_of_l34 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     rw [Nat.card_congr eA.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
     norm_num [Nat.factorial]
-  let φ := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf s)
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : Nat.card ((D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) = 19958400 :=
     compsSatisfy_of_isQuasisimple hq (isoInvariant_card_quotient_center {19958400}) hcardC _
       (LocalCores.isComponent_map_mulEquiv φ hD)
-  obtain ⟨ψ⟩ := nonempty_quotient_center_map_equiv φ D
+  obtain ⟨ψ⟩ := quotientCenter_map_equiv φ D
   rw [← Nat.card_congr ψ.toEquiv, hcard] at h
   norm_num at h
 

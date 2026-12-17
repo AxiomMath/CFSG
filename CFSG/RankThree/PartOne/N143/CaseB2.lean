@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.N143.CaseB2Aux
 public import CFSG.RankThree.PartOne.N143.CaseAFinal
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.N143.CaseBGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,12 +54,12 @@ theorem caseB2_false (hJ : JFacts) (hB2 : Node143CommB2) (hctx : HessCtx p A c L
     have hd' : d ∈ D := hd
     show x0 * d * x0⁻¹ ∈ (D : Set G)
     exact ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hx0L hd'.1) (Subgroup.inv_mem _ hx0L),
-      conj_mem_centralizer hx0W hd'.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hx0W hd'.2⟩
   have hYcard : Nat.card (Subgroup.zpowers x0 ⊔ D : Subgroup G) = 3 * Nat.card D :=
     card_sup_zpowers_of_normalizer hx03 hx0D hx0ND
   have hDpos : Nat.card D ≠ 0 := Nat.card_pos.ne'
   have hY3 : (Nat.card ↥(Subgroup.zpowers x0 ⊔ D)).factorization 3 = 1 := by
-    rw [hYcard, Nat.factorization_mul (by norm_num) hDpos, Finsupp.add_apply,
+    rw [hYcard, Nat.factorization_mul (by norm_num) hDpos, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hD3, Nat.Prime.factorization_self Nat.prime_three]
   have hcommA : A.normalizerMonoidHom ⟨z0, hz0N⟩ * A.normalizerMonoidHom ⟨x0, hx0W⟩ =
       A.normalizerMonoidHom ⟨x0, hx0W⟩ * A.normalizerMonoidHom ⟨z0, hz0N⟩ := by
@@ -80,7 +83,7 @@ theorem caseB2_false (hJ : JFacts) (hB2 : Node143CommB2) (hctx : HessCtx p A c L
         exact hz0x0Y
       · intro d hd
         have hdD : z0 * d * z0⁻¹ ∈ D :=
-          ⟨(Subgroup.mem_normalizer_iff.1 hz0L d).1 hd.1, conj_mem_centralizer hz0N hd.2⟩
+          ⟨(Subgroup.mem_normalizer_iff.1 hz0L d).1 hd.1, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hz0N hd.2⟩
         exact Subgroup.mem_sup_right hdD
     exact hle hy
   have hz0L' : z0 ∉ L := by
@@ -162,7 +165,7 @@ theorem caseB2_false (hJ : JFacts) (hB2 : Node143CommB2) (hctx : HessCtx p A c L
   have hRcl : R = Subgroup.closure ({x, z0} : Set G) := by
     rw [hR, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
       Set.singleton_union]
-  obtain ⟨hRc, hRe⟩ := closure_comm_exp' (p := 3) ({x, z0} : Set G)
+  obtain ⟨hRc, hRe⟩ := closure_comm_exp (p := 3) ({x, z0} : Set G)
     (by
       intro u hu v hv
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
@@ -178,7 +181,7 @@ theorem caseB2_false (hJ : JFacts) (hB2 : Node143CommB2) (hctx : HessCtx p A c L
       · exact hx3
       · exact hz03)
   rw [← hRcl] at hRc hRe
-  have hRel : CFSG.IsElementaryAbelian 3 R := Torsion37.isElementaryAbelian_of_forall hRc hRe
+  have hRel : CFSG.IsElementaryAbelian 3 R := IsElementaryAbelian.of_forall hRc hRe
   have hz0R : z0 ∈ R := Subgroup.mem_sup_right (Subgroup.mem_zpowers z0)
   have hxR : x ∈ R := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
   have hUN : U ≤ Subgroup.normalizer (R : Set G) := by

@@ -47,7 +47,7 @@ theorem mem_center_of_forall_commutator_mem_center (hK4 : 4 ≤ Nat.card K) {w :
 
 theorem eq_top_of_normal_of_not_le_center (hK4 : 4 ≤ Nat.card K) (N : Subgroup (SL2 K))
     [N.Normal] {x : SL2 K} (hx : x ∈ N) (hxZ : x ∉ Subgroup.center (SL2 K)) : N = ⊤ :=
-  (CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+  (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
     (CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_sl2 hK4) N).resolve_left fun hle => hxZ (hle hx)
 
 theorem twistDiag (hK4 : 4 ≤ Nat.card K) {B : SL2 K} (hB : B ∉ Subgroup.center (SL2 K))
@@ -100,9 +100,6 @@ theorem twistDiag (hK4 : 4 ≤ Nat.card K) {B : SL2 K} (hB : B ∉ Subgroup.cent
     rw [commutatorElement_self]
     exact one_mem _
   exact hC (hZ _ hp _ h1)
-
-omit [Finite K] in
-theorem coe_uSL (t : K) : ((uSL t : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, t; 0, 1] := rfl
 
 omit [Finite K] in
 theorem coe_witnessX (t : K) :

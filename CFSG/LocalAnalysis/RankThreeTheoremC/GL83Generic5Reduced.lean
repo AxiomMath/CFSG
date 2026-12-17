@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Reduced3
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 open CFSG.AGLEmbedding
-
-private theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (hZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro k hk
-  rw [← hZ, mem_center_iff]
-  intro m
-  have h1 : k * m * k⁻¹ = m := by
-    have := congrArg (fun φ : MulAut K => φ m) (MonoidHom.mem_ker.mp hk)
-    simpa using this
-  calc m * k = k * m * k⁻¹ * k := by rw [h1]
-    _ = k * m := by group
 
 namespace GL83Generic5CaseIIHyp
 
@@ -35,7 +25,7 @@ theorem le_of_not_le_centralizer (h : GL83Generic5CaseIIHyp p L U x) {K : Subgro
   have := h.isPerfect
   let α : L →* MulAut K := K.normalizerMonoidHom.comp (inclusion hLN)
   have hα : ∀ (l : L) (k : K), ((α l k : K) : Y) = l * k * (l : Y)⁻¹ := fun _ _ => rfl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hrange : ∀ l : L, α l ∈ (MulAut.conj : K →* MulAut K).range := fun l => by
     obtain ⟨k, hk⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner α l
     exact ⟨k, hk.symm⟩
@@ -107,7 +97,7 @@ theorem exists_sylow_isSylowOf_inf (h : GL83Generic5CaseIIHyp p L U x) {K : Subg
   have hE : IsPGroup p (U ⊔ zpowers x : Subgroup Y) :=
     CFSG.RankThreeCoreUniqueness.Helpers.elementary_isPGroup p _
       (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.isElemAbelian
-        (isElemAbelian_zpowers h.pow_eq_one) hUx)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one) hUx)
   have hEN : U ⊔ zpowers x ≤ normalizer (K : Set Y) :=
     sup_le ((h.sylow.le.trans hLK).trans le_normalizer) (zpowers_le.mpr hxN)
   obtain ⟨S, hS⟩ := (hE.comap_subtype (K := normalizer (K : Set Y))).exists_le_sylow
@@ -121,23 +111,9 @@ theorem exists_sylow_isSylowOf_inf (h : GL83Generic5CaseIIHyp p L U x) {K : Subg
   have hQK : (Q : Subgroup Y) ⊓ K = (S : Subgroup (normalizer (K : Set Y))).map
       (normalizer (K : Set Y)).subtype ⊓ K :=
     hSK.eq_of_le (inf_le_inf_right K hQ) inf_le_right (Q.isPGroup.to_le inf_le_left)
-  refine ⟨Q, hQ (hES (mem_sup_right (mem_zpowers x))), (le_sup_left.trans hES).trans hQ, ?_⟩
+  refine ⟨Q, hQ (hES (Subgroup.mem_sup_right (mem_zpowers x))), (le_sup_left.trans hES).trans hQ, ?_⟩
   rw [hQK]
   exact hSK
-
-omit [Fact p.Prime] [Finite Y] in
-private theorem mem_sylow_iff {K : Subgroup Y} {Q : Subgroup Y} {P : Sylow p K}
-    (hP : (P : Subgroup K).map K.subtype = Q ⊓ K) (k : K) : k ∈ (P : Subgroup K) ↔ (k : Y) ∈ Q := by
-  constructor
-  · intro hk
-    have : (k : Y) ∈ (P : Subgroup K).map K.subtype := mem_map_of_mem _ hk
-    rw [hP] at this
-    exact this.1
-  · intro hk
-    have : (k : Y) ∈ Q ⊓ K := ⟨hk, k.2⟩
-    rw [← hP] at this
-    obtain ⟨k', hk', hkk'⟩ := this
-    rwa [← Subtype.ext hkk']
 
 theorem not_mem_of_le (h : GL83Generic5CaseIIHyp p L U x) (hWC : KFactWeakClosure)
     {K : Subgroup Y} (hsimple : IsSimpleGroup K) (hnonab : ∃ a b : K, a * b ≠ b * a)
@@ -146,7 +122,7 @@ theorem not_mem_of_le (h : GL83Generic5CaseIIHyp p L U x) (hWC : KFactWeakClosur
     (hQK : IsSylowOf p ((Q : Subgroup Y) ⊓ K) K) : x ∉ K := by
   intro hxK
   obtain ⟨P, hP⟩ := hQK
-  have hmem := mem_sylow_iff hP
+  have hmem := RankFourTheoremC.PPointFrobenius.mem_sylow_iff hP
   have hUK : U ≤ K := h.sylow.le.trans hLK
   have hU' : IsElemAbelian p (U.subgroupOf K) :=
     ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (Subtype.ext (h.commute_of_mem a.2 b.2)),
@@ -196,7 +172,7 @@ theorem le_centralizer_of_le (h : GL83Generic5CaseIIHyp p L U x) (hInn : KFactIn
     (hUQ : U ≤ (Q : Subgroup Y)) (hQK : IsSylowOf p ((Q : Subgroup Y) ⊓ K) K) (hxK : x ∉ K) :
     K ≤ centralizer ({x} : Set Y) := by
   obtain ⟨P, hP⟩ := hQK
-  have hmem := mem_sylow_iff hP
+  have hmem := RankFourTheoremC.PPointFrobenius.mem_sylow_iff hP
   set φ : MulAut K := K.normalizerMonoidHom ⟨x, hxN⟩ with hφdef
   have hφ : ∀ k : K, ((φ k : K) : Y) = x * k * x⁻¹ := fun _ => rfl
   have hφp : φ ^ p = 1 := by
@@ -234,7 +210,7 @@ theorem le_centralizer_of_le (h : GL83Generic5CaseIIHyp p L U x) (hInn : KFactIn
       _ = g * l := by group
   have hgp : (g : Y) ^ p = 1 := by
     have h1 : MulAut.conj (g ^ p) = MulAut.conj 1 := by rw [map_pow, ← hg, hφp, map_one]
-    have h2 := conj_injective_of_center_eq_bot hZ h1
+    have h2 := conj_injective_of_center_bot hZ h1
     rw [← coe_pow, h2, coe_one]
   have hgx := h.mem_zpowers_of_mem_centralizer hgL hgp
     (h.commute_of_mem_sylow Q ((hmem g).mp hgP) hxQ)

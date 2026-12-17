@@ -169,8 +169,8 @@ theorem false_of_noncyclic_pair_data {d : TauCeti.ValidLieTypeIndex} {P : Sylow 
       (hc.esc.four_le_pRank_M hc.beta)
   have hW₁p : IsPGroup 3 W₁ := IsPGroup.of_card (n := 2) (by rw [hW₁c]; norm_num)
   have hW₂p : IsPGroup 3 W₂ := IsPGroup.of_card (n := 2) (by rw [hW₂c]; norm_num)
-  have hW₁el : IsElemAbelian 3 W₁ := isElemAbelian_of_le hWel le_sup_left
-  have hW₂el : IsElemAbelian 3 W₂ := isElemAbelian_of_le hWel le_sup_right
+  have hW₁el : IsElemAbelian 3 W₁ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hWel le_sup_left
+  have hW₂el : IsElemAbelian 3 W₂ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hWel le_sup_right
   exact D2L34BetaConf.false_of_two_escapes hc hstr hAll hT hNT hC₁1 hC₁2 hT₁ hC₂1 hC₂2 hT₂
     (le_inf (hW₁C.trans inf_le_right) (hW₁C.trans hCM₁))
     (le_inf (hW₂B.trans hBM) (hW₂B.trans hBN)) hW₁p hW₂p
@@ -198,7 +198,7 @@ theorem ffNoncyclicInput_of_nodes
     hperm hI
   have hBS := hB d G P M A H R Rbar K₀ hc hstr hAll T hT hNT hU I hMN hcard hJM hSyl hperm hI
   have hSylB : IsSylowTwoOf (autI hU (baum T)) (autI hU (thompsonJ M)) :=
-    isSylowTwoOf_of_le_of_le hSyl (autI_mono hU (thompsonJ_le_baum T)) hBS
+    H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU (C1GN.thompsonJ_le_baum T)) hBS
       (isPGroup_autI hU (hT.2.1.to_le (C1GN.baum_le T)))
   refine false_of_noncyclic_pair_data hc hstr hAll hT hNT hMN hI hcard hSylB hJM hdat
     (D := (S : Subgroup ↥(ffC M T)).map (ffC M T).subtype) (Subgroup.map_subtype_le _)

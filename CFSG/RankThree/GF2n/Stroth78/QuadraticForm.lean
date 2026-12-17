@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Basic
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.LargeExtraspecial.S3Fourteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent

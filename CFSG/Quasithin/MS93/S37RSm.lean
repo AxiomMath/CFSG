@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S37RPts
 public import CFSG.Quasithin.Background.JonesParshallSL2
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,12 +19,6 @@ omit [Fintype F] [CharP F 2] in
 theorem mv_smul_right (t : F × F × F) (c : F) (x : Fin 2 → F) : mv t (c • x) = c • mv t x := by
   funext i
   fin_cases i <;> simp [mv] <;> ring
-
-theorem vec2_ext {α : Type*} {v w : Fin 2 → α} (h0 : v 0 = w 0) (h1 : v 1 = w 1) : v = w := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
 
 omit [Fintype F] [CharP F 2] in
 theorem eq_of_linear {T : (Fin 2 → F) →+ (Fin 2 → F)} (hT : ∀ (l : F) v, T (l • v) = l • T v)
@@ -75,7 +71,7 @@ theorem eq_zero_of_semilin (hq : 2 < Fintype.card F) (Φ : (Fin 2 → F) →+ F 
     {B : F} {C'' : F × F × F} (hB : ∀ y, Θ (mv C'' y) = B • sd (Φ y)) : B = 0 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   by_contra hB0
-  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one' (F := F)
+  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one' (E := F)
     (by rw [Nat.card_eq_fintype_card]; exact hq)
   let T : (Fin 2 → F) →+ (Fin 2 → F) :=
     { toFun := fun v => Θ (μ • Θ.symm v)

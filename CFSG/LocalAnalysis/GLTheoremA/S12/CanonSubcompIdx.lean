@@ -310,7 +310,7 @@ theorem dvd_canonLabel_n_of_compRelC (hRig : GGLabelRigidInput)
     · have hm2 : m = 2 := hm1 2 ((hm.symm.trans h4).trans (by norm_num))
       subst hm2
       have hE : Nat.card (GaloisField 2 2) = 2 ^ 2 :=
-        CFSG.StandardType.ChevTwo.card_galoisField_two (by norm_num)
+        RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (by norm_num)
       obtain ⟨ψ⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
         (GaloisField 2 2) (Or.inl (by rw [hE]; norm_num))
       have hcan := Y10GInnLin.linLabelDict_of_ggLabelRigidInput hRig X lab 2 2 (GaloisField 2 2)

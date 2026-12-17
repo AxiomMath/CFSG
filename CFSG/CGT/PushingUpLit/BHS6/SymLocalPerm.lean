@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightTri
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -133,7 +137,7 @@ theorem sup_zpowers_le_setStab {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t ∈ T
     Subgroup.closure T' ⊔ Subgroup.zpowers (cyc x (t₀ x) c) ≤
       setStab (triSet (triPts x c (t₀ x))) := by
   classical
-  have e1 : t₀ = Equiv.swap x (t₀ x) := eq_swap_of_isSwap_apply_ne (hs t₀ ht₀) hx
+  have e1 : t₀ = Equiv.swap x (t₀ x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t₀ ht₀) hx
   have hy : t₀ (t₀ x) = x := by
     have := congrArg (fun σ : Equiv.Perm (Fin n) => σ (t₀ x)) e1
     simpa using this
@@ -205,22 +209,6 @@ section Conj
 
 variable {n : ℕ}
 
-theorem mem_normalizer_closure_of {α : Type*} [Group α] {T' : Set α} {π : α}
-    (h1 : ∀ s ∈ T', π * s * π⁻¹ ∈ Subgroup.closure T')
-    (h2 : ∀ s ∈ T', π⁻¹ * s * π ∈ Subgroup.closure T') :
-    π ∈ Subgroup.normalizer (Subgroup.closure T' : Set α) := by
-  have key : ∀ g : α, (∀ s ∈ T', g * s * g⁻¹ ∈ Subgroup.closure T') →
-      ∀ h ∈ Subgroup.closure T', g * h * g⁻¹ ∈ Subgroup.closure T' := by
-    intro g hg h hh
-    have : Subgroup.closure T' ≤ (Subgroup.closure T').comap (MulAut.conj g).toMonoidHom :=
-      (Subgroup.closure_le _).2 fun s hs => hg s hs
-    exact this hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key π h1 h, fun hh => ?_⟩
-  have := key π⁻¹ (by simpa using h2) _ hh
-  simpa [mul_assoc] using this
-
 theorem swap_comm_of_fixes {a b : Fin n} {s : Equiv.Perm (Fin n)} (ha : s a = a) (hb : s b = b) :
     Equiv.swap a b * s = s * Equiv.swap a b := by
   rw [Equiv.swap_mul_eq_mul_swap]
@@ -236,8 +224,8 @@ theorem exists_normalizer_conj_cyc {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t �
     ∃ π ∈ Subgroup.normalizer (Subgroup.closure T' : Set (Equiv.Perm (Fin n))),
       π * cyc x (t x) c * π⁻¹ = cyc x' (t' x') c' := by
   classical
-  have et : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hs t ht) hx
-  have et' : t' = Equiv.swap x' (t' x') := eq_swap_of_isSwap_apply_ne (hs t' ht') hx'
+  have et : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t ht) hx
+  have et' : t' = Equiv.swap x' (t' x') := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t' ht') hx'
   have hty : t (t x) = x := by
     have := congrArg (fun σ : Equiv.Perm (Fin n) => σ (t x)) et
     simpa using this
@@ -370,7 +358,7 @@ theorem exists_normalizer_conj_cyc {T' : Set (Equiv.Perm (Fin n))} (hs : ∀ t �
       (Equiv.swap c c')⁻¹ * s * Equiv.swap c c' = s := fun s hs' =>
     hconj _ _ (swap_comm_of_fixes (hcf s hs') (hcf' s hs'))
   have hπN : π ∈ Subgroup.normalizer (Subgroup.closure T' : Set (Equiv.Perm (Fin n))) := by
-    refine mem_normalizer_closure_of (fun s hs' => ?_) (fun s hs' => ?_)
+    refine mem_normalizer_closure_of_conj (fun s hs' => ?_) (fun s hs' => ?_)
     · have h1 := hπ₂N s hs'
       have h2 : π * s * π⁻¹ = π₂ * s * π₂⁻¹ := by
         rw [hπ, mul_inv_rev]

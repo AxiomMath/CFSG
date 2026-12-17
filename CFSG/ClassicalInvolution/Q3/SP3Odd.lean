@@ -25,7 +25,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer_prime {U : Subgroup Y} [U.
   by_contra hcon
   push Not at hcon
   set H : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hHdef
-  have hJH : J ≤ H := isSubnormal_le hJ
+  have hJH : J ≤ H := IsSubnormal.le hJ
   have hgH : g ∈ H := hJH hgJ
   have hgz : g * z = z * g := Subgroup.mem_centralizer_singleton_iff.mp hgH
   set A : Subgroup Y := U ⊓ H with hAdef

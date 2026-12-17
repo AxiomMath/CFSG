@@ -47,15 +47,15 @@ theorem catEquiv_graphFixedRootGroup_of_data (t : TwistTag) {c : PrimePower → 
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hK' : Nat.card K = (q.p ^ q.exponent) ^ t.order := by rw [hK, PrimePower.card_def]
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, PrimePower.card_def]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, PrimePower.card_def]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     exact hσ x
   obtain ⟨φ⟩ := hB q hv K hK σ.toRingHom hσ'
   have hperf := finite_fixed_root_group_perfect t q.prime_p q.exponent_pos K hK' σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   exact ⟨φ.symm.trans ψ⟩
 
 theorem fixPlaneGen_tw_of_data (hLow : ExcInnerLowPlanes) (t : TwistTag)

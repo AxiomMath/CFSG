@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -176,17 +177,6 @@ private theorem exists_three_not_mem {A Q : Subgroup G} (hrel : (A ⊓ Q).relInd
       simp [hb, this, b.2, A.mul_mem b.2 haA]
   omega
 
-private theorem mem_normalizer_conjSubgroup {V : Subgroup G} {h a : G}
-    (ha : h * a * h⁻¹ ∈ Subgroup.normalizer (V : Set G)) :
-    a ∈ Subgroup.normalizer ((conjSubgroup V h : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff] at ha ⊢
-  intro x
-  simp only [SetLike.mem_coe, mem_conjSubgroup_iff]
-  have h1 := ha (h * x * h⁻¹)
-  have e : h * a * h⁻¹ * (h * x * h⁻¹) * (h * a * h⁻¹)⁻¹ = h * (a * x * a⁻¹) * h⁻¹ := by group
-  rw [e] at h1
-  exact h1
-
 private theorem conjSubgroup_eq_of_mem {V : Subgroup G} {h h' : G}
     (hn : h' * h⁻¹ ∈ Subgroup.normalizer (V : Set G)) :
     conjSubgroup V h = conjSubgroup V h' := by
@@ -204,7 +194,7 @@ theorem regular_conj_card_le_four {G : Type} [Group G] [Finite G] {T Mc M H A : 
     (hS : ∀ V' ∈ S, (∃ h ∈ H, V' = conjSubgroup (V154 T Mc M) h) ∧
         A ⊓ Subgroup.normalizer (V' : Set G) ≤ pCoreOf 2 H) : S.card ≤ 4 := by
   have hT : IsSylowTwoOf T H := S152N.isSylowTwoOf_hStar hs hH
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hNV : H ⊓ Subgroup.normalizer (V154 T Mc M : Set G) = T :=
     S152N.inf_normalizer_eq_of_W3 hs hH φ
   have hTN : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hNV.ge.trans inf_le_right
@@ -225,7 +215,7 @@ theorem regular_conj_card_le_four {G : Type} [Group G] [Finite G] {T Mc M H A : 
   have huv : ψ x₁ * ψ x₂ = ψ x₂ * ψ x₁ := by
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA ha₁ ha₂)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA ha₁ ha₂)
   have hu1 : ψ x₁ ≠ 1 := fun h => h₁Q ((toW3_eq_one_iff φ x₁).1 h)
   have hv1 : ψ x₂ ≠ 1 := fun h => h₂Q ((toW3_eq_one_iff φ x₂).1 h)
   have hw : ψ x₁ * ψ x₂ ≠ 1 := by
@@ -243,7 +233,7 @@ theorem regular_conj_card_le_four {G : Type} [Group G] [Finite G] {T Mc M H A : 
     have h2 := (toW3_mem_map_iff hQT φ _).1 h1
     have h3 : (hf V' : G) * a * (hf V' : G)⁻¹ ∈ Subgroup.normalizer (V154 T Mc M : Set G) :=
       hTN h2
-    have h4 := mem_normalizer_conjSubgroup h3
+    have h4 := AppD.mem_normalizer_conj_of h3
     rw [← hfV V' hV'] at h4
     exact haQ ((hS V' hV').2 ⟨ha, h4⟩)
   refine card_le_four_of_regular hu hv huv hu1 hv1 hw S (fun V' => c⁻¹ * ψ (hf V')) ?_ ?_

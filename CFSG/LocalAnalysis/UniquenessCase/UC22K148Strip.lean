@@ -45,7 +45,7 @@ theorem card_fixSub_eq_mul_of_isCompl [Finite V] {X : Subgroup G} {N W : Submodu
   have hbot : fixOn ρ X N ⊓ fixOn ρ X W = ⊥ := eq_bot_iff.2 fun v hv =>
     (Submodule.disjoint_def.1 hNW.disjoint) v (mem_fixOn.1 (Submodule.mem_inf.1 hv).1).1
       (mem_fixOn.1 (Submodule.mem_inf.1 hv).2).1
-  rw [hbot, ← fixSub_eq_sup_of_isCompl hNW hN hW, card_eq_two_pow_finrank ⊥, finrank_bot,
+  rw [hbot, ← fixSub_eq_sup_of_isCompl hNW hN hW, Quasithin.H13.L14323.card_submodule ⊥, finrank_bot,
     pow_zero, one_mul] at h
   exact h
 
@@ -62,7 +62,7 @@ theorem strip_one [Finite G] [Finite V] {A : Subgroup G} {N W : Submodule (ZMod 
       (fun x hx => hW x (hA'A hx)), hfixN]
   have hmono : fixOn ρ A W ≤ fixOn ρ A' W := inf_le_inf_left W (fixSub_antitone hA'A)
   have hcmono : Nat.card (fixOn ρ A W) ≤ Nat.card (fixOn ρ A' W) := by
-    rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank]
+    rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule]
     exact Nat.pow_le_pow_right (by norm_num) (Submodule.finrank_mono hmono)
   have hE' : Nat.card A * Nat.card (fixOn ρ A N) ≤ Nat.card N * Nat.card A' := hE
   have hchain : Nat.card A * Nat.card (fixSub ρ A) ≤
@@ -82,7 +82,7 @@ theorem strip_one [Finite G] [Finite V] {A : Subgroup G} {N W : Submodule (ZMod 
         Nat.card A' * Nat.card N * Nat.card (fixOn ρ A W) :=
       hfix' ▸ (hA A' hA'A).trans hchain
     have h2 := Nat.le_of_mul_le_mul_left h1 (Nat.mul_pos Nat.card_pos Nat.card_pos)
-    rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank] at h2
+    rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule] at h2
     have heq : fixOn ρ A W = fixOn ρ A' W :=
       Submodule.eq_of_le_of_finrank_le hmono ((Nat.pow_le_pow_iff_right (by norm_num)).1 h2)
     rw [← heq]

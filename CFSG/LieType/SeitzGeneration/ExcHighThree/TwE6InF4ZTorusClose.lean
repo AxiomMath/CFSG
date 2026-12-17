@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Lang.AnisoE6.TwPlane
+import CFSG.Mathlib.Algebra.Algebra.Field
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -59,24 +61,12 @@ section KPoints
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem ringHom_pow_apply_algebraMap (σ : K ≃+* K)
-    (hfix : ∀ c : k, σ (algebraMap k K c) = algebraMap k K c) (n : ℕ) (c : k) :
-    (σ.toRingHom ^ n) (algebraMap k K c) = algebraMap k K c := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', RingHom.coe_mul, Function.comp_apply, ih]; exact hfix c
-
-theorem ringHom_id_pow_apply (n : ℕ) (c : k) : (RingHom.id k ^ n) c = c := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', RingHom.coe_mul, Function.comp_apply, ih]; rfl
-
 theorem algebraMap_mem_orbitField (σ : K ≃+* K)
     (hfix : ∀ c : k, σ (algebraMap k K c) = algebraMap k K c)
     (a : Fin TwistTag.E6.foldedTag.rank) (c : k) :
     algebraMap k K c ∈ orbitField TwistTag.E6 K σ.toRingHom a := by
   rw [mem_orbitField]
-  exact ringHom_pow_apply_algebraMap σ hfix _ c
+  exact pow_fix σ hfix _ c
 
 theorem orbitX_algebraMap_eq_baseChange (σ : K ≃+* K)
     (hfix : ∀ c : k, σ (algebraMap k K c) = algebraMap k K c)
@@ -90,7 +80,7 @@ theorem orbitX_algebraMap_eq_baseChange (σ : K ≃+* K)
   refine congrArg List.prod (List.map_congr_left fun n _ => ?_)
   rw [Function.comp_apply, baseChangeGL_xUnit]
   congr 1
-  exact (ringHom_pow_apply_algebraMap σ hfix n c).trans
+  exact (pow_fix σ hfix n c).trans
     (congrArg (algebraMap k K) (ringHom_id_pow_apply n c)).symm
 
 theorem orbitY_algebraMap_eq_baseChange (σ : K ≃+* K)
@@ -105,7 +95,7 @@ theorem orbitY_algebraMap_eq_baseChange (σ : K ≃+* K)
   refine congrArg List.prod (List.map_congr_left fun n _ => ?_)
   rw [Function.comp_apply, baseChangeGL_yUnit]
   congr 1
-  exact (ringHom_pow_apply_algebraMap σ hfix n c).trans
+  exact (pow_fix σ hfix n c).trans
     (congrArg (algebraMap k K) (ringHom_id_pow_apply n c)).symm
 
 end KPoints

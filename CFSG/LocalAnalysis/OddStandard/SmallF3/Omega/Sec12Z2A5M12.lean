@@ -13,18 +13,6 @@ open Subgroup CFSG.Blueprint CFSG.EvenSporadicStandard.SolomonRed CFSG.Sporadic.
 
 variable {Y : Type} [Group Y] {τ : Y}
 
-private theorem card_centralizerIn_m12_involution
-    {v : Equiv.Perm (Fin 12)}
-    (hv : v ∈ NativeSporadic.M12) (h2 : orderOf v = 2) :
-    Nat.card (centralizerIn NativeSporadic.M12 v) = 192 ∨
-      Nat.card (centralizerIn NativeSporadic.M12 v) = 240 := by
-  obtain ⟨r, hr, c, hc, rfl⟩ := m12_involution_cover.1 v (by rw [inv_one, one_mul]; exact hv) h2
-  rw [← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12 hc r).toEquiv]
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-  rcases hr with rfl | rfl
-  · exact Or.inl card_centralizerIn_m12Rep1
-  · exact Or.inr card_centralizerIn_m12Rep2
-
 theorem z2a5_not_M12
     [Finite Y] (h : Z2A5Hyp Y τ) {S : Subgroup Y}
     (hS : FixedData Y S) : ¬ NativeSporadic.IsSporadic ↥S .M12 := by
@@ -54,7 +42,7 @@ theorem z2a5_not_M12
       Nat.card_congr ((centralizerEquiv e τ).trans
         (centralizerSubgroupEquiv NativeSporadic.M12 (e τ))).toEquiv
     rw [h120] at hcard2
-    rcases card_centralizerIn_m12_involution hmem h2e with h' | h' <;> rw [h'] at hcard2 <;> omega
+    rcases HardMathSupport.Dickson.LocalTwoBalance.card_centralizerIn_m12_involution hmem h2e with h' | h' <;> rw [h'] at hcard2 <;> omega
   ·
     let ψ : ↥S ≃* ↥CFSG.Blueprint.NativeSporadic.M12 := ψ₀
     have := hS.normal

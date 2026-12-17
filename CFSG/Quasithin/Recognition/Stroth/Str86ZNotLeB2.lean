@@ -11,6 +11,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2F5
 import CFSG.Quasithin.Recognition.Stroth.Str86NaturalFixedPointFree
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem str86_b2_commute_conj
   have hpH : pCoreOf 2 (L2 ⊔ Q2 L1 L2 S) = Q2 L1 L2 S := str86_pCoreOf_u3H hF.toW
   have hSH : S ≤ L2 ⊔ Q2 L1 L2 S := str86_s_le_u3H hF.toW hSB hn hL2
   have hZ2H : Z2 L1 L2 S ≤ L2 ⊔ Q2 L1 L2 S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans le_sup_right
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans le_sup_right
   have hfree : ∀ ω ∈ L2, orderOf ω = 3 → ∀ z ∈ Z2 L1 L2 S, ⁅z, ω⁆ = 1 → z = 1 := by
     intro ω hωL hω3 z hz hzω
     refine eq_one_of_commutatorElement_eq_one_of_natural (H := L2 ⊔ Q2 L1 L2 S)
@@ -84,7 +85,7 @@ theorem str86ZNotLeNonab_holds :
     have hg : h⁻¹ * h' ∈ P1 L1 L2 S :=
       (P1 L1 L2 S).mul_mem ((P1 L1 L2 S).inv_mem (hL1P1 hh)) (hL1P1 hh')
     have hy : (h⁻¹ * h') * z' * (h⁻¹ * h')⁻¹ ∈ MulAut.conj (h⁻¹ * h') • Z2 L1 L2 S := by
-      rw [mem_conj_smul_iff']
+      rw [H13.AS91.mem_conj_smul]
       have e : (h⁻¹ * h')⁻¹ * ((h⁻¹ * h') * z' * (h⁻¹ * h')⁻¹) * (h⁻¹ * h') = z' := by group
       rw [e]
       exact hz'

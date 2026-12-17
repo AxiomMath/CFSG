@@ -28,7 +28,7 @@ private theorem plh_sgS_comap_tailProj (X : Submodule K (Fin 4 → K)) :
   simp only [sgS, Submodule.mem_comap]
   rw [plh_tailProj_sgv]
 
-private theorem plh_sgS_le_Vtail {Y : Submodule K (Fin 4 → K)} (hY : Y ≤ Vtail) :
+public theorem plh_sgS_le_Vtail {Y : Submodule K (Fin 4 → K)} (hY : Y ≤ Vtail) :
     sgS K f 4 Y ≤ Vtail := by
   intro v hv
   have h0 : sg K f (v 0) = 0 := by
@@ -37,36 +37,12 @@ private theorem plh_sgS_le_Vtail {Y : Submodule K (Fin 4 → K)} (hY : Y ≤ Vta
     simpa [sgv] using hmem
   exact (sg K f).map_eq_zero_iff.mp h0
 
-omit [Finite K] [CharP K 2] in
-private theorem plh_map_tailProj_le_Vtail (A : Submodule K (Fin 4 → K)) :
-    A.map tailProj ≤ Vtail := by
-  rintro w ⟨a, -, rfl⟩
-  exact tailProj_mem a
-
-omit [Finite K] [CharP K 2] in
-private theorem plh_comap_eq_Vsub_iff {Z : Submodule K (Fin 4 → K)} (hZ : Z ≤ Vtail) :
-    Z.comap tailProj = Vsub 4 1 ↔ Z = ⊥ := by
-  constructor
-  · intro h
-    rw [eq_bot_iff]
-    intro z hz
-    have hz1 : z ∈ Vsub 4 1 := by
-      have hzmem : z ∈ Z.comap tailProj := by
-        rw [Submodule.mem_comap, tailProj_of_mem (hZ hz)]
-        exact hz
-      rwa [h] at hzmem
-    have hmem : z ∈ (Vtail : Submodule K (Fin 4 → K)) ⊓ Vsub 4 1 := ⟨hZ hz, hz1⟩
-    rw [Vtail_inf_Vsub] at hmem
-    simpa using hmem
-  · intro h
-    rw [h, Submodule.comap_bot, ker_tailProj]
-
 private theorem plh_key {A B : Submodule K (Fin 4 → K)} :
     (A ⊔ Vsub 4 1) ⊓ sgS K f 4 (B ⊔ Vsub 4 1) = Vsub 4 1 ↔
       A.map tailProj ⊓ sgS K f 4 (B.map tailProj) = ⊥ := by
   have hZle : A.map tailProj ⊓ sgS K f 4 (B.map tailProj) ≤ Vtail :=
     (inf_le_right : _ ⊓ sgS K f 4 (B.map tailProj) ≤ sgS K f 4 (B.map tailProj)).trans
-      (plh_sgS_le_Vtail f (plh_map_tailProj_le_Vtail B))
+      (plh_sgS_le_Vtail f (plh_map_le_Vtail B))
   have hcomap : (A.map tailProj ⊓ sgS K f 4 (B.map tailProj)).comap tailProj =
       (A.map tailProj).comap tailProj ⊓ (sgS K f 4 (B.map tailProj)).comap tailProj :=
     rfl

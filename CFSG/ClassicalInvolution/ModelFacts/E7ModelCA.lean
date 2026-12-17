@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.ClassicalInvolution.ModelFacts.E7ModelSylow
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,11 +35,11 @@ theorem rootTorusSL2_eq_thetaDiag_gen {β : Fin (Tag.rank .E7) → ℤ} (hβ : I
     rw [rootDiag_rootVec _ (isRoot_single .E7 i), hs]
   rw [h2] at h1
   have hne : rootVec .E7 F (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E7 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E7 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective F hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_isRoot_E7 hβ]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -142,14 +143,6 @@ theorem diagConj2_comm_one (l a : Fˣ) (X : SL2 F) :
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
     simp [coe_diagConj2, Matrix.mul_apply, Matrix.diagonal_apply] <;> ring
 
-theorem conj_comm_conj {G : Type*} [Group G] {g τ : G} (h : g * τ = τ * g) (X : G) :
-    g * (τ * X * τ⁻¹) * g⁻¹ = τ * (g * X * g⁻¹) * τ⁻¹ := by
-  have h' : τ⁻¹ * g⁻¹ = g⁻¹ * τ⁻¹ := by
-    rw [← mul_inv_rev, ← mul_inv_rev, h]
-  calc g * (τ * X * τ⁻¹) * g⁻¹ = (g * τ) * X * (τ⁻¹ * g⁻¹) := by group
-    _ = (τ * g) * X * (g⁻¹ * τ⁻¹) := by rw [h, h']
-    _ = τ * (g * X * g⁻¹) * τ⁻¹ := by group
-
 theorem mem_parabolicLevi_of_commute_diag (hF : ringChar F ≠ 2) {y : ModGL .E7 F}
     (hyG : y ∈ adjointGroup .E7 F)
     (hyd : y * rootDiagUnit .E7 (thetaDiag thetaE7 (-1 : Fˣ)) =
@@ -186,7 +179,7 @@ theorem mem_parabolicLevi_of_commute_diag (hF : ringChar F ≠ 2) {y : ModGL .E7
         simp only [map_mul, map_inv]
         group
       rw [this, rootDiagUnit_conj_rootSL2_gen b isRoot_thetaE7, ← ha]
-    rw [conj_comm_conj hyb, e2] at e1
+    rw [conj_conj_comm hyb, e2] at e1
     have e4 := hρinj e1
     rw [← diagConj2_comm_one l a] at e4
     exact ((diagConj2 l 1).injective e4).symm

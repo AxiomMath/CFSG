@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldSL2
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldBlock
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,7 +16,7 @@ theorem exists_injective_slTwo_of_fixed_vector {E : Type} [Field E] {P : Type} [
     (hs : IsSimpleGroup P) (hnc : ∃ a b : P, a * b ≠ b * a) (M : P →* Matrix (Fin 3) (Fin 3) E)
     (hM : Function.Injective M) (hcol : ∀ (p : P) (i : Fin 3), M p i 0 = if i = 0 then 1 else 0) :
     ∃ f : P →* SpecialLinearGroup (Fin 2) E, Function.Injective f := by
-  have hperf := commutator_eq_top_of_simple_nonabelian hs hnc
+  have hperf := ssexc_commutator_eq_top_of_simple hs hnc
   have h10 : ∀ p, M p 1 0 = 0 := fun p => by simpa using hcol p 1
   have h20 : ∀ p, M p 2 0 = 0 := fun p => by simpa using hcol p 2
   have h00 : ∀ p, M p 0 0 = 1 := fun p => by simpa using hcol p 0
@@ -35,7 +37,7 @@ theorem exists_injective_slTwo_of_fixed_vector {E : Type} [Field E] {P : Type} [
   have hSapply : ∀ p i j, S p i j = M p i.succ j.succ := fun p i j => rfl
   have hdet : ∀ p : P, (S p).det = 1 := by
     intro p
-    have h0 := eq_one_of_perfect hperf
+    have h0 := ae8d_trivial_of_perfect hperf
       ((Matrix.detMonoidHom : Matrix (Fin 2) (Fin 2) E →* E).comp S).toHomUnits p
     have h1 := congrArg Units.val h0
     simpa using h1
@@ -189,7 +191,7 @@ theorem exists_fixed_vector_of_commute_nilpotent {E : Type} [Field E] {P : Type}
         rw [map_mul, Units.val_mul, ← Matrix.mulVec_mulVec, hc q, Matrix.mulVec_smul, hc p,
           smul_smul, mul_comm] }
   refine ⟨u, hu0, fun p => ?_⟩
-  have h1 := congrArg Units.val (eq_one_of_perfect hP χ p)
+  have h1 := congrArg Units.val (ae8d_trivial_of_perfect hP χ p)
   have h2 : c p = 1 := h1
   rw [hc p, h2, one_smul]
 

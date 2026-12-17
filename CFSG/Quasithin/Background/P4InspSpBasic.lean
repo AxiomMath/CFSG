@@ -43,21 +43,6 @@ theorem p4inspsp_isSimpleGroup_map_alt {G : Type*} [Group G] {n : ℕ} (hn : 5 �
     alternatingGroup.isSimpleGroup (by simpa using hn)
   exact (Subgroup.equivMapOfInjective _ ι hι).symm.isSimpleGroup
 
-theorem p4inspsp_eq_of_normalized {G : Type*} [Group G] {P K : Subgroup G} [IsSimpleGroup ↥P]
-    (hKP : K ≤ P) (hnorm : ∀ p ∈ P, ∀ k ∈ K, p * k * p⁻¹ ∈ K) (hne : K ≠ ⊥) : K = P := by
-  have hN : (K.subgroupOf P).Normal := ⟨fun k hk p => by
-    rw [Subgroup.mem_subgroupOf] at hk ⊢
-    exact hnorm p p.2 k hk⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf P) with h | h
-  · exfalso
-    apply hne
-    rw [Subgroup.eq_bot_iff_forall]
-    intro k hk
-    have : (⟨k, hKP hk⟩ : ↥P) ∈ K.subgroupOf P := hk
-    rw [h, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  · exact le_antisymm hKP (Subgroup.subgroupOf_eq_top.1 h)
-
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
 
 theorem p4inspsp_ne_bot [Finite U] {K : Subgroup (GLV U)} (hirr : IsIrr K ⊤)
@@ -96,9 +81,9 @@ theorem p4inspsp_nondeg {f : LinearMap.BilinForm (ZMod 2) U} (h : IsSymplectic f
   exact h
 
 theorem p4inspsp_spSub_eq (f : LinearMap.BilinForm (ZMod 2) U) :
-    spSub f = LinearMap.BilinForm.isometryGroup f := by
+    spSub f = LinearMap.isometryGroup f := by
   ext g
-  exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
+  exact LinearMap.mem_isometryGroup_iff.symm
 
 theorem p4inspsp_card_spSub_four [Finite U] {f : LinearMap.BilinForm (ZMod 2) U}
     (h : IsSymplectic f) (hd : Module.finrank (ZMod 2) U = 4) : Nat.card ↥(spSub f) = 720 := by
@@ -139,9 +124,6 @@ theorem p4inspsp_isSimpleGroup_spSub [Finite U] {f : LinearMap.BilinForm (ZMod 2
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) m (by omega)
       (Or.inr (Or.inr ⟨Nat.card_zmod 2, hm3⟩))
   exact (p4inspsp_projEquiv b hb).isSimpleGroup
-
-theorem p4inspsp_finite_glv [Finite U] : Finite (GLV U) :=
-  Finite.of_injective (fun g : GLV U => (g : U → U)) fun _ _ h => LinearEquiv.ext (congrFun h)
 
 end P4InspSp
 

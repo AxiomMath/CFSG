@@ -67,7 +67,7 @@ theorem exists_lift_of_not_dvd {d p : ℕ} (hp : p.Prime) (hpK : ¬ p ∣ Nat.ca
     rw [injective_iff_map_eq_one]
     intro g hg
     exact Subtype.ext (hPinj g g.2 hg)
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hX)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX)
   have hkerp : ¬ p ∣ Nat.card f.ker := by
     intro h
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := f.ker) p h
@@ -84,7 +84,7 @@ theorem exists_lift_of_not_dvd {d p : ℕ} (hp : p.Prime) (hpK : ¬ p ∣ Nat.ca
     rw [← Subgroup.card_ker_mul_card_range f, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top]
   have hP : Nat.card (P : Subgroup Xt) = Nat.card X := by
     rw [P.card_eq_multiplicity, hcardXt, hk, Nat.factorization_mul (Nat.pos_iff_ne_zero.mp
-      Nat.card_pos) (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+      Nat.card_pos) (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hkerp, zero_add, hp.factorization_pow,
       Finsupp.single_eq_same]
   refine ⟨(P : Subgroup Xt).map Xt.subtype, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_, ?_⟩

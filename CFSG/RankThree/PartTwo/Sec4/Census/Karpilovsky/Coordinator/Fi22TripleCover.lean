@@ -5,22 +5,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi22Six
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.RowAssembly
 import all TauCeti.GroupTheory.Presentation.GroupPresentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.Fi22F.Bound
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
 
 open CFSG.CosetTable CFSG.Sporadic.Presentation.Fi22Exact
-
-theorem fi22F_of_mul_self (i : Fin 6) :
-    (PresentedGroup.of i : PG 6 wsF) * PresentedGroup.of i = 1 := by
-  have h : FreeGroup.mk [(i, true), (i, true)] ∈
-      {r : FreeGroup (Fin 6) | r ∈ wsF.map FreeGroup.mk} := by
-    simp only [Set.mem_ofPred_eq, List.mem_map, wsF, List.mem_append]
-    exact ⟨[(i, true), (i, true)], Or.inl ⟨i, List.mem_finRange i, rfl⟩, rfl⟩
-  have := PresentedGroup.one_of_mem h
-  rw [← this]
-  rfl
 
 
 theorem fi22F_hom_word {H : Type*} [Group H] (φ : PG 6 wsF →* H) (w : List (Fin 6 × Bool)) :
@@ -40,13 +32,13 @@ theorem fi22F_closure_involutions :
   rw [eq_top_iff, ← PresentedGroup.closure_range_of]
   apply Subgroup.closure_mono
   rintro _ ⟨i, rfl⟩
-  exact fi22F_of_mul_self i
+  exact CertificateChecks.KernelFi22F.of_sq i
 
 theorem fi22F_not_surjective_perm3 (φ : PG 6 wsF →* Equiv.Perm (Fin 3)) :
     ¬ Function.Surjective φ := by
   intro hφ
   have hconst := Fi22S3.six_involution_eq_of_relators (fun i => φ (PresentedGroup.of i))
-    (fun i => by rw [← map_mul, fi22F_of_mul_self, map_one])
+    (fun i => by rw [← map_mul, CertificateChecks.KernelFi22F.of_sq, map_one])
     (fun w hw => by
       rw [← fi22F_hom_word φ w]
       have : PresentedGroup.mk {r : FreeGroup (Fin 6) | r ∈ wsF.map FreeGroup.mk}
@@ -90,10 +82,10 @@ theorem fi22F_cover :
     have : Nat.card θ.ker * 64561751654400 ≤ 12 * 64561751654400 := by omega
     exact Nat.le_of_mul_le_mul_right this (by norm_num)
   have h6 : 6 ∣ Nat.card θ.ker :=
-    six_dvd_orderOf_g1.trans (Subgroup.orderOf_dvd_natCard θ.ker (MonoidHom.mem_ker.2 hg1))
+    Certificates.certificate9109.trans (Subgroup.orderOf_dvd_natCard θ.ker (MonoidHom.mem_ker.2 hg1))
   obtain ⟨k, hk⟩ := h6
   have hk12 : k = 1 ∨ k = 2 := by omega
-  refine ⟨θ, hfin, hθ, ?_, _, hg1, six_dvd_orderOf_g1⟩
+  refine ⟨θ, hfin, hθ, ?_, _, hg1, Certificates.certificate9109⟩
   rcases hk12 with rfl | rfl
   · exact ⟨2, by omega⟩
   · exact ⟨1, by omega⟩
@@ -107,7 +99,7 @@ theorem fi22_native_facts :
   have hX : Nat.card (NativeSporadic.Carrier .Fi22) = 64561751654400 :=
     CFSG.Sporadic.Fi22.card_Fi22
   refine ⟨hs, ?_, hX⟩
-  exact PerfectCoreCover.isPerfect_of_isSimpleGroup_of_not_prime (by rw [hX]; norm_num)
+  exact isPerfect_of_isSimpleGroup_of_not_prime (by rw [hX]; norm_num)
 
 open CFSG.Blueprint CFSG.RankThree.PerfectCover in
 theorem three_dvd_card_hopfMultiplier_Fi22 :
@@ -141,7 +133,7 @@ theorem fi22F_exists_lift {E X : Type} [Group E] [Finite E] [Group X] (π : E �
   classical
   have hlift : ∀ i : Fin 6, ∃ t : E, π t = θ (PresentedGroup.of i) ∧ t * t = 1 := fun i =>
     PerfectCoreCover.exists_involution_lift π hπ hodd (by
-      rw [← map_mul, fi22F_of_mul_self, map_one])
+      rw [← map_mul, CertificateChecks.KernelFi22F.of_sq, map_one])
   choose f hf1 hf2 using hlift
   have hconj : ∀ (i : Fin 6) (c : List (Fin 6)),
       ((c.map f).prod⁻¹ * f i * (c.map f).prod) * ((c.map f).prod⁻¹ * f i * (c.map f).prod) = 1 := by
@@ -194,7 +186,7 @@ theorem card_ker_dvd_three_of_perfect_central_Fi22
     exact Odd.pow (by decide)
   obtain ⟨ψ, hψ⟩ := fi22F_exists_lift π hπ hc hodd θ
   have hψs : Function.Surjective ψ :=
-    PerfectCoreCover.surjective_of_perfect_of_central_ker π hc ψ (hψ ▸ hθ)
+    LieType.Multipliers.L34Upper.surjective_of_comp π hc ψ (hψ ▸ hθ)
   have h1 := PerfectCoreCover.card_ker_dvd_card_ker_comp ψ π hψs hπ
   rw [hψ] at h1
   exact PerfectCoreCover.card_dvd_three_of_isPGroup_of_card_dvd_twelve hp (h1.trans hK)

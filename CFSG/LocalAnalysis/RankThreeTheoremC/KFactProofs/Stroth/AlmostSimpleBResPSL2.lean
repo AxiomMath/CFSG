@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResLinOuter
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,13 +23,13 @@ theorem prod_weights2 (u : Kˣ) : ∏ i, weights2 u i = 1 := by
 
 @[expose] noncomputable def torus2 : Kˣ →* SpecialLinearGroup (Fin 2) K where
   toFun u := CFSG.LieType.SeitzGeneration.diagSLn (weights2 u) (prod_weights2 u)
-  map_one' := CFSG.LieType.SeitzGeneration.toGL_injective' (by
+  map_one' := toGL_injective_SL (by
     rw [CFSG.LieType.SeitzGeneration.toGL_diagSLn, map_one]
     have : weights2 (1 : Kˣ) = 1 := by
       funext i
       fin_cases i <;> simp [weights2]
     rw [this, CFSG.RankThree.PartOne.KFU.diagU_one])
-  map_mul' u v := CFSG.LieType.SeitzGeneration.toGL_injective' (by
+  map_mul' u v := toGL_injective_SL (by
     rw [map_mul, CFSG.LieType.SeitzGeneration.toGL_diagSLn,
       CFSG.LieType.SeitzGeneration.toGL_diagSLn, CFSG.LieType.SeitzGeneration.toGL_diagSLn]
     have : weights2 (u * v) = weights2 u * weights2 v := by
@@ -111,7 +112,7 @@ theorem false_of_elemAbelian_sq_SL2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp
     (hWc : Nat.card W = p ^ 2) : False := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have := isElementaryAbelian_of_isElemAbelian hW
+  have := RankThree.PartTwo.Sec13.F135Last.r5b_isElementaryAbelian_of_isElemAbelian hW
   have hWp : IsPGroup p W := IsPGroup.of_card hWc
   by_cases hpK : p ∣ Nat.card K - 1
   · obtain ⟨P, hP⟩ := hWp.exists_le_sylow
@@ -122,9 +123,9 @@ theorem false_of_elemAbelian_sq_SL2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp
   ·
     set W' : Subgroup (GL (Fin 2) K) := W.map SpecialLinearGroup.toGL with hW'
     have hW'c : Nat.card W' = p ^ 2 := by
-      rw [hW', Subgroup.card_map_of_injective CFSG.LieType.SeitzGeneration.toGL_injective']
+      rw [hW', Subgroup.card_map_of_injective toGL_injective_SL]
       exact hWc
-    have := isElementaryAbelian_of_isElemAbelian
+    have := RankThree.PartTwo.Sec13.F135Last.r5b_isElementaryAbelian_of_isElemAbelian
       (CFSG.Open.IsElemAbelian.map hW (SpecialLinearGroup.toGL :
         SpecialLinearGroup (Fin 2) K →* GL (Fin 2) K))
     obtain ⟨hpos, -⟩ := orderOf_card_spec (K := K) hp hpc

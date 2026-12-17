@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -81,22 +83,6 @@ theorem w4_tM_of_ncard (hc : Ctx10 t L S x₁ x₂ lam rho tau)
       (by rw [h]; exact Set.subset_union_left)
     omega
 
-omit [Finite G] in
-private theorem w4_conj_mem_closure_of_gens {T : Set G} {g : G}
-    (hgen : ∀ x ∈ T, g * x * g⁻¹ ∈ Subgroup.closure T) :
-    ∀ w ∈ Subgroup.closure T, g * w * g⁻¹ ∈ Subgroup.closure T := by
-  intro w hw
-  refine Subgroup.closure_induction (p := fun w _ => g * w * g⁻¹ ∈ Subgroup.closure T)
-    ?_ ?_ ?_ ?_ hw
-  · intro x hx; exact hgen x hx
-  · simp
-  · intro x y hx hy ihx ihy
-    have he : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [he]; exact mul_mem ihx ihy
-  · intro x hx ihx
-    have he : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [he]; exact inv_mem ihx
-
 theorem w4_tG_X
     (hc : W4Ctx0 t L S x₁ x₂ lam rho tau) (g : G)
     (hg : g * t * g⁻¹ ∈ ctxX t tau x₁ x₂) : g * t * g⁻¹ ∈ t • (fourGrp x₁ x₂ : Set G) := by
@@ -108,7 +94,7 @@ theorem w4_tG_X
 theorem w4_card_M
     (hc : W4Ctx0 t L S x₁ x₂ lam rho tau) :
     Nat.card (ctxM t tau x₁ x₂) = 3 * 2 ^ 9 := by
-  have h := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
+  have h := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
   rw [hc.tM, Set.ncard_smul_set, w4_ncard_V hc.toCtx10.toCtx4.toCtx0,
     p0_card_CMt hc.toCtx10.toCtx4] at h
   rw [h]
@@ -119,7 +105,7 @@ theorem w4_normal_V (hc : W4Ctx0 t L S x₁ x₂ lam rho tau) :
   have hc4 : Ctx4 t L S x₁ x₂ lam rho tau := hc.toCtx10.toCtx4
   have hVX : fourGrp x₁ x₂ ≤ ctxX t tau x₁ x₂ :=
     (p0_V_le_N_le_X t tau x₁ x₂).1.trans (p0_V_le_N_le_X t tau x₁ x₂).2
-  have ht2 : t * t = 1 := S4A.t_mul_self hc4.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc4.hyp
   refine ⟨fun v hv => Subgroup.le_normalizer (hVX hv), fun g hg v hv => ?_⟩
   have h1 : g * t * g⁻¹ ∈ conjIn (ctxM t tau x₁ x₂) t := ⟨g, hg, rfl⟩
   have htv : t * v ∈ conjIn (ctxM t tau x₁ x₂) t := by
@@ -162,7 +148,7 @@ theorem w4_normal_E (hc : W4Ctx0 t L S x₁ x₂ lam rho tau)
     have hXle : ctxX t tau x₁ x₂ ≤ ctxM t tau x₁ x₂ := Subgroup.le_normalizer
     rcases hx with rfl | rfl | rfl <;> exact hXle (Subgroup.subset_closure (by simp))
   · rw [ctxE] at he ⊢
-    refine w4_conj_mem_closure_of_gens (g := g) ?_ e he
+    refine fh7_closure_conj (m := g) ?_ e he
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl

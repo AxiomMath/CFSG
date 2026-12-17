@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75Z1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,16 +33,6 @@ theorem barX_normal_of_normal {N U C : Subgroup G} (hUC : U ≤ C) (_hCN : C ≤
   rw [hconj]
   exact mkN_mem_barX _ (conj_mem_of_normal_subgroupOf hUC hn hcgC hcnU)
 
-omit [Finite G] in
-theorem not_dvd_card_barX {N S : Subgroup G} (hSN : S ≤ N) (h : ¬ 3 ∣ Nat.card S) :
-    ¬ 3 ∣ Nat.card (barX 3 N S) := by
-  intro hd
-  refine h (hd.trans ?_)
-  have h1 : Nat.card (S.subgroupOf N) = Nat.card S :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSN).toEquiv
-  rw [← h1]
-  exact Subgroup.card_map_dvd _ _
-
 theorem pt_G {N J₁ Ia : Subgroup G} {a : G}
     (hJ1N : J₁ ≤ N) (hJ1a : J₁ ≤ Subgroup.centralizer ({a} : Set G))
     (hIaC : GLAPComponent 3 (Subgroup.centralizer ({a} : Set G)) Ia)
@@ -66,7 +59,7 @@ theorem pt_G {N J₁ Ia : Subgroup G} {a : G}
     refine le_antisymm (sup_le (le_inf le_sup_left hJ1N)
       (inf_le_inf_right _ le_sup_right)) ?_
     rintro x ⟨hxW, hxN⟩
-    obtain ⟨j, hj, o, ho, rfl⟩ := exists_mul_of_mem_sup hJO hxW
+    obtain ⟨j, hj, o, ho, rfl⟩ := mem_sup_decomp hJO hxW
     have hoN : o ∈ N := by
       have := mul_mem (inv_mem (hJ1N hj)) hxN
       simpa using this
@@ -99,7 +92,7 @@ theorem barX_eq_of_covers {N J₁ K0 : Subgroup G} (hJ1N : J₁ ≤ N) (hJ1K0 : 
   have hb3 : ¬ 3 ∣ Nat.card (barX 3 N O0) :=
     not_dvd_card_barX hO0N (not_dvd_card_glaPPrimeCoreOf Nat.prime_three K0)
   have hbO : barX 3 N O0 ≤ GLAPPrimeCoreOf 3 K0b :=
-    Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three hbOK
+    LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three hbOK
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hbOK).1 hbn) hb3
   have hprop : GLAPPrimeCore 3 ↥K0b ≠ ⊤ := by
     intro htop
@@ -214,12 +207,12 @@ theorem pt_D1_of_J1 (c : Ctx75 B N K x)
       (barX 3 N I ⊓ Subgroup.centralizer ({mkN N a (c.AN ha)} :
         Set (↥N ⧸ GLAPPrimeCore 3 ↥N)))).Normal := by
   have _ := hIN
-  have hK0N : GLAPLayer 3 (K ⊓ N) ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hK0N : GLAPLayer 3 (K ⊓ N) ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hCb := centralizer_mkN_singleton (c.AN ha) (c.aK_pow_three ha)
   obtain ⟨hUC, hUn, hU, hRC, hRn, hR3⟩ :=
     pt_aux hJ1N hJ1K0 hK0N hK0J1 hq hL34 (le_centralizer_of_le_centralizerQuot hJ1C ha)
       (c.hf.ia a ha ha1).component (c.hf.ia a ha ha1).normal (hIa a ha ha1).1 (hIa a ha ha1).2
-  have hRO := Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three hRC
+  have hRO := LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three hRC
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hRC).1 hRn) hR3
   have hān : mkN N a (c.AN ha) ∈ barX 3 N (centralizerQuot B K) := mkN_mem_barX _ ha
   have hcomm := Subgroup.mem_centralizer_iff.1 (hAc hān)
@@ -250,7 +243,7 @@ theorem pt_D3_of_J1 (c : Ctx75 B N K x)
     (hOI : GLAPPrimeCoreOf 3 (barX 3 N I) = ⊥) :
     ((barX 3 N (GLAPLayer 3 (K ⊓ N))).subgroupOf (barX 3 N I)).Normal := by
   have _ := hIN
-  have hK0N : GLAPLayer 3 (K ⊓ N) ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hK0N : GLAPLayer 3 (K ⊓ N) ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hCb := centralizer_mkN_singleton (c.AN ha) (c.aK_pow_three ha)
   obtain ⟨hUC, hUn, hU, hRC, hRn, hR3⟩ :=
     pt_aux hJ1N hJ1K0 hK0N hK0J1 hq hL34 (le_centralizer_of_le_centralizerQuot hJ1C ha)

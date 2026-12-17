@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,26 +44,6 @@ theorem isCComponent_top_of_isSimpleGroup {S : Type*} [Group S] [hS : IsSimpleGr
   rcases hKs.eq_bot_or_top_of_isSimpleGroup hS with h | h
   · exact hK1 h
   · exact hK.ne h
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {K T : Subgroup G}
-    (hTK : T ≤ normalizer (K : Set G)) {g : G} (hg : g ∈ K ⊔ T) :
-    ∃ k ∈ K, ∃ t ∈ T, k * t = g := by
-  rw [sup_eq_closure] at hg
-  induction hg using closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, one_mem _, mul_one x⟩
-    · exact ⟨1, one_mem _, x, hx, one_mul x⟩
-  | one => exact ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨k₁, hk₁, t₁, ht₁, rfl⟩ := ihx
-    obtain ⟨k₂, hk₂, t₂, ht₂, rfl⟩ := ihy
-    refine ⟨k₁ * (t₁ * k₂ * t₁⁻¹), mul_mem hk₁ ((mem_normalizer_iff.mp (hTK ht₁) k₂).mp hk₂),
-      t₁ * t₂, mul_mem ht₁ ht₂, by group⟩
-  | inv x _ ihx =>
-    obtain ⟨k, hk, t, ht, rfl⟩ := ihx
-    refine ⟨t⁻¹ * k⁻¹ * t⁻¹⁻¹, (mem_normalizer_iff.mp (hTK (inv_mem ht)) k⁻¹).mp (inv_mem hk),
-      t⁻¹, inv_mem ht, by group⟩
 
 theorem perfectResidual_top_map_subtype (A : Type*) [Group A] [Finite A] :
     (CFSG.perfectResidual (⊤ : Subgroup A)).map (⊤ : Subgroup A).subtype =
@@ -110,7 +91,7 @@ theorem radical_Sylow_normalizer_perfect_residual_supplement {B : Type*} [Group 
   have hNn : N.Normal := by
     rw [hN]
     refine ⟨fun n hn g => ?_⟩
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.solvableRadical L) (show g ∈ normalizer (L : Set B) by
         rw [normalizer_eq_top_iff.mpr hLn]
         exact mem_top g)
@@ -229,7 +210,7 @@ theorem radical_Sylow_normalizer_perfect_residual_supplement {B : Type*} [Group 
       exact ⟨x, hx, rfl⟩
     have e : c = (x : B) * ((x : B)⁻¹ * c) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hxR) (mem_sup_left (by simpa using h2))
+    exact mul_mem (Subgroup.mem_sup_right hxR) (Subgroup.mem_sup_left (by simpa using h2))
   have hRnT : (R.subgroupOf T).Normal := by
     refine ⟨fun x hx t => ?_⟩
     rw [mem_subgroupOf] at hx ⊢
@@ -365,7 +346,7 @@ theorem radical_Sylow_normalizer_perfect_residual_supplement {B : Type*} [Group 
     rw [hD, mem_subgroupOf] at h2
     have e : n * a = n * (k : B) * ((k : B)⁻¹ * a) := by group
     rw [e]
-    refine mul_mem (mul_mem (mem_sup_left hn) (mem_sup_right ?_)) (mem_sup_left ?_)
+    refine mul_mem (mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right ?_)) (Subgroup.mem_sup_left ?_)
     · rw [hK]
       exact ⟨k, hk, rfl⟩
     · simpa using h2
@@ -379,7 +360,7 @@ theorem radical_Sylow_normalizer_perfect_residual_supplement {B : Type*} [Group 
     (normal_subgroupOf_iff_le_normalizer hAN).mp hAnorm
   have hNRnK : normalizer (R : Set B) ≤ normalizer (K : Set B) := by
     rw [hK]
-    exact hNRnA.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hNRnA.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hKnorm : (K.subgroupOf (normalizer (R : Set B))).Normal :=
     (normal_subgroupOf_iff_le_normalizer hKN).mpr hNRnK
   set M := normalizer (R : Set B) with hM
@@ -403,11 +384,11 @@ theorem radical_Sylow_normalizer_perfect_residual_supplement {B : Type*} [Group 
     rwa [heq] at hlift
   have hKTN : K ⊔ (T : Subgroup B) ≤ M := sup_le hKN hTN
   have hKT : ∀ g ∈ K ⊔ (T : Subgroup B), ∃ k ∈ K, ∃ t ∈ (T : Subgroup B), k * t = g :=
-    fun g hg => exists_mul_of_mem_sup_of_le_normalizer (hTN.trans hNRnK) hg
+    fun g hg => linodd_mem_sup_decomp (hTN.trans hNRnK) hg
   have hKTC : CFSG.IsCComponent (K.subgroupOf (K ⊔ T)) := by
     have hover := CFSG.LocalAnalysis.Ccomponent_overgroup hKM
       (show K.subgroupOf M ≤ (K ⊔ (T : Subgroup B)).subgroupOf M from
-        fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx)))
+        fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx)))
     set e2 : (K ⊔ (T : Subgroup B)).subgroupOf M ≃* (K ⊔ (T : Subgroup B) : Subgroup B) :=
       subgroupOfEquivOfLe hKTN with he2
     have hmap := isCComponent_map_mulEquiv e2 hover

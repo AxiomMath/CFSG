@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT1Ge7C
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT1Ge7B
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -119,7 +120,7 @@ theorem Zv_inf_Vn_ne_bot : Zv α' ⊓ Vn β ≠ ⊥ := by
     refine ⟨hconj q hq r, fun h => ?_⟩
     have := hconj q⁻¹ ((Qv α').inv_mem hq) _ h
     rwa [show q⁻¹ * (q * r * q⁻¹) * q⁻¹⁻¹ = r by group] at this
-  obtain ⟨r, hrR, hr1, hrc⟩ := exists_ne_one_centralizer (p := 2) (pCoreOf_isPGroup 2 _) hRQ hRn hRne
+  obtain ⟨r, hrR, hr1, hrc⟩ := exists_mem_ne_one_mem_centralizer (p := 2) (pCoreOf_isPGroup 2 _) hRQ hRn hRne
   have hrZ : r ∈ Zv α' := by
     rw [Zv_eq_inf_centralizer F hT1 hμt hα'μ]
     obtain ⟨y, hy, rfl⟩ := (hmemR _).mp hrR

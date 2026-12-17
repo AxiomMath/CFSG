@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -152,8 +155,8 @@ theorem exists_surjective_neighbourCore_X_of_hr8Kind {t : G} {f : ℕ} (hw : F4W
     ∃ (S : Type) (_ : Group S), Sp6KindType S f κ ∧
       ∃ ρ : neighbourCore e .X →* S, Function.Surjective ρ ∧
         ρ.ker ≤ center (neighbourCore e .X) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -209,7 +212,7 @@ theorem exists_surjective_neighbourCore_X_of_hr8Kind {t : G} {f : ℕ} (hw : F4W
   have hy' : qh y ∈ center Kb := by
     have hy2 : QuotientGroup.mk' (center Kb) (qh y) = 1 := hy
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy2
-  exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker hy'
+  exact mem_center_of_map_mem_center qh hqker hy'
 
 
 theorem exists_surjective_neighbourCore_of_hr8Kind {t : G} {f : ℕ} (hw : F4Work L K t f)
@@ -223,8 +226,8 @@ theorem exists_surjective_neighbourCore_of_hr8Kind {t : G} {f : ℕ} (hw : F4Wor
   cases N with
   | X => exact exists_surjective_neighbourCore_X_of_hr8Kind hw hf e hκ h hOut
   | Y =>
-    have := finite_of_natCard_eq_two_pow hw.card_eq
-    have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+    have := finite_of_card_eq_two_pow hw.card_eq
+    have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
     rw [neighbourCore_Y_eq_X]
     exact exists_surjective_neighbourCore_X_of_hr8Kind hw hf _ hκ ((hr8Kind_Y_iff_X e).1 h) hOut
   | X' => exact absurd rfl hN
@@ -428,7 +431,7 @@ theorem leviTorusG_sup_centralizer_eq [Finite K] [CharP K 2] (e : L ≃* adjoint
     rw [hy']
     exact mul_mem (inv_mem (N.torus_le_leviTorus hJ hd₁)) hxT
   rw [hx, map_mul, L.coe_mul]
-  exact mul_mem (mem_sup_right h₁) (mem_sup_left h₂)
+  exact mul_mem (Subgroup.mem_sup_right h₁) (Subgroup.mem_sup_left h₂)
 
 end TorusSplit
 

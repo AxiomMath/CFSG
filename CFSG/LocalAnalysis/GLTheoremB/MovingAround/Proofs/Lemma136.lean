@@ -25,35 +25,6 @@ namespace Lemma136
             Set (↥M ⧸ GLAPPrimeCore 3 ↥M))) K →
         K ≤ barX 3 M (piStar 3 D)
 
-theorem l136_gamma (hP95 : Prop95) (h111 : Prop111Statement)
-    (h121 : Prop121_of_cexStatement) (hcomp : Sec13_compStatement)
-    {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A D T L : Subgroup G}
-    (h : Cex134 G m p B M E A D T L) : Prop95Gamma p M D L := by
-  have hS : GLStanding G m p := h.standing
-  have : Fact p.Prime := ⟨hS.prime⟩
-  have hp2 : p ≠ 2 := hS.ne_two
-  have hD : IsEkIn p 2 A D := h.hD
-  have hDA : D ≤ A := hD.1
-  have hAM : A ≤ M := h.pair.1.2.1.1.1.1
-  have hDM : D ≤ M := hDA.trans hAM
-  have hyp : Prop95Hyp p M D :=
-    { twoLocal := h.pre.1.1
-      le := hDM
-      plane := ⟨hD.2.1, hD.2.2⟩
-      clause_a := fun d hd hd1 =>
-        (pCoreOf_two_le_glaPPrimeCoreOf hS.prime hp2 _).trans (h111 h.toSec11 (hDA hd) hd1)
-      clause_b := fun d hd hd1 => by
-        by_contra hc
-        exact h121 (⟨h.toSec11, ⟨hDA hd, hd1⟩, hc⟩ : Cex121 G m p B M E A d)
-      clause_c := h.hT1.trans (h.hT2.trans (gammaStar_le_gammaD p D)) }
-  have hP := hP95 G m p hS M D hyp
-  obtain ⟨hLc, hnc⟩ := hcomp h.toSec13 h.hL
-  rcases (hP.2.2 L hLc).2 with hc | ⟨-, ha | hb | hg⟩
-  · exact absurd ((barX_mono_of_le p (gammaStar_le_gammaD p D)).trans hc) hnc
-  · exact absurd ha (fun ha => h.notAB (Or.inl ha))
-  · exact absurd hb (fun hb => h.notAB (Or.inr hb))
-  · exact hg
-
 theorem l136_mk_eq_of_barMap_eq {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {M L : Subgroup G} (hLM : L ≤ M) (hsn : IsSubnormal L M) {x y : ↥L}
     (h : barMap p hLM x = barMap p hLM y) :
@@ -103,7 +74,7 @@ theorem l136_centBar_of_centralizes {G : Type} [Group G] [Finite G] {p : ℕ} (h
       q * QuotientGroup.mk' (GLAPPrimeCore p ↥M) (⟨d, hdM⟩ : ↥M)) :
     d ∈ centBar p ⊤ L := by
   have : Fact p.Prime := ⟨hp⟩
-  have hLM : L ≤ M := isSubnormal_le' hsn
+  have hLM : L ≤ M := GLTheoremA.I142N.isSubnormal_le hsn
   rw [Sec13d.mem_centBar_iff]
   refine ⟨Subgroup.mem_top _, ⟨d, hdN⟩, rfl, ?_⟩
   ext q
@@ -143,15 +114,6 @@ theorem l136_fam_comm {G : Type} [Group G] [Finite G] {M L : Subgroup G}
 theorem l136_fam_base {G : Type} [Group G] [Finite G] {M L : Subgroup G} (A0 : Subgroup ↥M)
     (hA : (1 : ↥M) ∈ A0) : barX 3 M L ∈ l136Fam M L A0 :=
   ⟨1, hA, by rw [map_one, gLBConj_one]⟩
-
-theorem l136_gLBConj_le {G : Type} [Group G] {M L : Subgroup G} (hLM : L ≤ M) {g : G} (hg : g ∈ M) :
-    GLBConj g L ≤ M := by
-  intro y hy
-  have h1 : g * y * g⁻¹ ∈ L := mem_gLBConj.1 hy
-  have h2 := hLM h1
-  have e : y = g⁻¹ * (g * y * g⁻¹) * g := by group
-  rw [e]
-  exact M.mul_mem (M.mul_mem (M.inv_mem hg) h2) hg
 
 theorem l136_lstar_eq_iSup {G : Type} [Group G] {D L : Subgroup G} :
     Lstarsub D L = ⨆ d : ↥D, GLBConj (d : G) L := by
@@ -373,7 +335,7 @@ theorem l136_ii_easy (hO2 : Cex134_O2Statement) (h121c : Prop121_corStatement)
     have h1 := hX'1 hk
     rw [Subgroup.mem_bot] at h1
     exact (mem_gLAPPrimeCoreOf_iff 3 L x).2 ⟨hxL, (QuotientGroup.eq_one_iff _).1 h1⟩
-  have hX_M : X ≤ pCoreOf 2 M := hXO.trans (hO2L.trans (pCoreOf_le_of_isSubnormal 2 hsub))
+  have hX_M : X ≤ pCoreOf 2 M := hXO.trans (hO2L.trans (Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 hsub))
   have hX_Cd : X ≤ pCoreOf 2 M ⊓ Subgroup.centralizer ({d} : Set G) := le_inf hX_M hXC
   exact (hX_Cd.trans (h121c h.toSec11 hdA hd1)).trans
     (pCoreOf_two_le_glaPPrimeCoreOf Nat.prime_three (by norm_num) _)

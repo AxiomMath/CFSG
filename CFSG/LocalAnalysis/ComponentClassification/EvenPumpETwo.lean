@@ -4,24 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpECentre
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpEY
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpDefs
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpAltComp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ComponentClassification.EvenPump
 
 open CFSG Subgroup SemidirectProduct CFSG.ComponentClassification.UnbalancedLayer
-
-theorem fusionZStar_eq_of_alt {X : Type*} [Group X] {m : ℕ} (hm : 4 ≤ m)
-    (e : X ⧸ pPrimeCore 2 X ≃* alternatingGroup (Fin m)) :
-    Open.fusionZStar X = pPrimeCore 2 X := by
-  have hZ : center (X ⧸ pPrimeCore 2 X) = ⊥ := by
-    have h1 := Subgroup.map_center_eq e
-    rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega)] at h1
-    exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-  rw [Sol78.fusionZStar_eq_comap, hZ, MonoidHom.comap_bot, QuotientGroup.ker_mk']
-
-theorem isPGroup_of_mul_self {G : Type*} [Group G] {Q : Subgroup G} (hQ2 : ∀ q ∈ Q, q * q = 1) :
-    IsPGroup 2 Q := fun q => ⟨1, Subtype.ext (by rw [pow_one, sq]; exact hQ2 q q.2)⟩
 
 theorem evenAltAut_le_two (hcore : EvenAltPumpInput) {L : Type} [Group L] [Finite L]
     (hK : SectionRank.IsKGroupCat L) (hq : IsQuasisimple L) (hO : pPrimeCore 2 L = ⊥)
@@ -50,7 +40,7 @@ theorem evenAltAut_le_two (hcore : EvenAltPumpInput) {L : Type} [Group L] [Finit
       (CatalogueBPrimeJoin.pComponent_subnormal_overgroup_iff 2 T (autFixed Q) hTF
         (by rw [hFtop]; exact Subgroup.Normal.isSubnormal inferInstance)).mp hT
     have hTtop : T = ⊤ := by
-      rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq
         ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 T).mp hTp).1 with
         h | h
       · exact h

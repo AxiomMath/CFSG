@@ -72,14 +72,14 @@ theorem suz_natural
   · exfalso
     obtain ⟨F, _, _, hF2, ⟨e'⟩⟩ := hnat.exists_equiv
     apply h3
-    rw [← Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_statedSL,
+    rw [← Nat.card_congr e'.toEquiv, StatedAPI.card_statedSL,
       Vol2.Ch10.SecA.card_SL_two_pow hF2]
     exact Dvd.dvd.mul_left (by simpa using Nat.sub_dvd_pow_sub_pow 4 1 n) _
   · exfalso
     obtain ⟨F, _, _, hF2, ⟨e'⟩⟩ := hnat3.exists_equiv
     apply h3
-    rw [← Nat.card_congr e'.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-      Vol2.Ch10.SecA.card_SL_three_pow hF2]
+    rw [← Nat.card_congr e'.toEquiv, StatedAPI.card_statedSL,
+      Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF2]
     norm_num
   · exfalso
     obtain ⟨π₀, hπ⟩ := halt
@@ -98,7 +98,7 @@ theorem suz_natural
       (specialLinearGroupEquivStatedSL 2 F).symm.isSimpleGroup
     have := d321s_card_eq_of_surj_simple π hR.1
     apply h3
-    rw [← this, Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_two_pow hF2]
+    rw [← this, StatedAPI.card_statedSL, Vol2.Ch10.SecA.card_SL_two_pow hF2]
     refine Dvd.dvd.mul_left ?_ _
     have h16 : 4 ^ (2 * m) = 16 ^ m := by rw [pow_mul]; norm_num
     rw [h16]
@@ -289,7 +289,7 @@ theorem suz_central
     ∀ a ∈ A, ∀ x ∈ Λ, a * x = x * a := by
   obtain ⟨r, hr, hr2, ⟨⟨hA2, hAr⟩, hA3⟩, -⟩ := QhatStar_spec hA
   have hAΓ : A ≤ Γ := hA2.1
-  have hAs : A ≤ stabSub V := le_stabSub_of_forall_mem fun a ha => loc_S_inv h a (hAS ha)
+  have hAs : A ≤ stabSub V := RonanD34.leStab_of_inv fun a ha => loc_S_inv h a (hAS ha)
   by_contra hcon
   push Not at hcon
   obtain ⟨a₀, ha₀, x₀, hx₀, hne⟩ := hcon

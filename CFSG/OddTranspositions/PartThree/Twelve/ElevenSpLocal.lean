@@ -23,6 +23,9 @@ import CFSG.GroupTheory.InvolutionPow
 import TauCeti.Combinatorics.Enumerative.PerfectMatching
 import TauCeti.GroupTheory.Perm.Basic
 import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -231,7 +234,7 @@ private theorem Fusion.beta_invariant (g : G)
     _ = spForm k F (spEnd (cv.ρ rv) (cv.vec hC.d)) (spEnd (cv.ρ rv) (cv.vec x)) := by
         rw [hfix]
     _ = spForm k F (cv.vec hC.d) (cv.vec x) :=
-        spForm_spEnd_spEnd (cv.ρ rv) (cv.vec hC.d) (cv.vec x)
+        RankThree.PartOne.CTP.spEnd_isometry (cv.ρ rv) (cv.vec hC.d) (cv.vec x)
 
 omit [Finite G] in
 private theorem Fusion.mul_d_mul_inv_eq {hα : hC.alpha = {hC.d}} {r : G}
@@ -1104,7 +1107,7 @@ private theorem exists_form_ne_zero_spForm_ne_zero {Q : QuadraticForm F (Fin k �
       have h0' : t₀ + 1 = 0 := by rw [add_comm]; exact h0
       have h3 : t₀ = -1 := eq_neg_of_add_eq_zero_left h0'
       rwa [CharTwo.neg_eq] at h3
-    · rw [map_add, map_smul, smul_eq_mul, hm', spForm_self, mul_one, zero_add]
+    · rw [map_add, map_smul, smul_eq_mul, hm', ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_one, zero_add]
       exact ht₀0
   · exact ⟨m', hQm, by rw [hm']; exact one_ne_zero⟩
 
@@ -1252,7 +1255,7 @@ private theorem orderOf_mul_dvd_ncard_lineMem_radical
       rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hv2]
     rw [hv2', one_zpow]
   rw [pow_two] at hsq2
-  exact CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_mul_self_of_odd hsq2
+  exact eq_one_of_mul_self_of_odd_orderOf hsq2
     (Odd.of_dvd_nat hodd (orderOf_pow_dvd n))
 
 omit [Fintype F] [DecidableEq F] [Finite G] in
@@ -1284,7 +1287,7 @@ private theorem orderOf_mul_dvd_ncard_lineMem_inv
     exact CFSG.LocalAnalysis.ComponentInitial.mem_sesqUnitaryGroup.mp
       (spLin_mem (cv.ρ ⟨t ^ n, htnHv⟩)) p q
   have hsq : cv.ρ ⟨t ^ n, htnHv⟩ ^ 2 = 1 := by
-    apply CFSG.RankThree.PartOne.KCSpComm.eq_of_spEnd_eq
+    apply LocalAnalysis.WeakClosure81.borel86_spn_ext
     intro y
     rw [pow_two, spEnd_mul, spEnd_one]
     exact congrArg (fun f => f y) (Lines.mul_self_eq_one_of_fix_plane (B := spForm k F)
@@ -1297,7 +1300,7 @@ private theorem orderOf_mul_dvd_ncard_lineMem_inv
       orderOf_map_dvd cv.ρ ⟨t ^ n, htnHv⟩
     rwa [← Subgroup.orderOf_coe ⟨t ^ n, htnHv⟩] at h3
   rw [pow_two] at hsq
-  exact CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_mul_self_of_odd hsq hoddρ
+  exact eq_one_of_mul_self_of_odd_orderOf hsq hoddρ
 
 omit [Finite G] in
 private theorem orderOf_mul_dvd_ncard_lineMem_act {t w : G} {ℓ : Set G}
@@ -2161,7 +2164,7 @@ private theorem commute_iff_kernel_cases (c : SpChart hC B.hα k F)
             rw [mul_assoc, inv_mul_cancel, mul_one]
   have hd2 : (⟨hC.d, hu⟩ : Halpha D hC.alpha) * ⟨hC.d, hu⟩ = 1 :=
     (mul_self_eq_one_and_ne_one_of_mem_alpha hC hC.d_mem_alpha hu).1
-  have hzpow_d := CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hd2
+  have hzpow_d := ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd2
   rcases hzpow_d (-m) with h1 | h1
   · left
     rw [h1, one_mul] at hk_eq

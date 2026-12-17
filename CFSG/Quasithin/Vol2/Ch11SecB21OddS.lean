@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB21Odd
 public import CFSG.Quasithin.Vol2.KGFact4413Lie
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -57,11 +58,11 @@ theorem inf_centralizer_hall_eq_botS (h4413 : H13.Stmt4_4_13Lie) (h442 : TmpL4_4
     obtain ⟨hzB, hzC⟩ := (mem_torsionSub.mp hz).1
     have htV : t ∈ Subgroup.normalizer (V : Set G) := T_le_normalizer_fsuV T I ht.1
     refine mem_torsionSub.mpr ⟨⟨(Subgroup.mem_normalizer_iff.mp ht.2 z).mp hzB, ?_⟩, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (B2F.le_normalizer_centralizer le_rfl htV) z).mp hzC
+    · exact (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_centralizer le_rfl htV) z).mp hzC
     · rw [conj_pow, (mem_torsionSub.mp hz).2, mul_one, mul_inv_cancel]
   have hAT : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G) :=
     mul_comm_sylow_of_normalizes (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M))
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hTS) hTX (hAB.trans hB.1) hTB hNA
+      (pCoreOf_le_of_isSylowTwoOf hTS) hTX (hAB.trans hB.1) hTB hNA
   have h1 := (((h4413 G H T (H ⊓ M) hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke hH.1.2
     ⟨K, hKc, hHK, hlie⟩ (isSylowTwoOf_of_isHStar hyp hH)
     (isUniqueMaxOver_of_isHStar h331 hyp hH)).2 B hB.1 hB.2.1 hB.2.2).1 p A hp hAB hAel hAT).2

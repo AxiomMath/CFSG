@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -101,16 +102,6 @@ theorem mem_zPre_of_rhoK_eq_one (hR : Red28 W K S) (k : ↥K) (h1 : rhoK hR k = 
     _ = v * k := by rw [this]
 
 omit [Finite X] in
-theorem toBar_eq_one_iff (k : ↥K) : toBar W K k = 1 ↔ (k : X) ∈ W := by
-  constructor
-  · intro h
-    have h' : ((toBar W K k : ↥(bar W K)) : X ⧸ W) = 1 := by rw [h]; rfl
-    exact (QuotientGroup.eq_one_iff _).1 h'
-  · intro h
-    apply Subtype.ext
-    exact (QuotientGroup.eq_one_iff _).2 h
-
-omit [Finite X] in
 theorem toBar_surjective (W K : Subgroup X) [W.Normal] : Function.Surjective (toBar W K) := by
   rintro ⟨y, k, hk, rfl⟩
   exact ⟨⟨k, hk⟩, rfl⟩
@@ -122,7 +113,7 @@ theorem mem_zPre_iff (k : ↥K) :
       toBar W K k' * toBar W K k = toBar W K k * toBar W K k') := by
     intro k'
     have h1 : ((⁅k, k'⁆ : ↥K) : X) = ⁅(k : X), (k' : X)⁆ := rfl
-    rw [← h1, ← toBar_eq_one_iff, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm,
+    rw [← h1, ← BlocksChief.toBar_eq_one_iff, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm,
       eq_comm]
   rw [Subgroup.mem_center_iff]
   constructor
@@ -167,7 +158,7 @@ theorem orderOf_rhoK_odd (h : Setup28 W K S) (hR : Red28 W K S) (k : ↥K)
   have h1 : rhoK hR k ^ orderOf (toBar W K k) = 1 := by
     have h2 : toBar W K (k ^ orderOf (toBar W K k)) = 1 := by
       rw [map_pow, pow_orderOf_eq_one]
-    rw [toBar_eq_one_iff] at h2
+    rw [BlocksChief.toBar_eq_one_iff] at h2
     rw [← map_pow]
     exact rhoK_of_mem_W hR _ h2
   exact Odd.of_dvd_nat hodd (orderOf_dvd_of_pow_eq_one h1)
@@ -264,12 +255,9 @@ theorem inverts_five_contra_aux (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (
     have := dvd_trans h5y h3
     omega
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  inferInstanceAs (Finite (G ≃* G))
-
 theorem relIndex_le_card_indAut (h : Setup28 W K S) {A : Subgroup X} (hAS : A ≤ S) :
     (kerAct W K S).relIndex A ≤ Nat.card ↥(indAut W K A) := by
-  have : Finite (MulAut ↥(bar W K)) := finite_mulAut _
+  have : Finite (MulAut ↥(bar W K)) := finite_mulAut_of_finite _
   have hmem : ∀ a : ↥A, (QuotientGroup.mk (a : X) : X ⧸ W) ∈
       Subgroup.normalizer ((bar W K : Subgroup (X ⧸ W)) : Set (X ⧸ W)) := fun a =>
     K.le_normalizer_map (QuotientGroup.mk' W) (Subgroup.mem_map_of_mem _ (h.hN (hAS a.2)))

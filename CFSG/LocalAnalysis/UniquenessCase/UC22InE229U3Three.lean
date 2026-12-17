@@ -58,8 +58,8 @@ theorem r847U3Three_of_conclusion76 (D : Data G) (hSg : UC6S846.SigmaStd D) (hCe
     exact inf_le_inf_left _ ((Subgroup.centralizer_le hZE).trans
       (Subgroup.centralizer_le_normalizer _))
   have hrank : 1 ≤ CFSG.Open.pRank 3 X :=
-    UC6S846.le_pRank' Nat.prime_three le_rfl hXel (by rw [hXc, pow_one])
-  exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hXE hrank).trans hΓ
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_rfl hXel (by rw [hXc, pow_one])
+  exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hXE hrank).trans hΓ
 
 theorem r847U3Three_setup4 (hSE : StronglyEmbeddedFive) (hgr : GriessAllModelsStatement)
     (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G) (hσ : S.InMSigma) :

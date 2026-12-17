@@ -1,28 +1,15 @@
 module
 
-public import Certificates.Certificate21104
 import all CFSG.Fischer.F4
 public import CFSG.Fischer.Unitary
 public import CFSG.Fischer.UnitaryCode
+public import Certificates.Kernel.SmithEK.ChkW
 
 public section
 
 namespace CFSG.LargeExtraspecial.SMod20.Aut
 
 open CFSG.Fischer CFSG.F4.Native CFSG.SmithE Matrix
-
-theorem sub_eq_add_F4 (x y : F4) : x - y = x + y := by
-  revert x y
-  decide
-
-theorem code_vecOfCode (c : ℕ) (i : Fin 6) : (vecOfCode c i).code.val = coord c i.val := rfl
-
-theorem hermC_vecOfCode (c d : ℕ) :
-    hermC c d = (hermStd (vecOfCode c) (vecOfCode d)).code.val := by
-  unfold hermC hermStd
-  rw [foldl_xor_six, code_sum_six]
-  simp only [pow_two, code_mul]
-  rfl
 
 theorem det3_code (A : Matrix (Fin 3) (Fin 3) F4) :
     det3 (A 0 0).code.val (A 0 1).code.val (A 0 2).code.val (A 1 0).code.val (A 1 1).code.val
@@ -33,7 +20,7 @@ theorem det3_code (A : Matrix (Fin 3) (Fin 3) F4) :
     simp only [sub_eq_add_F4]
     ring
   rw [e]
-  simp only [code_add, code_mul]
+  simp only [Quasithin.H13.Ch9.L34Q.code_val_add, code_mul]
   rfl
 
 @[expose] def tripleVec (T : ℕ × ℕ × ℕ) : Fin 3 → W :=
@@ -72,7 +59,7 @@ theorem mul_cube_cancel (a b c : F4) {d : F4} (hd : d ≠ 0) : a * d * (b * d) *
   calc a * d * (b * d) * (c * d) = a * b * c * (d * d * d) := by ring
     _ = a * b * c := by rw [h d hd, mul_one]
 
-theorem code_ne_zero_iff (x : F4) : x.code.val ≠ 0 ↔ x ≠ 0 := not_congr (code_eq_zero_iff x)
+theorem code_ne_zero_iff (x : F4) : x.code.val ≠ 0 ↔ x ≠ 0 := not_congr (AGLEmbedding.code_val_eq_zero_iff x)
 
 theorem find_lt (T : ℕ × ℕ × ℕ) :
     ((List.range 20).find? fun t => pluck T t != 0).getD 0 < 20 := by
@@ -90,7 +77,7 @@ theorem wedgeCode_eq_of_mul (T T' : ℕ × ℕ × ℕ) (B : Matrix (Fin 3) (Fin 
     rw [pluck_eq, hT, pluckMat_mul, det_mul]
   have hfind : ((List.range 20).find? fun t => pluck T' t != 0) =
       ((List.range 20).find? fun t => pluck T t != 0) := by
-    apply List.find?_congr
+    refine List.find?_congr rfl ?_
     intro t ht
     have ht' : t < 20 := List.mem_range.1 ht
     have h1 : pluck T' t = ((pluckMat (tripleVec T) ⟨t, ht'⟩).det * B.det).code.val :=
@@ -132,21 +119,17 @@ theorem wedgeCode_eq_of_mul (T T' : ℕ × ℕ × ℕ) (B : Matrix (Fin 3) (Fin 
 
 theorem chkW_parts :
     (∀ j < 891, wtIdx[wtArr[j]!]! = j) ∧ ∀ j < 891, modelOK j = true := by
-  have h := Certificates.certificate21104
+  have h := CertificateChecks.KernelSmithEK.chkW_eq
   unfold chkW at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2⟩
-
-theorem wtArr_get_eq {j : ℕ} (hj : j < 891) : wtArr[j]! = wt j := by
-  unfold wtArr
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 theorem wt_injective {i j : ℕ} (hi : i < 891) (hj : j < 891)
     (h : wt i = wt j) : i = j := by
   have hi' := chkW_parts.1 i hi
   have hj' := chkW_parts.1 j hj
-  rw [wtArr_get_eq hi] at hi'
-  rw [wtArr_get_eq hj, ← h] at hj'
+  rw [K.wtArr_get hi] at hi'
+  rw [K.wtArr_get hj, ← h] at hj'
   rw [← hi', hj']
 
 theorem modelOK_parts {j : ℕ} (h : modelOK j = true) :

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Basic
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -15,46 +18,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {Y : Type} [Group Y]
-
-theorem perfect_le_left_of_commute {A B K : Subgroup Y} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hsol : Group.IsSolvable ↥B) (hK : Group.IsPerfect ↥K) (hKAB : K ≤ A ⊔ B) : K ≤ A := by
-  have hAle : A ≤ A ⊔ B := le_sup_left
-  have hN : (A.subgroupOf (A ⊔ B)).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAle]
-    exact sup_le Subgroup.le_normalizer (L26.le_normalizer_of_pairwise_commute hcomm)
-  let f : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B))).comp (Subgroup.inclusion le_sup_right)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, rfl⟩ := L26.exists_mul_of_mem_sup_of_commute hcomm hy
-    refine ⟨⟨b, hb⟩, ?_⟩
-    show (QuotientGroup.mk (⟨b, (le_sup_right : B ≤ A ⊔ B) hb⟩ : ↥(A ⊔ B)) : ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) =
-      QuotientGroup.mk ⟨a * b, hy⟩
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    show (b⁻¹ * (a * b) : Y) ∈ A
-    have : b⁻¹ * (a * b) = a := by
-      rw [hcomm a ha b hb, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [this]
-    exact ha
-  have : Group.IsSolvable (↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_surjective (f := f) hf
-  let g : ↥K →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B))).comp (Subgroup.inclusion hKAB)
-  have hrange : Group.IsPerfect ↥g.range :=
-    Group.IsPerfect.ofSurjective (f := g.rangeRestrict) g.rangeRestrict_surjective
-  have hbot : g.range = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥g.range := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    exact Group.IsPerfect.not_isSolvable ↥g.range inferInstance
-  intro k hk
-  have h1 : g ⟨k, hk⟩ = 1 := by
-    have : g ⟨k, hk⟩ ∈ g.range := ⟨⟨k, hk⟩, rfl⟩
-    rw [hbot] at this
-    exact this
-  have h2 : (QuotientGroup.mk (⟨k, hKAB hk⟩ : ↥(A ⊔ B)) : ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) = 1 := h1
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h2
-  exact h2
 
 end Perfect
 
@@ -79,7 +42,7 @@ theorem g3_components (h : G2Shape z S r₁ 3 L₁ L₂) :
   have hsol₂ : Group.IsSolvable ↥L₂ := L26.isSolvable_of_hasSL2Model_three' hm₂
   have hKL₁ : K ≤ L₁ := perfect_le_left_of_commute hcomm hsol₂ hK.1.1 hKL
   have hsub : (K.subgroupOf L₁).IsSubnormal := (CFSG.LocalCores.component_overgroup hK hKL₁).2
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hc₁.1 hsub with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hc₁.1 hsub with
     htop | hcen
   · apply le_antisymm hKL₁
     intro y hy
@@ -116,7 +79,7 @@ theorem zbarC_mem_inf3 (hp : Pair3Facts z r₁ r₂ L₁ L₂) :
     exact Subgroup.mem_center_iff.mp hc f
   replace hF := hp.fitting_le hF
   rw [← hp.prod.1] at hF
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute' hp.prod.2.1 hF
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hp.prod.2.1 hF
   have hcen := Subgroup.mem_center_iff.mp hc
   have hacen : ∀ c ∈ L₁, a * c = c * a := by
     intro c hc1

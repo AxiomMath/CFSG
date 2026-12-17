@@ -37,7 +37,7 @@ theorem normalClosure_eq_top [IsSimpleGroup G] (hF : IsF5Type a z) :
   intro h
   have ha : a ∈ Subgroup.normalClosure ({a} : Set G) := Subgroup.subset_normalClosure rfl
   rw [h, Subgroup.mem_bot] at ha
-  exact ne_one_of_isConj hF (IsConj.refl a) ha
+  exact Section3.lines_ne_one_of_isConj_a hF (IsConj.refl a) ha
 
 theorem normal_range_gammaConj [IsSimpleGroup G] (hF : IsF5Type a z) (hL : F5Local G a z)
     (hlines : LinesThrough a z) (hperp : PerpThreeA a) : (gammaConj a).range.Normal := by

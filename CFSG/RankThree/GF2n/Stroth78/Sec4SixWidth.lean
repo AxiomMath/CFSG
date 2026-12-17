@@ -16,6 +16,8 @@ import CFSG.RankThree.GF2n.Stroth78.Sec3Five
 import CFSG.RankThree.GF2n.Stroth78.Sec4Two
 import CFSG.GroupTheory.KerSupOddKernel
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -224,7 +226,7 @@ theorem aVec_mem_commSpace_rhoLin (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
   have hOβ : rhoLin S β ∈ TauCeti.QuadraticMap.orthogonalGroup (qS S) := (rhoBar S β).2
   have hB : (qS S).polarBilin.Nondegenerate := q_nondegenerate S
   have hBrefl : (qS S).polarBilin.IsRefl :=
-    CFSG.LargeExtraspecial.OrthoF2.isRefl_polarBilin (qS S)
+    omegaA2_isRefl (qS S)
   by_cases hex : ∃ v, QuadraticMap.polar (qS S) v (aVec S h.mem_Q) = 0 ∧
       rhoLin S β v - v = aVec S h.mem_Q
   · obtain ⟨v, hv, hveq⟩ := hex
@@ -233,7 +235,7 @@ theorem aVec_mem_commSpace_rhoLin (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
     have hfixorth : ∀ v, QuadraticMap.polar (qS S) v (aVec S h.mem_Q) = 0 →
         rhoLin S β v = v := by
       intro v hv
-      rcases CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mp
+      rcases mem_span_singleton_iff.mp
         (rhoLin_sub_mem_span_aVec S h hβ hfixL hv) with h0 | h1
       · exact sub_eq_zero.mp h0
       · exact absurd h1 (hex v hv)
@@ -259,7 +261,7 @@ theorem aVec_mem_commSpace_rhoLin (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
       rw [show rhoLin S 1 = 1 from by simp [rhoLin]]
       exact LinearEquiv.ext fun u => sub_eq_zero.mp (hcon u)
     obtain ⟨u, hu⟩ := hex_ne
-    rcases CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mp (horth u) with h0 | h1
+    rcases mem_span_singleton_iff.mp (horth u) with h0 | h1
     · exact absurd h0 hu
     · exact mem_commSpace.mpr ⟨u, h1⟩
 

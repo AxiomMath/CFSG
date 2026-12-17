@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem sec11_conj_eq_of_mem_zpowers {y z u : G} (hyz : y * z = z * y)
-    (hu : u ∈ zpowers z) : y * u * y⁻¹ = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have h : y * z ^ k = z ^ k * y := ((show Commute y z from hyz).zpow_right k).eq
-  rw [h]
-  group
 
 theorem sec11_comm_C_T {T C Q : Subgroup G} {a x z : G}
     (hgen : T = Subgroup.closure ((C : Set G) ∪ (Q : Set G) ∪ ({a, x} : Set G)))
@@ -47,7 +41,7 @@ theorem sec11_comm_C_T {T C Q : Subgroup G} {a x z : G}
     have hu := ihy' c hc
     have hv := ihy c hc
     have hyu : y * (y' * c * y'⁻¹ * c⁻¹) * y⁻¹ = y' * c * y'⁻¹ * c⁻¹ :=
-      sec11_conj_eq_of_mem_zpowers hyz hu
+      centZ_conj_fix hyz hu
     have hid : y * y' * c * (y * y')⁻¹ * c⁻¹ =
         (y * (y' * c * y'⁻¹ * c⁻¹) * y⁻¹) * (y * c * y⁻¹ * c⁻¹) := by group
     rw [hid, hyu]
@@ -56,7 +50,7 @@ theorem sec11_comm_C_T {T C Q : Subgroup G} {a x z : G}
     intro c hc
     have hyz : y * z = z * y := hzc y (by rw [hgen]; exact hy)
     have hw := (zpowers z).inv_mem (ihy c hc)
-    have hyw := sec11_conj_eq_of_mem_zpowers
+    have hyw := centZ_conj_fix
       (((show Commute y z from hyz).inv_left).eq) hw
     have hid : y⁻¹ * c * y⁻¹⁻¹ * c⁻¹ = y⁻¹ * (y * c * y⁻¹ * c⁻¹)⁻¹ * y⁻¹⁻¹ := by group
     rw [hid, hyw]

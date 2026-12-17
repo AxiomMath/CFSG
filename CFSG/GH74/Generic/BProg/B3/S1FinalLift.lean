@@ -115,7 +115,7 @@ theorem exists_lift_Pi0 (hJa : J ≤ centralizer ({a} : Set G))
       exact this
     show (QuotientGroup.mk (e * ι j) : ↥(NJ a J) ⧸ N0 hJa) = QuotientGroup.mk (ι j * e)
     have hmem : (e : G)⁻¹ * (j : G) * (e : G) ∈ J := by
-      have := mem_normalizer_conj (J := J) (e⁻¹ : ↥(NJ a J)).2.1 j
+      have := mem_normalizer_conj (K := J) (e⁻¹ : ↥(NJ a J)).2.1 j
       simpa using this
     set k : ↥J := j⁻¹ * ⟨(e : G)⁻¹ * (j : G) * (e : G), hmem⟩ with hk
     have hke : ((e * ι j)⁻¹ * (ι j * e) : ↥(NJ a J)) = ι k := by

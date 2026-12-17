@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.ONanE68Small
 public import CFSG.Quasithin.Background.E6TwentyA
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,7 +58,7 @@ theorem case4_of_alt (hAlt : E68AltRank) (h : HypE61 T M V) (hU : U ∈ gammaE64
         mQuot_sup_zpowers_add h.isElemAbelian (inf_le_left : C ≤ V) haV haC'
       have hle : L ⊓ Subgroup.centralizer ({a} : Set G) ≤
           L ⊓ Subgroup.centralizer ((C ⊔ Subgroup.zpowers a : Subgroup G) : Set G) := by
-        rw [centralizer_sup_eq, centralizer_zpowers_eq]
+        rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers']
         exact le_inf inf_le_left (le_inf (inf_le_left.trans hLC) inf_le_right)
       exact hle.trans (hno (C ⊔ Subgroup.zpowers a) (hUC.trans le_sup_left)
         (sup_le inf_le_left (Subgroup.zpowers_le.2 haV)) (by omega))

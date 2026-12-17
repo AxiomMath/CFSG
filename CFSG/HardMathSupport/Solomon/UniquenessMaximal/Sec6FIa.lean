@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6CUniq
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DClaim
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BaseCase
 
 public section
 
@@ -16,42 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem ia_comp_up {p : ℕ} (hp : p.Prime) {H M K : Subgroup G} (hK : GLAPComponent p H K)
-    (hHM : H ≤ M) (hsnM : IsSubnormal K M) : GLAPComponent p M K := by
-  obtain ⟨hKH, hsn, hcomp, hmin⟩ := hK
-  have hKX : K ≤ M := hKH.trans hHM
-  refine ⟨hKX, hsnM, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · have := isSubnormal_barX (C := M) p hsnM
-    rwa [barX_self] at this
-  · have e : ↥(barX p M K) ≃* ↥(barX p H K) :=
-      (quotEquivBarX hp hKX hsnM).symm.trans (quotEquivBarX hp hKH hsn)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hcomp.2.2
-  · intro J hJ hJsn heq
-    have hJK : J ≤ K := hJ.le
-    have hJsnH : IsSubnormal J H := isSubnormal_of_le_of_le hJsn (hJK.trans hKH) hHM
-    have hcoreK : K ⊓ GLAPPrimeCoreOf p M ≤ GLAPPrimeCoreOf p H := by
-      rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsnM]
-      exact glaPPrimeCoreOf_le_of_isSubnormal hp hsn
-    refine hmin J hJ hJsnH ?_
-    show barX p H J = barX p H K
-    refine le_antisymm (barX_mono p hJK) ?_
-    refine barX_le_of_forall (hJK.trans hKH) (fun k hk => ?_)
-    obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (X := M) (le_of_eq heq.symm) hk (hKX hk)
-    exact ⟨j, hj, hcoreK ⟨K.mul_mem (K.inv_mem (hJK hj)) hk, hjk⟩⟩
-
-omit [Finite G] in
-theorem ia_exists_mul_of_mem_sup {J U : Subgroup G} (hJU : J ≤ Subgroup.normalizer (U : Set G))
-    {k : G} (hk : k ∈ J ⊔ U) : ∃ j ∈ J, ∃ u ∈ U, k = j * u := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right J U hJU
-  have hk' : k ∈ (J : Set G) * (U : Set G) := by rw [← h]; exact hk
-  obtain ⟨j, hj, u, hu, rfl⟩ := hk'
-  exact ⟨j, hj, u, hu, rfl⟩
-
-omit [Finite G] in
-theorem ia_layer_eq {p : ℕ} {Y J : Subgroup G} (hJ : GLAPComponent p Y J)
-    (huniq : ∀ J' : Subgroup G, GLAPComponent p Y J' → J' = J) : GLAPLayer p Y = J :=
-  le_antisymm (sSup_le fun L hL => (huniq L hL).le) (le_sSup hJ)
 
 theorem ia_cover (hcov : CoverStmt) {X K E : Subgroup G} (hK : GLAPComponent 3 X K)
     (hE : IsPGroup 3 ↥E) (hEd : E ≤ dQ K) :
@@ -80,7 +46,7 @@ theorem ia_cover (hcov : CoverStmt) {X K E : Subgroup G} (hK : GLAPComponent 3 X
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective z
     have hkN : J ≤ Subgroup.normalizer (GLAPPrimeCoreOf 3 K : Set G) :=
       hJK.trans (le_normalizer_glaPPrimeCoreOf_of_le_normalizer (Subgroup.le_normalizer))
-    obtain ⟨j, hj, u, hu, hjk⟩ := ia_exists_mul_of_mem_sup hkN (hKJ k.2)
+    obtain ⟨j, hj, u, hu, hjk⟩ := mem_sup_decomp hkN (hKJ k.2)
     refine ⟨⟨j, hj⟩, ?_⟩
     show (QuotientGroup.mk (Subgroup.inclusion hJK ⟨j, hj⟩) : ↥K ⧸ GLAPPrimeCore 3 ↥K) =
       QuotientGroup.mk k
@@ -93,65 +59,18 @@ theorem ia_cover (hcov : CoverStmt) {X K E : Subgroup G} (hK : GLAPComponent 3 X
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)⟩
 
-private theorem ia_normalizer_le_glbCore {B E : Subgroup G} (hEB : E ≤ B)
-    (h3 : 3 ≤ Open.pRank 3 E) : Subgroup.normalizer (E : Set G) ≤ GLBCore 3 3 B :=
-  le_sSup ⟨E, hEB, h3, rfl⟩
-
-private theorem ia_le_glbCore_of_coprime {B Y : Subgroup G} (hS : GLStanding G 4 3)
-    (hB : IsBOneMax 3 B) (hBY : B ≤ Subgroup.normalizer (Y : Set G)) (hY : ¬ 3 ∣ Nat.card Y) :
-    Y ≤ GLBCore 3 3 B := by
-  have hp := hS.prime
-  have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have := hS.nontrivial hB
-  have hB' : Nat.card B = 3 ^ ((4 - 1) + 1) := hS.card_eq hB
-  refine (le_iSup_inf_centralizer_hyperplane hB.1.1 hBY hY).trans (iSup₂_le fun K hK => ?_)
-  have hKcard := card_eq_of_index_eq hp hK.1 hK.2 hB'
-  have hKel : IsElemAbelian 3 K := isElemAbelian_mono hB.1.1 hK.1
-  have h3 : 3 ≤ Open.pRank 3 K := by
-    have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
-    omega
-  exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
-    (ia_normalizer_le_glbCore hK.1 h3))
-
-private theorem ia_open_pRank_le_pRank {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    Open.pRank p H ≤ CFSG.pRank p ↥H := by
-  obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp H
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine CFSG.SectionRank.le_pRank_of_injective hp (fun a b => ?_) (fun a => ?_) hcard
-    (Subgroup.inclusion hEH) (Subgroup.inclusion_injective hEH) le_top
-  · exact Subtype.ext (by simpa using congrArg Subtype.val (hE.1.is_comm.comm a b))
-  · exact Subtype.ext (by simpa using hE.2 a a.2)
-
-private theorem ia_pRank_le_open_pRank {p : ℕ} (hp : 1 < p) (E : Subgroup G) :
-    CFSG.pRank p ↥E ≤ Open.pRank p E := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine (CFSG.SectionRank.pRank_le_map hp E.subtype E.subtype_injective ⊤).trans ?_
-  rw [Subgroup.map_top, Subgroup.range_subtype]
-
-private theorem ia_three_le_pRank_sub_one {B : Subgroup G} (hS : GLStanding G 4 3)
-    (hB : IsBOneMax 3 B) : 3 ≤ CFSG.pRank 3 ↥B - 1 := by
-  have := CFSG.SectionRank.le_pRank hS.prime.one_lt le_rfl hB.1.1 (hS.card_eq hB)
-  have := ia_open_pRank_le_pRank hS.prime.one_lt B
-  omega
-
-private theorem ia_glaPPrimeCoreOf_le_glbCore {B K : Subgroup G} (hS : GLStanding G 4 3)
-    (hB : IsBOneMax 3 B) (hBN : B ≤ Subgroup.normalizer (K : Set G)) :
-    GLAPPrimeCoreOf 3 K ≤ GLBCore 3 3 B :=
-  ia_le_glbCore_of_coprime hS hB (le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBN)
-    (not_dvd_card_glaPPrimeCoreOf hS.prime K)
-
 private theorem ia_le_glbCore_of_gammaOne {B K : Subgroup G} (hS : GLStanding G 4 3)
     (hB : IsBOneMax 3 B) (hBN : B ≤ Subgroup.normalizer (K : Set G))
     (h : K ≤ gammaOneBelow B K ⊔ GLAPPrimeCoreOf 3 K) : K ≤ GLBCore 3 3 B := by
-  refine h.trans (sup_le ?_ (ia_glaPPrimeCoreOf_le_glbCore hS hB hBN))
+  refine h.trans (sup_le ?_ (glaPPrimeCoreOf_le_glbCore hS hB hBN))
   refine iSup₂_le fun E hE => ?_
   exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
     (ia_normalizer_le_glbCore hE.1
       (((ia_three_le_pRank_sub_one hS hB).trans hE.2).trans
-        (ia_pRank_le_open_pRank hS.prime.one_lt E))))
+        (pRank_le_open_pRank hS.prime.one_lt E))))
 
 omit [Finite G] in
-private theorem ia_centralizerQuot_eq {B K : Subgroup G}
+public theorem ia_centralizerQuot_eq {B K : Subgroup G}
     (hBN : B ≤ Subgroup.normalizer (K : Set G)) : centralizerQuot B K = B ⊓ dQ K := by
   unfold centralizerQuot
   refine le_antisymm ((Subgroup.closure_le _).2 ?_) ?_
@@ -166,9 +85,9 @@ private theorem ia_centralizerQuot_eq {B K : Subgroup G}
     rw [h1]
     exact inv_mem (hb2 k hk)
 
-private theorem ia_isLThreeFour_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+public theorem ia_isLThreeFour_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsLThreeFour X) : IsLThreeFour Y :=
-  IsLThreeFour.of_mulEquiv e h
+  I28_8.isLThreeFour_of_equiv e h
 
 theorem ia_isLThreeFour_conj {X I : Subgroup G} (hI : GLAPComponent 3 X I) {g : G} (hg : g ∈ X)
     (h : IsLThreeFour (barOf 3 I)) : IsLThreeFour (barOf 3 (GLBConj g I)) := by
@@ -178,12 +97,12 @@ theorem ia_isLThreeFour_conj {X I : Subgroup G} (hI : GLAPComponent 3 X I) {g : 
   have e1 : barOf 3 I ≃* ↥(barX 3 X I) := quotEquivBarX hp hI.1 hI.2.1
   have e2 : barOf 3 (GLBConj g I) ≃* ↥(barX 3 X (GLBConj g I)) :=
     quotEquivBarX hp hI'.1 hI'.2.1
-  have h3 : barX 3 X (GLBConj g I) = GLBConj gb (barX 3 X I) := barX_gLBConj_of_mem 3 hg I
+  have h3 : barX 3 X (GLBConj g I) = GLBConj gb (barX 3 X I) := Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 hg I
   have e3 : ↥(barX 3 X I) ≃* ↥(GLBConj gb (barX 3 X I)) :=
     (MulAut.conj gb⁻¹).subgroupMap (barX 3 X I)
   have e4 : ↥(GLBConj gb (barX 3 X I)) ≃* ↥(barX 3 X (GLBConj g I)) :=
     MulEquiv.subgroupCongr h3.symm
-  exact IsLThreeFour.of_mulEquiv (e1.trans (e3.trans (e4.trans e2.symm))) h
+  exact I28_8.isLThreeFour_of_equiv (e1.trans (e3.trans (e4.trans e2.symm))) h
 
 omit [Finite G] in
 theorem ia_B_normalizes_layer {B K J : Subgroup G} {a : G} (haB : a ∈ B)
@@ -195,7 +114,7 @@ theorem ia_B_normalizes_layer {B K J : Subgroup G} {a : G} (haB : a ∈ B)
   rw [mem_normalizer_iff_gLBConj_eq]
   have hbC : b ∈ Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact CFSG.LocalAnalysis.GLTheoremB.elemAbelian_comm hBel hb haB
+    exact StandardType.a8nr_comm_of_mem hBel hb haB
   have hconj : GLBConj b (K ⊓ Subgroup.centralizer ({a} : Set G)) =
       K ⊓ Subgroup.centralizer ({a} : Set G) := by
     rw [gLBConj_inf, gLBConj_eq_of_mem_normalizer (hBN hb),
@@ -213,7 +132,7 @@ theorem ia_B_normalizes_comp {B J I : Subgroup G} {a : G} (hBel : IsElemAbelian 
   by_contra hne
   have hbC : b ∈ Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact CFSG.LocalAnalysis.GLTheoremB.elemAbelian_comm hBel hb haB
+    exact StandardType.a8nr_comm_of_mem hBel hb haB
   have hI' := comp_conj hI hbC
   have hJI' : J ≤ GLBConj b I := by
     have := gLBConj_mono b hJI
@@ -243,7 +162,7 @@ theorem ia_F_le {B K J : Subgroup G} (hBel : IsElemAbelian 3 B)
   rintro f ⟨hfB, hfK⟩
   have hkN : J ≤ Subgroup.normalizer (GLAPPrimeCoreOf 3 K : Set G) :=
     hJK.trans (le_normalizer_glaPPrimeCoreOf_of_le_normalizer (Subgroup.le_normalizer))
-  obtain ⟨j, hj, u, hu, hfju⟩ := ia_exists_mul_of_mem_sup hkN (hKJ hfK)
+  obtain ⟨j, hj, u, hu, hfju⟩ := mem_sup_decomp hkN (hKJ hfK)
   have hfN : f ∈ Subgroup.normalizer (J : Set G) := hBJ hfB
   have hjN : j ∈ Subgroup.normalizer (J : Set G) := Subgroup.le_normalizer hj
   have huN : u ∈ Subgroup.normalizer (J : Set G) := by
@@ -320,15 +239,6 @@ theorem ia_le_sup_of_cover {J I : Subgroup G} (hJI : J ≤ I)
   rw [this]
   exact Subgroup.mul_mem_sup j.2 h3
 
-omit [Finite G] in
-private theorem ia_glaPPrimeCoreOf_le {p : ℕ} (X : Subgroup G) : GLAPPrimeCoreOf p X ≤ X := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
-omit [Finite G] in
-private theorem ia_glaPLayer_le {p : ℕ} (X : Subgroup G) : GLAPLayer p X ≤ X :=
-  sSup_le fun _ hL => hL.1
-
 set_option linter.unusedVariables false in
 theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Input18_3_12)
     (i254 : Input25_4)
@@ -353,12 +263,12 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
   have hadQ : a ∈ dQ K := hAd ha
   have ha3 : a ^ 3 = 1 := hBel.2 a haB
   have hx3 : x ^ 3 = 1 := hBel.2 x hx
-  have hxa : x * a = a * x := CFSG.LocalAnalysis.GLTheoremB.elemAbelian_comm hBel hx haB
+  have hxa : x * a = a * x := StandardType.a8nr_comm_of_mem hBel hx haB
   have hBC : B ≤ Subgroup.centralizer ({a} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact CFSG.LocalAnalysis.GLTheoremB.elemAbelian_comm hBel hb haB
+    exact StandardType.a8nr_comm_of_mem hBel hb haB
   have hzp : IsElemAbelian 3 (Subgroup.zpowers a) :=
-    isElemAbelian_mono hBel (Subgroup.zpowers_le.2 haB)
+    LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel (Subgroup.zpowers_le.2 haB)
   have hcz : Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
       Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -366,7 +276,7 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
     ia_cover hcov hcomp (isPGroup_of_isElemAbelian hzp) (Subgroup.zpowers_le.2 hadQ)
   rw [hcz] at hJ0c hK0 huniq0 hJ0le
   have hJ0K : J0 ≤ K := hJ0le.trans inf_le_left
-  have hJ034 : IsLThreeFour (barOf 3 J0) := IsLThreeFour.of_mulEquiv e0.symm hK34
+  have hJ034 : IsLThreeFour (barOf 3 J0) := I28_8.isLThreeFour_of_equiv e0.symm hK34
   have hBJ0 : B ≤ Subgroup.normalizer (J0 : Set G) :=
     ia_B_normalizes_layer haB hBel hBN hJ0c huniq0
   have hKP : CFSG.IsKProper G :=
@@ -375,16 +285,16 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
   have hLx : K ≤ GLAPLayer 3 (Subgroup.centralizer ({x} : Set G)) := le_sSup hcomp
   have hsn1 : IsSubnormal (K ⊓ Subgroup.centralizer ({a} : Set G))
       (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({a} : Set G)) :=
-    isSubnormal_inf hcomp.2.1 _
+    IsSubnormal.inf hcomp.2.1 _
   have hJ0Cx : GLAPComponent 3 (Subgroup.centralizer ({x} : Set G) ⊓
       Subgroup.centralizer ({a} : Set G)) J0 :=
     ia_comp_up Nat.prime_three hJ0c (inf_le_inf_right _ hcomp.1)
-      (isSubnormal_trans' hJ0c.2.1 hsn1)
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ0c.2.1 hsn1)
   have hJ0L : GLAPComponent 3 (GLAPLayer 3 (Subgroup.centralizer ({x} : Set G)) ⊓
       Subgroup.centralizer ({a} : Set G)) J0 :=
     glaPComponent_of_le Nat.prime_three hJ0Cx
       (le_inf ((hJ0K.trans hLx)) (hJ0le.trans inf_le_right))
-      (inf_le_inf_right _ (ia_glaPLayer_le _))
+      (inf_le_inf_right _ (LocalAnalysis.GLTheoremA.glaPLayer_le_self_S4S _))
   have hIdef : bClosureIa K a = ⨆ g ∈ GLAPLayer 3 (Subgroup.centralizer ({a} : Set G)),
       GLBConj g J0 := by
     unfold bClosureIa
@@ -396,7 +306,7 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
     have := hZ
     rcases h62 G 4 hS hC B hB a haB ha1 M hM with hBM | hL2
     · exact hxM1 (gLBConj_eq_of_mem_normalizer (hBM hx))
-    · exact hnotL2 (barOf 3 M) hL2 Z hZc (IsLThreeFour.of_mulEquiv eMJ hJ034)
+    · exact hnotL2 (barOf 3 M) hL2 Z hZc (I28_8.isLThreeFour_of_equiv eMJ hJ034)
   rw [← hIdef] at hIcomp
   have hJ0I : J0 ≤ bClosureIa K a := by
     rw [hIdef]
@@ -412,7 +322,7 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
   have hadQI : a ∈ dQ (bClosureIa K a) := by
     refine ⟨Subgroup.centralizer_le_normalizer _ hacent, ?_, fun y hy => ?_⟩
     · refine Subgroup.centralizer_le_normalizer _ ?_
-      exact (Subgroup.centralizer_le (ia_glaPPrimeCoreOf_le (bClosureIa K a))) hacent
+      exact (Subgroup.centralizer_le (glaPPrimeCoreOf_le (bClosureIa K a))) hacent
     · have := Subgroup.mem_centralizer_iff.1 hacent y hy
       rw [this]
       simp
@@ -433,13 +343,13 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
     · exact h
     · exfalso
       have hIM := ia_le_glbCore_of_gammaOne hS hB1 hBI hγ
-      exact hKM (hKJ0.trans (sup_le (hJ0I.trans hIM) (ia_glaPPrimeCoreOf_le_glbCore hS hB1 hBN)))
+      exact hKM (hKJ0.trans (sup_le (hJ0I.trans hIM) (glaPPrimeCoreOf_le_glbCore hS hB1 hBN)))
   have hnot : ∀ (M : Type) [Group M] [Finite M], IsLThreeFour M → ¬ IsLTwoOddPow M :=
     fun M _ _ h h2 => hnotL2 M h2 ⊥ bot_le
-      (IsLThreeFour.of_mulEquiv (QuotientGroup.quotientBot (G := M)).symm h)
+      (I28_8.isLThreeFour_of_equiv (QuotientGroup.quotientBot (G := M)).symm h)
   have hFle : B ⊓ K ≤ bClosureIa K a :=
     (ia_F_le hBel hBJ0 hJ0K hKJ0).trans hJ0I
-  have hBIel : IsElemAbelian 3 (B ⊓ bClosureIa K a) := isElemAbelian_mono hBel inf_le_left
+  have hBIel : IsElemAbelian 3 (B ⊓ bClosureIa K a) := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel inf_le_left
   have hFcard : IsEkIn 3 2 B (B ⊓ bClosureIa K a) := by
     refine ⟨inf_le_left, hBIel, ?_⟩
     have h1 := (Sec6C.card_le_nine_of_isPGroup (inf_le_right : B ⊓ bClosureIa K a ≤ bClosureIa K a)
@@ -461,12 +371,22 @@ theorem isIaFacts_of_inputs (hcov : CoverStmt) (h62 : Lemma62Stmt) (i1812 : Inpu
       · exact absurd hL2 (hnot _ hI'34)
     exact huc a haB ha1 _ _ hI' hIcomp hBI' hBI hI'34 hI34 hFcard
   obtain ⟨J1, -, hlay1, -, -, -, ⟨e1⟩⟩ :=
-    ia_cover hcov hcomp (isPGroup_of_isElemAbelian (isElemAbelian_mono hBel haK.1)) hAd
+    ia_cover hcov hcomp (isPGroup_of_isElemAbelian (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel haK.1)) hAd
   have hkz : kZeroOf B K = J1 := hlay1
-  have hJ134 : IsLThreeFour (barOf 3 J1) := IsLThreeFour.of_mulEquiv e1.symm hK34
+  have hJ134 : IsLThreeFour (barOf 3 J1) := I28_8.isLThreeFour_of_equiv e1.symm hK34
   refine ⟨hIcomp, hnormal, hI34, hkZero, ?_⟩
   rw [hkz]
   rw [hkz] at hkZero
   exact ia_le_sup_of_cover hkZero hJ134 hI34
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1245
+
+public theorem isLThreeFour_modCenter_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsLThreeFour (X ⧸ Subgroup.center X)) : IsLThreeFour (Y ⧸ Subgroup.center Y) :=
+  HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) h
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1245

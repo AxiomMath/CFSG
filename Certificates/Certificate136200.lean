@@ -16,18 +16,6 @@ private theorem chkA : (compK LpM (powK LpM DaK 55) DaK == oneK) = true := by qu
 
 private theorem chkB : (compK LpM (powK LpM DbK 21) DbK == oneK) = true := by quickRfl
 
-private theorem adEq_of_toD {D D' : _root_.Timmesfeld.M3B.AD} (h : toD D = toD D') :
-    _root_.Timmesfeld.M3B.adEq D D' = true := by
-  unfold _root_.Timmesfeld.M3B.adEq _root_.Timmesfeld.M3B.eeq
-  simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
-  have h1 := congrArg Prod.fst h
-  have h2 := congrArg Prod.snd h
-  refine ⟨fun i _ => ⟨fun j _ => ?_, ?_⟩, toZ_injective h2⟩
-  · have hi := congrArg Prod.fst (congrFun h1 i)
-    exact toZ_injective (congrFun hi j)
-  · have hi := congrArg Prod.snd (congrFun h1 i)
-    exact toZ_injective hi
-
 private theorem letter_inv {D : PD} {E : _root_.Timmesfeld.M3B.AD} (h : GoodPD D ∧ dK D = toD E)
     (k : ℕ) (hk : (compK LpM (powK LpM D k) D == oneK) = true) :
     _root_.Timmesfeld.M3B.adEq (_root_.Timmesfeld.M3B.comp (_root_.Timmesfeld.M3B.B0 ())

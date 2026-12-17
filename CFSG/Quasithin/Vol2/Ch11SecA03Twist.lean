@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA03Basic
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
 public import CFSG.Quasithin.Vol2.Ch11SecANat2
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] {L V : Subgroup G}
 @[expose] noncomputable def conjL {m : G} (hm : m ∈ Subgroup.normalizer (L : Set G)) :
     ↥L ≃* ↥L :=
   ((MulAut.conj m).subgroupMap L).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer hm))
+    (MulEquiv.subgroupCongr (map_conj_eq_self hm))
 
 theorem conjL_coe {m : G} (hm : m ∈ Subgroup.normalizer (L : Set G)) (l : ↥L) :
     ((conjL hm l : ↥L) : G) = m * l * m⁻¹ :=
@@ -78,7 +79,7 @@ theorem isXSectionIso₂_of_isInducedOn (hLV : L ≤ Subgroup.normalizer (V : Se
   obtain ⟨φ, hφ⟩ := hi
   have hmap : (CFSG.conjugate V m).map (MulAut.conj m).toMonoidHom = V := by
     ext x
-    rw [mem_map_conj, mem_conjugate']
+    rw [mem_conj_map, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simp [mul_assoc]
   obtain ⟨e₁, he₁⟩ : ∃ e₁ : ↥(CFSG.conjugate V m) ≃* ↥V,
       ∀ a : ↥(CFSG.conjugate V m), ((e₁ a : ↥V) : G) = m * a * m⁻¹ :=
@@ -97,8 +98,8 @@ theorem mem_pCoreOf_iff_of_mem_normalizer {m : G} (hm : m ∈ Subgroup.normalize
     (x : G) : x ∈ pCoreOf 2 L ↔ m * x * m⁻¹ ∈ pCoreOf 2 L := by
   have h1 : (pCoreOf 2 L).map (MulAut.conj m⁻¹).toMonoidHom = pCoreOf 2 L := by
     rw [← CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv,
-      map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ hm)]
+      map_conj_eq_self (Subgroup.inv_mem _ hm)]
   conv_lhs => rw [← h1]
-  rw [mem_map_conj, inv_inv]
+  rw [mem_conj_map, inv_inv]
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

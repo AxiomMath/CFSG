@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45Rev
 public import CFSG.Quasithin.MS93.S46T
 public import CFSG.Quasithin.MS93.S45W
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,13 +24,7 @@ theorem conjCl_mono {H K K' : Subgroup 𝔾} (hK : K ≤ K') : conjCl H K ≤ co
 
 theorem conjCl_le_of_le_normalizer {H K N : Subgroup 𝔾} (hK : K ≤ N)
     (hH : H ≤ Subgroup.normalizer (N : Set 𝔾)) : conjCl H K ≤ N :=
-  iSup₂_le fun _ hg => (Subgroup.map_mono hK).trans (map_conj_eq_of_mem_normalizer (hH hg)).le
-
-theorem relIndex_sup_eq {H N : Subgroup 𝔾} (h : H ≤ Subgroup.normalizer (N : Set 𝔾)) :
-    N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
+  iSup₂_le fun _ hg => (Subgroup.map_mono hK).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hH hg)).le
 
 @[expose] def sqSub (W Z : Subgroup 𝔾) (hWW : ⁅W, W⁆ ≤ Z)
     (hZ : Z ≤ Subgroup.centralizer (W : Set 𝔾)) : Subgroup 𝔾 where
@@ -64,7 +59,7 @@ private def centMod (K W Z : Subgroup 𝔾) (hKZ : K ≤ Subgroup.normalizer (Z 
   carrier := {g | g ∈ K ∧ ∀ w ∈ W, ⁅w, g⁆ ∈ Z}
   one_mem' := ⟨K.one_mem, fun w _ => by rw [commutatorElement_one_right]; exact Z.one_mem⟩
   mul_mem' := fun {g g'} hg hg' => ⟨K.mul_mem hg.1 hg'.1, fun w hw => by
-    rw [S46.commutatorElement_mul_right_conj]
+    rw [cmE_mul_right]
     exact Z.mul_mem (hg.2 w hw) ((Subgroup.mem_normalizer_iff.mp (hKZ hg.1) _).mp (hg'.2 w hw))⟩
   inv_mem' := fun {g} hg => ⟨K.inv_mem hg.1, fun w hw => by
     have e : ⁅w, g⁻¹⁆ = g⁻¹ * ⁅w, g⁆⁻¹ * g⁻¹⁻¹ := by

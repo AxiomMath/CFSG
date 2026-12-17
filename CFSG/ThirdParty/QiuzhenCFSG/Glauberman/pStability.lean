@@ -377,3 +377,40 @@ public theorem pStableLocal_apply_of_core_normal {G : Type*} [Group G] [Finite G
   simpa [C] using hconcl
 
 end CFSG.Glauberman
+
+namespace CFSG.Glauberman
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G]
+
+/-- If `P` is a subgroup of `G`, then `N_G(J(P)) ≤ N_G(Z(J(P)))`: `Z(J(P))` is
+characteristic in `J(P)`. -/
+public lemma normalizer_le_normalizer_of_thompsonCenter (P : Subgroup G) :
+    Subgroup.normalizer ((thompsonSubgroup (G := G) P : Subgroup G) : Set G) ≤
+      Subgroup.normalizer ((thompsonCenter (G := G) P : Subgroup G) : Set G) := by
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  have hJ : (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom =
+      thompsonSubgroup (G := G) P :=
+    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg
+  have hcen : (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
+      (MulAut.conj g).toMonoidHom =
+      Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
+    rw [map_centralizer_eq_of_equiv (G := G) (G' := G) (e := MulAut.conj g)
+      (P := thompsonSubgroup (G := G) P), hJ]
+  calc
+    (thompsonCenter (G := G) P).map (MulAut.conj g).toMonoidHom
+        = ((thompsonSubgroup (G := G) P ⊓
+            Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)) : Subgroup G).map
+            (MulAut.conj g).toMonoidHom := rfl
+    _ = (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom ⊓
+        (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
+          (MulAut.conj g).toMonoidHom := by
+          exact Subgroup.map_inf (thompsonSubgroup (G := G) P)
+            (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G))
+            (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
+    _ = thompsonCenter (G := G) P := by
+      rw [hJ, hcen]
+      rfl
+
+end CFSG.Glauberman

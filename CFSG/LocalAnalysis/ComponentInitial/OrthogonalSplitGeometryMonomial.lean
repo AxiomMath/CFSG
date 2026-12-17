@@ -327,3 +327,28 @@ theorem Xstar_eq_coordSpan (hr : 0 < r) :
 end CoordSpan
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+
+end
+
+namespace CFSG.StandardType
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open CFSG.LieType.Universal.Spin
+open scoped Pointwise
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem Xstar_singular (hr : 0 < r) : ∀ x ∈ Xstar r K hr, quadPlus r K x = 0 := by
+  intro x hx
+  rw [Xstar_eq_coordSpan, coordSpan] at hx
+  refine map_eq_zero_of_mem_span (fun u hu => ?_) (fun u hu w hw => ?_) hx
+  · obtain ⟨c, -, rfl⟩ := hu
+    exact quadPlus_single c
+  · obtain ⟨c, hc, rfl⟩ := hu
+    obtain ⟨d, hd, rfl⟩ := hw
+    refine polar_single_single fun hdc => ?_
+    simp only [Set.mem_union, Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff] at hc hd
+    rcases hc with ⟨j, hj, rfl⟩ | rfl <;> rcases hd with ⟨j', hj', rfl⟩ | rfl <;>
+      simp [Fin.ext_iff] at hdc <;> omega
+
+end CFSG.StandardType

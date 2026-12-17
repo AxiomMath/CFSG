@@ -24,19 +24,6 @@ theorem exists_two_ne_one [Finite G] {K : Subgroup G} (h : 3 ≤ Nat.card K) :
   · exact ⟨p, r, hp, hr, hp1, fun h => hqr (hq1.trans h.symm), hpr⟩
   · exact ⟨p, q, hp, hq, hp1, hq1, hpq⟩
 
-theorem mem_sup_iff_of_comm {P Q : Subgroup G} (hc : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) {z : G} :
-    z ∈ P ⊔ Q ↔ ∃ p ∈ P, ∃ q ∈ Q, z = p * q := by
-  have hle : P ≤ Subgroup.normalizer (Q : Set G) := fun p hp => mem_normalizer_of_commute (hc p hp)
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right P Q hle
-  have : z ∈ ((P ⊔ Q : Subgroup G) : Set G) ↔ z ∈ ((P : Set G) * (Q : Set G)) := by rw [h]
-  simp only [SetLike.mem_coe, Set.mem_mul] at this
-  rw [this]
-  constructor
-  · rintro ⟨p, hp, q, hq, rfl⟩
-    exact ⟨p, hp, q, hq, rfl⟩
-  · rintro ⟨p, hp, q, hq, rfl⟩
-    exact ⟨p, hp, q, hq, rfl⟩
-
 theorem false_of_pair_swap [Finite G] {T T₁ : Subgroup G} (hP : MaxPair T T₁)
     (hTc : Nat.card T = 8) (hLc : Nat.card (normIn T T₁) ≤ 4) {Tx : Subgroup G}
     (hTx : ∃ g : G, Tx = conjSubgroup g T) {x : G} (hx : x ∈ Tx) (hx1 : x ≠ 1)

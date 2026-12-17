@@ -178,7 +178,7 @@ include hWS₁ hWS hWc hSS₁ hS₁N hS256 hρi hρS hΘS in
 theorem range_rho (h44 : step44Check = true) :
     ρ.range = smLamGrp ⊔ (W.subgroupOf S₁).map ρ := by
   have hsup : (E ⊔ F) ⊔ W = S₁ := by
-    have hcard := card_sup_mul_card_inf (H := E ⊔ F) (R := W) (hWS₁.trans hS₁N)
+    have hcard := card_sup_mul_card_inf_ch62 (A := E ⊔ F) (C := W) (hWS₁.trans hS₁N)
     rw [inf_comm, hWS, Subgroup.card_bot, mul_one, hS256] at hcard
     refine Subgroup.eq_of_le_of_card_ge (sup_le hSS₁ hWS₁) ?_
     rw [hcard, ← hWc, mul_comm]
@@ -193,7 +193,7 @@ theorem range_rho (h44 : step44Check = true) :
 
 omit [Finite G] in
 theorem factorization_two_pow_mul_nine (k : ℕ) : (2 ^ k * 9).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.coe_add, Pi.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), FunLike.coe_add, Pi.add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9), add_zero]
 
@@ -309,12 +309,12 @@ theorem sylow_equiv_model (hc15 : hexaCheck = true) (hS : hexaStabCheck = true)
     obtain ⟨k, hk⟩ := hS₁.isPGroup ⟨w, hWS₁ hw⟩
     have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have hwC : w ∈ centralizer (E : Set G) := mem_centralizer_iff.mpr fun e he => by
-      calc e * w = (w * e * w⁻¹) * w := by rw [hws e (mem_sup_left he)]
+      calc e * w = (w * e * w⁻¹) * w := by rw [hws e (Subgroup.mem_sup_left he)]
         _ = w * e := by group
     rw [hD.centralizer_eq] at hwC
     have hwE := mem_of_mem_sup_odd' (hD.isPGroup_sup.to_le le_sup_left)
       (AS76b.odd_card_oddCoreIn _) (hD.centralizer_eq ▸ le_sup_right) hwC hk'
-    have h1 : w ∈ W ⊓ (E ⊔ F) := Subgroup.mem_inf.mpr ⟨hw, mem_sup_left hwE⟩
+    have h1 : w ∈ W ⊓ (E ⊔ F) := Subgroup.mem_inf.mpr ⟨hw, Subgroup.mem_sup_left hwE⟩
     rwa [hWS, mem_bot] at h1
   obtain ⟨ρ, hρi, hρS, hρW⟩ := exists_rho hWS₁ hWS hWc hSS₁ hS₁.le hS256 hΘS hΘi hΘm hWC
   have hle : (W.subgroupOf S₁).map ρ ≤ hexaN := by

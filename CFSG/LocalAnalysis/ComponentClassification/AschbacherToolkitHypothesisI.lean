@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitHypothesisISupport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitDihedralExtension
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,22 +20,6 @@ open CFSG.Open
     twoRank L = 1 ∨ ∃ x : L, α x = x ∧ x ∉ Subgroup.center L ∧ ∃ k : ℕ, x ^ (2 ^ k) = 1
 
 variable {L : Type} [Group L] [Finite L]
-
-theorem exists_orderOf_eq_two_of_isPGroup {H : Subgroup L} (hH : IsPGroup 2 H) (hne : H ≠ ⊥) :
-    ∃ s ∈ H, orderOf s = 2 := by
-  obtain ⟨⟨p, hp⟩, hp1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have hp1' : p ≠ 1 := fun h => hp1 (Subtype.ext h)
-  obtain ⟨k, hk⟩ := hH ⟨p, hp⟩
-  have hk' : p ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hdvd : 2 ∣ orderOf p := by
-    have h1 : orderOf p ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-    rcases j with _ | j
-    · rw [pow_zero, orderOf_eq_one_iff] at hj
-      exact absurd hj hp1'
-    · rw [hj]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero j)
-  exact ⟨p ^ (orderOf p / 2), H.pow_mem hp _, orderOf_pow_orderOf_div (orderOf_pos p).ne' hdvd⟩
 
 theorem center_inf_isCyclic (P : Subgroup L) (hP : IsPGroup 2 P)
     (hZ : pRank 2 (Subgroup.center L) ≤ 1) :
@@ -106,7 +93,7 @@ theorem lemma_2_9 (L : Type) [Group L] [Finite L] (hL : IsQuasisimple L)
       change q * π t = π t * q
       calc q * π t = (q * π t * q⁻¹) * q := by group
         _ = π t * q := by rw [h]
-    obtain ⟨-, hcen⟩ := CFSG.Milestones.glauberman_zStar_central_sylow_involution Sb
+    obtain ⟨-, hcen⟩ := Adapters.glauberman_zStar Sb
       ⟨π t, htSb⟩ hcent (by rw [Subgroup.orderOf_mk]; exact hto) (fun g hg => hiso g hg)
     have htZ := mem_center_of_isolated_image hL Z t hto hcen
     have h1 : π t = 1 := (QuotientGroup.eq_one_iff t).mpr ⟨htZ, htP⟩
@@ -237,7 +224,7 @@ theorem lemma_2_9 (L : Type) [Group L] [Finite L] (hL : IsQuasisimple L)
       apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ)
       rw [hZ2, Nat.card_zpowers, hzo]
     rw [← hzpow] at hw
-    exact CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hzo hw
+    exact ProperTwoGeneratedCore.involution_zpowers_elements hzo hw
   have hzP : z ∈ (P : Subgroup L) := hZP hzZ
   have hzc : (⟨z, hzP⟩ : (P : Subgroup L)) ∈ Subgroup.center (P : Subgroup L) := by
     rw [Subgroup.mem_center_iff]

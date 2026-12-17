@@ -33,7 +33,7 @@ theorem le_borelGroup_of_card_eq_pow
     ((triangular_borel_structure.{0, 0} .G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
   have hUC : posUnipotent .G2 K ≤ adjointGroup .G2 K := le_sup_right.trans hBC
   have hUcard : Nat.card (posUnipotent .G2 K) = 2 ^ (6 * n) := by
-    rw [card_posUnipotent, ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
+    rw [card_posUnipotent, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hU : IsSylowOf 2 ((posUnipotent .G2 K).subgroupOf (adjointGroup .G2 K)) ⊤ := by
     rw [isSylowOf_iff]

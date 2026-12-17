@@ -254,7 +254,7 @@ theorem two_mul_card_fixV_le_swap (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ 
   have hle : fixV B ≤ fixV (Subgroup.zpowers b) := fixV_anti (Subgroup.zpowers_le.mpr hbB)
   have hne : fixV B ≠ fixV (Subgroup.zpowers b) := by
     intro heq
-    have hu : u₀ ∈ fixV B := heq ▸ mem_fixV_zpowers_iff.mpr hu₀b
+    have hu : u₀ ∈ fixV B := heq ▸ mem_fixV_zpowers_iff_apply.mpr hu₀b
     exact hu₀x (hu x hxB)
   obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le hle
   rcases Nat.lt_or_ge c 2 with hc2 | hc2

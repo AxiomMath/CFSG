@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWFldLinear
 public import CFSG.ClassicalGroups.Symplectic.Model
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -81,7 +82,7 @@ theorem spTMat_mulVec (a : Fin n ⊕ Fin n → K) (c : K) (y : Fin n ⊕ Fin n �
 theorem spTMat_mul (a : Fin n ⊕ Fin n → K) (c d : K) :
     spTMat a c * spTMat a d = spTMat a (c + d) := by
   refine Matrix.toLin'.injective (LinearMap.ext fun y => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, spTMat_mulVec, map_add, map_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, spTMat_mulVec, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, spB_self, smul_eq_mul, mul_zero, add_zero]
   rw [add_assoc, ← add_smul]
   congr 2
@@ -221,8 +222,8 @@ theorem false_of_lieModel_PSp [Finite X] {n f : ℕ} (hf : 2 ≤ f) (h : LieMode
     (hD : IsTransClass34 D) : False := by
   rcases h with ⟨-, hcl⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hcl
-    have := charP_two_of_card_eq hK
-    obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one_of_card hK hf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    obtain ⟨s, hs0, hs1⟩ := burnsideI23x_exists_ne_zero_one hK hf
     exact false_of_statedProj_statedSp hs0 hs1 e hD
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)

@@ -17,11 +17,8 @@ section Easy
 
 variable {G : Type} [Group G]
 
-theorem pPrimeCoreOf_eq_bot_iff' (X : Subgroup G) : pPrimeCoreOf 2 X = ⊥ ↔ pPrimeCore 2 ↥X = ⊥ :=
-  Subgroup.map_eq_bot_iff_of_injective (pPrimeCore 2 ↥X) X.subtype_injective
-
 theorem oddCore_eq_bot_iff {z : G} : OddCore z = ⊥ ↔ pPrimeCore 2 ↥(Cen z) = ⊥ :=
-  pPrimeCoreOf_eq_bot_iff' (Cen z)
+  Thm4.pPrimeCoreOf_eq_bot_iff (Cen z)
 
 end Easy
 

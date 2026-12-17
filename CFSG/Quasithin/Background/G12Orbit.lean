@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G12Rad
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,8 +46,8 @@ theorem exists_fix_move (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v : V} (hv
   refine ⟨radE B v (y + y') c, hc, radE_apply_v hB hva, ?_⟩
   rw [radE_apply hB hva, hy, one_smul, mul_one]
   have e : y + (y + y') = y' := by
-    rw [← add_assoc, g12_vadd_self, zero_add]
-  rcases g12_eq_zero_or_one (B y (y + y') + c) with h0 | h1
+    rw [← add_assoc, add_self_V, zero_add]
+  rcases zmod2_cases (B y (y + y') + c) with h0 | h1
   · left
     rw [h0, zero_smul, add_zero, e]
   · right
@@ -80,7 +82,7 @@ theorem exists_B_ne (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {u v : V} (hu :
       calc B v a + (B v a + c) = (B v a + B v a) + c := by rw [add_assoc]
         _ = c := by rw [h2, zero_add]
     rw [e] at h1
-    rcases g12_eq_zero_or_one c with h0 | h0
+    rcases zmod2_cases c with h0 | h0
     · exact h0
     · exact absurd h0 h1
   have hu0 : u ≠ 0 := fun h => by rw [h] at huv; simp at huv
@@ -92,7 +94,7 @@ theorem exists_B_ne (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {u v : V} (hu :
       rw [Submodule.mem_span_singleton]
       by_cases hx0 : x = 0
       · exact ⟨0, by simp [hx0]⟩
-      · exact ⟨1, by rw [one_smul]; exact (hne x (mem_perp_iff.1 hx) hx0).symm⟩
+      · exact ⟨1, by rw [one_smul]; exact (hne x (mem_perp_iff_decomp.1 hx) hx0).symm⟩
     have h1 := Submodule.finrank_mono hle
     rw [finrank_span_singleton hu0] at h1
     have h2 := hB.finrank_perp hu0
@@ -129,8 +131,8 @@ theorem span_orbit_eq_top (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {u v : V}
     have h3 := hS0 _ hx0mem
     have h4 := hS0 _ (mem_orbitSet_self (Γ := Γ) (v := v))
     have h5 : z = (x0 + z + (B x0 z + c) • v) + x0 + (B x0 z + c) • v := by
-      have e1 := g12_vadd_self x0
-      have e2 := g12_vadd_self ((B x0 z + c) • v)
+      have e1 := add_self_V x0
+      have e2 := add_self_V ((B x0 z + c) • v)
       calc z = (x0 + x0) + z + ((B x0 z + c) • v + (B x0 z + c) • v) := by rw [e1, e2]; abel
         _ = _ := by abel
     rw [h5]
@@ -138,14 +140,14 @@ theorem span_orbit_eq_top (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {u v : V}
   rw [eq_top_iff]
   intro x _
   have hx0v : B v x0 = 1 := by rw [hB.symm']; exact hx0B
-  rcases g12_eq_zero_or_one (B v x) with h0 | h1
+  rcases zmod2_cases (B v x) with h0 | h1
   · exact hperp x h0
   · have : x + x0 ∈ Submodule.span (ZMod 2) (orbitSet Γ v) := by
       apply hperp
       rw [map_add, h1, hx0v]; decide
     have h3 := hS0 _ hx0mem
     have e : x = (x + x0) + x0 := by
-      rw [add_assoc, g12_vadd_self, add_zero]
+      rw [add_assoc, add_self_V, add_zero]
     rw [e]
     exact Submodule.add_mem _ this h3
 
@@ -153,7 +155,7 @@ omit [Finite V] in
 theorem orbit_eq_of_far (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v : V} (hv0 : v ≠ 0)
     (hfar : ∀ y, B y v = 1 → y ∈ orbitSet Γ v) : ∀ x, x ≠ 0 → x ∈ orbitSet Γ v := by
   intro x hx0
-  rcases g12_eq_zero_or_one (B x v) with h0 | h1
+  rcases zmod2_cases (B x v) with h0 | h1
   · by_cases hxv : x = v
     · rw [hxv]; exact mem_orbitSet_self
     · obtain ⟨y, hy1, hy2⟩ := hB.exists_B_eq_one_one hv0 hx0
@@ -196,7 +198,7 @@ theorem spSub_le_closure_tv (hB : IsSymplectic B) :
     exact symplecticTransvection_apply hAlt a c x
   show ψ (symplecticTransvection B hAlt a c) ∈ {g | ∃ x, g = radE B x 0 1}
   rw [key]
-  rcases g12_eq_zero_or_one c with h0 | h1
+  rcases zmod2_cases c with h0 | h1
   · refine ⟨0, ?_⟩
     rw [h0, radE_zero_zero hB]
     refine LinearEquiv.ext fun x => ?_
@@ -220,7 +222,7 @@ theorem eq_spSub_of_tv_mem (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {u v : V
       rw [h1, radE_one_apply hB]
       have hb : B (y + v) v = 1 := by
         rw [map_add, LinearMap.add_apply, hy, hB.1 v]; decide
-      rw [hb, one_smul, add_assoc, g12_vadd_self, add_zero]
+      rw [hb, one_smul, add_assoc, add_self_V, add_zero]
   have hall := orbit_eq_of_far hB hΓ hv0 hfar
   apply le_antisymm hΓ
   refine (spSub_le_closure_tv hB).trans ((Subgroup.closure_le Γ).2 ?_)
@@ -271,12 +273,12 @@ theorem exists_quadratic_of_nontransitive (hB : IsSymplectic B) (hΓ : Γ ≤ sp
     exact if_congr h1 rfl rfl
   have hd1 : ∀ y, q (v + y) = q y + B v y := by
     intro y
-    rcases g12_eq_zero_or_one (B v y) with h0 | h1
+    rcases zmod2_cases (B v y) with h0 | h1
     · rw [h0, add_zero]
       by_cases hy0 : y = 0
       · rw [hy0, add_zero, hq0, hqorb v mem_orbitSet_self]
       · by_cases hyv : y = v
-        · rw [hyv, g12_vadd_self, hq0, hqorb v mem_orbitSet_self]
+        · rw [hyv, add_self_V, hq0, hqorb v mem_orbitSet_self]
         · obtain ⟨g, hg, hgv, hgy⟩ := exists_move_perp hB hΓ hv h0 hy0 hyv
           rw [add_comm, ← hgy]
           exact hinv g hg y
@@ -297,7 +299,7 @@ theorem exists_quadratic_of_nontransitive (hB : IsSymplectic B) (hΓ : Γ ≤ sp
         · right
           have := orbitSet_apply_mem (Γ.inv_mem hg) (⟨g0, hg0, rfl⟩ : g0 v ∈ orbitSet Γ v)
           have e : g (y + v) = g0 v := by
-            rw [map_add, h2, hgv, add_assoc, g12_vadd_self, add_zero]
+            rw [map_add, h2, hgv, add_assoc, add_self_V, add_zero]
           rw [← e] at this
           simpa using this
       have hnot : ¬ (y ∈ orbitSet Γ v ∧ y + v ∈ orbitSet Γ v) := by
@@ -309,7 +311,7 @@ theorem exists_quadratic_of_nontransitive (hB : IsSymplectic B) (hΓ : Γ ≤ sp
         rcases hgy with h2 | h2
         · rw [← h2]; exact orbitSet_apply_mem hg hy1
         · have e : z = g (y + v) := by
-            rw [map_add, h2, hgv, add_assoc, g12_vadd_self, add_zero]
+            rw [map_add, h2, hgv, add_assoc, add_self_V, add_zero]
           rw [e]; exact orbitSet_apply_mem hg hy2
       rw [h1, add_comm v y]
       have hyv0 : y + v ≠ 0 := by rw [add_comm]; exact hvy0
@@ -342,15 +344,13 @@ theorem exists_quadratic_of_nontransitive (hB : IsSymplectic B) (hΓ : Γ ≤ sp
       ring
     | smul c a _ ha =>
       intro y
-      rcases g12_eq_zero_or_one c with h0 | h1
+      rcases zmod2_cases c with h0 | h1
       · rw [h0, zero_smul, zero_add, hq0, map_zero, LinearMap.zero_apply, zero_add, add_zero]
       · rw [h1, one_smul]; exact ha y
   refine ⟨q, fun x y => hP x (by rw [hspan]; trivial) y, fun g hg x => hinv g hg x,
     hqorb v mem_orbitSet_self, fun w => ⟨fun hw => ⟨orbitSet_ne_zero hv0 hw, hqorb w hw⟩,
       fun ⟨h1, h2⟩ => hqz w h1 h2⟩⟩
 
-
-theorem g12_eq_zero_of_eq_add : ∀ a c : ZMod 2, a = a + c → c = 0 := by decide
 
 theorem exists_orth_pair (hB : IsSymplectic B) (hd : 5 ≤ Module.finrank (ZMod 2) V) (z w : V) :
     ∃ x a, B z x = 0 ∧ B w x = 0 ∧ B z a = 0 ∧ B w a = 0 ∧ B x a = 1 := by
@@ -388,7 +388,7 @@ theorem exists_orth_pair (hB : IsSymplectic B) (hd : 5 ≤ Module.finrank (ZMod 
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hxU haU
   refine ⟨x, a, hxU z hzS, hxU w hwS, haU z hzS, haU w hwS, ?_⟩
   rw [hB.symm']
-  exact g12_eq_one_of_ne_zero _ ha
+  exact zmod2_eq_one _ ha
 
 theorem big_zero_of_mem (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) (hd : 5 ≤ Module.finrank (ZMod 2) V)
     (hstar : ∀ w, w ≠ 0 → IsStarVec B Γ w) (htv : ∀ w, w ≠ 0 → radE B w 0 1 ∉ Γ)
@@ -410,7 +410,7 @@ theorem big_zero_of_mem (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) (hd : 5 ≤
   rw [radE_mul hB hwx hwz, hxz, add_zero] at h2
   have hmem : B w (x + z) = 0 := by rw [map_add, hwx, hwz, add_zero]
   have h3 := radE_unique hB hmem (htv w hw0) h1 h2
-  exact g12_eq_zero_of_eq_add _ _ h3
+  exact ClassicalInvolution.Q3.Sec13.Polar.Cfg9.p8b_add_eq_self _ _ h3
 
 theorem false_of_all_star_no_tv (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B)
     (hd : 5 ≤ Module.finrank (ZMod 2) V) (hstar : ∀ w, w ≠ 0 → IsStarVec B Γ w)
@@ -425,7 +425,7 @@ theorem false_of_all_star_no_tv (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B)
   have hxa0 : x + a ≠ 0 := by
     intro h
     have : x = a := by
-      calc x = x + (a + a) := by rw [g12_vadd_self, add_zero]
+      calc x = x + (a + a) := by rw [add_self_V, add_zero]
         _ = (x + a) + a := by rw [add_assoc]
         _ = a := by rw [h, zero_add]
     rw [this, hB.1 a] at hxa

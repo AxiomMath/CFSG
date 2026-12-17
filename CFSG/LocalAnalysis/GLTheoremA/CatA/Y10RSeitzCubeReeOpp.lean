@@ -49,14 +49,6 @@ private theorem neg_fixedOrbitRoots_subset_oppRadicalRoots_of_ne {i k : Fin ReeT
   have h := fixedOrbitRoots_subset_radicalRoots_of_ne hik hβ
   simpa [CFSG.LieType.Chevalley.EvenOddRadical.oppRadicalRoots] using h
 
-private theorem subgroupOf_le_normalizer_of_le_normalizer {G : Type*} [Group G] {Γ L Q : Subgroup G}
-    (hN : L ≤ Subgroup.normalizer (Q : Set G)) :
-    L.subgroupOf Γ ≤ Subgroup.normalizer ((Q.subgroupOf Γ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx y hy
-  rw [Subgroup.mem_subgroupOf] at hx hy ⊢
-  exact (Subgroup.mem_normalizer_iff.1 (hN hx) y).1 hy
-
 private theorem reeGamma_eq_reeLocalBlock_sup_of_ne (hK : Nat.card K = 2 ^ (2 * a + 1))
     {i k : Fin ReeTag.F4.fixedOrbitCount} (hik : i ≠ k) :
     ReeTag.F4.reeGamma K a =
@@ -127,10 +119,10 @@ theorem reeGamma_parabolicRadical_sup_oppRadical_of_ne (ha : 1 ≤ a) (hK : Nat.
       hinj hδ hsq h₀ (ReeTag.F4.fixedOrbitSet k))
   have hMkQ : (ReeTag.F4.reeLocalBlock K a k).subgroupOf Γ ≤
       Subgroup.normalizer (Q : Set ↥Γ) := by
-    exact subgroupOf_le_normalizer_of_le_normalizer hMkQA
+    exact normalizer_subgroupOf_of_le hMkQA
   have hMkV : (ReeTag.F4.reeLocalBlock K a k).subgroupOf Γ ≤
       Subgroup.normalizer (V : Set ↥Γ) := by
-    exact subgroupOf_le_normalizer_of_le_normalizer hMkQopp
+    exact normalizer_subgroupOf_of_le hMkQopp
   have hMkH : (ReeTag.F4.reeLocalBlock K a k).subgroupOf Γ ≤
       Subgroup.normalizer (H : Set ↥Γ) := by
     intro x hx
@@ -160,7 +152,7 @@ theorem reeGamma_parabolicRadical_sup_oppRadical_of_ne (ha : 1 ≤ a) (hK : Nat.
     rw [hbot] at hmem
     exact hu1 (congrArg Subtype.val (Subgroup.mem_bot.1 hmem))
   have hsimple : IsSimpleGroup ↥Γ := by
-    rw [hΓ]; exact CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4
+    rw [hΓ]; exact StandardType.gff_isSimpleGroup_reeGamma
       (b := a) (k := K) ha hK
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
   · exact absurd h hHbot

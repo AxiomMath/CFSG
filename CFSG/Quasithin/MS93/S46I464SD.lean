@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46I464Loc
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -66,10 +67,6 @@ theorem le_normalizer_perpIn {H W K : Subgroup 𝔾} (hW : H ≤ Subgroup.normal
     have := key g⁻¹ (H.inv_mem hg) _ hv
     simpa [mul_assoc] using this
 
-theorem commutator_self_le (W : Subgroup 𝔾) : ⁅W, W⁆ ≤ W :=
-  Subgroup.commutator_le.mpr fun _ hx _ hy =>
-    W.mul_mem (W.mul_mem (W.mul_mem hx hy) (W.inv_mem hx)) (W.inv_mem hy)
-
 end Perp
 
 section Crit
@@ -121,9 +118,9 @@ theorem commutator_conjCl_le_of_ltil (hfull : IsSL3Full M T L) {a b d : Vtx (puA
     refine sup_le ?_ ?_
     · refine le_normalizer_sup_of_commutator_le ((ltil_le_stab h a).trans hUtn) ?_
       exact ((Subgroup.commutator_mono hZdV le_rfl).trans hVL).trans le_sup_right
-    · exact le_normalizer_sup ((qv_le_stab_of_adj _ hbd).trans (stab_le_normalizer_zm _ d))
+    · exact A1a.le_normalizer_sup ((qv_le_stab_of_adj _ hbd).trans (stab_le_normalizer_zm _ d))
         ((qv_le_stab_of_isMVtx _ h.hyp20 ha hab).trans hUtn)
-  have hVW : V ≤ ZM (puAmalgam h.le) d ⊔ Ut := conjCl_le_of_le_normalizer le_sup_left hWn
+  have hVW : V ≤ ZM (puAmalgam h.le) d ⊔ Ut := L441.conjCl_le_of_le_normalizer' le_sup_left hWn
   have hUtK : ∀ H : Subgroup (puAmalgam h.le).Universal, H ≤ V → ⁅Ut, H⁆ ≤ K := fun H hH =>
     Subgroup.commutator_le.mpr fun u hu w hw => ((hUt u).mp hu).2 w (hH hw)
   have hZdK : ⁅ZM (puAmalgam h.le) d, V⁆ ≤ K := by
@@ -168,21 +165,21 @@ theorem commutator_conjCl_eq_bot_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
   obtain ⟨n, hF⟩ := hφ.1
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ ha
   have hsq := sqtkGroup_SL3 h hφ hSQ
-  have hfinS : Finite ↥(stab (puAmalgam h.le) a) := finite_stab h ha
+  have hfinS : Finite ↥(stab (puAmalgam h.le) a) := S310.finite_stab_of_isMVtx h ha
   set V := conjCl (stab (puAmalgam h.le) a) (ZM _ d) with hVdef
   have hZdQ := zm_le_qv_of_adj_adj h hb4 ha hab hbd
-  have hVQ : V ≤ Qv _ a := conjCl_le_of_le_normalizer hZdQ (stab_le_normalizer_qv _ a)
+  have hVQ : V ≤ Qv _ a := L441.conjCl_le_of_le_normalizer' hZdQ (stab_le_normalizer_qv _ a)
   have hVs : V ≤ stab _ a := hVQ.trans (qv_le_stab _ a)
   have hfinV : Finite ↥V := Finite.of_injective _ (Subgroup.inclusion_injective hVs)
   have hVn : stab (puAmalgam h.le) a ≤ Subgroup.normalizer (V : Set _) :=
     le_normalizer_conjCl _ _
   by_contra hne
   set K' := ⁅V, V⁆ with hK'def
-  have hK'V : K' ≤ V := commutator_self_le V
+  have hK'V : K' ≤ V := Subgroup.commutator_le_self V
   have hK'cV : K' ≤ Subgroup.centralizer (V : Set _) := hK.trans (Subgroup.centralizer_le hVs)
   have hK'n : stab (puAmalgam h.le) a ≤ Subgroup.normalizer (K' : Set _) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
-    rw [hK'def, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hVn hg)]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+    rw [hK'def, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)]
   have hfinKQ : Finite ↥(K' ⊔ Qv (puAmalgam h.le) a) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le (hK'V.trans hVs)
       (qv_le_stab _ a)))
@@ -218,7 +215,7 @@ theorem commutator_conjCl_eq_bot_of_offender (h14 : MS14AS) (hSQ : SQTKQuot)
   have hker := toSL3_eq_one_iff_mem_qv h hφ ha hψ
   have hZan : stab (puAmalgam h.le) a ≤
       Subgroup.normalizer ((ZM (puAmalgam h.le) a ⊔ Ut : Subgroup _) : Set _) :=
-    le_normalizer_sup (stab_le_normalizer_zm _ a) hUtn
+    A1a.le_normalizer_sup (stab_le_normalizer_zm _ a) hUtn
   have hVL := sd_group h14 hSQ hsq hF (X := stab (puAmalgam h.le) a) (V := V) (K' := K')
     (K'' := K'') (Ut := Ut) (Bh := ZM (puAmalgam h.le) a) (A := A) (Lg := Ltil h.le L a)
     (C₀ := (V ⊓ Q') ⊔ Ut)
@@ -298,14 +295,14 @@ theorem commutator_conjCl_eq_bot_of_bad (h14 : MS14AS) (hSQ : SQTKQuot)
   rw [hgeo] at hVm
   have hd := isMVtx_of_adj_adj h ha hab hbd
   have hlM : IsMVtx _ l := hcl.1
-  have hm : IsMVtx _ (k • a) := (isMVtx_smul _ k a).mpr ha
+  have hm : IsMVtx _ (k • a) := (PU.isMVtx_smul _ k a).mpr ha
   have hXl : ⁅ZM (puAmalgam h.le) d, Qv _ a⁆ ≤ ZM _ l := by
     rw [← hR, critR]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((zm_le_stab_of_isCritical _ h20 hb0 hcl).trans (stab_le_normalizer_zm _ l))
   have hZdQ := zm_le_qv_of_adj_adj h hb4 ha hab hbd
   have hVQ : conjCl (stab (puAmalgam h.le) a) (ZM _ d) ≤ Qv _ a :=
-    conjCl_le_of_le_normalizer hZdQ (stab_le_normalizer_qv _ a)
+    L441.conjCl_le_of_le_normalizer' hZdQ (stab_le_normalizer_qv _ a)
   have hVs : conjCl (stab (puAmalgam h.le) a) (ZM _ d) ≤ stab _ a := hVQ.trans (qv_le_stab _ a)
   have hVQX : ⁅conjCl (stab (puAmalgam h.le) a) (ZM _ d), Qv _ a⁆ ≤
       ⁅ZM (puAmalgam h.le) d, Qv _ a⁆ := by
@@ -316,11 +313,11 @@ theorem commutator_conjCl_eq_bot_of_bad (h14 : MS14AS) (hSQ : SQTKQuot)
           ⁅(ZM (puAmalgam h.le) d).map (MulAut.conj (g : (puAmalgam h.le).Universal)).toMonoidHom,
             (Qv (puAmalgam h.le) a).map
               (MulAut.conj (g : (puAmalgam h.le).Universal)).toMonoidHom⁆ := by
-            rw [map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ a g.2)]
+            rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ a g.2)]
         _ = (⁅ZM (puAmalgam h.le) d, Qv _ a⁆).map
               (MulAut.conj (g : (puAmalgam h.le).Universal)).toMonoidHom :=
             (Subgroup.map_commutator _ _ _).symm
-        _ ≤ ⁅ZM (puAmalgam h.le) d, Qv _ a⁆ := (map_conj_eq_of_mem_normalizer (hn g.2)).le
+        _ ≤ ⁅ZM (puAmalgam h.le) d, Qv _ a⁆ := (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hn g.2)).le
     · rw [← iSup_subtype' (f := fun g (_ : g ∈ stab (puAmalgam h.le) a) =>
         (ZM (puAmalgam h.le) d).map (MulAut.conj g).toMonoidHom), ← conjCl]
       exact hVs.trans hn
@@ -364,7 +361,7 @@ theorem commutator_conjCl_eq_bot_of_bad (h14 : MS14AS) (hSQ : SQTKQuot)
     · exact ((Subgroup.map_mono hVQ).trans hQm.ge).trans (qv_le_qv _ h20 hm hmβ)
     · intro hle
       apply hVl
-      rw [map_conj_le_iff, hQa, map_conj_map_conj, inv_mul_cancel, map_conj_one] at hle
+      rw [map_conj_le_iff, hQa, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one] at hle
       exact hle
     · rintro _ ⟨v, hv, rfl⟩
       rw [← map_pow]

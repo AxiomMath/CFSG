@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Wreath
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -108,16 +109,6 @@ private theorem natCard_sup_of_le_normalizer {G : Type} [Group G] (E K : Subgrou
     obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type} [Group G] {τ t : G} (hτ : τ * τ = 1)
-    (ht : t ∈ zpowers τ) : t = 1 ∨ t = τ := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have h2 : τ ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hτ
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_one, h2, one_zpow, one_mul]
-
 theorem exists_sylow_wreath {G Γ : Type} [Group G] [Group Γ] (emb : Γ × Γ →* G)
     (hemb : Function.Injective emb) {τ : G} (hτ : τ * τ = 1)
     (hτemb : ∀ g h, τ * emb (g, h) * τ = emb (h, g)) (hτne : ∀ g h, emb (g, h) ≠ τ)
@@ -202,7 +193,7 @@ theorem exists_sylow_wreath {G Γ : Type} [Group G] [Group Γ] (emb : Γ × Γ �
     exact orderOf_eq_prime (by rw [pow_two]; exact hτ) hτ1
   have hdisj : ∀ x ∈ E, x ∈ zpowers τ → x = 1 := by
     intro x hxE hxz
-    rcases eq_one_or_eq_of_mem_zpowers hτ hxz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hτ hxz with h | h
     · exact h
     · exfalso
       obtain ⟨a, ha, b, hb, hab⟩ := hEmul x hxE
@@ -228,7 +219,7 @@ theorem exists_sylow_wreath {G Γ : Type} [Group G] [Group Γ] (emb : Γ × Γ �
       exact hs
     obtain ⟨e, he, t, ht, rfl⟩ := Set.mem_mul.mp hs'
     obtain ⟨a, ha, b, hb, rfl⟩ := hEmul e he
-    rcases eq_one_or_eq_of_mem_zpowers hτ ht with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hτ ht with rfl | rfl
     · exact ⟨a, ha, b, hb, Or.inl (mul_one _)⟩
     · exact ⟨a, ha, b, hb, Or.inr rfl⟩
   · exact (hEA.trans le_sup_left : A ≤ P)

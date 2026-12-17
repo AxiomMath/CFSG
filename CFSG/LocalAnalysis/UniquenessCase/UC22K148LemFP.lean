@@ -65,15 +65,6 @@ theorem exists_retraction {N K₀ : Subgroup G} (hN : N.Normal) (hNK : N ⊓ K�
   rw [hNK, Subgroup.mem_bot] at h1
   exact inv_mul_eq_one.1 h1
 
-private theorem card_eq_card_map_mul_card_inf_ker {G' : Type*} [Group G'] (f : G →* G')
-    (S : Subgroup G) : Nat.card S = Nat.card (S.map f) * Nat.card ↥(S ⊓ f.ker) := by
-  have h := Subgroup.card_ker_mul_card_of_surjective (f.subgroupMap_surjective S)
-  rw [Subgroup.ker_subgroupMap] at h
-  have h2 : Nat.card ↥(f.ker.subgroupOf S) = Nat.card ↥(S ⊓ f.ker) := by
-    rw [inf_comm, ← Subgroup.subgroupOf_map_subtype]
-    exact Nat.card_congr ((f.ker.subgroupOf S).equivMapOfInjective _ S.subtype_injective).toEquiv
-  rw [← h, h2, mul_comm]
-
 theorem hP_subRep_comp_subtype_eq_top [Finite G] [Finite V] (hρ : Function.Injective ρ)
     (hH : hP ρ = ⊤) {N K₀ : Subgroup G} (hN : N.Normal) (hNK : N ⊓ K₀ = ⊥) (hsup : N ⊔ K₀ = ⊤)
     {W : Submodule (ZMod 2) V} (hW : ∀ g : G, ∀ w ∈ W, ρ g w ∈ W)
@@ -122,8 +113,8 @@ theorem hP_subRep_comp_subtype_eq_top [Finite G] [Finite V] (hρ : Function.Inje
       intro x hx
       rw [Subgroup.mem_comap, (MonoidHom.mem_ker).1 hx.2]
       exact B.one_mem
-    have hcS := card_eq_card_map_mul_card_inf_ker π (A ⊓ B.comap π)
-    have hcA := card_eq_card_map_mul_card_inf_ker π A
+    have hcS := ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' π (A ⊓ B.comap π)
+    have hcA := ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' π A
     rw [hSB, hSk] at hcS
     have h := hbest.2 (A ⊓ B.comap π) inf_le_left
     rw [fixOn, fixOn, hfixW, hfixW A, hSB, hcS, hcA, mul_right_comm (Nat.card ↥B),

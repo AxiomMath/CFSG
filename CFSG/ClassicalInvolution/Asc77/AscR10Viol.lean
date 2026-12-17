@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10Aux
 public import CFSG.ClassicalInvolution.Asc77.AscR10Sec
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +44,7 @@ theorem Std20.r_swap_ne (d : Std20 p f K K' J S R R' W V z t) {a : G} {e₀ : �
       conjSub c (perfectResidualOf (K ⊓ Subgroup.centralizer ({a} : Set G))) :=
     map_conjSub_perfectCore ⟨c, hcA⟩
   obtain ⟨P, hP, hP1, -⟩ := exists_mem_RSet_ge hM₁
-    (isPGroup_two_bot' (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
+    (isPGroup_two_bot (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
   have h8 := hΩ₀.eight_le_of_mem_RSet d.branch.odd hP
   have hP2 : IsPGroup 2 P := hP1.2.1
   have hA2 : IsPGroup 2 (P.map (Subgroup.centralizer ({a} : Set G)).subtype) := hP2.map _

@@ -36,13 +36,13 @@ variable {n p k : ℕ}
   (finRotate p).extendDomain (blockEquiv hkp i)
 
 theorem blockCycle_isCycle_card (hp2 : 2 ≤ p) (hkp : k * p ≤ n) (i : Fin k) :
-    (blockCycle hkp i).IsCycle ∧ (blockCycle hkp i).support.card = p ∧
-      ∀ x ∈ (blockCycle hkp i).support, i.val * p ≤ x.val ∧ x.val < i.val * p + p := by
+    (blockCycle hkp i).IsCycle ∧ (blockCycle hkp i).supportFinset.card = p ∧
+      ∀ x ∈ (blockCycle hkp i).supportFinset, i.val * p ≤ x.val ∧ x.val < i.val * p + p := by
   obtain ⟨m, rfl⟩ : ∃ m, p = m + 2 := ⟨p - 2, by omega⟩
   refine ⟨isCycle_finRotate.extendDomain _, ?_, fun x hx => ?_⟩
-  · rw [blockCycle, support_extend_domain, Finset.card_map, support_finRotate, Finset.card_univ,
-      Fintype.card_fin]
-  · rw [blockCycle, support_extend_domain, Finset.mem_map] at hx
+  · rw [blockCycle, supportFinset_extend_domain, Finset.card_map, supportFinset_finRotate,
+      Finset.card_univ, Fintype.card_fin]
+  · rw [blockCycle, supportFinset_extend_domain, Finset.mem_map] at hx
     obtain ⟨j, -, rfl⟩ := hx
     exact ((blockEquiv hkp i) j).2
 
@@ -68,7 +68,7 @@ theorem alternating_central_cover_two_local_prime_rank_witness {G : Type*} [Grou
     · exact h
   set c : Fin k → alternatingGroup (Fin n) := fun i =>
     ⟨blockCycle hkp i, blockCycle_mem_alternatingGroup hp hp2 hkp i⟩
-  set Ω : Fin k → Finset (Fin n) := fun i => (blockCycle hkp i).support
+  set Ω : Fin k → Finset (Fin n) := fun i => (blockCycle hkp i).supportFinset
   have hΩ : ∀ i, (Ω i).card = p := fun i => (blockCycle_isCycle_card hp.two_le hkp i).2.1
   have hdisj : Pairwise fun i j => Disjoint (Ω i) (Ω j) := by
     intro i j hij
@@ -83,7 +83,7 @@ theorem alternating_central_cover_two_local_prime_rank_witness {G : Type*} [Grou
     · have h1 : (j.val + 1) * p ≤ i.val * p := Nat.mul_le_mul_right p h
       rw [add_mul, one_mul] at h1
       omega
-  have hc : ∀ i, (c i : Perm (Fin n)).IsCycle ∧ (c i : Perm (Fin n)).support = Ω i := fun i =>
+  have hc : ∀ i, (c i : Perm (Fin n)).IsCycle ∧ (c i : Perm (Fin n)).supportFinset = Ω i := fun i =>
     ⟨(blockCycle_isCycle_card hp.two_le hkp i).1, rfl⟩
   obtain ⟨v, -, -, -, hEA, hcard, -, -, -, hinv⟩ :=
     LocalAnalysis.GorensteinLyons.alternating_central_cover_injective_disjoint_p_cycles

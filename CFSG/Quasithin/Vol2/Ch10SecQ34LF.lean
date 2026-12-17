@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,12 +16,6 @@ open scoped MatrixGroups
 
 variable {A : Type*} [Group A] [Finite A] {p : ℕ} [hp : Fact p.Prime]
 
-theorem relIndex_ne_zero' (H K : Subgroup A) : H.relIndex K ≠ 0 := by
-  intro h
-  have h1 := (H.subgroupOf K).card_mul_index
-  rw [show (H.subgroupOf K).index = H.relIndex K from rfl, h, mul_zero] at h1
-  exact (Nat.card_pos (α := ↥K)).ne' h1.symm
-
 theorem mem_normalizer_of_odd_alt4 (hp2 : p ≠ 2) (e : A ≃* PSL(2, ZMod p)) {S Y R : Subgroup A}
     (hS : IsSylowTwoOf S ⊤) (hSY : S ≤ Subgroup.normalizer (Y : Set A))
     (eY : ↥Y ≃* alternatingGroup (Fin 4)) (hY3 : ∀ y ∈ Y, y ^ 3 ∈ pCoreOf 2 Y) (hRS : R ≤ S)
@@ -24,7 +23,7 @@ theorem mem_normalizer_of_odd_alt4 (hp2 : p ≠ 2) (e : A ≃* PSL(2, ZMod p)) {
     (hodd : Odd (orderOf a)) : a ∈ Subgroup.normalizer (Y : Set A) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 S := hS.2.1
-  have hY12 : Nat.card Y = 12 := by rw [Nat.card_congr eY.toEquiv, card_alt4]
+  have hY12 : Nat.card Y = 12 := by rw [Nat.card_congr eY.toEquiv, card_alternatingGroup_four]
   set V := pCoreOf 2 Y with hV
   have hV4 : Nat.card V = 4 := card_pCoreOf_eq_four hY12 hY3
   have hVY : V ≤ Y := CFSG.LieType.BorelTits.pCoreOf_le 2 Y
@@ -36,7 +35,7 @@ theorem mem_normalizer_of_odd_alt4 (hp2 : p ≠ 2) (e : A ≃* PSL(2, ZMod p)) {
       rw [hV4] at h
       have h' : v ^ 4 = 1 := by simpa using congrArg Subtype.val h
       exact Subtype.ext (by simpa using h')
-    have h := alt4_sq_of_pow_four (eY ⟨v, hVY hv⟩) (by rw [← map_pow, h4, map_one])
+    have h := a4_no_four (eY ⟨v, hVY hv⟩) (by rw [← map_pow, h4, map_one])
     have h2 : (⟨v, hVY hv⟩ : ↥Y) ^ 2 = 1 := eY.injective (by rw [map_pow, h, map_one])
     exact congrArg Subtype.val h2
   have hVK : IsKleinFour ↥V := by
@@ -79,7 +78,7 @@ theorem mem_normalizer_of_odd_alt4 (hp2 : p ≠ 2) (e : A ≃* PSL(2, ZMod p)) {
     rw [hRS_eq] at ha
     have haC := mem_centralizer_of_dihedral (n := 2 ^ m) (by rw [hm]) eS hS2 ha hodd
     have haV : a ∈ V := hCV.le (Subgroup.centralizer_le (hVR.trans hRS) haC)
-    rw [eq_one_of_odd_of_isPGroup hV2 haV hodd]
+    rw [eq_one_of_odd_of_mem hV2 haV hodd]
     exact Subgroup.one_mem _
 
 theorem mem_normalizer_of_odd_three (hp5 : 5 ≤ p)
@@ -109,11 +108,11 @@ theorem mem_normalizer_of_odd_three (hp5 : 5 ≤ p)
   have hU2 : IsPGroup 2 U := hS2.to_le hUS
   have hidx : U.relIndex S ∣ 2 := relIndex_centralizer_dvd_two hY hSY
   have hYU : Y ≤ Subgroup.normalizer (U : Set A) := fun w hw =>
-    mem_normalizer_of_forall_conj_mem fun u hu => by
+    mem_normalizer_of_forall fun u hu => by
       rw [Subgroup.mem_centralizer_iff.mp hu.2 w hw, mul_inv_cancel_right]
       exact hu
   have hSU : S ≤ Subgroup.normalizer (U : Set A) := fun s hs =>
-    mem_normalizer_of_forall_conj_mem fun u hu => by
+    mem_normalizer_of_forall fun u hu => by
       refine ⟨S.mul_mem (S.mul_mem hs (hUS hu)) (S.inv_mem hs),
         Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
       have hw' : s⁻¹ * w * s ∈ Y := by
@@ -149,8 +148,8 @@ theorem mem_normalizer_of_odd_three (hp5 : 5 ≤ p)
       rw [hRS_eq] at ha
       exact Subgroup.centralizer_le hUS (mem_centralizer_of_dihedral hm4 eS hS2 ha hodd)
     · have hUR1 : U.relIndex R = 1 := by
-        have hne := relIndex_ne_zero' R S
-        have hne' := relIndex_ne_zero' U R
+        have hne := relIndex_ne_zero_of_finite' R S
+        have hne' := relIndex_ne_zero_of_finite' U R
         have h2 := Nat.le_of_dvd (by norm_num) (h1 ▸ hidx)
         rcases Nat.lt_or_ge (U.relIndex R) 2 with h | h
         · omega

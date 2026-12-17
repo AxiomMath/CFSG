@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SP4GA.Frame
 public import CFSG.RankThree.PartOne.SP4GA.Unique
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -20,8 +22,8 @@ theorem Q_abelian : ∀ q ∈ Q, ∀ q' ∈ Q, q * q' = q' * q := by
   have hyx : y * x = x * y := F.setup.xy.symm
   intro q hq q' hq'
   rw [F.Q_eq] at hq hq'
-  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_sup hyx hq
-  obtain ⟨i', j', rfl⟩ := exists_zpow_mul_of_sup hyx hq'
+  obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hyx hq
+  obtain ⟨i', j', rfl⟩ := lift_exists_zpow_mul hyx hq'
   rw [comb_mul hyx, comb_mul hyx, add_comm i, add_comm j]
 
 omit [Finite G] in
@@ -64,8 +66,8 @@ theorem coords {n : G} (hn : n ∈ Subgroup.normalizer (P : Set G)) :
   have h2 : n * y * n⁻¹ ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers x := by
     rw [← F.Q_eq]
     exact F.conj_mem_Q hn hyQ
-  obtain ⟨i, j, hij⟩ := exists_zpow_mul_of_sup hyx h1
-  obtain ⟨i', j', hij'⟩ := exists_zpow_mul_of_sup hyx h2
+  obtain ⟨i, j, hij⟩ := lift_exists_zpow_mul hyx h1
+  obtain ⟨i', j', hij'⟩ := lift_exists_zpow_mul hyx h2
   refine ⟨j, i, j', i', ?_, ?_⟩
   · rw [hij]
     exact (Commute.zpow_zpow (show Commute y x from hyx) i j).eq

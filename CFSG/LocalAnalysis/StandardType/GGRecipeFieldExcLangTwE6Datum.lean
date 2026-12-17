@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6Conj
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -38,7 +39,7 @@ theorem twConj_mem_markID {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 
   rw [hsplit, map_mul, map_mul, twConj_of_mem_C0 σ ⟨c, hc⟩]
   have hconj : (MulAut.congr (centerQuotEquivOfBot hZ)).symm (MulAut.conj ⟨c, hc⟩) =
       MulAut.conj ((centerQuotEquivOfBot hZ).symm ⟨c, hc⟩) := by
-    rw [MulEquiv.symm_apply_eq, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [MulEquiv.symm_apply_eq, congr_conj_eq, MulEquiv.apply_symm_apply]
   rw [hconj]
   refine Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inr ⟨b, ?_, ?_, ?_⟩))
     (Subgroup.subset_closure (Or.inl ⟨_, rfl⟩))
@@ -135,7 +136,7 @@ theorem ggRawFieldConj_C0_E6 {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ 
       exact hX1 _
   set N := ((List.range p).map fun i => (twInndiagFieldAut K σ δ ^ i) w).prod with hN
   have hpow' : X ^ p = MulAut.conj N * twInndiagFieldAut K σ (δ ^ p) := by
-    rw [CFSG.RankThree.PartOne.KE.conj_mul_pow_aut, map_pow]
+    rw [conj_mul_pow_aut, map_pow]
   have hN1 : N = 1 := by
     refine Subtype.ext (eq_one_of_commute_C0 hn hK hσ hq3 N.2 fun c hc => ?_)
     have e1 := hXk p ⟨c, hc⟩

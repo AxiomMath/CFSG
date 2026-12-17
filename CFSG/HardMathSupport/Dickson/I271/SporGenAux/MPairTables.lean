@@ -22,7 +22,7 @@ theorem sporPair_M_of_centGen {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   refine sporPair_of_centGen hSpM hp5 ?_
   intro S _ _ hsimple hnab ⟨e⟩
   have := hsimple
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have eC : S ≃* NativeSporadic.Carrier .M := e.trans (hBr .M).some.symm
   have hone : Nat.card (Outer S) = 1 := hOne S ⟨eC⟩
   have hout : Nat.card (Outer S) ≤ 2 := by rw [hone]; norm_num

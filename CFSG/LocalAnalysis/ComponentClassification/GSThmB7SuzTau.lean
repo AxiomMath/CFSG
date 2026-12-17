@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512b
 public import CFSG.Walter.W67.Section5.MaxClass
 public import CFSG.GH74.Uniqueness.SU.SU1MaxClassShape
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_dihedral_of_card_eight (h8 : Nat.card P = 8) {b : P} (hb : orderO
     have h3 := mem_zpowers_half_of_sq_eq_one (c := p) (by rw [hp4]; norm_num) hbz hbsq
     rw [hp4] at h3
     have hb1 : b ≠ 1 := fun h => by rw [h, orderOf_one] at hb; exact absurd hb (by norm_num)
-    have h4 : b = p ^ 2 := eq_of_mem_zpowers_of_orderOf_eq_two h2 h3 hb1
+    have h4 : b = p ^ 2 := eq_of_mem_zpowers_of_ne_one h2 h3 hb1
     have h5 : centralizer ({b} : Set P) = ⊤ :=
       eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (h4 ▸ hp2c g)
     rw [card_centralizer_of_eq_top h5, h8] at hc
@@ -203,7 +204,7 @@ theorem suzukiTausskyInput : SuzukiTausskyInput := by
       ·
         have h3 := mem_zpowers_half_of_sq_eq_one h2a hbz hbsq
         rw [hhalf] at h3
-        have h4 : b = a ^ (2 ^ (m - 2)) := eq_of_mem_zpowers_of_orderOf_eq_two hord h3 hb1
+        have h4 : b = a ^ (2 ^ (m - 2)) := eq_of_mem_zpowers_of_ne_one hord h3 hb1
         have h5 : centralizer ({b} : Set P) = ⊤ := by
           refine SuzTau.centralizer_eq_top hgen ?_ ?_
           · rw [h4, ← pow_succ, ← pow_succ']

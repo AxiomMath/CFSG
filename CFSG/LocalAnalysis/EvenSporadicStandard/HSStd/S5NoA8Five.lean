@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYFus
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.StdKGroup
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -48,13 +49,13 @@ theorem false_of_fiveYStep
       exact Subtype.ext (htcomm g g.2)
     rw [hZ, mem_bot] at h1
     exact ht1 (congrArg Subtype.val h1)
-  have hvL : v ∉ L := fun hvl => h.ctx.v_outer (mem_sup_left hvl)
+  have hvL : v ∉ L := fun hvl => h.ctx.v_outer (Subgroup.mem_sup_left hvl)
   have htvL : t * v ∉ L := by
     intro hh
     apply h.ctx.v_outer
     have : t * (t * v) = v := by rw [← mul_assoc, ht2, one_mul]
     rw [← this]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hh)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hh)
   obtain ⟨hh, hh1, hh2⟩ := hfus
   have hx2 : (⟨t, htr⟩ * ⟨t, htr⟩ : ↥(centralizer ({r} : Set G))) = 1 := Subtype.ext ht2
   have hv2' : (⟨v, hvr⟩ * ⟨v, hvr⟩ : ↥(centralizer ({r} : Set G))) = 1 := Subtype.ext hv2
@@ -124,7 +125,7 @@ theorem false_of_fiveYStep
       v_not_J := fun hj => hvL (d.J_le (mem_subgroupOf.1 hj))
       tv_not_J := fun hj => htvL (d.J_le (mem_subgroupOf.1 hj))
       card_cent := by
-        rw [FiveY.card_centralizer_subtype D ⟨t, htD⟩]
+        rw [card_centralizer_subgroup D ⟨t, htD⟩]
         rwa [inf_comm] at hcard
       σ₀_sq := by decide
       σ₀_ne := by decide

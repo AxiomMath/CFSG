@@ -366,7 +366,7 @@ theorem false_of_oneImage_five (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hthree : ∀ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L →
@@ -443,7 +443,7 @@ theorem false_of_oneImage_five (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)
     rw [← h9]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRH).toEquiv).symm
   set Eb := barM M R with hEb
-  have hEbel : IsElemAbelian 3 Eb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hRel
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel
   have hEb9 : Nat.card Eb = 9 := (card_barM_of_isPGroup_three hpr.isPGroup_R hRM).trans hR9
   have hnS : ∀ n ∈ H ⊓ M, n ∈ Subgroup.normalizer (S : Set G) := fun n hn => by
     rw [hpr.normalizer_twoCore_H]

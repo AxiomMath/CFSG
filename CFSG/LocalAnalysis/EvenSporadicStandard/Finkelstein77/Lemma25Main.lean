@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25Datum
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25Extend
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +28,7 @@ theorem fixLeTwo_dsub (hx : orderOf x = 4) (hwc : WeaklyClosedInNormalizer (zpow
   set P : Subgroup G := D ⊓ centralizer ({s} : Set G) with hPdef
   have hPp : IsPGroup 2 P := hd.isPGroup.to_le inf_le_left
   obtain ⟨y, hxy, hy2, hPy⟩ := exists_datum hx hwc hs hPp inf_le_right
-  have hyo : orderOf y = 4 := by rw [orderOf_eq_of_isConj hxy, hx]
+  have hyo : orderOf y = 4 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hxy, hx]
   have hcomm_trivial : ∀ p ∈ P, p * y * p⁻¹ = y → p = 1 := by
     intro p hp hpy
     by_contra hp1
@@ -99,13 +101,6 @@ theorem fixLeTwo_dsub (hx : orderOf x = 4) (hwc : WeaklyClosedInNormalizer (zpow
   · exact Or.inl (hinj a hPa b hPb (h1.trans h2.symm))
   · exact Or.inl (hinj a hPa b hPb (h1.trans h2.symm))
 
-omit [Finite G] in
-theorem zpow_eq_one_or_self {z : G} (hz2 : z * z = 1) (i : ℤ) : z ^ i = 1 ∨ z ^ i = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz2
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' i
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem datum_zero (hx : orderOf x = 4) (hwc : WeaklyClosedInNormalizer (zpowers x)) {t₀ : G}
     (ht₀ : IsConj (x ^ 2) t₀) (hne : x ^ 2 ≠ t₀) (hcomm : x ^ 2 * t₀ = t₀ * x ^ 2) :
     Datum {u | IsConj (x ^ 2) u} 0 (x ^ 2) t₀ := by
@@ -119,7 +114,7 @@ theorem datum_zero (hx : orderOf x = 4) (hwc : WeaklyClosedInNormalizer (zpowers
   intro g hg hg2 hg1
   rcases hb.eq_center_or_refl hg hg2 hg1 with rfl | ⟨i, rfl⟩
   · simpa using hz
-  · rcases zpow_eq_one_or_self hz2 i with h | h
+  · rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 i with h | h
     · rw [h, one_mul]; exact ht₀
     · rw [h]; exact mul_isConj_of_commute hx hwc hz ht₀ hne hcomm
 
@@ -175,8 +170,8 @@ theorem exists_sic_datum (hx : orderOf x = 4) (hwc : WeaklyClosedInNormalizer (z
 theorem normalClosure_dsub {G : Type*} [Group G] {z : G} {e : ℕ} {w t : G}
     (hd : Datum {u | IsConj z u} e w t) :
     normalClosure ((dsub w t : Subgroup G) : Set G) = normalClosure {z} := by
-  have htD : t ∈ dsub w t := mem_sup_right (mem_zpowers t)
-  have hwD : w ∈ dsub w t := mem_sup_left (mem_zpowers w)
+  have htD : t ∈ dsub w t := Subgroup.mem_sup_right (mem_zpowers t)
+  have hwD : w ∈ dsub w t := Subgroup.mem_sup_left (mem_zpowers w)
   have ht𝒞 : IsConj z t := hd.inv_mem t htD hd.t_sq (fun h => hd.t_not_mem (h ▸ one_mem _))
   have hwt𝒞 : IsConj z (w * t) := by
     have hmem : w * t ∈ dsub w t := mul_mem hwD htD

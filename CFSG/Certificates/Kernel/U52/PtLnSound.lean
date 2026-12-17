@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Inputs3
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.U52.PackEq
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
 
 public section
 
@@ -13,21 +15,10 @@ namespace CFSG.KC.U52PL
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.ASVolI
 
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem beq_t {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem bIf_ite (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem f2_eq (p j : Nat) : f2 p j = p / 4 ^ j % 4 := by
   unfold f2 pg
   change (p >>> (2 * j)) &&& mask 2 = _
-  rw [PackFld.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
+  rw [Orb.mask_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
   norm_num
 
 theorem f2_lt (p j : Nat) : f2 p j < 4 := by
@@ -48,12 +39,9 @@ theorem sq_eq : ∀ a < 4, mulK a a = burnsideF48t_gf4Sq a := by
 theorem mulK_one : ∀ b < 4, mulK 1 b = b := by
   decide +kernel
 
-theorem xor_lt {a b : Nat} (ha : a < 4) (hb : b < 4) : Nat.xor a b < 4 :=
-  Nat.xor_lt_two_pow (n := 2) ha hb
-
 theorem dotK_lt (a b : Nat) : dotK a b < 4 := by
   unfold dotK
-  exact xor_lt (xor_lt (xor_lt (xor_lt (mulK_lt _ _) (mulK_lt _ _)) (mulK_lt _ _)) (mulK_lt _ _))
+  exact xor_lt4 (xor_lt4 (xor_lt4 (xor_lt4 (mulK_lt _ _) (mulK_lt _ _)) (mulK_lt _ _)) (mulK_lt _ _))
     (mulK_lt _ _)
 
 theorem f2_mk5 {a b c d e : Nat} (ha : a < 4) (hb : b < 4) (hc : c < 4) (hd : d < 4) (he : e < 4) :
@@ -139,9 +127,9 @@ theorem tv_eq (u v : Nat) :
   rw [ofFn5 _ hj, unpack_f2 _ hj, unpack_f2 _ hj, dot_bar_eq,
     ← mulK_eq _ (f2_lt _ _) _ (dotK_lt _ _)]
   unfold tvK
-  rw [strictN_app]
+  rw [QMdlK.strictN_q]
   exact (f2_mk5_get (g := fun j => Nat.xor (f2 v j) (mulK (f2 u j) (dotK (barK u) v)))
-    (fun _ => xor_lt (f2_lt _ _) (mulK_lt _ _)) hj).symm
+    (fun _ => xor_lt4 (f2_lt _ _) (mulK_lt _ _)) hj).symm
 
 theorem scale_eq {l : Nat} (hl : l < 4) (y : Nat) :
     burnsideF48t_u52Scale l (unpack 5 2 y) = unpack 5 2 (scK l y) := by
@@ -156,9 +144,9 @@ theorem scale_eq {l : Nat} (hl : l < 4) (y : Nat) :
 
 theorem tvK_canon (u v : Nat) : tvK u v >>> 10 = 0 := by
   unfold tvK
-  rw [strictN_app]
+  rw [QMdlK.strictN_q]
   exact mk5_canon (g := fun j => Nat.xor (f2 v j) (mulK (f2 u j) (dotK (barK u) v)))
-    (fun _ => xor_lt (f2_lt _ _) (mulK_lt _ _))
+    (fun _ => xor_lt4 (f2_lt _ _) (mulK_lt _ _))
 
 theorem scK_canon (l y : Nat) : scK l y >>> 10 = 0 :=
   mk5_canon (g := fun j => mulK l (f2 y j)) (fun _ => mulK_lt _ _)
@@ -181,7 +169,7 @@ private theorem scaleC : allN 1024 (fun y => allN 4 fun l =>
 theorem ptNorm_spec {p : Nat} (h : ptNorm p = true) : p >>> 10 = 0 ∧ leadK p = 1 := by
   unfold ptNorm at h
   rw [bAnd_iff] at h
-  exact ⟨beq_t.1 h.1, beq_t.1 h.2⟩
+  exact ⟨beq_eq_true.1 h.1, beq_eq_true.1 h.2⟩
 
 theorem norm_spec {x : Nat} (hx : x >>> 10 = 0) (h : ptNorm (normK x) = true) :
     x = scK (leadK x) (normK x) ∧ 0 < leadK x ∧ leadK x < 4 := by
@@ -190,8 +178,8 @@ theorem norm_spec {x : Nat} (hx : x >>> 10 = 0) (h : ptNorm (normK x) = true) :
     have : x / 1024 = 0 := by simpa using hx
     omega
   have e := allN_spec normC x hx'
-  rw [bIf_ite, ite_eq_left h, bAnd_iff, bAnd_iff] at e
-  exact ⟨beq_t.1 e.1, Nat.blt_eq.mp e.2.1, Nat.blt_eq.mp e.2.2⟩
+  rw [ON.bIfE, ite_eq_left h, bAnd_iff, bAnd_iff] at e
+  exact ⟨beq_eq_true.1 e.1, Nat.blt_eq.mp e.2.1, Nat.blt_eq.mp e.2.2⟩
 
 theorem scale_spec {y l : Nat} (hl : l < 4) (hl0 : 0 < l) (hy : ptNorm y = true)
     (h : ptNorm (scK l y) = true) : l = 1 := by
@@ -204,8 +192,8 @@ theorem scale_spec {y l : Nat} (hl : l < 4) (hl0 : 0 < l) (hy : ptNorm y = true)
   have hc : bAnd(ptNorm y, bAnd(ptNorm (scK l y), Nat.blt 0 l)) = true := by
     rw [bAnd_iff, bAnd_iff]
     exact ⟨hy, h, Nat.blt_eq.mpr hl0⟩
-  rw [bIf_ite, ite_eq_left hc] at e
-  exact beq_t.1 e
+  rw [ON.bIfE, ite_eq_left hc] at e
+  exact beq_eq_true.1 e
 
 theorem ptsK_spec {F : Nat → Nat} (h : ptsK F = true) :
     (∀ i < 165, ptNorm (F i) = true) ∧ ∀ i < 165, ∀ l < 165, F i = F l → i = l := by
@@ -221,7 +209,7 @@ theorem lnInc_spec {q : Nat} (h : lnInc q = true) :
     q >>> 40 = 0 ∧ f8 q 0 < f8 q 1 ∧ f8 q 1 < f8 q 2 ∧ f8 q 2 < f8 q 3 ∧ f8 q 3 < f8 q 4 ∧
       f8 q 4 < 165 := by
   unfold lnInc at h
-  simp only [bAnd_iff, beq_t, Nat.blt_eq] at h
+  simp only [bAnd_iff, beq_eq_true, Nat.blt_eq] at h
   exact h
 
 theorem lnsK_spec {L : Nat → Nat} (h : lnsK L = true) :
@@ -236,19 +224,19 @@ theorem lnsK_spec {L : Nat → Nat} (h : lnsK L = true) :
 
 theorem any5_spec {f : Nat → Nat} {x : Nat} (h : any5 f x = true) : ∃ a < 5, f a = x := by
   unfold any5 at h
-  simp only [bIf_ite] at h
+  simp only [ON.bIfE] at h
   split_ifs at h with h0 h1 h2 h3
-  · exact ⟨0, by norm_num, beq_t.1 h0⟩
-  · exact ⟨1, by norm_num, beq_t.1 h1⟩
-  · exact ⟨2, by norm_num, beq_t.1 h2⟩
-  · exact ⟨3, by norm_num, beq_t.1 h3⟩
-  · exact ⟨4, by norm_num, beq_t.1 h⟩
+  · exact ⟨0, by norm_num, beq_eq_true.1 h0⟩
+  · exact ⟨1, by norm_num, beq_eq_true.1 h1⟩
+  · exact ⟨2, by norm_num, beq_eq_true.1 h2⟩
+  · exact ⟨3, by norm_num, beq_eq_true.1 h3⟩
+  · exact ⟨4, by norm_num, beq_eq_true.1 h⟩
 
 theorem genPt_spec {G U F : Nat → Nat} {k i : Nat} (h : genPt G U F k i = true) :
     pg 9 (mask 9) (G k) i < 165 ∧ normK (tvK (U k) (F i)) = F (pg 9 (mask 9) (G k) i) := by
   unfold genPt at h
-  rw [strictB_app, bAnd_iff] at h
-  exact ⟨Nat.blt_eq.mp h.1, beq_t.1 h.2⟩
+  rw [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
+  exact ⟨Nat.blt_eq.mp h.1, beq_eq_true.1 h.2⟩
 
 theorem genLn_spec {G L : Nat → Nat} {k l : Nat} (h : genLn G L k l = true) :
     165 ≤ pg 9 (mask 9) (G k) (165 + l) ∧ pg 9 (mask 9) (G k) (165 + l) < 462 ∧
@@ -257,7 +245,7 @@ theorem genLn_spec {G L : Nat → Nat} {k l : Nat} (h : genLn G L k l = true) :
       (∀ b < 5, ∃ a < 5, pg 9 (mask 9) (G k) (f8 (L l) a) =
         f8 (L (pg 9 (mask 9) (G k) (165 + l) - 165)) b) := by
   unfold genLn at h
-  rw [strictB_app, bAnd_iff, bAnd_iff, strictB_app, strictB_app, bAnd_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, bAnd_iff, bAnd_iff, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.blt_eq.mp h2, fun a ha => any5_spec (allN_spec h3 a ha),
     fun b hb => any5_spec (allN_spec h4 b hb)⟩
@@ -273,7 +261,7 @@ theorem isoK_spec {U : Nat → Nat} (h : isoK U = true) {k : Nat} (hk : k < 6) :
     U k >>> 10 = 0 ∧ dotK (barK (U k)) (U k) = 0 := by
   have e := allN_spec h k hk
   rw [bAnd_iff] at e
-  exact ⟨beq_t.1 e.1, beq_t.1 e.2⟩
+  exact ⟨beq_eq_true.1 e.1, beq_eq_true.1 e.2⟩
 
 end CFSG.KC.U52PL
 

@@ -80,7 +80,7 @@ theorem solvable_linear_root_data
       (∀ x y : G, IsConj u x → IsConj u y → x ≠ y → Commute x y → IsConj z (x * y)) := by
   intro M L q
   classical
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have htH : t ∉ H := not_mem_of_mem_rightPairFlipFiber hbeta ht
   have hesc : ¬ M ≤ H := fun hle =>

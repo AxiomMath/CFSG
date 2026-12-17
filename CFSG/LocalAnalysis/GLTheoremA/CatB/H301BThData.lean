@@ -135,7 +135,7 @@ private theorem enc8_mem_thExpFix {m : G} {u : ZMod 3 × ZMod 3 × ZMod 3} (hu :
     change m * (q : G) * m⁻¹ = q
     rw [hc, mul_inv_cancel_right]
   rw [D.π_conj, ρ_eq_thExpEnc D hm] at h1
-  have hv := enc8_facts (Multiplicative.toAdd (D.π q))
+  have hv := CertificateChecks.Batch2321.enc8_facts_3 (Multiplicative.toAdd (D.π q))
   have h2 : (mat8 (thExpEnc u)).mulVec (vec8 (enc8 (Multiplicative.toAdd (D.π q)))) =
       vec8 (enc8 (Multiplicative.toAdd (D.π q))) := by
     rw [hv.1]
@@ -147,7 +147,7 @@ theorem π_eq_one_of_comm_cycZero {m : G} (hm : D.κPerm m = nineExp (1, 0, 0)) 
     (hc : m * q = q * m) : D.π q = 1 := by
   have h := enc8_mem_thExpFix D (by decide) hm q hc
   rw [thExpFix_one, List.mem_singleton] at h
-  have hv := (enc8_facts (Multiplicative.toAdd (D.π q))).1
+  have hv := (CertificateChecks.Batch2321.enc8_facts_3 (Multiplicative.toAdd (D.π q))).1
   rw [h] at hv
   exact toAdd_eq_zero.1 (hv.symm.trans (funext fun i => bitZ_zero _))
 
@@ -159,7 +159,7 @@ theorem exists_finset_card_le_four_comm_pair {u₁ u₂ : ZMod 3 × ZMod 3 × ZM
   refine ⟨((thExpFix u₁).filter (· ∈ thExpFix u₂)).toFinset.image vec8,
     Finset.card_image_le.trans ((List.toFinset_card_le _).trans
       (thExpFix_pair u₁ u₂ hu₁ hu₂ h₂₁ h₂₁₁)), fun m₁ m₂ hm₁ hm₂ q hc₁ hc₂ => ?_⟩
-  rw [← (enc8_facts (Multiplicative.toAdd (D.π q))).1]
+  rw [← (CertificateChecks.Batch2321.enc8_facts_3 (Multiplicative.toAdd (D.π q))).1]
   exact Finset.mem_image_of_mem _ (List.mem_toFinset.2 (List.mem_filter.2
     ⟨enc8_mem_thExpFix D hu₁ hm₁ q hc₁, decide_eq_true (enc8_mem_thExpFix D hu₂ hm₂ q hc₂)⟩))
 

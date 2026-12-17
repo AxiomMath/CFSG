@@ -850,3 +850,34 @@ theorem orbitGroup_eq_closure :
 end OrthogonalSemilinearFixedRootDatum
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+
+public theorem exists_lift_mem_closure_reflections (i : KernelComponent χ) {w : WeylGroup τ}
+    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ componentRoots χ i, s = rootReflection γ}) :
+    ∃ g ∈ rootSpan τ L (componentRoots χ i), g ∈ monomialSubgroup τ L ∧ MapsRootLines g w := by
+  induction hw using Subgroup.closure_induction with
+  | mem s hs =>
+    obtain ⟨γ, hγ, rfl⟩ := hs
+    have hγr : IsRoot τ γ := isRoot_of_mem_componentRoots hγ
+    have hneg : -γ ∈ componentRoots χ i := (isRootComponent_componentRoots i).neg_mem γ hγ
+    obtain ⟨hsup, hmon, hmaps⟩ := rootWeylOne_spec (K := L) hγr
+    refine ⟨rootWeylOne τ L γ, ?_, hmon, hmaps⟩
+    exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγ) (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hneg) hsup
+  | one => exact ⟨1, one_mem _, one_mem _, mapsRootLines_one⟩
+  | mul x y _ _ hx hy =>
+    obtain ⟨n, hn, hnN, hnx⟩ := hx
+    obtain ⟨n', hn', hn'N, hn'y⟩ := hy
+    exact ⟨n * n', mul_mem hn hn', mul_mem hnN hn'N, hnx.mul hn'y⟩
+  | inv x _ hx =>
+    obtain ⟨n, hn, hnN, hnx⟩ := hx
+    exact ⟨n⁻¹, inv_mem hn, inv_mem hnN, hnx.inv⟩
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkW5Coord
 public import CFSG.GH74.GLS.C3.Layer2.L5C8
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,9 +88,6 @@ theorem rco_T_mul (c : Coord h) {t t' : G} (ht : t ∈ T) (ht' : t' ∈ T) : c.r
 
 theorem rco_T_inv (c : Coord h) {t : G} (ht : t ∈ T) : c.rco t⁻¹ = (c.rco t)⁻¹ := rco_inv c (h.T_le_C ht)
 
-theorem rco_T_inj (c : Coord h) {t t' : G} (ht : t ∈ T) (ht' : t' ∈ T) (hh : c.rco t = c.rco t') : t = t' :=
-  rco_inj c ht ht' hh
-
 theorem exists_T_rco (c : Coord h) {m : Amb 5} (hm : m ∈ T5) :
     ∃ t ∈ T, c.rco t = m := by
   set Tco : Subgroup (Amb 5) := ((T.subgroupOf (centralizer ({x} : Set G))).map c.co).map
@@ -110,7 +109,7 @@ theorem exists_T_rco (c : Coord h) {m : Amb 5} (hm : m ∈ T5) :
       have h2 : c.rco (t₁ : G) = c.rco (t₂ : G) := by
         rw [rco_of_mem c t₁.1.2, rco_of_mem c t₂.1.2]
         exact h1
-      exact Subtype.ext (Subtype.ext (rco_T_inj c (Subgroup.mem_subgroupOf.1 t₁.2)
+      exact Subtype.ext (Subtype.ext (rco_inj c (Subgroup.mem_subgroupOf.1 t₁.2)
         (Subgroup.mem_subgroupOf.1 t₂.2) h2))
     · rintro ⟨z, hz⟩
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hz
@@ -167,7 +166,7 @@ theorem P_eq_lift {c : Coord h} :
       rw [← rco_of_mem c hgC]; exact hmKm)
 
 theorem x_co {c : Coord h} : c.rco x = f1 := by
-  have hxC : x ∈ centralizer ({x} : Set G) := self_mem_centralizer_singleton
+  have hxC : x ∈ centralizer ({x} : Set G) := t_mem_C
   rw [rco_of_mem c hxC]
   exact c.hι1
 
@@ -175,7 +174,7 @@ theorem card_lift {c : Coord h} {M : Subgroup (Amb 5)} (hM : M ≤ T5) :
     Nat.card (c.lift M) = Nat.card M := by
   apply Nat.card_congr
   refine Equiv.ofBijective (fun g : ↥(c.lift M) => (⟨c.rco g, rco_mem c g.2⟩ : ↥M)) ⟨fun g₁ g₂ hg => ?_, ?_⟩
-  · exact Subtype.ext (rco_T_inj c g₁.2.1 g₂.2.1 (congrArg Subtype.val hg))
+  · exact Subtype.ext (rco_inj c g₁.2.1 g₂.2.1 (congrArg Subtype.val hg))
   · rintro ⟨m, hm⟩
     obtain ⟨g, hg, hgm⟩ := exists_lift_rco (c := c) hM hm
     exact ⟨⟨g, hg⟩, Subtype.ext hgm⟩
@@ -190,12 +189,12 @@ theorem card_lift_Rm {c : Coord h} :
 
 theorem lift_sq {c : Coord h} {M : Subgroup (Amb 5)} (hM : ∀ p ∈ M, p * p = 1) {g : G} (hg : g ∈ c.lift M) :
     g * g = 1 := by
-  refine rco_T_inj c (T.mul_mem hg.1 hg.1) T.one_mem ?_
+  refine rco_inj c (T.mul_mem hg.1 hg.1) T.one_mem ?_
   rw [rco_T_mul c hg.1 hg.1, hM _ hg.2, rco_one]
 
 theorem lift_comm {c : Coord h} {M : Subgroup (Amb 5)} (hM : ∀ p ∈ M, ∀ q ∈ M, p * q = q * p) {g g' : G}
     (hg : g ∈ c.lift M) (hg' : g' ∈ c.lift M) : g * g' = g' * g := by
-  refine rco_T_inj c (T.mul_mem hg.1 hg'.1) (T.mul_mem hg'.1 hg.1) ?_
+  refine rco_inj c (T.mul_mem hg.1 hg'.1) (T.mul_mem hg'.1 hg.1) ?_
   rw [rco_T_mul c hg.1 hg'.1, rco_T_mul c hg'.1 hg.1, hM _ hg.2 _ hg'.2]
 
 theorem Rg_le_T {c : Coord h} : c.lift Rm ≤ T := fun _ hg => hg.1
@@ -217,7 +216,7 @@ theorem R_eq_lift {c : Coord h} :
     obtain ⟨p', hp', hpp'⟩ := exists_lift_rco (c := c) Pm_le_T5 hp
     obtain ⟨q', hq', hqq'⟩ := exists_lift_rco (c := c) Qm_le_T5 hq
     have hgpq : g = p' * q' := by
-      refine rco_T_inj c hgT (T.mul_mem hp'.1 hq'.1) ?_
+      refine rco_inj c hgT (T.mul_mem hp'.1 hq'.1) ?_
       rw [rco_T_mul c hp'.1 hq'.1, hpp', hqq']
       exact hpq
     rw [hgpq]
@@ -228,7 +227,7 @@ theorem R_eq_lift {c : Coord h} :
 theorem K_inf_W_le_WK (h : IsAConfigW 5 x K T Q S a) :
     K ⊓ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤ pPrimeCoreOf 2 K := by
   refine le_pPrimeCoreOf_of_normal inf_le_left (fun g hg y hy => ⟨K.mul_mem (K.mul_mem hg hy.1)
-    (K.inv_mem hg), W_norm (h.K_le_C hg) hy.2⟩) ?_
+    (K.inv_mem hg), IsAConfigW.W_normal (h.K_le_C hg) hy.2⟩) ?_
   exact Odd.of_dvd_nat (W_odd x) (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem exists_wC (c : Coord h) :
@@ -270,9 +269,9 @@ theorem exists_wC (c : Coord h) :
       rfl
     exact K_inf_W_le_WK h ⟨hmemK, mem_Wc.1 hW⟩
   have hkN : (k : G) ∈ normalizer ((((T ⊓ K) ⊔ Q) ⊔ pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
-    Bk.mem_normalizer_of_conj_le (Bk.aconfigW_five_K_normalizes_sup h hkK hP₀)
-  obtain ⟨w₀, hw₀, hnorm⟩ := Bk.frattini_odd hR2 hRN (TwoThin.card_pPrimeCoreOf_odd K) hkN
-  have hw₀K : w₀ ∈ K := (Setup91.mem_pPrimeCoreOf_iff.1 hw₀).1
+    mem_normalizer_of_forall_conj_mem (Bk.aconfigW_five_K_normalizes_sup h hkK hP₀)
+  obtain ⟨w₀, hw₀, hnorm⟩ := Bk.frattini_odd hR2 hRN (Stage2.Signalizer.L52Two.odd_card_O K) hkN
+  have hw₀K : w₀ ∈ K := (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hw₀).1
   have hw₀C : w₀ ∈ centralizer ({x} : Set G) := h.K_le_C hw₀K
   have hwK : w₀ * (k : G) ∈ K := K.mul_mem hw₀K hkK
   have hwC : w₀ * (k : G) ∈ centralizer ({x} : Set G) := h.K_le_C hwK
@@ -311,7 +310,7 @@ theorem exists_wC (c : Coord h) :
         rw [e, map_pow, hcow]
         apply Subtype.ext
         show wm ^ 3 = 1
-        have := wm_cube
+        have := CertificateChecks.Batch5045.wm_cube_18
         simpa [pow_succ, mul_assoc] using this
       exact mem_Wc.1 ((c.co_ker _).1 h1)
     have h1 : orderOf ((w₀ * (k : G)) ^ 3) ∣ Nat.card ↥(pPrimeCoreOf 2 (centralizer ({x} : Set G))) :=
@@ -383,18 +382,18 @@ theorem liftEl_inj
   have := congrArg c.rco hij
   rw [c.rco_liftEl, c.rco_liftEl] at this
   have h2 := congrArg idx16 this
-  rwa [idx16_el16, idx16_el16] at h2
+  rwa [CertificateChecks.Batch5051.c51_idxE, CertificateChecks.Batch5051.c51_idxE] at h2
 
 theorem liftEl_xor
     (i j : Fin 16) : c.liftEl (xor16 i j) = c.liftEl i * c.liftEl j := by
   refine rco_inj c (c.liftEl_mem_T _) (T.mul_mem (c.liftEl_mem_T _) (c.liftEl_mem_T _)) ?_
   rw [rco_T_mul c (c.liftEl_mem_T _) (c.liftEl_mem_T _), c.rco_liftEl, c.rco_liftEl,
-    c.rco_liftEl, el16_xor]
+    c.rco_liftEl, CertificateChecks.Batch5051.c51_E_xor]
 
 theorem liftEl_zero :
     c.liftEl 0 = 1 := by
   refine rco_inj c (c.liftEl_mem_T _) T.one_mem ?_
-  rw [c.rco_liftEl, el16_zero, rco_one]
+  rw [c.rco_liftEl, CertificateChecks.Batch5070.el16_zero_0, rco_one]
 
 theorem liftEl_sq
     (i : Fin 16) : c.liftEl i * c.liftEl i = 1 := by

@@ -204,17 +204,6 @@ theorem exists_model_of_conj {H : Finset Mat4} (hH : GroupFacts H) {a₀ b₀ : 
     simp only [glMat, Units.val_mul, mul_assoc, Units.inv_mul, mul_one]
 
 omit [Finite G] in
-theorem not_mem_pCoreOf_of_orderOf_three {x : G} (hx3 : orderOf x = 3) : x ∉ pCoreOf 2 L := by
-  intro hx
-  have hp : IsPGroup 2 (pCoreOf 2 L) := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hp) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk, hx3] at hk
-  rcases k with _ | k
-  · simp at hk
-  · have : 2 ∣ 2 ^ (k + 1) := dvd_pow_self 2 (Nat.succ_ne_zero k)
-    omega
-
-omit [Finite G] in
 theorem fixFree_iff (F : ElemFrame P E K) (hPE : P ≤ Subgroup.normalizer (E : Set G)) (x : ↥P) :
     FixFree K E (x : G) ↔ ∀ v : Fin 4 → ZMod 2, glMat (F.M x) *ᵥ v = v → v = 0 := by
   constructor
@@ -252,7 +241,7 @@ theorem A5Model.order3 {H : Finset Mat4} (M : A5Model P L E K H) {x : G} (hxL : 
   refine ⟨M.imgL ⟨x, hxP⟩ hxL, ?_, ?_⟩
   · intro h1
     have h2 : M.F.M ⟨x, hxP⟩ = 1 := Units.ext h1
-    exact not_mem_pCoreOf_of_orderOf_three hx3 ((M.kerL ⟨x, hxP⟩ hxL).mp h2)
+    exact AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three hx3 ((M.kerL ⟨x, hxP⟩ hxL).mp h2)
   · have h3 : x * x * x = 1 := by
       have := pow_orderOf_eq_one x
       rw [hx3] at this

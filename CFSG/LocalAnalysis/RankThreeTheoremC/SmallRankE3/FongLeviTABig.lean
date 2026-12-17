@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviCenter
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviOutAut
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

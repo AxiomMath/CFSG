@@ -72,7 +72,7 @@ theorem f4_toral_B4_hasBigLieSub {K : Type} [Field K] [Finite K] {p f : ℕ} (hp
   let e₂ := Subgroup.subgroupOfEquivOfLe hSX
   let e := e₂.trans e₁.symm
   exact HasBigLieSub.of_subgroup _ (LocalCores.isQuasisimple_of_mulEquiv e.symm hqs) hadm
-    (by decide) (lieModel_of_mulEquiv
+    (by decide) (LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
 
 theorem f4_toral_hasBigLieSub {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -131,7 +131,7 @@ theorem oddA6Shape_F4 (hO : LieOrderFormulasInput) (_hgls : GLS3OddFamilyInput .
     OddA6Shape .F4 := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 :
       UntwistedChevalleyModel S .F4 (p ^ f))
   have : Finite ↥(adjointGroup .F4 F) := Finite.of_equiv S e.toEquiv
   exact ⟨↥(adjointGroup .F4 F), inferInstance, inferInstance, e, fun σ D hσ hD =>

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenFiveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenUniqueMax
 public import CFSG.Quasithin.Background.B1ChiefCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +44,7 @@ private theorem s168e3_axis_contradiction
   let C : Subgroup G := s15SixKer B ((W ⊔ V₁ : Subgroup G) : Set G) V₁
   have h125 := c.setting.hyp151.hyp125
   have hWV : W ≤ V := preTil_le V₀ V hV _
-  have hV₁V : V₁ ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV₁V : V₁ ≤ V := s15_LP_v1Sub_le h125 hV
   have hker := s15_Six_two_le_mQuot_ker D c.setting.hyp151 hV c.ne hg' hδγ hWnot
   have hBN := s15_Six_le_normalizer_of_ker D c.setting.hyp151 hV hg' hsle hker
   have hmK := s15_Six_mQuot_axis_eq_one D h154 hV hgM hg' hsle hBN hker
@@ -56,15 +57,15 @@ private theorem s168e3_axis_contradiction
     rw [h, E3.mQuot_self] at h1
     omega
   have hnotBC : ¬ B ≤ C := fun h => hCBne (le_antisymm hCB h)
-  obtain ⟨b, hbB, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 hnotBC
+  obtain ⟨b, hbB, hbC⟩ := not_le_iff_exists_mem_notMem.1 hnotBC
   have hbM : b ∈ D.M := hBM hbB
   have hb2 : b * b = 1 := by
     have h := (E3.isElemAbelian_conjSubgroup hV g').2 b (hBA hbB)
     simpa [pow_two] using h
-  have hbV₁ : b ∈ normalizer (V₁ : Set G) := s15_Infra_le_normalizer_v1Sub h125 hV hbM
+  have hbV₁ : b ∈ normalizer (V₁ : Set G) := s15_LP_le_normalizer_v1Sub h125 hV hbM
   have hbW : b ∈ normalizer (W : Set G) := hBN hbB
   have hbsup : b ∈ normalizer ((W ⊔ V₁ : Subgroup G) : Set G) :=
-    CFSG.Quasithin.ChiefCount.mem_normalizer_sup hbW hbV₁
+    mem_normalizer_sup' hbW hbV₁
   have hKU : K ≤ W ⊔ V₁ :=
     sup_le (inf_le_left.trans le_sup_left) le_sup_right
   have hWmem : W ∈ wConj D.M V₀ V hV L :=

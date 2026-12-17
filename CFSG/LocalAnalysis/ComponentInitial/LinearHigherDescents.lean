@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,10 +52,6 @@ theorem swap_lt_swap_iff {x y u v : Fin n} (hxy : (y : ℕ) = x + 1)
   simp only [Fin.ext_iff, Fin.lt_def] at *
   split_ifs <;> omega
 
-theorem perm_apply_inv (w : Equiv.Perm (Fin n)) (x : Fin n) : w (w⁻¹ x) = x := by simp
-
-theorem perm_inv_apply (w : Equiv.Perm (Fin n)) (x : Fin n) : w⁻¹ (w x) = x := by simp
-
 theorem inversion_swap_mul_iff {x y : Fin n} (hxy : (y : ℕ) = x + 1) (w : Equiv.Perm (Fin n))
     {p : Fin n × Fin n} (h1 : ¬(w p.2 = x ∧ w p.1 = y)) (h2 : ¬(w p.2 = y ∧ w p.1 = x)) :
     (p.1 < p.2 ∧ (Equiv.swap x y * w) p.2 < (Equiv.swap x y * w) p.1) ↔
@@ -75,14 +72,14 @@ theorem inversionCount_adjSwap_mul {i : ℕ} (hi : 1 ≤ i) (hin : i < n)
   set s := Equiv.swap x y
   have hpos : ∀ (p : Fin n × Fin n) (a b : Fin n), w p.1 = a → w p.2 = b → p = (w⁻¹ a, w⁻¹ b) :=
     fun p a b h1 h2 => by
-      rw [← h1, ← h2, perm_inv_apply, perm_inv_apply]
+      rw [← h1, ← h2, bk_inv_apply, bk_inv_apply]
   constructor
   · intro hlt
     set p₀ : Fin n × Fin n := (w⁻¹ y, w⁻¹ x) with hp₀
     have hp₀mem : p₀ ∈ Finset.univ.filter
         fun p : Fin n × Fin n => p.1 < p.2 ∧ w p.2 < w p.1 := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt, ?_⟩
-      rw [hp₀, perm_apply_inv, perm_apply_inv, Fin.lt_def, hxy]
+      rw [hp₀, evenb_apply_inv_self, evenb_apply_inv_self, Fin.lt_def, hxy]
       omega
     have heq : (Finset.univ.filter fun p : Fin n × Fin n =>
         p.1 < p.2 ∧ (s * w) p.2 < (s * w) p.1) =
@@ -91,7 +88,7 @@ theorem inversionCount_adjSwap_mul {i : ℕ} (hi : 1 ≤ i) (hin : i < n)
       rw [Finset.mem_erase, Finset.mem_filter, Finset.mem_filter]
       by_cases hp : p = p₀
       · subst hp
-        simp only [hp₀, Equiv.Perm.mul_apply, perm_apply_inv, s, Equiv.swap_apply_left,
+        simp only [hp₀, Equiv.Perm.mul_apply, evenb_apply_inv_self, s, Equiv.swap_apply_left,
           Equiv.swap_apply_right, ne_eq, not_true_eq_false, false_and, iff_false, not_and,
           Finset.mem_univ, true_and]
         intro _
@@ -113,7 +110,7 @@ theorem inversionCount_adjSwap_mul {i : ℕ} (hi : 1 ≤ i) (hin : i < n)
     set p₀ : Fin n × Fin n := (w⁻¹ x, w⁻¹ y) with hp₀
     have hp₀not : p₀ ∉ Finset.univ.filter
         fun p : Fin n × Fin n => p.1 < p.2 ∧ w p.2 < w p.1 := by
-      rw [Finset.mem_filter, hp₀, perm_apply_inv, perm_apply_inv, Fin.lt_def, Fin.lt_def, hxy]
+      rw [Finset.mem_filter, hp₀, evenb_apply_inv_self, evenb_apply_inv_self, Fin.lt_def, Fin.lt_def, hxy]
       omega
     have heq : (Finset.univ.filter fun p : Fin n × Fin n =>
         p.1 < p.2 ∧ (s * w) p.2 < (s * w) p.1) =
@@ -122,7 +119,7 @@ theorem inversionCount_adjSwap_mul {i : ℕ} (hi : 1 ≤ i) (hin : i < n)
       rw [Finset.mem_insert, Finset.mem_filter, Finset.mem_filter]
       by_cases hp : p = p₀
       · subst hp
-        simp only [hp₀, Equiv.Perm.mul_apply, perm_apply_inv, s, Equiv.swap_apply_left,
+        simp only [hp₀, Equiv.Perm.mul_apply, evenb_apply_inv_self, s, Equiv.swap_apply_left,
           Equiv.swap_apply_right, true_or, iff_true, Finset.mem_univ, true_and]
         refine ⟨hlt, ?_⟩
         rw [Fin.lt_def, hxy]
@@ -274,3 +271,33 @@ theorem symmetric_group_descents (w : Equiv.Perm (Fin n)) :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.StandardType.TableBUD
+variable {L' : Type*} {R : Type*} [Group L'] [Group R] {ψ : L' →* R}
+
+public theorem induced_zpow {a : MulAut L'} {φ : MulAut R} (h : ∀ l, φ (ψ l) = ψ (a l)) (m : ℤ) :
+    ∀ l, (φ ^ m) (ψ l) = ψ ((a ^ m) l) := by
+  intro l
+  cases m with
+  | ofNat k => exact induced_pow ψ h k l
+  | negSucc k =>
+    rw [zpow_negSucc, zpow_negSucc]
+    apply (φ ^ (k + 1)).injective
+    rw [MulAut.apply_inv_self, induced_pow ψ h (k + 1), MulAut.apply_inv_self]
+
+end CFSG.StandardType.TableBUD
+
+namespace CFSG.ComponentClassification.Burgoyne.D4
+
+public theorem conj_injective_of_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
+    (h : Function.Injective (MulAut.conj : G →* MulAut G)) :
+    Function.Injective (MulAut.conj : G' →* MulAut G') := by
+  intro x x' hxx'
+  obtain ⟨x, rfl⟩ := e.surjective x
+  obtain ⟨x', rfl⟩ := e.surjective x'
+  rw [← congr_conj_eq, ← congr_conj_eq] at hxx'
+  rw [h ((MulAut.congr e).injective hxx')]
+
+end CFSG.ComponentClassification.Burgoyne.D4

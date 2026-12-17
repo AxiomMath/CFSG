@@ -122,7 +122,7 @@ theorem exists_scalar_four (h4 : 4 ≤ Nat.card K) {N : Subgroup G} [N.Normal]
   have hs4 : orderOf (φ q) = 4 := by
     rw [orderOf_injective φ hφi q]
     exact orderOf_eq_prime_pow hq2 (by rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]; exact hq4 q)
-  have hsC := le_centralizer_of_isUniqueInvolution hMw (hφM q)
+  have hsC := PhilipHall.Frame.le_centralizer_of_unique hMw (hφM q)
   obtain ⟨A, hA⟩ : φ q ∈ π.range := hrange ▸ Subgroup.mem_inf.mpr ⟨hsN, hsC⟩
   obtain ⟨c, hc⟩ := exists_scalar_of_commute hk slCentScalar_top fun B hB => by
     rw [hA]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Levi
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8ParabolicBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,15 +60,15 @@ theorem exists_elemAbelian_card_27 {L₁ L₂ L₃ : Subgroup G}
   have hZ₁ : Subgroup.zpowers c₁ ≤ L₁ := (Subgroup.zpowers_le).mpr hc₁
   have hZ₂ : Subgroup.zpowers c₂ ≤ L₂ := (Subgroup.zpowers_le).mpr hc₂
   have hZ₃ : Subgroup.zpowers c₃ ≤ L₃ := (Subgroup.zpowers_le).mpr hc₃
-  have c12 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_commute (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
+  have c12 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
       fun a ha b hb => h12 a (hZ₁ ha) b (hZ₂ hb))
   have hi12 : Subgroup.zpowers c₁ ⊓ Subgroup.zpowers c₂ = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf hZ₁ hZ₂).trans (inf_eq_bot_of_commutes_of_card_six h₁ hnc₁ h12).le)
   rw [hi12, Subgroup.card_bot, mul_one, hz _ h1 h1', hz _ h2 h2'] at c12
-  have h123 := commute_sup_of h13 h23
-  have c3 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_commute (A := Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂)
+  have h123 := comm_sup_left h13 h23
+  have c3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' (A := Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂)
       (B := Subgroup.zpowers c₃) fun a ha b hb => h123 a (sup_le_sup hZ₁ hZ₂ ha) b (hZ₃ hb))
   have hi3 : (Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂) ⊓ Subgroup.zpowers c₃ = ⊥ := by
     refine eq_bot_iff.mpr ((inf_le_inf (sup_le_sup hZ₁ hZ₂) hZ₃).trans ?_)
@@ -147,7 +150,7 @@ theorem card_borel_sup_rankOne_of
     rw [hk, show k = 1 by omega, pow_one]
   have hBeq : borel D H = U ⊔ (borel D H ⊓ L) :=
     le_antisymm (hB.trans (le_of_eq (sup_comm _ _))) (sup_le hUB inf_le_left)
-  have hcB := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcB := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     ((inf_le_right : borel D H ⊓ L ≤ L).trans hLN)
   have hUBL : U ⊓ (borel D H ⊓ L) = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left U inf_le_right).trans hUL.le)
@@ -155,7 +158,7 @@ theorem card_borel_sup_rankOne_of
   have hBLeq : borel D H ⊔ L = U ⊔ L :=
     le_antisymm (sup_le (hBeq.le.trans (sup_le le_sup_left (inf_le_right.trans le_sup_right)))
       le_sup_right) (sup_le (hUB.trans le_sup_left) le_sup_right)
-  have hcL := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hLN
+  have hcL := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLN
   rw [hUL, Subgroup.card_bot, mul_one, h6] at hcL
   rw [hBLeq, hcL, hcB]
   ring

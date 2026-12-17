@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Invariance
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -295,13 +296,6 @@ theorem not_isSolvable_sl2 (hp : 5 ≤ p) : ¬ Group.IsSolvable SL(2, ZMod p) :=
       simp at this⟩⟩
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial SL(2, ZMod p)).ne htop
 
-theorem card_sl2 : Nat.card SL(2, ZMod p) = p * (p ^ 2 - 1) := by
-  have hq : 1 < p := (Fact.out : p.Prime).one_lt
-  have := Fintype.ofFinite (ZMod p)
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    ZMod.card, show p ^ 2 - p = p * (p - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem IsBlock.exists_basis_commSub [Finite V] {E : Subgroup (LGL p V)} (hE : IsBlock p E) :
     ∃ b : Fin 2 → V, LinearIndependent (ZMod p) b ∧
       Submodule.span (ZMod p) (Set.range b) = commSub E := by
@@ -407,7 +401,7 @@ theorem IsBlock.exists_mulEquiv [Finite V] {E : Subgroup (LGL p V)}
     intro g hg
     exact hfix g (congrArg Subtype.val hg)
   have hbij : Function.Bijective ρ :=
-    hinj.bijective_of_nat_card_le (by rw [card_sl2, hE.card])
+    hinj.bijective_of_nat_card_le (by rw [card_SL2_zmod, hE.card])
   exact ⟨MulEquiv.ofBijective ρ hbij, fun g => hm g⟩
 
 theorem IsBlock.exists_order_three [Finite V] (hp : p = 2) {E : Subgroup (LGL p V)}

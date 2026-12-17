@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.GH74.GLS.IVK.Lifted.Companion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem slAutComm_center {G : Type*} [Group G] (k : G) (β : MulAut G)
 theorem slAutComm_apply_eq {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (k : SL(2, F)) (hk : orderOf k = r)
     (β : MulAut SL(2, F)) (hcomm : β * MulAut.conj k = MulAut.conj k * β) : β k = k := by
   have hz := slAutComm_center k β hcomm
-  have hz2 : (k⁻¹ * β k) * (k⁻¹ * β k) = 1 := sq_eq_one_of_mem_center_sl2 hz
+  have hz2 : (k⁻¹ * β k) * (k⁻¹ * β k) = 1 := center_mul_self hz
   have hβk : β k = k * (k⁻¹ * β k) := by group
   have hkz : Commute k (k⁻¹ * β k) := Subgroup.mem_center_iff.1 hz k
   have hrk : k ^ r = 1 := by rw [← hk]; exact pow_orderOf_eq_one k

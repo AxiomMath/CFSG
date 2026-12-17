@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +39,7 @@ theorem exists_component_le_of_normal {X N : Subgroup Γ} (hX : IsDirectProduct 
     by_contra hcon
     push Not at hcon
     refine hcoord (Subtype.ext ?_)
-    exact AChief.eq_one_of_forall_commute hJs hJnc d₀.2 hcon
+    exact eq_one_of_commute_of_simple hJs hJnc d₀.2 hcon
   have htX : t ∈ X := hX.le hJ htJ
   have hJconj : ∀ d ∈ J, ∀ g ∈ X, g * d * g⁻¹ ∈ J := fun d hd g hg =>
     (Subgroup.mem_normalizer_iff.mp (hX.le_normalizer hJ hg) d).mp hd
@@ -120,21 +123,6 @@ theorem normalizer_of_isCharIn {K X : Subgroup Γ} (h : IsCharIn K X) :
   intro y
   exact ⟨fun hy => key g hg y hy, fun hy => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hy⟩
 
-omit [Finite Γ] in
-theorem le_normalizer_sup {X S T : Subgroup Γ} (hS : X ≤ Subgroup.normalizer (S : Set Γ))
-    (hT : X ≤ Subgroup.normalizer (T : Set Γ)) :
-    X ≤ Subgroup.normalizer ((S ⊔ T : Subgroup Γ) : Set Γ) := by
-  have key : ∀ g ∈ X, ∀ y ∈ S ⊔ T, g * y * g⁻¹ ∈ S ⊔ T := by
-    intro g hg y hy
-    have hle : S ⊔ T ≤ (S ⊔ T).comap (MulAut.conj g).toMonoidHom :=
-      sup_le (fun s hs => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hS hg) s).mp hs))
-        (fun t ht => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hT hg) t).mp ht))
-    exact hle hy
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨fun hy => key g hg y hy, fun hy => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hy⟩
-
 theorem exists_mulEquiv_component_of_chief {X K M N : Subgroup Γ} (hss : IsSemisimple X)
     (hKX : K ≤ X) (hXK : X ≤ Subgroup.normalizer (K : Set Γ)) (hMN : IsChiefFactorOf K M N)
     [(N.subgroupOf M).Normal] : ∃ J ∈ lcal X, Nonempty (↥J ≃* ↥M ⧸ N.subgroupOf M) := by
@@ -174,7 +162,7 @@ theorem exists_mulEquiv_component_of_chief {X K M N : Subgroup Γ} (hss : IsSemi
     intro h
     refine hNM.not_ge fun m hm => ?_
     have hmX : m ∈ N ⊔ C := hpair.sup_eq ▸ hMX hm
-    obtain ⟨n, hn, c, hc, rfl⟩ := (mem_sup_iff_of_commute hpair.commute).mp hmX
+    obtain ⟨n, hn, c, hc, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hpair.commute).mp hmX
     have hcM : c ∈ M := by
       have : c = n⁻¹ * (n * c) := by group
       rw [this]
@@ -200,7 +188,7 @@ theorem exists_mulEquiv_component_of_chief {X K M N : Subgroup Γ} (hss : IsSemi
     exact hxy (by rw [hx, one_mul, mul_one])
   have hTM : N ⊔ J ≤ M := sup_le hNM.le hJM
   have hTnorm : IsNormalIn (N ⊔ J) K :=
-    ⟨hTM.trans hMK.1, hKX.trans (le_normalizer_sup hNXn (hX.le_normalizer hJ))⟩
+    ⟨hTM.trans hMK.1, hKX.trans (le_normalizer_sup' hNXn (hX.le_normalizer hJ))⟩
   have hMeq : N ⊔ J = M := by
     rcases hmin _ hTnorm le_sup_left hTM with h | h
     · refine absurd (eq_bot_iff.mpr fun x hx => ?_) hJbot
@@ -222,7 +210,7 @@ theorem exists_mulEquiv_component_of_chief {X K M N : Subgroup Γ} (hss : IsSemi
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
     have hmT : (m : Γ) ∈ N ⊔ J := hMeq ▸ m.2
     obtain ⟨n, hn, j, hj, hnj⟩ :=
-      (mem_sup_iff_of_commute fun x hx y hy => hJcen y hy x hx).mp hmT
+      (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy => hJcen y hy x hx).mp hmT
     refine ⟨⟨j, hj⟩, ?_⟩
     have h1 : (Subgroup.inclusion hJM ⟨j, hj⟩)⁻¹ * m ∈ N.subgroupOf M := by
       show j⁻¹ * (m : Γ) ∈ N
@@ -234,14 +222,6 @@ theorem exists_mulEquiv_component_of_chief {X K M N : Subgroup Γ} (hss : IsSemi
       exact hn
     exact QuotientGroup.eq.mpr h1
   exact ⟨J, hJ, ⟨MulEquiv.ofBijective φ ⟨hinj, hsurj⟩⟩⟩
-
-theorem isCyclic_of_mulEquiv {J Q : Type*} [Group J] [Group Q] (e : J ≃* Q) {p : ℕ}
-    (h : ∀ P : Subgroup (MulAut J), IsPGroup p P → IsCyclic P)
-    (P : Subgroup (MulAut Q)) (hP : IsPGroup p P) : IsCyclic P := by
-  have hc : IsCyclic ((P.comap (MulAut.congr e).toMonoidHom : Subgroup (MulAut J))) :=
-    h _ (hP.comap_of_injective _ (MulAut.congr e).injective)
-  exact isCyclic_of_surjective ((MulAut.congr e).toMonoidHom.subgroupComap P)
-    (MonoidHom.subgroupComap_surjective _ _ (MulAut.congr e).surjective)
 
 theorem outSectionsCyclic_of_isSemisimple_of_aut {p : ℕ} {X : Subgroup Γ} (hss : IsSemisimple X)
     (h : ∀ J ∈ lcal X, ∀ P : Subgroup (MulAut ↥J), IsPGroup p P → IsCyclic P) :
@@ -258,7 +238,7 @@ theorem outSectionsCyclic_of_isSemisimple
   refine Lemma27.outSectionsCyclic_of_isSemisimple_of_aut hss fun J hJ P hP => ?_
   obtain ⟨hJX, -, hs, hnc⟩ := mem_lcal_iff.mp hJ
   exact near_aut_sylow_cyclic
-    ⟨hp, hs, exists_mul_ne_of_not_isMulCommutative hnc, signalizerNearPSolvable_of_le hJX hnear⟩
+    ⟨hp, hs, exists_mul_ne_mul hnc, signalizerNearPSolvable_of_le hJX hnear⟩
     P hP
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near

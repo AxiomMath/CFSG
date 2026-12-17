@@ -15,6 +15,7 @@ import CFSG.GH74.Filter.Lie.TwistedF4
 import CFSG.GH74.Filter.Lie.TitsElem
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.Filter.Statements
+import CFSG.Shared.GH74.Generic.Context
 
 public section
 
@@ -144,7 +145,7 @@ theorem even_lie_rank_le_three
   · exact absurd h3 (rank3_L2_16 h).not_sectionalTwoRankLE
   · exact absurd h3 (rank3_L3_4 h).not_sectionalTwoRankLE
   · exact absurd h3 (rank3_L4_2 h).not_sectionalTwoRankLE
-  · exact absurd h3 (rank3_U3_4 h).not_sectionalTwoRankLE
+  · exact absurd h3 (Generic.BProg.B3.S1IdentTable.rankCertified_u34 h).not_sectionalTwoRankLE
   · exact absurd h3 (rank3_U4_2 h).not_sectionalTwoRankLE
 
 end CFSG.GH74.E2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -61,9 +62,6 @@ theorem exists_perm_of_mem_normalizer (hι : Function.Injective ι) {n : G}
     show n * coordElt ι v * n⁻¹ = coordElt ι (gfun v)
     rw [← hc v]
     simp only [coordElt, hgfun v]
-
-theorem isConj_conj_iff (t x n : G) : IsConj t (n * x * n⁻¹) ↔ IsConj t x :=
-  ⟨fun h => h.trans (isConj_iff.mpr ⟨n, rfl⟩).symm, fun h => h.trans (isConj_iff.mpr ⟨n, rfl⟩)⟩
 
 theorem HData.exists_normalizer_conj_t (hD : HData G t z b z₁ S Eg T T' W0 ι) {x : G}
     (hx : x ∈ ι.range) (hxt : IsConj t x) :

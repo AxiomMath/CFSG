@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelSpNormal
 import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -34,27 +36,12 @@ omit [Field F] [Fintype F] in
 theorem natCard_vec [Finite F] : Nat.card (Fin k ⊕ Fin k → F) = Nat.card F ^ (2 * k) := by
   rw [Nat.card_fun, Nat.card_sum, Nat.card_fin, two_mul]
 
-omit [Fintype F] in
-theorem spForm_swap (u v : Fin k ⊕ Fin k → F) : spForm k F v u = - spForm k F u v :=
-  (LinearMap.IsAlt.neg (B := spForm k F) spForm_isAlt u v).symm
-
-omit [Fintype F] in
-theorem spForm_self (u : Fin k ⊕ Fin k → F) : spForm k F u u = 0 :=
-  spForm_isAlt u
-
-omit [Fintype F] in
-theorem exists_spForm_ne_zero {u : Fin k ⊕ Fin k → F} (hu : u ≠ 0) :
-    ∃ v, spForm k F v u ≠ 0 := by
-  by_contra h
-  push Not at h
-  exact hu (spForm_nondegenerate.2 u h)
-
 theorem ncard_spForm_eq_zero (hk : 1 ≤ k) {u : Fin k ⊕ Fin k → F} (hu : u ≠ 0) :
     {v | spForm k F v u = 0}.ncard = Nat.card F ^ (2 * k - 1) := by
   classical
   set φ : (Fin k ⊕ Fin k → F) →ₗ[F] F := (spForm k F).flip u with hφdef
   have hφ : ∀ v, φ v = spForm k F v u := fun v => rfl
-  obtain ⟨v₀, hv₀⟩ := exists_spForm_ne_zero hu
+  obtain ⟨v₀, hv₀⟩ := PartFour.spPlane_exists_spForm_ne_zero hu
   have hsurj : Function.Surjective φ := fun c => ⟨(c / spForm k F v₀ u) • v₀, by
     rw [map_smul, hφ, smul_eq_mul, div_mul_cancel₀ _ hv₀]⟩
   have h1 := natCard_eq_natCard_ker_mul φ hsurj
@@ -79,14 +66,14 @@ theorem ncard_spForm_eq_zero_and_eq_zero (hk : 1 ≤ k) {u w : Fin k ⊕ Fin k �
     ((spForm k F).flip u).prod ((spForm k F).flip w) with hLdef
   have hL : ∀ v, L v = (spForm k F v u, spForm k F v w) := fun v => rfl
   have hwu : spForm k F w u ≠ 0 := by
-    rw [spForm_swap]
+    rw [LieType.SeitzGeneration.RootPair.spForm_antisymm]
     exact neg_ne_zero.mpr huw
   have hsurj : Function.Surjective L := by
     rintro ⟨a, b⟩
     refine ⟨(b / spForm k F u w) • u + (a / spForm k F w u) • w, ?_⟩
     rw [hL, Prod.mk.injEq]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-      spForm_self, mul_zero, zero_add, add_zero]
+      ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_zero, zero_add, add_zero]
     exact ⟨div_mul_cancel₀ _ hwu, div_mul_cancel₀ _ huw⟩
   have h1 := natCard_eq_natCard_ker_mul L hsurj
   rw [natCard_vec, Nat.card_prod] at h1
@@ -204,7 +191,7 @@ theorem ncard_le_of_vectorConfig (hk : 1 ≤ k)
       simp only [Set.mem_ofPred_eq, map_smul, LinearMap.smul_apply, smul_eq_mul]
       exact ⟨by rw [hAva x hx, mul_zero], mul_ne_zero ha (hAC x hx c hc)⟩
     have hvac : spForm k F va c ≠ 0 := by
-      rw [spForm_swap]
+      rw [LieType.SeitzGeneration.RootPair.spForm_antisymm]
       exact neg_ne_zero.mpr (hCva c hc)
     refine Set.eq_of_subset_of_ncard_le hsub ?_ (Set.toFinite _)
     rw [ncard_spForm_eq_zero_and_ne_zero hk hvac, hIcard]
@@ -224,7 +211,7 @@ theorem ncard_le_of_vectorConfig (hk : 1 ≤ k)
         rw [hPeq] at hz
         exact hz.2 hzb
     refine ⟨α, β, fun hβ => hCva c hc ?_, hαβ⟩
-    rw [hαβ, hβ, zero_smul, add_zero, map_smul, LinearMap.smul_apply, spForm_self, smul_zero]
+    rw [hαβ, hβ, zero_smul, add_zero, map_smul, LinearMap.smul_apply, ClassicalInvolution.ModelFacts.TG3.form_self_zero, smul_zero]
   set J := (fun p : (Fin k ⊕ Fin k → F) × F => p.2 • p.1) '' (C ×ˢ {a | a ≠ 0}) with hJ
   have hJsub : J ⊆ {v | ∃ α β : F, β ≠ 0 ∧ v = α • va + β • vb} := by
     rintro _ ⟨⟨c, a⟩, ⟨hc, ha⟩, rfl⟩
@@ -245,8 +232,8 @@ theorem eq_of_spTransvection_eq [CharP F 2] {v w : Fin k ⊕ Fin k → F} {c : F
     (hw : w ≠ 0) (h : spTransvection v c = spTransvection w c) : v = w := by
   by_cases hprop : ∃ a : F, v = a • w
   · obtain ⟨a, rfl⟩ := hprop
-    rw [spTransvection_smul_eq] at h
-    obtain ⟨z, hz⟩ := exists_spForm_ne_zero hw
+    rw [RankThree.PartOne.CTP.spTransvection_smul] at h
+    obtain ⟨z, hz⟩ := PartFour.spPlane_exists_spForm_ne_zero hw
     have h2 := congrArg (fun g => spEnd g z) h
     simp only [spEnd_spTransvection] at h2
     have h3 : a * a * c * spForm k F z w = c * spForm k F z w :=
@@ -318,16 +305,16 @@ theorem exists_vectorModel {X : Type} [Group X] {E : Set X}
     exact ⟨fun hx => (isConj_comm.mp hs).trans hx, fun hx => (show IsConj d₀ s from hs).trans hx⟩
   have hconj : ∀ v, v ≠ 0 → ∃ y ∈ E, ψ y = spTransvection v c := by
     intro v hv
-    obtain ⟨g, hg⟩ := exists_spEnd_eq hu hv
+    obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hu hv
     obtain ⟨g', hg'⟩ := hψsurj g
     refine ⟨g' * s * g'⁻¹, (hEs _).mpr (isConj_iff.mpr ⟨g', rfl⟩), ?_⟩
-    rw [map_mul, map_mul, map_inv, hg', hψs, conj_spTransvection, hg]
+    rw [map_mul, map_mul, map_inv, hg', hψs, RankThree.PartOne.CTP.spTransvection_conj, hg]
   have hEtr : ∀ x ∈ E, ∃ v, v ≠ 0 ∧ ψ x = spTransvection v c := by
     intro x hx
     obtain ⟨g, rfl⟩ := isConj_iff.mp ((hEs x).mp hx)
     refine ⟨spEnd (ψ g) u, fun h0 => hu ?_, ?_⟩
-    · rw [← spEnd_spEnd_inv_apply (ψ g)⁻¹ u, inv_inv, h0, map_zero]
-    · rw [map_mul, map_mul, map_inv, hψs, conj_spTransvection]
+    · rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv (ψ g)⁻¹ u, inv_inv, h0, map_zero]
+    · rw [map_mul, map_mul, map_inv, hψs, RankThree.PartOne.CTP.spTransvection_conj]
   let τ : (Fin k ⊕ Fin k → F) → X := fun v => Function.surjInv hψsurj (spTransvection v c)
   have hτ : ∀ v, ψ (τ v) = spTransvection v c := fun v => Function.surjInv_eq hψsurj _
   refine ⟨k, F, inferInstance, inferInstance, τ, hmk, hF, ?_, ?_, ?_, ?_⟩
@@ -410,7 +397,7 @@ theorem ncard_gammaAt_of_mem (hC : HypothesisC D)
     rw [← mem_commSet_map_iff φ hφD, MulEquiv.apply_symm_apply, ← hd]
     exact hy
   have hxy' : ¬ Commute (φ.symm x) (φ.symm y) := fun h =>
-    hxy (by simpa using (commute_map_iff φ).mpr h)
+    hxy (by simpa using (RankThree.PartOne.KFOUT3.commute_map_iff φ).mpr h)
   have himg : gammaAt D x y (g * hC.d * g⁻¹) = φ '' gammaAt D (φ.symm x) (φ.symm y) hC.d := by
     ext z
     obtain ⟨z, rfl⟩ := φ.surjective z
@@ -527,7 +514,7 @@ theorem not_disconnected_commSet_pivot (hC : HypothesisC D)
       rintro rfl
       exact hv0 z' hzd' (by rw [hc, zero_smul])
     refine congrArg vec (htw e he z hz z' hz' ?_ fun t ht => ?_).symm
-    · rw [hvc z hzd z' hzd', hc, map_smul, smul_eq_mul, spForm_self, mul_zero]
+    · rw [hvc z hzd z' hzd', hc, map_smul, smul_eq_mul, ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_zero]
     · rw [hvc t (hΓd e he ht) z hzd, hvc t (hΓd e he ht) z' hzd', hc, map_smul, smul_eq_mul,
         mul_eq_zero, or_iff_right hc0]
   have hk : 2 ≤ k := by omega
@@ -544,7 +531,7 @@ theorem not_disconnected_commSet_pivot (hC : HypothesisC D)
     (by
       rintro _ ⟨z, hz, rfl⟩
       rcases hz with rfl | hz
-      · exact spForm_self _
+      · exact ClassicalInvolution.ModelFacts.TG3.form_self_zero _
       · exact (hvc z hz.1.1 a ha.1 ).mp hz.2.2.1)
     (by
       rintro _ ⟨z, hz, rfl⟩ _ ⟨z', hz', rfl⟩
@@ -595,7 +582,7 @@ theorem not_disconnected_commSet_inter (hC : HypothesisC D)
   have hφd : φ hC.d = x := by rw [MulAut.conj_apply, hg]
   have hy' : φ.symm y ∈ D := (hφD _).mp (by rw [MulEquiv.apply_symm_apply]; exact hy.1)
   have hdy' : ¬ Commute hC.d (φ.symm y) := fun h =>
-    hxy (by simpa [hφd] using (commute_map_iff φ).mpr h)
+    hxy (by simpa [hφd] using (RankThree.PartOne.KFOUT3.commute_map_iff φ).mpr h)
   have hconn := not_disconnected_commSet_pivot hC hMZ hα hs hn hf hSp hy' hdy'
   have hmem : ∀ z, z ∈ commSet D x ∩ commSet D y ↔
       φ.symm z ∈ commSet D hC.d ∩ commSet D (φ.symm y) := by

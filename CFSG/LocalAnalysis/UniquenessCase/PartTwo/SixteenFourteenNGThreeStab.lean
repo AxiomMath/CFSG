@@ -10,20 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open
 
-private theorem s1614_st_mem_stabSub_fixV {V : Type*} [CommGroup V] {B : Subgroup (MulAut V)}
-    {g : MulAut V} (h : ∀ b ∈ B, b * g = g * b) : g ∈ stabSub (fixV B) := by
-  intro u
-  have key : ∀ b ∈ B, b (g u) = g (b u) := fun b hb => by
-    have := congrArg (fun φ : MulAut V => φ u) (h b hb)
-    simpa using this
-  constructor
-  · intro hu b hb
-    have h1 : b (g u) = g u := hu b hb
-    rw [key b hb] at h1
-    exact g.injective h1
-  · intro hu b hb
-    rw [key b hb, hu b hb]
-
 theorem s1614_blocks_stab {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * x = 1)
     {A : Subgroup (MulAut W)} (hA : IsElemAbelian 3 A) (hA27 : Nat.card ↥A = 27)
     {h : MulAut W} (hh : h ∈ A) (hrk : rk ↥(fixV (Subgroup.zpowers h)) = 2) :
@@ -36,7 +22,7 @@ theorem s1614_blocks_stab {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x
     simpa [Y, hrk] using card_eq_two_pow hV2 Y
   have hAstab : A ≤ stabSub Y := by
     intro a ha
-    refine s1614_st_mem_stabSub_fixV (B := Subgroup.zpowers h) ?_
+    refine Quasithin.mem_stabSub_fixV_of_commute (B := Subgroup.zpowers h) ?_
     intro b hb
     have hcomm : h * a = a * h :=
       congrArg Subtype.val (hA.1.is_comm.comm ⟨h, hh⟩ ⟨a, ha⟩)

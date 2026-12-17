@@ -3,7 +3,7 @@ module
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Sporadic.Recognition.Fi22MultiplierRho
 public import CFSG.Sporadic.Recognition.YCoverPerfect
-public import Certificates.Certificate291380
+import Certificates.Kernel.YModel.Y332
 
 public section
 
@@ -23,14 +23,14 @@ theorem F332_comm_gen
     {c : ℕ} (hc : c < 9) :
     F332 * yGen 3 3 2 c = yGen 3 3 2 c * F332 := by
   have h := (evalWord_yGen_332_eq_iff (f332Word ++ [c]) ([c] ++ f332Word)).2
-    (Certificates.certificate291380.1 c hc)
+    (CertificateChecks.KernelYModel.c291380.1 c hc)
   rw [evalWord_yGen_append, evalWord_yGen_append, ← F332_eq] at h
   simpa [evalWord] using h
 
 theorem F332_sq_eq_one :
     F332 * F332 = 1 := by
   have h := (evalWord_yGen_332_eq_one_iff (f332Word ++ f332Word)).2
-    Certificates.certificate291380.2
+    CertificateChecks.KernelYModel.c291380.2
   rwa [evalWord_yGen_append, ← F332_eq] at h
 
 theorem F332_mem_center :

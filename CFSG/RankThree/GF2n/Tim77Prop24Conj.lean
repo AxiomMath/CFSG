@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim77Prop24Core
 import CFSG.RankThree.GF2n.Tim77TI
 import CFSG.CGT.Timmesfeld75.Cfg214Gen
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG.CGT.Timmesfeld75
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem conjSubgroup_eq_of_inf_ne_bot {T : Subgroup G} (hT : IsTI T) {g h : G}
-    (hne : conjSubgroup g T ⊓ conjSubgroup h T ≠ ⊥) : conjSubgroup g T = conjSubgroup h T := by
-  have hTI : IsTI (conjSubgroup h T) := isTI_conjSubgroup hT h
-  have e : conjSubgroup g T = conjSubgroup (g * h⁻¹) (conjSubgroup h T) := by
-    rw [← conjSubgroup_mul, inv_mul_cancel_right]
-  rw [e] at hne ⊢
-  exact conjSubgroup_eq_of_isTI hTI (by rwa [inf_comm] at hne)
 
 namespace Prop24Setup
 
@@ -144,7 +137,7 @@ theorem conj_eq_of_commutator_mem {x a b : G} (hx : x ∈ Subgroup.normalizer (M
     have hLbeq : Lb = Ab ⊓ M := S.symm.inf_M.symm
     have ha'NLb : a' ∈ Subgroup.normalizer (Lb : Set G) := by
       rw [hLbeq]
-      exact mem_normalizer_inf ha'N ha'M
+      exact ABGLocalTools.mem_normalizer_inf ha'N ha'M
     have hLbe : Assembly.IsElemAbelian 2 Lb := by
       refine ⟨⟨⟨fun u v => Subtype.ext (S.comm_M (S.Lb_le_M u.2) (S.Lb_le_M v.2))⟩⟩,
         fun u hu => S.elem_Ab.2 u (S.Lb_le hu)⟩
@@ -156,8 +149,8 @@ theorem conj_eq_of_commutator_mem {x a b : G} (hx : x ∈ Subgroup.normalizer (M
 
 theorem exists_conj_eq : ∃ x ∈ A ⊔ Ab, Ab = conjSubgroup x A := by
   have hXN := S.sup_le_normalizer_M
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have haa : a * a = 1 := S.sq_A ha
   have hbb : b * b = 1 := S.sq_Ab hb
   have haX : a ∈ A ⊔ Ab := Subgroup.mem_sup_left ha
@@ -212,7 +205,7 @@ theorem exists_conj_eq : ∃ x ∈ A ⊔ Ab, Ab = conjSubgroup x A := by
         rwa [inv_mul_cancel_left] at this
       exact hbL (S.mem_Lb.mpr ⟨hb, mem_normalizer_of_commute_of_isTI S.ti hzA hz1 hbz⟩)
   ·
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts haa hbb) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj haa hbb) (k + 1)
     have hpow : (a * b) ^ (2 * (k + 1)) = a * b := by
       rw [show 2 * (k + 1) = orderOf (a * b) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
     rw [hpow] at h1

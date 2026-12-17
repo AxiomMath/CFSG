@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OrdG
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -63,7 +65,7 @@ theorem pair2_of_g2Shape {S : Subgroup G} (h : G2Shape z S r₁ r₂ L₁ L₂) 
         by rw [inf_comm]; exact hprod.2.2⟩ hfit' hN.2, hfit'⟩
   intro heq
   have h2 : Nat.card ↥(L₁ ⊓ L₂) = 2 := hprod.2.2
-  rw [← heq, inf_idem, card_of_hasSL2Model hsl₁] at h2
+  rw [← heq, inf_idem, card_eq_of_hasSL2Model hsl₁] at h2
   have : 120 ≤ r₁ * (r₁ ^ 2 - 1) := by
     have h4 : 4 ≤ r₁ := by omega
     calc 120 ≤ 5 * (5 ^ 2 - 1) := by norm_num
@@ -83,7 +85,7 @@ theorem zbarC_mem_inf2 (hp : Pair2Data G z r₁ r₂ L₁ L₂) :
     intro f _
     exact Subgroup.mem_center_iff.mp hc f
   rw [hp.fitting, ← hp.prod.1] at hF
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute' hp.prod.2.1 hF
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hp.prod.2.1 hF
   have hcen := Subgroup.mem_center_iff.mp hc
   have hacen : ∀ c ∈ L₁, a * c = c * a := by
     intro c hc1

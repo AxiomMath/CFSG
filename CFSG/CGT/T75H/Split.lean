@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75H.D8Data
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,10 +39,6 @@ theorem sStar_le_sup : sStar T T₁ ≤ T ⊔ T₁ :=
 theorem comm_sStar_Cbar {S : Subgroup G} {d c : G} (hd : d ∈ sStar T T₁)
     (hc : c ∈ Cbar T T₁ S) : d * c = c * d :=
   Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hc).2 d (sStar_le_sup hd)
-
-theorem comm_of_conj {c x : G} (h : c * x * c⁻¹ = x) : x * c = c * x := by
-  calc x * c = (c * x * c⁻¹) * c := by rw [h]
-    _ = c * x := by group
 
 namespace D8Data
 
@@ -169,7 +166,7 @@ theorem stage2 (hSN : ∀ s ∈ S, s ∈ Subgroup.normalizer (T : Set G)) (hSS :
   ·
     refine ⟨1, (sStar T T₁).one_mem, by simpa using hs, by simpa using hsℓ, ?_⟩
     simp only [inv_one, one_mul]
-    exact D.comm_of_ab (c := s) hsa'.symm (comm_of_conj h)
+    exact D.comm_of_ab (c := s) hsa'.symm (mul_comm_of_conj_eq h)
   ·
     have hℓS : ℓ ∈ S := hSS (normIn_le_sStar D.hℓ)
     refine ⟨ℓ, normIn_le_sStar D.hℓ, S.mul_mem (S.inv_mem hℓS) hs, ?_, ?_⟩
@@ -188,7 +185,7 @@ theorem stage2 (hSN : ∀ s ∈ S, s ∈ Subgroup.normalizer (T : Set G)) (hSS :
           _ = b := by
               calc b * a * a = b * (a * a) := by group
                 _ = b := by rw [D.aa, mul_one]
-      exact D.comm_of_ab (c := ℓ⁻¹ * s) (comm_of_conj hcaℓ) (comm_of_conj hcb)
+      exact D.comm_of_ab (c := ℓ⁻¹ * s) (mul_comm_of_conj_eq hcaℓ) (mul_comm_of_conj_eq hcb)
 
 theorem stage3 (hSS : sStar T T₁ ≤ S) :
     ∀ s ∈ S, s * ℓ = ℓ * s → (∀ t ∈ T, t * s = s * t) →
@@ -242,7 +239,7 @@ theorem stage3 (hSS : sStar T T₁ ≤ S) :
     refine ⟨1, (sStar T T₁).one_mem, ?_⟩
     simp only [inv_one, one_mul]
     rw [mem_Cbar_iff]
-    exact ⟨hs, hsT, D.comm_of_ℓy (c := s) hsℓ.symm (comm_of_conj h)⟩
+    exact ⟨hs, hsT, D.comm_of_ℓy (c := s) hsℓ.symm (mul_comm_of_conj_eq h)⟩
   ·
     have haS : a ∈ S := hSS (le_sStar_left D.haT)
     refine ⟨a, le_sStar_left D.haT, ?_⟩
@@ -275,7 +272,7 @@ theorem stage3 (hSS : sStar T T₁ ≤ S) :
           _ = y := by
               calc y * ℓ * ℓ = y * (ℓ * ℓ) := by group
                 _ = y := by rw [D.ℓℓ, mul_one]
-      exact D.comm_of_ℓy (c := a⁻¹ * s) (comm_of_conj hcℓ) (comm_of_conj hcy)
+      exact D.comm_of_ℓy (c := a⁻¹ * s) (mul_comm_of_conj_eq hcℓ) (mul_comm_of_conj_eq hcy)
 
 theorem exists_split (hSN : ∀ s ∈ S, s ∈ Subgroup.normalizer (T : Set G))
     (hSS : sStar T T₁ ≤ S) (hSnorm : ∀ s ∈ S, ∀ z ∈ sStar T T₁, s * z * s⁻¹ ∈ sStar T T₁) :

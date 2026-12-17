@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Frob
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddModel
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,7 +27,7 @@ theorem genSeven_SU3 [IsSimpleGroup (SU (unitaryInvolution F p f) 3)]
     GenSeven (SU (unitaryInvolution F p f) 3) X := by
   intro W hXW hD hA
   obtain ⟨a, d, haX, hdX, ha7, hd3, hda⟩ := exists_frobenius_data hX
-  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hF (two_le_prime_pow_of_card hF) hq3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hF (RankThreeTheoremC.WeakClosureHeis.psu_two_le hF) hq3
   have hA0 : Nat.card (Subgroup.zpowers (tSU hF ω)) = 3 := by
     rw [Nat.card_zpowers, orderOf_injective _ (tSU_injective hF) ω, hω]
   have hDc : Nat.card (Subgroup.zpowers d) = 3 := by rw [Nat.card_zpowers, hd3]
@@ -105,7 +106,7 @@ theorem u3GenSeven_holds :
   obtain ⟨F, _, _, _, _, hF, ⟨e⟩⟩ :=
     CFSG.AGLEmbeddingD2.McLaughlin.OddIndex.exists_mulEquiv_SU3 hst hq3
   have hstG := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e hst
-  have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hstG
+  have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hstG
   refine (genSeven_map_equiv_iff e X).1 (Q7U3.genSeven_SU3 hF hstG hp2 hq3 ?_ ?_)
   · intro P hP
     have h2 := hcyc _ (hP.map e.symm.toMonoidHom)

@@ -71,12 +71,6 @@ theorem tcomm_mem_commutator {K : Subgroup G} {x y : G} (hx : x ∈ K) (hy : y �
 
 end Words
 
-theorem perm_apply_inv {α : Type*} (g : Equiv.Perm α) (x : α) : g (g⁻¹ x) = x := by
-  rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-
-theorem perm_inv_apply {α : Type*} (g : Equiv.Perm α) (x : α) : g⁻¹ (g x) = x := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
-
 section Strong
 
 variable {G H : Type*} [Group G] [Group H]
@@ -215,19 +209,11 @@ theorem rep_of_allPermsOK {A : Array (Array ℕ)} (h : allPermsOK n A = true) {j
     Array (Array ℕ) :=
   W.foldl (fun S w => S.push (wordArr n S w)) start
 
-theorem getElem!_map_of_lt {A : Array (Array ℕ)} {f : Array ℕ → Array ℕ} {i : ℕ}
-    (hi : i < A.size) : (A.map f)[i]! = f A[i]! := by
-  rw [getElem!_pos (A.map f) i (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
-
-theorem getElem!_ofFn_of_lt {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem rep_wordArr {k : ℕ} {A : Array (Array ℕ)} {gs : ℕ → Equiv.Perm (Fin n)} (hk : k ≤ A.size)
     (hA : ∀ i < k, Rep n A[i]! (gs i)) (hinv : ∀ i < k, isInvA n A[i]! (invCand n A[i]!) = true)
     {w : List ℤ} (hw : lettersOK k w = true) : Rep n (wordArr n A w) (wordIn k gs w) :=
   rep_wordA hA (fun i hi => by
-    rw [getElem!_map_of_lt (by omega)]
+    rw [CertificateChecks.KernelOm2.get_map (by omega)]
     exact rep_inv_of_isInvA (hA i hi) (hinv i hi)) w hw
 
 theorem rep_commArr {u v : Array ℕ} {x y : Equiv.Perm (Fin n)} (hu : Rep n u x) (hv : Rep n v y)
@@ -276,7 +262,7 @@ theorem rep_of_strongOK {k : ℕ} {start S : Array (Array ℕ)} {W : List (List 
       have hrep : Rep n (wordA n S (S.map (invCand n)) W[j - k]!)
           (wordIn j (strongOf k gs W) W[j - k]!) :=
         rep_wordA (fun h hh => ih h hh (by omega)) (fun h hh => by
-          rw [getElem!_map_of_lt (by omega)]
+          rw [CertificateChecks.KernelOm2.get_map (by omega)]
           exact rep_inv_of_isInvA (ih h hh (by omega)) (allLt_spec hinv (by omega)))
           _ hw.1
       have hr := rep_permOfArr (allLt_spec hinv hj)
@@ -288,3 +274,13 @@ theorem rep_of_strongOK {k : ℕ} {start S : Array (Array ℕ)} {W : List (List 
 end Arrays
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X6.TitsLat
+open CFSG.Sporadic.Schreier.Tits
+variable {G : Type*} [Group G]
+
+public theorem wordIn_nil (k : ℕ) (gs : ℕ → G) : wordIn k gs [] = 1 := rfl
+
+end CFSG.QuasithinUnique.Setup.X6.TitsLat

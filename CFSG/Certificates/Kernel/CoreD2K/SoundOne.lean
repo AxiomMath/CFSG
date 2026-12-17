@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.CoreD2K.Sound
 public import Certificates.Data.CoreD2LinesOne
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -113,7 +115,7 @@ theorem lines_facts_one {n w : Nat} {V : VData}
     exact ⟨Le.getD j 1, hLmem j hj, by rw [hgget j hj]; exact (hEP j hj).2⟩
   have hE := enumerates_closure hA hgensE henum
   have hEc : Nat.card E = p ^ 3 := by
-    rw [hE.card, Array.length_toList, rec_size, H.hcnt]
+    rw [hE.card, Array.length_toList, LQT.TL.penumRec_size, H.hcnt]
   have hEG : E ≤ G := by
     rw [hEdef, Subgroup.closure_le]
     exact fun g hg => hLeG g hg
@@ -253,7 +255,7 @@ theorem lines_facts_one {n w : Nat} {V : VData}
     obtain ⟨hvE', hvp', hzv', hvz'⟩ := hvfacts f.idx hidx'
     have hyP := pr_mul (pr_pow hn huP f.f1) (pr_pow hn hvfP f.f2)
     by_cases hk0 : f.kind = 0
-    · have hk' := bif_t (by rw [hk0]; rfl) hk
+    · have hk' := Raw.bIf_of_true (by rw [hk0]; rfl) hk
       obtain ⟨e1, e2⟩ := band_e hk'
       have hfi : f.idx = i := hok.resolve_right fun h => h.1 hk0
       have hvA : v f.idx ∈ A := by

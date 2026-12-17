@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Aux
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,26 +13,11 @@ section Inn
 
 variable {K : Type} [Group K]
 
-theorem mul_conj_mul_inv (φ : MulAut K) (k : K) : φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext a
-  simp [MulAut.conj_apply]
-
 theorem conj_range_normal : ((MulAut.conj : K →* MulAut K).range).Normal := by
   refine ⟨fun n hn g => ?_⟩
   obtain ⟨k, rfl⟩ := MonoidHom.mem_range.mp hn
   rw [mul_conj_mul_inv]
   exact MonoidHom.mem_range.mpr ⟨g k, rfl⟩
-
-theorem conj_injective_of_center_bot (h : ∀ a : K, (∀ b : K, a * b = b * a) → a = 1) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  apply h
-  intro b
-  have := congrArg (fun φ : MulAut K => φ b) ha
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc a * b = a * b * a⁻¹ * a := by group
-    _ = b * a := by rw [this]
 
 end Inn
 

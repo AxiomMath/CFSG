@@ -4,29 +4,13 @@ public import CFSG.RankThree.PartOne.S11d.LowRank
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenEModelFieldTwo
 public import CFSG.RankThree.Chevalley.SteinbergBNHigherExceptionalSmallField
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Inv
 
 public section
 
 namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.Chevalley
-
-theorem chevalleyModel_of_lieModel_exc {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
-    (h1 : t ∉ Blueprint.classicalTags) (h2 : t ∉ Blueprint.reeTitsTags) (h3 : t ≠ .twistedB2)
-    (h : Blueprint.LieModel X t n 2 f) : Blueprint.ChevalleyExceptionalModel X t 2 f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by revert h1 h2 h3; cases t <;> decide)
-
-theorem chevalleyExceptionalModel_congr {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {t : StatedLieTag} {p f : ℕ} (h : Blueprint.ChevalleyExceptionalModel G t p f) :
-    Blueprint.ChevalleyExceptionalModel H t p f := by
-  obtain ⟨hadm, hm⟩ := h
-  refine ⟨hadm, ?_⟩
-  cases t <;> first
-    | exact False.elim hm
-    | (obtain ⟨K, hKf, hKfin, hK, ⟨φ⟩⟩ := hm
-       exact ⟨K, hKf, hKfin, hK, ⟨e.symm.trans φ⟩⟩)
-    | (obtain ⟨K, hKf, hKfin, hK, σ, hσ, ⟨φ⟩⟩ := hm
-       exact ⟨K, hKf, hKfin, hK, σ, hσ, ⟨e.symm.trans φ⟩⟩)
 
 
 theorem false_of_even_exceptional_model_J {J : Type} [Group J] [Finite J]
@@ -35,7 +19,7 @@ theorem false_of_even_exceptional_model_J {J : Type} [Group J] [Finite J]
     (hmod : Blueprint.ChevalleyExceptionalModel (J ⧸ Subgroup.center J) τ 2 f) : False := by
   have hmod' : Blueprint.ChevalleyExceptionalModel
       (↥(⊤ : Subgroup J) ⧸ Subgroup.center ↥(⊤ : Subgroup J)) τ 2 f :=
-    chevalleyExceptionalModel_congr (QuotientGroup.congr _ _ Subgroup.topEquiv.symm
+    SectionRank.QTK.chevalley_mulEquiv (QuotientGroup.congr _ _ Subgroup.topEquiv.symm
       (Subgroup.map_center_eq Subgroup.topEquiv.symm)) hmod
   rcases hτ with rfl | hτ
   · have h := (actual_central_cover_higher_exceptional_small_field_restrictions he ⊤

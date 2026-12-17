@@ -40,7 +40,6 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepProofO3
 import CFSG.RankThree.PartTwo.Sec18.Item189StepProofO2Direct
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectI
 import Certificates.Certificate43
-import Certificates.Certificate3119
 public import Certificates.Certificate310101
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIJ1
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIL2Even
@@ -186,9 +185,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterExc
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.C129NativeMain
 public import CFSG.Quasithin.EmptyFaithful.E22NE111
@@ -206,10 +202,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.H13.A5S1327j
@@ -266,7 +259,7 @@ theorem item201Contra1_of_leaves_cit
       (Sec4.Census.coverCenterThreeRest_of
           ComponentClassification.TBLit.griessMultipliersAllModels_holds)
   have h422 : Sec4.Item4_22 := KFacts.rank3II_4_22_of_items_noItem41 h45
-    Sec11.Close.closed_tBLitGriessMultipliersAllModels Sec11.Close.closed_sec4Item4_3
+    CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h1812 : Sec18.Item181_2 := Sec18.item181_2_holds
   have h1811 : Sec18.Item181_1 := Sec18.rank3II_18_1_1_of h4441
   have h1813 : Sec18.Item181_3 :=

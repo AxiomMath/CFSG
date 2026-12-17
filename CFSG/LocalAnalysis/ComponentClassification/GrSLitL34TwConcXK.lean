@@ -19,14 +19,6 @@ theorem U_sw {Us : Set (Fin 4 × Fin 4 × Bool)} (hU : Us = U1 ∨ Us = U2) {c d
   rcases hU with rfl | rfl <;> simp [U1, U2] at h <;> rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     decide
 
-theorem wmul_ns (x y : WrE) (hy : y.e = false) : x * y = ⟨x.a * y.a, x.b * y.b, x.e⟩ := by
-  rw [WrE.mul_def, hy]
-  simp
-
-theorem wmul_sw (x y : WrE) (hy : y.e = true) : x * y = ⟨x.b * y.a, x.a * y.b, !x.e⟩ := by
-  rw [WrE.mul_def, hy]
-  simp
-
 theorem wsq_sw (x : WrE) (hx : x.e = true) : x * x = ⟨x.b * x.a, x.a * x.b, false⟩ := by
   rw [wmul_sw x x hx, hx]
   rfl

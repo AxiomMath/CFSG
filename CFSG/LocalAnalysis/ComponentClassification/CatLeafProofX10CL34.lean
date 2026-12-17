@@ -58,10 +58,6 @@ theorem l34_arith {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hq 
   · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp [Nat.padicValNat_def]⟩
   · exact ⟨by norm_num, h5 _ (by norm_num) (by norm_num), by simp [Nat.padicValNat_def]⟩
 
-theorem card_of_lieModel_L34 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL 3 2 2) :
-    Nat.card Y = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
-
 theorem padicValNat_two_20160 : padicValNat 2 20160 = 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.padicValNat_def, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
@@ -75,7 +71,7 @@ theorem l34_component (hO : pPrimeCore 2 G = ⊥) {L : Subgroup G} (hL : IsCompo
     padicValNat 2 (Nat.card L) = padicValNat 2 (Nat.card (center L)) + 6 ∧
       ∀ r m : ℕ, r.Prime → r ≠ 2 → r ^ m ∣ Nat.card L → r ^ m ∣ 20160 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard := X10CL.card_of_lieModel_L34 h34
+  have hcard := Blueprint.LieModel.card_psl_three_four h34
   obtain ⟨-, hZ⟩ := X10CC.isPGroup_center_of_isComponent hO hL
   refine ⟨by rw [X10CC.nu_eq_center_add 2 L, hcard, padicValNat_two_20160], ?_⟩
   intro r m hr hr2 hdvd
@@ -86,3 +82,26 @@ theorem l34_component (hO : pPrimeCore 2 G = ⊥) {L : Subgroup G} (hL : IsCompo
   exact hcop.dvd_of_dvd_mul_right hdvd
 
 end CFSG.ComponentClassification.CatLeafProof.X10CL
+
+end
+
+namespace CFSG.ComponentClassification.TBLit.L34P.FixedSqrt
+open CFSG
+open Subgroup
+open scoped MatrixGroups
+
+public theorem pPrimeCore_eq_bot {H : Type} [Group H] [Finite H] (hH : IsQuasisimple H)
+    (hZ : IsPGroup 2 ↥(center H)) (hL : Blueprint.LieModel (H ⧸ center H) .PSL 3 2 2) :
+    pPrimeCore 2 H = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 H)) := pPrimeCore_coprime_card
+  rcases LocalCores.quasisimple_normal_subgroups hH pPrimeCore_normal with
+    h | h
+  · rw [h, Subgroup.card_top, card_eq_card_quotient_mul_card_subgroup (center H),
+      Blueprint.LieModel.card_psl_three_four hL] at hcop
+    exact absurd (Nat.Coprime.coprime_dvd_right (dvd_mul_right 20160 _) hcop) (by norm_num)
+  · rcases (hZ.to_le h).card_eq_or_dvd with h1 | h2
+    · exact Subgroup.card_eq_one.mp h1
+    · exact absurd (Nat.Coprime.eq_one_of_dvd hcop h2) (by norm_num)
+
+end CFSG.ComponentClassification.TBLit.L34P.FixedSqrt

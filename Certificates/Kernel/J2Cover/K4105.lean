@@ -20,7 +20,7 @@ theorem sumF_zero : ∀ m, sumF m (fun _ => 0) = 0
   | 0 => rfl
   | m + 1 => by
     change strictN (sumF m fun _ => 0) (fun s' => Nat.add s' 0) = 0
-    rw [strictN_eq', sumF_zero m]
+    rw [QMdlK.strictN_q, sumF_zero m]
 
 theorem sum5 : sumF (rcnt (PA.LR 0))
     (blkCntQ 315 9 PA.LR PA.TR PA.BP (pidn 315 9) (PA.S 0) TA 5 5 2) = 0 := by

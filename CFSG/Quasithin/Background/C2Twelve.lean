@@ -102,7 +102,7 @@ theorem pPrimeCore_eq_bot_of_normal {X : Subgroup G} (hXH : X ≤ H)
   set c : Subgroup ↥X := CFSG.pPrimeCore 2 ↥X
   have hcH : c.map X.subtype ≤ H := (Subgroup.map_subtype_le c).trans hXH
   have hnorm : H ≤ Subgroup.normalizer (c.map X.subtype : Set G) :=
-    hHX.trans (normalizer_le_normalizer_map_of_characteristic c)
+    hHX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map c)
   have hN : ((c.map X.subtype).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hcH).mpr hnorm
   have hodd : Odd (Nat.card ((c.map X.subtype).subgroupOf H)) := by
@@ -125,8 +125,8 @@ theorem isComponentOf_map_of_isComponent {X : Subgroup G} (hXH : X ≤ H)
     Subgroup.comap_map_eq_self_of_injective X.subtype_injective K
   have hLX : IsComponentOf (K.map X.subtype) X :=
     isComponentOf_iff_subgroupOf.mpr ⟨Subgroup.map_subtype_le K, by rw [hsub]; exact hKo⟩
-  exact ⟨hLX.1.trans hXH, A3.subnormal_trans hLX.2.1
-    (A4.subnormal_of_normal hXH ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr hHX)),
+  exact ⟨hLX.1.trans hXH, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hLX.2.1
+    (A3.subnormal_of_normal hXH ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr hHX)),
     hLX.2.2⟩
 
 theorem layer_eq_bot (h : HypC28 H R M L V)
@@ -235,10 +235,10 @@ theorem le_of_le_normalizer (hC129 : ASC129Statement G) (hC111 : ASC111Statement
     have hKchi : IsChi0Block X (Lb i) := hLb i
     have hKX : Lb i ≤ X := hKchi.1.2.1
     have hXHn : IsSubnormal X H :=
-      A4.subnormal_of_normal hXH ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr hHX)
+      A3.subnormal_of_normal hXH ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr hHX)
     have hKblock : IsBlock2 H (Lb i) :=
-      ⟨hKchi.1.1, hKX.trans hXH, (isSubnormal_iff_subgroupOf (hKX.trans hXH)).mp
-        (A3.subnormal_trans (IsBlock2.isSubnormal hKchi.1) hXHn)⟩
+      ⟨hKchi.1.1, hKX.trans hXH, (IsSubnormal.iff_subgroupOf (hKX.trans hXH)).mp
+        (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (IsBlock2.isSubnormal hKchi.1) hXHn)⟩
     obtain ⟨x, hxK, hxo, hx2, hxc⟩ := exists_noncentral_odd_prime_of_isChi0Block hKchi
     have hM₀K : M₀ ≤ Subgroup.normalizer (Lb i : Set G) :=
       perfect_le_normalizer_of_odd_prime hC19 h.sqtk (c2_10_one h) hM₀H

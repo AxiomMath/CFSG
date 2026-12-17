@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameE78Defs
 import Certificates.Kernel.FrameWhole.Glue
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.StandardType.FrameRoute CFSG.KC.FrameE78 CFSG.KC.FrameE78.Refl CFSG.KD
 
 private theorem wcm6 : ∀ p q : Fin 6,
     ((cij C6 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 6 p q : ℤ) : ZMod 3) := by
-  decide +kernel
-
-private theorem wcm7 : ∀ p q : Fin 7,
-    ((cij C7 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 7 p q : ℤ) : ZMod 3) := by
-  decide +kernel
-
-private theorem wcm8 : ∀ p q : Fin 8,
-    ((cij C8 p q : ℕ) : ZMod 3) = ((CartanMatrix.E 8 p q : ℤ) : ZMod 3) := by
   decide +kernel
 
 private theorem wfeS_eq {n C : ℕ}
@@ -75,7 +68,7 @@ theorem certificate709590 : ∀ {n N d : ℕ},
   fun {n N d} h => by
     rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
     · exact wfacts_of wcm6 whole6_facts
-    · exact wfacts_of wcm7 whole7_facts
-    · exact wfacts_of wcm8 whole8_facts
+    · exact wfacts_of cm7 whole7_facts
+    · exact wfacts_of cm8 whole8_facts
 
 end Certificates

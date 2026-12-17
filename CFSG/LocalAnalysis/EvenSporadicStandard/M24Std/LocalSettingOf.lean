@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem localSetting_of_centralizer_eq
     intro q hq
     rw [hC] at hq
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hcen hq
-    rcases eq_one_or_eq_of_mul_self hzz hb with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hb with rfl | rfl
     · exact ⟨a, ha, Or.inl (mul_one a)⟩
     · exact ⟨a, ha, Or.inr rfl⟩
   refine ⟨hz2, hcen, hC, hd, hsp, fun g hg => ?_⟩

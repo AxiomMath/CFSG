@@ -5,19 +5,11 @@ public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCompA1
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCompA2
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitCompB1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.StandardType.QTwo
-
-theorem qtwoDU5_isComponent_of_isPComponent {Y : Type} [Group Y] [Finite Y]
-    (hY : CFSG.pPrimeCore 3 Y = ⊥) {L : Subgroup Y} (hL : CFSG.IsPComponent 3 L) :
-    CFSG.IsComponent L := by
-  obtain ⟨K, hK, hLs, hLK, -⟩ := hL
-  have hinj : Function.Injective (QuotientGroup.mk' (CFSG.pPrimeCore 3 Y)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hY]
-  exact ⟨CFSG.IsQuasisimple.of_mulEquiv
-    ((L.equivMapOfInjective _ hinj).trans (MulEquiv.subgroupCongr hLK)) hK.1, hLs⟩
 
 theorem qtwoDU5_pLayer_le_normalizer {Y : Type} [Group Y] [Finite Y]
     (hY : CFSG.pPrimeCore 3 Y = ⊥) {A : Subgroup Y} (hA : CFSG.IsComponent A) :
@@ -25,23 +17,10 @@ theorem qtwoDU5_pLayer_le_normalizer {Y : Type} [Group Y] [Finite Y]
   show sSup {L : Subgroup Y | CFSG.IsPComponent 3 L} ≤ _
   refine sSup_le fun L hL => ?_
   rcases CFSG.LocalCores.distinct_components_commute
-      (qtwoDU5_isComponent_of_isPComponent hY hL) hA with rfl | h
+      (qtwoDB7_b1_isComponent_of_isPComponent hY hL) hA with rfl | h
   · exact Subgroup.le_normalizer
   · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans
       (Subgroup.centralizer_le_normalizer _)
-
-private theorem qtwoDU5_map_conj_eq {Y : Type} [Group Y] {A : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (A : Set Y)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg a).mp ha
-  · intro hz
-    refine ⟨g⁻¹ * z * g, ?_, ?_⟩
-    · have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) z).mp hz
-      rwa [inv_inv] at h
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 theorem qtwoDU5_mem_center_of_commutator_mem_center {K : Type*} [Group K]
     (hK : commutator K = ⊤) (a : K) (h : ∀ b : K, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center K) :
@@ -104,7 +83,7 @@ theorem qtwoDU5_exists_component {H J : Subgroup G} {y : ↥H} (hy3 : y ^ 3 = 1)
       sup_le (qtwoDU5_pLayer_le_normalizer hY hA)
         ((Subgroup.center_le_centralizer (A : Set (↥H ⧸ R))).trans
           (Subgroup.centralizer_le_normalizer _))
-    exact h01 (qtwoDU5_map_conj_eq (hle hyN)).symm
+    exact h01 (map_conj_eq_self (hle hyN)).symm
 
 theorem qtwoDU5_one_component {H J₁ J₂ P : Subgroup G} {y₁ y₂ : ↥H}
     (hy₁3 : y₁ ^ 3 = 1) (hy₂3 : y₂ ^ 3 = 1)

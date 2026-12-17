@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryWeylLif
 public import CFSG.LieType.Universal.Spin.Roots.TypeD
 public import CFSG.LieType.Chevalley.RankOneGaussian
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylQuotient
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,7 +28,7 @@ variable {r : ℕ} {k : Type} [Field k]
 theorem autMat_etaLin {a b : Fin r ⊕ Fin r} (h : coordIdx a ≠ coordIdx b)
     (g : SpecialLinearGroup (Fin 2) k) : autMat (etaLin h g) = etaMat a b g := by
   ext x y
-  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, etaLin_apply]
+  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, etaLin_apply]
   simp [Matrix.mulVec_single]
 
 theorem mul_etaLin_of_autMat {y : (Fin r ⊕ Fin r → k) ≃ₗ[k] (Fin r ⊕ Fin r → k)}
@@ -57,11 +60,6 @@ theorem uSL_mul_vSL_mul_uSL :
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2W_inv,
     coe_uSL, coe_vSL]
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem sl2ConjDiag_one (g : SpecialLinearGroup (Fin 2) k) : sl2ConjDiag 1 g = g := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [coe_sl2ConjDiag]
   fin_cases i <;> fin_cases j <;> simp
 
 @[expose] def wSign (d s : Fin r ⊕ Fin r) : k := if s = d ∨ s = d.swap then -1 else 1
@@ -210,7 +208,7 @@ theorem commute_sl2Lift_eta_sl2W {c d : Fin r ⊕ Fin r} (h₀ : coordIdx c ≠ 
     Commute (sl2Lift π (eta h₀) sl2W) (sl2Lift π (eta h) g) := by
   have h1 := conj_sl2Lift_eta_sl2W hS h₀ h h ha hb (u := 1) (by rw [hwa, hwb, Units.val_one,
     mul_one]) g
-  rw [sl2ConjDiag_one] at h1
+  rw [LinearRoots.sl2ConjDiag_one] at h1
   exact mul_inv_eq_iff_eq_mul.1 h1
 
 theorem braid_inl_inl {i j l : Fin r} (hij : i ≠ j) (hjl : j ≠ l) (hil : i ≠ l) :
@@ -570,40 +568,6 @@ theorem sClass_comm {i j : Fin r} (hij : i < j)
       · exact wSign_of_ne (by simp) (by simp [Fin.ext_iff]; omega)
       · exact wSign_of_ne (by simp) (by simp [Fin.ext_iff]; omega)
 
-omit hS in
-private theorem coxeterMatrix_cartanD_apply (i j : Fin r) :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartanD r) i j =
-      TauCeti.coxeterOrder (cartanD r i j * cartanD r j i) :=
-  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
-
-omit hS in
-private theorem coxeterMatrix_cartanD_of_adj {i j : Fin r} (hij : i ≠ j)
-    (h : (i.val + 1 = j.val ∧ j.val + 1 < r) ∨ (j.val + 1 = i.val ∧ i.val + 1 < r) ∨
-      (i.val + 3 = r ∧ j.val + 1 = r) ∨ (j.val + 3 = r ∧ i.val + 1 = r)) :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartanD r) i j = 3 := by
-  have h' : (j.val + 1 = i.val ∧ i.val + 1 < r) ∨ (i.val + 1 = j.val ∧ j.val + 1 < r) ∨
-      (j.val + 3 = r ∧ i.val + 1 = r) ∨ (i.val + 3 = r ∧ j.val + 1 = r) := by
-    rcases h with h | h | h | h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inr h))
-    · exact Or.inr (Or.inr (Or.inl h))
-  have h1 : cartanD r i j = -1 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_left h]
-  have h2 : cartanD r j i = -1 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right (Ne.symm hij), ite_eq_left h']
-  rw [coxeterMatrix_cartanD_apply, h1, h2, show (-1 : ℤ) * -1 = 1 by norm_num,
-    TauCeti.coxeterOrder_one]
-
-omit hS in
-private theorem coxeterMatrix_cartanD_of_not_adj {i j : Fin r} (hij : i ≠ j)
-    (h : ¬((i.val + 1 = j.val ∧ j.val + 1 < r) ∨ (j.val + 1 = i.val ∧ i.val + 1 < r) ∨
-      (i.val + 3 = r ∧ j.val + 1 = r) ∨ (j.val + 3 = r ∧ i.val + 1 = r))) :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartanD r) i j = 2 := by
-  have h1 : cartanD r i j = 0 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_right h]
-  rw [coxeterMatrix_cartanD_apply, h1, zero_mul, TauCeti.coxeterOrder_zero]
-
 private theorem isLiftable_sClass :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartanD r)).IsLiftable (sClass π) := by
   have key : ∀ i j : Fin r, i < j → (sClass π i * sClass π j) ^
@@ -612,7 +576,7 @@ private theorem isLiftable_sClass :
     have hij' : i.val < j.val := hij
     by_cases hadj : (i.val + 1 = j.val ∧ j.val + 1 < r) ∨ (j.val + 1 = i.val ∧ i.val + 1 < r) ∨
         (i.val + 3 = r ∧ j.val + 1 = r) ∨ (j.val + 3 = r ∧ i.val + 1 = r)
-    · rw [coxeterMatrix_cartanD_of_adj hij.ne hadj]
+    · rw [LieType.Universal.Spin.coxeterMatrix_cartanD_of_adj hij.ne hadj]
       rcases hadj with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_three_eq_one
           (sClass_mul_self i) (sClass_mul_self j) (sClass_braid_chain hS h1 h2)
@@ -620,8 +584,8 @@ private theorem isLiftable_sClass :
       · exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_three_eq_one
           (sClass_mul_self i) (sClass_mul_self j) (sClass_braid_fork hS h1 h2)
       · omega
-    · rw [coxeterMatrix_cartanD_of_not_adj hij.ne hadj]
-      exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_two_eq_one_of_commute
+    · rw [LieType.Universal.Spin.coxeterMatrix_cartanD_of_not_adj hij.ne hadj]
+      exact sq_of_comm
         (sClass_mul_self i) (sClass_mul_self j) (sClass_comm hS hij hadj)
   intro i j
   rcases lt_trichotomy i j with h | rfl | h
@@ -629,7 +593,7 @@ private theorem isLiftable_sClass :
   · rw [CoxeterMatrix.diagonal, pow_one]
     exact sClass_mul_self i
   · rw [CoxeterMatrix.symmetric]
-    exact CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.pow_eq_one_comm (key j i h)
+    exact cox_symm (key j i h)
 
 end Coxeter
 

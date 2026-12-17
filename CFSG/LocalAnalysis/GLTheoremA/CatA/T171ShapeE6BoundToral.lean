@@ -16,10 +16,17 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.PGroupFStar
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 

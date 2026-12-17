@@ -3,7 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.Fi22MultiplierY332
 public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Sporadic.Bridge.TwoGen
-public import Certificates.Certificate24051
+import Certificates.Kernel.Fi22Rho.Final
 
 public section
 
@@ -25,15 +25,11 @@ theorem wordProd_append_eq (x : ℕ → J) (u v : List (ℕ × Bool)) :
     wordProd x (u ++ v) = wordProd x u * wordProd x v := by
   simp [wordProd]
 
-theorem rep_alpha_inv' : Rep 3510 orb.alpha a⁻¹ := by
-  rw [CFSG.Sporadic.Fi22.a_inv]
-  exact rep_alpha
-
 theorem rho_rels_eval :
     ∀ v ∈ fi22RhoRels, wordProd (img2 a b) v = 1 :=
-  wordProd_eq_one_of_relCheck (n := 3510) (by norm_num) rep_alpha rep_alpha_inv' rep_beta
+  wordProd_eq_one_of_relCheck (n := 3510) (by norm_num) rep_alpha Fi22.rep_alpha_inv rep_beta
     (Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1)
-    Certificates.certificate24051
+    CertificateChecks.KernelFi22Rho.rho_check
 
 @[expose] noncomputable def gen332 (c : ℕ) : J := wordProd (img2 a b) (fi22Letter c)
 
@@ -64,7 +60,7 @@ theorem rhoY_yGen {c : ℕ} (hc : c < 9) :
 theorem rhoY_evalWord (w : List ℕ) (hw : ∀ c ∈ w, c < 9) :
     rhoY (evalWord (yGen 3 3 2) w) = evalWord gen332 w := by
   rw [map_evalWord' rhoY]
-  exact CFSG.YGroups.evalWord_congr fun c hc => rhoY_yGen (hw c hc)
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => rhoY_yGen (hw c hc)
 
 theorem rhoY_F : rhoY F332 = 1 := by
   rw [F332_eq, rhoY_evalWord _ (by decide), evalWord_gen332]

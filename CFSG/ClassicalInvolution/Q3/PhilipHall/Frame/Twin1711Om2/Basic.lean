@@ -2,8 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om1.Basic
-public import Certificates.Certificate197002
 public import Certificates.Data.Holder1711.Om2Facts
+import Certificates.Kernel.Om2K.FinalA
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -22,7 +24,7 @@ theorem om2A_parts :
       relCheckY (reflTab ()) = true ∧ enumCheckY (reflTab ()) = true ∧
       orbitCheckY (reflTab ()) = true ∧ subCheckY (reflTab ()) = true ∧
       r0CheckY (reflTab ()) = true := by
-  have h := (Certificates.certificate197002 : om2CheckA () = true)
+  have h := (CertificateChecks.KernelOm2.certA : om2CheckA () = true)
   simp only [om2CheckA, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -65,10 +67,6 @@ private theorem bo2_getElem!_append_right {α : Type} [Inhabited α] {xs ys : Ar
   rw [getElem!_pos (xs ++ ys) i (by simp only [Array.size_append]; omega), getElem!_pos ys _ h2,
     Array.getElem_append_right h]
 
-private theorem bo2_getElem!_map {α β : Type} [Inhabited α] [Inhabited β] {xs : Array α}
-    {f : α → β} {i : ℕ} (h : i < xs.size) : (xs.map f)[i]! = f xs[i]! := by
-  rw [getElem!_pos (xs.map f) i (by simpa using h), Array.getElem_map, getElem!_pos xs i h]
-
 theorem rep_phiP {a b : Array ℕ} {x y : Equiv.Perm (Fin 240)} (ha : Rep 240 a x)
     (hb : Rep 240 b y) (sa : a.size = 240) (sb : b.size = 240) :
     Rep 480 (pairA a b) (phiP x y) := by
@@ -85,7 +83,7 @@ theorem rep_phiP {a b : Array ℕ} {x y : Equiv.Perm (Fin 240)} (ha : Rep 240 a 
     rw [e, bo2_phiP_natAdd, bo2_getElem!_append_right (by omega) (by simp [sa, sb]; omega)]
     have := hb ⟨i - 240, hj⟩
     simp only [sa]
-    rw [bo2_getElem!_map (by omega)]
+    rw [YGroups.DCE.BigOmega.getElem!_map_lt (by omega)]
     change b[i - 240]! + 240 = 240 + ((y ⟨i - 240, hj⟩ : Fin 240) : ℕ)
     rw [this]
     omega
@@ -193,7 +191,7 @@ private theorem bo2_rep_letter {l : ℕ} (hl : l < 16) :
     rw [hperm] at hinv
     unfold lettersY
     rw [bo2_getElem!_append_right (by omega) (by simp [hsz]; omega), hsz,
-      bo2_getElem!_map (by omega)]
+      YGroups.DCE.BigOmega.getElem!_map_lt (by omega)]
     exact hinv
 
 theorem rep_wordE {w : List ℕ} (hw : wordYOK w = true) :
@@ -266,18 +264,13 @@ theorem enumSizeY_spec {ws : List (List ℕ)} (hws : ∀ w ∈ ws, wordYOK w = t
   · rw [← hsz, ← hcard, ← hmap, Subgroup.card_map_of_injective phi_injective]
   · rw [hcl x, hmem]
 
-private theorem bo2_pHat_zPlus : pHat zPlus = 1 := by
-  have h := pHat_eq_iff (x := 1) (y := zPlus)
-  rw [map_one, one_mul] at h
-  exact (h.2 (Or.inr rfl)).symm
-
 theorem cK_mem (k : ℕ) :
     ((if k = 1 then 1 else zPlus : WP), (if k = 0 then 1 else zPlus : WP)) ∈ YP := by
   rw [mem_YP]
   have h1 : ∀ a : WP, a = 1 ∨ a = zPlus → pHat a = 1 := by
     rintro a (rfl | rfl)
     · exact map_one _
-    · exact bo2_pHat_zPlus
+    · exact md_pHat_zPlus
   have e1 : pHat (if k = 1 then 1 else zPlus : WP) = 1 := h1 _ (by split_ifs <;> simp)
   have e2 : pHat (if k = 0 then 1 else zPlus : WP) = 1 := h1 _ (by split_ifs <;> simp)
   rw [e1, e2, map_one]

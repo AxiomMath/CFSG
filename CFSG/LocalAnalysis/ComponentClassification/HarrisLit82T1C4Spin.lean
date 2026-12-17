@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step12
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C4Props
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSwap
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -61,12 +67,12 @@ theorem fourGroup_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGrou
     exact (Commute.zpow_zpow (show Commute z₁ z₂ from hc) i j).eq
   have hW2 : ∀ a ∈ W, a * a = 1 := fun a ha => by
     rw [← sq]
-    exact FooteLit.sq_eq_one_of_mem_sup (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hz₁sq hx)
-      (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hz₂sq hx) hcomm a ha
-  have hz₁W : z₁ ∈ W := mem_sup_left (mem_zpowers z₁)
-  have hz₂W : z₂ ∈ W := mem_sup_right (mem_zpowers z₂)
+    exact FooteLit.sq_eq_one_of_mem_sup (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hz₁sq hx)
+      (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hz₂sq hx) hcomm a ha
+  have hz₁W : z₁ ∈ W := Subgroup.mem_sup_left (mem_zpowers z₁)
+  have hz₂W : z₂ ∈ W := Subgroup.mem_sup_right (mem_zpowers z₂)
   have hz₂n : z₂ ∉ zpowers z₁ := fun h =>
-    (T23.eq_one_or_eq_of_mem_zpowers (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
   obtain ⟨-, -, -, hCW⟩ := L35.centralizer_eq_inf hW2 hW4 hz₁W hz₁1 hz₂W hz₂n
   have hL₁W : IsTwoComponentIn L₁ (centralizer (W : Set G)) := hCW ▸ hL₁
   have hL₂W : IsTwoComponentIn L₂ (centralizer (W : Set G)) := hCW ▸ hL₂
@@ -76,10 +82,10 @@ theorem fourGroup_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGrou
   have hle : K ⊓ centralizer {z₂} ≤ centralizer {z₁} ⊓ centralizer {z₂} :=
     inf_le_inf_right _ hKc.1
   have hL₂K' : IsTwoComponentIn L₂ (K ⊓ centralizer {z₂}) :=
-    ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hL₂.2.1,
+    ⟨le_inf hL₂K (hL₂.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hL₂.2.1,
       hL₂.2.2⟩
   have hL₁K' : IsTwoComponentIn L₁ (K ⊓ centralizer {z₂}) :=
-    ⟨le_inf hL₁K (hL₁.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hL₁.2.1,
+    ⟨le_inf hL₁K (hL₁.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hL₁.2.1,
       hL₁.2.2⟩
   have hz₁K : z₁ ∈ K := hL₁K hz₁L
   have hz₁c : (⟨z₁, hz₁K⟩ : ↥K) ∈ center ↥K := mem_center_of_le_centralizer hKc.1 hz₁K
@@ -88,7 +94,7 @@ theorem fourGroup_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGrou
   let e₁ : ↥(L₁.subgroupOf K) ≃* ↥L₁ := subgroupOfEquivOfLe hL₁K
   let e₂ : ↥(L₂.subgroupOf K) ≃* ↥L₂ := subgroupOfEquivOfLe hL₂K
   have hsl' : IsSLTwoOver (p ^ k) (↥(L₁.subgroupOf K) ⧸ pPrimeCore 2 ↥(L₁.subgroupOf K)) :=
-    isSLTwoOver_of_mulEquiv' (QuotientGroup.congr _ _ e₁.symm (pPrimeCore_map_iso 2 e₁.symm)) hsl
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (QuotientGroup.congr _ _ e₁.symm (pPrimeCore_map_iso 2 e₁.symm)) hsl
   have hch := isSimpleChevalleyOver_of_isMTypeSchur hKc.2.2.1 hMK
   obtain ⟨hA, hB⟩ := h58 ↥K hKc.2.2 p hp hp2 hch ⟨z₁, hz₁K⟩ ⟨z₂, hz₂K⟩ hz₁' hz₁c hz₂' hz₂Z
     (L₁.subgroupOf K) (L₂.subgroupOf K) (isTwoComponentIn_subgroupOf_inf hz₂K hL₁K')
@@ -96,12 +102,12 @@ theorem fourGroup_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGrou
   refine ⟨K, hKc, hz₁K, hMK, ?_⟩
   by_cases hs₂ : IsSLTwoOver (p ^ k) (↥L₂ ⧸ pPrimeCore 2 ↥L₂)
   · have hs₂' : IsSLTwoOver (p ^ k) (↥(L₂.subgroupOf K) ⧸ pPrimeCore 2 ↥(L₂.subgroupOf K)) :=
-      isSLTwoOver_of_mulEquiv' (QuotientGroup.congr _ _ e₂.symm (pPrimeCore_map_iso 2 e₂.symm))
+      OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (QuotientGroup.congr _ _ e₂.symm (pPrimeCore_map_iso 2 e₂.symm))
         hs₂
     exact ⟨3, ⟨1, rfl⟩, le_rfl, hB hs₂', fun _ => rfl⟩
   · obtain ⟨τ, n, hlie⟩ := hL₂c.resolve_left hs₂
     obtain ⟨eZ⟩ := nonempty_fusionZStar_equiv e₂
-    obtain ⟨m, hmo, hm3, hcov⟩ := hA ⟨τ, n, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hlie⟩
+    obtain ⟨m, hmo, hm3, hcov⟩ := hA ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ.symm hlie⟩
     exact ⟨m, hmo, hm3, hcov, fun h => absurd h hs₂⟩
 
 theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup G]
@@ -114,7 +120,7 @@ theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup
   have hf : 1 ≤ f := one_le_of_five_le_pow h5
   obtain ⟨hcomp, -, ⟨E⟩⟩ := hatIn_spec hL
   set Lh := hatIn z L with hLh
-  have hcovh : IsCoverOf .POmegaOdd m p f 2 ↥Lh := isCoverOf_of_mulEquiv E hcov
+  have hcovh : IsCoverOf .POmegaOdd m p f 2 ↥Lh := S74.isCoverOf_congr E hcov
   obtain ⟨w, hw2, hZw, t, J₁, J₂, ht2, htZ, hJ₁, hJ₂, hs₁, hs₂, hc₁, hc₂⟩ :=
     lemma412_of_isCoverOf h5 hcovh
   have hzH : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr rfl
@@ -127,7 +133,7 @@ theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp y₀.2)
   have hzh2 : orderOf zh = 2 :=
-    orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥(centralizer ({z} : Set G)))
+    orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥(centralizer ({z} : Set G)))
       (by rw [Subgroup.orderOf_mk]; exact hz)
   have hzh1 : zh ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hzh2; exact absurd hzh2 (by norm_num)
   have hw : (w : MBar z) = zh := by
@@ -139,7 +145,7 @@ theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup
     have hww : w * w = 1 := by
       have h3 := pow_orderOf_eq_one w
       rwa [hw2, sq] at h3
-    rcases T23.eq_one_or_eq_of_mem_zpowers hww h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hww h1 with h2 | h2
     · exact absurd (congrArg Subtype.val h2) hzh1
     · exact (congrArg Subtype.val h2).symm
   have ht2' : orderOf (t : MBar z) = 2 := by rw [Subgroup.orderOf_coe]; exact ht2
@@ -167,14 +173,14 @@ theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup
         (centralizer {(QuotientGroup.mk ⟨u, huz⟩ : MBar z)}) := by
     intro J hJ
     have h1 := L35.isTwoComponentIn_map_of_injective Lh.subtype Lh.subtype_injective hJ
-    rw [map_subtype_centralizer_mem] at h1
+    rw [LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer] at h1
     have h2 := isTwoComponentIn_inf_of_subnormal (le_top : Lh ≤ ⊤) hcomp.1.subgroupOf
       (centralizer {(t : MBar z)}) h1
     rw [top_inf_eq] at h2
     rwa [hûmk]
   have hsmap : ∀ {J : Subgroup ↥Lh}, IsSLTwoOver (p ^ f) ↥J →
       IsSLTwoOver (p ^ f) ↥(J.map Lh.subtype) := fun {J} hs =>
-    isSLTwoOver_of_mulEquiv' (J.equivMapOfInjective _ Lh.subtype_injective) hs
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso (J.equivMapOfInjective _ Lh.subtype_injective) hs
   obtain ⟨K₁, hK₁, hK₁mem, -, ⟨eK₁⟩⟩ := lift_twoComponent huz hu (hJmap hJ₁)
   obtain ⟨K₂, hK₂, hK₂mem, -, ⟨eK₂⟩⟩ := lift_twoComponent huz hu (hJmap hJ₂)
   have hsK₁ := isSLTwoOver_quot_of_equiv hp hp2 hf h5 eK₁ (hsmap hs₁)

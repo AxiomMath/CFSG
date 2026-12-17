@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamURank
 public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

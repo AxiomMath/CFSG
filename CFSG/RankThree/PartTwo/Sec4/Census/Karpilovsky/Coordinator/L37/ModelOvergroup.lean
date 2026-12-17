@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.ModelToJ
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.PerfectSupCenter
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.OrbitSup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -14,9 +16,6 @@ open scoped commutatorElement
 
 attribute [local irreducible] dotProduct
 
-
-theorem orderOf_zG' : orderOf zG = 3 := by
-  rw [← modelEquiv_zF, MulEquiv.orderOf_eq, orderOf_zF]
 
 section General
 
@@ -159,8 +158,8 @@ theorem eq_top_of_index_le_six {Y : Subgroup GM} (h : Y.index ≤ 6) : Y = ⊤ :
     obtain ⟨y₁, hy₁, n₁, h₁⟩ := hdec (xG 0)
     obtain ⟨y₂, hy₂, n₂, h₂⟩ := hdec (xG 3)
     rw [← comm_x0_x3, h₁, h₂,
-      Proving.commutatorElement_mul_central_left (Subgroup.zpow_mem _ hzcen n₁),
-      Proving.commutatorElement_mul_central_right (Subgroup.zpow_mem _ hzcen n₂),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left (Subgroup.zpow_mem _ hzcen n₁),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (Subgroup.zpow_mem _ hzcen n₂),
       commutatorElement_def]
     exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy₁ hy₂) (Y.inv_mem hy₁)) (Y.inv_mem hy₂)
   rw [eq_top_iff]

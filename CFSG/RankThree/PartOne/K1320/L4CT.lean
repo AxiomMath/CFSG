@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.K1320.L4Frame
 public import CFSG.RankThree.PartOne.K1320.L4Lift
 public import CFSG.RankThree.PartOne.K1320.L4TorusAlg
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,51 +16,6 @@ open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KF
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedSL)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_mul_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {g : G} (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have h : b * a' = a' * b := (hAB a' ha' b hb).symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [h]
-      _ = a * a' * (b * b') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have h : Commute a b := hAB a ha b hb
-    rw [mul_inv_rev, h.inv_inv.eq]
-
-omit [Finite G] in
-theorem inf_centralizer_self_eq_bot {K₃ : Subgroup G} (hz : Subgroup.center ↥K₃ = ⊥) :
-    K₃ ⊓ Subgroup.centralizer (K₃ : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hmem : (⟨x, hx.1⟩ : ↥K₃) ∈ Subgroup.center ↥K₃ := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.1 hx.2 y y.2)
-  rw [hz, Subgroup.mem_bot] at hmem
-  rw [Subgroup.mem_bot]
-  exact congrArg Subtype.val hmem
-
-omit [Finite G] in
-theorem le_centralizer_symm {A B : Subgroup G} (h : A ≤ Subgroup.centralizer (B : Set G)) :
-    B ≤ Subgroup.centralizer (A : Set G) := fun x hx => by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (Subgroup.mem_centralizer_iff.1 (h hy) x hx).symm
 
 namespace Row8Frame
 
@@ -152,12 +110,12 @@ theorem torus_facts {c : G} (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A 
     rwa [fr.lft_sup hZ] at this
   have hcomm_QR : ∀ a ∈ fr.lft Pm, ∀ b ∈ fr.lft (Rr K r), a * b = b * a := fun a ha b hb =>
     hFcomm a (hPmF ha) b (hRF hb)
-  have hbot3 : K₃ ⊓ Subgroup.centralizer (K₃ : Set G) = ⊥ := inf_centralizer_self_eq_bot hz3
+  have hbot3 : K₃ ⊓ Subgroup.centralizer (K₃ : Set G) = ⊥ := inf_centralizer_eq_bot_of_center hz3
   have hFK3 : F ⊓ K₃ = fr.lft (Rr K r) := by
     refine le_antisymm ?_ (le_inf hRF hRK)
     intro x hx
     have hxs : x ∈ fr.lft Pm ⊔ fr.lft (Rr K r) := hdecG ▸ hx.1
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_mul_of_commute hcomm_QR hxs
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm_QR hxs
     have haC : a ∈ Subgroup.centralizer (K₃ : Set G) := (hQ_le ha).2
     have haK : a ∈ K₃ := by
       have := K₃.mul_mem hx.2 (K₃.inv_mem (hRK hb))
@@ -172,7 +130,7 @@ theorem torus_facts {c : G} (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A 
     refine le_antisymm ?_ hQ_le
     intro x hx
     have hxs : x ∈ fr.lft Pm ⊔ fr.lft (Rr K r) := hdecG ▸ hx.1
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_mul_of_commute hcomm_QR hxs
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm_QR hxs
     have haC : a ∈ Subgroup.centralizer (K₃ : Set G) := (hQ_le ha).2
     have hbC : b ∈ Subgroup.centralizer (K₃ : Set G) := by
       have := (Subgroup.centralizer (K₃ : Set G)).mul_mem
@@ -214,7 +172,7 @@ theorem torus_facts {c : G} (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A 
         fr.lft ((T ⊓ Subgroup.centralizer (slB K 0 1 : Set ↥(M8 K))) ⊓ Pm) := by
       rw [fr.lft_inf, ← fr.lft_cent hZ, ← hCF3]
       ext x
-      simp only [Subgroup.mem_inf, mem_centralizer_sup, hF]
+      simp only [Subgroup.mem_inf, mem_centralizer_sup_iff, hF]
       tauto
     rw [this, hF, fr.lft_relIndex hZ]
     exact hb13
@@ -224,7 +182,7 @@ theorem torus_facts {c : G} (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A 
         fr.lft ((T ⊓ Subgroup.centralizer (slB K 1 2 : Set ↥(M8 K))) ⊓ Pm) := by
       rw [fr.lft_inf, ← fr.lft_cent hZ, ← hCF3]
       ext x
-      simp only [Subgroup.mem_inf, mem_centralizer_sup, hF]
+      simp only [Subgroup.mem_inf, mem_centralizer_sup_iff, hF]
       tauto
     rw [this, hF, fr.lft_relIndex hZ]
     exact hb23

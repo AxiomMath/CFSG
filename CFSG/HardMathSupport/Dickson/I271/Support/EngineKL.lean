@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Aut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Red
 public import CFSG.LocalAnalysis.GLTheoremB.Input20_1Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem glaPComponent_of_normal {G : Type*} [Group G] [Finite G] {p : ℕ} (hp :
     {X K : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥K) (hpK : p ∣ Nat.card K) (hKX : K ≤ X)
     (hKn : (K.subgroupOf X).Normal) : GLAPComponent p X K := by
   have : Fact p.Prime := ⟨hp⟩
-  have hsn : IsSubnormal K X := isSubnormal_of_normal hKX hKn
+  have hsn : IsSubnormal K X := Quasithin.A3.subnormal_of_normal hKX hKn
   set π := QuotientGroup.mk' (GLAPPrimeCore p ↥X) with hπ
   set ψ : ↥K →* ↥X ⧸ GLAPPrimeCore p ↥X := π.comp (Subgroup.inclusion hKX) with hψ
   have hrange : ψ.range = (K.subgroupOf X).map π := by
@@ -49,11 +51,11 @@ theorem glaPComponent_of_normal {G : Type*} [Group G] [Finite G] {p : ℕ} (hp :
     exact CFSG.ComponentClassification.Quasisimple.range_quasisimple_of_ker_ne_top hq ψ hker
   have hnorm : ((K.subgroupOf X).map π).Normal :=
     Subgroup.Normal.map hKn π (QuotientGroup.mk'_surjective _)
-  refine ⟨hKX, hsn, ⟨le_top, isSubnormal_of_normal le_top inferInstance, hqK⟩, ?_⟩
+  refine ⟨hKX, hsn, ⟨le_top, Quasithin.A3.subnormal_of_normal le_top inferInstance, hqK⟩, ?_⟩
   intro J hlt hJsn heq
-  have hJK : IsSubnormal J K := isSubnormal_of_le_of_le hJsn hlt.le hKX
+  have hJK : IsSubnormal J K := Quasithin.A3.subnormal_of_le_of_le hJsn hlt.le hKX
   have hJK' : IsSubnormal (J.subgroupOf K) ⊤ := by
-    have h1 := isSubnormal_comap' K.subtype hJK
+    have h1 := IsSubnormal.comap K.subtype hJK
     rwa [show K.comap K.subtype = ⊤ from Subgroup.subgroupOf_self K] at h1
   rcases CFSG.ComponentClassification.Quasisimple.subnormal_le_center_or_eq_top hq
     (J.subgroupOf K) hJK' with hc | htop
@@ -134,7 +136,7 @@ theorem core_le_centralizer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
     Subgroup.zpowers_le.2 (le_normalizer_glaPPrimeCoreOf p C haC)
   have hcomm : ⁅K, S⁆ ≤ GLAPPrimeCoreOf p X₁ := by
     by_contra hn
-    exact (hID.conclusions h1Stmt_holds hp hKc hDcard hDS hn).2.2.2.2
+    exact (hID.conclusions Solomon.Coordinator.h1Stmt_zero hp hKc hDcard hDS hn).2.2.2.2
       (isCompLocallyBalanced_mono hloc (Subgroup.zpowers_le.2 haA))
   have hKS : ⁅K, S⁆ ≤ K := by
     rw [Subgroup.commutator_le]
@@ -149,9 +151,9 @@ theorem core_le_centralizer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
       le_normalizer_glaPPrimeCoreOf p X₁
     have hTn : ((K ⊓ GLAPPrimeCoreOf p X₁).subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun x hx =>
-        mem_normalizer_inf (hX₁N (hKX hx)) (hnormO (hKX hx))
+        mem_normalizer_inf_of_mem (hX₁N (hKX hx)) (hnormO (hKX hx))
     have := hTn
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       ((K ⊓ GLAPPrimeCoreOf p X₁).subgroupOf K) with hc | htop
     · intro t ht
       rw [Subgroup.mem_centralizer_iff]
@@ -243,7 +245,7 @@ theorem barX_le_centralizer_components {G : Type} [Group G] [Finite G] {p : ℕ}
       (hNM (Subgroup.mem_subgroupOf.1 hx))
   have hle : L ≤ barX p C N :=
     le_of_isComponentOf_of_coprime_quotient hp hO hMsub hexpZ habZ hL
-  have hNsub : IsSubnormal N C := isSubnormal_of_normal hNC hNn
+  have hNsub : IsSubnormal N C := Quasithin.A3.subnormal_of_normal hNC hNn
   have hrange : (bar0 p hNsub.le).range = barX p C N := bar0_range p hNsub.le
   have hle' : L ≤ (bar0 p hNsub.le).range := hrange ▸ hle
   set e := bar0Equiv hp hNsub with he
@@ -330,8 +332,8 @@ theorem local_step {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2
   have hNC : N ≤ C := fun x hx => ⟨hKX hx.1, hx.2⟩
   have hNn : (N.subgroupOf C).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNC).2 fun c hc => ?_
-    exact mem_normalizer_inf (hX₁N hc.1) (Subgroup.le_normalizer hc.2)
-  have hNsub : IsSubnormal N C := isSubnormal_of_normal hNC hNn
+    exact mem_normalizer_inf_of_mem (hX₁N hc.1) (Subgroup.le_normalizer hc.2)
+  have hNsub : IsSubnormal N C := Quasithin.A3.subnormal_of_normal hNC hNn
   have haCa : ∀ b ∈ B, b ∈ Ca := fun b hb =>
     Subgroup.mem_centralizer_singleton_iff.2 (CFSG.Open.IsElemAbelian.comm hBel haB hb).symm
   have hBC : B ≤ C := fun b hb => ⟨hBX hb, haCa b hb⟩
@@ -363,7 +365,7 @@ theorem local_step {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2
       rw [Subgroup.commutator_comm]
       exact Subgroup.commutator_mem_commutator hw hj
     exact CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal hp
-      (isSubnormal_trans hJ.2.1 hNsub) (hlsb hmem)
+      (IsSubnormal.trans hJ.2.1 hNsub) (hlsb hmem)
   set M := (K ⊔ W) ⊓ C with hM
   have hNM : N ≤ M := fun x hx => ⟨(le_sup_left : K ≤ K ⊔ W) hx.1, hNC hx⟩
   have hexp : ∀ x ∈ M, ∃ n : ℕ, Nat.Coprime p n ∧ x ^ n ∈ N := by

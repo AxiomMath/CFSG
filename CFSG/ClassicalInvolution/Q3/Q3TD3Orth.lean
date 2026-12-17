@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
 public import CFSG.ClassicalInvolution.Q3.Q3TY36
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
 public import CFSG.ClassicalInvolution.RouteD.TWS6Sign
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +40,7 @@ theorem orthFacts3_plusDatum {m : ℕ} (hm : 5 ≤ m) :
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin m ⊕ Fin m → GaloisField 3 1) := by
     rw [finrank_plus3]
     omega
-  have hG := orthGeom_model (K' := GaloisField 3 (2 * 1)) hK hK' odd_gf3
+  have hG := orthGeom_model (K' := GaloisField 3 (2 * 1)) hK hK' Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadPlus m (GaloisField 3 1)) hdim
   have : Finite (spinGroup (quadPlus m (GaloisField 3 1))) :=
     ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus
@@ -72,7 +73,7 @@ theorem signFacts3_plusDatum4 :
   have : Finite (spinGroup (quadPlus 4 (GaloisField 3 1))) :=
     ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus
   have hsign := RouteD.TWS6.orthGeom_sign_eight (Q := quadPlus 4 (GaloisField 3 1))
-    (K' := GaloisField 3 (2 * 1)) hK hK' odd_gf3 (by rw [finrank_plus])
+    (K' := GaloisField 3 (2 * 1)) hK hK' Quasithin.Ch3E213M.OLB.odd_card_gf3 (by rw [finrank_plus])
   have cq := centralQuot3_plus (m := 4) le_rfl
   have hcop : ∀ w ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField 3 1))),
       ¬ 3 ∣ orderOf w := by
@@ -82,13 +83,13 @@ theorem signFacts3_plusDatum4 :
     omega
   have hC := not_three_dvd_card_center hcop
   refine ⟨fun R₁ h₁ R₂ h₂ R₃ h₃ a₁ a₃ k13 ⟨W, hW⟩ => ?_,
-    fun ψ hψ R₁ h₁ R₂ h₂ hl => exists_lin_of_map3 hC ψ hψ (cq.pow3 R₁ h₁) (cq.pow3 R₂ h₂) hl⟩
+    fun ψ hψ R₁ h₁ R₂ h₂ hl => Q3TC.exists_lin_of_map_pow3 hC ψ hψ (cq.pow3 R₁ h₁) (cq.pow3 R₂ h₂) hl⟩
   obtain ⟨W', hW'⟩ := hsign (R₁.map (spinAction (quadPlus 4 (GaloisField 3 1))))
     (cq.map_mem R₁ h₁) (R₂.map (spinAction (quadPlus 4 (GaloisField 3 1)))) (cq.map_mem R₂ h₂)
     (R₃.map (spinAction (quadPlus 4 (GaloisField 3 1)))) (cq.map_mem R₃ h₃)
     (cq.modelAdj h₁ h₂ a₁) (cq.modelAdj h₃ h₂ a₃) ((cq.commutes_iff h₁).mpr k13)
     ⟨_, linearBlockStandardPair_map _ cq.ker_le hW⟩
-  exact exists_lin_of_map3 hC _ cq.ker_le (cq.pow3 R₂ h₂) (cq.pow3 R₃ h₃) ⟨W', hW'⟩
+  exact Q3TC.exists_lin_of_map_pow3 hC _ cq.ker_le (cq.pow3 R₂ h₂) (cq.pow3 R₃ h₃) ⟨W', hW'⟩
 
 theorem signFacts3_plus4 :
     RouteD.TWS6.SignFacts (fundamentalSubgroups .POmegaPlus
@@ -120,7 +121,7 @@ theorem star_config3 (cx : TCtx3 tY nY Ω N x)
     IsLayerMember3.of_not_commutes cx hc (hl 0) (hadj 0).1 (hadj 0).2.1
   have hlL : ∀ i, IsLayerMember3 cx (l i) := fun i =>
     IsLayerMember3.of_not_commutes cx (hl i) hc (hadj i).1.symm
-      (fun h => (hadj i).2.1 (commutes_symm h))
+      (fun h => (hadj i).2.1 (Commutes.symm h))
   obtain ⟨Rc, hRc, hcR⟩ := hcL.exists_fund
   have hex : ∀ i, ∃ R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D,
       locImg Ω x (l i) = R.map cx.d.ψ := fun i => (hlL i).exists_fund
@@ -166,7 +167,7 @@ theorem sign_config_sf3 (cx : TCtx3 tY nY Ω N x)
   have haL : IsLayerMember3 cx a := IsLayerMember3.of_not_commutes cx ha hb hab hnab
   have hbL : IsLayerMember3 cx b := IsLayerMember3.of_not_commutes cx hb hd hbd hnbd
   have hdL : IsLayerMember3 cx d := IsLayerMember3.of_not_commutes cx hd hb hbd.symm
-    (fun h => hnbd (commutes_symm h))
+    (fun h => hnbd (Commutes.symm h))
   obtain ⟨Ra, hRa, haR⟩ := haL.exists_fund
   obtain ⟨Rb, hRb, hbR⟩ := hbL.exists_fund
   obtain ⟨Rd, hRd, hdR⟩ := hdL.exists_fund
@@ -174,7 +175,7 @@ theorem sign_config_sf3 (cx : TCtx3 tY nY Ω N x)
     cx.modelAdj_of_adj3 ha hb hRa hRb haR hbR hwa hwb hab hnab hcab hna
   have hadjdb : ModelAdj (Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K) Rd Rb :=
     cx.modelAdj_of_adj3 hd hb hRd hRb hdR hbR hwd hwb hbd.symm
-      (fun h => hnbd (commutes_symm h)) hcdb hnd
+      (fun h => hnbd (Commutes.symm h)) hcdb hnd
   have hcom : Commutes Ra Rd := (cx.commutes_iff_fund ha hd hRa haR hdR).mp had
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 ha hb hW
   rw [haR, hbR] at hW'

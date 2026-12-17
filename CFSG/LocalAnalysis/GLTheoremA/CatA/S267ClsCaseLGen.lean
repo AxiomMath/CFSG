@@ -342,7 +342,7 @@ theorem glaPLayer_ne_bot_of_subBlock_supp (hp : p.Prime) (hA : ∀ a : ↥Aε, a
         glRep Aε x (glEquiv g v) := by
       intro v
       have hgx2 : g * (x : GL ι K) = x * g := Subgroup.mem_centralizer_singleton_iff.mp hgx
-      simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
+      simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_toLinearMap]
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx2]
     obtain ⟨hgJU, hgJW⟩ := preserves_of_comm_supported (glRep Aε) hp hA hpK hJ hJ' _ hgx'
     have hFU : ∀ v ∈ U, projI (glRep Aε) F v = 0 := fun v hv => by
@@ -450,13 +450,13 @@ theorem semiMap_preserves_of_semiConj (A : GL ι K) (σ : K ≃+* K) {y : GL ι 
       rintro ⟨w', hw'⟩ h0
       have h1 := congrArg Subtype.val h0
       simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, LinearMap.id_apply,
-        ZeroMemClass.coe_zero, LinearEquiv.coe_coe] at h1
+        ZeroMemClass.coe_zero, LinearEquiv.coe_toLinearMap] at h1
       exact Subtype.ext (hyW' w' hw' (sub_eq_zero.mp h1))
     obtain ⟨⟨w₁, hw₁⟩, hTw₁⟩ := (LinearMap.injective_iff_surjective.mp hTinj) ⟨w, hw⟩
     have hw₁e : w = glEquiv y w₁ - w₁ := by
       have h1 := congrArg Subtype.val hTw₁
       simp only [T, _root_.LinearMap.coe_restrict_apply, LinearMap.sub_apply, LinearMap.id_apply,
-        LinearEquiv.coe_coe] at h1
+        LinearEquiv.coe_toLinearMap] at h1
       exact h1.symm
     rw [hw₁e, map_sub, hcomm]
     obtain ⟨u, hu, w', hw', huw⟩ := Submodule.mem_sup.1

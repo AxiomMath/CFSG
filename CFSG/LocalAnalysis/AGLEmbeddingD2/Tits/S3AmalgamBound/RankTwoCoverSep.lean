@@ -52,25 +52,6 @@ theorem exists_conj_of_order_three {K : Type*} [Group K] {Q : Subgroup K} [Finit
   rw [h2]
   simp [hu']
 
-theorem map_normalizer_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (S : Subgroup G) :
-    (Subgroup.normalizer (S : Set G)).map e.toMonoidHom =
-      Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup G') : Set G') := by
-  refine le_antisymm (Subgroup.le_normalizer_map _) ?_
-  intro y hy
-  obtain ⟨x, rfl⟩ := e.surjective y
-  refine ⟨x, ?_, rfl⟩
-  show x ∈ Subgroup.normalizer (S : Set G)
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  have h1 := Subgroup.mem_normalizer_iff.1 hy (e s)
-  have e1 : e s ∈ S.map e.toMonoidHom ↔ s ∈ S :=
-    ⟨fun ⟨t, ht, hts⟩ => by rwa [← e.injective hts], fun hs => ⟨s, hs, rfl⟩⟩
-  have e2 : e x * e s * (e x)⁻¹ ∈ S.map e.toMonoidHom ↔ x * s * x⁻¹ ∈ S := by
-    rw [← map_inv, ← map_mul, ← map_mul]
-    exact ⟨fun ⟨t, ht, hts⟩ => by rwa [← e.injective hts], fun hs => ⟨_, hs, rfl⟩⟩
-  rw [← e1, ← e2]
-  exact h1
-
 theorem minimal_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {N A : Subgroup G}
     (hmin : ∀ A' : Subgroup G, N ≤ A' → A' ≤ A → A' = N ∨ A' = A) :
     ∀ A' : Subgroup G', N.map e.toMonoidHom ≤ A' → A' ≤ A.map e.toMonoidHom →
@@ -163,7 +144,7 @@ theorem not_exists_aut_of_noConj (h : BorelQuotient D n H π M) (hH : ∀ k, H k
       have : φ u = g0 * x * g0⁻¹ := hue
       rw [this]; group
   have hψB : (borel D H).map ψ.toMonoidHom = borel D H := by
-    rw [← hNU, map_normalizer_equiv ψ, hψU]
+    rw [← hNU, normalizer_map_eq_of_equiv ψ, hψU]
   obtain ⟨Q, hQ, hclass⟩ := exists_qnode h.ct h.extras
   obtain ⟨hBQi, hLQi, hneQi, hminQi⟩ := hQ i
   have hBA : borel D H ≤ (Q i).map ψ.toMonoidHom := hψB ▸ Subgroup.map_mono hBQi

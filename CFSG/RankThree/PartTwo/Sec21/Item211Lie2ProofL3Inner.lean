@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofL3
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -257,14 +258,6 @@ theorem innerOfTwoThree_unitaryPSU (hq : 2 < p ^ f) : InnerOfTwoThree (unitaryPS
 
 end Unitary
 
-theorem odd_card_of_pow_three {Z : Type*} [Group Z] [Finite Z] (h : ∀ z : Z, z ^ 3 = 1) :
-    Odd (Nat.card Z) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 Z := fun z => ⟨1, by rw [pow_one, h z]⟩
-  obtain ⟨n, hn⟩ := hp.exists_card_eq
-  rw [hn]
-  exact Odd.pow (by decide)
-
 theorem pow_three_of_mem_center_SL {X : Type*} [Group X] {K : Type} [Field K]
     (e : X ≃* SpecialLinearGroup (Fin 3) K) (z : Subgroup.center X) : z ^ 3 = 1 := by
   have hz : e z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K) := by
@@ -311,7 +304,7 @@ theorem l3Inner_SL {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) {K : T
     [Finite K] (e : X ≃* StatedSL 3 K) :
     Odd (Nat.card (Subgroup.center X)) ∧ InnerOfTwoThree X := by
   set e₁ := e.trans (Sec4.statedSLEquiv 3 K) with he₁
-  refine ⟨odd_card_of_pow_three (pow_three_of_mem_center_SL e₁), ?_⟩
+  refine ⟨QuasithinUnique.Setup.Family.odd_card_of_pow_three (pow_three_of_mem_center_SL e₁), ?_⟩
   have : Group.IsPerfect X := hX.1
   refine innerOfTwoThree_of_perfect (innerOfTwoThree_of_mulEquiv ((quotientCenterCongr e₁).trans
     (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))
@@ -320,7 +313,7 @@ theorem l3Inner_SL {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) {K : T
 theorem l3Inner_SU {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) {p f : ℕ} {K : Type}
     [Field K] (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) (e : X ≃* unitarySU p f K 3) :
     Odd (Nat.card (Subgroup.center X)) ∧ InnerOfTwoThree X := by
-  refine ⟨odd_card_of_pow_three (pow_three_of_mem_center_SU h hq e), ?_⟩
+  refine ⟨QuasithinUnique.Setup.Family.odd_card_of_pow_three (pow_three_of_mem_center_SU h hq e), ?_⟩
   have : Group.IsPerfect X := hX.1
   exact innerOfTwoThree_of_perfect (innerOfTwoThree_of_mulEquiv ((quotientCenterCongr e).trans
     (KFacts.suCenterEquiv h hq)) (innerOfTwoThree_unitaryPSU h hq))

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.B45M12.Four
 public import Certificates.Data.SmithB45MatM12Nor
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,9 +13,6 @@ open CFSG.Quasithin.H.Mathieu (actM)
 open CFSG.Quasithin.B45Mat CFSG.Quasithin.B45Mat.M12 CFSG.CharacterTheory.SteinbergBY FieldFour
 open CFSG.Monster.Code (bvec bvec_zero bvec_xor)
 open scoped Matrix
-
-theorem testBit_eq_decide (c i : ℕ) : c.testBit i = decide (c / 2 ^ i % 2 = 1) := by
-  rw [← Nat.testBit_zero, Nat.testBit_div_two_pow, Nat.zero_add]
 
 theorem testBit_bit_zero {r b : ℕ} (hb : b < 2) : (2 * r + b).testBit 0 = decide (b = 1) := by
   rw [Nat.testBit_zero, decide_eq_decide]
@@ -33,13 +32,6 @@ theorem testBit_bit_succ' {r b : ℕ} (hb : b < 2) (j : ℕ) :
     (b + 2 * r).testBit (j + 1) = r.testBit j := by
   rw [Nat.add_comm]
   exact testBit_bit_succ hb j
-
-theorem beq_mod_two (x : ℕ) : Nat.beq (x % 2) 1 = x.testBit 0 := by
-  rw [Nat.testBit_zero]
-  exact Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, decide_eq_true_eq])
-
-theorem testBit_mod_two_zero (c i : ℕ) : (c / 2 ^ i % 2).testBit 0 = c.testBit i := by
-  rw [Nat.testBit_zero, Nat.mod_mod, testBit_eq_decide]
 
 theorem eq_of_eqL : ∀ {X Y : List ℕ}, eqL X Y = true → X = Y
   | [], [], _ => rfl

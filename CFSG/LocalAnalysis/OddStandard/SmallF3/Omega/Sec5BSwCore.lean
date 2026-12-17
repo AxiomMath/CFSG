@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwC
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FTwoPart
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +20,7 @@ theorem sw_core {Λ : Type} [Group Λ] [Finite Λ] {τ : Λ →* X₀} (hτ : Sw
     ∃ c ∈ centralizer ({z} : Set Λ), CFSG.conjugate A₁ c = A₂ := by
   classical
   have hz1 : τ z ≠ 1 := sw_core_tau_ne_one hτ S
-  obtain ⟨x, o, hx', ho', hzxo, ⟨n, hn⟩, hodd⟩ := sec4F_two_part z
+  obtain ⟨x, o, hx', ho', hzxo, ⟨n, hn⟩, hodd⟩ := exists_two_part z
   have ho_eq : o = 1 := by
     by_contra ho1
     exact sw_core_noninvol hτ hone hx hO S ho' hodd ho1

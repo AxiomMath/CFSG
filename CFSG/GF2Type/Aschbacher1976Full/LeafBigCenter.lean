@@ -6,6 +6,8 @@ import CFSG.Dihedral.DisconnectedInvolutionGraph.CyclicRootTI
 public import CFSG.GF2Type.Aschbacher1976Common.CyclicTICommute
 public import CFSG.GF2Type.Aschbacher1976Common.CyclicTIWeakClosure
 public import CFSG.GF2Type.Aschbacher1976HigherCenter.PowFourCentralizes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,12 +51,12 @@ theorem false_of_bigCenter_of_four_three {z : G} (hz2 : orderOf z = 2)
     have hle : conjugate (zpowers x) g ≤ Y := hmono.trans hYg'.le
     exact CFSG.DisconnectedInvolutionGraph.Helpers.cyclic_overgroup_equal_card_subgroups Y
       (conjugate (zpowers x) g) (zpowers x) hle (zpowers_le.mpr hxY)
-      (card_conjugate_eq (zpowers x) g)
+      (LocalAnalysis.GorensteinLyons.card_conjugate_wc (zpowers x) g)
   have hk : g⁻¹ * x * g ∈ conjugate Y g := inv_mul_mul_mem_conjugate hxY
   have hkH : g⁻¹ * x * g ∈ Hz z := hgH (inv_mul_mul_mem_conjugate (mem_zpowers x))
   have hkN : g⁻¹ * x * g ∈ normalizer (Y : Set G) := hHN hkH
   have hkord : orderOf (g⁻¹ * x * g) = 4 := by
-    have h := orderOf_conj_eq g⁻¹ x
+    have h := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ x
     rw [inv_inv] at h
     rw [h, hx4]
   have hk2 : (g⁻¹ * x * g) ^ 2 ≠ 1 := by
@@ -68,22 +70,22 @@ theorem false_of_bigCenter_of_four_three {z : G} (hz2 : orderOf z = 2)
     intro h
     apply hYg
     calc conjugate Y g = conjugate (conjugate Y g⁻¹) g := by rw [h]
-      _ = conjugate Y (g⁻¹ * g) := conjugate_conjugate Y g⁻¹ g
+      _ = conjugate Y (g⁻¹ * g) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul Y g⁻¹ g
       _ = Y := by
         rw [inv_mul_cancel]
-        exact conjugate_one_eq Y
+        exact OddStandard.SmallF3.Omega.sec5b517_conjugate_one Y
   have hTIB : Y ⊓ conjugate Y g⁻¹ = ⊥ := (hTI g⁻¹).resolve_left hBne
   obtain ⟨y₀, hy₀⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥Y)
   have hyo : orderOf (y₀ : G) = Nat.card Y := by
     rw [Subgroup.orderOf_coe, hy₀]
   obtain ⟨b, hbdef⟩ : ∃ b : G, b = g * (y₀ : G) * g⁻¹ := ⟨_, rfl⟩
   have hb : b ∈ conjugate Y g⁻¹ := by
-    rw [mem_conjugate_iff_conj_mem, inv_inv, hbdef]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv, hbdef]
     have e : g⁻¹ * (g * (y₀ : G) * g⁻¹) * g = y₀ := by group
     rw [e]
     exact y₀.2
   have hbo : orderOf b = Nat.card Y := by
-    rw [hbdef, orderOf_conj_eq, hyo]
+    rw [hbdef, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hyo]
   have hb4 : b ^ 4 ≠ 1 := by
     intro h
     have hd := orderOf_dvd_of_pow_eq_one h
@@ -104,12 +106,12 @@ theorem false_of_bigCenter_of_four_three {z : G} (hz2 : orderOf z = 2)
       (le_sup_right : Fz z ≤ (conjugate Y g⁻¹ ⊔ Fz z : Subgroup G)) (hPF hp)
     have hle2 : conjugate Y (g⁻¹ * p) ≤ (conjugate Y g⁻¹ ⊔ Fz z : Subgroup G) := by
       intro c hc
-      rw [← conjugate_conjugate, mem_conjugate_iff_conj_mem] at hc
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hc
       have h1 := mul_mem (mul_mem (inv_mem hpS) (hle1 hc)) hpS
       have h2 : p⁻¹ * (p * c * p⁻¹) * p = c := by group
       rwa [h2] at h1
     have hc : p⁻¹ * b * p ∈ conjugate Y (g⁻¹ * p) := by
-      rw [← conjugate_conjugate, mem_conjugate_iff_conj_mem]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : p * (p⁻¹ * b * p) * p⁻¹ = b := by group
       rw [e]
       exact hb

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecA15Fix
 public import CFSG.Quasithin.Vol2.Ch11SecA15Kill
 public import CFSG.Quasithin.Vol2.Ch11SecA15Z1b
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -14,14 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_le {K : Subgroup G} {x : G} (h1 : ∀ k ∈ K, x * k * x⁻¹ ∈ K)
-    (h2 : ∀ k ∈ K, x⁻¹ * k * x⁻¹⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h1 k, fun hk => ?_⟩
-  have := h2 _ hk
-  simpa [mul_assoc] using this
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G}
 
@@ -76,10 +72,10 @@ theorem mem_pCoreOf_LT_of_conj (h : Hyp11 G T L I n) {c : G} (hcT : c ∈ T)
           rw [e]
           exact Subgroup.inv_mem _ ha
       intro l hl
-      exact mem_normalizer_of_conj_le (hconj l hl) (hconj l⁻¹ (L.inv_mem hl))
+      exact keyRR_mem_normalizer_of (hconj l hl) (hconj l⁻¹ (L.inv_mem hl))
     ·
       intro t ht
-      refine mem_normalizer_sup (mem_normalizer_of_conj_le ?_ ?_)
+      refine mem_normalizer_sup_of (keyRR_mem_normalizer_of ?_ ?_)
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L (h.normal ht))
       · rintro d ⟨hdT, hd⟩
         refine ⟨T.mul_mem (T.mul_mem ht hdT) (T.inv_mem ht), fun l hl => ?_⟩
@@ -143,7 +139,7 @@ theorem conjV_ROf_props (h : Hyp11 G T L I n) (hU : IsVi T L I n 1 V₁) {r : G}
     rw [this, hrk]
     simp
   · rw [← inf_centralizer_subgroupOf, conjV_mem_stabW_iff inf_le_left hrV]
-    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hrV, mem_normalizer_centralizer hrL⟩
+    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hrV, mem_normalizer_centralizer_of_mem_normalizer hrL⟩
   · intro x hx
     obtain ⟨l, hl, hlV, rfl⟩ := mem_autOn_iff.mp hx
     rw [hconj hlV]
@@ -245,7 +241,7 @@ theorem lOf_inf_le_normalizer_ROf (hFc : Facts15c) (hG2 : FactG2DerivedOrder)
     L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (ROf T L V₁ : Set G) := by
   rw [ROf_eq_sup hFc hG2 h1102 h hU hk]
   intro x hx
-  exact mem_normalizer_sup (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
+  exact mem_normalizer_sup_of (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
       (T_le_normalizer_lOf (T := L ⊓ Subgroup.normalizer (V₁ : Set G))
         (inf_le_left.trans Subgroup.le_normalizer) inf_le_right hx))
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _

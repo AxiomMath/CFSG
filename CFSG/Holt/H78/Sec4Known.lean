@@ -5,6 +5,9 @@ import CFSG.Holt.H78.AltModelSylow
 import CFSG.Holt.H78.SEModelFive
 import CFSG.Holt.H78.DataSylow
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,10 +63,6 @@ theorem exists_surjective_map_of_isSolvable_ker {G G' : Type*} [Group G] [Group 
   obtain ⟨x, rfl⟩ := hψ n
   exact ⟨g x, MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ x⟩
 
-private theorem relIndex_ne_zero_of_finite' {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem exists_surjective_inf_of_relIndex_le_two {G : Type*} [Group G] [Finite G]
     {P Q L : Subgroup G} (hLQ : L ≤ Q) (hPQ : P.relIndex Q ≤ 2) {ψ : L →* N}
     (hψ : Function.Surjective ψ) (hN : ∃ a b : N, a * b ≠ b * a) :
@@ -90,16 +89,6 @@ theorem exists_surjective_inf_of_relIndex_le_two {G : Type*} [Group G] [Finite G
   refine ⟨ψ.comp (Subgroup.inclusion inf_le_left), fun n => ?_⟩
   obtain ⟨x, hx, rfl⟩ : n ∈ I := hI ▸ Subgroup.mem_top n
   exact ⟨⟨x, x.2, hx⟩, rfl⟩
-
-theorem eq_bot_or_eq_of_le_of_isSimpleGroup {G : Type*} [Group G] {P M : Subgroup G}
-    [IsSimpleGroup P] (hMP : M ≤ P) (hM : ∀ p ∈ P, ∀ x ∈ M, p * x * p⁻¹ ∈ M) :
-    M = ⊥ ∨ M = P := by
-  have : (M.subgroupOf P).Normal := ⟨fun x hx p => hM p p.2 x hx⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M.subgroupOf P) with h | h
-  · left
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact disjoint_iff.mp (h.mono_right le_rfl) |>.symm ▸ (inf_eq_left.mpr hMP).symm
-  · exact Or.inr (le_antisymm hMP (Subgroup.subgroupOf_eq_top.mp h))
 
 omit [IsSimpleGroup N] in
 theorem nonempty_mulEquiv_of_surjective_of_ne_comm {A : Type*} [Group A] [IsSimpleGroup A]
@@ -300,16 +289,6 @@ end Factors
 
 section AFL
 
-private theorem isSolvable_of_card_le_two {Q : Type*} [Group Q] [Finite Q]
-    (h : Nat.card Q ≤ 2) : Group.IsSolvable Q := by
-  have h0 : 0 < Nat.card Q := Nat.card_pos
-  interval_cases hQ : Nat.card Q
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.mp hQ).1
-    exact Group.isSolvable_of_comm fun a b => Subsingleton.elim _ _
-  · have : Fact (Nat.card Q).Prime := ⟨hQ ▸ Nat.prime_two⟩
-    have : IsCyclic Q := isCyclic_of_prime_card rfl
-    exact Group.isSolvable_of_comm fun a b => IsCyclic.commGroup.mul_comm a b
-
 theorem closure_preimage_eq_subgroupOf {G : Type*} [Group G] {H : Subgroup G} {s : Set G}
     (hs : s ⊆ H) : Subgroup.closure ((↑) ⁻¹' s : Set H) = (Subgroup.closure s).subgroupOf H := by
   have hs' : s ⊆ Set.range (Subtype.val : H → G) := by
@@ -400,7 +379,7 @@ theorem HoltData.exists_mulEquiv_alternatingGroup (D : HoltData G Ω) (α β : �
       alternatingGroup.isSimpleGroup (by rwa [Nat.card_eq_fintype_card, Fintype.card_fin])
     have : IsSimpleGroup (pairProducts (D.ρ i).range (D.coord α i) (D.coord β i)) :=
       φ.isSimpleGroup
-    rcases eq_bot_or_eq_of_le_of_isSimpleGroup hMP hMn with hM | hM
+    rcases fu_eq_bot_or_eq hMP hMn with hM | hM
     · exfalso
       refine not_subsingleton_of_ne_comm hN ⟨fun a b => ?_⟩
       have h1 : ∀ x : M, x = 1 := fun x => Subtype.ext (Subgroup.mem_bot.mp (hM ▸ x.2))

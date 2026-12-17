@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxKa
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,19 +33,17 @@ abbrev Vbar : Type := OddBar h.V
 
 noncomputable abbrev psi : ↥h.V →* Vbar h := QuotientGroup.mk' (pPrimeCore 2 ↥h.V)
 
-theorem a_sq : h.a * h.a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
-
-theorem a_inv : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (a_sq h)
+theorem a_inv : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (Six.a_mul_a_self h)
 
 theorem psi_eq_one_iff (v : ↥h.V) : psi h v = 1 ↔ (v : H) ∈ oddCoreIn h.V := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact (mem_map_iff_mem h.V.subtype_injective).symm
 
 theorem conjA_mem_Ka {k : H} (hk : k ∈ h.K) : h.a⁻¹ * k * h.a ∈ conjugate h.K h.a :=
-  conj_mem_conjugate hk h.a
+  LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hk h.a
 
 theorem conjA_mem_K {k : H} (hk : k ∈ conjugate h.K h.a) : h.a⁻¹ * k * h.a ∈ h.K := by
-  have h1 := mem_conjugate_iff.mp hk
+  have h1 := SolAltLit.mem_conjugate_iff_conj.mp hk
   rw [a_inv] at h1 ⊢
   exact h1
 
@@ -114,7 +114,7 @@ theorem mem_center_of_comm {c : Vbar h}
   rw [mem_center_iff]
   intro g
   obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥h.V) g
-  obtain ⟨k, hk, w, hw, hkw⟩ := IdxKa.exists_mul_of_mem_sup (KaN h) (mem_sup_of_V h v.2)
+  obtain ⟨k, hk, w, hw, hkw⟩ := linodd_mem_sup_decomp (KaN h) (mem_sup_of_V h v.2)
   have e : v = ⟨k, h.K_le_V hk⟩ * ⟨w, h.conjugate_K_le_V hw⟩ := Subtype.ext hkw.symm
   rw [e, map_mul]
   rw [mul_assoc, ← h2 w hw, ← mul_assoc, ← h1 k hk, mul_assoc]
@@ -122,7 +122,7 @@ theorem mem_center_of_comm {c : Vbar h}
 include hKa in
 theorem exists_delta_mul_center (v : ↥h.V) (hv : h.a⁻¹ * (v : H) * h.a = v) :
     ∃ k : ↥h.K, ∃ c ∈ center (Vbar h), psi h v = delta h hKa k * c := by
-  obtain ⟨k, hk, w, hw, hkw⟩ := IdxKa.exists_mul_of_mem_sup (KaN h) (mem_sup_of_V h v.2)
+  obtain ⟨k, hk, w, hw, hkw⟩ := linodd_mem_sup_decomp (KaN h) (mem_sup_of_V h v.2)
   have hka : h.a⁻¹ * k * h.a ∈ conjugate h.K h.a := conjA_mem_Ka h hk
   have hwa : h.a⁻¹ * w * h.a ∈ h.K := conjA_mem_K h hw
   set u := psi h ⟨k, h.K_le_V hk⟩ with hu
@@ -166,7 +166,7 @@ theorem a_mem_normalizer_V : h.a ∈ normalizer (h.V : Set H) :=
   OddQuot.le_normalizer_layerIn h.W h.a_mem_normalizer
 
 theorem a_mem_normalizer_O : h.a ∈ normalizer ((oddCoreIn h.V : Subgroup H) : Set H) :=
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ (a_mem_normalizer_V h)
+  normalizer_le_normalizer_map_characteristic _ _ (a_mem_normalizer_V h)
 
 theorem conjA_mem_V {v : H} (hv : v ∈ h.V) : h.a⁻¹ * v * h.a ∈ h.V := by
   have := (mem_normalizer_iff.mp (inv_mem (a_mem_normalizer_V h)) v).mp hv
@@ -203,7 +203,7 @@ theorem sigmaBar_sigmaBar (y : Vbar h) : sigmaBar h (sigmaBar h y) = y := by
   apply Subtype.ext
   rw [coe_sigmaV, coe_sigmaV, a_inv h]
   calc h.a * (h.a * (v : H) * h.a) * h.a = (h.a * h.a) * v * (h.a * h.a) := by group
-    _ = v := by rw [a_sq h]; group
+    _ = v := by rw [Six.a_mul_a_self h]; group
 
 theorem sigmaBar_K {k : H} (hk : k ∈ h.K) : sigmaBar h (psi h ⟨k, h.K_le_V hk⟩) =
     psi h ⟨h.a⁻¹ * k * h.a, h.conjugate_K_le_V (conjA_mem_Ka h hk)⟩ := rfl
@@ -216,7 +216,7 @@ theorem psi_Ka_eq {w : H} (hw : w ∈ conjugate h.K h.a) : psi h ⟨w, h.conjuga
   rw [coe_sigmaV]
   show w = h.a⁻¹ * (h.a⁻¹ * w * h.a) * h.a
   rw [a_inv h]
-  calc w = (h.a * h.a) * w * (h.a * h.a) := by rw [a_sq h]; group
+  calc w = (h.a * h.a) * w * (h.a * h.a) := by rw [Six.a_mul_a_self h]; group
     _ = h.a * (h.a * w * h.a) * h.a := by group
 
 theorem delta_eq (k : ↥h.K) : delta h hKa k =

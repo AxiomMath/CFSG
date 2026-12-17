@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3T326PM
 public import CFSG.Quasithin.Background.RonanF918Five
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -126,17 +127,6 @@ attribute [local instance] CFSG.Quasithin.commGroupOfFact
 variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
   [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
 
-theorem center_eq_bot_of_simple_perfect {X : Type} [Group X] [IsSimpleGroup X]
-    (hp : Group.IsPerfect X) : Subgroup.center X = ⊥ := by
-  rcases (inferInstance : (Subgroup.center X).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have h1 : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top X).mpr h
-    have h2 : commutator X = ⊤ := hp.commutator_eq_top
-    rw [h1] at h2
-    have : Nontrivial X := IsSimpleGroup.toNontrivial
-    exact bot_ne_top h2
-
 omit [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] in
 theorem ker_toAutI_le_pCore (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H)
     (hS : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K)) (hne : autIH V₁ I H K ≠ ⊥) :
@@ -195,7 +185,7 @@ theorem ker_K₀_le_pCore (h : HypF918 T V L V₁ Vp H K)
     have := (five_prelim h hH hK hIU hnt hA37 hA38).1
     exact CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types this
   have hperf := F918Fine4Pf.isPerfect_autIH h I
-  have hcen : Subgroup.center ↥(autIH V₁ I H K) = ⊥ := center_eq_bot_of_simple_perfect hperf
+  have hcen : Subgroup.center ↥(autIH V₁ I H K) = ⊥ := ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
   obtain ⟨a, ha, b, hb, p, hp, hn⟩ := exists_mul_of_mem_sup (hKH.trans hPH) (hKtH.trans hPH) hcomm n
     (hK₀ ▸ hnK)
   subst hn

@@ -51,11 +51,6 @@ theorem MatP_powK (A : Nat) : ∀ e : Nat, MatP 22 (powK A e) = MatP 22 A ^ e
     have : powK A (e + 1) = mulV (powK A e) A := rfl
     rw [this, MatP_mulV, MatP_powK A e, pow_succ]
 
-theorem MatP_xor (A B : Nat) : MatP 22 (A ^^^ B) = MatP 22 A + MatP 22 B := by
-  ext i j
-  rw [Matrix.add_apply, MatP_apply22, MatP_apply22, MatP_apply22, Nat.testBit_xor]
-  cases A.testBit (22 * i.val + j.val) <;> cases B.testBit (22 * i.val + j.val) <;> decide
-
 theorem MatP_zero : MatP 22 0 = 0 := by
   ext i j
   rw [MatP_apply22]

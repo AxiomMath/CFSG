@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofAlt
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA9
 import CFSG.RankThree.PartTwo.Sec4.Item413A9
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,15 +29,15 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo Equiv Equiv.Perm Item434AltPerm 
 
 theorem lv_spec : ∀ k : Fin 4, lineIdx (vecPerm 9 (lv k)) = k ∧
     lineIdx (vecPerm 9 (lv k) ^ 2) = k ∧ (vecPerm 9 (lv k) ^ 2) ^ 2 = vecPerm 9 (lv k) ∧
-    (vecPerm 9 (lv k)).support.card = 9 ∧
+    (vecPerm 9 (lv k)).supportFinset.card = 9 ∧
     vecPerm 9 (lv k) = c1 9 * c2 9 ^ (lv k 1).val * c3 9 ^ (lv k 2).val := by
   decide +kernel
 
-theorem fpf_cases : ∀ v : Fin 3 → ZMod 3, (vecPerm 9 v).support.card = 9 →
+theorem fpf_cases : ∀ v : Fin 3 → ZMod 3, (vecPerm 9 v).supportFinset.card = 9 →
     ∃ k : Fin 4, vecPerm 9 v = vecPerm 9 (lv k) ∨ vecPerm 9 v = vecPerm 9 (lv k) ^ 2 := by
   decide +kernel
 
-theorem threeCycle_cases9 : ∀ v : Fin 3 → ZMod 3, (vecPerm 9 v).support.card = 3 →
+theorem threeCycle_cases9 : ∀ v : Fin 3 → ZMod 3, (vecPerm 9 v).supportFinset.card = 3 →
     ∃ i : Fin 6, vecPerm 9 v = t6 i := by
   decide +kernel
 
@@ -46,8 +47,8 @@ theorem fixing_cases : ∀ i j k : Fin 6,
       (t6 i = (c1 9)⁻¹ ∧ t6 j = (c2 9)⁻¹ ∧ t6 k = (c3 9)⁻¹) := by
   decide +kernel
 
-theorem gens_spec : (c1 9).support.card = 3 ∧ (c2 9).support.card = 3 ∧
-    (c3 9).support.card = 3 ∧ sign tInv9 = -1 ∧
+theorem gens_spec : (c1 9).supportFinset.card = 3 ∧ (c2 9).supportFinset.card = 3 ∧
+    (c3 9).supportFinset.card = 3 ∧ sign tInv9 = -1 ∧
     tInv9 * (c1 9)⁻¹ * tInv9⁻¹ = c1 9 ∧ tInv9 * (c2 9)⁻¹ * tInv9⁻¹ = c2 9 ∧
     tInv9 * (c3 9)⁻¹ * tInv9⁻¹ = c3 9 ∧
     sign ha9 = 1 ∧ ha9 * c1 9 * ha9⁻¹ = c2 9 ∧ ha9 * c2 9 * ha9⁻¹ = c1 9 ∧
@@ -162,19 +163,19 @@ theorem conj_vtx {g : alternatingGroup (Fin 9)}
       (g : Perm (Fin 9)) * vecPerm 9 (lv k) * (g : Perm (Fin 9))⁻¹ = vecPerm 9 (lv j) ^ 2 := by
   obtain ⟨v, hv⟩ := (mem_A0 wFacts_nine.toA0Facts).mp
     (conj_mem_A0 hN (vecPerm_mem_A0 wFacts_nine.toA0Facts (lv k)))
-  have hcard : (vecPerm 9 v).support.card = 9 := by
-    rw [hv, card_support_conj]
+  have hcard : (vecPerm 9 v).supportFinset.card = 9 := by
+    rw [hv, card_supportFinset_conj]
     exact (lv_spec k).2.2.2.1
   obtain ⟨j, hj⟩ := fpf_cases v hcard
   exact ⟨j, hv ▸ hj⟩
 
 theorem conj_three {g : alternatingGroup (Fin 9)}
     (hN : g ∈ Subgroup.normalizer (A0A : Set (alternatingGroup (Fin 9)))) {c : Perm (Fin 9)}
-    (hc : c ∈ A0 9) (h3 : c.support.card = 3) :
+    (hc : c ∈ A0 9) (h3 : c.supportFinset.card = 3) :
     ∃ i : Fin 6, (g : Perm (Fin 9)) * c * (g : Perm (Fin 9))⁻¹ = t6 i := by
   obtain ⟨v, hv⟩ := (mem_A0 wFacts_nine.toA0Facts).mp (conj_mem_A0 hN hc)
-  have hcard : (vecPerm 9 v).support.card = 3 := by
-    rw [hv, card_support_conj]
+  have hcard : (vecPerm 9 v).supportFinset.card = 3 := by
+    rw [hv, card_supportFinset_conj]
     exact h3
   obtain ⟨i, hi⟩ := threeCycle_cases9 v hcard
   exact ⟨i, hv ▸ hi⟩
@@ -360,7 +361,7 @@ theorem linePerm_surjective : Function.Surjective linePerm := by
     ext k
     rw [linePerm_apply]
     exact congrArg Fin.val (gens_spec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 k)
-  have htop := closure_cycle_adjacent_swap (isCycle_finRotate (n := 2)) support_finRotate
+  have htop := closure_cycle_adjacent_swap (isCycle_finRotate (n := 2)) supportFinset_finRotate
     (0 : Fin 4)
   have h01 : finRotate 4 (0 : Fin 4) = 1 := by decide
   rw [h01] at htop
@@ -379,7 +380,7 @@ theorem linePerm_surjective : Function.Surjective linePerm := by
 theorem nonempty_autIn_alt9 {D : Subgroup (alternatingGroup (Fin 9))}
     (hD : CFSG.Assembly.IsElemAbelian 3 D) (h27 : Nat.card D = 27) :
     Nonempty (autIn ⊤ D ≃* Perm (Fin 4)) := by
-  have hD'e := isElemAbelian_map' (alternatingGroup (Fin 9)).subtype hD
+  have hD'e := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map (alternatingGroup (Fin 9)).subtype hD
   have hD'27 : Nat.card (D.map (alternatingGroup (Fin 9)).subtype) = 27 := by
     rw [Subgroup.card_map_of_injective (alternatingGroup (Fin 9)).subtype_injective, h27]
   obtain ⟨g, hg⟩ := exists_eq_map_conj_A0 wFacts_nine factorization_nine ⟨hD'e.1, hD'e.2⟩ hD'27
@@ -402,7 +403,7 @@ theorem nonempty_autIn_alt9 {D : Subgroup (alternatingGroup (Fin 9))}
 theorem card_le_27 {D : Subgroup (alternatingGroup (Fin 9))}
     (hD : CFSG.Assembly.IsElemAbelian 3 D) : Nat.card D ≤ 27 := by
   set f := (alternatingGroup (Fin 9)).subtype
-  have hDe := isElemAbelian_map' f hD
+  have hDe := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map f hD
   have hcomm : ∀ x ∈ D.map f, ∀ y ∈ D.map f, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hle := Sec4.card_pow_three_le_of_faithful (Set.univ : Set (Fin 9)).ncard (D.map f)
@@ -414,14 +415,6 @@ theorem card_le_27 {D : Subgroup (alternatingGroup (Fin 9))}
   have h1 : 28 ^ 3 ≤ Nat.card D ^ 3 := Nat.pow_le_pow_left (by omega) 3
   have h2 : (3 : ℕ) ^ 9 < 28 ^ 3 := by norm_num
   omega
-
-theorem le_center_of_map_conj_eq_bot' {X : Type*} [Group X] {T : Subgroup X}
-    (h : T.map (MulAut.conj : X →* MulAut X) = ⊥) : T ≤ Subgroup.center X := by
-  intro t ht
-  rw [← ker_conj_eq_center, MonoidHom.mem_ker]
-  have : MulAut.conj t ∈ T.map (MulAut.conj : X →* MulAut X) := ⟨t, ht, rfl⟩
-  rw [h, Subgroup.mem_bot] at this
-  exact this
 
 theorem k417OutA9_holds : Res417Three.K417OutA9 := by
   intro D hD
@@ -469,7 +462,7 @@ theorem k417OutA9_holds : Res417Three.K417OutA9 := by
     intro t ht
     rw [Subgroup.mem_centralizer_iff]
     intro f _
-    exact (Subgroup.mem_center_iff.mp (le_center_of_map_conj_eq_bot' hQ ht) f)
+    exact (Subgroup.mem_center_iff.mp (Res417Three.le_center_of_map_conj_eq_bot hQ ht) f)
   · have h27 : Nat.card D = 27 := by rw [hk]; norm_num
     exact ⟨h27, nonempty_autIn_alt9 hDe h27⟩
 

@@ -25,13 +25,10 @@ theorem conj_mem_Csub (hS : Setting L z) (hD : LocalData L U T0)
     _ = n * ((n⁻¹ * u * n) * c) * n⁻¹ := by rw [this]
     _ = u * (n * c * n⁻¹) := by group
 
-theorem z_mem_Csub (hS : Setting L z) (hD : LocalData L U T0) : z ∈ Csub U z :=
-  V_le_Csub hS hD z_mem_V
-
 theorem mem_normalizer_of_conj_mem [Finite G] (hW : WeakData U z Y) {g : G}
     (hg : ∀ y ∈ Y, g * y * g⁻¹ ∈ Csub U z) : g ∈ normalizer (Y : Set G) := by
   have hmem : ∀ a ∈ conjSub g Y, ∃ y ∈ Y, a = g * y * g⁻¹ := fun a ha =>
-    ⟨g⁻¹ * a * g, mem_conjSub_iff.1 ha, by group⟩
+    ⟨g⁻¹ * a * g, mem_conjSub.1 ha, by group⟩
   have hA : conjSub g Y = Y := by
     apply hW.unique_Y
     · intro a ha
@@ -56,7 +53,7 @@ theorem mem_normalizer_of_conj_mem [Finite G] (hW : WeakData U z Y) {g : G}
     rwa [hA] at this
   · intro hx
     rw [← hA] at hx
-    have := mem_conjSub_iff.1 hx
+    have := mem_conjSub.1 hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 theorem N_le_M [Finite G] (hS : Setting L z) (hD : LocalData L U T0)

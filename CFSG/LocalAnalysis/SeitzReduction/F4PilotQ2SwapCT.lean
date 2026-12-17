@@ -371,7 +371,7 @@ theorem exists_swapFactors_of_coherent_F4_two {t : G} (hw : F4Work L K t 1)
     have hu1 : (u : adjointGroup .F4 K) ∈
         CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {1} := by
       rw [CFSG.LieType.CurtisTits.levi_singleton]
-      exact mem_sup_left u.2
+      exact Subgroup.mem_sup_left u.2
     have h10 : (1 : Fin (Tag.rank .F4)) ≠ 0 := by decide
     refine ⟨⟨{1}, hcard 1⟩, ⟨u, hu1⟩, fun h => hu ?_⟩
     have h1 : q2SwapFamily e P P' hc ⟨{1}, hcard 1⟩ ⟨u, hu1⟩ = 1 := congrArg Subtype.val h
@@ -448,7 +448,7 @@ theorem exists_swapFactors_of_coherent_F4_two {t : G} (hw : F4Work L K t 1)
   have hQ : CFSG.Open.IsQuasisimple (adjointGroup .F4 K) :=
     ⟨(Adjoint.isQuasisimple_f4 K).1.commutator_eq_top, (Adjoint.isQuasisimple_f4 K).2.1⟩
   have hq : CFSG.Open.IsQuasisimple ψ.range :=
-    isQuasisimple_open_of_mulEquiv (MonoidHom.ofInjective hinjψ) hQ
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (MonoidHom.ofInjective hinjψ) hQ
   have h₁₂ : ψ.range.map (MulAut.conj t).toMonoidHom ≤ centralizer (ψ.range : Set G) := by
     rintro _ ⟨_, ⟨y, rfl⟩, rfl⟩
     rw [mem_centralizer_iff]

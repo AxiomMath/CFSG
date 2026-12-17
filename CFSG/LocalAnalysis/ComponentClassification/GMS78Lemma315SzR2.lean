@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -138,13 +142,13 @@ theorem exists_pow_conj_eq_gmsA {b b' : G} (hb : b ∈ gmsA L T) (hb' : b' ∈ g
   obtain ⟨k, hk⟩ := hS.torus.trans b hb b' hb' hb1 hb'1
   refine ⟨k, ?_⟩
   rw [inv_pow_conj_eq hS.mem_normalizer_gmsW hS.torus.mem_normalizer_gmsW hS.conj_eq k b
-    (mem_sup_left (mem_inf.mp hb).1), hk]
+    (Subgroup.mem_sup_left (mem_inf.mp hb).1), hk]
 
 theorem commutator_mul {t : G}
     (ht : t ∈ T ⊓ centralizer (L : Set G)) {r r' : G} (hr : r ∈ R) (hr' : r' ∈ R) :
     r * r' * t * (r * r')⁻¹ * t⁻¹ = r * t * r⁻¹ * t⁻¹ * (r' * t * r'⁻¹ * t⁻¹) := by
   obtain ⟨-, hVel, -, -, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
-  have htV : t ∈ gmsV L T := mem_sup_right ht
+  have htV : t ∈ gmsV L T := Subgroup.mem_sup_right ht
   have hc : r * t * r⁻¹ * t⁻¹ ∈ gmsA L T := conj_mul_inv_mem (hS.isR.le_gmsTrans hr) htV
   have hc' : r' * t * r'⁻¹ * t⁻¹ ∈ gmsA L T := conj_mul_inv_mem (hS.isR.le_gmsTrans hr') htV
   have hrc' : r * (r' * t * r'⁻¹ * t⁻¹) * r⁻¹ = r' * t * r'⁻¹ * t⁻¹ := by
@@ -152,7 +156,7 @@ theorem commutator_mul {t : G}
     group
   have hcomm : r' * t * r'⁻¹ * t⁻¹ * (r * t * r⁻¹ * t⁻¹) =
       r * t * r⁻¹ * t⁻¹ * (r' * t * r'⁻¹ * t⁻¹) :=
-    congrArg Subtype.val (hVel.1.is_comm.comm ⟨_, mem_sup_left hc'⟩ ⟨_, mem_sup_left hc⟩)
+    congrArg Subtype.val (hVel.1.is_comm.comm ⟨_, Subgroup.mem_sup_left hc'⟩ ⟨_, Subgroup.mem_sup_left hc⟩)
   calc r * r' * t * (r * r')⁻¹ * t⁻¹ =
       r * (r' * t * r'⁻¹ * t⁻¹) * r⁻¹ * (r * t * r⁻¹ * t⁻¹) := by group
     _ = r * t * r⁻¹ * t⁻¹ * (r' * t * r'⁻¹ * t⁻¹) := by rw [hrc', hcomm]
@@ -175,7 +179,7 @@ theorem commutator_eq_one_iff
     (hR₂ : IsR₂ L T R R₂ d) {t : G} (ht : t ∈ T ⊓ centralizer (L : Set G)) (ht1 : t ≠ 1)
     {r : G} (hr : r ∈ R₂) : r * t * r⁻¹ * t⁻¹ = 1 ↔ r ∈ gmsA L T := by
   obtain ⟨-, hVel, -, -, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
-  have htV : t ∈ gmsV L T := mem_sup_right ht
+  have htV : t ∈ gmsV L T := Subgroup.mem_sup_right ht
   constructor
   · intro h1
     by_contra hrA
@@ -190,7 +194,7 @@ theorem commutator_eq_one_iff
     exact ht1 ht'
   · intro hrA
     have hc : r * t = t * r :=
-      congrArg Subtype.val (hVel.1.is_comm.comm ⟨r, mem_sup_left hrA⟩ ⟨t, htV⟩)
+      congrArg Subtype.val (hVel.1.is_comm.comm ⟨r, Subgroup.mem_sup_left hrA⟩ ⟨t, htV⟩)
     rw [hc]
     group
 
@@ -205,7 +209,7 @@ theorem commute_of_isR₂
     (fun r => r * t * r⁻¹ * t⁻¹) (fun u hu b hb => ?_) hA₁sq
     (fun u hu => hS.sq_mem_gmsA_of_mem_R h34 hX (hR₂.le_R hu)) hR₂.mem_normalizer
     (fun b hb b' hb' hb1 hb'1 => hS.exists_pow_conj_eq_gmsA hb hb' hb1 hb'1)
-    (fun u hu => conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R hu)) (mem_sup_right ht))
+    (fun u hu => conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R hu)) (Subgroup.mem_sup_right ht))
     (fun u hu u' hu' => hS.commutator_mul ht (hR₂.le_R hu) (hR₂.le_R hu'))
     (fun u hu => hS.commutator_eq_one_iff hR₂ ht ht1' hu)
     (fun k u _ => hS.commutator_conj_pow ht k u) r hr r' hr'
@@ -224,14 +228,14 @@ theorem exists_mem_R_not_mem_T :
   obtain ⟨r, hr, hrQ⟩ := hS.isR.exists_conj_eq hS.facts hS.sec3 hS.trans hQ
   refine ⟨r, hr, fun hrT => hQT ?_⟩
   rw [← hrQ, (rightConjugate_eq_self_iff _ _).mpr]
-  exact inv_mem (le_normalizer_of_conj_mem (fun _ ht _ hp => hS.sec3.conj_mem_T₀ ht hp) hrT)
+  exact inv_mem (le_normalizer_of_conj (fun _ ht _ hp => hS.sec3.conj_mem_T₀ ht hp) hrT)
 
 theorem exists_mem_isR₂_not_mem_gmsA
     (hR₂ : IsR₂ L T R R₂ d) : ∃ r ∈ R₂, r ∉ gmsA L T := by
   obtain ⟨z, hz, hzT⟩ := hS.exists_mem_R_not_mem_T
   have hz' : z ∈ R₂ ⊔ T := by rw [sup_comm, hR₂.sup_eq]; exact hz
   obtain ⟨r, hr, t, ht, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hR₂.le_R.trans hS.le_normalizer_T) hz'
+    gmh_exists_mul_of_mem_sup (hR₂.le_R.trans hS.le_normalizer_T) hz'
   exact ⟨r, hr, fun hrA => hzT (mul_mem (gmsA_le_T hrA) ht)⟩
 
 theorem exists_commutator_eq
@@ -241,7 +245,7 @@ theorem exists_commutator_eq
   · exact ⟨1, one_mem _, by rw [hb1]; group⟩
   obtain ⟨r₀, hr₀, hr₀A⟩ := hS.exists_mem_isR₂_not_mem_gmsA hR₂
   have hb₀ : r₀ * t * r₀⁻¹ * t⁻¹ ∈ gmsA L T :=
-    conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R hr₀)) (mem_sup_right ht)
+    conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R hr₀)) (Subgroup.mem_sup_right ht)
   have hb₀1 : r₀ * t * r₀⁻¹ * t⁻¹ ≠ 1 := fun h =>
     hr₀A ((hS.commutator_eq_one_iff hR₂ ht ht1 hr₀).mp h)
   obtain ⟨k, hk⟩ := hS.exists_pow_conj_eq_gmsA hb₀ hb hb₀1 hb1
@@ -256,7 +260,7 @@ theorem card_isR₂
   obtain ⟨⟨t, ht⟩, ht1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hS.sec3.T₀_ne_bot
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   have hmem : ∀ r : R₂, (r : G) * t * (r : G)⁻¹ * t⁻¹ ∈ gmsA L T := fun r =>
-    conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R r.2)) (mem_sup_right ht)
+    conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R r.2)) (Subgroup.mem_sup_right ht)
   let f : R₂ →* gmsA L T :=
     { toFun := fun r => ⟨_, hmem r⟩
       map_one' := Subtype.ext (by simp)
@@ -283,7 +287,7 @@ theorem card_isR₂
 theorem card_R
     (hR₂ : IsR₂ L T R R₂ d) : Nat.card R = 2 ^ (2 * a + 1) * Nat.card T := by
   obtain ⟨hA₁c, -, -⟩ := hS.facts.sylow hS.sec3
-  have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (hR₂.le_R.trans hS.le_normalizer_T)
   rw [hR₂.sup_eq, hR₂.inf_eq, hA₁c, hS.card_isR₂ hR₂] at h1
   have hq : 0 < 2 ^ (2 * a + 1) := by positivity

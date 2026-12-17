@@ -64,14 +64,6 @@ theorem le_pCoreOf_conjClosure_sup (h : HypC28 H R M L V) :
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right
     (sup_le (c2_9_two h).1 Subgroup.le_normalizer) h.pgroup
 
-theorem le_centralizer_V (h : HypC28 H R M L V) : R ≤ Subgroup.centralizer (V : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hvZ := h.V_center hv
-  exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hvZ).2) r
-    (le_pCoreOf_conjClosure_sup h hr)).symm
-
 theorem le_omegaOneCenter (h22 : ASC22Three G) (h27 : ASC27Statement G)
     (h : HypC28 H R M L V) (hK : K ∈ cComp H) (hchar : CharTwo K)
     (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) (hKM : ¬ K ≤ M)
@@ -90,7 +82,7 @@ theorem le_omegaOneCenter (h22 : ASC22Three G) (h27 : ASC27Statement G)
     hC.trans (sup_le le_rfl ((oTwoZIn_le_pCoreOf hZ).trans (pCoreOf_le_pCoreOf_sup hRK)))
   have hM0K : conjClosure L M ≤ K := h41.2.1.trans h41.2.2.1.le
   have hVK : V ≤ K ⊔ R := (h.V_le.trans hM0K).trans le_sup_left
-  have hRV := le_centralizer_V h
+  have hRV := C48.le_centralizer_V h
   have hVQc : V ≤ Subgroup.centralizer (Q : Set G) := by
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
@@ -132,6 +124,6 @@ theorem le_commutator (h22 : ASC22Three G) (h27 : ASC27Statement G)
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (Subgroup.mem_centralizer_iff.mp (le_centralizer_V h (hOR hx)) v hv).symm
+    exact (Subgroup.mem_centralizer_iff.mp (C48.le_centralizer_V h (hOR hx)) v hv).symm
 
 end CFSG.Quasithin.C48Pf

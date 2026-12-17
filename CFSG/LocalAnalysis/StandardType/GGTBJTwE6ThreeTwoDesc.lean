@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63Desc
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.Quasithin.Background.SmithC27RTypeGen
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneCoord
+import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e
 
 public section
 
@@ -80,34 +81,6 @@ theorem conj_mem_normalizer {m : L'}
       ((MulAut.conj m)⁻¹)⁻¹ = x := by group
   rwa [e] at h
 
-theorem conj_mem_normalizer_range {m : L'}
-    (hm : MulAut.conj m ∈ Subgroup.normalizer (A : Set (MulAut L'))) :
-    MulAut.conj (m : L' ⧸ twoSub ψ.ker hker) ∈
-      Subgroup.normalizer ((redSub hker hAle).range :
-        Set (MulAut (L' ⧸ twoSub ψ.ker hker))) := by
-  have key : ∀ {m : L'}, MulAut.conj m ∈ Subgroup.normalizer (A : Set (MulAut L')) →
-      ∀ x ∈ (redSub hker hAle).range,
-        MulAut.conj (m : L' ⧸ twoSub ψ.ker hker) * x *
-          (MulAut.conj (m : L' ⧸ twoSub ψ.ker hker))⁻¹ ∈ (redSub hker hAle).range := by
-    intro m hm x hx
-    obtain ⟨a, rfl⟩ := hx
-    have h : MulAut.conj m * a.1 * (MulAut.conj m)⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp hm _).mp a.2
-    exact ⟨⟨_, h⟩, redSub_conj_triple hker hAle m a h⟩
-  have hm' : MulAut.conj (m⁻¹) ∈ Subgroup.normalizer (A : Set (MulAut L')) := by
-    rw [map_inv]
-    exact Subgroup.inv_mem _ hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key hm x hx, fun hx => ?_⟩
-  have h := key hm' _ hx
-  rw [QuotientGroup.mk_inv, map_inv] at h
-  have e : (MulAut.conj (m : L' ⧸ twoSub ψ.ker hker))⁻¹ *
-      (MulAut.conj (m : L' ⧸ twoSub ψ.ker hker) * x *
-        (MulAut.conj (m : L' ⧸ twoSub ψ.ker hker))⁻¹) *
-      ((MulAut.conj (m : L' ⧸ twoSub ψ.ker hker))⁻¹)⁻¹ = x := by group
-  rwa [e] at h
-
 include hperf in
 theorem redEquiv_ggConjAut {n : L'} (hn : MulAut.conj n ∈ Subgroup.normalizer (A : Set (MulAut L')))
     (hn' : MulAut.conj (n : L' ⧸ twoSub ψ.ker hker) ∈
@@ -167,7 +140,7 @@ theorem frameA_of_red (hA : IsElemAbelian 3 A)
       exact hact _
   · intro m hm
     obtain ⟨u, hu⟩ := hnorm (m : L' ⧸ twoSub ψ.ker hker)
-      (conj_mem_normalizer_range hker hAle hm)
+      (U63TB.normalizer_redSub hker hAle hm)
     refine ⟨u, fun a b hab => ?_⟩
     have hbab : ((redEquiv hker hperf hAle b : ↥(redSub hker hAle).range) :
         MulAut (L' ⧸ twoSub ψ.ker hker)) =
@@ -294,19 +267,6 @@ end Weyl
 
 section Component
 
-theorem nonempty_quotCenter_map {K Q : Type} [Group K] [Group Q] (π : K →* Q)
-    (hker : π.ker ≤ Subgroup.center K) {J : Subgroup K} (hJ : commutator ↥J = ⊤) :
-    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* ↥(J.map π) ⧸ Subgroup.center ↥(J.map π)) := by
-  set φ : ↥J →* ↥(J.map π) := π.subgroupMap J with hφdef
-  have hφ : Function.Surjective φ := π.subgroupMap_surjective J
-  have hφk : φ.ker ≤ Subgroup.center ↥J := by
-    intro j hj
-    have h1 : π (j : K) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hj)
-    have hjc := Subgroup.mem_center_iff.mp (hker (MonoidHom.mem_ker.mpr h1))
-    exact Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hjc g)
-  have : Group.IsPerfect ↥J := ⟨hJ⟩
-  exact ⟨CFSG.Quasithin.SmithC27.quotCenterEquivOfSurjective φ hφ hφk⟩
-
 theorem isComponentOf_map {K Q : Type} [Group K] [Group Q] (π : K →* Q)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center K) (α : MulAut K)
     (β : MulAut Q) (hαβ : ∀ k, π (α k) = β (π k)) {J : Subgroup K}
@@ -316,7 +276,7 @@ theorem isComponentOf_map {K Q : Type} [Group K] [Group Q] (π : K →* Q)
       (normal_map_fixSubgroup π hker α β hαβ hπ) (IsSubnormal.refl _))
   · have hφ : Function.Surjective (π.subgroupMap J) := π.subgroupMap_surjective J
     have : Group.IsPerfect ↥J := ⟨hJ.2.2.1⟩
-    obtain ⟨e⟩ := nonempty_quotCenter_map π hker hJ.2.2.1
+    obtain ⟨e⟩ := ClassicalPosition.fepome_quotientCenter π hker hJ.2.2.1
     exact ⟨(Group.IsPerfect.ofSurjective hφ).commutator_eq_top,
       (MulEquiv.isSimpleGroup_congr e).mp hJ.2.2.2⟩
 
@@ -436,7 +396,7 @@ theorem ggTwE6Three_frameClass_descent_one
       (y : MulAut L') _ (fun k => (U63TB.redSub_mk hker hAle y k).symm) hJ
   have hJA := TwDesc.invariant_of_red hker hAle hJ.2.2.1
     (hNorm hK (U63TB.odd_card_ker_psi1 hker) hTB' _ _ hyne hJbar)
-  obtain ⟨e⟩ := TwDesc.nonempty_quotCenter_map (QuotientGroup.mk' _) hπker hJ.2.2.1
+  obtain ⟨e⟩ := ClassicalPosition.fepome_quotientCenter (QuotientGroup.mk' _) hπker hJ.2.2.1
   exact TwDesc.classA_of_red hker hperf hAle hA hJ.2.2.1 hJA
     (fun ⟨m, hm1, hm⟩ => ⟨m, hm1, largeEvenRawDatum_mono
       (fun _ _ _ _ hQ => ⟨e.trans hQ.some⟩) hm⟩) (hC _ _ hyne hJbar)

@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S7Perm
 public import CFSG.LargeExtraspecial.S10ModelD
 public import CFSG.LargeExtraspecial.S10TwoE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,28 +22,6 @@ universe u
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
 
 @[expose] noncomputable def Ybar (y d : S.O) : Subgroup S.O := zpowers y ⊔ zpowers d
-
-theorem zpowers_le_normalizer_of_inv {X : Type*} [Group X] {y d : X}
-    (hyd : y * d * y⁻¹ = d⁻¹) : zpowers y ≤ normalizer (zpowers d : Set X) := by
-  have hmap : (zpowers d).map (MulAut.conj y).toMonoidHom = zpowers d := by
-    rw [MonoidHom.map_zpowers]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [hyd, zpowers_inv]
-  rw [zpowers_le, mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rw [← hmap]
-    exact ⟨z, hz, rfl⟩
-  · intro hz
-    rw [← hmap] at hz
-    obtain ⟨w, hw, hwz⟩ := hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hwz
-    have : w = z := by
-      have := congrArg (fun u => y⁻¹ * u * y) hwz
-      simpa [mul_assoc] using this
-    rw [← this]
-    exact hw
 
 section Ybar
 
@@ -68,7 +49,7 @@ theorem orderOf_d_eq_three : orderOf (d : S.O) = 3 := by
 
 include hyL hπy hd3 hdne hyd in
 theorem card_Ybar : Nat.card (Ybar y (d : S.O)) = 6 := by
-  have h1 := card_sup_mul_card_inf (zpowers_le_normalizer_of_inv hyd)
+  have h1 := card_sup_mul_card_inf_of_normalizes (zpowers_le_normalizer_of_inv hyd)
   have hy2 := orderOf_y_eq_two X F hyL hπy
   have hd3' := orderOf_d_eq_three X F hd3 hdne
   have hbot : zpowers y ⊓ zpowers (d : S.O) = ⊥ := by
@@ -179,7 +160,7 @@ theorem nonempty_Ybar_mulEquiv : Nonempty (Ybar y (d : S.O) ≃* Equiv.Perm (Fin
     have hmem := hn.conj_mem ⟨y, hyY⟩ (Subgroup.mem_subgroupOf.mpr (mem_zpowers y)) ⟨_, hdY⟩
     rw [Subgroup.mem_subgroupOf] at hmem
     have hy2 := orderOf_y_eq_two X F hyL hπy
-    rcases mem_zpowers_of_orderOf_two hy2 hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hy2 hmem with h1 | h1
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
       have : y = 1 := by
         have := congrArg (fun u => (d : S.O)⁻¹ * u * (d : S.O)) h1

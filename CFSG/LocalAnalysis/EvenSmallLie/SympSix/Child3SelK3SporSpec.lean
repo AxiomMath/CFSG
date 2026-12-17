@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3SporDefs
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,30 +17,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Smal
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_conj_eq (c x : G) :
-    centralizer ({c * x * c⁻¹} : Set G) =
-      (centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext y
-  rw [mem_centralizer_singleton_iff, mem_map]
-  constructor
-  · intro h
-    refine ⟨c⁻¹ * y * c, ?_, by simp [mul_assoc]⟩
-    rw [mem_centralizer_singleton_iff]
-    change c⁻¹ * y * c * x = x * (c⁻¹ * y * c)
-    have : c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-    rw [this, h.eq]
-    group
-  · rintro ⟨z, hz, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc c * z * c⁻¹ * (c * x * c⁻¹) = c * (z * x) * c⁻¹ := by group
-      _ = c * (x * z) * c⁻¹ := by rw [hz]
-      _ = c * x * c⁻¹ * (c * z * c⁻¹) := by group
-
-theorem card_centralizer_conj (c x : G) :
-    Nat.card (centralizer ({c * x * c⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  rw [centralizer_conj_eq, card_map_of_injective (MulAut.conj c).injective]
 
 theorem centralizer_sq_eq {x : G} (hx : orderOf x = 3) :
     centralizer ({x ^ 2} : Set G) = centralizer ({x} : Set G) := by
@@ -118,16 +95,6 @@ theorem four_dvd_card_of_klein [Finite G] {H : Subgroup G} {u v : G} (hu : u ∈
   rw [← hcard]
   exact card_dvd_of_le hK
 
-theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x : G}
-    (hx : IsPGroup p (zpowers x)) : ∃ c : G, c * x * c⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hx.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨g, ?_⟩
-  have hxQ : x ∈ (Q : Subgroup G) := hQ (mem_zpowers x)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply]
-  simpa [mul_assoc] using hxQ
-
 theorem K3.of_mulEquiv {G' : Type*} [Group G'] (e : G ≃* G') (h : K3 G') : K3 G := by
   intro x hx
   have hx' : orderOf (e x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
@@ -156,7 +123,7 @@ variable {n : ℕ}
 
 theorem order3OK_of_pow {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) (h3 : g ^ 3 = 1) :
     order3OK n T = true := by
-  rw [order3OK, allIn_eq_true]
+  rw [order3OK, KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), hT _ (idx_lt g (idx_lt g hi)), ← idx_mul,
     ← idx_mul, show g * g * g = g ^ 3 by rw [pow_three, mul_assoc], h3, idx_one]
@@ -170,25 +137,6 @@ theorem isOrd3_of_orderOf (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)}
     · rw [(tblEq_idT_iff hn hT).1 e, orderOf_one] at h
       exact absurd h (by norm_num)
   · exact order3OK_of_pow hT (by rw [← h, pow_orderOf_eq_one])
-
-theorem getElem!_mem_of_lt {A : Array Table} {l : ℕ} (hl : l < A.size) : A[l]! ∈ A := by
-  rw [getElem!_pos A l hl]
-  exact Array.getElem_mem hl
-
-theorem rep_ofNatArr (hn : n < 2 ^ 32) {a : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n a g) : Rep n (a.map UInt32.ofNat) g := by
-  intro i hi
-  have h1 := h ⟨i, hi⟩
-  rw [idx_of_lt _ hi]
-  unfold ap
-  by_cases hs : i < a.size
-  · rw [getElem!_pos (a.map UInt32.ofNat) i (by simpa using hs), Array.getElem_map,
-      UInt32.toNat_ofNat', ← getElem!_pos a i hs, h1, Nat.mod_eq_of_lt ((g _).isLt.trans hn)]
-    rfl
-  · rw [getElem!_neg (a.map UInt32.ofNat) i (by simpa using hs)]
-    rw [getElem!_neg a i hs] at h1
-    rw [show (g • (⟨i, hi⟩ : Fin n) : Fin n) = g ⟨i, hi⟩ from rfl, ← h1]
-    rfl
 
 theorem pair_gens {T : Subgroup (Equiv.Perm (Fin n))} {x y : Equiv.Perm (Fin n)} {tx ty : Table}
     (hx : Rep n tx x) (hy : Rep n ty y) (hxT : x ∈ T) (hyT : y ∈ T) :
@@ -237,7 +185,7 @@ theorem witOK_spec (hn : n < 2 ^ 32) {T : Subgroup (Equiv.Perm (Fin n))} {regs :
       (by rw [Subgroup.orderOf_mk]; exact orderOf_eq_two_of_involOK hn hrepv hv2) ?_ ?_
     · intro e
       have e' : gR u = gR v := congrArg Subtype.val e
-      rw [(tblEq_iff_eq hrepu hrepv).2 e'] at huv
+      rw [(KS.Tbl.tblEq_iff_eq hrepu hrepv).2 e'] at huv
       exact Bool.noConfusion huv
     · exact Subtype.ext ((commTT_iff hrepu hrepv).1 hc)
 
@@ -269,7 +217,7 @@ theorem k3_of_checkCore (hn : n < 2 ^ 32) {T : Subgroup (Equiv.Perm (Fin n))} {o
     rw [hP, closure_le]
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨r, hr, rfl⟩ := hAmem x hx
-    rw [rep_unique (rep_tp (hperm _ hx)) (hR r hr).1]
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hperm _ hx)) (hR r hr).1]
     exact (hR r hr).2
   have hPsub : Nat.card (P.subgroupOf T) = 3 ^ a := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hPT).toEquiv, hPcard, h7, hord]
@@ -283,23 +231,23 @@ theorem k3_of_checkCore (hn : n < 2 ^ 32) {T : Subgroup (Equiv.Perm (Fin n))} {o
   have hgA : ∀ l < A.size, Rep n A[l]! (tp n A[l]!) ∧ Rep n (A.map (invT n))[l]! (tp n A[l]!)⁻¹ ∧
       tp n A[l]! ∈ P := by
     intro l hl
-    have hx := getElem!_mem_of_lt hl
+    have hx := CFSG.Sporadic.SmallOddCore.getElem!_mem_array hl
     refine ⟨rep_tp (hperm _ hx), ?_, subset_closure ⟨_, hx, rfl⟩⟩
     rw [getElem!_pos _ l (by simpa using hl), Array.getElem_map, ← getElem!_pos A l hl]
     exact rep_invT (rep_tp (hperm _ hx)) (hinv _ hx)
   intro x hx3
   have hxp : IsPGroup 3 (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx3, pow_one])
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow (hPp.toSylow hPidx) hxp
+  obtain ⟨c, hc⟩ := Tits.exists_conj_mem_sylow (hPp.toSylow hPidx) hxp
   rw [IsPGroup.toSylow_coe, mem_subgroupOf] at hc
-  rw [← card_centralizer_conj c x]
+  rw [← natCard_centralizer_conj c x]
   set y : T := c * x * c⁻¹ with hy
   have hy3 : orderOf y = 3 := by
     rw [hy, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hx3
   have hy3' : orderOf (y : Equiv.Perm (Fin n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hy3
   obtain ⟨k, hk, hkrep⟩ := hPE _ hc
-  have hcov := (Array.all_eq_true_iff_forall_mem.1 h11) E.1[k]! (getElem!_mem_of_lt hk)
+  have hcov := (Array.all_eq_true_iff_forall_mem.1 h11) E.1[k]! (CFSG.Sporadic.SmallOddCore.getElem!_mem_array hk)
   rw [isOrd3_of_orderOf hn hkrep hy3', Bool.not_true, Bool.false_or, List.any_eq_true] at hcov
   obtain ⟨cl, hcl, hmem⟩ := hcov
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hcl
@@ -332,7 +280,7 @@ theorem k3_of_checkCore (hn : n < 2 ^ 32) {T : Subgroup (Equiv.Perm (Fin n))} {o
     rw [tablePerm_eq hc'] at hzj
     have hc'T : c' ∈ T := hPT hc'P
     have hz : z = (⟨c', hc'T⟩ : T) * ⟨r, hrT⟩ * (⟨c', hc'T⟩ : T)⁻¹ := Subtype.ext hzj
-    rw [hz, card_centralizer_conj]
+    rw [hz, natCard_centralizer_conj]
     exact hwit
   simp only [List.getElem_map, Bool.or_eq_true] at hmem
   rcases hmem with hm1 | hm2
@@ -341,31 +289,6 @@ theorem k3_of_checkCore (hn : n < 2 ^ 32) {T : Subgroup (Equiv.Perm (Fin n))} {o
     refine key (y ^ 2) (memT_spec hClrep ?_ hm2)
     rw [Subgroup.coe_pow, pow_two]
     exact Rep.compT hkrep hkrep
-
-theorem runSLPG_mem {G : Type*} [Group G] (K : Subgroup G) (prog : List Instr) :
-    ∀ regs : ℕ → G, (∀ r, regs r ∈ K) → ∀ r, runSLPG prog regs r ∈ K := by
-  induction prog with
-  | nil => intro regs h r; exact h r
-  | cons ins prog ih =>
-    intro regs h r
-    apply ih (stepG regs ins)
-    intro s
-    cases ins with
-    | mu i j k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.mul_mem (h i) (h j)
-      · exact h s
-    | pwr e i k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.pow_mem (h i) e
-      · exact h s
-    | iv i k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.inv_mem (h i)
-      · exact h s
 
 theorem instrRegsLt_of_instrLtB {r : ℕ} {ins : Instr} (h : instrLtB r ins = true) :
     instrRegsLt r ins := by

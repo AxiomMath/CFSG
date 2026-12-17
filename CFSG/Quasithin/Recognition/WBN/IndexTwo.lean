@@ -102,11 +102,11 @@ private theorem exists_theta_of_index_two {C Ŷ : Type} [Group C] [Finite C] [Gr
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact le_top
   have hT0 : IsSylowTwoOf ((T ⊓ ι.range).subgroupOf ι.range) ⊤ :=
-    CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top
+    isSylowTwoOf_subgroupOf_top''
       (CFSG.Quasithin.F7.isSylowTwoOf_inf_normal hT le_top hTN)
   let ψ : ↥(ι.range) ≃* C := (MonoidHom.ofInjective hι).symm.trans e
   have hT0C : IsSylowTwoOf (((T ⊓ ι.range).subgroupOf ι.range).map ψ.toMonoidHom) ⊤ := by
-    simpa using CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv ψ hT0
+    simpa using H13.isSylowTwoOf_map_mulEquiv614 ψ hT0
   obtain ⟨c, -, hc⟩ := CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj
     (S := U) (S' := ((T ⊓ ι.range).subgroupOf ι.range).map ψ.toMonoidHom) (H := ⊤)
     S.sylow hT0C
@@ -260,8 +260,8 @@ private theorem range_Q_le_M_or_M {C Ŷ : Type} [Group C] [Finite C] [Group Ŷ] 
   let Q : Subgroup ↥(ι.range) := P i
   have hQ2 : IsTwoLocal Q := by
     fin_cases i
-    · simpa [Q, P] using CFSG.Quasithin.isTwoLocal_map (φ := θ) (M := P₀) S.twoLoc₀
-    · simpa [Q, P] using CFSG.Quasithin.isTwoLocal_map (φ := θ) (M := P₁) S.twoLoc₁
+    · simpa [Q, P] using CFSG.Quasithin.isTwoLocal_map (ψ := θ) (M := P₀) S.twoLoc₀
+    · simpa [Q, P] using CFSG.Quasithin.isTwoLocal_map (ψ := θ) (M := P₁) S.twoLoc₁
   obtain ⟨R, hRne, hR2, hQR⟩ := hQ2
   have hRQ : R ≤ Q := hQR ▸ Subgroup.le_normalizer
   have hQN : Q ≤ Subgroup.normalizer (R : Set ↥(ι.range)) := hQR ▸ le_rfl

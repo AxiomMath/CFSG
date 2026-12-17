@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.HSporLatMathieu
 public import Certificates.Certificate1089001
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatO2
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Alt8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -39,7 +41,7 @@ theorem card_sup_eq_of_isAlt_eight {T K : Subgroup L} (hT : CFSG.ABGLocalTools.I
     rw [Subgroup.inf_relIndex_right]
     exact h
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).exists_card_eq
-  have hbar : Nat.card (Bar2 K) = 20160 := by rw [Nat.card_congr e.toEquiv, nat_card_alt_eight]
+  have hbar : Nat.card (Bar2 K) = 20160 := by rw [Nat.card_congr e.toEquiv, card_alt8]
   have hKc : Nat.card K = 315 * 2 ^ (6 + a) := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
     rw [show Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 20160 from hbar, ha] at h
@@ -107,7 +109,7 @@ private theorem exists_mulEquiv_map_eq {X Γ : Type} [Group X] [Finite X] [Group
     (hT : IsSylowTwoOf T ⊤) : ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hp, hi⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp
-    (CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e hT)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT)
   obtain ⟨hp₀, hi₀⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
   refine ⟨e.trans (MulAut.conj g), ?_⟩

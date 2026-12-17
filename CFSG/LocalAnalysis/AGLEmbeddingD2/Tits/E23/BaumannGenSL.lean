@@ -48,13 +48,13 @@ theorem exists_goodEl_of_slType2 {E : Subgroup (MulAut V)} (hE : E ∈ ℰ)
   have h43 := h.hyp43 hV
   obtain ⟨n, hn, hnat, -, hsyl⟩ := id hSL
   set W := commV E with hWdef
-  have hEst : E ≤ stabSub W := Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+  have hEst : E ≤ stabSub W := Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEcen : E ⊓ centSub W = ⊥ := IsSLNatSection.inf_centSub_eq_bot hnat
   have hL := isSLNatSection_autSub hnat hEst
   obtain ⟨D⟩ := IsSLNatSection.nonempty_natData hL (by omega)
   obtain ⟨hAN, hAE, hcardA, hquad, hidx⟩ := two_sixteen_sl hV hn hR.2.1 hR.1 (hF.le_P h hV hE)
     (hF.isSubnormal h hV hE) hnat (commutator_ne_bot_of_sl hnat hRE (h43.ne_bot R hR))
-  have hAst : R ≤ stabSub W := hAN.trans (normalizer_commV_le_stabSub E)
+  have hAst : R ≤ stabSub W := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hG := sylowGood_autSub hn hAst hL hAE hcardA hquad hidx
   have hRsyl : IsSylowOf 2 R E := (hsyl R).1 ⟨hR, hRE⟩
   have hRbar := isSylowOf_autSub hEst hEcen hRsyl

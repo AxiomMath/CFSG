@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsA7
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,13 +51,13 @@ theorem a7_core_swap {a b : Fin 7} (hab : a ≠ b) (y : Perm (Fin 7)) (hya : y a
     alternatingGroup (Fin 7) ≤ H := by
   classical
   obtain ⟨c, hca, hcb, hyc⟩ : ∃ c, c ≠ a ∧ c ≠ b ∧ y c = c := by
-    have hsupp : y.support ⊆ Finset.univ \ {a, b} := by
+    have hsupp : y.supportFinset ⊆ Finset.univ \ {a, b} := by
       intro z hz
-      rw [Perm.mem_support] at hz
+      rw [Perm.mem_supportFinset_iff] at hz
       simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
         true_and, not_or]
       exact ⟨fun h => hz (h ▸ hya), fun h => hz (h ▸ hyb)⟩
-    have heven : Even y.support.card := by
+    have heven : Even y.supportFinset.card := by
       rw [← Perm.sum_cycleType]
       by_cases hy1 : y = 1
       · simp [hy1]
@@ -69,14 +70,14 @@ theorem a7_core_swap {a b : Fin 7} (hab : a ≠ b) (y : Perm (Fin 7)) (hya : y a
         Fintype.card_fin, Finset.card_pair hab]
     have hle := Finset.card_le_card hsupp
     rw [hcard] at hle
-    have hlt : y.support.card < (Finset.univ \ {a, b} : Finset (Fin 7)).card := by
+    have hlt : y.supportFinset.card < (Finset.univ \ {a, b} : Finset (Fin 7)).card := by
       rw [hcard]
       obtain ⟨k, hk⟩ := heven
       omega
     obtain ⟨c, hc, hcs⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
     simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
       true_and, not_or] at hc
-    exact ⟨c, hc.1, hc.2, Perm.notMem_support.mp hcs⟩
+    exact ⟨c, hc.1, hc.2, Perm.notMem_supportFinset_iff.mp hcs⟩
   have hg3 : (swap a b * swap a c).IsThreeCycle :=
     Perm.isThreeCycle_swap_mul_swap_same hab (Ne.symm hca) (Ne.symm hcb)
   have hgH : swap a b * swap a c ∈ H :=
@@ -137,7 +138,7 @@ theorem sign_of_cycleType_replicate {w : Perm (Fin 7)} {k : ℕ}
   rw [Perm.sign_of_cycleType, h, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
 
 theorem card_support_of_even_involution {w : Perm (Fin 7)} (hw2 : w ^ 2 = 1) (hw1 : w ≠ 1)
-    (hw : Perm.sign w = 1) : w.support.card = 4 := by
+    (hw : Perm.sign w = 1) : w.supportFinset.card = 4 := by
   rw [← Perm.sum_cycleType]
   rcases involution_cycleType hw2 hw1 with h | h | h
   · rw [sign_of_cycleType_replicate h] at hw
@@ -145,13 +146,6 @@ theorem card_support_of_even_involution {w : Perm (Fin 7)} (hw2 : w ^ 2 = 1) (hw
   · rw [h, Multiset.sum_replicate, smul_eq_mul]
   · rw [sign_of_cycleType_replicate h] at hw
     exact absurd hw (by decide)
-
-theorem sq_mul_eq_one_of_commute {G : Type*} [Group G] {x w : G} (hx2 : x ^ 2 = 1)
-    (hw2 : w ^ 2 = 1) (hxw : x * w = w * x) : (x * w) ^ 2 = 1 := by
-  calc (x * w) ^ 2 = x * (w * x) * w := by rw [pow_two]; group
-    _ = x * (x * w) * w := by rw [hxw]
-    _ = x ^ 2 * w ^ 2 := by simp only [pow_two, mul_assoc]
-    _ = 1 := by rw [hx2, hw2, one_mul]
 
 theorem conj_apply_eq_iff {π x₀ : Perm (Fin 7)} {y : Fin 7} :
     (π * x₀ * π⁻¹) y = y ↔ x₀ (π⁻¹ y) = π⁻¹ y := by
@@ -235,20 +229,20 @@ theorem a7_core_triple (π : Perm (Fin 7)) {x w : Perm (Fin 7)}
     rw [← Perm.mul_apply, hxw, Perm.mul_apply, hx6]
   obtain ⟨e, f, he6, hf6, hef, hwe, hwf⟩ :
       ∃ e f, e ≠ π 6 ∧ f ≠ π 6 ∧ e ≠ f ∧ w e = e ∧ w f = f := by
-    have hcard : w.support.card = 4 := card_support_of_even_involution hw2 hw1 hw
-    have hsub : w.support ⊆ Finset.univ.erase (π 6) := by
+    have hcard : w.supportFinset.card = 4 := card_support_of_even_involution hw2 hw1 hw
+    have hsub : w.supportFinset ⊆ Finset.univ.erase (π 6) := by
       intro z hz
       rw [Finset.mem_erase]
       refine ⟨?_, Finset.mem_univ _⟩
       rintro rfl
-      exact (Perm.mem_support.mp hz) hw6
-    have hc : 1 < ((Finset.univ.erase (π 6)) \ w.support).card := by
+      exact (Perm.mem_supportFinset_iff.mp hz) hw6
+    have hc : 1 < ((Finset.univ.erase (π 6)) \ w.supportFinset).card := by
       rw [Finset.card_sdiff_of_subset hsub, Finset.card_erase_of_mem (Finset.mem_univ _),
         Finset.card_univ, Fintype.card_fin, hcard]
       norm_num
     obtain ⟨e, he, f, hf, hef⟩ := Finset.one_lt_card.mp hc
     simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_univ, and_true,
-      Perm.notMem_support] at he hf
+      Perm.notMem_supportFinset_iff] at he hf
     exact ⟨e, f, he.1, hf.1, hef, he.2, hf.2⟩
   have hc3 : (swap (π 6) e * swap (π 6) f).IsThreeCycle :=
     Perm.isThreeCycle_swap_mul_swap_same (Ne.symm he6) (Ne.symm hf6) hef
@@ -282,9 +276,9 @@ theorem a7_core_pair {x w : Perm (Fin 7)} (hx2 : x ^ 2 = 1) (hw2 : w ^ 2 = 1)
     exact absurd hx (by decide)
   rcases involution_cycleType hx2 hx1 with hxc | hxc | hxc
   ·
-    have hsupp : x.support.card = 2 := by
+    have hsupp : x.supportFinset.card = 2 := by
       rw [← Perm.sum_cycleType, hxc, Multiset.sum_replicate, smul_eq_mul]
-    obtain ⟨a, b, hab, rfl⟩ := Perm.card_support_eq_two.mp hsupp
+    obtain ⟨a, b, hab, rfl⟩ := Perm.card_supportFinset_eq_two.mp hsupp
     have key : ∀ z, swap a b (w z) = w (swap a b z) := fun z => by
       rw [← Perm.mul_apply, hxw, Perm.mul_apply]
     by_cases ha : w a = a
@@ -298,7 +292,7 @@ theorem a7_core_pair {x w : Perm (Fin 7)} (hx2 : x ^ 2 = 1) (hw2 : w ^ 2 = 1)
         have h := key b
         rw [swap_apply_right, ha', swap_apply_eq_iff, swap_apply_right] at h
         exact h
-      refine a7_core_swap hab (swap a b * w) ?_ ?_ (sq_mul_eq_one_of_commute hx2 hw2 hxw) H
+      refine a7_core_swap hab (swap a b * w) ?_ ?_ (mul_sq_eq_one hx2 hw2 hxw) H
         hP1x hP1xw
       · rw [Perm.mul_apply, ha', swap_apply_right]
       · rw [Perm.mul_apply, hb, swap_apply_left]
@@ -338,7 +332,7 @@ theorem a7_core {σ τ : Perm (Fin 7)} (hσ2 : σ ^ 2 = 1) (hτ2 : τ ^ 2 = 1) (
       exact eq_inv_of_mul_eq_one_left h
     have hσστ : σ * (σ * τ) = τ := by rw [← mul_assoc, ← pow_two, hσ2, one_mul]
     refine Or.inl (a7_core_pair (x := σ) (w := σ * τ) hσ2
-      (sq_mul_eq_one_of_commute hσ2 hτ2 hστ) (by rw [hσστ, mul_assoc, ← hστ, hσστ]) hστ1 hs
+      (mul_sq_eq_one hσ2 hτ2 hστ) (by rw [hσστ, mul_assoc, ← hστ, hσστ]) hστ1 hs
       (by rw [map_mul, hs, ht]; decide) H hP1σ hP1στ ?_)
     intro g hg h hodd
     rw [hσστ] at h

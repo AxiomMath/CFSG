@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,8 +27,8 @@ theorem card_mul_card_centralizer_eq_of_single_class {u z w : G}
   classical
   have := Fintype.ofFinite G
   have hcount := InvolutionCounting.card_conjugatesOf_mul_eq_sum
-    (InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hu)
-    (InvolutionCounting.mul_self_eq_one_of_orderOf_eq_two hz) huz
+    (mul_self_of_orderOf_eq_two hu)
+    (mul_self_of_orderOf_eq_two hz) huz
   have hterm : ∀ a ∈ Finset.univ.filter (fun a : G => orderOf a = 2),
       InvolutionCounting.thompsonPairCount u z a = if IsConj w a then 1 else 0 := by
     intro a ha
@@ -41,7 +43,7 @@ theorem card_mul_card_centralizer_eq_of_single_class {u z w : G}
     ext a
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_toFinset]
     refine ⟨fun ha => ha.2, fun ha => ⟨?_, ha⟩⟩
-    exact (InvolutionCounting.orderOf_eq_of_isConj ha).symm.trans hw
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five ha).symm.trans hw
   rw [hV] at hcount
   have hu' := InvolutionCounting.card_centralizer_mul_card_conjugatesOf u
   have hz' := InvolutionCounting.card_centralizer_mul_card_conjugatesOf z

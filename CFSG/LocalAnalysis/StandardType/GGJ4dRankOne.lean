@@ -25,7 +25,7 @@ theorem j4d_rank_one_ncard
   have hαroot : IsRoot τ α := simpleRoots_isRoot hα
   have hαΨ : α ∈ Ψ := simpleRoots_subset hα
   have hαα : iform α α = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hαroot
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hαroot
   have hα0 : α ≠ 0 := hαroot.ne_zero
   have hαne : α ≠ -α := by
     intro h
@@ -62,7 +62,7 @@ theorem j4d_rank_one_ncard
     intro β hβΨ
     have hβroot : IsRoot τ β := hΨ.isRoot β hβΨ
     have hββ : iform β β = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hβroot
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hβroot
     have hβS : f β ∈ S := Submodule.subset_span ⟨β, hβΨ, rfl⟩
     have hβT : f β ∈ T := by
       rw [hT_eq]

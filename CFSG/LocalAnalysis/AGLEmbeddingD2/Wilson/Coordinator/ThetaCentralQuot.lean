@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Wilson.Coordinator
 
 open CFSG.RankThree.LocalRank Subgroup
-
-theorem center_eq_bot_of_isSimpleGroup {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : center H = ⊥ := by
-  rcases (inferInstance : (center H).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab ((mem_center_iff.mp (h ▸ mem_top b)) a)
 
 theorem eq_bot_of_normal_of_isSolvable {H : Type*} [Group H] [IsSimpleGroup H]
     (hnc : ∃ a b : H, a * b ≠ b * a) {M : Subgroup H} (hM : M.Normal)
@@ -29,19 +23,6 @@ theorem eq_bot_of_normal_of_isSolvable {H : Type*} [Group H] [IsSimpleGroup H]
     obtain ⟨a, b, hab⟩ := hnc
     exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hHs) a b)
 
-theorem exists_mul_ne_of_center_eq_bot {H : Type*} [Group H] [Nontrivial H]
-    (hc : center H = ⊥) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  obtain ⟨a, ha⟩ := exists_ne (1 : H)
-  have : a ∈ center H := mem_center_iff.mpr fun g => h g a
-  rw [hc, mem_bot] at this
-  exact ha this
-
-theorem isSimpleGroup_of_center_eq_bot {H : Type*} [Group H] [IsSimpleGroup (H ⧸ center H)]
-    (hc : center H = ⊥) : IsSimpleGroup H :=
-  ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
 variable {G Q : Type*} [Group G] [Group Q]
 
 theorem aschbacherSolvableCore_eq_bot_of_quot [Finite G] {K : Type*} [Field K] [Finite K]
@@ -54,7 +35,7 @@ theorem aschbacherSolvableCore_eq_bot_of_quot [Finite G] {K : Type*} [Field K] [
     aschbacherSolvableCore 3 (centralizer ({q x} : Set Q)) = ⊥ := by
   have : Finite Q := Finite.of_surjective q hqs
   set N := thetaOf (q x) with hN
-  have hcen : center L = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcen : center L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hψL : ∀ c (hc : c ∈ centralizer ({x} : Set G)), ψ ⟨c, hc⟩ = 1 ↔ c ∈ L := by
     intro c hc
     rw [← MonoidHom.mem_ker, hψ, mem_subgroupOf]

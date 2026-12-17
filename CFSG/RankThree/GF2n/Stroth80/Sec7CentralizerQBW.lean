@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec52Orders
 public import CFSG.RankThree.GF2n.Stroth80.Sec310RootAux
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -28,8 +29,8 @@ theorem sec7_centralizer_QB_Wt (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) :=
-    sec7ctr_Vt_le_Wt h34 hc hs5
-  have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec39_Z_le_Vt.trans hVW
+    HS6.Vt_le_Wt h34 hc hs5
+  have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := aux_Z_le_Vt.trans hVW
   obtain ⟨U, hU⟩ := hc.exists_submodule_inf_QB hs5.width hcard.2.2.2 h
   set Y : Subgroup G := QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t) with hY
   have hZY : Z ≤ Y := le_inf hZQB hZW

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalDefs
 public import CFSG.Sporadic.SuzOddCore.SmallAut
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +14,6 @@ open Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Sporadic.SuzOddCore
 open CFSG.ComponentClassification.OuterAutomorphisms
 
 section Generic
-
-theorem mulAut_conj_conj {X : Type*} [Group X] (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_inner_of_card_outer {X : Type*} [Group X] (hout : Nat.card (Outer X) = 2)
     {U : Subgroup (MulAut X)} (hU4 : 4 ≤ Nat.card U) : ∃ u ∈ U, u ≠ 1 ∧ u ∈ inner X := by
@@ -114,7 +111,7 @@ theorem l34DiagFact_of_outer {X : Type} [Group X] [Finite X] (hout : Nat.card (O
   have hNu : L.map (MulAut.conj : X →* MulAut X) ≤ centralizer ({u} : Set (MulAut X)) := by
     rintro _ ⟨l, hl, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have h := mulAut_conj_conj u l
+    have h := Fischer.mul_conj_mul_inv u l
     rw [hfix u huU l hl] at h
     calc MulAut.conj l * u = u * MulAut.conj l * u⁻¹ * u := by rw [h]
       _ = u * MulAut.conj l := by group
@@ -129,13 +126,13 @@ theorem l34DiagFact_of_outer {X : Type} [Group X] [Finite X] (hout : Nat.card (O
     intro h
     constructor
     · rintro ⟨l, hl, rfl⟩
-      exact ⟨σ l, (hσL l).mp hl, (mulAut_conj_conj σ l).symm⟩
+      exact ⟨σ l, (hσL l).mp hl, (Fischer.mul_conj_mul_inv σ l).symm⟩
     · rintro ⟨l, hl, hl'⟩
       refine ⟨σ⁻¹ l, ?_, ?_⟩
       · show σ⁻¹ l ∈ L
         rw [hσL, MulAut.apply_inv_self]
         exact hl
-      · rw [← mulAut_conj_conj σ⁻¹ l, hl']
+      · rw [← Fischer.mul_conj_mul_inv σ⁻¹ l, hl']
         group
   obtain ⟨k, hk⟩ := hσ3
   obtain ⟨l, hl, hσl⟩ := mem_of_not_dvd hNu ((by norm_num : 9 ∣ 20160).trans hN) h27 hσu hσN hk

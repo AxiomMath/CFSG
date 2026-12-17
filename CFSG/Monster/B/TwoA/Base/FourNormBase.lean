@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.B.TwoA.Base.FullCent
 public import CFSG.Monster.B.TwoA.Base.FrameBase
 public import CFSG.Monster.B.TwoA.Base.GroupAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Monster.B.Cbar.FourGroupSpin
 
 @[expose] public section
 
@@ -16,10 +19,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2
 
 open scoped commutatorElement
-
-theorem phi0_coordOf_wQ : phi0 (coordOf wQ) = twoΩCls := by
-  rw [← toAdd_phi_mk wQ, phi_wQ, Griess.classOf_eq_cls two_omega_mem]
-  rfl
 
 theorem wQ_mem_centralizer :
     wQ ∈ Subgroup.centralizer {rStar} := by
@@ -558,7 +557,7 @@ theorem closure_three : Subgroup.closure ({List.formPerm [0, 1, 2], Equiv.swap 1
   have hnd : ([0, 1, 2] : List (Fin 3)).Nodup := by decide
   refine Equiv.Perm.closure_prime_cycle_swap (by decide) (List.isCycle_formPerm hnd (by decide))
     ?_ ⟨1, 2, by decide, rfl⟩
-  rw [List.support_formPerm_of_nodup _ hnd (by decide)]
+  rw [List.supportFinset_formPerm_of_nodup _ hnd (by decide)]
   decide
 
 theorem sym3Hom_surjective :
@@ -637,5 +636,11 @@ theorem natCard_Ctwo :
   have h6 : Nat.factorial 3 = 6 := rfl
   rw [h6] at h
   omega
+
+end CFSG.Monster.B.TwoA
+
+namespace CFSG.Monster.B.TwoA
+
+public theorem tauhat_conj_yhat : tauhat * yhat * tauhat⁻¹ = xhat := congrArg Subtype.val tauN_vZ
 
 end CFSG.Monster.B.TwoA

@@ -38,7 +38,7 @@ theorem image_mul_self_eq_one_and_ne_one [Finite G]
 
 private theorem one_le_rank_of_ne_zero {m n : Type} [Fintype m] [Fintype n] [DecidableEq n]
     {K : Type} [Field K] {N : Matrix m n K} (hN : N ≠ 0) : 1 ≤ N.rank := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   obtain ⟨i, j, hij⟩ : ∃ i j, N i j ≠ 0 := by
     by_contra hcon
     push Not at hcon

@@ -32,7 +32,7 @@ theorem rho_neg_single (i : Fin (Tag.rank .E6)) :
   rfl
 
 theorem isSPerm_pCode : IsSPerm e6Data.d pCode := by
-  have h := checkPerm_eq
+  have h := CertificateChecks.Batch123.checkPerm_eq
   simp only [checkPerm, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
     Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at h
   refine ⟨fun a ha => h.1 a ha, fun a ha b hb hab => ?_⟩
@@ -43,26 +43,26 @@ theorem isSPerm_pCode : IsSPerm e6Data.d pCode := by
 theorem rhoIdx_spec {j : ℕ} (hj : j < (Tag.rootCertificate .E6).roots.length) :
     rhoIdx j < (Tag.rootCertificate .E6).roots.length ∧
       (Tag.rootCertificate .E6).root (rhoIdx j) = rho ((Tag.rootCertificate .E6).root j) := by
-  have h := checkRho_eq
+  have h := CertificateChecks.Batch123.checkRho_eq
   simp only [checkRho, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq,
     beq_iff_eq] at h
   exact ⟨(h j hj).1, List.ofFn_injective (h j hj).2⟩
 
 theorem trCheck_op {j : ℕ} (hj : j < (Tag.rootCertificate .E6).roots.length) :
     trCheck e6Data.d (e6Data.op j) (twistedOp j) = true := by
-  have h := checkTranspose_eq
+  have h := CertificateChecks.Batch123.checkTranspose_eq
   simp only [checkTranspose, List.all_eq_true, List.mem_range] at h
   exact h j hj
 
 theorem epsBit_single (i : Fin (Tag.rank .E6)) : epsBit i = false := by
-  have h := checkSimple_eq
+  have h := CertificateChecks.Batch123.checkSimple_eq
   simp only [checkSimple, List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true,
     Bool.not_eq_true'] at h
   exact (h i).1
 
 theorem epsBit_image_self (i : Fin (Tag.rank .E6)) :
     epsBit ((Tag.rootCertificate .E6).image i i) = false := by
-  have h := checkSimple_eq
+  have h := CertificateChecks.Batch123.checkSimple_eq
   simp only [checkSimple, List.all_eq_true, List.mem_finRange, true_implies, Bool.and_eq_true,
     Bool.not_eq_true'] at h
   exact (h i).2
@@ -148,14 +148,14 @@ theorem sigmaGL_xu_single (θ : k →+* k) (i : Fin (Tag.rank .E6)) (c : k) :
   obtain ⟨ε, -, hε, h⟩ := sigmaGL_xu θ (isRoot_single .E6 i)
   have hi : (i : ℕ) < (Tag.rootCertificate .E6).roots.length :=
     lt_of_lt_of_le i.2 MinData.rank_le_length
-  rw [h, hε i hi (MinData.root_basis i) (epsBit_single i), one_mul, rho_single]
+  rw [h, hε i hi (Adjoint.root_simple i) (epsBit_single i), one_mul, rho_single]
 
 theorem sigmaGL_xu_neg_single (θ : k →+* k) (i : Fin (Tag.rank .E6)) (c : k) :
     sigmaGL k θ (e6Data_valid.xu k (-Pi.single i 1) c) =
       e6Data_valid.xu k (-Pi.single (rhoPerm i) 1) (θ c) := by
   obtain ⟨ε, -, hε, h⟩ := sigmaGL_xu θ (isRoot_neg_single .E6 i)
   have hi : (Tag.rootCertificate .E6).image i i < (Tag.rootCertificate .E6).roots.length :=
-    MinData.image_lt (lt_of_lt_of_le i.2 MinData.rank_le_length) i
+    Chevalley.RootWalk.rootCertificate_image_lt (lt_of_lt_of_le i.2 MinData.rank_le_length) i
   rw [h, hε _ hi (MinData.root_image_self i) (epsBit_image_self i), one_mul, rho_neg_single]
 
 theorem sigmaGL_mem (θ : k →+* k) {g : (Module.End k (Fin e6Data.d →₀ k))ˣ}
@@ -195,5 +195,17 @@ theorem coe_sigma (θ : k →+* k) (g : e6Data_valid.minGroup k) :
   isFiniteType := CFSG.LieType.Chevalley.isFiniteType_cartan .F4
   divisible := ∅
   rootGroup := twistedRootGroup k θ
+
+end CFSG.LieType.Steinberg.TwistedE6
+
+end
+
+namespace CFSG.LieType.Steinberg.TwistedE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LieType.Steinberg.TwistedE6.rhoPerm_apply_rhoPerm : ∀ i : Fin (Tag.rank .E6), rhoPerm (rhoPerm i) = i := by
+  decide
 
 end CFSG.LieType.Steinberg.TwistedE6

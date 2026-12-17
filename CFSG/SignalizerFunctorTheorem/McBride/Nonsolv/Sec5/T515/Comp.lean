@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Core
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -75,7 +77,7 @@ theorem mem_normalizer_of_mem_normalizer_sup {S C : Subgroup Γ} (hS : Group.IsS
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
       · exfalso
         have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).mp h
-        exact not_isSolvable_of_not_isMulCommutative hnc
+        exact not_isSolvable_of_isSimpleGroup hnc
           (Group.isSolvable_of_isSolvable_injective hinj)
       · exact h
     have h1 : ψ ⟨c, hc⟩ = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top _)

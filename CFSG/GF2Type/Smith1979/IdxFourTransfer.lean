@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LargeExtraspecial.S5Syl
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,34 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem commutator_top_eq_top [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    apply hab
-    have hc : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
-theorem mul_mem_iff_of_relIndex_eq_two {M K : Subgroup G} (hidx : K.relIndex M = 2) {a b : G}
-    (ha : a ∈ M) (hb : b ∈ M) : a * b ∈ K ↔ (a ∈ K ↔ b ∈ K) := by
-  have h2 : (K.subgroupOf M).index = 2 := hidx
-  have := Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  simpa [mem_subgroupOf] using this
-
-theorem commutator_le_of_relIndex_eq_two {M K : Subgroup G} (hidx : K.relIndex M = 2) :
-    ⁅M, M⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hab := mul_mem_iff_of_relIndex_eq_two hidx (M.mul_mem ha hb)
-    (M.mul_mem (M.inv_mem ha) (M.inv_mem hb))
-  have h1 := mul_mem_iff_of_relIndex_eq_two hidx ha hb
-  have h2 := mul_mem_iff_of_relIndex_eq_two hidx (M.inv_mem ha) (M.inv_mem hb)
-  rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = (a * b) * (a⁻¹ * b⁻¹) by group, hab, h1, h2,
-    K.inv_mem_iff, K.inv_mem_iff]
-
 theorem false_of_conj_not_mem [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     {M K : Subgroup G} (hodd : Nat.Coprime 2 M.index) (hKM : K ≤ M)
     (hKn : ∀ h ∈ M, ∀ k ∈ K, h * k * h⁻¹ ∈ K) (hidx : K.relIndex M = 2) {x : G} (hxM : x ∈ M)
@@ -47,11 +22,11 @@ theorem false_of_conj_not_mem [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G
     (h : ∀ a : G, a⁻¹ * x * a ∈ M → a⁻¹ * x * a ∉ K) : False := by
   have hfus : ∀ a ∈ (⊤ : Subgroup G), a⁻¹ * x * a ∈ M → x⁻¹ * (a⁻¹ * x * a) ∈ K := by
     intro a _ haM
-    rw [mul_mem_iff_of_relIndex_eq_two hidx (M.inv_mem hxM) haM, K.inv_mem_iff]
+    rw [CGT.PushingUpLit.SolKNA.mul_mem_iff_of_relIndex_two hidx (M.inv_mem hxM) haM, K.inv_mem_iff]
     exact iff_of_false hxK (h a haM)
   have hindex : Nat.Coprime 2 (M.relIndex ⊤) := by rwa [relIndex_top_right]
   have hx := CFSG.Quasithin.generalized_thompson_transfer_two_subgroup (X := ⊤) le_top hindex hKM
-    hKn (commutator_le_of_relIndex_eq_two hidx) hxM hxK hx2 hfus
+    hKn (commutator_le_of_relIndex_two hidx) hxM hxK hx2 hfus
   rw [commutator_top_eq_top hnonab] at hx
   exact hx (mem_top x)
 
@@ -107,7 +82,7 @@ theorem isSylowTwoIn_centralizer_of_unique [Finite G] {x z : G} {S : Subgroup G}
   have : Finite T := inferInstance
   have hTp : IsPGroup 2 T := hT.isPGroup
   have : Group.IsNilpotent T := hTp.isNilpotent
-  obtain ⟨n, hnN, hnS⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨n, hnN, hnS⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := T) (S.subgroupOf T) hlt)
   have hnS' : (n : G) ∉ S := hnS
   have hnorm : ∀ s : G, s ∈ S ↔ (n : G) * s * (n : G)⁻¹ ∈ S := by

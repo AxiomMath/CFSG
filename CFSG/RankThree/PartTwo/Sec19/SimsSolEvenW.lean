@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenCfg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -277,10 +279,6 @@ theorem c3_conj {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) 
   simp only [Perm.mul_apply, Perm.one_apply, swap_apply_def]
   split_ifs <;> simp_all
 
-theorem c3_apply_left {i j k : Fin n} (hij : i ≠ j) (_hjk : j ≠ k) (hik : i ≠ k) :
-    (swap i j * swap j k) i = j := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne hij hik, swap_apply_left]
-
 theorem c3_apply_mid {i j k : Fin n} (_hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     (swap i j * swap j k) j = k := by
   rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hik.symm hjk.symm]
@@ -357,7 +355,7 @@ theorem fibre_fixed_three {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik :
       pairEW_comm, neg_add_cancel]
   have hχc : actX C c χ = χ := actX_eq_of_bet_eq_zero C c hbχ
   have hχc' : actX C c⁻¹ χ = χ := actX_eq_of_bet_eq_zero C c⁻¹ hbχ
-  have hc1 : (swap i j * swap j k : Perm (Fin n)) i = j := c3_apply_left hij hjk hik
+  have hc1 : (swap i j * swap j k : Perm (Fin n)) i = j := qTwoLMDivStab_threeCycle_left hij hjk hik
   have hc2 : (swap i j * swap j k : Perm (Fin n)) j = k := c3_apply_mid hij hjk hik
   have hc3 : (swap i j * swap j k : Perm (Fin n)) k = i := by
     rw [Perm.mul_apply, swap_apply_right, swap_apply_right]
@@ -590,7 +588,7 @@ variable {A : Type*} [Group A] [IsMulCommutative A]
 
 theorem ite_add_zmod2 {B : Type*} [Group B] (a b : ZMod 2) (g : B) (hg : g * g = 1) :
     (if a + b = 1 then g else 1) = (if a = 1 then g else 1) * (if b = 1 then g else 1) := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
     simp [hg]
 
 theorem eq_sum_pairEW (a₀ : Fin n) (v : evenWeight n) :
@@ -837,7 +835,7 @@ theorem card_blockU_eq : Nat.card ↥(blockU X) = Nat.card ↥(blockZ X) * Nat.c
       (Nat.card_congr Multiplicative.toAdd)
   have h3 : Nat.card C.β.ker = Nat.card ↥(blockZ X) := by
     rw [C.β_ker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (blockZ_le_blockU X)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU X)).toEquiv
   rw [h1, h2, h3, mul_comm]
 
 end Cardinality
@@ -872,12 +870,6 @@ theorem card_evenWeight_eq_mul (n : ℕ) :
 
 theorem six_le_degree (C : Cfg G M X n) : 6 ≤ n := by
   rcases C.S.n_mem with h | h | h <;> omega
-
-theorem even_degree (C : Cfg G M X n) : Even n := by
-  rcases C.S.n_mem with h | h | h
-  · exact ⟨3, by omega⟩
-  · exact ⟨4, by omega⟩
-  · exact ⟨5, by omega⟩
 
 end WStr
 
@@ -916,7 +908,7 @@ theorem card_blockZ_le_two : Nat.card ↥(blockZ X) ≤ 2 := by
   have h1 : Nat.card ↥(blockU X) ≤ Nat.card (Multiplicative (evenWeight n)) :=
     Nat.card_le_card_of_surjective ψ hsurj
   rw [WStr.card_blockU_eq C, Nat.card_congr Multiplicative.toAdd, WStr.card_evenWeight_eq_mul,
-    WStr.card_evenWeightOnes_eq_two hn (WStr.even_degree C), mul_comm (Nat.card (altHeart n)) 2]
+    WStr.card_evenWeightOnes_eq_two hn (even_n C), mul_comm (Nat.card (altHeart n)) 2]
     at h1
   exact Nat.le_of_mul_le_mul_right h1 Nat.card_pos
 
@@ -925,7 +917,7 @@ theorem nonempty_uIso (h : Nat.card ↥(blockZ X) = 2) : Nonempty C.UIso := by
   have hn : 1 ≤ n := by have := WStr.six_le_degree C; omega
   have hcard : Nat.card (Multiplicative (evenWeight n)) ≤ Nat.card ↥(blockU X) := by
     rw [WStr.card_blockU_eq C, h, Nat.card_congr Multiplicative.toAdd,
-      WStr.card_evenWeight_eq_mul, WStr.card_evenWeightOnes_eq_two hn (WStr.even_degree C),
+      WStr.card_evenWeight_eq_mul, WStr.card_evenWeightOnes_eq_two hn (even_n C),
       mul_comm]
   have hbij : Function.Bijective ψ := hsurj.bijective_of_nat_card_le hcard
   exact ⟨{ ψ := MulEquiv.ofBijective ψ hbij, equivar := hM, β_ψ := hβ }⟩

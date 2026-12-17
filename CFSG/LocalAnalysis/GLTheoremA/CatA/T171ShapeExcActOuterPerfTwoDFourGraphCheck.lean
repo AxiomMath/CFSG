@@ -74,7 +74,8 @@ theorem isGraphTwist_of_dGraphCheck
     rw [h]
     simp [Pi.single_apply, hM]
 
-@[expose] def d4Fun : Fin 4 → Fin 4 → ℤ := fun i j => CartanMatrix.D 4 i j
+@[expose] def d4Fun : Fin 4 → Fin 4 → ℤ := fun i j =>
+  (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j
 
 theorem d4_perm_cases {f : Fin 4 → Fin 4}
     (hM : ∀ i j, d4Fun (f i) (f j) = d4Fun i j) (h2 : ∀ i, f (f i) = i) :
@@ -83,17 +84,17 @@ theorem d4_perm_cases {f : Fin 4 → Fin 4}
   decide +kernel +revert
 
 theorem dGraphCheck_D4_zero_two :
-    dGraphCheck (CartanMatrix.D 4) (0 : Fin 4) (2 : Fin 4) = true := by
+    dGraphCheck ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (0 : Fin 4) (2 : Fin 4) = true := by
   rw [dGraphCheck, D4K.orbitIter_D4, D4K.closedB_oD4, reachOK, D4K.foldIter_D4_02]
   decide +kernel
 
 theorem dGraphCheck_D4_zero_three :
-    dGraphCheck (CartanMatrix.D 4) (0 : Fin 4) (3 : Fin 4) = true := by
+    dGraphCheck ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (0 : Fin 4) (3 : Fin 4) = true := by
   rw [dGraphCheck, D4K.orbitIter_D4, D4K.closedB_oD4, reachOK, D4K.foldIter_D4_03]
   decide +kernel
 
 theorem dGraphCheck_D4_two_three :
-    dGraphCheck (CartanMatrix.D 4) (2 : Fin 4) (3 : Fin 4) = true := by
+    dGraphCheck ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) (2 : Fin 4) (3 : Fin 4) = true := by
   rw [dGraphCheck, D4K.orbitIter_D4, D4K.closedB_oD4, reachOK, D4K.foldIter_D4_23]
   decide +kernel
 
@@ -102,7 +103,8 @@ theorem exists_fixed_adj_of_d4_swap
     (hsl : ∀ beta ∈ simpleRoots Ψ, iform beta beta = 2)
     (e : simpleRoots Ψ ≃ Fin 4)
     (he : ∀ beta gamma : simpleRoots Ψ,
-      corootPair (beta : Fin τ.rank → ℤ) gamma = CartanMatrix.D 4 (e beta) (e gamma))
+      corootPair (beta : Fin τ.rank → ℤ) gamma =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e beta) (e gamma))
     (delta : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ))
     {sigma : Equiv.Perm (Fin 4)}
     (hSigma : ∀ j, delta (e.symm j) = e.symm (sigma j))
@@ -126,11 +128,13 @@ theorem exists_fixed_adj_of_d4_swap
     rw [← hBeta, hSigma, h, hFork]
   refine ⟨e.symm 1, (e.symm 1).2, ?_, ?_⟩
   · rw [hSigma, hFork]
-  · have hAdj : CartanMatrix.D 4 j (1 : Fin 4) = -1 := by
-      have hAll : ∀ k : Fin 4, k ≠ 1 → CartanMatrix.D 4 k 1 = -1 := by decide +kernel
+  · have hAdj : (CartanMatrix.D 4).submatrix Fin.rev Fin.rev j (1 : Fin 4) = -1 := by
+      have hAll : ∀ k : Fin 4, k ≠ 1 → (CartanMatrix.D 4).submatrix Fin.rev Fin.rev k 1 = -1 := by
+        decide +kernel
       exact hAll j hj
     have hPair := he ⟨beta, hb⟩ (e.symm 1)
-    change corootPair beta (e.symm 1) = CartanMatrix.D 4 j (e (e.symm 1)) at hPair
+    change corootPair beta (e.symm 1) =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev j (e (e.symm 1)) at hPair
     rw [Equiv.apply_symm_apply, hAdj, corootPair, hsl beta hb] at hPair
     omega
 
@@ -165,9 +169,9 @@ theorem exists_fixed_adj_of_d4_swap
     [1,2,1,1]]
 
 theorem d4_graph_roots_members_mem_orbit : ∀ l ∈ d4_graph_roots,
-    l ∈ orbitIter (CartanMatrix.D 4) 5 := by
+    l ∈ orbitIter ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) 5 := by
   have hAll : ∀ i : Fin d4_graph_roots.length,
-      d4_graph_roots[i] ∈ orbitIter (CartanMatrix.D 4) 5 := by
+      d4_graph_roots[i] ∈ orbitIter ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) 5 := by
     decide +kernel
   intro l hl
   obtain ⟨i,hi⟩ := List.mem_iff_get.mp hl
@@ -182,7 +186,8 @@ theorem d4_graph_perm_values_cases :
   decide +kernel
 
 theorem d4_graph_perm_cases {sigma : Fin 4 → Fin 4}
-    (hSigma : ∀ i j, CartanMatrix.D 4 (sigma i) (sigma j) = CartanMatrix.D 4 i j) :
+    (hSigma : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (sigma i) (sigma j) =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j) :
     ∃ k : Fin 6, ∀ i, sigma i = d4_graph_perm k i := by
   have hs : sigma = ![sigma 0,sigma 1,sigma 2,sigma 3] := by
     funext i
@@ -195,33 +200,36 @@ theorem d4_graph_root_six_cases_check (j : Fin 6) :
       let x : Fin 4 → ℤ := ofList d4_graph_roots[k]
       let p : (Fin 4 → ℤ) → (Fin 4 → ℤ) := fun y i => y (d4_graph_perm j i)
       ((∀ i, p x i = x i) ∨
-        ((∀ i, p (p x) i = x i) ∧ (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0) ∨
+        ((∀ i, p (p x) i = x i) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0) ∨
         ((∀ i, p (p (p x)) i = x i) ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0 ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p (p x) j) = 0 ∧
-          (∑ i, ∑ j, p x i * CartanMatrix.D 4 i j * p (p x) j) = 0)) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0 ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0 ∧
+          (∑ i, ∑ j, p x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0)) ∧
       ∃ k' : Fin d4_graph_roots.length,
         (∀ i, ofList d4_graph_roots[k'] (d4_graph_perm j i) =
           ofList (n := 4) d4_graph_roots[k'] i) ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j *
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j *
           ofList d4_graph_roots[k'] j) = -1 := by
   decide +kernel +revert
 
 theorem d4_graph_root_cases_check (sigma : Equiv.Perm (Fin 4))
-    (hSigma : ∀ i j, CartanMatrix.D 4 (sigma i) (sigma j) = CartanMatrix.D 4 i j) :
+    (hSigma : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (sigma i) (sigma j) =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j) :
       ∀ k : Fin d4_graph_roots.length,
       let x : Fin 4 → ℤ := ofList d4_graph_roots[k]
       let p : (Fin 4 → ℤ) → (Fin 4 → ℤ) := fun y i => y (sigma i)
       ((∀ i, p x i = x i) ∨
-        ((∀ i, p (p x) i = x i) ∧ (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0) ∨
+        ((∀ i, p (p x) i = x i) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0) ∨
         ((∀ i, p (p (p x)) i = x i) ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0 ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p (p x) j) = 0 ∧
-          (∑ i, ∑ j, p x i * CartanMatrix.D 4 i j * p (p x) j) = 0)) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0 ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0 ∧
+          (∑ i, ∑ j, p x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0)) ∧
       ∃ k' : Fin d4_graph_roots.length,
         (∀ i, ofList d4_graph_roots[k'] (sigma i) =
           ofList (n := 4) d4_graph_roots[k'] i) ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j *
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j *
           ofList d4_graph_roots[k'] j) = -1 := by
   obtain ⟨j,hj⟩ := d4_graph_perm_cases hSigma
   have h := d4_graph_root_six_cases_check j
@@ -230,19 +238,21 @@ theorem d4_graph_root_cases_check (sigma : Equiv.Perm (Fin 4))
   exact h
 
 theorem d4_graph_root_cases_list (sigma : Equiv.Perm (Fin 4))
-    (hSigma : ∀ i j, CartanMatrix.D 4 (sigma i) (sigma j) = CartanMatrix.D 4 i j) :
+    (hSigma : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (sigma i) (sigma j) =
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j) :
       ∀ l ∈ d4_graph_roots,
       let x : Fin 4 → ℤ := ofList l
       let p : (Fin 4 → ℤ) → (Fin 4 → ℤ) := fun y i => y (sigma i)
       ((∀ i, p x i = x i) ∨
-        ((∀ i, p (p x) i = x i) ∧ (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0) ∨
+        ((∀ i, p (p x) i = x i) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0) ∨
         ((∀ i, p (p (p x)) i = x i) ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p x j) = 0 ∧
-          (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * p (p x) j) = 0 ∧
-          (∑ i, ∑ j, p x i * CartanMatrix.D 4 i j * p (p x) j) = 0)) ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p x j) = 0 ∧
+          (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0 ∧
+          (∑ i, ∑ j, p x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * p (p x) j) = 0)) ∧
       ∃ k ∈ d4_graph_roots,
         (∀ i, ofList k (sigma i) = ofList (n := 4) k i) ∧
-        (∑ i, ∑ j, x i * CartanMatrix.D 4 i j * ofList k j) = -1 := by
+        (∑ i, ∑ j, x i * (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j * ofList k j) = -1 := by
   intro l hl
   obtain ⟨idx,hidx⟩ := List.mem_iff_get.mp hl
   have h := d4_graph_root_cases_check sigma hSigma idx
@@ -252,7 +262,8 @@ theorem d4_graph_root_cases_list (sigma : Equiv.Perm (Fin 4))
   rcases h with ⟨hp,j,hfix,hform⟩
   exact ⟨hp, d4_graph_roots[j],List.getElem_mem j.isLt,hfix,hform⟩
 
-theorem d4_graph_root_list_closed : closedB (CartanMatrix.D 4) d4_graph_roots = true := by
+theorem d4_graph_root_list_closed :
+    closedB ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) d4_graph_roots = true := by
   decide +kernel
 
 

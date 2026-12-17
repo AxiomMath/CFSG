@@ -94,7 +94,7 @@ theorem ggTBJD4_fixed_shape {p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2
         · rw [hw_inr l, ha1 l, inv_one, Units.val_one]
       rw [hwc, one_mul]
       simp
-    exact hu1 (RootCentOmega.spinAction_quadPlus_injective (n := 4) (K := F)
+    exact hu1 (RootCentOmega.spinAction_quadPlus_injective (n := 4) (F := F)
       (by rw [hx1, map_one]))
   have key : ∀ {t : spinGroup (quadPlus 4 F)}, t ∈ ggTorus (plusDatum 4 F hn4) →
       (∀ c, w c = 1 → kgcDiag t c = 1) →

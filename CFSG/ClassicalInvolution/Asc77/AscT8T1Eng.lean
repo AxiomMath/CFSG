@@ -113,7 +113,7 @@ theorem exists_triFrame_of_std8E (hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M
     exact (hnbrF i j hij).2.1 (hnt _ (hmemF i) _ ⟨hmemF j, ![z, t, z₂] i, hinvF i, hj⟩)
   have hnz : z₂ ≠ z := fun h => hxne (i := 0) (j := 2) (by decide) h.symm
   have hnt' : z₂ ≠ t := fun h => hxne (i := 1) (j := 2) (by decide) h.symm
-  rcases T3CII.closure_pair_cases hz.sq ht.sq hzt hmem with h | h | h | h
+  rcases TypeCSetup.mem_closure_pair hz.sq ht.sq hzt hmem with h | h | h | h
   · exact hz₂1 h
   · exact hnz h
   · exact hnt' h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Tools
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Six
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.PairStab
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -171,7 +172,7 @@ theorem seg27_card_inf_pairStab {S X : Subgroup (Equiv.Perm (Fin 8))} {p₀ q₀
     have hyS : y ∈ S := hySt.1
     have hypair : y ∈ seg27PairStab p₁ q₁ := hySt.2
     have hyX : y ∈ X :=
-      seg27_mem_of_card_eq_two_mul_of_odd hX (by rw [hc, h.card]) hyS
+      odd_mem_of_card_eq_two_mul hX (by rw [hc, h.card]) hyS
         (by rw [hyord]; exact ⟨1, by norm_num⟩)
     rw [seg27_mem_pairStab] at hypair
     rcases hypair with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -194,7 +195,7 @@ theorem seg27_card_inf_pairStab {S X : Subgroup (Equiv.Perm (Fin 8))} {p₀ q₀
     have hyS : y ∈ S := hySt.1
     have hypair : y ∈ seg27PairStab p₁ q₁ := hySt.2
     have hyX : y ∈ X :=
-      seg27_mem_of_card_eq_two_mul_of_odd hX (by rw [hc, h.card]) hyS
+      odd_mem_of_card_eq_two_mul hX (by rw [hc, h.card]) hyS
         (by rw [hyord]; exact ⟨2, by norm_num⟩)
     rw [seg27_mem_pairStab] at hypair
     rcases hypair with ⟨h1, h2⟩ | ⟨h1, h2⟩

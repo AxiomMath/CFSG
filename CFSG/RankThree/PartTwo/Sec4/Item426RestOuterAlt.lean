@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426RestModels
 public import CFSG.RankThree.PartTwo.Sec4.Item47WStatement
 import CFSG.RankThree.PartTwo.Sec4.Item426RestOuter
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,17 +57,6 @@ theorem mod_three_of_center_statedSU {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ 
   have h3' : 3 ∣ 2 ^ m + 1 := h3.trans (Nat.gcd_dvd_right 3 _)
   omega
 
-theorem three_ne_zero_of_card {K : Type} [Field K] [Finite K] {p n : ℕ} (hp : p.Prime)
-    (hp3 : p ≠ 3) (hK : Nat.card K = p ^ n) : (3 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have := Fintype.ofFinite K
-  have : CharP K p := charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact Item426.Config426.three_ne_zero_of_charP hp hp3
-
-theorem two_pow_two_mul_mod_three (m : ℕ) : 2 ^ (2 * m) % 3 = 1 := by
-  rw [pow_mul, Nat.pow_mod]
-  norm_num
-
 namespace ConfigRest
 
 variable {X : Type} [Group X] [Finite X] {α : MulAut X} {P : Subgroup X}
@@ -75,7 +66,7 @@ theorem outer_SL_card (h : ConfigRest X α P) (hout : ¬ IsInnerAut α) {K : Typ
     (e : X ≃* CFSG.Assembly.LowTwoRank.StatedSL 3 K) :
     ∃ j, 3 * j = n ∧ ∃ (K₀ : Type) (_ : Field K₀) (_ : Finite K₀), Nat.card K₀ = p ^ j ∧
       Nonempty (P ⧸ aschbacherSolvableCore 3 P ≃* CFSG.Assembly.LowTwoRank.StatedSL 3 K₀) := by
-  obtain ⟨σ, hσo, ⟨eP⟩⟩ := h.outer_SL hout (three_ne_zero_of_card hp hp3 hK)
+  obtain ⟨σ, hσo, ⟨eP⟩⟩ := h.outer_SL hout (lbid4_three_ne_zero hp hp3 hK)
     (e.trans (statedSLEquiv 3 K))
   have hc := CFSG.GH74.GLS.IVK.fixedField_card_pow σ
   rw [hσo, hK] at hc

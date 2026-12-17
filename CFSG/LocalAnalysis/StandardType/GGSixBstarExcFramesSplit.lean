@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4Three
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -36,23 +38,6 @@ theorem isElemAbelian_range_frame {k : ℕ} (φ : Multiplicative (Fin k → ZMod
       simp
     rw [h, map_one]
 
-theorem isElemAbelian_map_frame (χ : H →* H') {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map χ) := CFSG.Open.IsElemAbelian.map hE _
-
-theorem isElemAbelian_comap_frame (χ : H →* H') (hχ : Function.Injective χ) {E : Subgroup H'}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap χ) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (hχ ?_)⟩⟩, fun x hx => hχ ?_⟩
-  · have h := congrArg Subtype.val (hE.1.1.1 ⟨χ x, x.2⟩ ⟨χ y, y.2⟩)
-    simpa only [map_mul, Subgroup.coe_mul] using h
-  · rw [map_pow, hE.2 _ hx, map_one]
-
-theorem card_comap_of_le_range (χ : H →* H')
-    (hχ : Function.Injective χ) {Bs : Subgroup H'} (hBsR : Bs ≤ χ.range) :
-    Nat.card (Bs.comap χ) = Nat.card Bs := by
-  have h := Subgroup.card_map_of_injective (K := Bs.comap χ) hχ
-  rw [Subgroup.map_comap_eq_self hBsR] at h
-  exact h.symm
-
 end Elem
 
 section Rank
@@ -80,7 +65,7 @@ theorem rank_le_twoLocalRank {τ : Tag} (hr : 0 < τ.rank) {K : Type} [Field K] 
     exact hU
   have hTL : IsTwoLocal (Subgroup.normalizer ((U.map χ : Subgroup G) : Set G)) :=
     ⟨_, hUne, hU2.map _, rfl⟩
-  refine TableB.le_twoLocalRank hp.one_lt hTL (TableB.le_pRank_of_le hp.one_lt ?_
+  refine TableB.le_twoLocalRank hp.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt ?_
     (isElemAbelian_range_frame φ) hcard)
   rintro _ ⟨v, rfl⟩
   rw [Subgroup.mem_normalizer_iff]
@@ -160,7 +145,7 @@ theorem exists_weylFrame_F4 {f : ℕ} (hf : 1 ≤ f) {K : Type}
     · exact TableBF4.ggF4ToralRankInput_of_five_le hp (hp.five_le_of_ne_two_of_ne_three hp2 hp3)
         hpq
   obtain ⟨c, hc⟩ := hT (Bs.comap χ) (isElemAbelian_comap_frame χ hχ hBs)
-    (by rw [card_comap_of_le_range χ hχ hBsR]; exact h4)
+    (by rw [ktw_card_comap χ hχ hBsR]; exact h4)
   exact exists_weylFrame_of_toral hp2 (Or.inl rfl) hpq
     (fun a => CFSG.RankThree.Chevalley.F4_rootDiagUnit_mem_torusGroup a)
     (fun α hα => exists_inner_on_torusPow_F4 hf hK hp2 α hα) χ hχ hBsR ⟨c, hc⟩
@@ -177,7 +162,7 @@ theorem exists_weylFrame_E7E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {f : ℕ}
             ι (Multiplicative.ofAdd (TableBExc.torusAct τ p w s)) := by
   have hp : p.Prime := Fact.out
   obtain ⟨c, hc⟩ := IOneRest.ggExcToralRankInput_E7E8 hτ hp hp2 hpq (Bs.comap χ)
-    (isElemAbelian_comap_frame χ hχ hBs) (by rw [card_comap_of_le_range χ hχ hBsR]; exact hr)
+    (isElemAbelian_comap_frame χ hχ hBs) (by rw [ktw_card_comap χ hχ hBsR]; exact hr)
   exact exists_weylFrame_of_toral hp2 (Or.inr hτ) hpq (TableBExc.full_of_E7_E8 hτ)
     (fun α hα => exists_inner_on_torusPow_E7E8 hf hK hτ α hα) χ hχ hBsR ⟨c, hc⟩
 

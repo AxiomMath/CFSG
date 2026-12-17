@@ -63,7 +63,7 @@ theorem rckSPSU_suPair_core (n g : ℕ) (hg : 1 ≤ g)
         (Fin n → GaloisField 2 (2 * g)) :=
       Matrix.toLin' (((SU σ n).subtype x : GL (Fin n) (GaloisField 2 (2 * g))) - 1) with hNdef
     have hN_eq : N = natRep (SU σ n) x - 1 := by
-      rw [hNdef, map_sub, Matrix.toLin'_one]
+      rw [hNdef, map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
       congr 1
     have hN_apply : ∀ y, N y = (c * B.β w y) • v + (σ c * B.β v y) • w := by
       intro y

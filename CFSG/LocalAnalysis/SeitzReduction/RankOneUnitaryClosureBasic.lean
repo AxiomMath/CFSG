@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXStrictRankStrongClosure
 public import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,11 +50,6 @@ theorem card_map_mk {H : Subgroup G} (hHN : H ≤ normalizer (A : Set G)) :
     Nat.card ((H.subgroupOf (normalizer (A : Set G))).map
         (QuotientGroup.mk' (A.subgroupOf (normalizer (A : Set G))))) = A.relIndex H := by
   rw [← relIndex_ker, QuotientGroup.ker_mk', relIndex_subgroupOf hHN]
-
-theorem relIndex_mul_card_of_le {H : Subgroup G} (hAH : A ≤ H) :
-    A.relIndex H * Nat.card A = Nat.card H := by
-  have := relIndex_mul_card A H
-  rwa [inf_of_le_left hAH] at this
 
 end StrongClosureMod
 
@@ -123,14 +119,14 @@ theorem strongClosed_mod_of_rank {G : Type*} [Group G] [Finite G] {A R S C : Sub
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 Rb).mp hRbel
   have hRbcard : Nat.card Rb = 2 ^ a := by
     rw [hRb, card_map_mk hRN]
-    have h1 := relIndex_mul_card_of_le hAR
+    have h1 := relIndex_mul_natCard hAR
     rw [hcard] at h1
     exact Nat.eq_of_mul_eq_mul_right hApos h1
   have hRbrank : CFSG.pRank 2 Rb = a :=
     CFSG.LocalAnalysis.GorensteinLyons.pRank_eq_of_elementary one_lt_two hRbo hRbcard
   have hCbcard : Nat.card Cb ≤ 2 ^ c := by
     rw [hCb, card_map_mk hCN]
-    have h1 := relIndex_mul_card_of_le hAC
+    have h1 := relIndex_mul_natCard hAC
     have h2 : A.relIndex C * Nat.card A ≤ 2 ^ c * Nat.card A := h1 ▸ hCcard
     exact Nat.le_of_mul_le_mul_right h2 hApos
   have hSb2 : IsPGroup 2 Sb := (hS.of_equiv (subgroupOfEquivOfLe hSN).symm).map π

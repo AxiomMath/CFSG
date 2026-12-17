@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKA20
 public import CFSG.Quasithin.Vol2.Ch11SecAKC8
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -50,7 +51,7 @@ theorem perfectCore_eq_flag_Sp4 (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
   have hHp : Group.IsPerfect ↥H := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
     e.symm.surjective
   have hcard : ∀ k : ℕ, Nat.card ↥H ≠ 2 ^ m * ((2 ^ m) ^ 2 - 1) * 2 ^ k := fun k => by
-    rw [Nat.card_congr e.toEquiv, Ch11.SecC.B51.card_Sp4_eq_pow hK, mul_comm (2 ^ (2 * m) - 1)]
+    rw [Nat.card_congr e.toEquiv, SecA.card_Sp4_pow hK, mul_comm (2 ^ (2 * m) - 1)]
     exact card_ne_levi (by omega) (by omega)
   have htype : IsPSp4 2 m ↥H := isPSp4_of_equiv_statedSp hm hK e
   exact perfectCore_eq_flag_of hm hK hHZ (Subgroup.isPerfect_iff.mp hHp) hcard
@@ -73,9 +74,9 @@ theorem perfectCore_eq_flag_G2 (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
       (perfectCore Pst).map H.subtype = perfectCore (H ⊓ stabW U) := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have hπb : Function.Bijective π :=
-    ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ (A3.commutator_self_le _)) hR, hR.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ (A3.commutator_self_le _)) hR, hR.1⟩
   obtain ⟨c, hc0, hc1⟩ :=
-    B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hm)
+    exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hm)
   have hc : ⁅quasithinG2 K, quasithinG2 K⁆ = Explicit.cayleyGroup K := by
     rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
       JonesParshall.cayley_commutator_eq hc0 hc1]

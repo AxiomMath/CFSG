@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Widths1112.Co2Orbits
 public import CFSG.GF2Type.Widths1112.Co2Forms
+import Certificates.Kernel.Co2W11.OrbGlue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +14,6 @@ namespace CFSG.GF2Type.Widths1112
 
 open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co2.Native
   CFSG.GF2W1112 Matrix
-
-private theorem uni1_hcase : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 private theorem uni1_additive_eq_dot {f : Vec22 → ZMod 2} (hadd : ∀ u v, f (u + v) = f u + f v)
     (y : Vec22) : f y = (fun i => f (Pi.single i 1)) ⬝ᵥ y := by
@@ -29,7 +29,7 @@ private theorem uni1_additive_eq_dot {f : Vec22 → ZMod 2} (hadd : ∀ u v, f (
       _ = ∑ j, y j * f (Pi.single j 1) := by
         refine Finset.sum_congr rfl fun j _ => ?_
         show f (Pi.single j (y j)) = y j * f (Pi.single j 1)
-        rcases uni1_hcase (y j) with h | h
+        rcases zmod2_cases (y j) with h | h
         · rw [h, Pi.single_zero, h0, zero_mul]
         · rw [h, one_mul]
   rw [key]
@@ -117,14 +117,14 @@ theorem co2_invariant_quadratic
       linear_combination hbil u v y + hu y + hv y - c * bil₀₂_add_left u v y
     | smul a u _ hu =>
       intro y
-      rcases uni1_hcase a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul]
         exact hzero y
       · rw [one_smul]
         exact hu y
   have hall' : ∀ u y, q (u + y) - q u - q y = c * bil₀₂ u y := fun u y =>
-    hall u (by rw [co2_orbit_spans]; exact Submodule.mem_top) y
-  rcases uni1_hcase c with rfl | rfl
+    hall u (by rw [CertificateChecks.KernelCo2W11.orb_span]; exact Submodule.mem_top) y
+  rcases zmod2_cases c with rfl | rfl
   ·
     have hadd : ∀ u v, q (u + v) = q u + q v := by
       intro u v

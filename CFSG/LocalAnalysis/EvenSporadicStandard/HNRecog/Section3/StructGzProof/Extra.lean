@@ -13,7 +13,7 @@ theorem structGz_isPlusExtraspecial_map {C G : Type} [Group C] [Group G] {f : C 
     IsPlusExtraspecial m (D.map f) := by
   obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := h
   obtain ⟨hEel', hEcard'⟩ := isElemTwo_map_of_injective hf ⟨hEel, hEcard⟩
-  exact ⟨TwoHSData.isExtraspecial_of_mulEquiv (Subgroup.equivMapOfInjective D f hf) hExt,
+  exact ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv (Subgroup.equivMapOfInjective D f hf) hExt,
     by rw [Subgroup.card_map_of_injective hf, hcard],
     E.map f, Subgroup.map_mono hED, hEel', hEcard'⟩
 
@@ -21,7 +21,7 @@ theorem structGz_isMinusExtraspecial_map {C G : Type} [Group C] [Group G] {f : C
     (hf : Function.Injective f) {m : ℕ} {D : Subgroup C} (h : IsMinusExtraspecial m D) :
     IsMinusExtraspecial m (D.map f) := by
   obtain ⟨hExt, hcard, hno⟩ := h
-  refine ⟨TwoHSData.isExtraspecial_of_mulEquiv (Subgroup.equivMapOfInjective D f hf) hExt,
+  refine ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv (Subgroup.equivMapOfInjective D f hf) hExt,
     by rw [Subgroup.card_map_of_injective hf, hcard], ?_⟩
   rintro ⟨E', hE'D, hE'el, hE'card⟩
   let E : Subgroup C := E'.comap f

@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedDatum
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcRoots
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsBasic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Module.LinearMap.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,21 +17,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.ModelFacts
 open scoped MatrixGroups
 
 namespace CFSG.ClassicalInvolution.Upgrade
-
-theorem map_neg_one_sl2 {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
-    Matrix.SpecialLinearGroup.map f (-1 : SL(2, R)) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-
-theorem list_prod_units_act_scalar {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {ι : Type*} (l : List ι) (g : ι → (Module.End R M)ˣ) (s : ι → R) (v : M)
-    (hg : ∀ i, ((g i : Module.End R M)) v = s i • v) :
-    (((l.map g).prod : (Module.End R M)ˣ) : Module.End R M) v = (l.map s).prod • v := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, map_smul, hg i,
-      List.map_cons, List.prod_cons, smul_smul, mul_comm]
 
 
 theorem false_of_commuting_involutions_odd_quotient {F : Type} [Field F] [Finite F]
@@ -80,7 +70,7 @@ theorem exists_sl2_anticommuting_pair {F : Type} [Field F] [Finite F] (hodd : Od
     ∃ A B : SL(2, F), A * A = -1 ∧ B * B = -1 ∧ A * B = (-1) * (B * A) ∧
       A ≠ 1 ∧ A ≠ -1 ∧ B ≠ 1 ∧ B ≠ -1 ∧ ∀ ε : SL(2, F), (ε = 1 ∨ ε = -1) → A * ε ≠ B := by
   have : Fintype F := Fintype.ofFinite F
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_card hodd)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   have hcard : Fintype.card F % 2 = 1 := by
     rw [← Nat.card_eq_fintype_card]
     exact Nat.odd_iff.mp hodd
@@ -165,7 +155,7 @@ theorem card_eq_of_quasisimple_equiv_sl2 {Y : Type} [Group Y] [Finite Y]
     simpa using this
   have hq₂ : 2 ≤ Nat.card F₂ := Finite.one_lt_card
   have hOle : Nat.card O ≤ 2 := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hY O with hle | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hY O with hle | htop
     · exact (Subgroup.card_le_of_le hle).trans hcenter
     · exfalso
       have h1 : Nat.card (Y ⧸ O) = 1 := by
@@ -211,7 +201,7 @@ theorem orbitMap_neg_one_act {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbit
       Module.End k (RootModule τ k)) (rootVec τ k δ) =
       (((-1 : kˣ) ^ corootPair (D.orbitVec O j) δ : kˣ) : k) • rootVec τ k δ := by
     intro j
-    rw [orbitFactor_apply, map_neg_one_sl2, map_neg_one_sl2, sl2_neg_one_eq_HSL]
+    rw [orbitFactor_apply, map_neg_one_sl2, map_neg_one_sl2, Balance.Bootstrap.neg_one_eq_HSL]
     exact (exceptional_Lang_root_rank_one_torus_transport τ k
       (D.isRoot_orbitVec hO j)).2.2.2.2.1 (-1) |>.2 δ hδ
   have h := list_prod_units_act_scalar (List.range (orbitCard O))
@@ -240,49 +230,6 @@ theorem corootPair_eq_iform {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (δ 
   rw [D.iform_self_eq_two hβ] at h
   omega
 
-theorem iform_orbitVec_succ {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (j i : ℕ) :
-    iform (D.orbitVec O₁ (j + 1)) (D.orbitVec O₂ (i + 1)) =
-      iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) := by
-  have h := D.isometry (toReal (D.orbitVec O₁ j)) (toReal (D.orbitVec O₂ i))
-  rw [D.theta_orbitVec hO₁, D.theta_orbitVec hO₂, rform_toReal, rform_toReal] at h
-  exact_mod_cast h
-
-theorem orbitVec_add_card {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (n : ℕ) :
-    D.orbitVec O (n + orbitCard O) = D.orbitVec O n := by
-  rw [D.orbitVec_eq_iff hO, Function.iterate_add_apply, D.orbitCard_eq_minimalPeriod hO,
-    Function.iterate_minimalPeriod]
-
-theorem sum_range_shift (f : ℕ → ℤ) (d : ℕ) (h : f d = f 0) :
-    ∑ i ∈ Finset.range d, f (i + 1) = ∑ i ∈ Finset.range d, f i := by
-  have h1 := Finset.sum_range_succ f d
-  have h2 := Finset.sum_range_succ' f d
-  linarith
-
-
-theorem iform_orbitVec_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) {j j' : ℕ}
-    (hj : j < orbitCard O) (hj' : j' < orbitCard O) :
-    iform (D.orbitVec O j) (D.orbitVec O j') = if j = j' then 2 else 0 := by
-  split_ifs with h
-  · subst h
-    exact D.iform_self_eq_two (D.isRoot_orbitVec hO j)
-  · have hK := D.orbitRoot_mem_kernelRoots hO
-    have hne : D.orbitVec O j ≠ D.orbitVec O j' := fun h' => h (D.orbitVec_injOn hO hj hj' h')
-    exact D.orbit_orthogonal _ hK _ (D.thetaPowVec_spec hK j).2.1 _
-      (D.thetaPowVec_spec hK j').2.1 hne
-
-theorem orbitVec_ne_of_ne {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) : D.orbitVec O₁ j ≠ D.orbitVec O₂ i := by
-  intro h
-  apply hne
-  rw [D.eq_thetaOrbit_of_mem_orbits hO₁ (D.orbitVec_mem hO₁ j),
-    D.eq_thetaOrbit_of_mem_orbits hO₂ (D.orbitVec_mem hO₂ i), h]
-
-theorem iform_orbitVec_nonpos {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) :
-    iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) ≤ 0 :=
-  iform_nonpos_of_mem_unionSimpleRoots (D.orbitVec_mem_unionSimpleRoots hO₁ j)
-    (D.orbitVec_mem_unionSimpleRoots hO₂ i) (orbitVec_ne_of_ne D hO₁ hO₂ hne j i)
 
 
 theorem exists_odd_orbitPairing {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
@@ -476,11 +423,6 @@ theorem exists_odd_orbitPairing {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ :
 end Datum
 
 
-theorem torus_mul_comm {τ : Tag} {k : Type} [Field k] {x y : ModGL τ k}
-    (hx : x ∈ torusGroup τ k) (hy : y ∈ torusGroup τ k) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup a hy
-
 section Main
 
 open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
@@ -497,13 +439,8 @@ theorem finite_orbits : D.orbits.Finite := by
 
 theorem orbitMap_neg_one_eq_orbitH {O : Set (Fin τ.rank → ℤ)} :
     D.orbitMap O (-1) = D.orbitH O (-1) := by
-  rw [sl2_neg_one_eq_HSL]
+  rw [Balance.Bootstrap.neg_one_eq_HSL]
   rfl
-
-theorem orbitMap_neg_one_mem_torusGroup {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
-    D.orbitMap O (-1) ∈ torusGroup τ k := by
-  rw [orbitMap_neg_one_eq_orbitH]
-  exact D.orbitH_mem_torusGroup hO (-1)
 
 theorem orbitMap_neg_one_mul_self {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     D.orbitMap O (-1) * D.orbitMap O (-1) = 1 := by
@@ -536,7 +473,7 @@ theorem orbitPairing_parity_eq {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : 
   have h2 := orbitMap_neg_one_act D hO₂ hδ
   rw [h] at h1
   have hv0 : rootVec τ k δ ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hδ]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hδ]
     exact Finsupp.single_ne_zero.mpr one_ne_zero
   exact smul_left_injective k hv0 (h1.symm.trans h2)
 
@@ -611,8 +548,8 @@ theorem orbits_eq_singleton_of_classical_cross {Y : Type} [Group Y] [Finite Y]
     intro O₁ O₂ h₁ h₂
     exact huniq _ _ (hinvmem h₁) (hinvmem h₂) (orbitMap_neg_one_mul_self D h₁)
       (orbitMap_neg_one_mul_self D h₂) (hne1 h₁) (hne1 h₂)
-      (torus_mul_comm (orbitMap_neg_one_mem_torusGroup D h₁)
-        (orbitMap_neg_one_mem_torusGroup D h₂))
+      (RankThree.Chevalley.commute_of_mem_torusGroup (ComponentClassification.ExcSelector.orbitMap_neg_one_mem_torusGroup' D h₁)
+        (ComponentClassification.ExcSelector.orbitMap_neg_one_mem_torusGroup' D h₂))
   have hsingle : ∀ {O₁ O₂ : Set (Fin τ.rank → ℤ)}, O₁ ∈ D.orbits → O₂ ∈ D.orbits → O₁ = O₂ := by
     intro O₁ O₂ h₁ h₂
     by_contra hne
@@ -679,10 +616,6 @@ theorem orbits_eq_singleton_of_classical_cross {Y : Type} [Group Y] [Finite Y]
 end Main
 
 
-theorem iform_neg_right_eq {τ : Tag} (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
 section Classes
 
 theorem false_of_orthogonal_simpleRoots {τ : Tag} {M : Type*} [CommGroup M]
@@ -721,7 +654,7 @@ theorem false_of_orthogonal_simpleRoots {τ : Tag} {M : Type*} [CommGroup M]
   · obtain ⟨m, hm⟩ := heven γ h
     omega
   · obtain ⟨m, hm⟩ := heven (-γ) h
-    rw [iform_neg_right_eq] at hm
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd] at hm
     omega
 
 end Classes

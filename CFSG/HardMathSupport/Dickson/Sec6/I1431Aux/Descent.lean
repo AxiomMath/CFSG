@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
 public import CFSG.Goldschmidt.Steps.G37Quot
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -26,9 +27,9 @@ theorem typeL2_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P] [Fin
   have hA := glaPComponent_map_fixSubgroup π hker α ψ hαψ hπ Nat.prime_three hJ
   refine ⟨J.map π, hA, ?_⟩
   have hJq : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hJ
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hJ
   have hAq : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   let φ : ↥J →* ↥(J.map π) := π.subgroupMap J
   have hφ : Function.Surjective φ := π.subgroupMap_surjective J
   let f₀ : ↥J →* barOf 3 (J.map π) := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(J.map π))).comp φ
@@ -44,7 +45,7 @@ theorem typeL2_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P] [Fin
     exact ⟨QuotientGroup.mk j, rfl⟩
   have hkc : f.ker ≤ Subgroup.center (barOf 3 J) := by
     have hJq' : CFSG.IsQuasisimple (barOf 3 J) :=
-      ⟨Group.isPerfect_def.2 hJq.1, hJq.2, I923.exists_not_comm_of_quasisimple hJq⟩
+      ⟨Group.isPerfect_def.2 hJq.1, hJq.2, ChevQ.SeitzBridgeAux.exists_noncomm_quot hJq⟩
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hJq' (f.normal_ker) with h | h
     · exfalso
       have hall : ∀ y : barOf 3 (J.map π), y = 1 := by

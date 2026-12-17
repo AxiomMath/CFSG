@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearF
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFixedTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -23,12 +24,12 @@ theorem eq_of_isComponent_of_normal_quasisimple {F : Type*} [Group F] {J L : Sub
   have hLJ : L ≤ J := by
     intro y hy
     have hf := MonoidHom.range_eq_bot_iff.1
-      (LieType.Chevalley.OddToralOrdinary.range_eq_bot_of_commutator_eq_top
+      (range_eq_bot_of_perfect
         (Group.isPerfect_def.mp hLq.1) ((QuotientGroup.mk' J).comp L.subtype))
     have hy' : (QuotientGroup.mk' J) y = 1 := DFunLike.congr_fun hf ⟨y, hy⟩
     exact (QuotientGroup.eq_one_iff y).1 hy'
   have hsub : (L.subgroupOf J).IsSubnormal := Subgroup.IsSubnormal.subgroupOf hLs
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hJq hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJq hsub with h | h
   · exact le_antisymm hLJ (Subgroup.subgroupOf_eq_top.mp h)
   · exfalso
     obtain ⟨-, -, a, b, hab⟩ := hLq
@@ -138,7 +139,7 @@ theorem odd_psp_field_oddLieCentralQuotient {r : ℕ} (hr : 2 ≤ r) {K : Type} 
         center (StatedSp r (CatalogueBLinearTwoDescent.fixedSubfield K σ)) :=
     ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
       (QuotientGroup.congr _ _ Θ (Subgroup.map_center_eq Θ))
-  exact ⟨.PSp, r, f / 2, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSp, r, f / 2, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient r _ hadm
       hk⟩)⟩
 

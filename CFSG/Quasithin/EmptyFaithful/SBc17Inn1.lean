@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17Inn0
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent1
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -20,7 +22,7 @@ theorem oTwoZIn_le_pCoreOf_of_center_bot {J : Subgroup G} {S : Type*} [Group S] 
     (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥J) (hZ : Subgroup.center S = ⊥) :
     oTwoZIn J ≤ pCoreOf 2 J := by
   intro x hx
-  obtain ⟨hxJ, hxc⟩ := mem_oTwoZIn_iff.mp hx
+  obtain ⟨hxJ, hxc⟩ := H13.Sec1211Nq.mem_oTwoZIn.mp hx
   have h1 : α ⟨x, hxJ⟩ ∈ Subgroup.center S := by
     refine Subgroup.mem_center_iff.mpr fun g => ?_
     obtain ⟨ℓ, rfl⟩ := hα g
@@ -39,7 +41,7 @@ theorem act_five {J M V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set 
     (ha5 : orderOf a = 5) :
     conjAct V ⟨a, hJV haM.2⟩ ∈ autOn (M ⊓ J) V ∧ orderOf (conjAct V ⟨a, hJV haM.2⟩) = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine ⟨mem_autOn_iff.mpr ⟨a, hJV haM.2, haM, rfl⟩, ?_⟩
+  refine ⟨FLc.mem_autOn_iff.mpr ⟨a, hJV haM.2, haM, rfl⟩, ?_⟩
   refine orderOf_eq_prime ?_ ?_
   · rw [← map_pow]
     have : (⟨a, hJV haM.2⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 5 = 1 :=
@@ -81,15 +83,11 @@ theorem false_of_excA7 {M J : Subgroup G} (h : IsExcA7Block J ∧ M.relIndex J =
 theorem false_of_g2 {J : Subgroup G} (h : IsG2Block J) {a : G} (haJ : a ∈ J)
     (ha5 : orderOf a = 5) : False := by
   obtain ⟨-, hpsu, -⟩ := h
-  have h6048 : Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) = 6048 := SBc11.card_of_isPSU_three_three hpsu
+  have h6048 : Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three hpsu
   have h1 := not_five_dvd_card J (by rw [h6048]; decide)
   apply h1
   have := orderOf_dvd_natCard (⟨a, haJ⟩ : ↥J)
   rwa [Subgroup.orderOf_mk, ha5] at this
-
-omit [Finite G] in
-theorem autOn_mono_left {A B V : Subgroup G} (h : A ≤ B) : autOn A V ≤ autOn B V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
 
 theorem image_act_five {J R M V : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G))
     (hD : J ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 J) {Y : Type*} [Group Y]
@@ -151,10 +149,10 @@ theorem false_of_alt_small {J R M V : Subgroup G} (hR : R ≤ Subgroup.normalize
     {a : G} (haM : a ∈ M ⊓ J) (ha5 : orderOf a = 5) : False := by
   have haJ : a ∈ J := haM.2
   have haV : a ∈ Subgroup.normalizer (V : Set G) := hJV haJ
-  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
+  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := FLc.mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
   rw [hMK] at hmem
   have hcomm : conjAct V ⟨t, htV⟩ * conjAct V ⟨a, haV⟩ = conjAct V ⟨a, haV⟩ * conjAct V ⟨t, htV⟩ :=
-    Subgroup.mem_centralizer_iff.mp hmem.2 _ (mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
+    Subgroup.mem_centralizer_iff.mp hmem.2 _ (FLc.mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
   have hta : t * a⁻¹ * t⁻¹ ∈ J :=
     (Subgroup.mem_normalizer_iff.mp (hR htR) a⁻¹).mp (J.inv_mem haJ)
   have hw : a * (t * a⁻¹ * t⁻¹) ∈ J := J.mul_mem haJ hta

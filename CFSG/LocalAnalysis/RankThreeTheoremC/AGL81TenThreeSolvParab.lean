@@ -225,7 +225,7 @@ theorem symThreePairs_of_parabolic (hGA : GriessAllModelsStatement) {A : Type} [
   rcases ParabCensus.parabolic_cases hY hO hcl hP with hPY | ⟨T, hT, hPNeq⟩ | hCP
   ·
     subst P
-    have hpc := ParabCensus.pCore_eq_bot_of_pCoreOf_eq_bot hO
+    have hpc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO
     have hquot : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     exact SymThreePairs.of_mulEquiv hquot.symm (SymThreePairs.of_eq_top fun _ hT hb =>

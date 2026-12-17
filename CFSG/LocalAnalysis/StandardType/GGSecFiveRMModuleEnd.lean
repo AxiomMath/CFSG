@@ -3,25 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
 
 public section
 
 namespace CFSG.StandardType
 
 section Module
-
-private lemma ggLinMove_smul_involution
-    {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (r : V ≃ₗ[ZMod p] V) (hr : r * r = 1) :
-    ∀ x ∈ ggLinMove r, r x = -x := by
-  rintro x ⟨v, rfl⟩
-  have hr' : r.toLinearMap (r.toLinearMap v) = v := by
-    have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [mul_apply_eq_comp] using h
-  change r.toLinearMap ((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v) =
-    -((r.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v)
-  rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hr']
-  abel
 
 private lemma ggLinCom_map_le
     {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]

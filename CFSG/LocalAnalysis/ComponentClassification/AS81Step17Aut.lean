@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81AutRadSub
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,31 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FieldFourCover LinearFlag
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    (H : Subgroup X) : Nat.card (H.map φ) * Nat.card (H ⊓ φ.ker : Subgroup X) = Nat.card H := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp H.subtype)
-  have hrange : (φ.comp H.subtype).range = H.map φ := by
-    rw [MonoidHom.range_comp, range_subtype]
-  have hker : Nat.card (φ.comp H.subtype).ker = Nat.card (H ⊓ φ.ker : Subgroup X) := by
-    have : (φ.comp H.subtype).ker = (φ.ker).subgroupOf H := by
-      ext x
-      simp [mem_subgroupOf]
-    rw [this, inf_comm, ← subgroupOf_map_subtype, card_map_of_injective H.subtype_injective]
-  rw [hrange, hker, mul_comm] at h
-  exact h
-
-omit [Finite G] in
-theorem map_inf_center_eq {A X : Subgroup G} (hXA : X ≤ A) :
-    (X.subgroupOf A ⊓ center ↥A).map A.subtype = X ⊓ centralizer (A : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨a, ⟨haX, haZ⟩, rfl⟩
-    refine ⟨haX, mem_centralizer_iff.mpr fun b hb => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.mp haZ ⟨b, hb⟩)
-  · rintro ⟨hgX, hgC⟩
-    refine ⟨⟨g, hXA hgX⟩, ⟨hgX, mem_center_iff.mpr fun b => Subtype.ext ?_⟩, rfl⟩
-    exact mem_centralizer_iff.mp hgC b b.2
 
 theorem mem_centralizer_of_odd_of_fix {A H B : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥A)
     (hL : TypeL34 (rankTwoQuot A))
@@ -52,7 +31,7 @@ theorem mem_centralizer_of_odd_of_fix {A H B : Subgroup G} (hq : CFSG.Open.IsQua
   have hO := oddCore_le_center hq.1 hq.2
   have : Finite cv.k := Nat.finite_of_card_ne_zero (by rw [cv.card_k]; omega)
   have : CharP cv.k 2 := charP_two_of_card cv.card_k
-  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (isPGroup_two_of_isElemAbelian hH).comap_subtype
+  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hH).comap_subtype
   obtain ⟨T, hT⟩ := hH₀.exists_le_sylow
   obtain ⟨φ, hφs, hφk, hφT⟩ := cv.exists_std hO T
   have hkerA : ∀ X : Subgroup G, X ≤ A → Nat.card (X.subgroupOf A ⊓ φ.ker : Subgroup ↥A) =
@@ -65,7 +44,7 @@ theorem mem_centralizer_of_odd_of_fix {A H B : Subgroup G} (hq : CFSG.Open.IsQua
     rw [← map_pow, show x ^ 2 = 1 from Subtype.ext (by simpa using hH.2 _ (mem_subgroupOf.mp hx)),
       map_one]
   have hH₀16 : Nat.card ((H.subgroupOf A).map φ) = 16 := by
-    have h := card_map_mul_card_inf_ker φ (H.subgroupOf A)
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ (H.subgroupOf A)
     rw [hkerA H hHA, hcardA H hHA, hH16] at h
     have hpos : 0 < Nat.card (H ⊓ centralizer (A : Set G) : Subgroup G) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos h
@@ -78,7 +57,7 @@ theorem mem_centralizer_of_odd_of_fix {A H B : Subgroup G} (hq : CFSG.Open.IsQua
     rw [← hi]
     exact map_mono fun x hx => hBH hx
   have hB₀8 : 8 ≤ Nat.card ((B.subgroupOf A).map φ) := by
-    have h := card_map_mul_card_inf_ker φ (B.subgroupOf A)
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ (B.subgroupOf A)
     have hBA : B ≤ A := hBH.trans hHA
     rw [hkerA B hBA, hcardA B hBA] at h
     have hpos : 0 < Nat.card (B ⊓ centralizer (A : Set G) : Subgroup G) := Nat.card_pos

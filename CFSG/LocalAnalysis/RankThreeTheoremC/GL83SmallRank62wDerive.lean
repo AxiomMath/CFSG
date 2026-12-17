@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wInvert
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zGlue
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,27 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem sr630c_mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : g ∈ normalizer (centralizer (H : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ c ∈ centralizer (H : Set G),
-      g * c * g⁻¹ ∈ centralizer (H : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ H := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-      simpa using this
-    have hc' : g⁻¹ * h * g * c = c * (g⁻¹ * h * g) := mem_centralizer_iff.mp hc _ hh'
-    calc h * (g * c * g⁻¹) = g * (g⁻¹ * h * g * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc']
-      _ = g * c * g⁻¹ * h := by group
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
 
 theorem lemma630_concl_of_core (hS : Setting G) (hK : KFactZAction629)
     {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G} {T : Subgroup G} {f : ℕ}
@@ -51,7 +31,7 @@ theorem lemma630_concl_of_core (hS : Setting G) (hK : KFactZAction629)
   have hlr2 : p = 3 → rankThreeLocalRank f G ≤ 2 := by
     intro hp3
     subst hp3
-    exact localRank_le_two_of_three hS hf.situation hfp (sr629_five_le hfp hf2 hfp')
+    exact localRank_le_two_of_three hS hf.situation hfp (Nat.Prime.five_le_of_ne_two_of_ne_three hfp hf2 hfp')
   have hH6 : ¬ (p = 3 ∧ ∃ n : ℕ, rankThreeIsQ8CentralCyclic (smallRankS x T) n) := by
     rintro ⟨hp3, n, hn⟩
     subst hp3
@@ -85,7 +65,7 @@ theorem lemma630_concl_of_core (hS : Setting G) (hK : KFactZAction629)
         ((smallRankS x T ⊓ centralizer (smallRankF p f x : Set G) : Subgroup G) : Set G) := by
       rw [zpowers_le]
       exact inf_normalizer_le_normalizer_inf
-        ⟨hzS (mem_zpowers z), sr630c_mem_normalizer_centralizer hzF⟩
+        ⟨hzS (mem_zpowers z), mem_normalizer_centralizer_of_mem_normalizer hzF⟩
     have hN := h614 _ inf_le_left hne hz0
     have hFC : smallRankF p f x ≤ centralizer
         ((smallRankS x T ⊓ centralizer (smallRankF p f x : Set G) : Subgroup G) : Set G) := by
@@ -190,7 +170,7 @@ theorem lemma630_concl_of_core (hS : Setting G) (hK : KFactZAction629)
   have hH3 : smallRankOmega f (smallRankCenter E) ⊓ centralizer ({z} : Set G) = ⊥ := by
     rw [eq_bot_iff, ← hEM]
     exact inf_le_inf hE₁E
-      ((sr628_centralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS))
+      ((ggCentralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS))
   obtain ⟨⟨hcard, -⟩, -, -⟩ :=
     hK G p f hp hfp hp2 hf2 hfp' hp35 (smallRankS x T) (smallRankOmega f (smallRankCenter E)) z
       hf.S_isPGroup hE₁e hE₁ne hf.central.pow_eq_one hf.central.ne_one hzS hSzE₁ hQ hQ8 hH2 hH3

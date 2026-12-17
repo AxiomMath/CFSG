@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PSL2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_frame {K : Subgroup X}
   obtain ⟨q, hqS, hqsurj, hqker, h3⟩ := exists_jq hL
   obtain ⟨r, hrR, hr⟩ := exists_realization q hqS hqsurj (betaHat K hxN) (fun e => by
     rw [hqker]
-    exact mulEquiv_mem_center_iff _ e)
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e)
   have hr2 : r * r = 1 := by
     have hc : r * r ∈ centralizer (S : Set (Equiv.Perm (Fin 42))) ⊓ R := by
       refine mem_inf.mpr ⟨mem_centralizer_iff.mpr fun s hs => ?_, R.mul_mem hrR hrR⟩
@@ -86,7 +87,7 @@ theorem false_of_range_eq_bot {K L : Subgroup X} (hLK : L ≤ K) {F : Type*} [Fi
     omega
   have h := card_sl2_dvd hLK (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) e q
     hqker
-  rw [hbot, Subgroup.card_bot, mul_one, card_sl2] at h
+  rw [hbot, Subgroup.card_bot, mul_one, card_SL_two_D4] at h
   exact not_dvd_two_of_three_le h3 h
 
 theorem false_of_le_solvable {K L : Subgroup X} (hLK : L ≤ K) (hL : ⁅L, L⁆ = L) {F : Type*}
@@ -94,6 +95,6 @@ theorem false_of_le_solvable {K L : Subgroup X} (hLK : L ≤ K) (hL : ⁅L, L⁆
     {Y : Type*} [Group Y] (q : Jhat K →* Y) (hqker : q.ker = center (Jhat K)) {C : Subgroup Y}
     (hC : Group.IsSolvable C) (hle : (imageHom hLK q).range ≤ C) : False :=
   false_of_range_eq_bot hLK hodd e q hqker
-    (eq_bot_of_perfect_of_le hle (commutator_range_imageHom hLK q hL) hC)
+    (LocalAnalysis.RankThreeTheoremC.TenFourteenTwo.eq_bot_of_perfect_of_le hle (commutator_range_imageHom hLK q hL) hC)
 
 end CFSG.ComponentClassification.TBLit.L34P

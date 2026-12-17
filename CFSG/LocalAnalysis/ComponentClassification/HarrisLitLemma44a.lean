@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45b
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -164,7 +165,7 @@ theorem isPGroup_quot_of_rho (h : Standing t L p f) {A : Subgroup X}
   obtain ⟨y, hy, rfl⟩ := hn
   have hQn' := hQn a' ha'
   refine ⟨⟨a' * y * a'⁻¹, hQn' y y.2⟩, ?_, rfl⟩
-  have hchar := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Q
+  have hchar := normalizer_le_normalizer_map_characteristic Q
     (pPrimeCore 2 ↥Q) (show a' ∈ normalizer (Q : Set X) from
       mem_normalizer_iff.mpr fun n => ⟨fun hn => hQn' n hn, fun hn => by
         have := hQn a'⁻¹ (A.inv_mem ha') _ hn
@@ -257,7 +258,7 @@ theorem isPGroup_quot_centralizer_X (hI : AutPSL2InvolutionInput)
   have htA : t ∈ centralizer ((closure {t, w ^ (orderOf w / 2), z} : Subgroup X) : Set X) :=
     mem_centralizer_iff.mpr fun x hx =>
       (mem_centralizer_iff.mp (hσ.X_le_center_T hx).2 t
-        (mem_sup_left (mem_sup_left (mem_zpowers t)))).symm
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))).symm
   refine ⟨h.isPGroup_quot_of_rho hAH htA ?_, hσ.isSylowOf_centralizer_X hKC⟩
   obtain ⟨hz, hz2⟩ := hσ.rho_z_mem
   refine isPGroup_quot_of_le ?_ ((hσ.involutionInput hI).1 _ hz hz2)
@@ -274,7 +275,7 @@ theorem isPGroup_quot_normalizer_T (hI : AutPSL2InvolutionInput) (hσ : Setup42 
         normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X))) ∧
       IsSylowOf 2 S (centralizer ({t} : Set X) ⊓
         normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X)) := by
-  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_left (mem_zpowers t))
+  have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
   refine ⟨h.isPGroup_quot_of_rho inf_le_left ⟨mem_centralizer_singleton_iff.mpr rfl,
     le_normalizer htT⟩ ?_, hS.of_le (le_inf hS.le hσ.S_le_normalizer_T) inf_le_left⟩
   refine isPGroup_quot_of_le ?_ (hσ.involutionInput hI).2.1

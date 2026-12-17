@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.GroupTheory.InvolutionPow
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,7 +16,7 @@ theorem eq_one_of_odd_of_conj_eq_inv_of_commute {G : Type*} [Group G] {t u : G}
       rw [← hinv, hcomm]
       group
     simpa [← h1] using mul_inv_cancel u
-  exact (CFSG.GroupTheory.pow_eq_self_of_odd_of_mul_self_eq_one hu2 hu).symm.trans
+  exact (cbtPow_odd hu2 hu).symm.trans
     (pow_orderOf_eq_one u)
 
 theorem conj_pow_eq_mul {X : Type*} [Group X] {u x : X} (hux : u * x * u⁻¹ = x⁻¹)

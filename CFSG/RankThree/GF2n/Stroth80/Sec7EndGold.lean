@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23GOCList
 public import CFSG.ClassicalInvolution.AschTight.StronglyClosed
 public import CFSG.LargeExtraspecial.S111SHCor3
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Goldschmidt.Steps.Red2Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem endg_gold_facts {L : Type} [Group L] [Finite L] [IsSimpleGroup L]
       ∀ w : L, orderOf w = 2 → Group.IsSolvable ↥(Subgroup.centralizer ({w} : Set L)) :=
     fun hb w hw =>
     CFSG.ClassicalInvolution.Disconnected.AschTight.isSolvable_centralizer_of_isBenderGroup
-      (CFSG.ClassicalInvolution.Disconnected.AschTight.isBenderGroup_of_fusionIsBenderGroup' hb) hw
+      (ClassicalInvolution.Q3.TL4.LinkDisc.B2b.bender_of_fusionIsBenderGroup hb) hw
   rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨p, f, hp, hpo, hf, -, h8, ⟨e⟩⟩ |
     ⟨m, hm, hcard⟩ | ⟨⟨e⟩⟩
   · exact Or.inl (hbender (Or.inl ⟨f, by omega, ⟨e⟩⟩))
@@ -47,34 +48,9 @@ end GoldFacts
 
 section GoldDecomp
 
-theorem endg_goldschmidtSimpleType_congr {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨p, f, hp, hpo, hf, h5, h8, ⟨e'⟩⟩ |
-    ⟨m, hm, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hpo, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, by rw [Nat.card_congr e.toEquiv]; exact hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
-
 
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem endg_isComponent_map_subtype {U : Subgroup X} (hU : U.Normal) {K : Subgroup ↥U}
-    (hK : IsComponent K) : IsComponent (K.map U.subtype) := by
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (K.equivMapOfInjective U.subtype U.subtype_injective) hK.1, ?_⟩
-  refine Subgroup.IsSubnormal.trans (K := U) ?_ ?_ hU.isSubnormal
-  · rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  · have : (K.map U.subtype).subgroupOf U = K :=
-      Subgroup.comap_map_eq_self_of_injective U.subtype_injective K
-    rw [this]
-    exact hK.2
 
 theorem endg_gold_decomp (T : Sylow 2 X) {z : X} (hzT : z ∈ (T : Subgroup X))
     (hzc : ∀ x ∈ (T : Subgroup X), x * z = z * x)
@@ -152,7 +128,7 @@ theorem endg_gold_decomp (T : Sylow 2 X) {z : X} (hzT : z ∈ (T : Subgroup X))
         (Subgroup.subgroupOfEquivOfLe hKU)
     have hcen : (Subgroup.center ↥((K.subgroupOf U).map e.toMonoidHom)).map ε.toMonoidHom =
         Subgroup.center ↥K := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv ε
-    exact endg_goldschmidtSimpleType_congr
+    exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
       (QuotientGroup.congr (Subgroup.center ↥((K.subgroupOf U).map e.toMonoidHom))
         (Subgroup.center ↥K) ε hcen).symm h3
 

@@ -18,44 +18,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBEx
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma tw1f_isReflection_of_sigma {p k : ℕ} {L' : Type} [Group L']
-    {A : Subgroup (MulAut L')} {Φ : A →* Multiplicative (Fin k → ZMod p)}
-    (hΦ : Function.Injective Φ) {ι : Type}
-    {s : ι → (Fin k → ZMod p) → Fin k → ZMod p} {n : ι → L'} {σ : ι → A → A}
-    {hnN : ∀ i, MulAut.conj (n i) ∈ Subgroup.normalizer (A : Set (MulAut L'))}
-    (hgg : ∀ (i : ι) (a : A), ggConjAut A (hnN i) a = σ i a)
-    (hΦσ : ∀ (i : ι) (a : A), Multiplicative.toAdd (Φ (σ i a)) =
-      s i (Multiplicative.toAdd (Φ a)))
-    (hinv : ∀ (i : ι) (a : A), s i (s i (Multiplicative.toAdd (Φ a))) =
-      Multiplicative.toAdd (Φ a))
-    (hfix : ∀ i, Nat.card {a : A // s i (Multiplicative.toAdd (Φ a)) =
-      Multiplicative.toAdd (Φ a)} * p = Nat.card A) :
-    ∀ i, GGIsReflection p (ggConjAut A (hnN i)) := by
-  have hΦconj : ∀ (i : ι) (a : A), Multiplicative.toAdd (Φ (ggConjAut A (hnN i) a)) =
-      s i (Multiplicative.toAdd (Φ a)) := by
-    intro i a
-    rw [hgg i a, hΦσ i a]
-  intro i
-  refine ⟨?_, ?_⟩
-  · apply MulEquiv.ext
-    intro a
-    apply hΦ
-    apply Multiplicative.ext
-    simp only [pow_two, MulAut.mul_apply, MulAut.one_apply]
-    rw [hΦconj i (ggConjAut A (hnN i) a), hΦconj i a, hinv i a]
-  · have hiff2 : ∀ a : A, ggConjAut A (hnN i) a = a ↔
-        s i (Multiplicative.toAdd (Φ a)) = Multiplicative.toAdd (Φ a) := by
-      intro a
-      constructor
-      · intro h
-        have h1 := congrArg (fun x : A => Multiplicative.toAdd (Φ x)) h
-        rwa [hΦconj i a] at h1
-      · intro h
-        apply hΦ
-        apply Multiplicative.ext
-        rw [hΦconj i a, h]
-    rw [Nat.card_congr (Equiv.subtypeEquivRight hiff2), hfix i]
-
 theorem tw1f_tbGroup_twisted
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 2)
     {L' : Type} [Group L'] [Finite L']
@@ -150,7 +112,7 @@ theorem tw1f_frameA
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ Fm.κ.range}
   have hVmem : ∀ x, Multiplicative.ofAdd x ∈ Fm.κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three Fm.hκrange
+    TwE6ThreeRootGen.coordSet_eq_univ_or_hypE6 Fm.hκrange
   unfold GGE6ThreeFrameA
   refine ⟨Fm.hκinj, Fm.hκrange, fun γ hγ => ?_, Fm.hnorm⟩
   obtain ⟨m, hN, -, hWeyl, hcoord⟩ :=
@@ -158,12 +120,12 @@ theorem tw1f_frameA
       intro r _
       exact ⟨Classical.choose (hψ₀ r), Subgroup.mem_top _, Classical.choose_spec (hψ₀ r)⟩)
   have hrefl : GGIsReflection 3 (ggConjAut A hN) :=
-    tw1f_isReflection_of_sigma (p := 3) (k := Tag.E6.rank) Fm.hκinj
+    isReflection_of_sigma (p := 3) (k := Tag.E6.rank) Fm.hκinj
       (ι := Unit) (s := fun _ => ExcSplitRootGen.excRefl (p := 3) γ)
       (n := fun _ => m) (σ := fun _ a => ggConjAut A hN a) (hnN := fun _ => hN)
       (hgg := fun _ _ => rfl) (hΦσ := fun _ a => hcoord a)
       (hinv := fun _ a => ExcSplitRootGen.excRefl_excRefl (τ := Tag.E6) (p := 3) hγ _)
-      (hfix := fun _ => card_fix_excRefl_mul_three_twE6Three (κ := Fm.κ) Fm.hκinj hVmem hV hγ) ()
+      (hfix := fun _ => TwE6ThreeRootGen.card_fix_excRefl_toAdd_mul_three (κ := Fm.κ) Fm.hκinj hVmem hV hγ) ()
   exact ⟨m, hN, hWeyl, hrefl, hcoord⟩
 
 end CFSG.StandardType

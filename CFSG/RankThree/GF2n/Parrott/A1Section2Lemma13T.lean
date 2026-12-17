@@ -79,13 +79,6 @@ theorem isExtraspecial2_J0 : CFSG.LargeExtraspecial.Timmesfeld.IsExtraspecial2 (
 end Hyp
 
 omit [Finite G] in
-theorem conj_mem_J {g j : G} (hg : g ∈ H z) (hj : j ∈ J z) : g * j * g⁻¹ ∈ J z := by
-  have hjH : j ∈ H z := J_le_H hj
-  have h := (J_subgroupOf_normal z).conj_mem ⟨j, hjH⟩ (Subgroup.mem_subgroupOf.mpr hj) ⟨g, hg⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa using h
-
-omit [Finite G] in
 theorem mem_CJ_conj_iff {g σ : G} (hg : g ∈ H z) (hgσ : g * σ = σ * g) (a : G) :
     a ∈ CJ z σ ↔ g * a * g⁻¹ ∈ CJ z σ := by
   have hgσ' : g⁻¹ * σ = σ * g⁻¹ := by
@@ -95,7 +88,7 @@ theorem mem_CJ_conj_iff {g σ : G} (hg : g ∈ H z) (hgσ : g * σ = σ * g) (a 
   have key : ∀ x y : G, x ∈ H z → x * σ = σ * x → y ∈ CJ z σ → x * y * x⁻¹ ∈ CJ z σ := by
     intro x y hx hxσ hy
     obtain ⟨hyc, hyJ⟩ := mem_CJ.mp hy
-    refine mem_CJ.mpr ⟨?_, conj_mem_J hx hyJ⟩
+    refine mem_CJ.mpr ⟨?_, conj_mem_J_of_mem_H hx hyJ⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
     have hxσ' : x⁻¹ * σ = σ * x⁻¹ := by
       calc x⁻¹ * σ = x⁻¹ * (σ * x) * x⁻¹ := by group
@@ -167,7 +160,7 @@ theorem exists_t1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
       rw [map_pow, hi]
       apply Subtype.ext
       simp only [Subgroup.coe_pow, Subgroup.coe_one]
-      exact alpha2_pow_four
+      exact CertificateChecks.Parrott946.Alg.alpha2_pow_four
     simpa using hmemJ _ this
   have hi2k : i ^ (2 ^ 11) = 1 := by
     have h1 := pow_card_eq_one' (G := J z) (x := ⟨(i : G) ^ 4, hi4⟩)
@@ -198,7 +191,7 @@ theorem exists_t1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
       rw [map_mul, map_inv, map_pow, hi, qHP_tHP]
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, Subgroup.coe_one]
-      rw [pow_two, alpha2_sq, mul_inv_cancel]
+      rw [pow_two, CertificateChecks.Parrott946.Alg.alpha2_sq, mul_inv_cancel]
     simpa using hmemJ _ this
   have htriv : ∀ a ∈ CJ z s1, tt * a * tt⁻¹ * a⁻¹ ∈ zpowers z := by
     intro a ha
@@ -234,7 +227,7 @@ theorem exists_t1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
     exact this
   refine ⟨(q₀ : G)⁻¹ * tt, (H z).mul_mem ((H z).inv_mem (J_le_H ((CJ_le_J _) q₀.2))) (tHP D).2,
     ?_, ?_, ?_, ?_, ?_⟩
-  · have h := conj_mem_J ((H z).inv_mem (tHP D).2) ((J z).inv_mem ((CJ_le_J _) q₀.2))
+  · have h := conj_mem_J_of_mem_H ((H z).inv_mem (tHP D).2) ((J z).inv_mem ((CJ_le_J _) q₀.2))
     have e : tt⁻¹ * ((q₀ : G)⁻¹ * tt) = tt⁻¹ * (q₀ : G)⁻¹ * tt⁻¹⁻¹ := by group
     rw [e]
     exact h
@@ -268,13 +261,13 @@ theorem exists_t1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
         rw [map_mul, qHP_tHP]
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Subgroup.coe_one]
-        exact t_sq
+        exact CertificateChecks.Parrott946.Alg.t_sq
       have httJ : tt * tt ∈ J z := by simpa using hmemJ _ hq
       have e : t1 * t1 = (q₀ : G)⁻¹ * (tt * (q₀ : G)⁻¹ * tt⁻¹) * (tt * tt) := by
         rw [ht1]; group
       rw [e]
       exact (J z).mul_mem ((J z).mul_mem ((J z).inv_mem ((CJ_le_J _) q₀.2))
-        (conj_mem_J (tHP D).2 ((J z).inv_mem ((CJ_le_J _) q₀.2)))) httJ
+        (conj_mem_J_of_mem_H (tHP D).2 ((J z).inv_mem ((CJ_le_J _) q₀.2)))) httJ
     have hcent : ∀ a ∈ CJ z s1, t1 * a = a * t1 := by
       intro a ha
       have h := hq₀' a ha

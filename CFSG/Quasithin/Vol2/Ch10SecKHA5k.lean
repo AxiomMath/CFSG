@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5a
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3L3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -110,7 +111,7 @@ theorem not_isSL25_perfectCore_Q3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     subst hf1'
     have hK2 : Nat.card K = 2 := by rw [hf]; norm_num
-    rw [perfectCore_Q3_eq_bot_of_card_two hK2 j]
+    rw [LocalAnalysis.UniquenessCase.UC22.perfectCore_Q3_eq_bot_of_card_two hK2 j]
     exact not_isSL25_bot
 
 theorem not_isSL25_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
@@ -147,21 +148,21 @@ theorem not_isSL25_perfectCore_l3 {G : Type} [Group G] [Finite G] (L P : Subgrou
     let e' : ↥L ≃* projectiveSL 3 K := e.trans (statedSLEquivProjectiveSL 3 K)
     obtain ⟨P₀, hP₀⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine not_isSL25_perfectCore_of_equiv e' ?_
     exact not_isSL25_perfectCore_of_cover hcard hf (proj 3 K) (proj_surjective 3 K)
-      (ker_proj 3 K).le hT₀ (isParabolic2_top_map_equiv e' hpa) (map_ne_top_of_equiv e' hna)
+      (ker_proj 3 K).le hT₀ (isParabolic2_top_map_equiv e' hpa) (map_ne_top_equiv e' hna)
   · obtain ⟨K, hF, hFin, hcard, ⟨φ⟩⟩ := hX
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hcard
     let e' : ↥L ≃* SpecialLinearGroup (Fin 3) K :=
       φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
     obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     refine not_isSL25_perfectCore_of_equiv e' ?_
     exact not_isSL25_perfectCore_of_cover hcard hf (MonoidHom.id _) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (by rw [Subgroup.map_id]; exact hT₀)
-      (isParabolic2_top_map_equiv e' hpa) (map_ne_top_of_equiv e' hna)
+      (isParabolic2_top_map_equiv e' hpa) (map_ne_top_equiv e' hna)
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10KH

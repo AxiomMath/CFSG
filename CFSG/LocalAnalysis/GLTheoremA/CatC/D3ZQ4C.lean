@@ -102,7 +102,7 @@ theorem d3Q013Center_holds :
     have hβS : β ∈ Rd4J :=
       mem_radical_iff_d4J.2 ⟨hβr, hβpos, by rw [hβ2]; norm_num⟩
     have hsum : α i + β = d4F2Theta := by rw [hβdef]; abel
-    have hγβ : IsRoot Tag.D4 (α i + β) := by rw [hsum]; exact isRoot_d4F2Theta
+    have hγβ : IsRoot Tag.D4 (α i + β) := by rw [hsum]; exact CFSG.LieType.SeitzGeneration.ExcWideThree.d4F2_isRoot_theta
     have hne1 : α i ≠ β := by
       intro h
       have e0 : β 0 = 1 - α i 0 := by rw [hβdef]; rfl

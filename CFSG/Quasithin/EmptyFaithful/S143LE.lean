@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143LD
 public import CFSG.Quasithin.EmptyFaithful.S143LF
 public import CFSG.Quasithin.EmptyFaithful.S143JA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -261,7 +263,7 @@ theorem dihedral_main
       hB.comm a' ha' z hS.z_A)
   have hnorm : ((Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G)).subgroupOf (dOf T M)).Normal :=
     ⟨fun n hn g => Subgroup.mem_subgroupOf.mpr (by
-      have h1 := centralizer_conj_mem (hDN g.2) (Subgroup.mem_subgroupOf.mp hn)
+      have h1 := conj_mem_centralizer_of_mem_normalizer (hDN g.2) (Subgroup.mem_subgroupOf.mp hn)
       exact h1)⟩
   have hsq : ∀ x ∈ (Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G)).subgroupOf (dOf T M),
       x * x = 1 := by
@@ -342,7 +344,7 @@ theorem dihedral_main
     have h1 := Subgroup.relIndex_mul_card (H := kOf T M (c.Ac hrW hrV hr2))
       (K := kOf T M (c.Ac hrW hrV hr2) ⊔ dOf T M)
     rw [inf_eq_left.mpr le_sup_left] at h1
-    have h2 := card_sup_mul_card_inf_of_le_normalizer hDKN
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDKN
     rw [hKD, c.h1281.card_omegaOneCenter] at h2
     have hKpos : 0 < Nat.card ↥(kOf T M (c.Ac hrW hrV hr2)) := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_left hKpos

@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,41 +86,6 @@ theorem orderOf_four_alt : orderOf (c[0, 1, 2, 3] * c[4, 5] : Perm (Fin 6)) = 4 
   rw [orderOf_eq_iff (by norm_num)]
   refine ⟨by decide, fun m hm hm0 => ?_⟩
   interval_cases m <;> decide
-
-theorem card_elemAb_perm_six_le (D : Subgroup (Perm (Fin 6)))
-    (h2 : ∀ a ∈ D, a * a = 1) : Nat.card D ≤ 8 := by
-  have hD : IsPGroup 2 D := by
-    intro x
-    refine ⟨1, ?_⟩
-    have : (x : Perm (Fin 6)) * x = 1 := h2 x x.2
-    apply Subtype.ext
-    simpa [pow_two] using this
-  obtain ⟨k, hk⟩ := hD.exists_card_eq
-  have h6 : Nat.card (Perm (Fin 6)) = 720 := by
-    rw [Nat.card_perm, Nat.card_fin]; decide
-  have hdvd : Nat.card D ∣ 720 := h6 ▸ Subgroup.card_subgroup_dvd_card D
-  by_contra hlt
-  have hk4 : 4 ≤ k := by
-    by_contra hk3
-    have : k ≤ 3 := by omega
-    have : Nat.card D ≤ 8 := by
-      rw [hk]
-      calc 2 ^ k ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) this
-        _ = 8 := by norm_num
-    omega
-  have hk5 : k ≤ 4 := by
-    by_contra h5
-    have h32 : 2 ^ 5 ∣ 720 := by
-      rw [hk] at hdvd
-      exact (Nat.pow_dvd_pow 2 (by omega)).trans hdvd
-    norm_num at h32
-  have hk4' : k = 4 := le_antisymm hk5 hk4
-  have hcard : Nat.card D = 16 := by rw [hk, hk4']; norm_num
-  have hindex : D.index = 45 := by
-    have := Subgroup.card_mul_index D
-    rw [h6, hcard] at this
-    omega
-  exact not_elemAb_sylow D h2 (by rw [hindex]; norm_num) _ orderOf_four_perm
 
 theorem card_elemAb_alt_six_le (D : Subgroup (Perm (Fin 6))) (hDA : D ≤ alternatingGroup (Fin 6))
     (h2 : ∀ a ∈ D, a * a = 1) : Nat.card D ≤ 4 := by

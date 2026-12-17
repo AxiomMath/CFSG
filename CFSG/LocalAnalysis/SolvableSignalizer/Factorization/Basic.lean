@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SolvableSignalizer.Adapter
 import CFSG.LocalAnalysis.SolvableSignalizer.Compatible
 import CFSG.LocalAnalysis.SolvableSignalizer.PrimeSubfunctor
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerLocalValueFactorization
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -86,24 +87,6 @@ section
 
 variable {A G : Type*} [CommGroup A] [Group G]
 variable {p q : ℕ} {α : A →* MulAut G} {θ : A → Subgroup G} {M Q₀ : Subgroup G}
-
-private theorem le_normalizer_iSup_of_le {ι : Sort*} {X : Subgroup G} {H : ι → Subgroup G}
-    (h : ∀ i, X ≤ Subgroup.normalizer (H i)) :
-    X ≤ Subgroup.normalizer ((⨆ i, H i : Subgroup G) : Set G) :=
-  (le_iInf h).trans (Subgroup.iInf_normalizer_le_normalizer_iSup H)
-
-private theorem eq_sup_of_coe_eq_mul {N H K : Subgroup G}
-    (h : (N : Set G) = (H : Set G) * (K : Set G)) : N = H ⊔ K := by
-  apply le_antisymm
-  · intro x hx
-    rw [← SetLike.mem_coe, h] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-  · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · rw [← SetLike.mem_coe, h]
-      exact ⟨x, hx, 1, K.one_mem, mul_one x⟩
-    · rw [← SetLike.mem_coe, h]
-      exact ⟨1, H.one_mem, x, hx, one_mul x⟩
 
 @[expose]
 def factorizationComplementCore (q : ℕ) (H : Subgroup G) : Subgroup G :=
@@ -341,7 +324,7 @@ private theorem helpers_normalizerFactorization (f : FactorizationDatum p α θ 
   · change Helpers.signalizerNormalizerCompletion p 1 (actor α) (values α θ) T = _
     unfold Helpers.signalizerNormalizerCompletion
     rw [← heq, iSup_signalizerRestriction_values f.solvable]
-    have hm := congrArg (lift α) (eq_sup_of_coe_eq_mul hprod)
+    have hm := congrArg (lift α) (RankThree.PartOne.eq_sup_of_coe_eq_mul hprod)
     rw [lift_sup, lift_factorizationComplementCore f.selected_prime.1, lift_inf,
       lift_conjugate] at hm
     exact hm
@@ -366,7 +349,7 @@ private theorem theta_factorization_transfer_aux
   have hMfac : lift α M =
       (Helpers.primeSetCore (GroupType := lift α M) ({q}ᶜ)).map (lift α M).subtype ⊔
         (lift α L ⊓ lift α M) := by
-    conv_lhs => rw [eq_sup_of_coe_eq_mul hfactorM]
+    conv_lhs => rw [RankThree.PartOne.eq_sup_of_coe_eq_mul hfactorM]
     rw [lift_sup, lift_inf, lift_factorizationComplementCore hq.1]
   have hCU : Helpers.signalizerNormalizerCompletion p 1 (actor α) (values α θ) (lift α W) =
       lift α U := by
@@ -381,7 +364,7 @@ private theorem theta_factorization_transfer_aux
       (Helpers.signalizerNormalizerCompletion p 1 (actor α) (values α θ) (lift α W) ⊓
         lift α M) := by
     rw [hCU]
-    conv_lhs => rw [eq_sup_of_coe_eq_mul hfactorU]
+    conv_lhs => rw [RankThree.PartOne.eq_sup_of_coe_eq_mul hfactorU]
     rw [lift_sup, lift_inf, lift_factorizationComplementCore hq.1]
   obtain ⟨x, hxM, hconcl⟩ :=
     Helpers.signalizer_normalizer_factorization_transfer
@@ -478,7 +461,7 @@ theorem FactorizationDatum.coe_value_eq_mul (f : FactorizationDatum p α θ q M 
   have hMfac : lift α M =
       (Helpers.primeSetCore (GroupType := lift α M) ({q}ᶜ)).map
         (lift α M).subtype ⊔ (lift α (factorizationL θ Q₀) ⊓ lift α M) := by
-    conv_lhs => rw [eq_sup_of_coe_eq_mul (factorization_M_normalizer f).1]
+    conv_lhs => rw [RankThree.PartOne.eq_sup_of_coe_eq_mul (factorization_M_normalizer f).1]
     rw [lift_sup, lift_factorizationComplementCore hq, lift_inf, inf_comm (lift α M)]
   have hres := Helpers.signalizer_local_value_factorization
     p 1 q d.prime hq (actor α) (lift α (factorizationL θ Q₀)) (lift α M) (isElemAbelian_actor d)

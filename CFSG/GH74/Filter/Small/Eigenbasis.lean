@@ -167,7 +167,7 @@ theorem card_le_two_pow_of_elemAbelian_det (h2 : (2 : K) ≠ 0) {n : ℕ}
         simp [LinearMap.toMatrix_apply, hb]
       · simp [LinearMap.toMatrix_apply, hb, hij]
     have h2' : (LinearMap.toMatrix b b (F g)).det = 1 := by
-      rw [LinearMap.det_toMatrix, hF, LinearMap.det_toLin']
+      rw [LinearMap.det_toMatrix, hF, Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact hdet g g.2
     rwa [h1, Matrix.det_diagonal] at h2'
   let S : Finset K := {1, -1}

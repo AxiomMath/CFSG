@@ -47,7 +47,7 @@ theorem Sec66Cfg.jlemma [IsSimpleGroup G] (h215 : Lemma215Stmt) (h26 : Lemma26In
     omega
   obtain ⟨hsimple, -, hhyp, hconcl, -, hker⟩ := jLemma35_inf h215 h26 hind c.wc c.glob (r := 3)
     (Ts := sec66Fam U Tb P) ⟨0, rfl⟩ (iSup_sec66Fam U Tb P) hRconj hQR
-    (isPGroup_two_of_isElemAbelian hQab) hQn c.commutator_ne_bot hq
+    (Quasithin.G92.isPGroup_two_of_elem hQab) hQn c.commutator_ne_bot hq
   exact ⟨hsimple, hhyp, hconcl, hker⟩
 
 theorem Sec66Cfg.trace_facts [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)

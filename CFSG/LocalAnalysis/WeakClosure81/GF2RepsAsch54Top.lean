@@ -59,12 +59,6 @@ theorem lGen_eq_map_lGen_subgroupOf (hTH : T ≤ H) :
     exact Subgroup.map_le_iff_le_comap.1
       (le_iSup₂_of_le (Y.map H.subtype) ((map_subtype_mem_calLT_iff hTH).2 hY) le_rfl)
 
-omit [Finite G] in
-theorem isSylowIn_subgroupOf_top (hT : IsSylowIn 2 T H) : IsSylowIn 2 (T.subgroupOf H) ⊤ := by
-  refine ⟨le_top, hT.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hT.le).symm, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact hT.not_dvd_relIndex
-
 theorem calNIn_eq_lGen_of_top (hTH : T < H) (hne : H ≠ lGen P H T) {M : Subgroup ↥H}
     (hM : M < ⊤) (hMax : ∀ X : Subgroup ↥H, T.subgroupOf H ≤ X → X < ⊤ → X ≤ M)
     (hM0 : ¬ HasCompFactor M P) : calNIn H T = {lGen P H T} := by
@@ -96,11 +90,6 @@ theorem calNIn_eq_lGen_of_isSolvable'
     inferInstance hcf a b)
 
 omit [Finite G] in
-theorem oInf_subgroupOf_self (H : Subgroup G) :
-    (OInf H).subgroupOf H = CFSG.solvableRadical ↥H :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-
-omit [Finite G] in
 theorem hasQuotShape_map_subtype_comap {Y : Type} [Group Y] {π : ↥H →* Y}
     (hπ : Function.Surjective π) {N : Set G} (hN : ∀ h : ↥H, π h = 1 ↔ (h : G) ∈ N)
     (F : Subgroup Y) (hP : P ↥F) : HasQuotShape ((F.comap π).map H.subtype) N P := by
@@ -129,7 +118,7 @@ theorem isComponentModN_of_isComponent
   have hLH : (E.comap (QuotientGroup.mk' (CFSG.solvableRadical ↥H))).map H.subtype ≤ H :=
     Subgroup.map_subtype_le _
   refine ⟨?_, Subgroup.map_mono hRE, hLH, ?_, ?_⟩
-  · rw [oInf_subgroupOf_self]
+  · rw [UniquenessCase.UC22.OInf_subgroupOf]
     infer_instance
   · rw [CFSG.Open.IsSubnormal.iff_subgroupOf hLH,
       Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]

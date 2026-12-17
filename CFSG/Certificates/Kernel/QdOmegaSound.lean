@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.QdOmega
 public import CFSG.Certificates.Kernel.Sym6SqSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
 
 public section
 
@@ -17,14 +19,10 @@ theorem linK_zero : ∀ y : List ℕ, linK y 0 = 0
 
 theorem linK_nil (d : ℕ) : linK [] d = 0 := rfl
 
-theorem xor_cc (c X Y : ℕ) : X ^^^ Y = c ^^^ X ^^^ (c ^^^ Y) := by
-  rw [Nat.xor_assoc c X, ← Nat.xor_assoc X c Y, Nat.xor_comm X c, Nat.xor_assoc c X Y,
-    ← Nat.xor_assoc c c, Nat.xor_self, Nat.zero_xor]
-
 theorem linK_xor : ∀ (y : List ℕ) (a b : ℕ), linK y (a ^^^ b) = linK y a ^^^ linK y b
   | [], _, _ => by simp [linK_nil]
   | c :: y, a, b => by
-    rw [linK_cons, linK_cons, linK_cons, xor_div_two, linK_xor y, Nat.testBit_xor]
+    rw [linK_cons, linK_cons, linK_cons, div_two_xor, linK_xor y, Nat.testBit_xor]
     cases a.testBit 0 <;> cases b.testBit 0 <;> simp <;>
       first | ac_rfl | exact xor_cc _ _ _
 
@@ -112,7 +110,7 @@ theorem memPr_iff (a b : ℕ) (L : List (ℕ × ℕ)) : memPr a b L = true ↔ (
   | nil => simp [memPr]
   | cons p L ih =>
     change CFSG.KC.Ord.orB (CFSG.KC.Ord.andB (Nat.beq p.1 a) (Nat.beq p.2 b)) (memPr a b L) = true ↔ _
-    rw [orB_iff, andB_iff, beq_iff, beq_iff, ih, List.mem_cons]
+    rw [orB_iff, andB_iff, beq_eq_true, beq_eq_true, ih, List.mem_cons]
     constructor
     · rintro (⟨h1, h2⟩ | h)
       · left
@@ -134,13 +132,13 @@ theorem tabOK_true {T a1 b1 a2 b2 : ℕ} (h : tabOK T a1 b1 a2 b2 = true) :
   unfold tabOK at h
   rw [allL_iff] at h
   intro v hv
-  exact beq_iff.1 (h v (d16_mem.2 hv))
+  exact beq_eq_true.1 (h v (d16_mem.2 hv))
 
 theorem conK_true {Q T a1 b1 a2 b2 a3 b3 : ℕ} (h : conK Q T a1 b1 a2 b2 a3 b3 = true) :
     lane T 18 = lane Q (6 * a1) ∧ lane T 6 = lane Q (6 * b1) ∧ lane T 72 = lane Q (6 * a2) ∧
       lane T 24 = lane Q (6 * b2) ∧ a3 ^^^ b3 = lane Q (6 * a3) ∧ a3 = lane Q (6 * b3) := by
   unfold conK at h
-  simp only [andB_iff, beq_iff] at h
+  simp only [andB_iff, beq_eq_true] at h
   exact h
 
 theorem concl_of {tab : List ℕ} {Q : ℕ} {P' : List ℕ}
@@ -200,7 +198,7 @@ theorem chkL_of {T x off : ℕ} (h : ∀ v < 16, clsK (lane T (6 * v) ^^^ x) = c
   unfold chkL
   rw [allL_iff]
   intro v hv
-  exact beq_iff.2 (h v (d16_mem.1 hv))
+  exact beq_eq_true.2 (h v (d16_mem.1 hv))
 
 theorem body_sound {T a1 b1 a2 b2 a3 b3 : ℕ} (hlt : ∀ a ∈ [a1, b1, a2, b2, a3, b3], a < 64)
     (hT : tabOK T a1 b1 a2 b2 = true)
@@ -262,10 +260,10 @@ theorem mem_plK_of (hc : covK = true) {p : ℕ × ℕ} (hp : p ∈ qdPairs) : p 
   rw [allN_iff] at hcov
   have := hcov a ha'
   rw [impB_iff] at this
-  have := this (beq_iff.2 (fxv_zero h1))
+  have := this (beq_eq_true.2 (fxv_zero h1))
   rw [allN_iff] at this
   have := this b hb'
-  rw [impB_iff, andB_iff, beq_iff, beq_iff, memPr_iff] at this
+  rw [impB_iff, andB_iff, beq_eq_true, beq_eq_true, memPr_iff] at this
   exact this ⟨fxv_zero h2, fxv_zero h3⟩
 
 theorem enum_at {O : List (ℕ × ℕ)} (hE : enumK psiP psiIP O plK = true) {p1 p2 p3 : ℕ × ℕ}
@@ -276,7 +274,7 @@ theorem enum_at {O : List (ℕ × ℕ)} (hE : enumK psiP psiIP O plK = true) {p1
   have h := hE p1 hp1
   rw [allPr_iff] at h
   have h' := h p2 hp2
-  rw [strictA_eq, andB_iff] at h'
+  rw [SmithL6D.strictA_eq, andB_iff] at h'
   obtain ⟨hT, himp⟩ := h'
   rw [impB_iff] at himp
   have hlt : ∀ a ∈ [p1.1, p1.2, p2.1, p2.2, p3.1, p3.2], a < 64 := by
@@ -291,7 +289,7 @@ theorem enum_at {O : List (ℕ × ℕ)} (hE : enumK psiP psiIP O plK = true) {p1
   unfold enum3 at h3
   rw [allPr_iff] at h3
   have h3' := h3 p3 hp3
-  rw [strictA_eq, impB_iff] at h3'
+  rw [SmithL6D.strictA_eq, impB_iff] at h3'
   exact h3' hk
 
 theorem qdEnum_of (h1 : enumK psiP psiIP plA plK = true) (h2 : enumK psiP psiIP plB plK = true)
@@ -313,7 +311,7 @@ theorem allI_iff (test : ℕ → ℕ → Bool) : ∀ (L : List ℕ) (k : ℕ),
     allI L test k = true ↔ ∀ i (hi : i < L.length), test L[i] (k + i) = true
   | [], k => by simp [allI]
   | x :: L, k => by
-    rw [allI_cons, andB_iff, strictA_eq, allI_iff test L]
+    rw [allI_cons, andB_iff, SmithL6D.strictA_eq, allI_iff test L]
     constructor
     · rintro ⟨h0, h1⟩ i hi
       cases i with
@@ -353,18 +351,18 @@ theorem omK_sound {G : List ℕ}
         qdOmega * qdQ k * qdOmega⁻¹ = qdQ (qdPsiTab.getD k 0) ∧
         qdOmega⁻¹ * qdQ k * qdOmega = qdQ (qdPsiInvTab.getD k 0) := by
   unfold omK at h
-  rw [forceA_eq, ← codesE hG, forceA_eq, qb_codes, ← lst_codes qdQB rfl, strictA_eq,
-    strictA_eq, ← codeO hG, ciS] at h
+  rw [SmithL6D.forceA_eq, ← codesE hG, SmithL6D.forceA_eq, qb_codes, ← lst_codes qdQB rfl, SmithL6D.strictA_eq,
+    SmithL6D.strictA_eq, ← codeO hG, ciS] at h
   unfold omRun at h
   rw [andB_iff, andB_iff] at h
   obtain ⟨h3, hfp, hps⟩ := h
   refine ⟨?_, ?_, ?_⟩
-  · rw [beq_iff, cmS, cmS, c1S] at h3
+  · rw [beq_eq_true, cmS, cmS, c1S] at h3
     exact cinjS h3
   · intro s hs hcs
     rw [allL_iff] at hfp
     have := hfp _ (List.mem_map_of_mem hs)
-    rw [impB_iff, beq_iff, beq_iff, cmS, cmS, c1S] at this
+    rw [impB_iff, beq_eq_true, beq_eq_true, cmS, cmS, c1S] at this
     exact cinjS (this (congrArg (fun z : S24 => codeP (z : Perm (Fin 24))) hcs))
   · intro k hk
     have hk' := List.mem_range.1 hk
@@ -374,7 +372,7 @@ theorem omK_sound {G : List ℕ}
     have hl : ((m24Lst qdQB).map fun x : S24 => codeP (x : Perm (Fin 24))).length = 64 := by
       simp [m24Lst]
     have := hps k (by rw [hl]; exact hk')
-    rw [andB_iff, beq_iff, beq_iff, List.getElem_map, lst_get, Nat.zero_add] at this
+    rw [andB_iff, beq_eq_true, beq_eq_true, List.getElem_map, lst_get, Nat.zero_add] at this
     obtain ⟨e1, e2⟩ := this
     have hl1 : lane psiP (Nat.mul 6 k) = qdPsiTab.getD k 0 := (psi_tab k hk').1
     have hl2 : lane psiIP (Nat.mul 6 k) = qdPsiInvTab.getD k 0 := (psiI_tab k hk').1

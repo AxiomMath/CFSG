@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -98,7 +99,7 @@ theorem exists_fixed_core_seven (Y : Subgroup ↥(alternatingGroup (Fin 7))) (hY
     · intro σ hσ j
       simp only [Finset.mem_compl]
       exact not_congr (hOS σ hσ j)
-    · exact Finset.nonempty_iff_ne_empty.mpr fun h => hOne ((Finset.compl_eq_empty_iff O).1 h)
+    · exact Finset.ne_empty_iff_nonempty.mp fun h => hOne ((Finset.compl_eq_empty_iff O).1 h)
     · have hc := Finset.card_compl O
       rw [Fintype.card_fin] at hc
       rw [hc]
@@ -117,18 +118,6 @@ theorem card_eq_168_of_isPSL_three_two {X : Type} [Group X] (h : IsPSL 3 2 1 X) 
     Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
-theorem wOf1469_eq_blockU_of_short {K : Subgroup G} (hK : IsShort2 K) :
-    wOf1469 K = blockU K := by
-  have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hK.2.2.1.1
-  apply le_antisymm
-  · have hA : omegaOneCenterOf (pCoreOf 2 K) ≤ pCoreOf 2 K :=
-      (Subgroup.closure_le _).mpr (fun _ hx => hx.1.1)
-    exact Subgroup.commutator_mono hA le_rfl
-  · have hUA : blockU K ≤ omegaOneCenterOf (pCoreOf 2 K) := fun x hx =>
-      Subgroup.subset_closure ⟨hUQ hx, hK.2.2.1.2 x hx⟩
-    calc blockU K = ⁅blockU K, K⁆ := (C1.commutator_blockU hK).symm
-      _ ≤ ⁅omegaOneCenterOf (pCoreOf 2 K), K⁆ := Subgroup.commutator_mono hUA le_rfl
-
 private theorem inf_centralizer_ne_bot_of_alt7 (h : A7PerfectSixCore) (K V : Subgroup G)
     [IsMulCommutative ↥V] (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hcomm : ⁅V, K⁆ = V)
     (hsq : ∀ v ∈ V, v ^ 2 = 1) (hcard : Nat.card V = 64)
@@ -144,7 +133,7 @@ private theorem inf_centralizer_ne_bot_of_alt7 (h : A7PerfectSixCore) (K V : Sub
     simp at hcard
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨eA⟩ := H13.nonempty_autOn_mulEquiv_of_simple hKV hO2 hne e
-  have hc' := H13.commV_autOn_eq_top hKV hcomm
+  have hc' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKV hcomm
   have hsq' : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (hsq w w.2)
   let ρ : alternatingGroup (Fin 7) →* MulAut ↥V :=
     (autOn K V).subtype.comp eA.symm.toMonoidHom
@@ -219,7 +208,7 @@ theorem input14610PermFixedA7_of_core (h : ModB.A7PerfectSixCore) : Input14610Pe
       omega
     · exact hb
   have hshort : IsShort2 K := hblock.1
-  rw [ModB.wOf1469_eq_blockU_of_short hshort] at hW ⊢
+  rw [Gold14610.wOf1469_eq_blockU hshort] at hW ⊢
   have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hshort.2.2.1.1
   have hUQ' : blockU K ≤ blockQ K := hUQ.trans inf_le_left
   have hcomm' : ∀ a ∈ blockU K, ∀ b ∈ blockU K, a * b = b * a := fun a ha b hb =>

@@ -39,7 +39,7 @@ theorem exists_conj_e₂_mem_Fsub {α : SU52} (hα : α ∈ A₂sub) :
     ∃ β ∈ A₂sub, α⁻¹ * (β⁻¹ * (e₂SU * β * e₂SU⁻¹)) ∈ Fsub := by
   have hβ := nfA₂_mem (fun i => F4.ω * a₂Coord (mat α) i)
   have hconj : e₂SU * nfA₂ (fun i => F4.ω * a₂Coord (mat α) i) * e₂SU⁻¹ ∈ A₂sub :=
-    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (mem_sup_right (mem_zpowers _))) hβ
+    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (Subgroup.mem_sup_right (mem_zpowers _))) hβ
   refine ⟨_, hβ, ?_⟩
   have hinv : a₂Coord (mat (nfA₂ (fun i => F4.ω * a₂Coord (mat α) i))⁻¹) =
       -(fun i => F4.ω * a₂Coord (mat α) i) := by
@@ -152,7 +152,7 @@ theorem exists_mem_D₂_conj_t (h : d.Hyp) {a : G} (ha : a ∈ d.A₂) :
   rw [hPc] at hQ e₂eq
   have hαD : d.ι α ∈ d.D₀ := h.A₂_le_D₀ ⟨α, hα, rfl⟩
   have hconjβ : e₂SU * β * e₂SU⁻¹ ∈ A₂sub :=
-    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (mem_sup_right (mem_zpowers _))) hβ
+    DiagSub_conj_mem_A₂sub (Esub_le_DiagSub (Subgroup.mem_sup_right (mem_zpowers _))) hβ
   have hKe : (d.ι β)⁻¹ * d.e₂ * d.ι β * d.e₂⁻¹ = d.ι (β⁻¹ * (e₂SU * β * e₂SU⁻¹)) := by
     simp only [map_mul, map_inv, Data.e₂]
     group
@@ -212,7 +212,7 @@ theorem XC₀_eq_sup (h : d.Hyp) : d.XC₀ = (normalizer (d.A₂ : Set G) ⊓ d.
     rw [this, ← e'']
     group
   rw [hx']
-  refine mul_mem (mem_sup_left hn) (mem_sup_right (mul_mem ?_ (h.Y_le_D₂ hy)))
+  refine mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right (mul_mem ?_ (h.Y_le_D₂ hy)))
   have := h.conj_mem_D₂ (inv_mem (h.NHA₂_le_XC₀ hn)) hu
   rwa [inv_inv] at this
 

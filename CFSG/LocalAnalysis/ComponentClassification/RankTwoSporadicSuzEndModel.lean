@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuzEndK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuz
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
 public import CFSG.Certificates.Kernel.SporSch.SylowLab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -61,7 +66,7 @@ theorem suzEndFacts_of_K
   have hE := suzE0Sub_eq
   have hcases : ∀ e ∈ suzE0Sub, e = 1 ∨ e = suzEndE 0 ∨ e = suzEndE 1 ∨
       e = suzEndE 0 * suzEndE 1 :=
-    fun e he => mem_closure_pair (he_sq 0 (by norm_num)) (he_sq 1 (by norm_num)) he_comm
+    fun e he => eq_of_mem_closure_pair (he_sq 0 (by norm_num)) (he_sq 1 (by norm_num)) he_comm
       (hE ▸ he)
   have hmemE : suzEndE 0 ∈ suzE0Sub := by
     rw [hE]
@@ -72,7 +77,7 @@ theorem suzEndFacts_of_K
   have hEab : ∀ y ∈ suzE0Sub, ∀ z ∈ suzE0Sub, y * z = z * y := by
     intro y hy z hz
     rw [hE] at hy hz
-    refine commute_of_mem_closure ?_ hy hz
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hy hz
     rintro _ (rfl | rfl) _ (rfl | rfl)
     · rfl
     · exact he_comm
@@ -114,7 +119,7 @@ theorem suzEndFacts_of_K
     rw [hE, MonoidHom.map_closure] at h1
     rw [hfa] at h1
     rw [hE] at he
-    refine commute_of_mem_closure ?_ he h1
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ he h1
     rintro _ (rfl | rfl) _ ⟨_, (rfl | rfl), rfl⟩ <;> rw [hfa]
     · exact hbc 0 (by norm_num) 0 (by norm_num)
     · exact hbc 0 (by norm_num) 1 (by norm_num)
@@ -142,7 +147,7 @@ theorem suzEndFacts_of_K
     have hLE : ∀ y ∈ L, ∀ z ∈ E₀, y * z = z * y := by
       intro y hy z hz
       rw [hE] at hz
-      refine commute_of_mem_closure ?_ hy hz
+      refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hy hz
       rintro _ ⟨k, hk, rfl⟩ _ (rfl | rfl)
       · exact (hl k hk).2 0 (by norm_num)
       · exact (hl k hk).2 1 (by norm_num)
@@ -235,7 +240,7 @@ theorem suzEndFacts_of_K
             exact mul_left_cancel h2
           rw [← e1]
           exact hz
-      rw [AS76b.card_sup_eq_mul hN hinf, hcardE]
+      rw [inv_card_sup hN hinf, hcardE]
     set t₀ := suzInv 0 with ht₀
     set c₀ := permOfArr 1782 c0 with hc₀
     have hc₀M : c₀ ∈ suzM := mem_suzM_of hc0M
@@ -355,7 +360,7 @@ theorem suzEndFacts_of_K
         · rw [commutatorElement_eq_one_iff_mul_comm.mpr
             (hLE w (subset_closure hw) w' (subset_closure hw'))]
           exact one_mem L
-        · exact commElem_mem (subset_closure hw) (subset_closure hw')
+        · exact commutatorElement_mem (subset_closure hw) (subset_closure hw')
     intro z hz hz2 hz1 hQ
     exact hLinv z (hder hz) hz2 hz1 hQ
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,18 +37,6 @@ theorem bar_mem_of_sq_eq_one {Mb : Type} [Group Mb] {B K : Subgroup Mb}
     exact B.inv_mem (B.pow_mem hk2B t)
   exact B.mul_mem hb hkB
 
-theorem bar_exists_involution {Mb : Type} [Group Mb] [Finite Mb] {H : Subgroup Mb}
-    (hH : Even (Nat.card H)) : ∃ t ∈ H, t ^ 2 = 1 ∧ t ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 (even_iff_two_dvd.mp hH)
-  have h1 : orderOf (x : Mb) = 2 := (Subgroup.orderOf_coe x).trans hx
-  refine ⟨x, x.2, ?_, ?_⟩
-  · rw [← h1]
-    exact pow_orderOf_eq_one _
-  · intro h
-    rw [h, orderOf_one] at h1
-    omega
-
 theorem bar_mem_normalizer_of_isTI {Mb : Type} [Group Mb] [Finite Mb] {B : Subgroup Mb}
     (hTI : IsTI B) {g t : Mb} (ht : t ∈ B) (htg : t ∈ conjSubgroup g B) (ht1 : t ≠ 1) :
     g ∈ Subgroup.normalizer (B : Set Mb) := by
@@ -77,26 +67,6 @@ theorem bar_normalizer_le {Mb : Type} [Group Mb] {C B : Subgroup Mb} (hBC : B �
   have := key g⁻¹ (inv_mem hg) _ hb
   simpa [mul_assoc] using this
 
-theorem bar_normalizer_le_normalizer_centralizer {Mb : Type} [Group Mb] (R : Subgroup Mb) :
-    Subgroup.normalizer (R : Set Mb) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set Mb) : Set Mb) := by
-  have key : ∀ g ∈ Subgroup.normalizer (R : Set Mb), ∀ h ∈ Subgroup.centralizer (R : Set Mb),
-      g * h * g⁻¹ ∈ Subgroup.centralizer (R : Set Mb) := by
-    intro g hg h hh
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ R := (Subgroup.mem_normalizer_iff''.mp hg x).mp hx
-    have hcomm := (Subgroup.mem_centralizer_iff.mp hh) _ hx'
-    calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [hcomm]
-      _ = g * h * g⁻¹ * x := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
 theorem bar_odd_card_inf_conj {Mb : Type} [Group Mb] [Finite Mb] {C B : Subgroup Mb}
     (hTI : IsTI B) (h2 : ∀ c ∈ C, c ^ 2 = 1 → c ∈ B)
     (hNB : Subgroup.normalizer (B : Set Mb) ≤ Subgroup.normalizer (C : Set Mb)) {g : Mb}
@@ -112,19 +82,6 @@ theorem bar_odd_card_inf_conj {Mb : Type} [Group Mb] [Finite Mb] {C B : Subgroup
     calc (g⁻¹ * t * g) ^ 2 = g⁻¹ * (t * t) * g := by rw [pow_two]; group
       _ = 1 := by rw [← pow_two, ht2]; group
   exact hg (hNB (bar_mem_normalizer_of_isTI hTI htB (mem_conjSubgroup.mpr hcB) ht1))
-
-theorem bar_isQuasisimple {G : Type*} [Group G] [IsSimpleGroup G] (hG : ¬ IsMulCommutative G) :
-    CFSG.Open.IsQuasisimple G := by
-  have hcomm : commutator G = ⊤ := by
-    rcases Subgroup.Normal.eq_bot_or_eq_top (commutator G) with h | h
-    · exact absurd ((commutator_eq_bot_iff G).mp h) hG
-    · exact h
-  have hcenter : Subgroup.center G = ⊥ := by
-    rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.mp h) hG
-  refine And.intro hcomm ?_
-  exact ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).isSimpleGroup
 
 theorem bar_commutator_ne_bot {Mb : Type} [Group Mb] [Finite Mb] {R B : Subgroup Mb}
     (hRs : IsSimpleGroup R) (hRn : ¬ IsMulCommutative R) (hRe : Even (Nat.card R))
@@ -200,11 +157,11 @@ theorem standardComponent_of_bar {Mb : Type} [Group Mb] [Finite Mb] (R B : Subgr
     bar_mem_of_sq_eq_one hKN hKo (hKC.le hc) hc2
   have hNB : Subgroup.normalizer (B : Set Mb) ≤
       Subgroup.normalizer (Subgroup.centralizer (R : Set Mb) : Set Mb) :=
-    hN.symm.le.trans (bar_normalizer_le_normalizer_centralizer R)
+    hN.symm.le.trans (normalizer_le_normalizer_CE R)
   have hNC : Subgroup.normalizer (Subgroup.centralizer (R : Set Mb) : Set Mb) =
       Subgroup.normalizer (R : Set Mb) :=
     le_antisymm ((bar_normalizer_le hBR hBe.2 h2).trans hN.symm.le)
-      (bar_normalizer_le_normalizer_centralizer R)
+      (normalizer_le_normalizer_CE R)
   have hEven : Even (Nat.card ↥(Subgroup.centralizer (R : Set Mb))) := by
     obtain ⟨k, hk2, hk⟩ := bar_exists_card_pow hBe hB4
     have hdvd : Nat.card B ∣ Nat.card (Subgroup.centralizer (R : Set Mb)) :=

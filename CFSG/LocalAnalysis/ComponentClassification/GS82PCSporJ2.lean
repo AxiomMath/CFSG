@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporHS
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporJ2Model
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovJ2
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporM22
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
 
 public section
 
@@ -116,10 +118,10 @@ theorem false_of_j2 (hGA : TBLit.GriessMultipliersAllModels)
     · exfalso
       have h20160 : Nat.card (T ⧸ center T) = 20160 := by
         rw [← hcT, card_fusionZStar_eq]
-        exact OddStandard.GlueL34.card_eq_of_lieModel_psl34 hL
+        exact LieModel.card_psl_three_four hL
       omega
   obtain ⟨t, hSL, -⟩ := exists_sl2Facts hGA hGC hI.quasiT
-    (isPGroup_center_of_pPrimeCore_eq_bot hI.oddCoreT) hI.centerT hp hp2 hLp
+    (Sol78.center_isPGroup_two hI.oddCoreT) hI.centerT hp hp2 hLp
   have hT2 : Nat.card T = 2 * Nat.card (T ⧸ center T) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center T)
     rw [hSL.card_center] at h1
@@ -157,10 +159,10 @@ theorem false_of_j2 (hGA : TBLit.GriessMultipliersAllModels)
         Nat.card (centralizer ({s} : Set (Quot Y))) = 240 := by
     rintro ⟨s, rfl⟩
     have hs : orderOf s = 2 :=
-      SeitzReduction.OmegaPilot.orderOf_eq_two_of_conj (inferInstance) hna hσ2
+      SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple (inferInstance) hna hσ2
     have hfix : fixedSubgroup (MulAut.conj s) = centralizer ({s} : Set (Quot Y)) := by
       ext x
-      rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, MulAut.conj_apply,
+      rw [CatFC.nfdc_mem_fixedSubgroup, MulAut.conj_apply,
         mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
       exact eq_comm
     refine ⟨s, hs, hfix, ?_⟩
@@ -191,12 +193,12 @@ theorem false_of_j2 (hGA : TBLit.GriessMultipliersAllModels)
       rw [hPc, ← hI.card] at h1
       have h0 : 0 < Nat.card (T ⧸ center T) := Nat.card_pos
       exact Subgroup.eq_bot_of_card_eq _ (by nlinarith)
-    have hPs : IsSimpleGroup P := isSimpleGroup_of_quasisimple hI.quasiP hZP
+    have hPs : IsSimpleGroup P := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hI.quasiP hZP
     set P' := P.subgroupOf C with hP'def
     have ePP' : P ≃* P' := (subgroupOfEquivOfLe hI.proper.2.1).symm
     have : Nontrivial P' := LocalCores.isQuasisimple_nontrivial hI.compP.1
     have hP's : IsSimpleGroup P' := isSimpleGroup_of_mulEquiv' ePP'
-    have hnab : ∃ a b : P', a * b ≠ b * a := exists_ne_of_quasisimple hI.compP.1
+    have hnab : ∃ a b : P', a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hI.compP.1
     have hP'card : Nat.card P' = Nat.card (T ⧸ center T) := by
       rw [← Nat.card_congr ePP'.toEquiv, hPc]
     by_cases hσin : σ ∈ (MulAut.conj : Quot Y →* MulAut (Quot Y)).range
@@ -236,8 +238,8 @@ theorem false_of_j2 (hGA : TBLit.GriessMultipliersAllModels)
         rw [hP'card, hc168, h336] at h1
         omega
       have hnorm : P'.Normal := Subgroup.normal_of_index_eq_two hidx
-      have haC : a ∈ C := (LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff).2 ha
-      have hbC : b ∈ C := (LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff).2 hb
+      have haC : a ∈ C := (CatFC.nfdc_mem_fixedSubgroup).2 ha
+      have hbC : b ∈ C := (CatFC.nfdc_mem_fixedSubgroup).2 hb
       have haP := mem_of_pow_odd hI.proper.2.1 hnorm (k := 1) (by rw [hidx]; norm_num) haC
         (by decide) ha3
       have hbP := mem_of_pow_odd hI.proper.2.1 hnorm (k := 1) (by rw [hidx]; norm_num) hbC

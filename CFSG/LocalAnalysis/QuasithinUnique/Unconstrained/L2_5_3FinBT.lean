@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinPair
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuasisimpleCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadical
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,10 +31,10 @@ theorem charTwo_inf_normalizer_of_le_charTwo {K R P : Subgroup G} (hPK : P ≤ K
     set N : Subgroup G := K ⊓ Subgroup.normalizer (R : Set G) with hN
     have hNX : N ≤ Subgroup.normalizer (pCoreOf 2 P : Set G) := hNP.trans hPX
     have hXN : N ≤ Subgroup.normalizer ((pCoreOf 2 P ⊓ N : Subgroup G) : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N _ N hNX
+      SignalizerFunctor.Helpers.normalizer_inf_of_le N _ N hNX
         Subgroup.le_normalizer
     have h1 : pCoreOf 2 P ⊓ N ≤ pCoreOf 2 N :=
-      le_pCoreOf_of_normal_pGroup inf_le_right hXN (hX2.to_le inf_le_left)
+      ASVolI.burnsideF4nB_le_pCoreOf inf_le_right hXN (hX2.to_le inf_le_left)
     rw [hrad] at h1
     exact hxR (h1 ⟨hxX, hxK⟩)
   have hReq : pCoreOf 2 P = R := le_antisymm hXR hRP
@@ -50,17 +52,9 @@ section BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowTwoOf_map_subtype_sylow {K : Subgroup G} (P : Sylow 2 ↥K) :
-    IsSylowTwoOf ((P : Subgroup ↥K).map K.subtype) K := by
-  refine ⟨Subgroup.map_subtype_le _, (P.isPGroup).map K.subtype, ?_⟩
-  have h : ((P : Subgroup ↥K).map K.subtype).subgroupOf K = (P : Subgroup ↥K) :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-  rw [h]
-  exact P.not_dvd_index
-
 theorem map_pCoreOf_le_pCoreOf_map_subtype {K : Subgroup G} (P' : Subgroup ↥K) :
     (pCoreOf 2 P').map K.subtype ≤ pCoreOf 2 (P'.map K.subtype) :=
-  le_pCoreOf_of_normal_pGroup (Subgroup.map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 P'))
+  ASVolI.burnsideF4nB_le_pCoreOf (Subgroup.map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 P'))
     ((Subgroup.map_mono (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P')).trans
       (Subgroup.le_normalizer_map _))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P').map K.subtype)
@@ -156,7 +150,7 @@ theorem exists_borelTits_of_holds_quotient {K R : Subgroup G}
     rw [← Subgroup.comap_normalizer_eq_of_surjective _ hπ]
     exact Subgroup.comap_mono (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Pbar)
   have hQcore : (pCoreOf 2 Pbar).comap π ≤ pCoreOf 2 (Pbar.comap π) :=
-    le_pCoreOf_of_normal_pGroup hQP hQn hQ2
+    ASVolI.burnsideF4nB_le_pCoreOf hQP hQn hQ2
   refine ⟨(S0 : Subgroup ↥K).map K.subtype, (Pbar.comap π).map K.subtype, hSG,
     Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_⟩
   · intro h

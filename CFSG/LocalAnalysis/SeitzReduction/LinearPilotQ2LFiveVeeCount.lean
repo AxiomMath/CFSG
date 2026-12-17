@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,26 +27,6 @@ theorem conj_mem_centralizer_of_mul_comm {z y : G} (h : z * y = y * z) {c : G}
     _ = (z * y) * c * z⁻¹ := by group
     _ = (y * z) * c * z⁻¹ := by rw [h]
     _ = y * (z * c * z⁻¹) := by group
-
-theorem mem_normalizer_centralizer_of_mul_comm {x y : G} (h : x * y = y * x) :
-    x ∈ normalizer (centralizer ({y} : Set G) : Set G) := by
-  have hx' : x⁻¹ * y = y * x⁻¹ := by
-    calc x⁻¹ * y = x⁻¹ * (y * x) * x⁻¹ := by group
-      _ = x⁻¹ * (x * y) * x⁻¹ := by rw [h]
-      _ = y * x⁻¹ := by group
-  rw [mem_normalizer_iff]
-  intro c
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hc
-    have h1 := conj_mem_centralizer_of_mul_comm h (c := c) hc
-    exact h1
-  · intro hc
-    have h1 := conj_mem_centralizer_of_mul_comm hx' (c := x * c * x⁻¹)
-      hc
-    have h2 : x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c := by group
-    rw [h2] at h1
-    exact h1
 
 theorem card_modEq_card_inf_centralizer {p : ℕ} [hp : Fact p.Prime] {V : Subgroup G} [Finite V]
     {x : G} (hxV : x ∈ normalizer (V : Set G)) (hx : x ^ p = 1) :
@@ -135,7 +117,7 @@ theorem inf_centralizer_eq_bot_of_pow_fifteen [Finite G] {V : Subgroup G} (hV : 
   set A := V ⊓ centralizer ({ζ ^ 5} : Set G) with hAdef
   have hcomm : ζ ^ 3 * ζ ^ 5 = ζ ^ 5 * ζ ^ 3 := by rw [← pow_add, ← pow_add, add_comm]
   have hζ3A : ζ ^ 3 ∈ normalizer (A : Set G) :=
-    mem_normalizer_inf_of_mem_normalizer hζ3V (mem_normalizer_centralizer_of_mul_comm hcomm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hζ3V (mem_normalizer_centralizer_singleton hcomm)
   have hmod := card_modEq_card_inf_centralizer hζ3A h35
   have hAA : Nat.card (A ⊓ centralizer ({ζ ^ 3} : Set G) : Subgroup G) = 1 := by
     have hle : A ⊓ centralizer ({ζ ^ 3} : Set G) ≤ V ⊓ centralizer ({ζ ^ 3} : Set G) :=

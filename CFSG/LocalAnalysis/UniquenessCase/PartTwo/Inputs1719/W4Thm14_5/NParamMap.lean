@@ -137,24 +137,6 @@ section NParam
 
 variable {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G']
 
-private theorem nontrivial_bar2 {X : Subgroup G'} (hperf : ⁅X, X⁆ = X) (hne : X ≠ ⊥) :
-    Nontrivial (Bar2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  apply hne
-  have htop : CFSG.pCore 2 ↥X = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have : (QuotientGroup.mk x : Bar2 X) = 1 := Subsingleton.elim _ _
-    exact (QuotientGroup.eq_one_iff x).mp this
-  have hp : IsPGroup 2 ↥X := by
-    have h := CFSG.pCore_isPGroup (p := 2) (G := ↥X)
-    rw [htop] at h
-    exact h.of_equiv Subgroup.topEquiv
-  exact CFSG.ComponentClassification.CatFactsSmall.eq_bot_of_perfect_of_isPGroup
-    (IsPGroup.of_equiv hp (Subgroup.topEquiv).symm |>.of_equiv Subgroup.topEquiv) hperf
-
 private noncomputable def restrictImg {L : Subgroup G} {L' : Subgroup G'} (ψ : ↥L →* ↥L')
     {A : Subgroup G} (hA : A ≤ L) : ↥A →* ↥(imgSub ψ A) :=
   ((L'.subtype.comp ψ).comp (Subgroup.inclusion hA)).codRestrict (imgSub ψ A) fun a =>
@@ -186,36 +168,12 @@ private theorem ker_restrictImg_le_center {L : Subgroup G} {L' : Subgroup G'} (�
   have := congrArg Subtype.val this
   simpa using this
 
-omit [Finite G] in
-private theorem ne_bot_of_mem_calC {L L₁ : Subgroup G} (h : L₁ ∈ calC L) : L₁ ≠ ⊥ := by
-  intro hbot
-  obtain ⟨-, -, hq⟩ := h
-  have : Subsingleton ↥L₁ := by
-    rw [hbot]
-    infer_instance
-  have : Subsingleton (Bar2 L₁) := (QuotientGroup.mk'_surjective _).subsingleton
-  have := hq.2
-  exact not_subsingleton (Bar2 L₁ ⧸ Subgroup.center (Bar2 L₁))
-    (QuotientGroup.mk'_surjective _).subsingleton
-
-private theorem commutator_mul_center {H : Type*} [Group H] {x y z z' : H}
-    (hz : z ∈ Subgroup.center H) (hz' : z' ∈ Subgroup.center H) : ⁅x * z, y * z'⁆ = ⁅x, y⁆ := by
-  have h1 : ∀ g : H, g * z = z * g := fun g => (Subgroup.mem_center_iff.mp hz g)
-  have h2 : ∀ g : H, g * z' = z' * g := fun g => (Subgroup.mem_center_iff.mp hz' g)
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  calc x * z * (y * z') * (z⁻¹ * x⁻¹) * (z'⁻¹ * y⁻¹)
-      = x * (z * (y * z')) * z⁻¹ * x⁻¹ * (z'⁻¹ * y⁻¹) := by simp only [mul_assoc]
-    _ = x * ((y * z') * z) * z⁻¹ * x⁻¹ * (z'⁻¹ * y⁻¹) := by rw [← h1 (y * z')]
-    _ = x * y * (z' * x⁻¹) * z'⁻¹ * y⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-    _ = x * y * (x⁻¹ * z') * z'⁻¹ * y⁻¹ := by rw [← h2 x⁻¹]
-    _ = x * y * x⁻¹ * y⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-
 theorem nParam_of_surjective_central {L : Subgroup G} {L' : Subgroup G'} (ψ : ↥L →* ↥L')
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center ↥L) (hperf : ⁅L', L'⁆ = L')
     (hne : L' ≠ ⊥) {n : ℕ} (h : NParam L n) : NParam L' n := by
   rcases h with hs | ⟨L₁, L₂, h₁, h₂, hsup, hne₁₂, htypes⟩
   · exact Or.inl (nParamSingle_of_surjective_central hs (bar2Hom ψ hψ) (bar2Hom_surjective ψ hψ)
-      (ker_bar2Hom_le_center ψ hψ hker) (nontrivial_bar2 hperf hne))
+      (ker_bar2Hom_le_center ψ hψ hker) (UC22.nontrivial_bar2_of_perfect hperf hne))
   · right
     have hL₁ : L₁ ≤ L := h₁.1.le
     have hL₂ : L₂ ≤ L := h₂.1.le
@@ -228,7 +186,7 @@ theorem nParam_of_surjective_central {L : Subgroup G} {L' : Subgroup G'} (ψ : �
         rw [← imgSub_commutator ψ hAL, hA.2.1]
       have hneA : imgSub ψ A ≠ ⊥ := by
         intro hbot
-        apply ne_bot_of_mem_calC hA
+        apply FinA.ne_bot_of_mem_calC hA
         have hAz : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
           intro a ha b hb
           have hk : ψ ⟨a, hAL ha⟩ = 1 := by
@@ -241,7 +199,7 @@ theorem nParam_of_surjective_central {L : Subgroup G} {L' : Subgroup G'} (ψ : �
         intro a ha b hb
         rw [commutatorElement_def, hAz a ha b hb, mul_inv_cancel_right, mul_inv_cancel]
         exact one_mem _
-      have hntA := nontrivial_bar2 hperfA hneA
+      have hntA := UC22.nontrivial_bar2_of_perfect hperfA hneA
       let β := bar2Hom (restrictImg ψ hAL) (restrictImg_surjective ψ hAL)
       have hβ := bar2Hom_surjective (restrictImg ψ hAL) (restrictImg_surjective ψ hAL)
       have hβker := ker_bar2Hom_le_center (restrictImg ψ hAL) (restrictImg_surjective ψ hAL)
@@ -281,7 +239,7 @@ theorem nParam_of_surjective_central {L : Subgroup G} {L' : Subgroup G'} (ψ : �
         obtain ⟨b, hb, z, hz, rfl⟩ := hlift a ha
         obtain ⟨b', hb', z', hz', rfl⟩ := hlift a' ha'
         have hc : ⁅((b * z : ↥L) : G), ((b' * z' : ↥L) : G)⁆ = ⁅(b : G), (b' : G)⁆ := by
-          have := congrArg Subtype.val (commutator_mul_center (x := b) (y := b') hz hz')
+          have := congrArg Subtype.val (commutatorElement_mul_center (d := b) (d' := b') hz hz')
           simpa [commutatorElement_def] using this
         rw [hc, ← hB.2.1]
         exact Subgroup.commutator_mem_commutator hb hb'

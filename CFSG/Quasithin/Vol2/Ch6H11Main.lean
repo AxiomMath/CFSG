@@ -154,7 +154,7 @@ theorem caseH [Fintype F] (ha : 1 < a) (hF : Fintype.card F = 2 ^ (2 * a)) {θ�
       card_fix_formS hσ ha1 hF hθ₀ hMf
     have hCf : Nat.card (fixV A) ≤ (2 ^ a) ^ 3 := by
       rw [← hft]
-      exact Subgroup.card_le_of_le (fixV_anti (Subgroup.zpowers_le.mpr hfA))
+      exact Subgroup.card_le_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti (Subgroup.zpowers_le.mpr hfA))
     have key : Nat.card B * Nat.card (fixV A) * 2 ^ a ≤ (2 ^ a) ^ 4 := by
       by_cases hB1 : B = ⊥
       · rw [hB1, Subgroup.card_bot, one_mul]
@@ -162,7 +162,7 @@ theorem caseH [Fintype F] (ha : 1 < a) (hF : Fintype.card F = 2 ^ (2 * a)) {θ�
           _ = (2 ^ a) ^ 4 := by ring
       · obtain ⟨hb1, -⟩ := card_fix_le_of_uuH hσ ha1 hF hB hB1
         have hle : Nat.card (fixV A) ≤ Nat.card (fixV B) :=
-          Subgroup.card_le_of_le (fixV_anti inf_le_left)
+          Subgroup.card_le_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti inf_le_left)
         calc Nat.card B * Nat.card (fixV A) * 2 ^ a ≤
             Nat.card B * Nat.card (fixV B) * 2 ^ a := by gcongr
           _ ≤ (2 ^ a) ^ 4 := hb1
@@ -268,7 +268,7 @@ theorem h11_modelH [Fintype F] (ha : 1 < a) (hF : Fintype.card F = 2 ^ (2 * a))
     exact ⟨1, Subtype.ext (by simpa using hA.2 x hx)⟩
   obtain ⟨r, hr⟩ := hAp.exists_card_eq
   obtain ⟨k, hk⟩ := (hVp.to_subgroup (fixV A)).exists_card_eq
-  rw [H11P.rk_eq_of_card hr, H11P.rkIdx_eq_of_card hk hV]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hr, H11P.rkIdx_eq_of_card hk hV]
   rw [hr, hk] at c1 c2 c3
   have hkV : k ≤ 4 * a := by
     have h1 := Subgroup.card_le_card_group (fixV A)

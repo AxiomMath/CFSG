@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcCoords
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcLoc
 public import CFSG.Fischer.F4
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -168,7 +170,7 @@ theorem HeisCoords.exists_normalized [CharP F 2] [Finite F] (hF : Nat.card F = 4
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have h4 : ∀ s : F, (s ^ 2) ^ 2 = s := fun s => by
     rw [← pow_mul]
-    exact pow_four_of_card_four hF s
+    exact pow_four_eq_self hF s
   have hE : E = A₁ * A₂ := by
     have hp : Φc.Φ (0, 0, 1) * Φc.Φ (0, 1, 0) = Φc.Φ (1, 1, 1) := by
       rw [Φc.mul]
@@ -531,7 +533,7 @@ theorem exists_excNF (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
   have hKG : oTwoUpper H ≤ sec53G2 M L H D := le_sup_right
   have hV₂L : pCoreOf 2 (oTwoUpper H) ≤ L := (le_sup_right.trans hsup.le).trans inf_le_right
   have hV₁K : pCoreOf 2 L ≤ oTwoUpper H :=
-    (le_sup_left.trans hsup.le).trans (sec53S_le_K h527 hyp)
+    (le_sup_left.trans hsup.le).trans (Sec53F.sec53S_le_K h527 hyp)
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.T_le.trans h.normal
   have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
@@ -543,17 +545,17 @@ theorem exists_excNF (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     (exists_sigma_ne h527 h531 hyp hty hf2 C₁ hz hzT hz1 hx₀T hx₀S hτ₁ hσ₁)
   have hs₂ := ringHom_eq_sq_of_ne hF
     (exists_sigma_ne h527 h531 hyp hty hf2 C₂ hz hzT hz1 hx₀T hx₀S hτ₂ hσ₂)
-  have hTN := le_normalizer_sec53S (L := L) hyp
+  have hTN := Sec53F.T_le_normalizer_S (L := L) hyp
   have hZ₁ : (τ₁ (0, 1)).1 = 0 := by
     have h1 : C₁.ι (τ₁ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ₁]
-      exact conj_mem_centerOf (hTN hx₀T) ((C₁.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf (hTN hx₀T) ((C₁.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C₁.center _).mp h1
     rw [C₁.inj hc]
   have hZ₂ : (τ₂ (0, 1)).1 = 0 := by
     have h1 : C₂.ι (τ₂ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ₂]
-      exact conj_mem_centerOf (hTN hx₀T) ((C₂.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf (hTN hx₀T) ((C₂.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C₂.center _).mp h1
     rw [C₂.inj hc]
   have hA₁ : (τ₁ (1, 0)).1 ≠ 0 := by

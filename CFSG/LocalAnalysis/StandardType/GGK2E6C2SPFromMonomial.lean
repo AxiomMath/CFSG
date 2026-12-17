@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CDefs
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -27,7 +29,7 @@ theorem c2sp_of_monomial_three {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {
     C2SP 3 b r := by
   classical
   choose j c hc hspec using hmono
-  have hcpm : ∀ k, c k = 1 ∨ c k = -1 := fun k => hdRo7CSmallAux_zmod3_ne_zero (hc k)
+  have hcpm : ∀ k, c k = 1 ∨ c k = -1 := fun k => eq_one_or_of_ne_zero (hc k)
   have hjinj : Function.Injective j := by
     intro k₁ k₂ hjk
     by_contra hne

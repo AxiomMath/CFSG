@@ -15,8 +15,6 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -29,12 +27,6 @@ open CFSG.ClassicalGroups.Orthogonal (toLinEquiv toLinEquiv_apply statedOmega_eq
 open scoped Matrix
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem polar_mulVec_of_mem {QF : QuadraticForm K (ι → K)} {M : GL ι K}
-    (hM : M ∈ LargeEvenOrthGroup ⇑QF) (u v : ι → K) :
-    polar QF ((M : Matrix ι ι K) *ᵥ u) ((M : Matrix ι ι K) *ᵥ v) = polar QF u v := by
-  have h := isometry_of_mem_orthGroup hM
-  rw [polar, polar, ← Matrix.mulVec_add, h, h, h]
 
 omit [Fintype ι] in
 theorem apply_eq_zero_of_mem_span {a : Fin 2 → ι} {x : ι → K}
@@ -54,7 +46,7 @@ theorem commute_diagGL_of_stable {QF : QuadraticForm K (ι → K)} {M : GL ι K}
       Submodule.span K (Set.range fun j => (Pi.single (b j) 1 : ι → K)))
     {δ : ι → Kˣ} (hδa : ∀ i, δ (a i) = δ (a 0)) (hδb : ∀ i, δ (b i) = δ (b 0))
     (hδ : ∀ x, (∀ i, x ≠ a i ∧ x ≠ b i) → δ x = 1) :
-    M * TauCeti.diagGL δ = TauCeti.diagGL δ * M := by
+    M * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * M := by
   rw [commute_diagGL_iff]
   ext x y
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
@@ -88,14 +80,14 @@ theorem commute_diagGL_of_stable {QF : QuadraticForm K (ι → K)} {M : GL ι K}
     by_cases hxa : x = a j
     ·
       rw [hxa, ← (hab j).polar_right ((M : Matrix ι ι K) *ᵥ Pi.single y 1),
-        ← hMM' (Pi.single (b j) 1), polar_mulVec_of_mem hMO]
+        ← hMM' (Pi.single (b j) 1), TableBOrth.polar_mulVec_of_mem_orthGroup hMO]
       obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp (hF j)
       rw [← hc, ← polarBilin_apply_apply, map_sum, LinearMap.sum_apply]
       exact Finset.sum_eq_zero fun k _ => by
         rw [map_smul, LinearMap.smul_apply, polarBilin_apply_apply, (hab k).polar_right,
           Pi.single_eq_of_ne (hya k).symm, smul_zero]
     · rw [hj hxa, ← (hab j).polar_left ((M : Matrix ι ι K) *ᵥ Pi.single y 1),
-        ← hMM' (Pi.single (a j) 1), polar_mulVec_of_mem hMO]
+        ← hMM' (Pi.single (a j) 1), TableBOrth.polar_mulVec_of_mem_orthGroup hMO]
       obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp (hE j)
       rw [← hc, ← polarBilin_apply_apply, map_sum, LinearMap.sum_apply]
       exact Finset.sum_eq_zero fun k _ => by

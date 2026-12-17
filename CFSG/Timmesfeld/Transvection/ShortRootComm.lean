@@ -62,7 +62,7 @@ theorem smulG_mul (c c' : GaloisField 2 k) (x : G) :
 
 @[simp] theorem lowerCoord_elt_lowerElt (s : GaloisField 2 k) :
     φ.lowerCoord (φ.elt (lowerElt _ s)) = s := by
-  simp [lowerCoord, coe_lowerElt]
+  simp [lowerCoord, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt]
 
 theorem elt_lowerElt_lowerCoord {a : G} (ha : a ∈ A) : φ.elt (lowerElt _ (φ.lowerCoord a)) = a := by
   obtain ⟨s, rfl⟩ := φ.exists_eq_elt_lowerElt ha

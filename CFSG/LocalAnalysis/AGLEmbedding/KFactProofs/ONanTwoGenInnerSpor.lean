@@ -16,6 +16,8 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Sporadic.Schreier.M12
 public import CFSG.Sporadic.Schreier.RuDefs
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 
@@ -109,7 +111,7 @@ theorem outBound_Ru :
     Nat.card (Outer (NativeSporadic.Carrier .Ru)) ≤ 4 := by
   rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
       Nat.card (Outer Sporadic.RuSchreier.ruP) from
-    CFSG.RankThree.PartOne.OuterPrimeTwoBridge.card_outer_eq Sporadic.RuSchreier.ruEquivP,
+    RankThree.PartOne.card_outer_eq_of_mulEquiv Sporadic.RuSchreier.ruEquivP,
     Sporadic.RuSchreier.card_outer_ruP]
   norm_num
 

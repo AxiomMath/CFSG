@@ -11,18 +11,13 @@ open CFSG.Quasithin.H13.A6
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem card_conjSub' (g : G) (H : Subgroup G) : Nat.card (conjSub g H) = Nat.card H :=
-  Nat.card_congr (Subgroup.equivMapOfInjective H (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).toEquiv.symm
-
 namespace End134
 
 variable (S : A6.Setting134 G T L V)
 include S
 
 theorem mul_self_of_mem {v : G} (hv : v ∈ V) : v * v = 1 := by
-  have h1 : S.frame.ψ (⟨v, hv⟩ * ⟨v, hv⟩) = 1 := Subtype.ext (by rw [map_mul]; exact P6_mul_self _)
+  have h1 : S.frame.ψ (⟨v, hv⟩ * ⟨v, hv⟩) = 1 := Subtype.ext (by rw [map_mul]; exact A6.sq_W4 _)
   rw [MulEquiv.map_eq_one_iff] at h1
   exact congrArg Subtype.val h1
 
@@ -32,19 +27,11 @@ theorem mul_self_of_mem_conj {g a : G} (ha : a ∈ conjSub g V) : a * a = 1 := b
   rw [e, h]
   group
 
-theorem comm_of_mem {u v : G} (hu : u ∈ V) (hv : v ∈ V) : u * v = v * u := by
-  have h1 := mul_self_of_mem S (mul_mem hu hv)
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right (mul_self_of_mem S hu)
-  have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right (mul_self_of_mem S hv)
-  have h2 : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, hui, hvi] at h2
-  exact h2.symm
-
 theorem le_centralizer_self : V ≤ centralizer (V : Set G) := fun _ hu =>
-  mem_centralizer_iff.2 fun _ hv => comm_of_mem S hv hu
+  mem_centralizer_iff.2 fun _ hv => U3.s134_comm_V S hv hu
 
 theorem card_conj (g : G) : Nat.card (conjSub g V) = 32 := by
-  rw [card_conjSub', S.card_V]
+  rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V]
 
 theorem conj_ne_of_not_le {g : G} (h : ¬ conjSub g V ≤ centralizer (V : Set G)) :
     conjSub g V ≠ V := fun he => h (by rw [he]; exact le_centralizer_self S)
@@ -79,7 +66,7 @@ theorem rho_of_normalizes (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {g : G}
       (wtP (S.frame.ψ ⟨z, hz.1⟩ : P6) = 2 →
         ∃ i j : Fin 6, i ≠ j ∧ S.frame.ρ ⟨a₀, hAN ha₀⟩ = swap i j) := by
   have hne := conj_ne_of_not_le S hAC
-  obtain ⟨a₀, ha₀, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hAC
+  obtain ⟨a₀, ha₀, ha₀C⟩ := not_le_iff_exists_mem_notMem.1 hAC
   have ha₀1 : S.frame.ρ ⟨a₀, hAN ha₀⟩ ≠ 1 := fun h => ha₀C ((frame5_ker_iff S.frame _).1 h)
   have hw : wtP (S.frame.ψ ⟨z, hz.1⟩ : P6) = 2 ∨ wtP (S.frame.ψ ⟨z, hz.1⟩ : P6) = 4 := by
     rcases psi_z_cases' S hz hzL with h | h
@@ -127,7 +114,7 @@ theorem false_of_normalizes_four (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hconj : conjSub g (V ⊓ centralizer (conjSub g⁻¹ V : Set G)) =
       conjSub g V ⊓ centralizer (V : Set G) := by
     rw [conjSub_inf, conjSub_centralizer, conjSub_inv_conjSub]
-  have h8 := card_conjSub' g (V ⊓ centralizer (conjSub g⁻¹ V : Set G))
+  have h8 := GH74.QTGen4.DSGen4.dsa6_card_conjSub g (V ⊓ centralizer (conjSub g⁻¹ V : Set G))
   rw [hconj, hV8] at h8
   omega
 

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -13,23 +14,6 @@ namespace FTG
 open Subgroup CFSG CFSG.LocalCores
 
 variable {D A B : Type*} [Group D] [Group A] [Group B]
-
-theorem not_comm_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have : Nontrivial Q := isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
-
-theorem not_odd_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    ¬ Odd (Nat.card Q) := fun h =>
-  not_isSolvable_of_isQuasisimple hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ h)
 
 theorem ker_comp_mk' (φ : D →* A) (N : Subgroup A) [N.Normal] :
     ((QuotientGroup.mk' N).comp φ).ker = N.comap φ := by
@@ -46,7 +30,7 @@ theorem map_ker_le_center (hψ : Function.Surjective ψ) (hB : IsQuasisimple B)
     have : Finite B := Finite.of_surjective ψ hψ
     have hdvd : Nat.card ↥(φ.ker.map ψ) ∣ Nat.card φ.ker := Subgroup.card_map_dvd _ _
     rw [h, Subgroup.card_top] at hdvd
-    exact not_odd_card_of_isQuasisimple hB (Odd.of_dvd_nat hodd hdvd)
+    exact ComponentClassification.FooteLit.not_odd_card_of_isQuasisimple hB (Odd.of_dvd_nat hodd hdvd)
   · exact h
 
 theorem comap_center_eq (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ)
@@ -68,7 +52,7 @@ theorem comap_center_eq (hφ : Function.Surjective φ) (hψ : Function.Surjectiv
           rw [MonoidHom.mem_ker, map_mul, map_inv, hmd, inv_mul_cancel]
         have := mul_mem hm (h1 hk)
         rwa [mul_inv_cancel_left] at this
-      obtain ⟨a, b, hab⟩ := not_comm_of_isQuasisimple hB
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB
       obtain ⟨x, rfl⟩ := hψ a
       obtain ⟨y, rfl⟩ := hψ b
       have hx : ψ x ∈ center B := by
@@ -101,7 +85,7 @@ theorem comap_center_eq (hφ : Function.Surjective φ) (hψ : Function.Surjectiv
         rw [map_mul, map_inv, hmd, inv_mul_cancel]
       have := mul_mem hm (h2 hk)
       rwa [mul_inv_cancel_left] at this
-    obtain ⟨a, b, hab⟩ := not_comm_of_isQuasisimple hA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hA
     obtain ⟨x, rfl⟩ := hφ a
     obtain ⟨y, rfl⟩ := hφ b
     have hx : φ x ∈ center A := by

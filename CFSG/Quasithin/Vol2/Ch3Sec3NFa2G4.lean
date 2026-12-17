@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Defs
 public import CFSG.Milestones.ASVolI.A1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -17,21 +19,6 @@ theorem leafG4_dih6_centre (c : DihedralGroup 6) (hc : ∀ d : DihedralGroup 6, 
 theorem leafG4_dih6_noncomm :
     DihedralGroup.r 1 * DihedralGroup.sr 0 ≠ DihedralGroup.sr 0 * DihedralGroup.r (1 : ZMod 6) := by
   decide
-
-theorem leafG4_alt4 (x : alternatingGroup (Fin 4)) : x ^ 2 = 1 ∨ x ^ 3 = 1 := by
-  have key : ∀ y : alternatingGroup (Fin 4), y ^ 2 = 1 ∨ y ^ 3 = 1 := by
-    decide
-  exact key x
-
-theorem leafG4_alt5 (x : alternatingGroup (Fin 5)) : x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
-  have key : ∀ y : alternatingGroup (Fin 5), y ^ 2 = 1 ∨ y ^ 3 = 1 ∨ y ^ 5 = 1 := by
-    decide +kernel
-  exact key x
-
-theorem leafG4_comm_of_isCyclic {X : Type} [Group X] (h : IsCyclic X) (x y : X) :
-    x * y = y * x := by
-  have : IsMulCommutative X := IsCyclic.isMulCommutative
-  exact Std.Commutative.comm x y
 
 theorem leafG4_iso_pow_ne_one {X Y : Type} [Group X] [Group Y] (ι : X ≃* Y) (x : X) (n : ℕ)
     (h : x ^ n ≠ 1) : (ι x) ^ n ≠ 1 := by
@@ -61,7 +48,7 @@ theorem leafG4_comm_of_cyclic_quot {X : Type} [Group X] (P : Subgroup X) [P.Norm
   intro x hx y hy
   have hxy : ((x * y : X) : X ⧸ P) = ((y * x : X) : X ⧸ P) := by
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
-    exact leafG4_comm_of_isCyclic hc _ _
+    exact comm_of_isCyclic_group hc _ _
   have hmem : (x * y)⁻¹ * (y * x) ∈ P := QuotientGroup.eq.mp hxy
   have hmemD : (x * y)⁻¹ * (y * x) ∈ D :=
     D.mul_mem (D.inv_mem (D.mul_mem hx hy)) (D.mul_mem hy hx)
@@ -289,7 +276,7 @@ theorem leafG4_core (q : ℕ) [Fact q.Prime] (hq24 : q % 24 = 11 ∨ q % 24 = 13
     exfalso
     apply hnc
     intro x hx y hy
-    have := leafG4_comm_of_isCyclic hFcyc ⟨x, hEF hx⟩ ⟨y, hEF hy⟩
+    have := comm_of_isCyclic_group hFcyc ⟨x, hEF hx⟩ ⟨y, hEF hy⟩
     exact congrArg Subtype.val this
   ·
     have hg : Nat.gcd 2 (q ^ 1 - 1) = 2 := by
@@ -306,7 +293,7 @@ theorem leafG4_core (q : ℕ) [Fact q.Prime] (hq24 : q % 24 = 11 ∨ q % 24 = 13
     exfalso
     have h2 : (⟨t, htF⟩ : ↥F) ^ 2 ≠ 1 := leafG4_sub_pow_ne F t htF 2 ht2
     have h3 : (⟨t, htF⟩ : ↥F) ^ 3 ≠ 1 := leafG4_sub_pow_ne F t htF 3 ht3
-    rcases leafG4_alt4 (ι ⟨t, htF⟩) with h | h
+    rcases alt4_pow (ι ⟨t, htF⟩) with h | h
     · exact leafG4_iso_pow_ne_one ι _ 2 h2 h
     · exact leafG4_iso_pow_ne_one ι _ 3 h3 h
   ·
@@ -321,7 +308,7 @@ theorem leafG4_core (q : ℕ) [Fact q.Prime] (hq24 : q % 24 = 11 ∨ q % 24 = 13
     have h2 : (⟨t, htF⟩ : ↥F) ^ 2 ≠ 1 := leafG4_sub_pow_ne F t htF 2 ht2
     have h3 : (⟨t, htF⟩ : ↥F) ^ 3 ≠ 1 := leafG4_sub_pow_ne F t htF 3 ht3
     have h5 : (⟨t, htF⟩ : ↥F) ^ 5 ≠ 1 := leafG4_sub_pow_ne F t htF 5 ht5
-    rcases leafG4_alt5 (ι ⟨t, htF⟩) with h | h | h
+    rcases alt_five_orders (ι ⟨t, htF⟩) with h | h | h
     · exact leafG4_iso_pow_ne_one ι _ 2 h2 h
     · exact leafG4_iso_pow_ne_one ι _ 3 h3 h
     · exact leafG4_iso_pow_ne_one ι _ 5 h5 h

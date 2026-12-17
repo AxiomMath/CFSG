@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,20 +15,6 @@ open CFSG.Quasithin (perfectCore)
 section Generic
 
 variable {M : Type*} [Group M]
-
-theorem commutatorElement_mul_left_of_mem_center {a b z : M} (hz : z ∈ center M) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b * z⁻¹ = b := by
-    rw [← (mem_center_iff.1 hz b)]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzb]
-
-theorem commutatorElement_mul_right_of_mem_center {a b z : M} (hz : z ∈ center M) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_mem_center hz,
-    commutatorElement_inv]
 
 theorem eq_top_of_map_eq_top_of_perfect (hM : ⁅(⊤ : Subgroup M), (⊤ : Subgroup M)⁆ = ⊤)
     {H : Subgroup M}
@@ -43,7 +31,7 @@ theorem eq_top_of_map_eq_top_of_perfect (hM : ⁅(⊤ : Subgroup M), (⊤ : Subg
   intro a _ b _
   obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := hdec a
   obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := hdec b
-  rw [commutatorElement_mul_left_of_mem_center hz₁, commutatorElement_mul_right_of_mem_center hz₂,
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂,
     commutatorElement_def]
   exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
 

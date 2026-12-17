@@ -88,9 +88,9 @@ theorem str83G5ConcreteGoal_holds
   have h₁₁ : x₁ * d₁ * x₁⁻¹ = d₁⁻¹ := hx₁inv d₁ hd₁D
   have h₂₂ : x₂ * d₂ * x₂⁻¹ = d₂⁻¹ := hx₂inv d₂ hd₂D
   have h₁₂ := conj_eq_of_inv hn0 hpow₁ h₁₁ (hx₁cent _
-    (mul_mem (mem_sup_left (pow_mem hd₁D _)) (mem_sup_right hd₂D)) hN₁)
+    (mul_mem (Subgroup.mem_sup_left (pow_mem hd₁D _)) (Subgroup.mem_sup_right hd₂D)) hN₁)
   have h₂₁ := conj_eq_of_inv hn0 hpow₂ h₂₂ (hx₂cent _
-    (mul_mem (mem_sup_right (pow_mem hd₂D _)) (mem_sup_left hd₁D)) hN₂)
+    (mul_mem (Subgroup.mem_sup_right (pow_mem hd₂D _)) (Subgroup.mem_sup_left hd₁D)) hN₂)
   obtain ⟨hE₁, hE₂⟩ := str83_eq_sup_pCoreOf hF.1 ha hSz hL2'
   exact exists_conf_of_emb hF.1 ha hSz hL2' hB hQ1 hQ2 hS
     (str83_pCoreOf_sup_pCoreOf hF ha hSz hL2') hE₁ hE₂ hζ hd₁B hd₂B hcomm ho₁ ho₂ hk₀u hm₀u hN₁

@@ -14,10 +14,8 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
@@ -26,7 +24,6 @@ public import CFSG.Sporadic.Schreier.TitsInvCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsAbelCheck
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
 public import CFSG.Quasithin.Recognition.RuRank3TitsClsInputs
 public import Certificates.Certificate7050
@@ -37,6 +34,8 @@ public import CFSG.Sporadic.Schreier.TitsAction
 public import CFSG.Sporadic.Schreier.TitsChain
 public import CFSG.Sporadic.Schreier.RuChainSpec
 public import CFSG.Sporadic.Schreier.RuConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Misc.Tits.E07049
 
 public section
 
@@ -48,35 +47,11 @@ open scoped MatrixGroups
 
 attribute [local instance] fact_prime_five'
 
-theorem titsCls_check :
-    isInvA 1755 titsAuxArr (invCand 1755 titsAuxArr) = true ∧ inTitsA titsAuxArr = true ∧
-    inTitsD titsAuxArr = false ∧
-    eqA 1755 (compA 1755 titsAuxArr titsTArr) (compA 1755 titsTArr titsAuxArr) = true ∧
-    isInvA 1755 titsY12Arr (invCand 1755 titsY12Arr) = true ∧ inTitsA titsY12Arr = true ∧
-    eqA 1755 (compA 1755 titsY12Arr titsTArr) (compA 1755 titsTArr titsY12Arr) = true ∧
-    eqA 1755 (compA 1755 titsY12Arr titsX13Arr)
-      (compA 1755 (powArr 1755 titsX13Arr 11) titsY12Arr) = true ∧
-    (allLt 12 fun k => isInvA 1755 (powArr 1755 titsY12Arr k)
-      (invCand 1755 (powArr 1755 titsY12Arr k))) = true ∧
-    (titsCNt.all fun c => classOK c && classOK (compA 1755 titsAuxArr c)) = true ∧
-    (allLt 30 fun i => isInvA 1755 (titsRepArr i) (invCand 1755 (titsRepArr i))) = true ∧
-    titsRepGood.length = 30 ∧ titsBadWords.length = 30 ∧
-    (allLt 30 fun i => if titsRepGood.getD i false then inTitsK0 (titsRepArr i) else
-      badOK i) = true ∧
-    ruChainOK 1755 titsK0Strong 3 5 [0, 12, 1] titsK0Words = true ∧
-    rawOrbitSizes 1755 titsK0Strong (ruBaseArr 1755 [0, 12, 1]) = [975, 4, 2] ∧
-    eqA 1755 titsK0Strong[0]! titsX13Arr = true ∧ eqA 1755 titsK0Strong[1]! titsTArr = true ∧
-    inTitsA titsK0Strong[2]! = true ∧
-    isInvA 1755 titsTArr (invCand 1755 titsTArr) = true ∧
-    eqA 1755 (compA 1755 (compA 1755 (compA 1755 titsTArr titsX13Arr) titsTArr) titsX13Arr)
-      (idA 1755) = true :=
-  Certificates.certificate7050
-
 theorem clsAux :
     isInvA 1755 titsAuxArr (invCand 1755 titsAuxArr) = true ∧
     inTitsA titsAuxArr = true ∧ inTitsD titsAuxArr = false ∧
     eqA 1755 (compA 1755 titsAuxArr titsTArr) (compA 1755 titsTArr titsAuxArr) = true := by
-  obtain ⟨h1, h2, h3, h4, -⟩ := titsCls_check
+  obtain ⟨h1, h2, h3, h4, -⟩ := CertificateChecks.Batch7050.titsCls_check_0
   exact ⟨h1, h2, h3, h4⟩
 
 theorem clsY12 :
@@ -87,20 +62,15 @@ theorem clsY12 :
       (compA 1755 (powArr 1755 titsX13Arr 11) titsY12Arr) = true ∧
     (allLt 12 fun k => isInvA 1755 (powArr 1755 titsY12Arr k)
       (invCand 1755 (powArr 1755 titsY12Arr k))) = true := by
-  obtain ⟨-, -, -, -, h5, h6, h7, h8, h9, -⟩ := titsCls_check
+  obtain ⟨-, -, -, -, h5, h6, h7, h8, h9, -⟩ := CertificateChecks.Batch7050.titsCls_check_0
   exact ⟨h5, h6, h7, h8, h9⟩
-
-theorem clsClassOK :
-    (titsCNt.all fun c => classOK c && classOK (compA 1755 titsAuxArr c)) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := titsCls_check
-  exact h
 
 theorem clsReps :
     (allLt 30 fun i => isInvA 1755 (titsRepArr i) (invCand 1755 (titsRepArr i)))
     = true ∧ titsRepGood.length = 30 ∧ titsBadWords.length = 30 ∧
     (allLt 30 fun i => if titsRepGood.getD i false then inTitsK0 (titsRepArr i) else
       badOK i) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, h12, h13, h14, -⟩ := titsCls_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, h12, h13, h14, -⟩ := CertificateChecks.Batch7050.titsCls_check_0
   exact ⟨h11, h12, h13, h14⟩
 
 theorem clsK0 :
@@ -108,13 +78,13 @@ theorem clsK0 :
     rawOrbitSizes 1755 titsK0Strong (ruBaseArr 1755 [0, 12, 1]) = [975, 4, 2] ∧
     eqA 1755 titsK0Strong[0]! titsX13Arr = true ∧ eqA 1755 titsK0Strong[1]! titsTArr = true ∧
     inTitsA titsK0Strong[2]! = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h15, h16, h17, h18, h19, -⟩ := titsCls_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h15, h16, h17, h18, h19, -⟩ := CertificateChecks.Batch7050.titsCls_check_0
   exact ⟨h15, h16, h17, h18, h19⟩
 
 theorem clsT : isInvA 1755 titsTArr (invCand 1755 titsTArr) = true ∧
     eqA 1755 (compA 1755 (compA 1755 (compA 1755 titsTArr titsX13Arr) titsTArr) titsX13Arr)
       (idA 1755) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h20, h21⟩ := titsCls_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h20, h21⟩ := CertificateChecks.Batch7050.titsCls_check_0
   exact ⟨h20, h21⟩
 
 theorem rep_titsAux :
@@ -236,7 +206,7 @@ theorem involution_centralizer_classified
   by_cases hcD : c ∈ titsD
   · obtain ⟨a, haL, rfl⟩ := mem_titsCNt_of_mem_D hcD hc
     have hinv := (titsCNt_facts haL).1
-    have h := List.all_eq_true.1 clsClassOK a haL
+    have h := List.all_eq_true.1 CertificateChecks.Batch7050.cnt_ok a haL
     rw [Bool.and_eq_true] at h
     exact classOK_spec (rep_permOfArr hinv).1 h.1 hc2 hc1 hct
   ·
@@ -260,7 +230,7 @@ theorem involution_centralizer_classified
     have hrep : Rep 1755 (compA 1755 titsAuxArr a) c := by
       have := rep_compA rep_titsAux (rep_permOfArr hinv).1
       rwa [ha, ← mul_assoc, mul_inv_cancel, one_mul] at this
-    have h := List.all_eq_true.1 clsClassOK a haL
+    have h := List.all_eq_true.1 CertificateChecks.Batch7050.cnt_ok a haL
     rw [Bool.and_eq_true] at h
     exact classOK_spec hrep h.2 hc2 hc1 hct
 
@@ -305,7 +275,7 @@ theorem exists_zpow_conj_eq_titsT
     _ = titsTInv := by rw [titsX13_zpow_mul, one_mul]
 where
   titsT_conj_zpow (j : ℤ) : titsTInv * titsX13 ^ j * titsTInv⁻¹ = titsX13 ^ (-j) := by
-    rw [conj_zpow_eq, titsT_inverts_X13, inv_zpow']
+    rw [aux_LinesH_conj_zpow, titsT_inverts_X13, inv_zpow']
 
 theorem titsX13_mem_zpowers {Y : Equiv.Perm (Fin 1755)}
     (hY : Y ∈ Subgroup.zpowers titsX13)
@@ -350,7 +320,7 @@ theorem rep_badLetters_inv
   apply rep_inv_of_isInvA (rep_badLetters hi h hh)
   rw [badLetters_get hh]
   interval_cases h
-  · simpa using tits13_check.1
+  · simpa using CertificateChecks.KernelMisc.T7049.c7049.1
   · simpa using clsT.1
   · simpa using allLt_spec clsReps.1 hi
 

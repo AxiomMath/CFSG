@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameCyclic
 public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusModel
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -449,7 +450,7 @@ theorem exists_spin_conj_of_goodPlanes_charTwo {n : ℕ} (hn : 3 ≤ n) {k : ℕ
             (g : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K))) := by rw [hmapP]
         _ = _ := by
           rw [hPdef, map_span_pair, map_span_pair]
-          simp only [LinearEquiv.coe_coe]
+          simp only [LinearEquiv.coe_toLinearMap]
           rw [← hxv j₀ true, ← hxv j₀ false]
     · have hfix : ∀ s, h (v j s) = v j s := by
         intro s
@@ -462,7 +463,7 @@ theorem exists_spin_conj_of_goodPlanes_charTwo {n : ℕ} (hn : 3 ≤ n) {k : ℕ
       have hgv : ∀ s, g (v j s) = (plusFrame n K hn).vec j s := fun s => by
         rw [hg, hxv j s, hfix s]
       rw [map_span_pair]
-      simp only [LinearEquiv.coe_coe, hgv]
+      simp only [LinearEquiv.coe_toLinearMap, hgv]
   have hFrspan : ∀ a, (Fr a).span =
       Submodule.span K {v (ι (a, false)) true, v (ι (a, false)) false} ⊔
         Submodule.span K {v (ι (a, true)) true, v (ι (a, true)) false} := by

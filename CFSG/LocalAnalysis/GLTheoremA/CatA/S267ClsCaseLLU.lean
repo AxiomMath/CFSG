@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsBlockDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCaseLGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCaseLUMain
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -86,21 +88,6 @@ theorem mem_of_scalarOn_of_mem (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p = 1) (
   rw [glRep_apply_eq_glEquiv, hc w (weightSpace_le_ker_projI hp hA hpK hHI hw), hc1, one_smul]
 
 end Scalar
-
-private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H]
-    {g : G} (hg : ∀ k ∈ H, g * k * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hg h, fun hh => ?_⟩
-  let f : H → H := fun k => ⟨g * k * g⁻¹, hg k k.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have h1 := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at h1
-    exact Subtype.ext h1
-  obtain ⟨k, hk⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hh⟩
-  have h1 := congrArg Subtype.val hk
-  simp only [f, mul_left_inj, mul_right_inj] at h1
-  exact h1 ▸ k.2
 
 variable {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
 
@@ -247,7 +234,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
       ⟨⟨x, by rw [← hx]; rfl⟩, ⟨c, hc.symm⟩⟩
     rw [hθZ, Subgroup.mem_bot] at h1
     exact (Subgroup.mem_bot).mpr (Subtype.ext h1)
-  have hζ1 : ζ ≠ 1 := fun h => hc₀1 (scalarGL_injective (by
+  have hζ1 : ζ ≠ 1 := fun h => hc₀1 (ClassicalInvolution.ModelFacts.OrthAut.scalar_injective_of_nonempty (by
     rw [map_one]
     exact congrArg Subtype.val h))
   have hZcard : Nat.card ↥(Subgroup.zpowers ζ) = p := by
@@ -410,7 +397,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
       rw [hyθ, ← mul_assoc, h1, mul_assoc, ← hZc a₀ ha₀ g, mul_assoc]
     have h := preserves_of_comm_supported (glRep Aε) hp hA hpK hyI hyO
       (glEquiv g : (Fin n → K) →ₗ[K] (Fin n → K)) fun v => by
-        simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
+        simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_toLinearMap]
         rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgy]
     exact ⟨fun u hu => h.1 u hu, fun w hw => h.2 w hw⟩
   have hfieldU : ∀ (A : GL (Fin n) K) (σ : K ≃+* K),
@@ -594,7 +581,7 @@ theorem concA_caseL_lu {n : ℕ} (hn : 5 ≤ n) {K : Type} [Field K] [Finite K] 
         _ = p ^ 4 := by ring
         _ ≤ Nat.card ↥B := h4
   have hθN : ∀ x : ↥B₁, θ x ∈ Subgroup.normalizer (H : Set (GL (Fin n) K)) := fun x =>
-    mem_normalizer_of_conj_mem fun k hk => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => by
       obtain ⟨k', hk', -⟩ := hθact x ⟨k, hk⟩
       rw [← hk']
       exact k'.2

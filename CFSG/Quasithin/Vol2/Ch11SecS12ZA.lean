@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12K
 public import CFSG.Quasithin.Vol2.Ch11SecS12X
 public import CFSG.Quasithin.Vol2.Ch11SecSCartan
 public import CFSG.Quasithin.Vol2.Ch11SecSXCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,18 +47,6 @@ theorem comm_comm_ne_one {P : Subgroup G} (hP : IsPGroup 2 ↥P) {y c : G} (hy3 
 
 abbrev lXOne (L X₁ : Subgroup G) : Subgroup G :=
   perfectCore (L ⊓ Subgroup.normalizer (X₁ : Set G))
-
-omit [Finite G] in
-theorem exists_pow_eq_mul {P : Subgroup G} {l o : G} (hl : l ∈ P)
-    (ho : o ∈ Subgroup.normalizer (P : Set G)) (n : ℕ) : ∃ l' ∈ P, (l * o) ^ n = l' * o ^ n := by
-  induction n with
-  | zero => exact ⟨1, P.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', e⟩ := ih
-    refine ⟨l' * (o ^ n * l * (o ^ n)⁻¹), P.mul_mem hl' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ho n) l).mp hl
-    · rw [pow_succ, e]
-      group
 
 theorem map_perfectCore_eq_top {L X₁ : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hcov : ∀ l ∈ L, ∃ b ∈ pCoreOf 2 L, l * b ∈ Subgroup.normalizer (X₁ : Set G)) :

@@ -188,7 +188,7 @@ theorem tau_edge (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
   have hStd := H.ex.1
   have hd := hStd.datum
   have hP := (CoreData.of_S hStd.perp.core).partIHypG
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have htW : t ∈ W := hd.sq₁ ▸ W.mul_mem H.hu₁ H.hu₁
   obtain ⟨m, hm, hmt⟩ := exists_M_conj_t_tau H fr
   obtain ⟨htP, hτP⟩ := t_tau_mem_ae6P H fr
@@ -219,7 +219,7 @@ theorem x_edge (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (hh : h ∈ Subgroup.centralizer ({t} : Set Y)) :
     t ∈ ae6P Ω[R] (h * (y * t * y⁻¹) * h⁻¹) ∧
       h * (y * t * y⁻¹) * h⁻¹ ∈ ae6P Ω[R] (h * (y * t * y⁻¹) * h⁻¹) := by
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨h1, h2⟩ := tau_edge H fr
   have hconj : conjSub h (ae6P Ω[R] (y * t * y⁻¹)) = ae6P Ω[R] (h * (y * t * y⁻¹) * h⁻¹) :=
     ae6P_conj hinv h _

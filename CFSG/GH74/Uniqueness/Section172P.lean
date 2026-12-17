@@ -15,7 +15,7 @@ omit [Finite X] in
 theorem factorization_two_mul_two_pow {m k : ℕ} (hm : Odd m) :
     (m * 2 ^ k).factorization 2 = k := by
   have hm0 : m ≠ 0 := hm.pos.ne'
-  rw [Nat.factorization_mul hm0 (pow_ne_zero _ two_ne_zero), Finsupp.add_apply,
+  rw [Nat.factorization_mul hm0 (pow_ne_zero _ two_ne_zero), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by
       intro h

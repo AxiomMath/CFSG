@@ -5,6 +5,7 @@ import CFSG.Walter.W67.Prop23
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
 public import CFSG.Walter.W67.Interface
 import CFSG.Walter.W67.Lemma22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

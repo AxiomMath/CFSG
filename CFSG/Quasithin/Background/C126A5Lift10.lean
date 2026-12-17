@@ -71,7 +71,7 @@ theorem commutator_eq
     rw [e]
     exact (Khat s d x).mul_mem hk h1
   have hN₂ : Khat s d x ≤ Subgroup.normalizer ((⁅Khat s d x, thompsonJ T⁆ : Subgroup G) : Set G) :=
-    A3.le_normalizer_commutator_left _ _
+    Subgroup.normalizer_commutator_ge_left _ _
   have hq : IsAltQuotient (Khat s d x) (Subgroup.centralizer (V : Set G)) 5 :=
     ⟨hx.alpha, hx.alpha_surj, hx.alpha_ker_C⟩
   refine C1GN.isShort2_eq_of_isAltQuotient hK (by decide) (by norm_num) hq hN₁ hN₂ ?_

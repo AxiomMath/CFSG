@@ -37,41 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
 namespace CFSG.Quasithin.H13.AS91
 
 open scoped Pointwise
-
-theorem card_mul_set_mul_card_inf {G : Type*} [Group G] [Finite G] (A B : Subgroup G) :
-    Nat.card ((A : Set G) * (B : Set G)) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hstab : MulAction.stabilizer A (QuotientGroup.mk (1 : G) : G ⧸ B) = B.subgroupOf A := by
-    ext s
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
-    show QuotientGroup.mk ((s : G) * 1) = (QuotientGroup.mk (1 : G) : G ⧸ B) ↔ (s : G) ∈ B
-    rw [QuotientGroup.eq]
-    simp
-  have horb : MulAction.orbit A (QuotientGroup.mk (1 : G) : G ⧸ B) =
-      QuotientGroup.mk '' (A : Set G) := by
-    ext y
-    constructor
-    · intro hy
-      obtain ⟨s, rfl⟩ := MulAction.mem_orbit_iff.mp hy
-      refine ⟨(s : G), s.2, ?_⟩
-      show QuotientGroup.mk (s : G) = QuotientGroup.mk ((s : G) * 1)
-      rw [mul_one]
-    · rintro ⟨g, hg, rfl⟩
-      refine MulAction.mem_orbit_iff.mpr ⟨⟨g, hg⟩, ?_⟩
-      show QuotientGroup.mk (g * 1) = QuotientGroup.mk g
-      rw [mul_one]
-  have h2 : Nat.card ↑(QuotientGroup.mk '' (A : Set G) : Set (G ⧸ B)) = B.relIndex A := by
-    rw [Nat.card_coe_set_eq, ← horb, ← MulAction.index_stabilizer, hstab]
-    rfl
-  have h3 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set G)
-  have h4 := Subgroup.relIndex_mul_card B A
-  rw [inf_comm] at h4
-  rw [h3, h2, mul_assoc, h4, mul_comm]
 
 theorem coe_sup_eq_mul_of_normalizes {G : Type*} [Group G] (A B : Subgroup G)
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,15 +25,6 @@ theorem exists_min_invariant [Finite G] (E T : Subgroup G) (hT : T ≠ ⊥)
   refine ⟨H, hH.1, hH.2.1, hH.2.2, fun H' h1 h2 h3 => ?_⟩
   by_contra hne'
   exact hmin H' ⟨h1, h2.trans hH.2.1, h3⟩ (lt_of_le_of_ne h2 hne')
-
-theorem le_normalizer_of_forward (E C : Subgroup G) (h : ∀ e ∈ E, ∀ c ∈ C, e * c * e⁻¹ ∈ C) :
-    E ≤ Subgroup.normalizer (C : Set G) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => h e he c hc, fun hc => ?_⟩
-  have := h e⁻¹ (E.inv_mem he) _ hc
-  simpa [mul_assoc] using this
 
 theorem exists_central_involution {H : Subgroup G} [Finite G] (hH2 : IsPGroup 2 H) (hH : H ≠ ⊥) :
     ∃ z ∈ H, z ≠ 1 ∧ z * z = 1 ∧ ∀ y ∈ H, z * y = y * z := by
@@ -81,17 +74,6 @@ def centralInvol (H : Subgroup G) : Subgroup G where
     · rw [hinv, ha2]
     · rw [hinv]; exact haC y hy
 
-theorem conj_mem_of_normalizer {H : Subgroup G} {e : G} (he : e ∈ Subgroup.normalizer (H : Set G))
-    {x : G} (hx : x ∈ H) : e * x * e⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.1 he x).1 hx
-
-theorem conj_inv_mem_of_normalizer {H : Subgroup G} {e : G}
-    (he : e ∈ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ H) : e⁻¹ * x * e ∈ H := by
-  have h := (Subgroup.mem_normalizer_iff.1 he (e⁻¹ * x * e)).2
-  have : e * (e⁻¹ * x * e) * e⁻¹ = x := by group
-  rw [this] at h
-  exact h hx
-
 theorem min_invariant_elemAbelian [Finite G] {E H : Subgroup G} (hH2 : IsPGroup 2 H) (hH : H ≠ ⊥)
     (hnorm : E ≤ Subgroup.normalizer (H : Set G))
     (hmin : ∀ H' : Subgroup G, H' ≠ ⊥ → H' ≤ H → E ≤ Subgroup.normalizer (H' : Set G) → H' = H) :
@@ -104,12 +86,12 @@ theorem min_invariant_elemAbelian [Finite G] {E H : Subgroup G} (hH2 : IsPGroup 
     exact hz1 this
   have hZle : centralInvol H ≤ H := fun x hx => hx.1
   have hZnorm : E ≤ Subgroup.normalizer (centralInvol H : Set G) := by
-    refine le_normalizer_of_forward E _ fun e he c hc => ?_
+    refine CFSG.le_normalizer_of_forward E _ fun e he c hc => ?_
     obtain ⟨hcH, hc2, hcC⟩ := hc
-    refine ⟨conj_mem_of_normalizer (hnorm he) hcH, ?_, fun y hy => ?_⟩
+    refine ⟨conj_mem_of_norm (hnorm he) hcH, ?_, fun y hy => ?_⟩
     · calc e * c * e⁻¹ * (e * c * e⁻¹) = e * (c * c) * e⁻¹ := by group
         _ = 1 := by rw [hc2]; group
-    · have hy' : e⁻¹ * y * e ∈ H := conj_inv_mem_of_normalizer (hnorm he) hy
+    · have hy' : e⁻¹ * y * e ∈ H := Quasithin.Asc94.conj_mem_of_normalizer (hnorm he) hy
       have h1 := hcC _ hy'
       calc e * c * e⁻¹ * y = e * (c * (e⁻¹ * y * e)) * e⁻¹ := by group
         _ = e * ((e⁻¹ * y * e) * c) * e⁻¹ := by rw [h1]
@@ -119,11 +101,6 @@ theorem min_invariant_elemAbelian [Finite G] {E H : Subgroup G} (hH2 : IsPGroup 
   have : x ∈ centralInvol H := by rw [hZH]; exact hx
   exact ⟨this.2.1, this.2.2⟩
 
-theorem comm_of_elemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have h := hE.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val h
-
 theorem min_invariant_fpf [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E)
     (hnorm : E ≤ Subgroup.normalizer (H : Set G))
     (hmin : ∀ H' : Subgroup G, H' ≠ ⊥ → H' ≤ H → E ≤ Subgroup.normalizer (H' : Set G) → H' = H)
@@ -131,11 +108,11 @@ theorem min_invariant_fpf [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E)
     ∀ x ∈ H, e * x = x * e → x = 1 := by
   set C : Subgroup G := H ⊓ Subgroup.centralizer ({e} : Set G) with hC
   have hCnorm : E ≤ Subgroup.normalizer (C : Set G) := by
-    refine le_normalizer_of_forward E C fun e' he' c hc => ?_
+    refine CFSG.le_normalizer_of_forward E C fun e' he' c hc => ?_
     obtain ⟨hcH, hcc⟩ := hc
     have hcc' : e * c = c * e := Subgroup.mem_centralizer_iff.1 hcc e rfl
-    have hee' : e * e' = e' * e := comm_of_elemAbelian hE he he'
-    refine ⟨conj_mem_of_normalizer (hnorm he') hcH, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
+    have hee' : e * e' = e' * e := StandardType.a8nr_comm_of_mem hE he he'
+    refine ⟨conj_mem_of_norm (hnorm he') hcH, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
     rw [Set.mem_singleton_iff] at hg
     subst hg
     calc g * (e' * c * e'⁻¹) = e' * (g * c) * e'⁻¹ := by
@@ -201,8 +178,8 @@ theorem min_invariant_norm [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 3 E
     u * (e * u * e⁻¹) * (e * (e * u * e⁻¹) * e⁻¹) = 1 := by
   have hfpf := min_invariant_fpf hE hnorm hmin he hec
   have h3 : e ^ 3 = 1 := hE.2 e he
-  have hu1 : e * u * e⁻¹ ∈ H := conj_mem_of_normalizer (hnorm he) hu
-  have hu2 : e * (e * u * e⁻¹) * e⁻¹ ∈ H := conj_mem_of_normalizer (hnorm he) hu1
+  have hu1 : e * u * e⁻¹ ∈ H := conj_mem_of_norm (hnorm he) hu
+  have hu2 : e * (e * u * e⁻¹) * e⁻¹ ∈ H := conj_mem_of_norm (hnorm he) hu1
   set u1 := e * u * e⁻¹ with hu1def
   set u2 := e * u1 * e⁻¹ with hu2def
   set N := u * u1 * u2 with hN
@@ -236,26 +213,26 @@ theorem min_invariant_conj_eq [Finite G] {E H : Subgroup G} (hE : IsElemAbelian 
     {e : G} (he : e ∈ E) (hec : e ∉ Subgroup.centralizer (H : Set G))
     (hgc : e * b ∉ Subgroup.centralizer (H : Set G)) {u : G} (hu : u ∈ H) :
     e * u * e⁻¹ = b * u * b⁻¹ := by
-  have hbe : e * b = b * e := comm_of_elemAbelian hE he hb
+  have hbe : e * b = b * e := StandardType.a8nr_comm_of_mem hE he hb
   have hgE : e * b ∈ E := E.mul_mem he hb
-  have hPH : e * u * e⁻¹ ∈ H := conj_mem_of_normalizer (hnorm he) hu
-  have hQH : b * u * b⁻¹ ∈ H := conj_mem_of_normalizer (hnorm hb) hu
-  have hRH : e * (b * u * b⁻¹) * e⁻¹ ∈ H := conj_mem_of_normalizer (hnorm he) hQH
+  have hPH : e * u * e⁻¹ ∈ H := conj_mem_of_norm (hnorm he) hu
+  have hQH : b * u * b⁻¹ ∈ H := conj_mem_of_norm (hnorm hb) hu
+  have hRH : e * (b * u * b⁻¹) * e⁻¹ ∈ H := conj_mem_of_norm (hnorm he) hQH
   have Ne_u := min_invariant_norm hE hnorm hmin hex he hec hu
   have Ne_Q := min_invariant_norm hE hnorm hmin hex he hec hQH
   have Nb_u := min_invariant_norm hE hnorm hmin hex hb hbc hu
   have Ng_u := min_invariant_norm hE hnorm hmin hex hgE hgc hu
   have hgR : e * b * u * (e * b)⁻¹ = e * (b * u * b⁻¹) * e⁻¹ := by group
   rw [hgR] at Ng_u
-  have hQ2H : b * (b * u * b⁻¹) * b⁻¹ ∈ H := conj_mem_of_normalizer (hnorm hb) hQH
+  have hQ2H : b * (b * u * b⁻¹) * b⁻¹ ∈ H := conj_mem_of_norm (hnorm hb) hQH
   have hQ2 : b * (b * u * b⁻¹) * b⁻¹ = u * (b * u * b⁻¹) :=
     third_of_prod_eq_one hex hu hQH hQ2H Nb_u
-  have hP2H : e * (e * u * e⁻¹) * e⁻¹ ∈ H := conj_mem_of_normalizer (hnorm he) hPH
+  have hP2H : e * (e * u * e⁻¹) * e⁻¹ ∈ H := conj_mem_of_norm (hnorm he) hPH
   have hφu : e * (e * u * e⁻¹) * e⁻¹ = u * (e * u * e⁻¹) :=
     third_of_prod_eq_one hex hu hPH hP2H Ne_u
   have hφQ : e * (e * (b * u * b⁻¹) * e⁻¹) * e⁻¹ =
       (b * u * b⁻¹) * (e * (b * u * b⁻¹) * e⁻¹) :=
-    third_of_prod_eq_one hex hQH hRH (conj_mem_of_normalizer (hnorm he) hRH) Ne_Q
+    third_of_prod_eq_one hex hQH hRH (conj_mem_of_norm (hnorm he) hRH) Ne_Q
   have hbe' : b * e = e * b := hbe.symm
   have hS : e * b * (e * (b * u * b⁻¹) * e⁻¹) * (e * b)⁻¹ =
       (u * (e * u * e⁻¹)) * ((b * u * b⁻¹) * (e * (b * u * b⁻¹) * e⁻¹)) := by
@@ -292,7 +269,7 @@ theorem min_invariant_conj_cases [Finite G] {E H : Subgroup G} (hE : IsElemAbeli
   by_cases hgc : e * b ∈ Subgroup.centralizer (H : Set G)
   · right; right
     intro u hu
-    have hw : b⁻¹ * u * b ∈ H := conj_inv_mem_of_normalizer (hnorm hb) hu
+    have hw : b⁻¹ * u * b ∈ H := Quasithin.Asc94.conj_mem_of_normalizer (hnorm hb) hu
     have h := Subgroup.mem_centralizer_iff.1 hgc _ hw
     calc e * u * e⁻¹ = (e * b) * (b⁻¹ * u * b) * (e * b)⁻¹ := by group
       _ = (b⁻¹ * u * b) * (e * b) * (e * b)⁻¹ := by rw [← h]

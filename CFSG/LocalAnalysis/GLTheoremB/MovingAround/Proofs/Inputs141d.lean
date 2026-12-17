@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryFieldExpor
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryFieldExport
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -91,7 +92,7 @@ theorem mem_iSup_of_two {ι : Type*} [Finite ι] (A B : ι → Subgroup G)
         iSup₂_le fun i hi y hy => Subgroup.mem_centralizer_iff.2 fun z hz =>
           (hc j i (fun h => hj (h ▸ hi)) z hz y hy).eq
       exact Subgroup.mem_centralizer_iff.1 (hle hc') a ha
-    obtain ⟨a, ha, c, hc', rfl⟩ := Input183.mem_sup_of_commute hcomm hg
+    obtain ⟨a, ha, c, hc', rfl⟩ := RankThreeTheoremC.u3l42_decomp hcomm hg
     have hac : Commute a c := hcomm a ha c hc'
     obtain ⟨k, hk, hak, hck⟩ := exists_two_parts hac hg2
     rw [← hk, hac.mul_pow]
@@ -159,7 +160,7 @@ theorem coprime_two_card_normOneScalars (h : UnitaryFieldData ℓ f K) (hℓ : �
     simp only [Matrix.GeneralLinearGroup.coe_scalar, Units.val_one, Matrix.scalar_apply,
       Matrix.diagonal_apply_eq, Matrix.one_apply_eq, Units.val_pow_eq_pow_val] at h1
     simpa using h1
-  have hc1 : c = 1 := Units.val_eq_one.1 (eq_one_of_pow_two_pow_eq_one hc2)
+  have hc1 : c = 1 := Units.val_eq_one.1 (sk_eq_one_of_pow_two_pow hc2)
   have hz1 : z = 1 := by
     apply Subtype.ext
     apply Subtype.ext
@@ -201,7 +202,7 @@ theorem structAt_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (hℓ : ℓ = 
         (MulEquiv.surjective _)
     have hsolv : Group.IsSolvable ↥(fixSubgroup (primeFormFieldSU h hC σ)) :=
       Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-    exact false_of_glaPComponent_of_isSolvable hsolv hJ₀
+    exact GLTheoremA.H1429Sub.false_of_solvable hsolv hJ₀
   · have : Fact ℓ.Prime := ⟨h.prime⟩
     have hcard : Nat.card (CFSG.LieType.Chevalley.fixSubfield σ) = (ℓ ^ (f / 3)) ^ 2 := by
       rw [h₀.card, ← pow_mul, mul_comm]
@@ -214,7 +215,7 @@ theorem structAt_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (hℓ : ℓ = 
 theorem det_eq_one_of_pow_two {V : Type*} [AddCommGroup V] [Module K V] [CharP K 2]
     {y : LinearMap.GeneralLinearGroup K V} {m : ℕ} (hm : y ^ (2 ^ m) = 1) :
     LinearMap.det (y : Module.End K V) = 1 := by
-  refine eq_one_of_pow_two_pow_eq_one (m := m) ?_
+  refine sk_eq_one_of_pow_two_pow (k := m) ?_
   rw [← map_pow, ← Units.val_pow_eq_pow_val, hm, Units.val_one, map_one]
 
 theorem structAt_primeFormConjHom (h : UnitaryFieldData ℓ f K) (hℓ : ℓ = 2) (hn : 1 ≤ n)
@@ -294,7 +295,7 @@ theorem structAt_primeFormConjHom (h : UnitaryFieldData ℓ f K) (hℓ : ℓ = 2
           have : CharP (AdjoinRoot (a.1 : K[X])) 2 :=
             charP_of_injective_algebraMap (algebraMap K (AdjoinRoot (a.1 : K[X]))).injective 2
           apply Units.ext
-          refine eq_one_of_pow_two_pow_eq_one (m := m) ?_
+          refine sk_eq_one_of_pow_two_pow (k := m) ?_
           have e1 : (⟨y, hyc⟩ : gl_centralizer x) ^ (2 ^ m) = 1 := Subtype.ext (by simpa using hm)
           rw [← Units.val_pow_eq_pow_val, ← map_pow, e1, map_one, Units.val_one]
       · exact Subgroup.mem_top _
@@ -365,7 +366,7 @@ theorem input14_1StructFor_unitary :
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' Nat.prime_three
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' Nat.prime_three
         (by norm_num) (MulAut.congr e' β) hord _ rfl hσp
     set φ : MulAut (primeFormP h (idGram K (r + 1))) := primeFormConjHom h (idGram K (r + 1)) M with hφ
     have hc : MulAut.congr (φ⁻¹ : MulAut (primeFormP h (idGram K (r + 1)))) (MulAut.congr e' β) =

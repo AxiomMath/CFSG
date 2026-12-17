@@ -88,7 +88,7 @@ theorem map_Q : (h.toVertGens hz hx ha hb).Q.map X.subtype =
       rw [map_one] at this
       exact this
     rw [e]
-    refine VertGens.liftT_mem' (Subgroup.subset_closure (by simp)) (fun j => ?_) p
+    refine liftT_mem (Subgroup.subset_closure (by simp)) (fun j => ?_) p
     apply Subgroup.subset_closure
     fin_cases j <;> simp
   · rw [Subgroup.closure_le]

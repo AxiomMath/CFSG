@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenAltSixSevenNaturalR880
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3SpecialShape
 import CFSG.GroupTheory.CardSupInf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3IrrNat
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -405,7 +406,7 @@ theorem s168e3_natShapeGood_or_sl_four {W : Type} [CommGroup W] [Finite W]
         rw [hcardL] at hc
         norm_num at hc
   · obtain ⟨hAltn, hsum⟩ := hAlt
-    have hn5 := s16k_five_le_of_isAlt hq hAltn
+    have hn5 := s16h_five_le_of_isAlt hq hAltn
     by_cases hn8 : 8 ≤ n
     · exact Or.inl ⟨n, Or.inr (Or.inr (Or.inr (Or.inr ⟨hAltn, hn8, hsum⟩)))⟩
     · have hn : n = 5 ∨ n = 6 ∨ n = 7 := by omega
@@ -640,7 +641,7 @@ theorem s168e3_false_of_kBar_168_sl_four_of_r880
       (inf_le_left.trans hYLM).trans
         ((Subgroup.normal_subgroupOf_iff_le_normalizer
           (inf_le_left.trans hYKM)).1 hYKCTN)
-    exact CFSG.GroupTheory.not_dvd_card_sup_of_not_dvd Nat.prime_three hle hYL3 hYK3
+    exact RankThree.PartTwo.Sec6.not_dvd_card_sup Nat.prime_three hle hYL3 hYK3
   obtain ⟨I, hI, hTI, hInat⟩ := hT.exists_stable_natural
   have hparab : ∃ a : ℕ, 2 ≤ a ∧ T3Parab (lBar V₀ V hV L) (barSub V₀ V hV D.T) a := by
     rcases s168e3_natShapeGood_or_sl_four hT.quasi hcardL hInat with hgood | ⟨hSL4, hsum4⟩

@@ -75,7 +75,7 @@ theorem exists_equivariant_of_pairing [FiniteDimensional K Y]
     refine sub_eq_zero.mp (hnd (a - b) fun y => ?_)
     rw [QuadraticMap.polar_sub_left, hab, sub_self]
   refine ⟨e.symm.toLinearMap ∘ₗ P, fun h x => key _ _ fun y => ?_, fun x y => he (P x) y⟩
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   calc QuadraticMap.polar q (e.symm (P (ρX h x))) y = P (ρX h x) y := he _ _
     _ = P (ρX h x) (ρY h (ρY h⁻¹ y)) := by rw [hinv]
     _ = P x (ρY h⁻¹ y) := hP h x _
@@ -106,7 +106,7 @@ theorem exists_eq_smul_polar [FiniteDimensional K X] {ρX : H →* (X ≃ₗ[K] 
     ∃ c : K, ∀ x x', P x x' = c * QuadraticMap.polar q x x' := by
   obtain ⟨T, hT, hTP⟩ := exists_equivariant_of_pairing (ρX := ρX) (ρY := ρX) q hq hnd P hP
   obtain ⟨c, hc⟩ := hEnd T fun h => LinearMap.ext fun x => by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     exact hT h x
   refine ⟨c, fun x x' => ?_⟩
   rw [← hTP, hc, LinearMap.smul_apply, LinearMap.id_apply, QuadraticMap.polar_smul_left,

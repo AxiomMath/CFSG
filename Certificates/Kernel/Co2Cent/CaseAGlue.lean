@@ -226,7 +226,7 @@ theorem conj_mem_RA
     (hn : normK 2300 12 4095 RGp 4 yp BA 5 5 RK = true) {j : ℕ} (hj : j < 4)
     (hK : y * rA j * y⁻¹ ∈ GA 5) : y * rA j * y⁻¹ ∈ RA := by
   obtain ⟨hp, hk⟩ := normK_sound hn
-  have hyi := prep_inv hp hy
+  have hyi := Suz27216.suzPrep_inv hp hy
   have e := conjKey_tkey hy hyi (prepRG hj) hvR
   refine keyR_facts.2 _ hK (mem_ER.2 ?_)
   rw [← e]
@@ -241,8 +241,6 @@ theorem tFacts : orbRecK tAct (fun e => e) 4 8 255 (pidn 2300 12) 32 TE TR = tru
 theorem recT : TE.length = 32 ∧ (TE.map (fun e => e)).Nodup ∧ (0 < 32 → pidn 2300 12 ∈ TE) ∧
     (∀ e ∈ TE, ∀ j < 4, tAct j e ∈ TE) ∧ ∀ e ∈ TE, ActReach tAct 4 (pidn 2300 12) e :=
   orbRecK_sound tFacts.1
-
-theorem prep_one : PRep 2300 12 (pidn 2300 12) 1 := prep_pidn (by norm_num) (by norm_num)
 
 theorem reachT : ∀ e, ActReach tAct 4 (pidn 2300 12) e →
     ∃ t ∈ TA, PRep 2300 12 e t ∧ e >>> (2300 * 12) = 0 := by
@@ -305,7 +303,7 @@ theorem TA_cent : ∀ t ∈ TA, t ∈ centralizer (RA : Set (Equiv.Perm (Fin 230
   rw [htt] at hpr
   by_cases hpid : p = pidn 2300 12
   · rw [hpid] at hpr
-    exact prep_unique hpr prep_one
+    exact Suz27216.suzPrep_eq hpr prep_one
   · exfalso
     have hf := ncAllK_sound tFacts.2 p hp hpid
     have hall : allN 4 (fun j => commOK 2300 12 4095 p (RGp j)) = true :=
@@ -353,11 +351,6 @@ theorem img_rot : ∀ t : Fin 5, getS [1, 2, 3, 4, 0] t = (finRotate 5 t : ℕ) 
 theorem img_swap : ∀ t : Fin 5, getS [1, 0, 2, 3, 4] t = (Equiv.swap (0 : Fin 5) 1 t : ℕ) := by
   decide
 
-theorem false_of_not {b : Bool} (h : (!b) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem caseA
     {x : Equiv.Perm (Fin 2300)} (hx : PRep 2300 12 xA x) :
     x ^ 3 = 1 ∧ x ≠ 1 ∧ Nat.card RA = 243 ∧ RA ≤ centP co2P x ∧
@@ -378,7 +371,7 @@ theorem caseA
   have hg0x : wv (getLs W 3) * x ≠ x * wv (getLs W 3) := by
     intro h
     have := (commOK_iff r0.1 hx).2 h
-    have hk : commOK 2300 12 (mask 12) g0 xA = false := false_of_not k0
+    have hk : commOK 2300 12 (mask 12) g0 xA = false := Bool.eq_false_of_not_eq_true' k0
     rw [hk] at this
     exact absurd this (by decide)
   have hKC : GA 5 ≤ centP co2P x := fun g hg => mem_centP (GA_le 5 hg) (K_comm hx g hg)

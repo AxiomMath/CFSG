@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinFinalA3
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedLeviComm
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedRange
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -198,7 +199,7 @@ theorem pieceCore_one_two_eq_map (hf : 2 ≤ f) {e₁ : L ≃* adjointGroup .F4 
   classical
   have := finite_gramSU h ((graphGram6 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F)
   have hF := uPiece_four_le_card h hf
-  have hq := uPiece_four_le_pow hf
+  have hq := four_le_two_pow hf
   obtain ⟨a₀, ha₀, hsq⟩ := uPiece_exists_mem_units h hf
   set Θ := twParamEquiv h with hΘ
   set Ψ : uGroup6 h →* G := ΦX.comp Θ.toMonoidHom with hΨ

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1417Blocks
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -57,32 +61,11 @@ theorem card_eq_four_of_isSylowTwoOf {P H : Subgroup G} (hP : IsSylowTwoOf P H)
     have : 8 ∣ 36 := ⟨P.relIndex H * 2 ^ k, by rw [← h1]; ring⟩
     omega
 
-omit [Finite G] in
-theorem exists_eq_of_card_eq_two {P : Subgroup G} (h : Nat.card P = 2) :
-    ∃ s ∈ P, s ≠ 1 ∧ ∀ x ∈ P, x = 1 ∨ x = s := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : P)).mp h
-  refine ⟨y, y.2, fun h1 => hy (Subtype.ext h1), fun x hx => ?_⟩
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · right
-    have := huniq ⟨x, hx⟩ (fun h' => hx1 (congrArg Subtype.val h'))
-    exact congrArg Subtype.val this
-
 end Card
 
 section Swap
 
 variable {W : Type*} [CommGroup W] {L₁ L₂ X T' : Subgroup (MulAut W)}
-
-theorem conjAut_eq_iff_mem_normalizer {g : MulAut W} {A : Subgroup (MulAut W)} :
-    B1.conjAut g A = A ↔ g ∈ Subgroup.normalizer (A : Set (MulAut W)) := by
-  rw [Subgroup.mem_normalizer_iff'']
-  constructor
-  · intro h x
-    rw [← B1.mem_conjAut, h]
-  · intro h
-    ext x
-    rw [B1.mem_conjAut, ← h x]
 
 theorem exists_swap_mem_of_isSylowTwoOf [Finite W] (hT : IsSylowTwoOf T' X) {s : MulAut W}
     (hsX : s ∈ X) (hs : B1.conjAut s L₁ ≠ L₁)
@@ -101,12 +84,12 @@ theorem exists_swap_mem_of_isSylowTwoOf [Finite W] (hT : IsSylowTwoOf T' X) {s :
     have hbs : b * s ∈ X := X.mul_mem hb hsX
     have e1 : b * s ∈ X ⊓ Subgroup.normalizer (L₁ : Set (MulAut W)) ↔
         B1.conjAut (b * s) L₁ = L₁ := by
-      rw [Subgroup.mem_inf, conjAut_eq_iff_mem_normalizer]
+      rw [Subgroup.mem_inf, H13.A6.A6Tv.conjAut_eq_iff]
       exact ⟨fun h => h.2, fun h => ⟨hbs, h⟩⟩
     have e2 : b ∈ X ⊓ Subgroup.normalizer (L₁ : Set (MulAut W)) ↔ B1.conjAut b L₁ = L₁ := by
-      rw [Subgroup.mem_inf, conjAut_eq_iff_mem_normalizer]
+      rw [Subgroup.mem_inf, H13.A6.A6Tv.conjAut_eq_iff]
       exact ⟨fun h => h.2, fun h => ⟨hb, h⟩⟩
-    rw [e1, e2, conjAut_mul, hs'.1]
+    rw [e1, e2, H13.A6.A6Tv.conjAut_mul', hs'.1]
     rcases hperm b hb with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h2, h1]
       have hne : L₂ ≠ L₁ := by
@@ -120,7 +103,7 @@ theorem exists_swap_mem_of_isSylowTwoOf [Finite W] (hT : IsSylowTwoOf T' X) {s :
       simp [hne]
   have hle : T' ≤ X ⊓ Subgroup.normalizer (L₁ : Set (MulAut W)) := by
     intro τ hτ
-    exact ⟨hT.1 hτ, conjAut_eq_iff_mem_normalizer.mp (hcon τ hτ)⟩
+    exact ⟨hT.1 hτ, H13.A6.A6Tv.conjAut_eq_iff.mp (hcon τ hτ)⟩
   have hdvd := Subgroup.relIndex_dvd_of_le_left X hle
   rw [hidx] at hdvd
   exact hT.2.2 hdvd
@@ -158,7 +141,7 @@ theorem exists_sylowData (hS : IsSylowTwoOf S (L₁ ⊔ L₂)) (hN₁ : ActsAsNa
   have hcard₁ : Nat.card L₁ = 6 := (card_of_actsAsNaturalL2 hN₁).1
   have hcard₂ : Nat.card L₂ = 6 := (card_of_actsAsNaturalL2 hN₂).1
   have hJcard : Nat.card ↥(L₁ ⊔ L₂) = 36 := by
-    have := B2F.card_sup_mul_card_inf_of_commute hc
+    have := card_sup_mul_card_inf_of_comm hc
     rw [hLinf, Subgroup.card_bot, mul_one, hcard₁, hcard₂] at this
     omega
   have hScard : Nat.card S = 4 := card_eq_four_of_isSylowTwoOf hS hJcard
@@ -174,8 +157,8 @@ theorem exists_sylowData (hS : IsSylowTwoOf S (L₁ ⊔ L₂)) (hN₁ : ActsAsNa
   have hS₂ : IsSylowTwoOf (S ⊓ L₂) L₂ := A4.isSylowTwoOf_inf_normal hS le_sup_right hn₂
   have hS₁card : Nat.card ↥(S ⊓ L₁) = 2 := card_eq_two_of_isSylowTwoOf hS₁ hcard₁
   have hS₂card : Nat.card ↥(S ⊓ L₂) = 2 := card_eq_two_of_isSylowTwoOf hS₂ hcard₂
-  obtain ⟨s₁, hs₁m, hs₁1, hs₁u⟩ := exists_eq_of_card_eq_two hS₁card
-  obtain ⟨s₂, hs₂m, hs₂1, hs₂u⟩ := exists_eq_of_card_eq_two hS₂card
+  obtain ⟨s₁, hs₁m, hs₁1, hs₁u⟩ := exists_of_card_two hS₁card
+  obtain ⟨s₂, hs₂m, hs₂1, hs₂u⟩ := exists_of_card_two hS₂card
   have hs₁sq : s₁ ^ 2 = 1 := by
     have := pow_card_eq_one' (G := ↥(S ⊓ L₁)) (x := ⟨s₁, hs₁m⟩)
     rw [hS₁card] at this
@@ -198,7 +181,7 @@ theorem exists_sylowData (hS : IsSylowTwoOf S (L₁ ⊔ L₂)) (hN₁ : ActsAsNa
       refine le_bot_iff.mp ?_
       rw [← hLinf]
       exact inf_le_inf inf_le_right inf_le_right
-    have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h1 := card_sup_mul_card_inf_of_comm hcomm
     rw [hinf2, Subgroup.card_bot, mul_one, hS₁card, hS₂card] at h1
     exact (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) (by omega)).symm
   refine ⟨s₁, s₂, a₁, a₂, ⟨hs₁m.1, hs₂m.1, hs₁m.2, hs₂m.2, hs₁1, hs₂1,
@@ -223,7 +206,7 @@ theorem exists_sylowData (hS : IsSylowTwoOf S (L₁ ⊔ L₂)) (hN₁ : ActsAsNa
     · right; right; right; rw [h₁, h₂]
   · intro hw x hx
     rw [hSeq] at hx
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_comm hcomm hx
     have hfix₁ : ∀ w' : W, (w' = 1 ∨ w' = a₁ ∨ w' = a₂ ∨ w' = a₁ * a₂) → s₁ w' = w' := by
       rintro w' (h | h | h | h)
       · rw [h, map_one]

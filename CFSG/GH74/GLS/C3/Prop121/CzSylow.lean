@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Prop121.CzCoord
 public import CFSG.Dihedral.Glauberman.DicksonMaxExist
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -28,7 +30,7 @@ theorem isSylow_of_maximal_central {M : Type*} [Group M] [Finite M] {D : Subgrou
     exact this
   have hnc : D' < Subgroup.normalizer (D' : Set ↥(P : Subgroup M)) :=
     Group.normalizerCondition_of_isNilpotent D' hD'top
-  obtain ⟨n, hn, hnD'⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨n, hn, hnD'⟩ := exists_mem_notMem_of_lt hnc
   have hnN : (n : M) ∈ Subgroup.normalizer (D : Set M) := by
     rw [Subgroup.mem_normalizer_iff]
     intro d
@@ -57,34 +59,6 @@ theorem isSylow_of_maximal_central {M : Type*} [Group M] [Finite M] {D : Subgrou
 section Config
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
-
-omit [Finite G] in
-theorem card_inf_conj (g a b : G) :
-    Nat.card ↥(centralizer ({g * a * g⁻¹} : Set G) ⊓ centralizer ({g * b * g⁻¹} : Set G)) =
-      Nat.card ↥(centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G)) := by
-  have key1 : ∀ (c : G) (e : G), c * (g * e * g⁻¹) = (g * e * g⁻¹) * c →
-      g⁻¹ * c * g ∈ centralizer ({e} : Set G) := by
-    intro c e h
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * c * g * e = g⁻¹ * (c * (g * e * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * e * g⁻¹) * c) * g := by rw [h]
-      _ = e * (g⁻¹ * c * g) := by group
-  have key2 : ∀ (c : G) (e : G), c * e = e * c →
-      g * c * g⁻¹ ∈ centralizer ({g * e * g⁻¹} : Set G) := by
-    intro c e h
-    rw [mem_centralizer_singleton_iff]
-    calc g * c * g⁻¹ * (g * e * g⁻¹) = g * (c * e) * g⁻¹ := by group
-      _ = g * (e * c) * g⁻¹ := by rw [h]
-      _ = (g * e * g⁻¹) * (g * c * g⁻¹) := by group
-  refine Nat.card_congr
-    { toFun := fun c => ⟨g⁻¹ * c.1 * g, Subgroup.mem_inf.2
-        ⟨key1 c.1 a (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 c.2).1),
-          key1 c.1 b (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 c.2).2)⟩⟩
-      invFun := fun c => ⟨g * c.1 * g⁻¹, Subgroup.mem_inf.2
-        ⟨key2 c.1 a (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 c.2).1),
-          key2 c.1 b (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 c.2).2)⟩⟩
-      left_inv := fun c => Subtype.ext (by group)
-      right_inv := fun c => Subtype.ext (by group) }
 
 theorem exists_D8_data
     (hC : pRank 2 G ≤ 4) (hn : n = 5 ∨ n = 6) (h : IsAConfig n x K T Q S a)
@@ -218,7 +192,7 @@ theorem exists_D8_data
         _ = 1 := mul_inv_cancel ρ
     exact hz1 (hρρ ▸ h2)
   have hcyc : IsCyclic (zpowers ρ) := inferInstance
-  have hne := CFSG.Glauberman.Dickson.nonempty_sup_zpowers_mulEquiv_dihedral (zpowers ρ) hcyc w hwnot hww hwρ'
+  have hne := nonempty_sup_zpowers_mulEquiv_dihedral (zpowers ρ) hcyc w hwnot hww hwρ'
   have hc : Nat.card (zpowers ρ) = 4 := by rw [Nat.card_zpowers, hρord]
   rw [hc] at hne
   have hρC : ρ ∈ centralizer ({cg x} : Set G) ⊓ centralizer ({t} : Set G) := by
@@ -241,7 +215,7 @@ theorem exists_D8_data
   · exact sup_le (zpowers_le.2 hρC) (zpowers_le.2 hwC)
   · have : cg x = ρ ^ 2 := hρ2.symm
     rw [this]
-    exact mem_sup_left (pow_mem (mem_zpowers ρ) 2)
+    exact Subgroup.mem_sup_left (pow_mem (mem_zpowers ρ) 2)
 
 end Config
 

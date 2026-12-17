@@ -7,6 +7,7 @@ public import Certificates.Kernel.Sporadic.Fi24ThreeO.FreeC
 public import Certificates.Kernel.Sporadic.Fi24ThreeO.FreeT
 public import Certificates.Kernel.Sporadic.Fi24Kit.Facts
 public import CFSG.Certificates.Kernel.Spor.Fi24ThreeOSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,15 +17,11 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt CFSG.KC.Fi24Kit CFSG
   CFSG.KS.Fi24Net CFSG.KS.Fi24NetPt CFSG.KS.Fi24Kit CFSG.KS.Fi24ThreeO CFSG.KD.Fi24Net
   CFSG.KD.Fi24Kit CFSG.KC.Benes Finset
 
-theorem blt_t {a b : Nat} (h : Nat.blt a b = true) : a < b := by rwa [Nat.blt_eq] at h
-
-theorem blt_of {a b : Nat} (h : a < b) : Nat.blt a b = true := by rwa [Nat.blt_eq]
-
 theorem NW_ge {j : Nat} (hj : 13 ≤ j) (l : Nat) : NW j l = 0 := by
   have b : ∀ a c : Nat, c ≤ a → Nat.blt a c = false := fun a c h => by
     cases e : Nat.blt a c
     · rfl
-    · exact absurd (blt_t e) (by omega)
+    · exact absurd (lt_of_blt e) (by omega)
   have q : ∀ a c : Nat, a ≠ c → Nat.beq a c = false := fun a c h => beq_false h
   unfold NW
   rw [b j 7 (by omega), q j 7 (by omega), q j 8 (by omega), q j 9 (by omega), q j 10 (by omega),
@@ -209,15 +206,6 @@ structure FreeN : Prop where
   bs : ∀ i < 6, PQ.testBit (nthD (0, 0) fb i).1 = true ∧ PQ.testBit (nthD (0, 0) fb i).2 = true ∧
     clsK OL NT (nthD (0, 0) fb i).1 (nthD (0, 0) fb i).2 = nthD 0 base i
 
-theorem bitN_one (n i : Nat) : Nat.beq (bitN n i) 1 = n.testBit i := by
-  unfold bitN
-  rw [nland, nshr, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
-theorem bit_of {n i : Nat} (h : Nat.beq (bitN n i) 1 = true) : n.testBit i = true := by
-  rw [← bitN_one]
-  exact h
-
 theorem nthD_eq {α : Type} (d : α) : ∀ (l : List α) (i : Nat) (hi : i < l.length), nthD d l i = l[i]
   | [], _, hi => absurd hi (by simp)
   | a :: l, 0, _ => rfl
@@ -249,15 +237,13 @@ theorem inQ_iff (x : Nat) : inQ x = true ↔ InQN x := by
   rw [sP_eq]
   exact ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h, Nat.beq_refl]⟩
 
-theorem andB_t {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := CFSG.KC.Benes.andB_true h
-
 theorem cF_bit {z : Nat} (h : cF.testBit z = true) :
     ¬ z < 306936 ∨ PQ.testBit z = false ∨ z = 12 ∨ z = LN NW 2 12 ∨ z = LN NW 2 (LN NW 2 12) := by
   unfold cF at h
   rw [nlor, Nat.testBit_or, Bool.or_eq_true, nxor, Nat.testBit_xor, nland, Nat.testBit_and,
     testBit_plOf, sP_eq, sP_eq] at h
   by_cases hz : z < 306936
-  · rw [ptsM_bit hz, Bool.and_true] at h
+  · rw [CFSG.KS.Fi24Kit.ptsM_testBit hz, Bool.and_true] at h
     rcases h with h | h
     · right
       left
@@ -274,7 +260,11 @@ theorem free_facts : FreeN := by
   refine ⟨fun x hx => cubeOK_spec vn Ck.cuF_t x hx, fun x hx e => ?_, ?_, ?_, ?_, hr_len, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_⟩
   ·
-    have h0 : fixC NW NT [2] = 0 := Nat.eq_of_beq_eq_true Ck.fpf_t
+    have h0 : fixC NW NT [2] = 0 := by
+      have h := Ck.fpf_t
+      unfold fpf at h
+      have h2 := Nat.eq_of_beq_eq_true h
+      rw [h2]
     have hb : (fixC NW NT [2]).testBit x = true := (testBit_fixC vn [2] x).2 ⟨hx, e⟩
     rw [h0, Nat.zero_testBit] at hb
     exact absurd hb (by decide)
@@ -299,17 +289,17 @@ theorem free_facts : FreeN := by
     intro i hi
     have key := allI_spec Ck.hq_t i (by rw [hr_len]; exact hi)
     rw [Nat.zero_add, letB_eq', ← nthD_eq 0 hr i (by rw [hr_len]; exact hi)] at key
-    obtain ⟨k1, k2⟩ := andB_t key
+    obtain ⟨k1, k2⟩ := KS.Fi24FreeK.and_t key
     refine ⟨fun h3 => ?_, fun h3 => ?_⟩
-    · have hb : Nat.blt i 3 = true := blt_of h3
+    · have hb : Nat.blt i 3 = true := blt_t h3
       rw [hb] at k1 k2
       change Nat.beq (bitN PQ (nthD 0 hr i)) 1 = true at k1
       change inQ (nthD 0 hr i) = true at k2
-      exact ⟨bit_of k1, (inQ_iff _).1 k2⟩
+      exact ⟨KS.Fi24ThreeO.testBit_of_bitN k1, (inQ_iff _).1 k2⟩
     · have hb : Nat.blt i 3 = false := by
         cases e : Nat.blt i 3
         · rfl
-        · exact absurd (blt_t e) (by omega)
+        · exact absurd (lt_of_blt e) (by omega)
       rw [hb] at k1 k2
       change Nat.beq (bitN PQ (nthD 0 hr i)) 0 = true at k1
       change notB (inQ (nthD 0 hr i)) = true at k2
@@ -322,17 +312,17 @@ theorem free_facts : FreeN := by
       · rw [(inQ_iff _).2 hq] at k2
         exact absurd k2 (by decide)
   ·
-    obtain ⟨l1, l2⟩ := andB_t Ck.lks_t
-    obtain ⟨l3, l4⟩ := andB_t l2
+    obtain ⟨l1, l2⟩ := KS.Fi24FreeK.and_t Ck.lks_t
+    obtain ⟨l3, l4⟩ := KS.Fi24FreeK.and_t l2
     have hlk : lk.length = 2 := by decide
     refine ⟨Nat.eq_of_beq_eq_true l4, fun i hi => ?_⟩
     have key := allI_spec l1 i (by rw [hlk]; exact hi)
     rw [Nat.zero_add, ← nthD_eq 0 lk i (by rw [hlk]; exact hi)] at key
-    obtain ⟨k1, k2⟩ := andB_t key
-    exact ⟨bit_of k1, Nat.eq_of_beq_eq_true k2⟩
+    obtain ⟨k1, k2⟩ := KS.Fi24FreeK.and_t key
+    exact ⟨KS.Fi24ThreeO.testBit_of_bitN k1, Nat.eq_of_beq_eq_true k2⟩
   ·
     intro x hx
-    obtain ⟨q1, -⟩ := andB_t Ck.qcl_t
+    obtain ⟨q1, -⟩ := KS.Fi24FreeK.and_t Ck.qcl_t
     have e : (PQ &&& ptsM).testBit x = PQ.testBit x := by rw [← nland, Nat.eq_of_beq_eq_true q1]
     rw [Nat.testBit_and, hx, Bool.true_and] at e
     by_contra hc
@@ -340,7 +330,7 @@ theorem free_facts : FreeN := by
     exact absurd e (by decide)
   ·
     intro x hx w hw hP
-    obtain ⟨-, q2⟩ := andB_t Ck.qcl_t
+    obtain ⟨-, q2⟩ := KS.Fi24FreeK.and_t Ck.qcl_t
     have hy := cP_G1_lt hx
     have h1 : (gfr PQ).testBit (cP NW NT w (cP NW NT G1 x)) = true := by
       rw [gfr_bit _ (cP_lt vn w hy), ← cP_conj]
@@ -404,25 +394,25 @@ theorem free_facts : FreeN := by
       exact cycK_spec hct
     · have hb : Nat.beq cr[i].2.2.2 306936 = false := beq_false e
       rw [hb] at hct
-      obtain ⟨c1, c2⟩ := andB_t hct
-      exact ⟨bit_of c1, cycK_spec c2⟩
+      obtain ⟨c1, c2⟩ := KS.Fi24FreeK.and_t hct
+      exact ⟨KS.Fi24ThreeO.testBit_of_bitN c1, cycK_spec c2⟩
   ·
-    obtain ⟨b1, b2⟩ := andB_t Ck.bg_t
-    obtain ⟨b2, b3⟩ := andB_t b2
+    obtain ⟨b1, b2⟩ := KS.Fi24FreeK.and_t Ck.bg_t
+    obtain ⟨b2, b3⟩ := KS.Fi24FreeK.and_t b2
     refine ⟨?_, ?_, fun x hx hP => offOK_spec vn b3 x hx hP⟩
     · rw [← ptC_eq]
-      exact bit_of b1
+      exact KS.Fi24ThreeO.testBit_of_bitN b1
     · rw [← ptC_eq]
-      exact bit_of b2
+      exact KS.Fi24ThreeO.testBit_of_bitN b2
   ·
     intro i hi
     have hc : bs i = true := by
       interval_cases i
       exacts [Ck.bs0, Ck.bs1, Ck.bs2, Ck.bs3, Ck.bs4, Ck.bs5]
     unfold bs at hc
-    obtain ⟨c1, c2⟩ := andB_t hc
-    obtain ⟨c3, c4⟩ := andB_t c1
-    exact ⟨bit_of c3, bit_of c4, Nat.eq_of_beq_eq_true c2⟩
+    obtain ⟨c1, c2⟩ := KS.Fi24FreeK.and_t hc
+    obtain ⟨c3, c4⟩ := KS.Fi24FreeK.and_t c1
+    exact ⟨KS.Fi24ThreeO.testBit_of_bitN c3, KS.Fi24ThreeO.testBit_of_bitN c4, Nat.eq_of_beq_eq_true c2⟩
 
 end CFSG.KD.Fi24ThreeO
 

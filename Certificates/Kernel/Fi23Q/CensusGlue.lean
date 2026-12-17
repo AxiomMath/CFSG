@@ -39,7 +39,7 @@ theorem prod_range_single (f : ℕ → G) {k : ℕ} :
       exact hf m (by omega) (by omega)
 
 theorem dg_unit (k m : ℕ) : dg (4 ^ k) m = if m = k then 1 else 0 := by
-  rw [dg_eq]
+  rw [CFSG.KS.Pc3.pc3S_dg]
   rcases lt_trichotomy m k with h | rfl | h
   · rw [ite_eq_right (by omega), Nat.pow_div h.le (by norm_num)]
     obtain ⟨d, hd⟩ : ∃ d, k - m = d + 1 := ⟨k - m - 1, by omega⟩
@@ -58,7 +58,7 @@ theorem nv_zero (x : ℕ → G) : nv x 13 0 = 1 := by
   intro g hg
   simp only [List.mem_map, List.mem_range] at hg
   obtain ⟨m, -, rfl⟩ := hg
-  rw [dg_eq, Nat.zero_div, Nat.zero_mod, pow_zero]
+  rw [CFSG.KS.Pc3.pc3S_dg, Nat.zero_div, Nat.zero_mod, pow_zero]
 
 end Words
 

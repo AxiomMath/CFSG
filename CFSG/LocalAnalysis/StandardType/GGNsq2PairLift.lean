@@ -185,7 +185,7 @@ theorem Datum.pair_lift (hD : Datum p N f L Bs Z) {r s : MulAut ↥Bs}
       ((ggRankOneIn (img N f L) (img N f Bs) (MulAut.congr hD.tau s)).subgroupOf
         (img N f (pairD_lft L Bs r s))) :=
     unitaryBlockStandardPair_restrict hpair (img N f (pairD_lft L Bs r s)) hW
-  have hmap := CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hpair' φ hφ
+  have hmap := ClassicalInvolution.Models.unitaryBlockStandardPair_map hpair' φ hφ
   exact ⟨(W.subgroupOf (img N f (pairD_lft L Bs r s))).map φ,
     by simpa only [hUmap, hVmap] using hmap⟩
 

@@ -5,6 +5,9 @@ public import Certificates.Kernel.SmithD6Uw.Model
 public import Certificates.Kernel.SmithD6Stab.Glue
 import all Certificates.Data.SmithD6Uw
 import all Certificates.Kernel.SmithD6Uw.Facts
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -61,7 +64,7 @@ theorem uw7Gens_get {g : ℕ} (hg : g < 45) :
     (uw7Gens ())[g]! = lineOf (uwGL.getD g (0, 0)).1 (uwGL.getD g (0, 0)).2 := by
   have hl : g < uwGL.length := by rw [uwGL_length]; exact hg
   rw [← Array.getElem!_toList, uw7Gens_toList, getElem!_pos _ g (by simpa using hl),
-    List.getElem_map, getD_eq hl]
+    List.getElem_map, CFSG.KC.U6Three.getD_lt hl]
 
 section Model
 
@@ -117,7 +120,7 @@ theorem uw7Cls_eq {j : ℕ} (hj : j < 75735) : uw7Cls j = pkGet JU.uwK 2 j := by
     constructor
     · intro h
       obtain ⟨y, hy, hyx⟩ := List.mem_map.1 h
-      rwa [← exC_inj (wtC_lt_mem hy) (Nat.xor_lt_two_pow (by norm_num) hsj) hyx]
+      rwa [← exC_inj (SmithD6Adj.lt_of_mem hy) (Nat.xor_lt_two_pow (by norm_num) hsj) hyx]
     · intro h
       exact List.mem_map_of_mem h
   have hbit : Nat.beq (Nat.land (Nat.shiftRight (exC s) 63) 1) 1 = s.testBit 31 := by
@@ -144,7 +147,7 @@ theorem uw7Reps_eq {c : ℕ} (hc : c < 4) : (uw7Reps ())[c]! = uwRep c := by
     have := uwFirst a (by rw [hn64]; exact ha')
     rw [h] at this
     omega
-  have hf := CertificateChecks.SmithD6Stab.find?_range (p := fun a => uw7Cls a == c) hlt
+  have hf := CFSG.find?_range (p := fun a => uw7Cls a == c) hlt
     (by simp only [uw7Cls_eq hW hlt, hcls, beq_self_eq_true]) hfirst
   unfold uw7Reps
   rw [getElem!_pos]

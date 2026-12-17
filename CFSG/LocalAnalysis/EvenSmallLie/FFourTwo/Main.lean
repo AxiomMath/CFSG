@@ -55,7 +55,7 @@ theorem childG2F4_F4
   obtain ⟨K, _, ⟨S⟩⟩ := exists_setup hset hcard hmodel
   have := hset.simple
   exact false_of_fours_group hset.nonab S.orderOf_t (M := L ⊔ centralizer (L : Set G))
-    (mem_sup_left S.t_mem) S.relIndex_le_two (fun y hy hyc => S.eq_t_of_isConj_of_mem_sup hy hyc)
+    (Subgroup.mem_sup_left S.t_mem) S.relIndex_le_two (fun y hy hyc => S.eq_t_of_isConj_of_mem_sup hy hyc)
     (fun y hy hyM hyc => S.exists_four hy hyM hyc)
 
 theorem childG2F4 :

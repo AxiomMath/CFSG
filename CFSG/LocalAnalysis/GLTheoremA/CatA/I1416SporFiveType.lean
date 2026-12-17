@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporSevenType
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrderDvd241920
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrder720
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAut168
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -39,7 +43,7 @@ theorem chev_card_dvd_241920_cases (hb : CFSG.HardMathSupport.Solomon.Coordinato
     · omega
     · omega
     · exact Or.inl (hn.trans h)
-    · exact (hns (CFSG.LocalAnalysis.GLTheoremA.KDSpor.isSolvable_of_card_eq Nat.prime_two
+    · exact (hns (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two
         Nat.prime_three (by norm_num) (a := 3) (b := 2) (by rw [hn, h]; norm_num))).elim
     · exact Or.inr (Or.inl (hn.trans h))
     · exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.lieOrderFormula_ne_360 d.2 h).elim
@@ -61,7 +65,7 @@ theorem chev_card_dvd_241920_cases (hb : CFSG.HardMathSupport.Solomon.Coordinato
     | alternating n hn5 =>
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       simp only [ambiguousChev] at hi
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · exact Or.inl (by rw [hcn]; decide)
@@ -78,7 +82,7 @@ theorem not_sq_five_dvd_card_mulAut_of_chev_241920
     {r : ℕ} (hC : IsChevSimple r T) (hd : Nat.card T ∣ 241920) (hle : Nat.card T ≤ 5040) :
     ¬ 5 ^ 2 ∣ Nat.card (MulAut T) := by
   rcases chev_card_dvd_241920_cases hb hnab hC hd hle with h | h | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
-  · obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
+  · obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.A5.equiv_of_alt fA
     rw [CFSG.GH74.KGroups.A5.card_mulAut e']
     norm_num

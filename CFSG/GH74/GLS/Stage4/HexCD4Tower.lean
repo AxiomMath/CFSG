@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.HexCLocal
 public import CFSG.GH74.GLS.Stage4.HexCShort3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,7 +49,7 @@ theorem NatPair.exists_coordsK {F' : Type*} [Field F'] [Finite F'] (xB : F' → 
     exact ⟨u, congrArg Subtype.val hu⟩
   · intro t d
     have e1 : φ (sl2D t) * φ (sl2U 1) * (φ (sl2D t))⁻¹ = φ (sl2U ((t : F) ^ 2 * 1)) := by
-      rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U_eq]
+      rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U]
     have e2 := hwt t d
     have ht : θ (t : F) ≠ 0 := (map_ne_zero θ).2 t.ne_zero
     have e3 : ⁅φ (sl2U ((t : F) ^ 2)), xB ((θ (t : F))⁻¹ * d)⁆ = ⁅φ (sl2U 1), xB (θ t * d)⁆ := by
@@ -182,7 +183,7 @@ theorem short_coordsK (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N root 4)
     rw [← E₁.toRankOneAt.card_root]
     have := hq 1 (by norm_num) (by norm_num)
     simpa using this
-  have hF2 : (2 : E₁.F) ≠ 0 := two_ne_zero_of_odd_card (by
+  have hF2 : (2 : E₁.F) ≠ 0 := nb_two_ne_zero_of_odd_card (by
     rw [hcardE₁]; exact hqodd.pow)
   have hscal : ∀ t : E.Fˣ, ∃ a : E₁.F, ∀ y : E₁.F,
       phi6 r₁ r₂ E.φ (sl2D t) * E₁.φ (sl2U y) * (phi6 r₁ r₂ E.φ (sl2D t))⁻¹ =

@@ -351,19 +351,6 @@ theorem ggK1A_uni_two_mul_rZ_eq_card_selfDualFactors {p nf N d : ℕ} {K : Type}
   rw [← cenM_countP_pos_eq_length_filter, ← List.countP_eq_length_filter]
   exact cenM_two_mul_countP_of_symm hp hp2 hm.length_eq hsymm
 
-private lemma cenM_ggMultOrd_eq_one_or_two {p nf : ℕ}
-    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) : ggMultOrd p nf = 1 ∨ ggMultOrd p nf = 2 := by
-  rcases hdvd with h | h
-  · left
-    unfold ggMultOrd
-    rw [ite_eq_left h]
-  · unfold ggMultOrd
-    split_ifs with h1
-    · left
-      rfl
-    · right
-      rfl
-
 theorem ggK1A_three_le_of_two_le_rZ {p nf N d : ℕ} {tw : Bool} {K : Type} [Field K]
     {x : GL (Fin N) K} {m : List ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) (hd : d = ggMultOrd p nf)

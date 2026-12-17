@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS5.AmbientHyp51
 public import CFSG.CGT.PushingUpLit.BHS5.JPart
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -35,12 +36,6 @@ theorem VHyp.family_off {A : Subgroup Γ}
   exact le_csSup (bddAbove_wt _) ⟨autOn A V, hXP, hoff, rfl⟩
 
 omit [Finite Γ] hv in
-theorem autOn_sup_of_le {X Z : Subgroup Γ} (hX : X ≤ Subgroup.normalizer (V : Set Γ))
-    (hZ : Z ≤ Subgroup.normalizer (V : Set Γ)) : autOn (X ⊔ Z) V = autOn X V ⊔ autOn Z V := by
-  unfold autOn
-  rw [Subgroup.subgroupOf_sup hX hZ, Subgroup.map_sup]
-
-omit [Finite Γ] hv in
 @[expose] noncomputable def liftSub (V A : Subgroup Γ) (Y : Subgroup (MulAut ↥V)) : Subgroup Γ :=
   A ⊓ (Y.comap (conjAct V)).map (Subgroup.normalizer (V : Set Γ)).subtype
 
@@ -68,7 +63,7 @@ theorem cen_le_liftSub {A : Subgroup Γ} (hA : A ≤ Subgroup.normalizer (V : Se
   intro g hg
   refine ⟨hg.1, ⟨(⟨g, hA hg.1⟩ : ↥(Subgroup.normalizer (V : Set Γ))), ?_, rfl⟩⟩
   show conjAct V ⟨g, hA hg.1⟩ ∈ Y
-  rw [(conjAct_eq_one_iff V ⟨g, hA hg.1⟩).2 hg.2]
+  rw [(Quasithin.conjAct_eq_one_iff''' V ⟨g, hA hg.1⟩).2 hg.2]
   exact Y.one_mem
 
 theorem VHyp.family_sub {A : Subgroup Γ} (hA : IsMaxElemAbelian T A)
@@ -93,8 +88,8 @@ theorem VHyp.family_sub {A : Subgroup Γ} (hA : IsMaxElemAbelian T A)
   have hCV : C ≤ V := inf_le_left
   have hcomm : ∀ x ∈ A₀, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.1 hy.2 x hx
-  have hA₀el : IsElemAbelian 2 A₀ := isElemAbelian_mono' hAel hA₀A
-  have hCel : IsElemAbelian 2 C := isElemAbelian_mono' hv.elem hCV
+  have hA₀el : IsElemAbelian 2 A₀ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAel hA₀A
+  have hCel : IsElemAbelian 2 C := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hv.elem hCV
   have hA'el : IsElemAbelian 2 (A₀ ⊔ C) := isElemAbelian_sup' hA₀el hCel hcomm
   have hA'T : A₀ ⊔ C ≤ T := sup_le (hA₀A.trans hA.1) (hCV.trans hv.le_T)
   have hcard : Nat.card A ≤ Nat.card ↥(A₀ ⊔ C) := by
@@ -109,11 +104,11 @@ theorem VHyp.family_sub {A : Subgroup Γ} (hA : IsMaxElemAbelian T A)
     have hcardeq : Nat.card ↥(A₀ ⊓ Subgroup.centralizer (V : Set Γ)) =
         Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set Γ)) := by rw [hcA]
     rw [hcardeq] at hA01
-    have hsup := card_sup_mul_card_inf' hcomm
+    have hsup := card_sup_mul_card_inf_of_forall_commute hcomm
     have hinf : Nat.card ↥(A₀ ⊓ C) ≤ Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set Γ)) := by
       refine Subgroup.card_le_of_le fun x hx => ⟨hx.2.1, ?_⟩
       refine Subgroup.mem_centralizer_iff.2 fun a ha => ?_
-      exact isElemAbelian_comm' hAel ha (hA₀A hx.1)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hAel ha (hA₀A hx.1)
     have hw'' : (A ⊓ Subgroup.centralizer (V : Set Γ)).relIndex A *
         Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set Γ)) ≤
         (A₀ ⊓ Subgroup.centralizer (V : Set Γ)).relIndex A₀ *
@@ -134,7 +129,7 @@ theorem VHyp.family_sub {A : Subgroup Γ} (hA : IsMaxElemAbelian T A)
   have hCN : C ≤ N := hCV.trans Subgroup.le_normalizer
   have hCbot : autOn C V = ⊥ := by
     refine autOn_eq_bot_of_le_centralizer fun x hx => ?_
-    exact Subgroup.mem_centralizer_iff.2 fun v hv' => isElemAbelian_comm' hv.elem hv' hx.1
-  rw [autOn_sup_of_le hA₀N hCN, hautA₀, hCbot, sup_bot_eq]
+    exact Subgroup.mem_centralizer_iff.2 fun v hv' => LocalAnalysis.RankThreeTheoremC.parity_comm hv.elem hv' hx.1
+  rw [H13.S127.Mod.autOn_sup hA₀N hCN, hautA₀, hCbot, sup_bot_eq]
 
 end CFSG.CGT.PushingUpLit.BHS5

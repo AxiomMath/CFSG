@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -74,19 +76,6 @@ section Quaternion
 
 variable {F : Type} [Field F]
 
-theorem e8_two_ne_zero [Finite F] (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro h
-  have := FiniteField.even_card_iff_char_two.1 h
-  rw [← Nat.card_eq_fintype_card] at this
-  exact (Nat.not_even_iff_odd.2 hF) (Nat.even_iff.2 this)
-
-theorem e8_exists_sq_add_sq [Finite F] : ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  have : NeZero (ringChar F) := ⟨CharP.char_ne_zero_of_finite F (ringChar F)⟩
-  obtain ⟨a, b, hab⟩ := CharP.sq_add_sq F (ringChar F) (-1)
-  exact ⟨a, b, by exact_mod_cast hab⟩
-
 @[expose] def e8P (F : Type) [Field F] : SL(2, F) :=
   ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
@@ -120,8 +109,8 @@ theorem e8_quat [Finite F] (hF : Odd (Nat.card F)) :
     ∃ p q : SL(2, F), p * p = -1 ∧ q * q = -1 ∧ p * q = -1 * (q * p) ∧
       p ∉ Subgroup.zpowers (-1 : SL(2, F)) ∧ q ∉ Subgroup.zpowers (-1 : SL(2, F)) ∧
       p * q ∉ Subgroup.zpowers (-1 : SL(2, F)) := by
-  have h2 := e8_two_ne_zero hF
-  obtain ⟨a, b, hab⟩ := e8_exists_sq_add_sq (F := F)
+  have h2 := two_ne_zero_of_odd_card' hF
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one (F := F)
   refine ⟨e8P F, e8Q hab, e8P_mul_self, e8Q_mul_self hab, e8P_mul_e8Q hab, ?_, ?_, ?_⟩
   · rw [Subgroup.mem_zpowers_iff]
     rintro ⟨k, hk⟩

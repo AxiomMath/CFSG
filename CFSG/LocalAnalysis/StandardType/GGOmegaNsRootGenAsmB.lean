@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenWeyl
 import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenComp
 import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenCompSgn
 import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenGenB
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -62,47 +63,6 @@ private theorem permAut_pairIdx {a b : Fin k} (hab : a ≠ b) :
   split_ifs with h
   · rfl
   · rw [Equiv.swap_comm]
-
-private theorem swap_eq_swap_of_lt {i j i' j' : Fin k} (hij : i < j) (hij' : i' < j')
-    (h : Equiv.swap i j = Equiv.swap i' j') : i = i' ∧ j = j' := by
-  have hsupp : ({i, j} : Finset (Fin k)) = {i', j'} := by
-    rw [← Equiv.Perm.support_swap (ne_of_lt hij), ← Equiv.Perm.support_swap (ne_of_lt hij'), h]
-  have hi : i = i' ∨ i = j' := by
-    have h1 : i ∈ ({i', j'} : Finset (Fin k)) := by rw [← hsupp]; simp
-    simpa using h1
-  have hj : j = i' ∨ j = j' := by
-    have h1 : j ∈ ({i', j'} : Finset (Fin k)) := by rw [← hsupp]; simp
-    simpa using h1
-  rcases hi with hi | hi
-  · have hjj : j = j' := by
-      rcases hj with hj | hj
-      · exact absurd (hi.trans hj.symm) (ne_of_lt hij)
-      · exact hj
-    exact ⟨hi, hjj⟩
-  · rcases hj with hj | hj
-    · exfalso
-      have hlt : j < i := by rw [hj, hi]; exact hij'
-      exact lt_asymm hij hlt
-    · exact absurd (hi.trans hj.symm) (ne_of_lt hij)
-
-omit [Finite F] [CharP F 2] in
-theorem finrank_polarPerp_iSup_eq_two {ℓ : ℕ} (hdim : Module.finrank F V = 2 * ℓ)
-    (hkℓ : k + 1 = ℓ) (hS : IsPlaneSystem Q U) :
-    Module.finrank F (polarPerp Q (⨆ j, U j)) = 2 := by
-  have hsum : Module.finrank F ↥(⨆ j, U j) = 2 * k := by
-    have h := hS.finrank_biSup (Finset.univ : Finset (Fin k))
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    rw [show (⨆ j, U j : Submodule F V) = ⨆ j ∈ (Finset.univ : Finset (Fin k)), U j from by
-      rw [← Finset.sup_eq_iSup, Finset.sup_univ_eq_iSup]]
-    exact h
-  have hcompl : IsCompl (⨆ j, U j) (polarPerp Q (⨆ j, U j)) := hS.isCompl_iSup
-  have hV : Module.finrank F ↥(⨆ j, U j) + Module.finrank F (polarPerp Q (⨆ j, U j)) =
-      Module.finrank F V := by
-    have h := Submodule.finrank_sup_add_finrank_inf_eq
-      (s := (⨆ j, U j : Submodule F V)) (t := polarPerp Q (⨆ j, U j))
-    rw [hcompl.sup_eq_top, hcompl.inf_eq_bot, finrank_top, finrank_bot, add_zero] at h
-    exact h.symm
-  omega
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 theorem quad_add_eq_one {f f' : V} (hQf : Q f = 0) (hQf' : Q f' = 0)
@@ -168,7 +128,7 @@ theorem ggTorusModelAt_of_coherentFrame_hyp (hQ : (QuadraticMap.polarBilin Q).No
     intro y hy
     rw [polar_add_right, hf y hy, hf' y hy, add_zero]
   have hW2 : Module.finrank F (polarPerp Q (⨆ j, U j)) = 2 :=
-    finrank_polarPerp_iSup_eq_two hdim hkℓ hF.toIsPlaneFrame.toIsPlaneSystem
+    RealKGOmega.finrank_perp_eq_two hdim hkℓ hF.toIsPlaneFrame.toIsPlaneSystem
   obtain ⟨τ, hτinj, hτrange, hτgen, hact⟩ := exists_frameTorus hF.toIsPlaneFrame hp
   let x : Fin k → ↥(orthDerived Q) := fun a => τ (signVec (p := p) a)
   have hxE : ∀ a, x a ∈ E := by

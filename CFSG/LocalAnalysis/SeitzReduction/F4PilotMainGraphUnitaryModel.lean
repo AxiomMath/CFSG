@@ -14,9 +14,8 @@ open Subgroup Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite map_subtype_map_bar map_subtype_injective descendMatrix
-    descendMatrix_map)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite
+  map_subtype_map_bar map_subtype_injective descendMatrix descendMatrix_map)
 
 section Gram
 
@@ -203,13 +202,13 @@ theorem map_gram7_fixedField :
   SpecialLinearGroup.toGL.comp ((SpecialLinearGroup.map h.fixedField.subtype).comp sp6ToSL7)
 
 theorem uEmbedGL6_mem (A : StatedSp 3 h.fixedField) : uEmbedGL6 h A ∈ uGroup6 h := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have h1 := toGL_map_mem_gramSU h ((sp6ToSL6_mem_range_iff (sp6ToSL6 A)).1 ⟨A, rfl⟩)
   rw [map_blockSwapJ_six] at h1
   exact h1
 
 theorem uEmbedGL7_mem (A : StatedSp 3 h.fixedField) : uEmbedGL7 h A ∈ uGroup7 h := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have h1 := toGL_map_mem_gramSU h ((sp6ToSL7_mem_range_iff (sp6ToSL7 A)).1 ⟨A, rfl⟩)
   rw [map_gram7_fixedField] at h1
   exact h1
@@ -273,7 +272,7 @@ theorem coe_primeFormFieldSU {n : ℕ} {C : GL (Fin n) K} (hC : IsPrimeFormGram 
 theorem fixedSubgroup_barSU6 :
     fixedSubgroup (primeFormFieldSU h (isPrimeFormGram_graphGram6 K) h.barEquiv) =
       (uEmbed6 h).range := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   ext x
   constructor
   · intro hx
@@ -305,7 +304,7 @@ theorem fixedSubgroup_barSU6 :
 theorem fixedSubgroup_barSU7 :
     fixedSubgroup (primeFormFieldSU h (isPrimeFormGram_graphGram7 K) h.barEquiv) =
       (uEmbed7 h).range := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   ext x
   constructor
   · intro hx

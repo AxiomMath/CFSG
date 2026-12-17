@@ -19,20 +19,13 @@ private theorem nine3_isSylowIn_of_le_top {H T : Subgroup G} (hTG : IsSylowIn 2 
   have h1 := Subgroup.relIndex_mul_relIndex T H ⊤ hTH le_top
   exact hTG.not_dvd_relIndex (h1 ▸ dvd_mul_of_dvd_left hdvd (H.relIndex ⊤))
 
-omit [Finite G] in
-private theorem nine3_isSylowIn_conj {P H : Subgroup G} (hP : IsSylowIn 2 P H) (g : G) :
-    IsSylowIn 2 (conjSubgroup P g) (conjSubgroup H g) := by
-  refine ⟨E3.conjSubgroup_mono_left g hP.le, E3.isPGroup_conjSubgroup hP.isPGroup g, ?_⟩
-  rw [E3.relIndex_conjSubgroup]
-  exact hP.not_dvd_relIndex
-
 private theorem nine3_exists_conj_of_isSylowIn {H P Q : Subgroup G}
     (hP : IsSylowIn 2 P H) (hQ : IsSylowIn 2 Q H) :
     ∃ h ∈ H, conjSubgroup P h = Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨h, hh, hle⟩ := E3.exists_le_conj_of_isSylowIn hP hQ.le hQ.isPGroup
   refine ⟨h, hh, (Subgroup.eq_of_le_of_card_ge hle ?_).symm⟩
-  rw [E3.card_conjSubgroup, IsSylowIn.card_eq hP, IsSylowIn.card_eq hQ]
+  rw [S153E.card_conjSubgroup153, IsSylowIn.card_eq hP, IsSylowIn.card_eq hQ]
 
 theorem nine3_normal_of_card_delta_two (h : Nine3Core V T A K S X p)
     (h2 : Nat.card ↥(nineDelta V S) = 2) : T ≤ normalizer (A : Set G) := by

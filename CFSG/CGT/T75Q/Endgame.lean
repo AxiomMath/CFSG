@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75P.Dihedral81
 public import CFSG.CGT.Timmesfeld75.Sec6TwoSetup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,22 +35,6 @@ theorem EndHyp.toDih {T Y : Subgroup G} (h : EndHyp T Y) : DihHyp T Y :=
   ⟨h.wc, h.h66, h.closed, fun c hc hc1 _ => h.F1 c hc hc1, h.Z⟩
 
 section Aux
-
-theorem exists_fixed_of_involutive_odd {α : Type*} [Finite α] (f : α → α) (hf : ∀ a, f (f a) = a)
-    (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  have := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hf' : Function.Involutive f := hf
-  let π : Equiv.Perm α := hf'.toPerm f
-  have h2 : π ^ 2 ^ 1 = 1 := by
-    ext a
-    simp [pow_two, π, hf]
-  have hn : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card, ← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.2 hodd
-  obtain ⟨a, ha⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) hn h2
-  exact ⟨a, ha⟩
 
 theorem odd_card_of_odd_fixed [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) {S : Set G}
     (hS : ∀ p ∈ P, ∀ s ∈ S, p * s * p⁻¹ ∈ S)
@@ -139,7 +124,7 @@ theorem DihHyp.false_of_eight_dvd (h : DihHyp T Y) {x c : G} (hx : x ∈ classD 
   have hx2 := h.sq_eq_one hx
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   set ρ := x * c with hρ
-  have hxρ : x * ρ * x⁻¹ = ρ⁻¹ := left_invol_inverts hx2 hcc
+  have hxρ : x * ρ * x⁻¹ = ρ⁻¹ := dihedral_conj hx2 hcc
   have hcρ : c * ρ * c⁻¹ = ρ⁻¹ := right_invol_inverts hx2 hcc
   have hρN : ρ ^ (8 * q) = 1 := by rw [← hN]; exact pow_orderOf_eq_one _
   have he : (ρ ^ q)⁻¹ * x * ρ ^ q ∈ classD T := classD_conj hx (ρ ^ q)
@@ -188,7 +173,7 @@ theorem DihHyp.false_of_four_mul_odd [Finite G] (h : DihHyp T Y) {x c : G} (hx :
   obtain ⟨j, hj⟩ := hm
   have hm0 : m ≠ 0 := by omega
   set ρ := x * c with hρ
-  have hxρ : x * ρ * x⁻¹ = ρ⁻¹ := left_invol_inverts hx2 hcc
+  have hxρ : x * ρ * x⁻¹ = ρ⁻¹ := dihedral_conj hx2 hcc
   have hcρ : c * ρ * c⁻¹ = ρ⁻¹ := right_invol_inverts hx2 hcc
   have hρN : ρ ^ (4 * m) = 1 := by rw [← hN]; exact pow_orderOf_eq_one _
   set z := ρ ^ (2 * m) with hzdef
@@ -322,8 +307,8 @@ theorem DihHyp.false_of_four_mul_odd [Finite G] (h : DihHyp T Y) {x c : G} (hx :
         exact hwck.centralizer_le_normalizer hk hs1
           (Subgroup.mem_centralizer_singleton_iff.2 hps)
       have hP : IsPGroup 2 ↥(conjSubgroup a T ⊔ conjSubgroup k T) :=
-        (isPGroup_two_of_isElemAbelian hwc2.1).to_sup_of_normal_right'
-          (isPGroup_two_of_isElemAbelian hwck.1) hT₂N
+        (Quasithin.G92.isPGroup_two_of_elem hwc2.1).to_sup_of_normal_right'
+          (Quasithin.G92.isPGroup_two_of_elem hwck.1) hT₂N
       have hconj : conjSubgroup (a * k⁻¹) (conjSubgroup k T) ≤
           conjSubgroup a T ⊔ conjSubgroup k T := by
         rw [conjSubgroup_conjSubgroup, show a * k⁻¹ * k = a by group]
@@ -344,7 +329,7 @@ theorem DihHyp.false_of_four_mul_odd [Finite G] (h : DihHyp T Y) {x c : G} (hx :
         _ = s := by group
   have hLeven : Even (Nat.card ↥(normIn (conjSubgroup a T) (conjSubgroup (c * a) T))) := by
     have hP2 : IsPGroup 2 ↥(normIn (conjSubgroup a T) (conjSubgroup (c * a) T)) :=
-      (isPGroup_two_of_isElemAbelian hwc2.1).to_le (normIn_le _ _)
+      (Quasithin.G92.isPGroup_two_of_elem hwc2.1).to_le (normIn_le _ _)
     obtain ⟨n', hn'⟩ := IsPGroup.iff_card.1 hP2
     have hn0 : n' ≠ 0 := by
       rintro rfl
@@ -369,8 +354,8 @@ theorem DihHyp.false_of_four_mul_odd [Finite G] (h : DihHyp T Y) {x c : G} (hx :
     obtain ⟨r, hr⟩ := hLeven
     exact ⟨r - 1, by omega⟩
   have hOmOdd : Odd (Nat.card Ωs) :=
-    odd_card_of_odd_fixed (isPGroup_two_of_isElemAbelian hwc2.1) hT₂Ω hFixOdd
-  obtain ⟨b, hb⟩ := exists_fixed_of_involutive_odd
+    odd_card_of_odd_fixed (Quasithin.G92.isPGroup_two_of_elem hwc2.1) hT₂Ω hFixOdd
+  obtain ⟨b, hb⟩ := ComponentClassification.AschbacherStrongEmbedding.exists_fixed_of_involutive_odd_card
     (fun s : Ωs => (⟨c * s * c⁻¹, hcΩ s s.2⟩ : Ωs))
     (fun s => Subtype.ext (by
       show c * (c * (s : G) * c⁻¹) * c⁻¹ = s
@@ -406,7 +391,7 @@ theorem DihHyp.orderOf_eq_two_mul_odd [Finite G] (h : DihHyp T Y) {x c : G} (hx 
       have hodd : Odd (orderOf (x * c)) := by
         rw [hN]
         simpa using hm
-      obtain ⟨k, hk⟩ := dih_odd hx2 hcc hodd
+      obtain ⟨k, hk⟩ := Timmesfeld75.exists_pow_conj_of_odd_orderOf_mul hx2 hcc hodd
       have hcD : c ∈ classD T := hk ▸ classD_conj hx ((x * c) ^ k)
       exact h.not_mem_classD hc hcc hc1 hcD
     · exact ⟨m, hm, by simpa using hN⟩

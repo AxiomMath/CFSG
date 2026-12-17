@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthB1
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -221,7 +223,7 @@ theorem mapsRad_polar_eq_zero (hα : IsAutOn F α) (hF : F ⊓ perp q F = ⊥)
   have hne' : a' ≠ b' := by
     rintro rfl
     exact hne (eq_of_mapsRad hF h4 haF hbF ha0 hb0 ha hb h1 h2)
-  refine ⟨hne', (zmod2_eq_zero_or_eq_one _).resolve_right fun h => ?_⟩
+  refine ⟨hne', (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right fun h => ?_⟩
   have := (hα.mapsRad_inf_eq_bot_iff ha0 ha ha'0 ha' h1 h2).mpr
     ((radFix_inf_eq_bot_iff hq ha'F hb'F ha'0 hb'0 hne' ha' hb').mpr h)
   rw [(radFix_inf_eq_bot_iff hq haF hbF ha0 hb0 hne ha hb)] at this
@@ -313,7 +315,7 @@ theorem exists_eq_eichler_perp (hq : q.polarBilin.Nondegenerate) {F : Submodule 
   refine ⟨Submodule.add_mem _ huF (Submodule.smul_mem _ _ hpF), ?_, ?_⟩
   · rw [polar_add_right, polar_smul_right, polar_self_eq_zero, hpu, smul_zero, add_zero]
   · rw [polar_add_right, polar_smul_right, polar_comm q p₁ p, hpp₁, smul_eq_mul, mul_one,
-      polar_comm q p₁ u, zmod2_add_self]
+      polar_comm q p₁ u, Quasithin.G11.g12_add_self]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eq_of_eichler_eq {F : Submodule (ZMod 2) V} {p p₁ u u' : V} (hp : q p = 0)
@@ -350,7 +352,7 @@ theorem polar_eq_one_of_finrank_eq_two (hq : q.polarBilin.Nondegenerate)
   rw [polar_add_left, polar_smul_left, polar_smul_left, polar_self_eq_zero, smul_zero,
     zero_add, smul_eq_mul] at hzx
   have h1 : polar q y x = 1 := by
-    rcases zmod2_eq_zero_or_eq_one b with hb | hb
+    rcases A2Mod.zmodTwo_eq_zero_or_one b with hb | hb
     · rw [hb, zero_mul] at hzx
       exact absurd hzx zero_ne_one
     · rwa [hb, one_mul] at hzx

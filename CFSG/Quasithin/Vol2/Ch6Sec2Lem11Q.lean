@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11P
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11N
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,12 +56,6 @@ theorem kv_eq (c : Fin 4 → ZMod 2) :
     Subgroup.coe_mul, SubgroupClass.coe_pow]
   rfl
 
-omit [Group G] [Finite G] D in
-theorem zv0 : (0 : ZMod 2).val = 0 := rfl
-
-omit [Group G] [Finite G] D in
-theorem zv1 : (1 : ZMod 2).val = 1 := rfl
-
 theorem kv_add (c c' : Fin 4 → ZMod 2) : D.kv (c + c') = D.kv c * D.kv c' := by
   have := D.isMulCommutative
   exact kvCh611_add _ _ c c'
@@ -85,8 +80,8 @@ theorem mem_Z_iff {x : G} : x ∈ zCh611 T ↔ x = 1 ∨ x = z := by
   have hz2 : z ^ 2 = 1 := D.sq z D.zU
   have hle : Subgroup.zpowers z ≤ zCh611 T := (Subgroup.zpowers_le).mpr D.zZ
   have heq : Subgroup.zpowers z = zCh611 T :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [D.Z2, card_zpowers_of_sq hz2 D.z1])
-  rw [← heq, mem_zpowers_iff_of_sq hz2]
+    Subgroup.eq_of_le_of_card_ge hle (by rw [D.Z2, FFC.card_zpowers_of_sq hz2 D.z1])
+  rw [← heq, Subgroup.mem_zpowers_iff_of_sq_eq_one hz2]
 
 theorem comm' {a b : G} (ha : a ∈ uCh611 T L V) (hb : b ∈ uCh611 T L V) : a * b = b * a :=
   D.comm a ha b hb
@@ -124,7 +119,7 @@ theorem mem_ZS_iff {x : G} : x ∈ ch6ZS T L V ↔
     simp only [f] at hab
     rcases hz a with rfl | rfl <;> rcases hz b with rfl | rfl <;> rcases hz a' with rfl | rfl <;>
       rcases hz b' with rfl | rfl <;>
-      simp only [zv0, zv1, pow_zero, pow_one, one_mul, mul_one] at hab <;>
+      simp only [CFSG.val_zero2, CFSG.val_one2, pow_zero, pow_one, one_mul, mul_one] at hab <;>
       first
       | rfl
       | exact absurd hab D.z1.symm

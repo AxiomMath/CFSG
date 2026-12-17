@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverTwRank
+import CFSG.LieType.Chevalley.RankOneGaussian
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -79,20 +80,13 @@ variable {F : Type*} [Field F]
 @[expose] def slAut (τ : F ≃+* F) (μ : Fˣ) : SL2 F →* SL2 F :=
   (MulAut.conj (HSL μ)).toMonoidHom.comp (Matrix.SpecialLinearGroup.map τ.toRingHom)
 
-theorem coe_uSL' (c : F) : ((uSL c : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![1, c; 0, 1] := rfl
-
-theorem coe_vSL' (c : F) : ((vSL c : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![1, 0; c, 1] := rfl
-
-theorem coe_HSL' (t : Fˣ) :
-    ((HSL t : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![(t : F), 0; 0, ((t⁻¹ : Fˣ) : F)] := rfl
-
 theorem slAut_coe (τ : F ≃+* F) (μ : Fˣ) (M : SL2 F) :
     ((slAut τ μ M : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
       !![(μ : F), 0; 0, ((μ⁻¹ : Fˣ) : F)] * (M : Matrix (Fin 2) (Fin 2) F).map τ *
         !![((μ⁻¹ : Fˣ) : F), 0; 0, (μ : F)] := by
   simp only [slAut, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
     MulAut.conj_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, coe_HSL', Matrix.adjugate_fin_two]
+    Matrix.SpecialLinearGroup.map_apply_coe, CFSG.LieType.Chevalley.coe_HSL, Matrix.adjugate_fin_two]
   congr 2
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -107,7 +101,7 @@ theorem slAut_uSL (τ : F ≃+* F) (μ : Fˣ) (c : F) :
   refine Subtype.ext ?_
   have h1 : (μ : F) * ((μ⁻¹ : Fˣ) : F) = 1 := μ.mul_inv
   have h2 : ((μ⁻¹ : Fˣ) : F) * (μ : F) = 1 := μ.inv_mul
-  rw [slAut_coe, coe_uSL', coe_uSL', map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  rw [slAut_coe, LieType.Chevalley.coe_uSL, LieType.Chevalley.coe_uSL, map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
   simp only [map_one, map_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp; first | ring
@@ -117,7 +111,7 @@ theorem slAut_vSL (τ : F ≃+* F) (μ : Fˣ) (c : F) :
   refine Subtype.ext ?_
   have h1 : (μ : F) * ((μ⁻¹ : Fˣ) : F) = 1 := μ.mul_inv
   have h2 : ((μ⁻¹ : Fˣ) : F) * (μ : F) = 1 := μ.inv_mul
-  rw [slAut_coe, coe_vSL', coe_vSL', map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  rw [slAut_coe, LieType.Chevalley.coe_vSL, LieType.Chevalley.coe_vSL, map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
   simp only [map_one, map_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp; first | ring
@@ -128,7 +122,7 @@ theorem slAut_HSL (τ : F ≃+* F) (μ : Fˣ) (w : Fˣ) :
   have h1 : (μ : F) * ((μ⁻¹ : Fˣ) : F) = 1 := μ.mul_inv
   have h2 : ((μ⁻¹ : Fˣ) : F) * (μ : F) = 1 := μ.inv_mul
   have hμ0 : (μ : F) ≠ 0 := μ.ne_zero
-  rw [slAut_coe, coe_HSL', coe_HSL', map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  rw [slAut_coe, LieType.Chevalley.coe_HSL, LieType.Chevalley.coe_HSL, map_lit, Matrix.mul_fin_two, Matrix.mul_fin_two]
   simp only [map_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [map_inv₀]

@@ -20,11 +20,11 @@ theorem conjClosure_conjClosure_of_le {M K W : Subgroup G} (hKM : K ≤ M) :
   · refine uc22p22v_conjClosure_le (uc22p22v_le_normalizer_conjClosure M W) ?_
     exact uc22p22v_conjClosure_le
       (hKM.trans (uc22p22v_le_normalizer_conjClosure M W))
-      (uc22p22v_le_conjClosure M W)
+      (InS3.Campbell340.le_conjClosure_self M W)
   · refine uc22p22v_conjClosure_le
       (uc22p22v_le_normalizer_conjClosure M (conjClosure K W)) ?_
-    exact (uc22p22v_le_conjClosure K W).trans
-      (uc22p22v_le_conjClosure M (conjClosure K W))
+    exact (InS3.Campbell340.le_conjClosure_self K W).trans
+      (InS3.Campbell340.le_conjClosure_self M (conjClosure K W))
 
 private def pCorePreimage {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch) :
     Subgroup ↥D.M :=
@@ -120,7 +120,7 @@ private theorem s23fifteen_preimage_le_cent {D : Data G} {Ch : Choice2011 G}
       centralizerMod D.Z D.M (c.W.map (MulAut.conj (k : G)).toMonoidHom) := by
   have h4c := h4 h1930 c.toCtx23L
   have hZnorm : D.M ≤ Subgroup.normalizer (D.Z : Set G) := h4c.1 ▸ h4c.2.2
-  have hVleE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hVleE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   have hMnormE : D.M ≤ Subgroup.normalizer (c.E : Set G) :=
     uc22p22v_le_normalizer_conjClosure D.M c.V
   have hLN : c.L ≤ c.N := by
@@ -138,7 +138,7 @@ private theorem s23fifteen_E_eq_iSup {D : Data G} {Ch : Choice2011 G}
     (c : Ctx2311 D Ch) (h1930 : H1930 D)
     (hKW : H1930 D → ∀ c : Ctx2311 D Ch, conjClosure c.K c.W = c.V) :
     c.E = ⨆ k : ↥D.M, c.W.map (MulAut.conj (k : G)).toMonoidHom := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   rw [Ctx23L.E, ← hKW h1930 c]
   exact (conjClosure_conjClosure_of_le hKM).trans (uc22br4_conjClosure_eq D.M c.W)
 
@@ -154,7 +154,7 @@ private theorem s23fifteen_W_le_normalizer {D : Data G} {Ch : Choice2011 G}
     (Ctx23L.V_le_pCoreOf_N c.toCtx23L h4 h1930).trans
       (CFSG.Quasithin.E1.pCoreOf_two_le_of_isSylowIn
         (CFSG.ABGLocalTools.isSylowOf_iff.mp hSylN))
-  have hVleE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hVleE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   have hE_le_M : c.E ≤ D.M :=
     uc22p22v_conjClosure_le (Subgroup.le_normalizer (H := D.M)) (hVT.trans D.sylowM.le)
   have hMnormE : D.M ≤ Subgroup.normalizer (c.E : Set G) :=
@@ -221,7 +221,7 @@ theorem s23_15_2_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
 private theorem isElemAbelian_E_of_le_centralizer {D : Data G} {Ch : Choice2011 G}
     (c : Ctx2311 D Ch) (h4 : S23_4 D Ch) (h1930 : H1930 D)
     (hcent : c.E ≤ Subgroup.centralizer (c.V : Set G)) : IsElemAbelian 2 c.E := by
-  have hVleE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hVleE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   have hMnormE : D.M ≤ Subgroup.normalizer (c.E : Set G) :=
     uc22p22v_le_normalizer_conjClosure D.M c.V
   have hEeq : c.E = ⨆ k : ↥D.M, c.V.map (MulAut.conj (k : G)).toMonoidHom := by
@@ -298,7 +298,7 @@ private theorem s23sixteen_I_sup {D : Data G} {Ch : Choice2011 G}
   have hVKc : ⁅c.V, c.K⁆ = c.V := hVK h1930 c
   have hEK : c.E ≤ c.K := Ctx2311.E_le_K c h1930 h4 h12 hVKc
   have hEL : c.E ≤ c.L :=
-    hEK.trans ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)
+    hEK.trans ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)
   have hE2 : IsPGroup 2 ↥c.E := Ctx2311.isPGroup_E c h1930 h4 h12 hVKc
   have hEO2 : ¬ c.E ≤ CFSG.Open.pCoreOf 2 c.L :=
     s23sixteen_E_pCoreOf c h4 h12 h14 h1930 hVK hLV
@@ -312,7 +312,7 @@ private theorem s23sixteen_I_le_L {D : Data G} {Ch : Choice2011 G}
   have hVKc : ⁅c.V, c.K⁆ = c.V := hVK h1930 c
   have hEK : c.E ≤ c.K := Ctx2311.E_le_K c h1930 h4 h12 hVKc
   have hEL : c.E ≤ c.L :=
-    hEK.trans ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)
+    hEK.trans ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)
   rw [Ctx2311.I]
   exact uc22p22v_conjClosure_le (Subgroup.le_normalizer (H := c.L)) hEL
 

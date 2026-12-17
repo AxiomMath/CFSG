@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRFusQa
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,14 +27,6 @@ theorem card_GL_succ (n : ℕ) :
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G}
 
-omit [Finite G] in
-theorem le_normalizer_of_conj {H K : Subgroup G} (h : ∀ y ∈ H, ∀ x ∈ K, y * x * y⁻¹ ∈ K) :
-    H ≤ normalizer (K : Set G) := by
-  intro y hy
-  refine mem_normalizer_iff.mpr fun x => ⟨fun hx => h y hy x hx, fun hx => ?_⟩
-  have := h y⁻¹ (H.inv_mem hy) _ hx
-  simpa [mul_assoc] using this
-
 theorem card_comap_ρ {X : Subgroup S.O} (hX : X ≤ S.Mbar) :
     Nat.card (X.comap S.ρ) = Nat.card S.Q * Nat.card X := by
   set f : X.comap S.ρ →* S.O := S.ρ.comp (X.comap S.ρ).subtype
@@ -54,7 +47,7 @@ theorem card_comap_ρ {X : Subgroup S.O} (hX : X ≤ S.Mbar) :
 omit [Finite G] in
 theorem QG_le_normalizer_clPre (W : Submodule (ZMod 2) S.Qt) :
     S.QG ≤ normalizer (S.clPre W : Set G) :=
-  le_normalizer_of_conj fun y hy x hx =>
+  le_normalizer_of_forall_conj fun y hy x hx =>
     ⟨S.conj_mem_QG (S.QG_le_M hy) hx.1, by rw [S.cl_conj_of_mem hy hx.1]; exact hx.2⟩
 
 namespace Data
@@ -63,7 +56,7 @@ variable {X : Subgroup S.O} {A B : Submodule (ZMod 2) S.Qt} {g : G}
 
 theorem Qa_le_normalizer (hD : Data S X A B g) : S.Qa g ≤ normalizer (S.clPre A : Set G) := by
   rw [← hD.QG_inf_Qa_eq]
-  refine le_normalizer_of_conj fun y hy x hx => ⟨?_, (S.conjBy g).QG.mul_mem
+  refine le_normalizer_of_forall_conj fun y hy x hx => ⟨?_, (S.conjBy g).QG.mul_mem
     ((S.conjBy g).QG.mul_mem hy hx.2) ((S.conjBy g).QG.inv_mem hy)⟩
   have e : y * x * y⁻¹ = (y * x * y⁻¹ * x⁻¹) * x := by group
   rw [e]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOKronCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOrth2Comp
+import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -159,6 +161,6 @@ theorem orth2_oddCoreIn_eq_bot (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
     have : (fun x => Y x x * Y x x) = fun _ => algebraMap K (EAlg c) (μ : K) := funext hsq
     rw [this, resMat_diagonal, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, phiE_algebraMap,
       Algebra.algebraMap_eq_smul_one, blkDiag_smul_one]
-  exact eq_one_of_odd_of_sq (odd_orderOf_of_mem_oddCoreIn hy) (kappa_sq_eq_one_of_sq hτ1 hDD)
+  exact OddStandard.AltStdSec.eq_one_of_odd_of_sq (odd_orderOf_of_mem_oddCoreIn hy) (kappa_sq_eq_one_of_sq hτ1 hDD)
 
 end CFSG.ComponentClassification.Burgoyne.O

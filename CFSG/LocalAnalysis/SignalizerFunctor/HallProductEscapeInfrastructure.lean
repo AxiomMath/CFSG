@@ -102,7 +102,7 @@ theorem hall_prime_complement_sylow_product (sylowPrime : ℕ) (sylowPrime_prime
     have orders := congrArg (fun cardinality : ℕ => cardinality.factorization sylowPrime)
       (Subgroup.card_mul_index internalHall)
     rw [Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         (sylowPrime_prime.coprime_iff_not_dvd.mp hall_coprime), zero_add] at orders
     rw [sylow.card_eq_multiplicity, ← orders, index_power,
       Nat.factorization_pow_self sylowPrime_prime]

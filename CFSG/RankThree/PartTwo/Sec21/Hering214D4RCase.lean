@@ -136,7 +136,7 @@ theorem kernel_cube (h : Item211LieProof.PairFacts A E U c L) (hEA : E = A) (y :
     rw [h.CA] at hzc
     exact ⟨_, hzc, by group⟩
   have hz3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 :=
-    (CFSG.Open.isElemAbelian_zpowers h.c3).2
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.c3).2
   have hzcomm : ∀ z ∈ Subgroup.zpowers c, yy * z * yy⁻¹ = z := by
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz

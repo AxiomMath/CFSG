@@ -5,6 +5,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -16,68 +19,6 @@ open scoped MatrixGroups commutatorElement
 variable {F : Type} [Field F]
 
 section SL2
-
-theorem sl2c_center_scalar {A : SL(2, F)} (hA : A ∈ center SL(2, F)) :
-    ∃ r : F, r ^ 2 = 1 ∧ (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) r := by
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  exact ⟨r, by simpa using hr, hA'.symm⟩
-
-theorem sl2c_scalar_eq {A : SL(2, F)} {r : F} (hr : r ^ 2 = 1)
-    (hA : (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) r) : A = 1 ∨ A = -1 := by
-  have h : r * r = 1 := by rw [← sq]; exact hr
-  rcases mul_self_eq_one_iff.1 h with rfl | rfl
-  · left
-    apply Subtype.ext
-    rw [hA]
-    ext i j
-    simp [Matrix.scalar_apply, Matrix.one_apply, Matrix.diagonal_apply]
-  · right
-    apply Subtype.ext
-    rw [hA]
-    ext i j
-    by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
-
-theorem sl2c_center_eq {A : SL(2, F)} (hA : A ∈ center SL(2, F)) : A = 1 ∨ A = -1 := by
-  obtain ⟨r, hr, hA'⟩ := sl2c_center_scalar hA
-  exact sl2c_scalar_eq hr hA'
-
-theorem sl2c_sq_eq_one (hF : ringChar F ≠ 2) {A : SL(2, F)} (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have h := congrArg (fun B : SL(2, F) => (B : Matrix (Fin 2) (Fin 2) F)) hA
-  have hdet := A.2
-  rw [Matrix.det_fin_two] at hdet
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at h
-  have h00 := congrFun (congrFun h 0) 0
-  have h01 := congrFun (congrFun h 0) 1
-  have h10 := congrFun (congrFun h 1) 0
-  have h11 := congrFun (congrFun h 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
-  by_cases hs : (A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 0
-  · exfalso
-    have hd : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = -(A : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-      linear_combination hs
-    apply h2
-    rw [hd] at hdet h11
-    linear_combination -(hdet + h00)
-  · have hb : (A : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 0 1 * ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h01
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have hc : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 1 0 * ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h10
-      exact (mul_eq_zero.1 this).resolve_right hs
-    rw [hb, hc] at h00 h11 hdet
-    have ha2 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by linear_combination h00
-    have hd2 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by linear_combination hdet
-    have hd : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = (A : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-      have h0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
-        intro h0; rw [h0] at ha2; simp at ha2
-      apply mul_left_cancel₀ h0
-      rw [hd2, ha2]
-    apply sl2c_scalar_eq (r := (A : Matrix (Fin 2) (Fin 2) F) 0 0) (by linear_combination ha2)
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, hb, hc, hd]
 
 theorem isQuasisimple_sl2c [Finite F] (h4 : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
   classical
@@ -327,18 +268,10 @@ theorem blockEmb_injective : Function.Injective (blockEmb : SL(2, F) →* projec
     simp [Matrix.scalar_apply, Matrix.one_apply, Matrix.diagonal_apply]
   exact bSL_injective (this.trans (map_one bSL).symm)
 
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have h' := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one] at h'
-  simp at h'
-  apply h2
-  linear_combination -h'
-
 theorem tInv_ne_one (h2 : (2 : F) ≠ 0) : (tInv : projectiveSL 3 F) ≠ 1 := by
   intro h
   rw [← blockEmb_neg_one, ← map_one (blockEmb : SL(2, F) →* projectiveSL 3 F)] at h
-  exact neg_one_ne_one h2 (blockEmb_injective h)
+  exact neg_one_ne_one_sl2 h2 (blockEmb_injective h)
 
 
 theorem dNeg_entries {M : Matrix (Fin 3) (Fin 3) F} {c : F}
@@ -454,7 +387,7 @@ theorem blockSub_involution (hF : ringChar F ≠ 2) {s : projectiveSL 3 F} (hs :
   obtain ⟨A, rfl⟩ := hs
   have h1 : blockEmb (A * A) = 1 := by rw [map_mul]; exact hs2
   have h2 : A * A = 1 := blockEmb_injective (h1.trans (map_one _).symm)
-  rcases sl2c_sq_eq_one hF h2 with rfl | rfl
+  rcases Generic.S3.sl2_sq_eq_one hF h2 with rfl | rfl
   · left
     exact map_one _
   · right
@@ -474,7 +407,7 @@ theorem blockSub_center {s : ↥(blockSub : Subgroup (projectiveSL 3 F))}
       rw [hx]
       exact this
     exact blockEmb_injective (by rw [map_mul, map_mul]; exact h')
-  rcases sl2c_center_eq hA with rfl | rfl
+  rcases GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hA with rfl | rfl
   · left
     rw [← hx]
     exact map_one _

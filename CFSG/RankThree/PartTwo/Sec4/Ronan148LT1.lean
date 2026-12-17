@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LComp
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowGH
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowRuTh
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148L
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14.Ronan148K
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem commutator_self_eq_of_isPerfect {S : Type*} [Group S] {Y : Subgroup S}
-    (hp : Group.IsPerfect ↥Y) : ⁅Y, Y⁆ = Y := by
-  rw [← Subgroup.map_subtype_commutator, hp.commutator_eq_top, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 theorem eq_bot_of_layer {S : Type} [Group S] [Finite S] {β : MulAut S}
     (hL : PerfectInLayer β)
@@ -26,8 +22,8 @@ theorem eq_bot_of_layer {S : Type} [Group S] [Finite S] {β : MulAut S}
   have hfix : Sec4.autFix β = fixSubgroup β := Subgroup.ext fun _ => Iff.rfl
   rw [hfix] at hY hsn
   have hYsn : CFSG.Open.IsSubnormal Y (fixSubgroup β) :=
-    open_isSubnormal_of_subgroupOf hY hsn
-  have hYY := commutator_self_eq_of_isPerfect hp
+    AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib hY hsn
+  have hYY := Sec6.commutator_self_eq_of_isPerfect hp
   have hYE := hL Y hY hYY
   have hcomm : ∀ J, J ∈ {K | CFSG.Open.IsComponentOf K (fixSubgroup β)} →
       J ≤ Subgroup.centralizer (Y : Set S) := by

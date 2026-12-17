@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -9,15 +10,9 @@ namespace CFSG.Quasithin.H13.S126P31
 
 open Equiv
 
-private theorem factorization_six_two_P31 : Nat.factorization 6 2 = 1 := by
-  have h6 : (6 : ℕ) = 2 * 3 := by norm_num
-  rw [h6, Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) (by norm_num : (3 : ℕ) ≠ 0),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
-
 private theorem card_sylow_two_of_card_six_P31 {G : Type*} [Group G] [Finite G]
     (hG : Nat.card G = 6) (P : Sylow 2 G) : Nat.card P = 2 := by
-  rw [Sylow.card_eq_multiplicity P, hG, factorization_six_two_P31]
+  rw [Sylow.card_eq_multiplicity P, hG, fac_two_six]
   norm_num
 
 private theorem finite_sylow_two_P31 (G : Type*) [Group G] [Finite G] : Finite (Sylow 2 G) :=

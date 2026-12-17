@@ -3,11 +3,11 @@ module
 public import Certificates.Kernel.OmegaEight.N3MW
 public import Certificates.Kernel.OmegaEight.PlusNodeData
 public import Certificates.Kernel.OmegaEight.PnSWEq
-public import CFSG.Certificates.Kernel.O8NodeSound
 public import CFSG.Certificates.Kernel.O8N3Sound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.O8MinusSound
+import CFSG.Shared.Certificates.Kernel.O8PlusSound
 
 public section
 
@@ -20,18 +20,18 @@ open CFSG.KC.O8 CFSG.EvenSmallLie.OmegaEight.Stage2 CFSG.EvenSmallLie.OmegaEight
   ((List.range EnN3MT.m).map (enKey EnN3MT.D)).filter fun k => k != ID12 && mul12K k k == ID12
 
 theorem invsOf_wN3M : invsOf wN3M.tcE.keys = invN3M := by
-  simp only [invsOf, wN3M, decE_toList, mulK_eq, idK_eq, invN3M]
+  simp only [invsOf, wN3M, CFSG.KC.O8.decE_toList_proved, CFSG.KC.O8.mulK_eq_proved, idK_eq, invN3M]
 
 theorem invN3M_length : invN3M.length = 87 := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem m2_okN3M : m2Check wN3M = true := by
   have hb : ∀ v < 4096, (fixMaskW swarK phiK).testBit v = (mulVecK phiK v == v) := fun v hv => by
-    rw [testBit_fixMaskW _ hv, mulVecK_eq]
+    rw [CFSG.KC.O8.testBit_fixMaskW_proved _ hv, CFSG.KC.O8.mulVecK_eq_proved]
   rw [m2Check, allRootsMinF_eq (base := (List.range 4096).filter fun v => mulVecK phiK v == v)
       (fun v hv => List.mem_range.1 (List.mem_filter.1 hv).1), invsOf_wN3M, allRootsMin]
-  simp only [commAbove, mulK_eq, rootCheck_eqM_proved PnSW_eq hb]
-  rw [← PnSW_eq]
+  simp only [commAbove, CFSG.KC.O8.mulK_eq_proved, rootCheck_eqM_proved sw_eq hb]
+  rw [← sw_eq]
   refine all_of_getD invN3M_length fun i hi => ?_
   interval_cases i <;> decide +kernel
 
@@ -43,7 +43,7 @@ theorem off_okN3M : offCheck wN3M = true := by
     rw [Nat.testBit_two_pow_sub_one]; simp [hv]
   rw [offCheck, allRootsMinF_eq (base := List.range 4096) (fun v hv => List.mem_range.1 hv),
     invsOf_wN3M, allRootsMin, hr]
-  simp only [commAbove, mulK_eq, rootCheck_eqM_proved PnSW_eq hb]
+  simp only [commAbove, CFSG.KC.O8.mulK_eq_proved, rootCheck_eqM_proved sw_eq hb]
   refine all_of_getD invN3M_length fun i hi => ?_
   interval_cases i <;> decide +kernel
 

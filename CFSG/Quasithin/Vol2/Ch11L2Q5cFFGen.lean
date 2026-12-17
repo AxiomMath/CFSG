@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UFF2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem false_of_concl701FF_of_leaves (h325 : H13.Stmt3_2_5) (h328 : H13.Stmt3_2
       ∀ {m : ℕ}, 5 ≤ m → m ≤ 8 → (X ≃* alternatingGroup (Fin m)) → False := by
     intro X _ _ g hg m hm5 hm8 e
     have hc : Nat.card X = m.factorial / 2 := by
-      rw [Nat.card_congr e.toEquiv, card_alt (by omega)]
+      rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
     refine hcard g hg ?_ ?_ <;> rw [hc]
     · interval_cases m <;> decide
     · interval_cases m <;> decide
@@ -72,7 +74,7 @@ theorem false_of_concl701FF_of_leaves (h325 : H13.Stmt3_2_5) (h328 : H13.Stmt3_2
         have : CharP K 2 := KGNat.charP_two_of_card (by have := hpos hK; omega) hK
         have ε : ↥(autOn Kp (H13.fsuV T Ip)) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
           (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-            K).symm).trans ((QuotientGroup.quotientMulEquivOfEq KGNat.center_SL2_eq_bot).trans
+            K).symm).trans ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
               QuotientGroup.quotientBot)
         rcases Nat.lt_or_ge n 2 with hn2 | hn2
         · obtain rfl : n = 1 := by have := hpos hK; omega
@@ -93,7 +95,7 @@ theorem false_of_concl701FF_of_leaves (h325 : H13.Stmt3_2_5) (h328 : H13.Stmt3_2
       have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
       exact false_of_autOn_sup_simple hKpN hTN hTK hT2
-        (not_isPGroup_two_of_three_dvd (by rw [card_alt (n := 7) (by norm_num)]; decide)) e
+        (not_isPGroup_two_of_three_dvd (by rw [card_altGroup (m := 7) (by norm_num)]; decide)) e
         fun g hg => hAltLeaf g hg (by norm_num) (by norm_num) (MulEquiv.refl _)
     ·
       obtain ⟨e⟩ := he

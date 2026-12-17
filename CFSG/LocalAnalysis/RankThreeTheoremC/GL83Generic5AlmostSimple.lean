@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
 import CFSG.LocalAnalysis.RankThreeTheoremC.PSLTwoRank
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_27
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -27,7 +29,7 @@ theorem natCast_ne_zero {n : ℕ} (hn0 : n ≠ 0) (hnp : n < p) : (n : GaloisFie
 
 theorem isPerfect_psl (hp5 : 5 ≤ p) : Group.IsPerfect PSL(2, GaloisField p 2) := by
   refine ⟨SL2Simple.PSL_commutator_eq_top ⟨2, ?_, fun h => ?_⟩⟩
-  · exact_mod_cast natCast_ne_zero (n := 2) (by norm_num) (by omega)
+  · exact_mod_cast natCast_ne_zero (p := p) (n := 2) (by norm_num) (by omega)
   · have h3 : ((3 : ℕ) : GaloisField p 2) = 0 := by
       push_cast
       linear_combination h
@@ -67,26 +69,6 @@ theorem pCore_eq_bot (S : Sylow p Y) {Γ : Subgroup Y} (hΓ : Γ ≠ ⊤)
   have : (CFSG.pCore p Y).Normal := CFSG.pCore_normal
   normal_eq_bot S hΓ hN CFSG.pCore_isPGroup
 
-theorem normal_of_unique {K : Subgroup Y} (hK : IsComponentOf K ⊤)
-    (huniq : ∀ K' : Subgroup Y, IsComponentOf K' ⊤ → K' = K) : K.Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hmap : K.map (MulAut.conj g).toMonoidHom = K :=
-    huniq _ (IsComponentOf.map_conj hK (mem_top g))
-  have : (MulAut.conj g) n ∈ K.map (MulAut.conj g).toMonoidHom := mem_map_of_mem _ hn
-  rw [hmap] at this
-  simpa using this
-
-theorem simple_of_center_eq_bot {K : Subgroup Y} (hK : IsComponentOf K ⊤)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  let e : K ≃* K ⧸ center K :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-  have : IsSimpleGroup (K ⧸ center K) := hK.2.2.2
-  refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK.2.2
-  refine ⟨e.symm a, e.symm b, fun hba => hab ?_⟩
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e hba
-
 theorem notSecExcl3 (hexcl : NoExcludedSection3 Y) {K : Subgroup Y}
     (hq : CFSG.Open.IsQuasisimple K) (hZ : center K = ⊥) : NotSecExcl3 K := by
   let e : K ≃* (⊤ : Subgroup (K ⧸ (⊥ : Subgroup K))) :=
@@ -95,18 +77,7 @@ theorem notSecExcl3 (hexcl : NoExcludedSection3 Y) {K : Subgroup Y}
     rw [← Subgroup.map_center_eq e, hZ, Subgroup.map_bot]
   exact notSecExcl3_of_mulEquiv
     (e.trans ((QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot).symm)
-    (hexcl K ⊥ ⊤ (CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hq))
-
-theorem conjNormal_injective {K : Subgroup Y} [K.Normal] (hC : centralizer (K : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hC]
-  intro x hx
-  rw [mem_centralizer_iff]
-  intro y hy
-  have h := congrArg (fun α : MulAut K => ((α ⟨y, hy⟩ : K) : Y)) (MonoidHom.mem_ker.1 hx)
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
-  calc y * x = x * y * x⁻¹ * x := by rw [h]
-    _ = x * y := by group
+    (hexcl K ⊥ ⊤ (Open.IsQuasisimple.of_mulEquiv e.symm hq))
 
 theorem le_of_isPerfect {K : Subgroup Y} [K.Normal] (hC : centralizer (K : Set Y) = ⊥)
     [Group.IsSolvable (Outer K)] (J : Subgroup Y) [Group.IsPerfect J] : J ≤ K := by
@@ -231,9 +202,9 @@ theorem eq_bot [Fact p.Prime] (K1 : StronglyEmbeddedRankTwoKFactNoBM)
   obtain ⟨K, hK⟩ := exists_isComponentOf hcore hpc hY
   have huniq : ∀ K' : Subgroup Y, IsComponentOf K' ⊤ → K' = K :=
     fun K' hK' => eq_of_isComponentOf hp2 hcore S hΓ hNS hK' hK
-  have : K.Normal := normal_of_unique hK huniq
+  have : K.Normal := Generic41Spor.nf5_normal_of_unique hK huniq
   have hZ := center_eq_bot hp hcore hK fun N _ hNp => normal_eq_bot S hΓ hNS hNp
-  obtain ⟨hsimple, hnonab⟩ := simple_of_center_eq_bot hK hZ
+  obtain ⟨hsimple, hnonab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   have hcatK : IsCatalogGroup K := hcat.simple_subgroup K hsimple hnonab
   have hC := centralizer_eq_bot hcore hpc hK huniq hZ
   have : Group.IsSolvable (Outer K) := Sch K hsimple hnonab hcatK
@@ -284,7 +255,7 @@ theorem eq_bot [Fact p.Prime] (K1 : StronglyEmbeddedRankTwoKFactNoBM)
     refine mem_map_of_mem _ ?_
     have hgU : (g : Y) ∈ U := hT ▸ mem_map_of_mem K.subtype hg
     exact (mem_normalizer_iff.mp (hUW hgU) y).mp hy
-  exact (map_eq_bot_iff_of_injective W (conjNormal_injective hC)).mp hW'
+  exact (map_eq_bot_iff_of_injective W (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)).mp hW'
 
 end GL83Generic5AlmostSimple
 

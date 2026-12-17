@@ -89,3 +89,13 @@ theorem card_zpowers_e {v : Multiplicative (Fin 4 → ZMod 3)}
 end Case811L4
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.Case811L4
+
+public theorem vA1_nonconstant :
+    ¬ ∃ s : ZMod 3, Multiplicative.toAdd (vA1 : Multiplicative (Fin 4 → ZMod 3)) = fun _ => s := by
+  decide
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.Case811L4

@@ -66,22 +66,12 @@ private theorem cross_coord_two_three {w : (F × F) × (Fin 4 → K)}
   obtain ⟨b, rfl⟩ := mem_coordPlane.mp hz
   refine ⟨?_, ?_⟩ <;> simp
 
-private theorem cross_hypH2_le :
-    hypH2 E ≤ coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 0 ⊔
-      coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 1 :=
-  le_sup_right.trans (hypH1_sup_hypH2 E).le
-
-private theorem cross_hypH1_le :
-    hypH1 E ≤ coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 0 ⊔
-      coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) 1 :=
-  le_sup_left.trans (hypH1_sup_hypH2 E).le
-
 private theorem cross_polar_hypH2_coordPlane {c : Fin 4} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     {w u : (F × F) × (Fin 4 → K)} (hw : w ∈ hypH2 E)
     (hu : u ∈ coordPlane (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) c) :
     polar (normHypForm E 4) w u = 0 := by
   have hψ := normHypForm_apply_coord E 4
-  obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp (cross_hypH2_le E hw)
+  obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp (d5n_hypH2_le E hw)
   rw [polar_add_left, polar_coordPlane_plane _ hψ (Ne.symm hc0) hy hu,
     polar_coordPlane_plane _ hψ (Ne.symm hc1) hz hu, add_zero]
 
@@ -89,7 +79,7 @@ private theorem cross_swap_apply_of_mem_hypH2 (h34 : 3 ≤ 4) {w : (F × F) × (
     (hw : w ∈ hypH2 E) :
     ((normPerm E h34 (Equiv.swap (2 : Fin 4) 3) : normOmega E 4) :
       ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) w = w := by
-  obtain ⟨h2, h3⟩ := cross_coord_two_three (cross_hypH2_le E hw)
+  obtain ⟨h2, h3⟩ := cross_coord_two_three (d5n_hypH2_le E hw)
   rw [normPerm_apply]
   refine Prod.ext rfl (funext fun j => ?_)
   show w.2 ((Equiv.swap (2 : Fin 4) 3)⁻¹ j) = w.2 j
@@ -171,7 +161,7 @@ theorem commute_crossAnchor_crossPure (hq : 4 ≤ Nat.card F) {G : Type} [Group 
     change PolarNondegOn Q (Submodule.span F {(hypPairH2 E).e, (hypPairH2 E).f})
     exact polarNondegOn_span_pair_of_polar_eq_one (hypPairH2 E).polar_ef
   have hH2U2 : (polarBilin (Q.comp (hypH2 E ⊔ coordPlane ψ 2).subtype)).Nondegenerate :=
-    CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn
+    LieType.SeitzGeneration.nondegenerate_restrict
       (CFSG.LieType.SeitzGeneration.OrthBlk.polarNondegOn_sup hH2poly (hUpoly 2)
         (fun w hw u hu => cross_polar_hypH2_coordPlane E (by decide) (by decide) hw hu))
   have hTriple : (polarBilin (Q.comp
@@ -198,7 +188,7 @@ theorem commute_crossAnchor_crossPure (hq : 4 ≤ Nat.card F) {G : Type} [Group 
     intro g hg
     have hgΩ : g ∈ normOmega E 4 := supportedDerived_le_orthDerived_of_regular hH2U2 hg
     have hle : hypH2 E ⊔ coordPlane ψ 2 ≤ ({0, 1, 2} : Finset (Fin 4)).sup (coordPlane ψ) := by
-      refine sup_le ((cross_hypH2_le E).trans (sup_le ?_ ?_)) ?_
+      refine sup_le ((d5n_hypH2_le E).trans (sup_le ?_ ?_)) ?_
       · exact Finset.le_sup (f := coordPlane ψ) (by decide)
       · exact Finset.le_sup (f := coordPlane ψ) (by decide)
       · exact Finset.le_sup (f := coordPlane ψ) (by decide)
@@ -254,7 +244,7 @@ theorem commute_crossAnchor_crossPure (hq : 4 ≤ Nat.card F) {G : Type} [Group 
     have hxB4 : normOmegaCast E h34 x ∈ normBlock E 4 {0, 1} := by
       refine Subgroup.mem_subgroupOf.mpr ?_
       have hle : crossAnchor E ≤ coordSupport ψ {0, 1} := by
-        refine sup_le_sup_left ((cross_hypH1_le E).trans (sup_le ?_ ?_)) _
+        refine sup_le_sup_left ((d5n_hypH1_le E).trans (sup_le ?_ ?_)) _
         · exact Finset.le_sup (f := coordPlane ψ) (by decide)
         · exact Finset.le_sup (f := coordPlane ψ) (by decide)
       exact supportedDerived_le_supportedDerived_of_le hle (nondegenerate_crossAnchor E)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerF4
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivBasic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -14,31 +15,6 @@ section FullStruct
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W]
   {d : W ≃ₗ[ZMod 2] W}
-
-omit [FiniteDimensional (ZMod 2) W] in
-theorem fix_of_finrank_one {U : Submodule (ZMod 2) W} (hU : Module.finrank (ZMod 2) U = 1)
-    {g : W ≃ₗ[ZMod 2] W} (hg : ∀ u ∈ U, g u ∈ U) : ∀ u ∈ U, g u = u := by
-  have hne : U ≠ ⊥ := by
-    intro h; rw [h] at hU; simp at hU
-  obtain ⟨u₀, hu₀, hu₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hU' := (finrank_eq_one_iff_of_ne_zero' (⟨u₀, hu₀⟩ : U) (by
-    intro h; exact hu₀ne (congrArg Subtype.val h))).1 hU
-  have hZ : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  have hall : ∀ u ∈ U, u = 0 ∨ u = u₀ := by
-    intro u hu
-    obtain ⟨c, hc⟩ := hU' ⟨u, hu⟩
-    have : c • u₀ = u := congrArg Subtype.val hc
-    rcases hZ c with rfl | rfl
-    · left; rw [← this]; simp
-    · right; rw [← this]; simp
-  have hgu₀ : g u₀ = u₀ := by
-    rcases hall _ (hg u₀ hu₀) with h | h
-    · exact absurd (g.injective (by rw [h, map_zero])) hu₀ne
-    · exact h
-  intro u hu
-  rcases hall u hu with rfl | rfl
-  · simp
-  · exact hgu₀
 
 @[expose] noncomputable def resComEquiv (g : W ≃ₗ[ZMod 2] W) (hg : g * d = d * g) :
     comSp d ≃ₗ[ZMod 2] comSp d :=
@@ -96,7 +72,7 @@ theorem PsiHom_comm (hroot : ∀ a : comSp d, (AdjoinRoot.root q4pol) • a = re
   have hc := (isCompl_fixSp_comSp h3).symm
   apply LinearEquiv.ext
   intro v
-  obtain ⟨a, l, rfl⟩ := exists_decomp hc v
+  obtain ⟨a, l, rfl⟩ := exists_decomp_glue hc v
   simp only [mul_apply_eq_comp, map_add]
   have hda : d (a : W) = ((resComSp d a : comSp d) : W) := rfl
   have hdl : d (l : W) = (l : W) := e_fix l.2
@@ -129,7 +105,7 @@ theorem cent_le_PsiHom_range (hroot : ∀ a : comSp d, (AdjoinRoot.root q4pol) �
   refine ⟨hAF, ?_⟩
   apply LinearEquiv.ext
   intro v
-  obtain ⟨a, l, rfl⟩ := exists_decomp hc v
+  obtain ⟨a, l, rfl⟩ := exists_decomp_glue hc v
   rw [map_add, map_add, PsiHom_apply_left, PsiHom_apply_right]
   have hl : h (l : W) = (l : W) := fix_of_finrank_one hfix (fun u hu => cent_fix hhd hu) _ l.2
   rw [hl]
@@ -248,7 +224,7 @@ theorem fullLayer {d : W ≃ₗ[ZMod 2] W} (h3 : d ^ 3 = 1)
     refine ⟨s', ?_⟩
     simp only [MonoidHom.comp_apply, hs', map_commutatorElement]
   ·
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eF
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eF
       (CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple_sl hm2 hcard4)
   ·
     rw [← Nat.card_congr eF.toEquiv]

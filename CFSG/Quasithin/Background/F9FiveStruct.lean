@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F9Five
 public import CFSG.Quasithin.Background.F9Linear
 public import CFSG.Quasithin.Background.F9Dihedral
 public import CFSG.Quasithin.Background.A1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -144,7 +145,7 @@ theorem F95_D_eq (h : HypF91 T V L V₁ Vp H)
   let X : Subgroup G := centralizerMod V₁ H D
   have hVX : V ≤ X := fun v hv =>
     ⟨h.V_le_H hv, h.V_le_normalizer_V₁ hv, fun u hu => by
-      have hc := isElemAbelian_comm h.elemAbelian hv (hDV hu)
+      have hc := StandardType.a8nr_comm_of_mem h.elemAbelian hv (hDV hu)
       have e : v * u * v⁻¹ * u⁻¹ = 1 := by rw [hc]; group
       rw [e]
       exact V₁.one_mem⟩
@@ -165,7 +166,7 @@ theorem F95_D_eq (h : HypF91 T V L V₁ Vp H)
       have h4 := D.mul_mem (hV₁D h1) hz
       rw [← h3] at h4
       exact h4
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hall : ∀ x ∈ V ⊔ Vg, IsPGroup 2 ↥(V ⊔ conjSub x⁻¹ V) := by
     intro x hx
     refine hyp5 x (hIH hx) (lt_of_lt_of_le hlt (le_inf hDV ?_))
@@ -383,9 +384,9 @@ theorem F95_conj_aux (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
       ⁅conjClosure Vp H, conjSub k⁻¹ V⁆ ≤ conjSub k⁻¹ Vp := by
   obtain ⟨hM, hUV, -⟩ := h.F95_2_aux hidx hV
   have hkU : conjSub k⁻¹ (conjClosure Vp H) = conjClosure Vp H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H (H.inv_mem hk))
   have hkV₁ : conjSub k⁻¹ V₁ = V₁ :=
-    F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ (H.inv_mem hk))
   have hc : conjSub k⁻¹ ⁅conjClosure Vp H, V⁆ = ⁅conjClosure Vp H, conjSub k⁻¹ V⁆ := by
     rw [← conjSub_commutator, hkU]
   refine ⟨?_, ?_⟩
@@ -465,7 +466,7 @@ theorem F95_five_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hVpU : Vp ≤ conjClosure Vp H := le_conjClosure Vp H
   have hVpgU : conjSub g⁻¹ Vp ≤ conjClosure Vp H := conjSub_inv_le_U hg hVpU
   have hV₁Vpg : V₁ ≤ conjSub g⁻¹ Vp := by
-    have : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+    have : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
     rw [← this]
     exact conjSub_mono _ h.V₁_le_Vp
   have hV₁U : V₁ ≤ conjClosure Vp H := h.V₁_le_Vp.trans hVpU
@@ -506,7 +507,7 @@ theorem F95_five_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     exact (Subgroup.mem_normalizer_iff.mp (hQn hg) _).mpr hn
   have hVpN : Vp ≤ Subgroup.normalizer (V₁ : Set G) := hVpU.trans (hUH.trans hH)
   have hVpgN : conjSub g⁻¹ Vp ≤ Subgroup.normalizer (V₁ : Set G) := hVpgU.trans (hUH.trans hH)
-  have hV₁g : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+  have hV₁g : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
   obtain ⟨x, hx⟩ : ∃ x : SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁,
       x = toTilde hH ⟨a₀, h.V_le_H ha₀V⟩ := ⟨_, rfl⟩
   obtain ⟨y, hy⟩ : ∃ y : SecQuot (Subgroup.normalizer (V₁ : Set G)) V₁,
@@ -563,9 +564,9 @@ theorem F95_five_core (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hC : Nat.card (F9Lin.commSub x (tildeOf V₁ (conjClosure Vp H))) =
       Nat.card (F9Lin.commSub y (tildeOf V₁ (conjClosure Vp H))) := by
     rw [hR1x, hR1y, tildeOf_conjSub (hH (H.inv_mem hg))]
-    exact (card_conjSub _ _).symm
+    exact (Loc442Q.card_conjSub_eq _ _).symm
   have hS : ∀ a ∈ tildeOf V₁ (conjClosure Vp H), ∀ b ∈ tildeOf V₁ (conjClosure Vp H),
-      a * b = b * a := fun a ha b hb => isElemAbelian_comm h.isElemAbelian_tilde ha hb
+      a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem h.isElemAbelian_tilde ha hb
   have hS2 : ∀ a ∈ tildeOf V₁ (conjClosure Vp H), a * a = 1 := fun a ha => by
     have := isElemAbelian_pow_eq_one h.isElemAbelian_tilde ha
     rwa [pow_two] at this
@@ -627,16 +628,16 @@ theorem le_normalizer_sup_of_comm {Z A B : Subgroup G}
     (hc : ∀ z ∈ Z, ∀ y ∈ B, z * y * z⁻¹ * y⁻¹ ∈ A) :
     Z ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
   intro z hz
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have hle : conjSub z (A ⊔ B) ≤ A ⊔ B := by
-    rw [conjSub_sup, F7.conjSub_eq_of_mem_normalizer (hZA hz)]
+    rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hZA hz)]
     refine sup_le le_sup_left fun e he => ?_
     rw [mem_conjSub] at he
     have h1 : z * (z⁻¹ * e * z) * z⁻¹ * (z⁻¹ * e * z)⁻¹ ∈ A := hc z hz _ he
     have h2 : e = (z * (z⁻¹ * e * z) * z⁻¹ * (z⁻¹ * e * z)⁻¹) * (z⁻¹ * e * z) := by group
     rw [h2]
     exact Subgroup.mul_mem_sup h1 he
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
 
 theorem F95_I_normalizes (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     (hV : ¬ V ≤ pCoreOf 2 H) {g : G} (hg : g ∈ H) :
@@ -759,7 +760,7 @@ theorem F95_UI_eq (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   suffices hwVp : w ∈ Vp by
     rw [← hνw]
     exact (Vp ⊔ conjSub g⁻¹ Vp).mul_mem hν (Subgroup.mem_sup_left hwVp)
-  obtain ⟨k, hk⟩ := F9Dihedral.mem_closure_pair haa hbb hw
+  obtain ⟨k, hk⟩ := exists_zpow_of_mem_closure_pair haa hbb hw
   rcases hk with hk | hk
   ·
     subst hk

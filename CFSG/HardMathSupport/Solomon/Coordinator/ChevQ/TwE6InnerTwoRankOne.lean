@@ -11,10 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem rk1_rootChar_neg {L : Type} [Field L] (b : Fin Tag.E6.rank → Lˣ)
-    (v : Fin Tag.E6.rank → ℤ) : rootChar b (-v) = (rootChar b v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 section Lattice
 
 
@@ -34,7 +30,7 @@ theorem rootChar_eq_one_of_pairRefl_fixed_E6 {L : Type} [Field L] {α β : Fin T
   obtain ⟨δ, -, hδα, hδβ⟩ := exists_root_iform_a2Pair_E6 h
   have hrβ : rootReflection β • δ = δ + β := by
     rw [rootReflection_smul h.isRoot_snd, corootPair, iform_comm β δ, hδβ,
-      iform_self_E6 h.isRoot_snd]
+      fd_iform_self h.isRoot_snd]
     norm_num
   have hrα : rootReflection α • δ = δ :=
     rootReflection_smul_of_iform_eq_zero h.isRoot_fst (by rw [iform_comm]; exact hδα)
@@ -49,7 +45,7 @@ theorem rootChar_eq_one_of_pairRefl_fixed_E6 {L : Type} [Field L] {α β : Fin T
   have e2 := hb β
   have e3 := hb δ
   rw [hα'] at e1
-  rw [hβ', rk1_rootChar_neg, rootChar_add] at e2
+  rw [hβ', E6Three.KSConn.rootChar_neg_aux, rootChar_add] at e2
   rw [hδ', rootChar_add, rootChar_add] at e3
   have hab : rootChar b α * rootChar b β = 1 := by
     have e3' : rootChar b δ * (rootChar b α * rootChar b β) = rootChar b δ * 1 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HaradaE16B
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,15 +14,11 @@ open Subgroup
 
 variable {S : Type*} [Group S]
 
-theorem harE16_mem_map_conj {T : Subgroup S} {t y : S} :
-    y ∈ T.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * y * t ∈ T := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem harE16_map_conj_comm {T : Subgroup S} (hTab : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {t : S} :
     ∀ a ∈ T.map (MulAut.conj t).toMonoidHom, ∀ b ∈ T.map (MulAut.conj t).toMonoidHom,
       a * b = b * a := by
   intro a ha b hb
-  have h1 := hTab _ (harE16_mem_map_conj.mp ha) _ (harE16_mem_map_conj.mp hb)
+  have h1 := hTab _ (mem_map_conj_iff'.mp ha) _ (mem_map_conj_iff'.mp hb)
   calc a * b = t * ((t⁻¹ * a * t) * (t⁻¹ * b * t)) * t⁻¹ := by group
     _ = t * ((t⁻¹ * b * t) * (t⁻¹ * a * t)) * t⁻¹ := by rw [h1]
     _ = b * a := by group
@@ -27,7 +26,7 @@ theorem harE16_map_conj_comm {T : Subgroup S} (hTab : ∀ a ∈ T, ∀ b ∈ T, 
 theorem harE16_map_conj_sq {T : Subgroup S} (hTsq : ∀ a ∈ T, a * a = 1) {t : S} :
     ∀ y ∈ T.map (MulAut.conj t).toMonoidHom, y * y = 1 := by
   intro y hy
-  have h1 := hTsq _ (harE16_mem_map_conj.mp hy)
+  have h1 := hTsq _ (mem_map_conj_iff'.mp hy)
   calc y * y = t * ((t⁻¹ * y * t) * (t⁻¹ * y * t)) * t⁻¹ := by group
     _ = 1 := by rw [h1]; group
 
@@ -50,10 +49,10 @@ theorem harE16_card_inf_conj_le {T U : Subgroup S} (hTab : ∀ a ∈ T, ∀ b �
   constructor
   · intro hn
     apply hle
-    rw [harE16_mem_map_conj]
+    rw [mem_map_conj_iff']
     simpa [mul_assoc] using hn
   · intro hn
-    rw [← heq, harE16_mem_map_conj] at hn
+    rw [← heq, mem_map_conj_iff'] at hn
     simpa [mul_assoc] using hn
 
 theorem harE16_mem_or_mem_conj {T U : Subgroup S} (hS : IsPGroup 2 S)
@@ -65,13 +64,13 @@ theorem harE16_mem_or_mem_conj {T U : Subgroup S} (hS : IsPGroup 2 S)
     (hr2 : r * r = 1) : r ∈ T ∨ r ∈ T.map (MulAut.conj t).toMonoidHom := by
   have hTR : T ≤ normalizer (T : Set S) := le_normalizer
   have hT₁R : T.map (MulAut.conj t).toMonoidHom ≤ normalizer (T : Set S) := fun y hy => by
-    have h1 := (mem_normalizer_iff.mp htN (t⁻¹ * y * t)).mp (hTR (harE16_mem_map_conj.mp hy))
+    have h1 := (mem_normalizer_iff.mp htN (t⁻¹ * y * t)).mp (hTR (mem_map_conj_iff'.mp hy))
     simpa [mul_assoc] using h1
   have hT₁16 : Nat.card (T.map (MulAut.conj t).toMonoidHom) = 16 := by
     rw [card_map_of_injective (MulAut.conj t).injective, hT16]
   have hZ4 := harE16_card_inf_conj_le hTab hT16 hUT hU4 hcent htR
   have hR64 := harE16_card_normalizer_le hS hTab hTsq hT16 hUT hU4 hcent
-  have hKI := harE16_card_mul_card_le hTR hT₁R
+  have hKI := gzNo_card_mul_le hTR hT₁R
   rw [hT16, hT₁16] at hKI
   have hZge : 4 ≤ Nat.card ↥(T ⊓ T.map (MulAut.conj t).toMonoidHom) := by nlinarith
   have hcomm₁ : ∀ y ∈ T.map (MulAut.conj t).toMonoidHom, y ∉ T → ∀ x ∈ T, x * y = y * x →
@@ -116,20 +115,20 @@ theorem harE16_no_normal_e8 {T U : Subgroup S} (hS : IsPGroup 2 S)
     have hcover : ∀ a ∈ A, a ∈ T ∨ a ∈ T.map (MulAut.conj t).toMonoidHom := fun a ha =>
       harE16_mem_or_mem_conj hS hTab hTsq hT16 hUT hU4 hcent htN htR (hAR ha) (hAsq a ha)
     have hAT : A ≤ T := by
-      rcases harE16_le_or_le hcover with hAT | hAT₁
+      rcases le_or_le_of_forall_mem_or hcover with hAT | hAT₁
       · exact hAT
       · intro a ha
         have h1 := hAT₁ (hAn.conj_mem a ha t)
-        rw [harE16_mem_map_conj] at h1
+        rw [mem_map_conj_iff'] at h1
         simpa [mul_assoc] using h1
     have hAZ : A ≤ T ⊓ T.map (MulAut.conj t).toMonoidHom := fun a ha =>
-      mem_inf.mpr ⟨hAT ha, harE16_mem_map_conj.mpr (hAT (by simpa using hAn.conj_mem a ha t⁻¹))⟩
+      mem_inf.mpr ⟨hAT ha, mem_map_conj_iff'.mpr (hAT (by simpa using hAn.conj_mem a ha t⁻¹))⟩
     have h1 := card_le_of_le hAZ
     have h2 := harE16_card_inf_conj_le hTab hT16 hUT hU4 hcent htR
     omega
-  · obtain ⟨a₀, ha₀A, ha₀R⟩ := IsConcreteLE.not_le_iff_exists.mp hAR
+  · obtain ⟨a₀, ha₀A, ha₀R⟩ := not_le_iff_exists_mem_notMem.mp hAR
     have hne : normalizer (T : Set S) ≠ A ⊔ normalizer (T : Set S) := fun h =>
-      ha₀R (h ▸ mem_sup_left ha₀A)
+      ha₀R (h ▸ Subgroup.mem_sup_left ha₀A)
     obtain ⟨g, hg, hgR, hgN⟩ := harE16_exists_mem_normalizer le_sup_right (hS.to_subgroup _) hne
     have : A.Normal := hAn
     obtain ⟨a, haA, r, hrR, rfl⟩ := mem_sup_of_normal_left.mp hg
@@ -147,7 +146,7 @@ theorem harE16_no_normal_e8 {T U : Subgroup S} (hS : IsPGroup 2 S)
       have hcR : a * x * a⁻¹ * x⁻¹ ∈ normalizer (T : Set S) :=
         (normalizer _).mul_mem hxa ((normalizer _).inv_mem (hTR hx))
       have hxT₁ : a * x * a⁻¹ ∈ T.map (MulAut.conj a).toMonoidHom := by
-        rw [harE16_mem_map_conj]
+        rw [mem_map_conj_iff']
         simpa [mul_assoc] using hx
       rcases harE16_mem_or_mem_conj hS hTab hTsq hT16 hUT hU4 hcent haN haR hcR (hAsq _ hcA)
         with hc | hc
@@ -157,12 +156,12 @@ theorem harE16_no_normal_e8 {T U : Subgroup S} (hS : IsPGroup 2 S)
         simpa using T.mul_mem hc hx
       · right
         refine mem_inf.mpr ⟨hx, ?_⟩
-        rw [harE16_mem_map_conj] at hc ⊢
+        rw [mem_map_conj_iff'] at hc ⊢
         have h1 := T.inv_mem (T.mul_mem (T.inv_mem hx) hc)
         convert h1 using 1
         group
     have h2 := harE16_card_inf_conj_le hTab hT16 hUT hU4 hcent haR
-    rcases harE16_le_or_le hcover with h | h
+    rcases le_or_le_of_forall_mem_or hcover with h | h
     · have h1 := card_le_of_le h
       rw [card_map_of_injective (MulAut.conj a⁻¹).injective] at h1
       omega

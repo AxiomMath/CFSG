@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3NCPWideBad
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3NCPBlock
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutWW2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -129,8 +131,8 @@ theorem ncpw_step_four [Finite G] (hstar : StarUnp) {t : G} {L : Subgroup G}
     intro h
     apply hbM
     have h2 : a * b * a = b := by
-      rw [hab, mul_assoc, mul_self_eq_one_of_orderOf ha.1, mul_one]
-    rw [mem_cj_of_mul_self (mul_self_eq_one_of_orderOf ha.1), h2] at h
+      rw [hab, mul_assoc, mul_self_eq_one_of_orderOf_eq_two ha.1, mul_one]
+    rw [mem_cj_of_mul_self (mul_self_eq_one_of_orderOf_eq_two ha.1), h2] at h
     exact h
   obtain ⟨w₁, w₂, _, _, _, _, _, _, Q, _, _, _, _, _, _, _, hQrank⟩ :=
     ncpw_exists_swap_rank_three hSM hMrank hbn
@@ -162,8 +164,8 @@ theorem isComponentIn_of_commute [Finite G] (hstar : StarUnp) {t : G} {L : Subgr
     hPK, h3⟩ := ncpw_exists_swap_rank_three hSK hKrank haKt
   have hw₁w₂_mem : w₁ * w₂ ∈ cj x₀ K := (cj x₀ K).mul_mem hw₁ hw₂
   have hw₁w₂P : w₁ * w₂ ∈ P := P.mul_mem hw₁P hw₂P
-  have hw₁sq : w₁ * w₁ = 1 := mul_self_eq_one_of_orderOf ho₁
-  have hw₂sq : w₂ * w₂ = 1 := mul_self_eq_one_of_orderOf ho₂
+  have hw₁sq : w₁ * w₁ = 1 := mul_self_eq_one_of_orderOf_eq_two ho₁
+  have hw₂sq : w₂ * w₂ = 1 := mul_self_eq_one_of_orderOf_eq_two ho₂
   have hw₁w₂_ne : w₁ * w₂ ≠ 1 := by
     intro h
     apply hne

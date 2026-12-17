@@ -5,6 +5,7 @@ import CFSG.Adapters.LinearSmallCatalog
 import CFSG.Adapters.Certificate43Check
 import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem nonempty_equiv_alt5_of_isLnq {K : Subgroup G} (hK : IsLnq 2 2 2 K) :
     Nonempty (K ≃* alternatingGroup (Fin 5)) := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   obtain ⟨-, F, hF, hFin, hcard, ⟨e⟩⟩ := hK
   let _ := hF
   let _ := hFin

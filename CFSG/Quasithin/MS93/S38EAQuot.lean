@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S38ESecMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,7 +22,7 @@ theorem aI_inf_le [Finite Y] {E : Subgroup (MulAut Y)} {A A' B : Subgroup Y} (hA
     exact ⟨fun ⟨hw, h⟩ => ⟨hw, fun e he => (h e he).2⟩,
       fun ⟨hw, h⟩ => ⟨hw, fun e he => ⟨A.mul_mem (hA e he w hw) (A.inv_mem hw), h e he⟩⟩⟩
   rw [aI, aI, h1, ← fixRel_inf hAA', Subgroup.inf_relIndex_right]
-  exact Subgroup.relIndex_le_of_le_right hAA' (relIndex_ne_zero' _ _)
+  exact Subgroup.relIndex_le_of_le_right hAA' (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
 
 theorem aI_comap {Y' : Type*} [CommGroup Y'] (φ : Y →* Y') (hφ : Function.Surjective φ)
     {E : Subgroup (MulAut Y)} {E' : Subgroup (MulAut Y')}

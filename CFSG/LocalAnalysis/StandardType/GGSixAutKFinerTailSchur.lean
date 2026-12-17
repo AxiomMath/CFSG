@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerOrbit
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -51,19 +52,15 @@ end Transfer
 
 section Schur
 
-theorem ggAKFT_card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem ggAltFiveCentreInput_holds : GGAltFiveCentreInput := by
   intro L _ _ hL he h5
   obtain ⟨e⟩ := he
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := alternatingGroup (Fin 5)) 5
-    (by rw [ggAKFT_card_alternatingGroup_five]; norm_num)
+    (by rw [card_alternatingGroup_fin_five]; norm_num)
   have hu : orderOf (e.symm a) = 5 := by rw [MulEquiv.orderOf_eq, ha]
   have hidx := ggAKFT_index_mul_orderOf (e.symm a)
-  rw [hu, Nat.card_congr e.toEquiv, ggAKFT_card_alternatingGroup_five] at hidx
+  rw [hu, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hidx
   have hidx12 : ((Subgroup.zpowers (e.symm a)).comap
       (QuotientGroup.mk' (Subgroup.center L))).index = 12 := by omega
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center L) 5 h5

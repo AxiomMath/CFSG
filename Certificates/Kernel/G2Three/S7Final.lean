@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.G2Three.S7Checks
 public import Certificates.Kernel.G2Three.RowsFinal
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -13,20 +16,6 @@ open CFSG.KC.G2Three CFSG.RankThree.PartTwo.Census.Carrier.G2Three Certificates.
 theorem pkm {a b : List ℕ} (ha : canon14 a = true) (hb : canon14 b = true) :
     pk (mul14 a b) = MUL (pk a) (pk b) :=
   (mulE consts_ok ⟨ha, rfl⟩ ⟨hb, rfl⟩).2
-
-theorem any_congr' {α : Type} {L : List α} {p q : α → Bool} (h : ∀ c ∈ L, p c = q c) :
-    L.any p = L.any q := by
-  induction L with
-  | nil => rfl
-  | cons c L ih =>
-    rw [List.any_cons, List.any_cons, h c (by simp), ih fun c' hc' => h c' (by simp [hc'])]
-
-theorem all_congr' {α : Type} {L : List α} {p q : α → Bool} (h : ∀ c ∈ L, p c = q c) :
-    L.all p = L.all q := by
-  induction L with
-  | nil => rfl
-  | cons c L ih =>
-    rw [List.all_cons, List.all_cons, h c (by simp), ih fun c' hc' => h c' (by simp [hc'])]
 
 theorem gC_ok (k : ℕ) :
     canon14 (gensC.getD k one14) = true ∧ pk (gensC.getD k one14) = s7Gen GA k := by
@@ -88,7 +77,7 @@ theorem conjInC_pk {sp : List (List ℕ)} {g x : List ℕ} (hsp : ∀ c ∈ sp, 
     (hg : canon14 g = true) (hx : canon14 x = true) :
     conjInC sp g x = conjInK (sp.map pk) (pk g) (pk x) := by
   simp only [conjInC, conjInK, List.any_map]
-  refine any_congr' fun q hq => ?_
+  refine KTabPack.any_congr_mem fun q hq => ?_
   rw [Function.comp_apply, beq_pk (canon14_mul14 _ _) (canon14_mul14 _ _), pkm hg hx,
     pkm (hsp q hq) hg]
 
@@ -162,9 +151,9 @@ theorem classStepC_pk {i j u : List ℕ} (hi : canon14 i = true) (hj : canon14 j
             conjInK (spanK (pk (mul14 (mul14 (wordC xw) i) (wordInvC xw)))
               (pk (mul14 (mul14 (wordC xw) j) (wordInvC xw)))) (MUL A B) (pk j)) := by
     rw [← spanC_map hi hj, List.any_map]
-    refine any_congr' fun a ha => ?_
+    refine KTabPack.any_congr_mem fun a ha => ?_
     rw [Function.comp_apply, ← spanC_map hi' hj', List.any_map]
-    refine any_congr' fun b hb => ?_
+    refine KTabPack.any_congr_mem fun b hb => ?_
     have ha' := spanC_canon hi hj a ha
     have hb' := spanC_canon hi' hj' b hb
     rw [Function.comp_apply, normVC_pk hz hw ha', normVC_pk hz hw hb',
@@ -182,15 +171,15 @@ theorem classCheckC_pk {i j : List ℕ} (hi : canon14 i = true) (hj : canon14 j 
       (X.map fun w => (s7Word GA w, s7WordInv GA w)) := by
   unfold classCheckC classCheckK
   simp only [List.all_map, List.any_map, Function.comp_def]
-  refine all_congr' fun u hu => ?_
-  rw [ord4C_pk (hS u hu), any_congr' fun xw _ => classStepC_pk hi hj (hS u hu) xw]
+  refine all_eq_of fun u hu => ?_
+  rw [ord4C_pk (hS u hu), KTabPack.any_congr_mem fun xw _ => classStepC_pk hi hj (hS u hu) xw]
 
 theorem normAllC_pk {i j : List ℕ} (hi : canon14 i = true) (hj : canon14 j = true)
     {C : List (List ℕ)} (hC : ∀ c ∈ C, canon14 c = true) :
     normAllC i j C = (C.map pk).all (normK (pk i) (pk j)) := by
   unfold normAllC
   rw [List.all_map]
-  exact all_congr' fun c hc => normC_pk hi hj (hC c hc)
+  exact all_eq_of fun c hc => normC_pk hi hj (hC c hc)
 
 theorem q8InCheckC_pk {L : List (List ℕ)} (hL : ∀ c ∈ L, canon14 c = true) {i₁ j₁ i₂ j₂ : List ℕ}
     (hi₁ : canon14 i₁ = true) (hj₁ : canon14 j₁ = true) (hi₂ : canon14 i₂ = true)
@@ -202,8 +191,8 @@ theorem q8InCheckC_pk {L : List (List ℕ)} (hL : ∀ c ∈ L, canon14 c = true)
   have hF' : ∀ c ∈ L.filter ord4C, canon14 c = true := fun c hc => hL c (List.mem_filter.1 hc).1
   unfold q8InCheckC q8InK
   simp only [hF, List.map_map, List.all_map, Function.comp_def]
-  refine all_congr' fun a ha => ?_
-  refine all_congr' fun b hb => ?_
+  refine all_eq_of fun a ha => ?_
+  refine all_eq_of fun b hb => ?_
   have ha' := hF' a ha
   have hb' := hF' b hb
   simp only [sq14]

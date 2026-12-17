@@ -181,7 +181,7 @@ theorem i294CrossThreeRankThreeOn_tits :
   have hd' : d = .tits := hdT
   subst hd'
   obtain ⟨e0⟩ := he
-  have hR := CFSG.HardMathSupport.Timmesfeld.DefChar.lot_reeTitsModel_tits_of_index hv e0
+  have hR := HardMathSupport.Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv e0
   obtain ⟨e'⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv L 2 1 hR
   have hord : Nat.card L = 17971200 := by
     rw [Nat.card_congr e'.toEquiv]

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Main1
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qv
 import CFSG.Quasithin.Background.E3Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,24 +33,5 @@ theorem uc22p22ta_card_le {M V : Subgroup G} {k : ℕ} (h : MBarGT M ⊥ V k) : 
   · push Not at hex
     have h3 := h.2 (fun m hm h2 => by_contra fun h1 => hex m hm h1 h2)
     rwa [Subgroup.card_bot, mul_one] at h3
-
-theorem uc22p22ta_isSylowIn (D : Data G) {X : Subgroup G} (h : D.T ≤ X) : IsSylowIn 2 D.T X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨h, D.sylowM.isPGroup, fun hdvd => ?_⟩
-  have h1 := (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowG).2.2
-  rw [Subgroup.relIndex_top_right] at h1
-  exact h1 (hdvd.trans (Subgroup.relIndex_dvd_index_of_le h))
-
-omit [Finite G] in
-theorem uc22p22ta_wClos_le (V : Subgroup G) (i : ℕ) (T : Subgroup G) : CFSG.Quasithin.E3.wClos V i T ≤ T :=
-  iSup₂_le fun _ hA => hA.1
-
-omit [Finite G] in
-theorem uc22p22ta_mem_normalizer_center {W : Subgroup G} {x : G} (hx : x ∈ normalizer (W : Set G)) :
-    x ∈ normalizer ((W ⊓ centralizer (W : Set G) : Subgroup G) : Set G) := by
-  have hc := uc22p22q_mem_normalizer_centralizer hx
-  rw [mem_normalizer_iff]
-  intro h
-  exact and_congr (mem_normalizer_iff.1 hx h) (mem_normalizer_iff.1 hc h)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

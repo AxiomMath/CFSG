@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactL34Cent
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsOddAm
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -71,7 +73,7 @@ theorem card_le_of_mulAut (hk : Nat.card k = 4) {A : Subgroup (MulAut (projectiv
       have := congrArg SemidirectProduct.left hx2
       rwa [SemidirectProduct.mul_left, hxr, map_one, MulAut.one_apply,
         SemidirectProduct.one_left] at this
-    have h3 := LinearThreeFourOuter.units_pow_three hk (Ψ α).left
+    have h3 := units_pow_three_of_card_four hk (Ψ α).left
     have hl1 : (Ψ α).left = 1 := by
       calc (Ψ α).left = (Ψ α).left ^ 3 * ((Ψ α).left * (Ψ α).left)⁻¹ := by group
         _ = 1 := by rw [h3, hl]; group
@@ -123,7 +125,7 @@ theorem card_le_of_mulAut (hk : Nat.card k = 4) {A : Subgroup (MulAut (projectiv
       simp only [MulEquiv.coe_toMonoidHom]
       have htx : t x = x := by
         apply hinj
-        rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hc t ht _ hx.1]
+        rw [← Fischer.mul_conj_mul_inv, hc t ht _ hx.1]
         group
       rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self, htx]
   by_cases hF : ∃ s ∈ A, ψ s = (Multiplicative.ofAdd 1, 1)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelProofFork
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.StandardType
 open Module CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem zmod_three_cases' : ∀ z : ZMod 3, z = 0 ∨ z = 1 ∨ z = 2 := by
-  decide
-
-private theorem zmod_three_two_ne_zero' : (2 : ZMod 3) ≠ 0 := by decide
-
-private theorem zmod_three_two_ne_one' : (2 : ZMod 3) ≠ 1 := by decide
 
 variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G} {V : Type*}
   [AddCommGroup V] [Module (ZMod p) V]
@@ -62,14 +57,14 @@ theorem ggFork_cross_mem_of_p_three (hp3 : p = 3) (hNT : GGNoTransvection p Bs)
   subst hp3
   have hp2 : (3 : ℕ) ≠ 2 := by decide
   obtain ⟨h0, h1⟩ := ggFork_cross_iff hp2 hNT ι hF hφ hφa hlin hlina
-  rcases zmod_three_cases' (αa (h b)) with hu | hu | hu
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (αa (h b)) with hu | hu | hu
   · exact Or.inl hu
   · exact Or.inr hu
   · exfalso
     have hv : α b ha = 2 := by
-      rcases zmod_three_cases' (α b ha) with hv | hv | hv
-      · exact absurd (h0.mpr hv) (hu ▸ zmod_three_two_ne_zero')
-      · exact absurd (h1.mpr hv) (hu ▸ zmod_three_two_ne_one')
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (α b ha) with hv | hv | hv
+      · exact absurd (h0.mpr hv) (hu ▸ two_ne_zero_z3)
+      · exact absurd (h1.mpr hv) (hu ▸ zmod3_two_ne_one)
       · exact hv
     exact ggFork_not_two_two hp2 hNT ι hF hφ hφa hlin hlina hind hspan hu hv
 

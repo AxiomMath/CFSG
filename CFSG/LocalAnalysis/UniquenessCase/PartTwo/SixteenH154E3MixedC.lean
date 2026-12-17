@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Cond
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,39 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_mixed_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-private theorem s16h_mixed_card_preTil_bot {V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (S : Subgroup (Vtil ⊥ V hV)) :
-    Nat.card ↥(preTil ⊥ V hV S) = Nat.card ↥S := by
-  unfold preTil
-  rw [Subgroup.card_map_of_injective (f := valHom V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (fun x y h => IntMod.val_injective h)]
-  rw [← Subgroup.card_map_of_injective (f := mkTil ⊥ V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (s16h_mixed_mkTil_bot_injective hV),
-    Subgroup.map_comap_eq_self_of_surjective (mkTil_surjective ⊥ V hV) S]
-
-omit [Finite G] in
-private theorem s16h_mixed_comm_of_mem_cElt_bot {M : Subgroup G} {v m : G}
-    (hm : m ∈ F11.CElt M ⊥ v) : m * v = v * m := by
-  have h1 : m * v * m⁻¹ * v⁻¹ = 1 := Subgroup.mem_bot.1 hm.2.2
-  refine mul_inv_eq_one.mp ?_
-  rw [mul_inv_rev]
-  simpa only [mul_assoc] using h1
 
 private theorem s16h_mixed_eq_of_ne_one_of_card_le_two {H : Subgroup G}
     (hcard : Nat.card ↥H ≤ 2) {z w : G} (hz : z ∈ H) (hz1 : z ≠ 1) (hw : w ∈ H)
@@ -85,55 +56,6 @@ private theorem s16h_mixed_map_conj_le_centralizer {B A : Subgroup G} {g : G}
     _ = g * a * (b * g⁻¹) := by group
     _ = g * a * (g⁻¹ * b) := by rw [h2]
     _ = (g * a * g⁻¹) * b := by group
-
-private theorem s16h_mixed_card_map_mul_card_inf_ker_cond {H N : Type*} [Group H] [Group N]
-    (f : H →* N) (E : Subgroup H) :
-    Nat.card ↥(E.map f) * Nat.card ↥(E ⊓ f.ker) = Nat.card ↥E := by
-  have h1 : Nat.card ↥(f.ker.subgroupOf E) * Nat.card ↥(E.map f) = Nat.card ↥E := by
-    have h := Subgroup.card_ker_mul_card_range (f.domRestrict E)
-    rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range] at h
-    exact h
-  have h2 : Nat.card ↥(f.ker.subgroupOf E) = Nat.card ↥(E ⊓ f.ker) := by
-    rw [← Subgroup.inf_subgroupOf_left (H := f.ker) (K := E)]
-    exact Nat.card_congr
-      (Subgroup.subgroupOfEquivOfLe (inf_le_left : E ⊓ f.ker ≤ E)).toEquiv
-  rw [h2, mul_comm] at h1
-  exact h1
-
-omit [Finite G] in
-private theorem s16h_mixed_card_inf_preBarSub_eq {M V₀ V E : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hEM : E ≤ M) (hEs : E ≤ stabTil V₀ V) (Xbar : Subgroup (MulAut (Vtil V₀ V hV))) :
-    Nat.card ↥(E ⊓ preBarSub M V₀ V hV Xbar) =
-      Nat.card ↥(barSub V₀ V hV E ⊓ Xbar) *
-        Nat.card ↥((E.subgroupOf (stabTil V₀ V)) ⊓ (actTil V₀ V hV).ker) := by
-  have h1 := s16h_mixed_card_map_mul_card_inf_ker_cond (actTil V₀ V hV)
-    ((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV))
-  rw [Subgroup.map_inf_comap] at h1
-  have hker : ((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV)) ⊓
-      (actTil V₀ V hV).ker = (E.subgroupOf (stabTil V₀ V)) ⊓ (actTil V₀ V hV).ker := by
-    rw [inf_assoc, inf_eq_right.2 (Subgroup.ker_le_comap (actTil V₀ V hV) Xbar)]
-  rw [hker] at h1
-  have hpre : E ⊓ preBarSub M V₀ V hV Xbar
-      = ((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV)).map
-          (stabTil V₀ V).subtype := by
-    unfold preBarSub
-    rw [← inf_assoc, inf_eq_left.2 hEM]
-    rw [Subgroup.map_inf _ _ (stabTil V₀ V).subtype (Subgroup.subtype_injective _)]
-    rw [Subgroup.map_subgroupOf_eq_of_le hEs]
-  have hcard4 : Nat.card ↥(E ⊓ preBarSub M V₀ V hV Xbar)
-      = Nat.card ↥((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV)) := by
-    rw [hpre, Subgroup.card_map_of_injective (f := (stabTil V₀ V).subtype)
-      (K := (E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV))
-      (Subgroup.subtype_injective _)]
-  rw [hcard4]
-  exact h1.symm
-
-private theorem s16h_mixed_conj_mem_centSub {W : Type*} [CommGroup W] {U : Subgroup W}
-    {g φ : MulAut W} (_hg : ∀ u ∈ U, g u ∈ U) (hg' : ∀ u ∈ U, g⁻¹ u ∈ U)
-    (hφ : φ ∈ centSub U) : g * φ * g⁻¹ ∈ centSub U := by
-  intro u hu
-  rw [MulAut.mul_apply, MulAut.mul_apply, hφ (g⁻¹ u) (hg' u hu)]
-  exact g.apply_symm_apply u
 
 private theorem s16h_mixed_E_fixes_Z₂ {M Z₁ Z₂ : Subgroup G}
     (hperm : ∀ m ∈ M, (Z₁.map (MulAut.conj m).toMonoidHom = Z₁ ∧
@@ -201,7 +123,7 @@ private theorem s16h_mixed_exists_P (D : Data G) {V L : Subgroup G} (h : Setting
   let K : Subgroup (↥(stabTil ⊥ V)) :=
     (E.subgroupOf (stabTil ⊥ V)) ⊓ (actTil ⊥ V hV).ker
   have hKer1 : Nat.card ↥(barSub ⊥ V hV E) * Nat.card ↥K = Nat.card ↥E := by
-    have hh := s16h_mixed_card_map_mul_card_inf_ker_cond (actTil ⊥ V hV)
+    have hh := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (actTil ⊥ V hV)
       (E.subgroupOf (stabTil ⊥ V))
     have hcardE : Nat.card ↥(E.subgroupOf (stabTil ⊥ V)) = Nat.card ↥E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEs).toEquiv
@@ -209,7 +131,7 @@ private theorem s16h_mixed_exists_P (D : Data G) {V L : Subgroup G} (h : Setting
     exact hh
   have hKer2 : Nat.card ↥(E ⊓ X) =
       Nat.card ↥(barSub ⊥ V hV E ⊓ centSub Ū) * Nat.card ↥K :=
-    s16h_mixed_card_inf_preBarSub_eq hV hEM hEs (centSub Ū)
+    s16h_card_inf_preBarSub_eq hV hEM hEs (centSub Ū)
   have hEq : q ^ 2 * Nat.card ↥(barSub ⊥ V hV E ⊓ centSub Ū) =
       Nat.card ↥(barSub ⊥ V hV E) := by
     apply Nat.mul_right_cancel (card_subgroup_pos K)
@@ -270,7 +192,7 @@ private theorem s16h_mixed_exists_P (D : Data G) {V L : Subgroup G} (h : Setting
         Subtype.ext (by simp [x'])
       rw [heq]
       simp only [map_mul, map_inv]
-      exact s16h_mixed_conj_mem_centSub hstabg' hstabgi' haC
+      exact s16h_conj_mem_centSub hstabg' hstabgi' haC
     exact s16h_preBarSub_le_cElt_of_le_centSub hV le_rfl hu
       ((mem_preBarSub D.M ⊥ V hV (centSub Ū)).2 ⟨hx'M, hx'stab, hx'C⟩)
   have hx''CE : x'' ∈ F11.CElt D.M ⊥ u := by
@@ -333,7 +255,7 @@ private theorem s16h_mixed_exists_P (D : Data G) {V L : Subgroup G} (h : Setting
   refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
   rw [Set.mem_singleton_iff] at hy
   rw [hy]
-  have hpu : p * u = u * p := s16h_mixed_comm_of_mem_cElt_bot (hPle hp)
+  have hpu : p * u = u * p := s16h_comm_of_mem_cElt_bot (hPle hp)
   have hpz : z * p = p * z := (Subgroup.mem_centralizer_iff.1 (hPcentZ hp)) z hz
   calc (u * z) * p = u * (z * p) := by group
     _ = u * (p * z) := by rw [hpz]
@@ -373,7 +295,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
     rw [hv1eq, ← sup_assoc, sup_eq_left.2 hZ₁le]
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
   let Ū : Subgroup (Vtil ⊥ V hV) := wTil ⊥ V hV L
   let X : Subgroup G := preBarSub D.M ⊥ V hV (centSub Ū)
   have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 hs.le hqodd hEM hE
@@ -388,7 +310,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
     have h1 : Nat.card ↥Z₂ = Nat.card ↥Z₁ :=
       Subgroup.card_map_of_injective (MulAut.conj x).injective
     have h2 : Z₁ = preTil ⊥ V hV (commSub ⊤ (lBar ⊥ V hV L) ⊓
-        fixV (lBar ⊥ V hV L)) := s16h_wSub_inf_centralizer_eq_preTil D h
+        fixV (lBar ⊥ V hV L)) := s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
     rw [h1, h2, s16h_mixed_card_preTil_bot hV]
     exact hZ2
   have hEfixZ₂ : ∀ e ∈ E, Z₂.map (MulAut.conj e).toMonoidHom = Z₂ :=
@@ -420,11 +342,11 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
       have hh := s16c34_preBarSub_le_cElt_v1 D h.hyp151 (c := 1) D.M.one_mem (hZ₂v1 hz)
       rw [conjSubgroup_one] at hh
       exact hh (hLpre hl)
-    exact s16h_mixed_comm_of_mem_cElt_bot hce
+    exact s16h_comm_of_mem_cElt_bot hce
   intro w hw hw1
   rw [hsupw] at hw
   have : IsMulCommutative ↥V := hV.1
-  have hZ₂V : Z₂ ≤ V := hZ₂v1.trans (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+  have hZ₂V : Z₂ ≤ V := hZ₂v1.trans (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hwV : w ∈ V := (sup_le (preTil_le ⊥ V hV _) hZ₂V) hw
   have hWV : wSub ⊥ V hV L ≤ V := preTil_le ⊥ V hV _
   have hwH : (⟨w, hwV⟩ : ↥V) ∈
@@ -447,7 +369,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
       have heE : e ∈ E := (Subgroup.mem_inf.1 he).1
       have heX : e ∈ X := (Subgroup.mem_inf.1 he).2
       have heu : e * u = u * e :=
-        s16h_mixed_comm_of_mem_cElt_bot
+        s16h_comm_of_mem_cElt_bot
           (s16h_preBarSub_le_cElt_of_le_centSub hV le_rfl hu heX)
       have hez : e * z = z * e := hEcentZ₂ e heE z hz
       refine ⟨(inf_le_left.trans hEM) he, ?_⟩
@@ -459,7 +381,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
         _ = (u * e) * z := by group
         _ = (e * u) * z := by rw [heu]
         _ = e * (u * z) := by group
-    exact s16c34_uniqueMax_of_noncyclic D h61 hq
+    exact c23_uniqueMax_of_noncyclic D h61 hq
       (IsElemAbelian.isPGroup (hE.mono inf_le_left)) hnc hle inf_le_left
   · have hsmall : Nat.card ↥(E ⊓ X) < q ^ 2 := not_le.1 hbig
     by_cases hz1 : z = 1
@@ -477,7 +399,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
           rw [Set.mem_singleton_iff] at hy
           rw [hy, hw_eq, hu1, one_mul]
           exact (hEcentZ₂ e he z hz).symm
-        exact s16c34_uniqueMax_of_noncyclic D h61 hq (IsElemAbelian.isPGroup hE) hEnc hle
+        exact c23_uniqueMax_of_noncyclic D h61 hq (IsElemAbelian.isPGroup hE) hEnc hle
           inf_le_left
       · have hEab' : IsElemAbelian q (E ⊓ X) := hE.mono inf_le_left
         obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := q)).1 hEab'.isPGroup
@@ -504,7 +426,7 @@ theorem s16h_uniqueMax_of_fix_two_mixed (D : Data G) (h61 : UC6.R6_1 D) (h127 : 
         obtain ⟨P, hPab, hPge, hPle⟩ :=
           s16h_mixed_exists_P D h hq hs hFix hEM hE hEcard hcardEq hEZ hLZ hu hu1 hz
         rw [hw_eq]
-        exact s16c34_uniqueMax_of_noncyclic D h61 hq (IsElemAbelian.isPGroup hPab)
+        exact c23_uniqueMax_of_noncyclic D h61 hq (IsElemAbelian.isPGroup hPab)
           (s16c7_not_isCyclic_of_elemAbelian hpp.1 hPab hPge) hPle inf_le_left
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

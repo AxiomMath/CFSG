@@ -50,13 +50,13 @@ theorem scalar_mem_symplecticGroup_iff (hn : 1 ≤ n) (c : K) :
 noncomputable def upperUnipotent {B : Matrix (Fin n) (Fin n) K} (hB : Bᵀ = B) :
     TauCeti.GLSymplectic (Fin n) K :=
   ⟨TauCeti.GLSymplectic.ofSymplecticGroup (Fin n) K
-    ⟨fromBlocks 1 B 0 1, SymplecticGroup.fromBlocks_upper_mem hB⟩,
+    ⟨fromBlocks 1 B 0 1, SymplecticGroup.fromBlocks_upper_mem_iff.mpr hB⟩,
     TauCeti.GLSymplectic.ofSymplecticGroup_mem _ _ _⟩
 
 noncomputable def lowerUnipotent {C : Matrix (Fin n) (Fin n) K} (hC : Cᵀ = C) :
     TauCeti.GLSymplectic (Fin n) K :=
   ⟨TauCeti.GLSymplectic.ofSymplecticGroup (Fin n) K
-    ⟨fromBlocks 1 0 C 1, SymplecticGroup.fromBlocks_lower_mem hC⟩,
+    ⟨fromBlocks 1 0 C 1, SymplecticGroup.fromBlocks_lower_mem_iff.mpr hC⟩,
     TauCeti.GLSymplectic.ofSymplecticGroup_mem _ _ _⟩
 
 @[simp] theorem coe_upperUnipotent {B : Matrix (Fin n) (Fin n) K} (hB : Bᵀ = B) :
@@ -206,3 +206,92 @@ theorem statedScalars_subgroupOf_statedSp :
   simp [Subgroup.mem_subgroupOf]
 
 end CFSG.ClassicalGroups.Symplectic
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.P3.Field
+open Matrix
+open CFSG.Open
+variable {K : Type} [Field K]
+
+public theorem det_of_mem_statedSp_two {A : GL (Fin 2 ⊕ Fin 2) K} (hA : A ∈ StatedSp 2 K) :
+    (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).det = 1 :=
+  SymplecticGroup.det_eq_one (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
+    ((CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := K)).le hA))
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.P3.Field
+
+namespace CFSG.AGLEmbeddingD2.SquareSymplectic
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.AGLEmbedding
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs273d.statedScalars_subgroupOf_sp [CharP F 2] (hn : 1 ≤ n) :
+    (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  rw [Subgroup.mem_subgroupOf] at hx
+  obtain ⟨c, hc⟩ := hx
+  have hmem : (c : F) ^ 2 = 1 := by
+    have h := x.2
+    rw [← hc, CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic,
+      TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup, Matrix.GeneralLinearGroup.coe_scalar,
+      CFSG.ClassicalGroups.Symplectic.scalar_mem_symplecticGroup_iff hn] at h
+    exact h
+  have hc1 : (c : F) = 1 := by
+    have h := sub_pow_char (p := 2) (c : F) 1
+    rw [hmem, one_pow, sub_self] at h
+    exact sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h)
+  rw [Subgroup.mem_bot]
+  apply Subtype.ext
+  rw [OneMemClass.coe_one, ← hc, show c = 1 from Units.ext hc1, map_one]
+
+end CFSG.AGLEmbeddingD2.SquareSymplectic
+
+namespace CFSG.GH74.Generic
+open CFSG
+open CFSG.GH74
+open CFSG.Assembly.LowTwoRank
+open CFSG.LinearGroups
+open Matrix
+open Subgroup
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem statedSp_gram {n : ℕ} (x : StatedSp n F) :
+    ((x : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ *
+        fromBlocks 0 1 (-1) 0 *
+        ((x : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
+      fromBlocks 0 1 (-1) 0 := by
+  have hx : (x : GL (Fin n ⊕ Fin n) F) ∈ TauCeti.GLSymplectic (Fin n) F := by
+    rw [← CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic]
+    exact x.2
+  exact (CFSG.ClassicalGroups.Symplectic.blueprintGram_iff_mem_symplecticGroup _).2
+    (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.1 hx)
+
+end CFSG.GH74.Generic
+
+namespace CFSG.ClassicalInvolution.Models.SymplecticPairs
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open scoped MatrixGroups commutatorElement
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp {g : StatedSp n K} (hg : g ∈ Subgroup.center (StatedSp n K)) :
+    ∃ c : Kˣ, (g : GL (Fin n ⊕ Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n ⊕ Fin n) c := by
+  have hsp := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := n) (K := K)
+  have hmem : (⟨(g : GL (Fin n ⊕ Fin n) K), by rw [← hsp]; exact g.2⟩ :
+      TauCeti.GLSymplectic (Fin n) K) ∈ Subgroup.center (TauCeti.GLSymplectic (Fin n) K) := by
+    rw [Subgroup.mem_center_iff]
+    intro h
+    have h' : (h : GL (Fin n ⊕ Fin n) K) ∈ StatedSp n K := by rw [hsp]; exact h.2
+    have := Subgroup.mem_center_iff.1 hg ⟨h, h'⟩
+    apply Subtype.ext
+    have h3 := congrArg Subtype.val this
+    simpa using h3
+  rw [CFSG.ClassicalGroups.Symplectic.center_GLSymplectic_eq, Subgroup.mem_subgroupOf] at hmem
+  obtain ⟨c, hc⟩ := hmem
+  exact ⟨c, hc.symm⟩
+
+end CFSG.ClassicalInvolution.Models.SymplecticPairs

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsLagrangian
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 
 public section
 
@@ -59,17 +61,10 @@ section Coordinate
 
 variable {K : Type} [Field K] [Finite K] {f n : ℕ}
 
-theorem one_le_of_card_eq_two_pow' (hK : Nat.card K = 2 ^ f) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with rfl | h
-  · have := Finite.one_lt_card (α := K)
-    rw [hK, pow_zero] at this
-    omega
-  · exact h
-
 theorem swapPairExclusion_coordinatePlus_of_one_le (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n) :
     SwapPairExclusion (matrixProjectiveDerived (coordinateQuadPlus n K)) := by
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hK
-  have hf : 1 ≤ f := one_le_of_card_eq_two_pow' hK
+  have hf : 1 ≤ f := one_le_of_card_field hK
   have hreg := regular_coordinateQuadPlus n K (by omega)
   have hE := commutator_coordinateQuadPlus n K (by omega)
   have htop : matrixProjectiveImage (coordinateQuadPlus n K) = ⊤ :=
@@ -87,7 +82,7 @@ theorem swapPairExclusion_coordinateMinus_of_one_le (hK : Nat.card K = 2 ^ f) (h
     (h1 : 1 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     SwapPairExclusion (matrixProjectiveDerived (coordinateQuadMinus n K h1 b c)) := by
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hK
-  have hf : 1 ≤ f := one_le_of_card_eq_two_pow' hK
+  have hf : 1 ≤ f := one_le_of_card_field hK
   have hreg := regular_coordinateQuadMinus n K b c (by omega) hirr
   have hE := commutator_coordinateQuadMinus n K b c (by omega) hirr
   have htop : matrixProjectiveImage (coordinateQuadMinus n K h1 b c) = ⊤ :=

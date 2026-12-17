@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.HomocyclicSubgroup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.FrattiniAutomorphismKernel
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,12 +33,6 @@ theorem mulAutPuncturedPerm_injective : Function.Injective (mulAutPuncturedPerm 
   · rw [hw, map_one, map_one]
   · have h := congrArg Subtype.val (Equiv.ext_iff.mp hfg ⟨w, hw⟩)
     rwa [mulAutPuncturedPerm_apply, mulAutPuncturedPerm_apply] at h
-
-theorem card_punctured [Finite V] : Nat.card {v : V // v ≠ 1} = Nat.card V - 1 := by
-  classical
-  have := Fintype.ofFinite V
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
-    Fintype.card_subtype_eq]
 
 end Punctured
 

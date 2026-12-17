@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCarmichael
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.Clique
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -70,10 +71,10 @@ theorem exists_clique_three_of_aalt (hD : OrderThreeClass D) {p q : J} (hp : D p
     · exact absurd rfl hab
     · exact hpra
     · exact hprb
-    · exact sq_comm_eq_one hpra
+    · exact sq_swap_eq_one hpra
     · exact absurd rfl hab
-    · exact sq_comm_eq_one hrbra
-    · exact sq_comm_eq_one hprb
+    · exact sq_swap_eq_one hrbra
+    · exact sq_swap_eq_one hprb
     · exact hrbra
     · exact absurd rfl hab
 

@@ -18,6 +18,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -319,11 +320,11 @@ public theorem theorem_12_11_source_leaf
         have hcopLocal :=
           (section16MFSubgroup_subgroupOf_isHall hK).card_coprime_index
         have hcardK : Nat.card (K.subgroupOf M) = Nat.card K :=
-          natCard_subgroupOf_eq K M hcompK.1
+          rankThree_card_subgroupOf_eq K M hcompK.1
         have hcardE :
             Nat.card ((M ⊓ L : Subgroup G).subgroupOf M) =
               Nat.card (M ⊓ L : Subgroup G) :=
-          natCard_subgroupOf_eq (M ⊓ L) M hcompK.2.1
+          rankThree_card_subgroupOf_eq (M ⊓ L) M hcompK.2.1
         rw [← hcardK, ← hcardE]
         rw [← hcompKLocal.symm.index_eq_card]
         exact hcopLocal
@@ -348,10 +349,10 @@ public theorem theorem_12_11_source_leaf
       have hKHall := section16MFSubgroup_subgroupOf_isHall hK
       have hUHall :
           IsHallSubgroup (subgroupPrimeSet K)ᶜ (U.subgroupOf M) :=
-        section16_complement_isHall_compl_of_isHall hKHall hcompULocal
+        section15_isHall_compl_of_isHall_complement hKHall hcompULocal
       have hEHall :
           IsHallSubgroup (subgroupPrimeSet K)ᶜ ((M ⊓ L).subgroupOf M) :=
-        section16_complement_isHall_compl_of_isHall hKHall hcompKLocal
+        section15_isHall_compl_of_isHall_complement hKHall hcompKLocal
       obtain ⟨d, hd⟩ :=
         exists_conj_eq_of_isHallSubgroup_of_solvable hF.1 hUHall hEHall
       have hEeq : M ⊓ L = U.conjBy (d : G) :=
@@ -361,10 +362,10 @@ public theorem theorem_12_11_source_leaf
         (Subgroup.normal_subgroupOf_iff_le_normalizer
           (section16MFSubgroup_le hK)).1 hKnormal
       have hMconj : M.conjBy (d : G)⁻¹ = M :=
-        section11_conjBy_eq_of_mem_normalizer
+        conjBy_eq_of_mem_normalizer_local
           (Subgroup.le_normalizer (M.inv_mem d.property))
       have hKconj : K.conjBy (d : G)⁻¹ = K :=
-        section11_conjBy_eq_of_mem_normalizer
+        conjBy_eq_of_mem_normalizer_local
           ((Subgroup.normalizer (K : Set G)).inv_mem (hMnormK d.property))
       have hFconj :
           Section8.typeFData (M.conjBy (d : G)⁻¹) (K.conjBy (d : G)⁻¹)
@@ -460,7 +461,7 @@ public theorem theorem_12_11_source_leaf
             rw [Subgroup.conjBy, Subgroup.mem_map]
             exact ⟨y, hyQ, rfl⟩
           have hyConjCent := hQconjCentK hyConj
-          have hyBack := section10_centralizer_conj_mem_of_mem_normalizer
+          have hyBack := conj_mem_centralizer_of_mem_normalizer
             ((Subgroup.normalizer (K : Set G)).inv_mem hmNormK) hyConjCent
           simpa [mul_assoc] using hyBack
         have htCentK : t ∈ Subgroup.centralizer (K : Set G) :=

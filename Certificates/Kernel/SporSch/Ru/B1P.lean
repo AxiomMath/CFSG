@@ -25,6 +25,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -47,12 +50,6 @@ theorem cBig : allN 15 (fun k => canonK 4060 12 (mask 12) (4060 * 12) (bigP k)) 
   quickRfl
 theorem cnt0' : Nat.beq (rcnt (RuS4.LR 0)) 2048 = true := by quickRfl
 
-theorem lt_pow_of_shift {p N : Nat} (e : Nat.shiftRight p N = 0) : p < 2 ^ N := by
-  have e' : p / 2 ^ N = 0 := by
-    rw [← Nat.shiftRight_eq_div_pow]
-    exact e
-  exact (Nat.div_eq_zero_iff.1 e').resolve_left (Nat.two_pow_pos _).ne'
-
 theorem lt_pow_of_canon {p : Nat} (h : canonK 4060 12 (mask 12) (4060 * 12) p = true) :
     p < 2 ^ (4060 * 12) := by
   unfold canonK at h
@@ -68,22 +65,9 @@ theorem list_eq_range {α : Type} (l : List α) (d : α) :
   · intro i h1 h2
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]
 
-theorem allLt_eq_allN' {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allLt n f = allN n g := by
-  cases ha : allLt n f <;> cases hg : allN n g
-  · rfl
-  · exact absurd (allLt_iff.2 fun i hi => (h i hi) ▸ allN_spec hg i hi) (by rw [ha]; decide)
-  · exact absurd (CFSG.KS.Raw.allN_of_forall fun i hi => (h i hi) ▸ allLt_iff.1 ha i hi)
-      (by rw [hg]; decide)
-  · rfl
-
 theorem beq_key {N a b c d : Nat} (hb : b < 2 ^ N) (hd : d < 2 ^ N) :
     Nat.beq (Nat.add (Nat.mul a (Nat.pow 2 N)) b) (Nat.add (Nat.mul c (Nat.pow 2 N)) d) =
       (Nat.beq a c && Nat.beq b d) := beq_pair hb hd
-
-theorem le_of_ble' {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
-theorem not_true_or' (b : Bool) : (!true || b) = b := by cases b <;> rfl
 
 theorem cG {G X : Nat} (hG : canonK 4060 12 (mask 12) (4060 * 12) G = true)
     (hX : canonK 4060 12 (mask 12) (4060 * 12) X = true) :
@@ -97,8 +81,6 @@ theorem cu {G X : Nat} (hG : canonK 4060 12 (mask 12) (4060 * 12) G = true)
 @[expose] noncomputable def dq : List Int × Array Nat × Array Nat := ([], #[], #[])
 
 theorem e8W_len : e8W.length = 24 := by simp [e8W, e8ConjWords]
-
-theorem sginv : ruSGensA.map ruInv = rawInvs 4060 ruSGensA := by simp [rawInvs, ruInv]
 
 theorem wok_spec {i : Nat} (hi : i < 24) :
     wordA 4060 ruSGensA (rawInvs 4060 ruSGensA) (e8ConjWords.getD i []) = unpack 4060 12 (WS i) ∧
@@ -155,7 +137,7 @@ theorem bigElt_eq {k : Nat} (hk : k < 15) : bigElt ruEArr xList k = unpack 4060 
 
 theorem invP_eq {G : Nat} (hG : canonK 4060 12 (mask 12) (4060 * 12) G = true) :
     invP G = ruIsInvolA (unpack 4060 12 G) := by
-  rw [invP, ruIsInvolA, cu hG hG, idA_eq, eqA_canon (cG hG hG) cId, eqA_canon hG cId]
+  rw [invP, ruIsInvolA, cu hG hG, RuPres.hidA, eqA_canon (cG hG hG) cId, eqA_canon hG cId]
   cases Nat.beq G (pidn 4060 12) <;> rfl
 
 theorem g2_eq {T0 T1 x : Nat} (hx : x < 4060) :
@@ -314,7 +296,7 @@ theorem e8inv : all2 4060 ruLevS (fun t => !ruIsInvolA t ||
   cases hi : invP G
   · rfl
   · rw [hi] at h
-    rw [not_true_or']
+    rw [CFSG.not_true_or]
     cases hb : bigQ G
     · rw [hb] at h
       have h' : Nat.ble 9 (nConj G) = true := h
@@ -324,7 +306,7 @@ theorem e8inv : all2 4060 ruLevS (fun t => !ruIsInvolA t ||
         refine pickBy_length_idx (K := fun i => wconj i G) fun i hi j hj => ?_
         simp only [Function.comp_apply]
         rw [conjBy_eq hi hG, conjBy_eq hj hG, eqA_canon (cW hi hG) (cW hj hG)]
-      rw [hl, decide_eq_true (le_of_ble' h'), Bool.or_true]
+      rw [hl, decide_eq_true (CFSG.KC.Co2R3.Snd.ble_t h'), Bool.or_true]
     · have hb' : anyK 15 (fun k => Nat.beq G (bigP k)) = true := hb
       obtain ⟨k, hk, e⟩ := anyK_spec hb'
       have hany : (Nat.any 15 fun k _ => eqA 4060 (unpack 4060 12 G) (bigElt ruEArr xList k)) =
@@ -397,7 +379,7 @@ theorem pr_of_PQ {A B : Nat} (cB : canonK 4060 12 (mask 12) (4060 * 12) B = true
   cases hc : Nat.ble 9 (distNL ((List.range 24).map fun i => keyPQ i A B ptsPQ))
   · rw [hc, Bool.or_false] at h
     exact h
-  · rw [Nat.ble_eq.mpr (Nat.le_trans (le_of_ble' hc) (keyPQ_le cB)), Bool.or_true]
+  · rw [Nat.ble_eq.mpr (Nat.le_trans (CFSG.KC.Co2R3.Snd.ble_t hc) (keyPQ_le cB)), Bool.or_true]
 
 theorem pr_spec {k k' : Nat} (hk : k < 8) (hk' : k' < 15) :
     (!pairCondK (bigP (7 + k)) (bigP k') || Nat.ble 9 (distNL ((List.range 24).map fun i =>
@@ -405,7 +387,7 @@ theorem pr_spec {k k' : Nat} (hk : k < 8) (hk' : k' < 15) :
   have hj : 15 * k + k' < 120 := by omega
   have h := PRC.all (15 * k + k') hj
   unfold pairOK at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (15 * k + k') 15 = k := by
     change (15 * k + k') / 15 = k
     omega
@@ -431,8 +413,8 @@ theorem e8pairs : (allLt 8 fun k => allLt 15 fun k' =>
   have h := pr_spec hk hk'
   cases hp : pairCondK (bigP (7 + k)) (bigP k')
   · rfl
-  · rw [hp, not_true_or'] at h
-    rw [not_true_or']
+  · rw [hp, CFSG.not_true_or] at h
+    rw [CFSG.not_true_or]
     have hl : (pickBy (fun p p' => eqA 4060 p.2.1 p'.2.1 && eqA 4060 p.2.2 p'.2.2)
         (e8W.map fun q => (q, conjBy q (unpack 4060 12 (bigP (7 + k))),
           conjBy q (unpack 4060 12 (bigP k'))))).length =
@@ -443,7 +425,7 @@ theorem e8pairs : (allLt 8 fun k => allLt 15 fun k' =>
       rw [conjBy_eq hi cA, conjBy_eq hj cA, conjBy_eq hi cB, conjBy_eq hj cB,
         eqA_canon (cW hi cA) (cW hj cA), eqA_canon (cW hi cB) (cW hj cB), keyP, keyP]
       exact (beq_key (lt_pow_of_canon (cW hi cB)) (lt_pow_of_canon (cW hj cB))).symm
-    rw [hl, decide_eq_true (le_of_ble' h)]
+    rw [hl, decide_eq_true (CFSG.KC.Co2R3.Snd.ble_t h)]
 
 theorem e8Check : ruB1E8Check = true := by
   unfold ruB1E8Check e8CheckWith
@@ -604,15 +586,15 @@ theorem scAll2 : all2 4060 ruLevS scTest = true := by
   refine all2_of_rows_imp bindsS4 RuS4M.perm RuS4.hl (Nat.le_refl 2) (fun G hG h => ?_) scrows
   unfold scpK at h
   unfold scTest
-  rw [cu hG hG, idA_eq, eqA_canon (cG hG hG) cId]
+  rw [cu hG hG, RuPres.hidA, eqA_canon (cG hG hG) cId]
   cases hs : Nat.beq (pc G G) (pidn 4060 12)
   · rfl
   · rw [hs] at h
-    rw [not_true_or']
+    rw [CFSG.not_true_or]
     have hsz : ruEArr.size = 7 := e_size
     have hE : (allLt 7 fun j => scComm (unpack 4060 12 G) ruEArr[j]!) =
         allN 7 (fun j => cm4 G (EA j)) :=
-      allLt_eq_allN' fun j hj => by rw [e_eq hj]; exact scComm_eq hG (allN_spec cE j hj)
+      KernelU6.Sec3.allLt_congrN fun j hj => by rw [e_eq hj]; exact scComm_eq hG (allN_spec cE j hj)
     rw [hE]
     cases hc : allN 7 (fun j => cm4 G (EA j))
     · rw [hc] at h
@@ -625,7 +607,7 @@ theorem scAll2 : all2 4060 ruLevS scTest = true := by
         refine List.mem_map.2 ⟨_, ?_, rfl⟩
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk2, Option.getD_some]
         exact List.getElem_mem hk2
-      · rw [allLt_eq_allN' (g := fun i => cm4 G (SE (Nat.add (Nat.mul 7 k) i))) fun i hi => by
+      · rw [KernelU6.Sec3.allLt_congrN (g := fun i => cm4 G (SE (Nat.add (Nat.mul 7 k) i))) fun i hi => by
           rw [se_eq hk hi]; exact scComm_eq hG (cSE (by omega))]
         exact hk'
     · rfl

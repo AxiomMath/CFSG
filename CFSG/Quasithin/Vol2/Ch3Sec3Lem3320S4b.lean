@@ -160,7 +160,7 @@ theorem relIndex_inf_conj {g : G} (hg : g ∈ D)
     have h3 : pCoreOf 2 (X ⊔ T) ≤ conjByElt g (pCoreOf 2 (X ⊔ T)) :=
       (Subgroup.relIndex_eq_one.mp h).trans inf_le_right
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact (Subgroup.eq_of_le_of_card_ge h3 (card_conjByElt g _).le).symm
+    exact (Subgroup.eq_of_le_of_card_ge h3 (C116Two.card_conjByElt g _).le).symm
   have hpos : (pCoreOf 2 (X ⊔ T) ⊓ conjByElt g (pCoreOf 2 (X ⊔ T))).relIndex
       (pCoreOf 2 (X ⊔ T)) ≠ 0 := Subgroup.index_ne_zero_of_finite
   omega

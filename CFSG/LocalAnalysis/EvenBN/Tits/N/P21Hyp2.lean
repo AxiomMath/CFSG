@@ -13,18 +13,12 @@ section Generic
 
 variable {Γ : Type*} [Group Γ]
 
-theorem p21_actFun_zpow (S : Subgroup Γ) {g : Γ} (hg : g ∈ normalizer (S : Set Γ)) (k : ℤ) :
-    actFun S (g ^ k) = actFun S g ^ k := by
-  have h := map_zpow (conjActHom S) ⟨g, hg⟩ k
-  rw [actFun_of_mem S hg, actFun_of_mem S (zpow_mem hg k)]
-  exact h
-
 theorem p21_imgIn_zpowers_le (S : Subgroup Γ) {g : Γ} (hg : g ∈ normalizer (S : Set Γ)) :
     imgIn S (zpowers g) ≤ zpowers (actFun S g) := by
   intro y hy
   obtain ⟨h, hh, hhN, rfl⟩ := (mem_imgIn_iff S _).1 hy
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hh
-  exact mem_zpowers_iff.2 ⟨k, (p21_actFun_zpow S hg k).symm⟩
+  exact mem_zpowers_iff.2 ⟨k, (actFun_zpow S hg k).symm⟩
 
 end Generic
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldTransfer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldClass
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -74,7 +76,7 @@ theorem pair_involution_fixed_field_and_orbit
     omega
   have hXodd : Odd (Nat.card X) := by
     rw [hXcard, hQcard]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   obtain ⟨tu, htuX, htucomm, htuflip, htuβ⟩ :=
     exists_commuting_flip h.distinguished_order ht hXodd htB huB hu
   have htuH : tu ∉ H := by
@@ -118,7 +120,7 @@ theorem pair_involution_fixed_field_and_orbit
       obtain ⟨S, hzS, hzcenter⟩ := hcentral
       obtain ⟨N, hN, hNindex⟩ := transfer_index_two hQ4' hQnorm S
         (central_sylow_le_point h S hzS hzcenter).2 hu hnocentral
-      exact simple_no_normal_index_two hsimple hnonab N hN hNindex
+      exact no_index_two_of_simple hsimple hnonab N hN hNindex
   exact ⟨hE4, hcentralcase, hnoncentral, hX₀cyclic, hX₀card, hX₀reg,
     ⟨tu, htuX, htucomm, htuflip, htuβ⟩, hYtop, hYH, horbit, hinherit,
     class_centralizer_card h hQclass horbit⟩

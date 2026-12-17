@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJSympMinusUnitaryVec
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 public import CFSG.RankThree.PartOne.KC.OrthogonalReciprocal
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -68,13 +69,6 @@ theorem sq_add_smul_add_one_eq (Z : SpecialLinearGroup (Fin 2) K) (t : K) :
       _ = (Z : Matrix (Fin 2) (Fin 2) K).trace • (Z : Matrix (Fin 2) (Fin 2) K) := by
           rw [Matrix.mul_smul, Matrix.mul_one]
   rw [pow_two, add_right_comm, hCH, add_smul]
-
-theorem trace_inv_eq (Z : SpecialLinearGroup (Fin 2) K) :
-    ((Z⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).trace =
-      (Z : Matrix (Fin 2) (Fin 2) K).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
-    Matrix.trace_fin_two]
-  simp [add_comm]
 
 theorem irreducible_smuQuad [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K + 1)
@@ -161,13 +155,6 @@ private theorem smuPoly_planeMat_add {m : ℕ} (A B : Fin m → Matrix (Fin 2) (
   simp only [Matrix.add_apply, WitSpNs.planeMat_apply]
   split_ifs <;> simp
 
-private theorem smuPoly_planeMat_smul {m : ℕ} (c : K)
-    (A : Fin m → Matrix (Fin 2) (Fin 2) K) :
-    c • WitSpNs.planeMat A = WitSpNs.planeMat (fun x => c • A x) := by
-  ext a b
-  simp only [Matrix.smul_apply, WitSpNs.planeMat_apply]
-  split_ifs <;> simp
-
 theorem aeval_smuQuad_spEnd_apply (t : K) (v : Fin m ⊕ Fin m → K) :
     aeval (spEnd (spPlaneTorus m ζ f₀)) (smuQuad t) v =
       WitSpNs.planeMat (fun x => (((ζ (f₀ x) : SpecialLinearGroup (Fin 2) K) :
@@ -191,7 +178,7 @@ theorem aeval_smuQuad_spEnd_apply (t : K) (v : Fin m ⊕ Fin m → K) :
     rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec]
   rw [h_apply v, hM]
   congr 1
-  rw [WitSpNs.planeMat_mul, smuPoly_planeMat_smul, ← WitSpNs.planeMat_one,
+  rw [WitSpNs.planeMat_mul, GGQ2Frame.SpBlocks.planeMat_smul, ← WitSpNs.planeMat_one,
     smuPoly_planeMat_add, smuPoly_planeMat_add]
   congr 1
   funext x
@@ -212,7 +199,7 @@ private theorem smuPoly_block_eq_zero [CharP K 2] {S : Finset (Fin m)}
     rcases (hS x).mp hx with h | h
     · rw [h]
     · rw [h, map_inv]
-      exact trace_inv_eq (ζ c)
+      exact trace_inv_sl2 (ζ c)
   rw [htr, CharTwo.add_self_eq_zero, zero_smul]
 
 theorem aeval_smuQuad_suppIn [CharP K 2] {S : Finset (Fin m)} {c : Multiplicative (ZMod p)}

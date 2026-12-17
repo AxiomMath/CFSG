@@ -24,7 +24,7 @@ theorem ks18M12 :
     apply habM
     simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e h
   refine ⟨?_, CFSG.Sporadic.Schreier.center_eq_bot_of_simple hsX habX, ?_, ?_⟩
-  · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.m12_card]
+  · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M12]
     norm_num
   · rintro σ ⟨k, hk⟩
     set σ' : MulAut NativeSporadic.M12 := MulAut.congr e σ with hσ'

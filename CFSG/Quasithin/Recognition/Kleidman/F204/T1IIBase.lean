@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalLemmaT
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalLemmaN
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalDichZ
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CritCases
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,11 +50,6 @@ theorem Vn_le_stab {δ δ' : Geo H M} (h : dist δ δ' + 1 = bMin H M) : Vn δ �
   rw [CosetGeom.dist_comm l δ] at h3
   have h4 := bMin_le_bAt (H := H) (M := M) l
   omega
-
-omit hA in
-omit [Finite G] in
-theorem stab_le_normalizer_Vn' (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Vn δ : Set G) :=
-  stab_le_normalizer_Vn δ
 
 end Amal
 
@@ -104,7 +100,7 @@ theorem no_five_Vn (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
       rwa [hfix] at this
     have e := Zv_smul (⟨h, hG0⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) u
     rw [hall _ hhu] at e
-    exact mem_normalizer_of_conjSub_eq e.symm
+    exact mem_normalizer_of_conjSub_eq152 e.symm
   have hb := hA.eq_bot_of_normalizes_both (show (graph _ _ _).Adj δ u from hu) hU hnδ
     (hA.stab_le_normalizer_Zv u)
   exact hA.Zv_ne_bot u hb
@@ -200,7 +196,7 @@ theorem t1II_no_transv {w : G} (hwα : w ∈ stab α) (hw2 : w * w = 1) (hwQ : w
     intro hle
     apply hwQ
     have hU := hA.le_Qv_of_ZFaithful (hA.ZFaithful_of_bAt (frame_dichotomy F) hc.bAt_eq)
-      (Subgroup.zpowers_le.mpr hwα) (isPGroup_two_of_sq hwsq)
+      (Subgroup.zpowers_le.mpr hwα) (OddStandard.Solomon75.isPGroup_two_of_sq hwsq)
       (Subgroup.zpowers_le.mpr (hle hwα))
     exact hU (Subgroup.mem_zpowers w)
   have hQC : Qv α ≤ Subgroup.centralizer (Zv α : Set G) := fun q hq =>

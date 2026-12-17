@@ -2,23 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1DegreeSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1Fusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
-
-theorem card_isConj_mul_card_centralizer_eq {G : Type*} [Group G] [Finite G] (x : G) :
-    Nat.card {y : G // IsConj x y} * Nat.card (Subgroup.centralizer {x}) = Nat.card G := by
-  rw [Subgroup.nat_card_centralizer_nat_card_stabilizer, mul_comm]
-  have h1 := (MulAction.stabilizer (ConjAct G) x).card_mul_index
-  rw [MulAction.index_stabilizer] at h1
-  have h2 : Nat.card {y : G // IsConj x y} = (MulAction.orbit (ConjAct G) x).ncard := by
-    rw [← Nat.card_coe_set_eq]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun y => by
-      rw [isConj_comm]
-      exact ConjAct.mem_orbit_conjAct.symm)
-  rw [h2]
-  exact h1
 
 variable {J : Type} [Group J] [Finite J] {Q : Sylow 2 J} {B : Subgroup J} {z u : J}
 
@@ -50,7 +38,7 @@ theorem card_genuine_eq
     (hord : Nat.card (J ⧸ Subgroup.center J) = 181440) :
     Nat.card {s : J ⧸ Subgroup.center J // CaseC3.Genuine (Subgroup.center J) s ∧ s ≠ 1} =
       945 := by
-  have hconj := card_isConj_mul_card_centralizer_eq (caseC3Word (Subgroup.center J) u m y x 40)
+  have hconj := card_isConj_mul_card_centralizer (caseC3Word (Subgroup.center J) u m y x 40)
   rw [h192, hord] at hconj
   rw [Nat.card_congr (Equiv.subtypeEquivRight (d.genuine_iff_isConj_forty htype))]
   omega

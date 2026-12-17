@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.Bridge
 public import CFSG.HardMathSupport.Foote.E27.Q2OrthModel
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -90,7 +91,7 @@ theorem omegaEquiv_sigmaOmega_apply (A : StatedOmega (StatedQuadPlus 4 K)) (v : 
         (fun i => σ (v i)) =
       fun i => σ (((omegaEquiv K A : elementaryGroup (quadPlus 4 K)) : V K ≃ₗ[K] V K) v i) := by
   rw [omegaEquiv_apply, omegaEquiv_apply, val_sigmaOmega]
-  exact CFSG.HardMathSupport.Foote.E27.Q2.mulVec_map_comp σ _ v
+  exact mulVec_map_comp σ _ v
 
 theorem quadPlus_map (v : V K) :
     quadPlus 4 K (fun i => σ (v i)) = σ (quadPlus 4 K v) := by

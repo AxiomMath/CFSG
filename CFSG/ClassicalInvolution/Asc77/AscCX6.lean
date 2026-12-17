@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscCX1
 public import CFSG.ClassicalInvolution.Asc77.AscCX2
 public import CFSG.ClassicalInvolution.Asc77.AscC25W14
 import CFSG.ClassicalInvolution.Asc77.AscCX6Eng
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_mem_normalizer_sq_mem {A H : Subgroup G} (hA : IsPGroup 2 A) (hHA
     refine le_antisymm hHA fun a ha => ?_
     have : (⟨a, ha⟩ : ↥A) ∈ H.subgroupOf A := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   obtain ⟨k, hk⟩ := (hA.to_le (le_refl A)) y
   have hex : ∃ j, (y : G) ^ (2 ^ j) ∈ H := ⟨k, by
     have : y ^ (2 ^ k) = 1 := hk
@@ -325,19 +326,6 @@ theorem mk_ne_one_of_involution {Y : Subgroup G} {z : G} (hzY : z ∈ Y) (hz2 : 
   rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hzo] at hdvd
   exact (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card ↥Y))
     (even_iff_two_dvd.mpr hdvd)
-
-theorem conj_ne_one_of_center_eq_bot {M : Type} [Group M] (hcen : Subgroup.center M = ⊥)
-    {w : M} (hw : w ≠ 1) : MulAut.conj w ≠ 1 := by
-  intro h
-  apply hw
-  have hwc : w ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut M => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * w = w * g * w⁻¹ * w := by rw [h1]
-      _ = w * g := by group
-  rwa [hcen, Subgroup.mem_bot] at hwc
 
 theorem false_of_growth (h6 : Layer6Twin p f) (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂)
     {D₀ D : Subgroup G}

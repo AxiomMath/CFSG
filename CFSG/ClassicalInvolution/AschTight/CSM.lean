@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Basic
 public import CFSG.ClassicalInvolution.AschTight.Lemma33
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +28,7 @@ theorem centralizingLayer_eq_of_tight (ht : TightBranch p f K z) :
   · refine iSup₂_le fun L hL => ?_
     obtain ⟨⟨g, rfl⟩, hLz⟩ := hL
     have hgK : conjSubgroup g K = K :=
-      singleMemberControl_of_tight ht z hz1 (isPGroup_two_zpowers_of_orderOf_two hU.1) _
+      singleMemberControl_of_tight ht z hz1 (isPGroup_zpowers_of_two hU.1) _
         (conjSubgroup_mem_conjugateSet g (self_mem_conjugateSet K)) K (self_mem_conjugateSet K)
         hLz hU.2.2.2.1
     exact hgK.le
@@ -100,7 +102,7 @@ theorem commutingSylowForcesCommuting_of_oddCentral (ht : TightBranch p f K z)
   have htR : ∀ r ∈ P₁, r * (g * z * g⁻¹) = (g * z * g⁻¹) * r := fun r hr =>
     hcomm r hr _ htP₂
   have htN : g * z * g⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hs, Subgroup.mem_centralizer_singleton_iff]
+    rw [S19R.TightStdDelta.normEq hs, Subgroup.mem_centralizer_singleton_iff]
     exact (htR z hzP₁).symm
   have hKt := commute_of_commutator_mem_center ht.branch.member.perfect htN fun k hk =>
     Subgroup.map_mono hP1 (commutator_mem_oddCore_of_centralizes_sylow hU.1 hU.2.1 hU.2.2.1 ht2
@@ -118,7 +120,7 @@ theorem commutingSylowForcesCommuting_of_oddCentral (ht : TightBranch p f K z)
       _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
       _ = g * z * g⁻¹ * x := by group
   have hgK : conjSubgroup g K = K :=
-    singleMemberControl_of_tight ht _ ht1 (isPGroup_two_zpowers_of_orderOf_two ht2) _
+    singleMemberControl_of_tight ht _ ht1 (isPGroup_zpowers_of_two ht2) _
       (conjSubgroup_mem_conjugateSet g (self_mem_conjugateSet K)) K (self_mem_conjugateSet K)
       hKg hK
   exact hg (conjSubgroup_eq_self_iff.mp hgK)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFact1297Rank
 public import CFSG.Quasithin.Vol2.KGFact1296Id
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_actBar_eq [Finite G] {X K S B : Subgroup G} (hKX : K ≤ X)
     have hWB : W ≤ Bb := Subgroup.map_mono (Subgroup.subgroupOf_mono K
       (CFSG.LieType.BorelTits.pCoreOf_le 2 B))
     have hWn : Bb ≤ Subgroup.normalizer (W : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-      refine le_normalizer_of_forall ?_
+      refine le_normalizer_of_forall_conj ?_
       rintro _ ⟨⟨y, hyK⟩, hyB, rfl⟩ _ ⟨⟨w, hwK⟩, hwB, rfl⟩
       refine ⟨⟨y * w * y⁻¹, K.mul_mem (K.mul_mem hyK hwK) (K.inv_mem hyK)⟩, ?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 B

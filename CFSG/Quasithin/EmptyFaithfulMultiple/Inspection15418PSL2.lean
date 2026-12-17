@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Involution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_involution_hasOddNormal {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (
   ·
     have hCN : Subgroup.centralizer ({s₀} : Set (PSL2 K)) ≤
         Subgroup.normalizer (Subgroup.zpowers s₀ : Set (PSL2 K)) := by
-      refine le_normalizer_of_forall fun g hg z hz => ?_
+      refine le_normalizer_of_forall_conj fun g hg z hz => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       have hgs : g * s₀ = s₀ * g := Subgroup.mem_centralizer_singleton_iff.mp hg
       have hconj : g * s₀ * g⁻¹ = s₀ := by rw [hgs]; group
@@ -100,7 +101,7 @@ theorem involutionCentralizerPSL2_holds : InvolutionCentralizerPSL2 := by
   obtain ⟨g, hg⟩ :=
     psl2_involutions_conjugate_of_odd_prime_power K hodd s₀ x ⟨hs1, hs2⟩ ⟨hx1, hx2⟩
   refine oddCoreIn_ne_bot_of_hasOddNormal (HasOddNormal.of_map_equiv (MulAut.conj g).symm ?_)
-  rw [map_centralizer_singleton]
+  rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   have : (MulAut.conj g).symm x = s₀ := by
     rw [← hg, MulAut.conj_symm_apply]
     group

@@ -135,7 +135,7 @@ theorem centralizerPerfectCore_std_eq_map_of_param {G : Type} [Group G] [Finite 
       ((nsTorusSp K (0 : Fin 3)).map ι).map Φ.toMonoidHom := by
     rw [hY]
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
-  rw [subgroupToG_sup, centralizerPerfectCore_sup_eq_map hYE, hYsub,
+  rw [subgroupToG_sup_q2p, centralizerPerfectCore_sup_eq_map hYE, hYsub,
     ← map_centralizerPerfectCore Φ, Subgroup.map_map]
 
 theorem twoOverlapInvAt_of_modelInput {κ : Sp6Kind} (h : TwoGraphModelInput κ) :

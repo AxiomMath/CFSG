@@ -4,6 +4,11 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Frame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8TwLayer
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,30 +20,10 @@ section Generic
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem exists_hyperplane_le_of_relIndex_le (hp : p.Prime) {D E : Subgroup G}
-    (h1 : D.relIndex E ≤ p) (hE : Nat.card E = p ^ 3) :
-    ∃ F : Subgroup G, F ≤ E ∧ F.relIndex E = p ∧ F ≤ D := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : D.relIndex E ∣ p ^ 3 := hE ▸ Subgroup.relIndex_dvd_card D E
-  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow hp).1 h2
-  have hi1 : i ≤ 1 := by
-    by_contra h
-    have h3 : p ^ 2 ≤ p ^ i := Nat.pow_le_pow_right hp.pos (by omega)
-    have h4 : p < p ^ 2 := by
-      have := hp.two_le
-      nlinarith
-    omega
-  interval_cases i
-  · rw [pow_zero] at hi'
-    obtain ⟨F, hFE, hF⟩ := exists_hyperplane_of_card hE
-    exact ⟨F, hFE, hF, hFE.trans (Subgroup.relIndex_eq_one.1 hi')⟩
-  · rw [pow_one] at hi'
-    exact ⟨D ⊓ E, inf_le_right, by rw [Subgroup.inf_relIndex_right, hi'], inf_le_left⟩
-
 theorem exists_hyperplane_le_of_relIndex (hp : p.Prime) {V D E : Subgroup G}
     (hD : D.relIndex V = p) (hEV : E ≤ V) (hE : Nat.card E = p ^ 3) :
     ∃ F : Subgroup G, F ≤ E ∧ F.relIndex E = p ∧ F ≤ D :=
-  exists_hyperplane_le_of_relIndex_le hp
+  E6ThreeInner.exists_hyperplane_le_aux hp
     (hD ▸ Subgroup.relIndex_le_of_le_right hEV (by rw [hD]; exact hp.ne_zero)) hE
 
 theorem hyperClosure_le_of_le (hp : p.Prime) {K V E : Subgroup G} (hEV : E ≤ V)
@@ -70,7 +55,7 @@ theorem frame_factor_le_hyperClosure (hp : p.Prime) {V V₁ V₂ X : Subgroup G}
   have hcD : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
     hcomm a (hzV ha) b hb
   have hDc : Nat.card D = p ^ 3 := by
-    rw [hD, card_sup_eq_mul_of_commute_disjoint hcD hdz, hzx, hV₂c]
+    rw [hD, RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcD hdz, hzx, hV₂c]
     ring
   have hDV : D ≤ V := sup_le (hzV.trans hV₁V) hV₂V
   have hDi : D.relIndex V = p := by
@@ -118,7 +103,7 @@ theorem hyperGen_of_sylowTorus {m : ℕ} (hp : p.Prime) (hS : SylowTorus G p m)
     (hV : HyperGen p ⊤ V) {E : Subgroup G} (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 3) : HyperGen p ⊤ E := by
   obtain ⟨T, V0, -, hconj, -, hV0tor, hV0el, hV0c⟩ := hS.exists_torus
-  obtain ⟨g, hg⟩ := hconj E (isPGroup_of_isElemAbelian hE)
+  obtain ⟨g, hg⟩ := hconj E (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hEV0 : E ≤ V0.map (MulAut.conj g).toMonoidHom := by
     intro x hx
     obtain ⟨t, ht, hxt⟩ := hg hx
@@ -215,14 +200,14 @@ theorem hyperGen_of_two_conj (X P : Subgroup G) (n : G) (hPX : P ≤ X)
   set E' := E.map (MulAut.conj n⁻¹).toMonoidHom with hE'def
   have hE'X : E' ≤ X := by
     have := Subgroup.map_mono (f := (MulAut.conj n⁻¹).toMonoidHom) (hg.trans hPnX)
-    rwa [map_conj_map_conj_inv] at this
+    rwa [map_conj_inv_map_conj_eq] at this
   have hE'a : IsElemAbelian p E' :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hEa _
   have hE'c : Nat.card E' = p ^ 3 := by
     rw [hE'def, Subgroup.card_map_of_injective (MulAut.conj n⁻¹).injective, hEc]
   have h2 : X ≤ hyperClosure p ⊤ E' := hX E' hE'X hE'a hE'c
   have hE'n : E'.map (MulAut.conj n).toMonoidHom = E := by
-    have := map_conj_map_conj_inv n⁻¹ E
+    have := map_conj_inv_map_conj_eq n⁻¹ E
     rwa [inv_inv] at this
   have h3 : X.map (MulAut.conj n).toMonoidHom ≤ hyperClosure p ⊤ E := by
     refine (Subgroup.map_mono h2).trans ?_
@@ -235,7 +220,7 @@ theorem hyperGen_of_two_conj (X P : Subgroup G) (n : G) (hPX : P ≤ X)
     rw [htop]
     exact Subgroup.mem_top k
   have h5 := hyperGen_conj g⁻¹ hE
-  have hE₀' : E.map (MulAut.conj g⁻¹).toMonoidHom = E₀ := map_conj_map_conj_inv g E₀
+  have hE₀' : E.map (MulAut.conj g⁻¹).toMonoidHom = E₀ := map_conj_inv_map_conj_eq g E₀
   rwa [hE₀'] at h5
 
 theorem range_le_hyperClosure_of_hom {X : Type*} [Group X] [Finite X] (hp : p.Prime)
@@ -260,7 +245,7 @@ theorem range_le_hyperClosure_of_hom {X : Type*} [Group X] [Finite X] (hp : p.Pr
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
   have hcardE' : Nat.card E' = p ^ 3 := by
-    rw [← card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   have hE' : HyperGen p ⊤ E' := hcube E' hE'ea hcardE'
   have hmapE : E'.map Ψ = E := by
     have h1 : E'.map Ψ = (E'.map Ψ').map Ψ.range.subtype := by
@@ -280,7 +265,7 @@ theorem cubes_of_central_quotient {X L : Type*} [Group X] [Group L] [Finite X] (
   have hEbarea : IsElemAbelian p (E.map π) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE π
   have hcardEbar : Nat.card (E.map π) = p ^ 3 := by
-    rw [card_map_eq_of_disjoint_ker π
+    rw [card_map_of_disjoint_ker π
       (CFSG.HardMathSupport.Lang.AnisoF4.disjoint_ker_of_exponent π hπcop hE.2), hEc]
   exact hyperGen_of_map_central hp π hπ hπk hπcop hE.2 hEc (hcube _ hEbarea hcardEbar)
 
@@ -311,7 +296,7 @@ theorem hyperGen_prod {A B : Type*} [Group A] [Group B] (hp : p.Prime)
     have hle : ((⊥ : Subgroup A).comap (MonoidHom.fst A B)).relIndex E ≤ p := by
       rw [Subgroup.relIndex_comap, Subgroup.relIndex_bot_left]
       exact hA _ hE₁
-    obtain ⟨F, hFE, hF, hFD⟩ := exists_hyperplane_le_of_relIndex_le hp hle hEc
+    obtain ⟨F, hFE, hF, hFD⟩ := E6ThreeInner.exists_hyperplane_le_aux hp hle hEc
     refine Subgroup.subset_closure ⟨Subgroup.mem_top _, F, hFE, hF, fun f hf => ?_⟩
     have h1 : f.1 = 1 := by
       have := hFD hf
@@ -334,7 +319,7 @@ theorem hyperGen_prod {A B : Type*} [Group A] [Group B] (hp : p.Prime)
     have hNa : IsElemAbelian p N :=
       ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (hEcomm a.1 a.2.2 b.1 b.2.2),
        fun x hx => hE.2 x hx.2⟩
-    rw [← card_map_eq_of_disjoint_ker _ hdis]
+    rw [← card_map_of_disjoint_ker _ hdis]
     exact hA _ (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hNa _)
   have hidx : ((⊥ : Subgroup B).comap (MonoidHom.snd A B)).relIndex E *
       Nat.card ((⊥ : Subgroup B).comap (MonoidHom.snd A B) ⊓ E : Subgroup (A × B)) = p ^ 3 :=
@@ -453,7 +438,7 @@ theorem hyperGen_prod_comm {A B : Type*} [CommGroup A] [Group B] (hp : p.Prime)
     by_cases hsmall : Nat.card (E.map (MonoidHom.snd A B)) ≤ p
     ·
       intro b
-      obtain ⟨F, hFE, hF, hFD⟩ := exists_hyperplane_le_of_relIndex_le hp (hidx ▸ hsmall) hEc
+      obtain ⟨F, hFE, hF, hFD⟩ := E6ThreeInner.exists_hyperplane_le_aux hp (hidx ▸ hsmall) hEc
       refine Subgroup.subset_closure ⟨Subgroup.mem_top _, F, hFE, hF, fun f hf => ?_⟩
       have h2 : f.2 = 1 := by
         have h3 := hFD hf
@@ -541,7 +526,7 @@ theorem hyperGen_of_two_covers {H₁ H₂ : Type*} [Group H₁] [Group H₂] [Fi
     rw [htop]
     exact Subgroup.mem_top k
   have h5 := hyperGen_conj g⁻¹ hE
-  have hE₀' : E.map (MulAut.conj g⁻¹).toMonoidHom = E₀ := map_conj_map_conj_inv g E₀
+  have hE₀' : E.map (MulAut.conj g⁻¹).toMonoidHom = E₀ := map_conj_inv_map_conj_eq g E₀
   rwa [hE₀'] at h5
 
 end Generic
@@ -590,9 +575,9 @@ theorem exists_hyperGen_of_frame_E8 {q : PrimePower} (hv : (LieTypeIndex.E8 q).V
       HyperGen p ⊤ V := by
   obtain ⟨V₁, V₂, X₁, X₂, hV₁, hV₂, hV₁c, hV₂c, hdisj, hcomm, -, -, hXc, hX₁V₂, hX₂V₁,
     hPG₁, hPG₂, hXb₁, hXb₂, hclose, hsolv⟩ := hfr
-  have hVel : IsElemAbelian p (V₁ ⊔ V₂) := isElemAbelian_sup_of_commute hV₁ hV₂ hcomm
+  have hVel : IsElemAbelian p (V₁ ⊔ V₂) := IsElemAbelian.sup_of_commute hV₁ hV₂ hcomm
   have hVc : Nat.card ↥(V₁ ⊔ V₂) = p ^ 4 := by
-    rw [card_sup_eq_mul_of_commute_disjoint hcomm hdisj, hV₁c, hV₂c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, hV₁c, hV₂c]
     ring
   obtain ⟨P, hlayer, hQS, hPbig⟩ := hlay (V₁ ⊔ V₂) hVel hVc
   have : Finite (Cat ⟨.E8 q, hv⟩) :=
@@ -1168,7 +1153,7 @@ theorem twE6_d4_cubeCover (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (ℓ 
     rw [show ℓ ^ f + 1 - (ℓ ^ f - 1) = 2 by omega] at h1
     have := Nat.le_of_dvd (by norm_num) h1
     omega
-  have := finite_spinPlus_four (RingHom.eqLocusField σ.toRingHom (RingHom.id K))
+  have := ExcHigh.finite_spinGroup_quadPlus_four (RingHom.eqLocusField σ.toRingHom (RingHom.id K))
   have hcen := not_dvd_card_center_spinPlus_four hpF.out (by omega) hpq1
   have hcomm : ∀ (t : ↥(normOne σ.toRingHom) × ↥(normOne σ.toRingHom))
       (x : spinGroup (Spin.quadPlus 4 (RingHom.eqLocusField σ.toRingHom (RingHom.id K)))),

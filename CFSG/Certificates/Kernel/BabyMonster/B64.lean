@@ -85,3 +85,31 @@ open CFSG.KC.BM
 end CFSG.KC.BM.B64
 
 end
+
+namespace CFSG.KC.BM.B64
+
+public theorem chAt_lt (N i : Nat) : chAt N i < 256 := by
+  unfold chAt
+  exact Nat.lt_succ_of_le (Nat.and_le_right)
+
+end CFSG.KC.BM.B64
+
+namespace CFSG.KC.BM.Lat
+open CFSG.KC.BM.B64
+
+public theorem _root_.CFSG.KC.BM.Pkt.chAt_shr8 (N k : Nat) : chAt (Nat.shiftRight N 8) k = chAt N (k + 1) := by
+  change (N >>> 8 >>> (8 * k)) &&& 255 = (N >>> (8 * (k + 1))) &&& 255
+  rw [← Nat.shiftRight_add]
+  congr 2
+  omega
+
+end CFSG.KC.BM.Lat
+
+namespace CFSG.KC.BM.B64
+
+public theorem segDec_succ (N q : Nat) :
+    segDec N (q + 1) = segDec N q ||| (tripleOf (quadV N q) <<< (24 * q)) := by
+  change forceB (segDec N q) (fun a => a ||| (tripleOf (quadV N q) <<< (24 * q))) = _
+  rw [BenesW.forceB_eq]
+
+end CFSG.KC.BM.B64

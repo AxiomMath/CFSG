@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1L33A
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1.L33
 open CFSG.QuasithinUnique.Vol2Native.L239.L33Insp
 
 @[expose] def delta (x : S3) : S3 := (x⁻¹).transpose
-
-theorem card_subtype_mem_list {α : Type} [DecidableEq α] {l : List α} (h : l.Nodup) :
-    Nat.card {a // a ∈ l} = l.length := by
-  have e : {a // a ∈ l} ≃ ↥l.toFinset := Equiv.subtypeEquivRight fun a => by simp
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup h]
 
 variable {G : Type} [Group G]
 

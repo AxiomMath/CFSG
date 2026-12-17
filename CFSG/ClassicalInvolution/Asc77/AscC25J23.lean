@@ -45,7 +45,7 @@ theorem weak_member_data9 (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ t'
     d'.conj_normalizer (Subgroup.mem_centralizer_singleton_iff.mp hy)
       (Subgroup.mem_centralizer_singleton_iff.mp hx) hxK
   have hiso := crossIn_fix9 hp hq h9 e haK' ha2 hσ1
-  exact ⟨hzb, crossIn_isClassicalMember h.hz' (isUniqueInvolution_le_centralizer h.hz') hconj hzb
+  exact ⟨hzb, crossIn_isClassicalMember h.hz' (Q3.PhilipHall.Frame.le_centralizer_of_unique h.hz') hconj hzb
     hiso⟩
 
 end Weak

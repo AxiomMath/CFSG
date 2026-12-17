@@ -169,7 +169,7 @@ theorem exists_fixed_twin_data (c : TCtx p f .POmegaPlus 4 Ω K z)
   have hnKβ : ¬ Commutes K β := not_commutes_of_linearBlockStandardPair hW
   have hKne : K ≠ β := ne_of_linearBlockStandardPair hW
   have hMz : M ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hMΩ c.hz.mem (commutes_symm hKM)
+    mem_centralizingMembers_of_commutes hMΩ c.hz.mem (Commutes.symm hKM)
   obtain ⟨N, hNz, hNM, hNc⟩ := hMN'
   have hML : IsLayerMember c M :=
     IsLayerMember.of_not_commutes c hMz hNz (fun h => hNM h.symm) hNc
@@ -181,7 +181,7 @@ theorem exists_fixed_twin_data (c : TCtx p f .POmegaPlus 4 Ω K z)
   have hKL := IsLayerMember.of_not_commutes cx hKw hβw hKne hnKβ
   have hKT : K ≠ T := fun h => hKL.2.2 (by rw [h, hTQ])
   have hTK : Commutes T K := cx.commutes_T_of_ne hTw hTQ.le hKw hKT
-  have hnβK : ¬ Commutes β K := fun h => hnKβ (commutes_symm h)
+  have hnβK : ¬ Commutes β K := fun h => hnKβ (Commutes.symm h)
   have hβT : β ≠ T := fun h => hnβK (h ▸ hTK)
   have hTβ : Commutes T β := cx.commutes_T_of_ne hTw hTQ.le hβw hβT
   have hMw : M ∈ centralizingMembers Ω {w} := ⟨hMΩ, le_centralizer_of_isClassicalMember hw⟩
@@ -205,11 +205,11 @@ theorem exists_fixed_twin_data (c : TCtx p f .POmegaPlus 4 Ω K z)
   have hKJ : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hJz : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} := fun a h ha =>
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm (hKJ a h ha))
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm (hKJ a h ha))
   have hJw : ∀ a : Fin 4, nd.J a ∈ centralizingMembers Ω {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (Commutes.symm (nd.commK a))
   have hadj1 : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a →
       DNodes.Adj (⟨1, by omega⟩ : Fin 4) ⟨a, h⟩ := fun a h ha => by fr_idx
   have key : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → ¬ locImg Ω z (nd.J ⟨a, h⟩) ≤ c.d.Q₁ →
@@ -223,25 +223,25 @@ theorem exists_fixed_twin_data (c : TCtx p f .POmegaPlus 4 Ω K z)
     intro a h ha hQ
     have hJK : nd.J ⟨a, h⟩ ≠ K := by
       rw [← h0]
-      exact nd.ne_J hΩ (fin_ne_of_val_ne (by fr_idx)) |>.symm
+      exact nd.ne_J hΩ (Fin.ne_of_val_ne (by fr_idx)) |>.symm
     have hnβJ : ¬ Commutes β (nd.J ⟨a, h⟩) := by
       have := nd.not_commutes_of_adj (hadj1 a h ha)
       rwa [h1] at this
-    have hJT : nd.J ⟨a, h⟩ ≠ T := fun hJT => hnβJ (by rw [hJT]; exact commutes_symm hTβ)
+    have hJT : nd.J ⟨a, h⟩ ≠ T := fun hJT => hnβJ (by rw [hJT]; exact Commutes.symm hTβ)
     obtain ⟨W₁, hW₁⟩ := nd.pair_of_adj (a := ⟨a, h⟩) (b := ⟨1, by omega⟩)
       (DNodes.Adj.symm (hadj1 a h ha))
     obtain ⟨W₂, hW₂⟩ := nd.pair_of_adj (hadj1 a h ha)
     rw [h1] at hW₁ hW₂
     refine ⟨M, T, nd.J ⟨a, h⟩, hMz, hML.2.1, hML.2.2, hTz, hTKne, hTQz, hJz a h ha, hJK, hQ,
-      commutes_symm hTM, nd.commK _, cx.commutes_T_of_ne hTw hTQ.le (hJw _) hJT, hβM,
-      commutes_symm hTβ, conjSub_eq_of_standardPair h2 hW₁ ht.mem ht.orderOf_eq_two, ⟨W₂, hW₂⟩,
+      Commutes.symm hTM, nd.commK _, cx.commutes_T_of_ne hTw hTQ.le (hJw _) hJT, hβM,
+      Commutes.symm hTβ, conjSub_eq_of_standardPair h2 hW₁ ht.mem ht.orderOf_eq_two, ⟨W₂, hW₂⟩,
       hnβJ, ?_⟩
     exact exists_inverted_unipotent h2 hW₁ ht.mem ht.orderOf_eq_two
   by_cases hQ2 : locImg Ω z (nd.J ⟨2, by omega⟩) ≤ c.d.Q₁
   · refine key 3 (by omega) (by omega) fun hQ3 => ?_
     have := c.eq_of_locImg_le_Q₁ (hJz 2 (by omega) (by omega)) (hJz 3 (by omega) (by omega))
       hQ2 hQ3
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by fr_idx)) this
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by fr_idx)) this
   · exact key 2 (by omega) (by omega) hQ2
 
 end Twin

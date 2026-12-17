@@ -168,42 +168,7 @@ theorem commute_tvElt_repElt (hj : j < 7) {k : ℕ} (hk : k < 365211) (hfix : tr
           ((repElt j : TD6) : Equiv.Perm (Fin 365211)) := by rw [h]
     _ = ((repElt j : TD6) : Equiv.Perm (Fin 365211)) * tvP ⟨k, hk⟩ := by group
 
-theorem size_tr7Comp (A B : Array ℕ) : (tr7Comp A B).size = 32 := by simp [tr7Comp]
-
-theorem size_tr7IdCols : tr7IdCols.size = 32 := by simp [tr7IdCols]
-
-theorem size_foldr_cols (L : List ℕ) :
-    (L.foldr (fun k acc => tr7Comp (tvCols k) acc) tr7IdCols).size = 32 := by
-  induction L with
-  | nil => exact size_tr7IdCols
-  | cons k L ih => exact size_tr7Comp _ _
-
-theorem size_tr7RepCols (j : ℕ) : (tr7RepCols j).size = 32 := size_foldr_cols _
-
-theorem tr7Comp_getElem (A B : Array ℕ) (m : Fin 32) :
-    (tr7Comp A B)[m.val]! = applyCols A B[m.val]! := by
-  unfold tr7Comp
-  rw [getElem!_pos _ m.val (by simp), Array.getElem_ofFn]
-  rfl
-
-theorem tr7IdCols_getElem (m : Fin 32) : tr7IdCols[m.val]! = 2 ^ m.val := by
-  unfold tr7IdCols
-  rw [getElem!_pos _ m.val (by simp), Array.getElem_ofFn]
-
-theorem colsLin_tr7Comp (A B : Array ℕ) (hA : A.size = 32) :
-    colsLin (tr7Comp A B) = colsLin A ∘ₗ colsLin B := by
-  refine linearMap_ext_single fun m => ?_
-  rw [colsLin_single, LinearMap.comp_apply, colsLin_single, ← decode32_applyCols hA,
-    tr7Comp_getElem]
-
-theorem colsLin_tr7IdCols : colsLin tr7IdCols = LinearMap.id := by
-  refine linearMap_ext_single fun m => ?_
-  rw [colsLin_single, LinearMap.id_apply, tr7IdCols_getElem, decode32_two_pow]
-
-theorem decode32_applyCols_comp (A B : Array ℕ) (hA : A.size = 32) (hB : B.size = 32) (x : ℕ) :
-    decode32 (applyCols (tr7Comp A B) x) = decode32 (applyCols A (applyCols B x)) := by
-  rw [decode32_applyCols (size_tr7Comp A B), colsLin_tr7Comp A B hA, LinearMap.comp_apply,
-    decode32_applyCols hA, decode32_applyCols hB]
+theorem size_tr7RepCols (j : ℕ) : (tr7RepCols j).size = 32 := CFSG.KD.SmithD6.size_foldr_cols' _
 
 theorem prod_tvEquiv_decode :
     ∀ (L : List ℕ), (∀ k ∈ L, k < 365211) → ∀ x : ℕ,
@@ -211,13 +176,13 @@ theorem prod_tvEquiv_decode :
         decode32 (applyCols (L.foldr (fun k acc => tr7Comp (tvCols k) acc) tr7IdCols) x)
   | [], _, x => by
     simp only [List.map_nil, List.prod_nil, List.foldr_nil, FunLike.coe_one_eq_id, id_eq]
-    rw [decode32_applyCols size_tr7IdCols, colsLin_tr7IdCols]
+    rw [decode32_applyCols CFSG.KD.SmithD6.size_tr7IdCols', CFSG.KD.SmithD6.colsLin_tr7IdCols']
     rfl
   | k :: L, h, x => by
     have hk : k < 365211 := h k (List.mem_cons_self ..)
     simp only [List.map_cons, List.prod_cons, List.foldr_cons, mul_apply_eq_comp]
     rw [prod_tvEquiv_decode L (fun k' hk' => h k' (List.mem_cons_of_mem _ hk')) x,
-      tvEquiv_decode hk, decode32_applyCols_comp _ _ (size_tvCols k) (size_foldr_cols L)]
+      tvEquiv_decode hk, CFSG.KD.SmithD6.decode32_applyCols_comp' _ _ (CFSG.KD.SmithD6.tvCols_size k) (CFSG.KD.SmithD6.size_foldr_cols' L)]
 
 theorem rhoMod_repElt_decode (hj : j < 7) (x : ℕ) :
     rhoMod (repElt j) (decode32 x) = decode32 (applyCols (tr7RepCols j) x) := by
@@ -308,10 +273,8 @@ section Dim
 variable
   {j : ℕ}
 
-theorem tr7ChkDims_holds : tr7ChkDims = true := Certificates.certificate38791
-
 theorem tr7ChkDim_of_lt (hj : j < 7) : tr7ChkDim j = true :=
-  List.all_eq_true.1 tr7ChkDims_holds j (List.mem_range.2 hj)
+  List.all_eq_true.1 Certificates.certificate38791 j (List.mem_range.2 hj)
 
 theorem eight_le_finrank_commSpace (hj : j < 7) :
     8 ≤ finrank (ZMod 2) (commSpace (rhoMod (repElt j))) := by

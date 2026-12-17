@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SSzAbs
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Aut
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,7 +92,7 @@ theorem SzComponent1521.exists_mul {S L : Subgroup G}
       rw [Subgroup.mem_normalizer_iff]
       intro x
       exact Subgroup.mem_normalizer_iff.mp hlN (x : G)
-    exact SzQuot1521.mem_of_pow_eq_one_of_mem_normalizer (A4.toSylow hP) hmem (k := k + j)
+    exact mem_sylow_of_mem_normalizer (A4.toSylow hP) hmem (k := k + j)
       (Subtype.ext (by simpa using hl2))
   refine ⟨l, hlP, c, ⟨?_, hc⟩, rfl⟩
   have := S.mul_mem (S.inv_mem hlP.1) hmS

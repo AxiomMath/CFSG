@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E22NParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -151,9 +154,9 @@ theorem nParam_sup_le_one_of_one (h114 : E114One) {X : Type} [Group X] [Finite X
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ 1 := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   have hSQI : SQTKGroup ↥I :=
-    sqtkGroup_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm hSQ
+    B5.sqtk_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm hSQ
   have hSQZ : SQTKGroup ↥Z := InternalSec.sqtkGroup_of_two_pow le_sup_left
     (fun y _ k hk => hIn.conj_mem k hk y) (pow_mem_of_mem_sup hB) hSQI
   set e := generalizedFittingEquiv hnab B with he
@@ -184,14 +187,14 @@ theorem e22NParamW_of (h111 : E111ForQn (fun X _ => TypeOne X) 1) (h114 : E114On
     exact nonabelian_of_perfect_surjective
       ((π.subgroupMap (K.subgroupOf H)).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       ((π.subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.surjective)
-  have hSQK : SQTKGroup ↥Ks := sqtkGroup_subgroup hSQs Ks
+  have hSQK : SQTKGroup ↥Ks := SBd19F.sqtkGroup_subgroup hSQs Ks
   have hOne : TypeOne ↥Ks → E1.nParam H = 1 := by
     intro hty
     refine le_antisymm ?_ hge1
     have h := nParam_le_of_star (Q := fun X _ => TypeOne X) typeOne_isoInv h111
       hTH hT2 hKc hHK hJs hty.isSimpleGroup hty
       (fun X _ _ _ hnabX ⟨e⟩ B hB hBI => by
-        have hSQX : SQTKGroup X := sqtkGroup_of_mulEquiv e hSQK
+        have hSQX : SQTKGroup X := B5.sqtk_of_mulEquiv e hSQK
         simpa using nParam_sup_le_one_of_one h114 hnabX hSQX (TypeOne.of_mulEquiv e hty) hB hBI)
       hTH
     rw [sup_comm, hO2T] at h

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.Ch11SecFBlock
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.Assembly.LowTwoRank (StatedSL StatedSp)
 
 theorem card_statedSL_three (F : Type) [Field F] [Finite F] :
     Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * (Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1) := by
-  rw [← CFSG.BrauerLinearThree.card_SL_three]
+  rw [← card_SL_three_field]
   have e : ↥(StatedSL 3 F) ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
     (MulEquiv.subgroupCongr (CFSG.Assembly.LowTwoRank.statedSL_eq_range_toGL 3 F)).trans
       (MonoidHom.ofInjective Matrix.SpecialLinearGroup.toGL_injective).symm
@@ -34,10 +36,10 @@ theorem false_of_card_eq {m n : ℕ} (hn : 1 ≤ n)
       omega
     · exact hm
   have h3 : 3 * m = 4 * n := by
-    refine SecA.eq_of_two_pow_mul_odd ((SecA.odd_two_pow_sub_one (e := 3 * m) (by omega)).mul
-      (SecA.odd_two_pow_sub_one (e := 2 * m) (by omega)))
-      ((SecA.odd_two_pow_sub_one (e := 2 * n) (by omega)).mul
-      (SecA.odd_two_pow_sub_one (e := 4 * n) (by omega))) ?_
+    refine SecA.eq_of_two_pow_mul_odd ((odd_two_pow_sub_one' (e := 3 * m) (by omega)).mul
+      (odd_two_pow_sub_one' (e := 2 * m) (by omega)))
+      ((odd_two_pow_sub_one' (e := 2 * n) (by omega)).mul
+      (odd_two_pow_sub_one' (e := 4 * n) (by omega))) ?_
     rw [← mul_assoc]
     exact h
   rw [h3, mul_assoc] at h

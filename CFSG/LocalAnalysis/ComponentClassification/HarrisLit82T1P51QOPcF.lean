@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QOPc
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -114,7 +115,7 @@ theorem famF_concl_pc (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
     rw [hμ] at hiso
     exact sq_eq_one_of_smul_isometry (by omega) R hiso
   have hblk_smul : ∀ μ : K, (μ • 1 : Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
-      blkDiag n (μ • 1) := fun μ => by rw [blkDiag_smul, blkDiag_one']
+      blkDiag n (μ • 1) := fun μ => by rw [blkDiag_smul, Burgoyne.O.blkDiag_one]
   have hcard4 : ∀ T : Finset (Matrix (Fin 2) (Fin 2) K), T.card ≤ 4 →
       (∀ g ∈ P, ∃ s, π s = g ∧
         ((s : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) ∈ T.image (blkDiag n)) →
@@ -126,7 +127,7 @@ theorem famF_concl_pc (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
   have hAA : (((A * A : matrixDerived (oQ R)) : GL (Fin (2 * n)) K) :
       Matrix (Fin (2 * n)) (Fin (2 * n)) K) = -1 := by
     rw [Subgroup.coe_mul, Units.val_mul, hA, blkDiag_mul, jMat_mul_self, blkDiag_smul,
-      blkDiag_one', neg_one_smul]
+      Burgoyne.O.blkDiag_one, neg_one_smul]
   have hrep : ∀ g, ∀ D₀ : Matrix (Fin 2) (Fin 2) K,
       ((ℓ g : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n D₀ →
         (((A * A * ℓ g : matrixDerived (oQ R)) : GL (Fin (2 * n)) K) :
@@ -149,7 +150,7 @@ theorem famF_concl_pc (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
       have hY2 := mul_self_eq_one_of_det_eq_neg_one rfl hw hY hd
       have htt : ℓ t * ℓ t = 1 := by
         refine Subtype.ext (Units.ext ?_)
-        rw [Subgroup.coe_mul, Units.val_mul, hD₀, blkDiag_mul, hY2, blkDiag_one',
+        rw [Subgroup.coe_mul, Units.val_mul, hD₀, blkDiag_mul, hY2, Burgoyne.O.blkDiag_one,
           OneMemClass.coe_one, Units.val_one]
       have ht2 : t * t = 1 := by rw [← hℓ t, ← map_mul, htt, map_one]
       have hrot : D₀.det = 1 := by
@@ -225,7 +226,7 @@ theorem famF_concl_pc (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
         obtain ⟨μ, hμ2, hc⟩ := hcm g hg g₀ hg₀ D₀ s₀ hD hD₀
         exact refl_cases h2 hY hiso₀ hd hd₀ hμ2 hc
       · exact ⟨1, fun g hg D₀ hD hY hd => absurd ⟨g, hg, D₀, hD, hY, hd⟩ hB⟩
-    apply hcard4 {1, jMat (-1), s₀, jMat (-1) * s₀} (card_insert_four_le _ _ _ _)
+    apply hcard4 {1, jMat (-1), s₀, jMat (-1) * s₀} (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _)
     intro g hg
     obtain ⟨D₀, hD₀, hY⟩ := hlift g hg
     have key : ∃ Y ∈ ({1, jMat (-1), s₀, jMat (-1) * s₀} : Finset (Matrix (Fin 2) (Fin 2) K)),

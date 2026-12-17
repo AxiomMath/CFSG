@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.S1567Cx
 public import CFSG.Quasithin.Background.S1567ASymm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,12 +18,6 @@ namespace S1567
 section Q
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem subgroupOf_pCoreOf_eq (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.Open.pCore 2 ↥L := by
-  unfold pCoreOf Subgroup.subgroupOf
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
 
 theorem commJ_data (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ E t) :
     thompsonJ (TE153 T E) ≤ TE153 T E ∧
@@ -67,10 +64,10 @@ theorem not_CE_le_normalizer_SE (h113 : StageLemma14113) (k : Ctx67 G T Mc M V�
   have hXSE : XE153 E ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) :=
     (oTwoUpper_le _).trans hN
   have hc1 : ⁅XE153 E, T ⊓ Subgroup.centralizer (E : Set G)⁆ ≤ XE153 E :=
-    commutator_le_of_le_normalizer hSXE
+    commutator_le_left_of_le_normalizer hSXE
   have hc2 : ⁅XE153 E, T ⊓ Subgroup.centralizer (E : Set G)⁆ ≤ T ⊓ Subgroup.centralizer (E : Set G) := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_le_normalizer hXSE
+    exact commutator_le_left_of_le_normalizer hXSE
   have hmono : ⁅XE153 E, thompsonJ (TE153 T E)⁆ ≤ ⁅XE153 E, T ⊓ Subgroup.centralizer (E : Set G)⁆ :=
     Subgroup.commutator_mono le_rfl hJSE
   refine hmono.trans ((le_inf hc1 hc2).trans ?_)

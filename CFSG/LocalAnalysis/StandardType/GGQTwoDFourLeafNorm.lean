@@ -24,12 +24,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
       ∃ w ∈ ggQ2WeylOf h α, ∃ ε : ZMod 3, ε ≠ 0 ∧ ∃ π : Equiv.Perm (Fin n),
         (∀ i j, C (π i) (π j) = C i j) ∧ ∀ i, T (h i) = ε • w (h (π i))
 
-private lemma ggQ2d4_mul_refl_apply {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ) (j : Fin n)
-    (P : Matrix (Fin n) (Fin n) (ZMod 3)) (i b : Fin n) :
-    (P * ggQ2wisRefl C j) i b = P i b - P i j * ((C j b : ℤ) : ZMod 3) := by
-  simp only [Matrix.mul_apply, ggQ2wisRefl, Matrix.of_apply, mul_sub, Finset.sum_sub_distrib,
-    mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-
 private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
     (hdiag : ∀ j, ((C j j : ℤ) : ZMod 3) = 2)
     (R : Fin n → Matrix (Fin n) (Fin n) (ZMod 3)) (hR : ∀ j, ggQ2wisRefl C j = R j)
@@ -62,7 +56,7 @@ private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
     have h1 : ((1 : U ≃ₗ[ZMod 3] U) : U →ₗ[ZMod 3] U) = 1 := LinearMap.ext fun _ => rfl
     simp only [φ, h1, LinearMap.toMatrix_one]
   have hφapp : ∀ (g : U ≃ₗ[ZMod 3] U) (i k : Fin n), B.repr (g (h i)) k = φ g k i :=
-    fun g i k => by simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hB]
+    fun g i k => by simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hB]
   let s : Fin n → (U ≃ₗ[ZMod 3] U) := fun j =>
     Module.reflection (show α j (h j) = 2 by rw [hα, hdiag])
   have hs : ∀ j v, s j v = v - α j v • h j := fun j v => Module.reflection_apply v _
@@ -71,8 +65,8 @@ private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
     intro j
     rw [← hR j]
     ext i k
-    simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hB, hs, map_sub, map_smul, hBr,
-      hα, ggQ2wisRefl, Matrix.of_apply, Finsupp.coe_sub, Finsupp.coe_smul, Pi.sub_apply,
+    simp only [φ, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hB, hs, map_sub, map_smul, hBr,
+      hα, ggQ2wisRefl, Matrix.of_apply, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
       Pi.smul_apply, Finsupp.single_apply, smul_eq_mul]
     rcases eq_or_ne i k with rfl | hik <;> rcases eq_or_ne i j with rfl | hij <;>
       simp [*, Ne.symm]
@@ -119,7 +113,7 @@ private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
       funext i
       have h1 : (φ (T' * s j * T'⁻¹) *ᵥ fun i => φ T' i k) i =
           (φ (T' * s j * T'⁻¹) * φ T') i k := rfl
-      rw [h1, hmP, ← hR j, ggQ2d4_mul_refl_apply]
+      rw [h1, hmP, ← hR j, ggQ2wis_mul_refl_apply]
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_comm]
     refine ⟨_, hgood _ (hWI _ hmem) _ ?_ ?_ ?_, hpair⟩
     · intro hc
@@ -135,7 +129,7 @@ private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
       have h1 : ∑ b, φ T' i b * φ T'⁻¹ b k = (1 : Matrix (Fin n) (Fin n) (ZMod 3)) i k := by
         rw [← hPQ, Matrix.mul_apply]
       rw [hm, Matrix.mul_apply]
-      simp_rw [← hR j, ggQ2d4_mul_refl_apply, sub_mul, Finset.sum_sub_distrib, h1, mul_assoc,
+      simp_rw [← hR j, ggQ2wis_mul_refl_apply, sub_mul, Finset.sum_sub_distrib, h1, mul_assoc,
         ← Finset.mul_sum]
       ring
   obtain ⟨m₀, hg₀, -⟩ := hnormT T hT j₀
@@ -221,14 +215,16 @@ private def ggQ2d4Γ : List (Equiv.Perm (Fin 4)) :=
 
 private def ggQ2d4Rel (j k : Fin 4)
     (pj pk : (Fin 4 → ZMod 3) × Matrix (Fin 4) (Fin 4) (ZMod 3) × List (Fin 4)) : Prop :=
-  pj.2.1 *ᵥ pk.1 = pk.1 - ((CartanMatrix.D 4 j k : ℤ) : ZMod 3) • pj.1
+  pj.2.1 *ᵥ pk.1 = pk.1 - (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev j k : ℤ) : ZMod 3) • pj.1
 
 open scoped CFSG.Decide.Bounded in
-private lemma ggQ2d4_small : (∀ j, ((CartanMatrix.D 4 j j : ℤ) : ZMod 3) = 2) ∧
-    (∀ j, ggQ2wisRefl (CartanMatrix.D 4) j = ggQ2d4R j) ∧
+private lemma ggQ2d4_small :
+    (∀ j, (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev j j : ℤ) : ZMod 3) = 2) ∧
+    (∀ j, ggQ2wisRefl ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) j = ggQ2d4R j) ∧
     (∀ j, (ggQ2d4R j)ᵀ * ggQ2d4G * ggQ2d4R j = ggQ2d4G) ∧ (∀ j, ggQ2d4Xp (ggQ2d4R j)) ∧
     ggQ2d4V 3 = Pi.single 1 1 ∧
-    ∀ π ∈ ggQ2d4Γ, (CartanMatrix.D 4).submatrix π π = CartanMatrix.D 4 := by
+    ∀ π ∈ ggQ2d4Γ, ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).submatrix π π =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev := by
   decide +kernel
 
 private lemma ggQ2d4_gram (j : Fin 4) : (ggQ2d4R j)ᵀ * ggQ2d4G * ggQ2d4R j = ggQ2d4G :=
@@ -239,7 +235,8 @@ private lemma ggQ2d4_xpR (j : Fin 4) : ggQ2d4Xp (ggQ2d4R j) := ggQ2d4_small.2.2.
 private lemma ggQ2d4_e1 : ggQ2d4V 3 = Pi.single 1 1 := ggQ2d4_small.2.2.2.2.1
 
 private lemma ggQ2d4_Γ :
-    ∀ π ∈ ggQ2d4Γ, ∀ i j, CartanMatrix.D 4 (π i) (π j) = CartanMatrix.D 4 i j :=
+    ∀ π ∈ ggQ2d4Γ, ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (π i) (π j) =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j :=
   fun π hπ i j => congrFun (congrFun (ggQ2d4_small.2.2.2.2.2 π hπ) i) j
 
 private lemma ggQ2d4_inv_one : ggQ2d4Inv 1 :=
@@ -336,7 +333,7 @@ private lemma ggQ2d4_quads : ∀ p₁ ∈ ggQ2d4Rt, p₁.1 = ggQ2d4V 3 → ∀ p
   unfold ggQ2d4Rel
   decide +kernel
 
-theorem ggQ2WeylDiag_D4 : GGQ2WeylDiag 4 (CartanMatrix.D 4) := by
+theorem ggQ2WeylDiag_D4 : GGQ2WeylDiag 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) := by
   refine ggQ2d4_diag_of_check _ ggQ2d4_small.1 ggQ2d4R ggQ2d4_small.2.1 ggQ2d4Inv ggQ2d4_inv_one
     ggQ2d4_inv_mul ggQ2d4Good ggQ2d4_good 1 ?_ ggQ2d4Γ ggQ2d4_Γ ggQ2d4S ?_ ?_
   · rintro c m ⟨t, ht, rfl, -⟩
@@ -351,7 +348,8 @@ theorem ggQ2WeylDiag_D4 : GGQ2WeylDiag 4 (CartanMatrix.D 4) := by
         (tj tk : (Fin 4 → ZMod 3) × Matrix (Fin 4) (Fin 4) (ZMod 3) × List (Fin 4)),
         tj.1 = (fun i => P i j) → tk.1 = (fun i => P i k) →
         tj.2.1 *ᵥ (fun i => P i k) =
-          (fun i => P i k) - ((CartanMatrix.D 4 j k : ℤ) : ZMod 3) • (fun i => P i j) →
+          (fun i => P i k) - (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev j k : ℤ) : ZMod 3) •
+              (fun i => P i j) →
         ggQ2d4Rel j k tj tk := by
       intro j k tj tk hj hk h
       unfold ggQ2d4Rel
@@ -429,7 +427,8 @@ theorem ggQ2_tbwNormAmb_of_dFourLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrime
     {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J) (hp : p = 3) [Fact p.Prime]
     {y : G} {K : Subgroup G} (M : GGQTwoAmbModel p Bs x y L (L ⊔ K))
     (hind : LinearIndependent (ZMod p) (fun i : {k // k ≠ M.a} => M.coroot i))
-    (f : Fin 4 ≃ {k // k ≠ M.a}) (hf : ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D 4 i j)
+    (f : Fin 4 ≃ {k // k ≠ M.a})
+        (hf : ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j)
     {φ : MulAut ↥Bs} (hφ : φ ∈ ggAutomizer ⊤ Bs)
     (hφx : ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV}) :
     ∃ (π : {k // k ≠ M.a} ≃ {k // k ≠ M.a}) (c : ZMod p), c ≠ 0 ∧
@@ -442,14 +441,15 @@ theorem ggQ2_tbwNormAmb_of_dFourLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrime
   have hAJS : ggAutomizer J Bs ≠ ⊥ := ggQ2_ajOfSetting hP h5 hS
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφx
   have hφxg : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggQ2_lineStab_normalizes_L hLB hP hH hAJS M.hx hφ hφxg
   have hTnorm : (ggLin (p := 3) M.model φ : M.V ≃ₗ[ZMod 3] M.V) ∈ Subgroup.normalizer
       (M.parabL {k | k ≠ M.a} : Set (M.V ≃ₗ[ZMod 3] M.V)) := by
     rw [M.parabL_L]
     exact Subgroup.le_normalizer_map (ggLin (p := 3) M.model) (Subgroup.mem_map.mpr ⟨φ, hφN, rfl⟩)
-  exact GGQ2Lin.diag_of_transport M.toLin (CartanMatrix.D 4) f hf hind ggQ2WeylDiag_D4 _ hTnorm
+  exact GGQ2Lin.diag_of_transport M.toLin ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) f hf hind
+      ggQ2WeylDiag_D4 _ hTnorm
 
 theorem ggQ2_tbwNormNbrAmb_of_dFourLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h5 : GGQTwoCentralizerInput) {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
@@ -457,7 +457,8 @@ theorem ggQ2_tbwNormNbrAmb_of_dFourLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPr
     (hI1 : GGQTwoI1 Bs D J) [Fact p.Prime] {y : G} {K : Subgroup G} (hnb : GGNbr p B x D J y K)
     (M : GGQTwoAmbModel p Bs y x K (L ⊔ K))
     (hind : LinearIndependent (ZMod p) (fun i : {k // k ≠ M.a} => M.coroot i))
-    (f : Fin 4 ≃ {k // k ≠ M.a}) (hf : ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D 4 i j)
+    (f : Fin 4 ≃ {k // k ≠ M.a})
+        (hf : ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j)
     {φ : MulAut ↥Bs} (hφ : φ ∈ ggAutomizer ⊤ Bs)
     (hφy : ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV}) :
     ∃ (π : {k // k ≠ M.a} ≃ {k // k ≠ M.a}) (c : ZMod p), c ≠ 0 ∧
@@ -471,14 +472,15 @@ theorem ggQ2_tbwNormNbrAmb_of_dFourLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPr
   have hK1 : GGQTwoK1 3 B Bs x D J := ggQ2_K1_of_I1 hLB hP hH hI1
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφy
   have hφyg : φ ⟨y, M.hx⟩ ∈ Subgroup.zpowers (⟨y, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer K Bs : Set (MulAut ↥Bs)) :=
     ggQ2_nbrLineStab_normalizes hLB hP hH hAJS hK1 hnb M.hx hφ hφyg
   have hTnorm : (ggLin (p := 3) M.model φ : M.V ≃ₗ[ZMod 3] M.V) ∈ Subgroup.normalizer
       (M.parabL {k | k ≠ M.a} : Set (M.V ≃ₗ[ZMod 3] M.V)) := by
     rw [M.parabL_L]
     exact Subgroup.le_normalizer_map (ggLin (p := 3) M.model) (Subgroup.mem_map.mpr ⟨φ, hφN, rfl⟩)
-  exact GGQ2Lin.diag_of_transport M.toLin (CartanMatrix.D 4) f hf hind ggQ2WeylDiag_D4 _ hTnorm
+  exact GGQ2Lin.diag_of_transport M.toLin ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) f hf hind
+      ggQ2WeylDiag_D4 _ hTnorm
 
 end CFSG.StandardType
 

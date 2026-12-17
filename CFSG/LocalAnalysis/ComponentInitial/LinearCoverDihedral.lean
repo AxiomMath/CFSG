@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearFourCentralCover
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -48,14 +51,6 @@ theorem conj_mem_zpowers_of_mem_closure {G : Type*} [Group G] {c : G} {X : Set G
   rcases key with h | h <;> rw [h]
   · exact zpow_mem (mem_zpowers c) k
   · exact zpow_mem (inv_mem (mem_zpowers c)) k
-
-theorem isCyclic_of_natCard_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) :
-    IsCyclic G := by
-  rcases Nat.lt_or_ge (Nat.card G) 2 with h1 | h1
-  · have : Subsingleton G := Finite.card_le_one_iff_subsingleton.mp (by omega)
-    exact isCyclic_of_subsingleton
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card (p := 2) (by omega)
 
 theorem dihedral_sylow_kernel_bound {P Q : Type*} [Group P] [Group Q] [Finite P]
     [Group.IsPerfect P] (η : P →* Q) (hη : Function.Surjective η) (hK : η.ker ≤ center P)
@@ -191,19 +186,6 @@ theorem dihedral_kernel_bound {P Q : Type*} [Group P] [Group Q] [Finite P] [Grou
   obtain ⟨m, hm, S, r, -, s, -, hSrs, hro, hso, -, hconj⟩ := hS
   exact dihedral_sylow_kernel_bound η hη hK h2 (by omega) S hSrs hro
     (by rw [← hso]; exact pow_orderOf_eq_one s) hconj
-
-theorem eq_zero_or_eq_one_of_card_eq_two {K : Type*} [Field K] (hK : Nat.card K = 2) (a : K) :
-    a = 0 ∨ a = 1 := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite K
-  by_contra h
-  push Not at h
-  have h3 : ({0, 1, a} : Finset K).card = 3 :=
-    Finset.card_eq_three.mpr ⟨0, 1, a, zero_ne_one, h.1.symm, h.2.symm, rfl⟩
-  have hle := Finset.card_le_univ ({0, 1, a} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at hle
-  omega
 
 theorem heisenberg_dihedral_relations {K G : Type*} [Field K] [CharP K 2] [Group G]
     (R : HeisenbergRoots K G) :

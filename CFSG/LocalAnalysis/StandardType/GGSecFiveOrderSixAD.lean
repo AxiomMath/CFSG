@@ -32,10 +32,10 @@ theorem GGSecFiveRouteCfg.bstar_le_ggG0_of_cartan [Fact p.Prime] (hp2 : p ≠ 2)
   have hnbr : ∀ K ∈ 𝒦, Bs ≤ Subgroup.normalizer (K : Set G) ∧ K ≤ ggG0 p B x L D J := by
     intro K hK
     obtain ⟨y, hy⟩ := hcfg.2.2.2.1.2 K hK
-    exact ⟨GGDichotomy.le_normalizer_of_innerDiagOn (hR.2.2.1.2 y K hy), le_ggG0_of_ggNbr hy⟩
+    exact ⟨ggInnerDiagOn_le_normalizer (hR.2.2.1.2 y K hy), le_ggG0_of_ggNbr hy⟩
   exact le_of_cartan_pairing hp2 hR.1.2.1.2.1
     (fun ψ hψ b => mul_inv_mem_of_mem_ggAutomizerJoin
-      (GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1) (le_ggG0_left p B x L D J) hnbr hψ b)
+      (ggInnerDiagOn_le_normalizer hR.2.2.1.1) (le_ggG0_left p B x L D J) hnbr hψ b)
     (fun ιV => SecFiveRootRefl.exists_cartan_pairing_of_weylOfType' hp2 hR.2.2.2.1 hC hno6 par
       root depth hpar hdepth hW (fun _ hφ => ggAutomizerJoin_le_ggInduced_top L 𝒦 hφ) ιV)
     hcard
@@ -71,10 +71,12 @@ theorem GGSecFiveRouteCfg.bstar_le_ggG0_of_AD [Fact p.Prime] (hp2 : p ≠ 2)
   · obtain ⟨hno6, hpar, hdepth⟩ := ggCartanD_forkTree (k := m) hm ⟨0, by omega⟩ rfl
     refine hcfg.bstar_le_ggG0_of_cartan hp2 (ggIntCartan_D m) hno6 (ggDForkPar m) ⟨0, by omega⟩
       (fun i => i.1) hpar hdepth hW (card_le_pow_rank_of_isUnit_det ?_ hW hfix)
-    rw [CartanMatrix.D_det (by omega)]
+    rw [show (CartanMatrix.D m).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D m).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     have hcast : ((4 : ℤ) : ZMod p) = 2 ^ 2 := by norm_num
     rw [hcast]
-    exact (isUnit_iff_ne_zero.mpr (zmod_two_ne_zero hp2)).pow 2
+    exact (isUnit_iff_ne_zero.mpr (two_ne_zero_of_ne_two hp2)).pow 2
 
 theorem GGSecFiveRouteCfg.bstar_le_ggG0_of_E (hcfg : GGSecFiveRouteCfg 3 B Bs x L D J 𝒦)
     (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)
@@ -106,7 +108,7 @@ theorem GGSecFiveRouteCfg.bstar_le_ggG0_of_E (hcfg : GGSecFiveRouteCfg 3 B Bs x 
       ![0, 3, 1, 2, 3, 4]
       (by intro i j hij; fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide)
       (by decide) hW (h5.trans (Nat.pow_le_pow_right (by norm_num) ?_))
-    have hrk := ggIntCartan_card_le_rank_add_one ggIsWeylMatrix_E6 ggIntCartan_E₆ 3 (by norm_num)
+    have hrk := ggIntCartan_card_le_rank_add_one ggResII_isWeyl_E6 ggIntCartan_E₆ 3 (by norm_num)
     rw [Fintype.card_fin] at hrk
     omega
 

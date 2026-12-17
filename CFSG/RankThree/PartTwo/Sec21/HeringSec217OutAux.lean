@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217ALe
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -30,8 +33,8 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
   have hDa : ∀ d ∈ Dg, d * aG = aG * d := fun d hd => hDC d hd aG a.2
   have hDy : ∀ d ∈ Dg, d * yG = yG * d := fun d hd => hDC d hd yG y.2
   have hay' : aG * yG = yG * aG := congrArg Subtype.val hay
-  have hae : CFSG.Assembly.IsElemAbelian 3 (zpowers aG) := isElemAbelian_zpowers haG3
-  have hye : CFSG.Assembly.IsElemAbelian 3 (zpowers yG) := isElemAbelian_zpowers hyG3
+  have hae : CFSG.Assembly.IsElemAbelian 3 (zpowers aG) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube haG3
+  have hye : CFSG.Assembly.IsElemAbelian 3 (zpowers yG) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hyG3
   have hcommz : ∀ {H : Subgroup G} {g : G}, H ≤ centralizer ({g} : Set G) →
       ∀ x ∈ H, ∀ b ∈ zpowers g, x * b = b * x := by
     intro H g hH x hx b hb
@@ -47,10 +50,10 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
   set R₁ : Subgroup G := Dg ⊔ zpowers aG with hR₁
   set R₂ : Subgroup G := R₁ ⊔ zpowers yG with hR₂
   have hR₁e : CFSG.Assembly.IsElemAbelian 3 R₁ :=
-    isElemAbelian_sup_of_commute hDe hae (hcommz hDa_le)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hDe hae (hcommz hDa_le)
   have hR₁y : R₁ ≤ centralizer ({yG} : Set G) := sup_le hDy_le haz_y
   have hR₂e : CFSG.Assembly.IsElemAbelian 3 R₂ :=
-    isElemAbelian_sup_of_commute hR₁e hye (hcommz hR₁y)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hR₁e hye (hcommz hR₁y)
   have hcenter : ∀ z : ↥L, (z : G) ∈ Dg → z ∈ center ↥L := by
     intro z hz
     rw [Subgroup.mem_center_iff]
@@ -61,7 +64,7 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
   have hdisj1 : Disjoint Dg (zpowers aG) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxa
-    rcases mem_zpowers_of_pow_three haG3 hxa with h1 | h1 | h1
+    rcases mem_zpowers_cube haG3 hxa with h1 | h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hxD
@@ -81,7 +84,7 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
     omega
   have hy_not_R₁ : yG ∉ R₁ := by
     intro hyR
-    obtain ⟨d, hd, b, hb, hdb⟩ := (mem_sup_of_commute (hcommz hDa_le)).1 hyR
+    obtain ⟨d, hd, b, hb, hdb⟩ := (GL83.CompFam.mem_sup_of_commute (hcommz hDa_le)).1 hyR
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     apply hyD
     have hdL : d ∈ L := by
@@ -93,11 +96,11 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
       apply Subtype.ext
       simpa using hdb.symm
     rw [hy']
-    exact mul_mem (mem_sup_right hz) (mem_sup_left (zpow_mem_zpowers a i))
+    exact mul_mem (Subgroup.mem_sup_right hz) (Subgroup.mem_sup_left (zpow_mem_zpowers a i))
   have hdisj2 : Disjoint R₁ (zpowers yG) := by
     rw [Subgroup.disjoint_def]
     intro x hxR hxy
-    rcases mem_zpowers_of_pow_three hyG3 hxy with h1 | h1 | h1
+    rcases mem_zpowers_cube hyG3 hxy with h1 | h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxR) hy_not_R₁
     · exfalso
@@ -139,7 +142,7 @@ theorem false_of_frame_big_abelian {G : Type} [Group G] [Finite G] {L : Subgroup
     rw [zpowers_le]
     exact Subgroup.le_normalizer_map L.subtype (Subgroup.mem_map_of_mem L.subtype hyN)
   have hR₂N : R₂ ≤ normalizer (WG : Set G) := sup_le (sup_le hDN haN) hyN'
-  obtain ⟨k, hk⟩ := isElemAbelian_card_eq_pow hR₂e
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hR₂e
   have hk4 : 4 ≤ k := by
     by_contra hk4
     have : 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)

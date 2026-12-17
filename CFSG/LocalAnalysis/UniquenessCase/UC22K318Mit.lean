@@ -15,19 +15,9 @@ import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.ClassicalGroups
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.RootCommutator
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
@@ -41,8 +31,15 @@ public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.M23.M23Group
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -55,7 +52,7 @@ open Subgroup CFSG.Open
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.SubgroupLists (MitchellPartThree)
 open CFSG.LocalAnalysis.UniquenessCase.UC6.K318 (eq_of_simple_quotients
-  not_isSolvable_of_isQuasisimple statedClassicalModel_psl_two)
+  statedClassicalModel_psl_two)
 open scoped MatrixGroups
 
 variable {q : ℕ} [Fact q.Prime]
@@ -148,7 +145,7 @@ theorem list_of_quasisimple (hIII : MitchellPartThree) (hq2 : q ≠ 2)
       have hcard : Nat.card P = 2 ^ 3 * 3 ^ 1 := by
         rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field, Fin.prod_univ_two, ZMod.card]
         norm_num
-      exact not_isSolvable_of_isQuasisimple hqs
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
         (TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_three
           hcard.dvd)
     have hq5 : 5 ≤ q := by

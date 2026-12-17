@@ -19,12 +19,6 @@ open scoped commutatorElement Pointwise
 variable {Ω : Type} [Group Ω] [Finite Ω] {f : PSubgroupSelection 2 Ω}
   {hyp : Subgroup Ω → Prop} {G : Subgroup Ω}
 
-private theorem pCoreOf_le_pCoreOf_of_le_ereg {H : Subgroup Ω} (hHG : H ≤ G)
-    (hQH : pCoreOf 2 G ≤ H) : pCoreOf 2 G ≤ pCoreOf 2 H :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQH
-    (hHG.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G)
-
 omit [Finite Ω] in
 private theorem gomiBarOf_mono_ereg {K L : Subgroup Ω} (hKL : K ≤ L) (hLG : L ≤ G) :
     gomiBarOf G K ≤ gomiBarOf G L := by

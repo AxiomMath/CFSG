@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NestedLinearSym
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem six_nine (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E)
   obtain ⟨s, hs, hLs⟩ := hL
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS' : IsSylowTwoOf (A1b.conjSub s T) G := isSylowTwoOf_conjSub_of_mem hT' hs
-  have hS : IsSylowOf 2 (A1b.conjSub s T) G := isSylowOf_of_isSylowTwoOf hS'
+  have hS : IsSylowOf 2 (A1b.conjSub s T) G := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hS'
   have hEG : E ∈ btBlocksG G (A1b.conjSub s T) := by
     rw [btBlocksG_conjSub' hs]
     exact mem_btBlocksG_of_isBTBlock hE

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA6
 public import CFSG.GF2Type.Smith1979.CaseIIA5
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -16,17 +19,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Larg
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
-
-theorem mult_zmod2_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  revert x
-  decide
-
-theorem mult_zmod2_mul_self (x : Multiplicative (ZMod 2)) : x * x = 1 := by
-  revert x
-  decide
-
-theorem mult_zmod2_ofAdd_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by
-  decide
 
 theorem eq_one_or_eq_of_mem_zpowers {x : S.O} (htt : t * t = 1) (hx : x ∈ zpowers t) :
     x = 1 ∨ x = t := by
@@ -67,11 +59,11 @@ theorem pair_inj (u v : ↥(Rbar S g t)) (h1 : D.resR u = D.resR v) (h2 : χ u =
     exact inv_mul_eq_one.mp this
   · have : u⁻¹ * v = D.tR := Subtype.ext h
     rw [this, hχ] at hw2
-    exact absurd hw2 mult_zmod2_ofAdd_ne_one
+    exact absurd hw2 ofAdd_one_ne_one
 
 theorem chi_surjective : Function.Surjective χ := by
   intro x
-  rcases mult_zmod2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · exact ⟨1, map_one χ⟩
   · exact ⟨D.tR, hχ⟩
 
@@ -99,7 +91,7 @@ theorem Nbar_mul_self (hCE : S4.CentralExtInput.{u}) (a : ↥(Rbar S g t))
   · rw [map_mul, map_one]
     exact Sp.IsF.mul_self' D.spData (D.resR_mem_alt hCE a ha).1
   · rw [map_mul, map_one]
-    exact mult_zmod2_mul_self _
+    exact z2_mul_self _
 
 end Data
 
@@ -131,19 +123,19 @@ theorem t_notMem_Rprime : t ∉ Rprime S g t χ := by
   obtain ⟨hr, h1⟩ := mem_Rprime.mp h
   have : (⟨t, hr⟩ : ↥(Rbar S g t)) = D.tR := rfl
   rw [this, hχ] at h1
-  exact mult_zmod2_ofAdd_ne_one h1
+  exact ofAdd_one_ne_one h1
 
 theorem Rprime_sup : Rprime S g t χ ⊔ zpowers t = Rbar S g t := by
   have htR : t ∈ Rbar S g t := Lbar_le_Rbar D.ht D.ht
   refine le_antisymm (sup_le Rprime_le_Rbar ((zpowers_le).mpr htR)) fun r hr => ?_
   by_cases h : χ ⟨r, hr⟩ = 1
   · exact Subgroup.mem_sup_left (mem_Rprime.mpr ⟨hr, h⟩)
-  · have h1 : χ ⟨r, hr⟩ = Multiplicative.ofAdd 1 := (mult_zmod2_cases _).resolve_left h
+  · have h1 : χ ⟨r, hr⟩ = Multiplicative.ofAdd 1 := (zmodTwo_cases _).resolve_left h
     have hrt : r * t ∈ Rbar S g t := mul_mem hr htR
     have h2 : χ ⟨r * t, hrt⟩ = 1 := by
       have : (⟨r * t, hrt⟩ : ↥(Rbar S g t)) = ⟨r, hr⟩ * D.tR := rfl
       rw [this, map_mul, h1, hχ]
-      exact mult_zmod2_mul_self _
+      exact z2_mul_self _
     have h3 : r * t ∈ Rprime S g t χ := mem_Rprime.mpr ⟨hrt, h2⟩
     have h4 : r = (r * t) * t⁻¹ := by group
     rw [h4]
@@ -167,7 +159,7 @@ theorem card_Rprime_inf_Nbar (hCE : S4.CentralExtInput.{u}) :
     χ.comp (Subgroup.inclusion Nbar_le_Rbar)
   have hsurj : Function.Surjective χN := by
     intro x
-    rcases mult_zmod2_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · exact ⟨1, map_one _⟩
     · exact ⟨D.tN, hχ⟩
   have h1 : χN.ker.index = 2 := by

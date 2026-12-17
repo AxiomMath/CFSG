@@ -13,7 +13,7 @@ open Equiv Equiv.Perm Subgroup CFSG.Quasithin.SteinbergCB
 
 @[expose] def s450 : Perm (Fin 6) := swap 4 5 * swap 5 0
 
-theorem s123_isThreeCycle : s123.IsThreeCycle := card_support_eq_three_iff.mp (by decide)
+theorem s123_isThreeCycle : s123.IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
 
 theorem eq_of_commute_s123 {a : Perm (Fin 6)} (hs : sign a = 1) (hc : a * s123 = s123 * a) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ a = s123 ^ i * s450 ^ j := by
@@ -116,7 +116,7 @@ theorem exists_perm_of_fix_e123 (θ : MulAut (alternatingGroup (Fin 6))) (hθ : 
     show (conjPerm 6 κ)⁻¹ (θ (conjPerm 6 κ a6c012)) = a6c012
     rw [hκc, hθ, hκc']
   obtain ⟨σ', hσ'⟩ := exists_perm_of_isThreeCycle θ'
-    (by rw [h']; exact card_support_eq_three_iff.mp (by decide))
+    (by rw [h']; exact card_supportFinset_eq_three_iff.mp (by decide))
   have hθ'eq : θ' = conjPerm 6 σ' :=
     MulEquiv.ext fun g => Subtype.ext (by rw [hσ' g, conjPerm_apply])
   have hθeq : θ = conjPerm 6 (κ * σ' * κ⁻¹) := by

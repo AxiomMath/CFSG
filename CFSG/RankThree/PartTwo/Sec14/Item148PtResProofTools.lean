@@ -4,6 +4,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofPoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -18,35 +20,15 @@ namespace Item148PtRes
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup {N X : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G))
-    {m : G} (hm : m ∈ N ⊔ X) : ∃ n ∈ N, ∃ x ∈ X, m = n * x := by
-  have hm' : m ∈ ((N : Set G) * (X : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left N X hXN]
-    exact hm
-  obtain ⟨n, hn, x, hx, rfl⟩ := hm'
-  exact ⟨n, hn, x, hx, rfl⟩
-
-omit [Finite G] in
 theorem commutator_mem_of_mem_sup {N X : Subgroup G} {u : G}
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (huN : u ∈ Subgroup.normalizer (N : Set G))
     (hX : ∀ x ∈ X, ⁅x, u⁆ ∈ N) {m : G} (hm : m ∈ N ⊔ X) : ⁅m, u⁆ ∈ N := by
-  obtain ⟨n, hn, x, hx, rfl⟩ := exists_mul_of_mem_sup hXN hm
+  obtain ⟨n, hn, x, hx, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN hm
   have h1 : ⁅n * x, u⁆ = n * ⁅x, u⁆ * (u * n⁻¹ * u⁻¹) := by
     simp only [commutatorElement_def]
     group
   rw [h1]
   exact mul_mem (mul_mem hn (hX x hx)) ((Subgroup.mem_normalizer_iff.mp huN _).mp (inv_mem hn))
-
-omit [Finite G] in
-theorem exists_pow_eq_mul {N X : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G))
-    {n x : G} (hn : n ∈ N) (hx : x ∈ X) : ∀ k : ℕ, ∃ n' ∈ N, (n * x) ^ k = n' * x ^ k
-  | 0 => ⟨1, one_mem _, by simp⟩
-  | k + 1 => by
-    obtain ⟨n', hn', h⟩ := exists_pow_eq_mul hXN hn hx k
-    refine ⟨n' * (x ^ k * n * (x ^ k)⁻¹), mul_mem hn' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (hXN (pow_mem hx k)) n).mp hn
-    · rw [pow_succ, h, pow_succ]
-      group
 
 theorem inf_le_theta_of_quasisimple {N X : Subgroup G}
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hN3 : Nat.Coprime 3 (Nat.card N))
@@ -90,12 +72,12 @@ theorem mem_normalizer_of_le_sup {b g : G} {X : Subgroup G} (hX : X ∈ thetaCom
   have hXCb : X ≤ Cb := le_centralizer_of_mem_thetaComponentsAt hX
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := hXCb.trans hCbN
   set P := X.map (MulAut.conj g).toMonoidHom with hP
-  have hPm : P ∈ thetaComponentsAt 3 b := Sec6.map_conj_mem_thetaComponentsAt hg hX
+  have hPm : P ∈ thetaComponentsAt 3 b := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hX
   by_contra hgX
   have hne : X ≠ P := Sec6.ne_map_conj_of_not_mem_normalizer hgX
   have hcomm : ⁅X, P⁆ ≤ N :=
     (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hX hPm hne).trans
-      (inSubgroup_theta_le_pPrimeCoreOf Cb)
+      (Ronan148B.PS.inSubgroup_theta_le Cb)
   have hPCb : P ≤ Cb := le_centralizer_of_mem_thetaComponentsAt hPm
   have hPle : P ≤ N ⊔ X := by
     rintro _ ⟨x, hx, rfl⟩
@@ -104,7 +86,7 @@ theorem mem_normalizer_of_le_sup {b g : G} {X : Subgroup G} (hX : X ∈ thetaCom
     have hPp : Group.IsPerfect ↥P := Sec6.isPerfect_of_mem_thetaComponentsAt hPm
     rw [← (Subgroup.isPerfect_iff).mp hPp, Subgroup.commutator_le]
     intro p₁ hp₁ p₂ hp₂
-    obtain ⟨n, hn, x, hx, rfl⟩ := exists_mul_of_mem_sup hXN (hPle hp₂)
+    obtain ⟨n, hn, x, hx, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN (hPle hp₂)
     have h1 : ⁅p₁, n * x⁆ = ⁅p₁, n⁆ * (n * ⁅p₁, x⁆ * n⁻¹) := by
       simp only [commutatorElement_def]
       group
@@ -183,17 +165,17 @@ theorem le_pPrimeCoreOf_of_trivial_on {Y Cb M M₀ R Q : Subgroup G} {u : G} (hu
   set T := pPrimeCoreOf 3 (Y ⊓ C'') with hTdef
   have h1 : T ⊓ (Y ⊓ M) ≤ pPrimeCoreOf 3 (Y ⊓ M) := by
     refine le_pPrimeCoreOf inf_le_right ?_ ?_
-    · refine Late.le_normalizer_inf ?_ Subgroup.le_normalizer
+    · refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
       exact (inf_le_inf_left _ le_sup_left).trans (le_normalizer_pPrimeCoreOf 3 (Y ⊓ C''))
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 3 _)
   have hYM : Y ⊓ M₀ ≤ Subgroup.normalizer ((Y ⊓ M : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hM₀M)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hM₀M)
   have h2 : pPrimeCoreOf 3 (Y ⊓ M) ≤ pPrimeCoreOf 3 (Y ⊓ M₀) :=
     le_pPrimeCoreOf ((pPrimeCoreOf_le 3 _).trans (inf_le_inf_left _ hMM₀))
       (hYM.trans (normalizer_le_normalizer_pPrimeCoreOf 3 _)) (coprime_card_pPrimeCoreOf 3 _)
   have hYM₀ : Y ⊓ Cb ≤ Subgroup.normalizer ((Y ⊓ M₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hCbM₀)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hCbM₀)
   have h3 : pPrimeCoreOf 3 (Y ⊓ M₀) ≤ pPrimeCoreOf 3 (Y ⊓ Cb) :=
     le_pPrimeCoreOf ((pPrimeCoreOf_le 3 _).trans (inf_le_inf_left _ hM₀Cb))
       (hYM₀.trans (normalizer_le_normalizer_pPrimeCoreOf 3 _)) (coprime_card_pPrimeCoreOf 3 _)

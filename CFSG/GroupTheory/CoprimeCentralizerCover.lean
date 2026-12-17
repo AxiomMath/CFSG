@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
 import CFSG.GroupTheory.SteinbergCBFTFactorization
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_isSylowOf_le_centralizer_of_commutator_le {p q : ℕ} [Fact p.Pri
       exact Set.mul_mem_mul hn hc
     · rintro x ⟨n, hn, c, hc, rfl⟩
       exact X.mul_mem (hNX hn) hc.1
-  have hcard := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (A := N) (B := C)
+  have hcard := card_setMul_mul_card_inf (A := N) (B := C)
   have hcardX : Nat.card ((N : Set G) * (C : Set G)) = Nat.card X := by
     rw [← hXset]
     rfl

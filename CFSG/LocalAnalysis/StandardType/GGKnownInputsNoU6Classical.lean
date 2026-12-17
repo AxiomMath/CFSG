@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import CFSG.LocalAnalysis.StandardType.GGKnownInputsPsuOrderClassical
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 
 public section
 
@@ -55,7 +57,7 @@ theorem largeEvenLabelAll_markedModel_classical {lab : LargeEvenLabel}
       exact Or.inl ⟨by decide, statedClassicalModel_omegaPlus l n hK
         ⟨Nat.prime_two, hn, by omega⟩⟩
 
-private theorem card_largeEvenProj_SU_ppd {N g : ℕ} (hN : 1 ≤ N) {K : Type} [Field K]
+public theorem card_largeEvenProj_SU_ppd {N g : ℕ} (hN : 1 ≤ N) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = (2 ^ g) ^ 2) :
     1 ≤ g ∧ Nat.card (LargeEvenProj (LargeEvenSUGroup (Fin (N + 1)) K (2 ^ g))) =
       ordTwistedA N (2 ^ g) := by
@@ -70,24 +72,12 @@ private theorem card_largeEvenProj_SU_ppd {N g : ℕ} (hN : 1 ≤ N) {K : Type} 
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two hg hK (by omega),
     CFSG.Open.ordTwistedA, Nat.add_sub_cancel, Nat.mul_comm (N + 1) N]
 
-theorem ordTwistedA_five_dvd_card_of_twA_marking {R : Type} [Group R] {J : Subgroup R} {n : ℕ}
-    (hmark : LargeEvenMarking ↥J (fun lab' _ _ _ _ _ => lab' = ⟨.twA, 5, n⟩)) :
-    1 ≤ n ∧ ordTwistedA 5 (2 ^ n) ∣ Nat.card R := by
-  obtain ⟨-, lab', -, hraw⟩ := hmark
-  obtain ⟨_, _, _, _, -, -, -, rfl⟩ := largeEvenRawDatum_exists hraw
-  dsimp only [CFSG.Assembly.LargeEvenRawDatumLegacy] at hraw
-  obtain ⟨K, _, _, hK, -, -, θ, -⟩ := hraw
-  obtain ⟨hn, hc⟩ := card_largeEvenProj_SU_ppd (N := 5) (by norm_num) hK
-  refine ⟨hn, ?_⟩
-  rw [← hc, ← Nat.card_congr θ.toEquiv]
-  exact (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card J)
-
 private theorem noU6_of_not_dvd_card {R : Type} [Group R] {g : ℕ}
     (h : ∀ n, 1 ≤ n → g ∣ n → ¬ ordTwistedA 5 (2 ^ n) ∣ Nat.card R) :
     ∀ (J₁ : Subgroup R) (n : ℕ), J₁ ≠ ⊤ → g ∣ n →
       ¬ LargeEvenMarking ↥J₁ (fun lab' _ _ _ _ _ => lab' = ⟨.twA, 5, n⟩) := by
   intro J₁ n _ hgn hmark
-  obtain ⟨hn, hdvd⟩ := ordTwistedA_five_dvd_card_of_twA_marking hmark
+  obtain ⟨hn, hdvd⟩ := ordTwistedA_five_dvd_card_of_marking hmark
   exact h n hn hgn hdvd
 
 theorem largeEvenLabelAll_noU6_A {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)

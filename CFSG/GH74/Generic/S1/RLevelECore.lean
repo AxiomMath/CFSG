@@ -174,7 +174,7 @@ theorem odd_index_of_counts {G : Type} [Group G] [Finite G] (hG : Gen4 G) {x : G
   have hmul := Subgroup.index_mul_card G₁
   have hfac : (Nat.card G).factorization 2 = G₁.index.factorization 2 + (Nat.card G₁).factorization 2 := by
     rw [← hmul, Nat.factorization_mul (Subgroup.index_ne_zero_of_finite) (Nat.card_pos).ne',
-      Finsupp.add_apply]
+      add_apply]
   have h0 : G₁.index.factorization 2 = 0 := by omega
   rw [Nat.odd_iff]
   have hne : G₁.index ≠ 0 := Subgroup.index_ne_zero_of_finite

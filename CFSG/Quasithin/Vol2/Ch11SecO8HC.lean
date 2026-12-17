@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO8HB
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanL2
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT5
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,7 +20,7 @@ variable {G : Type} [Group G]
 theorem card_sup_dvd [Finite G] {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
     Nat.card ↥(A ⊔ B) ∣ Nat.card A * Nat.card B := by
   have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_eq h] at h1
+  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_right_of_le_normalizer h] at h1
   rw [← h1]
   exact Nat.mul_dvd_mul_right (Subgroup.relIndex_dvd_card B A) _
 

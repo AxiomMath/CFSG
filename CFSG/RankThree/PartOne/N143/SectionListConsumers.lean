@@ -6,6 +6,7 @@ import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +23,7 @@ theorem theoremThreeListHyp_simpleQuot_of_mem_thetaComponentsAt (h : SectionList
       Subgroup.center (↥I ⧸ aschbacherSolvableCore p ↥I)) := by
   have hKI : CFSG.IsKGroup ↥I := hKP I hItop
   have heI : CFSG.Assembly.evenRank ↥I ≤ 3 :=
-    (CFSG.RankThree.PartTwo.evenRank_subgroup_le I).trans
+    (Sec9A.evenRank_subgroup_le I).trans
       ((CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank G).le.trans he)
   have hq : CFSG.IsQuasisimple (↥I ⧸ aschbacherSolvableCore p ↥I) :=
     isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hI
@@ -62,7 +63,7 @@ theorem theoremThreeListHyp_simpleQuot_of_mem_thetaCompE (h : SectionListBound) 
   have hXC : X ≤ Subgroup.centralizer ({x} : Set G) := (mem_thetaComponentsAt_iff.1 hXx).1
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   exact theoremThreeListHyp_simpleQuot_of_mem_thetaComponentsAt h hKP hrk3 hp hXx hXtop
 
@@ -93,13 +94,6 @@ theorem ne_top_of_normalizes_two_group {G : Type} [Group G] [Finite G] (hs : IsS
       exact hz1 (Subtype.ext (by simpa [h0] using hz))
     · exact hab (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b) a)
 
-theorem center_eq_bot_of_simple_nonab {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact (hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)).elim
-
 @[expose] def KF1511List : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (A : Subgroup G) (c : G) (L E : Subgroup G),
     Sec15Hyp G p A c L E → Sec12Facts G p A c L E → Outcome152 p E A (lieGenerated p E) →
@@ -121,7 +115,7 @@ theorem kf1511List_of_list (h : SectionListBound) : KF1511List := by
   have hYtop : Y ≠ ⊤ := ne_top_of_normalizes_two_group hsimple hnonab hS1 hS2 hYS
   have hKY : CFSG.IsKGroup ↥Y := hKP Y hYtop
   have heY : CFSG.Assembly.evenRank ↥Y ≤ 3 :=
-    (CFSG.RankThree.PartTwo.evenRank_subgroup_le Y).trans
+    (Sec9A.evenRank_subgroup_le Y).trans
       ((CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank G).le.trans hrk3)
   obtain ⟨Y₀, hY₀⟩ := hspe
   have hObot : pPrimeCore p (↥Y ⧸ pPrimeCore p ↥Y) = ⊥ :=
@@ -138,7 +132,7 @@ theorem kf1511List_of_list (h : SectionListBound) : KF1511List := by
     MonoidHom.subgroupComap_surjective _ _ (QuotientGroup.mk'_surjective _)
   have hl := (h ↥Y hKY heY H _ hq π hπ).1
   have hZ : Subgroup.center ↥(generalizedFitting (↥Y ⧸ pPrimeCore p ↥Y)) = ⊥ :=
-    center_eq_bot_of_simple_nonab hFnonab
+    center_eq_bot_of_nonabelian hFnonab
   exact Census3.TheoremThreeList.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hl
 

@@ -30,6 +30,6 @@ theorem sylow_normal_of_le_center_of_isPGroup_quotient (hp : p.Prime) {N : Subgr
   have hc : IsPGroup p (zpowers c) := IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
   have hle : (Q : Subgroup C) ⊔ zpowers c ≤ (Q : Subgroup C) :=
     Q.maximal_isPGroup.2 (Q.isPGroup.to_sup_of_normal_left hc) le_sup_left
-  exact hle (mem_sup_right (mem_zpowers c))
+  exact hle (Subgroup.mem_sup_right (mem_zpowers c))
 
 end CFSG.RankThree.PGroups

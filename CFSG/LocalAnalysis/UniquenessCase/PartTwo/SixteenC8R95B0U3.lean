@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0U2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddPSLCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Loc
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -146,7 +147,7 @@ theorem r95_u3_centralizer_le_of_seven {F : Type} [Field F] [Finite F] {p f : â„
       exact hpdvd.trans hdvd
     have hp7 : p = 7 := by
       have hf0 : f â‰  0 := fun h0 => by
-        have h2 := two_le_prime_pow_of_card hF
+        have h2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
         rw [h0, pow_zero] at h2
         omega
       exact (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_seven).1

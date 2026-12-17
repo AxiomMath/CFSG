@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NHIntr
 import CFSG.ClassicalInvolution.Q3.Q3DBExactConn
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,13 +19,6 @@ section Layer
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem oddCoreIn_le_involutionOddCore₃ (hΩ : ConjInvariant Ω) (hLoc : LocalLieSystems3 Ω)
-    {K : Subgroup G} {z f : G} (hKΩ : K ∈ Ω) (hz : IsClassicalMember3 K z)
-    (hKf : K ≤ Subgroup.centralizer ({f} : Set G)) (hf : f ∉ Subgroup.center G) :
-    oddCoreIn K ≤ CFSG.Assembly.Dichotomy.involutionOddCore f :=
-  CFSG.ClassicalInvolution.Q3.Q3DB.oddCoreIn_le_involutionOddCore_of_le_centralizer hΩ hLoc hKΩ hz
-    hKf hf
-
 end Layer
 
 section Members
@@ -38,7 +32,7 @@ theorem oddCoreIn_centralizer_le_of_mem_conjClass3 (hz : IsClassicalMember3 K z)
   obtain ⟨g, hg, htg⟩ := conjClass3_involution hz hβ ht
   have h1 : oddCoreIn (Subgroup.centralizer ({t} : Set G)) =
       (oddCoreIn (Subgroup.centralizer ({z} : Set G))).map (MulAut.conj g).toMonoidHom := by
-    rw [htg, ← map_conj_centralizer_singleton g z]
+    rw [htg, ← map_conj_cen g z]
     exact Balance.Bootstrap.oddCoreIn_conjSub_eq g (Subgroup.centralizer ({z} : Set G))
   rw [h1, hg]
   exact Subgroup.map_mono hint
@@ -66,9 +60,9 @@ theorem oddCoreIn_eq_of_commutes₃ (hnab : ∃ a b : G, a * b ≠ b * a) (hz : 
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (hc _ hzL.mem y hy).symm
     have hf : g * z * g⁻¹ ∉ Subgroup.center G := fun hmem =>
-      Q3W.not_subset_center_of_ne_one hnab hzL.ne_one (Set.singleton_subset_iff.mpr hmem)
+      not_subset_center_of_ne_one hnab hzL.ne_one (Set.singleton_subset_iff.mpr hmem)
     rw [heq]
-    exact oddCoreIn_le_involutionOddCore₃ hΩ hLoc ⟨h, rfl⟩ hzM hMf hf
+    exact Q3DB.oddCoreIn_le_involutionOddCore_of_le_centralizer hΩ hLoc ⟨h, rfl⟩ hzM hMf hf
   exact le_antisymm (key hM hL hc.symm) (key hL hM hc)
 
 theorem exactMembers3_of_intrinsic (hnab : ∃ a b : G, a * b ≠ b * a) (hz : IsClassicalMember3 K z)

@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.FendelBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentTree
 public import Certificates.Data.Kernel.Co3Bfs
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -18,19 +19,9 @@ theorem blocks {f : Nat → Bool} {B nb : Nat} (hB : 0 < B)
   have hj := h (k / B) (Nat.div_lt_of_lt_mul hk)
   unfold allFrom at hj
   have h2 := allN_spec hj (k % B) (Nat.mod_lt _ hB)
-  rw [Fendel.strictB_eq] at h2
+  rw [PackFld.strictB_eqP] at h2
   have e : Nat.add (B * (k / B)) (k % B) = k := Nat.div_add_mod k B
   rwa [e] at h2
-
-theorem beq_zero_false {k : Nat} (hk : 0 < k) : Nat.beq k 0 = false := by
-  cases k with
-  | zero => omega
-  | succ k => rfl
-
-theorem ofFn_get {α : Type} [Inhabited α] {c : Nat} (f : Nat → α) {j : Nat} (hj : j < c) :
-    (Array.ofFn (n := c) fun k => f k.val)[j]! = f j := by
-  rw [getElem!_pos _ j (by simpa using hj)]
-  simp
 
 theorem inj_of_sort {key E S SI : Nat → Nat} {c : Nat} (h : ∀ m < c, sortK key E S SI c m = true) :
     ∀ a b, a < c → b < c → key (E a) = key (E b) → a = b := by
@@ -99,9 +90,6 @@ theorem keysOK_of_inj {pts : List Nat} {T : Array (Array Nat)} {N : Nat}
 
 theorem keyOf_unpack2 (X : Nat) : keyOf [0, 1] (unpack 276 9 X) = keyR X := by
   simp [keyOf, unpack, keyR, pt]
-
-theorem keyOf_unpack4 (X : Nat) : keyOf [0, 1, 2, 3] (unpack 276 9 X) = key4 X := by
-  simp [keyOf, unpack, key4, pt]
 
 end CFSG.KC.Co3Bfs
 

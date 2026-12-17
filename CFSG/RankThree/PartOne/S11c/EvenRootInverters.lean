@@ -17,21 +17,6 @@ theorem uSL_val (s : K) : ((uSL s : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, s
 
 theorem vSL_val (s : K) : ((vSL s : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, 0; s, 1] := rfl
 
-theorem uSL_mul_vSL_pow_three [CharP K 2] : ((uSL 1 : SL2 K) * vSL 1) ^ 3 = 1 := by
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul, uSL_val, vSL_val,
-    Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h2]
-
-theorem uSL_mul_vSL_ne_one [CharP K 2] : ((uSL 1 : SL2 K) * vSL 1) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, uSL_val, vSL_val,
-    Matrix.SpecialLinearGroup.coe_one] at this
-  simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero] at this
-
 theorem uSL_conj_uSL_mul_vSL [CharP K 2] :
     (uSL 1 : SL2 K) * (uSL 1 * vSL 1) * (uSL 1)⁻¹ = (uSL 1 * vSL 1)⁻¹ := by
   have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
@@ -135,17 +120,8 @@ theorem commute_pinnedX_of_check (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
 
 variable [CharP K 2]
 
-theorem pinnedX_one_pow_two (α : Fin τ.rank → ℤ) : pinnedX τ K α 1 ^ 2 = 1 := by
-  rw [pow_two, ← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
-
-omit [CharP K 2] in
-theorem pinnedX_one_ne_one (α : Fin τ.rank → ℤ) : pinnedX τ K α 1 ≠ 1 := by
-  intro h
-  rw [← pinnedX_zero τ K α] at h
-  exact one_ne_zero (pinnedX_injective τ K α h)
-
 theorem orderOf_pinnedX_one_charTwo (α : Fin τ.rank → ℤ) : orderOf (pinnedX τ K α 1) = 2 :=
-  orderOf_eq_prime (pinnedX_one_pow_two α) (pinnedX_one_ne_one α)
+  orderOf_eq_prime (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_sq α) (HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one α)
 
 theorem evenH_eq_rootSL2 {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     evenH τ K α = rootSL2 τ K α (uSL 1 * vSL 1) := by
@@ -159,7 +135,7 @@ theorem orderOf_evenH {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) : orderOf 
   have hinj : Function.Injective (rootSL2 τ K α) :=
     (even_Chevalley_pinned_root_SL2_maps τ K hα).1
   rw [evenH_eq_rootSL2 hα, orderOf_injective _ hinj]
-  exact orderOf_eq_prime uSL_mul_vSL_pow_three uSL_mul_vSL_ne_one
+  exact orderOf_eq_prime HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three SeitzReduction.EPilot.uSL_one_mul_vSL_one_ne_one
 
 theorem pinnedX_conj_evenH_self {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     pinnedX τ K α 1 * evenH τ K α * (pinnedX τ K α 1)⁻¹ = (evenH τ K α)⁻¹ := by

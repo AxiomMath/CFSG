@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,21 +48,6 @@ namespace CFSG.LargeExtraspecial.S11
 open Subgroup
 
 variable {H : Type*} [Group H]
-
-theorem eq_one_or_eq_or_eq_inv_of_orderOf_eq_three {y x : H} (hy : orderOf y = 3)
-    (hx : x ∈ zpowers y) : x = 1 ∨ x = y ∨ x = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hmod := zpow_mod_orderOf y k
-  rw [hy] at hmod
-  rw [← hmod]
-  have h0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  interval_cases h : k % ((3 : ℕ) : ℤ)
-  · left; simp
-  · right; left; simp
-  · right; right
-    rw [show (2 : ℤ) = ((3 : ℕ) : ℤ) - 1 by norm_num, zpow_sub_one, zpow_natCast, hy3, one_mul]
 
 structure Sigma3 (t y : H) (N : Subgroup H) : Prop where
   normal : N.Normal
@@ -90,7 +76,7 @@ theorem exists_inv_of_card_three [Finite H] {t : H} {N : Subgroup H} (hN : N.Nor
     refine (Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hyN) ?_).symm
     rw [Nat.card_zpowers, hyo, hcard]
   have hmemN : ∀ n ∈ N, n = 1 ∨ n = y ∨ n = y⁻¹ := fun n hn =>
-    eq_one_or_eq_or_eq_inv_of_orderOf_eq_three hyo (hNy ▸ hn)
+    eq_of_mem_zpowers_three hyo (hNy ▸ hn)
   have hty : t * y * t⁻¹ ∈ N := hN.conj_mem y hyN t
   refine ⟨y, hN, ht2, hyo, hNy, ?_, hcomm⟩
   rcases hmemN _ hty with h | h | h
@@ -138,7 +124,7 @@ variable {t y : H} {N : Subgroup H} (hS : Sigma3 t y N)
 include hS
 
 theorem mem_iff {n : H} : n ∈ N → n = 1 ∨ n = y ∨ n = y⁻¹ := fun hn =>
-  eq_one_or_eq_or_eq_inv_of_orderOf_eq_three hS.orderOf_eq (hS.eq_zpowers ▸ hn)
+  eq_of_mem_zpowers_three hS.orderOf_eq (hS.eq_zpowers ▸ hn)
 
 theorem y_mem : y ∈ N := hS.eq_zpowers ▸ mem_zpowers y
 

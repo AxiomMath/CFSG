@@ -4,6 +4,7 @@ public import Mathlib.Algebra.CharP.Reduced
 public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 
@@ -88,10 +89,6 @@ theorem eq_zero_of_trace_mul (hne : ∃ θ, σ θ ≠ θ) {κ : F} (h : ∀ x, �
   have := h (θ / κ)
   rw [mul_div_cancel₀ θ hκ] at this
   exact trace_ne_zero hθ this
-
-theorem exists_sq_eq [Finite F] (x : F) : ∃ s, s ^ 2 = x := by
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' x
-  exact ⟨s, by rw [hs, sq]⟩
 
 theorem similitude [Finite F] (hσ : ∀ c, σ (σ c) = c) (hne : ∃ θ, σ θ ≠ θ) {φ : F → F}
     (hadd : ∀ s t, φ (s + t) = φ s + φ t) (hsmul : ∀ c s, σ c = c → φ (c * s) = c * φ s)

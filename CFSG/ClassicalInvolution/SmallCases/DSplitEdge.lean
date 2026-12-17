@@ -104,14 +104,6 @@ theorem commutator_mem_oddCoreIn_of_centralizes_sylow (hp2 : p ≠ 2) (hq : 5 �
   rw [h5, hαapp, commutatorElement_def]
   simp [div_eq_mul_inv]
 
-private theorem natCard_eq_pow_factorization {V P : Subgroup G} (h : IsSylow2In V P) :
-    Nat.card V = 2 ^ (Nat.card P).factorization 2 := by
-  have e1 := Sylow.card_eq_multiplicity (sylowOf2In h)
-  have c1 : Nat.card ↥(V.subgroupOf P) = Nat.card V :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.1).toEquiv
-  have e1' : Nat.card ↥(V.subgroupOf P) = 2 ^ (Nat.card P).factorization 2 := e1
-  rw [← c1, e1']
-
 theorem factorization_two_card_classical {J : Subgroup G} {z : G}
     (hJ : IsClassicalMember p f J z) :
     (Nat.card J).factorization 2 = (Nat.card SL(2, GaloisField p f)).factorization 2 := by
@@ -122,13 +114,13 @@ theorem factorization_two_card_classical {J : Subgroup G} {z : G}
     CFSG.ComponentClassification.OddCore.odd_card J
   have h1 : Nat.card SL(2, GaloisField p f) ≠ 0 := Nat.card_pos.ne'
   have h2 : Nat.card (classicalInvolutionOddCore ↥J) ≠ 0 := Nat.card_pos.ne'
-  rw [hmul, Nat.factorization_mul h1 h2, Finsupp.add_apply,
+  rw [hmul, Nat.factorization_mul h1 h2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 
 theorem natCard_sylow_eq_of_classical {J J' : Subgroup G} {z z' : G}
     (hJ : IsClassicalMember p f J z) (hJ' : IsClassicalMember p f J' z') {R R' : Subgroup G}
     (hR : IsSylow2In R J) (hR' : IsSylow2In R' J') : Nat.card R = Nat.card R' := by
-  rw [natCard_eq_pow_factorization hR, natCard_eq_pow_factorization hR',
+  rw [AscL62.natCard_eq_pow_of_isSylow2In hR, AscL62.natCard_eq_pow_of_isSylow2In hR',
     factorization_two_card_classical hJ, factorization_two_card_classical hJ']
 
 theorem exists_noncomm_of_isSylow2In_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {N : Subgroup G}

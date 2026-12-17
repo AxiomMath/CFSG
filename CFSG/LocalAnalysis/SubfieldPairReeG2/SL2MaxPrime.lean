@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.SubfieldMaximalSL2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.Glauberman.Dickson
 
 private theorem three_pow_two_mul_odd (s : ℕ) : 3 ^ (2 * (2 * s + 1)) = 9 * 81 ^ s := by
   rw [show 2 * (2 * s + 1) = 2 + 4 * s by ring, pow_add, pow_mul]
-  norm_num
-
-private theorem pow_eighty_one_mod_sixteen (s : ℕ) : 81 ^ s % 16 = 1 := by
-  rw [Nat.pow_mod]
-  norm_num
-
-private theorem pow_eighty_one_mod_five (s : ℕ) : 81 ^ s % 5 = 1 := by
-  rw [Nat.pow_mod]
   norm_num
 
 theorem sl2_range_maximal_prime {F K : Type} [Field F] [Field K] [Algebra F K] [Finite F] [Finite K]
@@ -143,7 +136,7 @@ theorem sl2_range_maximal_prime {F K : Type} [Field F] [Field K] [Algebra F K] [
       obtain ⟨hp3, hfr⟩ := hsmall hF3
       obtain ⟨s, hs⟩ := hr.odd_of_ne_two hr2
       rw [hp3, hfr, hs, three_pow_two_mul_odd] at h16
-      have := pow_eighty_one_mod_sixteen s
+      have := eight_one_pow_mod_sixteen s
       omega
   ·
     exfalso
@@ -160,7 +153,7 @@ theorem sl2_range_maximal_prime {F K : Type} [Field F] [Field K] [Algebra F K] [
       rcases h5 with h5 | h5
       · omega
       · rw [hp3, hfr, hs, three_pow_two_mul_odd] at h5
-        have := pow_eighty_one_mod_five s
+        have := eight_one_pow_mod_five s
         omega
   ·
     exfalso

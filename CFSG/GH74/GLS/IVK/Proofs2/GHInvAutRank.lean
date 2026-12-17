@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.GH74.GLS.IVK.GHInv
 
 open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-
-theorem conj_injective_of_center_eq_bot {L : Type} [Group L] (hZ : center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ center L := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h1 := congrArg (fun a : MulAut L => a h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (calc g * h = (g * h * g⁻¹) * g := by group
-      _ = h * g := by rw [h1]).symm
-  rw [hZ, Subgroup.mem_bot] at this
-  exact this
 
 theorem card_le_two_pow_add_of_aut {L : Type} [Group L] (hZ : center L = ⊥) {r s : ℕ}
     (hL : ∀ E : Subgroup L, (∀ e ∈ E, e * e = 1) → Nat.card E ≤ 2 ^ r)
@@ -40,7 +27,7 @@ theorem card_le_two_pow_add_of_aut {L : Type} [Group L] (hZ : center L = ⊥) {r
     have h2 : x * x = 1 := Subtype.ext (hE x x.2)
     rw [h2, map_one]
   have hker : Nat.card ↥ρ.ker ≤ 2 ^ r := by
-    have hc : Function.Injective (MulAut.conj : L →* MulAut L) := conj_injective_of_center_eq_bot hZ
+    have hc : Function.Injective (MulAut.conj : L →* MulAut L) := conj_inj_of_center_bot hZ
     let H : Subgroup (MulAut L) := ρ.ker.map E.subtype
     have hHle : H ≤ inner L := by
       rintro _ ⟨x, hx, rfl⟩
@@ -75,19 +62,7 @@ theorem card_le_two_pow_add_of_aut {L : Type} [Group L] (hZ : center L = ⊥) {r
 theorem card_mulAut_eq_card_of_inner {L : Type} [Group L] (hZ : center L = ⊥)
     (hin : ∀ φ : MulAut L, ∃ g : L, φ = MulAut.conj g) : Nat.card (MulAut L) = Nat.card L :=
   (Nat.card_congr (Equiv.ofBijective (MulAut.conj : L →* MulAut L)
-    ⟨conj_injective_of_center_eq_bot hZ, fun φ => (hin φ).imp fun _ hg => hg.symm⟩)).symm
-
-theorem all_inner_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (hin : ∀ φ : MulAut L', ∃ g : L', φ = MulAut.conj g) :
-    ∀ φ : MulAut L, ∃ g : L, φ = MulAut.conj g := by
-  intro φ
-  obtain ⟨g, hg⟩ := hin (e.symm.trans (φ.trans e))
-  refine ⟨e.symm g, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun a : MulAut L' => a (e x)) hg
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  apply e.injective
-  rw [h1]
-  simp [MulAut.conj_apply]
+    ⟨conj_inj_of_center_bot hZ, fun φ => (hin φ).imp fun _ hg => hg.symm⟩)).symm
 
 theorem exists_ne_one_mem_inner {L : Type} [Group L] [Finite L] {s : ℕ}
     (hOut : ∀ E : Subgroup (Outer L), (∀ e ∈ E, e * e = 1) → Nat.card E ≤ 2 ^ s)

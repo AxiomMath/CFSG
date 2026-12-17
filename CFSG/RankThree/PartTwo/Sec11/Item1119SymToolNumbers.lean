@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,46 +51,6 @@ theorem aux_Numbers_zpow_natpow3 {G : Type} [Group G] (x : G) (k : ℤ) :
 theorem aux_Numbers_natpow3_zpow {G : Type} [Group G] (x : G) (k : ℤ) :
     (x ^ 3) ^ k = x ^ (3 * k) := by
   rw [← zpow_natCast, ← zpow_mul]; norm_num
-
-theorem aux_Numbers_zpow_pow_three {G : Type} [Group G] {c : G} (hc3 : c ^ 3 = 1) (n : ℤ) :
-    (c ^ n) ^ 3 = 1 := by
-  have h3 : c ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat]
-    exact hc3
-  calc (c ^ n) ^ 3 = c ^ (n * 3) := aux_Numbers_zpow_natpow3 c n
-    _ = c ^ (3 * n) := by rw [mul_comm n 3]
-    _ = (c ^ (3 : ℤ)) ^ n := zpow_mul c 3 n
-    _ = 1 := by rw [h3, one_zpow]
-
-theorem exists_zpow_form {G : Type} [Group G] {r c a : G} (hrc : r * c = c * r)
-    (ha : a ∈ Subgroup.closure ({r, c} : Set G)) : ∃ j n : ℤ, a = r ^ j * c ^ n := by
-  have hcomm : Commute r c := hrc
-  induction ha using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨j1, n1, rfl⟩ := ihx
-    obtain ⟨j2, n2, rfl⟩ := ihy
-    have hc : c ^ n1 * r ^ j2 = r ^ j2 * c ^ n1 := (hcomm.symm.zpow_zpow n1 j2).eq
-    refine ⟨j1 + j2, n1 + n2, ?_⟩
-    calc r ^ j1 * c ^ n1 * (r ^ j2 * c ^ n2)
-        = r ^ j1 * (c ^ n1 * r ^ j2) * c ^ n2 := by simp only [mul_assoc]
-      _ = r ^ j1 * (r ^ j2 * c ^ n1) * c ^ n2 := by rw [hc]
-      _ = r ^ (j1 + j2) * c ^ (n1 + n2) := by
-        rw [zpow_add r j1 j2, zpow_add c n1 n2]
-        simp only [mul_assoc]
-  | inv x _ ihx =>
-    obtain ⟨j, n, rfl⟩ := ihx
-    refine ⟨-j, -n, ?_⟩
-    have hc : c ^ (-n) * r ^ (-j) = r ^ (-j) * c ^ (-n) :=
-      (hcomm.symm.zpow_zpow (-n) (-j)).eq
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact hc
 
 theorem closure_pair_eq_of_zpowers_eq {G : Type} [Group G] (r s c : G)
     (hs : Subgroup.zpowers s = Subgroup.zpowers c) :
@@ -184,7 +146,7 @@ theorem cube_facts_of_orderOf_nine {G : Type} [Group G] {r c a : G}
   have hcomm_rj_cn : Commute (r ^ j) (c ^ n) := hcomm.zpow_zpow j n
   have hrj3 : (r ^ j) ^ 3 = 1 := by
     have h := ha3
-    rw [hjn, hcomm_rj_cn.mul_pow 3, aux_Numbers_zpow_pow_three hc3 n, mul_one] at h
+    rw [hjn, hcomm_rj_cn.mul_pow 3, zpow_cube hc3 n, mul_one] at h
     exact h
   have hrj3' : r ^ (j * 3) = 1 :=
     (aux_Numbers_zpow_natpow3 r j).symm.trans hrj3

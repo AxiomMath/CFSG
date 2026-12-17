@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3312B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3312F
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3315R
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -63,7 +65,7 @@ theorem step3_3_15RB_of_F4 (h6 : Stmt3_3_6) (h14 : Stmt3_3_14_F4) (h12 : Step3_3
       Subgroup.le_normalizer)
     apply hb
     rw [hLT]
-    exact fun d hd => L3312.mem_normalizer_sup' (L3312.mem_normalizer_sup' (hD₁ hd) (hD₂ hd))
+    exact fun d hd => mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (hD₁ hd) (hD₂ hd))
       (h.DN hd)
   have key : ∀ Y : Subgroup G, Y ∈ lFamilyOf L T → pCoreOf 2 (Y ⊔ T ⊔ D) ≠ ⊥ →
       L3312.Type3312R (↥Y ⧸ CFSG.pCore 2 ↥Y) → ¬ D ≤ Subgroup.normalizer (Y : Set G) →

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowFstarLift
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsSevenSevenC
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,12 +34,12 @@ private theorem le_of_mem_aSet_two_of_outer_odd {W : Type} [CommGroup W] [Finite
   let φ : ↥Y →* Outer ↥L := (QuotientGroup.mk' (inner ↥L)).comp ψ
   have : Finite (Outer ↥L) := inferInstance
   let fA : ↥A →* Outer ↥L := φ.comp (Subgroup.inclusion hA.1)
-  have hA2 : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
   have hmap2 : IsPGroup 2 fA.range :=
     IsPGroup.of_surjective hA2 fA.rangeRestrict fA.rangeRestrict_surjective
   have hbot : fA.range = ⊥ := by
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
-      (G := Outer ↥L) (H := fA.range) (K := ⊤) hmap2 (by simpa using hOut)
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd
+      (G := Outer ↥L) (A := fA.range) (N := ⊤) hmap2 (by simpa using hOut)
     simpa using h
   intro a ha
   have hone : fA ⟨a, ha⟩ = 1 := by
@@ -113,7 +115,7 @@ private theorem commutator_zpowers_sup_eq_of_isPerfect {G : Type} [Group G] {t :
 private theorem four_le_card_of_mem_aSet_two {W : Type} [CommGroup W] [Finite W]
     {X A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 X) : 4 ≤ Nat.card A := by
   have h2 : 2 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
-  have hA2 : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
   have hcard : Nat.card A = 2 ^ E3.mQuot A ⊥ := by
     simpa using E3.card_eq_two_pow_mul (G := MulAut W) (V := A) (U := ⊥) hA2 bot_le
   calc 4 = 2 ^ 2 := by norm_num
@@ -148,8 +150,8 @@ theorem aSet_two_eq_empty_of_ree {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
   rw [Set.eq_empty_iff_forall_notMem]
   intro A hA
   have hAL : A ≤ L := le_of_mem_aSet_two_of_outer_odd hLY hLn hF hoddOut hA
-  obtain ⟨t, htA, htord⟩ := E3.exists_orderOf_two_of_isPGroup
-    (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) hA.2.1
+  obtain ⟨t, htA, htord⟩ := ABGTheoremB.exists_orderOf_eq_two
+    (IsElemAbelian2.isPGroup hA.2.2.1) hA.2.1
   let tL : ↥L := ⟨t, hAL htA⟩
   have htL2 : orderOf tL = 2 := by
     change orderOf (⟨t, hAL htA⟩ : ↥L) = 2
@@ -253,7 +255,7 @@ theorem aSet_two_eq_empty_of_ree {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
         rw [hKsup]
         exact hAGC' haG
       obtain ⟨y, hy, k, hk, hdec⟩ :=
-        (CFSG.SignalizerFunctorTheorem.McBride.mem_sup_iff_of_commute hcommTK).mp haGsup
+        (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcommTK).mp haGsup
       have hycent : y ∈ Subgroup.centralizer (K : Set ↥L) := by
         rw [Subgroup.mem_centralizer_iff]
         intro l hl

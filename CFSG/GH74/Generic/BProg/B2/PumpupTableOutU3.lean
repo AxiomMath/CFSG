@@ -15,7 +15,6 @@ open Matrix Subgroup CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.SubgroupLists
   CFSG.GH74.KGroups.L3Eps.Uni
 open CFSG.GH74.KGroups.L3Eps (GraphData)
-open CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3 (omega3_equiv_psl2)
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {F : Type} [Field F]
@@ -68,7 +67,7 @@ theorem graphData_of_typeII_psl2 (h : UnitaryFieldData p f F) (h5 : 5 ≤ p ^ f)
   have e1 : ↥(Ω.subgroupOf D.Iso1) ≃* ↥Ω := Subgroup.subgroupOfEquivOfLe hΩle
   have e2 : ↥(Ω.subgroupOf D.Iso1) ≃* ↥((Ω.subgroupOf D.Iso1).map ρ) :=
     Subgroup.equivMapOfInjective _ ρ hρ
-  obtain ⟨e3⟩ := omega3_equiv_psl2 hk h3 D.G D.hGs
+  obtain ⟨e3⟩ := RankThree.PartTwo.Sec20.L3OddGroup.nonempty_commutator_isometryGroup_equiv_psl2 hk h3 D.G D.hGs
   refine ⟨(Ω.subgroupOf D.Iso1).map ρ, ⟨?_, ?_, ?_, ?_⟩, ⟨e2.symm.trans (e1.trans e3)⟩⟩
   · exact LocalCores.isQuasisimple_of_mulEquiv (e1.symm.trans e2) hΩq
   · rintro n ⟨ω, -, rfl⟩
@@ -120,7 +119,7 @@ theorem pumpupOut_u3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ 
     have := hs.inv
     rw [← pow_two]
     exact orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq this)
-  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := stated_of_lieModel (Or.inr rfl) hH
+  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inr rfl) hH
   have hf : 1 ≤ f := hadm.2.1
   have hU : UnitaryFieldData p f F := ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow

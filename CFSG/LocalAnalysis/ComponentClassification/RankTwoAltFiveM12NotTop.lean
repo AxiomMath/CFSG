@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltOpenDefs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Card
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -45,9 +50,9 @@ theorem altFiveM12NotTop_of :
   let eG : G ≃* NativeSporadic.Carrier .M12 :=
     (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hX.symm)).trans e
   have hR4 : 4 ≤ Nat.card R := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
     obtain ⟨S, hS, hUS⟩ :=
-      exists_isSylowOf_le hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
+      RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
     obtain ⟨c, -, hSc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hR hS
     have h4 := Subgroup.card_le_of_le hUS
     rw [hSc, Lemma34.card_conj, hU4] at h4
@@ -97,10 +102,10 @@ theorem altFiveM12NotTop_of :
   have hle : (A ⊔ R) ⊔ zpowers t ≤ centralizer ({r₀} : Set G) :=
     sup_le (sup_le hCA (le_sup_right.trans hCW)) (le_sup_left.trans hCW)
   have hcAR : Nat.card ↥(A ⊔ R) = Nat.card A * Nat.card R :=
-    card_sup_eq_mul (hRA.trans (centralizer_le_normalizer _))
+    inv_card_sup (hRA.trans (centralizer_le_normalizer _))
       (inf_eq_bot_of_odd_center hodd hR.isPGroup hRA)
   have hnT : zpowers t ≤ normalizer ((A ⊔ R : Subgroup G) : Set G) :=
-    zpowers_le.mpr (RankTwoAltFive.mem_normalizer_sup htA htR)
+    zpowers_le.mpr (mem_normalizer_sup_of_mem htA htR)
   have hinf : (A ⊔ R) ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -113,7 +118,7 @@ theorem altFiveM12NotTop_of :
     · rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_one] at hxAR
       exact absurd hxAR htAR
   have hcard : Nat.card ↥((A ⊔ R) ⊔ zpowers t) = Nat.card A * Nat.card R * 2 := by
-    rw [card_sup_eq_mul hnT hinf, hcAR, Nat.card_zpowers, hto]
+    rw [inv_card_sup hnT hinf, hcAR, Nat.card_zpowers, hto]
   have h480 : 480 ≤ Nat.card (centralizer ({r₀} : Set G)) := by
     have h1 := Subgroup.card_le_of_le hle
     rw [hcard] at h1

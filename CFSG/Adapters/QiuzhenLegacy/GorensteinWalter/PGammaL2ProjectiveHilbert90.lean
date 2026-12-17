@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,30 +15,6 @@ namespace GorensteinWalter
 open scoped MatrixGroups
 
 universe u
-
-private theorem gl_mul_scalar_eq_scalar_mul
-    {K : Type u} [Field K]
-    (A : GL (Fin 2) K) (c : Kˣ) :
-    A * Matrix.GeneralLinearGroup.scalar (Fin 2) c =
-      Matrix.GeneralLinearGroup.scalar (Fin 2) c * A :=
-  (Matrix.GeneralLinearGroup.scalar_commute c A).symm
-
-theorem two_ne_zero_of_isOddPrimePower_card
-    {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) : (2 : K) ≠ 0 := by
-  rcases hK with ⟨p, n, hp, hpOdd, _hn, hKcard⟩
-  let : Fintype K := Fintype.ofFinite K
-  let : Fact p.Prime := ⟨hp⟩
-  have hcardF : Fintype.card K = p ^ n := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hKcard
-  let : CharP K p := charP_of_card_eq_prime_pow hcardF
-  intro htwo
-  have hp2 : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp htwo
-  rcases (Nat.dvd_prime Nat.prime_two).mp hp2 with hp1 | hp2
-  · exact hp.ne_one hp1
-  · subst p
-    exact (Nat.not_even_iff_odd.mpr hpOdd) even_two
 
 theorem exists_exact_gl_lift_of_projective_cocycle
     {K : Type u} [Field K] [Finite K]

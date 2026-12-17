@@ -21,10 +21,10 @@ theorem exists_conjBy_of_coprime_action {A K L₁ L₂ : Subgroup G} {π : Set N
   classical
   have : Subgroup.Normalizes A K := ⟨hAK⟩
   obtain ⟨R₁, hR₁Hall, hR₁inv, hL₁R₁⟩ :=
-    proposition_1_5_b (G := K) (A := A) hsolv hcop π (L₁.subgroupOf K) (hL₁.subgroupOf hL₁K)
+    exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := K) (A := A) hsolv hcop π (L₁.subgroupOf K) (hL₁.subgroupOf hL₁K)
       (isInvariant_subgroupOf_of_le_normalizer hAK hAL₁ hL₁K)
   obtain ⟨R₂, hR₂Hall, hR₂inv, hL₂R₂⟩ :=
-    proposition_1_5_b (G := K) (A := A) hsolv hcop π (L₂.subgroupOf K) (hL₂.subgroupOf hL₂K)
+    exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := K) (A := A) hsolv hcop π (L₂.subgroupOf K) (hL₂.subgroupOf hL₂K)
       (isInvariant_subgroupOf_of_le_normalizer hAK hAL₂ hL₂K)
   obtain ⟨m, hmfix, hR₂eq⟩ :=
     exists_mem_fixedPointSubgroup_eq_map_conj_of_isHallSubgroup_of_isInvariant (G := K)

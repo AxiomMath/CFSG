@@ -69,7 +69,7 @@ theorem lemma17_3 (hΩ : HypOmegaGen Ω)
       exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp hx) ⟨y, hy⟩)
     rw [hC, Subgroup.mem_bot] at hxC
     exact Subgroup.mem_bot.mpr (Subtype.ext hxC)
-  refine ⟨L, hLn, CFSG.LieType.Chevalley.isSimpleGroup_of_isQuasisimple_of_center_eq_bot hL.1 hLZ, ?_, hC⟩
+  refine ⟨L, hLn, Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hL.1 hLZ, ?_, hC⟩
   obtain ⟨-, -, a, b, hab⟩ := hL.1
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
@@ -85,7 +85,7 @@ theorem e18_6_of (hr : 3 ≤ r) (h5 : E18_5 r) (hO2 : E18_6O2 r) : E18_6 r := by
   have htrans : ∀ J ∈ Ω, ∃ g : G, conjSub g K = J := e18_3 G Ω K S R W H c
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant htrans c.stand.aEmpty
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := center_isPGroup_two hO
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := Generic.isPGroup_center_of_corefree hO
   have hZH : Subgroup.center G ≤ H := by
     obtain ⟨z', -, hcz'⟩ := c.exists_centralizer_le
     intro x hx

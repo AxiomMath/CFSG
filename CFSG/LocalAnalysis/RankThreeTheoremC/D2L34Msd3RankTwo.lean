@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Fusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycPair
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycSquare
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,42 +22,14 @@ open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound CFSG.AGLEmbeddingD2.Tits.MsidePreli
 
 variable {Ω : Type*} [Group Ω]
 
-theorem le_normalizer_of_elementwise_commute {L₁ L₂ : Subgroup Ω}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) : L₂ ≤ Subgroup.normalizer (L₁ : Set Ω) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  have key : ∀ a ∈ L₁, b * a * b⁻¹ = a := fun a ha => by
-    rw [← hcomm a ha b hb]; group
-  have hbi : b⁻¹ ∈ L₂ := L₂.inv_mem hb
-  have key' : ∀ a ∈ L₁, b⁻¹ * a * b = a := fun a ha => by
-    have := hcomm a ha b⁻¹ hbi
-    rw [← this]; group
-  constructor
-  · intro ha
-    rw [key a ha]; exact ha
-  · intro h
-    have h2 : b⁻¹ * (b * a * b⁻¹) * b = b * a * b⁻¹ := key' _ h
-    have h3 : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-        _ = b * a * b⁻¹ := h2
-    rw [h3]; exact h
-
-theorem card_sup_mul_card_inf_of_elementwise_commute {L₁ L₂ : Subgroup Ω}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
-    Nat.card (L₁ ⊔ L₂ : Subgroup Ω) * Nat.card (L₁ ⊓ L₂ : Subgroup Ω) =
-      Nat.card L₁ * Nat.card L₂ :=
-  CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (le_normalizer_of_elementwise_commute hcomm)
-
 theorem inf_ne_bot_of_le_sup_of_card_six [Finite Ω] {L₁ L₂ Ū : Subgroup Ω}
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h1 : Nat.card L₁ = 6)
     (h2 : Nat.card L₂ = 6) (hŪ : Nat.card Ū = 9) (hle : Ū ≤ L₁ ⊔ L₂) : L₁ ⊓ Ū ≠ ⊥ := by
   intro hbot
   have hnorm : Ū ≤ Subgroup.normalizer (L₁ : Set Ω) := hle.trans
     (sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm))
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
-  have h36 := card_sup_mul_card_inf_of_elementwise_commute hcomm
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
+  have h36 := card_sup_mul_card_inf_of_comm hcomm
   rw [h1, h2] at h36
   have hpos : 0 < Nat.card (L₁ ⊓ L₂ : Subgroup Ω) := Nat.card_pos
   have hsup : Nat.card (L₁ ⊔ L₂ : Subgroup Ω) ≤ 36 := by
@@ -109,7 +88,7 @@ theorem not_isCyclic_of_E27_small_factor {W E A' U : Subgroup G} (hEW : E ≤ W)
   have hEU : Nat.card (E ⊓ U : Subgroup G) ≤ 3 := by
     have hcyc' : IsCyclic (E ⊓ U : Subgroup G) := Subgroup.isCyclic_of_le inf_le_right
     exact card_le_of_isElemAbelian_of_isCyclic
-      (CFSG.AGLEmbeddingD2.Tits.MsidePrelim.isElemAbelian_of_le hEel inf_le_left) hcyc'
+      (IsElemAbelian.mono hEel inf_le_left) hcyc'
   have hP := card_mul_card_le_card_mul_card_inf hEW hUW
   rw [hEc] at hP
   have h1 : Nat.card W * Nat.card (E ⊓ U : Subgroup G) ≤ Nat.card W * 3 :=
@@ -152,7 +131,7 @@ theorem nine_dvd_card_sup {Ω : Type*} [Group Ω] [Finite Ω] {L₁ L₂ : Subgr
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h1 : Nat.card L₁ = 6) (h2 : Nat.card L₂ = 6)
     (hcop : ∀ g ∈ L₁ ⊓ L₂, g ^ 3 = 1 → g = 1) : 9 ∣ Nat.card (L₁ ⊔ L₂ : Subgroup Ω) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h36 := card_sup_mul_card_inf_of_elementwise_commute hcomm
+  have h36 := card_sup_mul_card_inf_of_comm hcomm
   rw [h1, h2] at h36
   have h3 : ¬ 3 ∣ Nat.card (L₁ ⊓ L₂ : Subgroup Ω) := by
     intro h3
@@ -403,10 +382,10 @@ theorem ffRankTwoInput3_of_nodes (hX : D1NoXBlock3 G) (hGS : FFGroupStep3 G) :
   obtain ⟨C₁, C₂, hdat⟩ := exists_ffPairData3 hN hGS ctx hstr hcon hT hNT hU I hMN hcard hJM hSyl
     hperm hfam
   obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hF (le_refl _)
-  have hVT := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+  have hVT := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
   have hBS := autI_baum_le_autI_thompsonJ hMN hT hVT hfam hJM
     (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT) hperm
-  have hSylB := isSylowTwoOf_of_le_of_le hSyl (autI_mono hU (thompsonJ_le_baum T)) hBS
+  have hSylB := H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU (C1GN.thompsonJ_le_baum T)) hBS
     (isPGroup_autI hU (hT.2.1.to_le (C1GN.baum_le T)))
   exact false_of_pair_data3 ctx hstr hT hNT hMN hfam h2 hcard hSylB hJM hC3 hdat
 

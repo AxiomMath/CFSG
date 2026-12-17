@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.SignCoset
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,11 +13,6 @@ open Subgroup
 section Group
 
 variable {Y : Type} [Group Y]
-
-theorem orderOf_eq_of_isConj' {a l : Y} (h : IsConj a l) : orderOf l = orderOf a := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact (SemiconjBy.orderOf_eq c (show SemiconjBy c a (c * a * c⁻¹) by
-    simp [SemiconjBy, mul_assoc])).symm
 
 theorem card_centralizer_of_isConj {a l : Y} (h : IsConj a l) :
     Nat.card (centralizer ({l} : Set Y)) = Nat.card (centralizer ({a} : Set Y)) := by
@@ -66,7 +62,7 @@ theorem RuFacts.ncard_involB (hF : RuFacts Y) {b : Y} (hb2 : orderOf b = 2)
     · rintro ⟨hl2, hlB⟩
       exact hF.isConj_B b l hb2 hl2 hbB hlB
     · intro h
-      exact ⟨(orderOf_eq_of_isConj' h).trans hb2,
+      exact ⟨(orderOf_isConj h).trans hb2,
         (card_centralizer_of_isConj h).trans hbB⟩
   rw [hset, ← Nat.card_coe_set_eq]
   exact hF.card_classB hbB

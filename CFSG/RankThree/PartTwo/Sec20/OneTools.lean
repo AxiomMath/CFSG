@@ -16,6 +16,10 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -66,34 +70,6 @@ theorem kTwenty_le_of_hyp201 {A M L N : Subgroup G} {c : G} (h : Hyp201 G A M L 
     kTwenty M c ≤ M :=
   normalClosureIn_le (Sec18.sec18Std_le (sec18Std_of_hyp201 h) (mem_of_hyp201 h))
 
-theorem generalizedFitting_eq_of_pCoreOf_le (hchar : CFSG.Assembly.IsCharTwoType G)
-    {M X : Subgroup G} (hM : CFSG.Assembly.IsTwoLocal M) (hXM : X ≤ M)
-    (hOX : CFSG.Open.pCoreOf 2 M ≤ X) :
-    CFSG.generalizedFitting X = CFSG.pCore 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore]
-  have h1 : CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hOX
-      (hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
-  intro x hx
-  have hxG : (x : G) ∈ Subgroup.centralizer (CFSG.Open.pCoreOf 2 X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx y hy)
-  have hxM : (x : G) ∈ CFSG.Open.pCoreOf 2 M :=
-    hchar M hM ⟨hXM x.2, Subgroup.centralizer_le h1 hxG⟩
-  obtain ⟨y, hy, hyx⟩ := h1 hxM
-  have hyx' : y = x := Subtype.ext hyx
-  rw [← hyx']
-  exact hy
-
-theorem pCoreOf_le_of_isSylowOf {T M : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) :
-    CFSG.Open.pCoreOf 2 M ≤ T :=
-  le_of_isSylowOf_of_normal (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
-    (CFSG.LieType.BorelTits.pCoreOf_le 2 M) le_rfl
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M) hT
-
 theorem isSylowOf_sup_of_coprime {p : ℕ} [Fact p.Prime] {P D : Subgroup G} (hP : IsPGroup p P)
     (hD : ¬ p ∣ Nat.card D) (hPD : P ≤ Subgroup.normalizer (D : Set G)) :
     CFSG.ABGLocalTools.IsSylowOf p P (P ⊔ D) := by
@@ -129,24 +105,9 @@ theorem card_projSL_galois {m e : ℕ} (hm : 1 ≤ m) (he : 1 ≤ e) :
   let φ : CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedSL m (GaloisField 2 e)) ≃* projSL m (GaloisField 2 e) :=
     (CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL m _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL m _))
   rw [← Nat.card_congr φ.toEquiv, CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL hm,
     GaloisField.card 2 e (by omega)]
-
-theorem eq_of_two_pow_mul_eq {a b x y : ℕ} (hx : Odd x) (hy : Odd y)
-    (h : 2 ^ a * x = 2 ^ b * y) : a = b ∧ x = y := by
-  have key : ∀ {a b x y : ℕ}, Odd x → Odd y → 2 ^ a * x = 2 ^ b * y → a ≤ b := by
-    intro a b x y hx hy h
-    by_contra hab
-    push Not at hab
-    obtain ⟨k, rfl⟩ : ∃ k, a = b + 1 + k := ⟨a - (b + 1), by omega⟩
-    have h2 : 2 ^ b * (2 * 2 ^ k * x) = 2 ^ b * y := by rw [← h]; ring
-    have h3 : 2 * 2 ^ k * x = y := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    rw [← h3] at hy
-    exact (Nat.not_even_iff_odd.mpr hy) ⟨2 ^ k * x, by ring⟩
-  have hab : a = b := le_antisymm (key hx hy h) (key hy hx h.symm)
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 theorem not_nonempty_projSL_two_equiv_three {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     ¬ Nonempty (projSL 2 (GaloisField 2 m) ≃* projSL 3 (GaloisField 2 n)) := by
@@ -198,7 +159,7 @@ theorem not_nonempty_projSL_two_equiv_three {m n : ℕ} (hm : 1 ≤ m) (hn : 1 �
     exact ⟨j - 1, by omega⟩
   have h2 : 2 ^ m * ((a ^ 2 - 1) * g) = 2 ^ (n * 3) * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
     rw [pow_mul, ← hq, ← ha, ← mul_assoc, hc]
-  obtain ⟨hmn, hodd⟩ := eq_of_two_pow_mul_eq (hodda2.mul hgodd)
+  obtain ⟨hmn, hodd⟩ := two_pow_mul_odd_eq (hodda2.mul hgodd)
     ((hoddq 2 (by norm_num)).mul (hoddq 3 (by norm_num))) h2
   have haq : a = q ^ 3 := by rw [ha, hmn, pow_mul, ← hq]
   rw [haq] at hodd
@@ -233,32 +194,6 @@ theorem thompsonOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
     CFSG.higherElemThompson_zero]
   exact CFSG.RankThree.Coprime.elemThompson_ne_bot hT
 
-omit [Finite G] in
-theorem mem_omegaOneCenter_top_iff {S : Type*} [Group S] (z : S) :
-    z ∈ CFSG.omegaOneCenter (⊤ : Subgroup S) ↔ z ∈ Subgroup.center S ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
-    refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, hz⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, Subgroup.mem_top y⟩)
-  · rintro ⟨hz, hz2⟩
-    refine ⟨⟨⟨z, Subgroup.mem_top z⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩,
-      hz2⟩
-    exact Subgroup.mem_center_iff.mp hz y
-
-omit [Finite G] in
-theorem omegaOneCenter_top_characteristic {S : Type*} [Group S] :
-    (CFSG.omegaOneCenter (⊤ : Subgroup S)).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  rintro φ _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
-  rw [mem_omegaOneCenter_top_iff]
-  refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, by
-    change φ z ^ 2 = 1
-    rw [← map_pow, hz.2, map_one]⟩
-  obtain ⟨y, rfl⟩ := φ.surjective y
-  change φ y * φ z = φ z * φ y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz.1 y]
-
 theorem omegaZOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
     Sec3.omegaZOf T ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -276,7 +211,7 @@ theorem omegaZOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
     exact dvd_pow_self 2 (by rintro rfl; simp at h1)
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
   have hmem : (z : T) ∈ CFSG.omegaOneCenter (⊤ : Subgroup T) := by
-    rw [mem_omegaOneCenter_top_iff]
+    rw [Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
     refine ⟨z.2, ?_⟩
     rw [← Subgroup.coe_pow, ← hz, pow_orderOf_eq_one, Subgroup.coe_one]
   rw [hbot, Subgroup.mem_bot] at hmem
@@ -286,34 +221,9 @@ theorem omegaZOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
 
 
 omit [Finite G] in
-theorem higherElemThompson_characteristic {S : Type*} [Group S] [Finite S] (j : ℕ) :
-    (CFSG.higherElemThompson S j).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  intro ϕ
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun A hA => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ?_
-  rw [CFSG.mem_higherElemThompsonFamily_iff] at hA ⊢
-  obtain ⟨hAe, hAc⟩ := hA
-  have := hAe
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsElementaryAbelian.map ϕ.toMonoidHom,
-    by rw [Subgroup.card_map_of_injective ϕ.injective, hAc]⟩
-
-omit [Finite G] in
 theorem higherElemThompson_zero_characteristic {S : Type*} [Group S] [Finite S] :
     (CFSG.higherElemThompson S 0).Characteristic :=
-  higherElemThompson_characteristic 0
-
-omit [Finite G] in
-theorem mem_omegaOneCenter_iff' {S : Type*} [Group S] (J : Subgroup S) (z : S) :
-    z ∈ CFSG.omegaOneCenter J ↔ z ∈ J ∧ (∀ y ∈ J, y * z = z * y) ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, hy⟩), hz⟩
-  · rintro ⟨hzJ, hc, hz⟩
-    exact ⟨⟨⟨z, hzJ⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hc y y.2), rfl⟩, hz⟩
+  Quasithin.SteinbergBK.higherElemThompson_characteristic 0
 
 omit [Finite G] in
 theorem omegaOneCenter_characteristic_of {S : Type*} [Group S] {J : Subgroup S}
@@ -321,8 +231,8 @@ theorem omegaOneCenter_characteristic_of {S : Type*} [Group S] {J : Subgroup S}
   have hJ' := Subgroup.characteristic_iff_map_le.mp hJ
   rw [Subgroup.characteristic_iff_map_le]
   rintro ϕ _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_iff'] at hz
-  rw [mem_omegaOneCenter_iff']
+  rw [SetLike.mem_coe, Quasithin.SteinbergBK.mem_omegaOneCenter_iff] at hz
+  rw [Quasithin.SteinbergBK.mem_omegaOneCenter_iff]
   obtain ⟨hzJ, hzc, hz2⟩ := hz
   refine ⟨hJ' ϕ ⟨z, hzJ, rfl⟩, fun y hy => ?_, ?_⟩
   · have hy' : ϕ.symm y ∈ J := hJ' ϕ.symm ⟨y, hy, rfl⟩
@@ -335,47 +245,19 @@ omit [Finite G] in
 theorem fourChar_le (S : Subgroup G) (i : Fin 4) : Sec18.fourChar S i ≤ S := by
   fin_cases i <;> exact Subgroup.map_subtype_le _
 
-theorem normalizer_le_normalizer_fourChar (S : Subgroup G) (i : Fin 4) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (Sec18.fourChar S i : Set G) := by
-  fin_cases i
-  · have : (CFSG.omegaOneCenter (⊤ : Subgroup S)).Characteristic :=
-      omegaOneCenter_top_characteristic
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-  · have : (CFSG.higherElemThompson S 0).Characteristic := higherElemThompson_characteristic 0
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-  · have : (CFSG.higherElemThompsonOmega S 1).Characteristic :=
-      omegaOneCenter_characteristic_of (higherElemThompson_characteristic 1)
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-  · have : (CFSG.higherElemThompsonOmega S 2).Characteristic :=
-      omegaOneCenter_characteristic_of (higherElemThompson_characteristic 2)
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-
-theorem mem_pCoreOf_of_forall_commute {X : Subgroup G}
-    (hF : CFSG.generalizedFitting X = CFSG.pCore 2 X) {x : G} (hxX : x ∈ X)
-    (hx : ∀ y ∈ CFSG.Open.pCoreOf 2 X, x * y = y * x) : x ∈ CFSG.Open.pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore X 2).mpr hF
-  have hmem : (⟨x, hxX⟩ : X) ∈ Subgroup.centralizer (CFSG.pCore 2 X : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    apply Subtype.ext
-    exact (hx y ⟨y, hy, rfl⟩).symm
-  have h1 := hc hmem
-  exact ⟨_, h1, rfl⟩
-
 theorem omegaZOf_le_omegaZOf_pCoreOf {X T : Subgroup G}
     (hF : CFSG.generalizedFitting X = CFSG.pCore 2 X)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T X) :
     Sec3.omegaZOf T ≤ Sec3.omegaZOf (CFSG.Open.pCoreOf 2 X) := by
-  have hQT : CFSG.Open.pCoreOf 2 X ≤ T := pCoreOf_le_of_isSylowOf hT
+  have hQT : CFSG.Open.pCoreOf 2 X ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT
   rintro _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
+  rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hz
   have hcomm : ∀ y ∈ CFSG.Open.pCoreOf 2 X, (z : G) * y = y * z := by
     intro y hy
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hz.1 ⟨y, hQT hy⟩)).symm
-  have hzQ := mem_pCoreOf_of_forall_commute hF (hT.le z.2) hcomm
+  have hzQ := Sec18.Item181ThreeProof.mem_pCoreOf_of_forall_commute hF (hT.le z.2) hcomm
   refine ⟨⟨z, hzQ⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff]
+  rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
   refine ⟨Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hcomm y y.2).symm, ?_⟩
   apply Subtype.ext
   have := congrArg Subtype.val hz.2
@@ -389,14 +271,6 @@ theorem isSylowOf_map_conj {p : ℕ} [Fact p.Prime] {T M : Subgroup G}
     exact M.mul_mem (M.mul_mem hk (hT.le ht)) (M.inv_mem hk)
   · rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hT.card_eq
-
-omit [Finite G] in
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {S X : Subgroup G} (hS : IsPGroup p S)
-    (hSX : S ≤ X) : ∃ T : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p T X ∧ S ≤ T := by
-  obtain ⟨Q, hQ⟩ := (hS.comap_subtype (K := X)).exists_le_sylow
-  refine ⟨(Q : Subgroup X).map X.subtype, ⟨Q, rfl⟩, ?_⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hSX]
-  exact Subgroup.map_mono hQ
 
 theorem isSylowOf_of_le_of_not_dvd {p : ℕ} [Fact p.Prime] {T Y M : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf p T Y) (hYM : Y ≤ M) (hidx : ¬ p ∣ Y.relIndex M) :
@@ -415,27 +289,39 @@ theorem not_dvd_relIndex_of_isSylowOf_le {p : ℕ} [Fact p.Prime] {T Y M : Subgr
   rw [← Subgroup.relIndex_mul_relIndex T Y M hTY hYM]
   exact h.mul_left _
 
-theorem mem_normalizer_of_map_conj_le {g : G} {Y : Subgroup G}
-    (h : Y.map (MulAut.conj g).toMonoidHom ≤ Y) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
+end CFSG.RankThree.PartTwo.Sec20
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {c : G} (hc : c ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers c) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
+end
 
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
+namespace CFSG.RankThree.PartTwo.Sec20
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_isSylowOf_le_inf_core {M N : Subgroup G} {c : G}
+    (hO2K : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ N)
+    (hpar : Sec18.IsMaxParabolicRankTwo (((kTwenty M c ⊓ N).subgroupOf (kTwenty M c)).map
+        (QuotientGroup.mk' (CFSG.pCore 2 (kTwenty M c))))) :
+    ∃ S₀ : Subgroup G, S₀ ≤ kTwenty M c ⊓ N ∧
+      CFSG.ABGLocalTools.IsSylowOf 2 S₀ (kTwenty M c) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set K := kTwenty M c with hKdef
+  obtain ⟨-, S, hS⟩ := hpar
+  have hodd : ¬ 2 ∣ (((K ⊓ N).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K))).index := by
+    intro h
+    have hle : (S : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤
+        ((K ⊓ N).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) :=
+      Subgroup.le_normalizer.trans hS
+    exact S.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hle))
+  have hker : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ (K ⊓ N).subgroupOf K := by
+    rw [QuotientGroup.ker_mk']
+    intro x hx
+    rw [Subgroup.mem_subgroupOf]
+    refine ⟨x.2, hO2K ?_⟩
+    exact ⟨x, hx, rfl⟩
+  rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker] at hodd
+  obtain ⟨S₀, hS₀⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (K ⊓ N)
+  exact ⟨S₀, hS₀.le, isSylowOf_of_le_of_not_dvd hS₀ inf_le_left hodd⟩
 
 end CFSG.RankThree.PartTwo.Sec20

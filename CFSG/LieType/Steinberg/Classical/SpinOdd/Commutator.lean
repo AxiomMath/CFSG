@@ -109,12 +109,9 @@ theorem prod_map_of_mem_iff_eq_or_eq {L : List ι} (hL : L.Nodup) {a b : ι} (ha
 
 end Products
 
-theorem toStdB_nsmul' (p : ℕ) (v : Fin n → ℤ) : toStdB n (p • v) = p • toStdB n v := by
-  rw [← natCast_zsmul, toStdB_smul, natCast_zsmul]
-
 theorem toStdB_comb (p q : ℕ) (α β : Fin n → ℤ) :
     toStdB n (p • α + q • β) = p • toStdB n α + q • toStdB n β := by
-  rw [toStdB_add, toStdB_nsmul', toStdB_nsmul']
+  rw [toStdB_add, OddCT.toStdB_nsmul, OddCT.toStdB_nsmul]
 
 theorem mem_list_iff (O : CommOrder (Φ n K)) {α β : Fin n → ℤ}
     (hα : α ∈ roots (isFiniteType_cartanB n) ∅) (hβ : β ∈ roots (isFiniteType_cartanB n) ∅)

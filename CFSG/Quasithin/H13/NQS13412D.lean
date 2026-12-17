@@ -23,7 +23,7 @@ theorem frame4_ker_iff {K W : Subgroup G} (F : Frame4 T K W) (g : ↥(normalizer
   set w : ↥W := F.ψ.symm ⟨x, hx⟩ with hw
   have h1 := F.equiv g w
   have h2 : conjAct W g w = w := Subtype.ext (by
-    rw [A5.conjAct_val, ← mem_centralizer_iff.mp h w w.2, mul_inv_cancel_right])
+    rw [M22F.conjAct_apply_m22f, ← mem_centralizer_iff.mp h w w.2, mul_inv_cancel_right])
   rw [h2, hw, MulEquiv.apply_symm_apply] at h1
   have h3 := congrArg Subtype.val h1
   rw [act4_coe] at h3
@@ -36,7 +36,7 @@ theorem frame5_ker_iff {K W : Subgroup G} (F : Frame5 T K W) (g : ↥(normalizer
   set w : ↥W := F.ψ.symm ⟨x, G6.mem_coreMod.2 hx⟩ with hw
   have h1 := F.equiv g w
   have h2 : conjAct W g w = w := Subtype.ext (by
-    rw [A5.conjAct_val, ← mem_centralizer_iff.mp h w w.2, mul_inv_cancel_right])
+    rw [M22F.conjAct_apply_m22f, ← mem_centralizer_iff.mp h w w.2, mul_inv_cancel_right])
   rw [h2, hw, MulEquiv.apply_symm_apply] at h1
   have h3 := congrArg Subtype.val h1
   rw [G6.coreAct_coe] at h3
@@ -52,7 +52,7 @@ theorem chief_data {H₂ : Subgroup G} (hH₂KT : H₂ ≤ K ⊔ T) (hTH₂ : T 
     (hZK : center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) :
     oTwoRes H₂ ≤ K ∧ W ≤ normalizer (oTwoRes H₂ : Set G) ∧
       IsPGroup 2 ↥(K ⊓ centralizer (W : Set G)) := by
-  refine ⟨(U3.oTwoRes_mono' hH₂KT).trans (oTwoRes_sup_eq_of_faithful D.Kf D.T_le_K).le,
+  refine ⟨(ASVolI.burnsideF4j_oTwoRes_mono hH₂KT).trans (oTwoRes_sup_eq_of_faithful D.Kf D.T_le_K).le,
     (D.W_le_T.trans hTH₂).trans (le_normalizer_oTwoRes _), ?_⟩
   rw [← D.o2Z]
   exact (LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le (o2Z_le_pCoreOf_of_center hZK)
@@ -66,7 +66,7 @@ theorem chief_h2_l32 (hM : normalizer (L : Set G) = L ⊔ T)
     (hstar : IsHStar T (normalizer (L : Set G)) H₂) (hH₂KT : H₂ ≤ K ⊔ T) :
     HasTwoNoncentralChiefFactors (oTwoRes H₂) := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨C₀⟩ := exists_l3Coords hnat
   obtain ⟨C, hCB⟩ := C₀.exists_conj_eq D.Wirr.2.2.1 (S.h13.sylow.1.to_le inf_le_left)
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inl hK3))
@@ -184,7 +184,7 @@ theorem chief_h2 (hC137 : U3.C137StatementFiveZ)
   have hL1Z := U3.s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S D.exists_inH
   have hH₂KT : H₂ ≤ K ⊔ T := hH₂H.trans hHKT.le
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   rcases htype with ⟨hK3, hnat⟩ | ⟨hK6, h6 | hc⟩
   · exact D.chief_h2_l32 hM hZV1 hL1Z hL1 hZW hK3 hnat hstar hH₂KT
   · obtain ⟨R⟩ := exists_rawData4 D.Wirr.2.2.1 h6.1

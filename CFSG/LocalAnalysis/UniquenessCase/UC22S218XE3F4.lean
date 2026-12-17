@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.SEITZ7.SzPair
 import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
 import CFSG.RankThree.PartOne.K128.F4Syl
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -36,14 +37,14 @@ theorem uc22s218_f4_exists_levi_torus {K : Type} [Field K] [Finite K] [CharP K F
   have hrq : r ∣ 2 ^ (2 * a + 1) - 1 :=
     hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
-  have hr3 : r ≠ 3 := fun h => uc22s218_f4_not_three_dvd hs (h ▸ hrs)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (h ▸ hrs)
   have hr5 : 5 ≤ r := hr.five_le_of_ne_two_of_ne_three hr2 hr3
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) r
     (by rw [Nat.card_units, hK]; exact hrq)
   rcases hpq with hpq | hpq
   · let x : ↥(F4.reeGamma K a) :=
       ⟨torusPair a (w, w ^ 2), CFSG.LieType.Ree.LargeReeCover.torusPair_mem_reeGamma a hK _⟩
-    have hR : rankOneGroupOne K a ≤ F4.reeGamma K a := rankOneGroupOne_le_reeGamma hK
+    have hR : rankOneGroupOne K a ≤ F4.reeGamma K a := RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK
     let S := (rankOneGroupOne K a).subgroupOf (F4.reeGamma K a)
     refine ⟨x, Subgroup.mem_subgroupOf.2 (rankOne_torusPair_mem_reeFixedTorus hK _ _), ?_,
       S, ?_, Or.inl ?_, ?_⟩
@@ -105,7 +106,7 @@ theorem uc22s218_f4_dvd_add_one_or_sq_add_one {K : Type} [Field K] [Finite K]
     CFSG.LieType.Chevalley.finite_modGL
   by_cases hp3 : p = 3
   · subst hp3
-    have hq := CFSG.two_pow_mod_three_of_odd (show Odd (2 * a + 1) from ⟨a, rfl⟩)
+    have hq := GLTheoremA.T123C.two_pow_mod_three (show Odd (2 * a + 1) from ⟨a, rfl⟩)
     exact Or.inl (Nat.dvd_iff_mod_eq_zero.2 (by omega))
   · 
     have hrk' : 2 ≤ CFSG.pRank p ↥(F4.reeGamma K a) := by

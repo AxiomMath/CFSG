@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112MSylow
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112MOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,10 +67,6 @@ theorem card_sylowP : Nat.card sylowP = 9 := by
   have h : Nat.card sylowP = Nat.card (Fin 3 × Fin 3) := Nat.card_range_of_injective mon_injective
   simpa using h
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem index_sylowP : sylowP.index = 280 := by
   have h := sylowP.card_mul_index
   rw [card_sylowP, card_alt7] at h
@@ -77,27 +76,12 @@ section Comm
 
 variable {Y : Type*} [Group Y]
 
-theorem comm_central_mul_left {z : Y} (hz : z ∈ Subgroup.center Y) (u v : Y) :
-    ⁅z * u, v⁆ = ⁅u, v⁆ := by
-  have h1 : z * (u * v * u⁻¹) * z⁻¹ = u * v * u⁻¹ :=
-    mul_inv_eq_iff_eq_mul.2 (Subgroup.mem_center_iff.1 hz _).symm
-  calc ⁅z * u, v⁆ = (z * (u * v * u⁻¹) * z⁻¹) * v⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅u, v⁆ := by rw [h1, commutatorElement_def]
-
-theorem comm_central_mul_right {z : Y} (hz : z ∈ Subgroup.center Y) (u v : Y) :
-    ⁅u, z * v⁆ = ⁅u, v⁆ := by
-  rw [← commutatorElement_inv, comm_central_mul_left hz, commutatorElement_inv]
-
-theorem comm_conj (g u v : Y) : ⁅g * u * g⁻¹, g * v * g⁻¹⁆ = g * ⁅u, v⁆ * g⁻¹ := by
-  rw [commutatorElement_def, commutatorElement_def]; group
-
 theorem aut_inv_commutator (φ : MulAut Y) {x z g z₁ z₂ : Y}
     (hz₁ : z₁ ∈ Subgroup.center Y) (hz₂ : z₂ ∈ Subgroup.center Y)
     (hx : φ x = z₁ * (g * z * g⁻¹)) (hz : φ z = z₂ * (g * x * g⁻¹))
     (hc : ⁅x, z⁆ ∈ Subgroup.center Y) : φ ⁅x, z⁆ = ⁅x, z⁆⁻¹ := by
-  rw [map_commutatorElement, hx, hz, comm_central_mul_left hz₁, comm_central_mul_right hz₂,
-    comm_conj, ← commutatorElement_inv]
+  rw [map_commutatorElement, hx, hz, commutatorElement_central_mul_left hz₁, comm_central_mul_right hz₂,
+    commutatorElement_conj, ← commutatorElement_inv]
   have h := Subgroup.mem_center_iff.1 ((Subgroup.center Y).inv_mem hc) g
   rw [h, mul_assoc, mul_inv_cancel, mul_one]
 

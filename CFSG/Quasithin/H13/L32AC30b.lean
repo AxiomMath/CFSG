@@ -17,7 +17,7 @@ theorem conjClosure_T_eq_H (h37 : A37ForSQTK) (h38 : A38ForSQTK) (S : Setting147
   have h := S.hyp
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hpc : pCoreOf 2 H ≠ ⊥ := S.hz.1.2
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTH
   have hKH : K ≤ H := le_of_mem_cComp hK
   refine le_antisymm (conjClosure_mono le_rfl hTH) ?_
   by_cases hKT : ∀ t ∈ T, t ∈ Subgroup.normalizer (K : Set G)
@@ -81,7 +81,7 @@ theorem le_normalizer_conjClosure_T (h37 : A37ForSQTK) (h38 : A38ForSQTK)
 
 theorem relIndex_l1 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     (h : Hyp147 G T L V) : (pCoreOf 2 (l1 T L V)).relIndex (l1 T L V) = 3 := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
@@ -94,7 +94,7 @@ theorem hypF918_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_
     (h28 : Lemma14_7_28) (S : Setting147 G T L V H) {K : Subgroup G} (hK : K ∈ cComp H)
     (S' : Setting147 G T L V (conjClosure K T ⊔ (l1 T L V ⊔ T))) :
     HypF918 T V L (fsuV1 T V) V (conjClosure K T ⊔ (l1 T L V ⊔ T)) K := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have hF := L1286.hypF98_of_abelian h1222 h37 h38 h39 (S'.hyp.hyp1281One h13322 hMod)
     (S'.hyp.isTSub_V1 hMod) S'.hyp.abelian S'.hz

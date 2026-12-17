@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43DOrb
 public import CFSG.Quasithin.H13.GoldschmidtU43DUz
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,11 +30,11 @@ theorem E_mem_U_or {y : G} (hy : y ∈ Eg z t w a) : y ∈ Uz z ∨ y * (w⁻¹ 
   obtain ⟨v, hv, i, j, rfl⟩ := (s.mem_Eg_iff ha y).1 hy
   have hvU : v ∈ Uz z := s.Vg_le_U hv
   have hai : zp a i ∈ Uz z := by
-    rcases zmod_two_cases i with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
     · rw [zp_zero]; exact one_mem _
     · rw [zp_one]; exact ha.mem.1
   have hm2 : (w⁻¹ * a * w) * (w⁻¹ * a * w) = 1 := m_sq ha
-  rcases zmod_two_cases j with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j with rfl | rfl
   · left
     rw [zp_zero, mul_one]
     exact mul_mem hvU hai

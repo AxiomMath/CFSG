@@ -2,6 +2,10 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +54,7 @@ theorem secCenIn_sup_le {p : ℕ} {A D X₁ X₂ : Subgroup Γ} (hp : p.Prime) (
   intro g hg
   obtain ⟨hgXD, hgsc⟩ := Subgroup.mem_inf.mp hg
   obtain ⟨hgN₂, hgN₁, hgcomm⟩ := mem_sectionCentralizer_iff.mp hgsc
-  obtain ⟨x, hx, d, hd, rfl⟩ := (Thm32.mem_sup_iff_mul hDnX₁).mp hgXD
+  obtain ⟨x, hx, d, hd, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hDnX₁).mp hgXD
   have hxN : x ∈ AChief.nrm X₂ := hX₁n hx
   have hdN : d ∈ AChief.nrm X₂ := hDn hd
   set T := AChief.qimg X₂ X₁ with hT
@@ -78,7 +82,7 @@ theorem secCenIn_sup_le {p : ℕ} {A D X₁ X₂ : Subgroup Γ} (hp : p.Prime) (
     set ab : AChief.QG X₂ := AChief.qmap X₂ a with hab
     have habT : ab ∈ Subgroup.normalizer (T : Set (AChief.QG X₂)) :=
       AChief.qimg_le_normalizer hAnX₁ ((AChief.mem_qimg_iff X₂ A _).mpr ⟨a, ha, rfl⟩)
-    have habC := Thm211.normalizer_le_normalizer_centralizer T habT
+    have habC := normalizer_le_centralizer_normalizer T habT
     have h1 : ab * (xb * db) * ab⁻¹ ∈ Subgroup.centralizer (T : Set (AChief.QG X₂)) :=
       (Subgroup.mem_normalizer_iff.mp habC _).mp hgbar
     have hda : ab * db = db * ab := by
@@ -132,7 +136,7 @@ theorem le_normalizer_sup_of_commutator {Q X₂ Y : Subgroup Γ}
     Q ≤ Subgroup.normalizer ((X₂ ⊔ Y : Subgroup Γ) : Set Γ) := by
   have key : ∀ g ∈ Q, ∀ x ∈ X₂ ⊔ Y, g * x * g⁻¹ ∈ X₂ ⊔ Y := by
     intro g hg x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Thm32.mem_sup_iff_mul hY).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hY).mp hx
     have h1 : g * a * g⁻¹ ∈ X₂ := (Subgroup.mem_normalizer_iff.mp (hQ hg) a).mp ha
     have h2 : g * b * g⁻¹ = ⁅g, b⁆ * b := by
       simp only [commutatorElement_def]
@@ -142,7 +146,7 @@ theorem le_normalizer_sup_of_commutator {Q X₂ Y : Subgroup Γ}
     exact mul_mem (Subgroup.mem_sup_left h1)
       (mul_mem (Subgroup.mem_sup_left (hc g hg b hb)) (Subgroup.mem_sup_right hb))
   intro g hg
-  exact Thm211.mem_normalizer_of_forall (key g hg)
+  exact mem_normalizer_of_both (key g hg)
     (fun x hx => by simpa using key g⁻¹ (inv_mem hg) x hx)
 
 theorem pairs_of_secCen {p : ℕ} {A W Y X₁ X₂ : Subgroup Γ} (h : NearAsolvAction p A W)
@@ -185,9 +189,9 @@ theorem pairs_of_secCen {p : ℕ} {A W Y X₁ X₂ : Subgroup Γ} (h : NearAsolv
     le_normalizer_sup_of_commutator hYn₁ Subgroup.le_normalizer
       (fun g hg y hy => hX₂X₁ (hYc' g hg y hy))
   have hDAN₂ : D ⊔ A ≤ Subgroup.normalizer ((X₂ ⊔ Y : Subgroup Γ) : Set Γ) :=
-    Thm32.le_normalizer_sup hDAn₂ hYDA
+    le_normalizer_sup' hDAn₂ hYDA
   have hDAN₁ : D ⊔ A ≤ Subgroup.normalizer ((X₁ ⊔ Y : Subgroup Γ) : Set Γ) :=
-    Thm32.le_normalizer_sup hDAn₁ hYDA
+    le_normalizer_sup' hDAn₁ hYDA
   have hH'N₂ : X₁ ⊔ Y ⊔ D ⊔ A ≤ Subgroup.normalizer ((X₂ ⊔ Y : Subgroup Γ) : Set Γ) :=
     sup_le (sup_le (sup_le hX₁N₂ (le_sup_right.trans Subgroup.le_normalizer))
       (le_sup_left.trans hDAN₂)) (le_sup_right.trans hDAN₂)
@@ -217,12 +221,12 @@ theorem pairs_of_secCen {p : ℕ} {A W Y X₁ X₂ : Subgroup Γ} (h : NearAsolv
     intro L hL hlow hup
     have hLH : X₁ ⊔ D ⊔ A ≤ Subgroup.normalizer (L : Set Γ) := hHH'.trans hL.2
     have hL₁ : IsNormalIn (L ⊓ X₁) (X₁ ⊔ D ⊔ A) :=
-      ⟨inf_le_right.trans hX₁H, Thm32.le_normalizer_inf hLH hc.2.1.2⟩
+      ⟨inf_le_right.trans hX₁H, le_normalizer_inf_of_le hLH hc.2.1.2⟩
     have hX₂L : X₂ ≤ L ⊓ X₁ := le_inf (le_sup_left.trans hlow) hX₂X₁
     have hYL : Y ≤ L := le_sup_right.trans hlow
     have hLeq : L = (L ⊓ X₁) ⊔ Y := by
       refine le_antisymm (fun l hl => ?_) (sup_le inf_le_left hYL)
-      obtain ⟨x, hx, y, hy, rfl⟩ := (Thm32.mem_sup_iff_mul hYn₁).mp (hup hl)
+      obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hYn₁).mp (hup hl)
       have hxL : x ∈ L := by
         have := mul_mem hl (inv_mem (hYL hy))
         simpa using this
@@ -256,7 +260,7 @@ theorem pairs_of_secCen {p : ℕ} {A W Y X₁ X₂ : Subgroup Γ} (h : NearAsolv
         have h2 : ⁅g, x⁆ ∈ X₁ := by
           have := (Subgroup.mem_normalizer_iff.mp hgn₁ x).mp hx
           exact mul_mem this (inv_mem hx)
-        obtain ⟨r, hr, y, hy, hry⟩ := (Thm32.mem_sup_iff_mul hYn₂).mp h1
+        obtain ⟨r, hr, y, hy, hry⟩ := (mem_sup_iff_mul_of_le_normalizer' hYn₂).mp h1
         have hy1 : y ∈ X₁ := by
           have : y = r⁻¹ * ⁅g, x⁆ := by rw [hry]; group
           rw [this]
@@ -281,7 +285,7 @@ theorem pairs_of_secCen {p : ℕ} {A W Y X₁ X₂ : Subgroup Γ} (h : NearAsolv
   have hinf : (X₂ ⊔ Y) ⊓ D = Y := by
     refine le_antisymm (fun x hx => ?_) (le_inf le_sup_right hYD)
     obtain ⟨hxS, hxD⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨r, hr, y, hy, rfl⟩ := (Thm32.mem_sup_iff_mul hYn₂).mp hxS
+    obtain ⟨r, hr, y, hy, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hYn₂).mp hxS
     have hrD : r ∈ D := by
       have := mul_mem hxD (inv_mem (hYD hy))
       simpa using this

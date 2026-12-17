@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KeyLemma
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

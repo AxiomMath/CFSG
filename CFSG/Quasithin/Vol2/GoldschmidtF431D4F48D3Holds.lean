@@ -66,9 +66,9 @@ theorem d3Psi_mem_B (x : D) (hx : x ∈ d4B) : d3Phi (d3Psi x) ∈ d3Setting.N �
     (stv d3Setting.ι d3Setting.ι.xv ⊓ stv d3Setting.ι d3Setting.ι.lv) := by
   refine Subgroup.mem_inf.2 ⟨d3Psi_mem_N x, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
   · refine MulAction.mem_stabilizer_iff.2 ((d4_smul_xv_iff d3Setting.ι _).2 ?_)
-    exact (mem_range_φ1_iff_d3 _).2 (conj_mem_autStab_of_mem (Subgroup.mem_inf.1 hx).1)
+    exact (mem_range_φ1_iff_d3 _).2 (conj_mem_autStab (Subgroup.mem_inf.1 hx).1)
   · refine MulAction.mem_stabilizer_iff.2 ((d4_smul_lv_iff d3Setting.ι _).2 ?_)
-    exact (mem_range_φ2_iff_d3 _).2 (conj_mem_autStab_of_mem (Subgroup.mem_inf.1 hx).2)
+    exact (mem_range_φ2_iff_d3 _).2 (conj_mem_autStab (Subgroup.mem_inf.1 hx).2)
 
 theorem d3_hfix_pts {w : Fin 819}
     (hw : ∀ b ∈ d3Setting.N ⊓ (stv d3Setting.ι d3Setting.ι.xv ⊓ stv d3Setting.ι d3Setting.ι.lv),

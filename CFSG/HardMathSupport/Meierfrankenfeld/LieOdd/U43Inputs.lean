@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitTwoRank
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Interfaces
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+public import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 
@@ -84,20 +85,17 @@ theorem autTwoRankLE_transport (φ : P ≃* Y) {m : ℕ} (H : AutTwoRankLE P m) 
 
 end Transport
 
-theorem F9_unitaryData : UnitaryFieldData 3 1 F9 :=
-  ⟨Nat.prime_three, le_rfl, by rw [Nat.card_eq_fintype_card, F9.card_eq]; norm_num⟩
-
-theorem hypPSU_equiv_X₀ : Nonempty (hypPSU F9_unitaryData 2 0 ≃* X₀) := by
-  obtain ⟨R, hR⟩ := exists_isHypTransport (r := 2) (ε := 0) F9_unitaryData
-  exact ⟨hypPSUEquivStatedProj F9_unitaryData hR (by norm_num)⟩
+theorem hypPSU_equiv_X₀ : Nonempty (hypPSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 2 0 ≃* X₀) := by
+  obtain ⟨R, hR⟩ := exists_isHypTransport (r := 2) (ε := 0) ComponentClassification.HarrisLit.P1.U43.unitaryFieldData
+  exact ⟨hypPSUEquivStatedProj ComponentClassification.HarrisLit.P1.U43.unitaryFieldData hR (by norm_num)⟩
 
 theorem u43_hgen : ∀ ψ : MulAut X₀, ψ * ψ = 1 → ψ ≠ 1 → ∃ (x y : Fin 2 → X₀) (z : X₀),
     HeisCfg 3 2 x y z ∧ (∀ i, y i ^ 3 = 1) ∧ ψ (x 0) = (x 0)⁻¹ := by
   obtain ⟨φ⟩ := hypPSU_equiv_X₀
-  exact hgen_transport φ fun α h2 h1 => exists_heis_of_involution_hyp F9_unitaryData α h2 h1
+  exact hgen_transport φ fun α h2 h1 => exists_heis_of_involution_hyp ComponentClassification.HarrisLit.P1.U43.unitaryFieldData α h2 h1
 
 theorem u43_autTwoRankLE : AutTwoRankLE X₀ 5 := by
   obtain ⟨φ⟩ := hypPSU_equiv_X₀
-  exact autTwoRankLE_transport φ fun B hc hs => two_rank_hypPSU_le F9_unitaryData B hc hs
+  exact autTwoRankLE_transport φ fun B hc hs => two_rank_hypPSU_le ComponentClassification.HarrisLit.P1.U43.unitaryFieldData B hc hs
 
 end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd

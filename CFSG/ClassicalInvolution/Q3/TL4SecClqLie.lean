@@ -38,7 +38,7 @@ theorem secIdLieTriangle_proved : SecIdLieTriangle := by
   obtain ⟨hΦ, hgen, hAE⟩ := hl.liftFam_hyp hd hc
   obtain ⟨M, hM, -, hMinj, hMadj⟩ := exists_lift_clique hΩ h2 hlifts hex B hB hinj hadj
   have hcit : CITBelowT (.sl2 3 1) n := (citBelowT_three_iff (by norm_num) n).mpr hA
-  exact dstarConnected_of_liftFam hΩ h2 hlifts hex
+  exact TwinDisc.dstarConnected_of_liftFam hΩ h2 hlifts hex
     (Q3T8.Asc77.dstarConnected_of_triangle3 (Disc3.ih8T_three_proved n hcit) hcit hn hΦ hc.2.2
       hgen hAE M hM hMinj hMadj)
 

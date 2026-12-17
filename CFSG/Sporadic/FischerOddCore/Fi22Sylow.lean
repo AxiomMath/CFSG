@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22FiveExact
-public import CFSG.Sporadic.FischerOddCore.Fi22SylowCheck
 public import CFSG.Sporadic.FischerOddCore.ClosureSpec
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Sporadic.Fi22.S2072Final
+public import CFSG.Sporadic.FischerOddCore.Fi22SylowCheckInputs
+public import CFSG.Sporadic.FischerOddCore.Fi22SylowWit
 
 public noncomputable section
 
@@ -96,13 +99,6 @@ theorem rep_fi22SylWits
   rw [fi22SylWits_get hw]
   exact rep_fi22CentPerm (fi22CentWitField_lines (by omega)).1
 
-theorem factorization_eq_of_mul {N p a m : ℕ} (hp : p.Prime) (hN : N = p ^ a * m) (hm : ¬ p ∣ m) :
-    N.factorization p = a := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [hN, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem fi22Syl_sylow
     {s : ℕ} (hs : s < 11) {a m : ℕ}
     (hN : Nat.card (fi22H (fi22CentSylowField s 0)) = fi22CentSylowField s 1 ^ a * m)
@@ -111,7 +107,7 @@ theorem fi22Syl_sylow
     ∃ Q : Sylow (fi22CentSylowField s 1) (fi22H (fi22CentSylowField s 0)),
       (Q : Subgroup _) = (fi22CentSylowSub s).subgroupOf (fi22H (fi22CentSylowField s 0)) := by
   have : Fact (fi22CentSylowField s 1).Prime := ⟨hp⟩
-  obtain ⟨hle, hcard, -⟩ := fi22Syl_facts hs
+  obtain ⟨hle, hcard, -⟩ := CertificateChecks.KernelSpor.S2072.facts hs
   have hc5 : fi22CentSylowField s 0 < 5 := by interval_cases s <;> decide
   have : Finite (fi22H (fi22CentSylowField s 0)) := Nat.finite_of_card_ne_zero (by
     rw [card_fi22H hc5]; interval_cases s <;> decide)
@@ -119,7 +115,7 @@ theorem fi22Syl_sylow
       fi22CentSylowField s 1 ^ (Nat.card (fi22H (fi22CentSylowField s 0))).factorization
         (fi22CentSylowField s 1) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hcard, ha,
-      factorization_eq_of_mul hp hN hm]
+      CertificateChecks.KernelSporSch.HS72.fact_eq hp hN hm]
   exact ⟨Sylow.ofCard ((fi22CentSylowSub s).subgroupOf (fi22H (fi22CentSylowField s 0))) hcard',
     rfl⟩
 
@@ -132,7 +128,7 @@ theorem fi22Syl_witness
         ∃ g : fi22H (fi22CentSylowField s 0), ∃ k : ℕ, (x * g * x * g⁻¹) ^ k ≠ 1 ∧
           ((x * g * x * g⁻¹) ^ k) ^ 2 = 1 := by
   have : Fact (fi22CentSylowField s 1).Prime := ⟨hp⟩
-  obtain ⟨hle, -, hcov, hwit⟩ := fi22Syl_facts hs
+  obtain ⟨hle, -, hcov, hwit⟩ := CertificateChecks.KernelSpor.S2072.facts hs
   intro y hy hyo
   have hy1 : (y : Equiv.Perm (Fin 3510)) ≠ 1 := by
     intro h1
@@ -248,7 +244,7 @@ theorem CTUC_Fi22_five_fixed_subgroups_odd_core_trivial :
   · rw [h3]; exact oddCore_fi22H (by norm_num)
   · rw [h4]; exact oddCore_fi22H (by norm_num)
   · rw [h5]; exact oddCore_fi22H (by norm_num)
-  · obtain ⟨hle, hcard, -⟩ := fi22Syl_facts hs
+  · obtain ⟨hle, hcard, -⟩ := CertificateChecks.KernelSpor.S2072.facts hs
     obtain ⟨hpr, a, m, hNm, hm, ha⟩ := fi22Syl_am hs
     exact ⟨hle, hcard, fi22Syl_sylow hs hNm hm ha hpr⟩
 

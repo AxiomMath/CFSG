@@ -14,22 +14,6 @@ section Fixed
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootDiag_coord (a : Fin τ.rank → Kˣ) (v : RootModule τ K) (b : Label τ) :
-    rootDiag a v b = ((rootChar a (labelWt τ b) : Kˣ) : K) * v b := by
-  classical
-  induction v using Finsupp.induction_linear with
-  | zero => simp
-  | add f g hf hg => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hf, hg, mul_add]
-  | single c r =>
-    have hs : Finsupp.single c r = r • Finsupp.single c (1 : K) := by
-      rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [hs, map_smul, rootDiag_single, smul_smul, Finsupp.smul_apply, Finsupp.smul_apply,
-      smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
-    split_ifs with h
-    · subst h
-      ring
-    · ring
-
 theorem ker_rootDiag_sub_one (a : Fin τ.rank → Kˣ) :
     LinearMap.ker (rootDiag a - 1) =
       Finsupp.supported K K {b : Label τ | rootChar a (labelWt τ b) = 1} := by
@@ -38,8 +22,8 @@ theorem ker_rootDiag_sub_one (a : Fin τ.rank → Kˣ) :
   constructor
   · intro h b hb
     have h1 := congrArg (fun w : RootModule τ K => w b) h
-    simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      one_apply_eq_self, Finsupp.coe_zero, Pi.zero_apply] at h1
+    simp only [LinearMap.sub_apply, FunLike.coe_sub, Pi.sub_apply, rootDiag_coord,
+      one_apply_eq_self, FunLike.coe_zero, Pi.zero_apply] at h1
     have hv : v b ≠ 0 := Finsupp.mem_support_iff.1 hb
     have h2 : (((rootChar a (labelWt τ b) : Kˣ) : K) - 1) * v b = 0 := by
       rw [sub_mul, one_mul]
@@ -49,8 +33,8 @@ theorem ker_rootDiag_sub_one (a : Fin τ.rank → Kˣ) :
     · exact absurd h3 hv
   · intro h
     ext b
-    simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      one_apply_eq_self, Finsupp.coe_zero, Pi.zero_apply]
+    simp only [LinearMap.sub_apply, FunLike.coe_sub, Pi.sub_apply, rootDiag_coord,
+      one_apply_eq_self, FunLike.coe_zero, Pi.zero_apply]
     by_cases hb : v b = 0
     · rw [hb, mul_zero, sub_zero]
     · have : rootChar a (labelWt τ b) = 1 := h (Finsupp.mem_support_iff.2 hb)

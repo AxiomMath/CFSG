@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoNtwo
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Simple
 public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.Ly.Primitive
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_pComp_ge_comp (h : Sec5Data X n z (zpowers z) S) {M A : Subgroup 
     rw [← h.orderOf_z]
     exact pow_orderOf_eq_one z
   have hcen : centralizer ({zM} : Set ↥M) = (centralizer ({z} : Set X)).subgroupOf M :=
-    centralizer_singleton_subgroup hzM
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hzM
   have hEC : A.subgroupOf M ≤ centralizer ({zM} : Set ↥M) := by
     rw [hcen]
     exact Subgroup.subgroupOf_mono M hAC
@@ -180,7 +181,7 @@ theorem isSylowTwoIn_zStar_K0_of_mem (h : Sec5Data X n z (zpowers z) S) {M : Sub
     hZK.trans (sup_le_sup_left ((Subgroup.closure_le _).2 fun u hu =>
       (Set.mem_singleton_iff.1 hu.1) ▸ Subgroup.mem_zpowers z) _)
   exact isSylowTwoIn_of_le_sup_odd (Subgroup.zpowers_le.2 hzK) h.isPGroup_Z
-    (odd_card_oddCoreOf K) (Subgroup.zpowers_le.2 (mem_normalizer_pPrimeCoreOf_of_mem hzK.1))
+    (odd_card_oddCoreOf K) (Subgroup.zpowers_le.2 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzK.1))
     hZK'
 
 theorem comm_mem_oddCore_of_isSylowTwoIn (h : Sec5Data X n z (zpowers z) S) {M : Subgroup X}
@@ -213,7 +214,7 @@ theorem comm_mem_oddCore_of_isSylowTwoIn (h : Sec5Data X n z (zpowers z) S) {M :
     have hzn : zpowers z ≤ normalizer (oddCoreOf M : Set X) :=
       Subgroup.zpowers_le.2 (le_normalizer_oddCoreOf M hzM)
     rw [sup_comm] at ha
-    obtain ⟨w, hw, o, ho, rfl⟩ := exists_mul_of_mem_sup hzn ha
+    obtain ⟨w, hw, o, ho, rfl⟩ := mem_sup_decomp hzn ha
     have hwM : w ∈ M := (Subgroup.zpowers_le.2 hzM) hw
     have hwz : ⁅w, z⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hcz w hw)
     have hoz : ⁅o, z⁆ ∈ oddCoreOf M := by
@@ -241,16 +242,6 @@ theorem comm_mem_oddCore_of_isSylowTwoIn (h : Sec5Data X n z (zpowers z) S) {M :
 section Counting
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem eq_one_of_mem_pgroup_inf_odd {T O : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hO : Odd (Nat.card O)) {x : G} (hxT : x ∈ T) (hxO : x ∈ O) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hT) ⟨x, hxT⟩
-  have hk' : orderOf x = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  have hd : orderOf x ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hxO
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) := (Nat.coprime_two_left.2 hO).pow_left k
-  have h1 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop (hk' ▸ dvd_rfl) hd
-  exact orderOf_eq_one_iff.1 h1
 
 private theorem card_mul_dvd_two_mul_card {T₁ T₂ O : Subgroup G}
     (_hT₁ : IsPGroup 2 ↥T₁) (hT₂ : IsPGroup 2 ↥T₂) (hO : Odd (Nat.card O))
@@ -303,7 +294,7 @@ private theorem card_mul_dvd_two_mul_card {T₁ T₂ O : Subgroup G}
       rw [← e]
       exact O.mul_mem (O.inv_mem hab) hab'
     have hb1 : (p.1.2 : G)⁻¹ * (p'.1.2 : G) = 1 :=
-      eq_one_of_mem_pgroup_inf_odd hT₂ hO (T₂.mul_mem (T₂.inv_mem p.1.2.2) p'.1.2.2) hbb
+      eq_one_of_two_odd hT₂ hO (T₂.mul_mem (T₂.inv_mem p.1.2.2) p'.1.2.2) hbb
     have hb : p.1.2 = p'.1.2 := Subtype.ext (inv_mul_eq_one.1 hb1)
     exact Subtype.ext (Prod.ext (Subtype.ext ha) hb)
   have hker : Nat.card φ.ker ≤ 2 := (Nat.card_le_card_of_injective g hg).trans hZ
@@ -329,11 +320,11 @@ private theorem card_inf_sup_le_two {L T₁ T₂ O : Subgroup G} {m : ℕ}
     Nat.card ↥(T₁ ⊓ (T₂ ⊔ O)) ≤ 2 := by
   have hLOle : L ⊓ O ≤ oddCoreOf L :=
     le_oddCoreOf_of_normalized inf_le_left
-      (fun a ha => mem_normalizer_inf (Subgroup.le_normalizer ha) (hLO ha))
+      (fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha) (hLO ha))
       (Odd.of_dvd_nat hO (Subgroup.card_dvd_of_le inf_le_right))
   have hx : ∀ x ∈ T₁ ⊓ (T₂ ⊔ O), ∀ a ∈ L, ⁅a, x⁆ ∈ O := by
     rintro x ⟨-, hxs⟩ a ha
-    obtain ⟨b, hb, o, ho, rfl⟩ := exists_mul_of_mem_sup hT₂O hxs
+    obtain ⟨b, hb, o, ho, rfl⟩ := mem_sup_decomp hT₂O hxs
     have e : ⁅a, b * o⁆ = ⁅a, b⁆ * (b * ⁅a, o⁆ * b⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -365,7 +356,7 @@ private theorem card_inf_sup_le_two {L T₁ T₂ O : Subgroup G} {m : ℕ}
     have h2 : ((x : G)⁻¹ * (x' : G)) ∈ oddCoreOf L :=
       mem_oddCoreOf_iff.2 ⟨L.mul_mem (L.inv_mem (hxL x)) (hxL x'), h1⟩
     have h3 : ((x : G)⁻¹ * (x' : G)) ∈ T₁ := T₁.mul_mem (T₁.inv_mem x.2.1) x'.2.1
-    have h4 := eq_one_of_mem_pgroup_inf_odd hT₁ (odd_card_oddCoreOf L) h3 h2
+    have h4 := eq_one_of_two_odd hT₁ (odd_card_oddCoreOf L) h3 h2
     exact Subtype.ext (inv_mul_eq_one.1 h4)
   calc Nat.card ↥(T₁ ⊓ (T₂ ⊔ O)) ≤ Nat.card (center (↥L ⧸ pPrimeCore 2 ↥L)) :=
         Nat.card_le_card_of_injective f hf
@@ -461,7 +452,7 @@ private theorem not_mem_center_of_not_mem_centralizerSection {J : Subgroup X} (h
     QuotientGroup.mk' (pPrimeCore 2 ↥J) (⟨z, hzJ⟩ : ↥J) ∉ center (OQ J) := by
   intro hcen
   apply hzc
-  refine ⟨Subgroup.le_normalizer hzJ, mem_normalizer_pPrimeCoreOf_of_mem hzJ, fun k hk => ?_⟩
+  refine ⟨Subgroup.le_normalizer hzJ, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzJ, fun k hk => ?_⟩
   have h1 : ⁅(QuotientGroup.mk' (pPrimeCore 2 ↥J) (⟨k, hk⟩ : ↥J)),
       (QuotientGroup.mk' (pPrimeCore 2 ↥J) (⟨z, hzJ⟩ : ↥J))⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hcen _)
@@ -544,7 +535,7 @@ private theorem false_of_noncentral_comps
     refine mem_normalizer_map_subgroup (psiQ J) ?_
     have hgB : (g : X) ∈ B := hg
     have hgOD : (g : X) ∈ normalizer (OD : Set X) :=
-      mem_normalizer_pPrimeCoreOf_of_mem (comp_le_K0 hB hgB)
+      Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (sca_le_K0 hB hgB)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     exact Subgroup.mem_normalizer_iff.1 hgOD (x : X)

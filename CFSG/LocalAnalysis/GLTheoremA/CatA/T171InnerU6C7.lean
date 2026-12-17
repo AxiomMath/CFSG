@@ -6,6 +6,7 @@ import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 import all CFSG.Fischer.F4
 import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6Big
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -517,7 +518,7 @@ private theorem eq_scalar_of_commute_statedSU5 (C : Matrix (Fin 5) (Fin 5) F4)
       rw [Matrix.mul_apply, Matrix.mul_apply] at hp
       have hL : ∑ j, C a j * σ.permMatrix F4 j b = C a a := by
         rw [Finset.sum_eq_single a]
-        · rw [permMatrix_apply', hσa]
+        · rw [permMatrix_apply, hσa]
           simp
         · intro j _ hj
           rw [hdiagC a j (Ne.symm hj), zero_mul]
@@ -525,10 +526,10 @@ private theorem eq_scalar_of_commute_statedSU5 (C : Matrix (Fin 5) (Fin 5) F4)
           exact absurd (Finset.mem_univ a) ha
       have hR : ∑ j, σ.permMatrix F4 a j * C j b = C b b := by
         rw [Finset.sum_eq_single b]
-        · rw [permMatrix_apply', hσa]
+        · rw [permMatrix_apply, hσa]
           simp
         · intro j _ hj
-          rw [permMatrix_apply', hσa]
+          rw [permMatrix_apply, hσa]
           simp [Ne.symm hj]
         · intro hb
           exact absurd (Finset.mem_univ b) hb
@@ -1164,19 +1165,6 @@ private theorem centralizer_zpowers_diag
   rw [← hmk, hĥ]
 
 
-private lemma fixSubgroup_mul_conj {K : Type*} [Group K] (φ α : MulAut K) :
-    fixSubgroup (φ * α * φ⁻¹) = (fixSubgroup α).map φ.toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨φ⁻¹ x, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have h := congrArg (fun z => φ⁻¹ z) hx
-    simpa using h
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_fixSubgroup]
-    simpa using (mem_fixSubgroup.mp hy)
-
 private lemma mem_zpowers_conj {G : Type*} [Group G] {x y c : G}
     (h : x ∈ Subgroup.zpowers y) : c * x * c⁻¹ ∈ Subgroup.zpowers (c * y * c⁻¹) := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
@@ -1268,7 +1256,7 @@ theorem prFix_holds : PRFix := by
     rw [hgmul, map_mul, map_mul, map_inv]
   have hPsiDg : Psi gs = Psi0 Dg := Psi_mk Dg
   have hFix : fixSubgroup (Psi g) = (fixSubgroup (Psi0 Dg)).map (Psi Pbar).toMonoidHom := by
-    rw [hPsi, hPsiDg, fixSubgroup_mul_conj]
+    rw [hPsi, hPsiDg, LevelLieG2E.fixSubgroup_conj_map]
   let eMap : ↥(fixSubgroup (Psi0 Dg)) ≃* ↥(fixSubgroup (Psi g)) :=
     (Subgroup.equivMapOfInjective (fixSubgroup (Psi0 Dg)) (Psi Pbar).toMonoidHom
       (Psi Pbar).injective).trans (MulEquiv.subgroupCongr hFix.symm)

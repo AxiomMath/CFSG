@@ -39,7 +39,7 @@ theorem BadStd8.exactLayer3_le_rankTwoSpan_axis (h : BadStd8 Ω K J S R T W z t)
   have hspair : t₁ * t₂ * t₃ ∉ Subgroup.closure ({z, t} : Set G) := hax.s_not_mem_pair
   have hs1 : t₁ * t₂ * t₃ ≠ 1 := fun e => hspair (e ▸ Subgroup.one_mem _)
   have hAA : IsElemAbelian 2 (Subgroup.closure ({z, t, t₁ * t₂ * t₃} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz1sq hz2sq hs2 hzt hcz hct
+    ConnectedA2.isElemAbelian_closure_triple hz1sq hz2sq hs2 hzt hcz hct
   have hcard : Nat.card (Subgroup.closure ({z, t, t₁ * t₂ * t₃} : Set G)) = 8 :=
     T8T.natCard_closure_three hz1sq hz2sq hs2 hzt hcz hct hs.hz.ne_one hs.ht.ne_one hax.ne hs1
       hspair

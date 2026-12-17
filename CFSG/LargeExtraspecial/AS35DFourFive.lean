@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35DFourFiveA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -5,17 +5,13 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZComm
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZFStar
 import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 
 open CFSG.Open Subgroup
-
-private theorem pRank_coe_eq_open_pRank {G : Type*} [Group G] [Finite G] (p : ℕ) (H : Subgroup G) :
-    CFSG.pRank p ↥H = CFSG.Open.pRank p H :=
-  (CFSG.SectionRank.pRank_eq_open_pRank_top p ↥H).trans
-    (CFSG.SectionRank.pRank_eq_pRank_top_subgroup H).symm
 
 private theorem pRank_top_subgroup_eq_pRank {G : Type*} [Group G] (p : ℕ) :
     CFSG.pRank p ↥(⊤ : Subgroup G) = CFSG.pRank p G :=
@@ -57,7 +53,7 @@ theorem pRank_pCore_le_two (hk : KFactOmegaNotCentral) {X : Type} [Group X] [Fin
     (hX : CFSG.Open.IsKGroup X) (hO : CFSG.pPrimeCore 3 X = ⊥) (hr : pRank 3 (⊤ : Subgroup X) ≤ 3)
     {L : Subgroup X} (hL : CFSG.IsComponent L) : pRank 3 (CFSG.pCore 3 X) ≤ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [pRank_coe_eq_open_pRank]
+  rw [SectionRank.pRank_coe_eq_openPRank]
   obtain ⟨A, hA_le, hAab, hAcard⟩ :=
     CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (CFSG.pCore 3 X)
   have hAcent : A ≤ centralizer (L : Set X) :=

@@ -1,8 +1,9 @@
 module
 
-public import CFSG.Certificates.Kernel.Misc.Coset.MemSound
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
 public import CFSG.Sporadic.Recognition.CoverTransferWords
+import CFSG.Certificates.Kernel.Misc.Coset.MemProved
+public import CFSG.Certificates.Kernel.Misc.Coset.MemDefs
 
 public section
 
@@ -45,7 +46,7 @@ theorem mk_eq_one_of_walk (ws : List (List (Fin m × Bool))) {S : List (Fin m)}
     (hc : (encW ((renumber S w).get hs)).map Mem.codeN = cs) (hw : Mem.memOK F nF cs refs = true) :
     PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} (FreeGroup.mk w) = 1 := by
   refine mk_eq_one_of_renumber ws (Option.some_get hs).symm ?_
-  have hmem := Mem.memOK_sound (pgGen (restrictWords S ws)) (sword_rels _ hrels) h hm htop
+  have hmem := Mem.memOK_sound_proved (pgGen (restrictWords S ws)) (sword_rels _ hrels) h hm htop
     (u := encW ((renumber S w).get hs)) (by
       intro l hl
       obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl

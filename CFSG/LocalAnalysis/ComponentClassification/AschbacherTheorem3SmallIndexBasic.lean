@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeaklyClosed
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -54,7 +56,7 @@ theorem relativeWeakClosure_le_of_normalizer [Finite X] {G T S M : Subgroup X}
       exact hmem
     have : Group.IsNilpotent S := hS2.isNilpotent
     obtain ⟨y, hyN, hyR⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent R hRtop)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent R hRtop)
     have hyR' : (y : X) ∉ Subgroup.normalizer (M : Set X) := hyR
     apply hyR'
     rw [← rightConjugate_eq_self_iff]
@@ -190,8 +192,8 @@ theorem SylowFrame.card_normalizer_le [Finite X] {G T S : Subgroup X} (h : Sylow
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hL : rightConjugate ((G ⊔ T) ⊓ Subgroup.normalizer (T : Set X)) c =
       (G ⊔ T) ⊓ Subgroup.normalizer (rightConjugate T c : Set X) := by
-    rw [rightConjugate_inf, rightConjugate_normalizer, rightConjugate_eq_of_mem hc]
-  have hsyl := isSylowOf_rightConjugate h.sylow_normalizer c
+    rw [rightConjugate_inf, AS81.rightConjugate_normalizer, rightConjugate_eq_of_mem hc]
+  have hsyl := RankTwoSporadic.J2End.isSylowOf_conj h.sylow_normalizer c
   rw [hL] at hsyl
   have h1 := card_le_of_isSylowOf hsyl h.sylow.isPGroup.to_inf_left
     (inf_le_inf_right _ h.sylow.le)
@@ -224,17 +226,6 @@ theorem le_of_inf_ne_bot [Finite X] {G T S Q H : Subgroup X} (h : SylowFrame G T
     Subgroup.eq_of_le_of_card_ge hBN ((h.card_normalizer_le hcGT).trans hcard)
   rw [heq]
   refine le_inf hcS Subgroup.le_normalizer
-
-theorem isMulCommutative_sup {A B : Subgroup X} (hA : IsMulCommutative A)
-    (hB : IsMulCommutative B) (hAB : A ≤ Subgroup.centralizer (B : Set X)) :
-    IsMulCommutative (A ⊔ B : Subgroup X) := by
-  rw [← Subgroup.le_centralizer_iff_isMulCommutative] at hA hB ⊢
-  have hBA : B ≤ Subgroup.centralizer (A : Set X) := Subgroup.le_centralizer_iff.mp hAB
-  refine sup_le ?_ ?_
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le hA hBA
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le hAB hB
 
 theorem two_le_pRank_of_involutions [Finite X] {P : Subgroup X} {a b : X} (ha : a ∈ P)
     (hb : b ∈ P) (ha2 : a ^ 2 = 1) (hb2 : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b)

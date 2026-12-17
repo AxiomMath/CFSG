@@ -273,19 +273,6 @@ theorem DChamber.exists_line_zero_eq (hσ : IsUnitaryInvolution σ) {k : ℕ} (h
   change K ∙ v 0 = x
   rw [show v 0 = v0 from rfl, hxv0]
 
-private theorem flipHerm_self_ne_zero_of_isFlipflopPt {p : Submodule K (Fin n ⊕ Fin n → K)}
-    (hp : IsFlipflopPt σ p) {a : Fin n ⊕ Fin n → K} (ha : a ∈ p) (ha0 : a ≠ 0) :
-    flipHerm σ a a ≠ 0 := by
-  intro h0
-  have hline : p = K ∙ a :=
-    eq_span_singleton_of_mem_of_finrank_eq_one hp.2 ha ha0
-  apply ha0
-  refine hp.1.nondeg a ha ?_
-  intro w hw
-  rw [hline] at hw
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-  rw [flipHerm_smul_right, h0, mul_zero]
-
 private theorem isFlipflopPt_inf_flipOrth_of_finrank_two (hσ : ∀ x, σ (σ x) = x)
     {U : Submodule K (Fin n ⊕ Fin n → K)} (hU : IsFlipflopSub σ U)
     (hU2 : Module.finrank K U = 2) {p : Submodule K (Fin n ⊕ Fin n → K)}
@@ -299,7 +286,7 @@ private theorem isFlipflopPt_inf_flipOrth_of_finrank_two (hσ : ∀ x, σ (σ x)
   obtain ⟨a, ha, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hpne
   have hpa : p = K ∙ a :=
     eq_span_singleton_of_mem_of_finrank_eq_one hp.2 ha ha0
-  have haa : flipHerm σ a a ≠ 0 := flipHerm_self_ne_zero_of_isFlipflopPt hp ha ha0
+  have haa : flipHerm σ a a ≠ 0 := FlipFrame.flipHerm_self_ne_zero_of_mem_point hp ha ha0
   have haU : a ∈ U := hpU (hpa.symm ▸ Submodule.mem_span_singleton_self a)
   have hsub : IsFlipflopSub σ (U ⊓ flipOrth σ p) := by
     rw [hpa]

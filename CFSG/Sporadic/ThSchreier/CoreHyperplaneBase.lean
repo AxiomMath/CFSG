@@ -1,8 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.ThSchreier.NoTransvectionBase
-public import CFSG.Sporadic.ThSchreier.Max3AutBase
 public import Mathlib
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Blueprint.MatrixSeedIdentification

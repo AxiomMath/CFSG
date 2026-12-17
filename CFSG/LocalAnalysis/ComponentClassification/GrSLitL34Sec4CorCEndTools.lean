@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainNormalizerSylow
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,89 +15,6 @@ open CFSG Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem card_sup_mul_card_inf_of_commute {A B : Subgroup X}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  let f : ↥A × ↥B →* X := A.subtype.noncommCoprod B.subtype fun m n => hAB m m.2 n n.2
-  have hf : ∀ k : ↥A × ↥B, f k = (k.1 : X) * k.2 := fun k => rfl
-  have hrange : f.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨k, rfl⟩
-      rw [hf]
-      exact mul_mem (mem_sup_left k.1.2) (mem_sup_right k.2.2)
-    · refine sup_le (fun x hx => ⟨(⟨x, hx⟩, 1), by rw [hf]; simp⟩) fun x hx =>
-        ⟨(1, ⟨x, hx⟩), by rw [hf]; simp⟩
-  have hmem : ∀ k : ↥A × ↥B, k ∈ f.ker ↔ (k.1 : X) * k.2 = 1 := fun k => by
-    rw [MonoidHom.mem_ker, hf]
-  have hker : Nat.card f.ker = Nat.card ↥(A ⊓ B) := by
-    refine Nat.card_congr
-      { toFun := fun k => ⟨(k.1.1 : X), mem_inf.mpr ⟨k.1.1.2, by
-          rw [eq_inv_of_mul_eq_one_left ((hmem k.1).mp k.2)]
-          exact inv_mem k.1.2.2⟩⟩
-        invFun := fun c => ⟨(⟨c, (mem_inf.mp c.2).1⟩, ⟨(c : X)⁻¹, inv_mem (mem_inf.mp c.2).2⟩),
-          (hmem _).mpr (mul_inv_cancel _)⟩
-        left_inv := fun k => Subtype.ext (Prod.ext rfl (Subtype.ext
-          (eq_inv_of_mul_eq_one_right ((hmem k.1).mp k.2)).symm))
-        right_inv := fun c => rfl }
-  have h := card_ker_mul_card_range f
-  rw [hker, hrange, Nat.card_prod] at h
-  rw [mul_comm]
-  exact h
-
-omit [Finite X] in
-theorem commute_of_inf_eq_bot {H K : Subgroup X} (hHK : H ≤ normalizer (K : Set X))
-    (hKH : K ≤ normalizer (H : Set X)) (hbot : H ⊓ K = ⊥) : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h := by
-  intro h hh k hk
-  have h1 : h * k * h⁻¹ * k⁻¹ ∈ K := mul_mem ((mem_normalizer_iff.mp (hHK hh) k).mp hk) (inv_mem hk)
-  have h2 : h * k * h⁻¹ * k⁻¹ ∈ H := by
-    have h3 : k * h⁻¹ * k⁻¹ ∈ H := (mem_normalizer_iff.mp (hKH hk) h⁻¹).mp (inv_mem hh)
-    rw [show h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) by group]
-    exact mul_mem hh h3
-  have h4 : h * k * h⁻¹ * k⁻¹ ∈ H ⊓ K := mem_inf.mpr ⟨h2, h1⟩
-  rw [hbot, mem_bot] at h4
-  calc h * k = h * k * h⁻¹ * k⁻¹ * (k * h) := by group
-    _ = k * h := by rw [h4, one_mul]
-
-omit [Finite X] in
-theorem le_normalizer_of_commute {A B : Subgroup X} (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    A ≤ normalizer (B : Set X) := fun x hx => mem_normalizer_iff.mpr fun y => by
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h x hx _ hy
-    have h2 : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) * x⁻¹ * x := by rw [h1]; group
-        _ = x * y * x⁻¹ := by group
-    rw [h2]
-    exact hy
-
-theorem exists_involution_center_of_normal {S N : Subgroup X} (hS2 : IsPGroup 2 S)
-    (hNS : N ≤ S) (hSN : S ≤ normalizer (N : Set X)) (hN : N ≠ ⊥) :
-    ∃ q ∈ N, orderOf q = 2 ∧ ∀ s ∈ S, s * q = q * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S := hS2.isNilpotent
-  have hN'n : (N.subgroupOf S).Normal := (normal_subgroupOf_iff_le_normalizer hNS).mpr hSN
-  have hN'ne : N.subgroupOf S ≠ ⊥ := by
-    intro hbot
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have h1 : (⟨x, hNS hx⟩ : S) ∈ N.subgroupOf S := hx
-    rw [hbot, mem_bot] at h1
-    exact mem_bot.mpr (congrArg Subtype.val h1)
-  have hZ := Group.IsNilpotent.inf_center_ne_bot_of_normal hN'ne
-  have hZ2 : IsPGroup 2 ↥(N.subgroupOf S ⊓ center ↥S) := hS2.to_subgroup _
-  have : Nontrivial ↥(N.subgroupOf S ⊓ center ↥S) := (nontrivial_iff_ne_bot _).mpr hZ
-  obtain ⟨k, hk0, hk⟩ := hZ2.nontrivial_iff_card.mp this
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (by rw [hk]; exact dvd_pow_self 2 hk0.ne')
-  refine ⟨((x : S) : X), (mem_inf.mp x.2).1, ?_, fun s hs => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
-  · exact congrArg Subtype.val (mem_center_iff.mp (mem_inf.mp x.2).2 ⟨s, hs⟩)
 
 theorem exists_mem_normalizer_conj {a z g : X} {S : Subgroup X}
     (hSa : S ≤ centralizer ({a} : Set X))
@@ -108,7 +28,7 @@ theorem exists_mem_normalizer_conj {a z g : X} {S : Subgroup X}
   have hφa : (MulAut.conj g) a = a * z := by rw [MulAut.conj_apply, hg]
   have hC₂eq : (centralizer ({a} : Set X)).map (MulAut.conj g).toMonoidHom =
       centralizer ({a * z} : Set X) := by
-    rw [UGSChain.map_centralizer_singleton, hφa]
+    rw [Wreathed.ReducedInvolution.centralizer_map_mulEquiv, hφa]
   have hcardC : Nat.card ↥(centralizer ({a * z} : Set X)) =
       Nat.card ↥(centralizer ({a} : Set X)) := by
     rw [← hC₂eq, card_map_of_injective (MulAut.conj g).injective]
@@ -160,13 +80,13 @@ theorem centralizes_of_count {S P D Q : Subgroup X} (hDS : D ≤ S) (hPS : P ≤
     ∀ s ∈ S, ∀ p ∈ P, s * p = p * s := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPpos : 0 < Nat.card P := Nat.card_pos
-  have h1 := card_sup_mul_card_inf_of_commute hDP
+  have h1 := y7a_card_sup_mul_inf hDP
   rw [hDPb, card_bot, mul_one] at h1
   have hWZ : (D ⊔ P) ⊓ Q ⊔ P ≤ D ⊓ centralizer (D : Set X) ⊔ P := by
     refine sup_le (fun w hw => ?_) le_sup_right
     obtain ⟨hwDP, hwQ⟩ := mem_inf.mp hw
     have hw' : w ∈ ((D ⊔ P : Subgroup X) : Set X) := hwDP
-    rw [coe_mul_of_left_le_normalizer_right D P (le_normalizer_of_commute hDP)] at hw'
+    rw [coe_mul_of_left_le_normalizer_right D P (q_normalizes_of_comm hDP)] at hw'
     obtain ⟨d, hd, p, hp, rfl⟩ := hw'
     have hdC : d ∈ centralizer (D : Set X) := by
       rw [mem_centralizer_iff]
@@ -179,15 +99,15 @@ theorem centralizes_of_count {S P D Q : Subgroup X} (hDS : D ≤ S) (hPS : P ≤
           _ = d * (x * p) := by rw [mul_assoc, h3]
           _ = d * x * p := by group
       exact mul_right_cancel h4
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hd, hdC⟩)) (mem_sup_right hp)
-  have h2 := card_sup_mul_card_inf_of_commute (A := (D ⊔ P) ⊓ Q) (B := P)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hd, hdC⟩)) (Subgroup.mem_sup_right hp)
+  have h2 := y7a_card_sup_mul_inf (A := (D ⊔ P) ⊓ Q) (B := P)
     fun w hw p hp => (hPQ p hp w (mem_inf.mp hw).2).symm
   have hWP : (D ⊔ P) ⊓ Q ⊓ P = ⊥ := by
     rw [eq_bot_iff, ← hPQb]
     intro x hx
     exact mem_inf.mpr ⟨(mem_inf.mp hx).2, (mem_inf.mp (mem_inf.mp hx).1).2⟩
   rw [hWP, card_bot, mul_one] at h2
-  have h3 := card_sup_mul_card_inf_of_commute (A := D ⊓ centralizer (D : Set X)) (B := P)
+  have h3 := y7a_card_sup_mul_inf (A := D ⊓ centralizer (D : Set X)) (B := P)
     fun x hx p hp => hDP x (mem_inf.mp hx).1 p hp
   have hZP : D ⊓ centralizer (D : Set X) ⊓ P = ⊥ := by
     rw [eq_bot_iff, ← hDPb]
@@ -203,7 +123,7 @@ theorem centralizes_of_count {S P D Q : Subgroup X} (hDS : D ≤ S) (hPS : P ≤
       (fun p hp => mem_centralizer_iff.mpr fun q hq => (hPQ p hp q hq).symm)
     intro x hx q hq
     exact (mem_centralizer_iff.mp (hle hx) q hq).symm
-  have h5 := card_sup_mul_card_inf_of_commute hDPQ
+  have h5 := y7a_card_sup_mul_inf hDPQ
   rw [h1, hQP] at h5
   have hTS : D ⊔ P ⊔ Q ≤ S := sup_le (sup_le hDS hPS) hQS
   have h6 := card_le_of_le hTS

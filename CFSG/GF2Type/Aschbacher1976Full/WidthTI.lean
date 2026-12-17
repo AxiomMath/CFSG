@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,28 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y := by group
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ H
-    rw [e]
-    exact hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-    group
-
-omit [Finite G] in
-theorem conjugate_conjugate (H : Subgroup G) (g g' : G) :
-    conjugate (conjugate H g) g' = conjugate H (g * g') := by
-  ext x
-  have e : g * (g' * x * g'⁻¹) * g⁻¹ = g * g' * x * (g * g')⁻¹ := by group
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff, e]
-
 section TI
 
 variable {z : G} {w : ℕ} {Z A : Subgroup G}
@@ -40,7 +20,7 @@ variable {z : G} {w : ℕ} {Z A : Subgroup G}
 theorem conjugate_Z_of_mem_H (hD : Z4Data z w Z A) (hz : orderOf z = 2) (_hF2 : IsPGroup 2 (Fz z))
     {c : G} (hc : c ∈ Hz z) : conjugate Z c = Z := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have h := Z_conj_mem hD hz (Subgroup.inv_mem _ hc) hx
@@ -53,7 +33,7 @@ theorem conjugate_Z_of_mem_H (hD : Z4Data z w Z A) (hz : orderOf z = 2) (_hF2 : 
 theorem conjugate_Z_mul_of_mem (hD : Z4Data z w Z A) (hz : orderOf z = 2)
     (hF2 : IsPGroup 2 (Fz z)) {c x : G} (hc : c ∈ Hz z) :
     conjugate Z (c * x) = conjugate Z x := by
-  rw [← conjugate_conjugate, conjugate_Z_of_mem_H hD hz hF2 hc]
+  rw [← CenterFour.cj_conj_conj, conjugate_Z_of_mem_H hD hz hF2 hc]
 
 theorem exists_gen_Z (hD : Z4Data z w Z A) (hz : orderOf z = 2) :
     ∃ k : G, k ∈ Z ∧ orderOf k = 4 ∧ (∀ x ∈ Z, ∃ i : ℤ, x = k ^ i) ∧ k ^ 2 = z := by
@@ -109,7 +89,7 @@ theorem sq_trivial (hD : Z4Data z w Z A) (hz : orderOf z = 2) {h : G} (hh : h �
             _ = z ^ i := by group
         rw [hk]
         exact zpow_mem_zpowers z i
-      rcases mem_zpowers_involution hz hkz with h2 | h2
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hkz with h2 | h2
       · apply hz1
         rw [h2, one_pow] at hk2
         exact hk2.symm
@@ -163,7 +143,7 @@ theorem conj_pair_eq_or_disjoint (hD : Z4Data z w Z A) (hz : orderOf z = 2)
   have htx : (t : G) ∈ conjugate Z x := t.2.1
   have hty : (t : G) ∈ conjugate Z y := t.2.2
   have hxs : x * (t : G) * x⁻¹ = z := by
-    apply involution_eq hD hz (mem_conjugate_iff.mp htx)
+    apply involution_eq hD hz (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp htx)
     · rw [conj_pow, hs2, mul_one, mul_inv_cancel]
     · intro h1
       apply hs1
@@ -171,7 +151,7 @@ theorem conj_pair_eq_or_disjoint (hD : Z4Data z w Z A) (hz : orderOf z = 2)
         _ = x⁻¹ * 1 * x := by rw [h1]
         _ = 1 := by group
   have hys : y * (t : G) * y⁻¹ = z := by
-    apply involution_eq hD hz (mem_conjugate_iff.mp hty)
+    apply involution_eq hD hz (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hty)
     · rw [conj_pow, hs2, mul_one, mul_inv_cancel]
     · intro h1
       apply hs1

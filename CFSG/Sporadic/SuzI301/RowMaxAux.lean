@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SuzI301.Spec
 public import CFSG.Sporadic.SuzOddCore.ExtModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Max
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem exists_embedding_suzT
   have h3 : j (ι m) = ⟨m, suzM_le_suzT m.2⟩ := by
     apply ψ.injective
     simp only [j, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, h1,
-      mulAut_congr_conj, h2]
+      congr_conj_eq, h2]
     ext q
     simp [ψ, suzConjT_apply, MulAut.conj_apply]
   exact congrArg Subtype.val h3
@@ -154,7 +155,7 @@ private theorem exists_mem_normalizer {S : Subgroup (Equiv.Perm (Fin 1782))} (hS
     refine lt_top_iff_ne_top.2 fun htop => hne fun r hr => ?_
     have h1 : (⟨r, hr⟩ : S) ∈ Q' := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 h1
-  obtain ⟨y, hyN, hyQ⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
+  obtain ⟨y, hyN, hyQ⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Q' hlt)
   refine ⟨y, y.2, Subgroup.mem_normalizer_fintype fun q hq => ?_,
     fun h => hyQ (Subgroup.mem_subgroupOf.2 h)⟩
   have h1 := (Subgroup.mem_normalizer_iff.1 hyN ⟨q, hQS hq⟩).1 (Subgroup.mem_subgroupOf.2 hq)
@@ -194,20 +195,6 @@ private theorem kappa_rho_tau (hτ : tauP ∈ K) :
 
 end Rho
 
-private theorem kappa_rho1_mem_omega (c : ↥(invE 1)) : kappa (rho1 c) ∈ Ω₁₀ := by
-  set S₀ : Set (Equiv.Perm (Fin 1782)) := {g | g ∈ (invInnerChain 1).original.toList} with hS₀
-  have htop : Subgroup.closure (((↑) : ↥(invE 1) → Equiv.Perm (Fin 1782)) ⁻¹' S₀) = ⊤ :=
-    Subgroup.closure_closure_coe_preimage
-  have hrange : rho1.range.map kappa =
-      Subgroup.closure ((kappa.comp rho1) '' ((↑) ⁻¹' S₀)) := by
-    rw [MonoidHom.range_eq_map, ← htop, Subgroup.map_map, MonoidHom.map_closure]
-  have hmem : kappa (rho1 c) ∈ rho1.range.map kappa := Subgroup.mem_map_of_mem _ ⟨c, rfl⟩
-  rw [hrange] at hmem
-  refine Subgroup.closure_mono ?_ hmem
-  rintro _ ⟨g, hg, rfl⟩
-  obtain ⟨k, hk, hrep⟩ := gen_rep hg
-  exact ⟨⟨k, hk⟩, tabP_eq_of_rep (tabRep_gen hk g hrep).2⟩
-
 section Ker
 
 variable {K : Subgroup (Equiv.Perm (Fin 1782))}
@@ -219,11 +206,11 @@ include hKT hτ hE
 private theorem kappa_rho_mem_O (c : K) : kappa (coord_qVec.rho hK c) ∈ O₁₁ := by
   rcases mem_invE_or (hKT c.2) (hK c.2).2 with h | h
   · rw [rho_eq_rho1 hK c h]
-    exact omega_le_O (kappa_rho1_mem_omega _)
+    exact omega_le_O (kappa_rho1_mem_closure _)
   · have hc : c = ⟨tauP, hτ⟩ * ⟨tauP⁻¹ * c, hE h⟩ :=
       Subtype.ext (mul_inv_cancel_left tauP (c : Equiv.Perm (Fin 1782))).symm
     rw [hc, map_mul, map_mul, kappa_rho_tau hK hτ, rho_eq_rho1 hK ⟨tauP⁻¹ * c, hE h⟩ h]
-    exact Subgroup.mul_mem _ tau_mem_O (omega_le_O (kappa_rho1_mem_omega _))
+    exact Subgroup.mul_mem _ tau_mem_O (omega_le_O (kappa_rho1_mem_closure _))
 
 private theorem mem_Q_of_rho_eq_one (c : K) (h1 : coord_qVec.rho hK c = 1) :
     (c : Equiv.Perm (Fin 1782)) ∈ coord_qVec.Q := by
@@ -238,7 +225,7 @@ private theorem mem_Q_of_rho_eq_one (c : K) (h1 : coord_qVec.rho hK c = 1) :
     rw [hc, map_mul, mul_eq_one_iff_eq_inv, ← map_inv] at h1
     have h3 := congrArg kappa h1
     rw [kappa_rho_tau hK hτ, rho_eq_rho1 hK (⟨tauP⁻¹ * c, hE h⟩⁻¹) (inv_mem h)] at h3
-    exact tau_not_mem_omega (by rw [h3]; exact kappa_rho1_mem_omega _)
+    exact tau_not_mem_omega (by rw [h3]; exact kappa_rho1_mem_closure _)
 
 end Ker
 

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.U5.LinModelDefs
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelAut
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelThreeTwo
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -13,34 +16,13 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
 namespace LinCase
 
-theorem l3fix_congr_conj {X P : Type} [Group X] [Group P] (e : X ≃* P) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
-theorem l3fix_congr_apply {X P : Type} [Group X] [Group P] (e : X ≃* P) (σ : MulAut X)
-    (x : X) : (MulAut.congr e σ) (e x) = e (σ x) := by
-  simp [MulAut.congr_apply]
-
-theorem l3fix_range_map {X P : Type} [Group X] [Group P] (e : X ≃* P) :
-    (MulAut.conj : X →* MulAut X).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : P →* MulAut P).range := by
-  ext y
-  constructor
-  · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-    exact ⟨e x, (l3fix_congr_conj e x).symm⟩
-  · rintro ⟨p, rfl⟩
-    refine ⟨MulAut.conj (e.symm p), ⟨e.symm p, rfl⟩, ?_⟩
-    show MulAut.congr e (MulAut.conj (e.symm p)) = MulAut.conj p
-    rw [l3fix_congr_conj, e.apply_symm_apply]
-
 theorem l3fix_inf_card {X P : Type} [Group X] [Group P] (e : X ≃* P)
     (𝒜 : Subgroup (MulAut X)) :
     Nat.card ↥(𝒜.map (MulAut.congr e).toMonoidHom ⊓ (MulAut.conj : P →* MulAut P).range :
       Subgroup (MulAut P)) =
     Nat.card ↥(𝒜 ⊓ (MulAut.conj : X →* MulAut X).range : Subgroup (MulAut X)) := by
   have hinj : Function.Injective (MulAut.congr e).toMonoidHom := (MulAut.congr e).injective
-  rw [← l3fix_range_map e, ← Subgroup.map_inf_eq _ _ _ hinj, Subgroup.card_map_of_injective hinj]
+  rw [← map_congr_inn e, ← Subgroup.map_inf_eq _ _ _ hinj, Subgroup.card_map_of_injective hinj]
 
 theorem l3Fixed : L3FixedStatement := by
   intro f hf X _ hX
@@ -58,7 +40,7 @@ theorem l3Fixed : L3FixedStatement := by
   ·
     have hσ' : (MulAut.congr e σ) ∉
         (MulAut.conj : projectiveSL 3 K' →* MulAut (projectiveSL 3 K')).range := by
-      rw [← l3fix_range_map e]
+      rw [← map_congr_inn e]
       intro h
       obtain ⟨a, ha, hae⟩ := Subgroup.mem_map.1 h
       have haσ : a = σ := hinj hae
@@ -68,7 +50,7 @@ theorem l3Fixed : L3FixedStatement := by
     have hfix' : ∀ z ∈ Z.map e.toMonoidHom, (MulAut.congr e σ) z = z := by
       rintro _ ⟨x, hx, rfl⟩
       show (MulAut.congr e σ) (e x) = e x
-      rw [l3fix_congr_apply, hfix x hx]
+      rw [congr_apply_mk, hfix x hx]
     have h1 := CFSG.LocalAnalysis.EvenBN.LinearThree.card_le_of_forall_fix hf2 hK2
       (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hZ') hfix' hσ'
     rw [Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective] at h1

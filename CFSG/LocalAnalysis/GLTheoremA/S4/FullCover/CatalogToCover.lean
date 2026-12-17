@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.LinearCovers
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -90,7 +93,7 @@ theorem three_dvd_card_add_one_of_listed {q : PrimePower} {hv : (LieTypeIndex.tw
     (hi : k2 3 (CFSGIndex.lie ⟨LieTypeIndex.twistedA 2 q, hv⟩) ∨
       k3 3 (CFSGIndex.lie ⟨LieTypeIndex.twistedA 2 q, hv⟩)) : 3 ∣ q.card + 1 := by
   rcases hi with ⟨-, hq2, hodd, -⟩ | ⟨-, h6⟩
-  · have := three_dvd_two_pow_add_one_of_odd hodd
+  · have := three_dvd_two_pow_add_one hodd
     rwa [PrimePower.card_def, hq2]
   · have h6' : q.card % 6 = 5 := h6
     omega

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE7K
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftSL2
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem isE_sup_tauOf_of_quot_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [Cha
   set K := X ⊔ τ with hKdef
   have hXK : X ≤ K := le_sup_left
   have hKN : K ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hτN
-  have hSyl : IsSylowIn 2 (T ⊓ K) K := SecU1.Comp.isSylowIn_sup hT2 hτT hτN hL
+  have hSyl : IsSylowIn 2 (T ⊓ K) K := E2.E22N.E111R.isSylowIn_inf_sup hT2 hτT hτN hL
   set R : Subgroup G := φ.ker.map X.subtype with hRdef
   have hRX : R ≤ X := Subgroup.map_subtype_le _
   have hRc : R = (CFSG.Open.pCore 2 ↥X).map X.subtype := by
@@ -56,7 +57,7 @@ theorem isE_sup_tauOf_of_quot_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [Cha
   have hKR : K ≤ Subgroup.normalizer (R : Set G) := by
     have : (CFSG.Open.pCore 2 ↥X).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
     rw [hRc]
-    exact hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hKN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hR2 : IsPGroup 2 R := hker.map X.subtype
   set XK := X.subgroupOf K with hXKdef
   set RK := R.subgroupOf K with hRKdef
@@ -108,11 +109,11 @@ theorem isE_sup_tauOf_of_quot_sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [Cha
         (QuotientGroup.quotientKerEquivOfSurjective f₂ hf₂s))
   have : IsSimpleGroup ↥Xt := eXt.isSimpleGroup
   have hnabXt : ∃ x y : ↥Xt, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SecE3.sl2_nonabelian (K := F)
+    obtain ⟨x, y, hxy⟩ := exists_noncommuting_sl2 (F := F)
     exact ⟨eXt.symm x, eXt.symm y, fun h => hxy (eXt.symm.injective (by
       rw [map_mul, map_mul, h]))⟩
   set Ct := Subgroup.centralizer (Xt : Set (↥K ⧸ RK)) with hCtdef
-  have hZ := SecE3.center_eq_bot_of_simple hnabXt
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabXt
   have hLC : Xt ⊓ Ct = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.mp hx

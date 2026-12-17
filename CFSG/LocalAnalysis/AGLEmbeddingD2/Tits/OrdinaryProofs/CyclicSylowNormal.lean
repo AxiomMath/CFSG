@@ -3,6 +3,10 @@ module
 public import CFSG.Open.GLBDefs
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.GroupTheory.HallHigmanPiCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -91,14 +95,6 @@ theorem glbPrimeCore_subgroupOf_eq {G : Type*} [Group G] (p : ℕ) (C : Subgroup
     rw [Subgroup.mem_subgroupOf]
     exact hNle (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
 
-theorem subgroupOf_normal_of_conj {G : Type*} [Group G] {M X : Subgroup G}
-    (h : ∀ m ∈ M, ∀ x ∈ X, m * x * m⁻¹ ∈ X) : (X.subgroupOf M).Normal := by
-  constructor
-  intro n hn g
-  apply Subgroup.mem_subgroupOf.mpr
-  have := h g g.2 n (Subgroup.mem_subgroupOf.mp hn)
-  simpa using this
-
 theorem eq_of_card_eq_of_isCyclic {X : Type*} [Group X] [IsCyclic X] [Finite X]
     {A B : Subgroup X} (h : Nat.card A = Nat.card B) : A = B :=
   IsCyclic.subgroup_eq_iff_card_eq.mpr h
@@ -143,32 +139,6 @@ theorem card_map_mk_of_inf_eq_bot {X : Type*} [Group X] (A N : Subgroup X) [N.No
   rw [hrange]
   exact (Nat.card_congr (Equiv.ofInjective f hf)).symm
 
-theorem exists_minimal_normal_ne_bot {X : Type*} [Group X] [Finite X] [Nontrivial X] :
-    ∃ K : Subgroup X, K.Normal ∧ K ≠ ⊥ ∧
-      ∀ K' : Subgroup X, K'.Normal → K' ≤ K → K' = ⊥ ∨ K' = K := by
-  classical
-  have htb : (⊤ : Subgroup X) ≠ ⊥ := by
-    intro h
-    obtain ⟨x, hx⟩ := exists_ne (1 : X)
-    have hxt : x ∈ (⊤ : Subgroup X) := Subgroup.mem_top x
-    rw [h, Subgroup.mem_bot] at hxt
-    exact hx hxt
-  have hex : ∃ n : ℕ, ∃ K : Subgroup X, K.Normal ∧ K ≠ ⊥ ∧ Nat.card K = n :=
-    ⟨_, ⊤, inferInstance, htb, rfl⟩
-  obtain ⟨K, hKn, hKb, hKc⟩ := Nat.find_spec hex
-  refine ⟨K, hKn, hKb, ?_⟩
-  intro K' hK'n hK'K
-  by_cases h' : K' = ⊥
-  · exact Or.inl h'
-  right
-  by_contra hne
-  have hlt : Nat.card K' < Nat.find hex := by
-    rw [← hKc]
-    rcases (Subgroup.card_le_of_le hK'K).lt_or_eq with hl | he
-    · exact hl
-    · exact absurd (Subgroup.eq_of_le_of_card_ge hK'K he.ge) hne
-  exact Nat.find_min hex hlt ⟨K', hK'n, h', rfl⟩
-
 theorem inf_eq_bot_of_isPGroup_coprime {X : Type*} [Group X] [Finite X] (S N : Subgroup X)
     (hS : IsPGroup 3 S) (hN : Nat.Coprime 3 (Nat.card N)) : S ⊓ N = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -185,24 +155,9 @@ theorem inf_eq_bot_of_isPGroup_coprime {X : Type*} [Group X] [Finite X] (S N : S
   rw [Subgroup.eq_bot_iff_card]
   exact hone
 
-theorem index_map_mk_dvd {X : Type*} [Group X] (S N : Subgroup X) [N.Normal] :
-    (S.map (QuotientGroup.mk' N)).index ∣ S.index :=
-  Subgroup.index_map_dvd S (QuotientGroup.mk'_surjective N)
-
 theorem not_dvd_index_map_mk {X : Type*} [Group X] (S N : Subgroup X) [N.Normal]
     (h : ¬ 3 ∣ S.index) : ¬ 3 ∣ (S.map (QuotientGroup.mk' N)).index :=
   fun h' => h (dvd_trans h' (index_map_mk_dvd S N))
-
-theorem isCyclic_map_of_isCyclic {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (S : Subgroup X) [IsCyclic S] : IsCyclic (S.map f) := by
-  let g : S →* S.map f :=
-    { toFun := fun s => ⟨f (s : X), Subgroup.mem_map_of_mem f s.2⟩
-      map_one' := Subtype.ext (map_one f)
-      map_mul' := fun a b => Subtype.ext (map_mul f (a : X) (b : X)) }
-  refine isCyclic_of_surjective g ?_
-  rintro ⟨y, hy⟩
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-  exact ⟨⟨x, hx⟩, rfl⟩
 
 theorem pCore_quotient_ne_bot {X : Type*} [Group X] [Finite X]
     (hX : CFSG.HallHigman.IsPSolvable 3 X) [Nontrivial (X ⧸ CFSG.pPrimeCore 3 X)] :
@@ -240,19 +195,6 @@ theorem pCore_quotient_ne_bot {X : Type*} [Group X] [Finite X]
     rw [hQ, le_bot_iff] at hle
     exact hKb hle
 
-theorem eq_of_le_isCyclic_of_card_eq {Q : Type*} [Group Q] [Finite Q] {Y Z₁ Z₂ : Subgroup Q}
-    [IsCyclic Y] (h₁ : Z₁ ≤ Y) (h₂ : Z₂ ≤ Y) (hc : Nat.card Z₁ = Nat.card Z₂) : Z₁ = Z₂ := by
-  have hsub : Z₁.subgroupOf Y = Z₂.subgroupOf Y := by
-    apply eq_of_card_eq_of_isCyclic
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₁).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₂).toEquiv]
-    exact hc
-  have e₁ : (Z₁.subgroupOf Y).map Y.subtype = Z₁ := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h₁]
-  have e₂ : (Z₂.subgroupOf Y).map Y.subtype = Z₂ := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h₂]
-  rw [← e₁, ← e₂, hsub]
-
 theorem pCore_le_image_of_index {X : Type*} [Group X] [Finite X] (S N : Subgroup X) [N.Normal]
     (hS : IsPGroup 3 S) (hSi : ¬ 3 ∣ S.index) :
     CFSG.pCore 3 (X ⧸ N) ≤ S.map (QuotientGroup.mk' N) := by
@@ -280,7 +222,7 @@ theorem exists_unique_card_three_pCore_quotient {X : Type*} [Group X] [Finite X]
   have hpc := pCore_le_image_of_index S (CFSG.pPrimeCore 3 X) hS hSi
   refine ⟨Z, hZc, hZle, ?_⟩
   intro Z' hZ'c hZ'le
-  exact eq_of_le_isCyclic_of_card_eq (Y := S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))
+  exact eq_of_le_isCyclic (P := S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))
     (le_trans hZ'le hpc) (le_trans hZle hpc) (hZ'c.trans hZc.symm)
 
 theorem map_conj_eq_self {G : Type*} [Group G] {M C : Subgroup G} (hCM : C ≤ M)

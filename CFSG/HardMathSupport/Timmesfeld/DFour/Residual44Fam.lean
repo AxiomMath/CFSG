@@ -33,7 +33,7 @@ theorem exists_maximal_family_mem [Finite K] {Y : Submodule K (Fin (2 * 4) → K
   have hYsing : Ys ∈ singularSubspaces (quadPlus 4 K) 4 := by
     refine ⟨by rw [hYsdef, LinearEquiv.finrank_map_eq, hY4], ?_⟩
     rintro _ ⟨v, hv, rfl⟩
-    rw [← hRQ, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    rw [← hRQ, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     exact hYs v hv
   have hstab : ∀ A : matrixDerived (coordinateQuadPlus 4 K),
       Y.map (matrixLinearEquiv A.val).toLinearMap = Y →

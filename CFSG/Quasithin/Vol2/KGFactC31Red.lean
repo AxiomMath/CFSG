@@ -4,6 +4,7 @@ module
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.Quasithin.KGC31
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {A : Type} [Group A]
-
-theorem eq_of_isSylowTwoOf_le [Finite A] {S P H : Subgroup A} (hS : IsSylowTwoOf S H)
-    (hSP : S ≤ P) (hPH : P ≤ H) (hP : IsPGroup 2 P) : P = S := by
-  obtain ⟨-, -, hodd⟩ := hS
-  have hmul := Subgroup.relIndex_mul_relIndex S P H hSP hPH
-  have hdvd : S.relIndex P ∣ S.relIndex H := Dvd.intro _ hmul
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.index (S.subgroupOf P)
-  have hn0 : n = 0 := by
-    by_contra h0
-    apply hodd
-    have h2 : 2 ∣ S.relIndex P := by
-      rw [Subgroup.relIndex, hn]
-      exact dvd_pow_self 2 h0
-    exact h2.trans hdvd
-  have h1 : S.relIndex P = 1 := by rw [Subgroup.relIndex, hn, hn0, pow_zero]
-  exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hSP
 
 variable {M₀ R M V : Subgroup A}
 
@@ -40,14 +24,6 @@ theorem pCoreOf_le_centralizerSection (h : pCoreOf 2 M₀ ≤ M) :
   have h1 : x * o * x⁻¹ ∈ pCoreOf 2 M₀ :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 M₀ hx) o).mp ho
   exact (pCoreOf 2 M₀).mul_mem h1 ((pCoreOf 2 M₀).inv_mem ho)
-
-theorem mem_normalizer_inf {H K : Subgroup A} {g : A} (hH : g ∈ Subgroup.normalizer (H : Set A))
-    (hK : g ∈ Subgroup.normalizer (K : Set A)) : g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup A) :
-      Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [hH h, hK h]
 
 theorem pCoreOf_normalizer_eq [Finite A] (hR : IsPGroup 2 R)
     (hMN : M ≤ Subgroup.normalizer (M₀ : Set A)) (hM₀R : M₀ ≤ Subgroup.normalizer (R : Set A))
@@ -74,7 +50,7 @@ theorem pCoreOf_normalizer_eq [Finite A] (hR : IsPGroup 2 R)
       rwa [show x * (r * x⁻¹ * r⁻¹) = x * r * x⁻¹ * r⁻¹ by group] at h2
     have hle : M₀ ⊓ R' ≤ pCoreOf 2 M₀ :=
       le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hnorm m hm))
+        (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hnorm m hm))
         (hR'2.to_le inf_le_right)
     exact hle ⟨hcM₀, hcR'⟩
   exact eq_of_isSylowTwoOf_le hsyl hRR' hR'C hR'2

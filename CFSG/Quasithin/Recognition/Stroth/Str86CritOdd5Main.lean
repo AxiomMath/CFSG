@@ -190,7 +190,7 @@ private theorem str86_critPath_odd_T313_disp
   have hDsp := relIndex_centralizer_le_mul_card (U := str86V2 L1 L2 S μ)
     (U₀ := str86V2 L1 L2 S μ ⊓ pCoreOf 2 (stab (lam 1)))
     (Z := omegaOneCenterOf (pCoreOf 2 (stab (lam 1))))
-    (fun u hu v hv => F7.isElemAbelian_comm hUe hu hv) haN inf_le_left hZmem
+    (fun u hu v hv => StandardType.a8nr_comm_of_mem hUe hu hv) haN inf_le_left hZmem
   exact hDsp.trans (Nat.mul_le_mul hU1 hcardZ.le)
 
 private theorem str86_critPath_odd_T313_base_XU

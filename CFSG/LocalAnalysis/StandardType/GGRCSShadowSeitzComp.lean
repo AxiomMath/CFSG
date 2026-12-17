@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.SpSixOvergroupInput
 public import CFSG.LocalAnalysis.StandardType.L34OvergroupInput
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -84,7 +85,7 @@ theorem ggShadow_lThreeFour_component
     ∃ C : Subgroup ↥(H ⊓ CFSG.generalizedFitting W), CFSG.Open.IsComponentOf C ⊤ ∧
       Nat.card (↥C ⧸ Subgroup.center ↥C) = 360 := by
   have hns := ggShadow_not_isSolvable hperf hL
-  obtain ⟨e'⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hK
+  obtain ⟨e'⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hK
   have h := SylowOvergroup.forall_of_mulEquiv e' (fun A _ => L34Overgroup.SolvableOrAltSix A)
     (fun A B _ _ f h => L34Overgroup.SolvableOrAltSix.of_mulEquiv f h)
     (fun Y hY h3 => L34Overgroup.solvableOrAltSix_of_not_dvd_index hY h3)

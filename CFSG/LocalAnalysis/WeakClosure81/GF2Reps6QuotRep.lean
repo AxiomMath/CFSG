@@ -96,7 +96,7 @@ private lemma exists_theta {Q : Type} [Group Q] {V : Type} [CommGroup V]
     rw [show ι ⟨l, hl⟩ = g from Subtype.ext hgl]
     exact hgx
   have hθker : θ.ker ≤ Subgroup.center ↥L := by
-    rcases GL83.I243.normal_le_center_or_eq_top hL θ.ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL θ.ker with h | h
     · exact h
     · exfalso
       apply hWnon

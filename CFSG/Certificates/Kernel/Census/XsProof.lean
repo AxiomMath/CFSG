@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Census.SoundProof
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -69,9 +70,9 @@ theorem xsOK_of_pxsOK_proved {n w : Nat} {gens xs : Array Nat} {ws : List (List 
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
     exact hg' i (h1 i hi)
   obtain ⟨hp, hpc⟩ := SP.pprod_eq G hl
-  rw [SP.map_get _ _ hk, wordG]
+  rw [arr_map_get! _ _ hk, wordG]
   have e : List.map ((fun i => (gens.map (unpackP n w))[i]!)) (ws.getD k []) =
       List.map (unpackP n w ∘ fun i => gens[i]!) (ws.getD k []) :=
-    List.map_congr_left fun i hi => SP.map_get _ _ (h1 i hi)
+    List.map_congr_left fun i hi => arr_map_get! _ _ (h1 i hi)
   rw [e, ← List.map_map, ← hp, SP.eqA_unpack (hx' k hk) hpc]
   exact h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section162Suzuki
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -101,7 +102,7 @@ theorem suzuki_exists_sup_conj_eq_top
   obtain ⟨_, hcQ'⟩ := h.exists_benderCore Q'
   have hztZ : Subgroup.zpowers t ≤ rootCenter (Q' : Subgroup K) :=
     BenderCore.elemAbelian_le_rootCenter hcQ' hzQ' (fun x hx => by
-      rcases eq_one_or_eq_of_mem_zpowers hc.sq_eq_one hx with rfl | rfl
+      rcases mem_zpowers_involution hc.sq_eq_one hx with rfl | rfl
       · exact one_mul 1
       · exact hc.sq_eq_one)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'

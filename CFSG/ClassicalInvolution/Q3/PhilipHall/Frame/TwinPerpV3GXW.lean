@@ -37,7 +37,7 @@ theorem wUnique_conj (hΩ : HypOmegaGen Φ) {V : Subgroup X} (hV : WSet Φ = {V}
 theorem exists_rep_member (hP : Q3CL.PartIHypG Φ) {V : Subgroup X} (hVW : V ∈ WSet Φ)
     (hVn : ∀ x : X, conjSub x V = V) (h2 : ∀ J ∈ Φ, IsPGroup 2 J) {K : Subgroup X} (hK : K ∈ Φ) :
     ∃ ρ : Rep Φ V, ρ.K = K := by
-  have hRK : IsSylow2In K K := TL4.Vtx.isSylow2In_self (h2 K hK)
+  have hRK : IsSylow2In K K := Sec13.e15b_isSylow2In_self (h2 K hK)
   have hR : K ∈ DSet Φ V := by
     refine ⟨mem_RSet_of_isSylow2In hK hRK, fun x hx => ?_⟩
     exact mem_normalizer_iff_conjSub_eq.mpr (hVn x)
@@ -140,7 +140,7 @@ theorem exists_mem_centralizer_not (hS : Q8Section X Φ) (h2 : ∀ J ∈ Φ, IsP
     (hAA' : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) :
     ∃ r : X, r ∈ Subgroup.centralizer ({z} : Set X) ∧ r ∉ Subgroup.centralizer ({τ} : Set X) := by
   classical
-  obtain ⟨e⟩ := hS.q8 A F.hA A (TL4.Vtx.isSylow2In_self (h2 A F.hA))
+  obtain ⟨e⟩ := hS.q8 A F.hA A (Sec13.e15b_isSylow2In_self (h2 A F.hA))
   have key : ∀ x : QuaternionGroup 2, x * x ≠ 1 → ∃ y : QuaternionGroup 2, y * x * y⁻¹ = x⁻¹ := by
     decide
   have hsq : e ⟨u₁, F.h₁⟩ * e ⟨u₁, F.h₁⟩ ≠ 1 := by

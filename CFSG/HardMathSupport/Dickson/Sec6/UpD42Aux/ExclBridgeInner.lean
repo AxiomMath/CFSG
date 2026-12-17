@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.Descent
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.Mathlib.GroupTheory.SubgroupSupCommute
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -21,18 +23,6 @@ theorem zpowers_subgroupOf_coe {X : Type*} [Group X] (L : Subgroup X) {l : X} (h
     exact ⟨k, congrArg Subtype.val hk⟩
   · rintro ⟨k, hk⟩
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-theorem mem_centralizer_of_conj_eq_inner {X : Type*} [Group X] {L : Subgroup X} {b s : X}
-    (hsb : ∀ x ∈ L, b * x * b⁻¹ = s * x * s⁻¹) :
-    s⁻¹ * b ∈ Subgroup.centralizer (L : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hconj : (s⁻¹ * b) * x * (s⁻¹ * b)⁻¹ = x := by
-    calc (s⁻¹ * b) * x * (s⁻¹ * b)⁻¹ = s⁻¹ * (b * x * b⁻¹) * s := by group
-      _ = s⁻¹ * (s * x * s⁻¹) * s := by rw [hsb x hx]
-      _ = x := by group
-  calc x * (s⁻¹ * b) = ((s⁻¹ * b) * x * (s⁻¹ * b)⁻¹) * (s⁻¹ * b) := by rw [hconj]
-    _ = (s⁻¹ * b) * x := by group
 
 theorem exists_zpow_mul_zpow_of_mem_sup_zpowers {X : Type*} [Group X] {b z c : X}
     (hz : z ∈ Subgroup.center X) (hc : c ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers z) :
@@ -144,7 +134,7 @@ theorem exists_mem_mul_zpow_of_conj_inner {X : Type} [Group X] {L J : Subgroup X
     {s : X} (hs : s ∈ L) (hsb : ∀ x ∈ L, b * x * b⁻¹ = s * x * s⁻¹) :
     ∃ ℓ ∈ L, ∃ k : ℤ, b = ℓ * z ^ k := by
   set c : X := s⁻¹ * b with hcdef
-  have hcL : c ∈ Subgroup.centralizer (L : Set X) := mem_centralizer_of_conj_eq_inner hsb
+  have hcL : c ∈ Subgroup.centralizer (L : Set X) := StandardType.FF81.o2c_mem_centralizer_of_conj hsb
   have hsc : Commute s c :=
     (commute_iff_eq s c).mpr (Subgroup.mem_centralizer_iff.mp hcL s hs)
   have hb_eq : b = s * c := by rw [hcdef]; group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145Main
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,12 +55,8 @@ section Back
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_centralizer_self' (x : G) : x ∈ centralizer ({x} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun h hh => by rw [Set.mem_singleton_iff.1 hh]
-
 theorem m12NonCentral_of_NC (x : G)
-    (h : NC ↥(centralizer ({x} : Set G)) ⟨x, mem_centralizer_self' x⟩
+    (h : NC ↥(centralizer ({x} : Set G)) ⟨x, mem_centralizer_self x⟩
       (fun u => IsConj x (u : G))) : GLS.Stage2.Local.M12NonCentral x := by
   set C : Subgroup G := centralizer ({x} : Set G) with hC
   obtain ⟨K₀, y₀, q, hcomp, hL2, hq, hy2, hpgl, hinf, h7, hlast⟩ := h
@@ -77,7 +74,7 @@ theorem m12NonCentral_of_NC (x : G)
     exact hy2
   · have := pGLModO_map C.subtype C.subtype_injective hpgl
     rwa [MonoidHom.map_zpowers] at this
-  · have h1 : (zpowers (⟨x, mem_centralizer_self' x⟩ : C) ⊓ (K₀ ⊔ zpowers y₀)).map C.subtype = ⊥ := by
+  · have h1 : (zpowers (⟨x, mem_centralizer_self x⟩ : C) ⊓ (K₀ ⊔ zpowers y₀)).map C.subtype = ⊥ := by
       rw [hinf, Subgroup.map_bot]
     rw [Subgroup.map_inf _ _ _ C.subtype_injective, Subgroup.map_sup, MonoidHom.map_zpowers,
       MonoidHom.map_zpowers] at h1

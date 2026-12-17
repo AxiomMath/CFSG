@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Cover
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2Cent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem inv_conj_eq_pow_of_conj {G : Type} [Group G] {x y h : G} (hx3 : x ^ 3 = 
   · rw [hy]; simp
   · have hsq : (h⁻¹ * x ^ 2 * h) ^ 2 = h⁻¹ * (x ^ 2) ^ 2 * h := by
       simp only [sq, mul_assoc, mul_inv_cancel_left]
-    rw [hy, hsq, sq_sq_eq_of_pow_three hx3]
+    rw [hy, hsq, pow_pow_eq_self hx3]
 
 section Fusion
 

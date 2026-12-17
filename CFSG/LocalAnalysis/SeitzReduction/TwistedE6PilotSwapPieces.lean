@@ -159,7 +159,7 @@ theorem perfect_le_modelToG_perfectCore [Finite G] [Finite K] {P : Subgroup G} (
   have hQC : Q ≤ graphFixedRootGroup TwistTag.E6 K σ := map_subtype_le _
   have hQp : ⁅Q, Q⁆ = Q := by
     rw [hQ, ← map_commutator, ← map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hPL hPp]
+      commutator_subgroupOf_self hPL hPp]
   have hTC := relLeviTorus_le_C0 hA ({r} : Finset (Fin Tag.F4.rank))
   have hQT : Q ≤ centralizer (relLeviTorus K A {r} : Set (ModGL TwistTag.E6.tag K)) := by
     rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩

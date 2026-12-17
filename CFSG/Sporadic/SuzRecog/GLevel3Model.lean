@@ -30,6 +30,6 @@ theorem exists_hom_of_gluing
       rintro x (rfl | rfl)
       · exact ModelGroups.s1_mem_invE
       · exact ModelGroups.s2_mem_invE))
-    (fun x hx => (ModelGroups.mem_invE_one_iff.1 hx).2) ModelGroups.invE_eq_sup σ ψ Φ₂ hC hA hB
+    (fun x hx => (CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.1 hx).2) ModelGroups.invE_eq_sup σ ψ Φ₂ hC hA hB
 
 end CFSG.Sporadic.SuzRecog

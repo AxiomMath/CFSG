@@ -91,7 +91,7 @@ theorem commute_of_mem_odd_card [Finite Y] (hD : IsRootInvolutionSet E)
   set A := Subgroup.closure ({u₁, u₂} : Set Y) with hA
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, Commute a b := by
     intro a ha b hb
-    refine commute_of_mem_closure ?_ ha hb
+    refine ComponentClassification.CatLeafProof.commute_of_mem_closure ?_ ha hb
     rintro s (rfl | rfl) s' (rfl | rfl)
     · exact Commute.refl _
     · exact hc

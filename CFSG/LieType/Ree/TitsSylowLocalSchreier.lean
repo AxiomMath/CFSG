@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -59,10 +61,6 @@ theorem centralizer_subgroupOf_le {H J : Subgroup G} (hJH : J ≤ H)
   have := Subgroup.mem_centralizer_iff.1 hx ⟨j, hJH hj⟩ (Subgroup.mem_subgroupOf.2 hj)
   exact congrArg Subtype.val this
 
-theorem isPGroup_subgroupOf {p : ℕ} {H J : Subgroup G} (hJH : J ≤ H) (hJ : IsPGroup p J) :
-    IsPGroup p (J.subgroupOf H) :=
-  hJ.of_equiv (Subgroup.subgroupOfEquivOfLe hJH).symm
-
 theorem exists_conj_mul_mem_pairAutSubgroup [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G)
     (α : MulAut G) : ∃ (c : G) (β : MulAut G),
       β ∈ pairAutSubgroup (S : Subgroup G) (S : Subgroup G) ∧ α = MulAut.conj c * β := by
@@ -71,7 +69,7 @@ theorem exists_conj_mul_mem_pairAutSubgroup [Finite G] {p : ℕ} [Fact p.Prime] 
   have e : ((MulAut.conj c)⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom =
       MonoidHom.id G := MonoidHom.ext fun x => (MulAut.conj c).symm_apply_apply x
   have h : (S : Subgroup G).map ((MulAut.conj c)⁻¹ * α).toMonoidHom = S := by
-    rw [← coe_mulAut_smul_sylow, mul_smul, ← hc, coe_mulAut_smul_sylow, coe_smul_sylow_eq_map,
+    rw [← coe_mulAut_smul_sylow, mul_smul, ← hc, coe_mulAut_smul_sylow, Glauberman.sylow_smul_subgroup_eq_map_conj,
       Subgroup.map_map, e, Subgroup.map_id]
   exact ⟨h, h⟩
 

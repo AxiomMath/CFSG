@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 public import CFSG.FeitThompson.Local.SylowPuigCentralizerExtension
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Local.SylowInterNormalSylowOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,7 +77,7 @@ theorem normal_map_puigCenter_sylow [Finite G] [Group.IsSolvable G] (hp : p.Prim
     normalizer_sup_eq_top_of_normal (p := p) inf_le_left (natCard_inf_sylow C S)
   have hCsup : centralizer (Y : Set G) ⊔ R = C := centralizer_sup_inf_sylow hp S
   have hRK : normalizer (R : Set G) ≤ normalizer (K : Set G) := by
-    have h := normalizer_le_normalizer_map_subtype R (puigCenter R)
+    have h := normalizer_le_normalizer_map_characteristic R (puigCenter R)
     rwa [map_puigCenter_inf_sylow hp hGodd S] at h
   have hKY : K ≤ Y := by
     rw [hY, puigCenterPCore_eq]

@@ -36,10 +36,6 @@ variable {G : Type} [Group G]
 theorem z4Hom_apply {a b : G} {ha : a ^ 4 = 1} {hb : b ^ 4 = 1} {hab : a * b = b * a} (x : Z4Z4) :
     z4Hom a b ha hb hab x = a ^ x.1.toAdd.val * b ^ x.2.toAdd.val := rfl
 
-theorem card_z4z4 : Nat.card Z4Z4 = 16 := by
-  rw [Nat.card_prod]
-  simp [Nat.card_eq_fintype_card, ZMod.card]
-
 theorem mem_range_z4Hom {a b : G} {ha : a ^ 4 = 1} {hb : b ^ 4 = 1} {hab : a * b = b * a} {g : G} :
     g ∈ (z4Hom a b ha hb hab).range ↔ ∃ i < 4, ∃ j < 4, g = a ^ i * b ^ j := by
   constructor
@@ -153,16 +149,6 @@ theorem repCj_mem {g : G} {A : Subgroup G} {x : G} : x ∈ cjL g A ↔ g⁻¹ * 
 
 theorem repCj_mem_self {g x : G} {A : Subgroup G} (hx : x ∈ A) : g * x * g⁻¹ ∈ cjL g A :=
   ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
-theorem repCj_card (g : G) (A : Subgroup G) : Nat.card ↥(cjL g A) = Nat.card ↥A :=
-  (Nat.card_congr ((MulAut.conj g).subgroupMap A).toEquiv).symm
-
-theorem repCj_eq_of_le [Finite G] {g : G} {A : Subgroup G} (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) :
-    cjL g A = A := by
-  have hle : cjL g A ≤ A := by
-    rintro y ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply] using h a ha
-  exact Subgroup.eq_of_le_of_card_ge hle (repCj_card g A).ge
 
 theorem repCj_eq_iff {g : G} {K : Subgroup G} : cjL g K = K ↔ g ∈ normalizer (K : Set G) := by
   rw [Subgroup.mem_normalizer_iff]

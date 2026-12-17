@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.SeitzGeneration.Basic
 public import CFSG.LieType.SeitzGeneration.HyperLeaf
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,24 +16,10 @@ namespace CFSG.RankThree.PartTwo.Sec4.E27
 @[expose] def Seitz27 (K : Type) [Group K] : Prop :=
   ∀ E : Subgroup (MulAut K), IsElemAbelian 3 E → Nat.card E = 27 → seitzHyperGamma 3 E = ⊤
 
-theorem conj_injective_of_center_bot {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg (fun φ : MulAut X => φ z) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc z * g = g * z * g⁻¹ * g := by rw [this]
-      _ = g * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem seitzHyperGamma_eq_top_of_hyperGen {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
     {p : ℕ} (E : Subgroup (MulAut X))
     (h : HyperGen p ((MulAut.conj : X →* MulAut X).range) E) : seitzHyperGamma p E = ⊤ := by
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set H := seitzHyperGamma p E with hH
   rw [eq_top_iff]
   intro x _

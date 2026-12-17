@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxCount
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxFixedRoot
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxToral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -19,16 +21,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThre
   TableBExc TableBExc.Three TableBExcTwo TableBExcTwoFusion ExcFrameIso
 
 namespace TableBExcTwoTB
-
-private theorem map_conj_inv_map_conj {G : Type*} [Group G] (H : Subgroup G) (x : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = H := by
-  have h : (MulAut.conj x⁻¹).toMonoidHom.comp (MulAut.conj x).toMonoidHom =
-      MonoidHom.id G := by
-    ext y
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply, inv_inv]
-    group
-  rw [Subgroup.map_map, h, Subgroup.map_id]
 
 section Full
 
@@ -110,7 +102,7 @@ theorem exists_conj_frame_of_card_of_weylX (hτ : τ = .E7 ∨ τ = .E8) (F : Or
   set Y := (X.map (MulAut.conj g).toMonoidHom).comap j with hY
   have hYidx : ¬ 3 ∣ Y.index := fun h => hidx (h.trans (index_comap_dvd hjinj g hXj))
   obtain ⟨x, hx⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hYidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   set E' := ((E.map (MulAut.conj x).toMonoidHom).map j).map (MulAut.conj g⁻¹).toMonoidHom with
     hE'def
   have hE'X : E' ≤ X := by
@@ -145,7 +137,7 @@ theorem exists_conj_frame_of_card_of_weylX (hτ : τ = .E7 ∨ τ = .E8) (F : Or
       (Subgroup.map_injective (MulAut.conj g⁻¹).injective hEq)
   refine ⟨x⁻¹, ?_⟩
   have h := congrArg (Subgroup.map (MulAut.conj x⁻¹).toMonoidHom) hEeq
-  rwa [map_conj_inv_map_conj E x] at h
+  rwa [conj_conj_inv E x] at h
 
 theorem exists_conj_frame_of_card_E7 (hK : Nat.card K = 2) {E : Subgroup (adjointGroup .E7 K)}
     (hE : IsElemAbelian 3 E) (hcard : 3 ^ 7 ≤ Nat.card E) :

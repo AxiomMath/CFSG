@@ -13,11 +13,6 @@ open CFSG.Quasithin.H13.A7Blk (ptPre ptCore)
 
 variable {G : Type} [Group G]
 
-theorem uc22s206o_isSylowOf_top {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    (Q : Sylow p Y) : CFSG.ABGLocalTools.IsSylowOf p (Q : Subgroup Y) ⊤ := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff, relIndex_top_right]
-  exact ⟨le_top, Q.isPGroup, Q.not_dvd_index⟩
-
 theorem uc22s206o_mk_eq {Y : Type*} [Group Y] {C : Subgroup Y} {c c' : C}
     (h : ∀ m ∈ C, (c : Y) * m * (c : Y)⁻¹ = c' * m * (c' : Y)⁻¹) :
     (c : C ⧸ Subgroup.center C) = (c' : C ⧸ Subgroup.center C) := by
@@ -108,14 +103,14 @@ theorem uc22s206o_sylow [Finite G] {M K T : Subgroup G} (hKM : K ≤ M)
       TS ≤ normalizer (ψ.range : Set (C ⧸ Subgroup.center C)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := hT.exists_sylow_eq_subgroupOf
-  have hTb := uc22s206o_isSylowOf_top
+  have hTb := SeitzReduction.RankOne.gmi_isSylowOf_top
     (Q.mapSurjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥M)))
   rw [Sylow.coe_mapSurjective, hQ] at hTb
   obtain ⟨Q₂, hQ₂⟩ := (uc22p22r_fo_sylow_inf hTb hC.2.1).exists_sylow_eq_subgroupOf
   obtain ⟨TS, hS, hTS⟩ : ∃ TS : Subgroup (C ⧸ Subgroup.center C),
       CFSG.ABGLocalTools.IsSylowOf 2 TS ⊤ ∧ ∀ x ∈ TS, ∃ c : C, x = c ∧
         (c : Bar2 M) ∈ (T.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) := by
-    refine ⟨_, uc22s206o_isSylowOf_top
+    refine ⟨_, SeitzReduction.RankOne.gmi_isSylowOf_top
       (Q₂.mapSurjective (QuotientGroup.mk'_surjective (Subgroup.center C))), fun x hx => ?_⟩
     rw [Sylow.coe_mapSurjective, hQ₂] at hx
     obtain ⟨c, hc, rfl⟩ := hx

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -88,40 +90,22 @@ theorem flagStabilizer_sup_eq_top (hn : 4 ≤ n) :
   rw [hAeq, hcuts]
   exact flagStabilizer_empty n K
 
-theorem finrank_map_mulVecLin_gl (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
-    finrank K (W.map (mulVecLin (A : Matrix (Fin n) (Fin n) K))) = finrank K W := by
-  have hinj : Function.Injective (mulVecLin (A : Matrix (Fin n) (Fin n) K)) :=
-    Matrix.mulVec_injective_iff_isUnit.2 A.isUnit
-  exact (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
-
 end General
 
 section BinaryField
 
 variable {n : ℕ}
 
-theorem scalars_zmod_two (n : ℕ) : scalars n (ZMod 2) = ⊥ := by
-  refine eq_bot_iff.2 ?_
-  rintro A ⟨c, -, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc : c = 1 := Subsingleton.elim c 1
-  ext i j
-  rw [hA, hc]
-  simp
-
-theorem proj_injective_zmod_two (n : ℕ) : Function.Injective (proj n (ZMod 2)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_zmod_two]
-
 @[expose] noncomputable def projEquiv (n : ℕ) :
     Matrix.SpecialLinearGroup (Fin n) (ZMod 2) ≃* projectiveSL n (ZMod 2) :=
-  MulEquiv.ofBijective (proj n (ZMod 2)) ⟨proj_injective_zmod_two n, proj_surjective n (ZMod 2)⟩
+  MulEquiv.ofBijective (proj n (ZMod 2)) ⟨Quasithin.G11.P4GL.proj_inj n, proj_surjective n (ZMod 2)⟩
 
 theorem center_projectiveSL_zmod_two (n : ℕ) :
     Subgroup.center (projectiveSL n (ZMod 2)) = ⊥ := by
   have h := Subgroup.map_center_eq (projEquiv n)
   have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
     rw [← scalars_eq_center]
-    exact scalars_zmod_two n
+    exact Quasithin.G11.P4GL.scalars_trivial n
   rw [hc, Subgroup.map_bot] at h
   exact h.symm
 
@@ -144,7 +128,7 @@ theorem map_proj_flagStabilizer_pair (a b : ℕ) :
     ext g
     rw [mem_flagStabilizer, Subgroup.mem_inf]
     simp
-  rw [h, Subgroup.map_inf _ _ _ (proj_injective_zmod_two n)]
+  rw [h, Subgroup.map_inf _ _ _ (Quasithin.G11.P4GL.proj_inj n)]
   rfl
 
 theorem coordImage_zmod_two (σ : ZMod 2 ≃+* ZMod 2) (W : Submodule (ZMod 2) (Fin n → ZMod 2)) :
@@ -160,7 +144,7 @@ theorem invariant_of_projUnitriangular_le {W : Submodule (ZMod 2) (Fin n → ZMo
       (u : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v ∈ W := by
   intro u hu v hv
   obtain ⟨s, hs, hsu⟩ := h (Subgroup.mem_map_of_mem _ hu)
-  have hsu' : s = u := proj_injective_zmod_two n hsu
+  have hsu' : s = u := Quasithin.G11.P4GL.proj_inj n hsu
   rw [hsu'] at hs
   have h2 := mem_stabilizer.1 hs
   have h3 : (u : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v ∈
@@ -173,11 +157,6 @@ theorem projStabilizer_eq_of_projUnitriangular_le {W : Submodule (ZMod 2) (Fin n
   obtain ⟨m, hm, hW⟩ := eq_flagSpace_of_invariant (invariant_of_projUnitriangular_le h)
   have hfin : finrank (ZMod 2) W = m := by rw [hW, finrank_flagSpace hm]
   rw [hfin, ← hW]
-
-theorem map_toMonoidHom_mul {G : Type*} [Group G] (α β : MulAut G) (H : Subgroup G) :
-    H.map (α * β).toMonoidHom = (H.map β.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 theorem automorphism_flag_dichotomy (hn : 3 ≤ n) (α : MulAut (projectiveSL n (ZMod 2)))
     (hα : (projUnitriangular n (ZMod 2)).map α.toMonoidHom = projUnitriangular n (ZMod 2)) :
@@ -222,7 +201,7 @@ theorem automorphism_flag_dichotomy (hn : 3 ≤ n) (α : MulAut (projectiveSL n 
     have hmap : ∀ P : Subgroup (projectiveSL n (ZMod 2)), P.map α.toMonoidHom =
         (P.map (fieldAut n (ZMod 2) σ).toMonoidHom).map (conjAut n (ZMod 2) A).toMonoidHom := by
       intro P
-      rw [hα', map_toMonoidHom_mul]
+      rw [hα', map_mulAut_mul]
     intro d hd
     have h1 : (projStabilizer (flagSpace n (ZMod 2) d)).map α.toMonoidHom =
         projStabilizer ((flagSpace n (ZMod 2) d).map
@@ -236,7 +215,7 @@ theorem automorphism_flag_dichotomy (hn : 3 ≤ n) (α : MulAut (projectiveSL n 
         ((P.map (dualAut n (ZMod 2)).toMonoidHom).map
           (fieldAut n (ZMod 2) σ).toMonoidHom).map (conjAut n (ZMod 2) A).toMonoidHom := by
       intro P
-      rw [hα', map_toMonoidHom_mul, map_toMonoidHom_mul]
+      rw [hα', map_mulAut_mul, map_mulAut_mul]
     intro d hd
     have h1 : (projStabilizer (flagSpace n (ZMod 2) d)).map α.toMonoidHom =
         projStabilizer ((dotOrth (flagSpace n (ZMod 2) d)).map
@@ -268,7 +247,7 @@ theorem not_normal_pair {a b : ℕ} (ha : a ≤ n) (hb : b ≤ n) (ha1 : 1 ≤ a
   intro hN
   rw [← map_proj_flagStabilizer_pair] at hN
   have h := hN.comap (proj n (ZMod 2))
-  rw [Subgroup.comap_map_eq_self_of_injective (proj_injective_zmod_two n)] at h
+  rw [Subgroup.comap_map_eq_self_of_injective (Quasithin.G11.P4GL.proj_inj n)] at h
   refine not_normal_flagStabilizer (K := ZMod 2) (I := {a, b}) ?_ (Set.mem_insert a {b}) ha1 han h
   intro i hi
   rcases hi with rfl | hi

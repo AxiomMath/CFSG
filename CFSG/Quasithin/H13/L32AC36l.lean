@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.LRed5Quot
 public import CFSG.Quasithin.H13.L32AC36g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,18 +13,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
 
 attribute [local instance] commGroupOfFact
-
-theorem exists_pow_mul_eq {Γ : Type*} [Group Γ] {L : Subgroup Γ} {l s : Γ} (hl : l ∈ L)
-    (hs : s ∈ Subgroup.normalizer (L : Set Γ)) (n : ℕ) : ∃ l' ∈ L, (l * s) ^ n = l' * s ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have hs' : s ^ n ∈ Subgroup.normalizer (L : Set Γ) := Subgroup.pow_mem _ hs n
-    refine ⟨l' * (s ^ n * l * (s ^ n)⁻¹),
-      L.mul_mem hl' ((Subgroup.mem_normalizer_iff.mp hs' l).mp hl), ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 theorem centralizer_inf_le {Γ : Type} [Group Γ] [Finite Γ] {X L S : Subgroup Γ}
     (hLX : L ≤ X) (hXN : X ≤ Subgroup.normalizer (L : Set Γ)) (hX : X = L ⊔ S)
@@ -52,11 +43,11 @@ theorem centralizer_inf_le {Γ : Type} [Group Γ] [Finite Γ] {X L S : Subgroup 
   have hpow : ∀ c ∈ C, ∃ e : ℕ, c ^ 2 ^ e ∈ L := by
     intro c hc
     have hn : (L.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hLX).mpr hXN
-    obtain ⟨l, hl, s, hs, rfl⟩ := LRed5.exists_mul_of_mem_sup_of_le_normalizer hn hLX hSX
+    obtain ⟨l, hl, s, hs, rfl⟩ := s16t3_exists_mul_of_mem_sup hn hLX hSX
       (show c ∈ L ⊔ S by rw [← hX]; exact hCX hc)
     obtain ⟨e, he⟩ := hS2 ⟨s, hs⟩
     have he' : s ^ 2 ^ e = 1 := congrArg Subtype.val he
-    obtain ⟨l', hl', h'⟩ := exists_pow_mul_eq hl (hXN (hSX hs)) (2 ^ e)
+    obtain ⟨l', hl', h'⟩ := mul_pow_mem_of_normalizes hl (hXN (hSX hs)) (2 ^ e)
     exact ⟨e, by rw [h', he', mul_one]; exact hl'⟩
   set D := L.subgroupOf C with hD
   have hDc : D ≤ Subgroup.center ↥C := by
@@ -84,7 +75,7 @@ theorem centralizer_inf_le {Γ : Type} [Group Γ] [Finite Γ] {X L S : Subgroup 
   obtain P : Sylow 2 ↥C := Classical.arbitrary _
   have hPn : (P : Subgroup ↥C).Normal := inferInstance
   have hPle : (P : Subgroup ↥C).map C.subtype ≤ pCoreOf 2 C :=
-    le_pCoreOf 2 (Subgroup.map_subtype_le _) (by rwa [map_subtype_subgroupOf'])
+    le_pCoreOf 2 (Subgroup.map_subtype_le _) (by rwa [map_subtype_subgroupOf_eq])
       (P.isPGroup.map _)
   have hCO : pCoreOf 2 C ≤ pCoreOf 2 X :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 C).trans hCX)

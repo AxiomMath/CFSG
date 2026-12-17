@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTCJDivOrth
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
 public import CFSG.ClassicalGroups.Orthogonal.Simple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -151,7 +153,7 @@ theorem omegaPlusNoB2der_recipe
   have hna : ∃ x y : LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m)), x * y ≠ y * x :=
     a1o_exists_noncomm_of_component hJ.2.2
   have hcenter : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have ha3 : a ^ 3 = 1 := a1o_pow_three_eq_one hcenter hφ3
   have hJopen : CFSG.Open.IsComponentOf J (fixSubgroup (MulAut.conj a)) :=
     (CFSG.Assembly.isComponentOf_iff_open).mp (by
@@ -183,7 +185,7 @@ theorem omegaMinusNoB2der_recipe
   have hna : ∃ x y : LargeEvenProj (LargeEvenOmega (LargeEvenQMinus m b c)), x * y ≠ y * x :=
     a1o_exists_noncomm_of_component hJ.2.2
   have hcenter : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus m b c))) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have ha3 : a ^ 3 = 1 := a1o_pow_three_eq_one hcenter hφ3
   have hJopen : CFSG.Open.IsComponentOf J (fixSubgroup (MulAut.conj a)) :=
     (CFSG.Assembly.isComponentOf_iff_open).mp (by

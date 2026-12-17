@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22o
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,38 +19,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem uc22p22vg_layer_eq_rankThreeLayer_top (X : Type) [Group X] :
-    CFSG.layer X = rankThreeLayer (⊤ : Subgroup X) := by
-  rw [CFSG.layer.eq_sSup]
-  unfold rankThreeLayer
-  congr 1
-  ext L
-  exact CFSG.isComponent_iff_open L
-
-private theorem uc22p22vg_rankThreeLayer_eq_self {A : Type} [Group A] {L : Subgroup A}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : rankThreeLayer L = L :=
-  le_antisymm (sSup_le fun _ hK => hK.1) (le_sSup ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hq⟩)
-
-private theorem uc22p22vg_not_isPGroup {A : Type} [Group A] [Finite A] (hq : CFSG.Open.IsQuasisimple A) {p : ℕ}
-    [Fact p.Prime] : ¬ IsPGroup p A := by
-  intro hp
-  have : Group.IsPerfect A := ⟨hq.1⟩
-  have : Nontrivial A := CFSG.ComponentClassification.Quasisimple.nontrivial hq
-  exact Group.IsPerfect.not_isNilpotent A hp.isNilpotent
-
-private theorem uc22p22vg_isPerfect_map {A B : Type} [Group A] [Group B] {K : Subgroup A} (hK : ⁅K, K⁆ = K)
-    (f : A →* B) : Group.IsPerfect ↥(K.map f) := by
-  refine ⟨Subgroup.map_injective (K.map f).subtype_injective ?_⟩
-  have htop : (⊤ : Subgroup ↥(K.map f)).map (K.map f).subtype = K.map f := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [commutator_def, Subgroup.map_commutator, htop, ← Subgroup.map_commutator, hK]
-
-omit [Finite G] in
-private theorem uc22p22vg_commutator_subgroupOf {Y K : Subgroup G} (hKY : K ≤ Y) (hK : ⁅K, K⁆ = K) :
-    ⁅K.subgroupOf Y, K.subgroupOf Y⁆ = K.subgroupOf Y := by
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hKY, hK]
 
 theorem uc22p22vg_exists_calC_onto {Y : Subgroup G} {Lb : Type} [Group Lb] [Finite Lb]
     (hLb : CFSG.Open.IsQuasisimple Lb) (g : ↥Y →* Lb) (hg : Function.Surjective g)
@@ -62,7 +31,7 @@ theorem uc22p22vg_exists_calC_onto {Y : Subgroup G} {Lb : Type} [Group Lb] [Fini
     intro hPt
     have h2 : IsPGroup 2 ↥P := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)).map g
     rw [hPt] at h2
-    exact uc22p22vg_not_isPGroup hLb (h2.of_equiv Subgroup.topEquiv)
+    exact P22w.not_isPGroup_of_quasisimple hLb (h2.of_equiv Subgroup.topEquiv)
   by_contra hno
   push Not at hno
   have hker : CFSG.pCore 2 ↥Y ≤ ((QuotientGroup.mk' P).comp g).ker := by
@@ -75,7 +44,7 @@ theorem uc22p22vg_exists_calC_onto {Y : Subgroup G} {Lb : Type} [Group Lb] [Fini
     obtain ⟨K, hK, hKC⟩ := uc22p21c_exists_calC_of_component Y hC
     have hKY : K ≤ Y := hK.1.le
     have : Group.IsPerfect ↥((K.subgroupOf Y).map g) :=
-      uc22p22vg_isPerfect_map (uc22p22vg_commutator_subgroupOf hKY hK.2.1) g
+      uc22p22vg_isPerfect_map (commutator_subgroupOf_eq_of_commutator_eq hKY hK.2.1) g
     have hsubn : CFSG.Open.IsSubnormal ((K.subgroupOf Y).map g) ⊤ :=
       CFSG.Open.IsSubnormal.of_mathlib (hK.1.subgroupOf.map hg)
     rcases CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top hLb _ hsubn with
@@ -137,7 +106,7 @@ theorem uc22p22vg_exists_calC_image (D : Data G) {V : Subgroup G}
       (CFSG.Open.IsSubnormal.comap (QuotientGroup.mk' ((F11.CTilde D.M ⊥ V).subgroupOf D.M)) hL'sub)
     rwa [Subgroup.comap_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
   obtain ⟨Y, hY, -⟩ := h119 V hH Xp hCX hXpM
-    (by rw [hbarXp]; exact uc22p22vg_rankThreeLayer_eq_self hL'q)
+    (by rw [hbarXp]; exact P22w.rankThreeLayer_eq_self hL'q)
   obtain ⟨hYX, -, hO2E, hXY, -, hYbar⟩ := hY
   have hYM : Y ≤ D.M := hYX.trans hXpM
   have hYsub : CFSG.Open.IsSubnormal Y Xp :=
@@ -149,7 +118,7 @@ theorem uc22p22vg_exists_calC_image (D : Data G) {V : Subgroup G}
     rw [← hbarXp, ← hYbar, hf, MonoidHom.range_comp, Subgroup.inclusion_range]
     rfl
   have hlayer : CFSG.layer (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊤ := by
-    rw [uc22p22vg_layer_eq_rankThreeLayer_top]
+    rw [P22y.layer_eq_rankThreeLayer_top]
     set L := rankThreeLayer (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y))
     have h1 : (L.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))).map Y.subtype =
         (⊤ : Subgroup ↥Y).map Y.subtype := by

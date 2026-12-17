@@ -3,6 +3,11 @@ module
 public import Certificates.Kernel.SporSch.PairHS.HS2272Facts
 public import CFSG.Sporadic.SmallOddCore.HSCheckInputs
 public import CFSG.Sporadic.SmallOddCore.TableFacts
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
 
 public section
 
@@ -24,14 +29,6 @@ theorem oddL_mem {bs : List Nat} {L : Nat → Nat → Nat} :
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact oddL_mem h2 e he
-
-theorem fact_eq {n p k m : Nat} (hp : p.Prime) (hn : n = p ^ k * m) (hm : ¬ p ∣ m) :
-    n.factorization p = k := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 section HS
 
@@ -61,7 +58,7 @@ theorem oddCore_rec {ri : Nat} (hri : ri < 4) {row : ClassRow}
     set Y := wordVal (gC ri) (e.2.1.getD 0 [])
     refine ⟨zpowers Y, zpowers_le.2 (wordVal_mem hg _), ?_, fun y hy hy1 => ?_⟩
     · rw [Nat.card_zpowers, hord, hep, hfac, hlen, pow_one]
-    · exact ⟨Y, hw, mem_zpowers_of_prime (hord ▸ hep ▸ hp) hy hy1⟩
+    · exact ⟨Y, hw, CFSG.mem_zpowers_of_prime (hord ▸ hep ▸ hp) hy hy1⟩
   · obtain ⟨he3, o1, o2, hc, hnz, w1, w2, w3, w4⟩ := oddE_nine hKR hL hi hg hE hlen
     have hlen2 : e.2.1.length = 2 := by
       have h' := hE
@@ -91,12 +88,6 @@ theorem oddCore_rec {ri : Nat} (hri : ri < 4) {row : ClassRow}
       · exact w2
       · exact w3
       · exact w4
-
-theorem permOK_T {k : Nat} (hk : k < 43) : permOK 3850 (hsCentTbl k) = true := by
-  obtain ⟨h1, h2⟩ := invEqK_sound (allN_spec hc_perms k hk)
-  unfold CFSG.Sporadic.SmallOddCore.permOK
-  rw [hsCentTbl_eq hk, h1]
-  exact h2
 
 theorem rec_all {ri : Nat} (hri : ri < 4) {row : ClassRow}
     (hrep : row.rep = hsCentTbl (rt ri)) (hout : row.outer = decide (2 ≤ ri))
@@ -176,9 +167,9 @@ theorem R_cover {t : Equiv.Perm (Fin 3850)} (ht : t ∈ hsR) (ht2 : orderOf t = 
     ∃ r < 4, ∃ g ∈ hsP, t = g * T (rt r) * g⁻¹ := by
   have hS : Nat.card hsS = 2 ^ (Nat.card hsR).factorization 2 := by
     rw [card_S, card_R, show (88704000 : Nat) = 2 ^ 10 * 86625 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      CFSG.factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
-  obtain ⟨x, hx, hxs⟩ := exists_conj_mem_of_card S_le_R hS ht ht2
+  obtain ⟨x, hx, hxs⟩ := CFSG.exists_conj_mem_of_le S_le_R hS ht ht2
   have hs2 : orderOf (x⁻¹ * t * x) = 2 := by
     have := MulEquiv.orderOf_eq (MulAut.conj x⁻¹) t
     rw [MulAut.conj_apply, inv_inv] at this
@@ -228,11 +219,6 @@ theorem strong_mem {j : Nat} (hj : j < 8) : PHSCheck.g j ∈ hsP := by
 
 theorem stab_parts : stabF 0 = true ∧ stabX = true := (bAnd_iff _ _).1 stab
 
-theorem bIf_else {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
-
 theorem stabF_spec {x : Nat} (h : stabF x = true) :
     ∀ j < 6, pg 12 (mask 12) (PHSC.S (j + 2)) x = x := by
   intro j hj
@@ -262,7 +248,7 @@ theorem hs_stab_facts : ∀ x : Fin 3850, x ≠ 0 → ∃ s ∈ hsP, s 0 = 0 ∧
   have h3 : bIf(Nat.beq x.val 0, true, bIf(stabF x.val, false, true)) = true :=
     allN_spec h2 x.val x.2
   have h4 : stabF x.val = false := by
-    have h5 := bIf_else h3 hx0
+    have h5 := CFSG.bIf_f h3 hx0
     cases e : stabF x.val
     · rfl
     · rw [e] at h5
@@ -291,8 +277,8 @@ theorem rep_a_ok : (permOK 3850 (hsCentTbl 5) &&
     rw [PHSCheck.arr_eq 0 (by norm_num)]
   have hr : CFSG.Sporadic.Th.Rep 3850 hsPGTbls[0]! (hsGen 0) := by
     rw [show hsPGTbls[0]! = hsStrongArrs[0]!.map UInt32.ofNat by simp [hsPGTbls]]
-    exact rep_arrayMap_ofNat (by norm_num) (rep_hsStrongPerm (by norm_num))
-  rw [tblEq_iff_eq (rep_tp hp) hr]
+    exact CFSG.EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_hsStrongPerm (by norm_num))
+  rw [Tbl.tblEq_iff_eq (rep_tp hp) hr]
   exact hT
 
 theorem wd_facts : ∃ x ∈ hsP ⊓ centralizer ({tp 3850 (hsCentTbl 34)} : Set (Equiv.Perm (Fin 3850))),
@@ -330,7 +316,7 @@ theorem primes_of {ri : Nat} {fs : List (Nat × Nat)} (hfs : ∀ f ∈ fs, f.1.P
       (cnto ri).factorization p = e.2.1.length := by
   intro p hp hp2 hdvd
   rw [hc] at hdvd
-  obtain ⟨f, hf, rfl⟩ := eq_of_prime_dvd_prod hp fs hfs hdvd
+  obtain ⟨f, hf, rfl⟩ := CFSG.eq_of_prime_dvd_prod hp fs hfs hdvd
   exact hod f hf hp2
 
 theorem od_entry {ri : Nat} (p k : Nat) (h : (p, k) ∈ (HSD.od.getD ri []).map

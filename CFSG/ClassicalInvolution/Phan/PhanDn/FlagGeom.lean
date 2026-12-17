@@ -135,3 +135,25 @@ theorem coe_flagChamber (E : QuadExt F K σ) (i : Fin (m + 1)) :
   rfl
 
 end CFSG.ClassicalInvolution.PhanDn
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanDn.D4Q2
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {σ : K ≃+* K}
+
+omit [Finite K] [CharP K 2] in
+public theorem d4v_flagGraph_pt_pt {P Q : FlagVert σ 3}
+    (hP : Module.finrank K P.1 = 1) (hQ : Module.finrank K Q.1 = 1) :
+    ¬ (flagGraph σ 3).Adj P Q := by
+  rintro (h | h | ⟨h4, -⟩)
+  · exfalso
+    have hlt := Submodule.finrank_lt_finrank_of_lt h
+    rw [hP, hQ] at hlt
+    omega
+  · exfalso
+    have hlt := Submodule.finrank_lt_finrank_of_lt h
+    rw [hP, hQ] at hlt
+    omega
+  · omega
+
+end CFSG.ClassicalInvolution.PhanDn.D4Q2

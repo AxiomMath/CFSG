@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec14.Ronan148DTwoON
 import CFSG.RankThree.PartTwo.Sec15.Gagen155W315PBasic
 import CFSG.CGT.PushingUpLit.Glue.SixSixteenRel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem le_normalizer_of_cover_of_perfect {c : G} {K D X : Subgroup G}
   by_contra hne
   set Dg : Subgroup G := D.map (MulAut.conj g).toMonoidHom with hDg
   have hKg : K.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 c :=
-    Sec6.map_conj_mem_thetaComponentsAt hgC hK
+    Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hgC hK
   have hcomm : ⁅K, K.map (MulAut.conj g).toMonoidHom⁆ ≤
       inSubgroup (aschbacherSolvableCore 3) C :=
     Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hKg (Ne.symm hne)
@@ -96,7 +97,7 @@ theorem le_normalizer_of_cover_of_perfect {c : G} {K D X : Subgroup G}
       _ = ⊤ := by
           rw [hDcov, Subgroup.map_top_of_surjective _ (MulAut.conj _).surjective]
   have hJmap : (J.subgroupOf X).map π = ⊤ := by
-    rw [hJ, ← CFSG.CGT.PushingUpLit.Glue.subgroupOf_commutator_eq hDX hDgX,
+    rw [hJ, ← subgroupOf_commutator_eq hDX hDgX,
       Subgroup.map_commutator, hDcov, hDgmap, ← commutator_def]
     exact hperf.commutator_eq_top
   have hJC : J ≤ C := hJθ.trans (Subgroup.map_subtype_le _)
@@ -136,7 +137,7 @@ theorem ResCtx.le_normalizer_of_cover (h : ResCtx A c L M X B b d Lb p P e) {K :
     (hDcov : (D.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) = ⊤) :
     X ⊓ Subgroup.centralizer ({e} : Set G) ≤ Subgroup.normalizer (K : Set G) := by
   have hXq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
-    isQuasisimple_theta_of_mem_thetaComponentsIn h.ctx.mem_comp
+    Sec18.quasisimple_of_mem_thetaComponentsIn h.ctx.mem_comp
   exact le_normalizer_of_cover_of_perfect hK hDX hDK hDcov hXq.1
     (CFSG.LocalCores.isQuasisimple_nontrivial hXq)
 
@@ -148,18 +149,6 @@ theorem ResCtx.A_le_normalizer
   exact Ronan148D.mem_normalizer_of_normalizes_lB h.sec15R.toSec14Std h.hyp h.config hK hBK
     (h.le_centralizer_A ha)
     (Subgroup.mem_normalizer_iff_map_conj_eq.mp (h.A_le_normalizer_lB ha))
-
-theorem theta_le_pPrimeCoreOf {e : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3 e) :
-    inSubgroup (aschbacherSolvableCore 3) K ≤
-      pPrimeCoreOf 3 (Subgroup.centralizer ({e} : Set G)) := by
-  set C := Subgroup.centralizer ({e} : Set G) with hC
-  obtain ⟨L, hL, rfl⟩ := hK
-  have hLsub : CFSG.Open.IsSubnormal L (⊤ : Subgroup ↥C) :=
-    CFSG.Open.IsSubnormal.of_mathlib hL.2.1
-  have hsub : CFSG.Open.IsSubnormal (L.map C.subtype) C := by
-    have h := hLsub.map C.subtype
-    rwa [Subgroup.map_top, Subgroup.range_subtype] at h
-  exact Proof155P.inSubgroup_theta_le_pPrimeCoreOf hsub
 
 theorem pCoreOf_le_theta_of_eq_sup {K T : Subgroup G} (hTK : T ≤ K)
     (hK : K = T ⊔ inSubgroup (aschbacherSolvableCore 3) K) :

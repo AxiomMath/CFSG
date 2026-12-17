@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5L47
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +42,7 @@ theorem pow_sub_one_conj_mul_inv_mem [Finite G] {p : ℕ} [Fact p.Prime] {V H : 
     g ^ (p - 1) * x * (g ^ (p - 1))⁻¹ * x⁻¹ ∈ H := by
   have hp := (Fact.out : p.Prime)
   have hgH' : ∀ h ∈ H, g * h * g⁻¹ ∈ H := fun h hh => (Subgroup.mem_normalizer_iff.mp hgH h).mp hh
-  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hV hxV (hHV hb)
+  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hV hxV (hHV hb)
   have hcV : g * x * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hgV x).mp hxV
   obtain ⟨b, hb, j, hc⟩ := exists_mem_mul_pow_of_mem_sup hxB (hVeq ▸ hcV)
   have hiter : ∀ n : ℕ, ∃ b' ∈ H, g ^ n * x * (g ^ n)⁻¹ = b' * x ^ (j ^ n) := by
@@ -48,7 +53,7 @@ theorem pow_sub_one_conj_mul_inv_mem [Finite G] {p : ℕ} [Fact p.Prime] {V H : 
       obtain ⟨b', hb', h'⟩ := ih
       refine ⟨(g * b' * g⁻¹) * b ^ (j ^ n), H.mul_mem (hgH' b' hb') (H.pow_mem hb _), ?_⟩
       have hcomm : Commute b (x ^ j) :=
-        mul_comm_of_isElemAbelian hV (hHV hb) (V.pow_mem hxV j)
+        Open.IsElemAbelian.comm hV (hHV hb) (V.pow_mem hxV j)
       calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by
               rw [pow_succ', mul_inv_rev]; simp only [mul_assoc]
         _ = (g * b' * g⁻¹) * (g * x * g⁻¹) ^ (j ^ n) := by
@@ -59,7 +64,7 @@ theorem pow_sub_one_conj_mul_inv_mem [Finite G] {p : ℕ} [Fact p.Prime] {V H : 
   have hj : (j : ZMod p) ≠ 0 := by
     intro hj0
     have hxj : x ^ j = 1 := by
-      rw [pow_eq_pow_mod_of_pow_eq_one hxp,
+      rw [pow_mod_of hxp,
         Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff j p).mp hj0), pow_zero]
     rw [hxj, mul_one] at hc
     exact hxH ((Subgroup.mem_normalizer_iff.mp hgH x).mpr (hc ▸ hb))
@@ -68,7 +73,7 @@ theorem pow_sub_one_conj_mul_inv_mem [Finite G] {p : ℕ} [Fact p.Prime] {V H : 
     have hz : ((j ^ (p - 1) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
       push_cast
       exact ZMod.pow_card_sub_one_eq_one hj
-    rw [pow_eq_pow_mod_of_pow_eq_one hxp, (ZMod.natCast_eq_natCast_iff' _ _ _).mp hz,
+    rw [pow_mod_of hxp, (ZMod.natCast_eq_natCast_iff' _ _ _).mp hz,
       Nat.mod_eq_of_lt hp.one_lt, pow_one]
   rw [h', hjmod, mul_inv_cancel_right]
   exact hb'
@@ -77,13 +82,13 @@ theorem conj_mul_inv_mem_of_conj_gen_mem [Finite G] {p : ℕ} {V H : Subgroup G}
     (hV : IsElemAbelian p V) (hHV : H ≤ V) (hxV : x ∈ V) (hVeq : V = H ⊔ Subgroup.zpowers x)
     (hgH : g ∈ Subgroup.normalizer (H : Set G)) (hgx : g * x * g⁻¹ * x⁻¹ ∈ H) :
     ∀ v ∈ V, g * v * g⁻¹ * v⁻¹ ∈ H := by
-  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hV hxV (hHV hb)
+  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hV hxV (hHV hb)
   intro v hv
   obtain ⟨b, hb, i, rfl⟩ := exists_mem_mul_pow_of_mem_sup hxB (hVeq ▸ hv)
   set e := g * x * g⁻¹ * x⁻¹ with hedef
   have e1 : g * x * g⁻¹ = e * x := by rw [hedef, inv_mul_cancel_right]
   have hex : Commute e x := (hxB e hgx).symm
-  have hbe : Commute b (e ^ i) := mul_comm_of_isElemAbelian hV (hHV hb) (V.pow_mem (hHV hgx) i)
+  have hbe : Commute b (e ^ i) := Open.IsElemAbelian.comm hV (hHV hb) (V.pow_mem (hHV hgx) i)
   have e2 : g * (b * x ^ i) * g⁻¹ * (b * x ^ i)⁻¹ = (g * b * g⁻¹) * e ^ i * b⁻¹ := by
     calc g * (b * x ^ i) * g⁻¹ * (b * x ^ i)⁻¹
         = (g * b * g⁻¹) * (g * x ^ i * g⁻¹) * (x ^ i)⁻¹ * b⁻¹ := by group
@@ -117,15 +122,6 @@ theorem pow_prime_mem_centralizer_of_triv {p : ℕ} {V H : Subgroup G} {h : G}
   rw [hHp t ht, one_mul] at h1
   calc v * h ^ p = (h ^ p * v * (h ^ p)⁻¹) * h ^ p := by rw [h1]
     _ = h ^ p * v := by group
-
-theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {g : G} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (hm : g ^ m ∈ K) (hn : g ^ n ∈ K) : g ∈ K := by
-  have hb := Nat.gcd_eq_gcd_ab m n
-  rw [hmn.gcd_eq_one, Nat.cast_one] at hb
-  have e : g = (g ^ m) ^ (Nat.gcdA m n) * (g ^ n) ^ (Nat.gcdB m n) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← hb, zpow_one]
-  rw [e]
-  exact K.mul_mem (K.zpow_mem hm _) (K.zpow_mem hn _)
 
 end General
 
@@ -232,7 +228,7 @@ theorem ggOpAutTrivial_of_omega (h43 : GGL43Input) {p : ℕ} {B Bs : Subgroup G}
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     have hxc : ∀ c ∈ Bs ⊓ Subgroup.centralizer (Q₀ : Set G), x * c = c * x :=
-      fun c hc => mul_comm_of_isElemAbelian hBs hxBs hc.1
+      fun c hc => Open.IsElemAbelian.comm hBs hxBs hc.1
     obtain ⟨c, hc, j, hbc⟩ := exists_mem_mul_pow_of_mem_sup hxc (hL43₀.2 ▸ hb.1)
     have hcB₁ : c ∈ B₁ := ⟨hc.1, Subgroup.centralizer_le hXQ₀ hc.2⟩
     have hxj : x ^ j = 1 := by
@@ -259,10 +255,10 @@ theorem ggOpAutTrivial_of_omega (h43 : GGL43Input) {p : ℕ} {B Bs : Subgroup G}
       refine Nat.Coprime.pow_right a ?_
       rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hp]
       exact Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt hp.one_lt) (Nat.sub_lt hp.pos one_pos)
-    exact mem_of_pow_mem_of_coprime hcop (hQ₀C h1) ha
+    exact mem_of_pow_mem_of_pow_mem hcop (hQ₀C h1) ha
   intro q hq
   obtain ⟨c, hc, hcq⟩ := exists_mul_mem_normalizer_of_maxPSubgroup
-    (ggNormalizer_le_normalizer_centralizer B₁ (hQM hq)) hU.2.1 hU.1 hU.2.2.1
+    (normalizer_le_centralizer_normalizer B₁ (hQM hq)) hU.2.1 hU.1 hU.2.2.1
   have h := hQY _ (Q.mul_mem (hCQ hc) hq) (hNUY hcq)
   simpa using (Subgroup.centralizer (B₁ : Set G)).mul_mem (Subgroup.inv_mem _ hc) h
 

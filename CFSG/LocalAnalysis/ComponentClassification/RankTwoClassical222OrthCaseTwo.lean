@@ -33,7 +33,9 @@ theorem noPairOrbit_orth_two (Q : QuadraticForm K (ι → K)) (q : (ι → K) �
     refine Matrix.ext_iff_mulVec.mpr fun v => ?_
     have h1 : ((M : Matrix ι ι K) - 1) *ᵥ v ∈
         LinearMap.range ((M : Matrix ι ι K) - 1).mulVecLin := ⟨v, rfl⟩
-    rw [Submodule.finrank_eq_zero.mp h] at h1
+    have h0 : finrank K (LinearMap.range ((M : Matrix ι ι K) - 1).mulVecLin) = 0 := by
+      rw [Matrix.finrank_range_mulVecLin]; exact h
+    rw [Submodule.finrank_eq_zero.mp h0] at h1
     rw [(Submodule.mem_bot K).mp h1, zero_mulVec]
   by_cases h2 : commRank M = 2
   · exact noPairOrbit_rankTwo_orth_two Q q hq hQ hT hK hι hZ hp2 hpM hM2 h2
@@ -54,7 +56,7 @@ theorem orthCaseIITwo : OrthCaseIITwo := by
   obtain ⟨ℓ, hℓ⟩ := D.exists_hasRank hZ hconf.mem_t ht2
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, -⟩ := hℓ
     have hK2 : Nat.card K = 2 := by
       have h2 : 2 ^ m = 2 := hq
@@ -63,7 +65,7 @@ theorem orthCaseIITwo : OrthCaseIITwo := by
       (nondegenerate_polarBilin_quadPlus n K) (exists_totallySingular_quadPlus (by omega) K) hK2
       (by simp only [Fintype.card_sum, Fintype.card_fin]; omega) hZ ht2 hM hM2
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hM, hM2, -⟩ := hℓ
     have hK2 : Nat.card K = 2 := by
       have h2 : 2 ^ m = 2 := hq

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347B
 public import CFSG.Quasithin.H13.U3S1348A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +14,6 @@ open Subgroup Equiv CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.H13.A6 CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem eq_one_of_two_pow_of_cube {M : Type*} [Group M] {y : M} {k : ℕ} (h2 : y ^ 2 ^ k = 1)
-    (h3 : y ^ 3 = 1) : y = 1 := by
-  have hco : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have h1 : orderOf y ∣ 1 := by
-    rw [← hco.gcd_eq_one]
-    exact Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h1)
-
-omit [Finite G] in
-theorem eq_one_of_mem_of_cube {P : Subgroup G} (hP : IsPGroup 2 P) {y : G} (hy : y ∈ P)
-    (h3 : y ^ 3 = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  exact eq_one_of_two_pow_of_cube (by simpa using congrArg Subtype.val hk) h3
 
 theorem s1347_reduced (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     (hH₀ : InH T (H₁ ⊔ H₂)) : IsTwoReducedIn (H₁ ⊔ H₂) (v0Of T H₁ H₂) :=
@@ -54,12 +43,12 @@ theorem s1347_eq_one_of_cube (S : A6.Setting134 G T L V) {H₁ H₂ H : Subgroup
   have hHN : H ≤ normalizer ((oTwoRes H ⊓ centralizer (v0Of T H₁ H₂ : Set G) :
       Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_inf_of (le_normalizer_oTwoRes H hg)
-      (mem_normalizer_centralizer_of_mem (hN (hH hg)))
-  have hyT : y ∉ T := fun hyT => hy1 (eq_one_of_mem_of_cube S.h13.sylow.1 hyT hy3)
+      (mem_normalizer_centralizer_of_mem_normalizer (hN (hH hg)))
+  have hyT : y ∉ T := fun hyT => hy1 (eq_one_of_pow_three S.h13.sylow.1 hyT hy3)
   have hTN : T ⊔ (oTwoRes H ⊓ centralizer (v0Of T H₁ H₂ : Set G)) = H := by
     rcases eq_or_eq_of_relIndex_three h3 le_sup_left
       (sup_le hTH (inf_le_left.trans (oTwoRes_le H))) with e | e
-    · exact absurd (e ▸ mem_sup_right hy) hyT
+    · exact absurd (e ▸ Subgroup.mem_sup_right hy) hyT
     · exact e
   have hK : oTwoRes H ≤ oTwoRes H ⊓ centralizer (v0Of T H₁ H₂ : Set G) := by
     refine oTwoRes_le_of_le_sup ?_ S.h13.sylow.1 (hTH.trans hHN)
@@ -107,8 +96,8 @@ theorem s1347_T_inf_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ : Subgrou
     T ⊓ centralizer (v0Of T H₁ H₂ : Set G) = pCoreOf 2 (H₁ ⊔ H₂) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hred := s1347_reduced S hH₀
-  refine le_antisymm ?_ (le_inf (pCoreOf_two_le_of_isSylowTwoOf
-    (A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1)) (pCoreOf_le_centralizer_of_reduced' hred))
+  refine le_antisymm ?_ (le_inf (F53Push.pCoreOf_le_of_sylow
+    (A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1)) (pCoreOf_le_centralizer_of_reduced hred))
   have key : ∀ {H : Subgroup G}, H ≤ H₁ ⊔ H₂ → T ≤ H → T.relIndex H = 3 →
       H ≤ normalizer ((T ⊓ centralizer (v0Of T H₁ H₂ : Set G) : Subgroup G) : Set G) := by
     intro H hH hTH h3
@@ -123,10 +112,10 @@ theorem s1347_T_inf_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ : Subgrou
         (by rwa [pow_one])
     have hHN : H ≤ normalizer ((H ⊓ centralizer (v0Of T H₁ H₂ : Set G) : Subgroup G) :
         Set G) := fun g hg => mem_normalizer_inf_of (le_normalizer hg)
-      (mem_normalizer_centralizer_of_mem (hred.2.1 (hH hg)))
+      (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 (hH hg)))
     have hle : H ⊓ centralizer (v0Of T H₁ H₂ : Set G) ≤ T :=
       (le_pCoreOf_of_le_normalizer inf_le_left hHN hp).trans
-        (pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow hTH))
+        (F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow hTH))
     have e : H ⊓ centralizer (v0Of T H₁ H₂ : Set G) =
         T ⊓ centralizer (v0Of T H₁ H₂ : Set G) :=
       le_antisymm (le_inf hle inf_le_right) (inf_le_inf_right _ hTH)

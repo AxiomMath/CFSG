@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionFrob
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionFixedB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,17 +50,11 @@ theorem sixFF_ff8_aux_conj_closure {g : G} {T : Set G} (hT : ∀ x ∈ T, g * x 
     ∀ x ∈ Subgroup.closure T, g * x * g⁻¹ ∈ Subgroup.closure T := by
   exact sixFF_ff3a_conj_closure fun x hx => Subgroup.subset_closure (hT x hx)
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem sixFF_ff8_aux_hvt {v₀ : G} (hvc : v₀ ∈ centralizer ({t} : Set G)) :
-    v₀ * t * v₀⁻¹ = t := by
-  have hct : t * v₀ = v₀ * t := Subgroup.mem_centralizer_iff.mp hvc t (Set.mem_singleton t)
-  rw [← hct, mul_inv_cancel_right]
-
 omit [IsSimpleGroup G] in
 theorem sixFF_ff8_aux_mem_normalizer_zpowers_sup {v₀ : G} (hvt : v₀ * t * v₀⁻¹ = t)
     {X : Subgroup G} (hX : ∀ x ∈ X, v₀ * x * v₀⁻¹ ∈ X) :
     v₀ ∈ normalizer ((zpowers t ⊔ X : Subgroup G) : Set G) := by
-  apply RootAxisTwoCore.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro q hq
   have hZ : ∀ x ∈ zpowers t, v₀ * x * v₀⁻¹ ∈ zpowers t := by
     have hle : zpowers t ≤ (zpowers t).comap (MulAut.conj v₀).toMonoidHom := by
@@ -68,7 +64,7 @@ theorem sixFF_ff8_aux_mem_normalizer_zpowers_sup {v₀ : G} (hvt : v₀ * t * v�
       exact Subgroup.mem_zpowers t
     intro x hx
     exact hle hx
-  exact RootAxisTwoCore.conj_mem_sup hZ hX hq
+  exact conj_mem_sup_of_forall hZ hX hq
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem sixFF_ff8_aux_conj_U {m : ℕ} {v₀ : G}
@@ -139,7 +135,7 @@ theorem sixFF_ff8_aux_conj_Kc {m : ℕ} {v₀ : G}
     (hvt : v₀ * t * v₀⁻¹ = t) (k : Axis)
     (hF : ∀ x ∈ F φ t, v₀ * x * v₀⁻¹ ∈ F φ t) :
     ∀ x ∈ Kc φ t k, v₀ * x * v₀⁻¹ ∈ Kc φ t k := fun _x hx =>
-  RootAxisTwoCore.conj_mem_sup (sixFF_ff8_aux_conj_A hv k)
+  conj_mem_sup_of_forall (sixFF_ff8_aux_conj_A hv k)
     (sixFF_ff8_aux_conj_FD hv hvt k hF) hx
 
 omit [CharP K 2] [Finite K] in
@@ -187,15 +183,15 @@ theorem sixFF_ff8_aux_conj_P1 {m : ℕ} {v₀ : G}
     (hv : ∀ l : L, ((φ.symm ((frobAut K ^ m) (φ l)) : L) : G) = v₀ * l * v₀⁻¹)
     (hvt : v₀ * t * v₀⁻¹ = t) (i : Axis) : ∀ x ∈ P₁ φ t i, v₀ * x * v₀⁻¹ ∈ P₁ φ t i := fun _x hx =>
   FullCenter.conj_mem_pCore_map
-    (RootAxisTwoCore.mem_normalizer_of_conj_le (sixFF_ff8_aux_conj_D hv hvt i)) hx
+    (mem_normalizer_of_forall (sixFF_ff8_aux_conj_D hv hvt i)) hx
 
 omit [IsSimpleGroup G] in
 theorem sixFF_ff8_aux_mem_En {m : ℕ} {v₀ : G}
     (hv : ∀ l : L, ((φ.symm ((frobAut K ^ m) (φ l)) : L) : G) = v₀ * l * v₀⁻¹)
     (hvt : v₀ * t * v₀⁻¹ = t) (k : Axis) : v₀ ∈ En φ t k :=
   Subgroup.mem_inf.mpr
-    ⟨RootAxisTwoCore.mem_normalizer_of_conj_le (sixFF_ff8_aux_conj_E hv hvt k),
-      RootAxisTwoCore.mem_normalizer_of_conj_le
+    ⟨mem_normalizer_of_forall (sixFF_ff8_aux_conj_E hv hvt k),
+      mem_normalizer_of_forall
         (sixFF_ff8_aux_conj_Kc hv hvt k (sixFF_ff8_aux_conj_F hv hvt))⟩
 
 omit [IsSimpleGroup G] in
@@ -216,21 +212,21 @@ omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff8_aux_conj_Mhat {v₀ : G} {a b : Axis} (hw : v₀ * w φ b * v₀⁻¹ = w φ b)
     (hM : ∀ x ∈ Mc φ t a, v₀ * x * v₀⁻¹ ∈ Mc φ t a) :
     ∀ x ∈ Mhat φ t a b, v₀ * x * v₀⁻¹ ∈ Mhat φ t a b := fun _x hx =>
-  RootAxisTwoCore.conj_mem_sup hM (sixFF_ff8_aux_conj_Mw hw hM) hx
+  conj_mem_sup_of_forall hM (sixFF_ff8_aux_conj_Mw hw hM) hx
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff8_aux_conj_Dstar {v₀ : G} {a : Axis}
     (hMh : ∀ x ∈ Mhat φ t a a, v₀ * x * v₀⁻¹ ∈ Mhat φ t a a)
     (hK : ∀ x ∈ Kc φ t a.swap, v₀ * x * v₀⁻¹ ∈ Kc φ t a.swap) :
     ∀ x ∈ Dstar φ t a, v₀ * x * v₀⁻¹ ∈ Dstar φ t a := fun _x hx =>
-  RootAxisTwoCore.conj_mem_sup hMh hK hx
+  conj_mem_sup_of_forall hMh hK hx
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff8_aux_conj_S {v₀ : G} {a : Axis}
     (h1 : ∀ x ∈ Mhat φ t a Axis.one, v₀ * x * v₀⁻¹ ∈ Mhat φ t a Axis.one)
     (h2 : ∀ x ∈ Mhat φ t a Axis.two, v₀ * x * v₀⁻¹ ∈ Mhat φ t a Axis.two) :
     ∀ x ∈ S φ t a, v₀ * x * v₀⁻¹ ∈ S φ t a := fun _x hx =>
-  RootAxisTwoCore.conj_mem_sup h1 h2 hx
+  conj_mem_sup_of_forall h1 h2 hx
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem sixFF_ff8_aux_conj_bot (v₀ : G) :
@@ -247,16 +243,16 @@ theorem sixFF_ff8_aux_normal {m : ℕ} {v₀ : G}
   have hMc := sixFF_ff8_aux_conj_Mc (sixFF_ff8_aux_conj_P0 hv hvt i) (sixFF_ff8_aux_conj_J0 hv)
   intro k
   fin_cases k
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le (sixFF_ff8_aux_conj_bot v₀)
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le (sixFF_ff8_aux_conj_U hv i)
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le (sixFF_ff8_aux_conj_FD hv hvt i.swap hF)
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le hMc
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le
+  · exact mem_normalizer_of_forall (sixFF_ff8_aux_conj_bot v₀)
+  · exact mem_normalizer_of_forall (sixFF_ff8_aux_conj_U hv i)
+  · exact mem_normalizer_of_forall (sixFF_ff8_aux_conj_FD hv hvt i.swap hF)
+  · exact mem_normalizer_of_forall hMc
+  · exact mem_normalizer_of_forall
       (sixFF_ff8_aux_conj_Mhat (sixFF_ff8_aux_w_conj hv i) hMc)
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le
+  · exact mem_normalizer_of_forall
       (sixFF_ff8_aux_conj_Dstar (sixFF_ff8_aux_conj_Mhat (sixFF_ff8_aux_w_conj hv i) hMc)
         (sixFF_ff8_aux_conj_Kc hv hvt i.swap hF))
-  · exact RootAxisTwoCore.mem_normalizer_of_conj_le
+  · exact mem_normalizer_of_forall
       (sixFF_ff8_aux_conj_S (sixFF_ff8_aux_conj_Mhat (sixFF_ff8_aux_w_conj hv Axis.one) hMc)
         (sixFF_ff8_aux_conj_Mhat (sixFF_ff8_aux_w_conj hv Axis.two) hMc))
 
@@ -266,7 +262,7 @@ theorem sixFF_ff8 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
     FF8Concl n φ t i := by
   intro v₀ hv2 hvt hσ hn
   have hnorm : ∀ k : Fin 7, v₀ ∈ normalizer (ffSeries φ t i k : Set G) :=
-    sixFF_ff8_aux_normal hσ (sixFF_ff8_aux_hvt hvt)
+    sixFF_ff8_aux_normal hσ (t_conj_of_mem_C hvt)
   exact ⟨hnorm, sixFF_ff8b hS hH hE hK f7 v₀ hv2 hvt hσ hn hnorm⟩
 
 end Steps

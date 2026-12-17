@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelInput
 public import CFSG.LocalAnalysis.StandardType.GGFinModelPi
 public import CFSG.LocalAnalysis.StandardType.GGFinModelEps
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.StandardType.LieKnownR2.ExcPos
 open CFSG.Assembly CFSG.Open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-
-private theorem lk0xttorb_permCongr_one {R N : ℕ} (h : R = N) :
-    (finCongr h).permCongr (1 : Equiv.Perm (Fin R)) = (1 : Equiv.Perm (Fin N)) := by
-  subst h
-  rfl
-
-private theorem lk0xttorb_permLattice_one {τ : Tag} (u : Fin τ.rank → ℤ) :
-    permLattice (1 : Equiv.Perm (Fin τ.rank)) u = u :=
-  rfl
-
-private theorem lk0xttorb_permLattice_permCongr_one {τ : Tag} {R : ℕ}
-    (h : R = τ.rank) (u : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) u = u := by
-  rw [lk0xttorb_permCongr_one h, lk0xttorb_permLattice_one]
 
 private theorem lk0xttorb_permCongr_apply_eq (f : ℕ)
     (h : (ggU (absTag .twistedE6) 6 f).D.rank = (langTag .twistedE6).rank)
@@ -52,12 +39,6 @@ private theorem lk0xttorb_isRoot_ggGraphLat {v : Fin (langTag .twistedE6).rank �
     IsRoot (langTag .twistedE6) (ggGraphLat .twistedE6 v) :=
   IsRoot.permLattice (TwistTag.cartan_perm .E6) hv
 
-private theorem lk0xttorb_ggGraphLat_invol (u : Fin (langTag .twistedE6).rank → ℤ) :
-    ggGraphLat .twistedE6 (ggGraphLat .twistedE6 u) = u := by
-  show permLattice (TwistTag.perm .E6) (permLattice (TwistTag.perm .E6) u) = u
-  ext j
-  fin_cases j <;> rfl
-
 theorem twE6_orbitLength_clause {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hreg : p ∣ 2 ^ f - 1 ∨ p ∣ 2 ^ f + 1) (ht : GGExcFive .twistedE6)
     {w : WeylGroup (langTag .twistedE6)} (hw : GGWeylLaw .twistedE6 p f ht w)
@@ -76,7 +57,7 @@ theorem twE6_orbitLength_clause {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       intro γ hγ
       rw [hρ γ hγ]
       have h := hw γ
-      rw [he, hpi, lk0xttorb_permLattice_permCongr_one (rank_eq_langTag f ht),
+      rw [he, hpi, GGFinModel.permLattice_permCongr_one_aux (rank_eq_langTag f ht),
         neg_one_smul] at h
       exact h
     have hstable : ρ '' componentRoots χ i = componentRoots χ i := by
@@ -119,7 +100,7 @@ theorem twE6_orbitLength_clause {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hfix : ∀ v : Fin (langTag .twistedE6).rank → ℤ, w • v = v := by
       intro v
       have h2 : ggGraphLat .twistedE6 (ggGraphLat .twistedE6 v) = v :=
-        lk0xttorb_ggGraphLat_invol v
+        lk0xttb_ggGraph_invol v
       rw [← h2, hw' (ggGraphLat .twistedE6 v)]
     have hw1 : w = 1 :=
       FaithfulSMul.eq_of_smul_eq_smul (fun v => by rw [hfix v, one_smul])
@@ -133,7 +114,7 @@ theorem twE6_orbitLength_clause {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         lk0xttorb_isRoot_ggGraphLat hroot
       change ρ (ρ γ) = γ
       rw [hρfix γ hroot, hρfix (ggGraphLat .twistedE6 γ) hroot',
-        lk0xttorb_ggGraphLat_invol γ]
+        lk0xttb_ggGraph_invol γ]
     have h2mem : (2 : ℕ) ∈
         {s : ℕ | 0 < s ∧ ρ^[s] '' componentRoots χ i = componentRoots χ i} := by
       refine ⟨by norm_num, ?_⟩

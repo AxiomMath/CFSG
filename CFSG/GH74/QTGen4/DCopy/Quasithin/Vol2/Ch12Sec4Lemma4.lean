@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4L5Fus
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4L5Off
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,13 +38,13 @@ theorem lemma12_4_4_of_F4
 
   have hr : Nat.card ↥V ≤ Nat.card (autOn (CFSG.conjugate V g') V) *
       Nat.card (fixV (autOn (CFSG.conjugate V g') V)) := by
-    have h1 := card_autOn_eq_relIndex hAN
+    have h1 := AutOn.card_autOn_eq_relIndex hAN
     have h2 := Subgroup.relIndex_mul_card
       (CFSG.conjugate V g' ⊓ Subgroup.centralizer (V : Set G)) (CFSG.conjugate V g')
     rw [show CFSG.conjugate V g' ⊓ Subgroup.centralizer (V : Set G) ⊓ CFSG.conjugate V g' =
         CFSG.conjugate V g' ⊓ Subgroup.centralizer (V : Set G) from inf_eq_left.2 inf_le_left,
-      ← h1, card_conjugate_eq] at h2
-    rw [fixV_autOn_eq hAN, card_subgroupOf_eq_card_inf, ← h2]
+      ← h1, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h2
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hAN, uc22p22w_card_subgroupOf, ← h2]
     exact Nat.mul_le_mul_left _ hg'c
 
   have hz := hf.mem_commutator_of_le_T_F4 h1222 h3228 h12210 h1229 hpre h42 hcx h5 hg'T

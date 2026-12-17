@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN17Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,9 +38,6 @@ theorem mem_of_cube_of_index_two {G N : Subgroup Ω} (hidx : (N.subgroupOf G).in
   rw [this]
   exact N.inv_mem hzz
 
-theorem orderOf_conj_eq (g x : Ω) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc] : SemiconjBy g x (g * x * g⁻¹))).symm
-
 theorem centerTrivial_of_simple {G : Subgroup Ω} (hs : IsSimpleGroup ↥G)
     (hna : ∃ a b : ↥G, a * b ≠ b * a) : CenterTrivial G := by
   intro a haG hac
@@ -54,8 +54,8 @@ theorem centerTrivial_of_simple {G : Subgroup Ω} (hs : IsSimpleGroup ↥G)
 theorem goodFactor_of_simple [Finite Ω] {H P G : Subgroup Ω} (hs : IsSimpleGroup ↥G)
     (hn : ¬ (Nat.card ↥G).Prime) : GoodFactor H P G ⊥ ∧ CenterTrivial G := by
   have hq : CFSG.IsQuasisimple ↥G := comp_quasisimple_of_simple hs hn
-  have hperf : ⁅G, G⁆ = G := comp_perfect_of_isQuasisimple hq
-  have hna : ∃ a b : ↥G, a * b ≠ b * a := InternalSec.exists_noncomm_of_isQuasisimple hq
+  have hperf : ⁅G, G⁆ = G := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
+  have hna : ∃ a b : ↥G, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   refine ⟨⟨bot_le, ?_, Or.inl rfl, ?_⟩, centerTrivial_of_simple hs hna⟩
   · exact (le_perfectCore_of_perfect le_rfl hperf).trans (le_sup_of_le_left le_sup_left)
   · intro Q hQ
@@ -192,7 +192,7 @@ theorem goodFactor_of_small [Finite Ω] {H P G : Subgroup Ω} (hP : IsSylowTwoOf
           rw [this]
           exact Subgroup.mem_zpowers τ
         have hxG : x ∈ G := hGn h hh τ hτG
-        have hxo : orderOf x = 2 := by rw [hx, orderOf_conj_eq, hτ2]
+        have hxo : orderOf x = 2 := by rw [hx, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hτ2]
         have hxZ : x ∉ Z := by
           intro hxZ
           have hx3 := hZZ x hxZ

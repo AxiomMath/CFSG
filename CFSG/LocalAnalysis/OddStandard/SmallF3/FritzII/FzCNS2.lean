@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRTr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15F
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ACorA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,11 +33,11 @@ theorem fzc_ns_fpf_Q1 {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
     exact Subgroup.mem_inf.mpr ⟨hdQ, hdcent⟩
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hdt
   rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · rw [zpow_mul, zpow_two, S4A.t_mul_self p.hyp, one_zpow]
+  · rw [zpow_mul, zpow_two, S4B.p12a_hyp_t_sq p.hyp, one_zpow]
   · exfalso
     apply ht
     have hodd : t ^ (2 * m + 1 : ℤ) = t := by
-      rw [zpow_add_one, zpow_mul, zpow_two, S4A.t_mul_self p.hyp, one_zpow, one_mul]
+      rw [zpow_add_one, zpow_mul, zpow_two, S4B.p12a_hyp_t_sq p.hyp, one_zpow, one_mul]
     rw [hodd] at hdQ₁
     exact hdQ₁
 
@@ -61,7 +62,7 @@ theorem fzc_ns_relIndex_M1 {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
         (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
     exact le_bot_iff.mp (h1.trans (S4A.q14_inf_K_Q p).le)
   have hge : 2 ^ 9 ≤ Nat.card ↥(l41Q1 t x₁ x₂ rho ⊔ zpowers lam) := by
-    have hmul := S4A.m11_card_mul_le_sup hinf
+    have hmul := sa_card_mul_le_sup hinf
     rw [hcard, Nat.card_zpowers, p.toCtx0.wreath.ord_lam] at hmul
     norm_num at hmul ⊢
     exact hmul
@@ -111,7 +112,7 @@ theorem fzc_ns2_of
   have htV : t ∈ l41V1 t x₁ x₂ rho lam :=
     Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   obtain ⟨x, hx⟩ := fzr_transfer (fzr_nonabelian_of_wreath h.ctx.wreath) ⟨hV1p, hV1⟩ hMV hidx
-    htV (S4A.t_mul_self h.ctx.hyp)
+    htV (S4B.p12a_hyp_t_sq h.ctx.hyp)
   exact hK x⁻¹ (by rwa [inv_inv])
 
 section Closing

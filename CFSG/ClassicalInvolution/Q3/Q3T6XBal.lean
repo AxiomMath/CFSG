@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6XSw
 public import CFSG.ClassicalInvolution.Q3.Q3T6BTrivEx
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSym
+import CFSG.Shared.ClassicalInvolution.Q3.Q3T6BTwinP
 
 public section
 
@@ -45,7 +46,7 @@ theorem bal368_abs {K J : Subgroup X} {z t : X} (hJ : Mem3 J t) (htex : ExAt t)
   have hKC : K ≤ Subgroup.centralizer ({z} : Set X) := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzK k hk)
   have hsub' : IsSubnormal K (K ⊔ A) :=
-    isSubnormal_of_le_of_le hsub (sup_le hKC hAC) le_sup_left
+    isSubnormal_of_le_of_le' hsub (sup_le hKC hAC) le_sup_left
   have hM : ∀ m ∈ K ⊔ A, ∃ k ∈ K, ∃ a ∈ A, m = k * a := by
     intro m hm
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K A hKA] at hm
@@ -123,31 +124,6 @@ end Abs
 section Lift
 
 variable {F : Type} [Group F] [Finite F]
-
-theorem comm_mem_oddCoreOf_Cz_of_piz {z a b : F} (ha : a ∈ Cz z) (hb : b ∈ Cz z)
-    (h : piz z ⟨a, ha⟩ * piz z ⟨b, hb⟩ = piz z ⟨b, hb⟩ * piz z ⟨a, ha⟩) :
-    ⁅a, b⁆ ∈ oddCoreOf (Cz z) := by
-  have hc : ⁅a, b⁆ ∈ Cz z := by
-    rw [commutatorElement_def]
-    exact (Cz z).mul_mem ((Cz z).mul_mem ((Cz z).mul_mem ha hb) ((Cz z).inv_mem ha))
-      ((Cz z).inv_mem hb)
-  refine (mem_oddCoreOf_Cz_iff z).mpr ⟨hc, ?_⟩
-  have e : (⟨⁅a, b⁆, hc⟩ : ↥(Cz z)) = ⁅(⟨a, ha⟩ : ↥(Cz z)), ⟨b, hb⟩⁆ := rfl
-  rw [e, map_commutatorElement]
-  exact commutatorElement_eq_one_iff_mul_comm.mpr h
-
-theorem comm_mem_oddCoreOf_of_imgz {J : Subgroup F} {t : F} (hJ : Mem3 J t) {a b : F}
-    (ha : a ∈ Cz t) (hb : b ∈ J)
-    (h : ⁅piz t ⟨a, ha⟩, piz t ⟨b, hJ.le_centralizer hb⟩⁆ ∈ oddCoreOf (imgz t J)) :
-    ⁅a, b⁆ ∈ oddCoreOf J := by
-  have hOJ : oddCoreOf (imgz t J) = ⊥ := Mem3.oddCoreOf_eq_bot (Mem3.imgz hJ) (exAt_zb t)
-  rw [hOJ, Subgroup.mem_bot] at h
-  have h1 := comm_mem_oddCoreOf_Cz_of_piz ha (hJ.le_centralizer hb)
-    (commutatorElement_eq_one_iff_mul_comm.mp h)
-  have h2 : oddCoreOf J = oddCoreOf (Cz t) :=
-    Uniform.oddCoreIn_eq_of_intrinsic hJ.member (hJ.intrinsic solvableType_three)
-  rw [h2]
-  exact h1
 
 end Lift
 
@@ -268,7 +244,7 @@ theorem bal368_all (F : Type) [Group F] [Finite F] : Q3T6B.Bal368 F := by
   refine bal368_abs (X := Qz t) (K := imgz t (Kf t K)) (J := imgz t J) (z := piz t ⟨z, hz⟩)
     (t := zb t) (Mem3.imgz hJ) (exAt_zb t) hzb2 (piz_ne_one_of_orderOf_eq_two t hz hzord)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · exact AscHypOmega.mem_normalizer_of_conjSub_eq
+  · exact Asc77.ih8_mem_normalizer_of_conjSub_eq
       ((conjSub_eq_iff_imgz t hJt hOJ ⟨z, hz⟩).mp (conjSub_eq_of_mem_normalizer hzJ))
   · intro h
     apply hnt

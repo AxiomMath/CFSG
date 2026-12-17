@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinNoQ16E4Sound
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallCore
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,29 +67,6 @@ theorem noQ16_of_not_dvd_card {G : Type*} [Group G] [Finite G] (h : ¬ 16 ∣ Na
     _ = Nat.card H := hk.symm
     _ ∣ Nat.card G := Subgroup.card_subgroup_dvd_card H
 
-theorem conj_injective_of_center_eq_bot {F : Type*} [Group F] (hZ : Subgroup.center F = ⊥) :
-    Function.Injective (MulAut.conj : F →* MulAut F) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center F := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut F => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = (g * x * g⁻¹) * g := by rw [this]
-      _ = g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem center_eq_bot_of_simple {F : Type*} [Group F] [IsSimpleGroup F]
-    (h : ∃ a b : F, a * b ≠ b * a) : Subgroup.center F = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h' | h'
-  · exact h'
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center F := h' ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem noQ16_mulAut_of_odd_outer {F : Type} [Group F] (hZ : Subgroup.center F = ⊥)
     (hodd : Odd (Nat.card (Outer F))) (h : NoQ16 F) : NoQ16 (MulAut F) := by
   intro x y hxy
@@ -116,7 +94,7 @@ theorem noQ16_mulAut_of_odd_outer {F : Type} [Group F] (hZ : Subgroup.center F =
       _ = 1 := by rw [hx8, one_pow]
   obtain ⟨a, rfl⟩ := hinner x hx8
   obtain ⟨b, rfl⟩ := hinner y hy8
-  exact h a b (Q16Pair.of_map MulAut.conj (conj_injective_of_center_eq_bot hZ)
+  exact h a b (Q16Pair.of_map MulAut.conj (conj_injective_of_center_bot hZ)
     ⟨hx4, hx8, hy2, hyx⟩)
 
 theorem noQ16_mulAut_of_equiv {F G : Type*} [Group F] [Group G] (e : F ≃* G)
@@ -127,7 +105,7 @@ theorem noQ16_mulAut_of_bijective_conj {F : Type*} [Group F] [Finite F]
     (hZ : Subgroup.center F = ⊥) (hsurj : ∀ φ : MulAut F, ∃ g : F, φ = MulAut.conj g)
     (hc : ¬ 16 ∣ Nat.card F) : NoQ16 (MulAut F) := by
   have hb : Function.Bijective (MulAut.conj : F →* MulAut F) :=
-    ⟨conj_injective_of_center_eq_bot hZ, fun φ => by
+    ⟨conj_injective_of_center_bot hZ, fun φ => by
       obtain ⟨g, hg⟩ := hsurj φ
       exact ⟨g, hg.symm⟩⟩
   exact NoQ16.of_injective (MulEquiv.ofBijective (MulAut.conj : F →* MulAut F) hb).symm.toMonoidHom

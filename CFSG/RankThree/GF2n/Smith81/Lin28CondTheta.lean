@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Lin28CondRest
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -251,7 +252,7 @@ theorem theta_dichotomy_comm (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z 
   have hxn₁ := hN₁ hxL
   have hxn₂ := hN₂ hxL
   obtain ⟨R⟩ := exists_restModel hc hS hn
-  have S := OddSetup.of_linSetup hc hS (p31_of hb hc hS hn)
+  have S := OddSetup.of_linSetup hc hS (p31_modules hb hc hS hn)
   obtain ⟨a, ha, b, hb', rfl, haZ, hbZ⟩ := R.exists_split hx hxn₁ hxn₂ hq hqZ
   by_cases ha1 : ⁅a, x⁆ = 1
   · have hb1 : ⁅b, x⁆ ≠ 1 := by
@@ -267,20 +268,6 @@ theorem theta_dichotomy_comm (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z 
         _ = x * (a * b) := by group
     exact theta_surj_of_root R.symm S.symm hs hx hb' hbZ hb1
   · exact theta_surj_of_root R S hs hx ha haZ ha1
-
-omit [Finite G] in
-theorem comm_eq_iff_conj {p z : G} (hxZ : ∀ z ∈ Z, x * z * x⁻¹ = z) (hz : z ∈ Z) :
-    ⁅p, x⁆ = z ↔ p * x * p⁻¹ = x * z := by
-  have h1 : x * z = z * x := mul_inv_eq_iff_eq_mul.mp (hxZ z hz)
-  rw [h1]
-  constructor
-  · intro h
-    rw [← h]
-    simp only [commutatorElement_def]
-    group
-  · intro h
-    rw [commutatorElement_def, h]
-    group
 
 theorem sit_theta_dichotomy (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) (hs : Sit M Q Z X x) :

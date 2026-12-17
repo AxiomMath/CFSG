@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.Shapes
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatBorelIrr.OmegaMinusFourL2
 import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -57,8 +56,6 @@ import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.FFC4Res

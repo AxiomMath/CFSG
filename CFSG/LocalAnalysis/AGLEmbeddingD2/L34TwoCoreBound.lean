@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaPU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.E9TwoGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M A H R : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_twoCore (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := by
-  have hn : ((pCoreOf 2 H).subgroupOf H).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  exact Subgroup.le_normalizer_of_normal_subgroupOf
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H)
 
 theorem D2Escape.exists_mem_normalizer_conj_eq_of_l34
     {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M A H R : Subgroup G}

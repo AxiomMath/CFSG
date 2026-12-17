@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Pair
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -183,15 +184,6 @@ theorem isQuaternionSub_or_isSemidihedral_of_cyclic_index_two {S : Subgroup G} {
               (Subgroup.inv_mem _ (Subgroup.subset_closure (by simp)))
       rw [this, hclos]
 
-theorem conjSub_eq_of_card_eq_two_mul {S R : Subgroup G} (hRS : R ≤ S)
-    (hidx : Nat.card S = 2 * Nat.card R) {s : G} (hs : s ∈ S) : conjSub s R = R := by
-  have hle : conjSub s R ≤ R := by
-    intro x hx
-    rw [mem_conjSub_iff] at hx
-    have := conj_mem_of_card_eq_two_mul hRS hidx hs hx
-    simpa [mul_assoc] using this
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub])
-
 theorem sq_mem_cyclic {S R Y : Subgroup G} {z y₀ : G} {m : ℕ} (hR : IsQuatSub R)
     (hz : IsUniqueInvolution R z) (hRS : R ≤ S) (hidx : Nat.card S = 2 * Nat.card R)
     (hYR : Y ≤ R) (hYc : IsCyclic ↥Y) (hYcard : Nat.card R = 2 * Nat.card Y)
@@ -257,7 +249,7 @@ theorem l3_12 {S R : Subgroup G} {z : G} (hS2 : IsPGroup 2 ↥S) (hRS : R ≤ S)
     IsQuaternionSub S ∨ IsSemidihedral S := by
   open ThreeTwelve in
   obtain ⟨Y, hYR, hYc, hYcard, hYinv⟩ := AscL62.exists_invariant_cyclic hR hz hS2
-    (fun y hy => conjSub_eq_of_card_eq_two_mul hRS hidx hy)
+    (fun y hy => T75.conjSub_eq_of_natCard_eq_two_mul hRS hidx hy)
   obtain ⟨y₀, hy₀⟩ : ∃ y₀ : G, Subgroup.zpowers y₀ = Y := by
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥Y)
     refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun x hx => ?_⟩
@@ -266,7 +258,7 @@ theorem l3_12 {S R : Subgroup G} {z : G} (hS2 : IsPGroup 2 ↥S) (hRS : R ≤ S)
   have hy₀Y : y₀ ∈ Y := hy₀ ▸ Subgroup.mem_zpowers y₀
   have hY4 : 4 ≤ Nat.card Y := AscL62.four_le_natCard_of_index_two hR hYcard
   have hycard : Nat.card Y = orderOf y₀ := by rw [← hy₀, Nat.card_zpowers]
-  obtain ⟨m, hm'⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup hS2 (hRS (hYR hy₀Y))
+  obtain ⟨m, hm'⟩ := orderOf_eq_two_pow_of_isPGroup hS2 (hRS (hYR hy₀Y))
   have hm : 2 ≤ m := by
     by_contra hlt
     have : 2 ^ m ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -293,7 +285,7 @@ theorem l3_12 {S R : Subgroup G} {z : G} (hS2 : IsPGroup 2 ↥S) (hRS : R ≤ S)
   have hord2 : orderOf (g * g) = 2 ^ m := by rw [← he]; exact orderOf_zpow_odd hm' heodd
   have hgg2 : g ^ 2 = g * g := pow_two g
   have hgo : orderOf g = 2 ^ (m + 1) := by
-    obtain ⟨j, hj⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup hS2 hgS
+    obtain ⟨j, hj⟩ := orderOf_eq_two_pow_of_isPGroup hS2 hgS
     have hj0 : j ≠ 0 := by
       rintro rfl
       have h1 : orderOf g = 1 := by simpa using hj

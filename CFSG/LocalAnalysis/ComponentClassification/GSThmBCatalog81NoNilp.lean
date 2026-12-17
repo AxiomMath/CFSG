@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerH
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Aut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,35 +46,17 @@ theorem not_hasNormalPComplement {G : Type*} [Group G] [Finite G] {F X : Subgrou
   have h2 : 2 ∣ Nat.card N := (hcard ▸ heven).trans (Subgroup.card_dvd_of_le hX'N)
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hcop h2
 
-theorem map_perfect {G G' : Type*} [Group G] [Group G'] (φ : G →* G') {X : Subgroup G}
-    (hX : ⁅X, X⁆ = X) : ⁅X.map φ, X.map φ⁆ = X.map φ := by
-  rw [← Subgroup.map_commutator, hX]
-
-theorem commutator_self {G : Type*} [Group G] {L : Subgroup G} (hL : Group.IsPerfect L) :
-    ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 open CatFactsSp4 Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag
 
 variable {K : Type} [Field K]
-
-theorem four_dvd_sq_sub_one {k : ℕ} (hk : Odd k) : 4 ∣ k ^ 2 - 1 := by
-  obtain ⟨r, hr⟩ := hk
-  refine ⟨r ^ 2 + r, ?_⟩
-  rw [hr]
-  have : (2 * r + 1) ^ 2 = 4 * (r ^ 2 + r) + 1 := by ring
-  omega
 
 theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finite K]
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hs : IsSimpleGroup (StatedProj (StatedSp 2 K)))
     (α : MulAut (StatedProj (StatedSp 2 K))) (hα2 : α * α = 1) :
     ∃ X : Subgroup (StatedProj (StatedSp 2 K)), X ≤ fixOf α ∧ ⁅X, X⁆ = X ∧ 2 ∣ Nat.card X := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hchar : ringChar K ≠ 2 := by
     intro h
@@ -96,7 +81,7 @@ theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
   by_cases hα1 : α = 1
   ·
     subst hα1
-    refine ⟨E1 K, by rw [fixOf_one]; exact le_top, commutator_self (isQuasisimple_E1 h2 h4).1, ?_⟩
+    refine ⟨E1 K, by rw [fixOf_one]; exact le_top, RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (isQuasisimple_E1 h2 h4).1, ?_⟩
     exact even_iff_two_dvd.mp (even_card_of_mem u1_mem_E1
       (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, hlin, hfield⟩ :=
@@ -131,12 +116,12 @@ theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
       rcases hg with h | h <;> rw [hφu, h] at hcomm
       ·
         refine hmove φ _ hcomm (E1 K) (by rw [fixOf_conj]; exact E1_le_centralizer_u1 h2)
-          (commutator_self (isQuasisimple_E1 h2 h4).1) ?_
+          (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (isQuasisimple_E1 h2 h4).1) ?_
         exact even_iff_two_dvd.mp (even_card_of_mem u1_mem_E1
           (orderOf_eq_prime (by rw [pow_two]; exact u1_mul_u1) (u1_ne_one h2)))
       ·
         exact hmove φ _ hcomm (Lsub K) (by rw [fixOf_conj]; exact Lsub_le_centralizer)
-          (commutator_self (isQuasisimple_Lsub h4).1)
+          (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (isQuasisimple_Lsub h4).1)
           (even_iff_two_dvd.mp (even_card_of_mem w0_mem_Lsub orderOf_w0))
     · push Not at hsq
       rcases eq_or_eq_neg_multiplier A hAA with hdm | hdm
@@ -149,7 +134,7 @@ theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
         have hθα : ∀ g, α (proj 2 K g) = proj 2 K (conjSp 2 K A g) := fun g => by
           rw [hα', conjAut_proj]
         have hZ : ∀ z ∈ spScalars 2 K, conjSp 2 K A z = z := fun z hz => conjSp_scalar A hz
-        refine ⟨_, map_fixOf_le _ hθα, map_perfect _ (commutator_self hQ.1), ?_⟩
+        refine ⟨_, map_fixOf_le _ hθα, map_perfect _ (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQ.1), ?_⟩
         have hNc := card_map_fixOf_mul_two h2 (conjSp 2 K A) hZ
         rw [hcard] at hNc
         have h4' : 4 ∣ ((p ^ f) ^ 2) ^ 2 - 1 :=
@@ -173,7 +158,7 @@ theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
           rw [hα']
           exact conj_inv_conjAut A (aIgsp ha) g hGL x
         have hJmem : proj 2 K (gI ha J₁SL) ∈ JI ha := ⟨_, ⟨J₁SL, rfl⟩, rfl⟩
-        exact hmove β _ hcomm (JI ha) (JI_le_fix ha) (commutator_self (isQuasisimple_JI ha h4).1)
+        exact hmove β _ hcomm (JI ha) (JI_le_fix ha) (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (isQuasisimple_JI ha h4).1)
           (even_iff_two_dvd.mp (even_card_of_mem hJmem
             (orderOf_proj_J₁SL (gI ha) (ker_proj_comp_gI ha))))
   ·
@@ -191,7 +176,7 @@ theorem exists_perfect_even {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     rw [hk, hK] at hKk
     set k := Nat.card (CatalogueBLinearTwoDescent.fixedSubfield K σ) with hkdef
     have hkodd : Odd k := (Nat.odd_mul.mp (by rw [← sq, ← hKk]; exact hK ▸ hodd)).1
-    refine ⟨_, map_fixOf_le _ hθα, map_perfect _ (commutator_self hQ.1), ?_⟩
+    refine ⟨_, map_fixOf_le _ hθα, map_perfect _ (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQ.1), ?_⟩
     have hNc := card_map_fixOf_mul_two h2 _ hZ
     rw [hcard] at hNc
     obtain ⟨m, hm⟩ := four_dvd_sq_sub_one hkodd

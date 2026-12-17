@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75N.BinTransvection
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -129,7 +130,7 @@ theorem eq_top_of_unitriangular_le_gen {m : ℕ}
     have hψg : ψ ᵥ* ((g₀⁻¹ : SpecialLinearGroup (Fin (m + 1)) F) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) = Pi.single j 1 := by
       funext k
-      have h := congrFun (congrFun (coe_mul_coe_inv g₀) j) k
+      have h := congrFun (congrFun (sl_coe_mul_inv g₀) j) k
       rw [Matrix.mul_apply] at h
       simp only [vecMul, dotProduct, hψ, h, Matrix.one_apply, Pi.single_apply]
       simp [eq_comm]
@@ -142,14 +143,14 @@ theorem eq_top_of_unitriangular_le_gen {m : ℕ}
   refine eq_top_of_transvections_gen S ?_
   intro i j hij b
   rcases lt_or_gt_of_ne hij with hlt | hgt
-  · exact hU (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular
+  · exact hU (QuasithinUnique.K1.transvection_mem_unitriangular
       hlt b)
   · by_cases hi : i = Fin.last m
     · subst hi
       exact hlow j hij b
     · have hil : i < Fin.last m := lt_of_le_of_ne (Fin.le_last i) hi
       have hjl : j ≠ Fin.last m := ne_of_lt (lt_trans hgt hil)
-      have h1 := hU (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular
+      have h1 := hU (QuasithinUnique.K1.transvection_mem_unitriangular
         (K := F) hil 1)
       have h2 := hlow j (Ne.symm hjl) b
       have h3 := SpecialLinearGroup.commutatorElement_transvection (ne_of_lt hil) (Ne.symm hjl)

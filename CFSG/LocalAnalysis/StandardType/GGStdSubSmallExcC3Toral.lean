@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC12Core
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndNode
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE8FiveFrameCentralizer
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZRootTorus
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -56,7 +58,7 @@ theorem slTwoWitness_rootSL2 [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K =
   · rw [coe_hatAut_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
       Subgroup.coe_inv, hte]
   · have h1 : HSL ζ * uSL (1 : K) = uSL 1 * HSL ζ := hρinj (by rw [map_mul, map_mul]; exact h)
-    have h2 := CFSG.LieType.Chevalley.E6GraphLevi.HSL_conj_uSL ζ (1 : K)
+    have h2 := ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt ζ (1 : K)
     rw [h1, mul_inv_cancel_right] at h2
     have h3 := congrArg (fun g : SL(2, K) => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h2
     simp only [coe_uSL] at h3
@@ -150,12 +152,12 @@ theorem slTwoAt_toral [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     have het : (e' : ModGL .E6 K) = rootTorusSL2 .E6 K β ζ := by
       rw [CFSG.LieType.SeitzGeneration.ExcHighThree.rootTorusSL2_eq_rootDiagUnit_corootPair hβr]
       refine he'x.trans (congrArg _ (funext fun j => ?_))
-      rw [SimplyLacedCover.iform_self_eq_two hτ hβr,
+      rw [TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβr,
         show 2 * iform β (Pi.single j 1) / 2 = iform β (Pi.single j 1) by omega, zetaVec_apply,
         ← zpow_natCast, ZMod.val_intCast, ← hζo, zpow_mod_orderOf]
     have hβD : ∀ A, rootSL2 .E6 K β A ∈ D' := fun A => by
       have hle : (rootSL2 .E6 K β).range ≤ rootSpan .E6 K Ψ := by
-        rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβr]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβr]
         exact sup_le (le_iSup₂ (f := fun γ (_ : γ ∈ Ψ) => rootSubgroup .E6 K γ) β hβ)
           (le_iSup₂ (f := fun γ (_ : γ ∈ Ψ) => rootSubgroup .E6 K γ) (-β) (hΨ.neg_mem β hβ))
       rw [hD'Ψ]

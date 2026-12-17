@@ -9,13 +9,10 @@ namespace CFSG.OddStandard.AltStdSec.SwapPattern
 open Subgroup Equiv Equiv.Perm
 
 private theorem card_cycleType_eq_of_support_card {α : Type*} [DecidableEq α] [Fintype α]
-    {σ : Perm α} (hσ : σ * σ = 1) {k : ℕ} (hs : σ.support.card = 2 * k) :
+    {σ : Perm α} (hσ : σ * σ = 1) {k : ℕ} (hs : σ.supportFinset.card = 2 * k) :
     Multiset.card σ.cycleType = k := by
   have h := card_support_eq_two_mul_card_cycleType hσ
   omega
-
-theorem τ₀_mul_self : τ₀ * τ₀ = 1 := by
-  decide
 
 theorem isSwap_τ₀ : τ₀.IsSwap := by
   exact ⟨8, 9, by decide, rfl⟩
@@ -72,12 +69,6 @@ theorem sign_ρ₄' : sign ρ₄' = 1 := by
   rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_mul, Equiv.Perm.sign_mul,
     Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide),
     Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide)]
-  decide
-
-theorem card_cycleType_τ₀_mul_ρ₄ : Multiset.card (τ₀ * ρ₄).cycleType = 5 :=
-  card_cycleType_eq_of_support_card (σ := τ₀ * ρ₄) (by decide) (k := 5) (by decide)
-
-theorem τ₀_mul_ρ₄_mul_self : (τ₀ * ρ₄) * (τ₀ * ρ₄) = 1 := by
   decide
 
 theorem τ₀_mul_r₂_eq : τ₀ * r₂ = τ₀ * liftS8 r₂' := by

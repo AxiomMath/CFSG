@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73E
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,11 +27,11 @@ theorem normal_range_longSL2_odd [Finite K] (hodd : Odd (Nat.card K))
   set fr := F.toFrame hij s t with hfr
   have hθ : ∀ A, spinAction (quadOdd 3 K) (ρ A) = fr.La A := spinAction_longSL2 F hij s t
   have hθ' : ∀ A, spinAction (quadOdd 3 K) (ρ' A) = fr.swap.La A := fun A => by
-    rw [hρ', spinAction_longSL2, toFrame_not]
+    rw [hρ', spinAction_longSL2, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hmapJ : ρ.range.map (spinAction (quadOdd 3 K)) = fr.La.range :=
     map_longSL2_range F hij s t
   have hmapJ' : ρ'.range.map (spinAction (quadOdd 3 K)) = fr.swap.La.range := by
-    rw [hρ', map_longSL2_range, toFrame_not]
+    rw [hρ', map_longSL2_range, LieType.SeitzGeneration.ExcHigh.toFrame_not']
   have hker2 : ∀ k ∈ (spinAction (quadOdd 3 K)).ker, k * k = 1 := fun k hk =>
     mul_self_eq_one_of_mem_ker_spinAction h2 hk
   rw [normal_subgroupOf_iff (range_longSL2_le_centralizer F hij s t)]
@@ -46,7 +49,7 @@ theorem normal_range_longSL2_odd [Finite K] (hodd : Odd (Nat.card K))
   have hfundP : IsFundamental (quadOdd 3 K) (P.map (spinAction (quadOdd 3 K))) (fr.La (-1)) := by
     have h := (IsFundamental.of_frame fr).conj hgO
     rw [hconj] at h
-    rwa [hP, map_conj_map, hmapJ]
+    rwa [hP, k330c_map_conj_map, hmapJ]
   obtain ⟨L', -, -, -, huniq⟩ := (IsFundamental.of_frame fr).exists_twin hodd
   have hmem : g * a * g⁻¹ ∈ P := ⟨a, ha, rfl⟩
   rcases huniq _ hfundP with h | h
@@ -86,7 +89,7 @@ theorem normal_spinJ_odd :
     ((spinJ₁ K).subgroupOf (centralizer {tSeven K})).Normal ∧
       ((spinJ₂ K).subgroupOf (centralizer {tSeven K})).Normal ∧
         ((spinJ₃ K).subgroupOf (centralizer {tSeven K})).Normal := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have hodd := odd_card_spin hp hp2 hK
   refine ⟨normal_range_shortSeven h2,
     normal_range_longSL2_odd hodd _ fin3_zero_ne_one true true, ?_⟩
@@ -119,7 +122,7 @@ theorem card_ker_spinMulOdd : Nat.card (spinMulOdd (odd_card_spin hp hp2 hK)).ke
     · rintro (rfl | rfl)
       · exact one_mem _
       · exact mem_zpowers _
-    · exact eq_one_or_eq_of_mem_zpowers_of_mul_self hww
+    · exact mem_zpowers_involution hww
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [hker, Nat.card_zpowers]
   exact orderOf_eq_prime (by rw [pow_two]; exact hww) hw1
@@ -141,8 +144,8 @@ theorem normal_spinE_odd : ((spinE K).subgroupOf (centralizer {tSeven K})).Norma
 
 theorem index_spinE_dvd_odd :
     ((spinE K).subgroupOf (centralizer {tSeven K})).index ∣ 2 ^ 4 := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
-  have hC := card_centralizer_tSeven_dvd (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
+  have hC := card_centralizer_tSeven_dvd (two_ne_zero_of_card_eq hp hp2 hK)
   have hE := card_spinE_odd hp hp2 hK
   have hEC := card_mul_index ((spinE K).subgroupOf (centralizer {tSeven K}))
   rw [Nat.card_congr (subgroupOfEquivOfLe (spinE_le_centralizer hp hp2 hK)).toEquiv] at hEC
@@ -155,7 +158,7 @@ theorem index_spinE_dvd_odd :
 
 theorem le_spinE_of_coprime_odd {P : Subgroup (spinGroup (quadOdd 3 K))}
     (hPC : P ≤ centralizer {tSeven K}) (hP : Nat.Coprime 2 (Nat.card P)) : P ≤ spinE K := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   exact le_of_coprime_of_index_dvd (normal_spinE_odd hp hp2 hK) (index_spinE_dvd_odd hp hp2 hK)
     hPC hP
 
@@ -185,17 +188,17 @@ theorem mul_self_eq_one_of_commute_odd {x : spinGroup (quadOdd 3 K)} (hx : x ∈
     comm_right_of_comm (commute_spinJ₁_spinJ₃ ha hc') (commute_spinJ₂_spinJ₃_odd hodd hb hc')
       (h3 c' hc')
   have ha2 : a * a = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz
+    rcases mem_zpowers_involution hzz
       (mem_zpowers_of_commute_spinJ₁_odd hodd ha hac) with rfl | rfl
     · exact mul_one 1
     · exact hzz
   have hb2 : b * b = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    rcases mem_zpowers_involution htt
       (mem_zpowers_of_commute_spinJ₂_odd hodd hb hbc) with rfl | rfl
     · exact mul_one 1
     · exact htt
   have hc2 : c * c = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt
+    rcases mem_zpowers_involution hztzt
       (h3eq ▸ mem_zpowers_of_commute_spinJ₃_odd hodd hc hcc) with rfl | rfl
     · exact mul_one 1
     · exact hztzt
@@ -207,7 +210,7 @@ theorem mul_self_eq_one_of_commute_odd {x : spinGroup (quadOdd 3 K)} (hx : x ∈
 
 theorem pPrimeCore_centralizer_tSeven_odd :
     pPrimeCore 2 ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) = ⊥ := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨l1, l2, l3⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   obtain ⟨n1, n2, n3⟩ := normal_spinJ_odd (K := K) hp hp2 hK
   obtain ⟨o1, o2, o3⟩ := pPrimeCore_spinJ_odd (K := K) hp hp2 hK

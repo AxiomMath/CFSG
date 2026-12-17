@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim79aCitedInvol
 public import CFSG.LargeExtraspecial.Timmesfeld.FStarBasic
 public import CFSG.CGT.T75H.QuatZ
 public import CFSG.CGT.T75H.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -225,27 +227,9 @@ theorem ZQ_eq (S : Setting z E F) : ZQ z = E ⊔ Subgroup.zpowers z := by
   · exact sup_le (E_le_ZQ S) (Subgroup.zpowers_le.mpr (z_mem_ZQ S))
 
 omit [Finite G] in
-theorem card_sup_of_comm {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint (disjoint_iff.mpr hinf)
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro s
-    obtain ⟨a, ha, b, hb, hs⟩ := exists_mul_of_mem_sup_of_comm hcomm s.2
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hs.symm⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-omit [Finite G] in
 theorem Q_card (S : Setting z E F) : Nat.card (Q z) = Nat.card E * Nat.card F := by
   rw [Q_eq_sup S]
-  exact card_sup_of_comm (fun a ha b hb => (S.hyp.commute a ha b hb).eq) S.hyp.inf_eq_bot
+  exact card_sup_eq_mul (fun a ha b hb => (S.hyp.commute a ha b hb).eq) S.hyp.inf_eq_bot
 
 theorem ZQ_card (S : Setting z E F) : Nat.card (ZQ z) = Nat.card E * 2 := by
   have hz2 : z ^ 2 = 1 := by
@@ -282,7 +266,7 @@ theorem ZQ_card (S : Setting z E F) : Nat.card (ZQ z) = Nat.card E * 2 := by
       simpa [hz2] using hwE
   calc
     Nat.card (ZQ z) = Nat.card (E ⊔ Subgroup.zpowers z : Subgroup G) := by rw [ZQ_eq S]
-    _ = Nat.card E * Nat.card (Subgroup.zpowers z) := card_sup_of_comm hcomm hinf
+    _ = Nat.card E * Nat.card (Subgroup.zpowers z) := card_sup_eq_mul hcomm hinf
     _ = Nat.card E * 2 := by rw [Nat.card_zpowers, S.hyp.orderOf_z]
 
 theorem sq_mem_ZQ (S : Setting z E F) {x : G} (hx : x ∈ Q z) : x ^ 2 ∈ ZQ z := by

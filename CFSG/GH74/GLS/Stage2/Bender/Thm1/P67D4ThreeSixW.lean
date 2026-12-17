@@ -15,19 +15,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 section Arithmetic
 
-theorem d4ThreeSixW_diagramMap_inv_rootVec_perm {L : Type} [Field L]
-    {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : IsRoot TwistTag.D4.tag γ) :
-    ((diagramMap TwistTag.D4 L)⁻¹ : ModGL TwistTag.D4.tag L).val
-        (rootVec TwistTag.D4.tag L (permLattice TwistTag.D4.perm γ)) =
-      rootVec TwistTag.D4.tag L γ := by
-  rw [← diagramMap_rootVec TwistTag.D4 L γ hγ]
-  have h2 : (((diagramMap TwistTag.D4 L)⁻¹ * diagramMap TwistTag.D4 L : ModGL TwistTag.D4.tag L) :
-      Module.End L (RootModule TwistTag.D4.tag L)) (rootVec TwistTag.D4.tag L γ) =
-      rootVec TwistTag.D4.tag L γ := by
-    rw [inv_mul_cancel]
-    rfl
-  exact h2
-
 theorem d4ThreeSixW_perm_symm_pow_threeSixExp {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
     TwistTag.D4.perm.symm ^ threeSixExp ε = TwistTag.D4.perm.symm := by
   have h3 : TwistTag.D4.perm.symm ^ 3 = 1 := by decide
@@ -51,7 +38,7 @@ theorem d4ThreeSixW_simple_mul_smul (z : Fin TwistTag.D4.tag.rank → ℤ) :
       twelveW *ᵥ permLattice TwistTag.D4.perm.symm z := by
   have hperm : ∀ y : Fin Tag.D4.rank → ℤ,
       permLattice trialityRho (permLattice trialityRho.symm y) = y := fun y =>
-    CFSG.RankThree.PartOne.KGD.permLattice_permLattice_symm y
+    HardMathSupport.Seitz.TrialityOdd.Inner.permLattice_D4_permLattice_symm y
   have h : ∀ y : Fin Tag.D4.rank → ℤ, (simple Tag.D4 2 * simple Tag.D4 0) • y =
       trialityC *ᵥ permLattice trialityRho.symm y := fun y => by
     rw [trialityC_eq_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, trialityP_mulVec, hperm,
@@ -97,12 +84,12 @@ theorem d4ThreeSixW_mapsRootLines_conj_diagramMap {g : ModGL TwistTag.D4.tag L}
   have h1 : ((diagramMap TwistTag.D4 L)⁻¹ : ModGL TwistTag.D4.tag L).val
       (rootVec TwistTag.D4.tag L α) =
       rootVec TwistTag.D4.tag L (permLattice TwistTag.D4.perm.symm α) := by
-    have := d4ThreeSixW_diagramMap_inv_rootVec_perm (L := L) hβ
-    rwa [CFSG.RankThree.PartOne.KGD.permLattice_permLattice_symm] at this
+    have := d4MnFL_diagramMap_inv_rootVec_perm (L := L) hβ
+    rwa [HardMathSupport.Seitz.TrialityOdd.Inner.permLattice_D4_permLattice_symm] at this
   have h2 : permLattice TwistTag.D4.perm (w • permLattice TwistTag.D4.perm.symm α) =
       weylTwist TwistTag.D4 w • α := by
     have := weylTwist_smul_permLattice TwistTag.D4 w (permLattice TwistTag.D4.perm.symm α)
-    rw [CFSG.RankThree.PartOne.KGD.permLattice_permLattice_symm] at this
+    rw [HardMathSupport.Seitz.TrialityOdd.Inner.permLattice_D4_permLattice_symm] at this
     exact this.symm
   rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, hc, map_smul,
     diagramMap_rootVec _ _ _ (IsRoot.smul hβ w), h2]
@@ -169,7 +156,7 @@ theorem d4ThreeSixW_trialityM_pow_mapsRootLines (k : ℕ) :
     · have h1 : weylTwist TwistTag.D4 w • x = permLattice TwistTag.D4.perm
           (w • permLattice TwistTag.D4.perm.symm x) := by
         have := weylTwist_smul_permLattice TwistTag.D4 w (permLattice TwistTag.D4.perm.symm x)
-        rwa [CFSG.RankThree.PartOne.KGD.permLattice_permLattice_symm] at this
+        rwa [HardMathSupport.Seitz.TrialityOdd.Inner.permLattice_D4_permLattice_symm] at this
       rw [mul_smul, h1, d4ThreeSixW_simple_mul_smul,
         CFSG.RankThree.PartOne.KGD.permLattice_symm_permLattice, hx, Matrix.mulVec_mulVec,
         pow_succ', pow_succ]

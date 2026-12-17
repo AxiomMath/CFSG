@@ -64,7 +64,7 @@ theorem sec8_flag (h34 : Stroth34Statement) (_h51 : Stroth51Statement)
   have htM : t ∈ M := hc.LB_le_M ht
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hNR : hc.CN t ≤ Rt M (LB M Q B) t := fun y hy => (Ctx.mem_CN.1 hy).1
   have hQn : ∀ a ∈ M, ∀ y ∈ Q, a * y * a⁻¹ ∈ Q := fun a ha y hy =>
@@ -105,7 +105,7 @@ theorem sec8_flag (h34 : Stroth34Statement) (_h51 : Stroth51Statement)
   set Tt : M₀.E ≃ₗ[K] M₀.E := φ tH with hTt
   have hTtπ : ∀ y ∈ Q, M₀.π (t * y * t⁻¹) = Tt (M₀.π y) := fun y hy => hφπ tH y hy
   have hTtB : ∀ e f, M₀.B (Tt e) (Tt f) = M₀.B e f := fun e f =>
-    quadModel_B_iso M₀ Tt (hφQ tH) e f
+    Smith81.LinFour.B_eq_of_Qf_eq M₀ Tt (hφQ tH) e f
   set ψ : M₀.E →ₗ[K] M₀.E := (Tt : M₀.E →ₗ[K] M₀.E) - 1 with hψ
   have hψapp : ∀ e, ψ e = Tt e - e := fun e => by simp [hψ]
   have hTt2 : ∀ e, Tt (Tt e) = e := by
@@ -232,7 +232,7 @@ theorem sec8_flag (h34 : Stroth34Statement) (_h51 : Stroth51Statement)
     (Sec8V1 M Q Z B t r) rfl rfl rfl rfl rfl rfl
   have hV₁W₁ : Sec8V1 M Q Z B t r ≤ Sec8W1 M Q Z B t r := h53c.1.trans h53c.2.1
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have h1 := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
+    have h1 := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
       (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at h1
   have hAAW1 : A ≤ AW1 := fun e he =>
@@ -246,9 +246,9 @@ theorem sec8_flag (h34 : Stroth34Statement) (_h51 : Stroth51Statement)
     rw [← hφπ ⟨ρ, hc.Rt_le_H0 t hρ⟩ u huQ]
     refine (hA₀mem _).mpr (M₀.pi_mem_img ?_ (hQn ρ (hRM hρ) u huQ))
     exact conj_mem_of_conjSubgroup_eq
-      (conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)) hu
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)) hu
   exact ⟨m, A₀, A, φ, ψ, hm2, hmSp, hmn, hA₀mem, hAmem, hAW1mem, hAWmem, hφπ, hφker,
-    fun h x y => quadModel_B_iso M₀ (φ h) (hφQ h) x y, hA₀A, hAAW1, hAW1AW, hfinA₀, hfinA,
+    fun h x y => Smith81.LinFour.B_eq_of_Qf_eq M₀ (φ h) (hφQ h) x y, hA₀A, hAAW1, hAW1AW, hfinA₀, hfinA,
     hfinAW1, hfinAW, hψrange, hkerψ, hψcomm, hRA₀, hRA, hRAW1, hRAW, hinvA₀⟩
 
 end CFSG.RankThree.GF2n.Stroth80

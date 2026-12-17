@@ -48,7 +48,7 @@ theorem secGen_of_exit_conj
   have h2 : ∀ J ∈ Φ, IsPGroup 2 ↥J := fun J hJ =>
     (members hS htrans F.hA F.hzA (hodd A F.hA z F.hzA) J hJ).1
   have hcomm : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a :=
-    TL4.commutes_of_mem_omegaNbr hS.hyp h2 F.hA hnbr
+    TwinSep.commutes_of_mem_omegaNbr hS.hyp h2 F.hA hnbr
   by_cases hO2m : ∃ M ∈ Φ, ∃ zb : X, IsUniqueInvolution M zb ∧ TightInO2 zb
   · obtain ⟨M, hM, zb, hzb, hO⟩ := hO2m
     have FF := q8Fam_of_q8Section hS htrans hM hzb (hodd M hM zb hzb) hO

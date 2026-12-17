@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P53d
 public import CFSG.GH74.GLS.Stage4.T2Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -12,12 +18,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage4.Hex CFSG.GH74.GL
 section Split
 
 variable {G : Type} [Group G]
-
-theorem t2P53_split {C₁ F : Subgroup G} (hFn : F ≤ normalizer (C₁ : Set G)) {y : G}
-    (hy : y ∈ C₁ ⊔ F) : ∃ c ∈ C₁, ∃ f ∈ F, y = c * f := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left C₁ F hFn] at hy
-  obtain ⟨c, hc, f, hf, rfl⟩ := hy
-  exact ⟨c, hc, f, hf, rfl⟩
 
 end Split
 
@@ -41,7 +41,7 @@ theorem t2P53_Cnorm (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem
     (hFz : ∀ f ∈ F, f * z = z * f) {c : G} (hc : c * z = z * c) :
     (∀ x ∈ K₁, c * x * c⁻¹ ∈ K₁) ∧ (∀ x ∈ K₂, c * x * c⁻¹ ∈ K₂) := by
   have hcC : c ∈ centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hc
-  obtain ⟨c₁, hc₁, f, hf, rfl⟩ := t2P53_split (t2P53_F_normC₁ ctx hFz) (hCle hcC)
+  obtain ⟨c₁, hc₁, f, hf, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t2P53_F_normC₁ ctx hFz) (hCle hcC)
   have hc₁' : c₁ ∈ oPrimeResidualOf 2 (centralizer ({z} : Set G)) := by rw [← ctx.KS]; exact hc₁
   obtain ⟨hn₁, hn₂⟩ := t2C_C₁_normalizes hRem hSet.comm
   obtain ⟨hf₁, hf₂⟩ := t2Ctx_odd_normK ctx (hFz f hf) (hFodd f hf)
@@ -59,7 +59,7 @@ theorem t2P53_invK {K : Subgroup G} {F : Type} [Field F] [Finite F] (hodd : Odd 
   by_cases hx1 : x = 1
   · exact Or.inl hx1
   · right
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
     have hne : e ⟨x, hx⟩ ≠ 1 := by
       intro h
       apply hx1
@@ -111,7 +111,7 @@ theorem t2P53_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem :
       _ = 1 := by rw [this]; group
   have hyC : y ∈ centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hyz
   have hFn := t2P53_F_normC₁ ctx hFz
-  obtain ⟨c, hc, f, hf, hycf⟩ := t2P53_split hFn (hCle hyC)
+  obtain ⟨c, hc, f, hf, hycf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn (hCle hyC)
   have hf2 : f * f = 1 := by
     have h1 : c * (f * c * f⁻¹) * (f * f) = 1 := by
       calc c * (f * c * f⁻¹) * (f * f) = (c * f) * (c * f) := by group
@@ -129,17 +129,17 @@ theorem t2P53_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem :
       have : orderOf (f * f) ∣ orderOf f := by
         rw [← pow_two]; exact orderOf_pow_dvd 2
       exact Odd.of_dvd_nat (hFodd f hf) this
-    have hK : f * f ∈ K₁ ⊔ K₂ := t2C_odd_mem_of_index_two hSet.index_two hmem' hodd
+    have hK : f * f ∈ K₁ ⊔ K₂ := mem_of_relIndex_eq_two_of_odd hSet.index_two hmem' hodd
     have : f * f ∈ F ⊓ (K₁ ⊔ K₂) := ⟨F.mul_mem hf hf, hK⟩
     rw [hFK, Subgroup.mem_bot] at this
     exact this
-  have hf1 : f = 1 := t2P53_odd_sq (hFodd f hf) hf2
+  have hf1 : f = 1 := sq_eq_one_of_odd (hFodd f hf) hf2
   subst hf1
   rw [mul_one] at hycf
   have hyC₁ : y ∈ oPrimeResidualOf 2 (centralizer ({z} : Set G)) := by rw [← ctx.KS, hycf]; exact hc
   by_cases hyK : y ∈ K₁ ⊔ K₂
   ·
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hSet.comm y).1 hyK
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hSet.comm y).1 hyK
     have haz : a ∈ Subgroup.zpowers z := by
       refine ctx.C.Z₁ a ha (fun k hk => ?_)
       have h1 := hcon k hk
@@ -157,7 +157,7 @@ theorem t2P53_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem :
           _ = k * a * b := by group
       exact mul_right_cancel this
     have ha1 : a * a = 1 := by
-      rcases t2C_zpowers_cases ctx.zz haz with h | h
+      rcases zpowers_cases ctx.zz haz with h | h
       · rw [h]; simp
       · rw [h]; exact ctx.zz
     have hbb : b * b = 1 := by
@@ -170,7 +170,7 @@ theorem t2P53_hnc (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem :
       rw [hab] at hy2'
       rw [this, ha1, one_mul] at hy2'
       exact hy2'
-    rcases t2C_zpowers_cases ctx.zz haz with ha' | ha' <;> rcases hK₂inv b hb hbb with hb' | hb'
+    rcases zpowers_cases ctx.zz haz with ha' | ha' <;> rcases hK₂inv b hb hbb with hb' | hb'
     · exact hy1 (by rw [hab, ha', hb']; simp)
     · exact hyz1 (by rw [hab, ha', hb']; simp)
     · exact hyz1 (by rw [hab, ha', hb']; simp)

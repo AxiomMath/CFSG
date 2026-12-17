@@ -60,9 +60,9 @@ theorem le_sup_centralizer_of_commutator_mem {V V₀ : Subgroup Hh} (hV : IsElem
     have hc' : c * (c * c) = 1 := by rw [← pow_three]; exact hc
     have : c * v2 * c⁻¹ = (c * (c * c)) * v * (c * (c * c))⁻¹ := by rw [hv2, hv1]; group
     rw [this, hc']; group
-  have hcomm01 : v * v1 = v1 * v := comm_of_isElemAbelian hV hv hv1V
-  have hcomm02 : v * v2 = v2 * v := comm_of_isElemAbelian hV hv hv2V
-  have hcomm12 : v1 * v2 = v2 * v1 := comm_of_isElemAbelian hV hv1V hv2V
+  have hcomm01 : v * v1 = v1 * v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hv1V
+  have hcomm02 : v * v2 = v2 * v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hv2V
+  have hcomm12 : v1 * v2 = v2 * v1 := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv1V hv2V
   have hv11 : v1⁻¹ = v1 := by
     have h := hV.2 v1 hv1V
     rw [pow_two] at h
@@ -114,7 +114,7 @@ private theorem s1667_e4_card_eq_four {V : Subgroup Hh} (hV : IsElemAbelian 2 V)
 private theorem s1667_e4_card_eq_two {V X : Subgroup Hh} (hV : IsElemAbelian 2 V)
     (hcardV : Nat.card V = 4) (hXV : X ≤ V) (hXne : X ≠ ⊥) (hXVne : X ≠ V) :
     Nat.card X = 2 := by
-  have hXel : IsElemAbelian 2 X := isElemAbelian_of_le hV hXV
+  have hXel : IsElemAbelian 2 X := RankThreeTheoremC.a7r_isElemAbelian_of_le hV hXV
   have hpg : IsPGroup 2 ↥X := fun y => ⟨1, by
     apply Subtype.ext
     simpa [Subgroup.coe_pow] using hXel.2 y y.2⟩
@@ -263,7 +263,7 @@ theorem exists_commutator_eq {V₀ : Subgroup Hh} (hV₀ : IsElemAbelian 2 V₀)
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [mul_inv_rev]
-      exact comm_of_isElemAbelian hV₀ (V₀.inv_mem y.2) (V₀.inv_mem x.2))
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV₀ (V₀.inv_mem y.2) (V₀.inv_mem x.2))
   let δ : ↥V₀ →* ↥V₀ := κ * ι
   have hδ : ∀ e : ↥V₀, (δ e : Hh) = c * (e : Hh) * c⁻¹ * (e : Hh)⁻¹ := by
     intro e

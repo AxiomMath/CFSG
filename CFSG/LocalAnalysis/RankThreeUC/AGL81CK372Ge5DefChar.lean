@@ -12,7 +12,6 @@ open CFSG.Open
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (autIm)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (CatGrp)
 open CFSG.LocalAnalysis.RankThreeUC.S15.K37 (isPGroup_autIm mem_normalizer_autIm)
-open CFSG.RankThree.PartTwo.KFacts (congr_mulAutConj)
 
 theorem not_dvd_card_sub_one {p : ℕ} (hp : p.Prime) {q : TauCeti.PrimePower} (hq : q.p = p) :
     ¬ p ∣ q.card - 1 := by

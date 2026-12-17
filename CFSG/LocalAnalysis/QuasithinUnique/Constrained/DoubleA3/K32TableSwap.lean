@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableAu
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableMap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32B
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32S
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,57 +18,11 @@ section Normalizers
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem k32_le_normalizer_of_index_two {N H : Subgroup G} (hNH : N ≤ H) (h2 : N.relIndex H = 2) :
-    H ≤ Subgroup.normalizer (N : Set G) := by
-  have hnorm : (N.subgroupOf H).Normal := Subgroup.normal_of_index_eq_two h2
-  have key : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
-    intro g hg n hn
-    have := hnorm.conj_mem (⟨n, hNH hn⟩ : ↥H) (by simpa [Subgroup.mem_subgroupOf] using hn) ⟨g, hg⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · exact key g hg n
-  · intro hn
-    have := key g⁻¹ (H.inv_mem hg) _ hn
-    have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-    rwa [e] at this
-
-omit [Finite G] in
-theorem k32_le_normalizer_inf_centralizer {L K : Subgroup G}
-    (hLK : L ≤ Subgroup.normalizer (K : Set G)) :
-    L ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ l ∈ L, ∀ h ∈ L ⊓ Subgroup.centralizer (K : Set G),
-      l * h * l⁻¹ ∈ L ⊓ Subgroup.centralizer (K : Set G) := by
-    intro l hl h hh
-    refine ⟨L.mul_mem (L.mul_mem hl hh.1) (L.inv_mem hl), ?_⟩
-    show l * h * l⁻¹ ∈ Subgroup.centralizer (K : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hk' : l⁻¹ * k * l ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.mp (hLK (L.inv_mem hl)) k).mp hk
-      simpa using this
-    have hc := Subgroup.mem_centralizer_iff.mp hh.2 _ hk'
-    calc k * (l * h * l⁻¹) = l * ((l⁻¹ * k * l) * h) * l⁻¹ := by group
-      _ = l * (h * (l⁻¹ * k * l)) * l⁻¹ := by rw [hc]
-      _ = (l * h * l⁻¹) * k := by group
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact key l hl h
-  · intro hh
-    have := key l⁻¹ (L.inv_mem hl) _ hh
-    have e : l⁻¹ * (l * h * l⁻¹) * l⁻¹⁻¹ = h := by group
-    rwa [e] at this
-
 theorem k32_inf_centralizer_eq_bot {L K : Subgroup G} {z₁ : G} (hA : IsA4Block L (blockU L))
     (hz₁ : z₁ ∈ blockU L) (hLK : L ≤ Subgroup.normalizer (K : Set G))
     (hnc : ¬ ∀ k ∈ K, k * z₁ = z₁ * k) : L ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
   by_contra hne
-  have hU := k32_le_of_normal_ne_bot hA inf_le_left (k32_le_normalizer_inf_centralizer hLK) hne
+  have hU := k32_le_of_normal_ne_bot hA inf_le_left (normalizer_inf_centralizer hLK) hne
   have hz₁C : z₁ ∈ L ⊓ Subgroup.centralizer (K : Set G) := hU hz₁
   exact hnc fun k hk => Subgroup.mem_centralizer_iff.mp hz₁C.2 k hk
 

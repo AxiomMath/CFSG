@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2V2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2Hlp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -31,19 +33,6 @@ theorem y7a_k_norm_M4 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {k : G}
   exact y7a_conj_mem_centIn (fun a ha => (y56_C4_cand c.toCtx5 hH).2.2.1 k hkE a ha)
     (Subgroup.mem_inf.mp hkX).2 hx
 
-private lemma y7a_mem_Z_iff {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {u : G} :
-    u ∈ s.fr.Z ↔ u = 1 ∨ u = s.fr.z := by
-  classical
-  rw [SFrame.Z, mem_zpowers_iff_mem_range_orderOf, s3_z_order s (lfactsA_of_setting hH.hS hH.hZ s)]
-  simp only [Finset.mem_image, Finset.mem_range]
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    have : n = 0 ∨ n = 1 := by omega
-    rcases this with rfl | rfl <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, by simp⟩
-    · exact ⟨1, by norm_num, by simp⟩
-
 theorem y7a_k_not_norm_U (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (h71 : c.Fact71) {k : G} (hkA : k ∈ normIn L c.s.fr.A) (_hkE : k ∈ normIn L c.s.fr.E)
     (hfpf : ∀ f ∈ c.s.fr.E, k * f * k⁻¹ * f⁻¹ ∈ c.s.fr.Z → f ∈ c.s.fr.Z) :
@@ -58,7 +47,7 @@ theorem y7a_k_not_norm_U (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Fac
   have hcomm : ∀ e ∈ c.s.fr.E, ∀ v ∈ V2 c.e, e * v = v * e := fun e he v hv =>
     (((y7a_V2_mem_iff c hH hF h71 v).mp hv).2.1 e he).symm
   obtain ⟨e', he', v', hv', hkuev⟩ :=
-    y7a_sup_elems hcomm _
+    keyRR_mem_sup_of_comm hcomm _
       (hU u ((le_sup_right : V2 c.e ≤ c.s.fr.E ⊔ V2 c.e) huV))
   have h1 : ⁅k * u * k⁻¹, c.s.t⁆ = k * (c.s.fr.b₁ * c.s.fr.b₂) * k⁻¹ := by
     rw [← hub]
@@ -79,7 +68,7 @@ theorem y7a_k_not_norm_U (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Fac
   have hZb : (k * (c.s.fr.b₁ * c.s.fr.b₂) * k⁻¹ * (c.s.fr.b₁ * c.s.fr.b₂)⁻¹ ∈ c.s.fr.Z) →
       False := by
     intro hmem
-    rcases (y7a_mem_Z_iff hH).mp (hfpf _ hbE hmem) with h | h
+    rcases (y56_mem_Z_iff hH).mp (hfpf _ hbE hmem) with h | h
     · exact hb1 h
     · exact hbz h
   rcases henum _ hw with h | h | h | h

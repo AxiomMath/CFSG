@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.A
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SylowBaum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FiveThreeBridge
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.NaturalOn
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_nine_le_normalizer_baum_of_four (hX : GNSetting X T) {C₁ : Subg
     ∃ E : Subgroup (X ⧸ gnC T), E ≤ L ∧ Nat.card E = 9 ∧
       E ≤ gnImg T (Subgroup.normalizer (baum T : Set X)) := by
   classical
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV_of_le hX.charTwo hQT
   let _ : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)

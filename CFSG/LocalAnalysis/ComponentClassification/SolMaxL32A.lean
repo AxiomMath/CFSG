@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32Div
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveU
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33J
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +28,7 @@ theorem card_coreQuot_eq_of_sup [Finite X] {M L : Subgroup X} (hLM : L ≤ M)
       have h2 : (L ⊔ (pPrimeCore 2 ↥M).map M.subtype).subgroupOf M = ⊤ := by
         rw [hsup]
         exact subgroupOf_self M
-      rwa [subgroupOf_sup hLM (map_subtype_le _), subgroupOf_map_subtype_self] at h2
+      rwa [subgroupOf_sup hLM (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h2
     rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
     have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥M))) h1
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
@@ -54,25 +58,25 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
     (hnU : ¬ OutcomeLocal.UOutcome X) {t : X} {J : Subgroup X} {n : ℕ}
     (hpair : Sol78.IsSolomonPair t J n) {θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)}
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρJ : IsPermAction θ ρJ) {c e₀ : X}
-    (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (hs4 : (coreImage θ he₀).support.card = 4)
+    (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (hs4 : (coreImage θ he₀).supportFinset.card = 4)
     {Jc : Subgroup X} (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin n))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     {p : ℕ} (hp : p.Prime) (hpn : n < p) (hpM : p ∣ Nat.card (↥M ⧸ pPrimeCore 2 ↥M))
     (hpHe : n = 9 → ¬ p ∣ Nat.card Blueprint.NativeSporadic.He) {α : X} (hαo : orderOf α = 2)
     (hαc : α * c = c * α) (hαt : α * t = t * α) (hαJ : α ∈ normalizer (J : Set X))
-    (hα2 : (ρJ ⟨α, hαJ⟩).support.card ≤ 2)
-    (hαD : (ρJ ⟨α, hαJ⟩).support ⊆ (coreImage θ he₀).support)
+    (hα2 : (ρJ ⟨α, hαJ⟩).supportFinset.card ≤ 2)
+    (hαD : (ρJ ⟨α, hαJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset)
     (hαM : α ∈ UnbalancedLayer.coreActionKernel M) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -95,13 +99,13 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
     rw [sq, ← map_mul]
     convert map_one ρJ
     exact Subtype.ext hα2'
-  have hdvd2 : 2 ∣ (ρJ ⟨α, hαJ⟩).support.card := Perm.two_dvd_card_support hρα2
-  set k := n - (ρJ ⟨α, hαJ⟩).support.card with hkdef
+  have hdvd2 : 2 ∣ (ρJ ⟨α, hαJ⟩).supportFinset.card := Perm.two_dvd_card_supportFinset hρα2
+  set k := n - (ρJ ⟨α, hαJ⟩).supportFinset.card with hkdef
   have hk7 : 7 ≤ k := by omega
   have hkodd : Odd k := Nat.Odd.sub_even (by omega) hnodd (even_iff_two_dvd.mpr hdvd2)
   obtain ⟨Jb, hJbJ, hJbpc, hinvb, -, χb, -⟩ :=
     exists_fixed_component_of_perm hJC hJpc hρJ hαJ hα2' (by omega)
-  have hcardk : Fintype.card ↥((ρJ ⟨α, hαJ⟩).supportᶜ : Finset (Fin n)) = k := by
+  have hcardk : Fintype.card ↥((ρJ ⟨α, hαJ⟩).supportFinsetᶜ : Finset (Fin n)) = k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
   let eJb : ↥Jb ⧸ pPrimeCore 2 ↥Jb ≃* alternatingGroup (Fin k) :=
     χb.trans (Fintype.equivFinOfCardEq hcardk).altCongrHom
@@ -114,12 +118,12 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
   have hJcsub : (Jc.subgroupOf
       (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))).IsSubnormal :=
     hJcpc.choose_spec.2.1
-  have hE2 : IsPGroup 2 (zpowers α) := isPGroup_zpowers_of_mul_self hα2'
+  have hE2 : IsPGroup 2 (zpowers α) := isPGroup_two_zpowers_of_mul_self hα2'
   have hEJc : zpowers α ≤ UnbalancedLayer.coreActionKernel Jc := zpowers_le.mpr hαKc
   have hEtc : zpowers α ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     zpowers_le.mpr (mem_inf.2 ⟨hαCt, hαCc⟩)
   have hCE : centralizer ((zpowers α : Subgroup X) : Set X) = centralizer ({α} : Set X) :=
-    centralizer_zpowers_eq' α
+    centralizer_zpowers' α
   set K := GSLit.fixedLayer Jc (zpowers α) with hKdef
   have hKpc := GSLit.fixedLayer_isPComponent hJcC hJcsub hEtc hEJc hE2 hJcq
   rw [hCE] at hKpc
@@ -128,9 +132,9 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
   have hKJc : K ≤ Jc := hKle.trans inf_le_left
   have hKY : K ≤ (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X)) ⊓
       centralizer ({α} : Set X) := fun z hz => mem_inf.2 ⟨hJcC (hKJc hz), (mem_inf.1 (hKle hz)).2⟩
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKY hKpc
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKY hKpc
   obtain ⟨hKsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hJcq hEJc hE2
-  have hcardF : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hcardF : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin (n - 4)) :=
     χ.trans (Fintype.equivFinOfCardEq hcardF).altCongrHom
@@ -173,7 +177,7 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
     rw [Finset.mem_compl] at h1 ⊢
     exact fun h2 => h1 (hαD h2)
   have hKα : SectionRank.IsKGroupCat ↥(centralizer ({α} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top hKP (centralizer_ne_top_of_ne_one hnab hα1)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP (centralizer_ne_top hnab hα1)
   have htα : t ∈ centralizer ({α} : Set X) := mem_centralizer_singleton_iff.mpr hαt.symm
   have hcα : c ∈ centralizer ({α} : Set X) := mem_centralizer_singleton_iff.mpr hαc.symm
   have hJbJ' : Jb ≤ J := hJbJ.trans inf_le_left
@@ -186,7 +190,7 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
     exact hJbpc
   obtain ⟨K₁, hK₁Y, hK₁pc, hJbK₁, -, htype⟩ :=
     pump_type_in hPump hKα htα hpair.1.1 hJbY hJbpc' hkodd hk7 eJb
-  obtain ⟨M', hM'Y, hM'pc, hLM'⟩ := exists_location_in hcα hc hLY hLpc
+  obtain ⟨M', hM'Y, hM'pc, hLM'⟩ := orbit_location_in hcα hc hLY hLpc
   obtain ⟨hK₁tY, hK₁tpc⟩ := isPComponent_conj hK₁Y hK₁pc htα
   obtain ⟨hM'cY, hM'cpc⟩ := isPComponent_conj hM'Y hM'pc hcα
   have hP0 := exists_eq_of_le_sup_sup hK₁Y hK₁pc hK₁tY hK₁tpc hM'Y hM'pc hM'cY hM'cpc hKperf hKq
@@ -219,7 +223,7 @@ theorem false_of_trivial_pump (hPump : Sol78.AlternatingPumpUpInput)
   have hK₁t := card_coreQuot_map_conj K₁ t
   have hpM' : ¬ p ∣ Nat.card (↥M' ⧸ pPrimeCore 2 ↥M') := by
     have hc2 : c * c = 1 := by rw [← sq, ← hc, pow_orderOf_eq_one]
-    have hM'cc := map_conj_map_conj_of_mul_self hc2 M'
+    have hM'cc := map_conj_conj_of_sq hc2 M'
     rcases hP0 with h | h | h | h
     · rw [← h]
       exact hpK₁

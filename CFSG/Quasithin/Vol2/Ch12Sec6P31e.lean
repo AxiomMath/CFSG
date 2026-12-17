@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31d
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs9
 public import CFSG.Quasithin.Background.SmithC27RTypeRank2
 public import CFSG.Open.StatedCenterThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -13,27 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.LieType.BorelTits S126 Equiv
   CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
-theorem card_inf_centralizer_eq_center {Y : Type*} [Group Y] (X : Subgroup Y) :
-    Nat.card ↥(X ⊓ Subgroup.centralizer (X : Set Y)) = Nat.card ↥(Subgroup.center ↥X) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨⟨z.1, z.2.1⟩, Subgroup.mem_center_iff.2 fun g =>
-        Subtype.ext (Subgroup.mem_centralizer_iff.1 z.2.2 g g.2)⟩
-      invFun := fun z => ⟨z.1.1, z.1.2, Subgroup.mem_centralizer_iff.2 fun g hg =>
-        congrArg Subtype.val (Subgroup.mem_center_iff.1 z.2 ⟨g, hg⟩)⟩
-      left_inv := fun z => rfl
-      right_inv := fun z => rfl }
-
-
-theorem isPSL_statedProj_card_four_P31 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    IsPSL 3 2 2 (StatedProj (StatedSL 3 F)) := by
-  let := Fintype.ofFinite F
-  have hF' : Fintype.card F = 2 ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hF]
-    norm_num
-  have h1 := SmithC27.isPSL_statedSL_three (F := F) (n := 2) (by norm_num) hF'
-  exact IsPSL.of_mulEquiv
-    ((SmithC27.quotCenterCongr (specialLinearGroupEquivStatedSL 3 F).symm).trans
-      (projectiveSpecialLinearGroupEquivStatedProj 3 F)) h1
 
 theorem not_comm_of_simple_card {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
     (hc : ¬ (Nat.card X).Prime) : ¬ ∀ a b : X, a * b = b * a := by
@@ -67,7 +49,7 @@ theorem case1_of (hLie : L34LieFacts12631) (h1222 : Stmt12_2_2) (h1228 : Stmt12_
   have hL1H : Li L F.V1 ≤ H := le_sup_left.trans hL1TH
   have hsylT := isSylowTwoOf_T h
   have hsylTs := isSylowTwoOf_star hsylT
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hsylT
+  have hQT : pCoreOf 2 H ≤ T := LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow hsylT
   have hR1T : Ri T L F.V1 ≤ T :=
     pCoreOf_le_of_le_normalizer hH.hyp.sylow (le_sup_right.trans Subgroup.le_normalizer)
   have hQR : pCoreOf 2 H ≤ Ri T L F.V1 :=
@@ -136,7 +118,7 @@ theorem case1_of (hLie : L34LieFacts12631) (h1222 : Stmt12_2_2) (h1228 : Stmt12_
         have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hgV1) hx) hgV1
         simpa [mul_assoc] using this
     exact S126L19b.normalizer_le_normalizer_oTwoRes' _
-      (S126L19b.normalizer_inf_le_inf _ _ ⟨hgL, hgN⟩)
+      (normalizer_inf_le_inf _ _ ⟨hgL, hgN⟩)
   have hRn : Bs ≤ Subgroup.normalizer (Rs : Set (HStar H)) :=
     star_le_normalizer_star (hR1T.trans hTH) hL1TH (le_normalizer_pCoreOf 2 _)
   have hRmax : ∀ N : Subgroup (HStar H), N ≤ Bs →
@@ -172,10 +154,10 @@ theorem case1_of (hLie : L34LieFacts12631) (h1222 : Stmt12_2_2) (h1228 : Stmt12_
     rw [hRs, hTs, relIndex_star hQR hR1T hTH]
     exact four_le_relIndex h1222 F hH
   have hperf : ⁅Ks, Ks⁆ = Ks := perfect_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp)
-  have hLB : Ls ≤ Bs := star_mono le_sup_left
-  have hTB : Ts ≤ Bs := star_mono le_sup_right
-  have hBM : Bs ≤ Ms := star_mono hL1TM
-  have hRT : Rs ≤ Ts := star_mono hR1T
+  have hLB : Ls ≤ Bs := L1233.star_mono le_sup_left
+  have hTB : Ts ≤ Bs := L1233.star_mono le_sup_right
+  have hBM : Bs ≤ Ms := L1233.star_mono hL1TM
+  have hRT : Rs ≤ Ts := L1233.star_mono hR1T
   have hO2 : ∀ N : Subgroup (HStar H), N.Normal → IsPGroup 2 N → N = ⊥ :=
     fun N hn hp => eq_bot_of_isPGroup hn hp
   obtain ⟨F', hFld, hFin, hF4, hiso⟩ := hF
@@ -184,7 +166,7 @@ theorem case1_of (hLie : L34LieFacts12631) (h1222 : Stmt12_2_2) (h1228 : Stmt12_
     obtain ⟨eL⟩ := hL
     have hfacts : L34Facts12631 Ks := (hLie F' hF4 (HStar H) Ks).1 ⟨eL⟩
     have hPSL : IsPSL 3 2 2 ↥Ks :=
-      IsPSL.of_mulEquiv eL.symm (isPSL_statedProj_card_four_P31 hF4)
+      IsPSL.of_mulEquiv eL.symm (L1232S2.isPSL_statedProj_of_card_four hF4)
     have hsimple : IsSimpleGroup ↥Ks := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hPSL).2
     have hXc : Nat.card ↥Ks = 20160 := by
       have h1 := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := F') (n := 3)
@@ -207,7 +189,7 @@ theorem case1_of (hLie : L34LieFacts12631) (h1222 : Stmt12_2_2) (h1228 : Stmt12_
       rw [h1]
       decide
     have hZc : Nat.card ↥(Ks ⊓ Subgroup.centralizer (Ks : Set (HStar H))) = 3 := by
-      rw [card_inf_centralizer_eq_center, Nat.card_congr (Subgroup.centerCongr eS).toEquiv]
+      rw [card_inf_centralizer_eq_card_center, Nat.card_congr (Subgroup.centerCongr eS).toEquiv]
       exact CFSG.Open.StatedCenterThree.card_center_statedSL_three (K := F')
         (by simp [hF4])
     obtain ⟨hKM, hidx, hsq, hMsE⟩ := case1S_abs Ks Ts Ms Bs Ls Rs hperf hXc hfacts hZc hsylTs

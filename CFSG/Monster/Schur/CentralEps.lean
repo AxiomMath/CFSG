@@ -4,6 +4,8 @@ public import CFSG.Monster.Schur.Defs
 public import CFSG.Certificates.CosetTablePresented
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,24 +21,6 @@ theorem sq_eq_one_of_mem_ker (h : Nat.card π.ker = 2) {x : E} (hx : x ∈ π.ke
   have := pow_card_eq_one' (G := π.ker) (x := ⟨x, hx⟩)
   rw [h] at this
   exact congrArg Subtype.val this
-
-theorem mem_center_of_mem_ker (h : Nat.card π.ker = 2) {x : E} (hx : x ∈ π.ker) :
-    x ∈ Subgroup.center E := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨t, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : π.ker)).mp h
-  by_cases hx1 : x = 1
-  · subst hx1; simp
-  · have hxt : (⟨x, hx⟩ : π.ker) = t := huniq _ (fun h' => hx1 (congrArg Subtype.val h'))
-    have hmem : g * x * g⁻¹ ∈ π.ker := π.normal_ker.conj_mem x hx g
-    have hne : (⟨g * x * g⁻¹, hmem⟩ : π.ker) ≠ 1 := by
-      intro h'
-      apply hx1
-      have h'' : g * x * g⁻¹ = 1 := congrArg Subtype.val h'
-      simpa using h''
-    have e : g * x * g⁻¹ = x := congrArg Subtype.val ((huniq _ hne).trans hxt.symm)
-    calc g * x = g * x * g⁻¹ * g := by group
-      _ = x * g := by rw [e]
 
 theorem exists_ker_elem (h : Nat.card π.ker = 2) :
     ∃ z : E, z ∈ π.ker ∧ z ≠ 1 ∧ ∀ k ∈ π.ker, k = 1 ∨ k = z := by
@@ -79,12 +63,6 @@ theorem exists_lift_pair (h : Nat.card π.ker = 2) (a b : E) {p q : ℕ} (hp : O
       _ = 1 := by rw [hζ2, one_pow]
 
 end DoubleCover
-
-theorem card_eq_mul_card_ker {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) : Nat.card A = Nat.card B * Nat.card f.ker := by
-  rw [← Subgroup.index_mul_card f.ker, Subgroup.index_ker]
-  congr 1
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top]
 
 theorem false_of_card_le {G : Type*} [Group G] [Finite G] {Γ : Type*} [Group Γ] [Finite Γ]
     (hcard : Nat.card Γ ≤ Nat.card G) {E : Type} [Group E] [Group.IsPerfect E] (π : E →* G)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81FiveTwentySixStar
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 public import CFSG.Quasithin.Vol2.Ch10SecDFrattini
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 

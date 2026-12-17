@@ -42,7 +42,7 @@ theorem exists_conj_section_data_of_comm (h52a : Stroth52aStatement)
   set R := Rt M (LB M Q B) t with hRdef
   have hVW : V ≤ W := sec7_V_le_W h310chi hc hs
   have hWQ : W ≤ Q := inf_le_left
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hQM : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRM : R ≤ M := hc.Rt_le_M t
   have hxQn : x ∈ Subgroup.normalizer (Q : Set G) := hQM hxM
@@ -144,7 +144,7 @@ theorem no_wild_plus6_ten_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatemen
   have hWN := sec7_N_comm_W_le_V h52a hA hc hs
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7_V_le_W h310chi hc hs
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hQM : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hWn : ∀ r ∈ Rt M (LB M Q B) t, ∀ y ∈ Wt Q (Vt M (LB M Q B) B Z t),
@@ -409,7 +409,7 @@ theorem step713XActsPlus6_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatemen
     rw [← h1, mul_inv_cancel_right]
   have hyV : x ^ 2 ^ (Nat.find hPa - 1) ∈
       Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hyN).2
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hyN).2
   have hyR : ∀ r ∈ Rt M (LB M Q B) t, ⁅r, x ^ 2 ^ (Nat.find hPa - 1)⁆ ∈ hc.CN t := by
     intro r hr
     rw [← commutatorElement_inv]

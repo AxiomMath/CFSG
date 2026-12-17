@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreOrthEnd
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeThree
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenVac
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -116,7 +117,7 @@ theorem largeEvenLabelAll_bstarEq_twAThree {p n : ℕ} (hp : p.Prime) (hn : 1 �
     LargeEvenLabelAll ⟨.twA, 3, n⟩ fun R _ I _ =>
       (∃ r, GGTorusLift p r R ∧ GGInnerDiagBound p r R I) ∧
         ∃ r, GGTorusLift p r R ∧ GGIRankLe p r R I := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hpd : ¬ p ∣ 3 + 1 := by
     intro h4
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4

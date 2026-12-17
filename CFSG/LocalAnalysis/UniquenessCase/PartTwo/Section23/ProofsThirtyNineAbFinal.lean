@@ -188,7 +188,7 @@ theorem commutator_le_inf (h4 : S23_4 D Ch) (h23 : S23_23 D Ch)
     (X := P.X) (C := P.C)
     (Ctx23L.isPGroup_sup_inf_centralizer_V D Ch h4 h23 h1930 c) inf_le_left hSN
     hC_lt P.hXS P.hNX
-    (CFSG.Quasithin.B2F.le_normalizer_inf (Ctx23L.sup_le_normalizer_centLModV c) P.hNX) ?_
+    (SteinbergBV.ConstantRank.le_normalizer_inf (Ctx23L.sup_le_normalizer_centLModV c) P.hNX) ?_
   intro Y hCY hYX hHY
   by_cases hYC : Y = P.C
   · exact Or.inl hYC
@@ -294,10 +294,10 @@ theorem quadratic (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D)
     have hqx : ⁅q, x⁆ ∈ P.X := by
       rw [← commutatorElement_inv x q]
       exact P.X.inv_mem
-        (CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hx hqN)
+        (commutator_mem_of_left hx hqN)
     rw [← commutatorElement_inv (⁅q, x⁆) q']
     exact P.X.inv_mem
-      (CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hqx hq'N)
+      (commutator_mem_of_left hqx hq'N)
 
 theorem irr (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) :
     ∀ Y : Subgroup G, P.C ≤ Y → Y ≤ P.X →
@@ -347,7 +347,7 @@ def centCommSub (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch) (W : Subgroup
     mul_mem' := by
       rintro x y ⟨hxLT, hx⟩ ⟨hyLT, hy⟩
       refine ⟨(c.L ⊔ D.T).mul_mem hxLT hyLT, fun z hz => ?_⟩
-      rw [CFSG.commutator_mul_right]
+      rw [commutatorElement_mul_right_eq_mul_conj]
       have h2 : x * ⁅z, y⁆ * x⁻¹ ∈ c.centLModV :=
         (Subgroup.mem_normalizer_iff.mp
           (Ctx23L.sup_le_normalizer_centLModV c hxLT) _).mp (hy z hz)
@@ -403,7 +403,7 @@ theorem exists_quadData (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     P.quadratic h4 h23 h1930 hEQ hEZ hkE hTmem⟩⟩
   · intro a ha x hx
     exact (Subgroup.mem_normalizer_iff.mp
-      ((CFSG.Quasithin.B2F.le_normalizer_inf
+      ((SteinbergBV.ConstantRank.le_normalizer_inf
         (Ctx23L.sup_le_normalizer_centLModV c) P.hNX) (Subgroup.mem_sup_left ha)) x).mp hx
   · intro a ha x hx
     have haK : a ∈ κ.α.ker := MonoidHom.mem_ker.mpr ha
@@ -490,7 +490,7 @@ theorem le_centCommSub (h4 : S23_4 D Ch) (h1930 : H1930 D)
     Y ≤ centCommSub D Ch c W := by
   intro y hy
   refine ⟨(Q.P.hXS (hYX hy)).1, fun z hz => ?_⟩
-  exact ((uc22p22v_le_conjClosure c.N D.Z).trans (c.V_le_centLModV h4 h1930))
+  exact ((InS3.Campbell340.le_conjClosure_self c.N D.Z).trans (c.V_le_centLModV h4 h1930))
     (hEZ (Subgroup.commutator_mem_commutator (hW hz) (hYQ hy)))
 
 theorem T_triv (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D)
@@ -517,7 +517,7 @@ theorem T_triv (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D)
     (Subgroup.mem_normalizer_iff.mp (Ctx23L.sup_le_normalizer_centLModV c hzLT) _).mp
       (Q.P.commutator_le h4 h23 h1930 (z⁻¹ * t) hsS x hx)
   have ht_eq : t = z * (z⁻¹ * t) := by group
-  rw [ht_eq, CFSG.commutator_mul_left]
+  rw [ht_eq, commutatorElement_mul_left_eq_conj_mul]
   exact c.centLModV.mul_mem hconj (hkey z hz x hx)
 
 theorem isEmpty_quadData (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
@@ -557,7 +557,7 @@ theorem isEmpty_quadData (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     have hcommX : ⁅(a : G), x⁆ ∈ Q.P.X := by
       rw [← commutatorElement_inv x (a : G)]
       exact Q.P.X.inv_mem
-        (CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hxX
+        (commutator_mem_of_left hxX
           (Q.P.hNX (Subgroup.mem_sup_left haL)))
     exact hxnot (Subgroup.mem_inf.mpr ⟨hcommC, hcommX⟩)⟩
 

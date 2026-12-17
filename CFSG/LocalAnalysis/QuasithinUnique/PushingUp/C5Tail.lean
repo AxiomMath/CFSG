@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Rank1
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,13 +16,6 @@ open CFSG.Quasithin Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem thompsonJ_le_baum' (R : Subgroup G) : thompsonJ R ≤ baum R := by
-  refine le_inf (iSup₂_le fun A hA => hA.1) ?_
-  refine Subgroup.le_centralizer_iff.mpr ?_
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro z ⟨hz, -⟩
-  exact hz.2
 
 theorem eq_bot_of_noCommonNormal' {R H M₀ X : Subgroup G} {x : G} (hC : NoCommonNormal R H M₀)
     (hXR : X ≤ R) (hHX : H ≤ normalizer (X : Set G)) (hRX : R ≤ normalizer (X : Set G))
@@ -88,7 +85,7 @@ theorem P_le_sup_inf_conj [Finite G] {R P D : Subgroup G} {x : G}
     exact mem_conjSubgroup_iff.mp (key _ hb')
   have hBP : B ≤ normalizer (P : Set G) := hBR.trans hRP
   obtain ⟨b₂, hb₂, p₂, hp₂, hr⟩ :=
-    mem_sup_of_le_normalizer hBP (hSC _ hrR hS2)
+    mem_sup_of_normalizer hBP (hSC _ hrR hS2)
   have hb₃ : x⁻¹ * b₂ * x ∈ B := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hxB) b₂).mp hb₂
     simpa using this
@@ -102,10 +99,10 @@ theorem P_le_sup_inf_conj [Finite G] {R P D : Subgroup G} {x : G}
     h.Q_le_B.trans (h.B_le_normU_conj hxB)
   have hb₃' : x⁻¹ * b₂ * x ∈ Q ⊔ conjSubgroup U x := by
     rw [sup_comm]; exact (h.sup_Q_conj hxB hx2).symm ▸ hb₃
-  obtain ⟨q₀, hq₀, u'', hu'', hb₃eq⟩ := mem_sup_of_le_normalizer hQN hb₃'
+  obtain ⟨q₀, hq₀, u'', hu'', hb₃eq⟩ := mem_sup_of_normalizer hQN hb₃'
   have hq₀' := hq₀
   rw [hD] at hq₀'
-  obtain ⟨u₁, hu₁, d, hd, rfl⟩ := mem_sup_of_commute hDc hq₀'
+  obtain ⟨u₁, hu₁, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDc hq₀'
   have hy : d * u'' * (x⁻¹ * p₂ * x) ∈ conjSubgroup P x :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hQxPx (hDx hd)) (hUxPx hu'')) hp₃
   have hpeq' : p = u₁ * (d * u'' * (x⁻¹ * p₂ * x)) := by
@@ -157,7 +154,7 @@ theorem P_eq_Q [Finite G] {R H M₀ P D : Subgroup G} {x : G} (hC : NoCommonNorm
     · exact conjSubgroup_eq_iff_mem_normalizer.mp
         (conjSubgroup_sqSub_of_mem_normalizer (hRP hg))
   have hP2 : ∀ p ∈ P, p ^ 2 = 1 := sqSub_eq_bot_iff.mp hsq_eq_bot
-  have hPe : ElemAb2 P := ⟨comm_of_sq_eq_one hP2, hP2⟩
+  have hPe : ElemAb2 P := ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hP2, hP2⟩
   have hOmega : omegaOneCenterOf (thompsonJ R) ≤ Q := by
     rw [(omegaOne_centralizer_thompsonJ R).2]
     exact iInf₂_le Q hQmax
@@ -201,7 +198,7 @@ theorem rank1_main [Finite G] {R H M₀ K P : Subgroup G} {x : G}
   have hRQ : R ≤ normalizer (Q : Set G) := by
     intro r hr
     rw [h.Q_eq]
-    exact mem_normalizer_inf (hRB hr) (mem_normalizer_centralizer (hRU hr))
+    exact mem_normalizer_inf_of_mem (hRB hr) (mem_normalizer_centralizer_of_mem (hRU hr))
   have hA : ∀ A, IsMaxElemAbelian R A → A ≤ B := fun A hA =>
     hBdef ▸ ((le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ R).trans (thompsonJ_le_baum' R))
   set D := Q ⊓ centralizer (K : Set G) with hDdef
@@ -212,7 +209,7 @@ theorem rank1_main [Finite G] {R H M₀ K P : Subgroup G} {x : G}
   obtain ⟨hD, hDx⟩ := h.Q_eq_sup_centralizer hxB hx1 hUK hKQ hZ (hgen x hxB hx1 hx2)
   obtain ⟨-, hDx'⟩ := h.Q_eq_sup_centralizer hxinv hx2 hUK hKQ hZ (hgen x⁻¹ hxinv hx2 hx1')
   have hsq : sqSub D = ⊥ := h.sqSub_centralizer_eq_bot hC hBR hRQ hRK hHKR hM₀ hU2 hUK hxB hx1 hx2 hD
-  have hD2 : ElemAb2 D := ⟨comm_of_sq_eq_one (sqSub_eq_bot_iff.mp hsq), sqSub_eq_bot_iff.mp hsq⟩
+  have hD2 : ElemAb2 D := ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two (sqSub_eq_bot_iff.mp hsq), sqSub_eq_bot_iff.mp hsq⟩
   have hDD := h.inf_conj_centralizer_eq_bot hC hBR hRQ hRK hxR hxx hHKR hM₀
   obtain ⟨hQmax, hQxmax, hQxeq, hall, hBeq, hJ⟩ :=
     h.A_R_structure hBR hA hq2 hU2 hxB hx1 hx2 hD hDc hD2 hDx
@@ -229,3 +226,15 @@ theorem rank1_main [Finite G] {R H M₀ K P : Subgroup G} {x : G}
 end Rank1
 
 end CFSG.QuasithinUnique.C5
+
+end
+
+namespace CFSG.Quasithin.YG.AppD
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+
+public theorem conjSubgroup_baum {G : Type} [Group G] {S : Subgroup G} {g : G} (hg : g ∈ S) :
+    conjSubgroup (baum S) g = baum S :=
+  C5.conjSubgroup_eq_self (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hg))
+
+end CFSG.Quasithin.YG.AppD

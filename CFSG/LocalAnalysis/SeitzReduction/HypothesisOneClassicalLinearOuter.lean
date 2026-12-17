@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOute
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIILinearFiveTwo
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIILinearRigid
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -17,8 +18,8 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (fixedField mem_fi
 open CFSG.RankThree.PartOne (linearSubfieldInclusion
   fixingSubgroup_range_linearSubfieldInclusion simple_nonabelian_range_linearSubfieldInclusion)
 open CFSG.ComponentClassification.RankTwoHypIIY (commutator_eq_self_of_isSimpleGroup)
-open CFSG.ComponentClassification.RankTwoHypIILinear (ringEquiv_eq_one_of_card_two
-  commutatorEquivOfMulEquiv eq_one_of_mem_centralizer_commutator)
+open CFSG.ComponentClassification.RankTwoHypIILinear (commutatorEquivOfMulEquiv
+  eq_one_of_mem_centralizer_commutator)
 open CFSG.ComponentClassification.OutcomeLocal (blockSwapIsometryEquivStatedSp oneRestrictEquiv
   nonempty_altIsometry_mulEquiv_statedSp dotForm_restrict_isAlt dotForm_restrict_nondegenerate
   finrank_dotForm_ker)
@@ -219,7 +220,7 @@ theorem commutator_isometry_rigid_five_two [Finite K] (hK : Nat.card K = 2) :
   have hs' : s ∈ (centralizer {dualAut 5 K} : Set (MulAut (projectiveSL 5 K))) := hsM
   rw [hM] at hs'
   obtain ⟨g, hg, φ, ε, -, rfl⟩ := hs'
-  rw [ringEquiv_eq_one_of_card_two hK φ, map_one, mul_one] at hsL ⊢
+  rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK φ, map_one, mul_one] at hsL ⊢
   have hδL : dualAut 5 K ^ ε ∈ centralizer (L : Set (MulAut (projectiveSL 5 K))) := by
     refine pow_mem ?_ ε
     rw [mem_centralizer_iff]

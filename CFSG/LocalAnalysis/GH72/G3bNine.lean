@@ -9,6 +9,11 @@ public import CFSG.GroupTheory.DihedralTwoClassFusionSupport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21
 public import CFSG.GroupTheory.ClosurePairCommute
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -16,9 +21,6 @@ namespace CFSG.GH72
 
 open Subgroup DihedralGroup
 open scoped Pointwise
-
-private theorem zmod_two_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
 
 private theorem even_val_iff_castHom_eq_zero {m : ℕ} (hm : 1 ≤ m) (a : ZMod (2 ^ m)) :
     Even a.val ↔ ZMod.castHom (dvd_pow_self 2 (by omega : m ≠ 0)) (ZMod 2) a = 0 := by
@@ -68,7 +70,7 @@ private theorem not_even_val_iff_of_closure_sr_eq_top {m : ℕ} (hm : 2 ≤ m)
         (even_val_iff_castHom_eq_zero hm1 j).mp hej
       rw [hi, hj0]
     · have hci : ZMod.castHom h2 (ZMod 2) i = 1 := by
-        rcases zmod_two_eq_zero_or_one _ with h0 | h1
+        rcases zmod2_cases _ with h0 | h1
         · exact absurd h0 hi
         · exact h1
       have hnei : ¬ Even i.val := fun he => hi ((even_val_iff_castHom_eq_zero hm1 i).mp he)
@@ -76,7 +78,7 @@ private theorem not_even_val_iff_of_closure_sr_eq_top {m : ℕ} (hm : 2 ≤ m)
       have hjc : ZMod.castHom h2 (ZMod 2) j ≠ 0 := fun h0 =>
         hnej ((even_val_iff_castHom_eq_zero hm1 j).mpr h0)
       have hcj : ZMod.castHom h2 (ZMod 2) j = 1 := by
-        rcases zmod_two_eq_zero_or_one _ with h0 | h1
+        rcases zmod2_cases _ with h0 | h1
         · exact absurd h0 hjc
         · exact h1
       rw [hci, hcj]
@@ -120,17 +122,6 @@ private theorem not_even_val_iff_of_closure_sr_eq_top {m : ℕ} (hm : 2 ≤ m)
   have h2idx : (CFSG.GorensteinWalter.dihedralIndexTwoSubgroup m j).index = 2 :=
     CFSG.GorensteinWalter.dihedralIndexTwoSubgroup_index_eq_two hm1 j
   omega
-
-private theorem commute_of_mem_closure_pair {G : Type*} [Group G] {a b x y : G}
-    (hab : Commute a b) (hx : x ∈ Subgroup.closure ({a, b} : Set G))
-    (hy : y ∈ Subgroup.closure ({a, b} : Set G)) : Commute x y := by
-  obtain ⟨m, n, rfl⟩ := (CFSG.GroupTheory.mem_closure_pair_iff_of_commute hab).mp hx
-  obtain ⟨p, q, rfl⟩ := (CFSG.GroupTheory.mem_closure_pair_iff_of_commute hab).mp hy
-  have h1 : Commute (a ^ m * b ^ n) (a ^ p) :=
-    ((Commute.refl a).zpow_zpow m p).mul_left ((hab.symm).zpow_zpow n p)
-  have h2 : Commute (a ^ m * b ^ n) (b ^ q) :=
-    (hab.zpow_zpow m q).mul_left ((Commute.refl b).zpow_zpow n q)
-  exact h1.mul_right h2
 
 private theorem closure_pair_top_of_subgroup_closure {G : Type*} [Group G] {H : Subgroup G}
     {a b : G} (ha : a ∈ H) (hb : b ∈ H) (hgen : H = Subgroup.closure {a, b}) :
@@ -192,7 +183,7 @@ theorem isConj_involutions_of_dihedral_center {H C : Subgroup G} (hH : IsDihNona
     intro hAc
     have hcenter : ∀ g : DihedralGroup (2 ^ k), g * e ⟨a, ha⟩ = e ⟨a, ha⟩ * g := by
       intro g
-      rw [hAc, ← CFSG.CGT.Foote81L6.TStruct.zc_eq_r hk1]
+      rw [hAc, ← CGT.Foote81L6.Bridge.zc_eq hk1]
       exact CFSG.CGT.Foote81L6.zc_comm hk1 g
     have hab_comm : Commute a b := by
       have hsub : (⟨a, ha⟩ : ↥H) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
@@ -203,12 +194,12 @@ theorem isConj_involutions_of_dihedral_center {H C : Subgroup G} (hH : IsDihNona
     obtain ⟨x, hx, y, hy, hxy⟩ := CFSG.GH72.IsDihNonab.exists_mul_ne_mul ⟨k, hk2, ⟨e⟩⟩
     have hxcl : x ∈ Subgroup.closure ({a, b} : Set G) := by rw [← hgen]; exact hx
     have hycl : y ∈ Subgroup.closure ({a, b} : Set G) := by rw [← hgen]; exact hy
-    exact hxy (commute_of_mem_closure_pair hab_comm hxcl hycl).eq
+    exact hxy (Quasithin.F6.commute_of_mem_closure_pair hab_comm hxcl hycl).eq
   have hBc : e ⟨b, hb⟩ ≠ DihedralGroup.r ((2 ^ (k - 1) : ℕ) : ZMod (2 ^ k)) := by
     intro hBc
     have hcenter : ∀ g : DihedralGroup (2 ^ k), g * e ⟨b, hb⟩ = e ⟨b, hb⟩ * g := by
       intro g
-      rw [hBc, ← CFSG.CGT.Foote81L6.TStruct.zc_eq_r hk1]
+      rw [hBc, ← CGT.Foote81L6.Bridge.zc_eq hk1]
       exact CFSG.CGT.Foote81L6.zc_comm hk1 g
     have hab_comm : Commute a b := by
       have hsub : (⟨a, ha⟩ : ↥H) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
@@ -219,7 +210,7 @@ theorem isConj_involutions_of_dihedral_center {H C : Subgroup G} (hH : IsDihNona
     obtain ⟨x, hx, y, hy, hxy⟩ := CFSG.GH72.IsDihNonab.exists_mul_ne_mul ⟨k, hk2, ⟨e⟩⟩
     have hxcl : x ∈ Subgroup.closure ({a, b} : Set G) := by rw [← hgen]; exact hx
     have hycl : y ∈ Subgroup.closure ({a, b} : Set G) := by rw [← hgen]; exact hy
-    exact hxy (commute_of_mem_closure_pair hab_comm hxcl hycl).eq
+    exact hxy (Quasithin.F6.commute_of_mem_closure_pair hab_comm hxcl hycl).eq
   have hAord : orderOf (e ⟨a, ha⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
     exact hao
@@ -303,7 +294,7 @@ theorem isConj_involutions_of_dihedral_center {H C : Subgroup G} (hH : IsDihNona
     rw [← hz_center]
     exact Subgroup.mem_inf.mpr ⟨tH.2, htH_cent⟩
   have htH_eq : (tH : G) = z := by
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hz2 htH_zpow with h | h
+    rcases mem_zpowers_involution hz2 htH_zpow with h | h
     · exact absurd (Subtype.ext h) htH_ne_one
     · exact h
   have hstep : ∀ {x : ↥H} {m : ZMod (2 ^ k)}, e x = sr m → ConjIn C (x : G) z := by
@@ -339,7 +330,7 @@ theorem isConj_involutions_of_dihedral_center {H C : Subgroup G} (hH : IsDihNona
       hk2 hXord with hcentral | ⟨m, hm⟩
     · have hx_t : (⟨x, hx⟩ : ↥H) = tH := by
         apply e.injective
-        rw [htH_e, CFSG.CGT.Foote81L6.TStruct.zc_eq_r hk1]
+        rw [htH_e, CGT.Foote81L6.Bridge.zc_eq hk1]
         exact hcentral
       have hx_z : x = z := by
         have h1 : (⟨x, hx⟩ : ↥H) = (⟨z, hz⟩ : ↥H) := by
@@ -463,7 +454,7 @@ theorem corrected_factor_core {_S X Y W : Subgroup G} (hX : IsDihNonab X)
   have hw2 : w * w = 1 := by rw [← pow_two, ← hwo]; exact pow_orderOf_eq_one w
   have hzX_in_w : zX ∈ Subgroup.zpowers w := by rw [← hwcenter]; exact hzX_in_center
   have hzX_eq_w : zX = w := by
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hw2 hzX_in_w with h | h
+    rcases mem_zpowers_involution hw2 hzX_in_w with h | h
     · exact absurd h hzX1
     · exact h
   have hcenterW : W ⊓ Subgroup.centralizer (W : Set G) = Subgroup.zpowers zX := by
@@ -794,7 +785,7 @@ private theorem exists_dihGen {D : Subgroup G} (hD : IsDihNonab D) : Nonempty (D
     have hzmem : z ∈ Subgroup.zpowers w := by
       rw [← hwcenter]
       exact ⟨hz, Subgroup.mem_centralizer_iff.mpr hz_central⟩
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hw2' hzmem with h | h
+    rcases mem_zpowers_involution hw2' hzmem with h | h
     · exact absurd h hz1
     · rw [h, hwcenter]
   have hab' : (⟨a * b, mul_mem ha hb⟩ : ↥D) = e.symm (DihedralGroup.r 1) := by
@@ -810,7 +801,7 @@ private theorem exists_dihGen {D : Subgroup G} (hD : IsDihNonab D) : Nonempty (D
     have h : (⟨z, hz⟩ : ↥D) = (e.symm (DihedralGroup.r 1)) ^ (2 ^ (k - 1)) := by
       apply e.injective
       rw [hez, map_pow, MulEquiv.apply_symm_apply, DihedralGroup.r_one_pow]
-      exact CFSG.CGT.Foote81L6.TStruct.zc_eq_r hk1
+      exact CGT.Foote81L6.Bridge.zc_eq hk1
     rw [← hab'] at h
     have h' := congrArg Subtype.val h
     rw [Subgroup.coe_pow] at h'
@@ -878,8 +869,8 @@ private theorem card_inf_centralizer_left_eq {S D₁ D₂ : Subgroup G}
   have hcomm : ∀ x ∈ D₁ ⊓ Subgroup.centralizer ({a} : Set G), ∀ y ∈ D₂, x * y = y * x :=
     fun x hx y hy => hd.comm (mem_inf.1 hx).1 hy
   rw [hd.inf_centralizer_left ha,
-    CFSG.CGT.Foote81L6.card_sup_of_le_normalizer
-      (CFSG.CGT.Foote81L6.le_normalizer_of_comm hcomm) hinf, hfour.2.2]
+    inv_card_sup
+      (le_normalizer_of_elementwise_commute hcomm) hinf, hfour.2.2]
 
 omit [Finite G] in
 private theorem card_inf_centralizer_right_eq {S D₁ D₂ : Subgroup G}
@@ -893,8 +884,8 @@ private theorem card_inf_centralizer_right_eq {S D₁ D₂ : Subgroup G}
     exact (le_inf inf_le_left (inf_le_right.trans inf_le_left)).trans hd.inf_eq.le
   have hcomm : ∀ x ∈ D₁, ∀ y ∈ D₂ ⊓ Subgroup.centralizer ({a} : Set G), x * y = y * x :=
     fun x hx y hy => hd.comm hx (mem_inf.1 hy).1
-  rw [hd.inf_centralizer_right ha, CFSG.CGT.Foote81L6.card_sup_of_le_normalizer
-      (CFSG.CGT.Foote81L6.le_normalizer_of_comm hcomm) hinf, hfour.2.2]
+  rw [hd.inf_centralizer_right ha, inv_card_sup
+      (le_normalizer_of_elementwise_commute hcomm) hinf, hfour.2.2]
   omega
 
 omit [Finite G] in
@@ -943,8 +934,8 @@ private theorem card_inf_centralizer_of_mem_rotation {S D₁ D₂ : Subgroup G}
   have hc : ∀ x ∈ Subgroup.zpowers (g₁.a * g₁.b), ∀ y ∈ D₂, x * y = y * x :=
     fun x hx y hy => hd.comm (hRle hx) hy
   obtain ⟨r, hr, s, hs, rfl⟩ :=
-    (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer
-      (CFSG.CGT.Foote81L6.le_normalizer_of_comm hc)).1 htT
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute hc)).1 htT
   have hrs2 := (hd.mul_self_iff (hRle hr) hs).mp ht2
   have hrc : ∀ y ∈ D₁, y * r = r * y :=
     central_of_mem_rotation_involution h₁ g₁ hr hrs2.1
@@ -1348,26 +1339,16 @@ private theorem isSylowOf_centralizer_of_central {S : Subgroup G}
   hS.of_le ht le_top
 
 omit [Finite G] in
-private theorem eq_one_or_eq_of_mem_zpowers_sq {z w : G} (hz2 : z * z = 1)
-    (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, zpow_two, hz2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, zpow_two, hz2, one_zpow, one_mul]
-
-omit [Finite G] in
 private theorem mem_sup_zpowers_involution {z₁ z₂ w : G}
     (hz₁2 : z₁ * z₁ = 1) (hz₂2 : z₂ * z₂ = 1)
     (hcomm : ∀ x ∈ Subgroup.zpowers z₁, ∀ y ∈ Subgroup.zpowers z₂, x * y = y * x)
     (hw : w ∈ Subgroup.zpowers z₁ ⊔ Subgroup.zpowers z₂) (hw2 : w * w = 1) :
     w = 1 ∨ w = z₁ ∨ w = z₂ ∨ w = z₁ * z₂ := by
   obtain ⟨u, hu, v, hv, rfl⟩ :=
-    (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer
-      (CFSG.CGT.Foote81L6.le_normalizer_of_comm hcomm)).1 hw
-  have hu' := eq_one_or_eq_of_mem_zpowers_sq hz₁2 hu
-  have hv' := eq_one_or_eq_of_mem_zpowers_sq hz₂2 hv
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute hcomm)).1 hw
+  have hu' := mem_zpowers_involution hz₁2 hu
+  have hv' := mem_zpowers_involution hz₂2 hv
   rcases hu' with hu1 | hu1
   · rcases hv' with hv1 | hv1
     · left
@@ -1395,7 +1376,7 @@ private theorem eq_center_of_mem_commutator_involution {D : Subgroup G} (hD : Is
     exact hD.mem_centralizer_of_mem_commutator hw hw2
   have hwZ : w ∈ D ⊓ Subgroup.centralizer (D : Set G) := Subgroup.mem_inf.mpr ⟨hwD, hwc⟩
   rw [hzc] at hwZ
-  rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hwZ with h | h
+  rcases mem_zpowers_involution hz2 hwZ with h | h
   · exact absurd h hw1
   · exact h
 
@@ -1406,22 +1387,7 @@ private theorem map_commutator_le_of_map_le {H K : Subgroup G} {u : G}
   rw [map_commutator]
   exact commutator_mono h h
 
-private theorem exists_conj_le_of_isSylowOf_poly {K P Q : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf 2 P K) (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) :
-    ∃ c ∈ K, ∀ q ∈ Q, c * q * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R P₀
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have h1 : MulAut.conj c • (⟨q, hQK hq⟩ : K) ∈ MulAut.conj c • (R : Subgroup K) :=
-    smul_mem_pointwise_smul _ (MulAut.conj c) (R : Subgroup K)
-      (hR (Subgroup.mem_subgroupOf.mpr hq))
-  rw [← Sylow.coe_subgroup_smul, hc, hP₀, Subgroup.mem_subgroupOf] at h1
-  exact h1
-
-private theorem exists_conj_extremal_poly {S : Subgroup G} (hS : IsPGroup 2 S) {u v h : G}
+public theorem exists_conj_extremal_poly {S : Subgroup G} (hS : IsPGroup 2 S) {u v h : G}
     (hv : CFSG.ABGLocalTools.IsSylowOf 2 (S ⊓ Subgroup.centralizer ({v} : Set G))
       (Subgroup.centralizer ({v} : Set G))) (huv : h⁻¹ * v * h = u) :
     ∃ g : G, g⁻¹ * u * g = v ∧
@@ -1513,8 +1479,8 @@ private theorem exists_rotation_decomp {S D₁ D₂ : Subgroup G} (hd : DDDecomp
   have hc : ∀ x ∈ Subgroup.zpowers (g.a * g.b), ∀ y ∈ D₂, x * y = y * x :=
     fun x hx y hy => hd.comm (hRle hx) hy
   obtain ⟨r, hr, s, hs, rfl⟩ :=
-    (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer
-      (CFSG.CGT.Foote81L6.le_normalizer_of_comm hc)).1 htT
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute hc)).1 htT
   have hrs2 := (hd.mul_self_iff (hRle hr) hs).mp ht2
   have hrc : ∀ y ∈ D₁, y * r = r * y :=
     central_of_mem_rotation_involution h₁ g hr hrs2.1

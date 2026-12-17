@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -78,18 +82,18 @@ theorem lFiveGraphSylowDataInput_of_inputs
   refine ⟨S₀, d, hdata, ?_⟩
   set S : Subgroup G := S₀ ⊔ zpowers d ⊔ zpowers t with hSdef
   have htN' : t ∈ normalizer ((S₀ ⊔ zpowers d : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
+    mem_normalizer_sup_of_mem htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
   have hSp : IsPGroup 2 S :=
     isPGroup_sup_zpowers_of_mem_normalizer (isPGroup_sup_zpowers_of_mul_self_mem hS₀p hdS₀
-      (hQS hdd2)) htN' (isPGroup_zpowers_two_of_mul_self ht2)
+      (hQS hdd2)) htN' (isPGroup_zpowers_of_mul_self ht2)
   have hle : Q₀ ⊔ zpowers t ⊔ zpowers d ≤ S :=
     sup_le (sup_le (hQS.trans (le_sup_left.trans le_sup_left)) le_sup_right)
       (le_sup_right.trans le_sup_left)
   have hmax := maximal_inf_centralizer hset hK e ht hKt hQL hQc hdC hdQ
-    (fun h => hdS (sup_le_sup_right hQS _ h)) (mem_sup_left hdd2) hle
+    (fun h => hdS (sup_le_sup_right hQS _ h)) (Subgroup.mem_sup_left hdd2) hle
   have hodd : ¬ 2 ∣ S.index := by
     refine not_two_dvd_index_of_forall_conj hSp hmax fun s hsN hsp => ?_
-    have hyS : s * t * s⁻¹ ∈ S := (mem_normalizer_iff.1 hsN t).1 (mem_sup_right (mem_zpowers t))
+    have hyS : s * t * s⁻¹ ∈ S := (mem_normalizer_iff.1 hsN t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     obtain ⟨hC1, hC2⟩ :=
       hC G L hset K hK e t ht hKt hgraph c W₁ hW₁c hW₁2 hW₁t htN hLN Kc hfield S₀ d hS₀ hdata s
         hsN hsp
@@ -102,7 +106,7 @@ theorem lFiveGraphSylowDataInput_of_inputs
           _ = 1 := by rw [ht2]; group
       obtain ⟨z, hzS₀, hz⟩ := hThom _ h (by rw [h3]; exact hy2)
       rw [h3] at hz
-      exact ⟨z, mem_sup_left (mem_sup_left hzS₀), hz⟩
+      exact ⟨z, Subgroup.mem_sup_left (Subgroup.mem_sup_left hzS₀), hz⟩
     · exact absurd h hC1
     · exact absurd h hC2
   exact mem_normalizer_or_of_not_two_dvd_index hS₀p (hS₀N.trans (seitzTilde_le_normalizer W₁ Kc))

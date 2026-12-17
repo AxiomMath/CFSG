@@ -16,8 +16,6 @@ local notation "P45" => Equiv.Perm (Fin 45)
 
 local notation "PR" => PRep 45 6
 
-theorem hn45' : (45 : Nat) < 2 ^ 32 := by norm_num
-
 theorem lnK_lt (w L k : Nat) : lnK w L k < 2 ^ w := by
   unfold lnK
   rw [show Nat.mul w k = w * k from rfl, PK.fld_eq]
@@ -33,7 +31,7 @@ theorem prep_pc {p q : Nat} (hp : PR p gp) (hq : PR q gq) : PR (pc p q) (gp * gq
 
 theorem e2_sound {r p q : Nat} (h : e2 r p q = true) (hr : PR r gr) (hp : PR p gp)
     (hq : PR q gq) : gr = gp * gq :=
-  prep_unique hr (eq2_prep h hp hq)
+  Suz27216.suzPrep_eq hr (eq2_prep h hp hq)
 
 theorem e2_of_eq {r p q : Nat} (hr : PR r gr) (hp : PR p gp) (hq : PR q gq) (e : gr = gp * gq) :
     e2 r p q = true := by
@@ -109,7 +107,7 @@ theorem pow9_iff {p : Nat} (hp : PR p gp) : pow9 p = true ↔ gp ^ 9 = 1 := by
 theorem isId_iff {p : Nat} (hp : PR p gp) : isId p = true ↔ gp = 1 := isIdK_iff hp
 
 theorem beq_sound {p q : Nat} (h : Nat.beq p q = true) (hp : PR p gp) (hq : PR q gq) : gp = gq :=
-  prep_unique hp (Nat.eq_of_beq_eq_true h ▸ hq)
+  Suz27216.suzPrep_eq hp (Nat.eq_of_beq_eq_true h ▸ hq)
 
 variable {N csW : Nat} {T S R B Q Q1 Q2 : Nat → Nat} {c ρ β q q1 q2 : Nat → P45}
 
@@ -259,7 +257,7 @@ theorem eAllK_spec {W : Nat} (h : eAllK N T S csW R B W = true)
   intro i hi j hj
   obtain ⟨h1, h2, h3⟩ := h i hi j hj
   have hm := Nat.blt_eq.mp h1
-  refine ⟨_, hm, prep_unique (hT _ hm) ?_, fun e => ?_⟩
+  refine ⟨_, hm, Suz27216.suzPrep_eq (hT _ hm) ?_, fun e => ?_⟩
   · rw [Nat.eq_of_beq_eq_true h2]
     exact prep_pc (hR i hi) (hB j hj)
   · rw [e, Nat.beq_refl] at h3
@@ -281,7 +279,7 @@ theorem eGK_spec {g W : Nat} {g0 : P45} (h : eGK N T S g W = true) (hT : ∀ k <
   intro k hk
   obtain ⟨h1, h2, h3⟩ := h k hk
   have hm := Nat.blt_eq.mp h1
-  refine ⟨_, hm, prep_unique (hT _ hm) ?_, ?_⟩
+  refine ⟨_, hm, Suz27216.suzPrep_eq (hT _ hm) ?_, ?_⟩
   · rw [Nat.eq_of_beq_eq_true h2]
     exact prep_pc (hT k hk) hg
   · cases hk0 : Nat.beq (eL W k) 0

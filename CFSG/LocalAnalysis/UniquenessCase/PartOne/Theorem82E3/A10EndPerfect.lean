@@ -8,6 +8,8 @@ import CFSG.Quasithin.Vol2.Ch12Sec6KGCompHatA6
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinSyl
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndPhi
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -129,7 +131,7 @@ open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 variable {c : Ctx82E3 D}
 
 private theorem cycleType_of_pow_three_support {x : Equiv.Perm (Fin 10)} (h3 : x ^ 3 = 1)
-    (hsupp : x.support.card = 6 ∨ x.support.card = 9) :
+    (hsupp : x.supportFinset.card = 6 ∨ x.supportFinset.card = 9) :
     x.cycleType = {3, 3} ∨ x.cycleType = {3, 3, 3} := by
   have hct := CFSG.Quasithin.H13.S126C.cycleType_eq_replicate_of_cube h3
   have hsum := congrArg Multiset.sum hct
@@ -141,7 +143,7 @@ private theorem cycleType_of_pow_three_support {x : Equiv.Perm (Fin 10)} (h3 : x
   · right; rw [hct, hk]; decide +kernel
 
 private theorem card_centralizer_of_pow_three_support {x : Equiv.Perm (Fin 10)}
-    (h3 : x ^ 3 = 1) (hsupp : x.support.card = 6 ∨ x.support.card = 9) :
+    (h3 : x ^ 3 = 1) (hsupp : x.supportFinset.card = 6 ∨ x.supportFinset.card = 9) :
     Nat.card (Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin 10)))) = 432 ∨
       Nat.card (Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin 10)))) = 162 := by
   rcases cycleType_of_pow_three_support h3 hsupp with h | h
@@ -177,7 +179,7 @@ private theorem range_phiA_inclusion_le_centralizer (F : A10Frame c) {B : Subgro
     _ = F.phiA xM * F.phiA ⟨b, hbM⟩ := map_mul _ _ _
 
 private theorem isSolvable_range_of_le_centralizer {p : Equiv.Perm (Fin 10)} (hp3 : p ^ 3 = 1)
-    (hsupp : p.support.card = 6 ∨ p.support.card = 9) {X : Subgroup G}
+    (hsupp : p.supportFinset.card = 6 ∨ p.supportFinset.card = 9) {X : Subgroup G}
     (f : ↥X →* Equiv.Perm (Fin 10))
     (hle : f.range ≤ Subgroup.centralizer ({p} : Set (Equiv.Perm (Fin 10)))) :
     Group.IsSolvable ↥f.range := by
@@ -222,7 +224,7 @@ theorem le_relPPrimeCore_of_perfect_of_deg_ne_three (F : A10Frame c) {B : Subgro
     K ≤ CFSG.Open.relPPrimeCore 3 (Subgroup.centralizer (B : Set G)) := by
   classical
   obtain ⟨b, hbord, hBz⟩ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K421SylProof.exists_zpowers_of_card_three hB3
+    RankFourTheoremC.PEmpty.L617P.exists_zpowers_eq hB3
   have hb1 : b ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hbord
@@ -242,9 +244,9 @@ theorem le_relPPrimeCore_of_perfect_of_deg_ne_three (F : A10Frame c) {B : Subgro
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr hbA)
   have hp3 : p ^ 3 = 1 := A10Perm.isElemAbelian_atilde.2 p hpA
-  have hsupp : p.support.card = 6 ∨ p.support.card = 9 := by
+  have hsupp : p.supportFinset.card = 6 ∨ p.supportFinset.card = 9 := by
     have h := F.deg_zpowers_eq hbL
-    change F.deg (Subgroup.zpowers b) = p.support.card at h
+    change F.deg (Subgroup.zpowers b) = p.supportFinset.card at h
     rw [← h]
     exact hdeg
   let f : ↥(Subgroup.centralizer (B : Set G) ⊓ D.M) →* Equiv.Perm (Fin 10) :=

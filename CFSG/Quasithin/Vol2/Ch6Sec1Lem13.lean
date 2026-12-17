@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem10
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -205,7 +207,7 @@ theorem exists_conj_ZS_of_line (h : Hyp611Nat G T M L V n) {U : Subgroup G} (hUV
     refine (h.mem_ZS_iff_line hv hle ⟨_, hu'⟩).mpr ⟨c, ?_⟩
     have e := h.toAdd_E_conj_rho ℓ⁻¹ huV (by simpa using hu')
     simp only [Subgroup.coe_inv, inv_inv] at e
-    rw [e, hc, Matrix.mulVec_smul, map_inv, hℓ, ← hA, inv_mulVec_mulVec]
+    rw [e, hc, Matrix.mulVec_smul, map_inv, hℓ, ← hA, sl2_inv_mulVec_mulVec]
   · intro hz
     have hz' : (ℓ : G)⁻¹ * u * ℓ ∈ V := hz.1
     have huV : u ∈ V := by
@@ -241,7 +243,7 @@ theorem stmt6_1_13 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (hE612 : Ch6InE612) :
       unfold mQuot at hmU
       rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hmU
       exact hmU
-    have h1 := card_mul_relIndex_of_le hUV
+    have h1 := card_mul_relIndex' hUV
     rw [hj, hjn, hVcard] at h1
     exact Nat.eq_of_mul_eq_mul_right (by positivity) h1
   have hU1 : U ≠ ⊥ := by
@@ -297,7 +299,7 @@ theorem stmt6_1_13 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (hE612 : Ch6InE612) :
       rw [Set.mem_singleton_iff.mp hy]
       rw [D.conj_apply] at hfix
       have h2 := congrArg Subtype.val (D.E.injective (Multiplicative.toAdd.injective hfix))
-      rw [conjAct_apply_coe] at h2
+      rw [Ch4.G2Ru.conjAct_apply_coe] at h2
       have h3 : m * u * m⁻¹ = u := h2
       calc m * u = (m * u * m⁻¹) * m := by group
         _ = u * m := by rw [h3]

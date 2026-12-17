@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.W4Row.InvPackK
 public import Certificates.Data.W4RowRuE25
 public import CFSG.Certificates.Kernel.W4Row.EPackKSound
 public import CFSG.Certificates.Kernel.CF23L34.SlpSound
+import Certificates.Kernel.SporSch.Tits.Help
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.LQT.TC CFSG.KC.LQT.TC
 
 variable {n w : ℕ}
 
-theorem allLt_allN {p : ℕ} {f g : ℕ → Bool} (h : ∀ j < p, f j = g j) : allLt p f = allN p g := by
-  apply Bool.eq_iff_iff.2
-  rw [allLt_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact forall_congr' fun j => forall_congr' fun hj => by rw [h j hj]
-
 @[expose] noncomputable def e25LinesK (p m : ℕ) (cs : List (ℕ × ℕ)) : Bool :=
   allN p (fun a => allN p (fun b => (a == 0 && b == 0) ||
     allN m (fun k => k == 0 ||
@@ -27,11 +23,11 @@ theorem allLt_allN {p : ℕ} {f g : ℕ → Bool} (h : ∀ j < p, f j = g j) : a
 
 theorem e25Lines_eq (p m : ℕ) (cs : List (ℕ × ℕ)) : e25Lines p m cs = e25LinesK p m cs := by
   unfold e25Lines e25LinesK
-  refine allLt_allN fun a _ => allLt_allN fun b _ => ?_
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun a _ => CertificateChecks.KernelU6.Sec3.allLt_congrN fun b _ => ?_
   congr 1
-  refine allLt_allN fun k _ => ?_
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun k _ => ?_
   congr 1
-  exact allLt_allN fun j _ => rfl
+  exact CertificateChecks.KernelU6.Sec3.allLt_congrN fun j _ => rfl
 
 theorem invPack_eq (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {idn : ℕ} (hid : RS n w idn 1)
     {τ y v h : PArr} {T TI Y YI W WI H HI : ℕ} (ht1 : RR n w τ.1 T) (ht2 : RR n w τ.2 TI)
@@ -57,14 +53,10 @@ theorem invPack_eq (hn : n < 2 ^ 32) (hnw : n ≤ 2 ^ w) {idn : ℕ} (hid : RS n
       ((h2.comp hn hnw y1).comp hn hnw h1).eqA (hpr (cs.getD 2 (0, 0))),
       ((h2.comp hn hnw v1).comp hn hnw h1).eqA (hpr (cs.getD 3 (0, 0)))]
 
-theorem rep_unique {a : Array ℕ} {g h : Equiv.Perm (Fin n)} (hg : Rep n a g) (hh : Rep n a h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 theorem prp_transfer {r r' : PArr} {A AI : ℕ} {g : Equiv.Perm (Fin n)} (h : PrP n w r A AI)
     (hr : PRep n r g) (hr' : PRep n r' g) : PrP n w r' A AI := by
   obtain ⟨g', h1, h2, h3⟩ := h
-  obtain rfl := rep_unique h1.1 hr.1
+  obtain rfl := Rep.unique h1.1 hr.1
   exact ⟨g', hr', h2, h3⟩
 
 theorem pWord_rep {gens : List PArr} {R : List (Equiv.Perm (Fin n))}
@@ -179,7 +171,7 @@ theorem runP_out (n w idn : ℕ) : ∀ (p : List (ℤ × ℤ)) (r1 r2 : List ℕ
     dsimp only
     rw [hB]
     dsimp only
-    rw [sB, sB]
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
     exact hs k
 
 theorem runP_ckpt {n w idn : ℕ} {p : List (ℤ × ℤ)} {r1 r2 S1 S2 : List ℕ} {len L : ℕ}

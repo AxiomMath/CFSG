@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYSymplecticCritical
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMCyclicTwoExtension
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,7 +99,7 @@ theorem symplectic_critical_order_four_center_detects_core_action [Finite P] [No
   obtain ⟨φ, hφ, hφker⟩ := hφex
   have hYn : Y.Normal := normal_of_characteristic Y
   have hYD : Y ≤ D := map_center_le D
-  have hDcY : D ≤ centralizer (Y : Set P) := le_centralizer_iff.mp (map_center_le_centralizer D)
+  have hDcY : D ≤ centralizer (Y : Set P) := le_centralizer_iff.mp (center_map_le_centralizer D)
   have hEE : E ≤ D := by
     rw [← hEZ]
     exact le_sup_left
@@ -312,7 +316,7 @@ theorem symplectic_critical_order_four_center_detects_core_action [Finite P] [No
             _ = x * e' * r' := by rw [← mul_assoc, h1, mul_assoc]
         exact mul_right_cancel h3
       have huR : e' * r' ∈ R := R.mul_mem (hYR (hEcY e' he' he'c)) hr'
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hφr huF with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hφr huF with h1 | h1
       · left
         have hD' : e' * r' ∈ D := by
           rw [← hφker]

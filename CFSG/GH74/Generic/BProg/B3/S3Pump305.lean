@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Pump304
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,62 +15,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.S3 CFSG.GH
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_pLayerOf {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
-    g ∈ normalizer ((pLayerOf 2 X : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ normalizer (X : Set G) →
-      (pLayerOf 2 X).map (MulAut.conj g).toMonoidHom ≤ pLayerOf 2 X := by
-    intro g hg
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    have hX : X.map (MulAut.conj g).toMonoidHom = X := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-    have h := Stage1.Thm2.Recip.isPCompIn_map_conj hK g
-    rw [hX] at h
-    exact le_sSup h
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have h1 : (MulAut.conj g).toMonoidHom z ∈ (pLayerOf 2 X).map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hz
-    simpa [MulAut.conj_apply] using key hg h1
-  · intro hz
-    have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * z * g⁻¹) ∈
-        (pLayerOf 2 X).map (MulAut.conj g⁻¹).toMonoidHom := Subgroup.mem_map_of_mem _ hz
-    have h2 := key (inv_mem hg) h1
-    simpa [MulAut.conj_apply, mul_assoc] using h2
-
-theorem inf_pPrimeCoreOf_le {L M : Subgroup G} (hLM : L ≤ M) :
-    L ⊓ pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let N : Subgroup ↥L := (pPrimeCoreOf 2 M).subgroupOf L
-  have hNnorm : N.Normal := by
-    refine ⟨fun n hn l => ?_⟩
-    have hlM' : (l : G) ∈ normalizer (M : Set G) := Subgroup.le_normalizer (hLM l.2)
-    have hlO : (l : G) ∈ normalizer (pPrimeCoreOf 2 M : Set G) :=
-      TwoThin.mem_normalizer_pPrimeCoreOf hlM'
-    have hn' : (n : G) ∈ pPrimeCoreOf 2 M := hn
-    show (l : G) * (n : G) * (l : G)⁻¹ ∈ pPrimeCoreOf 2 M
-    exact (mem_normalizer_iff.mp hlO _).mp hn'
-  have hNodd : Odd (Nat.card ↥N) := by
-    have h1 : Nat.card ↥(N.map L.subtype) = Nat.card ↥N :=
-      Subgroup.card_map_of_injective L.subtype_injective
-    have h2 : N.map L.subtype ≤ pPrimeCoreOf 2 M := by
-      rintro _ ⟨n, hn, rfl⟩
-      exact hn
-    have h3 : Nat.card ↥(N.map L.subtype) ∣ Nat.card ↥(pPrimeCoreOf 2 M) :=
-      Subgroup.card_dvd_of_le h2
-    rw [h1] at h3
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) h3
-  have hNle : N ≤ pPrimeCore 2 ↥L :=
-    le_sSup ⟨hNnorm, Nat.coprime_two_left.2 hNodd⟩
-  intro m hm
-  obtain ⟨hmL, hmO⟩ := Subgroup.mem_inf.1 hm
-  exact ⟨⟨m, hmL⟩, hNle hmO, rfl⟩
-
-theorem pLayerOf_self {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
-  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (Lemma212Aux.isPCompIn_of_le hK le_rfl hK.1))
 
 omit [Finite G] in
 theorem eq_of_mul_odd {y o u : G} (hy2 : y * y = 1) (hodd : Odd (orderOf o)) (hu : u = o * y)
@@ -97,7 +42,7 @@ variable {x y : G} {K A T : Subgroup G}
 theorem le_pumpUp (h : Setup30 G x K A y) : Ly K y ≤ pumpUp 2 (Ly K y) y := by
   have hL := (Setup30.layer h).1
   have hLC : Ly K y ≤ centralizer ({y} : Set G) := (hL.1.trans inf_le_right)
-  have hself : pLayerOf 2 (Ly K y) = Ly K y := pLayerOf_self hL
+  have hself : pLayerOf 2 (Ly K y) = Ly K y := C3.Layer1.PumpH1.pLayerOf_self hL
   rw [TwoThin.pumpUp_eq_map_pumpupY]
   intro z hz
   refine ⟨⟨z, hLC hz⟩, TwoThin.subset_pumpupY _ ?_, rfl⟩
@@ -111,10 +56,10 @@ theorem conj_mem_pumpUp (h : Setup30 G x K A y)
     ∀ z ∈ pumpUp 2 (Ly K y) y, g * z * g⁻¹ ∈ pumpUp 2 (Ly K y) y := by
   have hL := (Setup30.layer h).1
   have hLC : Ly K y ≤ centralizer ({y} : Set G) := (hL.1.trans inf_le_right)
-  have hself : pLayerOf 2 (Ly K y) = Ly K y := pLayerOf_self hL
+  have hself : pLayerOf 2 (Ly K y) = Ly K y := C3.Layer1.PumpH1.pLayerOf_self hL
   have hgL : g ∈ normalizer ((Ly K y : Subgroup G) : Set G) := by
     rw [← hlayerU]
-    exact mem_normalizer_pLayerOf (Subgroup.le_normalizer hg)
+    exact S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer (Subgroup.le_normalizer hg)
   have hgC : g ∈ centralizer ({y} : Set G) := hg.2
   set Λ : Subgroup ↥(centralizer ({y} : Set G)) :=
     (pLayerOf 2 (Ly K y ⊓ centralizer ({y} : Set G))).subgroupOf (centralizer ({y} : Set G)) with hΛ
@@ -177,7 +122,7 @@ theorem pLayer_C0_eq_bot (h : Setup30 G x K A y)
         obtain ⟨⟨-, ⟨-, -, hbc⟩⟩, -⟩ := hJ.1 hb
         exact hbc a (hJH ha)
   have hodd : Odd (Nat.card ↥J) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd H) (Subgroup.card_dvd_of_le hJO)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O H) (Subgroup.card_dvd_of_le hJO)
   exact (eq_bot_of_perfect_of_odd hJperf hodd).le
 
 theorem invol_C0 (h : Setup30 G x K A y) (hT : IsZT x y T)
@@ -207,7 +152,7 @@ theorem invol_C0 (h : Setup30 G x K A y) (hT : IsZT x y T)
   set C1 : Subgroup G := CxK x L with hC1
   have hnormL : ∀ g ∈ U, g ∈ normalizer (L : Set G) := fun g hg => by
     rw [← hlayerU]
-    exact mem_normalizer_pLayerOf (Subgroup.le_normalizer hg)
+    exact S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer (Subgroup.le_normalizer hg)
   have huU : u ∈ U := ⟨hu.2, hu.1.1⟩
   have hTU : ∀ t ∈ T, t ∈ U := fun t ht =>
     ⟨hTS.le ht, mem_centralizer_singleton_iff.2 (hyc t ht)⟩
@@ -222,7 +167,7 @@ theorem invol_C0 (h : Setup30 G x K A y) (hT : IsZT x y T)
       have e : l * u * l⁻¹ * u⁻¹ = l * (u * l⁻¹ * u⁻¹) := by group
       rw [e]
       exact Subgroup.mul_mem _ hl this
-    exact inf_pPrimeCoreOf_le hLH (Subgroup.mem_inf.2 ⟨h2, h1⟩)
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hLH (Subgroup.mem_inf.2 ⟨h2, h1⟩)
   have hf : ∀ t ∈ T, ∀ c ∈ C1, t * c * t⁻¹ ∈ C1 := by
     intro t ht c hc
     have hmL := hnormL t (hTU t ht)
@@ -242,7 +187,7 @@ theorem invol_C0 (h : Setup30 G x K A y) (hT : IsZT x y T)
   have hTK₁ : IsSylowOf 2 T (T ⊔ C1) := hTS.of_le le_sup_left hK₁C
   have hSyl : IsSylowOf 2 (T ⊓ C1) C1 := hTK₁.inf_of_le_normalizer le_sup_right hK₁n
   obtain ⟨R, hR, huR⟩ := S3.exists_isSylowOf_ge (P := zpowers u) (K := C1)
-    (Subgroup.zpowers_le.2 huC1) (isPGroup_zpowers_of_involution hu2)
+    (Subgroup.zpowers_le.2 huC1) (isPGroup_zpowers_of_mul_self hu2)
   obtain ⟨k, hkC1, hk⟩ := hSyl.exists_mem_conj hR
   have hw : k⁻¹ * u * k ∈ T ⊓ C1 := (hk u).1 (huR (Subgroup.mem_zpowers u))
   have hw2 : (k⁻¹ * u * k) * (k⁻¹ * u * k) = 1 := by
@@ -259,7 +204,7 @@ theorem invol_C0 (h : Setup30 G x K A y) (hT : IsZT x y T)
       rw [← commutatorElement_inv]
       exact Subgroup.inv_mem _ hcomm
     have hodd : Odd (orderOf ⁅k, y⁆) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L) (Subgroup.orderOf_dvd_natCard _ hcomm')
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L) (Subgroup.orderOf_dvd_natCard _ hcomm')
     refine eq_of_mul_odd hy2 hodd ?_ ?_ hc
     · rw [commutatorElement_def]
       group

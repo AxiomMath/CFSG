@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocal.E6Heis
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisRootInj
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -111,10 +113,6 @@ theorem famProd_conj (η : Fin 3 → k) (he : ∀ j c d, H.e j c d = η j * c * 
 
 end Prod
 
-theorem mul_mul_mul_comm_of_comm {G : Type*} [Group G] (a b c d : G) (h : b * c = c * b) :
-    a * b * (c * d) = a * c * (b * d) := by
-  rw [mul_assoc a b, ← mul_assoc b c d, h, mul_assoc c b d, ← mul_assoc a c]
-
 theorem perm_e6B_mem (j : Fin 3) : permLattice TwistTag.E6.perm (e6B j) ∈ heisS TwistTag.E6.tag := by
   rw [permLattice_e6B]
   exact e6R_mem j
@@ -129,7 +127,7 @@ theorem orb_add_of_comm2 {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot T
   obtain ⟨ε, -, hF⟩ := twist_pinnedX σ hα
   unfold orb
   rw [hF (c + d), hF c, hF d, pinnedX_add, map_add, mul_add, pinnedX_add]
-  exact mul_mul_mul_comm_of_comm _ _ _ _ (hc d (ε * σ c))
+  exact swap_middle _ _ _ _ (hc d (ε * σ c))
 
 variable (hσ2 : ∀ c, σ (σ c) = c) {ε₀ : k} (hε₀ : ε₀ * ε₀ = 1)
   (hF₀ : ∀ w : k, twistHom TwistTag.E6 k σ

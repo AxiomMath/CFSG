@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEBridgeTitsBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

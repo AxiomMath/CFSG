@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CompatModel.Basic
 import Certificates.Kernel.HN1408.W441872Chk
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,15 +42,13 @@ theorem elemW_rev {w : List ℕ} (hw : lettersOK w = true) : elemW w.reverse = (
     rw [List.reverse_cons, elemW_append, ih hw', show l :: w = [l] ++ w from rfl, elemW_append,
       mul_inv_rev, inv_eq_of_mul_eq_one_right (gen_sq hl.1 hl.2)]
 
-theorem elemW_wordAZ : elemW wordAZ = elemA * elemZ := elemW_append wordA wordZ
-
 theorem rcA : RC (WK wordA) elemA := rc_word (w := wordA) (by decide)
 
 theorem rcB : RC (WK wordB) elemB := rc_word (w := wordB) (by decide)
 
 theorem rcAZ : RC (WK wordAZ) (elemA * elemZ) := by
   have h := rc_word (w := wordAZ) (by decide)
-  rwa [elemW_wordAZ] at h
+  rwa [CFSG.EvenSporadicStandard.HNRecog.elemW_wordAZ] at h
 
 theorem rcAB : RC (WK (wordA ++ wordB)) (elemA * elemB) := by
   have h := rc_word (w := wordA ++ wordB) (by decide)
@@ -86,12 +86,9 @@ theorem in2A_V {j : ℕ} (hj : j < 16) : In2A ⟨vE j, elemW_mem _⟩ := by
     change elemW (witConjAZ.getD (j - 6) []) * (elemA * elemZ) *
       (elemW (witConjAZ.getD (j - 6) []))⁻¹ = vE j
     rw [vE, e, elemW_append, elemW_append, elemW_rev (conjAZ_letters (j - 6) (by omega)),
-      elemW_wordAZ]
+      CFSG.EvenSporadicStandard.HNRecog.elemW_wordAZ]
 
 theorem pow4_eq (x : Equiv.Perm (Fin 1408)) : x * x * (x * x) = x ^ 4 := by
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
-theorem pow5_eq (x : Equiv.Perm (Fin 1408)) : x * x * (x * x) * x = x ^ 5 := by
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem vertK_sound {b a az m X : ℕ} {g : List ℕ} {v : Equiv.Perm (Fin 1408)} (hX : RC X v)

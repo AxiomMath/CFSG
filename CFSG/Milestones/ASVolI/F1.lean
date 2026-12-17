@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 import CFSG.Quasithin.Background.RonanF13Core
 import CFSG.Quasithin.Background.RonanF13Listed
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -176,9 +177,6 @@ private theorem loc_le_of_isPGroup_of_odd {P T : Subgroup G} (hP : IsPGroup 2 �
     exact Subgroup.mem_top _
   exact (Subgroup.mem_subgroupOf).mp hmem
 
-private theorem loc_pCoreOf_isPGroup (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-
 private theorem loc_pCoreOf_le {T H : Subgroup G} (h : IsSylowTwoOf T H) : pCoreOf 2 H ≤ T := by
   have hNH : pCoreOf 2 H ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
@@ -186,7 +184,7 @@ private theorem loc_pCoreOf_le {T H : Subgroup G} (h : IsSylowTwoOf T H) : pCore
   have hTP : T ≤ pCoreOf 2 H ⊔ T := le_sup_right
   have hPH : pCoreOf 2 H ⊔ T ≤ H := sup_le hNH h.1
   have hP : IsPGroup 2 ↥(pCoreOf 2 H ⊔ T) :=
-    IsPGroup.to_sup_of_normal_left' (loc_pCoreOf_isPGroup H) h.2.1 (h.1.trans hHN)
+    IsPGroup.to_sup_of_normal_left' (H13.I1277.pcore_isPGroup H) h.2.1 (h.1.trans hHN)
   have hdvd : T.relIndex (pCoreOf 2 H ⊔ T) ∣ T.relIndex H := by
     rw [← Subgroup.relIndex_mul_relIndex T (pCoreOf 2 H ⊔ T) H hTP hPH]
     exact dvd_mul_right _ _
@@ -196,8 +194,8 @@ private theorem loc_pCoreOf_le {T H : Subgroup G} (h : IsSylowTwoOf T H) : pCore
 private theorem loc_pCoreOf_inf_le {K H : Subgroup G} (hKH : K ≤ H) :
     pCoreOf 2 H ⊓ K ≤ pCoreOf 2 K := by
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((loc_pCoreOf_isPGroup H).to_le inf_le_left)
-  exact CFSG.Quasithin.F7.le_normalizer_inf
+    ((H13.I1277.pcore_isPGroup H).to_le inf_le_left)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
     (hKH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)) Subgroup.le_normalizer
 
 private theorem loc_borelOf_eq_normalizer {Li Lj S : Subgroup G} (h : Hyp111R Li Lj S) :
@@ -214,7 +212,7 @@ private theorem loc_borelOf_eq_normalizer {Li Lj S : Subgroup G} (h : Hyp111R Li
     have hO : pCoreOf 2 Li = ⊥ := by
       have h1 := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Li).trans (le_sup_left.trans le_sup_left)) hG0
-        (loc_pCoreOf_isPGroup Li)
+        (H13.I1277.pcore_isPGroup Li)
       rw [h.hyp.o2] at h1
       exact le_bot_iff.mp h1
     set P := Li ⊔ S ⊔ borelOf Lj S with hP
@@ -232,7 +230,7 @@ private theorem loc_borelOf_eq_normalizer {Li Lj S : Subgroup G} (h : Hyp111R Li
     have hcent : Li ≤ Subgroup.centralizer (pCoreOf 2 P : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
     have hLiQ : Li ≤ pCoreOf 2 P := fun x hx => hi.charTwo ⟨hLiP hx, hcent hx⟩
-    have hLi2 : IsPGroup 2 ↥Li := (loc_pCoreOf_isPGroup P).to_le hLiQ
+    have hLi2 : IsPGroup 2 ↥Li := (H13.I1277.pcore_isPGroup P).to_le hLiQ
     have hsyl : Li ≤ S ⊓ Li := loc_le_of_isPGroup_of_odd hLi2 inf_le_right hi.sylow.2.2
     apply h.r1.borel_ne
     have e : S ⊓ Li = Li := le_antisymm inf_le_right hsyl
@@ -262,10 +260,10 @@ private theorem loc_borelOf_le_normalizer_borelOf {Li Lj S : Subgroup G} (h : Hy
     intro b hb
     have hbX : b ∈ X := Subgroup.mem_sup_right hb
     have hbLi : b ∈ Subgroup.normalizer (Li : Set G) := hi.borel_le hb
-    have hcLi : conjSub b Li = Li := CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer hbLi
+    have hcLi : conjSub b Li = Li := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbLi
     have hbY : conjSub b (X ⊓ Li) = X ⊓ Li :=
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
-        (CFSG.Quasithin.F7.mem_normalizer_inf (Subgroup.le_normalizer hbX) hbLi)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
+        (ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hbX) hbLi)
     have hM1 : conjSub b (borelOf Li S) ≤ Li :=
       (conjSub_mono b (CFSG.Quasithin.F1.borelOf_le Li S)).trans hcLi.le
     have hM2 : S ⊓ Li ≤ conjSub b (borelOf Li S) :=
@@ -315,7 +313,7 @@ private theorem loc_isSylowTwoOf_bigB_of_normal {L1 L2 S : Subgroup G} (h : Hyp1
   have hle : borelOf L1 S ⊔ S ≤ bigB L1 L2 S := sup_le hB1B hSB'
   rw [← Subgroup.relIndex_mul_relIndex S (borelOf L1 S ⊔ S) (bigB L1 L2 S) hS1 hle]
   have hf1 : ¬ 2 ∣ S.relIndex (borelOf L1 S ⊔ S) := by
-    rw [CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer (hB1B.trans hSB),
+    rw [Lin2.relIndex_sup_of_le_normalizer (hB1B.trans hSB),
       ← Subgroup.inf_relIndex_right]
     have hinf : S ⊓ borelOf L1 S = S ⊓ L1 :=
       le_antisymm (inf_le_inf_left S (CFSG.Quasithin.F1.borelOf_le L1 S))
@@ -325,12 +323,12 @@ private theorem loc_isSylowTwoOf_bigB_of_normal {L1 L2 S : Subgroup G} (h : Hyp1
       (isSylowTwoOf_mono_right h.hyp.h1.sylow (CFSG.Quasithin.F1.sylow_le_borelOf L1 S)
         (CFSG.Quasithin.F1.borelOf_le L1 S))
   have hB2N : borelOf L2 S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ S : Subgroup G) : Set G) :=
-    CFSG.Quasithin.F1.le_normalizer_sup (loc_borelOf_le_normalizer_borelOf h) (hB2B.trans hSB)
+    A1a.le_normalizer_sup (loc_borelOf_le_normalizer_borelOf h) (hB2B.trans hSB)
   have hbig : bigB L1 L2 S = borelOf L2 S ⊔ (borelOf L1 S ⊔ S) := by
     simp only [bigB]
     rw [← sup_assoc, sup_comm (borelOf L2 S) (borelOf L1 S)]
   have hf2 : ¬ 2 ∣ (borelOf L1 S ⊔ S).relIndex (bigB L1 L2 S) := by
-    rw [hbig, CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hB2N]
+    rw [hbig, Lin2.relIndex_sup_of_le_normalizer hB2N]
     intro hd
     have hS2 : S ⊓ L2 ≤ borelOf L1 S ⊔ S := inf_le_left.trans le_sup_right
     have hdvd := Subgroup.relIndex_dvd_of_le_left (borelOf L2 S) hS2
@@ -388,7 +386,7 @@ private theorem loc_rankOneAt {L T : Subgroup G} (hT : IsSylowTwoOf T L)
   have hker : π.ker ≤ T' := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (CFSG.Quasithin.F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact loc_pCoreOf_le hT h1
   set Tb : Subgroup (oTwoQuot ↥L) := T'.map π with hTb
   have hTb2 : IsPGroup 2 Tb := (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm).map π
@@ -517,10 +515,10 @@ private theorem loc_isSolvable_bigB {L1 L2 S : Subgroup G} (h : Hyp111R L1 L2 S)
   have hB1 := loc_isSolvable_borelOf hfin h.hyp.h1.sylow h.r1
   have hB2 := loc_isSolvable_borelOf hfin h.hyp.h2.sylow h.r2
   have hX : Group.IsSolvable ↥(borelOf L1 S ⊔ borelOf L2 S) :=
-    CFSG.Quasithin.F1.isSolvable_sup_of_le_normalizer hB1 hB2 (loc_borelOf_le_normalizer_borelOf h)
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hB1 hB2 (loc_borelOf_le_normalizer_borelOf h)
   have hS : Group.IsSolvable S := loc_isSolvable_of_isPGroup_two h.hyp.h1.pgroup
-  exact CFSG.Quasithin.F1.isSolvable_sup_of_le_normalizer hX hS
-    (CFSG.Quasithin.F1.le_normalizer_sup
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hX hS
+    (A1a.le_normalizer_sup
       (CFSG.Quasithin.F1.le_normalizer_borelOf h.hyp.h1.normalizes)
       (CFSG.Quasithin.F1.le_normalizer_borelOf h.hyp.h2.normalizes))
 
@@ -565,7 +563,7 @@ private theorem loc_map_borelOf_eq_normalizer {Li S : Subgroup G}
   have hker : π.ker ≤ T := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 Li := (CFSG.Quasithin.F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 Li := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact loc_pCoreOf_le hsyl h1
   refine ⟨?_, ?_, ?_⟩
   · exact (hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hsyl.1).symm).map π
@@ -585,7 +583,7 @@ private theorem loc_finite_of_hyp {Li Lj S : Subgroup G} (h : Hyp111At Li Lj S) 
     refine Finite.of_injective
       (fun x : ↥(pCore 2 ↥Li) => (⟨((x : ↥Li) : G),
         (inf_le_left : S ⊓ Li ≤ S) (loc_pCoreOf_le h.sylow
-          ((CFSG.Quasithin.F1.mem_pCore_iff_coe (x : ↥Li)).mp x.2))⟩ : ↥S))
+          ((A38c8.mem_pCore_iff_coe' (x : ↥Li)).mp x.2))⟩ : ↥S))
       (fun a b hab => Subtype.ext (Subtype.ext (Subtype.mk.inj hab)))
   exact Finite.of_equiv _ (Subgroup.groupEquivQuotientProdSubgroup (s := pCore 2 ↥Li)).symm
 
@@ -609,28 +607,6 @@ private theorem loc_f13Setup {L1 L2 S : Subgroup G} (h : Hyp111R L1 L2 S) : F13S
   bigB_le_ns1 := (loc_bigB_le_normalizer_sylow h).1
   bigB_le_ns2 := (loc_bigB_le_normalizer_sylow h).2
   solvable := loc_isSolvable_bigB h
-
-private theorem loc_le_normalizer_of_commute {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 := h a ha y hy
-    have : a * y * a⁻¹ = y := by rw [h1]; group
-    rw [this]
-    exact hy
-  · intro hay
-    have h1 := h a⁻¹ (A.inv_mem ha) _ hay
-    have h2 : y = a⁻¹ * (a * y * a⁻¹) * a := by group
-    have h3 : a⁻¹ * (a * y * a⁻¹) = (a * y * a⁻¹) * a⁻¹ := h1
-    have h4 : y = a * y * a⁻¹ := by
-      calc y = a⁻¹ * (a * y * a⁻¹) * a := h2
-        _ = (a * y * a⁻¹) * a⁻¹ * a := by rw [h3]
-        _ = a * y * a⁻¹ := by group
-    rw [h4]
-    exact hay
 
 private theorem loc_f13_of_part5 {Li Lj S : Subgroup G} (h : Hyp111R Li Lj S)
     (h5 : ∃ Di Dj : Subgroup G, IsHallTwoPrime Di (borelOf Li S) ∧
@@ -657,7 +633,7 @@ section CertF13
 
 open CFSG.Quasithin.RonanF13 (core5 rankOneTwist_of_listed)
 
-private theorem f13_main : F_1_3 := by
+public theorem f13_main : F_1_3 := by
   intro G _ L₁ L₂ S h
   have hR : Hyp111R L₁ L₂ S := loc_hyp111R_of rankOneListedFacts h
   have hset := loc_f13Setup hR
@@ -665,9 +641,9 @@ private theorem f13_main : F_1_3 := by
   have hT2 := rankOneTwist_of_listed h.h2.listed
   obtain ⟨D1, D2, hD1, hD2, hE1, hE2, hcomm, hBE, hHall, hab⟩ := core5 hset hT1 hT2
   have hcomm' : ∀ x ∈ D2, ∀ y ∈ D1, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
-  refine ⟨loc_f13_of_part5 hR ⟨D1, D2, hD1, hD2, hE1, hE2, loc_le_normalizer_of_commute hcomm,
+  refine ⟨loc_f13_of_part5 hR ⟨D1, D2, hD1, hD2, hE1, hE2, q_normalizes_of_comm hcomm,
       hBE, hab, hHall⟩, loc_f13_of_part5 hR.symm ⟨D2, D1, hD2, hD1, hE2, hE1,
-      loc_le_normalizer_of_commute hcomm', ?_, ?_, ?_⟩⟩
+      q_normalizes_of_comm hcomm', ?_, ?_, ?_⟩⟩
   · rw [sup_comm (borelOf L₂ S) (borelOf L₁ S), hBE]
     exact sup_right_comm S D1 D2
   · rw [sup_comm D2 D1]
@@ -679,9 +655,6 @@ end CertF13
 
 section CertF13Main
 
-
-theorem as_F_1_3 : F_1_3 := by
-  exact f13_main
 
 end CertF13Main
 

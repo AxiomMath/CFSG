@@ -26,7 +26,7 @@ theorem gnV_subgroupOf_map_le {T H : Subgroup X} (hT : T ≤ H) :
   intro x hx
   change (x : X) ∈ gnV T
   have hxT' : x ∈ T.subgroupOf H :=
-    (CFSG.Quasithin.omegaOneCenterOf_le (T.subgroupOf H)) hx
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (T.subgroupOf H)) hx
   have hxT : (x : X) ∈ T := Subgroup.mem_subgroupOf.mp hxT'
   have hxcentH : ∀ y ∈ T.subgroupOf H, y * x = x * y :=
     fun y hy => CFSG.Quasithin.mem_centralizer_of_mem_omegaOneCenterOf hx hy
@@ -34,7 +34,7 @@ theorem gnV_subgroupOf_map_le {T H : Subgroup X} (hT : T ≤ H) :
     intro y hy
     simpa using congrArg Subtype.val (hxcentH ⟨y, hT hy⟩ (Subgroup.mem_subgroupOf.mpr hy))
   have hx2 : (x : X) ^ 2 = 1 := by
-    simpa using congrArg Subtype.val (CFSG.Quasithin.sq_eq_one_of_mem_omegaOneCenterOf hx)
+    simpa using congrArg Subtype.val (A4.sq_eq_one_of_mem_omegaOneCenterOf hx)
   exact Subgroup.subset_normalClosure (CFSG.Quasithin.mem_omegaOneCenterOf hxT hxcent hx2)
 
 omit [Finite X] in

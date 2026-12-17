@@ -92,3 +92,18 @@ structure Ctx7 extends Ctx5 G L where
   hV : V1 e = closure {s.fr.z, d}
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y6b_t_sq (c : Ctx5 G L) : c.s.t * c.s.t = 1 := by
+  have h := pow_orderOf_eq_one c.s.t
+  rw [c.s.t_order] at h
+  simpa [pow_two] using h
+
+end CFSG.OddStandard.HigherRank.YamadaG23

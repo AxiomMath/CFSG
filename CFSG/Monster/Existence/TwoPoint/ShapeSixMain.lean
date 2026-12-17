@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Existence.TwoPointConj
 public import CFSG.Monster.GMS.S342
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,18 +20,11 @@ section Transport
 
 variable {H H' : Type*} [Group H] [Group H']
 
-theorem shapeSix_centralizer_pair_eq_inf (c e : H) :
-    Subgroup.centralizer ({c, e} : Set H) =
-      Subgroup.centralizer {c} ⊓ Subgroup.centralizer {e} := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
-
 theorem map_centralizer_pair_equiv (f : H ≃* H') (c e : H) :
     (Subgroup.centralizer ({c, e} : Set H)).map f.toMonoidHom =
       Subgroup.centralizer {f c} ⊓ Subgroup.centralizer {f e} := by
-  rw [shapeSix_centralizer_pair_eq_inf, Subgroup.map_inf _ _ _ f.injective,
-    map_centralizer_singleton, map_centralizer_singleton]
+  rw [centralizer_pair, Subgroup.map_inf _ _ _ f.injective,
+    Walter.map_centralizer_singleton_mulEquiv, Walter.map_centralizer_singleton_mulEquiv]
 
 theorem pairCent_transport_equiv (f : H ≃* H') (c e : H) :
     Nat.card ↥(Subgroup.centralizer ({f c} : Set H') ⊓ Subgroup.centralizer ({f e} : Set H')) =
@@ -71,7 +66,7 @@ theorem exists_base_rep_fourB {G : Type} [Group G] {a z₀ α β : G} (hα : IsC
   have e : k * α * k⁻¹ * (k * β * k⁻¹) = k * (α * β) * k⁻¹ := by group
   have hconj : ∀ w : G, IsConj w (k * w * k⁻¹) := fun w => isConj_iff.2 ⟨k, rfl⟩
   refine ⟨k * β * k⁻¹, ⟨h1.trans (hconj β), ?_, ?_⟩, TwoPointShape.conj k hs⟩
-  · rw [e, ← orderOf_eq_of_isConj (hconj (α * β))]
+  · rw [e, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (hconj (α * β))]
     exact h2
   · rw [e, conj_pow]
     exact h3.trans (hconj _)

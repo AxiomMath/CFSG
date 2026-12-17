@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallActionGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicNormObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicScalarNorm
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -31,7 +32,7 @@ theorem rank_one_cyclic_action_excludes_congruence_involution {Ambient : Type gr
       (cyclicScalarAutEquiv (2 ^ (exponent + 3)) coordinates).toMonoidHom
         (cyclicScalarAutEquiv (2 ^ (exponent + 3)) coordinates).injective
     change action.ker = (MulAut.conjNormal (H := Normal)).ker at heq
-    exact heq.trans ((conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing)
+    exact heq.trans ((ker_conjNormal Normal).trans hselfCentralizing)
   have helementNe : element ∉ Normal := by
     intro helement
     have hone : action element = 1 := hactionKernel.symm.le helement
@@ -128,7 +129,7 @@ theorem rank_one_self_centralizing_cyclic_index_two {Ambient : Type groupUnivers
     Normal.index ≤ 2 := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hconjugationKernel : (MulAut.conjNormal (H := Normal)).ker = Normal :=
-    (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+    (ker_conjNormal Normal).trans hselfCentralizing
   obtain ⟨normalRank, hnormalCard⟩ := (hpgroup.to_subgroup Normal).exists_card_eq
   by_cases hsmall : normalRank ≤ 2
   · have hautomorphismCard : Nat.card (MulAut Normal) ≤ 2 := by

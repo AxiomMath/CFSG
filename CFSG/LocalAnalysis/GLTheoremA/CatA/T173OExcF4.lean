@@ -28,9 +28,9 @@ theorem isLongRoot_or_isShortRoot
   | basis j =>
     fin_cases j
     · exact Or.inl ⟨1, one_smul _ _⟩
-    · exact Or.inl (exists_weyl_smul_single_of_cartan (τ := .F4)
+    · exact Or.inl (GGFinModel.G5.g5_edge_conj (τ := .F4)
         (i := (⟨0, by decide⟩ : Fin Tag.F4.rank)) (j := ⟨1, by decide⟩) (by decide) (by decide))
-    · exact Or.inr (exists_weyl_smul_single_of_cartan (τ := .F4)
+    · exact Or.inr (GGFinModel.G5.g5_edge_conj (τ := .F4)
         (i := (⟨3, by decide⟩ : Fin Tag.F4.rank)) (j := ⟨2, by decide⟩) (by decide) (by decide))
     · exact Or.inr ⟨1, one_smul _ _⟩
   | reflect i hv ih =>

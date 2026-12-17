@@ -10,6 +10,12 @@ public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Nat
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Nat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,13 +26,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Blueprint CFSG.Qu
 open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.HS
 open scoped IsMulCommutative Matrix
 
-private theorem not_isPGroup_two_of_three_dvd {Γ : Type*} [Group Γ] [Finite Γ]
-    {H : Subgroup Γ} (h3 : 3 ∣ Nat.card ↥H) : ¬ IsPGroup 2 ↥H := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three (hk ▸ h3)) (by norm_num)
-
 theorem conclK_hs_u16
     (MK : Subgroup G₀) :
     ConclK G₀ M16 (eSub basis_u16) MK := by
@@ -34,7 +33,7 @@ theorem conclK_hs_u16
   have hE2 : IsPGroup 2 ↥(eSub basis_u16) :=
     IsPGroup.of_card (n := 4) (card_eSub basis_u16)
   have hH2 : ¬ IsPGroup 2 ↥M16 :=
-    not_isPGroup_two_of_three_dvd (by rw [card_M16]; norm_num)
+    duad_not_isPGroup_two_of_three_dvd (by rw [card_M16]; norm_num)
   have hO : pCoreOf 2 M16 = eSub basis_u16 :=
     pCoreOf_eq_of_max refData_u16.le refData_u16.norm hE2 refData_u16.simple hH2
   have hVL : eSub basis_u16 ≤ M16 := hO ▸ CFSG.LieType.BorelTits.pCoreOf_le 2 M16
@@ -50,11 +49,11 @@ theorem conclK_hs_u16
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
   have hq : CFSG.IsQuasisimple (↥M16 ⧸ CFSG.pCore 2 ↥M16) :=
     CFSG.IsQuasisimple.of_mulEquiv eQ
-      (Hex.isQuasisimple_of_simple Hex.alt6_simple Hex.alt6_nonabelian)
+      (S126T2.isQuasisimple_of_simple_nc isSimpleGroup_alt6 LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian)
   have hshape : Shape443 (↥M16 ⧸ CFSG.pCore 2 ↥M16) :=
     Or.inr (Or.inr (Or.inr (Or.inl ⟨eQ⟩)))
   have hcardX : Nat.card (↥M16 ⧸ CFSG.pCore 2 ↥M16) = 360 := by
-    rw [Nat.card_congr eQ.toEquiv, Hex.card_alt6]
+    rw [Nat.card_congr eQ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   let β : ↥(eSub basis_u16) →* Multiplicative (AltHeart 6) :=
     (AddMonoidHom.toMultiplicative Hex.hmap).comp (Hex.coords basis_u16).toMonoidHom
   have hβ : ∀ x, Multiplicative.toAdd (β x) =
@@ -100,7 +99,7 @@ theorem conclK_hs_u16
       FFa.isFFModule_heart6
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_u16 : Set G₀))
       (eSub basis_u16)) :=
-    isFFModule_of_le
+    B1Red.isFFModule_mono
       (Subgroup.map_mono (Subgroup.subgroupOf_mono
         (Subgroup.normalizer (eSub basis_u16 : Set G₀)) M16_le_eNorm)) hFFL
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
@@ -117,7 +116,7 @@ theorem conclK_hs_u16
     norm_num at h1
   ·
     rintro ⟨-, hc, -⟩
-    rw [F420.center_eq_bot_of_mulEquiv' eQ (alternatingGroup.center_eq_bot (by norm_num))] at hc
+    rw [GorensteinWalter.center_eq_bot_of_mulEquiv eQ (alternatingGroup.center_eq_bot (by norm_num))] at hc
     rw [Subgroup.card_bot] at hc
     norm_num at hc
   ·
@@ -131,7 +130,7 @@ theorem conclK_hs_u8
   unfold ConclK
   have hQ2 : IsPGroup 2 ↥Q8 := IsPGroup.of_card (n := 6) (by rw [card_Q8]; norm_num)
   have hH2 : ¬ IsPGroup 2 ↥N8 :=
-    not_isPGroup_two_of_three_dvd (by rw [card_N8]; norm_num)
+    duad_not_isPGroup_two_of_three_dvd (by rw [card_N8]; norm_num)
   have : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
   have hO : pCoreOf 2 N8 = Q8 :=
     pCoreOf_eq_of_max Q8_le_N8 N8_le_normalizer_Q8 hQ2

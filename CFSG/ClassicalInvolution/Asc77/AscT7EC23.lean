@@ -25,7 +25,7 @@ theorem exists_mem_MGrp_of_mem_muGroup (y : ↥(muGroup Ω W)) :
   obtain ⟨m₀, hm₀, c, hc, rfl⟩ := hm
   refine ⟨m₀, hm₀, ?_⟩
   have h0 : m₀ ∈ Subgroup.normalizer (W : Set G) := Thompson.MGrp_le_normalizer Ω W hm₀
-  have hcN : c ∈ Subgroup.normalizer (W : Set G) := Thompson.OCW_le_normalizer W hc
+  have hcN : c ∈ Subgroup.normalizer (W : Set G) := AschTight.Sec7.OCW_le_normalizer W hc
   rw [hy, Thompson.piG_mul h0 hcN, Thompson.piG_of_mem_sup (Subgroup.mem_sup_right hc), mul_one]
 
 end T7E

@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.C3.Layer1.EvenSE413
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RJ
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +42,7 @@ theorem false_of_third (h38 : B_thm1_L38_rel) (h3rd : B_thm1_L39_third_rel)
   obtain ⟨hJc, hJn, r, hrodd, -, hI, -⟩ := hL32 G hG hN x y K f₁ cfg2.fmax h5
   obtain ⟨x₃, hconj, hmem₃⟩ := h3rd G hG hN x y K T (v₁ T f a) S f₁ z cfg2 hlt w₁ hw₁ hcard hnotA7 h5
   have hCN : centralizer ({f₁} : Set G) ≤ normalizer ((pumpJ K f₁ : Subgroup G) : Set G) :=
-    fun c hc => Thm1L3.mem_normalizer_of_conj_le (hJn c hc)
+    fun c hc => mem_normalizer_of_forall_conj_mem (hJn c hc)
   have hNxK : NxK f₁ (pumpJ K f₁) = centralizer ({f₁} : Set G) := by
     unfold NxK
     exact inf_eq_left.2 hCN
@@ -56,7 +59,7 @@ theorem false_of_third (h38 : B_thm1_L38_rel) (h3rd : B_thm1_L39_third_rel)
   have hW'' : IsSylowOf 2 W'' ⊤ := isSylowOf_iff.2 ⟨le_top, hW''p, hW''idx⟩
   have hcen : twoPartCard (centralizer ({x₃} : Set G)) = Nat.card ↥T := by
     have h1 : Nat.card ↥(centralizer ({x} : Set G)) = Nat.card ↥(centralizer ({x₃} : Set G)) :=
-      card_centralizer_eq_of_isConj' hconj
+      natCard_centralizer_eq_of_isConj hconj
     have h2 := F.cfg.setup.sylowT.card_eq
     unfold twoPartCard
     rw [← h1]
@@ -79,7 +82,7 @@ theorem false_of_third (h38 : B_thm1_L38_rel) (h3rd : B_thm1_L39_third_rel)
     exact h1.trans F.hle
   have hPsyl : IsSylowOf 2 (T ⊓ K) K :=
     F.cfg.setup.sylowT.inf_of_le_normalizer F.cfg.hKx
-      (fun c hc => Thm1L3.mem_normalizer_of_conj_le (hKnorm c hc))
+      (fun c hc => mem_normalizer_of_forall_conj_mem (hKnorm c hc))
   have hzJ : z ∈ layerI K f₁ :=
     Thm1.z_mem_layerI hPsyl F.isFMember_f₁.2.2.1 hI hrodd hzu
   have hz₃ : z ∈ v₁ T f a ⊓ pumpJ K f₁ ∧ orderOf z = 2 ∧ ∀ t ∈ v₁ T f a, t * z = z * t := by

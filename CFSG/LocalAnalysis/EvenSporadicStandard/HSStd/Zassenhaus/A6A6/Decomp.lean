@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Conf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Elem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Gl8
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -237,7 +239,7 @@ theorem card_fixSub_eq_sixteen {V : Type} [Group V] [Finite V] [Finite G]
     obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective z
     have hy := inv_mul_conj_mem hcomm
     obtain ⟨n, hn, hcn⟩ := exists_mul_comm_of_coprime (p := 5) hN5 (k := 1) (by simpa using ha5) hy
-    obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_power (g₀ * n)
+    obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two (g₀ * n)
     have hcg : a * (g₀ * n) ^ m = (g₀ * n) ^ m * a :=
       (Commute.pow_right (show Commute a (g₀ * n) from hcn) m).eq
     have h2 : ρ ((g₀ * n) ^ m) ^ (2 ^ k) = 1 := by rw [← map_pow, hk, map_one]

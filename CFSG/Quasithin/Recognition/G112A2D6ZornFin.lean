@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.G112A2D6ZornBasic
 import CFSG.LinearAlgebra.F2NatMat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Data.Bool
 
 public section
 
@@ -46,7 +48,7 @@ theorem z6_mv_smul (M : Fin 3 → Fin 3 → ZMod 2) (c : ZMod 2) (v : Fin 3 → 
   map_add' x y := by
     simp only [z6cU, z6_mul_add_right, z6_mul_add_left]
   map_smul' c x := by
-    rcases z6_zmod2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp [z6cU, z6_mul_zero_left, z6_mul_zero_right]
     · simp [z6cU]
 
@@ -134,7 +136,7 @@ private theorem toZ_bar (x : BZ) : z6Bar (toZ x) = toZ (barB x) := by
   obtain ⟨a, ⟨p0, p1, p2⟩, ⟨q0, q1, q2⟩, b⟩ := x
   simp only [z6Bar, toZ, barB]
   refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl)) <;>
-    · funext i; exact zmod2_neg _
+    · funext i; exact ZMod.neg_eq_self_mod_two _
 
 open CFSG.F2NatMat in
 private theorem toZ_tr (x : BZ) : z6Tr (toZ x) = ent (trB x) := by
@@ -357,9 +359,6 @@ private def diffS (x y : SZ) : ℕ :=
   (x.1 ^^^ y.1) ||| (x.2.1.1 ^^^ y.2.1.1) ||| (x.2.1.2.1 ^^^ y.2.1.2.1) |||
     (x.2.1.2.2 ^^^ y.2.1.2.2) ||| (x.2.2.1.1 ^^^ y.2.2.1.1) ||| (x.2.2.1.2.1 ^^^ y.2.2.1.2.1) |||
     (x.2.2.1.2.2 ^^^ y.2.2.1.2.2) ||| (x.2.2.2 ^^^ y.2.2.2)
-
-private theorem xor_eq_false {a b : Bool} (h : (a ^^ b) = false) : a = b := by
-  revert a b; decide
 
 private theorem lane_eq_of_diffS {x y : SZ} {k : ℕ} (h : (diffS x y).testBit k = false) :
     laneZ x k = laneZ y k := by

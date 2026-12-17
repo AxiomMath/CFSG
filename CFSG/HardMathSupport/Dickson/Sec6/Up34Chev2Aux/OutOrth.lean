@@ -56,7 +56,7 @@ theorem noL34Layer_fieldAutT (S : SubfieldSetup k Q₀ Q σ p)
   have := IsPGroup.isNilpotent hquot
   refine noL34Layer_of_fixed_normal_simple _ _ _ hfix (subfieldDerivedImage_le k S.hext)
     inferInstance hJs hJnab fun hT => hL34 ?_
-  exact IsLThreeFour.of_mulEquiv e.symm hT
+  exact I28_8.isLThreeFour_of_equiv e.symm hT
 
 end Field
 

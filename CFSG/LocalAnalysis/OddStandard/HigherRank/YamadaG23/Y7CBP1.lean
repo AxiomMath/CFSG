@@ -90,7 +90,7 @@ theorem y7c_t_norm_P7 (c : Ctx7 G L) (hb : B7Std c) :
   have htN7 : c.s.t ∈ normalizer (M7 c.s : Set G) := y7b_R_le_NM7 hb.hH htR
   have htP : c.s.t ∈ normalizer (P7 c.e : Set G) := by
     rw [P7]
-    exact mem_normalizer_sup htN6 htN7
+    exact b5_mem_normalizer_sup htN6 htN7
   intro x hx
   exact (Subgroup.mem_normalizer_iff.mp htP x).mp hx
 

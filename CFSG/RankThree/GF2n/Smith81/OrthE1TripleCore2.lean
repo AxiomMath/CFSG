@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleLevi2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaAmalgam
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.EscapeMaxTools
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,28 +17,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers CFSG.PreuniquenessRankFour.Helpers
 section OrderThree
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_eq_zpowers_of_card_three {Y : Subgroup G} (hY : Nat.card Y = 3) :
-    ∃ y ∈ Y, y ≠ 1 ∧ Y = Subgroup.zpowers y := by
-  have hne : Y ≠ ⊥ := fun h => by rw [h, Subgroup.card_bot] at hY; norm_num at hY
-  obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  refine ⟨y, y.2, fun h => hy1 (Subtype.ext h), ?_⟩
-  have hle : Subgroup.zpowers (y : G) ≤ Y := Subgroup.zpowers_le.mpr y.2
-  have hdvd : orderOf (y : G) ∣ 3 := hY ▸ Subgroup.orderOf_dvd_natCard Y y.2
-  have hord : orderOf (y : G) = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (Subtype.ext (orderOf_eq_one_iff.mp h)) hy1
-    · exact h
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, hord, hY])).symm
-
-omit [Finite G] in
-theorem map_conj_mul (g₁ g₂ : G) (S : Subgroup G) :
-    S.map (MulAut.conj (g₁ * g₂)).toMonoidHom =
-      (S.map (MulAut.conj g₂).toMonoidHom).map (MulAut.conj g₁).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem le_of_isPGroup_of_not_dvd_index {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {K T : Subgroup X} [K.Normal] (hK : ¬ p ∣ K.index) (hT : IsPGroup p T) : T ≤ K := by
@@ -327,7 +308,7 @@ theorem d2L34BetaCoreFree3
       ∃ g : G, Q.map (MulAut.conj g).toMonoidHom = Y := by
     intro g hg
     refine ⟨(h : G) * g, ?_⟩
-    rw [map_conj_mul, hg, hY', ← map_conj_mul, mul_inv_cancel]
+    rw [swap_map_conj_mul, hg, hY', ← swap_map_conj_mul, mul_inv_cancel]
     ext x
     simp
   have hE₀p : IsPGroup 3 E₀ := T.isPGroup.map H₀.subtype
@@ -424,7 +405,7 @@ theorem d2L34BetaCoreFree3
       rw [hK₀c] at hmul
       have hidx0 : K₀.index ≠ 0 := Subgroup.index_ne_zero_of_finite
       have h2 : (K₀.index * 20160).factorization 3 = 2 := by rw [hmul, hfac]
-      rw [Nat.factorization_mul hidx0 (by norm_num), Finsupp.add_apply,
+      rw [Nat.factorization_mul hidx0 (by norm_num), add_apply,
         factorization_20160_three] at h2
       have h1 := (Nat.prime_three.dvd_iff_one_le_factorization hidx0).mp h3
       omega

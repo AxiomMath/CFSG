@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.GammaRThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CyclicNormalizerThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerPSubQ108Final
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Conclusion76Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -70,7 +72,7 @@ theorem centralizer_le_of_inf_sup_eq_bot (D : Data G) (h69 : UC6.R6_9 D)
         exact B.mul_mem (hZleB (hABZ a ha b hb)) hb
       have hZcentral : ∀ z ∈ Z, ∀ y ∈ A ⊔ B, z * y = y * z := by
         intro z hz y hy
-        obtain ⟨a, ha, b, hb, hxy⟩ := CFSG.Walter.mem_sup_of_le_normalizer hANB hy
+        obtain ⟨a, ha, b, hb, hxy⟩ := gmh_exists_mul_of_mem_sup hANB hy
         rw [← hxy]
         have hzB : z ∈ B := hZleB hz
         calc z * (a * b) = (z * a) * b := by group
@@ -86,7 +88,7 @@ theorem centralizer_le_of_inf_sup_eq_bot (D : Data G) (h69 : UC6.R6_9 D)
         exact (hZcentral (z : G) (Subgroup.mem_subgroupOf.mp hz) (y : G) y.2).symm
       have hbZ : ∀ b ∈ B, ∀ y ∈ A ⊔ B, ⁅b, y⁆ ∈ Z := by
         intro b hb y hy
-        obtain ⟨a, ha, b', hb', hxy⟩ := CFSG.Walter.mem_sup_of_le_normalizer hANB hy
+        obtain ⟨a, ha, b', hb', hxy⟩ := gmh_exists_mul_of_mem_sup hANB hy
         rw [← hxy]
         have hbb' : ⁅b, b'⁆ = 1 := by
           rw [commutatorElement_eq_one_iff_mul_comm]
@@ -119,7 +121,7 @@ theorem centralizer_le_of_inf_sup_eq_bot (D : Data G) (h69 : UC6.R6_9 D)
       have hZEcomm : ∀ a ∈ Z, ∀ b ∈ E, a * b = b * a :=
         fun a ha b hb => hBabel a (hZleB ha) b (hEleB hb)
       have hcardZE : Nat.card ↥(Z ⊔ E) = 27 := by
-        have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hZEcomm
+        have h := card_sup_mul_card_inf_of_comm hZEcomm
         rw [hZEbot, Subgroup.card_bot, hZcard, hEcard] at h
         omega
       have hBeq : Z ⊔ E = B :=
@@ -139,7 +141,7 @@ theorem centralizer_le_of_inf_sup_eq_bot (D : Data G) (h69 : UC6.R6_9 D)
     have h := pow_card_eq_one' (G := ↥A) (x := ⟨x, hx⟩)
     simpa [hA3] using congrArg Subtype.val h
   have hcardAUB : Nat.card ↥(A ⊔ B) = 81 := by
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    have h := card_sup_mul_card_inf_of_comm
       (A := A) (B := B) hAB_comm
     rw [hAinfB, Subgroup.card_bot, hA3, hBcard] at h
     omega
@@ -227,7 +229,7 @@ theorem r8_108_of_data
     centralizer_le_of_inf_sup_eq_bot D h69 hsub hm3' hP hT hΓE hAP hA3 hAQ
   have hMtop : D.M ≠ ⊤ := by
     have : IsSimpleGroup G := D.standing.simple
-    exact CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab D.M
+    exact RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab D.M
       D.maxLocal.1
   have hPne : P ≠ ⊥ := by
     intro hbot

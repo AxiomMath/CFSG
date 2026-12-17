@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22qs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K3Holds
 public import CFSG.LocalAnalysis.GLTheoremA.P51.Quaternion
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,23 +68,7 @@ theorem normalizer_sylow_le_normalizer_zSub
       Subgroup.normalizer ((zSub P c.L) : Set G) :=
   (CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic inf_le_left
       (inf_L_subgroupOf_characteristic_pz2a c hON hP)).trans
-    (CFSG.LocalAnalysis.GLTheoremA.S9.L96.normalizer_le_normalizer_center (P ⊓ c.L))
-
-theorem pRank_three_G_le_three
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
-    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3 := by
-  have hNPM : Subgroup.normalizer (P : Set G) ≤
-      Subgroup.normalizer
-        (((P ⊓ c.L) ⊓ Subgroup.centralizer ((P ⊓ c.L : Subgroup G) : Set G) : Subgroup G) :
-          Set G) :=
-    normalizer_sylow_le_normalizer_zSub c hON hP
-  have hNP : Subgroup.normalizer (P : Set G) ≤ D.M := hNPM.trans hNZ
-  have hPG : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22q_isSylowOf_top_of_normalizer hP hNP
-  exact (CFSG.pRank_le_of_isSylowOf_le Nat.prime_three le_top hPG hP.le).trans
-    c.pRank_three_M.le
+    (normalizer_le_normalizer_inf_centralizer (P ⊓ c.L))
 
 theorem pRank_Xbar_le_three
     (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
@@ -104,7 +89,7 @@ theorem pRank_Xbar_le_three
       CFSG.Open.pRank 3 (⊤ : Subgroup G) :=
     CFSG.SectionRank.pRank_top_le_of_injective Nat.prime_three.one_lt
       (G0 c P J).subtype (G0 c P J).subtype_injective
-  exact h1.trans (h2.trans_le (h3.trans (pRank_three_G_le_three c hON hP hNZ)))
+  exact h1.trans (h2.trans_le (h3.trans (rank_three_le c hON hP hNZ)))
 
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

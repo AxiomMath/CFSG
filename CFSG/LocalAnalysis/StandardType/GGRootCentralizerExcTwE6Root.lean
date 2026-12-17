@@ -36,14 +36,6 @@ theorem proj_e6HighRoot : proj e6HighRoot = f4HighRoot := by
 theorem rho_e6HighRoot : rho e6HighRoot = e6HighRoot := by
   decide +kernel
 
-theorem map_mem_center_of_surjective {A B : Type*} [Group A] [Group B] {φ : A →* B}
-    (hφ : Function.Surjective φ) {z : A} (hz : z ∈ Subgroup.center A) :
-    φ z ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨y', rfl⟩ := hφ y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y']
-
 end RootCentExc
 
 section TwE6
@@ -117,7 +109,7 @@ theorem RootCentExc.inf_centralizer_le_twE6 {f : ℕ} (hf : 1 ≤ f) {G : Type} 
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   obtain ⟨x, c, hcθ, hc⟩ := hzx

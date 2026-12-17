@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFacts411
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem oddCore_L_eq (h : Standing t L p f) :
   apply le_antisymm
   · refine le_inf (map_subtype_le _) (le_map_pPrimeCore ((map_subtype_le _).trans hLH)
       (fun a ha n hn => ?_) (coprime_card_map_pPrimeCore L))
-    exact (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L
+    exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic L
       (pPrimeCore 2 ↥L) (h.centralizer_le_normalizer ha)) n).mp hn
   · refine le_map_pPrimeCore inf_le_left (fun a ha n hn => ⟨L.mul_mem (L.mul_mem ha hn.1)
       (L.inv_mem ha), conj_mem_map_pPrimeCore_self (hLH ha) hn.2⟩) ?_
@@ -76,8 +78,8 @@ theorem perfectResidual_M (h : Standing t L p f) (β : X) :
       (inf_le_left : centralizer ({t} : Set X) ⊓ centralizer {β} ≤ centralizer ({t} : Set X))
     rw [h.dihedral.residual] at h1
     exact le_perfectResidual_map (le_inf h1 ((map_subtype_le _).trans inf_le_right))
-      (isPerfect_perfectResidual_map _)
-  · exact le_perfectResidual_map (h.K_le_M β) (isPerfect_perfectResidual_map _)
+      (SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _)
+  · exact le_perfectResidual_map (h.K_le_M β) (SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _)
 
 theorem M_le_normalizer_K (h : Standing t L p f) (β : X) :
     centralizer ({t} : Set X) ⊓ centralizer {β} ≤

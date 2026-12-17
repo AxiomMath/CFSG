@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec17.Item1730Chosen
 public import CFSG.RankThree.PartTwo.Sec13.Item13Inputs
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,7 +55,7 @@ theorem false_of_lBarA_j2 (h131 : Item131) (h134 : Item134) (h48 : Sec4.Item4_8)
   have hS := Sec14.center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hKJ hdK hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (Sec14.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := Sec14.residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hKJ hdK hd1
     ⟨S, hdS, hSd⟩
   have hEE : Late.IsE27 E := Late.isE27_of_mem_partTwoE (hFE ▸ hXF)
@@ -72,7 +75,7 @@ theorem false_of_lBarA_j2 (h131 : Item131) (h134 : Item134) (h48 : Sec4.Item4_8)
       exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hc3)
     have hTC : thetaComponentsAt 3 d = thetaComponentsAt 3 c := by
       unfold thetaComponentsAt
-      rw [centralizer_singleton_eq_of_zpowers_eq hzd]
+      rw [centralizer_eq_of_zpowers_eq hzd]
     have hK'c : K' ∈ thetaComponentsAt 3 c := hTC ▸ hK'
     have h3K' : 3 ∣ Nat.card K' := by
       have h1 : 3 ∣ Nat.card (K' ⧸ aschbacherSolvableCore 3 K') := by
@@ -83,7 +86,7 @@ theorem false_of_lBarA_j2 (h131 : Item131) (h134 : Item134) (h48 : Sec4.Item4_8)
     obtain ⟨hcL, h9L, -⟩ := facts_of_m12 h131 hspor h hM
     obtain ⟨φL⟩ := hM
     have hZL : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      center_eq_bot_of_mulEquiv φL hM12z
+      GorensteinWalter.center_eq_bot_of_mulEquiv φL hM12z
     have hAcL : A ≤ Subgroup.zpowers c ⊔ L := by
       have hBL : A ⊓ L ≤ L := inf_le_right
       have hle : Subgroup.zpowers c ⊔ (A ⊓ L) ≤ A :=

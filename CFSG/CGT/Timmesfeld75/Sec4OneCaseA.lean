@@ -43,7 +43,7 @@ theorem Sec4Hyp.commute_conj (h : Sec4Hyp T T₁ a T₂) :
       (∀ x ∈ conjSubgroup a (normIn T₁ T), ∀ y ∈ normIn T T₁, x * y = y * x) := by
   refine h.sec3.cfg.commute_conj_L₁ h.mem_normalizer ?_
   rw [inf_eq_left.2 h.conj_le_sup]
-  exact fun h' => h.sec3.cfg.ne₁ (conjSubgroup_eq_bot_iff.1 h')
+  exact fun h' => h.sec3.cfg.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h')
 
 omit [Finite G] in
 theorem Sec4Hyp.mul_conj_inv_mem (h : Sec4Hyp T T₁ a T₂) {l : G} (hl : l ∈ normIn T₁ T) :
@@ -218,7 +218,7 @@ theorem Sec4Hyp.normIn_conj_left_eq (h : Sec4Hyp T T₁ a T₂)
     mem_normIn.2 ⟨conjSubgroup_mono (normIn_le T₁ T) hx, h.conj_le_normalizer hx⟩
   have hcard : Nat.card (normIn (conjSubgroup a T₁) T₁) ≤ Nat.card (conjSubgroup a (normIn T₁ T)) :=
     le_of_eq (by
-      rw [card_conjSubgroup, ← (h.cfg₁a hA).card_normIn_eq ⟨a, rfl⟩, h.normIn_conj_eq hA])
+      rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, ← (h.cfg₁a hA).card_normIn_eq ⟨a, rfl⟩, h.normIn_conj_eq hA])
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
 theorem Sec4Hyp.cfgM_conj_eq (h : Sec4Hyp T T₁ a T₂)
@@ -229,7 +229,7 @@ theorem Sec4Hyp.cfgM_conj_eq (h : Sec4Hyp T T₁ a T₂)
     exact sup_le (Cfg.normIn_le_cfgM_right T T₁) h.conj_le_cfgM
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [h.sec3.cfg.card_cfgM, (h.cfg₁a hA).card_cfgM, h.normIn_conj_eq hA,
-    h.normIn_conj_left_eq hA, card_conjSubgroup, h.card_normIn₁]
+    h.normIn_conj_left_eq hA, RankThree.GF2n.Stroth80.natCard_conjSubgroup, h.card_normIn₁]
 
 end CaseA
 

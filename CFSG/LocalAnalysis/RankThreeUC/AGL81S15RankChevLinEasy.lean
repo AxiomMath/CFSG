@@ -15,7 +15,7 @@ namespace RankChevLinEasyProof
 
 theorem cast_ne_zero_of_card_two_pow {F : Type} [Field F] [Finite F] {f r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hF : Nat.card F = 2 ^ f) : (r : F) ≠ 0 := by
-  have : CharP F 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   intro h
   have h2 : 2 ∣ r := (CharP.cast_eq_zero_iff F 2 r).1 h
   exact hr2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hr).1 h2).symm

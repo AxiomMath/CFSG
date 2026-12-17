@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeX
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveZetMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -48,7 +51,7 @@ theorem IsFieldModuleData.seitzLeviX_eq_leviPre (h : IsFieldModuleData N W₁ S�
       ?_) hYp
     refine le_trans ?_ hP3
     refine CFSG.Quasithin.le_perfectCore_of_perfect (le_inf (fun y hy => hy.1) ?_) hYp
-    refine le_normalizer_of_forall_conj_mem fun y hy g hg => ?_
+    refine W_le_normalizer_of fun y hy g hg => ?_
     have hgN : g ∈ N := (sup_le h.wOne_le (hW₂S₀.trans h.sZero_le)) hg
     have hgc := (h.mem_sup_iff hF hW₂S₀ hS₀W₂ hW₂c hZ hgN).1 hg
     have hygN : y * g * y⁻¹ ∈ N := mul_mem (mul_mem hy.1 hgN) (inv_mem hy.1)

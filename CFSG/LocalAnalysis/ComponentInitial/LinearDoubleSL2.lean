@@ -325,3 +325,58 @@ theorem double_natural_SL2_symplectic_centralizer_solvable (hk : ringChar k ≠ 
   rfl
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+open Module
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+
+end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+
+namespace CFSG
+open QuadraticMap
+universe u
+variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [Finite K] [FiniteDimensional K V] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' {P : Submodule K V}
+    (hPn : ∀ v ∈ P, (∀ u ∈ P, QuadraticMap.polar Q v u = 0) → v = 0) :
+    (polarBilin (Q.comp P.subtype)).Nondegenerate := by
+  have hsep : ∀ x : P, (∀ y : P, QuadraticMap.polar (Q.comp P.subtype) x y = 0) → x = 0 := by
+    intro x hx
+    exact Subtype.ext (hPn x x.2 fun u hu => hx ⟨u, hu⟩)
+  exact ⟨hsep, fun y hy => hsep y fun x => by rw [QuadraticMap.polar_comm]; exact hy x⟩
+
+end CFSG
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+open QuadraticMap
+open Module
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} {W : Submodule F V}
+
+public theorem polar_comp_subtype_cent (Q : QuadraticForm F V) (W : Submodule F V) (x y : W) :
+    QuadraticMap.polar (Q.comp W.subtype) x y = QuadraticMap.polar Q (x : V) (y : V) := by
+  simp [QuadraticMap.polar, QuadraticMap.comp_apply]
+
+end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem sum_sandwich (P Q : Matrix (Fin 2) (Fin 2) F) :
+    ∑ i : Fin 2, ∑ j : Fin 2, (P * Matrix.single i j (1 : F) * Q) i j = P.trace * Q.trace := by
+  simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.single_apply, Matrix.trace, Matrix.diag_apply]
+  ring
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81
+
+namespace CFSG.LocalAnalysis.WeakClosure81.CoreStar
+open QuadraticMap
+variable {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
+
+public theorem polar_self_charTwo (x : Fin m → K) : polar Q x x = 0 := by
+  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
+
+end CFSG.LocalAnalysis.WeakClosure81.CoreStar

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaMinusSchur
 public import CFSG.LargeExtraspecial.S14SMKDeltaLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -52,8 +55,8 @@ theorem range_resK_le_orthogonalGroup {S : Setting G} {g : G} (H : Hyp4 S g) (hN
       have := key _ (inv_mem c.2) _ h
       rwa [inv_apply_apply_O] at this
     · exact key _ c.2 v
-  rcases zmod2_eq_zero_or_eq_one (Q (resK S g K hK hV c v)) with h1 | h1 <;>
-    rcases zmod2_eq_zero_or_eq_one (Q v) with h2 | h2
+  rcases A2Mod.zmodTwo_eq_zero_or_one (Q (resK S g K hK hV c v)) with h1 | h1 <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one (Q v) with h2 | h2
   · rw [h1, h2]
   · exact absurd (hiff.mp h1) (by rw [h2]; decide)
   · exact absurd (hiff.mpr h2) (by rw [h1]; decide)
@@ -82,7 +85,7 @@ theorem iso_of_normal_line {S : Setting G} (hw : S.width = 4) (hnoAll : S11.NoA2
   have hKM : K ≤ S.Mbar := inf_le_left
   have hKt : ∀ x ∈ K, x * t = t * x := by
     intro x hx
-    exact (mem_centralizer_iff.mp hx.2 t (mem_sup_right (mem_zpowers t))).symm
+    exact (mem_centralizer_iff.mp hx.2 t (Subgroup.mem_sup_right (mem_zpowers t))).symm
   have hV : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = Vt S g t :=
     (commSpace_t_eq H C ht ht1 hVQ).1
   have hprod : Nonempty (S.Mbar ≃* Equiv.Perm (Fin 3) × K) :=
@@ -115,7 +118,7 @@ theorem iso_of_normal_line {S : Setting G} (hw : S.width = 4) (hnoAll : S11.NoA2
       · exact ⟨1, by rw [h, pow_one]⟩
     have hnorm : S.Mbar ≤ normalizer (P : Set S.O) := by
       intro x hx
-      refine mem_normalizer_of_conj_le fun p hp => ?_
+      refine mem_normalizer_of_forall fun p hp => ?_
       obtain ⟨k, hk, hkp⟩ := Subgroup.mem_map.mp hp
       have hk1 : resK S g K hKt hV k = 1 := MonoidHom.mem_ker.mp hk
       have hkV : ∀ v ∈ Vt S g t, ((K.subtype k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v :=
@@ -165,7 +168,7 @@ theorem iso_of_normal_line {S : Setting G} (hw : S.width = 4) (hnoAll : S11.NoA2
     rw [← range_resV H.conj_mem t] at he
     obtain ⟨⟨r, hr⟩, rfl⟩ := he
     have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := fun v hv =>
-      (S6.self_mem_Nbar H ht).2 v hv
+      (S5.mem_Nbar_self H ht).2 v hv
     rcases mem_cent_of_comm_t (X := S.O) (M := S.Mbar) (D := D) (t := t)
       hDM hD3 hDn (S.Lbar_le_Mbar g ht) htt ht1 hcomm hnc
       (Rbar_le_Mbar hr) (commute_of_mem_Rbar H.conj_mem hr) with hc | hc

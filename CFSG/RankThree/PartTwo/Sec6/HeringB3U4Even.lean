@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofTools
 import CFSG.Models.PGLSimple
 import CFSG.RankThree.PartOne.N143.HeisenbergThree
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -34,8 +38,8 @@ theorem eq_bot_of_perfect_le_centralizer_even {n : ℕ} (hn : 1 ≤ n) (hne : Ev
   set s := ψ₀.symm x with hs
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [hU.card, show 2 * n = n * 2 from mul_comm _ _, pow_mul]
-    exact Sec4.Res419Two.three_dvd_two_pow_sq_sub_one n
-  obtain ⟨ζ, hζ⟩ := Sec4.Res417Six.exists_primitiveRoot_three hdvd
+    exact CFSG.three_dvd_sq_sub_one n
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   set ω : K := (ζ : K) with hωdef
   have hω3 : ω ^ 3 = 1 := by
     have := hζ.pow_eq_one
@@ -52,7 +56,7 @@ theorem eq_bot_of_perfect_le_centralizer_even {n : ℕ} (hn : 1 ≤ n) (hne : Ev
   have hbarω : hU.bar ω = ω := by
     rw [hU.bar_apply]
     obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = 3 * k + 1 := ⟨2 ^ n / 3, by
-      have := two_pow_mod_three_of_even hne
+      have := two_pow_mod_three_even hne
       omega⟩
     rw [hk, pow_succ, pow_mul, hω3, one_pow, one_mul]
   have hs3 : s ^ 3 = 1 := by rw [hs, ← map_pow, hx3, map_one]
@@ -79,7 +83,7 @@ theorem eq_bot_of_perfect_le_centralizer_even {n : ℕ} (hn : 1 ≤ n) (hne : Ev
       rw [hs, ← map_mul, ← map_mul, h1]
     exact congrArg Subtype.val h2
   have hbot := eq_bot_of_commute_of_unitary (n := Fin 4) (by simp) hU.bar hω hbarω
-    three_ne_zero_of_charTwo hg3 hg1 hgu Y₂ hY₂g hY₂p hY₂3
+    three_ne_zero_char_two hg3 hg1 hgu Y₂ hY₂g hY₂p hY₂3
   have hY₁bot : Y₁ = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective Y₁ (unitarySU 2 n K 4).subtype_injective).mp hbot
   exact (Subgroup.map_eq_bot_iff_of_injective Y ψ₀.symm.injective).mp hY₁bot
@@ -126,7 +130,7 @@ theorem b3Fix_projSU_four_outer {n : ℕ} (hn : 1 ≤ n) {β : MulAut (projSU 4 
   have h3 : 3 ∣ Nat.card (Sec4.Item426.fixSub β) := by
     rw [hcard]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Dvd.dvd.mul_right
-      (three_dvd_sq_sub_one (not_three_dvd_two_pow k)) _) _) _
+      (rest_three_dvd_sq_sub_one (not_three_dvd_two_pow k)) _) _) _
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 h3
   have hy3 : y ^ 3 = 1 := by
     have := pow_orderOf_eq_one y

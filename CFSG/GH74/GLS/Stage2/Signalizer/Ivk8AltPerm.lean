@@ -57,16 +57,6 @@ theorem exists_elementary_two_five :
 
 end Elementary
 
-private theorem factorization_two_pow_mul_odd (e m : ℕ) (hm : ¬ 2 ∣ m) :
-    (2 ^ e * m).factorization 2 = e := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
 theorem five_le_pRank_of_sylow_perm_eleven {X : Subgroup (Perm (Fin 11))}
     (h : 2 ^ 8 ∣ Nat.card ↥X) : 5 ≤ CFSG.pRank 2 ↥X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -80,10 +70,10 @@ theorem five_le_pRank_of_sylow_perm_eleven {X : Subgroup (Perm (Fin 11))}
       (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hX0).1 h
     have h2 : (Nat.card ↥X).factorization 2 ≤ (Nat.card (Perm (Fin 11))).factorization 2 :=
       (Nat.factorization_le_iff_dvd hX0 hG0).2 (Subgroup.card_subgroup_dvd_card X) 2
-    rw [hcardG, factorization_two_pow_mul_odd 8 155925 (by norm_num)] at h2
+    rw [hcardG, CGT.Foote82.CaseIIG2Aux.factorization_two 8 155925 (by norm_num)] at h2
     omega
   have hvG : (Nat.card (Perm (Fin 11))).factorization 2 = 8 := by
-    rw [hcardG, factorization_two_pow_mul_odd 8 155925 (by norm_num)]
+    rw [hcardG, CGT.Foote82.CaseIIG2Aux.factorization_two 8 155925 (by norm_num)]
   obtain ⟨Q⟩ : Nonempty (Sylow 2 ↥X) := inferInstance
   have hQcard : Nat.card ↥(Q : Subgroup ↥X) = 2 ^ 8 := by
     rw [Sylow.card_eq_multiplicity, hvX]
@@ -101,7 +91,7 @@ theorem five_le_pRank_of_sylow_perm_eleven {X : Subgroup (Perm (Fin 11))}
   rw [hPg] at h1
   obtain ⟨E, hE, hEcard⟩ := exists_elementary_two_five
   have h4 : 5 ≤ CFSG.pRank 2 (Perm (Fin 11)) :=
-    CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hE hEcard
+    RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hE hEcard
   rw [← h2, h3, h1]
   exact h4
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4A5Sum
 public import CFSG.Quasithin.H13.A5Z1367i
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -41,14 +42,8 @@ theorem not_quad : ∀ p ∈ invs5, ∀ q ∈ invs5, Klein p q →
     ∃ x ∈ ev5, act5 q (act5 p x + x) ≠ act5 p x + x := by
   decide +kernel
 
-theorem odd15 : ∀ f : Perm (Fin 5), f ^ 15 = 1 → f ^ 3 = 1 ∨ f ^ 5 = 1 := by
-  decide +kernel
-
 theorem five_even : ∀ f : Perm (Fin 5), f ^ 5 = 1 → f ∈ alt5 := by
   decide +kernel
-
-theorem card_ev5 : ev5.card = 16 := by
-  decide
 
 theorem mem_alt5_iff {p : Perm (Fin 5)} : p ∈ alt5 ↔ p ∈ alternatingGroup (Fin 5) := by
   rw [mem_alt5, Perm.mem_alternatingGroup]
@@ -161,15 +156,11 @@ theorem mem_alt5_of_conj {S : Subgroup (Perm (Fin 5))} (hS2 : IsPGroup 2 S) {p q
   exact A5.factSylowNormS5 S hS2 hidx c⁻¹ hcN hord
 
 
-theorem card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem card_le_four {P : Subgroup (Perm (Fin 5))} (hP2 : IsPGroup 2 P)
     (hPA : P ≤ alternatingGroup (Fin 5)) : Nat.card P ≤ 4 := by
   obtain ⟨n, hn⟩ := hP2.exists_card_eq
   have hdvd : 2 ^ n ∣ 60 := by
-    rw [← hn, ← card_A5]
+    rw [← hn, ← card_alternatingGroup_fin_five]
     exact Subgroup.card_dvd_of_le hPA
   have hn2 : n ≤ 2 := by
     by_contra h
@@ -178,22 +169,6 @@ theorem card_le_four {P : Subgroup (Perm (Fin 5))} (hP2 : IsPGroup 2 P)
   rw [hn]
   calc 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
     _ = 4 := by norm_num
-
-theorem isSylowTwoOf_map' {Γ Δ : Type*} [Group Γ] [Group Δ] {H S : Subgroup Γ}
-    (hS : CFSG.QuasithinUnique.IsSylowTwoOf S H) (ρ : ↥H →* Δ) :
-    CFSG.QuasithinUnique.IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  show ¬ 2 ∣ (((S.subgroupOf H).map ρ).subgroupOf ρ.range).index
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
 
 theorem klein_of_card_four {E : Subgroup (Perm (Fin 5))} (hEA : E ≤ alternatingGroup (Fin 5))
     (h4 : Nat.card E = 4) :

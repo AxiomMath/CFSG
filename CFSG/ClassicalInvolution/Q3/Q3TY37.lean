@@ -125,74 +125,11 @@ section ShortConj
 
 variable {G : Type} [Group G]
 
-private theorem map_conj_eq_of_commute (w : G) (R : Subgroup G) (h : ∀ r ∈ R, Commute w r) :
-    R.map (MulAut.conj w).toMonoidHom = R := by
-  ext y
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    have : (MulAut.conj w).toMonoidHom r = r := by
-      show w * r * w⁻¹ = r
-      rw [(h r hr).eq]
-      group
-    rw [this]
-    exact hr
-  · intro hy
-    refine ⟨y, hy, ?_⟩
-    show w * y * w⁻¹ = y
-    rw [(h y hy).eq]
-    group
-
-private theorem commutes_map_conj_of_commute (w : G) (A B : Subgroup G) (hB : ∀ b ∈ B, Commute w b)
-    (hAB : Commutes A B) : Commutes (A.map (MulAut.conj w).toMonoidHom) B := by
-  rintro _ ⟨a, ha, rfl⟩ b hb
-  show w * a * w⁻¹ * b = b * (w * a * w⁻¹)
-  have h1 : w⁻¹ * b = b * w⁻¹ := ((hB b hb).inv_left).eq
-  calc w * a * w⁻¹ * b = w * a * (w⁻¹ * b) := by group
-    _ = w * a * (b * w⁻¹) := by rw [h1]
-    _ = w * (a * b) * w⁻¹ := by group
-    _ = w * (b * a) * w⁻¹ := by rw [hAB a ha b hb]
-    _ = (w * b) * a * w⁻¹ := by group
-    _ = (b * w) * a * w⁻¹ := by rw [(hB b hb).eq]
-    _ = b * (w * a * w⁻¹) := by group
-
-private theorem map_conj_mul (x w : G) (A : Subgroup G) :
-    A.map (MulAut.conj (x * w)).toMonoidHom =
-      (A.map (MulAut.conj w).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  show x * w * y * (x * w)⁻¹ = x * (w * y * w⁻¹) * x⁻¹
-  group
-
 end ShortConj
 
 section Short
 
 variable {K : Type} [Field K] {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
-
-private theorem commute_twShortRoot_rootSL2 {a b' : ℕ} (ha : a < n - 1) (hb : b' < n - 1)
-    (hab : a ≠ b') (k : Fin (n - 1)) (hka : k.val ≠ a) (hkb : k.val ≠ b') (s t u : Bool)
-    (p : Fin 2 → K) :
-    ∀ y ∈ rootSL2 (minusFrame n b c).toHypFrame a b' ha hb hab s t,
-      Commute (twShortRoot n hirr k u (.ofAdd p)) y := by
-  have hij : (⟨a, ha⟩ : Fin (n - 1)) ≠ ⟨b', hb⟩ := fun h => hab (congrArg Fin.val h)
-  have hka' : k ≠ ⟨a, ha⟩ := fun h => hka (congrArg Fin.val h)
-  have hkb' : k ≠ ⟨b', hb⟩ := fun h => hkb (congrArg Fin.val h)
-  have hle : rootSL2 (minusFrame n b c).toHypFrame a b' ha hb hab s t ≤
-      Subgroup.centralizer ({twShortRoot n hirr k u (.ofAdd p)} : Set _) := by
-    unfold rootSL2
-    rw [longSL2_range_eq_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨x, rfl⟩
-      obtain ⟨a', rfl⟩ := Multiplicative.ofAdd.surjective x
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (commute_longRoot_twShortRoot_of_ne n hirr hij hka' hkb' s t u a' p).eq
-    · rintro _ ⟨x, rfl⟩
-      obtain ⟨a', rfl⟩ := Multiplicative.ofAdd.surjective x
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (commute_longRoot_twShortRoot_of_ne n hirr hij.symm hkb' hka' (!t) (!s) u a' p).eq
-  intro y hy
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
 
 end Short
 
@@ -227,14 +164,14 @@ theorem leafBridge_fixed3 {s : ℕ} (hs : 3 ≤ s)
   have hFn := cq.rootSL2_conj_mem Fr (a := 2) (b := s + 2) (by omega) (by omega) (by omega) true
     false x
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hFn
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hKJ : ∀ a (h : a < s + 5 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < s + 5 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hFcomm : ∀ a (h : a + 2 < s + 5 - 1), (a = 0 ∨ a = 3) → Commutes N (nd.J ⟨a + 2, h⟩) := by
     intro a h ha
     refine (c.commutes_iff_fund hNz (hmemz _ _ (by omega)) hFn hNimg
@@ -248,7 +185,7 @@ theorem leafBridge_fixed3 {s : ℕ} (hs : 3 ≤ s)
         (by omega) (by omega) true false true false).conjSub x
   have hstd : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W M N := by
     obtain ⟨W, hW⟩ := stdPair_bridge_minus (p := 3) (f := 1) hs (by norm_num) x tM
-    exact c.stdPair_of_fund hMz hNz (linearBlockStandardPair_symm hW) hMimg hNimg
+    exact c.stdPair_of_fund hMz hNz (Generic.linearBlockStandardPair_symm hW) hMimg hNimg
   have h5 : ∀ a (h : a < s + 5 - 1), a ≤ 3 → Commutes (nd.J ⟨a, h⟩) (nd.J ⟨5, by omega⟩) := by
     intro a h ha
     refine nd.commutes_of_not_adj (a := ⟨a, h⟩) (b := ⟨5, by omega⟩)
@@ -295,31 +232,31 @@ theorem leafW_fixed_ge3_3 {s : ℕ} (hs : 3 ≤ s)
   have hFw := cq.rootSL2_conj_mem Fr (a := 3) (b := 4) (by omega) (by omega) (by omega) true false
     (x * Xw)
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hFw
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hKJ : ∀ a (h : a < s + 5 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < s + 5 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hXc : ∀ {a b' : ℕ} (ha : a < s + 5 - 1) (hb : b' < s + 5 - 1) (hab : a ≠ b'), a ≠ 4 →
       b' ≠ 4 → ∀ (sg tg : Bool), ∀ y ∈ rootSL2 Fr a b' ha hb hab sg tg, Commute Xw y :=
     fun ha hb hab ha4 hb4 sg tg =>
-      commute_twShortRoot_rootSL2 hirr ha hb hab ⟨4, by omega⟩ (fun e => ha4 e.symm)
+      Gaps.commute_twShortRoot_rootSL2 hirr ha hb hab ⟨4, by omega⟩ (fun e => ha4 e.symm)
         (fun e => hb4 e.symm) sg tg true w
   have hNJ2 : Commutes N (nd.J ⟨2, by omega⟩) := by
     refine (c.commutes_iff_fund hNz (hmemz _ _ (by omega)) hFw hNimg (hnode 0 (by omega))).mpr ?_
-    rw [map_conj_mul]
-    exact (commutes_map_conj_of_commute Xw _ _ (hXc (a := 0) (b' := 1) (by omega) (by omega)
+    rw [swap_map_conj_mul]
+    exact (Gaps.commutes_map_conj_of_commute Xw _ _ (hXc (a := 0) (b' := 1) (by omega) (by omega)
       (by omega) (by omega) (by omega) true false) (commutes_rootSL2_disjoint Fr (a := 3) (b := 4)
       (c := 0) (d := 1)
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) true false true false)).conjSub x
   have hNM : Commutes N M := by
     refine (c.commutes_iff_fund hNz hMz hFw hNimg hMimg).mpr ?_
-    rw [map_conj_mul]
-    exact (commutes_map_conj_of_commute Xw _ _ (hXc (a := s + 2) (b' := s + 3) (by omega)
+    rw [swap_map_conj_mul]
+    exact (Gaps.commutes_map_conj_of_commute Xw _ _ (hXc (a := s + 2) (b' := s + 3) (by omega)
       (by omega) (by omega) (by omega) (by omega) true tM) (commutes_rootSL2_disjoint Fr (a := 3)
       (b := 4) (c := s + 2)
       (d := s + 3) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -331,18 +268,18 @@ theorem leafW_fixed_ge3_3 {s : ℕ} (hs : 3 ≤ s)
       (by show 2 + 1 = 3; omega) (by show 3 + 1 < s + 5 - 1; omega)
     rw [rankOne_minusDatum_of_lt hirr (by show 2 + 1 < s + 5 - 1; omega),
       rankOne_minusDatum_of_lt hirr (by show 3 + 1 < s + 5 - 1; omega)] at hW₁
-    have hW₂ := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ Xw
-    rw [map_conj_eq_of_commute Xw (rootSL2 Fr 2 3 (by omega) (by omega) (by omega) true false)
+    have hW₂ := StandardType.ggLinearBlockPair_map_conj hW₁ Xw
+    rw [Gaps.map_conj_eq_of_commute Xw (rootSL2 Fr 2 3 (by omega) (by omega) (by omega) true false)
       (hXc (a := 2) (b' := 3) (by omega) (by omega) (by omega) (by omega) (by omega) true
         false)] at hW₂
-    have hW₃ := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x
-    rw [map_conj_mul] at hNimg
+    have hW₃ := StandardType.ggLinearBlockPair_map_conj hW₂ x
+    rw [swap_map_conj_mul] at hNimg
     exact c.stdPair_of_fund (hmemz 4 (by omega) (by omega)) hNz hW₃ (hnode 2 (by omega)) hNimg
   have hβN : Commutes N β := by
     obtain ⟨xM, hxM⟩ := hΩ.classical M hMΩ
     refine leaf_commutes_beta3 (by omega) c hsingle nd h0 h1 hMΩ hxM
-      (fun a h ha => commutes_symm (nd.commK ⟨a, h⟩)) (nd.mem _) hNz.1
-      (commutes_symm (nd.commK ⟨4, by omega⟩)) hNM ?_ ?_ hNK' hNJ2 hstd
+      (fun a h ha => Commutes.symm (nd.commK ⟨a, h⟩)) (nd.mem _) hNz.1
+      (Commutes.symm (nd.commK ⟨4, by omega⟩)) hNM ?_ ?_ hNK' hNJ2 hstd
     · rw [← h0]
       exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)
     · exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)

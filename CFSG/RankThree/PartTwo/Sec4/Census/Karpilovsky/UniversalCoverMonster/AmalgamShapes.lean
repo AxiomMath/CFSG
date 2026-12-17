@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,17 +48,6 @@ theorem conj_eq_iff {g x x' : G} : g * x * g⁻¹ = x' ↔ x = g⁻¹ * x' * g :
   · rintro rfl; group
 
 section Normalizer
-
-theorem conj_mem_centralizer_of_mem_normalizer {S : Set G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer S) (hk : k ∈ Subgroup.centralizer S) :
-    g * k * g⁻¹ ∈ Subgroup.centralizer S := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro h hh
-  have h1 : g⁻¹ * h * g ∈ S := (Subgroup.mem_set_normalizer_iff''.1 hg h).1 hh
-  have h2 := hk _ h1
-  calc h * (g * k * g⁻¹) = g * ((g⁻¹ * h * g) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * h * g)) * g⁻¹ := by rw [h2]
-    _ = g * k * g⁻¹ * h := by group
 
 theorem mem_centralizer_pair {a y g : G} :
     g ∈ Subgroup.centralizer ({a, y} : Set G) ↔ g ∈ cent₂ a y := by
@@ -146,7 +136,7 @@ theorem edge_normal {Xe : Subgroup G}
     ∀ g ∈ Xe, ∀ k ∈ cent₂ a y, g * k * g⁻¹ ∈ cent₂ a y := by
   intro g hg k hk
   rw [← mem_centralizer_pair] at hk ⊢
-  exact conj_mem_centralizer_of_mem_normalizer (edge_le_normalizer hXe hg) hk
+  exact conj_mem_centralizer_of_normalizer (edge_le_normalizer hXe hg) hk
 
 theorem edge_sq_mem {Xe : Subgroup G}
     (hXe : ∀ g, g ∈ Xe ↔ (g * a * g⁻¹ = a ∧ g * y * g⁻¹ = y) ∨
@@ -253,7 +243,7 @@ theorem triple_normal : ∀ g ∈ Subgroup.normalizer ({a, y, a * y} : Set G), �
     g * k * g⁻¹ ∈ cent₂ a y := by
   intro g hg k hk
   rw [← mem_centralizer_triple] at hk ⊢
-  exact conj_mem_centralizer_of_mem_normalizer hg hk
+  exact conj_mem_centralizer_of_normalizer hg hk
 
 theorem cent₂_inf_cent_le_xt1 {z : G} :
     cent₂ a y ⊓ Subgroup.centralizer ({z} : Set G) ≤

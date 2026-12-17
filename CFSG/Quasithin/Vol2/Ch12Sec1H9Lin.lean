@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Coord
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,7 +48,7 @@ theorem card_mul_card_orth_gen {F : Type*} [Field F] [Finite F] (S : Submodule F
   add_mem' := U.add_mem
   zero_mem' := U.zero_mem
   smul_mem' c x hx := by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact U.zero_mem
     · rwa [one_smul]

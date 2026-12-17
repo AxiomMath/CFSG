@@ -9,28 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.O10
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open scoped IsMulCommutative commutatorElement
 
-theorem isQuasisimple_of_simple {Y : Type*} [Group Y] (hs : IsSimpleGroup Y)
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : CFSG.IsQuasisimple Y := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have hZ : Subgroup.center Y = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-    · exact h
-    · exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
-  have hperf : Group.IsPerfect Y := by
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-    · exfalso
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator Y :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  let e : Y ⧸ Subgroup.center Y ≃* Y :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
 theorem stronglyQuasithin_of_card {Y : Type} [Group Y] [Finite Y] (hY : Nat.card Y = 2520) :
     CFSG.Open.SQTKTauCeti.StronglyQuasithin Y := by
   intro p hp hp2
@@ -75,35 +53,6 @@ theorem sqtkGroup_autOn_of_fsu {T K I : Subgroup G} (hfsu : FSU G T K I)
   exact ⟨stronglyQuasithin_of_card hcard, (hSK.2.quotient f.ker).of_mulEquiv e.symm⟩
 
 omit [Finite G] in
-theorem le_normalizer_conjugate {K I : Subgroup G} {t : G}
-    (hKI : K ≤ Subgroup.normalizer (I : Set G)) (htK : t ∈ Subgroup.normalizer (K : Set G)) :
-    K ≤ Subgroup.normalizer (CFSG.conjugate I t : Set G) := by
-  intro k hk
-  have hk' : t * k * t⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 htK k).1 hk
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map]
-  have h1 : I.map (MulAut.conj (t * k * t⁻¹)).toMonoidHom = I :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hKI hk')
-  calc I.map (((MulAut.conj k).toMonoidHom).comp (MulAut.conj t⁻¹).toMonoidHom)
-      = (I.map (MulAut.conj (t * k * t⁻¹)).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom := by
-        rw [Subgroup.map_map]
-        congr 1
-        ext x
-        simp [mul_assoc]
-    _ = I.map (MulAut.conj t⁻¹).toMonoidHom := by rw [h1]
-
-omit [Finite G] in
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-omit [Finite G] in
 theorem irr_conjugate {K I : Subgroup G} {t : G} (htK : t ∈ Subgroup.normalizer (K : Set G))
     (hirr : ∀ J : Subgroup G, J ≤ I → K ≤ Subgroup.normalizer (J : Set G) → J = ⊥ ∨ J = I) :
     ∀ J : Subgroup G, J ≤ CFSG.conjugate I t → K ≤ Subgroup.normalizer (J : Set G) →
@@ -111,12 +60,12 @@ theorem irr_conjugate {K I : Subgroup G} {t : G} (htK : t ∈ Subgroup.normalize
   intro J hJ hKJ
   have hJ' : CFSG.conjugate J t⁻¹ ≤ I := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
-    have := mem_conjugate_iff.1 (hJ hx)
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hx
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hJ hx)
     simpa [mul_assoc] using this
   have hKJ' := le_normalizer_conjugate hKJ (Subgroup.inv_mem _ htK)
   have hmem : ∀ x, x ∈ J ↔ t * x * t⁻¹ ∈ CFSG.conjugate J t⁻¹ := fun x => by
-    rw [mem_conjugate_iff, inv_inv]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
     simp [mul_assoc]
   rcases hirr _ hJ' hKJ' with h | h
   · left
@@ -128,27 +77,6 @@ theorem irr_conjugate {K I : Subgroup G} {t : G} (htK : t ∈ Subgroup.normalize
       _ = 1 := by rw [hx]; group
   · right
     ext x
-    rw [hmem, h, mem_conjugate_iff]
-
-omit [Finite G] in
-theorem not_le_centralizer_conjugate {K I : Subgroup G} {t : G}
-    (htK : t ∈ Subgroup.normalizer (K : Set G))
-    (hI : ¬ I ≤ Subgroup.centralizer (K : Set G)) :
-    ¬ CFSG.conjugate I t ≤ Subgroup.centralizer (K : Set G) := by
-  intro h
-  apply hI
-  intro x hx
-  have h1 : t⁻¹ * x * t ∈ CFSG.conjugate I t := by
-    rw [mem_conjugate_iff]
-    simpa [mul_assoc] using hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have hk' : t⁻¹ * k * t ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ htK) k).1 hk
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.1 (h h1) _ hk'
-  calc k * x = t * ((t⁻¹ * k * t) * (t⁻¹ * x * t)) * t⁻¹ := by group
-    _ = t * ((t⁻¹ * x * t) * (t⁻¹ * k * t)) * t⁻¹ := by rw [h2]
-    _ = x * k := by group
+    rw [hmem, h, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
 
 end CFSG.Quasithin.Vol2.Ch11.O10

@@ -10,17 +10,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Proving
 
 open CFSG.Open CFSG.AGLEmbedding
 
-theorem isQuasisimple_of_mulEquiv' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hc, hs⟩ := hA
-  have hcomm : commutator B = ⊤ := by
-    rw [_root_.commutator_def, ← Subgroup.map_top_of_surjective e.toMonoidHom e.surjective,
-      ← Subgroup.map_commutator, ← _root_.commutator_def, hc]
-  have hcen : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  let e' := QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e hcen
-  exact ⟨hcomm, e'.symm.isSimpleGroup⟩
-
 variable {G : Type} [Group G] {X L S : Subgroup G}
 
 theorem isTwoPrimeComponent_sup (hL : IsTwoPrimeComponent X L) (hSX : S ≤ X) (hS : IsPGroup 2 S)
@@ -40,7 +29,7 @@ theorem isTwoPrimeComponent_sup (hL : IsTwoPrimeComponent X L) (hSX : S ≤ X) (
   have hh : L ⊓ CFSG.Open.pCoreOf 2 X = L ⊓ CFSG.Open.pCoreOf 2 (L ⊔ S) :=
     hL.inf_twoCore.trans (inf_pCoreOf_sup hL hSX hS hSL).symm
   have hqs : CFSG.Open.IsQuasisimple ↥(barM (L ⊔ S) L) :=
-    isQuasisimple_of_mulEquiv' (barMEquiv hL.le hLY hh) hL.component.2.2
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (barMEquiv hL.le hLY hh) hL.component.2.2
   exact
     { le := le_sup_left
       subnormal := hsub

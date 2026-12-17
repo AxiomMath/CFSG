@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4SU3Rank
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4InnerEx
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_3
 
 public section
 
@@ -44,7 +47,7 @@ theorem exists_rank_three_data {G : Type*} [Group G] {F : Type} [Field F] (h2 : 
   have hx2 : ψ 2 c3 ^ 3 = 1 := by rw [← map_pow, c3_pow_three, map_one]
   have hu2 : ψ 3 u1 ^ 2 = 1 := by rw [← map_pow, F4InnerExAux.u1_sq h2, map_one]
   have hu1 : ψ 3 u1 ≠ 1 := fun h =>
-    F4InnerExAux.u1_ne_one (hψ 3 (h.trans (map_one (ψ 3)).symm))
+    Bal209TwoInAux.u1_ne_one (hψ 3 (h.trans (map_one (ψ 3)).symm))
   have hx01 : ψ 0 c3 ≠ 1 := fun h => c3_ne_one (hψ 0 (h.trans (map_one (ψ 0)).symm))
   have hx11 : ψ 1 c3 ≠ 1 := fun h => c3_ne_one (hψ 1 (h.trans (map_one (ψ 1)).symm))
   have hx21 : ψ 2 c3 ≠ 1 := fun h => c3_ne_one (hψ 2 (h.trans (map_one (ψ 2)).symm))
@@ -98,11 +101,11 @@ theorem exists_rank_three_data {G : Type*} [Group G] {F : Type} [Field F] (h2 : 
     ψ 3 u1, ?_, ?_, ?_, hH 3 _, hu2, hu1, ?_⟩
   · exact sup_le (sup_le (Subgroup.zpowers_le.2 (hH 0 _)) (Subgroup.zpowers_le.2 (hH 1 _)))
       (Subgroup.zpowers_le.2 (hH 2 _))
-  · exact F4InnerExAux.isElemAbelian_sup_of_comm
-      (F4InnerExAux.isElemAbelian_sup_of_comm (F4InnerExAux.isElemAbelian_zpowers hx0)
-        (F4InnerExAux.isElemAbelian_zpowers hx1) hcomm01)
-      (F4InnerExAux.isElemAbelian_zpowers hx2) hcomm012
-  · rw [i224_card_sup hcomm012 hind012, i224_card_sup hcomm01 hind01, hz0, hz1, hz2]
+  · exact IsElemAbelian.sup_of_commute
+      (IsElemAbelian.sup_of_commute (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx0)
+        (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx1) hcomm01)
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx2) hcomm012
+  · rw [card_sup_of_comm hcomm012 hind012, card_sup_of_comm hcomm01 hind01, hz0, hz1, hz2]
   · have hle : (Subgroup.zpowers (ψ 0 c3) ⊔ Subgroup.zpowers (ψ 1 c3)) ⊔
         Subgroup.zpowers (ψ 2 c3) ≤ Subgroup.centralizer ({ψ 3 u1} : Set G) := by
       refine sup_le (sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_))
@@ -145,9 +148,9 @@ theorem card_innerPart_ge_27_of_data
     exact ⟨1, K.one_mem, by simp⟩
   set D : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X)
   have hDel : IsElemAbelian 3 D := i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c₀, hc₀⟩ := i271_exists_card_eq Nat.prime_three hDel
-  obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hBel
-  have hrk : CFSG.Open.pRank 3 B = m := i271_pRank_eq Nat.prime_three hBel hm
+  obtain ⟨c₀, hc₀⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hDel
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hBel
+  have hrk : CFSG.Open.pRank 3 B = m := LocalBalance.pRank_eq_of_card Nat.prime_three hBel hm
   have hTD : ∀ a ∈ T, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 a (hTK ha)
   have hTDbot : T ⊓ D = ⊥ := by
@@ -155,9 +158,9 @@ theorem card_innerPart_ge_27_of_data
     intro z hz
     obtain ⟨hzT, hzD⟩ := Subgroup.mem_inf.1 hz
     exact Subgroup.mem_bot.2 (hZ' z (hTK hzT) (Subgroup.mem_inf.1 hzD).2)
-  have hTDel : IsElemAbelian 3 (T ⊔ D) := F4InnerExAux.isElemAbelian_sup_of_comm hTel hDel hTD
+  have hTDel : IsElemAbelian 3 (T ⊔ D) := IsElemAbelian.sup_of_commute hTel hDel hTD
   have hTDcard : Nat.card ↥(T ⊔ D) = 3 ^ (3 + c₀) := by
-    rw [i224_card_sup hTD hTDbot, hTcard, hc₀, pow_add]
+    rw [card_sup_of_comm hTD hTDbot, hTcard, hc₀, pow_add]
     norm_num
   have hTDx : T ⊔ D ≤ Subgroup.centralizer ({x} : Set X) := by
     refine sup_le (fun t ht => ?_) (fun d hd => ?_)
@@ -193,9 +196,9 @@ theorem card_innerPart_ge_27_of_data
   have hxcard : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
   have hWcard : Nat.card ↥((T ⊔ D) ⊔ Subgroup.zpowers x) = 3 ^ (3 + c₀ + 1) := by
-    rw [i224_card_sup hWcomm hWbot, hTDcard, hxcard, pow_succ]
+    rw [card_sup_of_comm hWcomm hWbot, hTDcard, hxcard, pow_succ]
   have hWel : IsElemAbelian 3 ((T ⊔ D) ⊔ Subgroup.zpowers x) :=
-    F4InnerExAux.isElemAbelian_sup_of_comm hTDel (F4InnerExAux.isElemAbelian_zpowers hx3) hWcomm
+    IsElemAbelian.sup_of_commute hTDel (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx3) hWcomm
   have hWu : (T ⊔ D) ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ({u} : Set X) := by
     refine sup_le (sup_le (fun t ht => ?_) (fun d hd => ?_)) (Subgroup.zpowers_le.2 ?_)
     · rw [Subgroup.mem_centralizer_singleton_iff]

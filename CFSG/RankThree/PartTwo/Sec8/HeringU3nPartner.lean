@@ -7,6 +7,13 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 public import CFSG.RankThree.PartTwo.Sec8.Item86Res2Proof85
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -45,9 +52,9 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   have hcy : ∀ y ∈ L, c * y = y * c := fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hcL hy)).symm
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hcK : ∀ k ∈ K, c * k = k * c := fun k hk => hcy k (hKL hk)
   have hdK : ∀ k ∈ K, d * k = k * d := fun k hk =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hKd hk)).symm
@@ -104,7 +111,7 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       apply hb1
       rw [hbij, this, pow_zero]
     have hcmem : c ∈ Subgroup.zpowers b :=
-      hbij ▸ Item82OneProof.mem_zpowers_pow_of_not_three_dvd (h3 c hcA) hi0
+      hbij ▸ mem_zpowers_pow (h3 c hcA) hi0
     apply hV
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro r hr
@@ -157,7 +164,7 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       exact Item87Proof.NoThetaNormal.of_mulEquiv φ
         (Item87Proof.noThetaNormal_projSL_two (by omega))
   have hKb : K ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Item87Proof.residual_le _).trans (hLb ▸ inf_le_right)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (hLb ▸ inf_le_right)
   have hKTK : ⁅K, T⁆ ≤ K := by
     rw [Subgroup.commutator_le]
     intro k hk t ht
@@ -167,8 +174,8 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) := by
     intro hle
     have h1 : ⁅K, T⁆ ≤ inSubgroup (aschbacherSolvableCore 3) K :=
-      (le_inf hKTK hle).trans (inf_theta_le_theta hKb)
-    exact hT1 (eq_bot_of_isPGroup_two_of_le hT2 (le_theta_of_commutator_le hTK hT2 hNT h1)
+      (le_inf hKTK hle).trans (Sec13.inf_inSubgroup_theta_le hKb)
+    exact hT1 (eq_bot_of_isPGroup_of_le_of_odd hT2 (le_theta_of_commutator_le hTK hT2 hNT h1)
       hθKodd)
   have hcθ : c ∈ Sec4.thetaQuotCentralizer X :=
     mem_thetaQuotCentralizer_of_eq_sup (hAX hcA) hcK hKX hXeq
@@ -177,7 +184,7 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
     intro g hg
     have hgb : g ∈ Subgroup.centralizer ({b} : Set G) := hg.2
     have hgT : g ∈ Subgroup.centralizer (T : Set G) := hQT hg.1
-    have hX' := Sec6.map_conj_mem_thetaComponentsAt hgb hX
+    have hX' := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hgb hX
     have hTX' : T ≤ X.map (MulAut.conj g).toMonoidHom := by
       intro t ht
       have hgt : t * g = g * t := Subgroup.mem_centralizer_iff.mp hgT t ht
@@ -200,7 +207,7 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   have hcT : c ∈ Subgroup.centralizer (T : Set G) := hBT (Subgroup.subset_closure (by simp))
   have hcR : c ∈ Subgroup.normalizer (R : Set G) := by
     have hcQ : c ∈ Subgroup.normalizer (Q : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T : Set G))) (Subgroup.le_normalizer hcT)
     have hcb : c ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
       Subgroup.le_normalizer (hAb hcA)
@@ -281,7 +288,7 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
     have heCT : e ∈ Subgroup.normalizer (Subgroup.centralizer (T : Set G) : Set G) :=
       Source.mem_normalizer_centralizer (hET he)
     have heQ : e ∈ Subgroup.normalizer (Q : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T : Set G))) heCT
     have heCb : e ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
       Subgroup.le_normalizer (hAb heA)
@@ -291,11 +298,11 @@ theorem exists_partner_of_commutator (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => ?_)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact (Commute.zpow_left (hcomm c hcA e heA) k).eq
-    exact mem_normalizer_sup heθ (Source.mem_normalizer_commutator heR hec)
+    exact mem_normalizer_sup_of_mem heθ (Source.mem_normalizer_commutator heR hec)
   have hyP : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
     have hyX : (y : G) ∈ X := hKX y.2
     have hyθ := Sec6.le_normalizer_theta X hyX
-    refine mem_normalizer_of_conj_mem fun p hp => ?_
+    refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hle : P ≤ P.comap (MulAut.conj (y : G)).toMonoidHom := by
       refine sup_le (fun t ht => ?_) (fun v hv => ?_)
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hyθ t).mp ht)

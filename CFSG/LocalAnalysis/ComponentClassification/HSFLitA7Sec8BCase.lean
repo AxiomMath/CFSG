@@ -96,10 +96,10 @@ theorem not_conjTo_of_QC {x : MB} (hx : MB.inQC x = true) : ¬ ConjTo S.t (A.ι 
   refine A.D₁.no_conj_of (Or.inr A.hq₁) _ (map_mem_of_inSpan A.ι (MB.QC_span x hx) fun g hg => ?_)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   have hE0 : ∀ e ∈ S.E0 F.yF F.kF, e ∈ S.Q0 F.yF F.kF A.D₁.w₁ A.D₁.w₂ ⊔ A.D₁.C₁ :=
-    fun e he => mem_sup_left (A.V₁.E0_le_Q0 he)
+    fun e he => Subgroup.mem_sup_left (A.V₁.E0_le_Q0 he)
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [A.ι_w₂]; exact mem_sup_left (w₂_mem_Q0 _ _ _ _)
-  · rw [A.ι_w₁]; exact mem_sup_left A.V₁.w₁N_mem_Q0
+  · rw [A.ι_w₂]; exact Subgroup.mem_sup_left (w₂_mem_Q0 _ _ _ _)
+  · rw [A.ι_w₁]; exact Subgroup.mem_sup_left A.V₁.w₁N_mem_Q0
   · rw [A.ι_z]; exact hE0 _ (z_mem_E0 _ _)
   · rw [A.ι_y]; exact hE0 _ (yi_mem_E0 _ _)
   · rw [A.ι_k]; exact hE0 _ (ki_mem_E0 _ _)

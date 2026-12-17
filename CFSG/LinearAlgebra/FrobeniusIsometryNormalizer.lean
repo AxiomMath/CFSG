@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.FrobeniusIsometrySimple
 public import CFSG.LinearAlgebra.FrobeniusIsometryPair
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,11 +23,6 @@ def fixSub (E : Subgroup (V ≃ₗ[K] V)) : Submodule K V where
   smul_mem' c v hv x hx := by rw [map_smul, hv x hx]
 
 theorem mem_fixSub {v : V} : v ∈ fixSub E ↔ ∀ x ∈ E, x v = v := Iff.rfl
-
-theorem natCast_eq_one_of_odd [CharP K 2] {n : ℕ} (hn : Odd n) : (n : K) = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_mul, zero_add,
-    Nat.cast_one]
 
 theorem mem_orthogonal {S : Submodule K V} {v : V} : v ∈ B.orthogonal S ↔ ∀ n ∈ S, B n v = 0 :=
   LinearMap.BilinForm.mem_orthogonal_iff
@@ -201,7 +197,7 @@ theorem exists_inv_compl [CharP K 2] [Finite E] (hodd : Odd (Nat.card E)) {A S :
   let π : V →ₗ[K] V :=
     ∑ x : E, ((x : V ≃ₗ[K] V) : V →ₗ[K] V) ∘ₗ p ∘ₗ (((x⁻¹ : E) : V ≃ₗ[K] V) : V →ₗ[K] V)
   have hπ : ∀ v, π v = ∑ x : E, (x : V ≃ₗ[K] V) (p (((x⁻¹ : E) : V ≃ₗ[K] V) v)) := fun v => by
-    simp only [π, LinearMap.sum_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [π, LinearMap.sum_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   have hπA : ∀ v, π v ∈ A := fun v => by
     rw [hπ]
     exact Submodule.sum_mem _ fun x _ => hAE x x.2 _ (hpA _)

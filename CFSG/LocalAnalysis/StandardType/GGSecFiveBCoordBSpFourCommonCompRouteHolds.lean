@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBSpSpSplit
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrAxis
 import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermUniBlocks
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 public section
 
@@ -39,18 +41,6 @@ private theorem compl_pair_eq_pair_of_four {i0 j u v : Fin 4}
   · rintro (rfl | rfl)
     · simp [hu0, hju.symm]
     · simp [hv0, hjv.symm]
-
-private theorem coord_ne_one_of_axis {G : Type} [Group G] {p n : ℕ} {Bs : Subgroup G}
-    (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))) (b : ↥Bs) (hb : b ≠ 1)
-    (i : Fin n) (hoff : ∀ k, k ≠ i → eta b k = 1) : eta b i ≠ 1 := by
-  intro hi
-  apply hb
-  apply (MulEquiv.map_eq_one_iff eta).mp
-  funext k
-  by_cases hki : k = i
-  · subst k
-    exact hi
-  · exact hoff k hki
 
 private theorem exists_two_support_coord {G : Type} [Group G] {p n : ℕ} {Bs : Subgroup G}
     (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))) (a : Multiplicative (ZMod p))

@@ -21,7 +21,7 @@ theorem commutator_zpowers_eq_bot_iff {t : G} {X : Subgroup G} :
     Subgroup.mem_centralizer_iff]
   rfl
 
-private theorem rank_eq_of_card_eq {T E R : Subgroup G} (hTp : IsPGroup 2 T)
+public theorem rank_eq_of_card_eq {T E R : Subgroup G} (hTp : IsPGroup 2 T)
     (hRE : R ≤ E) (hET : E ≤ T) (hE : CFSG.Open.IsElemAbelian 2 E)
     (hcardE : Nat.card E = 2 ^ CFSG.Open.pRank 2 T) (hcardR : Nat.card R * 2 = Nat.card E) :
     rank R = rank T - 1 := by

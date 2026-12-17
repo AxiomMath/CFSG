@@ -268,3 +268,115 @@ theorem k6ZL4_of_k6Z (h : K6Z) : K6ZL4 := fun Y _ _ r hY hr => h Y .l4 r 1 hY hr
 @[expose] def K9 : Prop := CFSG.LocalAnalysis.UniquenessCase.UCK.K332
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K7Rank
+
+public theorem qPlusPi_eq_sub_one {r f : ℕ} (h : r ^ f % 3 = 2) : qPlusPi r f = r ^ f - 1 := by
+  unfold qPlusPi
+  rw [ite_eq_right (by omega)]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K7Rank
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedModel
+
+public theorem qPlusPi_of_mod_one {r f : ℕ} (h : r ^ f % 3 = 1) : qPlusPi r f = r ^ f + 1 := by
+  unfold qPlusPi
+  rw [ite_eq_left h]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedModel
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_omega7 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
+    (h : LieModel X .POmegaOdd 3 r f) : IsLieFam811 X .omega7 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1,
+    (CFSG.Blueprint.LieModel.admissible h).2.2.2, hr3, h⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_pomega8m {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
+    (h : LieModel X .POmegaMinus 4 r f) : IsLieFam811 X .pomega8m r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l4_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
+    (hne2 : r ^ f ≠ 2) (h : LieModel X .PSU 4 r f) : IsLieFam811 X .l4 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hne2, Or.inr ⟨hmod, h⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l4_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
+    (h : LieModel X .PSL 4 r f) : IsLieFam811 X .l4 r f := by
+  refine ⟨(CFSG.Blueprint.LieModel.admissible h).1, ?_, Or.inl ⟨hmod, h⟩⟩
+  rintro h2
+  rw [h2] at hmod
+  norm_num at hmod
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l6_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
+    (h : LieModel X .PSU 6 r f) : IsLieFam811 X .l6 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l6_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
+    (h : LieModel X .PSL 6 r f) : IsLieFam811 X .l6 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l7_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
+    (h : LieModel X .PSU 7 r f) : IsLieFam811 X .l7 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_psp6 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
+    (h : LieModel X .PSp 3 r f) : IsLieFam811 X .psp6 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Blueprint (LieModel)
+
+public theorem isLieFam811_l7_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
+    (h : LieModel X .PSL 7 r f) : IsLieFam811 X .l7 r f :=
+  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82

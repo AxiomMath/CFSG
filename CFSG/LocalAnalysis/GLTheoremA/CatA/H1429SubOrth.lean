@@ -13,7 +13,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv)
 open CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData

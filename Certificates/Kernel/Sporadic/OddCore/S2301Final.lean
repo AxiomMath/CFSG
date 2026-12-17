@@ -16,6 +16,10 @@ public import CFSG.Sporadic.FischerOddCore.LabelSpec
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -97,7 +101,7 @@ theorem root_eq : invNeighbors = decodeRow 416 (R 0) := by
   · intro i h1 h2
     have hi : i < 416 := by rwa [row_length] at h2
     have hr := Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec root i hi)
-    rw [OddCore.nget_eq] at hr
+    rw [CFSG.KS.PK.nget_eq] at hr
     rw [← List.getD_eq_getElem _ 0 h1, ← hr]
     simp only [decodeRow_eq, List.getElem_map, List.getElem_range]
 
@@ -123,7 +127,7 @@ theorem symm :
   obtain ⟨m, hm, hmx⟩ := suzM_transitive ⟨x, hx⟩
   have hinv : NbrInv invNbr m⁻¹ :=
     hA.inv_of_mem_closure (fun _ hk => rep_bPair hk) (suzM_eq_closure_gens ▸ suzM.inv_mem hm)
-  have hx0 : m⁻¹ ⟨x, hx⟩ = 0 := by rw [← hmx, perm_inv_apply']
+  have hx0 : m⁻¹ ⟨x, hx⟩ = 0 := by rw [← hmx, CFSG.pinv_apply_self]
   have h1 := (hinv ⟨x, hx⟩ ⟨y, hy'⟩).1 hy
   rw [hx0, Fin.val_zero] at h1
   have h2 := hA.root_symm _ h1
@@ -145,8 +149,8 @@ theorem rnd_facts {T k : Nat} (h : rnd T k = true) :
     tabOK 1782 (K (k - 1)) (X (k - 1)) (Q (k - 1)) = true ∧ ordOK 1782 (Q (k - 1)) (O (k - 1)) = true ∧
       roundOK 1782 (X (k - 1)) (Q (k - 1)) (X k) (Q k) T (O (k - 1)) W = true := by
   unfold rnd at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.Pack.band_iff.1 h2
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
+  obtain ⟨h2, h3⟩ := CFSG.band_true.1 h2
   exact ⟨h1, h2, h3⟩
 
 theorem arr_ext {a b : Array Nat} (ha : a.size = 1782) (hb : b.size = 1782)
@@ -200,15 +204,12 @@ theorem initColour_get (r : String) (t : Array Nat) {v : Nat} (hv : v < 1782) :
       else (if (invNbr[v]!).contains t[v]! then 1 else 0) := by
   rw [initColour, getElem!_ofFn_nat _ hv]
 
-theorem nif_eq (c : Bool) (a b : Nat) : nIf(c, a, b) = if c = true then a else b := by
-  cases c <;> rfl
-
 theorem initOK_true {X Q T v : Nat} {M : Nat → Nat} (h : initOK true X Q M T v = true) :
     xg X (rk Q v) = if tg T v = v then 1 else 0 := by
   have e := Nat.eq_of_beq_eq_true h
   rw [e]
   change nIf(Nat.beq (tg T v) v, nat_lit 1, nat_lit 0) = _
-  rw [nif_eq]
+  rw [CFSG.KC.SlpM.chk_nIf]
   by_cases hv : tg T v = v
   · rw [ite_eq_left (by rw [hv]; exact Nat.beq_refl v), ite_eq_left hv]
   · rw [ite_eq_right fun h => hv (Nat.eq_of_beq_eq_true h), ite_eq_right hv]
@@ -219,7 +220,7 @@ theorem initOK_false {X Q T v : Nat} {M : Nat → Nat} (h : initOK false X Q M T
   rw [e]
   change nIf(Nat.beq (Nat.land (Nat.shiftRight (M v) (tg T v)) (nat_lit 1)) (nat_lit 1),
     nat_lit 1, nat_lit 0) = _
-  rw [nif_eq, beq_bit]
+  rw [CFSG.KC.SlpM.chk_nIf, beq_bit]
 
 theorem init_fixed {i k : Nat} (hi : i < 4) (hr : invColorRules.getD i "" = "fixed")
     (h : allN 1782 (initOK true (X k) (Q k) M (GP (3 + i))) = true) :
@@ -289,7 +290,7 @@ theorem stage_eq {i : Nat}
   | s + 1, hs => by
     have h := blocks hi hs
     rw [blkB, CFSG.KC.Pack.strictB_eq] at h
-    obtain ⟨hind, hr⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨hind, hr⟩ := CFSG.band_true.1 h
     rw [stageColour, stage_eq hi s (by omega), stepPoints_get hi (by omega)]
     have e := ind_eq hind
     have e1 : Nat.add (stageIdx i s) (nat_lit 1) - 1 = stageIdx i s := by
@@ -309,7 +310,7 @@ theorem invRep_eq {i : Nat} (hi : i < 4) : tArr i = invRepArr i := by
 
 theorem classCount_col {k p : Nat} (htab : tabOK 1782 (K k) (X k) (Q k) = true) (hp : p < 1782) :
     classCount (col k) p = cellCntK 1782 (Q k) (rk (Q k) p) := by
-  rw [classCount, cellCntK_eq, ← CFSG.Sporadic.FischerOddCore.card_fin_subtype_eq_countP,
+  rw [classCount, cellCntK_eq, ← CFSG.card_fin_subtype_eq_countP',
     ← Nat.card_eq_finsetCard]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun w => ?_)
   rw [beq_iff_eq, ← colOf_eq_iff (X := X k) htab w.2 hp]
@@ -321,14 +322,14 @@ theorem cells {i : Nat} (hi : i < 4)
     classCount (stageColour i s) ((stepPoints i).getD s 0) ≤ bound i s := by
   have h := CFSG.KC.Pack.allN_spec (Cell.all i hi) s hs
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨htab, hle⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨htab, hle⟩ := CFSG.band_true.1 h
   rw [stage_eq hi s hs.le, stepPoints_get hi hs, classCount_col htab (point_lt i hi s hs)]
   exact Nat.le_of_ble_eq_true hle
 
 theorem nodup_of_injOK {k : Nat} (h : injOK 1782 (X k) (Q k) (O k) = true) :
     ((col k).toList.take 1782).Nodup := by
   unfold injOK at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
   have hlt : ∀ i < 1782, rg (O k) i < 1782 := fun i hi =>
     Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h1 i hi)
   have hinj := inj_of_order (c := col k) hlt fun i hi => by

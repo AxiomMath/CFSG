@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KS1523ON.ONAutFact
 public import CFSG.ClassicalInvolution.AschTight.E3ModAut
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res12bProofDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -42,17 +44,6 @@ theorem le_ker_of_solvable {X S : Type*} [Group X] [Group S] [IsSimpleGroup S]
     exact Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.topEquiv (G := S)).symm.toMonoidHom) (Subgroup.topEquiv (G := S)).symm.injective
 
-theorem not_solvable_of_not_prime {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ¬ Group.IsSolvable S := by
-  intro hs
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := S)).2 hs
-  exact h (@IsSimpleGroup.prime_card _ ⟨fun a b => hc a b⟩ _)
-
-theorem card_alt7' : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp
-  decide
-
 theorem exists_of_solvable_ker {X Y : Type*} [Group X] [Group Y] (π : X →* Y)
     (hker : Group.IsSolvable π.ker)
     (hS : (∃ (_ : Fact (Nat.Prime 7))
@@ -68,14 +59,14 @@ theorem exists_of_solvable_ker {X Y : Type*} [Group X] [Group Y] (π : X →* Y)
       CFSG.RankThree.PartTwo.Sec15.Proof1515.card_projSL_three_seven
     have hsS : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :=
       CFSG.RankThree.PartTwo.Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field _
-    have hns := not_solvable_of_not_prime (S := CFSG.Assembly.RankThreeEven.projSL 3
+    have hns := not_isSolvable_of_simple (S := CFSG.Assembly.RankThreeEven.projSL 3
       (GaloisField 7 1)) (by rw [hcardS]; norm_num)
     have hle := le_ker_of_solvable hns f hf π.ker hker
     obtain ⟨g, hg⟩ := exists_surj_of_ker_le π f hle hf
     exact Or.inl ⟨hp7, g, hg⟩
   · have hsS : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-    have hns := not_solvable_of_not_prime (S := alternatingGroup (Fin 7))
-      (by rw [card_alt7']; norm_num)
+    have hns := not_isSolvable_of_simple (S := alternatingGroup (Fin 7))
+      (by rw [card_alt7]; norm_num)
     have hle := le_ker_of_solvable hns f hf π.ker hker
     obtain ⟨g, hg⟩ := exists_surj_of_ker_le π f hle hf
     exact Or.inr ⟨g, hg⟩

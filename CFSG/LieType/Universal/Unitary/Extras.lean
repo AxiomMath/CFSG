@@ -30,7 +30,7 @@ section General
 
 variable {K : Type*} [Field K] {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c) {n : ℕ}
 
-private theorem exists_pos_of_mem_roots {γ : Fin (n / 2) → ℤ}
+public theorem exists_pos_of_mem_roots {γ : Fin (n / 2) → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartan n) (divisible n)) :
     ∃ a b : Fin n, a ≠ b ∧ toStd n γ = weight n a - weight n b := by
   rw [roots_eq] at hγ
@@ -42,7 +42,7 @@ private theorem exists_pos_of_mem_roots {γ : Fin (n / 2) → ℤ}
     rw [h'] at hi
     exact hi (rev_midIdx he).symm
 
-private theorem weight_ne_two_smul_weight {c i : Fin n} (hi : i ≠ Fin.rev i) :
+public theorem weight_ne_two_smul_weight {c i : Fin n} (hi : i ≠ Fin.rev i) :
     weight n c ≠ 2 • weight n i := by
   intro h
   obtain ⟨ci, hci⟩ := exists_weight_ne_zero hi

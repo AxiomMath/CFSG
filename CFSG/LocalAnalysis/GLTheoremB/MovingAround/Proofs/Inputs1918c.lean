@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1918b
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -154,38 +158,6 @@ theorem exists_component {ι : Type*} [Finite ι] [DecidableEq ι] (H : ι → S
     have := congrArg (fun u : (i : ι) → H i => ((u i₀ : H i₀) : G)) h2
     simpa using this
 
-theorem pCoreOf_map_of_injective {H : Type*} [Group H] {f : G →* H} (hf : Function.Injective f)
-    (p : ℕ) (C : Subgroup G) : pCoreOf p (C.map f) = (pCoreOf p C).map f := by
-  let e : ↥C ≃* ↥(C.map f) := C.equivMapOfInjective f hf
-  have hcomp : (C.map f).subtype.comp e.toMonoidHom = f.comp C.subtype := by
-    ext x
-    rfl
-  simp only [pCoreOf]
-  rw [← CFSG.pCore_map_iso p e, Subgroup.map_map, hcomp, ← Subgroup.map_map]
-
-theorem conj_mem_pCoreOf {p : ℕ} {C : Subgroup G} {c t : G} (hc : c ∈ C) (ht : t ∈ pCoreOf p C) :
-    c * t * c⁻¹ ∈ pCoreOf p C := by
-  obtain ⟨t', ht', rfl⟩ := ht
-  have := (CFSG.pCore_normal (p := p) (G := ↥C)).conj_mem t' ht' ⟨c, hc⟩
-  exact ⟨_, this, rfl⟩
-
-theorem isPGroup_pCoreOf (p : ℕ) (C : Subgroup G) : IsPGroup p ↥(pCoreOf p C) :=
-  (CFSG.pCore_isPGroup (p := p) (G := ↥C)).map C.subtype
-
-theorem pCoreOf_le (p : ℕ) (C : Subgroup G) : pCoreOf p C ≤ C := by
-  rintro _ ⟨t, -, rfl⟩
-  exact t.2
-
-theorem le_pCoreOf {p : ℕ} {C P : Subgroup G} (hPC : P ≤ C)
-    (hPn : ∀ c ∈ C, ∀ t ∈ P, c * t * c⁻¹ ∈ P) (hP : IsPGroup p ↥P) : P ≤ pCoreOf p C := by
-  intro t ht
-  have hN : (P.subgroupOf C).Normal := ⟨fun s hs g => by
-    rw [Subgroup.mem_subgroupOf] at hs ⊢
-    exact hPn g g.2 s hs⟩
-  have hp : IsPGroup p ↥(P.subgroupOf C) := hP.comap_of_injective C.subtype C.subtype_injective
-  have hle : P.subgroupOf C ≤ CFSG.pCore p ↥C := le_sSup ⟨hN, hp⟩
-  exact ⟨⟨t, hPC ht⟩, hle (Subgroup.mem_subgroupOf.mpr ht), rfl⟩
-
 @[expose] def GroupStepAt (p : ℕ) (T : Type) [Group T] : Prop :=
   ∀ a b : T, orderOf a = p → b ^ p = 1 → a * b = b * a →
     ∀ t ∈ pCoreOf 2 (Subgroup.centralizer ({a} : Set T)), b * t = t * b
@@ -214,7 +186,7 @@ theorem innerStepAt_of_groupStepAt {T : Type} [Group T] {p : ℕ}
       refine Subgroup.mem_inf.mpr ⟨⟨g, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hg'.map (MulAut.conj : T →* MulAut T)
-  rw [hC, pCoreOf_map_of_injective hinj] at ht
+  rw [hC, Quasithin.C58.pCoreOf_map_of_injective hinj] at ht
   obtain ⟨t₀, ht₀, rfl⟩ := ht
   have := h a b hao hbp hab t₀ ht₀
   rw [← map_mul, ← map_mul, this]
@@ -250,11 +222,11 @@ theorem commute_of_lift {H T : Type*} [Group H] [Group T] (ρ : H →* T)
     show ρ (g * n * g⁻¹) ∈ pCoreOf 2 C
     rw [map_mul, map_mul, map_inv]
     have hgC : ρ g ∈ C := by rw [hcent]; exact Subgroup.mem_map_of_mem ρ hg
-    exact conj_mem_pCoreOf hgC (Subgroup.mem_inf.mp hn).1
+    exact ClassicalGroups.PCoreSection.conj_mem_pCoreOf hgC (Subgroup.mem_inf.mp hn).1
   have hP2 : IsPGroup 2 ↥P := by
     have hk : IsPGroup 2 ↥ρ.ker := fun u => ⟨1, Subtype.ext (by simpa using hker u u.2)⟩
-    exact ((isPGroup_pCoreOf 2 C).comap_of_ker_isPGroup ρ hk).to_le inf_le_left
-  have htC : t ∈ C := pCoreOf_le 2 C ht
+    exact ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 C).comap_of_ker_isPGroup ρ hk).to_le inf_le_left
+  have htC : t ∈ C := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 C ht
   rw [hcent] at htC
   obtain ⟨t₁, ht₁, rfl⟩ := htC
   have ht₁P : t₁ ∈ P := Subgroup.mem_inf.mpr ⟨ht, ht₁⟩
@@ -288,22 +260,6 @@ theorem commute_spEnd_of_mul_comm {x g : StatedSp r K} (hg : g * x = x * g) :
     Commute (spEnd g) (spEnd x) := by
   change spEnd g * spEnd x = spEnd x * spEnd g
   rw [← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul, hg]
-
-theorem spEnd_mul_eq (g g' : StatedSp r K) : spEnd (g * g') = spEnd g * spEnd g' := by
-  change ((spLin r K (g * g') : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
-    Module.End K (Fin r ⊕ Fin r → K)) = _
-  rw [map_mul, Units.val_mul]
-
-theorem spEnd_one_eq : spEnd (1 : StatedSp r K) = 1 := by
-  change ((spLin r K 1 : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
-    Module.End K (Fin r ⊕ Fin r → K)) = _
-  rw [map_one, Units.val_one]
-
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  rcases (show p = 4 ∨ 5 ≤ p by omega) with h | h
-  · subst h
-    exact absurd hp (by norm_num)
-  · exact h
 
 variable [Finite K]
 
@@ -350,13 +306,13 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
     let Fix : Subgroup (StatedSp r K) :=
       { carrier := {g | ∀ u ∈ primaryComponent (spEnd x) (X - 1), spEnd g u = u}
         mul_mem' := fun {g g'} hg hg' u hu => by
-          rw [spEnd_mul_eq, mul_apply_eq_comp, hg' u hu, hg u hu]
-        one_mem' := fun u _ => by rw [spEnd_one_eq]; rfl
+          rw [KCSpFull.spEnd_mul, mul_apply_eq_comp, hg' u hu, hg u hu]
+        one_mem' := fun u _ => by rw [KCSpFull.spEnd_one]; rfl
         inv_mem' := fun {g} hg u hu => by
           have h1 := hg u hu
           calc spEnd g⁻¹ u = spEnd g⁻¹ (spEnd g u) := by rw [h1]
             _ = u := by
-              rw [← mul_apply_eq_comp, ← spEnd_mul_eq, inv_mul_cancel, spEnd_one_eq]
+              rw [← mul_apply_eq_comp, ← KCSpFull.spEnd_mul, inv_mul_cancel, KCSpFull.spEnd_one]
               rfl }
     have hzF : z ∈ Fix := by
       refine (iSup₂_le fun O hO => ?_ : (⨆ (i : ↥(reciprocalOrbits (spEnd x))) (_ : i ≠ O₀), H i) ≤ Fix) hz
@@ -383,7 +339,7 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
       exact hw
     have hyw : ∀ u ∈ primaryComponent (spEnd x) (X - 1), spEnd y u = spEnd w u := by
       intro u hu
-      rw [hyz, spEnd_mul_eq, mul_apply_eq_comp, hzF u hu]
+      rw [hyz, KCSpFull.spEnd_mul, mul_apply_eq_comp, hzF u hu]
     have hnv : spEnd n v ∈ primaryComponent (spEnd x) (X - 1) :=
       apply_mem_primaryComponent hny hv
     by_cases hl : SpFixedListed x
@@ -394,11 +350,11 @@ theorem sp_commute {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
       have hnw := commute_of_twoCentral hq.1 (twoCentral_of_isQuasisimple hq) hP2
         (fun g hg m hm => hPn g (spFixedFactor_le_centralizer x hg) m hm)
         (fun m hm g hg => spFixedFactor_normalized x m (hPC hm) g hg) n hn w hwF
-      rw [hyw _ hnv, hyw v hv, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul_eq,
-        ← spEnd_mul_eq, hnw]
+      rw [hyw _ hnv, hyw v hv, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← KCSpFull.spEnd_mul,
+        ← KCSpFull.spEnd_mul, hnw]
     ·
       have hw1 : w = 1 := eq_one_of_not_listed hp hp5 blocks hl hwF (hwp p hyp)
-      rw [hyw _ hnv, hyw v hv, hw1, spEnd_one_eq]
+      rw [hyw _ hnv, hyw v hv, hw1, KCSpFull.spEnd_one]
       rfl
   ·
     have facts := spBlockFacts_nontrivial hp5 hq2 blocks ⟨a, ha⟩ ha1
@@ -466,7 +422,7 @@ theorem conj_mem_pCoreOf_inf {G : Type*} [Group G] {M N : Subgroup G}
   set S := (pCoreOf 2 (M ⊓ N)).map (MulAut.conj m).toMonoidHom with hS
   have hSle : S ≤ M ⊓ N := by
     rintro _ ⟨s, hs, rfl⟩
-    have hs' := pCoreOf_le 2 (M ⊓ N) hs
+    have hs' := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (M ⊓ N) hs
     exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hm (Subgroup.mem_inf.mp hs').1) (inv_mem hm),
       hN m hm s (Subgroup.mem_inf.mp hs').2⟩
   have hSn : ∀ c ∈ M ⊓ N, ∀ u ∈ S, c * u * c⁻¹ ∈ S := by
@@ -476,11 +432,11 @@ theorem conj_mem_pCoreOf_inf {G : Type*} [Group G] {M N : Subgroup G}
       refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hm) hcM) hm, ?_⟩
       have := hN m⁻¹ (inv_mem hm) c (Subgroup.mem_inf.mp hc).2
       rwa [inv_inv] at this
-    refine ⟨(m⁻¹ * c * m) * s * (m⁻¹ * c * m)⁻¹, conj_mem_pCoreOf hc' hs, ?_⟩
+    refine ⟨(m⁻¹ * c * m) * s * (m⁻¹ * c * m)⁻¹, ClassicalGroups.PCoreSection.conj_mem_pCoreOf hc' hs, ?_⟩
     simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
     group
-  have hS2 : IsPGroup 2 ↥S := (isPGroup_pCoreOf 2 (M ⊓ N)).map _
-  have hle := le_pCoreOf hSle hSn hS2
+  have hS2 : IsPGroup 2 ↥S := (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (M ⊓ N)).map _
+  have hle := ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hSle hSn hS2
   exact hle ⟨t, ht, rfl⟩
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
@@ -697,9 +653,9 @@ theorem groupStepAt_projOrthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegener
     exact congrArg Subtype.val hg
   set P₀ := pCoreOf 2 (M ⊓ orthDerived Q) with hP₀
   have hΩn : ∀ m ∈ M, ∀ g ∈ orthDerived Q, m * g * m⁻¹ ∈ orthDerived Q := fun m hm g hg =>
-    CFSG.RankThree.PartOne.KCUnitary.conj_mem_commutator_self (Subgroup.mem_inf.mp hm).1 hg
+    twE6Two_conj_mem_commutator (Subgroup.mem_inf.mp hm).1 hg
   have hP'le : P.map (orthDerived Q).subtype ≤ P₀ := by
-    refine le_pCoreOf ?_ ?_ (hP2.map _)
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal ?_ ?_ (hP2.map _)
     · rintro _ ⟨g, hg, rfl⟩
       exact hCM g (hPC hg)
     · rintro c hc _ ⟨g, hg, rfl⟩
@@ -711,11 +667,11 @@ theorem groupStepAt_projOrthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegener
           (Subgroup.mem_inf.mp hc).1).2
         exact this
       exact ⟨_, hPn _ hcC g hg, rfl⟩
-  have hP₀M : P₀ ≤ M := (pCoreOf_le 2 _).trans inf_le_left
-  have hP₀Ω : P₀ ≤ orthDerived Q := (pCoreOf_le 2 _).trans inf_le_right
+  have hP₀M : P₀ ≤ M := (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_left
+  have hP₀Ω : P₀ ≤ orthDerived Q := (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_right
   have hyM := hCM y hy
   have key := orth_commute hQ hp hp3 hx hP₀M hP₀Ω
-    (fun g hg t ht => conj_mem_pCoreOf_inf hΩn hg ht) (isPGroup_pCoreOf 2 _)
+    (fun g hg t ht => conj_mem_pCoreOf_inf hΩn hg ht) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
     (Subgroup.mem_inf.mp hyM).1 (Subgroup.mem_inf.mp hyM).2
     (by have := congrArg Subtype.val hyp; simpa using this)
     (hP'le ⟨n, hn, rfl⟩)
@@ -725,7 +681,7 @@ theorem innerStepAt_projOrthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegener
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hpl : p ≠ ringChar K) : Inputs1918.InnerStepAt p (ProjOrthDerived Q) :=
   innerStepAt_of_groupStepAt
-    (conj_injective_of_center_eq_bot
+    (conj_injective_of_center_bot
       (CFSG.RankThree.PartOne.KCOrthogonalModel.center_projOrthDerived_eq_bot hQ hT))
     (groupStepAt_projOrthDerived hQ hT hp hp3 hpl)
 
@@ -769,18 +725,11 @@ theorem innerStepAt_of_POmegaMinus {S : Type} [Group S] {r : ℕ}
     (CFSG.RankThree.PartOne.KCOrthogonalD4.bridgeEquiv _ (by omega)))
     (innerStepAt_projOrthDerived hnd hT hp hp3 (by rw [hchar]; omega))
 
-theorem p_exp_of_card_three {q : TauCeti.PrimePower} (hq : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 := by
-  refine ⟨Inputs1918.p_eq_three_of_card hq, ?_⟩
-  have h := hq
-  rw [TauCeti.PrimePower.card_def] at h
-  exact ((Nat.Prime.pow_eq_iff Nat.prime_three).1 h).2
-
 theorem innerStepAt_cat_B {S : Type} [Group S] (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hq : q.card = 3)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.B r q, hv⟩).Group) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
     Inputs1918.InnerStepAt p S := by
-  obtain ⟨hq3, hqe⟩ := p_exp_of_card_three hq
+  obtain ⟨hq3, hqe⟩ := primePower_eq_three hq
   rcases CFSG.Models.lieModel_B r q hv e with ⟨hadm, hcm | ⟨hn0, -⟩⟩ | ⟨hadm, hcm | ⟨hn0, -⟩⟩
   · rw [hq3, hqe] at hcm
     exact innerStepAt_of_PSp hcm hp hp3
@@ -793,7 +742,7 @@ theorem innerStepAt_cat_C {S : Type} [Group S] (r : ℕ) (q : TauCeti.PrimePower
     (hv : (TauCeti.LieTypeIndex.C r q).Valid) (hq : q.card = 3)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.C r q, hv⟩).Group) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
     Inputs1918.InnerStepAt p S := by
-  obtain ⟨hq3, hqe⟩ := p_exp_of_card_three hq
+  obtain ⟨hq3, hqe⟩ := primePower_eq_three hq
   obtain ⟨hadm, hcm | ⟨hn0, -⟩⟩ := CFSG.Models.lieModel_C r q hv e
   · rw [hq3, hqe] at hcm
     exact innerStepAt_of_PSp hcm hp hp3
@@ -803,7 +752,7 @@ theorem innerStepAt_cat_D {S : Type} [Group S] (r : ℕ) (q : TauCeti.PrimePower
     (hv : (TauCeti.LieTypeIndex.D r q).Valid) (hq : q.card = 3)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.D r q, hv⟩).Group) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
     Inputs1918.InnerStepAt p S := by
-  obtain ⟨hq3, hqe⟩ := p_exp_of_card_three hq
+  obtain ⟨hq3, hqe⟩ := primePower_eq_three hq
   obtain ⟨hadm, hcm | ⟨hn0, -⟩⟩ := CFSG.Models.lieModel_D r q hv e
   · rw [hq3, hqe] at hcm
     exact innerStepAt_of_POmegaPlus hcm hp hp3
@@ -813,7 +762,7 @@ theorem innerStepAt_cat_twistedD {S : Type} [Group S] (r : ℕ) (q : TauCeti.Pri
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) (hq : q.card = 3)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group) {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) : Inputs1918.InnerStepAt p S := by
-  obtain ⟨hq3, hqe⟩ := p_exp_of_card_three hq
+  obtain ⟨hq3, hqe⟩ := primePower_eq_three hq
   obtain ⟨hadm, hcm | ⟨hn0, -⟩⟩ := CFSG.Models.lieModel_twistedD r q hv e
   · rw [hq3, hqe] at hcm
     exact innerStepAt_of_POmegaMinus hcm hp hp3
@@ -894,7 +843,7 @@ theorem input19_18_holds
       (input19_18S13_holds _ (Or.inl ⟨hq.2, ?_⟩))
     obtain ⟨idx, ⟨e⟩, hidx⟩ := h1
     exact ⟨idx, ⟨(Prop1116Design.mulEquivQuotCenterOfEqBot
-      (Inputs123a.center_quot_eq_bot hq)).symm.trans e⟩, hidx⟩
+      (GLTheoremA.Y10F.center_centerQuot_eq_bot hq)).symm.trans e⟩, hidx⟩
   · exact input19_18S13_holds Y (Or.inr h1)
 
 end Assembly

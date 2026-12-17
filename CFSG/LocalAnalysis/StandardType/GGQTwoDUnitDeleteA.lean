@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitConj
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitShared
 import CFSG.LocalAnalysis.StandardType.GGQTwoSU34Aux5
 import CFSG.LocalAnalysis.StandardType.GGQTwoBlockAsmPair
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -28,15 +29,6 @@ theorem qtwoDB12_pow_val_ne (hω : orderOf ω = 3) {a b : ZMod 3} (h : a ≠ b) 
   rw [pow_inj_mod, hω] at hab
   rw [Nat.mod_eq_of_lt a.val_lt, Nat.mod_eq_of_lt b.val_lt] at hab
   exact h (ZMod.val_injective 3 hab)
-
-theorem qtwoDB12_permMatrix_apply {K : Type} [Field K] {n : ℕ}
-    (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
-    σ.permMatrix K i j = if j = σ i then 1 else 0 := by
-  change σ.toPEquiv.toMatrix i j = if j = σ i then 1 else 0
-  rw [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-  by_cases h : j = σ i
-  · rw [ite_eq_left (by simpa using h.symm), ite_eq_left h]
-  · rw [ite_eq_right (by simpa [eq_comm] using h), ite_eq_right h]
 
 theorem qtwoDB12_swap_apply_of_notMem {n : ℕ} {a b x : Fin n}
     (hx : x ∉ ({a, b} : Finset (Fin n))) : Equiv.swap a b x = x := by

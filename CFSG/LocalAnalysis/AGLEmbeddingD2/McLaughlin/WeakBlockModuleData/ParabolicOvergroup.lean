@@ -26,7 +26,7 @@ theorem exists_overgroup_quotient_map {Q : Type} [Group Q] [Finite Q] (Lb P : Su
   have hT' : IsSylowTwoOf (T.subgroupOf Lb) ⊤ := by
     have := L246C127.isSylowTwoOf_top_map_subgroupOf (MulEquiv.refl ↥Lb) hT
     simpa using this
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowTwoOf_top hT'
+  obtain ⟨S, hS⟩ := Quasithin.wj_sylow_of_top hT'
   have hNS : Subgroup.normalizer ((S : Subgroup ↥Lb) : Set ↥Lb) =
       (Lb ⊓ Subgroup.normalizer (T : Set Q)).subgroupOf Lb := by
     rw [hS]

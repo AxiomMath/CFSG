@@ -398,7 +398,7 @@ theorem exists_lift_t_commute_of (hcard : Nat.card (J z) = 2 ^ 9)
   obtain ⟨m₀, hm₀⟩ : tA ∈ φ.range := hQP (show tA ∈ QP45.originalSubgroup.subgroupOf
     QA45.originalSubgroup from t_mem_Q)
   obtain ⟨x₁, -, hx₁, hx₁σ⟩ := exists_commute_mem_fibre φ (S := ⊤) hP1 le_top (hker3 ⊤)
-    (Subgroup.mem_top m₀) (by rw [hm₀]; exact htc σ₁ sigma1 sigma1_mem_A hσ₁ t_commute_sigma1)
+    (Subgroup.mem_top m₀) (by rw [hm₀]; exact htc σ₁ sigma1 sigma1_mem_A hσ₁ CertificateChecks.Parrott946.Alg.t_commute_sigma1)
   have hx₁C : x₁ ∈ Subgroup.centralizer ({σ₁} : Set ↥(H z)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (hx₁σ σ₁ (Subgroup.mem_zpowers _)).symm
@@ -406,7 +406,7 @@ theorem exists_lift_t_commute_of (hcard : Nat.card (J z) = 2 ^ 9)
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact hc.eq.symm
   obtain ⟨x, hxC, hx, hxσ⟩ := exists_commute_mem_fibre φ hP2 hP2C (hker3 _) hx₁C
-    (by rw [hx₁, hm₀]; exact htc σ₂ sigma2 sigma2_mem_A hσ₂ t_commute_sigma2)
+    (by rw [hx₁, hm₀]; exact htc σ₂ sigma2 sigma2_mem_A hσ₂ CertificateChecks.Parrott946.Alg.t_commute_sigma2)
   refine ⟨x, hx.trans (hx₁.trans hm₀), ?_, ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mp hxC
   · exact (hxσ σ₂ (Subgroup.mem_zpowers _)).symm
@@ -420,7 +420,7 @@ theorem mem_J_of_conjVA_eq_one (hJ : IsExtraspecial2 (J z))
     (hσ₁ : φ σ₁ = s1A) (h3₁ : orderOf σ₁ = 3) {x : ↥(H z)}
     (hxP : φ x ∈ QP45.originalSubgroup.subgroupOf QA45.originalSubgroup)
     (hx : conjVA z x = 1) : (x : G) ∈ J z := by
-  have : IsSimpleGroup ↥QP45.originalSubgroup := isSimpleGroup_QP45_of_model
+  have : IsSimpleGroup ↥QP45.originalSubgroup := CFSG.HardMathSupport.Dickson.I271.isSimpleGroup_QP45
   have : IsSimpleGroup ↥(QP45.originalSubgroup.subgroupOf QA45.originalSubgroup) :=
     MulEquiv.isSimpleGroup (Subgroup.subgroupOfEquivOfLe QP45_le_QA45)
   have hNn : (((conjVA z).ker.map φ).subgroupOf
@@ -517,7 +517,7 @@ theorem map_conj_t_quaternion_pair_of (hJ : IsExtraspecial2 (J z))
     have hmem : t₀ ^ 2 ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_pow, ht₀]
       apply Subtype.ext
-      simp [pow_two, t_sq]
+      simp [pow_two, CertificateChecks.Parrott946.Alg.t_sq]
     rw [hker, Subgroup.mem_subgroupOf] at hmem
     rw [← map_pow]
     exact conjVA_eq_one_of_mem_J hcomm hmem
@@ -707,7 +707,7 @@ theorem map_conj_t_quaternion_pair_of (hJ : IsExtraspecial2 (J z))
         rw [hker, Subgroup.mem_subgroupOf]
         exact hJt
       rw [MonoidHom.mem_ker, ht₀] at hker'
-      exact t_ne_one (congrArg Subtype.val hker')
+      exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hker')
     · exact h1
   have hj : ((t₀⁻¹ * t' : ↥(H z)) : G) ∈ J z := by
     have h' : t₀⁻¹ * t' ∈ φ.ker := by

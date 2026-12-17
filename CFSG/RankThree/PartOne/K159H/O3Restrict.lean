@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Restrict
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -135,14 +136,6 @@ theorem comm_of_resAut_comm [FiniteDimensional K V] (hS : (polarBilin (Q.restric
     exact this
   · rw [mul_apply_eq_comp, hkfix z hz, hgfix z hz]
   · rw [mul_apply_eq_comp, hgfix z hz, hkfix z hz]
-
-theorem coe_eichler_restrict {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (huS : u ∈ S) (hwS : w ∈ S)
-    (x : S) :
-    ((eichler (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ x : S) : V) = eichler Q u w x := by
-  have hu' : (Q.restrict S) ⟨u, huS⟩ = 0 := hu
-  have hw' : polar (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ = 0 := by rw [polar_restrict]; exact hw
-  rw [eichler_apply (Q := Q.restrict S) hu' hw', eichler_apply hu hw]
-  simp [polar_restrict]
 
 end Regular
 

@@ -15,7 +15,6 @@ public section
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.GroupTheory.SteinbergBY (isPGroup_inSubgroup_pCore)
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q : Subgroup G}
@@ -52,7 +51,7 @@ theorem sec85_centre_le {R N Zc : Subgroup G} (hQn : ∀ g ∈ M, ∀ q ∈ Q, g
   have hUN : U ≤ N := fun a ha => ha.1
   have hinv : ∀ ρ ∈ R, conjSubgroup ρ U = U := by
     intro ρ hρ
-    refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun a ha => ?_)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun a ha => ?_)
     obtain ⟨haN, h⟩ := ha
     refine ⟨hNn ρ hρ a haN, fun b hb => ?_⟩
     have e : ⁅ρ * a * ρ⁻¹, b⁆ = ρ * ⁅a, ρ⁻¹ * b * ρ⁻¹⁻¹⁆ * ρ⁻¹ := by
@@ -86,7 +85,7 @@ theorem step85Comm_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
   obtain ⟨k, hxk⟩ : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
-    obtain ⟨k, hk⟩ := isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0) ⟨x, hx⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0) ⟨x, hx⟩
     exact ⟨k, congrArg Subtype.val hk⟩
   have hxH : x ∈ H0 M Z := hxK.1
   have hxM : x ∈ M := hxH.1
@@ -95,7 +94,7 @@ theorem step85Comm_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   obtain ⟨hxV₁c, hxW₁c⟩ := hconc.2
   obtain ⟨-, hxVt⟩ := sec8_normalizes_of_zt hzt h51 hA hc hs hZ0 hxK
   have hxV : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hxVt
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxVt
   have hxV₁ : x ∈ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) :=
     sec8Canon_of h34 hRoot G M Q Z B hc n t hs r hr x hxM hxV
   have hxcz : ∀ z ∈ Z, x * z * x⁻¹ = z := fun z hz => by

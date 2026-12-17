@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Cfg
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -21,23 +22,6 @@ namespace L3E8Cfg
 
 variable {T : Type} [Group T] [Finite T] {K : Subgroup T} {z : T} {J : Subgroup T} {zJ : T}
   {H Q E S : Subgroup T}
-
-private theorem quotMk_injective_of_isPGroup {Ht R : Subgroup T} (hRHt : R ≤ Ht)
-    (hR : IsPGroup 2 R) :
-    Function.Injective ((QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
-      (Subgroup.inclusion hRHt)) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have h1 : Subgroup.inclusion hRHt a ∈ classicalInvolutionOddCore ↥Ht :=
-    (QuotientGroup.eq_one_iff _).mp ha
-  obtain ⟨k, hk⟩ := hR a
-  have hodd : Odd (orderOf (Subgroup.inclusion hRHt a)) :=
-    (CFSG.ComponentClassification.OddCore.odd_card ↥Ht).of_dvd_nat
-      (Subgroup.orderOf_dvd_natCard _ h1)
-  have hk' : (Subgroup.inclusion hRHt a) ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
-  have h3 : Subgroup.inclusion hRHt a = 1 :=
-    orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk'))
-  exact Subgroup.inclusion_injective hRHt (by rw [h3, map_one])
 
 theorem exists_inner_mod (cfg : L3E8Cfg K z J zJ H Q E S) {U : Subgroup T} (hU : IsElemAbelian 2 U)
     (h4 : Nat.card U = 4) (hUN : U ≤ Subgroup.normalizer (firstFactor K : Set T)) :
@@ -85,7 +69,7 @@ theorem exists_inner_mod (cfg : L3E8Cfg K z J zJ H Q E S) {U : Subgroup T} (hU :
   set φ : ↥R₀ →* SecQuot (firstFactor K) :=
     (QuotientGroup.mk' (classicalInvolutionOddCore ↥(firstFactor K))).comp
       (Subgroup.inclusion hR₀Ht)
-  have hφinj : Function.Injective φ := quotMk_injective_of_isPGroup hR₀Ht hR₀.2.1
+  have hφinj : Function.Injective φ := w_mk_inclusion_injective hR₀Ht hR₀.2.1
   obtain ⟨e8⟩ := cfg.datum.quat R₀ hR₀
   have hP : Nonempty (↥φ.range ≃* QuaternionGroup 2) :=
     ⟨(MonoidHom.ofInjective hφinj).symm.trans e8⟩

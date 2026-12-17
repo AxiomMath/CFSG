@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.Closure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -52,23 +53,12 @@ theorem exists_normalizer_conj (P : Sylow p G) {S : Subgroup G} (hSP : S ≤ P)
   obtain ⟨P', hP'⟩ := (Q.isPGroup.map C.subtype).exists_le_sylow
   have hS' := stronglyClosed_of_le_sylow P P' hS (hSQ.trans hP')
   have heq := conj_eq_of_conj_le hS' (hSgQ.trans hP')
-  refine ⟨g * (c : G)⁻¹, mem_normalizer_of_conjSub_eq heq, ?_⟩
+  refine ⟨g * (c : G)⁻¹, ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq heq, ?_⟩
   have hcy : (c : G) * y = y * c := mem_centralizer_singleton_iff.mp c.2
   calc (g * (c : G)⁻¹)⁻¹ * x * (g * (c : G)⁻¹) = (c : G) * y * (c : G)⁻¹ := by
         simp only [y]; group
     _ = y * c * (c : G)⁻¹ := by rw [hcy]
     _ = y := by group
-
-omit [Finite G] [Fact p.Prime] in
-theorem mem_centralizer_subgroupOf_iff {H A : Subgroup G} (hAH : A ≤ H) {x : H} :
-    x ∈ centralizer ((A.subgroupOf H : Subgroup H) : Set H) ↔
-      (x : G) ∈ centralizer (A : Set G) := by
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    exact congrArg Subtype.val (h ⟨a, hAH ha⟩ (by simpa [mem_subgroupOf] using ha))
-  · intro h a ha
-    exact Subtype.ext (h a ha)
 
 theorem exists_normalizer_conj_of_le {H S : Subgroup G} (T : Sylow p H) (hSH : S ≤ H)
     (hST : S.subgroupOf H ≤ T)
@@ -77,12 +67,12 @@ theorem exists_normalizer_conj_of_le {H S : Subgroup G} (T : Sylow p H) (hSH : S
     (hxg : g⁻¹ * x * g ∈ centralizer (S : Set G)) :
     ∃ m ∈ H ⊓ normalizer (S : Set G), m⁻¹ * x * m = g⁻¹ * x * g := by
   have hx' : (⟨x, hxH⟩ : H) ∈ centralizer ((S.subgroupOf H : Subgroup H) : Set H) :=
-    (mem_centralizer_subgroupOf_iff hSH).2 hx
+    (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff hSH).2 hx
   have hxg' : (⟨g, hgH⟩ : H)⁻¹ * ⟨x, hxH⟩ * ⟨g, hgH⟩ ∈
       centralizer ((S.subgroupOf H : Subgroup H) : Set H) :=
-    (mem_centralizer_subgroupOf_iff hSH).2 (by simpa using hxg)
+    (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff hSH).2 (by simpa using hxg)
   obtain ⟨m, hm, hmeq⟩ := exists_normalizer_conj T hST hS hx' hxg'
-  refine ⟨m, ⟨m.2, mem_normalizer_of_mem_normalizer_subgroupOf hSH hm⟩, ?_⟩
+  refine ⟨m, ⟨m.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hSH hm⟩, ?_⟩
   simpa using congrArg Subtype.val hmeq
 
 end CFSG.Goldschmidt75

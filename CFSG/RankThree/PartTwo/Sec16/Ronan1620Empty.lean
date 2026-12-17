@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteWire16
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 public import CFSG.RankThree.PartTwo.Sec14.Item1411Strong
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,7 +69,7 @@ theorem step1620_of_empty (h1610 : Step1610) (h1614 : Step1614) (h1616 : Step161
     have hxw : x⁻¹ * w ∈ Subgroup.normalizer (S : Set G) := by
       have key : S.map (MulAut.conj (x⁻¹ * w)).toMonoidHom = S := by
         rw [← Late.map_conj_map_conj, hxS, Late.map_conj_map_conj, inv_mul_cancel,
-          Late.map_conj_one]
+          LieType.Steinberg.map_conj_one]
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr key
     have hmem : x⁻¹ * w ∈ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (S : Set G) :=
       Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hxW) hw, hxw⟩

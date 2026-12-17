@@ -30,26 +30,6 @@ structure SData (X : Type) [Group X] (Kb : Subgroup X) (u : X) (SX : Subgroup X)
   aut : ∀ g : X, g * g = 1 → g * u = u * g → (∀ s ∈ SX, g * s = s * g) →
     (∀ k ∈ Kb, g * k = k * g) ∨ (∀ k ∈ Kb, g * k * g⁻¹ = u * k * u⁻¹)
 
-theorem normal_le_center_or_eq_top' {Q : Type*} [Group Q] (hq : IsQuasisimple Q) (N : Subgroup Q)
-    [N.Normal] : N ≤ center Q ∨ N = ⊤ := by
-  let quotient := QuotientGroup.mk' (center Q)
-  have : IsSimpleGroup (Q ⧸ center Q) := hq.2.1
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ (QuotientGroup.mk' (center Q)).ker := N.map_eq_bot_iff.mp hbot
-    rwa [QuotientGroup.ker_mk'] at hkernel
-  · right
-    have hsup : N ⊔ center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : _root_.commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [hq.1.commutator_eq_top] at hderived
-    exact top_unique hderived
-
 theorem SData.of_invData {X : Type} [Group X] [Finite X] {Kb : Subgroup X} (hKb : Kb.Normal) {u : X}
     (hu : u ∈ Kb) (hu2 : u * u = 1) (hu1 : u ≠ 1) {q : ℕ} {S : Subgroup ↥Kb}
     (hS : InvData q ↥Kb ⟨u, hu⟩ S) : SData X Kb u (S.map Kb.subtype) := by
@@ -122,7 +102,7 @@ theorem SData.of_invData {X : Type} [Group X] [Finite X] {Kb : Subgroup X} (hKb 
     have hA'n : A'.Normal := ⟨fun a ha s => by
       show ((s * a * s⁻¹ : ↥S) : X) ∈ A
       simpa using hA _ ha ((s : ↥Kb) : X) ⟨(s : ↥Kb), s.2, rfl⟩⟩
-    rcases normal_le_center_or_eq_top' hS.quasisimple A' with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS.quasisimple A' with hc | htop
     · left
       intro a ha s hs
       obtain ⟨s', hs', rfl⟩ := hs
@@ -147,7 +127,7 @@ theorem SData.of_invData {X : Type} [Group X] [Finite X] {Kb : Subgroup X} (hKb 
       rw [this]
       decide
     have htS : t₀ ∈ S := hS.mem
-    rcases normal_le_center_or_eq_top' hS.quasisimple A' with hc | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS.quasisimple A' with hc | htop
     · have h' : a' = 1 ∨ a' = t₀ := hS.center ⟨a', ha'⟩ (hc haA')
       rcases h' with h | h
       · rw [h]; rfl

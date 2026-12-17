@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.D15Three
 public import CFSG.Quasithin.Recognition.F112WChief
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -98,15 +101,6 @@ theorem step_bound {H U A : Subgroup G} (hUH : U ≤ H) (hAH : A ≤ H) {k : ℕ
     _ ≤ (Subgroup.centralizer (A : Set G)).relIndex N * k ^ n₂ := Nat.mul_le_mul_right _ h2
     _ ≤ (Subgroup.centralizer (A : Set G)).relIndex U := h3
 
-theorem index_eq_two_pow_rkIdx {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    (X : Subgroup W) : X.index = 2 ^ rkIdx X := by
-  have h1 : Nat.card X = 2 ^ rk X := card_eq_two_pow hW X
-  have h2 : Nat.card W = 2 ^ rk W := card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one hW)
-  have h3 := rk_add_rkIdx X
-  have h4 := Subgroup.card_mul_index X
-  rw [h1, h2, ← h3, pow_add] at h4
-  exact Nat.eq_of_mul_eq_mul_left (by positivity) h4
-
 theorem sq_relIndex_le_of_two_le_qInt {G₁ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hG₁V : G₁ ≤ Subgroup.normalizer (V : Set G)) (hq : (2 : WithTop ℚ) ≤ qInt G₁ V hV)
     {E : Subgroup G} (hEG₁ : E ≤ G₁) (hE : IsElemAbelian 2 E) (hquad : ⁅⁅V, E⁆, E⁆ = ⊥)
@@ -115,10 +109,10 @@ theorem sq_relIndex_le_of_two_le_qInt {G₁ V : Subgroup G} (hV : IsElemAbelian 
       (Subgroup.centralizer (E : Set G)).relIndex V := by
   let _ := commGroupOfElemAbelian hV
   have hEN : E ≤ Subgroup.normalizer (V : Set G) := hEG₁.trans hG₁V
-  have hne : autOn E V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hEN hnc
+  have hne : autOn E V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hEN hnc
   have hel : IsElemAbelian2 (autOn E V) := isElemAbelian2_autOn hV hE hEN
   have hcard : Nat.card (autOn E V) = (Subgroup.centralizer (V : Set G)).relIndex E := by
-    rw [card_autOn_eq_relIndex hEN, Subgroup.inf_relIndex_left]
+    rw [AutOn.card_autOn_eq_relIndex hEN, Subgroup.inf_relIndex_left]
   have hfix : Nat.card (fixV (autOn E V)) =
       Nat.card (V ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) := card_fixV_autOn_eq hV hEN
   have hindex : (fixV (autOn E V)).index = (Subgroup.centralizer (E : Set G)).relIndex V := by
@@ -149,7 +143,7 @@ theorem sq_relIndex_le_of_two_le_qInt {G₁ V : Subgroup G} (hV : IsElemAbelian 
         rw [← hcard, hb]
     _ = 2 ^ (2 * rk (autOn E V)) := by rw [← pow_mul, mul_comm]
     _ ≤ 2 ^ rkIdx (fixV (autOn E V)) := Nat.pow_le_pow_right (by norm_num) h3
-    _ = (fixV (autOn E V)).index := (index_eq_two_pow_rkIdx hV2 _).symm
+    _ = (fixV (autOn E V)).index := (B1.index_eq_two_pow hV2 _).symm
     _ = (Subgroup.centralizer (E : Set G)).relIndex V := hindex
 
 omit [Finite G] in
@@ -326,7 +320,7 @@ theorem chain_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.re
   set U := conjClosure V G₂ with hUdef
   have hTG₁ : T ≤ G₁ := h.sylow₁.1
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -339,9 +333,9 @@ theorem chain_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.re
   have hBA : B ≤ A := inf_le_right
   have hCAU : A ⊓ Subgroup.centralizer (U : Set G) ≤ R₂ :=
     inf_centralizer_le_pCoreOf hmp hG₂U hUP hAT
-  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hb0 : 0 < (Subgroup.centralizer (U : Set G)).relIndex B :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hab : (Subgroup.centralizer (U : Set G)).relIndex A =
       (Subgroup.centralizer (U : Set G)).relIndex B * R₂.relIndex A := by
     have := Subgroup.relIndex_inf_mul_relIndex (Subgroup.centralizer (U : Set G)) R₂ A
@@ -377,7 +371,7 @@ theorem chain_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.re
       rw [hAq] at this
       exact this.trans bot_le
     refine (Subgroup.relIndex_le_of_le_left
-      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero _ _)).trans ?_
+      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero_of_finite' _ _)).trans ?_
     exact hD125 L' N' hstep hnc A hAT hAe hquadN
   have hpow : (R₂.relIndex A) ^ c ≤ (Subgroup.centralizer (A : Set G)).relIndex U :=
     pow_le_relIndex hUG₂ hAG₂ hk hser
@@ -400,12 +394,12 @@ theorem chain_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.re
       rw [hAq] at this
       exact le_bot_iff.mp this
     exact relIndex_conj_le hq2' (hR₂T.trans hTG₁) (hG₂R₂ hk') (hEB.trans inf_le_left)
-      (isElemAbelian_mono hEA hAe) hquad hnc
+      (Fan86.Sigma3.elem_mono hEA hAe) hquad hnc
   have hiii := sq_relIndex_le_nonstrict (V := V) (H := G₂) (B := B) hQ B le_rfl
   have hiv : (Subgroup.centralizer (B : Set G)).relIndex U ≤
       (Subgroup.centralizer (A : Set G)).relIndex U :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le fun x hx => hBA hx)
-      (relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   obtain ⟨heq, hvb⟩ := eq_of_le_mul ha0 hb0 hi hii hiii hiv
   have hu : (Subgroup.centralizer (A : Set G)).relIndex U = (R₂.relIndex A) ^ 2 := by
     refine le_antisymm ?_ hii
@@ -466,7 +460,7 @@ theorem c_eq_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.red
   set R₂ := pCoreOf 2 G₂ with hR₂def
   set U := conjClosure V G₂ with hUdef
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -487,7 +481,7 @@ theorem c_eq_two (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V h.red
   obtain ⟨A, hAA₀, hAU, hAquad, hAoff⟩ := exists_quadratic_offender hUe hA₀N hA₀.2.1 hA₀U
     (card_le_relIndex_mul_card hUe hUT hA₀)
   exact (chain_two h hnff hVR₂ hD125 hq2 hc hser (hAA₀.trans hA₀.1)
-    (isElemAbelian_mono hAA₀ hA₀.2.1) hAquad hAU hAoff).1
+    (Fan86.Sigma3.elem_mono hAA₀ hA₀.2.1) hAquad hAU hAoff).1
 
 end Chain
 

@@ -80,7 +80,7 @@ theorem exists_rho_B8 (hC129 : ASC129Statement G) (h : Hyp27 H R M K)
   have hgN : gI ∈ Subgroup.normalizer (autI C.hV K : Set (MulAut (IntMod V C.hV))) :=
     C124.YZ.autI_normalizes C.hV hs.le_normalizer gX.2
   have hmem : ∀ u : ↥(commV (autI C.hV K)), gI (u : IntMod V C.hV) ∈ commV (autI C.hV K) :=
-    fun u => C124.YZ.apply_mem_commV hgN u.2
+    fun u => commV_apply_mem_of_mem_normalizer hgN u.2
   let E : ↥(commV (autI C.hV K)) → ↥(commV (autI C.hV K)) := fun u => u * (⟨_, hmem u⟩)⁻¹
   have hEβ : ∀ u, C.β (E u) = C.β u * (C124.YZ.dAct 8 c3B8 (C.β u))⁻¹ := by
     intro u

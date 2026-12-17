@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7M1
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,13 +24,6 @@ section Frame
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 namespace T7X
-
-theorem not_mem_inf_of_orderOf_four (hΩ : HypOmegaGen Ω) {K K' : Subgroup G}
-    (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) {u : G} (hu4 : orderOf u = 4) (huK : u ∈ K)
-    (huK' : u ∈ K') : False := by
-  have := Sec6Gen.eq_of_le_of_le hΩ hK hK' (T7A.isPGroup_zpowers_of_orderOf_four hu4)
-    (by rw [Nat.card_zpowers, hu4]) (Subgroup.zpowers_le.mpr huK) (Subgroup.zpowers_le.mpr huK')
-  exact hne this.symm
 
 end T7X
 
@@ -45,7 +43,7 @@ theorem exists_twinSylow (hΩ : HypOmegaGen Ω)
   have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   have hT2 : IsPGroup 2 ↥T := hTsyl.2.1
   have hT8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hT
-  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hz hTN
+  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hTN
   have hTN' : T ≤ Subgroup.normalizer (K' : Set G) :=
     Sec6Gen.le_normalizer_of_le_centralizer hΩ hK'Ω hJΩ hJneK'.symm hzK' hTJ hT2 (by omega) hTc
   obtain ⟨R, hRsyl, hRfix⟩ := exists_sylow_normalized hT2 hTN
@@ -113,15 +111,15 @@ theorem exists_twinFrameData (hΩ : HypOmegaGen Ω)
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hK'
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hRsyl
   have hR'set : R' ∈ RSet Ω := mem_RSet_of_isSylow2In hK'Ω hR'syl
-  obtain ⟨u₁, hu₁R, hu₁4⟩ := Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ hRset
-  obtain ⟨u₂, hu₂R', hu₂4⟩ := Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ hR'set
+  obtain ⟨u₁, hu₁R, hu₁4⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ hRset
+  obtain ⟨u₂, hu₂R', hu₂4⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ hR'set
   have hu₁K : u₁ ∈ K := hRsyl.1 hu₁R
   have hu₂K' : u₂ ∈ K' := hR'syl.1 hu₂R'
-  have hsq₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hzK' hu₂K' hu₂4
+  have hsq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hu₂K' hu₂4
   have hc : u₁ * u₂ = u₂ * u₁ := hRR' u₁ hu₁R u₂ hu₂R'
-  have hu₁K' : u₁ ∉ K' := fun h => T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hu₁4 hu₁K h
-  have hu₂K : u₂ ∉ K := fun h => T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hu₂4 h hu₂K'
+  have hu₁K' : u₁ ∉ K' := fun h => A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hu₁4 hu₁K h
+  have hu₂K : u₂ ∉ K := fun h => A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hu₂4 h hu₂K'
   have hu2 : (u₁ * u₂) * (u₁ * u₂) = 1 := by
     calc (u₁ * u₂) * (u₁ * u₂) = u₁ * (u₂ * u₁) * u₂ := by group
       _ = u₁ * (u₁ * u₂) * u₂ := by rw [← hc]
@@ -221,7 +219,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G}
     (hc : Commutes R R') : IsSylow2In (R ⊔ R') (K ⊔ K') := by
   have hKN : K' ≤ Subgroup.normalizer (K : Set G) :=
     Sec6Gen.le_normalizer_of_twin hΩ hK' hK hne hz' hz
-  have hprod := T7A.card_sup_mul_card_inf hKN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hKN
   rw [sup_comm] at hprod
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have hR'set : R' ∈ RSet Ω := mem_RSet_of_isSylow2In hK' hR'
@@ -253,7 +251,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G}
       have := Subgroup.card_le_of_le h1
       rwa [Nat.card_zpowers, hz2] at this
   have hRN : R' ≤ Subgroup.normalizer (R : Set G) := T7A.le_normalizer_of_commutes hc
-  have hprodR := T7A.card_sup_mul_card_inf hRN
+  have hprodR := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hRN
   rw [hinfR] at hprodR
   have ha := natCard_eq_pow_of_isSylow2In hR
   have hb := natCard_eq_pow_of_isSylow2In hR'
@@ -263,7 +261,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G}
   have hfac : (Nat.card ↥(K ⊔ K')).factorization 2 + 1 =
       (Nat.card ↥K).factorization 2 + (Nat.card ↥K').factorization 2 := by
     have := congrArg (fun n => n.factorization 2) hprod
-    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, Finsupp.add_apply,
+    simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul hK0 hK'0, add_apply,
       hinfK] at this
     exact this
   have hRR : Nat.card ↥(R ⊔ R') = 2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 := by
@@ -316,7 +314,7 @@ theorem exists_conj_sylow_pair (hΩ : HypOmegaGen Ω)
       have := hR₀.conj g
       rwa [hgK] at this
     have h1le : conjSub g R₀ ≤ R ⊔ R' := by
-      rw [← hg, T7A.conjSub_sup_eq]
+      rw [← hg, Sec7.conjSub_sup_eq]
       exact le_sup_left
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K) := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K = R := hR.eq_of_le hT2 inf_le_right (le_inf le_sup_left hR.1)
@@ -328,7 +326,7 @@ theorem exists_conj_sylow_pair (hΩ : HypOmegaGen Ω)
       have := hR₀'.conj g
       rwa [hgK'] at this
     have h1le : conjSub g R₀' ≤ R ⊔ R' := by
-      rw [← hg, T7A.conjSub_sup_eq]
+      rw [← hg, Sec7.conjSub_sup_eq]
       exact le_sup_right
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K') := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K' = R' := hR'.eq_of_le hT2 inf_le_right (le_inf le_sup_right hR'.1)
@@ -395,11 +393,11 @@ theorem exists_twinFrameData_of_sylows (hΩ : HypOmegaGen Ω)
   intro x hx y hy hx4 hy4
   have hxK : x ∈ K := hR₁.1 hx
   have hyK' : y ∈ K' := hR₂.1 hy
-  have hsqx : x * x = z := T7A.sq_eq_of_orderOf_four hz hxK hx4
-  have hsqy : y * y = z := T7A.sq_eq_of_orderOf_four hzK' hyK' hy4
+  have hsqx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hxK hx4
+  have hsqy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hyK' hy4
   have hcxy : x * y = y * x := hc x hx y hy
-  have hxK' : x ∉ K' := fun h => T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK h
-  have hyK : y ∉ K := fun h => T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hy4 h hyK'
+  have hxK' : x ∉ K' := fun h => A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK h
+  have hyK : y ∉ K := fun h => A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hy4 h hyK'
   have hu2 : (x * y) * (x * y) = 1 := by
     calc (x * y) * (x * y) = x * (y * x) * y := by group
       _ = x * (x * y) * y := by rw [← hcxy]
@@ -440,20 +438,6 @@ theorem exists_twinFrameData_of_sylows (hΩ : HypOmegaGen Ω)
 
 namespace T7X
 
-theorem exists_commuting_sylow_twin (hΩ : HypOmegaGen Ω) {K K' : Subgroup G}
-    {z : G} (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) (hz : IsUniqueInvolution K z)
-    (hz' : IsUniqueInvolution K' z) :
-    ∃ R R' : Subgroup G, IsSylow2In R K ∧ IsSylow2In R' K' ∧ Commutes R R' := by
-  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
-  have hKN : K ≤ Subgroup.normalizer (K' : Set G) :=
-    Sec6Gen.le_normalizer_of_twin hΩ hK hK' hne.symm hz hz'
-  obtain ⟨R', hR', hfix⟩ := exists_sylow_normalized hR.2.1 (hR.1.trans hKN)
-  have hRn : R ≤ Subgroup.normalizer (R' : Set G) := fun r hr =>
-    mem_normalizer_iff_conjSub_eq.mpr (hfix r hr)
-  have h2 : IsPGroup 2 ↥(R ⊔ R') := hR.2.1.to_sup_of_normal_right' hR'.2.1 hRn
-  exact ⟨R, R', hR, hR',
-    Sec6Gen.commutes_of_twin_of_isPGroup hΩ hK hK' hne.symm hz hz' hR.1 hR'.1 h2⟩
-
 end T7X
 
 namespace T7X
@@ -462,7 +446,7 @@ theorem exists_sylow_pair_of_mem (hΩ : HypOmegaGen Ω) {K K' : Subgroup G}
     {z : G} (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) (hz : IsUniqueInvolution K z)
     (hz' : IsUniqueInvolution K' z) {u : G} (hu : u ∈ K ⊔ K') (hu2 : u * u = 1) (hu1 : u ≠ 1) :
     ∃ R R' : Subgroup G, IsSylow2In R K ∧ IsSylow2In R' K' ∧ Commutes R R' ∧ u ∈ R ⊔ R' := by
-  obtain ⟨R₀, R₀', hR₀, hR₀', hc₀⟩ := exists_commuting_sylow_twin hΩ hK hK' hne hz hz'
+  obtain ⟨R₀, R₀', hR₀, hR₀', hc₀⟩ := A7Q.Gen.exists_commuting_sylow_twin hΩ hK hK' hne hz hz'
   have hQ₀ := isSylow2In_sup_of_twin  hΩ hK hK' hne hz hz' hR₀ hR₀' hc₀
   obtain ⟨P, hP, huP⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_mul_self_eq_one hu2 hu1)
     (Subgroup.zpowers_le.mpr hu)
@@ -480,7 +464,7 @@ theorem exists_sylow_pair_of_mem (hΩ : HypOmegaGen Ω) {K K' : Subgroup G}
     rwa [hgK] at this
   · have := hR₀'.conj g
     rwa [hgK'] at this
-  · rw [← T7A.conjSub_sup_eq, hg]
+  · rw [← Sec7.conjSub_sup_eq, hg]
     exact huP (Subgroup.mem_zpowers u)
 
 end T7X
@@ -497,7 +481,7 @@ theorem exists_twinFrameData_at (hΩ : HypOmegaGen Ω)
     T7X.exists_sylow_pair_of_mem  hΩ hK hK'Ω hne hz hzK' hu hu2 hu1
   obtain ⟨g, hgQ, W, hJ'', ht'', hW, hzW, htW, hfr⟩ :=
     exists_twinFrameData_of_sylows   hΩ hK hz hK' hne hJ' ht' hR₁ hR₂ hc
-  obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   have hcxy : x * y = y * x := hc x hx y hy
   have hsq : (x * x) * (y * y) = 1 := by
     calc (x * x) * (y * y) = x * (x * y) * y := by group
@@ -550,7 +534,7 @@ theorem twinFrame_comm_zt (hΩ : HypOmegaGen Ω)
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN htR)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN htR)).symm
 
 theorem twinFrame_t_not_mem_closure (hΩ : HypOmegaGen Ω)
     (h : TwinFrameData Ω K K' z u J t) : t ∉ Subgroup.closure ({z, u} : Set G) := by
@@ -576,7 +560,7 @@ theorem twinFrame_t_not_mem_closure (hΩ : HypOmegaGen Ω)
   have htRR' : t ∈ R ⊔ R' := by
     rw [← heq]
     exact ⟨hTS htT, htQ⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hRR' htRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hRR' htRR'
   have hxc : ∀ r ∈ R, r * x = x * r := by
     intro r hr
     have h1 : r * t = t * r := hRT r hr t htT
@@ -636,7 +620,7 @@ theorem twinFrame_comm_gen (hΩ : HypOmegaGen Ω)
 theorem twinFrame_isElemAbelian (hΩ : HypOmegaGen Ω)
     (h : TwinFrameData Ω K K' z u J t) :
     IsElemAbelian 2 (Subgroup.closure ({z, u, t} : Set G)) := by
-  have hcomm := T7A.commutes_closure (twinFrame_comm_gen hΩ h)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (twinFrame_comm_gen hΩ h)
   have hsq : ∀ a ∈ ({z, u, t} : Set G), a * a = 1 := by
     intro a ha
     rcases ha with rfl | rfl | rfl
@@ -645,7 +629,7 @@ theorem twinFrame_isElemAbelian (hΩ : HypOmegaGen Ω)
     · exact h.ht.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (twinFrame_comm_gen hΩ h) x hx
+  exact sq_closure hsq (twinFrame_comm_gen hΩ h) x hx
 
 theorem twinFrame_natCard_eight (hΩ : HypOmegaGen Ω)
     (h : TwinFrameData Ω K K' z u J t) :
@@ -682,7 +666,7 @@ theorem twinFrame_natCard_eight (hΩ : HypOmegaGen Ω)
   have hinf : Subgroup.closure ({u, z} : Set G) ⊓ Subgroup.zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases T7A.eq_one_or_eq_of_mem_zpowers ht2 he.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 he.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -690,7 +674,7 @@ theorem twinFrame_natCard_eight (hΩ : HypOmegaGen Ω)
       rw [Set.pair_comm]
       rw [← h1]
       exact he.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, ht2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num

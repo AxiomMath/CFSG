@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Frame
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Base
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisPair
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisFrame
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -30,7 +32,7 @@ theorem u3_orthonormal_distinct {x B : GL (Fin 3) K} (hx : x ∈ U3U h) {m : Fin
       (((B : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * (B : Matrix (Fin 3) (Fin 3) K)) i j = 0 := by
     intro i j hij
     by_contra hne
-    have h1 := u3f_rel hne (u3f_gram_eq h hxu hB i j)
+    have h1 := uqf_rel hne (u3f_gram_eq h hxu hB i j)
     have hmi0 : h.bar (m i) ≠ 0 := by
       intro h0
       have := hmn i

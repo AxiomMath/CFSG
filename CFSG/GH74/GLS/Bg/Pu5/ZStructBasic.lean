@@ -15,13 +15,6 @@ variable {G : Type} [Group G]
 
 section Sylow
 
-theorem exists_isSylowOf_ge' {K X : Subgroup G} (hXK : X ≤ K) (hX : IsPGroup 2 ↥X) :
-    ∃ P : Subgroup G, IsSylowOf 2 P K ∧ X ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hXK hx⟩, hS hx, rfl⟩
-
 theorem exists_conj_mem_of_isSylowOf' [Finite G] {K T : Subgroup G} (hT : IsSylowOf 2 T K) {g : G}
     (hg : g ∈ K) (hgp : ∃ k : ℕ, orderOf g = 2 ^ k) : ∃ h ∈ K, h * g * h⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -40,19 +33,11 @@ end Sylow
 
 section TwoGroups
 
-omit [Group G] in
-theorem isPGroup_zpowers_of_pow_eq_one [Group G] {y : G} (hy : ∃ n : ℕ, y ^ (2 ^ n) = 1) :
-    IsPGroup 2 ↥(zpowers y) := by
-  obtain ⟨n, hn⟩ := hy
-  have h1 : orderOf y ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 theorem isPGroup_zpowers_sup {y b : G} (hy : ∃ n : ℕ, y ^ (2 ^ n) = 1)
     (hb : ∃ n : ℕ, b ^ (2 ^ n) = 1) (hyb : y * b = b * y) :
     IsPGroup 2 ↥(zpowers y ⊔ zpowers b) := by
-  refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_eq_one hy)
-    (isPGroup_zpowers_of_pow_eq_one hb) ?_
+  refine IsPGroup.to_sup_of_normal_right' (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hy)
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hb) ?_
   have hyc : y ∈ centralizer (zpowers b : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro g ⟨k, rfl⟩
@@ -60,15 +45,6 @@ theorem isPGroup_zpowers_sup {y b : G} (hy : ∃ n : ℕ, y ^ (2 ^ n) = 1)
   exact zpowers_le.2 (Subgroup.centralizer_le_normalizer (zpowers b : Set G) hyc)
 
 end TwoGroups
-
-omit [Group G] in
-theorem exists_two_pow_eq_one_of_orderOf [Group G] {w : G} (h : orderOf w = 2) :
-    ∃ n : ℕ, w ^ (2 ^ n) = 1 :=
-  ⟨1, by have := pow_orderOf_eq_one w; rwa [h, ← pow_one 2] at this⟩
-
-omit [Group G] in
-theorem orderOf_conj_eq' [Group G] (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
 
 omit [Group G] in
 theorem conj_mem_cmap' [Group G] {K : Subgroup G} {w : G} (hw : w ∈ K) (c : G) :
@@ -81,10 +57,6 @@ theorem qdata_orderOf {T K : Subgroup G} {z : G} (h : QData T K z) : orderOf z =
 section Rigid
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem rigidProduct_le_cent (a : G) : rigidProduct a ≤ centralizer ({a} : Set G) :=
-  sSup_le fun _ hK => (rr_pcomp hK).1
 
 omit [Finite G] in
 theorem mem_zStar_of_forall_comm {X : Subgroup G} {c : G} (hc : c ∈ X)
@@ -114,13 +86,6 @@ theorem comm_of_mem_cSec {T K : Subgroup G} (hT : IsPGroup 2 ↥T) {x y : G} (hx
   rw [inf_pPrimeCoreOf_eq_bot hT, Subgroup.mem_bot] at h3
   exact commutatorElement_eq_one_iff_mul_comm.1 h3
 
-omit [Finite G] in
-theorem conj_mem_cSec_cmap {K : Subgroup G} {x : G} (hx : x ∈ cSec K) (c : G) :
-    c * x * c⁻¹ ∈ cSec (cmap c K) := by
-  have h := cmap_mem_centralizerSection hx c
-  rw [← pPrimeCoreOf_cmap] at h
-  exact h
-
 theorem mem_rigidProduct_conj {z x : G} (hx : x ∈ rigidProduct z) (c : G) :
     c * x * c⁻¹ ∈ rigidProduct (c * z * c⁻¹) := by
   have hle : rigidProduct z ≤ cmap c⁻¹ (rigidProduct (c * z * c⁻¹)) := by
@@ -137,7 +102,7 @@ theorem mem_rigidProduct_conj {z x : G} (hx : x ∈ rigidProduct z) (c : G) :
 theorem exists_involution_inf (hquat : II4_4_quat) (hG : IsKProperSimple G) {x : G}
     {K T : Subgroup G} (hK : IsRigidRankOneComp x K)
     (hT : IsSylowOf 2 T (centralizer ({x} : Set G))) : ∃ w, w ∈ T ⊓ K ∧ orderOf w = 2 := by
-  obtain ⟨w, hw⟩ := exists_qdata (hquat G hG x (rr_ord hK) T K hT (rr_pcomp hK) hK.2)
+  obtain ⟨w, hw⟩ := exists_qdata (hquat G hG x (rr_ord hK) T K hT (IVK.Lifted.rigid_isPCompIn hK) hK.2)
   exact ⟨w, hw.mem, qdata_orderOf hw⟩
 
 end Rigid

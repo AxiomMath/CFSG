@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OLinesCent
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 

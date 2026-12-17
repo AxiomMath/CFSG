@@ -5,6 +5,8 @@ public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupPair
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.StandardType.RCKC1
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-private theorem rckSOmM1_neg_eq_self [CharP K 2] (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
-private theorem rckSOmM1_sub_eq_add [CharP K 2] (a b : V) : a - b = a + b := by
-  rw [sub_eq_add_neg, rckSOmM1_neg_eq_self (K := K)]
 
 noncomputable def rckSOmM1_N (Q : QuadraticForm K V) (e w : V) : V →ₗ[K] V :=
   eichlerLin Q e w - 1

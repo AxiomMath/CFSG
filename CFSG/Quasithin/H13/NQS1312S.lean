@@ -51,7 +51,7 @@ theorem false_of_pow_two_pow {κ : GL (Fin 6) (ZMod 2)} {f : List ℕ}
     have := (pow_gcd_eq_one (a := κ) (m := 2 ^ m) (n := 3)).2 ⟨hm, hk3⟩
     rwa [hcop, pow_one] at this
   obtain ⟨v, hv64, hvne, hvlt⟩ := hv
-  have h1 := glLin_vecOf_of_coe hf v
+  have h1 := glLin_vecOf hf v
   rw [hk1, map_one] at h1
   exact hvne (vecOf_injective hvlt hv64 h1.symm)
 

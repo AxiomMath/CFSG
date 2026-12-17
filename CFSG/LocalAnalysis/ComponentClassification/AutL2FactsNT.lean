@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
+import CFSG.Mathlib.Data.Rat.BigOperators
 
 public noncomputable section
 
@@ -18,10 +19,6 @@ theorem geom_sum_mod_two {t : ℤ} (ht : Odd t) (u : ℕ) :
     rw [sum_range_succ, Int.add_emod, ih, Int.odd_iff.mp (ht.pow (n := u))]
     push_cast
     omega
-
-theorem odd_geom_sum {t : ℤ} (ht : Odd t) {u : ℕ} (hu : Odd u) : Odd (∑ i ∈ range u, t ^ i) := by
-  rw [Int.odd_iff, geom_sum_mod_two ht]
-  exact_mod_cast Nat.odd_iff.mp hu
 
 theorem two_pow_dvd_pow_sub_one_iff {t : ℤ} (ht : Odd t) {u : ℕ} (hu : Odd u) (k : ℕ) :
     (2 : ℤ) ^ k ∣ t ^ u - 1 ↔ (2 : ℤ) ^ k ∣ t - 1 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S6Seven
 public import CFSG.LargeExtraspecial.S6Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,7 +68,7 @@ theorem mem_clSub_of_beta_eq_zero {k₃ : G} {d : Vt S g t}
   by_cases hv0 : v = 0
   · rw [hv0]
     exact zero_mem _
-  rcases zmod2_eq_zero_or_eq_one (Qf v) with hQv | hQv
+  rcases A2Mod.zmodTwo_eq_zero_or_one (Qf v) with hQv | hQv
   · exact mem_clSub_of_singular H C ht ht1 hVQ horb hd hk₃Q hQd hv0 hQv hvd
   · have hQvd : Qf (v + d) = 0 := by
       rw [map_add_eq, hQv, hQd, hpolar, hvd]
@@ -79,7 +81,7 @@ theorem mem_clSub_of_beta_eq_zero {k₃ : G} {d : Vt S g t}
       exact hdP
     · have h1 := mem_clSub_of_singular H C ht ht1 hVQ horb hd hk₃Q hQd hvd0 hQvd hvd'
       have h2 := add_mem h1 hdP
-      rwa [Submodule.coe_add, add_assoc, vec_add_self, add_zero] at h2
+      rwa [Submodule.coe_add, add_assoc, f2_add_self, add_zero] at h2
 
 end Omega
 

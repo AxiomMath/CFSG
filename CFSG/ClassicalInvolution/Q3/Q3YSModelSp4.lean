@@ -46,12 +46,6 @@ theorem swi_mul_swp : (swi : Matrix.SpecialLinearGroup (Fin 2) K) * swp = 1 := b
   ext i j
   fin_cases i <;> fin_cases j <;> simp [swp, swi, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem neg_one_mul_neg_one_sl2 : (-1 : Matrix.SpecialLinearGroup (Fin 2) K) * (-1) = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one]
-  simp
-
 theorem sru_mul_swp_ne : (sru : Matrix.SpecialLinearGroup (Fin 2) K) * swp ≠ swp * sru := by
   intro h
   have h1 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K =>

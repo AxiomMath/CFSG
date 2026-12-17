@@ -2,10 +2,8 @@ module
 
 public import CFSG.Fischer.Polar.Delta
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Misc.XiBridge
 
 public section
 
@@ -37,7 +35,7 @@ structure XiFacts : Prop where
   mu : xiMuOK AD = true
 
 theorem xiFacts : XiFacts := by
-  have h := xi_certificate
+  have h := KD.Misc.Xi.xi_true
   unfold xiCertificate xiChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨-, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -81,10 +79,10 @@ theorem img_facts
       tvP f '' hypSet 0 k = hypSet 0 ((IM[k]!)[f.val]!) := by
   have h0 := xiFacts.img
   unfold xiImgOK at h0
-  have h := (allIn_eq_true.1 h0) k (Nat.zero_le _) hk
+  have h := (KS.PK.mth_allIn_iff.1 h0) k (Nat.zero_le _) hk
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨-, h1⟩, -⟩ := h
-  have h2 := (allIn_eq_true.1 h1) f.val (Nat.zero_le _) f.2
+  have h2 := (KS.PK.mth_allIn_iff.1 h1) f.val (Nat.zero_le _) f.2
   have hSf : ((HX)[k]!)[f.val]! = false := by
     rw [Bool.eq_false_iff]
     intro h'
@@ -114,9 +112,9 @@ theorem inv_facts {k i : ℕ} (hk : k < 1408) (hi : i < 1408) (h : (IV[k]!)[i]! 
     ∃ f : Fin 693, f.val = (IV[k]!)[i]! ∧ f ∉ hypSet 0 k ∧ (IM[k]!)[f.val]! = i := by
   have h0 := xiFacts.img
   unfold xiImgOK at h0
-  have h1 := (allIn_eq_true.1 h0) k (Nat.zero_le _) hk
+  have h1 := (KS.PK.mth_allIn_iff.1 h0) k (Nat.zero_le _) hk
   simp only [Bool.and_eq_true] at h1
-  have h2 := (allIn_eq_true.1 h1.2) i (Nat.zero_le _) hi
+  have h2 := (KS.PK.mth_allIn_iff.1 h1.2) i (Nat.zero_le _) hi
   rw [Bool.or_eq_true, beq_iff_eq] at h2
   rcases h2 with h2 | h2
   · exact absurd h2 h
@@ -130,7 +128,7 @@ theorem inv_facts {k i : ℕ} (hk : k < 1408) (hi : i < 1408) (h : (IV[k]!)[i]! 
 theorem iv_size {k : ℕ} (hk : k < 1408) : (IV[k]!).size = 1408 := by
   have h0 := xiFacts.img
   unfold xiImgOK at h0
-  have h := (allIn_eq_true.1 h0) k (Nat.zero_le _) hk
+  have h := (KS.PK.mth_allIn_iff.1 h0) k (Nat.zero_le _) hk
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1
 
@@ -198,7 +196,7 @@ theorem perpCount_root
     · exact xiFacts.perp₂
     · exact xiFacts.perp₃
   unfold perpCountOK at hc
-  have h := (allIn_eq_true.1 hc) f.val (Nat.zero_le _) f.2
+  have h := (KS.PK.mth_allIn_iff.1 hc) f.val (Nat.zero_le _) f.2
   have hRf : (rootFlags (i.val + 1))[f.val]! = false := by
     rw [Bool.eq_false_iff]
     intro h'
@@ -257,13 +255,13 @@ theorem image_adj_iff {g : Equiv.Perm (Fin 693)} (hg : IsPolarAut g) {O Q : Set 
     exact Set.image_congr fun y _ => (hh.map_tvP f y).symm
   refine ⟨key g hg O Q, fun H => ?_⟩
   have := key g⁻¹ hg.inv _ _ H
-  simpa [Set.image_image, perm_inv_apply_self] using this
+  simpa [Set.image_image, CFSG.pinv_apply_self] using this
 
 theorem inter_root {i : ℕ} (hi : i < 1408) (hi0 : i ≠ 0) :
     (hypSet 0 0 ∩ hypSet 0 i).ncard = if (AD[0]!)[i]! then 30 else 18 := by
   have h := xiFacts.inter
   unfold xiInterOK at h
-  have h1 := (allIn_eq_true.1 h) i (Nat.one_le_iff_ne_zero.2 hi0) hi
+  have h1 := (KS.PK.mth_allIn_iff.1 h) i (Nat.one_le_iff_ne_zero.2 hi0) hi
   dsimp only at h1
   have hset : hypSet 0 0 ∩ hypSet 0 i = {x : Fin 693 | x.val ∈ (members (HX)[0]!).filter
       (fun q => ((HX)[i]!)[q]!)} := by
@@ -328,14 +326,14 @@ theorem diam_facts {v : ℕ} (hv : v < 1408) (hv0 : v ≠ 0) (hA : (AD[0]!)[v]! 
         ∃ x < 1408, (AD[0]!)[x]! = true ∧ (AD[x]!)[v]! = true ∧ (AD[x]!)[w]! = true := by
   have h := xiFacts.diam
   unfold xiDiamOK at h
-  have h1 := (allIn_eq_true.1 h) v (Nat.one_le_iff_ne_zero.2 hv0) hv
+  have h1 := (KS.PK.mth_allIn_iff.1 h) v (Nat.one_le_iff_ne_zero.2 hv0) hv
   rw [hA, Bool.false_or, Bool.and_eq_true] at h1
   obtain ⟨h2, h3⟩ := h1
   refine ⟨?_, fun w hw hw0 hAw hvw => ?_⟩
   · obtain ⟨x, hx, hxx⟩ := anyIn_eq_true.1 h2
     rw [Bool.and_eq_true] at hxx
     exact ⟨x, hx, hxx.1, hxx.2⟩
-  · have h4 := (allIn_eq_true.1 h3) w (Nat.one_le_iff_ne_zero.2 hw0) hw
+  · have h4 := (KS.PK.mth_allIn_iff.1 h3) w (Nat.one_le_iff_ne_zero.2 hw0) hw
     rw [hAw, hvw, Bool.false_or, Bool.not_true, Bool.false_or] at h4
     obtain ⟨x, hx, hxx⟩ := anyIn_eq_true.1 h4
     simp only [Bool.and_eq_true] at hxx
@@ -406,7 +404,7 @@ theorem xi22_MU :
   have hk0 := ne_zero_of_ne_root hk hv
   have h := xiFacts.mu
   unfold xiMuOK at h
-  have h1 := (allIn_eq_true.1 h) k (Nat.one_le_iff_ne_zero.2 hk0) hk
+  have h1 := (KS.PK.mth_allIn_iff.1 h) k (Nat.one_le_iff_ne_zero.2 hk0) hk
   rw [ad_zero_false hk hnadj, Bool.false_or] at h1
   unfold muTreeOK at h1
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h1
@@ -417,7 +415,7 @@ theorem xi22_MU :
       (AD[pts[i]!]!)[k]! = true ∧
         (i = 0 ∨ (t.2.1[i]! < i ∧ (AD[pts[t.2.1[i]!]!]!)[pts[i]!]! = true)) := by
     intro i hi
-    have := (allIn_eq_true.1 htree) i (Nat.zero_le _) hi
+    have := (KS.PK.mth_allIn_iff.1 htree) i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at this
     exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
   let f : ℕ → hypOrbit 0 := fun i => if h : pts[i]! < 1408 then xv _ h else xiRoot
@@ -428,7 +426,7 @@ theorem xi22_MU :
     exact ⟨(hpt i hi).2.1, (hpt i hi).2.2.1⟩
   · obtain ⟨m, hm, rfl⟩ := exists_xv x
     rw [Set.mem_ofPred_eq, xiRoot_eq, adj_xv, adj_xv] at hx
-    have := (allIn_eq_true.1 hcov) m (Nat.zero_le _) hm
+    have := (KS.PK.mth_allIn_iff.1 hcov) m (Nat.zero_le _) hm
     rw [hx.1, hx.2, Bool.and_true, Bool.not_true, Bool.false_or, Bool.and_eq_true,
       decide_eq_true_eq, beq_iff_eq] at this
     refine ⟨_, this.1, ?_⟩

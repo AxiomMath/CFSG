@@ -4,35 +4,16 @@ public import CFSG.Quasithin.H13.A5S1327b
 public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517
 public import CFSG.Quasithin.Background.B69Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
-
-theorem card_mul_card_le_card_sup {X : Type*} [Group X] [Finite X] {A B : Subgroup X}
-    (h : A ⊓ B = ⊥) : Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : X) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have e : (a : X) * b = a' * b' := congrArg Subtype.val hab
-  have h1 : (a' : X)⁻¹ * a = b' * (b : X)⁻¹ := by
-    calc (a' : X)⁻¹ * a = (a' : X)⁻¹ * (a * b) * (b : X)⁻¹ := by group
-      _ = (a' : X)⁻¹ * (a' * b') * (b : X)⁻¹ := by rw [e]
-      _ = b' * (b : X)⁻¹ := by group
-  have hmem : (a' : X)⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  have ha : (a : X) = a' := by
-    calc (a : X) = a' * ((a' : X)⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  have hb : (b : X) = b' := by
-    have := e
-    rw [ha] at this
-    exact mul_left_cancel this
-  exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
 
 theorem card_W2 : Nat.card ↥W2 = 4 := by
   have : Fintype.card {x : W5 // InW2 x} = 4 := by decide +kernel
@@ -54,11 +35,11 @@ theorem inf_centralizer_eq_bot_of_center {H : Subgroup G} (hTH : T ≤ H)
   have hTO : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) := hTH.trans (le_normalizer_oTwoUpper H)
   have hn : (N.subgroupOf T).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNT).mpr fun t ht => ?_
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · refine ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht), ?_⟩
-      exact conj_mem_centralizer_of_mem_normalizer (hTO ht) hx.2
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTO ht) hx.2
     · refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hx.1) ht, ?_⟩
-      have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (hTO ht)) hx.2
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ (hTO ht)) hx.2
       rwa [inv_inv] at this
   by_contra hne
   have hne' : N.subgroupOf T ≠ ⊥ := by
@@ -143,7 +124,7 @@ theorem o2H0One (h331 : Stmt3_3_1) (h5172 : Stmt5_1_7_two)
     intro u hu
     have huT : u.val ∈ T ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
       refine Subgroup.mem_inf.mpr
-        ⟨(hUO.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))) u.val_mem, ?_⟩
+        ⟨(hUO.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))) u.val_mem, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       have hxN : x ∈ Subgroup.normalizer (S.UH H : Set G) :=
@@ -166,7 +147,7 @@ theorem o2H0One (h331 : Stmt3_3_1) (h5172 : Stmt5_1_7_two)
   have hcardL : ∀ L' ∈ I, Nat.card ↥L' = 6 := by
     intro L' hL'
     obtain ⟨e, -, -⟩ := hnat L' hL'
-    rw [Nat.card_congr e.toEquiv, B69.card_sl2]
+    rw [Nat.card_congr e.toEquiv, FFC.card_sl2_two]
   have hI1 : I.card = 1 := by
     rcases hIcard with h1 | h2
     · exact h1

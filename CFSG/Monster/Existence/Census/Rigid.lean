@@ -86,11 +86,6 @@ theorem fixRowA_of_fixRow {y : Model.Pauli} {η : Bool} {c : ℕ} (h : fixRow y 
   simp only [fixRow, fixRowA, Native.ePauliN, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h ⊢
   exact h.2
 
-theorem rigid_A_native :
-    (List.range 4096).all (fun a => !(rigidRows.all fun x => fixRowA a x.2) || a == 0 || a == 63) =
-      true :=
-  Certificates.certificate6023.1
-
 theorem rigid_pauli_native :
     ([0, 63].all fun a => [false, true].all fun s => (List.range 4096).all fun d =>
       !(rigidRows.all fun x => fixRow (s, a, d) x.1 x.2) || (!s && a == 0 && d == 0)) = true :=
@@ -146,7 +141,7 @@ theorem eq_one_of_rows_fixed (q : Q)
   obtain ⟨s, hs, A, hA, D, hD, rfl⟩ := exists_qP q
   have hfix : ∀ x ∈ rigidRows, fixRow (s % 2 == 1, A, D) x.1 x.2 = true := fun x hx =>
     fixRow_of_row_fixed _ _ _ (hrows x hx)
-  have h1 := List.all_eq_true.1 rigid_A_native A (List.mem_range.2 hA)
+  have h1 := List.all_eq_true.1 CertificateChecks.Batch6023.rigid_A A (List.mem_range.2 hA)
   have hA0 : A = 0 ∨ A = 63 := by
     have h2 : (rigidRows.all fun x => fixRowA A x.2) = true :=
       List.all_eq_true.2 fun x hx => fixRowA_of_fixRow (hfix x hx)

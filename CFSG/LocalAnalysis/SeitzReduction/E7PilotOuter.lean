@@ -14,7 +14,7 @@ variable {K : Type} [Field K]
 
 theorem isCyclic_outer_adjointGroup_E7 [Finite K] [CharP K 2] :
     IsCyclic (Outer (adjointGroup .E7 K)) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   obtain ⟨-, Θ, -, hsurj, hker, -⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form hf K hK .E7 (Or.inl rfl)
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic

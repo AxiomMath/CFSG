@@ -60,7 +60,7 @@ theorem rank_up3_le_two_mul (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
       rw [hta u, map_one]
       rfl
     have heq : (ρ t - 1) = a.toLinearMap - 1 := LinearMap.ext fun u => by
-      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
       rw [← hta u]
     rw [← B42SL3.finrank_range_involution ρ ht1 ht2, heq]
     omega

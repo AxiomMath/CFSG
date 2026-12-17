@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Red
 public import CFSG.Quasithin.Vol2.KGFactC31ActCheck
 public import CFSG.Sporadic.Schreier.ClassSum
 public import CFSG.Quasithin.Background.C31Insp
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -83,15 +85,6 @@ theorem inspC31SporadicAt_of_noOddAct {s : TauCeti.SporadicName}
   intro A _ _ S M₀ R M V _ hSs _ hM₀S hper _ _ _ _ _ _ _ hVM₀ hVne hV hcomm
   obtain ⟨e⟩ := hSs
   exact (false_of_noOddAct (noOddAct_of_mulEquiv e h) hM₀S hper hVM₀ hVne hV hcomm).elim
-
-theorem wordG_mem_of {G : Type*} [Group G] (K : Subgroup G) {gens : ℤ → G}
-    (h : ∀ l, gens l ∈ K) (w : List ℤ) : wordG gens w ∈ K := by
-  unfold wordG
-  induction w with
-  | nil => exact K.one_mem
-  | cons l w ih =>
-    rw [List.map_cons, List.prod_cons]
-    exact K.mul_mem (h l) ih
 
 theorem eq_one_of_pow_of_not_dvd {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     (hcop : ¬ p ∣ Nat.card X) {y : X} (hy : ∃ k : ℕ, y ^ p ^ k = 1) : y = 1 := by
@@ -234,7 +227,7 @@ theorem badAct_eq_true (hn : n < 2 ^ 32) {x xi t : Table} {g h : Equiv.Perm (Fin
   · rw [Bool.not_eq_true']
     by_contra h1
     rw [Bool.not_eq_false] at h1
-    exact hmove (rep_unique (rep_of_tblEq ht h1) hc).symm
+    exact hmove (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_of_tblEq ht h1) hc).symm
   · rw [List.mem_range] at hj
     have hcj : Rep n (conjTab n (powT n j x) (powT n j xi) t) (g ^ j * h * g⁻¹ ^ j) :=
       Rep.compT (Rep.compT (Rep.powT hn hx j) ht) (Rep.powT hn hxi j)
@@ -278,17 +271,13 @@ theorem exists_conj_mem_of_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fac
   rw [hg] at h1
   simpa [MulAut.smul_def, MulAut.conj_apply] using h1
 
-theorem pow_mod_of_pow_eq_one {X : Type*} [Monoid X] {x : X} {p : ℕ} (hx : x ^ p = 1) (n : ℕ) :
-    x ^ (n % p) = x ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n p, pow_add, pow_mul, hx, one_pow, one_mul]
-
 @[expose] def gridSubgroup {X : Type*} [Group X] {x y : X} {p : ℕ} (hp : 0 < p) (hx : x ^ p = 1)
     (hy : y ^ p = 1) (hxy : Commute x y) : Subgroup X where
   carrier := {z | ∃ a < p, ∃ b < p, z = x ^ a * y ^ b}
   mul_mem' := by
     rintro _ _ ⟨a, -, b, -, rfl⟩ ⟨c, -, d, -, rfl⟩
     refine ⟨(a + c) % p, Nat.mod_lt _ hp, (b + d) % p, Nat.mod_lt _ hp, ?_⟩
-    rw [pow_mod_of_pow_eq_one hx, pow_mod_of_pow_eq_one hy, pow_add, pow_add]
+    rw [pow_mod_eq hx, pow_mod_eq hy, pow_add, pow_add]
     calc x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ a * (y ^ b * x ^ c) * y ^ d := by group
       _ = x ^ a * (x ^ c * y ^ b) * y ^ d := by rw [(hxy.pow_pow c b).eq]
       _ = x ^ a * x ^ c * (y ^ b * y ^ d) := by group
@@ -296,7 +285,7 @@ theorem pow_mod_of_pow_eq_one {X : Type*} [Monoid X] {x : X} {p : ℕ} (hx : x ^
   inv_mem' := by
     rintro _ ⟨a, ha, b, hb, rfl⟩
     refine ⟨(p - a) % p, Nat.mod_lt _ hp, (p - b) % p, Nat.mod_lt _ hp, ?_⟩
-    rw [pow_mod_of_pow_eq_one hx, pow_mod_of_pow_eq_one hy]
+    rw [pow_mod_eq hx, pow_mod_eq hy]
     have h1 : (x ^ a)⁻¹ = x ^ (p - a) := by
       rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' ha.le, hx]
     have h2 : (y ^ b)⁻¹ = y ^ (p - b) := by
@@ -323,16 +312,6 @@ theorem card_gridSubgroup {X : Type*} [Group X] {x y : X} {p : ℕ} (hp : 0 < p)
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hz.symm⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, Nat.card_eq_fintype_card,
     Fintype.card_fin, sq]
-
-theorem exists_mem_of_forall₂ {α β : Type*} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) {b : β} (hb : b ∈ l₂) : ∃ a ∈ l₁, R a b := by
-  induction h with
-  | nil => exact absurd hb List.not_mem_nil
-  | cons hr _ ih =>
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨a, ha, hab⟩ := ih hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, hab⟩
 
 theorem exists_orderTables (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
     {t : Equiv.Perm (Fin n)} (ht : t ∈ Q.originalSubgroup) (h2 : orderOf t = 2) :

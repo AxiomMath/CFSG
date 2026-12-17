@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.McLAS.RecKF
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -18,20 +19,13 @@ theorem pairSelKF_eq (a x : Nat) : pairSelKF a x = pairSelK a x := by
   unfold pairSelKF pairSelK
   exact (bAnd_rot3 _ _ _ _).symm
 
-theorem pcomp_pidn {n w t : Nat} (ht : canonK n w (mask w) (n * w) t = true) :
-    pcomp n w (mask w) (pidn n w) t = t := by
-  obtain ⟨hn, hw, hs, hlt⟩ := canon_facts ht
-  have hn' : n < 2 ^ 32 := lt_of_lt_of_le hn (by norm_num)
-  exact eq_of_fields (w_pos hw) (pcomp_shr _ _ hn' (w_pos hw)) hs fun i hi => by
-    rw [pg_pcomp hn' hi, pg_pidn hn hw (hlt i hi)]
-
 theorem stepK_id {n w k j t : Nat} {G GI : Nat → Nat} (hG : ∀ j < k, G j = pidn n w) (hj : j < k)
     (ht : canonK n w (mask w) (n * w) t = true) :
     stepK n w (mask w) true G GI j t = pcomp n w (mask w) t (GI j) := by
   unfold stepK
   rw [hG j hj]
   change pcomp n w (mask w) (pcomp n w (mask w) (pidn n w) t) (GI j) = _
-  rw [pcomp_pidn ht]
+  rw [MulH.pidn_pcomp_canon ht]
 
 theorem bIf_imp {c X Y : Bool} (hX : X = true → Y = true) (h : bIf(c, true, X) = true) :
     bIf(c, true, Y) = true := by
@@ -57,7 +51,7 @@ theorem penumPtKF_parts {n w nw k cnt i : Nat} {GI T PL POS SRT SRI : Nat → Na
       bIf(Nat.blt (Nat.succ i) cnt, Nat.blt (T (r32 SRT i)) (T (r32 SRT (Nat.succ i))), true))) =
       true := by
   unfold penumPtKF at h
-  simp only [strictB_app'] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
@@ -70,7 +64,7 @@ theorem penumPtK_of_F {n w k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
   intro i hi
   obtain ⟨hc, hpar, hpos, hsrt⟩ := penumPtKF_parts (hF i hi)
   unfold penumPtK
-  simp only [strictB_app']
+  simp only [KC.C690.gcSB]
   refine (bAnd_iff _ _).2 ⟨hc, (bAnd_iff _ _).2 ⟨?_, (bAnd_iff _ _).2 ⟨?_, hsrt⟩⟩⟩
   · refine bIf_imp (fun hpar' => ?_) hpar
     · obtain ⟨a1, r1⟩ := (bAnd_iff _ _).1 hpar'

@@ -17,9 +17,6 @@ namespace CFSG.KC.GMS.S17
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS
 
-private theorem brec_eq (b : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t b = if b then t else e := by cases b <;> rfl
-
 private noncomputable def zInner (m : Nat → Nat → Nat) (IDX : Nat) (C0 : List Nat) (p : Nat) : List Nat :=
   List.rec (motive := fun _ => List Nat) []
     (fun q _ ih2 => List.cons (Nat.sub (fget IDX (m p q) 9) 1) ih2) C0
@@ -93,8 +90,8 @@ private theorem zLoop_eq (rows : List Nat) (iu i2 : Nat) : ∀ n,
   | 0 => by simp [zLoop]
   | n + 1 => by
     have e : zLoop rows iu i2 (n + 1) = strictN (zLoop rows iu i2 n) (zStep rows iu i2 n) := rfl
-    rw [e, P117.strictN_eq, zLoop_eq rows iu i2 n]
-    simp only [zStep, brec_eq, Nat.add_eq, List.range_succ, List.countP_append,
+    rw [e, KS.Ord.strictN_eqO, zLoop_eq rows iu i2 n]
+    simp only [zStep, SlpM.chk_nIf, Nat.add_eq, List.range_succ, List.countP_append,
       List.countP_cons, List.countP_nil]
     cases h1 : zG rows iu n <;> cases h2 : zG rows i2 n <;> simp <;> omega
 
@@ -115,13 +112,13 @@ private theorem idxf_lt (hnd : C.Nodup) (hlen : C.length = 256) {x : Nat} (hx : 
   omega
 
 private theorem e_mem (hlen : C.length = 256) {i : Nat} (hi : i < 256) : C.getD i 0 ∈ C := by
-  rw [getD_eq' _ _ (by omega)]
+  rw [NG.getD_of_lt _ _ (by omega)]
   exact List.getElem_mem _
 
 private theorem e_idxf (hnd : C.Nodup) (hlen : C.length = 256) {x : Nat} (hx : x ∈ C) :
     C.getD (idxf C x) 0 = x := by
   have := List.idxOf_lt_length_of_mem hx
-  rw [idxf_eq hnd hlen hx, getD_eq' _ _ (by omega)]
+  rw [idxf_eq hnd hlen hx, NG.getD_of_lt _ _ (by omega)]
   exact List.getElem_idxOf _
 
 private theorem idxf_inj (hnd : C.Nodup) (hlen : C.length = 256) {x y : Nat} (hx : x ∈ C)
@@ -133,16 +130,16 @@ private theorem rowsOf_get (hlen : C.length = 256) {i : Nat} (hi : i < 256) :
     neGet 0 (rowsOf m C) i = czPack8 (C.map fun q => idxf C (m (C.getD i 0) q)) := by
   have h : i < C.length := by omega
   unfold rowsOf
-  rw [neGet_eq, zRows_eq, getD_eq' _ _ (by simpa using h), List.getElem_map,
-    getD_eq' _ 0 h]
+  rw [CzJ.neGet_eq, zRows_eq, NG.getD_of_lt _ _ (by simpa using h), List.getElem_map,
+    NG.getD_of_lt _ 0 h]
   rfl
 
 private theorem field (hnd : C.Nodup) (hlen : C.length = 256)
     (hcl : ∀ p ∈ C, ∀ q ∈ C, m p q ∈ C) {i j : Nat} (hi : i < 256) (hj : j < 256) :
     fget (neGet 0 (rowsOf m C) i) j 8 = idxf C (m (C.getD i 0) (C.getD j 0)) := by
   rw [rowsOf_get hlen hi, czPack8_fget]
-  · rw [getD_eq' _ _ (n := j) (by simp; omega), List.getElem_map,
-      ← getD_eq' C 0 (n := j) (by omega)]
+  · rw [NG.getD_of_lt _ _ (i := j) (by simp; omega), List.getElem_map,
+      ← NG.getD_of_lt C 0 (i := j) (by omega)]
   · intro x hx
     obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hx
     exact idxf_lt hnd hlen (hcl _ (e_mem hlen hi) q hq)
@@ -162,7 +159,7 @@ private theorem cond_eq (hnd : C.Nodup) (hlen : C.length = 256)
   have htji := hcl _ ht _ hji
   rw [field hnd hlen hcl hi hj, field hnd hlen hcl hj hi,
     field hnd hlen hcl (idxf_lt hnd hlen ht) (idxf_lt hnd hlen hji), e_idxf hnd hlen ht,
-    e_idxf hnd hlen hji, P117.orB_eq, Bool.or_eq_true, P117.beq_eq, P117.beq_eq, beq_iff_eq,
+    e_idxf hnd hlen hji, HeAutK.oB_eq, Bool.or_eq_true, P117.beq_eq, P117.beq_eq, beq_iff_eq,
     beq_iff_eq, idxf_inj hnd hlen hij hji, idxf_inj hnd hlen hij htji]
 
 private theorem zG_iff (hnd : C.Nodup) (hlen : C.length = 256)
@@ -177,7 +174,7 @@ private theorem zG_iff (hnd : C.Nodup) (hlen : C.length = 256)
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hq
     have hj' : j < 256 := by omega
     have := (cond_eq hnd hlen hcl ht hi hj').1 (h j hj')
-    rwa [getD_eq' _ 0 hj] at this
+    rwa [NG.getD_of_lt _ 0 hj] at this
   · intro h j hj
     refine (cond_eq hnd hlen hcl ht hi hj).2 (h _ (e_mem hlen hj))
 

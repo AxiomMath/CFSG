@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +29,6 @@ private theorem pgl_beta_left_zero {U₁ U₂ : Submodule (ZMod 2) W} {β : W �
   exact h.trans (CharTwo.add_self_eq_zero _)
 
 variable [Finite W]
-
-omit [Finite W] in
-private theorem pgl_add_self_eq_zero (x : W) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from by decide, zero_smul]
 
 private theorem pgl_sum_single (x : Fin 3 → ZMod 2) :
     (∑ i, x i • Pi.single i (1 : ZMod 2)) = x := by
@@ -108,7 +106,7 @@ theorem pgl_dual_equiv {U₁ U₂ : Submodule (ZMod 2) W}
       refine hr _ (add_mem v.2 w.2) (fun u hu => ?_)
       rw [hb2 u hu (v : W) v.2 (w : W) w.2, huv u hu, CharTwo.add_self_eq_zero]
     have h2 : (v : W) + (w : W) = (w : W) + (w : W) := by
-      rw [hsum, pgl_add_self_eq_zero]
+      rw [hsum, add_self_V]
     exact add_right_cancel h2
   have hβL_inj : Function.Injective βL := by
     intro u w huw
@@ -120,7 +118,7 @@ theorem pgl_dual_equiv {U₁ U₂ : Submodule (ZMod 2) W}
         exact DFunLike.congr_fun huw ⟨v, hv⟩
       rw [hb1 u u.2 w w.2 v hv, hv', CharTwo.add_self_eq_zero]
     have h2 : (u : W) + (w : W) = (w : W) + (w : W) := by
-      rw [hsum, pgl_add_self_eq_zero]
+      rw [hsum, add_self_V]
     exact add_right_cancel h2
   have hfin_fun : finrank (ZMod 2) (Fin 3 → ZMod 2) = 3 := Module.finrank_fin_fun (ZMod 2)
   have hfinU₁ : finrank (ZMod 2) ↥U₁ = 3 := by

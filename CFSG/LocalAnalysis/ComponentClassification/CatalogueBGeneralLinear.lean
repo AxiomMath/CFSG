@@ -37,7 +37,7 @@ theorem perfect_subnormal_eq_specialLinearRange (n : ℕ) (K : Type u)
       (specialLinearRange_quasisimple n K hn h22 h23)
   have htop : J = ⊤ :=
     (Quasisimple.perfect_subnormal_eq_bot_or_eq_top hquasi J
-      (Components.chain_of_mathlib_subnormal hJ)).resolve_left
+      (Open.IsSubnormal.of_mathlib hJ)).resolve_left
         (J.nontrivial_iff_ne_bot.mp inferInstance)
   exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
 

@@ -119,7 +119,7 @@ theorem c0_mem_commG (hn5 : 5 ≤ n) (hn : n % 2 = 0) :
 
 theorem extBot_u0 (hn : n % 2 = 0) :
     ExtBot n (actL n Mod.u0) (projU0 n).ker (projU0 n) where
-  sq := V_sq' Mod.u0
+  sq := CFSG.Quasithin.B3.V_sq Mod.u0
   surj := projU0_surjective
   equiv g m := incl_act u0_le_ut0 u0_N_le g.1 m
   ker m := MonoidHom.mem_ker
@@ -228,7 +228,7 @@ theorem exists_iso_top_gen {k k' : Mod} (hn : n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 
       rw [MulEquiv.apply_symm_apply]
     rw [e2]
     exact incl_d0 hW hN hn hk hk'W x
-  exact exists_modIso_ext hV (V_sq' k') hM hM' φ hφ hs hs' hVs hVs' hcoc'
+  exact exists_modIso_ext hV (CFSG.Quasithin.B3.V_sq k') hM hM' φ hφ hs hs' hVs hVs' hcoc'
 
 theorem exists_iso_top_ut (hn : n = 6 ∨ n = 8) {V : Type*} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
     {ρ : LG n →* MulAut V} {M : Subgroup V} (hM : ∀ g v, ρ g v * v⁻¹ ∈ M)

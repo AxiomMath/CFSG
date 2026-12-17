@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE43Out
 public import CFSG.Quasithin.Vol2.Ch11SecO5D
 public import CFSG.Quasithin.Vol2.Ch11SecO5E
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_eq_pgl2InnerAutPSL2 {F : Type} [Field F] [Finite F] {p : ℕ} (hp
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨γ, hγ⟩ := pGammaL2ToMulAutPSL2_surjective F (p := p) (f := 1) (by rw [hF, pow_one])
     hodd hcard β
-  have hσ := SecG.O5.ringEquiv_eq_one_of_card_prime hp hF γ.right
+  have hσ := H13.S126C.ringAut_eq_one hp hF γ.right
   refine ⟨γ.left, ?_⟩
   rw [← hγ]
   conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right γ]
@@ -141,7 +142,7 @@ theorem l2pSignalizerFact_holds : L2pSignalizerFact := by
     intro x hx
     have hxL : x ∈ L₁ := Subgroup.map_subtype_le _ hx
     have hxO : (⟨x, hxL⟩ : ↥L₁) ∈ CFSG.pCore 2 ↥L₁ := by
-      rw [← SecD.pCoreOf_subgroupOf]
+      rw [← subgroupOf_pCoreOf_eq]
       exact hx
     have hN := eq_bot_of_isPGroup_two hBns
       (Subgroup.Normal.map CFSG.pCore_normal ψ.rangeRestrict ψ.rangeRestrict_surjective)
@@ -158,7 +159,7 @@ theorem l2pSignalizerFact_holds : L2pSignalizerFact := by
     set β := SecE.normAut K ⟨r, hRK hr⟩
     have hfix : ∀ l : ↥L₁, β (QuotientGroup.mk ⟨l, hL₁K l.2⟩) = QuotientGroup.mk ⟨l, hL₁K l.2⟩ := by
       intro l
-      rw [SecE.normAut_mk, QuotientGroup.eq, ← SecD.pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+      rw [SecE.normAut_mk, QuotientGroup.eq, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       have hc : r * (l : G) * r⁻¹ * (l : G)⁻¹ ∈ pCoreOf 2 K :=
         hO _ (hRL₁ (Subgroup.commutator_mem_commutator hr l.2))
       have hn := (Subgroup.mem_normalizer_iff.mp

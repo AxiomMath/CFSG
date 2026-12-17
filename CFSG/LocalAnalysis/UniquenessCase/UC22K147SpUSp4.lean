@@ -41,7 +41,7 @@ theorem finrank_range_conj (ρ : Representation (ZMod 2) G V) (a l : G) :
         (InvolutionDimensionBounds.toEquivHom ρ l⁻¹ : V →ₗ[ZMod 2] V) := by
     ext w
     simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe, InvolutionDimensionBounds.toEquivHom_apply, map_mul, mul_apply_eq_comp]
+      LinearEquiv.coe_toLinearMap, InvolutionDimensionBounds.toEquivHom_apply, map_mul, mul_apply_eq_comp]
     constructor
     · rintro ⟨v, rfl⟩
       exact ⟨ρ a (ρ l v) - ρ l v, ⟨ρ l v, rfl⟩, by rw [map_sub, Representation.inv_self_apply]⟩

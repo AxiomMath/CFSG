@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KS.ThPlaneCoord
 public import CFSG.RankThree.PartOne.KS.ThPlaneAlt
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -333,7 +335,7 @@ theorem act_eq_mulVec {g : G} (hg : g ∈ D.M) (col : Fin 8 → Fin 8 → ZMod 2
     exact map_sum A _ _
   have h2 : ∀ i, D.act g (Pi.single i (v i)) = v i • col i := by
     intro i
-    rcases zmod_two_cases (v i) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (v i) with h | h
     · rw [h]
       have : (Pi.single i (0 : ZMod 2) : Fin 8 → ZMod 2) = 0 := by simp
       rw [this, D.act_zero hg]

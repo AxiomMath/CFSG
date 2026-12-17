@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,19 +12,6 @@ open Subgroup
 section Sylow
 
 variable {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-
-omit [Finite H] in
-theorem exists_sylow_eq (hp2 : ¬ p ^ 2 ∣ Nat.card H) (P : Subgroup H) (hP : Nat.card P = p) :
-    ∃ S : Sylow p H, (S : Subgroup H) = P := by
-  have hPp : IsPGroup p P := IsPGroup.of_card (n := 1) (by rw [hP, pow_one])
-  have hidx : ¬ p ∣ P.index := by
-    intro h
-    apply hp2
-    have := Subgroup.card_mul_index P
-    rw [hP] at this
-    rw [← this, pow_two]
-    exact mul_dvd_mul_left p h
-  exact ⟨hPp.toSylow hidx, rfl⟩
 
 theorem card_normalizer_mul_card_sylow (S : Sylow p H) :
     Nat.card (normalizer ((S : Subgroup H) : Set H)) * Nat.card (Sylow p H) = Nat.card H := by

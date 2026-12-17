@@ -21,7 +21,7 @@ theorem ivk93_u52 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
     have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (Nat.one_le_iff_ne_zero.mp hf)
     omega
   intro J _ _ hJ x hx q₁ q₂ L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 2 + 1) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   have h' := h.of_equiv (J' := StatedProj (StatedSU (2 * 2 + 1) (p ^ f) K)) φ
   obtain ⟨hud, A, hA, M₁, M₂, hM₁, hM₂, hne, ⟨e₁⟩, ⟨e₂⟩⟩ :=

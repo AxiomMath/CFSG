@@ -4,6 +4,7 @@ public import CFSG.RankThree.E6.RootLatticeTools
 public import CFSG.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralWeyl
 import CFSG.LieType.Chevalley.GraphFixedCompatibleDiagonal
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -46,12 +47,6 @@ theorem canonicalRep_rootVec_sign {τ : Tag} {L : Type} [Field L] (w : WeylGroup
 end Sign
 
 section HTermA2
-
-private theorem fd_iform_self
-    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have hd : Tag.E6.symmetrizer j j = 1 := by fin_cases j <;> rfl
-  rw [hj, hd, mul_one]
 
 private theorem fd_iform_cast {L : Type} [Field L] {γ γ' : Fin Tag.E6.rank → ℤ} {s t : L}
     (h : ∀ i, s * (γ i : L) + t * (γ' i : L) = 0) (δ : Fin Tag.E6.rank → ℤ) :
@@ -105,7 +100,7 @@ theorem finrank_ker_weylMatrix_sub_one_of_a2
   set F := LinearMap.ker (Matrix.toLin' M - 1) with hF
   have hmemF : ∀ d, d ∈ F ↔ M.mulVec d = d := fun d => by
     rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hle1 : Submodule.span L (Set.range ![u₁, u₂]) ≤ F := by
     rw [Submodule.span_le]
     rintro _ ⟨k, rfl⟩
@@ -172,19 +167,6 @@ private theorem fd_rootVec_eq_smul {τ : Tag} {L : Type} [Field L] {β β' : Fin
     rw [FourGroupChevalley.rootVec_eq_single hβ, FourGroupChevalley.rootVec_eq_single hβ'] at h
     have := congrArg (fun v : RootModule τ L => v (Sum.inr ⟨β, hβ⟩)) h
     simp [hb] at this
-
-private theorem fd_eq_one_of_sq_cube {L : Type} [Field L] {z : L} (h2 : z ^ 2 = 1)
-    (h3 : z ^ 3 = 1) : z = 1 := by
-  have h : z ^ 3 = z ^ 2 * z := by ring
-  rw [h2, one_mul, h3] at h
-  exact h.symm
-
-private theorem fd_rootChar_zsmul {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (k : ℤ)
-    (v : Fin τ.rank → ℤ) : rootChar a (k • v) = rootChar a v ^ k := by
-  unfold rootChar
-  rw [← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Pi.smul_apply, smul_eq_mul, mul_comm, zpow_mul]
 
 theorem rootVec_fixed_of_a2Norm {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
     {w : WeylGroup Tag.E6} {y : ModGL Tag.E6 L}

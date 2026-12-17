@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.F3LaneSound
 public import Certificates.Data.Kernel.Spor.F3LaneRows
 import all CFSG.Certificates.Kernel.Spor.F3LaneSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -19,14 +21,14 @@ theorem bitK_eq (x j : Nat) : bitK x j = (x.testBit j).toNat := by
 theorem entR_spec {rp rm j e : Nat} (h : entR rp rm j e = true) :
     rp.testBit j = decide (e % 3 = 1) ∧ rm.testBit j = decide (e % 3 = 2) := by
   unfold entR at h
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true, bitK_eq, bitK_eq] at h
+  rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, bitK_eq, bitK_eq] at h
   have e1 : Nat.mod e 3 = e % 3 := rfl
   rw [e1] at h
   obtain ⟨h1, h2⟩ := h
   have ht : e % 3 < 3 := Nat.mod_lt _ (by norm_num)
   generalize e % 3 = t at h1 h2 ht ⊢
   interval_cases t <;> cases hp : rp.testBit j <;> cases hm : rm.testBit j <;>
-    simp_all [nbeq]
+    simp_all [nbeq_eq]
 
 theorem rowsBody_spec {d : Nat} (hd : 0 < d) (L : V) (cs : List Char) : ∀ (i j : Nat), j < d →
     rowsBody d L.p L.m cs i j (blk d L i).p (blk d L i).m = true →
@@ -56,18 +58,18 @@ theorem rowsBody_spec {d : Nat} (hd : 0 < d) (L : V) (cs : List Char) : ∀ (i j
                   rowAt d L.p L.m i' (rowsBody d L.p L.m cs i' (nat_lit 0)),
                 rowsBody d L.p L.m cs i j' (blk d L i).p (blk d L i).m)),
           true))) = true at h
-    rw [strictB_eq', wsK_eq] at h
+    rw [KC.C690.gcSB, wsK_eq] at h
     cases hw : wsChar ch <;> rw [hw] at h
     · have e : entsOf (ch :: cs) = dg ch :: entsOf cs := by
         simp [entsOf, hw]
       rw [e]
       have hb : Nat.blt i d = true := Nat.blt_eq.mpr hi
-      rw [hb, bAnd_eq, Bool.and_eq_true] at h
+      rw [hb, KC.C690.gcBA, Bool.and_eq_true] at h
       obtain ⟨h1, h2⟩ := h
       have hent := entR_spec h1
       rw [blk_p, blk_m] at hent
       simp only [hj, decide_true, Bool.true_and, entK_eq] at hent
-      rw [strictB_eq'] at h2
+      rw [KC.C690.gcSB] at h2
       have key : d * d ≤ d * i + (j + 1) + (entsOf cs).length ∧
           ∀ idx (hi : idx < (entsOf cs).length), d * i + (j + 1) + idx < d * d →
             L.p.testBit (d * i + (j + 1) + idx) = decide ((entsOf cs)[idx] % 3 = 1) ∧
@@ -80,9 +82,9 @@ theorem rowsBody_spec {d : Nat} (hd : 0 < d) (L : V) (cs : List Char) : ∀ (i j
         · have hj' : j + 1 = d := Nat.eq_of_beq_eq_true hb2
           change strictB (Nat.succ i) (fun i' =>
             rowAt d L.p L.m i' (rowsBody d L.p L.m cs i' (nat_lit 0))) = true at h2
-          rw [strictB_eq'] at h2
+          rw [KC.C690.gcSB] at h2
           unfold rowAt at h2
-          rw [strictB_eq', strictB_eq'] at h2
+          rw [KC.C690.gcSB, KC.C690.gcSB] at h2
           have := ih (i + 1) 0 hd h2
           have ee : d * (i + 1) + 0 = d * i + (j + 1) := by
             rw [Nat.mul_succ]
@@ -113,25 +115,25 @@ theorem rowsHead_spec {d : Nat} {L : V} : ∀ cs : List Char, rowsHead d L.p L.m
     · have hne : (ch != '\n') = true := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_pos (p := fun x => x != '\n') hne]
       exact rowsHead_spec cs h
     · have hne : (ch != '\n') = false := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_neg (p := fun x => x != '\n') (by simp [hne])]
       change rowAt d L.p L.m (nat_lit 0) (rowsBody d L.p L.m cs (nat_lit 0) (nat_lit 0)) = true at h
       unfold rowAt at h
-      rw [strictB_eq', strictB_eq'] at h
+      rw [KC.C690.gcSB, KC.C690.gcSB] at h
       exact h
 
 theorem rowsOf_seedRows {d : Nat} (hd : 0 < d) {L : V} {cs : List Char}
     (h : seedRowsK d L cs = true) : rowsOf d (String.ofList cs) = unlane d L := by
   unfold seedRowsK at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [KC.C690.gcSB, KC.C690.gcSB] at h
   obtain ⟨hlen, hent⟩ := rowsBody_spec hd L _ 0 0 hd (rowsHead_spec cs h)
   have hdec : decodeEntries (String.ofList cs) = entsOf ((cs.dropWhile (· != '\n')).drop 1) := by
     unfold decodeEntries entsOf dg

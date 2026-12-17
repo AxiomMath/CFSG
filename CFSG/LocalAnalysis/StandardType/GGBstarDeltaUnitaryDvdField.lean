@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdFrame
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdMono
+import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.SectionRank.OddCover (diagHom coe_diagHom diagHom_injective det_diagHom)
 
 variable {K : Type} [Field K] {d n : ℕ} (h : UnitaryFieldData 2 n K)
-
-theorem glAut_scalar (φ : K ≃+* K) (c : Kˣ) :
-    glAut φ (Matrix.GeneralLinearGroup.scalar (Fin d) c) =
-      Matrix.GeneralLinearGroup.scalar (Fin d) (Units.map (φ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_glAut, Matrix.GeneralLinearGroup.coe_scalar, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, Matrix.scalar_apply, Matrix.diagonal_map (map_zero φ)]
-  rfl
 
 theorem IsSemilin.inv {R : Type*} [Group R] {θ : ↥(unitarySU 2 n K d) →* R} {α : MulAut R}
     {B : GL (Fin d) K} {φ : K ≃+* K} (hα : IsSemilin θ α B φ) :
@@ -54,7 +47,7 @@ theorem IsSemilin.eq_smul (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
   refine ⟨Units.map (φ : K →* K) c, ?_⟩
   have e1 : M₂⁻¹ * M₁ = glAut φ (Matrix.GeneralLinearGroup.scalar (Fin d) c) := by
     rw [hc, ← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-  rw [glAut_scalar] at e1
+  rw [RankThree.UnitaryDescent.glAut_scalar] at e1
   have hcc := TypeA.PGLTor.scalar_mul_comm (ι := Fin d) (Units.map (φ : K →* K) c) M₂
   calc M₁ = M₂ * (M₂⁻¹ * M₁) := by group
     _ = M₂ * Matrix.GeneralLinearGroup.scalar (Fin d) (Units.map (φ : K →* K) c) := by rw [e1]

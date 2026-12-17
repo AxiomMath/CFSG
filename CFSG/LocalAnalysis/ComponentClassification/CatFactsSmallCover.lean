@@ -7,6 +7,10 @@ public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
 public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,7 +35,7 @@ theorem exists_sl2_equiv_of_perfect {P Q : Type} [Group P] [Group Q] [Finite P]
       Nonempty (P ≃* SL(2, K)) := by
   have := hP
   obtain ⟨⟨hp, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hQ
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hQ
   have hk : ringChar K ≠ 2 := LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hK
   let φ := specialLinearGroupEquivStatedSL 2 K
   let β : SL(2, K) →* Q := (e.symm.toMonoidHom.comp (QuotientGroup.mk' _)).comp φ.toMonoidHom
@@ -40,7 +44,7 @@ theorem exists_sl2_equiv_of_perfect {P Q : Type} [Group P] [Group Q] [Finite P]
   have hker : β.ker = center (SL(2, K)) := by
     ext x
     have h1 : x ∈ β.ker ↔ φ x ∈ (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) := by
-      rw [← LieType.Steinberg.ker_comp_mk' _ e.symm]
+      rw [← ker_mulEquiv_comp_mk _ e.symm]
       rfl
     rw [h1, ← map_center_eq_statedScalars]
     exact ⟨fun ⟨y, hy, hxy⟩ => (φ.injective hxy) ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
@@ -87,7 +91,7 @@ theorem forall_sq_eq_one_mem_center_of_sl2 {P : Type*} [Group P] {K : Type*} [Fi
     exact one_mem _
   have h1 : e y ^ 2 = 1 := by rw [← map_pow, hy, map_one]
   have h2 : e y ≠ 1 := fun h => hy1 (e.injective (by rw [h, map_one]))
-  have hneg : e y = -1 := Subtype.ext (LinearGroups.SL2_coe_eq_neg_one_of_sq hK _ h1 h2)
+  have hneg : e y = -1 := Subtype.ext (SL2_coe_eq_neg_one_of_sq hK _ h1 h2)
   rw [mem_center_iff]
   intro g
   apply e.injective
@@ -139,14 +143,6 @@ theorem dbl6_cyc6 : dbl6 * cyc6 ≠ cyc6 * dbl6 := fun h => by
       (Equiv.swap (0 : Fin 6) 1 * Equiv.swap (2 : Fin 6) 3)
   decide
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem forall_sq_eq_one_mem_center_of_alt7 {Y : Type} [Group Y] [Finite Y]
     (hY : Group.IsPerfect Y) (hZ : Nat.card (center Y) = 2)
     (e : Y ⧸ center Y ≃* alternatingGroup (Fin 7)) (y : Y) (hy : y ^ 2 = 1) :
@@ -154,7 +150,7 @@ theorem forall_sq_eq_one_mem_center_of_alt7 {Y : Type} [Group Y] [Finite Y]
   classical
   let π : Y →* alternatingGroup (Fin 7) := e.toMonoidHom.comp (QuotientGroup.mk' (center Y))
   have hπ : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : π.ker = center Y := LieType.Steinberg.ker_comp_mk' _ e
+  have hker : π.ker = center Y := ker_mulEquiv_comp_mk _ e
   have hmemZ : ∀ x : Y, x ∈ center Y ↔ π x = 1 := fun x => by rw [← hker, MonoidHom.mem_ker]
   let H : Subgroup (alternatingGroup (Fin 7)) := alt67.range
   let Hh : Subgroup Y := H.comap π
@@ -179,9 +175,9 @@ theorem forall_sq_eq_one_mem_center_of_alt7 {Y : Type} [Group Y] [Finite Y]
       rw [hmemZ, map_mul, map_inv, hcx, inv_mul_cancel]
     have : x = c * (c⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hz)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hz)
   have hcardH : Nat.card H = 360 := by
-    rw [← card_alt6]
+    rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Nat.card_congr (MonoidHom.ofInjective alt67_injective).symm.toEquiv
   have hindex : Hh.index = 7 := by
     rw [index_comap_of_surjective H hπ]

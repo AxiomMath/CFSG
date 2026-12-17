@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -11,11 +13,6 @@ open CFSG.Open Subgroup
 open CFSG.RankThree.FFModules (fixSub mem_fixSub)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22br_gt_conj_mem {M V : Subgroup G} (hV : M ≤ normalizer (V : Set G)) {m v : G}
-    (hm : m ∈ M) (hv : v ∈ V) : m * v * m⁻¹ ∈ V :=
-  (mem_normalizer_iff.1 (hV hm) v).1 hv
 
 omit [Finite G] in
 theorem uc22br_gt_centralizesMod_bot_iff (V : Subgroup G) (m : G) :
@@ -63,22 +60,6 @@ theorem uc22br_gt_even_iff_exists_involution (M V : Subgroup G) :
     rw [ht] at h
     exact even_iff_two_dvd.2 h
 
-theorem uc22br_gt_mem_fixSub_zpowers {K : Type} [Group K] {W : Type} [AddCommGroup W]
-    [Module (ZMod 2) W] (ρ : Representation (ZMod 2) K W) (t : K) (w : W) :
-    w ∈ fixSub ρ (zpowers t) ↔ ρ t w = w := by
-  refine ⟨fun h => mem_fixSub.1 h t (mem_zpowers t), fun h => mem_fixSub.2 fun a ha => ?_⟩
-  let S : Subgroup K :=
-    { carrier := {g | ρ g w = w}
-      mul_mem' := fun {g h} hg hh => by
-        change ρ (g * h) w = w
-        rw [map_mul, mul_apply_eq_comp, hh, hg]
-      one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
-      inv_mem' := fun {g} hg => by
-        change ρ g⁻¹ w = w
-        conv_lhs => rw [← hg]
-        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
-  exact (zpowers_le.2 (show t ∈ S from h)) ha
-
 omit [Finite G] in
 theorem uc22br_gt_conj_iff (M V : Subgroup G) (hV : M ≤ normalizer (V : Set G))
     {Vmod : Type} [AddCommGroup Vmod] [Module (ZMod 2) Vmod]
@@ -86,7 +67,7 @@ theorem uc22br_gt_conj_iff (M V : Subgroup G) (hV : M ≤ normalizer (V : Set G)
     (hc : ConjModule M V e ρ) (m : ↥M) (v : ↥V) :
     (m : G) * v * (m : G)⁻¹ = v ↔
       ρ (QuotientGroup.mk m) (Multiplicative.toAdd (e v)) = Multiplicative.toAdd (e v) := by
-  have hmem : (m : G) * v * (m : G)⁻¹ ∈ V := uc22br_gt_conj_mem hV m.2 v.2
+  have hmem : (m : G) * v * (m : G)⁻¹ ∈ V := conj_mem_of_normalizes hV m.2 v.2
   have h1 := hc m v ⟨(m : G) * v * (m : G)⁻¹, hmem⟩ rfl
   constructor
   · intro h
@@ -119,7 +100,7 @@ theorem uc22br_gt_card_centMod (M V : Subgroup G) (hV : M ≤ normalizer (V : Se
     rw [hmemC g]
     constructor
     · rintro ⟨w, hw, rfl⟩
-      have hw' : ρ (QuotientGroup.mk m) w = w := (uc22br_gt_mem_fixSub_zpowers ρ _ w).1 hw
+      have hw' : ρ (QuotientGroup.mk m) w = w := (UC6.mem_fixSub_zpowers_uc6 ρ _ w).1 hw
       set v : ↥V := e.symm (Multiplicative.ofAdd w) with hv
       have hev : Multiplicative.toAdd (e v) = w := by simp [hv]
       refine ⟨v.2, (uc22br_gt_conj_iff M V hV e ρ hc m v).2 ?_⟩
@@ -127,7 +108,7 @@ theorem uc22br_gt_card_centMod (M V : Subgroup G) (hV : M ≤ normalizer (V : Se
       exact hw'
     · rintro ⟨hgV, hg⟩
       refine ⟨Multiplicative.toAdd (e ⟨g, hgV⟩), ?_, ?_⟩
-      · rw [SetLike.mem_coe, uc22br_gt_mem_fixSub_zpowers]
+      · rw [SetLike.mem_coe, UC6.mem_fixSub_zpowers_uc6]
         exact (uc22br_gt_conj_iff M V hV e ρ hc m ⟨g, hgV⟩).1 hg
       · simp [ψ]
   calc Nat.card (centMod ⊥ V (m : G))
@@ -141,7 +122,7 @@ omit [Finite G] in
 theorem uc22br_gt_card_V (V : Subgroup G) {Vmod : Type} [AddCommGroup Vmod]
     [Module (ZMod 2) Vmod] [Finite Vmod] (e : ↥V ≃* Multiplicative Vmod) :
     Nat.card ↥V = 2 ^ Module.finrank (ZMod 2) Vmod := by
-  rw [Nat.card_congr e.toEquiv, ← CFSG.RankThree.FFModules.card_eq_two_pow_finrank']
+  rw [Nat.card_congr e.toEquiv, ← QuasithinUnique.ONan.natCard_space]
   exact Nat.card_congr Multiplicative.toAdd
 
 omit [Finite G] in
@@ -154,7 +135,7 @@ theorem uc22br_gt_card_cond (M V : Subgroup G) (hV : M ≤ normalizer (V : Set G
         (Vmod ⧸ fixSub ρ (zpowers (QuotientGroup.mk m : MBar M V))) := by
   have hq := Submodule.finrank_quotient_add_finrank
     (fixSub ρ (zpowers (QuotientGroup.mk m : MBar M V)))
-  rw [uc22br_gt_card_centMod M V hV e ρ hc m, CFSG.RankThree.FFModules.card_eq_two_pow_finrank,
+  rw [uc22br_gt_card_centMod M V hV e ρ hc m, Quasithin.H13.L14323.card_submodule,
     uc22br_gt_card_V V e, ← pow_add, Nat.pow_le_pow_iff_right (by norm_num)]
   omega
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -34,20 +36,6 @@ theorem ker_restrictK_le_center (π : J →* T) (hz : π.ker ≤ center J) (K : 
   rw [Subgroup.mem_center_iff]
   intro g
   exact Subtype.ext (Subgroup.mem_center_iff.mp hxc g)
-
-theorem card_comap_eq_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    (f : A →* B) (hf : Function.Surjective f) (C : Subgroup B) :
-    Nat.card (C.comap f) = Nat.card f.ker * Nat.card C := by
-  have hB : Finite B := Finite.of_surjective f hf
-  have h1 : Nat.card (C.comap f) * (C.comap f).index = Nat.card A := Subgroup.card_mul_index _
-  have h2 : Nat.card C * C.index = Nat.card B := Subgroup.card_mul_index _
-  have h3 : Nat.card f.ker * Nat.card B = Nat.card A := card_ker_mul_card_of_surjective hf
-  have h4 : (C.comap f).index = C.index := Subgroup.index_comap_of_surjective C hf
-  have hpos : 0 < C.index := Nat.pos_of_ne_zero (Subgroup.FiniteIndex.index_ne_zero (H := C))
-  rw [h4] at h1
-  have : Nat.card (C.comap f) * C.index = (Nat.card f.ker * Nat.card C) * C.index := by
-    rw [h1, ← h3, ← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
 
 theorem central_pow_index_mem_commutator {J : Type*} [Group J] [Finite J]
     (hJ : Group.IsPerfect J) {p : ℕ} [Fact p.Prime] (P : Sylow p J) {z : J}
@@ -163,7 +151,7 @@ theorem eq_one_of_mem_commutator_comap [Finite J] (π : J →* T) (hπ : Functio
     simpa using congrArg Subtype.val hk
   have hcard : Nat.card (center ↥L) = Nat.card lam.ker * Nat.card (center ↥K) := by
     rw [← hcen]
-    exact card_comap_eq_of_surjective lam hlamsurj (center ↥K)
+    exact card_comap_of_surjective lam hlamsurj (center ↥K)
   have hpC : IsPGroup p (center ↥L) := by
     obtain ⟨a, ha⟩ := (IsPGroup.iff_card).mp hpker
     obtain ⟨b, hb'⟩ := (IsPGroup.iff_card).mp hKp
@@ -203,7 +191,7 @@ theorem exists_sylow_le_comap [Finite J] (π : J →* T) (hπ : Function.Surject
   classical
   have hT : Finite T := Finite.of_surjective π hπ
   have hHc : Nat.card (K.comap π) = Nat.card π.ker * Nat.card K :=
-    card_comap_eq_of_surjective π hπ K
+    card_comap_of_surjective π hπ K
   have hJc : Nat.card π.ker * Nat.card T = Nat.card J := card_ker_mul_card_of_surjective hπ
   have hk0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
   have hK0 : Nat.card K ≠ 0 := Nat.card_pos.ne'

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.JonesParshallHermitian
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.SteinbergCBI16Alt5
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 

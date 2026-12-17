@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2IV26
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.CompNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_involution_lift {x : G} (hxM : x ∈ M) (hx2 : orderOf x = 2) {u 
     rw [← ker_barMk (Y := ↥M), MonoidHom.mem_ker, map_mul, hcu]
     exact hu1
   set n := Nat.card ↥(pPrimeCore 2 ↥M) with hn
-  have hnodd : Odd n := odd_card_pPrimeCore ↥M
+  have hnodd : Odd n := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M
   have hmn : (m * m) ^ n = 1 := by
     have h : (⟨m * m, hmm⟩ : ↥(pPrimeCore 2 ↥M)) ^ n = 1 := pow_card_eq_one'
     have h2 := congrArg Subtype.val h
@@ -64,10 +65,10 @@ theorem mem_pPrimeCoreOf_of_barMk_mem {K : Subgroup G} (hKM : K ≤ M) {k : G} (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨q, hq, hqk⟩ := h
   have hodd : Odd (Nat.card ((pPrimeCore 2 ↥(imgM M K)).comap (toImgM hKM))) :=
-    CFSG.OrderReductions.OddCore.odd_preimage (toImgM hKM) (toImgM_surjective hKM)
-      (odd_card_ker_toImgM hKM) _ (odd_card_pPrimeCore _)
+    odd_preimage (toImgM hKM) (toImgM_surjective hKM)
+      (odd_card_ker_toImgM hKM) _ (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _)
   have hle : (pPrimeCore 2 ↥(imgM M K)).comap (toImgM hKM) ≤ pPrimeCore 2 ↥K :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance (Nat.coprime_two_left.2 hodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore inferInstance (Nat.coprime_two_left.2 hodd)
   have hmem : (⟨k, hk⟩ : ↥K) ∈ (pPrimeCore 2 ↥(imgM M K)).comap (toImgM hKM) := by
     rw [Subgroup.mem_comap]
     have : toImgM hKM ⟨k, hk⟩ = q := Subtype.ext hqk.symm
@@ -83,7 +84,7 @@ theorem barMk_mem_pPrimeCoreOf_centralizer {y : G} (hyM : y ∈ M) (hy2 : orderO
   set D : Subgroup (Mb M) := centralizer ({eb M hyM} : Set (Mb M)) with hD
   set H₀ : Subgroup G := centralizer ({y} : Set G) ⊓ M with hH₀
   set Oy : Subgroup G := pPrimeCoreOf 2 H₀ with hOy
-  have hOyH : Oy ≤ H₀ := TwoThin.pPrimeCoreOf_le H₀
+  have hOyH : Oy ≤ H₀ := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le H₀
   have hso : orderOf (⟨y, hyM⟩ : ↥M) = 2 := (Subgroup.orderOf_mk y hyM).trans hy2
   have hObD : imgM M Oy ≤ D := by
     intro v hv
@@ -118,7 +119,7 @@ theorem barMk_mem_pPrimeCoreOf_centralizer {y : G} (hyM : y ∈ M) (hy2 : orderO
         (Subgroup.card_map_of_injective M.subtype_injective).symm
       rw [h3]
       exact Subgroup.card_dvd_of_le (by rintro _ ⟨m, hm, rfl⟩; exact hm)
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (h1.trans h2)
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (h1.trans h2)
   have hR : R' ≤ pPrimeCore 2 ↥D := le_sSup ⟨hRnorm, Nat.coprime_two_left.2 hRodd⟩
   have hwb : barMk ↥M ⟨w, hwM⟩ ∈ imgM M Oy := mem_imgM_iff.2 ⟨⟨w, hwM⟩, hw, rfl⟩
   exact ⟨⟨_, hObD hwb⟩, hR (Subgroup.mem_subgroupOf.2 hwb), rfl⟩
@@ -168,7 +169,7 @@ theorem no_involution_center_imgM {K : Subgroup G} (hKM : K ≤ M)
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 hz k]
   rw [hc, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hzc
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(imgM M K))) := odd_card_pPrimeCore _
+  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥(imgM M K))) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hdvd : orderOf z ∣ Nat.card ↥(pPrimeCore 2 ↥(imgM M K)) := Subgroup.orderOf_dvd_natCard _ hzc
   rw [Subgroup.orderOf_coe] at hz2
   rw [hz2] at hdvd

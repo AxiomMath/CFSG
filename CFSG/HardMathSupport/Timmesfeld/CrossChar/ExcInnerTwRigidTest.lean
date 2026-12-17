@@ -43,7 +43,7 @@ theorem rigid_of_model_testSet (S : LangSetup τ L p) {K : Type} [Field K] [Fini
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = S.D.g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') S.D.g0 := ⟨_, rfl⟩
@@ -114,9 +114,9 @@ theorem rigid_E6_of_testSet (S : LangSetup .E6 L p) (hd : S.Descends) (X : Set (
     refine ⟨(g : ModGL .E6 K) * rootDiagUnit .E6 a * exactQ .E6 K ε, σ, ?_, fun h => ?_⟩
     · have hga : baseChangeGL (algebraMap K L) ((g : ModGL .E6 K) * rootDiagUnit .E6 a) ∈
           adjointGroup .E6 L := by
-        rw [map_mul, baseChangeGL_rootDiagUnit]
+        rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
-          (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _))
+          (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _))
       have hg0 := S.D.g0_mem
       have hP : ∀ x ∈ adjointGroup .E6 L,
           graphP L * x * (graphP L)⁻¹ ∈ adjointGroup .E6 L :=

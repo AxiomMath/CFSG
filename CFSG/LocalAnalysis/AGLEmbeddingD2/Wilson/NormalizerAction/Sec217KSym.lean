@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217Fr
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217InvariantB
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217U0
 public import CFSG.RankThree.PartTwo.Sec21.Item215
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -179,7 +180,7 @@ theorem Cover217.c_not_mem_BK {A E U : Subgroup G} {c : G} {L : Subgroup G}
     intro x hx
     exact (hcomm x hx.1 a haA)
   have hN : Subgroup.zpowers a ≤ Subgroup.normalizer ((A ⊓ iCore K c : Subgroup G) : Set G) :=
-    (Subgroup.zpowers_le.2 haC).trans (centralizer_le_normalizer' _)
+    (Subgroup.zpowers_le.2 haC).trans (centralizer_le_normalizer_set _)
   intro hmem
   have hmemP : ∀ g, g ∈ prodSubgroup (A ⊓ iCore K c) (Subgroup.zpowers a) hN ↔
       ∃ m ∈ (A ⊓ iCore K c), ∃ k ∈ Subgroup.zpowers a, g = m * k := fun g => Iff.rfl

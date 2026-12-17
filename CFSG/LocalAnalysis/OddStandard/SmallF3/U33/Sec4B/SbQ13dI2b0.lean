@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI1a
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,24 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-lemma q13dI2b_t_om_conj (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    t * om * t⁻¹ = om * tau := by
-  have ht2 : t * t = 1 := q13a_t_mul_self h
-  have hom2 : om * om = 1 := h.om_sq
-  have hτcomm : tau * om = om * tau := (q13a_om_comm h).1.symm
-  have homt : om * t = t * tau * om := by
-    have hom_inv : om⁻¹ = om := inv_eq_of_mul_eq_one_right hom2
-    have h1 : om * t * om = t * tau := by simpa [hom_inv] using h.t_om
-    calc om * t = (om * t) * (om * om) := by rw [hom2, mul_one]
-      _ = (om * t * om) * om := by group
-      _ = (t * tau) * om := by rw [h1]
-  calc t * om * t⁻¹ = t * (om * t) := by
-        rw [inv_eq_of_mul_eq_one_right ht2]; group
-    _ = t * (t * tau * om) := by rw [homt]
-    _ = (t * t) * tau * om := by group
-    _ = tau * om := by rw [ht2, one_mul]
-    _ = om * tau := hτcomm
 
 lemma q13dI2b_lam_tau (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     lam * tau * lam⁻¹ = tau := by
@@ -46,7 +29,7 @@ lemma q13dI2b_t_tau (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 lemma q13dI2b_t_tauom (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     t * (tau * om) * t⁻¹ = om := by
   calc t * (tau * om) * t⁻¹ = (t * tau * t⁻¹) * (t * om * t⁻¹) := by group
-    _ = tau * (om * tau) := by rw [q13dI2b_t_tau h, q13dI2b_t_om_conj h]
+    _ = tau * (om * tau) := by rw [q13dI2b_t_tau h, q13d_t_conj_om h]
     _ = om := by
       calc tau * (om * tau) = (tau * om) * tau := by group
         _ = (om * tau) * tau := by rw [(q13a_om_comm h).1]
@@ -60,21 +43,12 @@ lemma q13dI2b_om_tau_om (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     _ = (om * om) * tau := by group
     _ = tau := by rw [h.om_sq, one_mul]
 
-omit [Finite G] in
-lemma q13dI2b_inv_comm {x y : G} (h : x * y = y * x) : x⁻¹ * y = y * x⁻¹ := by
-  have h1 : x⁻¹ * y * x = y := by
-    calc x⁻¹ * y * x = x⁻¹ * (y * x) := by group
-      _ = x⁻¹ * (x * y) := by rw [h]
-      _ = y := by group
-  calc x⁻¹ * y = (x⁻¹ * y * x) * x⁻¹ := by group
-    _ = y * x⁻¹ := by rw [h1]
-
 lemma q13dI2b_om_inv_comm (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hI : closure ({t, om} : Set G) ⊓
       centralizer ((q13A t tau x₁ x₂ rho : Subgroup G) : Set G) = closure ({tau, om} :
         Set G)) {b : G} (hbA : b ∈ q13A t tau x₁ x₂ rho) :
     om * b⁻¹ = b⁻¹ * om :=
-  (q13dI2b_inv_comm (q13d_I_om_cent_A h hI b hbA).symm).symm
+  (inv_comm_of_comm (q13d_I_om_cent_A h hI b hbA).symm).symm
 
 lemma q13dI2b_conj_gen (h : Q13Om t L S x₁ x₂ lam rho tau om)
     {a c : G} (ha : a ∈ q13A t tau x₁ x₂ rho) :
@@ -99,7 +73,7 @@ lemma q13dI2b_conj_cases (h : Q13Om t L S x₁ x₂ lam rho tau om)
     rw [q13dI2b_lam_tau h, q13dI2b_t_tau h] at hgen
     exact hgen
   · have hgen := q13dI2b_conj_gen h (c := om) ha
-    rw [hlo, q13dI2b_t_om_conj h] at hgen
+    rw [hlo, q13d_t_conj_om h] at hgen
     exact hgen
   · have hgen := q13dI2b_conj_gen h (c := tau * om) ha
     rw [q13dI2b_lam_tauom h hlo, q13dI2b_t_tauom h] at hgen

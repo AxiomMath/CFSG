@@ -33,10 +33,10 @@ private theorem eq_one_of_labels
       (congrArg Subtype.val hg) x (by rw [horbit x hx]; decide) hgx x (mem_orbit_self x)
   by_contra hn
   have hne : g.val.val ≠ 1 := fun he => hn (Subtype.ext (Subtype.ext he))
-  have hsub : (g.val.val.support : Set X) ⊆ fixedPoints Q X := by
+  have hsub : (g.val.val.supportFinset : Set X) ⊆ fixedPoints Q X := by
     intro x hx
     by_contra hxf
-    exact Equiv.Perm.mem_support.mp hx (hfix x hxf)
+    exact Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hxf)
   have hs := Set.ncard_le_ncard hsub
   rw [Set.ncard_coe_finset,← Nat.card_coe_set_eq,hF] at hs
   have hb := HighDegreeManningSupport.degree_le_two_mul_support P (by omega) h5 hnotAlt g.val.property hne

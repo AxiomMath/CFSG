@@ -51,34 +51,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem zpowers_le_centralizer_zpowers {a b : G} (h : a * b = b * a) :
-    Subgroup.zpowers a ≤ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  intro g hg
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  exact (Commute.zpow_left (show Commute b a from h.symm) n).eq
-
-theorem mem_normalizer_zpowers_of_commute {a t : G} (h : a * t = t * a) :
-    a ∈ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  have hconj : ∀ m ∈ Subgroup.zpowers t, a * m * a⁻¹ = m := by
-    intro m hm
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-    have h1 : a * t ^ n = t ^ n * a := (Commute.zpow_right (show Commute a t from h) n).eq
-    rw [h1, mul_assoc, mul_inv_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [hconj g hg]
-    exact hg
-  · intro hg
-    have h2 := hconj _ hg
-    have h3 : a * g * a⁻¹ = g := by
-      have := congrArg (fun z => a⁻¹ * z * a) h2
-      simpa [mul_assoc] using this
-    rw [← h3]
-    exact hg
-
 theorem mem_normalizer_centralizer_of_commute {a b : G} (h : a * b = b * a) :
     a ∈ Subgroup.normalizer ((Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -116,13 +88,6 @@ theorem commutator_zpowers_eq_bot_iff {U : Subgroup G} {c : G} :
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     exact ((Commute.zpow_left (show Commute c u from (h u hu).symm) n).symm).eq.symm ▸ rfl
 
-open CFSG in
-theorem commutator_double_eq_self_of_coprime_solvable [Finite G] (P K : Subgroup G)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card (↥K))) (hsolv : Group.IsSolvable K) :
-    ⁅⁅K, P⁆, P⁆ = ⁅K, P⁆ :=
-  GL83.commutator_double_eq_self P K hPK hcop hsolv
-
 theorem coprime_five_card_of_isPGroup_two [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) :
     Nat.Coprime 5 (Nat.card S) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -138,7 +103,7 @@ theorem commutator_zpowers_self [Finite G] {c : G} (hc5 : orderOf c = 5) {S : Su
     rw [Nat.card_zpowers, hc5]
     exact coprime_five_card_of_isPGroup_two hS2
   have : Group.IsNilpotent S := hS2.isNilpotent
-  exact commutator_double_eq_self_of_coprime_solvable (Subgroup.zpowers c) S
+  exact GL83.commutator_double_eq_self (Subgroup.zpowers c) S
     (Subgroup.zpowers_le.mpr hcS) hcop inferInstance
 
 theorem mem_zpowers_of_mem_zpowers_prime [Finite G] {p : ℕ} [Fact p.Prime] {g h : G}
@@ -174,11 +139,6 @@ theorem exists_pow_of_mem_zpowers {g c : G} (hc : c ^ 5 = 1) (hg : g ∈ Subgrou
   refine ⟨(k % (orderOf c : ℤ)).toNat, ?_⟩
   rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast hpos.ne')),
     zpow_mod_orderOf]
-
-theorem conj_automorphism_apply {V : Type*} [Group V] (σ : MulAut V) (v : V) :
-    MulAut.conj (σ v) = σ * MulAut.conj v * σ⁻¹ := by
-  ext w
-  simp [MulAut.conj_apply]
 
 theorem inv_mul_pow_mem_closure {V : Type*} [Group V] (β : MulAut V) (U : Subgroup V)
     (hU : ∀ u ∈ U, β u ∈ U) {u : V} (hu : u ∈ U) (n : ℕ) :

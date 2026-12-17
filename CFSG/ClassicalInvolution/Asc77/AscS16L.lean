@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS16K
 public import CFSG.ClassicalInvolution.Asc77.AscS22F
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +50,7 @@ theorem false_of_abelianV (hE : ThmEWithSylow p f) (h2 : C22_2V p f)
         have hb' : c' * z = z * c' :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc').2
         exact T7B.centralizer_le_normalizer_alphaOf _
-          (T7B.mem_centralizer_closure_pair ha.symm hb'.symm)
+          (mem_centralizer_closure_pair ha.symm hb'.symm)
       have h1 : c ∈ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({x * y, z} : Set G)) : Set G) :=
         (sup_le Subgroup.le_normalizer hinf) (hc hcC)
@@ -87,7 +89,7 @@ theorem false_of_abelianV (hE : ThmEWithSylow p f) (h2 : C22_2V p f)
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
   obtain ⟨x, -, y, -, hxy⟩ :=
     (hΩ.isQuatSub_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
-  have hz1 : z = 1 := T7B.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
+  have hz1 : z = 1 := T7A.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
     have : g ∈ Subgroup.centralizer ({z} : Set G) := by rw [htop2]; exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.mp this
   exact h.hz.ne_one hz1

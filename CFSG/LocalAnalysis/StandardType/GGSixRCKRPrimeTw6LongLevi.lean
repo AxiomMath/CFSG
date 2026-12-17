@@ -21,11 +21,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -40,6 +38,8 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -60,7 +60,7 @@ theorem rckRootSpan_conj_inf_step_eq {τ : Tag} {Ω : Type} [Field Ω] [IsAlgClo
       ((rootSL2 τ (fixSubfield σ) γ).range.map (baseChangeGL (fixSubfield σ).subtype)).map
         (MulAut.conj z).toMonoidHom := by
   have hspan : rootSpan τ Ω ({γ, -γ} : Set (Fin τ.rank → ℤ)) = (rootSL2 τ Ω γ).range := by
-    rw [range_rootSL2_of_isRoot hγ, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγ, rootSpan, iSup_insert, iSup_singleton]
   have hfixA : ∀ A : SL2 Ω, z * rootSL2 τ Ω γ A * z⁻¹ ∈ S.D.step.eqLocus (MonoidHom.id _) ↔
       Matrix.SpecialLinearGroup.map σ.toRingHom A = A := by
     intro A
@@ -106,7 +106,7 @@ theorem rckTw6_longLevi_fixed_image
     (ggRootLevi (ggU .twistedE6 0 q).D (Pi.single (0 : Fin 4) 1)).map phi =
       (rootSpan .E7 (AlgebraicClosure K) {gamma, -gamma}).map
         (MulAut.conj z).toMonoidHom ⊓ S.D.step.eqLocus (MonoidHom.id _) := by
-  rw [rckRootSpan_conj_inf_step_eq S sigma z hgamma hstep, range_rootSL2_of_isRoot hgamma,
+  rw [rckRootSpan_conj_inf_step_eq S sigma z hgamma hstep, ComponentClassification.ExcSelector.range_rootSL2_eq hgamma,
     Subgroup.map_sup, Subgroup.map_sup, ← hpos, ← hneg, ← Subgroup.map_sup]
   rfl
 

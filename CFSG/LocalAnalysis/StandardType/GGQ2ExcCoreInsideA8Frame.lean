@@ -107,13 +107,13 @@ theorem codeRoots_subset_frameRoots_a8Chain (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
     obtain ⟨j, hj | hj⟩ := d.exists_eq (Pi.single k 1) (isRoot_single τ k)
     · rw [hj]
       exact hiff j
-    · rw [hj, iform_neg_left, hiff j, neg_zero]
+    · rw [hj, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hiff j, neg_zero]
   have hvv : iform v v = 0 := by
     nth_rw 1 [pi_eq_sum_univ' v]
     rw [iform_finset_sum_left]
     exact Finset.sum_eq_zero fun k _ => by rw [iform_smul_left, hsimple k, mul_zero]
   have hv0 : v = 0 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.eq_zero_of_iform_self hvv
+    TableCRes.vec_eq_zero_of_iform_self_eq_zero hvv
   have hv0' : d.γ i - ε • chainσ (a8Chain d w) A A' = 0 := hv0
   have hmain : d.γ i = ε • chainσ (a8Chain d w) A A' := sub_eq_zero.mp hv0'
   rcases hε with rfl | hε

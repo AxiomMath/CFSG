@@ -32,7 +32,7 @@ private theorem T_card_and_relIndex (hA : AmalgamS3 G₀ G₁ G₂ T L) :
     ring
   have hfac : (Nat.card ↥L).factorization 2 = a + 1 := by
     rw [hL, Nat.factorization_mul (by positivity) (by norm_num : (3 : ℕ) ≠ 0),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 3), add_zero]
   have hSyl : IsSylowTwoOf T L :=
     isSylowTwoOf_mono_right hA.hyp.sylow₂ (hA.inf_eq ▸ inf_le_left) hA.le
@@ -101,7 +101,7 @@ theorem AmalgamS3.inf_le_normalizer_T (hA : AmalgamS3 G₀ G₁ G₂ T L) :
     inf_le_right.trans hA.le_normalizer
   have hG₁ : G₁ ⊓ G₂ ≤ Subgroup.normalizer (G₁ : Set G) :=
     inf_le_left.trans Subgroup.le_normalizer
-  have h := le_normalizer_inf hL hG₁
+  have h := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hL hG₁
   rwa [hA.inf_eq] at h
 
 theorem AmalgamS3.inf_normalizer_T (hA : AmalgamS3 G₀ G₁ G₂ T L) :
@@ -137,7 +137,7 @@ theorem AmalgamS3.le_L_of_isPGroup (hA : AmalgamS3 G₀ G₁ G₂ T L) {P : Subg
     (hP : P ≤ G₂) (h2 : IsPGroup 2 P) : P ≤ L := by
   obtain ⟨x, hxG₂, hPx⟩ := isSylowTwoOf_exists_conj_le hA.hyp.sylow₂ hP h2
   have hxN : x ∈ Subgroup.normalizer (L : Set G) := hA.le_normalizer hxG₂
-  have hxL : conjSub x L = L := conjSub_eq_of_mem_normalizer hxN
+  have hxL : conjSub x L = L := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxN
   rw [← hxL]
   exact hPx.trans (conjSub_mono x hA.T_le_L)
 
@@ -189,7 +189,7 @@ theorem AmalgamS3.conjSub_inf_conjSub (hA : AmalgamS3 G₀ G₁ G₂ T L) {k k' 
       have hTkleI : conjSub k T ≤ I := Subgroup.relIndex_eq_one.mp hj1
       have hTkleTk' : conjSub k T ≤ conjSub k' T := hTkleI.trans inf_le_right
       have hcard : Nat.card (conjSub k T) = Nat.card (conjSub k' T) := by
-        rw [CosetGeom.card_conjSub k T, CosetGeom.card_conjSub k' T]
+        rw [Loc442Q.card_conjSub_eq k T, Loc442Q.card_conjSub_eq k' T]
       have heq : conjSub k T = conjSub k' T :=
         Subgroup.eq_of_le_of_card_ge hTkleTk' (le_of_eq hcard.symm)
       exact hne heq
@@ -254,7 +254,7 @@ private theorem le_conjSub_T_of_isPGroup (hA : AmalgamS3 G₀ G₁ G₂ T L) {k 
   obtain ⟨x, hxE, hPx⟩ := isSylowTwoOf_exists_conj_le hSyl hP h2
   have hxN : x ∈ Subgroup.normalizer (conjSub (k : G) T : Set G) := hNorm hxE
   have hx : conjSub x (conjSub (k : G) T) = conjSub (k : G) T :=
-    conjSub_eq_of_mem_normalizer hxN
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxN
   rwa [hx] at hPx
 
 private theorem exists_two_elt_γ₁ (hA : AmalgamS3 G₀ G₁ G₂ T L) {k : ↥G₀}
@@ -342,7 +342,7 @@ private theorem smul_ne_γ₁ (hA : AmalgamS3 G₀ G₁ G₂ T L) :
     have hconj : conjSub ((k : G)⁻¹ * (k' : G)) T = T := by
       rw [conjSub_mul, ← heq, ← conjSub_mul, inv_mul_cancel, conjSub_one]
     have hN : (k : G)⁻¹ * (k' : G) ∈ Subgroup.normalizer (T : Set G) :=
-      mem_normalizer_of_conjSub_eq hconj
+      SBc13.mem_normalizer_of_conjSub_eq_self hconj
     have hinf : (k : G)⁻¹ * (k' : G) ∈ G₁ ⊓ G₂ := by
       rw [← hA.inf_normalizer_T]
       exact ⟨hkk'G₂, hN⟩
@@ -498,7 +498,7 @@ private theorem transitive_of_normal_γ₁ (hA : AmalgamS3 G₀ G₁ G₂ T L) :
     have hg'inv : (g : G)⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 G₂ : Set G) :=
       (le_normalizer_pCoreOf 2 G₂) (G₂.inv_mem hgG₂)
     have hQinv : conjSub (g : G)⁻¹ (pCoreOf 2 G₂) = pCoreOf 2 G₂ :=
-      conjSub_eq_of_mem_normalizer hg'inv
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' hg'inv
     have hconj : f ∈ conjSub (g : G)⁻¹ (pCoreOf 2 G₂) := by
       rw [mem_conjSub]
       simpa [h, mul_assoc] using hmem
@@ -550,7 +550,7 @@ private theorem le_pCoreOf_of_le_ballStab_γ₁ (hA : AmalgamS3 G₀ G₁ G₂ T
     exact le_inf inf_le_right (inf_le_left.trans hKG₁)
   have hnorm : G₂ ≤
       Subgroup.normalizer ((ballStab 1 (γ₁ G₀ G₁ G₂) ⊓ L : Subgroup G) : Set G) := by
-    refine le_normalizer_inf ?_ hA.le_normalizer
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ hA.le_normalizer
     rw [hK]
     exact le_normalizer_coreIn _ _
   have h2' : IsPGroup 2 ↥(ballStab 1 (γ₁ G₀ G₁ G₂) ⊓ L) :=

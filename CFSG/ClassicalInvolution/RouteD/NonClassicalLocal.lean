@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsR2
 public import CFSG.ClassicalInvolution.RouteD.TypeELocal
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -45,12 +46,6 @@ theorem centralizingMembers_pair_eq_inter {Ω : Set (Subgroup G)} (x z : G) :
   · rintro ⟨hx, hz⟩
     exact ⟨hx, hz.2⟩
 
-theorem le_centralizer_of_commutes {K N : Subgroup G} (h : Commutes N K) {z : G} (hz : z ∈ K) :
-    N ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact h n hn z hz
-
 section Components
 
 variable [Finite G] {Ω : Set (Subgroup G)} {x : G}
@@ -63,7 +58,7 @@ variable [Finite G] {Ω : Set (Subgroup G)} {x : G}
 
 omit [Finite G] in
 theorem NCEdge.symm {A B : Subgroup G} (h : NCEdge Ω x A B) : NCEdge Ω x B A :=
-  ⟨h.2.1, h.1, fun hc => h.2.2 (Gaps.commutes_symm hc)⟩
+  ⟨h.2.1, h.1, fun hc => h.2.2 (Commutes.symm hc)⟩
 
 omit [Finite G] in
 theorem Linked.single {A B : Subgroup G} (h : NCEdge Ω x A B) : Linked Ω x A B :=
@@ -112,7 +107,7 @@ theorem card_eq_one_of_linked (hΩ : InClass p f Ω) (hex : ExactMembers Ω)
     have hNj : locImg Ω x N ≤ (D.hom j).range := hNR ▸ Subgroup.map_le_range _ _
     have hcomm : Commutes N K := commutes_of_ne_comp hΩ hP1 D hj ⟨hN, hNj⟩ ⟨hK, hi₀⟩
     have hvis : N ∈ centralizingMembers Ω {x, z} :=
-      mem_centralizingMembers_pair.mpr ⟨hN, le_centralizer_of_commutes hcomm hz⟩
+      mem_centralizingMembers_pair.mpr ⟨hN, Q3.Q3W.le_centralizer_of_commutes3 hcomm hz⟩
     have hNi : locImg Ω x N ≤ (D.hom i₀).range := (hlink N hvis).le_range hΩ hP1 D hi₀
     exact hj (eq_of_locImg_le_range hΩ hex D hN hNj hNi)
   have hsub : Subsingleton (Fin D.card) := ⟨fun a b => (hall a).trans (hall b).symm⟩
@@ -157,11 +152,6 @@ theorem visible_iff_corr (hΩ : InClass p f Ω) (hP1 : LocalOddCentral Ω {x})
   rw [mem_centralizingMembers_pair]
   exact ⟨fun h => (corr_le_centralizer_iff hΩ hP1 hperf hN _ k hk).mp h.2,
     fun h => ⟨hN.1, (corr_le_centralizer_iff hΩ hP1 hperf hN _ k hk).mpr h⟩⟩
-
-theorem oddCoverSL3 (hq : 5 ≤ p ^ f) : OddCoverSL3 (GaloisField p f) := by
-  have hf : f ≠ 0 := by rintro rfl; simp at hq
-  exact CFSG.ClassicalInvolution.ModelFacts.OddCover.noCover_odd_sl3.{0}
-    (GaloisField.card p f hf) hq
 
 theorem linearBlockStandardPair_of_corr (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω)
     (hP1 : LocalOddCentral Ω {x}) {D : LieSystemData p f (locQuot Ω x) (locFamily Ω x)}

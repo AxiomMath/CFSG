@@ -111,7 +111,7 @@ theorem exists_doubleCover_altEmb (hn : 8 ≤ n) (hm : 5 ≤ m) (C : CoverSetup 
       have e₂ : b = l₂ * (l₂⁻¹ * b) := by group
       have : ⁅a, b⁆ = ⁅l₁, l₂⁆ := by
         rw [e₁, e₂]
-        exact (CFSG.SectionRank.commutatorElement_mul_mem_center l₁ l₂ hc₁ hc₂).trans (by
+        exact (comm_mul_central l₁ l₂ hc₁ hc₂).trans (by
           simp)
       rw [this]
       exact Subgroup.commutator_mem_commutator hl₁ hl₂

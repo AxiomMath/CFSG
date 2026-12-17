@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote81L6.Normalizer.Lemma8
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -74,34 +76,11 @@ theorem commV_of_inverted [Finite V] (hV : ∀ v : V, v * v = 1) {t : MulAut V} 
     · exact h
   exact ⟨hcard, hb, hfix, hmem, ⟨hxb, hxxb, hxxb', hxb1, hxxb1⟩, ht1', ht2'⟩
 
-theorem exists_zpow_mul_zpow_of_mem_sup {X : Type*} [Group X] {x₀ x₁ : X}
-    (hc : x₀ * x₁ = x₁ * x₀) {o : X} (ho : o ∈ Subgroup.zpowers x₀ ⊔ Subgroup.zpowers x₁) :
-    ∃ a b : ℤ, o = x₀ ^ a * x₁ ^ b := by
-  have hcomm : Commute x₀ x₁ := hc
-  let P : Subgroup X :=
-    { carrier := {g | ∃ a b : ℤ, g = x₀ ^ a * x₁ ^ b}
-      one_mem' := ⟨0, 0, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, b, rfl⟩ ⟨c, d, rfl⟩
-        refine ⟨a + c, b + d, ?_⟩
-        rw [zpow_add, zpow_add]
-        calc x₀ ^ a * x₁ ^ b * (x₀ ^ c * x₁ ^ d) = x₀ ^ a * (x₁ ^ b * x₀ ^ c) * x₁ ^ d := by group
-          _ = x₀ ^ a * (x₀ ^ c * x₁ ^ b) * x₁ ^ d := by rw [(hcomm.zpow_zpow c b).eq]
-          _ = x₀ ^ a * x₀ ^ c * (x₁ ^ b * x₁ ^ d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, b, rfl⟩
-        refine ⟨-a, -b, ?_⟩
-        rw [mul_inv_rev, zpow_neg, zpow_neg]
-        exact ((hcomm.zpow_zpow a b).inv_inv).eq.symm }
-  have hle : Subgroup.zpowers x₀ ⊔ Subgroup.zpowers x₁ ≤ P :=
-    sup_le (Subgroup.zpowers_le.mpr ⟨1, 0, by simp⟩) (Subgroup.zpowers_le.mpr ⟨0, 1, by simp⟩)
-  exact hle ho
-
 theorem mem_zpowers_of_inverted_of_mem_sup {X : Type*} [Group X] {x y d : X}
     (hc : x * y = y * x) (hy3 : y ^ 3 = 1) (hdx : d * x * d⁻¹ = x⁻¹) (hdy : y * d = d * y)
     {o : X} (ho : o ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y) (hinv : d * o * d⁻¹ = o⁻¹) :
     o ∈ Subgroup.zpowers x := by
-  obtain ⟨a, b, rfl⟩ := exists_zpow_mul_zpow_of_mem_sup hc ho
+  obtain ⟨a, b, rfl⟩ := mem_sup_zpowers_of_commute hc ho
   have hcomm : Commute x y := hc
   have hdy' : d * y * d⁻¹ = y := by rw [← hdy]; group
   have hconj : ∀ (z : X) (j : ℤ), d * z ^ j * d⁻¹ = (d * z * d⁻¹) ^ j := fun z j => by
@@ -214,12 +193,6 @@ theorem comm_inf_comm (h : Lemma11Hyp ρ d₀ d₁ x₀ x₁ τ b₀ b₁) :
     mem_fixV_zpowers_iff_apply.mpr (h.fix_comm₁ u hu₁)
   have : u ∈ commV (Subgroup.zpowers (ρ x₀)) ⊓ fixV (Subgroup.zpowers (ρ x₀)) := ⟨hu₀, hfix⟩
   rwa [commV_zpowers_inf_eq h.sq_eq_one h.pow_three₀] at this
-
-omit [Finite V] in
-private theorem card_sup_of_inf {U W : Subgroup V} (hUW : U ⊓ W = ⊥) :
-    Nat.card (U ⊔ W : Subgroup V) = Nat.card U * Nat.card W :=
-  CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer U W
-    (by rw [CommGroup.normalizer_eq_top]; exact le_top) (disjoint_iff.mpr hUW)
 
 omit [Finite X] in
 private theorem fix_decomp (h : Lemma11Hyp ρ d₀ d₁ x₀ x₁ τ b₀ b₁) :

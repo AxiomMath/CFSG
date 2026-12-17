@@ -217,7 +217,7 @@ theorem IsPair.not_mem_normalizer_of_fixSub_eq_bot {G V : Type} [Group G] [Finit
     rw [hFn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have : IsSimpleGroup SL(2, F) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   obtain ⟨e₂'⟩ := hP.nonempty_mulEquiv
   let e₂ : ↥L₂ ≃* SL(2, F) := e₂'.trans e
@@ -228,14 +228,14 @@ theorem IsPair.not_mem_normalizer_of_fixSub_eq_bot {G V : Type} [Group G] [Finit
   have hfix : fixSub ρ L ⊓ fixSub ρ L₂ = ⊥ := by rw [hB, inf_bot_eq]
   have hρt : ρ t ≠ 1 := fun h => ht1 (hρ (h.trans (map_one ρ).symm))
   obtain ⟨M, hM, -⟩ := exists_isMinInv_moved hirr hP.sup_normal hρt
-  have hML : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L M := fun l hl => hM.1 l (mem_sup_left hl)
-  have hML₂ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L₂ M := fun l hl => hM.1 l (mem_sup_right hl)
+  have hML : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L M := fun l hl => hM.1 l (Subgroup.mem_sup_left hl)
+  have hML₂ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L₂ M := fun l hl => hM.1 l (Subgroup.mem_sup_right hl)
   have hMt : ∀ m ∈ M, ρ t m ∈ M := fun m hm =>
     hP.apply_mem_of_isMinInv e (by omega) hFn hfix hM ht htd hm
   have hMH : IsMinInv ρ (L ⊔ L₂ ⊔ zpowers t) M :=
     ⟨fun h hh m hm => invariant_of_incL_tElt (L ⊔ L₂) t ht
         (ρ.comp (L ⊔ L₂ ⊔ zpowers t).subtype) M (fun l u hu => hM.1 l l.2 u hu) hMt ⟨h, hh⟩ m hm,
-      hM.2.1, fun D hDM hD hD0 => hM.2.2 D hDM (fun x hx => hD x (mem_sup_left hx)) hD0⟩
+      hM.2.1, fun D hDM hD hD0 => hM.2.2 D hDM (fun x hx => hD x (Subgroup.mem_sup_left hx)) hD0⟩
   let ι : ↥(rootSub F) →* G := L₂.subtype.comp (e₂.symm.toMonoidHom.comp (rootSub F).subtype)
   have hιL : ∀ u, ∀ l ∈ L, l * ι u = ι u * l := fun u l hl => hP.commute hl (e₂.symm u).2
   have hιM : ∀ u, ∀ m ∈ M, ρ (ι u) m ∈ M := fun u => hML₂ _ (e₂.symm u).2
@@ -254,7 +254,7 @@ theorem IsPair.not_mem_normalizer_of_fixSub_eq_bot {G V : Type} [Group G] [Finit
   rcases nat_or_orth_or_eight_or_split_sub ρ (H := L ⊔ L₂ ⊔ zpowers t)
       (le_sup_left.trans le_sup_left)
       (sup_le (sup_le Subgroup.le_normalizer hP.symm.le_normalizer) (zpowers_le.mpr htN)) hMH hML
-      (exists_moved_of_fixSub_eq_bot hBL hM.2.1) e hn hF (mem_sup_right (mem_zpowers t)) ht hl₀
+      (exists_moved_of_fixSub_eq_bot hBL hM.2.1) e hn hF (Subgroup.mem_sup_right (mem_zpowers t)) ht hl₀
       htd with
     ⟨hirrM, -⟩ | ⟨s, hs, hsF, hall, U, C, hU, hC, hUC, hinf, hU0, hC0⟩
   · obtain ⟨u₀, hu₀⟩ := exists_ne (1 : ↥(rootSub F))

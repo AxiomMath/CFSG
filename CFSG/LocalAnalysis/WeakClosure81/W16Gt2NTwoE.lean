@@ -13,24 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem imgTil_mono' {V₀ V A B : Subgroup G} (hV : IsElemAbelian 2 V) (h : A ≤ B) :
-    imgTil V₀ V hV A ≤ imgTil V₀ V hV B := by
-  unfold imgTil
-  exact Subgroup.map_mono fun x hx => h hx
-
-omit [Finite G] in
-private theorem imgTil_sup_V₀' {V₀ V N : Subgroup G} (hV : IsElemAbelian 2 V) (hN : N ≤ V)
-    (hV₀ : V₀ ≤ V) : imgTil V₀ V hV (N ⊔ V₀) = imgTil V₀ V hV N := by
-  have h1 : intSub V hV (N ⊔ V₀) = intSub V hV N ⊔ intSub V hV V₀ :=
-    Subgroup.subgroupOf_sup hN hV₀
-  have h2 : (intSub V hV V₀).map (mkTil V₀ V hV) = ⊥ := by
-    rw [Subgroup.map_eq_bot_iff]
-    intro x hx
-    exact (QuotientGroup.eq_one_iff (N := modNull V₀ V hV) x).2 hx
-  unfold imgTil
-  rw [h1, Subgroup.map_sup, h2, sup_bot_eq]
-
 theorem commutator_le_of_pairing {V W N₁ N₂ D : Subgroup G} {y : G}
     (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a)
     (_hN₁ : N₁ ≤ V) (hN₂ : N₂ ≤ W) (hD : D ≤ V ⊓ W) (hVW : ⁅V, W⁆ ≤ V ⊓ W)
@@ -264,7 +246,7 @@ theorem not_comm_le_sup_of_pGroup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fif
       (c.cex.hyp.h6.le.trans (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm1))
   have hnorm : V₀ ≤ Subgroup.normalizer (conjSubgroup V₀ h : Set G) :=
     ((Subgroup.le_centralizer_iff).1 hcommB).trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨w, hwW, hwnotC⟩ := IsConcreteLE.not_le_iff_exists.1 hWnotC
+  obtain ⟨w, hwW, hwnotC⟩ := not_le_iff_exists_mem_notMem.1 hWnotC
   have hwM : w ∈ M := hWleM hwW
   have hwst : w ∈ stabTil V₀ V := le_stabTil hMnormV hMnormV₀ hwM
   have hzpw : Subgroup.zpowers w ≤ conjSubgroup V h := Subgroup.zpowers_le.2 hwW
@@ -296,11 +278,11 @@ theorem not_comm_le_sup_of_pGroup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fif
     rw [commV_zpowers_actTil_eq_imgTil_commutator hV hwst]
     have himg : imgTil V₀ V hV ⁅V, Subgroup.zpowers w⁆ ≤
         imgTil V₀ V hV (conjSubgroup V₀ h ⊓ V) := by
-      have hstep := imgTil_mono' (V₀ := V₀) hV hcomm_le
+      have hstep := UniquenessCase.PartTwo.c8_imgTil_mono (V₀ := V₀) hV hcomm_le
       have hsup : imgTil V₀ V hV (V₀ ⊔ (V ⊓ conjSubgroup V₀ h)) =
           imgTil V₀ V hV (conjSubgroup V₀ h ⊓ V) := by
         rw [sup_comm, inf_comm]
-        exact imgTil_sup_V₀' (V₀ := V₀) hV inf_le_right c.cex.hyp.h6.le
+        exact imgTil_sup_V₀ (V₀ := V₀) hV inf_le_right c.cex.hyp.h6.le
       rwa [hsup] at hstep
     calc rk ↥(imgTil V₀ V hV ⁅V, Subgroup.zpowers w⁆)
         ≤ rk ↥(imgTil V₀ V hV (conjSubgroup V₀ h ⊓ V)) := rk_mono himg
@@ -375,7 +357,7 @@ theorem false_of_fixedPointFree (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifte
       exact hyH1 _ hx2
     have heq : conjSubgroup (U ⊔ V₀) y⁻¹ = U ⊔ V₀ :=
       Subgroup.eq_of_le_of_card_ge hle
-        (le_of_eq (E3.card_conjSubgroup (U ⊔ V₀) y⁻¹).symm)
+        (le_of_eq (S153E.card_conjSubgroup153 (U ⊔ V₀) y⁻¹).symm)
     have hyinv : y⁻¹ ∈ normalizer ((U ⊔ V₀ : Subgroup G) : Set G) :=
       conjSubgroup_eq_iff_mem_normalizer.1 heq
     simpa using (normalizer ((U ⊔ V₀ : Subgroup G) : Set G)).inv_mem hyinv
@@ -441,8 +423,8 @@ theorem false_of_fixedPointFree (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifte
   have hpair := commutator_le_of_pairing (V := V) (W := conjSubgroup V h) (N₁ := U ⊔ V₀)
     (N₂ := conjSubgroup (U ⊔ V₀) h)
     (D := (V ⊓ conjSubgroup V₀ h) ⊔ (conjSubgroup V h ⊓ V₀)) (y := y)
-    (fun a ha b hb => B2F.isElemAbelian_comm hV ha hb)
-    (fun a ha b hb => B2F.isElemAbelian_comm hW ha hb)
+    (fun a ha b hb => RankThreeTheoremC.parity_comm hV ha hb)
+    (fun a ha b hb => RankThreeTheoremC.parity_comm hW ha hb)
     hU'V (E3.conjSubgroup_mono_left h hU'V) hD hinf.2 hN₁W hVN₂ hyV hyW hyN₁ hyD htriv hfpf
   have hDsup : (V ⊓ conjSubgroup V₀ h) ⊔ (conjSubgroup V h ⊓ V₀) ≤
       V₀ ⊔ conjSubgroup V₀ h :=

@@ -140,7 +140,7 @@ theorem sup_c3_eq_top {m : ℕ} (hm : 2 ≤ m) (D : Subgroup (Perm (Fin (2 ^ m +
         have h2 : c3 a b p p = p := this
         rw [hcp] at h2
         exact h2)
-    · obtain ⟨b₀, hb₀B, hb₀S⟩ := IsConcreteLE.exists_of_lt hB
+    · obtain ⟨b₀, hb₀B, hb₀S⟩ := exists_mem_notMem_of_lt hB
       have hb₀p : (b₀ : Perm (Fin (2 ^ m + 1))) p ≠ p := by
         intro h
         exact hb₀S (by rw [MulAction.mem_stabilizer_iff]; exact h)

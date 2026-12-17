@@ -135,7 +135,7 @@ theorem i2326sRho_isElemAbelian {K E : Subgroup X} (hN : E ≤ Subgroup.normaliz
     show (a : MulAut ↥K) * b = b * a
     rw [← ha, ← hb, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (elemAbelian_comm hE a'.2 b'.2)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hE a'.2 b'.2)
   · obtain ⟨x', rfl⟩ := hx
     rw [← map_pow]
     have : x' ^ 3 = 1 := Subtype.ext (hE.2 x' x'.2)
@@ -171,7 +171,7 @@ theorem i2326s_sc_L3 (hA : BGLFieldPairGeneration) (hP : AutL3ElemStructure)
   have hcomm : ρ b * ρ x = ρ x * ρ b := by
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (elemAbelian_comm hE b.2 x.2)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hE b.2 x.2)
   have hBGL := hA ↥K hq hT (ρ b) (ρ x) hbF hb1 hb3 hxD hx1 hx3 hcomm
   have hbx1 : ρ b * ρ x ≠ 1 := by
     intro h

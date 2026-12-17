@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovGen
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverData
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,25 +66,6 @@ theorem mem_or_mul_mem_of_mem_sup {G : Type*} [Group G] {t : G} {A : Subgroup G}
     exact Or.inr (by rw [ht2]; exact A.one_mem)
   exact hle hx
 
-theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {t a v : G}
-    (ha : Commute t a) (hv : Commute t v) : ⁅t * a, v⁆ = ⁅a, v⁆ := by
-  have hc : Commute t (a * v * a⁻¹) := (ha.mul_right hv).mul_right ha.inv_right
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc t * a * v * (a⁻¹ * t⁻¹) * v⁻¹ = t * (a * v * a⁻¹) * t⁻¹ * v⁻¹ := by group
-    _ = (a * v * a⁻¹) * t * t⁻¹ * v⁻¹ := by rw [hc.eq]
-    _ = a * v * a⁻¹ * v⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {t u b : G}
-    (hu : Commute t u) (hb : Commute t b) : ⁅u, t * b⁆ = ⁅u, b⁆ := by
-  have hc : Commute t (u * b * u⁻¹ * b⁻¹) :=
-    (((hu.mul_right hb).mul_right hu.inv_right).mul_right hb.inv_right)
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc u * (t * b) * u⁻¹ * (b⁻¹ * t⁻¹) = (u * t) * b * u⁻¹ * b⁻¹ * t⁻¹ := by group
-    _ = (t * u) * b * u⁻¹ * b⁻¹ * t⁻¹ := by rw [hu.eq]
-    _ = t * (u * b * u⁻¹ * b⁻¹) * t⁻¹ := by group
-    _ = (u * b * u⁻¹ * b⁻¹) * t * t⁻¹ := by rw [hc.eq]
-    _ = u * b * u⁻¹ * b⁻¹ := by group
-
 theorem le_of_isPerfect_of_le_sup {G : Type*} [Group G] {t : G} {A P : Subgroup G}
     (ht2 : t * t = 1) (htA : ∀ a ∈ A, a * t = t * a) (hP : ⁅P, P⁆ = P)
     (hPA : P ≤ zpowers t ⊔ A) : P ≤ A := by
@@ -107,11 +90,11 @@ theorem le_of_isPerfect_of_le_sup {G : Type*} [Group G] {t : G} {A P : Subgroup 
   have h1 : ⁅x, y⁆ = ⁅a, y⁆ := by
     rcases hxa with rfl | rfl
     · rfl
-    · exact commutatorElement_mul_left_of_commute (hct a ha) (hcx y hy)
+    · exact commutatorElement_mul_left (hct a ha) (hcx y hy)
   have h2 : ⁅a, y⁆ = ⁅a, b⁆ := by
     rcases hyb with rfl | rfl
     · rfl
-    · exact commutatorElement_mul_right_of_commute (hct a ha) (hct b hb)
+    · exact commutatorElement_mul_right (hct a ha) (hct b hb)
   rw [h1, h2, commutatorElement_def]
   exact A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
 
@@ -178,10 +161,6 @@ theorem false_of_outer {L : Type} [Group L] [Finite L] (hLq : Assembly.IsQuasisi
   rw [Cov.coe_eL]
   exact ⟨t, htL, rfl⟩
 
-theorem le_of_isSubnormal {G : Type*} [Group G] {H K : Subgroup G}
-    (h : Assembly.IsSubnormal H K) : H ≤ K :=
-  h.le
-
 theorem mem_of_isSubnormal_of_coprime {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
     (h : Assembly.IsSubnormal H K) {p : ℕ} (hp : p.Coprime (H.relIndex K)) {g : G}
     (hgK : g ∈ K) (hg : g ^ p = 1) : g ∈ H := by
@@ -190,7 +169,7 @@ theorem mem_of_isSubnormal_of_coprime {G : Type*} [Group G] [Finite G] {H K : Su
   | refl => exact fun _ hgK => hgK
   | @step H M K hHM hn hMK ih =>
     intro hp hgK
-    have hMK' := le_of_isSubnormal hMK
+    have hMK' := Assembly.IsSubnormal.le hMK
     rw [← Subgroup.relIndex_mul_relIndex H M K hHM hMK'] at hp
     have hgM : g ∈ M := ih (Nat.Coprime.coprime_dvd_right (dvd_mul_left _ _) hp) hgK
     have hp' : p.Coprime (H.relIndex M) := Nat.Coprime.coprime_dvd_right (dvd_mul_right _ _) hp
@@ -283,7 +262,7 @@ theorem eq_one_or_eq_of_sl2 {L Lt : Type*} [Group L] [Finite L] [Group Lt] (f : 
       have hodd := hN x h
       rw [orderOf_eq_prime (by rw [sq]; exact hx) hx1] at hodd
       exact absurd hodd (by decide)
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
     · rw [← map_pow, ← QuotientGroup.mk_pow, sq, hx, QuotientGroup.mk_one, map_one]
     · intro h
       exact hxN (e.injective (by rw [h, map_one]))

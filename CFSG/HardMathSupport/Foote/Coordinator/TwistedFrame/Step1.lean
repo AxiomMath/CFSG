@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Hyp
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.GroupTheory
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem exists_conj_not_le {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic X
   have hX₁H : X₁ ≤ H := le_sup_left.trans hXH
   have hX₂H : X₂ ≤ H := le_sup_right.trans hXH
   refine Detect.normalizes_of_forall_conj_le H (adjointGroup τ K) X₁ X₂ T hHG hX₁H hX₂H hb.comm
-    (Detect.perfect_subgroup_commutator X₁ hq.1.1) hq.2 hTcomm hTN hTcent ?_
+    (comm_eq_self_of_isPerfect X₁ hq.1.1) hq.2 hTcomm hTN hTcent ?_
   intro h hh
   rw [conjSub_gen X₁ hb.gen h]
   refine iSup_le fun x => iSup_le fun hx => ?_

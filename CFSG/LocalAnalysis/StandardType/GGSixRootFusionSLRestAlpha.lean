@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSLRest
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizerOTwo
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSLCent
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionAlpha
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_le_of_isotropic {W : AddSubgroup ((Fin 4 → F) × (Fin 4 → F))}
   set B := Matrix.toBilin' (1 : Matrix (Fin 4) (Fin 4) F) with hBdef
   have hB : B.Nondegenerate := by
     rw [hBdef, Matrix.nondegenerate_toBilin'_iff]
-    exact Matrix.nondegenerate_of_det_ne_zero (by simp)
+    exact Matrix.Nondegenerate.of_det_ne_zero (by simp)
   have hBapp : ∀ a b, B a b = a ⬝ᵥ b := fun a b => by simp [hBdef, Matrix.toBilin'_apply']
   set fstW : W →+ (Fin 4 → F) := (AddMonoidHom.fst _ _).comp W.subtype with hfst
   set U : Submodule F (Fin 4 → F) := Submodule.span F (fstW.range : Set (Fin 4 → F)) with hU
@@ -74,15 +75,6 @@ theorem card_le_of_isotropic {W : AddSubgroup ((Fin 4 → F) × (Fin 4 → F))}
 end Isotropic
 
 section Transfer
-
-theorem odd_card_of_forall_sq_eq_one {Y : Type*} [Group Y] [Finite Y]
-    (h : ∀ y : Y, y ^ 2 = 1 → y = 1) : Odd (Nat.card Y) := by
-  by_contra hodd
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hodd
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := Y) 2 hodd
-  have h1 : y = 1 := h y (by rw [← hy]; exact pow_orderOf_eq_one y)
-  rw [h1, orderOf_one] at hy
-  exact absurd hy (by norm_num)
 
 theorem ordProj_two_card_eq_one {Y : Type*} [Group Y] [Finite Y]
     (h : ∀ y : Y, y ^ 2 = 1 → y = 1) : ordProj[2] (Nat.card Y) = 1 := by
@@ -633,7 +625,7 @@ theorem det_u_of_mem_center {z : SpecialLinearGroup (Fin (5 + 1)) F}
   rw [← hrz, Matrix.scalar_apply, submatrix_diagonal _ _ placeThree.u_injective, det_diagonal]
   simp only [Function.comp_apply, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have h2 : (r ^ 3) ^ 2 ^ 1 = 1 ^ 2 ^ 1 := by rw [← pow_mul]; simpa using hr
-  exact InvPlacement.eq_of_pow_two_pow_eq h2
+  exact SeitzReduction.LinearPilot.eq_of_pow_two_pow_eq_of_charTwo h2
 
 omit [Finite F] in
 theorem ggCentOTwoPrime_three_le_map_core
@@ -654,7 +646,7 @@ theorem ggCentOTwoPrime_three_le_map_core
     have h1 : (placeThree.detU F ⟨g, hgP⟩) ^ 2 ^ k = 1 ^ 2 ^ k := by
       rw [← map_pow, one_pow]
       exact det_u_of_mem_center hgk
-    exact InvPlacement.eq_of_pow_two_pow_eq h1
+    exact SeitzReduction.LinearPilot.eq_of_pow_two_pow_eq_of_charTwo h1
   exact ⟨g, placeThree.mem_core_of_det hgC hdet (det_free_placeThree g), rfl⟩
 
 omit [Finite F] in
@@ -679,7 +671,7 @@ theorem map_core_le_ggCentOTwoPrime_three :
       rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
       refine hgen _ (placeThree.leviOne_le_centralizer ⟨_, rfl⟩) 1 ?_
       rw [pow_one, sq, ← map_mul, Matrix.TransvectionStruct.toSpecialLinearGroup_def,
-        InvPlacement.transvection_mul_self, map_one]
+        HypSixTypeA.transvection_mul_self, map_one]
     exact Subgroup.map_le_iff_le_comap.mpr hL
   · rintro _ ⟨A, hA, rfl⟩
     rw [eq_one_of_mem_blockSpecialLinear_free hA, map_one]
@@ -827,7 +819,7 @@ omit [Finite F] [CharP F 2] in
 theorem ordProj_two_card_of_isPGroup {Y : Type*} [Group Y] [Finite Y] (hY : IsPGroup 2 Y) :
     ordProj[2] (Nat.card Y) = Nat.card Y := by
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hY
-  rw [hk, Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [hk, Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     smul_eq_mul, mul_one]
 
 omit [CharP F 2] in

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoPOmegaMinusRo
 import all CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEOmegaFourMinusPOmegaMinus
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPOmegaMinus
 import all CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpFPOmegaMinusFE
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -60,15 +61,15 @@ theorem omegaFourMinus_false_minus {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ 
   have hprim := feomegm_isPrimIdemIn n hirr hn S hSU hS hodd hε hdeg
   have hdeg1 := feomegm_blockDegree_eq_one n hirr hn S hSU hS hodd hε hdeg hprim
   have htriv := feomegm_block_trivial n hirr hn S hSU hS hodd hε hdeg hprim hdeg1
-  have hcomm := feomegm_blockGroup_commutator n hirr hn S hSU hS hodd hε htriv hm4.1 hm4.2
+  have hcomm := ClassicalPosition.feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv hm4.1 hm4.2
   have hJeq := feomegm_component_eq n hirr S hJe hcomm
   have hO : CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsOmegaMinus
       (↥L' ⧸ Subgroup.center ↥L') 4 f :=
     feomegm_isOmegaMinus n hirr hn f hc S hJe hcomm hJeq
   have hL2 : CFSG.LocalAnalysis.UniquenessCase.UC22.IsL2
       (↥L' ⧸ Subgroup.center ↥L') (2 * f) :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four hf hO
-  obtain ⟨ξ⟩ := feomegm_quotientCenter ψ hψ hJe.2.2.1
+    LocalAnalysis.UniquenessCase.UC22.KOB.isL2_of_isOmegaMinus_four hf hO
+  obtain ⟨ξ⟩ := ClassicalPosition.fepome_quotientCenter ψ hψ hJe.2.2.1
   have h := fieldTwo_typeDet hl hn1 hne hM (t := .PSL) (m := 2) (f := 2 * f) (Or.inl rfl)
     (CFSG.Blueprint.LieModel.of_mulEquiv ξ
       (show CFSG.Blueprint.LieModel (↥L' ⧸ Subgroup.center ↥L') .PSL 2 2 (2 * f) from hL2))
@@ -163,7 +164,7 @@ theorem dualPair_one_false_minus {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
     exists_blockModel_dualPair_POmegaMinus_explicit n f hf {s} hSU hS hodd he hn hpair hdeg hJe
   exact false_of_dualPair_model hf
     (Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 f) (minusCoeffs_irr 2 f))
-    ψ hψ hl hn1 hne (FieldTwoPSp.not_isSolvable_of_isComponentOf hJe) hM ι hcent hrange s hsU he
+    ψ hψ hl hn1 hne (ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe) hM ι hcent hrange s hsU he
     hpair hdeg
 
 theorem selfDual_one_minus {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f) (hn : 4 ≤ n)
@@ -203,7 +204,7 @@ theorem selfDual_one_minus {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f) (hn :
   obtain ⟨t', m, ι, β₀, hcase, hlong, hcent, hrange, a₁, a₂, b₁, b₂, hQ, h₁, h₂, h₀, hX, hX'⟩ :=
     exists_blockModel_selfDual_POmegaMinus_explicit n f hf S hSU hS hodd he hn hadj hdeg hnm hJe
   exact siegelBlock_of_selfDual_model hf ψ hψ hl hn1 hne
-    (FieldTwoPSp.not_isSolvable_of_isComponentOf hJe) hM ι
+    (ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe) hM ι
     (hcase.imp (fun h => ⟨h.1, h.2.1⟩) (fun h => ⟨h.1, h.2.1⟩)) hlong hcent hrange hQ h₁ h₂ h₀ hX hX'
 
 theorem selfDual_two_minus {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f) (hn : 4 ≤ n)

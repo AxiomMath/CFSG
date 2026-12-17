@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusNat
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -13,11 +14,6 @@ open scoped Matrix
 section Helpers
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {k : Type} [Field k] [CharP k 2]
-
-omit [Finite F] in
-theorem c2slomqns_neg_eq {ι : Type*} (v : ι → F) : -v = v := by
-  ext a
-  exact CharTwo.neg_eq (v a)
 
 omit [Finite F] [CharP F 2] [CharP k 2] in
 theorem c2slomqns_phi_single {n : ℕ} (φ : F →+* k) (b : Fin n ⊕ Fin n) :
@@ -32,7 +28,7 @@ noncomputable def c2slomqns_mat {n : ℕ} (φ : F →+* k) (g : spinGroup (quadP
 omit [Finite F] [CharP F 2] [CharP k 2] in
 theorem c2slomqns_mat_mulVec {n : ℕ} (φ : F →+* k) (g : spinGroup (quadPlus n F))
     (x : Fin n ⊕ Fin n → k) : c2slomqns_mat φ g *ᵥ x = (omPlusNatRep n φ) g x := by
-  simp [c2slomqns_mat, omPlusNatRep, Matrix.toLin'_apply]
+  simp [c2slomqns_mat, omPlusNatRep, Matrix.toLin'_apply']
 
 omit [Finite F] [CharP F 2] [CharP k 2] in
 theorem c2slomqns_mapVec {n : ℕ} (φ : F →+* k)
@@ -42,7 +38,7 @@ theorem c2slomqns_mapVec {n : ℕ} (φ : F →+* k)
   rw [show (omPlusNatRep n φ) g (fun a => φ (v a)) =
       (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map φ
         *ᵥ (fun a => φ (v a)) by
-    simp [omPlusNatRep, Matrix.toLin'_apply]]
+    simp [omPlusNatRep, Matrix.toLin'_apply']]
   ext i
   rw [show spinAction (quadPlus n F) g v =
       (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ v from

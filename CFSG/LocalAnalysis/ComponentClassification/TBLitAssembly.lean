@@ -81,7 +81,7 @@ theorem thompson_burgoyne_of_exclusions
   · obtain ⟨p, f, hp, hp2, hm⟩ := hChev X hnonab hK hz hU x y L _ hC hodd
     have hc := hCov X hnonab hK hz hU x y L _ hC (.inr ⟨p, f, hp, hp2, hm⟩)
     obtain ⟨hf, h5⟩ := lieModel_psl_two_params hm hp2
-    exact .inr (.inl (.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv
+    exact .inr (.inl (.inr ⟨p, f, hp, hp2, hf, h5, LieModel.of_mulEquiv
       (coreQuotientEquiv_of_center_eq_bot L hc).symm hm⟩))
   · have hc := hCov X hnonab hK hz hU x y L _ hC (.inl hA)
     obtain ⟨n, hn, h7, ⟨e⟩⟩ := hA

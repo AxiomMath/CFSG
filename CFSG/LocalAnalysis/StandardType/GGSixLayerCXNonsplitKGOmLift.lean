@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmSide
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,7 +38,7 @@ theorem exists_component_of_fix (hQ : (polarBilin Q).Nondegenerate) {a b : V ≃
   have : Fintype (Subgroup.zpowers b) := Fintype.ofFinite _
   have hB : (Fintype.card (Subgroup.zpowers b) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hbp))
   have hAO : Subgroup.zpowers a ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.zpowers_le.mpr haO
@@ -85,7 +87,7 @@ theorem exists_component_of_fix (hQ : (polarBilin Q).Nondegenerate) {a b : V ≃
     rw [LinearMap.mem_ker] at hv ⊢
     rw [← havg v, hv, map_zero]
   have hTN : T.map (extFix hA) ≤ fixPart hB Q :=
-    (Subgroup.map_mono (ggSubnormal_le hTs)).trans
+    (Subgroup.map_mono (Assembly.IsSubnormal.le hTs)).trans
       (fixPart_le_fixPart hA hQ hAO hB hBO hfree_le)
   have hTq' : CFSG.IsQuasisimple (T.map (extFix hA)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (T.equivMapOfInjective _ (extFix_injective hA)) hTq
@@ -103,13 +105,13 @@ theorem exists_component_of_fix (hQ : (polarBilin Q).Nondegenerate) {a b : V ≃
         (fixPart_le_fixPart hB hQ hBO hA hAO hfree_ge)
     refine ⟨T.map (extFix hA), le_rfl, hTq', hTN.trans (fixPart_le hB hBO), ?_,
       ⟨1, one_mem _, fun l hl => ?_⟩, ?_⟩
-    · refine ggSubnormal_trans (ggSubnormal_map (extFix hA) hTs) ?_
+    · refine Assembly.IsSubnormal.trans (ggSubnormal_map (extFix hA) hTs) ?_
       show CFSG.Assembly.IsSubnormal (fixPart hA Q) _
       rw [hNeq]
       exact ggSubnormal_of_normal (fixPart_le hB hBO) fun u hu s hs =>
         conj_mem_fixPart hB hBO hu hs
     · have hla : l ∈ Subgroup.centralizer (Subgroup.zpowers a : Set (V ≃ₗ[K] V)) :=
-        (fixPart_le hA hAO ((Subgroup.map_mono (ggSubnormal_le hTs)) hl)).1
+        (fixPart_le hA hAO ((Subgroup.map_mono (Assembly.IsSubnormal.le hTs)) hl)).1
       have h1 : a * l = l * a := Subgroup.mem_centralizer_iff.mp hla a (Subgroup.mem_zpowers a)
       calc a⁻¹ * l * a = a⁻¹ * (a * l) := by rw [mul_assoc, ← h1]
         _ = 1⁻¹ * l * 1 := by group
@@ -139,17 +141,17 @@ theorem exists_component_of_fix (hQ : (polarBilin Q).Nondegenerate) {a b : V ≃
     set O₀ := TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (fixSp (Subgroup.zpowers b)))
       with hO₀
     have hLN : (⁅O₀, O₀⁆).map (extFix hB) ≤ fixPart hB Q :=
-      Subgroup.map_mono (ggCommutator_self_le O₀)
+      Subgroup.map_mono (Subgroup.commutator_le_self O₀)
     refine ⟨(⁅O₀, O₀⁆).map (extFix hB), ?_, ?_, hLN.trans (fixPart_le hB hBO), ?_, ?_, ?_⟩
     · calc T.map (extFix hA) = ⁅T.map (extFix hA), T.map (extFix hA)⁆ :=
-            (ggCommutator_eq_of_isQuasisimple hTq').symm
+            (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq').symm
         _ ≤ ⁅fixPart hB Q, fixPart hB Q⁆ := Subgroup.commutator_mono hTN hTN
         _ = (⁅O₀, O₀⁆).map (extFix hB) := by rw [Subgroup.map_commutator]; rfl
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
         ((⁅O₀, O₀⁆).equivMapOfInjective _ (extFix_injective hB)) hqb
     · refine ggSubnormal_of_normal (hLN.trans (fixPart_le hB hBO)) fun u hu s hs => ?_
       exact conj_mem_map_extFix hB hBO
-        (fun u hu s hs => LayerPDiv.conj_mem_commutator_self O₀ hu hs) hu hs
+        (fun u hu s hs => layer_conj_mem O₀ hu hs) hu hs
     · obtain ⟨⟨a₀, a₁⟩, ha01, ha⟩ :
           a ∈ (O₀.prod (freeCent (Subgroup.zpowers b) Q)).map (split hB) := by
         rw [← centralizer_eq_map_split hB hBO]

@@ -63,7 +63,7 @@ theorem centralSubgroupCoefficientProjection_scalar {G : Type*} [Group G] [Finty
     MonoidAlgebra.single 1 scalar.val
   ext element
   rw [subgroupCoefficientProjection_coeff]
-  have hequal : (1 : G) = element.val ↔ (1 : subgroup) = element :=
+  have hequal : element.val = (1 : G) ↔ element = (1 : subgroup) :=
     ⟨fun hequal => Subtype.ext hequal, fun hequal => congrArg Subtype.val hequal⟩
   simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, hequal]
 

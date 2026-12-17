@@ -53,7 +53,7 @@ private lemma l48dA_P_apply_of_fix {K : Type*} [Field K] [CharP K 2] [Finite K] 
       _ = 0 := by rw [h2, zero_smul]
   rw [hvv, zero_add]
 
-private lemma l48dA_mem_fix_iff {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
+public lemma l48dA_mem_fix_iff {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
     (ρ : G →* (Module.End K V)ˣ) (z : G) (v : V) :
     v ∈ SmallRule.fixSpaceOf ρ (Subgroup.zpowers z) ↔

@@ -44,11 +44,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_19
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeActionNontrivialTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
-public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
 public import CFSG.Walter.J1.Inv
 
 public section
@@ -216,7 +214,7 @@ theorem card_K₂_factorization (h : Ch6Loc5 N.toT2N2.toT2N1 u) (hq₂ : N.q₂ 
     have h1' : 1 ≤ (3 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     generalize (3 ^ n) ^ 2 = X at h3 h1' ⊢
     omega
-  rw [h1, Nat.factorization_mul (by positivity) hm, Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul (by positivity) hm, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_pow Nat.prime_three]
   simp
 

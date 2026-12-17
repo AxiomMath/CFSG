@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.M12Check
 public import CFSG.Sporadic.Schreier.M12Pinned
 public import CFSG.Sporadic.Schreier.Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -24,10 +26,6 @@ theorem fam_m12_order :
   · rw [hsub, m12_eq]
   · rw [m12_eq, hcard]
 
-theorem m12_card : Nat.card NativeSporadic.M12 = 95040 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h⟩ := fam_m12_order
-  exact h
-
 theorem m12Certificate_originalSubgroup :
     m12Certificate.originalSubgroup = NativeSporadic.M12 := by
   rw [m12Certificate, certificate_originalSubgroup, m12_eq]
@@ -43,7 +41,7 @@ theorem at_m12_image_pair_count :
       Nat.card {p : NativeSporadic.M12 × NativeSporadic.M12 // orderOf p.1 = 2 ∧
         orderOf p.2 = 3 ∧ orderOf (p.1 * p.2) = 11 ∧
         orderOf (p.1 * p.2 * p.1⁻¹ * p.2⁻¹) = 6} = 380160 := by
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   obtain ⟨ha, hb, hab⟩ := m12_word_orders
   have ha' : orderOf m12gA = 2 := (ordTest_iff perm_faithful (rep_toTable (by norm_num) _)
     (by norm_num)).1 ha
@@ -70,7 +68,7 @@ theorem at_m12_schreier :
     Nat.card (Outer NativeSporadic.M12) ≤ 4 ∧ IsMulCommutative (Outer NativeSporadic.M12) ∧
       Group.IsSolvable (Outer NativeSporadic.M12) := by
   obtain ⟨ha, hb, hab, hc, -, -, hT⟩ := at_m12_image_pair_count
-  exact outer_schreier_of_counts fam_m12_simplicity.2.2 (closure_pair_eq_top m12_eq _ _) ha hb
-    hab hc (by norm_num) m12_card (by norm_num) hT (by norm_num) le_rfl
+  exact outer_schreier_of_counts fam_m12_simplicity.2.2 (closure_pair_top m12_eq _ _) ha hb
+    hab hc (by norm_num) CFSG.Sporadic.Mathieu.card_M12 (by norm_num) hT (by norm_num) le_rfl
 
 end CFSG.Sporadic.Schreier

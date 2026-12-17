@@ -6,6 +6,7 @@ import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
 import CFSG.GroupTheory.AutomorphismAction.CentralDeviation
 import CFSG.GroupTheory.ConjQuot
 import CFSG.LocalAnalysis.WeakClosure81.W15ElevenDichAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,16 +39,6 @@ theorem aut_pow_three_eq_one_of_trivial_mod_center {R : Type} [Group R] [Finite 
     simpa [hexp] using Monoid.pow_exponent_eq_one x
   exact CFSG.GroupTheory.AutomorphismAction.pow_eq_one_of_exponent_of_fixes_center hexp3 α
     hcenter hquot
-
-private theorem g211s_card_R {G : Type} [Group G] {R : Subgroup G}
-    (hR : IsExtraspecialExpP 3 1 ↥R) : Nat.card ↥R = 27 := by
-  have h := hR.1
-  norm_num at h
-  exact h
-
-private theorem g211s_isPGroup_R {G : Type} [Group G] {R : Subgroup G}
-    (hR : IsExtraspecialExpP 3 1 ↥R) : IsPGroup 3 ↥R :=
-  IsPGroup.of_card (n := 3) (by rw [g211s_card_R hR]; norm_num)
 
 private theorem g211s_card_ker {G : Type} [Group G] {X : Subgroup G}
     {φ : Bar2 X →* QuaternionGroup 2} (hK : IsExtraspecialExpP 3 1 ↥φ.ker) :
@@ -88,9 +79,9 @@ private theorem g211s_sylow {G : Type} [Group G] [Finite G] {X R : Subgroup G}
   obtain ⟨a, ha⟩ := g211s_card_X hφ hK
   have hrel : R.relIndex X = 2 ^ (a + 3) := by
     have h := Subgroup.relIndex_mul_card R X
-    rw [inf_eq_left.mpr hRX, g211s_card_R hR, ha] at h
+    rw [inf_eq_left.mpr hRX, covbarj2_card_q hR, ha] at h
     exact Nat.mul_right_cancel (by norm_num) h
-  refine CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hRX, g211s_isPGroup_R hR, ?_⟩
+  refine CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hRX, isPGroup_of_isExtraspecialExpP hR, ?_⟩
   rw [hrel]
   intro hdvd
   have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
@@ -120,19 +111,6 @@ private theorem g211s_solvable {G : Type} [Group G] [Finite G] {X : Subgroup G}
     @Group.IsNilpotent.to_isSolvable ↥U _ (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).isNilpotent
   exact @Group.isSolvable_of_subgroup_quotient (↥X) _ U _ hUsol hBarsol
 
-private theorem g211s_zof_eq {G : Type} [Group G] (R : Subgroup G) :
-    ZOf R = (Subgroup.center ↥R).map R.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxR, hxc⟩
-    exact Subgroup.mem_map.mpr ⟨⟨x, hxR⟩, Subgroup.mem_center_iff.mpr (fun y => by
-      apply Subtype.ext
-      exact Subgroup.mem_centralizer_iff.mp hxc y y.2), rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    exact Subgroup.mem_centralizer_iff.mpr (fun z hz =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩))
-
 private theorem g211s_zof_of_commutator {G : Type} [Group G] {R : Subgroup G}
     (hcomm : commutator ↥R = Subgroup.center ↥R) {x y : G} (hx : x ∈ R) (hy : y ∈ R) :
     x * y * x⁻¹ * y⁻¹ ∈ ZOf R := by
@@ -152,7 +130,7 @@ private theorem g211s_phi_pi_R {G : Type} [Group G] [Finite G] {X R : Subgroup G
   let π : ↥X →* Bar2 X := QuotientGroup.mk' U
   let UR : Subgroup ↥X := R.subgroupOf X
   have h3 : IsPGroup 3 ↥(Subgroup.map (φ.comp π) UR) :=
-    (g211s_isPGroup_R hR).comap_subtype.map (φ.comp π)
+    (isPGroup_of_isExtraspecialExpP hR).comap_subtype.map (φ.comp π)
   have h2 : IsPGroup 2 (⊤ : Subgroup (QuaternionGroup 2)) := by
     refine IsPGroup.of_card (n := 3) ?_
     rw [Subgroup.card_top, Nat.card_eq_fintype_card, QuaternionGroup.card]
@@ -177,7 +155,7 @@ private theorem g211s_pi_inj {G : Type} [Group G] [Finite G] {X R : Subgroup G}
   intro a b ha hb hab
   have hdisj : Disjoint UR U :=
     IsPGroup.disjoint_of_ne 3 2 (by norm_num) UR U
-      ((g211s_isPGroup_R hR).comap_subtype) (CFSG.pCore_isPGroup (p := 2) (G := ↥X))
+      ((isPGroup_of_isExtraspecialExpP hR).comap_subtype) (CFSG.pCore_isPGroup (p := 2) (G := ↥X))
   have hmemU : a * b⁻¹ ∈ U := by
     have h1 : π (a * b⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]
     have h2 : a * b⁻¹ ∈ π.ker := MonoidHom.mem_ker.mpr h1
@@ -203,7 +181,7 @@ private theorem g211s_map_pi_UR {G : Type} [Group G] [Finite G] {X R : Subgroup 
   have hURcard : Nat.card ↥UR = 27 := by
     have hc : Nat.card ↥UR = Nat.card ↥R :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRX).toEquiv
-    rw [hc, g211s_card_R hR]
+    rw [hc, covbarj2_card_q hR]
   have hmapcard : Nat.card ↥(Subgroup.map π UR) = Nat.card ↥UR := by
     have hmap_eq : Subgroup.map (π.comp UR.subtype) ⊤ = Subgroup.map π UR := by
       ext y
@@ -267,12 +245,12 @@ private theorem g211s_frattini {G : Type} [Group G] [Finite G] {X R : Subgroup G
   have hURN : UR ≤ N := by rw [hNdef]; exact le_sup_right
   have hdisj : Disjoint U UR :=
     IsPGroup.disjoint_of_ne 2 3 (by norm_num) U UR
-      (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) ((g211s_isPGroup_R hR).comap_subtype)
+      (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) ((isPGroup_of_isExtraspecialExpP hR).comap_subtype)
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).exists_card_eq
   have hURcard : Nat.card ↥UR = 27 := by
     have hc : Nat.card ↥UR = Nat.card ↥R :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRX).toEquiv
-    rw [hc, g211s_card_R hR]
+    rw [hc, covbarj2_card_q hR]
   have hNcard : Nat.card ↥N = 2 ^ a * 27 := by
     rw [hNdef,
       CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer U UR ?_ hdisj,
@@ -284,7 +262,7 @@ private theorem g211s_frattini {G : Type} [Group G] [Finite G] {X R : Subgroup G
     rw [inf_eq_left.mpr hURN, hURcard, hNcard] at h
     exact Nat.mul_right_cancel (by norm_num) h
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 3 UR N :=
-    CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hURN, (g211s_isPGroup_R hR).comap_subtype, by
+    CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hURN, (isPGroup_of_isExtraspecialExpP hR).comap_subtype, by
       rw [hrel]
       intro hdvd
       have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
@@ -293,37 +271,6 @@ private theorem g211s_frattini {G : Type} [Group G] [Finite G] {X R : Subgroup G
   have hfr := Sylow.normalizer_sup_eq_top (N := N) P
   rw [hP, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hURN] at hfr
   exact hfr
-
-private theorem g211s_T0_subgroupOf {G : Type} [Group G] {X R : Subgroup G} (hRX : R ≤ X) :
-    (X ⊓ Subgroup.normalizer (R : Set G)).subgroupOf X =
-      Subgroup.normalizer (R.subgroupOf X) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨-, hyR⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_normalizer_iff.mp hyR (h : G)
-  · intro hy
-    refine ⟨y.2, ?_⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro g
-    constructor
-    · intro hg
-      have hgX : (⟨g, hRX hg⟩ : ↥X) ∈ R.subgroupOf X := Subgroup.mem_subgroupOf.mpr hg
-      have h := (Subgroup.mem_normalizer_iff.mp hy (⟨g, hRX hg⟩ : ↥X)).mp hgX
-      exact Subgroup.mem_subgroupOf.mp h
-    · intro hg
-      have hgX : g ∈ X := by
-        have h : g = (y : G)⁻¹ * ((y : G) * g * (y : G)⁻¹) * (y : G) := by group
-        rw [h]
-        exact X.mul_mem (X.mul_mem (X.inv_mem y.2) (hRX hg)) y.2
-      have hmem : y * (⟨g, hgX⟩ : ↥X) * y⁻¹ ∈ R.subgroupOf X := by
-        rw [Subgroup.mem_subgroupOf]
-        exact hg
-      exact Subgroup.mem_subgroupOf.mp
-        ((Subgroup.mem_normalizer_iff.mp hy (⟨g, hgX⟩ : ↥X)).mpr hmem)
 
 private theorem g211s_pi_surj {G : Type} [Group G] [Finite G] {X R : Subgroup G}
     (hRX : R ≤ X) (hR : IsExtraspecialExpP 3 1 ↥R)
@@ -758,15 +705,6 @@ private theorem g211q3_zof_comm {G : Type} [Group G] {R : Subgroup G} :
   intro z hz r hr
   exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 r hr).symm
 
-private theorem g211q3_pow_three {G : Type} [Group G] {R : Subgroup G}
-    (hR : IsExtraspecialExpP 3 1 ↥R) : ∀ r ∈ R, r ^ 3 = 1 := by
-  unfold IsExtraspecialExpP at hR
-  obtain ⟨-, hexp, -, -⟩ := hR
-  intro r hr
-  have h : ((⟨r, hr⟩ : ↥R) ^ 3 : ↥R) = 1 := by
-    simpa [hexp] using Monoid.pow_exponent_eq_one (⟨r, hr⟩ : ↥R)
-  simpa using congrArg (fun x : ↥R => (x : G)) h
-
 private theorem g211q3_comm {G : Type} [Group G] {R : Subgroup G}
     (hR : IsExtraspecialExpP 3 1 ↥R) :
     ∀ r ∈ R, ∀ s ∈ R, r * s * r⁻¹ * s⁻¹ ∈ ZOf R := by
@@ -832,8 +770,8 @@ private theorem g211q3_irred {G : Type} [Group G] [Finite G] {R T0 : Subgroup G}
     have hne : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 ≠ 1 := by decide
     exact hne (by simpa [map_pow, hi] using hpsi)
   intro W hZW hWR hiW
-  exact g211q_eq_or_eq (g211q3_zof_comm (R := R)) (g211q3_pow_three hR)
-    (g211q3_comm hR) (g211s_card_R hR) (g211q3_zof_card hR)
+  exact g211q_eq_or_eq (g211q3_zof_comm (R := R)) (covgquasi_pow_three hR)
+    (g211q3_comm hR) (covbarj2_card_q hR) (g211q3_zof_card hR)
     (hTN i.2) (g211q3_norm_zof (hTN i.2)) h4 h2 hZW hWR hiW
 
 private theorem g211q3_C {G : Type} [Group G] {R Z : Subgroup G} {t : G}

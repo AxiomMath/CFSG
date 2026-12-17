@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.J4.QT2LocVLCheck
 public import CFSG.Sporadic.J4.QT2LocX0NMainBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.J4Q.VlOk
 
 public section
 
@@ -16,25 +18,11 @@ theorem eqRows_of_mx {A B : Array V2} (hA : wfRows A = true) (hB : wfRows B = tr
 @[expose] noncomputable def vlElt (p : List Nat × Nat) : J :=
   eta uJ 11 p.2 * el5 (vlLiftWord p.1)
 
-theorem vlEtaTab_get {e : ℕ} (he : e < 2048) : vlEtaTab[e]! = etaE e := by
-  unfold vlEtaTab etaE
-  rw [getElem!_pos _ e (by simp [he])]
-  simp
-
-theorem vlLiftRows_eq
-    {y : List Nat} (hy : y ∈ vlTables) : vlLiftRows y = wR (vlLiftWord y) := by
-  have h := chkVlLiftWf_true
-  unfold chkVlLiftWf at h
-  rw [List.all_eq_true] at h
-  have := h y hy
-  rw [Bool.and_eq_true] at this
-  exact eqRows_iff.1 this.2
-
 theorem Mx_vlElt
     (hM : MatFacts) {p : List Nat × Nat} (hy : p.1 ∈ vlTables) (hp : p.2 < 2048) :
     Mx (vlElt p) = rowsMatrix (vlT p) := by
   unfold vlElt vlT
-  rw [vlLiftRows_eq hy, map_mul, Mx_eta hM 11 le_rfl, QT2A.Mx_el5 hM, vlEtaTab_get hp,
+  rw [CertificateChecks.KernelJ4Q.liftRows_eq hy, map_mul, Mx_eta hM 11 le_rfl, QT2A.Mx_el5 hM, CertificateChecks.KernelJ4Q.vlEta_get hp,
     ← rowsMatrix_mulRows]
   rfl
 
@@ -43,13 +31,13 @@ theorem wfRows_vlT
     wfRows (vlT p) = true := by
   unfold vlT
   refine wfRows_mulRows ?_ ?_
-  · have h := chkVlEta_true
+  · have h := CertificateChecks.KernelJ4Q.eta_ok
     unfold chkVlEta at h
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
     obtain ⟨⟨hsz, hall⟩, -⟩ := h
     rw [getElem!_pos _ p.2 (by omega)]
     exact hall p.2 (by omega)
-  · have h := chkVlLiftWf_true
+  · have h := CertificateChecks.KernelJ4Q.liftWf_ok
     unfold chkVlLiftWf at h
     rw [List.all_eq_true] at h
     have := h _ hp1
@@ -57,7 +45,7 @@ theorem wfRows_vlT
     exact this.1
 
 theorem wfRows_idRows : wfRows idRows = true := by
-  have h := chkVlEta_true
+  have h := CertificateChecks.KernelJ4Q.eta_ok
   unfold chkVlEta at h
   simp only [Bool.and_eq_true] at h
   exact h.2

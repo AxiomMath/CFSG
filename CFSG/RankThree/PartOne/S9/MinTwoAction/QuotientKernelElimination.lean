@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientBridge
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientKernelCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem irreducible_phi_ofSubgroups {R A X : Subgroup G}
     exact U.one_mem
   have h2 : Y ≤ R := Subgroup.map_subtype_le _
   have h3 : A ≤ Subgroup.normalizer (Y : Set G) := by
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine le_normalizer_of_forall_conj fun a ha g hg => ?_
     obtain ⟨hgR, hgU⟩ := (hmem g).mp hg
     have hagR : a * g * a⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hAR ha) g).mp hgR
     refine (hmem _).mpr ⟨hagR, ?_⟩

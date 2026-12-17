@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Out
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OddBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -22,20 +26,11 @@ section Three
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem kaGO3S_sq_eq_one (hK : Nat.card F = 3) {a : F} (ha : a ≠ 0) : a * a = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa [sq] using h
-
-theorem kaGO3S_unit_mul_self (hK : Nat.card F = 3) (u : Fˣ) : u * u = 1 :=
-  Units.ext (by rw [Units.val_mul, Units.val_one]; exact kaGO3S_sq_eq_one hK u.ne_zero)
-
 theorem kaGO3S_eq_one_of_odd (hK : Nat.card F = 3) {G : Type*} [Group G] (f : G →* Fˣ) {z : G}
     (hz : Odd (orderOf z)) : f z = 1 := by
   have h1 : orderOf (f z) ∣ orderOf z := orderOf_map_dvd f z
   have h2 : orderOf (f z) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact kaGO3S_unit_mul_self hK _)
+    orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact unit_mul_self hK _)
   have hodd : Odd (orderOf (f z)) := Odd.of_dvd_nat hz h1
   rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
   · exact orderOf_eq_one_iff.1 h
@@ -112,12 +107,12 @@ theorem ka_outTriv_pl4_three {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 
   rw [eq_bot_iff]
   intro e he
   rw [Subgroup.mem_bot]
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp hp2 hPp he
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp hp2 hPp he
   obtain ⟨D, σ, rfl⟩ := exists_semilinear_of_odd (by norm_num : 3 ≤ 4) hodd
   have hσ : σ = 1 := ringEquiv_eq_one_of_prime_card (by rw [h3]; exact Nat.prime_three) σ
   subst hσ
   simp only [map_one, mul_one] at he hodd ⊢
-  exact hPinn _ he (ka_conjAut_inner_of_odd_pl4 (ka_ringChar_ne_two_of_card_three h3) D hodd)
+  exact hPinn _ he (ka_conjAut_inner_of_odd_pl4 (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3) D hodd)
 
 section OddIso
 
@@ -169,10 +164,10 @@ theorem kaGO3S_isometry_of_odd [Finite F] (h3 : Nat.card F = 3) (A : GL (Fin 4) 
     rw [hxm, CatalogueBGraphForm.glTranspose_scalar, GeneralLinearGroup.scalar_commute w R,
       mul_assoc, ← map_mul]
   have hzm : z ^ m = 1 := by
-    rw [← hmx, ← map_pow, hmxm, kaGO3S_unit_mul_self h3]
+    rw [← hmx, ← map_pow, hmxm, unit_mul_self h3]
   obtain ⟨k, hk⟩ := ho
   have hzz : z ^ m = z := by
-    rw [hk, pow_succ, pow_mul, pow_two, kaGO3S_unit_mul_self h3, one_pow, one_mul]
+    rw [hk, pow_succ, pow_mul, pow_two, unit_mul_self h3, one_pow, one_mul]
   have hz1 : z = 1 := hzz.symm.trans hzm
   rw [hz1, map_one, mul_one] at hz
   exact hz
@@ -209,7 +204,7 @@ theorem kaGO3S_of_model [Finite F] (h3 : Nat.card F = 3) (A : GL (Fin 4) F)
       θ (ρ z) = GeneralLinearGroup.scalar (Fin 4) μ →
         z.1 ∈ Subgroup.center SL(2, F) ∧ z.2 ∈ Subgroup.center SL(2, F)) :
     KAAll (conjAut 4 F A * dualAut 4 F) := by
-  have hK : ringChar F ≠ 2 := ka_ringChar_ne_two_of_card_three h3
+  have hK : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   have hdet : ∀ z, ((θ (ρ z) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = 1 := by
     intro z
     have h := congrArg Units.val
@@ -350,7 +345,7 @@ theorem kaL4GOrthThreeSp_thm :
       (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A → KAL4Split A →
       KAAll (conjAut 4 F A * dualAut 4 F) := by
   intro F _ _ h3 A hA hsp
-  have hK : ringChar F ≠ 2 := ka_ringChar_ne_two_of_card_three h3
+  have hK : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   have hR := kaGO3S_inv_transpose A hA
   obtain ⟨S, hS2, hS0⟩ := hsp
   obtain ⟨ψ, e, -, -, hψ⟩ := split_four_determinant_form_isometry (matrixQuadraticForm A⁻¹)

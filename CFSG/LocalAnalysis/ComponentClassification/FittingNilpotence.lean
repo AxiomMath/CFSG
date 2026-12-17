@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeCore
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -60,17 +61,6 @@ theorem nilpotent_of_le {G : Type*} [Group G] (candidate containing : Subgroup G
     [Group.IsNilpotent containing] (hle : candidate ≤ containing) : Group.IsNilpotent candidate :=
   (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hle)).mp inferInstance
 
-theorem subgroupOf_nilpotent {G : Type*} [Group G] (nilpotentSubgroup candidate : Subgroup G)
-    [Group.IsNilpotent nilpotentSubgroup] : Group.IsNilpotent (nilpotentSubgroup.subgroupOf candidate) := by
-  let intersection := nilpotentSubgroup ⊓ candidate
-  let : Group.IsNilpotent intersection := nilpotent_of_le intersection nilpotentSubgroup inf_le_left
-  let localSubgroup := nilpotentSubgroup.subgroupOf candidate
-  have himage : localSubgroup.map candidate.subtype = intersection := Subgroup.subgroupOf_map_subtype _ _
-  let : Group.IsNilpotent (localSubgroup.map candidate.subtype) :=
-    (Group.isNilpotent_congr (MulEquiv.subgroupCongr himage)).mpr inferInstance
-  exact (Group.isNilpotent_congr
-    (localSubgroup.equivMapOfInjective candidate.subtype candidate.subtype_injective)).mpr inferInstance
-
 theorem normal_intersection {G : Type*} [Group G] [Finite G]
     (normalSubgroup : Subgroup G) [normalSubgroup.Normal] :
     (Fitting.subgroup normalSubgroup).map normalSubgroup.subtype =
@@ -85,34 +75,13 @@ theorem normal_intersection {G : Type*} [Group G] [Finite G]
       (Fitting.maximal (fitting.subgroupOf normalSubgroup))
     rwa [Subgroup.subgroupOf_map_subtype] at hle
 
-theorem map_le_of_equiv {G H : Type*} [Group G] [Group H] (equivalence : G ≃* H) :
-    (Fitting.subgroup G).map equivalence.toMonoidHom ≤ Fitting.subgroup H := by
-  apply Subgroup.map_le_iff_le_comap.mpr
-  apply sSup_le
-  intro candidate hcandidate
-  let : candidate.Normal := hcandidate.1
-  let : Group.IsNilpotent candidate := hcandidate.2
-  let image := candidate.map equivalence.toMonoidHom
-  let : image.Normal := Subgroup.Normal.map inferInstance equivalence.toMonoidHom equivalence.surjective
-  let : Group.IsNilpotent image := (Group.isNilpotent_congr
-    (candidate.equivMapOfInjective equivalence.toMonoidHom equivalence.injective)).mp inferInstance
-  exact Subgroup.map_le_iff_le_comap.mp (Fitting.maximal image)
-
-theorem equiv_invariant {G H : Type*} [Group G] [Group H] (equivalence : G ≃* H) :
-    (Fitting.subgroup G).map equivalence.toMonoidHom = Fitting.subgroup H := by
-  apply le_antisymm (map_le_of_equiv equivalence)
-  intro member hmember
-  have hinverse := map_le_of_equiv equivalence.symm
-    (Subgroup.mem_map_of_mem equivalence.symm.toMonoidHom hmember)
-  exact ⟨equivalence.symm member, hinverse, equivalence.apply_symm_apply member⟩
-
 theorem normal_step_monotone {G : Type*} [Group G] [Finite G]
     (lower upper : Subgroup G) (hle : lower ≤ upper) [(lower.subgroupOf upper).Normal] :
     (Fitting.subgroup lower).map lower.subtype ≤ (Fitting.subgroup upper).map upper.subtype := by
   let localLower := lower.subgroupOf upper
   let equivalence := Subgroup.subgroupOfEquivOfLe hle
   have htransport : (Fitting.subgroup localLower).map equivalence.toMonoidHom = Fitting.subgroup lower :=
-    equiv_invariant equivalence
+    Quasithin.G23Type.Ctx.fitting_map_equiv equivalence
   have hcomposition : lower.subtype.comp equivalence.toMonoidHom = upper.subtype.comp localLower.subtype := by
     ext member
     rfl
@@ -125,7 +94,7 @@ theorem subnormal_monotone {G : Type*} [Group G] [Finite G]
   induction hsubnormal with
   | top =>
       have heq : (⊤ : Subgroup G).subtype = Subgroup.topEquiv.toMonoidHom := by ext member; rfl
-      rw [heq, equiv_invariant]
+      rw [heq, Quasithin.G23Type.Ctx.fitting_map_equiv]
   | step lower upper hle _ hnormal hinduction =>
       let : (lower.subgroupOf upper).Normal := hnormal
       exact (normal_step_monotone lower upper hle).trans hinduction

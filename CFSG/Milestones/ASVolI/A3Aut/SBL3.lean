@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.SBBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 section Linear
 
 variable {K : Type} [Field K]
-
-theorem burnsideAut_transvection_zero_one (c : K) :
-    Matrix.transvection (0 : Fin 2) 1 c = !![1, c; 0, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.transvection]
-
-theorem burnsideAut_transvection_one_zero (c : K) :
-    Matrix.transvection (1 : Fin 2) 0 c = !![1, 0; c, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.transvection]
 
 theorem burnsideAut_not_isSolvable_of_reflection_mem {n : ℕ} [Finite K] (hK : 4 ≤ Nat.card K)
     {M : Subgroup (SpecialLinearGroup (Fin n) K)} (hU : unitriangular n K ≤ M) {i : ℕ}
@@ -35,7 +26,7 @@ theorem burnsideAut_not_isSolvable_of_reflection_mem {n : ℕ} [Finite K] (hK : 
     rw [SetLike.mem_coe, reflElt_of_lt hi hin]
     exact hr
   have hup : ∀ c : K, SpecialLinearGroup.transvection hne c ∈ M := fun c =>
-    hU (transvection_mem_unitriangular hxy c)
+    hU (QuasithinUnique.K1.transvection_mem_unitriangular hxy c)
   have hlow : ∀ c : K, SpecialLinearGroup.transvection hne.symm c ∈ M := fun c =>
     hrefl (lower_transvection_mem_reflGroup hi hin hne.symm rfl (by simp only [hx]; omega) c)
   set ι : SpecialLinearGroup (Fin n) K →* GL (Fin n) K := SpecialLinearGroup.toGL with hι
@@ -97,7 +88,7 @@ theorem burnsideAut_solvBorel_projectiveSL3 [Finite K] (hK : 4 ≤ Nat.card K) :
   · intro a ha b _
     rw [ker_proj] at ha
     exact ((Subgroup.mem_center_iff.1 (scalars_le_center 3 K ha)) b).symm
-  · exact Subgroup.le_normalizer_iff.2 fun b hb u hu => LinearFlag.conj_mem_unitriangular hb hu
+  · exact Subgroup.le_normalizer_iff.2 fun b hb u hu => Quasithin.H13.conj_mem_unitriangular_ch615 hb hu
 
 end Linear
 

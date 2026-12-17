@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
 public import TauCeti.RingTheory.FiniteType.PointSeparation
+import Mathlib.Algebra.Ring.Hom.InjSurj
 
 public noncomputable section
 
@@ -38,10 +39,10 @@ theorem exists_forall_exists_comp_eq {k : Type u} [Field k] [IsAlgClosed k]
     ∃ a : A, φ a ≠ 0 ∧ ∀ y : A →ₐ[k] k, (∀ x, φ x = 0 → y x = 0) → y a ≠ 0 →
       ∃ z : B →ₐ[k] k, z.comp φ = y := by
   classical
-  set J := RingHom.ker φ
+  set J := RingHom.ker (φ : A →+* B)
   let φ' : A ⧸ J →ₐ[k] B := Ideal.kerLiftAlg φ
   have hinj : Function.Injective φ' := Ideal.kerLiftAlg_injective φ
-  have : IsDomain (A ⧸ J) := hinj.isDomain (φ' : A ⧸ J →+* B)
+  have : IsDomain (A ⧸ J) := Function.Injective.isDomain φ' hinj
   have : IsNoetherianRing (A ⧸ J) := Algebra.FiniteType.isNoetherianRing k _
   have hfp : (φ' : A ⧸ J →+* B).FinitePresentation := by
     refine RingHom.FinitePresentation.of_finiteType.1 ?_
@@ -69,10 +70,10 @@ theorem exists_forall_exists_comp_eq {k : Type u} [Field k] [IsAlgClosed k]
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective ā
   refine ⟨a, fun h => ?_, fun y hy hya => ?_⟩
   · refine (PrimeSpectrum.mem_basicOpen _ _).mp hηā ?_
-    rw [Ideal.Quotient.eq_zero_iff_mem.mpr (RingHom.mem_ker.mpr h)]
+    rw [(Ideal.Quotient.eq_zero_iff_mem (I := J)).mpr (RingHom.mem_ker.mpr h)]
     exact Ideal.zero_mem _
   · let y' : A ⧸ J →ₐ[k] k := Ideal.Quotient.liftₐ J y fun x hx => hy x hx
-    let P : PrimeSpectrum (A ⧸ J) := ⟨RingHom.ker y', RingHom.ker_isPrime _⟩
+    let P : PrimeSpectrum (A ⧸ J) := ⟨RingHom.ker y'.toRingHom, RingHom.ker_isPrime _⟩
     have hP : P ∈ PrimeSpectrum.basicOpen (Ideal.Quotient.mk J a) := by
       rw [PrimeSpectrum.mem_basicOpen]
       intro h

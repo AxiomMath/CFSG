@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.LieType.SeitzGeneration.ExcTorusBlocks
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -17,23 +20,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 open scoped Matrix commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem commutator_eq_top_of_simple_of_not_comm {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ x y : G, x * y ≠ y * x) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with hb | ht
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    apply hxy
-    have : ⁅x, y⁆ ∈ commutator G := Subgroup.commutator_mem_commutator (Subgroup.mem_top x)
-      (Subgroup.mem_top y)
-    rw [commutator_def] at hb
-    have h1 : ⁅x, y⁆ ∈ (⊥ : Subgroup G) := hb ▸ this
-    have h2 : ⁅x, y⁆ = 1 := h1
-    rw [commutatorElement_def] at h2
-    calc x * y = x * y * (x⁻¹ * y⁻¹) * (x⁻¹ * y⁻¹)⁻¹ := by group
-      _ = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
-      _ = y * x := by rw [h2, one_mul]
-  · exact ht
 
 section Arith
 
@@ -89,42 +75,6 @@ end Arith
 section Descent
 
 variable {ℓ f : ℕ} {K L : Type} [Field K] [Field L] [Algebra K L] [IsAlgClosure K L]
-
-theorem langDescent_triD4 (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.card K = (ℓ ^ f) ^ 3)
-    (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ (ℓ ^ f))
-    (D : LangDatum Tag.D4 L) (hΦ : D.Φ = twistHom TwistTag.D4 L Fr) {p : ℕ} :
-    LangDescent D p (triEmb K σ L) := by
-  classical
-  have hK0 : Nat.card K ≠ 0 := by
-    rw [hK]
-    exact pow_ne_zero _ (pow_ne_zero _ hℓ.ne_zero)
-  have : Finite K := Nat.finite_of_card_ne_zero hK0
-  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
-  have hrange := triEmb_range (K := K) (σ := σ) (L := L) hℓ hf hK hσ Fr hFr
-  have hfix : D.fix = (triEmb K σ L).range := by
-    rw [hrange]
-    ext x
-    rw [LangDatum.mem_fix, hΦ]
-    rfl
-  obtain ⟨-, -, -, hsimple, hnc⟩ :=
-    triality_both_field_orientations_simple_full_ambient_fixed_group ℓ f hℓ hf K hK L 1
-      (Or.inl rfl) σ.toRingHom (fun c => by rw [pow_one]; exact hσ c) Fr hFr
-  have := hsimple
-  have hperf := commutator_eq_top_of_simple_of_not_comm hnc
-  have hperfI : ⁅(triEmb K σ L).range, (triEmb K σ L).range⁆ = (triEmb K σ L).range := by
-    have h1 : (triEmb K σ L).range = Subgroup.map (triEmb K σ L) ⊤ := MonoidHom.range_eq_map _
-    calc ⁅(triEmb K σ L).range, (triEmb K σ L).range⁆
-        = ⁅Subgroup.map (triEmb K σ L) ⊤, Subgroup.map (triEmb K σ L) ⊤⁆ := by rw [← h1]
-      _ = Subgroup.map (triEmb K σ L) ⁅(⊤ : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
-          (⊤ : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁆ :=
-          (Subgroup.map_commutator _ _ _).symm
-      _ = Subgroup.map (triEmb K σ L) ⊤ := by rw [← commutator_def, hperf]
-      _ = (triEmb K σ L).range := h1.symm
-  refine ⟨?_, hfix.ge, fun P hP _ => hfix ▸ hP, ?_⟩
-  · rw [hfix]
-    exact Finite.of_surjective (triEmb K σ L).rangeRestrict (triEmb K σ L).rangeRestrict_surjective
-  · rw [hfix]
-    exact hperfI
 
 end Descent
 

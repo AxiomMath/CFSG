@@ -58,7 +58,7 @@ theorem exists_mul_self_eq_card_of_ringEquiv {K : Type*} [Field K] [Fintype K] (
   have hcomm : ∀ x : ZMod p, σ (algebraMap (ZMod p) K x) = algebraMap (ZMod p) K x := fun x =>
     congrArg (fun g : ZMod p →+* K => g x)
       (RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod p) K)) (algebraMap (ZMod p) K))
-  let σ' : K ≃ₐ[ZMod p] K := AlgEquiv.ofRingEquiv (f := σ) hcomm
+  let σ' : K ≃ₐ[ZMod p] K := AlgEquiv.ofCommutes (e := σ) hcomm
   set Φ := FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod p) K with hΦ
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod p) K).2 σ'
   have hnf : (n : ℕ) < Module.finrank (ZMod p) K := n.2

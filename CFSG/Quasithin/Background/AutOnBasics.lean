@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem coe_conjAct_apply (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
 theorem mem_autOn_iff {X V : Subgroup G} {φ : MulAut V} :
     φ ∈ autOn X V ↔ ∃ n : Subgroup.normalizer (V : Set G), (n : G) ∈ X ∧ conjAct V n = φ := by
   unfold autOn
@@ -217,3 +213,324 @@ theorem commV_autOn_eq_top {L U : Subgroup G} [IsMulCommutative U]
 end AutOn
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.A5Mod
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.U3.GC137.conjAct_eq_one_iff_gc (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) :
+    conjAct W g = 1 ↔ (g : G) ∈ Subgroup.centralizer (W : Set G) :=
+  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
+
+end CFSG.Quasithin.H13.A5Mod
+
+namespace CFSG.Quasithin.H13.Hyp611Nat
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.a6br_conjAct_eq_one_iff {U : Subgroup G} (x : Subgroup.normalizer (U : Set G)) :
+    conjAct U x = 1 ↔ (x : G) ∈ Subgroup.centralizer (U : Set G) :=
+  CFSG.Quasithin.AutOn.conjAct_eq_one_iff x
+
+end CFSG.Quasithin.H13.Hyp611Nat
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s14118_conjAct_eq_one_iff {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
+    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
+  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.NQRigid
+open Subgroup
+open CFSG.Quasithin
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G]
+
+public theorem commV_autOn_map {L W : Subgroup G} [IsMulCommutative ↥W]
+    (hLW : L ≤ normalizer (W : Set G)) : (commV (autOn L W)).map W.subtype = ⁅W, L⁆ :=
+  CFSG.Quasithin.AutOn.map_commV_autOn_eq hLW
+
+end CFSG.Quasithin.H13.NQRigid
+
+namespace CFSG.Quasithin
+open scoped Pointwise commutatorElement IsMulCommutative
+variable {G : Type} [Group G] {L : Subgroup G} {W : Subgroup G} [IsMulCommutative ↥W]
+
+public theorem commV_autOn_eq1527d (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
+    commV (autOn L W) = (⁅W, L⁆).subgroupOf W :=
+  CFSG.Quasithin.AutOn.commV_autOn_eq hLW
+
+end CFSG.Quasithin
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.conjAct_eq_one_iff''' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) :
+    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
+  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecA
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn {K W : Subgroup G} {y : G}
+    (hyW : y ∈ Subgroup.normalizer (W : Set G)) (hyK : y ∈ Subgroup.normalizer (K : Set G)) :
+    conjAct W ⟨y, hyW⟩ ∈ Subgroup.normalizer (autOn K W : Set (MulAut ↥W)) :=
+  CFSG.Quasithin.AutOn.conjAct_mem_normalizer_autOn _ hyK
+
+end CFSG.Quasithin.Vol2.Ch10.SecA
+
+namespace CFSG.ASVolI
+
+public theorem isElemAbelian_two_of_isElemAbelian2 {V : Type} [CommGroup V]
+    {A : Subgroup (MulAut V)} (h : CFSG.Quasithin.IsElemAbelian2 A) :
+    CFSG.Open.IsElemAbelian 2 A :=
+  ⟨⟨⟨fun a b => Subtype.ext (h.1 a.1 a.2 b.1 b.2)⟩⟩, fun x hx => h.2 x hx⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.SmithC27
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.autOn_le_normalizer_82 {Y L : Subgroup G}
+    (hYL : Y ≤ Subgroup.normalizer (L : Set G)) :
+    autOn Y V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
+  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hYL
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.Quasithin.S152Fin
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem thompsonJ_le_left (H : Subgroup G) : thompsonJ H ≤ H :=
+  iSup₂_le fun _ hA => hA.1
+
+end CFSG.Quasithin.S152Fin
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.CGT.PushingUpLit.BHS7.autOn_commutator_eq {W A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (W : Set G))
+    (hB : B ≤ Subgroup.normalizer (W : Set G)) :
+    autOn ⁅A, B⁆ W = ⁅autOn A W, autOn B W⁆ := by
+  unfold autOn
+  rw [← Subgroup.map_commutator]
+  congr 1
+  apply Subgroup.map_injective (Subgroup.normalizer (W : Set G)).subtype_injective
+  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
+    Subgroup.map_subgroupOf_eq_of_le hB,
+    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hA hB)]
+
+end CFSG.Quasithin.H13.A5
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.A5Mod
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.H13.A5Mod
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] {K : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecB.BK4.commV_autOn_top (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hc : ⁅V, K⁆ = V) :
+    commV (autOn K V) = ⊤ :=
+  CFSG.Quasithin.AutOn.commV_autOn_eq_top hKV hc
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.autOn_isPGroup {T V : Subgroup G} (hT : IsPGroup 2 ↥T) :
+    IsPGroup 2 ↥(autOn T V) :=
+  CFSG.Quasithin.AutOn.isPGroup_autOn hT
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] {L : Subgroup G} {V : Subgroup G} [IsMulCommutative ↥V]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf (hL : L ≤ Subgroup.normalizer (V : Set G)) :
+    fixV (autOn L V) = (Subgroup.centralizer (L : Set G)).subgroupOf V :=
+  CFSG.Quasithin.AutOn.fixV_autOn_eq hL
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.FLc
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem mem_autOn_iff {H V : Subgroup G} {a : MulAut ↥V} :
+    a ∈ autOn H V ↔ ∃ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ H ∧
+      conjAct V ⟨x, hx⟩ = a :=
+  CFSG.Quasithin.AutOn.mem_autOn_iff_exists
+
+end CFSG.Quasithin.FLc
+
+namespace CFSG.Quasithin.H13.A5
+
+public theorem autOn_eq_bot_of_le_centralizer {G : Type} [Group G] {U X : Subgroup G}
+    (hX : X ≤ Subgroup.centralizer (U : Set G)) : autOn X U = ⊥ :=
+  CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer hX
+
+end CFSG.Quasithin.H13.A5
+
+namespace CFSG.Quasithin.A38c7
+
+public theorem card_autOn_dvd {G : Type} [Group G] [Finite G] (L V : Subgroup G) :
+    Nat.card ↥(autOn L V) ∣ Nat.card ↥L :=
+  CFSG.Quasithin.AutOn.card_autOn_dvd _ _
+
+end CFSG.Quasithin.A38c7
+
+namespace CFSG.Quasithin.C1Pack5
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem autOn_eq_bot_of_le_centralizer {X V : Subgroup G} (h : X ≤ Subgroup.centralizer (V : Set G)) :
+    autOn X V = ⊥ :=
+  CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer h
+
+end CFSG.Quasithin.C1Pack5
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem mem_autOn_iff {V A : Subgroup G} {x : MulAut V} :
+    x ∈ autOn A V ↔ ∃ a : Subgroup.normalizer (V : Set G), (a : G) ∈ A ∧ conjAct V a = x :=
+  CFSG.Quasithin.AutOn.mem_autOn_iff
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecA.mem_autOn_iff' {L V : Subgroup G} {φ : MulAut ↥V} :
+    φ ∈ autOn L V ↔ ∃ g : Subgroup.normalizer (V : Set G), (g : G) ∈ L ∧ conjAct V g = φ :=
+  CFSG.Quasithin.AutOn.mem_autOn_iff
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.S127.Mod
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} [IsMulCommutative ↥V]
+
+omit [Finite G] [IsMulCommutative ↥V] in
+public theorem autOn_sup {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
+    (hB : B ≤ Subgroup.normalizer (V : Set G)) : autOn (A ⊔ B) V = autOn A V ⊔ autOn B V :=
+  CFSG.Quasithin.AutOn.autOn_sup_eq hA hB
+
+end CFSG.Quasithin.H13.S127.Mod
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem c1283_mem_centralizer_of_conjAct_eq_one {V : Subgroup G}
+    {g : Subgroup.normalizer (V : Set G)} (hg : conjAct V g = 1) :
+    (g : G) ∈ Subgroup.centralizer (V : Set G) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro x hx
+  have := congrArg (fun φ : MulAut V => ((φ ⟨x, hx⟩ : V) : G)) hg
+  simp only [H13.M22F.conjAct_apply_m22f, MulAut.one_apply] at this
+  calc x * (g : G) = ((g : G) * x * (g : G)⁻¹) * g := by rw [this]
+    _ = g * x := by group
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped IsMulCommutative MatrixGroups Matrix
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.S15223P4.B.conjAct_mem_normalizer_autOn {K W : Subgroup G} (t : Subgroup.normalizer (W : Set G))
+    (htK : (t : G) ∈ Subgroup.normalizer (K : Set G)) :
+    conjAct W t ∈ Subgroup.normalizer (autOn K W : Set (MulAut ↥W)) :=
+  CFSG.Quasithin.AutOn.conjAct_mem_normalizer_autOn t htK
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.SmithC27
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G}
+
+omit [Finite G] in
+public theorem isPGroup_autOn {Y : Subgroup G} (hY : IsPGroup 2 Y) : IsPGroup 2 (autOn Y V) :=
+  CFSG.Quasithin.AutOn.isPGroup_autOn hY
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.Quasithin.H13.L1296
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G]
+
+public theorem autOn_le_normalizer {X M V : Subgroup G} (hMX : M ≤ Subgroup.normalizer (X : Set G)) :
+    autOn M V ≤ Subgroup.normalizer (autOn X V : Set (MulAut ↥V)) :=
+  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hMX
+
+end CFSG.Quasithin.H13.L1296
+
+namespace CFSG.Quasithin.H13.Ch9
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem autOn_le_normalizer {V X Z : Subgroup G} (_hXV : X ≤ Subgroup.normalizer (V : Set G))
+    (hXZ : X ≤ Subgroup.normalizer (Z : Set G)) :
+    autOn X V ≤ Subgroup.normalizer (autOn Z V : Set (MulAut V)) :=
+  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hXZ
+
+end CFSG.Quasithin.H13.Ch9
+
+namespace CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn {V X Z : Subgroup G}
+    (_hXV : X ≤ Subgroup.normalizer (V : Set G)) (_hZV : Z ≤ Subgroup.normalizer (V : Set G))
+    (hXZ : X ≤ Subgroup.normalizer (Z : Set G)) :
+    autOn X V ≤ Subgroup.normalizer (autOn Z V : Set (MulAut V)) :=
+  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hXZ
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SzN15
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem autOn_le_normalizer {Y L W : Subgroup G} (hYL : Y ≤ Subgroup.normalizer (L : Set G)) :
+    autOn Y W ≤ Subgroup.normalizer (autOn L W : Set (MulAut ↥W)) :=
+  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hYL
+
+end CFSG.Quasithin.SzN15

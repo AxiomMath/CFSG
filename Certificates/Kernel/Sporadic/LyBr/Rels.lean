@@ -102,9 +102,9 @@ theorem gens_eq : TauCeti.Sporadic.Lyons.presentation.generatorCount = nat_lit 6
 theorem le_range : ∃ φ : TauCeti.Sporadic.Lyons.presentation.Group →* GL (Fin 111) (ZMod 5),
     ∀ g : GL (Fin 111) (ZMod 5), g.val = CFSG.Sporadic.Ly.mA ∨ g.val = CFSG.Sporadic.Ly.mB →
       g ∈ φ.range := by
-  have hab := (andB_iff _ _).1 hAB
-  have hA := (andB_iff _ _).1 hab.1
-  have hB := (andB_iff _ _).1 hab.2
+  have hab := (CFSG.KC.SlpM.andB_iff _ _).1 hAB
+  have hA := (CFSG.KC.SlpM.andB_iff _ _).1 hab.1
+  have hB := (CFSG.KC.SlpM.andB_iff _ _).1 hab.2
   have hre : TauCeti.Sporadic.Lyons.presentation.relatorLetters = CFSG.KD.OrdLy.rels := by
     rw [CFSG.KC.LyA.rels_eq, CFSG.KD.OrdLy.rels_eq]
   exact le_range_of_homP TauCeti.Sporadic.Lyons.presentation (hnb := rfl)

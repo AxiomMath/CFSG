@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearFiltrationMultiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -15,7 +16,7 @@ variable {K : Type u} [Field K] {d : ℕ}
 
 theorem fieldProjection_range_cyclic [Finite K]
     (Q : QuadraticForm K (Fin d → K)) : IsCyclic (fieldProjection Q).range := by
-  let : IsCyclic (K ≃+* K) := CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  let : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   infer_instance
 
 @[expose] def fieldQuotientEquivRange (Q : QuadraticForm K (Fin d → K)) :

@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbCentral
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3ListNum
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Background.SmithC27RHat6Lin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -64,12 +65,12 @@ theorem card_modO2_form_kz3 {Gz Lz : Subgroup G} (hLzG : Lz ≤ Gz)
     rcases hLzq with h | h
     · left
       have h6 : 2 * Nat.card (alternatingGroup (Fin 6)) = 720 := by
-        rw [CFSG.Quasithin.H13.two_mul_card_alternatingGroup_kz3 6 (by norm_num)]
+        rw [LocalAnalysis.GLTheoremB.Prop95Iv.two_mul_card_alt 6 (by norm_num)]
         rfl
       rw [CFSG.Quasithin.H13.card_isAlt_kz3 h]
       omega
     · right
-      exact CFSG.Quasithin.SmithC27.card_of_isHat_alt6 h
+      exact card_hat_six h
   refine ⟨?_, hM'⟩
   have hpc : ∃ j : ℕ, Nat.card ↥(CFSG.pCore 2 ↥(modO2Image Gz Lz)) = 2 ^ j :=
     (CFSG.pCore_isPGroup (p := 2) (G := ↥(modO2Image Gz Lz))).exists_card_eq

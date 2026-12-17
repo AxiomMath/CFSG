@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.TwoActions
 public import CFSG.Quasithin.Vol2.KGFactJ4M3Three
 public import CFSG.Quasithin.Vol2.KGFactC31J4Gen
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.NaturalThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,19 +18,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.J4M3 CFSG.Quasithin.J4Loc 
   CFSG.Quasithin.H13.Ch4.E443
 open CFSG.Assembly.LowTwoRank (StatedSL)
 open scoped IsMulCommutative Matrix
-
-theorem card_range_le_of_ker_le {B X Y : Type*} [Group B] [Finite B] [Group X] [Group Y]
-    (φ : B →* X) (θ : B →* Y) (h : φ.ker ≤ θ.ker) : Nat.card θ.range ≤ Nat.card φ.range := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv] at h1
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange θ).toEquiv] at h2
-  have hk : Nat.card φ.ker ≤ Nat.card θ.ker := Subgroup.card_le_of_le h
-  have hpos : 0 < Nat.card θ.ker := Nat.card_pos
-  by_contra hlt
-  push Not at hlt
-  have := Nat.mul_lt_mul_of_lt_of_le hlt hk hpos
-  omega
 
 section M3
 
@@ -41,22 +31,19 @@ theorem mem_Q_of_mem_KL_of_mem_centralizer {g : J} (h1 : g ∈ KL)
 
 theorem isPGroup_Qg : IsPGroup 2 ↥Qg := IsPGroup.of_card (n := 15) card_Q
 
-theorem M3_le_normalizer_Q : M3 ≤ Subgroup.normalizer (Qg : Set J) :=
-  pCoreOf_M3_eq ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M3
-
 theorem Q_le_and_eq_V0 {L V : Subgroup J} (hLM : L ≤ M3)
     (hML : M3 ≤ Subgroup.normalizer (L : Set J)) (hper : ⁅L, L⁆ = L)
     (_hVO : V ≤ pCoreOf 2 L) (hOC : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set J))
     (hLV : L ≤ Subgroup.normalizer (V : Set J)) (hVc : V = ⁅V, L⁆) (hVne : V ≠ ⊥) :
     Qg ≤ L ∧ V = V0 ∧ (θ₂.comp (Subgroup.inclusion hLM)).range = ⊤ := by
-  have : Group.IsPerfect ↥L := ⟨commutator_eq_top_of_perfect hper⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect hper⟩
   set θ₁L : ↥L →* Equiv.Perm (Fin 5) := (rho3 j4Facts).comp (Subgroup.inclusion hLM) with hθ₁L
   set θ₂L : ↥L →* ↥(StatedSL 3 (ZMod 2)) := θ₂.comp (Subgroup.inclusion hLM) with hθ₂L
   have hθ₁mem : ∀ l : ↥L, θ₁L l = 1 ↔ (l : J) ∈ KL := fun l => rho3_eq_one_iff _
   have hθ₂mem : ∀ l : ↥L, θ₂L l = 1 ↔ (l : J) ∈ Subgroup.centralizer (V0 : Set J) :=
     fun l => eM3_eq_one_iff _
   have hsl : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
-  have hcsl : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 := E8.card_statedSL3
+  have hcsl : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 := StatedAPI.card_statedSL_three_zmod_two
   have hQV : Qg ≤ L → V ≤ V0 := by
     intro hQL
     have hQO : Qg ≤ pCoreOf 2 L :=
@@ -81,7 +68,7 @@ theorem Q_le_and_eq_V0 {L V : Subgroup J} (hLM : L ≤ M3)
         ((hθ₁mem ⟨l, hl⟩).mp (by
           have : θ₁L ⟨l, hl⟩ ∈ θ₁L.range := ⟨_, rfl⟩
           rwa [hb1, Subgroup.mem_bot] at this)) (hLC l hl)
-      have hL1 : L = ⊥ := eq_bot_of_perfect_of_isPGroup hper (isPGroup_Qg.to_le hLQ)
+      have hL1 : L = ⊥ := eq_bot_of_perfect_two hper (isPGroup_Qg.to_le hLQ)
       apply hVne
       rw [hVc, hL1, Subgroup.commutator_bot_right]
     ·
@@ -190,7 +177,7 @@ theorem eq_KL_of_cardEq {L V : Subgroup J} (hLM : L ≤ M3)
     (hcard : ∀ X Y : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L), X.Normal → Y.Normal →
       CFSG.IsQuasisimple ↥X → CFSG.IsQuasisimple ↥Y → Nat.card X = Nat.card Y) : L = KL := by
   obtain ⟨hQL, -, hθ2⟩ := Q_le_and_eq_V0 hLM hML hper hVO hOC hLV hVc hVne
-  have : Group.IsPerfect ↥L := ⟨commutator_eq_top_of_perfect hper⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect hper⟩
   set θ₁L : ↥L →* Equiv.Perm (Fin 5) := (rho3 j4Facts).comp (Subgroup.inclusion hLM) with hθ₁L
   set θ₂L : ↥L →* ↥(StatedSL 3 (ZMod 2)) := θ₂.comp (Subgroup.inclusion hLM) with hθ₂L
   have hθ₁mem : ∀ l : ↥L, θ₁L l = 1 ↔ (l : J) ∈ KL := fun l => rho3_eq_one_iff _
@@ -226,7 +213,7 @@ theorem eq_KL_of_cardEq {L V : Subgroup J} (hLM : L ≤ M3)
         ((hθ₂mem l).mp h2), fun h => ⟨(hθ₁mem l).mpr (Q_le_KL h), (hθ₂mem l).mpr ?_⟩⟩
       exact (KL_inf_centralizer_eq_K3 ▸ (K3_eq_Q ▸ h : (l : J) ∈ K3) :
         (l : J) ∈ KL ⊓ Subgroup.centralizer (V0 : Set J)).2
-    exact false_of_two_actions E8.card_statedSL3 θ₁L ht1 θ₂L hθ₂s hker hcard
+    exact false_of_two_actions StatedAPI.card_statedSL_three_zmod_two θ₁L ht1 θ₂L hθ₂s hker hcard
 
 theorem ker_eNHom_KL :
     (E16.eNHom hv0 KL_le_eNorm).ker = Qg.subgroupOf KL := by

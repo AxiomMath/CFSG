@@ -89,7 +89,7 @@ theorem kgfniSpMark_spBlock_of_semilinear {H : Type} [Group H]
     CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (n := n₁) (K := K)
   have hcenter : Subgroup.center (StatedSp n₁ K) =
       (LargeEvenScalars (Fin n₁ ⊕ Fin n₁) K).subgroupOf (StatedSp n₁ K) := by
-    rw [Sp.center_statedSp_eq_bot,
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot,
       hscal]
   have hmap : (Subgroup.center ↥C0).map eC0.toMonoidHom =
       (LargeEvenScalars (Fin n₁ ⊕ Fin n₁) K).subgroupOf (StatedSp n₁ K) := by
@@ -110,13 +110,13 @@ theorem kgfniSpMark_spBlock_of_semilinear {H : Type} [Group H]
   have hnaSp : ∃ a b : ↥(StatedSp n₁ K), a * b ≠ b * a := by
     have hnab := exists_mul_ne_mul_centerQuot_of_perfect hqSp.1 hqSp.2.toNontrivial
     have hcen : Subgroup.center ↥(StatedSp n₁ K) = ⊥ :=
-      Sp.center_statedSp_eq_bot
-        (m := n₁)
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot
+        (s := n₁)
     let eb : (↥(StatedSp n₁ K) ⧸ Subgroup.center ↥(StatedSp n₁ K)) ≃* ↥(StatedSp n₁ K) :=
       (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-    exact nonabelian_of_mulEquiv eb hnab
+    exact exists_noncomm_of_mulEquiv' eb hnab
   have hna : ∃ a b : LargeEvenProj (LargeEvenSpGroup K n₁), a * b ≠ b * a :=
-    nonabelian_of_mulEquiv (TableBSymp.spProjEquivSp (K := K) (m := n₁)).symm hnaSp
+    exists_noncomm_of_mulEquiv' (TableBSymp.spProjEquivSp (K := K) (m := n₁)).symm hnaSp
   refine ⟨hC0.2.2.1, ⟨⟨.C, n₁, fe⟩, hlab, ?_⟩⟩
   change LargeEvenRecipeSymplectic n₁ (2 ^ fe) false
     (fun R _ I F => IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧

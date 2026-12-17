@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.RawOrbBfs
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -34,9 +36,6 @@ structure RInv (n root : Nat) (gens : Array (Array Nat)) (a j : Nat) (dep par la
     0 < dep[(gens[j']!)[q[h]!]!]!
   a_le : a ≤ q.size
 
-theorem set_self {a : Array Nat} {i v : Nat} (h : i < a.size) : (a.set! i v)[i]! = v :=
-  Array.getElem!_set!_self a i v h
-
 theorem set_ne {a : Array Nat} {i z v : Nat} (h : z ≠ i) : (a.set! i v)[z]! = a[z]! :=
   Array.getElem!_set!_ne a i z v (Ne.symm h)
 
@@ -65,8 +64,8 @@ theorem rinv_push {n root : Nat} {gens : Array (Array Nat)} {a j : Nat}
     have := (hI.qmem k hk).2
     rw [e, hy] at this
     omega
-  have q_lt : ∀ k < q.size, (q.push y)[k]! = q[k]! := fun k hk => push_get_lt hk
-  have q_m : (q.push y)[q.size]! = y := push_get_eq rfl
+  have q_lt : ∀ k < q.size, (q.push y)[k]! = q[k]! := fun k hk => ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hk
+  have q_m : (q.push y)[q.size]! = y := SporSch.RuOrbKS.push_atR rfl
   have hsz : (q.push y).size = q.size + 1 := by simp
   have hle : q.size + 1 ≤ n := succ_le_of_inj (f := fun k => q[k]!) (fun k hk k' hk' e =>
     hI.qinj k hk k' hk' e) (fun k hk => (hI.qmem k hk).1) absent hyn
@@ -234,7 +233,7 @@ theorem recFacts_orbitRecord {n root : Nat} {gens : Array (Array Nat)} (hr : roo
         rw [← hx]
         rw [← hx, beq_iff_eq] at hy
         refine ⟨rinv_push hI ha hj (hs j hj) hy, by simp; omega, ?_⟩
-        rw [push_get_lt ha]
+        rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt ha]
       · rename_i hy
         dsimp only [StepP]
         rw [← hx, beq_iff_eq] at hy

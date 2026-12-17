@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Local
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,7 +48,7 @@ theorem V_eq_K : h.V = h.K := by
   rw [← h.layer_eq_K, H.K_conj, sup_idem]
 
 theorem a_mem_normalizer_K : h.a ∈ normalizer (h.K : Set X) :=
-  mem_normalizer_of_conjugate_eq H.K_conj
+  LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq H.K_conj
 
 theorem fixedLayer_le_K : GSLit.fixedLayer h.J h.B ≤ h.K := by
   rw [← H.V_eq_K]
@@ -96,15 +97,15 @@ theorem a_not_mem_coreActionKernel : h.a ∉ coreActionKernel h.K := by
     |>.exists_le_sylow
   have hcardR : Nat.card (R' : Subgroup ↥(coreActionKernel h.V)) = Nat.card h.B := by
     rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity R, hR,
-      Six.card_subgroupOf_eq, inf_eq_left.mpr hBV]
+      natCard_subgroupOf_eq_inf, inf_eq_left.mpr hBV]
   have hle := card_le_of_le hR'
   rw [hcardR] at hle
   change Nat.card ↥(E.subgroupOf (coreActionKernel h.V)) ≤ _ at hle
-  rw [Six.card_subgroupOf_eq, inf_eq_left.mpr hEV] at hle
+  rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hEV] at hle
   exact haB ((eq_of_le_of_card_ge hBE hle) ▸ haE)
 
 noncomputable abbrev rhoA : MulAut (h.K ⧸ pPrimeCore 2 h.K) :=
-  Eight.modelHom h.K H.a_mem_normalizer_K ⟨h.a, mem_sup_right (mem_zpowers _)⟩
+  Eight.modelHom h.K H.a_mem_normalizer_K ⟨h.a, Subgroup.mem_sup_right (mem_zpowers _)⟩
 
 theorem card_J_dvd_card_fix :
     Nat.card (h.J ⧸ pPrimeCore 2 h.J) ∣ Nat.card (Eight.fixSubgroup H.rhoA) := by
@@ -114,7 +115,7 @@ theorem card_J_dvd_card_fix :
   have hJq : IsQuasisimple (h.J ⧸ pPrimeCore 2 h.J) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 h.J _ h.J_le).1 h.isPComponent_J).2.2
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hB2 : IsPGroup 2 h.B := (Six.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (isPGroup_S_aux h).to_le (h.B_le.trans inf_le_left)
   have hsup := (GSLit.fixedLayer_sup_pPrimeCore hJq hBJ hB2).1
   have hJBJ : JB ≤ h.J := (GSLit.fixedLayer_le_inf h.J h.B).trans inf_le_left
   obtain ⟨-, e1, -⟩ := restriction_quotient_mulEquiv hJBJ hsup
@@ -160,7 +161,7 @@ theorem rhoA_not_mem_inner (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
   obtain ⟨-, p, f, hp, hp2, hf, hK, hJ⟩ := Sec8Case.exists_params h H.sec8Case
   rintro ⟨k, hk⟩
   have hZ := H.center_eq_bot hCF1
-  have haM : h.a ∈ h.K ⊔ zpowers h.a := mem_sup_right (mem_zpowers _)
+  have haM : h.a ∈ h.K ⊔ zpowers h.a := Subgroup.mem_sup_right (mem_zpowers _)
   have hρ2 : H.rhoA * H.rhoA = 1 := by
     show Eight.modelHom h.K H.a_mem_normalizer_K ⟨h.a, haM⟩ *
       Eight.modelHom h.K H.a_mem_normalizer_K ⟨h.a, haM⟩ = 1

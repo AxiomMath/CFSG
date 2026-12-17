@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC3LocAsm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxU33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -82,12 +84,6 @@ theorem witness_u33_A : Witness u33Data.A := by
     u33PresHom_genPG, map_one] at h1
   exact h1
 
-theorem u33_isSylowT : IsSylowTwoOf u33Data.T ⊤ := by
-  refine ⟨le_top, u33_syl.1, ?_⟩
-  have h : (u33Data.T.subgroupOf ⊤).index = u33Data.T.index := Subgroup.relIndex_top_right _
-  rw [h]
-  exact u33_syl.2
-
 theorem u33_sup_AB : u33Data.A ⊔ u33Data.B = ⊤ := by
   have hTle : u33Data.T ≤ u33Data.A ⊔ u33Data.B := u33Data.T_le_A.trans le_sup_left
   have hA : u33Data.A ≤ u33Data.A ⊔ u33Data.B := le_sup_left
@@ -150,10 +146,10 @@ theorem u33_eq_A {Y : Subgroup U33G} (hTY : u33Data.T ≤ Y) (hY : Nat.card Y = 
 theorem u33_inv (α : MulAut U33G) (hα : u33Data.T.map α.toMonoidHom = u33Data.T) :
     u33Data.A.map α.toMonoidHom = u33Data.A := by
   have hZ : (centerOf u33Data.T).map α.toMonoidHom = centerOf u33Data.T := by
-    rw [← centerOf_map_equiv α, hα]
+    rw [← R3c11.centerOf_map α, hα]
   have hC : (Subgroup.centralizer (centerOf u33Data.T : Set U33G)).map α.toMonoidHom =
       Subgroup.centralizer (centerOf u33Data.T : Set U33G) := by
-    rw [← centralizer_map_equiv α (centerOf u33Data.T), hZ]
+    rw [← fiCentralizer_map_mulEquiv α (centerOf u33Data.T), hZ]
   refine u33_eq_A ?_ ?_ ?_
   · rw [← hα]
     exact Subgroup.map_mono u33Data.T_le_A

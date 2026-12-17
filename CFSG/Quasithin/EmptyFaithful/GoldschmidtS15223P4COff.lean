@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CFacts
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.EmptyFaithful.S152He12E
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem pCoreOf_sup_le : pCoreOf 2 (X ⊔ sOf152 T Mc M B₀) ≤ pCoreOf 2 (kS 
 theorem zS_le_pCoreOf_kS : zSOf T Mc M B₀ ≤ pCoreOf 2 (kS T Mc M B₀) :=
   le_pCoreOf_of_le_normalizer 2 (d.zS_le_S.trans le_sup_right)
     (d.kS_le_centralizer.trans (Subgroup.centralizer_le_normalizer _))
-    (B2F.isPGroup_of_isElemAbelian (card_zS152 d.c.b0 d.c.inputs).2)
+    (G92.isPGroup_two_of_elem (card_zS152 d.c.b0 d.c.inputs).2)
 
 theorem baum_ne_bot : baum (pCoreOf 2 (kS T Mc M B₀)) ≠ ⊥ := by
   have hQ2 : IsPGroup 2 (pCoreOf 2 (kS T Mc M B₀)) := pCoreOf_isPGroup 2 _
@@ -53,7 +54,7 @@ theorem baum_ne_bot : baum (pCoreOf 2 (kS T Mc M B₀)) ≠ ⊥ := by
     rw [h1, Subgroup.card_bot] at h4
     omega
   intro h
-  exact S1414.thompsonJ_ne_bot hQ2 hQ1 (le_bot_iff.mp (h ▸ S1414.thompsonJ_le_baum _))
+  exact H13.thompsonJ_ne_bot' hQ2 hQ1 (le_bot_iff.mp (h ▸ C1GN.thompsonJ_le_baum _))
 
 theorem not_baum_eq (h12 : He12.StageLemma15212W) (hF : ¬ X ≤ Mc) :
     baum (pCoreOf 2 (kS T Mc M B₀)) ≠ baum (pCoreOf 2 (X ⊔ sOf152 T Mc M B₀)) := by

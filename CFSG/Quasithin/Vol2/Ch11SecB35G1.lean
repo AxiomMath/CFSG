@@ -20,20 +20,14 @@ section Images
 
 variable {U : Subgroup G} (hU : IsElemAbelian 2 U)
 
-omit [Finite G] in
-theorem card_autI_eq_relIndex {K : Subgroup G} (hK : K ≤ Subgroup.normalizer (U : Set G)) :
-    Nat.card ↥(autI hU K) = (K ⊓ Subgroup.centralizer (U : Set G)).relIndex K := by
-  rw [autI_eq_autOn]
-  exact card_autOn_eq_relIndex hK
-
 theorem isSylowIn_autI_of {S X : Subgroup G} (hS : QuasithinUnique.IsSylowTwoOf S X)
     (hX : X ≤ Subgroup.normalizer (U : Set G)) : IsSylowIn 2 (autI hU S) (autI hU X) := by
   have hSX := hS.1
   set C := Subgroup.centralizer (U : Set G) with hCdef
   refine ⟨autI_mono hU hSX, E3.isPGroup_autI hU (hSX.trans hX) hS.2.1, ?_⟩
   have h1 := Subgroup.relIndex_mul_card (autI hU S) (autI hU X)
-  rw [inf_eq_left.2 (autI_mono hU hSX), card_autI_eq_relIndex hU hX,
-    card_autI_eq_relIndex hU (hSX.trans hX)] at h1
+  rw [inf_eq_left.2 (autI_mono hU hSX), E6.card_autI hU hX,
+    E6.card_autI hU (hSX.trans hX)] at h1
   have e1 := Subgroup.relIndex_mul_relIndex (S ⊓ C) (X ⊓ C) X (inf_le_inf_right _ hSX)
     inf_le_left
   have e2 := Subgroup.relIndex_mul_relIndex (S ⊓ C) S X inf_le_left hSX
@@ -81,7 +75,7 @@ omit [Finite G] in
 theorem autI_cyclic_of {Y : Subgroup G} (hY : Y ≤ Subgroup.normalizer (U : Set G))
     (hYU : Y ⊓ Subgroup.centralizer (U : Set G) = ⊥) (hYc : IsCyclic ↥Y) :
     IsCyclic ↥(autI hU Y) ∧ Nat.card ↥(autI hU Y) = Nat.card Y := by
-  refine ⟨?_, by rw [card_autI_eq_relIndex hU hY, hYU, Subgroup.relIndex_bot_left]⟩
+  refine ⟨?_, by rw [E6.card_autI hU hY, hYU, Subgroup.relIndex_bot_left]⟩
   set N := Subgroup.normalizer (U : Set G)
   have hYc' : IsCyclic ↥(Y.subgroupOf N) :=
     isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hY).symm.toMonoidHom

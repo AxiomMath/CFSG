@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.KC.Setup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentDefs
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,12 +46,6 @@ private theorem kcLie_not_dvd_pow_sub_one {p x c : ℕ} (hp : p.Prime) (hpx : p 
   rw [← h3] at h1
   exact hp.not_dvd_one ((Nat.dvd_add_right h).mp h1)
 
-private theorem kcLie_not_dvd_pow_add_one {p x c : ℕ} (hp : p.Prime) (hpx : p ∣ x) (hc : c ≠ 0) :
-    ¬ p ∣ x ^ c + 1 := by
-  intro h
-  have h1 : p ∣ x ^ c := dvd_pow hpx hc
-  exact hp.not_dvd_one ((Nat.dvd_add_right h1).mp h)
-
 private theorem kcLie_ordTwistedA_two (Q : ℕ) (hQ : 1 ≤ Q) :
     ∃ M : ℕ, M ∣ (Q ^ 2 - 1) * (Q ^ 3 + 1) ∧ M ≤ (Q ^ 2 - 1) * (Q ^ 3 + 1) ∧
       ordTwistedA 2 Q = Q ^ 3 * M := by
@@ -63,7 +59,7 @@ private theorem kcLie_ordTwistedA_two (Q : ℕ) (hQ : 1 ≤ Q) :
   refine ⟨(Q ^ 2 - 1) * (Q ^ 3 + 1) / Nat.gcd (2 + 1) (Q + 1), Nat.div_dvd_of_dvd hg,
     Nat.div_le_self _ _, ?_⟩
   unfold ordTwistedA
-  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc_two_three Q hQ,
+  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc Q hQ,
     Nat.mul_div_assoc _ hg]
 
 private theorem kcLie_poly (Q : ℕ) (hQ : 3 ≤ Q) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421OmModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -213,7 +214,7 @@ theorem mat_eq_of_form {n : Type} [Fintype n] [DecidableEq n] (J g : Matrix n n 
       Matrix.toLinearMap₂' F (gᵀ * J * g) x y := by
     intro x y
     rw [← Matrix.toLinearMap₂'_comp]
-    simp [Matrix.toLin'_apply]
+    simp
   have h2 : (Matrix.toLinearMap₂' F (gᵀ * J * g) : (n → F) →ₗ[F] (n → F) →ₗ[F] F) =
       Matrix.toLinearMap₂' F J := by
     apply LinearMap.ext₂
@@ -239,7 +240,7 @@ variable {F : Type} [Field F] [CharP F 2] {b c : F}
 
 theorem rWmat_mul_self : rWmat b * rWmat b = 1 := by
   have h2 : b + b = 0 := by
-    have := K421SpProof.two_eq_zero_F F
+    have := two_eq_zero_F F
     linear_combination b * this
   have huv : (vI : OmI) ≠ uI := by decide
   simp only [rWmat, add_mul, mul_add, one_mul, mul_one]

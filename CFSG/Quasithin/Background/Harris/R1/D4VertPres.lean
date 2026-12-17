@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.J2VertHom
 public import Certificates.Certificate300204
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -122,16 +123,6 @@ theorem countP_l28R :
   decide
 
 variable {z a b : X}
-
-theorem pow_of_mul_self (hz2 : z * z = 1) (n : ℕ) : z ^ n = 1 ∨ z ^ n = z := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      rw [pow_succ, h, one_mul]
-    · left
-      rw [pow_succ, h, hz2]
 
 end Words
 

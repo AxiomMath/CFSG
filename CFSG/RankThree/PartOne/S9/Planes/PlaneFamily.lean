@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S9.StatementsAlpha
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.PartOne.S9.Planes.CommutingPath
 import CFSG.RankThree.PartOne.S9.Planes.NormalPlaneWitness
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -35,7 +36,7 @@ theorem planeFamilyProductCoreNormalizer : PlaneFamilyProductCoreNormalizer := b
         obtain ⟨F', hF'c, -, hF'X⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (n := 2)
           (H := ⊥) (L := X (i + 1)) (by rw [Subgroup.card_bot]; exact one_dvd _)
           (Planes.pow_dvd_card_of_le_card hp hXe hXcard) bot_le
-        have hF'e : IsElementaryAbelian p F' := Planes.isElementaryAbelian_of_le hF'X hXe
+        have hF'e : IsElementaryAbelian p F' := Quasithin.BlueprintB2.isElementaryAbelian_of_le hF'X hXe
         have hcomm : ⁅F, F'⁆ = ⊥ :=
           eq_bot_iff.2 ((Subgroup.commutator_mono hFX hF'X).trans (hXc i (by omega)).le)
         exact ⟨F', hF'X, hF'e, hF'c,
@@ -51,13 +52,13 @@ theorem planeFamilyProductCoreNormalizer : PlaneFamilyProductCoreNormalizer := b
   obtain ⟨E, hEU, hE, hEc, -, hall⟩ := productRankNormalPlaneWitness G p hp hp2 P U hP hUP hU2 hU3
   obtain ⟨hEgU, -, hrkg, -⟩ := hall g hg
   obtain ⟨-, -, hrk1, -⟩ := hall 1 (one_mem _)
-  rw [Planes.conjugate_one] at hrk1
+  rw [ComponentClassification.LiteratureLocal.conjugate_one'] at hrk1
   have hEP : E ≤ P := hEU.trans hUP
   have hE1 : f E = f E₀ := hconst E hEP hE hEc hrk1
   have hEg : f (conjugate E g) = f E₀ :=
     hconst (conjugate E g) (hEgU.trans hUP) (Planes.isElementaryAbelian_conjugate hp hE g)
-      (by rw [Planes.card_conjugate, hEc]) hrkg
-  apply Planes.mem_normalizer_of_conjugate_eq
+      (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hEc]) hrkg
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   calc conjugate (f E₀) g = conjugate (f E) g := by rw [hE1]
     _ = f (conjugate E g) := hf2 E hEP hE hEc g (hEgU.trans hUP)
     _ = f E₀ := hEg

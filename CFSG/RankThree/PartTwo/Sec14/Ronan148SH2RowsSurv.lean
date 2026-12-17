@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Rows
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -24,7 +26,7 @@ theorem rowOfH2_of_center {X : Type} [Group X]
   have hLC : L ≤ C := hLA ▸ le_sup_left
   have hSL : SectionFourHyp ↥L :=
     Census.sectionFourHyp_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLC)
-      (sectionFourHyp_subgroup hC4 (L.subgroupOf C))
+      (Census.sectionFourHyp_subgroup hC4 (L.subgroupOf C))
   have hZ := hZS ↥L hSL hLq (isPGroup_center_of_normal hCθ hLC hCL hLq) ⟨e.trans eSX⟩
   exact hconcl ↥L ⟨((RonanK429.quotCenterEquivOfEqBot hZ).trans e).trans eSX⟩
 
@@ -33,14 +35,6 @@ end Center
 section Rows
 
 
-
-theorem checkSL_m24 : ∀ q < 626, 2 ≤ q → q ^ 3 ∣ 244823040 →
-    244823040 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  decide +kernel
-
-theorem checkSU_m24 : ∀ q < 626, 2 ≤ q → q ^ 3 ∣ 244823040 →
-    244823040 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  decide +kernel
 
 theorem rowOfH2_j2 : RowOfH2 (Spor .J2) := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J2.nonempty_mulEquiv

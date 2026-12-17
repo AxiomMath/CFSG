@@ -10,6 +10,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019LinInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.LocalRing.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic_2
 
 public section
 
@@ -154,13 +159,6 @@ theorem sq_apply_eq_zero_of_not_mem {x g : StatedSp r K} {O : Set K[X]}
     rw [LinearMap.sub_apply, h1, one_apply_eq_self, sub_self]
   rw [sq, mul_apply_eq_comp, h0, map_zero]
 
-private theorem matrix_mul_comm_of_le_one {E : Type*} [CommRing E] {m : ℕ} (hm : m ≤ 1)
-    (M N : Matrix (Fin m) (Fin m) E) : M * N = N * M := by
-  have : Subsingleton (Fin m) := Fin.subsingleton_iff_le_one.2 hm
-  ext i j
-  rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_subsingleton _ i,
-    Fintype.sum_subsingleton _ i, Subsingleton.elim j i, mul_comm]
-
 private theorem not_comm_of_isQuasisimple {G : Type*} [Group G] {A : Subgroup G}
     (hA : CFSG.IsQuasisimple ↥⁅A, A⁆) : ¬ ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
   intro hc
@@ -214,30 +212,6 @@ theorem spBlockQuad_fixed [FiniteDimensional K (Fin r ⊕ Fin r → K)]
     exact hWq v hv
   · exact sq_apply_eq_zero_of_not_mem uA.2 hk (by simpa using hkX) hv
 
-private theorem sq_inv_sub_one_eq_zero {R : Type*} [Ring R] (u : Rˣ) (hu : ((u : R) - 1) ^ 2 = 0) :
-    (((u⁻¹ : Rˣ) : R) - 1) ^ 2 = 0 := by
-  have hab : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  have hba : ((u⁻¹ : Rˣ) : R) * (u : R) = 1 := u.inv_mul
-  have e1 : ((u⁻¹ : Rˣ) : R) - 1 = -(((u : R) - 1) * ((u⁻¹ : Rˣ) : R)) := by
-    rw [sub_mul, hab, one_mul, neg_sub]
-  have e2 : ((u⁻¹ : Rˣ) : R) * ((u : R) - 1) = ((u : R) - 1) * ((u⁻¹ : Rˣ) : R) := by
-    rw [mul_sub, sub_mul, hba, hab, mul_one, one_mul]
-  calc (((u⁻¹ : Rˣ) : R) - 1) ^ 2
-      = ((u : R) - 1) * (((u⁻¹ : Rˣ) : R) * ((u : R) - 1)) * ((u⁻¹ : Rˣ) : R) := by
-        rw [sq, e1, neg_mul_neg, mul_assoc, mul_assoc, mul_assoc]
-    _ = ((u : R) - 1) ^ 2 * (((u⁻¹ : Rˣ) : R) * ((u⁻¹ : Rˣ) : R)) := by
-        rw [e2, sq, mul_assoc, mul_assoc, mul_assoc]
-    _ = 0 := by rw [hu, zero_mul]
-
-private theorem sq_inv_sub_one_eq_zero_gl {E M : Type*} [CommRing E] [AddCommGroup M] [Module E M]
-    (u : LinearMap.GeneralLinearGroup E M) (hu : ((u : M →ₗ[E] M) - 1) ^ 2 = 0) :
-    (((u⁻¹ : LinearMap.GeneralLinearGroup E M) : M →ₗ[E] M) - 1) ^ 2 = 0 :=
-  sq_inv_sub_one_eq_zero u hu
-
-private theorem gl_comm_of_le_one {E : Type*} [Field E] {m : ℕ} (hm : m ≤ 1) (g g' : GL (Fin m) E) :
-    g * g' = g' * g :=
-  Units.ext (matrix_mul_comm_of_le_one hm _ _)
-
 open CFSG.RankThree.PartOne.KCUnitary (blockApply blockApply_mem blockApply_blockApply
   blockApply_one blockGL)
 
@@ -257,7 +231,7 @@ theorem spBlockQuad_paired [FiniteDimensional K (Fin r ⊕ Fin r → K)]
     push Not at hlt
     apply hnc
     intro g hg g' hg'
-    have h1 := gl_comm_of_le_one (by omega) (ψ ⟨g, hg⟩) (ψ ⟨g', hg'⟩)
+    have h1 := commute_of_le_one (by omega) (ψ ⟨g, hg⟩) (ψ ⟨g', hg'⟩)
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (ψ.injective h1)
   let b : Module.Basis (Fin (primaryMultiplicity (spEnd x) (h : K[X]))) (AdjoinRoot (h : K[X]))
@@ -399,33 +373,8 @@ section Main
 
 variable {r : ℕ} {K : Type} [Field K] [Finite K]
 
-private theorem exists_ne_zero_sq_ne_one (hK : 4 ≤ Nat.card K) : ∃ l : K, l ≠ 0 ∧ l ^ 2 ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1, -1} := by
-    intro l _
-    by_cases hl : l = 0
-    · simp [hl]
-    · rcases sq_eq_one_iff.1 (h l hl) with h1 | h1 <;> simp [h1]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h3 : ({0, 1, -1} : Finset K).card ≤ 3 := Finset.card_le_three
-  omega
-
-private theorem not_dvd_orderOf_of_isPGroup_two' {G : Type*} [Group G] {q : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) {T : Subgroup G} (hT : IsPGroup 2 T) : ∀ t ∈ T, ¬ q ∣ orderOf t := by
-  intro t ht hdvd
-  obtain ⟨j, hj⟩ := hT ⟨t, ht⟩
-  have h1 : orderOf t ∣ 2 ^ j := by
-    apply orderOf_dvd_of_pow_eq_one
-    have := congrArg Subtype.val hj
-    simpa using this
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow (hdvd.trans h1)))
-
 omit [Finite K] in
-private theorem sq_eq_one_of_mem_ker_proj [NeZero r] {s : StatedSp r K}
+public theorem sq_eq_one_of_mem_ker_proj [NeZero r] {s : StatedSp r K}
     (hs : s ∈ (proj r K).ker) : s ^ 2 = 1 := by
   rw [SymplecticHigher.ker_proj] at hs
   obtain ⟨c, hc2, hc⟩ := CFSG.RankThree.PartOne.KCSpComm.exists_scalar_of_mem_spScalars hs

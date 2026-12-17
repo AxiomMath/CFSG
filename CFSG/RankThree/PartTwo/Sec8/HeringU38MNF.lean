@@ -69,7 +69,7 @@ theorem exists_fixed_conj {σ : K ≃+* K} (hσ : orderOf σ = 3) {β : MulAut (
   ·
     show glAut σ (GeneralLinearGroup.scalar (Fin 3) μ * (B₂ : GL (Fin 3) K)) =
       GeneralLinearGroup.scalar (Fin 3) μ * (B₂ : GL (Fin 3) K)
-    rw [map_mul, glAut_scalar, hσB, hσμ, map_mul, map_inv]
+    rw [map_mul, Sec14.Item148Rank.glAut_scalar148, hσB, hσμ, map_mul, map_inv]
     have e1 := (commute_scalar c (B₂ : GL (Fin 3) K)).eq
     have e2 := (commute_scalar c (GeneralLinearGroup.scalar (Fin 3) μ)).eq
     calc (GeneralLinearGroup.scalar (Fin 3) c)⁻¹ * GeneralLinearGroup.scalar (Fin 3) μ *

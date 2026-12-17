@@ -9,7 +9,6 @@ public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SFiveBase1
 public import CFSG.Sporadic.Schreier.J4SPointwise
 public meta import CFSG.Sporadic.J4.PrimSpec
-public import Certificates.Certificate2177
 public import CFSG.Sporadic.Schreier.J4SOddData
 public meta import CFSG.Sporadic.Schreier.J4SOddData
 public import CFSG.Sporadic.Schreier.J4SOrbits
@@ -19,6 +18,7 @@ public meta import CFSG.Sporadic.Schreier.J4SPrimes
 public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
 public meta import CFSG.Sporadic.Schreier.J4SKCent
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Data.Array
 
 @[expose] public noncomputable section
 
@@ -41,7 +41,7 @@ theorem a276_fix
   obtain ⟨n, hn, rfl⟩ := exists_η_eq hb
   rw [a276_acts] at h
   have hlt : app11 (wordCols a276Word) n < 2 ^ 11 :=
-    vecMulN_lt (fun j hj => by rw [← getElem!_eq_getD']; exact a276_check.1.2 j hj) n
+    vecMulN_lt (fun j hj => by rw [← KS.SporSch.J4B.get!_eq]; exact a276_check.1.2 j hj) n
   rcases a276_check.2.2.2 n hn (η_injOn hlt hn h) with rfl | rfl
   · exact Or.inl η_zero
   · exact Or.inr rfl

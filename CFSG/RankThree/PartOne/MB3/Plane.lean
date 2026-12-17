@@ -60,7 +60,7 @@ theorem centralizes_of_commutator_mem_theta {p : ℕ} (hp : p.Prime) {K X : Subg
       rw [← hzk]
       exact h2
     have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-    exact Sec125.ne_bot_of_isQuasisimple hq (hperf ▸ hcomm)
+    exact Quasithin.S152V.ne_bot_of_quasisimple hq (hperf ▸ hcomm)
 
 structure Branch (p : ℕ) (A : Subgroup G) (c : G) (L B : Subgroup G) (n : ℕ) (b : G)
     (S K K' : Subgroup G) (a' : G) : Prop where

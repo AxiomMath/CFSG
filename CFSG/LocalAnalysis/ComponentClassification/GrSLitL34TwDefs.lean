@@ -177,3 +177,82 @@ structure TwModel {G : Type} [Group G] (M K : Subgroup G) (t : G) (ρ : ↥M →
   (T.subgroupOf M).map ρ
 
 end CFSG.ComponentClassification.GrSLit.L34Tw
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+
+public theorem mul_e (x y : WrE) : (x * y).e = xor x.e y.e := by
+  rw [WrE.mul_def]
+  split <;> rfl
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem mem_ssS {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem _root_.CFSG.ComponentClassification.GrSLit.L34Tw.Map.mem_wrR_iff {x : WrE} : x ∈ wrR ↔ x.a ∈ R ∧ x.b ∈ R := Iff.rfl
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+
+public theorem wmul_sw (x y : WrE) (hy : y.e = true) : x * y = ⟨x.b * y.a, x.a * y.b, !x.e⟩ := by
+  rw [WrE.mul_def, hy]
+  simp
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+
+public theorem wmul_ns (x y : WrE) (hy : y.e = false) : x * y = ⟨x.a * y.a, x.b * y.b, x.e⟩ := by
+  rw [WrE.mul_def, hy]
+  simp
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_imgT_iff_uu {M T : Subgroup G} {ρ : ↥M →* WrE} {z : WrE} :
+    z ∈ imgT T M ρ ↔ ∃ m : ↥M, (m : G) ∈ T ∧ ρ m = z := by
+  unfold imgT
+  rw [Subgroup.mem_map]
+  exact ⟨fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mp hm, e⟩,
+    fun ⟨m, hm, e⟩ => ⟨m, mem_subgroupOf.mpr hm, e⟩⟩
+
+end CFSG.ComponentClassification.GrSLit.L34Tw
+
+namespace CFSG.ComponentClassification.GrSLit.L34Tw.Good
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.PSL3Four
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {K : Subgroup G} {t : G} {ρ : ↥M →* WrE}
+
+omit [Finite G] in
+public theorem ssS_le_range (hρ : TwModel M K t ρ) : ssS ≤ ρ.range := by
+  rintro ⟨xa, xb, xe⟩ hx
+  obtain ⟨hxe, hxa, hxb⟩ := mem_ssS.mp hx
+  simp only at hxe hxa hxb
+  subst hxe
+  obtain ⟨m, -, hm⟩ := hρ.K_surj xa hxa
+  obtain ⟨m', -, hm'⟩ := hρ.Kt_surj xb hxb
+  refine MonoidHom.mem_range.mpr ⟨m * m', ?_⟩
+  rw [map_mul, hm, hm']
+  simp [WrE.mul_def]
+
+end CFSG.ComponentClassification.GrSLit.L34Tw.Good

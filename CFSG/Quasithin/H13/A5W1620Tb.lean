@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A5W1622s
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.H13.A5Z1367e
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -165,7 +166,7 @@ theorem Lv_le_of_rankTwo
     have hU := SBd8.trioIsPSU33 h2
     have hZ := SBc11.center_eq_bot_of_list (Or.inr (Or.inr hU))
     exact S.Lv_le_of_exclusion h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hq (hKF.u33 _ hU)
-      (quotCenterEquivOfEqBot hZ) (Or.inr (Or.inr (SBc11.card_of_isPSU_three_three hU)))
+      (quotCenterEquivOfEqBot hZ) (Or.inr (Or.inr (Vol2.Ch11.SecA.card_of_isPSU_three hU)))
   ·
     obtain ⟨-, -, ⟨e6⟩⟩ := hh
     exact S.Lv_le_of_exclusion h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hq hKF.alt6 e6

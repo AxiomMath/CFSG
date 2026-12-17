@@ -32,7 +32,7 @@ theorem fun_case_hyps {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
   subst hLx
   obtain ⟨hr, hr2, t, n, f, hadm, hq, hmodel⟩ := hC.lie
   have hMx : D.M.map (MulAut.conj x).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer hxM)
+    sz32b_mem_normalizer_iff_map.mp (Subgroup.le_normalizer hxM)
   have hLxC : L.map (MulAut.conj x).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M (MulAut.conj x) hMx hC.memL
   obtain ⟨e1⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_barInf_equiv_of_calC hC.memL
@@ -79,13 +79,13 @@ theorem fun_case_dichotomy (hFunComm : K_FunCommute) {D : Data G} {V₀ V L : Su
       ⁅X, X.map (MulAut.conj t).toMonoidHom⁆ ≤ CFSG.Open.pCoreOf 2 D.M := by
   classical
   have hMx : D.M.map (MulAut.conj x).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer hxM)
+    sz32b_mem_normalizer_iff_map.mp (Subgroup.le_normalizer hxM)
   have hLxC : Lx ∈ calC D.M := by
     rw [hLx]
     exact UC6S846.calC_map D.M (MulAut.conj x) hMx hC.memL
   by_cases htN : t ∈ Subgroup.normalizer (Lx : Set G)
   · have hLxt : Lx.map (MulAut.conj t).toMonoidHom = Lx :=
-      UC6S846.mem_normalizer_iff_map_conj.mp htN
+      sz32b_mem_normalizer_iff_map.mp htN
     have hO2map : CFSG.Open.pCoreOf 2 Lx ≤ X.map (MulAut.conj t).toMonoidHom := by
       have h1 : CFSG.Open.pCoreOf 2 (Lx.map (MulAut.conj t).toMonoidHom) =
           (CFSG.Open.pCoreOf 2 Lx).map (MulAut.conj t).toMonoidHom :=
@@ -306,7 +306,7 @@ theorem delta17_12_case_fun_triple (hFunComm : K_FunCommute) {D : Data G}
   set Lx : Subgroup G := L.map (MulAut.conj x).toMonoidHom with hLx
   set H' : Subgroup G := D.T ⊔ X with hH'
   have hMx : D.M.map (MulAut.conj x).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer hxM)
+    sz32b_mem_normalizer_iff_map.mp (Subgroup.le_normalizer hxM)
   have hLxC : Lx ∈ calC D.M := by
     rw [hLx]
     exact UC6S846.calC_map D.M (MulAut.conj x) hMx hC.memL

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5
 import CFSG.Monster.B.Co2.IsInvA
 public import CFSG.Sporadic.SuzRecog.SuzL34.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -181,7 +182,7 @@ theorem card_Tbar16 : Nat.card Tbar16 = 4 := by
     ext g
     change g ∈ Subgroup.closure ({a, b} : Set (Equiv.Perm (Fin 16))) ↔
       g ∈ insert 1 (insert a (insert b {a * b}))
-    simp [mem_closure_pair_iff ha hb hab]
+    simp [mem_four_iff ha hb hab]
   change Nat.card ↥(Tbar16 : Set (Equiv.Perm (Fin 16))) = 4
   have hfin : (Tbar16 : Set (Equiv.Perm (Fin 16))) =
       ↑({1, a, b, a * b} : Finset (Equiv.Perm (Fin 16))) := by

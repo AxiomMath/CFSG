@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartF
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts6
 public import CFSG.Quasithin.Vol2.Ch11SecO1A
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

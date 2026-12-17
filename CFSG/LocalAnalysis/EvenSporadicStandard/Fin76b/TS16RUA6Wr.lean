@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8WrHom
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -87,10 +92,6 @@ theorem decOf_mul_of_mem {τ σ : Yaut} (hτ : τ ∈ Yone) (hσ : σ ∈ Yone) 
   rw [h1, h2] at h
   exact h
 
-theorem zmod_two_xor (a b : Bool) :
-    (if xor a b then (1 : ZMod 2) else 0) = (if a then 1 else 0) + (if b then 1 else 0) := by
-  cases a <;> cases b <;> decide
-
 @[expose] noncomputable def sgnY : Yaut →* Multiplicative (ZMod 2) where
   toFun τ := Multiplicative.ofAdd (if (TS8Wr.decOf τ).1 then (1 : ZMod 2) else 0)
   map_one' := by
@@ -102,7 +103,7 @@ theorem zmod_two_xor (a b : Bool) :
     show Multiplicative.ofAdd (if (TS8Wr.decOf (τ * σ)).1 then (1 : ZMod 2) else 0) =
       Multiplicative.ofAdd (if (TS8Wr.decOf τ).1 then (1 : ZMod 2) else 0) *
         Multiplicative.ofAdd (if (TS8Wr.decOf σ).1 then (1 : ZMod 2) else 0)
-    rw [h, zmod_two_xor, ofAdd_add]
+    rw [h, Quasithin.D35Chk.ite_xor_zmod, ofAdd_add]
 
 theorem sgnY_eq_one_iff (τ : Yaut) : sgnY τ = 1 ↔ τ ∈ Yone := by
   rw [← decOf_fst_eq_false_iff]
@@ -113,7 +114,7 @@ theorem sgnY_eq_one_iff (τ : Yaut) : sgnY τ = 1 ↔ τ ∈ Yone := by
   · simp
 
 theorem le_Yone_of_simple {H : Subgroup Yaut} (e : ↥H ≃* A6) : H ≤ Yone := by
-  have : IsSimpleGroup A6 := CFSG.EvenSporadicStandard.M24Std.DRes.alt6_simple
+  have : IsSimpleGroup A6 := isSimpleGroup_alt6
   have : IsSimpleGroup ↥H := e.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (sgnY.comp H.subtype).ker with h | h
   · exfalso
@@ -121,7 +122,7 @@ theorem le_Yone_of_simple {H : Subgroup Yaut} (e : ↥H ≃* A6) : H ≤ Yone :=
       (MonoidHom.ker_eq_bot_iff _).1 h
     have h1 := Nat.card_le_card_of_injective _ hinj
     have h2 : Nat.card ↥H = 360 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.EvenSporadicStandard.M24Std.DRes.card_alt6]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have h3 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [← Nat.card_congr (Multiplicative.ofAdd : ZMod 2 ≃ Multiplicative (ZMod 2)),
         Nat.card_zmod]

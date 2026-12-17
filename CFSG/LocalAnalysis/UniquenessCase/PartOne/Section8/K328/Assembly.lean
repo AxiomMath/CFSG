@@ -10,15 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 open CFSG.Blueprint (LieModel)
 open CFSG.Open
 
-theorem isElemAbelian_of_card_three {G : Type} [Group G] {Q : Subgroup G} (hQ : Nat.card Q = 3) :
-    IsElemAbelian 3 Q := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic Q := isCyclic_of_prime_card hQ
-  refine ⟨⟨⟨fun a b => (IsCyclic.commGroup : CommGroup Q).mul_comm a b⟩⟩, fun x hx => ?_⟩
-  have h : (⟨x, hx⟩ : Q) ^ Nat.card Q = 1 := pow_card_eq_one'
-  rw [hQ] at h
-  simpa using congrArg Subtype.val h
-
 theorem normalizer_le_gamma {G : Type} [Group G] [Finite G] {P Q : Subgroup G} (hQP : Q ≤ P)
     (hQ : Nat.card Q = 3) : Subgroup.normalizer (Q : Set G) ≤ rankThreeGamma 1 3 P := by
   unfold rankThreeGamma GLBCore
@@ -31,7 +22,7 @@ theorem assembly : AssemblyStatement := by
   set Γ := rankThreeGamma 1 3 P with hΓ
   have hpos' := hpos
   obtain ⟨hZ3, hZX, hXC, -, -, -, -⟩ := hpos'
-  have hZ3' : Nat.card Z = 3 := by rwa [card_subgroupOf_of_le hZK] at hZ3
+  have hZ3' : Nat.card Z = 3 := by rwa [PartTwo.s16c4v1_shp_card_subgroupOf hZK] at hZ3
   have hZXG : Z ≤ X := fun z hz => by
     have : (⟨z, hZK hz⟩ : K) ∈ X.subgroupOf K := hZX (by simpa [Subgroup.mem_subgroupOf] using hz)
     simpa [Subgroup.mem_subgroupOf] using this
@@ -53,7 +44,7 @@ theorem assembly : AssemblyStatement := by
         rw [← hc]; group
       rw [this]; exact hn⟩
     have hpg : IsPGroup 3 (Z.subgroupOf X) :=
-      IsPGroup.of_card (n := 1) (by rw [card_subgroupOf_of_le hZXG, hZ3', pow_one])
+      IsPGroup.of_card (n := 1) (by rw [PartTwo.s16c4v1_shp_card_subgroupOf hZXG, hZ3', pow_one])
     have hle := hpg.le_sylow_of_normal Q
     intro z hz
     rw [← hQ]
@@ -79,7 +70,7 @@ theorem assembly : AssemblyStatement := by
     rw [hE₂, Subgroup.card_map_of_injective K.subtype_injective,
       Subgroup.card_map_of_injective (MulAut.conj k).injective, hcard9]
   have hpg2 : IsPGroup 3 (E₂.subgroupOf X) :=
-    IsPGroup.of_card (n := 2) (by rw [card_subgroupOf_of_le hE₂X, hE₂card]; norm_num)
+    IsPGroup.of_card (n := 2) (by rw [PartTwo.s16c4v1_shp_card_subgroupOf hE₂X, hE₂card]; norm_num)
   obtain ⟨R, hR⟩ := hpg2.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q R
   set h : G := (g : G)⁻¹ * (k : G) with hh

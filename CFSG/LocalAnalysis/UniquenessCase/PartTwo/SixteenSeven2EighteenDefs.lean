@@ -29,8 +29,4 @@ structure Insp18 (D : Data G) (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) (L 
         ∀ J ∈ deltaConj Δ g, J ≤ centralizer ({u} : Set G) ∨
           D.k + 1 ≤ E3.mQuot J (J ⊓ centralizer ({u} : Set G))
 
-theorem s16c167_k_le_two (D : Data G) : D.k ≤ 2 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  split_ifs <;> omega
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

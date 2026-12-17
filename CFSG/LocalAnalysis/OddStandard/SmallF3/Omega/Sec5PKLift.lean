@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,8 +61,8 @@ theorem sec5pk_lift {R M O : Subgroup G} (hR : IsPGroup 2 R) (hO : Odd (Nat.card
     rw [h1]
     simpa using hOn m⁻¹ (M.inv_mem hm) (a * m * a⁻¹ * m⁻¹) (hRM a ha m hm)
   obtain ⟨n, hn, hfix⟩ :=
-    CFSG.ClassicalInvolution.Asc77.AscE184Sect.exists_fixed_mem_coset
-      (A := R) (N := O) hR hO hAN (x := m) hx
+    exists_fixed_mem_coset_of_odd
+      (E := R) (N := O) hR hO hAN (x := m) hx
   refine ⟨m * n, ⟨M.mul_mem hm (hOM hn), ?_⟩, ?_⟩
   · refine Subgroup.mem_centralizer_iff.mpr ?_
     intro a ha

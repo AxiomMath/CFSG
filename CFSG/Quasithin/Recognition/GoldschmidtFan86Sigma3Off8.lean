@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off7
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,17 +15,13 @@ abbrev oL (H : Type*) [Group H] : Subgroup H := oddOrderSubgroup (⊤ : Subgroup
 
 variable {H : Type*} [Group H] {S : Subgroup H} {x : H}
 
-theorem orderOf_conj' (g y : H) : orderOf (g * y * g⁻¹) = orderOf y := by
-  have := (MulAut.conj g).orderOf_eq y
-  simpa [MulAut.conj_apply] using this
-
 theorem odd_mem_oL {y : H} (hy : Odd (orderOf y)) : y ∈ oL H :=
   Subgroup.subset_closure ⟨Subgroup.mem_top y, hy⟩
 
 theorem oL_normal : (oL H).Normal := by
   refine ⟨fun n hn g => ?_⟩
   induction hn using Subgroup.closure_induction with
-  | mem y hy => exact odd_mem_oL (by rw [orderOf_conj']; exact hy.2)
+  | mem y hy => exact odd_mem_oL (by rw [Monster.GMS.orderOf_conj_aux]; exact hy.2)
   | one => simp
   | mul y z _ _ hy hz =>
     have : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
@@ -40,7 +39,7 @@ theorem nQ_le_oL (x : H) (hx : orderOf x = 3) : nQ H x ≤ oL H := by
   have h1 : e * (x * e * x⁻¹) = (e * x * e⁻¹) * x⁻¹ := by rw [hinv]; group
   rw [h1]
   refine (oL H).mul_mem (odd_mem_oL ?_) (odd_mem_oL ?_)
-  · rw [orderOf_conj', hx]; decide
+  · rw [Monster.GMS.orderOf_conj_aux, hx]; decide
   · rw [orderOf_inv, hx]; decide
 
 theorem comm_mem_oL (hx : orderOf x = 3) (q : H) : x * q * x⁻¹ * q⁻¹ ∈ oL H := by
@@ -48,7 +47,7 @@ theorem comm_mem_oL (hx : orderOf x = 3) (q : H) : x * q * x⁻¹ * q⁻¹ ∈ o
   rw [this]
   refine (oL H).mul_mem (odd_mem_oL ?_) (odd_mem_oL ?_)
   · rw [hx]; decide
-  · rw [orderOf_conj', orderOf_inv, hx]; decide
+  · rw [Monster.GMS.orderOf_conj_aux, orderOf_inv, hx]; decide
 
 variable [Finite H]
 
@@ -68,15 +67,8 @@ theorem Hyp3.oL_inf_Q (h : Hyp3 H S x) : oL H ⊓ oQ H = nQ H x := by
   calc 2 ^ j ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hj2
     _ = 4 := by norm_num
 
-omit [Finite H] in
-theorem conj_zpowers_self {w : H} (hw : w ∈ Subgroup.zpowers x) : x * w * x⁻¹ = w := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have := (Commute.self_zpow x m).eq
-  rw [this]
-  group
-
 theorem Hyp3.oL_eq (h : Hyp3 H S x) : oL H = nQ H x ⊔ Subgroup.zpowers x := by
-  have hx3 := mul_mul_eq_one_of_orderOf h.ord
+  have hx3 := mul_self_mul_self_eq_one h.ord
   have hle : nQ H x ⊔ Subgroup.zpowers x ≤ oL H :=
     sup_le (nQ_le_oL x h.ord) (Subgroup.zpowers_le.2 (odd_mem_oL (by rw [h.ord]; decide)))
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm

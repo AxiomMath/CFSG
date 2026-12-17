@@ -38,7 +38,7 @@ theorem ncard_sq_roots_tz_le (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCor
     {s : G | s ∈ S ∧ s ^ 2 = t * (x₁ * x₂) ^ 2}.ncard ≤ 8 := by
   classical
   obtain ⟨φ, hφinj, hφrange, hφx₁, hφx₂, hφlam⟩ := h.wreath.exists_embedding
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htauH : tau ∈ invCent t := h.toCtx0.le_invCent h.tau_mem
   have ht_tau : t * tau = tau * t := (mem_invCent_iff.mp htauH).symm
   have htau_inv : tau⁻¹ = t * tau := by
@@ -92,7 +92,7 @@ theorem ncard_sq_roots_tz_le (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCor
       have h2 : (t * (x₁ * x₂) ^ 2) * ((x₁ * x₂) ^ 2)⁻¹ ∈ L :=
         Subgroup.mul_mem L hmem (Subgroup.inv_mem L hzL)
       rwa [mul_assoc, mul_inv_cancel, mul_one] at h2
-    exact t_not_mem_L h.hyp htl
+    exact S4B.p12a_hyp_t_not_mem_L h.hyp htl
   have hσW : ∀ m : WMod, φ (sigmaModel m) = tau * φ m * tau⁻¹ := by
     intro m
     have hm : m ∈ Subgroup.closure ({WMod.wx₁, WMod.wx₂, WMod.wlam} : Set WMod) := by

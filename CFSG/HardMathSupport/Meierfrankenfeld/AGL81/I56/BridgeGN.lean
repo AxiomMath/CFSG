@@ -58,7 +58,7 @@ theorem exists_maxElemAbelian_comm (hGN : GNSetting X T) {L : Subgroup (X ⧸ gn
         have : ⁅l, a⁆ ∈ ⁅L, A.map (QuotientGroup.mk' (gnC T))⁆ := Subgroup.commutator_mem_commutator hl ha
         rw [hb, Subgroup.mem_bot] at this
         exact commutatorElement_eq_one_iff_mul_comm.1 this
-      · exact absurd (CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.commutator_eq_of_ne_bot hQ
+      · exact absurd (Setup.Layer.comm_eq_of_quasisimple hQ
           (hnorm A hA) hb) (hno A hA)
     have hJle : gnImg T (thompsonJ T) ≤ Subgroup.centralizer (L : Set (X ⧸ gnC T)) := by
       unfold gnImg thompsonJ
@@ -112,7 +112,7 @@ theorem not_two_dvd_card_center (hGN : GNSetting X T) {L : Subgroup (X ⧸ gnC T
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_rfl Subgroup.le_normalizer hK2
   have h2' := CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 hsub
   have h3 : CFSG.Open.pCoreOf 2 (⊤ : Subgroup (X ⧸ gnC T)) = ⊥ := by
-    rw [CFSG.Quasithin.pCoreOf_top, CFSG.pCore_eq_iSup]
+    rw [F6.GoldAmL.pCoreOf_top_eq, CFSG.pCore_eq_iSup]
     refine eq_bot_iff.2 (iSup_le fun N => iSup_le fun hN => iSup_le fun hN2 => ?_)
     have : N ≤ CFSG.pCore 2 (X ⧸ gnC T) := le_sSup ⟨hN, hN2⟩
     rw [FF531.pCore_two_gnQuot hGN] at this
@@ -133,18 +133,6 @@ omit [Finite X] in
 omit [Finite X] in
 theorem valHom'_injective (hV : IsElemAbelian 2 (gnV T)) : Function.Injective (valHom' hV) :=
   IntMod.val_injective
-
-theorem isSylowTwoOf_map {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) {S M : Subgroup A} (h : IsSylowTwoOf S M) :
-    IsSylowTwoOf (S.map f) (M.map f) := by
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map f, ?_⟩
-  have := Subgroup.relIndex_map_map_of_injective S M hf
-  intro hd
-  apply h.2.2
-  have h' : (S.map f).relIndex (M.map f) = S.relIndex M := this
-  have hd' : 2 ∣ (S.map f).relIndex (M.map f) := hd
-  rw [h'] at hd'
-  exact hd'
 
 theorem agl81I56_of_gf2EightFive (hGF : GF2EightFive) (hZ : AltOddCentreTrivial) : AGL81I56 := by
   classical
@@ -169,7 +157,7 @@ theorem agl81I56_of_gf2EightFive (hGF : GF2EightFive) (hZ : AltOddCentreTrivial)
     rintro _ ⟨q, hq, rfl⟩ _ ⟨l, hl, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hAN hq) l).mp hl
     exact ⟨_, this, by simp⟩
-  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := le_normalizer_of_conj hA1n
+  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hA1n
   have hHN : H ≤ Subgroup.normalizer (L1 : Set _) := sup_le Subgroup.le_normalizer hA1N
   have hLn : ∀ h ∈ H, ∀ l ∈ L1, h * l * h⁻¹ ∈ L1 :=
     fun h hh l hl => (Subgroup.mem_normalizer_iff.mp (hHN hh) l).mp hl

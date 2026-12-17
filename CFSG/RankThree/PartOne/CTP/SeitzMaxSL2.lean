@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSLRoot
 public import CFSG.RankThree.PartOne.CTP.LinearEdge
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonTraceField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -101,7 +104,7 @@ variable {F : Type} [Field F]
   QuotientGroup.mk' (Subgroup.center (SpecialLinearGroup (Fin 2) F))
 
 theorem mkPSL_injective [CharP F 2] : Function.Injective (mkPSL F) := by
-  rw [← MonoidHom.ker_eq_bot_iff, mkPSL, QuotientGroup.ker_mk', center_sl2_eq_bot]
+  rw [← MonoidHom.ker_eq_bot_iff, mkPSL, QuotientGroup.ker_mk', center_SL2_eq_bot']
 
 @[expose] def rootHom (k : Subfield F) (a₁ a₂ : F) :
     Multiplicative (k × k) →* SpecialLinearGroup (Fin 2) F where
@@ -148,15 +151,9 @@ theorem card_sq_dvd_card {k : Subfield F} {a₁ a₂ : F} (ha₁ : a₁ ≠ 0) (
   rw [← hcard]
   exact Subgroup.card_dvd_of_le hle
 
-theorem exists_card_eq_two_pow (F : Type) [Field F] [Finite F] [CharP F 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem mem_subfield_of_sq_mem [Finite F] [CharP F 2] (S : Subfield F) {z : F}
     (hz : z ^ 2 ∈ S) : z ∈ S := by
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
   have : Fintype F := Fintype.ofFinite F
   have hq : z ^ (2 ^ f) = z := by
     have := FiniteField.pow_card z
@@ -241,18 +238,14 @@ theorem witness_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] {k : Subfield
   · exact absurd (h ▸ h2) ha₂
   · exact h
 
-theorem alternating_four_involutions_comm :
-    ∀ a b : alternatingGroup (Fin 4), a ^ 2 = 1 → b ^ 2 = 1 → a * b = b * a := by
-  decide +kernel
-
 theorem sl2_eq_top_of_root_groups {F : Type} [Field F] [Finite F] [CharP F 2] {k : Subfield F}
     {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2) (hK : Nat.card F = Nat.card k ^ d) {a₁ a₂ b₀ : F}
     (ha₁ : a₁ ≠ 0) (ha₂ : a₂ / a₁ ∉ k) (hb₀ : b₀ ≠ 0)
     {M : Subgroup (SpecialLinearGroup (Fin 2) F)}
     (hu : ∀ c₁ ∈ k, ∀ c₂ ∈ k, u2 (c₁ * a₁ + c₂ * a₂) ∈ M) (hl : l2 b₀ ∈ M) : M = ⊤ := by
   classical
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
-  obtain ⟨m₀, hm₀1, hk⟩ := exists_card_eq_two_pow k
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
+  obtain ⟨m₀, hm₀1, hk⟩ := spHomTriv_card k
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj := mkPSL_injective (F := F)
   have hxM : u2 a₁ ∈ M := by simpa using hu 1 k.one_mem 0 k.zero_mem
@@ -396,3 +389,23 @@ theorem sl2_eq_top_of_root_groups {F : Type} [Field F] [Finite F] [CharP F 2] {k
 end Dickson
 
 end CFSG.RankThree.PartOne.CTP
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZ6
+open CFSG.RankThree.PartOne.CTP
+variable {K : Type} [Field K]
+
+public theorem sl2Upper_eq_u2 (c : K) : CFSG.LieType.Steinberg.sl2Upper c = u2 c :=
+  Subtype.ext (by rw [u2_coe]; rfl)
+
+end CFSG.RankThree.PartOne.SEITZ6
+
+namespace CFSG.RankThree.PartOne.SEITZ6
+open CFSG.RankThree.PartOne.CTP
+variable {K : Type} [Field K]
+
+public theorem sl2Lower_eq_l2 (c : K) : CFSG.LieType.Steinberg.sl2Lower c = l2 c :=
+  Subtype.ext (by rw [l2_coe]; rfl)
+
+end CFSG.RankThree.PartOne.SEITZ6

@@ -36,7 +36,7 @@ theorem exists_fixed_basis_pair_of_pos [Finite K] {σ : K ≃+* K} {p : ℕ} (hp
   rw [coordinateSemilinearMap_apply, hXr] at h
   simp only [Matrix.mulVec, dotProduct] at h
   rw [← h]
-  simp [Matrix.mul_apply, glFieldAut_apply_val]
+  simp [Matrix.mul_apply, CFSG.AGLEmbedding.ParabAutIrr.glFieldAut_val]
 
 theorem exists_isometry_conj_of_isIsoPair_odd [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
     {Q : QuadraticForm K (Fin (2 * n) → K)} (hnd : (polarBilin Q).Nondegenerate) {p : ℕ}
@@ -79,14 +79,14 @@ theorem exists_isometry_conj_of_isIsoPair_odd [Finite K] [CharP K 2] {n : ℕ} (
     exact (hK₀ _).1 (M i j).2
   have hiso : (Q.comp (Matrix.toLin' HS.val)).comp (Matrix.toLin' MK.val) =
       Q.comp (Matrix.toLin' HT.val) := eq_of_forall_inclVec K₀ fun w => by
-    rw [QuadraticMap.comp_apply, Matrix.toLin'_apply, hMKw, ← descForm_apply _ hQS, e.map_app,
-      descForm_apply]
+    rw [QuadraticMap.comp_apply, Matrix.toLin'_apply' MK.val, Matrix.mulVecLin_apply, hMKw,
+      ← descForm_apply _ hQS, e.map_app, descForm_apply]
   refine ⟨HS * MK * HT⁻¹, ?_, ?_⟩
   · rw [mem_matrixIsometries_iff]
     intro v
     have h := congrArg (fun q : QuadraticForm K (Fin (2 * n) → K) =>
       q ((HT⁻¹ : GL (Fin (2 * n)) K).val.mulVec v)) hiso
-    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply] at h
+    simp only [QuadraticMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
     rw [matrixLinearEquiv_apply, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, h, Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel,
       Units.val_one, Matrix.one_mulVec]

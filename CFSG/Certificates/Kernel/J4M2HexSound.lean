@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.J4M2Hex
 public import CFSG.Certificates.Kernel.LocalQTBfsK7Sound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -10,45 +12,26 @@ namespace CFSG.KC.J4M2K
 open Equiv CFSG.KC.Enum CFSG.KC.LQT.L CFSG.KS.PK CFSG.Quasithin.J4M2
   CFSG.QuasithinUnique.Vol2Native.A312L.PermLat CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
 
-theorem brec_and (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem brec_or (a b : Bool) : Bool.rec (motive := fun _ => Bool) b true a = (a || b) := by
-  cases a <;> rfl
-
-theorem nbeq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem allR_eq : ∀ (n : ℕ) (f : ℕ → Bool), allR n f = (List.range n).all f
   | 0, _ => rfl
   | n + 1, f => by
     rw [List.range_succ, List.all_append, List.all_cons, List.all_nil, Bool.and_true,
       ← allR_eq n f, Bool.and_comm]
-    exact brec_and (f n) (allR n f)
+    exact KS.PK.bAnd_eq (f n) (allR n f)
 
 theorem anyR_eq : ∀ (n : ℕ) (f : ℕ → Bool), anyR n f = (List.range n).any f
   | 0, _ => rfl
   | n + 1, f => by
     rw [List.range_succ, List.any_append, List.any_cons, List.any_nil, Bool.or_false,
       ← anyR_eq n f, Bool.or_comm]
-    exact brec_or (f n) (anyR n f)
-
-theorem allA_eq' {α : Type} : ∀ (l : List α) (f : α → Bool), allA l f = l.all f
-  | [], _ => rfl
-  | x :: l, f => by
-    rw [List.all_cons, ← allA_eq' l f]
-    exact brec_and (f x) (allA l f)
+    exact B3M.mmBOr (f n) (anyR n f)
 
 theorem anyA_eq' {α : Type} : ∀ (l : List α) (f : α → Bool), anyA l f = l.any f
   | [], _ => rfl
   | x :: l, f => by
     rw [List.any_cons, ← anyA_eq' l f]
     change Bool.rec (motive := fun _ => Bool) (anyA l f) true (f x) = _
-    exact brec_or (f x) (anyA l f)
+    exact B3M.mmBOr (f x) (anyA l f)
 
 theorem firstR_eq (p : ℕ → Bool) (d : ℕ) :
     ∀ m i, firstR p d m i = ((List.range' i m).find? p).getD d
@@ -221,10 +204,7 @@ theorem hexB_eq_iff (hlt : HexLt) (i j : Fin 77) :
 
 theorem hexB_beq (hlt : HexLt) (i j : Fin 77) :
     (hexB i == hexB j) = Nat.beq (fd 22 hexP i) (fd 22 hexP j) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, nbeq_iff, hexB_eq_iff hlt]
-
-theorem map_val_finRange (n : ℕ) : (List.finRange n).map Fin.val = List.range n :=
-  List.ext_getElem (by simp) (by simp)
+  rw [Bool.eq_iff_iff, beq_iff_eq, beq_eq_true, hexB_eq_iff hlt]
 
 theorem permutesHex_eq (hlt : HexLt) (g : Perm (Fin 22)) :
     permutesHex g = permK hexP (fd 5 (gimg g)) := by
@@ -232,10 +212,10 @@ theorem permutesHex_eq (hlt : HexLt) (g : Perm (Fin 22)) :
       Nat.beq (imgM (fd 5 (gimg g)) (fd 22 hexP i.val)) (fd 22 hexP j.val) := by
     unfold permutesHex
     refine congrArg _ (funext fun i => congrArg _ (funext fun j => ?_))
-    rw [Bool.eq_iff_iff, beq_iff_eq, nbeq_iff, image_hexB_eq_iff hlt]
+    rw [Bool.eq_iff_iff, beq_iff_eq, beq_eq_true, image_hexB_eq_iff hlt]
   rw [h1, permK, allR_eq, ← map_val_finRange, List.all_map]
   refine congrArg _ (funext fun i => ?_)
-  rw [Function.comp_apply, strictB_eq', anyR_eq, ← map_val_finRange, List.any_map]
+  rw [Function.comp_apply, CFSG.KS.PK.strictB_eq, anyR_eq, ← map_val_finRange, List.any_map]
   rfl
 
 theorem find_finRange (q : ℕ → Bool) (i : Fin 77) :
@@ -254,12 +234,12 @@ theorem phiRN_val (hlt : HexLt) (g : Perm (Fin 22)) (i : Fin 77) :
     rw [phiRN, val_mk_ofFn]
     congr 2
     funext j
-    rw [Bool.eq_iff_iff, beq_iff_eq, nbeq_iff, eq_comm, image_hexB_eq_iff hlt]
+    rw [Bool.eq_iff_iff, beq_iff_eq, beq_eq_true, eq_comm, image_hexB_eq_iff hlt]
     exact eq_comm
   rw [h1]
   refine (find_finRange (fun j => Nat.beq (fd 22 hexP j) (imgM (fd 5 (gimg g)) (fd 22 hexP i.val)))
     i).trans ?_
-  rw [phiK, strictN_eq', firstR_eq]
+  rw [phiK, CFSG.KS.PK.strictN_eq, firstR_eq]
 
 theorem phiK_lt (hlt : HexLt) (g : Perm (Fin 22)) {i : ℕ} (hi : i < 77) :
     phiK hexP (fd 5 (gimg g)) i < 77 := by
@@ -293,7 +273,7 @@ theorem rnc7_sig (σ : Perm (Fin 77)) (n : ℕ)
 theorem fix0_eq (x : RN 77) (f : ℕ → ℕ) (hx : ∀ i : Fin 77, (x.val[i] : ℕ) = f i) :
     fix0 x = fixK f := by
   have h0 : ((x.val[0] : Fin 77) : ℕ) = f 0 := hx 0
-  rw [fix0, fixK, Bool.eq_iff_iff, beq_iff_eq, nbeq_iff, Fin.ext_iff, h0, Fin.val_zero]
+  rw [fix0, fixK, Bool.eq_iff_iff, beq_iff_eq, beq_eq_true, Fin.ext_iff, h0, Fin.val_zero]
 
 theorem i5List_lt : ∀ k ∈ i5List, k < 77 := by
   intro k hk
@@ -302,14 +282,14 @@ theorem i5List_lt : ∀ k ∈ i5List, k < 77 := by
 
 theorem presI5_eq (x : RN 77) (f : ℕ → ℕ) (hx : ∀ i : Fin 77, (x.val[i] : ℕ) = f i) :
     presI5 x = presK f := by
-  rw [presI5, presK, allA_eq', i5Fin, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
+  rw [presI5, presK, LQT.BW.Pf.allA_eq, i5Fin, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   constructor
   · intro h i hi
     rw [anyA_eq', List.any_eq_true]
     have := h (Fin.ofNat 77 i) (List.mem_map_of_mem hi)
     rw [List.contains_iff_mem, List.mem_map] at this
     obtain ⟨j, hj, hji⟩ := this
-    refine ⟨j, hj, nbeq_iff.2 ?_⟩
+    refine ⟨j, hj, beq_eq_true.2 ?_⟩
     have e := congrArg Fin.val hji
     rw [Fin.val_ofNat, Nat.mod_eq_of_lt (i5List_lt j hj), hx, Fin.val_ofNat,
       Nat.mod_eq_of_lt (i5List_lt i hi)] at e
@@ -323,7 +303,7 @@ theorem presI5_eq (x : RN 77) (f : ℕ → ℕ) (hx : ∀ i : Fin 77, (x.val[i] 
     refine ⟨j, hj, Fin.ext ?_⟩
     rw [Fin.val_ofNat, Nat.mod_eq_of_lt (i5List_lt j hj), hx, Fin.val_ofNat,
       Nat.mod_eq_of_lt (i5List_lt i hi)]
-    exact (nbeq_iff.1 hji).symm
+    exact (beq_eq_true.1 hji).symm
 
 end CFSG.KC.J4M2K
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327za
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.LieType.BorelTits
 theorem perm3_trivial_of_conj_inv : ∀ σ τ : Equiv.Perm (Fin 3),
     (σ ^ 3 = 1 ∧ σ ≠ 1 ∧ τ ^ 2 = 1 ∧ (τ * (σ * τ * σ⁻¹)) ^ 2 = 1) → τ = 1 := by
   decide +kernel
-
-theorem perm3_sq_of_pow_two_pow (τ : Equiv.Perm (Fin 3)) {k : ℕ} (h : τ ^ 2 ^ k = 1) :
-    τ ^ 2 = 1 := by
-  have h1 : orderOf τ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h6 : orderOf τ ∣ 2 * 3 := by
-    have := orderOf_dvd_natCard τ
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at this
-    exact this
-  have hcop : Nat.Coprime (orderOf τ) 3 :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_left k (by decide))
-  exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right h6)
 
 section Three
 
@@ -50,12 +41,12 @@ theorem fix_of_normal_two [Finite G] {X : Subgroup G} {P : Set G} (h3 : Nat.card
       have h1 : conjPerm hP x (e.symm i) = e.symm i := Subtype.ext h
       rw [h1, Equiv.apply_symm_apply]
   have hFc : F ⟨c, hcX⟩ ^ 3 = 1 ∧ F ⟨c, hcX⟩ ≠ 1 := by
-    refine perm3_fpf _ fun i h => ?_
+    refine perm_three _ fun i h => ?_
     exact hc _ (e.symm i).2 ((hfix _ i).1 h)
   have hsq : ∀ q (hq : q ∈ N), F ⟨q, hNX hq⟩ ^ 2 = 1 := by
     intro q hq
     obtain ⟨k, hk⟩ := hN2 ⟨q, hq⟩
-    refine perm3_sq_of_pow_two_pow _ (k := k) ?_
+    refine perm_three_sq_of_two_pow _ (k := k) ?_
     rw [← map_pow]
     have : (⟨q, hNX hq⟩ : ↥X) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)

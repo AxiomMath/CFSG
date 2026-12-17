@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanF13Defs
 public import CFSG.Quasithin.Background.RonanF13CoverAux
 public import CFSG.Quasithin.Background.RonanF13Section
 public import CFSG.Quasithin.Background.F1Cartan
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,7 +114,7 @@ theorem twist_commute {L T B Di : Subgroup G} (hTL : T ≤ L) (hT2 : IsPGroup 2 
   have hkerE : ∀ x : ↥L, x ∈ π.ker ↔ (x : G) ∈ pCoreOf 2 L := by
     intro x
     rw [QuotientGroup.ker_mk']
-    exact F1.mem_pCore_iff_coe x
+    exact A38c8.mem_pCore_iff_coe' x
   let T' : Subgroup ↥L := T.subgroupOf L
   let D' : Subgroup ↥L := Di.subgroupOf L
   let β : MulAut ↥L := conjAut L d hdL

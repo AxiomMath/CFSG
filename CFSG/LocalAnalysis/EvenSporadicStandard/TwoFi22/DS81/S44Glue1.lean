@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Act
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44FrameG
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_normalizer_inf_centralizer (D : Facts G t L E)
   have hB := Subgroup.relIndex_mul_card (H := N) (K := L)
   have hC := Subgroup.relIndex_mul_card (H := L) (K := H)
   rw [inf_of_le_left D.le_centralizer, hLH] at hC
-  have hr : N.relIndex L ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hr : N.relIndex L ≠ 0 := relIndex_ne_zero_of_finite' _ _
   rw [h1] at hA
   rw [← hA] at hC
   rw [← hB] at hC

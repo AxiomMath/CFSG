@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalJAux3
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoInnerQAux
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_pow_mem_specialBlock_of_fixedSpace_eq_zero
         (CFSG.RankThree.Classical2.orthDerived (TableBOrth.qPlusForm K 4)) := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   let Q : QuadraticForm K (Fin 4 ⊕ Fin 4 → K) := TableBOrth.qPlusForm K 4
   let xV : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) := x'
   have hQ : Q.polarBilin.Nondegenerate := TableBOrth.nondegenerate_qPlusForm (K := K) 4
@@ -162,7 +163,7 @@ theorem exists_pow_mem_specialBlock_of_fixedSpace_eq_zero
   have hαne : α ≠ 1 :=
     CFSG.RankThree.PartOne.KCOrthogonal.root_ne_one
       CFSG.HardMathSupport.Dickson.Bal207.OrthFix.monic_phi.1
-      CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne
+      phi_ne
   have hα0 : α ≠ 0 := by
     intro h
     rw [h, zero_pow (by norm_num)] at hα3

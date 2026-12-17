@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -18,13 +19,13 @@ theorem pCore_map_eq_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] 
       (CFSG.pCore_normal (p := 2) (G := A)).map f hf
     have hp : IsPGroup 2 ((CFSG.pCore 2 A).map f) :=
       (CFSG.pCore_isPGroup (p := 2) (G := A)).map f
-    exact (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (open_pCore_eq 2 B)
+    exact (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (Open.pCore_eq_pCore 2 B)
   · have hp : IsPGroup 2 ((CFSG.pCore 2 B).comap f) :=
       (CFSG.pCore_isPGroup (p := 2) (G := B)).comap_of_ker_isPGroup f hker
     have hn : ((CFSG.pCore 2 B).comap f).Normal :=
       (CFSG.pCore_normal (p := 2) (G := B)).comap f
     have hle : (CFSG.pCore 2 B).comap f ≤ CFSG.pCore 2 A :=
-      (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (open_pCore_eq 2 A)
+      (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (Open.pCore_eq_pCore 2 A)
     calc CFSG.pCore 2 B = ((CFSG.pCore 2 B).comap f).map f :=
           (Subgroup.map_comap_eq_self_of_surjective hf _).symm
       _ ≤ (CFSG.pCore 2 A).map f := Subgroup.map_mono hle

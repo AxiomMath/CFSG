@@ -30,7 +30,7 @@ theorem quat_data (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (
   obtain ⟨-, -, hcard, -⟩ := inf_W_of_mem_DSet hp hΩ h611 hW hT hL hTL
   have hQ := hΩ.isQuatSub_of_mem_RSet hp hT.1
   have h8 := hΩ.eight_le_of_mem_RSet hp hT.1
-  have hT2 := isPGroup_of_mem_RSet hT.1
+  have hT2 := isPGroup_of_mem_rSet hT.1
   obtain ⟨zL, hzL⟩ := hΩ.exists_uniqueInvolution hp hq hL
   have hzT : zL ∈ T := hzL.mem_of_le hTL hT2 (by omega)
   have hz := AscL62.isUniqueInvolution_of_le hzL hTL hzT

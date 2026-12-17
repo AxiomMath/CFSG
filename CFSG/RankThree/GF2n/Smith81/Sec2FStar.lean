@@ -17,25 +17,6 @@ section Frattini
 
 variable [Finite G] {M Q Z : Subgroup G}
 
-theorem inf_centralizer_ne_bot_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    P ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hne' : (⊤ : Subgroup P) ≠ ⊥ := by
-    obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-    exact Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨a, Subgroup.mem_top a⟩, fun h => ha (by
-      simpa using congrArg Subtype.val h)⟩
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal (H := (⊤ : Subgroup P)) hne')
-  intro h
-  have hyP : (y : G) ∈ P := y.2
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  have hmem : (y : G) ∈ P ⊓ Subgroup.centralizer (P : Set G) := ⟨hyP, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem normalizer_le_M_of_le (H : StrothHyp M Q Z) {P : Subgroup G} (hP : IsPGroup 2 P)
     (hQP : Q ≤ P) : Subgroup.normalizer (P : Set G) ≤ M := by
   have hZP : Z ≤ P := H.Z_normal.1.trans hQP
@@ -49,14 +30,14 @@ theorem normalizer_le_M_of_le (H : StrothHyp M Q Z) {P : Subgroup G} (hP : IsPGr
     rw [h, le_bot_iff] at hZP
     exact hZne hZP
   set Z₀ : Subgroup G := P ⊓ Subgroup.centralizer (P : Set G) with hZ₀
-  have hZ₀ne : Z₀ ≠ ⊥ := inf_centralizer_ne_bot_of_isPGroup hP hPne
+  have hZ₀ne : Z₀ ≠ ⊥ := CGT.Foote82.inf_centralizer_ne_bot hP hPne
   have hZ₀Z : Z₀ ≤ Z := by
     intro x hx
     have hxC : x ∈ Subgroup.centralizer (Q : Set G) := Subgroup.centralizer_le hQP hx.2
     rwa [H.centralizer_Q] at hxC
   intro n hn
   have hnZ₀ : n ∈ Subgroup.normalizer (Z₀ : Set G) :=
-    mem_normalizer_inf hn (mem_normalizer_centralizer hn)
+    ABGLocalTools.mem_normalizer_inf hn (mem_normalizer_centralizer hn)
   exact H.toTim81Hyp.normalizer_le_M hZ₀Z hZ₀ne hnZ₀
 
 theorem exists_sylow_of_normal (H : StrothHyp M Q Z) {X : Subgroup G} [X.Normal] (hQX : Q ≤ X) :
@@ -67,7 +48,7 @@ theorem exists_sylow_of_normal (H : StrothHyp M Q Z) {X : Subgroup G} [X.Normal]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ2 : IsPGroup 2 (Q.subgroupOf X) := by
     intro y
-    obtain ⟨k, hk⟩ := isPGroup_Q' H (⟨(y : G), y.2⟩ : Q)
+    obtain ⟨k, hk⟩ := Stroth80.isPGroup_Q H (⟨(y : G), y.2⟩ : Q)
     exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
   obtain ⟨P, hQP⟩ := hQ2.exists_le_sylow
   have hfr := Sylow.normalizer_sup_eq_top P
@@ -110,7 +91,7 @@ theorem exists_involution_center_sylow (H : StrothHyp M Q Z) {X : Subgroup G} [X
     rw [h, le_bot_iff] at this
     exact hZne this
   obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_centralizer_ne_bot_of_isPGroup hP'2 hP'ne)
+    (CGT.Foote82.inf_centralizer_ne_bot hP'2 hP'ne)
   have hz₀Z : z₀ ∈ Z := by
     have : z₀ ∈ Subgroup.centralizer (Q : Set G) := Subgroup.centralizer_le hQP' hz₀.2
     rwa [H.centralizer_Q] at this
@@ -219,27 +200,6 @@ theorem isConj_normalClosure (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 :
 end Frattini
 
 section Outcome
-
-theorem timmesfeldOutcome_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Timmesfeld.Outcome X) : Timmesfeld.Outcome Y := by
-  unfold Timmesfeld.Outcome at h ⊢
-  rcases h with ⟨n, f, h1, h2, hL⟩ | ⟨n, f, h1, h2, hL⟩ | ⟨n, f, h1, h2, hL | hL⟩ |
-      ⟨f, h1, hL⟩ | ⟨f, h1, t, ht, hL⟩ | hL | hL | hL
-  · exact Or.inl ⟨n, f, h1, h2, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩
-  · exact Or.inr (Or.inl ⟨n, f, h1, h2, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨n, f, h1, h2,
-      Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e hL)⟩))
-  · exact Or.inr (Or.inr (Or.inl ⟨n, f, h1, h2,
-      Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e hL)⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, h1, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨f, h1, t, ht, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (CFSG.Blueprint.LieModel.of_mulEquiv e hL))))))
-  · obtain ⟨hL'⟩ := hL
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans hL'⟩))))))
-  · obtain ⟨hL'⟩ := hL
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans hL'⟩))))))
 
 variable [Finite G] {M Q Z : Subgroup G}
 

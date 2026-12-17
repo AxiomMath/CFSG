@@ -6,6 +6,9 @@ public import Mathlib.Data.Nat.Bitwise
 public import Certificates.Data.CFSGNative.CTIB.Arith
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,12 +17,6 @@ namespace CertificateChecks.KernelBM.CTIB
 open CFSG.KC.BM CFSG.Monster.B.CTIB.Native
 
 set_option exponentiation.threshold 1024
-
-theorem xor_eq (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-theorem land_eq (a b : ℕ) : Nat.land a b = a &&& b := rfl
-theorem lor_eq (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-theorem shr_eq (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
 
 local instance : Std.Commutative (· ^^ · : Bool → Bool → Bool) := ⟨Bool.xor_comm⟩
 
@@ -49,7 +46,7 @@ theorem testBit_two_pow_sub_one' (n i : ℕ) : (2 ^ n - 1).testBit i = decide (i
 
 theorem par32_bit (x : ℕ) : (par32 x).testBit 0 = bx x.testBit 32 := by
   have h65 : (65535 : ℕ) = 2 ^ 16 - 1 := rfl
-  simp only [par32, xor_eq, land_eq, shr_eq, h65, Nat.testBit_xor, Nat.testBit_and,
+  simp only [par32, CFSG.raw_xor, CFSG.raw_land, Nat.shiftRight_eq, h65, Nat.testBit_xor, Nat.testBit_and,
     Nat.testBit_shiftRight, testBit_two_pow_sub_one', bx, Nat.testBit_one_zero]
   simp only [Nat.reduceAdd, Nat.reduceLT, decide_true, Bool.and_true, Bool.false_xor]
   ac_rfl
@@ -127,16 +124,14 @@ theorem SPR31_eq : SPR31 = wsum (fun _ => 1) 31 22 := by decide +kernel
 
 theorem S32_eq : S32 = wsum (fun _ => 1) 32 22 := by decide +kernel
 
-theorem one_lt_pow {k : ℕ} (hk : 0 < k) : 1 < 2 ^ k := Nat.one_lt_two_pow (by omega)
-
 theorem spread_eq {v : ℕ} (hv : v < 2 ^ 22) :
     Nat.land (Nat.mul v SPR31) S32 = wsum (fun m => if v.testBit m then 1 else 0) 32 22 := by
   apply Nat.eq_of_testBit_eq
   intro p
-  have hc1 : ∀ _ : ℕ, (1 : ℕ) < 2 ^ 32 := fun _ => one_lt_pow (by decide)
+  have hc1 : ∀ _ : ℕ, (1 : ℕ) < 2 ^ 32 := fun _ => CFSG.lt_two_pow_of_pos_q0 (by decide)
   have hcv : ∀ m : ℕ, (if v.testBit m then 1 else 0) < 2 ^ 32 := fun m => by
-    split_ifs <;> exact lt_of_le_of_lt (by decide) (one_lt_pow (by decide))
-  rw [land_eq, Nat.testBit_and, S32_eq, testBit_wsum' (by decide) hc1,
+    split_ifs <;> exact lt_of_le_of_lt (by decide) (CFSG.lt_two_pow_of_pos_q0 (by decide))
+  rw [CFSG.raw_land, Nat.testBit_and, S32_eq, testBit_wsum' (by decide) hc1,
     testBit_wsum' (by decide) hcv]
   by_cases hm : p / 32 < 22
   · by_cases hr : p % 32 = 0
@@ -177,8 +172,6 @@ theorem testBit_blocks {v : ℕ} (hv : v < 2 ^ 22) (p : ℕ) :
     have := Nat.mod_lt p (by decide : 0 < 32)
     simp [this]
 
-theorem sub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
-
 @[expose] noncomputable def fold5 (x : ℕ) : ℕ :=
   (fun x1 => (fun x2 => (fun x3 => (fun x4 =>
       Nat.xor (Nat.land x4 (nat_lit 4294967295)) (Nat.shiftRight x4 (nat_lit 32)))
@@ -197,7 +190,7 @@ theorem fold5_bit (x : ℕ) {j : ℕ} (hj : j < 32) :
     (fold5 x).testBit j = bx (fun a => x.testBit (j + 32 * a)) 32 := by
   have h32 : (4294967295 : ℕ) = 2 ^ 32 - 1 := rfl
   have h64 : (18446744073709551615 : ℕ) = 2 ^ 64 - 1 := rfl
-  simp only [fold5, xor_eq, land_eq, shr_eq, shl_eq, sub_eq, Nat.shiftLeft_eq, Nat.one_mul, h32,
+  simp only [fold5, CFSG.raw_xor, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_shl, CFSG.r_sub, Nat.shiftLeft_eq, Nat.one_mul, h32,
     h64, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftRight, testBit_two_pow_sub_one', bx]
   interval_cases j <;> simp only [Nat.reduceAdd, Nat.reduceMul, Nat.reduceLT, decide_true,
     Bool.and_true, Bool.false_xor] <;> ac_rfl
@@ -208,7 +201,7 @@ theorem xorFields_bit (LO : ℕ) {v : ℕ} (hv : v < 2 ^ 22) {j : ℕ} (hj : j <
   rw [xorFields_eq, fold5_bit _ hj]
   refine bx_congr fun m _ => ?_
   have hd : (j + 32 * m) / 32 = m := by omega
-  rw [land_eq, Nat.testBit_and, testBit_blocks hv, hd, Bool.and_comm]
+  rw [CFSG.raw_land, Nat.testBit_and, testBit_blocks hv, hd, Bool.and_comm]
 
 @[expose] def loOf (G : Array ℕ) : ℕ :=
   wsum (fun i => G.getD i 0 &&& (2 ^ i - 1) &&& (2 ^ 32 - 1)) 32 22
@@ -245,7 +238,7 @@ theorem xorLo_bit (G : Array ℕ) (a : ℕ) {j : ℕ} (hj : j < 32) :
   rw [xorFields_bit _ hv hj, h32, bx_add, bx_false (n := 10) fun i _ => by simp,
     Bool.xor_false]
   refine bx_congr fun m hm => ?_
-  rw [land_eq, Nat.testBit_and, M22_eq, testBit_two_pow_sub_one', loOf_bit G hj]
+  rw [CFSG.raw_land, Nat.testBit_and, M22_eq, testBit_two_pow_sub_one', loOf_bit G hj]
   simp only [hm, decide_true, Bool.true_and, Bool.and_true]
   cases a.testBit m <;> cases (G.getD m 0).testBit j <;> cases decide (j < m) <;> rfl
 
@@ -255,11 +248,11 @@ theorem sign_eq (G : Array ℕ)
   have h32 : (32 : ℕ) = 22 + 10 := rfl
   rw [par32_bit, corr, corrN_eq, h32, bx_add, bx_false (n := 10) fun i hi => ?_, Bool.xor_false]
   · refine bx_congr fun j hj => ?_
-    rw [land_eq, Nat.testBit_and, xorLo_bit G a (by omega), Bool.and_comm, cAt, cAtN_eq]
+    rw [CFSG.raw_land, Nat.testBit_and, xorLo_bit G a (by omega), Bool.and_comm, cAt, cAtN_eq]
     congr 1
     refine bx_congr fun m hm => ?_
     rw [hG m hm j hj]
-  · rw [land_eq, Nat.testBit_and, xorLo_bit G a (by omega),
+  · rw [CFSG.raw_land, Nat.testBit_and, xorLo_bit G a (by omega),
       bx_false fun m hm => by simp; omega, Bool.false_and]
 
 theorem mulQ_loOf (G : Array ℕ)
@@ -291,10 +284,6 @@ theorem mulQ_loOf (G : Array ℕ)
     have hn : ¬ 22 = p := by omega
     split_ifs <;> simp only [Nat.testBit_two_pow, Nat.zero_testBit] <;> simp [h1, hq, hn]
 
-theorem forceB_eq (v : ℕ) (k : ℕ → ℕ) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
 @[expose] noncomputable def arrOf (A : ℕ) : Array ℕ := ((List.range 22).map (fld32 A)).toArray
 
 theorem arrOf_getD (A : ℕ) {i : ℕ} (hi : i < 22) : (arrOf A).getD i 0 = fld32 A i := by
@@ -316,7 +305,7 @@ theorem autQR_succ (LO k Ar v out : ℕ) : autQR LO (k + 1) Ar v out =
   have e : autQR LO (k + 1) Ar v out = forceB (Bool.rec (motive := fun _ => Nat)
       (mulQ LO out (Nat.land Ar 4294967295)) out (Nat.beq (Nat.land v 1) 0))
       (fun o => autQR LO k (Nat.shiftRight Ar 32) (Nat.shiftRight v 1) o) := rfl
-  rw [e, forceB_eq]
+  rw [e, CFSG.KC.BenesW.forceB_eq]
   by_cases h : (v &&& 1) = 0
   · have hb : Nat.beq (Nat.land v 1) 0 = true := Nat.beq_eq_true_eq _ _ ▸ h
     rw [hb, ite_eq_left h]
@@ -362,7 +351,7 @@ theorem autQ_loOf (G : Array ℕ)
   rw [autQ_eq, ← h]
   congr 1
   have e : (4194304 : ℕ) = 2 ^ 22 := rfl
-  rw [land_eq, e, Nat.and_two_pow, autApplyN]
+  rw [CFSG.raw_land, e, Nat.and_two_pow, autApplyN]
   cases n.testBit 22 <;> simp
 
 theorem qmul_lt (G : Array ℕ) (a b : ℕ) : qmul G a b < 2 ^ 23 := by
@@ -393,7 +382,7 @@ theorem compR_succ (LO B k Ar sh acc : ℕ) : compR LO B (k + 1) Ar sh acc =
   have e : compR LO B (k + 1) Ar sh acc =
       forceB (Nat.lor acc (Nat.shiftLeft (autQ LO B (Nat.land Ar 4294967295)) sh))
         (fun a => compR LO B k (Nat.shiftRight Ar 32) (Nat.add sh 32) a) := rfl
-  rw [e, forceB_eq]
+  rw [e, CFSG.KC.BenesW.forceB_eq]
   rfl
 
 theorem or_shiftLeft_eq {x n : ℕ} (hx : x < 2 ^ n) (y : ℕ) : x ||| (y <<< n) = 2 ^ n * y + x := by

@@ -2,7 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.CentGenKit
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi24FiveGenData
-public import Certificates.Certificate17255
+import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi24FiveOfFi23
 
 public section
 
@@ -73,22 +73,15 @@ theorem fi24Sim_a : Fi24Sim (matA ()) a :=
 theorem fi24Sim_b : Fi24Sim (matB ()) b :=
   ⟨canonRows_seeds.2, by rw [matW_matB, mat_b]⟩
 
-theorem fi24J_card_five : (Nat.card J).factorization 5 = 2 :=
-  factorization_sq_of_eq Nat.prime_five
-    (by rw [card_J]; norm_num : Nat.card J = 5 ^ 2 * 50208228367626468851712) (by norm_num)
-
 noncomputable def fi24EquivCarrier : NativeSporadic.Carrier .Fi24Prime ≃* J := fi24EquivJ
 
-
-theorem centGen_fi24J_five : CentGen 5 J :=
-  Certificates.certificate17255
 
 theorem sporPair_Fi24Prime_five
     (hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers)
     (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) : SporPair .Fi24Prime 5 := by
   have h1 := sporPair_five_of_model (name := .Fi24Prime) (M := J) hSpM hOut hBr
   have h2 := h1 fi24EquivCarrier
-  have h3 := h2 fi24J_card_five
-  exact h3 centGen_fi24J_five
+  have h3 := h2 KD.Fi24FiveK.val_five
+  exact h3 centGen_fi24J_five_of_fi23
 
 end CFSG.HardMathSupport.Dickson.I271

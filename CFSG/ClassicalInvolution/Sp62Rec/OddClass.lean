@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.FourLift
 public import CFSG.ClassicalInvolution.Sp62Rec.Pkg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,18 +35,6 @@ theorem exists_four_isConj_of_surjective {H H' : Type*} [Group H] [Group H'] [Fi
     have h := j.map_isConj (hDz d₀ hd₀ hd₀1)
     rwa [hjz] at h
   exact exists_four_isConj_of_quotient φ.ker hK hz (D.map j) hD'4 hD'2 hD'z
-
-private theorem eq_one_of_mem_odd_of_mul_self_eq_one {H : Type*} [Group H] (K : Subgroup H)
-    (hK : Odd (Nat.card K)) {x : H} (hx : x ∈ K) (hx2 : x * x = 1) : x = 1 := by
-  by_contra hx1
-  have hp : (⟨x, hx⟩ : K) ^ 2 = 1 := by
-    rw [pow_two]
-    exact Subtype.ext hx2
-  have hne : (⟨x, hx⟩ : K) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
-  have hord : orderOf (⟨x, hx⟩ : K) = 2 := orderOf_eq_prime hp hne
-  have hdvd : orderOf (⟨x, hx⟩ : K) ∣ Nat.card K := orderOf_dvd_natCard _
-  rw [hord] at hdvd
-  exact hK.not_two_dvd_nat hdvd
 
 
 theorem exists_conj_eq_pi12_or_pi3 {G : Type} [Group G] [Finite G] {z e : G} {B : Subgroup G}
@@ -125,7 +115,7 @@ theorem exists_conj_eq_pi12_or_pi3 {G : Type} [Group G] [Finite G] {z e : G} {B 
         _ = 1 := by rw [h]; group
     have hker : (⟨z, hzB⟩ : ↥B) ∈ φ.ker := MonoidHom.mem_ker.2 hw1
     have hsq : (⟨z, hzB⟩ : ↥B) * ⟨z, hzB⟩ = 1 := Subtype.ext hz2
-    exact hz1 (congrArg Subtype.val (eq_one_of_mem_odd_of_mul_self_eq_one φ.ker hK hker hsq))
+    exact hz1 (congrArg Subtype.val (caseES_eq_one_of_odd φ.ker hK hker hsq))
   ·
     exfalso
     have hcent : ∀ g : ↥Hhat,
@@ -154,7 +144,7 @@ theorem exists_conj_eq_pi12_or_pi3 {G : Type} [Group G] [Finite G] {z e : G} {B 
         _ = (z * z) * (e * e) := by group
         _ = 1 := by rw [hz2, he2, one_mul]
     have hze1 : (⟨z, hzB⟩ : ↥B) * ⟨e, heB⟩ = 1 :=
-      eq_one_of_mem_odd_of_mul_self_eq_one φ.ker hK hzeK hsq
+      caseES_eq_one_of_odd φ.ker hK hzeK hsq
     have hze1' : z * e = 1 := congrArg Subtype.val hze1
     apply hze
     calc z = z * (e * e) := by rw [he2, mul_one]

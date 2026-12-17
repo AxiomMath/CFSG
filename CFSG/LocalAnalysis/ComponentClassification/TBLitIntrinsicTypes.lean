@@ -32,13 +32,6 @@ theorem TBSetting.not_mem_center (hX : TBSetting X) {δ : X} (hδ : orderOf δ =
   rw [h, orderOf_one] at hδ
   exact absurd hδ (by norm_num)
 
-theorem not_mem_pPrimeCore_of_orderOf_two {J : Type*} [Group J] [Finite J] {g : J}
-    (hg : orderOf g = 2) : g ∉ pPrimeCore 2 J := by
-  intro h
-  have hd : orderOf (⟨g, h⟩ : pPrimeCore 2 J) ∣ Nat.card (pPrimeCore 2 J) := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, hg] at hd
-  exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl hd (pPrimeCore_coprime_card (p := 2))
-
 theorem center_coreQuotient_ne_bot {δ : X} (hδ : orderOf δ = 2) {J : Subgroup X}
     (hJδ : J ≤ centralizer ({δ} : Set X)) (hδJ : δ ∈ J) : center (J ⧸ pPrimeCore 2 J) ≠ ⊥ := by
   intro hbot
@@ -50,7 +43,7 @@ theorem center_coreQuotient_ne_bot {δ : X} (hδ : orderOf δ = 2) {J : Subgroup
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJδ j.2))
   rw [hbot, mem_bot, QuotientGroup.eq_one_iff] at hmem
-  exact not_mem_pPrimeCore_of_orderOf_two (by rw [Subgroup.orderOf_mk]; exact hδ) hmem
+  exact FooteLit.not_mem_pPrimeCore_two_of_orderOf (by rw [Subgroup.orderOf_mk]; exact hδ) hmem
 
 theorem center_coreQuotient_eq_bot_of_fusionZStar_eq (J : Type*) [Group J]
     (h : Open.fusionZStar J = pPrimeCore 2 J) : center (J ⧸ pPrimeCore 2 J) = ⊥ := by
@@ -72,15 +65,15 @@ theorem intrinsic_config_types (hI : TBInputs) (hX : TBSetting X) {δ a : X} {J 
   obtain ⟨hδ, -, -, hJδ, hJ, -⟩ := id hC
   have hcen := center_coreQuotient_ne_bot hδ hJδ hδJ
   have hq := twoComponent_coreQuotient_quasisimple hJδ hJ
-  have hZ2 := center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
-    (Q := J ⧸ pPrimeCore 2 J)
+  have hZ2 := Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    (G := J ⧸ pPrimeCore 2 J)
   rcases config_uList hI.catalogU hX.kProper (hX.not_mem_center hδ) hC with
     hodd | ⟨n, hn, h7, ⟨e⟩⟩ | hL34 | hHe
   · by_cases hL2 : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ LieModel (J ⧸ Open.fusionZStar J) .PSL 2 p f
     · exfalso
       obtain ⟨p, f, hp, hp2, hm⟩ := hL2
       obtain ⟨hf, _, ⟨eSL⟩⟩ := psl_two_double_cover hI.griessTable hI.griessCovers hq hZ2 hcen hp
-        hp2 (LieType.CurtisTits.lieModel_of_mulEquiv (coreQuotientCenterEquiv J).symm hm)
+        hp2 (LieModel.of_mulEquiv (coreQuotientCenterEquiv J).symm hm)
       exact intrinsic_SL2_exclusion hI.classicalInvolution hI.catalogU hX hδ hJδ hJ hδJ hp2 hf
         eSL
     · refine .inl ⟨hodd, fun p f hp hp2 hm => hL2 ⟨p, f, hp, hp2, hm⟩⟩

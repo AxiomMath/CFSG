@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSections
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -175,19 +178,19 @@ theorem not_central_sylow_map {R : Subgroup H} [R.Normal] {t : H} (ht : orderOf 
   have hQT : (Q : Subgroup H).map π = T :=
     T.maximal_isPGroup.eq_of_ge (Q.isPGroup.map π) (hP'T ▸ map_mono hPQ)
   have hcard : Nat.card (Q : Subgroup H) ≤ Nat.card P' := by
-    rw [← card_map_of_injOn π Q fun a ha b hb hab => hinj2 Q Q.isPGroup ha hb hab,
-      ← card_map_of_injOn π P' fun a ha b hb hab => hinj2 P' hP'2 ha hb hab, hQT, hP'T]
+    rw [← EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π Q fun a ha b hb hab => hinj2 Q Q.isPGroup ha hb hab,
+      ← EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π P' fun a ha b hb hab => hinj2 P' hP'2 ha hb hab, hQT, hP'T]
   have hPQe : P' = Q := eq_of_le_of_card_ge hPQ hcard
   have hQC : (Q : Subgroup H) ≤ C := hPQe ▸ hP'C
   have htQ : t ∈ (Q : Subgroup H) := by
     have hz : IsPGroup 2 (zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
     have hle : (Q : Subgroup H) ≤ normalizer (zpowers t : Set H) := by
-      rw [CFSG.SeitzReduction.RankOne.normalizer_zpowers_eq_centralizer_of_involution ht]
+      rw [normalizer_zpowers_eq_centralizer ht]
       exact hQC
     have hK := IsPGroup.to_sup_of_normal_right' Q.isPGroup hz hle
     rw [← Q.maximal_isPGroup.eq_of_ge hK le_sup_left]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   obtain ⟨x, hxQ, hxt⟩ := he Q htQ
   exact hxt (mem_centralizer_singleton_iff.mp (hQC hxQ))
 
@@ -208,7 +211,7 @@ theorem isSimpleGroup : IsSimpleGroup A := by
 
 theorem exists_mul_ne : ∃ x y : A, x * y ≠ y * x := by
   obtain ⟨-, -, ⟨-, -, k, _, _, -, ⟨φ⟩⟩, -⟩ := h
-  obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
   exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
 
 theorem exists_four :
@@ -361,7 +364,7 @@ theorem map_quotient (R : Subgroup H) [R.Normal] (hR : Odd (Nat.card R)) :
     · intro hx
       obtain ⟨u, hu, hux⟩ := mem_subgroupOf.mp hx
       exact ⟨⟨u, hUA hu⟩, mem_subgroupOf.mpr hu, Subtype.ext hux⟩
-  · rw [card_map_of_injOn π V fun a ha b hb hab => hinjV ha hb hab, hVcard]
+  · rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π V fun a ha b hb hab => hinjV ha hb hab, hVcard]
   · refine le_antisymm (fun x hx => ?_) (le_inf (map_mono hUV) (map_mono hUA))
     obtain ⟨⟨v, hv, rfl⟩, hxA⟩ := mem_inf.mp hx
     obtain ⟨e, hve⟩ := hV2 ⟨v, hv⟩
@@ -373,8 +376,8 @@ theorem map_quotient (R : Subgroup H) [R.Normal] (hR : Odd (Nat.card R)) :
       have hW : IsPGroup 2 (zpowers t ⊔ V : Subgroup H) :=
         IsPGroup.to_sup_of_normal_right' hz hV2 (zpowers_le.mpr htV)
       have hvt : v * t = t * v := by
-        apply hinj2 _ hW (mul_mem (mem_sup_right hv) (mem_sup_left (mem_zpowers t)))
-          (mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hv))
+        apply hinj2 _ hW (mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left (mem_zpowers t)))
+          (mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hv))
         rw [map_mul, map_mul]
         exact mem_centralizer_singleton_iff.mp hxt
       exact mem_map_of_mem π (by
@@ -394,7 +397,7 @@ theorem map_quotient (R : Subgroup H) [R.Normal] (hR : Odd (Nat.card R)) :
     exact mem_inf.mpr ⟨mem_map_of_mem π (mem_inf.mp (hD hd)).1,
       le_normalizer_map π (mem_map_of_mem π (mem_inf.mp (hD hd)).2)⟩
   · exact isCyclic_of_surjective (π.subgroupMap D) (π.subgroupMap_surjective D)
-  · rw [card_map_of_injOn π D fun a ha b hb hab => hinjA (hDA ha) (hDA hb) hab, hDcard]
+  · rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π D fun a ha b hb hab => hinjA (hDA ha) (hDA hb) hab, hDcard]
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨⟨d, hd, rfl⟩, ⟨u, hu, hud⟩⟩ := mem_inf.mp hx

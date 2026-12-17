@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -175,7 +176,7 @@ theorem star_link_at_vertex (hL : TightLargeHypR r n Y R S t)
   rw [hta] at h1 h2
   have hc := reflTransGen_shareFour_map (fun B hB g => starFrameSet_conj hB g)
     (star_link_at_core hL hgen h1 h2) g
-  rwa [map_conj_map_conj_inv, map_conj_map_conj_inv] at hc
+  rwa [pairMap_conj_conj_inv, pairMap_conj_conj_inv] at hc
 
 theorem starFramesV (hL : TightLargeHypR r n Y R S t)
     (hstar : ∀ J ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R), ∀ u : Y,
@@ -256,3 +257,36 @@ theorem alphaOf_eq_bot_of_star289 (hz : TightStar289ZR r n) (ht : TightStar289TR
 end Cit3
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+variable {Y : Type} [Group Y]
+
+public theorem conj_mem_of_conjSub_eq {Λ : Subgroup Y} {c : Y} (hc : conjSub c Λ = Λ) {z : Y}
+    (hz : z ∈ Λ) : c * z * c⁻¹ ∈ Λ := by
+  have h := conj_mem_conjSub hz c
+  rwa [hc] at h
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.TL4
+variable {Y : Type} [Group Y]
+
+public theorem conj_mem_oddCoreOf {Λ : Subgroup Y} {c : Y} (hc : conjSub c Λ = Λ) {o : Y}
+    (ho : o ∈ oddCoreOf Λ) : c * o * c⁻¹ ∈ oddCoreOf Λ := by
+  have h := conj_mem_conjSub ho c
+  rwa [← Thompson.oddCoreOf_conjSub_eq, hc] at h
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big

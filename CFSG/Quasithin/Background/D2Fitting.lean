@@ -69,7 +69,7 @@ theorem prime_dvd_card_sub_one {p : ℕ} [Fact p.Prime] {Y : Subgroup (MulAut V)
     have hz := zpowers_eq_of_prime_card hY hg hg1
     have hcfix : c ∈ fixV Y := by
       rw [← hz]
-      exact mem_fixV_zpowers_iff.mpr hgc
+      exact mem_fixV_zpowers_iff_apply.mpr hgc
     have : c ∈ F ⊓ fixV Y := ⟨hcF, hcfix⟩
     rw [hfix, Subgroup.mem_bot] at this
     exact hc1 this
@@ -197,7 +197,7 @@ theorem Xk_centralizes (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {k 
       exact h4
     have hCZ : ∀ z' ∈ Z, ∀ c ∈ fixV Y, z' c = c := by
       intro z' hz' c hc
-      have : c ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff.mpr (hCfix c hc)
+      have : c ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff_apply.mpr (hCfix c hc)
       rw [hzz] at this
       exact this z' hz'
     let f : ↥Y × ↥Z →* MulAut V :=
@@ -229,10 +229,10 @@ theorem Xk_centralizes (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {k 
         intro y' hy' u hu
         refine ⟨((hYW hy') u).mpr hu.1, ?_⟩
         show y' u ∈ fixV (Subgroup.zpowers (a * b))
-        rw [mem_fixV_zpowers_iff]
+        rw [mem_fixV_zpowers_iff_apply]
         have hc1' : y' * (a * b) = (a * b) * y' := by
           rw [← mul_assoc, hYab y' hy' a ha, mul_assoc, hcomm y' hy' b hb, ← mul_assoc]
-        have := mem_fixV_zpowers_iff.mp hu.2
+        have := mem_fixV_zpowers_iff_apply.mp hu.2
         calc (a * b) (y' u) = ((a * b) * y') u := rfl
           _ = (y' * (a * b)) u := by rw [hc1']
           _ = y' ((a * b) u) := rfl
@@ -240,7 +240,7 @@ theorem Xk_centralizes (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {k 
       have hU0 : commV Y ⊓ fixV (Subgroup.zpowers (a * b)) ≠ ⊥ := by
         intro h
         have : c ∈ commV Y ⊓ fixV (Subgroup.zpowers (a * b)) :=
-          ⟨hcW, mem_fixV_zpowers_iff.mpr hgc⟩
+          ⟨hcW, mem_fixV_zpowers_iff_apply.mpr hgc⟩
         rw [h, Subgroup.mem_bot] at this
         exact hc1 this
       have hUeq := Xk_irreducible hV hk hY hU inf_le_left hU0
@@ -249,7 +249,7 @@ theorem Xk_centralizes (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {k 
       obtain ⟨w, hw, c', hc', rfl⟩ := Subgroup.mem_sup.mp hv
       have h1 : (a * b) w = w := by
         have : w ∈ commV Y ⊓ fixV (Subgroup.zpowers (a * b)) := by rw [hUeq]; exact hw
-        exact mem_fixV_zpowers_iff.mp this.2
+        exact mem_fixV_zpowers_iff_apply.mp this.2
       have h2 : (a * b) c' = c' := by
         rw [MulAut.mul_apply, hCZ b hb c' hc', hc' a ha]
       rw [map_mul, h1, h2]
@@ -443,14 +443,14 @@ theorem rk_add_rk_le_commV {y : MulAut V} {W₀ W₁ W₂ : Subgroup V}
   have hk0 : W₀ ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
     refine le_bot_iff.mp ?_
     intro w ⟨hw0, hw⟩
-    have hyw : y w = w := mem_fixV_zpowers_iff.mp hw
+    have hyw : y w = w := mem_fixV_zpowers_iff_apply.mp hw
     have : w ∈ W₀ ⊓ W₁ := ⟨hw0, by rw [← hyw]; exact hy0 w hw0⟩
     rw [h01] at this
     exact this
   have hk1 : W₁ ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
     refine le_bot_iff.mp ?_
     intro w ⟨hw1, hw⟩
-    have hyw : y w = w := mem_fixV_zpowers_iff.mp hw
+    have hyw : y w = w := mem_fixV_zpowers_iff_apply.mp hw
     have : w ∈ W₁ ⊓ W₂ := ⟨hw1, by rw [← hyw]; exact hy1 w hw1⟩
     rw [h12] at this
     exact this
@@ -641,7 +641,7 @@ theorem MaxComm.Gk_le_normalizer (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k =
     have : (⟨g, hg⟩ : ↥(Gk X k)) ∈ H.subgroupOf (Gk X k) := by
       rw [htop]; exact Subgroup.mem_top _
     exact this.2
-  obtain ⟨g, hgN, hgH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have key : ∀ g : ↥(Gk X k),
       g ∈ Subgroup.normalizer ((H.subgroupOf (Gk X k) : Subgroup ↥(Gk X k)) : Set ↥(Gk X k)) →
       ∀ d ∈ D, (g : MulAut V) * d * (g : MulAut V)⁻¹ ∈ D := by
@@ -728,13 +728,6 @@ theorem commV_iSup_le {ι : Sort*} (P : ι → Subgroup (MulAut V)) :
   rintro _ ⟨g, hg, v, rfl⟩
   exact hle hg v
 
-omit [Finite V] in
-theorem commV_mono {P Q : Subgroup (MulAut V)} (h : P ≤ Q) : commV P ≤ commV Q := by
-  rw [commV, commV]
-  apply Subgroup.closure_mono
-  rintro _ ⟨g, hg, v, rfl⟩
-  exact ⟨g, h hg, v, rfl⟩
-
 theorem D2_12_2 (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k = 2) :
     commV (Gk X k) = ⨆ Y ∈ Xk X k, commV Y ∧
       iSupIndep (fun Y : Xk X k => commV (Y : Subgroup (MulAut V))) := by
@@ -750,7 +743,7 @@ theorem D2_12_2 (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k = 2) :
       _ ≤ ⨆ Y : Xk X k, commV (Y : Subgroup (MulAut V)) := this
       _ ≤ ⨆ Y ∈ Xk X k, commV Y := iSup_le fun Y => le_iSup₂ (f := fun Z (_ : Z ∈ Xk X k) =>
           commV Z) Y.1 Y.2
-  · exact iSup₂_le fun Y hY => commV_mono (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X k) => Z) Y hY)
+  · exact iSup₂_le fun Y hY => H13.Mat.commV_mono_mat (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X k) => Z) Y hY)
   · have := disjoint_commV_biSup hV hk (S := Xk X k) subset_rfl hc i.2
     refine this.mono_right ?_
     refine iSup_le fun j => iSup_le fun hji => ?_
@@ -828,7 +821,7 @@ theorem D2_12_4 (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k = 2) {t : MulAut V
     have hker : commV Y ⊓ fixV (Subgroup.zpowers t) = ⊥ := by
       refine le_bot_iff.mp ?_
       intro w ⟨hw, hwt⟩
-      have htw : t w = w := mem_fixV_zpowers_iff.mp hwt
+      have htw : t w = w := mem_fixV_zpowers_iff_apply.mp hwt
       have : w ∈ commV Y ⊓ commV (conjBy t Y) := by
         refine ⟨hw, ?_⟩
         rw [commV_conjBy]
@@ -877,9 +870,9 @@ theorem commV_le_fixV_of_commutes (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k 
     intro g hg f hf
     refine ⟨((hYW hg) f).mpr hf.1, ?_⟩
     show g f ∈ fixV (Subgroup.zpowers t)
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     have h1 : t * g = g * t := hcomm g hg
-    have h2 : t f = f := mem_fixV_zpowers_iff.mp hf.2
+    have h2 : t f = f := mem_fixV_zpowers_iff_apply.mp hf.2
     calc t (g f) = (t * g) f := rfl
       _ = (g * t) f := by rw [h1]
       _ = g (t f) := rfl
@@ -1009,7 +1002,7 @@ theorem D2_12_3 (hV : ∀ v : V, v ^ 2 = 1) (hk : k = 1 ∨ k = 2) {t : MulAut V
           Xk_centralizes hV hk hZ hY hZY (fun z hz y hy => (hYZc y hy z hz).symm)
         have hle : commV Z ≤ fixV Y := fun w hw y hy => hZc y hy w hw
         have := (commSub_eq_bot_iff.mp hkY2) (hle hw)
-        exact mem_fixV_zpowers_iff.mp this
+        exact mem_fixV_zpowers_iff_apply.mp this
 
 theorem Xk_faithful (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)} (hY : Y ∈ Xk X k)
     {g : MulAut V} (hg : g ∈ Y) (hfix : ∀ w ∈ commV Y, g w = w) : g = 1 := by
@@ -1050,7 +1043,7 @@ theorem D2_12_5 (hV : ∀ v : V, v ^ 2 = 1) {t : MulAut V} (ht : t ∈ TInv X)
     have hker : commV Y₁ ⊓ fixV (Subgroup.zpowers t) = ⊥ := by
       refine le_bot_iff.mp ?_
       intro w ⟨hw, hwt⟩
-      have htw : t w = w := mem_fixV_zpowers_iff.mp hwt
+      have htw : t w = w := mem_fixV_zpowers_iff_apply.mp hwt
       have : w ∈ commV Y₁ ⊓ commV Y₂ := by
         refine ⟨hw, ?_⟩
         rw [hW₂]

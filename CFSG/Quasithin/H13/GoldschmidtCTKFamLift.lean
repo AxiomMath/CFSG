@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,13 +37,6 @@ theorem imgJ_sup {J X Y : Subgroup G} (hX : X ≤ J) (hY : Y ≤ J) :
 theorem imgJ_inf {J X : Subgroup G} : imgJ J (X ⊓ J) = imgJ J X := by
   unfold imgJ
   rw [Subgroup.inf_subgroupOf_right]
-
-theorem le_normalizer_of_conj {T H : Subgroup G} (h : ∀ t ∈ T, ∀ x ∈ H, t * x * t⁻¹ ∈ H) :
-    T ≤ Subgroup.normalizer (H : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => h t ht x hx, fun hx => by simpa [mul_assoc] using h t⁻¹ (T.inv_mem ht) _ hx⟩
 
 end Img
 
@@ -123,7 +118,7 @@ theorem mem_D_of_central {z : ↥J} (hz : z ∈ Subgroup.center ↥J) (hz2 : z ^
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (h.comm_D z.2 hd).symm
   have hnorm : J ⊔ D ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_conj fun t ht x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun t ht x hx => ?_
     have ht' := Subgroup.mem_centralizer_singleton_iff.1 (hcomm ht)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     have : t * (z : G) ^ i * t⁻¹ = (z : G) ^ i := by

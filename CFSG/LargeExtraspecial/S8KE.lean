@@ -9,7 +9,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -50,15 +49,6 @@ section NQC
 
 variable {t : S.O} [hN : NQHyp S g t]
 
-theorem nqMk_inv' (n : Nbar S g t) : nqMk n⁻¹ = nqMk n :=
-  (nqMk_eq_iff _ _).mpr (by simpa using hN.sq n n.2)
-
-theorem nqMk_comm_eq' (σ : CMt S t) (n : Nbar S g t) :
-    nqMk (n * S9.nConjC σ n⁻¹) = S9.nqLinC σ (nqMk n) + nqMk n := by
-  rw [nqMk_mul, ← S9.nqLinC_mk]
-  simp only [nqMk_inv']
-  exact add_comm _ _
-
 theorem nqRep_nqLinC_comm' {Y : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)}
     (hY : RmodN S g t = Y) (σ : CMt S t)
     (hσR : ∀ r ∈ Rbar S g t, (σ : S.O) * r * (σ : S.O)⁻¹ * r⁻¹ ∈ Nbar S g t)
@@ -98,7 +88,7 @@ theorem nqComm_mk {t : S.O} [NQHyp S g t] (σ : CMt S t) (n : Nbar S g t)
   have e : (⟨_, hc⟩ : Nbar S g t) = n * S9.nConjC σ n⁻¹ := Subtype.ext (by
     simp only [Subgroup.coe_mul, S9.coe_nConjC, Subgroup.coe_inv]
     group)
-  rw [e, nqMk_comm_eq']
+  rw [e, S9.nqMk_comm_eq]
   exact (nqComm_apply σ _).symm
 
 theorem nqComm_mem_fixOf {t : S.O} [NQHyp S g t] {Y : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)}
@@ -198,7 +188,7 @@ theorem exists_surjective_commSub_Abar (H : Hyp4 S g) (ht : t ∈ S.Lbar g) [NQH
       exact Submodule.add_mem _ (ihx (hle hx)) (ihy (hle hy))
     | inv x hx ihx =>
       intro hk
-      have h2 : nqMk (⟨x⁻¹, hk⟩ : Nbar S g t) = nqMk ⟨x, hle hx⟩ := nqMk_inv' ⟨x, hle hx⟩
+      have h2 : nqMk (⟨x⁻¹, hk⟩ : Nbar S g t) = nqMk ⟨x, hle hx⟩ := S9.nqMk_inv ⟨x, hle hx⟩
       rw [h2]
       exact ihx (hle hx)
   refine ⟨fun k => ⟨nqMk ⟨k, hle k.2⟩, hmem k k.2 (hle k.2)⟩, ?_, fun k hk => rfl⟩
@@ -336,7 +326,7 @@ theorem nqMk_mem_range_of_mem_N1bar (H : Hyp4 S g) [NQHyp S g t]
     exact Submodule.add_mem _ (ihx (hle hx)) (ihy (hle hy))
   | inv x hx ihx =>
     intro hk
-    have h2 : nqMk (⟨x⁻¹, hk⟩ : Nbar S g t) = nqMk ⟨x, hle hx⟩ := nqMk_inv' ⟨x, hle hx⟩
+    have h2 : nqMk (⟨x⁻¹, hk⟩ : Nbar S g t) = nqMk ⟨x, hle hx⟩ := S9.nqMk_inv ⟨x, hle hx⟩
     rw [h2]
     exact ihx (hle hx)
 

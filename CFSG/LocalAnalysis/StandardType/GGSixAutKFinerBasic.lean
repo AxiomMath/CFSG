@@ -10,7 +10,10 @@ import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -33,7 +36,7 @@ theorem ggAKF_card_le_of_unique {G : Type*} [Group G] [Finite G] {p : ℕ} (hp :
   obtain ⟨k, hk⟩ := (hpg hBs).exists_card_eq
   obtain ⟨a, ha⟩ := (hpg hA).exists_card_eq
   have hAB : ¬ A ≤ Bs := fun h => absurd (Subgroup.card_le_of_le h) (not_le.mpr hlt)
-  obtain ⟨v, hvA, hvB⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
+  obtain ⟨v, hvA, hvB⟩ := not_le_iff_exists_mem_notMem.mp hAB
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [pow_zero] at hk
@@ -87,25 +90,6 @@ theorem ggAKF_card_le_card_bstar (hp : p.Prime) (hBs : IsElemAbelian p Bs) (hBs1
 end Rank
 
 section Central
-
-theorem ggAKF_eq_of_mem_center {L : Type*} [Group L] (hL : commutator L = ⊤) (φ : L →* L)
-    (hφ : ∀ l : L, l⁻¹ * φ l ∈ Subgroup.center L) (l : L) : φ l = l := by
-  let δ : L →* L := MonoidHom.mk' (fun l => l⁻¹ * φ l) (fun a b => by
-    have hc : ∀ g : L, g * (a⁻¹ * φ a) = (a⁻¹ * φ a) * g := fun g =>
-      Subgroup.mem_center_iff.mp (hφ a) g
-    show (a * b)⁻¹ * φ (a * b) = a⁻¹ * φ a * (b⁻¹ * φ b)
-    rw [map_mul, mul_inv_rev]
-    calc b⁻¹ * a⁻¹ * (φ a * φ b) = b⁻¹ * (a⁻¹ * φ a) * φ b := by group
-      _ = (a⁻¹ * φ a) * b⁻¹ * φ b := by rw [hc b⁻¹]
-      _ = a⁻¹ * φ a * (b⁻¹ * φ b) := by group)
-  have hker : commutator L ≤ δ.ker := by
-    rw [commutator_eq_closure, Subgroup.closure_le]
-    rintro _ ⟨c, d, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.mp (hφ d) (δ c)
-  have hl : δ l = 1 := hker (hL ▸ Subgroup.mem_top l)
-  exact (inv_mul_eq_one.mp hl).symm
 
 end Central
 

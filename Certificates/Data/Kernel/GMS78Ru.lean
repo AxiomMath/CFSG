@@ -406,3 +406,37 @@ open CFSG.KLie.CT CFSG.KC.Loop
 end CFSG.KC.GMS
 
 end
+
+namespace CFSG.KC.GMS.NG
+
+public theorem xorN_succ (n : Nat) (f : Nat → Nat) : xorN (n + 1) f = f n ^^^ xorN n f := rfl
+
+end CFSG.KC.GMS.NG
+
+namespace CFSG.KC.GMS.NG
+
+public theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
+
+end CFSG.KC.GMS.NG
+
+namespace CFSG.KC.GMS.NG
+
+public theorem xorN_xor (n : Nat) (f g : Nat → Nat) :
+    xorN n (fun i => f i ^^^ g i) = xorN n f ^^^ xorN n g := by
+  induction n with
+  | zero => exact (Nat.xor_zero 0).symm
+  | succ n ih =>
+    rw [xorN_succ, xorN_succ, xorN_succ, ih]
+    ac_rfl
+
+end CFSG.KC.GMS.NG
+
+namespace CFSG.KC.GMS.NG
+
+public theorem xorN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) : xorN n f = xorN n g := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [xorN_succ, xorN_succ, h n (Nat.lt_succ_self n), ih fun i hi => h i (Nat.lt_succ_of_lt hi)]
+
+end CFSG.KC.GMS.NG

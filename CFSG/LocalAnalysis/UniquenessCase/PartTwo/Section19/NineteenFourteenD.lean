@@ -11,6 +11,8 @@ public import CFSG.GroupTheory.DedekindNormalizer
 public import CFSG.GroupTheory.PGroup.LtInfNormalizer
 public import CFSG.GroupTheory.PCoreJoin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -48,7 +50,7 @@ theorem nineteen_glue_five_of_asc81b (D : Data G) {V₀ V : Subgroup G} {p : ℕ
   have hNmax : IsMaxTwoLocalSubgroup N := hN.1.1
   have hNM : ¬ N ≤ D.M := fun hle => hN.2 (hNmax.2 D.M D.maxLocal.1 hle).symm
   have hNtop : N ≠ ⊤ := fun hNt => hN.2 (D.maxLocal.2 N hNmax.1 (hNt ▸ le_top))
-  have hNne : pCoreOf 2 N ≠ ⊥ := UC6.pCoreOf_ne_bot_of_isTwoLocal hNmax.1
+  have hNne : pCoreOf 2 N ≠ ⊥ := PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot hNmax.1
   have h914 : ∀ P : Subgroup G, P ≤ N → IsPGroup 2 P → Y ≤ normalizer (P : Set G) →
       P ≤ pCoreOf 2 Y := fun P hPN hP2 hYP =>
     hW G D.standing.simple D.standing.charTwo D.standing.kProper
@@ -108,7 +110,7 @@ theorem nineteen_glue_five_of_asc81b (D : Data G) {V₀ V : Subgroup G} {p : ℕ
         by_contra hlt
         have h := CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup
           (hS2.to_sup_of_normal_right' hQ₀2 hSQ₀) (lt_of_le_of_ne le_sup_left fun he => hlt he.ge)
-        rw [inf_comm, CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer le_normalizer hSQ₀,
+        rw [inf_comm, inf_sup_eq_sup_inf_of_le le_normalizer hSQ₀,
           inf_comm] at h
         exact lt_irrefl S (h.trans_le (sup_le le_rfl hUS))
       · exact (le_inf (inf_le_right.trans hMQ₀) (inf_le_left.trans le_normalizer)).trans
@@ -148,7 +150,7 @@ theorem nineteen_glue_five_of_asc81b (D : Data G) {V₀ V : Subgroup G} {p : ℕ
     · obtain ⟨Dsub, hDsub, hbar⟩ :=
         uc22p21c_exists_calC_of_component N ((CFSG.isComponent_iff_open Lb).2 hLb)
       refine ⟨Dsub, hDsub, fun hDM => hLbn ?_,
-        (CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hDsub.1).trans hQM⟩
+        (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hDsub.1).trans hQM⟩
       rw [← hbar]
       have hD : Dsub.subgroupOf N ≤ normalizer ((S.subgroupOf N : Subgroup ↥N) : Set ↥N) :=
         (Subgroup.comap_mono ((le_inf hDsub.1.le hDM).trans hNMS)).trans

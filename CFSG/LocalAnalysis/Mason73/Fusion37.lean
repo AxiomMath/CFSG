@@ -120,7 +120,7 @@ theorem fusion38 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     ∀ g : G, g * ι (w1T hn) * g⁻¹ ≠ ι (zT (by omega)) := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   have htop := commutator_eq_top (G := G) (by omega) hι
   have hzx := conj_x1T_zT hn hι S hS hc0 hM3 hx1t hx1tx
   obtain ⟨h36i, h36ii⟩ := lemma36 hn hι hS' hzx hsqrt hE16 hM7 hM8

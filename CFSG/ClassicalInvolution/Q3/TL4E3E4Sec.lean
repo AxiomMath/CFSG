@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4OddConv
 public import CFSG.ClassicalInvolution.Q3.TL4E3Trans
 public import CFSG.ClassicalInvolution.Q3.TL4E3Fin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -70,7 +74,7 @@ theorem E3.tightEdgeless_secR_of_le (hR2 : IsPGroup 2 R) {X : Subgroup Y} (hRX :
     intro r hrR hr
     have hRC2 : IsPGroup 2 ↥(R.subgroupOf C) := hR2.comap_of_injective C.subtype C.subtype_injective
     have h1 : (⟨r, hr⟩ : C) ∈ tightCore (R.subgroupOf C) := by
-      rw [tightCore_eq_self_of_isPGroup hRC2]
+      rw [TA3.tightCore_eq_of_pGroup hRC2]
       exact hrR
     exact le_subnormalClosure _ h1
   have himg : (secR R u).map φ = R.subgroupOf X := by
@@ -89,8 +93,8 @@ theorem E3.tightEdgeless_secR_of_le (hR2 : IsPGroup 2 R) {X : Subgroup Y} (hRX :
       A.map φ ∈ CoreAssembly.conjClass (tightCore (R.subgroupOf X)) := by
     rintro _ ⟨a, rfl⟩
     refine ⟨φ a, ?_⟩
-    rw [E3.map_conjSub, tightCore_eq_self_of_isPGroup hsec2, himg,
-      tightCore_eq_self_of_isPGroup hRX2]
+    rw [RouteD.map_conjSub_eq, TA3.tightCore_eq_of_pGroup hsec2, himg,
+      TA3.tightCore_eq_of_pGroup hRX2]
   unfold TightEdgeless Disconnected.DEdgeless at h ⊢
   intro K hK J hJ hadj
   exact h _ (hΩ K hK) _ (hΩ J hJ) (E3.dAdj_map φ hφ hΩ hadj)
@@ -111,20 +115,20 @@ theorem E3.e4_center (hd : TightDatum R S t) (hc : TightCls Y R S t) (hE2 : ¬ T
         LieModel (Y ⧸ Subgroup.center Y) .POmegaPlus 4 2 1) := by
   obtain ⟨Q, _, f, hfs, hfk, hf1, hQ⟩ := hE4
   have hs : IsSimpleGroup Q := by
-    rcases hQ with h | h <;> exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+    rcases hQ with h | h <;> exact Evidence.isSimpleGroup_of_lieModel h
   have hcard : ¬ (Nat.card Q).Prime := by
     rcases hQ with h | h
-    · rw [card_of_lieModel_psp_three_two_one h]
+    · rw [LieModel.card_psp_three_two h]
       norm_num
     · rw [card_of_lieModel_pomegaPlus_four_two_one h]
       norm_num
-  have hZ := center_eq_bot_of_isSimpleGroup (exists_ne_comm_of_not_prime hcard)
+  have hZ := center_eq_bot_of_nonabelian (exists_noncomm_of_simple_not_prime hcard)
   have hk := ker_eq_center_of_datum hd hc hE2 hZ f hfs hfk
   obtain ⟨e⟩ := nonempty_mulEquiv_of_datum hd hc hE2 hZ f hfs hfk
   refine ⟨Q, inferInstance, f, hfs, hfk, hk, fun h0 => hf1 (hk.trans h0), hQ, ?_⟩
   rcases hQ with h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+  · exact Or.inl (LieModel.of_mulEquiv e.symm h)
+  · exact Or.inr (LieModel.of_mulEquiv e.symm h)
 
 end E4Norm
 
@@ -177,7 +181,7 @@ theorem tightE3E4Sec_of (hPerf : TightE4Perfect) (hGood : TightE3E4Good n)
   have hmax : π ∈ maxOrbs (TC.nbrAdj Ω) J := orbOf_mem_maxOrbs hF hJ.1 hJ.2
   have hK₀π : tightCore R ∈ π := ⟨1, Subgroup.one_mem _, by ext x; simp [conjSub]⟩
   have hR2 : IsPGroup 2 R := hd.isPGroup_of_oddCent hO
-  have hK₀R : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have hK₀R : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have hRX : R ≤ piGen π := hK₀R ▸ le_piGen hK₀π
   have htR : t ∈ R := Subgroup.map_subtype_le _ hd.mem
   have htX : t ∈ piGen π := hRX htR
@@ -249,7 +253,7 @@ theorem tightE3E4Sec_of (hPerf : TightE4Perfect) (hGood : TightE3E4Good n)
     hR2.comap_of_injective (piGen π).subtype (piGen π).subtype_injective
   have hself : TightSelfGen (R.subgroupOf (piGen π)) := by
     unfold TightSelfGen
-    rw [tightCore_eq_self_of_isPGroup hRX2]
+    rw [TA3.tightCore_eq_of_pGroup hRX2]
     apply Subgroup.map_injective (piGen π).subtype_injective
     rw [Subgroup.map_iSup, Subgroup.map_top, Subgroup.range_subtype]
     apply le_antisymm
@@ -257,7 +261,7 @@ theorem tightE3E4Sec_of (hPerf : TightE4Perfect) (hGood : TightE3E4Good n)
     · refine piGen_le fun M hM => ?_
       obtain ⟨a, ha, hMa⟩ := transitive_of_maxOrb hF hmax (tightCore R) hK₀π M hM
       refine le_iSup_of_le ⟨a, ha⟩ ?_
-      rw [E3.map_conjSub, Subgroup.map_subgroupOf_eq_of_le hRX, ← hMa, hK₀R]
+      rw [RouteD.map_conjSub_eq, Subgroup.map_subgroupOf_eq_of_le hRX, ← hMa, hK₀R]
       rfl
   have hcX : TightCls ↥(piGen π) (R.subgroupOf (piGen π)) SX (⟨t, hSX hd.mem⟩ : ↥(piGen π)) :=
     ⟨⟨eX.trans hL.cls.1.some⟩, hself, hOX⟩

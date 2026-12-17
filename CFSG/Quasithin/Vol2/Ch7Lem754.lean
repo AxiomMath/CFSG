@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem741
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -75,11 +76,11 @@ theorem offender_xiV (hV : IsElemAbelian 2 (fsuV T I)) (hT : HypE322 T (fsuV T I
           Subgroup.normalizer (fsuV T I : Set G)))) := by
   have hVg : IsElemAbelian 2 (conjSubgroup (fsuV T I) g) := isElemAbelian_conjSubgroup hV g
   have hAel : IsElemAbelian 2 (conjSubgroup (fsuV T I) g ⊓
-      Subgroup.normalizer (fsuV T I : Set G)) := B2F.isElemAbelian_mono inf_le_left hVg
+      Subgroup.normalizer (fsuV T I : Set G)) := Fan86.Sigma3.elem_mono inf_le_left hVg
   have hA2 := isElemAbelian2_autI hV hAel inf_le_right
   obtain ⟨hrkA, -⟩ := e3_31_one_core hV hT h24 hg hEq
   rw [hm4] at hrkA
-  have hcardA := card_eq_two_pow_rk hA2
+  have hcardA := B1.card_elemAbelian hA2
   rw [hrkA] at hcardA
   have hW := e3_31_two_ge hV hT h24 hg hEq
   rw [hrkA] at hW
@@ -147,8 +148,8 @@ theorem stmt7_5_4_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
         exact hv.2 a ha.1
       exact (Subgroup.card_le_of_le hle).trans ((card_fixV_autI hV hAN).symm.trans_le hfix3)
     have hprod := card_autI_mul_card_inf hVg hBN
-    have hpgW := E3.isPGroup_of_isElemAbelian2 (isElemAbelian2_autI hVg
-      (B2F.isElemAbelian_mono inf_le_left hV) hBN)
+    have hpgW := IsElemAbelian2.isPGroup (isElemAbelian2_autI hVg
+      (Fan86.Sigma3.elem_mono inf_le_left hV) hBN)
     have hcW := card_eq_two_pow_of_isPGroup hpgW
     rw [hrkW, hm4] at hcW
     rw [hcW] at hprod

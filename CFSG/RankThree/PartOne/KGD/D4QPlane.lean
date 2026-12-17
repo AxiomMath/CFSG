@@ -55,6 +55,8 @@ public import CFSG.RankThree.PartOne.KE.NativeCyclicEndpoint
 public import CFSG.RankThree.PartOne.KGD.PlaneBridge
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -186,7 +188,7 @@ theorem d4Q_inner_trivial (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine d4Q_exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀ χ fun q => ?_
     have h1 : rootDiagUnit TwistTag.D4.tag (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)

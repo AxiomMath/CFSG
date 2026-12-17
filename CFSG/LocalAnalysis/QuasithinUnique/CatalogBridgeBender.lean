@@ -7,18 +7,14 @@ import CFSG.StronglyEmbedded.Catalog.Unitary
 import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
 import CFSG.Models.BenderSuzuki
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
 namespace CFSG.QuasithinUnique
 
 open TauCeti
-
-private theorem not_isMulCommutative_of_mulEquiv_aux {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : ∃ a b : G, a * b ≠ b * a) : ¬ IsMulCommutative H := by
-  rintro ⟨hc⟩
-  obtain ⟨a, b, hab⟩ := h
-  exact hab (e.injective (by rw [map_mul, map_mul]; exact hc.comm _ _))
 
 theorem inCatalog_of_mulEquiv_sz {X : Type} [Group X] {a : ℕ} (ha : 1 ≤ a)
     (e : X ≃* CFSG.Open.Sz a) : CFSG.Assembly.InCatalog X := by
@@ -39,7 +35,7 @@ theorem inCatalog_of_mulEquiv_psu3 {X : Type} [Group X] [Finite X] [IsSimpleGrou
       CFSG.Models.benderPSU3Model_eq_psu3 f
   let e' : X ≃* CFSG.Theory.Comparator.PSU3Model f := e.trans (MulEquiv.subgroupCongr hmodel.symm)
   have := e'.symm.isSimpleGroup
-  have hP := not_isMulCommutative_of_mulEquiv_aux e' hnonab
+  have hP := not_isMulCommutative_of_mulEquiv e' hnonab
   have h4 : 4 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
   have hv : (LieTypeIndex.twistedA 2 ⟨2, f, Nat.prime_two, by omega⟩).Valid := by
     rw [LieTypeIndex.valid_iff, LieTypeIndex.inStandardRange_iff,

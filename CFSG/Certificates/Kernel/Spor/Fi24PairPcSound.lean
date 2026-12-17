@@ -5,7 +5,8 @@ public import CFSG.Certificates.Kernel.Common.PcPrimes
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
+import CFSG.Certificates.Kernel.HOrbSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -16,18 +17,12 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24PairK CFSG.KC.Fi24PairPc CFSG.KC.PcPrimes
 
 local notation "J" => CFSG.Sporadic.Fi24.J
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem apZ_nil (NV : Nat → Nat → Nat) (x : Nat) : apZ NV [] x = x := rfl
 
 theorem apZ_cons (NV : Nat → Nat → Nat) (z : Int) (w : List Int) (x : Nat) :
     apZ NV (z :: w) x = ptZ NV z (apZ NV w x) := by
   change strictN (apZ NV w x) (fun y => ptZ NV z y) = _
-  rw [strictN_eq]
+  rw [Ord.strictN_eqO]
 
 theorem apZ_append (NV : Nat → Nat → Nat) (u v : List Int) (x : Nat) :
     apZ NV (u ++ v) x = apZ NV u (apZ NV v x) := by
@@ -38,7 +33,7 @@ theorem apZ_append (NV : Nat → Nat → Nat) (u v : List Int) (x : Nat) :
 theorem dirOK_nil (net : Nat → Bool) : dirOK net [] = true := rfl
 
 theorem dirOK_cons (net : Nat → Bool) (z : Int) (w : List Int) :
-    dirOK net (z :: w) = (dirZ net z && dirOK net w) := andB_eq _ _
+    dirOK net (z :: w) = (dirZ net z && dirOK net w) := Fi24G2eS.andB_eqE _ _
 
 theorem dirOK_append (net : Nat → Bool) (u v : List Int) :
     dirOK net (u ++ v) = (dirOK net u && dirOK net v) := by
@@ -67,7 +62,7 @@ theorem inR_spec {lo hi : Nat} {r : List Nat} (h : inR lo hi r = true) :
   | nil => simp
   | cons a r ih =>
     change andB (andB (Nat.ble lo a) (Nat.blt a hi)) (inR lo hi r) = true at h
-    simp only [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
+    simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
     intro i hi'
     rcases List.mem_cons.1 hi' with rfl | hi'
     · exact h.1
@@ -76,7 +71,7 @@ theorem inR_spec {lo hi : Nat} {r : List Nat} (h : inR lo hi r = true) :
 theorem eqZ_spec {NV : Nat → Nat → Nat} {u v : List Int} (h : eqZ NV u v = true) :
     ∀ b ∈ cbZ, apZ NV u b = apZ NV v b := by
   unfold eqZ cbZ at h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Bool.and_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Bool.and_true] at h
   intro b hb
   simp only [cbZ, List.mem_cons, List.not_mem_nil, or_false] at hb
   rcases hb with rfl | rfl | rfl | rfl | rfl | rfl
@@ -205,7 +200,7 @@ theorem relOK_parts {j : Nat} (h : relOK NV net xs ps pw cj n j = true) :
       eqZ NV (pcW xs (rep j (nthN ps j))) (pcW xs (nthLL pw j)) = true ∧
       lenA (nthL3 cj j) = n - (j + 1) ∧ cjOK NV xs n j (j + 1) (nthL3 cj j) = true := by
   unfold relOK at h
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.sub_eq, Nat.succ_eq_add_one]
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.sub_eq, Nat.succ_eq_add_one]
     at h
   exact ⟨h.1.1, h.1.2, h.2.1.1, h.2.1.2, h.2.2.1, h.2.2.2⟩
 
@@ -223,7 +218,7 @@ theorem cjOK_spec {j : Nat} :
     change bAnd(andB (inR (Nat.succ j) n c)
       (eqZ NV (invW (xW xs j) ++ (xW xs k ++ xW xs j)) (pcW xs c)), cjOK NV xs n j (k + 1) cs) = true
       at h
-    simp only [bAnd_eq, andB_eq, Bool.and_eq_true] at h
+    simp only [Raw.Orb.bAnd_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     rcases m with _ | m
     · exact ⟨h.1.1, h.1.2⟩
     · have := cjOK_spec cs (k + 1) h.2 m (by simp at hm; omega)
@@ -237,7 +232,7 @@ theorem cjOK_of {j : Nat} :
   | c :: cs, k, h => by
     change bAnd(andB (inR (Nat.succ j) n c)
       (eqZ NV (invW (xW xs j) ++ (xW xs k ++ xW xs j)) (pcW xs c)), cjOK NV xs n j (k + 1) cs) = true
-    rw [bAnd_eq, Bool.and_eq_true]
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true]
     refine ⟨h 0 (by simp), cjOK_of cs (k + 1) fun m hm => ?_⟩
     have := h (m + 1) (by simp; omega)
     rwa [show k + (m + 1) = k + 1 + m by omega] at this
@@ -270,7 +265,7 @@ theorem relOK_of_pcCk (h : ∀ g < n * n, pcCk NV net xs ps pw cj n g = true) :
     exact this
   have hlen : lenA (nthL3 cj j) = n - (j + 1) := by
     unfold relHd at hhd
-    simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.sub_eq, Nat.succ_eq_add_one] at hhd
+    simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq, Nat.sub_eq, Nat.succ_eq_add_one] at hhd
     exact hhd.2.2
   have hcj : cjOK NV xs n j (j + 1) (nthL3 cj j) = true := by
     refine cjOK_of _ _ fun m hm => ?_
@@ -281,7 +276,7 @@ theorem relOK_of_pcCk (h : ∀ g < n * n, pcCk NV net xs ps pw cj n g = true) :
     exact this
   unfold relHd at hhd
   unfold relOK
-  simp only [andB_eq, Bool.and_eq_true] at hhd ⊢
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hhd ⊢
   exact ⟨hhd.1, ⟨hhd.2.1, hhd.2.2, hcj⟩⟩
 
 theorem prod_mem_pcSub (_hrel : ∀ j < n, relOK NV net xs ps pw cj n j = true)
@@ -335,7 +330,7 @@ theorem card_le_of (hN : PtHyp L NV net) (hinv : ∀ z, z ≠ 0 → L (-z) = (L 
   refine (Subgroup.closure_le _).2 fun g ⟨l, hl, hg⟩ => ?_
   obtain ⟨r, h⟩ := hgen l hl
   unfold genOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨⟨hnet, hr⟩, he⟩ := h
   have hr' := inR_spec hr
   have hd : dirOK net [Int.ofNat (Nat.add l 3)] = true := by
@@ -362,7 +357,7 @@ theorem ckN_succ (M t i : Nat) : ckN M (t + 1) i =
   change strictN (Nat.shiftRight i 1) (fun h => nIf(Nat.beq (Nat.land i 1) 0,
     Nat.land (ckN M t h) (Nat.sub (Nat.shiftLeft 1 (Nat.shiftLeft 1 (Nat.sub 18 t))) 1),
     Nat.shiftRight (ckN M t h) (Nat.shiftLeft 1 (Nat.sub 18 t)))) = _
-  rw [strictN_eq]
+  rw [Ord.strictN_eqO]
 
 theorem ckN_testBit (M : Nat) : ∀ t, t ≤ 19 → ∀ i, i < 2 ^ t → ∀ r, r < 2 ^ (19 - t) →
     (ckN M t i).testBit r = M.testBit (i * 2 ^ (19 - t) + r)
@@ -418,7 +413,7 @@ theorem bitC_eq (m q : Nat) : bitC m q = Nat.land (Nat.shiftRight m q) 1 := by
   · have hq' : q < 524288 := Nat.le_of_ble_eq_true hq
     change strictN (Nat.shiftRight q 14)
       (fun i => Nat.land (Nat.shiftRight (ckN m 5 i) (Nat.land q 16383)) 1) = _
-    rw [strictN_eq]
+    rw [Ord.strictN_eqO]
     apply land_one_eq
     have e2 : Nat.shiftRight q 14 = q / 2 ^ 14 := Nat.shiftRight_eq_div_pow q 14
     have e3 : Nat.land q 16383 = q % 2 ^ 14 := Nat.and_two_pow_sub_one_eq_mod q 14

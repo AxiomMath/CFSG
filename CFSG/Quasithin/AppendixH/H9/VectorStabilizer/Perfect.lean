@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.VectorStabilizer.Model
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Adapters.SpecialLinearPerfect
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +23,7 @@ private theorem blockGL_eq_levi_mul_tr (r : Fin m → ZMod 2) (B : GL (Fin m) (Z
 
 private theorem leviHom_mem_commutator (hm : 3 ≤ m) (B : GL (Fin m) (ZMod 2)) :
     leviHom m B ∈ ⁅stabGL m, stabGL m⁆ := by
-  have := isPerfect_GL_two hm
+  have := G11.g119_isPerfect_generalLinearGroup_zmod2 hm
   let T : Subgroup (GL (Fin m) (ZMod 2)) := ⊤
   have h1 : B ∈ ⁅T, T⁆ := by
     have h := (Group.isPerfect_def.mp inferInstance :
@@ -36,39 +39,15 @@ private theorem leviHom_mem_commutator (hm : 3 ≤ m) (B : GL (Fin m) (ZMod 2)) 
     exact leviHom_mem B
   exact Subgroup.commutator_mono hle hle h2
 
-private theorem exists_ne_zero_ne (hm : 2 ≤ m) (s : Fin m → ZMod 2) :
-    ∃ r₀ : Fin m → ZMod 2, r₀ ≠ 0 ∧ r₀ ≠ s := by
-  let i0 : Fin m := ⟨0, by omega⟩
-  let i1 : Fin m := ⟨1, by omega⟩
-  have h01 : i0 ≠ i1 := by
-    intro h
-    have := congrArg Fin.val h
-    simp [i0, i1] at this
-  have he0 : (Pi.single i0 (1 : ZMod 2) : Fin m → ZMod 2) ≠ 0 := by
-    intro h
-    have := congrFun h i0
-    simp at this
-  have he1 : (Pi.single i1 (1 : ZMod 2) : Fin m → ZMod 2) ≠ 0 := by
-    intro h
-    have := congrFun h i1
-    simp at this
-  have he01 : (Pi.single i0 (1 : ZMod 2) : Fin m → ZMod 2) ≠ Pi.single i1 1 := by
-    intro h
-    have := congrFun h i0
-    simp [h01] at this
-  by_cases hs : s = Pi.single i0 1
-  · exact ⟨Pi.single i1 1, he1, fun h => he01 (hs ▸ h.symm)⟩
-  · exact ⟨Pi.single i0 1, he0, fun h => hs h.symm⟩
-
 private theorem trHom_mem_commutator (hm : 2 ≤ m) (r : Multiplicative (Fin m → ZMod 2)) :
     trHom m r ∈ ⁅stabGL m, stabGL m⁆ := by
-  obtain ⟨r₀, hr₀, hr₀s⟩ := exists_ne_zero_ne hm (Multiplicative.toAdd r)
+  obtain ⟨r₀, hr₀, hr₀s⟩ := exists_ne_zero_ne_pair hm (Multiplicative.toAdd r)
   have hr₁ : r₀ + Multiplicative.toAdd r ≠ 0 := by
     intro h
     apply hr₀s
     have h2 : r₀ + Multiplicative.toAdd r + Multiplicative.toAdd r = Multiplicative.toAdd r := by
       rw [h, zero_add]
-    rw [add_assoc, add_self_vec, add_zero] at h2
+    rw [add_assoc, inv_add_self_fin, add_zero] at h2
     exact h2
   obtain ⟨X, hX⟩ := exists_GL_mulVec_eq hr₀ hr₁
   have hdd : (((dualGLn m X)⁻¹ : GL (Fin m) (ZMod 2)) : Matrix (Fin m) (Fin m) (ZMod 2))ᵀ =

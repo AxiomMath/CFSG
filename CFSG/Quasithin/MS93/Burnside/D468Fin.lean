@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.Burnside.D468Act
 public import CFSG.Quasithin.MS93.Burnside.D468Core
 public import CFSG.Quasithin.MS93.S46R468G
 public import CFSG.Quasithin.MS93.S46R468M4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem burnsideD468_exists_isPtOn_mem_ptQ (h464 : I464) (h465 : I465) (h466a : 
   have hzT : toSL3 ψ ⟨z, hzs⟩ ∈ (qLn : Subgroup (SL3 F)) := by
     rw [← hT]
     exact mem_natImage.mpr ⟨⟨z, hzs⟩, hz, rfl⟩
-  obtain ⟨b, d, hbd⟩ := CFSG.Quasithin.MS93.mem_qLn_iff_uniTri.mp hzT
+  obtain ⟨b, d, hbd⟩ := ML3.mem_qLn_iff_uniTri.mp hzT
   have hw0 : (![b, d, 0] : Fin 3 → F) ≠ 0 := by
     intro hw
     apply hzx
@@ -130,7 +131,7 @@ theorem burnsideD468_exists_bad_line (h464 : I464) (h465 : I465) (h466a : I466a)
   have hrK : r ∈ K := ⟨(mem_ptQ.mp hrP).1, hno⟩
   have hQK : Qv (puAmalgam c.pu.le) x ≤ K := fun q hq => ⟨qv_le_stab _ x hq, fun μ hxμ _ w hw =>
     zm_le_bzero c hx ((h465 G M T L F φ c x μ hx hxμ).2.2
-      (Subgroup.commutator_mem_commutator (I466b.vv_le_vv_of_adj c.pu hx hxμ hw) hq))⟩
+      (Subgroup.commutator_mem_commutator (I467.vv_adj_le_vv c.pu hx hxμ hw) hq))⟩
   have hKn : ∀ g ∈ stab (puAmalgam c.pu.le) x, (∀ p ∈ P, g * p * g⁻¹ ∈ P) →
       ∀ k ∈ K, g * k * g⁻¹ ∈ K := by
     rintro g hg hgP k ⟨hk, hk'⟩
@@ -152,7 +153,7 @@ theorem burnsideD468_exists_bad_line (h464 : I464) (h465 : I465) (h466a : I466a)
     have hw' : g⁻¹ * w * g⁻¹⁻¹ ∈ Vv (puAmalgam c.pu.le) (g⁻¹ • μ) := by
       rw [show Vv (puAmalgam c.pu.le) (g⁻¹ • μ) = (Vv _ μ).map (MulAut.conj g⁻¹).toMonoidHom from
         vi_smul _ g⁻¹ μ 2]
-      exact conj_mem_map_conj hw
+      exact conj_mem_map hw
     have h1 := hk' _ hxμ' hPμ' _ hw'
     have e : ⁅w, g * k * g⁻¹⁆ = g * ⁅g⁻¹ * w * g⁻¹⁻¹, k⁆ * g⁻¹ := by
       simp only [commutatorElement_def]; group
@@ -172,9 +173,9 @@ theorem burnsideD468_exists_bad_line (h464 : I464) (h465 : I465) (h466a : I466a)
     have h2 : toSL3 ψ ⟨t, hts⟩ ∈ (qPt : Subgroup (SL3 F)) := by
       rw [← hQP]
       exact mem_natImage.mpr ⟨⟨t, hts⟩, htP, rfl⟩
-    obtain ⟨b, d, hbd⟩ := CFSG.Quasithin.MS93.mem_qLn_iff_uniTri.mp h1
-    obtain ⟨a, b', hab⟩ := CFSG.Quasithin.MS93.mem_qPt_iff_uniTri.mp h2
-    obtain ⟨-, -, hd⟩ := uniTri_eq_uniTri_iff.mp (hbd.trans hab.symm)
+    obtain ⟨b, d, hbd⟩ := ML3.mem_qLn_iff_uniTri.mp h1
+    obtain ⟨a, b', hab⟩ := ML3.mem_qPt_iff_uniTri.mp h2
+    obtain ⟨-, -, hd⟩ := ML3.uniTri_eq_iff.mp (hbd.trans hab.symm)
     refine ⟨hts, b, ?_⟩
     rw [← hbd, hd, rootElt02_eq_uniTri]
   have hone : ∀ t (hts : t ∈ stab (puAmalgam c.pu.le) x), toSL3 ψ ⟨t, hts⟩ = 1 →
@@ -313,13 +314,13 @@ theorem burnsideD468_commutator_mem_bzero_of_mem_qv (h464 : I464) (h465 : I465) 
     intro he
     apply htb
     have hn : t ∈ Subgroup.normalizer (Usup (puAmalgam c.pu.le) α μ : Set _) :=
-      mem_normalizer_of_map_conj_eq (by rw [← hUm₁, he])
+      mem_normalizer_of_map_conj_eq' (by rw [← hUm₁, he])
     have := mem_ptQ_of_mem_normalizer_usup h464 h465 c hα hαβ hαμ (Ne.symm hμβ) htβ hn
     rwa [← hmeet hαβ hαμ (Ne.symm hμβ) hbβ hbμ] at this
   have he₁ : t * ⁅w, y⁆ * t⁻¹ ∈ Vv (puAmalgam c.pu.le) (t • μ) := by
     rw [show Vv (puAmalgam c.pu.le) (t • μ) = (Vv _ μ).map (MulAut.conj t).toMonoidHom from
       vi_smul _ t μ 2]
-    exact conj_mem_map_conj heμ
+    exact conj_mem_map heμ
   have hdB : (t * ⁅w, y⁆ * t⁻¹)⁻¹ * ⁅w, y⁆ ∈ bzero c α := by
     have h1 : ⁅⁅w, y⁆⁻¹, t⁆ ∈ Usup (puAmalgam c.pu.le) x β := by
       rw [Usup, zv_of_isMVtx _ hx]
@@ -411,7 +412,7 @@ theorem burnsideD468_commutator_mem_bzero_of_not_le (h464 : I464) (h465 : I465) 
     intro he
     apply hyBQ
     have hn : yB ∈ Subgroup.normalizer (Usup (puAmalgam c.pu.le) X μ : Set _) :=
-      mem_normalizer_of_map_conj_eq (by rw [← hUμ', he])
+      mem_normalizer_of_map_conj_eq' (by rw [← hUμ', he])
     have := mem_ptQ_of_mem_normalizer_usup h464 h465 c hX hXβ hXμ (Ne.symm hμβ) hyBT hn
     rwa [← hAmeet hXβ hXμ (Ne.symm hμβ) hAβ hAμ] at this
   have hcomm : ∀ {ℓ ℓ' : Vtx (puAmalgam c.pu.le)}, (puAmalgam c.pu.le).treeGraph.Adj X ℓ →
@@ -452,7 +453,7 @@ theorem burnsideD468_commutator_mem_bzero_of_not_le (h464 : I464) (h465 : I465) 
       _ = ⁅v₂, y⁆ * (⁅w₀, y⁆ * t) := by rw [h2]
       _ = ⁅v₂, y⁆ * ⁅w₀, y⁆ * t := by group
   have hw₀T : w₀ ∈ Qv (puAmalgam c.pu.le) β :=
-    vv_le_qv_of_adj_isMVtx c hX hXβ (I466b.vv_le_vv_of_adj c.pu hX hXμ hw₀)
+    vv_le_qv_of_adj_isMVtx c hX hXβ (I467.vv_adj_le_vv c.pu hX hXμ hw₀)
   have hq : ⁅w₀, yB⁆ ∈ Qv (puAmalgam c.pu.le) Y :=
     burnsideD468_commutator_mem_qv h464 h465 h466a c hY hYβ hw₀T hyBT
   have hcZ : ⁅⁅w₀, yB⁆, y⁆ ∈ ZM (puAmalgam c.pu.le) Y := by
@@ -506,7 +507,7 @@ theorem burnsideD468_false_of_not_s468At (h464 : I464) (h465 : I465) (h466a : I4
   have hx : IsMVtx (puAmalgam c.pu.le) (geo _ α α' 2) := isMVtx_geo_two' hb4 hc
   have hα' : IsMVtx (puAmalgam c.pu.le) α' := hc.isMVtx_right _ c.pu.hyp20
   have hcrev := ms22_iii _ c.pu.hyp20 c.pu.critDist_pos c.pu.centHyp hc
-  obtain ⟨z, hzZ, hzα⟩ := IsConcreteLE.not_le_iff_exists.mp hcrev.2.2
+  obtain ⟨z, hzZ, hzα⟩ := not_le_iff_exists_mem_notMem.mp hcrev.2.2
   have hzV : z ∈ Vv (puAmalgam c.pu.le) (geo _ α α' 2) :=
     zm_le_vv_of_dist_le_two hα' (by rw [dist_geo_crit_right hb4 hc (by omega)]) hzZ
   have hzT : z ∈ Qv (puAmalgam c.pu.le) (geo _ α α' 1) :=

@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Sporadic.Fi24.Simple
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 @[expose] public section
 
@@ -68,10 +70,6 @@ theorem mat_inv_eq
   calc X = mat g⁻¹ * mat g * X := by rw [mat_inv_mul, Matrix.one_mul]
     _ = mat g⁻¹ := by rw [Matrix.mul_assoc, h, Matrix.mul_one]
 
-private theorem getElem!_push_lt {α : Type} [Inhabited α] (L : Array α) (x : α) {i : ℕ}
-    (hi : i < L.size) : (L.push x)[i]! = L[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), Array.getElem_push_lt hi, getElem!_pos L i hi]
-
 private theorem getElem!_push_of_eq {α : Type} [Inhabited α] (L : Array α) (x : α) {i : ℕ}
     (hi : i = L.size) : (L.push x)[i]! = x := by
   subst hi
@@ -101,7 +99,7 @@ theorem slpMatsN_get (words : Array (List ℤ)) {j : ℕ} : ∀ n, j < n →
     · obtain ⟨h1, h2⟩ := slpMatsN_get words n h
       have hs := slpMatsN_size words n
       rw [slpMatsN_succ_fst words n, slpMatsN_succ_snd words n,
-        getElem!_push_lt _ _ (by omega), getElem!_push_lt _ _ (by omega)]
+        get!_push_lt _ _ (by omega), get!_push_lt _ _ (by omega)]
       exact ⟨h1, h2⟩
     · exact ⟨rfl, rfl⟩
 
@@ -129,14 +127,11 @@ theorem slpOK_letter
     z ≠ 0 ∧ (z.natAbs ≤ 2 ∨ z.natAbs < j + 3) := by
   have hok := actionFacts.slp_ok
   unfold CFSG.Sporadic.Fi23.Native.slpOK at hok
-  have := (allIn_eq_true.1 hok) j (Nat.zero_le _) hj
+  have := (KS.PK.mth_allIn_iff.1 hok) j (Nat.zero_le _) hj
   rw [List.all_eq_true] at this
   have := this z hz
   simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq] at this
   exact this
-
-theorem chainWords_size :
-    chainWords.size = 13 := actionFacts.words_size
 
 theorem getD_eq_getElem! (L : Array (Array W)) (i : ℕ) : L[i]?.getD #[] = L[i]! := by
   by_cases hi : i < L.size
@@ -165,11 +160,7 @@ theorem chainLetterW_neg_two (G Gi : Array (Array W)) :
     chainLetterW G Gi (-2) = mulW matB matB := by
   simp [chainLetterW]
 
-theorem genG_one : genG 1 = a := by simp [genG]
-
 theorem genG_neg_one : genG (-1) = a⁻¹ := by simp [genG]
-
-theorem genG_two : genG 2 = b := by simp [genG]
 
 theorem genG_neg_two : genG (-2) = b⁻¹ := by simp [genG]
 
@@ -194,10 +185,6 @@ noncomputable abbrev mT : Matrix (Fin 781) (Fin 781) (ZMod 3) := 1 + mE
 
 theorem form_zero : form 0 = rootForm := formAt_zero _ _ _
 
-theorem rootForm_facts :
-    rootForm.rows.size = 253 ∧ RowsWF rootForm.rows := by
-  rw [← form_zero]; exact form_facts (by rw [nPts_eq]; norm_num)
-
 structure BaseFacts : Prop where
   A_canon : canonRows 781 matA = true
   B_canon : canonRows 781 matB = true
@@ -208,7 +195,7 @@ structure BaseFacts : Prop where
 
 theorem matW_gramW :
     matW 253 253 (gramW 253 rootForm.rows matF) = mK := by
-  have hRw := rootForm_facts.2
+  have hRw := CFSG.Sporadic.Fi24.rootForm_facts'.2
   have hFw := matrixFacts.F_wf
   have hFs := matrixFacts.F_size
   have hRF : matW 253 781 (mulW rootForm.rows matF) = mR * mF :=
@@ -218,9 +205,9 @@ theorem matW_gramW :
     matW_transposeW (by norm_num) hRw]
 
 theorem rowsWF_gramW : RowsWF (gramW 253 rootForm.rows matF) :=
-  RowsWF.mulW (RowsWF.mulW rootForm_facts.2 matrixFacts.F_wf) (RowsWF.transposeW (by norm_num) _ _)
+  RowsWF.mulW (RowsWF.mulW CFSG.Sporadic.Fi24.rootForm_facts'.2 matrixFacts.F_wf) (RowsWF.transposeW (by norm_num) _ _)
 
 theorem gramW_size : (gramW 253 rootForm.rows matF).size = 253 := by
-  rw [gramW, mulW_size, mulW_size, rootForm_facts.1]
+  rw [gramW, mulW_size, mulW_size, CFSG.Sporadic.Fi24.rootForm_facts'.1]
 
 end CFSG.Sporadic.Fi24

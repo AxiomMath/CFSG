@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.ArfNondeg
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RingTheory.SimpleModule.Basic
 public import Mathlib.RingTheory.Trace.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Trace
 
 public section
 
@@ -20,10 +21,6 @@ open QuadraticMap Module
 section Field
 
 variable {L : Type} [Field L] [Finite L] [Algebra (ZMod 2) L]
-
-theorem eq_zero_of_trace_mul_eq_zero {z : L}
-    (h : ∀ w : L, Algebra.trace (ZMod 2) L (z * w) = 0) : z = 0 :=
-  (traceForm_nondegenerate (ZMod 2) L).1 z h
 
 @[expose] def mulEquivU (u : Lˣ) : L ≃ₗ[ZMod 2] L :=
   LinearEquiv.ofLinearMap (LinearMap.mulLeft (ZMod 2) (u : L)) (LinearMap.mulLeft (ZMod 2) (↑u⁻¹ : L))
@@ -136,10 +133,6 @@ variable {M : Type} [Field M] [Finite M] [Algebra (ZMod 2) M]
 
 variable {M : Type} [Field M] [Finite M] [Algebra (ZMod 2) M]
 
-theorem eq_zero_of_trace_mul_eq_zero' {z : M}
-    (h : ∀ w : M, Algebra.trace (ZMod 2) M (z * w) = 0) : z = 0 :=
-  eq_zero_of_trace_mul_eq_zero h
-
 @[expose] noncomputable def frobAlg (M : Type) [Field M] [Finite M] [Algebra (ZMod 2) M] (n : ℕ) :
     M ≃ₐ[ZMod 2] M :=
   FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) M ^ n
@@ -184,7 +177,7 @@ theorem polarNondeg_minusQ {n : ℕ} (hM : Nat.card M = (2 ^ n) ^ 2) {γ : M}
   have hchar : CharP M 2 := charP_of_injective_algebraMap (algebraMap (ZMod 2) M).injective 2
   refine PolarNondeg.of_forall fun x hx => ?_
   have hz : (γ ^ 2 ^ n + γ) * x ^ 2 ^ n = 0 := by
-    refine eq_zero_of_trace_mul_eq_zero' fun y => ?_
+    refine eq_zero_of_trace_mul_eq_zero fun y => ?_
     have h := hx y
     rw [polar_minusQ] at h
     have e : Algebra.trace (ZMod 2) M (γ * x * y ^ 2 ^ n) =

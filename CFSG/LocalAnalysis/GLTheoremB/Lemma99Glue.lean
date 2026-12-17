@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Core
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs_5
 
 public section
 
@@ -33,11 +36,6 @@ theorem commutator_le_centralizer_of_normalizes {S T K : Subgroup Q}
     _ = s * t * s⁻¹ * (t⁻¹ * k) := by rw [h3]
     _ = (s * t * s⁻¹ * t⁻¹) * k := by group
 
-theorem centralizer_zpowers_eq (d : Q) :
-    Subgroup.centralizer ((Subgroup.zpowers d : Subgroup Q) : Set Q) =
-      Subgroup.centralizer ({d} : Set Q) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 end Generic
 
 section Piece
@@ -61,7 +59,7 @@ theorem not_barX_inf_le_centralizer (hp : p.Prime) (hp2 : p ≠ 2) {M Γ K : Sub
   have hfac := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
     p hp (Subgroup.zpowers d) Γ hd (fun h => (Nat.Prime.coprime_iff_not_dvd hp).1
       (coprime_card_of_isPGroup_two hp hp2 hΓ2) h) hzΓ
-  rw [centralizer_zpowers_eq] at hfac
+  rw [centralizer_zpowers_om] at hfac
   have hJΓ : ⁅Γ, Subgroup.zpowers d⁆ ≤ Γ :=
     Subgroup.le_normalizer_iff_commutator_le_left.1 hzΓ
   have hJM : ⁅Γ, Subgroup.zpowers d⁆ ≤ M := hJΓ.trans hΓM
@@ -140,7 +138,7 @@ theorem lemma99_piece (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inp
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hSt hB hM
   have hdB : d ∈ B := hDB hd
   have hdM : d ∈ M := hBM hdB
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hdB
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hdB
   have hAM : A ≤ M := inf_le_left.trans hL.1
   have hKA : K ≤ A := hK.1
   have hKM : K ≤ M := hKA.trans hAM
@@ -148,7 +146,7 @@ theorem lemma99_piece (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inp
   have hΓ2 : IsPGroup 2 Γ := isPGroup_gammaD D
   have hBD : B ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer (D : Set G) (Subgroup.mem_centralizer_iff.2 fun y hy =>
-      elemAbelian_comm hB.1.1 (hDB hy) hb)
+      StandardType.a8nr_comm_of_mem hB.1.1 (hDB hy) hb)
   have hBΓ : B ≤ Subgroup.normalizer (Γ : Set G) := fun b hb =>
     normalizer_le_normalizer_gammaD D (hBD hb)
   have hdz : IsPGroup p (Subgroup.zpowers d) :=
@@ -158,7 +156,7 @@ theorem lemma99_piece (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inp
   have hXN : X ≤ Subgroup.normalizer (K : Set G) := by
     intro x hx
     have hxA : x ∈ Subgroup.normalizer (A : Set G) :=
-      mem_normalizer_inf (hΓL hx.1) (Subgroup.le_normalizer hx.2)
+      i183_mem_normalizer_inf (hΓL hx.1) (Subgroup.le_normalizer hx.2)
     exact mem_normalizer_of_barX_normalizes hp hAM hK (hXM hx) hxA
       (hΓK ⟨⟨x, hXM hx⟩, (Subgroup.mem_subgroupOf).2 hx.1, rfl⟩)
   have hnc' := not_barX_inf_le_centralizer hp hp2 hΓM hdM hΓ2 (hBΓ hdB) hdz
@@ -167,9 +165,9 @@ theorem lemma99_piece (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) (i20 : Inp
     commutator_eq_of_glaPComponent hp hAM hK hXM hXN hKπ.1 hnc'
   have hKπ' : IsPiGroup p (↥K ⧸ GLAPPrimeCore p ↥K) := isPiGroup_quot_of_barX hp hKM hKπ
   have hKsn : IsSubnormal K (M ⊓ C) :=
-    isSubnormal_trans' hK.2.1 (isSubnormal_inf hL.2.1 C)
+    GLTheoremA.I142N.isSubnormal_trans' hK.2.1 (IsSubnormal.inf hL.2.1 C)
   have hBX : B ≤ Subgroup.normalizer (X : Set G) := fun b hb =>
-    mem_normalizer_inf (hBΓ hb) (Subgroup.le_normalizer (hBC hb))
+    i183_mem_normalizer_inf (hBΓ hb) (Subgroup.le_normalizer (hBC hb))
   exact lemma99_core hSch i20 i11 l23 hSt hB hM hdB hd1 hKM hKC hKsn (glaPComponent_perfect hK)
     hKπ' inf_le_right (hΓ2.to_le inf_le_left) hBX hcov
 

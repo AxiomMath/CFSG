@@ -95,7 +95,7 @@ theorem fam_exists_twoD_export
     rw [hΨdef]
     exact isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG, m, hm, ε, hε⟩ :=
     fam_exists_graphTwist_labelled S χ i hρΨ h5 hD hout
   have hmapsΨ : ∀ γ ∈ Ψ, S.rhoTwist v γ ∈ Ψ := by
@@ -136,7 +136,7 @@ theorem fam_exists_twoD_export
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots χ i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -148,7 +148,7 @@ theorem fam_exists_twoD_export
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots χ i), ∀ A : SL2 L,
@@ -275,7 +275,7 @@ theorem fam_exists_twoD_export
       · intro hγ
         exact ⟨0, γ, hγ, rfl⟩
     have hspanΨ : (rootSpan τ L Ψ).map φ = rootSpan τ L Ψ :=
-      CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hnorm)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hnorm)
     have hspanA : (rootSpan τ L A).map φ = rootSpan τ L A := by
       rw [hset]
       exact hspanΨ

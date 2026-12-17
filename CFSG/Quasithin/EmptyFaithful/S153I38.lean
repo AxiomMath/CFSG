@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Rank
 public import CFSG.Quasithin.EmptyFaithful.S153D35
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -36,7 +37,7 @@ theorem isPGroup_two_center_of_center_eq (hc : centerOf L = pCoreOf 2 L) :
     IsPGroup 2 ↥(Subgroup.center ↥L) := by
   have hle : Subgroup.center ↥L ≤ CFSG.pCore 2 ↥L := by
     intro z hz
-    rw [S153D.mem_pCore_iff]
+    rw [szN4_mem_pCore_iff]
     rw [← hc]
     refine ⟨z.2, ?_⟩
     show (z : G) ∈ Subgroup.centralizer (L : Set G)

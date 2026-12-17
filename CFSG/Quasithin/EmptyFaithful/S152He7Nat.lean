@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152He7Tensor
 public import CFSG.Quasithin.EmptyFaithful.S152He7TransB42
 public import CFSG.Quasithin.Background.FFC2Ident
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +23,7 @@ theorem b4Hyp_of_simple {Λ : Subgroup (MulAut V)} (hs : IsSimpleGroup ↥Λ)
     (hnc : ∃ a b : ↥Λ, a * b ≠ b * a) (hnot2 : ¬ IsPGroup 2 ↥Λ) (hSQ : SQTKGroup ↥Λ)
     (hirr : ∀ U : Subgroup V, (∀ l ∈ Λ, ∀ u ∈ U, l u ∈ U) → U = ⊥ ∨ U = ⊤)
     (hnt : (⊤ : Subgroup V) ≠ ⊥) : B4Hyp Λ Λ := by
-  have hperf : Group.IsPerfect ↥Λ := isPerfect_of_simple_noncomm hnc
+  have hperf : Group.IsPerfect ↥Λ := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
   have hq : CFSG.IsQuasisimple ↥Λ := LRed5.isQuasisimple_of_simple_nonabelian hperf hnc
   have hqo : CFSG.Open.IsQuasisimple ↥Λ := ⟨Group.isPerfect_def.1 hperf, hq.2.1⟩
   have hO2 : pCoreOf 2 Λ = ⊥ := pCoreOf_two_eq_bot_of_simple hs hnot2
@@ -63,9 +66,9 @@ theorem natural_of_transvection_168
   have hb4 : B4Hyp Λ Λ := b4Hyp_of_simple hs hnc hnot2 hSQ hirr hnt
   obtain ⟨hA, hAcard⟩ := isFFStarOffender_of_transvection hV hζ hζ1 hζi
   have hffJ : ffJ Λ = Λ := by
-    have hle : ffJ Λ ≤ Λ := EmptyFaithfulMultiple.FFL.ffJ_le Λ
+    have hle : ffJ Λ ≤ Λ := Bridge.TypeList.ffJ_le_self Λ
     have hA' : Subgroup.zpowers ζ ≤ ffJ Λ := B19.le_ffJ hA
-    rcases eq_bot_or_eq_of_normal' hs hle (fun g hg m hm =>
+    rcases a10t1_sub_simple_normal hs hle (fun g hg m hm =>
       (Subgroup.mem_normalizer_iff.mp (EmptyFaithfulMultiple.FFL.le_normalizer_ffJ Λ hg) m).mp hm)
       with h | h
     · exfalso
@@ -262,7 +265,7 @@ theorem noOuter_of_goodPair
   have hcardΛ : Nat.card ↥Λ = 168 := by
     rw [hΛ, FFC.card_autSub_eq hst hfaith]
     exact h168
-  have hSQΛ : SQTKGroup ↥Λ := sqtkGroup_of_mulEquiv' e.symm (sqtkGroup_of_le hSQ hAX)
+  have hSQΛ : SQTKGroup ↥Λ := B5.sqtk_of_mulEquiv e.symm (InternalSec.sqtkGroup_mono hSQ hAX)
   have hirrΛ : ∀ U : Subgroup ↥S, (∀ l ∈ Λ, ∀ u ∈ U, l u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     set U' : Subgroup W := U.map S.subtype with hU'
@@ -307,7 +310,7 @@ theorem noOuter_of_goodPair
     exact G.card_cmt_fixA' h168
   have hζ1 : ζ ≠ 1 := by
     intro h
-    rw [h, Subgroup.zpowers_one_eq_bot, CFSG.QuasithinUnique.Setup.X1.fixV_bot,
+    rw [h, Subgroup.zpowers_one_eq_bot, CGT.PushingUpLit.CGT6.fixV_bot,
       Subgroup.index_top] at hζi
     omega
   have hWS : ∀ v : ↥S, v * v = 1 := fun v => Subtype.ext (P.hW v)

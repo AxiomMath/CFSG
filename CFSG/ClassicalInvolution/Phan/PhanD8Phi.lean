@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanD7Block
 public import CFSG.ClassicalInvolution.Phan.Parabolic.Generic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.InvolutionQuadratic
 public import CFSG.Quasithin.EmptyFaithful.S152O4Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,18 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Polar
 
 variable {W : Type*} [CommGroup W] {q : W → ZMod 2}
-
-theorem quadPolar_one_right (hq : IsQuadraticFormOn q) (x : W) : quadPolar q x 1 = 0 := by
-  have h := hq.2.2 x 1 1
-  rw [mul_one] at h
-  have h2 : quadPolar q x 1 + quadPolar q x 1 = 0 := CharTwo.add_self_eq_zero _
-  rw [← h2, ← h]
-
-theorem quadPolar_one_left (hq : IsQuadraticFormOn q) (y : W) : quadPolar q 1 y = 0 := by
-  have h := hq.2.1 1 1 y
-  rw [mul_one] at h
-  have h2 : quadPolar q 1 y + quadPolar q 1 y = 0 := CharTwo.add_self_eq_zero _
-  rw [← h2, ← h]
 
 theorem quadPolar_apply_isometry {g : MulAut W} (hg : g ∈ orthogonalGroupOf q) (x y : W) :
     quadPolar q (g x) (g y) = quadPolar q x y := by
@@ -124,8 +114,8 @@ theorem card_perpSub_of_card_two (hq : IsQuadraticFormOn q) (hn : IsNondegQuadra
       rfl
     · intro h x hx
       rw [hzeq] at hx
-      rcases S152O4.eq_one_or_eq_of_mem_zpowers_two hzz hx with rfl | rfl
-      · exact quadPolar_one_left hq w
+      rcases mem_zpowers_involution hzz hx with rfl | rfl
+      · exact S153.polar_one_left hq w
       · exact ofAdd_eq_one.mp h
   rw [hperp]
   exact card_ker_polarHom hq hn hz1

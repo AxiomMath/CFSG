@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321GR
 public import CFSG.Quasithin.Background.SevenL4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -87,7 +89,7 @@ theorem mem_qL_of_central {T L : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L
   have hKLT : K ≤ L ⊔ T := fun g hg => hg.1
   have hnorm : L ⊔ T ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
-    refine OperatorJH.mem_normalizer_of_conj_mem_of fun k ⟨hk, hk'⟩ => ⟨?_, fun x hx => ?_⟩
+    refine mem_normalizer_of_forall_conj_mem fun k ⟨hk, hk'⟩ => ⟨?_, fun x hx => ?_⟩
     · exact (L ⊔ T).mul_mem ((L ⊔ T).mul_mem hg hk) ((L ⊔ T).inv_mem hg)
     · have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ L :=
         (Subgroup.mem_normalizer_iff.mp (hLTN ((L ⊔ T).inv_mem hg)) x).mp hx
@@ -340,7 +342,7 @@ theorem kills_rad1 {T M L D R : Subgroup G} {α : ↥L →* SL4} (hR : RData G T
     {g : G} (hgL : g ∈ L) (hg : α ⟨g, hgL⟩ = x1) : Kills true g (qL L T) P := by
   refine kills_of_rad hR hAP hPY (Rad := rad1) (fun x hx => ?_) hgL (fun r hr => ?_)
   · refine mem_rad1_of_le hR ((inf_le_inf_right L hPY).trans (inf_le_liftPre hR {1}))
-      (hP2.to_le inf_le_left) (fun y hy => OperatorJH.mem_normalizer_inf_of (hYP hy)
+      (hP2.to_le inf_le_left) (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYP hy)
         (Subgroup.le_normalizer (liftCore_le α _ hy))) hx
   · rw [hg]
     exact cubAct_x1_rad1 r hr
@@ -351,7 +353,7 @@ theorem kills_rad3 {T M L D R : Subgroup G} {α : ↥L →* SL4} (hR : RData G T
     {h : G} (hhL : h ∈ L) (hh : α ⟨h, hhL⟩ = x3) : Kills false h (qL L T) P := by
   refine kills_of_rad hR hAP hPY (Rad := rad3) (fun x hx => ?_) hhL (fun r hr => ?_)
   · refine mem_rad3_of_le hR ((inf_le_inf_right L hPY).trans (inf_le_liftPre hR {3}))
-      (hP2.to_le inf_le_left) (fun y hy => OperatorJH.mem_normalizer_inf_of (hYP hy)
+      (hP2.to_le inf_le_left) (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYP hy)
         (Subgroup.le_normalizer (liftCore_le α _ hy))) hx
   · rw [hh]
     exact cubAct_x3_rad3 r hr

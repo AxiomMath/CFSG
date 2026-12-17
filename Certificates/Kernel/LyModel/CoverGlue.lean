@@ -58,18 +58,10 @@ theorem nrep_B : NRep 17 Ly0.deg (MS 1) Ly0.BG := by
     (fun z hz => valid_all _ (zIdx_lt z (Ly0.decodeWord_mem _ z hz))) (validM 1 (by decide))
     ly6110_netB
 
-theorem invW_mem {w : List ℤ} (hw : ∀ z ∈ w, z ≠ 0 ∧ z.natAbs ≤ 2) :
-    ∀ z ∈ invW w, z ≠ 0 ∧ z.natAbs ≤ 2 := by
-  intro z hz
-  simp only [invW, List.mem_reverse, List.mem_map] at hz
-  obtain ⟨y, hy, rfl⟩ := hz
-  have := hw y hy
-  omega
-
 theorem nrep_Bi : NRep 17 Ly0.deg (MS 2) Ly0.BG⁻¹ := by
   have h := nrep_word (gs := Ly0.gens0) (w := invW Ly0.wordB)
-    (fun z hz => nrep_z cL_eq_cG dL_eq_dG z (invW_mem (Ly0.decodeWord_mem _) z hz))
-    (fun z hz => valid_all _ (zIdx_lt z (invW_mem (Ly0.decodeWord_mem _) z hz)))
+    (fun z hz => nrep_z cL_eq_cG dL_eq_dG z (LyFinal.invW_mem (Ly0.decodeWord_mem _) z hz))
+    (fun z hz => valid_all _ (zIdx_lt z (LyFinal.invW_mem (Ly0.decodeWord_mem _) z hz)))
     (validM 2 (by decide)) ly6110_netBi
   have hB : ∀ l ∈ Ly0.wordB, l ≠ 0 := fun l hl => (Ly0.decodeWord_mem _ l hl).1
   rwa [Ly0.wG_invW Ly0.gens0 hB, ← Ly0.BG_def] at h

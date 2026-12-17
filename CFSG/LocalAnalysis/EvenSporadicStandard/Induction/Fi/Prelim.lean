@@ -28,21 +28,6 @@ export Hyp (Fi23Excl NotExc SporadicNotExc)
 
 variable {H : Type} [Group H] [Finite H] {N : Subgroup H}
 
-omit [Finite H] in
-theorem lt_inL_left' {P Q : Subgroup H} (h : Lt P Q) : InL P := by
-  obtain ⟨S₁, T₁, hS₁, -, hS₁p, -, -, hP, -, -⟩ := h
-  exact ⟨S₁, hS₁, hS₁p, hP⟩
-
-omit [Finite H] in
-theorem lt_inL_right' {P Q : Subgroup H} (h : Lt P Q) : InL Q := by
-  obtain ⟨S₁, T₁, -, hT₁, -, hT₁p, -, -, hQ, -⟩ := h
-  exact ⟨T₁, hT₁, hT₁p, hQ⟩
-
-theorem inL_ne_of_fStarSimple' (hN : FStarSimple N) {Q : Subgroup H} (hQ : InL Q) : Q ≠ N := by
-  rintro rfl
-  obtain ⟨T', hT', -, hc⟩ := hQ
-  exact hT' (hN.eq_bot_of_isCompIn hc)
-
 theorem fiStdBare_of_maximal (thm22 : Sol78Thm22At H)
     (hkp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog H) (hN : FStarSimple N)
     (hidx : N.index ≤ 2) {M : Subgroup H}

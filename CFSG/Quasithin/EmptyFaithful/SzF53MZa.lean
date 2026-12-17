@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzF53MNatL2
 public import CFSG.Quasithin.EmptyFaithful.SzF53B1Defs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End.Perm5PowSixty
 
 public section
 
@@ -15,12 +17,10 @@ variable {G : Type} [Group G]
 private theorem two_conj_dec : ∀ σ : Perm (Fin 5), σ ≠ 1 → σ ^ 4 = 1 →
     ∃ g h : Perm (Fin 5), (g * σ * g⁻¹ * (h * σ * h⁻¹)) ^ 4 ≠ 1 := by decide +kernel
 
-private theorem pow_sixty : ∀ x : Perm (Fin 5), x ^ 60 = 1 := by decide +kernel
-
 theorem pow_four_of_pGroup {N : Subgroup (Perm (Fin 5))} (hp : IsPGroup 2 N) {x : Perm (Fin 5)}
     (hx : x ∈ N) : x ^ 4 = 1 := by
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hp) ⟨x, hx⟩
-  have h60 : orderOf x ∣ 60 := orderOf_dvd_of_pow_eq_one (pow_sixty x)
+  have h60 : orderOf x ∣ 60 := orderOf_dvd_of_pow_eq_one (perm5_pow_sixty x)
   have hord : orderOf x = 2 ^ k := by rw [← hk]; exact Subgroup.orderOf_coe ⟨x, hx⟩
   rw [hord] at h60
   have hk2 : k ≤ 2 := by
@@ -58,7 +58,7 @@ theorem IsModelSec.cSecIn_eq_pCoreOf [Finite G] {M : Model 5} {F L X : Subgroup 
     intro x hx
     have hxF : x ∈ F := hQF hx
     have hx' : (⟨x, hxF⟩ : ↥F) ∈ CFSG.Open.pCore 2 ↥F := by
-      rw [← F53B1.pCoreOf_subgroupOf F]; exact hx
+      rw [← KGC31.Hex.pCoreOf_subgroupOf' F]; exact hx
     have : θ ⟨x, hxF⟩ ∈ (CFSG.Open.pCore 2 ↥F).map θ := ⟨_, hx', rfl⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact (mem_cSecIn_iff_of_ker hθk hxF).mp this
@@ -133,9 +133,6 @@ section Fields
 
 variable {H S Z : Subgroup G}
 
-theorem comm_eq_one_iff {a x : G} : a * x * a⁻¹ * x⁻¹ = 1 ↔ a * x = x * a := by
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-
 theorem IsModelSec.card_bot {n : ℕ} {M : Model n} (h : IsModelSec M H ⊥ Z) :
     Nat.card Z = Nat.card M.W := by
   have := IsModelSec.relIndex_eq h
@@ -158,11 +155,11 @@ theorem IsModelSec.card_fix_sylow {M : Model 5} (hM : M = orth ∨ M = nat)
       refine ⟨hxZ, fun a ha => ?_⟩
       have := hx a ha
       rw [Subgroup.mem_bot] at this
-      exact (comm_eq_one_iff.mp this)
+      exact (comm_eq_one_iff'.mp this)
     · rintro ⟨hxZ, hx⟩
       refine ⟨hxZ, fun a ha => ?_⟩
       rw [Subgroup.mem_bot]
-      exact comm_eq_one_iff.mpr (hx a ha)
+      exact comm_eq_one_iff'.mpr (hx a ha)
   have hD1 := hsd'.relIndex_fixSecIn (bot_le : ⊥ ≤ Z) hS.1
   rw [hPS, hfix] at hD1
   have hprof := profile_sylow M hM card_S5Syl
@@ -289,7 +286,7 @@ theorem zaFacts_of_modelSec [Finite G] {H S Z : Subgroup G} (hS : IsSylowTwoOf S
     IsModelSec.unique2_aux hM h hS (h.cSecIn_eq_pCoreOf hq)⟩
   · have := hsec.comm a.1 a.2 b.1 b.2
     rw [Subgroup.mem_bot] at this
-    exact comm_eq_one_iff.mp this
+    exact comm_eq_one_iff'.mp this
   · have := hsec.sq x hx
     rwa [Subgroup.mem_bot] at this
   · rw [IsModelSec.card_bot h, hW]

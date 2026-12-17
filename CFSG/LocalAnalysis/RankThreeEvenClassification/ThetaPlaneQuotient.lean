@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlane
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CentralQuotient
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -291,17 +292,6 @@ theorem prime_order_subgroup_le_or_disjoint {G : Type u} [Group G]
       rw [htop]
       exact Subgroup.mem_top _
     exact hinternal
-
-theorem injOn_of_disjoint_kernel {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G)
-    (hdisjoint : Disjoint subgroup homomorphism.ker) :
-    Set.InjOn homomorphism (subgroup : Set G) := by
-  intro first hfirst second hsecond heq
-  apply mul_inv_eq_one.mp
-  apply Subgroup.disjoint_def.mp hdisjoint
-    (subgroup.mul_mem hfirst (subgroup.inv_mem hsecond))
-  apply MonoidHom.mem_ker.mpr
-  rw [map_mul, map_inv, heq, mul_inv_cancel]
 
 theorem thetaPlaneAlpha_le_of_quotient_alpha_le_central_prime_kernel
     {G : Type u} {H : Type v} [Group G] [Group H] [Finite G] [Finite H]

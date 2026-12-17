@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -81,17 +82,6 @@ theorem mem_range_alt8to9 {τ : alternatingGroup (Fin 9)} (hτ : (τ : Perm (Fin
     exact τ.2
   exact ⟨⟨σ, hσA⟩, Subtype.ext hσ⟩
 
-theorem exists_fixed_point_of_isPGroup_nine {T : Subgroup (alternatingGroup (Fin 9))}
-    (hT : IsPGroup 2 T) : ∃ p : Fin 9, ∀ t ∈ T, (t : Perm (Fin 9)) p = p := by
-  have h := hT.card_modEq_card_fixedPoints (α := Fin 9)
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h
-  have hne : Nat.card (MulAction.fixedPoints T (Fin 9)) ≠ 0 := by
-    intro h0
-    rw [h0] at h
-    exact absurd h (by decide)
-  obtain ⟨⟨p, hp⟩⟩ := Nat.card_ne_zero.1 hne |>.1
-  exact ⟨p, fun t ht => hp ⟨t, ht⟩⟩
-
 theorem alt9_wc {G : Type} [Group G] (e : G ≃* alternatingGroup (Fin 9)) {T : Subgroup G}
     (hT : IsWC T) (hT1 : T ≠ ⊥) :
     Nat.card T = 8 ∧ ∀ x ∈ T, x ≠ 1 → ∀ y ∈ T, y ≠ 1 → IsConj x y := by
@@ -102,7 +92,7 @@ theorem alt9_wc {G : Type} [Group G] (e : G ≃* alternatingGroup (Fin 9)) {T : 
     exact ⟨by rw [← hc, Subgroup.card_map_of_injective e.injective],
       isConj_of_map_mulEquiv e hconj⟩
   intro T₁ hT₁ hT₁1
-  obtain ⟨p, hp⟩ := exists_fixed_point_of_isPGroup_nine (isPGroup_two_of_isElemAbelian hT₁.1)
+  obtain ⟨p, hp⟩ := exists_forall_apply_eq_of_isPGroup (Quasithin.G92.isPGroup_two_of_elem hT₁.1)
   have : MulAction.IsPretransitive (alternatingGroup (Fin 9)) (Fin 9) :=
     alternatingGroup.isPretransitive_of_three_le_card (Fin 9) (by simp)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 9)) p 0
@@ -126,7 +116,7 @@ theorem alt9_wc {G : Type} [Group G] (e : G ≃* alternatingGroup (Fin 9)) {T : 
     hT₂1 (by rw [← hmap, h, Subgroup.map_bot])
   obtain ⟨hc₃, hconj₃⟩ := alt8_wc (MulEquiv.refl _) hT₃ hT₃1
   refine ⟨?_, fun x hx hx1 y hy hy1 => ?_⟩
-  · rw [← card_conjSubgroup g T₁, ← hmap, Subgroup.card_map_of_injective alt8to9_injective, hc₃]
+  · rw [← RankThree.GF2n.Stroth80.natCard_conjSubgroup g T₁, ← hmap, Subgroup.card_map_of_injective alt8to9_injective, hc₃]
   · have hmem : ∀ z ∈ T₁, g * z * g⁻¹ ∈ conjSubgroup g T₁ := fun z hz => by
       rw [mem_conjSubgroup]
       simpa [mul_assoc] using hz

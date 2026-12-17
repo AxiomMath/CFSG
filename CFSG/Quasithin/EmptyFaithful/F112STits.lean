@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.F112SSearch
 public import CFSG.Sporadic.Schreier.TitsCentral
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.Sporadic.Tits.Final2268
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,25 +32,9 @@ theorem isPGroup_subgroupOf {D F : Subgroup G} (h : IsElemAbelian 2 F) :
   have := h.2 (x : G) x.2
   simpa using this
 
-theorem exists_conj_le_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 2 X) {F : Subgroup X}
-    (hF : IsPGroup 2 F) : ∃ g : X, ∀ x ∈ F, g * x * g⁻¹ ∈ (P : Subgroup X) := by
-  obtain ⟨Q, hQ⟩ := hF.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q P
-  refine ⟨g, fun x hx => ?_⟩
-  have h1 : (MulAut.conj g) • x ∈ (MulAut.conj g) • (Q : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ (hQ hx)
-  have h2 : (MulAut.conj g) • (Q : Subgroup X) = (P : Subgroup X) := by
-    rw [← Sylow.coe_subgroup_smul, hg]
-  rw [h2] at h1
-  simpa [MulAut.smul_def] using h1
-
 theorem isElemAbelian_conj (g : G) {A : Subgroup G} (h : IsElemAbelian 2 A) :
     IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) :=
   isElemAbelian_map' _ h
-
-theorem card_conj (g : G) (A : Subgroup G) :
-    Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A := by
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 end Generic
 
@@ -56,15 +44,10 @@ theorem exists_rep_of_all5
     {p : Array ℕ → Bool} (hp : all5 1755 titsSLevels p = true)
     {g : Equiv.Perm (Fin 1755)} (hg : g ∈ titsS) : ∃ a, Rep 1755 a g ∧ p a = true := by
   have hgQ : g ∈ titsQS.originalSubgroup := by rw [titsQS_facts.2.2.1]; exact hg
-  exact all5_spec titsS_chainArrays (by norm_num : 0 < 4) titsLocalChains_check.2.1
+  exact all5_spec titsS_chainArrays (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.1
     (by show (finList 1755 titsSBase).length = 5; simp [finList, titsSBase]) hp hgQ
 
 @[expose] noncomputable def invPerm (i : ℕ) : Equiv.Perm (Fin 1755) := permOfArr 1755 invs[i]!
-
-theorem prodAt_eq {i j : ℕ} (hi : i < numInvs) (hj : j < numInvs) : prodAt i j = prodIdx i j := by
-  unfold prodAt prodTab
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
-    getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 theorem invs_ok (h : TitsRankCheck) {i : ℕ} (hi : i < numInvs) :
     isInvA 1755 invs[i]! (invCand 1755 invs[i]!) = true ∧ isInv invs[i]! = true := by
@@ -157,14 +140,14 @@ theorem card_le_titsS
 theorem card_le_titsD
     (h : TitsRankCheck) {F : Subgroup (Equiv.Perm (Fin 1755))} (hF : F ≤ titsD)
     (hE : IsElemAbelian 2 F) : Nat.card F ≤ 32 := by
-  obtain ⟨g, hg⟩ := exists_conj_le_sylow titsSylow (isPGroup_subgroupOf (D := titsD) hE)
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow_two titsSylow (isPGroup_subgroupOf (D := titsD) hE)
   have hle : F.map (MulAut.conj (g : Equiv.Perm (Fin 1755))).toMonoidHom ≤ titsS := by
     rintro _ ⟨x, hx, rfl⟩
     have h1 := hg ⟨x, hF hx⟩ (by simpa [Subgroup.mem_subgroupOf] using hx)
     rw [coe_titsSylow, Subgroup.mem_subgroupOf] at h1
     simpa using h1
   have := card_le_titsS h hle (isElemAbelian_conj _ hE)
-  rwa [card_conj] at this
+  rwa [LocalAnalysis.GLTheoremA.H1017.card_map_conj] at this
 
 end Tits
 

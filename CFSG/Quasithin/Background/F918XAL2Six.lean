@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918X1
 public import CFSG.Quasithin.Background.Sp4InfAut6
 public import CFSG.Quasithin.Background.F918XAL2Basic
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,7 +54,7 @@ theorem case6Twist_holds : Case6Twist := by
   have hbij : Function.Bijective (π : ↥(alternatingGroup (Fin 6)) →* ↥L) :=
     AL2.bijective_of_surjective_of_quasisimple (A := ↥(alternatingGroup (Fin 6))) hq π hπ.1
   let e : ↥(alternatingGroup (Fin 6)) ≃* ↥L := MulEquiv.ofBijective π hbij
-  refine ⟨?_, Or.inl (AL2.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp)))⟩
+  refine ⟨?_, Or.inl (center_eq_bot_congr e (alternatingGroup.center_eq_bot (by simp)))⟩
   have hle : Sp4Inf.conjAlt6.range.map
       (MulAut.congr e : MulAut ↥(alternatingGroup (Fin 6)) →* MulAut ↥L) ≤ realized L := by
     rintro _ ⟨_, ⟨τ, rfl⟩, rfl⟩

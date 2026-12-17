@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -178,9 +179,6 @@ theorem gfun_inl (N : Matrix (Fin 3) (Fin 3) (ZMod 2)) (v : VM) (i : Fin 3) :
 theorem gfun_inr (N : Matrix (Fin 3) (Fin 3) (ZMod 2)) (v : VM) (i : Fin 3) :
     gfun N v (Sum.inr i) = v (Sum.inr i) := rfl
 
-theorem zmod2_self_add_self (c : ZMod 2) : c + c = 0 := by
-  rcases zmod2_cases c with rfl | rfl <;> decide
-
 theorem gfun_add (N : Matrix (Fin 3) (Fin 3) (ZMod 2)) (v w : VM) :
     gfun N (v + w) = gfun N v + gfun N w := by
   funext k
@@ -209,7 +207,7 @@ theorem gfun_gfun (N : Matrix (Fin 3) (Fin 3) (ZMod 2)) (v : VM) :
   cases k with
   | inl i =>
     simp only [gfun_inl, yp_gfun]
-    rw [add_assoc, zmod2_self_add_self, add_zero]
+    rw [add_assoc, two_add_self, add_zero]
   | inr i => simp only [gfun_inr]
 
 @[expose] def IsAlt (N : Matrix (Fin 3) (Fin 3) (ZMod 2)) : Prop :=

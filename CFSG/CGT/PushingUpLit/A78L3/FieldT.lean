@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.A78L3.Fields
 public import CFSG.CGT.PushingUpLit.A78L3.Heis
 public import CFSG.CGT.PushingUpLit.A78L3.TJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,8 +24,8 @@ theorem T_le_J_normalizer {t : G} (ht : t ∈ T) {j : G} (hj : j ∈ V ⊔ W) :
   obtain ⟨v, hv, w, hw, rfl⟩ := (h.jst.mem_sup_iff).1 hj
   have e1 : t * (v * w) * t⁻¹ = (t * v * t⁻¹) * (t * w * t⁻¹) := by group
   rw [e1]
-  exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer (h.T_le_V ht) hv))
-    (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer (h.T_le_W ht) hw))
+  exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_normalizer' (h.T_le_V ht) hv))
+    (Subgroup.mem_sup_right (conj_mem_of_mem_normalizer' (h.T_le_W ht) hw))
 
 include h in
 theorem act_act_of_sq_mem {a : G} (ha : a ∈ T) (hsq : a * a ∈ V) (w : Fin 2 → GaloisField 2 e) :
@@ -45,8 +46,8 @@ variable {h D} (fr : Frame h D)
 theorem act_z₀ {t : G} (ht : t ∈ T) :
     ∃ μ : GaloisField 2 e, D.act t (D.κ fr.z₀) = μ • D.κ fr.z₀ := by
   have htz : t * fr.z₀ * t⁻¹ ∈ V ⊓ W :=
-    ⟨conj_mem_of_mem_normalizer (h.T_le_V ht) fr.hz₀.1,
-      conj_mem_of_mem_normalizer (h.T_le_W ht) fr.hz₀.2⟩
+    ⟨conj_mem_of_mem_normalizer' (h.T_le_V ht) fr.hz₀.1,
+      conj_mem_of_mem_normalizer' (h.T_le_W ht) fr.hz₀.2⟩
   obtain ⟨μ, hμ⟩ := (h.mem_Z_iff D fr.hz₀ fr.hz₀1 htz.1).1 htz
   exact ⟨μ, by rw [NatCoord.act_κ fr.hz₀.1]; exact hμ⟩
 
@@ -158,7 +159,7 @@ theorem exists_involution (hTJ : T ≠ V ⊔ W) : ∃ f ∈ T, f ∉ V ⊔ W ∧
   refine ⟨x' * D.sec u, mul_mem hx'T (h.V_le_T (D.sec_mem u)), fun h1 => hx'J (by
     simpa using mul_mem h1 (inv_mem (Subgroup.mem_sup_left (D.sec_mem u)))), ?_⟩
   have hv := D.sec_mem u
-  have hxv : x' * D.sec u * x'⁻¹ ∈ V := conj_mem_of_mem_normalizer (h.T_le_V hx'T) hv
+  have hxv : x' * D.sec u * x'⁻¹ ∈ V := conj_mem_of_mem_normalizer' (h.T_le_V hx'T) hv
   have e1 : x' * D.sec u * (x' * D.sec u) = (x' * D.sec u * x'⁻¹) * (x' * x') * D.sec u := by
     group
   refine (D.κ_eq_zero_iff (by rw [e1]; exact mul_mem (mul_mem hxv hx'V) hv)).1 ?_
@@ -239,7 +240,7 @@ theorem inv_conj {f : G} (hf : f ∈ T) (hfJ : f ∉ V ⊔ W) (hff : f * f = 1) 
   have hv := D.sec_mem u
   refine ⟨k₁ * D.sec u, mul_mem hk₁J (Subgroup.mem_sup_left hv), ?_⟩
   have hcv : f' * (D.sec u)⁻¹ * f'⁻¹ ∈ V :=
-    conj_mem_of_mem_normalizer (h.T_le_V hf'T) (inv_mem hv)
+    conj_mem_of_mem_normalizer' (h.T_le_V hf'T) (inv_mem hv)
   have h3 : (f' * (D.sec u)⁻¹ * f'⁻¹) * D.sec u = d := by
     refine D.κ_inj _ (mul_mem hcv hv) _ hdV ?_
     rw [D.κ_mul _ hcv _ hv, ← NatCoord.act_κ (inv_mem hv), D.κ_inv hv, vec_neg, D.κ_sec, ← hu,
@@ -345,7 +346,7 @@ theorem card_CJf {f : G} (hf : f ∈ T) (hfJ : f ∉ V ⊔ W) (hff : f * f = 1) 
     have hu' := D.sec_mem u
     set j := D.sec u * j₀ with hj
     have hjJ : j ∈ V ⊔ W := mul_mem (Subgroup.mem_sup_left hu') hj₀J
-    have hfu : f * D.sec u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer (h.T_le_V hf) hu'
+    have hfu : f * D.sec u * f⁻¹ ∈ V := conj_mem_of_mem_normalizer' (h.T_le_V hf) hu'
     have h4 : (f * D.sec u * f⁻¹) * v₁ = D.sec u := by
       refine D.κ_inj _ (mul_mem hfu hv₁) _ hu' ?_
       rw [D.κ_mul _ hfu _ hv₁, ← NatCoord.act_κ hu', D.κ_sec, ← hu]

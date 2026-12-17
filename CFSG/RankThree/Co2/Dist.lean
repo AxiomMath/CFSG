@@ -1,7 +1,9 @@
 module
 
-public import CFSG.RankThree.Co2.DistCert
 public import CFSG.RankThree.Co2.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Co2Cen.Facts103
+public import CFSG.RankThree.Co2.ZP4Facts
 
 public noncomputable section
 
@@ -18,22 +20,19 @@ theorem subW_eq_C4 : subW pWords4 = Subgroup.centralizer ({rep 4} : Set Cr) :=
     rw [card_C 4 (by norm_num) (m := 32768) (by decide) (classSizes_pos (by norm_num)), sylCard4]
     norm_num)
 
-theorem pWords4_letters : ∀ k < pWords4.size, ∀ l ∈ pWords4[k]!, l < 42 := by
-  decide +kernel
-
 theorem not_mem_class_of_central4 {y : Cr} (hy : y ∈ Subgroup.centralizer ({rep 4} : Set Cr))
     (hc : ∀ x ∈ Subgroup.centralizer ({rep 4} : Set Cr), x * y = y * x) :
     ¬ IsConj (rep 2) y ∧ ¬ IsConj (rep 7) y := by
   rw [← subW_eq_C4] at hy hc
   have hcard : Nat.card (matGrp pWords4) ≤ 2 ^ 15 :=
-    (card_matGrp_le pWords4_letters).trans
+    (card_matGrp_le CFSG.RankThree.Co2.sylLetters4).trans
       (le_of_eq sylCard4)
-  have hm : crMat y ∈ matGrp pWords4 := map_subW_le pWords4_letters ⟨y, hy, rfl⟩
+  have hm : crMat y ∈ matGrp pWords4 := map_subW_le CFSG.RankThree.Co2.sylLetters4 ⟨y, hy, rfl⟩
   have hz : ∀ z ∈ matGrp pWords4, crMat y * z = z * crMat y := by
     intro z hz
-    obtain ⟨x, hx, rfl⟩ := matGrp_le_map pWords4_letters hz
+    obtain ⟨x, hx, rfl⟩ := matGrp_le_map CFSG.RankThree.Co2.sylLetters4 hz
     rw [← map_mul, ← map_mul, hc x hx]
-  obtain ⟨h2, h7⟩ := zp4Facts_cert hcard _ hm hz
+  obtain ⟨h2, h7⟩ := CertificateChecks.KernelSpor.Co2Cen.zp4Facts hcard _ hm hz
   exact ⟨fun h => h2 ((isConj_iff_crConj (by norm_num)).1 h),
     fun h => h7 ((isConj_iff_crConj (by norm_num)).1 h)⟩
 
@@ -119,7 +118,7 @@ theorem factorization_card_C4 :
     h.liftG_le_centralizer le_rfl
   have hcard : Nat.card ((h.liftG (Subgroup.centralizer {rep 4})).subgroupOf
       (Subgroup.centralizer ({h.rG 4} : Set G))) = 2 ^ 15 := by
-    rw [card_subgroupOf_eq hT₁C, card_liftG, ← subW_eq_C4, sylCard4]
+    rw [natCard_subgroupOf hT₁C, card_liftG, ← subW_eq_C4, sylCard4]
   have hN : Subgroup.normalizer
       (((h.liftG (Subgroup.centralizer {rep 4})).subgroupOf
         (Subgroup.centralizer ({h.rG 4} : Set G)) : Subgroup _) : Set _) ≤
@@ -205,7 +204,7 @@ theorem not_isConj_one_four : ¬ IsConj (h.rG 1) (h.rG 4) := by
       _ = c * h.rG 1 * c⁻¹ * (c * w * c⁻¹) := by group
   have hK : Nat.card (((h.liftG (subW pWords1)).map (MulAut.conj c).toMonoidHom).subgroupOf
       (Subgroup.centralizer ({h.rG 4} : Set G))) = 2 ^ 17 := by
-    rw [card_subgroupOf_eq hKC, Subgroup.card_map_of_injective (MulAut.conj c).injective,
+    rw [natCard_subgroupOf hKC, Subgroup.card_map_of_injective (MulAut.conj c).injective,
       card_liftG, sylCard1]
   obtain ⟨P, hP⟩ := (IsPGroup.of_card hK).exists_le_sylow
   have h1 := Subgroup.card_le_of_le hP

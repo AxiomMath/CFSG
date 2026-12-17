@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A7Nat1238Inputs
 public import CFSG.Quasithin.H13.A7Nat1238Out
 public import CFSG.Quasithin.H13.A7Nat1236Final
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,38 +17,6 @@ namespace CFSG.Quasithin.H13.A7
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.SteinbergCB
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isFaithfulLocal_of_le_of_normalizes (hQ : QuasithinUnique.quasithinIsQTKECat G)
-    {T L K : Subgroup G} (hT : quasithinIsSylowTwo T) (hL : quasithinIsFaithfulLocal T L)
-    (hK : quasithinIsLocal T K) (hLK : L ≤ K) (hTL : T ≤ normalizer (L : Set G)) :
-    quasithinIsFaithfulLocal T K := by
-  obtain ⟨-, hLX⟩ := isFaithfulLocal_iff_isXf.mp hL
-  set R := T ⊓ normalizer (K : Set G) with hR
-  have hRL : R ≤ normalizer (L : Set G) := inf_le_left.trans hTL
-  have hKR : T ⊓ K ≤ R := le_inf inf_le_left (inf_le_right.trans le_normalizer)
-  have hRsylK : QuasithinUnique.IsSylowTwoOf R (K ⊔ R) :=
-    isSylowTwoOf_sup_of_isLocal hK inf_le_left inf_le_right hKR
-  have hXK : IsXClass K := isXClass_of_isLocal hQ hT hK
-  have hO2K : pCoreOf 2 (K ⊔ R) ≤ R :=
-    QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hRsylK
-  have hA : A410Hyp L K R :=
-    { xclass := hLX.1
-      yclass := hXK
-      xy := hLK
-      normalizes := inf_le_right
-      sylowT := hRsylK
-      o2le := le_inf hO2K (hO2K.trans hRL)
-      sylowNT := by
-        rw [inf_eq_left.mpr hRL]
-        exact A4.isSylowTwoOf_mono hRsylK (le_inf le_sup_right hRL) inf_le_left }
-  exact isFaithfulLocal_iff_isXf.mpr ⟨hK, a4_10_3 hA hLX⟩
-
-theorem exists_maximalLocal_ge {T K : Subgroup G} (hK : quasithinIsLocal T K) :
-    ∃ K₀, quasithinIsMaximalLocal T K₀ ∧ K ≤ K₀ := by
-  obtain ⟨K₀, hK₀⟩ := (Set.toFinite {X : Subgroup G | quasithinIsLocal T X ∧ K ≤ X}).exists_maximal
-    ⟨K, hK, le_rfl⟩
-  refine ⟨K₀, ⟨hK₀.1.1, fun X hX hK₀X => ?_⟩, hK₀.1.2⟩
-  exact le_antisymm (hK₀.2 ⟨hX, hK₀.1.2.trans hK₀X⟩ hK₀X) hK₀X
 
 omit [Finite G] in
 theorem omegaOneCenter_le_of_charTwo {T X : Subgroup G} (hTX : T ≤ X)
@@ -295,11 +266,11 @@ theorem exists_perm_permAct7_eq_vecFS {w : Fin 7 → ZMod 2} (hw : hammingNorm w
     by_cases hki : k = i
     · subst hki
       rw [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero]
-      exact zmod_two_eq_one_of_ne_zero _ ((hmem k).2 (Or.inl rfl))
+      exact zmod2_eq_one _ ((hmem k).2 (Or.inl rfl))
     · by_cases hkj : k = j
       · subst hkj
         rw [Pi.add_apply, Pi.single_eq_of_ne hki, Pi.single_eq_same, zero_add]
-        exact zmod_two_eq_one_of_ne_zero _ ((hmem k).2 (Or.inr rfl))
+        exact zmod2_eq_one _ ((hmem k).2 (Or.inr rfl))
       · rw [Pi.add_apply, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj, add_zero]
         by_contra hne
         rcases (hmem k).1 hne with h | h

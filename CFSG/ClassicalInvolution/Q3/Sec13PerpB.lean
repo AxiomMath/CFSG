@@ -34,6 +34,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4Mdl117GSpan
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Gen
 public import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AET
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -46,8 +47,8 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.ExitO2
   (fam_mem_omegaStarNbr_of_phi Q8Fam)
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf15 (memBar_inj)
-open CFSG.ClassicalInvolution.Q3.TL4.SecIdE2 (exists_normalizing_memBar comm_memBar_twin
-  card_of_mem_e64Sets adj4_of_mem_e64Sets card_of_mem_e29Sets)
+open CFSG.ClassicalInvolution.Q3.TL4.SecIdE2 (exists_normalizing_memBar card_of_mem_e64Sets
+  adj4_of_mem_e64Sets card_of_mem_e29Sets)
 
 open CFSG.ClassicalInvolution.Q3.AE Wr in
 private theorem perpB_range_or_compl {n : ℕ} {ι κ : Fin 4 ↪ Fin n}
@@ -77,21 +78,6 @@ private def PerpBClique (Q : Set (Subgroup G)) : Prop :=
 private def perpBOrb (P : Set (Subgroup G)) (M : Subgroup G) : Set (Subgroup G) :=
   {L | ∃ x ∈ pSpan P, conjSub x M = L}
 
-omit [Finite G] in
-private theorem perpB_dComp_eq {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ dComp Ω K) :
-    dComp Ω L = dComp Ω K := by
-  ext J
-  constructor
-  · intro hJ
-    exact Relation.ReflTransGen.trans hL hJ
-  · intro hJ
-    exact Relation.ReflTransGen.trans (reflTransGen_dAdj_symm hK hL) hJ
-
-omit [Finite G] in
-private theorem perpB_omegaNbr_mem_dComp {K J : Subgroup G} (hJ : J ∈ omegaNbr Ω K) :
-    J ∈ dComp Ω K :=
-  Relation.ReflTransGen.single ⟨hJ.1, Or.inl hJ⟩
-
 private theorem perpB_star_comm (h : EndHyp Ω) {L L' : Subgroup G} (hL : L ∈ Ω)
     (hL' : L' ∈ dComp Ω L) (hs : L' ∈ omegaStarNbr Ω L) : Commutes L L' := by
   have hn : L' ∈ omegaNbr Ω L := by
@@ -99,34 +85,13 @@ private theorem perpB_star_comm (h : EndHyp Ω) {L L' : Subgroup G} (hL : L ∈ 
     exact not_mem_dComp_of_omegaStar h hL hs hn hL'
   exact comm_of_mem_omegaNbr h.thmD.hyp h.thmD.two hL hn
 
-omit [Finite G] in
-private theorem perpB_conjSub_eq_of_comm {K : Subgroup G} {y : G}
-    (hc : ∀ x ∈ K, x * y = y * x) : conjSub y K = K := by
-  have h1 : ∀ x ∈ K, y⁻¹ * x * y = x := fun x hx => by
-    calc y⁻¹ * x * y = y⁻¹ * (x * y) := by group
-      _ = y⁻¹ * (y * x) := by rw [hc x hx]
-      _ = x := by group
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hx
-    have hk := hc _ hx
-    have e : x = y⁻¹ * x * y := by
-      calc x = y * (y⁻¹ * x * y) * y⁻¹ := by group
-        _ = y⁻¹ * x * y := by rw [← hk]; group
-    rw [e]
-    exact hx
-  · intro hx
-    rw [h1 x hx]
-    exact hx
-
 private theorem perpB_mem_omegaNbr_of_comm {K J : Subgroup G} (h : EndHyp Ω) (_hK : K ∈ Ω)
     (hJ : J ∈ Ω)
     (hne : J ≠ K) (hc : Commutes K J) : J ∈ omegaNbr Ω K := by
   rw [TC.mem_omegaNbr_iff h.thmD.hyp h.thmD.two]
   refine ⟨hJ, hne, fun y hy => ?_⟩
   rw [mem_normalizer_iff_conjSub_eq]
-  exact perpB_conjSub_eq_of_comm fun x hx => hc x hx y hy
+  exact Asc77.conjSub_eq_of_forall_commute fun x hx => hc x hx y hy
 
 omit [Finite G] in
 private theorem perpBOrb_self (P : Set (Subgroup G)) (M : Subgroup G) : M ∈ perpBOrb P M :=
@@ -171,10 +136,6 @@ private theorem perpB_conjSub_commutes {g : G} {L L' : Subgroup G} (hc : Commute
 
 private def PerpBNorm (g : G) (P : Set (Subgroup G)) : Prop :=
   ∀ L : Subgroup G, L ∈ P ↔ conjSub g L ∈ P
-
-omit [Finite G] in
-private theorem perpB_conj_conj_inv (g : G) (L : Subgroup G) : conjSub g (conjSub g⁻¹ L) = L := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
 omit [Finite G] in
 private theorem PerpBNorm.inv {g : G} {P : Set (Subgroup G)} (hg : PerpBNorm g P) :
@@ -222,7 +183,7 @@ private theorem perpB_norm_dComp (h : EndHyp Ω) {K M : Subgroup G} (hK : K ∈ 
   obtain ⟨g, hg⟩ := h.thmD.trans K hK M (dComp_subset_of_mem hK hM)
   refine ⟨g, hg, fun L => ?_⟩
   exact (perpB_mem_dComp_conj_iff h.thmD.hyp.conjInvariant g).trans
-    (by rw [hg, perpB_dComp_eq hK hM])
+    (by rw [hg, T7A.dComp_eq_of_mem hK hM])
 
 omit [Finite G] in
 private theorem perpB_trans_of_cross {S P₁ : Set (Subgroup G)}
@@ -270,7 +231,7 @@ private theorem perpB_trans_of_cross {S P₁ : Set (Subgroup G)}
       exact ⟨1, one_mem _, y, hyC, by group⟩
   obtain ⟨a, ha, c, hc, hh⟩ := hSM hh₀
   refine ⟨a, ha, ?_⟩
-  rw [← hcL, hh, conjSub_mul, perpB_conjSub_eq_of_comm ((hc_mem c).mp hc L hL)]
+  rw [← hcL, hh, conjSub_mul, Asc77.conjSub_eq_of_forall_commute ((hc_mem c).mp hc L hL)]
 
 
 omit [Finite G] in
@@ -288,17 +249,17 @@ private theorem perpB_secHyp (h : EndHyp Ω) {Q : Set (Subgroup G)} (hQΩ : Q �
 private theorem perpB_sigma_clique_false (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ omegaNbr Ω K) (hne : KPerp Ω J ≠ KPerp Ω K)
     (hcl : PerpBClique (dComp Ω K)) : False := by
-  have hJS : J ∈ dComp Ω K := perpB_omegaNbr_mem_dComp hJ
+  have hJS : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJ
   have hJΩ : J ∈ Ω := hJ.1
   have hKS : K ∈ dComp Ω K := Relation.ReflTransGen.refl
-  have hdJ : dComp Ω J = dComp Ω K := perpB_dComp_eq hK hJS
+  have hdJ : dComp Ω J = dComp Ω K := T7A.dComp_eq_of_mem hK hJS
   have hKP : KPerp Ω K = dComp Ω K := by
     ext L
     simp only [KPerp, Set.mem_insert_iff]
     constructor
     · rintro (rfl | hL)
       · exact hKS
-      · exact perpB_omegaNbr_mem_dComp hL
+      · exact T7A.mem_dComp_of_mem_omegaNbr hL
     · intro hL
       by_cases hLK : L = K
       · exact Or.inl hLK
@@ -310,7 +271,7 @@ private theorem perpB_sigma_clique_false (h : EndHyp Ω) {K J : Subgroup G} (hK 
     constructor
     · rintro (rfl | hL)
       · exact hJS
-      · have := perpB_omegaNbr_mem_dComp hL
+      · have := T7A.mem_dComp_of_mem_omegaNbr hL
         rwa [hdJ] at this
     · intro hL
       by_cases hLJ : L = J
@@ -328,9 +289,9 @@ private theorem perpB_sigma_clique_of_orb (h : EndHyp Ω) {K M : Subgroup G} (hK
   intro L1 hL1 L2 hL2 hne
   by_cases hor : ∃ x ∈ pSpan (dComp Ω K), conjSub x L1 = L2
   · have hMΩ : M ∈ Ω := dComp_subset_of_mem hK hM
-    have hL1M : L1 ∈ dComp Ω M := by rw [perpB_dComp_eq hK hM]; exact hL1
+    have hL1M : L1 ∈ dComp Ω M := by rw [T7A.dComp_eq_of_mem hK hM]; exact hL1
     obtain ⟨g1, hg1, hN⟩ := perpB_norm_dComp h hMΩ hL1M
-    have hN' : PerpBNorm g1 (dComp Ω K) := by rw [← perpB_dComp_eq hK hM]; exact hN
+    have hN' : PerpBNorm g1 (dComp Ω K) := by rw [← T7A.dComp_eq_of_mem hK hM]; exact hN
     have hL2orb : L2 ∈ perpBOrb (dComp Ω K) L1 := hor
     have hB := perpB_conj_mem_orb hN'.inv hL2orb
     rw [← hg1, conjSub_inv_conjSub] at hB
@@ -464,10 +425,6 @@ private theorem perpB_exists_W (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) 
   exact TC.conjSub_etaSpan_eq (fun V hV => hinv k (hKS hk) V hV)
     (fun V hV => hinv k⁻¹ ((S : Subgroup G).inv_mem (hKS hk)) V hV)
 
-omit [Finite G] in
-private theorem perpB_comm_symm {X Y : Subgroup G} (c : Commutes X Y) : Commutes Y X :=
-  fun y hy x hx => (c x hx y hy).symm
-
 private theorem perpB_six_false (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
     (hcross : ∀ A ∈ dComp Ω K, ∀ B ∈ dComp Ω K,
       (¬ ∃ x ∈ pSpan (dComp Ω K), conjSub x A = B) → Commutes A B)
@@ -590,7 +547,7 @@ private theorem perpB_six_false (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
       first
       | exact absurd rfl hXY
       | assumption
-      | exact perpB_comm_symm (by assumption)
+      | exact pc_comm_symm (by assumption)
   have n1 : A ∉ ({B, conjSub gM A, conjSub gM B, conjSub gN A, conjSub gN B} :
       Set (Subgroup G)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
@@ -681,19 +638,6 @@ private theorem perpB_omegaStar_of_restrict {P : Set (Subgroup G)} (hPΩ : P ⊆
         group
       rw [e] at h2'
       exact h2'
-
-omit [Finite G] in
-private theorem perpB_q8_iso {L : Subgroup G} (hq : IsQuatSub L) (hL : Nat.card L = 8) :
-    Nonempty (↥L ≃* QuaternionGroup 2) := by
-  obtain ⟨k, -, ⟨e⟩⟩ := hq
-  have hc : Nat.card (QuaternionGroup (2 ^ k)) = 8 := by
-    rw [← Nat.card_congr e.toEquiv, hL]
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card] at hc
-  have hk : k = 1 := by
-    have h2k : 2 ^ k = 2 ^ 1 := by omega
-    exact Nat.pow_right_injective (le_refl 2) h2k
-  subst hk
-  exact ⟨e⟩
 
 private theorem perpB_q8fam (_h : EndHyp Ω) {Q : Set (Subgroup G)} (hP : SecHyp 3 Ω Q) :
     CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.ExitO2.Q8Fam ↥(pSpan Q)
@@ -852,14 +796,6 @@ private theorem perpB_label_of_commutes {Q : Set (Subgroup G)} (h : EndHyp Ω) (
   apply Subtype.ext
   exact hcomm u hu.mem x (Subgroup.mem_subgroupOf.mp hx)
 
-private theorem perpB_not_disjoint_fin5 {α β : Finset (Fin 5)} (hα : α.card = 4) (hβ : β.card = 4) :
-    ¬ Disjoint α β := by
-  intro hd
-  have h1 := Finset.card_union_of_disjoint hd
-  have h2 := Finset.card_le_univ (α ∪ β)
-  rw [Fintype.card_fin] at h2
-  omega
-
 private theorem perpB_fibre (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {Q : Set (Subgroup G)}
     (hQS : Q ⊆ dComp Ω K) (hP : SecHyp 3 Ω Q) (I : AEIdent Q 5) :
     ∃ A ∈ Q, ∃ B ∈ Q, A ≠ B ∧ Commutes A B := by
@@ -890,7 +826,7 @@ private theorem perpB_fibre (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {Q 
       have := TC.Thin.phi_injOn I.φ (le_refl 5) hB h8B hlabB hmem (B.one_mem) he'
       exact Subtype.ext (by simpa using this)
     · intro a ha
-      have hc := comm_memBar_twin _ hα a ha (I.φ x)
+      have hc := PhilipHall.Frame.TwinThin.comm_memBar_twin _ hα a ha (I.φ x)
         (by rw [← hlabB]; exact Subgroup.mem_map_of_mem _ hxB)
       have hconj : I.φ x * a * (I.φ x)⁻¹ = a := by
         rw [← hc]
@@ -899,7 +835,7 @@ private theorem perpB_fibre (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {Q 
       exact ha
   exact ⟨A, hA, B, hB, hAB,
     perpB_star_comm h (dComp_subset_of_mem hK (hQS hA))
-      (by rw [perpB_dComp_eq hK (hQS hA)]; exact hQS hB)
+      (by rw [T7A.dComp_eq_of_mem hK (hQS hA)]; exact hQS hB)
       (perpB_omegaStar_aeIdent h hP (le_refl 5) I hA hB hAB hlabA hlabB hv)⟩
 
 private theorem perpB_ae5_sigma_false (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
@@ -932,29 +868,16 @@ private theorem perpB_ae5_sigma_false (h : EndHyp Ω) {K : Subgroup G} (hK : K �
       have hcomm : Commutes c d := by
         rcases hstep.2 with hd1 | hd2
         · exact comm_of_mem_omegaNbr h.thmD.hyp h.thmD.two (dComp_subset_of_mem hK hcS) hd1
-        · exact perpB_comm_symm
+        · exact pc_comm_symm
             (comm_of_mem_omegaNbr h.thmD.hyp h.thmD.two (dComp_subset_of_mem hK hdS) hd2)
       rcases perpB_label_of_commutes h hP (le_refl 5) I.φ hcS hdS hcomm hlabc hlab_d with e | e
       · subst e
         exact ⟨hα_d, b_d, hlab_d⟩
-      · exact absurd e (perpB_not_disjoint_fin5 hα₀ hα_d)
+      · exact absurd e (pc_not_disjoint hα₀ hα_d)
   obtain ⟨-, hc, b', hlab'⟩ := hall B hB
   have := memBar_inj
     (by norm_num) (by norm_num) (hlabB.symm.trans hlab')
   exact hβne this.1
-
-private theorem perpB_exists_pair_fin {m : ℕ} (hm : 6 ≤ m) :
-    ∃ α β : Finset (Fin m), α.card = 4 ∧ β.card = 4 ∧ (α ∩ β).card = 2 := by
-  let f : Fin 6 ↪ Fin m := ⟨fun i => ⟨i.val, by omega⟩, fun i j hij => Fin.ext (by
-    have := congrArg Fin.val hij
-    simpa using this)⟩
-  refine ⟨({0, 1, 2, 3} : Finset (Fin 6)).map f, ({0, 1, 4, 5} : Finset (Fin 6)).map f, ?_, ?_, ?_⟩
-  · rw [Finset.card_map]
-    decide
-  · rw [Finset.card_map]
-    decide
-  · rw [← Finset.map_inter, Finset.card_map]
-    decide
 
 private theorem perpB_false_of_inter_two {Q : Set (Subgroup G)} (h : EndHyp Ω) (hP : SecHyp 3 Ω Q)
     {K : Subgroup G} (hK : K ∈ Ω) (hQS : Q ⊆ dComp Ω K) {m : ℕ} (hm : 5 ≤ m)
@@ -975,7 +898,7 @@ private theorem perpB_false_of_inter_two {Q : Set (Subgroup G)} (h : EndHyp Ω) 
     hm hα hβ hint
   have hBA := perpB_omegaStar_aeIdent h hP hm I hA hB hAB hlabA hlabB ⟨v, hv, hvv, hvn⟩
   have hcomm := perpB_star_comm h (dComp_subset_of_mem hK (hQS hA))
-    (by rw [perpB_dComp_eq hK (hQS hA)]; exact hQS hB) hBA
+    (by rw [T7A.dComp_eq_of_mem hK (hQS hA)]; exact hQS hB) hBA
   rcases perpB_label_of_commutes h hP hm I.φ hA hB hcomm hlabA hlabB with e | e
   · exact hαβ e
   · have h0 := Finset.disjoint_iff_inter_eq_empty.mp e
@@ -1003,7 +926,7 @@ private theorem perpB_false_of_inter_two_on {Q : Set (Subgroup G)} (h : EndHyp �
     hm hα hβ hint
   have hBA := perpB_omegaStar_aeIdentOn h hP hm I hA hB hAB hlabA hlabB ⟨v, hv, hvv, hvn⟩
   have hcomm := perpB_star_comm h (dComp_subset_of_mem hK (hQS hA))
-    (by rw [perpB_dComp_eq hK (hQS hA)]; exact hQS hB) hBA
+    (by rw [T7A.dComp_eq_of_mem hK (hQS hA)]; exact hQS hB) hBA
   rcases perpB_label_of_commutes h hP hm I.φ hA hB hcomm hlabA hlabB with e | e
   · exact hαβ e
   · have h0 := Finset.disjoint_iff_inter_eq_empty.mp e
@@ -1076,7 +999,7 @@ private theorem perpB_false_e29 (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
 private theorem perpB_false_aeIdent_ge6 (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {Q : Set (Subgroup G)} (hQS : Q ⊆ dComp Ω K) (hP : SecHyp 3 Ω Q) {m : ℕ} (hm : 6 ≤ m)
     (I : AEIdent Q m) : False := by
-  obtain ⟨α, β, hα, hβ, hint⟩ := perpB_exists_pair_fin hm
+  obtain ⟨α, β, hα, hβ, hint⟩ := exists_finset_pair_inter_two hm
   by_cases hm8 : m = 8
   · subst hm8
     exact perpB_false_of_inter_two h hP hK hQS (by norm_num) I hα hβ hint
@@ -1132,7 +1055,7 @@ private theorem perpB_clique_of_wIn (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈
   have hLL' := perpB_omegaStar_of_restrict hP.sub (fun J hJ => h.thmD.two J hJ)
     (fun J hJ => (h.thmD.card J hJ).trans (by norm_num)) hL hL' hOS.1
   exact perpB_star_comm h (dComp_subset_of_mem hK (hQS hL))
-    (by rw [perpB_dComp_eq hK (hQS hL)]; exact hQS hL') hLL'
+    (by rw [T7A.dComp_eq_of_mem hK (hQS hL)]; exact hQS hL') hLL'
 
 private theorem perpB_clique_of_e8 (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {Q : Set (Subgroup G)}
@@ -1241,8 +1164,8 @@ private theorem perpB_clique_of_e8 (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ 
     have hLM : L₀ ∈ omegaStarNbr Ω M :=
       ⟨hL₀Ω, hne, Subgroup.zpowers v, hU, Subgroup.zpowers_le.mpr hvL,
         Subgroup.zpowers_le.mpr hvN⟩
-    exact perpB_comm_symm (perpB_star_comm h hMΩ
-      (by rw [perpB_dComp_eq hK (hQS hM)]; exact hQS hL₀) hLM)
+    exact pc_comm_symm (perpB_star_comm h hMΩ
+      (by rw [T7A.dComp_eq_of_mem hK (hQS hM)]; exact hQS hL₀) hLM)
   intro L hL L' hL' hne
   exact key L hL L' hL' hne
 
@@ -1422,7 +1345,7 @@ theorem caseB_structure (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω)
         first
         | exact absurd rfl hXY
         | assumption
-        | exact perpB_comm_symm (by assumption)
+        | exact pc_comm_symm (by assumption)
     have n1 : A ∉ ({B, conjSub g₀ A, conjSub g₀ B} : Set (Subgroup G)) := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
       exact ⟨hAB, d2, d3⟩

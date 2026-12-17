@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalDiagHom
 public import CFSG.RankThree.CentralLiftSO.TailRho
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalHermitianLifts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -16,7 +17,7 @@ open Matrix
 open CFSG.LocalAnalysis.ComponentInitial.NormTail
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
 open CFSG.LocalAnalysis.ComponentInitial (orthElementaryGroup)
-open CFSG.QuasithinUnique (IsSylowTwoOf isSylowTwoOf_top_of_sylow)
+open CFSG.QuasithinUnique (IsSylowTwoOf)
 open Subgroup (normalizerQuotient)
 
 section LinearMap
@@ -154,7 +155,7 @@ private theorem pomegaMinus_witness
       (qA := normForm T) h3m (normForm_anisotropic T)
       (nondegenerate_polarBilin_normForm T hFdim) (Or.inr hFdim)
   let U : Subgroup (G0 T m) := (S₀ : Subgroup (G0 T m))
-  have hU : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_of_sylow S₀
+  have hU : IsSylowTwoOf U ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S₀
   have hDU : D ≤ Subgroup.normalizer (U : Set (G0 T m)) := by
     have hnormU : Subgroup.normalizer (U : Set (G0 T m)) =
         (tailBorel m (normForm T)).subgroupOf
@@ -193,7 +194,7 @@ theorem k_CartanRankLarge_pomegaMinus :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFfin : Finite F := finite_of_finrank_eq_two hFdim
   obtain ⟨r, hr, hr2, -, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have : Fact r.Prime := ⟨hr⟩
   have : NeZero r := ⟨hr.ne_zero⟩
   have hcard_units : r ∣ Nat.card kˣ := by

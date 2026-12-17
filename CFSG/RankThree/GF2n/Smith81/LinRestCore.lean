@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Smith81.Lin31Two
 public import CFSG.RankThree.GF2n.Smith81.LinRestModel
 public import CFSG.RankThree.GF2n.Smith81.LinRestAlg
 public import CFSG.RankThree.GF2n.Smith81.LinRestLx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -89,7 +93,7 @@ theorem φ_sq (m : ↥(H0 M Z)) (hm : (m : G) * (m : G) = 1) (e : R.M₀.E) :
 omit [Finite G] in
 theorem mem_Nsp {x : G} (hx : x ∈ H0 M Z) (e : R.M₀.E) :
     e ∈ R.Nsp hx ↔ ∃ u, R.φ ⟨x, hx⟩ u - u = e := by
-  simp [Nsp, LinearMap.mem_range]
+  simp [Nsp]
 
 omit [Finite G] in
 theorem mem_comm_sup_iff {x : G} (hx : x ∈ H0 M Z) (hx2 : x * x = 1) {y : G} :
@@ -141,7 +145,7 @@ theorem comm_sup_eq_preimage {x : G} (hx : x ∈ H0 M Z) (hx2 : x * x = 1)
     have hyQQ : y ∈ (⁅Q, Subgroup.zpowers x⁆ ⊔ Z : Subgroup G) :=
       (sup_le_sup_right (Subgroup.commutator_mono R.V₁Q le_rfl) Z) hy
     have h1 := (R.mem_comm_sup_iff hx hx2).mp hyQQ
-    have hyV : y ∈ V₁ := (sup_le (commutator_zpowers_le hxn₁) R.ZV₁) hy
+    have hyV : y ∈ V₁ := (sup_le (commutator_zpowers_le_self hxn₁) R.ZV₁) hy
     exact ⟨h1.1, h1.2, (R.memW₁ _).mpr (R.M₀.pi_mem_img hyV h1.1)⟩
   · rintro ⟨hyQ, hyc, hyW⟩
     have hyQQ := (R.mem_comm_sup_iff hx hx2).mpr ⟨hyQ, hyc⟩
@@ -310,7 +314,7 @@ theorem fixed_preimage (R : RestModel M Q Z n V₁ V₂) (hs : Sit M Q Z X x) (h
     simpa using hz
   have hqC : q ∈ CQt Q Z (Subgroup.zpowers x) := by
     refine ⟨hqQ, fun t ht => ?_⟩
-    rcases mem_zpowers_of_mul_self_eq_one hx2 ht with rfl | rfl
+    rcases zpowers_cases hx2 ht with rfl | rfl
     · simp
     · exact hcomm
   rw [cqt_eq_of_class hs c4] at hqC
@@ -367,8 +371,8 @@ theorem rest_first_core_R (R : RestModel M Q Z n V₁ V₂) (hb : Smith1981Below
   obtain ⟨-, htr⟩ := LinSetup.transv_of_conj hc hS hn hcA
   obtain ⟨hd₁, hd₂, hAc⟩ := htr x hxLB hs.notQ
   obtain ⟨hcn₁, hcn₂⟩ := LinSetup.conj_eq_of_le_V₁ hc hS hn hcA hAV hxLB
-  have hxn₁ : x ∈ Subgroup.normalizer (V₁ : Set G) := conjSubgroup_eq_self_iff.mp hcn₁
-  have hxn₂ : x ∈ Subgroup.normalizer (V₂ : Set G) := conjSubgroup_eq_self_iff.mp hcn₂
+  have hxn₁ : x ∈ Subgroup.normalizer (V₁ : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn₁
+  have hxn₂ : x ∈ Subgroup.normalizer (V₂ : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn₂
   have hx2 := hs.x_sq
   have c4 := c4_of_A hb hc hS hn hs hA hAQ hAX
   have hqK : Nat.card R.K = Nat.card Z := R.gm.card
@@ -446,7 +450,7 @@ theorem rest_first_core_R (R : RestModel M Q Z n V₁ V₂) (hb : Smith1981Below
     intro l hl
     have hcomm : a₀ * l = l * a₀ := hLxC l hl a₀ ⟨hAQ ha₀A, hAX ha₀A⟩
     rcases linSwapStatement_holds G M Q Z B n V₁ V₂ hc hS hn l (hLxH hl) with h | h
-    · exact ⟨conjSubgroup_eq_self_iff.mp h.1, conjSubgroup_eq_self_iff.mp h.2⟩
+    · exact ⟨LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h.1, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h.2⟩
     · exfalso
       have ha₁ : a₀ ∈ V₂ := by
         have : a₀ ∈ conjSubgroup l V₁ := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81TModelDef
 public import CFSG.RankThree.GF2n.Smith81.S81BGeom
 public import CFSG.RankThree.GF2n.Smith81.S81UTheta
 public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80 CFSG.RankThree.GF2n.Smith81
   CFSG.RankThree.GF2n.Smith81.EGeom CFSG.RankThree.GF2n.Smith81.E3LCond
 open scoped commutatorElement
-
-theorem mem_closure_symm_E {A A' : Type*} [AddCommGroup A] [AddCommGroup A'] (f : A ≃+ A')
-    {S : Set A} {S' : Set A'} (hS : ∀ b ∈ S', f.symm b ∈ S) {b : A'}
-    (hb : b ∈ AddSubgroup.closure S') : f.symm b ∈ AddSubgroup.closure S := by
-  induction hb using AddSubgroup.closure_induction with
-  | mem b hb => exact AddSubgroup.subset_closure (hS b hb)
-  | zero => rw [map_zero]; exact zero_mem _
-  | add b c _ _ hb hc => rw [map_add]; exact add_mem hb hc
-  | neg b _ hb => rw [map_neg]; exact neg_mem hb
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {K : Type} [Field K] [Finite K] [CharP K 2] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
@@ -143,7 +135,7 @@ theorem covC_transport_E (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀) {x : G}
     rw [map_sub, d.equivariant s a ha, hs, hψa]
   have hbS : ψ c - r ∈ AddSubgroup.closure
       {v : E' | ∃ g ∈ GcentE Γ t, ∃ c' ∈ CwE t, v = g c' - c'} := hb
-  have hz := mem_closure_symm_E ψ.toAddEquiv hS hbS
+  have hz := mem_closure_symm ψ.toAddEquiv hS hbS
   have h2 : ψ.toAddEquiv.symm (ψ c - r) = c - ψ.symm r := by
     show ψ.symm (ψ c - r) = _
     rw [map_sub, LinearEquiv.symm_apply_apply]

@@ -24,7 +24,7 @@ theorem kT2_four_SU_mod_two (p : ℕ) [Fact p.Prime] (hp3 : 3 < p) (hp : p % 3 =
       (noThreeCover_projSU4 hp3))
     (cubeInner_of_mulEquiv e (cubeInner_of_not_three_dvd_card_outer
       RonanK432.not_three_dvd_card_outer_projSU_four_prime))
-    ⟨E.map e.symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+    ⟨E.map e.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
       rw [Subgroup.card_map_of_injective e.symm.injective, hE.2]⟩
     ((e27Move_projSU4 hp).of_mulEquiv e)
 
@@ -41,7 +41,7 @@ theorem kT2_four_SL_mod_one (p : ℕ) [Fact p.Prime] (hp3 : 3 < p) (hp : p % 3 =
       (noThreeCover_projSL4 hp3))
     (cubeInner_of_mulEquiv e (cubeInner_of_not_three_dvd_card_outer
       not_three_dvd_card_outer_projSL4p))
-    ⟨E.map e.symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+    ⟨E.map e.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
       rw [Subgroup.card_map_of_injective e.symm.injective, hE.2]⟩
     ((e27Move_projSL4 hp).of_mulEquiv e)
 

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Co1.Module.CoTwoLitInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Sporadic.Co1.Module.InvFam
 public import Certificates.Kernel.Co1B.Tri2045
+import Certificates.Kernel.Co1M.W10070
 
 public section
 
@@ -28,12 +29,6 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
     ⟨recT l4L67 6 34, 2, 5, 64, 1⟩, ⟨recT l5L67 6 29, 1, 2, 64, 1⟩,
     ⟨recT l6L67 6 27, 1, 1, 64, 1⟩, ⟨recT l7L67 6 29, 2, 2, 64, 1⟩]
   TY := ⟨recT tyL67 6 46, 4, 16, 64, 736⟩
-
-theorem c67_beq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem c67_one {act : Nat → Nat → Nat} {ng root wv n : Nat} {T : STree} (hcov : n ≤ T.C * T.B)
-    (h : chunksK act ng root T.tab n wv T.wl T.wp T.B 0 T.C = true) : T.OK act ng root wv n :=
-  ⟨hcov, fun c hc => by simpa using (allN_iff _ _).1 h c hc⟩
 
 theorem c67_slices {act : Nat → Nat → Nat} {ng root wv n : Nat} {T : STree} {Q : Nat}
     (hC : T.C ≤ Q * 100) (hcov : n ≤ T.C * T.B)
@@ -94,14 +89,14 @@ theorem ok67 : CoTwoOK w67 := by
   obtain ⟨f6, f7⟩ := andB_true_iff.1 l
   exact {
     rA := by
-      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← c67_beq a0]
+      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← Nat.eq_of_beq_eq_true a0]
       rfl
     rB := by
-      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← c67_beq a1]
+      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← Nat.eq_of_beq_eq_true a1]
       rfl
     progA := w67_progA
-    s0 := c67_beq s0
-    s1 := c67_beq s1
+    s0 := Nat.eq_of_beq_eq_true s0
+    s1 := Nat.eq_of_beq_eq_true s1
     progS := w67_progS
     trA := tA
     trS := tS
@@ -127,14 +122,14 @@ theorem ok67 : CoTwoOK w67 := by
     tree := fun j hj => by
       have hj' : j < 8 := hj
       interval_cases j
-      · exact c67_one (by decide) k67_l0
-      · exact c67_one (by decide) k67_l1
-      · exact c67_one (by decide) k67_l2
-      · exact c67_one (by decide) k67_l3
-      · exact c67_one (by decide) k67_l4
-      · exact c67_one (by decide) k67_l5
-      · exact c67_one (by decide) k67_l6
-      · exact c67_one (by decide) k67_l7
+      · exact tree_ok (by decide) k67_l0
+      · exact tree_ok (by decide) k67_l1
+      · exact tree_ok (by decide) k67_l2
+      · exact tree_ok (by decide) k67_l3
+      · exact tree_ok (by decide) k67_l4
+      · exact tree_ok (by decide) k67_l5
+      · exact tree_ok (by decide) k67_l6
+      · exact tree_ok (by decide) k67_l7
     prod := by decide
     ty := c67_slices (Q := 8) (by decide) (by decide) TYx67.all }
 

@@ -3,7 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.AE.Bar
 public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.WrModel
-public import Certificates.Certificate550843
+import Certificates.Kernel.WsubE64.Glue
+public import Certificates.Data.WsubMembersE64
+import CFSG.Shared.Certificates.Data.GH74.AE117
 
 public section
 
@@ -18,67 +20,28 @@ section Lists
 
 variable {n : ℕ}
 
-private theorem indL_nil : indL ([] : List (Fin n)) = 0 := funext fun i => by simp [indL]
-
-private theorem embedVec_vec4 (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) :
-    embedVec ι (vec4 s) = indL (s.map ι) := by
-  classical
-  funext x
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨i, rfl⟩ := hx
-    rw [embedVec_apply]
-    simp only [vec4, indL, List.mem_map, ι.injective.eq_iff, exists_eq_right]
-  · rw [embedVec_of_not_mem ι _ hx]
-    simp only [indL, List.mem_map]
-    split_ifs with h2
-    · obtain ⟨i, -, rfl⟩ := h2
-      exact absurd ⟨i, rfl⟩ hx
-    · rfl
-
-private theorem embedPerm_swap (ι : Fin 4 ↪ Fin n) (i j : Fin 4) :
-    embedPerm ι (swap i j) = swap (ι i) (ι j) := by
-  classical
-  refine Equiv.ext fun x => ?_
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨k, rfl⟩ := hx
-    rw [embedPerm_apply, ι.injective.map_swap]
-  · rw [embedPerm_of_not_mem ι _ hx, swap_apply_of_ne_of_ne] <;> rintro rfl <;>
-      exact hx ⟨_, rfl⟩
-
-private theorem embed_mk (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) (σ : Perm (Fin 4)) :
-    embed ι ⟨vec4 s, σ⟩ = ⟨indL (s.map ι), embedPerm ι σ⟩ :=
-  Wr.ext (embedVec_vec4 ι s) rfl
-
 private theorem embedPerm_d₁ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₁ = swap (ι 0) (ι 1) * swap (ι 2) (ι 3) := by
-  rw [d₁, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₁, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 private theorem embedPerm_d₂ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₂ = swap (ι 0) (ι 2) * swap (ι 1) (ι 3) := by
-  rw [d₂, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₂, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 private theorem embedPerm_d₃ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₃ = swap (ι 0) (ι 3) * swap (ι 1) (ι 2) := by
-  rw [d₃, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₃, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 private theorem memLC_eq (ι : Fin 4 ↪ Fin n) (b : Bool) :
     memLC (ι 0) (ι 1) (ι 2) (ι 3) b = (if b then kList else kStarList).map (embed ι) := by
-  have h1 : embed ι 1 = ⟨indL [], 1⟩ := by rw [map_one, indL_nil]; rfl
+  have h1 : embed ι 1 = ⟨indL [], 1⟩ := by rw [map_one, TL4.Mdl117.indL_nil]; rfl
   cases b <;>
-    simp only [memLC, kList, kStarList, zQ, List.map_cons, List.map_nil, h1, embed_mk,
+    simp only [memLC, kList, kStarList, zQ, List.map_cons, List.map_nil, h1, TL4.Mdl117.embed_mk,
       embedPerm_d₁, embedPerm_d₂, embedPerm_d₃, embedPerm_one, Bool.false_eq_true, ↓reduceIte]
-
-private theorem sort_eq (α : Finset (Fin n)) (h : α.card = 4) :
-    α.sort (· ≤ ·) = [emb α h 0, emb α h 1, emb α h 2, emb α h 3] := by
-  have hl : (α.sort (· ≤ ·)).length = 4 := by rw [Finset.length_sort, h]
-  apply List.ext_getElem (by rw [hl]; rfl)
-  intro i h1 _
-  have hi : i < 4 := by rw [hl] at h1; exact h1
-  interval_cases i <;> simp [emb, Finset.orderEmbOfFin_apply]
 
 private theorem memAtL_eq (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
     memAtL α b = (if b then kList else kStarList).map (embed (emb α h)) := by
-  rw [← memLC_eq, memAtL, sort_eq α h]
+  rw [← memLC_eq, memAtL, TL4.Mdl117.sort_eq α h]
 
 theorem mem_memAt_iff_mem_memAtL (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) (x : Wr n) :
     x ∈ memAt α h b ↔ x ∈ memAtL α b := by
@@ -91,15 +54,6 @@ theorem memAt_le_Wsub (α : Finset (Fin 6)) (h : α.card = 4) (b : Bool) : memAt
   cases b
   · exact (memKStar_le_aeSub _).trans aeSub_le_Wsub
   · exact (memK_le_aeSub _).trans aeSub_le_Wsub
-
-private theorem isE64_map {K L : Type} [Group K] [Group L] {f : K →* L}
-    (hf : Function.Injective f) {A : Subgroup K} (hA : IsE64 A) : IsE64 (A.map f) := by
-  obtain ⟨hcomm, hsq, hcard⟩ := hA
-  refine ⟨?_, ?_, by rw [Subgroup.card_map_of_injective hf, hcard]⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hcomm a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hsq a ha, map_one]
 
 theorem conj_mem_normalizer {G : Type*} [Group G] {B B' : Subgroup G} {g y : G}
     (hB : ∀ x, x ∈ B' ↔ g⁻¹ * x * g ∈ B) (hy : y ∈ Subgroup.normalizer (B' : Set G)) :
@@ -119,7 +73,7 @@ theorem checkWith_spec : e64B (a0List ()) = true ∧
     (∀ v : Fin 6 → ZMod 2, wsum (⟨v, 1⟩ : Wr 6) = 0 → permB ⟨v, 1⟩ = true) ∧
     (∀ i : Fin 5, permB ⟨0, swap i.castSucc i.succ⟩ = true) ∧ distinctB () = true ∧
     countB (a0List ()) = true := by
-  have h := Certificates.certificate550843
+  have h := KD.WsubE64.wsubCheck_k
   unfold wsubCheck checkWith at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h

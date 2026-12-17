@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.ONanE68LieFacts
 public import CFSG.Quasithin.Background.ONanE68LieSinger
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,29 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.H13.KG68
 section Join
 
 variable {S : Type} [Group S]
-
-theorem exists_mul_of_mem_sup_of_commute {X Y : Subgroup S}
-    (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : S} (hg : g ∈ X ⊔ Y) :
-    ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hXN : X ≤ Subgroup.normalizer (Y : Set S) := fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [show x * y * x⁻¹ = y by rw [h x hx y hy]; group]
-      exact hy
-    · intro hy
-      have h1 : x⁻¹ * (x * y * x⁻¹) = (x * y * x⁻¹) * x⁻¹ := h x⁻¹ (X.inv_mem hx) _ hy
-      have h2 : y = x * y * x⁻¹ := by
-        calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-          _ = (x * y * x⁻¹) * x⁻¹ * x := by rw [h1]
-          _ = x * y * x⁻¹ := by group
-      rw [h2]
-      exact hy
-  have hg' : g ∈ (↑(X ⊔ Y) : Set S) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right X Y hXN] at hg'
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg'
-  exact ⟨x, hx, y, hy, rfl⟩
 
 theorem omegaCenter_commute {P : Subgroup S} {a b : S} (ha : a ∈ omegaCenter P)
     (hb : b ∈ omegaCenter P) : a * b = b * a :=
@@ -100,7 +78,7 @@ theorem eq_cases_of_invariant {Zs Zl : Subgroup S} {xs xl : S}
   have hcomm : ∀ a ∈ Zs, ∀ b ∈ Zl, a * b = b * a := fun a ha b hb =>
     omegaCenter_commute (hZs ha) (hZl hb)
   have hdec : ∀ w ∈ omegaCenter P, ∃ a ∈ Zs, ∃ b ∈ Zl, w = a * b := fun w hw =>
-    exists_mul_of_mem_sup_of_commute hcomm (hsup ▸ hw)
+    exists_mul_of_mem_sup_of_comm hcomm (hsup ▸ hw)
   have hs : ∀ w ∈ W, ∀ a ∈ Zs, ∀ b ∈ Zl, w = a * b → a ≠ 1 → Zs ≤ W := by
     intro w hw a ha b hb hwab hne
     exact le_of_component hsS h3s hZs hZl hxs hWs ha hb (hwab ▸ hw) hne
@@ -128,7 +106,7 @@ theorem eq_cases_of_invariant {Zs Zl : Subgroup S} {xs xl : S}
     · exact Or.inl (le_antisymm hWs' hsW)
     · right
       right
-      obtain ⟨w, hw, hwnot⟩ := IsConcreteLE.not_le_iff_exists.1 hWs'
+      obtain ⟨w, hw, hwnot⟩ := not_le_iff_exists_mem_notMem.1 hWs'
       obtain ⟨a, ha, b, hb, hwab⟩ := hdec w (hWZ hw)
       have hb1 : b ≠ 1 := by
         intro hb1
@@ -143,7 +121,7 @@ theorem eq_cases_of_invariant {Zs Zl : Subgroup S} {xs xl : S}
     · exact Or.inr (Or.inl (le_antisymm hWl' hlW))
     · right
       right
-      obtain ⟨w, hw, hwnot⟩ := IsConcreteLE.not_le_iff_exists.1 hWl'
+      obtain ⟨w, hw, hwnot⟩ := not_le_iff_exists_mem_notMem.1 hWl'
       obtain ⟨a, ha, b, hb, hwab⟩ := hdec w (hWZ hw)
       have ha1 : a ≠ 1 := by
         intro ha1
@@ -164,7 +142,7 @@ theorem eq_one_of_fixed_both {Zs Zl : Subgroup S} {xs xl : S}
     (hw : w ∈ omegaCenter P) (hfs : xs * w * xs⁻¹ = w) (hfl : xl * w * xl⁻¹ = w) : w = 1 := by
   have hcomm : ∀ a ∈ Zs, ∀ b ∈ Zl, a * b = b * a := fun a ha b hb =>
     omegaCenter_commute (hZs ha) (hZl hb)
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hsup ▸ hw)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsup ▸ hw)
   have hxsb : xs * b * xs⁻¹ = b := by rw [hxs b hb]; group
   have hxla : xl * a * xl⁻¹ = a := by rw [hxl a ha]; group
   have h1 : xs * a * xs⁻¹ = a := by

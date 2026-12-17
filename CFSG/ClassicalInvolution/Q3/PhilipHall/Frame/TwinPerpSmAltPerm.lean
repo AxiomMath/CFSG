@@ -14,12 +14,6 @@ theorem q8_eq_or_sq : ∀ x : QuaternionGroup 2, x ≠ 1 → x = a 2 ∨ x * x =
 
 variable {α : Type*}
 
-theorem perm_inv_apply_self (f : Perm α) (x : α) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
-theorem perm_apply_inv_self (f : Perm α) (x : α) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
-
 theorem q8_apply_apply (q : QuaternionGroup 2 →* Perm α) (y x : QuaternionGroup 2) (r : α) :
     q y (q x r) = q (y * x) r := by
   rw [map_mul, Perm.mul_apply]

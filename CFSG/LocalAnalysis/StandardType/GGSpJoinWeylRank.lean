@@ -13,6 +13,7 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylBRealize
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -38,13 +39,6 @@ private lemma eq_one_or_eq_neg_one_of_mul_self_eq_one' {x : K} (hx : x * x = 1) 
   rcases mul_eq_zero.mp h with h | h
   · exact Or.inl (sub_eq_zero.mp h)
   · exact Or.inr (add_eq_zero_iff_eq_neg.mp h)
-
-private lemma one_ne_neg_one_of_two_ne_zero (h2 : (2 : K) ≠ 0) : (1 : K) ≠ -1 := by
-  intro h
-  apply h2
-  calc (2 : K) = 1 + 1 := one_add_one_eq_two.symm
-    _ = -1 + 1 := by nth_rewrite 1 [h]; rfl
-    _ = 0 := neg_add_cancel 1
 
 private lemma eigenspace_one_sup_eigenspace_neg_one_eq_top (h2 : (2 : K) ≠ 0)
     (g : Module.End K V) (hg : g * g = 1) :

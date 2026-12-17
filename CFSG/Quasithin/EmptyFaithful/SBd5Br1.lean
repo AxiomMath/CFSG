@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBd4B1
 public import CFSG.Quasithin.EmptyFaithful.S153D16
 public import CFSG.Quasithin.EmptyFaithful.S153F19
 public import CFSG.Quasithin.EmptyFaithful.S153G23
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,8 +52,8 @@ theorem l3Branch1_of_dichotomy (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 
         rintro x ⟨hx, hxo⟩
         have hxY : x ∈ Y153 Mc M ⊓ Subgroup.centralizer (VZ T M : Set G) :=
           ⟨hY ▸ hx.1, hYLV (Subgroup.subset_closure ⟨hx, hxo⟩)⟩
-        exact Subgroup.mem_bot.mpr (S153F.eq_one_of_mem_pCoreOf_of_odd (hcore ▸ hxY) hxo)
-      · have h9 := S153F.card_eq_nine_of_isElemAbelianOfRank hE9
+        exact Subgroup.mem_bot.mpr (Setting1422.eq_one_of_odd_of_mem_pCoreOf (hcore ▸ hxY) hxo)
+      · have h9 := SBc.card_nine_of_isElemAbelianOfRank hE9
         rw [hY] at h9
         have h27 := hP.2.1
         rw [h9] at h27
@@ -96,7 +97,7 @@ theorem l3Branch1_of_dichotomy (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 
   have hV : VZ T M ≤ W := le_conjClosure _ _
   have hOW : ∀ x ∈ pCoreOf 2 L, ∀ w ∈ W, w * x = x * w := by
     intro x hx w hw
-    have hxO : x ∈ pCoreOf 2 (L ⊔ R153 T V₁ Yp) := pCoreOf_le_pCoreOf_sup hRN hx
+    have hxO : x ∈ pCoreOf 2 (L ⊔ R153 T V₁ Yp) := H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRN hx
     exact (Subgroup.mem_centralizer_iff.mp (hWc hw).2 x hxO).symm
   rcases kD G T Mc M V₁ V₂ Yp I L t c hq c12 hV0 with hA | ⟨y₀, hy₀, hfix⟩
   ·
@@ -120,10 +121,10 @@ theorem l3Branch1_of_dichotomy (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 
       have hcomm' : ⁅V₂, YL153 Yp L ⊔ YC153 Yp L⁆ ≤ Subgroup.centralizer (L : Set G) := by
         refine S153F.commutator_sup_le (K := Subgroup.centralizer (L : Set G)) ?_ ?_ ?_ ?_
         · intro g hg
-          exact S153F.mem_normalizer_centralizer_of_mem_normalizer
+          exact mem_normalizer_centralizer_of_mem_normalizer
             (Subgroup.le_normalizer ((hYLle hg).2))
         · intro g hg
-          exact S153F.mem_normalizer_centralizer_of_mem_normalizer (hYCL hg)
+          exact mem_normalizer_centralizer_of_mem_normalizer (hYCL hg)
         · intro x hx y hy
           have hxy := Subgroup.mem_centralizer_iff.mp (hYLV hy) x (hh.decomp.le₂ hx)
           rw [commutatorElement_eq_one_iff_mul_comm.mpr hxy]

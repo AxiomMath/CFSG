@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.L2SectionBorel
 import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalLineVertex
 import CFSG.Quasithin.Recognition.St84.Gen.TransferEdgeHyp
 import CFSG.Quasithin.H13.L32NLem14324g
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

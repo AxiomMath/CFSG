@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.MovedComponentsAll
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -33,7 +34,7 @@ theorem mk_mem_centralizer_of_centralizes_scriptJ (h : Setting194 G A M H)
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) g ∈
       Subgroup.centralizer (barM M (CFSG.Open.pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
   refine AGLEmbedding.mem_centralizer_of_centralizes_nonnormalizing_components
-    (AGLEmbedding.pCore_quotient_pCore_eq_bot' 2)
+    (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).comap_subtype.map _)
     (h.oddCore_le_centralizer h84 h316) fun Lbar hLbar hnot => ?_
   obtain ⟨L, hL, hbar⟩ := AGLEmbedding.exists_isTwoPrimeComponent hLbar
@@ -43,7 +44,7 @@ theorem mk_mem_centralizer_of_centralizes_scriptJ (h : Setting194 G A M H)
   rw [← hbar, Subgroup.mem_centralizer_iff]
   rintro _ ⟨k, hk, rfl⟩
   have hc : g * k * g⁻¹ * k⁻¹ ∈ CFSG.pCore 2 ↥M := by
-    rw [mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     simpa using hg L hLJ k (Subgroup.mem_subgroupOf.mp hk)
   have h1 := (QuotientGroup.eq_one_iff (g * k * g⁻¹ * k⁻¹)).mpr hc
   rw [← QuotientGroup.mk'_apply, map_mul, map_mul, map_mul, map_inv, map_inv,
@@ -68,7 +69,7 @@ theorem mem_of_centralizes_scriptJ (h : Setting194 G A M H) (h84 : Asc81bEightFo
         map_inv, map_inv, ← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm]
       exact hcomm.symm
     have h3 : (g : G) * x * (g : G)⁻¹ * x⁻¹ ∈ CFSG.Open.pCoreOf 2 M := by
-      simpa using (mem_pCore_iff _).mp h2
+      simpa using (Quasithin.szN4_mem_pCore_iff _).mp h2
     have e : (g : G) * x * (g : G)⁻¹ = ((g : G) * x * (g : G)⁻¹ * x⁻¹) * x := by group
     rw [e]
     exact S.mul_mem (h.twoCore_M_le h3) hx

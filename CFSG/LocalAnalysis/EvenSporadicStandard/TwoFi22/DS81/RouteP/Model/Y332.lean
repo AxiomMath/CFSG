@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Subgroups
 public import Certificates.Certificate450250
+import CFSG.Certificates.Kernel.RouteP.Slp
+import Certificates.Kernel.RouteP.Y332.Facts
 
 public section
 
@@ -52,7 +54,7 @@ theorem nine_parts {g9 : Array Table} {ws : List (List ℤ)} (h : y332NineOK g9 
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun j hj => ?_, h3⟩
-  have := (allIn_eq_true.1 h2) j (Nat.zero_le _) hj
+  have := (KS.PK.mth_allIn_iff.1 h2) j (Nat.zero_le _) hj
   simpa using this
 
 theorem y332TreesOK_parts {letters : Array Table} {trees : Array CFSG.Perm.Native.Tree}
@@ -68,11 +70,11 @@ theorem y332TreesOK_parts {letters : Array Table} {trees : Array CFSG.Perm.Nativ
   unfold y332TreesOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨h1, fun j hj => (allIn_eq_true.1 h2) j (Nat.zero_le _) hj, h3,
-    fun i hi => (allIn_eq_true.1 h4) i (Nat.zero_le _) hi, ?_,
-    fun i hi => by simpa using (allIn_eq_true.1 h6) i (Nat.zero_le _) hi⟩
+  refine ⟨h1, fun j hj => (KS.PK.mth_allIn_iff.1 h2) j (Nat.zero_le _) hj, h3,
+    fun i hi => (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi, ?_,
+    fun i hi => by simpa using (KS.PK.mth_allIn_iff.1 h6) i (Nat.zero_le _) hi⟩
   intro i hi1 hi j hj1 hj2
-  have := (allIn_eq_true.1 ((allIn_eq_true.1 h5) i hi1 hi)) j hj1 hj2
+  have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h5) i hi1 hi)) j hj1 hj2
   simpa using this
 
 theorem y332NestOK_parts {gens : Array Table} {lines : Array (List ℤ)}
@@ -83,8 +85,8 @@ theorem y332NestOK_parts {gens : Array Table} {lines : Array (List ℤ)}
       eqTab degree (wordT degree (letterTab degree gens (gens.map (invT degree)))
         (y332Word lines[j + 39]!)) gens[j]! = true := by
   simp only [y332NestOK] at h
-  have h1 := (allIn_eq_true.1 h) i hi1 hi
-  have h2 := (allIn_eq_true.1 h1) j hj1 hj2
+  have h1 := (KS.PK.mth_allIn_iff.1 h) i hi1 hi
+  have h2 := (KS.PK.mth_allIn_iff.1 h1) j hj1 hj2
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h2
   exact ⟨fun z hz => h2.1 z hz, h2.2⟩
 
@@ -130,7 +132,7 @@ noncomputable def y332Elt (r : ℕ) : Q3 := runSLPG (y332Prog ()) mQ r
 theorem rep_y332Elt {r : ℕ}
     (hr : r < 113) : Rep 920808 y332Tabs[r]! (y332Elt r) := by
   have hprog : ∀ ins ∈ y332Prog (), instrRegsLt (2 + 111) ins :=
-    instrRegsLt_of_progOK y332Facts.prog
+    KS.RouteP.instrRegsLt_of_progOK' y332Facts.prog
   have hok : (runSLP 920808 (y332Prog ()) (mTabs () ++ Array.replicate 111 (idT 920808))).2 =
       true := y332Facts.flag
   exact rep_runSLP_m (y332Prog ()) 111 hprog hok r (by omega)
@@ -182,14 +184,6 @@ theorem y332Gen_mem_L0
   rw [mem_L0_iff, Zp_eq_stabilizer, MulAction.mem_stabilizer_iff]
   exact ⟨y332Gen_smul_x0 hj, y332Gen_smul_x1 hj⟩
 
-theorem letterPerm_succ {G : Type*} [Group G] (π : ℕ → G) {m c : ℕ} (hc : c < m) :
-    letterPerm π m ((c : ℤ) + 1) = π c := by
-  have h1 : (0 : ℤ) < (c : ℤ) + 1 := by omega
-  have h2 : ((c : ℤ) + 1 - 1).toNat = c := by omega
-  have hcond : 0 < (c : ℤ) + 1 ∧ ((c : ℤ) + 1 - 1).toNat < m := ⟨h1, by rw [h2]; exact hc⟩
-  unfold letterPerm
-  rw [ite_eq_left hcond, h2]
-
 theorem evalWord_eq_wordG {G : Type*} [Group G] (π : ℕ → G) {m : ℕ} :
     ∀ w : List ℕ, (∀ c ∈ w, c < m) →
       evalWord π w = wordG (letterPerm π m) (w.map fun (c : ℕ) => (c : ℤ) + 1)
@@ -201,7 +195,7 @@ theorem evalWord_eq_wordG {G : Type*} [Group G] (π : ℕ → G) {m : ℕ} :
         letterPerm π m ((c : ℤ) + 1) *
           wordG (letterPerm π m) (w.map fun (c : ℕ) => (c : ℤ) + 1) := by
       simp [wordG]
-    rw [e, ← ih, letterPerm_succ π hc, evalWord_cons]
+    rw [e, ← ih, CertificateChecks.KernelRouteP.letterPerm_pos π hc, evalWord_cons]
 
 theorem y332_rels :
     ∀ w ∈ yRels 3 3 2 ++ [f332Word], evalWord y332Perm w = 1 := by

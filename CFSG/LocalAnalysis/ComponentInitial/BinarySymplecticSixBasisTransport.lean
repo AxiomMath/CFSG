@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixLagrangianSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearSymplecticInvolution
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -244,8 +246,10 @@ theorem coe_lagrangianBasis (j : Fin n) : (lagrangianBasis e j : V) = e (Sum.inl
 
 theorem lagrangianBasis_repr (w : lagrangianOf e) (i : Fin n) :
     (lagrangianBasis e).repr w i = e.repr (w : V) (Sum.inl i) := by
-  have key : (Finsupp.lapply i).comp (lagrangianBasis e).repr.toLinearMap =
-      (Finsupp.lapply (Sum.inl i)).comp (e.repr.toLinearMap.comp (lagrangianOf e).subtype) := by
+  have key : (FunLike.evalLinearMap (ZMod 2) (Fin n →₀ ZMod 2) i).comp
+        (lagrangianBasis e).repr.toLinearMap =
+      (FunLike.evalLinearMap (ZMod 2) (Fin n ⊕ Fin n →₀ ZMod 2) (Sum.inl i)).comp
+        (e.repr.toLinearMap.comp (lagrangianOf e).subtype) := by
     refine (lagrangianBasis e).ext fun j => ?_
     simp [coe_lagrangianBasis, Finsupp.single_apply]
   exact LinearMap.congr_fun key w
@@ -318,22 +322,6 @@ theorem isTotallyIsotropic_lagrangianOf : IsTotallyIsotropic b (lagrangianOf e) 
   rw [lagrangianOf, Set.range_comp, ← Set.image_univ]
   exact he.isTotallyIsotropic Set.univ
 
-theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (A : Subgroup G) :
-    (Subgroup.centralizer (A : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ((A.map φ.toMonoidHom : Subgroup H) : Set H) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨a, ha, rfl⟩
-    apply φ.symm.injective
-    rw [map_mul, map_mul, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
-    exact h a ha
-  · intro h a ha
-    have h1 := h (φ a) ⟨a, ha, rfl⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
-
 theorem map_spCoord_pointwiseStabilizer :
     (pointwiseStabilizer b (lagrangianOf e)).map (spCoord he).toMonoidHom = (tauSym n).range := by
   ext s
@@ -360,9 +348,6 @@ theorem mul_comm_of_mem_pointwiseStabilizer_lagrangianOf {g h : bilinIsometryGro
   apply (spCoord he).injective
   rw [map_mul, map_mul, ← hB, ← hC, ← map_mul, ← map_mul, mul_comm]
 
-theorem zmod_two_add_self_eq_zero (x : ZMod 2) : x + x = 0 := by
-  fin_cases x <;> rfl
-
 include he in
 theorem mul_self_of_mem_pointwiseStabilizer_lagrangianOf {g : bilinIsometryGroup b}
     (hg : g ∈ pointwiseStabilizer b (lagrangianOf e)) : g * g = 1 := by
@@ -372,7 +357,7 @@ theorem mul_self_of_mem_pointwiseStabilizer_lagrangianOf {g : bilinIsometryGroup
     rw [toAdd_mul, toAdd_one]
     refine Subtype.ext ?_
     ext i j
-    exact zmod_two_add_self_eq_zero
+    exact two_add_self
       (((Multiplicative.toAdd B : binarySymMatrices n) : Matrix (Fin n) (Fin n) (ZMod 2)) i j)
   apply (spCoord he).injective
   rw [map_mul, ← hB, ← map_mul, hBB, map_one, map_one]
@@ -392,7 +377,7 @@ theorem centralizer_pointwiseStabilizer_lagrangianOf :
     Subgroup.centralizer (pointwiseStabilizer b (lagrangianOf e) : Set (bilinIsometryGroup b)) =
       pointwiseStabilizer b (lagrangianOf e) := by
   apply Subgroup.map_injective (f := (spCoord he).toMonoidHom) (spCoord he).injective
-  rw [map_centralizer_mulEquiv, map_spCoord_pointwiseStabilizer he, centralizer_range_tauSym]
+  rw [map_centralizer_of_equiv, map_spCoord_pointwiseStabilizer he, centralizer_range_tauSym]
 
 include he in
 theorem normalizer_pointwiseStabilizer_lagrangianOf :

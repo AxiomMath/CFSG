@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntSetting
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.MathieuExtTodd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -194,7 +196,7 @@ theorem Hyp.card_le_mul_card_fixed
     have := (Hyp.ker_rhoF H f hM).le hk
     exact mem_subgroupOf.1 this
   have hBc : ∀ b ∈ B, ∀ c ∈ B, b * c = c * b :=
-    fun _ hb _ hc => SolomonWong.mul_comm_of_sq_eq_one hB2 hb hc
+    fun _ hb _ hc => ComponentClassification.FooteLit.commute_of_sq_eq_one hB2 hb hc
   let F : ψ.ker → {v : toddModule // ∀ x (hx : x ∈ X), toddAct (hX hx) v = v} :=
     fun k => ⟨e (Additive.ofMul ⟨_, hkerE k⟩), by
       rintro _ ⟨m, hm, rfl⟩

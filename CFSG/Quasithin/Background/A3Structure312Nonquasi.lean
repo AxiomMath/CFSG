@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure312Embed
 public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.Quasithin.Background.A3Structure312Transport
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -55,7 +57,7 @@ theorem isSylowTwoOf_lFamily_subgroupOf {T B L : Subgroup G} (hT : IsSylowTwoOf 
     (hL : L ∈ cComp (⊤ : Subgroup G)) (hBL : B ≤ L) (hB : B ∈ lFamily T) :
     IsSylowTwoOf ((T ⊓ L).subgroupOf L) ⊤ ∧ B.subgroupOf L ∈ lFamily ((T ⊓ L).subgroupOf L) := by
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
-    isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
   have hB1 : B ∈ cComp (B ⊔ (T ⊓ L)) :=
     cComp_mem_of_le hB le_sup_left (sup_le_sup_left inf_le_left B)
   refine ⟨?_, ?_⟩
@@ -68,7 +70,7 @@ omit [Finite G] in
 theorem le_normalizer_oddCoreSub (L : Subgroup G) :
     L ≤ Subgroup.normalizer (((CFSG.oddCore ↥L).map L.subtype : Subgroup G) : Set G) := by
   have hOn : (((CFSG.oddCore ↥L).map L.subtype : Subgroup G).subgroupOf L).Normal := by
-    rw [A4.subgroupOf_map_subtype']
+    rw [subgroupOf_subtype_map]
     exact inferInstance
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mp hOn
 

@@ -30,12 +30,12 @@ theorem dblTwo_sq (hn : 8 ≤ n) : dblTwo hn * dblTwo hn = 1 :=
   dbl_mul_self (pt_ne hn (by decide)) (pt_ne hn (by decide)) (pt_ne hn (by decide))
     (pt_ne hn (by decide)) (pt_ne hn (by decide)) (pt_ne hn (by decide))
 
-theorem card_support_dblTwo (hn : 8 ≤ n) : (dblTwo hn).support.card = 4 :=
+theorem card_support_dblTwo (hn : 8 ≤ n) : (dblTwo hn).supportFinset.card = 4 :=
   card_support_dbl (pt_ne hn (by decide)) (pt_ne hn (by decide)) (pt_ne hn (by decide))
     (pt_ne hn (by decide)) (pt_ne hn (by decide)) (pt_ne hn (by decide))
 
-theorem card_support_oddOne (hn : 8 ≤ n) : (oddOne hn).support.card = 2 :=
-  card_support_swap (pt_ne hn (by decide))
+theorem card_support_oddOne (hn : 8 ≤ n) : (oddOne hn).supportFinset.card = 2 :=
+  card_supportFinset_swap (pt_ne hn (by decide))
 
 theorem dblTwo_isDblI (hn : 8 ≤ n) : AhatData.DblI (dblTwo hn) :=
   ⟨dblTwo_sq hn, card_support_dblTwo hn⟩
@@ -77,8 +77,8 @@ theorem oddOne_dblTwo_comm (hn : 8 ≤ n) : oddOne hn * dblTwo hn = dblTwo hn * 
   (disjoint_oddOne_dblTwo hn).commute.eq
 
 theorem card_support_oddOne_mul_dblTwo (hn : 8 ≤ n) :
-    (oddOne hn * dblTwo hn).support.card = 6 := by
-  rw [(disjoint_oddOne_dblTwo hn).card_support_mul, card_support_oddOne, card_support_dblTwo]
+    (oddOne hn * dblTwo hn).supportFinset.card = 6 := by
+  rw [(disjoint_oddOne_dblTwo hn).card_supportFinset_mul, card_support_oddOne, card_support_dblTwo]
 
 theorem sign_oddOne_mul_dblTwo (hn : 8 ≤ n) : sign (oddOne hn * dblTwo hn) = -1 := by
   rw [Perm.sign_mul, sign_oddOne, sign_dblTwo, mul_one]
@@ -92,7 +92,7 @@ theorem oddOne_mul_dblTwo_sq (hn : 8 ≤ n) :
     _ = 1 := by rw [oddOne_sq, dblTwo_sq, one_mul]
 
 theorem fixCount_oddOne (hn : 8 ≤ n) : 6 ≤ fixCount (oddOne hn) := by
-  have h := fixCount_add_support (oddOne hn)
+  have h := KC.Sol5Q.fix_add_supp (oddOne hn)
   rw [card_support_oddOne] at h
   omega
 

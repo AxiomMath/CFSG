@@ -24,7 +24,7 @@ private theorem pointSp_card_Lsp {m : ℕ} {K : Type} [Field K] [Finite K] [Char
   rw [CFSG.ClassicalGroups.Alternating.card_pointRadical
     (CFSG.ClassicalGroups.Symplectic.spForm_isAlt (m := m) (K := K))
     (CFSG.ClassicalGroups.Symplectic.spForm_nondegenerate (m := m) (K := K)) hu,
-    CFSG.ClassicalGroups.Symplectic.finrank_spSpace] at h1
+    LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h1
   exact h1
 
 private theorem pointSp_card_le_isometry {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -51,7 +51,7 @@ private theorem pointSp_card_le_isometry {m : ℕ} {K : Type} [Field K] [Finite 
     rw [CFSG.ClassicalGroups.Alternating.Lsp_eq_pCoreOf_pointStabilizer
       (CFSG.ClassicalGroups.Symplectic.spForm_isAlt (m := m) (K := K))
       (CFSG.ClassicalGroups.Symplectic.spForm_nondegenerate (m := m) (K := K)) hu]
-    exact CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hQS hQn hQp
+    exact ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hQS hQn hQp
   have hcard := Subgroup.card_le_of_le hQL
   rw [pointSp_card_Lsp hu] at hcard
   exact hcard

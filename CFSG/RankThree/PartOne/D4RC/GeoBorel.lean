@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.Dichotomy
 public import CFSG.LieType.HighestRoot.GenModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,10 +22,6 @@ noncomputable abbrev lineN (σ : K →+* K) : Subgroup (twistedGroup σ) :=
 noncomputable abbrev lineB (σ : K →+* K) : Subgroup (twistedGroup σ) :=
   Xh σ ⊔ twistedRootGroup σ (rt 0)
 
-theorem rcg_conjSub_sup {G : Type*} [Group G] (A B : Subgroup G) (g : G) :
-    conjSub (A ⊔ B) g = conjSub A g ⊔ conjSub B g :=
-  Subgroup.map_sup _ _ _
-
 theorem rcg_commuting_self {t : ℕ} (ht : t < 12) :
     Commuting (twistedRootGroup σ (rt t)) (twistedRootGroup σ (rt t)) := fun _ ha _ hb =>
   Subtype.ext_iff.2 (commute_of_mem_twistedRootSubgroupD4 σ (isRoot_rt ht)
@@ -35,7 +32,7 @@ theorem rcg_Uhat_conj_lineN [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {u : t
     u * g * u⁻¹ ∈ lineN σ := by
   have hc : ∀ a ∈ Xh σ, ∀ b ∈ twistedRootGroup σ (rt 3), Commute a b :=
     fun a ha b hb => rcg_commuting_pos hσ (t := 3) (Or.inr rfl) a ha b hb
-  obtain ⟨a, ha, b, hb, rfl⟩ := rcg_exists_mul_of_mem_sup hc hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hc hg
   obtain ⟨c, hc0, -, -, hcu⟩ := exists_ordT hσ hu
   obtain ⟨d, hdσ, hbd⟩ := (rcg_mem_XNg hσ b).1 hb
   have hw : σ (c 0 * d) = c 0 * d := by rw [map_mul, hc0, hdσ]
@@ -67,7 +64,7 @@ theorem rcg_borel_le_normalizer_lineN [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) =
   intro t ht
   have h7 := conjSub_of_mem_normalizer (Tt_normalizes σ (isRoot_rt (by norm_num : 7 < 12)) ht)
   have h3 := conjSub_of_mem_normalizer (Tt_normalizes σ (isRoot_rt (by norm_num : 3 < 12)) ht)
-  exact conjSub_eq_self_iff.1 (by rw [rcg_conjSub_sup, h7, h3])
+  exact conjSub_eq_self_iff.1 (by rw [rcc_conjSub_sup, h7, h3])
 
 theorem rcg_conj_nHat_lines [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
     conjSub (Xh σ) (nHat σ (ng 1)) = Xh σ ∧
@@ -78,8 +75,8 @@ theorem rcg_conj_nHat_lines [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) :
   have h3 := rcg_conj_nHat hσ (ng 1) (by norm_num) r13
   have h0 := rcg_conj_nHat hσ (ng 1) (by norm_num) r10
   refine ⟨hE, ?_, ?_⟩
-  · rw [rcg_conjSub_sup, hE, h3]
-  · rw [rcg_conjSub_sup, hE, h0]
+  · rw [rcc_conjSub_sup, hE, h3]
+  · rw [rcc_conjSub_sup, hE, h0]
 
 theorem rcg_lineN_ne_lineB [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) : lineN σ ≠ lineB σ := by
   intro h
@@ -126,13 +123,6 @@ theorem rcg_stab_le_borel [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {g : twi
       rw [h5]
       exact conjSub_of_mem_normalizer (Subgroup.inv_mem _ (rcg_borel_le_normalizer_lineN hσ hb))
     exact rcg_lineN_ne_lineB hσ ((rcg_conj_nHat_lines hσ).2.1.symm.trans e3).symm
-
-theorem rcg_units_pow_card {F : Type} [Field F] [Finite F] (u : Fˣ) :
-    u ^ (Nat.card F - 1) = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Nat.card_eq_fintype_card, Units.val_one]
-  exact FiniteField.pow_card_sub_one_eq_one _ u.ne_zero
 
 theorem rcg_torus_pow_eq_one {m : ℕ} (hm : ∀ u : Kˣ, u ^ m = 1) {z : adjointGroup d4 K}
     (hz : z ∈ ⨆ a : Fin d4.rank, CFSG.LieType.Steinberg.Adjoint.torus (τ := d4) K a) :

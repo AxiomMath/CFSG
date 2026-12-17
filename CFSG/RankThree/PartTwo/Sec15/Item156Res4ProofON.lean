@@ -42,15 +42,10 @@ theorem oRes3_le_of_forall' {J N : Subgroup G}
   exact h x x.2 k (by simpa using congrArg Subtype.val hk)
 
 omit [Finite G] in
-theorem mem_oRes3_of_pow' {J : Subgroup G} {y : G} (hy : y ∈ J) {k : ℕ} (hk : y ^ 3 ^ k = 1) :
-    y ∈ oPrimeResidualOf 3 J :=
-  ⟨⟨y, hy⟩, Subgroup.subset_closure ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
-
-omit [Finite G] in
 theorem oRes3_idem' (J : Subgroup G) :
     oPrimeResidualOf 3 (oPrimeResidualOf 3 J) = oPrimeResidualOf 3 J :=
   le_antisymm (Subgroup.map_subtype_le _) (oRes3_le_of_forall' fun _ hy _ hk =>
-    mem_oRes3_of_pow' (mem_oRes3_of_pow' hy hk) hk)
+    Proof1515Res.mem_oRes3_of_pow (Proof1515Res.mem_oRes3_of_pow hy hk) hk)
 
 omit [Finite G] in
 theorem le_normalizer_oRes3' {H J : Subgroup G} (hHJ : H ≤ Subgroup.normalizer (J : Set G)) :
@@ -61,7 +56,7 @@ theorem le_normalizer_oRes3' {H J : Subgroup G} (hHJ : H ≤ Subgroup.normalizer
         (oPrimeResidualOf 3 J).comap (MulAut.conj g).toMonoidHom := by
       refine oRes3_le_of_forall' fun y hy k hk => ?_
       rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      refine mem_oRes3_of_pow' ((Subgroup.mem_normalizer_iff.mp (hHJ hg) y).mp hy) (k := k) ?_
+      refine Proof1515Res.mem_oRes3_of_pow ((Subgroup.mem_normalizer_iff.mp (hHJ hg) y).mp hy) (k := k) ?_
       rw [conj_pow, hk, mul_one, mul_inv_cancel]
     intro y hy
     have := hle hy
@@ -82,7 +77,7 @@ theorem mem_map_oRes3 {Y J : Subgroup G} (hJY : J ≤ Y) {y : G} (hyJ : y ∈ J)
     exact hf
   obtain ⟨e, r, hr3, hor⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos y).ne' 3 (by norm_num)
   have hyr : (y ^ r) ^ 3 ^ e = 1 := by rw [← pow_mul, mul_comm, ← hor, pow_orderOf_eq_one]
-  have hyrK : y ^ r ∈ oPrimeResidualOf 3 J := mem_oRes3_of_pow' (pow_mem hyJ r) hyr
+  have hyrK : y ^ r ∈ oPrimeResidualOf 3 J := Proof1515Res.mem_oRes3_of_pow (pow_mem hyJ r) hyr
   by_cases hf0 : f = 0
   · subst hf0
     rw [pow_zero, pow_one] at hπf
@@ -150,21 +145,6 @@ theorem exists_lift_centralizer {Y : Subgroup G} {c : G} (hcY : c ∈ Y) (hc3 : 
   have h2 : (c : G) * y' * c⁻¹ = y' := congrArg Subtype.val h1
   calc (y' : G) * c = c * y' * c⁻¹ * c := by rw [h2]
     _ = c * y' := by group
-
-theorem isQuasisimple_of_isTripleCover_a6 {T : Type*} [Group T] (hperf : Group.IsPerfect T)
-    (hT : Sec4.IsTripleCover T (alternatingGroup (Fin 6))) : IsQuasisimple T := by
-  obtain ⟨-, ⟨e⟩⟩ := hT
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  refine ⟨hperf, e.isSimpleGroup, e.symm ⟨KFacts.K412.fOne, ?_⟩,
-    e.symm ⟨Native.ONTriple.sK1, ?_⟩, ?_⟩
-  · exact KFacts.K412.eSix_le_alternatingGroup KFacts.K412.fOne_mem_eSix
-  · rw [Equiv.Perm.mem_alternatingGroup]
-    decide +kernel
-  · intro h
-    have h1 := congrArg e h
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h1
-    have h2 := congrArg Subtype.val h1
-    exact absurd h2 (by decide +kernel)
 
 omit [Finite G] in
 theorem le_normalizer_preimage {A Y : Subgroup G} (hAY : A ≤ Y)
@@ -307,7 +287,7 @@ theorem step156ONK_of
   have hmemQ : ∀ R : Subgroup G, R ≤ K → ¬ 3 ∣ Nat.card R →
       A ≤ Subgroup.normalizer (R : Set G) → R ∈ scriptQ A (lB A) := fun R hRK hR3 hAR =>
     Sec16.mem_scriptQ_of_concl142 h142 hcΩ
-      ⟨(hRK.trans hKc).trans (centralizer_singleton_le_normalizer_zpowers c),
+      ⟨(hRK.trans hKc).trans (ggCentralizer_le_normalizer_zpowers c),
         (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   have hnot3 : ∀ R : Subgroup G, IsPGroup 2 R → ¬ 3 ∣ Nat.card R := by
     intro R hR h3
@@ -387,7 +367,7 @@ theorem step156ONK_of
       obtain ⟨k, hk⟩ := hO2 ⟨_, hxO⟩
       exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
     · have hKb' : Sec4.IsTripleCover ↥f.range (alternatingGroup (Fin 6)) :=
-        Proof1515.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hTC
+        KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hTC
       have hn : ((CFSG.pCore 2 ↥K).map f.rangeRestrict).Normal :=
         Subgroup.Normal.map inferInstance _ f.rangeRestrict_surjective
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥K).map f.rangeRestrict) :=
@@ -404,11 +384,11 @@ theorem step156ONK_of
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       ((QuotientGroup.quotientKerEquivRange f).trans (MulEquiv.subgroupCongr hrange))
   have hKq : IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv eK.symm (isQuasisimple_of_isTripleCover_a6 hperf hTC)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv eK.symm (Proof15Res8Diag.isQuasisimple_tripleCover hperf hTC)
   have hK4 : K ∈ scriptY4 A (lB A) :=
     ⟨⟨fun htop => hY4.1.1 (top_le_iff.mp (htop ▸ hKY)), hAK⟩, (oRes3_idem' J).symm, hKD, hKq⟩
   exact ⟨c, K, hcΩ, hK4, le_inf hKY hKc,
-    Proof1515.isTripleCover_congr (MulEquiv.subgroupCongr hKmap.symm) hTC⟩
+    KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hKmap.symm) hTC⟩
 
 theorem step156ONKR_of
     (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8) : Step156ONKR :=

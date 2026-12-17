@@ -14,6 +14,9 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Red
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Weak
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSplit
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -194,9 +197,9 @@ theorem exists_swap : ∃ τ ∈ A ⊓ B, ∃ t' ∈ A ⊓ B, τ * cr.k = cr.k *
   have hle : A ⊓ B ≤ conjSub cr.k (A ⊓ B) := fun τ hτ => by
     rw [mem_conjSub]; exact hconj τ hτ
   have heq : A ⊓ B = conjSub cr.k (A ⊓ B) :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
   have hkN : cr.k ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) :=
-    mem_normalizer_of_conjSub_eq heq.symm
+    SBc13.mem_normalizer_of_conjSub_eq_self heq.symm
   have hAN : A ≤ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) := by
     intro a ha
     rcases coset_decomp h.gold.relIndex_left cr.mem_A cr.not_mem_T cr.sq_not_mem_T ha with
@@ -218,7 +221,7 @@ theorem c₂₃_mem_conjSub_kk (hU : Nat.card (conjClosure V B) = 16) :
   have h1 : conjSub (cr.k * cr.k) (conjClosure V B) =
       conjSub τ (conjSub cr.k (conjClosure V B)) := by
     have e1 : conjSub t' (conjClosure V B) = conjClosure V B :=
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V B ht'.2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V B ht'.2)
     calc conjSub (cr.k * cr.k) (conjClosure V B)
         = conjSub (cr.k * cr.k) (conjSub t' (conjClosure V B)) := by rw [e1]
       _ = conjSub (cr.k * cr.k * t') (conjClosure V B) := (conjSub_mul _ _ _).symm
@@ -322,7 +325,7 @@ theorem a_conj_c₂₃_mem (cr : Crit A B z V) (g : Gens A B z V) (h : GoldHyp3 
     have := Subgroup.relIndex_mul_card V (coreIn (conjClosure V B) A)
     rw [inf_eq_left.mpr hVI, cr.card_core g h hU, h.natural.card_eq] at this
     omega
-  exact mul_inv_mem_of_relIndex_two hrel hxI hcI hxV hcV
+  exact mul_inv_mem_of_relIndex_eq_two hrel hxI hcI hxV hcV
 
 end Crit
 
@@ -337,7 +340,7 @@ theorem q_conj_c₂₃ (cr : Crit A B z V) (g : Gens A B z V) (h : GoldHyp3 A B 
   · exfalso
     apply h.natural.not_normalizes
     intro a ha
-    apply mem_normalizer_zpowers_of_mul_comm
+    apply normalizer_zpowers_of_commute
     have hcU : g.c₂₃ ∈ conjClosure V B := g.c₂₃_mem_U
     have hzc : z * g.c₂₃ = g.c₂₃ * z := h.U_comm h.z_mem_U hcU
     have hq' : a * q * a⁻¹ ∈ pCoreOf 2 A :=
@@ -381,7 +384,7 @@ theorem q_conj_c₂₃ (cr : Crit A B z V) (g : Gens A B z V) (h : GoldHyp3 A B 
         calc a * z * a⁻¹ = g.c₂₃⁻¹ * (g.c₂₃ * (a * z * a⁻¹)) := by group
           _ = g.c₂₃⁻¹ * (z * g.c₂₃) := by rw [e3]
           _ = z := by rw [← mul_assoc, hcz]
-      exact mul_eq_of_conj_eq h3
+      exact CFSG.commute_of_conj_eq h3
 
 end Crit
 

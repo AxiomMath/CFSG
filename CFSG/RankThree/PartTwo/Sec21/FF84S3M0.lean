@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S3P
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3A2
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3T0
 public import CFSG.RankThree.GF2n.Tim81.Sec4.ListBridges
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,11 +40,6 @@ theorem M0_toL_apply (hZ : Subgroup.center L = ⊥)
     (e' : ↥L ⧸ Subgroup.center ↥L ≃* alternatingGroup (Fin 8)) (x : ↥L) :
     M0_toL hZ e' x = e' (QuotientGroup.mk x) := by
   simp [M0_toL, M0_quotIso_symm_apply]
-
-theorem M0_conjNormal_val (σ : Equiv.Perm (Fin 8)) (h : alternatingGroup (Fin 8)) :
-    ((MulAut.conjNormal σ h : alternatingGroup (Fin 8)) : Equiv.Perm (Fin 8)) =
-      σ * (h : Equiv.Perm (Fin 8)) * σ⁻¹ := by
-  simp [MulAut.conjNormal_apply]
 
 omit [Finite G] in
 theorem M0_orderOf3 (f : ↥L ≃* alternatingGroup (Fin 8)) {y : ↥L} (h3 : y ^ 3 = 1) (h1 : y ≠ 1) :
@@ -125,7 +121,7 @@ theorem M0_quot (h : FF84Sec3 b L B b₁ b₂) (hZ : Subgroup.center L = ⊥) :
         ((e' (QuotientGroup.mk y) : alternatingGroup (Fin 8)) : P8) = m₂ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨e₀⟩ :=
-    CFSG.RankThree.GF2n.Tim81.nonempty_mulEquiv_alternating_eight_of_psl4_model h.hyp.model
+    Quasithin.He4.nonempty_mulEquiv_alt8 h.hyp.model
   obtain ⟨e⟩ : Nonempty (↥L ≃* alternatingGroup (Fin 8)) := ⟨M0_toL hZ e₀⟩
   have hb₁L : b₁ ∈ L := (Subgroup.mem_inf.1 h.hb₁).2
   have hb₂L : b₂ ∈ L := (Subgroup.mem_inf.1 h.hb₂).2

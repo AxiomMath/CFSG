@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TB3W
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -41,7 +42,7 @@ theorem sup_invariant (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) {p :
   set W := oc (centralizer ({e.s₁} : Set G)) with hW
   intro g hg u hu
   have hgX := F_le_centralizer e f hg
-  obtain ⟨c, hc, v, hv, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := V)
+  obtain ⟨c, hc, v, hv, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := V)
     (fun a ha b hb => zpowers_comm_of_mem_centralizer (oc_le _ (hVW hb)) ha) hu
   have hKW : V.map (MulAut.conj g).toMonoidHom ≤ W := by
     rintro _ ⟨x, hx, rfl⟩
@@ -60,7 +61,7 @@ theorem sup_invariant (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) {p :
       _ = c * ((w * v' * w⁻¹ * v'⁻¹) * v') := by rw [hgc, hgv]
       _ = (c * (w * v' * w⁻¹ * v'⁻¹)) * v' := by group
   rw [heq]
-  exact mul_mem (mem_sup_left (mul_mem hc hcomm)) (mem_sup_right hv')
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem hc hcomm)) (Subgroup.mem_sup_right hv')
 
 theorem U_le_P (hz : orderOf z = 2) (e : Elts G z) (f : FPart10 z e) {U : Subgroup G}
     (hUW : U ≤ oc (centralizer ({e.s₁} : Set G)))

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Basic
 public import CFSG.Quasithin.H13.L32NSp4Over
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -54,10 +55,10 @@ private theorem l2u3_card_l2 {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
 private theorem l2u3_card_u3 {X : Type} [Group X] {n : ℕ} (heven : Even n)
     (h : IsU3 X n) :
     Nat.card X = (2 ^ n - 1) * ((2 ^ n) ^ 3 * (2 ^ n + 1) * ((2 ^ n) ^ 3 + 1)) := by
-  have hc := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
+  have hc := GH74.Generic.S1.kl5_card_mul_gcd_psu_three
     (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)
   have hg : Nat.gcd 3 (2 ^ n + 1) = 1 := by
-    have := CFSG.two_pow_mod_three_of_even heven
+    have := two_pow_mod_three_even heven
     rw [Nat.gcd_rec, show (2 ^ n + 1) % 3 = 2 by omega]
     norm_num
   rw [hg, mul_one] at hc

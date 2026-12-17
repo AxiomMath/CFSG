@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
 public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.Quasithin.Vol2.Ch11SecHInputs
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,9 +67,9 @@ theorem inf_centralizer_eq_bot [Finite G] {T X Y : Subgroup G} (hT2 : IsPGroup 2
     · have hc := SecF.C10P4F.commutator_eq_bot_of_mem_cComp (hYc h hh) (hYc s hs) (hYs' h)
         (hYs' s) (isQuasisimple_map_equiv hYq (MulAut.conj h)) heq
       have hrY : h * r * h⁻¹ ∈ Y.map (MulAut.conj h).toMonoidHom :=
-        ⟨r, C1.blockQ_le Y hr.1, by simp [MulAut.conj_apply]⟩
+        ⟨r, Setup.Campbell.blockQ_le_self Y hr.1, by simp [MulAut.conj_apply]⟩
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc hrY
-  obtain ⟨v, hv, hv1, hvT⟩ := SecA.exists_ne_one_mem_centralizer hT2 hR'T hTR' hR'1
+  obtain ⟨v, hv, hv1, hvT⟩ := exists_ne_one_mem_centralizer hT2 hR'T hTR' hR'1
   set C := R' ⊓ Subgroup.centralizer (T : Set G) with hC
   have hC2 : IsPGroup 2 C := hT2.to_le (inf_le_left.trans hR'T)
   obtain ⟨k, hk⟩ := hC2.exists_card_eq
@@ -95,20 +99,6 @@ section Steps
 
 variable {X V : Subgroup G} {F : Type} [Field F] {n : ℕ}
 
-theorem card_blockQ (X : Subgroup G) : Nat.card (blockQ X) = Nat.card (CFSG.pCore 2 ↥X) := by
-  rw [blockQ, pCoreOf]
-  exact Subgroup.card_map_of_injective X.subtype_injective
-
-theorem card_eq_card_map_mul' {A B : Type*} [Group A] [Group B] (f : A →* B) {H : Subgroup A}
-    (hH : f.ker ≤ H) : Nat.card H = Nat.card (H.map f) * Nat.card f.ker := by
-  set g := f.comp H.subtype with hg
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hg, MonoidHom.range_comp,
-    Subgroup.range_subtype] at h1
-  have h2 : (f.comp H.subtype).ker = f.ker.subgroupOf H := rfl
-  rw [h2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv] at h1
-  exact h1
-
 theorem blockQ_eq_or [Finite G] [Fintype F] (hAS : Ch11.SecH.AS_I_1_3_L2) (hn : 2 ≤ n)
     (hF : Fintype.card F = 2 ^ n) (hperf : ⁅X, X⁆ = X)
     (α : ↥X →* Matrix.SpecialLinearGroup (Fin 2) F) (hαs : Function.Surjective α)
@@ -117,7 +107,7 @@ theorem blockQ_eq_or [Finite G] [Fintype F] (hAS : Ch11.SecH.AS_I_1_3_L2) (hn : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUQ : blockU X ≤ blockQ X :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (C1.le_normalizer_blockQ X)
-  have hUX : blockU X ≤ X := hUQ.trans (C1.blockQ_le X)
+  have hUX : blockU X ≤ X := hUQ.trans (Setup.Campbell.blockQ_le_self X)
   set N := (blockU X).subgroupOf X with hN
   have hNn : N.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUX).mpr (C1.le_normalizer_blockU X)
@@ -152,13 +142,13 @@ theorem blockQ_eq_or [Finite G] [Fintype F] (hAS : Ch11.SecH.AS_I_1_3_L2) (hn : 
       have : QuotientGroup.mk' N q ∈ Zq := ⟨q, hq, rfl⟩
       rwa [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
     refine le_antisymm (fun x hx => ?_) hUQ
-    exact hQN ((mem_blockQ_iff ⟨x, C1.blockQ_le X hx⟩).mp hx)
+    exact hQN ((mem_blockQ_iff ⟨x, Setup.Campbell.blockQ_le_self X hx⟩).mp hx)
   · right
     refine ⟨h2, ?_⟩
     have hker : (QuotientGroup.mk' N).ker ≤ Q := by rw [QuotientGroup.ker_mk']; exact hNQ
-    have h1 := card_eq_card_map_mul' (QuotientGroup.mk' N) hker
+    have h1 := card_eq_card_map_mul_card_ker_of_ker_le (QuotientGroup.mk' N) hker
     rw [← hZq, hcard, QuotientGroup.ker_mk'] at h1
-    rw [card_blockQ, h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUX).toEquiv]
+    rw [A5.G3.card_blockQ_eq, h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUX).toEquiv]
 
 theorem commutator_eq_inf [CharP F 2] (α : ↥X →* Matrix.SpecialLinearGroup (Fin 2) F)
     (hαk : α.ker = CFSG.pCore 2 ↥X) (h : NatData X V n) (hQV : blockQ X = V) {b : G}
@@ -166,7 +156,7 @@ theorem commutator_eq_inf [CharP F 2] (α : ↥X →* Matrix.SpecialLinearGroup 
     [Finite G] {S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSX : S ≤ Subgroup.normalizer (X : Set G)) (hbS : b ∈ Subgroup.normalizer (S : Set G)) :
     ⁅S, Subgroup.zpowers b⁆ = S ⊓ X := by
-  refine le_antisymm (le_inf (commutator_zpowers_le hbS) ?_) ?_
+  refine le_antisymm (le_inf (commutator_zpowers_le_self hbS) ?_) ?_
   · exact (Subgroup.commutator_mono le_rfl (Subgroup.zpowers_le.mpr hb)).trans
       (Subgroup.le_normalizer_iff_commutator_le_right.mp hSX)
   · refine le_commutator_of_fix inf_le_left

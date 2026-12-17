@@ -68,13 +68,6 @@ open scoped commutatorElement
         (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)) c)⁻¹ =
           u * v * u⁻¹
 
-theorem liftInnerOnPerfectComponent {H C : Type*} [Group H] [Group C] {Φ : H →* C}
-    (hker : Φ.ker ≤ Subgroup.center H) {Q : Subgroup H} {F : Subgroup C}
-    (hQ : ⁅Q, Q⁆ = Q) (hQF : Q.map Φ = F) (τ : H →* H) {x : C} (hx : x ∈ F)
-    (h : ∀ y ∈ Q, Φ (τ y) = x * Φ y * x⁻¹) :
-    ∃ x' ∈ Q, ∀ y ∈ Q, τ y = x' * y * x'⁻¹ :=
-  CFSG.RankThree.PartOne.S15K.exists_inner_of_map_eq_conj hker hQ hQF τ hx h
-
 end CFSG.StandardType.S2MathAs51600Contracts
 
 end

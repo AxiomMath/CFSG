@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,47 +37,20 @@ theorem exists_comp_comm_ne {X : Subgroup A} (h : ⁅layer A, X⁆ ≠ ⊥) :
   refine h (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (sSup_le fun J hJ => ?_))
   refine Subgroup.commutator_eq_bot_iff_le_centralizer.mp (not_not.mp fun hne => hcon ⟨J, hJ, hne⟩)
 
-theorem isComponent_conj {J : Subgroup A} (hJ : IsComponent J) (g : A) :
-    IsComponent (J.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hJ
-
-private theorem mem_map_conj_iff {K : Subgroup A} {g a : A} :
-    a ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * a * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-private theorem map_conj_map_conj (K : Subgroup A) (g h : A) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  ext a
-  rw [mem_map_conj_iff, mem_map_conj_iff, mem_map_conj_iff]
-  have : (g * h)⁻¹ * a * (g * h) = h⁻¹ * (g⁻¹ * a * g) * h := by group
-  rw [this]
-
-private theorem mem_normalizer_of_map_conj_eq {K : Subgroup A} {g : A}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  have h1 := Subgroup.ext_iff.mp h (g * a * g⁻¹)
-  rw [mem_map_conj_iff] at h1
-  have : g⁻¹ * (g * a * g⁻¹) * g = a := by group
-  rw [this] at h1
-  exact h1
-
 theorem X_le_normalizer_comp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgroup A} (hXp : IsPGroup p ↥X)
     (hJ : IsComponent J)
     (h3 : ∀ J₁ J₂ J₃ : Subgroup A, IsComponent J₁ → IsComponent J₂ → IsComponent J₃ → J₁ ≠ J₂ → J₁ ≠ J₃ →
       J₂ ≠ J₃ → False) : X ≤ normalizer (J : Set A) := by
   intro x hx
   have hsq : x * x ∈ normalizer (J : Set A) := by
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [← map_conj_map_conj]
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     by_cases h1 : J.map (MulAut.conj x).toMonoidHom = J
     · rw [h1, h1]
     · by_contra h2
       refine h3 J (J.map (MulAut.conj x).toMonoidHom)
         ((J.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom) hJ
-        (isComponent_conj hJ x) (isComponent_conj (isComponent_conj hJ x) x) (Ne.symm h1)
+        (RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ x) (RankThree.PartTwo.Sec4.dmr_conj_isComponent (RankThree.PartTwo.Sec4.dmr_conj_isComponent hJ x) x) (Ne.symm h1)
         (Ne.symm h2) fun h => h1 ?_
       exact Subgroup.map_injective (MulAut.conj x).injective h.symm
   obtain ⟨k, hk⟩ := hXp ⟨x, hx⟩

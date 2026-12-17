@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +26,7 @@ theorem OoOf_smul (g : ↥(H ⊔ M)) (v : Geo H M) : OoOf (g • v) = conjSub (g
 omit [Finite G] in
 theorem aZ_smul (g : ↥(H ⊔ M)) (i j : Geo H M) : aZ (g • i) (g • j) = aZ i j := by
   unfold aZ
-  rw [Zv_smul, Qv_smul, ← conjSub_inf, relIndex_conjSub]
+  rw [Zv_smul, Qv_smul, ← conjSub_inf, S152Fin.relIndex_conjSub]
 
 namespace ConfR
 
@@ -89,8 +91,8 @@ theorem commute_of_index_two {A B X X' Y Y' : Subgroup G}
   have hAs := key hX hX' hXi hX'i hXX
   have hBs := key hY hY' hYi hY'i hYY
   intro a ha b hb
-  obtain ⟨x, hx, x', hx', rfl⟩ := mem_sup_of_commute (fun u hu v hv => hA u (hX hu) v (hX' hv)) (hAs ha)
-  obtain ⟨y, hy, y', hy', rfl⟩ := mem_sup_of_commute (fun u hu v hv => hB u (hY hu) v (hY' hv)) (hBs hb)
+  obtain ⟨x, hx, x', hx', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu v hv => hA u (hX hu) v (hX' hv)) (hAs ha)
+  obtain ⟨y, hy, y', hy', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu v hv => hB u (hY hu) v (hY' hv)) (hBs hb)
   have hxA := hX hx
   have hx'A := hX' hx'
   have hyB := hY hy

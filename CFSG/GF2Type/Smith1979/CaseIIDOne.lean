@@ -96,7 +96,7 @@ theorem not_layer_le_subgroupOf_Rder (hCE : S4.CentralExtInput.{0})
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe
         (inf_le_left.trans hRM : Rder S g t ⊓ Nbar S g t ≤ S.Mbar)).toEquiv]
     exact h10
-  rcases Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (((Rder S g t ⊓ Nbar S g t).subgroupOf S.Mbar).subgroupOf (timmesfeldLayer S.Mbar))
     with hle | htop
   · have h8d := (Subgroup.card_dvd_of_le hle).trans (Case25.card_center_layer_dvd hodd)

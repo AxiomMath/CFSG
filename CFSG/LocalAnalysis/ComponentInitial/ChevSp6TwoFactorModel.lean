@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorSym
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -40,7 +45,7 @@ theorem swapPow12_s : swapPow12 (Multiplicative.ofAdd 1) = swap12 := rfl
 
 theorem swapPow12_mul (ε ε' : Multiplicative (ZMod 2)) :
     swapPow12 (ε * ε') = swapPow12 ε * swapPow12 ε' := by
-  rcases mult_two_cases ε with rfl | rfl <;> rcases mult_two_cases ε' with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl <;> rcases zmodTwo_cases ε' with rfl | rfl
   · rfl
   · simp [swapPow12_one]
   · simp [swapPow12_one]
@@ -49,7 +54,7 @@ theorem swapPow12_mul (ε ε' : Multiplicative (ZMod 2)) :
 
 theorem swapPow12_mul_repK12 (ε : Multiplicative (ZMod 2)) (k : K) :
     swapPow12 ε * repK12 k = repK12 (swapAct ε k) * swapPow12 ε := by
-  rcases mult_two_cases ε with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl
   · rw [swapPow12_one, one_mul, mul_one]
     rfl
   · rw [swapPow12_s, swap12_mul_repK12]
@@ -235,7 +240,7 @@ theorem card_fixSet_mul_card_le_sixtyFour {P : Subgroup S}
     rw [card_bot, mul_one]
     calc Nat.card (FixSet ⊥) ≤ Nat.card Sym3 :=
           Nat.card_le_card_of_injective (fun X => X.1) fun X Y h => Subtype.ext h
-      _ = 64 := card_symThree
+      _ = 64 := SymThreeCosetData.card_sym
   · exact (card_fixSet_mul_card_le hcomm hsq hP).trans (by norm_num)
 
 theorem card_fix12_sE : Nat.card (Fix12 {sE}) ≤ 64 := by
@@ -248,7 +253,7 @@ theorem card_fix12_sE : Nat.card (Fix12 {sE}) ≤ 64 := by
       calc x.1.2 = x.1.1 := congrArg Prod.fst hx
         _ = y.1.1 := hxy
         _ = y.1.2 := (congrArg Prod.fst hy).symm
-  exact h.trans card_symThree.le
+  exact h.trans SymThreeCosetData.card_sym.le
 
 theorem card_fix12_mul_card_lt (B : Subgroup Ehat) (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
     (hsq : ∀ x ∈ B, x * x = 1) (hB : B ≠ ⊥) : Nat.card (Fix12 B) * Nat.card B < 4096 := by
@@ -366,7 +371,7 @@ theorem card_fix12_mul_card_lt (B : Subgroup Ehat) (hcomm : ∀ x ∈ B, ∀ y �
         _ = SemidirectProduct.inl ((x.left.1, x.left.1) : K) :=
           congrArg _ (Prod.ext rfl (congrArg Prod.snd h2).symm)
     set f := (SemidirectProduct.rightHom : Ehat →* Multiplicative (ZMod 2)).domRestrict B''
-    have hrange : Nat.card f.range ≤ 2 := (Subgroup.card_le_card_group _).trans card_mult_two.le
+    have hrange : Nat.card f.range ≤ 2 := (Subgroup.card_le_card_group _).trans card_multiplicative_zmod_two.le
     have hcardker := Subgroup.card_ker_mul_card_range f
     let g₀ : f.ker →* S :=
       { toFun := fun x => (x : B'').1.left.1

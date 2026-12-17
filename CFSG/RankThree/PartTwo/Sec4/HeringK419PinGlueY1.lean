@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -54,12 +55,6 @@ theorem NumList46.f4t {M : ℕ} (h : ∃ f : ℕ, 1 ≤ f ∧ M = ordTwistedF4 (
 
 theorem NumList46.explicit {M : ℕ} (h : ∃ D ∈ ExplicitD, M ∣ D) : NumList46 M :=
   Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))))
-
-theorem five_le_of_prime_gt_three {p : ℕ} (hp : p.Prime) (h : 3 < p) : 5 ≤ p := by
-  by_contra hc
-  have : p = 4 := by omega
-  subst this
-  exact absurd hp (by norm_num)
 
 theorem num_c1 {X : Type} [Group X]
     (h : ∃ (p e : ℕ) (_ : Fact p.Prime), p ≠ 2 ∧ 1 ≤ e ∧
@@ -111,7 +106,7 @@ theorem num_c2 {X : Type} [Group X]
       (IsSLThreeEpsAt X (p ^ e) ∨ Nonempty (X ≃* projSL 3 (GaloisField p e)) ∨
         Nonempty (X ≃* projSU 3 p e))) : NumList46 (Nat.card X) := by
   obtain ⟨p, e, hfact, hp3, he1, he2, h⟩ := h
-  have hc : p = 2 ∨ (5 ≤ p ∧ e ≤ 2) := Or.inr ⟨five_le_of_prime_gt_three hfact.out hp3, he2⟩
+  have hc : p = 2 ∨ (5 ≤ p ∧ e ≤ 2) := Or.inr ⟨five_le_of_prime hfact.out hp3, he2⟩
   rcases h with h | h | h
   · exact num_sl3eps hfact.out he1 hc h
   · obtain ⟨φ⟩ := h
@@ -128,7 +123,7 @@ theorem num_c3 {X : Type} [Group X]
     NumList46 (Nat.card X) := by
   obtain ⟨p, hfact, hp3, h⟩ := h
   have hp : p.Prime := hfact.out
-  have hp5 : 5 ≤ p := five_le_of_prime_gt_three hp hp3
+  have hp5 : 5 ≤ p := five_le_of_prime hp hp3
   have hK : Nat.card (GaloisField p 1) = p ^ 1 := GaloisField.card p 1 one_ne_zero
   have hodd : Odd (p ^ 1) := by
     rw [pow_one]; exact hp.odd_of_ne_two (by omega)

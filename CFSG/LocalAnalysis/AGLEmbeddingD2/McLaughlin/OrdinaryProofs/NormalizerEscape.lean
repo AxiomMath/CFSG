@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Pair
 import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,40 +11,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin
 open CFSG.QuasithinUnique CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem normEsc_exists_mem_normalizer_of_two_group [Finite G] {W T : Subgroup G}
-    (hW : IsPGroup 2 W) (hTW : T ≤ W) (hne : T ≠ W) :
-    ∃ w ∈ W, w ∈ Subgroup.normalizer (T : Set G) ∧ w ∉ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent W := hW.isNilpotent
-  have hNC : NormalizerCondition W := Group.normalizerCondition_of_isNilpotent
-  set T' : Subgroup W := T.subgroupOf W with hT'def
-  have hT'top : T' < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hne
-    have hWT : W ≤ T := Subgroup.subgroupOf_eq_top.mp h
-    exact le_antisymm hTW hWT
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt (hNC T' hT'top)
-  refine ⟨(x : G), x.2, ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have hmem := (Subgroup.mem_normalizer_iff.mp hxN ⟨h, hTW hh⟩).mp
-        (Subgroup.mem_subgroupOf.mpr hh)
-      exact Subgroup.mem_subgroupOf.mp hmem
-    · intro hh
-      have h1 : (x : G) * h * (x : G)⁻¹ ∈ W := hTW hh
-      have hhW : h ∈ W := by
-        have : h = (x : G)⁻¹ * ((x : G) * h * (x : G)⁻¹) * (x : G) := by group
-        rw [this]
-        exact W.mul_mem (W.mul_mem (W.inv_mem x.2) h1) x.2
-      exact Subgroup.mem_subgroupOf.mp
-        ((Subgroup.mem_normalizer_iff.mp hxN ⟨h, hhW⟩).mpr
-          (Subgroup.mem_subgroupOf.mpr hh))
-  · intro h
-    exact hxT (Subgroup.mem_subgroupOf.mpr h)
 
 theorem normEsc_exists_two_group_strict {H T : Subgroup G} [Finite G] (hTH : T ≤ H)
     (hT2 : IsPGroup 2 T) (hn : ¬ IsSylowTwoOf T H) :
@@ -108,7 +75,7 @@ theorem exists_mem_normalizer_not_mem_of_not_isSylowTwoOf [Finite G] {H M T : Su
   obtain ⟨hTLM, hT2, hodd⟩ := hT
   have hTH : T ≤ H := hTLM.trans inf_le_left
   obtain ⟨W, hTW, hWH, hW2, hne⟩ := normEsc_exists_two_group_strict hTH hT2 hn
-  obtain ⟨w, hwW, hwN, hwT⟩ := normEsc_exists_mem_normalizer_of_two_group hW2 hTW hne
+  obtain ⟨w, hwW, hwN, hwT⟩ := exists_mem_normalizer_not_mem_of_pGroup hW2 hTW hne
   refine ⟨w, hWH hwW, hwN, ?_⟩
   intro hwM
   apply hwT
@@ -119,7 +86,7 @@ theorem exists_mem_normalizer_not_mem_of_not_isSylowTwoOf [Finite G] {H M T : Su
     hW2.of_injective (Subgroup.inclusion hKW) (Subgroup.inclusion_injective hKW)
   have hKT : T ⊔ Subgroup.zpowers w ≤ T :=
     normEsc_le_of_not_two_dvd_relIndex le_sup_left hKL hK2 hodd
-  exact hKT (IsConcreteLE.le_iff.mp (le_sup_right : Subgroup.zpowers w ≤ T ⊔ Subgroup.zpowers w)
+  exact hKT (IsMemLE.le_iff_mem_imp_mem.mp (le_sup_right : Subgroup.zpowers w ≤ T ⊔ Subgroup.zpowers w)
     (Subgroup.mem_zpowers w))
 
 open CFSG.AGLEmbeddingD2 in
@@ -145,7 +112,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.exists_twoGroup_of_evenIndex {G : Typ
   have hPM : pCoreOf 2 M ≤ M := pCoreOf_le 2 M
   have hP2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hPH : pCoreOf 2 M ≤ H := hpr.twoCore_M_le.trans (pCoreOf_le 2 H)
-  obtain ⟨T, hT, hPT⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_inf hPH hPM) hP2
+  obtain ⟨T, hT, hPT⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (le_inf hPH hPM) hP2
   have hnot : ¬ IsSylowTwoOf T H := by
     rintro ⟨-, -, hd⟩
     apply hd

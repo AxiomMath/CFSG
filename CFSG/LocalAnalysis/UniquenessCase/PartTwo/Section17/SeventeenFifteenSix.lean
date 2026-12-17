@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGammaInvolution
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Thirteen
 public import CFSG.Quasithin.EmptyFaithful.Insp9QS
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_involution_not_le_fixV_of_hyp125 {D : Data G} {V₀ V : Subgroup 
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hcomp.2.2
   have hqGW : CFSG.GorensteinWalter.IsQuasisimple ↥Lb :=
     (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.2.mp hqC
-  have heven : 2 ∣ Nat.card ↥Lb := CFSG.Walter.IsQuasisimple.two_dvd_card hqGW
+  have heven : 2 ∣ Nat.card ↥Lb := GorensteinWalter.quasisimple_even_card hqGW
   obtain ⟨t, ht2⟩ := exists_prime_orderOf_dvd_card' (G := ↥Lb) 2 heven
   by_contra hcon
   push Not at hcon
@@ -93,7 +94,7 @@ theorem exists_involution_not_le_fixV_of_hyp125 {D : Data G} {V₀ V : Subgroup 
   have hNcomm : commSub (wTil V₀ V hV L) (N.map Lb.subtype) = ⊥ :=
     commSub_eq_bot_iff.mpr hNfix
   have : N.Normal := hNnormal
-  rcases CFSG.Quasithin.Insp9.qs_normal_le_center_or_top hqC N with hNcenter | hNtop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqC N with hNcenter | hNtop
   ·
     have hN2 : IsPGroup 2 N := by
       have hsq : ∀ u ∈ I, u * u = 1 := by
@@ -184,7 +185,7 @@ theorem gap17_15_paraSix_of (D : Data G) (V₀ V L : Subgroup G) (r q : ℕ)
       exact Set.mem_singleton 3
     have hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=
       UC6S846.sp_of_mem_sig hSg hns h3
-    have hk1 : D.k = 1 := s16c1614_k_eq_one_of_sp D hsp
+    have hk1 : D.k = 1 := Data.k_eq_one_of_isStronglyPEmbedded D hsp
     omega
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

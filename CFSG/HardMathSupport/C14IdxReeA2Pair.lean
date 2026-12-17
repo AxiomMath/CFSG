@@ -60,7 +60,7 @@ theorem iform_eq_zero_of_mem_a2PairRoots
   simp only [a2PairRoots, Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases hy with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    (try simp only [iform_add_left, iform_add_right, iform_neg_left, iform_neg_right]) <;>
+    (try simp only [iform_add_left, iform_add_right, Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd]) <;>
     simp [hαγ, hαδ, hβγ, hβδ]
 
 theorem dualRoot_add_of_quadForm_eq
@@ -109,7 +109,7 @@ theorem f4_adj_value_kernelRoots
   obtain ⟨j, -, hβj⟩ := hβu
   have hij : i = j := by
     by_contra h
-    exact hnz (iform_eq_zero_of_mem_componentRoots h (simpleRoots_subset hαi)
+    exact hnz (LieType.Chevalley.iform_eq_zero_of_ne_class h (simpleRoots_subset hαi)
       (simpleRoots_subset hβj))
   rw [← hij] at hβj
   exact f4_adj_value (isRootComponent_componentRoots i) hαi hβj hne hnz
@@ -183,7 +183,7 @@ theorem a2_quadForm_add_eq
       exact hsimpleα (α - β) hsubpos β hβs (by abel)
   have hij : i = j := by
     by_contra h
-    exact hnz (iform_eq_zero_of_mem_componentRoots h hαj' (simpleRoots_subset hβj))
+    exact hnz (LieType.Chevalley.iform_eq_zero_of_ne_class h hαj' (simpleRoots_subset hβj))
   rw [← hij] at hβj
   have h := f4_adj_value (isRootComponent_componentRoots i) hαi hβj hne hnz
   rw [iform_add_left, iform_add_right, iform_add_right, iform_comm β α]
@@ -211,9 +211,9 @@ private theorem iform_self_mem_a2PairRoots
   · rfl
   · exact hq.symm
   · exact hsum
-  · rw [iform_neg_left, iform_neg_right]; simp
-  · rw [iform_neg_left, iform_neg_right]; simp [hq]
-  · rw [iform_neg_left, iform_neg_right]; simp [hsum]
+  · rw [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd]; simp
+  · rw [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd]; simp [hq]
+  · rw [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd]; simp [hsum]
 
 private theorem a2_no_root_sum
     {γ δ : Fin ReeTag.F4.tag.rank → ℤ}
@@ -288,7 +288,7 @@ theorem a2Cycle_commute
   have hne' : γ ≠ -θ δ := by
     intro h
     have hqq : iform γ γ = iform (θ δ) (θ δ) := by
-      rw [h, iform_neg_left, iform_neg_right]
+      rw [h, Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd]
       simp
     rw [hqγ, hqθδ] at hqq
     rcases hqα with h1 | h1 <;> rcases hqθα with h2 | h2 <;> nlinarith

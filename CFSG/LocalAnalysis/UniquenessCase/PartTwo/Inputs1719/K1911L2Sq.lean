@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNotLarge23.Pa
 public import CFSG.GroupTheory.ProductTorusAutFix
 public import CFSG.Timmesfeld.Bridge.NoPolarConnected
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,9 +24,6 @@ theorem card_isL2_torus_factor {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
   rw [(CFSG.LocalAnalysis.UniquenessCase.UC22.KNL23.card_isL2 h).2, hsq]
   ring
 
-theorem odd_two_pow_sub_one_of_one_le {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' (by omega : n ≠ 0)).2 even_two) odd_one
-
 theorem coprime_torus_isL2 {n : ℕ} (hn : 1 ≤ n) :
     Nat.Coprime (2 ^ n - 1) (2 ^ n * (2 ^ n + 1)) := by
   have hq1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
@@ -34,7 +33,7 @@ theorem coprime_torus_isL2 {n : ℕ} (hn : 1 ≤ n) :
   have hcop2 : Nat.Coprime (2 ^ n - 1) (2 ^ n + 1) := by
     have h : 2 ^ n + 1 = (2 ^ n - 1) + 2 := by omega
     rw [h, Nat.coprime_self_add_right]
-    exact Nat.coprime_two_right.mpr (odd_two_pow_sub_one_of_one_le hn)
+    exact Nat.coprime_two_right.mpr (odd_two_pow_sub_one' hn)
   exact hcopq.mul_right hcop2
 
 theorem l2_prod_arith {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] {n : ℕ}
@@ -46,7 +45,7 @@ theorem l2_prod_arith {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] {n : ℕ}
   have hq8 : 8 ≤ 2 ^ n := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact ⟨by omega, odd_two_pow_sub_one_of_one_le (by omega), card_isL2_torus_factor h₁,
+  exact ⟨by omega, odd_two_pow_sub_one' (by omega), card_isL2_torus_factor h₁,
     card_isL2_torus_factor h₂, coprime_torus_isL2 (by omega)⟩
 
 theorem l2_prod_factor_data {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] [Finite Y₁] [Finite Y₂]
@@ -73,13 +72,13 @@ theorem l2_prod_factor_data {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] [Finite
   have hZ₁ : center Y₁ = ⊥ := by
     obtain ⟨a, b, hab⟩ :=
       CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hB₁
-    exact CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_isSimpleGroup
-      (a := a) (b := b) (fun h => hab (commute_iff_eq a b |>.2 h))
+    exact center_eq_bot_of_ne
+      (x := a) (y := b) (fun h => hab (commute_iff_eq a b |>.2 h))
   have hZ₂ : center Y₂ = ⊥ := by
     obtain ⟨a, b, hab⟩ :=
       CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hB₂
-    exact CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_isSimpleGroup
-      (a := a) (b := b) (fun h => hab (commute_iff_eq a b |>.2 h))
+    exact center_eq_bot_of_ne
+      (x := a) (y := b) (fun h => hab (commute_iff_eq a b |>.2 h))
   have hN₁ : ∀ B : Subgroup Y₁, B ≠ ⊥ → Odd (Nat.card B) → ∀ s : Y₁,
       (∃ k : ℕ, orderOf s = 2 ^ k) → (∀ b ∈ B, s * b * s⁻¹ = b⁻¹) → ∀ R : Subgroup Y₁,
       IsPGroup 2 R → B ≤ normalizer (R : Set Y₁) → s ∈ normalizer (R : Set Y₁) → R = ⊥ :=

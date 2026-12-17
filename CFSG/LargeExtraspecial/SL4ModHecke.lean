@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.SL4ModNorm
 public import CFSG.LargeExtraspecial.SL4ModWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.LargeExtraspecial.SL4Mod
 open Module
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (σ : SL4 →* (W ≃ₗ[ZMod 2] W))
-
-theorem add_self_eq_zero' (x : W) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem eq_of_add_eq_zero' {x y : W} (h : x + y = 0) : x = y := by
-  rw [add_eq_zero_iff_eq_neg] at h
-  rw [h, neg_eq_of_add_eq_zero_left (add_self_eq_zero' y)]
 
 @[expose] def IsFixU (y : W) : Prop := ∀ u ∈ U, σ u y = y
 
@@ -47,7 +42,7 @@ theorem heckeN_isFixU (i : Fin 3) {y : W} (hy : IsFixU σ y) : IsFixU σ (heckeN
 theorem nn_isFixU_of_heckeN_eq_zero (i : Fin 3) {y : W} (hy : IsFixU σ y)
     (hT : heckeN σ i.val y = 0) : IsFixU σ (σ (nn i) y) := by
   rw [heckeN_eq] at hT
-  have hxn := (eq_of_add_eq_zero' hT).symm
+  have hxn := (eq_of_add_eq_zero_V hT).symm
   intro u hu
   rw [← act_mul]
   rcases coset_cases i hu with ⟨h1, -⟩ | ⟨h1, -⟩
@@ -62,7 +57,7 @@ theorem exists_fixed_of_heckeN_eq_zero (i : Fin 3) {y : W} (hy : IsFixU σ y) (h
     (hT : heckeN σ i.val y = 0) : ∃ w : W, w ≠ 0 ∧ σ (nn i) w = w ∧ IsFixU σ w := by
   have hz := nn_isFixU_of_heckeN_eq_zero σ i hy hT
   by_cases hw : y + σ (nn i) y = 0
-  · refine ⟨y, hy0, (eq_of_add_eq_zero' hw).symm, hy⟩
+  · refine ⟨y, hy0, (eq_of_add_eq_zero_V hw).symm, hy⟩
   · refine ⟨y + σ (nn i) y, hw, ?_, fun u hu => ?_⟩
     · rw [map_add, ← act_mul, nn_mul_self, act_one, add_comm]
     · rw [map_add, hy u hu, hz u hu]

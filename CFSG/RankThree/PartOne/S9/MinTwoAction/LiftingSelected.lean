@@ -123,7 +123,7 @@ theorem selectedPrimeMinimalTwoActionReduction_of (hMTAA : MinimalTwoActionAlter
     have hqσ : q ∈ sigmaA G := hσ ▸ ⟨hq, by omega, hloc⟩
     have hqG : CFSG.pRank q G ≤ 3 := hGood rfl q hqσ hq7
     have hDG : CFSG.pRank q ↥D ≤ CFSG.pRank q G :=
-      Quotient36.pRank_le_of_injective' hq.one_lt D.subtype D.subtype_injective
+      ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.one_lt D.subtype D.subtype_injective
     have := Lifting36.three_lt_pRank_of_relIndex hq hDq hDexp hDcl hidxD (by norm_num)
     omega
   ·
@@ -137,7 +137,7 @@ theorem selectedPrimeMinimalTwoActionReduction_of (hMTAA : MinimalTwoActionAlter
     subst hp5
     have hfaith : R ⊓ Subgroup.centralizer (D : Set G) = ⊥ :=
       Lifting36.faithful_of_qd32 hMTASFQ hEFQKE hset hrank3 rfl e
-    have hRext : IsExtraspecialPGroup 2 ↥R := Lifting36.isExtraspecialPGroup_of_mulEquiv e.symm
+    have hRext : IsExtraspecialPGroup 2 ↥R := FixedRank36.isExtraspecialPGroup_of_equiv e.symm
       SteinbergBY.quaternion_dihedral_extraspecial_involution_generation.2.1
     have hRcard : Nat.card R = 2 ^ (1 + 2 * 2) := by
       rw [Nat.card_congr e.toEquiv, card_QD32]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2FusionTwoCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,7 +19,7 @@ theorem commutator_mem_of_isCyclic_range_outer {L : Subgroup G} {t : G}
     (hcyc : IsCyclic ((QuotientGroup.mk' (inner L)).comp
       (L.normalizerMonoidHom.comp (inclusion (hSt.trans hCN)))).range) :
     ∀ y ∈ S, ∀ z ∈ S, y * z * y⁻¹ * z⁻¹ ∈ L := by
-  have hLt : L ≤ centralizer ({t} : Set G) := SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
   have hSN : S ≤ normalizer (L : Set G) := hSt.trans hCN
   set N : Subgroup S := L.subgroupOf S with hNdef
   have hNn : N.Normal := ⟨fun a ha b => by

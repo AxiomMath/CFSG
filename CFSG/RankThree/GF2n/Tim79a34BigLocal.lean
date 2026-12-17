@@ -7,6 +7,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.GF2n.Tim79aSec2
 public import CFSG.RankThree.GF2n.Tim79aSec34Torus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,7 +58,7 @@ theorem BigEndHyp.wOf_inf_centralizer_eq (h : BigEndHyp M V Q P H) :
   obtain ⟨g, hgX, u, huV, w, hwU, hnc⟩ := hc.exists_noncomm_conj h.setup.data
   obtain ⟨-, hW, -⟩ := h.concl.1 g hgX ⟨u, huV, w, hwU, hnc⟩
   obtain ⟨p, hp, b, hb, hxb⟩ :=
-    exists_mul_of_mem_sup (hc.conjSubgroup_inf_wOf_le_normalizer (g := g)) (hW.symm ▸ hxW)
+    exists_mul_of_sup (hc.conjSubgroup_inf_wOf_le_normalizer (g := g)) (hW.symm ▸ hxW)
   have hbC : b ∈ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -145,7 +146,7 @@ theorem BigEndHyp.mem_wOf_of_commute (h : BigEndHyp M V Q P H)
       Subgroup.mem_centralizer_iff.mpr fun w hw => (hxW w hw).symm⟩
   have hXN : xOf V H ≤ Subgroup.normalizer (N : Set G) := by
     intro y hy
-    exact mem_normalizer_inf (Subgroup.le_normalizer hy)
+    exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hy)
       (mem_normalizer_centralizer (H_le_normalizer_wOf V H (xOf_le_H hc.V_le_H hy)))
   set K : Subgroup (Xbar V H) := (barOf V H N).subgroupOf (barOf V H (xOf V H)) with hK
   have hKN : K.Normal := by

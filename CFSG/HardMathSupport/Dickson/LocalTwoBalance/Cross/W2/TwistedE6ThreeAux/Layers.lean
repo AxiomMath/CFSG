@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TwistedE6ThreeAux.Frame
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularIso
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TwistedE6ThreeAux.Layer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -21,18 +24,6 @@ open scoped Pointwise commutatorElement Matrix MatrixGroups
 
 set_option linter.unusedSectionVars false
 
-
-theorem dvd_cube_sub_one {q p : ℕ} (hq : 1 ≤ q) (h : p ∣ q ^ 2 + q + 1) : p ∣ q ^ 3 - 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  have h1 : (m + 1) ^ 3 = m * ((m + 1) ^ 2 + (m + 1) + 1) + 1 := by ring
-  have h2 : (m + 1) ^ 3 - 1 = m * ((m + 1) ^ 2 + (m + 1) + 1) := by omega
-  rw [h2]
-  exact Dvd.dvd.mul_left h m
-
-theorem dvd_card_SL3 {F : Type} [Field F] [Finite F] {p : ℕ} (h : p ∣ Nat.card F ^ 3 - 1) :
-    p ∣ Nat.card (SL(3, F)) := by
-  rw [← CFSG.Open.StatedAPI.card_statedSL, CFSG.Open.StatedAPI.card_statedSL_three]
-  exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h _) _
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {σ : K ≃+* K} {Ω : Type} [Field Ω] [Algebra K Ω]
   [IsAlgClosure K Ω] {Fr : Ω →+* Ω} {g : ModGL Tag.E6 Ω}
@@ -182,7 +173,7 @@ theorem fixes_layer (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.card K = (ℓ ^ 
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    KE.conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   obtain ⟨R, hRmem, hRD, hRst, hq, hpR⟩ : ∃ R : Subgroup (twistedE6RootGroup K σ),
       (∀ u, u ∈ R ↔ frameEmb K σ Ω g c₀ u ∈ phi3Layer Fr (frameEmb K σ Ω g c₀ e)) ∧
       R ≤ Subgroup.centralizer ({e} : Set (twistedE6RootGroup K σ)) ∧

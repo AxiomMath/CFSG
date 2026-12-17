@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPSp4Pair
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -219,8 +220,8 @@ theorem excRationalLieTypesF4P_of_small {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hshape with ⟨hr2, hn8⟩ | ⟨hr3, hn18, hQ⟩
   · by_cases hQ : 3 ≤ S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
     · rcases f4_nonA_casesP2 hp hp2' S hpL hTp h1 i hA with ⟨v, hroots, -, -⟩ | ⟨v, J, -, -, hr, hn⟩
@@ -232,3 +233,44 @@ theorem excRationalLieTypesF4P_of_small {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
 end Reduce
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CanonTriL
+open CFSG.Open
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open scoped MatrixGroups commutatorElement
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint
+open CFSG.LieType.CurtisTits
+open CFSG.ComponentClassification.CatLeafProof
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair symplecticBlockStandardPair_le_sup)
+open scoped Matrix
+set_option linter.unusedSectionVars false
+
+public theorem spRange_f4_B2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
+    ∃ Ψ : StatedSp 2 K →* ModGL .F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 2 K) ∧
+      Ψ.range = subsystemGroup .F4 K f4LeviB2 := by
+  classical
+  obtain ⟨W, hW⟩ := f4_spPair_even hK4
+  have hle := symplecticBlockStandardPair_le_sup hW
+  obtain ⟨θ, c, hrange, hker, -, -, hU, hV⟩ := hW
+  have hUW : rankOne (f4Datum K).rootGroup (f4Node 1) ≤ W := by
+    rw [← hU, ← hrange]
+    exact Subgroup.map_le_range _ _
+  have hVW : rankOne (f4Datum K).rootGroup (f4Node 2) ≤ W := by
+    rw [← hV, ← hrange]
+    exact Subgroup.map_le_range _ _
+  have hWeq : W = rankOne (f4Datum K).rootGroup (f4Node 1) ⊔
+      rankOne (f4Datum K).rootGroup (f4Node 2) := le_antisymm hle (sup_le hUW hVW)
+  refine ⟨(adjointGroup .F4 K).subtype.comp θ, ?_, ?_⟩
+  · intro x hx
+    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
+  · rw [MonoidHom.range_comp, hrange, hWeq, map_subtype_sup_b2]
+
+end CFSG.LocalAnalysis.GLTheoremA.CanonTriL

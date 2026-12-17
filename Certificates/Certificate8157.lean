@@ -6,8 +6,8 @@ import CFSG.Certificates.Kernel.OpsW4CSound
 import Certificates.Kernel.Census.W4Fi23
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate1012Base
 public import Certificates.Data.CFSGNative.SectionRank.F3
+public import Certificates.Data.CFSGNative.Fi23.Certificate
 
 public section
 

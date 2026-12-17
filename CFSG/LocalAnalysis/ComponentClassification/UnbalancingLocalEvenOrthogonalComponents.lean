@@ -80,8 +80,7 @@ theorem two_le_rank_of_mem_derived (g : matrixDerived Q) (hg1 : g ≠ 1) (hg2 : 
     change S v = matrixLinearEquiv 1 v
     rw [h1]
     exact (Matrix.one_mulVec v).symm
-  change 2 ≤ finrank K (LinearMap.range (((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) -
-    1).mulVecLin)
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [← hNM]
   by_contra hlt
   push Not at hlt
@@ -200,7 +199,7 @@ theorem no_component_of_two_le_rank
     rfl
   set W := LinearMap.range N with hWdef
   have hWrank : 2 ≤ finrank K W := by
-    rw [hWdef, hNM]
+    rw [hWdef, hNM, Matrix.finrank_range_mulVecLin]
     exact hrank
   have hWiso : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0 := by
     rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩

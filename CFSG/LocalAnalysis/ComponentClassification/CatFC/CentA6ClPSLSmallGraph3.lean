@@ -26,7 +26,7 @@ theorem a6_psl_pureGraph_small_three (_hO : LieOrderFormulasInput) {f : ℕ} {K 
   subst hf
   have hK9 : Nat.card K = 9 := by rw [hK]; norm_num
   have hodd : Odd (Nat.card K) := by rw [hK9]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have hsq2 : pureGraphAction 3 K A ^ 2 = 1 := by
     have := pow_orderOf_eq_one (pureGraphAction 3 K A)
     rwa [hsigma] at this

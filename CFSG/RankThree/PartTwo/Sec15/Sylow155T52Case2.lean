@@ -22,6 +22,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155F1Con
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155NO
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155TwinB
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -37,14 +40,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace Sylow155T52
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem mem_normalizer_of_conj_mem {E : Subgroup G} {g : G}
-    (hg : ∀ e ∈ E, g * e * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ (Subgroup.card_map_of_injective
-    (MulAut.conj g).injective).ge
-  rintro _ ⟨e, he, rfl⟩
-  exact hg e he
 
 theorem exists_coords_of_case2
     {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
@@ -64,7 +59,7 @@ theorem exists_coords_of_case2
   have hW48 : Nat.card (wStar A) ∣ 48 := by
     have h1 := Subgroup.card_subgroup_dvd_card φ.range
     rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, Nat.card_prod,
-      Sec13.card_multiplicative_zmod, Nat.card_perm, Nat.card_fin] at h1
+      f2_card_mult_zmod, Nat.card_perm, Nat.card_fin] at h1
     exact h1
   have hord : orderOf (⟨τ, hτW⟩ : wStar A) = 4 := by
     have h4' : (⟨τ, hτW⟩ : wStar A) ^ 4 = 1 := Subtype.ext h4
@@ -199,7 +194,7 @@ theorem isPConstrained_of_monomial (h1 : Sec4.Item4_1LargePrime)
         rw [← hσG]
         exact hσb₂
     rw [hBsup] at hle'
-    exact mem_normalizer_of_conj_mem fun e he => hle' he
+    exact mem_normalizer_of_forall_conj_mem fun e he => hle' he
   have hwK : ∀ x ∈ K, w * x * w⁻¹ ∈ K := fun x hx => by
     rw [← hKinv w hw hwB]
     exact ⟨x, hx, rfl⟩

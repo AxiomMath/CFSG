@@ -21,7 +21,7 @@ variable {T L V H : Subgroup G}
 theorem normalizer_le_M (S : Setting147 G T L V H) (h1332 : Stmt13_3_2) {N : Subgroup G}
     (hN : N ≠ ⊥) (h2 : IsPGroup 2 N) (hLT : L ⊔ T ≤ Subgroup.normalizer (N : Set G)) :
     Subgroup.normalizer (N : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨N, hN, h2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (N : Set G)))
   have hL13 := h1332 G T L S.hyp.hyp.h13 L S.hyp.hyp.h13.faithful
   have hMeq := hL13.2.1.2.2.2 M' hM' (hLT.trans hle)
@@ -39,7 +39,7 @@ theorem false_of_shape (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hTH : T ≤ H := TH' S
   set Q := pCoreOf 2 (L ⊔ T)
@@ -121,7 +121,7 @@ theorem false_of_shape (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     refine hUX (hchar ⟨hXH hx.1, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩)
     exact Subgroup.mem_centralizer_iff.mp hx.2 u (hUX hu)
   rcases thompson_J1_prime hp hp5 le_sup_left (hXH.trans hHY) hYrel rfl
-      (isSylowTwoOf_of_le151 hT le_sup_right) hcharX with h | h
+      (isSylowTwoOf_of_isSylowTwo hT le_sup_right) hcharX with h | h
   · exact hYlt.ne (by rw [← hYM]; exact inf_eq_left.mpr ((le_sup_left.trans h).trans hNJ))
   · exact hYlt.ne (by rw [← hYM]; exact inf_eq_left.mpr ((le_sup_left.trans h).trans hNE))
 

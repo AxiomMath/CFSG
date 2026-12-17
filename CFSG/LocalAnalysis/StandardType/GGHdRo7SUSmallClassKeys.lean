@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +71,7 @@ theorem isTranspositionPair_iff {m : ℕ} (p : Pair m) :
       · by_cases hxj : x = j
         · subst hxj; rw [hj2, ite_eq_right hxi, ite_eq_left rfl]; decide
         · rw [ite_eq_right hxi, ite_eq_right hxj]
-          rcases hdRo7SmKeysAux_zmod3_trichotomy (p.1 x) with h0 | h1 | h2
+          rcases CFSG.RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (p.1 x) with h0 | h1 | h2
           · exact h0
           · exact absurd (hx1 x h1) hxi
           · exact absurd (hx2 x h2) hxj

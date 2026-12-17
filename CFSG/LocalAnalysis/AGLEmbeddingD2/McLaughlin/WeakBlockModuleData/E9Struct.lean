@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Group
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Abs2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOneNode
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,7 +39,7 @@ theorem separated_pair_one {J R T E : Subgroup Y} {x y : Y} (hRJ : R ≤ J)
       _ = x * (y * t) := by rw [hTy t htT]
       _ = (x * y) * t := by group
   obtain ⟨V, hV3, hV⟩ := exists_pGroup_card_9 (a := t) (b := x * y) (zb := x) htc (hT3 t htT) hxy3
-    ht1 hxy1 (conj_c_eq_inv hx2 hy2) (hTx t htT).symm
+    ht1 hxy1 (dih_left hx2 hy2) (hTx t htT).symm
   have hVJ : V ≤ J := by
     rw [hV]
     exact sup_le ((Subgroup.zpowers_le).2 (hTJ htT)) ((Subgroup.zpowers_le).2 (J.mul_mem hxJ hyJ))
@@ -116,7 +119,7 @@ theorem separated_pair_two {J R E : Subgroup Y} {x₁ y₁ x₂ y₂ : Y} (hRJ :
     (show Commute y₁ x₂ from h21).mul_right (show Commute y₁ y₂ from h22)
   have hcc : (x₁ * y₁) * (x₂ * y₂) = (x₂ * y₂) * (x₁ * y₁) := (e1'.mul_left e2').eq
   obtain ⟨V, hV3, hV⟩ := exists_pGroup_card_9 (a := x₁ * y₁) (b := x₂ * y₂) (zb := x₂) hcc h₁3 h₂3
-    h₁1 h₂1 (conj_c_eq_inv hx₂ hy₂) e1.eq
+    h₁1 h₂1 (dih_left hx₂ hy₂) e1.eq
   have hc₁J : x₁ * y₁ ∈ J := J.mul_mem hx₁J hy₁J
   have hc₂J : x₂ * y₂ ∈ J := J.mul_mem hx₂J hy₂J
   have hVJ : V ≤ J := by
@@ -134,7 +137,7 @@ theorem separated_pair_two {J R E : Subgroup Y} {x₁ y₁ x₂ y₂ : Y} (hRJ :
       have := e1.eq
       calc x₂ * (x₁ * y₁)⁻¹ * x₂⁻¹ = (x₂ * (x₁ * y₁) * x₂⁻¹)⁻¹ := by group
         _ = (x₁ * y₁)⁻¹ := by rw [this]; group
-    rw [conj_c_eq_inv hx₂ hy₂] at hcomm2
+    rw [dih_left hx₂ hy₂] at hcomm2
     have hsq : (x₂ * y₂) * (x₂ * y₂) = 1 := by
       calc (x₂ * y₂) * (x₂ * y₂) = (x₂ * y₂)⁻¹ * (x₂ * y₂) := by rw [hcomm2]
         _ = 1 := inv_mul_cancel _
@@ -203,7 +206,7 @@ theorem not_nine_dvd_card_of_le_sup {J R : Subgroup Y} {x y : Y} (_hRJ : R ≤ J
   have hcl6 := card_closure_pair_dvd_six hx2' hy2' hxy3 hxy1
   obtain ⟨a, ha⟩ : ∃ a, Nat.card R = 2 ^ a := IsPGroup.iff_card.mp hR2
   have hN : Subgroup.closure ({x, y} : Set Y) ≤ Subgroup.normalizer (R : Set Y) := hclJ.trans hJR
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have h1 : Nat.card (R ⊔ Subgroup.closure {x, y} : Subgroup Y) ∣
       Nat.card R * Nat.card (Subgroup.closure {x, y} : Subgroup Y) := by
     rw [sup_comm] at h ⊢

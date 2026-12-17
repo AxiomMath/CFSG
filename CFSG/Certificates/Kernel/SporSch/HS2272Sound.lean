@@ -63,7 +63,7 @@ theorem wvI_rep (hL : ∀ k, RepF n (L k) (g k)) (hi : ∀ k, g (ivL k) = (g k)�
     have e : wvI L (k :: w) = fun x => wvI L w (L (ivL k) x) := by
       funext x
       change strictN (L (ivL k) x) (wvI L w) = _
-      rw [strictN_val]
+      rw [QMdlK.strictN_q]
     rw [e, wordVal_cons, mul_inv_rev, ← hi k]
     exact (wvI_rep hL hi w).comp (hL _)
 
@@ -157,7 +157,7 @@ theorem cfL_go (hL : ∀ k, RepF n (L k) (g k)) (hi : ∀ k, g (ivL k) = (g k)�
     have h' : strictB (keyL n (cjv L w f) [nat_lit 1, nat_lit 2, nat_lit 3]) (fun k' =>
         bAnd(Nat.beq (cjv L w f (nat_lit 0)) (nat_lit 0), bAnd(Nat.blt k k', cfL n L f ws k'))) =
         true := h
-    rw [strictB_val] at h'
+    rw [CFSG.KS.PF.strictB_eqP] at h'
     obtain ⟨ha, hb⟩ := (bAnd_iff _ _).1 h'
     obtain ⟨hc, hd⟩ := (bAnd_iff _ _).1 hb
     obtain ⟨ih1, ih2⟩ := cfL_go hL hi h0 h3 hf ws _ hd

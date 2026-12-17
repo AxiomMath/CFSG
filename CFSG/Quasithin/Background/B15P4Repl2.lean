@@ -9,10 +9,6 @@ namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-theorem B1.cv_eq_apply_mul_inv (v : V) (a : MulAut V) : B1.cv v a = a v * v⁻¹ := by
-  unfold B1.cv
-  rfl
-
 theorem Bv_ne_bot_of_offender [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
     (hA : IsFFStarOffender X A) (v : V) : B1.Bv A v ≠ ⊥ := by
   by_cases hv : v ∈ fixV A
@@ -62,14 +58,14 @@ theorem isQuadratic_iff_forall_Bv_eq {A : Subgroup (MulAut V)} :
   constructor
   · intro h v
     refine (Bv_eq_self_iff v).2 fun a ha => ?_
-    rw [B1.cv_eq_apply_mul_inv]
+    rw [B15P4.cv_eq]
     exact h (Subgroup.subset_closure ⟨a, ha, v, rfl⟩)
   · intro h
     unfold IsQuadratic commV
     rw [Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
     have := (Bv_eq_self_iff v).1 (h v) x hx
-    rwa [B1.cv_eq_apply_mul_inv] at this
+    rwa [B15P4.cv_eq] at this
 
 theorem Bv_lt_of_not_forall {A : Subgroup (MulAut V)} {v : V}
     (hv : ¬ ∀ a ∈ A, B1.cv v a ∈ fixV A) : B1.Bv A v < A :=

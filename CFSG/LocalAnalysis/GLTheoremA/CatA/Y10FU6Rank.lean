@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FU6Center
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U5Rank
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_elemAbelian_five_projSU_six {F : Type} [Field F] [Finite F]
       u5Torus_entry ζ h5 _ c hc.symm i
     have hc5 : c ^ 5 = 1 := by
       have h0 := hall 0
-      rw [← h0, ← map_pow, u5_pow5_chi, map_one]
+      rw [← h0, ← map_pow, zmod5_pow_five, map_one]
     have hc6 : c ^ 6 = 1 := by
       have hprod : ∏ i, u5Chi ζ h5 (snocInv 5 v i) = 1 := by
         rw [← map_prod]
@@ -104,7 +105,7 @@ theorem exists_elemAbelian_five_projSU_six {F : Type} [Field F] [Finite F]
     rw [← map_pow]
     have : x ^ 5 = 1 := by
       funext i
-      exact u5_pow5_chi (x i)
+      exact zmod5_pow_five (x i)
     rw [this, map_one]
   · rw [Nat.card_congr (MonoidHom.ofInjective hinj).symm.toEquiv]
     simp
@@ -141,7 +142,7 @@ theorem u6Rank_holds : U6Rank := by
     apply hφinj
     have ha : φ a ∈ E := a.2
     have hb : φ b ∈ E := b.2
-    have := isElemAbelian_commute hE ha hb
+    have := RankThreeUC.S15.tiPair_comm hE ha hb
     simpa using this
   · apply hφinj
     have := hE.2 (φ x) hx

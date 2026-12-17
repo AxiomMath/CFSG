@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightFourProof
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolSmallPure1
 import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmbCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,7 +54,7 @@ private theorem mem_normalizer_closure_of_conj {σ c₁ c₃ v : alternatingGrou
     · intro x _ hx'
       have e : v * x⁻¹ * v⁻¹ = (v * x * v⁻¹)⁻¹ := by group
       rw [e]; exact Subgroup.inv_mem _ hx'
-  exact CFSG.SeitzReduction.RankOne.gmb_mem_normalizer_of_conj key
+  exact mem_normalizer_of_forall key
 
 private theorem zpowers_sup_eq_closure (u v : alternatingGroup (Fin 11)) :
     Subgroup.zpowers u ⊔ Subgroup.zpowers v =
@@ -168,7 +170,7 @@ private theorem kSub_le_centralizer_of_mem_relPPrimeCore (h1 : NineFourTwoSigmaG
 private theorem false_of_mem_relPPrimeCore_support_nine (h1 : NineFourTwoSigmaGen)
     (h2 : NineTwelveOneSigmaStrong) (hp : p ∈ sigmaSet G M) {d y : G} (hy3 : orderOf y = 3)
     (hyKM : y ∈ kSub 3 M H ⊓ M)
-    (hy9 : ((c.φ ⟨y, hyKM.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9)
+    (hy9 : ((c.φ ⟨y, hyKM.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9)
     {Q' F' : Subgroup G}
     (s : O1217.Setting1417 G M Q' (Subgroup.centralizer ({d} : Set G)) F' p)
     (hyO : y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({d} : Set G))) :
@@ -183,7 +185,7 @@ private theorem le_relPPrimeCore_of_mem_support_three (h1 : NineFourTwoSigmaGen)
     (hKF2 : KFactNineFourStronglyEmbedded) (hp : p ∈ sigmaSet G M)
     {d y : G} (hy3 : orderOf y = 3) (hyKM : y ∈ kSub 3 M H ⊓ M)
     (hy3supp :
-      ((c.φ ⟨y, hyKM.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3)
+      ((c.φ ⟨y, hyKM.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3)
     {Q' F' : Subgroup G}
     (s : O1217.Setting1417 G M Q' (Subgroup.centralizer ({d} : Set G)) F' p)
     (hyO : y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({d} : Set G)))
@@ -288,18 +290,18 @@ private theorem v₂_normalizes {σ c₁ c₃ v₂ : alternatingGroup (Fin 11)}
 
 private theorem a11_data (σ : alternatingGroup (Fin 11))
     (hσS : σ ∈ a11TwoSetStab 9 10) (hσord : orderOf σ = 3)
-    (hs : ((σ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 6) :
+    (hs : ((σ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 6) :
     ∃ c₁ c₃ v₁ v₂ : alternatingGroup (Fin 11),
       c₁ ∈ a11TwoSetStab 9 10 ∧ c₃ ∈ a11TwoSetStab 9 10 ∧
       orderOf c₁ = 3 ∧ orderOf c₃ = 3 ∧
-      ((c₁ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3 ∧
-      ((c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 3 ∧
-      ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9 ∧
+      ((c₁ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3 ∧
+      ((c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 3 ∧
+      ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9 ∧
       Commute σ c₁ ∧ Commute σ c₃ ∧ Commute c₁ c₃ ∧
       Nat.card ↥(Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11)))) = 27 ∧
       (∀ Y : Subgroup (alternatingGroup (Fin 11)),
         Y ≤ Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11))) →
-        (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3) ∧
+        (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3) ∧
       v₁ ∈ a11TwoSetStab 9 10 ⊓
         Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ∧
       v₂ ∈ a11TwoSetStab 9 10 ⊓
@@ -447,7 +449,7 @@ private theorem sylow_data {a : G} (ha : a ∈ kSub 3 M H ⊓ M) (ha3 : orderOf 
     have h3 : (⟨⟨a, ha.1⟩, haD0⟩ : ↥D0) ^ 3 = 1 := by
       have h := pow_orderOf_eq_one (⟨⟨a, ha.1⟩, haD0⟩ : ↥D0)
       rwa [hza] at h
-    exact (CFSG.Open.isElemAbelian_zpowers (p := 3) h3).isPGroup
+    exact (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) h3).isPGroup
   obtain ⟨P, haP⟩ := IsPGroup.exists_le_sylow hzap
   have haP' : (⟨⟨a, ha.1⟩, haD0⟩ : ↥D0) ∈ P := haP (Subgroup.mem_zpowers _)
   let g : ↥D0 →* ↥(Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11)))) :=
@@ -613,13 +615,13 @@ private theorem JG_support_nine_false {a : G} (h1 : NineFourTwoSigmaGen)
     ∀ (y : G) (hyJ : y ∈ JG),
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 9 → False := by
+        Equiv.Perm (Fin 11)).supportFinset.card = 9 → False := by
   intro y hyJ hyO hy9
   have hy1 : y ≠ 1 := by
     intro h
     have hK : (⟨y, hJG_le_K hyJ⟩ : ↥(kSub 3 M H)) = 1 := Subtype.ext h
     have h0 : ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 0 := by
+        Equiv.Perm (Fin 11)).supportFinset.card = 0 := by
       rw [show c.φ ⟨y, hJG_le_K hyJ⟩ = 1 from by rw [hK, map_one]]
       simp
     rw [h0] at hy9
@@ -643,14 +645,14 @@ private theorem JG_le_relPPrimeCore_of_support_three {a : G} (h1 : NineFourTwoSi
     ∀ (y : G) (hyJ : y ∈ JG),
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 3 →
+        Equiv.Perm (Fin 11)).supportFinset.card = 3 →
       JG ≤ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) := by
   intro y hyJ hyO hy3
   have hy1 : y ≠ 1 := by
     intro h
     have hK : (⟨y, hJG_le_K hyJ⟩ : ↥(kSub 3 M H)) = 1 := Subtype.ext h
     have h0 : ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 0 := by
+        Equiv.Perm (Fin 11)).supportFinset.card = 0 := by
       rw [show c.φ ⟨y, hJG_le_K hyJ⟩ = 1 from by rw [hK, map_one]]
       simp
     rw [h0] at hy3
@@ -671,7 +673,7 @@ private theorem JG_support_six {a : G} (_h1 : NineFourTwoSigmaGen)
     (ha : a ∈ kSub 3 M H ⊓ M) {σ c₃ : alternatingGroup (Fin 11)}
     (hσdef : σ = c.φ ⟨a, ha.1⟩)
     (hσc₃supp : ((σ * c₃ : alternatingGroup (Fin 11)) :
-      Equiv.Perm (Fin 11)).support.card = 9)
+      Equiv.Perm (Fin 11)).supportFinset.card = 9)
     {JG : Subgroup G} {D0 : Subgroup ↥(kSub 3 M H)} (x₃D : ↥D0)
     (hJG_le_K : JG ≤ kSub 3 M H)
     (hJG_le_MC : JG ≤ M ⊓ Subgroup.centralizer ({a} : Set G))
@@ -681,16 +683,16 @@ private theorem JG_support_six {a : G} (_h1 : NineFourTwoSigmaGen)
     (hfalse9 : ∀ (y : G) (hyJ : y ∈ JG),
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 9 → False)
+        Equiv.Perm (Fin 11)).supportFinset.card = 9 → False)
     (hleO3 : ∀ (y : G) (hyJ : y ∈ JG),
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 3 →
+        Equiv.Perm (Fin 11)).supportFinset.card = 3 →
       JG ≤ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G))) :
     ∀ (y : G) (hyJ : y ∈ JG), y ≠ 1 →
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 6 := by
+        Equiv.Perm (Fin 11)).supportFinset.card = 6 := by
   intro y hyJ hy1 hyO
   have hyKM : y ∈ kSub 3 M H ⊓ M := ⟨hJG_le_K hyJ, (hJG_le_MC hyJ).1⟩
   have hyord : orderOf y = 3 := by
@@ -730,13 +732,13 @@ private theorem JO_le {a : G} (ha : a ∈ kSub 3 M H ⊓ M)
       CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)))
     (hbound : ∀ Y : Subgroup (alternatingGroup (Fin 11)),
       Y ≤ Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11))) →
-      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3)
+      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3)
     {JG : Subgroup G} (hJGdef : JG = PK.map (kSub 3 M H).subtype)
     (hJG_le_K : JG ≤ kSub 3 M H)
     (hsupp_six : ∀ (y : G) (hyJ : y ∈ JG), y ≠ 1 →
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 6) :
+        Equiv.Perm (Fin 11)).supportFinset.card = 6) :
     JG ⊓ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) ≤
       Subgroup.zpowers a := by
 
@@ -752,7 +754,7 @@ private theorem JO_le {a : G} (ha : a ∈ kSub 3 M H ⊓ M)
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz
     exact hφPK_le x hx.1
   have hY_six : ∀ z ∈ (PK ⊓ OK).map c.φ, z ≠ 1 →
-      ((z : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 6 := by
+      ((z : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 6 := by
     intro z hz hz1
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz
     obtain ⟨hxPK, hxOK⟩ := Subgroup.mem_inf.mp hx
@@ -812,13 +814,13 @@ private theorem JO_eq {a : G} (ha : a ∈ kSub 3 M H ⊓ M)
       CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)))
     (hbound : ∀ Y : Subgroup (alternatingGroup (Fin 11)),
       Y ≤ Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11))) →
-      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3)
+      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3)
     {JG : Subgroup G} (hJGdef : JG = PK.map (kSub 3 M H).subtype)
     (hJG_le_K : JG ≤ kSub 3 M H) (haJG : a ∈ JG)
     (hsupp_six : ∀ (y : G) (hyJ : y ∈ JG), y ≠ 1 →
       y ∈ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) →
       ((c.φ ⟨y, hJG_le_K hyJ⟩ : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 6) :
+        Equiv.Perm (Fin 11)).supportFinset.card = 6) :
     JG ⊓ CFSG.Open.relPPrimeCore p (Subgroup.centralizer ({a} : Set G)) =
       Subgroup.zpowers a := by
   refine le_antisymm ?_ ?_
@@ -1352,7 +1354,7 @@ private theorem star_map (hpp : p.Prime) {a : G} (W : Subgroup G)
           CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥Cc) p :=
         (QuotientGroup.eq_one_iff (ιW x)).mp hx
       have hmain : Cc.subtype (ιW x) ∈ CFSG.Open.relPPrimeCore p Cc := by
-        rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map hpp Cc]
+        rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self hpp Cc]
         exact Subgroup.mem_map_of_mem Cc.subtype h1
       have heq : Cc.subtype (ιW x) = (x : G) := rfl
       rwa [heq] at hmain
@@ -1380,7 +1382,7 @@ private theorem star_commutators {a : G} (Cc : Subgroup G)
     calc ⁅πC n₁c, πC x₃c⁆ = (πC n₁c * πC x₃c * (πC n₁c)⁻¹) * (πC x₃c)⁻¹ := rfl
       _ = (πC x₃c)⁻¹ * (πC x₃c)⁻¹ := by rw [h4]
       _ = πC x₃c := by
-        rw [CFSG.LocalAnalysis.ComponentInitial.inv_eq_sq_of_pow_three hb]
+        rw [inv_eq_sq hb]
         calc (πC x₃c) ^ 2 * (πC x₃c) ^ 2 = (πC x₃c) ^ (2 + 2) := (pow_add _ 2 2).symm
           _ = (πC x₃c) ^ 3 * πC x₃c := by
             rw [show 2 + 2 = 3 + 1 from rfl, pow_add, pow_one]
@@ -1393,7 +1395,7 @@ private theorem star_commutators {a : G} (Cc : Subgroup G)
       _ = (πC ac * (πC x₁c)⁻¹) * (πC x₁c)⁻¹ := by rw [h4]
       _ = πC ac * ((πC x₁c)⁻¹ * (πC x₁c)⁻¹) := by group
       _ = πC ac * πC x₁c := by
-        rw [CFSG.LocalAnalysis.ComponentInitial.inv_eq_sq_of_pow_three hb]
+        rw [inv_eq_sq hb]
         congr 1
         calc (πC x₁c) ^ 2 * (πC x₁c) ^ 2 = (πC x₁c) ^ (2 + 2) := (pow_add _ 2 2).symm
           _ = (πC x₁c) ^ 3 * πC x₁c := by
@@ -1555,7 +1557,7 @@ private theorem JO_stage (c : Ctx G M H E Q) (h1 : NineFourTwoSigmaGen)
     (s : O1217.Setting1417 G M Q' (Subgroup.centralizer ({a} : Set G)) F' p)
     {σ c₁ c₃ : alternatingGroup (Fin 11)} (hσdef : σ = c.φ ⟨a, ha.1⟩)
     (hσord : orderOf σ = 3)
-    (hσc₃supp : ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9)
+    (hσc₃supp : ((σ * c₃ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9)
     {D D0 : Subgroup ↥(kSub 3 M H)}
     (hDdef : D = (M ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf (kSub 3 M H))
     (hD0def : D0 = D ⊓ (Subgroup.closure ({σ, c₁, c₃} :
@@ -1567,7 +1569,7 @@ private theorem JO_stage (c : Ctx G M H E Q) (h1 : NineFourTwoSigmaGen)
     (haPK : (⟨a, ha.1⟩ : ↥(kSub 3 M H)) ∈ PK)
     (hbound : ∀ Y : Subgroup (alternatingGroup (Fin 11)),
       Y ≤ Subgroup.closure ({σ, c₁, c₃} : Set (alternatingGroup (Fin 11))) →
-      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).support.card = 6) → Nat.card ↥Y ≤ 3)
+      (∀ y ∈ Y, y ≠ 1 → (y : Equiv.Perm (Fin 11)).supportFinset.card = 6) → Nat.card ↥Y ≤ 3)
     {JG : Subgroup G} (hJGdef : JG = PK.map (kSub 3 M H).subtype)
     (hJG_le_K : JG ≤ kSub 3 M H)
     (hJG_le_MC : JG ≤ M ⊓ Subgroup.centralizer ({a} : Set G))
@@ -1627,7 +1629,7 @@ private theorem final_stage (c : Ctx G M H E Q) (h1 : NineFourTwoSigmaGen)
 theorem false_of_card_support_eq_six (h1 : NineFourTwoSigmaGen) (h2 : NineTwelveOneSigmaStrong)
     (hKF1 : KFactNineFourRankOneAut) (hKF2 : KFactNineFourStronglyEmbedded) {p : ℕ}
     (hp : p ∈ sigmaSet G M) {a : G} (ha : a ∈ kSub 3 M H ⊓ M) (ha3 : orderOf a = 3)
-    (hs : ((c.φ ⟨a, ha.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 6)
+    (hs : ((c.φ ⟨a, ha.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 6)
     (hrank : 2 ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer ({a} : Set G))) :
     False := by
   classical

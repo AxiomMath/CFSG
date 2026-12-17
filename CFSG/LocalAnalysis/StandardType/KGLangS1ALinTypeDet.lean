@@ -36,7 +36,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCenter
 import CFSG.LocalAnalysis.ComponentClassification.Foote5GH74
@@ -46,9 +45,7 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -79,14 +76,11 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
-import CFSG.LocalAnalysis.SignalizerFunctor
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -94,7 +88,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -112,8 +105,24 @@ import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -121,7 +130,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 
-private theorem kgLangS1ALinTypeDetAux_solvable_projectiveSL_two_small
+public theorem kgLangS1ALinTypeDetAux_solvable_projectiveSL_two_small
     (K : Type) [Field K] [Finite K] (hcard : Nat.card K = 2 ∨ Nat.card K = 3) :
     Group.IsSolvable (LinearFlag.projectiveSL 2 K) := by
   have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) K) :=
@@ -130,7 +139,7 @@ private theorem kgLangS1ALinTypeDetAux_solvable_projectiveSL_two_small
     Group.isSolvable_of_isSolvable_injective Matrix.SpecialLinearGroup.toGL_injective
   exact Group.isSolvable_of_surjective (LinearFlag.proj_surjective 2 K)
 
-private theorem kgLangS1ALinTypeDetAux_lieModel_of_projectiveSL {X : Type} [Group X]
+public theorem kgLangS1ALinTypeDetAux_lieModel_of_projectiveSL {X : Type} [Group X]
     {n p f : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (hn : 2 ≤ n)
     (h22 : ¬ (n = 2 ∧ Nat.card K = 2)) (h23 : ¬ (n = 2 ∧ Nat.card K = 3))

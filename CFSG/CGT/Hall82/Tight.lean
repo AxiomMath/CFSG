@@ -4,6 +4,10 @@ public import CFSG.CGT.Hall82.TIBranch
 public import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 public import CFSG.Adapters.ExceptionalCatalogReverse
 public import CFSG.GF2Type.Aschbacher1976Common.DihedralRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Adapters.ClassicalCatalogReverse
+import CFSG.Shared.Blueprint.LieModelAPI
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -99,11 +103,11 @@ theorem pCoreOf_centralizer_eq_inf {G : Type} [Group G] {M X : Subgroup G}
       (Subgroup.mem_normalizer_iff.1 (le_normalizer_centralizer_of_normalizer_eq hN hm) c).1 hc
   refine le_antisymm ?_ ?_
   · refine le_inf ?_ (pCoreOf_le_self C)
-    refine le_pCoreOf_of_normalized ((pCoreOf_le_self C).trans hCM) ?_ (isPGroup_pCoreOf' C)
+    refine le_pCoreOf_of_normalized ((pCoreOf_le_self C).trans hCM) ?_ (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C)
     intro m hm x hx
     exact pCoreOf_normalized_of_normal hCnorm hm hx
   · refine le_pCoreOf_of_normalized inf_le_right ?_
-      (isPGroup_of_le (isPGroup_pCoreOf' M) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) inf_le_left)
     intro c hc x hx
     exact Subgroup.mem_inf.2 ⟨pCoreOf_normalized M (hCM hc) hx.1, hCnorm c (hCM hc) x hx.2⟩
 
@@ -182,7 +186,7 @@ theorem normalizer_centralizer_eq_of_even {G : Type} [Group G] [Finite G]
       have := pCoreOf_normalized_of_normal hnormC hg' hx
       simpa [mul_assoc] using this
     have hloc : IsPLocal 2 (Subgroup.normalizer (pCoreOf 2 C : Set G)) :=
-      ⟨pCoreOf 2 C, hOne, isPGroup_pCoreOf' C, rfl⟩
+      ⟨pCoreOf 2 C, hOne, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C, rfl⟩
     have hN_le_M : Subgroup.normalizer (pCoreOf 2 C : Set G) ≤ M := by
       by_contra hle
       have hlt : M < Subgroup.normalizer (pCoreOf 2 C : Set G) :=
@@ -209,7 +213,7 @@ theorem le_pCoreOf_of_isPGroup_le_of_sylow {G : Type} [Group G] [Finite G]
     {C : Subgroup G} (R : Sylow 2 C)
     (hRO : (R : Subgroup C).map C.subtype = pCoreOf 2 C)
     {P : Subgroup G} (hP : IsPGroup 2 P) (hPC : P ≤ C) : P ≤ pCoreOf 2 C := by
-  have hO2 : IsPGroup 2 (pCoreOf 2 C) := isPGroup_pCoreOf' C
+  have hO2 : IsPGroup 2 (pCoreOf 2 C) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C
   have hOC : pCoreOf 2 C ≤ C := pCoreOf_le_self C
   have hPN : P ≤ Subgroup.normalizer (pCoreOf 2 C : Set G) := by
     intro p hp
@@ -253,7 +257,7 @@ theorem isTI_pCoreOf_centralizer {G : Type} [Group G] [Finite G]
   · exact Or.inl hdis
   · right
     have hInt2 : IsPGroup 2 ↥(W ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g W) := by
-      simpa [hW] using (isPGroup_pCoreOf' C).to_inf_left
+      simpa [hW] using (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C).to_inf_left
     have hcard_gt1 : 1 < Nat.card ↥(W ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g W) :=
       (Subgroup.one_lt_card_iff_ne_bot (H := W ⊓
         CFSG.CGT.Timmesfeld75.conjSubgroup g W)).2 hdis
@@ -308,7 +312,7 @@ theorem centralizer_le_of_mem_pCoreOf {G : Type} [Group G] [Finite G]
   set C : Subgroup G := Subgroup.centralizer (X : Set G) with hC
   have hwC : w ∈ C := pCoreOf_le_self C hw
   have hW2 : IsPGroup 2 (Subgroup.zpowers w) :=
-    (isPGroup_pCoreOf' C).to_le (Subgroup.zpowers_le.mpr hw)
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C).to_le (Subgroup.zpowers_le.mpr hw)
   have hWne : Subgroup.zpowers w ≠ ⊥ := by
     simpa [Subgroup.zpowers_eq_bot] using hw1
   have hle := normalizer_le_of_le_centralizer huniq hWne hW2
@@ -329,7 +333,7 @@ theorem normalizer_pCoreOf_centralizer_eq {G : Type} [Group G] [Finite G]
   have hO' : pCoreOf 2 C ≠ ⊥ := by simpa [hC] using hO
   refine le_antisymm ?_ ?_
   · have h := normalizer_le_of_le_centralizer (M := M) (X := X)
-      (Z := pCoreOf 2 C) huniq hO' (isPGroup_pCoreOf' C) (pCoreOf_le_self C)
+      (Z := pCoreOf 2 C) huniq hO' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C) (pCoreOf_le_self C)
     simpa [hC] using h
   · intro m hm
     rw [Subgroup.mem_normalizer_iff]
@@ -357,12 +361,12 @@ theorem inCatalog_of_quaternion_outcome
       CFSG.Blueprint.NativeSporadic.IsSporadic G .M12 ∨
       CFSG.Blueprint.LieModel G .G2 0 3 1) : InCatalog G := by
   rcases h with h | h | h | h | h
-  · exact CFSG.Assembly.LowTwoRank.inCatalog_of_classicalModel G .PSL 3 3 1 h
-  · exact CFSG.Assembly.LowTwoRank.inCatalog_of_classicalModel G .PSU 3 3 1 h
+  · exact ClassicalModels.inCatalog_of_statedClassicalModel G .PSL 3 3 1 h
+  · exact ClassicalModels.inCatalog_of_statedClassicalModel G .PSU 3 3 1 h
   · exact CFSG.RankThree.GF2n.sporadicBridge_M11 G h
   · exact CFSG.RankThree.GF2n.sporadicBridge_M12 G h
   · exact CFSG.RankThree.GF2n.inCatalog_of_chevalleyExceptionalModel_G2_three
-      (CFSG.RankThree.GF2n.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.ExcSelector.chevalleyExceptionalModel_of_lieModel_tag (by decide) h)
 
 theorem inCatalog_or_tight
     (hNode : CFSG.CGT.Timmesfeld75.NodeStatement)
@@ -439,13 +443,13 @@ theorem inCatalog_or_tight
     ·
       exact Or.inl (inCatalog_of_quaternion_outcome h3.2)
     ·
-      exact Or.inl (CFSG.Assembly.LowTwoRank.inCatalog_of_classicalModel G .PSL 3 2 2 h4.2)
+      exact Or.inl (ClassicalModels.inCatalog_of_statedClassicalModel G .PSL 3 2 2 h4.2)
     ·
       exact Or.inl <| by
         rcases h5 with ⟨s, _, _, hsz⟩ | ⟨s, _, hpsu⟩
         · exact CFSG.TauCetiBridge.suzukiModel_inCatalog
             (CFSG.RankThree.GF2n.suzukiModel_of_lieModel hsz)
-        · exact CFSG.Assembly.LowTwoRank.inCatalog_of_classicalModel G .PSU 3 2 s hpsu
+        · exact ClassicalModels.inCatalog_of_statedClassicalModel G .PSU 3 2 s hpsu
     ·
       have hRO : (R : Subgroup C).map C.subtype = pCoreOf 2 C := h6.1
       have hW := h6.2.1
@@ -472,8 +476,8 @@ theorem inCatalog_or_tight
     have hOdd : Odd (Nat.card ↥C) := Nat.not_even_iff_odd.1 hev
     have hO2bot : pCoreOf 2 C = ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).2 fun w hw => ?_
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' C ⟨w, hw⟩
-      exact eq_one_of_odd_card hOdd (pCoreOf_le_self C hw) (j := j)
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C ⟨w, hw⟩
+      exact eq_one_of_mem_odd_of_pow hOdd (pCoreOf_le_self C hw) (n := j)
         (by simpa using congrArg Subtype.val hj)
     right
     left

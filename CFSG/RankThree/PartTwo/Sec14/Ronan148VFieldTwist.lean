@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofSubfield
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofField
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofCent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -52,8 +53,8 @@ theorem normalizerMonoidHom_mul_of_mem {Γ : Type} [Group Γ] {X : Subgroup Γ} 
     X.normalizerMonoidHom ⟨σ * z, mul_mem hσN (Subgroup.le_normalizer hzX)⟩ =
       X.normalizerMonoidHom ⟨σ, hσN⟩ * MulAut.conj (⟨z, hzX⟩ : ↥X) := by
   ext x
-  rw [MulAut.mul_apply, MulAut.conj_apply, Sec4.normalizerMonoidHom_apply_coe,
-    Sec4.normalizerMonoidHom_apply_coe]
+  rw [MulAut.mul_apply, MulAut.conj_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom,
+    StandardType.GGRootNorm.coe_normalizerMonoidHom]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   group
 
@@ -133,7 +134,7 @@ theorem exists_mulAut_twist_linear {Γ : Type} [Group Γ] [Finite Γ]
     rw [this, map_one]
   set β' := MulAut.congr τ α' with hβ'
   have hβ'eq : β' = β * MulAut.conj (τ ⟨z, hzX⟩) := by
-    rw [hβ', hα'eq, map_mul, KFacts.congr_mulAutConj]
+    rw [hβ', hα'eq, map_mul, congr_mulAutConj]
   have hβ'3 : β' ^ 3 = 1 := by rw [hβ', ← map_pow, hα'3, map_one]
   have hlin' : β' ∉ linearAutGroup 3 F := by
     intro h
@@ -174,7 +175,7 @@ theorem exists_mulAut_twist_linear {Γ : Type} [Group Γ] [Finite Γ]
     rw [MulEquiv.apply_symm_apply]
     exact h3.symm.trans h1
   have h4 := congrArg Subtype.val h2
-  rw [hα', Sec4.normalizerMonoidHom_apply_coe] at h4
+  rw [hα', StandardType.GGRootNorm.coe_normalizerMonoidHom] at h4
   exact h4
 
 theorem exists_mulAut_twist_unitary {Γ : Type} [Group Γ] [Finite Γ]
@@ -252,7 +253,7 @@ theorem exists_mulAut_twist_unitary {Γ : Type} [Group Γ] [Finite Γ]
     rw [this, map_one]
   set β' := MulAut.congr τ α' with hβ'
   have hβ'eq : β' = β * MulAut.conj (τ ⟨z, hzX⟩) := by
-    rw [hβ', hα'eq, map_mul, KFacts.congr_mulAutConj]
+    rw [hβ', hα'eq, map_mul, congr_mulAutConj]
   have hβ'3 : β' ^ 3 = 1 := by rw [hβ', ← map_pow, hα'3, map_one]
   have hD' : β' ∉ (psuConj hU).range := by
     intro h
@@ -293,7 +294,7 @@ theorem exists_mulAut_twist_unitary {Γ : Type} [Group Γ] [Finite Γ]
     rw [MulEquiv.apply_symm_apply]
     exact h3.symm.trans h1
   have h4 := congrArg Subtype.val h2
-  rw [hα', Sec4.normalizerMonoidHom_apply_coe] at h4
+  rw [hα', StandardType.GGRootNorm.coe_normalizerMonoidHom] at h4
   exact h4
 
 theorem eq_bot_of_field_twist {Γ : Type} [Group Γ] [Finite Γ]
@@ -390,7 +391,7 @@ theorem eq_bot_of_field_twist {Γ : Type} [Group Γ] [Finite Γ]
       apply not_isInnerAut_of_inducesStdKind_field148 hind hσN
       refine ⟨1, ?_⟩
       ext x
-      rw [map_one, MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe]
+      rw [map_one, MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hxK : (x : Γ) ∈ K := hHeq ▸ x.2
       rw [(Subgroup.mem_centralizer_singleton_iff.mp (hKC hxK)).symm, mul_inv_cancel_right]
     · apply hN₀3

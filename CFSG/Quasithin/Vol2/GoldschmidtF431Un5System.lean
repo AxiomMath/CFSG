@@ -23,16 +23,6 @@ section Generic
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSylowTwoOf_map_surj (π : X →* Y) (hπ : Function.Surjective π) {U : Subgroup X}
-    (hU : IsSylowTwoOf U ⊤) : IsSylowTwoOf (U.map π) ⊤ := by
-  obtain ⟨-, hp, hi⟩ := hU
-  refine ⟨le_top, hp.map π, ?_⟩
-  change ¬ 2 ∣ U.relIndex ⊤ at hi
-  change ¬ 2 ∣ (U.map π).relIndex ⊤
-  rw [Subgroup.relIndex_top_right] at hi ⊢
-  rw [Subgroup.index_map, MonoidHom.range_eq_top.2 hπ, Subgroup.index_top, mul_one]
-  exact fun h => hi (h.trans (Subgroup.index_dvd_of_le le_sup_left))
-
 end Generic
 
 section Center
@@ -110,7 +100,7 @@ theorem un5_ker_le : (un5Proj (F := F) (f := f)).ker ≤ unB hF 5 ⊓ unN hF 5 �
   (un5PreQ hF ζ).toSystemOfSimple
 
 theorem isSylowTwoOf_un5System : IsSylowTwoOf (un5System hF ζ).U ⊤ :=
-  isSylowTwoOf_map_surj un5Proj un5Proj_surjective (isSylowTwoOf_unU5 hF)
+  SBc5.isSylowTwoOf_map_surjective un5Proj un5Proj_surjective (isSylowTwoOf_unU5 hF)
 
 end System
 

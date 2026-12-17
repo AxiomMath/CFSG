@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.SignalizerNilpotentSupportingCore
 import CFSG.FeitThompson.Local.PConfigurationKappaFactors
 import CFSG.FeitThompson.Local.PLengthOneNormalComplementElementSubgroup
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -43,7 +45,7 @@ theorem mem_commutator_of_forall_mem_tauTwoPrimes [IsSimpleGroup G] (hna : ¬ Is
     by_contra h
     obtain ⟨p, hp, hpx, hpW⟩ := Nat.Prime.not_coprime_iff_dvd.1 h
     exact notMem_tauTwoPrimes_of_dvd_natCard_W₁ hna hodd hsolv hT hc hp hpW (hx p hp hpx)
-  have hnormal := normal_subgroupOf_commutator_self T
+  have hnormal := normal_commutator_subgroupOf T
   have hidx : ((⁅T, T⁆ : Subgroup G).subgroupOf T).index = Nat.card ↥W₁ := by
     rw [hc.isComplement'_subgroupOf_commutator_W₁.symm.index_eq_card,
       natCard_subgroupOf hc.le_M_W₁]

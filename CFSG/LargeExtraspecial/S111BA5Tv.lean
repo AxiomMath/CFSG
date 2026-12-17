@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111BA5Ut
 public import CFSG.LargeExtraspecial.S111AExists
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem card_eq_card_inf_ptFix_mul {Y : Subgroup S.O} (hY : Y ≤ S.Lbar k) :
 theorem finrank_clSub_inf_fixSub_Lbar :
     finrank (ZMod 2) ↥(S.clSub A ⊓ fixSub S (S.Lbar k)) = 1 := by
   rw [P.hy.hyp4.fixSub_eq, inf_eq_right.mpr ((Submodule.span_singleton_le_iff_mem _ _).mpr
-    (S.cl_mem_clSub P.mem P.memQ)), finrank_span_singleton (cl_conj_z_ne_zero S P.memQ P.ne)]
+    (S.cl_mem_clSub P.mem P.memQ)), finrank_span_singleton (Setting.cl_conj_z_ne_zero S P.memQ P.ne)]
 
 theorem card_Lbar_eq_card_Kbar_mul :
     Nat.card (S.Lbar k) = Nat.card (Kbar S A k) * 2 ^ (finrank (ZMod 2) (S.clSub A) - 1) := by
@@ -85,9 +86,9 @@ theorem Ebar'_apply_mem_clSub {f : S.O} (hf : f ∈ Ebar S k' k) {v : S.Qt}
       ((isPGroup_Lbar S P.memQ').to_le inf_le_left) inf_le_right
   obtain ⟨t, ht, ht1, htc⟩ := exists_ne_one_commute_of_le_normalizer hP2 le_sup_left
     P.Lbar_ne_bot (sup_le le_normalizer inf_le_right)
-  obtain ⟨s, -, rfl⟩ := (mem_Lbar S).mp hf.1
+  obtain ⟨s, -, rfl⟩ := (Setting.mem_Lbar_iff S).mp hf.1
   exact ρ_apply_mem_clSub
-    (P.cfg.map_conj_eq_of_commute_Lbar P.mem P.ne ht ht1 (htc _ (mem_sup_right hf))) hv
+    (P.cfg.map_conj_eq_of_commute_Lbar P.mem P.ne ht ht1 (htc _ (Subgroup.mem_sup_right hf))) hv
 
 theorem Kbar_le_or_le : Kbar S A k ≤ Ebar S k k' ∨ Ebar S k k' ≤ ptFix S (S.clSub A) := by
   by_cases hK : Kbar S A k ≤ Ebar S k k'
@@ -144,7 +145,7 @@ theorem eq_zero_of_mem_clSub {v : S.Qt} (hv : v ∈ S.clSub A)
     · have ea : a = b * S.z := by rw [e, mul_assoc, S.z_mul_z, mul_one]
       rw [ea]; exact mul_mem hbA hzh
   have hmem : a ∈ A ⊓ A.map (MulAut.conj h).toMonoidHom := ⟨haA, haA'⟩
-  rw [P.disj, Setting.mem_zpowers_iff_of_mul_self S.z_mul_z] at hmem
+  rw [P.disj, SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at hmem
   rcases hmem with rfl | rfl
   · exact S.cl_one
   · exact S.cl_z

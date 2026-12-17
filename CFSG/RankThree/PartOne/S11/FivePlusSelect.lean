@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S10.NormalPCoreTwoCommutatorThetaComponent
 import CFSG.RankThree.GroupTheory.CentralLineDetection
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,7 +56,7 @@ theorem select_moved_component {H : Type} [Group H] [Finite H]
     intro J hJ
     have h : ⁅Q.map π, A.map π⁆ = Q.map π := by
       rw [← Subgroup.map_commutator, hQA]
-    have h2 := commutator_le_normalizer_of_components (H := Q.map π) (B := A.map π) hAbar hJ
+    have h2 := S8.commutator_normalizes_component (U := Q.map π) (E := A.map π) hAbar hJ
     rwa [h] at h2
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr ha
   have hzQ : Subgroup.zpowers a ≤ normalizer (Q : Set H) := hzA.trans hAQ
@@ -86,7 +88,7 @@ theorem select_moved_component {H : Type} [Group H] [Finite H]
       rw [Subgroup.map_eq_bot_iff] at h1
       exact h1.trans (QuotientGroup.ker_mk' N).le
     have hDQN : ⁅Q, Subgroup.zpowers a⁆ ≤ Q ⊓ N :=
-      le_inf (commutator_le_left_of_normalizes hzQ) hD1
+      le_inf (comm_le_of_le_normalizer hzQ) hD1
     have hcenQN : ⁅Q ⊓ N, Subgroup.zpowers a⁆ = ⊥ := by
       have h1 := Subgroup.commutator_mono (le_refl (Q ⊓ N)) hzA
       rw [Subgroup.commutator_comm (Q ⊓ N) A] at h1
@@ -99,7 +101,7 @@ theorem select_moved_component {H : Type} [Group H] [Finite H]
     exact Subgroup.le_normalizer_map π
       (Subgroup.mem_map_of_mem π (hzQ (Subgroup.mem_zpowers a)))
   set T := ⁅Q.map π, Subgroup.zpowers (π a)⁆ with hT
-  have hTQ : T ≤ Q.map π := commutator_le_left_of_normalizes hzπ
+  have hTQ : T ≤ Q.map π := comm_le_of_le_normalizer hzπ
   have hmoved : ∃ J : Subgroup (H ⧸ N), IsComponent J ∧ ¬ T ≤ Subgroup.centralizer (J : Set _) := by
     by_contra hcon
     push Not at hcon

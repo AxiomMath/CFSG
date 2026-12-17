@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418Cfg
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryE9
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryE9Gen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,34 +50,6 @@ theorem exists_sub_of_surjective_coprime {C Q : Type*} [Group C] [Group Q] [Fini
   have h3 : Nat.card f.ker = 1 := Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left h2) h1
   exact Subgroup.eq_bot_of_card_eq _ h3
 
-theorem isElemAbelian_of_injective_map {C Q : Type*} [Group C] [Group Q] (π : C →* Q)
-    {E : Subgroup C} (hinj : Function.Injective (π.comp E.subtype))
-    (hE : IsElemAbelian 3 (E.map π)) : IsElemAbelian 3 E := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · apply hinj
-    have hx' : π x ∈ E.map π := ⟨x, x.2, rfl⟩
-    have hy' : π y ∈ E.map π := ⟨y, y.2, rfl⟩
-    have := congrArg Subtype.val (hE.1.is_comm.comm ⟨π x, hx'⟩ ⟨π y, hy'⟩)
-    simpa using this
-  · have h3 : (⟨x, hx⟩ : E) ^ 3 = 1 := by
-      apply hinj
-      have hx' : π x ∈ E.map π := ⟨x, hx, rfl⟩
-      have := hE.2 _ hx'
-      simpa using this
-    simpa using congrArg Subtype.val h3
-
-theorem zpow_apply_eq_of_apply_eq {M : Type*} [Group M] (σ : MulAut M) {y : M} (h : σ y = y)
-    (m : ℤ) : (σ ^ m) y = y := by
-  have h' : σ⁻¹ y = y := by
-    rw [MulAut.inv_def]
-    exact (MulEquiv.symm_apply_eq σ).mpr h.symm
-  induction m using Int.induction_on with
-  | zero => simp
-  | succ n ih =>
-    rw [zpow_add_one, MulAut.mul_apply, h, ih]
-  | pred n ih =>
-    rw [zpow_sub_one, MulAut.mul_apply, h', ih]
-
 theorem exists_elemAbelian_lift {G : Type} [Group G] [Finite G] {K : Subgroup G} {a : G}
     (haK : a ∈ Subgroup.normalizer (K : Set G)) (ha3 : a ^ 3 = 1)
     {E₀ : Subgroup (K ⧸ aschbacherSolvableCore 3 K)} {k : ℕ} (hE₀ : IsElemAbelian 3 E₀)
@@ -88,7 +66,7 @@ theorem exists_elemAbelian_lift {G : Type} [Group G] [Finite G] {K : Subgroup G}
   have hle : Subgroup.zpowers a ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.mpr haK
   let φ : Subgroup.zpowers a →* MulAut K := (Subgroup.normalizerMonoidHom K).comp
     (Subgroup.inclusion hle)
-  have hP : IsPGroup 3 (Subgroup.zpowers a) := isPGroup_zpowers_three ha3
+  have hP : IsPGroup 3 (Subgroup.zpowers a) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3
   have hφ : ∀ (g : Subgroup.zpowers a) (x : K),
       (((φ g) x : K) : G) = (g : G) * (x : G) * (g : G)⁻¹ := fun g x => rfl
   have hφE : ∀ (g : Subgroup.zpowers a) (y : K ⧸ θ), y ∈ E₀ →
@@ -100,7 +78,7 @@ theorem exists_elemAbelian_lift {G : Type} [Group G] [Finite G] {K : Subgroup G}
       apply Subtype.ext
       simp
     rw [hg, map_zpow, map_zpow]
-    exact zpow_apply_eq_of_apply_eq _ (hfix y hy) m
+    exact apply_zpow_eq_of_apply_eq _ (hfix y hy) m
   let C : Subgroup K := E₀.comap π₀ ⊓ (Subgroup.centralizer ({a} : Set G)).comap K.subtype
   let π : C →* E₀ := (π₀.comp C.subtype).codRestrict E₀ (fun c => c.2.1)
   have hπs : Function.Surjective π := by
@@ -283,11 +261,6 @@ theorem exists_elemAbelian_nine_statedSU {F : Type} [Field F] [Finite F] {q : �
         simp [Matrix.mul_apply, Fin.sum_univ_three]
       exact hw1 (hz00.symm.trans (h1.trans h2))
   exact exists_elemAbelian_nine_of_commuting x y hx3 hy3 hxy hx1 hy
-
-theorem zpow_eq_natpow_mod {M : Type*} [Group M] {σ : M} (h3 : σ ^ 3 = 1) (i : ℤ) :
-    σ ^ i = σ ^ (i % 3).toNat := by
-  rw [zpow_eq_zpow_emod i (n := 3) (by exact_mod_cast h3), ← zpow_natCast,
-    Int.toNat_of_nonneg (by omega)]
 
 section Cfg
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136S
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -24,9 +25,9 @@ theorem conc_alt3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
   intro g hg hgN
   have hne : L.map (MulAut.conj g).toMonoidHom ≠ L := fun h =>
     hgN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
-  have hcomp := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj c.comp hg
+  have hcomp := CGT.Foote82.BranchAAux.isComponentOf_conj c.comp hg
   refine ⟨?_, hT g hg hgN⟩
   rw [Subgroup.commutator_comm]
-  exact CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hcomp c.comp hne
+  exact UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hcomp c.comp hne
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

@@ -18,7 +18,7 @@ theorem mem_pCore_range_iff (x : ↥L) :
     f.rangeRestrict x ∈ CFSG.pCore 2 ↥f.range ↔ x ∈ CFSG.pCore 2 ↥L := by
   constructor
   · intro hx
-    have h1 := mem_blockQ_of_mem_pCore hx
+    have h1 := CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hx
     rw [MonoidHom.coe_rangeRestrict, blockQ_range f hkQ, mem_imgL] at h1
     obtain ⟨x', hx'Q, hx'⟩ := h1
     have h2 : f (x'⁻¹ * x) = 1 := by rw [map_mul, map_inv, hx', inv_mul_cancel]
@@ -28,7 +28,7 @@ theorem mem_pCore_range_iff (x : ↥L) :
   · intro hx
     refine mem_pCore_of_mem_blockQ ?_
     rw [MonoidHom.coe_rangeRestrict, blockQ_range f hkQ, mem_imgL]
-    exact ⟨x, mem_blockQ_of_mem_pCore hx, rfl⟩
+    exact ⟨x, CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hx, rfl⟩
 
 @[expose] noncomputable def quotHom : ↥L →* ↥f.range ⧸ CFSG.pCore 2 ↥f.range :=
   (QuotientGroup.mk' (CFSG.pCore 2 ↥f.range)).comp f.rangeRestrict

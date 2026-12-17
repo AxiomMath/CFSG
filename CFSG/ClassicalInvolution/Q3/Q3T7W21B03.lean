@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21B02
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem Hyp21.centralizer_u_le_of_disc
   have hK : K ∈ Ω := h.std.stand.mem
   have hz : IsUniqueInvolution K z := h.std.hz
   have hBelow : Q3T8.Generic.CITBelowU (Nat.card G) := h.std.stand.below
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq
       h.hu2
   obtain ⟨g₀, -, hJ₀nbr, hJ₀t⟩ := Q3T8.Asc77.exists_mem_tqMembers_u hΩ hK hz h.std.hK' h.std.hne
       h.hu
@@ -219,7 +220,7 @@ theorem Hyp21.rLayer_tz_le_sigmaGen_of_eq
   have h3s : ∀ n, Q3T8.Generic.CITBelowU n → Q3T8.Asc77.T3.Thm3SectBelow n :=
     (fun _ h => Q3T7E.thm3SectBelow3_of_ih h)
   have hcA : IsPGroup 2 (Subgroup.zpowers (t * z)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.tz_sq
+      isPGroup_two_zpowers_of_sq h.tz_sq
   refine iSup₂_le fun R hR => iSup_le fun hRc => ?_
   obtain ⟨J₁, hJ₁Ω, hRJ₁⟩ := exists_isSylow2In_of_mem_RSet hR
   have hJ₁t : J₁ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (t * z) :=

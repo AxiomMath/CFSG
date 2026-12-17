@@ -720,7 +720,7 @@ public theorem firstCase_rootLayerTwo_internal_neighbors_card_two
         · exact False.elim (firstCase_rootLayerTwo_not_adjacent_base
             hmin c hfirst d V hV (by simpa [hbase] using W.2))
         · let WN : lineNeighborSet c := ⟨W.1, hN⟩
-          exact False.elim (firstCase_rootNeighbor_not_adjacent_rootLayerTwo
+          exact False.elim (rootTwo_incidence_empty
             hmin c hfirst d WN V hV W.2.symm)
         · exact hT
         · exact False.elim (hF hF')⟩, W.2⟩

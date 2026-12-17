@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBackSpin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -10,15 +11,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped MatrixGroups
 
 namespace F3
-
-theorem mem_fusionZStar_of_mem_center {X : Type*} [Group X] {x : X} (hx : x ∈ center X) :
-    x ∈ Open.fusionZStar X := by
-  unfold Open.fusionZStar
-  rw [mem_comap, mem_center_iff]
-  intro g
-  obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
-  rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    mem_center_iff.mp hx g₀]
 
 theorem orderOf_mul_of_commute {X : Type*} [Group X] {z z₁ : X} (hz : orderOf z = 2)
     (hz₁ : orderOf z₁ = 2) (hc : z * z₁ = z₁ * z) (hne : z₁ ≠ z) : orderOf (z * z₁) = 2 := by
@@ -88,7 +80,7 @@ theorem saturate {J A : Subgroup G} (hJA : J ≤ A) (hJs : (J.subgroupOf A).IsSu
         rw [Nat.card_congr (subgroupOfEquivOfLe hNS).toEquiv, hNdef,
           card_map_of_injective A.subtype_injective]
       rw [h1]
-      exact fun h => (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two ↥A))
+      exact fun h => (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥A))
         (even_iff_two_dvd.mpr h)
     let f₁ : ↥S →* ↥S ⧸ N.subgroupOf S := QuotientGroup.mk' _
     have hf₁ : Function.Surjective f₁ := QuotientGroup.mk'_surjective _
@@ -140,7 +132,7 @@ theorem map_inf_subnormal {G : Type} [Group G] {A B : Subgroup G} (hAB : A ≤ B
     J.map A.subtype ≤ B ⊓ centralizer {(x : G)} ∧
       ((J.map A.subtype).subgroupOf (B ⊓ centralizer {(x : G)})).IsSubnormal := by
   set C := centralizer ({x} : Set ↥A) with hC
-  have hCA : C.map A.subtype = A ⊓ centralizer {(x : G)} := map_subtype_centralizer_mem x
+  have hCA : C.map A.subtype = A ⊓ centralizer {(x : G)} := LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer x
   let eC : ↥C ≃* ↥(C.map A.subtype) := C.equivMapOfInjective A.subtype A.subtype_injective
   have hmap : (J.subgroupOf C).map eC.toMonoidHom =
       (J.map A.subtype).subgroupOf (C.map A.subtype) := by
@@ -162,7 +154,7 @@ theorem map_inf_subnormal {G : Type} [Group G] {A B : Subgroup G} (hAB : A ≤ B
     ext y
     simp only [mem_subgroupOf, mem_inf, mem_comap, coe_inclusion]
     exact ⟨fun h => h.1, fun h => ⟨h, y.2.2⟩⟩
-  exact ⟨hle1.trans hle, CFSG.GroupTheory.isSubnormal_subgroupOf_trans hle1 hle h1 h2⟩
+  exact ⟨hle1.trans hle, fj_isSubnormal_subgroupOf_trans hle1 hle h1 h2⟩
 
 theorem exists_lift_section {X : Type} [Group X] [Finite X] {β u : X}
     (huβ : u ∈ centralizer ({β} : Set X)) (hu : orderOf u = 2) {Y : Subgroup (MBar β)}
@@ -182,7 +174,7 @@ theorem exists_lift_section {X : Type} [Group X] [Finite X] {β u : X}
     change u * u = 1
     rw [← sq, ← hu, pow_orderOf_eq_one])
   have hCmap : C.map π = centralizer {(QuotientGroup.mk ⟨u, huβ⟩ : MBar β)} :=
-    map_centralizer_eq (odd_card_pPrimeCore_two ↥M) hu'2
+    map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card ↥M) hu'2
   let φ : ↥C →* ↥(centralizer ({(QuotientGroup.mk ⟨u, huβ⟩ : MBar β)} : Set (MBar β))) :=
     (π.comp C.subtype).codRestrict _ (fun x => hCmap ▸ mem_map_of_mem π x.2)
   have hφs : Function.Surjective φ := by
@@ -199,7 +191,7 @@ theorem exists_lift_section {X : Type} [Group X] [Finite X] {β u : X}
       rw [← Subgroup.card_map_of_injective C.subtype_injective]
       exact Subgroup.card_dvd_of_le hle
     intro h2
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two ↥M)) (even_iff_two_dvd.mpr
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥M)) (even_iff_two_dvd.mpr
       (h2.trans hc))
   let P₀ := (Y.subgroupOf
     (centralizer {(QuotientGroup.mk ⟨u, huβ⟩ : MBar β)})).comap φ
@@ -229,7 +221,7 @@ theorem exists_lift_section {X : Type} [Group X] [Finite X] {β u : X}
       exact Subgroup.card_dvd_of_le hle
     exact fun h2 => hφk (h2.trans hc)
   obtain ⟨e₀⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective g hgs hgk
-  have hCX : C.map M.subtype = centralizer {β} ⊓ centralizer {u} := map_subtype_centralizer_mem u'
+  have hCX : C.map M.subtype = centralizer {β} ⊓ centralizer {u} := LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer u'
   let eC : ↥C ≃* ↥(centralizer ({β} : Set X) ⊓ centralizer {u}) :=
     (C.equivMapOfInjective M.subtype M.subtype_injective).trans (MulEquiv.subgroupCongr hCX)
   have hPle : (P₀.map C.subtype).map M.subtype ≤ centralizer {β} ⊓ centralizer {u} := by
@@ -268,7 +260,7 @@ theorem lift_solvable {X : Type} [Group X] [Finite X] {β u : X}
         (QuotientGroup.mk ⟨w, hw⟩ : MBar β) ∈ Y → w ∈ J := by
   obtain ⟨P, hPle, hPs, hmem, ⟨eP⟩⟩ := exists_lift_section huβ hu hYle hYs
   obtain ⟨hJ, hJe⟩ := isSolvableTwoComponentIn_sup hPle hPs (eP.trans eY)
-  exact ⟨_, hJ, hJe, fun w hw hwu hwY => mem_sup_left (hmem w hw hwu hwY)⟩
+  exact ⟨_, hJ, hJe, fun w hw hwu hwY => Subgroup.mem_sup_left (hmem w hw hwu hwY)⟩
 
 end F3
 

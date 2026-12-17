@@ -101,7 +101,7 @@ theorem node16 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 : 
   have hVt : ∀ w ∈ d.s56V, d.t * w * d.t⁻¹ = w → ∃ v ∈ d.s56V, w = v * (d.t * v⁻¹ * d.t⁻¹) := by
     intro w hw hwt
     have hwE : w ∈ d.E := by
-      rw [E_eq_V_inf_Ct h49 hd]
+      rw [P4.E_eq_V_inf_centralizer h49 hd]
       refine ⟨hw, mem_centralizer_singleton_iff.2 ?_⟩
       calc w * d.t = (d.t * w * d.t⁻¹) * d.t := by rw [hwt]
         _ = d.t * w := by group
@@ -116,7 +116,7 @@ theorem node16 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 : 
       _ = v⁻¹ * (d.t * v * d.t⁻¹) := h10.comm_V hv₁ (inv_mem hv)
       _ = v⁻¹ * (d.t * v⁻¹⁻¹ * d.t⁻¹) := by rw [inv_inv]
   have hE5 : Nat.card ↥(d.s56V ⊓ centralizer ({d.t} : Set G)) = 2 ^ 5 := by
-    rw [← E_eq_V_inf_Ct h49 hd]
+    rw [← P4.E_eq_V_inf_centralizer h49 hd]
     exact hd.A_facts.1
   obtain ⟨hCK1, hCK2⟩ := card_CK_le h49 hd hz h10
   have hCle : Nat.card ↥(Cv d ⊓ centralizer ({d.t} : Set G)) ≤

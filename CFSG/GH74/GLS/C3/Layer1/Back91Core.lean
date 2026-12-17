@@ -27,14 +27,14 @@ theorem pRank_bot_eq_zero : pRank 2 ↥(⊥ : Subgroup G) = 0 := by
 theorem normalizer_le_conjugate {M Q E : Subgroup G} (hΓ : gammaK 2 Q 1 ≤ M) {g : G}
     (hE : E ≤ conjugate Q g) (hE1 : 1 ≤ pRank 2 ↥E) : normalizer (E : Set G) ≤ conjugate M g := by
   intro n hn
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   set E' : Subgroup G := conjugate E g⁻¹ with hE'
   have hE'Q : E' ≤ Q := by
     intro y hy
-    rw [hE', mem_conjugate_iff'] at hy
+    rw [hE', ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hy' : g⁻¹ * y * g ∈ E := by simpa using hy
     have := hE hy'
-    rw [mem_conjugate_iff'] at this
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at this
     have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
     rwa [e] at this
   have hE'1 : 1 ≤ pRank 2 ↥E' := by rw [hE', pRank_conjugate']; exact hE1
@@ -43,11 +43,11 @@ theorem normalizer_le_conjugate {M Q E : Subgroup G} (hΓ : gammaK 2 Q 1 ≤ M) 
     intro y
     have h1 := hn (g⁻¹ * y * g)
     have e1 : y ∈ E' ↔ g⁻¹ * y * g ∈ E := by
-      rw [hE', mem_conjugate_iff']
+      rw [hE', ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simp
     have e2 : g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹ ∈ E' ↔
         g⁻¹ * (g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹) * g ∈ E := by
-      rw [hE', mem_conjugate_iff']
+      rw [hE', ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simp
     rw [e1, e2]
     have : g⁻¹ * (g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹) * g = n * (g⁻¹ * y * g) * n⁻¹ := by group
@@ -118,10 +118,10 @@ theorem prop91_ab_core
   have hQM : Q ≤ conjugate M g := by
     refine q_le_of_projections hcomm hPQ hQ2 hQne hVR hVab hVsq hVne ?_ ?_
     · intro v hv hv1 c hc
-      have hvQ : g * v * g⁻¹ ∈ Q := mem_conjugate_iff'.1 (hVQg hv)
+      have hvQ : g * v * g⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hVQg hv)
       have hvo : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hVsq v hv) hv1
       have hvo' : orderOf (g * v * g⁻¹) = 2 := by
-        rw [← hvo]; exact U1a.orderOf_conj_eq' g
+        rw [← hvo]; exact Thm1.orderOf_conj_eq g
       have hcc : g * c * g⁻¹ ∈ centralizer ({g * v * g⁻¹} : Set G) := by
         rw [mem_centralizer_singleton_iff]
         have : c * v = v * c := hc
@@ -129,15 +129,15 @@ theorem prop91_ab_core
           _ = g * (v * c) * g⁻¹ := by rw [this]
           _ = g * v * g⁻¹ * (g * c * g⁻¹) := by group
       have := hh.gamma (U1a.centralizer_le_gammaK hvQ hvo' hcc)
-      exact mem_conjugate_iff'.2 this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 this
     · intro U hUQ hUM hUab hUsq
-      have hUe : CFSG.IsElementaryAbelian 2 ↥U := isElementaryAbelian_of_forall hUab hUsq
+      have hUe : CFSG.IsElementaryAbelian 2 ↥U := Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hUab hUsq
       have hUc : Nat.card ↥U = 2 ^ pRank 2 ↥U := card_eq_two_pow_pRank hUe
       set U' : Subgroup G := conjugate U g⁻¹ with hU'
       have hU'1 : U' ≤ conjugate Q g⁻¹ ⊓ M := by
         refine le_inf (conjugate_le_conjugate' hUQ _) ?_
         have := conjugate_le_conjugate' hUM g⁻¹
-        rwa [conjugate_inv_conjugate'] at this
+        rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
       by_cases hr : 2 ≤ pRank 2 ↥U
       · have hg'M : g⁻¹ ∉ M := fun h => hgM (by simpa using M.inv_mem h)
         have hrk : pRank 2 ↥U' ≤ pRank 2 ↥(conjugate Q g⁻¹ ⊓ M) := pRank_mono' hU'1
@@ -159,10 +159,10 @@ theorem prop91_ab_core
     have hg'M : g⁻¹ ∉ M := fun h => hgM (by simpa using M.inv_mem h)
     have hQg : conjugate Q g⁻¹ ≤ M := by
       have := conjugate_le_conjugate' hQM g⁻¹
-      rwa [conjugate_inv_conjugate'] at this
+      rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
     have hinf : conjugate Q g⁻¹ ⊓ M = conjugate Q g⁻¹ := inf_eq_left.2 hQg
     have hrk : pRank 2 ↥(conjugate Q g⁻¹ ⊓ M) = pRank 2 ↥Q := by rw [hinf, pRank_conjugate']
-    have hcd : Nat.card ↥(conjugate Q g⁻¹ ⊓ M) = Nat.card ↥Q := by rw [hinf, card_conjugate']
+    have hcd : Nat.card ↥(conjugate Q g⁻¹ ⊓ M) = Nat.card ↥Q := by rw [hinf, Stage1.Thm3.Sec8.conjugate_card]
     have hQ2' : 2 ≤ pRank 2 ↥(conjugate Q g⁻¹ ⊓ M) := by rw [hrk]; exact hh.rankQ
     have hS := hmax g⁻¹ hg'M hQ2'
     rw [hrk, hcd] at hS
@@ -170,22 +170,22 @@ theorem prop91_ab_core
       have := pRank_mono' hVQg
       rwa [pRank_conjugate'] at this
     have hcardV : Nat.card ↥V ≤ Nat.card ↥(conjugate Q g) := Subgroup.card_le_of_le hVQg
-    rw [card_conjugate'] at hcardV
+    rw [Stage1.Thm3.Sec8.conjugate_card] at hcardV
     have hge : Nat.card ↥Q ≤ Nat.card ↥V := by
       rcases (lex_le_iff'.1 hS) with h | h
       · exact absurd h (by omega)
       · exact h.2
-    exact Subgroup.eq_of_le_of_card_ge hVQg (by rw [card_conjugate']; exact hge)
+    exact Subgroup.eq_of_le_of_card_ge hVQg (by rw [Stage1.Thm3.Sec8.conjugate_card]; exact hge)
   have hQ4 : Nat.card ↥Q = 4 := by
-    rw [← card_conjugate' Q g, ← hVeq]; exact hV4
+    rw [← Stage1.Thm3.Sec8.conjugate_card Q g, ← hVeq]; exact hV4
   have hQab : ∀ q ∈ Q, ∀ q' ∈ Q, q * q' = q' * q := by
     intro q hq q' hq'
     have hx : g⁻¹ * q * g ∈ V := by
-      rw [hVeq, mem_conjugate_iff']
+      rw [hVeq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : g * (g⁻¹ * q * g) * g⁻¹ = q := by group
       rwa [e]
     have hx' : g⁻¹ * q' * g ∈ V := by
-      rw [hVeq, mem_conjugate_iff']
+      rw [hVeq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : g * (g⁻¹ * q' * g) * g⁻¹ = q' := by group
       rwa [e]
     have := hVab _ hx _ hx'
@@ -196,7 +196,7 @@ theorem prop91_ab_core
   have hQsq : ∀ q ∈ Q, q * q = 1 := by
     intro q hq
     have hx : g⁻¹ * q * g ∈ V := by
-      rw [hVeq, mem_conjugate_iff']
+      rw [hVeq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : g * (g⁻¹ * q * g) * g⁻¹ = q := by group
       rwa [e]
     have := hVsq _ hx
@@ -206,7 +206,7 @@ theorem prop91_ab_core
       have := congrArg (fun y => g * y * g⁻¹) this
       simpa [mul_assoc] using this
     exact h2
-  refine ⟨⟨isElementaryAbelian_of_forall hQab hQsq, hQ4⟩, ⟨g, hgM, ?_, hLg, ?_, ?_⟩, hlist'⟩
+  refine ⟨⟨Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hQab hQsq, hQ4⟩, ⟨g, hgM, ?_, hLg, ?_, ?_⟩, hlist'⟩
   · rw [← hVeq]; exact hVM
   · rw [← hVeq]; exact hVR
   · rw [← hVeq]

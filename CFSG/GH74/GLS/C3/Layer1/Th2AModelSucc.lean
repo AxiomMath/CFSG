@@ -13,18 +13,18 @@ section Support
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem support_subset_of_numMoved {y v : Perm α} (hy2 : y * y = 1) (hv : numMoved v = 8)
-    (hy : numMoved y = 4) (hyv : numMoved (y * v) = 4) : y.support ⊆ v.support := by
+    (hy : numMoved y = 4) (hyv : numMoved (y * v) = 4) : y.supportFinset ⊆ v.supportFinset := by
   have hv' : v = y * (y * v) := by rw [← mul_assoc, hy2, one_mul]
-  have hsub : v.support ⊆ y.support ∪ (y * v).support := by
+  have hsub : v.supportFinset ⊆ y.supportFinset ∪ (y * v).supportFinset := by
     conv_lhs => rw [hv']
-    exact Equiv.Perm.support_mul_le y (y * v)
-  have hcard : (y.support ∪ (y * v).support).card ≤ v.support.card := by
-    calc (y.support ∪ (y * v).support).card ≤ y.support.card + (y * v).support.card :=
+    exact Equiv.Perm.supportFinset_mul_subset y (y * v)
+  have hcard : (y.supportFinset ∪ (y * v).supportFinset).card ≤ v.supportFinset.card := by
+    calc (y.supportFinset ∪ (y * v).supportFinset).card ≤ y.supportFinset.card + (y * v).supportFinset.card :=
           Finset.card_union_le _ _
-      _ = v.support.card := by
+      _ = v.supportFinset.card := by
           rw [← numMoved_eq_card_support, ← numMoved_eq_card_support, ← numMoved_eq_card_support,
             hy, hyv, hv]
-  have heq : v.support = y.support ∪ (y * v).support := Finset.eq_of_subset_of_card_le hsub hcard
+  have heq : v.supportFinset = y.supportFinset ∪ (y * v).supportFinset := Finset.eq_of_subset_of_card_le hsub hcard
   intro x hx
   rw [heq]
   exact Finset.mem_union_left _ hx
@@ -34,15 +34,15 @@ theorem exists_even_perm_fix (v : Perm α) {z w : α} (hz : v z = z) (hw : v w =
     ∃ d : Perm α, sign d = 1 ∧ d w = z ∧ ∀ p, v p ≠ p → d p = p := by
   by_cases hwz : w = z
   · exact ⟨1, by simp, by simp [hwz], fun p _ => rfl⟩
-  · have hcard : ({z, w} : Finset α).card < (v.supportᶜ).card := by
-      have h1 : (v.supportᶜ).card = Fintype.card α - v.support.card := by
+  · have hcard : ({z, w} : Finset α).card < (v.supportFinsetᶜ).card := by
+      have h1 : (v.supportFinsetᶜ).card = Fintype.card α - v.supportFinset.card := by
         rw [Finset.card_compl]
       have h2 : ({z, w} : Finset α).card ≤ 2 := Finset.card_le_two
       rw [h1, ← numMoved_eq_card_support]
       omega
     obtain ⟨u, hu, huzw⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
     have huv : v u = u := by
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hu
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hu
       exact hu
     have huz : u ≠ z := fun h => huzw (by simp [h])
     have huw : u ≠ w := fun h => huzw (by simp [h])
@@ -78,8 +78,8 @@ theorem sign_extendLastPerm (g : Perm (Fin n)) : sign (extendLastPerm n g) = sig
   Equiv.Perm.sign_extendDomain g _
 
 theorem card_support_extendLastPerm (g : Perm (Fin n)) :
-    (extendLastPerm n g).support.card = g.support.card :=
-  Equiv.Perm.card_support_extend_domain _
+    (extendLastPerm n g).supportFinset.card = g.supportFinset.card :=
+  Equiv.Perm.card_supportFinset_extend_domain _
 
 theorem exists_extendLastPerm_eq (g : Perm (Fin (n + 1))) (hg : g (Fin.last n) = Fin.last n) :
     ∃ k : Perm (Fin n), extendLastPerm n k = g := by
@@ -152,7 +152,7 @@ theorem factorization_two_card_alternatingGroup :
       (Nat.card (alternatingGroup (Fin 10))).factorization 2 := by
   rw [card_alternatingGroup_eleven,
     Nat.factorization_mul (by norm_num) (Nat.card_pos (α := alternatingGroup (Fin 10))).ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 11), zero_add]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 11), zero_add]
 
 theorem isSylowOf_map_extendLastAlt {S : Subgroup (alternatingGroup (Fin 10))}
     (hS : IsSylowOf 2 S ⊤) : IsSylowOf 2 (S.map (extendLastAlt 10)) ⊤ := by
@@ -278,7 +278,7 @@ theorem amodel_ten_of_eleven (h : AModel 11) : AModel 10 := by
       congrArg Subtype.val (hsq _ hy₂)
     have hsupp := support_subset_of_numMoved hsq₂ hnum h4 hv4
     exact exists_conj_of_extendLastAlt (by omega)
-      (fun x hx => Equiv.Perm.mem_support.1 (hsupp (Equiv.Perm.mem_support.2 hx))) hc'v hc'y
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.1 (hsupp (Equiv.Perm.mem_supportFinset_iff.2 hx))) hc'v hc'y
   · intro s hs hsc hss hs1
     apply hinj
     refine hZ _ (Subgroup.mem_map_of_mem _ hs) ?_ ?_ (hne1 s hs1)

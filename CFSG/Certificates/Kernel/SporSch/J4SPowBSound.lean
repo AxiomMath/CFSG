@@ -9,11 +9,6 @@ namespace CFSG.KS.SporSch.J4B
 
 open CFSG.KC.J4Q CFSG.KC.Loop CFSG.Sporadic.J4Schreier CFSG.SectionRank.Native
 
-theorem beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 variable (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6)
 include hK
@@ -37,19 +32,19 @@ theorem powB_enc : ∀ (f : Nat) {X : Array Nat} (e : Nat), WfN X → e < 2 ^ f 
     rw [ite_eq_right h0, ite_eq_right h1]
     have m := mul_enc hK hX hX
     have ih := powB_enc f (e / 2) m.1 (by rw [pow_succ] at he; omega)
-    have b0 : Nat.beq e 0 = false := beqF h0
-    have b1 : Nat.beq e 1 = false := beqF h1
+    have b0 : Nat.beq e 0 = false := KC.SlpM.chk_beq_false h0
+    have b1 : Nat.beq e 1 = false := KC.SlpM.chk_beq_false h1
     have ev : powBK c rm one (f + 1) (encN X) e = Bool.rec (motive := fun _ => Nat)
         (powBK c rm one f (mulJ c rm (encN X) (encN X)) (e / 2))
         (mulJ c rm (encN X) (powBK c rm one f (mulJ c rm (encN X) (encN X)) (e / 2)))
         (Nat.beq (e % 2) 1) := by
-      simp only [powBK, b0, b1, strictN_eq']
+      simp only [powBK, b0, b1, Ord.strictN_eqO]
       rfl
     rw [ev, ← m.2, ← ih.2]
     by_cases ho : e % 2 = 1
     · rw [ite_eq_left ho, ho]
       exact mul_enc hK hX ih.1
-    · rw [ite_eq_right ho, beqF ho]
+    · rw [ite_eq_right ho, KC.SlpM.chk_beq_false ho]
       exact ⟨ih.1, rfl⟩
 
 theorem powBP_ok {P : Pair} {a b : Nat} (hP : PairOK P a b) (f e : Nat) (he : e < 2 ^ f) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalInductionDatum
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCenterQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public noncomputable section
 
@@ -102,11 +103,11 @@ theorem ti_hull_odd_quotient_central_witness (T : Sylow 2 G) (U : Subgroup G)
   have hnoncentral := ti_element_not_mem_hull_center T U hUT hU hUel hclosed hTI
     hnormal hperfect hquasi hwU hwne
   have hfcentral : f.ker ≤ Subgroup.center L := by
-    rw [central_lift_subgroup_map_kernel, QuotientGroup.ker_mk']
+    rw [subgroupMap_kernel_eq, QuotientGroup.ker_mk']
     intro a ha
     obtain ⟨b, hb, heq⟩ := Subgroup.mem_map.mp ha
     exact (Subtype.ext heq) ▸ oddCenterSubgroup_le_center L hb
-  have hpreimage := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  have hpreimage := comap_center_eq_center
     f (q.subgroupMap_surjective L) hfcentral
   intro hcentral
   obtain ⟨a, ha, heq⟩ := Subgroup.mem_map.mp hcentral

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214D4RInnX
 public import CFSG.RankThree.PartTwo.Sec21.Hering214D4ROutShape
 public import CFSG.RankThree.PartTwo.Sec21.Hering214D4ROutStd
 public import CFSG.RankThree.PartTwo.Sec21.Hering214D4ROutNon
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

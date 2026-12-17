@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2UC
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Lp2Fin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35LpEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -57,28 +58,23 @@ theorem secIdx_conjSub' (g : G) (A L N : Subgroup G) :
   exact Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective
 
 omit [Finite G] in
-theorem conjSub_zpowers' (g x : G) :
-    conjSub g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) :=
-  MonoidHom.map_zpowers _ x
-
-omit [Finite G] in
 theorem rk_smul (g : ↥(H ⊔ M)) (δ : Geo H M) (y : G) :
     S34.rk (g • δ) ((g : G) * y * (g : G)⁻¹) = S34.rk δ y := by
   unfold S34.rk
-  rw [S34.Cb_smul, Vn_smul, ← conjSub_zpowers', secIdx_conjSub']
+  rw [S34.Cb_smul, Vn_smul, ← SzVB.conjSub_zpowers_eq, secIdx_conjSub']
 
 theorem That2_le_of_rk (hS : Sit H M S) {δ l ρ : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) (hρl : l ∈ nbrs ρ) {t : G} (ht : t ∈ Qv δ ⊓ Qv l)
     (htρ : S34.rk ρ t = 2) : That2 ρ l ≤ (Qv δ ⊓ Qv l) ⊔ Qv ρ := by
-  have hlv : vtype l = true := Std.vtype_nbr_S5 hδ hl
+  have hlv : vtype l = true := S34.cii_vtype_true hδ hl
   have hlρ : ρ ∈ nbrs l := Std.mem_nbrs_symm.mp hρl
-  have hρ : vtype ρ = false := Std.vtype_nbr_S3 hlv hlρ
+  have hρ : vtype ρ = false := Kleidman.F204.vtype_nbr_false hlv hlρ
   obtain ⟨c⟩ := exists_chart2 hS hρ
   have hδl : δ ∈ nbrs l := Std.mem_nbrs_symm.mp hl
   set N : Subgroup G := Qv δ ⊓ Qv l with hN
   have hQlρ : Qv l ≤ stab ρ := Std.Qv_le_stab hS hlρ
   have hNs : N ≤ stab ρ ⊓ stab l :=
-    le_inf (inf_le_right.trans hQlρ) (inf_le_right.trans (Ch.Qv_le_stab' l))
+    le_inf (inf_le_right.trans hQlρ) (inf_le_right.trans (S29.S29Step5.Qv_le_stab_self l))
   have hts : t ∈ stab ρ := hQlρ ht.2
   have hsw : (c.θ ⟨t, hts⟩).IsSwap := by
     have h1 : S34.rk ρ t = idx orth (c.θ ⟨t, hts⟩) := c.rk_eq_idx hts
@@ -95,7 +91,7 @@ theorem That2_le_of_rk (hS : Sit H M S) {δ l ρ : Geo H M} (hδ : vtype δ = fa
       Set (Perm (Fin 5)))) := by
     intro q hq
     refine (c.mem_preθ_iff ⟨q, hQlρ hq⟩).mpr ?_
-    refine mem_normalizer_of_forall (fun u hu => ?_) (fun u hu => ?_)
+    refine keyRR_mem_normalizer_of (fun u hu => ?_) (fun u hu => ?_)
     · obtain ⟨a, ha, rfl⟩ := (c.mem_bar_iff).mp hu
       refine (c.mem_bar_iff).mpr ⟨⟨q, hQlρ hq⟩ * a * ⟨q, hQlρ hq⟩⁻¹, ?_, by simp⟩
       exact hnorm q hq _ ha
@@ -136,8 +132,8 @@ theorem nbarThat_II (hS : Sit H M S) (_hII : CaseII H M) (hLP : ClaimLP H M) :
     rw [← secIdx_Zv_eq_Cb (hU _ hp.vδ') (Zv_le_Cb' hS hp.vδ') hvs]
     exact hv2
   intro δ l ρ hδ hl hρl hne
-  have hlv := Std.vtype_nbr_S5 hδ hl
-  have hρ : vtype ρ = false := Std.vtype_nbr_S3 hlv (Std.mem_nbrs_symm.mp hρl)
+  have hlv := S34.cii_vtype_true hδ hl
+  have hρ : vtype ρ = false := Kleidman.F204.vtype_nbr_false hlv (Std.mem_nbrs_symm.mp hρl)
   obtain ⟨g, hg1, hg2, hg3⟩ := Std.arc_trans hS hp.vδ' hb.1 (Std.mem_nbrs_symm.mp hb.2.1)
     (back_ne hp hb) hρ hρl hl (Ne.symm hne)
   subst hg1 hg2 hg3

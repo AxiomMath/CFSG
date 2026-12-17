@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.PartII.O3.Witness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,14 +42,6 @@ theorem exists_ncard_conjOrbit_eq_pow [Finite X] {K : Subgroup X} (hK : IsPGroup
 end Orbit
 
 section Order
-
-theorem mem_normalizer_of_mul_self {g : X} {P : Subgroup X} (hg : g * g = 1)
-    (hgP : ∀ r ∈ P, g * r * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set X) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  refine Subgroup.mem_normalizer_iff.2 fun r => ⟨hgP r, fun h => ?_⟩
-  have h' := hgP _ h
-  rwa [hinv, show g * (g * r * g) * g = g * g * r * (g * g) by group, hg, one_mul,
-    mul_one] at h'
 
 theorem Pair.exists_card_sup_eq (hP : Pair X E) {d x : X} (hd : d ∈ E) (hx : x ∈ E)
     (hdx : d * x = x * d) (P : Subgroup X)
@@ -94,7 +87,7 @@ theorem fib_eq_of_pairwise {d x : X} (hd : d ∈ E) (hx : x ∈ LocalClass E d)
   have hxy : x * y ≠ y * x := hpw x hx y hy (Ne.symm hyx)
   by_contra hny
   obtain ⟨w, hw⟩ := hS.exists_isWit hx.1 hy.1 hxy
-  have hdmu : d ∈ muSet E x y := ⟨mem_localClass_symm hd hx, mem_localClass_symm hd hy⟩
+  have hdmu : d ∈ muSet E x y := ⟨LocalR3.mem_localClass_symm hd hx, LocalR3.mem_localClass_symm hd hy⟩
   have hnd : ¬ IsWit E d x y := fun h => hny ⟨hy.1, h.2⟩
   have hwd : w * d = d * w := Pair.commute_of_isWit hP hw hdmu hnd
   have hwD : w ∈ LocalClass E d := ⟨hw.1.1.1, fun h => hnd (h ▸ hw), hwd⟩
@@ -158,7 +151,7 @@ theorem ncard_localClass_le_three_of_pairwise {d : X} (hd : d ∈ E)
         rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [mul_assoc, hgc.2.2, ← mul_assoc, hf.2.2.2, mul_assoc]
       have hnc : g * f ≠ f * g := fun h => hpw f hfD g hgd (Ne.symm hgf) h.symm
-      exact ⟨f * g, ⟨hfg, hfgc⟩, Pair.mul_conj_eq hP hfD.1 hgd.1 hnc⟩
+      exact ⟨f * g, ⟨hfg, hfgc⟩, Pair.conj_mul_left hP hfD.1 hgd.1 hnc⟩
     · rintro ⟨r, ⟨hr, hrc⟩, rfl⟩
       have hrc' : c * r = r * c := (Subgroup.mem_centralizer_singleton_iff.1 hrc).symm
       have hmem : r * f * r⁻¹ ∈ LocalClass E d :=

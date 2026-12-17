@@ -134,7 +134,7 @@ theorem twentySeven_dvd_fixedSubgroup_odd (h1 : EllQ1Lower) (h2 : MinusToralLowe
     · rw [hφ]
       exact twentySeven_dvd_cocycle_q1 h1 hp hp2 hp3 hf hq hK σ hσ g hg
     · have := twentySeven_dvd_cocycle_q1 h1 hp hp2 hp3 hf hq hK σ hσ g hg
-      rwa [← hφ, oddFixedSubgroup_inv] at this
+      rwa [← hφ, E6Descent.fixedSubgroup_inv_eq] at this
   · exact twentySeven_dvd_q2 h2 h3 hp hp2 hp3 hf hq hK σ hσ α hα3 hαord hαin
 
 end CFSG.HardMathSupport.Lang.E27Lie

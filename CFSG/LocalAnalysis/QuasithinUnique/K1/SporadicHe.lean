@@ -7,8 +7,6 @@ public import CFSG.Sporadic.He
 public meta import Certificates.Data.CFSGNative.He.Certificate
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHeInputs
 public import Certificates.Certificate4141
-public import Certificates.Certificate3168
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -19,6 +17,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+import Certificates.Kernel.LocalQT.Base.C4141
+import Certificates.Kernel.LocalQT.Base.C4141H
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -67,14 +68,6 @@ theorem he_base_property :
   rw [h2] at h1
   exact h1
 
-theorem he_valid : slpValidAux heProg 2 = true :=
-  Certificates.certificate4141.1
-
-theorem he_cert :
-    BaseCertS 8330 heB heSLP heQp 170 249 253 251 255
-      heEnum.1 heEnum.2.1 heEnum.2.2 10 :=
-  Certificates.certificate4141.2
-
 theorem he_group_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian J := by
   have ha : tab 8330 (a : J) = heTa.toList := by
     rw [tab_eq_of_rep (n := 8330) _ (a : J) rep_alpha]
@@ -83,10 +76,10 @@ theorem he_group_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian J := 
     rw [tab_eq_of_rep (n := 8330) _ (b : J) rep_beta]
     simp [heTb, orb]
   refine noStronglyClosedElemAbelian_of_baseCertS (n := 8330) heB he_base_lt he_base_property
-    (a : J) (b : J) heProg he_valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
+    (a : J) (b : J) heProg KD.LQT.C4141.valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
     heEnum.2.2 10 3935925 (by rw [card_J]; norm_num) (by decide) ?_
   rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-  exact he_cert
+  exact KD.LQT.C4141.cert
 
 theorem he_noStronglyClosedElemAbelian : NoStronglyClosedElemAbelian (Carrier .He) := by
   have h : NoStronglyClosedElemAbelian CFSG.Blueprint.NativeSporadic.He :=

@@ -292,3 +292,56 @@ theorem QV_resC (c : D.Cbar) (v : Vt S D.g D.t) :
 end S2Data
 
 end CFSG.GF2Type.Smith1980Orth
+
+end
+
+namespace CFSG.GF2Type.Smith1980Orth.S2Data
+open Subgroup
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S4
+variable {G : Type} [Group G] [Finite G] {S : Setting G} {M1 : Subgroup S.O} (D : S2Data S M1)
+
+public theorem coord_add_coord (p q p' q' : Vt S D.g D.t) :
+    D.coord (p, q) + D.coord (p', q') = D.coord (p + p', q + q') := by
+  rw [← map_add]
+  rfl
+
+end CFSG.GF2Type.Smith1980Orth.S2Data
+
+namespace CFSG.GF2Type.Smith1980Orth.S2Data
+open Subgroup
+open QuadraticMap
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S4
+variable {G : Type} [Group G] [Finite G] {S : Setting G} {M1 : Subgroup S.O} (D : S2Data S M1)
+
+public theorem coord_mem_orbitMbar_iff {p q : Vt S D.g D.t} :
+    D.coord (p, q) ∈ D.orbitMbar ↔ (q = 0 ∧ p ≠ 0 ∧ D.QV p = 0) ∨ (p = 0 ∧ q ≠ 0 ∧ D.QV q = 0) ∨
+      (p = q ∧ p ≠ 0 ∧ D.QV p = 0) := by
+  rw [D.mem_orbitMbar_iff_coord]
+  constructor
+  · rintro ⟨s, hs0, hsQ, h | h | h⟩
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
+      exact Or.inl ⟨rfl, hs0, hsQ⟩
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
+      exact Or.inr (Or.inl ⟨rfl, hs0, hsQ⟩)
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
+      exact Or.inr (Or.inr ⟨rfl, hs0, hsQ⟩)
+  · rintro (⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩)
+    · exact ⟨p, h1, h2, Or.inl rfl⟩
+    · exact ⟨q, h1, h2, Or.inr (Or.inl rfl)⟩
+    · exact ⟨p, h1, h2, Or.inr (Or.inr rfl)⟩
+
+end CFSG.GF2Type.Smith1980Orth.S2Data
+
+namespace CFSG.GF2Type.Smith1980Orth.S2Data
+open Subgroup
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S4
+variable {G : Type} [Group G] [Finite G] {S : Setting G} {M1 : Subgroup S.O} (D : S2Data S M1)
+
+public theorem resC_mem_orthogonalGroup (c : D.Cbar) :
+    D.resC c ∈ TauCeti.QuadraticMap.orthogonalGroup D.QV :=
+  D.range_resC_le_orthogonalGroup (fun _ hv => D.QV_eq_zero_iff hv) ⟨c, rfl⟩
+
+end CFSG.GF2Type.Smith1980Orth.S2Data

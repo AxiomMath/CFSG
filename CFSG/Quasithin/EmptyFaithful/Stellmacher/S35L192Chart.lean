@@ -28,15 +28,6 @@ variable (c : Chart2 β)
 include c
 
 omit [Finite G] in
-theorem img_sup_Cb' {U : Subgroup G} (hUV : U ≤ Vn β) : c.img (U ⊔ Cb β) = c.img U := by
-  apply le_antisymm
-  · have h : U ⊔ Cb β ≤ c.pre (c.img U) :=
-      sup_le ((c.le_pre_iff hUV).mpr le_rfl) (c.Cb_le_pre _)
-    calc c.img (U ⊔ Cb β) ≤ c.img (c.pre (c.img U)) := c.img_mono h
-      _ = c.img U := c.img_pre _
-  · exact c.img_mono le_sup_left
-
-omit [Finite G] in
 theorem bar_sup' {A B : Subgroup G} (hA : A ≤ stab β) (hB : B ≤ stab β) :
     c.bar (A ⊔ B) = c.bar A ⊔ c.bar B := by
   unfold S35.Ch2.Chart2.bar
@@ -55,7 +46,7 @@ theorem isQuad_bar' (hS : Sit H M S) (hp : S34.PD β α') : IsQuad (c.bar (Vn α
   obtain ⟨u, hu, rfl⟩ := (c.mem_bar_iff).mp ha
   rw [← c.img_commSec hle] at hw
   have hcs : commSec (Vn α') (Cb β) (Vn β) = ⁅Vn β, Vn α'⁆ ⊔ Cb β := rfl
-  rw [hcs, img_sup_Cb' c ((PD_comm_le hS hp).trans inf_le_left)] at hw
+  rw [hcs, Chart2.img_sup_Cb c ((PD_comm_le hS hp).trans inf_le_left)] at hw
   obtain ⟨r, hr, rfl⟩ := (c.mem_img_iff').mp hw
   refine (c.comm_mem_iff u r).mp ?_
   have h1 : ⁅(r : G), (u : G)⁆ ∈ ⁅⁅Vn β, Vn α'⁆, Vn α'⁆ :=
@@ -80,7 +71,7 @@ theorem isElemAb_bar' (hS : Sit H M S) (α' : Geo H M) :
     obtain ⟨v, hv, rfl⟩ := (c.mem_bar_iff).mp hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (F7.isElemAbelian_comm hE hu hv)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hE hu hv)
 
 omit [Finite G] in
 theorem secIdx_eq_two_iff (hRk : RkZvEq H M) (hβ : vtype β = false) {x : G} (hx : x ∈ stab β) :

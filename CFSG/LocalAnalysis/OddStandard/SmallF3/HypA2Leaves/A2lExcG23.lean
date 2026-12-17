@@ -25,7 +25,7 @@ theorem a2l_fStarSimple_card {Q : Type} [Group Q] (h : HypA2.FStarSimple Q) :
       (t = .POmegaPlus → Nat.card Q = ordD n (3 ^ d)) ∧
       (t = .POmegaMinus → Nat.card Q = ordTwistedD n (3 ^ d)) :=
     fun hn hm => CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hp
-      (GH74.statedClassicalModel_of_lieModel hn hm)
+      (LieModel.statedClassicalModel_of_ne_zero hn hm)
   unfold HypA2.FStarSimple at h
   rcases h with h1 | h2 | h3 | h4 | h5
   · left

@@ -69,131 +69,11 @@ private theorem uliftRepresentation_pf32_character
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
 
-private theorem isBookIrreducibleCharacter_of_group_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsBookIrreducibleCharacter χ := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  constructor
-  · refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      uliftRepresentation_pf32 (G := G) (V := Fin n → ℂ) ρ, ?_⟩
-    ext g
-    simpa [hchar] using
-      (uliftRepresentation_pf32_character (G := G) (V := Fin n → ℂ) (ρ := ρ) g).symm
-  · rw [Section1.IsIrreducibleCharacter]
-    have hρclass : Section1.IsClassFunction ρ.character := by
-      intro x g
-      simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-    have htoeq :
-        Section1.toConjClassFunction ρ.character hρclass =
-          Theory.Character.characterClassFunction ρ := by
-      apply Section1.toConjClassFunction_eq_of_apply
-      intro g
-      rfl
-    calc
-      Section1.scalarProduct G χ χ =
-          Section1.scalarProduct G ρ.character ρ.character := by rw [hchar]
-      _ = Theory.Character.classFunctionInner
-          (Section1.toConjClassFunction ρ.character hρclass)
-          (Section1.toConjClassFunction ρ.character hρclass) :=
-        (Section1.classFunctionInner_toConjClassFunction
-          ρ.character ρ.character hρclass hρclass).symm
-      _ = Theory.Character.classFunctionInner
-          (Theory.Character.characterClassFunction ρ)
-          (Theory.Character.characterClassFunction ρ) := by rw [htoeq]
-      _ = 1 :=
-        (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hirr
-
-private theorem isClassFunction_of_commGroup
+public theorem isClassFunction_of_commGroup
     {A : Type*} [CommGroup A] (φ : Section1.ClassFunction A) :
     Section1.IsClassFunction φ := by
   intro x g
   simp [mul_assoc]
-
-private theorem scalarProduct_signed_irreducible_ne_zero_iff
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : IsSignedIrreducibleCharacter χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
-    Section1.scalarProduct G χ ψ ≠ 0 ↔
-      ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  have hμ_book := isBookIrreducibleCharacter_of_group_irreducible hμ
-  have hψ_book := isBookIrreducibleCharacter_of_group_irreducible hψ
-  constructor
-  · intro hsp
-    by_cases hμψ : μ = ψ
-    · exact ⟨ε, hε, by simp [hμψ]⟩
-    · have hzeroμ : Section1.scalarProduct G μ ψ = 0 := by
-        exact Section1.scalarProduct_isBookIrreducible_ne μ ψ hμ_book hψ_book hμψ
-      have hzero :
-          Section1.scalarProduct G (ε • μ) ψ = 0 := by
-        rw [Section1.scalarProduct_smul_left, hzeroμ]
-        simp
-      exact (hsp hzero).elim
-  · rintro ⟨ε', hε', hEq⟩
-    rcases hε' with rfl | rfl
-    · have hself : Section1.scalarProduct G ψ ψ = (1 : ℂ) := by
-        simpa [Section1.IsIrreducibleCharacter] using
-          (isBookIrreducibleCharacter_of_group_irreducible hψ).2
-      have hneq_zero : (ε : ℂ) ≠ 0 := by
-        rcases hε with rfl | rfl <;> norm_num
-      rw [hEq, Section1.scalarProduct_smul_left, hself]
-      norm_num
-    · have hself : Section1.scalarProduct G ψ ψ = (1 : ℂ) := by
-        simpa [Section1.IsIrreducibleCharacter] using
-          (isBookIrreducibleCharacter_of_group_irreducible hψ).2
-      have hneq_zero : (-1 : ℂ) ≠ 0 := by norm_num
-      rw [hEq, Section1.scalarProduct_smul_left, hself]
-      exact mul_ne_zero hneq_zero one_ne_zero
-
-private theorem isVirtualCharacter_of_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : IsSignedIrreducibleCharacter χ) :
-    Theory.Character.IsVirtualCharacter χ := by
-  rcases hχ with ⟨ε, hε, ψ, hψ, rfl⟩
-  rcases hε with rfl | rfl
-  · simpa using isVirtualCharacter_of_irreducibleCharacterOnGroup hψ
-  · simpa using isVirtualCharacter_neg
-      (isVirtualCharacter_of_irreducibleCharacterOnGroup hψ)
-
-private theorem isVirtualCharacter_zsmul
-    {G : Type u} [Group G] [Finite G]
-    (n : ℤ) {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter (n • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem isVirtualCharacter_finset_sum
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} (s : Finset ι) (Φ : ι → Section1.ClassFunction G)
-    (hΦ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Φ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      have hzero : Theory.Character.IsVirtualCharacter ((0 : Section1.ClassFunction G)) := by
-        simpa using
-          (isVirtualCharacter_sub
-            (G := G)
-            (χ := Section1.principalCharacter G)
-            (ψ := Section1.principalCharacter G)
-            isVirtualCharacter_principalCharacter
-            isVirtualCharacter_principalCharacter)
-      simpa using hzero
-  | @insert a s ha ih =>
-    have ha' : Theory.Character.IsVirtualCharacter (Φ a) := hΦ a (Finset.mem_insert_self a s)
-    have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-      exact ih (by
-        intro i hi
-        exact hΦ i (Finset.mem_insert_of_mem hi))
-    simpa [Finset.sum_insert ha] using isVirtualCharacter_add ha' hs'
 
 private theorem isClassFunction_weightedFamilySum
     {G : Type u} [Group G] {ι : Type*} [Fintype ι]
@@ -279,7 +159,7 @@ private theorem weightedFamilySum_eq_of_inner_omega
             (Section1.classFunctionInner_toConjClassFunction
               α (ω i j) hαclass (hω.is_class i j))
 
-private theorem isClassFunction_of_irreducibleCharacterOnGroup
+public theorem isClassFunction_of_irreducibleCharacterOnGroup
     {G : Type u} [Group G] [Finite G]
     {χ : Section1.ClassFunction G}
     (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
@@ -288,7 +168,7 @@ private theorem isClassFunction_of_irreducibleCharacterOnGroup
   intro x g
   simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
 
-private theorem isClassFunction_of_signedIrreducible
+public theorem isClassFunction_of_signedIrreducible
     {G : Type u} [Group G] [Finite G]
     {χ : Section1.ClassFunction G}
     (hχ : IsSignedIrreducibleCharacter χ) :
@@ -297,7 +177,7 @@ private theorem isClassFunction_of_signedIrreducible
   exact Section1.isClassFunction_smul ε μ
     (isClassFunction_of_irreducibleCharacterOnGroup hμ)
 
-private theorem supportedOn_apply_pf32
+public theorem supportedOn_apply_pf32
     {H : Type*} {A : Set H} {phi : Section1.ClassFunction H}
     (h : Section1.supportedOn phi A) :
     ∀ g, g ∉ A → phi g = 0 := by
@@ -308,52 +188,13 @@ private noncomputable def deltaFunction_pf32
     {H : Type*} [DecidableEq H] (a : H) : Section1.ClassFunction H :=
   fun x => if x = a then 1 else 0
 
-private theorem supportedOn_basis_pf32
+public theorem supportedOn_basis_pf32
     {H J : Type*} [Finite H] [Fintype J]
     {A : Set H} (basis : Module.Basis J ℂ (Section1.classFunctionsOn H A)) (j : J) :
     Section1.supportedOn (basis j : Section1.ClassFunction H) A := by
   exact (Section1.mem_classFunctionsOn).1 (basis j).property
 
-private theorem scalarProduct_add_right_pf32
-    {H : Type*} [Finite H] (phi psi1 psi2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H phi (psi1 + psi2) =
-      Section1.scalarProduct H phi psi1 + Section1.scalarProduct H phi psi2 := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_smul_right_pf32
-    {H : Type*} [Finite H] (z : ℂ) (phi psi : Section1.ClassFunction H) :
-    Section1.scalarProduct H phi (z • psi) = Section1.scalarProduct H phi psi * star z := by
-  calc
-    Section1.scalarProduct H phi (z • psi)
-        = (Nat.card H : ℂ)⁻¹ * ∑ g : H, (phi g * star (psi g)) * star z := by
-            rw [Section1.scalarProduct]
-            congr 1
-            refine Finset.sum_congr rfl ?_
-            intro g hg
-            simp [mul_left_comm, mul_comm]
-    _ = (Nat.card H : ℂ)⁻¹ * ((∑ g : H, phi g * star (psi g)) * star z) := by
-          rw [Finset.sum_mul]
-    _ = Section1.scalarProduct H phi psi * star z := by
-          simp [Section1.scalarProduct, mul_left_comm, mul_comm]
-
-private theorem scalarProduct_sub_right_pf32
-    {H : Type*} [Finite H] (phi psi1 psi2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H phi (psi1 - psi2) =
-      Section1.scalarProduct H phi psi1 - Section1.scalarProduct H phi psi2 := by
-  calc
-    Section1.scalarProduct H phi (psi1 - psi2)
-        = Section1.scalarProduct H phi (psi1 + (-1 : ℂ) • psi2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H phi psi1 +
-          Section1.scalarProduct H phi ((-1 : ℂ) • psi2) := by
-          rw [scalarProduct_add_right_pf32]
-    _ = Section1.scalarProduct H phi psi1 - Section1.scalarProduct H phi psi2 := by
-          rw [scalarProduct_smul_right_pf32]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_sum_left_pf32
+public theorem scalarProduct_sum_left_pf32
     {H I : Type*} [Finite H] [Fintype I]
     (psi : Section1.ClassFunction H) (d : I → ℂ) (phi : I → Section1.ClassFunction H) :
     Section1.scalarProduct H (∑ i, d i • phi i) psi =
@@ -365,7 +206,7 @@ private theorem scalarProduct_sum_left_pf32
   | @insert i s hi hs =>
       simp [hi, Section1.scalarProduct_add_left, Section1.scalarProduct_smul_left, hs]
 
-private theorem scalarProduct_sum_right_pf32
+public theorem scalarProduct_sum_right_pf32
     {H I : Type*} [Finite H] [Fintype I]
     (phi : Section1.ClassFunction H) (d : I → ℂ) (psi : I → Section1.ClassFunction H) :
     Section1.scalarProduct H phi (∑ i, d i • psi i) =
@@ -375,9 +216,9 @@ private theorem scalarProduct_sum_right_pf32
   | empty =>
       simp [Section1.scalarProduct]
   | @insert i s hi hs =>
-      simp [hi, scalarProduct_add_right_pf32, scalarProduct_smul_right_pf32, hs]
+      simp [hi, sp_add_right, sp_smul_right, hs]
 
-private theorem scalarProduct_eq_zero_of_support_disjoint_pf32
+public theorem scalarProduct_eq_zero_of_support_disjoint_pf32
     {H : Type*} [Finite H]
     {A : Set H} {phi psi : Section1.ClassFunction H}
     (hphi : Section1.supportedOn phi A)
@@ -398,7 +239,7 @@ private theorem scalarProduct_eq_zero_of_support_disjoint_pf32
   rw [Section1.scalarProduct, hsum]
   simp
 
-private theorem basis_test_iff_orthogonalTo_subspace_pf32
+public theorem basis_test_iff_orthogonalTo_subspace_pf32
     {H J : Type*} [Finite H] [Fintype J]
     {A : Set H} (basis : Module.Basis J ℂ (Section1.classFunctionsOn H A))
     (eta : Section1.ClassFunction H) :
@@ -447,7 +288,7 @@ private theorem scalarProduct_delta_left_pf32
       (Nat.card H : ℂ)⁻¹ * star (phi a) := by
   simp [Section1.scalarProduct, deltaFunction_pf32]
 
-private theorem proposition_1_3_a_special_pf32
+public theorem proposition_1_3_a_special_pf32
     {G : Type*} [Group G] [Finite G]
     {H : Subgroup G} [Finite H]
     {A : Set H}
@@ -490,7 +331,7 @@ private theorem proposition_1_3_a_special_pf32
           Section1.scalarProduct G (ind (basis j : Section1.ClassFunction H)) mu -
             ∑ i, Section1.scalarProduct H (basis j : Section1.ClassFunction H) (chi i) *
               star (d i) := by
-      simp [diff, rhs, hfrob, scalarProduct_sub_right_pf32,
+      simp [diff, rhs, hfrob, Section5.scalarProduct_sub_right_pf53,
         scalarProduct_sum_right_pf32]
     have hmain :
         Section1.scalarProduct G (ind (basis j : Section1.ClassFunction H)) mu -
@@ -508,7 +349,7 @@ private theorem proposition_1_3_a_special_pf32
             ∑ i, Section1.scalarProduct H (basis j : Section1.ClassFunction H) (chi i) *
               star (d i) = 0 := by
         exact sub_eq_zero.mpr hj.symm
-      simpa [diff, rhs, hfrob, scalarProduct_sub_right_pf32,
+      simpa [diff, rhs, hfrob, Section5.scalarProduct_sub_right_pf53,
         scalarProduct_sum_right_pf32] using hmain
     have hAllZero :
         ∀ phi ∈ Section1.classFunctionsOn H A, Section1.scalarProduct H phi diff = 0 :=
@@ -753,7 +594,7 @@ public theorem theorem_3_2_statement_of_pf35
           ∃ z : ℤ,
             Section1.scalarProduct W α (ω p.1 p.2) = (z : ℂ) := by
       intro p
-      exact scalarProduct_isVirtualCharacter_eq_int hα
+      exact Section2.scalarProduct_isVirtualCharacter_eq_int hα
         (isVirtualCharacter_of_irreducibleCharacterOnGroup (hω.irreducible p.1 p.2))
     have hterm :
         ∀ p : I × J,
@@ -768,8 +609,8 @@ public theorem theorem_3_2_statement_of_pf35
         ext g
         simp [zsmul_eq_mul]
       rw [hsmul]
-      exact isVirtualCharacter_zsmul z
-        (isVirtualCharacter_of_signedIrreducible (hsigned p.1 p.2))
+      exact Section5.isVirtualCharacter_zsmul_pf56 z
+        (isVirtualCharacter_of_signedIrreducible_pf35 (hsigned p.1 p.2))
     have hsum :
         Theory.Character.IsVirtualCharacter
           (Section1.weightedFamilySum
@@ -777,7 +618,7 @@ public theorem theorem_3_2_statement_of_pf35
             (fun p : I × J => χ p.1 p.2)) := by
       rw [weighted_eq_sum α]
       simpa using
-        isVirtualCharacter_finset_sum (G := G)
+        Section5.isVirtualCharacter_finset_sum_pf56 (G := G)
           (Finset.univ : Finset (I × J))
           (fun p => Section1.scalarProduct W α (ω p.1 p.2) • χ p.1 p.2)
           (by
@@ -1125,5 +966,198 @@ public theorem theorem_3_2_of_notation_3_3
     (W1 := W1) (W2 := W2) (W := W)
     (I := I) (J := J) (i0 := i0) (j0 := j0)
     (ω := ω) (χ := χ) h hω horth hsigned h00 hInd
+
+end CFSG.Section3
+
+end
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+
+public theorem step8_isClassFunction_weightedFamilySum
+    {G : Type u} [Group G]
+    {iota : Type*} [Finite iota]
+    (w : iota → Complex) (phi : iota → ClassFunction G)
+    (hphi : ∀ i : iota, IsClassFunction (phi i)) :
+    IsClassFunction (weightedFamilySum w phi) := by
+  classical
+  intro x g
+  rw [weightedFamilySum]
+  exact Finset.sum_congr rfl fun i _hi => by
+    simp [hphi i x g]
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section6
+universe u
+
+public theorem theorem_6_6_toConjClassFunction_irreducible
+    {G : Type u} [Group G] [Finite G]
+    {χ : Section1.ClassFunction G}
+    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
+    Theory.Character.IsIrreducibleConjCharacter
+      (Section1.toConjClassFunction χ
+        (Section3.isClassFunction_of_irreducibleCharacterOnGroup hχ)) := by
+  rcases hχ with ⟨n, ρ, hρirr, hχeq⟩
+  let hχclass := Section3.isClassFunction_of_irreducibleCharacterOnGroup
+    ⟨n, ρ, hρirr, hχeq⟩
+  have htoeq :
+      Section1.toConjClassFunction χ hχclass =
+        Theory.Character.characterClassFunction ρ := by
+    apply Section1.toConjClassFunction_eq_of_apply
+    intro g
+    rw [hχeq]
+    rfl
+  refine ⟨⟨n, ρ, htoeq⟩, ?_⟩
+  rw [htoeq]
+  exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hρirr
+
+end CFSG.Section6
+
+namespace CFSG.Section3
+universe u
+
+public theorem sigmaOfPF35_eq_inducedCF_on_CFOn_pf39
+    {G : Type u} [Group G] [Finite G]
+    {W1 W2 W : Subgroup G}
+    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
+    {i0 : I} {j0 : J}
+    {ω : I → J → Section1.ClassFunction W}
+    {χ : I → J → Section1.ClassFunction G}
+    (h : hypothesis_3_1_statement W1 W2 W)
+    (hω : notation_3_3_statement W1 W2 W I J i0 j0 ω)
+    (_horth : IsOrthonormalDoubleFamily χ)
+    (_hsigned : ∀ i j, IsSignedIrreducibleCharacter (χ i j))
+    (h00 : χ i0 j0 = Section1.principalCharacter G)
+    (hInd : ∀ i j, i ≠ i0 → j ≠ j0 →
+      Section1.inducedCF W (alphaIJ W i0 j0 ω i j) =
+        Section1.principalCharacter G - χ i j0 - χ i0 j + χ i j)
+    (α : Section1.ClassFunction W)
+    (hα : Section2.CFOn W (cyclicTISet W1 W2 W) α) :
+    sigmaOfPF35 ω χ α = Section1.inducedCF W α := by
+  classical
+  let σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G :=
+    sigmaOfPF35 ω χ
+  have hσ_omega : ∀ i j, σ (ω i j) = χ i j := by
+    intro i j
+    simpa [σ] using sigmaOfPF35_apply_omega ω χ hω.orthonormal i j
+  have hαbasis := proposition_3_4
+    (W1 := W1) (W2 := W2) (W := W)
+    (I := I) (J := J) (i0 := i0) (j0 := j0) (omega := ω) h hω
+  rcases hαbasis.2.2 α hα with ⟨c, rfl⟩
+  have hbase :
+      ∀ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+        σ (alphaIJ W i0 j0 ω p.1.1 p.1.2) =
+          Section1.inducedCF W (alphaIJ W i0 j0 ω p.1.1 p.1.2) := by
+    rintro ⟨⟨i, j⟩, hi, hj⟩
+    have hσprincipal : σ (Section1.principalCharacter W) = Section1.principalCharacter G := by
+      calc
+        σ (Section1.principalCharacter W) = σ (ω i0 j0) := by rw [hω.principal]
+        _ = χ i0 j0 := hσ_omega i0 j0
+        _ = Section1.principalCharacter G := h00
+    calc
+      σ (alphaIJ W i0 j0 ω i j) =
+          σ (Section1.principalCharacter W) - σ (ω i j0) - σ (ω i0 j) + σ (ω i j) := by
+        simp [alphaIJ, map_sub, map_add]
+      _ = Section1.principalCharacter G - χ i j0 - χ i0 j + χ i j := by
+        rw [hσprincipal, hσ_omega i j0, hσ_omega i0 j, hσ_omega i j]
+      _ = Section1.inducedCF W (alphaIJ W i0 j0 ω i j) := by
+        symm
+        exact hInd i j hi hj
+  calc
+    σ (∑ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+        c p • alphaIJ W i0 j0 ω p.1.1 p.1.2) =
+      ∑ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+        c p • σ (alphaIJ W i0 j0 ω p.1.1 p.1.2) := by
+          rw [map_sum]
+          refine Finset.sum_congr rfl ?_
+          intro p hp
+          simp
+    _ =
+      ∑ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+        c p • Section1.inducedCF W (alphaIJ W i0 j0 ω p.1.1 p.1.2) := by
+          refine Finset.sum_congr rfl ?_
+          intro p hp
+          rw [hbase p]
+    _ =
+      Section1.inducedCFLinear W
+        (∑ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+          c p • alphaIJ W i0 j0 ω p.1.1 p.1.2) := by
+        rw [map_sum]
+        refine Finset.sum_congr rfl ?_
+        intro p hp
+        exact (map_smul (Section1.inducedCFLinear W) (c p)
+          (alphaIJ W i0 j0 ω p.1.1 p.1.2)).symm
+    _ =
+      Section1.inducedCF W
+        (∑ p : {p : I × J // p.1 ≠ i0 ∧ p.2 ≠ j0},
+          c p • alphaIJ W i0 j0 ω p.1.1 p.1.2) := by
+        rfl
+
+end CFSG.Section3
+
+namespace CFSG.Section3
+universe u
+
+public theorem mapsVirtualCharacters_sigmaOfPF35_pf39
+    {G : Type u} [Group G] [Finite G]
+    {W1 W2 W : Subgroup G}
+    {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
+    {i0 : I} {j0 : J}
+    {ω : I → J → Section1.ClassFunction W}
+    {χ : I → J → Section1.ClassFunction G}
+    (_hω : notation_3_3_statement W1 W2 W I J i0 j0 ω)
+    (hsigned : ∀ i j, IsSignedIrreducibleCharacter (χ i j)) :
+    MapsVirtualCharacters (sigmaOfPF35 ω χ) := by
+  intro α hα
+  have hint :
+      ∀ p : I × J,
+        ∃ z : ℤ,
+          Section1.scalarProduct W α (ω p.1 p.2) = (z : ℂ) := by
+    intro p
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hα
+      (isVirtualCharacter_of_irreducibleCharacterOnGroup
+        (_hω.irreducible p.1 p.2))
+  have hterm :
+      ∀ p : I × J,
+        Theory.Character.IsVirtualCharacter
+          (Section1.scalarProduct W α (ω p.1 p.2) • χ p.1 p.2) := by
+    intro p
+    rcases hint p with ⟨z, hz⟩
+    rw [hz]
+    have hχvirt : Theory.Character.IsVirtualCharacter (χ p.1 p.2) := by
+      rcases hsigned p.1 p.2 with ⟨ε, hε, ψ, hψ, hEq⟩
+      rcases hε with rfl | rfl
+      · simpa [hEq] using isVirtualCharacter_of_irreducibleCharacterOnGroup hψ
+      · simpa [hEq] using Section2.isVirtualCharacter_neg
+          (isVirtualCharacter_of_irreducibleCharacterOnGroup hψ)
+    have hsmul :
+        (z : ℂ) • χ p.1 p.2 =
+          (z • χ p.1 p.2 : Section1.ClassFunction G) := by
+      ext g
+      simp [zsmul_eq_mul]
+    rw [hsmul]
+    exact isVirtualCharacter_zsmul_pf39 z hχvirt
+  have hsum :
+      Theory.Character.IsVirtualCharacter
+        (Section1.weightedFamilySum
+          (fun p : I × J => Section1.scalarProduct W α (ω p.1 p.2))
+          (fun p : I × J => χ p.1 p.2)) := by
+    unfold Section1.weightedFamilySum
+    rw [show (@Finset.univ (I × J) (Fintype.ofFinite (I × J))) = (Finset.univ : Finset (I × J)) by
+      ext p
+      simp]
+    simpa using
+      isVirtualCharacter_finset_sum_pf39
+        (G := G)
+        (s := (Finset.univ : Finset (I × J)))
+        (χ := fun p => Section1.scalarProduct W α (ω p.1 p.2) • χ p.1 p.2)
+        (by
+          intro p _hp
+          exact hterm p)
+  simpa [sigmaOfPF35] using hsum
 
 end CFSG.Section3

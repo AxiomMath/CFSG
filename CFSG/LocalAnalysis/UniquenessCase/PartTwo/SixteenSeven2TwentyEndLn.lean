@@ -6,6 +6,7 @@ public import CFSG.LieType.Simplicity.TitsElements
 public import CFSG.Quasithin.Background.F918V2Defs2
 public import CFSG.Quasithin.Background.HSL
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem s16c167_endUnits_ln {W : Type} [CommGroup W] [Finite W] {H : Subgroup (M
       simpa using h0))
   have hcne : c ≠ 0 := fun hc0 => hg_e0_ne (by rw [hc e0, hc0, zero_smul])
   have hc1 : c = 1 := by
-    rcases CFSG.LieType.Simplicity.TitsBits.eq_zero_or_eq_one_of_card_eq_two hK2' c with
+    rcases eq_zero_or_one_of_card_two hK2' c with
       h | h
     · exact absurd h hcne
     · exact h

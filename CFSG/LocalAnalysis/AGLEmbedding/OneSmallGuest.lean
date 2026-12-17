@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallConfig
 import CFSG.LocalAnalysis.AGLEmbedding.AThreePLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 theorem exists_rank_seven_of_le {X : Type*} [Group X] [Finite X] {n : ℕ} (hn : 21 ≤ n)
     {ι : alternatingGroup (Fin n) →* X} (hι : Function.Injective ι) :
     ∃ Y : Subgroup X, IsPGroup 3 Y ∧ Group.rank Y = 7 := by
-  obtain ⟨φ, hφ⟩ := exists_injective_pi_alternatingGroup (k := 7) (m := 3) (n := n) (by omega)
+  obtain ⟨φ, hφ⟩ := exists_injective_pi_alt (k := 7) (m := 3) (n := n) (by omega)
   exact ⟨_, isPGroup_range_rank Nat.prime_three (φ := ι.comp φ) (hι.comp hφ)
     (fun a b => funext fun i => alternatingGroup_three_comm (a i) (b i))
     (fun a => funext fun i => alternatingGroup_three_pow (a i))
@@ -68,9 +69,9 @@ theorem D1OneSmallData.exists_rank_four_le_of_altTwoP (hd : D1OneSmallData p P M
   obtain ⟨zb, hzbR, hzbK, hzbp, hzbc⟩ := hd.z
   obtain ⟨hN, -⟩ := hd.cfg.red.rankOne_principle hd.comp hd.noncyclic hzbR hzbK hzbp hzbc
   obtain ⟨T₁, hT₁, -⟩ := hd.exists_sylow
-  obtain ⟨Ψ₁, hΨ₁⟩ := exists_injective_pi_alternatingGroup (k := 2) (m := p) (n := 2 * p) le_rfl
+  obtain ⟨Ψ₁, hΨ₁⟩ := exists_injective_pi_alt (k := 2) (m := p) (n := 2 * p) le_rfl
   obtain ⟨c, hc⟩ :=
-    exists_prime_orderOf_dvd_card' p (prime_dvd_natCard_alternatingGroup hp hd.cfg.red.ne_two)
+    exists_prime_orderOf_dvd_card' p (qsAlt_prime_dvd_card hp hd.cfg.red.ne_two)
   set C : Subgroup (alternatingGroup (Fin p)) := Subgroup.zpowers c
   have hCcard : Nat.card C = p := by rw [Nat.card_zpowers, hc]
   have hCcomm : ∀ x y : C, x * y = y * x := (Subgroup.zpowers_isMulCommutative c).is_comm.comm
@@ -136,7 +137,7 @@ theorem D1OneSmallData.exists_rank_four_le_of_altTwoP (hd : D1OneSmallData p P M
       fin_cases i <;> simp
     rw [hx, map_mul]
     exact (d1X0 p M H).mul_mem (hblock 0 1 (by decide) _) (hblock 1 0 (by decide) _)
-  obtain ⟨ιU, hιU⟩ := exists_injective_pi_alternatingGroup (k := 2) (m := 3) (n := p) (by omega)
+  obtain ⟨ιU, hιU⟩ := exists_injective_pi_alt (k := 2) (m := 3) (n := p) (by omega)
   set χ := Ψ.comp (ιU.compLeft (Fin 2))
   have hχ : Function.Injective χ :=
     hΨ.comp fun x y hxy => funext fun i => hιU (congrFun hxy i)

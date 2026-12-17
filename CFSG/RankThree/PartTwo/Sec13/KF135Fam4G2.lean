@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeNarrowGlue434Out
 public import CFSG.RankThree.PartTwo.Sec12.Hering129LRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcG2
 public import CFSG.RankThree.PartOne.K133.G2Odd
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -18,17 +19,6 @@ namespace FamOdd
 
 variable {S : Type} [Group S] [Finite S] {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S}
   {V : Subgroup (MulAut S)}
-
-theorem exists_isElemAbelian_of_le_pRank' {G : Type*} [Group G] [Finite G] {q : ℕ}
-    [hq : Fact q.Prime] {H : Subgroup G} {k : ℕ} (hk : k ≤ CFSG.Open.pRank q H) :
-    ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian q E ∧ Nat.card E = q ^ k := by
-  obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hq.out.one_lt H
-  obtain ⟨F, hF⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) q (hcard ▸ pow_dvd_pow q hk)
-  have hF' : CFSG.Open.IsElemAbelian q F :=
-    ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (hE.comm a.1.2 b.1.2))⟩⟩,
-      fun y _ => Subtype.ext (by simpa using hE.2 _ y.2)⟩
-  refine ⟨(F.map E.subtype), (Subgroup.map_subtype_le F).trans hEH, hF'.map _, ?_⟩
-  rw [Subgroup.card_map_of_injective Subtype.val_injective, hF]
 
 theorem exists_elemAbelian_cube_of_le_inner (h : KF135Hyp S p P x u V) (hP : P ≤ inner S)
     (hab : ∀ Q : Sylow p S, IsMulCommutative (Q : Subgroup S)) :
@@ -74,7 +64,7 @@ theorem g2_hyp_false {q : TauCeti.PrimePower} (hq3 : 3 < q.p) (he : q.exponent =
         (Or.inl ⟨rfl, ⟨hv, ⟨φ⟩⟩⟩)
     rw [he, mul_one] at hrank
     have : Fact q.p.Prime := ⟨q.prime_p⟩
-    obtain ⟨E, hEH, hE, hEc⟩ := exists_isElemAbelian_of_le_pRank' hrank
+    obtain ⟨E, hEH, hE, hEc⟩ := SectionRank.exists_isElemAbelian_card_of_le_pRank hrank
     rw [← hpr] at hE hEc
     exact false_of_h2a_witness h hE hEc hT hT2 (hHT ▸ hEH)
   ·

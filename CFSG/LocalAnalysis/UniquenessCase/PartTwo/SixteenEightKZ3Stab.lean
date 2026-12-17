@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -223,14 +224,9 @@ private lemma s16kCardV : Nat.card s16kV = 64 := by
   rw [Nat.card_eq_fintype_card]
   simp [ZMod.card]
 
-private lemma s16kCardBlock : Nat.card (Multiplicative (Fin 2 → ZMod 2)) = 4 := by
-  rw [← Nat.card_congr (Multiplicative.ofAdd : (Fin 2 → ZMod 2) ≃ _)]
-  rw [Nat.card_eq_fintype_card]
-  simp [ZMod.card]
-
 private lemma s16kPlane_card (i : Fin 3) : Nat.card (s16kPlane i) = 16 := by
   have h := Subgroup.card_ker_mul_card_of_surjective (s16kBlockHom_surjective i)
-  rw [s16kCardBlock, s16kCardV] at h
+  rw [card_vec2, s16kCardV] at h
   change Nat.card (s16kBlockHom i).ker * 4 = 64 at h
   change Nat.card (s16kBlockHom i).ker = 16
   omega
@@ -754,12 +750,6 @@ private lemma s16k_stab_perm {g : S16kGL6}
     rw [hpi_spec i, hpi_spec i', hii]
   exact s16kPlane_injective ((Subgroup.map_injective (s16kMV_injective g)) hmap)
 
-private lemma s16k_stab_line {g : S16kGL6} {pi : Fin 3 → Fin 3}
-    (hpi : Function.Injective pi)
-    (hπ : ∀ i : Fin 3, (s16kPlane i).map (s16kMV g) = s16kPlane (pi i)) (i : Fin 3) :
-    (s16kLineV i).map (s16kMV g) = s16kLineV (pi i) :=
-  s16kLineV_map hpi hπ i
-
 private lemma s16k_stab_conj_gen_omega {g : S16kGL6} {pi : Fin 3 → Fin 3}
     (hpi : Function.Injective pi)
     (hline : ∀ i : Fin 3, (s16kLineV i).map (s16kMV g) = s16kLineV (pi i))
@@ -850,7 +840,7 @@ theorem s16k_z3_stab_F0 {g : S16kGL6}
     g ∈ Subgroup.normalizer (s16kDiag : Set S16kGL6) := by
   obtain ⟨pi, hpi, hπ⟩ := s16k_stab_perm hg hF
   have hline : ∀ i : Fin 3, (s16kLineV i).map (s16kMV g) = s16kLineV (pi i) :=
-    fun i => s16k_stab_line hpi hπ i
+    fun i => s16kLineV_map hpi hπ i
   have hginv : g⁻¹ ∈ Subgroup.normalizer (s16kScal : Set S16kGL6) :=
     (Subgroup.normalizer (s16kScal : Set S16kGL6)).inv_mem hg
   rw [s16k_mem_normalizer_diag_iff]

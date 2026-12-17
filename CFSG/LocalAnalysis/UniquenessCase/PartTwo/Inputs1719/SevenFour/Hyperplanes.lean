@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Fro
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Orbits
 public import CFSG.Quasithin.Background.D2Y2
 public import CFSG.LieType.SeitzGeneration.HyperAnisoBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,41 +21,10 @@ abbrev hypPart (E D : Subgroup (MulAut W)) : Subgroup W := commSub ⊤ E ⊓ fix
   {D | D ∈ hyperplanes p E ∧ hypPart E D ≠ ⊥}
 
 omit [Finite W] in
-private theorem h74_comm {p : ℕ} {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E)
-    {x y : MulAut W} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-private theorem h74_odd_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) : Odd (Nat.card E) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p E := fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := p)).mp hpg
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
-private theorem h74_finite_subgroup (M : Type*) [Group M] [Finite M] : Finite (Subgroup M) :=
-  Finite.of_injective (fun H : Subgroup M => (H : Set M)) SetLike.coe_injective
-
-omit [Finite W] in
-private theorem h74_map_conj_eq {E : Subgroup (MulAut W)} {n : MulAut W}
-    (hn : n ∈ normalizer (E : Set (MulAut W))) :
-    E.map (MulAut.conj n).toMonoidHom = E := by
-  refine le_antisymm ?_ ?_
-  · rintro x ⟨y, hy, rfl⟩
-    have h := (Subgroup.mem_normalizer_iff.mp hn y).mp hy
-    simpa [MulAut.conj_apply] using h
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨n⁻¹ * x * n, ?_, ?_⟩
-    · simpa using (Subgroup.mem_normalizer_iff.mp
-        ((normalizer (E : Set (MulAut W))).inv_mem hn) x).mp hx
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-omit [Finite W] in
-private theorem h74_map_hypPart_conj {E D : Subgroup (MulAut W)} {n : MulAut W}
+public theorem h74_map_hypPart_conj {E D : Subgroup (MulAut W)} {n : MulAut W}
     (hn : n ∈ normalizer (E : Set (MulAut W))) :
     (hypPart E D).map n.toMonoidHom = hypPart E (D.map (MulAut.conj n).toMonoidHom) := by
-  have hEimg := h74_map_conj_eq (E := E) hn
+  have hEimg := f4e_map_conj_eq (X := E) hn
   have hU : (commSub ⊤ E).map n.toMonoidHom = commSub ⊤ E := by
     have h := commV_map_conj_eq E n
     rw [hEimg, commV_eq_commSub] at h
@@ -62,7 +32,7 @@ private theorem h74_map_hypPart_conj {E D : Subgroup (MulAut W)} {n : MulAut W}
   unfold hypPart
   rw [Subgroup.map_inf _ _ _ n.injective, hU, ← CFSG.Quasithin.fixV_map_conj_eq D n]
 
-private theorem h74_hypPart_decomposition (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime)
+public theorem h74_hypPart_decomposition (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) :
     iSupIndep (fun D : hyperplanes p E => hypPart E D) ∧
       (⨆ D : hyperplanes p E, hypPart E D) = commSub ⊤ E := by
@@ -106,7 +76,7 @@ theorem map_conj_mem_hypSupp {p : ℕ} {E D : Subgroup (MulAut W)} {n : MulAut W
     (hn : n ∈ normalizer (E : Set (MulAut W))) (hD : D ∈ hypSupp p E) :
     D.map (MulAut.conj n).toMonoidHom ∈ hypSupp p E := by
   obtain ⟨⟨hDE, hDr⟩, hDne⟩ := hD
-  have hEimg := h74_map_conj_eq hn
+  have hEimg := f4e_map_conj_eq hn
   have hmap := h74_map_hypPart_conj (E := E) (D := D) hn
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · exact hEimg ▸ Subgroup.map_mono hDE
@@ -135,7 +105,7 @@ private theorem h74_exists_complement {p : ℕ} (hp : p.Prime) {E D : Subgroup (
     intro h
     rw [h, Subgroup.relIndex_self] at hDr
     exact hp.ne_one hDr.symm
-  obtain ⟨x, hxE, hxD⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hDA hDEne)
+  obtain ⟨x, hxE, hxD⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hDA hDEne)
   have hsup : D ⊔ Subgroup.zpowers x = E :=
     CFSG.LieType.SeitzGeneration.HyperBlocks.sup_zpowers_eq hp hDA hDr hxE hxD
   have hxord : orderOf x = p := by
@@ -147,7 +117,7 @@ private theorem h74_exists_complement {p : ℕ} (hp : p.Prime) {E D : Subgroup (
   exact ⟨x, hxE, hxD, hxord, hsup⟩
 
 omit [Finite W] in
-private theorem h74_mem_normalizer_of_mem {p : ℕ} {E D : Subgroup (MulAut W)}
+public theorem h74_mem_normalizer_of_mem {p : ℕ} {E D : Subgroup (MulAut W)}
     (hE : IsElemAbelian p E) (hDA : D ≤ E) {x : MulAut W} (hxE : x ∈ E) :
     x ∈ normalizer (D : Set (MulAut W)) := by
   have hconj : ∀ y ∈ E, x * y * x⁻¹ = y := by
@@ -167,7 +137,7 @@ private theorem h74_mem_normalizer_of_mem {p : ℕ} {E D : Subgroup (MulAut W)}
     rwa [hconj y hyE] at hy
 
 omit [Finite W] in
-private theorem h74_hypPart_stable_of_mem_normalizer {E D : Subgroup (MulAut W)}
+public theorem h74_hypPart_stable_of_mem_normalizer {E D : Subgroup (MulAut W)}
     {x : MulAut W} (hnormE : x ∈ normalizer (E : Set (MulAut W)))
     (hnormD : x ∈ normalizer (D : Set (MulAut W))) :
     ∀ m ∈ hypPart E D, x m ∈ hypPart E D := by
@@ -181,7 +151,7 @@ private theorem h74_hypPart_stable_of_mem_normalizer {E D : Subgroup (MulAut W)}
     exact h
   · exact fixV_apply_mem_of_mem_normalizer hnormD hm.2
 
-private theorem h74_hypPart_inf_fixV_zpowers_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ}
+public theorem h74_hypPart_inf_fixV_zpowers_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {E D : Subgroup (MulAut W)} (hE : IsElemAbelian p E)
     {x : MulAut W} (hsup : D ⊔ Subgroup.zpowers x = E) :
     hypPart E D ⊓ fixV (Subgroup.zpowers x) = ⊥ := by
@@ -192,7 +162,7 @@ private theorem h74_hypPart_inf_fixV_zpowers_eq_bot (hW : ∀ w : W, w ^ 2 = 1) 
       (fun _ _ _ _ => Subgroup.mem_top _)).2
     simpa using h
   have h1 : fixV D ⊓ fixV (Subgroup.zpowers x) = fixV E := by
-    rw [← FixVLat.fixV_sup_eq D (Subgroup.zpowers x), hsup]
+    rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf D (Subgroup.zpowers x), hsup]
   unfold hypPart
   rw [inf_assoc, h1]
   exact hbot
@@ -320,5 +290,37 @@ theorem le_ncard_hypSupp (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (h
   have hfin : (hypSupp p E).Finite := (finite_hyperplanes p E).subset (fun D hD => hD.1)
   calc c ≤ (hypOrbit N D).ncard := horb D hD.1
     _ ≤ (hypSupp p E).ncard := Set.ncard_le_ncard hsub hfin
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour
+open CFSG.Quasithin
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations (hyperplanes)
+variable {W : Type} [CommGroup W] [Finite W]
+
+public lemma rk_iSup_hypPart_eq_sum {p : ℕ} {E : Subgroup (MulAut W)}
+    (hdec : iSupIndep (fun D : hyperplanes p E => hypPart E D))
+    (T : Finset (Subgroup (MulAut W))) (hT : ∀ D ∈ T, D ∈ hyperplanes p E) :
+    rk ↥(⨆ D ∈ T, hypPart E D) = ∑ D ∈ T, rk ↥(hypPart E D) := by
+  classical
+  have hmap : (T.subtype (fun D => D ∈ hyperplanes p E)).map
+      (Function.Embedding.subtype (fun D => D ∈ hyperplanes p E)) = T := by
+    rw [Finset.subtype_map, Finset.filter_true_of_mem hT]
+  have hsup : (⨆ D ∈ T, hypPart E D) =
+      ⨆ D ∈ T.subtype (fun D => D ∈ hyperplanes p E), hypPart E D := by
+    conv_lhs => rw [← hmap]
+    rw [← Finset.sup_eq_iSup, Finset.sup_map, Finset.sup_eq_iSup]
+    rfl
+  have hsum : (∑ D ∈ T, rk ↥(hypPart E D)) =
+      ∑ D ∈ T.subtype (fun D => D ∈ hyperplanes p E), rk ↥(hypPart E D) := by
+    conv_lhs => rw [← hmap]
+    rw [Finset.sum_map]
+    rfl
+  rw [hsup, hsum,
+    rk_iSup_biSup_eq_sum (fun D : hyperplanes p E => hypPart E D) hdec
+      (T.subtype (fun D => D ∈ hyperplanes p E))]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour

@@ -15,7 +15,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     (x y : G) (L K : Subgroup G) : Prop :=
   ∃ M : GGQTwoAmbModel p Bs y x K (L ⊔ K), GGQTwoAmbBasis M ∧
     ∃ k : ℕ, 3 ≤ k ∧ ∃ f : Fin (2 * k) ≃ {i // i ≠ M.a},
-      ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j
+      ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j
 
 @[expose] def GGQ2GammaNbrPosAmbDCell : Prop :=
   ∀ {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G},

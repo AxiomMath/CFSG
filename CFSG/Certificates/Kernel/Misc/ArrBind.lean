@@ -18,7 +18,7 @@ private theorem fld_packL {w : Nat} : ∀ l : List Nat, (packL w l).2 = true →
     rw [Bool.and_eq_true] at h
     have hx : x < 2 ^ w := by
       have := Nat.blt_eq.mp h.2
-      rwa [PackFld.shl_eq, Nat.one_mul] at this
+      rwa [PF.shl_eq, Nat.one_mul] at this
     obtain ⟨ha, hf⟩ := fld_packL xs h.1
     refine ⟨fun y hy => ?_, ?_⟩
     · rcases List.mem_cons.mp hy with rfl | hy

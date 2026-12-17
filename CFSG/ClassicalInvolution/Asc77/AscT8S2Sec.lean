@@ -30,11 +30,6 @@ theorem exists_conj_le_of_le_sup_odd {N P V : Subgroup H} [N.Normal] (hN : Odd (
   refine ⟨n, hn, hVV'.trans ?_⟩
   rw [← hxV, conjSub_mul, conjSub_eq_self_of_mem hw]
 
-omit [Finite H] in
-theorem natCard_conjSub_eq (g : H) (K : Subgroup H) : Nat.card (conjSub g K) = Nat.card K :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).toEquiv).symm
-
 end Lift
 
 section Member
@@ -73,7 +68,7 @@ theorem eq_image_of_mem_USet_le_sylow (hp : p ≠ 2) {Λ : Set (Subgroup H)}
     rwa [conjSub_inv_conjSub] at this
   have hcard : 2 < Nat.card ↥(conjSub n⁻¹ J ⊓ (S : Subgroup H)) := by
     have h1 := Subgroup.card_le_of_le hle
-    rw [natCard_conjSub_eq] at h1
+    rw [NDB.NDBG.card_conjSub] at h1
     omega
   have hJeq : conjSub n⁻¹ J = J₀ := hK1 _ hJ' hcard
   have hJn : J = conjSub n J₀ := by

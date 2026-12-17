@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorFree
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinement
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorNormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -75,7 +78,7 @@ theorem stationary_all_prime_odd_core_has_cyclic_fixed_factor_and_fixed_free_com
   intro qe T₀ Y H₀ J Na Ya Ja Ea A₀ D R M
   classical
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.index_ne_two_of_isSimpleGroup hGnonab
-  let : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  let : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   obtain ⟨-, htV, hsV, -, ht1, -, -, -, hts'⟩ := pair_facts t s ht hs hsC hts
   have hcomm : Commute t s := hts'
   have hcovL := all_stationary_covers_give_original_layer_coverage t s hcov
@@ -103,7 +106,7 @@ theorem stationary_all_prime_odd_core_has_cyclic_fixed_factor_and_fixed_free_com
   have hDM : D ≤ M := hDeq ▸ Subgroup.centralizer_le_normalizer _
   have hMD : M ≤ Subgroup.normalizer (D : Set G) := by
     rw [← hDeq]
-    exact normalizer_le_normalizer_centralizer' _
+    exact normalizer_le_centralizer_normalizer _
   have hRn : M ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.SignalizerFunctor.Helpers.characteristic_subgroup_map_normalized M D hMD
       (CFSG.pPrimeCore 2 D)

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Sp62Pk.Sound
 public import Certificates.Data.Kernel.Sp62X1
 public import Certificates.Data.Kernel.Sp6TwoT
 public import Certificates.Data.Sp62.Involutions
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -54,10 +55,6 @@ theorem cnt_pk {v : List ℕ} (hv : canon6 v = true) :
     · simp only [Bool.false_eq_true, ite_false, ih]
     · simp only [ite_true, List.length_cons, ih]
 
-theorem decide_lt (a b : ℕ) : decide (a < b) = Nat.blt a b := by
-  apply Bool.eq_iff_iff.2
-  rw [decide_eq_true_iff, Nat.blt_eq]
-
 theorem peel_pk (d : ℕ) : ∀ (P : List (List ℕ)) {R : List (List ℕ)},
     (∀ c ∈ P, canon6 c = true) → (∀ c ∈ R, canon6 c = true) →
       sp62PeelOK d R P = peelN d (R.map pk) (P.map pk)
@@ -69,7 +66,7 @@ theorem peel_pk (d : ℕ) : ∀ (P : List (List ℕ)) {R : List (List ℕ)},
     have hR' : ∀ c ∈ R.erase v, canon6 c = true := fun c hc => hR c (List.mem_of_mem_erase hc)
     have e : peelN d (R.map pk) ((v :: P).map pk) = (memN (pk v) (R.map pk) &&
         Nat.blt (cntN (pk v) (R.map pk)) d && peelN d (eraseN (pk v) (R.map pk)) (P.map pk)) := rfl
-    rw [sp62PeelOK, e, contains_pk hv hR, cnt_pk hv hR, decide_lt,
+    rw [sp62PeelOK, e, contains_pk hv hR, cnt_pk hv hR, decLtN,
       peel_pk d P (fun c hc => hP c (List.mem_cons_of_mem v hc)) hR', erase_pk hv hR]
 
 theorem res_pk : ∀ (P : List (List ℕ)) {R : List (List ℕ)},

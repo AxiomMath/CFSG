@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Step23
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
 
 public section
 
@@ -58,10 +59,10 @@ theorem fiNoUp_fi24 (hsec : Link5bSection) (pf : FiPinned) (lit : Sol78Lit)
       (Junction.sol78JunctionAt_of_cor23SSec (lit.cor23.sec ih.uHered)) ihS fiNoUp_nil hN
       hidx hkp hQ (by simp) h (Or.inl pf.excl24) hEven pf.notExc24
   have hstd : StdBare Q :=
-    fiStdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax (inL_ne_of_fStarSimple' hN hQ)
+    fiStdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax (Hyp.inL_ne_of_fStarSimple hN hQ)
       (pf.rank24 ↥Q hQq h)
   have hcov : OddCover .Fi24Prime Q := ⟨hQq, pf.mult24 ↥Q hQq h, h⟩
-  exact absurd (hnb Q .Fi24Prime (solStd_of_inL_stdBare hQ hstd) (by simp [fiTypes]) hcov)
+  exact absurd (hnb Q .Fi24Prime (InL.solStd hQ hstd) (by simp [fiTypes]) hcov)
     (not_le.2 hlt)
 
 theorem fiNoUp_fi23 (hsec : Link5bSection) (pf : FiPinned) (lit : Sol78Lit)
@@ -80,14 +81,14 @@ theorem fiNoUp_fi23 (hsec : Link5bSection) (pf : FiPinned) (lit : Sol78Lit)
       (Junction.sol78JunctionAt_of_cor23SSec (lit.cor23.sec ih.uHered)) ihS hup24 hN hidx
       hkp hQ (by simp) h (Or.inr (by simp)) hEven pf.notExc23
   have hstd : StdBare Q :=
-    fiStdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax (inL_ne_of_fStarSimple' hN hQ)
+    fiStdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax (Hyp.inL_ne_of_fStarSimple hN hQ)
       (pf.rank23 ↥Q hQq h)
   have hodd : Odd (Nat.card ↥(center ↥Q)) := by
     have : Nat.card ↥(center ↥Q) = 1 := by rw [hZ, Subgroup.card_bot]
     rw [this]
     exact odd_one
   have hcov : OddCover .Fi23 Q := ⟨hQq, hodd, h⟩
-  exact absurd (hnb Q .Fi23 (solStd_of_inL_stdBare hQ hstd) (by simp [fiTypes]) hcov)
+  exact absurd (hnb Q .Fi23 (InL.solStd hQ hstd) (by simp [fiTypes]) hcov)
     (not_le.2 pf.orders.1)
 
 theorem fiNoUpA (hsec : Link5bSection) (pf : FiPinned) :

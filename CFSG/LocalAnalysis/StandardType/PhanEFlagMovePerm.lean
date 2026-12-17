@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagAdapt
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagInv
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -50,16 +51,6 @@ lemma q2cFM_permRk_succ {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : ℕ) (k : Fin n
       rintro x - ⟨hx, hk⟩
       exact h (by rw [← hk]; simpa using hx)
   rw [hunion, Finset.card_union_of_disjoint hdisj, hcard2]
-
-lemma q2cFM_card_fin_lt {n j : ℕ} (hj : j ≤ n) :
-    (Finset.univ.filter fun x : Fin n => x.val < j).card = j := by
-  rcases eq_or_lt_of_le hj with rfl | hj'
-  · rw [Finset.filter_true_of_mem (fun x _ => x.isLt), Finset.card_univ, Fintype.card_fin]
-  · have h : (Finset.univ.filter fun x : Fin n => x.val < j) =
-        Finset.Iio (⟨j, hj'⟩ : Fin n) := by
-      ext x
-      simp [Finset.mem_Iio, Fin.lt_def]
-    rw [h, Fin.card_Iio]
 
 lemma q2cFM_adjSwap_inv {m : ℕ} (i : Fin m) : (adjSwap i)⁻¹ = adjSwap i := by
   rw [adjSwap]; exact Equiv.swap_inv _ _

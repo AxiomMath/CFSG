@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Aschbacher1976Full.HSCruxBasic
 import CFSG.GF2Type.Aschbacher1976Full.HSEmbedFacts
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourSymplecticFusion
 import CFSG.GF2Type.Aschbacher1976Full.WidthForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -114,7 +116,7 @@ theorem quad_of_package
       obtain ⟨m, rfl⟩ := qmk_surjective z n₀
       rw [hι] at hnd
       have h1 : vec ((m : G) * d * (m : G)⁻¹) = vec d := (hact m d hdF).symm.trans hnd
-      have heF : (m : G) * d * (m : G)⁻¹ ∈ Fz z := Width.Fz_conj_mem m.2 hdF
+      have heF : (m : G) * d * (m : G)⁻¹ ∈ Fz z := LeafQ8.Fz_conj_mem m.2 hdF
       have he2 : ((m : G) * d * (m : G)⁻¹) ^ 2 = 1 := by
         rw [conj_pow, hd2]
         group
@@ -200,7 +202,7 @@ theorem vecF_bit (hz : orderOf z = 2) (b : LinearMap.BilinForm (ZMod 2) (VF z))
   have hcomm : toG ⁅p, q⁆ = ⁅toG p, toG q⁆ := rfl
   rw [hcomm] at hr
   have hz1 : z ≠ 1 := fun h => by simp [h] at hz
-  rcases Width.zmod2_cases (b (cls p) (cls q)) with h | h
+  rcases zmod2_cases (b (cls p) (cls q)) with h | h
   · rw [h] at hr ⊢
     simp only [ZMod.val_zero, pow_zero] at hr
     simp [Width.cbit, hr]

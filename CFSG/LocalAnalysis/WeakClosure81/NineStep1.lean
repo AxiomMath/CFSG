@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenTwoUncond
 public import CFSG.Quasithin.Background.A4V
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.MS93.PUEquiv
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -21,7 +22,7 @@ theorem nineE_le_pCoreOf (V K : Subgroup G) : nineE V K ≤ pCoreOf 2 K :=
 
 omit [Finite G] in
 theorem isElemAbelian_nineE (V K : Subgroup G) : IsElemAbelian 2 (nineE V K) :=
-  B2F.isElemAbelian_omegaOneCenterOf (E3.wClos V 1 (pCoreOf 2 K))
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (E3.wClos V 1 (pCoreOf 2 K))
 
 omit [Finite G] in
 theorem nineE_subgroupOf_normal (V K : Subgroup G) : ((nineE V K).subgroupOf K).Normal := by
@@ -36,7 +37,7 @@ theorem nineE_subgroupOf_normal (V K : Subgroup G) : ((nineE V K).subgroupOf K).
     rw [← E3.wClos_conj (V := V) (i := 1) (X := pCoreOf 2 K) k, hR]
   have hmap : conjSubgroup (omegaOneCenterOf (E3.wClos V 1 (pCoreOf 2 K))) k =
       omegaOneCenterOf (conjSubgroup (E3.wClos V 1 (pCoreOf 2 K)) k) := by
-    have h := CFSG.Quasithin.MS93.PU.omegaOneCenterOf_map
+    have h := Quasithin.omegaOneCenterOf_map_of_injective
       (f := (MulAut.conj k⁻¹).toMonoidHom) (MulAut.conj k⁻¹).injective
       (E3.wClos V 1 (pCoreOf 2 K))
     exact h.symm
@@ -65,7 +66,7 @@ theorem commutator_eq_bot_of_mem_omegaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) {U B 
       hBR le_rfl (by simp [E3.mQuot_self]) hk1
   have hEcent : nineE V K ≤
       Subgroup.centralizer (E3.wClos V 1 (pCoreOf 2 K) : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   obtain ⟨x, hx1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hEU
   have hxE : (x : G) ∈ nineE V K := (Subgroup.mem_inf.mp x.2).1
   have hxU : (x : G) ∈ conjSubgroup V g := (Subgroup.mem_inf.mp x.2).2
@@ -82,7 +83,7 @@ theorem commutator_eq_bot_of_mem_omegaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) {U B 
     hBcent.trans (centralizer_le_normalizer_conj hV.2.2 g hxU hx1)
   have hBne : conjSubgroup V b ≠ ⊥ := by
     intro hbot
-    have hcard : Nat.card (conjSubgroup V b) = Nat.card V := E3.card_conjSubgroup V b
+    have hcard : Nat.card (conjSubgroup V b) = Nat.card V := S153E.card_conjSubgroup153 V b
     rw [hbot, card_bot] at hcard
     exact absurd hV.2.1 (by rw [← hcard]; omega)
   have hNne : conjSubgroup V b ⊓ Subgroup.normalizer (conjSubgroup V g : Set G) ≠ ⊥ := by
@@ -106,7 +107,7 @@ theorem commutator_eq_bot_of_mem_omegaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) {U B 
       rw [hUy]
       exact conjSubgroup_eq_iff_mem_normalizer.mpr hyNB
     rw [hUB]
-    exact Subgroup.commutator_self_eq_bot_iff.mpr (isElemAbelian_conjSubgroup' hV.1 b).1
+    exact Subgroup.commutator_self_eq_bot_iff.mpr (Quasithin.conjSubgroup_isElemAbelian hV.1 b).1
 
 theorem commutator_twoResidual_eq_bot_of_mem_omegaIn (hV : Hyp7 V) (hm : 2 < rk ↥V)
     (h : TwoPTwoIrred K S X p) {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K))
@@ -124,15 +125,15 @@ theorem commutator_twoResidual_eq_bot_of_mem_omegaIn (hV : Hyp7 V) (hm : 2 < rk 
       rw [hmap]
       refine iSup_le fun W => iSup_le fun hW => ?_
       exact le_iSup₂_of_le (conjSubgroup W k) (conjSubgroup_mem_omegaIn hW hk) le_rfl
-    exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (E3.card_conjSubgroup N k).symm)
+    exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq (S153E.card_conjSubgroup153 N k).symm)
   have hNnormal : (N.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hNnorm
   have hNnot : ¬ N ≤ nineFrattiniR K X := by
     obtain ⟨g, hUg, -, hUnotR⟩ := mem_omegaSet.mp hU.1
     have hUAb : IsElemAbelian 2 U := by
       rw [hUg]
-      exact isElemAbelian_conjSubgroup' hV.1 g
-    have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUAb
+      exact Quasithin.conjSubgroup_isElemAbelian hV.1 g
+    have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUAb
     have hUleN : U ≤ N := le_iSup₂_of_le U hU le_rfl
     intro hle
     exact TwoPTwo.not_le_frattiniR_of_isPGroup h.toTwoPTwo hU.2 hU2 hUnotR (hUleN.trans hle)
@@ -157,7 +158,7 @@ private theorem nineStep1_wClos_zero_eq_iSup {V X : Subgroup G} (hV : IsElemAbel
     refine iSup₂_le fun A hA => ?_
     obtain ⟨hAX, g, hAg, hm⟩ := hA
     have hAV : A = conjSubgroup V g :=
-      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g)
+      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g)
         hAg).1 hm
     rw [hAV]
     exact le_iSup₂_of_le g (hAV ▸ hAX) le_rfl
@@ -205,13 +206,13 @@ theorem exists_conj_not_mem_omegaSet (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : TwoPT
       exact hΩ B ⟨hBω, hBS.trans h.sylowTwo.le⟩
     · exact hBR
   · apply h3
-    obtain ⟨U, hU⟩ := Set.nonempty_iff_ne_empty.mpr hΩ
+    obtain ⟨U, hU⟩ := Set.ne_empty_iff_nonempty.mp hΩ
     unfold NineOneThree
     refine ⟨?_, ?_⟩
     · intro B hB hBK
       obtain ⟨g, rfl⟩ := hB
       have hB2 : IsPGroup 2 (conjSubgroup V g) :=
-        E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV.1) g
+        E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV.1) g
       obtain ⟨k, hk, hBk⟩ := E3.exists_le_conj_of_isSylowIn h.sylowTwo hBK hB2
       have hAS : conjSubgroup (conjSubgroup V g) k⁻¹ ≤ S :=
         (E3.conjSubgroup_le_iff_le_inv (A := conjSubgroup V g) (B := S) k⁻¹).mpr

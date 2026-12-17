@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.S9.StatementsSylow
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,9 +25,9 @@ theorem residualTwoSubgroupTransfer_of (hPSR : ProperSubgroupResidual) :
   have hBA : B ≤ A := inf_le_left
   have hBR : B ≤ Subgroup.centralizer (R : Set G) := inf_le_right
   have hcB : c ∈ B := ⟨hcA, hcR⟩
-  have hBel : IsElementaryAbelian p B := SteinbergBM.isElementaryAbelian_of_le hA hBA
+  have hBel : IsElementaryAbelian p B := IsElementaryAbelian.of_le hA hBA
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hcp : c ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian c hcA
   have hRC : R ≤ inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({c} : Set G)) :=
     hRθ.trans (Sec9A.inSubgroup_theta_normalizer_le hp hcp)
@@ -41,7 +44,7 @@ theorem residualTwoSubgroupTransfer_of (hPSR : ProperSubgroupResidual) :
         exact Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp hg
     obtain ⟨a₀, ha₀A, ha₀B⟩ : ∃ a ∈ A, a ∉ B := by
-      refine IsConcreteLE.not_le_iff_exists.mp fun hAB => ?_
+      refine not_le_iff_exists_mem_notMem.mp fun hAB => ?_
       have := Subgroup.card_le_of_le hAB
       rw [hAcard, hBcard] at this
       have := Nat.pow_lt_pow_right hp.one_lt (show 2 < 3 by norm_num)
@@ -52,7 +55,7 @@ theorem residualTwoSubgroupTransfer_of (hPSR : ProperSubgroupResidual) :
       sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr ha₀A)
     have hEcard : Nat.card E = p ^ 2 :=
       SteinbergBY.card_zpowers_sup_zpowers hp hAcard hcA hc1 ha₀A hxc
-    have hEel : IsElementaryAbelian p E := SteinbergBM.isElementaryAbelian_of_le hA hEA
+    have hEel : IsElementaryAbelian p E := IsElementaryAbelian.of_le hA hEA
     have hEK : E ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
       Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x (hEA hx) b (hBA hb))
     have hcE : c ∈ E := Subgroup.mem_sup_left (Subgroup.mem_zpowers c)

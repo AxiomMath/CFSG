@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,7 +44,7 @@ variable {Z : Type*} [Group Z]
 
 theorem elem8_card_mulAut_le [Finite Z] (hcomm : ∀ a b : Z, a * b = b * a)
     (hsq : ∀ a : Z, a * a = 1) (hcard : Nat.card Z = 8) : Nat.card (MulAut Z) ≤ 168 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm
     (fun a => by rw [pow_two]; exact hsq a) (n := 3) (hcard.trans (by norm_num))
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 3]
@@ -52,7 +53,7 @@ theorem elem8_card_mulAut_le [Finite Z] (hcomm : ∀ a b : Z, a * b = b * a)
 theorem elem8_exists_mulAut_apply_eq [Finite Z] (hcomm : ∀ a b : Z, a * b = b * a)
     (hsq : ∀ a : Z, a * a = 1) (hcard : Nat.card Z = 8) {a b : Z} (ha : a ≠ 1) (hb : b ≠ 1) :
     ∃ f : MulAut Z, f a = b := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm
     (fun x => by rw [pow_two]; exact hsq x) (n := 3) (hcard.trans (by norm_num))
   by_cases hab : a = b
   · exact ⟨1, by simp [hab]⟩
@@ -79,7 +80,7 @@ theorem elem8_exists_mulAut_apply_eq [Finite Z] (hcomm : ∀ a b : Z, a * b = b 
 theorem elem8_exists_mulAut_fix [Finite Z] (hcomm : ∀ a b : Z, a * b = b * a)
     (hsq : ∀ a : Z, a * a = 1) (hcard : Nat.card Z = 8) {z w : Z} (hz : z ≠ 1) (hw : w ≠ 1)
     (hwz : w ≠ z) : ∃ f : MulAut Z, f z = z ∧ f w ≠ w := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm
     (fun x => by rw [pow_two]; exact hsq x) (n := 3) (hcard.trans (by norm_num))
   have hz' : Multiplicative.toAdd (e z) ≠ 0 :=
     fun h => hz ((toAdd_eq_zero_iff_of_mulEquiv e z).1 h)

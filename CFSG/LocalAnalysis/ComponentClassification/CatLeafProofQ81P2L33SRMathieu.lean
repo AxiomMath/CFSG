@@ -36,31 +36,16 @@ public import Certificates.Certificate38
 public import Certificates.Certificate39
 public import Certificates.Certificate40
 public import Certificates.Certificate41
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2199
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
-public import Certificates.Certificate3086
 public import Certificates.Certificate3120
 public import Certificates.Certificate3157
 public import CFSG.Sporadic.Schreier.M23Check
 public import CFSG.Sporadic.Schreier.M24Check
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
@@ -87,23 +72,28 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -186,17 +176,6 @@ theorem not_isPGroup_fixedPoints_of_outer (N : Subgroup M) [Finite N] (δ : M)
   have ho : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
   exact not_isPGroup_fixedPoints_of_conj hαg (hw u hu ho)
 
-theorem congr_not_mem_inner {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) {α : MulAut G}
-    (hα : α ∉ inner G) : MulAut.congr ψ α ∉ inner H := by
-  rw [← inner_map_congr ψ]
-  rintro ⟨β, hβ, hβα⟩
-  exact hα ((MulAut.congr ψ).injective hβα ▸ hβ)
-
-theorem mul_self_eq_one_of_orderOf {G : Type*} [Group G] {α : G} (hα : orderOf α = 2) :
-    α * α = 1 := by
-  have h := pow_orderOf_eq_one α
-  rwa [hα, pow_two] at h
-
 end Model
 
 theorem m11_centralizerIn_not_isPGroup :
@@ -204,7 +183,7 @@ theorem m11_centralizerIn_not_isPGroup :
       ¬ IsPGroup 2 ↥(centralizerIn NativeSporadic.M11 u) := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, -, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -229,8 +208,8 @@ theorem sporNoTwoFix_M11 :
     SporNoTwoFix .M11 := by
   refine sporNoTwoFix_of_mulEquiv (P := ↥NativeSporadic.M11) (MulEquiv.refl _) fun α hα => ?_
   have htop : inner NativeSporadic.M11 = ⊤ :=
-    inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card
-  exact not_isPGroup_fixedPoints_of_mem_inner _ m11_center_eq_bot'
+    inner_eq_top_of_card_le RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card
+  exact not_isPGroup_fixedPoints_of_mem_inner _ RankTwoSporadic.M11.m11_center_eq_bot
     m11_centralizerIn_not_isPGroup (htop ▸ Subgroup.mem_top α) hα
 
 theorem m12_centralizerIn_not_isPGroup :
@@ -272,20 +251,20 @@ theorem sporNoTwoFix_M12 :
   by_cases hin : α ∈ inner NativeSporadic.M12
   · exact not_isPGroup_fixedPoints_of_mem_inner _ m12_center_eq_bot'
       m12_centralizerIn_not_isPGroup hin hα
-  · have hα2 := mul_self_eq_one_of_orderOf hα
+  · have hα2 := mul_self_of_orderOf_eq_two hα
     have hα2' : MulAut.congr m12EquivD α * MulAut.congr m12EquivD α = 1 := by
       rw [← map_mul, hα2, map_one]
     intro hP
     exact not_isPGroup_fixedPoints_of_outer _ m12Sigma m12D_sigma_normalizes m12D_sigma_sq
       m12D_center m12D_sigma_outer m12D_mulAut_card m12D_sigma_centralizerIn_not_isPGroup
-      hα2' (congr_not_mem_inner m12EquivD hin) (isPGroup_fixedPoints_map m12EquivD α hP)
+      hα2' (EvenSporadicStandard.HSStd.Zassenhaus.ONan.outerAux_not_mem_inner m12EquivD hin) (isPGroup_fixedPoints_map m12EquivD α hP)
 
 theorem m22_centralizerIn_not_isPGroup :
     ∀ u ∈ NativeSporadic.M22, orderOf u = 2 →
       ¬ IsPGroup 2 ↥(centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -308,7 +287,7 @@ theorem m22_outer_centralizerIn_not_isPGroup :
       ¬ IsPGroup 2 ↥(centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_outer_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -330,25 +309,25 @@ theorem m22_outer_centralizerIn_not_isPGroup :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl
     · exact not_isPGroup_of_le hK1
-        (not_isPGroup_of_prime_dvd Nat.prime_five (by norm_num) (by rw [hKc1]; norm_num))
+        (ggRCSS_not_isPGroup_two Nat.prime_five (by norm_num) (by rw [hKc1]; norm_num))
     · exact not_isPGroup_of_le hK2 (not_isPGroup_of_three_dvd (by rw [hKc2]; norm_num))
 
 theorem sporNoTwoFix_M22 :
     SporNoTwoFix .M22 := by
   refine sporNoTwoFix_of_mulEquiv (P := ↥NativeSporadic.M22) (MulEquiv.refl _) fun α hα => ?_
   by_cases hin : α ∈ inner NativeSporadic.M22
-  · exact not_isPGroup_fixedPoints_of_mem_inner _ m22_center_eq_bot'
+  · exact not_isPGroup_fixedPoints_of_mem_inner _ Quasithin.H13.J4.center_M22
       m22_centralizerIn_not_isPGroup hin hα
   · exact not_isPGroup_fixedPoints_of_outer _ m22Delta m22_delta_normalizes m22_delta_sq
-      m22_center_eq_bot' m22_delta_outer m22_mulAut_card m22_outer_centralizerIn_not_isPGroup
-      (mul_self_eq_one_of_orderOf hα) hin
+      Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card m22_outer_centralizerIn_not_isPGroup
+      (mul_self_of_orderOf_eq_two hα) hin
 
 theorem m23_centralizerIn_not_isPGroup :
     ∀ u ∈ NativeSporadic.M23, orderOf u = 2 →
       ¬ IsPGroup 2 ↥(centralizerIn NativeSporadic.M23 u) := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, -, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -370,8 +349,8 @@ theorem sporNoTwoFix_M23 :
     SporNoTwoFix .M23 := by
   refine sporNoTwoFix_of_mulEquiv (P := ↥NativeSporadic.M23) (MulEquiv.refl _) fun α hα => ?_
   have htop : inner NativeSporadic.M23 = ⊤ :=
-    inner_eq_top_of_card_le m23_center_eq_bot' m23_mulAut_card
-  exact not_isPGroup_fixedPoints_of_mem_inner _ m23_center_eq_bot'
+    inner_eq_top_of_card_le RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card
+  exact not_isPGroup_fixedPoints_of_mem_inner _ RankTwoSporadic.M23.m23_center_eq_bot
     m23_centralizerIn_not_isPGroup (htop ▸ Subgroup.mem_top α) hα
 
 theorem m24_centralizerIn_not_isPGroup :
@@ -379,7 +358,7 @@ theorem m24_centralizerIn_not_isPGroup :
       ¬ IsPGroup 2 ↥(centralizerIn NativeSporadic.M24 u) := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
@@ -404,8 +383,8 @@ theorem sporNoTwoFix_M24 :
     SporNoTwoFix .M24 := by
   refine sporNoTwoFix_of_mulEquiv (P := ↥NativeSporadic.M24) (MulEquiv.refl _) fun α hα => ?_
   have htop : inner NativeSporadic.M24 = ⊤ :=
-    inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card
-  exact not_isPGroup_fixedPoints_of_mem_inner _ m24_center_eq_bot'
+    inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card
+  exact not_isPGroup_fixedPoints_of_mem_inner _ RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     m24_centralizerIn_not_isPGroup (htop ▸ Subgroup.mem_top α) hα
 
 end CFSG.ComponentClassification.HarrisLit.L33.SR

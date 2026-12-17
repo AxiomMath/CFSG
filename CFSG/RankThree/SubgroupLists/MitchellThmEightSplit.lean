@@ -95,7 +95,7 @@ theorem cliffB_tStd_of_thm_eight (p : ℕ) [Fact p.Prime] [CharP K p] (hp2 : p �
     (hord : ∀ k, 1 ≤ k → k < 6 → (lam * eps⁻¹) ^ k ≠ 1) :
     cliffB tStdMat (w : Matrix V₄ V₄ K) = 0 ∨
       cliffB tStdMat (w : Matrix V₄ V₄ K) * cliffB tStdMat (w : Matrix V₄ V₄ K) = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   by_contra hcon
   push Not at hcon
   obtain ⟨hβ0, hβ1⟩ := hcon

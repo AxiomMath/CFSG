@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,30 +28,6 @@ theorem card_pow_eq_conj_of_mem_normalizer (C : Subgroup G) {n : G}
     exact ⟨hw, by rw [hwk]; group⟩
   · rintro ⟨hw, hwk⟩
     exact ⟨hw, by rw [← hwk]; group⟩
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_characteristic {S C : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have hmaps : ∀ n ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ C, n * c * n⁻¹ ∈ C := by
-    intro n hn c hc
-    have hfix := (Subgroup.characteristic_iff_map_eq.mp hchar)
-      (S.normalizerMonoidHom ⟨n, hn⟩)
-    have hmem : (S.normalizerMonoidHom ⟨n, hn⟩) ⟨c, hCS hc⟩ ∈ C.subgroupOf S := by
-      rw [← hfix]
-      exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hc)
-    exact Subgroup.mem_subgroupOf.mp hmem
-  intro n hn
-  refine Subgroup.mem_normalizer_iff.mpr fun c => ⟨hmaps n hn c, fun hc => ?_⟩
-  have h := hmaps n⁻¹ (Subgroup.inv_mem _ hn) _ hc
-  rwa [show n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c by group] at h
-
-theorem card_conjClass_carrier_mul_card_centralizer {K : Type} [Group K] [Finite K] (x : K) :
-    Nat.card (ConjClasses.mk x).carrier * Nat.card (Subgroup.centralizer ({x} : Set K)) =
-      Nat.card K := by
-  rw [← ConjAct.orbit_eq_carrier_conjClasses, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
 
 theorem sylow_normalizer_class_card_odd (S : Sylow 2 G) {z : G} (hzS : z ∈ (S : Subgroup G))
     (hz : ∀ s ∈ (S : Subgroup G), s * z = z * s) :
@@ -98,34 +78,6 @@ section Fused
 
 variable {x : G}
 
-theorem escapingMk_injOn_twoGroup {P : Subgroup G} (hP : IsPGroup 2 P)
-    {a b : Subgroup.centralizer ({x} : Set G)} (ha : (a : G) ∈ P) (hb : (b : G) ∈ P)
-    (hab : escapingMk x a = escapingMk x b) : a = b := by
-  have hO : a⁻¹ * b ∈ pPrimeCore 2 (Subgroup.centralizer ({x} : Set G)) := QuotientGroup.eq.mp hab
-  have hPab : ((a⁻¹ * b : Subgroup.centralizer ({x} : Set G)) : G) ∈ P := by
-    simpa using P.mul_mem (P.inv_mem ha) hb
-  obtain ⟨k, hk⟩ := hP ⟨_, hPab⟩
-  have hk' : (a⁻¹ * b) ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-  have h1 := eq_one_of_pow_two_pow_eq_one_of_odd (escaping_oddCore_odd x) hO hk'
-  rwa [inv_mul_eq_one] at h1
-
-theorem exists_involution_mem_inf_center {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
-    {R : Subgroup P} [R.Normal] (hR : R ≠ ⊥) :
-    ∃ r ∈ R, r ∈ Subgroup.center P ∧ orderOf r = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hR
-  have h2 : IsPGroup 2 (R ⊓ Subgroup.center P : Subgroup P) := hP.to_subgroup _
-  have hnt : Nontrivial (R ⊓ Subgroup.center P : Subgroup P) :=
-    (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne' hn
-  obtain ⟨r, hr⟩ := exists_prime_orderOf_dvd_card' 2 (hn ▸ dvd_pow_self 2 hn0)
-  exact ⟨r, r.2.1, r.2.2, by rwa [Subgroup.orderOf_coe]⟩
-
 variable {S : Sylow 2 G} {H : Subgroup G} {z : G} (hset : CoreSetting G S H)
   (hz : IsCentralInvolution (S : Subgroup G) z) (hesc : ¬ Subgroup.centralizer ({z} : Set G) ≤ H)
   {J : Subgroup (EscapingQuotient z)} (hJ : CFSG.IsComponent J) (hzJ : escapingBar z ∉ J)
@@ -155,7 +107,7 @@ theorem coreSetting_exists_central_involution_mem_component :
     apply hTne
     apply (Subgroup.map_eq_bot_iff_of_injective _ J.subtype_injective).mp
     rw [hT, inf_comm, ← Subgroup.subgroupOf_map_subtype, h, Subgroup.map_bot]
-  obtain ⟨rb, hrbJ, hrbZ, hrb2⟩ := exists_involution_mem_inf_center Sbar.isPGroup hR
+  obtain ⟨rb, hrbJ, hrbZ, hrb2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center Sbar.isPGroup hR
   have hrbS : (rb : EscapingQuotient z) ∈ ((S : Subgroup G).subgroupOf M).map (escapingMk z) :=
     hSbar ▸ rb.property
   obtain ⟨r, hrS, hrmk⟩ := Subgroup.mem_map.mp hrbS
@@ -169,7 +121,7 @@ theorem coreSetting_exists_central_involution_mem_component :
     exact absurd hrb2 (by decide)
   have hrr : r ^ 2 = 1 := hinj (by simpa using (S : Subgroup G).pow_mem hrS 2)
     (by simp) (by rw [map_pow, hrmk, map_one, ← Subgroup.coe_pow,
-      show rb ^ 2 = 1 by rw [pow_two]; exact mul_self_eq_one_of_orderOf_eq_two hrb2,
+      show rb ^ 2 = 1 by rw [pow_two]; exact mul_self_of_orderOf_eq_two hrb2,
       Subgroup.coe_one])
   refine ⟨r, ⟨hrS, by rw [Subgroup.orderOf_coe]; exact orderOf_eq_prime hrr hr1, fun s hs => ?_⟩,
     hrmk ▸ hrbJ⟩

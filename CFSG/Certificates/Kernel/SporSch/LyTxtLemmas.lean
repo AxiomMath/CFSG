@@ -4,12 +4,15 @@ public import Certificates.Data.Kernel.SporSch.LySeven
 public import CFSG.Sporadic.Schreier.LyCheckOrbit
 import all Init.Data.String.Legacy
 import all Init.Data.String.Slice
+import all Init.Data.String.Slice.Numeric
 import all Init.Data.String.Search
 import Batteries.Data.String.Lemmas
 import Std.Data.String.ToInt
 import Std.Data.String.ToNat
 import CFSG.Certificates.Kernel.SporSch.StrNl
 import Std.Data.DTreeMap.Internal.Operations
+import CFSG.Init.Data.String.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -17,8 +20,6 @@ namespace CFSG.KS.SporSch.LyTxt
 
 open String CFSG.KC.Enum CFSG.KS.SporSch.LyM CFSG.KS.SporSch.LySev
 
-private theorem sp_get0 : Pos.Raw.get " " 0 = ' ' := rfl
-private theorem sp_next0 : Pos.Raw.next " " 0 = ⟨1⟩ := rfl
 private theorem nl_get0 : Pos.Raw.get "\n" 0 = '\n' := rfl
 private theorem nl_next0 : Pos.Raw.next "\n" 0 = ⟨1⟩ := rfl
 
@@ -28,7 +29,7 @@ private theorem splitOnAux_sp (l m r : List Char) (acc : List String) :
   unfold String.splitOnAux
   simp only [List.append_assoc, atEnd_iff, rawEndPos_ofList, utf8Len_append, Pos.Raw.mk_le_mk,
     Nat.add_le_add_iff_left, (by omega : utf8Len m + utf8Len r ≤ utf8Len m ↔ utf8Len r = 0),
-    utf8Len_eq_zero, List.reverse_cons, sp_get0, sp_next0]
+    utf8Len_eq_zero, List.reverse_cons, CFSG.sp_get0, CFSG.sp_next0]
   have hend : " ".rawEndPos ≤ (⟨1⟩ : Pos.Raw) := by decide
   have hz : ∀ p : Pos.Raw, p.unoffsetBy 0 = p := fun ⟨n⟩ => by simp [Pos.Raw.unoffsetBy]
   simp only [hend, ↓reduceIte, hz]
@@ -192,15 +193,6 @@ theorem char_of_beq {c : Char} {n : Nat} (h : Nat.beq c.toNat n = true) (hn : n 
   rw [← Char.toNat, e]
   simp [Char.ofNat, Char.ofNatAux, Nat.isValidChar, (by omega : n < 55296)]
 
-theorem filter_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) :
-    ds.filter (· != '_') = ds := by
-  refine List.filter_eq_self.2 fun c hc => ?_
-  have h := hd c hc
-  have : c ≠ '_' := by
-    rintro rfl
-    exact absurd h (by decide)
-  simpa using this
-
 theorem toNat_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) (hne : ds ≠ []) :
     (String.ofList ds).toNat? = some (Nat.ofDigitChars 10 ds 0) := by
   have hn : (String.ofList ds).isNat = true :=
@@ -244,10 +236,6 @@ theorem strictB_eqT (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
 
 theorem bAnd_eqT (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
   cases a <;> rfl
-
-theorem bIf_eqT (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem parseRun_cons (ch : Char) (cs : List Char) (v : Nat) (neg : Bool) (len : Nat)
     (L : List Int) (done : Bool) : parseRun (ch :: cs) v neg len L done =
@@ -468,3 +456,15 @@ theorem lines_inv : ∀ (cs acc : List Char) (LS : List (List Int)), linesRun cs
 end CFSG.KS.SporSch.LyTxt
 
 end
+
+namespace CFSG.KC.YModel.TextSem
+
+public theorem toNat!_of {s : String} {v : Nat} (h : s.toNat? = some v) : s.toNat! = v := by
+  unfold String.toNat? String.Slice.toNat? at h
+  unfold String.toNat! String.Slice.toNat!
+  split at h
+  · rw [ite_eq_left ‹_›]
+    exact Option.some.inj h
+  · exact absurd h (by simp)
+
+end CFSG.KC.YModel.TextSem

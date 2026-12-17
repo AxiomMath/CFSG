@@ -31,17 +31,13 @@ namespace CFSG.Monster.B.TwoA.Unitary
 open CFSG.Fischer CFSG.Monster CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA
 open CFSG.ClassicalGroups.UnitaryFlag Matrix
 
-theorem b6IsoArr_inj :
-    ∀ i < 891, ∀ j < 891, b6IsoArr[i]! % 891 = b6IsoArr[j]! % 891 → i = j :=
-  Certificates.certificate3062
-
 theorem b6Iso_val (j : Fin 891) : (b6Iso j : ℕ) = b6IsoArr[(j : ℕ)]! % 891 := rfl
 
 theorem b6Iso_bijective : Function.Bijective b6Iso := by
   refine (Finite.injective_iff_bijective).1 fun i j h => ?_
   have h' := congrArg Fin.val h
   rw [b6Iso_val, b6Iso_val] at h'
-  exact Fin.ext (b6IsoArr_inj i i.2 j j.2 h')
+  exact Fin.ext (Certificates.certificate3062 i i.2 j j.2 h')
 
 def Lp (j : Fin 891) : Submodule F4 V6 := plane (b6Iso j)
 

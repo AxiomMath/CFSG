@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenSiegel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNodePairs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -194,13 +197,13 @@ theorem spLinearNodeSystem_of_chain {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf : 2
     · exact hM2
   · intro i j hij
     have hU0 : ∀ x ∈ S.fstS (simpleRootSL2 K 0), x ∈ pieceCore e ({0} : Finset (Fin 3)) :=
-      fun x hx => hM0.ge (mem_sup_left hx)
+      fun x hx => hM0.ge (Subgroup.mem_sup_left hx)
     have hU5 : ∀ x ∈ S.sndS (simpleRootSL2 K 0), x ∈ pieceCore e ({0} : Finset (Fin 3)) :=
-      fun x hx => hM0.ge (mem_sup_right hx)
+      fun x hx => hM0.ge (Subgroup.mem_sup_right hx)
     have hU2 : ∀ x ∈ (blockSL2 K (2 * 2) 1).range.map ρ, x ∈ pieceCore e ({2} : Finset (Fin 3)) :=
-      fun x hx => hM2.ge (mem_sup_left hx)
+      fun x hx => hM2.ge (Subgroup.mem_sup_left hx)
     have hU3 : ∀ x ∈ (blockSL2 K (2 * 2) 2).range.map ρ, x ∈ pieceCore e ({2} : Finset (Fin 3)) :=
-      fun x hx => hM2.ge (mem_sup_right hx)
+      fun x hx => hM2.ge (Subgroup.mem_sup_right hx)
     rcases nodeSix_lt_cases i j hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact fun x hx y hy => hO1 x (hU0 x hx) y (hU2 y hy)
@@ -230,18 +233,6 @@ section Ident
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
   [CharP K 2]
-
-omit [Finite G] [Finite K] [CharP K 2] in
-theorem ker_comp_mulEquiv_le_center_of_le {A B E : Type*} [Group A] [Group B] [Group E]
-    (φ : A ≃* B) (ψ : B →* E) (hker : ψ.ker ≤ center B) :
-    (ψ.comp φ.toMonoidHom).ker ≤ center A := by
-  intro x hx
-  have hz : φ x ∈ center B := hker hx
-  rw [mem_center_iff] at hz ⊢
-  intro g
-  apply φ.injective
-  rw [map_mul, map_mul]
-  exact hz (φ g)
 
 omit [Finite G] [Finite K] [CharP K 2] in
 theorem map_ringEquiv_blockSpecialLinear {F : Type} [Field F] {n : ℕ} (σ : K ≃+* F)
@@ -390,7 +381,7 @@ theorem spLinearNodeSystem_of_oddStd
       center SL(2 * 2 + 1, K) :=
     ker_comp_map_le_center σ Φ hker
   have hkerρ : ρ.ker ≤ center SL(2 * 2 + 1, K) :=
-    ker_comp_mulEquiv_le_center_of_le (LinearPilot.reindexSpecialLinear (K := K) chainPerm) _
+    central_kernel_comp (LinearPilot.reindexSpecialLinear (K := K) chainPerm) _
       hkerσ
   have h2 : pieceCore e ({2} : Finset (Fin 3)) =
       (blockSpecialLinear (K := K) (consecutiveBlock (2 * 2 + 1) 1 3)).map ρ := by
@@ -406,7 +397,7 @@ theorem spLinearNodeSystem_of_oddStd
   · set ρ' : SL(2 * 2 + 1, K) →* G :=
       ρ.comp (LinearPilot.reindexSpecialLinear (K := K) revPerm5).toMonoidHom with hρ'
     have hkerρ' : ρ'.ker ≤ center SL(2 * 2 + 1, K) :=
-      ker_comp_mulEquiv_le_center_of_le (LinearPilot.reindexSpecialLinear (K := K) revPerm5) _
+      central_kernel_comp (LinearPilot.reindexSpecialLinear (K := K) revPerm5) _
         hkerρ
     refine spLinearNodeSystem_of_chain hKc hf e S ρ' hkerρ' ?_ ?_ ?_ hO
     · rw [hρ', map_reindex_comp_blockSpecialLinear revPerm5 ρ, revPerm5_one_two_three, h2]
@@ -432,7 +423,7 @@ theorem spThreeLinearOddStandardInput_of_orth
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hstd
   exact spGlobalCoverType_of_nodeSystem hf (by norm_num) (Or.inr ⟨rfl, rfl⟩)
     (spLinearNodeSystem_of_oddStd hcat hdet (oddCentralSplit_siegelLevi (by norm_num)) hset hKc hf
-      e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht hroot hstd
+      e (mem_centralizer_of_inf_eq_zpowers hKt) ht hroot hstd
       (hO G L hset f K hKc hf e t ht hKt hroot hstd))
 
 theorem spThreeKindCoverInput_linearOdd_of_orth

@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupTits
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupSz32
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -145,12 +148,12 @@ theorem kdChevQ_le_of_seitz {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact mul_inv_eq_iff_eq_mul.mp hak
     have hne : Subgroup.zpowers a ≠ ⊥ := by rwa [Ne, Subgroup.zpowers_eq_bot]
     have hE : CFSG.Open.IsElemAbelian p (Subgroup.zpowers a) :=
-      CFSG.AGLEmbeddingD2.isElemAbelian_of_le hU (Subgroup.zpowers_le.mpr haU)
+      crossRank_isElemAbelian_of_le hU (Subgroup.zpowers_le.mpr haU)
     have h1 : 1 ≤ Open.pRank p (Subgroup.zpowers a) :=
       CFSG.AGLEmbeddingD2.one_le_pRank_of_isElemAbelian hp hE hne
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
     exact hY (Subgroup.zpowers a) (Subgroup.zpowers_le.mpr haU) h1
-      (CFSG.AGLEmbeddingD2.centralizer_singleton_le_normalizer_zpowers a hcent)
+      (ggSix_centralizer_le_normalizer_zpowers a hcent)
   have htop : (⊤ : Subgroup K) ≤ Y.subgroupOf K := by
     rw [← hgen]
     exact (Subgroup.closure_le _).mpr hsub

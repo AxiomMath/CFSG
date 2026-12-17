@@ -20,7 +20,7 @@ variable (hF)
   one_mem' := fun j k hjk => by
     simp [hjk]
   mul_mem' := fun {a b} ha hb j k hjk => by
-    rw [coe_mul_matrix, Matrix.mul_apply]
+    rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases hl : l = j
     · subst hl
@@ -34,7 +34,7 @@ variable (hF)
       have h1 := hmem.1
       have h2 : (((a⁻¹ : StatedSU 3 3 F) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
           ((a : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-        rw [← coe_mul_matrix, inv_mul_cancel]
+        rw [← AGLEmbedding.BlockCyc.coe_statedSU_mul, inv_mul_cancel]
         rfl
       exact Matrix.left_inv_eq_left_inv h2 h1
     rw [hinv]
@@ -178,7 +178,7 @@ theorem tEl_mul_inv_sEl_matrix :
       diagonal ![1, -d.i, d.i] := by
   have hi := d.sq
   have h3 := d.three
-  rw [coe_mul_matrix, coe_tEl, coe_inv_sEl]
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_tEl, coe_inv_sEl]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [tM, sM, Matrix.mul_apply, Fin.sum_univ_three] <;> grind
@@ -196,7 +196,7 @@ theorem canA_eq_A0 : canA (S0 hF d) = A0 hF d := by
     have hM : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * diagonal ![1, -d.i, d.i] =
         diagonal ![1, -d.i, d.i] * ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
       have := congrArg (fun x : StatedSU 3 3 F => ((x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) h1
-      rw [coe_mul_matrix (tEl hF d * (sEl hF d)⁻¹) g, coe_mul_matrix g (tEl hF d * (sEl hF d)⁻¹),
+      rw [AGLEmbedding.BlockCyc.coe_statedSU_mul (tEl hF d * (sEl hF d)⁻¹) g, AGLEmbedding.BlockCyc.coe_statedSU_mul g (tEl hF d * (sEl hF d)⁻¹),
         tEl_mul_inv_sEl_matrix] at this
       exact this.symm
     obtain ⟨h01, h02, h10, h12, h20, h21⟩ := offdiag_zero_of_commute_diagonal
@@ -270,7 +270,7 @@ theorem eq_Pt_of_fixed {g : StatedSU 3 3 F} {a b c : F} (hab : a ≠ b) (hac : a
   have hv0 : v ≠ 0 := q.gen_ne_zero
   have hmem : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ q.1 := by
     have : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ (lineAct hF g q).1 :=
-      Submodule.mem_map.2 ⟨v, hvq, by rw [Matrix.toLin'_apply]⟩
+      Submodule.mem_map.2 ⟨v, hvq, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     rwa [hq] at this
   rw [q.eq_span_gen] at hmem
   obtain ⟨c', hc'⟩ := Submodule.mem_span_singleton.1 hmem
@@ -321,8 +321,8 @@ theorem cEl_conj_sEl : cEl hF * sEl hF d * (cEl hF)⁻¹ = (sEl hF d)⁻¹ * tEl
   rw [mul_inv_eq_iff_eq_mul]
   have hi := d.sq
   have h3 := d.three
-  apply eq_of_matrix
-  simp only [coe_mul_matrix]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  simp only [CFSG.AGLEmbedding.BlockCyc.coe_statedSU_mul]
   rw [coe_cEl, coe_sEl, coe_tEl, coe_inv_sEl]
   ext a b
   fin_cases a <;> fin_cases b <;>
@@ -332,8 +332,8 @@ theorem cEl_conj_tEl : cEl hF * tEl hF d * (cEl hF)⁻¹ = (sEl hF d)⁻¹ := by
   rw [mul_inv_eq_iff_eq_mul]
   have hi := d.sq
   have h3 := d.three
-  apply eq_of_matrix
-  simp only [coe_mul_matrix]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  simp only [CFSG.AGLEmbedding.BlockCyc.coe_statedSU_mul]
   rw [coe_cEl, coe_tEl, coe_inv_sEl]
   ext a b
   fin_cases a <;> fin_cases b <;>

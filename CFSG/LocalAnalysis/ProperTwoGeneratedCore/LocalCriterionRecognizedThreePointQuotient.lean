@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryHull
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Compat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem rank_two_quotient_of_odd (R : Subgroup G) [R.Normal]
     TwoRankAtLeastTwo (G ⧸ R) := by
   obtain ⟨E, hcard, hsq⟩ := hrank
   have hE : IsElemAbelian 2 E := by
-    refine ⟨CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hsq, ?_⟩
+    refine ⟨isMulCommutative_of_forall_sq_one hsq, ?_⟩
     intro e he
     exact congrArg Subtype.val (hsq ⟨e, he⟩)
   have hrankE : TwoRankAtLeastTwo E :=

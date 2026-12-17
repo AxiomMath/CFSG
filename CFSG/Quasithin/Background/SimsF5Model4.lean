@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Background.SimsF5Ai
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.Sporadic.Schreier.J4SOrder
 public import CFSG.Quasithin.Background.SimsF5Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -222,7 +229,7 @@ theorem m4_Y_normal {g : GL6} (hg : g ∈ MDot ⊓ Subgroup.centralizer ({fDot} 
 
 theorem m4_mem_CGDot12 {g : GL6} (hM : g ∈ MDot) (h6 : (g : M6) *ᵥ x6 = x6)
     (h12 : (g : M6) *ᵥ (x1 - x2) = x1 - x2) : g ∈ CGDot12 :=
-  ⟨mem_GDot_iff.2 ⟨hM, h6⟩, MulAction.mem_stabilizer_iff.2 ((quat_smul_def g _).trans h12)⟩
+  ⟨mem_GDot_iff.2 ⟨hM, h6⟩, MulAction.mem_stabilizer_iff.2 ((mono_smul_xvec g _).trans h12)⟩
 
 theorem m4_E23_mem : eJ {2, 3} ∈ CGDot12 :=
   m4_mem_CGDot12 (eJ_mem_MDot _ (by decide) (by decide)) (eJ_mulVec_x6 _ (by decide)) (by decide)
@@ -310,19 +317,6 @@ theorem m4_cen_mem_Y {h : GL6} (hM : h ∈ MDot) (hf : h * fDot = fDot * h)
   obtain ⟨e, h0, h3, h4, h5⟩ := m4_cen_scalar hf hc
   exact m4_mem_Y hM hf (ai_scalar_ne_zero h3 (by decide)) h0 h3 h4 h5
 
-theorem m4_two_mul_card_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K)
-    (hne : H ≠ K) : 2 * Nat.card H ≤ Nat.card K := by
-  have h := Subgroup.relIndex_mul_card H K
-  rw [inf_eq_left.2 hHK] at h
-  have h1 : H.relIndex K ≠ 1 := fun h' => hne (le_antisymm hHK (Subgroup.relIndex_eq_one.1 h'))
-  have h0 : H.relIndex K ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h
-    exact (Nat.card_pos (α := ↥K)).ne' h.symm
-  have h2 : 2 ≤ H.relIndex K := by omega
-  calc 2 * Nat.card H ≤ H.relIndex K * Nat.card H := Nat.mul_le_mul_right _ h2
-    _ = Nat.card K := h
-
 @[expose] def m4D4Fun {G : Type*} [Group G] (A C : G) : DihedralGroup 4 → G
   | .r k => quatZpow A k
   | .sr k => C * quatZpow A k
@@ -381,18 +375,12 @@ theorem m4Kap2Mat_sq : m4Kap2Mat * m4Kap2Mat = 1 := by decide
 
 @[expose] def m4Kap2 : GL6 := ⟨m4Kap2Mat, m4Kap2Mat, m4Kap2Mat_sq, m4Kap2Mat_sq⟩
 
-theorem m4_sgn_swap_mul_swap (a b c d : Fin 5) (hab : a ≠ b) (hcd : c ≠ d) :
-    monoSgn (Equiv.swap a b * Equiv.swap c d) = 1 := by
-  unfold monoSgn
-  rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab, Equiv.Perm.sign_swap hcd]
-  decide
-
 theorem m4Kap1_eq : m4Kap1 = s5Hom (Equiv.swap 0 1 * Equiv.swap 2 3) := by
   apply mono_gl_ext
   intro i
   rw [s5Hom_mulVec_xvec]
   rcases mono_fin_cases i with rfl | ⟨c, rfl⟩
-  · rw [mono_scal_five, mono_ext_five, m4_sgn_swap_mul_swap 0 1 2 3 (by decide) (by decide)]
+  · rw [mono_scal_five, mono_ext_five, par_sgn_swap_mul_swap 0 1 2 3 (by decide) (by decide)]
     decide
   · rw [mono_scal_castSucc, mono_ext_castSucc, one_smul]
     revert c
@@ -403,7 +391,7 @@ theorem m4Kap2_eq : m4Kap2 = s5Hom (Equiv.swap 0 2 * Equiv.swap 1 3) := by
   intro i
   rw [s5Hom_mulVec_xvec]
   rcases mono_fin_cases i with rfl | ⟨c, rfl⟩
-  · rw [mono_scal_five, mono_ext_five, m4_sgn_swap_mul_swap 0 2 1 3 (by decide) (by decide)]
+  · rw [mono_scal_five, mono_ext_five, par_sgn_swap_mul_swap 0 2 1 3 (by decide) (by decide)]
     decide
   · rw [mono_scal_castSucc, mono_ext_castSucc, one_smul]
     revert c
@@ -521,14 +509,10 @@ theorem m4_Tt_card_le :
       (Subgroup.mem_centralizer_singleton_iff.1 h2.2).eq
     revert h3
     decide
-  have := m4_two_mul_card_le (inf_le_left : TDot ⊓ Subgroup.centralizer ({tDot} : Set GL6) ≤ TDot)
+  have := two_mul_card_le_of_le_of_ne (inf_le_left : TDot ⊓ Subgroup.centralizer ({tDot} : Set GL6) ≤ TDot)
     hne
   rw [card_TDot] at this
   omega
-
-theorem m4_card_D4 : Nat.card (DihedralGroup 4 × DihedralGroup 4) = 64 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem m4_range_eq : m4Phi.range = TDot ⊓ Subgroup.centralizer ({tDot} : Set GL6) := by
   apply Subgroup.eq_of_le_of_card_ge m4_range_le
@@ -609,7 +593,7 @@ theorem m4_Tf_le_normalizer_Y :
       Subgroup.normalizer (Subgroup.zpowers rhoDot : Set GL6) := by
   intro t ht
   have ht' := m4_Tf_le_C ht
-  refine mono_mem_normalizer_of_conj (fun s hs => m4_Y_normal ht' hs) (fun s hs => ?_)
+  refine mem_normalizer_of_both (fun s hs => m4_Y_normal ht' hs) (fun s hs => ?_)
   have := m4_Y_normal ((MDot ⊓ Subgroup.centralizer ({fDot} : Set GL6)).inv_mem ht') hs
   rwa [inv_inv] at this
 
@@ -700,7 +684,7 @@ theorem RDot_inf_M0Dot : RDot ⊓ M0Dot = TDot ⊓ Subgroup.centralizer ({fDot} 
       rw [h]
       exact m4_rho_mem_R
     exact m4_rho_not_mem_M0 h1.2
-  have h2 := m4_two_mul_card_le (inf_le_left : RDot ⊓ M0Dot ≤ RDot) hne
+  have h2 := two_mul_card_le_of_le_of_ne (inf_le_left : RDot ⊓ M0Dot ≤ RDot) hne
   rw [card_RDot] at h2
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [m4_card_Tf]; omega)).symm
 
@@ -769,7 +753,7 @@ theorem m4_rho_comm_CGDot12 {g : GL6} (hg : g ∈ CGDot12) : g * rhoDot = rhoDot
   have hA : (g : M6) * fMat = fMat * (g : M6) := m4_val_comm hgf
   have h6 : (g : M6) *ᵥ x6 = x6 := (mem_GDot_iff.1 hg.1).2
   have h12 : (g : M6) *ᵥ (x1 - x2) = x1 - x2 :=
-    (quat_smul_def g _).symm.trans (MulAction.mem_stabilizer_iff.1 hg.2)
+    (mono_smul_xvec g _).symm.trans (MulAction.mem_stabilizer_iff.1 hg.2)
   have key : ∀ v : V6, fMat *ᵥ v = v →
       (g : M6) *ᵥ (rhoMat *ᵥ v) = rhoMat *ᵥ ((g : M6) *ᵥ v) := by
     intro v hv
@@ -842,15 +826,6 @@ theorem RDot_mul_DDot
     · exact key fDot (by rw [← m4_rho_sq]; exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2)
         (by rw [h]; decide)
 
-theorem m4_card_Z2S4 : Nat.card (Multiplicative (ZMod 2) × Equiv.Perm (Fin 4)) = 48 := by
-  have h24 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    rfl
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2)]
-    simp
-  rw [Nat.card_prod, h2, h24]
-
 @[expose] def m4Z (a : GL6) : Subgroup GL6 := Subgroup.zpowers a ⊔ Subgroup.zpowers fDot
 
 structure M4Data (Mi : Subgroup GL6) (a g1 g2 g3 : GL6) : Prop where
@@ -906,10 +881,10 @@ theorem psi_rho (σ : Equiv.Perm (Fin 4)) : rhoDot * D.psi σ = D.psi σ * rhoDo
 
 theorem psi_x6 (σ : Equiv.Perm (Fin 4)) : ((D.psi σ : GL6) : M6) *ᵥ x6 = x6 := by
   have hst : ∀ g : GL6, ((g : GL6) : M6) *ᵥ x6 = x6 → g ∈ MulAction.stabilizer GL6 x6 :=
-    fun g hg => MulAction.mem_stabilizer_iff.2 ((quat_smul_def g _).trans hg)
+    fun g hg => MulAction.mem_stabilizer_iff.2 ((mono_smul_xvec g _).trans hg)
   have := aiPsi_mem D.cox (E := MulAction.stabilizer GL6 x6) (hst _ D.x1') (hst _ D.x2')
     (hst _ D.x3') σ
-  rw [← quat_smul_def]
+  rw [← mono_smul_xvec]
   exact MulAction.mem_stabilizer_iff.1 this
 
 theorem Z_le : m4Z a ≤ EDot Mi :=
@@ -929,9 +904,9 @@ theorem card_Z : Nat.card ↥(m4Z a) = 4 := by
   have hAB : Subgroup.zpowers a ⊓ Subgroup.zpowers fDot = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxb⟩
-    rcases mono_mem_zpowers_involution D.a_sq hxa with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases D.a_sq hxa with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases mono_mem_zpowers_involution hf2 hxb with h | h
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hf2 hxb with h | h
       · exact absurd h D.a_ne
       · exact absurd h D.a_ne_f
   have hnorm : Subgroup.zpowers fDot ≤ Subgroup.normalizer (Subgroup.zpowers a : Set GL6) := by
@@ -1000,7 +975,7 @@ theorem rho_normalizer : rhoDot ∈ Subgroup.normalizer (EDot Mi : Set GL6) := b
       refine ⟨σ, ?_⟩
       rw [hgK σ, mul_inv_cancel_right]
   have hfc : Commute rhoDot fDot := m4_rho_comm_f
-  refine mono_mem_normalizer_of_conj
+  refine mem_normalizer_of_both
     (conj rhoDot D.rho_a (by rw [hfc.eq, mul_inv_cancel_right]) D.psi_rho) (fun s hs => ?_)
   have := conj rhoDot⁻¹ D.rho_inv_a (by rw [hfc.inv_left.eq, mul_inv_cancel_right])
     (fun σ => (Commute.inv_left (show Commute rhoDot (D.psi σ) from D.psi_rho σ)).eq) s hs
@@ -1150,10 +1125,10 @@ theorem PhiD_range : D.PhiD.range = GDot ⊓ Mi ⊓ Subgroup.centralizer ({fDot}
     have := (mem_GDot_iff.1 hf.1.1).2
     revert this
     decide
-  have h2 := m4_two_mul_card_le hD hne
+  have h2 := two_mul_card_le_of_le_of_ne hD hne
   rw [D.card] at h2
   have h3 : Nat.card ↥D.PhiD.range = 48 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective D.PhiD_injective).toEquiv, m4_card_Z2S4]
+    rw [← Nat.card_congr (MonoidHom.ofInjective D.PhiD_injective).toEquiv, card_gp]
   omega
 
 theorem DDot_iso : Nonempty (↥(GDot ⊓ Mi ⊓ Subgroup.centralizer ({fDot} : Set GL6)) ≃*
@@ -1312,7 +1287,7 @@ theorem oTwoRes_DDot : oTwoRes DDot = CGDot12 := by
   · refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨hxD, m, hm, hxm⟩
     rcases s6_DDot_mulVec hxD with h | h
-    · exact ⟨hxD.1, MulAction.mem_stabilizer_iff.2 ((quat_smul_def x _).trans h)⟩
+    · exact ⟨hxD.1, MulAction.mem_stabilizer_iff.2 ((mono_smul_xvec x _).trans h)⟩
     · exfalso
       have h1 := m4_pow_mulVec_neg (x := x) (v := x1 - x2) h m
       rw [hxm, Units.val_one, Matrix.one_mulVec, hm.neg_one_pow] at h1
@@ -1359,7 +1334,7 @@ theorem m4_mem_sup_f {CQ : Subgroup GL6} (hf : ∀ x ∈ CQ, x * fDot = fDot * x
     exact hx
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at hx2
   obtain ⟨q, hq, y, hy, rfl⟩ := hx2
-  rcases mono_mem_zpowers_involution mono_fDot_mul_self hy with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases mono_fDot_mul_self hy with rfl | rfl
   · exact ⟨q, hq, Or.inl (mul_one q)⟩
   · exact ⟨q, hq, Or.inr rfl⟩
 
@@ -1367,7 +1342,7 @@ theorem m4_normalizes {Mi : Subgroup GL6} (hT : TDot ≤ Mi) {g : GL6} (hgT : g 
     (hgf : g * fDot = fDot * g) : g ∈ Subgroup.normalizer (ADot Mi : Set GL6) := by
   have hgE : g ∈ EDot Mi := ⟨hT hgT, Subgroup.mem_centralizer_singleton_iff.2 hgf⟩
   have hgiE : g⁻¹ ∈ EDot Mi := (EDot Mi).inv_mem hgE
-  refine mono_mem_normalizer_of_conj (fun s hs => mono_pCoreOf_conj _ hgE hs) (fun s hs => ?_)
+  refine mem_normalizer_of_both (fun s hs => mono_pCoreOf_conj _ hgE hs) (fun s hs => ?_)
   have := mono_pCoreOf_conj _ hgiE hs
   rwa [inv_inv] at this
 

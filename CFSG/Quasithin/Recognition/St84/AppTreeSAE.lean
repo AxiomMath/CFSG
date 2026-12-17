@@ -46,7 +46,7 @@ theorem f112sa_bigB_le_normalizer_oTwoRes_left
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   show conjSub b (oTwoRes L1) = oTwoRes L1
   rw [conjSub_oTwoRes,
-    F1.conjSub_eq_of_mem_normalizer (bigB_le_normalizer_of_hyp111 hF.1 hb)]
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (bigB_le_normalizer_of_hyp111 hF.1 hb)]
 
 omit [Finite H] in
 theorem f112sa_bigB_le_normalizer_oTwoRes_right
@@ -58,7 +58,7 @@ theorem f112sa_bigB_le_normalizer_oTwoRes_right
   intro b hb
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   show conjSub b (oTwoRes L2) = oTwoRes L2
-  rw [conjSub_oTwoRes, F1.conjSub_eq_of_mem_normalizer (hN hb)]
+  rw [conjSub_oTwoRes, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN hb)]
 
 omit [Finite H] in
 theorem f112sa_bigB_le_normalizer_X1
@@ -123,7 +123,7 @@ omit [Finite H] in
 theorem f112sa_bigB_le_normalizer_K
     {L1 L2 S : Subgroup H} (hF : F112HypW L1 L2 S) :
     bigB L1 L2 S ≤ Subgroup.normalizer (f112saK L1 L2 S : Set H) :=
-  F1.le_normalizer_sup (f112sa_bigB_le_normalizer_X1 hF) (f112sa_bigB_le_normalizer_X2 hF)
+  A1a.le_normalizer_sup (f112sa_bigB_le_normalizer_X1 hF) (f112sa_bigB_le_normalizer_X2 hF)
 
 theorem f112saK'_normal_of_hyp111R {L1 L2 S : Subgroup H}
     (hF : F112HypW L1 L2 S) (hR : Hyp111R L1 L2 S) : (f112saK' L1 L2 S).Normal := by
@@ -254,7 +254,7 @@ theorem f112sa_P1_le_normalizer_P1'
   have hO : oTwoRes L1 ≤ Subgroup.normalizer (f112saP1' L1 L2 S : Set H) :=
     (show oTwoRes L1 ≤ f112saP1' L1 L2 S from le_sup_left).trans Subgroup.le_normalizer
   have hB : bigB L1 L2 S ≤ Subgroup.normalizer (f112saP1' L1 L2 S : Set H) :=
-    F1.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_left hF)
+    A1a.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_left hF)
       (f112sa_bigB_le_normalizer_X2 hF)
   rw [f112sa_P1_eq_oTwoRes_sup_bigB hF]
   exact sup_le hO hB
@@ -265,7 +265,7 @@ theorem f112sa_P2_le_normalizer_P2'
   have hO : oTwoRes L2 ≤ Subgroup.normalizer (f112saP2' L1 L2 S : Set H) :=
     (show oTwoRes L2 ≤ f112saP2' L1 L2 S from le_sup_left).trans Subgroup.le_normalizer
   have hB : bigB L1 L2 S ≤ Subgroup.normalizer (f112saP2' L1 L2 S : Set H) :=
-    F1.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_right hF)
+    A1a.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_right hF)
       (f112sa_bigB_le_normalizer_X1 hF)
   rw [f112sa_P2_eq_oTwoRes_sup_bigB hF]
   exact sup_le hO hB

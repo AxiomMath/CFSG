@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NInputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneFlag
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -19,7 +20,7 @@ theorem lemma14323Ge_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h12811 : Lemma12_8_11_F4)
     (h12813 : Lemma12_8_13_F4) : Lemma14323Ge_F4 := by
   intro G _ _ T L V h
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, g, hV₂, hgP, hgN⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
   have hs := h.setting1282One_F4 h13322 hV hV₂

@@ -80,7 +80,7 @@ theorem remark_f6_15 {D X : Type*} [Group D] [Group X] [Finite X]
     have hmap := CFSG.pPrimeCore_map_iso 3 e
     rw [pPrimeCore_quotient_pPrimeCore] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
-  exact ⟨h3, le_bot_iff.mp (h3 ▸ pCore_le_pPrimeCore)⟩
+  exact ⟨h3, le_bot_iff.mp (h3 ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)⟩
 
 theorem remark_f6_15_isGoldCase (hlist : GoldschmidtS3List.{u}) {D : Type u} [Group D]
     [Finite D] {X : Type*} [Group X] [Finite X] {G₁ G₂ : Subgroup D}
@@ -335,14 +335,6 @@ section In
 
 variable {G : Type} [Group G] [Finite G] {I G₁ G₂ : Subgroup G}
 
-omit [Finite G] in
-theorem map_pCoreOf_subgroupOf {H : Subgroup G} (hHI : H ≤ I) :
-    (pCoreOf 2 (H.subgroupOf I)).map I.subtype = pCoreOf 2 H := by
-  let ψ : ↥(H.subgroupOf I) ≃* ↥H := Subgroup.subgroupOfEquivOfLe hHI
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← map_pCore_mulEquiv 2 ψ, Subgroup.map_map]
-  congr 1
-
 theorem IsGoldschmidtTripleIn.f6_18 (hF : TheoremF618) (h : IsGoldschmidtTripleIn I G₁ G₂)
     (hsq : SQTKTauCeti.StronglyQuasithin ↥I) (hK : CFSG.SectionRank.IsKGroupCat ↥I) :
     ((G₁.subgroupOf I).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I)) ⊓
@@ -385,3 +377,27 @@ end In
 end F6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Insp9
+
+public theorem exists_index_two_isSLEps3 {D : Type} [Group D] {p : ℕ} (h : F6.IsSLEps3GraphExt p D) :
+    ∃ Kq : Subgroup D, Kq.index = 2 ∧ F6.IsSLEps3 p ↥Kq := by
+  obtain ⟨hp, F, _, _, h1 | h3⟩ := h
+  · obtain ⟨hmod, hF, hext | hext⟩ := h1
+    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
+      refine ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inl ⟨hmod, hF, Or.inl ⟨?_⟩⟩⟩
+      exact e.trans ((QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf _)).trans
+        QuotientGroup.quotientBot)
+    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
+      exact ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inl ⟨hmod, hF, Or.inr ⟨e⟩⟩⟩
+  · obtain ⟨hmod, hF, hext | hext⟩ := h3
+    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
+      refine ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inr ⟨hmod, hF, Or.inl ⟨?_⟩⟩⟩
+      exact e.trans ((QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf _)).trans
+        QuotientGroup.quotientBot)
+    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
+      exact ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inr ⟨hmod, hF, Or.inr ⟨e⟩⟩⟩
+
+end CFSG.Quasithin.Insp9

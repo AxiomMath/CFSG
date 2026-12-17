@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Q8
 public import CFSG.ClassicalInvolution.Q3.TL3Act
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,17 +45,6 @@ theorem tl3_aut_pow_three_of_pow_three_pow (e : M ≃* QuaternionGroup 2) {P : M
       omega
   rw [← hord]
   exact pow_orderOf_eq_one P
-
-private theorem pow_two_ne_one_of_orderOf_eq_four {N : Type*} [Group N] {x : N}
-    (hx : orderOf x = 4) : x ^ 2 ≠ 1 := fun h => by
-  have := orderOf_dvd_of_pow_eq_one h
-  rw [hx] at this
-  omega
-
-private theorem pow_four_eq_one_of_orderOf_eq_four {N : Type*} [Group N] {x : N}
-    (hx : orderOf x = 4) : x ^ 4 = 1 := by
-  rw [← hx]
-  exact pow_orderOf_eq_one x
 
 theorem tl3_aut_transitive (e : M ≃* QuaternionGroup 2) {φ : MulAut M} {k : ℕ}
     (hk : φ ^ 3 ^ k = 1) (h1 : φ ≠ 1) {g h : M} (hg : orderOf g = 4) (hh : orderOf h = 4) :

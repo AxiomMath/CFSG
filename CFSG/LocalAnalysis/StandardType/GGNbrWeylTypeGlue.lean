@@ -6,44 +6,13 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenWeylLift
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenTwE6Three
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import TauCeti.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
-
-private lemma ggWTGlue_card_G2 : Nat.card (CoxeterMatrix.G₂).Group = 12 := by
-  let cs := (CoxeterMatrix.G₂).toCoxeterSystem
-  have hs : cs.simple 0 * cs.simple 0 = 1 := cs.simple_mul_simple_self 0
-  have ht : cs.simple 1 * cs.simple 1 = 1 := cs.simple_mul_simple_self 1
-  have hs1 : cs.simple 0 ≠ 1 := cs.simple_ne_one 0
-  have ht1 : cs.simple 1 ≠ 1 := cs.simple_ne_one 1
-  have hn : orderOf (cs.simple 0 * cs.simple 1) = 6 := by
-    rw [cs.orderOf_simple_mul_simple]; decide
-  have hgen : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set (CoxeterMatrix.G₂).Group) = ⊤ := by
-    rw [← cs.subgroupClosure_range_simple]
-    congr 1
-    ext x
-    simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · rintro (hx | hx)
-      · exact ⟨0, hx.symm⟩
-      · exact ⟨1, hx.symm⟩
-    · rintro ⟨i, hi⟩
-      rw [← hi]
-      have hi' : i = 0 ∨ i = 1 := by
-        have h : i.val = 0 ∨ i.val = 1 := by omega
-        rcases h with h | h
-        · exact Or.inl (Fin.ext h)
-        · exact Or.inr (Fin.ext h)
-      rcases hi' with rfl | rfl <;> simp
-  have e : DihedralGroup 6 ≃* (CoxeterMatrix.G₂).Group :=
-    TauCeti.dihedralGroupMulEquiv (s := cs.simple 0) (t := cs.simple 1) (n := 6)
-      hs ht hs1 ht1 hn hgen
-  calc Nat.card (CoxeterMatrix.G₂).Group = Nat.card (DihedralGroup 6) :=
-        (Nat.card_congr e.toEquiv).symm
-    _ = 12 := by rw [DihedralGroup.nat_card]
 
 section Glue
 
@@ -214,7 +183,7 @@ theorem ggWeylReflectionGroup_of_ggTorusWeylTypeW_TB {p r : ℕ} {B Bs : Subgrou
     have h1 : Nat.card (CoxeterMatrix.G₂).Group = Nat.card ↥(ggAutomizer K Bs) :=
       Nat.card_congr e'.toEquiv
     rw [← h1]
-    exact ggWTGlue_card_G2
+    exact l04fFRC_card_coxeterG2
   exact hne ((Nat.card_congr (f.symm.trans e).toEquiv).trans hcard)
 
 theorem ggWeylReflectionGroup_of_ggTorusWeylTypeW {p r : ℕ} {B Bs : Subgroup G} {x : G}

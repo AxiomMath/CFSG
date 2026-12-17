@@ -14,22 +14,6 @@ section Core
 
 variable {W : Type} [CommGroup W]
 
-theorem isKSub_commSub_ofNorm {K : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : ∀ v ∈ commSub ⊤ K, g v ∈ commSub ⊤ K := by
-  intro v hv
-  unfold commSub at hv ⊢
-  have key : ∀ c ∈ {c | ∃ x ∈ K, ∃ w ∈ (⊤ : Subgroup W), x w * w⁻¹ = c},
-      g c ∈ Subgroup.closure {c | ∃ x ∈ K, ∃ w ∈ (⊤ : Subgroup W), x w * w⁻¹ = c} := by
-    rintro c ⟨x, hx, w, -, rfl⟩
-    apply Subgroup.subset_closure
-    refine ⟨g * x * g⁻¹, hg x hx, g w, Subgroup.mem_top _, ?_⟩
-    simp
-  induction hv using Subgroup.closure_induction with
-  | mem c hc => exact key c hc
-  | one => simp
-  | mul a b _ _ ha hb => rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha => rw [map_inv]; exact Subgroup.inv_mem _ ha
-
 
 theorem isKSub_commSub {X K : Subgroup (MulAut W)} (hX : ∀ x ∈ X, ∀ k ∈ K, x * k * x⁻¹ ∈ K) :
     IsKSub X (commSub ⊤ K) := fun x hx v hv => isKSub_commSub_ofNorm (hX x hx) v hv

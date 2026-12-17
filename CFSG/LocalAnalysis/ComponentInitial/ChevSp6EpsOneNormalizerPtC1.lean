@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtF1
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -17,17 +24,6 @@ open scoped Pointwise
 local notation "M₃" => Matrix (Fin 3) (Fin 3) (ZMod 2)
 
 namespace PtC1
-
-theorem zmod2_mul_self (a : ZMod 2) : a * a = a := by
-  fin_cases a <;> rfl
-
-theorem card_eq_card_map_mul {H M : Type*} [Group H] [Group M] (f : H →* M) (K : Subgroup H) :
-    Nat.card K = Nat.card (K.map f) * Nat.card (K ⊓ f.ker : Subgroup H) := by
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (f.domRestrict K).ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (f.domRestrict K)).toEquiv,
-    MonoidHom.domRestrict_range] at hcard
-  rw [hcard, MonoidHom.ker_domRestrict, inf_comm, ← subgroupOf_map_subtype,
-    Subgroup.card_map_of_injective K.subtype_injective]
 
 theorem comm_mul_central {X : Type*} [Group X] {a j t : X} (hja : j * a = a * j)
     (hjt : j * t = t * j) : (a * j)⁻¹ * t⁻¹ * (a * j) * t = a⁻¹ * t⁻¹ * a * t := by
@@ -98,7 +94,7 @@ namespace PtC1
 theorem mem_D₁A₂ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {c : G}
     (hc : c ∈ D₁ ⊔ 𝒜₂) : ∃ d ∈ D₁, ∃ M : ↥(binarySymMatrices 3), c = d * τ M := by
   have hle : 𝒜₂ ≤ normalizer (D₁ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
+    mem_normalizer_of_forall fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
   have hc' : c ∈ ((D₁ ⊔ 𝒜₂ : Subgroup G) : Set G) := hc
   rw [coe_mul_of_right_le_normalizer_left _ _ hle] at hc'
   obtain ⟨d, hd, a, ha, rfl⟩ := hc'
@@ -140,8 +136,8 @@ theorem tau_mem_D₁_iff (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D�
     exact h.A₁D₁ (mem_inf.1 hJ).1
 
 theorem A₁_le_N₂₀ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) : 𝒜₁ ≤ 𝒩₂₀ :=
-  fun _ ha => mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left ha),
-    ptSub_le_centralizer he hb h.hnd φ h.hsup (mem_sup_left ha)⟩
+  fun _ ha => mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left ha),
+    ptSub_le_centralizer he hb h.hnd φ h.hsup (Subgroup.mem_sup_left ha)⟩
 
 theorem sigma_t0 (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {x : G} (hx : x ∈ 𝒜₁)
     (hxN : x ∈ 𝒩₂₀) :
@@ -151,7 +147,7 @@ theorem sigma_t0 (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F
     intro c y y'
     have hJ : (τ (jSym c y y')) ∈ 𝒜₁ ⊓ 𝒜₂ := (mem_ptA_inf_radA_iff he hb φ).2 ⟨c, y, y', rfl⟩
     have hcomm : x * (τ (jSym c y y')) = (τ (jSym c y y')) * x :=
-      mul_comm_of_isElementaryAbelian (ptA_facts he hb h.hnd φ).2.1 hx (mem_inf.1 hJ).1
+      Sporadic.LySchreier.ea_comm (ptA_facts he hb h.hnd φ).2.1 hx (mem_inf.1 hJ).1
     have h1 := conj_tauHom_of_sigma φ he σ h.hσ ⟨x, hxN⟩ (jSym c y y')
     have h2 : x * (τ (jSym c y y')) * x⁻¹ = τ (jSym c y y') := by
       rw [hcomm, mul_inv_cancel_right]
@@ -261,7 +257,7 @@ theorem P_injective {v v' : pairOrth b (e (Sum.inl 0)) (e (Sum.inr 0)) × ZMod 2
 
 theorem P_zero_mem (s : ZMod 2) :
     (𝔓 ((0 : pairOrth b (e (Sum.inl 0)) (e (Sum.inr 0))), s)) ∈ zpowers 𝐛₁ := by
-  rcases zmod_two_eq_zero_or_eq_one s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · rw [Prod.mk_zero_zero, ofAdd_zero, map_one, map_one]
     exact one_mem _
   · rw [ptB₁, ptHom_pt]
@@ -343,11 +339,11 @@ theorem comm_label_mem (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ 
       ((0 : pairOrth b (e (Sum.inl 0)) (e (Sum.inr 0))), s + (ν₁ (d⁻¹ * k * d)).2) := by
     refine Prod.ext ?_ ?_
     · rw [Prod.fst_add, hfst, add_zero]
-    · rw [Prod.snd_add, add_comm s, ← add_assoc, zmod_two_add_self_eq_zero, zero_add]
+    · rw [Prod.snd_add, add_comm s, ← add_assoc, two_add_self, zero_add]
   have hj := P_zero_mem (he := he) (hb := hb) (φ := φ) (hzC := hzC) (hz := hz)
     (s + (ν₁ (d⁻¹ * k * d)).2)
   rw [hv, P_add, comm_mul_central
-    (mul_comm_of_isElementaryAbelian (ptA_facts he hb h.hnd φ).2.1 (P_mem_A₁ _) (P_mem_A₁ _))
+    (Sporadic.LySchreier.ea_comm (ptA_facts he hb h.hnd φ).2.1 (P_mem_A₁ _) (P_mem_A₁ _))
     (PtF1.I₁_comm h hj hτN)]
   exact h3
 
@@ -374,7 +370,7 @@ theorem card_le_of_le_E₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂
 theorem inf_F₁_le_C₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     {X : Subgroup G} (hXD : X ≤ D₁) (hXsq : ∀ x ∈ X, x ^ 2 ∈ zpowers 𝐛₁) (hXF : ¬ X ≤ F₁) :
     X ⊓ F₁ ≤ C₁ := by
-  obtain ⟨x₀, hx₀, hx₀F⟩ := IsConcreteLE.not_le_iff_exists.1 hXF
+  obtain ⟨x₀, hx₀, hx₀F⟩ := not_le_iff_exists_mem_notMem.1 hXF
   have hx₀C : x₀ ∈ C₁ := by
     by_contra hC
     exact hx₀F (PtF1.mem_F₁_of_sq_mem h (hXD hx₀) hC (hXsq x₀ hx₀))
@@ -409,7 +405,7 @@ theorem exists_labels [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν�
     rw [← ofAdd_zero, Multiplicative.ofAdd.injective.eq_iff]
     exact ⟨fun h1 => ⟨u.2, h1⟩, fun h1 => h1.2⟩
   refine ⟨(X.subgroupOf D₁).map π, ?_, ?_⟩
-  · have hf := card_eq_card_map_mul π (X.subgroupOf D₁)
+  · have hf := UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (X.subgroupOf D₁)
     have h1 : X.subgroupOf D₁ ⊓ π.ker = (X ⊓ F₁).subgroupOf D₁ := by
       ext u
       rw [mem_inf, mem_subgroupOf, mem_subgroupOf, hker, mem_inf]
@@ -459,19 +455,19 @@ theorem two_mul_card_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
   have hT : zpowers 𝐛₁ ≤ centralizer (W.map α : Set G) := by
     rw [zpowers_le, mem_centralizer_iff]
     rintro _ ⟨w, -, rfl⟩
-    exact mul_comm_of_isElementaryAbelian hAe (hαA w) (PtF1.I₁A₁ (mem_zpowers _))
+    exact Sporadic.LySchreier.ea_comm hAe (hαA w) (PtF1.I₁A₁ (mem_zpowers _))
   have hinf : W.map α ⊓ zpowers 𝐛₁ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨⟨w, -, rfl⟩, hxI⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hxI with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hxI with h1 | h1
     · rw [h1]
       exact one_mem _
     · exfalso
       rw [hα, ptB₁, ptHom_pt] at h1
       exact zero_ne_one (congrArg Prod.snd (P_injective h1))
   have hcard : Nat.card (W.map α ⊔ zpowers 𝐛₁ : Subgroup G) = Nat.card W * 2 := by
-    rw [card_sup_eq_mul hT hinf, Subgroup.card_map_of_injective hαinj, Nat.card_zpowers,
+    rw [card_sup_of_commute hT hinf, Subgroup.card_map_of_injective hαinj, Nat.card_zpowers,
       orderOf_ptB₁ he hb φ hzC hz]
   have hXA : W.map α ⊔ zpowers 𝐛₁ ≤ 𝒜₁ := sup_le (by
     rintro _ ⟨w, -, rfl⟩
@@ -480,7 +476,7 @@ theorem two_mul_card_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
     intro x hx
     obtain ⟨l, hl, j, hj, rfl⟩ := (mem_sup_of_le_centralizer hT).1 hx
     obtain ⟨w, hw, rfl⟩ := hl
-    rw [comm_mul_central (mul_comm_of_isElementaryAbelian hAe (PtF1.I₁A₁ hj) (hαA w))
+    rw [comm_mul_central (Sporadic.LySchreier.ea_comm hAe (PtF1.I₁A₁ hj) (hαA w))
       (PtF1.I₁_comm h hj hτN), hα]
     exact hW w hw
   have h1 := hF _ hXA hXfix
@@ -561,7 +557,7 @@ theorem card_le_two_mul [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
     Nat.card C ≤ 2 * Nat.card (C ⊓ D₁ : Subgroup G) := by
   have hsing : ∀ c ∈ C, ∀ d ∈ D₁, ∀ M : ↥(binarySymMatrices 3), c = d * (τ M) →
       (M : M₃) 1 1 * (M : M₃) 2 2 + (M : M₃) 1 2 = 0 := fun c hc d hd M hcM =>
-    (zmod_two_eq_zero_or_eq_one _).resolve_right (hinv c hc d hd M hcM)
+    (zmod2_cases _).resolve_right (hinv c hc d hd M hcM)
   have hτN : ∀ M : ↥(binarySymMatrices 3), (τ M) ∈ 𝒩₁ := fun M => h.A₂N₁ (tau_mem_A₂ M)
   have hentry : ∀ (M M' : ↥(binarySymMatrices 3)) (i j : Fin 3),
       ((M + M' : ↥(binarySymMatrices 3)) : M₃) i j = (M : M₃) i j + (M' : M₃) i j :=
@@ -569,7 +565,7 @@ theorem card_le_two_mul [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
   by_cases hCD : C ≤ D₁
   · rw [inf_of_le_left hCD]
     omega
-  obtain ⟨w₁, hw₁C, hw₁D⟩ := IsConcreteLE.not_le_iff_exists.1 hCD
+  obtain ⟨w₁, hw₁C, hw₁D⟩ := not_le_iff_exists_mem_notMem.1 hCD
   obtain ⟨d₁, hd₁, M₁, rfl⟩ := mem_D₁A₂ h (hC hw₁C)
   have hM₁ : ¬ ((M₁ : M₃) 1 1 = 0 ∧ (M₁ : M₃) 1 2 = 0 ∧ (M₁ : M₃) 2 2 = 0) := fun h0 =>
     hw₁D (mul_mem hd₁ ((tau_mem_D₁_iff h M₁).2 h0))
@@ -597,8 +593,8 @@ theorem card_le_two_mul [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
         ((τ M₁)⁻¹ * (d₁⁻¹ * d) * (τ M₁)) * ((τ M₁)⁻¹ * (τ M)) := by group
     rw [h2, tauHom_inv_mul]
     refine mul_mem hd'' ((tau_mem_D₁_iff h _).2 ?_)
-    rw [hentry, hentry, hentry, heq.1, heq.2.1, heq.2.2, zmod_two_add_self_eq_zero,
-      zmod_two_add_self_eq_zero, zmod_two_add_self_eq_zero]
+    rw [hentry, hentry, hentry, heq.1, heq.2.1, heq.2.2, two_add_self,
+      two_add_self, two_add_self]
     exact ⟨rfl, rfl, rfl⟩
   have hidx : D₁.relIndex C ≤ 2 := by
     rw [Subgroup.relIndex, Subgroup.index]
@@ -637,14 +633,14 @@ theorem PtBase.eq_C₁_of_le_D₁_sup [Finite G]
   by_cases hCD : C ≤ D₁
   · exact h.eq_C₁_of_le_D₁ hIC hCD hCcard hCsq hCcomm
   exfalso
-  obtain ⟨w₁, hw₁C, hw₁D⟩ := IsConcreteLE.not_le_iff_exists.1 hCD
+  obtain ⟨w₁, hw₁C, hw₁D⟩ := not_le_iff_exists_mem_notMem.1 hCD
   obtain ⟨d₁, hd₁, M₁, rfl⟩ := PtC1.mem_D₁A₂ h (hC hw₁C)
   have hM₁ : ¬ ((M₁ : M₃) 1 1 = 0 ∧ (M₁ : M₃) 1 2 = 0 ∧ (M₁ : M₃) 2 2 = 0) := fun h0 =>
     hw₁D (mul_mem hd₁ ((PtC1.tau_mem_D₁_iff h M₁).2 h0))
   have hle : C ≤ normalizer (D₁ : Set G) := by
     refine hC.trans (sup_le le_normalizer fun a ha => ?_)
-    exact mem_normalizer_of_conj_mem fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
-  have hprod := natCard_sup_mul_inf hle
+    exact mem_normalizer_of_forall fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   have hsup : Nat.card (C ⊔ D₁ : Subgroup G) ≤ 2 ^ 14 := by
     rw [← h.card_D₁A₂]
     exact Subgroup.card_le_of_le (sup_le hC le_sup_left)

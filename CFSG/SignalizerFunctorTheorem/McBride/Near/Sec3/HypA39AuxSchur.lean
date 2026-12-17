@@ -104,7 +104,7 @@ theorem schur_model
     rw [simpleComponents_map hψ] at h1
     exact IsDirectProduct.of_map hψ h1
   have := hLK₁N
-  obtain ⟨J₀, hJ₀, hcases⟩ := schur_multiplier_input c.h15.prime c.h15.odd hr (L.subgroupOf K₁)
+  obtain ⟨J₀, hJ₀, hcases⟩ := schur_multiplier_input' c.h15.prime c.h15.odd hr (L.subgroupOf K₁)
     hLc hLr hL1 hY hss hnearW
   have hp3 : p ≠ 3 := by
     intro hp3

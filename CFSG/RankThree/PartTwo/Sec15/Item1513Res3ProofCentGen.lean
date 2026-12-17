@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofHess
 import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofSub
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -177,13 +178,13 @@ theorem mem_centralizer_of_mem_normalizer (hK : PiField π p f K) (hq : ModThree
     exact hz ((Subgroup.mem_map_iff_mem hψinj).mp hψz)
   set c := xh * yh * xh⁻¹ * yh⁻¹ with hc
   have hcS : c ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', hc, map_mul, map_mul, map_mul, map_inv,
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, hc, map_mul, map_mul, map_mul, map_inv,
       map_inv, hxh, hyh, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
       hcommD x hxD y hyD]
     simp
   set l := gh * xh * gh⁻¹ * xh⁻¹ with hl
   have hlS : l ∈ StatedScalars (Fin 3) K := by
-    rw [← KFacts.mk_eq_one_iff_mem_statedScalars', hl, map_mul, map_mul, map_mul, map_inv,
+    rw [← Sec4.mk_eq_one_iff_mem_statedScalars, hl, map_mul, map_mul, map_mul, map_inv,
       map_inv, hgh, hxh, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, hgx]
     simp
   have hcc := mul_comm_of_mem_statedScalars hcS
@@ -362,7 +363,7 @@ theorem ks1517CentGen_of (hU : KS1517SeitzU) : KS1517CentGen := by
   classical
   have hp : p.Prime := Fact.out
   have hiso' := hiso
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have h27 := not_dvd_card_of_equiv hK hq h9 φ
   have hgen : Subgroup.closure {k : X | ∃ x ∈ D, x ≠ 1 ∧ k * x = x * k} = ⊤ := by
     rcases hiso with ⟨hq1, ⟨ψ⟩⟩ | ⟨hq2, -⟩

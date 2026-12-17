@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.F112WChief
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem IsChiefSeriesBetween.eq_zero_of_self {H U N : Subgroup G} {m : ℕ}
-    (h : F112W.IsChiefSeriesBetween H U N N m) : m = 0 := by
-  cases h with
-  | refl => rfl
-  | central hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
-  | noncentral hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
 
 theorem IsChiefSeriesBetween.le_one_of_irred {H U W N : Subgroup G} {m : ℕ}
     (h : F112W.IsChiefSeriesBetween H U W N m)
@@ -46,7 +40,7 @@ theorem le_one_of_isShort2 [Finite G] {L : Subgroup G} (hL : IsShort2 L) {n : �
     F112W.isNormalIn_of_le_normalizer le_rfl hLQ
   have hUn : IsNormalIn L (pCoreOf 2 L) (blockU L) :=
     F112W.isNormalIn_of_le_normalizer hUQ fun g hg =>
-      A4.mem_normalizer_commutator (hLQ hg) (Subgroup.le_normalizer hg)
+      mem_normalizer_commutator' (hLQ hg) (Subgroup.le_normalizer hg)
   have hZn : IsNormalIn L (pCoreOf 2 L) (blockZ L) := ⟨hZU.trans hUQ, fun g hg z hz => by
     rw [(Subgroup.mem_centralizer_iff.mp (hZC hz) g hg), mul_inv_cancel_right]
     exact hz⟩

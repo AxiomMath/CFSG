@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGAssemblyTwoTableB
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.LocalAnalysis.StandardType.GGTableBPositionToral
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -166,7 +167,7 @@ theorem ggCoverPTableB_symplectic {K : Type} [Field K] [Finite K] {m n p : ℕ}
     fun e => ?_⟩
   obtain ⟨t, htfix, hte⟩ := hx e
   rw [hte, ha']
-  exact commute_conj_of_apply_eq (conj_inv_mul_apply_conj ρ₁ x (htfix σ s hσ))
+  exact SeitzReduction.SymplecticPilot.commute_conj_of_apply_eq (conj_inv_mul_apply_conj ρ₁ x (htfix σ s hσ))
 
 theorem largeEvenLabelAll_coverP_symplectic {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (h : GGTableBSympLabel p lab) :

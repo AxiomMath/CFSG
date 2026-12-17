@@ -107,7 +107,7 @@ theorem close16_opp_mem_calC (hS : Close16Setting D V L hV) {Y : Subgroup G}
     rwa [inf_comm D.M N] at h
   have hsub : CFSG.Open.IsSubnormal Z (N ⊓ D.M) :=
     CFSG.Open.IsSubnormal.step hZle hZnormal (CFSG.Open.IsSubnormal.refl (N ⊓ D.M))
-  exact ⟨CFSG.Open.IsSubnormal.step (close16_opp_le 3 Z) (close16_opp_normal 3 Z) hsub,
+  exact ⟨CFSG.Open.IsSubnormal.step (F09.opp_le_self 3 Z) (close16_opp_normal 3 Z) hsub,
     hΨ.opp_perfect, hΨ.opp_quasisimple⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

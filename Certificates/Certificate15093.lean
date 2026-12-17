@@ -11,16 +11,16 @@ namespace CertificateChecks.Batch15093
 
 open CFSG.ComponentClassification.RankTwoExceptional.E7Sec8 CFSG.SeitzReduction
 
-private theorem check_y : e7SylowCheck oddDerivE7YFrame e7SylowCertY = true := by
+public theorem check_y : e7SylowCheck oddDerivE7YFrame e7SylowCertY = true := by
   decide +kernel
 
-private theorem check_z : e7SylowCheck oddDerivE7ZFrame e7SylowCertZ = true := by
+public theorem check_z : e7SylowCheck oddDerivE7ZFrame e7SylowCertZ = true := by
   decide +kernel
 
-private theorem check_u : e7SylowCheck oddDerivE7UFrame e7SylowCertU = true := by
+public theorem check_u : e7SylowCheck oddDerivE7UFrame e7SylowCertU = true := by
   decide +kernel
 
-private theorem check_v : e7SylowCheck oddDerivE7VFrame e7SylowCertV = true := by
+public theorem check_v : e7SylowCheck oddDerivE7VFrame e7SylowCertV = true := by
   decide +kernel
 
 end CertificateChecks.Batch15093

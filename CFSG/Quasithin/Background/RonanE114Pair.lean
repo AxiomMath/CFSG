@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofSporGen
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IA
 public import CFSG.Quasithin.EmptyFaithful.S14620A
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -24,15 +25,6 @@ theorem hasSolvInvPair_of_unique_orders {Γ : Type} [Group Γ] {U P₀ P₁ : Su
   ⟨U, P₀, P₁, hU, hU₀, hU₁, hs₀, hs₁, hgen, fun α hα =>
     ⟨map_eq_of_unique_card hU₀ hu₀ α hα, map_eq_of_unique_card hU₁ hu₁ α hα⟩⟩
 
-theorem isSolvable_sup_of_normalizes {H : Type} [Group H] [Finite H] {Q T : Subgroup H} (hT : IsPGroup 2 T)
-    (hTQ : T ≤ Subgroup.normalizer (Q : Set H)) (hQ : Group.IsSolvable ↥Q) :
-    Group.IsSolvable ↥(Q ⊔ T) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTs : Group.IsSolvable ↥T := by
-    have := hT.isNilpotent
-    infer_instance
-  exact isSolvable_sup_of_le_normalizer_of_isSolvable hTQ hQ hTs
-
 theorem nParam_le_one_of_hasSolvInvPair {Γ : Type} [Group Γ] [Finite Γ] (hP : HasSolvInvPair Γ)
     {H : Type} [Group H] [Finite H] {K T : Subgroup H} (hK : K.Normal) (e₀ : ↥K ≃* Γ)
     (hT : IsSylowTwoOf T ⊤) (hKT : K ⊔ T = ⊤) : E1.nParam (⊤ : Subgroup H) ≤ 1 := by
@@ -44,7 +36,7 @@ theorem nParam_le_one_of_hasSolvInvPair {Γ : Type} [Group Γ] [Finite Γ] (hP :
   obtain ⟨e', he'⟩ := exists_equiv_sylow e₀ hSK hU
   have hα : ∀ t ∈ T, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   have hS : ∀ {P : Subgroup Γ}, U ≤ P → T ⊓ K ≤ (P.map e'.symm.toMonoidHom).map K.subtype :=
     fun hUP => (le_pull_iff e' inf_le_right).mpr (he' ▸ hUP)
   have hsolv : ∀ {P : Subgroup Γ}, Group.IsSolvable ↥P →
@@ -62,8 +54,8 @@ theorem nParam_le_one_of_hasSolvInvPair {Γ : Type} [Group Γ] [Finite Γ] (hP :
     fun t ht => mem_normalizer_pull e' (hinv _ (hα t ht)).2
   have hT' : IsSylowIn 2 T ⊤ := ⟨le_top, hT.2.1, hT.2.2⟩
   refine Vol2.Ch11.SecU1.nParam_le_one_of_solvable_pair (D₁ := _ ⊔ T) (D₂ := _ ⊔ T) hT' le_sup_right
-    le_sup_right (isSolvable_sup_of_normalizes hT.2.1 hn₀ (hsolv hs₀))
-    (isSolvable_sup_of_normalizes hT.2.1 hn₁ (hsolv hs₁)) ?_
+    le_sup_right (isSolvable_sup_pGroup hT.2.1 hn₀ (hsolv hs₀))
+    (isSolvable_sup_pGroup hT.2.1 hn₁ (hsolv hs₁)) ?_
   have hQ : (P₀.map e'.symm.toMonoidHom).map K.subtype ⊔
       (P₁.map e'.symm.toMonoidHom).map K.subtype = K := by
     rw [← pull_sup, hgen, pull_top]

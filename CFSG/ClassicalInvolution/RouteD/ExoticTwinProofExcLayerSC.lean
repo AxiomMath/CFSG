@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerAdj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalF4
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExc
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -37,16 +38,12 @@ section Adjoint
 
 variable {p f n : ℕ} [Fact p.Prime]
 
-theorem ringChar_galoisField_ne_two (hp2 : p ≠ 2) : ringChar (GaloisField p f) ≠ 2 := by
-  rw [ringChar.eq (GaloisField p f) p]
-  exact hp2
-
 theorem hasQuasisimpleLayer_F4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hadm : StatedLieAdmissible .F4 n p f) : HasQuasisimpleLayer p .F4 n f := by
   have hfund : IsFundTag .F4 := trivial
   obtain ⟨-, h5⟩ := CFSG.ClassicalInvolution.ModelFacts.odd_and_five_le_card_galoisField hp2 hq
   obtain ⟨δ₂, δ₃, hS, hlong⟩ := layerShape_F4
-  have hstd := stdLayer_adjoint (K := GaloisField p f) (ringChar_galoisField_ne_two hp2) h5
+  have hstd := stdLayer_adjoint (K := GaloisField p f) (ModelFacts.ringChar_galoisField_ne_two hp2) h5
     (⟨0, by decide⟩ : Fin Tag.F4.rank) hS
   have hfin : Finite (modelUniv .F4 n p f Fact.out).K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hp2 Fact.out trivial hadm
@@ -64,7 +61,7 @@ theorem hasQuasisimpleLayer_E8 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hfund : IsFundTag .E8 := trivial
   obtain ⟨-, h5⟩ := CFSG.ClassicalInvolution.ModelFacts.odd_and_five_le_card_galoisField hp2 hq
   obtain ⟨δ₂, δ₃, hS⟩ := layerShape_E8
-  have hstd := stdLayer_adjoint (K := GaloisField p f) (ringChar_galoisField_ne_two hp2) h5
+  have hstd := stdLayer_adjoint (K := GaloisField p f) (ModelFacts.ringChar_galoisField_ne_two hp2) h5
     (⟨0, by decide⟩ : Fin Tag.E8.rank) hS
   have hfin : Finite (modelUniv .E8 n p f Fact.out).K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hp2 Fact.out trivial hadm
@@ -94,7 +91,7 @@ theorem hasQuasisimpleLayer_E6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hfund : IsFundTag .E6 := trivial
   obtain ⟨-, h5⟩ := CFSG.ClassicalInvolution.ModelFacts.odd_and_five_le_card_galoisField hp2 hq
   obtain ⟨δ₂, δ₃, hS⟩ := layerShape_E6
-  have hstd := stdLayer_adjoint (K := GaloisField p f) (ringChar_galoisField_ne_two hp2) h5
+  have hstd := stdLayer_adjoint (K := GaloisField p f) (ModelFacts.ringChar_galoisField_ne_two hp2) h5
     (⟨0, by decide⟩ : Fin Tag.E6.rank) hS
   have hfin : Finite (modelUniv .E6 0 p f Fact.out).K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hp2 Fact.out trivial hadm
@@ -144,7 +141,7 @@ theorem hasQuasisimpleLayer_E7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hfund : IsFundTag .E7 := trivial
   obtain ⟨-, h5⟩ := CFSG.ClassicalInvolution.ModelFacts.odd_and_five_le_card_galoisField hp2 hq
   obtain ⟨δ₂, δ₃, hS⟩ := layerShape_E7
-  have hstd := stdLayer_adjoint (K := GaloisField p f) (ringChar_galoisField_ne_two hp2) h5
+  have hstd := stdLayer_adjoint (K := GaloisField p f) (ModelFacts.ringChar_galoisField_ne_two hp2) h5
     (⟨0, by decide⟩ : Fin Tag.E7.rank) hS
   have hfin : Finite (modelUniv .E7 0 p f Fact.out).K :=
     CFSG.ClassicalInvolution.ModelFacts.finite_modelUniv hp2 Fact.out trivial hadm

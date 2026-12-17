@@ -50,7 +50,7 @@ theorem mem_orthogonalGroup_conjL {L : V ≃ₗ[ZMod 2] W} (hL : ∀ v, Q' (L v)
 theorem commSpace_conjL (L : V ≃ₗ[ZMod 2] W) (g : V ≃ₗ[ZMod 2] V) :
     commSpace (conjL L g) = (commSpace g).map (L : V →ₗ[ZMod 2] W) := by
   ext y
-  simp only [mem_commSpace, Submodule.mem_map, conjL_apply, LinearEquiv.coe_coe]
+  simp only [mem_commSpace, Submodule.mem_map, conjL_apply, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨x, rfl⟩
     exact ⟨g (L.symm x) - L.symm x, ⟨L.symm x, rfl⟩, by

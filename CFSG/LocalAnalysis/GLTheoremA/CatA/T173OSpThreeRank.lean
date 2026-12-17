@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperShared
 public import CFSG.RankThree.PartOne.KF.ClsSpUpper
 public import CFSG.RankThree.PartOne.KF.ClsSpWit
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,7 +22,7 @@ private theorem card_le_three_pow_of_le_normalizer [CharP F 2] (hF : Nat.card F 
     obtain rfl : i = 1 := by omega
     rw [pow_one, hF]
     norm_num
-  have hpK : (3 : F) ≠ 0 := natCast_ne_zero_of_ne_two Nat.prime_three (by norm_num)
+  have hpK : (3 : F) ≠ 0 := natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   obtain ⟨a, ha1, ha2, hcard⟩ :=
     card_le_of_normalizes (spForm ℓ F) (natRep (StatedSp ℓ F))
       (isIsometric_natRep_statedSp (n := ℓ) (K := F)) (natRep_injective (StatedSp ℓ F))
@@ -46,7 +47,7 @@ theorem twoLocalRank_three_statedSp (hF : Nat.card F = 2) (hℓ : 2 ≤ ℓ) :
     rw [← Nat.card_eq_fintype_card, hF]
     norm_num)
   refine le_antisymm ?_ ?_
-  · exact CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  · exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
       (fun R E hR1 hR hE hEel => card_le_three_pow_of_le_normalizer hF hR hR1 hE hEel)
   · have hlow : ℓ - 1 ≤ CFSG.Assembly.RankThreeEven.localRank 3
         (StatedProj (StatedSp ℓ F)) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBF
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,22 +16,6 @@ open scoped commutatorElement
 variable {X : Type} [Group X]
 
 namespace SwapP2
-
-theorem commutatorElement_mul_center_left {G : Type*} [Group G] {a c : G} (hc : c ∈ center G)
-    (x : G) : ⁅a * c, x⁆ = ⁅a, x⁆ := by
-  have h1 : c * x * c⁻¹ = x := by
-    rw [← (mem_center_iff.mp hc x), mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * x * (a * c)⁻¹ * x⁻¹ = a * (c * x * c⁻¹) * a⁻¹ * x⁻¹ := by group
-    _ = a * x * a⁻¹ * x⁻¹ := by rw [h1]
-
-theorem commutatorElement_mul_center_right {G : Type*} [Group G] {b d : G} (hd : d ∈ center G)
-    (x : G) : ⁅x, b * d⁆ = ⁅x, b⁆ := by
-  have h1 : d * x⁻¹ * d⁻¹ = x⁻¹ := by
-    rw [← (mem_center_iff.mp hd x⁻¹), mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (b * d) * x⁻¹ * (b * d)⁻¹ = x * b * (d * x⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = x * b * x⁻¹ * b⁻¹ := by rw [h1]
 
 theorem le_of_map_fusionZStar_eq_top [Finite X] {N H : Subgroup X} {m : ℕ} (hN : ⁅N, N⁆ = N)
     (ψN : ↥N ⧸ Open.fusionZStar ↥N ≃* alternatingGroup (Fin m))
@@ -72,13 +58,13 @@ theorem le_of_map_fusionZStar_eq_top [Finite X] {N H : Subgroup X} {m : ℕ} (hN
       have hx : q x = q h₁ * q (h₁⁻¹ * x) := by rw [← map_mul, mul_inv_cancel_left]
       have hy : q y = q h₂ * q (h₂⁻¹ * y) := by rw [← map_mul, mul_inv_cancel_left]
       rw [map_mul, map_inv, map_commutatorElement, map_commutatorElement, hx, hy,
-        commutatorElement_mul_center_left (hcen _ hz₁),
-        commutatorElement_mul_center_right (hcen _ hz₂), inv_mul_cancel]
+        uc22p22j_comm_mul_central (hcen _ hz₁),
+        uc22p22j_comm_central_mul (hcen _ hz₂), inv_mul_cancel]
     have h3 : ⁅h₁, h₂⁆ ∈ L := by
-      refine mem_sup_left ?_
+      refine Subgroup.mem_sup_left ?_
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hh₁ hh₂) (inv_mem hh₁)) (inv_mem hh₂)
-    have h4 := mul_mem h3 (mem_sup_right key)
+    have h4 := mul_mem h3 (Subgroup.mem_sup_right key)
     rwa [mul_inv_cancel_left] at h4
   have hO' : pPrimeCore 2 ↥N ≤ H.subgroupOf N := fun z hz => hOH ⟨z, hz, rfl⟩
   intro x hx
@@ -116,8 +102,8 @@ theorem le_of_diagonalZ (hs : Setting t J n e E D M) (hn : n = 11)
   have hArM : Ar ≤ M :=
     ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
       ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hArperf : ⁅Ar, Ar⁆ = Ar := UnbalancedCorr.commutator_eq_of_isPComponent hArle hArpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hArperf : ⁅Ar, Ar⁆ = Ar := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArle hArpc
   obtain ⟨ρ, hρ, hsurj, -, -⟩ := exists_permActionZ_of_diagonal (k := 7) (by norm_num) (by norm_num)
     he₀r hArle hArpc χr hNC hNpc hcov hdiag ψN hArN
   have hYC : Y ≤ centralizer ({r} : Set X) := sup_le hNC hNxC
@@ -170,12 +156,12 @@ theorem le_of_diagonalZ (hs : Setting t J n e E D M) (hn : n = 11)
     rw [h1, map_one]
   have hσaA : σa ∈ alternatingGroup (Fin 7) :=
     IsPermAction.mem_alternatingGroup_of_perfect hArN hArperf ha
-  have hσa4 : σa.support.card ≤ 4 := by
+  have hσa4 : σa.supportFinset.card ≤ 4 := by
     have h1 := four_dvd_card_support_of_mem_alternating hσa2 hσaA
-    have h2 : σa.support.card ≤ 7 := by simpa using Finset.card_le_univ σa.support
+    have h2 : σa.supportFinset.card ≤ 7 := by simpa using Finset.card_le_univ σa.supportFinset
     omega
   obtain ⟨DN, hDNs, -, hDN⟩ :=
-    Finset.exists_subsuperset_card_eq (Finset.subset_univ σa.support) hσa4 (by simp)
+    Finset.exists_subsuperset_card_eq (Finset.subset_univ σa.supportFinset) hσa4 (by simp)
   have hFN : zpowers a ≤ normalizer (N : Set X) := zpowers_le.mpr (hArN ha)
   have hDNfix : ∀ (g : X) (hg : g ∈ zpowers a), ∀ ω ∉ DN, ρ ⟨g, hFN hg⟩ ω = ω := by
     intro g hg ω hω
@@ -184,7 +170,7 @@ theorem le_of_diagonalZ (hs : Setting t J n e E D M) (hn : n = 11)
         (⟨a, hArN ha⟩ : ↥(normalizer (N : Set X))) ^ j := Subtype.ext (by simp)
     rw [e1, map_zpow, ← hσadef]
     exact Perm.zpow_apply_eq_self_of_apply_eq_self
-      (Perm.notMem_support.mp fun h => hω (hDNs h)) j
+      (Perm.notMem_supportFinset_iff.mp fun h => hω (hDNs h)) j
   obtain ⟨c, hcZ, hcO⟩ := exists_three_element hρ hFN hDN hDNfix
   have hca : a * c * a⁻¹ * (c : X)⁻¹ ∈ (pPrimeCore 2 ↥N).map N.subtype := by
     have h1 := hcO a (mem_zpowers a)
@@ -192,7 +178,7 @@ theorem le_of_diagonalZ (hs : Setting t J n e E D M) (hn : n = 11)
     have h4 := (mem_normalizer_iff.mp (le_normalizer_pPrimeCore (le_normalizer c.2)) _).mp h3
     rwa [show (c : X) * ((c : X)⁻¹ * (a * c * a⁻¹)) * (c : X)⁻¹ = a * c * a⁻¹ * (c : X)⁻¹ by
       group] at h4
-  have hcY : (c : X) ∈ Y := mem_sup_left c.2
+  have hcY : (c : X) ∈ Y := Subgroup.mem_sup_left c.2
   have hgN : f * a⁻¹ ∈ normalizer (((pPrimeCore 2 ↥Y).map Y.subtype : Subgroup X) : Set X) :=
     le_normalizer_pPrimeCore hfaY.1
   have hg1 : (f * a⁻¹) * c * (f * a⁻¹)⁻¹ * (c : X)⁻¹ ∈ (pPrimeCore 2 ↥Y).map Y.subtype := by
@@ -221,7 +207,7 @@ theorem le_of_diagonalZ (hs : Setting t J n e E D M) (hn : n = 11)
     rcases hk with h | h <;> rw [h]
     · simp
     · exact hfc
-  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_zpowers_of_mul_self hf2) hOYodd
+  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_two_zpowers_of_mul_self hf2) hOYodd
     (zpowers_le.mpr (le_normalizer_pPrimeCore hfNY))
     (le_normalizer_pPrimeCore (le_normalizer hcY)) hx
   have hcvC : (c : X) * v ∈ centralizer ({f} : Set X) := by

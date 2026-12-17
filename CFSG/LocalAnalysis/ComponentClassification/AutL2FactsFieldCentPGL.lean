@@ -62,7 +62,7 @@ theorem factorization_two_pgl_psl {j : ℕ} (hj : 1 ≤ j) :
     Nat.factorization_eq_zero_of_not_dvd (Nat.two_not_dvd_two_mul_add_one _)
   rw [Nat.factorization_mul hr hX, Nat.factorization_mul (Nat.mul_ne_zero hr2 hX) hm,
     Nat.factorization_mul hr2 hX, Nat.factorization_pow]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, hodd1, hodd2]
+  simp only [add_apply, smul_apply, smul_eq_mul, hodd1, hodd2]
   ring
 
 variable {F : Type} [Field F] [Finite F]
@@ -71,7 +71,7 @@ omit [Finite F] in
 theorem pgl2FieldAut_pglMap {σ : F ≃+* F} {K₀ : Subfield F} (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
     (y : PGL2 K₀) : pgl2FieldAut F σ (h826_pglMap K₀.subtype y) = h826_pglMap K₀.subtype y := by
   obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective y
-  rw [h826_pglMap_mk, pgl2FieldAut_mk]
+  rw [h826_pglMap_mk, Quasithin.H13.pgl2FieldAut_mk614]
   congr 1
   ext i j
   simp only [Matrix.GeneralLinearGroup.map, RingEquiv.toRingHom_eq_coe, Units.coe_map]
@@ -108,8 +108,8 @@ theorem eq_one_or_eq_of_fixes {σ : F ≃+* F} (hσ1 : σ ≠ 1) {K₀ : Subfiel
     exact (Nat.pow_right_injective (Finite.one_lt_card (α := K₀)) h).symm
   have hGal : Nat.card (F ≃ₐ[K₀] F) = 2 := by
     rw [IsGalois.card_aut_eq_finrank, hfin]
-  let τA : F ≃ₐ[K₀] F := { toRingEquiv := τ, commutes' := fun x => hτ x x.2 }
-  let σA : F ≃ₐ[K₀] F := { toRingEquiv := σ, commutes' := fun x => (hK₀ x).mp x.2 }
+  let τA : F ≃ₐ[K₀] F := AlgEquiv.ofCommutes τ fun x => hτ x x.2
+  let σA : F ≃ₐ[K₀] F := AlgEquiv.ofCommutes σ fun x => (hK₀ x).mp x.2
   have hσA : σA ≠ 1 := fun h => hσ1 (by ext x; exact DFunLike.congr_fun h x)
   obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : F ≃ₐ[K₀] F)).mp hGal
   by_cases hτ1 : τA = 1
@@ -140,7 +140,7 @@ theorem exists_scalar_of_fixes {K₀ : Subfield F} (M : GL (Fin 2) F) (τ : F �
   have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL h
   rw [map_mul, MulAut.mul_apply, semilinearAction_inl, semilinearAction_inr, toPGL_pglAction,
     psl2FieldAut_toPGL, toPGL_psl2Sub, Matrix.ProjectiveSpecialLinearGroup.toPGL_mk,
-    h826_pglMap_mk, pgl2FieldAut_mk, mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul] at h1
+    h826_pglMap_mk, Quasithin.H13.pgl2FieldAut_mk614, mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul] at h1
   obtain ⟨c, hc⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp h1
   refine ⟨c, c.ne_zero, fun i j => ?_⟩
   have := congrArg (fun C : GL (Fin 2) F => (C : Matrix (Fin 2) (Fin 2) F) i j) hc

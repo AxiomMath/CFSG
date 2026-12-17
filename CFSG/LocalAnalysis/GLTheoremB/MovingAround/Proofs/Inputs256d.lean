@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256c2
 import CFSG.Dihedral.GorensteinWalter.PGL2CharTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,11 +20,6 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearT
 section PSL64
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem charP_two_of_card_sixtyfour (hF : Nat.card F = 64) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 6)
-    (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
 
 theorem card_psl2_sixtyfour (hF : Nat.card F = 64) : Nat.card (PSL2 F) = 262080 := by
   rw [CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear F 2 (by norm_num), hF]
@@ -168,19 +168,6 @@ theorem isCyclic_of_isPGroup_three (hF : Nat.card F = 64) (R : Subgroup (PSL2 F)
   · exact isCyclic_of_card_dvd_prime (p := 3) (by rw [hk]; norm_num)
   · exact isCyclic_of_card_nine hF R (by rw [hk]; norm_num)
 
-theorem fixSubgroup_conj_map {S : Type*} [Group S] (γ α : MulAut S) :
-    fixSubgroup (γ * α * γ⁻¹) = (fixSubgroup α).map γ.toMonoidHom := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_map_equiv, mem_fixSubgroup]
-  simp only [MulAut.mul_apply]
-  constructor
-  · intro h
-    have h1 := congrArg (fun z => γ.symm z) h
-    simpa using h1
-  · intro h
-    have h1 := congrArg (fun z => γ z) h
-    simpa using h1
-
 theorem nonempty_fixSubgroup_psl2FieldAut (hF : Nat.card F = 64) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
     Nonempty (fixSubgroup (psl2FieldAut F σ) ≃* alternatingGroup (Fin 5)) := by
   have hodd : Odd (orderOf σ) := by rw [hσ]; decide
@@ -215,7 +202,7 @@ theorem aut_order_three_cases (hF : Nat.card F = 64) (β : MulAut (PSL2 F)) (hβ
     obtain ⟨σ, hσ, g, hβ'⟩ :=
       CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent Nat.prime_three β hβ hD
     obtain ⟨e⟩ := nonempty_fixSubgroup_psl2FieldAut hF hσ
-    rw [hβ', fixSubgroup_conj_map]
+    rw [hβ', GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     exact ⟨(((fixSubgroup (psl2FieldAut F σ)).equivMapOfInjective _
       (pglAction F g).injective).symm).trans e⟩
 
@@ -225,23 +212,12 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_top_of_self {J : Subgroup G} (hJ : ⁅J, J⁆ = J) : commutator J = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hJ, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem sixty_dvd_card_of_isAltType [Finite G] {L : Subgroup G} (hL5 : IsAltType 5 (barOf 3 L)) :
     60 ∣ Nat.card L := by
   obtain ⟨eL⟩ := hL5
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore 3 ↥L)
-  rw [Nat.card_congr eL.toEquiv, Inputs256b.card_alt5] at h
+  rw [Nat.card_congr eL.toEquiv, card_alternatingGroup_fin_five] at h
   exact ⟨_, h⟩
-
-theorem fixSubgroup_congr {S T : Type*} [Group S] [Group T] (e : S ≃* T) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map e.toMonoidHom := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_map_equiv, mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
 
 theorem center_eq_bot_of_isCyclic {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
     (hperf : commutator Y = ⊤) (hO : GLAPPrimeCore p Y = ⊥)
@@ -249,7 +225,7 @@ theorem center_eq_bot_of_isCyclic {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y]
     Subgroup.center Y = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   by_contra hne
-  have hpg := SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp hO
+  have hpg := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p (SchurFacts.prime_dvd_card_of_isPGroup hp hpg hne)
   have hz1 : (z : Y) ≠ 1 := by
     intro h
@@ -368,7 +344,7 @@ theorem false_of_inner_comp (hF : Nat.card F = 64) (e : K ≃* PSL2 F)
     have hzp : z ^ 3 = 1 := Subtype.ext (by simp [z, hk3])
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 3 ↥J))
     apply CFSG.LocalAnalysis.RankThreeTheoremC.not_isMulCommutative_sylow_of_isPerfect
-      ⟨commutator_eq_top_of_self hperf⟩ S hz hz1 hzp
+      ⟨Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf⟩ S hz hz1 hzp
     obtain ⟨j, hj⟩ := S.isPGroup.exists_card_eq
     have hdvd : 3 ^ j ∣ 262080 := by
       rw [← hj, ← card_of_equiv hF e]
@@ -413,9 +389,9 @@ theorem glaPComponent_self_of_alt5 {G : Type} [Group G] [Finite G] {J : Subgroup
     (e : ↥J ≃* alternatingGroup (Fin 5)) :
     GLAPComponent 3 J J ∧ IsAltType 5 (barOf 3 J) := by
   have : IsSimpleGroup ↥J := (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
-  have h60 : Nat.card ↥J = 60 := (Nat.card_congr e.toEquiv).trans Inputs256b.card_alt5
+  have h60 : Nat.card ↥J = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
   have hnc : ∃ a b : ↥J, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := Inputs256b.alt5_noncomm
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have h3 : 3 ∣ Nat.card ↥J := by rw [h60]; norm_num
   refine ⟨Claims126.glaPComponent_of_simple_normal Nat.prime_three le_rfl
@@ -465,7 +441,7 @@ theorem chev2Field64_holds : Inputs256c.Chev2Field64 := by
     rcases aut_order_three_cases_of_equiv hF e x hx with ⟨k, hk⟩ | h
     · exact absurd hk (hnotinner k)
     · exact h
-  have hfx60 : Nat.card (fixSubgroup x) = 60 := (Nat.card_congr fx.toEquiv).trans Inputs256b.card_alt5
+  have hfx60 : Nat.card (fixSubgroup x) = 60 := (Nat.card_congr fx.toEquiv).trans card_alternatingGroup_fin_five
   have hL60 : 60 ∣ Nat.card L := sixty_dvd_card_of_isAltType hL5
   have hLeq : L = fixSubgroup x :=
     Subgroup.eq_of_le_of_card_ge hLx (hfx60 ▸ Nat.le_of_dvd Nat.card_pos hL60)
@@ -504,7 +480,7 @@ theorem chev2Field64_holds : Inputs256c.Chev2Field64 := by
     · exact h
   set J : Subgroup K := fixSubgroup x' with hJdef
   obtain ⟨hJcomp, hJ5⟩ := glaPComponent_self_of_alt5 fx'
-  have hJ60 : Nat.card J = 60 := (Nat.card_congr fx'.toEquiv).trans Inputs256b.card_alt5
+  have hJ60 : Nat.card J = 60 := (Nat.card_congr fx'.toEquiv).trans card_alternatingGroup_fin_five
   have hJL : ¬ J ≤ L := by
     intro hle
     have hJeq : J = L := Subgroup.eq_of_le_of_card_ge hle (by rw [hJ60, hLcard])

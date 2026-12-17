@@ -182,10 +182,10 @@ private theorem u54_vertices {G : Type} [Group G] [Finite G]
         M2.map ε.toMonoidHom = u5PtP h) := by
     rcases hPc with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [hε, hε, h1, h2, Walter.map_conj_map_conj_inv, Walter.map_conj_map_conj_inv]
+      rw [hε, hε, h1, h2, wj_map_conj_map_conj_inv, wj_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · right
-      rw [hε, hε, h1, h2, Walter.map_conj_map_conj_inv, Walter.map_conj_map_conj_inv]
+      rw [hε, hε, h1, h2, wj_map_conj_map_conj_inv, wj_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
   have hcard : Nat.card ↥M1 = Nat.card ↥(L1 ⊔ bigB L1 L2 S) :=
     (Nat.card_congr iso0.φ1.toEquiv).symm
@@ -221,7 +221,7 @@ private theorem u54_model_data {K : Type} [Field K] (h : UnitaryFieldData 2 2 K)
       IsSylowTwoOf (hypProjUnitriangular h 2 1) (u5PtP h) ∧
       IsSylowTwoOf (hypProjUnitriangular h 2 1) (u5LnP h) := by
   have hUB : hypProjUnitriangular h 2 1 ≤ hypProjBorel h 2 1 := by
-    rw [← normalizer_hypProjUnitriangular_five (h := h)]
+    rw [← Un.normalizer_U_eq_borel_Y (h := h)]
     exact Subgroup.le_normalizer
   have hUPt : hypProjUnitriangular h 2 1 ≤ u5PtP h :=
     hUB.trans (hypProjBorel_le_projIsoStabilizer h le_rfl (by norm_num))
@@ -243,7 +243,7 @@ private theorem u54_S_image_of {G : Type} [Group G] [Finite G]
   have : Finite (hypPSU h 2 1) := finite_hypPSU_five h
   have hinfN : u5PtP h ⊓ u5LnP h =
       Subgroup.normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1)) := by
-    rw [u5PtP_inf_u5LnP, normalizer_hypProjUnitriangular_five]
+    rw [u5PtP_inf_u5LnP, Un.normalizer_U_eq_borel_Y]
   have hUsylN : IsSylowTwoOf (hypProjUnitriangular h 2 1)
       (Subgroup.normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1))) :=
     F7.isSylowTwoOf_mono_right (u5_sylow h) Subgroup.le_normalizer le_top
@@ -256,7 +256,7 @@ private theorem u54_S_image_of {G : Type} [Group G] [Finite G]
       refine F7.isSylowTwoOf_of_relIndex le_top ?_ ?_
       · exact hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSyl.1).symm
       · simpa using hSyl.2.2
-    exact CFSG.Quasithin.E2.isSylowTwoOf_map_mulEquiv ψ hSsub
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv ψ hSsub
   have hUsubTop : IsSylowTwoOf ((hypProjUnitriangular h 2 1).subgroupOf P) ⊤ := by
     refine F7.isSylowTwoOf_of_relIndex le_top ?_ ?_
     · exact hUsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hUsyl.1).symm
@@ -471,7 +471,7 @@ private theorem u54_center {G : Type} [Group G] {L1 L2 S : Subgroup G}
     exact (Subgroup.map_subgroupOf_eq_of_le (inf_le_left.trans hUPt)).symm
   have hcenterMap : ((centerOf S).subgroupOf (L1 ⊔ bigB L1 L2 S)).map ψ1.toMonoidHom =
       (centerOf (hypProjUnitriangular h 2 1)).subgroupOf (u5PtP h) := by
-    have h := CFSG.Quasithin.H13.Sec53F.Yam.centerOf_map_equiv ψ1
+    have h := R3c11.centerOf_map ψ1
       (S.subgroupOf (L1 ⊔ bigB L1 L2 S))
     rw [hSUsub1, hcenterS, hcenterU] at h
     exact h.symm

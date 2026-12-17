@@ -24,8 +24,8 @@ theorem centreTwoPartLe_psl_three_sixteen (hGA : CFSG.Open.GriessAllModelsStatem
   intro L _ _ hq ⟨e⟩ S
   have : Group.IsPerfect L := hq.1
   have hmodel : Blueprint.LieModel (L ⧸ Subgroup.center L) .PSL 3 2 4 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e.symm hX
-  have hcl := CatLeaf.statedClassicalModel_of_lieModel_psl hmodel
+    Blueprint.LieModel.of_mulEquiv e.symm hX
+  have hcl := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel
   have hm : Models.LieModel (L ⧸ Subgroup.center L) .PSL 3 2 4 := ⟨hcl.1, .inl hcl⟩
   obtain ⟨-, ⟨e'⟩⟩ := hGA _ .PSL 3 2 4 hm
   have h1 := ComponentClassification.FooteLit.card_center_dvd_card_hopfMultiplier (Q := L)

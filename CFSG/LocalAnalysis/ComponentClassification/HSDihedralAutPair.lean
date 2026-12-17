@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -113,7 +115,7 @@ theorem of_map {R D : Subgroup A} (h : AutPair (R.map Φ.toMonoidHom) (D.map Φ.
       (by rw [← map_pow, hσ2, map_one])
     have heq : (D.map Φ.toMonoidHom ⊓ centralizer ({Φ σ} : Set A')) =
         (D ⊓ centralizer ({σ} : Set A)).map Φ.toMonoidHom := by
-      rw [AutL2Facts.map_inf_mulEquiv, AutL2Facts.map_centralizer_singleton]
+      rw [map_equiv_inf, map_centralizer_singleton_eq]
     rwa [heq, card_map_of_injective Φ.injective] at this
   two k hk := by
     obtain ⟨Tb, hTR, hDT, hinv, hnc, h8, hdih⟩ := h.two (Φ k) ((caseTwo_iff Φ).mp hk)

@@ -30,8 +30,8 @@ theorem exists_normalizer_conj (X : Hyp10 S g t) {k₀ : S.M}
     ∃ k : S.M, S.ρ k ∈ normalizer (S.Lbar g : Set S.O) ∧
       S.ρ k * t * (S.ρ k)⁻¹ = S.ρ k₀ * t * (S.ρ k₀)⁻¹ := by
   obtain ⟨n, hnM, hnN, hn⟩ := S5.exists_mem_normalizer_conj X.H X.C
-    (MonoidHom.mem_range.mpr ⟨k₀, rfl⟩) (fun l hl => S4.Lbar_comm S X.haQ X.ht hl)
-    (fun l hl => S4.Lbar_comm S X.haQ hk₀ hl)
+    (MonoidHom.mem_range.mpr ⟨k₀, rfl⟩) (fun l hl => Setting.Lbar_comm S X.haQ X.ht hl)
+    (fun l hl => Setting.Lbar_comm S X.haQ hk₀ hl)
   obtain ⟨k, rfl⟩ := MonoidHom.mem_range.mp hnM
   exact ⟨k, hnN, hn.symm⟩
 

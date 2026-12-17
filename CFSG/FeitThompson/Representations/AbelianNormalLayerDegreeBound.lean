@@ -10,6 +10,7 @@ public import CFSG.FeitThompson.Representations.FiniteOrderTraceCharacters
 public import CFSG.FeitThompson.Representations.SchurLemmaAlgebraicallyClosed
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.GroupTheory.Complement
 
 public section
 

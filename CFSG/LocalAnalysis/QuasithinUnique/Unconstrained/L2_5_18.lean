@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_18Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Open CFSG.Quasithin
 
 @[expose] def M11NotBender : Prop :=
   ¬ fusionIsBenderGroup (CFSG.Blueprint.NativeSporadic.Carrier .M11)
-
-theorem fusionIsBenderGroup_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : fusionIsBenderGroup B) : fusionIsBenderGroup A := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans e'⟩⟩)
 
 section Config
 
@@ -104,11 +98,11 @@ theorem Notation25.isComponentIn_centralizer_t (hst : EarlyStages) (h2515 : Lemm
   · exfalso
     have hKKE : N.K ≤ KE := by
       rw [hKE]
-      exact (BenderBranch.conjugate_one N.K).symm.le.trans
+      exact (ComponentClassification.LiteratureLocal.conjugate_one' N.K).symm.le.trans
         (le_iSup (fun g : ↥(Subgroup.normalizer (Subgroup.zpowers t : Set G)) =>
           CFSG.conjugate N.K (g : G)) ⟨1, Subgroup.one_mem _⟩)
     have hnbKE : ¬ fusionIsBenderGroup ↥KE := fun hb =>
-      hnb (fusionIsBenderGroup_of_mulEquiv eE.symm hb)
+      hnb (ShultStronglyClosedTI.central_lift_model_transport eE.symm hb)
     obtain ⟨N', hN'K⟩ := N.exists_overgroup_config hE1 hEC hSX hKKE hKEX hnbKE
     obtain ⟨t', zK', hlv⟩ := hst.exists_lv2513 N'
     have h15 := h2515 G T M hs N' t' zK' hlv
@@ -187,7 +181,7 @@ theorem Notation25.odd_mem_K0_mul {t zK : G} (h : Lv2516 N t zK)
       exact hodd
     obtain ⟨k₂, hk₂, c₂, hc₂, hg₂⟩ := N.odd_eq_mul_centralizer h hK hg' hodd'
     have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     set k₂' : G := s₀⁻¹ * k₂ * s₀ with hk₂'
     set c₂' : G := s₀⁻¹ * c₂ * s₀ with hc₂'
     have hgeq : g = k₂' * c₂' := by
@@ -195,13 +189,13 @@ theorem Notation25.odd_mem_K0_mul {t zK : G} (h : Lv2516 N t zK)
         _ = s₀⁻¹ * (k₂ * c₂) * s₀ := by rw [hg₂]
         _ = k₂' * c₂' := by simp only [hk₂', hc₂']; group
     have hk₂'mem : k₂' ∈ CFSG.conjugate N.K s₀ := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : s₀ * k₂' * s₀⁻¹ = k₂ := by simp only [hk₂']; group
       rw [this]
       exact hk₂
     have hc₂'cent : ∀ w ∈ CFSG.conjugate N.K s₀, w * c₂' = c₂' * w := by
       intro w hw
-      have hw' : s₀ * w * s₀⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hw
+      have hw' : s₀ * w * s₀⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hw
       have := Subgroup.mem_centralizer_iff.mp hc₂.2 _ hw'
       calc w * c₂' = s₀⁻¹ * ((s₀ * w * s₀⁻¹) * c₂) * s₀ := by simp only [hc₂']; group
         _ = s₀⁻¹ * (c₂ * (s₀ * w * s₀⁻¹)) * s₀ := by rw [this]
@@ -299,7 +293,7 @@ theorem Notation25.charTwo_inf_centralizer_K0 {t zK : G} (h : Lv2516 N t zK)
     CharTwo (Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer (N.K0 : Set G)) := by
   have hf := h.facts2511
   have hSXM : IsSylowTwoOf N.S (Subgroup.centralizer ({t} : Set G) ⊓ M) :=
-    isSylowTwoOf_of_sylow_le hf.sylow
+    Quasithin.isSylowTwoOf_of_le_of_le' hf.sylow
       (le_inf hf.sylow.le fun s hs' => hs.setting.le (N.S_le_T hs')) inf_le_left
   have hfm : CharTwo (Subgroup.centralizer ({t} : Set G) ⊓ M) :=
     IsGamma0.charTwo_inf hs.setting (Or.inl hf.gammaU) hSXM
@@ -337,7 +331,7 @@ theorem Notation25.oddCoreIn_centralizer_t_eq_bot {t zK : G} (h : Lv2516 N t zK)
   have hcenK : ∀ y ∈ oddCoreIn (Subgroup.centralizer ({t} : Set G)), ∀ w ∈ N.K,
       w * y = y * w := by
     intro y hy w hw
-    have hyX : y ∈ Subgroup.centralizer ({t} : Set G) := oddCoreIn_le _ hy
+    have hyX : y ∈ Subgroup.centralizer ({t} : Set G) := E3.oddCoreIn_le _ hy
     have hodd : Odd (orderOf y) :=
       (odd_card_oddCoreIn _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hy)
     have hyN : y ∈ Subgroup.normalizer (N.K : Set G) :=
@@ -349,7 +343,7 @@ theorem Notation25.oddCoreIn_centralizer_t_eq_bot {t zK : G} (h : Lv2516 N t zK)
     have hc2 : w * (y * w⁻¹ * y⁻¹) ∈ N.K := N.K.mul_mem hw hc1
     have hc3 : w * (y * w⁻¹ * y⁻¹) ∈ oddCoreIn (Subgroup.centralizer ({t} : Set G)) := by
       have h1 : w * y * w⁻¹ ∈ oddCoreIn (Subgroup.centralizer ({t} : Set G)) :=
-        (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn _ hwX) y).mp hy
+        (Subgroup.mem_normalizer_iff.mp (E3.le_normalizer_oddCoreIn _ hwX) y).mp hy
       have h2 := (oddCoreIn (Subgroup.centralizer ({t} : Set G))).mul_mem h1
         ((oddCoreIn (Subgroup.centralizer ({t} : Set G))).inv_mem hy)
       have e : w * (y * w⁻¹ * y⁻¹) = w * y * w⁻¹ * y⁻¹ := by group
@@ -371,11 +365,11 @@ theorem Notation25.oddCoreIn_centralizer_t_eq_bot {t zK : G} (h : Lv2516 N t zK)
       exact hcenK y hy w hw
     · have hs₀X : s₀ ∈ Subgroup.centralizer ({t} : Set G) := hf.H_le (N.S_le_H hs₀S)
       have hy' : s₀ * y * s₀⁻¹ ∈ oddCoreIn (Subgroup.centralizer ({t} : Set G)) :=
-        (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn _ hs₀X) y).mp hy
+        (Subgroup.mem_normalizer_iff.mp (E3.le_normalizer_oddCoreIn _ hs₀X) y).mp hy
       have hKs : CFSG.conjugate N.K s₀ ≤ Subgroup.centralizer ({y} : Set G) := by
         intro w hw
         rw [Subgroup.mem_centralizer_singleton_iff]
-        have hw' : s₀ * w * s₀⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hw
+        have hw' : s₀ * w * s₀⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hw
         have := hcenK _ hy' _ hw'
         calc w * y = s₀⁻¹ * ((s₀ * w * s₀⁻¹) * (s₀ * y * s₀⁻¹)) * s₀ := by group
           _ = s₀⁻¹ * ((s₀ * y * s₀⁻¹) * (s₀ * w * s₀⁻¹)) * s₀ := by rw [this]
@@ -392,7 +386,7 @@ theorem Notation25.oddCoreIn_centralizer_t_eq_bot {t zK : G} (h : Lv2516 N t zK)
   rw [eq_bot_iff]
   intro y hy
   have hyC : y ∈ Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer (N.K0 : Set G) :=
-    ⟨oddCoreIn_le _ hy, hcenK0 y hy⟩
+    ⟨E3.oddCoreIn_le _ hy, hcenK0 y hy⟩
   have hmem : y ∈ oddCoreIn (Subgroup.centralizer ({t} : Set G)) ⊓
       (Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer (N.K0 : Set G)) := ⟨hy, hyC⟩
   rw [oddCoreIn_inf_eq_bot hCh inf_le_left] at hmem

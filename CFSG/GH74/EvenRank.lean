@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.GH74.Defs
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -32,10 +34,6 @@ theorem inf_centralizer_map_subtype_le_iff {G : Type*} [Group G] (H : Subgroup G
       refine mem_centralizer_iff.2 fun y hy => Subtype.ext ?_
       exact mem_centralizer_iff.1 hxc _ ⟨y, hy, rfl⟩
     exact ⟨⟨x, hxH⟩, h hx', rfl⟩
-
-theorem isCharTwoType_iff {G : Type*} [Group G] :
-    CFSG.Assembly.IsCharTwoType G ↔ CFSG.IsCharacteristicPType G 2 :=
-  CFSG.Assembly.isCharTwoType_iff_isCharacteristicPType
 
 theorem SectionalTwoRankLE.rank_le_of_isPGroup {X : Type*} [Group X] [Finite X] {r : ℕ}
     (h : SectionalTwoRankLE X r) {P : Subgroup X} (hP : IsPGroup 2 P) : Group.rank P ≤ r := by
@@ -122,12 +120,7 @@ theorem twoLocalOddRank_le_two_of_isCharacteristicPType_gen4 {G : Type*} [Group 
     (CFSG.SectionRank.pRank_eq_open_pRank_top p H).trans
       (CFSG.SectionRank.pRank_eq_pRank_top_subgroup H).symm
   rw [hbridge]
-  exact pRank_le_two_of_charTwoType_gen4 (isCharTwoType_iff.2 hchar) hgen hH hp hp2
-
-private theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.Assembly.oddCore X = pPrimeCore 2 X :=
-  (ComponentClassification.AssemblyBPredicates.oddCore_eq_piCore X).trans
-    (CFSG.pPrimeCore_eq_piCore X 2).symm
+  exact pRank_le_two_of_charTwoType_gen4 (Assembly.isCharTwoType_iff_isCharacteristicPType.2 hchar) hgen hH hp hp2
 
 theorem not_isComponentType_of_layerBar_eq_bot {G : Type*} [Group G] [Finite G]
     (h : ∀ x : G, orderOf x = 2 → layerBar x = ⊥) : ¬ CFSG.Assembly.IsComponentType G := by
@@ -135,7 +128,7 @@ theorem not_isComponentType_of_layerBar_eq_bot {G : Type*} [Group G] [Finite G]
   have hL' : CFSG.IsComponent L :=
     (ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native L).1 hL
   let e := QuotientGroup.quotientMulEquivOfEq
-    (oddCore_eq_pPrimeCore_two ↥(centralizer ({t} : Set G)))
+    (Assembly.Dichotomy.oddCore_eq_pPrimeCore ↥(centralizer ({t} : Set G)))
   have hK : CFSG.IsComponent (L.map e.toMonoidHom) :=
     (LocalAnalysis.ComponentInitial.isComponent_map_iff e L).2 hL'
   have hle : L.map e.toMonoidHom ≤ layerBar t := LocalCores.component_le_layer hK
@@ -152,7 +145,7 @@ theorem isComponentType_of_layerBar_ne_bot {G : Type*} [Group G] {t : G} (ht : o
     exact hL (LocalCores.layer_eq_bot_of_forall fun K hK => hno ⟨K, hK⟩)
   obtain ⟨K, hK⟩ := hex
   let e := QuotientGroup.quotientMulEquivOfEq
-    (oddCore_eq_pPrimeCore_two ↥(centralizer ({t} : Set G))).symm
+    (Assembly.Dichotomy.oddCore_eq_pPrimeCore ↥(centralizer ({t} : Set G))).symm
   exact ⟨t, ht, K.map e.toMonoidHom,
     (ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native _).2
       ((LocalAnalysis.ComponentInitial.isComponent_map_iff e K).2 hK)⟩

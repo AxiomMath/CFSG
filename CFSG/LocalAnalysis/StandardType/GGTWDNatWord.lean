@@ -72,7 +72,7 @@ theorem ggTWDGen_mem {p N : ℕ} [Fact p.Prime] (hN : 5 ≤ N) {news : List GGDe
       List.getD_eq_getElem (l := news) (d := ([], [])) (n := g + 1 - N) hk]
     exact Submonoid.subset_closure (Or.inr ⟨news[g + 1 - N], List.getElem_mem hk, rfl⟩)
 
-private lemma l05nD2_dot_of_valid {p N : ℕ} [Fact p.Prime] {q : GGDepANPair}
+public lemma l05nD2_dot_of_valid {p N : ℕ} [Fact p.Prime] {q : GGDepANPair}
     (h : GGTWDValid p N q) :
     ggDepAdot (ggDepANToZ p N q.2) (ggDepANToZ p N q.1) = 2 := by
   have hcast := ggDepANDot_cast (p := p) (N := N) q.2 q.1 h.2.1 h.1

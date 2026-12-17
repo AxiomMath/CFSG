@@ -15,6 +15,8 @@ import CFSG.GroupTheory.SquarefreeOrder
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -72,7 +74,7 @@ theorem bar2_isSimpleGroup_of_isCyclic_sylow {M L : Subgroup G} (hL : L ∈ calC
     (hcyc : ∀ p : ℕ, p.Prime → p ≠ 2 →
       ∀ P : Sylow p (Bar2 L), IsCyclic ↥(P : Subgroup (Bar2 L))) :
     IsSimpleGroup (Bar2 L) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident.isSimpleGroup_of_isQuasisimple
+  HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin
     hL.2.2 (center_bar2_eq_bot_of_isCyclic_sylow hL hcyc)
 
 theorem bar2_shape_of_isCyclic_sylow (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M)
@@ -219,7 +221,7 @@ theorem two_lt_pRank_sup_sup_of_dvd {M L₁ L₂ L₃ : Subgroup G}
     exists_elemAbelian_card_pow_three_of_family (X := X) hp hp2 hcal hinj hdvdLf
   have hcardW' : Nat.card (W.map X.subtype) = p ^ 3 := by
     rw [Subgroup.card_map_of_injective X.subtype_injective, hWcard]
-  have hle := CFSG.LocalAnalysis.UniquenessCase.UC6S846.le_pRank' hp
+  have hle := GLTheoremA.S11.y10xE_le_pRank hp
     (H := X) (E := W.map X.subtype) (Subgroup.map_subtype_le W)
     (CFSG.Open.IsElemAbelian.map hWel X.subtype) hcardW'
   have hle' : 3 ≤ CFSG.Open.pRank p (L₁ ⊔ L₂ ⊔ L₃) := hle
@@ -235,7 +237,7 @@ theorem exists_eq_two_pow_of_shape {X : Type} [Group X]
   · rcases Nat.eq_two_pow_or_exists_odd_prime_and_dvd n with ⟨k, hk⟩ |
       ⟨p, hp, hpdvd, hpodd⟩
     · left
-      have hn2 : 2 ≤ n := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 hL2
+      have hn2 : 2 ≤ n := two_le_of_isL2 hL2
       have hk1 : 1 ≤ k := by
         by_contra hk0
         have hk0' : k = 0 := by omega

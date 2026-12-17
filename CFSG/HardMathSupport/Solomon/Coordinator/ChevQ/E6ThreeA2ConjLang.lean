@@ -95,7 +95,7 @@ theorem lang_cocycle_mem_toralRootGroup_threeA2 {p e : ℕ} [Fact p.Prime] [Char
     rw [map_mul, map_mul, map_inv, hy₃, hd₃, hs₃, hbcι, hbcι]
     exact hsy
   have hF₃bc : ∀ g : ModGL Tag.E6 K₃, Units.map (entrywiseHom Fr₃) g = baseChangeGL Fr₃ g :=
-    fun g => units_map_entrywiseHom_eq_baseChangeGL Fr₃ g
+    fun g => Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr₃ g
   obtain ⟨c₃, hc₃⟩ : ∃ c, c = y₃⁻¹ * Units.map (entrywiseHom Fr₃) y₃ := ⟨_, rfl⟩
   have hc₃L : baseChangeGL K₃.subtype c₃ =
       y⁻¹ * entrywiseFrobGL Tag.E6 (AlgebraicClosure K) p e y := by
@@ -114,7 +114,7 @@ theorem lang_cocycle_mem_toralRootGroup_threeA2 {p e : ℕ} [Fact p.Prime] [Char
   obtain ⟨a₃, ha₃⟩ : ∃ a : Fin Tag.E6.rank → K₃ˣ,
       a = fun i => Units.map ι₃.toMonoidHom (e6LineChar ω i) := ⟨_, rfl⟩
   have hd₃a : d₃ = rootDiagUnit Tag.E6 a₃ := by
-    rw [hd₃, baseChangeGL_rootDiagUnit, ha₃]
+    rw [hd₃, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₃]
   have hc₃d : c₃ * d₃ = d₃ * c₃ := by
     have h1 : Units.map (entrywiseHom Fr₃) y₃ * d₃ * (Units.map (entrywiseHom Fr₃) y₃)⁻¹ =
         y₃ * d₃ * y₃⁻¹ := by

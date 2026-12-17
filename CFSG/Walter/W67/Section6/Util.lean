@@ -242,43 +242,6 @@ theorem exists_conj_complement_in {C N W₁ W₂ : Subgroup G} (hCN : C ≤ N)
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨y, hW₁N hy⟩, hy, by simp⟩
 
-omit [Finite G] in
-theorem eq_of_mem_of_cyclic_of_orderOf_two [Finite G] {W : Subgroup G} (hW : IsCyclic W)
-    {a b : G} (ha : a ∈ W) (hb : b ∈ W) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
-  have := Fintype.ofFinite W
-  classical
-  have hle := IsCyclic.card_pow_eq_one_le (α := W) (n := 2) (by norm_num)
-  by_contra hab
-  have hsub : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset W) ⊆ Finset.univ.filter fun x : W => x ^ 2 = 1 := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 2
-    · apply Subtype.ext
-      have := pow_orderOf_eq_one a
-      rw [ha2] at this
-      simpa using this
-    · apply Subtype.ext
-      have := pow_orderOf_eq_one b
-      rw [hb2] at this
-      simpa using this
-  have hcard : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset W).card = 3 := by
-    have ha1 : (1 : W) ≠ ⟨a, ha⟩ := fun h => by
-      have := congrArg Subtype.val h
-      simp only [Subgroup.coe_one] at this
-      rw [← this, orderOf_one] at ha2
-      exact absurd ha2 (by norm_num)
-    have hb1 : (1 : W) ≠ ⟨b, hb⟩ := fun h => by
-      have := congrArg Subtype.val h
-      simp only [Subgroup.coe_one] at this
-      rw [← this, orderOf_one] at hb2
-      exact absurd hb2 (by norm_num)
-    have hab' : (⟨a, ha⟩ : W) ≠ ⟨b, hb⟩ := fun h => hab (congrArg Subtype.val h)
-    rw [Finset.card_insert_of_notMem (by simp [ha1, hb1]), Finset.card_pair hab']
-  have := (Finset.card_le_card hsub).trans hle
-  omega
-
 end Sec6
 
 end CFSG.Walter.W67

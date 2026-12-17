@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S310A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem commutator_mem_dSub_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
     ⁅x, q⁆ ∈ S5.dSub h.le L (baseA _) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hδM : IsMVtx _ δ := ((even_dist_iff _ _ δ).1 (by rw [hδ]; exact even_two)).1 hα
   have hαε : (puAmalgam h.le).treeGraph.Adj (baseA _) (geo _ (baseA (puAmalgam h.le)) δ 1) :=
     adj_geo_one _ (by omega)
@@ -76,7 +77,7 @@ theorem commutator_mem_dSub_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
           simp only [commutatorElement_def]
   have hYn : puTrans h.le L (baseA _) ≤
       Subgroup.normalizer (Y : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun l hl => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
     rw [hY, MonoidHom.map_closure]
     refine Subgroup.closure_mono ?_
     rintro _ ⟨_, ⟨q', hq', rfl⟩, rfl⟩
@@ -85,7 +86,7 @@ theorem commutator_mem_dSub_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
     · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hconj l hl q' hq']
   by_cases hQ : Qv _ δ ≤ Qv _ (baseA (puAmalgam h.le))
   · have : Finite ↥(Qv _ (baseA (puAmalgam h.le))) := by
-      rw [S5B.qv_baseA_eq h]
+      rw [S5.qv_baseA_eq h]
       exact S5B.finite_imM h.le _
     have hQe : Qv _ δ = Qv _ (baseA (puAmalgam h.le)) :=
       Subgroup.eq_of_le_of_card_ge hQ (S5B.card_qv_eq h hδM).symm.le
@@ -107,7 +108,7 @@ theorem commutator_mem_dSub_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalga
       intro w hw
       have hwc := (Subgroup.mem_centralizer_iff.1 (zm_le_centralizer_qv _ hyp hδM (hYZ hw))) y hyδ
       rw [Subgroup.mem_bot, hwc, mul_inv_cancel_right, mul_inv_cancel]
-    have hcore := S310.commutator_le_of_two_elt_baseA h (W := Y) (Z := ⊥)
+    have hcore := S59.commutator_le_of_elt_baseA h (P := Y) (Z₀ := ⊥)
       ((hYZ.trans hZδQ).trans hQα) bot_le hYn (by rw [hbot]; exact le_top) hyst hy2 hyα
       (by rw [hbot]; exact Subgroup.mem_top _) hyW
     have hYC : Y ≤
@@ -119,25 +120,25 @@ theorem commutator_mem_dSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le
     {γ δ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) (hδ : (puAmalgam h.le).treeGraph.dist γ δ = 2)
     {x : (puAmalgam h.le).Universal} (hxZ : x ∈ ZM _ δ) (hxB : x ∈ S5.bSub h.le L γ)
     {q : (puAmalgam h.le).Universal} (hq : q ∈ Qv _ γ) : ⁅x, q⁆ ∈ S5.dSub h.le L γ := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hγ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hγ
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hδ' : (puAmalgam h.le).treeGraph.dist (baseA _) (g⁻¹ • δ) = 2 := by
-    rw [← dist_smul _ g, smul_inv_smul]
+    rw [← PU.dist_smul _ g, smul_inv_smul]
     exact hδ
   have hxZ' : g⁻¹ * x * g ∈ ZM _ (g⁻¹ • δ) := by
     have e : ZM (puAmalgam h.le) δ = (ZM _ (g⁻¹ • δ)).map (MulAut.conj g).toMonoidHom := by
       rw [← zm_smul, smul_inv_smul]
-    rw [e, mem_map_conj] at hxZ
+    rw [e, mem_map_conj_iff'] at hxZ
     exact hxZ
   have hxB' : g⁻¹ * x * g ∈ S5.bSub h.le L (baseA _) := by
-    rw [S5B.bSub_smul h.le hLn, mem_map_conj] at hxB
+    rw [S5B.bSub_smul h.le hLn, mem_map_conj_iff'] at hxB
     exact hxB
   have hq' : g⁻¹ * q * g ∈ Qv _ (baseA (puAmalgam h.le)) := by
-    rw [qv_smul, mem_map_conj] at hq
+    rw [qv_smul, mem_map_conj_iff'] at hq
     exact hq
   have key := commutator_mem_dSub_baseA h hb hδ' hxZ' hxB' hq'
-  rw [S5B.dSub_smul h.le hLn, mem_map_conj]
+  rw [S5B.dSub_smul h.le hLn, mem_map_conj_iff']
   have e : g⁻¹ * ⁅x, q⁆ * g = ⁅g⁻¹ * x * g, g⁻¹ * q * g⁆ := by
     simp only [commutatorElement_def]
     group

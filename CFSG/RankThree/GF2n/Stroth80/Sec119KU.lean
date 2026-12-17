@@ -42,7 +42,7 @@ theorem Ctx.mem_fixA2Plane_of_liftF_fix (hc : Ctx M Q Z B) {K : Type} [Field K] 
     (hfix : ∀ u ∈ LinearMap.range ((φ ⟨a, haH⟩ : M₀.E →ₗ[K] M₀.E) - 1), liftF φ c u = u) :
     c ∈ fixA2Plane M Q Z a := by
   obtain ⟨k, rfl⟩ := mem_bar_H0_iff.mp hcH
-  refine ⟨k, rfl, (mk_commute_iff ⟨(k : G), H0_le_M k.2⟩ ⟨a, H0_le_M haH⟩).mp hca,
+  refine ⟨k, rfl, (caseA2_commute_iff ⟨(k : G), H0_le_M k.2⟩ ⟨a, H0_le_M haH⟩).mp hca,
     fun x hx => ?_⟩
   have hxQ : x ∈ Q := hc.commutator_zpowers_le_Q (H0_le_M haH) hx
   have hkx : (k : G) * x * (k : G)⁻¹ ∈ Q := (hc.conj_mem_Q_of_mem_M (H0_le_M k.2)).1 x hxQ
@@ -93,7 +93,7 @@ theorem xbarAct_mem_range (hc : Ctx M Q Z B) {K : Type} [Field K] {γ : G → K}
     xbarAct hc φ hφker p u ∈ LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1) := by
   obtain ⟨w, rfl⟩ := hu
   refine ⟨xbarAct hc φ hφker p w, ?_⟩
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub,
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub,
     xbarAct_comm hc hφker hT htp]
 
 theorem Ctx.forall_mem_fixA2Plane_or (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q B)
@@ -145,6 +145,6 @@ theorem IsLBTorus.commute_of_mem_fixA2Plane {y : G}
   obtain ⟨k, rfl, hka, hkfix⟩ := hcK
   have h := hy.comm_conj_mem_Q_of_fix hc ha hA k.2 hka hkfix i
   rw [← hm] at h
-  exact (mk_commute_iff ⟨(k : G), H0_le_M k.2⟩ m).mpr h
+  exact (caseA2_commute_iff ⟨(k : G), H0_le_M k.2⟩ m).mpr h
 
 end CFSG.RankThree.GF2n.Stroth80

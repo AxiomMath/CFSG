@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineTwoB
 import CFSG.Goldschmidt.Steps.Sec82PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,15 +21,6 @@ theorem nineTwoF_exists_elemAbelian_sq (hp : p.Prime) (hp2 : p ≠ 2) (hX : IsPG
     CFSG.Goldschmidt.Sec82.exists_normal_plane_le_of_le hp hp2 hX le_rfl
       Subgroup.le_normalizer hnc
   exact ⟨F, hFX, ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, hexp⟩, hcard⟩
-
-omit [Finite G] in
-private theorem nineTwoF_mem_sup {R F : Subgroup G} (hF : F ≤ normalizer (R : Set G)) {y : G}
-    (hy : y ∈ R ⊔ F) : ∃ r ∈ R, ∃ f ∈ F, y = r * f := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left R F hF
-  have hy' : y ∈ ((R ⊔ F : Subgroup G) : Set G) := hy
-  rw [h] at hy'
-  obtain ⟨r, hr, f, hf, rfl⟩ := Set.mem_mul.mp hy'
-  exact ⟨r, hr, f, hf, rfl⟩
 
 theorem nineTwoF_le_normalizer (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V K S X p)
     {A F : Subgroup G} (hA : A ∈ nineOmegaIn V K S) (hFX : F ≤ X) :
@@ -49,7 +42,7 @@ theorem nineTwoF_le_normalizer (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hyp V 
       exact Subgroup.mul_mem_sup hu (F.inv_mem hf)
   have fwd : ∀ a ∈ A, ∀ y ∈ pCoreOf 2 K ⊔ F, a * y * a⁻¹ ∈ pCoreOf 2 K ⊔ F := by
     intro a ha y hy
-    obtain ⟨r, hr, f, hf, rfl⟩ := nineTwoF_mem_sup (hFK.trans hKN) hy
+    obtain ⟨r, hr, f, hf, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hFK.trans hKN) hy
     have h1 : a * r * a⁻¹ ∈ pCoreOf 2 K :=
       (Subgroup.mem_normalizer_iff.mp (hKN (hAK ha)) r).mp hr
     have h2 : a * (r * f) * a⁻¹ = (a * r * a⁻¹) * (a * f * a⁻¹) := by group
@@ -68,7 +61,7 @@ theorem nineTwoF_le_commutator_sup (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine2Hy
   have hKN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hFK : F ≤ K := hFX.trans h.base.sylowP.le
   obtain ⟨g, -, -, hAnot⟩ := mem_omegaSet.mp hA.1
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hAnot
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.mp hAnot
   have hodd : Odd p := h.base.prime.odd_of_ne_two h.base.odd
   obtain ⟨m, hm'⟩ := hodd
   have hfin : ∀ f ∈ F, f ∈ ⁅pCoreOf 2 K ⊔ F, A⁆ ⊔ pCoreOf 2 K := by
@@ -126,7 +119,7 @@ theorem nineTwoF_pow_mem (h : Nine2Hyp V K S X p) {F : Subgroup G} (hFX : F ≤ 
   have hKN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hFK : F ≤ K := hFX.trans h.base.sylowP.le
   intro y hy
-  obtain ⟨r, hr, f, hf, rfl⟩ := nineTwoF_mem_sup (hFK.trans hKN) hy
+  obtain ⟨r, hr, f, hf, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hFK.trans hKN) hy
   have claim : ∀ n : ℕ, ∃ r' ∈ pCoreOf 2 K, (r * f) ^ n = r' * f ^ n := by
     intro n
     induction n with
@@ -151,17 +144,17 @@ theorem nineTwoF_commutator_mem (h : Nine2Hyp V K S X p) {F : Subgroup G} (hFX :
   have hRK := CFSG.LieType.BorelTits.pCoreOf_le 2 K
   have hFK : F ≤ K := hFX.trans h.base.sylowP.le
   intro y hy z hz
-  obtain ⟨r, hr, f, hf, rfl⟩ := nineTwoF_mem_sup (hFK.trans hKN) hy
-  obtain ⟨r', hr', f', hf', rfl⟩ := nineTwoF_mem_sup (hFK.trans hKN) hz
+  obtain ⟨r, hr, f, hf, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hFK.trans hKN) hy
+  obtain ⟨r', hr', f', hf', rfl⟩ := SBd8.mem_sup_of_le_normalizer (hFK.trans hKN) hz
   have : (CFSG.pCore 2 ↥K).Normal := CFSG.pCore_normal
   let π : ↥K →* ↥K ⧸ CFSG.pCore 2 ↥K := QuotientGroup.mk' _
   let rq : ↥K := ⟨r, hRK hr⟩
   let rq' : ↥K := ⟨r', hRK hr'⟩
   let fq : ↥K := ⟨f, hFK hf⟩
   let fq' : ↥K := ⟨f', hFK hf'⟩
-  have hrq : π rq = 1 := (QuotientGroup.eq_one_iff rq).mpr ((CFSG.mem_openPCoreOf_iff rq).mp hr)
+  have hrq : π rq = 1 := (QuotientGroup.eq_one_iff rq).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff rq).mp hr)
   have hrq' : π rq' = 1 :=
-    (QuotientGroup.eq_one_iff rq').mpr ((CFSG.mem_openPCoreOf_iff rq').mp hr')
+    (QuotientGroup.eq_one_iff rq').mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff rq').mp hr')
   have hcomm : f * f' = f' * f :=
     congrArg Subtype.val (hFc.is_comm.comm (⟨f, hf⟩ : ↥F) ⟨f', hf'⟩)
   have hfq : ⁅fq, fq'⁆ = 1 := Subtype.ext (commutatorElement_eq_one_iff_mul_comm.mpr hcomm)
@@ -169,7 +162,7 @@ theorem nineTwoF_commutator_mem (h : Nine2Hyp V K S X p) {F : Subgroup G} (hFX :
     rw [map_commutatorElement, map_mul, map_mul, hrq, hrq', one_mul, one_mul,
       ← map_commutatorElement, hfq, map_one]
   have hmem : ⁅rq * fq, rq' * fq'⁆ ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).mp hπ
-  exact (CFSG.mem_openPCoreOf_iff _).mpr hmem
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hmem
 
 theorem nineTwoF_relIndex (h : Nine2Hyp V K S X p) {F : Subgroup G} (hFX : F ≤ X) :
     (pCoreOf 2 K).relIndex (pCoreOf 2 K ⊔ F) = Nat.card ↥F := by

@@ -1,9 +1,47 @@
 module
 
-public import CFSG.Dihedral.DisconnectedInvolutionGraph.PGroupNormalizerExtension
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -66,7 +104,7 @@ theorem exists_sylow_eq_of_normalizer_le {P H : Subgroup G} (hP : IsPGroup p P)
   refine ⟨S, ?_⟩
   by_contra hne
   obtain ⟨U, hPU, hU, hUS⟩ :=
-    CFSG.DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension p P S
+    exists_pgroup_lt_normalizer p P S
       S.isPGroup (lt_of_le_of_ne hPS (Ne.symm hne))
   exact hPU.ne (hmax U hU hPU.le ((hUS.trans inf_le_right).trans hN)).symm
 
@@ -113,35 +151,6 @@ theorem inf_centralizer_mul_eq {E : Subgroup G} (hE : ∀ a ∈ E, ∀ b ∈ E, 
   rw [commute_iff_eq, commute_iff_eq, h1, ← mul_assoc]
   exact mul_left_inj e
 
-theorem card_inf_centralizer_conj {E : Subgroup G} {d : G} (hd : d ∈ normalizer (E : Set G))
-    (c : G) : Nat.card (E ⊓ centralizer ({d * c * d⁻¹} : Set G) : Subgroup G) =
-      Nat.card (E ⊓ centralizer ({c} : Set G) : Subgroup G) := by
-  have hmap : (E ⊓ centralizer ({c} : Set G)).map (MulAut.conj d).toMonoidHom =
-      E ⊓ centralizer ({d * c * d⁻¹} : Set G) := by
-    ext x
-    rw [mem_map_equiv, mem_inf, mem_inf, mem_centralizer_singleton_iff,
-      mem_centralizer_singleton_iff]
-    have hsymm : (MulAut.conj d).symm x = d⁻¹ * x * d := by
-      rw [MulAut.conj_symm_apply]
-    rw [hsymm]
-    have hEx : d⁻¹ * x * d ∈ E ↔ x ∈ E := by
-      rw [mem_normalizer_iff.1 hd (d⁻¹ * x * d)]
-      simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
-    rw [hEx]
-    refine and_congr_right fun _ => ⟨fun h => ?_, fun h => ?_⟩
-    · calc x * (d * c * d⁻¹) = d * (d⁻¹ * x * d * c) * d⁻¹ := by group
-        _ = d * (c * (d⁻¹ * x * d)) * d⁻¹ := by rw [h]
-        _ = d * c * d⁻¹ * x := by group
-    · calc d⁻¹ * x * d * c = d⁻¹ * (x * (d * c * d⁻¹)) * d := by group
-        _ = d⁻¹ * (d * c * d⁻¹ * x) * d := by rw [h]
-        _ = c * (d⁻¹ * x * d) := by group
-  rw [← hmap, card_map_of_injective (MulAut.conj d).injective]
-
-theorem conj_pow_succ (d x : G) (k : ℕ) :
-    d ^ (k + 1) * x * (d ^ (k + 1))⁻¹ = d * (d ^ k * x * (d ^ k)⁻¹) * d⁻¹ := by
-  rw [pow_succ']
-  group
-
 theorem conj_eq_of_odd_of_zc {C E : Subgroup G} {s₁ s₂ x₀ d : G} {U : Set G}
     (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hs₁ : s₁ ∈ C) (hs₂ : s₂ ∈ C)
     (hz₁ : ∀ c ∈ C, s₁ * c * s₁⁻¹ * c⁻¹ ∈ E) (hz₂ : ∀ c ∈ C, s₂ * c * s₂⁻¹ * c⁻¹ ∈ E)
@@ -183,7 +192,7 @@ theorem conj_eq_of_odd_of_zc {C E : Subgroup G} {s₁ s₂ x₀ d : G} {U : Set 
     · exact Or.inl h
     · exact Or.inr h
     · refine absurd ?_ hκ
-      rw [← card_inf_centralizer_conj hdE s]
+      rw [← card_inf_centralizer_conj_eq_sixS hdE s]
       have h' : d * s * d⁻¹ = s₁ * s₂ * ((s₁ * s₂)⁻¹ * (d * s * d⁻¹)) := by group
       rw [h', hκe _ _ h]
   have h1 := hcls s₁ hs₁ hz₁ hs₁E hk₁
@@ -229,10 +238,10 @@ theorem conj_eq_of_odd_of_zc {C E : Subgroup G} {s₁ s₂ x₀ d : G} {U : Set 
       | zero => simp
       | succ k ih =>
         have h' := step₂ _ (step₁ _ ih)
-        rwa [← conj_pow_succ, ← conj_pow_succ] at h'
+        rwa [← conj_pow_succ', ← conj_pow_succ'] at h'
     obtain ⟨k, rfl⟩ := hm
     have h' := step₁ _ (hind k)
-    rw [← conj_pow_succ, hdm] at h'
+    rw [← conj_pow_succ', hdm] at h'
     simp only [one_mul, inv_one, mul_one] at h'
     exact h12 (by simpa using inv_mem h')
   · apply h12

@@ -37,7 +37,7 @@ public theorem secondCase_linear_K0_card_dvd_quotientTorus
   let K0bar : Subgroup (d.E ⧸ Subgroup.center d.E) :=
     (od.K0.subgroupOf d.E).map qE
   have hK0bar_le_T : K0bar ≤ torus.T := by
-    exact secondCase_equationNine_K0_quotient_le_torus c w d od.s od.K od.K0
+    exact eq7prime_K0_image_le_torus c w d od.s od.K od.K0
       od.K_inverted od.K0_eq hK0leE torus.T torus.T_odd_centralized_le
   let fK0 : od.K0 →* torus.T :=
     { toFun := fun x => ⟨qE ⟨(x : G), hK0leE x.2⟩,

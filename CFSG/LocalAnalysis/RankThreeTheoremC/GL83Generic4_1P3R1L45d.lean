@@ -50,8 +50,8 @@ theorem m11l45_normalizer_le (hS : Setting G) (hU0 : FullCoreLocal G)
   have hHp : IsPGroup 3 ↥(RG ⊔ zpowers x) := P.isPGroup.to_le hHP
   have hH2 : 2 ≤ CFSG.Open.pRank 3 (RG ⊔ zpowers x) :=
     CFSG.AGLEmbedding.two_le_pRank_of_commute_of_not_mem_zpowers hprime hxo
-      (by rw [← hro]; exact pow_orderOf_eq_one _) hrx (hxJc _ hrJ) (mem_sup_right (mem_zpowers x))
-      (mem_sup_left hrRG)
+      (by rw [← hro]; exact pow_orderOf_eq_one _) hrx (hxJc _ hrJ) (Subgroup.mem_sup_right (mem_zpowers x))
+      (Subgroup.mem_sup_left hrRG)
   have hNH : normalizer ((RG ⊔ zpowers x : Subgroup G) : Set G) ≤ M :=
     normalizer_le_of_le_of_two_le_pRank hS hU0 hp hM hHp (hHP.trans hPM) hH2
   have hnR : (n : G) ∈ normalizer (RG : Set G) := Subgroup.le_normalizer_map J.subtype ⟨n, hn, rfl⟩

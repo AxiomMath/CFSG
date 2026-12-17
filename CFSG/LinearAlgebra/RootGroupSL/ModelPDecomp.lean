@@ -90,7 +90,7 @@ lemma exists_decomp_modelP1 (g : SpecialLinearGroup k (VJ × V₀))
   intro p
   obtain ⟨v, w⟩ := p
   change modelA1Elt φ (blockSLk k V₀ (modelBOfP1 g hg) (v, w)) = g (v, w)
-  rw [blockSLk_apply, modelA1Elt_apply]
+  rw [blockSLk_apply_aux, modelA1Elt_apply]
   have hdecomp : g (v, w) = ((modelBOfP1 g hg) v + φ w, w) := by
     have hsplit : (v, w) = (v, 0) + (0, w) := by ext <;> simp
     calc g (v, w) = g ((v, 0) + (0, w)) := by rw [hsplit]
@@ -188,7 +188,7 @@ lemma exists_decomp_modelP2 (g : SpecialLinearGroup k (VJ × V₀))
   intro p
   obtain ⟨v, w⟩ := p
   change modelA2Elt ψ (blockSLk k V₀ (modelBOfP2 g hg) (v, w)) = g (v, w)
-  rw [blockSLk_apply, modelA2Elt_apply]
+  rw [blockSLk_apply_aux, modelA2Elt_apply]
   have hdecomp : g (v, w) = ((modelBOfP2 g hg) v, ψ0 v + w) := by
     have hsplit : (v, w) = (v, 0) + (0, w) := by ext <;> simp
     calc g (v, w) = g ((v, 0) + (0, w)) := by rw [hsplit]
@@ -276,7 +276,7 @@ lemma resP1_surjective :
     exact MonoidHom.mem_range.mpr ⟨B, rfl⟩
   · apply SpecialLinearGroup.ext
     intro v
-    rw [resP1_apply, blockSLk_apply]
+    rw [resP1_apply, blockSLk_apply_aux]
 
 lemma resP1_ker : resP1.ker = (modelA1 k VJ V₀).subgroupOf (modelP1 k VJ V₀) := by
   apply Subgroup.ext
@@ -332,7 +332,7 @@ lemma resP2_surjective :
     exact MonoidHom.mem_range.mpr ⟨B, rfl⟩
   · apply SpecialLinearGroup.ext
     intro v
-    rw [resP2_apply, blockSLk_apply]
+    rw [resP2_apply, blockSLk_apply_aux]
 
 lemma resP2_ker : resP2.ker = (modelA2 k VJ V₀).subgroupOf (modelP2 k VJ V₀) := by
   apply Subgroup.ext

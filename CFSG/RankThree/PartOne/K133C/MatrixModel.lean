@@ -2,30 +2,15 @@ module
 
 public import CFSG.RankThree.PartOne.K133C.InnerPlane
 public import CFSG.RankThree.PartOne.N143X.WeylMatrix
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
 namespace CFSG.RankThree.PartOne.K133C
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne.N143X
-
-theorem unit_eq_one_of_pow_two {K : Type*} [Field K] [CharP K 2] {c : Kˣ} {k : ℕ}
-    (h : c ^ (2 ^ k) = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (c : K) ^ (2 ^ k) = 1 := by
-    have := congrArg Units.val h
-    simpa using this
-  have h2 : ((c : K) - 1) ^ (2 ^ k) = 0 := by
-    rw [sub_pow_char_pow (p := 2), h1, one_pow, sub_self]
-  exact Units.ext (sub_eq_zero.1 ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).1 h2))
-
-theorem scalar_unit_injective {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K : Type}
-    [Field K] : Function.Injective (Matrix.GeneralLinearGroup.scalar ι : Kˣ →* GL ι K) := by
-  intro c d h
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  have := congrArg (fun g : GL ι K => (g : Matrix ι ι K) i i) h
-  apply Units.ext
-  simpa using this
 
 theorem movingPlane_of_matrix_model {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K : Type} [Field K]
     [Finite K] [CharP K 2] (M : Subgroup (GL ι K)) {T : Type} [Group T] (e : T ≃* StatedProj M)
@@ -60,7 +45,7 @@ theorem movingPlane_of_matrix_model {ι : Type} [Fintype ι] [DecidableEq ι] [N
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ p ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel' M hp hpd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
   have hEp : IsPGroup p E := by
     have := hE
     exact IsElementaryAbelian.isPGroup p E
@@ -72,7 +57,7 @@ theorem movingPlane_of_matrix_model {ι : Type} [Fintype ι] [DecidableEq ι] [N
       have h1 := congrArg (fun y : M => ((y : GL ι K))) hxk
       simp only [Subgroup.coe_pow, Subgroup.coe_one] at h1
       rw [← hc, ← map_pow] at h1
-      exact scalar_unit_injective (by rw [h1, map_one])
+      exact PartTwo.Sec4.HeringOF.scalar_gl_injective (by rw [h1, map_one])
     have hc1 : c = 1 := unit_eq_one_of_pow_two hck
     apply Subtype.ext
     rw [← hc, hc1, map_one, Subgroup.coe_one]

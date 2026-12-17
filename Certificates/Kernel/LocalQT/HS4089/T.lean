@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHSLitData
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -16,6 +15,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 

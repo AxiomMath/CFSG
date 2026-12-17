@@ -31,13 +31,13 @@ theorem mem_normalizer_Lv {k : G} (hkN : k ∈ Subgroup.normalizer (V : Set G))
   have hkL : k ∈ Subgroup.normalizer (L : Set G) := S.NV_le_M hkN
   set Gv := Subgroup.centralizer ({S.v12} : Set G)
   have hkY : k ∈ Subgroup.normalizer ((L ⊓ Gv : Subgroup G) : Set G) := by
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · exact ⟨(Subgroup.mem_normalizer_iff.mp hkL x).mp hx.1,
         Gv.mul_mem (Gv.mul_mem hkv hx.2) (Gv.inv_mem hkv)⟩
     · refine ⟨?_, Gv.mul_mem (Gv.mul_mem (Gv.inv_mem hkv) hx.2) hkv⟩
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hkL) x).mp hx.1
       simpa using this
-  exact le_normalizer_oTwoRes (H := Subgroup.normalizer ((L ⊓ Gv : Subgroup G) : Set G)) le_rfl hkY
+  exact le_normalizer_oTwoRes_of_le_normalizer (H := Subgroup.normalizer ((L ⊓ Gv : Subgroup G) : Set G)) le_rfl hkY
 
 end Setting
 

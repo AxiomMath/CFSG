@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Asm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921AutPerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -148,7 +149,7 @@ theorem sd_le_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : IsCompo
     Sd ≤ Subgroup.centralizer (K : Set X) := by
   by_cases hdN : d ∈ Subgroup.normalizer (K : Set X)
   · have hdC : d ∈ Subgroup.centralizer (K : Set X) :=
-      (normalizerMonoidHom_eq_one_iff hdN).1 (h hdN)
+      (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hdN).1 (h hdN)
     have hKC : K ≤ Subgroup.centralizer ({d} : Set X) := by
       intro k hk
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -276,7 +277,7 @@ theorem fam_main (hH : HatSevenOddInverts) {p : ℕ} (hp : p.Prime)
         have hcent := sd_le_centralizer hp hp2 hK hO (hDp d hd) (hD.le_pCore d hd hd1)
           (hC d hd hd1) hpsi
         have h1 : K.normalizerMonoidHom ⟨t, htN⟩ = 1 :=
-          (normalizerMonoidHom_eq_one_iff htN).2 (hcent ht)
+          (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff htN).2 (hcent ht)
         show A.θ (K.normalizerMonoidHom ⟨t, htN⟩) ∈ W'
         rw [h1, map_one]
         exact W'.one_mem

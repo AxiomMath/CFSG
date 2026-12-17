@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22M11
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Shape
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2203
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,9 +44,9 @@ theorem exists_sylow_triple
   set Z₁ := Subgroup.zpowers u₁ with hZ₁
   set Z₂ := Subgroup.zpowers u₂ with hZ₂
   set Z₃ := Subgroup.zpowers u₃ with hZ₃
-  have p₁ : IsPGroup 2 ↥Z₁ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₁.2
-  have p₂ : IsPGroup 2 ↥Z₂ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₂.2
-  have p₃ : IsPGroup 2 ↥Z₃ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₃.2
+  have p₁ : IsPGroup 2 ↥Z₁ := isPGroup_zpowers_of_orderOf_four h.hu₁.2
+  have p₂ : IsPGroup 2 ↥Z₂ := isPGroup_zpowers_of_orderOf_four h.hu₂.2
+  have p₃ : IsPGroup 2 ↥Z₃ := isPGroup_zpowers_of_orderOf_four h.hu₃.2
   have cm : ∀ {a b : G}, a * b = b * a → Commutes (Subgroup.zpowers a) (Subgroup.zpowers b) := by
     intro a b hab x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -184,9 +187,9 @@ theorem conj
       hK₃ := twinSet_conj hΩ.conjInvariant h.hK₃ g
       hK₃K := fun e => h.hK₃K (conjSub_injective g e)
       hK₃K' := fun e => h.hK₃K' (conjSub_injective g e)
-      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [T7B.orderOf_conj']; exact h.hu₁.2⟩
-      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [T7B.orderOf_conj']; exact h.hu₂.2⟩
-      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [T7B.orderOf_conj']; exact h.hu₃.2⟩
+      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₁.2⟩
+      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₂.2⟩
+      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₃.2⟩
       hB := ?_ }
   rw [hB]
   refine ⟨by rw [natCard_conjSub]; exact h.hB.1, fun x hx => ?_⟩
@@ -339,7 +342,7 @@ theorem alpha_eq_of_datum
   have hαg : alphaOf (Subgroup.closure ({(g * x₁ * g⁻¹) * (g * x₂ * g⁻¹), z} : Set G)) =
       alphaOf (Subgroup.closure ({x₁ * x₂, z} : Set G)) := by
     have e : (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) = g * (x₁ * x₂) * g⁻¹ := by group
-    have e2 := T7A.conjSub_closure_pair g (x₁ * x₂) z
+    have e2 := Asc77.conjSub_closure_pair g (x₁ * x₂) z
     rw [hgz] at e2
     rw [e, ← e2, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hXα' hgX)
@@ -397,8 +400,8 @@ theorem alpha_eq_of_datum
   have hconj₂ : g * x₂ * g⁻¹ ∈ Q ⊓ L' := (hSylL hL'V hS' hSL').2 (conj_mem_conjSub k₂)
   have hu₁ : u₁ ∈ Q ⊓ K := ⟨hRK h₁, hR.1 h₁⟩
   have hu₂ : u₂ ∈ Q ⊓ K' := ⟨hRK' h₂, hR'.1 h₂⟩
-  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₁.2
-  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₂.2
+  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₁.2
+  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₂.2
   have hmain := Q3T8.Asc77.Hyp22.const_on_family h2 h.std h.perp h.hK₃K h.hK₃K' hM₀V
     (by simp [hM₀]) (by simp [hM₀]) (by simp [hM₀]) hQ2 hSyl K (by simp [hM₀]) K'
     (by simp [hM₀]) L (by simp [hM₀]) L' (by simp [hM₀]) h.std.hne.symm h'.std.hne.symm u₁ hu₁
@@ -418,7 +421,7 @@ theorem centralizer_le_normalizer_alpha
   have hd := h.conj hcz
   have heq := Q3T8.Asc77.Hyp22.alpha_eq_of_datum h2 hd h
   have e : (c * u₁ * c⁻¹) * (c * u₂ * c⁻¹) = c * (u₁ * u₂) * c⁻¹ := by group
-  have e2 := T7A.conjSub_closure_pair c (u₁ * u₂) z
+  have e2 := Asc77.conjSub_closure_pair c (u₁ * u₂) z
   rw [hcz] at e2
   rw [e, ← e2, alphaOf_conjSub] at heq
   exact mem_normalizer_iff_conjSub_eq.mpr heq
@@ -450,15 +453,15 @@ theorem hzK₃
 
 theorem sq₁
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
 
 theorem sq₂
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
 
 theorem sq₃
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
 
 theorem comm_z₁
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : z * u₁ = u₁ * z :=
@@ -474,11 +477,11 @@ theorem comm_z₃
 
 theorem sq_12
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₂) * (u₁ * u₂) = 1 :=
-  h.hB.2 _ T7B.mem_closure_fst
+  h.hB.2 _ mem_closure_fst
 
 theorem sq_23
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : (u₂ * u₃) * (u₂ * u₃) = 1 :=
-  h.hB.2 _ T7B.mem_closure_thd
+  h.hB.2 _ mem_closure_thd
 
 theorem comm₁₂
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ = u₂ * u₁ :=
@@ -503,8 +506,8 @@ theorem mem_B_13
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :
     u₁ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [h.eq_13]
-  exact Subgroup.mul_mem _ T7B.mem_closure_snd
-    (Subgroup.mul_mem _ T7B.mem_closure_fst T7B.mem_closure_thd)
+  exact Subgroup.mul_mem _ mem_closure_snd
+    (Subgroup.mul_mem _ mem_closure_fst mem_closure_thd)
 
 theorem isElemAbelian_B
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :

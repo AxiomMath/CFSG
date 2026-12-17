@@ -18,7 +18,7 @@ abbrev ZQ (T L I : Subgroup G) : Subgroup G :=
 
 omit [Finite G] in
 theorem isElemAbelian_ZQ (T L I : Subgroup G) : IsElemAbelian 2 (ZQ T L I) :=
-  SecC.isElemAbelian_omegaOneCenterOf' _
+  CGT.PushingUpLit.BHS.isElemAbelian_omegaOneCenterOf' _
 
 theorem le_normalizer_ZQ (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) :

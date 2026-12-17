@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -87,7 +90,7 @@ theorem l3b_heis_pair {M : Type*} [Group M] (ι : M →* ProjGenLinGroup (Fin 3)
   have R6 : mN * md * mN⁻¹ = mc⁻¹ * md⁻¹ := mk_conjFourier_diagTau hτ h3 hs
   have R7 : mN * mc * mN⁻¹ = md * mc * md := mk_conjFourier_cycThree hτ h3 hs
   have hd3 : md ^ 3 = 1 := by rw [← map_pow, diagTau_pow_three hτ, map_one]
-  have hc3 : mc ^ 3 = 1 := by rw [← map_pow, cycThree_pow_three, map_one]
+  have hc3 : mc ^ 3 = 1 := by rw [← map_pow, RankThree.PartTwo.Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     simp at hτ

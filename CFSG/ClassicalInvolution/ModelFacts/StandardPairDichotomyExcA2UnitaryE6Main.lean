@@ -52,7 +52,6 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Main
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E6Rational
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 
 public section
 
@@ -89,8 +88,8 @@ variable {p e : ℕ} [Fact p.Prime]
 local notation "ψ" => e6Isogeny (GaloisField p e)
 
 theorem a2Pairing_E6 : A2Pairing thetaE6 deltaE6 := by
-  have h1 := iform_self_isRoot_E6 isRoot_thetaE6
-  have h2 := iform_self_isRoot_E6 isPartnerE6_deltaE6.1
+  have h1 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self isRoot_thetaE6
+  have h2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self isPartnerE6_deltaE6.1
   exact ⟨by rw [h1, h2], by rw [h1]; norm_num, by rw [isPartnerE6_deltaE6.2, h1]; norm_num⟩
 
 theorem a2UnitaryImageE6 (hadm : StatedLieAdmissible .E6 0 p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
@@ -137,9 +136,9 @@ theorem a2UnitaryImageE6 (hadm : StatedLieAdmissible .E6 0 p e) (hp2 : p ≠ 2) 
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨x, ⟨A, rfl⟩, rfl⟩
       obtain ⟨A₀, hA₀⟩ := hB12' A
-      exact (mem_stdRankOne_e6_iff' isRoot_thetaE6 _).2 ⟨A₀, hA₀⟩
+      exact (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 _).2 ⟨A₀, hA₀⟩
     · rw [natCard_rankOne hp2 (stdRankOne (e6AdjDatum (GaloisField p e)) thetaE6)
-        (fun g => mem_stdRankOne_e6_iff' isRoot_thetaE6 g),
+        (fun g => OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 g),
         Subgroup.card_map_of_injective hinj, natCard_B12 hcardE]
   obtain ⟨g, hg⟩ := e6Isogeny_surjective (GaloisField p e)
     (θ (swapElt (GaloisField p (2 * e)) p e))

@@ -59,7 +59,7 @@ private theorem false_of_centralizing_eleven
   rw [hcard] at hb
   have hglobal : Nat.card (Function.fixedPoints g.val.val) ≤ 29 := by
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.val.sum_cycleType,hcard]
-    have hs := Finset.card_le_univ g.val.val.support
+    have hs := Finset.card_le_univ g.val.val.supportFinset
     rw [hcard] at hs
     omega
   let a : Function.End F := (rho g).toFun

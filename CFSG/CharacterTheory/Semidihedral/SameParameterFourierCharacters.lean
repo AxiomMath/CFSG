@@ -919,7 +919,7 @@ theorem original_regular_rotation_pairings_of_character_restrictions
     change characterPairing (basis.representation χ₁).character
       (basis.representation (ν i)).character - characterPairing
         (basis.representation χ₁).character (basis.representation (ν j)).character = 0
-    rw [characterPairing_basis, characterPairing_basis]
+    rw [KleinFourColumns.pairing_basis, KleinFourColumns.pairing_basis]
     simp [Ne.symm (hνavoid i hi).2.1, Ne.symm (hνavoid j hj).2.1]
   have he2 : (e : ℂ) * e = 1 := by rcases he with h | h <;> rw [h] <;> norm_num
   have hpair := SameParameterSections.pairing_of_rotation_sections hn presentation

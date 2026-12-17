@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SzG11G94D4
 public import CFSG.Quasithin.Background.SzG11G94D6
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmallFinal
 public import CFSG.Quasithin.EmptyFaithful.SzN32Final
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +52,7 @@ theorem solvable_of_finrank_two {Γ : Subgroup (GLV V)} (hd : Module.finrank (ZM
     have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hd]
     norm_num
-  have hN : Nat.card {v : V // v ≠ 0} = 3 := SmD2.card_nonzero_of_card_four hV
+  have hN : Nat.card {v : V // v ≠ 0} = 3 := card_nonzero_of_card_four hV
   set φ : ↥Γ →* Equiv.Perm {v : V // v ≠ 0} := (SmD2.permNonzeroHom V).comp Γ.subtype with hφdef
   have hφ : Function.Injective φ := SmD2.permNonzeroHom_injective.comp Γ.subtype_injective
   have hperm : Nat.card (Equiv.Perm {v : V // v ≠ 0}) = 6 := by
@@ -66,7 +68,7 @@ theorem g94_nonsolv (hT : SylowGL6NoCover) {Γ A : Subgroup (GLV V)} {m : ℕ}
     have hk3 := hk 3 Nat.prime_three (by norm_num) (pCoreOf 3 Γ) A (Subgroup.map_subtype_le _)
       hyp.A_le (isPGroup_pCoreOf 3 Γ)
       (fun b hb => ⟨by rw [← pow_two]; exact hyp.A_elem.2 b hb, fun c hc =>
-        G8.commute_of_isElemAbelian hyp.A_elem hb hc⟩)
+        IsElemAbelian.comm hyp.A_elem hb hc⟩)
       (fun b hb x hx => pCoreOf_normal_conj 3 Γ b (hyp.A_le hb) x hx)
     exact counting_bound hyp hk3
   have hd : Module.finrank (ZMod 2) V ≤ 6 := by

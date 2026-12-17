@@ -83,8 +83,8 @@ theorem sylowData {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgrou
   have hQab : CFSG.Open.IsElemAbelian 3 Q := by
     have hb3 : b ^ 3 = 1 := by rw [← h.hypA.ord]; exact pow_orderOf_eq_one b
     exact CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers hb3)
-      (CFSG.Open.isElemAbelian_zpowers hτc.c_cube)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hτc.c_cube)
       (fun x hx y hy => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

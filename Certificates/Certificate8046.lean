@@ -137,7 +137,7 @@ private theorem card_images_table :
         Function.Injective (tupleEquiv.symm v)} = 48 := by
   decide +kernel
 
-private theorem m11_two_coordinates_closed_0 :
+public theorem m11_two_coordinates_closed_0 :
     (∃ x, m11TwoCoordinates x = 1) ∧
       (∀ x y, ∃ z, m11TwoCoordinates x * m11TwoCoordinates y = m11TwoCoordinates z) ∧
       (∀ x, ∃ y, (m11TwoCoordinates x)⁻¹ = m11TwoCoordinates y) := by
@@ -148,10 +148,10 @@ private theorem m11_two_coordinates_closed_0 :
   · obtain ⟨y, hy⟩ := hinv x
     exact ⟨y, inv_eq_of_table (two_apply x) (two_apply y) hy⟩
 
-private theorem m11_two_coordinates_injective_1 : Function.Injective m11TwoCoordinates :=
+public theorem m11_two_coordinates_injective_1 : Function.Injective m11TwoCoordinates :=
   fun x y h => two_injective_table x y (table_eq_of_eq (two_apply x) (two_apply y) h)
 
-private theorem m11_two_coordinates_involution_fusion_2 :
+public theorem m11_two_coordinates_involution_fusion_2 :
     ∀ x, m11TwoCoordinates x ≠ 1 → m11TwoCoordinates x ^ 2 = 1 →
       ∃ i : Fin 5, m11InvolutionConjugator i * m11TwoCoordinates x *
         (m11InvolutionConjugator i)⁻¹ = m11a := by
@@ -160,16 +160,16 @@ private theorem m11_two_coordinates_involution_fusion_2 :
     two_fusion_table x (table_ne_id (two_apply x) hx) (table_sq (two_apply x) hx2)
   exact ⟨i, conj_eq_of_table (conj_apply i) (two_apply x) a_apply hi⟩
 
-private theorem m11_centralizer_coordinates_injective_3 :
+public theorem m11_centralizer_coordinates_injective_3 :
     Function.Injective m11CentralizerCoordinates :=
   fun x y h => cent_injective_table x y (table_eq_of_eq (cent_apply x) (cent_apply y) h)
 
-private theorem m11_centralizer_base_facts_4 : Function.Injective m11CentralizerBase ∧
+public theorem m11_centralizer_base_facts_4 : Function.Injective m11CentralizerBase ∧
     (∀ i : Fin 3, m11gA (m11CentralizerBase i.castSucc) = m11CentralizerBase i.castSucc) ∧
     m11gA (m11CentralizerBase 3) ≠ m11CentralizerBase 3 := by
   decide +kernel
 
-private theorem m11_centralizer_three_fusion_6 :
+public theorem m11_centralizer_three_fusion_6 :
     ∀ x, m11CentralizerCoordinates x ≠ 1 → m11CentralizerCoordinates x ^ 3 = 1 →
       ∃ y, m11CentralizerCoordinates y * m11CentralizerCoordinates x *
         (m11CentralizerCoordinates y)⁻¹ = m11LocalThree := by
@@ -178,7 +178,7 @@ private theorem m11_centralizer_three_fusion_6 :
     cent_fusion_table x (table_ne_id (cent_apply x) hx) (table_cube (cent_apply x) hx3)
   exact ⟨y, conj_eq_of_table (cent_apply y) (cent_apply x) three_apply hy⟩
 
-private theorem card_M11CentralizerImages_7 : Nat.card M11CentralizerImages = 48 := by
+public theorem card_M11CentralizerImages_7 : Nat.card M11CentralizerImages = 48 := by
   have hA : ∀ q, m11gA q = aT q := a_apply
   rw [← card_images_table, ← Nat.card_eq_fintype_card]
   refine Nat.card_congr (tupleEquiv.subtypeEquiv fun a => ?_)

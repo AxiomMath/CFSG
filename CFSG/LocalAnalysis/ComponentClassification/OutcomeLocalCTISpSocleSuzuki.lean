@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISpSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceSuzuki
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -100,14 +101,14 @@ theorem sp_socle_suzuki_false [Finite A] (ha : orderOf a = 2)
     map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (StatedProj (StatedSp 2 K)) ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (StatedProj (StatedSp 2 K)) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hCW' : (W ⊓ centralizer {a}).map ρ = ψ.range.map (MulAut.conj χ).toMonoidHom := by
     rw [hCWimg, hχ, ← map_conj_inner_inf_centralizer, ← hrange]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ) (ψ.range.map (MulAut.conj χ).toMonoidHom) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCW'] at this
   have hid : (MulAut.conj χ⁻¹).toMonoidHom.comp (MulAut.conj χ).toMonoidHom =
       MonoidHom.id _ := MonoidHom.ext fun x => by

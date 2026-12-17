@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.L34Cov.CoverTabChecks
 public import Certificates.Kernel.L34Cov.CoverIdChecks
 public import Certificates.Kernel.L34Cov.Lift22212
+import CFSG.Init.Prelude
 
 public section
 
@@ -32,7 +33,7 @@ theorem cn_r4 : Cn r4K := CFSG.KC.BfsPin.canonK_pcomp gT4.2 gT5.2
 
 theorem r4T_eq : r₄T = unpack 42 6 r4K := by
   change comp 42 r₂T r₃T = _
-  rw [gT4.1, gT5.1, comp_unpack' gT4.2 gT5.2]
+  rw [gT4.1, gT5.1, CFSG.KD.LQT.HO.comp_unp gT4.2 gT5.2]
   rfl
 
 theorem wordK_eq (w : List ℕ) :
@@ -105,17 +106,10 @@ theorem witOK_of {w : List (Fin 2 × Bool)} {ρ : ℕ} (hρ : Cn ρ) (h : invCK 
   obtain ⟨hc, e⟩ := abK_eq w
   unfold witnessOK
   unfold invCK oneK pc at h
-  rw [e, comp_unpack' hc hc, comp_unpack' hc hρ, comp_unpack' hρ hc, idTab42,
+  rw [e, CFSG.KD.LQT.HO.comp_unp hc hc, CFSG.KD.LQT.HO.comp_unp hc hρ, CFSG.KD.LQT.HO.comp_unp hρ hc, idTab42,
     beqU (CFSG.KC.BfsPin.canonK_pcomp hc hc) cn_pidn, beqU hc cn_pidn,
     beqU (CFSG.KC.BfsPin.canonK_pcomp hc hρ) (CFSG.KC.BfsPin.canonK_pcomp hρ hc)]
   exact h
-
-theorem and_s {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem and_t {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
 
 theorem allB {f : ℕ → Bool} (h : ∀ k < 64, f k = true) : allBelow 64 f = true := by
   rw [CFSG.PSL3Four.Native.allBelow, List.all_eq_true]
@@ -180,12 +174,12 @@ theorem aut22201 :
     beqU (abK_eq uAU).1 (cn_cj cn_r4 aK_eq.1), beqU (abK_eq uBU).1 (cn_cj cn_r4 bK_eq.1),
     beqU (abK_eq uAF).1 (cn_cj gT4.2 aK_eq.1), beqU (abK_eq uBF).1 (cn_cj gT4.2 bK_eq.1),
     beqU (abK_eq uAG).1 (cn_cj gT5.2 aK_eq.1), beqU (abK_eq uBG).1 (cn_cj gT5.2 bK_eq.1)]
-  obtain ⟨h, h6⟩ := and_s h
-  obtain ⟨h, h5⟩ := and_s h
-  obtain ⟨h, h4⟩ := and_s h
-  obtain ⟨h, h3⟩ := and_s h
-  obtain ⟨h1, h2⟩ := and_s h
-  exact and_t (and_t (and_t h1 h2) (and_t h3 h4)) (and_t h5 h6)
+  obtain ⟨h, h6⟩ := CFSG.and_of h
+  obtain ⟨h, h5⟩ := CFSG.and_of h
+  obtain ⟨h, h4⟩ := CFSG.and_of h
+  obtain ⟨h, h3⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro h1 h2) (Bool.and_intro h3 h4)) (Bool.and_intro h5 h6)
 
 theorem tw22201 : (allBelow 64 fun k => abTab (tw k) == wordTab (tg k) &&
     found (indexOf (enumBFS 42 (wordTabs wT₀) 64).tabs) (enumBFS 42 (wordTabs wT₀) 64).tabs
@@ -193,7 +187,7 @@ theorem tw22201 : (allBelow 64 fun k => abTab (tw k) == wordTab (tg k) &&
   rw [rT.1]
   refine allB fun k hk => ?_
   obtain ⟨hc, e⟩ := tgK_eq gensG k
-  obtain ⟨h1, h2⟩ := and_s (allN' ch22201t_tw k hk)
+  obtain ⟨h1, h2⟩ := CFSG.and_of (CFSG.KS.allN_spec ch22201t_tw k hk)
   rw [Bool.and_eq_true, e, (abK_eq (tw k)).2, beqU (abK_eq (tw k)).1 hc]
   exact ⟨h1, found_of h2⟩
 
@@ -204,14 +198,14 @@ theorem dist22201 :
   intro l hl
   have hl' := List.mem_range.1 hl
   rw [(tgK_eq gensG k).2, (tgK_eq gensG l).2, beqU (tgK_eq gensG k).1 (tgK_eq gensG l).1]
-  exact allN' (allN' ch22201t_dist k hk) l hl'
+  exact CFSG.KS.allN_spec (CFSG.KS.allN_spec ch22201t_dist k hk) l hl'
 
 theorem invols22201 : (allBelow 64 fun k => (comp 42 (wordTab (tg k)) (wordTab (tg k)) ==
     idTab 42) == (k == 0 || (sqData.map (·.1)).contains k)) = true := by
   refine allB fun k hk => ?_
   obtain ⟨hc, e⟩ := tgK_eq gensG k
-  rw [e, comp_unpack' hc hc, idTab42, beqU (CFSG.KC.BfsPin.canonK_pcomp hc hc) cn_pidn]
-  exact allN' ch22201t_inv k hk
+  rw [e, CFSG.KD.LQT.HO.comp_unp hc hc, idTab42, beqU (CFSG.KC.BfsPin.canonK_pcomp hc hc) cn_pidn]
+  exact CFSG.KS.allN_spec ch22201t_inv k hk
 
 theorem r4norm22201 : (allBelow 64 fun k => found (indexOf (enumBFS 42 (wordTabs wT₀) 64).tabs)
     (enumBFS 42 (wordTabs wT₀) 64).tabs (conjTab 42 r₄T r₄T (wordTab (tg k)))) = true := by
@@ -219,16 +213,16 @@ theorem r4norm22201 : (allBelow 64 fun k => found (indexOf (enumBFS 42 (wordTabs
   refine allB fun k hk => ?_
   obtain ⟨hc, e⟩ := tgK_eq gensG k
   rw [e, conj_unpack cn_r4 hc]
-  exact found_of (allN' ch22201t_r4 k hk)
+  exact found_of (CFSG.KS.allN_spec ch22201t_r4 k hk)
 
 theorem q8_22201 : (allBelow 64 fun k => (comp 42 (wordTab (tg k)) r₄T ==
     comp 42 r₄T (wordTab (tg k))) == q8Idx.contains k) = true := by
   rw [r4T_eq]
   refine allB fun k hk => ?_
   obtain ⟨hc, e⟩ := tgK_eq gensG k
-  rw [e, comp_unpack' hc cn_r4, comp_unpack' cn_r4 hc,
+  rw [e, CFSG.KD.LQT.HO.comp_unp hc cn_r4, CFSG.KD.LQT.HO.comp_unp cn_r4 hc,
     beqU (CFSG.KC.BfsPin.canonK_pcomp hc cn_r4) (CFSG.KC.BfsPin.canonK_pcomp cn_r4 hc)]
-  exact allN' ch22201t_q8 k hk
+  exact CFSG.KS.allN_spec ch22201t_q8 k hk
 
 theorem count22201 : (countBelow 64 (fun k => comp 42 (wordTab (tg k))
     (conjTab 42 r₄T r₄T (wordTab (tg k))) == idTab 42) == 8) = true := by
@@ -237,7 +231,7 @@ theorem count22201 : (countBelow 64 (fun k => comp 42 (wordTab (tg k))
   unfold CFSG.PSL3Four.Native.countBelow
   refine congrArg List.length (List.filter_congr fun k _ => ?_)
   obtain ⟨hc, e⟩ := tgK_eq gensG k
-  rw [r4T_eq, e, conj_unpack cn_r4 hc, comp_unpack' hc (cn_cj cn_r4 hc), idTab42,
+  rw [r4T_eq, e, conj_unpack cn_r4 hc, CFSG.KD.LQT.HO.comp_unp hc (cn_cj cn_r4 hc), idTab42,
     beqU (CFSG.KC.BfsPin.canonK_pcomp hc (cn_cj cn_r4 hc)) cn_pidn]
   rfl
 
@@ -273,10 +267,10 @@ theorem tabs22201 :
       countBelow 64 (fun k => comp 42 (wordTab (tg k)) (conjTab 42 r₄T r₄T (wordTab (tg k))) ==
         idTab 42) == 8 &&
       (witnessOK witnessF r₂T && witnessOK witnessG r₃T && witnessOK witnessU r₄T)) = true := by
-  obtain ⟨ha, h9⟩ := and_s aut22201
-  obtain ⟨h7, h8⟩ := and_s ha
-  exact and_t (and_t (and_t (and_t (and_t (and_t (and_t (and_t (and_t (and_t (and_t (and_t
-    (and_t (and_t (and_t invs22201 relsR) relsC) relsZ) bne22201) gens22201) h7) h8) h9)
+  obtain ⟨ha, h9⟩ := CFSG.and_of aut22201
+  obtain ⟨h7, h8⟩ := CFSG.and_of ha
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro
+    (Bool.and_intro (Bool.and_intro (Bool.and_intro invs22201 relsR) relsC) relsZ) bne22201) gens22201) h7) h8) h9)
     tw22201) dist22201) invols22201) r4norm22201) q8_22201) count22201) wit22201
 
 open Certificates in

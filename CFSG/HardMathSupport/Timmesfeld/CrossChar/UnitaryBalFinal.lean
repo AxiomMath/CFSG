@@ -22,7 +22,7 @@ theorem diagUnitaryBalanceNeTwo_holds :
           localDeltaIn p H D = ⊥ := by
   intro ℓ f n K _ h hn hq hq2 p hp hp2 hpℓ hpq hpn D hD hcard hDo H hH hDH
   have hq3 : 3 < ℓ ^ f := by
-    have h1 : 2 ≤ ℓ ^ f := two_le_pow_of h
+    have h1 : 2 ≤ ℓ ^ f := UnitaryHigher.two_le_q h
     by_contra hle
     have h3 : ℓ ^ f = 3 := by omega
     rw [h3] at hpq

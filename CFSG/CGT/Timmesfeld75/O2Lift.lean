@@ -52,7 +52,7 @@ theorem mem_normalizer_of_mk_mem_normalizer_map {T N : Subgroup K} (hT : IsWC T)
       ((T.map (QuotientGroup.mk' N) : Subgroup (K ⧸ N)) : Set (K ⧸ N))) :
     k ∈ Subgroup.normalizer (T : Set K) := by
   have hS : IsPGroup 2 (T ⊔ N : Subgroup K) :=
-    (isPGroup_two_of_isElemAbelian hT.1).to_sup_of_normal_right hN
+    (Quasithin.G92.isPGroup_two_of_elem hT.1).to_sup_of_normal_right hN
   have hle : conjSubgroup k T ≤ T ⊔ N := by
     intro y hy
     have hx : k⁻¹ * y * k ∈ T := mem_conjSubgroup.1 hy

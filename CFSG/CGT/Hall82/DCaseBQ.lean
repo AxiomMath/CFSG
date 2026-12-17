@@ -39,13 +39,6 @@ private theorem blockU_le_fiveCent (S : Setting G M L)
   exact (S.blockU_comm hx (hc.mem 5)).symm
 
 omit [Finite G] in
-private theorem normalizer_zpowers_of_commute {a b : G} (h : a * b = b * a) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  simp only [MulAut.conj_apply, _root_.MonoidHom.coe_ofClass]
-  rw [show a * b * a⁻¹ = b from by rw [h]; group]
-
-omit [Finite G] in
 private theorem zpowers_five_le_fiveQ
     (hc : HexaCoord (blockU L) R (hallPts (blockU L) L) rep) :
     Subgroup.zpowers (rep 5) ≤ fiveQ rep := by
@@ -114,7 +107,7 @@ private theorem inf_centralizer_fiveQ_le (S : Setting G M L)
   have ht1 : rep 5 ≠ 1 := by
     intro h
     exact absurd ((rep_eq_one_iff hc).mp h) (by decide)
-  exact CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+  exact SolSeven.inf_centralizer_le_of_fitting
     (Y := fiveCent rep) (S.cent (rep 5) ht ht1)
 
 private theorem mem_fiveQ_of_commute (S : Setting G M L)

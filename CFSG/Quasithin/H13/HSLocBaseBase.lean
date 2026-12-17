@@ -26,9 +26,6 @@ noncomputable def ga : PG := ⟨hs100A, mem_hs100A⟩
 
 noncomputable def gb : PG := ⟨hs100B, mem_hs100B⟩
 
-theorem size_hs100Arr (k : ℕ) : (hs100Arr k).size = 100 := by
-  simp [hs100Arr, CFSG.Monster.B.Fischer.hexTable3]
-
 theorem T_eq_of_smul {Γ : Type} [Group Γ] [MulAction Γ (Fin 100)] [FaithfulSMul Γ (Fin 100)] {g : Γ}
     {t : Array ℕ}
     (ht : t.size = 100) (hg : ∀ i : Fin 100, t[(i : ℕ)]! = ((g • i : Fin 100) : ℕ)) : T g = t := by
@@ -42,13 +39,13 @@ theorem T_eq_of_smul {Γ : Type} [Group Γ] [MulAction Γ (Fin 100)] [FaithfulSM
     exact (act_eq g ⟨i, hi⟩).trans hrep.symm
 
 theorem T_ga : T ga = ta := by
-  refine T_eq_of_smul (size_hs100Arr 0) fun i => ?_
+  refine T_eq_of_smul (RankThree.PartOne.HNRed.size_hs100Arr 0) fun i => ?_
   rw [Subgroup.smul_def, show ((ga : PG) : Equiv.Perm (Fin 100)) = hs100A from rfl,
     Equiv.Perm.smul_def]
   exact rep_hs100A i
 
 theorem T_gb : T gb = tb := by
-  refine T_eq_of_smul (size_hs100Arr 1) fun i => ?_
+  refine T_eq_of_smul (RankThree.PartOne.HNRed.size_hs100Arr 1) fun i => ?_
   rw [Subgroup.smul_def, show ((gb : PG) : Equiv.Perm (Fin 100)) = hs100B from rfl,
     Equiv.Perm.smul_def]
   exact rep_hs100B i
@@ -112,10 +109,6 @@ noncomputable def Sg : Subgroup PG := Subgroup.closure {x | x ∈ gensOf sWords}
 noncomputable def S5g : Subgroup PG := Subgroup.closure {x | x ∈ gensOf s5Words}
 
 noncomputable def Mg : Subgroup PG := Subgroup.closure {x | x ∈ gensOf mWords}
-
-theorem sWords_lt : ∀ w ∈ sWords, ∀ l ∈ w, l < 4 := by decide +kernel
-
-theorem s5Words_lt : ∀ w ∈ s5Words, ∀ l ∈ w, l < 4 := by decide +kernel
 
 theorem mWords_lt : ∀ w ∈ mWords, ∀ l ∈ w, l < 4 := by decide +kernel
 

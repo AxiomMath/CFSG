@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscFusionParity
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSASwappedCentralProduct
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,9 +28,6 @@ theorem oddQuotAut_mk (σ : MulAut H) (x : H) :
 omit [Finite H] in
 theorem mem_fixSub {σ : MulAut H} {x : H} : x ∈ fixSub σ ↔ σ x = x := Iff.rfl
 
-theorem odd_card_pPrimeCore (H : Type) [Group H] [Finite H] : Odd (Nat.card (pPrimeCore 2 H)) :=
-  (Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := H)))
-
 theorem exists_fixed_lift (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x) {y : H ⧸ pPrimeCore 2 H}
     (hy : oddQuotAut σ y = y) :
     ∃ x : H, (x : H ⧸ pPrimeCore 2 H) = y ∧ σ x = x := by
@@ -39,13 +37,13 @@ theorem exists_fixed_lift (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x) {y : H �
     Nat.card_congr ((QuotientGroup.mk' (pPrimeCore 2 H)).fiberEquivKer x₀)
   rw [QuotientGroup.ker_mk'] at hcard
   have hF : Finite F := inferInstance
-  have hodd : Odd (Nat.card F) := hcard ▸ odd_card_pPrimeCore H
+  have hodd : Odd (Nat.card F) := hcard ▸ OddStandard.ThmC.O2.A8.oc_odd_card H
   let φ : F → F := fun x => ⟨σ x, by
     have h1 := congrArg (oddQuotAut σ) x.2
     rw [oddQuotAut_mk] at h1
     exact h1.trans hy⟩
   have hφ : Function.Involutive φ := fun x => Subtype.ext (hσ x)
-  obtain ⟨x, hx⟩ := exists_fixedPoint_of_involutive hodd hφ
+  obtain ⟨x, hx⟩ := exists_eq_of_involutive hodd hφ
   exact ⟨x, x.2, congrArg Subtype.val hx⟩
 
 open scoped commutatorElement
@@ -136,7 +134,7 @@ theorem exists_perfect_lift_fixed (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x)
         have := congrArg Subtype.val hab
         exact Subtype.ext (Subtype.ext (Subtype.ext this))
       have hodd' : Odd (Nat.card f.ker) :=
-        Odd.of_dvd_nat (odd_card_pPrimeCore H) (Subgroup.card_dvd_of_injective g hg)
+        Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card H) (Subgroup.card_dvd_of_injective g hg)
       exact Odd.of_dvd_nat hodd' hdvd
     have hx'W : x' ∈ W := by
       obtain ⟨k, hk⟩ := hx2.exists_card_eq
@@ -152,12 +150,6 @@ theorem exists_perfect_lift_fixed (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x)
         Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2)
       exact (QuotientGroup.eq_one_iff x').mp (orderOf_eq_one_iff.mp h3)
     exact ⟨(x' : ↥F), ⟨x', hx'W, rfl⟩, rfl⟩
-
-theorem isQuasisimple_of_mulEquiv {G K : Type*} [Group G] [Group K] (e : G ≃* K)
-    (h : CFSG.IsQuasisimple K) : CFSG.IsQuasisimple G :=
-  CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mpr
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e
-      (CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp h))
 
 theorem isQuasisimple_oddQuot_of_lift {L : Subgroup H} {T : Subgroup (H ⧸ pPrimeCore 2 H)}
     (hL : L.map (QuotientGroup.mk' (pPrimeCore 2 H)) = T) (hT : CFSG.IsQuasisimple T)
@@ -189,7 +181,7 @@ theorem isQuasisimple_oddQuot_of_lift {L : Subgroup H} {T : Subgroup (H ⧸ pPri
       have hcop : Nat.Coprime 2 (Nat.card φ.ker) :=
         Nat.Coprime.coprime_dvd_right hcard pPrimeCore_coprime_card
       exact le_sSup ⟨hkn, hcop⟩
-  exact isQuasisimple_of_mulEquiv
+  exact IsQuasisimple.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hker).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)) hT
 
@@ -294,7 +286,7 @@ theorem exists_diagonal_lift' (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x) {A₀
   obtain ⟨L, hLfix, hLperf, hLmap, hLsub, hL2⟩ :=
     exists_perfect_lift_fixed σ hσ hTperf hTfix hTnorm
   have hTqs : CFSG.IsQuasisimple T :=
-    isQuasisimple_of_mulEquiv
+    IsQuasisimple.of_mulEquiv
       (δ.range.equivMapOfInjective (A ⊔ B).subtype (A ⊔ B).subtype_injective).symm hΔqs
   have hTcore : pPrimeCore 2 T = ⊥ := by
     have e := δ.range.equivMapOfInjective (A ⊔ B).subtype (A ⊔ B).subtype_injective

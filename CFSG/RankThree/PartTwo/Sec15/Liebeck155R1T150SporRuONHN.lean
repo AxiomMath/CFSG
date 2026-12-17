@@ -1,55 +1,24 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150SporCore
-public import Certificates.Certificate2022
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2120
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
-public import Certificates.Certificate2125
-public import Certificates.Certificate2127
 public import Certificates.Certificate2211
-public import Certificates.Certificate2212
-public import Certificates.Certificate2213
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
 public import Certificates.Certificate2217
 public import Certificates.Certificate2247
-public import Certificates.Certificate2249
 public import Certificates.Certificate2250
-public import Certificates.Certificate2251
-public import Certificates.Certificate2252
-public import Certificates.Certificate2253
 public import Certificates.Certificate2254
-public import Certificates.Certificate2255
-public import Certificates.Certificate2256
-public import Certificates.Certificate2258
 public import Certificates.Certificate2259
-public import Certificates.Certificate2260
 public import Certificates.Certificate3166
-public import Certificates.Certificate3171
-public import Certificates.Certificate3172
 public import Certificates.Certificate8139
-public import Certificates.Certificate9114
 public import Certificates.Certificate9127
-public import Certificates.Certificate9129
-public import Certificates.Certificate9208
-public import Certificates.Certificate9217
 public import Certificates.Certificate9218
 public import Certificates.Certificate9590
-public import Certificates.Certificate9702
 public import Certificates.Certificate16041
 public import Certificates.Certificate24945
 public import Certificates.Certificate24946
@@ -95,8 +64,6 @@ public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-public import Certificates.Certificate2022Base
-public import Certificates.Certificate2254Base
 import CFSG.GH74.GLS.Balance.SolvAPIDefs
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 import CFSG.Open.SplitBNPair
@@ -105,7 +72,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -113,8 +79,17 @@ import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
+public import CFSG.RankThree.Native.ONThreeInputs
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
+public import CFSG.Sporadic.ONOddCore.NonextCheckInputs
+public import CFSG.Sporadic.Presentation.HNInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import Certificates.Data.CFSGNative.PSL3Four.Certificate
 
 public section
 
@@ -150,7 +125,7 @@ theorem k150s_ru {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   let eP : S ≃* ruP := e.trans ruEquivP
-  refine k150s_noCfg_of_model eP (RonanK429H.center_eq_bot_of_simple_nonab hna) ?_
+  refine k150s_noCfg_of_model eP (center_eq_bot_of_nonabelian hna) ?_
     (k150s_goodFor_ruP hJ)
   rw [Nat.card_congr (equivalence eP).toEquiv, card_outer_ruP]
   norm_num
@@ -179,7 +154,7 @@ theorem k150s_on {J : Type} [Group J] (hJ : K150sTgt J) :
     have h2 := h3.trans (CFSG.Sporadic.SteinbergBI.cti_on_outer_order_divides_two ⟨e⟩)
     norm_num at h2
   exact k150s_noCfg_of_model (G' := Blueprint.NativeSporadic.ON) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) hout (k150s_goodFor_on hJ)
+    (center_eq_bot_of_nonabelian hna) hout (k150s_goodFor_on hJ)
 
 end ON
 
@@ -227,7 +202,7 @@ theorem k150s_hn {J : Type} [Group J] (hJ : K150sTgt J) :
       (k150s_goodFor_JH hJ (hnEquivJ x) (by rw [MulEquiv.orderOf_eq]; exact hx))
   have hout : Nat.card (Outer (Blueprint.NativeSporadic.Carrier .HN)) = 2 := card_outer_HN
   refine k150s_noCfg_of_model (G' := Blueprint.NativeSporadic.Carrier .HN) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) ?_ hnat
+    (center_eq_bot_of_nonabelian hna) ?_ hnat
   rw [Nat.card_congr (equivalence e).toEquiv, hout]
   norm_num
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension22Proof
 public import CFSG.CGT.Stroth77.NonSplit.StrothT
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -318,7 +319,7 @@ theorem exists_square_root_c
   let : CommGroup C :=
     { (inferInstance : Group C) with mul_comm := comm_of_le_centralizer D hBC hC hrel }
   have hlt : B < C := lt_of_le_of_ne hBC hne.symm
-  obtain ⟨d, hdC, hdB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨d, hdC, hdB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hindex : (B.subgroupOf C).index = 2 := index_two_of_relIndex hBC hrel
   let dC : C := ⟨d, hdC⟩
   have hd2B : d * d ∈ B := by

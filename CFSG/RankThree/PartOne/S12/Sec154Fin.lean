@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec1322Fin
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -18,7 +19,7 @@ set_option maxRecDepth 100000
 
 theorem closure_s4 : Subgroup.closure ({s4c, s4s} : Set (Perm (Fin 4))) = ⊤ := by
   have := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 4) isCycle_finRotate
-    support_finRotate 0
+    supportFinset_finRotate 0
   have h : swap (0 : Fin 4) (finRotate 4 0) = swap 0 1 := by decide
   rw [h] at this
   exact this
@@ -62,9 +63,6 @@ theorem sym4_conj_surjective :
     · exact hgc
     · exact hgs
   exact MulEquiv.ext fun x => DFunLike.congr_fun e x
-
-theorem sym4_center : ∀ σ : Perm (Fin 4), (∀ τ, σ * τ = τ * σ) → σ = 1 :=
-  fun σ h => center4 σ (h _) (h _)
 
 @[expose] def isKlein (σ : Perm (Fin 4)) : Prop := σ * σ = 1 ∧ (nfix σ = 0 ∨ σ = 1)
 

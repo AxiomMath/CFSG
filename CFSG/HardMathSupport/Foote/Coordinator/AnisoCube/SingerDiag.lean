@@ -209,7 +209,7 @@ theorem exists_conj_diag_of_orderOf {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hp
   have hli : LinearIndependent L vs := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' T) ev hev_inj vs fun k => ?_
     refine ⟨?_, hvs0 k⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hvs_eig k
   set s : Matrix (Fin 3) (Fin 3) L := Matrix.of fun i k => vs k i with hs
   have hscol : s.col = vs := by

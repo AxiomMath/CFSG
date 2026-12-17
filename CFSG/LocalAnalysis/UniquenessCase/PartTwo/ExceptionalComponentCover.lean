@@ -115,7 +115,7 @@ private theorem exists_calC_cover_of_component_aux
   have hYXsub : CFSG.Open.IsSubnormal Y X :=
     A3.subnormal_of_normal hYX
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hYN)
-  have hYMsub : CFSG.Open.IsSubnormal Y D.M := A3.subnormal_trans hYXsub hXMsub
+  have hYMsub : CFSG.Open.IsSubnormal Y D.M := GLTheoremA.I142N.isSubnormal_trans' hYXsub hXMsub
   have hbarY : barSub V₀ V hV Y = H := by
     have hsub : (barSub V₀ V hV Y).subgroupOf (Mbar D.M V₀ V hV) =
         (barSub V₀ V hV X).subgroupOf (Mbar D.M V₀ V hV) := by
@@ -157,7 +157,7 @@ private theorem exists_calC_cover_of_component_aux
         rw [hYmap] at hcomp'
         have : Group.IsPerfect ↥(C.map psi) := ⟨hcomp'.2.2.1⟩
         have hsub : CFSG.Open.IsSubnormal ((C.map psi).subgroupOf H) ⊤ :=
-          A3.subnormal_top_iff.mpr hcomp'.2.1.subgroupOf
+          IsSubnormal.top_iff.mpr hcomp'.2.1.subgroupOf
         have : Group.IsPerfect ↥((C.map psi).subgroupOf H) :=
           Group.IsPerfect.ofSurjective
             (f := (Subgroup.subgroupOfEquivOfLe hcomp'.1).symm.toMonoidHom)
@@ -180,7 +180,7 @@ private theorem exists_calC_cover_of_component_aux
     exact hKmap
   have hbarK : barSub V₀ V hV K = H := by
     rw [barSub_eq_map_barImage hV hYs psi hpsi hKY, hbarImage, hCmap]
-  have hKMsub : CFSG.Open.IsSubnormal K D.M := A3.subnormal_trans hKs hYMsub
+  have hKMsub : CFSG.Open.IsSubnormal K D.M := GLTheoremA.I142N.isSubnormal_trans' hKs hYMsub
   have hKmem : K ∈ calC D.M := ⟨hKMsub, hKperf, hKq⟩
   refine ⟨K, hKmem, hbarK, fun hZH => ?_⟩
   have hT : CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV K) := by

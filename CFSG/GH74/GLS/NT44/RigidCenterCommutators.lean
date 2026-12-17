@@ -31,7 +31,7 @@ private theorem mem_cSec_of_mem_zStar_kz {G : Type} [Group G] [Finite G]
         group
       rw [e]
       exact M.mul_mem hk ((Subgroup.mem_normalizer_iff.mp hyN k⁻¹).mp (M.inv_mem hk))
-    exact Bg.Pu5.inf_pPrimeCoreOf_le hMK ⟨h2, h1⟩
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hMK ⟨h2, h1⟩
   · have hle : Kz fullQ b ≤ cSec M :=
       sSup_le fun K hK => le_cSec_of_ne hK.1.1.2.2 hM (fun h => hrig (h ▸ hK))
     exact hle hy.1

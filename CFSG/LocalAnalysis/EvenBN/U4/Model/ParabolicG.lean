@@ -81,8 +81,8 @@ theorem normalizer_miyamotoA1G [CharP K 2] :
       miyamotoA1G h L η ⊔ (miyamotoI1G h L η ⊔ miyamotoN1G h L η) := by
   rw [← miyamotoPull_inf_normalizer h L η (miyamotoUnipotent_le_SU h true false),
     normalizer_miyamotoA1 h, miyamotoPull_sup h L η (miyamotoUnipotent_le_SU h true false)
-      (sup_le (miyamotoI1_le_SU h) (miyamotoN1_le_gramSU h)),
-    miyamotoPull_sup h L η (miyamotoI1_le_SU h) (miyamotoN1_le_gramSU h)]
+      (sup_le (miyamotoI1_le_gramSU h) (miyamotoN1_le_gramSU h)),
+    miyamotoPull_sup h L η (miyamotoI1_le_gramSU h) (miyamotoN1_le_gramSU h)]
 
 theorem normalizer_miyamotoA2G [CharP K 2] :
     L ⊓ normalizer (miyamotoA2G h L η : Set G) =
@@ -133,7 +133,7 @@ theorem miyamoto_two_one_two_centralizersG [CharP K 2] (hf : 2 ≤ f) :
   have hI2r1 : miyamotoI2r1 h ≤ gramSU h (miyamotoJ4 K) :=
     (miyamotoI2r1_le_I h).trans (miyamotoI_le_gramSU h)
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← miyamotoPull_inf_centralizer h L η _ (miyamotoI1_le_SU h),
+  · rw [← miyamotoPull_inf_centralizer h L η _ (miyamotoI1_le_gramSU h),
       miyamotoP_inf_centralizer_I1 h hf]
   · rw [← miyamotoPull_inf_centralizer h L η _ hI1r2, miyamotoP_inf_centralizer_I1r2 h hf]
   · rw [← miyamotoPull_inf_centralizer h L η _ (miyamotoI2_le_SU h),

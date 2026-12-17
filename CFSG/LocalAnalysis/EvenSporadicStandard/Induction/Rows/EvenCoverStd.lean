@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.LitX
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Thm24OneOrder
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.StdBareStandard
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,12 +24,6 @@ theorem standardComponentIsStandard_of_solStd {H : Type} [Group H] [Finite H] {L
   exact standardComponentIsStandard_of_stdBare'
     ((CFSG.Foundations.SteinbergCA.quasisimple_iff ↥L).2.2.1.1 hq)
     (even_card_centralizer_of_le_centralizer ht2 hcomp.le) hstd
-
-theorem oddLieType_top {G : Type} [Group G] (h : OddLieType G) :
-    OddLieType ↥(⊤ : Subgroup G) := by
-  obtain ⟨t, n, p, f, hp, hp2, hadm, hm⟩ := h
-  exact ⟨t, n, p, f, hp, hp2, hadm,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv.symm hm⟩
 
 theorem pRank_centralizer_le_one_of_cover (inp : Hyp.Thm24ThreeSimpleInputs)
     {s : TauCeti.SporadicName} (hpin : s ∈ Hyp.pinnedNames) {G : Type} [Group G] [Finite G]
@@ -72,7 +69,7 @@ theorem balance_of_even_cover_at (hlie : Hyp.OddLieCompNotSporadic) {G : Type} [
       (Subgroup.topEquiv.trans e) ht2 hcomp
     have h4 : 4 ≤ Nat.card F := by omega
     have hZ1 : Nat.card (center ↥L) = 1 := by
-      rw [card_center_of_mulEquiv' ψ, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
+      rw [card_center_congr ψ, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
     exact hev (by rw [hZ1]; exact odd_one)
 
 theorem isPGroup_center_of_balance {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G}
@@ -205,7 +202,7 @@ theorem exists_cover_in_fStar {Y : Type} [Group Y] [Finite Y] {N' : Subgroup Y}
       Nat.card ↥(center ↥L') = Nat.card ↥(center ↥L) ∧
       IsSporadic (↥L' ⧸ center ↥L') s := by
   have hNn : N'.Normal := hN.normal
-  have hLN : L ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hq.1
+  have hLN : L ≤ N' := le_of_perfect_of_index_le_two hidx hq.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨r, hr⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥L)) 2
     (even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hev))
@@ -218,7 +215,7 @@ theorem exists_cover_in_fStar {Y : Type} [Group Y] [Finite Y] {N' : Subgroup Y}
     exact congrArg Subtype.val (Subgroup.mem_center_iff.1 r.2 ⟨y, hy⟩)
   let φ : ↥(L.subgroupOf N') ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLN
   refine ⟨L.subgroupOf N', solStd_subgroupOf hLN (hLN (r : ↥L).2) hr2 hrC hL,
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hq, card_center_of_mulEquiv' φ, ?_⟩
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hq, card_center_congr φ, ?_⟩
   obtain ⟨e⟩ := hs
   exact ⟨(quotientCenterEquiv' φ).trans e⟩
 

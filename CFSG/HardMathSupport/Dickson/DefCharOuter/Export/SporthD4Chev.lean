@@ -30,30 +30,19 @@ theorem conj_mem_innerAut_iff (ψ β : MulAut S) : ψ * β * ψ⁻¹ ∈ innerAu
   · intro h
     exact (inner_normal S).conj_mem _ h ψ
 
-theorem fixSubgroup_inv_eq (β : MulAut S) : fixSubgroup β⁻¹ = fixSubgroup β := by
-  ext x
-  show β⁻¹ x = x ↔ β x = x
-  constructor
-  · intro h
-    calc β x = β (β⁻¹ x) := by rw [h]
-      _ = x := MulAut.apply_inv_self _ β x
-  · intro h
-    calc β⁻¹ x = β⁻¹ (β x) := by rw [h]
-      _ = x := MulAut.inv_apply_self _ β x
-
 theorem outerCentData_of_inv {p : ℕ} {β : MulAut S} (h : OuterCentData p β⁻¹) :
     OuterCentData p β where
-  unique I J hI hJ := h.unique I J (by rwa [fixSubgroup_inv_eq]) (by rwa [fixSubgroup_inv_eq])
-  chev I hI := h.chev I (by rwa [fixSubgroup_inv_eq])
+  unique I J hI hJ := h.unique I J (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq']) (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq'])
+  chev I hI := h.chev I (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq'])
   core hexc := by
     have := h.core hexc
-    rwa [fixSubgroup_inv_eq] at this
+    rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq'] at this
   cent hexc w hw hwβ hfixw :=
     h.cent hexc w hw (Commute.inv_right (show Commute w β from hwβ)).eq
-      (by rwa [fixSubgroup_inv_eq])
-  noHatSix hp3 I hI := h.noHatSix hp3 I (by rwa [fixSubgroup_inv_eq])
+      (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq'])
+  noHatSix hp3 I hI := h.noHatSix hp3 I (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq'])
   l227 hp3 I hI hL β' hβ3 hββ' hmap :=
-    h.l227 hp3 I (by rwa [fixSubgroup_inv_eq]) hL β' hβ3
+    h.l227 hp3 I (by rwa [LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq']) hL β' hβ3
       (Commute.inv_right (show Commute β' β from hββ')).eq hmap
 
 end Generic
@@ -107,7 +96,7 @@ theorem outerCentData_fieldType_D4 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3
     rcases hσT with h | h
     · exact hσ1 h
     · exact hσ1 (by rw [h, one_pow])
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 3 ^ 2 := by norm_num
@@ -134,7 +123,7 @@ theorem outerCentData_fieldType_D4 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3
       rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hα3, one_mul]
     have hout2 : α ^ 2 ∉ innerAut (adjointGroup Tag.D4 K) := fun h =>
       hout (by rw [← hα22]; exact pow_mem h 2)
-    exact OuterCentData.of_pow 2 (hconj (α ^ 2) g' a' hα2 hα23 hout2)
+    exact ExcUntwisted.outerCentData_of_pow 2 (hconj (α ^ 2) g' a' hα2 hα23 hout2)
       (fixedSubgroup_pow_eq hα22).symm
 
 theorem outerCentData_graphFieldType_D4 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)

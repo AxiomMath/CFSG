@@ -76,7 +76,7 @@ theorem q_L216_index_and_sup (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Inp
   have hidx := q_index_dvd_of_card_aut_pow hF hbot hA
   have hsup : imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁) =
       imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) := by
-    rw [hKz, q_image_sup hK₁G hK₂G]
+    rw [hKz, imageOTwoQuot_sup hK₁G hK₂G]
   rw [hsup] at hidx
   have hidx32 : (imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T))).index ∣ 2 ^ 5 :=
     hidx

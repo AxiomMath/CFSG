@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.TriD4OrthInner
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoInnOrth
 import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XFIso
 import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedOrthogonal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -47,7 +48,7 @@ private theorem exists_conj_of_inner {t : StatedLieTag}
 theorem triD4NoD_holds : TriD4NoD := by
   rintro S _ _ hs hnab ⟨d, hv⟩ ⟨n, q, rfl⟩ - hf ⟨e⟩ α β hα hα3 hα1 hβ hβ3 hαβ J hJ hT _
   have hq : q.card = 2 := hf
-  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (pow_one 2).symm)
   obtain ⟨hadm, hG | ⟨h0, -⟩⟩ := CFSG.Models.lieModel_D n q hv e
   · rw [hq2, hq1] at hG
@@ -80,7 +81,7 @@ theorem triD4NoD_holds : TriD4NoD := by
 theorem triD4NoTwistedD_holds : TriD4NoTwistedD := by
   rintro S _ _ hs hnab ⟨d, hv⟩ ⟨n, q, rfl⟩ - hf ⟨e⟩ α β hα hα3 hα1 hβ hβ3 hαβ J hJ hT _
   have hq : q.card = 2 := hf
-  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (pow_one 2).symm)
   obtain ⟨hadm, hG | ⟨h0, -⟩⟩ := CFSG.Models.lieModel_twistedD n q hv e
   · rw [hq2, hq1] at hG

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -153,15 +154,6 @@ theorem card_mul_fix_le (P : Subgroup (Perm (Fin 5))) (hP : ∀ a ∈ P, a * a =
   rw [hcardP, hfix]
   exact ff_pair_le a (mem_invs.2 (hP a haP)) b (mem_invs.2 (hP b hbP)) (hc a haP b hbP)
 
-theorem swap_comm_disjoint : ∀ a b c d : Fin 5, a ≠ b → c ≠ d → swap a b ≠ swap c d →
-    swap a b * swap c d = swap c d * swap a b → (a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d) := by
-  decide +kernel
-
-theorem swap_noncomm : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
-    swap a b * swap c d ≠ swap c d * swap a b →
-    (swap a b * swap c d) ^ 3 = 1 ∧ swap a b * swap c d ≠ 1 := by
-  decide +kernel
-
 theorem no_three_disjoint : ∀ a b c d x y : Fin 5, a ≠ b → c ≠ d → x ≠ y →
     (a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d) → (x ≠ a ∧ x ≠ b ∧ y ≠ a ∧ y ≠ b) →
     (x ≠ c ∧ x ≠ d ∧ y ≠ c ∧ y ≠ d) → False := by
@@ -274,7 +266,7 @@ theorem swap_core (D J : Subgroup (Perm (Fin 5))) (hD : Nat.card D = 8) (hJD : J
   have hcm := hcomm t (hJD htJ) htsw t' (hJD ht'J) ht'sw hne.symm
   obtain ⟨a, b, hab, rfl⟩ := htsw
   obtain ⟨c, d, hcd, rfl⟩ := ht'sw
-  have hdis := swap_comm_disjoint a b c d hab hcd hne.symm hcm
+  have hdis := swaps_comm_disj a b c d hab hcd hne.symm hcm
   have hall : ∀ u ∈ J, u.IsSwap → u = swap a b ∨ u = swap c d := by
     intro u hu hsw
     by_contra hcon
@@ -283,8 +275,8 @@ theorem swap_core (D J : Subgroup (Perm (Fin 5))) (hD : Nat.card D = 8) (hJD : J
     obtain ⟨x, y, hxy, rfl⟩ := hsw
     have hc1 := hcomm _ (hJD hu) ⟨x, y, hxy, rfl⟩ _ (hJD htJ) ⟨a, b, hab, rfl⟩ hn1
     have hc2 := hcomm _ (hJD hu) ⟨x, y, hxy, rfl⟩ _ (hJD ht'J) ⟨c, d, hcd, rfl⟩ hn2
-    have d1 := swap_comm_disjoint x y a b hxy hab hn1 hc1
-    have d2 := swap_comm_disjoint x y c d hxy hcd hn2 hc2
+    have d1 := swaps_comm_disj x y a b hxy hab hn1 hc1
+    have d2 := swaps_comm_disj x y c d hxy hcd hn2 hc2
     exact no_three_disjoint a b c d x y hab hcd hxy hdis d1 d2
   have hJeq : J = Subgroup.closure {swap a b, swap c d} := by
     apply le_antisymm

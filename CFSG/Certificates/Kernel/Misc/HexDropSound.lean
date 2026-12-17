@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import Certificates.Data.Kernel.Misc.HexDrop
 import all CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.Spor.HexText
+import CFSG.Init.GetElem
 
 public section
 
@@ -18,9 +19,6 @@ theorem dropL_eq : ∀ (cs : List Char) (m : Nat), dropL m cs = cs.drop m
   | c :: t, m + 1 => by
     change dropL m t = (c :: t).drop (m + 1)
     rw [dropL_eq t m, List.drop_succ_cons]
-
-theorem getElem!_drop (cs : List Char) (m k : Nat) : (cs.drop m)[k]! = cs[m + k]! := by
-  simp only [getElem!_def, List.getElem?_drop]
 
 theorem numA_drop (cs : List Char) (m o : Nat) : ∀ c, numA (cs.drop m) o c = numA cs (m + o) c
   | 0 => rfl
@@ -69,3 +67,11 @@ theorem hexTable_drop_sound {cs : List Char} {d n w N₀ N : Nat} {F₀ F : Nat 
 end CFSG.KC.Misc.HexFlat
 
 end
+
+namespace CFSG.KC.Misc.HexFlat
+
+public theorem dropL_dropL (cs : List Char) (x y : Nat) : dropL x (dropL y cs) = cs.drop (y + x) := by
+  simp only [dropL_eq, List.drop_drop]
+  all_goals (congr 1; omega)
+
+end CFSG.KC.Misc.HexFlat

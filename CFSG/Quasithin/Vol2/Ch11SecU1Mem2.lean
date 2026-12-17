@@ -13,23 +13,6 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowIn_sup {T L₀ τ : Subgroup G} (hT2 : IsPGroup 2 T) (hτT : τ ≤ T)
-    (hτN : τ ≤ Subgroup.normalizer (L₀ : Set G)) (hL : IsSylowIn 2 (T ⊓ L₀) L₀) :
-    IsSylowIn 2 (T ⊓ (L₀ ⊔ τ)) (L₀ ⊔ τ) := by
-  have hS₀T : T ⊓ L₀ ⊔ τ ≤ T := sup_le inf_le_left hτT
-  have hS₀N : T ⊓ L₀ ⊔ τ ≤ Subgroup.normalizer (L₀ : Set G) :=
-    sup_le (inf_le_right.trans Subgroup.le_normalizer) hτN
-  have hS₀2 : IsPGroup 2 ↥(T ⊓ L₀ ⊔ τ) := hT2.to_le hS₀T
-  have h1 : IsSylowIn 2 ((T ⊓ L₀ ⊔ τ) ⊓ L₀) L₀ :=
-    E1.isSylowIn_two_of_le hL (le_inf le_sup_left inf_le_right) inf_le_right
-      (hS₀2.to_le inf_le_left)
-  have h2 := E1.isSylowIn_two_of_sup_inf hS₀N hS₀2 h1
-  have heq : L₀ ⊔ (T ⊓ L₀ ⊔ τ) = L₀ ⊔ τ :=
-    le_antisymm (sup_le le_sup_left (sup_le (inf_le_right.trans le_sup_left) le_sup_right))
-      (sup_le_sup_left le_sup_right _)
-  rw [heq] at h2
-  exact E1.isSylowIn_two_of_le h2 (le_inf hS₀T h2.1) inf_le_right (hT2.to_le inf_le_left)
-
 end Sylow
 
 section Quotient

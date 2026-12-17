@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.CoverEven
 public import CFSG.GH74.Bender
 public import CFSG.GH74.Uniqueness.SU.SU14Walter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,23 +31,6 @@ theorem ree_not_dvd_sixteen (m : ℕ) : ¬ 16 ∣ CFSG.Open.ordRee (3 ^ (2 * m +
     simp [Nat.mul_mod, Nat.pow_mod, Nat.add_mod, h3, hq1] at h1
   · have hq1 : (q - 1) % 16 = 10 := by omega
     simp [Nat.mul_mod, Nat.pow_mod, Nat.add_mod, h3, hq1] at h1
-
-theorem even_case_f_sixteen (f idx : ℕ) (hf : 2 ≤ f) (hidx : idx % 2 = 1)
-    (h : 2 ^ f * ((2 ^ f) ^ 2 - 1) = 16 * idx) : f = 4 := by
-  by_cases hf5 : 5 ≤ f
-  · exfalso
-    have h32 : 2 ^ 5 ∣ 2 ^ f := Nat.pow_dvd_pow 2 hf5
-    have : 32 ∣ 16 * idx := by
-      rw [← h]
-      exact Dvd.dvd.mul_right (by simpa using h32) _
-    omega
-  · have hf4 : f ≤ 4 := by omega
-    interval_cases f
-    · norm_num at h
-      omega
-    · norm_num at h
-      omega
-    · rfl
 
 theorem nonempty_psl2_sixteen_of_abelian_sylow
     {G : Type} [Group G] [Finite G]
@@ -81,7 +65,7 @@ theorem nonempty_psl2_sixteen_of_abelian_sylow
       rw [Nat.card_congr e.toEquiv, CFSG.GorensteinWalter.psl2_card_formula _ hodd, hcardK]
     have h8 : 8 ∣ Nat.card G := ⟨2 * (S : Subgroup G).index, by rw [hcard]; ring⟩
     rw [hG] at h8
-    exact SU14.odd_psl_not_dvd_eight (p ^ f) hmod h8
+    exact odd_psl_not_dvd_eight (p ^ f) hmod h8
   ·
     exfalso
     have h16 : 16 ∣ Nat.card G := ⟨(S : Subgroup G).index, hcard⟩

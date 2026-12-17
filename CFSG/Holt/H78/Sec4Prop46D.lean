@@ -5,6 +5,7 @@ public import CFSG.Holt.H78.Sec4CCL
 import CFSG.Holt.H78.Lemma27Real
 public import CFSG.Holt.H78.Lemma27Blocks
 public import CFSG.Holt.H78.Sec4Prop46A2
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -217,18 +218,6 @@ theorem exists_mem_ne_ne_ne {Ψ : Type*} {s : Set Ψ} (hs : 4 ≤ s.ncard) (a b 
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hne
   exact ⟨e, he, hne⟩
 
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem coe_mul_pow_smul {V : Subgroup G} {c c' : G}
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) (hc' : c' ∈ Subgroup.centralizer (V : Set G))
-    (m : ℕ) (ω : fixSet Ω V) :
-    (((centralizerImageElt (Ω := Ω) hc' * centralizerImageElt (Ω := Ω) hc) ^ m • ω :
-      fixSet Ω V) : Ω) = (c' * c) ^ m • (ω : Ω) := by
-  induction m generalizing ω with
-  | zero => rw [pow_zero, pow_zero, one_smul, one_smul]
-  | succ m ih =>
-    rw [pow_succ, pow_succ, mul_smul, mul_smul, ih, mul_smul, mul_smul]
-    rfl
-
 
 theorem coord_eq_of_mem_orbit (hS : Sec4Setting G Ω) {α β : Ω} (hαβ : α ≠ β)
     (A : CaseAData G Ω α β) {V : Subgroup G} (hV : IsPGroup 2 V)
@@ -257,7 +246,7 @@ theorem coord_eq_of_mem_orbit (hS : Sec4Setting G Ω) {α β : Ω} (hαβ : α �
     fun k => ⟨A.D.rho_mem_longInv huJ k, by
       show z k (A.D.coord x k) = A.D.coord x k
       rw [← hzc, hzx]⟩
-  have hzz : ∀ k c, z k (z k c) = c := fun k c => CCL.apply_apply_of_mem_longInv (hzJ k).1 c
+  have hzz : ∀ k c, z k (z k c) = c := fun k c => apply_apply_of_mem_longInv_perm (hzJ k).1 c
   have hzfix : ∀ k c, z k c = c ↔ c = A.D.coord x k := fun k c =>
     apply_eq_self_iff_of_mem_longInvAt_perm (hzJ k)
   have hFu : ∀ δ : holtDelta G Ω α β, (δ : Ω) ∈ fixSet Ω V →
@@ -408,7 +397,7 @@ theorem extend_mem_longInv {a b : Ψ} (hab : a ≠ b)
     rw [hŷ, Equiv.Perm.mul_apply, Equiv.swap_apply_right,
       Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ≠ a ∧ x ≠ b) y hna]
   have hyy : ∀ p : {p : Ψ // p ≠ a ∧ p ≠ b}, y (y p) = p := fun p =>
-    CCL.apply_apply_of_mem_longInv hy p
+    apply_apply_of_mem_longInv_perm hy p
   have hsq : ŷ * ŷ = 1 := Equiv.ext fun x => by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
     by_cases hx : x ≠ a ∧ x ≠ b
@@ -463,16 +452,11 @@ theorem card_compl_pair {a b : Ψ} (hab : a ≠ b) :
   rw [this, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
     Finset.card_pair hab]
 
-omit [Fintype Ψ] [DecidableEq Ψ] in
-theorem injective_vec_two {a b : Ψ} (h : a ≠ b) : Function.Injective ![a, b] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 theorem exists_mul_pow_six_ne (h7 : 7 ≤ Fintype.card Ψ) {a b : Ψ} (hab : a ≠ b)
     {y : Equiv.Perm Ψ} (hy : y ∈ longInv (Equiv.Perm Ψ) Ψ) (hyab : y a = b) :
     ∃ y' ∈ longInv (Equiv.Perm Ψ) Ψ, y' a = b ∧
       ∃ p, p ≠ a ∧ p ≠ b ∧ ((y * y') ^ 6) p ≠ p := by
-  have hyy := CCL.apply_apply_of_mem_longInv hy
+  have hyy := apply_apply_of_mem_longInv_perm hy
   obtain ⟨p₅, hp₅s, hp₅u⟩ := hy.2
   have hp₅ : y p₅ = p₅ := hp₅s
   have hfix : ∀ x, y x = x ↔ x = p₅ := fun x =>
@@ -692,7 +676,7 @@ theorem κ_eq_of_coord_eq (hS : Sec4Setting G Ω) (hαβ : α ≠ β) (A : CaseA
     intro e e'
     refine ⟨hstep e e', fun h => ?_⟩
     have := hstep _ _ h
-    rwa [CCL.apply_apply_of_mem_longInv hy, CCL.apply_apply_of_mem_longInv hy] at this
+    rwa [apply_apply_of_mem_longInv_perm hy, apply_apply_of_mem_longInv_perm hy] at this
   have hcard' : Fintype.card Ψ' = Fintype.card (K.D.Ψc K.c₀) - 2 := card_compl_pair K.hab
   have hAlt : alternatingGroup Ψ' ≤ H := alternatingGroup_le_of_longInv_subset
     (by omega) (by rw [hcard']; exact Nat.Odd.sub_even (by omega) hodd even_two) hJH

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6UMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -131,7 +132,7 @@ theorem lift6 [Finite K] (h : UnitaryFieldData p f K) (hbar : ∀ x : K, x ^ 3 =
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       exact hPmem x hx
-    · rw [card_map_eq_of_injOn (piI6 K p f) P hinj, hcardP, hc]
+    · rw [card_map_injOn (piI6 K p f) P hinj, hcardP, hc]
   exact ⟨P, hmapE, hcomm, hpow, hcardP⟩
 
 @[expose] def WittEigen6 (h : UnitaryFieldData p f K) : Prop :=

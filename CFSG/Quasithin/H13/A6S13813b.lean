@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13813a
 public import CFSG.Quasithin.Background.D216Group
 public import CFSG.Quasithin.Background.F9Geometry
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Quasithin.Background.D2Fitting
 
 public section
 
@@ -103,7 +105,7 @@ theorem exists_prime_not_centralizes {V : Type} [CommGroup V] [Finite V]
     intro a ha
     exact (hcon p hp hp2 x hx a ha)
   have hAF : A ≤ fittingOf X := by
-    refine (le_inf hAX ?_).trans (centralizer_fittingOf_le_of_solvable hsol)
+    refine (le_inf hAX ?_).trans (RankThree.S4Free.Stell.inf_centralizer_fittingOf_le hsol)
     rw [Subgroup.le_centralizer_iff]
     exact hF
   have hodd := odd_card_fittingOf hO2

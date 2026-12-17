@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NWreath
 public import CFSG.Quasithin.Background.HL3WrA3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -126,10 +127,6 @@ theorem tq_ne_one : tq ≠ 1 := by decide
 
 theorem tq_mul_tq : tq * tq = 1 := by decide
 
-theorem one_inv_mul_mz2 :
-    ∀ q : Multiplicative (ZMod 2), (1 : Multiplicative (ZMod 2))⁻¹ * q = q := by
-  decide
-
 theorem tq_inv_mul_tq : tq⁻¹ * tq = 1 := by decide
 
 theorem tq_inv_mul_one : tq⁻¹ * 1 = tq := by decide
@@ -168,10 +165,10 @@ theorem thetaFun_mul (a b : ↥P1 ≀ᵣ Multiplicative (ZMod 2)) :
   rcases mz2_cases a.right with ha | ha
   · have h1 : (a * b).left 1 = a.left 1 * b.left 1 := by
       change a.left 1 * b.left (a.right⁻¹ * 1) = a.left 1 * b.left 1
-      rw [ha, one_inv_mul_mz2]
+      rw [ha, one_inv_mul]
     have h2 : (a * b).left tq = a.left tq * b.left tq := by
       change a.left tq * b.left (a.right⁻¹ * tq) = a.left tq * b.left tq
-      rw [ha, one_inv_mul_mz2]
+      rw [ha, one_inv_mul]
     have h3 : (a * b).right = b.right := by
       change a.right * b.right = b.right
       rw [ha, one_mul]
@@ -475,3 +472,19 @@ end L3Wr
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H.L3Wr
+
+public theorem mul_comm_of_mem_Shat {a b : MulAut WMod} (ha : a ∈ Shat) (hb : b ∈ Shat) :
+    a * b = b * a := by
+  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat ha)
+  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat hb)
+  have hab : (a * b)⁻¹ = a * b :=
+    inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem_Shat (Shat.mul_mem ha hb))
+  calc a * b = (a * b)⁻¹ := hab.symm
+    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
+    _ = b * a := by rw [ha', hb']
+
+end CFSG.Quasithin.H.L3Wr

@@ -28,7 +28,7 @@ theorem map_commutator_eq_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
   have h1 : (⁅orthSub q, orthSub q⁆).map (p4insporth_cg e).toMonoidHom =
       ⁅orthSub Q₀, orthSub Q₀⁆ := p4insporth_map_cg_commutator e he
   have h2 := statedOmega_eq_comap hQ
-  rw [p4insporth_orthogonalGroup_eq Qm, hQ] at h2
+  rw [GF2Type.Smith1979.W4Insp.orthogonalGroup_eq_orthSub Qm, hQ] at h2
   have key : ∀ H : Subgroup ((ι → ZMod 2) ≃ₗ[ZMod 2] (ι → ZMod 2)),
       H.comap (toLinEquiv ι (ZMod 2)).toMonoidHom = H.map (toLinEquiv ι (ZMod 2)).symm.toMonoidHom :=
     fun H => Subgroup.comap_equiv_eq_map_symm (toLinEquiv ι (ZMod 2)) H

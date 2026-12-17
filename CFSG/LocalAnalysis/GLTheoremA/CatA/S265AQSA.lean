@@ -17,20 +17,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA TauCe
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-private theorem p_eq_two_of_card_eq_two {q : PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 :=
-  (Nat.Prime.pow_eq_iff Nat.prime_two).1 (by rw [← PrimePower.card_def]; exact h)
-
-private theorem catalogIs_tyA {G : Type} [Group G] (h : catalogIs G tyA) :
-    catalogIs G S9.isD4two ∨ catalogIs G tyOm10m ∨ catalogIs G S9.isSp6two ∨
-      catalogIs G tySp8 ∨ catalogIs G tyAlt6 := by
-  obtain ⟨i, hi | hi | hi | hi | hi, f⟩ := h
-  · exact Or.inl ⟨i, hi, f⟩
-  · exact Or.inr (Or.inl ⟨i, hi, f⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨i, hi, f⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi, f⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, f⟩)))
-
 private theorem isA6_of_tyAlt6 (i : CFSGIndex) (hi : tyAlt6 i) : S10.isA6 i := by
   cases i <;> try exact hi.elim
   rename_i n hn
@@ -64,7 +50,7 @@ private theorem three_dvd_card_of_om10m {K : Subgroup Ω}
       · exact ⟨q, hv, hP, ⟨e⟩⟩
       · exact hP.elim
     | _ => exact hP.elim
-  obtain ⟨h1, h2⟩ := p_eq_two_of_card_eq_two hq
+  obtain ⟨h1, h2⟩ := primePower_card_two hq
   obtain ⟨-, -, -, E, -, -, hEc⟩ :=
     I1431C2.Local81.congr e.symm (I1431C2.local81_twistedD 5 q hv h1 h2 le_rfl)
   exact three_dvd_card_of_subgroup E (by rw [hEc]; norm_num)

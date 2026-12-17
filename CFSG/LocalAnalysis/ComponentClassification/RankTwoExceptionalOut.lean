@@ -9,6 +9,8 @@ public import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHullAutomorphisms
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,28 +23,10 @@ open CFSG.ComponentClassification.RankTwoStandard
 
 section Commutator
 
-theorem commutator_le_ker {M N : Type*} [Group M] [Group N] (Φ : M →* N)
-    (hN : ∀ a b : N, a * b = b * a) : commutator M ≤ Φ.ker := by
-  rw [commutator_def, commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-  exact hN _ _
-
 theorem odd_card_commutator_of_hom {M N : Type*} [Group M] [Group N] [Finite M] (Φ : M →* N)
     (hN : ∀ a b : N, a * b = b * a) (hodd : Odd (Nat.card Φ.ker)) :
     Odd (Nat.card (commutator M)) :=
-  hodd.of_dvd_nat (Subgroup.card_dvd_of_le (commutator_le_ker Φ hN))
-
-theorem odd_card_commutator_of_comm {M : Type*} [Group M] (h : ∀ a b : M, a * b = b * a) :
-    Odd (Nat.card (commutator M)) := by
-  have hbot : commutator M = ⊥ := by
-    rw [commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    rw [mem_centralizer_iff]
-    intro b _
-    exact h b a
-  rw [hbot, Subgroup.card_bot]
-  exact odd_one
+  hodd.of_dvd_nat (Subgroup.card_dvd_of_le (excres_commutator_le_ker Φ hN))
 
 theorem odd_card_commutator_outer_of_equiv {S C : Type*} [Group S] [Group C] (e : S ≃* C)
     (h : Odd (Nat.card (commutator (Outer C)))) : Odd (Nat.card (commutator (Outer S))) := by
@@ -55,16 +39,6 @@ theorem odd_card_commutator_outer_of_equiv {S C : Type*} [Group S] [Group C] (e 
     Nat.card_congr ((commutator (Outer S)).equivMapOfInjective E.toMonoidHom E.injective).toEquiv
   rw [hc, hmap]
   exact h
-
-theorem outer_comm_of_ker_eq_inner {C N : Type*} [Group C] [Group N] (Θ : MulAut C →* N)
-    (hN : ∀ a b : N, a * b = b * a) (hker : Θ.ker = inner C) (x y : Outer C) :
-    x * y = y * x := by
-  have hle : inner C ≤ Θ.ker := hker.ge
-  have hinj : Function.Injective (QuotientGroup.lift (inner C) Θ hle) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_lift, hker, QuotientGroup.map_mk'_self]
-  apply hinj
-  rw [map_mul, map_mul]
-  exact hN _ _
 
 theorem odd_card_of_pow_three_eq_one {M : Type*} [Group M] [Finite M] (N : Subgroup M)
     (h : ∀ x ∈ N, x ^ 3 = 1) : Odd (Nat.card N) := by
@@ -145,7 +119,7 @@ theorem odd_card_commutator_outer_G2
   obtain ⟨-, Θ, -, -, hker, -⟩ :=
     UnbalancedCatalog.even_G2_exact_automorphism_normal_form hm K hK
   exact odd_card_commutator_outer_of_equiv e (odd_card_commutator_of_comm
-    (outer_comm_of_ker_eq_inner Θ (fun a b => ABGDGroups.ringEquiv_mul_comm a b) hker))
+    (outer_comm_of_ker_eq_inner Θ (fun a b => LocalAnalysis.GLTheoremA.commute_ringEquiv a b) hker))
 
 theorem odd_card_commutator_outer_F4
     {m : ℕ} (h : ChevalleyExceptionalModel S .F4 2 m) :
@@ -170,7 +144,7 @@ theorem odd_card_commutator_outer_E [Finite S]
   obtain ⟨Φ, -, hker, -⟩ := LieType.Chevalley.exists_outer_hom_E (K := K) hτ
   have hcomm : ∀ a b : RingAut K × Multiplicative (ZMod (LieType.Chevalley.exactE τ)),
       a * b = b * a :=
-    fun a b => Prod.ext (ABGDGroups.ringEquiv_mul_comm a.1 b.1) (mul_comm a.2 b.2)
+    fun a b => Prod.ext (LocalAnalysis.GLTheoremA.commute_ringEquiv a.1 b.1) (mul_comm a.2 b.2)
   refine odd_card_commutator_outer_of_equiv e (odd_card_commutator_of_hom Φ hcomm ?_)
   rw [hker]
   have hKu : Odd (Nat.card Kˣ) := by
@@ -210,7 +184,7 @@ theorem odd_card_commutator_outer_twistedE6 [Finite S]
     rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact h3
   exact odd_card_commutator_outer_of_equiv e (odd_card_commutator_of_hom Φ
-    (fun a b => ABGDGroups.ringEquiv_mul_comm a b) (odd_card_of_pow_three_eq_one Φ.ker hcube'))
+    (fun a b => LocalAnalysis.GLTheoremA.commute_ringEquiv a b) (odd_card_of_pow_three_eq_one Φ.ker hcube'))
 
 theorem odd_card_commutator_outer_trialityD4
     {m : ℕ}
@@ -223,7 +197,7 @@ theorem odd_card_commutator_outer_trialityD4
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
     LieType.Chevalley.even_triality_exact_automorphism_normal_form hm K hK σ hσ
   exact odd_card_commutator_outer_of_equiv e (odd_card_commutator_of_comm
-    (outer_comm_of_ker_eq_inner Θ (fun a b => ABGDGroups.ringEquiv_mul_comm a b) hker))
+    (outer_comm_of_ker_eq_inner Θ (fun a b => LocalAnalysis.GLTheoremA.commute_ringEquiv a b) hker))
 
 theorem odd_card_commutator_outer_twistedF4
     {f : ℕ}

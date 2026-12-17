@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExc
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowE8Five
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

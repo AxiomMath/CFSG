@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Quasi
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Odd
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10Two
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,11 +31,11 @@ theorem lemma10_2b_C2_of_b2 (hB2 : B_B2_g4) : Lemma10_2b_C2 := by
   have htconj : t = g⁻¹ * z * g := hch.t_conj
   subst hUgen
   have hz2 : orderOf z = 2 := ctx.orderOf_z
-  have hzt : z * t = t * z := mul_comm_of_isFour hU4 mem_sup_left' mem_sup_right'
+  have hzt : z * t = t * z := Odd87.comm_of_mem_four hU4 mem_sup_left' mem_sup_right'
   have htc : IsConj z t := isConj_iff.mpr ⟨g⁻¹, by rw [htconj]; group⟩
   have ht2 : orderOf t = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 htc
-    rw [← hc, orderOf_conj_eq]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hz2
   have htS : t ∈ S := hUS mem_sup_right'
   obtain ⟨q, L₁, L₂, x, hpair, htwo⟩ := caseC_of_not_typeOne ctx hnot
@@ -41,7 +43,7 @@ theorem lemma10_2b_C2_of_b2 (hB2 : B_B2_g4) : Lemma10_2b_C2 := by
   obtain ⟨hs, hnc⟩ := Iof_quotient_simple hB2 ctx hpair htwo htS htc hts hU4
   generalize hUdef : zpowers z ⊔ zpowers t = U at *
   have hXU : XU z t = centralizer (U : Set G) := by rw [← hUdef]
-  have hIle : Iof U ≤ centralizer (U : Set G) := TwoThin.pLayerOf_le 2 (centralizer (U : Set G))
+  have hIle : Iof U ≤ centralizer (U : Set G) := P27.pLayerOf_le_P27 2 (centralizer (U : Set G))
   have hXUeq : centralizer (U : Set G) = centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) := by
     rw [← hXU, XU_eq hzt, inf_comm]
   have hIU : Iof U ≤ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) := hXUeq ▸ hIle
@@ -56,30 +58,30 @@ theorem lemma10_2b_C2_of_b2 (hB2 : B_B2_g4) : Lemma10_2b_C2 := by
       Subgroup.isPerfect_iff.mpr (CFSG.ComponentClassification.UnbalancedCorr.pLayer_two_isPerfect _)
     have hmap : Iof U = (pLayer ↥(XU z t) 2).map (XU z t).subtype := by
       rw [hIdef]
-      exact CFSG.GH74.GLS.Stage2.Final.Thm4.pLayerOf_eq_map 2 _
+      exact P34.pLayerOf_eq_map_P34 2 _
     rw [hmap]
     exact Subgroup.isPerfect_iff.mp (Group.IsPerfect.map (f := (XU z t).subtype)
       (H := pLayer ↥(XU z t) 2))
-  have hKI : pPrimeCoreOf 2 (Iof U) ≤ Iof U := TwoThin.pPrimeCoreOf_le _
+  have hKI : pPrimeCoreOf 2 (Iof U) ≤ Iof U := L128.pPrimeCoreOf_le _
   have hKn : Iof U ≤ normalizer ((pPrimeCoreOf 2 (Iof U) : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_pPrimeCoreOf (le_normalizer hg)
-  have hKodd : Odd (Nat.card ↥(pPrimeCoreOf 2 (Iof U))) := TwoThin.card_pPrimeCoreOf_odd _
+  have hKodd : Odd (Nat.card ↥(pPrimeCoreOf 2 (Iof U))) := L52Two.odd_card_O _
   have hKmax : ∀ L : Subgroup G, L ≤ Iof U → Iof U ≤ normalizer (L : Set G) →
       Odd (Nat.card ↥L) → L ≤ pPrimeCoreOf 2 (Iof U) := fun L hLI hIL hLodd =>
-    le_pPrimeCoreOf_of_normal_odd hLI (fun x hx n hn => (Subgroup.mem_normalizer_iff.mp (hIL hx) n).mp hn)
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' hLI (fun x hx n hn => (Subgroup.mem_normalizer_iff.mp (hIL hx) n).mp hn)
       hLodd
   have hTH : T ≤ normalizer (H : Set G) := hHOK.1
   have hTN : T ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_pPrimeCoreOf (hTH hg)
-  have hNH : pPrimeCoreOf 2 H ≤ H := TwoThin.pPrimeCoreOf_le _
+  have hNH : pPrimeCoreOf 2 H ≤ H := L128.pPrimeCoreOf_le _
   have hHN : H ≤ normalizer ((pPrimeCoreOf 2 H : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_pPrimeCoreOf (le_normalizer hg)
-  have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := TwoThin.card_pPrimeCoreOf_odd _
+  have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := L52Two.odd_card_O _
   have hSp : IsPGroup 2 ↥S := ctx.sylow.isPGroup
   have hTS : T ≤ S := by rw [hTdef]; exact inf_le_left
   have hT2 : IsPGroup 2 ↥T := hSp.to_le hTS
   have hUcent : U ≤ centralizer (U : Set G) := fun u hu =>
-    Subgroup.mem_centralizer_iff.mpr fun v hv => mul_comm_of_isFour hU4 hv hu
+    Subgroup.mem_centralizer_iff.mpr fun v hv => Odd87.comm_of_mem_four hU4 hv hu
   have hTcent : T ≤ centralizer (U : Set G) := by rw [hTdef]; exact inf_le_right
   have hUT : U ≤ T := by rw [hTdef]; exact le_inf hUS hUcent
   have hTI : T ≤ normalizer ((Iof U : Subgroup G) : Set G) := fun g hg => hCI g (hTcent hg)

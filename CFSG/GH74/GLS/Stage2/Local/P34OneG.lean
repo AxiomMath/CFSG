@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundBar
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23
 public import CFSG.GH74.GLS.Stage2.Local.P34Bar
 public import CFSG.GH74.GLS.Stage2.Local.P34OneX
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
 
 public section
 
@@ -18,21 +19,11 @@ section G
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
-theorem one_z_mem_LC (hpair : Stage1Pair G z S q L₁ L₂) (hz : orderOf z = 2) : z ∈ LC z := by
-  have hc := toBar_z_mem_center z
-  have h1 : toBar z ⟨z, mem_Cen_self z⟩ ∈ generalizedFitting (CentralizerBar z) := by
-    refine CFSG.centralizer_generalizedFitting_le (CentralizerBar z) ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro f _
-    exact Subgroup.mem_center_iff.mp hc f
-  rw [hpair.fitting] at h1
-  exact mem_LC_of_toBar_mem z (mem_Cen_self z) ⟨1, by simpa using hz⟩ h1
-
 theorem one_toBar_z_ne_one (hz : orderOf z = 2) : toBar z ⟨z, mem_Cen_self z⟩ ≠ 1 := by
   intro h
   have hmem : (⟨z, mem_Cen_self z⟩ : ↥(Cen z)) ∈ pPrimeCore 2 ↥(Cen z) :=
     (QuotientGroup.eq_one_iff _).1 h
-  have hodd := odd_orderOf_of_mem_pPrimeCore hmem
+  have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hmem
   rw [Subgroup.orderOf_mk, hz] at hodd
   exact absurd hodd (by decide)
 
@@ -56,7 +47,7 @@ theorem exists_inv_S1_out (ctx : Stage2Ctx G z k S) (hP : Stage1Pair G z S q L�
     rw [← hz2]; exact (Subgroup.orderOf_coe (⟨z, hzH⟩ : ↥H)).symm
   have hz2' : orderOf (mkH H ⟨z, hzH⟩) = 2 := orderOf_mk_eq_two H hzH'
   have hzJ : mkH H ⟨z, hzH⟩ ∈ generalizedFitting (HBar H) :=
-    hLle (Subgroup.mem_map.2 ⟨⟨z, hzH⟩, Subgroup.mem_subgroupOf.2 (one_z_mem_LC hP hz2), rfl⟩)
+    hLle (Subgroup.mem_map.2 ⟨⟨z, hzH⟩, Subgroup.mem_subgroupOf.2 (Signalizer.Ivk8.BT.ResD.z_mem_LC hP hz2), rfl⟩)
   have hzT : mkH H ⟨z, hzH⟩ ∈ (T : Subgroup (HBar H)) := by
     rw [hT]
     exact Subgroup.mem_map.2 ⟨⟨z, hzH⟩, Subgroup.mem_subgroupOf.2 ctx.z_mem, rfl⟩

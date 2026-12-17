@@ -120,3 +120,61 @@ structure IsDirectPair (K L W : Subgroup G) : Prop where
   Subgroup.normalClosure {h : H | ¬ p ∣ orderOf h}
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27
+open scoped Pointwise
+open CFSG.SignalizerFunctorTheorem.McBride
+universe u
+variable {Γ : Type u} [Group Γ] [Finite Γ]
+
+omit [Finite Γ] in
+public theorem orbitClosure_le_of_le_of_normalizes {J R X : Subgroup Γ} (hJ : J ≤ R)
+    (hXR : X ≤ Subgroup.normalizer (R : Set Γ)) : orbitClosure J X ≤ R := by
+  refine iSup₂_le fun x hx => ?_
+  rintro _ ⟨j, hj, rfl⟩
+  have := (Subgroup.mem_normalizer_iff.mp (hXR hx) j).mp (hJ hj)
+  exact this
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
+variable {G : Type*} [Group G]
+
+public theorem isDirectPair_symm {K L W : Subgroup G} (h : IsDirectPair K L W) :
+    IsDirectPair L K W :=
+  ⟨fun x hx y hy => (h.commute y hy x hx).symm, by rw [inf_comm]; exact h.inf_eq_bot,
+    by rw [sup_comm]; exact h.sup_eq⟩
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6Gen
+open scoped commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem projIn_singleton_le (J X : Subgroup G) : projIn ({J} : Set (Subgroup G)) J X ≤ X := by
+  unfold projIn proj
+  refine (Subgroup.closure_le X).mpr ?_
+  rintro j ⟨-, l, hl, hjl⟩
+  have : l ∈ (⊥ : Subgroup G) := by
+    have h : sSup (({J} : Set (Subgroup G)) \ {J}) = ⊥ := by simp
+    rwa [h] at hl
+  rw [Subgroup.mem_bot] at this
+  subst this
+  simpa using hjl
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6Gen
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210
+variable {Γ : Type*} [Group Γ]
+
+public theorem isDirectProduct_of_subset {S T : Set (Subgroup Γ)} {L : Subgroup Γ}
+    (hL : IsDirectProduct S L) (hT : T ⊆ S) : IsDirectProduct T (sSup T) where
+  commute J hJ K hK hJK := hL.commute J (hT hJ) K (hT hK) hJK
+  indep := hL.indep.mono hT
+  sSup_eq := rfl
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210

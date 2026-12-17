@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutBuild
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutConfig
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngineGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1AutModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -43,7 +45,7 @@ theorem card_le_two_mul_range {W : Subgroup G} (hW : W ≤ centralizer ({z} : Se
     Nat.card W ≤ 2 * Nat.card (D.thetaOn hW).range := by
   have h := Subgroup.card_ker_mul_card_range (D.thetaOn hW)
   have hk : Nat.card (D.thetaOn hW).ker ≤ 2 := by
-    have h2 : Nat.card (zpowers z) = 2 := card_zpowers_invol D.cfg.z_sq D.cfg.z_ne
+    have h2 : Nat.card (zpowers z) = 2 := card_zpowers_of_involution D.cfg.z_sq D.cfg.z_ne
     rw [← h2]
     refine Nat.card_le_card_of_injective
       (fun w => (⟨((w : ↥W) : G), (D.thetaOn_eq_one_iff hW w).1 w.2⟩ : ↥(zpowers z))) ?_
@@ -57,7 +59,7 @@ include D in
 theorem card_eq_two_mul_range {W : Subgroup G} (hW : W ≤ centralizer ({z} : Set G))
     (hzW : z ∈ W) : Nat.card W = 2 * Nat.card (D.thetaOn hW).range := by
   have h := Subgroup.card_ker_mul_card_range (D.thetaOn hW)
-  have h2 : Nat.card (zpowers z) = 2 := card_zpowers_invol D.cfg.z_sq D.cfg.z_ne
+  have h2 : Nat.card (zpowers z) = 2 := card_zpowers_of_involution D.cfg.z_sq D.cfg.z_ne
   have hk : Nat.card (D.thetaOn hW).ker = 2 := by
     apply le_antisymm
     · rw [← h2]
@@ -141,7 +143,7 @@ theorem exists_E {T : Subgroup G} (hT : T = T₁.map (centralizer ({z} : Set G))
       group
     have h1 := (D.ker _).1 hc
     have h2 : g * h * g⁻¹ * h⁻¹ ∈ L := D.cfg.commutator_mem hg hh
-    rcases mem_zpowers_involution D.cfg.z_sq h1 with h3 | h3
+    rcases zpowers_cases D.cfg.z_sq h1 with h3 | h3
     · have h4 : g * h * g⁻¹ * h⁻¹ = 1 := h3
       calc g * h = (g * h * g⁻¹ * h⁻¹) * (h * g) := by group
         _ = h * g := by rw [h4, one_mul]
@@ -157,7 +159,7 @@ theorem exists_E {T : Subgroup G} (hT : T = T₁.map (centralizer ({z} : Set G))
     have hc : θ (⟨a, h1⟩ * ⟨a, h1⟩) = 1 := by
       rw [map_mul]
       exact hJ.sq _ h2
-    rcases mem_zpowers_involution D.cfg.z_sq ((D.ker _).1 hc) with h3 | h3
+    rcases zpowers_cases D.cfg.z_sq ((D.ker _).1 hc) with h3 | h3
     · exact h3
     · exact absurd h3 (hzsq a)
   have hrangeE : (D.thetaOn hEH).range = J := by

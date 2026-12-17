@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF4.A2Frame
 import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.SL3Closure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,14 +65,6 @@ theorem ker_noncommCoprod_le_center (hψ : IsA2Frame ψ σ) (hψ' : IsA2Frame ψ
     (ψ.noncommCoprod ψ' hc).ker ≤ Subgroup.center (SL(3, L) × SL(3, L)) :=
   ker_le_center_of_injective hψ.injective hψ'.injective hc
 
-private theorem pow_three_eq_one_of_mem_center {A : SL(3, L)}
-    (hA : A ∈ Subgroup.center (SL(3, L))) : A ^ 3 = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrA, Matrix.SpecialLinearGroup.coe_one,
-    ← map_pow, hr, map_one]
-
 theorem exists_conj_torus_of_comm_preimage (hψ : IsA2Frame ψ σ) (hψ' : IsA2Frame ψ' σ')
     (hc : ∀ A B, Commute (ψ A) (ψ' B)) {ζ : L} (hζ : IsPrimitiveRoot ζ 9)
     {E : Subgroup (ModGL τ L)} (hE3 : ∀ x ∈ E, x ^ 3 = 1)
@@ -92,8 +85,8 @@ theorem exists_conj_torus_of_comm_preimage (hψ : IsA2Frame ψ σ) (hψ' : IsA2F
       simpa using congrArg Prod.snd (Subgroup.mem_center_iff.mp hcen (1, c))
     have h9 : u ^ 9 = (u ^ 3) ^ 3 := by rw [← pow_mul]
     rw [h9]
-    exact Prod.ext (by rw [Prod.pow_fst, pow_three_eq_one_of_mem_center hc1]; rfl)
-      (by rw [Prod.pow_snd, pow_three_eq_one_of_mem_center hc2]; rfl)
+    exact Prod.ext (by rw [Prod.pow_fst, QuasithinUnique.Setup.Family.center_cube hc1]; rfl)
+      (by rw [Prod.pow_snd, QuasithinUnique.Setup.Family.center_cube hc2]; rfl)
   obtain ⟨γ, hγ⟩ := exists_conj_diag_prod (E.comap μ) hζ hcomm hexp
   refine ⟨(μ γ)⁻¹, Subgroup.inv_mem _ ⟨γ, rfl⟩, fun x hx => ?_⟩
   obtain ⟨u, rfl⟩ := hEμ hx

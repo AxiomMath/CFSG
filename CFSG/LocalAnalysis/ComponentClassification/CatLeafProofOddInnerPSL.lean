@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLi
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -17,18 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial (isComponentOf_iff_isComponent_subgroup
   isComponentOf_map_of_injective)
 
 namespace OddInner
-
-theorem card_extension {K : Type} [Field K] [Finite K] (lambda : K)
-    [Fact (¬ IsSquare lambda)] :
-    Nat.card (CatalogueBProjectiveQuadratic.extension lambda) = Nat.card K ^ 2 := by
-  let _ : Fintype K := Fintype.ofFinite K
-  let _ : Finite (CatalogueBProjectiveQuadratic.extension lambda) := Module.finite_of_finite K
-  let _ : Fintype (CatalogueBProjectiveQuadratic.extension lambda) := Fintype.ofFinite _
-  have h := Module.card_eq_pow_finrank (K := K)
-    (V := CatalogueBProjectiveQuadratic.extension lambda)
-  rw [CatalogueBProjectiveQuadratic.extension_finrank lambda, ← Nat.card_eq_fintype_card,
-    ← Nat.card_eq_fintype_card] at h
-  exact h
 
 theorem oddLie_glCentralizer {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (hn : 2 ≤ n)
@@ -55,7 +44,7 @@ theorem oddLie_glCentralizer {n : ℕ} {K : Type} [Field K] [Finite K] {p f : �
     exact oddLieCentralQuotient_of_component_equiv
       (CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A lambda hsq)
       (fun M hM => oddLie_GL hp (j := 2 * f) (by omega)
-        (by rw [card_extension, hK, ← pow_mul, mul_comm]) hm hM) hL
+        (by rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm hM) hL
 
 end OddInner
 
@@ -72,7 +61,7 @@ theorem oddLie_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (
       have hn2 : n = 2 := by omega
       have h3' : p ^ f ≠ 3 := fun h => hadm.2.2.2.2 (by rw [hn2, h])
       rw [hK]
-      exact OddInner.five_le_pow hp hp2 hf h3'
+      exact five_le_pow_of_ne_three hp hp2 hf h3'
     · exact Or.inl h3
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hA
@@ -144,7 +133,7 @@ theorem oddLie_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (
           SpecialLinearGroup.toGL_injective))
       (oddLieCentralQuotient_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h2.1).symm hO)
   exact oddLieCentralQuotient_of_mulEquiv (L.equivMapOfInjective eF.toMonoidHom eF.injective)
-    (oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
+    (OddInner.oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
 
 theorem oddPSLInnerDiagInput : OddPSLInnerDiagInput := by
   intro n K _ _ p f hp hp2 hK hadm A hA L hL

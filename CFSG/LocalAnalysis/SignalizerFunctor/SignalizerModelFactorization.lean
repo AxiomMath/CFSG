@@ -36,7 +36,7 @@ theorem signalizer_normal_product_value_intersection
   have other_compatible := signalizer_compatible_of_le prime rank actor values parent_compatible
     other_le other_normalized
   have formula := centralizer_sup_of_normalizing prime prime_prime selected normal other
-    (elementary_abelian_isPGroup prime selected (elementary_abelian_of_le prime elementary member.1))
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime selected (elementary_abelian_of_le prime elementary member.1))
     (member.1.trans normal_normalized) (member.1.trans other_normalized) normalizes other_coprime
   rw [← factorization,
     signalizer_compatible_fixed_intersection prime rank actor parent values central parent_compatible
@@ -127,7 +127,7 @@ theorem signalizer_model_center_factorization
   have other_normalized := normalizer_inf_of_le actor localCompletion model properties.2.2.2.2.1.1
     model_compatible.1.1
   have model_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
-    ((pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans large) values conditions.coprime
+    ((pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans large) values conditions.coprime
     model model_compatible.1.1 model_compatible.1.2
   exact signalizer_normal_product_value_intersection prime rank prime_prime actor model core
     (localCompletion ⊓ model) elementary values conditions.central model_compatible.1 core_normalized

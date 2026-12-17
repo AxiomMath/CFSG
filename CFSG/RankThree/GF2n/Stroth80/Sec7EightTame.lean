@@ -40,7 +40,7 @@ theorem step76EightTameConj_of_point (hP : Step76EightTamePointStatement)
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   obtain ⟨r₁, hr₁R, hr₁le⟩ := hP G M Q Z B hc n t hs hno h4 Z0 hZ0 g hg hΓ htame
   have hr₁M : r₁ ∈ M := hc.Rt_le_M t hr₁R
-  have hZVle : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZVle : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hr₁le' : conjSubgroup r₁ B ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
     le_trans le_sup_left hr₁le
   have hm₁M : g⁻¹ * r₁ ∈ M := M.mul_mem (M.inv_mem hg) hr₁M
@@ -52,7 +52,7 @@ theorem step76EightTameConj_of_point (hP : Step76EightTamePointStatement)
   obtain ⟨r₂, hr₂R, hE₁⟩ := h56 G M Q Z B hc n t hs
     (not_omegaMinus_two_of_cases (Or.inr (Or.inr h4))) (g⁻¹ * r₁) hm₁M hle
   have hr₂M : r₂ ∈ M := hc.Rt_le_M t hr₂R
-  have hZg : conjSubgroup g Z = Z := conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hg)
+  have hZg : conjSubgroup g Z = Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hg)
   have hsup : ∀ (A C : Subgroup G), conjSubgroup g (A ⊔ C) = conjSubgroup g A ⊔ conjSubgroup g C :=
     fun A C => by
       unfold conjSubgroup

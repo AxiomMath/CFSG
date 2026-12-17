@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreFreeTwoLayer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,37 +11,11 @@ open CFSG CFSG.LocalCores Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem map_conjugate {G' : Type*} [Group G'] (f : H →* G') (L : Subgroup H) (g : H) :
-    (conjugate L g).map f = conjugate (L.map f) (f g) := by
-  ext y
-  constructor
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := mem_map.mp hy
-    rw [mem_conjugate_iff] at hx ⊢
-    rw [← map_inv, ← map_mul, ← map_mul]
-    exact mem_map_of_mem f hx
-  · intro hy
-    rw [mem_conjugate_iff] at hy
-    obtain ⟨x, hx, hxy⟩ := mem_map.mp hy
-    refine ⟨g⁻¹ * x * g, conj_mem_conjugate hx g, ?_⟩
-    rw [map_mul, map_mul, map_inv, hxy]
-    group
-
 theorem conjugate_eq_of_mem_normalizer {K : Subgroup H} {g : H}
     (hg : g ∈ normalizer (K : Set H)) : conjugate K g = K := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   exact ((mem_normalizer_iff.mp hg) x).symm
-
-theorem centralizer_zpowers_eq (g : H) :
-    centralizer ((zpowers g : Subgroup H) : Set H) = centralizer ({g} : Set H) := by
-  refine le_antisymm (centralizer_le (Set.singleton_subset_iff.mpr (mem_zpowers g))) ?_
-  intro x hx
-  rw [mem_centralizer_iff]
-  intro h hh
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
-  have hc : Commute g x := (mem_centralizer_singleton_iff.mp hx).symm
-  exact (hc.zpow_left k).eq
 
 theorem isPComponent_conjugate {p : ℕ} {L : Subgroup H} (hL : IsPComponent p L) (g : H) :
     IsPComponent p (conjugate L g) := by
@@ -78,7 +53,7 @@ theorem exists_mem_centralizer_of_inv_mul_conj_mem {R : Subgroup H} [R.Normal]
         invFun := fun r => ⟨x * r.1, by simp⟩
         left_inv := fun y => Subtype.ext (by simp)
         right_inv := fun r => Subtype.ext (by simp) }
-  have hmod := InvolutionFixedPoints.fixed_card_mod_two σ hσ
+  have hmod := fixed_card_mod_two σ hσ
   rw [hcard, Nat.odd_iff.mp hR] at hmod
   have hne : Nat.card {y : {y : H // x⁻¹ * y ∈ R} // σ y = y} ≠ 0 := by omega
   obtain ⟨⟨⟨c, hc⟩, hfix⟩⟩ := (Nat.card_ne_zero.mp hne).1
@@ -136,20 +111,6 @@ theorem map_normal_centralizer {R : Subgroup H} [R.Normal] (hR : Odd (Nat.card R
     simp only [map_mul, map_inv, hdy]
     group
 
-omit [Finite H] in
-theorem orderOf_mk_eq_two {R : Subgroup H} [R.Normal] (hR : Odd (Nat.card R)) {t : H}
-    (ht : orderOf t = 2) : orderOf (QuotientGroup.mk' R t) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htR : t ∉ R := fun h => by
-    have hdvd := R.orderOf_dvd_natCard h
-    rw [ht] at hdvd
-    exact (Nat.not_even_iff_odd.mpr hR) (even_iff_two_dvd.mpr hdvd)
-  apply orderOf_eq_prime
-  · rw [← map_pow, ← ht, pow_orderOf_eq_one, map_one]
-  · intro h
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    exact htR h
-
 theorem pComponent_eq_of_map_eq {p : ℕ} [Fact p.Prime] {L M : Subgroup H}
     (hL : IsPComponent p L) (hM : IsPComponent p M)
     (h : L.map (QuotientGroup.mk' (pPrimeCore p H)) = M.map (QuotientGroup.mk' (pPrimeCore p H))) :
@@ -162,9 +123,9 @@ theorem mem_normalizer_of_map {p : ℕ} [Fact p.Prime] {L : Subgroup H} (hL : Is
     d ∈ normalizer (L : Set H) := by
   apply mem_normalizer_iff_map_conj_eq.mpr
   change L.map (MulAut.conj d).toMonoidHom = L
-  rw [map_conj_eq_conjugate]
+  rw [StandardSubgroupAPI.map_conj_eq_conjugate_inv]
   apply pComponent_eq_of_map_eq (isPComponent_conjugate hL d⁻¹) hL
-  rw [map_conjugate, map_inv]
+  rw [Quasithin.H13.NQRigid.map_conjugate_hom, map_inv]
   exact conjugate_eq_of_mem_normalizer (inv_mem hd)
 
 theorem pPrimeCore_le_normalizer {p : ℕ} [Fact p.Prime] {L : Subgroup H}

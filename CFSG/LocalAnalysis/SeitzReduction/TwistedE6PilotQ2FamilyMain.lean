@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -397,15 +398,15 @@ theorem twistedE6TwoFieldFamilyInput_holds : TwistedE6TwoFieldFamilyInput := by
       change s J (memIncl J.1 x) ∈ _
       generalize amalgamPlacement J.1 = N at hmem
       cases N with
-      | high => exact mem_sup_left (mem_sup_left hmem)
+      | high => exact Subgroup.mem_sup_left (Subgroup.mem_sup_left hmem)
       | six =>
         have hmem' : s J (memIncl J.1 x) ∈ c₂.E := hmem
         rw [hc₂E] at hmem'
-        exact mem_sup_left (mem_sup_right hmem')
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hmem')
       | three =>
         have hmem' : s J (memIncl J.1 x) ∈ c₃.E := hmem
         rw [hc₃E] at hmem'
-        exact mem_sup_right hmem'
+        exact Subgroup.mem_sup_right hmem'
     · exact sup_le (sup_le hEX hE2) hE3
   have hNX : t ∈ normalizer ((highCover h2 hX.Φ hX.ker_le).E : Set G) := by
     rw [highCover_E, hX.range_eq]
@@ -421,7 +422,7 @@ theorem twistedE6TwoFieldFamilyInput_holds : TwistedE6TwoFieldFamilyInput := by
       (mem_normalizer_modelToG_of_mem_centralizer e htC _)
   have htN : t ∈ normalizer (G₀ : Set G) := by
     rw [hG₀eq]
-    exact mem_normalizer_sup_2E6 (mem_normalizer_sup_2E6 hNX hN2) hN3
+    exact mem_normalizer_sup' (mem_normalizer_sup' hNX hN2) hN3
   refine ⟨φ, hφ, hnt, ?_, htN⟩
   rw [← hX.range_eq]
   exact hEX

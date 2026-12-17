@@ -65,10 +65,6 @@ theorem c8k_frattini_lift {H : Subgroup G} {d : ↥H} (hd : orderOf d = 3) {g : 
   simpa using hng
 
 omit [Finite G] in
-private theorem c8k_opp_le (Y : Subgroup G) : Opp 3 Y ≤ Y :=
-  (Subgroup.closure_le Y).mpr fun _ hz => hz.1
-
-omit [Finite G] in
 private theorem c8k_opp_conj_mem {Y : Subgroup G} {y : G} (hy : y ∈ Y) {x : G}
     (hx : x ∈ Opp 3 Y) : y * x * y⁻¹ ∈ Opp 3 Y := by
   unfold Opp CFSG.RankThree.PartOne.pElementSubgroup at hx ⊢

@@ -74,24 +74,6 @@ theorem u3_hyp3_forall {P : HypIndex 1 1 → Prop} (h1 : P (.inl 0)) (h2 : P (.i
   · rw [Subsingleton.elim i 0]; exact h2
   · rw [Subsingleton.elim i 0]; exact h3
 
-omit [Field K] in
-theorem u3_hyp3_matrix_ext {M N : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
-    (hee : M (.inl 0) (.inl 0) = N (.inl 0) (.inl 0))
-    (hew : M (.inl 0) (.inr (.inl 0)) = N (.inl 0) (.inr (.inl 0)))
-    (hef : M (.inl 0) (.inr (.inr 0)) = N (.inl 0) (.inr (.inr 0)))
-    (hwe : M (.inr (.inl 0)) (.inl 0) = N (.inr (.inl 0)) (.inl 0))
-    (hww : M (.inr (.inl 0)) (.inr (.inl 0)) = N (.inr (.inl 0)) (.inr (.inl 0)))
-    (hwf : M (.inr (.inl 0)) (.inr (.inr 0)) = N (.inr (.inl 0)) (.inr (.inr 0)))
-    (hfe : M (.inr (.inr 0)) (.inl 0) = N (.inr (.inr 0)) (.inl 0))
-    (hfw : M (.inr (.inr 0)) (.inr (.inl 0)) = N (.inr (.inr 0)) (.inr (.inl 0)))
-    (hff : M (.inr (.inr 0)) (.inr (.inr 0)) = N (.inr (.inr 0)) (.inr (.inr 0))) : M = N := by
-  ext i j
-  revert j
-  refine u3_hyp3_forall (P := fun i => ∀ j, M i j = N i j) ?_ ?_ ?_ i
-  · exact u3_hyp3_forall hee hew hef
-  · exact u3_hyp3_forall hwe hww hwf
-  · exact u3_hyp3_forall hfe hfw hff
-
 theorem u3_blockTriangular_of_hyp3 {A : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
     (hwe : A (.inr (.inl 0)) (.inl 0) = 0) (hfe : A (.inr (.inr 0)) (.inl 0) = 0)
     (hfw : A (.inr (.inr 0)) (.inr (.inl 0)) = 0) : A.BlockTriangular fullPos := by
@@ -102,7 +84,7 @@ theorem u3_blockTriangular_of_hyp3 {A : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
 
 theorem uMat_zero_comm (β α' β' : K) :
     u3Mat h 0 β * u3Mat h α' β' = u3Mat h α' β' * u3Mat h 0 β := by
-  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  refine IVK.Proofs2.Lemma41dU3.matrix_ext_hyp ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
@@ -115,7 +97,7 @@ theorem uMat_zero_comm (β α' β' : K) :
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
 
 theorem uMat_map (σ : K ≃+* K) (α β : K) : (u3Mat h α β).map σ = u3Mat h (σ α) (σ β) := by
-  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+  refine IVK.Proofs2.Lemma41dU3.matrix_ext_hyp ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
   · simp [map_bar_comm h σ α]
 
 theorem exists_uMat_of_mem (g : hypSU h 1 1) (hg : g ∈ hypUnitriangular h 1 1) :
@@ -266,7 +248,7 @@ theorem u3_fullUnitriangular_pow_prime [Fact p.Prime] [CharP K p] (hp : p ≠ 2)
     with hM
   set N : Matrix (HypIndex 1 1) (HypIndex 1 1) K := M - 1 with hN
   have hN3 : N ^ 3 = 0 := by
-    refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+    refine IVK.Proofs2.Lemma41dU3.matrix_ext_hyp ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
     · simp [hN, pow_succ, Matrix.mul_apply, Fintype.sum_sum_type, hwe, hfe, hfw, hee, hww, hff]
   have hp3 : 3 ≤ p := by
     have := (Fact.out : p.Prime).two_le
@@ -279,7 +261,7 @@ theorem u3_fullUnitriangular_pow_prime [Fact p.Prime] [CharP K p] (hp : p ≠ 2)
 
 
 theorem uMat_zero_zero : u3Mat h 0 0 = 1 := by
-  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp
+  refine IVK.Proofs2.Lemma41dU3.matrix_ext_hyp ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> simp
 
 end Coord
 

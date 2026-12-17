@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase11
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,14 +48,6 @@ theorem s16t_elev_card_autSub {Y : Subgroup T} {A : Subgroup (MulAut T)} (hA : A
     exact Subgroup.mem_bot.2 (hfaith a haA (mem_centSub.1 hac))
   rw [hbot, Subgroup.card_bot, mul_one] at h
   exact h
-
-omit [Finite T] in
-theorem s16t_elev_le_stabSub_commSub (A : Subgroup (MulAut T)) : A ≤ stabSub (commSub ⊤ A) := by
-  intro a ha
-  have hn : A.map (MulAut.conj a).toMonoidHom = A :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer ha)
-  apply s16n9b_mem_stabSub_of_map_eq
-  rw [← s15_Infra_commSub_top_map_conj A a, hn]
 
 theorem s16t_elev_eq_one_of_normalizes (hT : ∀ v : T, v ^ 2 = 1) {M A : Subgroup (MulAut T)}
     {g : MulAut T} (h : S16n9bTwo M A g) (hrk : rk ↥(commSub ⊤ A) = 3) (hA7 : Nat.card A = 7)
@@ -161,7 +154,7 @@ theorem s16t_elev_card_le_two (hT : ∀ v : T, v ^ 2 = 1) {M A : Subgroup (MulAu
     have e2 := s16t_elev_map_conj_eq_of_ne_one hT h hrk hA7 (hBM y.2) (hB2.2 _ y.2) hy1
     have hA : A.map (MulAut.conj ((y : MulAut T)⁻¹ * x)).toMonoidHom = A := by
       rw [← s16n9b_map_conj_map_conj A x (y : MulAut T)⁻¹, e1, ← e2, s16n9b_map_conj_map_conj,
-        inv_mul_cancel, s16n9b_map_conj_one]
+        inv_mul_cancel, map_conj_one_mulAut]
     have hmem : (y : MulAut T)⁻¹ * x ∈ B := B.mul_mem (B.inv_mem y.2) x.2
     have h1 := s16t_elev_eq_one_of_normalizes hT h hrk hA7 (hBM hmem) (hB2.2 _ hmem) hA
     exact Subtype.ext (inv_mul_eq_one.1 h1).symm

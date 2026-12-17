@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46F
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ theorem l34Lemma43EndStep_of_kSylow_holtSimple
     · exfalso
       have hN := (hKS G a x J S A hset hcent hZ hrun h3 W hW hWodd hWB hNJ K hKM hKc hKL
         (Or.inr ⟨hKa, hJKK⟩)).1
-      exact hKa (Single.conjugate_eq_of_mem_normalizer (hN haM))
+      exact hKa (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hN haM))
   obtain ⟨hKN, hSM⟩ := hKS G a x J S A hset hcent hZ hrun h3 W hW hWodd hWB hNJ K hKM hKc hKL
     (Or.inl hsup)
   obtain ⟨T, hTS⟩ := hSyl G a x J S A hset hcent hrun h3 W hW hWodd hWB hNJ K hKM hKc hsup hKN
@@ -86,7 +88,7 @@ theorem l34Lemma43EndStep_of_kSylow_holtSimple
       exact fun s hs => mem_centralizer_singleton_iff.mpr (hcent s hs)⟩
   rcases hHS G hnab M hMtop a ha2 hTa hfix with ⟨M', hM'⟩ | ⟨n, -, ⟨e⟩⟩
   · obtain ⟨-, ⟨hAe, hA8⟩, -⟩ := hrun
-    obtain ⟨V, hVA, hV4⟩ := exists_le_card_four hAe.isPGroup (by omega)
+    obtain ⟨V, hVA, hV4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four hAe.isPGroup (by omega)
     have hJ1 : J ≠ ⊥ := by
       intro hJb
       have hd : Nat.card (↥J ⧸ Open.fusionZStar ↥J) ∣ Nat.card ↥J :=
@@ -141,7 +143,7 @@ theorem l34Lemma46EndStep_of_frattini46
       obtain ⟨z, hzZ, hz⟩ := exists_sq_ne_one_of_exponent_eq_four hexp
       apply hz
       have hbot := eq_bot_of_le_two_group_of_le_odd (isPGroup_of_isSylowTwoIn hS)
-        (odd_card_map_pPrimeCore J)
+        (UnbalancedGS.odd_card_map_pPrimeCore_two J)
         (zpowers_le.mpr (mul_mem (mem_inf.mp hzZ).1 (mem_inf.mp hzZ).1))
         (zpowers_le.mpr (hsq z (mem_inf.mp hzZ).2))
       have h1 : z * z ∈ zpowers (z * z) := mem_zpowers _
@@ -166,7 +168,7 @@ theorem l34Lemma46EndStep_of_frattini46
     hF46 G a x J S A hset hcent hZ hrun h3 hexp hcyc W hW hWodd hWE hNJ K hKM hKc hKL hsup
   have hSM : IsSylowTwoIn S M := isSylowTwoIn_of_le_oddIn_sup hS hNJ hMO
   have hJ1 : ((oddIn M ⊔ J).subgroupOf M).Normal := normal_oddIn_sup_of_le hJM hNJ hMO
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
@@ -174,7 +176,7 @@ theorem l34Lemma46EndStep_of_frattini46
   have hZP : P ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [hPdef, inf_assoc, inf_eq_right.mpr hZJ]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
-  have hxP : x ∈ normalizer (P : Set G) := inf_mem_normalizer (le_normalizer hxS) (hSN hxS)
+  have hxP : x ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hSN hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J P x hJper hL34 hxU hP hxP
   have hR : IsEightGroup (P ⊓ centralizer ({x} : Set G)) := ⟨hel (by rwa [hZP]), h8⟩
   obtain ⟨C, -, hCe, -, hRC, -, hNC⟩ := hCF G J P x hJper hL34 hP hxU hxP (by rwa [hZP])

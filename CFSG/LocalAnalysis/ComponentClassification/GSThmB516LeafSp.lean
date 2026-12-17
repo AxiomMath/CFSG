@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafOddJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafSp4C
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpHigh
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -124,26 +126,26 @@ theorem leafAt_psp4
     omega
   have hJX : J ≤ fixOf (MulAut.conj t) := by
     change J ≤ fixedSubgroup (MulAut.conj t)
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJC
   have hJX' : IsPComponent 2 (J.subgroupOf (fixOf (MulAut.conj t))) := by
     change IsPComponent 2 (J.subgroupOf (fixedSubgroup (MulAut.conj t)))
-    rw [fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hJ
   obtain ⟨hJ0X, hJ0⟩ := isPComponent_map_fixOf (hcβ _) hJX hJX'
   obtain ⟨hα2, hα1⟩ := hτ _ hc2 hc1
   let eJ : J ≃* J.map e.toMonoidHom := J.equivMapOfInjective e.toMonoidHom e.injective
   have hJq : Blueprint.LieModel (↥(J.map e.toMonoidHom) ⧸ pPrimeCore 2 ↥(J.map e.toMonoidHom))
       .PSL 2 r (2 * f) :=
-    OddQuot.lieModel_of_equiv (CatalogueBAlternating.primeCoreQuotientEquiv 2 eJ) hJm
+    Blueprint.LieModel.of_mulEquiv (CatalogueBAlternating.primeCoreQuotientEquiv 2 eJ) hJm
   have hJcard : pPrimeCore 2 ↥(J.map e.toMonoidHom) = ⊥ →
       Nat.card (J.map e.toMonoidHom) * 2 = r ^ (2 * f) * ((r ^ (2 * f)) ^ 2 - 1) := by
     intro hO
-    rw [← card_psl2_mul_two hp hp2 hJq,
+    rw [← CF23I.Sp4.card_mul_two_of_lieModel hp hp2 hJq,
       (pPrimeCore 2 ↥(J.map e.toMonoidHom)).card_eq_card_quotient_mul_card_subgroup, hO,
       Subgroup.card_bot, mul_one]
   have hJnt : Nontrivial (↥(J.map e.toMonoidHom) ⧸ pPrimeCore 2 ↥(J.map e.toMonoidHom)) :=
-    (Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) hJq).toNontrivial
+    (CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJq).toNontrivial
   have he₀2f : e₀ = 2 * f := by
     rcases psp4_fixed_cases hp hp2 he₀ hF (by omega) hα2 hα1 hJ0X hJ0 with
       ⟨hO, hc⟩ | ⟨hsimp, hc⟩ | ⟨hsimp, hc⟩ | ⟨hsimp, k, hk, hc⟩

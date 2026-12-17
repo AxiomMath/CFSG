@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item134Dichotomy
 public import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionLifting
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -149,7 +150,7 @@ private theorem ker_eq_bot_of_isQuasisimple {Y T : Type} [Group Y] [Finite Y]
     exact h3 hpdvd
   have hcard : Nat.card (Y ⧸ π.ker) = 1080 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv,
-      CFSG.RankThree.PartTwo.Sec13.card_eq_of_isTripleCover_six hT]
+      Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hT]
   rw [hcard]
   exact not_sq_dvd_1080 hp hp2 hp3
 
@@ -240,7 +241,7 @@ private theorem pCore_three_le_center {Y T : Type} [Group Y] [Finite Y] [Group.I
       Nat.card_congr (Equiv.ofBijective _ hbij)
     rwa [heq]
   have : IsCyclic ↥(CFSG.pCore 3 Y) := isCyclic_of_card_dvd_prime hcarddvd
-  exact CFSG.RankThree.PartTwo.KFacts.K412.le_center_of_isCyclic
+  exact le_center_of_isCyclic
     (Group.IsPerfect.commutator_eq_top (G := Y))
 
 private theorem exists_critical_of_not_isQuasisimple {Y T : Type} [Group Y] [Finite Y]
@@ -306,7 +307,7 @@ private theorem false_of_pRank_le_two {Y T : Type} [Group Y]
   have h1 := (class_two_small_rank_order_bounds hDp hexp hD.commutator_le_center).1 hrank
   have hfc := frattini_eq_commutator hDp hexp
   have h2 : CFSG.pRank p (D ⧸ frattini D) ≤ 2 := by
-    rw [pRank_congr_mulEquiv hp.out.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.out.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
     exact h1
   have hdim2 : Module.finrank (ZMod p) V ≤ 2 := by
     rw [← hdim]
@@ -427,7 +428,7 @@ theorem aschbacherSolvableCore_eq_pCore_two {X : Type} [Group X]
     refine ker_le_pCore_two_of_pRank_le_two hT π hπ hK h3 fun p hp hp3 => ?_
     have h1 := CFSG.RankThree.PartOne.OddCore37.pRank_le_localRank_of_le_normalizer hp hO2
       pCore_isPGroup (D := ⊤) (Subgroup.normalizer_eq_top (CFSG.pCore 2 X)).ge
-    rw [pRank_congr_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
     have h2 := hX.localRank_lt p hp hp3
     omega
   exact le_antisymm hθ2 (hθO 2 Nat.prime_two (by norm_num))

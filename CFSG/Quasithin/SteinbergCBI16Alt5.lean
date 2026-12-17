@@ -54,7 +54,7 @@ theorem rels5_perm : ∀ r ∈ rels5, wordEval (fun i => (gens5 i : Perm (Fin 5)
   decide +kernel
 
 theorem rels5_eq : ∀ r ∈ rels5, wordEval gens5 r = 1 := fun r hr =>
-  Subtype.ext ((val_wordEval gens5 r).trans (rels5_perm r hr))
+  Subtype.ext ((JonesParshall.coe_wordEval_sub gens5 r).trans (rels5_perm r hr))
 
 theorem class5 : ∀ v₀ < 2 ^ 4, ∀ v₁ < 2 ^ 4, (∀ r ∈ rels5, foxCode cols5 [v₀, v₁] r = 0) →
     ∃ x < 2 ^ 4, ∃ ε < 2, v₀ = mApp (cols5.getD 0 []) x ^^^ x ^^^ ε * [0, 0].getD 0 0 ∧

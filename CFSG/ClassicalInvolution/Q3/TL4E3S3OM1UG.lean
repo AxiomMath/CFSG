@@ -15,8 +15,6 @@ open CFSG.ClassicalInvolution.Q3.TL4.E4C
 
 theorem v0_mem_K0 : v0P ∈ K0 := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem u1_mem_K1 : u1P ∈ K1 := Subgroup.subset_closure (Set.mem_insert _ _)
-
 theorem K0_mem_fixSet : K0 ∈ FixSet K0 d2P :=
   ⟨⟨1, P.one_mem, conjSub_one K0⟩, commute_d2_K0⟩
 

@@ -45,7 +45,7 @@ theorem genLoc4_psu4_of_classes {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) 
     (hExt : ∀ (F : Type) [Field F] [Finite F], GenLocU4Inner.Su4ExtStmt F p f)
     (hQuat : ∀ (F : Type) [Field F] [Finite F], GenLocU4Inner.Su4QuatStmt F p f)
     (hOut : ∀ (F : Type) [Field F] [Finite F], Su4OuterStmt F p f) : GenLoc4 J := by
-  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := GenLocU3.stated_PSU hJ
+  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := T4.T4OutCore.stated_PSU hJ
   exact GenLoc4.of_mulEquiv e₀.symm
     (genLoc4_projectiveSU4 hp hp2 hF (su4Gen_of_classes hp hp2 hF hq (hExt F) (hQuat F) (hOut F)))
 

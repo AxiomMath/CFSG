@@ -25,7 +25,7 @@ section RowThree
 
 
 theorem rowM3_holds : I301BRow .m3 := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hb0 : Nonempty (CFSG.Blueprint.NativeSporadic.Co1 ≃*
       (TauCeti.CFSGIndex.sporadic .Co1).Group) := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv
   obtain ⟨b⟩ := hb0
@@ -45,7 +45,7 @@ section RowFive
 
 
 theorem rowM5_of_leB5 (h : TwoRankLe 5 .B 2) : I301BRow .m5 := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hb0 : Nonempty (CFSG.Blueprint.NativeSporadic.Co1 ≃*
       (TauCeti.CFSGIndex.sporadic .Co1).Group) := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv

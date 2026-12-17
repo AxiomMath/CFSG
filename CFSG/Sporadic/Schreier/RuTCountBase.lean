@@ -14,6 +14,7 @@ public import CFSG.Sporadic.Schreier.RuCheckOrbLBInputs
 public meta import CFSG.Sporadic.Schreier.RuOrbLDefs
 public import CFSG.Sporadic.Schreier.RuCheckTreeInputs
 public import CFSG.Sporadic.Schreier.RuWitArrays
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public noncomputable section
 

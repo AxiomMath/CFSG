@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.HyperplaneFixedPoint
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,14 +36,6 @@ theorem commutatorElement_mul_right_of_le (hc : commutator D ≤ center D) (x y 
         x * y * x⁻¹ * y⁻¹ * (y * (x * y' * x⁻¹ * y'⁻¹)) * y⁻¹ := by group
     _ = x * y * x⁻¹ * y⁻¹ * (x * y' * x⁻¹ * y'⁻¹ * y) * y⁻¹ := by rw [h]
     _ = x * y * x⁻¹ * y⁻¹ * (x * y' * x⁻¹ * y'⁻¹) := by group
-
-theorem commutatorElement_eq_one_of_mem_center_right (x : D) {z : D} (hz : z ∈ center D) :
-    ⁅x, z⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hz x)
-
-theorem commutatorElement_eq_one_of_mem_center_left {z : D} (hz : z ∈ center D) (y : D) :
-    ⁅z, y⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hz y).symm
 
 @[expose] def quotientCenterAut : MulAut D →* MulAut (D ⧸ center D) where
   toFun φ := QuotientGroup.congr (center D) (center D) φ
@@ -87,7 +80,7 @@ variable (hc : commutator D ≤ center D)
 
 @[expose] def commRight (x : D) : D ⧸ center D →* center D :=
   QuotientGroup.lift (center D) (commRightHom hc x) fun _ hz =>
-    MonoidHom.mem_ker.mpr (Subtype.ext (commutatorElement_eq_one_of_mem_center_right x hz))
+    MonoidHom.mem_ker.mpr (Subtype.ext (ecp_comm_center_right x hz))
 
 open scoped IsMulCommutative in
 @[expose] def commPairing : D ⧸ center D →* D ⧸ center D →* center D :=

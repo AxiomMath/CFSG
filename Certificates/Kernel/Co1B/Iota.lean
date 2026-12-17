@@ -18,8 +18,6 @@ namespace CertificateChecks.KernelCo1B
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KD.Co1B CFSG.KLie.CT CertificateChecks.KernelCo1Cover
   CFSG.Sporadic.SmallF2.Native
 
-theorem andB_eq_and (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem aR_eq : CFSG.Sporadic.Co1Schreier.Native.aR = unpackR 24 R0 := by
   change rowsOfPayload 24 CFSG.Sporadic.Co1.Native.seedA = _
   rw [SeedA.eq]
@@ -65,14 +63,9 @@ theorem iotaRows_eq : CFSG.Sporadic.Co1Block.iotaRows = IRS.map (unpackR 24) := 
   rw [CFSG.Sporadic.Co1Block.iotaRows, hRows_eq.1, hRows_eq.2]
   exact congrArg Prod.fst h
 
-theorem getL_eq (x : Nat) : ∀ (l : List Nat) (i : Nat), getL x l i = l.getD i x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => getL_eq x l i
-
 theorem getD_map_lt {l : List Nat} {i : Nat} (hi : i < l.length) (d : Array Nat) (x : Nat) :
     (l.map (unpackR 24)).getD i d = unpackR 24 (getL x l i) := by
-  rw [getL_eq, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
+  rw [CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
     List.getD_eq_getElem _ _ hi]
 
 theorem IRS_len : IRS.length = 52 := rfl
@@ -101,17 +94,11 @@ theorem one_eq : unpackR 24 oneK = CFSG.Sporadic.Co1Schreier.Native.one := by
   have h : (unpackR 24 oneK == CFSG.Sporadic.Co1Schreier.Native.one) = true := by quickRfl
   exact eq_of_beq h
 
-theorem getD_map_u (x : Nat) : ∀ (l : List Nat) (i : Nat),
-    (l.map (unpackR 24)).getD i (unpackR 24 x) = unpackR 24 (getL x l i)
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => getD_map_u x l i
-
 theorem iotaRows_get (k : Nat) :
     CFSG.Sporadic.Co1Block.iotaRows.getD k CFSG.Sporadic.Co1Schreier.Native.one =
       unpackR 24 (getL oneK IRS k) := by
   rw [iotaRows_eq, ← one_eq]
-  exact getD_map_u oneK IRS k
+  exact CFSG.KC.Co1BSpin.getD_map_unpack oneK IRS k
 
 theorem iotaQ_eq (k : Nat) : CFSG.Sporadic.Co1Block.iotaQRows k = unpackR 24 (getL oneK IRS (36 + k)) :=
   iotaRows_get (36 + k)

@@ -2,33 +2,16 @@ module
 
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFBloom
 
 open CFSG.ComponentClassification
-
-theorem aut_eq_one_of_central_perfect {H : Type*} [Group H] [hperf : Group.IsPerfect H]
-    (α : MulAut H) (hα : ∀ h : H, h⁻¹ * α h ∈ Subgroup.center H) : α = 1 := by
-  let φ : H →* Subgroup.center H :=
-    { toFun := fun h => ⟨h⁻¹ * α h, hα h⟩
-      map_one' := by ext; simp
-      map_mul' := fun h k => by
-        ext
-        have hz : h⁻¹ * α h ∈ Subgroup.center H := hα h
-        have := Subgroup.mem_center_iff.mp hz (k⁻¹)
-        simp only [Subgroup.coe_mul, mul_inv_rev, map_mul]
-        calc k⁻¹ * h⁻¹ * (α h * α k) = k⁻¹ * (h⁻¹ * α h) * α k := by group
-          _ = (h⁻¹ * α h) * k⁻¹ * α k := by rw [this]
-          _ = h⁻¹ * α h * (k⁻¹ * α k) := by group }
-  have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker φ
-  ext h
-  have : φ h = 1 := (MonoidHom.mem_ker.mp (by rw [hker]; trivial))
-  have h2 : h⁻¹ * α h = 1 := congrArg Subtype.val this
-  exact (inv_mul_eq_one.mp h2).symm
 
 theorem not_dvd_336 {p : ℕ} (hp : p.Prime) (h : 11 ≤ p) : ¬ p ∣ 336 := by
   intro hd
@@ -127,7 +110,7 @@ theorem aut_eq_one_of_three_alt_six {H : Type*} [Group H] [Finite H] [Group.IsPe
       _ = b ^ p * x := by group
   have hcen : Subgroup.center (H ⧸ Subgroup.center H) = ⊥ := by
     have h1 := OuterAutomorphisms.center_map_equiv e
-    rw [CatalogueSchreierAlternating.DegreeSix.center_eq_bot] at h1
+    rw [center_alternatingGroup_six] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (f := e.toMonoidHom) e.injective).mp h1
   rw [hcen, Subgroup.mem_bot] at hbp
   have hb1 : b = 1 := by
@@ -142,7 +125,7 @@ theorem aut_eq_one_of_three_alt_six {H : Type*} [Group H] [Finite H] [Group.IsPe
       rw [h] at h2
       exact not_dvd_360 hpr hp h2
   have hᾱ1 : ᾱ = 1 := by rw [← hb, hb1, map_one]
-  refine aut_eq_one_of_central_perfect α fun h => ?_
+  refine PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central α fun h => ?_
   have h1 : ((α h : H) : H ⧸ Subgroup.center H) = (h : H ⧸ Subgroup.center H) := by
     rw [← hᾱ, hᾱ1]
     rfl

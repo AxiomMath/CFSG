@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2P71SylA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -72,7 +76,7 @@ theorem card_ZR_le (h : T6Ctx N u p) {m : ℕ} (hMod : T6Mod N p m) (hm : N.q₁
 
 theorem center_le_R₂ (h : T6Ctx N u p) (hR : RCard N p) {y : G} (hy : y ∈ R₂ N p ⊔ N.X₁)
     (hcen : ∀ x ∈ R₂ N p ⊔ N.X₁, x * y = y * x) : y ∈ R₂ N p := by
-  obtain ⟨r, hr, x₀, hx₀, rfl⟩ := t6_mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hy
+  obtain ⟨r, hr, x₀, hx₀, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hy
   have hx₀1 : x₀ = 1 := by
     refine X₁_faithful h hR hx₀ (fun s hs => ?_)
     have hys : r * x₀ * s = s * (r * x₀) :=
@@ -149,7 +153,7 @@ theorem no_cycle' (h : T6Ctx N u p) {m : ℕ} (hMod : T6Mod N p m) (hm : N.q₁ 
   have hX₂Z : N.X₂ ≤ Z := by
     intro w hw
     refine ⟨Subgroup.mem_sup_left (X₂_le_R₂ h hw), Subgroup.mem_centralizer_iff.2 fun s hs => ?_⟩
-    obtain ⟨r, hr, x₁, hx₁, rfl⟩ := t6_mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hs
+    obtain ⟨r, hr, x₁, hx₁, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (X₁_le_normalizer_R₂ h) hs
     have hwK₂ : w ∈ N.K₂ := by rw [h.sec5.loc.K₂_eq]; exact Subgroup.mem_sup_left hw
     have h1 : r * w = w * r := by
       have := R₂_cent h r hr w hw

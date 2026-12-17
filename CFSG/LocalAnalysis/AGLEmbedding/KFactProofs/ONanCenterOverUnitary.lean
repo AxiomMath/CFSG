@@ -19,7 +19,7 @@ theorem factorization_card_eq {p : ℕ} (hp : p.Prime) (φ : Y →* K) (hφ : Fu
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv]
   have hnd : ¬ p ∣ Nat.card φ.ker := (Nat.Prime.coprime_iff_not_dvd hp).mp hcop
-  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
 end Order
@@ -51,11 +51,11 @@ theorem eq_top_or_card_eq_psu {K' : Type} [Field K'] [Finite K'] (J : HermitianF
       · rw [← hT₁]
         exact ⟨x, hx1, rfl⟩
       · rw [← hT₁]
-        exact (UnitaryModel.mem_centralizer_map_iff e T₁ x).2 hx2
+        exact (ReeModel.mem_centralizer_map_iff e T₁ x).2 hx2
     · rintro ⟨hy1, hy2⟩
       rw [← hT₁] at hy1 hy2
       obtain ⟨x, hx1, rfl⟩ := hy1
-      exact ⟨x, ⟨hx1, (UnitaryModel.mem_centralizer_map_iff e T₁ x).1 hy2⟩, rfl⟩
+      exact ⟨x, ⟨hx1, (ReeModel.mem_centralizer_map_iff e T₁ x).1 hy2⟩, rfl⟩
   have hZY' : Z ≤ Y' := by
     rw [← hZmap]
     exact Subgroup.map_mono hZY

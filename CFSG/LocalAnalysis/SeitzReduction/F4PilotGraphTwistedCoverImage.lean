@@ -18,14 +18,6 @@ section Eichler
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem eichler_eq_eichler_neg_of_isotropic {u w : V} (hu : Q u = 0) (hw : Q w = 0)
-    (huw : polar Q u w = 0) : eichler Q u w = eichler Q w (-u) := by
-  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huw, eichler_apply hw hwu, hw, QuadraticMap.map_neg, hu,
-    polar_neg_right]
-  module
-
 end Eichler
 
 section Descent
@@ -150,7 +142,7 @@ theorem firstNode_mem_setD {j : Fin (Tag.rank .F4)} (hj : j ∈ AmalgamNeighbour
   have key : ∀ j ∈ AmalgamNeighbour.Y.nodes, ∃ k k' : Fin 4,
       firstNode j = jD k ∧ rhoPerm (firstNode j) = jD k' := by decide
   obtain ⟨k, k', h1, h2⟩ := key j hj
-  exact ⟨h1 ▸ d4_jD_mem_setD k, h2 ▸ d4_jD_mem_setD k'⟩
+  exact ⟨h1 ▸ C2E6Std.jD_mem_setD k, h2 ▸ C2E6Std.jD_mem_setD k'⟩
 
 variable {F : Type} [Field F] [Finite F]
 

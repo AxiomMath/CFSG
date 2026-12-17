@@ -14,13 +14,7 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 instance : CharP GF16 2 := CharTwo.of_one_ne_zero_of_two_eq_zero (by decide) (by decide)
 
-instance : CharP GF4 2 := CharTwo.of_one_ne_zero_of_two_eq_zero (by decide) (by decide)
-
 theorem card_GF16 : Nat.card GF16 = (2 ^ 2) ^ 2 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
-theorem card_GF4 : Nat.card GF4 = 2 ^ 2 := by
   rw [Nat.card_eq_fintype_card]
   rfl
 
@@ -75,20 +69,20 @@ theorem mem_Y_iff (g : GL (Fin 3) GF16) : g ∈ Y ↔ det3 (g : Mat3) = 1 ∧ Is
 theorem isGU3_mat (y : Y) : IsGU3 (mat y) := ((mem_Y_iff _).mp y.2).2
 
 @[expose] def t0GL : GL (Fin 3) GF16 :=
-  ⟨t0Mat, t0Mat * t0Mat, by rw [← Matrix.mul_assoc]; exact u34Facts.1.1, u34Facts.1.1⟩
+  ⟨t0Mat, t0Mat * t0Mat, by rw [← Matrix.mul_assoc]; exact Certificates.certificate8167.1.1, Certificates.certificate8167.1.1⟩
 
 @[expose] def t0 : Y := ⟨t0GL, by
   rw [mem_Y_iff]
-  exact ⟨u34Facts.1.2.2.2, u34Facts.1.2.2.1⟩⟩
+  exact ⟨Certificates.certificate8167.1.2.2.2, Certificates.certificate8167.1.2.2.1⟩⟩
 
 theorem mat_t0 : mat t0 = t0Mat := rfl
 
 theorem t0_pow_three : t0 ^ 3 = 1 := by
   apply mat_injective
   rw [pow_succ, pow_succ, pow_one, mat_mul, mat_mul, mat_t0, mat_one]
-  exact u34Facts.1.1
+  exact Certificates.certificate8167.1.1
 
-theorem t0_ne_one : t0 ≠ 1 := fun h => u34Facts.1.2.1 (by rw [← mat_t0, h, mat_one])
+theorem t0_ne_one : t0 ≠ 1 := fun h => Certificates.certificate8167.1.2.1 (by rw [← mat_t0, h, mat_one])
 
 theorem orderOf_t0 : orderOf t0 = 3 :=
   orderOf_eq_prime t0_pow_three t0_ne_one
@@ -119,7 +113,7 @@ theorem coe_blockGL (M : SL24) :
 
 theorem blockGL_mem (M : SL24) : blockGL M ∈ Y := by
   rw [mem_Y_iff, coe_blockGL]
-  exact ⟨(u34Facts.2.2.2.2.2 M).2, (u34Facts.2.2.2.2.2 M).1⟩
+  exact ⟨(Certificates.certificate8167.2.2.2.2.2 M).2, (Certificates.certificate8167.2.2.2.2.2 M).1⟩
 
 @[expose] def iota : SL24 →* Y where
   toFun M := ⟨blockGL M, blockGL_mem M⟩
@@ -152,7 +146,7 @@ theorem iota_injective : Function.Injective iota := by
 
 theorem card_SL24 : Nat.card SL24 = 60 := by
   rw [Nat.card_eq_fintype_card]
-  exact u34Facts.2.2.2.2.1.1
+  exact Certificates.certificate8167.2.2.2.2.1.1
 
 theorem card_K0 : Nat.card K0 = 60 := by
   rw [← Nat.card_congr K0Equiv.toEquiv, card_SL24]
@@ -197,17 +191,17 @@ theorem nonempty_equiv_SL24 {K : Type} [Group K] (hK : StatedClassicalModel K .P
   obtain ⟨-, F, _, _, hF, ⟨φ⟩⟩ := hK
   let _ : Fintype F := Fintype.ofFinite F
   have hcard : Fintype.card F = Fintype.card GF4 := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, card_GF4]
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, L34.card_F]
   exact ⟨φ.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 F).symm.trans
     ((CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 2)
       (FiniteField.ringEquivOfCardEq hcard)).trans pslEquivSL24))⟩
 
 theorem statedClassicalModel_SL24 : StatedClassicalModel SL24 .PSL 2 2 2 :=
-  ⟨⟨Nat.prime_two, by norm_num, by decide⟩, GF4, inferInstance, inferInstance, card_GF4,
+  ⟨⟨Nat.prime_two, by norm_num, by decide⟩, GF4, inferInstance, inferInstance, L34.card_F,
     ⟨pslEquivSL24.symm.trans (projectiveSpecialLinearGroupEquivStatedProj 2 GF4)⟩⟩
 
 theorem statedClassicalModel_K0 : StatedClassicalModel K0 .PSL 2 2 2 :=
-  CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv K0Equiv statedClassicalModel_SL24
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv K0Equiv statedClassicalModel_SL24
 
 theorem eq_top_of_orderOf {H : Subgroup SL24} {a b : SL24} (ha : a ∈ H) (hb : b ∈ H)
     (ha3 : orderOf a = 3) (hb2 : orderOf b = 2) (hab : orderOf (a * b) = 5) : H = ⊤ := by
@@ -250,7 +244,7 @@ theorem eq_top_of_orderOf {H : Subgroup SL24} {a b : SL24} (ha : a ∈ H) (hb : 
       obtain ⟨g, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
       exact Subgroup.sq_mem_of_index_two hidx g
     have hle := Set.ncard_le_ncard hsq (Set.toFinite _)
-    rw [Set.ncard_coe_finset, u34Facts.2.2.2.2.1.2, ← Nat.card_coe_set_eq] at hle
+    rw [Set.ncard_coe_finset, Certificates.certificate8167.2.2.2.2.1.2, ← Nat.card_coe_set_eq] at hle
     have hH : Nat.card (H : Set SL24) = Nat.card H := rfl
     omega
   · exact Subgroup.eq_top_of_card_eq H (by rw [h, card_SL24])
@@ -345,7 +339,7 @@ theorem sMat_of_inverts {s : Y} (hss : s * s = 1) (hst : s * t0 = t0 * t0 * s) :
   have hsq : mat s * mat s = 1 := by rw [← mat_mul, hss, mat_one]
   have hgu := isGU3_mat s
   rw [hmon] at hsq hgu
-  obtain ⟨hK0, ha, hs⟩ := u34Facts.2.1 _ _ _ hsq hgu
+  obtain ⟨hK0, ha, hs⟩ := Certificates.certificate8167.2.1 _ _ _ hsq hgu
   rw [← hmon] at hK0 hs
   exact ⟨_, ha, hs, mem_K0_of_inK0 s hK0⟩
 
@@ -361,7 +355,7 @@ theorem mem_K0_of_comm {a : GF16} (ha : a * a * a = 1) {x s : Y} (hs : mat s = s
   have h02 := sq_commMat_02 a (mat x 0 0) (mat x 0 1) (mat x 0 2) (mat x 1 0) (mat x 1 1)
   have h00 := sq_commMat_00 a (mat x 0 0) (mat x 0 1) (mat x 0 2) (mat x 1 0) (mat x 1 1)
   rw [hsq] at h11 h02 h00
-  have hK0 := u34Facts.2.2.1 a ha _ _ _ (by rw [← h11]; rfl) _ _ (by rw [← h02]; rfl)
+  have hK0 := Certificates.certificate8167.2.2.1 a ha _ _ _ (by rw [← h11]; rfl) _ _ (by rw [← h02]; rfl)
     (by rw [← h00]; rfl) hsq hne hgu
   rw [← hc] at hK0
   exact mem_K0_of_inK0 x hK0
@@ -377,7 +371,7 @@ theorem eq_K0_of_mem {K : Subgroup Y} (hK : StatedClassicalModel K .PSL 2 2 2) (
   have hτ3 : τ ^ 3 = 1 := by
     have : (⟨t0, ht⟩ : K) ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, t0_pow_three]; rfl)
     rw [hτ, ← map_pow, this, map_one]
-  obtain ⟨σ, hσσ, hσ1, hστ, ξ, hξξ, hξ1, hξσ, hτξ5, hτξ1⟩ := u34Facts.2.2.2.1 τ hτ1 hτ3
+  obtain ⟨σ, hσσ, hσ1, hστ, ξ, hξξ, hξ1, hξσ, hτξ5, hτξ1⟩ := Certificates.certificate8167.2.2.2.1 τ hτ1 hτ3
   let f : SL24 →* Y := K.subtype.comp e.symm.toMonoidHom
   have hf : Function.Injective f := Subtype.val_injective.comp e.symm.injective
   have hft : f τ = t0 := by
@@ -458,13 +452,13 @@ theorem existsUnique_Y (T : Subgroup Y) (hT : Nat.card T = 3) :
   let c := MulAut.conj g
   have hmodel : ∀ L : Subgroup Y, StatedClassicalModel L .PSL 2 2 2 →
       StatedClassicalModel (L.map c.toMonoidHom) .PSL 2 2 2 := fun L hL =>
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (L.equivMapOfInjective c.toMonoidHom c.injective) hL
   refine ⟨K0.map c.toMonoidHom, ⟨hmodel K0 statedClassicalModel_K0, Subgroup.map_mono
     ((Subgroup.zpowers_le).mpr t0_mem_K0)⟩, ?_⟩
   rintro K ⟨hK, hTK⟩
   have hK' : StatedClassicalModel (K.map c.symm.toMonoidHom) .PSL 2 2 2 :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (K.equivMapOfInjective c.symm.toMonoidHom c.symm.injective) hK
   have ht : t0 ∈ K.map c.symm.toMonoidHom := by
     refine ⟨c t0, hTK ⟨t0, Subgroup.mem_zpowers t0, rfl⟩, ?_⟩
@@ -498,7 +492,7 @@ theorem existsUnique_psl24_of_card_three {X : Type} [Group X]
   have hmodel : ∀ {A B : Type} [Group A] [Group B] (ψ : A ≃* B) (L : Subgroup A),
       StatedClassicalModel L .PSL 2 2 2 →
         StatedClassicalModel (L.map ψ.toMonoidHom) .PSL 2 2 2 := fun ψ L hL =>
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (L.equivMapOfInjective ψ.toMonoidHom ψ.injective) hL
   have hback : ∀ L : Subgroup X, (L.map φ.toMonoidHom).map φ.symm.toMonoidHom = L := by
     intro L
@@ -514,3 +508,14 @@ theorem existsUnique_psl24_of_card_three {X : Type} [Group X]
     rw [← this, hback]
 
 end CFSG.RankThree.PartTwo.KFacts.KS21.U34
+
+end
+
+namespace CFSG.Quasithin.F6.AutM12Recog.U34Rank
+open CFSG.LieType.BorelTits
+open CFSG.GH74.KGroups
+open CFSG.RankThree.PartTwo.KFacts.KS21.U34
+
+public theorem hσ16 : ∀ x, σ16 (σ16 x) = x := unitaryInvolution_involutive card_GF16
+
+end CFSG.Quasithin.F6.AutM12Recog.U34Rank

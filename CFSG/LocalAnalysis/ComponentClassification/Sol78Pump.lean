@@ -14,16 +14,6 @@ open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem map_pPrimeCore_le_of_isPComponent' {J Y : Subgroup X} (hJY : J ≤ Y)
-    (hJ : IsPComponent 2 (J.subgroupOf Y)) :
-    (pPrimeCore 2 J).map J.subtype ≤ (pPrimeCore 2 Y).map Y.subtype := by
-  have hsub : (J.subgroupOf Y).IsSubnormal := by
-    obtain ⟨_, _, h, _, _⟩ := hJ
-    exact h
-  rw [← pPrimeCore_map_subgroupOf 2 J Y hJY,
-    UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hsub]
-  exact map_mono inf_le_right
-
 theorem gsFixedLayer_normal (L : Subgroup X) (y : X) :
     ((gsFixedLayer L y).subgroupOf (L ⊓ centralizer ({y} : Set X))).Normal := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -104,7 +94,7 @@ theorem pump_setup (hS : SchreierFor Blueprint.Catalog)
   have hxy : x * y = y * x := (mem_centralizer_singleton_iff.mp (hLx hyL)).symm
   set Cx := centralizer ({x} : Set X) with hCx
   set Hb := centralizer ({y} : Set X) with hHb
-  have hLxL : conjugate L x = L := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hLx
+  have hLxL : conjugate L x = L := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLx
   have hKe : ∀ k ∈ L ⊔ conjugate L x, k⁻¹ * y⁻¹ * k * y ∈ (pPrimeCore 2 Cx).map Cx.subtype := by
     intro k hk
     rw [hLxL, sup_idem] at hk

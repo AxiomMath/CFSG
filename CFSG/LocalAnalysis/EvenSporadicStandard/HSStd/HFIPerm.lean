@@ -32,7 +32,7 @@ theorem exists_card_centralizer_involution {n : ℕ} {σ : Perm (Fin n)} (h2 : �
     rw [hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hle : 2 * m ≤ n := by
     rw [← hsum, Equiv.Perm.sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
+    calc σ.supportFinset.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
       _ = n := Fintype.card_fin n
   refine ⟨m, hm1, hle, ?_, ?_⟩
   · rw [Equiv.Perm.nat_card_centralizer, hsum, Fintype.card_fin]

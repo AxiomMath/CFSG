@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Pairs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,8 +71,6 @@ theorem cycleType_pairSwap_mul {i j : Fin 3} (hij : i ≠ j) :
     (pairSwap i * pairSwap j).cycleType = {2, 2} :=
   cycleType_swap_mul_swap_of_nodup (nodup_pairs i j hij)
 
-theorem apply_inv_self' {γ : Type*} (g : Perm γ) (x : γ) : g (g⁻¹ x) = x := g.apply_symm_apply x
-
 section ViaEmbedding
 
 variable {α β : Type*}
@@ -87,11 +86,11 @@ theorem exists_induced (ι : α ↪ β) (ν : Perm β)
   have hsurj : Function.Surjective μ := by
     intro b
     have h1 : ν (ν⁻¹ (ι b)) ∈ Set.range ι := by
-      rw [apply_inv_self']
+      rw [perm_apply_inv_self]
       exact ⟨b, rfl⟩
     obtain ⟨c, hc⟩ := (hν _).1 h1
     refine ⟨c, ι.injective ?_⟩
-    rw [hμ c, hc, apply_inv_self']
+    rw [hμ c, hc, perm_apply_inv_self]
   exact ⟨Equiv.ofBijective μ ⟨hinj, hsurj⟩, fun a => (hμ a).symm⟩
 
 theorem conj_viaEmbedding (ι : α ↪ β) (ν : Perm β)
@@ -103,7 +102,7 @@ theorem conj_viaEmbedding (ι : α ↪ β) (ν : Perm β)
   · obtain ⟨a, rfl⟩ := hy
     have h1 : ν⁻¹ (ι a) = ι (μ⁻¹ a) := by
       apply ν.injective
-      rw [apply_inv_self', hμ, apply_inv_self']
+      rw [perm_apply_inv_self, hμ, perm_apply_inv_self]
     have e1 : g.viaEmbedding ι (ν⁻¹ (ι a)) = ι (g (μ⁻¹ a)) := by
       rw [h1, Equiv.Perm.viaEmbedding_apply]
     have e2 : (μ * g * μ⁻¹).viaEmbedding ι (ι a) = ι (μ (g (μ⁻¹ a))) :=
@@ -113,9 +112,9 @@ theorem conj_viaEmbedding (ι : α ↪ β) (ν : Perm β)
       intro h
       apply hy
       have := (hν (ν⁻¹ y)).2 h
-      rwa [apply_inv_self'] at this
+      rwa [perm_apply_inv_self] at this
     rw [Perm.mul_apply, Perm.mul_apply, Equiv.Perm.viaEmbedding_apply_of_notMem g ι _ h1,
-      apply_inv_self', Equiv.Perm.viaEmbedding_apply_of_notMem _ ι y hy]
+      perm_apply_inv_self, Equiv.Perm.viaEmbedding_apply_of_notMem _ ι y hy]
 
 end ViaEmbedding
 
@@ -307,12 +306,12 @@ theorem exists_alt4_three {n : ℕ} {σ : Perm (Fin n)} (hσ2 : σ * σ = 1) (h3
       Nonempty (↥W₀ ≃* alternatingGroup (Fin 4)) ∧
       (∀ a ∈ W₀, a ≠ 1 → a * a = 1 → a.cycleType = {2, 2}) ∧ (∀ a ∈ W₀, a * σ = σ * a) ∧
       (∀ ν : Perm (Fin n), ν * σ = σ * ν → ∀ a ∈ W₀, ν * a * ν⁻¹ ∈ W₀) := by
-  have h2 : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support (by rw [pow_two]; exact hσ2)
-  have hcard : σ.support.card = 2 * 3 := by
-    have : σ.support.card / 2 = 3 := h3
+  have h2 : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset (by rw [pow_two]; exact hσ2)
+  have hcard : σ.supportFinset.card = 2 * 3 := by
+    have : σ.supportFinset.card / 2 = 3 := h3
     omega
   have hn : 2 * 3 ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simp only [Fintype.card_fin] at this
     omega
   obtain ⟨g, hg⟩ := exists_conj_stdInv (h := hn) hσ2 hcard

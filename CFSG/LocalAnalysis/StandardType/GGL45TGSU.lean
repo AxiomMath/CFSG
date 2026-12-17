@@ -86,12 +86,6 @@ private theorem smul_barT_inv {x : GL (Fin d) K} {μ : K}
         rw [Matrix.mul_assoc, hx]
     _ = (x : Matrix (Fin d) (Fin d) K) := by rw [h1, Matrix.one_mul]
 
-private theorem pair_ne (hn : 2 ≤ n) : (d, 2 ^ n) ≠ (3, 2) := by
-  intro he
-  have h2 : 2 ^ n = 2 := congrArg Prod.snd he
-  have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
-
 private theorem not_three_two (hn : 2 ≤ n) : ¬(d = 3 ∧ 2 ^ n = 2) := fun ⟨_, h2⟩ => by
   have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   omega

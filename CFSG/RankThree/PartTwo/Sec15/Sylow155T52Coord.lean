@@ -8,7 +8,6 @@ import CFSG.RankThree.PartTwo.Sec13.Item135CritProofTrans
 public import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
-import CFSG.Foundations
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.LangRootArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -22,9 +21,9 @@ import CFSG.RankThree.PartTwo.Sec8.Pairs
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-import Certificates.Certificate3029
-import Certificates.Certificate3086
-import Certificates.Certificate3139
+import Certificates.Data.CFSGNative.Mathieu.M22
+import Certificates.Data.CFSGNative.J2.Certificate
+import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 

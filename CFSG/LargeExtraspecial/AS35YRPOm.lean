@@ -79,18 +79,18 @@ theorem index_two_of_omega_YR (hS : S.SixHyp) (hst : S.Asc512Standing)
         2 ^ (n * (n - 1)) * (2 ^ n - ε) * ∏ i ∈ Finset.Icc 1 (n - 1), ((2 : ℤ) ^ (2 * i) - 1) := by
     rcases hL with hL | hL
     · obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, ⟨e⟩⟩ :=
-        CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+        ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
       have := Fintype.ofFinite K
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have hz := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadPlus (K := K) hn4
       rw [hK, pow_one] at hz
       refine ⟨hn4, 1, Or.inl rfl, ?_⟩
       rw [Nat.card_congr e.toEquiv]
       exact_mod_cast hz
     · obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ :=
-        CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+        ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
       have := Fintype.ofFinite K
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have hz := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadMinus (K := K)
         hn4 hirr
       rw [hK, pow_one] at hz
@@ -150,7 +150,7 @@ theorem asc512POmegaNatStmt : Asc512POmegaNatStmt := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp (S.isConj_of_mem_ESet ht.1)
   obtain ⟨F, hFℓ, hFt⟩ := Setting.exists_frame_YR hS ht htM
   have hrad := Setting.radHyp_YR hS hidx ht htM F hFℓ hFt
-  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := finite_linearEquiv_YR
+  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := O62.finite_linearEquiv
   refine hrad.false_of_omega S.q_nondegenerate hn4 S.finrank_Qt_eq_two_mul_width
     (Setting.card_PbarL_YR hS ht htM) ?_ ?_
   · intro v hvX w hwX hv hw p hp

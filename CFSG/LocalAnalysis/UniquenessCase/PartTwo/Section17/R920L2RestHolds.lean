@@ -40,7 +40,7 @@ theorem r920L2Rest_of_inputs (hK462 : UCK.K462)
           (by omega) hσ hD₃L hD₃ hD₃U).resolve_left hU
     exact hC L D₃ A n hL hL2 hodd hn5 hD₃L hD₃ hD₃U hAU hAL hAp hAdvd hY2
   · obtain ⟨m, rfl⟩ := hev
-    have hm2 : 2 ≤ m + m := uc22p20g_two_le_of_isL2 hL2
+    have hm2 : 2 ≤ m + m := UC22.two_le_of_isL2 hL2
     rcases Nat.lt_or_ge 1 m with hm1 | hm1
     · exfalso
       have hL2' : IsL2 (Bar2 L) (2 * m) := by rwa [two_mul]

@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympTypes
 public import CFSG.Quasithin.Vol2.Ch7Prop711Grp
 import all CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpFPSpCases
+import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -27,29 +29,6 @@ open CFSG.LieType.Steinberg (sl2Lower)
 open CFSG.StandardType.RankOneXfer (sl2UpperUniSub)
 open scoped Matrix
 
-theorem not_isSolvable_of_isComponentOf {X : Type} [Group X] {J H : Subgroup X}
-    (hJ : IsComponentOf J H) : ¬ Group.IsSolvable J := by
-  obtain ⟨-, -, hperf, hsimple⟩ := hJ
-  have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hsimple.toNontrivial
-  have : Nontrivial J :=
-    Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center J))
-  have : Group.IsPerfect J := Group.IsPerfect.mk hperf
-  exact Group.IsPerfect.not_isSolvable J
-
-theorem isSolvable_range {A B : Type*} [Group A] [Group B] (ι : A →* B)
-    [Group.IsSolvable A] : Group.IsSolvable ι.range :=
-  Group.isSolvable_of_surjective (f := ι.rangeRestrict) ι.rangeRestrict_surjective
-
-private theorem isPerfect_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [hB : Group.IsPerfect B] : Group.IsPerfect A := by
-  rw [Group.isPerfect_def] at hB ⊢
-  have h1 : (commutator B).map e.symm.toMonoidHom = commutator A := by
-    unfold commutator
-    rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective e.symm.toMonoidHom
-      e.symm.surjective]
-  rw [hB] at h1
-  rw [← h1, Subgroup.map_top_of_surjective e.symm.toMonoidHom e.symm.surjective]
-
 theorem injective_of_center {A B : Type*} [Group A] [Group B] (ι : A →* B)
     (hcent : ∀ y, ι y ∈ Subgroup.center B → y ∈ Subgroup.center A)
     (hZ : Subgroup.center A = ⊥) : Function.Injective ι := by
@@ -57,13 +36,6 @@ theorem injective_of_center {A B : Type*} [Group A] [Group B] (ι : A →* B)
   intro y hy
   rw [← hZ]
   exact hcent y (by rw [MonoidHom.mem_ker.mp hy]; exact Subgroup.one_mem _)
-
-private theorem J_mul_J {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [Matrix.one_apply, CharTwo.neg_eq]
 
 section Cert
 
@@ -77,7 +49,7 @@ theorem isEmpty_A6 {X : Type} [Group X] {n f : ℕ}
   refine ⟨fun ξ => ?_⟩
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hψ.trans (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n).le
+    exact hψ.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n).le
   let ξL : ↥(L'.map ψ) ≃* alternatingGroup (Fin 6) :=
     (L'.equivMapOfInjective ψ hinj).symm.trans ξ
   have hZA : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
@@ -125,8 +97,8 @@ theorem selfDual_one {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
   obtain ⟨r, ι, β₀, -, hlong, hcent, hrange, v, w, hvw, hX, hX'⟩ :=
     exists_blockModel_selfDual_PSp_explicit n f S hS he hadj hdeg hJe (isEmpty_A6 ψ hψ hnb hM)
   have hinj : Function.Injective ι :=
-    injective_of_center ι hcent (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot r)
-  have hns := not_isSolvable_of_isComponentOf hJe
+    injective_of_center ι hcent (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot r)
+  have hns := ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe
   have hq : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   let eL : (ggU .PSp r f).K ≃* ↥L' :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
@@ -175,7 +147,7 @@ theorem selfDual_one {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
     obtain rfl : r = 2 := by omega
     obtain ⟨-, -, hperf, -⟩ := hJe
     have : Group.IsPerfect L' := Group.IsPerfect.mk hperf
-    have : Group.IsPerfect (ggU .PSp 2 1).K := isPerfect_of_mulEquiv eL
+    have : Group.IsPerfect (ggU .PSp 2 1).K := Quasithin.LRed6.isPerfect_of_equiv eL
     exact CFSG.Quasithin.H13.Prop711.not_isPerfect_statedSp_two hq2 this
 
 theorem exists_PSL_two_of_PSU_two {X : Type} [Group X] {f' : ℕ} (hf' : 1 ≤ f')
@@ -307,8 +279,8 @@ theorem dualPair_one_false {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
     rw [Set.mem_singleton_iff] at ht ht'
     rw [ht, ht']
   obtain ⟨k, ι, -, -, -, hcent, hrange, -⟩ :=
-    exists_blockModel_dualPair_PSp_explicit n f {s} hSU hS he hpair hdeg hJe
-  have hns := not_isSolvable_of_isComponentOf hJe
+    ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux n f {s} hSU hS he hpair hdeg hJe
+  have hns := ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hJe
   have hrange' : (ψ.comp ι).range = L'.map ψ := by rw [MonoidHom.range_comp, hrange]
   have hker' : (ψ.comp ι).ker ≤ Subgroup.center (ggU .PSL (k + 1) f).K := fun y hy =>
     hcent y (hψ hy)
@@ -334,7 +306,7 @@ theorem dualPair_one_false {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
       have hsolA : Group.IsSolvable (ggU .PSL (0 + 1) f).K := by
         have : Subsingleton (ggU .PSL (0 + 1) f).K := hsub
         infer_instance
-      have : Group.IsSolvable ι.range := @isSolvable_range _ _ _ _ ι hsolA
+      have : Group.IsSolvable ι.range := @FeitThompson.isSolvable_range _ _ _ _ ι hsolA
       exact hns (hrange ▸ this)
     · have hadm : StatedLieAdmissible .PSL (k + 1) 2 f :=
         ⟨Nat.prime_two, hf, by omega, fun h => by have := (Prod.mk.inj h).2; omega,
@@ -344,7 +316,7 @@ theorem dualPair_one_false {X : Type} [Group X] {n f : ℕ} (hf : 1 ≤ f)
   subst hf1
   have hJ : IsUnit (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 1)).det :=
-    Matrix.isUnit_det_of_left_inverse J_mul_J
+    Matrix.isUnit_det_of_left_inverse jMat_mul_self
   exact hpair (formAdj_eq_self_of_blockDegree_lt_two_gf2 hJ
     (CFSG.Open.StatedAPI.mem_statedSp_iff.mp hs) he hdeg)
 

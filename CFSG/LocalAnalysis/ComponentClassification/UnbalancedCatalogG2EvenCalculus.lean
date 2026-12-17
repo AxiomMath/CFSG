@@ -36,6 +36,11 @@ public import Certificates.Certificate59
 public import Certificates.Certificate68
 public import Certificates.Certificate72
 public import Certificates.Certificate3951
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -62,10 +67,8 @@ variable {K : Type} [Field K] [CharP K 2]
 
 local notation "X" => pinnedX Tag.G2 K
 
-theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
-
 theorem pinnedX_mul_self (α : Fin Tag.G2.rank → ℤ) (x : K) : X α x * X α x = 1 := by
-  rw [← pinnedX_add, ← two_mul, two_eq_zero_K, zero_mul, pinnedX_zero]
+  rw [← pinnedX_add, ← two_mul, RankThree.GF2n.Smith81.seg_two, zero_mul, pinnedX_zero]
 
 theorem pinnedX_inv_eq (α : Fin Tag.G2.rank → ℤ) (x : K) : (X α x)⁻¹ = X α x :=
   inv_eq_of_mul_eq_one_right (pinnedX_mul_self α x)
@@ -82,11 +85,6 @@ theorem mul_eq_of_commutatorElement_eq {G : Type*} [Group G] {g h k : G} (hk : �
   rw [hg']
   group
   rw [hg, one_mul]
-
-theorem mul_eq_of_commutatorElement_eq' {G : Type*} [Group G] {g h k : G} (hk : ⁅g, h⁆ = k) :
-    g * h = k * h * g := by
-  rw [← hk, commutatorElement_def]
-  group
 
 theorem comm_a_r (x y : K) : ⁅X g2a x, X g2r y⁆ =
     X g2u (x * y) * X g2v (x * y ^ 2) * X g2b (x * y ^ 3) * X g2c (x ^ 2 * y ^ 3) :=
@@ -137,39 +135,35 @@ theorem commute_v_c (x y : K) : Commute (X g2v x) (X g2c y) :=
 theorem commute_b_c (x y : K) : Commute (X g2b x) (X g2c y) :=
   (g2_even_root_commutator_table x y).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
-theorem swap_of_commute {G : Type*} [Group G] {g h : G} (hc : Commute g h) (w : G) :
-    h * (g * w) = g * (h * w) := by
-  rw [← mul_assoc, ← mul_assoc, hc.eq]
-
 theorem swap_c_r (x y : K) (w : ModGL .G2 K) : X g2c x * (X g2r y * w) = X g2r y * (X g2c x * w) :=
-  swap_of_commute (commute_r_c y x) w
+  tail_of_commute (commute_r_c y x) w
 
 theorem swap_b_r (x y : K) (w : ModGL .G2 K) : X g2b x * (X g2r y * w) = X g2r y * (X g2b x * w) :=
-  swap_of_commute (commute_r_b y x) w
+  tail_of_commute (commute_r_b y x) w
 
 theorem swap_c_a (x y : K) (w : ModGL .G2 K) : X g2c x * (X g2a y * w) = X g2a y * (X g2c x * w) :=
-  swap_of_commute (commute_a_c y x) w
+  tail_of_commute (commute_a_c y x) w
 
 theorem swap_u_a (x y : K) (w : ModGL .G2 K) : X g2u x * (X g2a y * w) = X g2a y * (X g2u x * w) :=
-  swap_of_commute (commute_a_u y x) w
+  tail_of_commute (commute_a_u y x) w
 
 theorem swap_v_a (x y : K) (w : ModGL .G2 K) : X g2v x * (X g2a y * w) = X g2a y * (X g2v x * w) :=
-  swap_of_commute (commute_a_v y x) w
+  tail_of_commute (commute_a_v y x) w
 
 theorem swap_b_u (x y : K) (w : ModGL .G2 K) : X g2b x * (X g2u y * w) = X g2u y * (X g2b x * w) :=
-  swap_of_commute (commute_u_b y x) w
+  tail_of_commute (commute_u_b y x) w
 
 theorem swap_c_u (x y : K) (w : ModGL .G2 K) : X g2c x * (X g2u y * w) = X g2u y * (X g2c x * w) :=
-  swap_of_commute (commute_u_c y x) w
+  tail_of_commute (commute_u_c y x) w
 
 theorem swap_b_v (x y : K) (w : ModGL .G2 K) : X g2b x * (X g2v y * w) = X g2v y * (X g2b x * w) :=
-  swap_of_commute (commute_v_b y x) w
+  tail_of_commute (commute_v_b y x) w
 
 theorem swap_c_v (x y : K) (w : ModGL .G2 K) : X g2c x * (X g2v y * w) = X g2v y * (X g2c x * w) :=
-  swap_of_commute (commute_v_c y x) w
+  tail_of_commute (commute_v_c y x) w
 
 theorem swap_c_b (x y : K) (w : ModGL .G2 K) : X g2c x * (X g2b y * w) = X g2b y * (X g2c x * w) :=
-  swap_of_commute (commute_b_c y x) w
+  tail_of_commute (commute_b_c y x) w
 
 theorem swap_v_u (x y : K) (w : ModGL .G2 K) :
     X g2v x * (X g2u y * w) = X g2u y * (X g2v x * (X g2c (y * x) * w)) := by
@@ -221,7 +215,7 @@ macro "char2_ring" : tactic => `(tactic| first
 theorem swap_a_r (x y : K) (w : ModGL .G2 K) :
     X g2a x * (X g2r y * w) = X g2r y * (X g2a x * (X g2u (x * y) * (X g2v (x * y ^ 2) *
       (X g2b (x * y ^ 3) * (X g2c (x ^ 2 * y ^ 3) * w))))) := by
-  rw [← mul_assoc, mul_eq_of_commutatorElement_eq' (comm_a_r x y)]
+  rw [← mul_assoc, mul_eq_of_comm' (comm_a_r x y)]
   simp only [mul_assoc, swap_c_r, swap_b_r, swap_v_r, swap_u_r, swap_c_a, swap_b_a, swap_v_a,
     swap_u_a, swap_c_b, swap_c_v, swap_b_v, merge]
   repeat' first | apply tail_congr | rfl
@@ -411,8 +405,6 @@ theorem g2Pos_pos (i : Fin 6) : IsRoot .G2 (g2Pos i) ∧ 0 < height (g2Pos i) :=
   · exact ⟨isRoot_g2b, by decide⟩
   · exact ⟨isRoot_g2c, by decide⟩
 
-theorem g2_rootCertificate_length : Tag.G2.rootCertificate.roots.length = 12 := by decide
-
 @[expose] def g2RootList : List (Fin Tag.G2.rank → ℤ) :=
   [g2r, g2a, g2u, g2v, g2b, g2c, -g2r, -g2a, -g2u, -g2v, -g2b, -g2c]
 
@@ -420,7 +412,7 @@ theorem g2_root_cases {v : Fin Tag.G2.rank → ℤ} (hv : IsRoot .G2 v) :
     v = g2r ∨ v = g2a ∨ v = g2u ∨ v = g2v ∨ v = g2b ∨ v = g2c ∨ v = -g2r ∨ v = -g2a ∨
       v = -g2u ∨ v = -g2v ∨ v = -g2b ∨ v = -g2c := by
   obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check .G2)).1 hv
-  rw [g2_rootCertificate_length] at hk
+  rw [LieType.Steinberg.RankTwo.g2CommRoot_length] at hk
   have key : ∀ k < 12, ∃ w ∈ g2RootList,
       List.ofFn (Tag.G2.rootCertificate.root k) = List.ofFn w := by
     unfold g2RootList g2r g2a g2u g2v g2b g2c
@@ -481,14 +473,10 @@ theorem exists_g2N_of_mem_posUnipotent {g : ModGL .G2 K} (hg : g ∈ posUnipoten
 
 @[expose] def g2ir : Fin Tag.G2.rank := ⟨1, by decide⟩
 
-theorem eq_one_of_mul_self_eq_one_two {ε : K} (hε : ε * ε = 1) : ε = 1 := by
-  have h : (ε - 1) ^ 2 = 0 := by linear_combination hε + (1 - ε) * two_eq_zero_K (K := K)
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-
 theorem weylElt_conj (i : Fin Tag.G2.rank) {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α)
     (x : K) : weylElt .G2 K i 1 * X α x * (weylElt .G2 K i 1)⁻¹ = X (reflect .G2 i α) x := by
   obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hα
-  rw [h, eq_one_of_mul_self_eq_one_two hε, one_mul]
+  rw [h, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem reflect_a_r : reflect .G2 g2ia g2r = g2u := List.ofFn_injective (by decide +kernel)
 theorem reflect_a_u : reflect .G2 g2ia g2u = g2r := List.ofFn_injective (by decide +kernel)
@@ -518,7 +506,7 @@ theorem torus_r_v (t : Kˣ) (x : K) :
 
 theorem commute_a_nr (x y : K) : Commute (X g2a x) (X g2nr y) := by
   have hr : ((7, 8, 12, []) : PairRow) ∈ pairTable .G2 := by decide +kernel
-  refine commute_pinnedX_of_two_eq_zero two_eq_zero_K hr rfl
+  refine commute_pinnedX_of_two_eq_zero RankThree.GF2n.Smith81.seg_two hr rfl
     (simple .G2 g2ir * simple .G2 g2ia * simple .G2 g2ir * simple .G2 g2ia * simple .G2 g2ir)
     ?_ ?_ x y <;>
   · simp only [mul_smul, simple_smul]
@@ -532,3 +520,16 @@ theorem conj_nr_v (y x : K) :
 end Roots
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923.R2Aux.G2Part1
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+set_option linter.unusedSectionVars false
+
+public theorem height_le_five {γ : Fin Tag.G2.rank → ℤ} (hγ : IsRoot .G2 γ) : height γ ≤ 5 := by
+  rcases g2_root_cases hγ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    <;> decide
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923.R2Aux.G2Part1

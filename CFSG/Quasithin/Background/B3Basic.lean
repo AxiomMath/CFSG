@@ -137,7 +137,7 @@ theorem exists_mem_of_isEA_le {G : Type*} [Group G] [DecidableEq G] [Finite G] (
     obtain ⟨K', hK'S, hK'max⟩ :=
       Set.exists_max_image S (fun L => Nat.card L) (Set.toFinite S) hSne
     obtain ⟨hK'le, hK'ne⟩ := hK'S
-    obtain ⟨x, hxK, hxK'⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hK'le hK'ne)
+    obtain ⟨x, hxK, hxK'⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hK'le hK'ne)
     have hxx : x * x = 1 := hsq x hxK
     have hxc : ∀ k ∈ K', x * k = k * x := fun k hk => hcomm x hxK k (hK'le hk)
     let L := extSub K' x hxx hxc

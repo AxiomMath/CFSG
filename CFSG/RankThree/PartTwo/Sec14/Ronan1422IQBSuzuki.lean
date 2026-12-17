@@ -20,8 +20,8 @@ theorem suzukiModel_thetaQuot_of_not_three_dvd (hSz : KFacts.KPSz) {M K : Subgro
     (hM : SectionFourHyp M) (hK : K ∈ thetaComponentsIn M) (hK3 : ¬ 3 ∣ Nat.card K) :
     ∃ f : ℕ, CFSG.Blueprint.SuzukiModel (K ⧸ aschbacherSolvableCore 3 K) 2 f := by
   have hKM : K ≤ M := le_of_mem_thetaComponentsIn hK
-  have hKq := Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hK
-  have hZ := Sec15.Proof1423.center_thetaQuot_eq_bot hK3
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
+  have hZ := Sec6.BThreeCensus.center_quotient_theta_eq_bot hK3
   set Kb := K ⧸ aschbacherSolvableCore 3 K
   have hsimple : IsSimpleGroup Kb := by
     have := hKq.2.1
@@ -116,7 +116,7 @@ theorem mem_thetaQuotCentralizer_of_m22
     exact congrArg Subtype.val this
   have hFe : CFSG.Assembly.IsElemAbelian 3 F := CFSG.Open.IsElemAbelian.map hB'e ψ
   have hZ : Subgroup.center CFSG.Blueprint.NativeSporadic.M22 = ⊥ :=
-    CFSG.Sporadic.Schreier.m22_center_eq_bot'
+    Quasithin.H13.J4.center_M22
   have hθ3 : ¬ 3 ∣ Nat.card θ :=
     (solvable_prime_complement_core_characterization (H := ↥L') h3).2.2.1
   have hinj : ∀ x ∈ B', ψ x = 1 → x = 1 := by
@@ -160,7 +160,7 @@ theorem mem_thetaQuotCentralizer_of_m22
       rw [hσ, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have := hsB x (Subgroup.mem_subgroupOf.mp hx)
       calc s * (x : G) * s⁻¹ = (x : G) * s * s⁻¹ := by rw [this]
         _ = x := by group

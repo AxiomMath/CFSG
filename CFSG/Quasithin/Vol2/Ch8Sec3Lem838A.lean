@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3L0Cent
 public import CFSG.Quasithin.Background.HL3WrBlock
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8311
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_lift_of_not_dvd_card_ker {H K : Type*} [Group H] [Group K] [Finit
       rw [← Subgroup.card_mul_index ψ.ker, Subgroup.index_ker, hrange, hker']
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hP
     rw [hcardN, hk, Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ hp.out.ne_zero),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   · rintro _ ⟨s, hs, rfl⟩ h1
@@ -239,7 +240,7 @@ theorem exists_E9_ch83CR
       rintro q hq _ ⟨v, hv, rfl⟩
       set y := convI hV ⟨(q : G), hL0N q.2⟩ with hy
       have hyPB : congrHom e y ∈ PB := hQP hq
-      have h1 := hfixR' _ (apply_mem_fixV_of_mem_normalizer (PB_le_normalizer hyPB) (hfixR v hv))
+      have h1 := hfixR' _ (fixV_apply_mem_of_mem_normalizer (PB_le_normalizer hyPB) (hfixR v hv))
       have h2 : e.symm (congrHom e y (e v)) = y v := by
         change e.symm (e (y (e.symm (e v)))) = y v
         rw [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
@@ -294,9 +295,9 @@ theorem not_three_dvd_card_centralizer_ch83CR
   have hUV : ch83CR hV ≤ fsuV T I := by
     rintro _ ⟨v, -, rfl⟩
     exact v.val_mem
-  have hU2 : IsElemAbelian 2 (ch83CR hV) := B2F.isElemAbelian_mono hUV hV
+  have hU2 : IsElemAbelian 2 (ch83CR hV) := Fan86.Sigma3.elem_mono hUV hV
   have hloc : IsTwoLocal (Subgroup.normalizer (ch83CR hV : Set G)) :=
-    ⟨ch83CR hV, hU1, B2F.isPGroup_of_isElemAbelian hU2, rfl⟩
+    ⟨ch83CR hV, hU1, G92.isPGroup_two_of_elem hU2, rfl⟩
   have h := CFSG.Quasithin.not_dvd_card_centralizer_of_faithful
     (fun q hq hq2 => CFSG.Quasithin.pRank_le_two_of_isTwoLocal hyp.fsu.qtke hloc hq hq2)
     (by norm_num : (3 : ℕ) ≠ 2) hPN hP hPcard Subgroup.le_normalizer hU2 hPN hPC

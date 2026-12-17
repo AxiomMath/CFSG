@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Abel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -76,22 +77,20 @@ section Translate
 
 variable {g : Fin 5 → X}
 
-private theorem val_one : (1 : ZMod 2).val = 1 := by decide
-
-private theorem m_e0 : mono g ![1, 0, 0, 0, 0] = g 0 := by simp [mono, val_one]
-private theorem m_e1 : mono g ![0, 1, 0, 0, 0] = g 1 := by simp [mono, val_one]
-private theorem m_e2 : mono g ![0, 0, 1, 0, 0] = g 2 := by simp [mono, val_one]
-private theorem m_e3 : mono g ![0, 0, 0, 1, 0] = g 3 := by simp [mono, val_one]
-private theorem m_e4 : mono g ![0, 0, 0, 0, 1] = g 4 := by simp [mono, val_one]
-private theorem m_st : mono g ![1, 1, 0, 0, 0] = g 0 * g 1 := by simp [mono, val_one]
-private theorem m_a0 : mono g ![1, 0, 1, 0, 0] = g 0 * g 2 := by simp [mono, val_one]
-private theorem m_a1 : mono g ![1, 0, 0, 1, 0] = g 0 * g 3 := by simp [mono, val_one]
+private theorem m_e0 : mono g ![1, 0, 0, 0, 0] = g 0 := by simp [mono, val_one2]
+private theorem m_e1 : mono g ![0, 1, 0, 0, 0] = g 1 := by simp [mono, val_one2]
+private theorem m_e2 : mono g ![0, 0, 1, 0, 0] = g 2 := by simp [mono, val_one2]
+private theorem m_e3 : mono g ![0, 0, 0, 1, 0] = g 3 := by simp [mono, val_one2]
+private theorem m_e4 : mono g ![0, 0, 0, 0, 1] = g 4 := by simp [mono, val_one2]
+private theorem m_st : mono g ![1, 1, 0, 0, 0] = g 0 * g 1 := by simp [mono, val_one2]
+private theorem m_a0 : mono g ![1, 0, 1, 0, 0] = g 0 * g 2 := by simp [mono, val_one2]
+private theorem m_a1 : mono g ![1, 0, 0, 1, 0] = g 0 * g 3 := by simp [mono, val_one2]
 private theorem m_a2 : mono g ![1, 0, 1, 1, 0] = g 0 * (g 2 * g 3) := by
-  simp [mono, val_one, mul_assoc]
-private theorem m_a3 : mono g ![1, 0, 0, 0, 1] = g 0 * g 4 := by simp [mono, val_one]
+  simp [mono, val_one2, mul_assoc]
+private theorem m_a3 : mono g ![1, 0, 0, 0, 1] = g 0 * g 4 := by simp [mono, val_one2]
 private theorem m_b : mono g ![1, 0, 1, 1, 1] = g 0 * g 2 * g 3 * g 4 := by
-  simp [mono, val_one]
-private theorem m_d : mono g ![0, 0, 1, 1, 1] = g 2 * g 3 * g 4 := by simp [mono, val_one]
+  simp [mono, val_one2]
+private theorem m_d : mono g ![0, 0, 1, 1, 1] = g 2 * g 3 * g 4 := by simp [mono, val_one2]
 
 private theorem m_b' (hg : IsE5 g) :
     mono g ![1, 1, 1, 1, 1] = g 0 * g 2 * g 3 * g 4 * g 1 := by

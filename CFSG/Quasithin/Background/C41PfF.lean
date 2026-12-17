@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C41PfE
 public import CFSG.Quasithin.Background.SmithC27Perm
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNC
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -12,13 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open scoped commutatorElement Pointwise
 
 namespace C41Pf
-
-theorem isSolvable_of_card_eq_pow_mul_pow {Y : Type*} [Group Y] [Finite Y] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card Y = p ^ a * q ^ b) :
-    Group.IsSolvable Y := by
-  have := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem isSolvable_of_isMaxParabolic2_g2 (hG2 : CFSG.Quasithin.H13.Lem1211NNG2) {Y : Type}
     [Group Y] [Finite Y] {X P : Subgroup Y} (hX : IsG2Two ↥X) (hP : IsMaxParabolic2 X P) :
@@ -33,27 +29,11 @@ theorem isSolvable_of_isMaxParabolic2_g2 (hG2 : CFSG.Quasithin.H13.Lem1211NNG2) 
   obtain ⟨d₁, d₂, hd₁, hd₂, hd⟩ := Nat.dvd_mul.mp h1
   obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd₁
   obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd₂
-  exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hd.symm
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hd.symm
 
 variable {G : Type} [Group G] [Finite G]
 
 section Common
-
-omit [Finite G] in
-theorem autOn_le_autOn {X Y V : Subgroup G} (h : X ≤ Y) : autOn X V ≤ autOn Y V :=
-  Subgroup.map_mono fun _ hx => h hx
-
-omit [Finite G] in
-theorem perfect_autOn {X V : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V : Set G))
-    (hX : ⁅X, X⁆ = X) : ⁅autOn X V, autOn X V⁆ = autOn X V := by
-  unfold autOn
-  rw [← Subgroup.map_commutator, commutator_subgroupOf hXN hXN, hX]
-
-omit [Finite G] in
-theorem le_centralizer_of_autOn_eq_bot {X V : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (V : Set G)) (h : autOn X V = ⊥) :
-    X ≤ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.S153D.le_centralizer_of_autOn_eq_bot hXN h
 
 omit [Finite G] in
 theorem isSolvable_autOn {X V : Subgroup G} (hX : Group.IsSolvable ↥X) :
@@ -83,12 +63,12 @@ theorem false_of_isSolvable_autOn {R M K X : Subgroup G}
   have hBN : K ⊔ R ≤ Subgroup.normalizer (V : Set G) :=
     hBA.trans (normalizer_le_normalizer_omegaOneCenterOf A)
   have hXN : X ≤ Subgroup.normalizer (V : Set G) := (hXK.trans le_sup_left).trans hBN
-  have hAle : autOn X V ≤ autOn (M ⊓ K) V := autOn_le_autOn (le_inf hXM hXK)
+  have hAle : autOn X V ≤ autOn (M ⊓ K) V := SBc17.autOn_mono_left (le_inf hXM hXK)
   have hAsol : Group.IsSolvable ↥(autOn X V) :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAle)
       (Subgroup.inclusion_injective hAle)
-  have hA1 := eq_bot_of_perfect_of_isSolvable (perfect_autOn hXN hXp) hAsol
-  have hXC : X ≤ Subgroup.centralizer (V : Set G) := le_centralizer_of_autOn_eq_bot hXN hA1
+  have hA1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable (H13.Ch9.FFD.perfect_autOn hXN hXp) hAsol
+  have hXC : X ≤ Subgroup.centralizer (V : Set G) := C1Pack5.le_centralizer_of_autOn_eq_bot hXN hA1
   have hXAZ : X ≤ A ⊔ Z := (le_inf (hXK.trans le_sup_left) hXC).trans h1.2.1
   have hZK : Z ≤ K := Subgroup.map_subtype_le _
   have hKA : K ⊓ A ≤ pCoreOf 2 K := by
@@ -126,30 +106,11 @@ theorem false_of_isSolvable_autOn {R M K X : Subgroup G}
   have hXs : Group.IsSolvable ↥X := by
     have := ((pCoreOf_isPGroup 2 K).to_le hXO).isNilpotent
     infer_instance
-  exact hX (eq_bot_of_perfect_of_isSolvable hXp hXs)
+  exact hX (AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hXp hXs)
 
 end Common
 
 section Cases
-
-theorem isSolvable_of_isBorelIn {Y : Type} [Group Y] [Finite Y] {X B : Subgroup Y}
-    (h : IsBorelIn X B) : Group.IsSolvable ↥B := by
-  obtain ⟨S, hS, rfl⟩ := h
-  set S' := S.subgroupOf X with hS'
-  have hS'2 : IsPGroup 2 ↥S' := hS.2.1.comap_subtype
-  have hsol := isSolvable_normalizer_of_odd_index hS'2 hS.2.2
-  let f : ↥(X ⊓ Subgroup.normalizer (S : Set Y)) →* ↥(Subgroup.normalizer (S' : Set ↥X)) :=
-    { toFun := fun x => ⟨⟨x, x.2.1⟩, by
-        rw [Subgroup.mem_normalizer_iff]
-        intro h
-        show (h : Y) ∈ S ↔ ((x : Y) * h * (x : Y)⁻¹) ∈ S
-        exact Subgroup.mem_normalizer_iff.mp x.2.2 h⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  refine Group.isSolvable_of_isSolvable_injective (f := f) fun a b hab => ?_
-  apply Subtype.ext
-  have := congrArg (fun y : ↥(Subgroup.normalizer (S' : Set ↥X)) => ((y : ↥X) : Y)) hab
-  exact this
 
 theorem isSolvable_inf_of_relIndex {M K : Subgroup G} {i : ℕ} (hi : 0 < i)
     (hidx : M.relIndex K = i) (hK : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = i * 72) :
@@ -161,7 +122,7 @@ theorem isSolvable_inf_of_relIndex {M K : Subgroup G} {i : ℕ} (hi : 0 < i)
     ring
   have h1 := Subgroup.relIndex_mul_card M K
   rw [hidx, hcardK] at h1
-  exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num)
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num)
     (Nat.eq_of_mul_eq_mul_left hi h1)
 
 omit [Finite G] in
@@ -238,7 +199,7 @@ theorem isSolvable_stabilizer_of_type_43 {P : Finset (Finset (Fin 7))}
       rw [Fintype.card_subtype_compl, Fintype.card_coe, hAc, Fintype.card_fin]
     rw [ht, hf]
     decide
-  have := isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hcard
+  have := SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 
@@ -340,7 +301,7 @@ theorem isSolvable_stabilizer_of_type_2221 {P : Finset (Finset (Fin 7))}
       have : σ x = x := Finset.singleton_injective hsx
       rw [this, this]
   have hsolT : Group.IsSolvable (Equiv.Perm ↥T) := by
-    refine isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) Nat.prime_two Nat.prime_three
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) ?_
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe, hT3]
     decide
@@ -376,11 +337,11 @@ theorem c41Elim_of (hG2 : CFSG.Quasithin.H13.Lem1211NNG2) : C41Elim G := by
     (C2Nine.perfect_conjClosure_of_hyp hP.hyp) hne ?_
   have hsub : autOn (M ⊓ K) (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) ≤
       autOn (K ⊔ R) (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) :=
-    autOn_le_autOn (inf_le_right.trans le_sup_left)
+    SBc17.autOn_mono_left (inf_le_right.trans le_sup_left)
   rcases hcase with ⟨-, -, -, hB⟩ | ⟨-, -, -, -, hB⟩ | ⟨-, -, -, e, Pt, hPt, he⟩ |
       ⟨-, -, -, e, Pt, hPt, he⟩ | ⟨hHat, hidx, -⟩ | ⟨hExc, hidx⟩ | ⟨-, hG2two, hmax⟩
-  · exact isSolvable_of_isBorelIn hB
-  · exact isSolvable_of_isBorelIn hB
+  · exact H13.Sec1211Nq.isSolvable_of_isBorelIn hB
+  · exact H13.Sec1211Nq.isSolvable_of_isBorelIn hB
   · exact isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_43 hPt)
   · exact isSolvable_of_map_eq hsub e he (isSolvable_stabilizer_of_type_2221 hPt)
   · exact isSolvable_autOn (isSolvable_inf_of_relIndex (by norm_num) hidx

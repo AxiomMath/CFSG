@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate17001
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 
 public section
@@ -15,12 +16,6 @@ variable {n : ℕ}
 
 abbrev muF2 (n : ℕ) : SpecialLinearGroup (Fin n) (ZMod 2) →* AddMonoid.End (Fin n → ZMod 2) :=
   DistribMulAction.toAddMonoidEnd _ _
-
-theorem wordEval_mem_closure {G : Type*} [Group G] {k : ℕ} (gens : Fin k → G)
-    (w : List (Fin k)) : wordEval gens w ∈ Subgroup.closure (Set.range gens) := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons i w ih => exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i, rfl⟩) ih
 
 theorem wordEval_eq_one {gens : Fin 2 → SpecialLinearGroup (Fin n) (ZMod 2)} {w : List (Fin 2)}
     (h : wordEvalM (fun k => (gens k : Matrix (Fin n) (Fin n) (ZMod 2))) w = 1) :
@@ -51,10 +46,6 @@ theorem closure_range_eq_top {gens : Fin 2 → SpecialLinearGroup (Fin n) (ZMod 
     rw [this]
     exact wordEval_mem_closure gens _
 
-theorem vals_eq {M : Type*} (f : Fin 2 → M) : f = ![f 0, f 1] := by
-  funext i
-  fin_cases i <;> rfl
-
 theorem Z1A_le_B1A_of_rels {gens : Fin 2 → SpecialLinearGroup (Fin n) (ZMod 2)}
     {tw : Fin n → Fin n → List (Fin 2)}
     (htw : ∀ i j, i ≠ j →
@@ -73,7 +64,7 @@ theorem Z1A_le_B1A_of_rels {gens : Fin 2 → SpecialLinearGroup (Fin n) (ZMod 2)
       ![f (gens 0), f (gens 1)] r = 0 := fun r hr => by
     have h := (foxEval_SL gens (fun i => f (gens i)) r).symm.trans
       (Z1A_wordEval hf gens r).symm
-    rw [wordEval_eq_one (hrels r hr), Z1A_one hf, ← vals_eq (fun i => f (gens i))] at *
+    rw [wordEval_eq_one (hrels r hr), Z1A_one hf, ← vec_eq (fun i => f (gens i))] at *
     exact h
   obtain ⟨v, hv₁, hv₂⟩ := hsol _ _ hrel
   have hf' : f - coboundaryA (muF2 n) v ∈ Z1A (muF2 n) := sub_mem hf (B1A_le_Z1A _ ⟨v, rfl⟩)
@@ -123,126 +114,29 @@ theorem gens5_coe : (fun k => (gens5 k : Matrix (Fin 5) (Fin 5) (ZMod 2))) = mat
   fin_cases k <;> rfl
 
 
-theorem tw4_spec : ∀ i j : Fin 4, i ≠ j → wordEvalM mats4 (tw4 i j) = transvection i j 1 :=
-  Certificates.certificate17001.1
-
-theorem rels4_spec : ∀ r ∈ rels4, wordEvalM mats4 r = 1 :=
-  Certificates.certificate17001.2.1
-
-theorem sol4 : ∀ v₁ v₂ : Fin 4 → ZMod 2, (∀ r ∈ rels4, foxEvalM mats4 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats4 0 *ᵥ v - v ∧ v₂ = mats4 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.1
-
 theorem Z1A_eq_B1A_four : Z1A (muF2 4) = B1A (muF2 4) := by
   refine le_antisymm ?_ (B1A_le_Z1A _)
   refine Z1A_le_B1A_of_rels (gens := gens4) (tw := tw4) (rels := rels4) ?_ ?_ ?_
   · rw [gens4_coe]
-    exact tw4_spec
+    exact CertificateChecks.Batch17001.tw4_spec_0
   · rw [gens4_coe]
-    exact rels4_spec
+    exact CertificateChecks.Batch17001.rels4_spec_1
   · rw [gens4_coe]
-    exact sol4
-
-theorem tw5_spec : ∀ i j : Fin 5, i ≠ j → wordEvalM mats5 (tw5 i j) = transvection i j 1 :=
-  Certificates.certificate17001.2.2.2.1
-
-theorem rels5_spec : ∀ r ∈ rels5, wordEvalM mats5 r = 1 :=
-  Certificates.certificate17001.2.2.2.2.1
-
-theorem sol5_0 : ∀ v₁ ∈ chunk5_0, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.1
-
-theorem sol5_1 : ∀ v₁ ∈ chunk5_1, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.1
-
-theorem sol5_2 : ∀ v₁ ∈ chunk5_2, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.1
-
-theorem sol5_3 : ∀ v₁ ∈ chunk5_3, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.1
-
-theorem sol5_4 : ∀ v₁ ∈ chunk5_4, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.1
-
-theorem sol5_5 : ∀ v₁ ∈ chunk5_5, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.1
-
-theorem sol5_6 : ∀ v₁ ∈ chunk5_6, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem sol5_7 : ∀ v₁ ∈ chunk5_7, ∀ v₂ : Fin 5 → ZMod 2,
-    (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.1
+    exact CertificateChecks.Batch17001.sol4_2
 
 theorem mem_chunk5 : ∀ v : Fin 5 → ZMod 2,
     v ∈ chunk5_0 ∨ v ∈ chunk5_1 ∨ v ∈ chunk5_2 ∨ v ∈ chunk5_3 ∨ v ∈ chunk5_4 ∨ v ∈ chunk5_5 ∨
       v ∈ chunk5_6 ∨ v ∈ chunk5_7 := by
   decide
 
-theorem sol5
-    : ∀ v₁ v₂ : Fin 5 → ZMod 2, (∀ r ∈ rels5, foxEvalM mats5 ![v₁, v₂] r = 0) →
-    ∃ v, v₁ = mats5 0 *ᵥ v - v ∧ v₂ = mats5 1 *ᵥ v - v := by
-  intro v₁ v₂ h
-  rcases mem_chunk5 v₁ with h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0
-  · exact sol5_0 v₁ h0 v₂ h
-  · exact sol5_1 v₁ h0 v₂ h
-  · exact sol5_2 v₁ h0 v₂ h
-  · exact sol5_3 v₁ h0 v₂ h
-  · exact sol5_4 v₁ h0 v₂ h
-  · exact sol5_5 v₁ h0 v₂ h
-  · exact sol5_6 v₁ h0 v₂ h
-  · exact sol5_7 v₁ h0 v₂ h
-
 theorem Z1A_eq_B1A_five : Z1A (muF2 5) = B1A (muF2 5) := by
   refine le_antisymm ?_ (B1A_le_Z1A _)
   refine Z1A_le_B1A_of_rels (gens := gens5) (tw := tw5) (rels := rels5) ?_ ?_ ?_
   · rw [gens5_coe]
-    exact tw5_spec
+    exact CertificateChecks.Batch17001.tw5_spec_3
   · rw [gens5_coe]
-    exact rels5_spec
+    exact CertificateChecks.Batch17001.rels5_spec_4
   · rw [gens5_coe]
-    exact sol5
-
-theorem cocycle3_one : cocycle3 1 = 0 :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem cocycle3_gen0 : ∀ g : SpecialLinearGroup (Fin 3) (ZMod 2),
-    cocycle3 (gens3 0 * g) = cocycle3 (gens3 0) + gens3 0 • cocycle3 g :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem cocycle3_gen1 : ∀ g : SpecialLinearGroup (Fin 3) (ZMod 2),
-    cocycle3 (gens3 1 * g) = cocycle3 (gens3 1) + gens3 1 • cocycle3 g :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem cocycle3_not : ¬ ∃ v : Fin 3 → ZMod 2,
-    cocycle3 (gens3 0) = mats3 0 *ᵥ v - v ∧ cocycle3 (gens3 1) = mats3 1 *ᵥ v - v :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem sol3 : ∀ v₁ v₂ : Fin 3 → ZMod 2, (∀ r ∈ rels3, foxEvalM mats3 ![v₁, v₂] r = 0) →
-    (∃ v, v₁ = mats3 0 *ᵥ v - v ∧ v₂ = mats3 1 *ᵥ v - v) ∨
-      ∃ v, v₁ = mats3 0 *ᵥ v - v + cocycle3 (gens3 0) ∧
-        v₂ = mats3 1 *ᵥ v - v + cocycle3 (gens3 1) :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem tw3_spec : ∀ i j : Fin 3, i ≠ j → wordEvalM mats3 (tw3 i j) = transvection i j 1 :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem rels3_spec : ∀ r ∈ rels3, wordEvalM mats3 r = 1 :=
-  Certificates.certificate17001.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+    exact CertificateChecks.Batch17001.sol5_all
 
 end CFSG.Quasithin.JonesParshall

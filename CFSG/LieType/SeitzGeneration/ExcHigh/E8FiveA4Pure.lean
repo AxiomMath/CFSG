@@ -105,7 +105,7 @@ theorem isSolvable_centralizer_of_regular_five {K : Type} [Field K] [Finite K]
           w ∈ dualWeylStabilizer (fun i => ((k i : ℕ) : ZMod 5)) := by
     intro x hx k hk w hw
     have h : a ⟨x, hx⟩ = fun l => ω ^ k l :=
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+      HardMathSupport.C14W1.rootDiagUnit_injective'
         ((ha ⟨x, hx⟩).trans hk.symm)
     refine mem_dualWeylStabilizer.2 fun v => ?_
     have hv := hw v

@@ -22,15 +22,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.Blueprint.Chevalley CFSG.LieType.Chev
 
 namespace GGOppRadExc
 
-theorem isSimpleGroup_of_isQuasisimple {G : Type*} [Group G] (hq : CFSG.IsQuasisimple G)
-    (hZ : Subgroup.center G = ⊥) : IsSimpleGroup G := by
-  have : Nontrivial (G ⧸ Subgroup.center G) := hq.2.1.toNontrivial
-  have : Nontrivial G := (QuotientGroup.mk'_surjective (Subgroup.center G)).nontrivial
-  refine ⟨fun N hN => ?_⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq N with h | h
-  · exact Or.inl (le_bot_iff.mp (hZ ▸ h))
-  · exact Or.inr h
-
 variable {τ : Tag} {K : Type} [Field K]
 
 theorem ggOppRadGood_of_surjective [Finite K] [CharP K 2] {U : Type*} [Group U] [Finite U]
@@ -38,7 +29,7 @@ theorem ggOppRadGood_of_surjective [Finite K] [CharP K 2] {U : Type*} [Group U] 
     (φ : U →* ↥(adjointGroup τ K)) (hφ : Function.Surjective φ) (hφ1 : ∃ u, φ u ≠ 1)
     {Q : Subgroup U} (hQne : Q ≠ ⊥) (hQ : GGRadicalTwo ⊤ Q) : GGOppRadGood ⊤ Q := by
   have := finite_modGL (τ := τ) (K := K)
-  have hC : IsSimpleGroup ↥(adjointGroup τ K) := isSimpleGroup_of_isQuasisimple
+  have hC : IsSimpleGroup ↥(adjointGroup τ K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
     (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hU hφ hφ1) center_adjointGroup_eq_bot
   set ψ : U →* ModGL τ K := (adjointGroup τ K).subtype.comp φ with hψ
   have hrange : ψ.range = adjointGroup τ K := by

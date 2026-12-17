@@ -16,11 +16,6 @@ section Transport
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-theorem isFFStarOffender_map_congrHom (e : V ≃* W) {X A : Subgroup (MulAut V)}
-    (h : IsFFStarOffender X A) :
-    IsFFStarOffender (X.map (congrHom e)) (A.map (congrHom e)) :=
-  isFFStarOffender_map_congr_equiv e h
-
 end Transport
 
 namespace SumNat
@@ -147,7 +142,7 @@ open SumNat in
 theorem b510SumNat_of : B510SumNat := by
   intro W _ _ H K hKH hnorm hnat A hA
   obtain ⟨m, F, hFfield, hFfin, hodd, hcard, I, π, hZ, hind, hsup, hreal⟩ := hnat
-  have : CharP F 2 := charP_two_of_card_pow hcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hind2 : I 0 ⊓ I 1 = ⊥ := by
     have h := hind 0
     have h1 : (⨆ (j : Fin 2) (_ : j ≠ 0), I j) = I 1 := by
@@ -186,7 +181,7 @@ theorem b510SumNat_of : B510SumNat := by
           Set (MulAut (PM F))) := Subgroup.map_equiv_normalizer_eq K (MulAut.congr Φ)
     rw [← h1]
     exact Subgroup.map_mono hHN
-  have hA' := isFFStarOffender_map_congrHom Φ hA
+  have hA' := H13.L3321.isFFStarOffender_map_congr Φ hA
   have hle := core hodd hcard hXN hA'
   rw [← hKimg] at hle
   exact (map_congrHom_le_iff Φ).1 hle

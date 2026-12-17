@@ -14,17 +14,13 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit rootCh
   rootChar_zero)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem rootChar_zsmul {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (n : ℤ)
-    (v : Fin τ.rank → ℤ) : rootChar a (n • v) = rootChar a v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul, mul_comm]
-
 theorem rootChar_list_sum_eq_one {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
     (l : List ((Fin τ.rank → ℤ) × ℤ)) (h : ∀ x ∈ l, rootChar a x.1 = 1) :
     rootChar a ((l.map fun x => x.2 • x.1).sum) = 1 := by
   induction l with
   | nil => exact rootChar_zero a
   | cons x l ih =>
-    rw [List.map_cons, List.sum_cons, rootChar_add, rootChar_zsmul, h x List.mem_cons_self,
+    rw [List.map_cons, List.sum_cons, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h x List.mem_cons_self,
       one_zpow, one_mul, ih fun y hy => h y (List.mem_cons_of_mem x hy)]
 
 @[expose] def e6BurgDataA : Fin (Tag.rank .E6) → List ((Fin (Tag.rank .E6) → ℤ) × ℤ) :=
@@ -91,7 +87,7 @@ theorem burgCoreFor_E6_t2 {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 
     funext j
     have hsum := rootChar_list_sum_eq_one e (e6BurgDataA j) fun x hx =>
       hγ _ (hmemk _ (hd j x (List.mem_append_left _ hx)).1 (hd j x (List.mem_append_left _ hx)).2)
-    rw [h1 j, rootChar_zsmul, rootChar_single'] at hsum
+    rw [h1 j, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, RankThree.PartOne.KE.CTTorus.rootChar_single] at hsum
     exact hsum
   have hsq : rootDiagAut .E6 K e ^ 2 = 1 := by
     change rootDiagAutHom .E6 K e ^ 2 = 1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearRow
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
 public import CFSG.RankThree.PartOne.KF.SymTorus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -273,10 +274,6 @@ private theorem ggKGTm_const_le_S {d p : ℕ} {K : Type} [Field K] [NeZero p]
   intro f hf
   exact ⟨1, ggKGTm_Good_one_of_const (hd := hd) hf⟩
 
-private theorem ggKGTm_card_M {d p : ℕ} :
-    Nat.card (Fin d → Multiplicative (ZMod p)) = p ^ d := by
-  rw [Nat.card_fun, Nat.card_fin, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 private theorem ggKGTm_card_const {d p : ℕ} (hd : 0 < d) :
     Nat.card ↥(ggKGTm_const d p) = p := by
   have hbij : Function.Bijective
@@ -362,7 +359,7 @@ private theorem ggKGTm_permAut_mem_S {d p : ℕ} {K : Type} [Field K] [CharP K 2
   obtain ⟨a, ha⟩ := hf
   exact ⟨_, ggKGTm_Good_permAut hφs hφker hAp hsc hdiag ha⟩
 
-private theorem ggKGTm_card_sumZero {d p : ℕ} {K : Type} [Field K] [Finite K]
+public theorem ggKGTm_card_sumZero {d p : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hζ : ∃ ζ : K, IsPrimitiveRoot ζ p) (hd : 1 ≤ d) :
     Nat.card ↥(sumZero d p) = p ^ (d - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
@@ -391,7 +388,7 @@ private theorem ggKGTm_card_sumZero {d p : ℕ} {K : Type} [Field K] [Finite K]
         Nat.card_congr (Equiv.ofBijective F hbij)
     _ = p ^ m := RankThree.PartOne.KFU.card_torusVec_eq hp.pos ⟨u, hζu⟩ m
 
-private theorem ggKGTm_card_sumZero_eq_torusVec {d p : ℕ} {K : Type} [Field K] [NeZero p]
+public theorem ggKGTm_card_sumZero_eq_torusVec {d p : ℕ} {K : Type} [Field K] [NeZero p]
     {u : Kˣ} (hu : u ^ p = 1) (hord : orderOf u = p) :
     Nat.card ↥(sumZero d p) = Nat.card ↥(RankThree.PartOne.KFU.torusVec p d K) := by
   have hmem : ∀ f : ↥(sumZero d p),
@@ -432,16 +429,16 @@ private theorem ggKGTm_S_eq_top_or_sumZero {d p : ℕ} {K : Type} [Field K] [Fin
       by_contra h0
       have hzero : S.index = 0 := Nat.eq_zero_of_not_pos h0
       have h := Subgroup.card_mul_index S
-      rw [hzero, mul_zero, ggKGTm_card_M] at h
+      rw [hzero, mul_zero, ggKGTum_card_M] at h
       exact (pow_pos hp.pos d).ne' h.symm
     omega
   have hSdvd : S.index ∣ p ^ d := by
     have h := Subgroup.card_mul_index S
-    rw [ggKGTm_card_M] at h
+    rw [ggKGTum_card_M] at h
     exact ⟨Nat.card ↥S, by rw [mul_comm]; exact h.symm⟩
   have hindex_le : S.index ≤ p := by
     have h := Subgroup.card_mul_index S
-    rw [ggKGTm_card_M] at h
+    rw [ggKGTum_card_M] at h
     have h1 : p ^ (d - 1) * S.index ≤ p ^ (d - 1) * p := by
       calc p ^ (d - 1) * S.index ≤ Nat.card ↥S * S.index := Nat.mul_le_mul_right _ hSge
         _ = p ^ d := h
@@ -460,7 +457,7 @@ private theorem ggKGTm_S_eq_top_or_sumZero {d p : ℕ} {K : Type} [Field K] [Fin
   have hindex_eq : S.index = p := by rw [hk, hk1, pow_one]
   have hScard : Nat.card ↥S = p ^ (d - 1) := by
     have h := Subgroup.card_mul_index S
-    rw [hindex_eq, ggKGTm_card_M] at h
+    rw [hindex_eq, ggKGTum_card_M] at h
     have h1 : Nat.card ↥S * p = p ^ (d - 1) * p := by
       rw [h, show p ^ d = p ^ (d - 1) * p by rw [← pow_succ, Nat.sub_add_cancel (by omega)]]
     exact Nat.eq_of_mul_eq_mul_right hp.pos h1
@@ -469,7 +466,7 @@ private theorem ggKGTm_S_eq_top_or_sumZero {d p : ℕ} {K : Type} [Field K] [Fin
     ggKGTm_card_sumZero_eq_torusVec hu hord
   have hVindex : (sumZero d p).index = p := by
     have h := Subgroup.card_mul_index (sumZero d p)
-    rw [hVcard, ggKGTm_card_M] at h
+    rw [hVcard, ggKGTum_card_M] at h
     have h1 : p ^ (d - 1) * (sumZero d p).index = p ^ (d - 1) * p := by
       rw [h, show p ^ d = p ^ (d - 1) * p by rw [← pow_succ, Nat.sub_add_cancel (by omega)]]
     exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos _) h1
@@ -487,7 +484,7 @@ private theorem ggKGTm_S_eq_top_or_sumZero {d p : ℕ} {K : Type} [Field K] [Fin
     omega
   have hcard_inf : Nat.card ↥(S ⊓ sumZero d p) * S.relIndex (sumZero d p) = p ^ (d - 1) := by
     have h := Subgroup.card_mul_index (S ⊓ sumZero d p)
-    rw [Subgroup.index_inf, hVindex, ggKGTm_card_M] at h
+    rw [Subgroup.index_inf, hVindex, ggKGTum_card_M] at h
     have h1 : Nat.card ↥(S ⊓ sumZero d p) * S.relIndex (sumZero d p) * p =
         p ^ (d - 1) * p := by
       rw [show p ^ (d - 1) * p = p ^ d by rw [← pow_succ, Nat.sub_add_cancel (by omega)], ← h]

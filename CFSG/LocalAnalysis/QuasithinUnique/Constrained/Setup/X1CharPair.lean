@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TwoExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,18 +13,6 @@ namespace CFSG.QuasithinUnique.Setup.X1
 section Char
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem characteristic_map_equiv {H : Subgroup G} (hH : H.Characteristic) (ψ : G ≃* G') :
-    (H.map ψ.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq]
-  intro φ
-  have hσ := Subgroup.characteristic_iff_map_eq.1 hH ((ψ.trans φ).trans ψ.symm)
-  rw [Subgroup.map_map]
-  have : ((φ.toMonoidHom).comp ψ.toMonoidHom) =
-      (ψ.toMonoidHom).comp (((ψ.trans φ).trans ψ.symm).toMonoidHom) := by
-    ext x
-    simp
-  rw [this, ← Subgroup.map_map, hσ]
 
 end Char
 
@@ -38,25 +28,6 @@ section Transport
 
 variable {S S' : Type*} [Group S] [Group S']
 
-theorem mem_map_equiv' (e : S ≃* S') (H : Subgroup S) (x : S) :
-    e x ∈ H.map e.toMonoidHom ↔ x ∈ H := by
-  rw [Subgroup.mem_map_equiv]; simp
-
-theorem mem_normalizer_map_equiv (e : S ≃* S') (H : Subgroup S) (x : S) :
-    e x ∈ Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup S') : Set S') ↔
-      x ∈ Subgroup.normalizer (H : Set S) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (e y)
-    rw [mem_map_equiv', show e x * e y * (e x)⁻¹ = e (x * y * x⁻¹) by simp, mem_map_equiv']
-      at this
-    exact this
-  · intro h y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [mem_map_equiv', show e x * e y' * (e x)⁻¹ = e (x * y' * x⁻¹) by simp, mem_map_equiv']
-    exact h y'
-
 theorem CharPair.map {R₀ : Subgroup S} (h : CharPair S R₀) (e : S ≃* S') :
     CharPair S' (R₀.map e.toMonoidHom) := by
   obtain ⟨Q₁, Q₂, g, k, c₁, c₂, hg1, hk2, hg2, hk1, hgen⟩ := h
@@ -71,12 +42,12 @@ theorem CharPair.map {R₀ : Subgroup S} (h : CharPair S R₀) (e : S ≃* S') :
       exact ⟨q, ⟨q, hq, rfl⟩, rfl⟩
     · rintro ⟨_, ⟨q, hq, rfl⟩, rfl⟩
       exact ⟨ψ q, ⟨q, hq, rfl⟩, rfl⟩
-  refine ⟨Q₁.map ψ.toMonoidHom, Q₂.map ψ.toMonoidHom, e g, e k, characteristic_map_equiv c₁ ψ,
-    characteristic_map_equiv c₂ ψ, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hmap]; exact (mem_normalizer_map_equiv e _ g).2 hg1
-  · rw [hmap]; exact (mem_normalizer_map_equiv e _ k).2 hk2
-  · rw [hmap]; exact fun h' => hg2 ((mem_normalizer_map_equiv e _ g).1 h')
-  · rw [hmap]; exact fun h' => hk1 ((mem_normalizer_map_equiv e _ k).1 h')
+  refine ⟨Q₁.map ψ.toMonoidHom, Q₂.map ψ.toMonoidHom, e g, e k, characteristic_map_mulEquiv c₁ ψ,
+    characteristic_map_mulEquiv c₂ ψ, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hmap]; exact (mem_normalizer_map_iff e _ g).2 hg1
+  · rw [hmap]; exact (mem_normalizer_map_iff e _ k).2 hk2
+  · rw [hmap]; exact fun h' => hg2 ((mem_normalizer_map_iff e _ g).1 h')
+  · rw [hmap]; exact fun h' => hk1 ((mem_normalizer_map_iff e _ k).1 h')
   · have : ({e g, e k} : Set S') = e.toMonoidHom '' ({g, k} : Set S) := by
       ext y; simp
     rw [this, ← MonoidHom.map_closure, hgen, Subgroup.map_top_of_surjective _ e.surjective]

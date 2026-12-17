@@ -157,3 +157,18 @@ theorem lemma245_3_iff : Lemma245_3 ↔
         ¬ IsAltType L 5) → C61Concl T H S L
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.QuasithinUnique.AppE
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.QuasithinUnique.DoubleA3.conjR_conjR_eq (X : Subgroup G) (g h : G) : conjR (conjR X g) h = conjR X (g * h) :=
+  conjSubgroup_conjSubgroup X g h
+
+end CFSG.QuasithinUnique.AppE

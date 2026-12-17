@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TK
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TZStar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TR18Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,34 +17,9 @@ open CFSG.ComponentClassification.GSThmB.Eight2
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem mul_conj_mul_inv {G : Type*} [Group G] (σ : MulAut G) (x : G) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  refine MulEquiv.ext fun y => ?_
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
-
-private theorem isSylowIn_conjugate' {S Y : Subgroup X} (hS : Seven.IsSylowIn S Y) (g : X) :
-    Seven.IsSylowIn (conjugate S g) (conjugate Y g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hSY, R, hR⟩ := hS
-  have hle : conjugate S g ≤ conjugate Y g := map_mono hSY
-  have h1 : Nat.card ↥((conjugate S g).subgroupOf (conjugate Y g)) = Nat.card ↥(conjugate S g) :=
-    Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv
-  have h2 : Nat.card ↥(conjugate S g) = Nat.card ↥S :=
-    card_map_of_injective (MulAut.conj g⁻¹).injective
-  have h3 : Nat.card ↥(conjugate Y g) = Nat.card ↥Y :=
-    card_map_of_injective (MulAut.conj g⁻¹).injective
-  have h4 : Nat.card ↥(S.subgroupOf Y) = Nat.card ↥S :=
-    Nat.card_congr (subgroupOfEquivOfLe hSY).toEquiv
-  have h5 : Nat.card ↥(R : Subgroup ↥Y) = 2 ^ (Nat.card ↥Y).factorization 2 :=
-    R.card_eq_multiplicity
-  rw [hR, h4] at h5
-  refine ⟨hle, Sylow.ofCard ((conjugate S g).subgroupOf (conjugate Y g)) ?_, rfl⟩
-  rw [h1, h2, h3, h5]
-
 private theorem isSimpleGroup_quot_fusionZStar {H M : Subgroup X} (hMH : M ≤ H)
     (hM : IsPComponent 2 (M.subgroupOf H)) : IsSimpleGroup (↥M ⧸ Open.fusionZStar ↥M) := by
-  obtain ⟨eM⟩ := FooteLit.nonempty_fusionZStar_quotient_equiv ↥M
+  obtain ⟨eM⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥M
   have := (isQuasisimple_of_isPComponent hMH hM).2.1
   exact eM.isSimpleGroup
 
@@ -57,9 +35,9 @@ private theorem mem_coreActionKernel_of_sup_eq {A Y : Subgroup X} {u : X}
       exact hx
     exact (mem_inf.mp hx').2
   have huO : u ∈ normalizer (oddCoreIn Y : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Y (pPrimeCore 2 ↥Y) huY
+    normalizer_le_normalizer_map_characteristic Y (pPrimeCore 2 ↥Y) huY
   have hAO : A ≤ normalizer (oddCoreIn Y : Set X) := fun α hα =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Y (pPrimeCore 2 ↥Y)
+    normalizer_le_normalizer_map_characteristic Y (pPrimeCore 2 ↥Y)
       (le_normalizer (hAY' hα))
   refine mem_coreActionKernel.mpr ⟨huY, fun j hj => ?_⟩
   have hj' : j ∈ ((A ⊔ oddCoreIn Y : Subgroup X) : Set X) := by
@@ -92,7 +70,7 @@ private theorem even_orderOf_conj_a_mul_z (c : Ctx X) (m : X) :
   have hx : m⁻¹ * c.s.h.a * m * (m⁻¹ * c.s.h.a * m) = 1 := by
     calc m⁻¹ * c.s.h.a * m * (m⁻¹ * c.s.h.a * m) = m⁻¹ * (c.s.h.a * c.s.h.a) * m := by group
       _ = 1 := by rw [Six.a_mul_a_self c.s.h]; group
-  have h2 := Sporadic.LySchreier.conj_eq_of_odd_order hx c.Z.hzz h1
+  have h2 := dihedral_conj_pow hx c.Z.hzz h1
   refine not_conj_a_z c.Z c.s.S_sylow c.hN (m * ((m⁻¹ * c.s.h.a * m * c.Z.z) ^ k)⁻¹)
     (Eq.trans ?_ h2)
   generalize (m⁻¹ * c.s.h.a * m * c.Z.z) ^ k = p
@@ -201,8 +179,8 @@ theorem false_of_L44_HS (hR18 : GS82R18Input)
     show e.w * k * e.w⁻¹ = k
     rw [← mem_centralizer_singleton_iff.mp (e.K_le k.2), mul_inv_cancel_right]
   have hSg : Seven.IsSylowIn (conjugate c.s.h.S e.d.g) (centralizer ({e.w} : Set X)) := by
-    have h := isSylowIn_conjugate' c.isSylowIn_S_centralizer_z e.d.g
-    rwa [GSThmB.conjugate_centralizer_singleton] at h
+    have h := Eight2.isSylowIn_conjugate c.isSylowIn_S_centralizer_z e.d.g
+    rwa [ASVolI.burnsideJ410_conj_centralizer] at h
   obtain ⟨-, -, hKsub, -, -⟩ := id e.isPComponent_K
   obtain ⟨T, hT⟩ := isSylow_imgZ (isSylowIn_inf_of_subnormal hSg e.K_le hKsub)
   obtain ⟨hi, hii⟩ := hR18 _ (isSimpleGroup_quot_fusionZStar e.K_le e.isPComponent_K) hK
@@ -218,7 +196,7 @@ theorem false_of_L44_HS (hR18 : GS82R18Input)
       apply Subtype.ext
       show e.d.g⁻¹ * c.s.h.a * e.d.g * s * (e.d.g⁻¹ * c.s.h.a * e.d.g)⁻¹ = s
       have hsS : e.d.g * s * e.d.g⁻¹ ∈ c.s.h.S :=
-        mem_conjugate_iff.mp (mem_inf.mp (mem_subgroupOf.mp hs)).1
+        SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp (mem_subgroupOf.mp hs)).1
       have h1 := c.s.h.comm_a hsS
       calc e.d.g⁻¹ * c.s.h.a * e.d.g * s * (e.d.g⁻¹ * c.s.h.a * e.d.g)⁻¹
           = e.d.g⁻¹ * (c.s.h.a * (e.d.g * s * e.d.g⁻¹)) * c.s.h.a⁻¹ * e.d.g := by group
@@ -236,7 +214,7 @@ theorem false_of_L44_HS (hR18 : GS82R18Input)
         (⟨m, hmN⟩)⁻¹ * ⟨c.s.h.a, haN⟩ * ⟨m, hmN⟩ * ⟨c.Z.z, hzN⟩ := Subtype.ext hu
     refine ⟨μ⁻¹ * κ * (zStarAct e.K ⟨c.Z.z, hzN⟩)⁻¹ μ, ?_⟩
     rw [h1, ha, map_mul, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, hψw, hψm, ← hκ,
-      map_mul, map_mul, map_inv, ← mul_conj_mul_inv]
+      map_mul, map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
     group
   have huA8k : u ∈ coreActionKernel e.A8 :=
     (e.isRep_A8.mem_coreActionKernel_iff huH huA8).mpr fun α _ => by
@@ -247,18 +225,18 @@ theorem false_of_L44_HS (hR18 : GS82R18Input)
   have hA8C : e.A8 ≤ centralizer ({e.w} : Set X) ⊓ centralizer (c.s.h.secB0 c.s.y : Set X) :=
     le_inf (e.A8_le.trans inf_le_right) (e.A8_le.trans (inf_le_left.trans hLB))
   have hA8ns : ¬ Group.IsSolvable ↥e.A8 :=
-    not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hA8C e.isPComponent_A8)
+    GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hA8C e.isPComponent_A8)
   have huCC : u ∈ normalizer
       ((centralizer ({e.w} : Set X) ⊓ centralizer ({b} : Set X) : Subgroup X) : Set X) :=
     le_normalizer (mem_inf.mpr ⟨huw, hub⟩)
   obtain ⟨hYu, hYupc⟩ := A10T.isPComponent_conjugate huCC hYC hY
   have hA8Yu : e.A8 ≤ conjugate Y u := fun x hx => by
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact hA8Y ((mem_normalizer_iff.mp huA8 x).mp hx)
   have hYeq := eq_of_le_of_le_of_not_isSolvable hYC hYu hY hYupc hA8Y hA8Yu hA8ns
-  have huY : u ∈ normalizer (Y : Set X) := Eight2.mem_normalizer_of_conj_mem_fin fun x hx => by
+  have huY : u ∈ normalizer (Y : Set X) := mem_normalizer_of_forall fun x hx => by
     have h1 : x ∈ conjugate Y u := hYeq ▸ hx
-    exact mem_conjugate_iff.mp h1
+    exact SolAltLit.mem_conjugate_iff_conj.mp h1
   have huYk : u ∈ coreActionKernel Y := mem_coreActionKernel_of_sup_eq hY8 huY huA8k
   have hbw : b ∈ centralizer ({e.w} : Set X) := e.secB0_le_centralizer_w hbB
   have hbN : b ∈ normalizer (e.K : Set X) := e.secB0_le_normalizer_K hbB
@@ -295,7 +273,7 @@ theorem false_of_L44_HS (hR18 : GS82R18Input)
   rw [hk₀] at htriv
   have hk₀T : k₀ ∈ coreActionKernel (imgZ e.K Y) := by
     have hN : k₀ ∈ normalizer ((imgZ e.K Y : Subgroup _) : Set _) :=
-      Eight2.mem_normalizer_of_conj_mem_fin fun x hx => by
+      mem_normalizer_of_forall fun x hx => by
         have h1 := (htriv x hx).1
         rwa [MulAut.conj_apply] at h1
     refine mem_coreActionKernel.mpr ⟨hN, fun j hj => ?_⟩

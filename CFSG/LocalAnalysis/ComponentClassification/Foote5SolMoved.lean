@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW36
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_coreActionKernel_of_ne {X K K' : Subgroup G} (hK : IsTwoComponentIn K
     intro x hx
     have h0 : K'.subgroupOf X ≤ pLayer ↥X 2 := le_sSup hK'p
     have h1 : (⟨x, hK'X hx⟩ : ↥X) ∈ pLayer ↥X 2 := h0 (mem_subgroupOf.mpr hx)
-    exact mem_normalizer_of_subgroupOf hKX (GrSLit.pLayer_le_normalizer_of_isPComponent hKp h1)
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hKX (FooteLit.pLayer_le_normalizer_of_isPComponent hKp h1)
   obtain ⟨J, hJ, -, hKJ, -⟩ := id hKp
   obtain ⟨J', hJ', -, hK'J', -⟩ := id hK'p
   have hJne : J ≠ J' := by
@@ -250,8 +252,8 @@ theorem le_iSup_moved {X J : Subgroup G} (hJX : J ≤ twoLayerIn X) (hJ : ⁅J, 
     have hK' := isTwoComponentIn_twoLayerIn_iff.mp hK
     have hxN : x ∈ normalizer (K : Set G) := by
       obtain ⟨y, hy, rfl⟩ := hx
-      exact mem_normalizer_of_subgroupOf hK'.1
-        (GrSLit.pLayer_le_normalizer_of_isPComponent hK'.2 hy)
+      exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hK'.1
+        (FooteLit.pLayer_le_normalizer_of_isPComponent hK'.2 hy)
     have h2 : K.map (MulAut.conj x).toMonoidHom = K := mem_normalizer_iff_map_conj_eq.mp hxN
     rwa [h2]
 

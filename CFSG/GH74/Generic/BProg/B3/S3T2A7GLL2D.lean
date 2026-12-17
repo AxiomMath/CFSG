@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLL2B
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLL2C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -72,13 +73,13 @@ theorem false_of_orbit_two (hs : Setting125 Y L B X₀ z)
   classical
   obtain ⟨hBc, hBsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hs.B_el
   obtain ⟨hDr, -⟩ := compl_facts hs hDB hDz hDsup
-  have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hs.B_el hDB
+  have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el hDB
   have hDcard : Nat.card ↥D = 8 := by
     rw [C3.Layer1.Back.card_eq_two_pow_pRank hDel, hDr]
     norm_num
   set D₀ : Subgroup Y := D ⊓ normalizer (L : Set Y) with hD₀
   have hD₀el : CFSG.IsElementaryAbelian 2 ↥D₀ :=
-    Th2Sig6.isElementaryAbelian_of_le hs.B_el (inf_le_left.trans hDB)
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el (inf_le_left.trans hDB)
   have hD₀card : Nat.card ↥D₀ = 4 := by
     have hge : 8 ≤ 2 * Nat.card ↥D₀ := by
       let j : ↥D → ↥D₀ ⊕ ↥D₀ := fun d =>

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
 public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

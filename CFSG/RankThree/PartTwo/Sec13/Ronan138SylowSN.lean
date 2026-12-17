@@ -23,7 +23,7 @@ section Certs
 
 theorem item138SylowN_holds
     : Item138SylowN :=
-  item138SylowN_of_item138N Ronan138S.item138N_holds
+  item138SylowN_of_item138N CFSG.RankThree.PartTwo.Sec13.Ronan138S.item138_of_frontier
 
 theorem item138SN_holds
     : Item138SN := by
@@ -34,11 +34,11 @@ theorem item138SN_holds
     step138ENeDSeven_of (step138ENeDSevenT_of rank3II_13_1_holds sporadicModels131
       (step138ENeDHeisT_of rank3II_13_1_holds sporadicModels131))
   have hTwo : Step138ENeDTwo := step138ENeDTwo_of Ronan138W.omegaCent_holds hcore
-  have h45 : Sec4.Item4_5 := Sec11.Close.closed_sec4Item4_5
+  have h45 : Sec4.Item4_5 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
   have h48 : Sec4.Item4_8 := Sec11.Close.closed_sec4Item4_8
   have h422 : Sec4.Item4_22 :=
-    KFacts.rank3II_4_22_of_items_noItem41 h45 Sec11.Close.closed_tBLitGriessMultipliersAllModels
-      Sec11.Close.closed_sec4Item4_3
+    KFacts.rank3II_4_22_of_items_noItem41 h45 CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
+      CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
   have h131 : Item131 := rank3II_13_1_holds
   have h133 : Item133 := rank3II_13_3_of h131 h422 h45

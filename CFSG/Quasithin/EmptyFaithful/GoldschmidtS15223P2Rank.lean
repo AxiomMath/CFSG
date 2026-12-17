@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_mem_inf_ne_one [Finite G] {I X P : Subgroup G}
   obtain ⟨hE, hEcard⟩ := exists_elemAbelian_sup_zpowers hP hord hcomm hr₀P
   have hEI : P ⊔ Subgroup.zpowers r₀ ≤ I :=
     sup_le hPI ((Subgroup.zpowers_le).mpr (hXI hr₀X))
-  have h3 := le_pRank Nat.prime_three hEI hE (k := 3) (by rw [hEcard, hP9]; norm_num)
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hEI hE (k := 3) (by rw [hEcard, hP9]; norm_num)
   omega
 
 

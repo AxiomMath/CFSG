@@ -4,33 +4,13 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWKM
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWMove
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCKind
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinearCentre
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
-
-theorem open_isQuasisimple_and_center_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X ∧ center X = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hX
-  have hZ : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.mp (by rw [h]; exact mem_top b) a) hab
-  refine ⟨⟨?_, ?_⟩, hZ⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have h1 : a * b * a⁻¹ * b⁻¹ ∈ commutator X := by
-        rw [_root_.commutator_def]
-        have := commutator_mem_commutator (G := X) (mem_top a) (mem_top b)
-        rwa [commutatorElement_def] at this
-      rw [h, mem_bot] at h1
-      calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-        _ = b * a := by rw [h1, one_mul]
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
 
 noncomputable abbrev seitzLeviBar {G : Type} [Group G] {L : Subgroup G} {n : ℕ} {K : Type}
     [Field K] (e : L ≃* LinearFlag.projectiveSL n K) (c : Fin n) (W : Subgroup G) :
@@ -128,7 +108,7 @@ theorem lSixNOneStandardInput_of (hA8 : LSixNOneCentralizerInput)
     rw [hW₁t] at h'
     exact not_mem_of_mem_centralizer hset.center_eq_bot htC ht1 (modelToG_le e _ h')
   have hWc : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv hw
+    comm_of_sq hW₁2 hv hw
   set s : seitzBar W₁ := QuotientGroup.mk' (W₁.subgroupOf (normalizer (W₁ : Set G))) ⟨t, htN⟩
     with hs_def
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -149,8 +129,8 @@ theorem lSixNOneStandardInput_of (hA8 : LSixNOneCentralizerInput)
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) _ (modelToG_le e _ (mem_subgroupOf.1 hl))
   obtain ⟨hsimp, hnonab⟩ := isSimpleGroup_seitzLeviBar hK e c hWc hLN
-  obtain ⟨hLq, hLZ⟩ := open_isQuasisimple_and_center_of_isSimpleGroup
-    (X := seitzLeviBar e c W₁) hnonab
+  obtain ⟨hLq, hLZ⟩ := RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup
+    (B := seitzLeviBar e c W₁) hnonab
   obtain ⟨hcomp, hsyl, hstd⟩ := inheritance_of_centralizer_le_sup hs hLs hLq hLZ
     (hA8 G L hset K hK e t ht hKt c W₁ hW₁c hW₁2 hW₁t htN hLN)
   have hmap : (seitzLeviBar e c W₁).map (QuotientGroup.mk' (oddCore (seitzBar W₁))) =

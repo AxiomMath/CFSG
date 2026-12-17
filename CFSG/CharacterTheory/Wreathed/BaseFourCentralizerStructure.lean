@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ActualLocalActions
 public import CFSG.CharacterTheory.Wreathed.CyclicWeakClosure
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -37,10 +41,10 @@ theorem normal_odd_two_quotient_eq_oddCore [Finite G]
   apply le_antisymm
   · exact le_sSup ⟨inferInstance, hodd⟩
   · exact odd_subgroup_le_normal_of_two_quotient (CFSG.oddCore G) N
-      (weakClosure_oddCore_card G) hquot
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G) hquot
 
 theorem oddCore_characteristic [Finite G] : (CFSG.oddCore G).Characteristic := by
-  rw [weakClosure_oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact CFSG.pPrimeCore_characteristic
 
 theorem oddCore_isComplement_of_normalizer_le_centralizer [Finite G]
@@ -168,7 +172,7 @@ theorem ambientOddCore_subgroupOf (H : Subgroup G) :
 theorem ambientOddCore_odd [Finite G] (H : Subgroup G) :
     Odd (Nat.card (ambientOddCore H)) := by
   rw [ambientOddCore, Subgroup.card_map_of_injective H.subtype_injective]
-  exact weakClosure_oddCore_card H
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
 
 @[expose] def ambientDirectMulEquiv (C H K : Subgroup G) (hHC : H ≤ C) (hKC : K ≤ C)
     (hcomp : (H.subgroupOf C).IsComplement' (K.subgroupOf C))
@@ -232,7 +236,7 @@ theorem originalSylowNormalizer_factorization [Finite G]
   have hAut : IsPGroup 2 (MulAut (S : Subgroup G)) :=
     (wreath_center_involution_and_quaternion_coordinates n hn).automorphisms.of_equiv
       (MulAut.congr e.symm)
-  obtain ⟨s, hs, heq⟩ := CFSG.GorensteinWalter.hom_to_pGroup_image_on_sylow
+  obtain ⟨s, hs, heq⟩ := image_on_sylow_of_pGroup
     hAut f Q ⟨g,hg⟩
   have hsS : s.val ∈ (S : Subgroup G) := by
     change s ∈ (S : Subgroup G).subgroupOf N at hs
@@ -314,10 +318,6 @@ variable {G : Type u} [Group G]
 
 @[expose] def modelT (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) : Subgroup G :=
   (originalT n).map (wreathModelHom S e)
-
-theorem half_two_pow_eq (n : ℕ) (hn : 1 ≤ n) : 2 ^ n / 2 = 2 ^ (n-1) := by
-  rw [← twice_half_two_pow n hn]
-  omega
 
 theorem originalT_eq_baseOmega (n : ℕ) (hn : 1 ≤ n) :
     originalT n = (baseOmega (2 ^ n)).map (baseSubgroup (2 ^ n)).subtype := by
@@ -610,33 +610,6 @@ theorem normalizer_le_ambientOddCore_normalizer [Finite G] (H : Subgroup G) :
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   unfold ambientOddCore
   rw [Subgroup.map_map, hcomp,← Subgroup.map_map, ha]
-
-theorem normalizer_le_centralizer_normalizer (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (H : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have hle (a : MulAut G) (ha : H.map a.toMonoidHom = H) :
-      (Subgroup.centralizer (H : Set G)).map a.toMonoidHom ≤
-        Subgroup.centralizer (H : Set G) := by
-    have h := Subgroup.map_centralizer_le_centralizer_image (H : Set G) a.toMonoidHom
-    change _ ≤ Subgroup.centralizer ((H.map a.toMonoidHom) : Set G) at h
-    rwa [ha] at h
-  apply le_antisymm
-  · exact hle (MulAut.conj g) hg
-  · have hginv : H.map (MulAut.conj g).symm.toMonoidHom = H := by
-      have h := congrArg (Subgroup.map (MulAut.conj g).symm.toMonoidHom) hg
-      rw [Subgroup.map_map] at h
-      have hid : (MulAut.conj g).symm.toMonoidHom.comp (↑(MulAut.conj g) : G →* G) =
-          MonoidHom.id G := by ext x; exact (MulAut.conj g).symm_apply_apply x
-      rw [hid, Subgroup.map_id] at h
-      exact h.symm
-    have h := Subgroup.map_mono (f := (↑(MulAut.conj g) : G →* G))
-      (hle (MulAut.conj g).symm hginv)
-    rw [Subgroup.map_map] at h
-    have hid : (↑(MulAut.conj g) : G →* G).comp (MulAut.conj g).symm.toMonoidHom =
-        MonoidHom.id G := by ext x; exact (MulAut.conj g).apply_symm_apply x
-    rwa [hid, Subgroup.map_id] at h
 
 theorem modelTNormalizer_normalizes_oddCore [Finite G]
     (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
@@ -1085,12 +1058,12 @@ theorem kleinFour_automorphisms_generated_by_two_and_three
   have hthree : 3 ∣ Nat.card H := by
     have h := orderOf_dvd_natCard (⟨b,hbH⟩ : H)
     rwa [← Subgroup.orderOf_coe,hb] at h
-  have hdvd : Nat.card H ∣ 6 := (CFSG.kleinFour_automorphism_card T) ▸
+  have hdvd : Nat.card H ∣ 6 := (kleinFourAut_card T) ▸
     H.card_subgroup_dvd_card
   have hle : Nat.card H ≤ 6 := Nat.le_of_dvd (by decide) hdvd
   have hfinite : ∀ d : ℕ, d ≤ 6 → d ∣ 6 → 2 ∣ d → 3 ∣ d → d = 6 := by decide
   apply H.eq_top_of_card_eq
-  rw [CFSG.kleinFour_automorphism_card T]
+  rw [kleinFourAut_card T]
   exact hfinite (Nat.card H) hle hdvd htwo hthree
 
 theorem subgroup_eq_top_of_kernel_and_full_image

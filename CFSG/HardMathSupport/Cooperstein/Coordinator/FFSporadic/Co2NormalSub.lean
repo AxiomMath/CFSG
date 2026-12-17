@@ -2,8 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,24 +45,6 @@ theorem mem_sup_central {M Z Q : Subgroup G} (hMQ : M ≤ Q) (hZcen : ∀ z ∈ 
         _ = m⁻¹ * z⁻¹ := by group
     calc (m * z)⁻¹ = z⁻¹ * m⁻¹ := by group
       _ = m⁻¹ * z⁻¹ := h'
-
-theorem closure_commute {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : ∀ x ∈ Subgroup.closure S, ∀ b ∈ S, x * b = b * x := by
-    intro x hx b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {b} := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact (hS b hb a ha).symm
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
-  intro x hx y hy
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {x} := by
-    rw [Subgroup.closure_le]
-    intro b hb
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact (h1 x hx b hb).symm
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy)).symm
 
 theorem trivial_action {C Q Z N : Subgroup G} (hNC : N ≤ C) (hQC : Q ≤ C)
     (hQn : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) (hNn : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N)
@@ -107,24 +94,6 @@ theorem trivial_action {C Q Z N : Subgroup G} (hNC : N ≤ C) (hQC : Q ≤ C)
     rw [e]
     exact Z.inv_mem h1
 
-theorem comm_inv_of_comm {z a : G} (h : z * a = a * z) : z * a⁻¹ = a⁻¹ * z := by
-  calc z * a⁻¹ = a⁻¹ * (a * z) * a⁻¹ := by group
-    _ = a⁻¹ * (z * a) * a⁻¹ := by rw [h]
-    _ = a⁻¹ * z := by group
-
-theorem comm_mul_central_left {a b z : G} (h : z * b = b * z) :
-    a * z * b * (a * z)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_mul_central_right {a b z : G} (h : z * a = a * z) :
-    a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h' := comm_inv_of_comm h
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem commSet_le {M Z Q : Subgroup G} (hMQ : M ≤ Q) (hZQ : Z ≤ Q) (hQM : Q ≤ M ⊔ Z)
     (hZcen : ∀ z ∈ Z, ∀ q ∈ Q, z * q = q * z) {x : G} (hx : x ∈ commSet Q) : x ∈ M := by
   obtain ⟨a, ha, b, hb, rfl⟩ := hx
@@ -135,7 +104,7 @@ theorem commSet_le {M Z Q : Subgroup G} (hMQ : M ≤ Q) (hZQ : Z ≤ Q) (hQM : Q
       (m1 * z1) * m2 * (m1 * z1)⁻¹ * m2⁻¹ :=
     comm_mul_central_right (a := m1 * z1) (b := m2) (hZcen z2 hz2 _ hm1z1)
   have e2 : (m1 * z1) * m2 * (m1 * z1)⁻¹ * m2⁻¹ = m1 * m2 * m1⁻¹ * m2⁻¹ :=
-    comm_mul_central_left (a := m1) (b := m2) (hZcen z1 hz1 _ (hMQ hm2))
+    CFSG.comm_mul_central_left (a := m1) (b := m2) (hZcen z1 hz1 _ (hMQ hm2))
   rw [e1, e2]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm1 hm2) (M.inv_mem hm1)) (M.inv_mem hm2)
 
@@ -218,7 +187,7 @@ theorem normal_le_or_eq {C Q Z : Subgroup G} (hQC : Q ≤ C)
             rw [ha, hb]
         intro a ha b hb
         rw [← hTQ'] at ha hb
-        exact closure_commute hS a ha b hb
+        exact GroupTheory.TwoWeights.closure_comm hS a ha b hb
     · push Not at hMZ
       obtain ⟨m, hm, hmZ⟩ := hMZ
       have hirr' := hirr ((N ⊓ Q) ⊔ Z) le_sup_right (sup_le inf_le_right hZQ) (by

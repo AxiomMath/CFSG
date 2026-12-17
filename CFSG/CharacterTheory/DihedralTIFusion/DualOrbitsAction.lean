@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.DihedralTIFusion.OrbitCount
 public import CFSG.CharacterTheory.OddOrderBasics.ClassAlgebra
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.CharacterTools
 public import CFSG.CharacterTheory.Wreathed.AbelianInertiaInduction
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

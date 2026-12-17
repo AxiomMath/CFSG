@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

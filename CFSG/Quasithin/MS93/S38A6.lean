@@ -253,16 +253,9 @@ theorem conj_inj {g x y : Perm (Fin 6)} (h : g⁻¹ * x * g = g⁻¹ * y * g) : 
     _ = g * (g⁻¹ * y * g) * g⁻¹ := by rw [h]
     _ = y := by group
 
-theorem conj_comm {g x y : Perm (Fin 6)} (h : x * y = y * x) :
-    (g⁻¹ * x * g) * (g⁻¹ * y * g) = (g⁻¹ * y * g) * (g⁻¹ * x * g) := by
-  rw [conj_mul_conj, conj_mul_conj, h]
-
 theorem conj_sq {g x : Perm (Fin 6)} (h : x * x = 1) : (g⁻¹ * x * g) * (g⁻¹ * x * g) = 1 := by
   rw [conj_mul_conj, h]
   group
-
-theorem conj_ne_one {g x : Perm (Fin 6)} (h : x ≠ 1) : g⁻¹ * x * g ≠ 1 := fun he =>
-  h (conj_inj (he.trans (by group)))
 
 theorem sign_conj (g x : Perm (Fin 6)) : Perm.sign (g⁻¹ * x * g) = Perm.sign x := by
   rw [Perm.sign_mul, Perm.sign_mul, Perm.sign_inv, mul_comm (Perm.sign g) (Perm.sign x),
@@ -273,7 +266,7 @@ variable {P : Subgroup (Perm (Fin 6))}
 theorem conj_mem_invList {g : Perm (Fin 6)} (hg : ∀ x ∈ P, g⁻¹ * x * g ∈ s1List)
     (hPA : ∀ x ∈ P, Perm.sign x = 1) {s : Perm (Fin 6)} (hs : s ∈ P) (hs2 : s * s = 1)
     (hs1 : s ≠ 1) : g⁻¹ * s * g ∈ invList :=
-  mem_invList _ (hg s hs) (by rw [sign_conj]; exact hPA s hs) (conj_sq hs2) (conj_ne_one hs1)
+  mem_invList _ (hg s hs) (by rw [sign_conj]; exact hPA s hs) (conj_sq hs2) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_ne_one hs1)
 
 theorem card_fix_of_mem (hP : IsPGroup 2 P) (hPA : ∀ x ∈ P, Perm.sign x = 1)
     {s : Perm (Fin 6)} (hs : s ∈ P) (hs2 : s * s = 1) (hs1 : s ≠ 1) :
@@ -290,7 +283,7 @@ theorem card_fix_two_of_mem (hP : IsPGroup 2 P) (hPA : ∀ x ∈ P, Perm.sign x 
   obtain ⟨g, hg⟩ := exists_conj_mem_sylowS hP
   rw [← card_fix_two_conj g s₁ s₂]
   refine card_fix_two_invList _ (conj_mem_invList hg hPA h₁ hs₁ hn₁) _
-    (conj_mem_invList hg hPA h₂ hs₂ hn₂) (conj_comm hc) ?_
+    (conj_mem_invList hg hPA h₂ hs₂ hn₂) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hc) ?_
   obtain ⟨w, hw⟩ := hw
   refine ⟨actChi g⁻¹ w, fun h => hw ?_⟩
   have := h
@@ -308,8 +301,8 @@ theorem eq_of_fix_four (hP : IsPGroup 2 P) (hPA : ∀ x ∈ P, Perm.sign x = 1)
   obtain ⟨g, hg⟩ := exists_conj_mem_sylowS hP
   rcases uniq_invList _ (conj_mem_invList hg hPA h₁ hs₁ hn₁) _
       (conj_mem_invList hg hPA h₂ hs₂ hn₂) _ (conj_mem_invList hg hPA h₁' hs₁' hn₁') _
-      (conj_mem_invList hg hPA h₂' hs₂' hn₂') (fun h => hne (conj_inj h)) (conj_comm hc)
-      (sameFix_conj hf) (fun h => hne' (conj_inj h)) (conj_comm hc') (sameFix_conj hf') with
+      (conj_mem_invList hg hPA h₂' hs₂' hn₂') (fun h => hne (conj_inj h)) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hc)
+      (sameFix_conj hf) (fun h => hne' (conj_inj h)) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hc') (sameFix_conj hf') with
     e | e | e
   · exact Or.inl (conj_inj e)
   · exact Or.inr (Or.inl (conj_inj e))
@@ -326,7 +319,7 @@ theorem mem_of_comm_four (hP : IsPGroup 2 P) (hPA : ∀ x ∈ P, Perm.sign x = 1
   have hy0 : g⁻¹ * y * g ∈ s0List :=
     mem_s0List _ (hg y hy) (by rw [sign_conj]; exact hPA y hy)
   rcases cent_s0List (conj_mem_invList hg hPA h₁ hs₁ hn₁) (conj_mem_invList hg hPA h₂ hs₂ hn₂)
-      (fun h => hne (conj_inj h)) (conj_comm hc) hy0 (conj_comm hy₁) (conj_comm hy₂) with
+      (fun h => hne (conj_inj h)) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hc) hy0 (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hy₁) (RankThree.PartTwo.Sec19.SolEven.RSmall6.conj_mul_comm hy₂) with
     e | e | e | e
   · left
     exact conj_inj (e.trans (by group))

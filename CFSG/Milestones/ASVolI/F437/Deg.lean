@@ -4,6 +4,7 @@ import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F437.Main
 public import CFSG.Milestones.ASVolI.F437.Odd
 public import CFSG.Milestones.ASVolI.F437.Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem burnsideF437_F437KindDeg_ofIII (hcompat : NativeChartCompatibilityGoal) 
   have := hyp.amalgam.finite
   have := hyp.amalgam.normal
   have hfG : (fb : E) ∉ Gp := burnsideF437_not_mem_Gp hsyl (fun h => hfbS h.1) hsq
-  have hf1 : (fb : E) ≠ 1 := burnsideF437_ne_one hfbS
+  have hf1 : (fb : E) ≠ 1 := ne_one_of_not_mem hfbS
   have hcls' := hcls E Gp M₁ M₂ hyp.amalgam Tb hTb fb hfbT hfbS hsq
   have hFG : chart.IsFieldInv (fb : E) ∨ chart.IsGraphInv (fb : E) := by
     rcases hcls' with h | h | h

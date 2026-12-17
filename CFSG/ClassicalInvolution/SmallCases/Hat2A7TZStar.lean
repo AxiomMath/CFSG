@@ -33,7 +33,7 @@ theorem exists_commuting_conj_ne (hnab : ∃ a b : F, a * b ≠ b * a) {t : F} (
   have := hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · apply ht1
-    refine Hat2A7.center_trivial_of_simple hnab t fun y => ?_
+    refine LargeExtraspecial.AS35W.eq_one_of_central hnab t fun y => ?_
     have h1 := hc y
     rw [h, Subgroup.mem_bot] at h1
     have h2 : y * t * y⁻¹ = t := by

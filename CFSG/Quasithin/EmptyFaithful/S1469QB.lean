@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -65,13 +67,13 @@ private theorem mem_blockZ_of_comm_of_upper {L P : Subgroup G} {n : ℕ} {F : Ty
     (ha1 : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 1) (hu : u ∈ blockU L)
     (hc : d * u * d⁻¹ * u⁻¹ ∈ blockZ L) : u ∈ blockZ L := by
   have hcU : d * u * d⁻¹ * u⁻¹ ∈ blockU L :=
-    Subgroup.mul_mem _ (mem_blockU_conj hdL hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (H13.conj_mem_blockU_ch6 hdL hu) (Subgroup.inv_mem _ hu)
   have h1 := (A.mem_blockZ_iff hcU).1 hc
   have e : (⟨d * u * d⁻¹ * u⁻¹, hcU⟩ : blockU L) =
-      ⟨d * u * d⁻¹, mem_blockU_conj hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
+      ⟨d * u * d⁻¹, H13.conj_mem_blockU_ch6 hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
   rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, A.toAdd_beta_conj ⟨d, hdL⟩ hu] at h1
   set v : Fin 2 → F := Multiplicative.toAdd (A.β ⟨u, hu⟩) with hv
-  have hdet := apply_zero_zero_mul_apply_one_one hup
+  have hdet := diag_mul_diag hup
   have ha' : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 1 ≠ 1 := by
     intro h5
     rw [h5, mul_one] at hdet
@@ -134,7 +136,7 @@ theorem lin2_commute_of_borel {L P : Subgroup G} {n : ℕ} {c : G} (hn : 1 < n) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨F, _, _, ⟨A⟩⟩ := exists_adapted (by omega : 0 < n) hlin hP
   have h2 : (2 : F) = 0 := two_eq_zero_of_card (by omega) A.card_eq
-  have hneg : (-1 : F) = 1 := neg_eq_self_of_two_eq_zero h2 1
+  have hneg : (-1 : F) = 1 := sixTorus_neg_eq h2 1
   have hQP : pCoreOf 2 L ≤ P := hP.pCoreOf_le
   have hPL : P ≤ L := hP.le
   have hQL : pCoreOf 2 L ≤ L := pCoreOf_le 2 L

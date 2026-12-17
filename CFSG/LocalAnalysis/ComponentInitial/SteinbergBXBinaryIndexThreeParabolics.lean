@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBorelOvergroups
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,11 +17,9 @@ open Matrix Subgroup
 
 variable {n : ℕ}
 
-theorem eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-
 theorem upperTriangular_eq_unitriangular :
     upperTriangular n (ZMod 2) = unitriangular n (ZMod 2) := by
-  refine le_antisymm (fun A hA => ⟨hA, fun i => eq_one_of_ne_zero _ fun h0 => ?_⟩)
+  refine le_antisymm (fun A hA => ⟨hA, fun i => zmod2_eq_one _ fun h0 => ?_⟩)
     (unitriangular_le_upperTriangular n _)
   have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := A.2
   rw [det_of_isUpperTriangular (mem_upperTriangular_iff_isUpperTriangular.mp hA),
@@ -45,10 +45,6 @@ theorem flagStabilizer_Icc :
     · exact absurd ⟨hj, by omega⟩ hjI
   · intro g hg
     exact Subgroup.subset_closure (Or.inl hg)
-
-theorem unitriangular_le_flagStabilizer (I : Set ℕ) :
-    unitriangular n (ZMod 2) ≤ flagStabilizer n (ZMod 2) I :=
-  (unitriangular_le_upperTriangular n _).trans (upperTriangular_le_flagStabilizer I)
 
 variable {j : ℕ}
 
@@ -256,7 +252,7 @@ theorem relIndex_parabolic (hj : 1 ≤ j) (hjn : j < n) :
       (flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})) := fun h2 => by
     have h := T.not_dvd_index
     rw [hT] at h
-    exact h (h2.trans (relIndex_dvd_index_of_le (unitriangular_le_flagStabilizer _)))
+    exact h (h2.trans (relIndex_dvd_index_of_le (Quasithin.H13.KG1297.unitriangular_le_flag _)))
   have hne1 : (unitriangular n (ZMod 2)).relIndex
       (flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})) ≠ 1 := fun h1 =>
     reflection_notMem_unitriangular hj hjn
@@ -435,7 +431,7 @@ theorem mulVec_outsidePlane {g : SpecialLinearGroup (Fin 3) (ZMod 2)}
     (single_mem_flagSpace (c := (1 : Fin 3)) (by decide))) 2 (by decide)
   rw [mulVec_single_one, col_apply] at hc0 hc1
   have hg22 : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 2 = 1 := by
-    apply eq_one_of_ne_zero
+    apply zmod2_eq_one
     intro h0
     have hrow : ∀ c, (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 c = 0 := by
       intro c
@@ -514,7 +510,7 @@ theorem card_parabolic_three {j : ℕ} (hj : 1 ≤ j) (hjn : j < 3) :
     (flagStabilizer 3 (ZMod 2) (Set.Icc 1 (3 - 1) \ {j}))).card_mul_index
   have hU : Nat.card ((unitriangular 3 (ZMod 2)).subgroupOf
       (flagStabilizer 3 (ZMod 2) (Set.Icc 1 (3 - 1) \ {j}))) = 8 := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe (unitriangular_le_flagStabilizer _)).toEquiv,
+    rw [Nat.card_congr (subgroupOfEquivOfLe (Quasithin.H13.KG1297.unitriangular_le_flag _)).toEquiv,
       card_unitriangular, Nat.card_zmod]
     norm_num
   rw [hU, ← Subgroup.relIndex, relIndex_parabolic hj hjn] at h
@@ -552,7 +548,7 @@ theorem parabolics_three_ne_and_sup :
       (subflag_stabilizer_generation (K := ZMod 2) (n := 3) ∅).1, Subgroup.closure_le]
     rintro g (hg | ⟨k, hk, hkn, -, rfl⟩)
     · rw [upperTriangular_eq_unitriangular] at hg
-      exact Subgroup.mem_sup_left (unitriangular_le_flagStabilizer _ hg)
+      exact Subgroup.mem_sup_left (Quasithin.H13.KG1297.unitriangular_le_flag _ hg)
     · interval_cases k
       · exact Subgroup.mem_sup_left (reflection_mem_parabolic hk hkn)
       · exact Subgroup.mem_sup_right (reflection_mem_parabolic hk hkn)
@@ -569,7 +565,7 @@ theorem eq_or_eq_parabolic {A : Subgroup (SpecialLinearGroup (Fin n) (ZMod 2))}
       refine flagStabilizer_anti fun i hi => ?_
       obtain ⟨hi1, hin, hr⟩ := hi
       exact mem_cuts.2 ⟨hi1, by omega, fun hij => hjI (by subst hij; exact ⟨hi1, hin, hr⟩)⟩
-    have hmul := relIndex_mul_relIndex _ _ _ (unitriangular_le_flagStabilizer _) hMA
+    have hmul := relIndex_mul_relIndex _ _ _ (Quasithin.H13.KG1297.unitriangular_le_flag _) hMA
     rw [relIndex_parabolic hj hjn] at hmul
     have hne : (flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})).relIndex A ≠ 0 :=
       Subgroup.index_ne_zero_of_finite
@@ -631,7 +627,7 @@ theorem binary_linear_index_three_sylow_overgroups_are_single_root_parabolics {n
       ∀ j : ℕ, 1 ≤ j → j < n →
         (flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j})).map γ.toMonoidHom =
           flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {n - j}) := by
-  refine ⟨fun g => eq_one_of_ne_zero _ ((isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero,
+  refine ⟨fun g => zmod2_eq_one _ ((isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero,
     fun j hj hjn => reflection_eq_permMatrix hj hjn, fun A hUA h3 => eq_or_eq_parabolic hUA h3,
     fun j hj hjn => ⟨parabolic_eq_closure hj hjn, relIndex_parabolic hj hjn⟩, fun h3 => ?_,
     by rw [normalizer_unitriangular, upperTriangular_eq_unitriangular],

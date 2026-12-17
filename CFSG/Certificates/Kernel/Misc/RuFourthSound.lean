@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Misc.RuFourthSoundGen
 import CFSG.Certificates.Kernel.Spor.TextAtSound
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.String.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -42,9 +44,6 @@ section Ints
 open CFSG.KS.SporSch.LyTxt (tv tv_pos tv_neg tv_nil ofDigitChars_snoc isDigit_of char_of_beq
   ne_of_beq_false)
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 private theorem strictL_eq (y : Nat) (k : Nat → List Int) : intsGo.strictL y k = k y := by
   cases y <;> rfl
 
@@ -56,7 +55,7 @@ private theorem fmtGo_cons (ch : Char) (cs : List Char) (s : Nat) :
       bIf(Nat.beq c 32, bIf(Nat.beq s 2, fmtGo cs 0, false), false))))) (Char.toNat ch) := by
   unfold fmtGo
   dsimp only
-  exact strictB_eq' _ _
+  exact PackFld.strictB_eqP _ _
 
 private theorem intsGo_cons (ch : Char) (cs : List Char) (v : Nat) (neg st : Bool) :
     intsGo (ch :: cs) v neg st = (fun c =>
@@ -125,11 +124,6 @@ private theorem nl_state {s : Nat} (h : Bool.rec (motive := fun _ => Bool) (Nat.
     exact Or.inr (Nat.eq_of_beq_eq_true h)
   · exact Or.inl (Nat.eq_of_beq_eq_true h0)
 
-private theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 private theorem state_cases {s v : Nat} {neg st : Bool} {acc : List Char} (h : IState s v neg st acc) :
     s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 := by
   rcases h with ⟨h | h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> omega
@@ -165,17 +159,17 @@ private theorem intsGo_spec : ∀ (cs : List Char) (s v : Nat) (neg st : Bool) (
       have hdig : ch.isDigit = true := isDigit_of hd
       have h1 := Nat.le_of_ble_eq_true hd'.1
       have h2 := Nat.le_of_ble_eq_true hd'.2
-      rw [beq_false (by omega : ch.toNat ≠ 32), beq_false (by omega : ch.toNat ≠ 45)]
+      rw [nbeqF (by omega : ch.toNat ≠ 32), nbeqF (by omega : ch.toNat ≠ 45)]
       dsimp only
       have hsp : (ch == ' ') = false := by
-        have := ne_of_beq_false (c := ch) (n := 32) (beq_false (by omega)) (by decide)
+        have := ne_of_beq_false (c := ch) (n := 32) (nbeqF (by omega)) (by decide)
         simpa using this
       rw [List.splitOnPPrepend_cons_neg (p := fun x => x == ' ') hsp]
       have hone : Nat.ofDigitChars 10 [ch] 0 = 0 * 10 + (ch.toNat - 48) := by
         have := ofDigitChars_snoc [] ch
         rwa [List.nil_append, Nat.ofDigitChars_nil] at this
       rcases hS with ⟨hs, rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, ds, hne, hds, rfl, rfl, hpos⟩
-      · have hs1 : Nat.beq s 1 = false := beq_false (by omega)
+      · have hs1 : Nat.beq s 1 = false := nbeqF (by omega)
         rw [hs1] at h
         dsimp only at h
         refine intsGo_spec cs 2 _ false true [ch] (Or.inr (Or.inr ⟨rfl, rfl, [ch], by simp,
@@ -195,7 +189,7 @@ private theorem intsGo_spec : ∀ (cs : List Char) (s v : Nat) (neg st : Bool) (
         · have : ch.toNat ≠ 48 := fun e => by rw [e] at h48; exact absurd h48 (by decide)
           change 0 < 0 * 10 + (ch.toNat - 48)
           omega
-      · rw [(beq_false (by omega) : Nat.beq 2 1 = false)] at h
+      · rw [(nbeqF (by omega) : Nat.beq 2 1 = false)] at h
         dsimp only at h
         refine intsGo_spec cs 2 _ neg true (ch :: (if neg then '-' :: ds else ds).reverse)
           (Or.inr (Or.inr ⟨rfl, rfl, ds ++ [ch], by simp, fun c hc => ?_, ?_, ?_, fun hn => ?_⟩)) h
@@ -224,7 +218,7 @@ private theorem intsGo_spec : ∀ (cs : List Char) (s v : Nat) (neg st : Bool) (
       rw [h45] at h
       dsimp only at h
       have hc : ch = '-' := char_of_beq h45 (by decide)
-      rw [beq_false (by rw [hc]; decide : ch.toNat ≠ 32), h45]
+      rw [nbeqF (by rw [hc]; decide : ch.toNat ≠ 32), h45]
       dsimp only
       rw [List.splitOnPPrepend_cons_neg (p := fun x => x == ' ') (by rw [hc]; decide), hc]
       rcases state_cases hS with rfl | rfl | rfl | rfl
@@ -265,11 +259,6 @@ private theorem intsGo_spec : ∀ (cs : List Char) (s v : Nat) (neg st : Bool) (
       rw [h32'] at h
       exact absurd (h : false = true) Bool.false_ne_true
 
-private theorem isEmpty_ofList (l : List Char) : (String.ofList l).isEmpty = l.isEmpty := by
-  cases l with
-  | nil => rfl
-  | cons c l => simp
-
 theorem intsK_sound {cs : List Char} (h : wordsTextOK cs = true) :
     (parseWords (String.ofList cs))[0]! = intsK cs := by
   have hspec := intsGo_spec cs 3 0 false false [] (Or.inl ⟨Or.inl rfl, rfl, rfl, rfl, rfl⟩) h
@@ -305,7 +294,7 @@ theorem intsK_sound {cs : List Char} (h : wordsTextOK cs = true) :
   obtain ⟨rest, hrest⟩ := hsplit
   unfold parseWords
   rw [CFSG.KS.SporSch.LyTxt.splitOn_nl, List.splitOnPPrepend_nil_right, hrest, List.map_cons,
-    List.filter_cons_of_pos (by rw [isEmpty_ofList]; simpa using hne), List.map_cons]
+    List.filter_cons_of_pos (by rw [ofList_isEmpty]; simpa using hne), List.map_cons]
   change parseLine (String.ofList l) = intsGo cs 0 false false
   rw [hspec]
   unfold parseLine
@@ -313,13 +302,6 @@ theorem intsK_sound {cs : List Char} (h : wordsTextOK cs = true) :
   rfl
 
 end Ints
-
-theorem lineK_sound_at {cs : List Char} {wd n w a P : Nat}
-    (ha : CFSG.KS.Text.asciiK (cs.take (a + wd * n)) = true)
-    (h : CFSG.KS.Text.lineK wd n w P (cs.drop a) = true) :
-    ∀ i < n, CFSG.Monster.B.Max2.Native.hexAt (String.ofList cs).toUTF8 (a + wd * i) wd =
-      pg w (mask w) P i :=
-  CFSG.KS.Text.lineK_sound_at ha h
 
 theorem hexAt_eq (b : ByteArray) (o w : Nat) :
     CFSG.Monster.B.Co2.Native.hexAt b o w = CFSG.Monster.B.Max2.Native.hexAt b o w := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

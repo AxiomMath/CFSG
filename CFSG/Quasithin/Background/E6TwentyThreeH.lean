@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyThreeG
 public import CFSG.Quasithin.Background.E6TwentyTwo
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -48,7 +49,7 @@ theorem isBlock2_centralizer_inf (hC129 : ASC129Statement G)
     hLb.2.1.trans (Subgroup.centralizer_le inf_le_left)
   have hU₀M : ¬ Subgroup.centralizer (U₀ : Set G) ≤ M := fun hle => hLM (hLH₀.trans hle)
   have hU₀q : E3.mQuot V U₀ ≤ 2 := by
-    have := mQuot_inf_le (U := U) (U' := U') hV2
+    have := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := U') hV2
     rw [hU1, hU'1] at this
     exact this
   have hΓ : U₀ ∈ gammaE64 V M := mem_gammaE64_of_mQuot_lt hV h hU₀V hU₀1 hU₀M (by omega)
@@ -109,7 +110,7 @@ theorem charTwo_centralizer_inf (hV : IsElemAbelian 2 V) (h : HypE61 T M V)
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hU₀1 : U ⊓ U' ≠ ⊥ := fun h0 => hZ (by rw [h0, bot_inf_eq])
   have hU₀q : E3.mQuot V (U ⊓ U') ≤ 2 := by
-    have := mQuot_inf_le (U := U) (U' := U') hV2
+    have := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := U') hV2
     rw [hU1, hU'1] at this
     exact this
   have hΓ : U ⊓ U' ∈ gammaE64 V M :=
@@ -121,7 +122,7 @@ theorem inf_center_le_conjugate {t : G} (ht : t ∈ T) :
     U ⊓ (V ⊓ Subgroup.centralizer (T : Set G)) ≤ CFSG.conjugate U t := by
   intro z hz
   obtain ⟨hzU, -, hzC⟩ := hz
-  rw [BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have hzt : t * z = z * t := (Subgroup.mem_centralizer_iff.mp hzC) t ht
   rw [hzt]
   simpa using hzU
@@ -141,7 +142,7 @@ theorem e623A3Dichotomy_of_inf_ne_bot (hC129 : ASC129Statement G)
       IsBlock2 (CFSG.conjugate X s) (CFSG.conjugate Y s) := fun s hY =>
     Setup.Campbell.isBlock2_map_conj hY s⁻¹
   have hcardU : ∀ s : G, Nat.card (CFSG.conjugate U s) = Nat.card U :=
-    BenderBranch.card_conjugate U
+    LocalAnalysis.GorensteinLyons.card_conjugate_wc U
   have hZt : ∀ s ∈ T, U ⊓ (V ⊓ Subgroup.centralizer (T : Set G)) ≤
       U ⊓ CFSG.conjugate U s := fun s hs =>
     le_inf inf_le_left (inf_center_le_conjugate hs)
@@ -156,7 +157,7 @@ theorem e623A3Dichotomy_of_inf_ne_bot (hC129 : ASC129Statement G)
       (Subgroup.eq_of_le_of_card_ge hUU (hcardU t).le).symm
     have hLt : IsBlock2 (Subgroup.centralizer (U : Set G)) (CFSG.conjugate L t) := by
       have := hconjB t hLb.1
-      rwa [BenderBranch.conjugate_centralizer, hUeq] at this
+      rwa [ComponentClassification.GSLit.conjugate_centralizer, hUeq] at this
     by_cases hLL : L = CFSG.conjugate L t
     · exact Or.inl hLL.symm
     · exact Or.inr (distinctBlocksCommuteStatement _ L _ hH hLb.1 hLt hLL)
@@ -164,8 +165,8 @@ theorem e623A3Dichotomy_of_inf_ne_bot (hC129 : ASC129Statement G)
     have hUU' : ¬ U ≤ CFSG.conjugate U t⁻¹ := by
       intro hle
       apply hUU
-      have h1 := BenderBranch.conjugate_mono hle t
-      rw [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one] at h1
+      have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle t
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at h1
       have h2 := Subgroup.eq_of_le_of_card_ge h1 (hcardU t).ge
       rw [h2]
     have hb1 := isBlock2_centralizer_inf hC129 hV h hm hUV hU1 hLb.1 hL3 hLM
@@ -175,8 +176,8 @@ theorem e623A3Dichotomy_of_inf_ne_bot (hC129 : ASC129Statement G)
     have hb2' : IsBlock2 (Subgroup.centralizer ((U ⊓ CFSG.conjugate U t : Subgroup G) : Set G))
         (CFSG.conjugate L t) := by
       have := hconjB t hb2
-      rwa [BenderBranch.conjugate_centralizer, BenderBranch.conjugate_inf,
-        BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one,
+      rwa [ComponentClassification.GSLit.conjugate_centralizer, LocalAnalysis.GorensteinLyons.conjugate_inf_wc,
+        H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one',
         inf_comm] at this
     have hM₀ : ¬ Subgroup.centralizer ((U ⊓ CFSG.conjugate U t : Subgroup G) : Set G) ≤ M :=
       fun hle => hLM (hb1.2.1.trans hle)

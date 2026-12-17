@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430ONCover
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieRed
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoOutHolds
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieTwoInnHolds
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 

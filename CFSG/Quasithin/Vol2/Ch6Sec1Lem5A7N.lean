@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5A7S
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5A7M
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.Module
 
 public section
 
@@ -57,7 +59,7 @@ theorem coords_alt7_ch615 {F : Subgroup (MulAut V)} (h : AlternatingNatural F (c
   let π : ↥(alternatingGroup (Fin 7)) →* ↥F := π₀
   have hπ : (FFModel.altDn 7).RealizesVia F (commV F) ⊥ π := hπ₀
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   obtain ⟨hsurj, -, -, -, -, -, -, β₀, hβs, hβk, hβe⟩ := hπ
   let K : Subgroup ↥(G6.coreMod 7) :=
     (Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7).subgroupOf (G6.coreMod 7)
@@ -203,7 +205,7 @@ theorem sig_mem_normalizer_ch615 {S : Subgroup (MulAut V)} (hSF : S ≤ F)
     (t : ↥(Subgroup.normalizer (F : Set (MulAut V))))
     (htS : ∀ s ∈ S, (t : MulAut V) * s * (t : MulAut V)⁻¹ ∈ S) :
     sig_ch615 ι t ∈ Subgroup.normalizer (Even7.D : Set (Perm (Fin 7))) := by
-  refine mem_normalizer_of_conj_mem_ch615 fun d hd => ?_
+  refine mem_normalizer_of_forall fun d hd => ?_
   obtain ⟨s, hs, rfl⟩ := hDS d hd
   have hts := htS s hs
   have e : sig_ch615 ι t * (ι ⟨s, hSF hs⟩ : Perm (Fin 7)) * (sig_ch615 ι t)⁻¹ =
@@ -320,7 +322,7 @@ theorem bad_ch615 {S Tx Jx Kx : Subgroup (MulAut V)} (hSF : S ≤ F)
       rintro y ⟨A, hAJ, hoff, hyA⟩
       have hAN : A ≤ N := (hAJ.trans hJT).trans hTN
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have := B1.isElementaryAbelian_of_isElemAbelian2 hoff.2.2.1
+      have := CGT.PushingUpLit.CGT6.isElementaryAbelian_two_of hoff.2.2.1
       have : CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf N) :=
         CFSG.IsElementaryAbelian.subgroupOf hAN
       have : CFSG.IsElementaryAbelian 2 ↥(imgS_ch615 ι A) :=
@@ -335,7 +337,7 @@ theorem bad_ch615 {S Tx Jx Kx : Subgroup (MulAut V)} (hSF : S ≤ F)
       have hfin : 6 ≤ finrank (ZMod 2)
           ↥(evenWeight (Fin 7) ⊓ fixedVectors (imgS_ch615 ι A)) + r := by
         have h0 := hoff.2.2.2 ⊥ bot_le
-        rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul,
+        rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul,
           Nat.card_congr β.toEquiv, B45Alt7.card_coreMod7, hr, card_fixV_imgS_ch615 ι β hβ hAN,
           card_evenWeight_inf_ch615, ← pow_add] at h0
         rw [add_comm]

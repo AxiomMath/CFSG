@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverLarge
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -50,14 +52,6 @@ theorem exists_twoPartExp : ∃ e : ℕ, e ≡ 1 [MOD 2 ^ (Nat.card G).factoriza
     exact orderOf_dvd_iff_pow_eq_one.1 (hxo.trans hoe)
 
 end TwoPart
-
-theorem eq_one_of_odd_of_pow_two {G : Type*} [Group G] {x : G} (hodd : Odd (orderOf x)) {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : x = 1 :=
-  UnbalancedCatalog.EvenLinearSL.eq_one_of_odd_orderOf hodd hk
-
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {H : Subgroup G} (hH : Odd (Nat.card H))
-    {x : G} (hx : x ∈ H) : Odd (orderOf x) :=
-  hH.of_dvd_nat (Subgroup.orderOf_dvd_natCard H hx)
 
 theorem odd_card_center_of_psl3 {Q : Type} [Group Q] [Finite Q] (hQ : commutator Q = ⊤) {m : ℕ}
     (hm : 3 ≤ m)
@@ -126,21 +120,6 @@ theorem odd_card_center_of_psl3 {Q : Type} [Group Q] [Finite Q] (hQ : commutator
   rw [Subgroup.orderOf_coe, hz] at h3
   exact hoodd h3
 
-theorem map_center_eq_inf_centralizer {G : Type*} [Group G] (A : Subgroup G) :
-    (center A).map A.subtype = A ⊓ centralizer (A : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨a.2, mem_centralizer_iff.2 fun y hy => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.1 ha ⟨y, hy⟩)
-  · rintro ⟨hxA, hxC⟩
-    refine ⟨⟨x, hxA⟩, mem_center_iff.2 fun y => Subtype.ext ?_, rfl⟩
-    exact mem_centralizer_iff.1 hxC y y.2
-
-theorem card_inf_centralizer_eq {G : Type*} [Group G] (A : Subgroup G) :
-    Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G) = Nat.card (center A) := by
-  rw [← map_center_eq_inf_centralizer, card_map_of_injective A.subtype_injective]
-
 theorem pow_eq_self_of_dvd {G M : Type*} [Group G] [Finite G] [Group M] {e : ℕ}
     (he : e ≡ 1 [MOD 2 ^ (Nat.card G).factorization 2]) {y : M} {k : ℕ} (hy : y ^ 2 ^ k = 1)
     (hord : orderOf y ∣ Nat.card G) : y ^ e = y := by
@@ -198,7 +177,7 @@ theorem eq_of_psi_eq (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgro
     have h1 : b = a * (a⁻¹ * b) := by group
     rw [h1, hcomm.mul_pow, hak, one_mul] at hbk
     exact hbk
-  have h1 := eq_one_of_odd_of_pow_two (odd_orderOf_of_mem hZ hz) hzk
+  have h1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ hz) hzk
   rw [inv_mul_eq_one] at h1
   exact h1
 
@@ -245,7 +224,7 @@ theorem commute_of_psi_commute (hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G
       _ = z * (t * z) * t := by rw [hzt]
       _ = (z * t) * (z * t) := by group
       _ = 1 := h1
-  have h1 := eq_one_of_odd_of_pow_two (odd_orderOf_of_mem hZ (show z ∈ _ from ⟨hzA, hzC⟩)) hz2
+  have h1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ (show z ∈ _ from ⟨hzA, hzC⟩)) hz2
   rw [hz] at h1
   calc y * t = y * t * y⁻¹ * t⁻¹ * (t * y) := by group
     _ = t * y := by rw [h1, one_mul]

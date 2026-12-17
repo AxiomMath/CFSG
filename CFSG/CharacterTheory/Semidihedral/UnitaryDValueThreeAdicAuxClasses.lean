@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicAuxCoset
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_conj_QT (hgw : D.GWStep)
   set K := Subgroup.centralizer ({w'} : Set G) with hK
   have hcardS : Nat.card ((Subgroup.centralizer ({w'} : Set G) ⊓ D.QT).subgroupOf K) =
       3 ^ (Nat.card K).factorization 3 := by
-    rw [card_subgroupOf_of_le' inf_le_left, E.card_centralizer_inf_QT hsyl hw'Q hw'P,
+    rw [natCard_subgroupOf inf_le_left, E.card_centralizer_inf_QT hsyl hw'Q hw'P,
       hsyl w' hw'Q hw'P]
   let S : Sylow 3 K := Sylow.ofCard _ hcardS
   have hgZ : ∀ z ∈ E.Z, g * z * g⁻¹ ∈ K := by
@@ -83,7 +86,7 @@ theorem exists_conj_QT (hgw : D.GWStep)
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R S
   set r := (c : G) * g with hr
   have hrw : r * w * r⁻¹ = w' := by
-    rw [hr, conj_mul_eq, hg]
+    rw [hr, conj_frob_eq, hg]
     exact conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp c.2)
   have hrZ : ∀ z ∈ E.Z, r * z * r⁻¹ ∈ D.QT ∧ r * z * r⁻¹ ∈ K := by
     intro z hz
@@ -120,20 +123,20 @@ theorem exists_conj_QT (hgw : D.GWStep)
     rw [E.t_conj_Z hu]
     exact hu
   have hrN : r ∈ Subgroup.normalizer (Subgroup.zpowers (E.u₀ ^ 3) : Set G) :=
-    mem_normalizer_of_conj_mem_of_finite hrZZ
+    mem_normalizer_of_forall hrZZ
   rcases D.normalizer_conj_of_le_W hu₀3W E.u₀_cube_ne_one htZ hrN with hfix | hinv
   ·
     have hfix3 := hfix _ E.u₀_cube_mem_Z
     have hrT := E.centralizer_le_normalizer_T hgw E.u₀_cube_mem_Z E.u₀_cube_ne_one
-      (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hfix3))
+      (Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_eq hfix3))
     exact D.exists_conj_QT_of_mem_CT (E.mem_CT_of_fix hrT hfix3) hw hw'Q hrw
   ·
     exfalso
     have hinv3 := hinv _ E.u₀_cube_mem_Z
     have hfix3 : r * D.y⁻¹ * E.u₀ ^ 3 * (r * D.y⁻¹)⁻¹ = E.u₀ ^ 3 := by
-      rw [conj_mul_eq, inv_inv, D.y_inv_conj_W hu₀3W, conj_inv_eq, hinv3, inv_inv]
+      rw [conj_frob_eq, inv_inv, D.y_inv_conj_W hu₀3W, conj_inv_eq, hinv3, inv_inv]
     have hrT := E.centralizer_le_normalizer_T hgw E.u₀_cube_mem_Z E.u₀_cube_ne_one
-      (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hfix3))
+      (Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_eq hfix3))
     have hinvC := D.mul_y_conj_mul_mem_C (E.mem_CT_of_fix hrT hfix3) (D.QT_le_CT hw)
     rw [show r * D.y⁻¹ * D.y = r by group, hrw] at hinvC
     have hw2C : w * w ∈ D.C := by
@@ -182,7 +185,7 @@ theorem ncard_coset_self (hgw : D.GWStep)
       exact ⟨congrArg Subtype.val h, c.2⟩
     · intro h
       exact Subtype.ext h.1
-  rw [hcent, card_subgroupOf_of_le' inf_le_right, E.card_centralizer_inf_QT hsyl hw hwP] at h1
+  rw [hcent, natCard_subgroupOf inf_le_right, E.card_centralizer_inf_QT hsyl hw hwP] at h1
   have hQ : Nat.card (ConjAct D.QT) = 3 ^ E.h * 9 := by
     rw [Nat.card_congr ConjAct.ofConjAct.toEquiv, E.card_QT_eq, pow_add]
     norm_num

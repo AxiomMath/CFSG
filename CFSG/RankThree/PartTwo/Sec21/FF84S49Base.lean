@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S47
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3M0
 public import CFSG.RankThree.PartTwo.Sec21.FF84S48Orb
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreSec45
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF84S47Model
 
 public section
 
@@ -41,12 +45,12 @@ theorem conj_piStar {X A U : Subgroup G} {q : ℕ} (g : G) (hU : U ∈ PiStar X 
       intro x hx
       rw [mem_conjBy_iff']
       apply hUV
-      rw [mem_conjBy_iff]; simpa [mul_assoc] using hx
+      rw [StandardType.GGFF.mem_conjBy]; simpa [mul_assoc] using hx
     have h2 : conjBy g⁻¹ V ≤ X := by
       intro x hx
       rw [mem_conjBy_iff'] at hx
       have := hVX hx
-      rw [mem_conjBy_iff] at this
+      rw [StandardType.GGFF.mem_conjBy] at this
       simpa [mul_assoc] using this
     have h3 : IsPGroup q (conjBy g⁻¹ V) := hVq.map (MulAut.conj g⁻¹).toMonoidHom
     have h4 : A ≤ Nor (conjBy g⁻¹ V) := by
@@ -98,7 +102,7 @@ theorem op2_cen_eq (hchar : CFSG.Assembly.IsCharTwoType G) {S E : Subgroup G} {x
   have hQN : Cen x ≤ Nor (Op 2 (Cen x)) := le_nor_op2 _
   have hSQ : S ≤ Nor (Op 2 (Cen x)) := hSx.trans hQN
   have hsup : IsPGroup 2 (S ⊔ Op 2 (Cen x) : Subgroup G) :=
-    hS.isPGroup.to_sup_of_normal_right' (op2_isPGroup _) hSQ
+    hS.isPGroup.to_sup_of_normal_right' (S3.S36_op2_isPGroup _) hSQ
   have hEsup : E ≤ Nor (S ⊔ Op 2 (Cen x)) := fun g hg => nor_sup_pt (hEN hg) (hQN (hEx hg))
   have h1 : S ⊔ Op 2 (Cen x) = S := hmax.2.2.2 _ le_sup_left le_top hsup hEsup
   have hQS : Op 2 (Cen x) ≤ S := sup_eq_left.1 h1
@@ -108,13 +112,9 @@ theorem op2_cen_eq (hchar : CFSG.Assembly.IsCharTwoType G) {S E : Subgroup G} {x
   exact le_antisymm hQS (hSQc.trans (B_charTwo_cen hchar hx2))
 
 omit [Finite G] in
-theorem le_cen_of_mem_cenS {E : Subgroup G} {x : G} (hx : x ∈ CenS E) : E ≤ Cen x := fun e he =>
-  Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hx e he)
-
-omit [Finite G] in
 theorem conjBy_top (g : G) : conjBy g (⊤ : Subgroup G) = ⊤ := by
   ext x
-  rw [mem_conjBy_iff]
+  rw [StandardType.GGFF.mem_conjBy]
   simp
 
 namespace S48Ctx
@@ -166,7 +166,7 @@ theorem E_cen_cases {e : G} (he : e ∈ Subgroup.closure ({b, b₁} : Set G)) (h
   have hb₁3 : b₁ ^ 3 = 1 := c.hB3 b₁ (mem_b₁ c.sec)
   have hcomm : b * b₁ = b₁ * b := c.hBcomm b (mem_b c.sec) b₁ (mem_b₁ c.sec)
   have hcbb : Commute b b₁ := hcomm
-  obtain ⟨i, j, rfl⟩ := mem_closure_pair_comm hcomm he
+  obtain ⟨i, j, rfl⟩ := exists_zpow_form hcomm he
   have h3b : (b * b₁) ^ 3 = 1 := c.hB3 _ (mul_mem (mem_b c.sec) (mem_b₁ c.sec))
   have h3b' : (b * b₁⁻¹) ^ 3 = 1 :=
     c.hB3 _ (mul_mem (mem_b c.sec) (inv_mem (mem_b₁ c.sec)))
@@ -212,7 +212,7 @@ include hU
 
 theorem S_core {cc : G} (hcc : cc = b₁ ∨ cc = b₂) :
     ∃ n, CoreData b cc n B (Op 2 (Nor U)) U :=
-  c.core_ex hU (op2_isPGroup _) (B_le_nor_S hU) (S48_CSb c hU) hcc
+  c.core_ex hU (S3.S36_op2_isPGroup _) (B_le_nor_S hU) (S48_CSb c hU) hcc
 
 theorem U_piStar_E : U ∈ PiStar (Cen b) (Subgroup.closure ({b, b₁} : Set G)) 2 := by
   obtain ⟨U₁, U₂, -, -, -, h⟩ := c.f47
@@ -232,9 +232,9 @@ theorem W_piStar_E :
   have a2 : n⁻¹ * b₁ * n = b := conj_inv_of hn1
   have e1 : conjBy n⁻¹ (Cen b) = Cen b₁ := by rw [conjBy_cen, inv_inv, a1]
   have e2 : conjBy n⁻¹ (Subgroup.zpowers b₁) = Subgroup.zpowers b := by
-    rw [conjBy_zpowers, inv_inv, a2]
+    rw [FF81.S36.conjBy_zp, inv_inv, a2]
   have e3 : conjBy n⁻¹ (conjBy n (Op 2 (Nor U)) ⊓ Cen b) = Op 2 (Nor U) ⊓ Cen b₁ := by
-    rw [conjBy_inf, conjBy_inv_conjBy, e1]
+    rw [FF81.S58.s58_conjBy_inf, conjBy_inv_conjBy, e1]
   rw [e3, e1, e2] at h7
   refine piStar_of_le (A' := Subgroup.zpowers b) ((Subgroup.zpowers_le).2
     (Subgroup.subset_closure (by simp))) ?_ h7
@@ -249,7 +249,7 @@ theorem UW_piStar_E (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {c' : G} (hc' : 
   have hcen : Cen c' = Cen b₁ := by
     rcases hc' with rfl | rfl
     · rfl
-    · exact cen_inv b₁
+    · exact FF79.cen_inv b₁
   have hD : Cen (b * c') ≤ Nor (Subgroup.closure ({b, c'} : Set G)) := by
     rcases hc' with rfl | rfl
     · exact c.hD
@@ -291,7 +291,7 @@ theorem S_piStar_E (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) :
     Op 2 (Nor U) ∈ PiStar ⊤ (Subgroup.closure ({b, b₁} : Set G)) 2 := by
   have := E_isEA c
   refine B_max_of_centralizers (E := Subgroup.closure ({b, b₁} : Set G)) (E_card c)
-    ⟨le_top, op2_isPGroup _, (B_le_nor_S hU).trans' (E_le_B c)⟩ ?_
+    ⟨le_top, S3.S36_op2_isPGroup _, (B_le_nor_S hU).trans' (E_le_B c)⟩ ?_
   intro e he he1
   rw [top_inf_eq]
   rcases E_cen_cases c he he1 with h | h | h | h
@@ -318,9 +318,9 @@ theorem cycle : ∃ n ∈ Nor (Op 2 (Nor U)) ⊓ Nor B, n * b * n⁻¹ = b₁ �
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with rfl | rfl | rfl
-      · exact (IsoAux.commute_of_sg e2).symm
-      · exact (IsoAux.commute_of_sg f2).symm
-      · exact (IsoAux.commute_of_sg g2).symm
+      · exact (commute_of_sg e2).symm
+      · exact (commute_of_sg f2).symm
+      · exact (commute_of_sg g2).symm
     rwa [c.post.cB] at hcen
   have hnS : n ∈ Nor (Op 2 (Nor U)) := by
     rw [mem_nor_iff_conjBy]
@@ -374,7 +374,7 @@ theorem S49_one_comp₂ (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {x : G}
   have hE : Subgroup.closure ({b, b₁} : Set G) ≤ Nor (Op 2 (Nor U)) :=
     (CFSG.RankThree.PartTwo.Sec21.FF84.S4.S48Ctx.B_le_nor_S hU).trans' (c.E_le_B)
   exact op2_cen_eq c.sec.hyp.char2 (c.S_ea2 hU) hE (c.S_piStar_E hU h180)
-    (c.comm_le_S hU (mem_b₂ c.sec) hx) hx1 (le_cen_of_mem_cenS ((c.S_iso hU).2.2.2.2.2.2 hx))
+    (c.comm_le_S hU (mem_b₂ c.sec) hx) hx1 (FF81.S36.le_cen_of_cenS ((c.S_iso hU).2.2.2.2.2.2 hx))
 
 theorem S49_one_comp₀ (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {x : G}
     (hx : x ∈ ⁅Op 2 (Nor U), Subgroup.zpowers b⁆) (hx1 : x ≠ 1) :
@@ -386,7 +386,7 @@ theorem S49_one_comp₀ (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {x : G}
     · exact CFSG.RankThree.PartTwo.Sec21.FF84.S4.S48Ctx.B_le_nor_S hU (mem_b₁ c.sec)
     · rw [Set.mem_singleton_iff.1 hz]; exact CFSG.RankThree.PartTwo.Sec21.FF84.S4.S48Ctx.B_le_nor_S hU (mem_b₂ c.sec)
   exact op2_cen_eq c.sec.hyp.char2 (c.S_ea2 hU) hE (c.S_piStar_E₁ hU h180)
-    (c.comm_le_S hU (mem_b c.sec) hx) hx1 (le_cen_of_mem_cenS ((c.S_iso hU).2.2.2.2.1 hx))
+    (c.comm_le_S hU (mem_b c.sec) hx) hx1 (FF81.S36.le_cen_of_cenS ((c.S_iso hU).2.2.2.2.1 hx))
 
 theorem S49_one_comp₁ (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {x : G}
     (hx : x ∈ ⁅Op 2 (Nor U), Subgroup.zpowers b₁⁆) (hx1 : x ≠ 1) :
@@ -398,15 +398,13 @@ theorem S49_one_comp₁ (h180 : Nat.card ↥(L ⊓ Cen b₁) = 180) {x : G}
     · exact CFSG.RankThree.PartTwo.Sec21.FF84.S4.S48Ctx.B_le_nor_S hU (mem_b₂ c.sec)
     · rw [Set.mem_singleton_iff.1 hz]; exact CFSG.RankThree.PartTwo.Sec21.FF84.S4.S48Ctx.B_le_nor_S hU (mem_b c.sec)
   have hcen : Subgroup.closure ({b₂, b} : Set G) ≤ Cen x := by
-    refine le_cen_of_mem_cenS ?_
+    refine FF81.S36.le_cen_of_cenS ?_
     have := (c.S_iso hU).2.2.2.2.2.1 hx
     rwa [Set.pair_comm] at this
   exact op2_cen_eq c.sec.hyp.char2 (c.S_ea2 hU) hE (c.S_piStar_E₂ hU h180)
     (c.comm_le_S hU (mem_b₁ c.sec) hx) hx1 hcen
 
 end S48Ctx
-
-theorem cc_eq_formPerm : cc = (List.formPerm [0, 1, 2] : P8) := by decide +kernel
 
 theorem card_L_cen_b₁ (hA : A8Model L)
     (h : FF84Post b L B K b₁ b₂) : Nat.card ↥(L ⊓ Cen b₁) = 180 := by
@@ -416,7 +414,7 @@ theorem card_L_cen_b₁ (hA : A8Model L)
   have h2 : ((e ⟨b₁, hb₁⟩ : A8s) : P8) = cc := he₁ ⟨b₁, hb₁⟩ rfl
   change Nat.card ↥(Subgroup.centralizer ({((e ⟨b₁, hb₁⟩ : A8s) : P8)} : Set P8) ⊓ A8s) =
     Nat.card ↥(L ⊓ Cen b₁) at h1
-  rw [h2, cc_eq_formPerm] at h1
+  rw [h2, cc_eq_formPerm'] at h1
   rw [← h1]
   exact card_inf_of_cycleType3 cycleType_c
 

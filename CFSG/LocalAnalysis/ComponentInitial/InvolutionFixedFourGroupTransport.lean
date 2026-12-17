@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionCentralizerRank
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,7 +16,7 @@ theorem exists_four_group_le_fixedSubgroup_conj {L : Type*} [Group L] [Finite L]
     ∃ V : Subgroup L, V ≤ fixedSubgroup (MulAut.conj g) ∧ IsElementaryAbelian 2 V ∧
       Nat.card V = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ := center_eq_bot_of_isSimpleGroup hL
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hL
   have hg2 : g ^ 2 = 1 := by
     have hmem : g ^ 2 ∈ Subgroup.center L := by
       rw [Subgroup.mem_center_iff]
@@ -27,7 +28,7 @@ theorem exists_four_group_le_fixedSubgroup_conj {L : Type*} [Group L] [Finite L]
     rw [hZ, Subgroup.mem_bot] at hmem
     exact hmem
   have hrank : 2 ≤ CFSG.pRank 2 L := two_le_pRank_of_isQuasisimple_of_odd_center
-    (isQuasisimple_of_isSimpleGroup hL) (by rw [hZ, Subgroup.card_bot]; exact odd_one)
+    (RankThreeTheoremC.zja_isQuasisimple_of_simple hL) (by rw [hZ, Subgroup.card_bot]; exact odd_one)
   have hC := involution_centralizer_contains_four_group hrank hg2
   obtain ⟨A, hA, hAcard⟩ := exists_four_group_of_two_le_pRank hC
   have hA' : IsElementaryAbelian 2 A :=
@@ -42,10 +43,6 @@ theorem exists_four_group_le_fixedSubgroup_conj {L : Type*} [Group L] [Finite L]
   · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact hAcard
 
-theorem congr_apply_eq {L C : Type*} [Group L] [Group C] (e : L ≃* C) (α : MulAut L) (y : C) :
-    MulAut.congr e α y = e (α (e.symm y)) :=
-  rfl
-
 theorem exists_four_group_le_fixedSubgroup_of_congr {L C : Type*} [Group L] [Group C]
     (e : L ≃* C) (α : MulAut L) {V : Subgroup C} (hV : V ≤ fixedSubgroup (MulAut.congr e α))
     (hVab : IsElementaryAbelian 2 V) (hVc : Nat.card V = 4) :
@@ -54,30 +51,11 @@ theorem exists_four_group_le_fixedSubgroup_of_congr {L C : Type*} [Group L] [Gro
   refine ⟨V.map e.symm.toMonoidHom, ?_, IsElementaryAbelian.map _, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have h1 : MulAut.congr e α y = y := hV hy
-    rw [congr_apply_eq] at h1
+    rw [congr_apply'] at h1
     change α (e.symm y) = e.symm y
     have h2 := congrArg e.symm h1
     rwa [MulEquiv.symm_apply_apply] at h2
   · rw [Subgroup.card_map_of_injective e.symm.injective]
     exact hVc
-
-theorem congr_mem_inner_iff {L C : Type*} [Group L] [Group C] (e : L ≃* C) (α : MulAut L) :
-    MulAut.congr e α ∈ inner C ↔ α ∈ inner L := by
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨e.symm y, MulEquiv.ext fun x => ?_⟩
-    have h1 := congrArg (fun φ : MulAut C => φ (e x)) hy
-    simp only [MulAut.conj_apply, congr_apply_eq, MulEquiv.symm_apply_apply] at h1
-    rw [MulAut.conj_apply]
-    apply e.injective
-    rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  · rintro ⟨y, rfl⟩
-    refine ⟨e y, MulEquiv.ext fun x => ?_⟩
-    rw [congr_apply_eq, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
-      MulEquiv.apply_symm_apply]
-
-theorem congr_eq_conj {C : Type*} [Group C] (ψ β : MulAut C) :
-    MulAut.congr ψ β = ψ * β * ψ⁻¹ :=
-  MulEquiv.ext fun _ => rfl
 
 end CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup

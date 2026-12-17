@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSetupSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoStatements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,13 +18,13 @@ namespace JankoFrame
 variable {G : Type} [Group G] {z : G} (fr : JankoFrame G z)
 
 theorem centralizer_P₁_eq : centralizer (fr.P₁ : Set G) = centralizer ({fr.s₁} : Set G) := by
-  rw [fr.P₁_eq, centralizer_zpowers_eq_centralizer]
+  rw [fr.P₁_eq, centralizer_zpowers']
 
 theorem centralizer_P₂_eq : centralizer (fr.P₂ : Set G) = centralizer ({fr.s₂} : Set G) := by
-  rw [fr.P₂_eq, centralizer_zpowers_eq_centralizer]
+  rw [fr.P₂_eq, centralizer_zpowers']
 
 theorem centralizer_P₃_eq : centralizer (fr.P₃ : Set G) = centralizer ({fr.s₃} : Set G) := by
-  rw [fr.P₃_eq, centralizer_zpowers_eq_centralizer]
+  rw [fr.P₃_eq, centralizer_zpowers']
 
 theorem s₁_mem_E : fr.s₁ ∈ fr.E := by
   rw [fr.E_eq_closure]
@@ -54,9 +58,6 @@ theorem s₂_mem_centralizer_t : fr.s₂ ∈ centralizer ({fr.t} : Set G) :=
 theorem s₂_pow_three : fr.s₂ ^ 3 = 1 := by
   rw [← fr.orderOf_s₂]
   exact pow_orderOf_eq_one _
-
-theorem t_mul_z : fr.t * z = z * fr.t :=
-  mem_centralizer_singleton_iff.mp fr.t_mem
 
 theorem t_mem_L : fr.t ∈ fr.L := by
   rw [fr.L_eq]
@@ -95,7 +96,7 @@ theorem z_mem_D : z ∈ fr.D := by
 
 theorem normalizer_D_le (hz : orderOf z = 2) :
     normalizer (fr.D : Set G) ≤ centralizer ({z} : Set G) :=
-  normalizer_le_centralizer_of_center fr.z_mem_D (ne_one_of_orderOf_eq_two hz)
+  normalizer_le_centralizer_of_center fr.z_mem_D (OddStandard.Solomon75.sca_ne_one hz)
     (fun _ hy => (mem_centralizer_singleton_iff.mp (fr.D_le hy)).symm) fr.D_center
 
 theorem isKleinFour_V (hz : orderOf z = 2) : IsKleinFour fr.V := by
@@ -125,7 +126,7 @@ theorem isKleinFour_V (hz : orderOf z = 2) : IsKleinFour fr.V := by
       · exact one_mem _
   rw [heq]
   exact GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions _ _ ht hz'
-    (ne_one_of_orderOf_eq_two fr.orderOf_t) (ne_one_of_orderOf_eq_two hz) fr.t_ne hc
+    (OddStandard.Solomon75.sca_ne_one fr.orderOf_t) (OddStandard.Solomon75.sca_ne_one hz) fr.t_ne hc
 
 theorem card_V (hz : orderOf z = 2) : Nat.card fr.V = 4 :=
   (fr.isKleinFour_V hz).card_four

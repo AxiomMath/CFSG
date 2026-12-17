@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8Basic
 public import CFSG.ClassicalInvolution.Asc77.AscP1Nine3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_orderFour_acting_by_sign (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω
     (fun q hq => mem_normalizer_iff_conjSub_eq.mpr (hPN q hq))
   have h8 : 8 ≤ Nat.card R := hΩ.eight_le_of_mem_RSet hp (mem_RSet_of_isSylow2In hL hRL)
   have hbR : b ∈ R := T3.mem_of_isPGroup hb hRL.1 hRL.2.1 (by omega)
-  have hb' : IsUniqueInvolution R b := uniqueInvolution_restrict hb hRL.1 hbR
+  have hb' : IsUniqueInvolution R b := AscL62.isUniqueInvolution_of_le hb hRL.1 hbR
   have hRn : P ≤ Subgroup.normalizer (R : Set G) := fun q hq =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix q hq)
   have hPR : IsPGroup 2 ↥(P ⊔ R) := hP.to_sup_of_normal_right' hRL.2.1 hRn
@@ -245,7 +246,7 @@ theorem mem_H274_of_conj_mem_sylow {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hJ.1
-  have hJc : J ∈ dComp Ω K := mem_dComp_of_mem_omegaNbr hJ
+  have hJc : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJ
   have hntJ : ∀ J' ∈ twinSet Ω J, J' = J :=
     noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hJΩ
   have hSH : (S : Subgroup G) ≤ H274 Ω K z :=

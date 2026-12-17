@@ -89,8 +89,8 @@ theorem factorization_card_statedOmega_quadMinus_four {F : Type} [Field F] [Fini
     Nat.factorization_mul (pow_ne_zero 12 hq0) h4p1n,
     Nat.factorization_mul h2n (mul_ne_zero h4n h6n),
     Nat.factorization_mul h4n h6n,
-    Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hqzero, mul_zero,
+    add_apply, add_apply, add_apply, add_apply,
+    Nat.factorization_pow, smul_apply, smul_eq_mul, hqzero, mul_zero,
     h4p1, h2, h4, h6]
   ring
 
@@ -238,12 +238,12 @@ private theorem exists_sylow_closure_omegaMinus8 {F : Type} [Field F] [Finite F]
   have hSpg : IsPGroup r (Subgroup.closure S) :=
     IsPGroup.of_card (n := 3 * a) (by rw [hcardS, ← pow_mul, Nat.mul_comm])
   have hrpow : (r ^ a).factorization r = a := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul, hr.factorization_self, mul_one]
   have : Fact r.Prime := ⟨hr⟩
   have hidx : ¬ r ∣ (Subgroup.closure S).index :=
     CFSG.HardMathSupport.Timmesfeld.LinearRank.not_dvd_index_of_card_eq hr _
       (by rw [factorization_card_statedOmega_quadMinus_four hirr hr hr5 hrd, hcardS,
-        Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, hrpow])
+        Nat.factorization_pow, smul_apply, smul_eq_mul, hrpow])
   exact ⟨S, hSpg.toSylow hidx, IsPGroup.toSylow_coe hSpg hidx, hS_comm, hS_odd, hinv⟩
 
 theorem k_CartanSylowAbelian_omegaMinus8 :

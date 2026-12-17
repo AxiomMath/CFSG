@@ -9,6 +9,10 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,9 +27,6 @@ open CFSG.FeitThompson
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem centralizerWithin_eq_inf (X Y : Subgroup G) :
-    centralizerWithin X Y = X ⊓ centralizer (Y : Set G) := (rfl)
 
 theorem sup_eq_and_disjoint_of_isHallPiSubgroup [Finite G] {π : Set ℕ} {M K N : Subgroup G}
     (hKM : K ≤ M) (hNM : N ≤ M) (hnorm : K ≤ normalizer (N : Set G))
@@ -49,7 +50,7 @@ theorem sup_eq_and_disjoint_of_isHallPiSubgroup [Finite G] {π : Set ℕ} {M K N
     Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm
   refine ⟨?_, disjoint_iff.2 hinf⟩
   have hset : Nat.card ↥(N ⊔ K : Subgroup G) = Nat.card ↥M := by
-    have h := natCard_mul_mul_natCard_inf N K
+    have h := card_setMul_mul_card_inf N K
     rw [hinf, ← hcoe] at h
     simpa [hcard] using h
   exact Subgroup.eq_of_le_of_card_ge (sup_le hNM hKM) (le_of_eq hset.symm)
@@ -59,7 +60,7 @@ theorem sup_commutator_eq_of_isHall [Finite G] {M W : Subgroup G} (hWM : W ≤ M
     (hcard : Nat.card ↥M = Nat.card ↥(⁅M, M⁆ : Subgroup G) * Nat.card ↥W) :
     ⁅M, M⁆ ⊔ W = M ∧ Disjoint (⁅M, M⁆ : Subgroup G) W :=
   sup_eq_and_disjoint_of_isHallPiSubgroup hWM (Subgroup.commutator_le_self M)
-    (le_normalizer_commutator_self (le_trans hWM Subgroup.le_normalizer)) hHall hcard
+    (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (le_trans hWM Subgroup.le_normalizer)) hHall hcard
 
 theorem natCard_eq_natCard_commutator_mul [Finite G] {M K U : Subgroup G}
     (h : IsLocalKappaSetup M K U)
@@ -68,7 +69,7 @@ theorem natCard_eq_natCard_commutator_mul [Finite G] {M K U : Subgroup G}
   have hinf : sigmaCore M ⊓ U = ⊥ :=
     le_bot_iff.1 (le_trans (inf_le_inf_left _ le_sup_left)
       (le_of_eq h.semidirect_M.inf_eq_bot))
-  have hq := natCard_mul_mul_natCard_inf (sigmaCore M) U
+  have hq := card_setMul_mul_card_inf (sigmaCore M) U
   rw [hinf, ← hprod] at hq
   simp only [Subgroup.card_bot, mul_one] at hq
   have hq' : Nat.card ↥(⁅M, M⁆ : Subgroup G) = Nat.card ↥(sigmaCore M) * Nat.card ↥U := by
@@ -88,23 +89,6 @@ theorem conj_smul_conjSubgroup (Y : Subgroup G) (g : G) :
   refine ⟨?_, fun hx => ⟨x, hx, rfl⟩⟩
   rintro ⟨y, hy, hyx⟩
   exact mul_left_cancel (mul_right_cancel hyx) ▸ hy
-
-theorem kappaPrimes_nonempty_of_ne_bot [Finite G] {M K : Subgroup G} (hKM : K ≤ M)
-    (hHall : IsHallPiSubgroup (kappaPrimes M) (K.subgroupOf M)) (hKbot : K ≠ ⊥) :
-    (kappaPrimes M).Nonempty := by
-  rcases Set.eq_empty_or_nonempty (kappaPrimes M) with hemp | h
-  · refine absurd (Subgroup.card_eq_one.1 ?_) hKbot
-    have h1 : (Nat.card ↥(K.subgroupOf M)).primeFactors = ∅ := by
-      ext p
-      simp only [Finset.notMem_empty, iff_false]
-      intro hp
-      have hmem := isPiSubgroup_iff.1 hHall.isPiSubgroup p hp
-      rw [hemp] at hmem
-      exact hmem
-    rcases Nat.primeFactors_eq_empty.1 h1 with h | h
-    · exact absurd h Nat.card_pos.ne'
-    · rwa [natCard_subgroupOf hKM] at h
-  · exact h
 
 theorem typeIIToV_of_existsUnique_localTypes [Finite G] {M : Subgroup G}
     (h : ∃! i : Fin 5, localTypes M i) (hI : ¬ IsTypeI M) :
@@ -152,7 +136,7 @@ theorem FBG_maximal_type_dichotomy
   intro G _ _ hamb
   have hFin : Fintype G := Fintype.ofFinite G
   have hoo : IsOddOrderMinimalSimple G := isOddOrderMinimalSimple_of_isFBGAmbient hamb
-  have hcls := Proofs.FBG_five_type_local_classification.{u} h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ G hamb
+  have hcls := FBG_five_type_local_classification_aux.{u} h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ G hamb
   refine ⟨hcls.1, ?_⟩
   by_cases hall : ∀ M : Subgroup G, IsCoatom M → IsTypeI M
   · exact Or.inl hall
@@ -165,7 +149,7 @@ theorem FBG_maximal_type_dichotomy
   obtain ⟨Ms, hMs, hMsne, hKstarhall, -, hinf, hdir, hcycW, hTI, hexh, hlast⟩ :=
     h₈ G hoo M hM K U ⟨hsetup.le_M_K, hsetup.hall_K⟩ hsetup.le_M_U hsetup.semidirect_M
       hsetup.semidirect_UK hsetup.le_normalizer_U hKbot (centralizerWithin (sigmaCore M) K)
-      (centralizerWithin_eq_inf _ _)
+      (centralizerWithin_eq _ _)
   obtain ⟨K', U', hsetup', -⟩ := exists_isLocalKappaSetup h₁ hamb hMs
   have hcardK' : Nat.card ↥K' = Nat.card ↥(centralizerWithin (sigmaCore M) K) :=
     natCard_eq_of_isHallPiSubgroupOf ⟨hsetup'.le_M_K, hsetup'.hall_K⟩ hKstarhall
@@ -214,7 +198,7 @@ theorem FBG_maximal_type_dichotomy
   · intro L hL hLI
     obtain ⟨KL, UL, hsetupL, -⟩ := exists_isLocalKappaSetup h₁ hamb hL
     have hKLbot : KL ≠ ⊥ := fun hk => hLI ((hcls.2 L KL UL hsetupL).1.2 hk)
-    have hκL := kappaPrimes_nonempty_of_ne_bot hsetupL.le_M_K hsetupL.hall_K hKLbot
+    have hκL := kappaPrimes_nonempty_of_isHallPiSubgroup_ne_bot hsetupL.le_M_K hsetupL.hall_K hKLbot
     rcases hexh L hL hκL with ⟨g, hg⟩ | ⟨g, hg⟩
     · exact Or.inl ⟨g, by rw [hg, conj_smul_conjSubgroup]⟩
     · exact Or.inr ⟨g, by rw [hg, conj_smul_conjSubgroup]⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCompFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public noncomputable section
 
@@ -103,52 +105,6 @@ private theorem e6Coset_torusElt_mem {i : Fin 3} {k : Fin Tag.E6.rank}
     exact mul_mem (mul_mem (e6Coset_xUnit_mem h1 _) (hy _)) (e6Coset_xUnit_mem h1 _)
   exact mul_mem (hw t) (hw (-1))
 
-private theorem e6Coset_hVec_fix (i : Fin Tag.E6.rank) {u : ModGL Tag.E6 K}
-    (hc : u * xUnit Tag.E6 K i 1 = xUnit Tag.E6 K i 1 * u)
-    (hp : (u : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (Pi.single i 1)) =
-      rootVec Tag.E6 K (Pi.single i 1))
-    (hn : (u : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (-Pi.single i 1)) =
-      rootVec Tag.E6 K (-Pi.single i 1)) :
-    (u : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K i) = hVec Tag.E6 K i := by
-  have h := congrArg (fun g : ModGL Tag.E6 K =>
-    (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (-Pi.single i 1))) hc
-  simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit, hn,
-    CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single, map_add, hp, one_smul,
-    one_pow] at h
-  exact add_left_cancel (add_right_cancel h)
-
-private theorem e6Coset_eight_le_finrank (W : Submodule K (RootModule Tag.E6 K))
-    (h0 : hVec Tag.E6 K 0 ∈ W) (h2 : hVec Tag.E6 K 2 ∈ W)
-    (hμ : ∀ μ ∈ e6LineRoots 0, rootVec Tag.E6 K μ ∈ W) : 8 ≤ Module.finrank K W := by
-  classical
-  let g : Fin 2 ⊕ ↥(e6LineRoots 0) → Label Tag.E6 :=
-    Sum.elim (fun j => Sum.inl (![0, 2] j))
-      (fun μ => Sum.inr ⟨μ.1, isRoot_of_mem_e6LineRoots μ.2⟩)
-  have h02 : Function.Injective (![0, 2] : Fin 2 → Fin Tag.E6.rank) := by decide
-  have hg : Function.Injective g := by
-    rintro (a | a) (b | b) h
-    · exact congrArg Sum.inl (h02 (Sum.inl.inj h))
-    · cases h
-    · cases h
-    · have h' : (⟨a.1, isRoot_of_mem_e6LineRoots a.2⟩ : {v : Fin Tag.E6.rank → ℤ // IsRoot .E6 v}) =
-          ⟨b.1, isRoot_of_mem_e6LineRoots b.2⟩ := Sum.inr.inj h
-      exact congrArg Sum.inr (Subtype.ext (Subtype.mk.inj h'))
-  have hmem : ∀ k, Finsupp.single (g k) (1 : K) ∈ W := by
-    rintro (j | μ)
-    · fin_cases j
-      · exact h0
-      · exact h2
-    · have e : Finsupp.single (g (Sum.inr μ)) (1 : K) = rootVec Tag.E6 K μ.1 :=
-        (rootVec_eq_single_of_isRoot (isRoot_of_mem_e6LineRoots μ.2)).symm
-      rw [e]
-      exact hμ μ.1 μ.2
-  have hli : LinearIndependent K (fun k => (⟨_, hmem k⟩ : W)) :=
-    LinearIndependent.of_comp W.subtype
-      ((Finsupp.linearIndependent_single_one K (Label Tag.E6)).comp g hg)
-  have hcard := hli.fintype_card_le_finrank
-  rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_coe, card_e6LineRoots] at hcard
-  exact hcard
-
 private theorem e6Coset_eight_le_W0 {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 1) :
     8 ≤ Module.finrank K (e6CosetW ω 0) := by
   have hFM : e6LineFactor K 0 ≤ toralRootGroup .E6 K (e6LineChar ω) := by
@@ -166,10 +122,10 @@ private theorem e6Coset_eight_le_W0 {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 
       (Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ e6LineRoots 0 →
       (-Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ e6LineRoots 0 →
       hVec Tag.E6 K k ∈ e6CosetFix (e6LineFactor K j) := fun j hj k hk hk' =>
-    mem_e6CosetFix.2 fun g hg => e6Coset_hVec_fix k
+    mem_e6CosetFix.2 fun g hg => hVec_fix_of_commute k
       (e6LineFactor_commute hj hg (e6Coset_xUnit_mem hk 1))
       (e6LineFactor_fix_rootVec (Ne.symm hj) hk hg) (e6LineFactor_fix_rootVec (Ne.symm hj) hk' hg)
-  refine e6Coset_eight_le_finrank _ (mem_e6CosetW.2 ⟨hFV₀.2.1, ?_, ?_⟩)
+  refine eight_le_finrank _ (mem_e6CosetW.2 ⟨hFV₀.2.1, ?_, ?_⟩)
     (mem_e6CosetW.2 ⟨hFV₀.2.2, ?_, ?_⟩)
     fun μ hμ => mem_e6CosetW.2 ⟨hFV₀.1 μ hμ, hfixR 1 (by decide) μ hμ, hfixR 2 (by decide) μ hμ⟩
   · exact hfixH 1 (by decide) 0 (by decide) (by decide)
@@ -264,10 +220,6 @@ private theorem e6Coset_xOp_hVec (k j : Fin Tag.E6.rank) :
       hVec Tag.E6 K j + ((Tag.E6.cartan j k).natAbs : K) • rootVec Tag.E6 K (Pi.single k 1) := by
   rw [CFSG.Blueprint.Chevalley.xOp_apply_hVec, mul_one]
 
-private theorem e6Coset_sum_six {M : Type*} [AddCommMonoid M] (f : Fin Tag.E6.rank → M) :
-    ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 :=
-  Fin.sum_univ_six f
-
 private theorem e6Coset_cartan_sums (c : Fin Tag.E6.rank → K) :
     ∑ j, c j * ((Tag.E6.cartan j 0).natAbs : K) = 2 * c 0 + c 2 ∧
       ∑ j, c j * ((Tag.E6.cartan j 2).natAbs : K) = c 0 + 2 * c 2 + c 3 ∧
@@ -295,7 +247,7 @@ private theorem e6CosetLam_eq : e6CosetLam 0 = 0 ∧ e6CosetLam 1 = -1 ∧ e6Cos
 private theorem e6Coset_lam_sum (c : Fin Tag.E6.rank → K) :
     ∑ j, c j * ((e6CosetLam j : ℤ) : K) = -c 1 - c 3 := by
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := e6CosetLam_eq
-  rw [e6Coset_sum_six, h0, h1, h2, h3, h4, h5]
+  rw [bm_sum_six, h0, h1, h2, h3, h4, h5]
   push_cast
   ring
 
@@ -325,15 +277,6 @@ private theorem e6Coset_key : ∀ β ∈ rootFinset .E6, (3 : ℤ) ∣ β e6KacN
     (3 : ℤ) ∣ ∑ j, Tag.E6.cartan 0 j * β j → (3 : ℤ) ∣ ∑ j, Tag.E6.cartan 4 j * β j →
       (3 : ℤ) ∣ ∑ j, Tag.E6.cartan 1 j * β j → False := by
   decide +kernel
-
-private theorem e6Coset_three_ne_zero {ω : Kˣ} (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) : (3 : K) ≠ 0 := by
-  intro h
-  have hω : (ω : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, h3, Units.val_one]
-  have h2 : ((ω : K) - 1) ^ 3 = 0 := by
-    calc ((ω : K) - 1) ^ 3 = (ω : K) ^ 3 - 3 * (ω : K) ^ 2 + 3 * (ω : K) - 1 := by ring
-      _ = 0 := by rw [hω, h]; ring
-  exact h1 (Units.ext (sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h2)))
 
 private theorem e6Coset_eq_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 1)
     {z : RootModule Tag.E6 K}
@@ -399,7 +342,7 @@ private theorem e6Coset_eq_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 1)
   have eN := e6Coset_sum_mul_eq_zero (xOp Tag.E6 K 2 1) e6Coset_xOp_canonicalRep_hVec
     (rootVec_ne_zero (isRoot_single _ 2)) hx
   rw [e6Coset_lam_sum] at eN
-  have hK3 := e6Coset_three_ne_zero hw3 hw1
+  have hK3 := e6Cen_three_ne_zero hw3 hw1
   have c1 : c 1 = 0 := by linear_combination e1 + eN
   have c3 : c 3 = 0 := by linear_combination -eN - c1
   have c0 : c 0 = 0 := by
@@ -410,7 +353,7 @@ private theorem e6Coset_eq_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 1)
     have h : 3 * c 5 = 0 := by linear_combination 2 * e5 - e4 + c3
     exact (mul_eq_zero.1 h).resolve_left hK3
   have c4 : c 4 = 0 := by linear_combination e5 - 2 * c5
-  rw [e6Coset_sum_six, c0, c1, c2, c3, c4, c5]
+  rw [bm_sum_six, c0, c1, c2, c3, c4, c5]
   simp only [zero_smul, add_zero]
 
 theorem e6PlaneCoset_proved : E6PlaneCosetStmt := by
@@ -441,7 +384,7 @@ theorem e6PlaneCoset_proved : E6PlaneCosetStmt := by
     have h := mem_e6CosetW_of_conj (s := 0) (e6Coset_comm (toralRootGroup_le _ hm))
       (fun k => by
         rw [add_zero]
-        exact map_conj_eq_of_mem_normalizer_aux (e6LineFactor_normalizer hw3 hw1 k hm)) hv
+        exact map_conj_eq_of_mem_normalizer' (e6LineFactor_normalizer hw3 hw1 k hm)) hv
     rwa [add_zero] at h
   have h8₁ : 8 ≤ Module.finrank K (e6CosetW ω 1) :=
     (e6Coset_eight_le_W0 hw3 hw1).trans (e6Coset_finrank_le _ hn01)

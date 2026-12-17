@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.TriXSplit
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311v
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311x
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Escape.TwistedTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -224,7 +226,7 @@ theorem uniTwoLineGen_of_core (hCore : FrameCoreTransvection) :
     rw [hk]
     exact ⟨3 * k ^ 2 + 3 * k + 1, by push_cast; ring⟩
   have hq4 : 4 ≤ ℓ ^ f := by
-    have := Inputs2311v.five_le_pow_inputs2311v hℓ hℓ2 hℓ3 hf
+    have := five_le_pow hℓ hℓ2 hℓ3 hf
     omega
   have hK3 : Nat.card K = ℓ ^ (f * 3) := by rw [hK, pow_mul]
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -281,7 +283,7 @@ theorem uniPlaneClosure_eq_top_minus_inputs2311y (hCore : FrameCoreTransvection)
   classical
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have hcx1 : MulAut.conj x ≠ 1 := fun h0 => hx1 (hinj (h0.trans (map_one _).symm))
   obtain ⟨β, hβE, hβ1, y, hyc, hmove, hcomm⟩ :=
     Inputs2311x.exists_moving_rElt_minus_inputs2311x Inputs2311v.triOddA2Escape_holds hℓ hℓ2 hℓ3 hf hq

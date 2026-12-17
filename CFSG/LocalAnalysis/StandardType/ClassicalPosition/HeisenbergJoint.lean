@@ -20,7 +20,7 @@ private lemma heisJoint_isSemisimple {F V : Type} [Field F]
     Module.End.IsSemisimple (e : V →ₗ[F] V) := by
   have hcoe : ((e : V →ₗ[F] V) ^ p) = c • 1 := by
     ext v
-    rw [heisJoint_coe_pow, LinearEquiv.coe_coe, hc v]
+    rw [heisJoint_coe_pow, LinearEquiv.coe_toLinearMap, hc v]
     rfl
   refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
     (Polynomial.Separable.squarefree (Polynomial.separable_X_pow_sub_C c hp hc0)) ?_
@@ -82,6 +82,6 @@ theorem exists_joint_eigen {F V G : Type} [Field F] [IsAlgClosed F] [AddCommGrou
     intro t g v hv
     have hv' : v ∈ (f g).eigenspace (t.1 g) := (Submodule.mem_iInf _).mp hv g
     have hmem := Module.End.mem_eigenspace_iff.mp hv'
-    simpa only [f, χ, LinearEquiv.coe_coe] using hmem
+    simpa only [f, χ, LinearEquiv.coe_toLinearMap] using hmem
 
 end CFSG.StandardType.ClassicalPosition.HeisRank

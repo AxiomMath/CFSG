@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,25 +74,6 @@ theorem card_statedSL_two_zmod (p : ℕ) [Fact p.Prime] :
     ring
   rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 (ZMod p)).toEquiv, hcard,
     show p ^ 2 - 1 = (p + 1) * (p - 1) by rw [← Nat.sq_sub_sq, one_pow]]
-
-theorem index_eq_relIndex_inf_of_sup_eq_top {G : Type*} [Group G] [Finite G] {H L : Subgroup G}
-    [L.Normal] (h : H ⊔ L = ⊤) : H.index = (H ⊓ L).relIndex L := by
-  have h1 : (H ⊓ L).relIndex H * H.index = (H ⊓ L).index :=
-    Subgroup.relIndex_mul_index inf_le_left
-  have h2 : (H ⊓ L).relIndex L * L.index = (H ⊓ L).index :=
-    Subgroup.relIndex_mul_index inf_le_right
-  have h3 : L.index = (H ⊓ L).relIndex H := by
-    rw [← Subgroup.relIndex_top_right, ← h, Subgroup.relIndex_sup_right, inf_comm,
-      Subgroup.inf_relIndex_right]
-  have : (H ⊓ L).IsFiniteRelIndex H := Subgroup.isFiniteRelIndex_of_finiteIndex
-  have hne : (H ⊓ L).relIndex H ≠ 0 := Subgroup.relIndex_ne_zero
-  refine Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) ?_
-  rw [h1, ← h2, h3, mul_comm]
-
-theorem card_mul_relIndex_aux {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  have := Subgroup.card_mul_index (H.subgroupOf K)
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at this
 
 theorem le_comap_statedSL_of_card_eq {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] {K : Subgroup X}
     (ρ : X →* GL (Fin 2) (ZMod p)) (hcard : Nat.card (K.map ρ) = p) :
@@ -217,7 +200,7 @@ theorem ReducedNongeneration.index_eq_succ_of_layer_eq_bot3 (h : ReducedNongener
     exact inf_eq_right.mpr hSρ
   have hF : Subgroup.normalizer ((R : Subgroup X) : Set X) ⊔ L = ⊤ :=
     Sylow.normalizer_sup_eq_top' R hRL
-  have hnL := index_eq_relIndex_inf_of_sup_eq_top hF
+  have hnL := index_eq_relIndex_of_sup_eq_top hF
   have hRA : (R : Subgroup X) ≤ Subgroup.normalizer ((R : Subgroup X) : Set X) ⊓ L :=
     le_inf Subgroup.le_normalizer hRL
   have hdvd1 : (Subgroup.normalizer ((R : Subgroup X) : Set X) ⊓ L).relIndex L ∣
@@ -230,7 +213,7 @@ theorem ReducedNongeneration.index_eq_succ_of_layer_eq_bot3 (h : ReducedNongener
     rw [← hLmap]
     exact Subgroup.map_mono hRL
   have hSidx : p * ((R : Subgroup X).map ρ).relIndex S = Nat.card S := by
-    have := card_mul_relIndex_aux hP₀S
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hP₀S
     rwa [hcard] at this
   have hSc : Nat.card S = p * (p ^ 2 - 1) := card_statedSL_two_zmod p
   have hrel2 : ((R : Subgroup X).map ρ).relIndex S = p ^ 2 - 1 := by

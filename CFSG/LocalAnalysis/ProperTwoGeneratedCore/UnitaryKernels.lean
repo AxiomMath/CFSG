@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.PointKernelRootProduct
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryPairIndexStatement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairGenerationTheorem
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremTwoSectionEightFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem unitary_pair_centralizer_hulls_have_involutory_kernels
       Group.IsSolvable (Subgroup.centralizer (rootCoset H z u)) := by
   intro v Lu Lv U q Rg Rvg A
   classical
-  have hcomm := HighRankPair.properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hsmallerR1 := HighRankPair.smallerR1Full G
   have hgen : PairCommutatorGenerationTheorem G := fun H z h beta hbeta t ht => by
     rw [← minimalLocalFailureProperPairHull_eq_native]
@@ -103,7 +105,7 @@ theorem unitary_pair_centralizer_hulls_have_involutory_kernels
     rintro x ⟨⟨hxD, hxu⟩, hxH⟩
     refine ⟨⟨hxD, ?_⟩, hxH⟩
     have hxU : x ∈ originalPointRoot H z u := Subgroup.subset_closure ⟨⟨hxD, hxu⟩, hxH⟩
-    have hxz : x * z = z * x := mul_comm_of_sq_eq_one (hHu.sq_eq_one x hxU)
+    have hxz : x * z = z * x := mul_comm_of_sq (hHu.sq_eq_one x hxU)
       (hHu.sq_eq_one z hzU) (hHu.sq_eq_one _ (Subgroup.mul_mem _ hxU hzU))
     have hxu' : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.mp hxu
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
@@ -154,7 +156,7 @@ theorem unitary_pair_centralizer_hulls_have_involutory_kernels
   have hdisj : Disjoint (Subgroup.zpowers u) Rg := by
     rw [Subgroup.disjoint_def]
     intro x hxu hxR
-    rcases (mem_zpowers_involution_iff hu).mp hxu with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu).mp hxu with h1 | h1
     · exact h1
     · subst h1
       exact absurd (hRu.le hxR).1 hHu.not_mem

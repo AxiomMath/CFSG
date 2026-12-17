@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowCore
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionU58
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -62,7 +64,7 @@ theorem sylowModel_SUI :
   · have h' := congrArg Subtype.val h
     exact wreathHom9_injective (tau9_injective hζ9 hζ) permGL3_one_pow_three
       (permGL3_mul_tau9 hζ9) rot9_ne (emb5_injective h')
-  · rw [factorization_three_eq card_SUI (by norm_num), Nat.card_prod,
+  · rw [HardMathSupport.Foote.E27.factorization_three_of_eq card_SUI (by norm_num), Nat.card_prod,
       RegularWreathProduct.card]
     simp
 

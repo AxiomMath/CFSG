@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGammaS5Data
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,7 +77,7 @@ theorem of_single {M : M4} {g : GL4}
   have key : (comb w).comp (Matrix.mulVecLin M) = (g : V4 →ₗ[ZMod 2] V4).comp (comb w) :=
     linearMap_ext_v4 fun j => by
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, h j,
-        LinearEquiv.coe_coe, comb_single]
+        LinearEquiv.coe_toLinearMap, comb_single]
   intro c
   exact LinearMap.congr_fun key c
 
@@ -260,12 +262,6 @@ theorem evalW_mem {K : Subgroup GL4} {g : Fin 3 → GL4} (hg : ∀ i, g i ∈ K)
     ∀ W : List (Fin 3), evalW g W ∈ K
   | [] => K.one_mem
   | i :: W => K.mul_mem (hg i) (evalW_mem hg W)
-
-theorem vec3_forall {α : Type*} {P : α → Prop} {a b c : α} (ha : P a) (hb : P b) (hc : P c) :
-    ∀ i, P (![a, b, c] i) := by
-  intro i
-  fin_cases i
-  exacts [ha, hb, hc]
 
 theorem actsAs_vec3 {w : Fin 4 → V4} {M₀ M₁ M₂ : M4} {g₀ g₁ g₂ : GL4} (h₀ : ActsAs w M₀ g₀)
     (h₁ : ActsAs w M₁ g₁) (h₂ : ActsAs w M₂ g₂) :
@@ -586,7 +582,7 @@ theorem exists_coords {Γ : Subgroup GL4} (hcard : Nat.card Γ = 120)
   have hβ := comb_cyc_bijective hb5 hfix hw
   have hc5 := actsAs_c5 hb5 hfix w
   have hfr := actsAs_fr hb5 hfix hτb' hτw
-  have hgΓ : ∀ i, ![(b : GL4), τ, t] i ∈ Γ := vec3_forall b.2 τ.2 t.2
+  have hgΓ : ∀ i, ![(b : GL4), τ, t] i ∈ Γ := forall_vec3 b.2 τ.2 t.2
   rcases cand_classify u e he hTfr hTn with hgood | hbad
   · obtain ⟨⟨u', e', x, Ws⟩, hmem, heq⟩ := List.mem_map.1 hgood
     simp only [Prod.mk.injEq] at heq
@@ -601,7 +597,7 @@ theorem exists_coords {Γ : Subgroup GL4} (hcard : Nat.card Γ = 120)
       good_cert (u', e', x, Ws) hmem
     have htK := mem_sigSub_of_actsAs hκ hβ.2 hT hgc
     have hgK : ∀ i, ![(b : GL4), τ, t] i ∈ sigSub (β.symm.toAddEquiv.trans kapEquiv) :=
-      vec3_forall (mem_sigSub_of_actsAs hκ hβ.2 hc5 c5_cert) hτK htK
+      forall_vec3 (mem_sigSub_of_actsAs hκ hβ.2 hc5 c5_cert) hτK htK
     refine le_of_stab_of_orbit hw (fun s hs hsw => ?_) (fun v hv => ?_)
     · have hz : ∀ s' : Γ, s' ∈ Subgroup.zpowers τ →
           (s' : GL4) ∈ sigSub (β.symm.toAddEquiv.trans kapEquiv) := by

@@ -108,8 +108,8 @@ theorem rgd2_comm_mem (R : RGD2 n H r₁ r₂ U root) {a b : ℤ} (ha : 1 ≤ a)
   have hz₂' : ⁅x, y⁆ ∈ chainProd root (intList a (b - 1)) := by
     have : ⁅x, y⁆ ∈ (V₂ : Set G) := hz₂
     rwa [hV₂c] at this
-  obtain ⟨f₁, hf₁, he₁⟩ := exists_fun_of_mem_chainProd root _ (nodup_intList _ _) _ hz₁'
-  obtain ⟨f₂, hf₂, he₂⟩ := exists_fun_of_mem_chainProd root _ (nodup_intList _ _) _ hz₂'
+  obtain ⟨f₁, hf₁, he₁⟩ := exists_fun_of_mem_chainProd root _ (BNPair.intList_nodup _ _) _ hz₁'
+  obtain ⟨f₂, hf₂, he₂⟩ := exists_fun_of_mem_chainProd root _ (BNPair.intList_nodup _ _) _ hz₂'
   have key := R.unique (fun k => if a + 1 ≤ k ∧ k ≤ b then f₁ k else 1)
     (fun k => if a ≤ k ∧ k ≤ b - 1 then f₂ k else 1)
     (fun k hk => by

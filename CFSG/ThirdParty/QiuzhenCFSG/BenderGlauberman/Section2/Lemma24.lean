@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Coherence
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 namespace CFSG
 end CFSG
@@ -360,22 +361,14 @@ private lemma cong_u_tu (c : Hyp11 G) (_h12 : Hyp12 c) (χ : ClassFunction G)
       (u_orderOf_coprime_two c u))
 
 /-- Character values of an irreducible character are algebraic integers. -/
-private lemma character_value_isIntegral_irr {G : Type u} [Group G] [Fintype G]
+public lemma character_value_isIntegral_irr {G : Type u} [Group G] [Fintype G]
     (ν : Irr G) (g : G) : IsIntegral ℤ (ν.1 g) := by
   rcases ν.2 with ⟨n, ρ, hρ, hνeq⟩
   simpa [hνeq] using character_value_isIntegral ρ g
 
-/-- `±1` are algebraic integers. -/
-private lemma pm_one_isIntegral {c : ℂ} (h : c = 1 ∨ c = -1) : IsIntegral ℤ c := by
-  rcases h with h1 | hm1
-  · rw [h1]
-    exact isIntegral_one
-  · rw [hm1]
-    exact IsIntegral.neg isIntegral_one
-
 /-- Multiplying by an odd integer preserves the mod-2 congruence class:
 `±x ≡ x` (mod 2) for an algebraic integer `x`. -/
-private lemma pm_one_mul_congr {c x : ℂ} (h : c = 1 ∨ c = -1) (hx : IsIntegral ℤ x) :
+public lemma pm_one_mul_congr {c x : ℂ} (h : c = 1 ∨ c = -1) (hx : IsIntegral ℤ x) :
     CongruentModTwo (c * x) x := by
   rcases h with h1 | hm1
   · rw [h1, one_mul]
@@ -417,7 +410,7 @@ private lemma sum_all_eq_sum_BOf (c : Hyp11 G) (h12 : Hyp12 c) (χ : ClassFuncti
   simp
 
 /-- `±Irr(G)` are generalized characters. -/
-private lemma isGeneralizedCharacter_of_isPMIrr {G : Type u} [Group G] [Fintype G]
+public lemma isGeneralizedCharacter_of_isPMIrr {G : Type u} [Group G] [Fintype G]
     {χ : ClassFunction G} (hχ : IsPMIrr G χ) : IsGeneralizedCharacter χ := by
   rcases hχ with hχ | hχ
   · exact ⟨χ, 0, isCharacter_of_isIrreducibleCharacter hχ, isCharacter_zero, by simp⟩

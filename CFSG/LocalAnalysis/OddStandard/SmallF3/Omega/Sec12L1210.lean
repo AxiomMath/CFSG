@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Steps
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Statements2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,29 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec12_normalizer_commutator {Y1 Y2 : Subgroup G} {g : G}
-    (h1 : g ∈ normalizer (Y1 : Set G)) (h2 : g ∈ normalizer (Y2 : Set G)) :
-    g ∈ normalizer ((⁅Y1, Y2⁆ : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ normalizer (Y1 : Set G) → g ∈ normalizer (Y2 : Set G) →
-      ∀ x ∈ ⁅Y1, Y2⁆, g * x * g⁻¹ ∈ ⁅Y1, Y2⁆ := by
-    intro g hg1 hg2 x hx
-    have hmap : (⁅Y1, Y2⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅Y1, Y2⁆ := by
-      rw [Subgroup.map_commutator]
-      refine Subgroup.commutator_mono ?_ ?_
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hg1 y).mp hy
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hg2 y).mp hy
-    simpa [MulAut.conj_apply] using hmap (Subgroup.mem_map_of_mem _ hx)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key h1 h2 x, fun hx => ?_⟩
-  have hinv1 : g⁻¹ ∈ normalizer (Y1 : Set G) := (normalizer (Y1 : Set G)).inv_mem h1
-  have hinv2 : g⁻¹ ∈ normalizer (Y2 : Set G) := (normalizer (Y2 : Set G)).inv_mem h2
-  have h := key hinv1 hinv2 _ hx
-  have h' : g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x := by group
-  rwa [h'] at h
 
 theorem sec12_S_le_secN (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 E : Subgroup G} [Finite G] (hctx : Sec12Ctx G t L S z K1 K2 E) :
@@ -50,7 +28,7 @@ theorem sec12_S_le_secN (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     rw [Subgroup.mem_normalizer_iff] at hsM' hsL ⊢
     intro x
     simp only [Subgroup.mem_inf, hsM' x, hsL x]
-  exact sec12_normalizer_commutator (hctx.S_norm hs) hsML
+  exact mem_normalizer_commutator_of_mem (hctx.S_norm hs) hsML
 
 theorem sec12_relIndex_inf_eq_two {P M M₀ : Subgroup G} (hPM : P ≤ M) (_hM₀ : M₀ ≤ M)
     (hidx : M₀.relIndex M = 2) {t : G} (htP : t ∈ P) (htM₀ : t ∉ M₀) :
@@ -89,7 +67,7 @@ theorem asc82Lemma1210_of (hp : Asc82Pre11) (h126 : Asc82Lemma126) (h129 : Asc82
   intro G _ _ t L S z K1 K2 E hctx
   obtain ⟨N0, hN0le, hN0n, hN0idx, htN0⟩ := hN G t L S z K1 K2 E hctx
   obtain ⟨R0, hR0syl, hSR0⟩ :=
-    exists_isSylow2Of_ge hctx.sylow.2.1 (sec12_S_le_secN hp hctx)
+    sec68_exists_sylow_ge hctx.sylow.2.1 (sec12_S_le_secN hp hctx)
   obtain ⟨-, hR0G⟩ := h129 G t L S z K1 K2 E hctx R0 hSR0 hR0syl
   have htS : t ∈ S := (hp.basic G t L S z hctx.toSec10Z).2.2.2.1
   have htR0 : t ∈ R0 := hSR0 htS

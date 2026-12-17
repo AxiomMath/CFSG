@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltPlusD.NMFixed
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,13 +15,6 @@ section Basic
 
 variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   (Φ : QuadForm K V) (T : V →ₗ[K] V)
-
-theorem natCast_ne_zero_of_odd {p : ℕ} (hp : Odd p) : (p : K) ≠ 0 := by
-  obtain ⟨k, rfl⟩ := hp
-  have h2 : (2 : K) = 0 := NM_two_eq_zero
-  push_cast
-  rw [h2]
-  simp
 
 omit [CharP K 2] in
 theorem pow_preserves (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) (j : ℕ) (v : V) :
@@ -75,7 +70,7 @@ theorem fixedSpace_nondegenerate {p : ℕ} (hp : Odd p) (hTp : T ^ p = 1)
       push_cast
       ring
   rw [hsum] at h0
-  exact (mul_eq_zero.1 h0).resolve_left (natCast_ne_zero_of_odd hp)
+  exact (mul_eq_zero.1 h0).resolve_left (cast_ne_zero_of_odd hp)
 
 end Basic
 
@@ -92,7 +87,7 @@ theorem false_of_fixed_escape [FiniteDimensional K V] (hTQ : ∀ v, Φ.Q (T v) =
       (∀ v, Φ.eichler x y (T v) = T (Φ.eichler x y v)) → ∀ w ∈ F, Φ.eichler x y w ∈ F)
     {a₁ : V} (ha₁F : a₁ ∈ F) (ha₁W : a₁ ∈ W₁) (ha₁0 : a₁ ≠ 0)
     (hdim : 3 ≤ Module.finrank K W₁) : False := by
-  have h2K : (2 : K) = 0 := NM_two_eq_zero
+  have h2K : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have hQa₁ := hFQ a₁ ha₁F
   have hBaa : Φ.polar.β a₁ a₁ = 0 := by rw [Φ.polar_self, hQa₁, mul_zero]
   obtain ⟨b'', hb''W, hBb''⟩ : ∃ b'' ∈ W₁, Φ.polar.β a₁ b'' = 1 := by
@@ -235,9 +230,10 @@ theorem eichler_stable_of_centralizer (hι : 5 ≤ Fintype.card ι) (F : Submodu
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hAv, ← Matrix.toLin'_apply, hAv, hcomm,
-      Matrix.toLin'_apply]
+    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+      hAv, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', hAv, hcomm, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply]
   have := hC A hA hAM w hw
   rwa [hAv] at this
 
@@ -250,8 +246,8 @@ theorem false_of_fixed_escape_omega (hι : 5 ≤ Fintype.card ι) {p : ℕ} (hp 
   refine false_of_fixed_escape_of_pow Φ (Matrix.toLin' (M : Matrix ι ι K)) hp
     (toLin'_pow_eq_one M hMp) (fun v => ?_) (fun v => ?_) hFQ
     (eichler_stable_of_centralizer Φ M hι F hC) hdim
-  · rw [Matrix.toLin'_apply]; exact hMQ v
-  · rw [hW₁, Matrix.toLin'_apply]
+  · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hMQ v
+  · rw [hW₁, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 end Matrix
 

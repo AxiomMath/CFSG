@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.TailSound
 public import Certificates.Data.Kernel.GilmanCensus.TailK
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -119,7 +120,7 @@ theorem embLoop3_eq (n : Nat) (A : Array (Array Int)) : LL (embLoop 3 n A) = emb
   unfold embLoop emb3K
   simp only [Nat.reduceBEq, ↓reduceIte, Std.Legacy.Range.forIn_eq_forIn_range',
     Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yieldL (emb3StepA n A) _ (fun i e => by
+  rw [CFSG.forIn_yieldL (emb3StepA n A) _ (fun i e => by
     unfold emb3StepA
     dsimp only
     split <;> rfl)]

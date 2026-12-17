@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec11Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -35,18 +37,6 @@ theorem tof_le_alphaOf (M : Subgroup G) (a : G) : Tof p M a ≤ alphaOf p M :=
   (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
 
 omit [Finite G] in
-theorem le_pCoreOf_two_of_le_normalizer {N K : Subgroup G} (hNK : N ≤ K)
-    (hK : K ≤ Subgroup.normalizer (N : Set G)) (hN : IsPGroup 2 N) : N ≤ CFSG.Open.pCoreOf 2 K :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNK hK hN
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {k : G}
-    (hA : k ∈ Subgroup.normalizer (A : Set G)) (hB : k ∈ Subgroup.normalizer (B : Set G)) :
-    k ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun x => ?_
-  exact and_congr (Subgroup.mem_normalizer_iff.1 hA x) (Subgroup.mem_normalizer_iff.1 hB x)
-
-omit [Finite G] in
 theorem cg2_eq_inf (e a : G) : Cg2 e a = Cg a ⊓ Cg e := by
   ext g
   simp only [Cg2, Cg, Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
@@ -61,11 +51,11 @@ theorem cg2_eq_inf (e a : G) : Cg2 e a = Cg a ⊓ Cg e := by
 
 theorem pCoreOf_two_inf_le_alpha_inf (M : Subgroup G) (e : G) :
     CFSG.Open.pCoreOf 2 M ⊓ Cg e ≤ CFSG.Open.pCoreOf 2 (alphaOf p M ⊓ Cg e) := by
-  refine le_pCoreOf_two_of_le_normalizer ?_ ?_ ?_
+  refine ASVolI.burnsideF4nB_le_pCoreOf ?_ ?_ ?_
   · exact inf_le_inf_right _ (le_alphaOf_two M)
   · intro k hk
     have hkM : k ∈ M := alphaOf_le_self M (hk.1 : k ∈ alphaOf p M)
-    exact mem_normalizer_inf
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hkM) (Subgroup.le_normalizer hk.2)
   · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_left
 
@@ -94,10 +84,10 @@ theorem lemma122_i_of_le (hpair : IsDDpStar p M E A) (hT : Tof p M a ≤ CFSG.Op
     exact ⟨hb (pCoreOf_two_inf_le_alpha_inf M e ⟨hT hxT, hxe⟩), tof_le_cg M a hxT⟩
   rw [cg2_eq_inf]
   refine hN.trans ?_
-  refine le_pCoreOf_two_of_le_normalizer ?_ ?_ ?_
+  refine ASVolI.burnsideF4nB_le_pCoreOf ?_ ?_ ?_
   · exact fun x hx => ⟨hx.2, CFSG.LieType.BorelTits.pCoreOf_le 2 _ hx.1⟩
   · intro k hk
-    exact mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Cg e) hk.2)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Cg e) hk.2)
       (Subgroup.le_normalizer hk.1)
   · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (Cg e)).to_le inf_le_left
 
@@ -189,7 +179,7 @@ theorem tof_le_lstar_of_inputs (h : Cex121 G m p B M E A a) (hp : p.Prime) (hp2 
       refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
       rw [Set.mem_singleton_iff.1 hy]
       exact (CFSG.Open.IsElemAbelian.comm hAel (Subgroup.mem_inf.1 hk).2 h.ha.1).symm
-    exact mem_normalizer_inf (le_normalizer_alphaOf p M hkM) (Subgroup.le_normalizer hkCa)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_alphaOf p M hkM) (Subgroup.le_normalizer hkCa)
   have hA₀T : E ⊓ A ≤ Subgroup.normalizer ((Tof p M a : Subgroup G) : Set G) :=
     hA₀α.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (alphaOf p M ⊓ Cg a))
   let α : ↥(E ⊓ A : Subgroup G) →* MulAut ↥(Tof p M a) :=

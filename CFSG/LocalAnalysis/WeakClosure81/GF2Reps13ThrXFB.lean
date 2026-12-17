@@ -14,17 +14,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W} {p : ℕ}
 
-private theorem w16g_odd_card_of_isElemAbelian_p37 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Finite X := inferInstance
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p X := fun x => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (hX.2 (x : MulAut W) x.2)⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hpg
-  rw [hn]
-  exact Odd.pow (hp.odd_of_ne_two hp2)
-
 omit [Finite W] in
 private theorem w16g_map_sup {s : MulAut W} (S : Finset (Subgroup W)) :
     (S.sup id).map s.toMonoidHom = S.sup (fun U => U.map s.toMonoidHom) := by
@@ -78,7 +67,7 @@ theorem s13_cost_eq (hW : ∀ w : W, w * w = 1) (hp : p = 3 ∨ p = 7) (hX : IsE
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
   have hp' : p.Prime := by rcases hp with h | h <;> (rw [h]; norm_num)
   have hp2 : p ≠ 2 := by rcases hp with h | h <;> (rw [h]; norm_num)
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian_p37 hp' hp2 hX
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp' hp2 hX
   have main : ∀ T : Finset (Subgroup W),
       (∀ U ∈ T, U ∈ s13IsoComps X) →
       (∀ U ∈ T, U.map s.toMonoidHom ∈ T) →
@@ -95,7 +84,7 @@ theorem s13_cost_eq (hW : ∀ w : W, w * w = 1) (hp : p = 3 ∨ p = 7) (hX : IsE
         commSub_eq_bot_iff.mpr bot_le
       rw [hbot, rk_bot]
       ring
-    · obtain ⟨U, hU⟩ := Finset.nonempty_iff_ne_empty.mpr hTempty
+    · obtain ⟨U, hU⟩ := Finset.ne_empty_iff_nonempty.mp hTempty
       have hSupIndep : T.SupIndep id := by
         have h1 : sSupIndep ((T : Set (Subgroup W))) :=
           (s13IsoComps_sSupIndep hW hodd).mono (fun V hV => hS V hV)
@@ -368,7 +357,7 @@ theorem cost_commSub_Q (h : HAb A X Q t p) :
     rw [h1]
     exact Subgroup.map_id Q
   have hsS : ∀ U ∈ s13Supp X Q, U.map t.toMonoidHom ∈ s13Supp X Q := by
-    have hsupp := s13Supp_conj (X := X) (L := Q) (g := t) htX htX'
+    have hsupp := w16g_s13Supp_conj (X := X) (L := Q) (g := t) htX htX'
     rw [htQ] at hsupp
     intro U hU
     rw [hsupp]
@@ -387,7 +376,7 @@ theorem cost_commSub_Q (h : HAb A X Q t p) :
       exact absurd hfixU
         (not_fixed_comp h (a := 1) A.one_mem (by rwa [hQone]))
   have hcost := s13_cost_eq (S := s13Supp X Q) h.hW h.hp h.hXe ht2' htX (fun U hU => hU.1) hsS hfix
-  have hsupp_eq := commSub_top_eq_iSup_s13Supp h.hW hp' hp2 h.hXe h.hQX
+  have hsupp_eq := w16g_commSub_top_eq_iSup_s13Supp h.hW hp' hp2 h.hXe h.hQX
   have hrk_eq := rk_commSub_top_eq_sum h.hW hp' hp2 h.hXe h.hQX
   have hfirst : 2 * rk ↥(commSub (commSub ⊤ Q) (Subgroup.zpowers t)) =
       rk ↥(commSub ⊤ Q) := by
@@ -430,7 +419,7 @@ theorem exists_conj_supp (h : HAb A X Q t p) {U : Subgroup W} (hU : U ∈ s13Iso
       by_contra hc
       exact hcon a ha ⟨hU, hc⟩
     by_contra hnot
-    have h2 := (s13IsoComps_commSub_eq h.hW hp' hp2 h.hXe hQaX hU).2 hnot
+    have h2 := (w16g_s13IsoComps_commSub_eq h.hW hp' hp2 h.hXe hQaX hU).2 hnot
     rw [h2] at hcomm
     exact hneU (by rw [hcomm]; exact commSub_eq_bot_iff.mpr bot_le)
   have hXle : X ≤ s13KerOn X U := by
@@ -453,7 +442,7 @@ theorem rk_s13IsoComps_le_six (h : HAb A X Q t p) {U : Subgroup W} (hU : U ∈ s
   obtain ⟨a, ha, hUa⟩ := exists_conj_supp h hU
   have hconj := HAb.conj h ha
   have hle : U ≤ commSub ⊤ (Q.map (MulAut.conj a).toMonoidHom) := by
-    rw [commSub_top_eq_iSup_s13Supp hconj.hW hp' hp2 hconj.hXe hconj.hQX]
+    rw [w16g_commSub_top_eq_iSup_s13Supp hconj.hW hp' hp2 hconj.hXe hconj.hQX]
     exact le_iSup₂
       (f := fun V (_ : V ∈ s13Supp X (Q.map (MulAut.conj a).toMonoidHom)) => V) U hUa
   exact le_trans (rk_mono hle) (cost_commSub_Q hconj).2
@@ -464,7 +453,7 @@ theorem rk_s13IsoComps_eq_three (h : HAb A X Q t 7) {U : Subgroup W} (hU : U ∈
   have hp2 : (7 : ℕ) ≠ 2 := by norm_num
   obtain ⟨a, ha, hUa⟩ := exists_conj_supp h hU
   have hconj := HAb.conj h ha
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian_p37 hp' hp2 hconj.hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp' hp2 hconj.hXe
   have hsX : ∀ x ∈ X, (a * t * a⁻¹) * x * (a * t * a⁻¹)⁻¹ ∈ X :=
     hconj.hXA (a * t * a⁻¹) hconj.htA
   have hsX' : ∀ x ∈ X, (a * t * a⁻¹)⁻¹ * x * (a * t * a⁻¹) ∈ X := by
@@ -485,7 +474,7 @@ theorem rk_s13IsoComps_eq_three (h : HAb A X Q t 7) {U : Subgroup W} (hU : U ∈
         (K := Q.map (MulAut.conj a).toMonoidHom)
         (f := (MulAut.conj (a * t * a⁻¹)).toMonoidHom)
         (MulAut.conj (a * t * a⁻¹)).injective).symm
-  have hsupp := s13Supp_conj (X := X) (L := Q.map (MulAut.conj a).toMonoidHom)
+  have hsupp := w16g_s13Supp_conj (X := X) (L := Q.map (MulAut.conj a).toMonoidHom)
     (g := a * t * a⁻¹) hsX hsX'
   rw [hQsm] at hsupp
   have hsUa : U.map (a * t * a⁻¹).toMonoidHom ∈
@@ -509,7 +498,7 @@ theorem rk_s13IsoComps_eq_three (h : HAb A X Q t 7) {U : Subgroup W} (hU : U ∈
   have hle6 : rk ↥(U ⊔ U.map (a * t * a⁻¹).toMonoidHom) ≤ 6 := by
     have hsup_le : U ⊔ U.map (a * t * a⁻¹).toMonoidHom ≤
         commSub ⊤ (Q.map (MulAut.conj a).toMonoidHom) := by
-      rw [commSub_top_eq_iSup_s13Supp hconj.hW hp' hp2 hconj.hXe hconj.hQX]
+      rw [w16g_commSub_top_eq_iSup_s13Supp hconj.hW hp' hp2 hconj.hXe hconj.hQX]
       exact sup_le
         (le_iSup₂
           (f := fun V (_ : V ∈ s13Supp X (Q.map (MulAut.conj a).toMonoidHom)) => V) U hUa)

@@ -20,10 +20,6 @@ theorem exists_list_map_eq_of_forall_mem_image {α β : Type*} {f : α → β} {
       exists_list_map_eq_of_forall_mem_image fun y hy => h y (List.mem_cons_of_mem _ hy)
     exact ⟨a :: l', List.forall_mem_cons.2 ⟨ha, hl'⟩, by rw [List.map_cons, e]⟩
 
-theorem e6RootSpan_le_adjointGroup {Ω : Type} [Field Ω] (S : Set (Fin Tag.E6.rank → ℤ)) :
-    rootSpan Tag.E6 Ω S ≤ adjointGroup Tag.E6 Ω :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 namespace E6EvenFixedRootDatum
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2] [IsAlgClosed Ω] (D : E6EvenFixedRootDatum Ω)

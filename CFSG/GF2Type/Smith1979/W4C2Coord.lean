@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4C2Model
 public import CFSG.LargeExtraspecial.GLRLinGL
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,15 +43,6 @@ theorem map_conjEquiv (T : V ≃ₗ[ZMod 2] V') (f : V ≃ₗ[ZMod 2] V) (W : Su
   exact LinearMap.ext fun v => by simp [conjEquiv_apply]
 
 end Generic
-
-theorem mul_mem_of_relIndex_two {Y : Type*} [Group Y] {H K : Subgroup Y}
-    (h : H.relIndex K = 2) {a b : Y} (ha : a ∈ K) (hb : b ∈ K) (haH : a ∉ H) (hbH : b ∉ H) :
-    a * b ∈ H := by
-  have h2 : (H.subgroupOf K).index = 2 := h
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).mpr
-    ⟨fun h' => absurd (Subgroup.mem_subgroupOf.mp h') haH,
-      fun h' => absurd (Subgroup.mem_subgroupOf.mp h') hbH⟩
-  exact Subgroup.mem_subgroupOf.mp this
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 

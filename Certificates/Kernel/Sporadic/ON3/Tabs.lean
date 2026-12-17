@@ -29,9 +29,6 @@ theorem tab_at {x : Nat} (hx : x < 245520) : tabAt x = true := by
     omega
   rwa [e] at h
 
-theorem strictB_eq'' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem tab_facts {x : Nat} (hx : x < 245520) :
     ZT x = trW 0 x ∧ QT x = trW 1 x ∧ CT x = trW 2 x ∧ CIT (CT x) = x ∧ D1T x = trW 3 x ∧
     D2T x = trW 4 x ∧ D3T x = trW 5 x ∧ D4T x = trW 6 x ∧ M2T x = trW 7 x ∧ M3T x = trW 8 x ∧
@@ -41,7 +38,7 @@ theorem tab_facts {x : Nat} (hx : x < 245520) :
     ∀ j < 4, WT (DT j x) = DT j (WT x) := by
   have h := tab_at hx
   unfold tabAt at h
-  simp only [strictB_eq'', bAnd_iff, Nat.beq_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20,

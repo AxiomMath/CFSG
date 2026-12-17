@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Orth
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,14 +35,14 @@ theorem fixed_range_of_gens {n : ℕ} (α : MulAut (projectiveSL n F))
 theorem blockSL_zero_upper (c : F) :
     blockSL F 4 2 0 (by norm_num) (sl2Upper c) = u01 c := by
   apply Subtype.ext
-  rw [WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u01, E01, sl2Upper]
 
 theorem blockSL_zero_lower (c : F) :
     blockSL F 4 2 0 (by norm_num) (sl2Lower c) = u10 c := by
   apply Subtype.ext
-  rw [WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u10, E10, sl2Lower]
 
@@ -64,7 +65,7 @@ theorem aut_fix_blocks_three [Finite F] (hF3 : Nat.card F = 3) (α : MulAut (pro
     (hu10 : ∀ c, α (proj 4 F (u10 c)) = proj 4 F (u10 c))
     (hu23 : ∀ c, α (proj 4 F (u23 c)) = proj 4 F (u23 c))
     (hu32 : ∀ c, α (proj 4 F (u32 c)) = proj 4 F (u32 c)) : α * α = 1 := by
-  have h2 : (2 : F) ≠ 0 := Model1520Aux.two_ne_zero_of_card_eq_three hF3
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq_three hF3
   have hfix : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range, α (proj 4 F r) = proj 4 F r :=
     fixed_range_of_gens α _ (fun c => by rw [blockSL_zero_upper]; exact hu01 c)
       (fun c => by rw [blockSL_zero_lower]; exact hu10 c)
@@ -176,7 +177,7 @@ theorem u32_comm (c : F) : u32 c * rootInv F (show 2 ≤ 4 by norm_num) =
 
 theorem rigid3_psl4 [Finite F] (hF3 : Nat.card F = 3) :
     Rigid3 (projectiveSL 4 F) (proj 4 F (rootInv F (show 2 ≤ 4 by norm_num))) := by
-  have h3 : (3 : F) = 0 := Model1520Aux.three_eq_zero_of_card_eq_three hF3
+  have h3 : (3 : F) = 0 := three_eq_zero_of_card_eq_three hF3
   refine ⟨{s | ∃ c : F, s = proj 4 F (u01 c) ∨ s = proj 4 F (u10 c) ∨ s = proj 4 F (u23 c) ∨
     s = proj 4 F (u32 c)}, ?_, ?_⟩
   · rintro s ⟨c, rfl | rfl | rfl | rfl⟩
@@ -203,7 +204,7 @@ theorem model1520_of_PSL {G : Type} [Group G] [Finite G] [Finite F] {X : Subgrou
     (het : e (QuotientGroup.mk ⟨t, htX⟩) = proj 4 F (rootInv F (show 2 ≤ 4 by norm_num))) :
     Model1520 X t := by
   have hP : Group.IsPerfect (SpecialLinearGroup (Fin 4) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have : Group.IsPerfect (projectiveSL 4 F) :=
     Group.IsPerfect.ofSurjective (f := proj 4 F) (proj_surjective 4 F)
   exact model1520_of_rigid3 htX ht this e het (rigid3_psl4 hF3)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Bridge
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyAll
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -143,14 +144,6 @@ open CFSG.ClassicalInvolution.Models (suMat det_suMat)
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {X : Type} [Group X]
 
-theorem unitaryB23_perfect (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
-    Phan.B23 K p f ≤ ⁅Phan.B23 K p f, Phan.B23 K p f⁆ :=
-  range_le_commutator (isPerfect_su_two hK hq) (embSUid (unitaryInvolution K p f) 0)
-
-theorem unitaryB12_perfect (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
-    Phan.B12 K p f ≤ ⁅Phan.B12 K p f, Phan.B12 K p f⁆ :=
-  range_le_commutator (isPerfect_su_two hK hq) (embSUid (unitaryInvolution K p f) 2)
-
 theorem UnitaryBlockStandardPair.eq_one_of_centralizes (hK : Nat.card K = (p ^ f) ^ 2)
     (hq : 5 ≤ p ^ f) {W U V : Subgroup X} (h : Phan.UnitaryBlockStandardPair K p f W U V) {x : X}
     (hx : x ∈ U) (hc : ∀ y ∈ V, x * y = y * x) : x = 1 := by
@@ -160,7 +153,7 @@ theorem UnitaryBlockStandardPair.eq_one_of_centralizes (hK : Nat.card K = (p ^ f
   have hcomm : ∀ g ∈ Phan.B23 K p f, b * g = g * b := by
     refine
       CFSG.ClassicalInvolution.Balance.StrongBalance.commute_of_perfect_of_commutator_mem_center
-      (unitaryB23_perfect hK hq) ?_
+      (RouteD.B23_perfect_su hK hq) ?_
     intro g hg
     apply hker
     rw [MonoidHom.mem_ker]
@@ -191,7 +184,7 @@ theorem UnitaryBlockStandardPair.comm_of_normalizes (hK : Nat.card K = (p ^ f) ^
       ∃ M : Phan.Su K p f 2, g = embSUid (unitaryInvolution K p f) 0 M ∧
         suMat M 0 1 = 0 ∧ suMat M 1 0 = 0 := by
     intro g hg hgN
-    have hgN' := ih8_mem_normalizer_of_map hker (unitaryB12_perfect hK hq) hgN
+    have hgN' := ih8_mem_normalizer_of_map hker (RouteD.B12_perfect_su hK hq) hgN
     obtain ⟨M, rfl⟩ := hg
     refine ⟨M, rfl, ?_⟩
     have hb : embSUid (unitaryInvolution K p f) 2 (Phan.rotSU (unitaryInvolution K p f)) ∈

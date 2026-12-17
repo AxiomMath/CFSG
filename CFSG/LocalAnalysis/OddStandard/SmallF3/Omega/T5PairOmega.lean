@@ -13,11 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma conj_mul_self_eq_one {G : Type*} [Group G] {t g : G} (ht : t * t = 1) :
-    (g * t * g⁻¹) * (g * t * g⁻¹) = 1 := by
-  rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, ht, mul_one,
-    mul_inv_cancel]
-
 theorem t5_omega_pair (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hs : quadSign Q = -1) {z : OGroup Q} (hzz : z * z = 1) (hz : invType z = (4, 1)) :
     ∃ w : OGroup Q, w ∈ omegaGroup hQ ∧ w * w = 1 ∧ invType w = (4, 1) ∧ w * z = z * w ∧
@@ -77,7 +72,7 @@ theorem t5_omega_pair (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V =
     isConj_iff.mp (isConj_of_invType_eq hQ hz0sq hzz (by rw [hz0type, hz]))
   let w : OGroup Q := g * w₀ * g⁻¹
   have hwmem : w ∈ omegaGroup hQ := (omegaGroup_normal hQ).conj_mem w₀ hw0mem g
-  have hw2 : w * w = 1 := conj_mul_self_eq_one hw0sq
+  have hw2 : w * w = 1 := Monster.Existence.eb_conj_sq hw0sq
   have hwtype : invType w = (4, 1) := by
     change invType (g * w₀ * g⁻¹) = (4, 1)
     rw [invType_conj hQ hw0sq g, hw0type]
@@ -99,7 +94,7 @@ theorem t5_omega_pair (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V =
       _ = g * (piOrth Q * (z₀ * w₀)) * g⁻¹ := by group
   have hA2' : (piOrth Q * z * w) * (piOrth Q * z * w) = 1 := by
     rw [hconj]
-    exact conj_mul_self_eq_one hA2
+    exact Monster.Existence.eb_conj_sq hA2
   have hAtype' : invType (piOrth Q * z * w) = (4, 1) := by
     rw [hconj, invType_conj hQ hA2 g, hAtype]
   exact ⟨w, hwmem, hw2, hwtype, hwz, hA2', hAtype'⟩

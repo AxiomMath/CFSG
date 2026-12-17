@@ -16,54 +16,6 @@ section Center
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
   {n : ℕ}
 
-include hF in
-theorem exists_scalar_eq_mat_of_mem_center_f (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2))
-    {z : SU (unitaryInvolution F 2 f) n}
-    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n)) :
-    ∃ u : F, mat (unitaryInvolution F 2 f) n z = Matrix.scalar (Fin n) u := by
-  obtain ⟨P, hP⟩ := exists_wittMatrix hF n
-  set ψ : SU (unitaryInvolution F 2 f) n ≃* StatedSU n (2 ^ f) F :=
-    (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hF n)) with hψ
-  have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ f) F) := by
-    rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv ψ]
-    exact ⟨z, hz, rfl⟩
-  rw [(isQuasisimple_statedSU_of_card hF hn hnq).2, Subgroup.mem_subgroupOf] at h1
-  obtain ⟨u, hu⟩ := h1
-  have hcoe : ((ψ z : StatedSU n (2 ^ f) F) : GL (Fin n) F) = P * (z : GL (Fin n) F) * P⁻¹ := rfl
-  have hz' : (z : GL (Fin n) F) = P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin n) u * P := by
-    rw [hu, hcoe]
-    group
-  refine ⟨(u : F), ?_⟩
-  rw [mat_apply, hz', Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-    ← (Matrix.scalar_commute (u : F) (fun r => mul_comm _ r) _).eq, Matrix.mul_assoc,
-    ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one]
-
-include hF in
-theorem center_inf_rankOne_last_eq_bot_f (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin (n / 2)}
-    (hk : ¬k.val + 1 < n / 2) {z : SU (unitaryInvolution F 2 f) n}
-    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n))
-    (hzL : z ∈ rankOne (rootGroup (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) n)
-      k) :
-    z = 1 := by
-  obtain ⟨u, hu⟩ :=
-    exists_scalar_eq_mat_of_mem_center_f hF (by omega) (fun h => by simp at h; omega) hz
-  have hblk := isBlkOn_lastIdxOdd hn hk hzL
-  set s₀ : Fin n := ⟨0, by omega⟩
-  have hk1 : 1 ≤ k.val := by
-    have := k.isLt
-    obtain ⟨r, hr⟩ := Nat.not_even_iff_odd.mp hn
-    omega
-  have hs₀ : s₀ ∉ Set.range (lastIdxOdd k hn) := by
-    rintro ⟨i, hi⟩
-    have := congrArg Fin.val hi
-    fin_cases i <;> simp [lastIdxOdd, s₀, val_lowIdx, midIdx, Fin.val_rev] at this <;> omega
-  have h1 := hblk s₀ s₀ (Or.inl hs₀)
-  rw [hu, Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h1
-  apply Subtype.ext
-  apply Units.ext
-  change mat (unitaryInvolution F 2 f) n z = mat (unitaryInvolution F 2 f) n 1
-  rw [hu, map_one, h1, map_one]
-
 end Center
 
 section Diag
@@ -253,7 +205,7 @@ theorem exists_minOver_su_odd {n : ℕ} (hn5 : 5 ≤ n) (hn : ¬ Even n) {W : Ty
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
   have hB := borelQuotient_su hF (by omega) ζ hζ e
   exact exists_minOver_two_le_pRank hS hB (lastNodeOdd n hn5)
-    (fun π' hπ' z hz h1 => center_inf_rankOne_last_eq_bot_f hF hn5 hn
+    (fun π' hπ' z hz h1 => K518H.su_center_inf_rankOne_last hF hn5 hn
       (lastNodeOdd_last n hn5) (hπ'.ker_central z (MonoidHom.mem_ker.2 h1)) hz)
     (fun q hq hq2 hqN => exists_pair_rankOne_odd (n := n) hF hn5 hn hq hq2 hqN)
 

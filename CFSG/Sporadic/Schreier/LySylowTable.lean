@@ -8,7 +8,6 @@ public noncomputable section
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 open Certificates.certificate3085 (lySeed)
 
 @[expose] def stm (i j : ℕ) : ℕ := (sTab[i]!)[j]!
@@ -27,9 +26,9 @@ theorem mulTab_parts :
     have h' := this.2 j (by rw [this.1]; exact hj)
     unfold stm
     rwa [getElem!_pos sTab i (by rw [hsz]; exact hi), getElem!_pos _ j (by rw [this.1]; exact hj)]
-  · have := (allIn_eq_true.1 h0) j (Nat.zero_le _) hj
+  · have := (KS.PK.mth_allIn_iff.1 h0) j (Nat.zero_le _) hj
     simpa [stm] using this
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hrec) i hi1 hi)) j (Nat.zero_le _) hj
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hrec) i hi1 hi)) j (Nat.zero_le _) hj
     simpa [stm] using this
 
 theorem sTree_mul :

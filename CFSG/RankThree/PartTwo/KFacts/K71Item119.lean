@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K72FixL2
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Fix
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -25,15 +27,6 @@ open Matrix
 @[expose] def psl2CongrOfRingEquiv {S S' : Type} [Field S] [Field S'] (φ : S ≃+* S') :
     PSL2 S ≃* PSL2 S' :=
   QuotientGroup.congr _ _ (slCongrOfRingEquiv 2 φ) (Subgroup.map_center_eq _)
-
-theorem nonempty_eqLocus_congr {X Y : Type*} [Group X] [Group Y] (ε : X ≃* Y) (α : MulAut X) :
-    Nonempty (α.toMonoidHom.eqLocus (MonoidHom.id X) ≃*
-      (MulAut.congr ε α).toMonoidHom.eqLocus (MonoidHom.id Y)) :=
-  nonempty_eqLocus_mulEquiv ε α
-    ((MulAut.congr ε α).toMonoidHom.eqLocus (MonoidHom.id Y)).subtype Subtype.val_injective
-    fun y => by
-      rw [Subgroup.range_subtype]
-      rfl
 
 theorem nonempty_eqLocus_mulEquiv_projSL_two {X : Type} [Group X] {p m : ℕ} [Fact p.Prime]
     (hm : 1 ≤ m) (e : X ≃* CFSG.Assembly.RankThreeEven.projSL 2 (GaloisField p (3 * m)))

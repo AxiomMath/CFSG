@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinLayer
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineSylow
 import CFSG.LocalAnalysis.EvenBN.U5.LinTwin38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -103,14 +105,14 @@ theorem lin_E_inf_H_eq_bot (hl : d.LinCtx) (hL₂ : d.L₂ = d.E ⊔ d.M₂) :
   obtain ⟨k, hk⟩ := hE2 ⟨x, hxE⟩
   have hk' : (⟨x, hxH⟩ : s39a1H d) ^ 2 ^ k = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hk)
-  simpa using congrArg Subtype.val (eq_one_of_mem_of_pow_two_pow hOodd hxO hk')
+  simpa using congrArg Subtype.val (eq_one_of_two_elem hOodd hxO hk')
 
 theorem lin_sylow₂ (hl : d.LinCtx) (hL₂ : d.L₂ = d.E ⊔ d.M₂) {S : Subgroup G}
     (hS : IsSylowOf 2 S d.L₂) :
     S ⊓ centralizer (d.I₂ : Set G) = S ⊓ d.M₂ ∧ IsSylowOf 2 (S ⊓ d.M₂) d.M₂ := by
   have hE2 : IsPGroup 2 d.E := Hyp.s39a1_isPGroup_E hl.gms hl.hyp
   have hEH := lin_E_inf_H_eq_bot hl hL₂
-  have hMH : d.M₂ ≤ centralizer (d.I₂ : Set G) := s39a1_M₂_le_centralizer d
+  have hMH : d.M₂ ≤ centralizer (d.I₂ : Set G) := sec39d_M₂_le_centralizer d
   have hEM : d.E ⊓ d.M₂ = ⊥ := eq_bot_iff.2 ((inf_le_inf_left _ hMH).trans hEH.le)
   have hMN : d.M₂ ≤ normalizer (d.E : Set G) :=
     (le_sup_right.trans hL₂.symm.le).trans d.L₂_le_normalizer_E
@@ -119,7 +121,7 @@ theorem lin_sylow₂ (hl : d.LinCtx) (hL₂ : d.L₂ = d.E ⊔ d.M₂) {S : Subg
   rintro s ⟨hsS, hsH⟩
   refine ⟨hsS, ?_⟩
   have hsL : s ∈ d.E ⊔ d.M₂ := hL₂ ▸ hS.le hsS
-  obtain ⟨e, he, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hMN hsL
+  obtain ⟨e, he, m, hm, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hMN hsL
   have heH : e ∈ centralizer (d.I₂ : Set G) := by
     have e' : e = e * m * m⁻¹ := by group
     rw [e']

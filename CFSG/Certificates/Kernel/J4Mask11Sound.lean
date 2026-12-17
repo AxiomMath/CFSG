@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.J4Mask11
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -8,13 +9,6 @@ namespace CFSG.KC.J4Mask11
 
 open CFSG.EvenSporadicStandard.J4Std.Data11 CFSG.Sporadic.J4.QT
 open CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs (duadMasks)
-
-theorem foldl_congr_mem {f g : ℕ → ℕ → ℕ} :
-    ∀ (l : List ℕ) (a : ℕ), (∀ b ∈ l, ∀ x, f x b = g x b) → l.foldl f a = l.foldl g a
-  | [], _, _ => rfl
-  | b :: l, a, h => by
-    rw [List.foldl_cons, List.foldl_cons, h b (by simp) a]
-    exact foldl_congr_mem l _ fun b' hb' x => h b' (by simp [hb']) x
 
 theorem rowsXor_congr {r r' : ℕ → ℕ} {m : ℕ} (h : ∀ j < m, r j = r' j) (c : ℕ) :
     rowsXor r m c = rowsXor r' m c := by

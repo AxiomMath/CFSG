@@ -113,25 +113,6 @@ theorem quad_e0 : quad (e0 F) = 0 := by
 theorem quad_e1 : quad (e1 F) = 0 := by
   simp [quad, e1]
 
-theorem exists_sl_mulVec_pi_single {w : Fin 2 → F} (hw : w ≠ 0) :
-    ∃ g : SL(2, F), (g : Mat2 F) *ᵥ Pi.single 0 1 = w := by
-  by_cases h0 : w 0 = 0
-  · have h1 : w 1 ≠ 0 := by
-      intro h1
-      apply hw
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(w 1)⁻¹; w 1, 0], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      simp [h1]
-    · funext i
-      fin_cases i <;> simp [h0, Matrix.mulVec, dotProduct, Pi.single_apply]
-  · refine ⟨⟨!![w 0, 0; w 1, (w 0)⁻¹], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      simp [h0]
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-
 theorem act_add (τ : F →+* F) (g : Mat2 F) (x y : Hyp F) :
     act τ g (x + y) = act τ g x + act τ g y := by
   funext i j k
@@ -171,7 +152,7 @@ theorem Q_vPt_eq_of_ne_zero (τ : F →ₐ[K] F) (hτ3 : ∀ a, τ (τ (τ a)) =
     (hQg : ∀ (g : SL(2, F)) (x y : kForm τ),
       (y : Hyp F) = act (τ : F →+* F) (g : Mat2 F) (x : Hyp F) → Q y = Q x)
     {w : Fin 2 → F} (hw : w ≠ 0) : Q (vPt τ hτ3 w) = Q (vPt τ hτ3 (Pi.single 0 1)) := by
-  obtain ⟨g, hg⟩ := exists_sl_mulVec_pi_single hw
+  obtain ⟨g, hg⟩ := D2.exists_sl_mulVec_single hw
   refine hQg g (vPt τ hτ3 (Pi.single 0 1)) (vPt τ hτ3 w) ?_
   show pt (τ : F →+* F) w = act (τ : F →+* F) (g : Mat2 F) (pt (τ : F →+* F) (Pi.single 0 1))
   rw [act_pt, hg]

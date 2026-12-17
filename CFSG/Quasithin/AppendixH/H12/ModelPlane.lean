@@ -220,9 +220,6 @@ private theorem planeCheck_facts (n : ℕ) (hn : n < 77) :
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
-private theorem gmv_gU_eq (i c : ℕ) : gmv (gU i) c = mvN (gG.getD i one12) c := by
-  rw [gmv, gU_val, colsN_decN (validN_getD validN_gG i)]
-
 theorem planes_length : planes.length = 77 := by
   decide
 
@@ -278,8 +275,8 @@ theorem planes_closed {g : Γ12} (hg : g ∈ G0) {b : List ℕ} (hb : b ∈ plan
           exact mem_iff_of_maskOf_eq hm c
     have hi01 : i = 0 ∨ i = 1 := by omega
     rcases hi01 with rfl | rfl
-    · exact key 0 (funext (gmv_gU_eq 0)) _ h1 hm0
-    · exact key 1 (funext (gmv_gU_eq 1)) _ h2 hm1
+    · exact key 0 (funext (gmv_gU 0)) _ h1 hm0
+    · exact key 1 (funext (gmv_gU 1)) _ h2 hm1
   exact closed_of_gen_act smulSub smulSub_one smulSub_mul
     (fun P => ∃ a ∈ planes, P = spanSub a) hstep hg ⟨b, hb, rfl⟩
 

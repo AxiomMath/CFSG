@@ -3,24 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.Row8.Pos
 import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_3
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 
 open CFSG.Open
-
-private theorem k328r8s_pos_card {K : Type} [Group K] [Finite K] {Z X : Subgroup K}
-    (h : Pos K Z X) : Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
-  obtain ⟨-, -, -, -, -, hcen, hlie⟩ := h
-  have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥X)
-  rw [hcen] at hmul
-  rcases hlie with hl | hl
-  · left
-    rw [hmul, hl.card_psl_three_four]
-  · right
-    rw [hmul, CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_eight
-      (hl.statedClassicalModel (by decide))]
 
 theorem row8_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (b c : F)
@@ -38,8 +27,8 @@ theorem row8_size (F : Type) [Field F] [Fintype F] [DecidableEq F]
   intro e f u v z₀ t₀ hz ht hz₀ X hXstd hpos
   have hXH : X ≤ StatedOmega (StatedQuadMinus 4 F b c) := hXstd.trans (stdComp_le _ _)
   have hXcard : Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
-    have h := k328r8s_pos_card hpos
-    rwa [card_subgroupOf_of_le hXH] at h
+    have h := k328r3s_pos_card hpos
+    rwa [PartTwo.s16c4v1_shp_card_subgroupOf hXH] at h
   have hstd : Nat.card (stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀) = 16547328 :=
     row8_card_stdComp F hF b c hbc α hα z₀ hz
   have hdvd : Nat.card X ∣ Nat.card (stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀) :=

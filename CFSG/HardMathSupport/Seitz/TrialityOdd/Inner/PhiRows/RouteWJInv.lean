@@ -52,7 +52,7 @@ theorem rootChar_jU_smul_zero (b : Fin TwistTag.D4.tag.rank → Lˣ) :
     fin_cases j <;> rfl
   rw [this]
   unfold rootChar
-  rw [prod_rank_d4]
+  rw [RankThree.Chevalley.prod_D4]
   simp
 
 theorem jU_smul_single_one :

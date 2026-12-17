@@ -76,3 +76,17 @@ namespace CFSG.ComponentClassification.GMS78.RuCz
 @[expose] def czClass2To1 : List Nat := [3, 2, 0, 1]
 
 end CFSG.ComponentClassification.GMS78.RuCz
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+
+public theorem czRelsJ_lt : ∀ r ∈ czRelsJ, ∀ c ∈ r, c < 12 := by decide
+
+end CFSG.ComponentClassification.GMS78.RuCz
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+
+public theorem czSols_lt : ∀ s < 8, ∀ i < 6, ∀ c ∈ (czSols.getD s []).getD i [], c < 12 := by decide
+
+end CFSG.ComponentClassification.GMS78.RuCz

@@ -54,7 +54,7 @@ theorem e7FrameElt_conj_word
         (e7WeylRep K ((coxeterSystem .E7).wordProd ω))⁻¹ =
       e7FrameElt K (F.map fun σ => ω.foldr (reflect .E7) σ) d := by
   rw [e7FrameElt_conj_weyl _ hF]
-  simp only [wordProd_smul_eq_foldr]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem e7FrameElt_perm
     {F F' : List (Fin Tag.E7.rank → ℤ)} (hp : F.Perm F')

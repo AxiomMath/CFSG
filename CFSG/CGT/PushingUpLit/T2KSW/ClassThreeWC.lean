@@ -3,6 +3,13 @@ module
 public import CFSG.CGT.PushingUpLit.T2KSW.Structure
 public import CFSG.CGT.PushingUpLit.T2KSW.Fusion
 public import CFSG.CGT.PushingUpLit.T2KSW.Irred
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -56,20 +63,6 @@ theorem le_normalizer_ZT : T ≤ Subgroup.normalizer (ZT T : Set G) := by
     rw [h1]
     exact hy
 
-theorem eq_bot_of_isPGroup_of_le_of_odd {P Q : Subgroup G} (hP : IsPGroup 2 ↥P) (hPQ : P ≤ Q)
-    (hQ : Odd (Nat.card ↥Q)) : P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
-  have hdvd : Nat.card ↥P ∣ Nat.card ↥Q := Subgroup.card_dvd_of_le hPQ
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ Nat.card ↥P := by
-      rw [hk]
-      exact dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.2 hQ) (even_iff_two_dvd.2 (h2.trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq _ hk
-
 omit [Finite G] in
 theorem Ec_isPGroup (hT : IsSylowOf 2 T M) : IsPGroup 2 ↥(Ec L T) :=
   hT.isPGroup.to_le inf_le_left
@@ -118,7 +111,7 @@ theorem mem_M_of_map_conj_le {k : G} (hk : T.map (MulAut.conj k).toMonoidHom ≤
     simp [MulAut.conj_apply, mul_assoc]
   rw [e] at hmT
   have hmk : m * k ∈ Subgroup.normalizer (T : Set G) :=
-    mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hmT (by rw [card_map_conj]))
+    mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hmT (by rw [card_map_mulAutConj]))
   have := M.mul_mem (M.inv_mem hm) (hc.sec4.N_T hmk)
   simpa using this
 
@@ -128,7 +121,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
   rintro y ⟨hyE, hyZ⟩
   rw [Subgroup.mem_bot]
   by_contra hy1
-  replace hyE : g⁻¹ * y * g ∈ Ec L T := (mem_map_conj_iff g _ y).1 hyE
+  replace hyE : g⁻¹ * y * g ∈ Ec L T := (mem_conj_map_iff g _ y).1 hyE
   have hx1 : g⁻¹ * y * g ≠ 1 := fun h => hy1 (by
     have e : y = g * (g⁻¹ * y * g) * g⁻¹ := by group
     rw [e, h]
@@ -136,7 +129,7 @@ theorem conj_Ec_inf_ZT {g : G} (hg : g ∉ M) :
   have hcent := hc.centralizer_le_M hyE hx1
   refine hg ?_
   have hginv : g⁻¹ ∈ M := hc.mem_M_of_map_conj_le (k := g⁻¹) fun w hw => by
-    rw [mem_map_conj_iff, inv_inv] at hw
+    rw [mem_conj_map_iff, inv_inv] at hw
     apply hcent
     rw [Subgroup.mem_centralizer_singleton_iff]
     have e1 : w * (g⁻¹ * y * g) = g⁻¹ * ((g * w * g⁻¹) * y) * g := by group
@@ -196,7 +189,7 @@ theorem exists_comm3_ne_one (hs : Sec4 G L M T n) (hMN : M ≤ Subgroup.normaliz
     · intro b hb b' hb'
       have hbE : ⁅b, b'⁆ ∈ Ec L T := Dc_comm_mem_Ec hs.hyp.natBlock hMN hs.sylow hb hb'
       refine mem_ZT.2 ⟨Ec_le_T hbE, fun t ht => ?_⟩
-      obtain ⟨r, hr, d, hd, rfl⟩ := (mem_sup_iff_mul hRn).1 (hRD ht)
+      obtain ⟨r, hr, d, hd, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hRD ht)
       have h1 : r * ⁅b, b'⁆ = ⁅b, b'⁆ * r := Subgroup.mem_centralizer_iff.1 hbE.2 r (Rl_le_L hr)
       have h2 : d * ⁅b, b'⁆ = ⁅b, b'⁆ * d :=
         (commutatorElement_eq_one_iff_mul_comm.1 (hcon b hb b' hb' d hd)).symm
@@ -232,36 +225,12 @@ theorem comm_mul_mul_aux (r s x y : G) (h : s * ⁅x, y⁆ = ⁅x, y⁆ * s) :
     _ = (x * y⁻¹ * x⁻¹ * s⁻¹) * ⁅x, y⁆ := by group
 
 omit [Finite G] in
-theorem comm_central_mul_left {z₀ a w : G} (hz : z₀ * w = w * z₀)
-    (hza : z₀ * ⁅a, w⁆ = ⁅a, w⁆ * z₀) : ⁅z₀ * a, w⁆ = ⁅a, w⁆ := by
-  have e : ⁅z₀ * a, w⁆ = z₀ * ⁅a, w⁆ * z₀⁻¹ * ⁅z₀, w⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, commutatorElement_eq_one_iff_mul_comm.2 hz, mul_one, hza, mul_inv_cancel_right]
-
-omit [Finite G] in
 theorem comm_mul_right_of_commute {c t z : G} (ht : t * c = c * t)
     (htc : t * ⁅c, z⁆ = ⁅c, z⁆ * t) : ⁅c, t * z⁆ = ⁅c, z⁆ := by
   have e : ⁅c, t * z⁆ = ⁅c, t⁆ * (t * ⁅c, z⁆ * t⁻¹) := by
     simp only [commutatorElement_def]
     group
   rw [e, commutatorElement_eq_one_iff_mul_comm.2 ht.symm, one_mul, htc, mul_inv_cancel_right]
-
-omit [Finite G] in
-theorem le_normalizer_of_comm_mem {Q : Subgroup G} (hQT : Q ≤ T)
-    (hTQ : ∀ x ∈ T, ∀ y ∈ T, ⁅x, y⁆ ∈ Q) : T ≤ Subgroup.normalizer (Q : Set G) := by
-  have key : ∀ x ∈ T, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q := fun x hx y hy => by
-    have h := Q.mul_mem (hTQ x hx y (hQT hy)) hy
-    have e : ⁅x, y⁆ * y = x * y * x⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rwa [e] at h
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun hy => ?_⟩
-  have := key x⁻¹ (T.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 end ClassThree
 
@@ -294,7 +263,7 @@ theorem comm3_Q_eq_one (hc : ClassThreeSetup G L M T n) {Q : Subgroup G} (hQT : 
   have hmM : m ∉ M := fun h => hmE (hc.ME h)
   have hKE : ⁅⁅Q, Q⁆, Q⁆ ≤ Ec L T :=
     (Subgroup.commutator_mono (Subgroup.commutator_mono hQT hQT) hQT).trans hc.facts.comm3_le
-  have hQm : Q.map (MulAut.conj m).toMonoidHom = Q := map_conj_eq_of_mem_normalizer hmQ
+  have hQm : Q.map (MulAut.conj m).toMonoidHom = Q := map_conj_eq_self hmQ
   have hKm : (⁅⁅Q, Q⁆, Q⁆).map (MulAut.conj m).toMonoidHom = ⁅⁅Q, Q⁆, Q⁆ := by
     rw [Subgroup.map_commutator, Subgroup.map_commutator, hQm]
   have hK : ⁅⁅Q, Q⁆, Q⁆ ≤ Ec L T ⊓ (Ec L T).map (MulAut.conj m).toMonoidHom :=
@@ -315,9 +284,9 @@ theorem Rl_le_Q (hc : ClassThreeSetup G L M T n) {Q : Subgroup G} (hQT : Q ≤ T
     fun m hm => mem_normalizer_Rl hc.MN (hc.sec4.N_T hm) hm
   have hRQT : Rl L T ⊔ Q = T := (hTR _ Rl_le_T hNR).resolve_left hRQ
   have hTN : T ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_of_comm_mem hQT fun x hx y hy => (hTQ x hx y hy).2
+    a5_N₀_le_normalizer_N₁ hQT fun x hx y hy => (hTQ x hx y hy).2
   have hdec : ∀ x ∈ T, ∃ r ∈ Rl L T, r * x ∈ Q := fun x hx => by
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_mul (Rl_le_T.trans hTN)).1 (hRQT.ge hx)
+    obtain ⟨a, ha, b, hb, hab⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (Rl_le_T.trans hTN)).1 (hRQT.ge hx)
     exact ⟨a⁻¹, (Rl L T).inv_mem ha, by rw [hab, inv_mul_cancel_left]; exact hb⟩
   obtain ⟨x, hx, y, hy, z, hz, hne⟩ := hc.comm3
   have hxT : x ∈ T := Dc_le_T hx
@@ -345,11 +314,11 @@ theorem Rl_le_Q (hc : ClassThreeSetup G L M T n) {Q : Subgroup G} (hQT : Q ≤ T
       exact (ZT T).inv_mem (hZ s hs x hxT)
   rw [hA] at h1
   set z₀ := ⁅r, x * s * y * x⁻¹⁆ * ⁅x, s⁆
-  have hcT : ⁅x, y⁆ ∈ T := comm_mem_subgroup hxT hyT
+  have hcT : ⁅x, y⁆ ∈ T := comm_mem_T hxT hyT
   have htzT : t * z ∈ T := T.mul_mem (Rl_le_T ht) hzT
   have hB : ⁅z₀ * ⁅x, y⁆, t * z⁆ = ⁅⁅x, y⁆, t * z⁆ :=
-    comm_central_mul_left ((mem_ZT.1 hz₀).2 _ htzT).symm
-      ((mem_ZT.1 hz₀).2 _ (comm_mem_subgroup hcT htzT)).symm
+    comm_aux_right ((mem_ZT.1 hz₀).2 _ htzT).symm
+      ((mem_ZT.1 hz₀).2 _ (comm_mem_T hcT htzT)).symm
   have hC : ⁅⁅x, y⁆, t * z⁆ = ⁅⁅x, y⁆, z⁆ :=
     comm_mul_right_of_commute (hcR t ht) (hc2R t ht)
   rw [hB, hC] at h1
@@ -374,7 +343,7 @@ theorem false_of_Rl_le_Q (hc : ClassThreeSetup G L M T n) {Q : Subgroup G} (hQT 
     have haC : a ∈ T ⊓ Subgroup.centralizer (Rl L T : Set G) :=
       ⟨hQT ha.1, Subgroup.mem_centralizer_iff.2 fun r hr =>
         Subgroup.mem_centralizer_iff.1 ha.2 r (hRQ hr)⟩
-    obtain ⟨z, hz, e, he, rfl⟩ := (mem_sup_iff_mul hZRE).1 (hc.facts.cent_R_le haC)
+    obtain ⟨z, hz, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hZRE).1 (hc.facts.cent_R_le haC)
     have hzZ : z ∈ Z := hc.facts.ZR_le hz
     have heA : e ∈ A := by
       have := A.mul_mem (A.inv_mem (hZA hzZ)) ha
@@ -403,11 +372,11 @@ theorem false_of_Rl_le_Q (hc : ClassThreeSetup G L M T n) {Q : Subgroup G} (hQT 
   have hcentZ : ∀ f ∈ A, f ∈ Subgroup.normalizer (Z : Set G) := fun f hf =>
     Subgroup.centralizer_le_normalizer (Z : Set G) (Subgroup.mem_centralizer_iff.2 fun z hz =>
       Subgroup.mem_centralizer_iff.1 hf.2 z (hZQ hz))
-  have c1 := card_sup_mul_card_inf_of_le_normalizer (fun f hf => hcentZ f (hFA hf))
-  have c2 := card_sup_mul_card_inf_of_le_normalizer
+  have c1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (fun f hf => hcentZ f (hFA hf))
+  have c2 := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (A := Z) (B := E₁) (fun f hf => hcentZ f hf.2)
   rw [hFZ, Subgroup.card_bot, mul_one] at c1
-  have hF_card : Nat.card F = Nat.card E₁ := card_map_conj E₁ m
+  have hF_card : Nat.card F = Nat.card E₁ := card_map_mulAutConj E₁ m
   have hle : Nat.card (Z ⊔ F : Subgroup G) ≤ Nat.card (Z ⊔ E₁ : Subgroup G) :=
     Subgroup.card_le_of_le ((sup_le hZA hFA).trans hAZE)
   have hpos : 0 < Nat.card (Z ⊔ E₁ : Subgroup G) := Nat.card_pos

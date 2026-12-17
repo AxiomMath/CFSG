@@ -12,16 +12,12 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.Part
   CFSG.RankThree.PartOne.MultRes
 open scoped commutatorElement
 
-theorem fi22_five_check :
-    (ops3 77).squareCheck fi22MultFive = true :=
-  Certificates.certificate291100
-
 theorem Fi22_sylow5_square_witness :
     ∃ x y h : NativeSporadic.Fi22,
       x ^ 5 = 1 ∧ y ^ 5 = 1 ∧ x * y = y * x ∧
       Nat.card (Subgroup.closure ({x, y} : Set NativeSporadic.Fi22)) = 5 ^ 2 ∧
       h * x * h⁻¹ = x ^ 4 * y ^ 2 ∧ h * y * h⁻¹ = x ^ 2 * y ^ 4 :=
-  (spec3 77).square_of_check fi22MultFive fi22_five_check
+  (spec3 77).square_of_check fi22MultFive Certificates.certificate291100
 
 theorem sporadicKernelTrivial_fi22_five :
     SporadicKernelTrivial .Fi22 5 := by

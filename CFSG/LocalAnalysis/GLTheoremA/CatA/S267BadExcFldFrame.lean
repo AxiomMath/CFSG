@@ -10,8 +10,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction CFSG.SeitzReduction.EPilot
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.Chevalley (rootSL2_injective_of_field entrywise_rootSL2_of_field
-  range_rootSL2_of_isRoot)
+open CFSG.RankThree.Chevalley (rootSL2_injective_of_field entrywise_rootSL2_of_field)
 
 @[expose] def frameSize : Tag → ℕ
   | .F4 => 4
@@ -101,7 +100,7 @@ theorem coe_frameSL2_mem_perp (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ =
     {i : Fin (frameSize τ)} (hi : i ≠ frame0 τ) (A : SL2 K) :
     ((frameSL2 τ K i A : ↥(adjointGroup τ K)) : ModGL τ K) ∈ rootSpan τ K (perpRoots τ) := by
   have hmem : rootSL2 τ K (frameRoot τ i) A ∈ (rootSL2 τ K (frameRoot τ i)).range := ⟨A, rfl⟩
-  rw [range_rootSL2_of_isRoot (isRoot_frameRoot hτ i)] at hmem
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameRoot hτ i)] at hmem
   have hγ := frameRoot_mem_perpRoots hτ hi
   exact (sup_le (le_iSup₂_of_le (frameRoot τ i) hγ le_rfl)
     (le_iSup₂_of_le (-frameRoot τ i) (neg_mem_perpRoots hγ) le_rfl) :
@@ -118,7 +117,7 @@ theorem rootSL2_highRoot_commute_perp (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 
     rootSL2 τ K (highRoot τ) A * j = j * rootSL2 τ K (highRoot τ) A := by
   have hd := hrRootData_of hτ
   have hmem : rootSL2 τ K (highRoot τ) A ∈ (rootSL2 τ K (highRoot τ)).range := ⟨A, rfl⟩
-  rw [range_rootSL2_of_isRoot (isRoot_highRoot τ)] at hmem
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_highRoot τ)] at hmem
   have h1 := rootSubgroup_highRoot_le_centralizer (K := K) (Or.inl rfl) hd.abs_le hd.eq_highRoot
     hd.highRoot_highNode
   have h2 := rootSubgroup_highRoot_le_centralizer (K := K) (Or.inr rfl) hd.abs_le hd.eq_highRoot

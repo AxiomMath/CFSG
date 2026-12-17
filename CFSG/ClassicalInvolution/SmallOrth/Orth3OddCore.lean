@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Iwasawa
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem weyl_one_mul_self (h2 : (2 : K) ≠ 0) {a : V} (ha : a ∈ P.perp) (hc :
     set z : V := y - α • a with hz
     have hzP : z ∈ P.perp := P.perp.sub_mem hy (P.perp.smul_mem _ ha)
     have hza : polar Q z a = 0 := by
-      rw [hz, polar_sub_left, polar_smul_left_eq, polar_self_eq_two_mul, hα]
+      rw [hz, polar_sub_left, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hα]
       field_simp
       ring
     have hy' : y = α • a + z := by rw [hz]; abel

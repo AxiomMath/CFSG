@@ -40,3 +40,9 @@ namespace CFSG.KC.BM
 end CFSG.KC.BM
 
 end
+
+namespace CFSG.KC.BM.Ln
+
+public theorem shifts_dyDs : shifts16 dyDs = true := by decide
+
+end CFSG.KC.BM.Ln

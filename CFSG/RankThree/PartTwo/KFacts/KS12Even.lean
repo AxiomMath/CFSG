@@ -4,6 +4,8 @@ import CFSG.Quasithin.Background.A318PC7
 public import CFSG.RankThree.PartTwo.KFacts.KS12Moves
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -135,12 +137,8 @@ theorem two_dvd_card_M22 : 2 ∣ Nat.card Blueprint.NativeSporadic.M22 := by
 
 theorem two_dvd_card_of_isTripleCover {X : Type} [Group X] [Finite X] {Y : Type} [Group Y]
     (hX : Sec4.IsTripleCover X Y) (hY : 2 ∣ Nat.card Y) : 2 ∣ Nat.card X := by
-  rw [card_of_isTripleCover hX]
+  rw [Sec15.card_of_isTripleCover hX]
   exact Dvd.dvd.mul_left hY 3
-
-theorem two_dvd_card_alternatingGroup_six : 2 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem two_dvd_card_alternatingGroup_seven : 2 ∣ Nat.card (alternatingGroup (Fin 7)) := by
   rw [nat_card_alternatingGroup, Nat.card_fin]

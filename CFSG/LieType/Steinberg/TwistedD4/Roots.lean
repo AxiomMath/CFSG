@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.TwistedD4.Defs
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -8,16 +9,6 @@ namespace CFSG.LieType.Steinberg.TwistedD4
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
 open CFSG.LieType.Steinberg.Adjoint
-
-theorem addMonoidHom_ext_single {m n : ℕ} {f g : (Fin m → ℤ) →+ (Fin n → ℤ)}
-    (h : ∀ l, f (Pi.single l 1) = g (Pi.single l 1)) : f = g := by
-  refine AddMonoidHom.functions_ext _ f g fun l x => ?_
-  have hx : (Pi.single l x : Fin m → ℤ) = x • Pi.single l 1 := by
-    ext j
-    by_cases hj : j = l
-    · subst hj; simp
-    · simp [hj]
-  rw [hx, map_zsmul, map_zsmul, h l]
 
 @[expose] def proj : (Fin d4.rank → ℤ) →+ (Fin (Tag.rank .G2) → ℤ) where
   toFun := orbitSum orbitMap
@@ -196,7 +187,7 @@ theorem rho_rho_ne {α : Fin d4.rank → ℤ} (hne : rho α ≠ α) : rho (rho �
 
 theorem rho_rho_ne_rho
     {α : Fin d4.rank → ℤ} (hne : rho α ≠ α) : rho (rho α) ≠ rho α :=
-  fun h => hne (permLattice_injective rhoPerm h)
+  fun h => hne (ToralSign.permLattice_injective rhoPerm h)
 
 theorem eq_one_of_proj_eq_nsmul
     {α α' : Fin d4.rank → ℤ} (hα : IsRoot d4 α)
@@ -363,3 +354,17 @@ theorem twistSign_of_rho_eq
 end Sign
 
 end CFSG.LieType.Steinberg.TwistedD4
+
+end
+
+namespace CFSG.Timmesfeld.RankTwo
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.RootWalk
+open CFSG.LieType.Steinberg.TwistedD4
+open scoped commutatorElement
+
+public theorem _root_.CFSG.RankThree.PartOne.SEITZ8.isRoot_d4 {k : ℕ} (hk : k < 24) : IsRoot d4 (d4Root k) :=
+  isRoot_rootCertificate_root hk
+
+end CFSG.Timmesfeld.RankTwo

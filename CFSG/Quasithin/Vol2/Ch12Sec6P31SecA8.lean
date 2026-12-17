@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19c
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,7 +12,7 @@ open scoped IsMulCommutative
 
 theorem eq_top_of_dvd_card_A8 {D : Subgroup ↥(alternatingGroup (Fin 8))}
     (h : 2880 ∣ Nat.card D) : D = ⊤ := by
-  have hcard : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := S126L1a.card_A8
+  have hcard : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := card_alt8
   have : IsSimpleGroup ↥(alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
   have hdvd : Nat.card D ∣ 20160 := hcard ▸ Subgroup.card_subgroup_dvd_card D
   obtain ⟨k, hk⟩ := h

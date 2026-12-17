@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318D
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318C
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -147,11 +151,11 @@ theorem le_normalizer_liftPre (hD : Data G T M L D n k α Φ) (I : Set ℕ) :
     intro t ht
     have hTV := Hyp331.le_normalizer_vPlus L T
     have hTTL : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (hD.TL ht)
-    refine ChiefCount.mem_normalizer_inf (hD.TL ht)
-      (normalizer_le_normalizer_centralizer _ (ChiefCount.mem_normalizer_inf
-        (Ch1Sec3.commutator_le_normalizer (hTV ht) (hD.TL ht))
-        (normalizer_le_normalizer_centralizer _ hTTL)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hD.TL ht)
+    refine mem_normalizer_inf_of_mem (hD.TL ht)
+      (normalizer_le_centralizer_normalizer _ (mem_normalizer_inf_of_mem
+        (mem_normalizer_commutator' (hTV ht) (hD.TL ht))
+        (normalizer_le_centralizer_normalizer _ hTTL)))
   have hk : α.ker = CFSG.pCore 2 ↥L := hD.ker
   exact Ln2.le_normalizer_liftPre hD.TL (Nat.card_zmod 2) (by have := hD.n4; omega) hD.surj hk
     hD.mapU hT1 I
@@ -178,7 +182,7 @@ theorem le_centralizer (hD : Data G T M L D n k α Φ) :
     exact (sup_comm (⁅vPlus L T, L⁆) _ ▸ hzV)
   have hN : Z ⊓ Subgroup.centralizer (L : Set G) ≤
       Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun z hz =>
-    Ch1Sec3.commutator_le_normalizer (Hyp331.le_normalizer_vPlus L T (hZT hz.1))
+    mem_normalizer_commutator' (Hyp331.le_normalizer_vPlus L T (hZT hz.1))
       (Subgroup.centralizer_le_normalizer _ hz.2)
   have hZle : Z ≤ (Z ⊓ Subgroup.centralizer (L : Set G)) ⊔ (Z ⊓ ⁅vPlus L T, L⁆) :=
     (le_inf le_rfl hZV).trans (ChiefCount.inf_sup_le inf_le_left hN)
@@ -287,9 +291,9 @@ theorem pCoreOf_ne_bot_one (hD : Data G T M L D n k α Φ) :
       Subgroup.normalizer (Z : Set G) := by
     refine sup_le (sup_le ?_ ?_) ?_
     · exact hD.le_centralizer.trans (Subgroup.centralizer_le_normalizer _)
-    · exact (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T).trans
+    · exact (A5.T_le_centralizer_omegaOneCenter T).trans
         (Subgroup.centralizer_le_normalizer _)
-    · exact hD.hyp.DN.trans (Hyp331.normalizer_le_normalizer_of_characteristic hZT
+    · exact hD.hyp.DN.trans (normalizer_le_normalizer_of_characteristic hZT
         (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T))
   have hle : Z ≤ pCoreOf 2 (liftCore α (flagStabilizer n (ZMod 2) {1}) ⊔ T ⊔ D) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2

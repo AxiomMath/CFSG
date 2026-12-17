@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SylowGeneration
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -124,7 +128,7 @@ theorem normal_nilpotent_le_prime_cores [Finite GroupType]
     let sylow : Sylow prime candidate := Classical.choice inferInstance
     let _characteristic : (sylow : Subgroup candidate).Characteristic :=
       sylow.characteristic_of_normal inferInstance
-    have embedded_normal := normal_of_characteristic_subgroup candidate (sylow : Subgroup candidate)
+    have embedded_normal := normal_map_subtype_of_characteristic candidate (sylow : Subgroup candidate)
     have embedded_supported := (prime_supported_singleton_iff_pgroup prime prime_prime _).mpr
       (sylow.isPGroup.map candidate.subtype)
     have embedded_le := (prime_set_core_contains {prime} _ embedded_normal embedded_supported).trans
@@ -132,7 +136,7 @@ theorem normal_nilpotent_le_prime_cores [Finite GroupType]
     refine ⟨sylow, ?_⟩
     intro element member
     exact embedded_le (Subgroup.mem_map_of_mem candidate.subtype member)
-  have equal := eq_top_of_sylow_containment (combined.subgroupOf candidate) contains
+  have equal := eq_top_of_forall_prime_sylow_le (combined.subgroupOf candidate) contains
   intro element member
   have internal : (⟨element, member⟩ : candidate) ∈ combined.subgroupOf candidate := by
     rw [equal]

@@ -13,7 +13,7 @@ open CFSG.Assembly (LargeEvenInLambda2 LargeEvenLabel LargeEvenMarkProp LargeEve
   LargeEvenRawCont LargeEvenProj LargeEvenSpGroup)
 
 open CFSG.StandardType (GGOutdiagPrime exists_mul_ne_mul_centerQuot_of_perfect markChar markDeg
-  markRank markTag nonabelian_of_mulEquiv nonempty_b2der_equiv_alternatingGroup)
+  markRank markTag nonempty_b2der_equiv_alternatingGroup)
 
 open CFSG.StandardType.Canonical (largeEvenMarking_mono)
 
@@ -67,7 +67,7 @@ theorem l154_marking_b2der_label {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   let θ := e.trans e₆.symm
   refine ⟨hX, ⟨.B2der, 0, 1⟩, ⟨le_rfl, rfl, rfl⟩, ZMod 2, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨θ.symm.isSimpleGroup, nonabelian_of_mulEquiv θ hnab, θ, rfl⟩
+  exact ⟨θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ, rfl⟩
 
 section Certs
 

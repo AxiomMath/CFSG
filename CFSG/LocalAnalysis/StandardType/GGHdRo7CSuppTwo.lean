@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CReflSteps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -9,10 +11,6 @@ open scoped BigOperators
 namespace CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7CSuppAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma hdRo7CSuppAux_neg_one_ne_zero : (-1 : ZMod 3) ≠ 0 := by decide
 
 private lemma hdRo7CSuppAux_case1 : (-1 : ZMod 3) * 1 - 1 ≠ 0 := by decide
 
@@ -31,7 +29,7 @@ theorem c2_suppTwo_holds : C2SuppTwoLeaf := by
   have hcoord_b : ∀ (j i : Fin (n + 1)), b.coord j (b i) = (if j = i then 1 else 0 : ZMod 3) := by
     intro j i
     rw [Module.Basis.coord_apply, Module.Basis.repr_self]
-    simp [Finsupp.single_apply, eq_comm]
+    simp [Finsupp.single_apply]
   have hcoord : ∀ j, b.coord j (s v) = b.coord (σ.symm j) v * c (σ.symm j) := by
     intro j
     have hv_exp : v = ∑ i, b.coord i v • b i := by
@@ -70,7 +68,7 @@ theorem c2_suppTwo_holds : C2SuppTwoLeaf := by
     rw [hs0] at h0
     have hxx : b.coord 0 v + b.coord 0 v = 0 := (eq_neg_iff_add_eq_zero).mp h0.symm
     have h2 : (2 : ZMod 3) • b.coord 0 v = 0 := by rw [two_smul]; exact hxx
-    have h2ne : (2 : ZMod 3) ≠ 0 := hdRo7CSuppAux_two_ne_zero
+    have h2ne : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
     exact (mul_eq_zero.mp (by simpa [smul_eq_mul] using h2)).resolve_left h2ne
   have hwcoord : ∀ i j, b.coord j (w i)
       = c i * (if j = σ i then 1 else 0 : ZMod 3) - (if j = i then 1 else 0 : ZMod 3) := by
@@ -100,7 +98,7 @@ theorem c2_suppTwo_holds : C2SuppTwoLeaf := by
       exact hdRo7CSuppAux_case1
     · rw [ite_eq_right (fun h => hσi h.symm), ite_eq_left rfl]
       simp only [mul_zero, zero_sub]
-      exact hdRo7CSuppAux_neg_one_ne_zero
+      exact FrameRoute.UnitaryModel.zmod3_neg_one_ne_zero
   have hwmem : ∀ i, w i ∈ ggLinMove s := by
     intro i
     refine LinearMap.mem_range.mpr ⟨b i, ?_⟩

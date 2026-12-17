@@ -39,18 +39,6 @@ theorem quasithinIsSylowTwo_of_sylow {G : Type*} [Group G] [Finite G] (P : Sylow
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   ⟨P.isPGroup, P.not_dvd_index⟩
 
-theorem isQuasisimple_quotient_pCore_of_isQuasisimple {B : Type*} [Group B] [Finite B]
-    (hq : CFSG.IsQuasisimple B) : CFSG.IsQuasisimple (B ⧸ CFSG.pCore 2 B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOn : (CFSG.pCore 2 B).Normal := CFSG.pCore_normal
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hOn with htop | hc
-  · exfalso
-    apply not_isSolvable_of_isQuasisimple hq
-    have h2 : IsPGroup 2 (⊤ : Subgroup B) := htop ▸ CFSG.pCore_isPGroup
-    have := (h2.of_equiv Subgroup.topEquiv).isNilpotent
-    infer_instance
-  · exact (CFSG.LocalAnalysis.ComponentInitial.quasisimple_central_quotient hq hc).1
-
 theorem isQuasisimple_of_mem_cComp_degree_two_quotient {k : Type*} [Field k] [Finite k]
     {Γ : Subgroup (GL (Fin 2) k)} (D : Subgroup Γ) [D.Normal] (hDs : Group.IsSolvable D)
     {Bst : Subgroup (Γ ⧸ D)} (hBst : Bst ∈ cComp Bst) : CFSG.IsQuasisimple ↥Bst := by
@@ -87,7 +75,7 @@ theorem isQuasisimple_of_mem_cComp_degree_two_quotient {k : Type*} [Field k] [Fi
   have hιker : Group.IsSolvable ι.ker := by
     rw [(MonoidHom.ker_eq_bot_iff ι).mpr hι]
     infer_instance
-  have hL₀' := LocDbl.map_mem_cComp_of_ker ι hιker hL₀
+  have hL₀' := NQTerm.map_mem_cComp_of_isSolvable_ker ι hιker hL₀
   have hq := (degree_two_matrix_Ccomponents_quasisimple_and_unique
     ((⊤ : Subgroup ↥(Bst.comap π)).map ι)).1 _ hL₀'
   have hqL₀ : CFSG.IsQuasisimple ↥L₀ :=
@@ -139,7 +127,7 @@ theorem nonquasisimple_local_two_core_quotient_excludes_small_matrix_ambient_quo
     have := hN.isNilpotent
     infer_instance
   set B : Subgroup (K ⧸ N) := A.map η with hBdef
-  have hB1 : B ∈ cComp ((A ⊔ (S : Subgroup K)).map η) := LocDbl.map_mem_cComp_of_ker η hηker hA
+  have hB1 : B ∈ cComp ((A ⊔ (S : Subgroup K)).map η) := NQTerm.map_mem_cComp_of_isSolvable_ker η hηker hA
   have hB : B ∈ cComp B := cComp_mem_of_le hB1 le_rfl (map_mono le_sup_left)
   have hBq : ¬ CFSG.IsQuasisimple (↥B ⧸ CFSG.pCore 2 ↥B) := by
     intro hq
@@ -159,7 +147,7 @@ theorem nonquasisimple_local_two_core_quotient_excludes_small_matrix_ambient_quo
       (η.subgroupMap_surjective A) hker
     exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2 hq
   have hBnq : ¬ CFSG.IsQuasisimple ↥B := fun h =>
-    hBq (isQuasisimple_quotient_pCore_of_isQuasisimple h)
+    hBq (NQTerm.isQuasisimple_quotient_pCore_two h)
   refine ⟨?_, ?_, ?_, ?_⟩
   ·
     intro k _ _ Γ D _ hDs
@@ -199,7 +187,7 @@ theorem nonquasisimple_local_two_core_quotient_excludes_small_matrix_ambient_quo
       have hsub' : B.IsSubnormal :=
         (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib B).1
           ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open B ⊤).2 hsub)
-      rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKN hsub' with
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKN hsub' with
         hBtop | hcen
       · rw [hBtop]
         exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr Subgroup.topEquiv).2 hKN

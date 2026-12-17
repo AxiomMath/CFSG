@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem13
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem14Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -98,7 +101,7 @@ include h
 theorem relIndex_Q_T_F4 (h331 : Stmt3_3_1_F4) (h615 : Stmt6_1_5_F4) : (ch6Q T V).relIndex T = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hX := h.card_autOn_sup_F4 h331 h615
-  rw [card_autOn_eq_relIndex h.toHyp611.sup_le_normalizer] at hX
+  rw [AutOn.card_autOn_eq_relIndex h.toHyp611.sup_le_normalizer] at hX
   have hQ : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) = ch6Q T V := by
     apply le_antisymm
     · intro x hx
@@ -152,11 +155,11 @@ theorem relIndex_normalizer_fix_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (
   have htQN : t ∈ Subgroup.normalizer (Q : Set G) := by
     refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ⟨T.mul_mem (T.mul_mem htT hx.1)
       (T.inv_mem htT), ?_⟩, fun hx => ⟨?_, ?_⟩⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_ch62
+    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
         (h.toHyp611.T_le_normalizer htT)) x).mp hx.2
     · have := T.mul_mem (T.mul_mem (T.inv_mem htT) hx.1) htT
       simpa [mul_assoc] using this
-    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_ch62
+    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
         (h.toHyp611.T_le_normalizer htT)) x).mpr hx.2
   have htQ : t ∉ Q := fun hq => h.toHyp611Nat.not_mem_centralizer_of_fieldAut htT ht hq.2
   have ht2Q : t * t ∈ Q :=
@@ -172,7 +175,7 @@ theorem relIndex_normalizer_fix_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (
     exact ⟨fun hx => ⟨hx.1.1, hx.2⟩, fun hx => ⟨⟨hx.1, Subgroup.centralizer_le_normalizer _ hx.2⟩,
       hx.2⟩⟩
   have hRTU : R.relIndex TU = 2 := by
-    have hcardA := card_autOn_eq_relIndex (V := U) (inf_le_right : TU ≤ _)
+    have hcardA := AutOn.card_autOn_eq_relIndex (V := U) (inf_le_right : TU ≤ _)
     rw [hTUR] at hcardA
 
     have hU4 : Nat.card U = 4 := by
@@ -189,7 +192,7 @@ theorem relIndex_normalizer_fix_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (
         have := Nat.card_of_subsingleton (1 : ↥U)
         omega
       · exact h1
-    have h6 : Nat.card (MulAut ↥U) = 6 := CFSG.GorensteinWalter.kleinFourAut_card ↥U
+    have h6 : Nat.card (MulAut ↥U) = 6 := kleinFourAut_card ↥U
     have hdvd6 : R.relIndex TU ∣ 6 := by
       rw [← hcardA, ← h6]
       exact Subgroup.card_subgroup_dvd_card _
@@ -212,7 +215,7 @@ theorem relIndex_normalizer_fix_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (
         exact this
       have hsylN := (h.toHyp611Nat.lemma_6_1_14_one_F4 h432 htT ht hSyl).2.2
       obtain ⟨x, hx, hle⟩ := F7.isSylowTwoOf_exists_conj_le hsylN
-        (Subgroup.zpowers_le.mpr hℓN) (isPGroup_zpowers_of_pow_ch62 hk')
+        (Subgroup.zpowers_le.mpr hℓN) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hk')
       obtain ⟨y, hy, hyℓ⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_zpowers ℓ))
       have hyR : y ∈ R := by
         have hle1 : TU ≤ R := by
@@ -277,16 +280,16 @@ theorem lemma_6_2_4_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
     omega
   have hHN : H ≤ N := Subgroup.centralizer_le_normalizer _
   have hVH : V ≤ H := fun v hv => Subgroup.mem_centralizer_iff.mpr fun u hu =>
-    B2F.isElemAbelian_comm hV (hUV hu) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV hu) hv
   have hUHH : UH ≤ H :=
     conjClosure_le fun a ha z hz => H.mul_mem (H.mul_mem ha (hVH hz)) (H.inv_mem ha)
   have hHUH : H ≤ Subgroup.normalizer (UH : Set G) := le_normalizer_conjClosure V H
   have hUHVU : UH ≤ VU := conjClosure_mono le_rfl hHN
   have hUHab : IsElemAbelian 2 UH :=
     ⟨isMulCommutative_iff.mpr fun a b =>
-        Subtype.ext (B2F.isElemAbelian_comm hVUab (hUHVU a.2) (hUHVU b.2)),
+        Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hVUab (hUHVU a.2) (hUHVU b.2)),
       fun x hx => hVUab.2 x (hUHVU hx)⟩
-  have hUH2 : IsPGroup 2 UH := B2F.isPGroup_of_isElemAbelian hUHab
+  have hUH2 : IsPGroup 2 UH := G92.isPGroup_two_of_elem hUHab
   have hUHO : UH ≤ pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hUHH hHUH hUH2
 
@@ -295,7 +298,7 @@ theorem lemma_6_2_4_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHN) (fun g hg => ?_)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H
-      (mem_normalizer_centralizer_ch62 hg)
+      (mem_normalizer_centralizer_of_mem_normalizer hg)
   have hcommUH : ⁅UH, pCoreOf 2 H⁆ ≤ U :=
     calc ⁅UH, pCoreOf 2 H⁆ ≤ ⁅VU, pCoreOf 2 N⁆ := Subgroup.commutator_mono hUHVU hO2
       _ = ⁅pCoreOf 2 N, VU⁆ := Subgroup.commutator_comm _ _
@@ -351,7 +354,7 @@ theorem lemma_6_2_4_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
         exact L.mul_mem hl this
       have h2 : l * y * l⁻¹ * y⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
         have hlC : l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-          (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_ch62
+          (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
             (h.toHyp611.L_le_normalizer hl)) y).mp (hYV hy)
         exact Subgroup.mul_mem _ hlC (Subgroup.inv_mem _ (hYV hy))
       exact h.toHyp611Nat.mem_pCoreOf_of_rho_eq_one (ℓ := ⟨_, h1⟩)
@@ -369,7 +372,7 @@ theorem lemma_6_2_4_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
     have hTUY : T ⊓ N ≤ Subgroup.normalizer (Y : Set G) := by
       rintro g ⟨hgT, hgU⟩
       have hgV : g ∈ Subgroup.normalizer (V : Set G) := h.toHyp611.T_le_normalizer hgT
-      have hgH : g ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_centralizer_ch62 hgU
+      have hgH : g ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_centralizer_of_mem_normalizer hgU
       have hgUH : g ∈ Subgroup.normalizer (UH : Set G) := mem_normalizer_conjClosure_ch62 hgV hgH
       exact normalizer_le_normalizer_oTwoUpper C
         (mem_normalizer_centralizerMod_ch62 hgU hgH hgUH)
@@ -426,13 +429,13 @@ theorem lemma_6_2_4_four_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : 
 
   have hCeq : C = pCoreOf 2 H := by
     refine le_antisymm (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hCH hHC ?_) hOC
-    refine A4.isPGroup_two_of_odd_order_eq_one fun c hc hodd => ?_
+    refine isPGroup_two_of_forall_odd fun c hc hodd => ?_
     have : c ∈ oTwoUpper C := mem_oTwoUpper_of_odd hc hodd
     rw [hY] at this
     exact Subgroup.mem_bot.mp this
   refine ⟨hUHab, hUHO, hcommUH, hCeq, ⟨hUV.trans (le_conjClosure V H), hUHH, hHUH, hHN,
     fun u hu w hw => ?_, ?_⟩⟩
-  · have hc := B2F.isElemAbelian_comm hUHab hu hw
+  · have hc := LocalAnalysis.RankThreeTheoremC.parity_comm hUHab hu hw
     have h1 : u * w * u⁻¹ * w⁻¹ = 1 := by rw [hc]; group
     exact ⟨by rw [h1]; exact U.one_mem, by rw [hUHab.2 u hu]; exact U.one_mem⟩
   · rw [← hC, hCeq]

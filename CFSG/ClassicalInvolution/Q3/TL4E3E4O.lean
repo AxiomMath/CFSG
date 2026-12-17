@@ -59,7 +59,7 @@ theorem tightE3E4O_of (hT1 : Fin1711Sandwich) (hT2 : Fin1711Pairing) (hSec : Tig
     let e₁ : ↥(conjSub g₀ (tightCore R)) ≃* ↥(tightCore R) :=
       ((tightCore R).equivMapOfInjective (MulAut.conj g₀).toMonoidHom
         (MulAut.conj g₀).injective).symm
-    let e₂ : ↥(tightCore R) ≃* ↥R := MulEquiv.subgroupCongr (tightCore_eq_self_of_isPGroup hR2)
+    let e₂ : ↥(tightCore R) ≃* ↥R := MulEquiv.subgroupCongr (TA3.tightCore_eq_of_pGroup hR2)
     let e₃ : ↥R ≃* ↥(S : Subgroup R) :=
       Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hS.symm)
     exact ⟨(MulEquiv.subgroupCongr hg₀.symm).trans (((e₁.trans e₂).trans e₃).trans eS)⟩
@@ -142,7 +142,7 @@ theorem tightE3E4O_of (hT1 : Fin1711Sandwich) (hT2 : Fin1711Pairing) (hSec : Tig
         Subtype.ext (Subtype.ext h1)
       rw [h3, map_one]
     refine ⟨Subgroup.zpowers (E3.secT htu ht), ⟨fun x hx g => ?_⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one ht2, Subgroup.mem_zpowers _⟩
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ht2, Subgroup.mem_zpowers _⟩
     have h1 : g * x * g⁻¹ = x := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have h2 : g * E3.secT htu ht ^ k = E3.secT htu ht ^ k * g :=

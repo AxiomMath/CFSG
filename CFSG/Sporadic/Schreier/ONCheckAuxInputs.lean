@@ -1,12 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.ONCheckLocalBase
 public import CFSG.Sporadic.Schreier.ONGlue
-public meta import CFSG.Sporadic.Schreier.ONCheckLocalBase
 public meta import CFSG.Sporadic.Schreier.ONGlue
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import Certificates.Data.CFSGNative.ONSchreier.Tools
+public import CFSG.Sporadic.Schreier.ONCheckLocalInputs
+public meta import CFSG.Sporadic.Schreier.ONCheckLocalInputs
 
 public section
 

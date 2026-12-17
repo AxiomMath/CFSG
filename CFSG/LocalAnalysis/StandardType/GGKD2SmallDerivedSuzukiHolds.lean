@@ -14,50 +14,31 @@ public import CFSG.Sporadic.Bridge.BOrder
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import Certificates.Certificate10027
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate9201
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.LocalAnalysis.StandardType.GGNbrTableForms
 
 public section
 
 namespace CFSG.StandardType.KD2Pieces1615
 
 open CFSG CFSG.Assembly CFSG.StandardType S2MathAs3_1615
-
-private lemma ltrke2_card_of_label_A13 {X : Type} [Group X]
-    (h : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel) X) : Nat.card X = 504 := by
-  unfold GGHasLabel at h
-  simp only [LargeEvenRawDatum, LargeEvenRecipeLinear] at h
-  obtain ⟨K, hKf, hKfin, hKcard, ⟨e0⟩⟩ := h
-  let : Field K := hKf
-  let : Finite K := hKfin
-  rw [Nat.card_congr e0.toEquiv]
-  have hStated : Nat.card (LargeEvenProj (LargeEvenSLGroup (Fin 2) K)) =
-      Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := by
-    rw [largeEvenProj_eq_statedProj, largeEvenSLGroup_eq_statedSL]
-    exact Nat.card_congr
-      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.toEquiv
-  rw [hStated, CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear K 2 (by norm_num),
-    hKcard]
-  norm_num
 
 private lemma ltrke2_not_seven_dvd_of_label_B2der {R : Type} [Group R]
     (h : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel) R) : ¬ 7 ∣ Nat.card R := by

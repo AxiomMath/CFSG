@@ -184,18 +184,18 @@ theorem f26_memLLc : ∀ k < 4, f26 k ∈ onL ⊔ onL.map (MulAut.conj (e26 4)).
   obtain rfl | rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
   · have e : f26 0 = e26 0 := by simp [f26, w.2.2.2.2.1, wv, lv]
     rw [e]
-    exact mem_sup_left (e26_memL 0 (by omega))
+    exact Subgroup.mem_sup_left (e26_memL 0 (by omega))
   · have e : f26 1 = e26 1 := by simp [f26, w.2.2.2.2.2.1, wv, lv]
     rw [e]
-    exact mem_sup_left (e26_memL 1 (by omega))
+    exact Subgroup.mem_sup_left (e26_memL 1 (by omega))
   · have e : f26 2 = e26 4 * e26 0 * (e26 4)⁻¹ := by
       simp [f26, w.2.2.2.2.2.2.1, wv, lv, mul_assoc]
     rw [e]
-    exact mem_sup_right ⟨e26 0, e26_memL 0 (by omega), rfl⟩
+    exact Subgroup.mem_sup_right ⟨e26 0, e26_memL 0 (by omega), rfl⟩
   · have e : f26 3 = e26 4 * e26 1 * (e26 4)⁻¹ := by
       simp [f26, w.2.2.2.2.2.2.2, wv, lv, mul_assoc]
     rw [e]
-    exact mem_sup_right ⟨e26 1, e26_memL 1 (by omega), rfl⟩
+    exact Subgroup.mem_sup_right ⟨e26 1, e26_memL 1 (by omega), rfl⟩
 
 theorem pv_le26682 : Pv ≤ onL ⊔ onL.map (MulAut.conj (e26 4)).toMonoidHom := by
   have h0 := ids26682.2.2.2.2.1

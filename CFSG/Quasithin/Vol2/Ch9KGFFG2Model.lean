@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch9KGFFG2Act
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListG2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.Chevalley.PinnedBridge
 
 public section
 
@@ -110,7 +112,7 @@ theorem xPar_mem_radical
     (hγ : γ ∈ parabolicRadicalRoots .G2 {i}) (c : F) :
     xPar (rootOperatorFamily .G2) γ c ∈ radical i :=
   (le_iSup₂_of_le γ hγ le_rfl : rootSubgroup .G2 F γ ≤ parabolicRadical .G2 F {i})
-    (coe_xPar_mem hγ.1.1 c)
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.coe_xPar_mem_rootSubgroup_G2 hγ.1.1 c)
 
 theorem radical_isPGroup
     [Finite F] (hF : ∃ k : ℕ, Nat.card F = 2 ^ k) (i : Fin Tag.G2.rank) :
@@ -370,14 +372,6 @@ end HEl
 
 section Fixed
 
-omit [Field F] in
-theorem g2Act_smul' [Field F] [CharP F 2] (g : ↥(cayleyGroup F)) (c : F) (w : Ix3 → F) :
-    g2Act g (c • w) = c • g2Act g w := by
-  have hzI : zI (c • w) = c • zI w := by
-    rw [q6_eta w, q6_smul, zI_q6, zI_q6, zmk_smul]
-    simp
-  rw [g2Act_apply, g2Act_apply, hzI, map_smul, zP_smul]
-
 theorem fixed_of_line [CharP F 2] {G' : Type*} [Group G'] (φ : G' →* ↥(cayleyGroup F))
     {N R : Subgroup G'} (hN : ⁅N, N⁆ = N) (hRN : ∀ n ∈ N, ∀ r ∈ R, n * r * n⁻¹ ∈ R)
     {e : Ix3 → F} (hline : ∀ w, (∀ r ∈ R, g2Act (φ r) w = w) → ∃ s : F, w = s • e)
@@ -390,7 +384,7 @@ theorem fixed_of_line [CharP F 2] {G' : Type*} [Group G'] (φ : G' →* ↥(cayl
   · rw [he, smul_zero, map_zero]
   have heR : ∀ r ∈ R, g2Act (φ r) e = e := fun r hr => by
     have h := hw r hr
-    rw [g2Act_smul'] at h
+    rw [JonesParshall.g2Act_smul] at h
     exact smul_right_injective _ hs h
   have hinv : ∀ x ∈ N, ∀ r ∈ R, g2Act (φ r) (g2Act (φ x) e) = g2Act (φ x) e := by
     intro x hx r hr
@@ -407,7 +401,7 @@ theorem fixed_of_line [CharP F 2] {G' : Type*} [Group G'] (φ : G' →* ↥(cayl
     have h1 : g2Act (φ (x⁻¹ * x)) e = e := by
       rw [inv_mul_cancel, map_one, map_one]
       rfl
-    rw [map_mul, g2Act_mul_apply', hα, g2Act_smul', hβ, smul_smul] at h1
+    rw [map_mul, g2Act_mul_apply', hα, JonesParshall.g2Act_smul, hβ, smul_smul] at h1
     have h2 : (α * β) • e = (1 : F) • e := by rw [h1, one_smul]
     rw [mul_comm]
     exact smul_left_injective F he h2
@@ -427,7 +421,7 @@ theorem fixed_of_line [CharP F 2] {G' : Type*} [Group G'] (φ : G' →* ↥(cayl
         rw [commutatorElement_def]
         simp only [map_mul]
       rw [eφ, g2Act_mul_apply', g2Act_mul_apply', g2Act_mul_apply']
-      simp only [hβ', hα', hβ, hα, g2Act_smul', smul_smul]
+      simp only [hβ', hα', hβ, hα, JonesParshall.g2Act_smul, smul_smul]
       convert one_smul F e using 2
       linear_combination (β' * β) * h1 + h2
     | one => rw [map_one, map_one]; rfl
@@ -439,7 +433,7 @@ theorem fixed_of_line [CharP F 2] {G' : Type*} [Group G'] (φ : G' →* ↥(cayl
       rw [map_mul, g2Act_mul_apply', hx] at h1
       exact h1
   rw [← hN] at hn
-  rw [g2Act_smul', key n hn]
+  rw [JonesParshall.g2Act_smul, key n hn]
 
 theorem radRoot_iA_r :
     (Pi.single iR 1 : Fin Tag.G2.rank → ℤ) ∈ parabolicRadicalRoots .G2 {iA} :=
@@ -459,11 +453,6 @@ theorem radRoot_iR_v :
     (hexRoot 2 : Fin Tag.G2.rank → ℤ) ∈ parabolicRadicalRoots .G2 {iR} :=
   ⟨⟨CFSG.Timmesfeld.RankTwo.isRoot_hexRoot 2, by decide⟩,
     fun h => absurd (h.1.2 iA (by decide)) (by decide)⟩
-
-theorem add_one_ne_zero_of_ne_one [CharP F 2] {δ : F} (hδ : δ ≠ 1) : δ + 1 ≠ 0 := by
-  intro h
-  apply hδ
-  rw [eq_neg_of_add_eq_zero_left h, CharTwo.neg_eq]
 
 theorem inv_add_one_ne_zero [CharP F 2] {δ : Fˣ} (hδ : (δ : F) ≠ 1) :
     ((δ⁻¹ : Fˣ) : F) + 1 ≠ 0 := by

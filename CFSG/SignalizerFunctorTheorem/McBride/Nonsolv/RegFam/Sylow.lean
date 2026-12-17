@@ -60,10 +60,6 @@ theorem isPGroup_proj_of_isDirectPair (h : IsDirectPair K L H) (hPH : P ≤ H) (
   rw [proj_eq_map_pairProj h hPH]
   exact ((hP.comap_subtype (K := H)).map (pairProj h)).map K.subtype
 
-private theorem isDirectPair_symm (h : IsDirectPair K L H) : IsDirectPair L K H :=
-  ⟨fun x hx y hy => (h.commute y hy x hx).symm, by rw [inf_comm]; exact h.inf_eq_bot,
-    by rw [sup_comm]; exact h.sup_eq⟩
-
 theorem exists_mul_of_maximal_of_isDirectPair (h : IsDirectPair K L H) (hPH : P ≤ H)
     (hP : IsPGroup r P) (hmax : ∀ Q : Subgroup G, Q ≤ H → IsPGroup r Q → P ≤ Q → Q = P) :
     (∀ x ∈ P, ∃ k ∈ P ⊓ K, ∃ l ∈ P ⊓ L, x = k * l) ∧
@@ -149,11 +145,11 @@ theorem isSylow_of_isSrSubgroupOf [Finite G] {p r : ℕ} (hp : p.Prime) (hr : r.
     P ≤ U ∧ IsPGroup r P ∧ Nat.Coprime (P.relIndex U) r := by
   obtain ⟨⟨hAP, hPr, hPU⟩, hmax⟩ := hP
   refine ⟨hPU, hPr, ?_⟩
-  have hAp : IsPGroup p A := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA
+  have hAp : IsPGroup p A := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA
   let _action := CFSG.SignalizerFunctor.Helpers.conjugationAction A U hAU
   obtain ⟨Q, hPQ, hQ⟩ := CFSG.SignalizerFunctor.Helpers.invariant_sylow_containing p r hp hr hAp
     hU (P.subgroupOf U) hPr.comap_subtype
-    (CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_subgroup A U P hAU hAP)
+    (SignalizerFunctor.Helpers.normalized_subgroupOf_invariant A U P hAU hAP)
   have hQ' : A ≤ Subgroup.normalizer (((Q : Subgroup U).map U.subtype : Subgroup G) : Set G) := by
     apply CFSG.SignalizerFunctor.Helpers.invariant_subgroup_map_normalized A U hAU
     change ∀ a : A, ∀ x ∈ (Q : Subgroup U), a • x ∈ (Q : Subgroup U)

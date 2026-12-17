@@ -56,7 +56,7 @@ theorem sec7WVGe_of (h34 : Stroth34Statement) (hW : Sec7WVOrderStatement)
     (conjSubgroup r B) (LB M Q B) (LB M Q (conjSubgroup r B)) (Vt M (LB M Q B) B Z t)
     (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl rfl rfl
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := hd.1.trans hd.2.1
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have : (Z.subgroupOf (Vt M (LB M Q B) B Z t)).Normal :=

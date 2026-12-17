@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.SpEightOvergroups
 public import CFSG.LocalAnalysis.StandardType.SpTwoThreeFixedPoints
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcGenuine
 public import CFSG.LocalAnalysis.StandardType.SylowOvergroupReduction
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutPSp
 
 public section
 

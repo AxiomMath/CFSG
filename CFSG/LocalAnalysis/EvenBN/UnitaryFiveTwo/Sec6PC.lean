@@ -12,8 +12,6 @@ open Matrix Subgroup CFSG.Fischer
 open CFSG.EvenSmallLie.UnitarySix.YamadaEnd CFSG.ClassicalInvolution.WeakCT
 open scoped MatrixGroups
 
-theorem F4_mul_self_eq_one_imp : ∀ x : F4, x * x = 1 → x = 1 := by decide
-
 theorem YK_normalizer_zero {m : SL(4, F4)} (hN : ∀ y ∈ YK, m * y * m⁻¹ ∈ YK) :
     m 0 2 = 0 ∧ m 0 3 = 0 ∧ m 1 2 = 0 ∧ m 1 3 = 0 := by
   obtain ⟨a₂, a₄, a₅, a₈, hc⟩ := hN (pSL 0 0 0 1 1 0) ⟨0, 1, 1, 0, rfl⟩

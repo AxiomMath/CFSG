@@ -157,10 +157,6 @@ theorem conj_mem_fixSub {A : gsp r K} {W : Submodule K (Fin r ⊕ Fin r → K)}
 abbrev transvN (v : Fin r ⊕ Fin r → K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
   vecMulVec v (v ᵥ* formJ r K)
 
-theorem formJ_transpose : (formJ r K)ᵀ = -formJ r K := by
-  rw [formJ, fromBlocks_transpose]
-  simp [fromBlocks_neg]
-
 theorem vecMul_formJ_dotProduct_self (v : Fin r ⊕ Fin r → K) :
     (v ᵥ* formJ r K) ⬝ᵥ v = 0 := by
   have h := pairedSympForm_self (k := K) (m := r) v
@@ -172,7 +168,7 @@ theorem transvN_conds (v : Fin r ⊕ Fin r → K) :
       (transvN v)ᵀ * formJ r K * transvN v = 0 ∧ transvN v * transvN v = 0 := by
   set w := v ᵥ* formJ r K with hw
   have hJv : formJ r K *ᵥ v = -w := by
-    rw [hw, ← mulVec_transpose, formJ_transpose, neg_mulVec, neg_neg]
+    rw [hw, ← mulVec_transpose, HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, neg_mulVec, neg_neg]
   have hwv : w ⬝ᵥ v = 0 := vecMul_formJ_dotProduct_self v
   have e1 : (transvN v)ᵀ * formJ r K = vecMulVec w w := by
     rw [transpose_vecMulVec, vecMulVec_mul]

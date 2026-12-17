@@ -15,15 +15,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -84,6 +80,12 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -106,9 +108,9 @@ theorem le_of_three_dvd_card_centralizer {K Y₀ E : Subgroup Y} [K.Normal] (R :
   set C := centralizer (K : Set Y) with hCdef
   have : C.Normal := by rw [hCdef]; infer_instance
   have hKC : K ⊓ C = ⊥ :=
-    CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+    inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hRC : (R : Subgroup Y) ⊓ C ≠ ⊥ := by
-    obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R C
+    obtain ⟨P, hP⟩ := exists_sylow_inf_normal R C
     rw [← hP]
     intro h
     have hP1 : (P : Subgroup C) = ⊥ :=
@@ -148,7 +150,7 @@ theorem le_of_three_dvd_card_centralizer {K Y₀ E : Subgroup Y} [K.Normal] (R :
   have hzK : ∀ k ∈ K, k * z = z * k := fun k hk => mem_centralizer_iff.mp hzC k hk
   split_ifs at hcore with h3R
   ·
-    obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+    obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
     have hTR : ((T : Subgroup K)).map K.subtype ≤ R := by rw [hT]; exact inf_le_left
     have hstep : GLBCore 3 2 (T : Subgroup K) ≤ Y₀.comap K.subtype := by
       apply sSup_le
@@ -170,8 +172,8 @@ theorem le_of_three_dvd_card_centralizer {K Y₀ E : Subgroup Y} [K.Normal] (R :
         intro a ha b hb
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
         exact (Commute.zpow_right (show Commute a z from hzK a (hFK ha)) k).eq
-      have hFZ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hF
-        (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz3)
+      have hFZ := IsElemAbelian.sup_of_commute hF
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3)
         hFz
       have hzF : z ∉ F := fun h => hz1 (by
         have : z ∈ K ⊓ C := ⟨hFK h, hzC⟩
@@ -179,9 +181,9 @@ theorem le_of_three_dvd_card_centralizer {K Y₀ E : Subgroup Y} [K.Normal] (R :
       have hlt : F < F ⊔ zpowers z := by
         refine lt_of_le_of_ne le_sup_left fun h => hzF ?_
         rw [h]
-        exact mem_sup_right (mem_zpowers z)
-      obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_three hFZ
-      have hcard := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+        exact Subgroup.mem_sup_right (mem_zpowers z)
+      obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hFZ
+      have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
       rw [hFc, hk] at hcard
       have hk3 : 3 ≤ k := by
         have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp hcard
@@ -219,7 +221,7 @@ theorem le_of_three_dvd_card_centralizer {K Y₀ E : Subgroup Y} [K.Normal] (R :
     have hzo : orderOf z = 3 := orderOf_eq_prime hz3 hz1
     have hrank : 1 ≤ CFSG.Open.pRank 3 (zpowers z) :=
       CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_rfl
-        (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz3)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3)
         (by rw [Nat.card_zpowers, hzo, pow_one])
     have hN : normalizer ((zpowers z : Subgroup Y) : Set Y) ≤ GLBCore 3 1 E :=
       le_sSup ⟨zpowers z, zpowers_le.mpr hzE, hrank, rfl⟩

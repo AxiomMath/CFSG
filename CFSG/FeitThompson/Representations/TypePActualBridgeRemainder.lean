@@ -9,6 +9,11 @@ import CFSG.FeitThompson.Representations.TypeIPBridgeOrthogonality
 import CFSG.FeitThompson.Representations.TypeIIIIVRowDegreeKernel
 import CFSG.FeitThompson.Representations.MixedValuesNormTwoArrayDifference
 import CFSG.FeitThompson.Local.SplitPrimeKernelFreeComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.Local.PCoreLinearAlternativePConfiguration
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,24 +30,6 @@ open CFSG.FeitThompson.Prep05 (IsFixedPointFreeOn centralizerIn
 attribute [local instance] CFSG.FeitThompson.subgroupFintype
 
 variable {G : Type*} [Group G]
-
-theorem natCard_dvd_natCard_sub_one_of_isFixedPointFreeOn [Finite G] {U W₁ : Subgroup G}
-    (hnorm : W₁ ≤ normalizer (U : Set G)) (hfree : IsFixedPointFreeOn U W₁) :
-    Nat.card ↥W₁ ∣ Nat.card ↥U - 1 := by
-  refine card_dvd_card_sub_one_of_fixedPointFree (φ := conjOnNormalized U hnorm) ?_
-  intro w hw x hx
-  have hwx : (w : G) * (x : G) * (w : G)⁻¹ = (x : G) := by
-    have h := congrArg (Subtype.val (p := fun y => y ∈ U)) hx
-    rwa [conjOnNormalized_apply_coe] at h
-  have hcomm : Commute (x : G) (w : G) := (mul_inv_eq_iff_eq_mul.1 hwx).symm
-  have hbot := hfree (w : G) w.2 (fun h => hw (Subtype.ext h))
-  have hmem : (x : G) ∈ centralizerIn U (zpowers (w : G)) := by
-    refine Subgroup.mem_inf.2 ⟨x.2, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro g hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact (hcomm.zpow_right n).symm
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact Subtype.ext hmem
 
 theorem indG_eq_zero_of_notMem_sat_union [Fintype G] {S W₁ W₂ : Subgroup G} {f : ↥S → ℂ}
     (hf : ∀ y : ↥S, (y : G) ∉ mixedSupport S W₁ W₂ → f y = 0) {x : G}
@@ -315,7 +302,7 @@ theorem isCyclicTIPair_subgroupOf :
 
 theorem coprime_natCard : (Nat.card ↥W₁).Coprime (Nat.card ↥W₂) := by
   have h := hS.isCyclicTIPair_subgroupOf.coprime_natCard
-  rwa [natCard_subgroupOf_eq hS.le_S_W₁, natCard_subgroupOf_eq hS.le_S_W₂] at h
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hS.le_S_W₁, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hS.le_S_W₂] at h
 
 theorem isCyclicTIPair_sup' : IsCyclicTIPair (W₁ ⊔ W₂) W₁ W₂ :=
   hS.isCyclicTIPair_sup hS.coprime_natCard
@@ -649,7 +636,7 @@ theorem isPrimeTIBridgeConfig_subgroupOf {S U W₁ W₂ : Subgroup G}
       U_ne_bot := ?_
       sup_H_U := OrientedCoreFamily.sup_hallCore_subgroupOf_eq_commutator hc
       disjoint_H_U := ?_
-      le_normalizer_U := OrientedCoreFamily.le_normalizer_subgroupOf hc.le_normalizer_E
+      le_normalizer_U := normalizer_subgroupOf_of_le hc.le_normalizer_E
       inf_centralizer_U_eq_bot := ?_ }
   · rw [← OrientedCoreFamily.sup_hallCore_subgroupOf_eq_commutator hc]; exact le_sup_left
   · intro g a ha
@@ -663,7 +650,7 @@ theorem isPrimeTIBridgeConfig_subgroupOf {S U W₁ W₂ : Subgroup G}
     exact ⟨(Subgroup.mem_inf.1 hx.1).1, hx.2⟩
   · intro hbot
     refine hUne (Subgroup.card_eq_one.1 ?_)
-    rw [← natCard_subgroupOf_eq_of_le hc.le_M_E, hbot]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_E, hbot]
     simp
   · rw [disjoint_iff]
     exact OrientedCoreFamily.inf_hallCore_subgroupOf_eq_bot hc
@@ -740,7 +727,7 @@ theorem bridge_local_rows_of_core_data {S U W₁ W₂ : Subgroup G} {uu qq : ℕ
   have hchi1 : hbc.primeCyclicTI.primeTIres σloc jl 1 = (Nat.card ↥(U.subgroupOf S) : ℂ) :=
     hmac.primeTIres_one_eq_natCard_of_coreCentralizer_eq_bot hbc.primeCyclicTI hσloc hjl hC
   have hchi1' : hbc.primeCyclicTI.primeTIres σloc jl 1 = (uu : ℂ) := by
-    rw [hchi1, natCard_subgroupOf_eq_of_le hU, hu]
+    rw [hchi1, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hU, hu]
   have hchi0 : ∀ k : ↥(commutator ↥S), (k : ↥S) ∉ hallCore ↥S →
       hbc.primeCyclicTI.primeTIres σloc jl k = 0 := fun k hk =>
     hmac.primeTIres_eq_zero_of_notMem_core_of_coreCentralizer_eq_bot hbc.primeCyclicTI hσloc
@@ -772,8 +759,8 @@ theorem bridge_local_rows_of_core_data {S U W₁ W₂ : Subgroup G} {uu qq : ℕ
     rw [hbj]
     refine hbc.bridgeChar_eq_zero_of_notMem_sdiff_union hσloc hchi1 hchi0 ?_
     exact fun hcon => hx (mem_mixedSupport_of_mem_sdiff_union h1 h2 hcon)
-  · rw [hbj, hbc.cfInner_bridgeChar_self hσloc hjl, natCard_subgroupOf_eq_of_le hU,
-      natCard_subgroupOf_eq_of_le h1, ← hu, ← hq]
+  · rw [hbj, hbc.cfInner_bridgeChar_self hσloc hjl, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hU,
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h1, ← hu, ← hq]
     push_cast
     ring
 
@@ -799,7 +786,7 @@ theorem natCard_W₁_dvd_natCard_U_sub_one
     ⟨hA.odd_natCard, hA.isSimpleGroup, hA.not_isMulCommutative, hA.forall_isSolvable⟩
   have H := h₃ G hG S U W₁ W₂ hcfg.isCoatom hcfg.config
     (Nat.card ↥W₂) (Nat.card ↥W₁) rfl rfl
-  exact natCard_dvd_natCard_sub_one_of_isFixedPointFreeOn
+  exact PairedSupportingInnerNorm.natCard_dvd_natCard_sub_one_of_free
     (le_sup_right.trans H.2.2.2.2.2.2.2.2.2.1.le_normalizer)
     H.2.2.2.2.2.2.2.2.2.2.2.1
 

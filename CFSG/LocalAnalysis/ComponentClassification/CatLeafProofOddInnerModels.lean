@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryAllDim
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -13,22 +14,11 @@ namespace CFSG.ComponentClassification.CatLeafProof.OddInner
 
 open CFSG Subgroup CFSG.Assembly.LowTwoRank
 
-theorem three_le_pow {p j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hj : 1 ≤ j) : 3 ≤ p ^ j := by
-  have := hp.two_le
-  have h3 : 3 ≤ p := by omega
-  exact h3.trans (Nat.le_self_pow (by omega) p)
-
-theorem five_le_pow {p j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hj : 1 ≤ j) (h3 : p ^ j ≠ 3) :
-    5 ≤ p ^ j := by
-  have h := three_le_pow hp hp2 hj
-  obtain ⟨t, ht⟩ : Odd (p ^ j) := (hp.odd_of_ne_two hp2).pow
-  omega
-
 theorem admissible_PSp {p j m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hj : 1 ≤ j) (hm : 2 ≤ m) :
     StatedLieAdmissible .PSp m p j := by
   refine ⟨hp, hj, hm, fun h => ?_⟩
   have h1 : p ^ j = 2 := (Prod.mk.inj h).2
-  have := three_le_pow hp hp2 hj
+  have := three_le_prime_pow hp hp2 hj
   omega
 
 theorem admissible_PSL {p j n : ℕ} (hp : p.Prime) (hj : 1 ≤ j) (hn : 2 ≤ n)
@@ -61,8 +51,8 @@ theorem oddLie_statedSp {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.Prim
     by_cases h3 : p ^ j = 3
     · have : Group.IsSolvable (StatedSp 1 k) :=
         LieType.HighestRoot.isSolvable_of_mulEquiv (hk.trans h3) e.symm
-      exact absurd hL (not_isComponent_of_isSolvable L)
-    · have hq5 := five_le_pow hp hp2 hj h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hp hp2 hj h3
       have hadm : StatedLieAdmissible .PSL 2 p j :=
         admissible_PSL hp hj le_rfl (Or.inr (by omega)) (Or.inr h3)
       have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl
@@ -90,7 +80,7 @@ theorem oddLie_GL {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.Prime) (hj
     (hL : IsComponent L) : OddLieCentralQuotient p L := by
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
@@ -119,15 +109,15 @@ theorem oddLie_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modul
     (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) (hsig : ∀ z, sigma z = z ^ (ℓ ^ e))
     {L : Subgroup (CatalogueBUnitaryIsometry.isometryGroup h)} (hL : IsComponent L) :
     OddLieCentralQuotient ℓ L := by
-  have hq3 := three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := card_fixedSubfield hsigma hne hE
   rcases Nat.lt_or_ge (Module.finrank E W) 3 with hW3 | hW3
   · have hd : Module.finrank E W = 2 := by omega
     by_cases h3 : ℓ ^ e = 3
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
-      exact absurd hL (not_isComponent_of_isSolvable L)
-    · have hq5 := five_le_pow hℓ hℓ2 he h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
       have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism

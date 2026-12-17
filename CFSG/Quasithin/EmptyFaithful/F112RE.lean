@@ -19,13 +19,6 @@ open CFSG.Quasithin.He9 (isQuasithinSub_of)
 
 namespace F112RR
 
-theorem isElemAbelian_map {G G' : Type*} [Group G] [Group G'] (f : G →* G') {A : Subgroup G}
-    (h : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := CFSG.SectionRank.isElemAbelian_map h _
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {E H : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE H
-
 theorem exists_elemAbelian_of_isAmalgamOfGroup {G : Type} [Group G] {L₁ L₂ : Subgroup G}
     {P : ∀ (Y : Type) [Group Y], Prop}
     (h : IsAmalgamOfGroup (RankTwoAmalgam.ofSubgroups L₁ L₂) P) {E : Subgroup G}
@@ -36,7 +29,7 @@ theorem exists_elemAbelian_of_isAmalgamOfGroup {G : Type} [Group G] {L₁ L₂ :
   let f : ↥(L₁ ⊓ L₂) →* Y := (M₁ ⊓ M₂).subtype.comp e.φ12.toMonoidHom
   have hf : Function.Injective f := (M₁ ⊓ M₂).subtype_injective.comp e.φ12.injective
   refine ⟨Y, hY, hP, (E.subgroupOf (L₁ ⊓ L₂)).map f,
-    isElemAbelian_map f (isElemAbelian_subgroupOf hEab), ?_⟩
+    KC.FixBoundK.isElemAbelian_map f (isElemAbelian_subgroupOf hEab), ?_⟩
   rw [Nat.card_congr ((E.subgroupOf (L₁ ⊓ L₂)).equivMapOfInjective f hf).toEquiv.symm]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
 
@@ -44,7 +37,7 @@ theorem card_le_of_caseTits {G : Type} [Group G] (hT : TitsRankLeFive) {L₁ L�
     (h : CaseTits L₁ L₂) {E : Subgroup G} (hE : E ≤ L₁ ⊓ L₂) (hEab : IsElemAbelian 2 E) :
     Nat.card E ≤ 32 := by
   obtain ⟨Y, hY, ⟨e⟩, E', hE'ab, hE'card⟩ := exists_elemAbelian_of_isAmalgamOfGroup h.1 hE hEab
-  have h1 := hT (E'.map e.toMonoidHom) (isElemAbelian_map e.toMonoidHom hE'ab)
+  have h1 := hT (E'.map e.toMonoidHom) (KC.FixBoundK.isElemAbelian_map e.toMonoidHom hE'ab)
   rw [Nat.card_congr (E'.equivMapOfInjective e.toMonoidHom e.injective).toEquiv.symm] at h1
   omega
 
@@ -53,7 +46,7 @@ theorem card_le_of_case2F4 {G : Type} [Group G] (hT : TwistedF4RankLeFive) {L₁
     Nat.card E ≤ 32 := by
   obtain ⟨Y, hY, hP, E', hE'ab, hE'card⟩ := exists_elemAbelian_of_isAmalgamOfGroup h.1 hE hEab
   rcases hP with ⟨-, ⟨e⟩⟩ | ⟨h3, -⟩
-  · have h1 := hT (E'.map e.toMonoidHom) (isElemAbelian_map e.toMonoidHom hE'ab)
+  · have h1 := hT (E'.map e.toMonoidHom) (KC.FixBoundK.isElemAbelian_map e.toMonoidHom hE'ab)
     rw [Nat.card_congr (E'.equivMapOfInjective e.toMonoidHom e.injective).toEquiv.symm] at h1
     omega
   · omega

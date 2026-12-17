@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.BlocksSL
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpCover
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Symplectic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -280,12 +283,6 @@ private theorem not_two_dvd_relIndex_range_spFlagLeviHom {r : ℕ} {K : Type} [F
           Subgroup.relIndex_self]
         norm_num
 
-private theorem ne_bot_of_isQuasisimple {X : Type} [Group X] {L : Subgroup X}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  have : Nontrivial (↥L ⧸ center ↥L) := hq.2.1
-  have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (N := center ↥L)).nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot L).mp this
-
 private theorem three_dvd_card_statedSp {K : Type} [Field K] [Finite K] [CharP K 2]
     {m : ℕ} (hm : 1 ≤ m) : 3 ∣ Nat.card (StatedSp m K) := by
   obtain ⟨f, -, hKcard⟩ := spFlag_card_eq_two_pow (K := K)
@@ -310,7 +307,7 @@ private theorem blockFacts_spFlagLeviBlock {r : ℕ} {K : Type} [Field K] [Finit
   refine ⟨?_, ?_, Or.inl (card_nontrivial_spFlagLeviBlock_le_two hI hI1 hr t)⟩
   · intro j hq
     by_cases hj0 : (j : ℕ) = 0
-    · have hne : spFlagLeviBlock (K := K) hI t j ≠ ⊥ := ne_bot_of_isQuasisimple hq
+    · have hne : spFlagLeviBlock (K := K) hI t j ≠ ⊥ := QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hq
       have hm : 1 ≤ r - t := by
         rcases Nat.eq_zero_or_pos (r - t) with h0 | h0
         · exfalso
@@ -333,13 +330,13 @@ private theorem blockFacts_spFlagLeviBlock {r : ℕ} {K : Type} [Field K] [Finit
           CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
       have hcard : Nat.card (↥(spFlagLeviBlock (K := K) hI t j) ⧸
           center ↥(spFlagLeviBlock (K := K) hI t j)) = Nat.card (StatedSp (r - t) K) :=
-        (spFlag_card_center_congr e).trans (by
+        (card_quot_center_congr e).trans (by
           rw [hZ]
           exact Nat.card_congr QuotientGroup.quotientBot.toEquiv)
       rw [hcard]
       exact three_dvd_card_statedSp hm
     · by_cases hj : (j : ℕ) ∈ I
-      · have hne : spFlagLeviBlock (K := K) hI t j ≠ ⊥ := ne_bot_of_isQuasisimple hq
+      · have hne : spFlagLeviBlock (K := K) hI t j ≠ ⊥ := QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hq
         have hgap : 2 ≤ (j : ℕ) - spFlagPrev I (j : ℕ) :=
           two_le_gap_of_ne_bot hI hj0 hj hne
         rw [spFlagLeviBlock_of_mem (K := K) (t := t) hI hj0 hj]
@@ -351,10 +348,10 @@ private theorem blockFacts_spFlagLeviBlock {r : ℕ} {K : Type} [Field K] [Finit
             (hI (j : ℕ) hj)).comp Matrix.SpecialLinearGroup.toGL).range) := by
           rw [MonoidHom.range_comp]
           exact Subgroup.equivMapOfInjective S _ (spFlagCutEmb_injective _ _ _)
-        rw [spFlag_card_center_congr e.symm]
+        rw [card_quot_center_congr e.symm]
         exact three_dvd_card_quotient_center_range_toGL (K := K) hgap
       · exfalso
-        exact (ne_bot_of_isQuasisimple hq)
+        exact (QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hq)
           (spFlagLeviBlock_of_not_mem (K := K) (t := t) hI hj0 hj)
   · intro j h3
     exact not_nonempty_mulEquiv_perm_three
@@ -369,7 +366,7 @@ theorem hasLeviDataX_of_psp {S : Type} [Group S] [Finite S] {n f : ℕ}
     exact hadm.2.2.1
   have hn0 : n ≠ 0 := by omega
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨eS⟩⟩ := h.statedClassicalModel_of_ne_zero hn0
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -401,7 +398,7 @@ theorem hasLeviDataX_of_psp {S : Type} [Group S] [Finite S] {n f : ℕ}
     exact pi_le_range_spFlagLeviHom hI' htI hmax
   have hn' : β.range ≤ normalizer (Subgroup.pi Set.univ Sblk :
       Set (Fin (n + 1) → StatedSp n K)) := by
-    refine le_normalizer_of_commutator_le hle ?_
+    refine le_normalizer_of_commutator_self hle ?_
     rw [hrange]
     exact commutator_range_spFlagLeviHom_le hI' htI
   have hi : ¬ 2 ∣ (Subgroup.pi Set.univ Sblk).relIndex β.range := by

@@ -111,10 +111,10 @@ theorem enumBaseK_zero (n w m nw k : Nat) (LR TR : Nat → Nat) (i g s : Nat) :
   have e : enumBaseK n w m nw k LR TR 0 i g s = strictN (LR i) (fun R =>
       foldUp (rcnt R) (fun j s => nIf(invBaseK w m k g (TR (Nat.add (roff n nw R) j)),
         Nat.succ s, s)) s) := rfl
-  rw [e, Orb.strictN_eq, foldUp_eq]
+  rw [e, QMdlK.strictN_q, foldUp_eq]
   congr 1
   funext s j
-  rw [Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   rfl
 
 theorem enumBaseK_succ (n w m nw k : Nat) (LR TR : Nat → Nat) (d i g s : Nat) :
@@ -124,10 +124,10 @@ theorem enumBaseK_succ (n w m nw k : Nat) (LR TR : Nat → Nat) (d i g s : Nat) 
   have e : enumBaseK n w m nw k LR TR (d + 1) i g s = strictN (LR i) (fun R =>
       foldUp (rcnt R) (fun j s => strictN (pcomp n w m g (TR (Nat.add (roff n nw R) j)))
         (fun h => enumBaseK n w m nw k LR TR d (Nat.succ i) h s)) s) := rfl
-  rw [e, Orb.strictN_eq, foldUp_eq]
+  rw [e, QMdlK.strictN_q, foldUp_eq]
   congr 1
   funext s j
-  rw [Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 section Chain
@@ -191,7 +191,7 @@ theorem chainK_invCount (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
   have e2 : cntInvBK n w (mask w) (n * w) k LR TR k₀ =
       enumBaseK n w (mask w) (n * w) k LR TR (k - 2) 1 (TR (roff n (n * w) (LR 0) + k₀)) 0 := by
     unfold cntInvBK
-    rw [Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
     rfl
   obtain ⟨d, rfl⟩ : ∃ d, k = d + 2 := ⟨k - 2, by omega⟩
   have e3 : d + 2 - 1 = d + 1 := rfl

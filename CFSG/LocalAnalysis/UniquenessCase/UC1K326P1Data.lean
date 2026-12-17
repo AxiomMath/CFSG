@@ -11,7 +11,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326
 
 theorem k326AtlasData_holds :
     K326AtlasData := by
-  have hON : Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have hON : Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   have hM : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := CFSG.Sporadic.Mathieu.card_M22
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
     Nat.finite_of_card_ne_zero (by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvectionCore
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -151,7 +153,7 @@ theorem permSL_mul_transvection_mul_inv (ρ : Equiv.Perm (Fin n)) {i j : Fin n} 
 
 theorem exists_conj_xab_eq_xab {i j a b : Fin n} (hij : i ≠ j) (hab : a ≠ b) (c : K) :
     ∃ g : projectiveSL n K, g * xab hij c * g⁻¹ = xab hab c := by
-  obtain ⟨ρ, hρa, hρb⟩ := exists_perm_apply_eq_apply_eq hab hij
+  obtain ⟨ρ, hρa, hρb⟩ := exists_perm_pair hab hij
   refine ⟨proj n K (permSL ρ), ?_⟩
   rw [xab, xab, ← map_inv, ← map_mul, ← map_mul, permSL_mul_transvection_mul_inv,
     transvection_congr _ hab (by rw [← hρa, Equiv.symm_apply_apply])

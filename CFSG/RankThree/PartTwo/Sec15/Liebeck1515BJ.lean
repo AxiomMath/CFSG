@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.CoreFreeTools
 import CFSG.Quasithin.Background.A1cRankLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -97,13 +99,6 @@ private theorem mem_zpowers_of_mem_centralizer (h : CtxB A c L d X) {a : G}
   rw [h.conf.sec13Data.sectionCentralizer_eq] at hsec
   exact hsec
 
-omit [Finite G] in
-private theorem normalizer_le_normalizer_centralizer (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
 section Unconditional
 
 variable (h : CtxB A c L d X)
@@ -153,7 +148,7 @@ theorem le_centralizer_E (h : CtxB A c L d X) :
       Subgroup.centralizer (L : Set G) := by
   rw [Subgroup.closure_le]
   rintro _ ⟨n, hn, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer L hn) c).mp
+  exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE L hn) c).mp
     h.mem_centralizer_c
 
 theorem le_E_R (_h : CtxB A c L d X) :

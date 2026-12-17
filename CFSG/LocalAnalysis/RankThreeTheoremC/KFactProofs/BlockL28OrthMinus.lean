@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Generic
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28NormalSection
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthMinusBlocks
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthMinusTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem kFactCompParabL28RankOn_twistedD (hZ : OddCenterRest) :
     exists_orthCover_of_twistedD hZ hCP dI hdI e
   have : Finite (((Fin r ⊕ Fin r → K) × (Fin 2 → K)) ≃ₗ[K]
       ((Fin r ⊕ Fin r → K) × (Fin 2 → K))) := finite_orthLinearEquiv
-  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (K := K)
+  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (F := K)
   have hQ : HasLeviBlocks ↥((P.subgroupOf L).comap ρ.toMonoidHom)
       (orthMinusBlockOrders (2 ^ f)) := by
     rw [hρ, ← hK]

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapesAux
 public import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,10 +22,10 @@ variable {G : Type} [Group G]
 
 theorem ff_card_isOmega5 {X : Subgroup G} (h : IsOmega5 X) :
     Nat.card (↥X ⧸ oddCore ↥X) = 25920 := by
-  exact ff_card_model_psp h
+  exact card_lieModel_PSp_2_3 h
 
 theorem ff_card_isL29 {X : Subgroup G} (h : IsL29 X) : Nat.card (↥X ⧸ oddCore ↥X) = 360 := by
-  exact ff_card_model_psl2 h
+  exact ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine h
 
 theorem ff_card_isL3Eps3 {X : Subgroup G} (h : IsL3Eps3 X) :
     Nat.card (↥X ⧸ oddCore ↥X) = 5616 ∨ Nat.card (↥X ⧸ oddCore ↥X) = 6048 := by
@@ -85,19 +90,19 @@ theorem ff_simple_of_lieModel_psl2 {X : Type} [Group X] (h : LieModel X .PSL 2 3
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psl2 h
   have := hfin
-  exact ⟨hs, ff_noncomm_of_simple_card hs (by rw [ff_card_model_psl2 h]; norm_num)⟩
+  exact ⟨hs, nonab_of_simple hs (by rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine h]; norm_num)⟩
 
 theorem ff_simple_of_lieModel_psp {X : Type} [Group X] (h : LieModel X .PSp 2 3 1) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psp h
   have := hfin
-  exact ⟨hs, ff_noncomm_of_simple_card hs (by rw [ff_card_model_psp h]; norm_num)⟩
+  exact ⟨hs, nonab_of_simple hs (by rw [card_lieModel_PSp_2_3 h]; norm_num)⟩
 
 theorem ff_simple_of_lieModel_psl3 {X : Type} [Group X] (h : LieModel X .PSL 3 3 1) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psl3 h
   have := hfin
-  exact ⟨hs, ff_noncomm_of_simple_card hs (by rw [ff_card_model_psl3 h]; norm_num)⟩
+  exact ⟨hs, nonab_of_simple hs (by rw [ff_card_model_psl3 h]; norm_num)⟩
 
 theorem ff_isL29_not_solvable {X : Subgroup G} (h : IsL29 X) : ¬ Group.IsSolvable ↥X := by
   intro hs
@@ -110,12 +115,12 @@ theorem ff_isL29_not_solvable {X : Subgroup G} (h : IsL29 X) : ¬ Group.IsSolvab
 theorem ff_isOmega5_of_lieModel {X : Subgroup G} (h : LieModel ↥X .PSp 2 3 1) : IsOmega5 X := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psp h
   have := hfin
-  exact ff_lieModel_quot_oddCore h hs (by rw [ff_card_model_psp h]; norm_num)
+  exact ff_lieModel_quot_oddCore h hs (by rw [card_lieModel_PSp_2_3 h]; norm_num)
 
 theorem ff_isL29_of_lieModel {X : Subgroup G} (h : LieModel ↥X .PSL 2 3 2) : IsL29 X := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psl2 h
   have := hfin
-  exact ff_lieModel_quot_oddCore h hs (by rw [ff_card_model_psl2 h]; norm_num)
+  exact ff_lieModel_quot_oddCore h hs (by rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine h]; norm_num)
 
 theorem ff_isL3Eps3_of_lieModel {X : Subgroup G} (h : LieModel ↥X .PSL 3 3 1) : IsL3Eps3 X := by
   obtain ⟨hfin, hs⟩ := ff_fin_simple_psl3 h
@@ -153,7 +158,7 @@ theorem ff_layer_ffX_eq_of_normal_simple {B : Type} [Group B] [Finite B] (E : Su
       unfold twoRes
       rw [hset]
       refine ff_closure_filter_eq E hE (fun g => Odd (orderOf g)) (fun g k hg => ?_) ?_
-      · rw [Subgroup.orderOf_coe, ff_orderOf_conj]
+      · rw [Subgroup.orderOf_coe, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
         rwa [Subgroup.orderOf_coe] at hg
       · obtain ⟨g, hg, hg1⟩ := ff_exists_odd_ne_one hE hnc
         exact ⟨g, by rwa [Subgroup.orderOf_coe], hg1⟩
@@ -162,7 +167,7 @@ theorem ff_layer_ffX_eq_of_normal_simple {B : Type} [Group B] [Finite B] (E : Su
     unfold twoPrimeRes
     refine ff_closure_filter_eq E hE (fun g => ∃ k : ℕ, orderOf g = 2 ^ k) (fun g k hg => ?_) ?_
     · obtain ⟨j, hj⟩ := hg
-      exact ⟨j, by rw [Subgroup.orderOf_coe, ff_orderOf_conj, ← Subgroup.orderOf_coe, hj]⟩
+      exact ⟨j, by rw [Subgroup.orderOf_coe, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ← Subgroup.orderOf_coe, hj]⟩
     · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hev
       refine ⟨x, ⟨1, by rw [Subgroup.orderOf_coe, hx]; norm_num⟩, ?_⟩
       intro h1
@@ -188,7 +193,7 @@ theorem ff_layerModel_psl2 {B : Type} [Group B] [Finite B] (h : LayerModel B .PS
     IsL29 (CFSG.layer B) ∧ ffX B = CFSG.layer B := by
   obtain ⟨E, hE, hlie, hp⟩ := h
   obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psl2 hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psl2 hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥E := by rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hlie]; norm_num
   obtain ⟨hl, hx⟩ := ff_layer_ffX_eq_of_normal_simple E hs hnc hev hp
   rw [hl]
   exact ⟨ff_isL29_of_lieModel hlie, hx⟩
@@ -197,7 +202,7 @@ theorem ff_layerModel_psp {B : Type} [Group B] [Finite B] (h : LayerModel B .PSp
     IsOmega5 (CFSG.layer B) ∧ ffX B = CFSG.layer B := by
   obtain ⟨E, hE, hlie, hp⟩ := h
   obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psp hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psp hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥E := by rw [card_lieModel_PSp_2_3 hlie]; norm_num
   obtain ⟨hl, hx⟩ := ff_layer_ffX_eq_of_normal_simple E hs hnc hev hp
   rw [hl]
   exact ⟨ff_isOmega5_of_lieModel hlie, hx⟩

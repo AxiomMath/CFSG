@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inputs
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitOrder
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneUnitaryData
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 
@@ -234,7 +236,7 @@ theorem u43_exists_outer_sq : ∃ γ : MulAut X₀, γ * γ ∉ (MulAut.conj : X
     have := orderOf_dvd_of_pow_eq_one h4
     rw [h9] at this
     omega
-  exact ⟨MulAut.congr φ _, not_inner_transport φ (linearSimAut_dA_sq_not_inner F9_unitaryData a ha)⟩
+  exact ⟨MulAut.congr φ _, not_inner_transport φ (linearSimAut_dA_sq_not_inner ComponentClassification.HarrisLit.P1.U43.unitaryFieldData a ha)⟩
 
 theorem u43_outElemIndexLE : OutElemIndexLE X₀ 4 := by
   obtain ⟨γ, hγ⟩ := u43_exists_outer_sq

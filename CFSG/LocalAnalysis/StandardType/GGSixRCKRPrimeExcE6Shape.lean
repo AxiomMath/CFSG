@@ -19,32 +19,6 @@ section Transport
 variable {τ : Tag} {M₁ M₂ : Type*} [CommGroup M₁] [CommGroup M₂]
   {χ₁ : Multiplicative (Fin τ.rank → ℤ) →* M₁} {χ₂ : Multiplicative (Fin τ.rank → ℤ) →* M₂}
 
-theorem rckE6_class_transfer (hker : kernelRoots χ₁ ⊆ kernelRoots χ₂) {a b : kernelRoots χ₁}
-    (h : (⟦a⟧ : KernelComponent χ₁) = ⟦b⟧) :
-    (⟦⟨a.1, hker a.2⟩⟧ : KernelComponent χ₂) = ⟦⟨b.1, hker b.2⟩⟧ := by
-  have h' := Quotient.exact h
-  clear h
-  apply Quotient.sound
-  change Relation.EqvGen _ _ _ at h' ⊢
-  induction h' with
-  | rel x y hxy => exact Relation.EqvGen.rel _ _ hxy
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
-theorem rckE6_exists_component_eq (hker : kernelRoots χ₁ = kernelRoots χ₂) (i₁ : KernelComponent χ₁) :
-    ∃ i₂ : KernelComponent χ₂, componentRoots χ₁ i₁ = componentRoots χ₂ i₂ := by
-  induction i₁ using Quotient.inductionOn with
-  | _ a =>
-    have ha2 : a.1 ∈ kernelRoots χ₂ := hker ▸ a.2
-    refine ⟨⟦⟨a.1, ha2⟩⟧, ?_⟩
-    ext β
-    constructor
-    · rintro ⟨hβ, hβa⟩
-      exact ⟨hker ▸ hβ, rckE6_class_transfer hker.le hβa⟩
-    · rintro ⟨hβ, hβa⟩
-      exact ⟨hker ▸ hβ, rckE6_class_transfer hker.ge (a := ⟨β, hβ⟩) (b := ⟨a.1, ha2⟩) hβa⟩
-
 end Transport
 
 section Torus
@@ -56,17 +30,12 @@ variable {τ : Tag} {L : Type} [Field L]
   map_one' := by simp [rootChar]
   map_mul' a b := by simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
-theorem rckE6_coord_rootDiagUnit
-    (b : Fin τ.rank → Lˣ) : rckTorusCoord (rootDiagUnit τ b) = b :=
-  Function.leftInverse_invFun (f := (rootDiagUnitHom τ L : (Fin τ.rank → Lˣ) → ModGL τ L))
-    CFSG.LieType.Chevalley.rootDiagUnit_injective b
-
 theorem rckE6_kernelRoots_zpowers_eq
     (g x₀ : ModGL τ L) (hT : g⁻¹ * x₀ * g ∈ torusGroup τ L) :
     kernelRoots (rckFamChar g (fun x : Subgroup.zpowers x₀ => (x : ModGL τ L))) =
       kernelRoots (rootCharHom (rckTorusCoord (g⁻¹ * x₀ * g))) := by
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hT
-  have hcoord : rckTorusCoord (g⁻¹ * x₀ * g) = a := by rw [ha, rckE6_coord_rootDiagUnit]
+  have hcoord : rckTorusCoord (g⁻¹ * x₀ * g) = a := by rw [ha, rckIo_coord_rootDiagUnit]
   ext α
   constructor
   · rintro ⟨hr, h1⟩
@@ -85,7 +54,7 @@ theorem rckE6_kernelRoots_zpowers_eq
       have hz : rootDiagUnit τ a ^ k = rootDiagUnit τ (a ^ k) :=
         (map_zpow (rootDiagUnitHom τ L) a k).symm
       rw [ha, hz]
-      exact rckE6_coord_rootDiagUnit _
+      exact rckIo_coord_rootDiagUnit _
     show rootChar (rckTorusCoord (g⁻¹ * x₀ ^ k * g)) α = 1
     rw [hconj, hco]
     rw [hcoord] at h1
@@ -150,9 +119,9 @@ theorem rckE6_zpowers_class_not_excShape
   subst hS
   have hker := rckE6_kernelRoots_zpowers_eq g x₀ hT
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hT
-  have hcoord : rckTorusCoord (g⁻¹ * x₀ * g) = a := by rw [ha, rckE6_coord_rootDiagUnit]
+  have hcoord : rckTorusCoord (g⁻¹ * x₀ * g) = a := by rw [ha, rckIo_coord_rootDiagUnit]
   rw [hcoord] at hker
-  obtain ⟨i₂, hi₂⟩ := rckE6_exists_component_eq hker iK
+  obtain ⟨i₂, hi₂⟩ := TableCRes.exists_componentRoots_eq hker iK
   rw [hi₂]
   have hTp : rootDiagUnit Tag.E6 a ^ p = 1 := by
     rw [← ha]

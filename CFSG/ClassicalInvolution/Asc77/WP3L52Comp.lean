@@ -156,7 +156,7 @@ theorem toInducedAutOn_mem_involutionOddCore (L : Subgroup Q) {t d : Q} (ht : t 
   have h1 : (⟨d, hdN⟩ : ↥(Subgroup.normalizer (L : Set Q))) ∈ involutionOddCore m :=
     subgroupOf_involutionOddCore_le m (Subgroup.mem_subgroupOf.mpr hd)
   have h2 : IsPGroup 2 (Subgroup.zpowers m) :=
-    CFSG.ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext ht)
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext ht)
   exact map_involutionOddCore_le (toInducedAutOn L) (MonoidHom.rangeRestrict_surjective _) h2
     ⟨_, h1, rfl⟩
 

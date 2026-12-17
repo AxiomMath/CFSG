@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Weyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1WeylE
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -15,54 +17,14 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section TagWeyl
 
-private lemma coxeterMatrix_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma le_three_A (m : ℕ) (i j : Fin m) (_hij : i ≠ j) :
-    (CoxeterMatrix.A m).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
-
-private lemma le_three_D (n : ℕ) (i j : Fin n) (_hij : i ≠ j) :
+public lemma le_three_D (n : ℕ) (i j : Fin n) (_hij : i ≠ j) :
     (ggCoxeterMatrixD n).M i j ≤ 3 := by
   rw [ggCoxeterMatrixD_apply]
   split_ifs <;> omega
 
-private lemma ggIsWeylMatrix_A {m : ℕ} (hm : 1 ≤ m) :
-    GGIsWeylMatrix (CoxeterMatrix.A m) :=
-  Or.inl ⟨m, Equiv.refl _, hm, Or.inl (coxeterMatrix_reindex_refl _)⟩
-
 private lemma ggIsWeylMatrix_D {n : ℕ} (hn : 4 ≤ n) :
     GGIsWeylMatrix (ggCoxeterMatrixD n) :=
-  Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inr ⟨hn, coxeterMatrix_reindex_refl _⟩)⟩
-
-private lemma ggIsWeylMatrix_E6 : GGIsWeylMatrix CoxeterMatrix.E₆ :=
-  Or.inr (Or.inl ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩)
-
-private lemma ggIsWeylMatrix_E7 : GGIsWeylMatrix CoxeterMatrix.E₇ :=
-  Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩))
-
-private lemma ggIsWeylMatrix_E8 : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩)))
-
-private lemma le_three_E6 (i j : Fin 6) (hij : i ≠ j) :
-    (CoxeterMatrix.E₆).M i j ≤ 3 :=
-  GGIsWeylMatrixE.le_three (M := CoxeterMatrix.E₆)
-    (Or.inl ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩) i j hij
-
-private lemma le_three_E7 (i j : Fin 7) (hij : i ≠ j) :
-    (CoxeterMatrix.E₇).M i j ≤ 3 :=
-  GGIsWeylMatrixE.le_three (M := CoxeterMatrix.E₇)
-    (Or.inr (Or.inl ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩)) i j hij
-
-private lemma le_three_E8 (i j : Fin 8) (hij : i ≠ j) :
-    (CoxeterMatrix.E₈).M i j ≤ 3 :=
-  GGIsWeylMatrixE.le_three (M := CoxeterMatrix.E₈)
-    (Or.inr (Or.inr ⟨Equiv.refl _, coxeterMatrix_reindex_refl _⟩)) i j hij
+  Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inr ⟨hn, ggHLT_coxeter_reindex_refl _⟩)⟩
 
 private lemma weyl_A (m : ℕ) (hm : 1 ≤ m) :
     GGIsWeylMatrix (coxeterMatrix (SpecialLinear.isFiniteType_A m)) ∧
@@ -72,10 +34,10 @@ private lemma weyl_A (m : ℕ) (hm : 1 ≤ m) :
     coxeterMatrix_eq_of_ggIntCartan (SpecialLinear.isFiniteType_A m) (ggIntCartan_A m)
   constructor
   · rw [hM]
-    exact ggIsWeylMatrix_A hm
+    exact ggResII_isWeyl_A hm
   · intro i j hij
     rw [hM]
-    exact le_three_A m i j hij
+    exact ggCoxeterMatrixA_M_le_three m i j hij
 
 private lemma weyl_D (n : ℕ) (hn : 4 ≤ n) :
     GGIsWeylMatrix (coxeterMatrix (Spin.isFiniteType_cartanD n)) ∧
@@ -107,7 +69,7 @@ private lemma weyl_E6 :
       (CFSG.LieType.Steinberg.Minuscule.isFiniteType_cartan_E6) hC
   constructor
   · rw [hM]
-    exact ggIsWeylMatrix_E6
+    exact ggResII_isWeyl_E6
   · intro i j hij
     rw [hM]
     exact le_three_E6 i j hij
@@ -141,7 +103,7 @@ private lemma weyl_E8 :
     coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E8) hC
   constructor
   · rw [hM]
-    exact ggIsWeylMatrix_E8
+    exact ggQ2xE8_isWeyl
   · intro i j hij
     rw [hM]
     exact le_three_E8 i j hij

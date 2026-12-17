@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.A2Words
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem wordG_flatten_mem {M : Subgroup ↥(adjointGroup Tag.D4 K)} (ws : List (
 
 theorem wordG_conj_back (hK : Nat.card K = 2) (c w : List ℕ) :
     wordG K w = wordG K c * wordG K (c.reverse ++ w ++ c) * (wordG K c)⁻¹ := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   rw [wordG_append, wordG_append, ← wordG_inv h2]
   group
 

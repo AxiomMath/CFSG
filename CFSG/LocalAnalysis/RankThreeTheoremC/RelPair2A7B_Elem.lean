@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7B_Data
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Facts
 public import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -120,36 +123,6 @@ theorem mem_normalizer_closure_of_forall {s : Set G} {g : G}
   simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
-theorem mem_sup_iff_of_commute {K L : Subgroup G} (hc : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k)
-    {x : G} : x ∈ K ⊔ L ↔ ∃ k ∈ K, ∃ l ∈ L, x = k * l := by
-  constructor
-  · intro hx
-    let P : Subgroup G :=
-      { carrier := {x | ∃ k ∈ K, ∃ l ∈ L, x = k * l}
-        one_mem' := ⟨1, K.one_mem, 1, L.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨k, hk, l, hl, rfl⟩ ⟨k', hk', l', hl', rfl⟩
-          refine ⟨k * k', K.mul_mem hk hk', l * l', L.mul_mem hl hl', ?_⟩
-          have h1 : l * k' = k' * l := (hc k' hk' l hl).symm
-          calc k * l * (k' * l') = k * (l * k') * l' := by group
-            _ = k * (k' * l) * l' := by rw [h1]
-            _ = k * k' * (l * l') := by group
-        inv_mem' := by
-          rintro _ ⟨k, hk, l, hl, rfl⟩
-          refine ⟨k⁻¹, K.inv_mem hk, l⁻¹, L.inv_mem hl, ?_⟩
-          have h1 : l⁻¹ * k⁻¹ = k⁻¹ * l⁻¹ := by
-            have := hc k hk l hl
-            calc l⁻¹ * k⁻¹ = (k * l)⁻¹ := by group
-              _ = (l * k)⁻¹ := by rw [this]
-              _ = k⁻¹ * l⁻¹ := by group
-          rw [mul_inv_rev, h1] }
-    have hKP : K ≤ P := fun k hk => ⟨k, hk, 1, L.one_mem, by simp⟩
-    have hLP : L ≤ P := fun l hl => ⟨1, K.one_mem, l, hl, by simp⟩
-    exact sup_le hKP hLP hx
-  · rintro ⟨k, hk, l, hl, rfl⟩
-    exact Subgroup.mul_mem_sup hk hl
-
-omit [Finite G] in
 theorem commutator_mul_left_of_commute {u c b : G} (hc : Commute u c) (hb : Commute u b) :
     u * c * b * (u * c)⁻¹ * b⁻¹ = c * b * c⁻¹ * b⁻¹ := by
   have h1 : Commute u (c * b * c⁻¹) := (hc.mul_right hb).mul_right hc.inv_right
@@ -192,7 +165,7 @@ theorem IsOptimalRelPair.isElemAbelian_pCoreOf {M D R T H V : Subgroup G}
   let 𝒱 : Set (Subgroup G) :=
     {Y | V < Y ∧ Y ≤ T'' ⊓ normalizer (V : Set G) ∧ D ≤ normalizer (Y : Set G)}
   have h𝒱 : (T'' ⊓ normalizer (V : Set G)) ∈ 𝒱 := by
-    refine ⟨pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two T'' V hT''2 hVT'',
+    refine ⟨pgroup_normalizer_strict_growth 2 Nat.prime_two T'' V hT''2 hVT'',
       le_rfl, ?_⟩
     have hDN : D ≤ normalizer ((normalizer (V : Set G) : Subgroup G) : Set G) :=
       fun d hd => Subgroup.le_normalizer (hDV hd)
@@ -264,7 +237,7 @@ theorem IsOptimalRelPair.isElemAbelian_pCoreOf {M D R T H V : Subgroup G}
     have hCS : C ≤ S₀ := inf_le_left
     have hCy : C ≤ S₀y := inf_le_right
     have hS₀pos : 0 < Nat.card S₀ := Nat.card_pos
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := S₀) (B := S₀y) (hS₀yV.trans (hVH.trans hHn.ge))
     have hsupV : Nat.card (S₀ ⊔ S₀y : Subgroup G) ≤ Nat.card V :=
       Subgroup.card_le_of_le (sup_le hSV hS₀yV)
@@ -303,7 +276,7 @@ theorem IsOptimalRelPair.isElemAbelian_pCoreOf {M D R T H V : Subgroup G}
     have hCU : C ≤ normalizer (U : Set G) := fun l hl =>
       Subgroup.centralizer_le_normalizer _
         (mem_centralizer_iff.mpr fun k hk => hcommUC k hk l hl)
-    have hprod2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := U) (B := C) hCU
     have hUCS : U ⊔ C = S₀ := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le hUS hCS) ?_
@@ -318,12 +291,12 @@ theorem IsOptimalRelPair.isElemAbelian_pCoreOf {M D R T H V : Subgroup G}
     have hΦle : Φ ≤ squareCommutator C := by
       refine (Subgroup.closure_le _).mpr ?_
       rintro x ⟨a, ha, b, hb, rfl | rfl⟩
-      · obtain ⟨u, hu, c, hc, rfl⟩ := (mem_sup_iff_of_commute hcommUC).mp (by rw [hUCS]; exact ha)
+      · obtain ⟨u, hu, c, hc, rfl⟩ := (mem_sup_iff_mul_of_commute hcommUC).mp (by rw [hUCS]; exact ha)
         rw [(hcen u hu c (hCS hc)).mul_pow, hdata.U_exp u hu, one_mul]
         exact subset_closure ⟨c, hc, c, hc, Or.inl rfl⟩
-      · obtain ⟨u, hu, c, hc, rfl⟩ := (mem_sup_iff_of_commute hcommUC).mp (by rw [hUCS]; exact ha)
+      · obtain ⟨u, hu, c, hc, rfl⟩ := (mem_sup_iff_mul_of_commute hcommUC).mp (by rw [hUCS]; exact ha)
         obtain ⟨u', hu', c', hc', rfl⟩ :=
-          (mem_sup_iff_of_commute hcommUC).mp (by rw [hUCS]; exact hb)
+          (mem_sup_iff_mul_of_commute hcommUC).mp (by rw [hUCS]; exact hb)
         rw [commutator_mul_left_of_commute (hcen u hu c (hCS hc))
           ((hcen u hu u' (hUS hu')).mul_right (hcen u hu c' (hCS hc'))),
           commutator_mul_right_of_commute (hcen u' hu' c (hCS hc)) (hcen u' hu' c' (hCS hc'))]

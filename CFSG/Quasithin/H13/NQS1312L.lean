@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.NQS1312J
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -114,7 +118,7 @@ theorem relIndex_fixSub_mul [Finite G] {A B C : Subgroup G} {k : G} (hk3 : k ^ 3
       exact ⟨hcC, hcB⟩
   have hprod : Nat.card (FB ⊔ C : Subgroup G) * Nat.card (FB ⊓ C : Subgroup G) =
       Nat.card FB * Nat.card C := by
-    have h := card_sup_mul_card_inf_line (A := C) (B := FB) ((fixSub_le hAB).trans hAC)
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := C) (B := FB) ((fixSub_le hAB).trans hAC)
     rw [sup_comm, inf_comm] at h
     rw [h, mul_comm]
   have h1 : Nat.card FB * FB.relIndex A = Nat.card A := by
@@ -137,34 +141,14 @@ theorem relIndex_fixSub_mul [Finite G] {A B C : Subgroup G} {k : G} (hk3 : k ^ 3
     _ = FC.relIndex A * F'.relIndex C * (Nat.card FC * Nat.card F') := by ring
     _ = FC.relIndex A * F'.relIndex C * (Nat.card FB * Nat.card C) := by rw [hprod]
 
-theorem relIndex_pos_line [Finite G] (H K : Subgroup G) : 0 < H.relIndex K := by
-  have h := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rcases Nat.eq_zero_or_pos (H.relIndex K) with h0 | h0
-  · rw [h0, zero_mul] at h
-    exact absurd h.symm (Nat.card_pos (α := ↥K)).ne'
-  · exact h0
-
-theorem le_normalizer_bot_line (A : Subgroup G) : A ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro a _
-  rw [mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl
-    group
-  · intro h
-    have : x = a⁻¹ * (a * x * a⁻¹) * a := by group
-    rw [this, h]
-    group
-
 theorem mem_fixSub_bot {A : Subgroup G} {k a : G} :
-    a ∈ fixSub A ⊥ k (le_normalizer_bot_line A) ↔ a ∈ A ∧ k * a * k⁻¹ = a := by
+    a ∈ fixSub A ⊥ k (le_normalizer_bot A) ↔ a ∈ A ∧ k * a * k⁻¹ = a := by
   rw [mem_fixSub, Subgroup.mem_bot, inv_mul_eq_one]
   exact ⟨fun ⟨h1, h2⟩ => ⟨h1, h2.symm⟩, fun ⟨h1, h2⟩ => ⟨h1, h2.symm⟩⟩
 
 theorem card_fixSub_bot_modEq [Finite G] {A : Subgroup G} {k : G} (hk3 : k ^ 3 = 1)
     (hkA : k ∈ normalizer (A : Set G)) :
-    Nat.card (fixSub A ⊥ k (le_normalizer_bot_line A)) ≡ Nat.card A [MOD 3] := by
+    Nat.card (fixSub A ⊥ k (le_normalizer_bot A)) ≡ Nat.card A [MOD 3] := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let φ : Function.End ↥A := fun a => ⟨k * (a : G) * k⁻¹, (mem_normalizer_iff.1 hkA a).1 a.2⟩
@@ -182,7 +166,7 @@ theorem card_fixSub_bot_modEq [Finite G] {A : Subgroup G} {k : G} (hk3 : k ^ 3 =
   have hmod' : Nat.card ↥A ≡ Nat.card (Function.fixedPoints φ) [MOD 3] := by
     convert hmod using 1 <;> exact Nat.card_eq_fintype_card
   have he : Nat.card (Function.fixedPoints φ) =
-      Nat.card (fixSub A ⊥ k (le_normalizer_bot_line A)) := by
+      Nat.card (fixSub A ⊥ k (le_normalizer_bot A)) := by
     refine Nat.card_congr
       { toFun := fun x => ⟨x.1, mem_fixSub_bot.2 ⟨x.1.2, congrArg Subtype.val x.2⟩⟩
         invFun := fun y => ⟨⟨y, (mem_fixSub_bot.1 y.2).1⟩,
@@ -194,8 +178,8 @@ theorem card_fixSub_bot_modEq [Finite G] {A : Subgroup G} {k : G} (hk3 : k ^ 3 =
 
 theorem relIndex_fixSub_bot_modEq [Finite G] {A : Subgroup G} {k : G} (hk3 : k ^ 3 = 1)
     (hkA : k ∈ normalizer (A : Set G)) (hA3 : ¬ 3 ∣ Nat.card A) :
-    (fixSub A ⊥ k (le_normalizer_bot_line A)).relIndex A ≡ 1 [MOD 3] := by
-  set F := fixSub A ⊥ k (le_normalizer_bot_line A)
+    (fixSub A ⊥ k (le_normalizer_bot A)).relIndex A ≡ 1 [MOD 3] := by
+  set F := fixSub A ⊥ k (le_normalizer_bot A)
   have h1 : F.relIndex A * Nat.card F = Nat.card A := by
     rw [← Subgroup.relIndex_mul_card (H := F) (K := A), inf_of_le_left (fixSub_le _)]
   have hF3 : Nat.Coprime 3 (Nat.card F) := by
@@ -219,11 +203,11 @@ theorem relIndex_fixSub_le_four [Finite G] {A B : Subgroup G} {k : G} (hk3 : k ^
       (Nat.prime_three.dvd_of_dvd_pow h3)
     omega
   have hmul := relIndex_fixSub_mul hk3 (bot_le : (⊥ : Subgroup G) ≤ B) hBA
-    (le_normalizer_bot_line A) hAB hkB (hA3 B hBA)
+    (le_normalizer_bot A) hAB hkB (hA3 B hBA)
   have h1 := relIndex_fixSub_bot_modEq hk3 hkA (hA3 A le_rfl)
   have h2 := relIndex_fixSub_bot_modEq hk3 hkB (hA3 B hBA)
-  have hcop : Nat.gcd 3 ((fixSub B ⊥ k (hBA.trans (le_normalizer_bot_line A))).relIndex B) = 1 := by
-    have h3 : (fixSub B ⊥ k (hBA.trans (le_normalizer_bot_line A))).relIndex B % 3 = 1 := h2
+  have hcop : Nat.gcd 3 ((fixSub B ⊥ k (hBA.trans (le_normalizer_bot A))).relIndex B) = 1 := by
+    have h3 : (fixSub B ⊥ k (hBA.trans (le_normalizer_bot A))).relIndex B % 3 = 1 := h2
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 fun h => ?_
     have := Nat.mod_eq_zero_of_dvd h
     omega
@@ -238,7 +222,7 @@ theorem relIndex_fixSub_le_four [Finite G] {A B : Subgroup G} {k : G} (hk3 : k ^
   rw [hm] at hdvdA
   obtain ⟨e, -, hie⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvdA
   have hle : (fixSub A B k hAB).relIndex A ≤ 8 :=
-    (Nat.le_of_dvd (relIndex_pos_line B A) hdvd).trans h8
+    (Nat.le_of_dvd (relIndex_pos' B A) hdvd).trans h8
   rw [hie] at hle hi1 ⊢
   have he3 : e ≤ 3 := by
     by_contra h
@@ -393,7 +377,7 @@ theorem le_normalizer_of_comm_mod {A B C : Subgroup G} (hBC : B ≤ C)
     exact C.mul_mem (hBC (hab _ (A.inv_mem ha) _ (hCA hc))) hc
 
 theorem two_le_relIndex_of_lt [Finite G] {H K : Subgroup G} (h : H < K) : 2 ≤ H.relIndex K := by
-  have h1 := relIndex_pos_line H K
+  have h1 := relIndex_pos' H K
   have h2 : H.relIndex K ≠ 1 := fun h1' => (not_le_of_gt h) (Subgroup.relIndex_eq_one.1 h1')
   omega
 
@@ -410,7 +394,7 @@ theorem fixSub_good [Finite G] {L : Subgroup G} {k : G} (hkL : k ∈ L) (hk3 : k
   induction n with
   | zero =>
     intro A B hAB hn _ _ _ _
-    have := relIndex_pos_line B A
+    have := relIndex_pos' B A
     omega
   | succ n ih =>
     intro A B hAB hn hBA hA hLA hLB

@@ -13,17 +13,12 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem open_isSubnormal_top {X : Subgroup G} (h : X.IsSubnormal) :
-    CFSG.Open.IsSubnormal X ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
 theorem oTwoIn_eq_inf_pCore {X : Subgroup G} (hX : X.IsSubnormal) :
     oTwoIn X = X ⊓ pCore 2 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := CFSG.LocalCores.prime_set_core_subnormal_intersection
     {q : Nat.Primes | q.val = 2} hX
-  rw [oTwoIn_eq_map, pCore_eq_piCore ↥X 2, pCore_eq_piCore G 2]
+  rw [ThreeFromEight.oTwoIn_eq_map, pCore_eq_piCore ↥X 2, pCore_eq_piCore G 2]
   exact h
 
 theorem eq_oTwoUpper_of_short {X : Subgroup G} (hX : IsShortGroup ↥X) :
@@ -47,7 +42,7 @@ theorem normal_set_mul_comm (N X : Subgroup G) (hN : N.Normal) :
 theorem le_normalizer_of_isPGroup_normal {X N : Subgroup G} (hX : IsBlockOf X) (hN : N.Normal)
     (hN2 : IsPGroup 2 N) : N ≤ Subgroup.normalizer (X : Set G) := by
   obtain ⟨-, hnorm⟩ := CFSG.Quasithin.a4_2_2 (eq_oTwoUpper_of_short hX.2)
-    (open_isSubnormal_top hX.1) (R := N) le_top hN2 (normal_set_mul_comm N X hN)
+    (ClassicalInvolution.Q3.TL4.isSubnormal_open hX.1) (R := N) le_top hN2 (normal_set_mul_comm N X hN)
   have hle : X ⊔ N ≤ Subgroup.normalizer (X : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).1 hnorm
   exact le_sup_right.trans hle
@@ -66,14 +61,10 @@ theorem commutator_mem_oTwoIn {X : Subgroup G} (hX : IsBlockOf X) {q x : G}
     (hq : q ∈ pCore 2 G) (hx : x ∈ X) : ⁅q, x⁆ ∈ oTwoIn X :=
   commutator_pCore_le hX (Subgroup.commutator_mem_commutator hq hx)
 
-theorem oTwoIn_le_pCore {X : Subgroup G} (hX : X.IsSubnormal) : oTwoIn X ≤ pCore 2 G := by
-  rw [oTwoIn_eq_inf_pCore hX]
-  exact inf_le_right
-
 theorem le_of_le_sup_pCore {X Y : Subgroup G} (hX : IsBlockOf X) (hY : IsBlockOf Y)
     (h : X ≤ Y ⊔ pCore 2 G) : X ≤ Y := by
   obtain ⟨hYeq, -⟩ := CFSG.Quasithin.a4_2_2 (eq_oTwoUpper_of_short hY.2)
-    (open_isSubnormal_top hY.1) (R := pCore 2 G) le_top pCore_isPGroup
+    (ClassicalInvolution.Q3.TL4.isSubnormal_open hY.1) (R := pCore 2 G) le_top pCore_isPGroup
     (normal_set_mul_comm _ Y pCore_normal)
   calc X = CFSG.Quasithin.oTwoUpper X := eq_oTwoUpper_of_short hX.2
     _ ≤ CFSG.Quasithin.oTwoUpper (Y ⊔ pCore 2 G) := CFSG.Quasithin.oTwoUpper_mono h

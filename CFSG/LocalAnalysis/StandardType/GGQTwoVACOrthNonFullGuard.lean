@@ -75,23 +75,6 @@ variable {k : ℕ} {U : Fin k → Submodule K V} {e : Fin k → ↥(orthDerived 
   {E : Subgroup ↥(orthDerived Q)}
 
 omit [CharP K 2] in
-private theorem mapsTo_of_mem_frame (hF : IsPlaneFrame Q p U e E)
-    {y : ↥(orthDerived Q)} (hy : y ∈ E) (j : Fin k) :
-    ∀ v ∈ U j, (y : V ≃ₗ[K] V) v ∈ U j := by
-  intro v hv
-  obtain ⟨m, hm⟩ := hF.exists_pow_apply_eq hy j
-  have hpow : ∀ m : ℕ, ∀ v ∈ U j, ((e j : V ≃ₗ[K] V) ^ m) v ∈ U j := by
-    intro m
-    induction m with
-    | zero => intro v hv; simpa using hv
-    | succ m ih =>
-        intro v hv
-        rw [pow_succ, mul_apply_eq_comp]
-        exact ih _ (hF.maps_to j v hv)
-  rw [hm v hv]
-  exact hpow m v hv
-
-omit [CharP K 2] in
 private theorem frameProj_eq_zero_of_not_triv (hF : IsPlaneFrame Q p U e E) (hp : p.Prime)
     {y : ↥(orthDerived Q)} (hy : y ∈ E) {s : V} (hs : s ∈ ⨆ j, U j)
     (hys : (y : V ≃ₗ[K] V) s = s) {j : Fin k}
@@ -233,7 +216,7 @@ theorem four_dvd_ggAutomizer_of_supportedFixedDerived
       ((supportedFixedDerived Q (y : V ≃ₗ[K] V)).subgroupOf (orthDerived Q)) E) := by
   classical
   have hW : Module.finrank K (polarPerp Q (⨆ j, U j)) = 2 :=
-    finrank_polarPerp_iSup_eq_two hdim hkℓ hF.toIsPlaneFrame.toIsPlaneSystem
+    RealKGOmega.finrank_perp_eq_two hdim hkℓ hF.toIsPlaneFrame.toIsPlaneSystem
   obtain ⟨a, b, hab, ha, hb⟩ :=
     exists_two_trivPlanes hF.toIsPlaneFrame Nat.prime_three hyE hW hfix
   let v : V := f + f'

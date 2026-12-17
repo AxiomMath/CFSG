@@ -80,18 +80,4 @@ theorem noL2Layer_entrywise_of_model
 
 end Entrywise
 
-theorem exists_equiv_adjointGroup_of_untwisted
-    {P : Type} [Group P] {τ : Tag} {q : ℕ} (h : UntwistedChevalleyModel P τ q) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧
-      Nonempty (P ≃* ↥(adjointGroup τ F)) := by
-  obtain ⟨F, hF, hFin, hcard, ⟨e⟩⟩ := h
-  exact ⟨F, hF, hFin, hcard, ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq
-    center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot)⟩⟩
-
-theorem untwisted_adjointGroup
-    {τ : Tag} {k : Type} [Field k] [Finite k] {q : ℕ} (hk : Nat.card k = q) :
-    UntwistedChevalleyModel ↥(adjointGroup τ k) τ q :=
-  ⟨k, inferInstance, inferInstance, hk, ⟨((QuotientGroup.quotientMulEquivOfEq
-    center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot).symm⟩⟩
-
 end CFSG.HardMathSupport.Dickson.Sec6.I923

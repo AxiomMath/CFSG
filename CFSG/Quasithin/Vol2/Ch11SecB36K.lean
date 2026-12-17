@@ -16,22 +16,6 @@ section General
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem autI_zpowers {V : Subgroup G} (hV : IsElemAbelian 2 V) {a : G}
-    (ha : a ∈ Subgroup.normalizer (V : Set G)) :
-    autI hV (Subgroup.zpowers a) = Subgroup.zpowers (convI hV ⟨a, ha⟩) := by
-  ext φ
-  rw [mem_autI hV, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
-    refine ⟨k, ?_⟩
-    rw [← map_zpow]
-    congr 1
-    exact Subtype.ext (by simpa using hk)
-  · rintro ⟨k, rfl⟩
-    exact ⟨⟨a, ha⟩ ^ k, Subgroup.mem_zpowers_iff.mpr ⟨k, by simp⟩, map_zpow _ _ _⟩
-
-omit [Finite G] in
 theorem card_commV_autI {V A : Subgroup G} (hV : IsElemAbelian 2 V)
     (hA : A ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card ↥(commV (autI hV A)) = Nat.card ↥⁅V, A⁆ := by
@@ -53,7 +37,7 @@ theorem VZ_eq_conjClosure {T H K : Subgroup G} (hTK : T ≤ Subgroup.normalizer 
     rw [← hH, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left K T hTK] at hh
     obtain ⟨k, hk, t, ht, rfl⟩ := Set.mem_mul.mp hh
     have hzt : t * z = z * t :=
-      (Subgroup.mem_centralizer_iff.mp (E3.omegaOneCenter_le_inf_centralizer T hz).2 t ht)
+      (Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T hz).2 t ht)
     have e : k * t * z * (k * t)⁻¹ = k * z * k⁻¹ := by
       rw [mul_assoc k t z, hzt]
       group
@@ -76,7 +60,7 @@ theorem twoResidual_not_le_centralizer (hyp : Hyp11 G T L I n) {V₁ H : Subgrou
   rw [← sup_twoResidual_eq hTS]
   refine sup_le (fun t ht => Subgroup.mem_centralizer_iff.mpr fun z hz => ?_)
     (hle.trans (Subgroup.centralizer_le (le_conjClosure _ _)))
-  exact (Subgroup.mem_centralizer_iff.mp (E3.omegaOneCenter_le_inf_centralizer T hz).2 t ht).symm
+  exact (Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T hz).2 t ht).symm
 
 theorem inf_centralizer_VZ_le (h331 : Stmt3_3_1) (hyp : Hyp11 G T L I n) {V₁ H : Subgroup G}
     (h31 : Hyp11_3_1 T L I n V₁ H) :
@@ -86,7 +70,7 @@ theorem inf_centralizer_VZ_le (h331 : Stmt3_3_1) (hyp : Hyp11 G T L I n) {V₁ H
   have hHV : H ≤ Subgroup.normalizer (VZ T H : Set G) := le_normalizer_conjClosure _ H
   have hCn : H ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (VZ T H : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hHV)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hHV)
   have hK : ¬ twoResidual H ≤ H ⊓ Subgroup.centralizer (VZ T H : Set G) := fun hle =>
     twoResidual_not_le_centralizer hyp h31 (hle.trans inf_le_right)
   have hCJ := hmp.le_kerIn_of_not_twoResidual_le inf_le_left hCn hK

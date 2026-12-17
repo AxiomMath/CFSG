@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem isPGroup_zpowers_of_sq {x : G} (hx : x * x = 1) : IsPGroup 2 ↥(zpowers x) := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  rintro ⟨y, hy⟩
-  refine ⟨1, ?_⟩
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  have h2 : orderOf y ∣ 2 := (orderOf_dvd_of_mem_zpowers hy).trans h1
-  apply Subtype.ext
-  have : y ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp h2
-  simpa using this
-
-private theorem zpowers_le_normalizer_of_commute {a b : G} (h : a * b = b * a) :
-    zpowers a ≤ normalizer ((zpowers b : Subgroup G) : Set G) := by
-  refine Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ ?_)
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact ((show Commute a b from h).zpow_right i).eq.symm
-
-private theorem isPGroup_two_tz {t z : G} (ht2 : t * t = 1) (hz2 : z * z = 1)
-    (htz : t * z = z * t) : IsPGroup 2 ↥(zpowers t ⊔ zpowers z) :=
-  IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq ht2) (isPGroup_zpowers_of_sq hz2)
-    (zpowers_le_normalizer_of_commute htz.symm)
 
 theorem sec10D_mem_normalizer_tz {t z c : G} (hcz : c * z * c⁻¹ = z)
     (hct : c * t * c⁻¹ ∈ zpowers t ⊔ zpowers z) (hct' : c⁻¹ * t * c ∈ zpowers t ⊔ zpowers z) :
@@ -108,12 +86,12 @@ theorem sec10D_isolated_mod [Finite G] {T : Subgroup G} {t z : G}
   have huN : u ∈ normalizer ((zpowers t ⊔ zpowers z : Subgroup G) : Set G) :=
     sec10D_mem_normalizer_tz huz hutu hutu'
   have hD2 : IsPGroup 2 ↥((zpowers t ⊔ zpowers z) ⊔ zpowers u) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_two_tz ht2 hz2 htz) (isPGroup_zpowers_of_sq huu)
+    IsPGroup.to_sup_of_normal_left' (isPGroup_two_zpowers_sup ht2 hz2 htz) (isPGroup_zpowers_of_mul_self huu)
       (Subgroup.zpowers_le.mpr huN)
   have hDH : (zpowers t ⊔ zpowers z) ⊔ zpowers u ≤ centralizer ({z} : Set G) :=
     sup_le (sup_le (Subgroup.zpowers_le.mpr htH) (Subgroup.zpowers_le.mpr hzH))
       (Subgroup.zpowers_le.mpr huH)
-  obtain ⟨Q, hQ, hDQ⟩ := exists_isSylow2Of_ge hD2 hDH
+  obtain ⟨Q, hQ, hDQ⟩ := sec68_exists_sylow_ge hD2 hDH
   obtain ⟨a, ha, hconj⟩ := hT.exists_conj_mem hQ
   have htQ : t ∈ Q :=
     hDQ (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers t)))

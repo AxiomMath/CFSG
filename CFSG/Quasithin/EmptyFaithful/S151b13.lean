@@ -24,7 +24,7 @@ theorem lemma15113Three_of_cases151b {T Mc M : Subgroup G} (h : quasithinQTFE14C
   have hV : IsElemAbelian 2 (V154 T Mc M) := hred.2.2.1
   have hTM : T ≤ M := hM.1.1.2
   have hMN : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hM.1.1).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hM.1.1).2
   have hJ : thompsonJ T ≤ Subgroup.centralizer (V154 T Mc M : Set G) :=
     le_centralizer_of_commutator_eq_bot h159.one_commute
   by_cases hc3 : Case1517Three M (V154 T Mc M) (mBar0 T Mc M)

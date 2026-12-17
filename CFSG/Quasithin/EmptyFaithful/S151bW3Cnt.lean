@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,12 +28,6 @@ theorem card_modEq_card_inf_fixV151b {U : Subgroup W} {q : ℕ} [Fact q.Prime]
   rw [e1, e2] at h1
   exact h1
 
-
-omit [Finite W] in
-theorem inv_eq_self_of_sq151b (hW : ∀ w : W, w ^ 2 = 1) (w : W) : w⁻¹ = w := by
-  have := hW w
-  rw [pow_two, mul_eq_one_iff_eq_inv] at this
-  exact this.symm
 
 theorem avgMap_conj151b {a s : MulAut W} (hs : s ^ 2 = 1) (hsa : s * a * s⁻¹ = a⁻¹) (v : W) :
     avgMap (Subgroup.zpowers a) (s v) = s (avgMap (Subgroup.zpowers a) v) := by
@@ -96,7 +92,7 @@ theorem fixV_inf_eq_bot_of_commSub151b (hW : ∀ w : W, w ^ 2 = 1) {a s : MulAut
     have : (s * s) v = v := by
       rw [← pow_two, hs]; rfl
     exact this
-  have hinv := inv_eq_self_of_sq151b hW
+  have hinv := inv_eq_self_of hW
   set F := U ⊓ fixV P with hF
   set N : Subgroup W := Subgroup.closure {x | ∃ v ∈ F, s v * v⁻¹ = x} with hN
   have c1 : ∀ f ∈ commSub U A, avgMap P f ∈ N := by
@@ -127,11 +123,11 @@ theorem fixV_inf_eq_bot_of_commSub151b (hW : ∀ w : W, w ^ 2 = 1) {a s : MulAut
     rw [hN, Subgroup.closure_le]
     rintro _ ⟨v, -, rfl⟩
     show s v * v⁻¹ ∈ fixV (Subgroup.zpowers s)
-    rw [mem_fixV_zpowers_iff, map_mul, map_inv, hss v, hinv v, hinv (s v), mul_comm]
+    rw [mem_fixV_zpowers_iff_apply, map_mul, map_inv, hss v, hinv v, hinv (s v), mul_comm]
   have c4 : N ≤ ⊥ := by
     rw [hN, Subgroup.closure_le]
     rintro _ ⟨v, hv, rfl⟩
-    have h1 : s v = v := mem_fixV_zpowers_iff.mp (c3 (c2 v hv))
+    have h1 : s v = v := mem_fixV_zpowers_iff_apply.mp (c3 (c2 v hv))
     show s v * v⁻¹ ∈ (⊥ : Subgroup W)
     rw [h1, mul_inv_cancel]
     exact Subgroup.one_mem _
@@ -161,21 +157,10 @@ theorem invariant_zpowers151b {a : MulAut W} {U : Subgroup W} (h : ∀ w ∈ U, 
   rw [← hn]
   exact key n w hw
 
-omit [CommGroup W] [Finite W] in
-theorem mem_zpowers_of_sq151b {Γ : Type*} [Group Γ] {u g : Γ} (hu : u ^ 2 = 1)
-    (hg : g ∈ Subgroup.zpowers u) : g = 1 ∨ g = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two]; exact hu
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem commSub_le_fixV_of_sq151b (hW : ∀ w : W, w ^ 2 = 1) {u : MulAut W} (hu : u ^ 2 = 1)
     {U : Subgroup W} (hUu : ∀ w ∈ U, u w ∈ U) :
     commSub U (Subgroup.zpowers u) ≤ U ⊓ fixV (Subgroup.zpowers u) := by
-  have hinv := inv_eq_self_of_sq151b hW
+  have hinv := inv_eq_self_of hW
   have huu : ∀ v : W, u (u v) = v := by
     intro v
     have : (u * u) v = v := by rw [← pow_two, hu]; rfl
@@ -183,8 +168,8 @@ theorem commSub_le_fixV_of_sq151b (hW : ∀ w : W, w ^ 2 = 1) {u : MulAut W} (hu
   rw [commSub, Subgroup.closure_le]
   rintro _ ⟨x, hx, w, hw, rfl⟩
   have hxU : x w ∈ U := invariant_zpowers151b hUu x hx w hw
-  refine ⟨U.mul_mem hxU (U.inv_mem hw), mem_fixV_zpowers_iff.mpr ?_⟩
-  rcases mem_zpowers_of_sq151b hu hx with rfl | rfl
+  refine ⟨U.mul_mem hxU (U.inv_mem hw), mem_fixV_zpowers_iff_apply.mpr ?_⟩
+  rcases mem_zpowers_of_sq hu hx with rfl | rfl
   · simp
   · rw [map_mul, map_inv, huu, hinv w, hinv (x w), mul_comm]
 
@@ -205,8 +190,8 @@ theorem fixV_of_commute_involution151b (hW : ∀ w : W, w ^ 2 = 1) {U : Subgroup
   set F' := U ⊓ fixV (Subgroup.zpowers u) with hF'
   have hF'a : ∀ w ∈ F', a w ∈ F' := by
     intro w hw
-    refine ⟨hUa w hw.1, mem_fixV_zpowers_iff.mpr ?_⟩
-    have hwu : u w = w := mem_fixV_zpowers_iff.mp hw.2
+    refine ⟨hUa w hw.1, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+    have hwu : u w = w := mem_fixV_zpowers_iff_apply.mp hw.2
     calc u (a w) = (u * a) w := rfl
       _ = (a * u) w := by rw [hau]
       _ = a (u w) := rfl
@@ -283,8 +268,8 @@ theorem fix_of_prime_ge_five151b (hW : ∀ w : W, w ^ 2 = 1) {U : Subgroup W}
     obtain ⟨⟨f, hfF⟩, hf1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hFne
     have hf1' : f ≠ 1 := fun e => hf1 (Subtype.ext e)
     have hafF : a f ∈ F := by
-      refine ⟨hUa f hfF.1, mem_fixV_zpowers_iff.mpr ?_⟩
-      have hcf : c f = f := mem_fixV_zpowers_iff.mp hfF.2
+      refine ⟨hUa f hfF.1, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+      have hcf : c f = f := mem_fixV_zpowers_iff_apply.mp hfF.2
       calc c (a f) = (c * a) f := rfl
         _ = (a * c) f := by rw [hca]
         _ = a (c f) := rfl
@@ -297,7 +282,7 @@ theorem fix_of_prime_ge_five151b (hW : ∀ w : W, w ^ 2 = 1) {U : Subgroup W}
         have e2 := hy ⟨f, hfF⟩ (fun e => hf1' (congrArg Subtype.val e))
         exact e1.trans e2.symm
       exact congrArg Subtype.val h1
-    have : f ∈ U ⊓ fixV (Subgroup.zpowers a) := ⟨hfF.1, mem_fixV_zpowers_iff.mpr hfa⟩
+    have : f ∈ U ⊓ fixV (Subgroup.zpowers a) := ⟨hfF.1, mem_fixV_zpowers_iff_apply.mpr hfa⟩
     rw [hfree] at this
     exact absurd (Subgroup.mem_bot.mp this) hf1'
   ·

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverUnitaryAbelian
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverNorm
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,16 +13,6 @@ open scoped commutatorElement
 open CFSG.ProperTwoGeneratedCore.TheoremC CFSG.ProperTwoGeneratedCore.TheoremC.BenderCover
 
 variable {J : Type*} [Group J]
-
-theorem commutatorElement_mul_right_of_central {x y y' : J}
-    (hy' : ∀ g, g * ⁅x, y'⁆ = ⁅x, y'⁆ * g) :
-    ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  have h1 : x * y * x⁻¹ = ⁅x, y⁆ * y := by rw [commutatorElement_def]; group
-  have h2 : x * y' * x⁻¹ = ⁅x, y'⁆ * y' := by rw [commutatorElement_def]; group
-  calc ⁅x, y * y'⁆ = (x * y * x⁻¹) * (x * y' * x⁻¹) * y'⁻¹ * y⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅x, y⁆ * (y * ⁅x, y'⁆) * y⁻¹ := by rw [h1, h2]; group
-    _ = ⁅x, y⁆ * ⁅x, y'⁆ := by rw [hy' y]; group
 
 @[expose] noncomputable def coverPairing (a ω : J ⧸ Subgroup.center J) : ZMod 2 :=
   neOneIndicator ⁅Quotient.out a, Quotient.out ω⁆
@@ -114,7 +105,7 @@ theorem coverPairing_mul_right {a ω ω' : J ⧸ Subgroup.center J} (ha : a ∈ 
   have hc := commutatorElement_mem_center_of_inCenterOf hx hω
   have hc' := commutatorElement_mem_center_of_inCenterOf hx hω'
   rw [← QuotientGroup.mk_mul, coverPairing_mk, coverPairing_mk, coverPairing_mk,
-    commutatorElement_mul_right_of_central (Subgroup.mem_center_iff.mp hc'),
+    comm_mul_right_of_central (Subgroup.mem_center_iff.mp hc'),
     neOneIndicator_mul (eq_or_eq_one_of_center hu hc hc'
       (commutatorElement_sq_of_inCenterOf hx hω hω2)
       (commutatorElement_sq_of_inCenterOf hx hω' hω'2))

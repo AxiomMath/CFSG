@@ -37,13 +37,13 @@ theorem relIndex_inter_le {δ ε : V} (hεδ : Γ.Adj ε δ) (x : G) :
       tauto
     rw [this, Subgroup.inf_relIndex_right]
   have h2 : C.relIndex (Ke ⊓ Kd) ≤ C.relIndex Kd :=
-    Subgroup.relIndex_le_of_le_right inf_le_right (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right inf_le_right (MS93.S512L.relIndex_ne_zero_of_finite _ _)
   have h3 : (Ke ⊓ Kd).relIndex Ke ≤
       Kd.relIndex (MulAction.stabilizer G ε ⊓ MulAction.stabilizer G δ) := by
     rw [inf_comm, Subgroup.inf_relIndex_right]
     have := F.finite_stabilizer_inf ε δ
     exact Subgroup.relIndex_le_of_le_right (F.nbrStab_le_edge ε hεδ)
-      (relIndex_ne_zero_of_finite _ _)
+      (MS93.S512L.relIndex_ne_zero_of_finite _ _)
   rw [h1]
   exact Nat.mul_le_mul h2 h3
 

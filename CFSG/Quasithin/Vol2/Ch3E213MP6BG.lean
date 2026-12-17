@@ -11,7 +11,6 @@ namespace CFSG.Quasithin.Ch3E213M.P6B
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp uElt antiUnipotentCenter
   minorAut)
 open CFSG.Quasithin.SteinbergBS (rootLong)
-open CFSG.QuasithinUnique.Setup.X7b (uElt_zero_eq_one)
 
 variable {k : Type} [Field k] [CharP k 2] [Finite k]
 
@@ -29,7 +28,7 @@ theorem nonAlt_of_mem : ∀ w ∈ W, w ≠ 1 → w * w = 1 ∧ ∃ x, spBil x (n
   rintro rfl
   have hb := eq_zero_of_short_mem hl hh hσ hw
   subst hb
-  exact hw1 uElt_zero_eq_one
+  exact hw1 LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem nonAlt_of_mem_conj (g : antiSp k) :
     ∀ w ∈ W.map (MulAut.conj g).toMonoidHom, w ≠ 1 → w * w = 1 ∧ ∃ x, spBil x (natAct w x) ≠ 0 := by
@@ -41,7 +40,7 @@ theorem nonAlt_of_mem_conj (g : antiSp k) :
     calc g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
   · change spBil (natAct g x) (natAct (g * w * g⁻¹) (natAct g x)) ≠ 0
-    rwa [spBil_natAct_conj, natAct_inv_natAct]
+    rwa [spBil_natAct_conj, G41.act_inv_act]
 
 theorem exists_c2_mem (hsp : SpansCenter W) : ∃ β γ : k, β ≠ 0 ∧ γ ≠ 0 ∧ uElt 0 β γ 0 ∈ W := by
   obtain ⟨b, c, -, -, hz, -, hb, -⟩ := exists_indep hWZ hsp

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpFig20Fam
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +54,7 @@ theorem cp_ne_of_isConj_mul (h' : F5Std a' z') {u v : G'} (hu : IsConj a' u)
     (huv : IsConj a' (u * v)) : u ≠ v := by
   rintro rfl
   rw [cp_mul_self_eq_one h' (Or.inl hu)] at huv
-  exact cp_ne_one_of_orderOf_eq_two h'.typ.orderOf_a (isConj_one_left.1 huv)
+  exact fendel_ne_one h'.typ.orderOf_a (isConj_one_left.1 huv)
 
 theorem cp_dihedral_yb {b y : G} (hbb : b * b = 1) (hyy : y * y = 1)
     (hzz : (b * y) ^ 2 * (b * y) ^ 2 = 1) :

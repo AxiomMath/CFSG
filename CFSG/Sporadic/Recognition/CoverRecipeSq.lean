@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.CoverRecipe
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,35 +24,6 @@ theorem mem_cover₂Words {R : List (List (Fin m × Bool))} {w : Fin m → List 
     x ∈ cover₂Words R w ↔ x ∈ coverWords R w ∨ x ∈ squareWords R := by
   unfold cover₂Words
   rw [(List.mergeSort_perm _ _).mem_iff, List.mem_append]
-
-theorem commutator_mul_center {Y : Type*} [Group Y] {a b z w : Y} (hz : z ∈ center Y)
-    (hw : w ∈ center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-  have h2 : z * (b * w) * z⁻¹ = b * w := by rw [← hz' (b * w)]; group
-  rw [h1, h2]
-  have h3 : a * (b * w) * a⁻¹ * w⁻¹ * b⁻¹ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-  have h4 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [← hw' a⁻¹]; group
-  rw [h3, h4]
-
-theorem eq_of_mem_commutator_of_central {G E S : Type*} [Group G] [Group E] [Group S]
-    (q : E →* S) (hker : q.ker ≤ center E) (φ φ' : G →* E) (h : q.comp φ = q.comp φ') {x : G}
-    (hx : x ∈ commutator G) : φ x = φ' x := by
-  have hc : ∀ y, (φ y)⁻¹ * φ' y ∈ center E := fun y => hker <| by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, ← MonoidHom.comp_apply, h, MonoidHom.comp_apply,
-      inv_mul_cancel]
-  have hle : commutator G ≤ MonoidHom.eqLocus φ φ' := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    change φ ⁅a, b⁆ = φ' ⁅a, b⁆
-    rw [map_commutatorElement, map_commutatorElement]
-    have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
-    have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, commutator_mul_center (hc a) (hc b)]
-  exact hle hx
 
 
 theorem center_eq_bot_of_sq {Q : Type*} [Group Q] [Finite Q] (hZ : IsPGroup 2 (center Q))
@@ -106,7 +78,7 @@ theorem center_eq_bot_of_cover₂ {X : Type} [Group X] {g : Fin m → X}
     simp only [hee]
     rw [← MonoidHom.comp_apply, hcomp, hqa, hwg]
   have hfix : ∀ i, FreeGroup.lift ee (FreeGroup.mk (cw i)) = ee i := fun i =>
-    eq_of_mem_commutator_of_central q hker.le (FreeGroup.lift ee) (FreeGroup.lift a)
+    L34Upper.eq_of_mem_commutator q hker.le (FreeGroup.lift ee) (FreeGroup.lift a)
       (by rw [hcomp, hcomp, hqa, hqee]) (hw i)
   have hrc : ∀ r ∈ R, FreeGroup.lift ee (FreeGroup.mk r) ∈ center Q := fun r hr => by
     rw [← hker, MonoidHom.mem_ker, ← MonoidHom.comp_apply, hcomp, hqee]
@@ -147,7 +119,7 @@ theorem center_eq_bot_of_cover₂ {X : Type} [Group X] {g : Fin m → X}
       intro x _ y _
       obtain ⟨x1, hx1, z1, hz1, rfl⟩ := hsplit x
       obtain ⟨y1, hy1, z2, hz2, rfl⟩ := hsplit y
-      rw [commutator_mul_center hz1 hz2, commutatorElement_def]
+      rw [commutatorElement_mul_center hz1 hz2, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hx1 hy1) (inv_mem hx1)) (inv_mem hy1)
     exact eq_top_iff.2 ((Group.isPerfect_def.1 hQ) ▸ hcom)
   let ē : Fin m → Q ⧸ N := fun i => (ee i : Q ⧸ N)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,13 +74,6 @@ theorem false_of_card_commutator_le (h26ii : Step26ii) (hS : Sec2Setting G A R g
 
 end Core
 
-omit [Finite G] in
-theorem subgroupOf_centralizer_normal (Y₀ : Subgroup G) :
-    (Y₀.subgroupOf (centralizer (Y₀ : Set G))).Normal := ⟨fun n hn c => by
-  rw [mem_subgroupOf] at hn ⊢
-  have h1 : (c : G) * n = n * c := (mem_centralizer_iff.mp c.2 n hn).symm
-  simpa [h1] using hn⟩
-
 section Quotient
 
 variable {L N : Subgroup G} {Y : Type*} [Group Y]
@@ -130,7 +125,7 @@ theorem isElemAbelian_rightConjugate {Y : Type*} [Group Y] {V U : Subgroup Y}
     (hV : IsElemAbelian 2 V) (hUV : U ≤ V) (h : Y) : IsElemAbelian 2 (rightConjugate U h) := by
   refine ⟨isMulCommutative_iff_of_setLike.mpr fun a ha b hb => ?_, fun a ha => ?_⟩
   · rw [mem_rightConjugate_iff] at ha hb
-    have h1 := comm_of_mem hV.1 (hUV ha) (hUV hb)
+    have h1 := szb_comm_of_isMulComm hV.1 (hUV ha) (hUV hb)
     calc a * b = h⁻¹ * ((h * a * h⁻¹) * (h * b * h⁻¹)) * h := by group
       _ = h⁻¹ * ((h * b * h⁻¹) * (h * a * h⁻¹)) * h := by rw [h1]
       _ = b * a := by group
@@ -169,7 +164,7 @@ theorem conj_mem_sec2S_of_mem (h24 : Step24) (h26ii : Step26ii) (h212 : Step212)
   have hT₀NZ : IsSylowOf 2 T₀ (normalizer (Z : Set G)) :=
     hT₀G.of_le (hT₀N.trans (normalizer_le_normalizer_sec2Z hSp)) le_top
   have hT₁ : IsSylowOf 2 (T₀ ⊓ CZ) CZ := hT₀NZ.inf_of_le_normalizer
-    (centralizer_le_normalizer _) (normalizer_le_normalizer_centralizer_of Z)
+    (centralizer_le_normalizer _) (normalizer_le_normalizer_CE Z)
   obtain ⟨Q₁, hQ₁⟩ := hT₁.exists_sylow_eq_subgroupOf
   set PY : Sylow 2 (CZ ⧸ Z.subgroupOf CZ) := Q₁.mapSurjective hπs with hPYdef
   have hPY : (PY : Subgroup (CZ ⧸ Z.subgroupOf CZ)) = ((T₀ ⊓ CZ).subgroupOf CZ).map π := by
@@ -232,7 +227,7 @@ theorem conj_mem_sec2S_of_mem (h24 : Step24) (h26ii : Step26ii) (h212 : Step212)
       exact hT₀N haT
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have ha2 : π a ^ 2 = 1 := hUel.2 _ ha
-      have hab : π a * π b = π b * π a := comm_of_mem hUel.1 ha hb
+      have hab : π a * π b = π b * π a := szb_comm_of_isMulComm hUel.1 ha hb
       constructor
       · have h1 : a * a ∈ Z.subgroupOf CZ := by
           rw [← hker, MonoidHom.mem_ker, map_mul, ← sq]
@@ -267,7 +262,7 @@ theorem conj_mem_sec2S_of_mem (h24 : Step24) (h26ii : Step26ii) (h212 : Step212)
       intro e he
       rw [mem_subgroupOf] at he
       rw [mem_ker_commHom]
-      exact comm_of_mem hVhel.1 he.2 hw
+      exact szb_comm_of_isMulComm hVhel.1 he.2 hw
     have h4 := Subgroup.card_le_of_le h3
     have h5 : Nat.card ((V ⊓ rightConjugate V h).subgroupOf V) =
         Nat.card (V ⊓ rightConjugate V h : Subgroup (CZ ⧸ Z.subgroupOf CZ)) :=

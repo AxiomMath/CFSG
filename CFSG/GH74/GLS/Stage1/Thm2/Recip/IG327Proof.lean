@@ -8,6 +8,16 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QuasisimpleNotTwoGrou
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankOneCover
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -52,7 +62,7 @@ theorem swap_case_exists {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf 
       have hsub : K ≤ K.comap (MulAut.conj t).toMonoidHom := by
         rw [← hK]
         refine sup_le (fun m hm => ?_) (fun m hm => ?_)
-        · apply mem_sup_right
+        · apply Subgroup.mem_sup_right
           rw [hconjM]
           change t * (t * m * t⁻¹) * t⁻¹ ∈ M
           have h1 : t * (t * m * t⁻¹) * t⁻¹ = m := by
@@ -60,7 +70,7 @@ theorem swap_case_exists {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf 
               _ = m := by rw [htt]; group
           rw [h1]
           exact hm
-        · apply mem_sup_left
+        · apply Subgroup.mem_sup_left
           exact (hconjM m).mp hm
       exact hsub hx
     intro x
@@ -122,13 +132,13 @@ theorem swap_case_exists {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf 
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       exact hsub hx
     · intro x hx
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       refine ⟨tb * x * tb⁻¹, hsub hx, ?_⟩
       change tb * (tb * x * tb⁻¹) * tb⁻¹ = x
       calc tb * (tb * x * tb⁻¹) * tb⁻¹ = (tb * tb) * x * (tb * tb)⁻¹ := by group
@@ -157,7 +167,7 @@ theorem swap_case_exists {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf 
     · intro hk
       have hkB : (k : H ⧸ N) ∈ B := hk
       have hk' : tb * (k : H ⧸ N) * tb⁻¹ ∈ A := (hAB_conj _).mp hkB
-      refine ⟨⟨_, mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
+      refine ⟨⟨_, Subgroup.mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
       change tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = k
       calc tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = (tb * tb) * k * (tb * tb)⁻¹ := by group
         _ = k := by rw [htb]; group
@@ -220,7 +230,7 @@ theorem swap_case_exists {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf 
       Subtype.ext (Subtype.ext (congrArg (fun z : N => (z : H)) h))
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp
       (hNcop.coprime_dvd_right (Subgroup.card_dvd_of_injective ι hι))
-  have hzp : ∀ c ∈ zpowers t, c = 1 ∨ c = t := fun c hc => eq_one_or_eq_of_mem_zpowers htt hc
+  have hzp : ∀ c ∈ zpowers t, c = 1 ∨ c = t := fun c hc => mem_zpowers_involution htt hc
   have htN : zpowers t ≤ normalizer (K : Set H) := by
     rw [zpowers_le, mem_normalizer_iff]
     exact htK
@@ -297,64 +307,6 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm2.Recip CFSG.ComponentC
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.UGSChain
   CFSG.ComponentClassification.UnbalancedGS
 
-theorem pLayerOf_eq_map' {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
-theorem mem_normalizer_sup' {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem isSubnormal_subgroupOf_of_normal_chain' {G : Type*} [Group G] {D M X : Subgroup G}
-    (hDM : D ≤ M) (hMX : M ≤ X) (hD : (D.subgroupOf M).Normal) (hM : (M.subgroupOf X).Normal) :
-    (D.subgroupOf X).IsSubnormal := by
-  have hDX : D.subgroupOf X ≤ M.subgroupOf X := fun x hx => hDM hx
-  refine Subgroup.IsSubnormal.trans hDX ?_ hM.isSubnormal
-  let e := Subgroup.subgroupOfEquivOfLe hMX
-  have heq : (D.subgroupOf X).subgroupOf (M.subgroupOf X) =
-      (D.subgroupOf M).comap e.toMonoidHom := by
-    ext x
-    rfl
-  rw [heq]
-  exact (hD.comap e.toMonoidHom).isSubnormal
-
-theorem isSubnormal_inf_centralizer' {G : Type*} [Group G] {K Z Y : Subgroup G} (hZK : Z ≤ K)
-    (hKY : K ≤ Y) (hZ : (Z.subgroupOf K).Normal) (hK : (K.subgroupOf Y).Normal) (c : Set G) :
-    ((Z ⊓ Subgroup.centralizer c).subgroupOf (Y ⊓ Subgroup.centralizer c)).IsSubnormal := by
-  have hMX : K ⊓ Subgroup.centralizer c ≤ Y ⊓ Subgroup.centralizer c :=
-    inf_le_inf_right _ hKY
-  refine isSubnormal_subgroupOf_of_normal_chain' (inf_le_inf_right _ hZK) hMX ?_ ?_
-  · rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right _ hZK)]
-    intro d m hd hm
-    obtain ⟨hdZ, hdc⟩ := Subgroup.mem_inf.mp hd
-    obtain ⟨hmK, hmc⟩ := Subgroup.mem_inf.mp hm
-    exact Subgroup.mem_inf.mpr
-      ⟨(Subgroup.normal_subgroupOf_iff hZK).mp hZ d m hdZ hmK,
-        mul_mem (mul_mem hmc hdc) (inv_mem hmc)⟩
-  · rw [Subgroup.normal_subgroupOf_iff hMX]
-    intro m x hm hx
-    obtain ⟨hmK, hmc⟩ := Subgroup.mem_inf.mp hm
-    obtain ⟨hxY, hxc⟩ := Subgroup.mem_inf.mp hx
-    exact Subgroup.mem_inf.mpr
-      ⟨(Subgroup.normal_subgroupOf_iff hKY).mp hK m x hmK hxY,
-        mul_mem (mul_mem hxc hmc) (inv_mem hxc)⟩
-
 theorem exists_diag_pcomp {G : Type} [Group G] [Finite G] {a b : G} (ha : orderOf a = 2)
     (hab : a * b = b * a) {M : Subgroup G} (hMHb : M ≤ centralizer ({b} : Set G))
     (hM : IsPComponent 2 (M.subgroupOf (centralizer ({b} : Set G)))) (hne : M ≠ conjugate M a) :
@@ -373,7 +325,7 @@ theorem exists_diag_pcomp {G : Type} [Group G] [Finite G] {a b : G} (ha : orderO
   have hne' : M.subgroupOf Hb ≠ conjugate (M.subgroupOf Hb) ⟨a, haHb⟩ := by
     rw [hconj]
     intro h
-    exact hne (eq_of_subgroupOf_eq hMHb hMaHb h)
+    exact hne (subgroupOf_injective_of_le hMHb hMaHb h)
   have hK'eq : M.subgroupOf Hb ⊔ conjugate (M.subgroupOf Hb) ⟨a, haHb⟩ =
       (M ⊔ conjugate M a).subgroupOf Hb := by
     rw [hconj, subgroupOf_sup hMHb hMaHb]
@@ -420,7 +372,7 @@ theorem isSubnormal_fixed_sup {x y : G} (hxy : x * y = y * x) {L : Subgroup G}
       (centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G))).IsSubnormal := by
   obtain ⟨hKE, hEN⟩ := sup_conjugate_le_pLayerOf hxy hL
   have hEC : pLayerOf 2 (centralizer ({x} : Set G)) ≤ centralizer ({x} : Set G) :=
-    TwoThin.pLayerOf_le 2 _
+    Stage2.Local.P27.pLayerOf_le_P27 2 _
   have hZ : ((L ⊔ conjugate L y).subgroupOf (pLayerOf 2 (centralizer ({x} : Set G)))).Normal := by
     constructor
     intro n hn g
@@ -433,7 +385,7 @@ theorem isSubnormal_fixed_sup {x y : G} (hxy : x * y = y * x) {L : Subgroup G}
     rw [mem_subgroupOf] at hn ⊢
     have := (mem_normalizer_iff.mp (mem_normalizer_pLayerOf g.2) n).mp hn
     simpa using this
-  exact isSubnormal_inf_centralizer' hKE hEC hZ hK {y}
+  exact SignalizerFunctorTheorem.McBride.Nonsolv.L511.isSubnormal_inf_centralizer hKE hEC hZ hK {y}
 
 theorem IG_i {x y : G} (hy : orderOf y = 2) (hxy : x * y = y * x) {L : Subgroup G}
     (hL : IsIntrinsic x L) (hyL : y ∉ normalizer (L : Set G)) :
@@ -470,26 +422,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327B
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm2.Recip CFSG.ComponentClassification
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.UGSChain
   CFSG.ComponentClassification.UnbalancedGS CFSG.LocalAnalysis.ComponentInitial
-
-theorem map_conjugate' {H G' : Type*} [Group H] [Group G'] (f : H →* G') (L : Subgroup H) (g : H) :
-    (CFSG.conjugate L g).map f = CFSG.conjugate (L.map f) (f g) := by
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp
-
-theorem commutator_sup_sup_eq_bot {H : Type*} [Group H] {A B C D : Subgroup H}
-    (h1 : ⁅A, C⁆ = ⊥) (h2 : ⁅A, D⁆ = ⊥) (h3 : ⁅B, C⁆ = ⊥) (h4 : ⁅B, D⁆ = ⊥) :
-    ⁅A ⊔ B, C ⊔ D⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  refine sup_le ?_ ?_
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le (Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1))
-      (Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h2))
-  · rw [Subgroup.le_centralizer_iff]
-    exact sup_le (Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h3))
-      (Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h4))
 
 theorem iSup_map_conj_eq {G : Type} [Group G] [Finite G] {X Λ₀ : Subgroup G} (hΛ₀ : Λ₀ ≤ X) :
     (⨆ g ∈ pLayerOf 2 X, Λ₀.map (MulAut.conj g).toMonoidHom) =
@@ -692,9 +624,9 @@ theorem IG_bar {x y : G} (hy : orderOf y = 2) (hxy : x * y = y * x) {L : Subgrou
     exact swapDiag_mem_centralizer hAB hinv a
   have hIcomp := TwoThin.isTwoComponent_map_barMk hso hΛC hΛ2
   have hIsub : (Ib.subgroupOf (centralizer ({π s} : Set (TwoThin.barQ ↥C)))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hIcomp.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hIcomp.1 Subgroup.IsSubnormal.top
   have hIΔsub : (Ib.subgroupOf (swapDiag hAB).range).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hIsub hΔZ
+    isSubnormal_inf_subgroupOf hIsub hΔZ
   have hΔq : CFSG.IsQuasisimple ↥(swapDiag hAB).range :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).1 (isQuasisimple_range_swapDiag hAB hAq)
   have hΔcomp : CFSG.IsComponent (⊤ : Subgroup ↥(swapDiag hAB).range) :=
@@ -742,10 +674,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327B
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm2.Recip CFSG.ComponentClassification
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.UGSChain
   CFSG.ComponentClassification.UnbalancedGS CFSG.LocalAnalysis.ComponentInitial
-
-theorem natCard_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center B) = Nat.card (Subgroup.center A) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective (f := (e : A →* B)) e.injective]
 
 theorem card_center_range_eq_one {A G' : Type*} [Group A] [Group G'] [Finite A] [Finite G']
     (δ : A →* G')
@@ -812,13 +740,6 @@ section
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem gw_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.GorensteinWalter.IsQuasisimple Q := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimple.toNontrivial
-  have hnt : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  exact ⟨hnt, Group.IsPerfect.commutator_eq_top, hsimple⟩
-
 theorem IG_ii
     {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x * y = y * x)
     {L : Subgroup G} (hL : IsIntrinsic x L) (hyL : y ∉ normalizer (L : Set G)) :
@@ -839,7 +760,7 @@ theorem IG_ii
   set Ab : Subgroup (TwoThin.barQ ↥C) := (L.subgroupOf C).map π with hAbdef
   set Ib : Subgroup (TwoThin.barQ ↥C) := ((IDiag y L).subgroupOf C).map π with hIbdef
   have hLsub : (L.subgroupOf C).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hLY2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hLY2.1 Subgroup.IsSubnormal.top
   have hZAb : Nat.card (Subgroup.center ↥Ab) = 2 := by
     have hO : CFSG.oddCore ↥(L.subgroupOf C) = CFSG.pPrimeCore 2 ↥(L.subgroupOf C) :=
       (CFSG.oddCore_eq_piCore _).trans (CFSG.pPrimeCore_eq_piCore _ 2).symm
@@ -859,7 +780,7 @@ theorem IG_ii
   set X : ↥C := ⟨x, hxC⟩ with hX
   have hXcent : ∀ c : ↥C, X * c = c * X := fun c =>
     Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp c.2).symm
-  have hX2 : X * X = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hx)
+  have hX2 : X * X = 1 := Subtype.ext (mul_self_of_orderOf_eq_two hx)
   have hXL : X ∈ L.subgroupOf C := Subgroup.mem_subgroupOf.mpr hL.2.2
   have hXb : π X ∈ Ab := Subgroup.mem_map_of_mem π hXL
   have hXb2 : orderOf (π X) = 2 := TwoThin.orderOf_barMk (TwoThin.orderOf_mk_centralizer hxC hx)
@@ -873,7 +794,7 @@ theorem IG_ii
     show π X * ((π s)⁻¹ * π X * π s) = 1
     rw [h1, ← map_mul, hX2, map_one]
   have hne1 : (⟨π X, hXb⟩ : ↥Ab) ≠ 1 := fun h =>
-    ne_one_of_orderOf_eq_two hXb2 (congrArg Subtype.val h)
+    fendel_ne_one hXb2 (congrArg Subtype.val h)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hcen⟩ :=
     swapped_quasisimple_fixed_central_product (t := π s) (TwoThin.orderOf_barMk hso) hAq hAB
   have hZΔ : Nat.card (Subgroup.center ↥(swapDiag hAB).range) = 1 :=
@@ -915,7 +836,7 @@ theorem IG_ii
     have hO : CFSG.oddCore ↥(swapDiag hAB).range = CFSG.pPrimeCore 2 ↥(swapDiag hAB).range :=
       (CFSG.oddCore_eq_piCore _).trans (CFSG.pPrimeCore_eq_piCore _ 2).symm
     rw [hO]
-    exact GorensteinWalter.pPrimeCore_le_center_of_isQuasisimple (gw_isQuasisimple hΔq)
+    exact GorensteinWalter.pPrimeCore_le_center_of_isQuasisimple (Quasithin.SBc3.gwQuasisimple hΔq)
   have hA2 : CFSG.IsQuasisimple (↥(swapDiag hAB).range ⧸ CFSG.oddCore ↥(swapDiag hAB).range) :=
     (CFSG.LocalCores.quasisimple_central_quotient hΔq (CFSG.oddCore ↥(swapDiag hAB).range)
       hcenter).1
@@ -1053,7 +974,7 @@ theorem exists_diag_subgroup {G : Type} [Group G] [Finite G] {x y : G} (hxy : x 
       _ = y * (a * (y * a * y)) := by rw [hcomm]
   · rintro _ ⟨a, rfl⟩
     rw [hδ]
-    refine mul_mem (mem_sup_left a.2.2) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left a.2.2) (Subgroup.mem_sup_right ?_)
     rw [mem_conjugate_iff', show y * (y⁻¹ * (a : G) * y) * y⁻¹ = a by group]
     exact a.2.2
 
@@ -1120,9 +1041,9 @@ theorem IG_iv_of_bar {x y : G} (hy : orderOf y = 2) (hxy : x * y = y * x)
       have h1 : orderOf (⟨(w : G)⁻¹ * (a * (y⁻¹ * a * y)), hn⟩ : ↥(pPrimeCoreOf 2 C)) ∣
           Nat.card (pPrimeCoreOf 2 C) := orderOf_dvd_natCard _
       rw [Subgroup.orderOf_mk] at h1
-      exact (TwoThin.card_pPrimeCoreOf_odd C).of_dvd_nat h1
+      exact (Stage2.Signalizer.L52Two.odd_card_O C).of_dvd_nat h1
     have hwX : (w : G) ∈ centralizer ({y} : Set G) ⊓ (L ⊔ conjugate L y) :=
-      (TwoThin.pLayerOf_le 2 _) hwI'
+      (Stage2.Local.P27.pLayerOf_le_P27 2 _) hwI'
     have hz₀X : a * (y⁻¹ * a * y) ∈ centralizer ({y} : Set G) ⊓ (L ⊔ conjugate L y) :=
       ⟨hS₀y hz, hS₀K hz⟩
     have hnX : ((w : G)⁻¹ * (a * (y⁻¹ * a * y))) ∈

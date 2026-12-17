@@ -94,7 +94,6 @@ theorem kP8 : kWK idP (((cw 8).drop 8).take 18) P8 = true := by quickRfl
 theorem kC8 : kWK (ppow 8330 14 (mask 14) idP P8 9) ((cw 8).take 8) C1L8 = true := by quickRfl
 theorem kcP : cK P3 = true ∧ cK P8 = true := by
   refine ⟨?_, ?_⟩ <;> quickRfl
-theorem kSz : szOK 8330 14 = true := by quickRfl
 theorem kL3 : lettersK 3 (cw 3) = true := by quickRfl
 theorem kL8 : lettersK 3 (cw 8) = true := by quickRfl
 theorem kCc : cK C1L1 = true ∧ cK C1L2 = true ∧ cK C1L3 = true ∧ cK C1L8 = true := by

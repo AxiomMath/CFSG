@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcFrameStab
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIso
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIdx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -63,18 +65,6 @@ theorem eC1_card_fixG_restrictEnd
     (hH : ∀ g ∈ H, F g ∈ H) :
     Nat.card (fixG (eC1_restrictEnd F H hH)) = Nat.card ↥(H ⊓ fixG F) :=
   Nat.card_congr (eC1_fixEquiv F H hH).toEquiv
-
-theorem eC1_subgroupOf_map_subtype
-                                      {Γ : Type*} [Group Γ] (H : Subgroup Γ) (K : Subgroup H) :
-    (K.map H.subtype).subgroupOf H = K := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨k, hk, hky⟩
-    have h : k = y := Subtype.ext hky
-    rwa [h] at hk
-  · intro hy
-    exact ⟨y, hy, rfl⟩
 
 private def eC1_prodToSub
                                       {Γ : Type*} [Group Γ] (M Z S : Subgroup Γ) (hZM : Z ≤ M)
@@ -297,7 +287,7 @@ theorem eC1_not_dvd_card_fixed_S
           exact ⟨⟨x, hxH⟩, ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
       change (Subgroup.closure {x : Γ | x ∈ H' ∧ ∃ k : ℕ, x ^ 2 ^ k = 1}).subgroupOf H' = K
       rw [← hmap]
-      exact eC1_subgroupOf_map_subtype H' K
+      exact subgroupOf_subtype_map H' K
     have hidx_eq : (Subgroup.closure {x : fixG G₀ | ∃ k : ℕ, x ^ 2 ^ k = 1}).index = D.index := by
       let Φ : fixG G₀ ≃* H' := eC1_fixEquiv F₀ S hFS
       have himg : Φ '' {x : fixG G₀ | ∃ k : ℕ, x ^ 2 ^ k = 1} =

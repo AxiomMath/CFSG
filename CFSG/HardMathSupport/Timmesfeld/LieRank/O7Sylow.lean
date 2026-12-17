@@ -11,36 +11,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.LieRank.O7
 
 open Matrix CFSG.AGLEmbedding CFSG.AGLEmbedding.R3 CFSG.HardMathSupport.Timmesfeld.SporadicRank
 
-theorem card_sup_le {G : Type*} [Group G] [Finite G] (H K : Subgroup G)
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) : Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  classical
-  let f : H × K → G := fun x => (x.1 : G) * x.2
-  let T : Subgroup G :=
-    { carrier := Set.range f
-      mul_mem' := by
-        rintro _ _ ⟨⟨a, q⟩, rfl⟩ ⟨⟨a', q'⟩, rfl⟩
-        have hq : (q : G) * a' * (q : G)⁻¹ ∈ H := by
-          have := (Subgroup.mem_normalizer_iff.mp (hK q.2) (a' : G)).1 a'.2
-          simpa using this
-        refine ⟨⟨a * ⟨_, hq⟩, q * q'⟩, ?_⟩
-        simp [f, mul_assoc]
-      one_mem' := ⟨⟨1, 1⟩, by simp [f]⟩
-      inv_mem' := by
-        rintro _ ⟨⟨a, q⟩, rfl⟩
-        have hq : (q : G)⁻¹ * (a : G)⁻¹ * (q : G) ∈ H := by
-          have := (Subgroup.mem_normalizer_iff.mp (hK (inv_mem q.2)) ((a : G)⁻¹)).1 (inv_mem a.2)
-          simpa using this
-        refine ⟨⟨⟨_, hq⟩, q⁻¹⟩, ?_⟩
-        simp [f, mul_assoc] }
-  have hHT : H ≤ T := fun a ha => ⟨⟨⟨a, ha⟩, 1⟩, by simp [f]⟩
-  have hKT : K ≤ T := fun q hq => ⟨⟨1, ⟨q, hq⟩⟩, by simp [f]⟩
-  calc Nat.card ↥(H ⊔ K) ≤ Nat.card T := Subgroup.card_le_of_le (sup_le hHT hKT)
-    _ ≤ Nat.card (H × K) := by
-        refine Nat.card_le_card_of_surjective (fun x : H × K => (⟨f x, x, rfl⟩ : T)) ?_
-        rintro ⟨_, x, rfl⟩
-        exact ⟨x, rfl⟩
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
-
 @[expose] def eQ0L : List ℕ :=
   [1, 0, 0, 0, 0, 0, 0,
    0, 1, 0, 0, 0, 2, 0,
@@ -200,7 +170,7 @@ theorem Psub_le_normalizer : Psub ≤ Subgroup.normalizer (modSpec.span : Set Om
   sup_le Subgroup.le_normalizer Qsub_le_normalizer
 
 theorem card_Psub_le : Nat.card Psub ≤ 3 ^ 9 := by
-  have h1 := card_sup_le modSpec.span Qsub Qsub_le_normalizer
+  have h1 := StandardType.ggQ2s08y_card_sup_le_mul modSpec.span Qsub Qsub_le_normalizer
   have h2 : Nat.card modSpec.span = 3 ^ 5 := modSpec.card_span Nat.prime_three
   have h3 := card_Qsub_le
   calc Nat.card Psub ≤ Nat.card modSpec.span * Nat.card Qsub := h1

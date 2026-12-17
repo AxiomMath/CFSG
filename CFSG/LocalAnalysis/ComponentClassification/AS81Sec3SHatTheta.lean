@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatSq
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3ULemma
 import all CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,7 +21,6 @@ namespace CFSG.ComponentClassification.AS81
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open CFSG.Fischer
 open CFSG.LargeExtraspecial (pointRadical)
 open CFSG.LargeExtraspecial.S2 (perp mem_perp)
-open CFSG.LargeExtraspecial.OrthoF2 (zmod2_eq_zero_or_eq_one)
 open CFSG.ClassicalGroups.Orthogonal (eichler)
 open Sec3SHatSq (indic indic_eq_zero_iff indic_mul)
 
@@ -27,7 +31,7 @@ namespace Sec3Theta
 theorem toF4_injective : Function.Injective toF4 := toF4.injective
 
 theorem toF4_code_lt (c : ZMod 2) : (toF4 c).code.val < 2 := by
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [map_zero]
     decide
   · rw [map_one]
@@ -45,7 +49,7 @@ theorem epsF_injective : Function.Injective epsF := fun _ _ h =>
 theorem epsF_mem_N0 (y : Fin 6 → ZMod 2) : epsF y ∈ Census.N0 := fun i => toF4_code_lt (y i)
 
 theorem exists_epsF {v : Census.V₀} (hv : v ∈ Census.N0) : ∃ y, epsF y = v := by
-  refine ⟨fun i => ((v i).code.val : ZMod 2), funext fun i => Census.F4_eq_of_val ?_⟩
+  refine ⟨fun i => ((v i).code.val : ZMod 2), funext fun i => Quasithin.H.L34Z.f4_eq_of_code ?_⟩
   have h := hv i
   rcases (show (v i).code.val = 0 ∨ (v i).code.val = 1 by omega) with h0 | h1
   · simp only [epsF, h0, Nat.cast_zero, map_zero]
@@ -56,14 +60,6 @@ theorem exists_epsF {v : Census.V₀} (hv : v ∈ Census.N0) : ∃ y, epsF y = v
 theorem Q₀_epsF (y : Fin 6 → ZMod 2) : Census.Q₀ (epsF y) = toF4 (Sec3Coord.qplus y) := by
   rw [Census.Q₀_apply]
   simp only [Census.qF, epsF, Sec3Coord.qplus, map_add, map_mul, pow_two]
-
-theorem zmod2_eq_of_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
-  · rfl
-  · exact absurd (h.mp rfl) (by decide)
-  · exact absurd (h.mpr rfl) (by decide)
-  · rfl
 
 variable {G : Type} [Group G]
 
@@ -77,7 +73,7 @@ theorem indic_of_mem {K : Subgroup G} {c : G} (h : c ∈ K) : indic K c = 0 :=
   indic_eq_zero_iff.mpr h
 
 theorem indic_of_not_mem {K : Subgroup G} {c : G} (h : c ∉ K) : indic K c = 1 :=
-  CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero fun h' => h (indic_eq_zero_iff.mp h')
+  zmod_two_eq_one fun h' => h (indic_eq_zero_iff.mp h')
 
 theorem iota_one (z e : G) : iota z e (1 : G) = 0 := by
   rw [iota, indic_of_mem (one_mem _), indic_of_mem (one_mem _), map_zero, mul_zero, add_zero]
@@ -195,7 +191,7 @@ theorem iota_of_mem_zpowers_e {c : G} (hc : c ∈ zpowers e) :
   simp [iota, h]
 
 theorem eq_one_of_mem {c : G} (hz : c ∈ zpowers z) (he : c ∈ zpowers e) : c = 1 := by
-  rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers (H.sq_mul_self_of_mem_Zs hT.he) he with h | h
+  rcases mem_zpowers_involution (H.sq_mul_self_of_mem_Zs hT.he) he with h | h
   · exact h
   · exact absurd (h ▸ hz) hT.hez
 
@@ -240,8 +236,8 @@ theorem theta_U {u : G} (hu : u ∈ (Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G)) :
     H.commutator_mem_zpowers hu.1 hr.1
   rw [iota_of_mem_zpowers_z hcz, ← hT.lift_cl (Sec3Coord.piF i)]
   congr 1
-  apply zmod2_eq_of_iff
-  rw [indic_eq_zero_iff, H.xsub.polar_cl_eq_zero_iff hu.1 hr.1, ← comm_eq_one_iff]
+  apply zmod_two_eq_of_iff
+  rw [indic_eq_zero_iff, H.xsub.polar_cl_eq_zero_iff hu.1 hr.1, ← comm_eq_one_iff']
   exact ⟨fun h => hT.eq_one_of_mem hcz h, fun h => h ▸ one_mem _⟩
 
 theorem iota_comm_typeA {s : G} (hsF : s ∈ sec3F (Q₀ ⊔ Q))
@@ -253,7 +249,7 @@ theorem iota_comm_typeA {s : G} (hsF : s ∈ sec3F (Q₀ ⊔ Q))
   have hce := hsU u hu
   rw [iota_of_mem_zpowers_e hce]
   congr 2
-  apply zmod2_eq_of_iff
+  apply zmod_two_eq_of_iff
   have huQ : u ∈ H.xsub.Q₁ := hu.1
   have hsN := H.F_le_N hsF
   have hsu : s * u * s⁻¹ ∈ H.xsub.Q₁ := H.xsub.conj_mem hsN huQ
@@ -291,7 +287,7 @@ theorem iota_mul_self_U {u : G} (hu : u ∈ (Q₀ ⊔ Q) ⊓ centralizer (Zs : S
     rw [← H.xsub.cl_eq_zero_iff (mul_mem huQ huQ), H.xsub.cl_mul huQ huQ, ZModModule.add_self]
   rw [iota_of_mem_zpowers_z hz]
   congr 1
-  apply zmod2_eq_of_iff
+  apply zmod_two_eq_of_iff
   rw [indic_eq_zero_iff, H.xsub.q_cl_eq_zero_iff huQ, pow_two]
   exact ⟨fun h => hT.eq_one_of_mem hz h, fun h => h ▸ one_mem _⟩
 
@@ -304,7 +300,7 @@ theorem iota_mul_self_typeA {s : G} (hs : s ∈ sec3SHat (Q₀ ⊔ Q) Zs)
   obtain ⟨s₁, hs₁, s₂, hs₂, h1, h2, h12⟩ := hT.pair
   rw [H.mul_self_eq_of_comm_le hT.hΩ hT.hQF hT.hRc hT.hZQ hT.he hT.hez hs₁ hs₂ h1 h2 h12 hs hsF
     hsU hw hρ]
-  rcases zmod2_eq_zero_or_eq_one (H.xsub.q w) with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (H.xsub.q w) with h | h
   · rw [h]
     simp [iota_one]
   · rw [h]
@@ -385,7 +381,7 @@ theorem theta_eq_zero_iff {s : G} (hs : s ∈ sec3SHat (Q₀ ⊔ Q) Zs) :
     refine ⟨hs, mem_centralizer_iff.mpr fun s' hs' => ?_⟩
     have h1 := hT.polar_theta hs' hs
     rw [h, polar_zero_right, eq_comm, hT.iota_eq_zero_iff (hT.comm_mem_SHat hs hs'),
-      comm_eq_one_iff] at h1
+      comm_eq_one_iff'] at h1
     exact h1.symm
   · intro h
     funext i

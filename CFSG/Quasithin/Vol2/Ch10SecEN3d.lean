@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecECoordV
 public import CFSG.Quasithin.Vol2.Ch10SecEN3c
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -92,7 +94,7 @@ theorem fix_pair_orbit_case2
         φ (u₄ : IntMod (fsuVM T L I) (SecA.isElemAbelian_fsuVM hyp)) = u₄ := by
     intro φ hφ
     rw [D.thompsonJ_eq] at hφ
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (A := D.P₁) (B := D.P₂)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := D.P₁) (R := D.P₂)
       (fun a ha b hb => D.comm a ha.1 b hb.1) hφ
     obtain ⟨f2, f4⟩ := fix_eFour_w _ ((D.memP₂ b hb.1).mp hb)
     refine ⟨?_, ?_⟩

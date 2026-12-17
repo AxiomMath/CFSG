@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
 public import CFSG.Quasithin.Background.ONanE68Cases
 public import CFSG.Quasithin.Background.ONanE68Elim
 public import CFSG.Quasithin.Background.ONanE68S8
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -93,24 +95,24 @@ theorem borel_dichotomy (hInn : Ch1.EvenLieAutInner) (hmod : Ch1.SQTKCharTwoLie 
       hquot hord with hle | ⟨⟨c, hc, hc3, hcard, hbot⟩, hsmall⟩
     · exact Or.inl hle
     · exact Or.inr ⟨by rw [← card_sylowBar_of_center_eq_bot hZ0L]; exact hcard, hsmall⟩
-  · obtain ⟨q₀, hq₀Q, hq₀N⟩ := IsConcreteLE.not_le_iff_exists.1 hQN
+  · obtain ⟨q₀, hq₀Q, hq₀N⟩ := not_le_iff_exists_mem_notMem.1 hQN
     have hQH := e6_5_one h hU
     have hq₀H : q₀ ∈ Subgroup.centralizer (U : Set G) := hQH.1 hq₀Q
     have hnotH : ¬ Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer (L : Set G) :=
       fun hh => hQN (hQH.1.trans hh)
     have := h.simple
     rcases h121 G h.simple h.nonabelian (qtkeCore_of_cat h.nonabelian h.qtke) _
-        (pCoreOf_centralizer_ne_bot h hU) L (Vol2Native.mem_cComp_of_isComponentIn hL) with
+        (pCoreOf_centralizer_ne_bot h hU) L (H13.Sec1216Lv.cComp_of_isComponentIn hL) with
       hN | ⟨hcard2, -⟩
     · exact absurd hN hnotH
     · have hne : CFSG.conjugate L q₀ ≠ L := fun heq =>
-        hq₀N (BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq)
+        hq₀N (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq)
       have hQ2 : ∀ q ∈ T ⊓ Subgroup.centralizer (V : Set G),
           CFSG.conjugate L q = L ∨ CFSG.conjugate L q = CFSG.conjugate L q₀ := by
         intro q hq
         let a : {L' : Subgroup G // ∃ x ∈ Subgroup.centralizer (U : Set G),
             L' = CFSG.conjugate L x} := ⟨L, 1, Subgroup.one_mem _,
-          (BenderBranch.conjugate_one L).symm⟩
+          (ComponentClassification.LiteratureLocal.conjugate_one' L).symm⟩
         let b : {L' : Subgroup G // ∃ x ∈ Subgroup.centralizer (U : Set G),
             L' = CFSG.conjugate L x} := ⟨CFSG.conjugate L q₀, q₀, hq₀H, rfl⟩
         let c : {L' : Subgroup G // ∃ x ∈ Subgroup.centralizer (U : Set G),
@@ -146,7 +148,7 @@ theorem out_of_rankOne (hF : E68LieFacts)
     · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 2 n hm).2
     · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 n hm).2
     · exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 2 n hm).2
-  have hZ0L : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
+  have hZ0L : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
   have hn : 2 ≤ n := by
     rcases hfam with ⟨h2, -⟩ | ⟨-, h3, -⟩ | ⟨h2, -⟩ <;> omega
   have hZ2 := isPGroup_two_of_center_eq_bot hZ0L
@@ -160,7 +162,7 @@ theorem out_of_rankOne (hF : E68LieFacts)
       (2 ≤ n ∧ CFSG.Assembly.LowTwoRank.StatedClassicalModel (Bar.Qbar L) .PSU 3 2 n) := by
     rcases hfam with ⟨h2, hm⟩ | ⟨ho, h3, hm⟩ | ⟨h2, hm⟩
     · exact Or.inl ⟨h2, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩
-    · exact Or.inr (Or.inl ⟨ho, h3, CFSG.SectionRank.suzukiModel_of_mulEquiv e hm⟩)
+    · exact Or.inr (Or.inl ⟨ho, h3, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hm⟩)
     · exact Or.inr (Or.inr ⟨h2, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e hm⟩)
   have hmod : Ch1.SQTKCharTwoLie (Bar.Qbar L) := by
     rcases hSm with ⟨h2, hm⟩ | ⟨ho, h3, hm⟩ | ⟨h2, hm⟩
@@ -212,7 +214,7 @@ theorem out_of_rankOne (hF : E68LieFacts)
         have : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) this
         omega
       subst hn2
-      have hc := Id2519.card_of_statedPSU_three_four hm
+      have hc := StatedAPI.card_of_statedClassicalModel_psu_three_four hm
       have hidx := card_eq_mul_index_of_sylow hSyl
       rw [hc, h4] at hidx
       have hodd := hSyl.2.2
@@ -253,7 +255,7 @@ theorem out_of_lin3
   classical
   have hq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 n hm).2
-  have hZ0L : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
+  have hZ0L : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
   have hZ2 := isPGroup_two_of_center_eq_bot hZ0L
   have hSyl : IsSylowTwoOf (pgOf T V L) L :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal (e6_5_one h hU) hL.1 hL.2.2
@@ -307,7 +309,7 @@ theorem out_of_sp4
   have hq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hs : IsSimpleGroup ↥L :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 2 n hm
-  have hZ0L : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_quasisimple hq hs
+  have hZ0L : Subgroup.center ↥L = ⊥ := RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hq hs
   have hZ2 := isPGroup_two_of_center_eq_bot hZ0L
   have hSyl : IsSylowTwoOf (pgOf T V L) L :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal (e6_5_one h hU) hL.1 hL.2.2

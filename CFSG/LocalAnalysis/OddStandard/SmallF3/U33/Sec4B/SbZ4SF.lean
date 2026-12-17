@@ -57,7 +57,7 @@ private theorem classify {ay aw cr a₀ b₀ c₀ : G}
 theorem comm_tau_trivial_or_eq :
     (∀ a ∈ ctxYq t tau x₁ x₂ rho, z4Comm tau a = 1) ∨
       ∀ a ∈ ctxYq t tau x₁ x₂ rho, z4Comm tau a = z4Comm t a := by
-  obtain ⟨ay, hay, hty⟩ := hp.exists_comm_eq (x₁ ^ 2) CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  obtain ⟨ay, hay, hty⟩ := hp.exists_comm_eq (x₁ ^ 2) FritzII.x1sq_mem
   let a₀ : G := z4Comm tau ay
   have hta : z4Comm tau ay = a₀ := rfl
   have ha₀V : a₀ ∈ fourGrp x₁ x₂ := hp.comm_mem CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.tau_mem_X (hp.Y_le_O hay)

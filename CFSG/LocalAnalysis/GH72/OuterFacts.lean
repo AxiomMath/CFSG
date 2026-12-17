@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GH72.Vocabulary
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.GH72
 open Subgroup
 open scoped MatrixGroups
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem outer_mul_comm_of_mulEquiv {L M : Type*} [Group L] [Group M] (e : L ≃* M)
-    (h : ∀ a b : Outer M, a * b = b * a) (a b : Outer L) : a * b = b * a := by
-  let E := CFSG.ComponentClassification.OuterAutomorphisms.equivalence e
-  apply E.injective
-  rw [map_mul, map_mul, h]
 
 theorem outer_mul_comm_of_mulEquiv_psl2 {L : Type*} [Group L] {F : Type} [Field F] [Finite F]
     (e : L ≃* CFSG.GorensteinWalter.PSL2 F) (a b : Outer L) : a * b = b * a :=

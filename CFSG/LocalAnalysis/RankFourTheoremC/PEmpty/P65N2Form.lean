@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2Omega
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2Sec
 public import CFSG.RankThree.PartOne.LIT.RankAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -18,11 +20,6 @@ section ClassTwo
 variable {Ω : Subgroup K}
 
 omit [Finite K] in
-theorem commutator_mem_of_mem {x y : K} (hx : x ∈ Ω) (hy : y ∈ Ω) : ⁅x, y⁆ ∈ Ω := by
-  rw [commutatorElement_def]
-  exact Ω.mul_mem (Ω.mul_mem (Ω.mul_mem hx hy) (Ω.inv_mem hx)) (Ω.inv_mem hy)
-
-omit [Finite K] in
 theorem comm_mul_left (hc : ∀ x ∈ Ω, ∀ y ∈ Ω, ∀ w ∈ Ω, w * ⁅x, y⁆ = ⁅x, y⁆ * w)
     {x x' y : K} (hx : x ∈ Ω) (hx' : x' ∈ Ω) (hy : y ∈ Ω) :
     ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
@@ -30,7 +27,7 @@ theorem comm_mul_left (hc : ∀ x ∈ Ω, ∀ y ∈ Ω, ∀ w ∈ Ω, w * ⁅x, 
   have h2 : ⁅x * x', y⁆ = (x * ⁅x', y⁆ * x⁻¹) * ⁅x, y⁆ := by
     simp only [commutatorElement_def]; group
   have h3 : ⁅x', y⁆ * ⁅x, y⁆ = ⁅x, y⁆ * ⁅x', y⁆ :=
-    hc x hx y hy ⁅x', y⁆ (commutator_mem_of_mem hx' hy)
+    hc x hx y hy ⁅x', y⁆ (comm_mem_T hx' hy)
   rw [h2, h1, h3]
 
 omit [Finite K] in

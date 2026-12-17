@@ -1,10 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.SmallOddCore.J2CheckBase
 public import CFSG.Sporadic.SmallOddCore.LocalCheck
-public meta import CFSG.Sporadic.SmallOddCore.J2CheckBase
 public meta import CFSG.Sporadic.SmallOddCore.LocalCheck
+public import CFSG.Sporadic.SmallOddCore.J2CheckInputs
+public meta import CFSG.Sporadic.SmallOddCore.J2CheckInputs
 
 public section
 

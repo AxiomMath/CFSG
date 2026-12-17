@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofAdjointRoots
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLeviFrame
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,12 +12,6 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley
   CFSG.LieType.CurtisTits
 open CFSG.ClassicalInvolution.Generic (Commutes)
-
-theorem mulAut_conj_mul_toMonoidHom {G : Type*} [Group G] (a b : G) :
-    (MulAut.conj (a * b)).toMonoidHom =
-      (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom := by
-  ext x
-  simp [mul_assoc]
 
 @[expose] def wordReflect (τ : Tag) (ω : List (Fin τ.rank)) (γ : Fin τ.rank → ℤ) :
     Fin τ.rank → ℤ :=
@@ -50,7 +45,7 @@ theorem map_conj_weylWordElt_rootPair
   | cons i ω ih =>
     rw [show weylWordElt τ K (i :: ω) =
         CFSG.LieType.Chevalley.weylElement τ K i * weylWordElt τ K ω from List.prod_cons,
-      mulAut_conj_mul_toMonoidHom, ← Subgroup.map_map, ih,
+      conj_mul_toMonoidHom, ← Subgroup.map_map, ih,
       map_conj_weylElement_rootPair_adj i (isRoot_wordReflect ω hγ)]
     rfl
 

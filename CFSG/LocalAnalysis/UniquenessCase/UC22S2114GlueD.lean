@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ForceLieSmall
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218X
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem uc22s2114_k_eq_one_of_isU_of_r82 (hGA : GriessAllModelsStatement) {D : D
     (h82 : F08.R82 D) {L : Subgroup G} (hL : L ∈ calC D.M)
     (hX : IsU4 (BarInf L) 1 ∨ IsU5 (BarInf L) 1) : D.k = 1 := by
   have h := h82 L ⟨hL.1, hL.2.1, uc22s2114_three_le_pRank_of_isU hGA hL hX,
-    Or.inl (PartTwo.s15_Three_qs_of_open hL.2.2)⟩
+    Or.inl (Quasithin.E2.isQuasisimple_of_open hL.2.2)⟩
   unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
   rw [ite_eq_left h]
 

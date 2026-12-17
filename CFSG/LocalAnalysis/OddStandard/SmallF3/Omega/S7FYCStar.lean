@@ -25,7 +25,7 @@ theorem s7f_inCStar_l281 [Finite G] (hsh : Asc82Shapes) {t : G} {L : Subgroup G}
     (hYc : IsComponentIn Y (centralizer ({x} : Set G))) (hYF : InFStar Y) (h81 : IsL281 Y) :
     InCStar Y := by
   refine inCStar_of_ctrQ_maximal hS.a2 ⟨x, hx, hYc⟩ hYF fun Y' hY'C hY'F hdvd => ?_
-  have hq' := sec65_quasisimple hY'F
+  have hq' := inFStar_isQuasisimple hY'F
   rw [ctrQ_of_l281 hYc.isQuasisimple h81] at hdvd ⊢
   rcases sec65_shape hsh hS hY'C hY'F with h | h | h | h | h | h
   · rw [ctrQ_of_l29 hq' h] at hdvd

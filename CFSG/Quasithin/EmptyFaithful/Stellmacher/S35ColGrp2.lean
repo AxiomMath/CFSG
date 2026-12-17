@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,8 +26,8 @@ theorem Uc_inf_Cb (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     Uc δ ⊓ Cb δ = Zv δ := by
   apply le_antisymm
   · rintro x ⟨hxU, hxC⟩
-    obtain ⟨u, hu, z, hz, rfl⟩ := S34.exists_mul_of_mem_sup
-      (fun a ha b hb => Vn_comm hS δ (comm_Lr_le_Vn hS δ ha) (Std.Zv_le_Vn_S5 hS hδ hb)) hxU
+    obtain ⟨u, hu, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_comm
+      (fun a ha b hb => C56.Vn_comm hS δ (comm_Lr_le_Vn hS δ ha) (Std.Zv_le_Vn_S5 hS hδ hb)) hxU
     have hzC : z ∈ Cb δ := S34.Zv_le_Cb hS.glob hδ hz
     have huC : u ∈ Cb δ := by
       have := (Cb δ).mul_mem hxC ((Cb δ).inv_mem hzC)
@@ -43,21 +44,21 @@ theorem Uc_sup_Cb (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
 theorem exists_mul_Uc_Cb (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) {x : G}
     (hx : x ∈ Vn δ) : ∃ u ∈ Uc δ, ∃ c ∈ Cb δ, x = u * c := by
   rw [← Uc_sup_Cb hS hδ] at hx
-  exact S34.exists_mul_of_mem_sup (fun a ha b hb => Vn_comm hS δ (Uc_le_Vn hS hδ ha)
+  exact exists_mul_of_mem_sup_of_comm (fun a ha b hb => C56.Vn_comm hS δ (Uc_le_Vn hS hδ ha)
     (S34.Cb_le_Vn δ hb)) hx
 
 theorem cm_mul (hS : Sit H M S) {δ : Geo H M} {f x y : G} (hf : f ∈ stab δ) (hx : x ∈ Vn δ)
     (hy : y ∈ Vn δ) :
     f * (x * y) * f⁻¹ * (x * y)⁻¹ = (f * x * f⁻¹ * x⁻¹) * (f * y * f⁻¹ * y⁻¹) := by
   have h : x⁻¹ * (f * y * f⁻¹ * y⁻¹) = (f * y * f⁻¹ * y⁻¹) * x⁻¹ :=
-    Vn_comm hS δ ((Vn δ).inv_mem hx) ((Vn δ).mul_mem (conj_Vn hf hy) ((Vn δ).inv_mem hy))
+    C56.Vn_comm hS δ ((Vn δ).inv_mem hx) ((Vn δ).mul_mem (Ch.conj_mem_Vn hf hy) ((Vn δ).inv_mem hy))
   calc f * (x * y) * f⁻¹ * (x * y)⁻¹
       = (f * x * f⁻¹) * ((f * y * f⁻¹ * y⁻¹) * x⁻¹) := by group
     _ = (f * x * f⁻¹) * (x⁻¹ * (f * y * f⁻¹ * y⁻¹)) := by rw [h]
     _ = (f * x * f⁻¹ * x⁻¹) * (f * y * f⁻¹ * y⁻¹) := by group
 
 theorem cm_mem_Vn (_hS : Sit H M S) {δ : Geo H M} {f x : G} (hf : f ∈ stab δ) (hx : x ∈ Vn δ) :
-    f * x * f⁻¹ * x⁻¹ ∈ Vn δ := (Vn δ).mul_mem (conj_Vn hf hx) ((Vn δ).inv_mem hx)
+    f * x * f⁻¹ * x⁻¹ ∈ Vn δ := (Vn δ).mul_mem (Ch.conj_mem_Vn hf hx) ((Vn δ).inv_mem hx)
 
 @[expose] def Chat (hS : Sit H M S) {δ : Geo H M} (_hδ : vtype δ = false) : Subgroup G where
   carrier := {c | c ∈ Cb δ ∧ ∀ f ∈ stab δ, f * c * f⁻¹ * c⁻¹ ∈ Zv δ}
@@ -84,23 +85,10 @@ theorem Zv_le_Chat (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
 theorem Chat_le_Cb (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     Chat hS hδ ≤ Cb δ := fun _ hx => hx.1
 
-theorem comm_mem_Zv_nbr (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false)
-    (hl : l ∈ nbrs δ) {a z : G} (ha : a ∈ stab δ ⊓ stab l) (hz : z ∈ Zv l) :
-    a * z * a⁻¹ * z⁻¹ ∈ Zv δ := by
-  have h1 := Subgroup.commutator_mem_commutator (Subgroup.mem_zpowers a) hz
-  rw [Subgroup.commutator_comm] at h1
-  have h2 := S34.aon_edge hS.glob hδ hl (g := a) ⟨ha.2, ha.1⟩
-  have h3 : ⁅Zv l, Subgroup.zpowers a⁆ ≤ Zv δ := by
-    by_cases hq : a ∈ Qv l
-    · rw [h2.1 hq]; exact bot_le
-    · rw [h2.2 hq]
-  have h4 := h3 h1
-  rwa [commutatorElement_def] at h4
-
 theorem comm_Cb_of_nbr (hS : Sit H M S) {δ μ : Geo H M} (hδ : vtype δ = false)
     (hμ : μ ∈ nbrs δ) {u c z : G} (hu : u ∈ Uc δ) (hc : c ∈ Cb δ) (hz : z ∈ Zv μ)
     (hzuc : z = u * c) {d : G} (hd : d ∈ stab δ ⊓ stab μ) : d * c * d⁻¹ * c⁻¹ ∈ Zv δ := by
-  have hz' := comm_mem_Zv_nbr hS hδ hμ hd hz
+  have hz' := Ch.comm_mem_Zv_nbr hS hδ hμ hd hz
   have huV : u ∈ Vn δ := Uc_le_Vn hS hδ hu
   have hcV : c ∈ Vn δ := S34.Cb_le_Vn δ hc
   have hw1 : d * u * d⁻¹ * u⁻¹ ∈ Uc δ :=
@@ -108,7 +96,7 @@ theorem comm_Cb_of_nbr (hS : Sit H M S) {δ μ : Geo H M} (hδ : vtype δ = fals
   have hw2 : d * c * d⁻¹ * c⁻¹ ∈ Cb δ :=
     (Cb δ).mul_mem (conj_Cb hS hδ hd.1 hc) ((Cb δ).inv_mem hc)
   have hcomm : u⁻¹ * (d * c * d⁻¹ * c⁻¹) = (d * c * d⁻¹ * c⁻¹) * u⁻¹ :=
-    Vn_comm hS δ ((Vn δ).inv_mem huV) (cm_mem_Vn hS hd.1 hcV)
+    C56.Vn_comm hS δ ((Vn δ).inv_mem huV) (cm_mem_Vn hS hd.1 hcV)
   have heq : (d * u * d⁻¹ * u⁻¹) * (d * c * d⁻¹ * c⁻¹) = d * z * d⁻¹ * z⁻¹ := by
     subst hzuc
     calc (d * u * d⁻¹ * u⁻¹) * (d * c * d⁻¹ * c⁻¹)
@@ -143,7 +131,7 @@ theorem comm_Cb_of_nbr (hS : Sit H M S) {δ μ : Geo H M} (hδ : vtype δ = fals
 theorem Zv_nbr_le_Uc_sup_Chat (hS : Sit H M S) {δ μ : Geo H M} (hδ : vtype δ = false)
     (hμ : μ ∈ nbrs δ) : Zv μ ≤ Uc δ ⊔ Chat hS hδ := by
   intro z hz
-  obtain ⟨u, hu, c, hc, hzuc⟩ := exists_mul_Uc_Cb hS hδ (Std.Zv_le_Vn hμ hz)
+  obtain ⟨u, hu, c, hc, hzuc⟩ := exists_mul_Uc_Cb hS hδ (S34.Zv_le_Vn_nbr hμ hz)
   have hsyl := sylow_stab_inf_left hS.glob.amalg hμ
   have hF : stab δ ≤ oTwoRes (stab δ) ⊔ (stab δ ⊓ stab μ) :=
     le_oTwoRes_sup_of_isSylowTwoOf hsyl
@@ -162,8 +150,8 @@ theorem Vn_le_Uc_sup_Chat (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = fals
 theorem Cb_le_Chat (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     Cb δ ≤ Chat hS hδ := by
   intro x hxC
-  obtain ⟨u, hu, c, hc, rfl⟩ := S34.exists_mul_of_mem_sup
-    (fun a ha b hb => Vn_comm hS δ (Uc_le_Vn hS hδ ha)
+  obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm
+    (fun a ha b hb => C56.Vn_comm hS δ (Uc_le_Vn hS hδ ha)
       (S34.Cb_le_Vn δ (Chat_le_Cb hS hδ hb)))
     (Vn_le_Uc_sup_Chat hS hδ (S34.Cb_le_Vn δ hxC))
   have huC : u ∈ Cb δ := by

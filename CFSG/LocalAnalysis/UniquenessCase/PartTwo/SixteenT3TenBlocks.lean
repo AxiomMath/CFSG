@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3TenBlocksA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3TenBlocksB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3TenFam
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,11 +24,11 @@ theorem s16t_ten_blocks {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T, t ^
   have hp2 : p ≠ 2 := by rcases hp with rfl | rfl <;> norm_num
   have hoddp : Odd p := by rcases hp with rfl | rfl <;> decide
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (s16t_blk_comm_of_isElemAbelianOfRank hA ⟨a, ha⟩ ⟨b, hb⟩)
+    congrArg Subtype.val (s16e_comm_of_elem hA ⟨a, ha⟩ ⟨b, hb⟩)
   let : CommGroup ↥A := { (inferInstance : Group ↥A) with
     mul_comm := fun x y => Subtype.ext (hAc x x.2 y y.2) }
   have hAp : ∀ a ∈ A, a ^ p = 1 := fun a ha => by
-    simpa using congrArg Subtype.val (s16t_blk_pow_of_isElemAbelianOfRank hA ⟨a, ha⟩)
+    simpa using congrArg Subtype.val (s16h_dc_pow_eq_one_of_elem hA ⟨a, ha⟩)
   have hAcard : Nat.card ↥A = p ^ 3 := s16t_blk_card_of_isElemAbelianOfRank hA
   have hAn_map : ∀ m ∈ X, A.map (MulAut.conj m).toMonoidHom = A := by
     intro m hm
@@ -355,7 +356,7 @@ theorem s16t_ten_blocks {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T, t ^
         B.map (MulAut.conj g⁻¹).toMonoidHom) h3
       rw [s16n9b_map_conj_map_conj, s16n9b_map_conj_map_conj,
         show g⁻¹ * (g * g) = g by group, show g⁻¹ * g = 1 by group,
-        s16n9b_map_conj_one] at h4
+        map_conj_one_mulAut] at h4
       exact hLg_ne_L h4
   have hmem_map : ∀ x ∈ X, ∀ B : Idx,
       ((B : Subgroup (MulAut T)).map (MulAut.conj x).toMonoidHom) ∈ Idx := by
@@ -365,7 +366,7 @@ theorem s16t_ten_blocks {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T, t ^
     · exact (Subgroup.map_mono (hBspec B).1).trans (le_of_eq (hAn_map x hx))
     · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, hBcard B, hAcard]
       ring
-    · rw [s16t_blk_fixV_map_conj]
+    · rw [H13.fixV_conj627]
       exact fun hbot => (hBspec B).2.2
         ((Subgroup.map_eq_bot_iff_of_injective (fixV (B : Subgroup (MulAut T)))
           x.injective).1 hbot)
@@ -378,12 +379,12 @@ theorem s16t_ten_blocks {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T, t ^
     intro B
     apply Subtype.ext
     simp only [σ, σinv]
-    rw [s16n9b_map_conj_map_conj, mul_inv_cancel, s16n9b_map_conj_one]
+    rw [s16n9b_map_conj_map_conj, mul_inv_cancel, map_conj_one_mulAut]
   have hσinv_sigma : ∀ B : Idx, σinv (σ B) = B := by
     intro B
     apply Subtype.ext
     simp only [σ, σinv]
-    rw [s16n9b_map_conj_map_conj, inv_mul_cancel, s16n9b_map_conj_one]
+    rw [s16n9b_map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
   have hσ_inj : Function.Injective σ := by
     intro B₁ B₂ h
     have := congrArg σinv h
@@ -578,7 +579,7 @@ theorem s16t_ten_blocks {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T, t ^
       hmem_map x hx (e i)⟩, ?_⟩
     change (Yb (e i)).map x.toMonoidHom = Yb (e (e.symm _))
     rw [Equiv.apply_symm_apply]
-    exact (s16t_blk_fixV_map_conj (e i : Subgroup (MulAut T)) x).symm
+    exact (H13.fixV_conj627 (e i : Subgroup (MulAut T)) x).symm
   · intro a ha i
     change (Yb (e i)).map a.toMonoidHom = Yb (e i)
     exact s16t_blk_map_fixV_of_comm (fun b hb => hAc a ha b ((hBspec (e i)).1 hb))

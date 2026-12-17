@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop115b
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Ii
 public import CFSG.LocalAnalysis.GLTheoremB.Input27_9_3Proof
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Four
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -48,36 +51,6 @@ theorem glaPPrimeCore_quot_eq_bot (p : ℕ) [Fact p.Prime] (X : Type) [Group X] 
   have hx : x ∈ GLAPPrimeCore p X := hle hk
   exact (QuotientGroup.eq_one_iff x).2 hx
 
-theorem glaPPrimeCoreOf_top_eq_bot {p : ℕ} {Y : Type} [Group Y] [Finite Y]
-    (hY : GLAPPrimeCore p Y = ⊥) : GLAPPrimeCoreOf p (⊤ : Subgroup Y) = ⊥ := by
-  have hiso := glaPPrimeCore_map_iso p (Subgroup.topEquiv : ↥(⊤ : Subgroup Y) ≃* Y)
-  rw [hY] at hiso
-  have h1 : GLAPPrimeCore p ↥(⊤ : Subgroup Y) = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have hm : (Subgroup.topEquiv : ↥(⊤ : Subgroup Y) ≃* Y) x ∈
-        (GLAPPrimeCore p ↥(⊤ : Subgroup Y)).map
-          (Subgroup.topEquiv : ↥(⊤ : Subgroup Y) ≃* Y).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [hiso, Subgroup.mem_bot] at hm
-    rw [Subgroup.mem_bot]
-    exact (Subgroup.topEquiv : ↥(⊤ : Subgroup Y) ≃* Y).injective (hm.trans (map_one _).symm)
-  unfold GLAPPrimeCoreOf
-  rw [h1, Subgroup.map_bot]
-
-theorem glaPPrimeCore_sub_eq_bot {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] [Finite Y]
-    (hY : GLAPPrimeCore p Y = ⊥) {S : Subgroup Y} (hS : IsSubnormal S ⊤) :
-    GLAPPrimeCore p ↥S = ⊥ := by
-  have h1 : GLAPPrimeCoreOf p S ≤ GLAPPrimeCoreOf p (⊤ : Subgroup Y) :=
-    glaPPrimeCoreOf_le_of_isSubnormal hp hS
-  rw [glaPPrimeCoreOf_top_eq_bot hY] at h1
-  rw [eq_bot_iff]
-  intro x hx
-  have hm : (x : Y) ∈ GLAPPrimeCoreOf p S := Subgroup.mem_map_of_mem S.subtype hx
-  have := h1 hm
-  rw [Subgroup.mem_bot] at this ⊢
-  exact Subtype.ext this
-
 theorem eq_bot_of_subnormal_pPrime {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] [Finite Y]
     (hY : GLAPPrimeCore p Y = ⊥) {S : Subgroup Y} (hS : IsSubnormal S ⊤)
     (hcop : Nat.Coprime p (Nat.card ↥S)) : S = ⊥ := by
@@ -91,7 +64,7 @@ theorem eq_bot_of_subnormal_pPrime {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y]
     exact ⟨⟨s, hs⟩, hself (Subgroup.mem_top _), rfl⟩
   have h2 : GLAPPrimeCoreOf p S ≤ GLAPPrimeCoreOf p (⊤ : Subgroup Y) :=
     glaPPrimeCoreOf_le_of_isSubnormal hp hS
-  rw [glaPPrimeCoreOf_top_eq_bot hY] at h2
+  rw [Lemma1315b.primeCoreOf_top_eq_bot hY] at h2
   exact le_bot_iff.1 (hS_le.trans h2)
 
 theorem glaPComponent_of_normal {p : ℕ} (hp : p.Prime) {T N K : Subgroup G} (hNT : N ≤ T)
@@ -109,41 +82,36 @@ theorem glaPComponent_of_normal {p : ℕ} (hp : p.Prime) {T N K : Subgroup G} (h
     exact Subgroup.Normal.map hNnorm _ (QuotientGroup.mk'_surjective _)
   have hKN : K ≤ N := hK.1
   have hKT : K ≤ T := hKN.trans hNT
-  have hKsn : IsSubnormal K T := isSubnormal_trans' hK.2.1 hNsn
+  have hKsn : IsSubnormal K T := GLTheoremA.I142N.isSubnormal_trans' hK.2.1 hNsn
   have hbar := Prop115b.barX_glaPComponent_of_le hp hNT hK
   have hSB : barX p T K ≤ barX p T N := hbar.1
   have hSsn : IsSubnormal (barX p T K) (barX p T N) := hbar.2.1
   have hBtop : IsSubnormal (barX p T N) (⊤ : Subgroup (↥T ⧸ GLAPPrimeCore p ↥T)) :=
     isSubnormal_of_normal hBn
   have hSsnTop : IsSubnormal (barX p T K) (⊤ : Subgroup (↥T ⧸ GLAPPrimeCore p ↥T)) :=
-    isSubnormal_trans' hSsn hBtop
+    GLTheoremA.I142N.isSubnormal_trans' hSsn hBtop
   have hcompS : IsComponentOf (barX p T K) ⊤ := by
     refine ⟨le_top, hSsnTop, ?_⟩
     have hbc : IsComponentOf (barX p (barX p T N) (barX p T K)) ⊤ := hbar.2.2.1
     have e1 : (↥(barX p T K) ⧸ GLAPPrimeCore p ↥(barX p T K)) ≃* ↥(barX p (barX p T N) (barX p T K)) :=
       quotEquivBarX hp hSB hSsn
     have hO : GLAPPrimeCore p ↥(barX p T K) = ⊥ :=
-      glaPPrimeCore_sub_eq_bot hp (glaPPrimeCore_quot_eq_bot p ↥T) hSsnTop
+      Prop126b.primeCore_sub_eq_bot hp (glaPPrimeCore_quot_eq_bot p ↥T) hSsnTop
     have e2 : (↥(barX p T K) ⧸ GLAPPrimeCore p ↥(barX p T K)) ≃* ↥(barX p T K) :=
       (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (e1.symm.trans e2) hbc.2.2
   refine ⟨hKT, hKsn, hcompS, ?_⟩
   intro J hJK hJT heq
   have hJN : J ≤ N := hJK.le.trans hKN
   have hJNsn : IsSubnormal J N := by
-    have h := isSubnormal_inf hJT N
+    have h := IsSubnormal.inf hJT N
     rwa [inf_eq_left.2 hJN, inf_eq_right.2 hNT] at h
   exact hK.2.2.2 J hJK hJNsn (barX_eq_of_barX_eq hp hNT hJN hKN heq)
 
 section Gen
 
 variable {p : ℕ}
-
-omit [Finite G] in
-theorem barX_mono' (p : ℕ) {X S T : Subgroup G} (h : S ≤ T) : barX p X S ≤ barX p X T := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
 
 omit [Finite G] in
 theorem mem_barX' (p : ℕ) {X S : Subgroup G} {y : ↥X ⧸ GLAPPrimeCore p ↥X} :
@@ -176,7 +144,7 @@ theorem summand_conj_pComp (hp : p.Prime) {M D : Subgroup G} {g : G} (hg : g ∈
   have hle : GLBConj g x.1 ≤ Istar p M D :=
     le_iSup₂_of_le (f := fun g (_ : g ∈ M) => GLBConj g (Iof p M D)) g hg
       (gLBConj_mono g hxI)
-  have hgc : GLAPComponent p M (GLBConj g x.1) := glaPComponent_conj_mem hxc hg
+  have hgc : GLAPComponent p M (GLBConj g x.1) := Inputs1115.glaPComponent_conj_of_mem hxc hg
   exact glaPComponent_of_le hp hgc hle (istar_le_M p M D)
 
 theorem istar_le_iSup_pComp (hp : p.Prime) (M D : Subgroup G) :
@@ -195,7 +163,7 @@ theorem barX_istar_le_iSup_pComp (hp : p.Prime) (M D : Subgroup G) :
     fun y => y.2.1.trans (istar_le_M p M D)
   have h0 : barX p M (Istar p M D) ≤
       barX p M (⨆ (y : {L : Subgroup G // GLAPComponent p (Istar p M D) L}), y.1) :=
-    barX_mono' p (X := M) (istar_le_iSup_pComp hp M D)
+    barX_mono_of_le p (M := M) (istar_le_iSup_pComp hp M D)
   have h1 : barX p M (⨆ (y : {L : Subgroup G // GLAPComponent p (Istar p M D) L}), y.1) ≤
       ⨆ (y : {L : Subgroup G // GLAPComponent p (Istar p M D) L}), barX p M y.1 :=
     barX_iSup_le_iSup (p := p) (C := M) (fun y : {L : Subgroup G // GLAPComponent p (Istar p M D) L} => y.1) hX
@@ -205,13 +173,13 @@ theorem isComponent_barX_of_pComp (hp : p.Prime) {M D L : Subgroup G}
     (hL : GLAPComponent p (Istar p M D) L) : IsComponentOf (barX p M L) ⊤ := by
   have hLN : L ≤ Istar p M D := hL.1
   have hLM : L ≤ M := hLN.trans (istar_le_M p M D)
-  have hsnL : IsSubnormal L M := isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
+  have hsnL : IsSubnormal L M := GLTheoremA.I142N.isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
   have e : ↥(barX p M L) ≃* ↥(barX p (Istar p M D) L) :=
     (quotEquivBarX hp hLM hsnL).symm.trans (quotEquivBarX hp hLN hL.2.1)
   refine ⟨le_top, ?_, ?_⟩
   · have := isSubnormal_barX p (C := M) hsnL
     rwa [barX_self] at this
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
       hL.2.2.1.2.2
 
 noncomputable def barXIso (hp : p.Prime) {M L : Subgroup G} (hLM : L ≤ M) (hsn : IsSubnormal L M) :
@@ -221,7 +189,7 @@ noncomputable def barXIso (hp : p.Prime) {M L : Subgroup G} (hLM : L ≤ M) (hsn
 omit [Finite G] in
 theorem isSubnormal_pComp_of_istar (_hp : p.Prime) {M D L : Subgroup G}
     (hL : GLAPComponent p (Istar p M D) L) : IsSubnormal L M :=
-  isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
+  GLTheoremA.I142N.isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
 
 end Gen
 
@@ -264,7 +232,7 @@ theorem isComponentOf_orbitProd1311 {B K₁ K : Subgroup X} (hK₁ : IsComponent
     (hK : K ∈ orbitSet1311 B K₁) : IsComponentOf K (orbitProd1311 B K₁) := by
   have h := isComponentOf_orbit1311 hK₁ hK
   have hKle : K ≤ orbitProd1311 B K₁ := le_orbitProd1311 hK
-  exact ⟨hKle, isSubnormal_of_le_of_le h.2.1 hKle le_top, h.2.2⟩
+  exact ⟨hKle, Quasithin.A3.subnormal_of_le_of_le h.2.1 hKle le_top, h.2.2⟩
 
 omit [Finite X] in
 theorem gLBConj_orbitProd1311_le {B K₁ : Subgroup X} {b : X} (hb : b ∈ B) :
@@ -408,7 +376,7 @@ theorem jSet_nonempty1311 {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
       have hcardψ : Nat.card ↥(ψ.range) = Nat.card ↥B :=
         (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
       have hE : IsElemAbelian p ψ.range := by
-        apply isElemAbelian_of_comm_pow
+        apply GLTheoremA.elemAbelian_of_comm_exp
         · rintro _ ⟨a, rfl⟩ _ ⟨c, rfl⟩
           rw [← map_mul, ← map_mul]
           congr 1
@@ -494,11 +462,11 @@ theorem orbitProd_le_barX_istar (_hp : p.Prime) {M D L0 : Subgroup G} (_hD : D �
   have hxM : (x : G) ∈ M := x.2
   have e : GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥M) x) (barX p M L0) =
       barX p M (GLBConj (x : G) L0) := by
-    rw [barX_gLBConj_eq p hxM L0]
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hxM L0]
   have hle : GLBConj (x : G) L0 ≤ Istar p M D :=
     (gLBConj_mono _ hL0.1).trans (istar_conj_eq p hxM).le
   rw [e]
-  exact barX_mono' p (X := M) hle
+  exact barX_mono_of_le p (M := M) hle
 
 end OrbitG
 
@@ -641,7 +609,7 @@ theorem lift_pComp (hp : p.Prime) {M D L0 : Subgroup G} (hD : D ≤ M)
     intro h
     exact conj_mem_LO p hdM hdI hbN h
   have hd : IsPGroup p (Subgroup.zpowers d) :=
-    CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.isPGroup_zpowers_of_pow_eq_one' (hDel.2 d hdD)
+    zjr_isPGroup_zpowers (hDel.2 d hdD)
   have hK' : GLAPComponent p (barX p M (Istar p M D ⊓ KGof p M (orbitProd1311 (barX p M D) (barX p M L0))) ⊓
       Subgroup.centralizer ({QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨d, hdM⟩} :
         Set (↥M ⧸ GLAPPrimeCore p ↥M))) Y := by
@@ -703,7 +671,7 @@ theorem pRank_top_eq_one (hp : p.Prime) {L : Subgroup G} {K : Type} [Group K] [F
       rw [← hg]
       exact pow_orderOf_eq_one g
     have hE : IsElemAbelian p (Subgroup.zpowers g) := by
-      apply isElemAbelian_of_comm_pow
+      apply GLTheoremA.elemAbelian_of_comm_exp
       · intro x hx y hy
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -805,7 +773,7 @@ theorem comp_data (hp : p.Prime) (hp3 : 3 ≤ p) (hOm : InputOmegaDvd1311)
   · obtain ⟨f⟩ := halt
     let e' : ↥(barX p M L) ≃* alternatingGroup (Fin (p + 2)) := e.trans f
     have hcen : Subgroup.center ↥(barX p M L) = ⊥ :=
-      CFSG.LocalAnalysis.GLTheoremB.center_eq_bot_of_mulEquiv_alt (by omega) e'
+      center_eq_bot_of_mulEquiv_alt (by omega) e'
     have hdvd : p ∣ Nat.card ↥(barX p M L) := by
       rw [Nat.card_congr e'.toEquiv]
       exact p_dvd_card_alt hp hp3
@@ -863,7 +831,7 @@ theorem pComp_le_R (hp : p.Prime) {M D L0 : Subgroup G} (hD : D ≤ M) (hDel : I
   have hPiK : IsPiGroup p (barOf p K) := IsPiGroup.of_mulEquiv (φ.trans e2.symm) hPi
   have hKP : K ≤ piLayer p (Istar p M D ⊓ Cg d) := Sec13f.le_piLayer hK hPiK
   rw [← hKY]
-  exact barX_mono' p (X := M) hKP
+  exact barX_mono_of_le p (M := M) hKP
 
 theorem layer_le_R (hp : p.Prime) (_hp3 : 3 ≤ p) (hI225 : Input22_5Layer) (_hI71 : Input7_1Aut)
     {M D L0 : Subgroup G} (hD : D ≤ M) (hDel : IsElemAbelian p D)
@@ -914,7 +882,7 @@ theorem istar_barX_le_R (hp : p.Prime) (hp3 : 3 ≤ p) (hI22 : Input22_3) (hI71 
     exact Subtype.ext (by simpa using hDel.2 (g : G) g.2)⟩
   have hB : IsElemAbelian p (barX p M D) := isElemAbelian_barX hDel
   have hBcard : Nat.card ↥(barX p M D) = p ^ 2 := by
-    rw [card_barX_of_isPGroup hp hPD hDM, hDcard]
+    rw [Lemma1315b.card_barX_eq hp hPD hDM, hDcard]
   have hpB : 2 ≤ CFSG.Open.pRank p (barX p M D) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB hBcard
   have hpE : CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥(barX p M y.1))) ≤ 1 := by
@@ -937,7 +905,7 @@ theorem lemma1311_gen_of_inputs (hp : p.Prime) (hp3 : 3 ≤ p) (hI22 : Input22_3
       ⨆ (d : G) (_ : d ∈ D) (_ : d ≠ 1), barX p M (piLayer p (Istar p M D ⊓ Cg d)) := by
   refine le_antisymm (istar_barX_le_R hp hp3 hI22 hI71 hI225 hOm h139 hDM hDel hDcard) ?_
   refine iSup_le fun d => iSup_le fun _ => iSup_le fun _ => ?_
-  exact barX_mono' p (X := M) ((Sec13f.piLayer_le p _).trans inf_le_left)
+  exact barX_mono_of_le p (M := M) ((piLayer_le p _).trans inf_le_left)
 
 end Gen3
 
@@ -949,7 +917,7 @@ theorem pComp_piLayer_summand (hp : p.Prime) {H J : Subgroup G}
     (hJ : GLAPComponent p (piLayer p H) J) :
     ∃ S : Subgroup G, GLAPComponent p H S ∧ IsPiGroup p (↥S ⧸ GLAPPrimeCore p ↥S) ∧ J = S := by
   have : Fact p.Prime := ⟨hp⟩
-  have hXH : piLayer p H ≤ H := Sec13f.piLayer_le p H
+  have hXH : piLayer p H ≤ H := piLayer_le p H
   have hsum : ∀ i : Sec13f.PiSummand p H, GLAPComponent p (piLayer p H) i.1 := fun i =>
     glaPComponent_of_le hp i.2.1 (Sec13f.le_piLayer i.2.1 i.2.2) hXH
   have hJS : J ≤ ⨆ i : Sec13f.PiSummand p H, i.1 := by
@@ -957,7 +925,7 @@ theorem pComp_piLayer_summand (hp : p.Prime) {H J : Subgroup G}
     exact hJ.1
   have hle : barX p (piLayer p H) J ≤
       ⨆ i : Sec13f.PiSummand p H, barX p (piLayer p H) i.1 :=
-    (barX_mono' p (X := piLayer p H) hJS).trans
+    (barX_mono_of_le p (M := piLayer p H) hJS).trans
       (barX_iSup_le_iSup (p := p) (C := piLayer p H) (fun i : Sec13f.PiSummand p H => i.1)
         (fun i => Sec13f.le_piLayer i.2.1 i.2.2))
   obtain ⟨i, hi⟩ := layer_mem hJ.2.2.1 (fun i => (hsum i).2.2.1) hle

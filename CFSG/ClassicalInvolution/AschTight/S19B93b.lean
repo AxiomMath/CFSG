@@ -57,7 +57,7 @@ theorem exists_mem_USet_of_comm (hd : Sec19DataT p f K z S W L t V) {h u : G}
       hnt z hI (conjSub y P₀) hV hzV with ⟨hVz, -⟩ | ⟨hVz, -⟩ | ⟨hVU, -⟩ | ⟨hVR, -⟩
   · exact absurd hVz hnz
   · exact absurd hVz hnz
-  · refine ⟨conjSub h⁻¹ (conjSub y P₀), conjSub_mem_USet hcl hVU h⁻¹, fun x hx => ?_, ?_⟩
+  · refine ⟨conjSub h⁻¹ (conjSub y P₀), USet.conj hcl hVU h⁻¹, fun x hx => ?_, ?_⟩
     · rw [mem_conjSub_iff, inv_inv] at hx
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hV.1 hx).2
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -106,7 +106,7 @@ theorem exists_conj_t_of_mem_USet (hd : Sec19DataT p f K z S W L t V) {U' : Subg
     hWη ▸ le_iSup₂_of_le (f := fun U (_ : U ∈ η) => U) V' hV' le_rfl
   have hηS : ∀ V' ∈ η, V' ≤ (S : Subgroup G) := fun V' hV' => (hηW V' hV').trans hd.hWS
   obtain ⟨V', ⟨hV'η, hV'⟩, -⟩ := l6_8 p f ht.branch.odd ht.branch.five G _ hΩ S _
-    (conjSub_mem_USet hcl hU' x⁻¹) hU''S η hη hηS
+    (USet.conj hcl hU' x⁻¹) hU''S η hη hηS
   have hs''U : x⁻¹ * s' * x ∈ conjSub x⁻¹ U' := by
     have h1 := conj_mem_conjSub (n := x⁻¹) hs'U
     rwa [inv_inv] at h1
@@ -136,7 +136,7 @@ theorem exists_conj_t_of_mem_USet (hd : Sec19DataT p f K z S W L t V) {U' : Subg
         exact hs''z ((hI.unique _ hmK hs''2).resolve_left hs''1)
       · apply ht.edgeless K hK J hJ
         refine Or.inl ⟨hJ, hJK, conjSub x⁻¹ U' ⊔ V', hRS, hJsyl.1, ?_⟩
-        rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+        rw [S19R.TightStdDelta.normEq ht.toTightBranch]
         exact (sup_le hU''S (hηS V' hV'η)).trans hd.hSz
   rcases hmem with e | e
   · refine ⟨x, hx, ?_⟩

@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 import CFSG.ClassicalInvolution.WeakCT.SpSpGlue
 import CFSG.LieType.Universal.Symplectic
 import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -78,7 +79,7 @@ theorem ggSecFiveBPermUniSpChartInput_of_mp (hMp : GGInnerDiagMpInput) :
   obtain ⟨y, hyBs, hKc, π, _, ⟨κ, ζ, hκ⟩, _, _, _, _, _, hUF, hLF⟩ :=
     GGSecFiveBPermUniSpCell.exists_frames hMp hR (r := s + 1) (by omega) hAfull (by omega)
       (fun h => absurd h (by omega)) hcell
-  have hF4 : 4 ≤ Nat.card (GaloisField 2 f) := TagsExc.four_le_card_galoisField hf
+  have hF4 : 4 ≤ Nat.card (GaloisField 2 f) := ggSecFiveBFour_le_card_galois hf
   have hBsC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
     hR.1.1.2.1.2.2.2
   have h01 : π 0 ≠ π 1 := π.injective.ne (Fin.ne_of_val_ne (by simp))

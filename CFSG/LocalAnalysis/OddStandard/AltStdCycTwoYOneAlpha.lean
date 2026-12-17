@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoYOneLocal
 public import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupConsAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem LocalDatum.alpha (h : LocalDatum t D Ω) (η : D ≃* alternatingGroup �
         ⁅K, K.map (MulAut.conj t).toMonoidHom⁆ = ⊥ ∧
           (D : Set X) = {g | ∃ k ∈ K, k * (t * k * t⁻¹) = g}) := by
   have hpp : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact h.core
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact h.core
   have ht2 : t ^ 2 = 1 := by rw [← h.order]; exact pow_orderOf_eq_one t
   obtain ⟨hDE, K, hK, hDK, hle, -, hiff, hKK, hKt⟩ :=
     SeitzReduction.exists_isComponent_orbit_of_isComponent_centralizer hpp ht2 h.le_cent
@@ -82,30 +85,6 @@ section Inner
 
 variable {S : Type} [Group S]
 
-theorem center_eq_bot_of_nonab [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ :=
-  (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hS).2
-
-theorem conj_injective_of_nonab [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  have hc : s ∈ center S := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut S => φ g) hs
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * s = (s * g * s⁻¹) * s := by rw [h1]
-      _ = s * g := by group
-  rw [center_eq_bot_of_nonab hS, mem_bot] at hc
-  exact hc
-
-theorem normal_range_conj : (MulAut.conj : S →* MulAut S).range.Normal := by
-  refine ⟨fun w hw σ => ?_⟩
-  obtain ⟨s, rfl⟩ := hw
-  refine ⟨σ s, ?_⟩
-  ext g
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem centralizer_range_conj [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) :
     centralizer ((MulAut.conj : S →* MulAut S).range : Set (MulAut S)) = ⊥ := by
   rw [eq_bot_iff]
@@ -133,27 +112,6 @@ section Ident
 
 variable {X : Type} [Group X] [Finite X] {t : X} {D : Subgroup X} {Ω : Type} [Fintype Ω]
   [DecidableEq Ω]
-
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup X} {t : X}
-    (h : K.map (MulAut.conj t).toMonoidHom = K) : t ∈ normalizer (K : Set X) := by
-  rw [mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have : t * k * t⁻¹ ∈ K.map (MulAut.conj t).toMonoidHom :=
-      ⟨k, hk, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hk
-    rw [← h] at hk
-    obtain ⟨k', hk', he⟩ := hk
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-    have hkk : k = k' := by
-      have := congrArg (fun g => t⁻¹ * g * t) he
-      simp only [mul_assoc, inv_mul_cancel_left] at this
-      simpa using this.symm
-    rw [hkk]
-    exact hk'
 
 theorem LocalDatum.qact_ne_one (h : LocalDatum t D Ω) (η : D ≃* alternatingGroup Ω)
     {K : Subgroup X} (hK : CFSG.IsComponent K) (ht : t ∈ normalizer (K : Set X)) (hDK : D ≤ K)
@@ -205,7 +163,7 @@ theorem isSubnormal_qact_image {K : Subgroup X} [Group.IsPerfect K]
   set N := normalizer (K : Set X)
   set A := MulAut (K ⧸ center K)
   set W : Subgroup A := (MulAut.conj : K ⧸ center K →* A).range with hW
-  have : W.Normal := normal_range_conj
+  have : W.Normal := conj_range_normal
   set a : A := qact K ⟨t, ht⟩ with ha
   set Ct : Subgroup N := (K ⊓ centralizer ({t} : Set X)).subgroupOf N with hCt
   have hD1 : CFSG.Assembly.IsSubnormal (D.subgroupOf N) Ct := by
@@ -291,7 +249,7 @@ theorem LocalDatum.exists_perm_action (h : LocalDatum t D Ω) (η : D ≃* alter
   set Nk := normalizer (K : Set X) with hNk
   set A := MulAut (K ⧸ center K)
   set W : Subgroup A := (MulAut.conj : K ⧸ center K →* A).range with hW
-  have : W.Normal := normal_range_conj
+  have : W.Normal := conj_range_normal
   have hWs : IsSimpleGroup W := (innEquiv hnabK).isSimpleGroup
   have hWnab : ∃ x y : W, x * y ≠ y * x := by
     have ⟨a, b, hab⟩ := hnabK
@@ -407,7 +365,7 @@ theorem LocalDatum.exists_perm_action (h : LocalDatum t D Ω) (η : D ≃* alter
   have hPcomp : CFSG.IsComponent
       (P.subgroupOf (alternatingGroup (Fin N) ⊓ centralizer ({τ} : Set (Perm (Fin N))))) := by
     have h1 : CFSG.Assembly.IsComponentOf B (W ⊓ centralizer ({a} : Set A)) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hBcomp (le_inf hBW hBsub.le)
+      Assembly.IsComponentOf.of_le_of_le hBcomp (le_inf hBW hBsub.le)
         inf_le_right
     have h2 := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hι).2 h1
     rw [hCWt] at h2
@@ -686,7 +644,7 @@ theorem LocalDatum.altIdent (h : LocalDatum t D Ω) (η : D ≃* alternatingGrou
     (hDc : CFSG.IsComponent (D.subgroupOf (K ⊓ centralizer ({t} : Set X)))) (hne : K ≠ D) :
     ∃ N : ℕ, ∃ φ : normalizer (K : Set X) →* Perm (Fin N), AltIdent K t D Ω η N φ := by
   classical
-  have ht := mem_normalizer_of_map_conj_eq hKt
+  have ht := mem_normalizer_of_map_conj_eq_self hKt
   obtain ⟨N, φ, hker, halt, hsurj, hinv, hfix, hcard⟩ :=
     h.exists_perm_action η hlook hK ht hDK hDc hne
   obtain ⟨β, hβ⟩ := h.exists_beta η ht hDK hker halt hfix hcard
@@ -732,22 +690,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {D : Subgroup X} {Ω : Type} [F
   [DecidableEq Ω]
 
 omit [Finite X] in
-theorem exists_pow_sq_eq {y : X} (hodd : Odd (orderOf y)) : ∃ k : ℕ, (y ^ 2) ^ k = y := by
-  obtain ⟨m, hm⟩ := hodd
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_mul, show 2 * (m + 1) = orderOf y + 1 by omega, pow_succ, pow_orderOf_eq_one,
-    one_mul]
-
-omit [Finite X] in
-theorem map_conj_mul (a b : X) (K : Subgroup X) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite X] in
 theorem normalizer_of_alpha (ht2 : t * t = 1) {K : Subgroup X} (hK : CFSG.IsComponent K)
     (hiff : ∀ M : Subgroup X, CFSG.IsComponent M →
       (⁅D, M⁆ ≠ ⊥ ↔ M = K ∨ M = K.map (MulAut.conj t).toMonoidHom))
@@ -774,13 +716,13 @@ theorem normalizer_of_alpha (ht2 : t * t = 1) {K : Subgroup X} (hK : CFSG.IsComp
       rw [Subgroup.map_commutator, hD, h0]
     exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj y).injective).1 h1
   have hnorm : ∀ g : X, K.map (MulAut.conj g).toMonoidHom = K → g ∈ normalizer (K : Set X) :=
-    fun g hg => mem_normalizer_of_map_conj_eq hg
+    fun g hg => mem_normalizer_of_map_conj_eq_self hg
   rcases (hiff _ hcomp).1 hcomm with h1 | h1
   · exact hnorm y h1
   ·
     have hconj : K.map (MulAut.conj (y ^ 2)).toMonoidHom = K := by
       have hyt' : y * t = t * y := hyt
-      rw [sq, map_conj_mul, h1, ← map_conj_mul, hyt', map_conj_mul, h1, ← map_conj_mul, ht2]
+      rw [sq, swap_map_conj_mul, h1, ← swap_map_conj_mul, hyt', swap_map_conj_mul, h1, ← swap_map_conj_mul, ht2]
       rw [show (MulAut.conj (1 : X)).toMonoidHom = MonoidHom.id X by ext; simp, Subgroup.map_id]
     obtain ⟨k, hk⟩ := exists_pow_sq_eq hodd
     rw [← hk]

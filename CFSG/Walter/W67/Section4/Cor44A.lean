@@ -8,6 +8,11 @@ import CFSG.Walter.W67.Section4.Basic
 import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -203,36 +208,36 @@ theorem card_normalizer_V_dvd
   generalize hT₁ : (s.fr.S : Subgroup G) ⊓ Subgroup.centralizer (U : Set G) = T₁ at hT₁2 hC hS
   have hT₁S : T₁ ≤ (s.fr.S : Subgroup G) := hT₁ ▸ inf_le_left
   have hEA : s.fr.E ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) := fun e he =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.E_conj_mem_A he hx hT₂
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.E_conj_mem_A he hx hT₂
   have h1 : Nat.card (s.fr.A T₂ ⊔ s.fr.E : Subgroup G) ∣
       Nat.card (s.fr.A T₂) * Nat.card s.fr.E :=
-    Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hEA)
+    Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes hEA)
   have hT₁N : T₁ ≤ Subgroup.normalizer ((s.fr.A T₂ ⊔ s.fr.E : Subgroup G) : Set G) := by
     intro t ht
-    refine mem_normalizer_sup (JT.mem_normalizer_of_conj_mem fun x hx =>
-      s.fr.S_conj_mem_A (hT₁S ht) hx hT₂) (JT.mem_normalizer_of_conj_mem fun e he => ?_)
+    refine mem_normalizer_sup_of_mem (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx =>
+      s.fr.S_conj_mem_A (hT₁S ht) hx hT₂) (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => ?_)
     rw [Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) t (hT₁S ht), mul_inv_cancel_right]
     exact he
   have h2' : Nat.card ((s.fr.A T₂ ⊔ s.fr.E) ⊔ T₁ : Subgroup G) ∣
       Nat.card (s.fr.A T₂ ⊔ s.fr.E : Subgroup G) * 2 := by
     rw [← hT₁2]
-    exact Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hT₁N)
+    exact Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes hT₁N)
   have hYC : T₁ ⊔ s.fr.A T₂ ⊔ s.fr.E ≤ Subgroup.centralizer (s.fr.V T₂ : Set G) := by
     rw [← hC.1]
     exact le_sup_right
   have h3 : Nat.card (Subgroup.centralizer (s.fr.V T₂ : Set G)) ∣
       4 * Nat.card (T₁ ⊔ s.fr.A T₂ ⊔ s.fr.E : Subgroup G) := by
     rw [← hC.1, ← s.fr.card_V hT₂ h2]
-    exact Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer
+    exact Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes
       (hYC.trans (Subgroup.centralizer_le_normalizer _)))
   have hUN : U ≤ Subgroup.normalizer
       (Subgroup.centralizer (s.fr.V T₂ : Set G) : Set G) := by
     have : U ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) := by rw [hNV]; exact le_sup_left
-    exact this.trans (normalizer_le_normalizer_centralizer _)
+    exact this.trans (normalizer_le_normalizer_CE _)
   have h4 : Nat.card (Subgroup.normalizer (s.fr.V T₂ : Set G)) ∣
       Nat.card (Subgroup.centralizer (s.fr.V T₂ : Set G)) * 3 := by
     rw [hNV, sup_comm, ← hU3]
-    exact Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hUN)
+    exact Dvd.intro _ (GroupTheory.card_sup_mul_card_inf_of_normalizes hUN)
   rw [sup_aux4] at h3
   calc Nat.card (Subgroup.normalizer (s.fr.V T₂ : Set G))
       ∣ Nat.card (Subgroup.centralizer (s.fr.V T₂ : Set G)) * 3 := h4
@@ -288,8 +293,8 @@ theorem coprime_card_A_index
       · exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h'))
       · exact hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h'))
     rw [Nat.factorization_mul (by norm_num)
-      (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'), Finsupp.add_apply, h24, zero_add,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hE0,
+      (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'), add_apply, h24, zero_add,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hE0,
       add_zero] at hle
     exact hle
   obtain ⟨R, hArR⟩ := hAr2.exists_le_sylow
@@ -298,7 +303,7 @@ theorem coprime_card_A_index
     have hi0 : 0 < A.index.factorization r :=
       (Nat.Prime.dvd_iff_one_le_factorization hr A.index_ne_zero_of_finite).mp hri
     rw [← h1, Nat.factorization_mul Nat.card_pos.ne' A.index_ne_zero_of_finite,
-      Finsupp.add_apply]
+      add_apply]
     omega
   have hArR' : Ar ≠ R := by
     intro h
@@ -312,17 +317,17 @@ theorem coprime_card_A_index
     have : (⟨x, hx⟩ : R) ∈ Ar.subgroupOf R := h ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent R := R.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyAr⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyAr⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (Ar.subgroupOf R) hlt)
   have hyNAr : (y : G) ∈ Subgroup.normalizer (Ar : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hxR : x ∈ (R : Subgroup G) := hArR hx
     have := (Subgroup.mem_normalizer_iff.mp hyN ⟨x, hxR⟩).mp hx
     exact this
   have hyNV : (y : G) ∈ Subgroup.normalizer (s.fr.V T₂ : Set G) := hNV ▸ hyNAr
   set NV := Subgroup.normalizer (s.fr.V T₂ : Set G) with hNVdef
   have hArNV : Ar ≤ NV := fun x hx => hNV ▸ Subgroup.le_normalizer hx
-  have hArn : (Ar.subgroupOf NV).Normal := normal_subgroupOf_of_le_normalizer hNVAr
+  have hArn : (Ar.subgroupOf NV).Normal := normal_subgroupOf_of_le_normalizer' hNVAr
   have hy2 : IsPGroup r (Subgroup.zpowers (⟨(y : G), hyNV⟩ : NV)) := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp R.isPGroup) y
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, Subgroup.orderOf_mk,

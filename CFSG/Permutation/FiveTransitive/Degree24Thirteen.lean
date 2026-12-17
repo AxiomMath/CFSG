@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree24SmallSupport
 public import CFSG.Permutation.FiveTransitive.Degree24ThirteenFiniteChecks
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -39,11 +40,11 @@ private theorem alternatingGroup_le_of_thirteenCycle_mem
   have hPprimitive : MulAction.IsPreprimitive P (Fin 24) :=
     MulAction.isPreprimitive_of_is_two_pretransitive hP2
   let s : Set (Fin 24) :=
-    (g.support : Set (Fin 24))ᶜ
+    (g.supportFinset : Set (Fin 24))ᶜ
   have hscard : s.ncard = 11 := by
-    have hcomp : sᶜ = (g.support : Set (Fin 24)) := by
+    have hcomp : sᶜ = (g.supportFinset : Set (Fin 24)) := by
       simp [s]
-    have hgsupport : g.support.card = 13 :=
+    have hgsupport : g.supportFinset.card = 13 :=
       Degree24ThirteenFiniteChecks.thirteenCycle_card_support
     have htotal := Set.ncard_add_ncard_compl s
     rw [hcomp, Set.ncard_coe_finset, hgsupport,
@@ -187,7 +188,7 @@ private theorem alternatingGroup_le_of_thirteenCycle_mem
           Degree24ThirteenFiniteChecks.thirteenCycle =
         Degree24ThirteenFiniteChecks.comparisonCycle x y
     rw [Degree24ThirteenFiniteChecks.thirteenCycle,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     simp [Degree24ThirteenFiniteChecks.comparisonCycle,
       x, y, hp0, hp1, hp2, hp3, hp4, hp5, hp6,
       hp7, hp8, hp9, hp10]
@@ -221,7 +222,7 @@ private theorem alternatingGroup_le_of_thirteenCycle
       Function.Injective b →
       ∃ q : P, ∀ i, q • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hgcycle : g.IsCycle) (hgsupport : g.support.card = 13) :
+    (hgcycle : g.IsCycle) (hgsupport : g.supportFinset.card = 13) :
     alternatingGroup X ≤ P := by
   classical
   apply Degree24Seven.alternatingGroup_le_of_cycleType_eq
@@ -229,17 +230,17 @@ private theorem alternatingGroup_le_of_thirteenCycle
       Degree24ThirteenFiniteChecks.thirteenCycle
   · calc
       ((Fintype.equivFinOfCardEq hcard).permCongr g).cycleType =
-          {((Fintype.equivFinOfCardEq hcard).permCongr g).support.card} :=
+          {((Fintype.equivFinOfCardEq hcard).permCongr g).supportFinset.card} :=
         (Degree24Seven.isCycle_permCongr
           (Fintype.equivFinOfCardEq hcard) hgcycle).cycleType
       _ = {13} := by
         congr 1
         have hsupportMap :
-            ((Fintype.equivFinOfCardEq hcard).permCongr g).support =
-              g.support.map
+            ((Fintype.equivFinOfCardEq hcard).permCongr g).supportFinset =
+              g.supportFinset.map
                 (Fintype.equivFinOfCardEq hcard).toEmbedding := by
           ext y
-          simp [Equiv.Perm.mem_support, Equiv.permCongr_apply]
+          simp [Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
           constructor
           · intro h h'
             apply h
@@ -281,7 +282,7 @@ theorem thirteen_not_dvd_card_of_not_alternating
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   exact hnotAlt
     (alternatingGroup_le_of_thirteenCycle

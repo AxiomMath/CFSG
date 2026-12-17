@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A7Nat1238Setup
 public import CFSG.Quasithin.H13.A7Nat1236Comp
 public import CFSG.Quasithin.Vol2.Ch1Nine
 public import CFSG.Quasithin.H13.A7CentralCoverGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,18 +23,6 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
   {ψ : V ≃* Multiplicative (evenWeight 7)}
 
 abbrev Kv (hyp : Hyp1223 G T L V) (v : G) : Subgroup G := perfectCore (hyp.Lv v)
-
-theorem eq_top_of_perfect_of_isPGroup {X : Subgroup G} (hX : ⁅X, X⁆ = X) (N : Subgroup ↥X)
-    [N.Normal] (hN : IsPGroup 2 (↥X ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hperf : Group.IsPerfect ↥X := (Subgroup.isPerfect_iff).2 hX
-  have hq : Group.IsPerfect (↥X ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
-  by_contra hne
-  have hnt : Nontrivial (↥X ⧸ N) := QuotientGroup.nontrivial_iff.2 hne
-  have : Finite (↥X ⧸ N) := inferInstance
-  have hnil : Group.IsNilpotent (↥X ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (G := ↥X ⧸ N) inferInstance
 
 omit [Finite G] in
 theorem commutator_mem_pCoreOf_of_centralizer (h : A7NatPre T L V ψ)
@@ -52,7 +44,7 @@ theorem commutator_mem_pCoreOf_of_centralizer (h : A7NatPre T L V ψ)
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥L).map lam) := CFSG.pCore_isPGroup.map lam
       rw [h1] at h2
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-      rw [Subgroup.card_top, nat_card_alternating_seven] at hk
+      rw [Subgroup.card_top, card_alt7] at hk
       have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   set lam' : (↥L ⧸ CFSG.pCore 2 ↥L) →* alternatingGroup (Fin 7) :=
@@ -69,7 +61,7 @@ theorem commutator_mem_pCoreOf_of_centralizer (h : A7NatPre T L V ψ)
         exact (MonoidHom.mem_ker).1 (h1 ▸ mem_top z)
       have h3 : Nat.card (alternatingGroup (Fin 7)) = 1 :=
         Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h2 a).trans (h2 b).symm⟩, inferInstance⟩
-      rw [nat_card_alternating_seven] at h3
+      rw [card_alt7] at h3
       norm_num at h3
     · exact h1
   have hxk : (QuotientGroup.mk ⟨x, hxL⟩ : ↥L ⧸ CFSG.pCore 2 ↥L) ∈ lam'.ker := by
@@ -287,7 +279,7 @@ theorem Kv_mem_lFamily (hTK : T ≤ normalizer (Kv hyp e : Set G)) : Kv hyp e �
   show Kv hyp e ∈ cComp (Kv hyp e ⊔ T)
   obtain ⟨hq, -⟩ := Kv_quasisimple hyp h he
   refine mem_cComp_of_quasisimple_quotient
-    (fun N _ hN => eq_top_of_perfect_of_isPGroup (Kv_perfect hyp e) N hN) hq
+    (fun N _ hN => noTwoQuotient_of_perfect (Kv_perfect hyp e) N hN) hq
     (A3.subnormal_of_normal le_sup_left ?_)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hTK)
 
@@ -299,7 +291,7 @@ theorem pCoreOf_ne_bot_of_le_centralizer {X : Subgroup G} {x : G} (hx2 : orderOf
   have hle : zpowers x ≤ pCoreOf 2 X := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (zpowers_le.2 hxX) ?_
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one]))
-    rw [normalizer_zpowers_eq_centralizer' hx2]
+    rw [normalizer_zpowers_eq hx2]
     exact hXx
   intro hbot
   apply hx1

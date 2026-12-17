@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.SteinbergCBI16A7
 public import CFSG.Quasithin.Background.JonesParshallWedgeH1
 public import CFSG.Quasithin.SteinbergCBI16Dn
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -117,9 +118,6 @@ theorem h1_altDn {n k : ℕ} (C : SteinbergCB.I16.DnCoords n k) (hZ : Z1A C.actA
   rw [← hm, SteinbergCB.I16.DnCoords.coordEquiv_mk, SteinbergCB.I16.DnCoords.coordEquiv_mk]
   exact (C.act_proj (γ : Equiv.Perm (Fin n)) (SteinbergCB.I16.DnCoords.sum_secVec m)).symm
 
-theorem altLift7_injective : Function.Injective altLift7 := fun _ _ h =>
-  Subtype.ext (Equiv.Perm.viaEmbeddingHom_injective _ (congrArg Subtype.val h))
-
 theorem h1_a7Four {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : ∀ g ∈ L, ∀ w ∈ W, g w ∈ W)
     {α : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2)}
     {π : ↥(alternatingGroup (Fin 7)) →* ↥L} (h : (FFModel.a7Four α).RealizesVia L W ⊥ π) :
@@ -127,7 +125,7 @@ theorem h1_a7Four {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : ∀ g ∈ L,
   obtain ⟨β, hβs, hβk, hβe⟩ := FFModel.RealizesVia.coord rfl rfl h
   let β' : ↥W →* Multiplicative (Fin 4 → ZMod 2) := β
   let M : SteinbergCB.I16.A7 →* GL (Fin 4) (ZMod 2) := α.toMonoidHom.comp altLift7
-  have hM : Function.Injective M := α.injective.comp altLift7_injective
+  have hM : Function.Injective M := α.injective.comp C124.YL.A7.altLift7_inj
   refine h1_of_model hLW π h.1 (SteinbergCB.I16.matAct M)
     (addEquivOf β' ⟨injective_of_ker_bot hβk, hβs⟩) (fun γ w => ?_)
     (SteinbergCB.I16.Z1A_le_B1A_A7 M hM)
@@ -212,13 +210,6 @@ theorem h1_tripleA6Six [Finite V] {L : Subgroup (MulAut V)} {W : Subgroup V}
     have h7 : β ⟨w, hw⟩ = 1 := Multiplicative.toAdd.injective h5
     exact Subgroup.mem_bot.1 ((hβk _).1 h7)
 
-theorem sup_inv {L : Subgroup (MulAut V)} {X Y : Subgroup V} (hLX : ∀ g ∈ L, ∀ w ∈ X, g w ∈ X)
-    (hLY : ∀ g ∈ L, ∀ w ∈ Y, g w ∈ Y) : ∀ g ∈ L, ∀ w ∈ X ⊔ Y, g w ∈ X ⊔ Y := by
-  intro g hg w hw
-  obtain ⟨x, hx, y, hy, rfl⟩ := Subgroup.mem_sup.1 hw
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hLX g hg x hx) (hLY g hg y hy)
-
 theorem h1_congr {L : Subgroup (MulAut V)} {W₁ W₂ : Subgroup V} (hW : W₁ = W₂)
     (hL₁ : ∀ g ∈ L, ∀ w ∈ W₁, g w ∈ W₁) (hL₂ : ∀ g ∈ L, ∀ w ∈ W₂, g w ∈ W₂)
     (h : ∀ f ∈ Z1A (FFC.muW hL₁), f ∈ B1A (FFC.muW hL₁)) :
@@ -292,7 +283,7 @@ theorem h1_fixV_biSup {ι : Type*} [DecidableEq ι] {L : Subgroup (MulAut V)} (I
       rw [eq_bot_iff, ← hind a]
       refine inf_le_inf_left _ (iSup₂_le fun j hj => ?_)
       exact le_iSup₂_of_le j (fun h => has (h ▸ hj)) le_rfl
-    have hLsup := sup_inv (hLI a) hLs
+    have hLsup := s16h_e3_l3_sup_inv (hLI a) hLs
     have hH1sup := h1_sup hdisj rfl (hLI a) hLs hLsup (hH1 a) hH1s
     have hfixsup := fixV_inf_sup hdisj (hLI a) hLs (hfix a) hfixs
     rw [heq]

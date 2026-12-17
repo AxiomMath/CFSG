@@ -93,7 +93,7 @@ theorem s16h_sl28_centralizer_aut_card_dvd_seven_conj
           Set (MulAut (Vtil ⊥ V h.hyp151.isElemAbelian))))
         (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L))) ∣ 7 :=
     s16h_sl28_centralizer_aut_card_dvd_seven
-      (s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hrow
+      (s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hrow
   rw [heq]
   exact hcardL
 

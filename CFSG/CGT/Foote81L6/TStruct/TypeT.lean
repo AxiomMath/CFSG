@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -17,7 +22,7 @@ theorem mem_normalizer_inf_centralizer {P : Subgroup G} [Finite P] {τ y : G}
     y ∈ normalizer ((P ⊓ centralizer ({τ} : Set G) : Subgroup G) : Set G) := by
   have : Finite ↥(P ⊓ centralizer ({τ} : Set G)) :=
     Finite.of_injective _ (inclusion_injective (inf_le_left : P ⊓ centralizer ({τ} : Set G) ≤ P))
-  refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun z hz => ?_
   obtain ⟨hzP, hzc⟩ := mem_inf.1 hz
   have hzτ : z * τ = τ * z := mem_centralizer_singleton_iff.1 hzc
   refine mem_inf.2 ⟨(mem_normalizer_iff.1 hy z).1 hzP, mem_centralizer_singleton_iff.2 ?_⟩
@@ -47,14 +52,14 @@ variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteCore G T m
 @[expose] def tConj (X : Subgroup G) : Subgroup G := X.map (MulAut.conj D.t).toMonoidHom
 
 theorem tConj_tConj (X : Subgroup G) : D.tConj (D.tConj X) = X := by
-  rw [tConj, tConj, map_conj_map_conj, D.t_mul_t, map_conj_one]
+  rw [tConj, tConj, map_conj_map_conj, D.t_mul_t, LieType.Steinberg.map_conj_one]
 
 theorem tConj_le_B₀t {V : Subgroup G} (hV : V ≤ D.B₀) : D.tConj V ≤ D.B₀t := map_mono hV
 
 theorem tConj_inf_B₀B₁ (X : Subgroup G) :
     D.tConj (X ⊓ (D.B₀ ⊔ D.B₁)) = D.tConj X ⊓ (D.B₀ ⊔ D.B₁) := by
   simp only [tConj]
-  rw [map_conj_inf, map_conj_eq_self_of_mem_normalizer D.t_mem_normalizer_B₀B₁]
+  rw [map_conj_inf, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 D.t_mem_normalizer_B₀B₁]
 
 theorem typ_inf_B₀B₁ (X : Subgroup G) : D.typ (X ⊓ (D.B₀ ⊔ D.B₁)) = D.typ X := by
   rw [typ, typ, inf_assoc, inf_of_le_right (le_sup_left : D.B₀ ≤ D.B₀ ⊔ D.B₁), inf_assoc,
@@ -109,7 +114,7 @@ theorem exists_conj_E16_of_typ_eq {P P' : Subgroup G} (hP : D.IsE16 P) (hP' : D.
   obtain ⟨hdec, h₀, h₁⟩ := D.E16_decomp hP
   obtain ⟨hdec', h₀', h₁'⟩ := D.E16_decomp hP'
   obtain ⟨β₀, hβ₀, β₁, hβ₁, e₀, e₁⟩ := D.exists_conj_parts_of_typ_eq h₀ h₁ h₀' h₁' h
-  refine ⟨β₀ * β₁, mul_mem (mem_sup_left hβ₀) (mem_sup_right hβ₁), ?_⟩
+  refine ⟨β₀ * β₁, mul_mem (Subgroup.mem_sup_left hβ₀) (Subgroup.mem_sup_right hβ₁), ?_⟩
   have eB₀ : (P ⊓ D.B₀).map (MulAut.conj (β₀ * β₁)).toMonoidHom = P' ⊓ D.B₀ := by
     rw [← e₀]
     refine map_conj_eq_of_agree fun v hv => ?_
@@ -146,10 +151,10 @@ theorem exists_swap_of_symm {X : Subgroup G} (h₀ : IsFourIn D.B₀ (X ⊓ D.B�
   refine ⟨w⁻¹ * D.s * w, mul_mem (mul_mem (inv_mem (D.B₀_le_B hw)) D.s_mem_B) (D.B₀_le_B hw),
     fun h => D.s_not_mem_B₀B₁ ?_, hs2, ?_, e₀, ?_⟩
   · rw [show D.s = w * (w⁻¹ * D.s * w) * w⁻¹ by group]
-    exact mul_mem (mul_mem (mem_sup_left hw) h) (inv_mem (mem_sup_left hw))
-  · rw [hsplit, map_conj_eq_self_of_mem_normalizer (le_normalizer hw), D.conj_s_B₀]
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hw) h) (inv_mem (Subgroup.mem_sup_left hw))
+  · rw [hsplit, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer hw), D.conj_s_B₀]
     exact map_conj_eq_self_of_comm fun x hx => D.B₀_comm_B₁ _ (inv_mem hw) x hx
-  · rw [← e₀, map_conj_map_conj, hs2, map_conj_one]
+  · rw [← e₀, map_conj_map_conj, hs2, LieType.Steinberg.map_conj_one]
 
 theorem exists_s_normalizer {E : Subgroup G} (hE : IsE64 T E)
     (hsym : (D.typ E).1 = (D.typ E).2) :
@@ -177,7 +182,7 @@ theorem pairT_le {V : Subgroup G} (hV : V ≤ D.B₀) : D.pairT V ≤ D.B₀ ⊔
 
 theorem mem_pairT {V : Subgroup G} (hV : V ≤ D.B₀) {x : G} :
     x ∈ D.pairT V ↔ ∃ v ∈ V, ∃ u ∈ D.tConj V, x = v * u :=
-  mem_sup_iff_of_le_normalizer (le_normalizer_of_comm (D.comm_tConj hV))
+  SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute (D.comm_tConj hV))
 
 theorem pairT_inf_B₀ {V : Subgroup G} (hV : V ≤ D.B₀) : D.pairT V ⊓ D.B₀ = V := by
   refine le_antisymm (fun x hx => ?_) (le_inf le_sup_left hV)
@@ -219,7 +224,7 @@ theorem mul_self_pairT {V : Subgroup G} (hV : IsFourIn D.B₀ V) :
 
 theorem card_pairT {V : Subgroup G} (hV : IsFourIn D.B₀ V) : Nat.card (D.pairT V) = 16 := by
   have h : Nat.card (D.pairT V) = 4 * 4 := by
-    rw [pairT, card_sup_of_le_normalizer (le_normalizer_of_comm (D.comm_tConj hV.1))
+    rw [pairT, inv_card_sup (le_normalizer_of_elementwise_commute (D.comm_tConj hV.1))
       (D.inf_tConj hV.1), tConj, card_map_conj, hV.2.2]
   exact h.trans (by norm_num)
 
@@ -234,7 +239,7 @@ theorem mem_normalizer_pairT_of_mem {V : Subgroup G} (hV : IsFourIn D.B₀ V) {r
     r ∈ normalizer ((D.pairT V : Subgroup G) : Set G) := by
   have := D.finite_pairT hV
   obtain ⟨hrB, hrN⟩ := mem_inf.1 hr
-  refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun p hp => ?_
   obtain ⟨v, hv, u, hu, rfl⟩ := (D.mem_pairT hV.1).1 hp
   have hru : r * u = u * r := D.B₀_comm_B₀t hrB (D.tConj_le_B₀t hV.1 hu)
   have hru' : u * r⁻¹ = r⁻¹ * u := by
@@ -246,7 +251,7 @@ theorem mem_normalizer_pairT_of_mem {V : Subgroup G} (hV : IsFourIn D.B₀ V) {r
       _ = r * v * (r⁻¹ * u) := by rw [hru']
       _ = (r * v * r⁻¹) * u := by group
   rw [e]
-  exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hrN v).1 hv)) (mem_sup_right hu)
+  exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hrN v).1 hv)) (Subgroup.mem_sup_right hu)
 
 theorem inf_normalizer_pairT_le {V : Subgroup G} (hV : IsFourIn D.B₀ V) :
     (D.B₀ ⊔ D.B₁) ⊓ normalizer ((D.pairT V : Subgroup G) : Set G) ≤
@@ -258,19 +263,19 @@ theorem inf_normalizer_pairT_le {V : Subgroup G} (hV : IsFourIn D.B₀ V) :
   intro w hw
   obtain ⟨hwB, hwN⟩ := mem_inf.1 hw
   rw [← D.B₀_sup_B₀t] at hwB
-  obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+  obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
     fun x hx y hy => D.B₀_comm_B₀t hx hy)).1 hwB
-  refine mul_mem (mem_sup_left (mem_inf.2 ⟨hw₀, ?_⟩)) (mem_sup_right (mem_inf.2 ⟨hw₁, ?_⟩))
-  · refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hw₀, ?_⟩)) (Subgroup.mem_sup_right (mem_inf.2 ⟨hw₁, ?_⟩))
+  · refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
     have hc : w₁ * v = v * w₁ := (D.B₀_comm_B₀t (hV.1 hv) hw₁).symm
     have e : w₀ * w₁ * v * (w₀ * w₁)⁻¹ = w₀ * v * w₀⁻¹ := by
       calc w₀ * w₁ * v * (w₀ * w₁)⁻¹ = w₀ * (w₁ * v) * w₁⁻¹ * w₀⁻¹ := by group
         _ = w₀ * v * w₀⁻¹ := by rw [hc]; group
     have h2 : w₀ * w₁ * v * (w₀ * w₁)⁻¹ ∈ D.pairT V ⊓ D.B₀ := mem_inf.2
-      ⟨(mem_normalizer_iff.1 hwN v).1 (show v ∈ D.pairT V from mem_sup_left hv),
+      ⟨(mem_normalizer_iff.1 hwN v).1 (show v ∈ D.pairT V from Subgroup.mem_sup_left hv),
         by rw [e]; exact mul_mem (mul_mem hw₀ (hV.1 hv)) (inv_mem hw₀)⟩
     rwa [D.pairT_inf_B₀ hV.1, e] at h2
-  · refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
+  · refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun u hu => ?_
     have huB : u ∈ D.B₀t := D.tConj_le_B₀t hV.1 hu
     have hy : w₁ * u * w₁⁻¹ ∈ D.B₀t := mul_mem (mul_mem hw₁ huB) (inv_mem hw₁)
     have hc : w₀ * (w₁ * u * w₁⁻¹) = (w₁ * u * w₁⁻¹) * w₀ := D.B₀_comm_B₀t hw₀ hy
@@ -278,7 +283,7 @@ theorem inf_normalizer_pairT_le {V : Subgroup G} (hV : IsFourIn D.B₀ V) :
       calc w₀ * w₁ * u * (w₀ * w₁)⁻¹ = (w₀ * (w₁ * u * w₁⁻¹)) * w₀⁻¹ := by group
         _ = w₁ * u * w₁⁻¹ := by rw [hc]; group
     have h2 : w₀ * w₁ * u * (w₀ * w₁)⁻¹ ∈ D.pairT V ⊓ D.B₀t := mem_inf.2
-      ⟨(mem_normalizer_iff.1 hwN u).1 (show u ∈ D.pairT V from mem_sup_right hu),
+      ⟨(mem_normalizer_iff.1 hwN u).1 (show u ∈ D.pairT V from Subgroup.mem_sup_right hu),
         by rw [e]; exact hy⟩
     rwa [D.pairT_inf_B₀t hV.1, e] at h2
 
@@ -297,7 +302,7 @@ theorem card_pairT_inf_centralizer {V : Subgroup G} (hV : IsFourIn D.B₀ V) :
     refine mem_inf.2 ⟨?_, mem_centralizer_singleton_iff.2
       (wreathDiag_comm (D.comm_tConj hV.1) D.t_mul_t hXY v)⟩
     rw [wreathDiag_apply]
-    exact mul_mem (mem_sup_left v.2) (mem_sup_right (hXY v v.2))
+    exact mul_mem (Subgroup.mem_sup_left v.2) (Subgroup.mem_sup_right (hXY v v.2))
   apply le_antisymm
   · refine D.elemBound_CBt _ ?_ fun x hx => D.mul_self_pairT hV x (mem_inf.1 hx).1
     exact inf_le_inf_right _ ((D.pairT_le hV.1).trans D.B₀B₁_le_B)
@@ -355,7 +360,7 @@ theorem not_mem_normalizer_pairT {V : Subgroup G} (hV : IsFourIn D.B₀ V) {x : 
     intro h
     apply hx
     rw [show x = u * (u⁻¹ * x) by group]
-    exact mul_mem (mem_sup_left huB₀) h
+    exact mul_mem (Subgroup.mem_sup_left huB₀) h
   have hqN : u⁻¹ * x ∈ normalizer ((D.pairT V : Subgroup G) : Set G) :=
     mul_mem (inv_mem (D.mem_normalizer_pairT_of_mem hV huR)) hxN
   have hΔ4 := D.card_pairT_inf_centralizer hV
@@ -397,7 +402,7 @@ theorem not_mem_normalizer_pairT {V : Subgroup G} (hV : IsFourIn D.B₀ V) {x : 
   obtain ⟨r, hr⟩ := MonoidHom.mem_range.1 hqM
   apply hqn
   rw [← hr, wreathDiag_apply]
-  exact mul_mem (mem_sup_left (hR0 r.2)) (D.B₀t_le_B₀B₁ (hR'0 (hXY r r.2)))
+  exact mul_mem (Subgroup.mem_sup_left (hR0 r.2)) (D.B₀t_le_B₀B₁ (hR'0 (hXY r r.2)))
 
 theorem exists_conj_pairT {P : Subgroup G} (hP16 : Nat.card P = 16)
     (hV : IsFourIn D.B₀ (P ⊓ D.B₀)) {x : G} (hx : x * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁)
@@ -405,7 +410,7 @@ theorem exists_conj_pairT {P : Subgroup G} (hP16 : Nat.card P = 16)
     ∃ c ∈ D.B₀ ⊔ D.B₁, (D.pairT (P ⊓ D.B₀)).map (MulAut.conj c).toMonoidHom = P := by
   have : Finite P := Nat.finite_of_card_ne_zero (by rw [hP16]; norm_num)
   rw [← D.B₀_sup_B₀t] at hx
-  obtain ⟨w₀, hw₀, w₁, hw₁, hw⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+  obtain ⟨w₀, hw₀, w₁, hw₁, hw⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
     fun y hy z hz => D.B₀_comm_B₀t hy hz)).1 hx
   have hxw : x = w₀ * w₁ * D.t := by
     calc x = x * D.t⁻¹ * D.t := by group
@@ -446,7 +451,7 @@ theorem not_mem_normalizer_of_symm {P : Subgroup G} (hP : D.IsE16 P)
     exact hdec.symm
   have hY : P.map (MulAut.conj c⁻¹).toMonoidHom = D.pairT (P ⊓ D.B₀) := by
     conv_lhs => rw [← hcP]
-    exact map_conj_inv_map_conj _ _
+    exact conj_conj_inv _ _
   have hN := conj_mem_normalizer_of_map_conj_eq hY hs'N
   rw [inv_inv] at hN
   refine D.not_mem_normalizer_pairT h₀ ?_ ?_ hN
@@ -556,7 +561,7 @@ theorem typ_symm_map_conj_iff {E : Subgroup G} (hE : IsE64 T E) {h : G} (hh : h 
 theorem not_mem_normalizer_T₁st {E : Subgroup G} (hE : IsE64 T E) {y : G} (hy : y ∈ D.T₁) :
     y * D.s * D.t ∉ normalizer (E : Set G) := by
   intro hN
-  have heq := map_conj_eq_self_of_mem_normalizer hN
+  have heq := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hN
   have hst := (hE.map_conj D.t_mem_T).map_conj (D.B_le_T D.s_mem_B)
   obtain ⟨-, -, h₀, h₁⟩ := D.E64_decomp hst
   have h1 : ((E.map (MulAut.conj D.t).toMonoidHom).map (MulAut.conj D.s).toMonoidHom).map

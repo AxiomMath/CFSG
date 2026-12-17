@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45TorOrbit
 public import CFSG.Quasithin.Background.SmithB45Disp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem orbit_data_map (ψ : G →* G') (hψ : Function.Injective ψ) {p : ℕ} 
   classical
   refine ⟨?_, ?_⟩
   · rintro _ ⟨g, hg, rfl⟩ _ ⟨r, hr, rfl⟩
-    refine ⟨g * r * g⁻¹, conj_mem_of_mem_normalizer (hHN hg) hr, ?_⟩
+    refine ⟨g * r * g⁻¹, conj_mem_of_norm (hHN hg) hr, ?_⟩
     simp only [map_mul, map_inv]
   · intro K hK hKp
     set K₀ := K.comap ψ with hK₀
@@ -93,7 +94,7 @@ theorem index_eq_of_modelProj_conj (L : Subgroup (MulAut V)) (hZL : Subgroup.cen
   have hx : (x : MulAut V) = l * x₀ * (l : MulAut V)⁻¹ := by
     rw [← hψ x, h, ← map_inv, ← map_mul, ← map_mul, hψ]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [hx, CFSG.QuasithinUnique.Setup.X5.index_fixV_conj]
+  rw [hx, FixVLat.index_fixV_zpowers_conj]
 
 variable [Finite V] (hV : ∀ v : V, v * v = 1)
 include hV

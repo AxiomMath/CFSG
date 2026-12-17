@@ -127,7 +127,7 @@ theorem exists_eGrp_eq {M : Subgroup G} (hM : M ∈ Ω) :
 theorem card_eGrp {M : Subgroup G} (hM : M ∈ Ω) :
     Nat.card (eGrp Ω z M) = Nat.card (eGrp Ω z K) := by
   obtain ⟨g, hg⟩ := h.exists_eGrp_eq hM
-  rw [hg, AscL62.natCard_conjSub]
+  rw [hg, NDB.NDBG.card_conjSub]
 
 section Pair
 

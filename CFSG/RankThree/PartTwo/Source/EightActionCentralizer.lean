@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -105,7 +106,7 @@ theorem commute_of_eight_action {G : Type*} [Group G] [Finite G] {r : ℕ} [hr :
   let ρF : Representation (ZMod r) F (Additive Y) :=
     E.comp (Y.normalizerMonoidHom.comp (Subgroup.inclusion hFY))
   have hρF : ∀ (t : F) (v : Additive Y), ρF t v = conj t (hFY t.2) v := fun _ _ => rfl
-  have h2 : (2 : ZMod r) ≠ 0 := CFSG.RankThree.PartTwo.two_ne_zero_zmod hr' hr2
+  have h2 : (2 : ZMod r) ≠ 0 := two_ne_zero_zmod hr' hr2
   have hinj : Function.Injective ρF := by
     rw [injective_iff_map_eq_one]
     intro t ht
@@ -242,7 +243,7 @@ theorem exists_large_fixed_of_eight_action_involution {G : Type*} [Group G] [Fin
   let ρF : Representation (ZMod r) F (Additive Y) :=
     E.comp (Y.normalizerMonoidHom.comp (Subgroup.inclusion hFY))
   have hρF : ∀ (t : F) (v : Additive Y), ρF t v = conj t (hFY t.2) v := fun _ _ => rfl
-  have h2 : (2 : ZMod r) ≠ 0 := CFSG.RankThree.PartTwo.two_ne_zero_zmod hr' hr2
+  have h2 : (2 : ZMod r) ≠ 0 := two_ne_zero_zmod hr' hr2
   have hinj : Function.Injective ρF := by
     rw [injective_iff_map_eq_one]
     intro t ht

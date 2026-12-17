@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4AsWeightB
 public import CFSG.GF2Type.Smith1979.W4O83Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,7 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.W4As
 
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.GF2Type.Smith1979.W4O83
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 open CFSG.RankThree.OrthogonalInvolutions (add_self_vec neg_vec_eq polar_self_eq_zero)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}

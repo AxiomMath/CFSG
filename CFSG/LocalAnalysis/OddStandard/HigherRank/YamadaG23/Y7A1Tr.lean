@@ -15,28 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y7a_b1_not_mem_W {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
-    (cfg : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u)
-    (hA32 : Nat.card ↥(closure {a₁, b₁, a₂, b₂} : Subgroup G) = 32) :
-    b₁ ∉ (closure {a₂, b₂} : Subgroup G) := by
-  intro hb1W
-  have hb1U : b₁ ∈ (closure {a₁, b₁} : Subgroup G) := Subgroup.subset_closure (by simp)
-  have hUW := y6q8_card_UW cfg.rel cfg.z_ne hA32
-  rcases (hUW.2.2 b₁).mp ⟨hb1U, hb1W⟩ with h1 | h1
-  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1]; simp)
-  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1, cfg.rel.z_sq])
-
-private lemma y7a_isSylowIn_map_subtype_three {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem y7a_trans_Up (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) :
     ∀ w ∈ y6Up c.s.fr.A (V1 c.e) c.s.t, w ∈ y7aO (y7aX c) (V1 c.e) c.s.t := by
   intro w hw
@@ -112,13 +90,13 @@ theorem y7a_trans_Up (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
             ⟨hrUW, h1, h2⟩
         exact cfg.z_ne (hsqz.symm.trans hr2)
       rcases hr1z with hr1 | hrz
-      · apply y7a_b1_not_mem_W cfg hA32
+      · apply y6_b1_not_mem_W cfg hA32
         have hb1eq : c.s.fr.b₁ = c.s.fr.b₂⁻¹ := by
           rw [hr] at hr1
           exact mul_eq_one_iff_eq_inv.mp hr1
         rw [hb1eq]
         exact Subgroup.inv_mem _ hb2W
-      · apply y7a_b1_not_mem_W cfg hA32
+      · apply y6_b1_not_mem_W cfg hA32
         have hb1eq : c.s.fr.b₁ = c.s.fr.z * c.s.fr.b₂⁻¹ := by
           rw [hr] at hrz
           calc c.s.fr.b₁ = (c.s.fr.b₁ * c.s.fr.b₂) * c.s.fr.b₂⁻¹ := by group
@@ -138,7 +116,7 @@ theorem y7a_trans_Up (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
       exact ⟨r, hrF, rfl⟩
     obtain ⟨m, hmM3, hm_eq⟩ := hrt_conj
     obtain ⟨P₃, hP₃⟩ : ∃ P₃ : Subgroup G, IsSylowIn 3 (normIn L c.s.fr.A) P₃ :=
-      ⟨_, y7a_isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
+      ⟨_, isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
     have hP₃_cent : P₃ ≤ centEl L c.s.fr.z := by
       rw [← hH.hLF.fact18.1.1]; exact hP₃.1
     have hTZ : P₃ ≤ normalizer (c.s.fr.Z : Set G) := by

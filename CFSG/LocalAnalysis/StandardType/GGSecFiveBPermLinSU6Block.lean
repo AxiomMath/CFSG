@@ -94,7 +94,7 @@ theorem exists_sl_three_of_centralizer_hypEntries_const {F : Type} [Field F] {a 
       exact CharTwo.add_self_eq_zero 1
     let w₀ : Equiv.Perm (Fin 3 ⊕ Fin 3) := swapSet (Finset.univ : Finset (Fin 3))
     have hw₀ : w₀ ∈ hypWeyl 3 := by
-      simpa [w₀] using swapSet_mem_hypWeyl (Finset.univ : Finset (Fin 3))
+      simpa [w₀] using UnitarySixFieldTwo.swapSet_mem_hypWeyl (Finset.univ : Finset (Fin 3))
     let w : hypSU h 3 0 := weylElt h hone one_ne_zero hw₀
     have hperm : ∀ x : HypIndex 3 0, weylPerm (ε := 0) w₀ x = hypPartner x := by
       intro x

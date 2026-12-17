@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2PslRep
 public import CFSG.LargeExtraspecial.SL4ModEmbed
 import CFSG.LargeExtraspecial.SL4ModMain
 import CFSG.CGT.T75N.L29Transport
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

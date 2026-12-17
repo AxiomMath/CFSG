@@ -40,7 +40,7 @@ theorem absorption_exc
       exact recipeChevalley_and (P := fun R _ I _ => GGTableBAbsorptionAt p I) (fun K _ _ hK => by
         have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two
           (K := K) (by simpa using hK)
-        exact ggTableBAbsorptionAt_of_subset_inn (chevIDImage_subset_inn_of_subsingleton _)) hQ
+        exact ggTableBAbsorptionAt_of_subset_inn (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two _)) hQ
     · exact recipeChevalley_and (P := fun R _ I _ => GGTableBAbsorptionAt p I) (fun K _ _ hK => by
         have := charP_two_of_card hK
         exact ggTableBAbsorptionAt_of_subset_inn

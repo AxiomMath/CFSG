@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModCGlue
 public import CFSG.Quasithin.EmptyFaithful.ModCModel6
 public import CFSG.Quasithin.EmptyFaithful.ModCModel7
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -21,7 +22,7 @@ theorem input14610PermTuOutS_holds :
   intro G _ _ T M H u I I₂ K c hsyl hLT hK hperm hTu hne huW
   rcases hperm with ⟨hA, hW⟩ | ⟨hA, hW⟩
   · have hshort : IsShort2 K := ModB.isShort_of_alt hK (Or.inl hA)
-    have hWU := ModB.wOf1469_eq_blockU_of_short hshort
+    have hWU := Gold14610.wOf1469_eq_blockU hshort
     rw [hWU] at hW huW
     obtain ⟨Φ, hΦ⟩ := ModC.exists_core_equiv_six hshort hA hW
     have hcardA : Nat.card (alternatingGroup (Fin 6)) = 8 * 45 := by
@@ -30,7 +31,7 @@ theorem input14610PermTuOutS_holds :
     exact ModC.out_of_module (n := 6) (by norm_num) ModC.modelOut6 (o := 45) ⟨22, by norm_num⟩ hcardA c hK
       hsyl hLT hshort Φ hΦ hTu hne huW
   · have hshort : IsShort2 K := ModB.isShort_of_alt hK (Or.inr hA)
-    have hWU := ModB.wOf1469_eq_blockU_of_short hshort
+    have hWU := Gold14610.wOf1469_eq_blockU hshort
     rw [hWU] at hW huW
     obtain ⟨Φ, hΦ⟩ := ModC.exists_core_equiv_seven hshort hA hW
     have hcardA : Nat.card (alternatingGroup (Fin 7)) = 8 * 315 := by

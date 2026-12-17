@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFacts
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF2
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Model
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,8 +28,8 @@ theorem map_congr_conj_map (E₀ : Subgroup G) (g : G) :
   congr 1
   refine MonoidHom.ext fun e => ?_
   show (MulAut.congr (MulAut.conj g)) (MulAut.conj e) = MulAut.conj ((MulAut.conj g) e)
-  rw [congr_apply_eq]
-  exact aut_conj_conj (MulAut.conj g) e
+  rw [mulAut_congr_eq]
+  exact Fischer.mul_conj_mul_inv (MulAut.conj g) e
 
 theorem map_conj_closure_pair (a b : G) :
     (Subgroup.closure ({a, b} : Set G)).map (MulAut.conj : G →* MulAut G) =
@@ -51,7 +55,7 @@ theorem trialityThreeInnerBig_of_model (h : TrialityThreeInnerModelBig) :
   obtain ⟨X, hF, hfin, σ, hcardX, hσ, -, ⟨e⟩⟩ :=
     CFSG.RankThree.PartOne.CTP.exists_trialityD4_model hq hiso
   have hE' : CFSG.IsElementaryAbelian 3 (E.map (MulAut.congr e).toMonoidHom) :=
-    CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian
+    Open.IsElemAbelian.isElementaryAbelian
       (CFSG.LieType.SeitzGeneration.isElemAbelian_map_congr e
         (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hE))
   have hcard' : Nat.card (E.map (MulAut.congr e).toMonoidHom) = 3 ^ 2 :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalInvolutionConjugacy
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -111,7 +112,7 @@ theorem card_invariant_singular_congr {Q : QuadraticForm K V} {Q' : QuadraticFor
     intro L
     refine ⟨⟨by rw [LinearEquiv.finrank_map_eq]; exact L.2.1.1, ?_⟩, ?_⟩
     · rintro _ ⟨y, hy, rfl⟩
-      rw [LinearEquiv.coe_coe, hr]
+      rw [LinearEquiv.coe_toLinearMap, hr]
       exact L.2.1.2 y hy
     · rw [← Submodule.map_comp, hcomp, Submodule.map_comp, L.2.2]
   have hbwd : ∀ L : {L' : Submodule K V' //
@@ -122,7 +123,7 @@ theorem card_invariant_singular_congr {Q : QuadraticForm K V} {Q' : QuadraticFor
     intro L
     refine ⟨⟨by rw [LinearEquiv.finrank_map_eq]; exact L.2.1.1, ?_⟩, ?_⟩
     · rintro _ ⟨y, hy, rfl⟩
-      rw [LinearEquiv.coe_coe, hr']
+      rw [LinearEquiv.coe_toLinearMap, hr']
       exact L.2.1.2 y hy
     · rw [← Submodule.map_comp, hcomp', Submodule.map_comp, L.2.2]
   symm
@@ -347,7 +348,7 @@ theorem d4ThreeFamilyObstruction (G : Type) [Group G] {p f : ℕ}
   have hconj : MulAut.congr ψ (MulAut.conj (QuotientGroup.mk' _ A)) =
       MulAut.conj (matrixProjectiveProjection (coordinateQuadPlus 4 K)
         (statedDerivedReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K) A)) := by
-    rw [automorphismTransport_conj, hψA]
+    rw [congr_mulAutConj, hψA]
   set η' := (MulAut.congr ψ).symm η with hη'
   have hηη' : MulAut.congr ψ η' = η := MulEquiv.apply_symm_apply _ _
   have hη'3 : orderOf η' = 3 := by

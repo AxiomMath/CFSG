@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Permutation.FiveTransitive.CoprimeAutomorphismDisplacement
 public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalizerComplement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,15 +15,6 @@ namespace CFSG.GF2Type.Aschbacher1976Full.Shape
 open CFSG CFSG.Blueprint Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem Fz_le_Hz (z : G) : Fz z ≤ Hz z := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem mem_Hz {z x : G} : x ∈ Hz z ↔ x * z = z * x := by
-  rw [Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  exact eq_comm
 
 omit [Finite G] in
 theorem Fz_conj_mem (z : G) {h x : G} (hh : h ∈ Hz z) (hx : x ∈ Fz z) : h * x * h⁻¹ ∈ Fz z := by
@@ -40,14 +32,11 @@ theorem cent_le_Fz (z : G) {h : G} (hh : h ∈ Hz z) (hc : ∀ x ∈ Fz z, h * x
     exact Subtype.ext (hc y (Subgroup.mem_map_of_mem _ hy)).symm
   exact Subgroup.mem_map.mpr ⟨_, centralizer_generalizedFitting_le _ hmem, rfl⟩
 
-omit [Finite G] in
-theorem z_mem_Hz (z : G) : z ∈ Hz z := mem_Hz.mpr rfl
-
 theorem z_mem_Fz (z : G) : z ∈ Fz z :=
-  cent_le_Fz z (z_mem_Hz z) fun _x hx => (mem_Hz.mp (Fz_le_Hz z hx)).symm
+  cent_le_Fz z (z_mem_Hz z) fun _x hx => (mem_Hz.mp (HS.Card.Fz_le_Hz z hx)).symm
 
 omit [Finite G] in
-theorem Fz_comm_z (z : G) {x : G} (hx : x ∈ Fz z) : x * z = z * x := mem_Hz.mp (Fz_le_Hz z hx)
+theorem Fz_comm_z (z : G) {x : G} (hx : x ∈ Fz z) : x * z = z * x := mem_Hz.mp (HS.Card.Fz_le_Hz z hx)
 
 theorem genFit_eq_pCore (z : G) (hF2 : IsPGroup 2 ↥(Fz z)) :
     generalizedFitting ↥(Hz z) = pCore 2 ↥(Hz z) := by
@@ -84,7 +73,7 @@ theorem Hz_eq_Fz_of_isPGroup {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) (hH : IsPGroup
   le_antisymm
     (le_Fz_of_normalized_isPGroup hF2 le_rfl
       (fun _h hh _n hn => mul_mem (mul_mem hh hn) (inv_mem hh)) hH)
-    (Fz_le_Hz z)
+    (HS.Card.Fz_le_Hz z)
 
 omit [Finite G] in
 theorem Hz_le_normalizer (z : G) : Hz z ≤ Subgroup.normalizer ((Fz z : Subgroup G) : Set G) := by
@@ -98,17 +87,6 @@ theorem Hz_le_normalizer (z : G) : Hz z ≤ Subgroup.normalizer ((Fz z : Subgrou
 
 @[expose] noncomputable def actF (z : G) : ↥(Hz z) →* MulAut ↥(Fz z) :=
   (Fz z).normalizerMonoidHom.comp (Subgroup.inclusion (Hz_le_normalizer z))
-
-theorem eq_one_of_odd_orderOf {P : Type*} [Group P] (hP : IsPGroup 2 P) {g : P}
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hP) g
-  rw [hj] at hodd
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact (Nat.not_odd_iff_even.mpr (by rw [Nat.even_pow]; exact ⟨even_two, hne⟩)) hodd
-  rw [hj0, pow_zero] at hj
-  exact orderOf_eq_one_iff.mp hj
 
 theorem eq_one_of_stable {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) {u : G} (hu : u ∈ Hz z)
     (hodd : Odd (orderOf u)) {N : Subgroup ↥(Fz z)} [N.Normal]
@@ -141,7 +119,7 @@ theorem eq_one_of_stable {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) {u : G} (hu : u �
     exact h2
   have huF : u ∈ Fz z := cent_le_Fz z hu hc
   have : (⟨u, huF⟩ : ↥(Fz z)) = 1 :=
-    eq_one_of_odd_orderOf hF2 (by rw [Subgroup.orderOf_mk]; exact hodd)
+    eq_one_of_odd_orderOf_of_isPGroup hF2 (by rw [Subgroup.orderOf_mk]; exact hodd)
   exact congrArg Subtype.val this
 
 theorem fixes_of_cyclic {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) {u : G} (hu : u ∈ Hz z)
@@ -172,41 +150,17 @@ theorem fixes_of_cyclic {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) {u : G} (hu : u ∈
   have := congrArg (fun f : MulAut ↥Z => (((f ⟨c, hc⟩ : ↥Z) : ↥(Fz z)) : G)) hφ1
   exact this
 
-theorem isPGroup_two_of_forall_odd {H : Type*} [Group H] [Finite H]
-    (h : ∀ u : H, Odd (orderOf u) → u = 1) : IsPGroup 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.iff_orderOf.mpr fun g => ?_
-  obtain ⟨k, m, hm, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨k, ?_⟩
-  have hdvd : 2 ^ k ∣ orderOf g := ⟨m, hk⟩
-  have h1 : orderOf (g ^ 2 ^ k) = m := by
-    rw [orderOf_pow_of_dvd (by positivity) hdvd, hk]
-    exact Nat.mul_div_cancel_left m (by positivity)
-  have h2 : g ^ 2 ^ k = 1 := h _ (h1 ▸ hm)
-  rw [h2, orderOf_one] at h1
-  rw [hk, ← h1, mul_one]
-
 theorem Hz_eq_Fz_of_odd {z : G} (hF2 : IsPGroup 2 ↥(Fz z))
     (h : ∀ u ∈ Hz z, Odd (orderOf u) → u = 1) : Hz z = Fz z := by
-  refine Hz_eq_Fz_of_isPGroup hF2 (isPGroup_two_of_forall_odd fun u hu => ?_)
+  refine Hz_eq_Fz_of_isPGroup hF2 (isPGroup_two_of_odd fun u hu => ?_)
   refine Subtype.ext (h u u.2 ?_)
   rwa [← Subgroup.orderOf_coe] at hu
-
-omit [Finite G] in
-theorem mem_conjugate_iff {S : Subgroup G} {g x : G} : x ∈ conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  unfold conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
 
 omit [Finite G] in
 theorem conjugate_eq_of_invariant {K S : Subgroup G} (hS : ∀ h ∈ K, ∀ x ∈ S, h * x * h⁻¹ ∈ S)
     {h : G} (hh : h ∈ K) : conjugate S h = S := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   refine ⟨fun hx => ?_, fun hx => hS h hh x hx⟩
   have := hS h⁻¹ (inv_mem hh) _ hx
   convert this using 1

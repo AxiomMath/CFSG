@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisSecondRadical
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -26,7 +29,7 @@ theorem conj_mem_pCore_map {N : Subgroup G} {g d : G} (hg : g ∈ N)
 
 theorem le_normalizer_pCore_map [Finite G] {N : Subgroup G} :
     N ≤ normalizer (((CFSG.pCore 2 N).map N.subtype : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_of_conj_le fun _ hd => conj_mem_pCore_map hg hd
+  fun _ hg => mem_normalizer_of_forall fun _ hd => conj_mem_pCore_map hg hd
 
 theorem mem_map_mk_iff {S H B : Subgroup G} [(B.subgroupOf S).Normal] (hBH : B ≤ H) (s : S) :
     (s : ↥S ⧸ B.subgroupOf S) ∈ (H.subgroupOf S).map (QuotientGroup.mk' (B.subgroupOf S)) ↔
@@ -57,16 +60,6 @@ section Heis
 
 variable {K : Type} [Field K]
 
-theorem unipU_inj' {a b c a' b' c' : K} (h : unipU K a b c = unipU K a' b' c') :
-    a = a' ∧ b = b' ∧ c = c' := by
-  have h' := congrArg
-    (fun g : Matrix.SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) h
-  simp only [coe_unipU] at h'
-  refine ⟨?_, ?_, ?_⟩
-  · simpa using congrFun (congrFun h' 0) 1
-  · simpa using congrFun (congrFun h' 1) 2
-  · simpa using congrFun (congrFun h' 0) 2
-
 theorem unipU_apply_zero_one (a b c : K) :
     ((unipU K a b c : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 1 = a := by
   simp [coe_unipU]
@@ -79,14 +72,6 @@ theorem unipU_apply_zero_two (a b c : K) :
     ((unipU K a b c : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 2 = c := by
   simp [coe_unipU]
 
-theorem unipU_mul_self [CharP K 2] (a b c : K) :
-    unipU K a b c * unipU K a b c = unipU K 0 0 (a * b) := by
-  rw [unipU_mul]
-  congr 1
-  · exact CharTwo.add_self_eq_zero a
-  · exact CharTwo.add_self_eq_zero b
-  · rw [CharTwo.add_self_eq_zero, zero_add]
-
 theorem exists_unipU_eq (g : unipAll K) :
     ∃ a b c, (g : Matrix.SpecialLinearGroup (Fin 3) K) = unipU K a b c := by
   obtain ⟨a, b, c, h⟩ := g.2
@@ -96,7 +81,7 @@ theorem card_unipAll' : Nat.card (unipAll K) = Nat.card K ^ 3 := by
   have hbij : Function.Bijective fun p : K × K × K =>
       (⟨unipU K p.1 p.2.1 p.2.2, _, _, _, rfl⟩ : unipAll K) := by
     refine ⟨fun p p' h => ?_, fun g => ?_⟩
-    · obtain ⟨h1, h2, h3⟩ := unipU_inj' (congrArg Subtype.val h)
+    · obtain ⟨h1, h2, h3⟩ := OddStandard.Seitz77.unipU_inj (congrArg Subtype.val h)
       exact Prod.ext h1 (Prod.ext h2 h3)
     · obtain ⟨a, b, c, h⟩ := exists_unipU_eq g
       exact ⟨(a, b, c), Subtype.ext h.symm⟩
@@ -126,7 +111,7 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
     · rintro rfl
       exact ⟨a, c, rfl⟩
     · rintro ⟨a', c', e⟩
-      exact (unipU_inj' e).2.1
+      exact (OddStandard.Seitz77.unipU_inj e).2.1
   have hE₂ : ∀ g, g ∈ E₂ ↔ ∃ b c, (θ g : Matrix.SpecialLinearGroup (Fin 3) K) = unipU K 0 b c := by
     intro g
     obtain ⟨a, b, c, hg⟩ := exists_unipU_eq (θ g)
@@ -135,14 +120,14 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
     · rintro rfl
       exact ⟨b, c, rfl⟩
     · rintro ⟨b', c', e⟩
-      exact (unipU_inj' e).1
+      exact (OddStandard.Seitz77.unipU_inj e).1
   have hsq : ∀ g : H, g ^ 2 = 1 → g ∈ E₁ ∨ g ∈ E₂ := by
     intro g hg
     obtain ⟨a, b, c, hθ⟩ := exists_unipU_eq (θ g)
     have h1 : unipU K 0 0 (a * b) = unipU K 0 0 0 := by
-      rw [← unipU_mul_self, ← hθ, ← hmul, ← pow_two, hg, map_one, unipU_zero]
+      rw [← ComponentClassification.RankTwoL3Even.unipU_mul_self, ← hθ, ← hmul, ← pow_two, hg, map_one, unipU_zero]
       rfl
-    rcases mul_eq_zero.mp (unipU_inj' h1).2.2 with ha | hb
+    rcases mul_eq_zero.mp (OddStandard.Seitz77.unipU_inj h1).2.2 with ha | hb
     · exact Or.inr ((hE₂ g).mpr ⟨b, c, by rw [hθ, ha]⟩)
     · exact Or.inl ((hE₁ g).mpr ⟨a, c, by rw [hθ, hb]⟩)
   have hEA : ∀ E : Subgroup H, (∀ g ∈ E, ∀ h ∈ E, g * h = h * g) → (∀ g ∈ E, g ^ 2 = 1) →
@@ -157,7 +142,7 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
       rw [hmul, hmul, ha, ha', unipU_mul, unipU_mul]
       congr 1 <;> ring
     · obtain ⟨a, c, ha⟩ := (hE₁ g).mp hg
-      rw [pow_two, hmul, ha, unipU_mul_self, mul_zero, map_one, unipU_zero]
+      rw [pow_two, hmul, ha, ComponentClassification.RankTwoL3Even.unipU_mul_self, mul_zero, map_one, unipU_zero]
       rfl
   have hEA₂ : IsElementaryAbelian 2 E₂ := by
     refine hEA E₂ (fun g hg h hh => hinj _ _ ?_) fun g hg => hinj _ _ ?_
@@ -166,7 +151,7 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
       rw [hmul, hmul, hb, hb', unipU_mul, unipU_mul]
       congr 1 <;> ring
     · obtain ⟨b, c, hb⟩ := (hE₂ g).mp hg
-      rw [pow_two, hmul, hb, unipU_mul_self, zero_mul, map_one, unipU_zero]
+      rw [pow_two, hmul, hb, ComponentClassification.RankTwoL3Even.unipU_mul_self, zero_mul, map_one, unipU_zero]
       rfl
   have hle : ∀ F : Subgroup H, IsElementaryAbelian 2 F → F ≤ E₁ ∨ F ≤ E₂ := fun F hF =>
     subgroup_le_of_subset_union fun f hf => hsq f (elemPow_eq_one_of_isElementaryAbelian f hf)
@@ -194,8 +179,8 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
       have e1 := congrArg (fun x : H => (θ x : Matrix.SpecialLinearGroup (Fin 3) K)) (hc g₂)
       have e2 := congrArg (fun x : H => (θ x : Matrix.SpecialLinearGroup (Fin 3) K)) (hc g₁)
       simp only [hmul, hθ, hθ₁, hθ₂, unipU_mul] at e1 e2
-      have ha := (unipU_inj' e1).2.2
-      have hb := (unipU_inj' e2).2.2
+      have ha := (OddStandard.Seitz77.unipU_inj e1).2.2
+      have hb := (OddStandard.Seitz77.unipU_inj e2).2.2
       refine ⟨c, ?_⟩
       rw [hθ]
       congr 1
@@ -226,7 +211,7 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
       refine ⟨c, ?_⟩
       rw [ha]
       rw [ha] at hb
-      rw [(unipU_inj' hb).1]
+      rw [(OddStandard.Seitz77.unipU_inj hb).1]
     · rintro ⟨c, hc⟩
       exact ⟨⟨0, c, hc⟩, ⟨0, c, hc⟩⟩
   · let f : K → center H := fun c => ⟨θ.symm ⟨unipU K 0 0 c, 0, 0, c, rfl⟩,
@@ -235,7 +220,7 @@ theorem heis_structure [CharP K 2] {H : Type*} [Group H] (θ : H ≃* unipAll K)
       refine ⟨fun c c' e => ?_, fun g => ?_⟩
       · have e' := congrArg (fun x : center H => (θ x : Matrix.SpecialLinearGroup (Fin 3) K)) e
         simp only [f, MulEquiv.apply_symm_apply] at e'
-        exact (unipU_inj' e').2.2
+        exact (OddStandard.Seitz77.unipU_inj e').2.2
       · obtain ⟨c, hc⟩ := (hcent g).mp g.2
         refine ⟨c, Subtype.ext ?_⟩
         apply hinj
@@ -263,11 +248,6 @@ theorem uElt_conj_aElt (a' b' c' d' : K) (v : Fin 2 → K) :
     uElt a' b' c' d' * aElt v 0 * (uElt a' b' c' d')⁻¹ = aElt ![v 0 + d' * v 1 + 0, v 1 + 0] 0 := by
   rw [aElt, aElt, uElt_conj_uElt]
   simp
-
-theorem eq_one_of_mul_self_eq_one {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (x + 1) * (x + 1) = 0 := by linear_combination h + (x + 1) * h2
-  linear_combination mul_self_eq_zero.mp h1 - h2
 
 end Model
 
@@ -346,7 +326,7 @@ theorem SAct.mul {g g' : G} {σ σ' τ : K ≃+* K} (h : SAct φ t g σ) (h' : S
     simp only [Pi.add_apply, map_add]
     congr 1
     have := RingHom.map_mulVec σ.toRingHom (M' : Matrix (Fin 2) (Fin 2) K) (fun j => σ' (v j)) i
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at this
     rw [this]
     congr 1
     ext j
@@ -548,7 +528,7 @@ theorem conj_mem_Q (hh : HeisHyp L K n φ TG t) {d q : G} (hd : d ∈ 𝐃₁) (
   exact mul_mem hq hc
 
 theorem D₁_le_N₂ [Finite G] (hh : HeisHyp L K n φ TG t) : 𝐃₁ ≤ 𝐍₂ := fun _ hd =>
-  (hh.normQ (mem_normalizer_of_conj_le fun _ hq => hh.conj_mem_Q hd hq)).2
+  (hh.normQ (mem_normalizer_of_forall fun _ hq => hh.conj_mem_Q hd hq)).2
 
 theorem hAct_of_mem_Q (hh : HeisHyp L K n φ TG t) {q : G} (hq : q ∈ 𝐐) :
     ∃ δ : K, HAct φ t q 0 0 δ := by
@@ -556,11 +536,11 @@ theorem hAct_of_mem_Q (hh : HeisHyp L K n φ TG t) {q : G} (hq : q ∈ 𝐐) :
   obtain ⟨a', ⟨a₁, b₁, c₁, d₁, rfl⟩, rfl⟩ := exists_eq_symm_of_mem_pull hp
   rw [hh.hyp.T_eq] at hc
   exact ⟨d₁, ((hAct_symm_uElt hh.sec.two a₁ b₁ c₁ d₁).mul
-    (hAct_of_mem_B hh.sec (mem_sup_left hc))).congr (by ring) (by ring) (by ring)⟩
+    (hAct_of_mem_B hh.sec (Subgroup.mem_sup_left hc))).congr (by ring) (by ring) (by ring)⟩
 
 theorem shear_mem (hh : HeisHyp L K n φ TG t) (δ : K) :
     ((φ.symm (uElt 0 0 0 δ) : L) : G) ∈ 𝐐 ∧ HAct φ t ((φ.symm (uElt 0 0 0 δ) : L) : G) 0 0 δ :=
-  ⟨mem_sup_left (symm_mem_pull.mpr (uElt_mem_antiUnipotent 0 0 0 δ)),
+  ⟨Subgroup.mem_sup_left (symm_mem_pull.mpr (uElt_mem_antiUnipotent 0 0 0 δ)),
     hAct_symm_uElt hh.sec.two 0 0 0 δ⟩
 
 theorem sq_mem_Q (hh : HeisHyp L K n φ TG t) {d : G} (hd : d ∈ 𝐃₁) : d * d ∈ 𝐐 := by
@@ -710,8 +690,8 @@ theorem hAct_of_mem_D₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {d :
   have h00 : m 0 0 * m 0 0 = 1 := by linear_combination s1 - s0 - m 0 1 * h10
   have h11 : m 1 1 * m 1 1 = 1 := by
     linear_combination s2 - (1 + m 1 1) * hv1 - (v₀ 0 + m 0 1) * h10
-  have h00' := eq_one_of_mul_self_eq_one h00
-  have h11' := eq_one_of_mul_self_eq_one h11
+  have h00' := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h00
+  have h11' := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h11
   refine ⟨v₀ 0, m 0 1, fun v => ?_⟩
   rw [hdg v]
   congr 2
@@ -744,7 +724,7 @@ theorem exists_mem_S_hAct [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) (x 
     ∃ s ∈ 𝐒, HAct φ t s x y d := by
   obtain ⟨e, he, hxy⟩ := exists_D_hAct hh.sec x y
   obtain ⟨hqQ, hq⟩ := hh.shear_mem d
-  exact ⟨_, mul_mem (mem_sup_right he) (mem_sup_left hqQ),
+  exact ⟨_, mul_mem (Subgroup.mem_sup_right he) (Subgroup.mem_sup_left hqQ),
     (hxy.mul hq).congr (by ring) (by ring) (by ring)⟩
 
 theorem mem_S_of_hAct [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {g : G} (hg : g ∈ 𝐍₂)
@@ -753,7 +733,7 @@ theorem mem_S_of_hAct [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {g : G}
   have hb := inv_mul_mem_B hh.sec hg (hh.S_le_N₂ hs) hx hsx
   have e : g = s * (s⁻¹ * g) := by group
   rw [e]
-  exact mul_mem hs (mem_sup_left (hh.hyp.B_le_Q Axis.two hb))
+  exact mul_mem hs (Subgroup.mem_sup_left (hh.hyp.B_le_Q Axis.two hb))
 
 theorem R_le_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) : 𝐐 ⊔ 𝐃₁ ≤ 𝐒 :=
   sup_le le_sup_left fun d hd => by
@@ -815,12 +795,12 @@ theorem mem_R_iff [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {s : G} (hs
       (hγ.mul hq).congr (by ring) (by ring)
         (by rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add])
     have hrR : e⁻¹ * ((φ.symm (uElt 0 0 0 (γ + d)) : L) : G) ∈ 𝐐 ⊔ 𝐃₁ :=
-      mul_mem (mem_sup_right (inv_mem he)) (mem_sup_left hqQ)
+      mul_mem (Subgroup.mem_sup_right (inv_mem he)) (Subgroup.mem_sup_left hqQ)
     have hb := inv_mul_mem_B hh.sec (hh.S_le_N₂ hs) (hh.S_le_N₂ (hh.R_le_S hrR)) hx hr
     have e' : s = (e⁻¹ * ((φ.symm (uElt 0 0 0 (γ + d)) : L) : G)) *
         ((e⁻¹ * ((φ.symm (uElt 0 0 0 (γ + d)) : L) : G))⁻¹ * s) := by group
     rw [e']
-    exact mul_mem hrR (mem_sup_left (hh.hyp.B_le_Q Axis.two hb))
+    exact mul_mem hrR (Subgroup.mem_sup_left (hh.hyp.B_le_Q Axis.two hb))
 
 theorem exists_heisHom [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     ∃ χ : 𝐒 →* unipAll K, (∀ (s : 𝐒) {x y d : K}, HAct φ t s x y d →
@@ -856,7 +836,7 @@ theorem exists_heisHom [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
       have e : unipU K (c s).2.2 (c s).1 (c s).2.1 = unipU K 0 0 0 := by
         rw [unipU_zero]
         exact congrArg Subtype.val h1
-      obtain ⟨hd, hx, hy⟩ := unipU_inj' e
+      obtain ⟨hd, hx, hy⟩ := OddStandard.Seitz77.unipU_inj e
       have := inv_mul_mem_B hh.sec (hh.S_le_N₂ s.2) (one_mem _) ((hc s).congr hx hy hd)
         (hAct_of_mem_B hh.sec (one_mem _))
       simpa using this
@@ -946,7 +926,7 @@ theorem main [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) (Q : Subgroup G)
     have hbij : Function.Bijective fun p : K × K =>
         (⟨_, hmem p.1 p.2⟩ : (χ.comp (inclusion hRS)).range) := by
       refine ⟨fun p p' h => ?_, fun g => ?_⟩
-      · obtain ⟨h1, -, h3⟩ := unipU_inj' (congrArg (fun z : (χ.comp (inclusion hRS)).range =>
+      · obtain ⟨h1, -, h3⟩ := OddStandard.Seitz77.unipU_inj (congrArg (fun z : (χ.comp (inclusion hRS)).range =>
           ((z : unipAll K) : Matrix.SpecialLinearGroup (Fin 3) K)) h)
         exact Prod.ext h3 h1
       · obtain ⟨z, r, rfl⟩ := g

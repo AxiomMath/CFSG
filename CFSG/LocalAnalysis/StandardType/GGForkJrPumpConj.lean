@@ -27,9 +27,9 @@ theorem ggRealization_conj {p : ℕ} (hp : p.Prime) {Bs : Subgroup G} {g : G}
       IsPComponent p ((Jr.map (MulAut.conj g).toMonoidHom).subgroupOf
         (Subgroup.centralizer (ggFixG Bs (ggConjAut Bs hg * r * (ggConjAut Bs hg)⁻¹) : Set G))) := by
   refine ⟨hr.conj' (ggConjAut Bs hg), mem_ggInduced_map_conj hg hind, ?_, ?_⟩
-  · rw [ggFixG_conj hg, centralizer_map_conj]
+  · rw [ggFixG_conj hg, centralizer_map_conj_eq]
     exact Subgroup.map_mono hJC
-  · rw [ggFixG_conj hg, centralizer_map_conj]
+  · rw [ggFixG_conj hg, centralizer_map_conj_eq]
     exact (CFSG.ComponentClassification.Burgoyne.isPComponent_subgroupOf_map_iff p hp
       (MulAut.conj g).injective).mp hpc
 

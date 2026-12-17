@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.SU3AutLineStabilizer
 public import CFSG.ClassicalGroups.UnitaryFlag.SU3TorusFixVec
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_isL2_le_of_isU3 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : I
       ∀ β : MulAut Y, (∀ a ∈ T, β a = a) → L.map β.toMonoidHom = L := by
   obtain ⟨-, K, _, _, hK, ⟨e0⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hY (by decide)
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 := by
-    have hmod : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+    have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
     have hnot : ¬ 3 ∣ 2 ^ n + 1 := by
       rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
       norm_num

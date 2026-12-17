@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,22 +16,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.S10
 
 universe u
-
-theorem mem_normalizer_of_commute {X : Type*} [Group X] {N : Subgroup X} {x : X}
-    (hx : ∀ y ∈ N, x * y = y * x) : x ∈ normalizer (N : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h := hx _ hy
-    have e : x * y * x⁻¹ = y := by
-      have h' : x * (x * y * x⁻¹) = x * y := by rw [h]; group
-      exact mul_left_cancel h'
-    rw [e] at hy
-    exact hy
 
 theorem two_pow_dvd_of_dvd_three_mul {j m : ℕ} (h : 2 ^ j ∣ 3 * 2 ^ m) : 2 ^ j ∣ 2 ^ m :=
   (Nat.Coprime.pow_left j (by norm_num : Nat.Coprime 2 3)).dvd_of_dvd_mul_left h
@@ -48,13 +35,13 @@ theorem Ebar_le_of_Rbar_eq (X : Hyp10 S g t) {Xb Yb : Subgroup S.O} (D : Dec108 
     have hle : E ⊔ Yb ≤ centralizer ({e} : Set S.O) := by
       refine sup_le (fun x hx => ?_) (fun x hx => ?_)
       · rw [mem_centralizer_singleton_iff]
-        exact (S4.Lbar_comm S haQ he.1 hx.1).symm
+        exact (Setting.Lbar_comm S haQ he.1 hx.1).symm
       · rw [mem_centralizer_singleton_iff]
         exact (D.dec.comm e he.2 x hx).symm
     exact mem_centralizer_singleton_iff.mp (hle hy)
   have hL'R : L' ≤ E ⊔ Yb := hR ▸ Lbar_mul_le_Rbar hτ
   have hL'N : L' ≤ normalizer (E : Set S.O) := fun x hx =>
-    mem_normalizer_of_commute fun e he => hc e he x (hL'R hx)
+    mem_normalizer_of_commutes fun e he => hc e he x (hL'R hx)
   have hYb : Nat.card Yb = 6 := by
     obtain ⟨e⟩ := D.dec.iso
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -65,8 +52,8 @@ theorem Ebar_le_of_Rbar_eq (X : Hyp10 S g t) {Xb Yb : Subgroup S.O} (D : Dec108 
     rw [← D.dec.inf]
     exact ⟨hx.1.2, hx.2⟩
   have hEY : Nat.card (E ⊔ Yb : Subgroup S.O) = 6 * Nat.card E := by
-    have h1 := card_sup_mul_card_inf (A := E) (N := Yb) fun x hx =>
-      mem_normalizer_of_commute fun y hy => D.dec.comm x hx.2 y hy
+    have h1 := card_sup_mul_card_inf_of_normalizes (H := E) (N := Yb) fun x hx =>
+      mem_normalizer_of_commutes fun y hy => D.dec.comm x hx.2 y hy
     rw [hinf, card_bot, mul_one, hYb] at h1
     rw [h1, mul_comm]
   have hpL' : IsPGroup 2 L' := isPGroup_Lbar S (conj_mem_QG' S h.2 haQ)

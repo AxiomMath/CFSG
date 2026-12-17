@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.LyOuter
 public import CFSG.Sporadic.Ly
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,17 +19,6 @@ theorem coverBound_alt11 : CoverBound (alternatingGroup (Fin 11)) 2 2 := by
   have h := CFSG.GH74.Generic.card_ker_dvd_hopfMultiplier hE q hq hker
   rwa [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup (by norm_num)] at h
 
-theorem card_alternatingGroup_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
-theorem exists_noncomm_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnp : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup G := { ‹Group G› with mul_comm := fun a b => h a b }
-  exact hnp IsSimpleGroup.prime_card
-
 theorem lyMult_two
     {J T : Type} [Group J] [Finite J] [Group T]
     (hT : Nonempty (T ≃* NativeSporadic.Ly)) (π : J →* T) (hπ : Function.Surjective π)
@@ -36,7 +26,7 @@ theorem lyMult_two
   obtain ⟨eT⟩ := hT
   have hcard : Nat.card T = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hfin : Finite T := Finite.of_surjective π hπ
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 (by rw [hcard]; norm_num)
   obtain ⟨hq, hc, ⟨e⟩⟩ := involution_centralizers_quasisimple ⟨eT⟩ t ht

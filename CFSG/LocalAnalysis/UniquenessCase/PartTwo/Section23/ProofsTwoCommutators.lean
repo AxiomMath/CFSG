@@ -12,6 +12,8 @@ public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.GroupTheory.GL52.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22b
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem uc22s2338_exists_b1 (D : Data G) {Ch : Choice2011 G} (c : Ctx23L D Ch)
     ∃ b1 : G, b1 ∈ c.B0 ∧ b1 ≠ 1 ∧
       b1 ∈ CFSG.Quasithin.opResidual 3 c.B0 := by
   have hn : 3 ≤ c.n := hn3 h1930 c
-  obtain ⟨p, hp, hpdvd, hpne3⟩ := uc22p20o_prime_sub_one_ne_three hn
+  obtain ⟨p, hp, hpdvd, hpne3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three hn
   have hpi : p ∈ piSet c.B0 := by
     rw [c.hpi]
     exact ⟨hp, hpdvd⟩
@@ -61,7 +63,7 @@ theorem uc22s2338_b1bar_centralizes_layer
       intro k hk
       have hmem : ⁅b1, k⁆ ∈ ⁅CFSG.Quasithin.opResidual 3 c'.B, K⁆ :=
         Subgroup.commutator_mem_commutator hb1res' hk
-      exact (uc22p21c_pCoreOf_le_of_subnormal hK.1) (h37K hmem)
+      exact (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hK.1) (h37K hmem)
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     obtain ⟨m, hmK, rfl⟩ := uc22p21c_mem_barImage.1 hy
@@ -71,7 +73,7 @@ theorem uc22s2338_b1bar_centralizes_layer
       exact D.M.mul_mem (D.M.mul_mem (D.M.mul_mem hbm m.2) (D.M.inv_mem hbm)) (D.M.inv_mem m.2)
     have hpcmem : ⁅b1, (m : G)⁆ ∈ CFSG.Open.pCoreOf 2 D.M := hcommP (m : G) hmK
     have hq : uc22p21cPi D.M ⟨⁅b1, (m : G)⁆, hxM⟩ = 1 :=
-      (QuotientGroup.eq_one_iff _).2 ((CFSG.mem_openPCoreOf_iff ⟨_, hxM⟩).1 hpcmem)
+      (QuotientGroup.eq_one_iff _).2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨_, hxM⟩).1 hpcmem)
     have hmap : uc22p21cPi D.M ⟨⁅b1, (m : G)⁆, hxM⟩ = ⁅bbar, uc22p21cPi D.M m⁆ := by
       rw [← map_commutatorElement (uc22p21cPi D.M) (⟨b1, hbm⟩ : ↥D.M) m]
       congr 1
@@ -115,7 +117,7 @@ theorem uc22s2338_barImage_closure_le_centralizer_layer
           (Subgroup.centralizer (CFSG.layer (Bar2 D.M) : Set (Bar2 D.M)))) :=
         barImage_mono hpre
     _ = Subgroup.centralizer (CFSG.layer (Bar2 D.M) : Set (Bar2 D.M)) :=
-        barImage_barPreimage D.M _
+        PartTwo.s13_barImage_barPreimage D.M _
 
 theorem le_pCoreOf_two_of_barImage_centralizes
     {M R : Subgroup G} (hRM : R ≤ M) (hR2 : IsPGroup 2 R)
@@ -135,10 +137,10 @@ theorem le_pCoreOf_two_of_barImage_centralizes
       exact Subgroup.le_centralizer_iff.mpr (sup_le
         (Subgroup.le_centralizer_iff.mp hF) (Subgroup.le_centralizer_iff.mp hE))
     exact h.trans
-      (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup (G := Bar2 M))
+      (Quasithin.G8.centralizer_generalizedFitting_le_fitting (H := Bar2 M))
   have hbot : barImage M R = ⊥ := le_bot_iff.mp
-    ((CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting hRbar2 hRbar_le_F).trans
-      (le_of_eq (uc22p20c_pCore_quotient_pCore (H := ↥M) (p := 2))))
+    ((Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hRbar2 hRbar_le_F).trans
+      (le_of_eq (ASVolI.a1b4_pCore_quotient_pCore_eq_bot (H := ↥M) (p := 2))))
   exact le_pCoreOf_of_barImage_eq_bot hRM hbot
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

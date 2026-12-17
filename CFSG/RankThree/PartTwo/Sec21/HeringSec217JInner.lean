@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofInsp
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res3ProofON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,14 +52,14 @@ theorem j217_le_card_inf_of_inner {G : Type} [Group G] [Finite G] {A J : Subgrou
       exact h1.symm.trans h3
     obtain ⟨y, hy3, hyA, hyx⟩ :=
       Item211Res3Proof.exists_lift_of_fixed hAe hAN (hexp _ ⟨b, rfl⟩) hfix
-    have hyA' : (y : G) ∈ A := Item211Res3Proof.mem_of_commute_of_maximal hAe hmax hy3 hyA
+    have hyA' : (y : G) ∈ A := Item233Res3Proof.mem_of_commute_of_max hAe hmax hy3 hyA
     have hyF : ((y : J) : lBar J) ∈
         (A.subgroupOf J).map (QuotientGroup.mk' (aschbacherSolvableCore 3 J)) :=
       ⟨y, Subgroup.mem_subgroupOf.mpr hyA', rfl⟩
     have hbz : β b ∈ Subgroup.zpowers ((y : J) : lBar J) := hyx ▸ Subgroup.mem_zpowers _
     exact Subgroup.zpowers_le.2 hyF hbz
   have hP3 : IsPGroup 3 (A.subgroupOf J) := hA3.comap_subtype
-  have hcardmap := Item211Res3Proof.card_map_of_injOn _ _
+  have hcardmap := card_subgroup_map_eq_of_injOn _ _
     (CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3)
   have hle := Subgroup.card_le_of_le hlift
   rw [hcardmap] at hle

@@ -3,6 +3,7 @@ module
 
 public import CFSG.Certificates.Kernel.GH74Tab.SearchSound
 public import Certificates.Data.Kernel.GH74Tab.E1
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

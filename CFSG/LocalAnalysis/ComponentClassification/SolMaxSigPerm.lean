@@ -99,21 +99,21 @@ theorem support_of_isPComponent_fixed_conj {m : ℕ} {τ : Perm (Fin m)} (hτ2 :
   exact hsupp ⟨ι ⟨x, hxF⟩, hxL⟩ ω hωQ
 
 theorem exists_double_transposition {m : ℕ} {τ : Perm (Fin m)} (hτ : τ * τ = 1)
-    (h4 : 4 ≤ τ.support.card) :
+    (h4 : 4 ≤ τ.supportFinset.card) :
     ∃ σ : Perm (Fin m), σ ∈ alternatingGroup (Fin m) ∧ σ * τ = τ * σ ∧ σ ≠ 1 ∧
-      σ * σ = 1 ∧ (∀ ω, τ ω = ω → σ ω = ω) ∧ σ.support.card = 4 := by
+      σ * σ = 1 ∧ (∀ ω, τ ω = ω → σ ω = ω) ∧ σ.supportFinset.card = 4 := by
   classical
   have hττ : ∀ x, τ (τ x) = x := fun x => by rw [← Perm.mul_apply, hτ, Perm.one_apply]
-  obtain ⟨a, ha⟩ : τ.support.Nonempty := Finset.card_pos.mp (by omega)
-  have ha' : τ a ≠ a := Perm.mem_support.mp ha
-  obtain ⟨b, hb⟩ : (τ.support \ {a, τ a}).Nonempty := by
+  obtain ⟨a, ha⟩ : τ.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+  have ha' : τ a ≠ a := Perm.mem_supportFinset_iff.mp ha
+  obtain ⟨b, hb⟩ : (τ.supportFinset \ {a, τ a}).Nonempty := by
     apply Finset.card_pos.mp
     have h1 : ({a, τ a} : Finset (Fin m)).card ≤ 2 := Finset.card_le_two
-    have h2 := Finset.le_card_sdiff ({a, τ a} : Finset (Fin m)) τ.support
+    have h2 := Finset.le_card_sdiff ({a, τ a} : Finset (Fin m)) τ.supportFinset
     omega
   rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
   obtain ⟨hbs, hba, hbτa⟩ := hb
-  have hb' : τ b ≠ b := Perm.mem_support.mp hbs
+  have hb' : τ b ≠ b := Perm.mem_supportFinset_iff.mp hbs
   have hτba : τ b ≠ a := fun h => hbτa (by rw [← h, hττ])
   have hτbτa : τ b ≠ τ a := fun h => hba (τ.injective h)
   set s₁ := swap a (τ a) with hs₁
@@ -155,7 +155,7 @@ theorem exists_double_transposition {m : ℕ} {τ : Perm (Fin m)} (hτ : τ * τ
     have hωτb : ω ≠ τ b := fun h => hb' (by rw [h, hττ] at hω; exact hω.symm)
     rw [Perm.mul_apply, hs₂, swap_apply_of_ne_of_ne hωb hωτb, hs₁,
       swap_apply_of_ne_of_ne hωa hωτa]
-  · rw [hdisj.card_support_mul, hs₁, hs₂, Perm.card_support_swap (Ne.symm ha'),
-      Perm.card_support_swap (Ne.symm hb')]
+  · rw [hdisj.card_supportFinset_mul, hs₁, hs₂, Perm.card_supportFinset_swap (Ne.symm ha'),
+      Perm.card_supportFinset_swap (Ne.symm hb')]
 
 end CFSG.ComponentClassification.SolMax

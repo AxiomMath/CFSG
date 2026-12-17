@@ -28,21 +28,6 @@ variable {G : Type} [Group G] [Finite G]
       ¬ rankThreeGamma 1 p (P : Subgroup G) ≤ M) →
     AlmostStrongEmbedding G ∧ TheoremE G
 
-private theorem one_le_pRank_of_isPGroup_of_ne_bot {q : ℕ} (hq : q.Prime) {Q : Subgroup G}
-    (hQ : IsPGroup q Q) (hne : Q ≠ ⊥) : 1 ≤ CFSG.Open.pRank q Q := by
-  have : Fact q.Prime := ⟨hq⟩
-  have hdvd : q ∣ Nat.card Q :=
-    hQ.card_eq_or_dvd.resolve_left fun h => hne (Subgroup.card_eq_one.mp h)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' q hdvd
-  have hx' : orderOf (x : G) = q := (Subgroup.orderOf_coe x).trans hx
-  unfold CFSG.Open.pRank
-  refine le_csSup (pRank_set_bddAbove q hq.one_lt Q)
-    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
-  · obtain ⟨i, rfl⟩ := hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
-      one_zpow]
-  · rw [Nat.card_zpowers, hx', pow_one]
-
 theorem eq_three_of_three_mem_sigmaA (hrank : evenRank G = 3) (h3 : 3 ∈ rankThreeSigmaA G)
     {p : ℕ} (hp : p ∈ rankThreeSigmaA G) : p = 3 := by
   classical
@@ -100,7 +85,7 @@ theorem le_of_two_le_pRank_of_gamma_one_le (hS : Setting G) (hD2 : TheoremD2 G)
   have hΓ₃ := gamma_one_le_of_isPGroup hS hp hM hΓ P₃.isPGroup
     (sylow_le_of_isCoreMaxLocal hS h3 hM₃).1
   exact ⟨fun Q hQP hQne _ => (gamma_normalizer_le 1 3 (P₃ : Subgroup G) Q hQP
-    (one_le_pRank_of_isPGroup_of_ne_bot Nat.prime_three (P₃.isPGroup.to_le hQP) hQne)).trans
+    (SmallRankE3.n4_one_le_pRank_of_ne_bot Nat.prime_three (P₃.isPGroup.to_le hQP) hQne)).trans
       hΓ₃, fun _ => hΓ₃⟩
 
 theorem almostStrongEmbedding_and_theoremE_of_strongEmbedding (hS : Setting G)

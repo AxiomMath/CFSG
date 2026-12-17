@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResConjWire
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedFaith
 public import CFSG.LocalAnalysis.StandardType.GGFixedRealizedConfig
 public import CFSG.Monster.B.Geometry.InitialIsometryParabolic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 

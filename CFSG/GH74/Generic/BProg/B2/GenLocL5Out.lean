@@ -9,6 +9,8 @@ import CFSG.GH74.Generic.BProg.B2.GenLocDiagU
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,23 +18,15 @@ namespace CFSG.GH74.Generic.BProg.B2.GenLocL5Out
 
 open CFSG CFSG.GH74 CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup CFSG.LocalAnalysis.ComponentInitial
 
-theorem stated_PSL {J : Type} [Group J] {n p f : ℕ} (h : LieModel J .PSL n p f) :
-    StatedClassicalModel J .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem stated_PSU {J : Type} [Group J] {n p f : ℕ} (h : LieModel J .PSU n p f) :
-    StatedClassicalModel J .PSU n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem out16_of_puL5 {J : Type} [Group J] (hJ : PuL5 J) : GenLocL5Gen.Out16 J := by
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := hJ
-  · exact GenLocL5Lin.out16_of_stated hp2 (stated_PSL hm)
-  · exact GenLocL5Uni.out16_of_stated hp2 (stated_PSU hm)
+  · exact GenLocL5Lin.out16_of_stated hp2 (T4.T4OutCore.stated_PSL hm)
+  · exact GenLocL5Uni.out16_of_stated hp2 (T4.T4OutCore.stated_PSU hm)
 
 theorem isSimpleGroup_of_puL5 {J : Type} [Group J] (hJ : PuL5 J) : IsSimpleGroup J := by
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := hJ
-  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity J 5 p f (stated_PSL hm)).2
-  · exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity J 5 p f (stated_PSU hm)).2
+  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity J 5 p f (T4.T4OutCore.stated_PSL hm)).2
+  · exact (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity J 5 p f (T4.T4OutCore.stated_PSU hm)).2
 
 theorem conj_injective_of_simple_perfect {J : Type} [Group J] (hs : IsSimpleGroup J)
     (hp : Group.IsPerfect J) : Function.Injective (MulAut.conj : J →* MulAut J) := by
@@ -46,7 +40,7 @@ theorem conj_injective_of_simple_perfect {J : Type} [Group J] (hs : IsSimpleGrou
       have hcomm : IsMulCommutative J :=
         ⟨⟨fun a b => (Subgroup.mem_center_iff.1 (ht ▸ Subgroup.mem_top a) b).symm⟩⟩
       exact Group.IsPerfect.not_isMulCommutative J hcomm
-  exact GenLocBasic.conj_injective_of_center_trivial hZ
+  exact conj_injective_of_center_trivial hZ
 
 @[expose] def GenInner (J : Type) [Group J] : Prop :=
   ∀ (A : Type) [Group A] [Finite A] (α : A →* MulAut J), IsRank23 A →
@@ -63,7 +57,7 @@ theorem GenInner.of_mulEquiv {J J' : Type} [Group J] [Group J'] (e : J ≃* J') 
     rintro _ ⟨a, rfl⟩
     have h1 : α' a ∈ (MulAut.conj : J' →* MulAut J').range := hin ⟨a, rfl⟩
     have h2 := Subgroup.mem_map_of_mem (MulAut.congr e.symm).toMonoidHom h1
-    rwa [GenLocBasic.map_congr_inn e.symm] at h2
+    rwa [map_congr_inn e.symm] at h2
   rw [GenLocBasic.gammaAct_map_equiv e α α' hc, h A α hA hin',
     Subgroup.map_top_of_surjective _ e.surjective]
 
@@ -85,7 +79,7 @@ theorem genInner_projectiveSL {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : 
 theorem genInner_statedSU {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (p ^ f) ^ 2) : GenInner (StatedProj (StatedSU 5 (p ^ f) K)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hnq : ((5 : ℕ), p ^ f) ≠ (3, 2) := fun h => by simp at h
   have hs := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K p f hK 5 (by norm_num) hnq
   have hP : Group.IsPerfect (StatedSU 5 (p ^ f) K) := by
@@ -102,12 +96,12 @@ theorem genInner_statedSU {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Pr
 
 theorem genInner_of_puL5 {J : Type} [Group J] (hJ : PuL5 J) : GenInner J := by
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := hJ
-  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := stated_PSL hm
+  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hm
     let ψ : J ≃* LinearFlag.projectiveSL 5 F :=
       e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))
     exact GenInner.of_mulEquiv ψ.symm (genInner_projectiveSL hprime hp2 hF)
-  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := stated_PSU hm
+  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := T4.T4OutCore.stated_PSU hm
     exact GenInner.of_mulEquiv e.symm (genInner_statedSU hprime hp2 hK)
 
 end CFSG.GH74.Generic.BProg.B2.GenLocL5Out

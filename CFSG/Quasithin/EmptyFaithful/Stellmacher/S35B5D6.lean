@@ -27,7 +27,7 @@ theorem trivAct_of_condD (hC : Ch.Ctx H M S) (hD : CondD H M) {γ l β : Geo H M
     (hγ : vtype γ = false) (hl : l ∈ nbrs γ) (hlβ : l ∈ nbrs β) (hβγ : β ≠ γ) :
     ∀ q ∈ Qv γ, ∀ y ∈ Vn β, q * y * q⁻¹ * y⁻¹ ∈ Vn γ := by
   have hS := hC.sit
-  have hl3 : vtype l = true := vtype_nbr_S5 hγ hl
+  have hl3 : vtype l = true := S34.cii_vtype_true hγ hl
   obtain ⟨β'', h3, h31, h32, -⟩ :=
     nbrs_S3_third hS hl3 (mem_nbrs_symm.mp hl) (mem_nbrs_symm.mp hlβ) hβγ.symm
   have hD' := hD γ l β β'' hγ hl hlβ (mem_nbrs_symm.mpr h3) hβγ h31 h32
@@ -40,8 +40,8 @@ theorem condD_false (hC : Ch.Ctx H M S) (hclaimR : ClaimR H M) (hb : bMin H M = 
   obtain ⟨hm, hγm, d1, d2⟩ := hback
   have hback : Back H M β α' m γ := ⟨hm, hγm, d1, d2⟩
   have d0 := hp.dist_eq
-  have hvm : vtype m = true := vtype_nbr_S5 hp.vδ' hm
-  have hvγ : vtype γ = false := vtype_nbr_S3 hvm hγm
+  have hvm : vtype m = true := S34.cii_vtype_true hp.vδ' hm
+  have hvγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hvm hγm
   have hdβγ : dist γ β = 2 := by
     rw [CosetGeom.dist_comm]; omega
   have hαγ : α' ≠ γ := by

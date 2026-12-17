@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U5Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,29 +96,6 @@ theorem commute_lifts (π : X →* Q) (hker : π.ker ≤ Subgroup.center X) {x t
   · rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hu₂
     exact hu₂
 
-theorem sq_eq_one_of_card_le_two [Finite X] {K : Subgroup X} (hK : Nat.card K ≤ 2) {k : X}
-    (hk : k ∈ K) : k ^ 2 = 1 := by
-  have hd : orderOf k ∣ Nat.card K := by
-    rw [← Subgroup.orderOf_mk k hk]
-    exact orderOf_dvd_natCard _
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have h2 : orderOf k ∣ 2 := by
-    interval_cases h : Nat.card K
-    · exact hd.trans (one_dvd 2)
-    · exact hd
-  exact orderOf_dvd_iff_pow_eq_one.mp h2
-
-theorem eq_of_card_le_two [Finite X] {K : Subgroup X} (hK : Nat.card K ≤ 2) {k k' : X}
-    (hk : k ∈ K) (hk' : k' ∈ K) (h1 : k ≠ 1) (h1' : k' ≠ 1) : k = k' := by
-  by_contra hne
-  let f : Fin 3 → K := ![1, ⟨k, hk⟩, ⟨k', hk'⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [f, Subtype.ext_iff, eq_comm]
-  have := Nat.card_le_card_of_injective f hf
-  simp at this
-  omega
-
 theorem lift_four_group [Finite X] (π : X →* Q) (hker : π.ker ≤ Subgroup.center X)
     (hcard : Nat.card π.ker ≤ 2) {v₁ v₂ s : X} (hv : π v₁ ^ 2 = 1)
     (hs₁ : π s * π v₁ * (π s)⁻¹ = π v₂) (hs₂ : π s * π v₂ * (π s)⁻¹ = π v₁ * π v₂) :
@@ -125,14 +103,14 @@ theorem lift_four_group [Finite X] (π : X →* Q) (hker : π.ker ≤ Subgroup.c
   have hε : v₁ ^ 2 ∈ π.ker := by rw [MonoidHom.mem_ker, map_pow, hv]
   set ε := v₁ ^ 2 with hεdef
   have hεc : ∀ g : X, g * ε = ε * g := fun g => Subgroup.mem_center_iff.mp (hker hε) g
-  have hε2 : ε ^ 2 = 1 := sq_eq_one_of_card_le_two hcard hε
+  have hε2 : ε ^ 2 = 1 := s16h_H5E8_sq_eq_one_of_mem_of_card_le_two hcard hε
   have hsq : ∀ {a b : X}, π s * π a * (π s)⁻¹ = π b → a ^ 2 = ε → b ^ 2 = ε := by
     intro a b hab ha
     set k := (s * a * s⁻¹)⁻¹ * b with hk
     have hkK : k ∈ π.ker := by
       rw [MonoidHom.mem_ker, hk, map_mul, map_inv, map_mul, map_mul, map_inv, hab, inv_mul_cancel]
     have hkc : Commute (s * a * s⁻¹) k := (Subgroup.mem_center_iff.mp (hker hkK) _)
-    have hk2 : k ^ 2 = 1 := sq_eq_one_of_card_le_two hcard hkK
+    have hk2 : k ^ 2 = 1 := s16h_H5E8_sq_eq_one_of_mem_of_card_le_two hcard hkK
     have hb : b = s * a * s⁻¹ * k := by rw [hk]; group
     rw [hb, hkc.mul_pow, hk2, mul_one, conj_pow, ha, hεc, mul_inv_cancel_right]
   have hv₂ : v₂ ^ 2 = ε := hsq hs₁ rfl
@@ -177,7 +155,7 @@ theorem exists_elemAbelian_eight_of_lifts [Finite X] (π : X →* Q)
   have hcen : ∀ {k : X}, k ∈ π.ker → ∀ g : X, g * k = k * g :=
     fun hk g => Subgroup.mem_center_iff.mp (hker hk) g
   have hsq : ∀ {k : X}, k ∈ π.ker → k * k = 1 := fun hk => by
-    rw [← sq]; exact sq_eq_one_of_card_le_two hcard hk
+    rw [← sq]; exact s16h_H5E8_sq_eq_one_of_mem_of_card_le_two hcard hk
   have hne : ∀ {a b : X}, π a ≠ π b → a ≠ b := fun h hab => h (by rw [hab])
   have hne1 : ∀ {a : X}, π a ≠ 1 → a ≠ 1 := fun h ha => h (by rw [ha, map_one])
   have hπk : ∀ {k : X}, k ∈ π.ker → π k = 1 := fun hk => (MonoidHom.mem_ker).mp hk

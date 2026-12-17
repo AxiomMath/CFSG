@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,11 +10,8 @@ namespace CFSG.Timmesfeld
 
 variable {G : Type*} [Group G]
 
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (show g * x = g * x * g⁻¹ * g by group)).symm
-
 theorem orderOf_mul_comm_eq (x y : G) : orderOf (y * x) = orderOf (x * y) := by
-  rw [← orderOf_conj_eq x⁻¹ (x * y)]
+  rw [← Monster.GMS.orderOf_conj_aux x⁻¹ (x * y)]
   congr 1
   group
 
@@ -39,7 +38,7 @@ theorem orderOf_mul_ne_four_of_odd (hD : IsRootInvolutionSet D) {a b x : G} (ha 
     rw [hbinv, show a * (b * x * b) = a * b * x * b by group, hab.eq]
     group
   have h2 : orderOf (a * (b * x * b)) = orderOf (a * x) := by
-    rw [h1, orderOf_conj_eq]
+    rw [h1, Monster.GMS.orderOf_conj_aux]
   rw [hconj, ← mul_assoc] at h2
   have hcomm : Commute (a * x) f := haf.mul_left hxf
   rw [orderOf_mul_eq_two_mul_of_odd hcomm hodd (hD.orderOf_eq_two hfD)] at h2
@@ -59,11 +58,11 @@ theorem orderOf_mul_eq_four_iff_of_mem_rootSet (hD : IsRootInvolutionSet D) {a b
     rcases hD.orderOf_mul hv.1 hx with h | h | h
     · exfalso
       have hvx : Commute v x :=
-        (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hv.1) (hD.mul_self_eq_one hx)).2
+        (commute_iff_sq_eq_one (hD.mul_self_eq_one hv.1) (hD.mul_self_eq_one hx)).2
           (by rw [← h, pow_orderOf_eq_one])
       have hux : Commute u x := (hv.2 x hx).1 hvx
       have h2 := orderOf_dvd_of_pow_eq_one
-        ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hx)).1 hux)
+        ((commute_iff_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hx)).1 hux)
       rw [h4] at h2
       norm_num at h2
     · exact h
@@ -79,7 +78,7 @@ theorem odd_orderOf_mul_iff_of_mem_rootSet (hD : IsRootInvolutionSet D) {a b x :
     rcases hD.orderOf_mul hv.1 hx with h | h | h
     · exfalso
       exact hux ((hv.2 x hx).1
-        ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hv.1) (hD.mul_self_eq_one hx)).2
+        ((commute_iff_sq_eq_one (hD.mul_self_eq_one hv.1) (hD.mul_self_eq_one hx)).2
           (by rw [← h, pow_orderOf_eq_one])))
     · rw [orderOf_mul_eq_four_iff_of_mem_rootSet hD hu hv hx] at h
       rw [h] at hodd
@@ -92,7 +91,7 @@ theorem commute_or_orderOf_mul_eq_four_or_odd (hD : IsRootInvolutionSet D) {d e 
     (hd : d ∈ D) (he : e ∈ D) :
     Commute d e ∨ orderOf (d * e) = 4 ∨ (Odd (orderOf (d * e)) ∧ ¬ Commute d e) := by
   rcases hD.orderOf_mul hd he with h | h | h
-  · exact Or.inl ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).2
+  · exact Or.inl ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).2
       (by rw [← h, pow_orderOf_eq_one]))
   · exact Or.inr (Or.inl h)
   · by_cases hc : Commute d e
@@ -132,21 +131,6 @@ theorem rootSet_subset_rootGroup (D : Set G) (d : G) : rootSet D d ⊆ rootGroup
 theorem pairwise_commute_rootSet {d : G} (hd : d ∈ D) : (rootSet D d).Pairwise Commute :=
   fun _ ha _ hb _ => commute_of_mem_rootSet hd ha hb
 
-theorem commute_of_mem_closure {S S' : Set G} (h : ∀ s ∈ S, ∀ s' ∈ S', Commute s s') {g g' : G}
-    (hg : g ∈ Subgroup.closure S) (hg' : g' ∈ Subgroup.closure S') : Commute g g' := by
-  have h1 : ∀ s ∈ S, Commute s g' := by
-    intro s hs
-    induction hg' using Subgroup.closure_induction with
-    | mem x hx => exact h s hs x hx
-    | one => exact Commute.one_right s
-    | mul x y _ _ ihx ihy => exact ihx.mul_right ihy
-    | inv x _ ih => exact ih.inv_right
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact h1 x hx
-  | one => exact Commute.one_left g'
-  | mul x y _ _ ihx ihy => exact ihx.mul_left ihy
-  | inv x _ ih => exact ih.inv_left
-
 theorem mul_self_eq_one_of_mem_closure {S : Set G} (hS : S.Pairwise Commute)
     (h2 : ∀ s ∈ S, s * s = 1) {g : G} (hg : g ∈ Subgroup.closure S) : g * g = 1 := by
   have hc : ∀ s ∈ S, ∀ s' ∈ S, Commute s s' := fun s hs s' hs' => by
@@ -158,7 +142,7 @@ theorem mul_self_eq_one_of_mem_closure {S : Set G} (hS : S.Pairwise Commute)
   | one => exact mul_one 1
   | mul x y hx hy ihx ihy =>
     rw [show x * y * (x * y) = x * x * (y * y) by
-      rw [mul_assoc x y, ← mul_assoc y x, ← (commute_of_mem_closure hc hx hy).eq]; group,
+      rw [mul_assoc x y, ← mul_assoc y x, ← (ComponentClassification.CatLeafProof.commute_of_mem_closure hc hx hy).eq]; group,
       ihx, ihy, mul_one]
   | inv x hx ih => rw [← mul_inv_rev, ih, inv_one]
 
@@ -172,7 +156,7 @@ theorem isPGroup_closure_of_pairwise {S : Set G} (hS : S.Pairwise Commute)
 
 theorem commute_of_mem_rootGroup {d g g' : G} (hd : d ∈ D) (hg : g ∈ rootGroup D d)
     (hg' : g' ∈ rootGroup D d) : Commute g g' :=
-  commute_of_mem_closure (fun _ ha _ hb => commute_of_mem_rootSet hd ha hb) hg hg'
+  ComponentClassification.CatLeafProof.commute_of_mem_closure (fun _ ha _ hb => commute_of_mem_rootSet hd ha hb) hg hg'
 
 theorem mul_self_eq_one_of_mem_rootGroup (hD : IsRootInvolutionSet D) {d g : G} (hd : d ∈ D)
     (hg : g ∈ rootGroup D d) : g * g = 1 :=
@@ -185,7 +169,7 @@ theorem isPGroup_rootGroup (hD : IsRootInvolutionSet D) {d : G} (hd : d ∈ D) :
 
 theorem commute_of_mem_rootGroup_of_commute' {d d' g g' : G} (hd' : d' ∈ D)
     (hg : g ∈ rootGroup D d) (hg' : g' ∈ rootGroup D d') (hdd' : Commute d d') : Commute g g' :=
-  commute_of_mem_closure (fun _ ht _ ht' => commute_of_mem_rootSet_of_commute hd' ht ht' hdd')
+  ComponentClassification.CatLeafProof.commute_of_mem_closure (fun _ ht _ ht' => commute_of_mem_rootSet_of_commute hd' ht ht' hdd')
     hg hg'
 
 theorem commute_of_mem_rootGroup_of_commute {d g f : G} (hg : g ∈ rootGroup D d) (hf : f ∈ D)

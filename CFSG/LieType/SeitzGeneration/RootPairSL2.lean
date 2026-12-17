@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,13 +76,6 @@ theorem u2_pow_ringChar (a : F) : u2 a ^ ringChar F = 1 := by
 
 theorem l2_pow_ringChar (a : F) : l2 a ^ ringChar F = 1 := by
   rw [l2_pow, CharP.cast_eq_zero (R := F) (ringChar F), zero_mul, l2_zero]
-
-theorem center_offDiag {g : SpecialLinearGroup (Fin 2) F}
-    (hg : g ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 := by
-  obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  rw [← hr]
-  simp [Matrix.scalar_apply]
 
 theorem mkPSL_eq_one_iff (g : SpecialLinearGroup (Fin 2) F) :
     mkPSL F g = 1 ↔ g ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
@@ -160,39 +154,6 @@ theorem mem_of_pow_eq_one_of_coprime_sup {G : Type*} [Group G] {N C : Subgroup G
     exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hℓ) h2
   rw [orderOf_eq_one_iff.mp hord, mul_one]
   exact hn
-
-private theorem commutatorElement_mul_left' {G : Type*} [Group G] {a z : G}
-    (hz : z ∈ Subgroup.center G) (b : G) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b = b * z := (Subgroup.mem_center_iff.mp hz b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutatorElement_mul_right' {G : Type*} [Group G] (a : G) {b z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ = a⁻¹ * z := (Subgroup.mem_center_iff.mp hz a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hza]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem eq_top_of_central_kernel_perfect {G M : Type*} [Group G] [Group M] [Group.IsPerfect G]
-    (φ : G →* M) (hker : φ.ker ≤ Subgroup.center G) {R : Subgroup G}
-    (hR : φ.range ≤ R.map φ) : R = ⊤ := by
-  have key : ∀ g : G, ∃ r ∈ R, ∃ z ∈ Subgroup.center G, g = r * z := by
-    intro g
-    obtain ⟨r, hr, hrg⟩ := Subgroup.mem_map.mp (hR (MonoidHom.mem_range.mpr ⟨g, rfl⟩))
-    refine ⟨r, hr, r⁻¹ * g, hker ?_, (mul_inv_cancel_left r g).symm⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hrg, inv_mul_cancel]
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G), commutator_def,
-    Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  obtain ⟨r₁, hr₁, z₁, hz₁, rfl⟩ := key g₁
-  obtain ⟨r₂, hr₂, z₂, hz₂, rfl⟩ := key g₂
-  rw [commutatorElement_mul_left' hz₁, commutatorElement_mul_right' r₁ hz₂,
-    commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hr₁ hr₂) (inv_mem hr₁)) (inv_mem hr₂)
 
 theorem alt4_pow : ∀ g : alternatingGroup (Fin 4),
     g ^ 1 = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 5 = 1 := by decide +kernel
@@ -626,7 +587,7 @@ theorem sl2_eq_top_of_root_pair {F : Type} [Field F] [Finite F] {k : Subfield F}
     have hHtop : H = ⊤ := Subgroup.eq_top_of_card_eq H hcardH
     have : Group.IsPerfect (SpecialLinearGroup (Fin 2) F) :=
       CFSG.LinearGroups.special_linear_dimension_two_perfect hFcard4
-    refine eq_top_of_central_kernel_perfect (mkPSL F) ?_ ?_
+    refine Universal.Spin.eq_top_of_range_le_map (mkPSL F) ?_ ?_
     · rw [mkPSL, QuotientGroup.ker_mk']
     · intro g _
       change g ∈ H

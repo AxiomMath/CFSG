@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,15 +74,12 @@ theorem vecWt_le (x : Fin n → ZMod 2) : vecWt x ≤ n := by
 theorem zmod_two_eq_zero_iff_ne_one (a : ZMod 2) : a = 0 ↔ a ≠ 1 := by
   revert a; decide
 
-theorem zmod_two_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
 theorem vecWt_add_allOnes (x : Fin n → ZMod 2) : vecWt (x + allOnes n) = n - vecWt x := by
   classical
   have hpt : ∀ i, (x + allOnes n) i = 1 ↔ ¬ x i = 1 := by
     intro i
     show x i + 1 = 1 ↔ ¬ x i = 1
-    rcases zmod_two_cases' (x i) with h | h <;> rw [h] <;> decide
+    rcases zmod2_cases (x i) with h | h <;> rw [h] <;> decide
   have h1 : (Finset.univ.filter fun i => (x + allOnes n) i = 1) =
       Finset.univ.filter fun i => ¬ x i = 1 :=
     Finset.filter_congr fun i _ => hpt i
@@ -101,7 +99,7 @@ theorem mem_zmultiples_allOnes_iff (z : Fin n → ZMod 2) :
       funext i
       simp [allOnes]
     rw [hk]
-    rcases zmod_two_cases' (k : ZMod 2) with h | h
+    rcases zmod2_cases (k : ZMod 2) with h | h
     · left
       rw [h]
       rfl

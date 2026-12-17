@@ -17,12 +17,6 @@ section TwoCoverLemmas
 
 variable {H : Type} [Group H] {n : ℕ} {π : H →* alternatingGroup (Fin n)}
 
-theorem twoCover_sq_eq_one_of_mem_ker (hπ : TwoCover π) {k : H} (hk : k ∈ π.ker) : k ^ 2 = 1 := by
-  obtain ⟨zz, -, -, hzz2, hzzk⟩ := hπ.exists_z
-  rcases hzzk k hk with rfl | rfl
-  · exact one_pow 2
-  · exact hzz2
-
 theorem twoCover_eq_of_odd_pow (hπ : TwoCover π) {u v : H} (huv : π u = π v) {m : ℕ}
     (hm : Odd m) (hu : u ^ m = 1) (hv : v ^ m = 1) : u = v := by
   obtain ⟨zz, hzc, hz1, hz2, hzk⟩ := hπ.exists_z
@@ -44,7 +38,7 @@ theorem twoCover_exists_pow_eq_one (hπ : TwoCover π) (γ : alternatingGroup (F
   obtain ⟨g, rfl⟩ := hπ.surj γ
   have key : ∀ m : ℕ, Odd m → g ^ m ∈ π.ker → (g ^ (m + 1)) ^ m = 1 := by
     intro m hm hker
-    have hsq := twoCover_sq_eq_one_of_mem_ker hπ hker
+    have hsq := TwoCover.sq_eq_one_of_mem_ker' hπ hker
     obtain ⟨j, hj⟩ := hm
     have e : (g ^ (m + 1)) ^ m = (g ^ m) ^ (m + 1) := by rw [← pow_mul, ← pow_mul, mul_comm]
     rw [e, show m + 1 = 2 * (j + 1) by omega, pow_mul, hsq, one_pow]
@@ -112,7 +106,7 @@ theorem Act.exists_lift_odd (A : Act h n) (γ : alternatingGroup (Fin n)) (hγ :
       exact ⟨y.2, hy⟩
     · rintro ⟨hg, hmem⟩
       exact ⟨⟨g, hg⟩, hmem, rfl⟩
-  have hMK : ∀ g ∈ M, g ∈ K := fun g hg => TwoThin.pPrimeCoreOf_le K (hM ▸ hg)
+  have hMK : ∀ g ∈ M, g ∈ K := fun g hg => Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K (hM ▸ hg)
   have hMV : M ≤ V := by
     intro g hg
     refine (hVmem g).2 ⟨hMK g hg, ?_⟩
@@ -122,7 +116,7 @@ theorem Act.exists_lift_odd (A : Act h n) (γ : alternatingGroup (Fin n)) (hγ :
     (le_normalizer hg)
   have hMn : (M.subgroupOf V).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMV).2 (hVK.trans hKM)
-  have hModd : Odd (Nat.card M) := hM ▸ TwoThin.card_pPrimeCoreOf_odd K
+  have hModd : Odd (Nat.card M) := hM ▸ Stage2.Signalizer.L52Two.odd_card_O K
   have hRM : zpowers t ≤ normalizer (M : Set G) :=
     Subgroup.zpowers_le.2 (hM ▸ TwoThin.mem_normalizer_pPrimeCoreOf htN)
   have hRp : IsPGroup 2 (zpowers t) := by
@@ -179,7 +173,7 @@ theorem Act.exists_lift_odd (A : Act h n) (γ : alternatingGroup (Fin n)) (hγ :
   have hdvd : orderOf (⟨c, hcK⟩ : ↥K) ∣ orderOf γ * Nat.card (pPrimeCore 2 ↥K) :=
     orderOf_dvd_of_pow_eq_one (by rw [pow_mul]; exact hN)
   rw [Subgroup.orderOf_coe]
-  exact (hγ.mul odd_card_pPrimeCore).of_dvd_nat hdvd
+  exact (hγ.mul ComponentClassification.Burgoyne.C.odd_card_pPrimeCore).of_dvd_nat hdvd
 
 theorem Act.exists_lift_pElement (A : Act h n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (γ : alternatingGroup (Fin n)) (hγ : orderOf γ = p)

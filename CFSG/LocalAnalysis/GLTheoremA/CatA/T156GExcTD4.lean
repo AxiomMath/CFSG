@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTriD4
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +46,7 @@ theorem fixSub_td4 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hfp : f ^ p = 1 := hord ▸ pow_orderOf_eq_one f
   have hβp : MulAut.congr e f ^ p = 1 := by rw [← map_pow, hfp, map_one]
   have hβout : MulAut.congr e f ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hF f hf hord ((FQ.congr_mem_range_conj e f).1 hin)
+    fun hin => hF f hf hord ((congr_mem_range_conj_iff e f).1 hin)
   obtain ⟨f₀, k₀, hk₀F, hk₀fin, σ₀, hf0, hk₀card, hσ₀, hp3', ⟨eα⟩⟩ :=
     trialityD4_outer_fixed_equiv Nat.prime_two hn hp hp5 K' hcard' σ hσ (MulAut.congr e f) hβp hβout
   have hf1 : 1 ≤ f₀ := by
@@ -100,7 +103,7 @@ theorem geomBody_td4 (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) {n : ℕ} (h
   obtain ⟨hs₀, hna₀⟩ := Y10GField.triD4_model_simple hchev₀
   have := hS
   have := hs₀
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hfix : FP.fixSub f = ggFixSub f := Subgroup.ext fun _ => Iff.rfl
   obtain ⟨θ₀, hθ₀⟩ := ggFixGeom_of_inn hna₀ hZ
     (fun φ hφ => by

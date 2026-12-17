@@ -10,10 +10,6 @@ open CFSG.Assembly.LowTwoRank Matrix
 
 variable {F : Type} [Field F]
 
-theorem mem_statedSL {A : GL (Fin 3) F} :
-    A ∈ StatedSL 3 F ↔ (A : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 @[expose] def lineStab (F : Type) [Field F] : Subgroup (GL (Fin 3) F) where
   carrier := {g | (g : Matrix (Fin 3) (Fin 3) F) 1 0 = 0 ∧ (g : Matrix (Fin 3) (Fin 3) F) 2 0 = 0}
   mul_mem' := by
@@ -63,9 +59,9 @@ theorem coe_u1 : ((u1 F : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = mU1 F := r
 
 theorem coe_u2 : ((u2 F : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = mU2 F := rfl
 
-theorem u1_mem_statedSL : u1 F ∈ StatedSL 3 F := mem_statedSL.mpr (by rw [coe_u1, det_mU1])
+theorem u1_mem_statedSL : u1 F ∈ StatedSL 3 F := H.SL3Pair.mem_statedSL_iff.mpr (by rw [coe_u1, det_mU1])
 
-theorem u2_mem_statedSL : u2 F ∈ StatedSL 3 F := mem_statedSL.mpr (by rw [coe_u2, det_mU2])
+theorem u2_mem_statedSL : u2 F ∈ StatedSL 3 F := H.SL3Pair.mem_statedSL_iff.mpr (by rw [coe_u2, det_mU2])
 
 theorem mem_lineStab_of_conj {A : GL (Fin 3) F} (h1 : A⁻¹ * u1 F * A ∈ lineStab F)
     (h2 : A⁻¹ * u2 F * A ∈ lineStab F) : A ∈ lineStab F := by
@@ -150,7 +146,7 @@ theorem exists_lineStab_mulVec_eq (v w : Fin 3 → F) (hv : v 1 ≠ 0 ∨ v 2 �
       simp
     rw [h1, hD]
   refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero P (by rw [hdet]; exact one_ne_zero),
-    mem_statedSL.mpr hdet, ⟨rfl, rfl⟩, ?_⟩
+    H.SL3Pair.mem_statedSL_iff.mpr hdet, ⟨rfl, rfl⟩, ?_⟩
   funext i
   fin_cases i
   · simp [hP, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
@@ -222,7 +218,7 @@ theorem map_u2 (σ : F ≃+* F) : Matrix.GeneralLinearGroup.map σ.toRingHom (u2
 
 theorem map_mem_statedSL (σ : F ≃+* F) {g : GL (Fin 3) F} (hg : g ∈ StatedSL 3 F) :
     Matrix.GeneralLinearGroup.map σ.toRingHom g ∈ StatedSL 3 F := by
-  rw [mem_statedSL] at hg ⊢
+  rw [H.SL3Pair.mem_statedSL_iff] at hg ⊢
   have h1 : ((Matrix.GeneralLinearGroup.map σ.toRingHom g : GL (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) = (σ.toRingHom).mapMatrix (g : Matrix (Fin 3) (Fin 3) F) := rfl
   rw [h1, ← RingHom.map_det, hg, map_one]
@@ -243,7 +239,7 @@ theorem det_mW : (mW F).det = 1 := by simp [mW, Matrix.det_fin_three]
 @[expose] noncomputable def wSL (F : Type) [Field F] : GL (Fin 3) F :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (mW F) (by rw [det_mW]; exact one_ne_zero)
 
-theorem wSL_mem_statedSL : wSL F ∈ StatedSL 3 F := mem_statedSL.mpr det_mW
+theorem wSL_mem_statedSL : wSL F ∈ StatedSL 3 F := H.SL3Pair.mem_statedSL_iff.mpr det_mW
 
 theorem wSL_notMem_lineStab : wSL F ∉ lineStab F := by
   intro h
@@ -302,7 +298,7 @@ theorem unitri_le_lineStab : unitri F ≤ lineStab F := fun _ h => ⟨h.2.2.2.1,
 
 theorem unitri_le_statedSL : unitri F ≤ StatedSL 3 F := by
   rintro g ⟨g00, g11, g22, g10, g20, g21⟩
-  rw [mem_statedSL, Matrix.det_fin_three, g00, g11, g22, g10, g20, g21]
+  rw [H.SL3Pair.mem_statedSL_iff, Matrix.det_fin_three, g00, g11, g22, g10, g20, g21]
   ring
 
 theorem u1_mem_unitri : u1 F ∈ unitri F := by

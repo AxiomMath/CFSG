@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,8 +27,6 @@ variable {n : ℕ}
 @[expose] def vsupp (x : PermMod n) : Finset (Fin n) :=
   Finset.univ.filter fun i => Multiplicative.toAdd x i = 1
 
-theorem zmod_two_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem mem_vsupp {x : PermMod n} {i : Fin n} : i ∈ vsupp x ↔ Multiplicative.toAdd x i = 1 := by
   simp [vsupp]
 
@@ -38,7 +37,7 @@ theorem vecOf_vsupp (x : PermMod n) : vecOf (vsupp x) = x := by
   by_cases h : i ∈ vsupp x
   · simp [h, mem_vsupp.1 h]
   · have h1 : Multiplicative.toAdd x i ≠ 1 := fun h' => h (mem_vsupp.2 h')
-    rcases zmod_two_cases (Multiplicative.toAdd x i) with h0 | h0
+    rcases zmod2_cases (Multiplicative.toAdd x i) with h0 | h0
     · simp [h, h0]
     · exact absurd h0 h1
 

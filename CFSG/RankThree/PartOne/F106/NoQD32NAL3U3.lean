@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.F106.NoQD32NADispLift
 public import CFSG.RankThree.PartOne.F106.NoQD32NAL3U3Reg
 public import CFSG.RankThree.PartOne.F106.NoQD32L3U3Count
 public import CFSG.RankThree.PartOne.N143X.EvenSmall
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,18 +47,6 @@ end Gen
 section Class
 
 variable {G : Type*} [Group G]
-
-theorem commutator_mul_left_of_class_two (hcl : ∀ a b c : G, ⁅⁅a, b⁆, c⁆ = 1) (x y a : G) :
-    ⁅x * y, a⁆ = ⁅x, a⁆ * ⁅y, a⁆ := by
-  have e1 : ⁅x * y, a⁆ = x * ⁅y, a⁆ * x⁻¹ * ⁅x, a⁆ := by
-    simp only [commutatorElement_def]
-    group
-  have e2 : x * ⁅y, a⁆ * x⁻¹ = ⁅y, a⁆ := by
-    rw [← commutatorElement_eq_one_iff_mul_comm.1 (hcl y a x)]
-    group
-  have e3 : ⁅x, a⁆ * ⁅y, a⁆ = ⁅y, a⁆ * ⁅x, a⁆ :=
-    commutatorElement_eq_one_iff_mul_comm.1 (hcl x a ⁅y, a⁆)
-  rw [e1, e2, e3]
 
 theorem commutator_pow_three_of_class_two (hcl : ∀ a b c : G, ⁅⁅a, b⁆, c⁆ = 1) (a b : G) :
     ⁅a, b⁆ ^ 3 = ⁅a ^ 3, b⁆ := by
@@ -315,7 +306,7 @@ theorem false_psl3_nonab {T : Type} [Group T] {f : ℕ} (hmod : StatedClassicalM
   have hqK : (3 : K) ≠ 0 := by
     simpa using natCast_ne_zero_of_card_two_pow hK Nat.prime_three (by norm_num)
   exact false_of_statedProj_three_nonab hqK (StatedSL 3 K)
-    (fun g hg => det_eq_one_of_mem_statedSL' hg) e hexp hcl h4
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSL hg) e hexp hcl h4
 
 theorem false_psu3_nonab {T : Type} [Group T] {f : ℕ} (hmod : StatedClassicalModel T .PSU 3 2 f)
     {Y : Subgroup T} (hexp : ∀ y ∈ Y, y ^ 3 = 1)
@@ -323,10 +314,10 @@ theorem false_psu3_nonab {T : Type} [Group T] {f : ℕ} (hmod : StatedClassicalM
     (h4 : 3 ^ 4 ≤ Nat.card (↥Y ⧸ Subgroup.center ↥Y)) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hqK : (3 : K) ≠ 0 := by
-    simpa using natCast_ne_zero_of_card_two_pow (g := 2 * f)
+    simpa using natCast_ne_zero_of_card_two_pow (f := 2 * f)
       (by rw [hK, ← pow_mul, mul_comm]) Nat.prime_three (by norm_num)
   exact false_of_statedProj_three_nonab hqK (StatedSU 3 (2 ^ f) K)
-    (fun g hg => det_eq_one_of_mem_statedSU' hg) e hexp hcl h4
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSU hg) e hexp hcl h4
 
 end Model
 

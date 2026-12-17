@@ -30,13 +30,6 @@ open CFSG.ABGLocalTools Subgroup
 
 variable {K : Type} [Group K]
 
-private theorem exists_sylow_of_isSylowOf_top {G : Type} [Group G] [Finite G] {T : Subgroup G}
-    (hT : IsSylowOf 2 T ⊤) : ∃ T' : Sylow 2 G, (T' : Subgroup G) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hT2, hdvd⟩ := isSylowOf_iff.1 hT
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hT2.toSylow hdvd, IsPGroup.toSylow_coe _ _⟩
-
 theorem GomiAtomsFixed.gomiAtomOrbitTop (h : GomiAtomsFixed K) : GomiAtomOrbitTop K :=
   fun S A _ hS _ hfix hA α₁ hα₁ _ _ => Or.inl (h S A α₁ hS (hfix α₁ hα₁) hA)
 
@@ -92,8 +85,8 @@ theorem gomiAtomsFixed_of_isSylowOf [Finite K] {T : Subgroup K} (hT : IsSylowOf 
       A.map α.toMonoidHom = A) : GomiAtomsFixed K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro S A α hS hfix hA
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowOf_top hT
-  obtain ⟨S', hS'⟩ := exists_sylow_of_isSylowOf_top hS
+  obtain ⟨T', hT'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
+  obtain ⟨S', hS'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K T' S'
   have hSg : T.map (MulAut.conj g).toMonoidHom = S := by
     have h := congrArg (fun P : Sylow 2 K => (P : Subgroup K)) hg

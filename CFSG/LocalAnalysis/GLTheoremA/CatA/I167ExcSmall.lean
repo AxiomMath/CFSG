@@ -94,29 +94,11 @@ private theorem type167J_order_facts_aux2 (n k : ℕ) (hn : 1 ≤ n) (hk : 1 ≤
         ∏ i ∈ Finset.Icc 1 (n - 1), ((2 ^ k) ^ (2 * i) - 1) := by
   have hodd : Odd ((2 ^ k) ^ n - 1) := by
     rw [← pow_mul]
-    exact CFSG.LocalAnalysis.GLTheoremA.S172.odd_two_pow_sub_one (by nlinarith)
+    exact Quasithin.A318Excl.odd_two_pow_sub_one' (by nlinarith)
   have hg : Nat.gcd 4 ((2 ^ k) ^ n - 1) = 1 :=
     Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hodd)
   unfold orderD
   rw [hg, Nat.div_one]
-
-private theorem type167J_order_facts_aux3 (k : ℕ) (hk : 1 ≤ k) :
-    orderA 3 (2 ^ k) =
-      (2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 4 - 1))) := by
-  have hodd : Odd ((2 ^ k) - 1) := CFSG.LocalAnalysis.GLTheoremA.S172.odd_two_pow_sub_one hk
-  have hg : Nat.gcd 4 ((2 ^ k) - 1) = 1 :=
-    Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hodd)
-  unfold orderA
-  rw [hg, Nat.div_one]
-  have hI : Finset.Icc 2 (3 + 1) = {2, 3, 4} := by decide
-  rw [hI, Finset.prod_insert (by decide), Finset.prod_pair (by decide)]
-
-private theorem type167J_order_facts_aux4 (k : ℕ) : 7 ∣ (2 ^ k) ^ 3 - 1 := by
-  have h := Nat.sub_one_dvd_pow_sub_one (2 ^ 3) k
-  have hpow : (2 ^ 3) ^ k = (2 ^ k) ^ 3 := by rw [← pow_mul, ← pow_mul]; ring
-  rw [hpow] at h
-  norm_num at h
-  exact h
 
 private theorem type167J_order_facts_aux5 (k : ℕ) : 7 ∣ (2 ^ k) ^ (2 * 3) - 1 := by
   have h := Nat.sub_one_dvd_pow_sub_one (2 ^ 3) (2 * k)
@@ -130,7 +112,7 @@ private theorem type167J_order_facts_aux6 {n k : ℕ} (hn : 3 ≤ n) (hk : 1 ≤
   rw [type167J_order_facts_aux2 n k (by omega) hk]
   by_cases h3 : n = 3
   · subst h3
-    have h7 := type167J_order_facts_aux4 k
+    have h7 := pow_three_sub_one_dvd_seven k
     exact (dvd_mul_of_dvd_right h7 ((2 ^ k) ^ (3 * (3 - 1)))).trans (dvd_mul_right _ _)
   · have hmem : 3 ∈ Finset.Icc 1 (n - 1) := Finset.mem_Icc.2 ⟨by norm_num, by omega⟩
     have h7 : 7 ∣ ∏ i ∈ Finset.Icc 1 (n - 1), ((2 ^ k) ^ (2 * i) - 1) :=
@@ -148,8 +130,8 @@ private theorem type167J_order_facts_aux7 {n : ℕ} (hn : 6 ≤ n) :
   exact dvd_mul_of_dvd_right hfac ((2 : ℕ) ^ (n * (n - 1)) * ((2 : ℕ) ^ n + 1))
 
 private theorem type167J_order_facts_aux8 {k : ℕ} (hk : 2 ≤ k) : 7 ∣ orderA 3 (2 ^ k) := by
-  rw [type167J_order_facts_aux3 k (by omega)]
-  have h7 := type167J_order_facts_aux4 k
+  rw [exc_cat_twoPart_aux4 k (by omega)]
+  have h7 := pow_three_sub_one_dvd_seven k
   have h1 : 7 ∣ ((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 4 - 1) := dvd_mul_of_dvd_left h7 _
   have h2 : 7 ∣ ((2 ^ k) ^ 2 - 1) * (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 4 - 1)) :=
     dvd_mul_of_dvd_right h1 _
@@ -186,7 +168,7 @@ private theorem type167J_order_facts_aux10 {k : ℕ} (hk : 2 ≤ k)
 private theorem type167J_order_facts_aux11 {k : ℕ} (hk : 2 ≤ k)
     (hpos : 0 < orderA 3 (2 ^ k)) : 20160 < orderA 3 (2 ^ k) := by
   have hdvd : (2 ^ k) ^ 6 * ((2 ^ k) ^ 3 - 1) ∣ orderA 3 (2 ^ k) := by
-    rw [type167J_order_facts_aux3 k (by omega)]
+    rw [exc_cat_twoPart_aux4 k (by omega)]
     have h1 : (2 ^ k) ^ 3 - 1 ∣
         ((2 ^ k) ^ 2 - 1) * (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 4 - 1)) :=
       dvd_mul_of_dvd_right (dvd_mul_right ((2 ^ k) ^ 3 - 1) ((2 ^ k) ^ 4 - 1))
@@ -415,7 +397,7 @@ theorem exc_small_card_cases {S : Type} [Group S] [Finite S] (h : catalogIs S Ex
       | suzuki m =>
         exact Or.inr (Or.inl (by
           rw [hcard]
-          exact CFSG.LocalAnalysis.GLTheoremA.K1419E.l3u3Ord_not_three_dvd_orderSuzuki m))
+          exact MovingAround.Claims1110m.not_three_dvd_orderSuzuki_d4cls m))
       | tits =>
         exact Or.inr (Or.inr (by
           rw [hcard]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeG2
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AbelianSylowGL
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisEngine
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -64,15 +65,6 @@ theorem isMulCommutative_of_isPGroup_five_sl2 {F : Type} [Field F] [Finite F] [C
 end SL2
 
 section Square
-
-theorem exists_unit_sq_eq {K : Type} [Field K] [Finite K] [CharP K 2] (s : Kˣ) :
-    ∃ u : Kˣ, u ^ 2 = s := by
-  have : ExpChar K 2 := ExpChar.prime Nat.prime_two
-  obtain ⟨u, hu⟩ := (PerfectRing.bijective_frobenius (R := K) (p := 2)).2 (s : K)
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    exact s.ne_zero (by simpa using hu.symm)
-  exact ⟨Units.mk0 u hu0, Units.ext (by simpa using hu)⟩
 
 end Square
 
@@ -147,7 +139,7 @@ theorem iSup_torus_le_sup_centralizer_rankOne [Finite K] [CharP K 2] (i : Fin τ
         rankOne (rootGroup F K) i := by
   refine iSup_le fun k => ?_
   rintro _ ⟨t, rfl⟩
-  obtain ⟨u, hu⟩ := exists_unit_sq_eq (t ^ τ.cartan k i)
+  obtain ⟨u, hu⟩ := exists_sq_unit (t ^ τ.cartan k i)
   have e : (torusHom K k) t =
       (torusElement τ K k t * (torusElement τ K i u)⁻¹) * torusElement τ K i u :=
     (inv_mul_cancel_right _ _).symm

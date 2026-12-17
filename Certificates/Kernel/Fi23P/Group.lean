@@ -327,7 +327,7 @@ theorem wR_eq (W : Nat → Nat) (o : Nat) : ∀ m x,
   | 0, x => rfl
   | m + 1, x => by
     have e : wR G W o (m + 1) x = strictN (tb G (W (Nat.add o m)) x) (wR G W o m) := rfl
-    rw [e, strictN_eq, wR_eq W o m, List.range_succ, List.map_append, wv_append]
+    rw [e, CFSG.KS.QMdlK.strictN_q, wR_eq W o m, List.range_succ, List.map_append, wv_append]
     rfl
 
 theorem wS_eq (t x : Nat) : wS t x = wv G (regW t) x := by

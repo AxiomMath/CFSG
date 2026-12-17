@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourSymG
 public import CFSG.CGT.PushingUpLit.BHS.FourSymF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -153,7 +154,7 @@ theorem symCaseY (h : Hyp43 P D T M) (hV : ∀ v : V, v ^ 2 = 1)
       have hdP : d ∈ P := h.le D₁ hD₁D hd
       have hdH : d ∈ H := heq ▸ hdP
       exact hne ((Subgroup.mem_centralizer_iff.1 hdH.2 a ha))
-    exact lt_of_le_of_lt (Subgroup.card_le_of_le hE'H) (FourOneTools.card_lt_of_le_of_ne hHP hne)
+    exact lt_of_le_of_lt (Subgroup.card_le_of_le hE'H) (card_lt_of_ne hHP hne)
   have hconnDA : ConnD (cenD D A) :=
     connIn_cenD h hV hS2 hconn hP.le hAD hAM hH42.syl (hH42.le_M.trans inf_le_left)
   obtain ⟨n, ⟨d'⟩⟩ := IH E' (cenD D A) T₁ ((M ⊓ H) ⊓ E') hcard hh43 rfl

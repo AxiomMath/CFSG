@@ -5,6 +5,7 @@ public import Certificates.Kernel.FourJ2J3.J3Checks
 public import Certificates.Kernel.SporSch.PairJ3.Check2236
 public import CFSG.Certificates.Kernel.FourJoinedKSound
 public import Certificates.Kernel.FourJ2J3.J3BSound
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 

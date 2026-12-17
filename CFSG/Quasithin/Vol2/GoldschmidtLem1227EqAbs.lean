@@ -152,26 +152,13 @@ theorem autCard_le_eight_of_inner [Finite Γ] {Ks Ts : Subgroup Γ} (hT2 : IsPGr
   have := h16.trans hdvd
   omega
 
-theorem isSylowTwoOf_top_iff' {X : Type*} [Group X] {S : Subgroup X} :
-    IsSylowTwoOf S ⊤ ↔ IsPGroup 2 ↥S ∧ ¬ 2 ∣ S.index := by
-  unfold IsSylowTwoOf
-  rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S]
-  exact ⟨fun h => ⟨h.2.1, h.2.2⟩, fun h => ⟨le_top, h.1, h.2⟩⟩
-
-theorem isSylowTwoOf_top_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ := by
-  obtain ⟨hp, hi⟩ := isSylowTwoOf_top_iff'.mp hT
-  refine isSylowTwoOf_top_iff'.mpr ⟨hp.map e.toMonoidHom, ?_⟩
-  rw [Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
-  exact hi
-
 theorem exists_mulEquiv_map_eq_of_sylow {X Γ' : Type*} [Group X] [Finite X] [Group Γ']
     [Finite Γ'] (e : X ≃* Γ') {T : Subgroup X} (hT : IsSylowTwoOf T ⊤) {S : Subgroup Γ'}
     (hS : IsSylowTwoOf S ⊤) : ∃ ψ : X ≃* Γ', T.map ψ.toMonoidHom = S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ := isSylowTwoOf_top_map e hT
-  obtain ⟨hp, hi⟩ := isSylowTwoOf_top_iff'.mp hT'
-  obtain ⟨hp₀, hi₀⟩ := isSylowTwoOf_top_iff'.mp hS
+  have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ := F431.U42.isSylowTwoOf_top_map' e hT
+  obtain ⟨hp, hi⟩ := X1512.sylow_top_iff.mp hT'
+  obtain ⟨hp₀, hi₀⟩ := X1512.sylow_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ' (hp.toSylow hi) (hp₀.toSylow hi₀)
   have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom := by
     have := congrArg (fun T : Sylow 2 Γ' => (T : Subgroup Γ')) hg

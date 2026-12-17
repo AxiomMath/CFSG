@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecV1SK
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.H13.NQS1312U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -39,20 +43,6 @@ theorem card_statedSL3 (F : Type) [Field F] [Fintype F] :
   rw [e1, e2]
   ring
 
-theorem odd_pow_sub_one_two_pow {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) : Odd ((2 ^ m) ^ k - 1) := by
-  have h2 : 2 ∣ (2 ^ m) ^ k := by
-    rw [← pow_mul]
-    exact dvd_pow_self 2 (by positivity)
-  have hpos : 1 ≤ (2 ^ m) ^ k := Nat.one_le_pow _ _ (by positivity)
-  obtain ⟨c, hc⟩ := h2
-  refine ⟨c - 1, ?_⟩
-  have : 1 ≤ c := by
-    rcases Nat.eq_zero_or_pos c with h | h
-    · rw [h] at hc
-      omega
-    · exact h
-  omega
-
 theorem eq_of_card_statedSL3_eq {F F' : Type} [Field F] [Fintype F] [Field F'] [Fintype F']
     {m m' : ℕ} (hm : 1 ≤ m) (hm' : 1 ≤ m') (hF : Fintype.card F = 2 ^ m)
     (hF' : Fintype.card F' = 2 ^ m')
@@ -64,8 +54,8 @@ theorem eq_of_card_statedSL3_eq {F F' : Type} [Field F] [Fintype F] [Field F'] [
       padicValNat 2 ((2 ^ a) ^ 3 * ((2 ^ a) ^ 3 - 1) * ((2 ^ a) ^ 2 - 1)) = 3 * a := by
     intro a ha
     rw [Nat.padicValNat_def]
-    have h3 := odd_pow_sub_one_two_pow (k := 3) ha (by norm_num)
-    have h2 := odd_pow_sub_one_two_pow (k := 2) ha (by norm_num)
+    have h3 := odd_pow_sub_one_two_pow (j := 3) ha (by norm_num)
+    have h2 := odd_pow_sub_one_two_pow (j := 2) ha (by norm_num)
     have hne3 : (2 ^ a) ^ 3 - 1 ≠ 0 := Nat.pos_iff_ne_zero.1 h3.pos
     have hne2 : (2 ^ a) ^ 2 - 1 ≠ 0 := Nat.pos_iff_ne_zero.1 h2.pos
     have e : (2 ^ a) ^ 3 = 2 ^ (3 * a) := by rw [← pow_mul, mul_comm]
@@ -167,15 +157,6 @@ theorem fin2_ext_rev {X : Type*} {f g : Fin 2 → X} (j : Fin 2) (h1 : f j = g j
   funext i
   fin_cases j <;> fin_cases i <;> simp_all [Fin.rev]
 
-theorem le_normalizer_of_conj_mem_line {K W : Subgroup G}
-    (h : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) : K ≤ normalizer (W : Set G) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨h k hk w, fun hw => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hw
-  simpa [mul_assoc] using this
-
 theorem natOn_of_isSumVia_two {K W : Subgroup G} {F : Type} [Field F]
     {α : ↥K →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)} (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥K) (h : IsSumOfNaturalModulesVia K W ⊥ α false 2) :
@@ -189,7 +170,7 @@ theorem natOn_of_isSumVia_two {K W : Subgroup G} {F : Type} [Field F]
       moduleAct false g = (g : Matrix (Fin 3) (Fin 3) F) := fun g => by simp [moduleAct]
   have hnorm : ∀ j : Fin 2, K ≤ normalizer (natSummand β j : Set G) := by
     intro j
-    refine le_normalizer_of_conj_mem_line fun k hk v hv => ?_
+    refine CFSG.le_normalizer_of_conj fun k hk v hv => ?_
     obtain ⟨hvW, hv0⟩ := mem_natSummand.1 hv
     have hkv : k * v * k⁻¹ ∈ W := (mem_normalizer_iff.1 (hKW hk) v).1 hvW
     refine mem_natSummand.2 ⟨hkv, ?_⟩
@@ -292,25 +273,6 @@ theorem add_self_eq_zero_line {F : Type} [Field F] [CharP F 2] {k : ℕ}
   simp only [Pi.add_apply, Pi.zero_apply]
   exact CharTwo.add_self_eq_zero (a i j)
 
-omit [Group G] in
-theorem add_self_eq_zero_line' {F : Type} [Field F] [CharP F 2] (a : Fin 3 → F) : a + a = 0 := by
-  funext j
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero (a j)
-
-theorem mem_normalizer_commutator_line {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-theorem commutator_le_of_le_normalizer_line {A K : Subgroup G}
-    (hA : A ≤ normalizer (K : Set G)) : ⁅A, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha k hk
-  rw [commutatorElement_def]
-  exact K.mul_mem ((mem_normalizer_iff.1 (hA ha) k).1 hk) (K.inv_mem hk)
-
 theorem even_of_quot_statedSL3 {K : Subgroup G} {F F' : Type} [Field F] [Fintype F] [Field F']
     [Fintype F'] {n n' : ℕ} (hn : Even n) (hn1 : 1 ≤ n) (hcard : Fintype.card F = 2 ^ n)
     (hcard' : Fintype.card F' = 2 ^ n')
@@ -337,15 +299,15 @@ theorem mem_of_a319_line [Finite G] (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 
   have hKN : K ≤ N := le_of_mem_cComp hK
   set H := K ⊔ zpowers x with hHdef
   have hHN : H ≤ N := sup_le hKN (zpowers_le.2 hxN)
-  have hSQ : SQTKGroup ↥H := B5.sqtk_of_le hN hHN
+  have hSQ : SQTKGroup ↥H := InternalSec.sqtkGroup_mono hN hHN
   have hSQ' := SQTKHyp.of_sqtkGroup ↥H hSQ
   have hKH' : K ∈ cComp H := cComp_mem_of_le hK le_sup_left hHN
   have hHW : H ≤ normalizer (W : Set G) := sup_le hKW (zpowers_le.2 hxW)
   have hn : (W.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hHW
-  have hab : IsElemAbelian 2 (W.subgroupOf H) := Vol2.Ch11.SecA.isElemAbelian_subgroupOf hW
+  have hab : IsElemAbelian 2 (W.subgroupOf H) := LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hW
   have h1 := a319 hF318 Vol2.Ch10.a319Facts_holds hSQ (h36 _ hSQ') (h38 _ hSQ')
     (subgroupOf_mem_cComp hKH') hn hab (hHyp H le_sup_left (hWK.trans le_sup_left))
-  have hxH : x ∈ H := mem_sup_right (mem_zpowers x)
+  have hxH : x ∈ H := Subgroup.mem_sup_right (mem_zpowers x)
   have hx' : (⟨x, hxH⟩ : ↥H) ∈ oPrimeResidualOf 3 (⊤ : Subgroup ↥H) :=
     mem_oPrimeResidualOf_of_orderOf_three (Subgroup.mem_top _)
       (by rw [Subgroup.orderOf_mk]; exact hx3)

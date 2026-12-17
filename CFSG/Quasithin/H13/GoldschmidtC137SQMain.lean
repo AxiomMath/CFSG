@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.GoldschmidtC137SQRkHat
 public import CFSG.Quasithin.H13.GoldschmidtC137SQRkU33
 public import CFSG.Quasithin.H13.GoldschmidtC137SQExt
 public import CFSG.Quasithin.Background.C124AsmNormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem kRank_of_type {Y : Type} [Group Y] [Finite Y] (hU33 : U33KGroup)
   · obtain ⟨e⟩ := h
     exact ⟨isKGroupCat_of_mulEquiv_alternatingGroup_six e,
       rankLeTwo_of_card_168_or_360
-        (Or.inr ((Nat.card_congr e.toEquiv).trans card_alternatingGroup_six))⟩
+        (Or.inr ((Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six))⟩
   · obtain ⟨e⟩ := h'
     exact ⟨isKGroupCat_of_hatA6 e, rankLeTwo_of_hatA6 hperf hZ e⟩
   · exact ⟨hU33 Y h, rankLeTwo_of_lieModel_psu_three_three h⟩

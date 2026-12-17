@@ -135,7 +135,7 @@ theorem four_dvd_aut_innerFullThreeTorus_of_weyl_mem
       (rationalComponent S.ρ S.Γ (rootCharHom a) i)
       (fullThreeTorus S ⊓ S.Γ)) := by
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   let nα := rootSL2 Tag.E6 L α WSL
   let nβ := rootSL2 Tag.E6 L β WSL
   let d := rootDiagUnit Tag.E6 (fun j => ζ ^ corootPair α (Pi.single j 1))
@@ -170,7 +170,7 @@ theorem corootTuple_mem_Γ_of_rho_neg
     (hq : S.D.q = 2) (hρ : ∀ γ, IsRoot Tag.E6 γ → S.ρ γ = -γ)
     {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) {ζ : Lˣ} (hζ3 : ζ ^ 3 = 1) :
     rootDiagUnit Tag.E6 (fun j => ζ ^ corootPair α (Pi.single j 1)) ∈ S.Γ := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   let d := rootDiagUnit Tag.E6 (fun j => ζ ^ corootPair α (Pi.single j 1))
   let n := rootSL2 Tag.E6 L α WSL
   have hd : d ∈ fullThreeTorus S := corootTuple_mem_fullThreeTorus S
@@ -178,9 +178,9 @@ theorem corootTuple_mem_Γ_of_rho_neg
   have hdM : d ∈ S.D.model := S.D.torus_le_model hd.1
   have hnM : n ∈ S.D.model := rootWeylSL2_mem_model_of_rho_neg S hα (hρ α hα)
   have hdSL : rootSL2 Tag.E6 L α (HSL ζ) = d :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_HSL_eq hα ζ
+    LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hα ζ
   have hinv : n * d * n⁻¹ = d⁻¹ := by
-    have hconj := congrArg (rootSL2 Tag.E6 L α) (CFSG.StandardType.splitWSL_conj_HSL ζ)
+    have hconj := congrArg (rootSL2 Tag.E6 L α) (GH74.GLS.Stage1.Thm3.Sec8.G2Syl.WSL_conj_HSL ζ)
     have hn : n * d * n⁻¹ = rootSL2 Tag.E6 L α (HSL ζ⁻¹) := by
       simpa only [map_mul, map_inv, hdSL, n] using hconj
     have hdinv : rootSL2 Tag.E6 L α (HSL ζ⁻¹) = d⁻¹ := by
@@ -210,7 +210,7 @@ theorem four_dvd_aut_innerFullThreeTorus_of_quasisimple_component
     (hQ : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
     4 ∣ Nat.card (ggAutomizer (rationalComponent S.ρ S.Γ (rootCharHom a) i)
       (fullThreeTorus S ⊓ S.Γ)) := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have h3 := three_le_rank_of_quasisimple_component S (Or.inl rfl) hq hAlg hρ hT ha3 ha1 i hQ
   have hd3 : rootDiagUnit Tag.E6 a ^ 3 = 1 := by
     rw [rootDiagUnit_pow, show a ^ 3 = 1 from funext ha3, rootDiagUnit_one]

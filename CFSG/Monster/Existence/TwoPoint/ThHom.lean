@@ -1,19 +1,10 @@
 module
 
-public import CFSG.Monster.Existence.TwoPoint.ThRels0
-public import CFSG.Monster.Existence.TwoPoint.ThRels1
-public import CFSG.Monster.Existence.TwoPoint.ThRels2
-public import CFSG.Monster.Existence.TwoPoint.ThRels3
-public import CFSG.Monster.Existence.TwoPoint.ThRels4
-public import CFSG.Monster.Existence.TwoPoint.ThRels5
-public import CFSG.Monster.Existence.TwoPoint.ThRels6
-public import CFSG.Monster.Existence.TwoPoint.ThMisc
-public import CFSG.Monster.Existence.TwoPoint.ThCommAlpha
-public import CFSG.Monster.Existence.TwoPoint.ThCommBeta
 public import CFSG.Monster.Existence.TwoPoint.ThConj
 public import CFSG.Monster.Existence.TwoA
 public import CFSG.Sporadic.Bridge.Common
 public import CFSG.Monster.Existence.Simple
+import Certificates.Kernel.KDenseP.TwoPoint.Th
 
 public section
 
@@ -78,15 +69,10 @@ theorem th_conj_of_conjCheck
   rw [mul_inv_eq_iff_eq_mul, ← thMkW_thRhoT]
   exact Subtype.ext h1
 
-theorem thConjOrdCheck_parts :
-    wordLin (thRhoT ++ thCAlpha) = wordLin (thCAlpha ++ thWAlpha) ∧
-      wordLin (thRhoT ++ thCBeta) = wordLin (thCBeta ++ thWBeta) :=
-  thConjOrdCheck_ok
-
 theorem thMiscCheck_parts :
     (∀ i, i < 8 → wordLin thWV[i]! * wordLin thWU[i]! = 1) ∧ wordLin thWAB ^ 3 = 1 ∧
       wordLin thWAB ≠ 1 ∧ wordLin thWU[5]! ^ 7 = 1 ∧ wordLin thWU[5]! ≠ 1 := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := thMiscCheck_ok
+  obtain ⟨h1, h2, h3, h4, h5⟩ := CertificateChecks.KernelKDenseP.TwoPoint.c6083
   refine ⟨fun i hi => ?_, ?_, h3, ?_, h5⟩
   · have h := h1 i (List.mem_range.2 hi)
     rwa [wordLin_append] at h
@@ -99,11 +85,11 @@ theorem thMiscCheck_parts :
 
 theorem isConj_thAlpha :
     IsConj tGriess thAlpha :=
-  isConj_iff.2 ⟨thMkW thCAlpha, th_conj_of_conjCheck thConjOrdCheck_parts.1⟩
+  isConj_iff.2 ⟨thMkW thCAlpha, th_conj_of_conjCheck CFSG.Monster.Existence.thConjOrdCheck_ok.1⟩
 
 theorem isConj_thBeta :
     IsConj tGriess thBeta :=
-  isConj_iff.2 ⟨thMkW thCBeta, th_conj_of_conjCheck thConjOrdCheck_parts.2⟩
+  isConj_iff.2 ⟨thMkW thCBeta, th_conj_of_conjCheck CFSG.Monster.Existence.thConjOrdCheck_ok.2⟩
 
 theorem thMkW_thWAB : thMkW thWAB = thAlpha * thBeta := (thMkW_append thWBeta thWAlpha)
 
@@ -179,13 +165,13 @@ theorem thRelCheck_all :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     omega
   rcases hcases with h | h | h | h | h | h | h
-  · exact thRelsCheck_ok_0 i h
-  · exact thRelsCheck_ok_1 i h
-  · exact thRelsCheck_ok_2 i h
-  · exact thRelsCheck_ok_3 i h
-  · exact thRelsCheck_ok_4 i h
-  · exact thRelsCheck_ok_5 i h
-  · exact thRelsCheck_ok_6 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6084 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6085 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6086 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6087 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6088 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6089 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6090 i h
 
 theorem thRels_lt :
     ∀ v ∈ thP.relatorLetters, ∀ l ∈ v, l.1 < 8 := by
@@ -213,13 +199,13 @@ theorem thHom_of
 
 theorem thE_commute_alpha
     {i : ℕ} (hi : i < 8) : thE i * thAlpha = thAlpha * thE i := by
-  have h := thCommAlphaCheck_ok i (List.mem_range.2 hi)
+  have h := CertificateChecks.KernelKDenseP.TwoPoint.c6080 i (List.mem_range.2 hi)
   rw [wordLin_append, wordLin_append] at h
   exact Subtype.ext h
 
 theorem thE_commute_beta
     {i : ℕ} (hi : i < 8) : thE i * thBeta = thBeta * thE i := by
-  have h := thCommBetaCheck_ok i (List.mem_range.2 hi)
+  have h := CertificateChecks.KernelKDenseP.TwoPoint.c6081 i (List.mem_range.2 hi)
   rw [wordLin_append, wordLin_append] at h
   exact Subtype.ext h
 

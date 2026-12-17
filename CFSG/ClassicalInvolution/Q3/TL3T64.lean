@@ -83,7 +83,7 @@ theorem SubHyp.exists_vec (hM : Model117At k) (hk : 5 ≤ k) (I : AEIdent Q k)
       exact ⟨I.φ y, ⟨y, hy, rfl⟩, (hx y).symm⟩
   have hperm := perm_eq_one_of_conj_fix' hk w₀ hfix
   set v := w₀.vec with hv
-  have hw₀ : w₀ = ofVec v := by rw [← ofVec_mul_ofPerm w₀, hperm, ofPerm_one, mul_one]
+  have hw₀ : w₀ = ofVec v := by rw [← TL4.Mdl117.ofVec_mul_ofPerm w₀, hperm, ofPerm_one, mul_one]
   have hxv : (QuotientGroup.mk' (piSub k)) w₀ = mkQ k (ofVec v) := by rw [hw₀]
   exact ⟨v, fun y => by rw [hx y, hxv]⟩
 

@@ -6,6 +6,7 @@ public import Certificates.Kernel.B433Alt.Chains
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSyl
 public import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.YGroups.Model233F
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 100000
 
@@ -43,7 +44,7 @@ theorem recP_mem {j : ℕ} : ∀ {refs : List ℕ}, refsOK j refs = true → rec
   | r :: refs, h => by
     change andB (andB (isStab (dKind (CFSG.KD.B4A.RD (Nat.div r 2))))
       (Nat.beq (dN2 (CFSG.KD.B4A.RD (Nat.div r 2))) j)) (refsOK j refs) = true at h
-    simp only [andB_iff] at h
+    simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     obtain ⟨⟨hs, hj⟩, hr⟩ := h
     have hg : rho432F (wVal (yGen 4 3 2) (CFSG.KD.B4A.RW (r / 2))) ∈ Kof j :=
       ⟨_, Subgroup.subset_closure ⟨r / 2, ⟨hs, Nat.eq_of_beq_eq_true hj⟩, rfl⟩, rfl⟩
@@ -59,7 +60,7 @@ theorem refs_wInH {j : ℕ} : ∀ {refs : List ℕ}, refsOK j refs = true →
   | r :: refs, h => by
     change andB (andB (isStab (dKind (CFSG.KD.B4A.RD (Nat.div r 2))))
       (Nat.beq (dN2 (CFSG.KD.B4A.RD (Nat.div r 2))) j)) (refsOK j refs) = true at h
-    simp only [andB_iff] at h
+    simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     intro r' hr'
     rcases List.mem_cons.1 hr' with rfl | hr'
     · exact rw_stab _ h.1.1
@@ -73,7 +74,7 @@ theorem node_parts {k : ℕ} (hk : k < 17) : tChk k = true ∧ pChk k = true ∧
     FB.getD k 0 = orbProd k * ordLcm k := by
   have h := five_ok k hk
   unfold nodeChk at h
-  simp only [andB_iff, belowAll_iff] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true, belowAll_iff] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.2⟩
 
 theorem tW_lt {k : ℕ} (hk : k < 17) : ∀ t, ∀ c ∈ tW k t, c < 10 := by
@@ -83,7 +84,7 @@ theorem tW_lt {k : ℕ} (hk : k < 17) : ∀ t, ∀ c ∈ tW k t, c < 10 := by
   rw [belowAll_iff] at h
   by_cases ht : t < (TW.getD k []).length
   · have h1 := h t ht
-    rw [andB_iff] at h1
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h1
     exact lettersOK_iff.1 h1.1
   · rw [tW, List.getD_eq_default (TW.getD k []) [] (by omega : (TW.getD k []).length ≤ t)]
     intro c hc
@@ -151,7 +152,7 @@ theorem tW_mem {k : ℕ} (hk : k < 17) (t : ℕ) : vw (tW k t) ∈ Kof (FJ.getD 
   rw [belowAll_iff] at h
   by_cases ht : t < (TW.getD k []).length
   · have h1 := h t ht
-    simp only [andB_iff] at h1
+    simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h1
     obtain ⟨hl, hr, hf⟩ := h1
     have hd : Desc (vw (tW k t) * (recP ((TR.getD k []).getD t []))⁻¹)
         (fun x => evL CFSG.KD.B4A.LP (tW k t) (CFSG.KD.B4AF.evRecI ((TR.getD k []).getD t []) x)) :=
@@ -179,14 +180,14 @@ theorem p_facts {k : ℕ} (hk : k < 17) : el k (pg k 0) ^ 5 = 1 ∧ el k (pg k 0
   have h := (node_parts hk).2.1
   have hd := (five_data.2 k hk)
   unfold pChk at h
-  simp only [andB_iff] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
   obtain ⟨h5, hm, h2⟩ := h
   have hx := desc_el hk (pg k 0)
   refine ⟨eq_one_of_fix5 (Subgroup.pow_mem _ (el_mem_range _ _) _) (desc_pow hx 5) h5,
     ne_one_of_moves hx (hd.2.2.1 0 (by norm_num)) hm, fun ha => ?_⟩
   rw [ha] at h2
   change andB _ (andB _ _) = true at h2
-  simp only [andB_iff, belowAll_iff] at h2
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true, belowAll_iff] at h2
   obtain ⟨hy5, hxy, hyx⟩ := h2
   have hy := desc_el hk (pg k 1)
   refine ⟨eq_one_of_fix5 (Subgroup.pow_mem _ (el_mem_range _ _) _) (desc_pow hy 5) hy5, ?_,
@@ -381,9 +382,9 @@ theorem lS_facts {k : ℕ} (hk : k < 17) {l : ℕ} (hl : l < (NB.getD k []).leng
   obtain ⟨gi, hgi, rfl⟩ := List.getElem_of_mem hw
   have h := (node_parts hk).2.2.1 l hl
   unfold levelChk at h
-  rw [andB_iff, belowAll_iff] at h
+  rw [CFSG.KC.B433Alt.stL_andB_eq_true, belowAll_iff] at h
   have h1 := h.1 gi hgi
-  rw [andB_iff, List.getD_eq_getElem _ _ hgi] at h1
+  rw [CFSG.KC.B433Alt.stL_andB_eq_true, List.getD_eq_getElem _ _ hgi] at h1
   refine ⟨fixB_spec hk hl.le h1.2, norm_conj hk ?_ h1.1⟩
   intro i hi
   exact (five_data.2 k hk).2.2.2.2.2.1 l hl gi hgi i hi
@@ -395,7 +396,7 @@ theorem eL_facts {k : ℕ} (hk : k < 17) {e : ℕ} (he : e < (EQ.getD k []).leng
   have h := (node_parts hk).2.2.2.1 e he
   obtain ⟨hq0, hes, hpr, hpt⟩ := (five_data.2 k hk).2.2.2.2.2.2.1 e he
   unfold CFSG.KD.B4AF.finChk at h
-  simp only [andB_iff, belowAll_iff] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true, belowAll_iff] at h
   obtain ⟨hn, hf, h1, hmv⟩ := h
   refine ⟨fixB_spec hk le_rfl hf, norm_conj hk hes hn, ?_⟩
   have hd := desc_el hk (ew k e)
@@ -428,7 +429,7 @@ theorem lvValid {k : ℕ} (hk : k < 17) :
         exact (lS_facts hk (by omega) g hgl).1 s (by omega)
     · have h := (node_parts hk).2.2.1 s hl
       unfold levelChk at h
-      rw [andB_iff] at h
+      rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h
       have hb := (five_data.2 k hk).2.2.2.1 s hl
       have h3 := orbListChk_spec (tW_lt hk) hb h.2
       have e2 : bF k s = ⟨_, hb⟩ := by rw [bF, dite_eq_left hb]
@@ -448,7 +449,7 @@ theorem n_group {k : ℕ} (hk : k < 17) :
       exact el_mem hk _
     · obtain ⟨l, -, -, w, hw, rfl⟩ := mem_lvOf.1 hg
       exact el_mem hk _
-  · refine CFSG.HardMathSupport.Dickson.I271.TabBFiveCent.closure_le_normalizer fun n hn g hg => ?_
+  · refine CFSG.altS_closure_le_normalizer_closure fun n hn g hg => ?_
     rcases hn with hn | hn
     · obtain ⟨ei, hei, rfl⟩ := List.mem_map.1 (show n ∈ eL k from hn)
       exact (eL_facts hk (List.mem_range.1 hei)).2.1 g hg

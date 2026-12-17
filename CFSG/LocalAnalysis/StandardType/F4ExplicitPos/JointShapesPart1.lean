@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.OddShapesPart2
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.JointIsolatorPart2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnToral
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResidual
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 @[expose] public section
 
@@ -68,16 +69,6 @@ theorem coprime_twelve_mul_add_one (p : ℕ) : p.Coprime (12 * p + 1) := by
   exact Nat.gcd_one_right p
 
 theorem twelve_mul_add_one_odd (p : ℕ) : (12 * p + 1) % 2 = 1 := by omega
-
-theorem natCast_ne_zero_of_odd {K : Type} [Field K] [CharP K 2] {n : ℕ} (hn : n % 2 = 1) :
-    (n : K) ≠ 0 := by
-  intro h
-  have hd : 2 ∣ n := (CharP.cast_eq_zero_iff K 2 n).1 h
-  have : n % 2 = 0 := Nat.mod_eq_zero_of_dvd hd
-  omega
-
-theorem mul_odd_mod_two {m n : ℕ} (hm : m % 2 = 1) (hn : n % 2 = 1) : (m * n) % 2 = 1 := by
-  rw [Nat.mul_mod, hm, hn]
 
 theorem kernelRoots_isolated
     {Ω : Type} [Field Ω] [IsAlgClosed Ω]
@@ -194,7 +185,7 @@ theorem proper_levi_case
   have hℓ_pos : 0 < ℓ := by omega
   have hℓ_odd : ℓ % 2 = 1 := by dsimp [ℓ]; exact twelve_mul_add_one_odd p
   have hcop : p.Coprime ℓ := by dsimp [ℓ]; exact coprime_twelve_mul_add_one p
-  have hℓΩ : (ℓ : Ω) ≠ 0 := natCast_ne_zero_of_odd hℓ_odd
+  have hℓΩ : (ℓ : Ω) ≠ 0 := natCast_ne_zero_of_charTwo hℓ_odd
   have : NeZero ℓ := ⟨Nat.pos_iff_ne_zero.1 hℓ_pos⟩
   obtain ⟨lam, hlam⟩ := exists_primitiveRoot_unit Ω ℓ hℓΩ
   have hd' : ∀ i, (weylTuple v⁻¹ d) i ^ p = 1 := fun i => weylTuple_coord_pow hd v⁻¹ i
@@ -212,8 +203,8 @@ theorem proper_levi_case
   have hb1 : rootDiagUnit Tag.F4 (weylTuple v (lamDiag (K := Ω) J lam * weylTuple v⁻¹ d)) ≠ 1 :=
     weylTuple_rootDiagUnit_ne_one v (rootDiagUnit_ne_one_of_exists_ne_one ⟨i₀, hb₀ne⟩)
   have hN_pos : 0 < p * ℓ := Nat.mul_pos hp hℓ_pos
-  have hN_odd : (p * ℓ) % 2 = 1 := mul_odd_mod_two hpodd hℓ_odd
-  have hNΩ : ((p * ℓ : ℕ) : Ω) ≠ 0 := natCast_ne_zero_of_odd hN_odd
+  have hN_odd : (p * ℓ) % 2 = 1 := Nat.odd_mul_odd hpodd hℓ_odd
+  have hNΩ : ((p * ℓ : ℕ) : Ω) ≠ 0 := natCast_ne_zero_of_charTwo hN_odd
   have hsub : kernelRoots χ ⊆ kernelRoots (rootCharHom a) := by
     intro x hx
     rw [hinter] at hx

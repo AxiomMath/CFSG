@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S206g
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -99,21 +101,13 @@ theorem uc22s206p_E9 :
       Nat.card ↥(zpowers uc22s206pA0 ⊔ zpowers uc22s206pB0) = 3 ^ (1 + 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hab, ha3, hb3, ha1, hb1, -, -, h2a, h2b⟩ := uc22s206p_rel
-  refine uc22s206p_elemAbelian_sup (isElemAbelian_zpowers ha3) (isElemAbelian_zpowers hb3)
+  refine uc22s206p_elemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3)
     (fun x hx y hy => ?_) (uc22s206p_disjoint h2a h2b hb3) ?_ ?_
   · obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
     exact Commute.zpow_zpow hab m n
   · rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1, pow_one]
   · rw [Nat.card_zpowers, orderOf_eq_prime hb3 hb1, pow_one]
-
-theorem uc22s206p_conj_mem {Y : Type*} [Group Y] {x y h : Y}
-    (hx : h * x * h⁻¹ ∈ zpowers x ⊔ zpowers y) (hy : h * y * h⁻¹ ∈ zpowers x ⊔ zpowers y)
-    {w : Y} (hw : w ∈ zpowers x ⊔ zpowers y) : h * w * h⁻¹ ∈ zpowers x ⊔ zpowers y := by
-  have hle : zpowers x ⊔ zpowers y ≤
-      (zpowers x ⊔ zpowers y).comap (MulAut.conj h).toMonoidHom :=
-    sup_le (zpowers_le.mpr hx) (zpowers_le.mpr hy)
-  exact hle hw
 
 theorem uc22s206p_frattini {X Q : Type*} [Group X] [Finite X] [Group Q] (β : X →* Q)
     (hβ : Function.Surjective β) (hβ2 : IsPGroup 2 β.ker) {E : Subgroup X}
@@ -208,16 +202,16 @@ theorem uc22s206p_elements [Finite G] {L : Subgroup G} (α : ↥L →* alternati
     obtain ⟨y, hy, hyq⟩ := q.2
     have hmem : e h * ↑q * (e h)⁻¹ ∈ E₀.map e := by
       rw [← hyq, ← map_inv, ← map_mul, ← map_mul]
-      exact mem_map_of_mem e (uc22s206p_conj_mem hA hB hy)
+      exact mem_map_of_mem e (conj_mem_sup_zpowers hA hB hy)
     exact ⟨s ⟨_, hmem⟩, ⟨_, rfl⟩, by rw [hs, hs]⟩
   obtain ⟨g₁, hg₁⟩ := uc22s206p_frattini β hβ hβ2 hEp hEc hEi (hσ uc22s206pH1
-    (by rw [h1a]; exact inv_mem (mem_sup_left (mem_zpowers _)))
-    (by rw [h1b]; exact mem_sup_right (mem_zpowers _)))
+    (by rw [h1a]; exact inv_mem (Subgroup.mem_sup_left (mem_zpowers _)))
+    (by rw [h1b]; exact Subgroup.mem_sup_right (mem_zpowers _)))
   obtain ⟨g₂, hg₂⟩ := uc22s206p_frattini β hβ hβ2 hEp hEc hEi (hσ uc22s206pH2
-    (by rw [h2a]; exact mem_sup_left (mem_zpowers _))
-    (by rw [h2b]; exact inv_mem (mem_sup_right (mem_zpowers _))))
-  let qa : ↥(E₀.map e) := ⟨e uc22s206pA0, mem_map_of_mem e (mem_sup_left (mem_zpowers _))⟩
-  let qb : ↥(E₀.map e) := ⟨e uc22s206pB0, mem_map_of_mem e (mem_sup_right (mem_zpowers _))⟩
+    (by rw [h2a]; exact Subgroup.mem_sup_left (mem_zpowers _))
+    (by rw [h2b]; exact inv_mem (Subgroup.mem_sup_right (mem_zpowers _))))
+  let qa : ↥(E₀.map e) := ⟨e uc22s206pA0, mem_map_of_mem e (Subgroup.mem_sup_left (mem_zpowers _))⟩
+  let qb : ↥(E₀.map e) := ⟨e uc22s206pB0, mem_map_of_mem e (Subgroup.mem_sup_right (mem_zpowers _))⟩
   have hconj : ∀ {h x : alternatingGroup (Fin 8)} {y : alternatingGroup (Fin 8)},
       h * x * h⁻¹ = y → e h * e x * (e h)⁻¹ = e y := fun hxy => by
     rw [← map_inv, ← map_mul, ← map_mul, hxy]

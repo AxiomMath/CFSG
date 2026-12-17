@@ -3,12 +3,12 @@ module
 public import CFSG.LargeExtraspecial.S8A5M
 public import CFSG.LargeExtraspecial.S8A5A
 public import CFSG.LargeExtraspecial.S8A5C
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -107,7 +107,7 @@ theorem exists_pair_not_mem_Nbar (H : Hyp4 S g) (D : Std H C ht ht1 hVQ) (hm2 : 
     rw [card_pointRadical D.hQ (aV_ne_zero H ht) D.hQa, D.hdim, hm2]
     norm_num
   have := isElementaryAbelian_pointRadical D.hQ (aV_ne_zero H ht) D.hQa
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   obtain ⟨e₁, he₁, he₁1⟩ : ∃ e₁ ∈ pointRadical D.Q (aV ht), e₁ ≠ 1 := by
     by_contra h
     push Not at h

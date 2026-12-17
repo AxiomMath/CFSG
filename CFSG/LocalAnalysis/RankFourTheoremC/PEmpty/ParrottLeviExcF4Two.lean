@@ -99,7 +99,7 @@ theorem prime_eq_five_or_seven_of_dvd_card_parabolic [Finite K] (hK : Nat.card K
   rw [(standard_parabolic_cells .F4 K).2.2.2.2.2.2] at hdvd'
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_F4,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4, hK,
-    CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq] at hdvd'
+    RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum] at hdvd'
   have hcop : Nat.Coprime p (2 ^ 24) :=
     Nat.Coprime.pow_right 24 ((Nat.coprime_primes hp Nat.prime_two).2 (by omega))
   have h1 : p ∣ CFSG.Timmesfeld.ExceptionalOrders.parabolicSum .F4
@@ -119,7 +119,7 @@ theorem prime_eq_five_or_seven_of_dvd_card_parabolic [Finite K] (hK : Nat.card K
 
 theorem two_le_pRank_top_F4_two [CharP K 2] [Finite K] {p : ℕ}
     (hp : p = 5 ∨ p = 7) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥(adjointGroup .F4 K)) := by
-  have hc := (Certificates.certificate14997 :
+  have hc := (Certificates.f4_two_seitz_check :
     CFSG.RankThree.PartOne.SEITZX.cert5.check = true ∧
       CFSG.RankThree.PartOne.SEITZX.cert7.check = true)
   rcases hp with rfl | rfl

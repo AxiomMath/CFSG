@@ -155,8 +155,6 @@ theorem mem_f4Ord {k : ℕ} (hk : k < 1152) : k ∈ f4Ord := by
   rw [← List.mem_toFinset, Finset.eq_of_subset_of_card_le hsub hcard]
   exact Finset.mem_range.mpr hk
 
-theorem f4_roots_length : Tag.F4.rootCertificate.roots.length = 48 := by decide +kernel
-
 theorem f4Code_zero : f4Code 0 = 794688 := by
   have h := f4CheckBase_eq
   simp only [f4CheckBase, Bool.and_eq_true, beq_iff_eq] at h
@@ -216,8 +214,8 @@ theorem f4Digit_act
     (hj : j < 4) :
     f4Digit (f4Act i c) j = Tag.F4.rootCertificate.image (f4Digit c j) i := by
   have himg : ∀ j < 4, Tag.F4.rootCertificate.image (f4Digit c j) i < 64 := fun j hj => by
-    have := rootCertificate_image_lt (τ := .F4) (by rw [f4_roots_length]; exact hc j hj) i
-    rw [f4_roots_length] at this
+    have := rootCertificate_image_lt (τ := .F4) (by rw [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length]; exact hc j hj) i
+    rw [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length] at this
     omega
   obtain ⟨e0, e1, e2, e3⟩ := f4Digit_pack (himg 0 (by norm_num)) (himg 1 (by norm_num))
     (himg 2 (by norm_num)) (himg 3 (by norm_num))
@@ -238,7 +236,7 @@ theorem f4Realizes_one :
   intro j
   have hd : f4Digit 794688 j = j := by
     fin_cases j <;> decide
-  rw [hd, one_smul, (rootCertificate_basis_table (τ := .F4)).2.1 j]
+  rw [hd, one_smul, (Blueprint.Chevalley.cert_basis_table (τ := .F4)).2.1 j]
   exact ⟨by fin_cases j <;> decide, rfl⟩
 
 theorem F4Realizes.digit_lt
@@ -252,10 +250,10 @@ theorem F4Realizes.simple_mul
   have hj : (j : ℕ) < 4 := j.2
   rw [f4Digit_act i h.digit_lt hj]
   have hlt : f4Digit c j < Tag.F4.rootCertificate.roots.length := by
-    rw [f4_roots_length]; exact (h j).1
+    rw [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length]; exact (h j).1
   refine ⟨?_, ?_⟩
   · have := rootCertificate_image_lt hlt i
-    rwa [f4_roots_length] at this
+    rwa [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length] at this
   · rw [mul_smul, (h j).2, simple_smul, rootCertificate_root_image hlt]
 
 theorem F4Realizes.eq
@@ -268,8 +266,8 @@ theorem F4Realizes.code_eq
     (h' : F4Realizes w c') (hc : c < 64 ^ 4) (hc' : c' < 64 ^ 4) : c = c' := by
   refine eq_of_f4Digit_eq hc hc' fun j hj => ?_
   have e := (h ⟨j, hj⟩).2.symm.trans (h' ⟨j, hj⟩).2
-  exact rootCertificate_root_injOn (by rw [f4_roots_length]; exact (h ⟨j, hj⟩).1)
-    (by rw [f4_roots_length]; exact (h' ⟨j, hj⟩).1) e
+  exact LieType.Steinberg.Minuscule.MinData.root_injOn (by rw [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length]; exact (h ⟨j, hj⟩).1)
+    (by rw [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length]; exact (h' ⟨j, hj⟩).1) e
 
 @[expose] def f4WordAux : ℕ → ℕ → List (Fin Tag.F4.rank)
   | 0, _ => []

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignRigid
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,35 +18,9 @@ section Perm
 
 variable {K : Type} [Field K] {N : ℕ}
 
-theorem permSp_mem_spBlock_of_forall_fix {π : Equiv.Perm (Fin N)} {R : Finset (Fin N)}
-    (hπ : ∀ i, i ∉ R → π i = i) : permSp K π ∈ spBlock K R := by
-  rw [mem_spBlock]
-  intro a b hab
-  rw [mat_permSp, spIncl_apply, Matrix.one_apply]
-  have hp : ∀ c : Fin N ⊕ Fin N, planeOf (Sum.map π π c) = π (planeOf c) := fun c => by
-    rcases c with i | i <;> rfl
-  have hfix : ∀ c : Fin N ⊕ Fin N, c ∉ planeCoords R → Sum.map π π c = c := fun c hc => by
-    rw [mem_planeCoords] at hc
-    rcases c with i | i
-    · simp only [Sum.map_inl, hπ i hc]
-    · simp only [Sum.map_inr, hπ i hc]
-  by_cases hb : b ∈ planeCoords R
-  · have ha : a ∉ planeCoords R := fun ha => hab ⟨ha, hb⟩
-    have h1 : a ≠ Sum.map π π b := by
-      rintro rfl
-      apply ha
-      rw [mem_planeCoords] at hb ⊢
-      rw [hp]
-      by_contra hc
-      have h2 := hπ _ hc
-      exact hc (by rwa [π.injective h2])
-    have h2 : a ≠ b := fun h => ha (h ▸ hb)
-    rw [ite_eq_right h1, ite_eq_right h2]
-  · rw [hfix b hb]
-
 theorem permSp_swap_mem_spBlock_compl {R : Finset (Fin N)} {p p' : Fin N} (hp : p ∉ R)
     (hp' : p' ∉ R) : permSp K (Equiv.swap p p') ∈ spBlock K Rᶜ :=
-  permSp_mem_spBlock_of_forall_fix fun i hi => by
+  permSp_mem_spBlock_of_fix fun i hi => by
     rw [Finset.mem_compl, not_not] at hi
     exact Equiv.swap_apply_of_ne_of_ne (fun h => hp (h ▸ hi)) (fun h => hp' (h ▸ hi))
 

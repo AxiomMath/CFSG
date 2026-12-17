@@ -237,3 +237,40 @@ theorem eq_top_of_subring {K : Type} [Field K] [Finite K] (k : Subfield K)
 end FieldTheory
 
 end CFSG.LieType.SeitzGeneration.ExcOuterLeOne
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem twE6_mem_reflect_node (P : Subgroup ↥(adjointGroup Tag.E6 K)) {i : Fin Tag.E6.rank}
+    (hwi : CFSG.LieType.Steinberg.weylElement (xPar (rootOperatorFamily Tag.E6)) i (1 : Kˣ) ∈ P)
+    {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) (u : K) :
+    xPar (rootOperatorFamily Tag.E6) β u ∈ P ↔
+      xPar (rootOperatorFamily Tag.E6) (reflect Tag.E6 i β) u ∈ P := by
+  have key : ∀ {β : Fin Tag.E6.rank → ℤ}, IsRoot Tag.E6 β → ∀ u : K,
+      xPar (rootOperatorFamily Tag.E6) β u ∈ P →
+        xPar (rootOperatorFamily Tag.E6) (reflect Tag.E6 i β) u ∈ P := by
+    intro β hβ u hu
+    obtain ⟨ε, hε, h⟩ := weylElement_xPar_conj (F := rootOperatorFamily Tag.E6) (K := K) i hβ
+    have h1 := P.mul_mem (P.mul_mem hwi hu) (P.inv_mem hwi)
+    rw [h 1 u] at h1
+    have hrefl : CFSG.LieType.RootSystem.reflection Tag.E6.cartan i β = reflect Tag.E6 i β := by
+      rw [CFSG.LieType.RootSystem.reflection_apply]
+      rfl
+    rw [hrefl] at h1
+    simp only [Units.val_one, one_zpow, mul_one] at h1
+    rcases hε with rfl | rfl
+    · simpa using h1
+    · have h2 := P.inv_mem h1
+      rw [xPar_neg] at h2
+      simpa using h2
+  refine ⟨key hβ u, fun h => ?_⟩
+  have := key (IsRoot.reflect i hβ) u h
+  rwa [reflect_reflect] at this
+
+end CFSG.LieType.SeitzGeneration.ExcOuterLeOne.TwOvergroup

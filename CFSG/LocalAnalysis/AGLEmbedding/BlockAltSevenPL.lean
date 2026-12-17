@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
 import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -87,7 +89,7 @@ theorem citedBlockAltSevenPL_of_eightSix (h86 : Asc81bEightSix) : CitedBlockAltS
     fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU L))
     (fun a b => Subtype.ext (QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU L)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   set π : ↥L →* ↥M ⧸ CFSG.pCore 2 ↥M := (QuotientGroup.mk' _).comp (Subgroup.inclusion hLc.le)
@@ -152,10 +154,10 @@ theorem citedBlockAltSevenPL_of_eightSix (h86 : Asc81bEightSix) : CitedBlockAltS
       rw [← Subgroup.subgroupOf_normalizer_eq hTH]
       exact Subgroup.mem_subgroupOf.mpr (hPT (Subgroup.mem_subgroupOf.mp hp)))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPH).toEquiv] at h72
-  rwa [hbar _ inf_le_right, card_map_eq_card_map_of_ker_eq hker, himg _ inf_le_right]
+  rwa [hbar _ inf_le_right, card_map_eq_of_ker_eq hker, himg _ inf_le_right]
 
 theorem citedBlockAltSevenPL_holds : CitedBlockAltSevenPL :=
   citedBlockAltSevenPL_of_eightSix
-    (asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved)
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved)
 
 end CFSG.AGLEmbedding

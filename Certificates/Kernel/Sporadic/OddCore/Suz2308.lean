@@ -18,6 +18,12 @@ import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import CFSG.Sporadic.SuzOddCore.Perms
 import CFSG.Sporadic.SuzOddCore.CertChain
 import CFSG.Sporadic.Schreier.PairChain
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -29,16 +35,12 @@ open CFSG.Sporadic.SuzOddCore CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.
 open CFSG.KS.Row CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.Raw CFSG.KS.Mathieu CFSG.PSL3Four.Native
 open CFSG.Certificates.Native CertificateChecks.KernelSpor
 
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
 theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
 
-theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c then t else e := by cases c <;> rfl
-
-theorem o2_eq (f g : Nat → Nat) (x : Nat) : o2 f g x = f (g x) := strictN_app _ _
+theorem o2_eq (f g : Nat → Nat) (x : Nat) : o2 f g x = f (g x) := QMdlK.strictN_q _ _
 
 theorem itr_succ (f : Nat → Nat) (k x : Nat) : itr f (k + 1) x = f (itr f k x) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem itr_zero (f : Nat → Nat) (x : Nat) : itr f 0 x = x := rfl
 
@@ -50,48 +52,14 @@ theorem itr_congr {f g : Nat → Nat} (hfg : ∀ y < 22880, f y = g y) (hf : ∀
     rw [itr_succ, itr_succ, ← e, hfg _ hl]
     exact ⟨rfl, by rw [← hfg _ hl]; exact hf _ hl⟩
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · rw [beq_eq_false_iff_ne]
-    intro e
-    rw [e, Nat.beq_refl] at h
-    exact absurd h (by decide)
-  · rw [Nat.eq_of_beq_eq_true h]
-    exact beq_self_eq_true _
-
-theorem alt_iff {n : Nat} {p : Nat → Bool} : allLt n p = true ↔ ∀ i < n, p i = true :=
-  CFSG.Monster.B.Co2.allLt_iff
-
-theorem comp_eqA (n : Nat) (p q : Array Nat) : comp n p q = compA n p q := rfl
-
 theorem eqA_true {n : Nat} {t u : Array Nat} (h : ∀ x < n, t[x]! = u[x]!) : eqA n t u = true :=
-  alt_iff.2 fun i hi => beq_iff_eq.2 (h i hi)
+  CFSG.Monster.B.Co2.allLt_iff.2 fun i hi => beq_iff_eq.2 (h i hi)
 
 theorem eqA_false {n x : Nat} {t u : Array Nat} (hx : x < n) (h : t[x]! ≠ u[x]!) :
     eqA n t u = false := by
   cases e : eqA n t u
   · rfl
-  · exact absurd (beq_iff_eq.1 (alt_iff.1 e x hx)) h
-
-theorem arr_eq {n : Nat} {t u : Array Nat} (ht : t.size = n) (hu : u.size = n)
-    (h : ∀ x < n, t[x]! = u[x]!) : t = u := by
-  apply Array.ext
-  · rw [ht, hu]
-  · intro i h1 h2
-    rw [← getElem!_pos t i h1, ← getElem!_pos u i h2]
-    exact h i (by omega)
-
-theorem size_wordA (n : Nat) (S Sinv : Array (Array Nat)) (w : List Int) :
-    (wordA n S Sinv w).size = n := by
-  cases w <;> simp [wordA, compA, idA]
-
-theorem map_get {L : Array (Array Nat)} {f : Array Nat → Array Nat} {j : Nat} (hj : j < L.size) :
-    (L.map f)[j]! = f L[j]! := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos L j hj]
-
-theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
+  · exact absurd (beq_iff_eq.1 (CFSG.Monster.B.Co2.allLt_iff.1 e x hx)) h
 
 theorem rl_get {F : Nat → Nat} {o x : Nat} (hx : x < 22880) :
     (rowArr 22880 15 F o)[x]! = rl F o x := rowArr_get hx
@@ -107,9 +75,6 @@ theorem cert_inv {k : Nat} (hk : k < 12) :
 
 theorem cert_rngF {k : Nat} (hk : k < 12) : ∀ i < 22880, rg 15 (mask 15) SuzCertT.F (ofs k) i < 22880 :=
   rpermK_range (allN_spec cert_perms k hk)
-
-theorem strong_get {j : Nat} (hj : j < 10) : certStrongArrs[j]! = certArr (j + 2) := by
-  interval_cases j <;> simp [certStrongArrs]
 
 theorem strongInv_get {j : Nat} (hj : j < 10) :
     certStrongInvs[j]! = rowArr 22880 15 SuzCertI (ocs j) := by
@@ -215,7 +180,7 @@ theorem wpC_repP {w : List Int} (hw : lettersOK 12 w = true) :
     (∃ g ∈ suzP, ∀ y : Fin 22880, wpC w y = g y) ∧ ∀ x < 22880, wpC w x < 22880 := by
   have hs : 12 ≤ crtL.size := by simp [crtL]
   have hi : ∀ j < 12, (crtL.map (invCand 22880))[j]! = rowArr 22880 15 SuzCertI (ofs j) :=
-    fun j hj => by rw [map_get (L := crtL) (j := j) (by omega), crt_get hj, cert_inv hj]
+    fun j hj => by rw [KernelOm2.get_map (a := crtL) (i := j) (by omega), crt_get hj, cert_inv hj]
   have h := rwordPt_eq (kS := 12) (O := ofs) (S := crtL) (Sinv := crtL.map (invCand 22880))
     (fun j hj => (crt_get hj).trans (certArr_eq hj)) hi (fun j hj => cert_rngF hj)
     (fun j hj => cert_rngG hj) w hw
@@ -249,7 +214,7 @@ theorem fe_top (k : Nat) : (fullExtArrList (k + 1))[8 + k]! =
 theorem rwG_cons (f g : Nat → Nat → Nat) (z : Int) (wd : List Int) (x : Nat) :
     rwG f g (z :: wd) x = Int.rec (motive := fun _ => Nat) (fun k => f (Nat.sub k 1) (rwG f g wd x))
       (fun k => g k (rwG f g wd x)) z :=
-  strictN_app (rwG f g wd x) fun y => Int.rec (motive := fun _ => Nat) (fun k => f (Nat.sub k 1) y)
+  QMdlK.strictN_q (rwG f g wd x) fun y => Int.rec (motive := fun _ => Nat) (fun k => f (Nat.sub k 1) y)
     (fun k => g k y) z
 
 theorem rwG_eq {n kS kI : Nat} {L M : Array (Array Nat)} {f g : Nat → Nat → Nat}
@@ -371,7 +336,7 @@ theorem suzLvl_facts {p : Nat} (hp : p < 6) :
       fy (8 + k) (fyi (8 + k) p) = p) ∧
     ∀ a < 5, tx a p = rwG fy fyi (sylowQuotWords.getD a []) p := by
   have h := allN_spec suzLvl p hp
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   refine ⟨fun k hk => ?_, fun a ha => Nat.eq_of_beq_eq_true (allN_spec h.2 a ha)⟩
   have e := allN_spec h.1 k hk
   simp only [Bool.and_eq_true, Nat.add_eq] at e
@@ -388,7 +353,7 @@ theorem FE_repP : ∀ k ≤ 6, ∀ j < 8 + k, RepSuz (fullExtArrList k)[j]!
     · obtain rfl : j = 8 + k := by omega
       rw [fe_top k]
       refine repP_word (kS := 8 + k) (fun h hh => FE_repP k (by omega) h hh) (fun h hh => ?_) ?_
-      · rw [map_get (L := fullExtArrList k) (j := h) (by rw [fe_size]; omega)]
+      · rw [KernelOm2.get_map (a := fullExtArrList k) (i := h) (by rw [fe_size]; omega)]
         obtain ⟨g, -, hr⟩ := FE_repP k (by omega) h hh
         exact CFSG.KS.Raw.isInvA_of_rep hr (CFSG.KS.Raw.rep_invCand hr)
       · have : k < 6 := by omega
@@ -404,7 +369,7 @@ theorem fe_lvl : ∀ k ≤ 6, ∀ j < 8 + k, ∀ x < 22880, ((fullExtArrList k)[
     (((fullExtArrList k).map (invCand 22880))[j]!)[x]! = fyi j x
   | 0, _, j, hj, x, hx => by
     have h8 : j < 8 := by omega
-    rw [map_get (L := fullExtArrList 0) (j := j) (by rw [fe_size]; omega), fe0_get h8,
+    rw [KernelOm2.get_map (a := fullExtArrList 0) (i := j) (by rw [fe_size]; omega), fe0_get h8,
       cert_inv (k := j + 4) (by omega), cert_get (k := j + 4) (by omega) hx, rl_get hx, fy_lo h8,
       fyi_lo h8]
     exact ⟨rfl, rfl⟩
@@ -414,8 +379,8 @@ theorem fe_lvl : ∀ k ≤ 6, ∀ j < 8 + k, ∀ x < 22880, ((fullExtArrList k)[
     · have e1 := fe_lt (k := k) h
       have e2 : ((fullExtArrList (k + 1)).map (invCand 22880))[j]! =
           ((fullExtArrList k).map (invCand 22880))[j]! := by
-        rw [map_get (L := fullExtArrList (k + 1)) (by rw [fe_size]; omega),
-          map_get (L := fullExtArrList k) (by rw [fe_size]; omega), e1]
+        rw [KernelOm2.get_map (a := fullExtArrList (k + 1)) (by rw [fe_size]; omega),
+          KernelOm2.get_map (a := fullExtArrList k) (by rw [fe_size]; omega), e1]
       rw [e1, e2]
       exact ih j h x hx
     obtain rfl : j = 8 + k := by omega
@@ -449,7 +414,7 @@ theorem fe_lvl : ∀ k ≤ 6, ∀ j < 8 + k, ∀ x < 22880, ((fullExtArrList k)[
       rw [o2_eq] at e
       exact e.symm
     refine ⟨htop x hx, ?_⟩
-    rw [map_get (L := fullExtArrList (k + 1)) (by rw [fe_size]; omega)]
+    rw [KernelOm2.get_map (a := fullExtArrList (k + 1)) (by rw [fe_size]; omega)]
     exact ((CFSG.KS.Raw.rep_invCand hrep ⟨x, hx⟩).trans (congrArg Fin.val (einv ⟨x, hx⟩))).trans
       (hr2 ⟨x, hx⟩).symm
 
@@ -480,7 +445,7 @@ theorem T_get {a x : Nat} (ha : a < 5) (hx : x < 22880) :
   have hT : RepSuz (tFullOf fullExtArrs)[a]! := by
     rw [he]
     refine repP_word (kS := 14) (fun h hh => full_repP hh) (fun h hh => ?_) hl
-    rw [map_get (L := fullExtArrs) (j := h) (by rw [full_size]; exact hh)]
+    rw [KernelOm2.get_map (a := fullExtArrs) (i := h) (by rw [full_size]; exact hh)]
     obtain ⟨g, -, hr⟩ := full_repP hh
     exact CFSG.KS.Raw.isInvA_of_rep hr (CFSG.KS.Raw.rep_invCand hr)
   obtain ⟨g, hg, hrep⟩ := hT
@@ -495,21 +460,12 @@ theorem T1_get {a x : Nat} (ha : a < 5) (hx : x < 22880) :
 
 theorem tx_lt {a x : Nat} (ha : a < 5) (hx : x < 22880) : tx a x < 22880 := (T_get ha hx).2
 
-theorem foldr_addV (g : Nat → Nat) (l : List Nat) (s : Nat) :
-    l.foldr (fun d s => Nat.add s (g d)) s = s + (l.map g).sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.foldr_cons, ih]
-    simp only [List.map_cons, List.sum_cons, Nat.add_eq]
-    omega
-
 theorem s23cV_eq (x : Nat) : s23cV x = if cenP x = true then
     (if Nat.beq (cf 3 x) x = true then 1 else 0) + ((if Nat.beq (cf 4 x) x = true then 8192 else 0) +
       (if bAnd(notB (Nat.beq x 0), Nat.beq (zx x) x) = true then 67108864 else 0))
     else 549755813888 := by
   rw [s23cV.eq_1]
-  simp only [nIf_eq, Nat.add_eq]
+  simp only [CFSG.KC.SlpM.chk_nIf, Nat.add_eq]
 
 theorem s23cV_sum (o : Nat) : ∀ l : List Nat,
     (l.map fun d => s23cV (o + d)).sum < 549755813888 →
@@ -557,22 +513,16 @@ theorem s23cS_spec {q N : Nat} (h : s23cB q N = true) (hN : N < 549755813888) :
     s23cQ (fun i => bAnd(notB (Nat.beq i 0), Nat.beq (zx i) i)) (5720 * q) = N / 67108864 := by
   rw [s23cB.eq_1] at h
   have e := Nat.eq_of_beq_eq_true h
-  rw [s23cS.eq_1, CFSG.KS.Raw.Orb.foldN_eq, foldr_addV, Nat.zero_add] at e
+  rw [s23cS.eq_1, CFSG.KS.Raw.Orb.foldN_eq, CFSG.foldr_addV, Nat.zero_add] at e
   have hs := s23cV_sum (5720 * q) (List.range 5720) (by rw [← e] at hN; exact hN)
   refine ⟨fun d hd => hs.1 d (List.mem_range.2 hd), s23dig ?_ (s23cQ_le _ _) (s23cQ_le _ _)⟩
   rw [← e]
   exact hs.2
 
-theorem filter_len_add (p : Nat → Bool) (a b : Nat) :
-    ((List.range (a + b)).filter p).length =
-      ((List.range a).filter p).length + ((List.range b).filter fun d => p (a + d)).length := by
-  rw [List.range_add, List.filter_append, List.length_append, List.filter_map, List.length_map]
-  rfl
-
 theorem cnt_full (p : Nat → Bool) : ((List.range 22880).filter p).length =
     s23cQ p 0 + s23cQ p 5720 + s23cQ p 11440 + s23cQ p 17160 := by
   have e : (22880 : Nat) = 0 + 5720 + 5720 + 5720 + 5720 := by norm_num
-  rw [e, filter_len_add, filter_len_add, filter_len_add, filter_len_add]
+  rw [e, CFSG.filter_len_add, CFSG.filter_len_add, CFSG.filter_len_add, CFSG.filter_len_add]
   simp only [List.range_zero, List.filter_nil, List.length_nil, Nat.zero_add, Nat.reduceAdd, s23cQ]
 
 theorem cqF0 : (∀ d < 5720, cenP (5720 * 0 + d) = true) ∧
@@ -622,7 +572,7 @@ theorem cen_counts : ((List.range 22880).filter fun i => Nat.beq (cf 3 i) i).len
 theorem sbase_facts {p : Nat} (hp : p < 6) : zx p = itr (wpS zWord) 7 p ∧ gx p = wpC fusW p ∧
     cf 3 p = tx 1 p := by
   have h := allN_spec sbase p hp
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem cenP_eqs {y : Nat} (hy : y < 22880) : cf 0 y = y ∧ zx y = cf 5 (cf 8 y) ∧
@@ -630,7 +580,7 @@ theorem cenP_eqs {y : Nat} (hy : y < 22880) : cf 0 y = y ∧ zx y = cf 5 (cf 8 y
     cf 7 y = cf 6 (zx y) ∧ cf 8 y = wpC suzC8W (cf 5 (wpC suzC8W y)) ∧ cf 5 y = wpC suzC5W y := by
   have h := cen_all y hy
   unfold cenP at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, h4, h5, h6, h7, h8, h3⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6,
@@ -687,7 +637,7 @@ theorem z_get {x : Nat} (hx : x < 22880) : zArr[x]! = zx x ∧ zx x < 22880 := b
       itr (fun v => (wordA 22880 certStrongArrs certStrongInvs zWord)[v]!) k y := by
     intro k
     induction k with
-    | zero => intro y hy; rw [powArr, idA_get hy]; rfl
+    | zero => intro y hy; rw [powArr, PK.idA_get' hy]; rfl
     | succ k ih =>
       intro y hy
       rw [powArr, compA_get hy, ih y hy, itr_succ]
@@ -713,7 +663,7 @@ theorem zP_facts {x : Nat} (hx : x < 22880) : itr zx 3 x = x ∧
         (nIf(Nat.beq (nget S2308W (Nat.add 82 j)) 0, zx p, o2 zx zx p))) = true := fun p hp => by
     have h := allN_spec zbase p hp
     unfold zBP at h
-    simp only [bAnd_eq, Bool.and_eq_true] at h
+    simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
     exact h
   refine ⟨?_, fun j hj => ?_⟩
   · have h3 : ∀ y : Fin 22880, itr zx 3 y = (g * (g * g)) y := fun y => by
@@ -737,7 +687,7 @@ theorem zP_facts {x : Nat} (hx : x < 22880) : itr zx 3 x = x ∧
     have hbj : ∀ p < 6, o2 (cgk (Nat.add j 4)) (o2 zx (ci (Nat.add j 4))) p =
         nIf(Nat.beq (nget S2308W (Nat.add 82 j)) 0, zx p, o2 zx zx p) :=
       fun p hp => Nat.eq_of_beq_eq_true (allN_spec (hb p hp).2 j hj)
-    simp only [nIf_eq] at hbj ⊢
+    simp only [CFSG.KC.SlpM.chk_nIf] at hbj ⊢
     cases hcb : Nat.beq (nget S2308W (Nat.add 82 j)) 0
     · simp only [hcb, Bool.false_eq_true, ite_false] at hbj ⊢
       exact suz_eqF hL (repF_comp hz hz) hm (suzP.mul_mem hg hg) hbj x hx
@@ -752,7 +702,7 @@ theorem compA3 {t : Array Nat} {f : Nat → Nat} (ht : ∀ y < 22880, t[y]! = f 
 
 theorem ld_eq {i : Nat} (hi : i < 280) (h : i < localDomain.length) : localDomain[i] = ld i := by
   simp only [localDomain_eq, Array.getElem_toList]
-  rw [← getElem!_pos _ i (by simpa [unpack] using hi), CFSG.KS.Raw.Orb.unpack_get hi]
+  rw [← getElem!_pos _ i (by simpa [unpack] using hi), SporSch.unpack_getT hi]
   rfl
 
 theorem dom_len : localDomain.length = 280 := domain.1
@@ -780,7 +730,7 @@ theorem rst_facts : (∀ j < 14, ∀ i < 280, fy j (ld i) = ld (pg 9 (mask 9) (S
     (∀ j < 14, S2308LC.S j = SuzLocR (Nat.add 8 j)) ∧
     (∀ t < 4, nget [0, 1, 2, 3] t = pg 9 (mask 9) S2308LC.BP t) := by
   have h := rst
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨fun j hj i hi => Nat.eq_of_beq_eq_true (allN_spec (allN_spec h1 j hj) i hi),
     fun a ha i hi => Nat.eq_of_beq_eq_true (allN_spec (allN_spec h2 a ha) i hi),
@@ -831,8 +781,8 @@ theorem delta_eq : deltaOf zArr = localDomain := by
       apply List.filter_congr
       intro x hx
       rw [List.mem_range] at hx
-      rw [bAnd_eq, notB_eq, (z_get hx).1]
-      simp only [bne, beq_nat]
+      rw [Orb.bAnd_eq, notB_eq, (z_get hx).1]
+      simp only [bne, CFSG.KC.NatBuckets.beqN]
     unfold deltaOf
     rw [hfc]
     exact hcnt
@@ -873,7 +823,7 @@ theorem conj_case {j : Nat} (hj : j < 8) :
 
 theorem zpt_facts : zx 0 = 0 ∧ zx (nget S2308W 0) ≠ nget S2308W 0 ∧ nget S2308W 0 < 22880 := by
   have hc := zpts
-  simp only [bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at hc
+  simp only [Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at hc
   refine ⟨Nat.eq_of_beq_eq_true hc.1, fun h => ?_, Eq.mp Nat.blt_eq hc.2.2⟩
   rw [h, Nat.beq_refl] at hc
   exact absurd hc.2.1 (by decide)
@@ -883,10 +833,10 @@ theorem zChecks_ok : zChecks = true := by
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨eqA_true fun x hx => ?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [compA3 (fun y hy => (z_get hy).1) (fun y hy => (z_get hy).2) hx, (zP_facts hx).1,
-      idA_get hx]
+      PK.idA_get' hx]
   · rw [Bool.not_eq_true']
     obtain ⟨-, h1, h2⟩ := zpt_facts
-    exact eqA_false h2 (by rw [(z_get h2).1, idA_get h2]; exact h1)
+    exact eqA_false h2 (by rw [(z_get h2).1, PK.idA_get' h2]; exact h1)
   · rw [(z_get (x := 0) (by norm_num)).1, zpt_facts.1]
     rfl
   · rw [List.all_eq_true]
@@ -902,8 +852,8 @@ theorem zChecks_ok : zChecks = true := by
 
 theorem restrict_eq {t : Array Nat} {P : Nat} (h : ∀ i < 280, t[ld i]! = ld (pg 9 (mask 9) P i))
     (hr : ∀ i < 280, pg 9 (mask 9) P i < 280) : restrictArr localDomain t = unpack 280 9 P := by
-  refine arr_eq (n := 280) (by simp [restrictArr, dom_len]) (by simp [unpack]) fun i hi => ?_
-  rw [CFSG.KS.Raw.Orb.unpack_get hi, getElem!_pos _ i (by simp [restrictArr, dom_len]; exact hi)]
+  refine CFSG.arr_eq_of_get (n := 280) (by simp [restrictArr, dom_len]) (by simp [unpack]) fun i hi => ?_
+  rw [SporSch.unpack_getT hi, getElem!_pos _ i (by simp [restrictArr, dom_len]; exact hi)]
   simp only [restrictArr, List.getElem_toArray, List.getElem_map]
   rw [ld_eq hi, h i hi, ← ld_eq (hr i hi) (by rw [dom_len]; exact hr i hi),
     dom_nodup.idxOf_getElem]
@@ -912,13 +862,11 @@ theorem unpack_rng {P Q : Nat} (h : invEqK 280 9 (mask 9) (280 * 9) P Q = true) 
     ∀ i < 280, pg 9 (mask 9) P i < 280 := by
   intro i hi
   have := (isInvA_spec (invEqK_sound h).2 hi).1
-  rwa [CFSG.KS.Raw.Orb.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 theorem canon_rng {P : Nat} (h : canonK 280 9 (mask 9) (280 * 9) P = true) :
     ∀ i < 280, pg 9 (mask 9) P i < 280 := fun i hi =>
   Eq.mp Nat.blt_eq (allN_spec (range_of_canonK h) i hi)
-
-theorem loc_get {k : Nat} (hk : k < 22) : localRun k = unpack 280 9 (SuzLocR k) := localRun_eq hk
 
 theorem restrict_F {j : Nat} (hj : j < 14) :
     restrictArr localDomain fullExtArrs[j]! = unpack 280 9 (SuzLocR (Nat.add 8 j)) :=
@@ -930,7 +878,7 @@ theorem binds : Binds 280 9 S2308LC.S 14 4 S2308LC.BP localStrongArrs localBaseN
     simp [localBaseNat], fun t ht => ?_⟩
   · rw [getElem!_pos _ j (by simp [localStrongArrs]; exact hj)]
     simp only [localStrongArrs, Array.getElem_ofFn]
-    rw [loc_get (k := 8 + j) (by omega), rst_facts.2.2.2.2.2.1 j hj]
+    rw [CertificateChecks.KernelSpor.OddCore.localRun_eq (k := 8 + j) (by omega), rst_facts.2.2.2.2.2.1 j hj]
     rfl
   · rw [← rst_facts.2.2.2.2.2.2 t ht]
     interval_cases t <;> rfl
@@ -943,7 +891,7 @@ theorem gen_eq : localStrongArrs.extract 0 8 = localGenArrs := by
     simp only [Array.getElem_extract, localStrongArrs, localGenArrs, Array.getElem_ofFn, Nat.zero_add]
     have e := rst_facts.2.2.2.2.1 i hi
     simp only [Nat.add_eq] at e
-    rw [loc_get (k := 8 + i) (by omega), loc_get (k := i) (by omega), ← e]
+    rw [CertificateChecks.KernelSpor.OddCore.localRun_eq (k := 8 + i) (by omega), CertificateChecks.KernelSpor.OddCore.localRun_eq (k := i) (by omega), ← e]
 
 theorem orb_eq : rawOrbitSizes 280 localStrongArrs localBaseNat.toArray = [280, 36, 216, 3] := by
   rw [rawOrbitSizesK_sound binds lperm S2308LC.hl]
@@ -960,7 +908,7 @@ theorem localChecks_ok : localChecks fullExtArrs = true := by
   unfold localChecks
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨full_size, dom_len⟩, ?_⟩, ?_⟩, chain_ok⟩, by rw [orb_eq]; rfl⟩, by rw [orb_eq]; rfl⟩
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
     rw [beq_iff_eq]
     have e : certStrongArrs[localStrongIdx.getD k 0]! = fullExtArrs[k]! := by
@@ -969,22 +917,22 @@ theorem localChecks_ok : localChecks fullExtArrs = true := by
     rw [e, restrict_F (j := k) (by omega),
       getElem!_pos localGenArrs k (by simp [localGenArrs]; exact hk)]
     simp only [localGenArrs, Array.getElem_ofFn]
-    rw [loc_get (k := k) (by omega), ← rst_facts.2.2.2.2.1 k hk]
-  · rw [alt_iff]
+    rw [CertificateChecks.KernelSpor.OddCore.localRun_eq (k := k) (by omega), ← rst_facts.2.2.2.2.1 k hk]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro j hj
     rw [Bool.and_eq_true, beq_iff_eq, restrict_F hj]
     obtain ⟨g, -, hr⟩ := full_repP hj
     refine ⟨CFSG.KS.Raw.isInvA_of_rep hr (CFSG.KS.Raw.rep_invCand hr), ?_⟩
     rw [getElem!_pos localStrongArrs j (by simp [localStrongArrs]; exact hj)]
     simp only [localStrongArrs, Array.getElem_ofFn]
-    rw [loc_get (k := 8 + j) (by omega)]
+    rw [CertificateChecks.KernelSpor.OddCore.localRun_eq (k := 8 + j) (by omega)]
     rfl
 
 theorem pen_facts : szOK 280 9 = true ∧ (∀ a < 5, canonK 280 9 (mask 9) (280 * 9) (S2308CE.G a) = true) ∧
     S2308CE.k = 5 ∧ S2308CE.cnt = 729 ∧ canonK 280 9 (mask 9) (280 * 9) (SuzCenC 3) = true ∧
     SuzCenC 3 ≠ pidn 280 9 ∧ penumHdK (pidn 280 9) S2308CE.cnt 729 S2308CE.T S2308CE.PL = true := by
   have h := pen
-  simp only [bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨h1, fun a ha => allN_spec h2 a ha, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4, h5,
     fun e => ?_, h7⟩
@@ -993,7 +941,7 @@ theorem pen_facts : szOK 280 9 = true ∧ (∀ a < 5, canonK 280 9 (mask 9) (280
 
 theorem id_canon : canonK 280 9 (mask 9) (280 * 9) (pidn 280 9) = true := by
   have h := nw
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h.1
 
 theorem s23Pt_sound {n w k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
@@ -1007,7 +955,7 @@ theorem s23Pt_sound {n w k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     intro i hi
     have hq := h i hi
     unfold s23Pt at hq
-    simp only [CFSG.KS.Raw.Orb.strictB_eq, bAnd_eq, Bool.and_eq_true,
+    simp only [CFSG.KS.Raw.Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true,
       CFSG.KS.Raw.Orb.allN_iff] at hq
     obtain ⟨hA, hB, -⟩ := hq
     refine ⟨fun hi0 => ?_, fun j hj => Nat.eq_of_beq_eq_true (hB j hj).2.1⟩
@@ -1038,7 +986,7 @@ theorem s23Pt_sound {n w k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
   have hq := h i hi
   unfold s23Pt at hq
   unfold penumPtK
-  simp only [CFSG.KS.Raw.Orb.strictB_eq, bAnd_eq, Bool.and_eq_true] at hq ⊢
+  simp only [CFSG.KS.Raw.Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at hq ⊢
   obtain ⟨hA, hB, hC⟩ := hq
   refine ⟨hc i hi, ?_, hB, hC⟩
   cases hb : Nat.beq i (nat_lit 0)
@@ -1066,7 +1014,7 @@ theorem s23Sl_spec {lo len : Nat} (h : s23Sl lo len = true) {i : Nat} (h1 : lo �
 theorem s23hd {root cnt cap : Nat} {T PL : Nat → Nat} (h : penumHdK root cnt cap T PL = true) :
     T 0 = root := by
   unfold penumHdK at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact Nat.eq_of_beq_eq_true h.2.2.1
 
 theorem pts_all {i : Nat} (hi : i < S2308CE.cnt) : penumPtK 280 9 (mask 9) (280 * 9) false
@@ -1082,7 +1030,7 @@ theorem pts_all {i : Nat} (hi : i < S2308CE.cnt) : penumPtK 280 9 (mask 9) (280 
 
 theorem C_get {a : Nat} (ha : a < 5) :
     (tCompOf (tFullOf fullExtArrs))[a]! = unpack 280 9 (S2308CE.G a) := by
-  rw [tCompOf, map_get (by rw [T_size]; exact ha)]
+  rw [tCompOf, KernelOm2.get_map (by rw [T_size]; exact ha)]
   exact restrict_eq (fun i hi => by rw [T1_get ha (ld_lt hi)]; exact rst_facts.2.1 a ha i hi)
     (canon_rng (pen_facts.2.1 a ha))
 
@@ -1101,7 +1049,7 @@ theorem rec_get {i : Nat} (hi : i < S2308CE.cnt) :
 
 theorem unpack_ne {p q : Nat} (hp : canonK 280 9 (mask 9) (280 * 9) p = true)
     (hq : canonK 280 9 (mask 9) (280 * 9) q = true) (h : p ≠ q) : unpack 280 9 p ≠ unpack 280 9 q :=
-  fun e => h (CFSG.KS.MulH.unpack_injH hp hq e)
+  fun e => h (CFSG.KC.L34KSnd.unpack_inj' hp hq e)
 
 theorem beq_unpack {p q : Nat} (hp : canonK 280 9 (mask 9) (280 * 9) p = true)
     (hq : canonK 280 9 (mask 9) (280 * 9) q = true) :
@@ -1111,16 +1059,6 @@ theorem beq_unpack {p q : Nat} (hp : canonK 280 9 (mask 9) (280 * 9) p = true)
     exact unpack_ne hp hq (fun h => by rw [h, Nat.beq_refl] at e; exact absurd e (by decide))
   · rw [Nat.eq_of_beq_eq_true e]
     exact beq_self_eq_true _
-
-theorem allN_false {n : Nat} {f : Nat → Bool} (h : allN n f = false) : ∃ i < n, f i = false := by
-  by_contra hc
-  push Not at hc
-  have := CFSG.KS.PackFld.allN_of_forall (n := n) (f := f) fun i hi => by
-    cases e : f i
-    · exact absurd e (hc i hi)
-    · rfl
-  rw [this] at h
-  exact absurd h (by decide)
 
 theorem idTab280 : idTab 280 = unpack 280 9 (pidn 280 9) := CFSG.KC.BfsPin.idA_eq pen_facts.1
 
@@ -1133,14 +1071,14 @@ theorem scan_ok : allLt (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs.s
       (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs[k]! == centerCompact 3 ||
       (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs[k]! ==
         comp 280 (centerCompact 3) (centerCompact 3)) = true := by
-  rw [alt_iff]
+  rw [CFSG.Monster.B.Co2.allLt_iff]
   intro k hk
   have hk' : k < S2308CE.cnt := by simpa [penumRec] using hk
   have hc := penumPt_canon (pts_all hk')
   have hcc := pen_facts.2.2.2.2.1
   have he := allN_spec esc k (by rw [← pen_facts.2.2.2.1]; exact hk')
   unfold escP at he
-  rw [strictB_app'] at he
+  rw [CFSG.KC.C690.gcSB] at he
   have hcomm : (allLt 5 fun a => comp 280 (tCompOf (tFullOf fullExtArrs))[a]!
       (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs[k]! ==
     comp 280 (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs[k]!
@@ -1155,18 +1093,18 @@ theorem scan_ok : allLt (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs.s
           (pcomp 280 9 (mask 9) (S2308CE.T k) (S2308CE.G a)) := by
       intro a ha
       have hg := pen_facts.2.1 a ha
-      rw [C_get ha, rec_get hk', comp_eqA, comp_eqA,
+      rw [C_get ha, rec_get hk', CFSG.KC.SuzCentreK.comp_eq_compA, CFSG.KC.SuzCentreK.comp_eq_compA,
         CFSG.KC.BfsPin.compA_unpack hg hc, CFSG.KC.BfsPin.compA_unpack hc hg]
       exact beq_unpack (CFSG.KC.BfsPin.canonK_pcomp hg hc) (CFSG.KC.BfsPin.canonK_pcomp hc hg)
     cases e : allN 5 (fun a => Nat.beq (pcomp 280 9 (mask 9) (S2308CE.G a) (S2308CE.T k))
         (pcomp 280 9 (mask 9) (S2308CE.T k) (S2308CE.G a)))
-    · obtain ⟨a, ha, hf⟩ := allN_false e
+    · obtain ⟨a, ha, hf⟩ := KernelSporSch.Rank4193.exists_of_allN_false e
       cases e2 : allLt 5 _
       · rfl
-      · have := alt_iff.1 e2 a ha
+      · have := CFSG.Monster.B.Co2.allLt_iff.1 e2 a ha
         rw [hpt a ha, hf] at this
         exact absurd this (by decide)
-    · exact alt_iff.2 fun a ha => by rw [hpt a ha]; exact allN_spec e a ha
+    · exact CFSG.Monster.B.Co2.allLt_iff.2 fun a ha => by rw [hpt a ha]; exact allN_spec e a ha
   rw [hcomm]
   revert he
   cases allN 5 (fun a => Nat.beq (pcomp 280 9 (mask 9) (S2308CE.G a) (S2308CE.T k))
@@ -1174,18 +1112,16 @@ theorem scan_ok : allLt (penumRec 280 9 S2308CE.cnt S2308CE.T S2308CE.PL).tabs.s
   · intro _
     rfl
   · intro he
-    rw [rec_get hk', idTab280, centerCompact_eq (r := 3) (by norm_num), comp_eqA,
+    rw [rec_get hk', idTab280, centerCompact_eq (r := 3) (by norm_num), CFSG.KC.SuzCentreK.comp_eq_compA,
       CFSG.KC.BfsPin.compA_unpack hcc hcc, beq_unpack hc id_canon, beq_unpack hc hcc,
       beq_unpack hc (CFSG.KC.BfsPin.canonK_pcomp hcc hcc)]
     simp only [Bool.not_true, Bool.false_or]
     revert he
     cases Nat.beq (S2308CE.T k) (pidn 280 9) <;> cases Nat.beq (S2308CE.T k) (SuzCenC 3) <;> simp
 
-theorem cf_lt {r x : Nat} (hr : r < 9) (hx : x < 22880) : cf r x < 22880 := cen_lt hr hx
-
 theorem powArr_get' {t : Array Nat} {f : Nat → Nat} (ht : ∀ y < 22880, t[y]! = f y)
     (hf : ∀ y < 22880, f y < 22880) : ∀ k, ∀ x < 22880, (powArr 22880 t k)[x]! = itr f k x
-  | 0, x, hx => by rw [powArr, idA_get hx]; rfl
+  | 0, x, hx => by rw [powArr, PK.idA_get' hx]; rfl
   | k + 1, x, hx => by
     rw [powArr, compA_get hx, powArr_get' ht hf k x hx, itr_succ,
       ht _ (itr_congr (fun y _ => rfl) hf k x hx).2]
@@ -1196,7 +1132,7 @@ theorem tx_repSuz {a : Nat} (ha : a < 5) : ∃ g ∈ suzP, ∀ y : Fin 22880, tx
 theorem s23cB8 {p : Nat} (hp : p < 6) : cf 8 p = cf 7 (zx p) := by
   have h := allN_spec cenbase p hp
   unfold cenBP at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact Nat.eq_of_beq_eq_true h.2.2.2.2.2.2.2
 
 theorem cenP_facts12 {x : Nat} (hx : x < 22880) :
@@ -1287,7 +1223,7 @@ theorem cenP_facts {x : Nat} (hx : x < 22880) :
       itr (cf 3) 3 p = p := fun p hp => by
     have h := allN_spec cenbase p hp
     unfold cenBP at h
-    simp only [bAnd_eq, Bool.and_eq_true] at h
+    simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
     obtain ⟨h2, h3, h4, h5, h7, h8, h9, -⟩ := h
     refine ⟨Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4,
       Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h7, fun a ha => ?_, Nat.eq_of_beq_eq_true h9⟩
@@ -1325,14 +1261,14 @@ theorem comm_eqA {t u : Array Nat} {f g : Nat → Nat} (ht : ∀ y < 22880, t[y]
 theorem sq_eqA {r r' : Nat} (hr : r < 9) (hr' : r' < 9) (h : ∀ x < 22880, o2 (cf r) (cf r) x = cf r' x) :
     eqA 22880 (compA 22880 (centerFull r) (centerFull r)) (centerFull r') = true :=
   eqA_true fun x hx => by
-    rw [compA_get hx, cen_get hr hx, cen_get hr (cf_lt hr hx), cen_get hr' hx, ← h x hx, o2_eq]
+    rw [compA_get hx, cen_get hr hx, cen_get hr (CertificateChecks.KernelSpor.OddCore.S2308.cen_lt hr hx), cen_get hr' hx, ← h x hx, o2_eq]
 
 theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf fullExtArrs)) =
     true := by
   have hz : ∀ y < 22880, zArr[y]! = zx y := fun y hy => (z_get hy).1
   have hzl : ∀ y < 22880, zx y < 22880 := fun y hy => (z_get hy).2
   have hc : ∀ y < 22880, (centerFull 3)[y]! = cf 3 y := fun y hy => cen_get (by norm_num) hy
-  have hcl : ∀ y < 22880, cf 3 y < 22880 := fun y hy => cf_lt (by norm_num) hy
+  have hcl : ∀ y < 22880, cf 3 y < 22880 := fun y hy => CertificateChecks.KernelSpor.OddCore.S2308.cen_lt (by norm_num) hy
   unfold sylowCenterChecks
   rw [enumC.1]
   simp only [Bool.and_eq_true, beq_iff_eq]
@@ -1342,7 +1278,7 @@ theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf
     sq_eqA (by norm_num) (by norm_num) fun x hx => (cenP_facts hx).2.2.2.1⟩,
     sq_eqA (by norm_num) (by norm_num) fun x hx => (cenP_facts hx).2.2.2.2.1⟩, ?_⟩, ?_⟩, ?_⟩,
     comm_eqA hc hz hcl hzl fun x hx => (cenP_facts hx).2.2.2.2.2.2.1⟩, ?_⟩, ?_⟩
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro r hr
     rw [Bool.and_eq_true]
     refine ⟨cen_perm hr, eqA_true fun x hx => ?_⟩
@@ -1350,9 +1286,9 @@ theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf
     rw [cen_get hr hx, (cenP_facts hx).1 r hr, compA_get hx,
       powArr_get' hz hzl (r % 3) x hx, powArr_get' hc hcl (r / 3) _ hy, o2_eq]
     rfl
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro r hr
-    rw [alt_iff]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro r' hr'
     have h := allN_spec (allN_spec cdist r hr) r' hr'
     by_cases hlt : r < r'
@@ -1360,7 +1296,7 @@ theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf
         rw [Nat.blt_eq]
         exact hlt
       rw [hb] at h
-      simp only [bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+      simp only [Orb.bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
       have hp := Eq.mp Nat.blt_eq h.1
       rw [decide_eq_true hlt, Bool.not_true, Bool.false_or, Bool.not_eq_true']
       refine eqA_false hp ?_
@@ -1379,7 +1315,7 @@ theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf
     cases e : Nat.beq (SuzCenC 3) (pidn 280 9)
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true e) pen_facts.2.2.2.2.2.1
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro a ha
     rw [Bool.and_eq_true]
     have ht : ∀ y < 22880, ((tFullOf fullExtArrs)[a]!)[y]! = tx a y := fun y hy => T1_get ha hy
@@ -1387,29 +1323,29 @@ theorem sylow_ok : sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf
     exact ⟨comm_eqA hc ht hcl htl fun x hx => ((cenP_facts hx).2.2.2.2.2.2.2.1 a ha).1,
       comm_eqA hz ht hzl htl fun x hx => ((cenP_facts hx).2.2.2.2.2.2.2.1 a ha).2⟩
   · exact eqA_true fun x hx => by
-      rw [powArr_get' hc hcl 3 x hx, (cenP_facts hx).2.2.2.2.2.2.2.2, idA_get hx]
+      rw [powArr_get' hc hcl 3 x hx, (cenP_facts hx).2.2.2.2.2.2.2.2, PK.idA_get' hx]
 
 theorem fusT_rep : RepSuz fusionTransArr := by
   have hL : ∀ h < 2, RepSuz (#[certArr 0, certArr 1] : Array (Array Nat))[h]! := fun h hh => by
     interval_cases h
-    · rw [arr2_get0]
+    · rw [CFSG.arr2_get0]
       exact crt_repP (by norm_num)
-    · rw [arr2_get1]
+    · rw [CFSG.arr2_get1]
       exact crt_repP (by norm_num)
   have hM : ∀ h < 2, isInvA 22880 (#[certArr 0, certArr 1] : Array (Array Nat))[h]!
       (#[invCand 22880 (certArr 0), invCand 22880 (certArr 1)] : Array (Array Nat))[h]! = true :=
     fun h hh => by
       interval_cases h
-      · rw [arr2_get0, arr2_get0, cert_inv (by norm_num), certArr_eq (by norm_num)]
+      · rw [CFSG.arr2_get0, CFSG.arr2_get0, cert_inv (by norm_num), certArr_eq (by norm_num)]
         exact (rpermK_sound (allN_spec cert_perms 0 (by norm_num))).2
-      · rw [arr2_get1, arr2_get1, cert_inv (by norm_num), certArr_eq (by norm_num)]
+      · rw [CFSG.arr2_get1, CFSG.arr2_get1, cert_inv (by norm_num), certArr_eq (by norm_num)]
         exact (rpermK_sound (allN_spec cert_perms 1 (by norm_num))).2
   unfold fusionTransArr
   exact repP_word (kS := 2) hL hM (w := fusW) (by decide)
 
 theorem gz_facts : gx 0 = 95 ∧ ∀ p < 6, o2 gx (o2 zx gxi) p = cf 5 p ∧ gx (gxi p) = p := by
   have h := gzbase
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   refine ⟨Nat.eq_of_beq_eq_true h.1, fun p hp => ?_⟩
   have e := allN_spec h.2 p hp
   simp only [Bool.and_eq_true] at e
@@ -1434,16 +1370,16 @@ theorem g_get {x : Nat} (hx : x < 22880) : fusionTransArr[x]! = gx x := by
   have hS : ∀ j < 2, (#[certArr 0, certArr 1] : Array (Array Nat))[j]! = rowArr 22880 15 SuzCertT.F (ofs j) :=
     fun j hj => by
       interval_cases j
-      · rw [arr2_get0]
+      · rw [CFSG.arr2_get0]
         exact certArr_eq (by norm_num)
-      · rw [arr2_get1]
+      · rw [CFSG.arr2_get1]
         exact certArr_eq (by norm_num)
   have hSi : ∀ j < 2, (#[invCand 22880 (certArr 0), invCand 22880 (certArr 1)] : Array (Array Nat))[j]! =
       rowArr 22880 15 SuzCertI (ofs j) := fun j hj => by
     interval_cases j
-    · rw [arr2_get0]
+    · rw [CFSG.arr2_get0]
       exact cert_inv (by norm_num)
-    · rw [arr2_get1]
+    · rw [CFSG.arr2_get1]
       exact cert_inv (by norm_num)
   have h := rwordPt_eq (kS := 2) (O := ofs) hS hSi (fun j hj => cert_rngF (by omega))
     (fun j hj => cert_rngG (by omega)) fusW (by decide)
@@ -1489,7 +1425,7 @@ theorem fixed_count {r : Nat} (hr : r < 9)
     apply List.filter_congr
     intro x hx
     rw [List.mem_range] at hx
-    rw [cen_get hr hx, beq_nat]
+    rw [cen_get hr hx, CFSG.KC.NatBuckets.beqN]
   unfold CFSG.Sporadic.SuzOddCore.fixedCountN CFSG.Sporadic.SuzOddCore.fixedList
   rw [hfc]
   exact hb
@@ -1501,7 +1437,7 @@ theorem pos_word {S Sinv : Array (Array Nat)} {n : Nat} :
   | l :: w, h => by
     have hl := h l List.mem_cons_self
     rw [wordA, pos_word w (fun l' hl' => h l' (List.mem_cons_of_mem _ hl')), List.map_cons,
-      List.foldr_cons, comp_eqA]
+      List.foldr_cons, CFSG.KC.SuzCentreK.comp_eq_compA]
     congr 1
     unfold letterA
     simp [hl]
@@ -1511,7 +1447,7 @@ theorem nw_facts : (∀ k < 8, canonK 280 9 (mask 9) (280 * 9) (SuzLocR k) = tru
     (∀ k < 39, invEqK 280 9 (mask 9) (280 * 9) (nwK k) (nwiK k) = true) ∧
     (∀ k < 39, ∀ k' < 39, k < k' → ncK k ≠ ncK k' ∧ ncK k ≠ pcomp 280 9 (mask 9) (ncK k') (ncK k')) := by
   have h := nw
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨-, h2, h3, h4⟩ := h
   refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk k' hk' hlt => ?_⟩
   · have e := allN_spec h2 k hk
@@ -1521,14 +1457,14 @@ theorem nw_facts : (∀ k < 8, canonK 280 9 (mask 9) (280 * 9) (SuzLocR k) = tru
     simp only [Bool.and_eq_true] at e
     exact e.2
   · have e := allN_spec h4 k hk
-    rw [strictB_app'] at e
+    rw [CFSG.KC.C690.gcSB] at e
     have e2 := allN_spec e k' hk'
     have hb : Nat.blt k k' = true := by
       rw [Nat.blt_eq]
       exact hlt
     rw [hb] at e2
     change strictB (ncK k') _ = true at e2
-    rw [strictB_app'] at e2
+    rw [CFSG.KC.C690.gcSB] at e2
     simp only [notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at e2
     refine ⟨fun h => ?_, fun h => ?_⟩
     · rw [h, Nat.beq_refl] at e2
@@ -1543,7 +1479,7 @@ theorem nw_pos : ∀ k < 39, ∀ l ∈ normWords.getD k [], 0 < l := by decide
 theorem lg_get {j : Nat} (hj : j < 8) : localGenArrs[j]! = unpack 280 9 (SuzLocR j) := by
   rw [getElem!_pos localGenArrs j (by simp [localGenArrs]; exact hj)]
   simp only [localGenArrs, Array.getElem_ofFn]
-  exact loc_get (by omega)
+  exact CertificateChecks.KernelSpor.OddCore.localRun_eq (by omega)
 
 theorem nwK_canon {k : Nat} (hk : k < 39) : normWordArr k = unpack 280 9 (nwK k) ∧
     canonK 280 9 (mask 9) (280 * 9) (nwK k) = true := by
@@ -1576,8 +1512,8 @@ theorem eqA_unpack_false {p q : Nat} (hp : canonK 280 9 (mask 9) (280 * 9) p = t
     eqA 280 (unpack 280 9 p) (unpack 280 9 q) = false := by
   cases e : eqA 280 (unpack 280 9 p) (unpack 280 9 q)
   · rfl
-  · refine absurd (arr_eq (n := 280) (by simp [unpack]) (by simp [unpack]) fun x hx => ?_) (unpack_ne hp hq h)
-    exact beq_iff_eq.1 (alt_iff.1 e x hx)
+  · refine absurd (CFSG.arr_eq_of_get (n := 280) (by simp [unpack]) (by simp [unpack]) fun x hx => ?_) (unpack_ne hp hq h)
+    exact beq_iff_eq.1 (CFSG.Monster.B.Co2.allLt_iff.1 e x hx)
 
 theorem fusion_ok : fusionNormChecks = true := by
   have hz : ∀ y < 22880, zArr[y]! = zx y := fun y hy => (z_get hy).1
@@ -1593,17 +1529,17 @@ theorem fusion_ok : fusionNormChecks = true := by
       cen_get (by norm_num) hx, ← gz_conj5 hx, o2_eq, o2_eq]
   · rw [g_get (x := 0) (by norm_num)]
     exact gz_facts.1
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
     rw [(nwK_canon hk).1, (invEqK_sound (nw_facts.2.1 k hk)).1]
     exact (invEqK_sound (nw_facts.2.1 k hk)).2
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
     rw [lg_get hk, (invEqK_sound (allN_spec run_perms k (by omega))).1]
     exact (invEqK_sound (allN_spec run_perms k (by omega))).2
-  · rw [alt_iff]
+  · rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
-    rw [alt_iff]
+    rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k' hk'
     by_cases hlt : k < k'
     · rw [decide_eq_true hlt, Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.not_eq_true',

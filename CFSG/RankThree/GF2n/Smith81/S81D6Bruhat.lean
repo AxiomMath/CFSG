@@ -22,9 +22,9 @@ theorem presPiece_of_single {g : Module.End K (V K)}
   rw [hsum, map_sum]
   rw [mem_Piece_iff]
   intro b hb
-  rw [_root_.Finsupp.finsetSum_apply]
+  rw [sum_apply]
   refine Finset.sum_eq_zero fun a ha => ?_
-  rw [map_smul, Finsupp.smul_apply]
+  rw [map_smul, smul_apply]
   have hai : pr a theta = i := by
     by_contra hne
     exact (Finsupp.mem_support_iff.1 ha) (mem_Piece_iff.1 hv a hne)
@@ -43,8 +43,8 @@ theorem tor_mem_GG {t : ↥(e7Data_valid.minGroup K)} (ht : t ∈ Tor K) :
     rw [hc']
     rw [mem_Piece_iff]
     intro b hb
-    have hne : a ≠ b := fun hab => hb (by rw [hab])
-    rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right hne, smul_zero]
+    have hne : b ≠ a := fun hab => hb (by rw [hab])
+    rw [smul_apply, Finsupp.single_apply, ite_eq_right hne, smul_zero]
   show PresPiece ((t : (Module.End K (V K))ˣ) : Module.End K (V K)) ∧
     PresPiece (((t : (Module.End K (V K))ˣ)⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
   exact ⟨key t ht, key t⁻¹ (inv_mem ht)⟩

@@ -4,17 +4,13 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Dg
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Db
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Bundles
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem isSubnormal_subgroupOf_of_eq {X : Type*} [Group X] {K A B : Subgroup X}
-    (hAB : A = B) (h : (K.subgroupOf A).IsSubnormal) : (K.subgroupOf B).IsSubnormal := by
-  subst hAB
-  exact h
 
 theorem asc82Step109D_of (hK0 : Asc82Lemma10K0) (hf : Asc82Facts10) (hb : Asc82Basic10) :
     Asc82Step109D := by
@@ -29,7 +25,7 @@ theorem asc82Step109D_of (hK0 : Asc82Lemma10K0) (hf : Asc82Facts10) (hb : Asc82B
   have hdec : ∀ h ∈ H, ∃ o ∈ oddCoreIn H, ∃ c ∈ hatCent t z, h = o * c :=
     sec10D_decomp hT htT hzT hsc ht2 hz2 htz ht1 hz1 hne
   obtain ⟨hK1K0, -, -⟩ := sec10D_K0_contains hK0 hctx'
-  have hK0H : secK0 t z ≤ H := (sec10D_K0_le t z).trans inf_le_right
+  have hK0H : secK0 t z ≤ H := (sec11_K0_le t z).trans inf_le_right
   have hOK0 : oddCoreIn (secK0 t z) ≤ secK0 t z := CFSG.ClassicalInvolution.Balance.oddCoreIn_le _
   have hK1H : K1 ≤ H := hK1K0.trans hK0H
   have hK1OH : K1 ⊔ oddCoreIn (secK0 t z) ≤ H := sup_le hK1H (hOK0.trans hK0H)

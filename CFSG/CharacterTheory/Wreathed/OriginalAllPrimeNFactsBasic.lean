@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeSetting
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -421,7 +422,7 @@ theorem wreathedSetting_N_oddCore_of_cover
 theorem wreath_mem_base_sup_Y (m : ℕ) (g : Wreath m) : g ∈ baseSubgroup m ⊔ Original.Y m := by
   obtain ⟨⟨a, b, c⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
   change element m a b c ∈ _
-  rcases swap_exponent_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exact Subgroup.mem_sup_left ((element_mem_base m a b 0).mpr rfl)
   · have hd : Original.d m ∈ Original.Y m := Subgroup.subset_closure (by simp)
     have h : element m a b 1 = element m (a - ((m / 2 : ℕ) : ZMod m)) b 0 * Original.d m := by

@@ -76,15 +76,6 @@ theorem mem_of_pow_three_mem {G : Type*} [Group G] {H : Subgroup G} {c : G} {k :
   rw [← hm]
   exact H.pow_mem h3 m
 
-theorem center_pow_three_sl3 {F : Type} [Field F] :
-    ∀ c ∈ Subgroup.center SL(3, F), c ^ 3 = 1 := by
-  intro c hc
-  obtain ⟨r, hr, hc'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hc', ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K]
 
 theorem lin_centralizer_two (hq : Nat.card F % 4 = 3) (h4 : 4 ≤ Nat.card F)

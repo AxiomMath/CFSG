@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3B513NC1ii
 public import CFSG.Quasithin.Background.B5FinSp
 public import CFSG.Quasithin.Background.SmithB51G2DOff
 public import CFSG.Quasithin.Vol2.Ch3B513NSpC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +23,7 @@ omit [Finite W] in
 theorem not_perfect_of_sp4_one {G : Subgroup (MulAut W)} (hperf : Group.IsPerfect ↥G)
     (h : BinaryNaturalSp4 G (commV G) (fixV G ⊓ commV G) 1) : False := by
   obtain ⟨π, hr⟩ := asSp4S6 W G (commV G) (fixV G ⊓ commV G) h
-  have hinj := FFC.injective_of_faithful_sec (FFC.symDn_faithful (by norm_num)) hr
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful (by norm_num)) hr
   let e : Equiv.Perm (Fin 6) ≃* ↥G := MulEquiv.ofBijective π ⟨hinj, hr.1⟩
   have : Group.IsPerfect (Equiv.Perm (Fin 6)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -32,18 +33,10 @@ theorem not_perfect_of_sp4_one {G : Subgroup (MulAut W)} (hperf : Group.IsPerfec
   rw [MonoidHom.mem_ker, Equiv.Perm.sign_swap (by decide)] at h1
   exact absurd h1 (by decide)
 
-theorem card_toSubgroup {A : Type*} [AddGroup A] (S : AddSubgroup A) :
-    Nat.card ↥(AddSubgroup.toSubgroup S) = Nat.card ↥S :=
-  Nat.card_congr
-    { toFun := fun x => ⟨Multiplicative.toAdd x.1, x.2⟩
-      invFun := fun y => ⟨Multiplicative.ofAdd y.1, y.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem card_comap_coord {U Z : Subgroup W} (hZU : Z ≤ U) {M : Type*} [CommGroup M]
     {β : ↥U →* M} (hβs : Function.Surjective β) (hβk : ∀ u : ↥U, β u = 1 ↔ (u : W) ∈ Z)
     (P : Subgroup M) : Nat.card (P.comap β) = Nat.card Z * Nat.card P := by
-  rw [B5.G2D.card_comap_of_surjective hβs P]
+  rw [natCard_comap_of_surjective hβs P]
   congr 1
   have : β.ker = Z.subgroupOf U := by
     ext u
@@ -85,14 +78,14 @@ theorem c1sp4_holds : C1Sp4 := by
       (hu : ((π γ : ↥G) : MulAut W) (u : W) ∈ commV G),
       β ⟨((π γ : ↥G) : MulAut W) (u : W), hu⟩ =
         Multiplicative.ofAdd (spM γ *ᵥ Multiplicative.toAdd (β u)) := hβe₀
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hr
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hr
   have hUcard : Nat.card (commV G) = Nat.card ↥(fixV G ⊓ commV G) * Nat.card K ^ 4 := by
     rw [FFC.card_eq_of_realizes rfl hr]
     congr 1
     show Nat.card ↥(⊤ : Subgroup (Multiplicative (Fin 2 ⊕ Fin 2 → K))) = _
     rw [Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
       Nat.card_eq_fintype_card (α := Fin 2 ⊕ Fin 2), Fintype.card_sum, Fintype.card_fin]
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hB53.2.1
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hB53.2.1
   have hDG : D ≤ G := hD.1.1
   let φ : ↥(StatedSp 2 K) →* MulAut W := G.subtype.comp π
   have hφi : Function.Injective φ := fun a b h => hπi (Subtype.ext h)
@@ -143,7 +136,7 @@ theorem c1sp4_holds : C1Sp4 := by
           rfl
   have hoff : Nat.card (commV G) ≤ Nat.card D * Nat.card ↥(fixV D ⊓ commV G) := by
     have h1 := Subgroup.relIndex_mul_card (fixV D) (commV G)
-    have h2 := (relIndex_fixV_le_index D (commV G)).trans (index_fixV_le_card hD.1)
+    have h2 := (relIndex_fixV_le_index D (commV G)).trans (B42A57.index_fixV_le hD.1)
     rw [← h1]
     exact Nat.mul_le_mul_right _ h2
   have hmain : Nat.card K ^ 4 ≤ Nat.card D * Nat.card K ^ k := by
@@ -162,7 +155,7 @@ theorem c1sp4_holds : C1Sp4 := by
     exact Nat.le_of_mul_le_mul_right h1 (pow_pos hq1 k)
   rcases Nat.lt_or_ge k 3 with hk2 | hk3'
   ·
-    refine hasGood_of_offender_le hW hD (commV_mono hDG) ?_
+    refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDG) ?_
     calc Nat.card ↥(fixV D ⊓ commV G) ≤ Nat.card ↥(fixV G ⊓ commV G) * Nat.card K ^ k := hCUD
       _ ≤ Nat.card K * Nat.card K ^ k := Nat.mul_le_mul_right _ hC
       _ = Nat.card K ^ (k + 1) := by ring
@@ -174,7 +167,7 @@ theorem c1sp4_holds : C1Sp4 := by
     subst hk3e
     have hDle : Nat.card D ≤ Nat.card K := hD'card ▸ card_le_of_finrank_fixSp_eq_three hk
     have hDq : Nat.card D = Nat.card K := le_antisymm hDle (by simpa using hDk)
-    have hidx : (fixV D).index ≤ Nat.card K := (index_fixV_le_card hD.1).trans hDle
+    have hidx : (fixV D).index ≤ Nat.card K := (B42A57.index_fixV_le hD.1).trans hDle
     have hrel : Nat.card K ≤ (fixV D).relIndex (commV G) := by
       have h1 := Subgroup.relIndex_mul_card (fixV D) (commV G)
       have h2 : Nat.card ↥(fixV G ⊓ commV G) * (Nat.card K * Nat.card K ^ 3) ≤

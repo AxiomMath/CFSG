@@ -28,7 +28,7 @@ theorem thm1_L36A7_of_rel
   obtain ⟨⟨f', hf'mem, hf'ind⟩, -⟩ := hTdata T cfg.setup
   have hKcomp : IsPCompIn 2 (centralizer ({x} : Set G)) K := cfg.hu2.1.1.2
   have hcen : center (kBar K) = ⊥ :=
-    PumpCalc.center_eq_bot_of_isSimple (Back.isSimpleGroup_of_hasL2Model hK25)
+    Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple (Back.isSimpleGroup_of_hasL2Model hK25)
       (TwoThin.isQuasisimple_hat hKcomp)
   have hKcard : Nat.card (kBar K) = 7800 := by
     rw [Thm1L34.card_kBar_of_hasL2Model hK25, show (5 : ℕ) ^ 2 = 25 by norm_num,
@@ -100,7 +100,7 @@ theorem thm1_L36_of_rel
       exact Thm1L3.card_le_of_isPGroup_of_isSylowOf cfg.sylowV.isPGroup hVC cfg.setup.sylowT
   ·
     have hle : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) ≤ pumpJ K f :=
-      sup_le (Thm1.layerI_le_pumpJ K f) (Thm1.pPrimeCoreOf_le_self _)
+      sup_le (Thm1.layerI_le_pumpJ K f) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
     have hlt : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) < pumpJ K f :=
       lt_of_le_of_ne hle (Ne.symm hJeq)
     have hIJ : layerI K f ≤ pumpJ K f := Thm1.layerI_le_pumpJ K f

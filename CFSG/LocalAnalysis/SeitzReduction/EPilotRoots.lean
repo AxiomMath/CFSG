@@ -24,7 +24,7 @@ theorem iform_highRoot_single (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (j : Fi
 
 theorem iform_highRoot (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (v : Fin τ.rank → ℤ) :
     iform (highRoot τ) v = v (highNode τ) := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_highRoot_single hτ, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]
 

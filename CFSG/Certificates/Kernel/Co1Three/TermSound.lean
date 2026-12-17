@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.Co1Three.SlpSound
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -62,7 +65,7 @@ theorem powRec_mat (TS : Nat → Nat) (g acc : Nat) :
   | e + 1 => by
     change matK (strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ a => strictN a fun a => mulWK a (TS g)) e) fun a => mulWK a (TS g)) = _
-    rw [strictN_eq, matK_mulWK, powRec_mat TS g acc e, pow_succ, mul_assoc]
+    rw [KS.QMdlK.strictN_q, matK_mulWK, powRec_mat TS g acc e, pow_succ, mul_assoc]
 
 theorem epK_mat (TS : Nat → Nat) (p : Nat) :
     ∀ (G : List Nat) (v acc : Nat), matK (epK TS p G v acc) = epM (fun k => matK (TS k)) p G v (matK acc)
@@ -70,7 +73,7 @@ theorem epK_mat (TS : Nat → Nat) (p : Nat) :
   | g :: G, v, acc => by
     change matK (strictN (v % p) fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ a => strictN a fun a => mulWK a (TS g)) e) fun acc' => epK TS p G (v / p) acc') = _
-    rw [strictN_eq, strictN_eq, epK_mat TS p G, powRec_mat, epM]
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, epK_mat TS p G, powRec_mat, epM]
 
 theorem termK_mat (TS : Nat → Nat) (p : Nat) (GLs : List (List Nat)) (t : Nat) :
     matK (termK TS p GLs t) = termM (fun k => matK (TS k)) p GLs t := by
@@ -82,7 +85,7 @@ theorem termK_mat (TS : Nat → Nat) (p : Nat) (GLs : List (List Nat)) (t : Nat)
   have h4 : Nat.shiftRight t 3 = t / 8 := Nat.shiftRight_eq_div_pow t 3
   change matK (Bool.rec (motive := fun _ => Nat) (epK TS p (getLL GLs (Nat.land (Nat.shiftRight t 1) 3))
     (Nat.shiftRight t 3) oneK) (TS (Nat.shiftRight t 1)) (Nat.beq (Nat.land t 1) 0)) = _
-  rw [nrec_eq, h1, h2, h3, h4, getLL_eq, termM]
+  rw [nIf_eq, h1, h2, h3, h4, getLL_eq, termM]
   by_cases ht : t % 2 = 0
   · rw [ite_eq_left (Nat.beq_eq_true_eq _ _ ▸ ht), ite_eq_left ht]
   · rw [ite_eq_right (fun h => ht (Nat.eq_of_beq_eq_true h)), ite_eq_right ht, epK_mat, matK_oneK]
@@ -94,18 +97,18 @@ theorem eqsK_sound {TS : Nat → Nat} {p : Nat} {GLs : List (List Nat)} :
   | [], _, q, hq => absurd hq List.not_mem_nil
   | q₀ :: Q, h, q, hq => by
     have h' : Bool.rec (motive := fun _ => Bool) false (eqsK TS p GLs Q) (eqK TS p GLs q₀) = true := h
-    rw [brec_eq_true] at h'
+    rw [bIf_iff] at h'
     simp only [Bool.false_eq_true, and_false, or_false] at h'
     rcases List.mem_cons.1 hq with rfl | hq
     · have he : Bool.rec (motive := fun _ => Bool) false (Nat.beq (mulWK (termK TS p GLs (getL 0 q 0))
           (termK TS p GLs (getL 0 q 1))) (mulWK (termK TS p GLs (getL 0 q 2)) (termK TS p GLs (getL 0 q 3))))
           (Nat.beq (lenL q) 4) = true := h'.1
-      rw [brec_eq_true] at he
+      rw [bIf_iff] at he
       simp only [Bool.false_eq_true, and_false, or_false] at he
-      refine ⟨by rw [← lenL_eq]; exact Nat.eq_of_beq_eq_true he.1, ?_⟩
+      refine ⟨by rw [← Co1Sub.lenL_eq_length]; exact Nat.eq_of_beq_eq_true he.1, ?_⟩
       have := congrArg matK (Nat.eq_of_beq_eq_true he.2)
-      rwa [matK_mulWK, matK_mulWK, termK_mat, termK_mat, termK_mat, termK_mat, getL_eq, getL_eq, getL_eq,
-        getL_eq] at this
+      rwa [matK_mulWK, matK_mulWK, termK_mat, termK_mat, termK_mat, termK_mat, Sporadic.Co1.Module.Odd.getL73, Sporadic.Co1.Module.Odd.getL73, Sporadic.Co1.Module.Odd.getL73,
+        Sporadic.Co1.Module.Odd.getL73] at this
     · exact eqsK_sound h'.2 q hq
 
 theorem normRowsK_sound {TS : Nat → Nat} {p : Nat} {G : List Nat} {g : Nat} :
@@ -116,12 +119,12 @@ theorem normRowsK_sound {TS : Nat → Nat} {p : Nat} {G : List Nat} {g : Nat} :
   | v :: rows, j, h, i, hi => by
     have h' : strictB j (fun j => Bool.rec (motive := fun _ => Bool) false (normRowsK TS p G g rows (Nat.succ j))
         (Nat.beq (mulWK (TS (getL 0 G j)) (TS g)) (mulWK (TS g) (epK TS p G v oneK)))) = true := h
-    rw [strictB_eq, brec_eq_true] at h'
+    rw [KS.PackFld.strictB_eqP, bIf_iff] at h'
     simp only [Bool.false_eq_true, and_false, or_false] at h'
     cases i with
     | zero =>
       have := congrArg matK (Nat.eq_of_beq_eq_true h'.1)
-      rwa [matK_mulWK, matK_mulWK, epK_mat, matK_oneK, getL_eq] at this
+      rwa [matK_mulWK, matK_mulWK, epK_mat, matK_oneK, Sporadic.Co1.Module.Odd.getL73] at this
     | succ i =>
       have := normRowsK_sound h'.2 i (Nat.lt_of_succ_lt_succ hi)
       rwa [Nat.succ_add_eq_add_succ] at this
@@ -136,10 +139,10 @@ theorem normK_sound {TS : Nat → Nat} {p : Nat} {GLs : List (List Nat)} :
     have h' : Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
         (normK TS p GLs NZ) (normRowsK TS p (getLL GLs 0) g rows 0))
         (Nat.beq (lenL rows) (lenL (getLL GLs 0))) = true := h
-    simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+    simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
     rcases List.mem_cons.1 hx with rfl | hx
     · rw [getLL_eq] at h'
-      refine ⟨by rw [← lenL_eq, ← lenL_eq]; exact Nat.eq_of_beq_eq_true h'.1, fun j hj => ?_⟩
+      refine ⟨by rw [← Co1Sub.lenL_eq_length, ← Co1Sub.lenL_eq_length]; exact Nat.eq_of_beq_eq_true h'.1, fun j hj => ?_⟩
       have := normRowsK_sound h'.2.1 j hj
       rwa [Nat.zero_add] at this
     · exact normK_sound h'.2.2 x hx
@@ -153,7 +156,7 @@ theorem memK_sound {c : Nat} : ∀ {L : List Nat}, memK c L = true → c ∈ L
   | [], h => absurd h (by simp [memK])
   | x :: L, h => by
     have h' : Bool.rec (motive := fun _ => Bool) (memK c L) true (Nat.beq x c) = true := h
-    rw [brec_eq_true] at h'
+    rw [bIf_iff] at h'
     rcases h' with ⟨h1, -⟩ | ⟨-, h1⟩
     · rw [Nat.eq_of_beq_eq_true h1]
       exact List.mem_cons_self
@@ -164,7 +167,7 @@ theorem actK_zero (p n : Nat) : ∀ (rows : List Nat) (acc : Nat), actK p n rows
   | r :: rows, acc => by
     change strictN (0 % p) (fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ a => strictN a fun a => addVK p n a r) e) fun acc' => actK p n rows (0 / p) acc') = acc
-    rw [strictN_eq, Nat.zero_mod, strictN_eq, Nat.zero_div]
+    rw [KS.QMdlK.strictN_q, Nat.zero_mod, KS.QMdlK.strictN_q, Nat.zero_div]
     exact actK_zero p n rows acc
 
 theorem forFromK_sound {p n P : Nat} {NZ : List (Nat × List Nat)} {RT : List Nat} {DP : Nat} :
@@ -184,7 +187,7 @@ theorem forFromK_sound {p n P : Nat} {NZ : List (Nat × List Nat)} {RT : List Na
                   (Nat.beq (Nat.succ (depK DP pc)) d))
                 (Nat.blt g (nzLen NZ)))
             (memK c RT) (Nat.beq d 0))) = true := h
-    simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+    simp only [KS.PackFld.strictB_eqP, bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
     obtain ⟨h3, h4⟩ := h'
     by_cases hc : c' = c
     · subst hc
@@ -201,7 +204,7 @@ theorem forestK_sound {p n : Nat} {NZ : List (Nat × List Nat)} {RT : List Nat} 
       Relation.ReflTransGen (fun a b => ∃ g < NZ.length, actK p n (nzRows NZ g) a 0 = b) r c := by
   have h' : forFromK p n (p ^ n) NZ RT DP FT 1 = true := by
     have h0 : strictB (Nat.pow p n) (fun P => forFromK p n P NZ RT DP FT 1) = true := h
-    rwa [strictB_eq] at h0
+    rwa [KS.PackFld.strictB_eqP] at h0
   have key : ∀ d c, depK DP c = d → 1 ≤ c → c < p ^ n → ∃ r ∈ RT,
       Relation.ReflTransGen (fun a b => ∃ g < NZ.length, actK p n (nzRows NZ g) a 0 = b) r c := by
     intro d

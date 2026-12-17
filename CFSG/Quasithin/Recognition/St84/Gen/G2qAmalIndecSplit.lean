@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalBorel
 
 import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecSplitCase
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,36 +15,15 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] {L1 L2 S : Subgroup G} {f : ℕ}
 
-private theorem twoPart_eq_of_card {X : Subgroup G} {a u : ℕ} (hu : Odd u)
-    (hcard : Nat.card ↥X = 2 ^ a * u) : twoPart X = 2 ^ a := by
-  have hnot : ¬ 2 ∣ u := fun hdvd => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr hdvd)
-  unfold twoPart
-  rw [hcard, Nat.factorization_mul (by positivity) hu.pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hnot, add_zero, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
-  simp
-
-private theorem card_eq_card_oTwoQuot_mul_card (L : Subgroup G) :
-    Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCoreOf 2 L) := by
-  have hpc : Nat.card (pCoreOf 2 L) = Nat.card (CFSG.pCore 2 ↥L) := by
-    rw [CFSG.Open.pCoreOf, Subgroup.card_map_of_injective L.subtype_injective]
-  rw [hpc]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L)
-
 private theorem twoPart_eq_of_isL2Quot {L : Subgroup G} (hf : 1 ≤ f)
     (h : IsL2Quot f (oTwoQuot ↥L)) (hc : Nat.card (pCoreOf 2 L) = 2 ^ (5 * f)) :
     twoPart L = 2 ^ (6 * f) := by
-  refine twoPart_eq_of_card (u := 4 ^ f - 1) ?_ ?_
+  refine twoPart_of_card (u := 4 ^ f - 1) ?_ ?_
   · rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
     exact Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one
-  · rw [card_eq_card_oTwoQuot_mul_card, IsL2Quot.card hf h, hc,
+  · rw [H13.card_eq_card_oTwoQuot_mul_card_pCoreOf, IsL2Quot.card hf h, hc,
       show 6 * f = f + 5 * f by ring, pow_add]
     ring
-
-private theorem mem_centerOf_iff' {Q : Subgroup G} {z : G} :
-    z ∈ centerOf Q ↔ z ∈ Q ∧ ∀ a ∈ Q, a * z = z * a := by
-  rw [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  rfl
 
 private theorem commutator_mem_centerOf (hD : G2qLocalData L1 L2 S f) {a b : G}
     (ha : a ∈ pCoreOf 2 L2) (hb : b ∈ pCoreOf 2 L2) : ⁅a, b⁆ ∈ centerOf (pCoreOf 2 L2) := by
@@ -55,7 +35,7 @@ private theorem commutator_mem_centerOf (hD : G2qLocalData L1 L2 S f) {a b : G}
   · have hc : ⁅(⟨a, ha⟩ : ↥(pCoreOf 2 L2)), ⟨b, hb⟩⁆ ∈ Subgroup.center ↥(pCoreOf 2 L2) := by
       rw [← hcomm, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    refine mem_centerOf_iff'.mpr ⟨?_, fun x hx => ?_⟩
+    refine AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨?_, fun x hx => ?_⟩
     · rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
     · exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨x, hx⟩)
@@ -70,8 +50,8 @@ private theorem exists_splitData (hD : G2qLocalData L1 L2 S f) (c : G2qCoordRigh
   have hZn : ∀ ℓ ∈ L2, ∀ x ∈ centerOf (pCoreOf 2 L2),
       ℓ * x * ℓ⁻¹ ∈ centerOf (pCoreOf 2 L2) := by
     intro ℓ hℓ x hx
-    obtain ⟨hxQ, hxc⟩ := mem_centerOf_iff'.mp hx
-    refine mem_centerOf_iff'.mpr ⟨hQn ℓ hℓ x hxQ, fun a ha => ?_⟩
+    obtain ⟨hxQ, hxc⟩ := AGLEmbedding.mem_centerOf_iff_commute.mp hx
+    refine AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨hQn ℓ hℓ x hxQ, fun a ha => ?_⟩
     have ha' : ℓ⁻¹ * a * ℓ ∈ pCoreOf 2 L2 := by simpa using hQn ℓ⁻¹ (inv_mem hℓ) a ha
     calc a * (ℓ * x * ℓ⁻¹) = ℓ * ((ℓ⁻¹ * a * ℓ) * x) * ℓ⁻¹ := by group
       _ = ℓ * (x * (ℓ⁻¹ * a * ℓ)) * ℓ⁻¹ := by rw [hxc _ ha']
@@ -79,8 +59,8 @@ private theorem exists_splitData (hD : G2qLocalData L1 L2 S f) (c : G2qCoordRigh
   obtain ⟨nv, hnv⟩ := c.natW.exists_isNatSecCoord hQn
   obtain ⟨zv, hzv⟩ := c.nat.exists_isNatSecCoord hZn
   exact ⟨nv, zv, c.surj, CFSG.LieType.BorelTits.pCoreOf_le 2 L2, c.center_le, c.le_pCoreOf,
-    fun z hz a ha => (mem_centerOf_iff'.mp hz).2 a ha,
-    fun a ha h => mem_centerOf_iff'.mpr ⟨ha, h⟩, fun a ha b hb => commutator_mem_centerOf hD ha hb,
+    fun z hz a ha => (AGLEmbedding.mem_centerOf_iff_commute.mp hz).2 a ha,
+    fun a ha h => AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨ha, h⟩, fun a ha b hb => commutator_mem_centerOf hD ha hb,
     fun w hw ℓ hℓ => c.commutator_le (Subgroup.commutator_mem_commutator hw hℓ), hnv, hzv⟩
 
 theorem G2qCoordRight.commute_of_commutator_inf_W_eq (hD : G2qLocalData L1 L2 S f)

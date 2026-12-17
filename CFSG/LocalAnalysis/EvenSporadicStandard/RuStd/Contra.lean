@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Cen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Order13
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,10 +15,6 @@ open Subgroup
 section Gen
 
 variable {G : Type} [Group G]
-
-theorem sq_eq_one_of_orderOf_two {g : G} (h : orderOf g = 2) : g * g = 1 := by
-  rw [← pow_two, ← h]
-  exact pow_orderOf_eq_one g
 
 theorem centralizer_eq_of_generate {S T : Set G} (h1 : ∀ s ∈ S, s ∈ closure T)
     (h2 : ∀ t ∈ T, t ∈ closure S) : centralizer S = centralizer T := by
@@ -111,8 +110,8 @@ theorem Config.false_of_normal (hc : Config G L z) (hF : RuFacts L) (hN : KNorma
   classical
   have hz2 : z * z = 1 := hc.z_sq
   obtain ⟨u, a, hu2, huB, ha2, haA, hau, ha_der, h256⟩ := hF.pair
-  have huu : (u : G) * (u : G) = 1 := congrArg Subtype.val (sq_eq_one_of_orderOf_two hu2)
-  have haa : (a : G) * (a : G) = 1 := congrArg Subtype.val (sq_eq_one_of_orderOf_two ha2)
+  have huu : (u : G) * (u : G) = 1 := congrArg Subtype.val (mul_self_eq_one_of_orderOf_eq_two hu2)
+  have haa : (a : G) * (a : G) = 1 := congrArg Subtype.val (mul_self_eq_one_of_orderOf_eq_two ha2)
   have hzu : (u : G) * z = z * (u : G) := hc.comm u u.2
   have hza : (a : G) * z = z * (a : G) := hc.comm a a.2
   have hau' : (a : G) * (u : G) = (u : G) * (a : G) := congrArg Subtype.val hau
@@ -201,7 +200,7 @@ theorem Config.false_of_normal (hc : Config G L z) (hF : RuFacts L) (hN : KNorma
       2 * Nat.card (centralizer ({ℓ} : Set L)) := by
     have himg : (fun s : G => g * s * g⁻¹) '' ({z, u'} : Set G) = {x, (u : G)} := by
       rw [Set.image_pair, hg, hgu']
-    rw [← himg, card_centralizer_conj_image g {z, u'}, centralizer_pair_part hℓ]
+    rw [← himg, card_centralizer_image_conj g {z, u'}, centralizer_pair_part hℓ]
     exact hc.card_centralizer_pair ℓ
   rcases hF.card_centralizer ℓ hℓ2 with hA | hB
   ·
@@ -212,7 +211,7 @@ theorem Config.false_of_normal (hc : Config G L z) (hF : RuFacts L) (hN : KNorma
         rw [Set.image_pair]
         simp only [inv_inv]
         rw [hg1, hgz']
-      rw [← himg, card_centralizer_conj_image g⁻¹ {x, z}, Set.pair_comm,
+      rw [← himg, card_centralizer_image_conj g⁻¹ {x, z}, Set.pair_comm,
         centralizer_pair_part (z := z) (w := x) (l := (a : G)) (Or.inr hx)]
       exact hc.card_centralizer_pair a
     have hmsq : (m : G) * (m : G) = 1 := by
@@ -317,7 +316,7 @@ theorem Config.false_of_normal (hc : Config G L z) (hF : RuFacts L) (hN : KNorma
         rw [Set.image_insert_eq, Set.image_pair]
         simp only [inv_inv]
         rw [hg1, hgz']
-      have h1 := card_centralizer_conj_image g⁻¹ ({x, z, (u : G)} : Set G)
+      have h1 := card_centralizer_image_conj g⁻¹ ({x, z, (u : G)} : Set G)
       rw [himg] at h1
       have h2 : centralizer ({z, z * a', u'} : Set G) =
           centralizer ({z, (ℓ : G), (m : G)} : Set G) := by

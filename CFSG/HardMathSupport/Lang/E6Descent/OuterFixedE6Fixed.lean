@@ -30,7 +30,7 @@ theorem card_entrywiseFixedGroup_E6_dvd {M : Type} [Field M] [Finite M] (σ : M 
     (Nat.card_congr (fixedFieldImageEquiv (τ := Tag.E6) σ).toEquiv).symm
   have h4 : Nat.card (adjointGroup Tag.E6 (fixSubfield σ)) = CFSG.Open.ordE6 q₀ := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hq₀]
-  obtain ⟨hd3, hdq⟩ := fixedFieldImage_index_dvd_card (τ := Tag.E6) σ
+  obtain ⟨hd3, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := Tag.E6) σ
   have hdet : Tag.E6.cartan.det.natAbs = 3 := by
     rw [det_cartan_E6]
     rfl

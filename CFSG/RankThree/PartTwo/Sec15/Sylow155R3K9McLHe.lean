@@ -1,31 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3K9Core
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
-public import Certificates.Certificate2118
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
-public import Certificates.Certificate3168
-public import Certificates.Certificate3170
 public import Certificates.Certificate8057
-public import Certificates.Certificate9118
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
-public import Certificates.Certificate9210
-public import Certificates.Certificate9216
-public import Certificates.Certificate12635
-public import Certificates.Certificate12636
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThree
 import CFSG.Quasithin.Background.A318POutHe
 import CFSG.RankThree.PartTwo.KFacts.K426RestMcL
@@ -61,12 +40,9 @@ public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.McLSurj
 public import CFSG.Sporadic.He
-public import CFSG.Sporadic.Presentation.HeExact
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-public import Certificates.Certificate2225Base
 import CFSG.GH74.GLS.Balance.SolvAPIDefs
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 import CFSG.Open.SplitBNPair
@@ -75,7 +51,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -83,16 +58,35 @@ import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+public import CFSG.GroupTheory.Fitting.CharacteristicP
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeInputs
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HeThreeInputs
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Sporadic.HeldB.OuterArithCheck
+public meta import CFSG.Sporadic.HeldB.OuterArithCheck
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.SmallOddCore.AutCount
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
+public import CFSG.Sporadic.Schreier.PairHeCheck
+public meta import CFSG.Sporadic.Schreier.PairHeCheck
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
 open CFSG.RankThree.PartTwo.Sec4 (Spor)
-open CFSG.RankThree.PartTwo.Sec4.RonanK429H
-  (center_eq_bot_of_simple_nonab not_three_dvd_outer_of_le_two not_three_dvd_outer_of_mulEquiv)
+open CFSG.RankThree.PartTwo.Sec4.RonanK429H (not_three_dvd_outer_of_le_two
+  not_three_dvd_outer_of_mulEquiv)
 
 theorem rowOfK9_mcl :
     RowOfK9 (Spor .McL) := by
@@ -100,7 +94,7 @@ theorem rowOfK9_mcl :
   intro S _ _ _ hna ⟨e⟩
   have : Finite (Blueprint.NativeSporadic.Carrier .McL) := Finite.of_equiv S e.toEquiv
   refine noCfgJ2_of_model (G' := Blueprint.NativeSporadic.McL) e
-    (center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (not_three_dvd_outer_of_le_two Sec4.card_outer_McL))
     fun y hy => goodJ2_of_not_dvd_twentyFive ?_
   rcases KFacts.K426Rest.mclThreeCentralizerCard y hy with h | h <;> rw [h] <;> norm_num
@@ -110,7 +104,7 @@ theorem rowOfK9_he :
   refine rowOfK9_spor CFSG.Sporadic.Bridge.He.nonempty_mulEquiv ?_
   intro S _ _ _ hna ⟨e⟩
   refine noCfgJ2_of_subgroupModel (e.trans CFSG.Sporadic.HeldB.heEquivP)
-    (center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (CFSG.Quasithin.A318P.not_dvd_outer_He e Nat.prime_three (by norm_num)) fun x hx hx3 =>
       goodJ2_of_not_dvd_twentyFive ?_
   have hcard : Nat.card ↥(CFSG.Sporadic.Schreier.centralizerIn CFSG.Sporadic.HeldB.heP x) = 7560 ∨

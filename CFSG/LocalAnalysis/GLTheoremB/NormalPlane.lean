@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.TheoremBFromTwo
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -65,24 +67,6 @@ end Power
 section Quotient
 
 variable {R : Type u} [Group R]
-
-theorem normal_of_le_center {N : Subgroup R} (h : N ≤ Subgroup.center R) : N.Normal :=
-  ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.1 (h hn) g
-    rwa [this, mul_inv_cancel_right]⟩
-
-theorem card_comap_mk [Finite R] (N : Subgroup R) [N.Normal] (H : Subgroup (R ⧸ N)) :
-    Nat.card (H.comap (QuotientGroup.mk' N)) = Nat.card H * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (H.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.card_mul_index H
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective N)] at h1
-  have hidx : 0 < H.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hidx
-  calc Nat.card (H.comap (QuotientGroup.mk' N)) * H.index = Nat.card R := h1
-    _ = Nat.card (R ⧸ N) * Nat.card N := h3
-    _ = Nat.card H * H.index * Nat.card N := by rw [h2]
-    _ = Nat.card H * Nat.card N * H.index := by ring
 
 end Quotient
 
@@ -152,7 +136,7 @@ theorem exists_plane_of_cyclic_quotient {p : ℕ} [hp : Fact p.Prime] [Finite R]
     exact hzX (((Subgroup.zpowers_le).2 hyX) (heq ▸ Subgroup.mem_zpowers z))
   set U0 : Subgroup R := Subgroup.zpowers y ⊔ Subgroup.zpowers z with hU0
   have hU0el : IsElemAbelian p U0 :=
-    isElemAbelian_sup_of_commute (isElemAbelian_zpowers_of_comm hcomm hypow)
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (isElemAbelian_zpowers_of_comm hcomm hypow)
       (isElemAbelian_zpowers_of_comm hcomm hzpow)
       (fun a _ => Subgroup.mem_centralizer_iff.2 fun b _ => hcomm b a)
   obtain ⟨j, hj⟩ := exists_card_eq_pow (hR.to_subgroup U0)
@@ -205,7 +189,7 @@ theorem exists_plane_of_quotient_plane {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
   have hcommN : ∀ x ∈ W, ∀ y ∈ W, (x * y)⁻¹ * (y * x) ∈ Subgroup.zpowers z := by
     intro x hx y hy
     rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul,
-      elemAbelian_comm hU (Subgroup.mem_comap.1 hx) (Subgroup.mem_comap.1 hy), inv_mul_cancel]
+      StandardType.a8nr_comm_of_mem hU (Subgroup.mem_comap.1 hx) (Subgroup.mem_comap.1 hy), inv_mul_cancel]
   have hpm : ∀ x ∈ W, ∀ y ∈ W, (x * y) ^ p = x ^ p * y ^ p := by
     intro x hx y hy
     have hd := hcommN x hx y hy
@@ -261,7 +245,7 @@ theorem exists_plane_of_quotient_plane {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
     have hVU : Subgroup.zpowers xb ≤ Ubar := (Subgroup.zpowers_le).2 hxbU
     have hVc : Subgroup.zpowers xb ≤ Subgroup.center (R ⧸ Subgroup.zpowers z) :=
       (Subgroup.zpowers_le).2 hxbC
-    have hVn : (Subgroup.zpowers xb).Normal := normal_of_le_center hVc
+    have hVn : (Subgroup.zpowers xb).Normal := Subgroup.normal_of_le_center hVc
     have hVcard : Nat.card (Subgroup.zpowers xb) = p := by rw [Nat.card_zpowers, hxbord]
     have hUcard : Nat.card ((Subgroup.zpowers xb).comap (QuotientGroup.mk' (Subgroup.zpowers z)))
         = p ^ 2 := by
@@ -299,7 +283,7 @@ theorem exists_normal_plane (hp2 : p ≠ 2) {R : Type u} [Group R] [Finite R] (h
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' p hdvd
     have hz : (c : R) ∈ Subgroup.center R := c.2
     have hzp : orderOf (c : R) = p := by rw [← hc]; exact Subgroup.orderOf_coe c
-    have : (Subgroup.zpowers (c : R)).Normal := normal_of_le_center ((Subgroup.zpowers_le).2 hz)
+    have : (Subgroup.zpowers (c : R)).Normal := Subgroup.normal_of_le_center ((Subgroup.zpowers_le).2 hz)
     by_cases hcyc : IsCyclic (R ⧸ Subgroup.zpowers (c : R))
     · exact exists_plane_of_cyclic_quotient hR hnc hz hzp hcyc
     · have hNcard : Nat.card (Subgroup.zpowers (c : R)) = p := by rw [Nat.card_zpowers, hzp]

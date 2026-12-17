@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Step56
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Lift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5PairOmega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,20 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private lemma mul_self_eq_one_of_commuting_involutions {H : Type*} [Group H] {a b c : H}
-    (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
-    (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    (a * b * c) * (a * b * c) = 1 := by
-  have hbc_sq : (b * c) * (b * c) = 1 := by
-    have h := (show Commute b c from hbc).mul_pow 2
-    simpa [pow_two, hb, hc] using h
-  have ha_bc : Commute a (b * c) :=
-    (show Commute a b from hab).mul_right (show Commute a c from hac)
-  have hmain : (a * (b * c)) * (a * (b * c)) = 1 := by
-    have h := ha_bc.mul_pow 2
-    simpa [pow_two, ha, hbc_sq] using h
-  simpa [mul_assoc] using hmain
 
 theorem asc82Pair56_of (hS : Asc82SchurU43) : Asc82Pair56 := by
   intro G _ _ L hL t ht ht2 z hz
@@ -41,7 +29,7 @@ theorem asc82Pair56_of (hS : Asc82SchurU43) : Asc82Pair56 := by
   have htL : t ∈ L := Subgroup.map_subtype_le (Subgroup.center L) ht
   let zbar : OGroup Q := ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q)
   have hz'sq : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have hzbar_sq : zbar * zbar = 1 := by
     have h' : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
         ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1 := by
@@ -87,7 +75,7 @@ theorem asc82Pair56_of (hS : Asc82SchurU43) : Asc82Pair56 := by
     have hxw : x = (⟨t, htL⟩ : ↥L) := Subtype.ext hxval
     rw [← hxw]; exact hx
   have ht'sq : (⟨t, htL⟩ : ↥L) * ⟨t, htL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht2])
   have hTZ : (⟨t, htL⟩ : ↥L) * ⟨z, hzL⟩ = ⟨z, hzL⟩ * ⟨t, htL⟩ :=
     (Subgroup.mem_center_iff.mp ht'_center ⟨z, hzL⟩).symm
   have hTW : (⟨t, htL⟩ : ↥L) * w' = w' * ⟨t, htL⟩ :=
@@ -95,7 +83,7 @@ theorem asc82Pair56_of (hS : Asc82SchurU43) : Asc82Pair56 := by
   have hzw' : ⟨z, hzL⟩ * w' = w' * ⟨z, hzL⟩ := hw'z'.symm
   have hu'sq : ((⟨t, htL⟩ : ↥L) * ⟨z, hzL⟩ * w') *
       ((⟨t, htL⟩ : ↥L) * ⟨z, hzL⟩ * w') = 1 :=
-    mul_self_eq_one_of_commuting_involutions ht'sq hz'sq hw'sq hTZ hTW hzw'
+    prod_mul_self ht'sq hz'sq hw'sq hTZ hTW hzw'
   have hu'_val : ((φ ((⟨t, htL⟩ : ↥L) * ⟨z, hzL⟩ * w') : omegaGroup hQ) : OGroup Q) =
       piOrth Q * zbar * wbar := by
     rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul,

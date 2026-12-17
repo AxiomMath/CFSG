@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -86,7 +87,7 @@ theorem IsSelected.Dat_le_map : h.Dat i ≤ P.map h.rho := by
     by_contra hcon
     push Not at hcon
     exact hP.not_map_le_T0 hcon
-  obtain ⟨d, hd, b, hb, rfl⟩ := Layer.mem_sup_mul (h.T0_le_normalizer_Dat i) (hP.map_rho_le hgP)
+  obtain ⟨d, hd, b, hb, rfl⟩ := exists_mul_of_sup (h.T0_le_normalizer_Dat i) (hP.map_rho_le hgP)
   have hdP : d ∈ P.map h.rho := by
     have : d = (d * b) * b⁻¹ := by group
     rw [this]

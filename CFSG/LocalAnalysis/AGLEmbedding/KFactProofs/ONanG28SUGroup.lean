@@ -120,35 +120,6 @@ theorem su_quasi : CFSG.IsQuasisimple (StatedSU 3 8 F64) ∧
   CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
     (F := F64) (p := 2) (f := 3) (n := 3) card_F64_sq (le_refl 3) (by simp)
 
-theorem normal_le_center_or_eq_top {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q)
-    (M : Subgroup Q) [M.Normal] : M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  rcases hsimple.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center Q))) with
-    h0 | h1
-  · left
-    intro x hx
-    have : QuotientGroup.mk' (Subgroup.center Q) x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) :=
-      h0 ▸ ⟨x, hx, rfl⟩
-    exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp this)
-  · right
-    have hMZ : M ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) M
-      rw [h1, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator Q ≤ M := by
-      have e : commutator Q = ⁅M ⊔ Subgroup.center Q, M ⊔ Subgroup.center Q⁆ := by
-        rw [hMZ]
-        rfl
-      rw [e]
-      have hn : (M ⊔ Subgroup.center Q).Normal := by
-        rw [hMZ]
-        infer_instance
-      rw [Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
-        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
-      exact Subgroup.commutator_le_left M M
-    rw [hperf.commutator_eq_top] at hle
-    exact top_le_iff.mp hle
-
 theorem det_of_mem_su {A : Matrix.GeneralLinearGroup (Fin 3) F64} (hA : A ∈ StatedSU 3 8 F64) :
     Matrix.GeneralLinearGroup.det A = 1 := by
   have h : StatedSU 3 8 F64 ≤
@@ -196,7 +167,7 @@ theorem center_le_zpowers {V : Type} [Group V] (Θ : V ≃* StatedSU 3 8 F64) (z
     Subgroup.center V ≤ Subgroup.zpowers zv := by
   intro c hc
   have h1 : Θ c ∈ Subgroup.center (StatedSU 3 8 F64) := by
-    rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv Θ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv Θ]
     exact ⟨c, hc, rfl⟩
   rw [su_quasi.2, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at h1
   obtain ⟨s, hs⟩ := h1

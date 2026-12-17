@@ -26,8 +26,8 @@ theorem isLieOverTwo_g2 {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
     IsLieOverTwo .G2 0 f ↥(adjointGroup Tag.G2 K) := by
   refine Or.inr (Or.inl ⟨rfl, by decide, ?_⟩)
   refine ⟨⟨Nat.prime_two, by omega, rfl, ?_⟩,
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.untwistedChevalleyModel_adjointGroup
-      (τ := .G2) (K := K) hK⟩
+    HardMathSupport.Dickson.Sec6.I923.untwisted_adjointGroup
+      (τ := .G2) (k := K) hK⟩
   calc 3 ≤ 2 ^ 2 := by norm_num
     _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
@@ -36,7 +36,7 @@ variable
 
 theorem isYAmalgamPair_g2 {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
     IsYAmalgamPair (posUnipotentSub Tag.G2 K) (g2ParA K) (g2ParB K) :=
-  isYAmalgamPair_swap (H13.Sec53F.G2.g2_yamStd hK hf).isYAmalgamPair
+  H13.F431.yamPair_symm (H13.Sec53F.G2.g2_yamStd hK hf).isYAmalgamPair
 
 end CFSG.Quasithin.F112R.St84
 

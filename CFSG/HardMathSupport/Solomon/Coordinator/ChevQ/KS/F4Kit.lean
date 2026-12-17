@@ -29,10 +29,6 @@ theorem gLBConj_mul {X : Type*} [Group X] (g h : X) (H : Subgroup X) :
   have : g * (h * x * h⁻¹) * g⁻¹ = (g * h) * x * (g * h)⁻¹ := by group
   rw [this]
 
-theorem gLBConj_one' {X : Type*} [Group X] (H : Subgroup X) : GLBConj 1 H = H := by
-  ext x
-  simp [mem_gLBConj]
-
 theorem glaPComponent_gLBConj_centralizer {X : Type*} [Group X] [Finite X] {K J : Subgroup X}
     {a b : X} (hb : b ∈ Subgroup.normalizer (K : Set X)) (hba : b * a = a * b)
     (hJ : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({a} : Set X)) J) :
@@ -90,7 +86,7 @@ theorem mem_normalizer_of_card_le_two {X : Type*} [Group X] {B : Subgroup X}
   have hJ2 : GLBConj b (GLBConj b J) ∈ 𝒥 := hst b hb _ hJ1
   have hb3' : b * (b * b) = 1 := by rw [← mul_assoc]; exact hb3
   have h111 : GLBConj b (GLBConj b (GLBConj b J)) = J := by
-    rw [← gLBConj_mul, ← gLBConj_mul, hb3', gLBConj_one']
+    rw [← gLBConj_mul, ← gLBConj_mul, hb3', LocalAnalysis.GLTheoremB.gLBConj_one]
   rcases h3 J hJ _ hJ1 _ hJ2 with h | h | h
   · exact hne h.symm
   · apply hne

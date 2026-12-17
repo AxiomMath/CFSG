@@ -5,7 +5,6 @@ public import CFSG.ClassicalInvolution.WeakCT.Defs
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.ClassicalInvolution.Phan.Blocks
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
 public import CFSG.LieType.CurtisTits.SpecialLinear
@@ -34,36 +33,6 @@ open CFSG.LargeExtraspecial CFSG.RankThree.OrthogonalInvolutions CFSG.ClassicalI
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {q : QuadraticForm (ZMod 2) V}
-
-lemma map_conj_map {G X : Type*} [Group G] [Group X] (φ : G →* X) (p : G)
-    (P : Subgroup G) :
-    (P.map (MulAut.conj p).toMonoidHom).map φ =
-      (P.map φ).map (MulAut.conj (φ p)).toMonoidHom := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨z, hz, rfl⟩ := hy
-    refine ⟨φ z, Subgroup.mem_map_of_mem φ hz, ?_⟩
-    simp [MulAut.conj_apply]
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨z, hz, rfl⟩ := hy
-    refine ⟨p * z * p⁻¹, Subgroup.mem_map_of_mem _ hz, ?_⟩
-    simp [MulAut.conj_apply]
-
-theorem center_SL3_two_eq_bot : Subgroup.center SL(3, ZMod 2) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := by
-      have : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-      exact this r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
 
 def swapSL : SL(3, ZMod 2) :=
   ⟨CFSG.ClassicalInvolution.Phan.swapMat, CFSG.ClassicalInvolution.Phan.det_swapMat⟩

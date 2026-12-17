@@ -23,11 +23,6 @@ open CFSG.KC CFSG.KC.KDense CFSG.KC.KDense.Y443 CFSG.Monster.AxisCount CFSG.YGro
 
 set_option maxRecDepth 100000
 
-theorem hS3 {S : ℕ → St} (h0 : S 0 = CFSG.KD.KDF.I 0) (h1 : S 1 = CFSG.KD.KDF.I 1)
-    (h2 : S 2 = CFSG.KD.KDF.I 2) : ∀ x < 3, S x = CFSG.KD.KDF.I x := by
-  intro x hx
-  interval_cases x <;> assumption
-
 theorem pl10107 : planOK (words pAlign) CFSG.KD.Y443.c10107.CH 29 CFSG.KD.Y443.c10107.IT = true := by quickRfl
 theorem pl10108 : planOK (words pAlign) CFSG.KD.Y443.c10108.CH 29 CFSG.KD.Y443.c10108.IT = true := by quickRfl
 theorem pl10110 : planOK (words pAlign) CFSG.KD.Y443.c10110.CH 29 CFSG.KD.Y443.c10110.IT = true := by quickRfl
@@ -73,23 +68,23 @@ theorem k10126 : ∀ k < 10, chunkOK CFSG.KD.KDF.F CFSG.KD.KDT.T (words pSwap) C
 
 theorem relAlign :
     ∀ t < pAlign.length, wordLin (pAlign.getD t ([], [])).1 = wordLin (pAlign.getD t ([], [])).2 :=
-  rel_tri pAlign loAlign pl10107 pl10108 pl10110 k10107 k10108 k10110 (hS3 rfl rfl rfl) (hS3 rfl rfl rfl)
-    (hS3 rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  rel_tri pAlign loAlign pl10107 pl10108 pl10110 k10107 k10108 k10110 (hS_of rfl rfl rfl) (hS_of rfl rfl rfl)
+    (hS_of rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem relCover :
     ∀ t < pCover.length, wordLin (pCover.getD t ([], [])).1 = wordLin (pCover.getD t ([], [])).2 :=
-  rel_tri pCover loCover pl10112 pl10113 pl10114 k10112 k10113 k10114 (hS3 rfl rfl rfl) (hS3 rfl rfl rfl)
-    (hS3 rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  rel_tri pCover loCover pl10112 pl10113 pl10114 k10112 k10113 k10114 (hS_of rfl rfl rfl) (hS_of rfl rfl rfl)
+    (hS_of rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem relP2 :
     ∀ t < pP2.length, wordLin (pP2.getD t ([], [])).1 = wordLin (pP2.getD t ([], [])).2 :=
-  rel_tri pP2 loP2 pl10120 pl10121 pl10122 k10120 k10121 k10122 (hS3 rfl rfl rfl) (hS3 rfl rfl rfl)
-    (hS3 rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  rel_tri pP2 loP2 pl10120 pl10121 pl10122 k10120 k10121 k10122 (hS_of rfl rfl rfl) (hS_of rfl rfl rfl)
+    (hS_of rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem relSwap :
     ∀ t < pSwap.length, wordLin (pSwap.getD t ([], [])).1 = wordLin (pSwap.getD t ([], [])).2 :=
-  rel_tri pSwap loSwap pl10124 pl10125 pl10126 k10124 k10125 k10126 (hS3 rfl rfl rfl) (hS3 rfl rfl rfl)
-    (hS3 rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  rel_tri pSwap loSwap pl10124 pl10125 pl10126 k10124 k10125 k10126 (hS_of rfl rfl rfl) (hS_of rfl rfl rfl)
+    (hS_of rfl rfl rfl) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem cAlign : wordLin (wcWord ++ omegaWord) = wordLin (omegaWord ++ tWord) :=
   relAlign 0 (by decide)

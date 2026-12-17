@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofDefs
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofSinger
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -168,13 +169,6 @@ theorem pow_eq_one_of_mem_diagMuSL {g : SpecialLinearGroup (Fin 3) K} (hg : g �
   rw [diagSL_pow]
   simp only [(mem_muM).mp ha, (mem_muM).mp hb, (mem_muM).mp hd]
   exact diagSL_one _
-
-theorem three_pow_mod_eight (k : ℕ) : 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-  induction k with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ]
-    omega
 
 theorem ne_three_pow_of_ne_four {p f k : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hq : p ^ f % 3 = 1)
     (h4 : p ^ f ≠ 4) : p ^ f - 1 ≠ 3 ^ k := by

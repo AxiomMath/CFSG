@@ -39,11 +39,6 @@ structure SymCtx {G : Type} [Group G] (p n : ℕ) (K : Type) [Field K] (L F : Su
 
 namespace SymCtx
 
-theorem congr_apply_tor {A B : Type} [Group A] [Group B] (e : A ≃* B) (α : MulAut A) (a : A) :
-    (MulAut.congr e α) (e a) = e (α a) := by
-  show e (α (e.symm (e a))) = _
-  rw [MulEquiv.symm_apply_apply]
-
 variable {G : Type} [Group G] {p n : ℕ} {K : Type} [Field K] {L F : Subgroup G}
   (S : SymCtx p n K L F)
 
@@ -56,9 +51,6 @@ theorem act_apply (σ : Equiv.Perm (Fin n)) (d : torusVec p n K) :
     S.act σ (S.tor d) = S.tor (symAct p K σ d) := by
   show S.tor (symAct p K σ (S.tor.symm (S.tor d))) = _
   rw [MulEquiv.symm_apply_apply]
-
-theorem coe_normalizerMonoidHom_apply {g : G} (hg : g ∈ Subgroup.normalizer (F : Set G)) (e : F) :
-    ((F.normalizerMonoidHom ⟨g, hg⟩ e : F) : G) = g * e * g⁻¹ := rfl
 
 include S in
 theorem torusImage_eq_range : torusImage F L = S.act.range := by

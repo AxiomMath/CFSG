@@ -144,7 +144,7 @@ theorem sq_mem_classIn_or_mem_pCoreOf [Finite G] (hD : IsRootInvolutionSet D)
     have hw'2 := hD.mul_self_eq_one hw'D
     rcases commute_or_orderOf_mul_eq_four_or_odd hD hwD hw'D with hcw | h4' | ⟨hodd, hnc⟩
     · refine isPGroup_two_closure_pair hw2 hw'2 (k := 1) ?_
-      rw [pow_one, ← (commute_iff_mul_sq_eq_one hw2 hw'2).1 hcw]
+      rw [pow_one, ← (commute_iff_sq_eq_one hw2 hw'2).1 hcw]
     · refine isPGroup_two_closure_pair hw2 hw'2 (k := 2) ?_
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h4']
       exact pow_orderOf_eq_one _

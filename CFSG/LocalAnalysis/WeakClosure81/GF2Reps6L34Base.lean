@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Model
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Wit
 import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsWords
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -107,7 +108,7 @@ private theorem fourGen_of_aux {B : Subgroup (MulAut S)}
     orderOf (conjAutS r * (MulAut.conj x * conjAutS r * (MulAut.conj x)⁻¹)) = 4 ∧
       FourGen B (conjAutS r) x := by
   have hker : (MulAut.conj : S →* MulAut S).ker = ⊥ := by
-    rw [CFSG.GroupTheory.ker_conj_eq_center, center_eq_bot]
+    rw [UniquenessCase.PartOne.Section8.ker_conj, center_eq_bot]
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
     (MonoidHom.ker_eq_bot_iff _).mp hker
   have hββ : conjAutS r * (MulAut.conj x * conjAutS r * (MulAut.conj x)⁻¹) =

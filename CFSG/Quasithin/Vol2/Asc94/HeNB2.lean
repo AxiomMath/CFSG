@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4S
 import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34OutPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +41,7 @@ theorem normalizer_S₁_le (hQ : Sec4QNB G A R g E F S₁ Q z) :
       _ = n * z * n⁻¹ * s := by group
   rw [hQ.center_S₁] at h1
   rw [mem_centralizer_singleton_iff]
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z h1 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z h1 with h | h
   · refine absurd ?_ hQ.z_ne_one
     calc z = n⁻¹ * (n * z * n⁻¹) * n := by group
       _ = 1 := by rw [h]; group
@@ -144,7 +148,7 @@ theorem centralizer_le_normalizer (hQ : Sec4QNB G A R g E F S₁ Q z) {r : G} (h
   intro c hc
   rw [← AS76b.normalizer_centralizer_eq hstd]
   exact RankTwoSporadic.mem_normalizer_of_commute_of_tightlyEmbedded
-    (AS76b.tightlyEmbedded_centralizer hstd) (hF.sylowR.le hr) hr1 (hF.elemR.2 r hr)
+    (standardComponentIsStandard.tightlyEmbedded_centralizer hstd) (hF.sylowR.le hr) hr1 (hF.elemR.2 r hr)
     (mem_centralizer_singleton_iff.mp hc)
 
 theorem exists_mem_R (hQ : Sec4QNB G A R g E F S₁ Q z) : ∃ r ∈ R, r ≠ 1 := by
@@ -228,7 +232,7 @@ theorem eq_top
   have hzr : ∀ r ∈ R, r ≠ 1 → ∀ k : G, k * z * k⁻¹ ≠ r := by
     intro r hr hr1 k hk
     have h1 : Nat.card (centralizer ({r} : Set G)) = 21504 := by
-      rw [← hk, ← map_conj_centralizer, card_map_of_injective (MulAut.conj k).injective, hCz]
+      rw [← hk, ← map_conj_cen, card_map_of_injective (MulAut.conj k).injective, hCz]
     have h2 := card_le_of_le (inf_le_right : H ⊓ centralizer ({r} : Set G) ≤ _)
     rw [hCr r hr hr1, h1] at h2
     omega
@@ -244,7 +248,7 @@ theorem eq_top
     intro u hu hu2 y hy
     obtain ⟨t, ht, c, hc, h⟩ := hT u hu hu2
     have hy' : c * y * c⁻¹ ∈ centralizer ({t} : Set G) := by
-      rw [← h, ← map_conj_centralizer]
+      rw [← h, ← map_conj_cen]
       exact ⟨y, hy, rfl⟩
     have := H.mul_mem (H.mul_mem (H.inv_mem hc) (hCT t ht hy')) hc
     simpa [mul_assoc] using this

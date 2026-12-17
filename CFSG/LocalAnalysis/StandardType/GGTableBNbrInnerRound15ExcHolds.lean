@@ -32,19 +32,6 @@ private def RowTwE6Dvd (p : ℕ) (lab : LargeEvenLabel) : Prop :=
 private def RowTwE6Add (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   lab.tag = .twE6 ∧ p ≠ 3 ∧ p ∣ 2 ^ lab.n + 1
 
-private theorem two_ne_of_dvd_two_pow_add_one {p n : ℕ} (hn : 1 ≤ n) (h : p ∣ 2 ^ n + 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  omega
-
-private theorem two_ne_of_dvd_two_pow_sub_one {p n : ℕ} (hn : 1 ≤ n) (h : p ∣ 2 ^ n - 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
 private theorem round15_rows {p : ℕ} {lab : LargeEvenLabel}
     (h : GGTableBNbrInnerRound15ExcLabel p lab) :
     RowF4 p lab ∨ RowE78 p lab ∨ RowTwE6Dvd p lab ∨ RowTwE6Add p lab := by
@@ -75,7 +62,7 @@ private theorem rowF4_input :
     GGTableBNbrInnerInputOn RowF4 := by
   refine ggTableBNbrInnerInputOn_of_labelsSCr fun p lab hp hlab hrow => ?_
   obtain ⟨htag, hp3, hpn⟩ := hrow
-  have hp2 : p ≠ 2 := two_ne_of_dvd_two_pow_add_one hlab.1 hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hlab.1 hpn
   have hlift := largeEvenLabelAll_torusLift_excPlus hp hp2 (lab := lab)
     ⟨Or.inr (Or.inr htag), hpn⟩
   obtain ⟨t, l, n⟩ := lab
@@ -95,7 +82,7 @@ private theorem rowE78_input :
     GGTableBNbrInnerInputOn RowE78 := by
   refine ggTableBNbrInnerInputOn_of_labelsSCr fun p lab hp hlab hrow => ?_
   obtain ⟨htag, hp3, hp5, hpn⟩ := hrow
-  have hp2 : p ≠ 2 := two_ne_of_dvd_two_pow_add_one hlab.1 hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hlab.1 hpn
   have hlift := largeEvenLabelAll_torusLift_excPlus hp hp2 (lab := lab)
     ⟨htag.elim Or.inl fun h => Or.inr (Or.inl h), hpn⟩
   obtain ⟨t, l, n⟩ := lab
@@ -128,7 +115,7 @@ private theorem rowTwE6Dvd_input :
     GGTableBNbrInnerInputOn RowTwE6Dvd := by
   refine ggTableBNbrInnerInputOn_of_labelsSCr fun p lab hp hlab hrow => ?_
   obtain ⟨ht, hp3, hpn⟩ := hrow
-  have hp2 : p ≠ 2 := two_ne_of_dvd_two_pow_sub_one hlab.1 hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   have hlift := largeEvenLabelAll_torusLift_twE6Dvd hp hp2 hlab ⟨ht, hpn⟩
   have hnbr : LargeEvenLabelAll lab fun R _ I _ => GGTorusNbrSCr p 4 R I :=
     TwE6Delta.labelAll ht fun K _ _ hK =>
@@ -142,13 +129,13 @@ private theorem rowTwE6Add_input :
     GGTableBNbrInnerInputOn RowTwE6Add := by
   refine ggTableBNbrInnerInputOn_of_labelsSCr fun p lab hp hlab hrow => ?_
   obtain ⟨ht, hp3, hpn⟩ := hrow
-  have hp2 : p ≠ 2 := two_ne_of_dvd_two_pow_add_one hlab.1 hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hlab.1 hpn
   have hp5 : 5 ≤ p := by
     have h2 := hp.two_le
     have h4 : p ≠ 4 := fun h => by subst h; exact absurd hp (by norm_num)
     omega
   have hr : TwE6Delta.liftRank p = 5 := ite_eq_right hp3
-  have hlift := largeEvenLabelAll_torusLift_twE6Add hp hlab ⟨ht, hpn⟩
+  have hlift := largeEvenLabelAll_torusLift_twE6Add_holds hp hlab ⟨ht, hpn⟩
   rw [hr] at hlift
   have hnbr : LargeEvenLabelAll lab fun R _ I _ => GGTorusNbrSCr p 5 R I :=
     TwE6Delta.labelAll ht fun K _ _ hK =>

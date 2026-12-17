@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Setup
 public import CFSG.LieType.SeitzGeneration.QuasiHigh5E6CoverTw
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Rest
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootB4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -101,7 +103,7 @@ theorem comm_t_mem_V5_sup_W12 {w : G} (hw : w ∈ d.W) : ⁅w, h.t⁆ ∈ h.V .i
     group
   rw [e]
   have hle : ⁅d.W, d.W⁆ ⊔ h.V .i5 ≤ h.V .i5 ⊔ d.W12 :=
-    sup_le ((commutator_le).2 fun x hx y hy => mem_sup_right (d.comm_W_mem_W12 hx hy))
+    sup_le ((commutator_le).2 fun x hx y hy => Subgroup.mem_sup_right (d.comm_W_mem_W12 hx hy))
       le_sup_left
   exact hle h1
 
@@ -147,7 +149,7 @@ theorem H_le_normalizer_W : h.H ≤ normalizer (d.W : Set G) := by
     d.conj_mem_W b (mem_centralizer_iff.2 fun c hc => h.H_comm (h.Ht_le_H .i5 hc) hb)
       (h.mul_t_comm (h.H_le_L hb)) (h.H_le_normalizer_V .i5 hb) w hw
   intro b hb
-  refine mem_normalizer_of_conj_mem (key hb) fun w hw => ?_
+  refine mem_normalizer_of_both (key hb) fun w hw => ?_
   have := key (inv_mem hb) w hw
   rwa [inv_inv] at this
 
@@ -158,10 +160,10 @@ theorem B4_inf_CH5_le_W : d.B4 ⊓ h.CH .i5 ≤ d.W := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y : Subgroup G := d.B4 ⊓ h.CH .i5 with hYdef
-  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (mem_sup_right h.t_mem_Tsyl)
+  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (Subgroup.mem_sup_right h.t_mem_Tsyl)
   have hY2 : IsPGroup 2 Y := d.isPGroup_B4.to_le inf_le_left
   have htY : h.t ∈ normalizer (Y : Set G) :=
-    mem_normalizer_inf (d.Kp_le_normalizer_B4 htK) (le_normalizer (h.t_mem_CH .i5))
+    mem_normalizer_inf_of_mem (d.Kp_le_normalizer_B4 htK) (le_normalizer (h.t_mem_CH .i5))
   have hYt2 : IsPGroup 2 (Y ⊔ zpowers h.t : Subgroup G) :=
     hY2.to_sup_of_normal_left' h.isPGroup_zpowers_t (zpowers_le.2 htY)
   have hV5Y : h.V .i5 ≤ Y := le_inf d.V5_le_B4 (h.V_le_centralizer_Ht rfl)
@@ -171,23 +173,23 @@ theorem B4_inf_CH5_le_W : d.B4 ⊓ h.CH .i5 ≤ d.W := by
     sup_le le_normalizer (zpowers_le.2 d.bender.mem_normalizer)
   intro y hy
   obtain ⟨w, hw, hyw | hyw⟩ := exists_eq_or_eq_mul_of_mem_sup d.bender.mul_self
-    d.bender.mem_normalizer (hle (mem_sup_left hy))
+    d.bender.mem_normalizer (hle (Subgroup.mem_sup_left hy))
   · rw [hyw]
     exact hw
   exfalso
   have hHCH : h.H ≤ normalizer (h.CH .i5 : Set G) := fun b hb =>
     le_normalizer (mem_centralizer_iff.2 fun c hc => h.H_comm (h.Ht_le_H .i5 hc) hb)
   have hHY : h.H ≤ normalizer (Y : Set G) := fun b hb =>
-    mem_normalizer_inf (d.Kp_le_normalizer_B4 (h.H_le_Kp hb)) (hHCH hb)
+    mem_normalizer_inf_of_mem (d.Kp_le_normalizer_B4 (h.H_le_Kp hb)) (hHCH hb)
   let : MulDistribMulAction h.H Y := Subgroup.conjMulDistribMulActionOfLeNormalizer h.H Y hHY
   set N : Subgroup Y := (Y ⊓ d.W).subgroupOf Y with hNdef
   have hYN : Y ≤ normalizer ((Y ⊓ d.W : Subgroup G) : Set G) := fun z hz =>
-    mem_normalizer_inf (le_normalizer hz) (hWN (hle (mem_sup_left hz)))
+    mem_normalizer_inf_of_mem (le_normalizer hz) (hWN (hle (Subgroup.mem_sup_left hz)))
   have : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hYN
   have hNinv : CFSG.IsInvariant h.H Y N :=
     CFSG.SolvableHall.isInvariant_of_forall_smul_mem fun b z hz => by
       rw [mem_subgroupOf] at hz ⊢
-      exact (mem_normalizer_iff.1 (mem_normalizer_inf (hHY b.2) (d.H_le_normalizer_W b.2)) z).1 hz
+      exact (mem_normalizer_iff.1 (mem_normalizer_inf_of_mem (hHY b.2) (d.H_le_normalizer_W b.2)) z).1 hz
   have hN2 : IsPGroup 2 N :=
     (hY2.to_le (inf_le_left : Y ⊓ d.W ≤ Y)).of_equiv (subgroupOfEquivOfLe inf_le_left).symm
   have hNsolv : Group.IsSolvable N := by
@@ -248,7 +250,7 @@ theorem B4_inf_CH5_le_W : d.B4 ⊓ h.CH .i5 ≤ d.W := by
 theorem mem_W12_of_mem_B2_of_mem_V5_sup_W12 {z : G} (hzB : z ∈ d.B2)
     (hz : z ∈ h.V .i5 ⊔ d.W12) : z ∈ d.W12 := by
   obtain ⟨v, hv, z', hz', rfl⟩ := exists_mul_of_mem_sup_zIn d.bender.le hz
-  have hz'B : z' ∈ d.B2 := mem_sup_right (d.W12_le_B1 hz')
+  have hz'B : z' ∈ d.B2 := Subgroup.mem_sup_right (d.W12_le_B1 hz')
   have hvB : v ∈ d.B2 := by
     have e : v = v * z' * z'⁻¹ := by group
     rw [e]
@@ -270,7 +272,7 @@ theorem exists_W_B4_comm_t {u : G} (hu : u ∈ h.V .i5) :
     Subgroup.conjMulDistribMulActionOfLeNormalizer (h.Ht .i5) d.B4 hHB
   set N : Subgroup d.B4 := d.Q4.subgroupOf d.B4 with hNdef
   have hBQ : d.B4 ≤ normalizer (d.Q4 : Set G) := fun z hz =>
-    mem_normalizer_of_conj_mem (fun q hq => d.conj_B4_mem_Q4 hz hq) fun q hq => by
+    mem_normalizer_of_both (fun q hq => d.conj_B4_mem_Q4 hz hq) fun q hq => by
       have := d.conj_B4_mem_Q4 (inv_mem hz) hq
       rwa [inv_inv] at this
   have : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hBQ
@@ -283,7 +285,7 @@ theorem exists_W_B4_comm_t {u : G} (hu : u ∈ h.V .i5) :
         sup_le (fun v hv => d.S₄_le_Q4 ((mem_normalizer_iff.1 h4 v).1 hv))
           (fun b hb => d.B2_le_Q4 ((mem_normalizer_iff.1 hB b).1 hb))
       exact hle hq
-    refine mem_normalizer_of_conj_mem (key h4 hB) fun q hq => ?_
+    refine mem_normalizer_of_both (key h4 hB) fun q hq => ?_
     have := key (inv_mem h4) (inv_mem hB) q hq
     rwa [inv_inv] at this
   have hNinv : CFSG.IsInvariant (h.Ht .i5) d.B4 N :=
@@ -331,7 +333,7 @@ theorem exists_W_B4_comm_t {u : G} (hu : u ∈ h.V .i5) :
       _ = c * b := by rw [this]
   have hcW : (c : G) ∈ d.W := d.B4_inf_CH5_le_W (mem_inf.2 ⟨c.2, hcH⟩)
   refine ⟨c, hcW, c.2, d.mem_W12_of_mem_B2_of_mem_V5_sup_W12 ?_
-    (mul_mem (mem_sup_left (inv_mem hu)) (d.comm_t_mem_V5_sup_W12 hcW))⟩
+    (mul_mem (Subgroup.mem_sup_left (inv_mem hu)) (d.comm_t_mem_V5_sup_W12 hcW))⟩
   have hq : (c : G)⁻¹ * x ∈ d.Q4 := by
     have := mem_subgroupOf.1 hcN
     simpa using this
@@ -343,7 +345,7 @@ theorem exists_W_B4_comm_t {u : G} (hu : u ∈ h.V .i5) :
       u⁻¹ * ((c : G) * ⁅q, h.t⁆ * (c : G)⁻¹)⁻¹ * u * β⁻¹ := by
     have hx' : x = (c : G) * q := by rw [hqdef]; group
     have e0 : ⁅x, h.t⁆ = (c : G) * ⁅q, h.t⁆ * (c : G)⁻¹ * ⁅(c : G), h.t⁆ := by
-      rw [hx', commutatorElement_mul_left_eq]
+      rw [hx', commutatorElement_mul_left_eq_conj_mul]
     have e3 : ⁅(c : G), h.t⁆ = ((c : G) * ⁅q, h.t⁆ * (c : G)⁻¹)⁻¹ * ⁅x, h.t⁆ := by
       rw [e0]
       group
@@ -420,7 +422,7 @@ theorem W2_le_B4 : d.W2 ≤ d.B4 := by
       exact mul_mem (mul_mem (mul_mem (d.comm_Q4_Q4_mem (inv_mem haQ) (inv_mem haQ'))
         ((mem_normalizer_iff.1 (hN (inv_mem (mul_mem haQ haQ'))) _).1 (inv_mem hβB)))
         ((mem_normalizer_iff.1 (hN (inv_mem haQ')) _).1 hb)) hb'
-    · rw [commutatorElement_mul_left_eq]
+    · rw [commutatorElement_mul_left_eq_conj_mul]
       simp only [hβ, ha, ha', commutatorElement_def]
       group
   one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [commutatorElement_one_left, one_mul]⟩
@@ -469,13 +471,13 @@ theorem B4_eq : d.B4 = d.W2 ⊔ d.W ⊔ d.W6 ⊔ d.WA .i4 ⊔ d.B3 := by
       _ = h.s * (h.s * v * h.s) * h.s := by group
   have hV5 : h.V .i5 ≤ d.imIn M hMB := fun u hu => by
     obtain ⟨c, hcW, -, hc⟩ := d.exists_W_B4_comm_t hu
-    refine ⟨c, h5 hcW, (u⁻¹ * ⁅c, h.t⁆)⁻¹, inv_mem (mem_sup_right (d.W12_le_B1 hc)), ?_⟩
+    refine ⟨c, h5 hcW, (u⁻¹ * ⁅c, h.t⁆)⁻¹, inv_mem (Subgroup.mem_sup_right (d.W12_le_B1 hc)), ?_⟩
     group
   have hV6 : h.V .i6 ≤ d.imIn M hMB := fun v hv => by
     have hv5 : h.s * v * h.s⁻¹ ∈ h.V .i5 := h.conj_s_mem_V (i := .i6) (by decide) hv
     obtain ⟨c, hcW, -, hc⟩ := d.exists_W_B4_comm_t hv5
     have hz : h.s * ((h.s * v * h.s⁻¹)⁻¹ * ⁅c, h.t⁆) * h.s⁻¹ ∈ d.B2 :=
-      mem_sup_right (d.W11_le_B1 (d.conj_s_mem_W11 hc))
+      Subgroup.mem_sup_right (d.W11_le_B1 (d.conj_s_mem_W11 hc))
     refine ⟨h.s * c * h.s⁻¹, h6 (d.conj_s_mem_W6 hcW),
       (h.s * ((h.s * v * h.s⁻¹)⁻¹ * ⁅c, h.t⁆) * h.s⁻¹)⁻¹, inv_mem hz, ?_⟩
     rw [hcs, h.s_inv]
@@ -549,7 +551,7 @@ theorem sec3_8_one :
     fun x hx y hy => ?_, fun k hk x => ?_, fun v hv => d.exists_B4_comm_t hv,
     fun x hx => ⟨d.mem_Q4_of_comm_mem_B2 hx, d.comm_t_mem_B2_of_mem_Q4⟩⟩
   · have e : ⁅x * y, h.t⁆ * (⁅x, h.t⁆ * ⁅y, h.t⁆)⁻¹ = ⁅x, ⁅y, h.t⁆⁆ * ⁅⁅y, h.t⁆, ⁅x, h.t⁆⁆ := by
-      rw [commutatorElement_mul_left_eq]
+      rw [commutatorElement_mul_left_eq_conj_mul]
       simp only [commutatorElement_def]
       group
     rw [e]

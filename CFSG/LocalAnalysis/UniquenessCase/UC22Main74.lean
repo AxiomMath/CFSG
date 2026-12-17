@@ -92,7 +92,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K227
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KFinB
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20r
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2K1
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
@@ -116,8 +115,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2213e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU
-public import Certificates.Certificate7224
-public import Certificates.Certificate7226
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2213f
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ud
 import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
@@ -154,7 +151,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K148Ind
 import CFSG.RankThree.SubgroupLists.MitchellPartThreeProof
 public import Certificates.Certificate188001
 public import Certificates.Certificate188002
-public import Certificates.Certificate419001
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.StrongThree
 import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
@@ -345,7 +341,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TwoFixedA5
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
@@ -368,9 +363,7 @@ import CFSG.Milestones.ASVolI.C3
 import CFSG.Milestones.ASVolI.C4
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B610Two
-import CFSG.Quasithin.Background.C116Three.L3Local
 import CFSG.Quasithin.Background.C126HoldsFinal
-import CFSG.Quasithin.Background.C2
 import CFSG.Quasithin.Background.C2PushH129
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
 import CFSG.Quasithin.Background.E6TwentyThreeD
@@ -400,10 +393,7 @@ import CFSG.Quasithin.EmptyFaithful.S1565E
 import CFSG.Quasithin.EmptyFaithful.S1565G
 import CFSG.Quasithin.EmptyFaithful.S1565J
 import CFSG.Quasithin.EmptyFaithful.S1565L17
-import CFSG.Quasithin.EmptyFaithful.S1565L18
-import CFSG.Quasithin.EmptyFaithful.S1565M1
 import CFSG.Quasithin.EmptyFaithful.S1565M11
-import CFSG.Quasithin.EmptyFaithful.S1565M12
 import CFSG.Quasithin.EmptyFaithful.S1565M13
 import CFSG.Quasithin.EmptyFaithful.S1565M3
 import CFSG.Quasithin.EmptyFaithful.SBd3L3
@@ -428,6 +418,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 import CFSG.RankThree.PartTwo.Sec17.Item1721Proof
 import CFSG.RankThree.PartTwo.Sec17.Item1726Proof
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -484,12 +478,12 @@ theorem theorem2219Four_of_steps78_holds
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 5) (by norm_num) e,
       Nat.card_congr e.toEquiv]
     rcases hs with rfl | rfl
-    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CFSG.SectionRank.J2_sylow5_square_witness
+    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow5
       refine ⟨CFSG.SectionRank.QTK.two_le_pRank_of_square Nat.prime_five hx hy hxy hc, ?_⟩
       rw [show Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .J2) = 604800 from
         CFSG.Sporadic.J2.card_J2]
       decide
-    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CFSG.SectionRank.He_sylow5_square_witness
+    · obtain ⟨x, y, -, hx, hy, hxy, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow5
       refine ⟨CFSG.SectionRank.QTK.two_le_pRank_of_square Nat.prime_five hx hy hxy hc, ?_⟩
       rw [show Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .He) = 4030387200 from
         CFSG.Sporadic.He.card_He]
@@ -503,12 +497,12 @@ theorem theorem2219Four_of_steps78_holds
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSQ : StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hGy : Global22yNo := global22yNo_holds
   have hGi : Global22i :=
@@ -558,21 +552,21 @@ theorem theorem2219Four_of_steps78_holds
           (l34GFResidueAt_of_torus uc22pwTorusSU3_holds hGy.griess hS hU S h846)))
   have hgt : PartOne.Section9.R920oddGt (UC6.dataOfSetup4 hS hU S) :=
     fun L D₃ Y H q Sl hq E hE hN => Sl.false_of_hN_gt_seven hq hN hE UCK.k32_holds UCK.k461_holds
-      UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hZ
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hZ
   have h920 : PartOne.Section9.R920odd (UC6.dataOfSetup4 hS hU S) :=
     PartOne.Section9.r920odd_dataOfSetup4_of_branches hSE hK3 hB3 hSQ hK332 hS hU S hMS hPart
       hgt fun L D₃ Y H q Sl hq E hE hN => by
-        have h92 := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        have h92 := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
           (UC6.dataOfSetup4 hS hU S) Y H E hE Sl.H_ne_top
         exact Sl.false_of_hN_eq_seven hq hN hE h92.1 h92.2
           (Sl.I9_le_M_of_odd_dvd hN hE ⟨3, Nat.prime_three, by norm_num, by rw [hq]; norm_num⟩
-            UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds)
-  have h92D := F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+            UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier)
+  have h92D := F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier
     (UC6.dataOfSetup4 hS hU S)
   have h923 : F09.R923K1 (UC6.dataOfSetup4 hS hU S) :=
-    F09.r923K1_holds_of_r913A5S hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds hKF
+    F09.r923K1_holds_of_r913A5S hG3 AGLEmbedding.kFactCatalogSchreier hKF
       (CFSG.CGT.PushingUpLit.CGT6.aschbacherSixThreeCore_of_embeddingK
         CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved)
       _ (UC6.r6_40_1_holds hGy.u2 hGy.s25 _) h92D (F09.r913A5S_holds hKN _ h92D)
@@ -582,7 +576,7 @@ theorem theorem2219Four_of_steps78_holds
       (s21_15Two_four_certificate113 _ _ h211 hs.sigmaStd he hs.dataExt.four_le hUse.1 h614
         (fun p hp hsp => h76 p hp ((UC6.dataOfSetup4 hS hU S).sig_prime p hp).2 hsp))
   have h213R3 : S21_3Rest3 (UC6.dataOfSetup4 hS hU S) (fun _ _ => True) :=
-    s21_3Rest3_of_rest4 CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    s21_3Rest3_of_rest4 CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       PartTwo.Inputs1719.k_SporadicCoverCenterOdd_holds hst.s21_3Rest
   have h213R := s21_3Rest_of_rest2 hS hU S hMS hPart hSE RankThreeTheoremC.kFactOutCyclic_holds
     hrank hout hord (fun _ _ => True)

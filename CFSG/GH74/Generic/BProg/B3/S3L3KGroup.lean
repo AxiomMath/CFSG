@@ -31,9 +31,9 @@ theorem exists_invDataB4 {Kt : Type} [Group Kt] [Finite Kt] (h3 : QShape3 Kt) {u
     have := Nat.odd_iff.mp hodd
     omega
   rcases hmod with hm | hm
-  · obtain ⟨S, hS⟩ := S3.exists_invDataB4_lin hp hp2 h5 (stated_of_lieModel_PSL hm) hu2 hu1
+  · obtain ⟨S, hS⟩ := S3.exists_invDataB4_lin hp hp2 h5 (B2.T4.T4OutCore.stated_PSL hm) hu2 hu1
     exact ⟨S, hS.le_centralizer, hS.mem, hS.quasisimple, hS.commutator_mem, hS.aut_fixing⟩
-  · obtain ⟨S, hS⟩ := ((S3.libData_uni hp hp2 h5) Kt (stated_of_lieModel_PSU hm)).1 u hu2 hu1
+  · obtain ⟨S, hS⟩ := ((S3.libData_uni hp hp2 h5) Kt (B2.T4.T4OutCore.stated_PSU hm)).1 u hu2 hu1
     exact ⟨S, hS.le_centralizer, hS.mem, hS.quasisimple, hS.commutator_mem, hS.aut_fixing⟩
 
 theorem exists_sl2_component {Kt : Type} [Group Kt] [Finite Kt] (h3 : QShape3 Kt)

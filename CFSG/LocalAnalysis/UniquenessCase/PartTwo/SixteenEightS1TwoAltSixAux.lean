@@ -45,14 +45,9 @@ section Sigma
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16e_two_alt6_card_GL_eight :
-    Nat.card (GL (Fin 8) (ZMod 2)) = 5348063769211699200 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 private theorem s16e_two_alt6_not_cube_dvd_gl8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) : ¬ p ^ 3 ∣ Nat.card (GL (Fin 8) (ZMod 2)) := by
-  rw [s16e_two_alt6_card_GL_eight]
+  rw [card_GL_eight]
   intro h
   have hdvd : p ∣ 5348063769211699200 := (dvd_pow_self p (by norm_num)).trans h
   have hfac : (5348063769211699200 : ℕ) = 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 := by
@@ -103,7 +98,7 @@ theorem s16e_two_alt6_sig_eq_three (D : Data G) (hx : DataExt D)
             (hN := fun I hI => s16e_two_alt6_rk_alt_six hI) hsum
       _ = 8 := by norm_num
   have hcard : Nat.card (vStar D.M V₀ V hV L) = 2 ^ 8 := by
-    rw [s16e_card_eq_two_pow_rk_top (s15_Infra_vtil_sq_eq_one _ V hV), hrk]
+    rw [s16e_card_eq_two_pow_rk_top (s15_LP_vtil_sq_eq_one _ V hV), hrk]
   have hp3 : ∀ p ∈ D.sig, p = 3 := by
     intro p hp
     obtain ⟨hpprime, hp2⟩ := D.sig_prime p hp
@@ -120,7 +115,7 @@ theorem s16e_two_alt6_sig_eq_three (D : Data G) (hx : DataExt D)
       rwa [hcard_eq]
     have hdvdAut : Nat.card (Mbar D.M (v1Sub D.M V₀ V hV L) V hV) ∣
         Nat.card (MulAut (vStar D.M V₀ V hV L)) := Subgroup.card_subgroup_dvd_card _
-    have hsq : ∀ v : vStar D.M V₀ V hV L, v ^ 2 = 1 := s15_Infra_vtil_sq_eq_one _ V hV
+    have hsq : ∀ v : vStar D.M V₀ V hV L, v ^ 2 = 1 := s15_LP_vtil_sq_eq_one _ V hV
     have hdvdGL : Nat.card (MulAut (vStar D.M V₀ V hV L)) ∣
         Nat.card (GL (Fin 8) (ZMod 2)) :=
       CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL

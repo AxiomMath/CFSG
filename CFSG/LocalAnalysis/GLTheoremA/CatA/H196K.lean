@@ -13,33 +13,9 @@ open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs ambiguousChev)
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem innerAut_normal (K : Type) [Group K] : (innerAut K).Normal := by
-  constructor
-  intro n hn g
-  obtain ⟨k, rfl⟩ := hn
-  refine ⟨g k, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem ker_conj_eq_center (K : Type) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext k
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun φ : MulAut K => φ g) h
-    simp [MulAut.conj_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  · intro h
-    ext x
-    have hx := h x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← hx]
-    group
-
 noncomputable def innerAut_equiv (K : Type) [Group K] :
     ↥(innerAut K) ≃* K ⧸ Subgroup.center K :=
-  ((QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center K)).symm.trans
+  ((QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj K)).symm.trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : K →* MulAut K))).symm
 
 theorem isSimpleGroup_innerAut {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
@@ -116,7 +92,7 @@ theorem nonabelian_innerAut {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K
   have hcenter : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ ≤ Subgroup.center K := by
     rw [Subgroup.commutator_le]
     intro a _ b _
-    rw [commutatorElement_def, ← ker_conj_eq_center K, MonoidHom.mem_ker]
+    rw [commutatorElement_def, ← qtwoDB40_ker_conj K, MonoidHom.mem_ker]
     have h2 : MulAut.conj a * MulAut.conj b = MulAut.conj b * MulAut.conj a :=
       congrArg Subtype.val (hcon ⟨MulAut.conj a, ⟨a, rfl⟩⟩ ⟨MulAut.conj b, ⟨b, rfl⟩⟩)
     calc MulAut.conj (a * b * a⁻¹ * b⁻¹)
@@ -142,11 +118,6 @@ theorem isChevOfChar_of_mulEquiv {p : ℕ} {Q R : Type} [Group Q] [Group R] (e :
   obtain ⟨d, hd, ⟨e0⟩⟩ := h
   exact ⟨d, hd, ⟨e.trans e0⟩⟩
 
-theorem h196CatalogIs_of_mulEquiv {Q R : Type} [Group Q] [Group R] (e : Q ≃* R)
-    {P : TauCeti.CFSGIndex → Prop} (h : catalogIs R P) : catalogIs Q P := by
-  obtain ⟨d, hd, ⟨e0⟩⟩ := h
-  exact ⟨d, hd, ⟨e.trans e0⟩⟩
-
 theorem isChevCases_innerAut {p : ℕ} {K : Type} [Group K] [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : CFSG.Open.IsQuasisimple K) (hch : IsChevSimple p (K ⧸ Subgroup.center K))
     (hF : I196ChevCat p) :
@@ -155,26 +126,11 @@ theorem isChevCases_innerAut {p : ℕ} {K : Type} [Group K] [Finite K] (hp : p.P
   have hs : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2
   rcases hF hp hp2 (K ⧸ Subgroup.center K) hs hch with h | h
   · exact Or.inl (isChevOfChar_of_mulEquiv (innerAut_equiv K) h)
-  · exact Or.inr (h196CatalogIs_of_mulEquiv (innerAut_equiv K) h)
-
-theorem GLAPPrimeCoreOf_eq_map {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    GLAPPrimeCoreOf p X = (GLAPPrimeCore p ↥X).map X.subtype := rfl
-
-theorem GLAPPrimeCoreOf_le {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    GLAPPrimeCoreOf p X ≤ X := by
-  rw [GLAPPrimeCoreOf_eq_map]
-  exact Subgroup.map_subtype_le _
-
-theorem GLAPPrimeCoreOf_conj {G : Type} [Group G] (p : ℕ) (X : Subgroup G) {c w : G}
-    (hc : c ∈ X) (hw : w ∈ GLAPPrimeCoreOf p X) : c * w * c⁻¹ ∈ GLAPPrimeCoreOf p X := by
-  rw [GLAPPrimeCoreOf_eq_map] at hw ⊢
-  obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hw
-  exact Subgroup.mem_map.2 ⟨(⟨c, hc⟩ : ↥X) * n * (⟨c, hc⟩ : ↥X)⁻¹,
-    (GLAPPrimeCore.normal p ↥X).conj_mem n hn _, rfl⟩
+  · exact Or.inr (GLTheoremB.MovingAround.Lemma1315b.catalogIs_of_equiv (innerAut_equiv K) h)
 
 theorem not_dvd_card_GLAPPrimeCoreOf {G : Type} [Group G] [Finite G] (p : ℕ) [hp : Fact p.Prime]
     (X : Subgroup G) : ¬ p ∣ Nat.card ↥(GLAPPrimeCoreOf p X) := by
-  rw [GLAPPrimeCoreOf_eq_map]
+  rw [K1419.glaPPrimeCoreOf_eq_map']
   have hinj : Function.Injective X.subtype := Subtype.val_injective
   have hcard : Nat.card ↥((GLAPPrimeCore p ↥X).map X.subtype) = Nat.card ↥(GLAPPrimeCore p ↥X) :=
     Subgroup.card_map_of_injective hinj
@@ -185,7 +141,7 @@ theorem not_dvd_card_GLAPPrimeCoreOf {G : Type} [Group G] [Finite G] (p : ℕ) [
 theorem le_GLAPPrimeCoreOf {G : Type} [Group G] [Finite G] (p : ℕ) [hp : Fact p.Prime]
     {X V : Subgroup G} (hVX : V ≤ X) (hV : ∀ c ∈ X, ∀ v ∈ V, c * v * c⁻¹ ∈ V)
     (hVp : ¬ p ∣ Nat.card ↥V) : V ≤ GLAPPrimeCoreOf p X := by
-  rw [GLAPPrimeCoreOf_eq_map]
+  rw [K1419.glaPPrimeCoreOf_eq_map']
   set V' : Subgroup ↥X := V.subgroupOf X with hV'
   have hV'n : V'.Normal := by
     constructor
@@ -211,9 +167,5 @@ theorem isPGroup_zpowers {G : Type} [Group G] (p : ℕ) {x : G} (hx : x ^ p = 1)
   simp only [pow_one, Subgroup.coe_pow]
   rw [← hk]
   exact hxk
-
-theorem finite_mulAut (K : Type) [Group K] [Finite K] : Finite (MulAut K) :=
-  Finite.of_injective (fun _φ : MulAut K => (_φ : K ≃ K))
-    (fun _φ _ψ h => MulEquiv.ext (fun x => congrArg (fun e : K ≃ K => e x) h))
 
 end CFSG.LocalAnalysis.GLTheoremA

@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -30,7 +29,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -39,7 +37,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -52,21 +49,15 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate3953
 public import Certificates.Certificate5007
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -78,29 +69,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.C
 open scoped commutatorElement
 
 section Subnormal
-
-theorem isSubnormal_subgroupOf_of_le {Z : Type*} [Group Z] {H A B : Subgroup Z} (hAB : A ≤ B)
-    (h : (H.subgroupOf B).IsSubnormal) : (H.subgroupOf A).IsSubnormal := by
-  have h1 := h.comap (Subgroup.inclusion hAB)
-  have h2 : (H.subgroupOf B).comap (Subgroup.inclusion hAB) = H.subgroupOf A := by
-    ext a
-    simp [Subgroup.mem_subgroupOf]
-  rwa [h2] at h1
-
-theorem isSubnormal_map_subgroupOf {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {V S : Subgroup A} (hSV : S ≤ V) (hsub : (S.subgroupOf V).IsSubnormal) :
-    ((S.map f).subgroupOf (V.map f)).IsSubnormal := by
-  have hsurj := f.subgroupMap_surjective V
-  have h1 := hsub.map hsurj
-  have h2 : (S.subgroupOf V).map (f.subgroupMap V) = (S.map f).subgroupOf (V.map f) := by
-    ext z
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      exact ⟨v, hv, rfl⟩
-    · rintro ⟨v, hvS, hvz⟩
-      refine ⟨⟨v, hSV hvS⟩, hvS, ?_⟩
-      exact Subtype.ext hvz
-  rwa [h2] at h1
 
 end Subnormal
 
@@ -140,7 +108,7 @@ theorem centralizer_sbar_le_map {x t : G} (hxo : orderOf x = 2) (hxY : x ∈ cen
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 hk'
   obtain ⟨c, -, hcx, o, ho, hkc⟩ :=
-    exists_commute_mul_mem_of_odd (K := Y₁) (O := O) (t := x') (odd_card_pPrimeCore ↥Y') hOK hxx
+    exists_commute_mul_mem_of_odd (K := Y₁) (O := O) (t := x') (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥Y') hOK hxx
       (fun o ho => hOnorm.conj_mem o ho x') hcomm y' hy₁
   refine ⟨c, ?_, ?_⟩
   · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]

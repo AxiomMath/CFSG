@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 public import CFSG.GroupTheory.GLnTwoSplitting.SpecialLinear
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -225,7 +228,7 @@ private theorem uHom_range_ne_bot (r : ℕ) : (uHom r K).range ≠ ⊥ := by
 private theorem sHom_le_normalizer_uHom (r : ℕ) :
     (sHom r K).range ≤
       Subgroup.normalizer ((uHom r K).range : Set (SpecialLinearGroup (Idx r) K)) := by
-  refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+  refine le_normalizer_of_conj ?_
   rintro _ ⟨a, rfl⟩ _ ⟨X, rfl⟩
   refine ⟨Multiplicative.ofAdd
     (CFSG.RankThree.PartTwo.Census.threeCycleMat K ^ (a.toAdd 0).val * X.toAdd *

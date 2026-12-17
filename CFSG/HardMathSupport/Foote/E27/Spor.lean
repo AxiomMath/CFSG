@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.E27.SporCore
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,7 +35,7 @@ section Certificates
 theorem e27SporSlice_of_big (h : E27SporBig) : E27SporSlice :=
   e27SporSlice_of_outer_big
     (fun s => CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s 3 Nat.prime_three (by norm_num)) h
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s 3 Nat.prime_three (by norm_num)) h
 
 end Certificates
 

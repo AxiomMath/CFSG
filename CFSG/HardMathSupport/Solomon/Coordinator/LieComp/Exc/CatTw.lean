@@ -22,7 +22,7 @@ theorem catEquiv_twistedE6_of_field (q : PrimePower) (hv : (LieTypeIndex.twisted
     rw [hK, PrimePower.card_def]
     rfl
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, PrimePower.card_def]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, PrimePower.card_def]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x
@@ -31,7 +31,7 @@ theorem catEquiv_twistedE6_of_field (q : PrimePower) (hv : (LieTypeIndex.twisted
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   exact ⟨φ.symm.trans ψ⟩
 
 theorem catEquiv_trialityD4_of_field (q : PrimePower) (hv : (LieTypeIndex.trialityD4 q).Valid)
@@ -42,7 +42,7 @@ theorem catEquiv_trialityD4_of_field (q : PrimePower) (hv : (LieTypeIndex.triali
     rw [hK, PrimePower.card_def]
     rfl
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, PrimePower.card_def]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, PrimePower.card_def]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x
@@ -51,7 +51,7 @@ theorem catEquiv_trialityD4_of_field (q : PrimePower) (hv : (LieTypeIndex.triali
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   exact ⟨φ.symm.trans ψ⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

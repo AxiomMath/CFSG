@@ -43,12 +43,6 @@ theorem fkEngel_of_subnormal {G : Type*} [Group G] {H K : Subgroup G} (hKH : K �
   rw [mem_subgroupOf, key] at h
   exact h
 
-private theorem fk_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem fk_sl23_sq {M : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)} (h : M * M = 1) :
     M = 1 ∨ M = -1 := by
   revert M; decide +kernel
@@ -75,7 +69,7 @@ theorem fkPocket_unique_involution {G : Type} [Group G] [Finite G] {K : Subgroup
       have hmem := hker w h
       have hord : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hw2) hw1
       have hodd : Odd (orderOf w) :=
-        Odd.of_dvd_nat (fk_odd_card_oddCore ↥K) (Subgroup.orderOf_dvd_natCard _ hmem)
+        Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K) (Subgroup.orderOf_dvd_natCard _ hmem)
       rw [hord] at hodd
       exact absurd hodd (by decide)
     · exact h
@@ -95,7 +89,7 @@ theorem fkPocket_unique_involution {G : Type} [Group G] [Finite G] {K : Subgroup
     rw [map_mul, map_inv, himg t' ht'2 ht'1, himg z' hz'2 hz'1, mul_inv_cancel]
   have hmem := hker _ hdiff
   have hodd : Odd (orderOf (t' * z'⁻¹)) :=
-    Odd.of_dvd_nat (fk_odd_card_oddCore ↥K) (Subgroup.orderOf_dvd_natCard _ hmem)
+    Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K) (Subgroup.orderOf_dvd_natCard _ hmem)
   have hz'inv : z'⁻¹ = z' := inv_eq_of_mul_eq_one_right hz'2
   have hsq : (t' * z'⁻¹) * (t' * z'⁻¹) = 1 := by
     rw [hz'inv]

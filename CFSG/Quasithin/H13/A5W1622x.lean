@@ -4,7 +4,6 @@ public import CFSG.Quasithin.H13.A5W1622s
 public import CFSG.Quasithin.H13.A5W1622v
 public import CFSG.Quasithin.H13.A5W1619d
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.C134L32Corr
 public import CFSG.Quasithin.H13.A5W1622g
 public import CFSG.Quasithin.H13.A5W1622i
@@ -14,6 +13,13 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -165,46 +171,10 @@ theorem exists_mem_ker_neg_one (ψ : X →* Matrix.SpecialLinearGroup (Fin 2) (Z
 
 end Case3
 
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {n : G}
-    (h : ∀ s ∈ H, n * s * n⁻¹ ∈ H) : n ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h s, fun hs => ?_⟩
-  let f : ↥H → ↥H := fun x => ⟨n * x * n⁻¹, h x x.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have h1 : n * (a : G) * n⁻¹ = n * b * n⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hf) ⟨n * s * n⁻¹, hs⟩
-  have h1 : n * (x : G) * n⁻¹ = n * s * n⁻¹ := congrArg Subtype.val hx
-  have h2 : (x : G) = s := by simpa using h1
-  rw [← h2]
-  exact x.2
-
 
 section Simple
 
 variable {Y : Type} [Group Y] [Finite Y] [hY : IsSimpleGroup Y]
-
-theorem not_isPGroup_two_of_simple (hna : ∃ a b : Y, a * b ≠ b * a) : ¬ IsPGroup 2 Y := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Y := IsSimpleGroup.toNontrivial
-  have hc : Nontrivial ↥(Subgroup.center Y) := h2.center_nontrivial
-  rcases hY.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · rw [h] at hc
-    exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hc
-  · obtain ⟨a, b, hab⟩ := hna
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
-theorem pCore_two_eq_bot_of_simple (hna : ∃ a b : Y, a * b ≠ b * a) : CFSG.pCore 2 Y = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hY.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 Y) with h | h
-  · exact h
-  · exfalso
-    apply not_isPGroup_two_of_simple hna
-    intro y
-    obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := Y)) ⟨y, h ▸ Subgroup.mem_top y⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
 
 end Simple
 
@@ -243,7 +213,7 @@ theorem exists_isModO2Surj_of_autOn {G : Type} [Group G] [Finite G] {W K₀ : Su
       rw [h, Subgroup.mem_bot] at this
       exact this
     · exfalso
-      apply not_isPGroup_two_of_simple hna
+      apply LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple hna
       intro y
       obtain ⟨x, hx, rfl⟩ := h ▸ Subgroup.mem_top y
       obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥K₀)) ⟨x, hx⟩
@@ -298,7 +268,7 @@ theorem exists_rho_theta (h1222 : Stmt12_2_2)
   have hφk : ∀ k : ↥K, φ k = 1 ↔ (k : G) ∈ Subgroup.centralizer ((W : Subgroup G) : Set G) :=
     fun k => MonoidHom.mem_ker.symm.trans (InternalSec.mem_ker_autOnHom hKW k)
   have hO2P : pCoreOf 2 (S.plus K) = ⊥ := by
-    rw [pCoreOf, pCore_two_eq_bot_of_simple hna, Subgroup.map_bot]
+    rw [pCoreOf, CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hna, Subgroup.map_bot]
   have hle : ρ.ker ≤ φ.ker := by
     have h1 : ρ.ker ≤ CFSG.pCore 2 ↥K := by
       have hp : IsPGroup 2 ↥ρ.ker := fun x => by
@@ -378,7 +348,7 @@ theorem exists_reduced_of_case3 (h1222 : Stmt12_2_2)
   have hφk : ∀ k : ↥K, φ k = 1 ↔ (k : G) ∈ C := fun k =>
     MonoidHom.mem_ker.symm.trans (InternalSec.mem_ker_autOnHom hKW k)
   have hO2P : pCoreOf 2 (S.plus K) = ⊥ := by
-    rw [pCoreOf, pCore_two_eq_bot_of_simple hna, Subgroup.map_bot]
+    rw [pCoreOf, CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hna, Subgroup.map_bot]
   have hle : ρ.ker ≤ φ.ker := by
     have h1 : ρ.ker ≤ CFSG.pCore 2 ↥K := by
       have hp : IsPGroup 2 ↥ρ.ker := fun x => by
@@ -610,7 +580,7 @@ theorem exists_reduced_of_case3 (h1222 : Stmt12_2_2)
   have hPCnorm : ∀ g (hg : g ∈ Gv), g ∈ Subgroup.normalizer (K : Set G) →
       σ ⟨g, hg⟩ * σs = σs * σ ⟨g, hg⟩ → g ∈ Subgroup.normalizer (PC : Set G) := by
     intro g hg hgK hgs
-    refine mem_normalizer_of_conj_mem fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     have hkK : k ∈ K := hk.1
     have hk' : g * k * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hgK k).mp hkK
     rw [hmemPC _ hk']
@@ -687,9 +657,9 @@ theorem exists_reduced_of_case3 (h1222 : Stmt12_2_2)
   have hPCim : autOn PC W = S.plus K := by
     apply le_antisymm (A4.autOn_mono hPCK)
     intro a ha
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     obtain ⟨k₄, hk₄C, hk₄PC⟩ := hfr ⟨k, hk⟩
-    refine Setup.mem_autOn_iff.2 ⟨⟨(k₄ : G) * k, hPCW hk₄PC⟩, hk₄PC, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨(k₄ : G) * k, hPCW hk₄PC⟩, hk₄PC, ?_⟩
     have h1 : conjAct W ⟨k₄, hKW k₄.2⟩ = 1 := conjAct_eq_one_of_mem_centralizer _ hk₄C
     calc conjAct W ⟨(k₄ : G) * k, hPCW hk₄PC⟩ =
         conjAct W (⟨k₄, hKW k₄.2⟩ * ⟨k, hkN⟩) := rfl
@@ -699,7 +669,7 @@ theorem exists_reduced_of_case3 (h1222 : Stmt12_2_2)
   have hK₀W : K₀ ≤ Subgroup.normalizer ((W : Subgroup G) : Set G) := hK₀PC.trans hPCW
   have hpP := qs_perfect_ne_bot (S.isQuasisimple_plus h1222 h517 hF hYz hT)
   have hK₀im : autOn K₀ W = S.plus K := by
-    rw [hK₀def, autOn_perfectCore hPCW, hPCim, perfectCore_eq_self_of_perfect hpP.1]
+    rw [hK₀def, Vol2.Ch11.SecA.autOn_perfectCore hPCW, hPCim, perfectCore_eq_self_of_perfect hpP.1]
   have hTK₀ : S.Tv ≤ Subgroup.normalizer (K₀ : Set G) :=
     hTPC.trans (normalizer_le_normalizer_perfectCore PC)
   have hLvK₀ : S.Lv ≤ Subgroup.normalizer (K₀ : Set G) :=

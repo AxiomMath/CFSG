@@ -24,25 +24,6 @@ private theorem conj_eq_self_of_mem_centralizer (hD : DHyp A Aa t D) {n v : G}
   calc n * v * n⁻¹ = (v * n) * n⁻¹ := by rw [← h]
     _ = v := by group
 
-omit [Finite G] in
-private theorem vConj_eq_one_of_mem_centralizer (hD : DHyp A Aa t D) {n : G}
-    (hn : n ∈ centralizer (omega1 D hD.comm : Set G)) : vConj hD n = 1 := by
-  refine AbelianSub.end_ext fun v => ?_
-  rw [val_vConj_apply hD (Subgroup.centralizer_le_normalizer _ hn)]
-  change n * v.val * n⁻¹ = v.val
-  exact conj_eq_self_of_mem_centralizer hD hn (AbelianSub.val_mem v)
-
-private theorem Hn_le_N0 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)}
-    (hwH : ∀ n ∈ L ⊓ normalizer (A : Set G), vConj hD n * w = w * vConj hD n)
-    {Q : Subgroup G} (hQ : QHyp L A D t Q) :
-    L ⊓ normalizer (A : Set G) ≤ normalizer (Q : Set G) ⊓ wComm hD w := by
-  intro n hn
-  refine ⟨?_, Hn_le_wComm H W W2 hD hwH hn⟩
-  refine mem_normalizer_iff.2 (mem_iff_conj_of_conj_le Q (g := n) ?_)
-  intro q hq
-  simpa using hQ.conj_mem n⁻¹ ((L ⊓ normalizer (A : Set G)).inv_mem hn) q hq
-
 private theorem pow_eight_mem_wreathP₁ (hD : DHyp A Aa t D) {Q : Subgroup G}
     (hQ : QHyp L A D t Q) (hq4 : ∀ q ∈ Q, q ^ 4 = 1)
     (hsq : ∀ v ∈ omega1 D hD.comm, ∃ q ∈ Q, q ^ 2 = v) {w : AddMonoid.End (VSub hD)} {k : G}
@@ -425,7 +406,7 @@ theorem ThCyc.exists_mem_wreathP₁_phiQ_eq (H : ThCyc G L R t) (W : ThLocalIn L
         (wreathP₁ hD Q w ⊔ wreathP₁ hD Q (w + 1) : Subgroup G) := by
       rintro y ⟨hyHn, hyodd⟩
       exact H.mem_sup_of_odd W W2 hD h4 hb hwH hww hτw hQ hgQ hgw hgM hq4 hsq
-        (Hn_le_N0 H W W2 hD hwH hQ hyHn) hyodd
+        (Hn_le_wreathN0 H W W2 hD hwH hQ hyHn) hyodd
     exact (Subgroup.closure_le _).2 hSle (ThLocalIn2.b_mem_closure_odd W W2 F)
   have hP2_le_norm : wreathP₁ hD Q (w + 1) ≤ normalizer (wreathP₁ hD Q w : Set G) := by
     intro n hn

@@ -54,7 +54,7 @@ private theorem k891hgammao3_mem_uniqueSet_of_gt_Z {G : Type} [Group G] [Finite 
   have hLleM : L ≤ D.M := CFSG.Open.IsSubnormal.le hst.set.mem.1
   have hRL : R ≤ L := hst.ctx.xShape.rSylow.trans inf_le_right
   have hRYM : Y ≤ D.M := hYR.trans (hRL.trans hLleM)
-  obtain ⟨y, hyY, hyZ⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hZY (Ne.symm hne))
+  obtain ⟨y, hyY, hyZ⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hZY (Ne.symm hne))
   have hyR : y ∈ R := hYR hyY
   have hy1 : y ≠ 1 := fun h => hyZ (h ▸ (R891Z L S).one_mem)
   have hExtra := hst.ctx.xShape.rExtra
@@ -88,23 +88,6 @@ private theorem k891hgammao3_mem_uniqueSet_of_gt_Z {G : Type} [Group G] [Finite 
     · rw [hBl]
       exact k891hgammao3_mem_uniqueSet_map_conj D.maxLocal hst.uniq (hLleM hlL)
   exact mem_uniqueSet_of_le hBuniq (Subgroup.zpowers_le.mpr hyY) hRYM
-
-private theorem k891hgammao3_exists_normalizer_grows {G : Type} [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] {P B : Subgroup G} (hP : IsPGroup p P) (hBP : B ≤ P)
-    (hne : B ≠ P) : ∃ x ∈ P, x ∈ normalizer (B : Set G) ∧ x ∉ B := by
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hlt : B.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hBP ?_)
-    intro x hx
-    have : (⟨x, hx⟩ : ↥P) ∈ B.subgroupOf P := by rw [h]; trivial
-    exact this
-  obtain ⟨x, hxn, hxnot⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt)
-  refine ⟨x, x.2, ?_, fun hx => hxnot hx⟩
-  have : x ∈ (Subgroup.normalizer (B : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hBP]
-    exact hxn
-  exact this
 
 private theorem k891hgammao3_mem_uniqueSet_of_le_pgroup {G : Type} [Group G] [Finite G]
     {M P B : Subgroup G} {p : ℕ} [Fact p.Prime] (hM : rankThreeIsMaxTwoLocal M)
@@ -343,7 +326,7 @@ private theorem k891hgammao3_rank_le {G : Type} [Group G] [Finite G]
     k891hgammao3_ker_eq_sup H Z hZH
   have hRM : R ≤ D.M := k891hgammao3_R_le_M D L S R A n hst
   rw [rankThreeGamma]
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall (p := 3) (k := 1) ?_
+  refine UniqueFourCatalog.glbCore_le_of (p := 3) (k := 1) ?_
   intro Q hQ _hRank
   let Qhat : Subgroup ↥H := Q.comap π
   let RH : Subgroup ↥H := R.subgroupOf H

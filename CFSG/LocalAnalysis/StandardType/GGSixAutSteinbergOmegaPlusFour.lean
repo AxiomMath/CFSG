@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusGood
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -201,7 +202,7 @@ theorem autModel_of_triality
         rw [inv_pow_two_mul hθ3]
         exact pow_apply_plusRootElt hn4 hroot k hr
       have h := (hgood0 _ hr').congr (θ ^ (2 * k))
-      rw [ggMulAut_congr_self] at h
+      rw [mulAut_congr_eq] at h
       rwa [MulAut.apply_inv_self] at h
 
 end Triality
@@ -226,15 +227,10 @@ end AutOm
 
 section Family
 
-theorem ggU_POmegaPlus_eq {n f : ℕ} (hn : 3 ≤ n) :
-    ggU .POmegaPlus n f = ⟨spinGroup (quadPlus n (GaloisField 2 f)),
-      plusDatum n (GaloisField 2 f) hn⟩ :=
-  dite_eq_left hn
-
 theorem plusFourInput_of_triality (hT : PlusFourTrialityInput) : GGAutModelPlusFourInput := by
   intro f hf
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [ggU_POmegaPlus_eq (show 3 ≤ 4 by norm_num)]
+  rw [ggU_pOmegaPlus (show 3 ≤ 4 by norm_num)]
   obtain ⟨θ, h3, hρθ, hφθ, hgen, huniq, hroot⟩ := hT (GaloisField 2 f)
   refine ⟨matrixDerived (coordinateQuadPlus 4 (GaloisField 2 f)), inferInstance,
     AutOm.spinModelPlus (by norm_num), AutOm.spinModelPlus_surjective _,

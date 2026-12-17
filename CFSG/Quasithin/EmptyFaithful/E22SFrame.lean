@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22SLift
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -135,13 +137,6 @@ theorem dg_inj {g x y : SL(3, K)} (hx : IsDiagIn g x) (hy : IsDiagIn g y)
     congr 1
     exact funext h
   simpa using this
-
-theorem exists_third (i j : Fin 3) (h : i ≠ j) : ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
-  revert i j; decide
-
-theorem cases_three {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (l : Fin 3) :
-    l = i ∨ l = j ∨ l = k := by
-  revert i j k l; decide
 
 theorem prod_three (f : Fin 3 → K) {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     ∏ l, f l = f i * f j * f k := by

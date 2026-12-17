@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenGr
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem even_linear_semilinear_involution_full_centralizer_odd_core {n f : ℕ} 
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
   have : NeZero n := ⟨by omega⟩
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut' _
+  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_of_finite _
   have ha2 : a ^ 2 = 1 := by
     rw [← ha]
     exact pow_orderOf_eq_one a

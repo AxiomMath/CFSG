@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OPCls
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,26 +15,6 @@ open Subgroup CFSG.Open CFSG.GH74.GLS.Th2.P412
 
 variable {G : Type} [Group G] [Finite G] {X : Type} [Group X] {t z : G} {T : Subgroup G}
   {π : ↥(centralizer ({z} : Set G)) →* X}
-
-private theorem sec5op5_exists_mul_of_mem_sup_of_commute {G : Type} [Group G]
-    {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
 
 omit [Finite G] in
 theorem sec5op_z_mem_W (hyp : Sec5OPHyp t z T π) : z ∈ sec5op_W hyp := by
@@ -94,7 +75,7 @@ theorem sec5op_N_le_oddCore (hyp : Sec5OPHyp t z T π) :
   inf_le_left
 
 theorem sec5op_N_odd (hyp : Sec5OPHyp t z T π) : Odd (Nat.card (sec5op_N hyp)) := by
-  refine (odd_card_oddCoreIn (sec5op_Y t z)).of_dvd_nat
+  refine (s888GT3_odd_card_oddCoreIn (sec5op_Y t z)).of_dvd_nat
     (Subgroup.card_dvd_of_le (sec5op_N_le_oddCore hyp))
 
 omit [Finite G] in
@@ -198,7 +179,7 @@ theorem sec5op_W_decomp (hyp : Sec5OPHyp t z T π) {w : G} (hw : w ∈ sec5op_W 
     rw [hsup]
     exact hw
   obtain ⟨a, haZ, b, hbO, haw⟩ :=
-    sec5op5_exists_mul_of_mem_sup_of_commute hcomm hw'
+    exists_mul_of_mem_sup_of_comm hcomm hw'
   rw [mem_zpowers_iff_mem_range_orderOf, Finset.mem_image] at haZ
   obtain ⟨e, _, hae⟩ := haZ
   have hnorm : ((sec5op_W hyp).subgroupOf (sec5op_Y t z)).Normal := by

@@ -58,7 +58,7 @@ private theorem NFrame.repr_signChange_aux (fr : NFrame Q ι c) (J : Finset ι)
     rw [hσ j]
     by_cases hj : j ∈ J <;> by_cases hi : i ∈ J <;> by_cases hij : i = j <;>
       simp [hj, hi, hij, Module.Basis.repr_self, Finsupp.single_eq_same, Finsupp.single_eq_of_ne,
-        Finsupp.neg_apply, neg_zero]
+        neg_zero]
   exact congrFun (congrArg (fun F : V →ₗ[ZMod 3] (ι → ZMod 3) => F x) hgh) i
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -137,5 +137,95 @@ omit [FiniteDimensional (ZMod 3) V] in
 theorem NFrame.signChange_comm (fr : NFrame Q ι c) (J K : Finset ι) :
     fr.signChange J * fr.signChange K = fr.signChange K * fr.signChange J := by
   rw [fr.signChange_mul, fr.signChange_mul, symmDiff_comm]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.sec5fb_signChange_injective {c : ZMod 3} (fr : NFrame Q (Fin 5) c) :
+    Function.Injective (fun J : Finset (Fin 5) => fr.signChange J) := by
+  intro J K h
+  apply Finset.ext
+  intro i
+  have hb := congrArg (fun g : OGroup Q => ((g : V ≃ₗ[ZMod 3] V) (fr.b i))) h
+  rw [fr.signChange_basis J i, fr.signChange_basis K i] at hb
+  by_cases hJ : i ∈ J <;> by_cases hK : i ∈ K
+  · exact iff_of_true hJ hK
+  · exfalso
+    have hneg : -fr.b i = fr.b i := by simpa [hJ, hK] using hb
+    have hx : fr.b i = -fr.b i := hneg.symm
+    have hsum : fr.b i + fr.b i = 0 := by
+      nth_rewrite 1 [hx]
+      exact neg_add_cancel _
+    have hsmul : (2 : ZMod 3) • fr.b i = 0 := by rw [two_smul]; exact hsum
+    rcases (fr.b.smul_eq_zero (c := (2 : ZMod 3)) (x := fr.b i)).mp hsmul with h2 | hx0
+    · exact absurd h2 (by decide)
+    · exact fr.b.ne_zero i hx0
+  · exfalso
+    have hneg : fr.b i = -fr.b i := by simpa [hJ, hK] using hb
+    have hsum : fr.b i + fr.b i = 0 := by
+      nth_rewrite 1 [hneg]
+      exact neg_add_cancel _
+    have hsmul : (2 : ZMod 3) • fr.b i = 0 := by rw [two_smul]; exact hsum
+    rcases (fr.b.smul_eq_zero (c := (2 : ZMod 3)) (x := fr.b i)).mp hsmul with h2 | hx0
+    · exact absurd h2 (by decide)
+    · exact fr.b.ne_zero i hx0
+  · exact iff_of_false hJ hK
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open TauCeti
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem ffMono_commSp_signChange {ι : Type} [Fintype ι] [DecidableEq ι] {c : ZMod 3}
+    (fr : NFrame Q ι c) (J : Finset ι) :
+    commSp (fr.signChange J) = Submodule.span (ZMod 3) (fr.b '' (J : Set ι)) := by
+  ext v
+  rw [mem_commSp_iff (fr.signChange_mul_self J), Module.Basis.mem_span_image]
+  constructor
+  · intro hv i hi
+    rw [Finset.mem_coe, Finsupp.mem_support_iff] at hi
+    by_contra hiJ
+    have h1 : fr.b.repr (((fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V) v) i =
+        fr.b.repr (-v) i := by rw [hv]
+    rw [fr.repr_signChange J v i, map_neg, neg_apply,
+      ite_eq_right (by simpa only [Finset.mem_coe] using hiJ)] at h1
+    have h2 : (2 : ZMod 3) * fr.b.repr v i = 0 := by
+      rw [two_mul]
+      exact eq_neg_iff_add_eq_zero.mp h1
+    exact hi ((mul_eq_zero.mp h2).resolve_left (by decide))
+  · intro hsupp
+    apply fr.b.repr.injective
+    ext i
+    rw [fr.repr_signChange J v i, map_neg, neg_apply]
+    by_cases hiJ : i ∈ J
+    · simp [hiJ]
+    · have h0 : fr.b.repr v i = 0 := by
+        by_contra hne
+        have hmem : i ∈ ↑(fr.b.repr v).support :=
+          Finset.mem_coe.mpr (Finsupp.mem_support_iff.mpr hne)
+        exact hiJ (by simpa only [Finset.mem_coe] using hsupp hmem)
+      simp [hiJ, h0]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} {ι : Type} [Fintype ι] [DecidableEq ι] {c : ZMod 3}
+
+omit [FiniteDimensional (ZMod 3) V] [DecidableEq ι] in
+public theorem NFrame.finrank_span_frame (fr : NFrame Q ι c) (J : Finset ι) :
+    Module.finrank (ZMod 3) (Submodule.span (ZMod 3) (fr.b '' (J : Set ι))) = J.card := by
+  have hli : LinearIndependent (ZMod 3) (fun i : J => fr.b (i : ι)) :=
+    fr.b.linearIndependent.comp _ Subtype.val_injective
+  have hrange : Set.range (fun i : J => fr.b (i : ι)) = fr.b '' (J : Set ι) := by
+    rw [show Set.range (fun i : J => fr.b (i : ι)) = Set.range (fr.b ∘ Subtype.val) from rfl,
+      Set.range_comp, Subtype.range_coe]
+  rw [← hrange, finrank_span_eq_card hli, Fintype.card_coe]
 
 end CFSG.OddStandard.SmallF3.Omega

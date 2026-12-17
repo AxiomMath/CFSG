@@ -98,9 +98,9 @@ theorem not_dvd_five_fixer
   have hcorder : orderOf c = 11 := orderOf_complementPerm X P r (by norm_num) hr
   have hcprime : Nat.Prime (orderOf c) := by rw [hcorder]; norm_num
   obtain ⟨m,hm⟩ := Equiv.Perm.cycleType_prime_order hcprime
-  have hcsupport : c.support = Finset.univ := by
+  have hcsupport : c.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support,Finset.mem_univ,iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff,Finset.mem_univ,iff_true]
     exact complementPerm_fixedPointFree X P r x
   have hFCcard : Fintype.card FC = 22 := by
     rw [← Nat.card_eq_fintype_card]
@@ -110,7 +110,7 @@ theorem not_dvd_five_fixer
     rw [Nat.card_eq_fintype_card,hcard,Nat.card_eq_fintype_card,hFsix]
   have hshape : Fintype.card FC = 11 * c.cycleType.card := by
     calc
-      _ = c.support.card := by rw [hcsupport,Finset.card_univ]
+      _ = c.supportFinset.card := by rw [hcsupport,Finset.card_univ]
       _ = c.cycleType.sum := c.sum_cycleType.symm
       _ = _ := by rw [hm,hcorder]; simp [Nat.mul_comm]; omega
   have hcycles : c.cycleType.card < Fintype.card F := by rw [hFCcard] at hshape; rw [hFsix]; omega

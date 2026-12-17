@@ -58,6 +58,6 @@ theorem theoremB_b (P : Sylow p G) {S : Subgroup G} (hSP : S ≤ P)
     rw [hs', commutatorElement_def, commutatorElement_def]
     group
   rw [SetLike.mem_coe, hgen]
-  exact Subgroup.mul_mem _ (mem_sup_left ⟨hcomm, hcommP⟩) (mem_sup_right hs)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hcomm, hcommP⟩) (Subgroup.mem_sup_right hs)
 
 end CFSG.Goldschmidt75

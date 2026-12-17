@@ -25,7 +25,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -67,7 +66,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Milestones.ASVolI.I2
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
@@ -91,6 +89,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -136,7 +138,7 @@ theorem r72Shape_of_sz32 (k : Sec7Core4 G) {H : Subgroup G}
     exact Nat.mul_le_mul le_rfl
       (Nat.card_le_card_of_surjective _ (MulAut.conj : ↥K →* MulAut ↥K).rangeRestrict_surjective)
   have hbij := Function.Injective.bijective_of_nat_card_le
-    (CFSG.RankThree.PartOne.CTP.conjNormal_injective_of_centralizer K hKC) hAut
+    (conjNormal_injective_of_centralizer K hKC) hAut
   have hSz : UC22.IsSz ↥K 5 :=
     Or.inr (Or.inr (Or.inr ⟨rfl, rfl, CFSG.RankThree.PartOne.CTP.suzukiModel_of_isoLie 2 hiso⟩))
   exact r72Shape_lkQuot7_of_eq_top hLK (Or.inr (Or.inr (Or.inr (Or.inl ⟨h5, Or.inl
@@ -182,7 +184,7 @@ theorem r72Shape_of_isSmallStrongP
   · omega
   · obtain rfl : d₀ = .tits := hd
     exact r72Shape_lkQuot7_of_eq hLK (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨h5, Or.inr (Or.inl (CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_tits hv e))⟩))))
+      ⟨h5, Or.inr (Or.inl (LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv e))⟩))))
   · exact r72Shape_lkQuot7_of_eq hLK
       (Or.inr (Or.inr (Or.inr (Or.inl ⟨h5, Or.inr (Or.inr (Or.inl (hspor _ hM)))⟩))))
   · exact absurd hF (not_isFi22_of_kIDExcluded k hno h75 hH)
@@ -204,7 +206,7 @@ theorem r72Shape_five (hId : CFSG.AGLEmbedding.KFactSmallIdent)
   have := hKs
   have hN := k.isStronglyPEmbedded_map_quotient_pPrimeCore hH
   have hX : CFSG.Open.IsKGroup (QuotK7 k.p H) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient'
+    Open.IsKGroup.quotient
       (CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top) _
   set K := CFSG.generalizedFitting (QuotK7 k.p H)
   have hcat : CFSG.Open.IsCatalogGroup ↥K :=

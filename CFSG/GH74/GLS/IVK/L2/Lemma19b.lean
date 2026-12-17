@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Lemma19Aux
 public import CFSG.GH74.GLS.IVK.L2.Lemma19Aut
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -60,7 +64,7 @@ theorem mem_center_of_lam_eq_one (hC : centralizer (Khat : Set H) ≤ Khat)
     congr 1
     apply Subtype.ext
     exact hcomm κ
-  have hsq : φ ⟨h, hhK⟩ ^ 2 = 1 := sq_eq_one_of_mem_center hcent
+  have hsq : φ ⟨h, hhK⟩ ^ 2 = 1 := sq_eq_one_of_mem_center_SL hcent
   have hhh : h * h = 1 := by
     have e : (⟨h, hhK⟩ : ↥Khat) ^ 2 = 1 := φ.injective (by rw [map_pow, hsq, map_one])
     have := congrArg Subtype.val e
@@ -91,23 +95,6 @@ theorem lamBar_injective (hC : centralizer (Khat : Set H) ≤ Khat) (hodd : Odd 
 end Kernel
 
 section OddOrder
-
-theorem odd_orderOf_mul_of_commute {G : Type*} [Group G] {a b : G} (hab : Commute a b)
-    (ha : Odd (orderOf a)) (hb : Odd (orderOf b)) : Odd (orderOf (a * b)) := by
-  have h1 := hab.orderOf_mul_dvd_lcm
-  have h2 : Nat.lcm (orderOf a) (orderOf b) ∣ orderOf a * orderOf b := Nat.lcm_dvd_mul _ _
-  exact (ha.mul hb).of_dvd_nat (h1.trans h2)
-
-theorem eq_one_of_odd_orderOf_pow_two {G : Type*} [Group G] {x : G} {k : ℕ} (hx : x ^ (2 ^ k) = 1)
-    (ho : Odd (orderOf x)) : x = 1 := by
-  have hd := orderOf_dvd_of_pow_eq_one hx
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have hi0 : i = 0 := by
-    by_contra hne
-    rw [hi] at ho
-    exact (Nat.not_even_iff_odd.2 ho) (Nat.even_pow.2 ⟨even_two, hne⟩)
-  rw [hi0, pow_zero] at hi
-  exact orderOf_eq_one_iff.1 hi
 
 end OddOrder
 
@@ -141,7 +128,7 @@ theorem case_pgl (hC : centralizer (Khat : Set H) ≤ Khat) (hodd : Odd (Nat.car
           (lam hodd h3 φ (h * h₁)).right * ((lam hodd h3 φ h₁).right)⁻¹ := by
         rw [map_mul, SemidirectProduct.mul_right]; group
       rw [e]
-      refine odd_orderOf_mul_of_commute (ringEquiv_mul_comm _ _) hodd' ?_
+      refine odd_orderOf_mul_of_commute (LocalAnalysis.GLTheoremA.commute_ringEquiv _ _) hodd' ?_
       rw [orderOf_inv]; exact h1odd
     · by_contra hn
       exact hd (sign_h hC hodd h3 φ h (Nat.not_odd_iff_even.1 hn))
@@ -206,7 +193,7 @@ theorem case_pgl (hC : centralizer (Khat : Set H) ≤ Khat) (hodd : Odd (Nat.car
       have := congrArg SemidirectProduct.right hl
       rw [pGammaL2_pow_right] at this
       simpa using this
-    exact (hmemDH h).2 (eq_one_of_odd_orderOf_pow_two hr (hodd_ord h))
+    exact (hmemDH h).2 (eq_one_of_two_pow_of_odd hr (hodd_ord h))
   have hE2 : DH.map (QuotientGroup.mk' (center H)) ≤ oPrimeResidual 2 (H ⧸ center H) := by
     obtain ⟨Ō, hŌ⟩ : ∃ Ō : Subgroup H,
         Ō = (oPrimeResidual 2 (H ⧸ center H)).comap (QuotientGroup.mk' (center H)) := ⟨_, rfl⟩
@@ -299,7 +286,7 @@ theorem exists_kbarEquiv (hC : centralizer (Khat : Set H) ≤ Khat) (hodd : Odd 
     intro κ
     constructor
     · intro hc
-      have hsq : φ κ ^ 2 = 1 := sq_eq_one_of_mem_center hc
+      have hsq : φ κ ^ 2 = 1 := sq_eq_one_of_mem_center_SL hc
       have e : κ ^ 2 = 1 := φ.injective (by rw [map_pow, hsq, map_one])
       have e' : (κ : H) * κ = 1 := by simpa [pow_two] using congrArg Subtype.val e
       rcases hzu κ κ.2 e' with h1 | h1

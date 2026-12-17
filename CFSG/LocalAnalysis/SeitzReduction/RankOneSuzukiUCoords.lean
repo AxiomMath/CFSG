@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiYDelta
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem layerOne_surj (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (hc : SzRootCoo
     ∀ w, ∃ x ∈ T₁ ⊔ R₂, (φ x).1 = w := by
   intro w
   obtain ⟨y, hy, hyu, -⟩ := hc.surj w 0
-  exact ⟨y, mem_sup_left hy, by rw [h.of_T₁ y hy, hyu]⟩
+  exact ⟨y, Subgroup.mem_sup_left hy, by rw [h.of_T₁ y hy, hyu]⟩
 
 theorem layerTwo_surj (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v φ γ c) :
     ∀ w, ∃ x ∈ R₂, (φ x).2.1 = w := by
@@ -208,7 +209,7 @@ theorem snd_conj_R₂ (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u 
   rw [show y * r * y⁻¹ * (y * t * y⁻¹) * (y * r * y⁻¹)⁻¹ * (y * t * y⁻¹)⁻¹ =
     y * (r * t * r⁻¹ * t⁻¹) * y⁻¹ by group] at hc1
   rw [hc1, h.of_R₂ _ hyr, hγ]
-  simp [szCommMap, hyt3, zero_pow (SzRadical.two_pow_ne_zero _)]
+  simp [szCommMap, hyt3, zero_pow (two_pow_ne_zero _)]
 
 theorem snd_conj_T₁ (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (ha : 1 ≤ a)
     (hK : Fintype.card K = 2 ^ (2 * a + 1)) (hγ : γ = 0) {y : G}
@@ -216,7 +217,7 @@ theorem snd_conj_T₁ (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u 
     (φ (y * x * y⁻¹)).2.1 = (φ (y * x * y⁻¹)).1 * (φ (y * t * y⁻¹)).1 ^ 2 ^ (a + 1) +
       (φ (y * x * y⁻¹)).1 ^ 2 ^ (a + 1) * (φ (y * t * y⁻¹)).1 := by
   have hyx : y * x * y⁻¹ ∈ T₁ ⊔ R₂ :=
-    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hy) x).mp (mem_sup_left hx)
+    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hy) x).mp (Subgroup.mem_sup_left hx)
   have hyxR := sup_le_szR T₁ R₂ t hyx
   have hyx3 : (φ (y * x * y⁻¹)).2.2 = 0 := (h.thd_eq_zero_iff _ hyxR).mpr hyx
   obtain ⟨hyt, hyt3⟩ := h.thd_conj_t ha hK hy
@@ -233,7 +234,7 @@ theorem v_conj_sq_T₁ (h : SzRCoords2 T₁ R₂ t a u v φ γ c) (ha : 1 ≤ a)
     (hy : y ∈ normalizer (szR T₁ R₂ t : Set G)) {x : G} (hx : x ∈ T₁) :
     v (y * x ^ 2 * y⁻¹) = (φ (y * x * y⁻¹)).1 ^ (2 ^ (a + 1) + 1) + c * (φ (y * x * y⁻¹)).2.1 := by
   have hyx : y * x * y⁻¹ ∈ T₁ ⊔ R₂ :=
-    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hy) x).mp (mem_sup_left hx)
+    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hy) x).mp (Subgroup.mem_sup_left hx)
   have hyxR := sup_le_szR T₁ R₂ t hyx
   have hyx3 : (φ (y * x * y⁻¹)).2.2 = 0 := (h.thd_eq_zero_iff _ hyxR).mpr hyx
   have h1 := h.sq _ hyxR

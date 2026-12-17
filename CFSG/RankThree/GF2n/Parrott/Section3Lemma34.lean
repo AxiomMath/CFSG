@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section3Lemma34Abstract
 import CFSG.GroupTheory.IndexTwoSimpleQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,12 +54,7 @@ section Plumbing
 
 variable {N E : Subgroup X} {Y : Type} [Group Y] {q : ↥N →* Y}
 
-private theorem lemma34_mk_eq_iff (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) ∈ E) (a b : ↥N) :
-    q a = q b ↔ (a : X)⁻¹ * b ∈ E := by
-  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, hqE]
-  rfl
-
-private theorem lemma34_mem_push_iff (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) ∈ E) {S : Subgroup X}
+public theorem lemma34_mem_push_iff (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) ∈ E) {S : Subgroup X}
     (hES : E ≤ S) (n : ↥N) : q n ∈ (S.subgroupOf N).map q ↔ (n : X) ∈ S := by
   constructor
   · rintro ⟨m, hm, hmn⟩
@@ -84,18 +81,6 @@ private theorem lemma34_relIndex_push (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) �
     {S T : Subgroup X} (hES : E ≤ S) (hTN : T ≤ N) :
     ((S.subgroupOf N).map q).relIndex ((T.subgroupOf N).map q) = S.relIndex T := by
   rw [← Subgroup.relIndex_comap, lemma34_comap_push hqE hES, Subgroup.relIndex_subgroupOf hTN]
-
-private theorem lemma34_card_push (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) ∈ E) {R : Subgroup X}
-    (hRN : R ≤ N) : Nat.card ((R.subgroupOf N).map q) = E.relIndex R := by
-  let φ : ↥R →* Y := q.comp (Subgroup.inclusion hRN)
-  have hrange : φ.range = (R.subgroupOf N).map q := by
-    rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-  have hker : φ.ker = E.subgroupOf R := by
-    ext r
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact hqE (Subgroup.inclusion hRN r)
-  rw [← hrange, Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv.symm, hker]
-  rfl
 
 private theorem lemma34_isElemAbelian_push (hqE : ∀ n : ↥N, q n = 1 ↔ (n : X) ∈ E)
     {R : Subgroup X} (hRab : ∀ r ∈ R, ∀ s ∈ R, ⁅r, s⁆ ∈ E) (hRsq : ∀ r ∈ R, r * r ∈ E) :

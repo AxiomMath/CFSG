@@ -9,13 +9,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest
 
 open Subgroup
 
-theorem ng_not_dvd_pow_sub_one {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) : ¬ p ∣ p ^ m - 1 := by
-  intro hd
-  have h1 : p ∣ p ^ m := dvd_pow_self p (by omega)
-  have h2 : p ∣ p ^ m - (p ^ m - 1) := Nat.dvd_sub h1 hd
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hp.pos)] at h2
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
 theorem ng_sec_surj {G : Type} [Group G] [Finite G] {A B : Subgroup G} {V : Type} [AddCommGroup V] [Finite V]
     (π : ↥A → V) (hcard : Nat.card V = B.relIndex A) (hπ0 : ∀ a, π a = 0 ↔ (a : G) ∈ B)
     (hπadd : ∀ a a', π (a * a') = π a + π a') : Function.Surjective π := by

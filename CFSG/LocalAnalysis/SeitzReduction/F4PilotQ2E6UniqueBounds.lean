@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiInnerV
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapPair
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -108,7 +109,7 @@ theorem commute_zSecond_zRep [CharP K 2] (s u : K) :
       pinnedX .E6 K zSecondA s * pinnedX .E6 K zSecondTarget s *
         (pinnedX .E6 K zSecondB (s + u) * pinnedX .E6 K zSecondD u) := by
     simp only [map_mul]
-    rw [sεA, E6Pilot.conj_eq_of_commute (cεB 1 (s + u)), E6Pilot.conj_eq_of_commute (cεD 1 u)]
+    rw [sεA, Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cεB 1 (s + u)), Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cεD 1 u)]
   have st2 : MulAut.conj (pinnedX .E6 K E6Pilot.zFrameD 1)
       (pinnedX .E6 K zSecondA s * pinnedX .E6 K zSecondTarget s *
         (pinnedX .E6 K zSecondB (s + u) * pinnedX .E6 K zSecondD u)) =
@@ -116,8 +117,8 @@ theorem commute_zSecond_zRep [CharP K 2] (s u : K) :
         (pinnedX .E6 K zSecondB (s + u) * pinnedX .E6 K zSecondTarget (s + u) *
           pinnedX .E6 K zSecondD u) := by
     simp only [map_mul]
-    rw [E6Pilot.conj_eq_of_commute (cδA 1 s), E6Pilot.conj_eq_of_commute (cδr 1 s), sδB,
-      E6Pilot.conj_eq_of_commute (cδD 1 u)]
+    rw [Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδA 1 s), Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδr 1 s), sδB,
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδD 1 u)]
   have st3 : MulAut.conj (pinnedX .E6 K E6Pilot.zFrameG 1)
       (pinnedX .E6 K zSecondA s * pinnedX .E6 K zSecondTarget s *
         (pinnedX .E6 K zSecondB (s + u) * pinnedX .E6 K zSecondTarget (s + u) *
@@ -126,8 +127,8 @@ theorem commute_zSecond_zRep [CharP K 2] (s u : K) :
         (pinnedX .E6 K zSecondB (s + u) * pinnedX .E6 K zSecondTarget (s + u) *
           (pinnedX .E6 K zSecondD u * pinnedX .E6 K zSecondTarget u)) := by
     simp only [map_mul]
-    rw [E6Pilot.conj_eq_of_commute (cγA 1 s), E6Pilot.conj_eq_of_commute (cγr 1 s),
-      E6Pilot.conj_eq_of_commute (cγB 1 (s + u)), E6Pilot.conj_eq_of_commute (cγr 1 (s + u)), sγD]
+    rw [Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγA 1 s), Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγr 1 s),
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγB 1 (s + u)), Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγr 1 (s + u)), sγD]
   rw [hz]
   refine (Commute.symm ?_)
   rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul]
@@ -221,7 +222,7 @@ theorem two_pow_dvd_card_centralizer_E6_27 {f : ℕ}
     exact absurd hw (by norm_num)
   obtain ⟨g, hg⟩ := exists_conj_mem_innerRepsE6 hw2 hw1
   obtain ⟨κ, hκ⟩ := E6Pilot.mem_innerRepsE6_iff.1 hg
-  rw [← E6Pilot.card_centralizer_conj g w, hκ]
+  rw [← natCard_centralizer_conj g w, hκ]
   fin_cases κ
   · have h := E6Pilot.pow_dvd_card_centralizer_e6ASRep hK 0
     have hl : (E6Pilot.e6CentList 0).length = 36 := by decide +kernel
@@ -255,7 +256,7 @@ theorem two_pow_dvd_card_centralizer_twistedE6_27 {f : ℕ} (hf : 1 ≤ f) {K : 
   let _ : Algebra (GaloisField 2 f) K := ι.toAlgebra
   obtain ⟨g, hg⟩ := exists_conj_mem_twistedE6ClassReps_of_frameReduction hf hK
     (fun c => hσ c) (twistedE6FrameReduction hf hK (fun c => hσ c)) hw2 hw1
-  rw [← E6Pilot.card_centralizer_conj g w]
+  rw [← natCard_centralizer_conj g w]
   rcases hg with h | h | h
   · have hs : g * w * g⁻¹ = TwistedE6Pilot.stdRepC (TwistedE6Pilot.apply_apply_eq hK hσ) 0 :=
       Subtype.ext h

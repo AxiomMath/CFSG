@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensus
+import Certificates.Kernel.LocalQT.SR.ON
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_X {X : Type} [Group X] [Finite X]
     Nat.card X = 1382446517760 := by
   obtain ⟨hZ, ⟨e⟩⟩ := hT
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-    Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON, hZ]
+    Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq, hZ]
 
 end Card
 
@@ -50,7 +51,7 @@ section ThreeON
 theorem isElemAbelian_of_isPGroup_ON {T : Subgroup CFSG.Blueprint.NativeSporadic.ON}
     (hT : IsPGroup 3 T) : CFSG.Assembly.IsElemAbelian 3 T := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, hE, hEc⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+  obtain ⟨E, hE, hEc⟩ := CertificateChecks.KernelLocalQT.on_elem
   have hEc' : Nat.card E = 3 ^ (Nat.card CFSG.Blueprint.NativeSporadic.ON).factorization 3 := by
     rw [hEc, CFSG.RankThree.Native.factorization_card_ON]
   let Q : Sylow 3 CFSG.Blueprint.NativeSporadic.ON := Sylow.ofCard E hEc'

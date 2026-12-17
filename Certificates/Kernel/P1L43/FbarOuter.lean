@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.P1L43.FbarGlue
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -106,7 +107,7 @@ theorem pocket_true : pocketOK 80 100000 [tm 18085123, tm 27169507] (tm 38855539
     obtain ⟨i, hi, ei⟩ := cd_of_mem hA
     obtain ⟨j, hj, ej⟩ := cd_of_mem hB
     have hm := allN_spec (allN_spec o6 i hi) j hj
-    rw [strictB_eq''] at hm
+    rw [PackFld.strictB_eqP] at hm
     simp only [bAnd_iff] at hm
     obtain ⟨m1, m3, m4⟩ := hm
     have hm' : r32 FKT (Nat.add (Nat.mul 24 i) j) < 24 := Nat.le_of_ble_eq_true m1

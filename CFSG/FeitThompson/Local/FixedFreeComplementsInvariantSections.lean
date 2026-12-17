@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 import CFSG.FeitThompson.Local.PrimeOrderFixedFreeKernelCoprime
 import CFSG.FeitThompson.Foundations.AbelianSolvable
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +81,7 @@ theorem isSolvable_of_natCard_eq_prime (hp : p.Prime) (hR : Nat.card R = p) :
     Group.IsSolvable ↥R := by
   have : Fact p.Prime := ⟨hp⟩
   have := isCyclic_of_prime_card (α := ↥R) hR
-  exact isSolvable_of_isMulCommutative
+  exact Group.instIsSolvableOfIsMulCommutative
 
 theorem finite_of_natCard_eq_prime (hp : p.Prime) (hR : Nat.card R = p) : Finite ↥R :=
   Nat.finite_of_card_ne_zero (by rw [hR]; exact hp.pos.ne')
@@ -164,7 +165,7 @@ theorem forall_inv_mul_conj_mem_of_commute [N.Normal] (hp : p.Prime) (hR : Nat.c
     ∀ s ∈ R, h⁻¹ * (s * h * s⁻¹) ∈ N := by
   intro s hs
   obtain ⟨k, hk⟩ : s ∈ zpowers r := by
-    rw [zpowers_eq_of_natCard_eq_prime hp hR hr hr1]; exact hs
+    rw [CFSG.eq_zpowers_of_card_eq_prime hp hR hr hr1]; exact hs
   have hcs : Commute (mk h : G ⧸ N) (mk s : G ⧸ N) := by
     rw [← hk]
     simpa using hcomm.zpow_right k

@@ -25,7 +25,7 @@ open CFSG Subgroup Equiv
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -34,11 +34,11 @@ open CFSG Subgroup Equiv
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hx⟩) →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
       g * x * g⁻¹ ∉ M → g⁻¹ * a * g * (g⁻¹ * a * g) = 1 →
-      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card < 5 →
+      n - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card < 5 →
     ∀ (y : X) (hy : y ∈ M), y * y = 1 → y * (g * x * g⁻¹) = g * x * g⁻¹ * y →
       ρ ⟨y, le_normalizer hy⟩ = ρ ⟨g * x * g⁻¹, hHN hx'⟩ →
       y ∈ oddGen (centralizer ({g * x * g⁻¹} : Set X) ⊓ centralizer ({a} : Set X)) →

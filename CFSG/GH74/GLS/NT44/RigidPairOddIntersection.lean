@@ -84,7 +84,7 @@ private theorem oddInter_rank_at_original_u [Finite G] {fullQ : Type} [Group ful
   have huE : u ∉ zpowers x ⊔ zpowers v := by
     intro h
     obtain ⟨a, ha, hua⟩ := S3Sec29H.mem_sup_zpowers hvv hc h
-    rcases P92.mem_zpowers_involution hxx ha with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hxx ha with rfl | rfl
     · rcases hua with h | h
       · exact hu1 h
       · exact huvEq (by simpa using h)
@@ -113,16 +113,16 @@ private theorem oddInter_sylow_contains_original_triple [Finite G] {x v u : G}
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hxv)
   let _ : IsElementaryAbelian 2 E :=
     S3Sec29H.isElementaryAbelian_sup_zpowers
-      (S3Sec29H.isElementaryAbelian_sup_zpowers (S3Sec29H.isElementaryAbelian_zpowers hx)
+      (S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers hx)
         hv (fun a ha => mem_centralizer_singleton_iff.mp (hEV ha)))
       hu (fun a ha => mem_centralizer_singleton_iff.mp (hEu ha))
   have hEC : E ≤ centralizer ({x} : Set G) :=
     sup_le (sup_le (zpowers_le.mpr (by simp [mem_centralizer_singleton_iff]))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hxv.symm)))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hxu.symm))
-  obtain ⟨S, hS, hES⟩ := P92.exists_sylow_ge (IsElementaryAbelian.isPGroup 2 E) hEC
-  exact ⟨S, hS, hES (mem_sup_left (mem_sup_left (mem_zpowers x))),
-    hES (mem_sup_left (mem_sup_right (mem_zpowers v))), hES (mem_sup_right (mem_zpowers u))⟩
+  obtain ⟨S, hS, hES⟩ := ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le (IsElementaryAbelian.isPGroup 2 E) hEC
+  exact ⟨S, hS, hES (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers x))),
+    hES (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers v))), hES (Subgroup.mem_sup_right (mem_zpowers u))⟩
 
 private theorem oddInter_original_W [Finite G] {fullQ : Type} [Group fullQ] {x : G} {S : Subgroup G}
     (hS : IsSylowOf 2 S (centralizer ({x} : Set G))) (hxS : x ∈ S)
@@ -208,14 +208,14 @@ private theorem oddInter_actual_orbit_fixed_a [Finite G] {fullQ : Type} [Group f
       (Bg.Pu5.comm_of_mem_cSec hS.isPGroup hb.1 huS hb.2.1 huI)
   have hvu' : v * u * v⁻¹ = u := by rw [hvu]; group
   have huIv : u ∈ centralizerSection (cmap v I) (pPrimeCoreOf 2 (cmap v I)) := by
-    have h := Bg.Pu5.conj_mem_cSec_cmap huI v
+    have h := IVK.Lifted.mem_cSec_cmap huI v
     rwa [hvu'] at h
   have hBS : cmap v B ≤ S := by
     rintro _ ⟨b, hb, rfl⟩
     exact (mem_normalizer_iff.mp (Subgroup.le_normalizer hvS) b).mp hb.1
   have hBZ : cmap v B ≤ zStar (cmap v I) := by
     rintro _ ⟨b, hb, rfl⟩
-    exact ⟨⟨b, hb.2.1, rfl⟩, Bg.Pu5.conj_mem_cSec_cmap hb.2.2 v⟩
+    exact ⟨⟨b, hb.2.1, rfl⟩, IVK.Lifted.mem_cSec_cmap hb.2.2 v⟩
   have hbvu : cmap v B ≤ centralizer ({u} : Set G) := by
     intro b hb
     exact mem_centralizer_singleton_iff.mpr
@@ -366,7 +366,7 @@ private theorem oddInter_actual_transfer [Finite G] {fullQ : Type} [Group fullQ]
   have hrD := CFSG.GH74.GLS.Bg.Iii2.L41.mem_cSec_of_bar hDt hrt hrND hDfixed
   have hOD := CFSG.GH74.GLS.Bg.Iii2.L41.pPrimeCoreOf_le_of_cover hDB hD.cover
   have hBc := hB.1.1.2.2
-  have hOB := CFSG.GH74.GLS.Th2.Obs.pPrimeCoreOf_le_of_isPCompIn hBc
+  have hOB := Th2.Bal.pPrimeCoreOf_le_of_pCompIn hBc
   have hDs : D ≤ centralizer ({s} : Set G) := hDB.trans hBc.1
   have hDfixeds := oddInter_image_fixed_from_ambient_comm hDs hrs
     (fun d hd => hOB (hOD (hrD.2.2 d hd)))
@@ -376,7 +376,7 @@ private theorem oddInter_actual_transfer [Finite G] {fullQ : Type} [Group fullQ]
       exact ⟨d, Subgroup.mem_subgroupOf.mpr (hDB (Subgroup.mem_subgroupOf.mp hd)), rfl⟩
     · rintro _ ⟨b, hb, rfl⟩
       obtain ⟨d, hd, o, ho, hdo⟩ := hD.cover b (Subgroup.mem_subgroupOf.mp hb)
-      have hoC : o ∈ centralizer ({s} : Set G) := hBc.1 (TwoThin.pPrimeCoreOf_le B ho)
+      have hoC : o ∈ centralizer ({s} : Set G) := hBc.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le B ho)
       have ho1 := CFSG.GH74.GLS.Bg.Pu5.barMk_eq_one_of_mem_pPrimeCoreOf_self (hOB ho) hoC
       refine ⟨⟨d, hDs hd⟩, Subgroup.mem_subgroupOf.mpr hd, ?_⟩
       have hbdo : b = (⟨d, hDs hd⟩ : centralizer ({s} : Set G)) * ⟨o, hoC⟩ := Subtype.ext hdo

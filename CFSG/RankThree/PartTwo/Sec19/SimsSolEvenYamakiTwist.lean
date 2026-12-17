@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiSeven
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +39,7 @@ theorem twistW_twistW (a : Wr 6) : twistW (twistW a) = a := by
   obtain ⟨u, σ⟩ := a
   refine Wr.ext (funext fun i => ?_) rfl
   show u i + sgn2 σ + sgn2 σ = u i
-  rw [add_assoc, zmod2_add_self, add_zero]
+  rw [add_assoc, two_add_self, add_zero]
 
 theorem wsum_twistW (a : Wr 6) : wsum (twistW a) = wsum a := by
   obtain ⟨u, σ⟩ := a

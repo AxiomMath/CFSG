@@ -16,27 +16,6 @@ section Dichotomy
 
 variable {M : Type} [Group M] [Finite M]
 
-theorem hnComp_le_or_commute {B H K : Subgroup M} (hB : CFSG.Assembly.IsComponentOf B H)
-    (hKH : K ≤ H) (hK : H ≤ Subgroup.normalizer (K : Set M)) : B ≤ K ∨ ⁅B, K⁆ = ⊥ := by
-  have hBH := hB.1
-  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
-  have hKn : (K.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hK
-  rcases CFSG.LocalCores.component_normal_subgroup hc hKn with h | h
-  · left
-    intro x hx
-    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-    exact Subgroup.mem_subgroupOf.1 (h hx')
-  · right
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x hx
-    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-    have h1 := (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h) hx'
-    rw [Subgroup.mem_centralizer_iff] at h1
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : (⟨y, hKH hy⟩ : H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.2 hy
-    exact congrArg Subtype.val (h1 ⟨y, hKH hy⟩ hy')
-
 end Dichotomy
 
 section NoComp
@@ -63,7 +42,7 @@ theorem hnNoComp_of_normal_solvable {C Q : Subgroup G} (hQC : Q ≤ C)
   have : Nontrivial ↥J := CFSG.ComponentClassification.Quasisimple.nontrivial hJq
   have hNQ : C ≤ Subgroup.normalizer (Q : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQC).1 hQn
-  rcases hnComp_le_or_commute hcomp hQC hNQ with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Input183.comp_le_or_comm hcomp hQC hNQ with h | h
   ·
     have := hQs
     have : Group.IsSolvable ↥J :=

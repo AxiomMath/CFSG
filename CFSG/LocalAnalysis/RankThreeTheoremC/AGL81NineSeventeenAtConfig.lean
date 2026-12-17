@@ -36,7 +36,7 @@ theorem factor_of_normalizer_inf_le (he : D1Escape p P M N T) {K' : Subgroup
   have : Fact p.Prime := ⟨he.prime⟩
   set π := QuotientGroup.mk' (primeComplementCore (G := N) p) with hπ
   obtain ⟨T₁, hT₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Tbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK'.2.1
+    (IsSubnormal.mathlib hK'.2.1
       Subgroup.IsSubnormal.top)
   have htop := Sylow.normalizer_sup_eq_top T₁
   rw [hT₁] at htop
@@ -244,7 +244,7 @@ theorem D1ComponentConfig3.hyp917At_of_cover (h3 : D1CaseThreeNotKlingen3 G)
   have := hKs
   have hker : ρ.rangeRestrict.ker ≤ ψ.ker := by
     rw [MonoidHom.ker_rangeRestrict]
-    exact le_ker_of_isSimpleGroup ψ hψs ρ.ker (fun n hn => coprime_of_mk_inclusion_eq_one3 hWN n hn)
+    exact le_ker_of_isSimpleGroup ψ hψs ρ.ker (fun n hn => AGLEmbedding.coprime_of_mk_inclusion_eq_one hWN n hn)
       hx1 hxk
   obtain ⟨φ, hφρ, hφs, hφker⟩ := exists_surjective_comp_eq ρ.rangeRestrict
     ρ.rangeRestrict_surjective ψ hψs hker

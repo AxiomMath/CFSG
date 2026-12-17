@@ -9,8 +9,7 @@ public import CFSG.Certificates.SchreierChainOrderGenerators
 public meta import CFSG.Monster.B.Fischer.PinnedChainData
 public meta import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
-public import Certificates.Certificate3039
-public import Certificates.Certificate3039Base
+import Certificates.Kernel.Sporadic.Fi22.C3039
 
 public section
 
@@ -18,40 +17,30 @@ namespace CFSG.Monster.B.Fischer
 
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem fi22Chain_check :
-    (∀ j < 19, isInvA 3510 fi22StrongArrs[j]! fi22StrongInvs[j]! = true) ∧
-    (∀ k < 2, isInvA 3510 (fi22ChainGen k) (invCand 3510 (fi22ChainGen k)) = true) ∧
-    (∀ k < 2, eqA 3510 fi22StrongArrs[k]! (fi22ChainGen k) = true) ∧
-    (∀ j < 19, 2 ≤ j → lettersOK j (fi22Derivation j) = true ∧
-      eqA 3510 fi22StrongArrs[j]!
-        (wordA 3510 fi22StrongArrs fi22StrongInvs (fi22Derivation j)) = true) ∧
-    fi22ChainDerivations.length = 17 :=
-  Certificates.certificate3039
-
 theorem rep_fi22Strong {j : ℕ} (hj : j < 19) :
     Rep 3510 fi22StrongArrs[j]! (fi22StrongPerm j) := by
-  have h := (rep_permOfArr (fi22Chain_check.1 j hj)).1
+  have h := (rep_permOfArr (CertificateChecks.KernelSpor.Fi22C3039.facts3039.1 j hj)).1
   rw [fi22StrongArrs_get hj] at h ⊢
   exact h
 
 theorem rep_fi22StrongInv {j : ℕ} (hj : j < 19) :
     Rep 3510 fi22StrongInvs[j]! (fi22StrongPerm j)⁻¹ :=
-  rep_inv_of_isInvA (rep_fi22Strong hj) (fi22Chain_check.1 j hj)
+  rep_inv_of_isInvA (rep_fi22Strong hj) (CertificateChecks.KernelSpor.Fi22C3039.facts3039.1 j hj)
 
 theorem rep_fi22Gen {k : ℕ} (hk : k < 2) : Rep 3510 (fi22ChainGen k)
     (fi22GenPerm k) :=
-  (rep_permOfArr (fi22Chain_check.2.1 k hk)).1
+  (rep_permOfArr (CertificateChecks.KernelSpor.Fi22C3039.facts3039.2.1 k hk)).1
 
 theorem fi22Chain_original_eq (k : Fin fi22Chain.originalCount) :
     fi22Chain.strong.get (Fin.castLE fi22Chain.originalCount_le k) = fi22Chain.original.get k := by
   have hk : (k : ℕ) < 2 := k.2
   rw [fi22Chain_original_get, fi22Chain_strong_get, Fin.val_castLE]
-  exact eq_of_eqA (rep_fi22Strong (by omega)) (rep_fi22Gen hk) (fi22Chain_check.2.2.1 k hk)
+  exact eq_of_eqA (rep_fi22Strong (by omega)) (rep_fi22Gen hk) (CertificateChecks.KernelSpor.Fi22C3039.facts3039.2.2.1 k hk)
 
 theorem fi22StrongPerm_word {j : ℕ} (hj : j < 19) (hj2 : 2 ≤ j) :
     fi22StrongPerm j = Quiver.SchreierGraph.evalWord (fun h : Fin j => fi22StrongPerm h)
       (toLetters j (fi22Derivation j)) := by
-  obtain ⟨hl, he⟩ := fi22Chain_check.2.2.2.1 j hj hj2
+  obtain ⟨hl, he⟩ := CertificateChecks.KernelSpor.Fi22C3039.facts3039.2.2.2.1 j hj hj2
   refine eq_of_eqA (rep_fi22Strong hj) ?_ he
   exact rep_wordA (gs := fi22StrongPerm) (fun h hh => rep_fi22Strong (by omega))
     (fun h hh => rep_fi22StrongInv (by omega)) _ hl
@@ -86,3 +75,15 @@ theorem fi22Chain_strong_mem (j : Fin fi22Chain.strongCount) :
   exact all j.val j rfl
 
 end CFSG.Monster.B.Fischer
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F10.Fi22Dc2
+open CFSG.Monster.B.Fischer
+open CFSG.Certificates
+
+public theorem _root_.CertificateChecks.KernelFi22Twist.strong_memP {k : ℕ} (hk : k < 19) : fi22StrongPerm k ∈ fi22P := by
+  have h := fi22Chain_strong_mem ⟨k, hk⟩
+  rwa [fi22Chain_strong_get] at h
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.F10.Fi22Dc2

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7AApp
 public import CFSG.ClassicalInvolution.Asc77.AscT7AEnd
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Cases
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -142,25 +143,6 @@ theorem c21_17_of (hE : ThmEWithSylow p f) (h12 : C21_12 p f) (h13 : C21_13 p f)
   exact h.std.disconnected (dConnected_of_sigmaNorm_eq_top h.std.stand.mem h.std.stand.trans hsn)
 
 namespace T7A
-
-omit [Finite G] in
-theorem eq_one_of_central {c : G} (hnc : ∃ x y : G, x * y ≠ y * x) (hc : ∀ g : G, g * c = c * g) :
-    c = 1 := by
-  by_contra hc1
-  have : (Subgroup.zpowers c).Normal := ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := hn
-    have h1 : g * c ^ k = c ^ k * g := (Commute.zpow_right (show Commute g c from hc g) k).eq
-    show g * c ^ k * g⁻¹ ∈ Subgroup.zpowers c
-    rw [h1, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) k⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers c) with h | h
-  · exact hc1 (Subgroup.zpowers_eq_bot.mp h)
-  · obtain ⟨x, y, hxy⟩ := hnc
-    have hx : x ∈ Subgroup.zpowers c := h ▸ Subgroup.mem_top x
-    have hy : y ∈ Subgroup.zpowers c := h ▸ Subgroup.mem_top y
-    obtain ⟨m, rfl⟩ := hx
-    obtain ⟨n, rfl⟩ := hy
-    exact hxy (Commute.zpow_zpow_self c m n).eq
 
 end T7A
 

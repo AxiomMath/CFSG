@@ -14,6 +14,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4CoverC
 public import CFSG.Quasithin.Vol2.KGFactL34Uni
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedClassicalSmallOrders
+import Certificates.Kernel.CosetJ.J4
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -43,13 +48,6 @@ structure Config (K : Type) [Group K] [Finite K] (v y : K) (A B S : Subgroup K) 
   normB : S ≤ Subgroup.normalizer (B : Set K)
   y7 : orderOf y = 7
   yA : y ∈ Subgroup.normalizer (A : Set K)
-
-theorem card_le_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {c : ℕ}
-    (h : ∀ E : Subgroup Y, IsElemAbelian 2 E → Nat.card E ≤ c) :
-    ∀ E : Subgroup X, IsElemAbelian 2 E → Nat.card E ≤ c := by
-  intro E hE
-  have h1 := h (E.map e.toMonoidHom) (Lin2.isElemAbelian_map' hE _)
-  rwa [Lin2.card_map_of_inf_ker_eq_bot E _ (fun x _ hx => (e.map_eq_one_iff).mp hx)] at h1
 
 namespace Config
 
@@ -93,7 +91,7 @@ theorem card_sup : 2 ^ 7 ≤ Nat.card ↥(A ⊔ B) := by
     _ ≤ _ := h
 
 theorem pCore_le_center : CFSG.pCore 2 K ≤ Subgroup.center K :=
-  Lin2.OddRank.pCore_le_center c.quasi
+  GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple c.quasi
 
 theorem mem_zpowers_of_mem {x : K} (hx : x ∈ A ⊔ B) (hxQ : x ∈ CFSG.pCore 2 K) :
     x ∈ Subgroup.zpowers v :=
@@ -126,7 +124,7 @@ theorem card_map_sup :
   omega
 
 theorem elem_map : IsElemAbelian 2 ((A ⊔ B).map (QuotientGroup.mk' (CFSG.pCore 2 K))) :=
-  Lin2.isElemAbelian_map' c.elem _
+  LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map c.elem _
 
 theorem inf_map : A.map (QuotientGroup.mk' (CFSG.pCore 2 K)) ⊓
     B.map (QuotientGroup.mk' (CFSG.pCore 2 K)) = ⊥ := by
@@ -188,9 +186,9 @@ theorem false_of_sylowCenter (h : SylowCenterLeTwo (K ⧸ CFSG.pCore 2 K)) : Fal
   have hnorm : ∀ {X : Subgroup K}, S ≤ Subgroup.normalizer (X : Set K) →
       S.map π ≤ Subgroup.normalizer ((X.map π : Subgroup _) : Set _) := fun hX =>
     (Subgroup.map_mono hX).trans (Subgroup.le_normalizer_map π)
-  obtain ⟨a, haA, ha1, haC⟩ := Sec1215.exists_ne_one_mem_centralizer hS.2.1
+  obtain ⟨a, haA, ha1, haC⟩ := exists_ne_one_mem_centralizer hS.2.1
     (Subgroup.map_mono (le_sup_left.trans c.le)) (hnorm c.normA) c.map_A_ne_bot
-  obtain ⟨b, hbB, hb1, hbC⟩ := Sec1215.exists_ne_one_mem_centralizer hS.2.1
+  obtain ⟨b, hbB, hb1, hbC⟩ := exists_ne_one_mem_centralizer hS.2.1
     (Subgroup.map_mono (le_sup_right.trans c.le)) (hnorm c.normB) c.map_B_ne_bot
   have hab := h _ hS a (Subgroup.map_mono (le_sup_left.trans c.le) haA) b
     (Subgroup.map_mono (le_sup_right.trans c.le) hbB)
@@ -284,10 +282,6 @@ theorem g24_false (hG24 : LemCompG24) {Y : Type} [Group Y] [Finite Y]
   have h2 := Subgroup.card_dvd_of_le h1
   rwa [Nat.card_zpowers, hg] at h2
 
-theorem isElemAbelian_subgroupOf {G : Type} [Group G] {E K : Subgroup G}
-    (h : IsElemAbelian 2 E) : IsElemAbelian 2 (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf h K
-
 end Sec1216Insp
 
 open Sec1216Insp Sec1216Ctr
@@ -308,7 +302,7 @@ theorem lem1216CompInsp_of
         Subtype.ext (Subgroup.mem_centralizer_iff.mp hvC g g.2)
       hv1 := fun h => hv1 (congrArg Subtype.val h)
       hvA := Subgroup.mem_subgroupOf.mpr hvA
-      elem := hsup ▸ isElemAbelian_subgroupOf helem
+      elem := hsup ▸ LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf helem
       inf := by
         rw [eq_bot_iff]
         intro x hx
@@ -362,7 +356,7 @@ theorem lem1216CompInsp_of
     · obtain ⟨k, _, _, hk, ⟨e⟩⟩ :=
         CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel
           (Q := ↥K ⧸ CFSG.pCore 2 ↥K) (Or.inl ⟨by decide, hm⟩)
-      refine cfg.false_of_card_le (c₀ := 16) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 16) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       exact KGL34A.card_le_sixteen (by rw [hk]; norm_num)
         (fun x hx y hy => congrArg Subtype.val (hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩))
@@ -379,7 +373,7 @@ theorem lem1216CompInsp_of
     rcases hZ with h | h <;> rw [h] at h2 <;> norm_num at h2
   ·
     obtain ⟨hm | ⟨p, hp, hm⟩, -⟩ := he
-    · have hcard : Nat.card ↥K = 5616 := Lin2.OddRank.card_L33 hm
+    · have hcard : Nat.card ↥K = 5616 := StatedAPI.card_of_statedClassicalModel_psl_three_three hm
       have h1 := Subgroup.card_subgroup_dvd_card (A.subgroupOf K ⊔ B.subgroupOf K)
       rw [hcard] at h1
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -397,7 +391,7 @@ theorem lem1216CompInsp_of
       have hF2 : ringChar F ≠ 2 := by
         rw [ringChar.eq F p]
         exact Lin2.OddRank.ne_two_of_fermat_or_mersenne hp
-      have h1 := Lin2.card_le_four_psl2 hF2 (Lin2.isElemAbelian_map' cfg.elem e.toMonoidHom)
+      have h1 := Lin2.card_le_four_psl2 hF2 (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map cfg.elem e.toMonoidHom)
       rw [Lin2.card_map_of_inf_ker_eq_bot _ _ (fun x _ hx => (e.map_eq_one_iff).mp hx)] at h1
       have h2 := cfg.card_sup
       omega
@@ -413,24 +407,24 @@ theorem lem1216CompInsp_of
       rw [h, Subgroup.mem_bot] at this
       exact cfg.hv1 this
     ·
-      refine cfg.false_of_card_le (c₀ := 2 ^ 3) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 2 ^ 3) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       exact Setup.X1.m12_rank_le E (fun x hx y hy => congrArg Subtype.val
         (hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩)) (fun x hx => by rw [← sq]; exact hE.2 x hx)
     ·
-      refine cfg.false_of_card_le (c₀ := 2 ^ 4) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 2 ^ 4) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       exact Setup.X1.m22_rank_le E (fun x hx y hy => congrArg Subtype.val
         (hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩)) (fun x hx => by rw [← sq]; exact hE.2 x hx)
     ·
-      refine cfg.false_of_card_le (c₀ := 2 ^ 4) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 2 ^ 4) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       exact Setup.X1.m23_rank_le E (fun x hx y hy => congrArg Subtype.val
         (hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩)) (fun x hx => by rw [← sq]; exact hE.2 x hx)
     ·
       exact cfg.false_of_sylowCenter (SylowCenterLeTwo.of_mulEquiv e m24_sylowCenterLeTwo)
     ·
-      refine cfg.false_of_card_le (c₀ := 31) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 31) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       have := Lin2.j2_native_rank E hE
       omega
@@ -438,10 +432,10 @@ theorem lem1216CompInsp_of
       have : IsSimpleGroup (Carrier .J4) := CFSG.Sporadic.J4.isSimpleGroup_J4
       exact cfg.false_of_noDoubleCover e
         (CFSG.Sporadic.Recognition.J4Multiplier.noPerfectDoubleCover_J4
-          CFSG.ComponentClassification.RankTwoSporadic.J4.j4_foxCert
-          CFSG.ComponentClassification.RankTwoSporadic.J4.j4_formCert)
+          CertificateChecks.KernelCosetJ.J4.foxCert
+          CertificateChecks.KernelCosetJ.J4.formCert)
     ·
-      refine cfg.false_of_card_le (c₀ := 31) (by norm_num) (card_le_of_mulEquiv e ?_)
+      refine cfg.false_of_card_le (c₀ := 31) (by norm_num) (LocalAnalysis.WeakClosure81.rank_transport e ?_)
       intro E hE
       have := Lin2.hs_native_rank E hE
       omega

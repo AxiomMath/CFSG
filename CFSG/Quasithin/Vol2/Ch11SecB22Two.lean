@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB22R
+import CFSG.Shared.Quasithin.Background.E1Invariance
 
 public section
 
@@ -67,19 +68,6 @@ theorem exists_eq_rParam {V : Subgroup G} (h : E3.rParam V ≠ ⊤) :
     exact iInf_of_empty _
   obtain ⟨⟨U, hUS⟩, hU⟩ := ENat.exists_eq_iInf (fun U : S => (E3.mQuot V U : ℕ∞))
   exact ⟨U, hUS.1, hUS.2, hU.trans hr.symm⟩
-
-theorem twoPrimeResidual_le_of_forall {H V : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (V : Set G))
-    (h : ∀ y ∈ H, (∃ k : ℕ, y ^ 2 ^ k = 1) → y ∈ Subgroup.centralizer (V : Set G)) :
-    twoPrimeResidual H ≤ H ⊓ Subgroup.centralizer (V : Set G) := by
-  obtain ⟨S, hS⟩ := E1.exists_isSylowIn_two H
-  have hSC : S ≤ Subgroup.centralizer (V : Set G) := fun s hs => by
-    obtain ⟨k, hk⟩ := hS.2.1 ⟨s, hs⟩
-    exact h s (hS.1 hs) ⟨k, by simpa using congrArg Subtype.val hk⟩
-  refine iInf₂_le (H ⊓ Subgroup.centralizer (V : Set G))
-    ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer hHN), fun h2 => ?_⟩
-  exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hS.1 hSC)))
 
 theorem eq_isVi_of_flag (hNF : NatFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n) {i : ℕ}
     (hi : i = 1 ∨ i = 2 ∨ i = 3) {U W : Subgroup G} (hW : IsVi T L I n i W)

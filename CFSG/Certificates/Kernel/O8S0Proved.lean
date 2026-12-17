@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.O8ChainDefs
 public import CFSG.Certificates.Kernel.O8WordProved
 public import Certificates.Data.Kernel.O8.S0
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,21 +16,9 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.O8 CFSG.KC.O8.OrthPf CFSG.KC.O8.WordPf
   CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight
   CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Chain
 
-theorem anyN_eq (n : Nat) (f : Nat → Bool) : anyN n f = (List.range n).any f := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change orB (f n) (anyN n f) = _
-    rw [orB_eq, ih, List.range_succ, List.any_append, Bool.or_comm]
-    simp
-
 theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   rw [allN_eq, List.all_eq_true]
   exact ⟨fun h i hi => h i (List.mem_range.2 hi), fun h i hi => h i (List.mem_range.1 hi)⟩
-
-theorem anyN_iff {n : Nat} {f : Nat → Bool} : anyN n f = true ↔ ∃ i < n, f i = true := by
-  rw [anyN_eq, List.any_eq_true]
-  exact ⟨fun ⟨i, hi, h⟩ => ⟨i, List.mem_range.1 hi, h⟩, fun ⟨i, hi, h⟩ => ⟨i, List.mem_range.2 hi, h⟩⟩
 
 theorem nIf_one {c : Bool} (h : Nat.beq 1 (nIf(c, nat_lit 1, nat_lit 0)) = true) : c = true := by
   cases c
@@ -36,7 +28,7 @@ theorem nIf_one {c : Bool} (h : Nat.beq 1 (nIf(c, nat_lit 1, nat_lit 0)) = true)
 theorem fget_fget {X i j : ℕ} (hj : j < 64) : fget (fget X i 384) j 6 = fget X (64 * i + j) 6 := by
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [testBit_fget, testBit_fget, testBit_fget]
+  rw [GMS.S17.testBit_fget, GMS.S17.testBit_fget, GMS.S17.testBit_fget]
   by_cases hp : p < 6
   · rw [decide_eq_true hp, Bool.true_and, Bool.true_and, decide_eq_true (by omega : j * 6 + p < 384),
       Bool.true_and]
@@ -59,7 +51,7 @@ theorem distinct_of {L : ℕ} (hd : distinctOK L = true) {i j : ℕ} (hi : i < 6
   unfold distinctOK at hd
   have h1 := allN_iff.1 hd i hi
   have h2 := allN_iff.1 h1 j hj
-  rw [orB_eq, notB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h2
+  rw [HeAutK.oB_eq, PA.ctNotB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h2
   rcases h2 with h2 | h2
   · exact absurd (Nat.eq_of_beq_eq_true h2) hij
   · intro e
@@ -70,7 +62,7 @@ theorem mt_of {L MT : ℕ} (hm : mtOK L MT = true) {i j : ℕ} (hi : i < 64) (hj
     mat L (tget MT i j) = bmulK (mat L i) (mat L j) := by
   unfold mtOK at hm
   have h1 := allN_iff.1 hm i hi
-  rw [strictN_eq] at h1
+  rw [KS.Ord.strictN_eqO] at h1
   have h2 := allN_iff.1 (nIf_one h1) j hj
   rw [rowMT_get hj] at h2
   exact Nat.eq_of_beq_eq_true h2
@@ -138,7 +130,7 @@ theorem fget_orN {w n : ℕ} {g : ℕ → ℕ} (hg : ∀ i < n, g i < 2 ^ w) {j 
     fget (orN n fun i => Nat.shiftLeft (g i) (Nat.mul w i)) j w = g j := by
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [testBit_fget]
+  rw [GMS.S17.testBit_fget]
   by_cases hp : p < w
   · rw [decide_eq_true hp, Bool.true_and, Nat.mul_comm j w, testBit_orN_shl hg hj hp]
   · rw [decide_eq_false hp, Bool.false_and,
@@ -148,32 +140,27 @@ theorem popc_eq (x : ℕ) : ∀ n, popc n x = ((List.range n).filter fun a => x.
   | 0 => rfl
   | n + 1 => by
     change bitN x n + popc n x = _
-    rw [popc_eq x n, bitN_eq, List.range_succ, List.filter_append, List.length_append]
+    rw [popc_eq x n, AS81.bitN_toNat, List.range_succ, List.filter_append, List.length_append]
     cases h : x.testBit n <;> simp [h, Nat.add_comm]
 
 theorem colMT_get {MT y a : ℕ} (ha : a < 64) : fget (colMT MT y) a 6 = tget MT a y :=
   fget_orN (fun i _ => tget_lt MT i y) ha
-
-theorem bit_eq (X i : ℕ) : bit X i = X.testBit i := beq_bitN X i
-
-theorem testBit_pw2 (a p : ℕ) : (pw2 a).testBit p = decide (a = p) := by
-  rw [pw2_eq, Nat.testBit_two_pow]
 
 theorem testBit_commMask {R Cc a : ℕ} (ha : a < 64) :
     (commMask R Cc).testBit a = (fget Cc a 6 == fget R a 6) := by
   rw [Bool.eq_iff_iff, commMask, testBit_orN_iff]
   constructor
   · rintro ⟨i, hi, h⟩
-    rw [nIf_eq] at h
+    rw [CFSG.nIf_eq] at h
     split at h
     · rename_i hc
-      rw [testBit_pw2, decide_eq_true_eq] at h
+      rw [BfsPin.testBit_pw2, decide_eq_true_eq] at h
       subst h
       rwa [beq_iff_eq, ← Nat.beq_eq]
     · exact absurd h (by simp)
   · intro h
     refine ⟨a, ha, ?_⟩
-    rw [nIf_eq, ite_eq_left (by rw [Nat.beq_eq]; exact beq_iff_eq.1 h), testBit_pw2]
+    rw [CFSG.nIf_eq, ite_eq_left (by rw [Nat.beq_eq]; exact beq_iff_eq.1 h), BfsPin.testBit_pw2]
     simp
 
 theorem testBit_imgK {Cc m p : ℕ} :
@@ -181,19 +168,19 @@ theorem testBit_imgK {Cc m p : ℕ} :
   rw [imgK, testBit_orN_iff]
   constructor
   · rintro ⟨a, ha, h⟩
-    rw [nIf_eq] at h
+    rw [CFSG.nIf_eq] at h
     split at h
     · rename_i hc
-      rw [testBit_pw2, decide_eq_true_eq] at h
+      rw [BfsPin.testBit_pw2, decide_eq_true_eq] at h
       refine ⟨a, ha, ?_, h⟩
-      rw [← hc, bit_eq]
+      rw [← hc, F2Mat.bit_eq_testBit]
     · exact absurd h (by simp)
   · rintro ⟨a, ha, hm, hp⟩
     refine ⟨a, ha, ?_⟩
     have hb : bit m a = true := by
-      rw [bit_eq]
+      rw [F2Mat.bit_eq_testBit]
       exact hm
-    rw [nIf_eq, ite_eq_left hb, testBit_pw2, hp]
+    rw [CFSG.nIf_eq, ite_eq_left hb, BfsPin.testBit_pw2, hp]
     simp
 
 theorem imgK_eq {S : Array (Array ℕ)} {L MT : ℕ} (hL : S0Bind S L) (hd : distinctOK L = true)
@@ -223,7 +210,7 @@ theorem closeK_eq {S : Array (Array ℕ)} {L MT : ℕ} (hL : S0Bind S L) (hd : d
   | succ n ih =>
     intro m
     change strictN (Nat.lor m (imgK (colMT MT y) m)) _ = closeY (mulTabG S) y n (m ||| imgMask (mulTabG S) m y)
-    rw [strictN_eq, imgK_eq hL hd hm hy]
+    rw [KS.Ord.strictN_eqO, imgK_eq hL hd hm hy]
     exact ih _
 
 theorem testBit_fixAll {F m z : ℕ} (hz : z < 64) :
@@ -239,9 +226,9 @@ theorem testBit_fixAll {F m z : ℕ} (hz : z < 64) :
     simp [hz]
   | succ n ih =>
     change (strictN _ fun acc => nIf(bit m n, Nat.land acc (fget F n (nat_lit 64)), acc)).testBit z = true ↔ _
-    rw [strictN_eq, nIf_eq, bit_eq]
+    rw [KS.Ord.strictN_eqO, CFSG.nIf_eq, F2Mat.bit_eq_testBit]
     by_cases hb : m.testBit n = true
-    · rw [ite_eq_left hb, testBit_land, Bool.and_eq_true, ih]
+    · rw [ite_eq_left hb, tb_land, Bool.and_eq_true, ih]
       constructor
       · rintro ⟨h1, h2⟩ a ha hma
         rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl
@@ -264,7 +251,7 @@ theorem fix_of {S : Array (Array ℕ)} {L F : ℕ} (hL : S0Bind S L) (h : fixOK 
   have h1 := allN_iff.1 (allN_iff.1 h a ha) z hz
   rw [s0Get_lt hL ha, ← bvecK_eq]
   have h2 := Nat.eq_of_beq_eq_true h1
-  rw [bitN_eq, nIf_eq] at h2
+  rw [AS81.bitN_toNat, CFSG.nIf_eq] at h2
   by_cases hc : (bvecK (mat L a) z).beq z = true
   · rw [ite_eq_left hc] at h2
     rw [Nat.eq_of_beq_eq_true hc, beq_self_eq_true]
@@ -293,7 +280,7 @@ theorem s0_sound_proved {S : Array (Array ℕ)} {U : ℕ → Array ℕ} {tr : Ar
     (hT : ∀ i < 64, tr.getD i (0, 0) = (fget TR i 9 % 8, fget TR i 9 / 8))
     (hm : mtOK L MT = true) (h : s0OK L MT UP UI TR = true) : s0CheckG S U tr = true := by
   unfold s0OK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h0, hd, hact, hgen, hrow, hrow0, htree⟩ := h
   simp only [s0CheckG, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     beq_iff_eq, List.any_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq]
@@ -301,16 +288,16 @@ theorem s0_sound_proved {S : Array (Array ℕ)} {U : ℕ → Array ℕ} {tr : Ar
   · rw [s0Get_lt hL (by norm_num), Nat.eq_of_beq_eq_true h0, decR_ID6]
   · intro i hi j hj
     have h1 := allN_iff.1 (allN_iff.1 hact i hi) j hj
-    rw [orB_eq, Bool.or_eq_true] at h1
+    rw [HeAutK.oB_eq, Bool.or_eq_true] at h1
     rcases h1 with h1 | h1
     · exact Or.inl (Nat.eq_of_beq_eq_true h1)
     · right
-      obtain ⟨c, hc, h2⟩ := anyN_iff.1 h1
+      obtain ⟨c, hc, h2⟩ := PA.ctAnyN_iff.1 h1
       refine ⟨2 ^ c, by
         have : 2 ^ c ≤ 2 ^ 5 := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega, ?_⟩
       rw [s0Get_lt hL hi, s0Get_lt hL hj, ← bvecK_eq, ← bvecK_eq, ← pw2_eq]
-      rw [notB_eq, Bool.not_eq_true'] at h2
+      rw [PA.ctNotB_eq, Bool.not_eq_true'] at h2
       intro e
       rw [e, Nat.beq_refl] at h2
       exact absurd h2 (by decide)
@@ -325,13 +312,13 @@ theorem s0_sound_proved {S : Array (Array ℕ)} {U : ℕ → Array ℕ} {tr : Ar
     exact ⟨tget_lt _ _ _, rfl⟩
   · intro i hi
     have h1 := allN_iff.1 hrow i hi
-    rw [strictN_eq] at h1
-    obtain ⟨j, hj, h2⟩ := anyN_iff.1 (nIf_one h1)
+    rw [KS.Ord.strictN_eqO] at h1
+    obtain ⟨j, hj, h2⟩ := PA.ctAnyN_iff.1 (nIf_one h1)
     refine ⟨j, hj, ?_⟩
     rw [table_eq hL hd hm hi hj, ← rowMT_get hj]
     exact Nat.eq_of_beq_eq_true h2
   · intro y hy
-    rw [strictN_eq] at hrow0
+    rw [KS.Ord.strictN_eqO] at hrow0
     have h1 := allN_iff.1 (nIf_one hrow0) y hy
     rw [table_eq hL hd hm (by norm_num) hy, ← rowMT_get hy]
     exact Nat.eq_of_beq_eq_true h1
@@ -357,7 +344,7 @@ theorem S0Pf.commK_of {S : Array (Array ℕ)} {L MT y m : ℕ} (hL : S0Bind S L)
   rw [Nat.beq_eq]
   apply Nat.eq_of_testBit_eq
   intro a
-  rw [testBit_land, testBit_nxor, testBit_mask64, Nat.zero_testBit]
+  rw [tb_land, testBit_nxor, testBit_mask64, Nat.zero_testBit]
   by_cases ha : a < 64
   · unfold commAll at h
     rw [List.all_eq_true] at h
@@ -377,7 +364,7 @@ theorem abel_sound_proved {S : Array (Array ℕ)} {ms : List ℕ} {L MT F AM n C
     (hd : distinctOK L = true) (hm : mtOK L MT = true) (h : abelOK L MT F AM n CI = true) :
     abelCheckG S ms = true := by
   unfold abelOK at h
-  rw [andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h0, hfix, hcl, hpop⟩ := h
   have hmem : ∀ m ∈ ms, ∃ k < n, m = fget AM k 64 := by
     intro m hm'
@@ -398,23 +385,23 @@ theorem abel_sound_proved {S : Array (Array ℕ)} {ms : List ℕ} {L MT F AM n C
     obtain ⟨k, hk, rfl⟩ := hmem m hm'
     have hy' := List.mem_range.1 hy
     have h1 := allN_iff.1 hcl y hy'
-    rw [strictN_eq, strictN_eq, strictN_eq, strictN_eq] at h1
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO] at h1
     have h2 := allN_iff.1 (nIf_one h1) k hk
     beta_reduce at h2
-    rw [orB_eq, orB_eq, Bool.or_eq_true, Bool.or_eq_true, bit_eq] at h2
+    rw [HeAutK.oB_eq, HeAutK.oB_eq, Bool.or_eq_true, Bool.or_eq_true, F2Mat.bit_eq_testBit] at h2
     rw [Bool.or_eq_true, Bool.or_eq_true]
     rcases h2 with h2 | h2 | h2
     · exact Or.inl (Or.inl h2)
     · left
       right
-      rw [notB_eq, Bool.not_eq_true'] at h2
+      rw [PA.ctNotB_eq, Bool.not_eq_true'] at h2
       rw [Bool.not_eq_true']
       cases e : commAll (mulTabG S) (fget AM k 64) y
       · rfl
       · rw [S0Pf.commK_of hL hd hm hy' (fget_lt _ _ _) e] at h2
         exact absurd h2 (by decide)
     · right
-      rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h2
+      rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h2
       obtain ⟨hc, he⟩ := h2
       rw [List.contains_iff_mem, ← closeK_eq hL hd hm hy', Nat.eq_of_beq_eq_true he]
       exact hmem' _ hc

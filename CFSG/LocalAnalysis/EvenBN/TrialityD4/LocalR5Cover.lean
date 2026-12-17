@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalR4
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Ten
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -80,7 +82,7 @@ theorem yamadaM_map_le_yamadaM₃_R5 (h : Setup G L f t) (d : TrialityD4Data L (
 theorem yamadaD₄_le_normalizer_yamadaF₄_R5 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d) : yamadaD₄ d t ≤ normalizer (yamadaF₄ d t : Set G) := by
   intro x hx
-  exact Common.mem_normalizer_inf
+  exact mem_normalizer_inf_of_mem
     (h.yamadaR₄_le_normalizer_yamadaM₄_R4 d hlay ((inf_le_left : yamadaD₄ d t ≤ yamadaR₄ d t) hx))
     (le_normalizer hx)
 
@@ -96,11 +98,11 @@ theorem yamadaM₄_le_normalizer_yamadaF₄_R5 (h : Setup G L f t) (d : Triality
     mem_centralizer_iff.2 fun v hv =>
       mem_centralizer_iff.1 hmY₂ v (SetLike.mem_coe.2 (yamadaV₁_le_yamadaY₂ (t := t) d hv))
   have hmD₅ : m ∈ normalizer (yamadaD₅ d t : Set G) :=
-    Common.mem_normalizer_inf hmC₅
-      (mem_normalizer_centralizer_C8 (Subgroup.centralizer_le_normalizer _ hmV₁))
+    mem_normalizer_inf_of_mem hmC₅
+      (mem_normalizer_centralizer_of (Subgroup.centralizer_le_normalizer _ hmV₁))
   have hmD₄ : m ∈ normalizer (yamadaD₄ d t : Set G) :=
-    Common.mem_normalizer_inf (le_normalizer hmR₄) hmD₅
-  exact Common.mem_normalizer_inf (le_normalizer hm) hmD₄
+    mem_normalizer_inf_of_mem (le_normalizer hmR₄) hmD₅
+  exact mem_normalizer_inf_of_mem (le_normalizer hm) hmD₄
 
 theorem exists_mem_yamadaR₅_conj_eq_mod_F₄ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d)

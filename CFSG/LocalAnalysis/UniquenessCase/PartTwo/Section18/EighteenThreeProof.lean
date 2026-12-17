@@ -95,7 +95,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19Min
 public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.B3FourConj
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.H16TwoM22
 public import CFSG.Quasithin.Background.HMathieuO2Data
 public import CFSG.Quasithin.Background.HTriU3
@@ -123,7 +122,6 @@ public import CFSG.Quasithin.Vol2.Ch10SecEE3Factor
 public import CFSG.Quasithin.Vol2.Ch11SecA11Main
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
 public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11SecSMain
 public import CFSG.Quasithin.Vol2.Ch11SecSShape2
@@ -149,7 +147,6 @@ public import CFSG.RankThree.Holt.Basic
 public import CFSG.RankThree.PartOne.BRANCH.RankG2
 public import CFSG.RankThree.PartOne.KC.LinearPrimeFieldActorSolvableCore
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofCenter
@@ -175,6 +172,7 @@ public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -776,7 +774,7 @@ theorem uniqueMax_sup_wi_one (D : Data G) {V : Subgroup G} (hp : Hyp125 D ⊥ V)
     omega
   have hZ2 : IsPGroup 2 Z := hW12.to_le (Subgroup.map_subtype_le _)
   have hWZ : normalizer (F12.Wi 1 D.T V : Set G) ≤ normalizer (Z : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (Subgroup.center ↥(F12.Wi 1 D.T V))
   have hNZ : normalizer (Z : Set G) ≤ D.M := by
     refine normalizer_le_of_uniqueMax (D := Z) hN hZne hZ2 ?_

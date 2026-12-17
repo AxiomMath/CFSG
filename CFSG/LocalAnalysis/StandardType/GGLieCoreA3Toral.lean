@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3Defs
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreToral
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreE6NonToral
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -19,7 +20,7 @@ theorem ggLieA3Alg_of_toral
     (hN : GGLieE6NonToralNoA8) (hT : GGLieA3AlgToral) : GGLieA3Alg := by
   intro t ht f hf A K hA hel hcard hK hJ
   have halg :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite (ZMod 2) 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure (ZMod 2) 2
   by_cases hTor : IsToralSubgroup (langTag t) GGL A
   · exact hT t ht f hf A K hA hel hcard hTor hK hJ
   · rcases ht with rfl | rfl | rfl
@@ -31,7 +32,7 @@ theorem ggLieA3Alg_of_toral
           ((Subgroup.commutator_le_self (ggFixGp .E6 f)).trans inf_le_left))
       have hKc := hK.1.trans inf_le_right
       have hperf : ⁅K, K⁆ = K :=
-        CFSG.StandardType.LinSemisimple.commutator_eq_self_of_isQuasisimple hK.2.2
+        commutator_self_eq_of_isQuasisimple hK.2.2
       have hLie : LieModel (↥K ⧸ Subgroup.center ↥K) .PSL 4 2 1 := hJ
       exact (hN GGL halg A hAd hel hcard hTor K hKd hKc hperf) hLie
     ·
@@ -50,7 +51,7 @@ theorem ggLieA3Alg_of_toral
           ((Subgroup.commutator_le_self (ggFixGp .twistedE6 f)).trans inf_le_left))
       have hKc := hK.1.trans inf_le_right
       have hperf : ⁅K, K⁆ = K :=
-        CFSG.StandardType.LinSemisimple.commutator_eq_self_of_isQuasisimple hK.2.2
+        commutator_self_eq_of_isQuasisimple hK.2.2
       have hLie : LieModel (↥K ⧸ Subgroup.center ↥K) .PSL 4 2 1 := hJ
       exact (hN GGL halg A hAd hel hcard hTor K hKd hKc hperf) hLie
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPairV
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapNormalize
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,34 +19,6 @@ open CFSG.SeitzReduction.F4Pilot.ClassReps (frameT posUnipotentSylow mem_posUnip
 
 variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem swapMem_fixedSubgroup_iff {C : Type*} [Group C] {θ : MulAut C} {y : C} :
-    y ∈ fixedSubgroup θ ↔ θ y = y :=
-  Iff.rfl
-
-theorem swapFixedSubgroup_conj {C : Type*} [Group C] (φ θ : MulAut C) :
-    fixedSubgroup (φ * θ * φ⁻¹) = (fixedSubgroup θ).map φ.toMonoidHom := by
-  ext y
-  rw [swapMem_fixedSubgroup_iff, mem_map_equiv, swapMem_fixedSubgroup_iff]
-  change φ (θ (φ.symm y)) = y ↔ θ (φ.symm y) = φ.symm y
-  constructor
-  · intro h
-    have h' := congrArg φ.symm h
-    rwa [MulEquiv.symm_apply_apply] at h'
-  · intro h
-    rw [h, MulEquiv.apply_symm_apply]
-
-theorem swapFixedSubgroup_conj_eq_centralizer {C : Type*} [Group C] (x : C) :
-    fixedSubgroup (MulAut.conj x) = centralizer ({x} : Set C) := by
-  ext y
-  rw [swapMem_fixedSubgroup_iff, MulAut.conj_apply, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem two_pow_dvd_card_centralizer_of_sq_eq_one [CharP K 2] (hf : 2 ≤ f)
     (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ 2 ^ f) {x : graphFixedRootGroup TwistTag.E6 K σ} (hx : x ^ 2 = 1)
@@ -53,7 +28,7 @@ theorem two_pow_dvd_card_centralizer_of_sq_eq_one [CharP K 2] (hf : 2 ≤ f)
   obtain ⟨σE, rfl⟩ := exists_ringEquiv_toRingHom_eq σ
   obtain ⟨g, hg⟩ := exists_conj_mem_twistedE6ClassReps_of_frameReduction (by omega) hK
     (fun c => hσ c) (twistedE6FrameReduction (by omega) hK (fun c => hσ c)) hx hx1
-  rw [← E6Pilot.card_centralizer_conj g x]
+  rw [← natCard_centralizer_conj g x]
   rcases hg with h | h | h
   · have hs : g * x * g⁻¹ = stdRepC (apply_apply_eq hK hσ) 0 := Subtype.ext h
     rw [hs]
@@ -70,7 +45,7 @@ theorem two_pow_dvd_card_centralizer_of_sq_eq_one [CharP K 2] (hf : 2 ≤ f)
 
 theorem two_pow_dvd_card_centralizer_frameT [CharP k 2] (hk : Nat.card k = 2 ^ f) :
     2 ^ (24 * f) ∣ Nat.card (centralizer ({frameT k} : Set (adjointGroup Tag.F4 k))) := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set P := (posUnipotentSylow (K := k) : Subgroup (adjointGroup Tag.F4 k)) with hP
   have hle : P ≤ centralizer ({frameT k} : Set (adjointGroup Tag.F4 k)) := by
@@ -91,14 +66,14 @@ theorem two_pow_dvd_card_fixedSubgroup_of_outer [CharP K 2] (hf : 1 ≤ f)
       MulAut (graphFixedRootGroup TwistTag.E6 K σ)).range) :
     2 ^ (24 * f) ∣ Nat.card (fixedSubgroup θ) := by
   have := finite_of_card hK
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have key : ∀ β₀ : MulAut (graphFixedRootGroup TwistTag.E6 K σ),
       (∃ φ : MulAut (graphFixedRootGroup TwistTag.E6 K σ), φ * θ * φ⁻¹ = β₀) →
       2 ^ (24 * f) ∣ Nat.card (fixedSubgroup β₀) → 2 ^ (24 * f) ∣ Nat.card (fixedSubgroup θ) := by
     rintro β₀ ⟨φ, rfl⟩ h
-    rwa [swapFixedSubgroup_conj, Subgroup.card_map_of_injective φ.injective] at h
+    rwa [SymplecticPilot.fixedSubgroup_conj_eq_map, Subgroup.card_map_of_injective φ.injective] at h
   rcases (conj_etaAut_or_xiAut_of_outer hf hK σ hσ).1 θ hθ hθo with h | h
   · refine key _ h ?_
     have h24 := factorization_card_eqLocus_etaAut hf hk hK σ hσ
@@ -110,7 +85,7 @@ theorem two_pow_dvd_card_fixedSubgroup_of_outer [CharP K 2] (hf : 1 ≤ f)
     obtain ⟨ψ, h', hψ, hF, -⟩ := exists_eqLocus_xiAut_eq_map hf hk hK σ hσ
     change 2 ^ (24 * f) ∣ Nat.card ((xiAut σ (apply_apply_eq hK hσ)).toMonoidHom.eqLocus
       (MonoidHom.id (graphFixedRootGroup TwistTag.E6 K σ)))
-    rw [hF, Subgroup.card_map_of_injective hψ, E6Pilot.card_centralizer_conj h' (frameT k)]
+    rw [hF, Subgroup.card_map_of_injective hψ, natCard_centralizer_conj h' (frameT k)]
     exact two_pow_dvd_card_centralizer_frameT hk
 
 theorem two_pow_dvd_card_fixedSubgroup_twistedE6 [CharP K 2] (hf : 2 ≤ f)
@@ -123,7 +98,7 @@ theorem two_pow_dvd_card_fixedSubgroup_twistedE6 [CharP K 2] (hf : 2 ≤ f)
   by_cases hin : θ ∈ (MulAut.conj : graphFixedRootGroup TwistTag.E6 K σ →*
       MulAut (graphFixedRootGroup TwistTag.E6 K σ)).range
   · obtain ⟨x, rfl⟩ := hin
-    rw [swapFixedSubgroup_conj_eq_centralizer]
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     have hx1 : x ≠ 1 := by
       rintro rfl
       exact hθ1 (map_one _)
@@ -168,8 +143,8 @@ theorem factorization_two_mul_card_mulAut_twistedE6_le [CharP K 2] (hf : 1 ≤ f
   have hC0 : Nat.card (graphFixedRootGroup TwistTag.E6 K σ) ≠ 0 := Nat.card_pos.ne'
   have hO0 : Nat.card (Outer (graphFixedRootGroup TwistTag.E6 K σ)) ≠ 0 := Nat.card_pos.ne'
   have hle := (Nat.factorization_le_iff_dvd hA0 (mul_ne_zero hC0 hO0)).2 hdvd 2
-  rw [Nat.factorization_mul hC0 hO0, Finsupp.add_apply, hC, hOut] at hle
-  rw [Nat.factorization_mul (by norm_num) hA0, Finsupp.add_apply,
+  rw [Nat.factorization_mul hC0 hO0, add_apply, hC, hOut] at hle
+  rw [Nat.factorization_mul (by norm_num) hA0, add_apply,
     Nat.Prime.factorization_self Nat.prime_two]
   omega
 
@@ -228,7 +203,7 @@ theorem false_of_swapRow_2E6_of_components' {G : Type} [Group G] [Finite G] {L :
     (hφY : Nonempty (KY ≃* (DY.subgroupOf (centralizer (Y : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (Y : Set G)))))) :
     False := by
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow
     (show Nat.card K = 2 ^ (2 * f) by rw [hK, ← pow_mul, mul_comm])
   exact false_of_swapRow_2E6_of_components hset hf2 hk hK hσ e
     (swapPairExclusion_twistedE6 hf2 hk hK hσ) ht hKt hX htX hDe hKc hDKK hne hcomm hZ hφ hY htY

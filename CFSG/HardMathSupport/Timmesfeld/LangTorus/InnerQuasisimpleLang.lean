@@ -124,14 +124,6 @@ theorem step_pinnedX {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
       S.D.step (pinnedX τ L γ c) = pinnedX τ L (S.ρ γ) (μ * c ^ S.D.q) :=
   S.frob.step_pinnedX S.q_pos hγ
 
-theorem LangSetup.iterate_isRoot (n : ℕ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
-    IsRoot τ ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ) := by
-  induction n with
-  | zero => exact hγ
-  | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    exact (S.frob.isRoot_iff _).2 ih
-
 theorem iter_step_pinnedX (n : ℕ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
     ∃ μ : L, μ ≠ 0 ∧ ∀ c : L,
       (S.D.step)^[n] (pinnedX τ L γ c) =
@@ -146,12 +138,6 @@ theorem iter_step_pinnedX (n : ℕ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ 
     congr 1
     rw [mul_pow, ← pow_mul, pow_succ]
     ring
-
-theorem rho_iterate_neg (n : ℕ) (γ : Fin τ.rank → ℤ) :
-    (S.ρ : (Fin τ.rank → ℤ) → _)^[n] (-γ) = -(S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, S.frob.neg_eq]
 
 end Step
 
@@ -404,3 +390,29 @@ theorem exists_untwist {a : Fin τ.rank → Lˣ} (hE : rootDiagUnit τ a ∈ S.E
 end Untwist
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem n_mul_P_mem_normalizer
+    {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L)
+    {P : ModGL τ L}
+    (hP : P = 1 ∨ ∃ (t : TwistTag) (h : t.tag = τ), P = diagramAt τ L t h) :
+    D.n * P ∈ Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L)) := by
+  obtain ⟨w, hn⟩ := D.n_weyl
+  refine mul_mem ?_ ?_
+  · rw [hn]
+    exact canonicalRep_mem_normalizer (R := L) w
+  · rcases hP with rfl | ⟨t, ht, rfl⟩
+    · exact Subgroup.one_mem _
+    · subst ht
+      exact diagramMap_mem_normalizer t
+
+end CFSG.StandardType

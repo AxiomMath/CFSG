@@ -6,6 +6,8 @@ public import CFSG.GH74.Uniqueness.Bender.OddCentralizer
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Holt.Fixed
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -102,7 +104,7 @@ theorem mem_cartan_iff (hA : IsBenderAction X Ω n i e) {ω : Ω} {Q : Sylow 2 X
     (hQ : (Q : Subgroup X) ≤ stabilizer X ω) {t : X} (ht : t * t = 1) {x : X} :
     x ∈ cartan (Q : Subgroup X) t ↔ x • ω = ω ∧ x • (t • ω) = t • ω := by
   rw [cartan, Subgroup.mem_inf, mem_conjugate_iff_mul_inv, hA.mem_borel_iff hQ,
-    hA.mem_borel_iff hQ, inv_eq_of_mul_self ht, mul_smul, mul_smul,
+    hA.mem_borel_iff hQ, inv_eq_of_sq ht, mul_smul, mul_smul,
     smul_eq_iff_of_mul_self ht, eq_comm]
 
 theorem benderCore (hA : IsBenderAction X Ω n i e) {ω : Ω} {Q : Sylow 2 X}
@@ -424,7 +426,7 @@ theorem eq_one_of_mul_mul_inv_eq_inv (hA : IsBenderAction X Ω n i e) {α : Ω} 
     have h4 := mul_mem hsQ h1
     rw [h3] at h4
     exact inv_mem_iff.mp h4
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hx
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hx
   have hxQ : x ∈ (Q : Subgroup X) := by
     have h5 : x = (x * x) ^ k := by rw [(Commute.refl x).mul_pow, hk]
     rw [h5]

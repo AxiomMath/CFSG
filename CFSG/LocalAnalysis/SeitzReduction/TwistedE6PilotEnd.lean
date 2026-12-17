@@ -146,7 +146,7 @@ theorem false_of_seitzSetting_twistedE6_of_mulEquiv (hGLS : GLS3OddLieAutCompone
     (hU : UniqueFieldInput2E6) (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
     (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ 2 ^ f) (e : L ≃* graphFixedRootGroup TwistTag.E6 K σ) : False := by
-  obtain ⟨t, htC, ht⟩ := F4Pilot.exists_orderOf_eq_two_mem_centralizer hset.standardSetting
+  obtain ⟨t, htC, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset.standardSetting
   rcases kinds_2E6 hGLS hSU hOm hMinn hMcomp hset hf2 hk hK hσ e htC ht with ⟨hX, hY⟩ | ⟨hX, -⟩
   · exact false_of_fieldRow_2E6_of_inputs hGLS hSU hOm hMinn hMcomp hCT hU hset hf2 hk hK hσ e htC
       ht hX hY

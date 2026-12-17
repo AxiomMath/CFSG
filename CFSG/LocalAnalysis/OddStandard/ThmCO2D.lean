@@ -87,7 +87,7 @@ theorem card_eq_two_of_pPrimeCore_eq_bot {H : Type} [Group H] [Finite H]
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 H))
   have hi0 : i ≠ 0 := fun h => hi (h ▸ dvd_zero 2)
   have hfac : (2 * i).factorization 2 = 1 := by
-    rw [Nat.factorization_mul (by norm_num) hi0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hi0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hi]
   have hQ : Nat.card Q = 2 := by
     rw [Sylow.card_eq_multiplicity, hcard, hfac, pow_one]
@@ -171,7 +171,7 @@ theorem dClass_aux (hO : pPrimeCore 2 G = ⊥) (S : Sylow 2 G) (td : TData (S : 
     {E : Subgroup G} (hE : ∀ x ∈ E, x ∈ D ∧ x * x = 1 ∧ ∀ y ∈ D, x * y = y * x)
     (hEmax : ∀ x ∈ D, x * x = 1 → (∀ y ∈ D, x * y = y * x) → x ∈ E)
     (hZE : td.Z ≤ E) (hEZ : ¬ E ≤ td.Z) (hEA : E ≤ td.A) : D = td.A := by
-  obtain ⟨a, haE, haZ⟩ := IsConcreteLE.not_le_iff_exists.1 hEZ
+  obtain ⟨a, haE, haZ⟩ := not_le_iff_exists_mem_notMem.1 hEZ
   have haA : a ∈ td.A := hEA haE
   have hDA : D ≤ td.A := fun d hd =>
     td.cent_A a haA haZ d (hDS hd) ((hE a haE).2.2 d hd).symm

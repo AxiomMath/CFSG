@@ -6,6 +6,7 @@ public import CFSG.GH74.Filter.ClassicalOdd.Unitary
 public import CFSG.GH74.Filter.ClassicalOdd.Symplectic
 public import CFSG.GH74.Filter.Orthogonal.OddReflections
 public import CFSG.GH74.Filter.Lie.TwistedE6Odd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,21 +14,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG CFSG.ClassicalInvolution CFSG.Assembly.LowTwoRank CFSG.Blueprint
 open CFSG.ClassicalInvolution.Q3.Q3T.MFS CFSG.GH74.Filter
-
-theorem eq_three_or_five_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
-    (p = 3 ∧ f = 1) ∨ 5 ≤ p ^ f := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := fun h => by subst h; exact absurd hp (by norm_num)
-  have hpf : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  by_cases h3 : p = 3
-  · subst h3
-    rcases Nat.lt_or_ge f 2 with h | h
-    · exact Or.inl ⟨rfl, by omega⟩
-    · exact Or.inr (le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) h))
-  · exact Or.inr (by omega)
-
-theorem pow_mod_two_of_ne_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p ^ f % 2 = 1 :=
-  Nat.odd_iff.mp ((hp.odd_of_ne_two hp2).pow)
 
 theorem smallOddLieTightMemberS_of_parts (hL2 : NoDatumL2) (hRee : NoDatumRee)
     (hG2D4 : NoDatumG2D4) (h3 : Member3Three) (hL3U3 : NoDatumL3U3) (hSp4 : NoDatumSp4)
@@ -40,10 +26,10 @@ theorem smallOddLieTightMemberS_of_parts (hL2 : NoDatumL2) (hRee : NoDatumRee)
   obtain ⟨e⟩ := nonempty_genFittingFStar_equiv G hnabG
   have hFG : TwoSubgroupsFourGenerated G := GH74.Gen4.of_mulEquiv e hF
   obtain ⟨tag, n, p, f, hp, hp2, hadm, hm⟩ := hodd
-  have hmG : LieModel G tag n p f := LieType.CurtisTits.lieModel_of_mulEquiv e hm
+  have hmG : LieModel G tag n p f := LieModel.of_mulEquiv e hm
   have hf : 1 ≤ f := hadm.2.1
-  have hq := eq_three_or_five_le_pow hp hp2 hf
-  have hodd2 := pow_mod_two_of_ne_two (f := f) hp hp2
+  have hq := odd_prime_pow_eq_three_or_five_le hp hp2 hf
+  have hodd2 := odd_pow_mod_two (f := f) hp hp2
   show HasMember3 G
   have hm' := hmG
   rcases hm' with ⟨htag, hc⟩ | ⟨rfl, htag, he⟩ | ⟨rfl, htag, hr⟩ | ⟨-, -, hsz⟩

@@ -378,17 +378,6 @@ private theorem planePair_equiv_alt_five {A B : Matrix.GeneralLinearGroup (Fin 2
   · omega
   · exact h
 
-open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 in
-private theorem perm_four_pow_dvd {M : Type*} [Group M]
-    (e : M ≃* Equiv.Perm (Fin 4)) (x : M) : orderOf x ∣ 3 ∨ orderOf x ∣ 4 :=
-  orderOf_dvd_of_equiv_perm_four e x
-
-open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 in
-private theorem alt_five_pow_dvd {M : Type*} [Group M]
-    (e : M ≃* alternatingGroup (Fin 5)) (x : M) :
-    orderOf x ∣ 2 ∨ orderOf x ∣ 3 ∨ orderOf x ∣ 5 :=
-  orderOf_dvd_of_equiv_alternating_five e x
-
 private theorem exists_smul_one_of_mk_pow_eq_one {g : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)}
     {k : ℕ} (h : (Matrix.ProjGenLinGroup.mk g) ^ k = 1) :
     ∃ c : ZMod p, ((g ^ k : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
@@ -441,7 +430,7 @@ theorem pow_eq_smul_of_planePair_four
   intro g hg
   let w : planePairProjective A B := ⟨Matrix.ProjGenLinGroup.mk g,
     Subgroup.mem_map.mpr ⟨g, hg, rfl⟩⟩
-  rcases perm_four_pow_dvd e w with h | h
+  rcases ComponentClassification.AschbacherKnownGroup.FactsL2.orderOf_dvd_of_equiv_perm_four e w with h | h
   · have hw3 : w ^ 3 = 1 := (orderOf_dvd_iff_pow_eq_one).mp h
     have h3 : (⟨Matrix.ProjGenLinGroup.mk g, Subgroup.mem_map.mpr ⟨g, hg, rfl⟩⟩ :
         planePairProjective A B) ^ 3 = 1 := hw3
@@ -471,7 +460,7 @@ theorem pow_eq_smul_of_planePair_five
   intro g hg
   let w : planePairProjective A B := ⟨Matrix.ProjGenLinGroup.mk g,
     Subgroup.mem_map.mpr ⟨g, hg, rfl⟩⟩
-  rcases alt_five_pow_dvd e w with h | h | h
+  rcases ComponentClassification.AschbacherKnownGroup.FactsL2.orderOf_dvd_of_equiv_alternating_five e w with h | h | h
   · have hw2 : w ^ 2 = 1 := (orderOf_dvd_iff_pow_eq_one).mp h
     have h2 : (⟨Matrix.ProjGenLinGroup.mk g, Subgroup.mem_map.mpr ⟨g, hg, rfl⟩⟩ :
         planePairProjective A B) ^ 2 = 1 := hw2

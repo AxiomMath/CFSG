@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSporA
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSporB
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSporC
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSporSuz
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

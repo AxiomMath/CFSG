@@ -16,33 +16,33 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρJ : IsPermAction θ ρJ) (hn : 9 ≤ n)
     (hJC : J ≤ centralizer ({t} : Set X)) {c e₀ : X} (he₀ : e₀ ∈ J) (hc2 : c * c = 1)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin n))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     (hE1 : ∀ w ∈ M, w * t = t * w → w ∈ UnbalancedLayer.coreActionKernel Jc → Odd (orderOf w))
     {h : X} (hhM : h ∈ M) (hht : h * t = t * h) (hhJ : h ∈ normalizer (J : Set X))
     {σD σF : Perm (Fin n)} (hsplit : ρJ ⟨h, hhJ⟩ = σD * σF)
-    (hσD : ∀ v ∉ (coreImage θ he₀).support, σD v = v)
-    (hσF : ∀ v ∈ (coreImage θ he₀).support, σF v = v) (hsD : Perm.sign σD ≠ 1) : False := by
+    (hσD : ∀ v ∉ (coreImage θ he₀).supportFinset, σD v = v)
+    (hσF : ∀ v ∈ (coreImage θ he₀).supportFinset, σF v = v) (hsD : Perm.sign σD ≠ 1) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJcJ' : Jc ≤ J := hJcJ.trans inf_le_left
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf (hJcJ'.trans hJC) (hJcJ.trans inf_le_right)
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
-  have hcardF : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
+  have hcardF : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   have hJcq : Nontrivial (↥Jc ⧸ pPrimeCore 2 ↥Jc) := by
     have : Nontrivial (alternatingGroup (Fin (n - 4))) :=
@@ -65,7 +65,7 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
     refine ⟨x, x.2, mem_centralizer_singleton_iff.mp hxc, le_normalizer x.2, ?_⟩
     rw [hρJ.apply_of_mem (by omega) x, hxb]
   have hnormM : ∀ (w : X) (hwN : w ∈ normalizer (J : Set X)), w * c = c * w →
-      (ρJ ⟨w, hwN⟩).support ⊆ (coreImage θ he₀).support →
+      (ρJ ⟨w, hwN⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset →
       w ∈ normalizer (M : Set X) ∧ w ∈ UnbalancedLayer.coreActionKernel Jc := by
     intro w hwN hwc hwD
     obtain ⟨hwJc, hwK⟩ :=
@@ -76,20 +76,20 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
   set uP : Perm (Fin n) := (u : Perm (Fin n)) with huPdef
   have hu2' : uP * uP = 1 := congrArg Subtype.val hu2
   have huA : Perm.sign uP = 1 := Perm.mem_alternatingGroup.mp u.2
-  have huD' : ∀ ω ∉ (coreImage θ he₀).support, uP ω = ω := huD
+  have huD' : ∀ ω ∉ (coreImage θ he₀).supportFinset, uP ω = ω := huD
   have hσu' : σD * uP ≠ uP * σD := hσu
   have he₀A : Perm.sign (coreImage θ he₀) = 1 :=
     Perm.mem_alternatingGroup.mp (coreImage_mem θ he₀)
-  have he₀D : ∀ ω ∉ (coreImage θ he₀).support, (coreImage θ he₀) ω = ω :=
-    fun ω hω => Perm.notMem_support.mp hω
+  have he₀D : ∀ ω ∉ (coreImage θ he₀).supportFinset, (coreImage θ he₀) ω = ω :=
+    fun ω hω => Perm.notMem_supportFinset_iff.mp hω
   have huc : uP * coreImage θ he₀ = coreImage θ he₀ * uP :=
     commute_of_four hs4 huA he₀A hu2' hσ2 huD' he₀D
   obtain ⟨s, hsJ, hsc, hsN, hρs⟩ := hlift u huc
-  have hsD : (ρJ ⟨s, hsN⟩).support ⊆ (coreImage θ he₀).support := by
+  have hsD : (ρJ ⟨s, hsN⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset := by
     rw [hρs]
     intro v hv
     by_contra hvD
-    exact (Perm.mem_support.mp hv) (huD' v hvD)
+    exact (Perm.mem_supportFinset_iff.mp hv) (huD' v hvD)
   obtain ⟨hsM, -⟩ := hnormM s hsN hsc hsD
   have hst : s * t = t * s := mem_centralizer_singleton_iff.mp (hJC hsJ)
   set h' := h * s * h⁻¹ * s⁻¹ with hh'def
@@ -109,7 +109,7 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
     mul_mem (mul_mem (mul_mem hhJ hsN) (inv_mem hhJ)) (inv_mem hsN)
   have hσFu : σF * uP = uP * σF := by
     refine (Perm.Disjoint.commute fun v => ?_).eq
-    by_cases hv : v ∈ (coreImage θ he₀).support
+    by_cases hv : v ∈ (coreImage θ he₀).supportFinset
     · exact Or.inl (hσF v hv)
     · exact Or.inr (huD' v hv)
   have hu' : uP⁻¹ = uP := inv_eq_of_mul_eq_one_right hu2'
@@ -126,10 +126,10 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
   have hv2 : σD * uP * σD⁻¹ * (σD * uP * σD⁻¹) = 1 := by
     calc σD * uP * σD⁻¹ * (σD * uP * σD⁻¹) = σD * (uP * uP) * σD⁻¹ := by group
       _ = 1 := by rw [hu2', mul_one, mul_inv_cancel]
-  have hσDinv : ∀ ω ∉ (coreImage θ he₀).support, σD⁻¹ ω = ω := fun ω hω => by
+  have hσDinv : ∀ ω ∉ (coreImage θ he₀).supportFinset, σD⁻¹ ω = ω := fun ω hω => by
     rw [Perm.inv_eq_iff_eq]
     exact (hσD ω hω).symm
-  have hvD : ∀ ω ∉ (coreImage θ he₀).support, (σD * uP * σD⁻¹) ω = ω := fun ω hω => by
+  have hvD : ∀ ω ∉ (coreImage θ he₀).supportFinset, (σD * uP * σD⁻¹) ω = ω := fun ω hω => by
     rw [Perm.mul_apply, Perm.mul_apply, hσDinv ω hω, huD' ω hω, hσD ω hω]
   have hvu := commute_of_four hs4 hvA huA hv2 hu2' hvD huD'
   have hsq : ρJ ⟨h', hh'J⟩ ^ 2 = 1 := by
@@ -147,10 +147,10 @@ theorem false_of_odd_part [Finite X] {t : X} {J : Subgroup X} {n : ℕ}
     rw [hu'] at h2
     calc σD * uP = σD * uP * σD⁻¹ * σD := by group
       _ = uP * σD := by rw [h2]
-  have hh'D : (ρJ ⟨h', hh'J⟩).support ⊆ (coreImage θ he₀).support := by
+  have hh'D : (ρJ ⟨h', hh'J⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset := by
     intro v hv
     by_contra hv'
-    apply Perm.mem_support.mp hv
+    apply Perm.mem_supportFinset_iff.mp hv
     rw [hρh', Perm.mul_apply, huD' v hv']
     exact hvD v hv'
   obtain ⟨-, hh'K⟩ := hnormM h' hh'J hh'c hh'D

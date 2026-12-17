@@ -4,31 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.GGHypSix
 public import CFSG.LocalAnalysis.StandardType.GGRankOneModel
 public import CFSG.LocalAnalysis.StandardType.GGRankOneSl2
 public import CFSG.LocalAnalysis.StandardType.GGRankOneTorus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
 namespace CFSG.StandardType.RankOneXfer
 
 open CFSG.LieType.Universal CFSG.LieType.Steinberg
-
-private lemma ker_conj_comp_le_center {K G : Type*} [Group K] [Group G]
-    (ψ : K →* G) (hker : ψ.ker ≤ Subgroup.center K) (u : K) :
-    (ψ.comp (MulAut.conj u).toMonoidHom).ker ≤ Subgroup.center K := by
-  intro y hy
-  have hy1 : ψ ((MulAut.conj u) y) = 1 := MonoidHom.mem_ker.mp hy
-  have hy' : u * y * u⁻¹ ∈ Subgroup.center K := by
-    apply hker
-    rw [MonoidHom.mem_ker]
-    rw [MulAut.conj_apply] at hy1
-    exact hy1
-  rw [Subgroup.mem_center_iff] at hy' ⊢
-  intro z
-  have hcy : y = u⁻¹ * (u * y * u⁻¹) * u := by group
-  rw [hcy]
-  have hcu : u⁻¹ * (u * y * u⁻¹) * u = u * y * u⁻¹ := by
-    rw [mul_assoc, ← hy' u, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [hcu]
-  exact hy' z
 
 private lemma rankOne_eq_range {K : Type*} [Group K] {D : UniversalRootDatum K}
     {k : Type*} [Field k] {x : (Fin D.rank → ℤ) → k → K}
@@ -43,16 +25,16 @@ private lemma rankOne_eq_range {K : Type*} [Group K] {D : UniversalRootDatum K}
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
   · rintro y ⟨M, rfl⟩
     have hM : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -63,13 +45,13 @@ private lemma rankOne_eq_range {K : Type*} [Group K] {D : UniversalRootDatum K}
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hM
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
@@ -148,14 +130,14 @@ theorem ggRootMatch_of_rankOne_map_eq
   unfold GGRootMatch
   refine ⟨?_, ?_⟩
   · intro z hz
-    obtain ⟨c, rfl⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+    obtain ⟨c, rfl⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
     have hmem : Φ₁ (sl2Upper c) ∈ (sl2UpperUniSub k).map Φ₁ :=
       Subgroup.mem_map.mpr ⟨sl2Upper c, ⟨c, rfl⟩, rfl⟩
     rw [hY] at hmem
     obtain ⟨M', hM', hM'eq⟩ := Subgroup.mem_map.mp hmem
     obtain ⟨e, rfl⟩ := (mem_sl2UpperUniSub_iff (k := k')).mp hM'
     refine ⟨x' (Pi.single i' 1) e, ?_, ?_⟩
-    · exact ((hE'.param (Pi.single i' 1) (single_mem_roots i')).1 _).mpr ⟨e, rfl⟩
+    · exact ((hE'.param (Pi.single i' 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i')).1 _).mpr ⟨e, rfl⟩
     · rw [← hΦ₁_upper c, ← hM'eq]
       simp only [Φ', MonoidHom.comp_apply, hφ'u e]
   · exact rootMatch_torus_clause hE hE' hlin' ψ ψ' i i' u φ hφu hφl φ' hφ'u hφ'l

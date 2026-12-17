@@ -15,11 +15,6 @@ variable {K E X : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensio
   {B : LinearMap.BilinForm K E} {φ : X →* (E ≃ₗ[K] E)} {V L Nb Rb : Subgroup X}
   {Tt : X → Submodule K E} {q : ℕ}
 
-omit [Finite X] in
-theorem natCard_conjSubgroup (g : X) (T : Subgroup X) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
 theorem MoveFrame.normalizer_move (F : MoveFrame B φ V L Nb Rb Tt q) (s g : X) (hs : s ∈ V)
     (_hs1 : s ≠ 1) (_ht : g * s * g⁻¹ ∈ L) (htV : g * s * g⁻¹ ∉ V)
     (hcomm : ∀ l ∈ L, ∀ v ∈ conjSubgroup g V, l * v = v * l)

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviFam
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,19 +17,6 @@ open CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.ParabPrime CFSG.LieType.Univer
 
 variable {K Y : Type} [Group K] [Group Y] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K} {π : K →* Y}
-
-theorem borelQuotient_injective_of_one (h : BorelQuotient D n H π 1) : Function.Injective π := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  have := h.ker_pow z hz
-  rwa [pow_one] at this
-
-theorem borelQuotient_torus_eq_bot_of_one (h : BorelQuotient D n H π 1) (k : Fin D.rank) :
-    H k = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  have := h.torus_pow k g hg
-  rwa [pow_one] at this
 
 theorem hasOrderThree_data {k : Fin D.rank} (h3 : HasOrderThree D k) :
     ∃ x ∈ D.rootGroup (Pi.single k 1), ∃ y ∈ D.rootGroup (-Pi.single k 1),
@@ -82,7 +70,7 @@ theorem card_rankOne_eq_six {k : Fin D.rank} {F : Type} [Field F] [Finite F] (hF
     exact hcl hA
   have h6 : 6 ∣ Nat.card (rankOne D.rootGroup k) := by
     have h1 := Subgroup.card_dvd_of_le hle
-    rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, card_sl2, hF] at h1
+    rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, card_specialLinearGroup_two, hF] at h1
     simpa using h1
   exact Nat.dvd_antisymm hdvd h6
 

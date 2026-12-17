@@ -23,7 +23,7 @@ theorem SlNsRootGen.exists_signedPerm_of_conj {K : Type} [Field K] [Finite K] [C
   classical
   have hp : p.Prime := Fact.out
   have hp2 : p ≠ 2 := SpNS.ne_two_of_dvd_card_add_one hpK
-  have hpK' : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK' : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have : Module.Finite K (AdjoinRoot g) := (rootPB g).finite
   have : Finite (AdjoinRoot g) := Module.finite_of_finite K
   have hζo := root_isPrimitiveRoot hp hpK' hgd

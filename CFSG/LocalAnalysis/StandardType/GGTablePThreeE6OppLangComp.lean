@@ -2,12 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatQS
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatDistinct
-public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableT
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6FrobData
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6FrobAdd
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatTransfer
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
-public import Certificates.Certificate707002
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatLabelA
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoRatLabelD
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6OppCoset
@@ -36,6 +34,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTStatic
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTTransport
 public import CFSG.Models.Transport
 public import CFSG.Quasithin.Vol2.Ch11SecBK10A
+import Certificates.Kernel.E6TT.Glue
+public import Certificates.Certificate707001
+import CFSG.Shared.Certificates.Kernel.E6TT.Glue
 
 public section
 
@@ -146,7 +147,7 @@ private theorem e6Opp_lang_firstHalf
           hker (hker.ge x.2) x.2⟩
     obtain ⟨kk, hkk⟩ := horbit i''
     exact ⟨kk, hkk.trans hi''⟩
-  have hTres := e6TableT_sound S.ρ v ((S.D.q : ℕ) : ZMod 3)
+  have hTres := CertificateChecks.KernelE6TT.e6TableT_kernel S.ρ v ((S.D.q : ℕ) : ZMod 3)
     (frobRootMap_map_add S.D S.frob) (fun γ hγ => (S.frob.isRoot_iff γ).2 hγ)
     (frobRootMap_e6_admissible S hT ω hω v hv).1 hvne
     (componentRoots (rootCharHom a) i) (e6_kerComponent_of_component hω v hv i) horbitE
@@ -183,7 +184,7 @@ theorem e6Opp_lang_rationalComponents_untw
     obtain ⟨kk, hkk⟩ := horbitE Ψ' hΨ'
     exact absurd hkk (hno kk)
   have hrow : E6RowTwoW S.ρ (componentRoots (rootCharHom a) i) :=
-    (Certificates.certificate707002 S.ρ v (frobRootMap_map_add S.D S.frob)
+    (CertificateChecks.KernelE6TT.e6TableTTwo_kernel S.ρ v (frobRootMap_map_add S.D S.frob)
       (fun γ hγ => (S.frob.isRoot_iff γ).2 hγ) hadm hvne
       (componentRoots (rootCharHom a) i) hΨ hsolv hout).1 hW
   rcases hrow with ⟨hr5, hn30, horb1, htw⟩ | ⟨hr4, hn24, horb1, hout', hsq⟩ |
@@ -354,7 +355,7 @@ theorem e6Opp_lang_rationalComponents_tw
   have hkercomp : E6KerComponent v (componentRoots (rootCharHom a) i) :=
     e6_kerComponent_of_component hω v hv i
   have hrow : E6RowTwoW ρ' (componentRoots (rootCharHom a) i) :=
-    (Certificates.certificate707002 ρ' v hρ'add (fun γ hγ => by
+    (CertificateChecks.KernelE6TT.e6TableTTwo_kernel ρ' v hρ'add (fun γ hγ => by
         rw [hρ'apply γ]
         exact IsRoot.neg ((S.frob.isRoot_iff γ).2 hγ)) hadm' hvne
       (componentRoots (rootCharHom a) i) hkercomp hsolv hout).1 hW'
@@ -448,7 +449,7 @@ theorem e6Opp_lang_rationalComponents_tw
         CFSG.LieType.Steinberg.Adjoint.iform (ρ' γ) (ρ' δ) =
           CFSG.LieType.Steinberg.Adjoint.iform γ δ := by
       intro γ _ δ _
-      rw [hρ'apply γ, hρ'apply δ, iform_neg_left, iform_neg_right, neg_neg]
+      rw [hρ'apply γ, hρ'apply δ, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_neg]
       exact S.frob.iform_eq γ δ
     have hnegρ' : ∀ γ ∈ componentRoots (rootCharHom a) i, ρ' (-γ) = -ρ' γ := by
       intro γ _

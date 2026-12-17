@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8F0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,17 +19,6 @@ open scoped commutatorElement
 section Elem
 
 variable {G : Type*} [Group G]
-
-theorem zpow_sq_one {x : G} (hx : x * x = 1) (n : ℤ) : x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul]
-    have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [this, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul]
-    have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [this, one_zpow, one_mul, zpow_one]
 
 end Elem
 
@@ -57,11 +50,11 @@ theorem F0_elem_cases (hb : PAB G L t E W z) (a : PA7 L t E z) (hd : a.dcase = D
     obtain ⟨i, rfl⟩ := hn
     obtain ⟨j, rfl⟩ := hm
     exact ((Commute.zpow_zpow (show Commute a.ub a.u₁ from hu1ub.symm) i j).eq)
-  obtain ⟨n, hn, m, hm, rfl⟩ := exists_mul_of_mem_sup hcomm hf
+  obtain ⟨n, hn, m, hm, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hf
   obtain ⟨i, rfl⟩ := hn
   obtain ⟨j, rfl⟩ := hm
   beta_reduce at hft ⊢
-  rcases zpow_sq_one hub2 i with h1 | h1 <;> rcases zpow_sq_one hsq j with h2 | h2
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hub2 i with h1 | h1 <;> rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hsq j with h2 | h2
   · left; rw [h1, h2, one_mul]
   · exfalso
     rw [h1, h2, one_mul] at hft

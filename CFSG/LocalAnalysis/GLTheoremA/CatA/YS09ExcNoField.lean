@@ -27,7 +27,6 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.Blueprint.LieModelAPI
@@ -60,14 +59,14 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Models.Transport
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -75,21 +74,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Assembly CFSG.Yardstones.Md0ec50421ce4 CFSG.StandardType TauCeti
 open CFSG.LocalAnalysis.GLTheoremA.S10
-
-private theorem fieldOrder_unitary {K : Type} [Field K] [Finite K] {d n : ℕ}
-    (h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K) (hd : 1 ≤ d) (hn : 1 ≤ n)
-    (hK : Nat.card K = (2 ^ n) ^ 2)
-    {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))}
-    (hφ : φ ∈ LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :
-    φ ^ (2 * n) = 1 := by
-  obtain ⟨σ, hσ⟩ := RecipeFieldSU.congr_field_eq h hd hφ
-  have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality Nat.prime_two
-      (by omega) hK'
-  have hσm : σ ^ (2 * n) = 1 := hcard ▸ pow_card_eq_one'
-  apply (MulAut.congr (InndiagSU.projEquiv h hd)).injective
-  rw [map_pow, hσ, ← map_pow, hσm, map_one, map_one]
 
 private theorem fo_linear {d n : ℕ} {Q : CFSG.Assembly.LargeEvenRawCont} (hn : 1 ≤ n)
     (hraw : LargeEvenRecipeLinear d (2 ^ n) Q)
@@ -145,19 +129,6 @@ private theorem fo_twF4der {Q : CFSG.Assembly.LargeEvenRawCont} (hraw : LargeEve
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
   rw [chevFieldImage_eq_one_of_card_two hK2 _ hf, orderOf_one] at hord
   exact absurd hord (by norm_num)
-
-private theorem two_pow_mod_nine {m : ℕ} (h : 3 ∣ m) : 2 ^ m % 9 = 1 ∨ 2 ^ m % 9 = 8 := by
-  have key : ∀ k : ℕ, 8 ^ k % 9 = 1 ∨ 8 ^ k % 9 = 8 := by
-    intro k
-    induction k with
-    | zero => left; rfl
-    | succ k ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h' | h' <;> rw [h'] <;> norm_num
-  obtain ⟨k, rfl⟩ := h
-  have hk : 2 ^ (3 * k) = 8 ^ k := by rw [pow_mul]; norm_num
-  rw [hk]
-  exact key k
 
 private theorem div_PSL3 {lab : LargeEvenLabel} {Q : CFSG.Assembly.LargeEvenRawCont}
     (hl : LargeEvenInLambda2 lab) (hraw : CFSG.Assembly.LargeEvenRawDatum lab Q)
@@ -232,7 +203,7 @@ private theorem char3_or_tits_contra {lab : LargeEvenLabel} {Q : CFSG.Assembly.L
        simp only [markChar, markTag] at hc
        (try split_ifs at hc) <;> simp_all)
 
-private theorem lieModel_psl29_of_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
+public theorem lieModel_psl29_of_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     CFSG.Blueprint.LieModel X .PSL 2 3 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK : Nat.card (GaloisField 3 2) = 3 ^ 2 := GaloisField.card 3 2 (by norm_num)
@@ -286,7 +257,7 @@ private theorem core_F {R : Type} [Group R] [Finite R] {lab : LargeEvenLabel}
   | sporadic s =>
     simp only [excIndex] at hi
     subst hi
-    obtain ⟨eC⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group SporadicName.M22
+    obtain ⟨eC⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group SporadicName.M22
     have eM : R ≃* CFSG.Blueprint.NativeSporadic.Carrier .M22 := e.trans eC.symm
     have hcard : Nat.card R = 443520 := by
       rw [Nat.card_congr eM.toEquiv]
@@ -312,7 +283,7 @@ private theorem core_F {R : Type} [Group R] [Finite R] {lab : LargeEvenLabel}
           have hdiv := div_PSL3 hl hraw h3 t1 t2
           rw [t3] at hdiv
           have hc2 : q.card = 2 ^ q.exponent := by rw [hcardq, hp]
-          rcases two_pow_mod_nine hdiv with h | h <;> rw [hc2] at hq <;> omega
+          rcases two_pow_mod_nine_of_three_dvd hdiv with h | h <;> rw [hc2] at hq <;> omega
         · have hm : CFSG.Blueprint.LieModel R .PSL 3 q.p q.exponent :=
             (CFSG.Models.lieModel_A 2 q hv e).toBlueprint (by decide)
           have hodd : CFSG.Blueprint.OddLieType R :=
@@ -332,7 +303,7 @@ private theorem core_F {R : Type} [Group R] [Finite R] {lab : LargeEvenLabel}
         have hcardq : q.card = q.p ^ q.exponent := PrimePower.card_def q
         by_cases hp : q.p = 2
         · have hm : CFSG.Blueprint.LieModel R .PSU 3 2 q.exponent := by
-            have h := lieModel_twistedA' 2 q hv e
+            have h := lieModel_twistedA_pp 2 q hv e
             rw [hp] at h
             exact h.toBlueprint (by decide)
           obtain ⟨t1, t2, t3⟩ :=
@@ -341,9 +312,9 @@ private theorem core_F {R : Type} [Group R] [Finite R] {lab : LargeEvenLabel}
           rw [t3] at hdiv
           have hdiv' : 3 ∣ q.exponent := by omega
           have hc2 : q.card = 2 ^ q.exponent := by rw [hcardq, hp]
-          rcases two_pow_mod_nine hdiv' with h | h <;> rw [hc2] at hq <;> omega
+          rcases two_pow_mod_nine_of_three_dvd hdiv' with h | h <;> rw [hc2] at hq <;> omega
         · have hm : CFSG.Blueprint.LieModel R .PSU 3 q.p q.exponent :=
-            (lieModel_twistedA' 2 q hv e).toBlueprint (by decide)
+            (lieModel_twistedA_pp 2 q hv e).toBlueprint (by decide)
           have hodd : CFSG.Blueprint.OddLieType R :=
             ⟨.PSU, 3, q.p, q.exponent, q.prime_p, hp, hm.admissible, hm⟩
           rcases CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType_of_ne_Tits hX hT hodd with

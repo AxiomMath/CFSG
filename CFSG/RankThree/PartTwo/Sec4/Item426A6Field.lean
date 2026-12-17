@@ -19,7 +19,7 @@ theorem isQuasisimple_SL_three (K : Type*) [Field K] [Finite K] :
     IsQuasisimple (SpecialLinearGroup (Fin 3) K) ∧
       aschbacherSolvableCore 3 (SpecialLinearGroup (Fin 3) K) = ⊥ := by
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have hs : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) K) :=
     CFSG.BenderSuzuki.External.huppert_II_6_13 3 (by norm_num) (Or.inl (by norm_num))
       (Or.inl (by norm_num))
@@ -132,7 +132,7 @@ end Fixed
 theorem slThreeFieldComponent : K426.SLThreeFieldComponent := by
   intro K _ _ _ α hα3 hF P hP htc
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨φ, ⟨σ, rfl⟩, -, d, hd, hτ⟩ := hF
   have hcl : linearAutGroup 3 K = (conjAut 3 K).range := by
     rw [linearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq]
@@ -176,7 +176,7 @@ theorem slThreeFieldComponent : K426.SLThreeFieldComponent := by
         (P₁'.equivMapOfInjective (fixSub σs).subtype (fixSub σs).subtype_injective).symm)).trans
       (P₁'.equivMapOfInjective e₀.symm.toMonoidHom e₀.symm.injective)
   have htc₂ : IsTripleCover (P₂ ⧸ aschbacherSolvableCore 3 P₂) (alternatingGroup (Fin 6)) :=
-    isTripleCover_of_mulEquiv (quotThetaEquiv eP) htc
+    KS14.isTripleCover_congr (quotThetaEquiv eP) htc
   obtain ⟨hQq, hQθ⟩ := isQuasisimple_SL_three (fixedField σ)
   have hcard₂ : Nat.card (P₂ ⧸ aschbacherSolvableCore 3 P₂) = 1080 :=
     KFacts.KS14.card_eq_of_isExtOf_alternating_six htc₂.isExtOf

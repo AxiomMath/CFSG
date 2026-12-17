@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFixedRootIndex
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFixedRootFourGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -91,8 +92,8 @@ theorem original_fixed_root_four_group_cardinality_identity [Finite G]
     have hwW : Subgroup.zpowers (w : G) ≤ W := Subgroup.zpowers_le.mpr w.property
     have hw := original_fixed_root_card_eq_centralizer_index h S hzS hzcenter hbeta ht
       W hWB hzW htW (Subgroup.zpowers (w : G)) hwW
-    rw [← centralizer_intersection_relative_index, centralizer_zpowers_eq_singleton] at hw
-    rw [centralizer_zpowers_eq_singleton]
+    rw [← centralizer_intersection_relative_index, centralizer_zpowers_om] at hw
+    rw [centralizer_zpowers_om]
     exact hw
   rw [hm, hwhole]
   calc

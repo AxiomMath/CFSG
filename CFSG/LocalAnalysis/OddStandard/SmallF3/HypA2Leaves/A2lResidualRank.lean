@@ -71,7 +71,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8FieldNormal
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSetting
 public import CFSG.RankThree.PartOne.KC.UnitaryLiftBlocks
@@ -81,8 +80,6 @@ public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -97,6 +94,7 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate9310
 public import Certificates.Certificate9314
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 

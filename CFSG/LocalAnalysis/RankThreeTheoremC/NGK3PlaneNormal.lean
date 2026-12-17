@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.NGK3Defs
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,20 +53,6 @@ private lemma mul_comm_of_mem_sup_left {A A' : Subgroup X}
       (fun u hu => mem_centralizer_singleton_iff.2 (hAA' a ha u hu).symm)
   exact (mem_centralizer_singleton_iff.1 (hle hx)).symm
 
-omit [Finite X] in
-private lemma mul_comm_of_mem_sup {B B' : Subgroup X}
-    (hB : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u) (hB' : ∀ u ∈ B', ∀ v ∈ B', u * v = v * u)
-    (hBB' : ∀ b ∈ B, ∀ b' ∈ B', b * b' = b' * b) :
-    ∀ x ∈ B ⊔ B', ∀ y ∈ B ⊔ B', x * y = y * x := by
-  intro x hx y hy
-  have hle : B ⊔ B' ≤ centralizer ({y} : Set X) := by
-    refine sup_le (fun u hu => mem_centralizer_singleton_iff.2 ?_)
-      (fun u hu => mem_centralizer_singleton_iff.2 ?_)
-    · exact mul_comm_of_mem_sup_left hB hBB' hu hy
-    · exact mul_comm_of_mem_sup_left (A := B') (A' := B) hB'
-        (fun a ha a' ha' => (hBB' a' ha' a ha).symm) hu (sup_comm B B' ▸ hy)
-  exact mem_centralizer_singleton_iff.1 (hle hx)
-
 private lemma eq_nine_or_twentySeven {n : ℕ} (h9 : 9 ∣ n) (h27 : n ∣ 27) (hge : 9 ≤ n) :
     n = 9 ∨ n = 27 := by
   have hle : n ≤ 27 := Nat.le_of_dvd (by norm_num) h27
@@ -96,7 +83,7 @@ theorem PlaneData.eq_of_comm (h : PlaneData P D z) :
   · have hSeq : B ⊔ B' = D := Subgroup.eq_of_le_of_card_ge hSD (by rw [h.card, h27]; norm_num)
     apply h.plane.2.1
     refine IsMulCommutative.of_comm fun a b => Subtype.ext ?_
-    exact mul_comm_of_mem_sup
+    exact comm_sup_of
       (fun u hu v hv => congrArg Subtype.val (mul_comm' (⟨u, hu⟩ : B) ⟨v, hv⟩))
       (fun u hu v hv => congrArg Subtype.val (mul_comm' (⟨u, hu⟩ : B') ⟨v, hv⟩)) hcomm
       a (hSeq ▸ a.2) b (hSeq ▸ b.2)

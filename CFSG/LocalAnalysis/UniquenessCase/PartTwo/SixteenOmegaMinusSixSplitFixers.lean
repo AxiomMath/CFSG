@@ -90,16 +90,17 @@ theorem s16g_actual_fixers_of_elem_cube_split_omegaMinus_six
   let rep : E →* Module.End K (ι → K) :=
     { toFun := fun e => Matrix.toLin' (((gE e : GL ι K) : Matrix ι ι K))
       map_one' := by
-        rw [hgE_one, Units.val_one, Matrix.toLin'_one]
+        rw [hgE_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
         rfl
       map_mul' := fun a b => by
         change Matrix.toLin' (((gE (a * b) : GL ι K) : Matrix ι ι K)) =
           Matrix.toLin' (((gE a : GL ι K) : Matrix ι ι K)) *
             Matrix.toLin' (((gE b : GL ι K) : Matrix ι ι K))
-        rw [hgE_mul, Units.val_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp] }
+        rw [hgE_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp,
+          Matrix.toLin'_apply', Matrix.toLin'_apply'] }
   have hrep_apply : ∀ (e : E) (v : ι → K),
       rep e v = ((gE e : GL ι K) : Matrix ι ι K) *ᵥ v := fun e v =>
-    Matrix.toLin'_apply _ _
+    Matrix.mulVecLin_apply _ _
   let N : (E →* Kˣ) → Submodule K (ι → K) :=
     fun χ => ⨅ e : E, (rep e).eigenspace (χ e : K)
   have hint : DirectSum.IsInternal N := by

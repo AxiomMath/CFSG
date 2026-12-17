@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA312LA
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddCentralCoverAtCenterPrimes
 public import CFSG.Quasithin.H13.A6S13821l
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_equiv_sl2_of_perfect {Q : Type} [Group Q] [Finite Q]
       Nonempty (Q ≃* Matrix.SpecialLinearGroup (Fin 2) F) := by
   obtain ⟨-, F, hFf, hFfin, hFc, hF, ⟨eS⟩⟩ := Vol2.Ch10.A312LF.exists_sl2_of_isPSL h
   have hcSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    CFSG.ComponentClassification.RankTwoClassical.center_SL2_eq_bot'
+    center_SL2_eq_bot'
   let ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (QuotientGroup.quotientMulEquivOfEq hcSL).trans QuotientGroup.quotientBot
   have hZ : Subgroup.center Q = ⊥ := by

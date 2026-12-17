@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F14
 public import CFSG.Quasithin.EmptyFaithful.S146F19
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -88,7 +90,7 @@ theorem inf_normalizer_swap_eq (h : IsDecP T M H p H₀ H₁ H₂ t) :
   ext s
   constructor
   · rintro ⟨hsT, hsN⟩
-    have hs : conjSub s H₂ = H₂ := conjSub_eq_of_mem_normalizer hsN
+    have hs : conjSub s H₂ = H₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsN
     rw [h.conj] at hs
     have e1 : conjSub (t⁻¹ * s * t) H₁ = H₁ := by
       calc conjSub (t⁻¹ * s * t) H₁ = conjSub t⁻¹ (conjSub s (conjSub t H₁)) := by
@@ -97,7 +99,7 @@ theorem inf_normalizer_swap_eq (h : IsDecP T M H p H₀ H₁ H₂ t) :
         _ = H₁ := conjSub_conjSub_inv t H₁
     have hy : t⁻¹ * s * t ∈ (T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) :=
       ⟨T.mul_mem (T.mul_mem (T.inv_mem h.t_mem) hsT) h.t_mem,
-        CosetGeom.mem_normalizer_of_conjSub_eq e1⟩
+        SBc13.mem_normalizer_of_conjSub_eq_self e1⟩
     have := (hmem _).mp hy
     have e : t * (t⁻¹ * s * t) * t⁻¹ = s := by group
     rw [e] at this
@@ -109,7 +111,7 @@ theorem inf_normalizer_swap_eq (h : IsDecP T M H p H₀ H₁ H₂ t) :
       have e : t * (t⁻¹ * s * t) * t⁻¹ = s := by group
       rw [e]
       exact ⟨hsT, hsN⟩
-    have hy' : conjSub (t⁻¹ * s * t) H₁ = H₁ := conjSub_eq_of_mem_normalizer hy.2
+    have hy' : conjSub (t⁻¹ * s * t) H₁ = H₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hy.2
     have e1 : conjSub s H₂ = H₂ := by
       calc conjSub s H₂ = conjSub s (conjSub t H₁) := by rw [h.conj]
         _ = conjSub t (conjSub (t⁻¹ * s * t) H₁) := by
@@ -118,7 +120,7 @@ theorem inf_normalizer_swap_eq (h : IsDecP T M H p H₀ H₁ H₂ t) :
             group
         _ = conjSub t H₁ := by rw [hy']
         _ = H₂ := h.conj.symm
-    exact CosetGeom.mem_normalizer_of_conjSub_eq e1
+    exact SBc13.mem_normalizer_of_conjSub_eq_self e1
 
 theorem swap (h : IsDecP T M H p H₀ H₁ H₂ t) : IsDecP T M H p H₀ H₂ H₁ t⁻¹ := by
   have hconj : conjSub t⁻¹ H₂ = H₁ := by
@@ -148,11 +150,11 @@ theorem swap (h : IsDecP T M H p H₀ H₁ H₂ t) : IsDecP T M H p H₀ H₂ H�
       rank₁ := h.rank₂
       rank₂ := h.rank₁ }
   intro hmem
-  have h1 : conjSub t⁻¹ H₂ = H₂ := conjSub_eq_of_mem_normalizer hmem
+  have h1 : conjSub t⁻¹ H₂ = H₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hmem
   have h12 : H₁ = H₂ := by rw [← hconj, h1]
   apply h.t_not
   have h2 : conjSub t H₁ = H₁ := by rw [← h.conj, ← h12]
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h2
+  exact SBc13.mem_normalizer_of_conjSub_eq_self h2
 
 theorem conjSub_eq_of_not_mem (h : IsDecP T M H p H₀ H₁ H₂ t) {s : G} (hsT : s ∈ T)
     (hs : s ∉ Subgroup.normalizer (H₁ : Set G)) : conjSub s H₁ = H₂ := by
@@ -167,7 +169,7 @@ theorem conjSub_eq_of_not_mem (h : IsDecP T M H p H₀ H₁ H₂ t) {s : G} (hsT
     exact this.2
   have e : s = (s * t⁻¹) * t := by group
   rw [e, conjSub_mul, ← h.conj]
-  exact conjSub_eq_of_mem_normalizer hst2
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hst2
 
 end IsDecP
 
@@ -298,14 +300,14 @@ theorem IsDecP.conjSub_uHi {PQ : Subgroup G} (hred : IsRedCE T M H PQ p)
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hsZ : t ∈ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T h.t_mem)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T h.t_mem)
   unfold uHi
   have e1 : conjSub t ⁅conjClosure (VZ T M) H, H₁⁆ =
       ⁅conjSub t (conjClosure (VZ T M) H), conjSub t H₁⁆ := (conjSub_commutator t _ _).symm
   have e2 : conjSub t (conjClosure (VZ T M) H) = conjClosure (VZ T M) H :=
-    conjSub_eq_of_mem_normalizer (hHU (hTH h.t_mem))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU (hTH h.t_mem))
   have e3 : conjSub t (quasithinOmegaOneCenter T) = quasithinOmegaOneCenter T :=
-    conjSub_eq_of_mem_normalizer hsZ
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsZ
   rw [show conjSub t (⁅conjClosure (VZ T M) H, H₁⁆ ⊔ quasithinOmegaOneCenter T) =
       conjSub t ⁅conjClosure (VZ T M) H, H₁⁆ ⊔ conjSub t (quasithinOmegaOneCenter T) from
       Subgroup.map_sup _ _ _, e1, e2, e3, ← h.conj]
@@ -319,7 +321,7 @@ theorem IsDecP.le_normalizer_uHi (S : Setting146 G T M) {PQ : Subgroup G}
     le_normalizer_conjClosure _ _
   have hNZ : H₁ ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
     S.normalizer_Z.ge (S.le_mcOf hH (hH₁H hx))
-  exact (le_inf (S145.le_normalizer_commutator (hH₁H.trans hHU) Subgroup.le_normalizer) hNZ).trans
+  exact (le_inf (le_normalizer_commutator_of (hH₁H.trans hHU) Subgroup.le_normalizer) hNZ).trans
     (Subgroup.inf_normalizer_le_normalizer_sup _ _)
 
 theorem IsDecP.le_normalizer_uHi₁ (S : Setting146 G T M) {PQ : Subgroup G}
@@ -341,8 +343,8 @@ theorem inf_normalizer_le_normalizer_uHi (hTH : T ≤ H) (X : Subgroup G) :
     le_normalizer_conjClosure _ _
   have hNZ : T ⊓ Subgroup.normalizer (X : Set G) ≤
       Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hx.1)
-  exact (le_inf (S145.le_normalizer_commutator (inf_le_left.trans (hTH.trans hHU)) inf_le_right)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hx.1)
+  exact (le_inf (le_normalizer_commutator_of (inf_le_left.trans (hTH.trans hHU)) inf_le_right)
     hNZ).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
 
 omit [Finite G] in
@@ -361,7 +363,7 @@ theorem IsDecP.conjSub_uHi_of_not_mem {PQ : Subgroup G}
     inf_normalizer_le_normalizer_uHi hred.isHTM.1.1 H₂ hst2
   have e : s = (s * t⁻¹) * t := by group
   rw [e, conjSub_mul, h.conjSub_uHi hred]
-  exact conjSub_eq_of_mem_normalizer hstU
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hstU
 
 end Module
 

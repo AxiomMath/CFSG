@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO7f
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecE.C10KH
 open CFSG.Open CFSG.Blueprint
 
 theorem odd_pow (m j : ℕ) (hm : 1 ≤ m) (hj : 1 ≤ j) : Odd ((2 ^ m) ^ j - 1) :=
-  CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm hj
+  odd_pow_sub_one_two_pow hm hj
 
 theorem match_two {m j A x w : ℕ} (hx : Odd x) (hw : Odd w) (h : (2 ^ m) ^ j * x = 2 ^ A * w) :
     m * j = A ∧ x = w := by

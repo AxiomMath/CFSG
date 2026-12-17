@@ -119,7 +119,7 @@ theorem isSylowTwoOf_That_top :
   show ¬ 2 ∣ That.relIndex ⊤
   rw [Subgroup.relIndex_top_right]
   have h := Subgroup.index_mul_card (H := That)
-  rw [card_That, card_A] at h
+  rw [card_That, RankThree.GF2n.Parrott.card_QA45] at h
   generalize That.index = n at h ⊢
   omega
 

@@ -174,11 +174,11 @@ theorem chain_mem (H : Subgroup (Perm (Fin 8))) :
 theorem isThreeCycle_mem_of_blocks (H : Subgroup (Perm (Fin 8)))
     (hinit : ∀ t ∈ alt8Init, cycT t ∈ H) {g : Perm (Fin 8)} (hg : g.IsThreeCycle) : g ∈ H := by
   have hall := chain_mem H alt8Steps alt8Init hinit altValid_all
-  obtain ⟨a, ha⟩ : g.support.Nonempty := by
-    rw [← Finset.card_pos, hg.card_support]; norm_num
+  obtain ⟨a, ha⟩ : g.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hg.card_supportFinset]; norm_num
   have hgeq : g = swap a (g a) * swap (g a) (g (g a)) :=
-    (hg.eq_swap_mul_swap_iff_mem_support).mpr ha
-  have hnd : [a, g a, g (g a)].Nodup := (hg.nodup_iff_mem_support).mpr ha
+    (hg.eq_swap_mul_swap_iff_mem_supportFinset).mpr ha
+  have hnd : [a, g a, g (g a)].Nodup := (hg.nodup_iff_mem_supportFinset).mpr ha
   obtain ⟨t, ht, hteq⟩ := alt8_cover a (g a) (g (g a)) hnd
   have hmem : cyc3 a (g a) (g (g a)) ∈ H := by
     rw [hteq]

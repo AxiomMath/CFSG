@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP13Cent
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP13Weyl
 import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBFull
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -46,7 +50,7 @@ theorem mem_p13e7HypVec_frame
   rw [hsum]
   constructor
   · intro h
-    exact zmod3_two_mul_eq_zero (v 0) h
+    exact quat_two_mul_eq_zero (v 0) h
   · intro h
     rw [h]
     ring
@@ -184,7 +188,7 @@ theorem p13e7_centralizer_hyp_of_not_root (hK : Nat.card K = 2) {ψ : V} (hψ : 
   have hV : Nat.card (torusPow .E7 L 3) = 3 ^ Tag.E7.rank :=
     card_torusPow_E7 (K := L) Nat.prime_three h3
   have hpow : ∀ a : Fin Tag.E7.rank → Lˣ, rootDiagUnit .E7 a ^ 3 = 1 := fun a => by
-    rw [ExcSplitL.rootDiagUnit_pow', show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
+    rw [LieType.Chevalley.rootDiagUnit_pow, show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
       rootDiagUnit_one]
   set G := langElt frameE7 hω with hG
   set ι := adjointMap .E7 (algebraMap K L) with hι
@@ -280,7 +284,7 @@ theorem p13e7_centralizer_hyp_frame (hK : Nat.card K = 2) :
   have hV : Nat.card (torusPow .E7 L 3) = 3 ^ Tag.E7.rank :=
     card_torusPow_E7 (K := L) Nat.prime_three h3
   have hpow : ∀ a : Fin Tag.E7.rank → Lˣ, rootDiagUnit .E7 a ^ 3 = 1 := fun a => by
-    rw [ExcSplitL.rootDiagUnit_pow', show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
+    rw [LieType.Chevalley.rootDiagUnit_pow, show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
       rootDiagUnit_one]
   set G := langElt frameE7 hω with hG
   set ι := adjointMap .E7 (algebraMap K L) with hι
@@ -366,20 +370,20 @@ theorem p13e7_centralizer_hyp_frame (hK : Nat.card K = 2) :
     obtain ⟨h, hh, r, hr, hxr⟩ := Set.mem_mul.mp hxmul
     have hr_range : r ∈ (rootSL2 .E7 L (frameE7.root 0)).range := by
       rw [rootSpan, iSup_insert, iSup_singleton] at hr
-      rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (frameE7.isRoot 0)]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq (frameE7.isRoot 0)]
       exact hr
     have hrS : r ∈ rootSpan .E7 L {frameE7.root 0, -frameE7.root 0} := by
       rw [rootSpan, iSup_insert, iSup_singleton,
-        ← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (frameE7.isRoot 0)]
+        ← ComponentClassification.ExcSelector.range_rootSL2_eq (frameE7.isRoot 0)]
       exact hr_range
     obtain ⟨A, hA⟩ := hr_range
     let R0 : adjointGroup .E7 L :=
       ⟨r, CFSG.LieType.Chevalley.rootSpan_le_adjointGroup L _ hrS⟩
     have hRrho : R0 = rho L frameE7 0 A := Subtype.ext (by rw [coe_rho, hA])
-    let H0 : adjointGroup .E7 L := ⟨h, torusGroup_le_adjointGroup hh⟩
+    let H0 : adjointGroup .E7 L := ⟨h, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh⟩
     have hhpow : h ^ 3 = 1 := by
       obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-      rw [hb, ExcSplitL.rootDiagUnit_pow',
+      rw [hb, LieType.Chevalley.rootDiagUnit_pow,
         show b ^ 3 = 1 from funext fun i => units_pow_three hK (b i), rootDiagUnit_one]
     have hHpow : H0 ∈ torusPow .E7 L 3 := by
       refine ⟨hh, ?_⟩

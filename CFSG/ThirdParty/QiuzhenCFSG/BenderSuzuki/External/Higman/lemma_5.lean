@@ -776,7 +776,7 @@ public theorem lemma5_lowerCentralBracket_interfaces
           hadd_self_L2K (bracketK x y)
   exact ⟨hbracket_equivariant, hbracketK_equivariant,
     hbracket_self, hbracketK_self, hbracket_span⟩
-private theorem lemma5_lowerCentralFactorKernel_zero_le
+public theorem lemma5_lowerCentralFactorKernel_zero_le
     {H : Type u} [Group H]
     (hH_square : squaresSubgroup H ≤ higmanLowerCentralSeries H 1) :
     lowerCentralFactorKernel H 0 ≤

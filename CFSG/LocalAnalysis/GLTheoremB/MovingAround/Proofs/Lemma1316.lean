@@ -14,22 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
     (_h : Cex1310 G m p B M E A D T R L0 d) (_h139a : Prop139a p M D),
     CFSG.GH74.GLS.oResidual p ↥(Subgroup.normalizer ((CFSG.GH74.GLS.Bg.kLowInfty R : Subgroup G) : Set G)) ≠ ⊤
 
-theorem oResidual_normal (p : ℕ) (X : Type) [Group X] :
-    (CFSG.GH74.GLS.oResidual p X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hle : Subgroup.closure {x : X | Nat.Coprime (orderOf x) p} ≤
-      (Subgroup.closure {x : X | Nat.Coprime (orderOf x) p}).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    have hx' : Nat.Coprime (orderOf x) p := hx
-    have ho : orderOf ((MulAut.conj g).toMonoidHom x) = orderOf x :=
-      orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-    refine Subgroup.mem_comap.2 (Subgroup.subset_closure ?_)
-    show Nat.Coprime (orderOf ((MulAut.conj g).toMonoidHom x)) p
-    rw [ho]
-    exact hx'
-  exact Subgroup.mem_comap.1 (hle hn)
-
 theorem isPGroup_of_oResidual_eq_bot {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hbot : CFSG.GH74.GLS.oResidual p G = ⊥) : IsPGroup p G := by
   unfold IsPGroup

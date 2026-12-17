@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3S1347P4C
 public import CFSG.Quasithin.H13.U3S1347N
 public import CFSG.Quasithin.H13.U3S1348K
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -12,48 +14,6 @@ open Subgroup Equiv CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.H13.A6 CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem eq_top_of_not_le_pCore' {K : Subgroup G} (hperf : ⁅K, K⁆ = K)
-    (hsimple : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K)) {N : Subgroup ↥K} [N.Normal]
-    (hnot : ¬ N ≤ CFSG.pCore 2 ↥K) : N = ⊤ := by
-  let Nbar : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K) := N.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))
-  have : Nbar.Normal := Subgroup.Normal.map ‹_› _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Nbar with h | h
-  · exfalso
-    apply hnot
-    intro x hx
-    have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥K) x ∈ Nbar := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-    exact hmem
-  · have hall : ∀ x : ↥K, ∃ n ∈ N, ∃ p ∈ CFSG.pCore 2 ↥K, x = n * p := by
-      intro x
-      have hx : QuotientGroup.mk' (CFSG.pCore 2 ↥K) x ∈ Nbar := by rw [h]; trivial
-      obtain ⟨n, hn, hnx⟩ := hx
-      refine ⟨n, hn, n⁻¹ * x, ?_, by simp⟩
-      rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hnx
-      exact QuotientGroup.eq.1 hnx
-    have hpg : IsPGroup 2 (↥K ⧸ N) := by
-      intro y
-      induction y using QuotientGroup.induction_on with
-      | H x =>
-        obtain ⟨n, hn, p, hp, rfl⟩ := hall x
-        obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) ⟨p, hp⟩
-        refine ⟨k, ?_⟩
-        have hp1 : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-        have hn1 : (QuotientGroup.mk n : ↥K ⧸ N) = 1 := (QuotientGroup.eq_one_iff n).2 hn
-        rw [QuotientGroup.mk_mul, hn1, one_mul, ← QuotientGroup.mk_pow, hp1]
-        rfl
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hperfK : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hperf
-    have hperfQ : Group.IsPerfect (↥K ⧸ N) :=
-      Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    have hsub : Subsingleton (↥K ⧸ N) := by
-      by_contra hns
-      rw [not_subsingleton_iff_nontrivial] at hns
-      exact Group.IsPerfect.not_isNilpotent _ hpg.isNilpotent
-    rw [eq_top_iff]
-    intro x _
-    exact (QuotientGroup.eq_one_iff x).1 (Subsingleton.elim _ _)
 
 theorem comm_le_of_simple {K Q V : Subgroup G} (hperf : ⁅K, K⁆ = K)
     (hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K)) (hKQ : K ≤ normalizer (Q : Set G))
@@ -100,9 +60,9 @@ theorem comm_le_of_simple {K Q V : Subgroup G} (hperf : ⁅K, K⁆ = K)
     intro hle
     apply hcO
     have h1 := hle hcN
-    rw [← pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at h1
+    rw [← subgroupOf_pCoreOf_eq, mem_subgroupOf] at h1
     exact h1
-  have htop := eq_top_of_not_le_pCore' hperf hs hnot
+  have htop := Vol2.Ch10.SecC.C10KH.eq_top_of_not_le_pCore hperf hs hnot
   intro k hk q hq
   have hkN : (⟨k, hk⟩ : ↥K) ∈ N := by rw [htop]; trivial
   exact hkN q hq
@@ -129,7 +89,7 @@ theorem s1347_four_II (S : A6.Setting134 G T L V)
   have hTH : T ≤ H₁ ⊔ H₂ := hH₀.1
   have hQ₀ : T ⊓ centralizer (V₀ : Set G) = Q₀ := s1347_T_inf_centralizer S h hH₀
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hTH
-  have hQ₀T : Q₀ ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hQ₀T : Q₀ ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hJT : thompsonJ T ≤ T := B6.thompsonJ_le T
   have hJQ : thompsonJ T ≤ Q₀ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hJT.trans hTH) hJ
@@ -151,7 +111,7 @@ theorem s1347_four_II (S : A6.Setting134 G T L V)
     calc t * S.zV = t * S.zV * t⁻¹ * t := by group
       _ = S.zV * t := by rw [h1]
   have hcH₂ : c ∈ H₂ := by rw [← hK₂L] at hcL2; exact oTwoRes_le _ hcL2
-  have hcH : c ∈ H₁ ⊔ H₂ := mem_sup_right hcH₂
+  have hcH : c ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_right hcH₂
   obtain ⟨hVV₀, hcomm⟩ := s1347_four_count S he hB (hTH.trans hV₀N) hV₀O hzV hcL2 hcN hcρ hc3
     (hV₀N hcH) h16
   have hQ₀O : Q₀ ≤ O := by
@@ -185,7 +145,7 @@ theorem s1347_four_II (S : A6.Setting134 G T L V)
       rw [e]
       exact mul_mem (hVA A hA h1) ha
     intro k hk
-    exact B6.mem_normalizer_of_forall_mem (hmem k hk) fun a ha => by
+    exact r5e_mem_normalizer_of_conj (hmem k hk) fun a ha => by
       have := hmem k⁻¹ (inv_mem hk) a ha
       simpa using this
   have hKJ : K₀ ≤ normalizer (thompsonJ O : Set G) := by
@@ -204,7 +164,7 @@ theorem s1347_four_II (S : A6.Setting134 G T L V)
     exact le_inf S.V_le_T fun v hv => mem_centralizer_iff.2 fun w hw =>
       (B6.isElemAbelian_iff.1 (s134_elemAbelian_V S)).1 w hw v hv
   have hJ1 : thompsonJ O ≠ ⊥ :=
-    S1414.thompsonJ_ne_bot hO2 fun hb => S.irr.2.1 (le_bot_iff.1 (hb ▸ hVO))
+    thompsonJ_ne_bot' hO2 fun hb => S.irr.2.1 (le_bot_iff.1 (hb ▸ hVO))
   have hLTJ : L ⊔ T ≤ normalizer (thompsonJ O : Set G) :=
     (le_normalizer_pCoreOf 2 (L ⊔ T)).trans (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ _)
   have hJM := s134_normalizer_le_M S hJ1 (hO2.to_le (B6.thompsonJ_le O)) hLTJ

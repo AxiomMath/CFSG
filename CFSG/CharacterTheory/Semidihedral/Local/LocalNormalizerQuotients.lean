@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotientsSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +28,7 @@ theorem card_image_inf_normalizer_mul (S : Sylow 2 G) (T : Subgroup G) (hTS : T 
       Subgroup.normalizer (T : Set G)).subgroupOf (Subgroup.normalizer (T : Set G)))).ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv,
     MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, Subgroup.normalizerMonoidHom_ker,
-    card_subgroupOf_eq, card_subgroupOf_eq, inf_assoc, inf_idem] at h1
+    Monster.B.TwoA.Fischer.natCard_subgroupOf, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_assoc, inf_idem] at h1
   have hinter : (Subgroup.centralizer (T : Set G)).subgroupOf (Subgroup.normalizer (T : Set G)) ⊓
       ((S : Subgroup G) ⊓ Subgroup.normalizer (T : Set G)).subgroupOf
         (Subgroup.normalizer (T : Set G)) =
@@ -36,7 +40,7 @@ theorem card_image_inf_normalizer_mul (S : Sylow 2 G) (T : Subgroup G) (hTS : T 
       exact ⟨hSC ⟨hxS, hxC⟩, hxC⟩
     · rintro ⟨hxT, hxC⟩
       exact ⟨hxC, hTS hxT, x.2⟩
-  rw [hinter, card_subgroupOf_eq, inf_eq_left.mpr (inf_le_right.trans hCN)] at h1
+  rw [hinter, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr (inf_le_right.trans hCN)] at h1
   exact h1.symm
 
 theorem card_quotient_oddCore_eq (T : Subgroup G)
@@ -52,7 +56,7 @@ theorem card_quotient_oddCore_eq (T : Subgroup G)
     (CFSG.oddCore (Subgroup.normalizer (T : Set G)))
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup T.normalizerMonoidHom.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv,
-    Subgroup.normalizerMonoidHom_ker, card_subgroupOf_eq, inf_eq_left.mpr hCN, hcardC] at h2
+    Subgroup.normalizerMonoidHom_ker, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hCN, hcardC] at h2
   rw [← Subgroup.card_map_of_injective (Subgroup.normalizer (T : Set G)).subtype_injective] at h1
   have hpos : 0 < Nat.card ((CFSG.oddCore (Subgroup.normalizer (T : Set G))).map
       (Subgroup.normalizer (T : Set G)).subtype) := Nat.card_pos
@@ -86,7 +90,7 @@ theorem four_and_quaternion_eight_local_normalizer_quotients (n : ℕ) (hn : 4 �
   intro N C R K Z AutG AutS
   have hT2 : IsPGroup 2 T := S.isPGroup.to_le hTS
   have hZ : (Subgroup.center T).map T.subtype = T ⊓ Subgroup.centralizer (T : Set G) :=
-    center_map_subtype_eq T
+    center_map_subtype_eq_inf_centralizer T
   obtain ⟨r₀, zc, hr₀, hSC, hzc, hz2, hnorm⟩ : ∃ r₀ zc : ℕ,
       Nat.card ((S : Subgroup G) ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) = r₀ ∧
       (S : Subgroup G) ⊓ Subgroup.centralizer (T : Set G) ≤ T ∧

@@ -21,12 +21,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterRowFusion
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
 public import CFSG.Sporadic.Schreier.J4SRank
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
 public import Certificates.Data.Fi22PairSize
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,30 +35,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.YS08 CFSG.Sporadic.Fi23
   CFSG.HardMathSupport.Dickson.I271.TabFi22Cent CFSG.Monster.B.Fischer
 
 local notation "J22" => CFSG.Sporadic.Fi22.J
-
-theorem card_centralizer_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (t : G) :
-    Nat.card ↥(Subgroup.centralizer ({t} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({e t} : Set H)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => ?_)
-  show g ∈ Subgroup.centralizer ({t} : Set G) ↔
-    e.toEquiv g ∈ Subgroup.centralizer ({e t} : Set H)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  show Commute g t ↔ Commute (e.toEquiv g) (e t)
-  rw [commute_iff_eq, commute_iff_eq]
-  have h1 : e.toEquiv g = e g := rfl
-  rw [h1]
-  constructor
-  · intro h
-    rw [← map_mul, ← map_mul, h]
-  · intro h
-    exact e.injective (by rw [map_mul, map_mul, h])
-
-theorem card_centralizer_conj {G : Type*} [Group G] (c t : G) :
-    Nat.card ↥(Subgroup.centralizer ({c * t * c⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({t} : Set G)) := by
-  have h := card_centralizer_congr (MulAut.conj c) t
-  rw [MulAut.conj_apply] at h
-  exact h.symm
 
 section Classes
 
@@ -86,7 +60,7 @@ theorem classify_card {t : J22} (ht : orderOf t = 3) :
     · exact Or.inr (Or.inl ⟨rfl, hf.trans h1⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨rfl, hf.trans h2⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨rfl, hf.trans h3⟩))
-  · rw [← hc, card_centralizer_conj]
+  · rw [← hc, natCard_centralizer_conj]
 
 theorem card_centralizer_xRep_three :
     Nat.card ↥(Subgroup.centralizer ({xRep 3} : Set J22)) = 3 * 6531840 := by

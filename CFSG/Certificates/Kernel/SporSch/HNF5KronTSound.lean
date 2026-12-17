@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.SporSch.HNF5KronT
 public import CFSG.Certificates.Kernel.SporSch.HNF5KronSound
 public import CFSG.Certificates.Kernel.SporSch.HNF5RankSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -142,7 +143,7 @@ theorem krBlkT_sound {MT OP L R : Nat → Nat} {a n : Nat} (h : krBlkT MT OP L R
     omega
   rw [e] at hk
   unfold krEntT at hk
-  simp only [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.band_iff] at hk
+  simp only [CFSG.KC.Pack.strictB_eq, band_true] at hk
   obtain ⟨hcan, hrest⟩ := hk
   have hC : Canon5 (slice5 MT k) := fun i hi => krCanon_sound (CFSG.KC.Pack.allN_spec hcan i hi)
   refine ⟨hC, fun ho hl hr => ?_, fun ho => ?_, fun ho hl => ?_⟩

@@ -52,13 +52,4 @@ theorem center_ne_bot_of_isSL25 {X : Type} [Group X] (h : K.IsSL25 X) : center X
   rw [hbot, Subgroup.mem_bot] at hc
   exact hne (φ.injective (by rw [hc, map_one]))
 
-theorem isTwoAlt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
-    (h : K.IsTwoAlt X n) : K.IsTwoAlt Y n := by
-  obtain ⟨hq, hfin, hc, ⟨f⟩⟩ := h
-  have hcen : (center X).map e.toMonoidHom = center Y := Subgroup.map_center_eq e
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, Finite.of_equiv X e.toEquiv, ?_, ?_⟩
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective]
-    exact hc
-  · exact ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩
-
 end CFSG.GH74.Uniqueness.SU.SU10

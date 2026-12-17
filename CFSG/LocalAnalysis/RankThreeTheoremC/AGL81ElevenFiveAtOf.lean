@@ -125,11 +125,4 @@ theorem AGL81ElevenData.isComponentOf_of_simple {p : ℕ} {P : Sylow p G} {M H Q
   have hne : d1KBar p M H ≠ ⊥ := fun h => hd.pair.not_le_X0 (by rw [h]; exact bot_le)
   exact isComponentOf_d1KBar (exists_component_of_d1KBar_ne_bot hne) hs
 
-theorem isSimpleGroup_of_isAltTwoP_three {K : Type} [Group K] (h : IsAltTwoP 3 K) :
-    IsSimpleGroup K := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin (2 * 3))) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
 end CFSG.LocalAnalysis.RankThreeTheoremC

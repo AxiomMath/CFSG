@@ -142,7 +142,7 @@ theorem E8_fixed_eq {M : Type} [Field M] (σ : M ≃+* M) :
     exact Units.ext rfl
   refine ⟨rootDiagUnit Tag.E8 a', ?_, ?_⟩
   · exact CFSG.RankThree.PartOne.KE.rootDiagUnit_E8_mem_adjointGroup a'
-  · rw [baseChangeGL_rootDiagUnit, ha']
+  · rw [F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha']
 
 theorem descent_E8 (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K) (hbij : Function.Bijective Fr)
     {y : ModGL Tag.E8 L} (hy : y ∈ adjointGroup Tag.E8 L) (hfix : Frob Fr y = y) :

@@ -26,7 +26,7 @@ theorem isLocallyBalancedAbs_two_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) {K : Type}
   have : Finite (ReeTag.G2.reeGamma K a) := inferInstance
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.G2.reeGamma K a →* MulAut (ReeTag.G2.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.center_reeGamma_G2_eq_bot hK)
   have hcyc : IsCyclic (MulAut (ReeTag.G2.reeGamma K a) ⧸ innerAut (ReeTag.G2.reeGamma K a)) :=
     isCyclic_outer_of_gen _
@@ -37,16 +37,16 @@ theorem isLocallyBalancedAbs_two_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) {K : Type}
     refine (CFSG.LieType.SeitzGeneration.false_of_inner_plane_of_no_plane hinj
       (fun F hF hFc => ?_) hE hEc hEin).elim
     have : IsElementaryAbelian p ↥F :=
-      CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hF
+      IsElemAbelian.isElementaryAbelian hF
     exact CFSG.LieType.SeitzGeneration.no_plane_reeGamma_G2 ha hK hp hp3
       (E := F.map (ReeTag.G2.reeGamma K a).subtype) (Subgroup.map_subtype_le F)
       (IsElementaryAbelian.map _)
       (by rw [Subgroup.card_map_of_injective (ReeTag.G2.reeGamma K a).subtype_injective, hFc])
   · intro D hD hDc hDin
-    have hDe := CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hD
+    have hDe := IsElemAbelian.isElementaryAbelian hD
     obtain ⟨g, hg1, hgD⟩ := CFSG.RankThree.PartOne.SEITZ2.exists_conj_mem_of_plane_of_cyclic_outer
       hp hcyc D hDc
-    obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+    obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     have hxp : x ^ p = 1 := hD.2 x hxD
     have hxord : orderOf x = p := orderOf_eq_prime hxp hx1

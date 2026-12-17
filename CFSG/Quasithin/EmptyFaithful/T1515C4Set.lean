@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Grp
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Gl
 public import CFSG.Quasithin.EmptyFaithful.T1515A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -171,7 +174,7 @@ theorem caseI [Finite G] : (M ⊓ Subgroup.centralizer (d.Z₁ : Set G)) ⊔ T =
 
 theorem hMN_N : M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
   intro x hx
-  exact le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
+  exact le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
 
 theorem mem_S_iff [Finite G] {x : G} (hx : x ∈ T) :
     x ∈ T ⊓ Subgroup.centralizer (d.Z₁ : Set G) ↔
@@ -260,7 +263,7 @@ theorem s_normal [Finite G] : T ≤ Subgroup.normalizer
       exact mem_autOn_of_mem (d.hTN hx) hx
     have hyT' : conjAct V ⟨y, d.hTN hy.1⟩ ∈ Subgroup.zpowers d.τ :=
       (FourGen.zpowers_s_le d.τ) hyT
-    rw [zpowers_comm hxT hyT', mul_assoc, mul_inv_cancel, mul_one]
+    rw [comm_of_zpowers hxT hyT', mul_assoc, mul_inv_cancel, mul_one]
     exact hyT
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
@@ -325,7 +328,7 @@ theorem swap_small [Finite G] {x : G} (hx : x ∈ T)
     obtain ⟨w, hw, rfl⟩ := hy
     refine ⟨a w, FourGen.swap_mem d.ctx d.gen haT hna hw, ?_⟩
     show ((a w : V) : G) = (MulAut.conj x).toMonoidHom (w : G)
-    rw [ha, conj_coe_apply]
+    rw [ha, H13.M22F.conjAct_apply_m22f]
     rfl
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   unfold conjByElt
@@ -338,7 +341,7 @@ theorem conj_mem_map [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgroup V
   obtain ⟨w, hw, rfl⟩ := hv
   refine ⟨conjAct V ⟨x, hxN⟩ w, hW _ (mem_autOn_of_mem hxN hx) w hw, ?_⟩
   show ((conjAct V ⟨x, hxN⟩ w : V) : G) = x * (w : G) * x⁻¹
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
 
 theorem le_normalizer_map [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgroup V}
     (hW : ∀ a ∈ autOn X V, ∀ w ∈ W, a w ∈ W) :
@@ -361,7 +364,7 @@ theorem commutator_map_eq_bot [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : S
   have h1 : conjAct V ⟨x, hxN⟩ w = w := hX _ (mem_autOn_of_mem hxN hx) w hw
   have h2 : x * (w : G) * x⁻¹ = w := by
     have := congrArg (fun z : V => (z : G)) h1
-    simpa [conj_coe_apply] using this
+    simpa [H13.M22F.conjAct_apply_m22f] using this
   rw [Subgroup.mem_bot, commutatorElement_def]
   show (w : G) * x * (w : G)⁻¹ * x⁻¹ = 1
   have h3 : (w : G) * x = x * w := by
@@ -390,11 +393,11 @@ theorem commutator_map_eq [Finite G] {X : Subgroup G} (hXM : X ≤ M) {W : Subgr
     obtain ⟨w, hw, rfl⟩ := hv
     obtain ⟨w', hw', hww'⟩ := exists_comm_rep hcW hfix w hw
     have hcX : c ∈ autOn X V := by rw [hX]; exact Subgroup.mem_zpowers c
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hw'W : (w' : G) ∈ W.map V.subtype := ⟨w', hw', rfl⟩
     have hcomm : ⁅x, (w' : G)⁆ = (V.subtype w : G) := by
       have h1 : ((c w' : V) : G) = x * (w' : G) * x⁻¹ := by
-        rw [← hxc, conj_coe_apply]
+        rw [← hxc, H13.M22F.conjAct_apply_m22f]
       have h2 : (V.subtype w : G) = (c w' : G) * (w' : G)⁻¹ := by
         have := congrArg (fun z : V => (z : G)) hww'
         simpa using this.symm
@@ -458,7 +461,7 @@ theorem autOn_Y [Finite G] :
     have hcX : d.g ∈ autOn X' V := by
       rw [d.autOn_X]
       exact FourGen.g_mem_Cbar d.ctx d.gen
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hn : orderOf x ≠ 0 := (orderOf_pos x).ne'
     obtain ⟨e, m, hm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 3 (by norm_num)
     have hm0 : m ≠ 0 := by
@@ -590,7 +593,7 @@ theorem omegaOneCenter_eq_inf {V T : Subgroup G} (hVT : V ≤ T) (hVe : IsElemAb
   apply le_antisymm
   · refine le_inf hZV ?_
     intro z hz
-    exact (quasithinOmegaOneCenter_le_center T hz).2
+    exact (SzF53B2.B2Base.zb_le_S T hz).2
   · intro v hv
     refine Subgroup.subset_closure ⟨⟨hVT hv.1, hv.2⟩, hVe.2 v hv.1⟩
 
@@ -711,3 +714,36 @@ theorem setting_of [Finite G] {Mc : Subgroup G} (h4 : Ce15Four T Mc M) (hVeq : V
 end Four4Data
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16t3_card_mulAut_dvd_two {S : Type} [Group S] [Finite S]
+    (hz : Subgroup.center S = ⊥) (h : Nat.card (MulAut S) ≤ 2 * Nat.card S) :
+    Nat.card (MulAut S) ∣ 2 * Nat.card S := by
+  have hinj := conj_inj_of_center_bot hz
+  have hdvd : Nat.card S ∣ Nat.card (MulAut S) := by
+    have h1 : Nat.card S = Nat.card (MonoidHom.range (MulAut.conj : S →* MulAut S)) :=
+      Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
+    rw [h1]
+    exact Subgroup.card_subgroup_dvd_card _
+  obtain ⟨d, hd⟩ := hdvd
+  have hSpos : 0 < Nat.card S := Nat.card_pos
+  have hd2 : d ≤ 2 := by
+    have h' : Nat.card S * d ≤ Nat.card S * 2 := by
+      calc Nat.card S * d = Nat.card (MulAut S) := hd.symm
+        _ ≤ 2 * Nat.card S := h
+        _ = Nat.card S * 2 := Nat.mul_comm _ _
+    exact Nat.le_of_mul_le_mul_left h' hSpos
+  have hd0 : d ≠ 0 := by
+    rintro rfl
+    rw [mul_zero] at hd
+    have hpos : 0 < Nat.card (MulAut S) := Nat.card_pos
+    omega
+  rw [hd]
+  rcases (by omega : d = 1 ∨ d = 2) with rfl | rfl
+  · exact ⟨2, by ring⟩
+  · exact ⟨1, by ring⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

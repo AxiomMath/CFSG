@@ -20,12 +20,6 @@ namespace S125Gen
 @[expose] noncomputable def pL (d e : ℕ) (hde : d + e = 5) : Subgroup SL5 :=
   (parJL (ZMod 2) (Fin d) (Fin e)).map (reindexSL (ZMod 2) hde).toMonoidHom
 
-theorem reindex_apply5 {d e : ℕ} (hde : d + e = 5)
-    (g : Matrix.SpecialLinearGroup (Fin d ⊕ Fin e) (ZMod 2)) (a b : Fin 5) :
-    (reindexSL (ZMod 2) hde g).val a b =
-      g.val ((sumEquiv hde).symm a) ((sumEquiv hde).symm b) := by
-  rw [reindexSL_val, Matrix.reindex_apply, Matrix.submatrix_apply]
-
 theorem symm_val_apply {d e : ℕ} (hde : d + e = 5) (g : SL5) (a b : Fin d ⊕ Fin e) :
     ((reindexSL (ZMod 2) hde).symm g).val a b = g.val (sumEquiv hde a) (sumEquiv hde b) := by
   have h := reindex_apply5 hde ((reindexSL (ZMod 2) hde).symm g) (sumEquiv hde a)

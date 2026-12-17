@@ -11,6 +11,8 @@ import CFSG.RankThree.GF2n.Tim78Layers
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartTwo.Sec5.Hyp
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -21,12 +23,6 @@ open Matrix
 open scoped commutatorElement MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_sq_eq_one_char_two {F : Type} [Field F] [CharP F 2] {a : F} (h : a ^ 2 = 1) :
-    a = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have : (a - 1) ^ 2 = 0 := by linear_combination h - (a - 1) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero)|>.mp this)
 
 section MulVec
 
@@ -85,8 +81,8 @@ theorem T0_relIndex_le (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     exact Nat.one_le_two_pow
   have hnorm : ¬ M ≤ Subgroup.normalizer (T₀ : Set G) := fun hMn =>
     hT₀B (H.eq_B_of_normal_comm hBT₀ inf_le_left hMn fun a ha b hb =>
-      comm_of_isElemAbelian hT₀e ha hb)
-  obtain ⟨h, hhM, hh⟩ := IsConcreteLE.not_le_iff_exists.mp hnorm
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT₀e ha hb)
+  obtain ⟨h, hhM, hh⟩ := not_le_iff_exists_mem_notMem.mp hnorm
   set E := conjSubgroup h T₀ with hE
   have hhT : h ∈ Subgroup.normalizer (T : Set G) := H.M_le_normalizer_T hhM
   have hET : E ≤ T := by
@@ -96,16 +92,16 @@ theorem T0_relIndex_le (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     have := (Subgroup.mem_normalizer_iff.mp hhT _).mp h1
     rwa [show h * (h⁻¹ * x * h) * h⁻¹ = x by group] at this
   have hEe : Assembly.IsElemAbelian 2 E := isElemAbelian_conjSubgroup hT₀e h
-  have hEcard : Nat.card E = Nat.card T₀ := card_conjSubgroup h T₀
-  have hEne : E ≠ T₀ := fun e => hh (conjSubgroup_eq_self_iff.mp e)
+  have hEcard : Nat.card E = Nat.card T₀ := Stroth80.natCard_conjSubgroup h T₀
+  have hEne : E ≠ T₀ := fun e => hh (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e)
   have hK₁M : K₁ ≤ M := H.torusLift_le_M h48 hP hTK hTgK D hK₁
   have hKX : T ⊔ conjSubgroup g T ≤ Subgroup.normalizer (K : Set G) :=
     H.X_le_normalizer_kernel h48
   have hTN : T ≤ Subgroup.normalizer (T₀ : Set G) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer ht) (hKX (Subgroup.mem_sup_left ht))
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hKX (Subgroup.mem_sup_left ht))
   have hK₁T : K₁ ≤ Subgroup.normalizer (T : Set G) := fun k hk => H.M_le_normalizer_T (hK₁M hk)
   have hK₁T₀ : K₁ ≤ Subgroup.normalizer (T₀ : Set G) := fun k hk =>
-    mem_normalizer_inf (hK₁T hk) (hKX (hK₁.le_X hk))
+    ABGLocalTools.mem_normalizer_inf (hK₁T hk) (hKX (hK₁.le_X hk))
   have hK₁card : Nat.card K₁ = 2 ^ f - 1 := by rw [hK₁.card, GaloisField.card 2 f hf]
   have hK₁c : ∀ a ∈ K₁, ∀ b ∈ K₁, a * b = b * a := by
     have := hK₁.cyclic
@@ -139,7 +135,7 @@ theorem T0_relIndex_le (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
       by_contra hs0
       have h2 : ((a : GaloisField 2 f) ^ 2 - 1) * s = 0 := by linear_combination -h1
       rcases mul_eq_zero.mp h2 with h3 | h3
-      · exact ha1 (eq_one_of_sq_eq_one_char_two (sub_eq_zero.mp h3))
+      · exact ha1 (eq_one_of_sq_eq_one (sub_eq_zero.mp h3))
       · exact hs0 h3
     have hε1 : D.ε tx = 1 := by rw [hs, hs0, utriElt_zero]
     exact ⟨ht, (D.ker_iff tx).mp hε1⟩
@@ -325,7 +321,7 @@ theorem false_of_T0_eq_B (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     (H.isPGroup_Q.to_le H.T_le_Q) H.B_le_T H.elemAb hq
     (fun k hk => H.M_le_normalizer_T (hK₁M hk)) (fun k hk => H.M_le_normalizer_B (hK₁M hk))
     hfaith ψ hψker hψsurj hψH
-  obtain ⟨x₀, hx₀T, hx₀B⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne H.B_le_T H.B_ne_T)
+  obtain ⟨x₀, hx₀T, hx₀B⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne H.B_le_T H.B_ne_T)
   have h1 : x₀ ∈ T ⊓ Subgroup.centralizer (T : Set G) :=
     ⟨hx₀T, Subgroup.mem_centralizer_iff.mpr fun h hh => hTab h hh x₀ hx₀T⟩
   rw [H.inf_centralizer_eq_B H.B_le_T H.T_le_Q H.M_le_normalizer_T] at h1
@@ -374,7 +370,7 @@ theorem l2_numerics (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     have h4 : m = 2 ^ f := by nlinarith
     have hmne : m ≠ 1 := by omega
     have hlt := hm1 hmne
-    obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine H.false_of_regular hx₀.1 hx₀B (CFSG.Open.IsElemAbelian.mul_self_eq_one hT₀e hx₀)
       (hE1.2 ?_)
     rw [← hmul, h3, h4]

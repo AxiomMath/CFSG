@@ -49,7 +49,7 @@ theorem eq_top_of_elem_mem {S : Subgroup G52}
     exact hc hij c
   rw [eq_top_iff]
   intro g _
-  obtain ⟨s, rfl⟩ := bijective_toGL_G52.2 g
+  obtain ⟨s, rfl⟩ := Literature.GL52.bijective_toGL.2 g
   have : s ∈ S.comap
       (Matrix.SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 5) (ZMod 2) →* G52) :=
     h1 ▸ Subgroup.mem_top s

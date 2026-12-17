@@ -10,6 +10,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEndSmall
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShape
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,7 +50,7 @@ private theorem Ky_le_normalizer_Oz (hK32 : CFSG.LocalAnalysis.UniquenessCase.UC
     (hSp : CFSG.CGT.PushingUpLit.CGT6.SporadicThreeCenterSmallPrimes) :
     t.Ky ≤ Subgroup.normalizer (t.Oz : Set G) :=
   (t.Ky_le_Xz hK32 hGA hSp).trans
-    (CFSG.ABGLocalTools.le_normalizer_map_subtype t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
+    (le_normalizer_map_subtype' t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
 
 private theorem centralizer_conj_le_M (hZ : Subgroup.centralizer (t.Z : Set G) ≤ c.S.M)
     {b : G} (hb : b ∈ c.S.M) :
@@ -229,14 +231,6 @@ private theorem mem_sup_inf_of_fixed (hZ : Subgroup.centralizer (t.Z : Set G) �
     (le_sup_right : W ≤ (U ⊓ c.S.M) ⊔ W) (W.inv_mem hnW)
   exact Subgroup.mul_mem ((U ⊓ c.S.M) ⊔ W) h1 h2
 
-
-omit [Finite G] in
-private theorem inv_mul_conj_mem_of_mul_conj_mem {W : Subgroup G} {u x : G}
-    (hu : u ∈ Subgroup.normalizer (W : Set G)) (h : x * u * x⁻¹ * u⁻¹ ∈ W) :
-    u⁻¹ * (x * u * x⁻¹) ∈ W := by
-  have heq : u⁻¹ * (x * u * x⁻¹) = u⁻¹ * (x * u * x⁻¹ * u⁻¹) * u := by group
-  rw [heq]
-  simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hu) _).mp h
 
 theorem le_inf_sup_of_commutator_not_le
     (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
@@ -591,7 +585,7 @@ theorem le_inf_sup_of_commutator_not_le
         (u : G)⁻¹ ∈ W := Subgroup.mem_subgroupOf.mp hWmem
     have hq0 : (u : G)⁻¹ * ((b : G) * z * (b : G)⁻¹ * (u : G) *
         ((b : G) * z * (b : G)⁻¹)⁻¹) ∈ W :=
-      inv_mul_conj_mem_of_mul_conj_mem (hWU huU) (by simpa only [mul_assoc] using hGmem)
+      inv_mul_conj_mem_of_conj_mul_mem (hWU huU) (by simpa only [mul_assoc] using hGmem)
     have hq : ∀ x ∈ t.Z, (u : G)⁻¹ * ((b : G) * x * (b : G)⁻¹) * (u : G) *
         ((b : G) * x * (b : G)⁻¹)⁻¹ ∈ W :=
       t.forall_fixed_of_fixed hWK hWU hbKy hzZ hz1 huU (by simpa only [mul_assoc] using hq0)
@@ -656,7 +650,7 @@ theorem exists_vStar (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
       top_le_iff.mp (htop ▸ hSleX.trans t.Xz_le_centralizer)
     have hy : t.y ∈ Subgroup.center G :=
       Subgroup.centralizer_eq_top_iff_subset.mp hcent (Set.mem_singleton t.y)
-    rw [CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot c.standing.nonab,
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative c.standing.nonab,
       Subgroup.mem_bot] at hy
     simpa [hy] using t.orderOf_y
   have hcommU : ⁅U, U⁆ ≤ W := by
@@ -835,7 +829,7 @@ theorem exists_vStar (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
       ((1 : G) * x * (1 : G)⁻¹)⁻¹ ∈ W := by
     intro x hx
     simpa only [one_mul, mul_one, inv_one, mul_assoc] using
-      inv_mul_conj_mem_of_mul_conj_mem (hWU hu) (hcommZ x hx)
+      inv_mul_conj_mem_of_conj_mul_mem (hWU hu) (hcommZ x hx)
   have hW3 : ¬ 3 ∣ Nat.card W :=
     fun h => t.three_not_dvd_Oz (h.trans (Subgroup.card_dvd_of_le (hWle.trans hUle)))
   have hsup := t.mem_sup_inf_of_fixed hZ hW3 hWle hWU hWK (b := 1) t.Ky.one_mem hu hq

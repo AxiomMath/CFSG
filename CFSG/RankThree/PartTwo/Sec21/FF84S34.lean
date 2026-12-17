@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84A8
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimTheta
 public import CFSG.RankThree.PartTwo.Sec21.Hering2125CharTwo
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,23 +17,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 Equiv Equiv.Perm
 open CFSG.LocalAnalysis.GLTheoremA.CatB (A8 a8P0 a8c a8d a8c8 a8d8 a8c8_mem_P0 a8d8_mem_P0 a8c8_val)
 
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B : Subgroup G}
-
-omit [Finite G] in
-theorem zpow_eq_one_of_two_pow (hb : orderOf b = 3) {k : ℤ} {n : ℕ}
-    (h : (b ^ k) ^ (2 ^ n) = 1) : b ^ k = 1 := by
-  rw [← zpow_natCast, ← zpow_mul] at h
-  have h1 : (3 : ℤ) ∣ k * 2 ^ n := by
-    have := orderOf_dvd_iff_zpow_eq_one.2 h
-    rw [hb] at this
-    exact_mod_cast this
-  have h3 : (3 : ℤ) ∣ k := by
-    have hp : Prime (3 : ℤ) := Int.prime_three
-    rcases hp.dvd_or_dvd h1 with h | h
-    · exact h
-    · exfalso
-      have := hp.dvd_of_dvd_pow h
-      omega
-  exact orderOf_dvd_iff_zpow_eq_one.1 (by rw [hb]; exact_mod_cast h3)
 
 omit [Finite G] in
 theorem eq_one_or_eq_of_two_pow (hb : orderOf b = 3) {σ w : G} (hσ : σ * b = b * σ)
@@ -219,10 +204,6 @@ theorem exists_thetaData (hs : FF84Sec3 b L B b₁ b₂) (hZ : Subgroup.center L
     rw [← hcl, h1, h2]
     exact a1.trans a2.symm
 
-omit [Finite G] in
-theorem zpow_cube' {w : G} (hw : w ^ 3 = 1) (k : ℤ) : (w ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast (w ^ k) 3, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
-
 theorem zpowers_inf_eq_bot (hs : FF84Sec3 b L B b₁ b₂) (hZ : Subgroup.center L = ⊥) :
     Subgroup.zpowers b ⊓ L = ⊥ := by
   rw [eq_bot_iff]
@@ -353,7 +334,7 @@ theorem caseB (hs : FF84Sec3 b L B b₁ b₂) (hO : Opp 3 (Cen b) = ⊥) (hZ : S
       show (c' : G) ^ 3 * (c' : G) ^ 3 = _
       group
     rw [h1, ← hk]
-    exact zpow_cube' hb3 k
+    exact zpow_cube hb3 k
   have hσ1 : σ ≠ 1 := by
     intro h
     have h1 : σ' = 1 := Subtype.ext h

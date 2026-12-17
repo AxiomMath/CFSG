@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieAbs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -43,69 +45,7 @@ theorem exists_central_of_normalized [Finite G] {R Z : Subgroup G} (hR : IsPGrou
 theorem le_of_pgroup_of_normalizer [Finite G] {T J X : Subgroup G} (hSyl : IsSylowTwoOf T J)
     (hTn : J ≤ Subgroup.normalizer (T : Set G)) (hXJ : X ≤ J) (hX : IsPGroup 2 X) : X ≤ T := by
   obtain ⟨x, hx, hXx⟩ := F7.isSylowTwoOf_exists_conj_le hSyl hXJ hX
-  rwa [conjSub_eq_of_mem_normalizer (hTn hx)] at hXx
-
-theorem card_le_card_inf_centralizer_sq [Finite G] {V : Subgroup G} {f : G}
-    (hV : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hV2 : ∀ x ∈ V, x * x = 1) (hf2 : f * f = 1)
-    (hf : ∀ v ∈ V, f * v * f⁻¹ ∈ V) :
-    Nat.card V ≤ Nat.card ↥(V ⊓ Subgroup.centralizer ({f} : Set G)) ^ 2 := by
-  classical
-  set C : Subgroup G := V ⊓ Subgroup.centralizer ({f} : Set G) with hC
-  have hfinv : f⁻¹ = f := inv_eq_of_mul_eq_one_right hf2
-  let φ : ↥V →* ↥V :=
-    { toFun := fun v => ⟨f * v * f⁻¹ * v, V.mul_mem (hf v v.2) v.2⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := by
-        intro v w
-        apply Subtype.ext
-        show f * ((v : G) * w) * f⁻¹ * ((v : G) * w) =
-          (f * v * f⁻¹ * v) * (f * w * f⁻¹ * w)
-        have hc : (v : G) * (f * w * f⁻¹) = (f * w * f⁻¹) * v := hV _ v.2 _ (hf w w.2)
-        calc f * ((v : G) * w) * f⁻¹ * ((v : G) * w)
-            = (f * v * f⁻¹) * (f * w * f⁻¹) * v * w := by group
-          _ = (f * v * f⁻¹) * ((f * w * f⁻¹) * v) * w := by group
-          _ = (f * v * f⁻¹) * (v * (f * w * f⁻¹)) * w := by rw [hc]
-          _ = (f * v * f⁻¹ * v) * (f * w * f⁻¹ * w) := by group }
-  have hφ : ∀ v : ↥V, ((φ v : ↥V) : G) = f * v * f⁻¹ * v := fun v => rfl
-  have h1 : Nat.card φ.ker * Nat.card φ.range = Nat.card V := by
-    rw [← Subgroup.index_ker φ]
-    exact Subgroup.card_mul_index _
-  have hkerC : ∀ v : ↥φ.ker, ((v : ↥V) : G) ∈ C := by
-    intro v
-    refine ⟨v.1.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have h := congrArg Subtype.val (MonoidHom.mem_ker.mp v.2)
-    rw [hφ] at h
-    have hv2 : ((v : ↥V) : G) * ((v : ↥V) : G) = 1 := hV2 _ v.1.2
-    have hvinv : ((v : ↥V) : G)⁻¹ = ((v : ↥V) : G) := inv_eq_of_mul_eq_one_right hv2
-    have h' : f * ((v : ↥V) : G) * f⁻¹ = ((v : ↥V) : G) := by
-      have := mul_eq_one_iff_eq_inv.mp h
-      rw [this, hvinv]
-    exact (mul_inv_eq_iff_eq_mul.mp h').symm
-  have hrangeC : ∀ y : ↥φ.range, ((y : ↥V) : G) ∈ C := by
-    rintro ⟨_, v, rfl⟩
-    refine ⟨(φ v).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [hφ]
-    have hc : (v : G) * (f * v * f⁻¹) = (f * v * f⁻¹) * v := hV _ v.2 _ (hf v v.2)
-    rw [hfinv] at hc ⊢
-    have hc' : f * v * f * v = v * f * v * f := by
-      calc f * (v : G) * f * v = (f * v * f) * v := by group
-        _ = v * (f * v * f) := hc.symm
-        _ = v * f * v * f := by group
-    calc f * (v : G) * f * v * f = (v * f * v * f) * f := by rw [hc']
-      _ = (v : G) * f * v * (f * f) := by group
-      _ = (f * f) * v * f * v := by rw [hf2, mul_one, one_mul]
-      _ = f * (f * v * f * v) := by group
-  have hker : Nat.card φ.ker ≤ Nat.card C :=
-    Nat.card_le_card_of_injective (fun v => (⟨((v : ↥V) : G), hkerC v⟩ : ↥C)) (fun a b hab =>
-      Subtype.ext (Subtype.ext (congrArg (fun x : ↥C => (x : G)) hab)))
-  have hrange : Nat.card φ.range ≤ Nat.card C :=
-    Nat.card_le_card_of_injective (fun y => (⟨((y : ↥V) : G), hrangeC y⟩ : ↥C)) (fun a b hab =>
-      Subtype.ext (Subtype.ext (congrArg (fun x : ↥C => (x : G)) hab)))
-  calc Nat.card V = Nat.card φ.ker * Nat.card φ.range := h1.symm
-    _ ≤ Nat.card C * Nat.card C := Nat.mul_le_mul hker hrange
-    _ = Nat.card C ^ 2 := (sq _).symm
+  rwa [conjSub_eq_self152 (hTn hx)] at hXx
 
 theorem commute_of_isCyclic {B : Subgroup G} [IsCyclic B] {x y : G} (hx : x ∈ B) (hy : y ∈ B) :
     x * y = y * x := by
@@ -282,17 +222,17 @@ theorem OutSkel.le_of_pgroup {X : Subgroup H} (hX : X ≤ Subgroup.normalizer (T
 theorem OutSkel.isSylow_top [I.Normal] {T : Subgroup H}
     (hT : IsSylowTwoOf T (Subgroup.normalizer (T0 : Set H))) (hT0 : T0 ≤ T) :
     IsSylowTwoOf T ⊤ := by
-  obtain ⟨S₁, hS₁, hTS⟩ := A4.exists_isSylowTwoOf_ge (H := ⊤) (le_top : T ≤ ⊤) hT.2.1
+  obtain ⟨S₁, hS₁, hTS⟩ := Loc442Q.exists_sylowTwo_ge (H := ⊤) (le_top : T ≤ ⊤) hT.2.1
   have hS₁p : IsPGroup 2 S₁ := hS₁.2.1
   have hinf : S₁ ⊓ I = T0 :=
-    eq_of_isSylowTwoOf_of_isPGroup S.sylow (le_inf (hT0.trans hTS) S.T0_le_I) inf_le_right
+    BenC.eq_of_isSylowTwoOf S.sylow (le_inf (hT0.trans hTS) S.T0_le_I) inf_le_right
       (hS₁p.to_inf_left)
   have hS₁N : S₁ ≤ Subgroup.normalizer (T0 : Set H) := by
     intro s hs
-    apply mem_normalizer_of_conjSub_eq
-    rw [← hinf, conjSub_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hs),
+    apply mem_normalizer_of_conjSub_eq152
+    rw [← hinf, conjSub_inf, conjSub_eq_self152 (Subgroup.le_normalizer hs),
       conjSub_eq_of_normal_subgroup (Inn := I)]
-  have : S₁ = T := eq_of_isSylowTwoOf_of_isPGroup hT hTS hS₁N hS₁p
+  have : S₁ = T := BenC.eq_of_isSylowTwoOf hT hTS hS₁N hS₁p
   rw [← this]
   exact hS₁
 
@@ -371,7 +311,7 @@ theorem OutSkel.pCore_le [I.Normal] {Z : Subgroup H} (hZ : Z = centerOf T0)
   have hZn : ∀ r ∈ R, ∀ z ∈ Z, r * z * r⁻¹ ∈ Z := by
     intro r hr z hz
     have h1 : conjSub r Z = Z := by
-      rw [hZ, ← centerOf_conjSub, conjSub_eq_of_mem_normalizer (hRN hr)]
+      rw [hZ, ← centerOf_conjSub, conjSub_eq_self152 (hRN hr)]
     rw [← h1]
     exact mul_mem_conjSub hz
   intro r hr

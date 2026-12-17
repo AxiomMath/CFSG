@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDWreathC
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts33
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -114,7 +115,7 @@ theorem wrBase_le_of_normal (N : Subgroup SymFiveWrTwo) (hN : N.Normal) (hN1 : N
     · rw [hq']
       exact hq5 σ hσ
     · have e : q' = zs * q := by
-        rcases zmod2_cases q' with rfl | rfl <;> rcases zmod2_cases q with rfl | rfl <;>
+        rcases zmodTwo_cases q' with rfl | rfl <;> rcases zmodTwo_cases q with rfl | rfl <;>
           first | exact absurd rfl hq' | decide
       rw [e, ← wrT_conj]
       exact hN.conj_mem _ (hq5 σ hσ) wrT

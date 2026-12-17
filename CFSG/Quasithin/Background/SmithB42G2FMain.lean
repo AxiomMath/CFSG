@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42G2FOff
 public import CFSG.Quasithin.Background.SmithB42G2Prop
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.SmithB42G2FNat
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -95,15 +96,6 @@ section Module
 variable {K : Type} [Field K] [Fintype K] [CharP K 2]
 variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
 
-omit [Fintype K] in
-theorem tL_one_ne_one : (CFSG.Quasithin.Vol2.Ch11.G2Q8.tL (1 : K)) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun g => g2Act g (q6 0 0 1 0 0 0)) h
-  simp only [CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Act_tL, map_one, AddMonoid.End.coe_one, id_eq,
-    mul_one, mul_zero, add_zero, zero_add] at h1
-  have := (q6_inj h1).1
-  exact one_ne_zero this
-
 theorem exists_natural_of_offender {f : ℕ} (hK : Fintype.card K = 2 ^ f) (hf : 2 ≤ f)
     (π : ↥(cayleyGroup K) →* (M ≃ₗ[ZMod 2] M)) (hπ : Function.Injective π) (hnt : Nontrivial M)
     (hirr : ∀ U : Submodule (ZMod 2) M, (∀ g, ∀ u ∈ U, π g u ∈ U) → U = ⊥ ∨ U = ⊤)
@@ -114,7 +106,7 @@ theorem exists_natural_of_offender {f : ℕ} (hK : Fintype.card K = 2 ^ f) (hf :
   let ρ : Representation (ZMod 2) ↥(cayleyGroup K) M :=
     (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := ZMod 2) (M := M)).comp π
   have : Fact ρ.IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mpr ⟨hnt, hirr⟩⟩
+    ⟨(Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨hnt, hirr⟩⟩
   have hρnt : ∃ g, ρ g ≠ 1 := by
     refine ⟨CFSG.Quasithin.Vol2.Ch11.G2Q8.tL (1 : K), fun h => tL_one_ne_one (hπ ?_)⟩
     rw [map_one]
@@ -147,7 +139,7 @@ theorem gm04G2EvenFFNatural_holds : GM04G2EvenFFNatural := by
   have hπinj : Function.Injective πM := fun g g' h => by
     have h1 := ψ.injective h
     exact θL.symm.injective (Subtype.ext h1)
-  have hirrW := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hirr
+  have hirrW := B42Ln.irr_of_isIrrSec hirr
   have hirrM : ∀ U : Submodule (ZMod 2) M, (∀ g, ∀ u ∈ U, πM g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine B42L2.irr_map θ hirrW U fun x hx u hu => ?_
@@ -155,7 +147,7 @@ theorem gm04G2EvenFFNatural_holds : GM04G2EvenFFNatural := by
     have h1 := hU (θL ⟨l, hl⟩) u hu
     rwa [hπM, MulEquiv.symm_apply_apply] at h1
   have hntM : Nontrivial M := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)

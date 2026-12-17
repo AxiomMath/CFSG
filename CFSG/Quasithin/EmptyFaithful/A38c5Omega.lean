@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.A38c5Model
 public import CFSG.Quasithin.EmptyFaithful.A38c5Hom
 public import CFSG.Quasithin.Background.B3Two
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -41,29 +43,6 @@ theorem isStrongFFStarOffender_map_congrHom_iff (e : V ≃* W) {X A : Subgroup (
 end Offender
 
 section Omega
-
-private theorem exists_conj_of_isSylowTwoOf_top {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
-private theorem isSylowTwoOf_top_of_sylow {X : Type} [Group X] [Finite X] (T : Sylow 2 X) :
-    IsSylowTwoOf (T : Subgroup X) ⊤ := by
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  show ¬ 2 ∣ (T : Subgroup X).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact T.not_dvd_index
 
 theorem eq_alternatingGroup_of_perfect_normal {K : Subgroup (Equiv.Perm (Fin 8))} (hn : K.Normal)
     (hperf : ⁅K, K⁆ = K) (hbot : K ≠ ⊥) : K = alternatingGroup (Fin 8) := by
@@ -108,14 +87,14 @@ theorem strong_offender_data (hFM : FiniteFactS8)
     rw [this, Subgroup.map_id]
   obtain ⟨-, ⟨T, hTm, -, -, hTs⟩, -⟩ := B3.B3_2_6
   have hTD : B3.Dsub 8 ≤ (T : Subgroup (B3.Gp 8)) := hTm 4 (by norm_num)
-  have hTsyl : IsSylowTwoOf (T : Subgroup (B3.Gp 8)) ⊤ := isSylowTwoOf_top_of_sylow T
+  have hTsyl : IsSylowTwoOf (T : Subgroup (B3.Gp 8)) ⊤ := H13.L32A.C.SkPf.isSylowTwoOf_sylow T
   have hS₀le : S₀ ≤ ψ₀.range := hψ₀range ▸ hS.1
   have hT₀ : IsSylowTwoOf (S₀.comap ψ₀) ⊤ := by
     have h1 : IsSylowTwoOf ((S₀.comap ψ₀).map ψ₀) ((⊤ : Subgroup (B3.Gp 8)).map ψ₀) := by
       rw [Subgroup.map_comap_eq_self hS₀le, ← MonoidHom.range_eq_map, hψ₀range]
       exact hS
     exact (isSylowTwoOf_map_iff ψ₀ hψ₀inj _ _).1 h1
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hTsyl hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hTsyl hT₀
   set cj : B3.Gp 8 →* B3.Gp 8 := (MulAut.conj g).toMonoidHom with hcj
   have hcjinj : Function.Injective cj := (MulAut.conj g).injective
   set ψ : B3.Gp 8 →* MulAut W := ψ₀.comp cj with hψ
@@ -187,7 +166,7 @@ theorem strong_offender_data (hFM : FiniteFactS8)
     have hK₈le : K₀.comap ψ ≤ alternatingGroup (Fin 8) := hK₈.1.1
     have hTN : (T : Subgroup (B3.Gp 8)) ≤ Subgroup.normalizer ((K₀.comap ψ : Subgroup (B3.Gp 8)) :
         Set (B3.Gp 8)) := by
-      refine (map_le_normalizer_map_iff ψ hψinj _ _).1 ?_
+      refine (SimsD1.TransGrp.le_normalizer_map_iff ψ hψinj _ _).1 ?_
       rw [hK₀e, hSψ]
       exact hSK
     have hfm := hFM T hTsyl hTD (K₀.comap ψ) hK₈le hK₈ hTN

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDatum
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.SuSplitRootGen CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial
-
-private lemma pow_pi_zmod {m p : ℕ} (t : Multiplicative (Fin m → ZMod p)) : t ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp [nsmul_eq_mul]
 
 theorem exists_hypFrame_of_uniMinus
     (hRig : GGLabelRigidInput)
@@ -119,7 +114,7 @@ theorem exists_hypFrame_of_uniMinus
       rw [Subgroup.mem_centralizer_iff]
       exact hc_comm
     have hτp : (τ t) ^ p = 1 := by
-      have h := congrArg τ (pow_pi_zmod t)
+      have h := congrArg τ (multiplicative_pow_eq_one t)
       simpa using h
     have hcGp : (φ₀ (τ t) : G) ^ p = 1 := by
       have hcp' : φ₀ (τ t) ^ p = 1 := by

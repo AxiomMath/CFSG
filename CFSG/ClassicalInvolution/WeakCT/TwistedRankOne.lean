@@ -86,3 +86,12 @@ theorem linearBlockStandardPair_of_levi {K F : Type} [Group K] [Field F] (emb : 
 end Pairs
 
 end CFSG.ClassicalInvolution.WeakCT
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+
+end CFSG.StandardType

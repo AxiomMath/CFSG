@@ -184,12 +184,6 @@ theorem rowsHswInvArr_get (i : Fin 8) :
   let LI := rowsLInvArr ()
   g23Words.all (fun r => eqRows (wRowsArr L LI r) idRows)
 
-theorem rowsMatrix_prodRows (l : List (Array V4)) :
-    rowsMatrix (prodRows l) = (l.map rowsMatrix).prod := by
-  induction l with
-  | nil => rw [prodRows_nil, rowsMatrix_idRows]; rfl
-  | cons R l ih => rw [prodRows_cons, rowsMatrix_mulRows, ih]; rfl
-
 theorem toMat_prod (l : List ↥CFSG.Sporadic.Th.J) :
     (l.map toMat).prod = toMat l.prod := by
   induction l with
@@ -203,7 +197,7 @@ theorem rowsMatrix_wRows {n : ℕ} (rs rsi : Fin n → Array V4)
     (w : List (Fin n × Bool)) :
     rowsMatrix (wRows rs rsi w) = toMat (CFSG.Sporadic.Recognition.PresentedWords.wprod g w) := by
   unfold wRows
-  rw [rowsMatrix_prodRows]
+  rw [KC.Th.Spec.rowsMatrix_prodRows]
   have hmap : (w.map fun l => rowsMatrix (if l.2 then rs l.1 else rsi l.1)) =
       (w.map fun l => toMat (if l.2 then g l.1 else (g l.1)⁻¹)) := by
     apply List.map_congr_left
@@ -228,7 +222,7 @@ theorem rowsMatrix_wRowsArr {n : ℕ} (rs rsi : Array (Array V4))
     rowsMatrix (wRowsArr rs rsi w) =
       toMat (CFSG.Sporadic.Recognition.PresentedWords.wprod g w) := by
   unfold wRowsArr
-  rw [rowsMatrix_prodRows]
+  rw [KC.Th.Spec.rowsMatrix_prodRows]
   have hmap : (w.map fun l =>
       rowsMatrix (if l.2 then (rs[l.1.val]?).getD idRows else (rsi[l.1.val]?).getD idRows)) =
       (w.map fun l => toMat (if l.2 then g l.1 else (g l.1)⁻¹)) := by

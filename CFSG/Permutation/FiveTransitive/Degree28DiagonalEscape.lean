@@ -134,7 +134,7 @@ private theorem two_mul_nat_card_alternating_centralizer
   let C := Subgroup.centralizer
     ({(g : Equiv.Perm X)} : Set (Equiv.Perm X))
   let f : C →* ℤˣ := Equiv.Perm.sign.domRestrict C
-  obtain ⟨c, hcC, hcOdd⟩ := IsConcreteLE.not_le_iff_exists.mp hodd
+  obtain ⟨c, hcC, hcOdd⟩ := not_le_iff_exists_mem_notMem.mp hodd
   have hcSignNe : Equiv.Perm.sign c ≠ 1 := by
     intro hc
     apply hcOdd
@@ -210,7 +210,7 @@ private theorem cycleType_eq_two_threeCycles_of_order_three_of_not_threeCycle
   interval_cases n
   · exfalso
     apply hnot
-    rw [← card_support_eq_three_iff, ← g.sum_cycleType, hn]
+    rw [← card_supportFinset_eq_three_iff, ← g.sum_cycleType, hn]
     norm_num
   · simpa using hn
 
@@ -400,7 +400,7 @@ theorem degree28_fixed_points_exceed_cycle_count
     (hX : Fintype.card X = 28)
     {g : Equiv.Perm X}
     (horder : orderOf g = 3)
-    (hsupport : g.support.card ≤ 18) :
+    (hsupport : g.supportFinset.card ≤ 18) :
     g.cycleType.card < Fintype.card (Function.fixedPoints g) := by
   have hprime : Nat.Prime (orderOf g) := by
     rw [horder]
@@ -413,10 +413,10 @@ theorem degree28_fixed_points_exceed_cycle_count
   have hsum : g.cycleType.sum = 3 * g.cycleType.card := by
     rw [hcycleType]
     simp [Nat.mul_comm]
-  have hsupportEq : g.support.card = 3 * g.cycleType.card := by
+  have hsupportEq : g.supportFinset.card = 3 * g.cycleType.card := by
     rw [← g.sum_cycleType, hsum]
   have hfixed :
-      Fintype.card (Function.fixedPoints g) = 28 - g.support.card := by
+      Fintype.card (Function.fixedPoints g) = 28 - g.supportFinset.card := by
     rw [Equiv.Perm.card_fixedPoints, g.sum_cycleType, hX]
   omega
 

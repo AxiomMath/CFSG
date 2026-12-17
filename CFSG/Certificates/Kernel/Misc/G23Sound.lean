@@ -6,6 +6,8 @@ public import CFSG.LieType.Multipliers.G23Data
 import CFSG.Certificates.Kernel.Misc.Spec.Cover23
 import CFSG.Certificates.Kernel.Misc.Spec.Payload
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -59,7 +61,7 @@ theorem g23_sound {sA sB : String} {L : Fin 2 × Bool → Array (Array ℕ)}
   have h' := h
   unfold g23K at h'
   simp only [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.letB_eq,
-    CFSG.KS.PK.allLL_iff] at h'
+    Sp6.Snd.allLL_eq_true] at h'
   obtain ⟨hdA, hdB, hAA, hBB, hcov, hZ1, hZ2⟩ := h'
   set BA := toM (blowUp (rowsOf 4 27 (CFSG.KC.Misc.G24.strOf cA))) with hBA
   set BB := toM (blowUp (rowsOf 4 27 (CFSG.KC.Misc.G24.strOf cB))) with hBB'
@@ -127,7 +129,7 @@ theorem g23_sound {sA sB : String} {L : Fin 2 × Bool → Array (Array ℕ)}
         simp [pkMat, hb]
       rw [hz] at h5
       rw [h5]
-      exact val_one_two
+      exact val_one2
 
 end CFSG.KC.Misc.G23
 

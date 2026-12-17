@@ -21,6 +21,8 @@ public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U43Action
 public meta import CFSG.LieType.Multipliers.U43Action
 public meta import CFSG.Open.Defs
+import Certificates.Kernel.Multipliers.U43BAct
+import Certificates.Kernel.Multipliers.U43BFacts
 
 public section
 
@@ -72,23 +74,11 @@ theorem rep_tabB : CFSG.Monster.B.Co2.Rep 820 tabB (psi yElt) := fun i => by
 noncomputable def chainQ : RawSchreierDatum 820 :=
   RawSchreierDatum.ofArrays 820 (by norm_num) chainS 2 (by decide) chainBase (by decide) chainW
 
-theorem chain_check :
-    rawChainOK 820 (chainS.extract 0 2) chainS (chainBase.map Fin.val).toArray chainW 4 = true :=
-  Certificates.certificate10012.1
-
-theorem chain_orbits :
-    (rawOrbitSizes 820 chainS (chainBase.map Fin.val).toArray).prod = 3265920 :=
-  Certificates.certificate10012.2.1
-
-private theorem eq_of_rep {n : ℕ} {t : Array ℕ} {g g' : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n t g) (h' : CFSG.Monster.B.Co2.Rep n t g') : g = g' :=
-  Equiv.ext fun i => Fin.ext (by rw [← h i, ← h' i])
-
 theorem card_chainQ :
     Nat.card chainQ.originalSubgroup = 3265920 := by
   rw [chainQ, card_originalSubgroup_of_chainOK
-    (chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv) (by norm_num) chain_check,
-    chain_orbits]
+    (chainArrays_ofArrays (chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv) (by norm_num) CertificateChecks.KernelU43B.chain_check,
+    CertificateChecks.KernelU43B.chain_orbits]
 
 theorem chainQ_eq :
     chainQ.originalSubgroup = Subgroup.closure {psi xElt, psi yElt} := by
@@ -97,10 +87,10 @@ theorem chainQ_eq :
   ext g
   simp only [chainQ, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original, Set.mem_insert_iff,
     Set.mem_singleton_iff]
-  have h0 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
-  have h1 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
-  have e0 : permOfArr 820 chainS[0]! = psi xElt := eq_of_rep h0 rep_tabA
-  have e1 : permOfArr 820 chainS[1]! = psi yElt := eq_of_rep h1 rep_tabB
+  have h0 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 0 (by decide))).1
+  have h1 := (rep_permOfArr ((chainCheckFacts CertificateChecks.KernelU43B.chain_check).strong_inv 1 (by decide))).1
+  have e0 : permOfArr 820 chainS[0]! = psi xElt := Rep.unique h0 rep_tabA
+  have e1 : permOfArr 820 chainS[1]! = psi yElt := Rep.unique h1 rep_tabB
   constructor
   · rintro ⟨i, hi, rfl⟩
     interval_cases i
@@ -203,10 +193,6 @@ theorem isInvA_tabA : isInvA 820 tabA (invCand 820 tabA) = true :=
 theorem isInvA_tabB : isInvA 820 tabB (invCand 820 tabB) = true :=
   isInvA_invCand_of_rep rep_tabB
 
-theorem checkWords_perm :
-    ∀ v ∈ checkWords, wordProd (img2 (permOfArr 820 tabA) (permOfArr 820 tabB)) v = 1 :=
-  Certificates.certificate10012.2.2.1
-
 theorem checkWords_eval :
     ∀ v ∈ checkWords, wordProd (img2 xElt yElt) v = 1 := by
   intro v hv
@@ -218,11 +204,7 @@ theorem checkWords_eval :
     · exact permOfArr_eq_of_rep rep_tabA
     · exact permOfArr_eq_of_rep rep_tabB
   rw [map_one, map_wordProd, ← himg]
-  exact checkWords_perm v hv
-
-theorem card_le :
-    Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 3265920 :=
-  Certificates.certificate10012.2.2.2
+  exact CertificateChecks.KernelU43B.checkWords_eval v hv
 
 private theorem mem_checkWords_of_rels {v : List (Fin 2 × Bool)} (hv : v ∈ rels) :
     v.map (fun l => (l.1.val, l.2)) ∈ checkWords := by
@@ -235,7 +217,7 @@ theorem isPresentation_X₀ :
     (fun v hv => by
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
       exact checkWords_eval _ (mem_checkWords_of_rels hu))
-    card_le (by rw [card_X₀])
+    CertificateChecks.KernelU43B.card_le (by rw [card_X₀])
 
 theorem commWord_eval (i : Fin 2) :
     FreeGroup.lift (fun j : Fin 2 => img2 xElt yElt j.val)
@@ -282,3 +264,22 @@ theorem kernelT_eval : ∀ p ∈ kernelT,
     (List.mem_map_of_mem (List.mem_map_of_mem hp)))
 
 end CFSG.LieType.Multipliers.U43
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.P1.U43
+open CFSG.LieType.Multipliers.U43
+open CFSG.LocalAnalysis.ComponentInitial
+
+end CFSG.ComponentClassification.HarrisLit.P1.U43
+
+namespace CFSG.RankThree.PartTwo.Sec6.Res611Res6.U43P
+open CFSG.LieType.Multipliers.U43
+
+public theorem factorization_three_card_X₀ : (Nat.card X₀).factorization 3 = 6 := by
+  have h : (3265920 : ℕ) = 3 ^ 6 * 4480 := by norm_num
+  rw [card_X₀, h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three]
+  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 4480 by norm_num)]
+
+end CFSG.RankThree.PartTwo.Sec6.Res611Res6.U43P

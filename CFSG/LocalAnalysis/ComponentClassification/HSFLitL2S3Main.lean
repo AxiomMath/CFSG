@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2S3Inv
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2Skeleton
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,9 +40,9 @@ theorem even_mem_R8_or : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 0 →
 theorem aff8_mem_R8K {u : (ZMod 8)ˣ} {b : ZMod 8} (hb : dbit8 b = 0) : aff8 u b ∈ R8K := by
   rcases even_mem_R8_or u b hb with ⟨u', c, hu', h⟩ | ⟨u', c, hu', h⟩
   · rw [h]
-    exact mem_sup_left ⟨u', c, hu', rfl⟩
+    exact Subgroup.mem_sup_left ⟨u', c, hu', rfl⟩
   · rw [h]
-    exact mul_mem (mem_sup_left ⟨u', c, hu', rfl⟩) (mem_sup_right (mem_zpowers k8))
+    exact mul_mem (Subgroup.mem_sup_left ⟨u', c, hu', rfl⟩) (Subgroup.mem_sup_right (mem_zpowers k8))
 
 namespace L2Data
 

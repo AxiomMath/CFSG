@@ -5,6 +5,13 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,20 +38,9 @@ theorem ggComponent_le_or_commute [Finite G] {L H U : Subgroup G}
     rw [hc, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
     exact congrArg Subtype.val hmem
 
-theorem ggComponent_perfect {L H : Subgroup G} (hL : CFSG.Assembly.IsComponentOf L H) :
-    ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hL.2.2.1)
-
-theorem ggComponent_ne_bot {L H : Subgroup G} (hL : CFSG.Assembly.IsComponentOf L H) :
-    L ≠ ⊥ := by
-  have hq := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native L).mp
-    hL.2.2
-  have : Nontrivial L := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  exact (Subgroup.nontrivial_iff_ne_bot L).mp this
-
 theorem ggComponent_not_le_of_isSolvable {L H A : Subgroup G}
     (hL : CFSG.Assembly.IsComponentOf L H) (hA : Group.IsSolvable A) : ¬ L ≤ A := fun hle =>
-  ggComponent_ne_bot hL (CFSG.SeitzReduction.perfect_eq_bot_of_le hA (ggComponent_perfect hL) hle)
+  ne_bot_of_isComponentOf' hL (perfect_eq_bot_of_le hA (ggComponent_perfect hL) hle)
 
 theorem ggLe_centralizer_of_normal_le [Finite G] {L H U : Subgroup G}
     (hL : CFSG.Assembly.IsComponentOf L H) (hUn : U.Normal) (hUH : U ≤ H) (hLU : ¬ L ≤ U) :
@@ -55,20 +51,6 @@ theorem ggLe_centralizer_of_normal_le [Finite G] {L H U : Subgroup G}
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     exact (hc l hl u ⟨hUH hu, hu⟩).symm
-
-theorem ggMem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hA, hB]
-
-theorem ggMem_normalizer_centralizer {A : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA ⊢
-  change conjSub g (Subgroup.centralizer (A : Set G)) = _
-  rw [conjSub_centralizer]
-  exact congrArg (fun B : Subgroup G => Subgroup.centralizer (B : Set G)) hA
 
 end Prelim
 
@@ -127,9 +109,9 @@ theorem inf_centralizer_le_of [hp : Fact p.Prime] (h : GGControlsStrongFusion H 
     · rw [Subgroup.card_map_of_injective C.subtype_injective]
       exact (hp.out.coprime_iff_not_dvd).mp CFSG.pPrimeCore_coprime_card
     · have hEC : E ≤ Subgroup.normalizer (C : Set G) := fun e he =>
-        ggMem_normalizer_inf (hEK he) (ggMem_normalizer_centralizer
-          (ggMem_normalizer_inf (Subgroup.le_normalizer (h.1 he)) (hEK he)))
-      exact hEC.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEK he) (mem_normalizer_centralizer_of_mem_normalizer
+          (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (h.1 he)) (hEK he)))
+      exact hEC.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   intro x hx
   have htop : (⟨x, hx⟩ : C) ∈ (MonoidHom.transferSylow P hNC).ker ⊔ (P : Subgroup C) :=
     hcompl.sup_eq_top ▸ Subgroup.mem_top _
@@ -193,7 +175,7 @@ theorem le_or_le_centralizer [hp : Fact p.Prime] (h : GGControlsStrongFusion H E
       ∀ x ∈ K, l * x * l⁻¹ = k * x * k⁻¹ ∧ l⁻¹ * x * l = k⁻¹ * x * k := by
     intro l hl
     obtain ⟨k, hk, c, hcC, rfl⟩ :=
-      CFSG.ComponentClassification.M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun k hk c hc => (Subgroup.mem_centralizer_iff.mp hc) k hk) (hLKC hl)
     have hkY : k ∈ Subgroup.centralizer ((H ⊓ K : Subgroup G) : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -302,7 +284,7 @@ theorem ggLemmaThreeFourteen_top [hp : Fact p.Prime] (h : GGControlsStrongFusion
     hFs.trans (CFSG.centralizer_generalizedFitting_le G)
   have hab : ⁅L, L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     (hLle.trans (Subgroup.le_centralizer_iff.mp hFs))
-  exact ggComponent_ne_bot hL (by rw [← ggComponent_perfect hL, hab])
+  exact ne_bot_of_isComponentOf' hL (by rw [← ggComponent_perfect hL, hab])
 
 end Main
 

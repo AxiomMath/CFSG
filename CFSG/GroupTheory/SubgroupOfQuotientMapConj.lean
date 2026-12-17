@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SubgroupOfQuotientMap
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,15 +33,6 @@ private lemma subgroupOf_map_conj_eq (x : ↥X) (K : Subgroup G) :
     exact ⟨(b : G), hbK, by
       have h := congrArg (Subtype.val) hb
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h⟩
-
-private lemma map_conj_mul (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      K.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 private lemma map_subgroupOf_sSup (T : Set (Subgroup G)) (hT : ∀ K ∈ T, K ≤ X) :
     ((sSup T).subgroupOf X).map ψ =
@@ -92,7 +84,7 @@ theorem forall_map_conj_mem_of_le_sup [Finite G] {𝒦 : Set (Subgroup G)} {P H 
     intro K hK
     have h2 : (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom ∈ 𝒦 :=
       ha _ (hb K hK)
-    rwa [map_conj_mul] at h2
+    rwa [szz_map_conj_mul] at h2
   have hMinv : ∀ g ∈ M, g⁻¹ ∈ M := by
     intro g hg
     change ∀ K ∈ 𝒦, K.map (MulAut.conj g⁻¹).toMonoidHom ∈ 𝒦

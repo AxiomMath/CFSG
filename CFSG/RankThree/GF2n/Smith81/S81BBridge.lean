@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81BGeom
 public import CFSG.RankThree.GF2n.Smith81.S81BSL2
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,41 +24,11 @@ theorem finite_of_quadModel_equiv (ψ : M₀.E ≃ₗ[K] V) : Finite V := by
   have : Finite M₀.E := Module.finite_of_finite K
   exact Finite.of_equiv M₀.E ψ.toEquiv
 
-theorem Ctx.comm_mem_of_mem_QB {C : Subgroup G} (hC : Ctx M Q Z C) {t x : G} (ht : t ∈ QB C)
-    (hx : x ∈ QB C) : ⁅t, x⁆ ∈ C := by
-  obtain ⟨g, hg⟩ := hC.conj
-  have hQB : QB C = conjSubgroup g Q := (Ctx.QB_eq hC hg).2
-  have hQQ : ⁅Q, Q⁆ = Z := hC.hyp.special.1
-  rw [hQB, mem_conjSubgroup] at ht
-  rw [hQB, mem_conjSubgroup] at hx
-  have hcomm : ⁅g⁻¹ * t * g, g⁻¹ * x * g⁆ ∈ ⁅Q, Q⁆ :=
-    Subgroup.commutator_mem_commutator ht hx
-  rw [hQQ] at hcomm
-  rw [hg, mem_conjSubgroup]
-  have heq : g⁻¹ * ⁅t, x⁆ * g = ⁅g⁻¹ * t * g, g⁻¹ * x * g⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [heq]
-  exact hcomm
-
-omit [Finite G] [Finite K] in
-theorem quadModel_pi_one (M₀ : Tim79.QuadModel Q Z K γ) : M₀.π 1 = 0 := by
-  have h := M₀.π_mul 1 Q.one_mem 1 Q.one_mem
-  rw [mul_one] at h
-  exact left_eq_add.mp h
-
-omit [Finite G] [Finite K] in
-theorem quadModel_pi_inv (M₀ : Tim79.QuadModel Q Z K γ) {x : G} (hx : x ∈ Q) :
-    M₀.π x⁻¹ = - M₀.π x := by
-  have h := M₀.π_mul x hx x⁻¹ (Q.inv_mem hx)
-  rw [mul_inv_cancel, quadModel_pi_one] at h
-  exact eq_neg_of_add_eq_zero_right h.symm
-
 @[expose] noncomputable def psiHom (ψ : M₀.E ≃ₗ[K] V) : ↥Q →* Multiplicative V where
   toFun x := Multiplicative.ofAdd (ψ (M₀.π (x : G)))
   map_one' := by
     show Multiplicative.ofAdd (ψ (M₀.π 1)) = 1
-    rw [quadModel_pi_one, map_zero]
+    rw [Tim79.QuadModel.pi_one, map_zero]
     rfl
   map_mul' x y := by
     show Multiplicative.ofAdd (ψ (M₀.π ((x : G) * y))) =
@@ -104,7 +75,7 @@ theorem EGeom.EUniData.psi_mem_Wsp (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀
   rw [mem_Wsp]
   intro u hu
   obtain ⟨t, htQB, htu⟩ := hrad u hu
-  have hcC : ⁅(t : G), x⁆ ∈ C := Ctx.comm_mem_of_mem_QB hC htQB hxC
+  have hcC : ⁅(t : G), x⁆ ∈ C := Ctx.comm_QB_le_B hC htQB hxC
   have hcQ : ⁅(t : G), x⁆ ∈ Q := hC.le hcC
   have hkey : (t : G) * x * (t : G)⁻¹ = ⁅(t : G), x⁆ * x := by
     simp only [commutatorElement_def]
@@ -286,24 +257,6 @@ theorem EGeom.EUniData.exists_ctx_point (d : EUniData M Q Z B M₀ ψ φ Γ p₀
     exact hp₀ ((LinearEquiv.map_eq_zero_iff h).mp hz2.symm)
   exact ⟨conjSubgroup (s : G) B, ⟨hB.hyp, ⟨(s : G) * g, hDconj⟩, hDQ, hne⟩, himgFinal⟩
 
-theorem natCard_comap_eq_mul_ker {H H' : Type} [Group H] [Group H'] [Finite H]
-    (f : H →* H') (hf : Function.Surjective f) (T : Subgroup H') :
-    Nat.card (T.comap f) = Nat.card T * Nat.card f.ker := by
-  have h1 : Nat.card (T.comap f) * T.index = Nat.card H := by
-    rw [← Subgroup.index_comap_of_surjective (H := T) hf]
-    exact Subgroup.card_mul_index _
-  have h2 : Nat.card T * T.index = Nat.card H' := Subgroup.card_mul_index T
-  have h3 : Nat.card f.ker * Nat.card H' = Nat.card H :=
-    Subgroup.card_ker_mul_card_of_surjective (f := f) hf
-  have hi : T.index ≠ 0 := by
-    intro h0
-    have hpos : 0 < Nat.card H := Nat.card_pos
-    rw [h0, mul_zero] at h1
-    omega
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi)
-  rw [h1, ← h3, ← h2]
-  ring
-
 theorem card_psi_preimage (ψ : M₀.E ≃ₗ[K] V) (P : Submodule K V) (hZQ : Z ≤ Q) :
     Nat.card {x : G // ∃ _ : x ∈ Q, ψ (M₀.π x) ∈ P} = Nat.card Z * Nat.card P := by
   have hker : (psiHom ψ).ker = Z.subgroupOf Q := by
@@ -314,7 +267,7 @@ theorem card_psi_preimage (ψ : M₀.E ≃ₗ[K] V) (P : Submodule K V) (hZQ : Z
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZQ).toEquiv
   have hT : Nat.card (P.toAddSubgroup.toSubgroup) = Nat.card P :=
     Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd (fun a => Iff.rfl))
-  have hcomap := natCard_comap_eq_mul_ker (psiHom ψ) (psiHom_surjective ψ)
+  have hcomap := sdwU_card_comap (psiHom ψ) (psiHom_surjective ψ)
     P.toAddSubgroup.toSubgroup
   have hequiv : {x : G // ∃ _ : x ∈ Q, ψ (M₀.π x) ∈ P} ≃
       ↥((P.toAddSubgroup.toSubgroup).comap (psiHom ψ)) :=
@@ -396,10 +349,10 @@ theorem exists_S_of_uniform (hg : GlobalModelData M Q Z γ M₀)
         obtain ⟨haQ, hpa⟩ := ha
         obtain ⟨hbQ, hpb⟩ := hb
         exact ⟨Q.mul_mem haQ hbQ, by rw [M₀.π_mul a haQ b hbQ, map_add]; exact P.add_mem hpa hpb⟩
-      one_mem' := ⟨Q.one_mem, by rw [quadModel_pi_one, map_zero]; exact P.zero_mem⟩
+      one_mem' := ⟨Q.one_mem, by rw [Tim79.QuadModel.pi_one, map_zero]; exact P.zero_mem⟩
       inv_mem' := fun {a} ha => by
         obtain ⟨haQ, hpa⟩ := ha
-        exact ⟨Q.inv_mem haQ, by rw [quadModel_pi_inv M₀ haQ, map_neg]; exact P.neg_mem hpa⟩ }
+        exact ⟨Q.inv_mem haQ, by rw [Tim79.QuadModel.pi_inv M₀ haQ, map_neg]; exact P.neg_mem hpa⟩ }
   have hmemS : ∀ x, x ∈ S ↔ ∃ _ : x ∈ Q, ψ (M₀.π x) ∈ P := fun x => Iff.rfl
   refine ⟨S, ?_, ?_, ?_⟩
   ·
@@ -409,7 +362,7 @@ theorem exists_S_of_uniform (hg : GlobalModelData M Q Z γ M₀)
     have hyQ : y ∈ Q := hy.1
     have hxy : x * y⁻¹ ∈ Z := by
       rw [← M₀.π_ker (x * y⁻¹) (Q.mul_mem hxQ (Q.inv_mem hyQ)), M₀.π_mul x hxQ _ (Q.inv_mem hyQ),
-        quadModel_pi_inv M₀ hyQ, ← sub_eq_add_neg]
+        Tim79.QuadModel.pi_inv M₀ hyQ, ← sub_eq_add_neg]
       apply ψ.injective
       rw [map_sub, hyx, map_zero, sub_self]
     have hZC : Z ≤ QB C := hC.Z_le_QB.1
@@ -442,7 +395,7 @@ theorem exists_S_of_uniform (hg : GlobalModelData M Q Z γ M₀)
     have hyQ : y ∈ Q := hD.le hyD
     have hsyZ : s * y⁻¹ ∈ Z := by
       rw [← M₀.π_ker (s * y⁻¹) (Q.mul_mem hsQ (Q.inv_mem hyQ)),
-        M₀.π_mul s hsQ _ (Q.inv_mem hyQ), quadModel_pi_inv M₀ hyQ, ← sub_eq_add_neg]
+        M₀.π_mul s hsQ _ (Q.inv_mem hyQ), Tim79.QuadModel.pi_inv M₀ hyQ, ← sub_eq_add_neg]
       apply ψ.injective
       rw [map_sub, hyeq', map_zero, sub_self]
     have hsZD : s ∈ Z ⊔ D := by

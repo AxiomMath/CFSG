@@ -21,22 +21,22 @@ theorem MaximumOrderAbelian.map_equiv {G : Type u} {H : Type v} [Group G] [Group
 
 theorem thompsonOrderSubgroup_map_equiv {G : Type u} {H : Type v} [Group G] [Group H] [Finite G] [Finite H]
     (equivalence : G ≃* H) : (thompsonOrderSubgroup G).map equivalence.toMonoidHom = thompsonOrderSubgroup H := by
-  rw [thompsonOrderSubgroup_eq_orderThompson, thompsonOrderSubgroup_eq_orderThompson]
+  rw [thompsonOrderSubgroup_eq_canonical, thompsonOrderSubgroup_eq_canonical]
   exact CFSG.map_orderThompson equivalence
 
 theorem thompsonOrderCenter_map_equiv {G : Type u} {H : Type v} [Group G] [Group H] [Finite G] [Finite H]
     (equivalence : G ≃* H) : (thompsonOrderCenter G).map equivalence.toMonoidHom = thompsonOrderCenter H := by
-  rw [thompsonOrderCenter_eq_orderZJ, thompsonOrderCenter_eq_orderZJ]
+  rw [thompsonOrderCenter_eq_canonical, thompsonOrderCenter_eq_canonical]
   exact CFSG.map_orderZJ equivalence
 
 theorem thompsonOrderSubgroup_characteristic (G : Type u) [Group G] [Finite G] :
     (thompsonOrderSubgroup G).Characteristic := by
-  rw [thompsonOrderSubgroup_eq_orderThompson]
+  rw [thompsonOrderSubgroup_eq_canonical]
   infer_instance
 
 theorem thompsonOrderCenter_characteristic (G : Type u) [Group G] [Finite G] :
     (thompsonOrderCenter G).Characteristic := by
-  rw [thompsonOrderCenter_eq_orderZJ]
+  rw [thompsonOrderCenter_eq_canonical]
   infer_instance
 
 theorem maximumAbelianOrder_subgroup_eq_of_contains_maximum {G : Type u} [Group G] [Finite G]
@@ -47,7 +47,7 @@ theorem maximumAbelianOrder_subgroup_eq_of_contains_maximum {G : Type u} [Group 
 theorem thompsonOrderCenter_le_of_contains_maximum {G : Type u} [Group G] [Finite G]
     (subgroup maximum : Subgroup G) (hmaximum : MaximumOrderAbelian maximum) (hle : maximum ≤ subgroup) :
     thompsonOrderCenter G ≤ (thompsonOrderCenter subgroup).map subgroup.subtype := by
-  rw [thompsonOrderCenter_eq_orderZJ, thompsonOrderCenter_eq_orderZJ]
+  rw [thompsonOrderCenter_eq_canonical, thompsonOrderCenter_eq_canonical]
   exact CFSG.orderZJ_le_ambientOrderZJ hmaximum hle
 
 end CFSG.RankThreeEvenClassification.Helpers

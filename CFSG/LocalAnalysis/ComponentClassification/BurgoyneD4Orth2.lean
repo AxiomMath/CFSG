@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenOrth2
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Pc
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -148,7 +150,7 @@ theorem orth2_ts [Fact (Irreducible (sqPoly c))] (hc0 : c ≠ 0) {w : Fin 4 → 
     have h3 : ∀ y : Fin 2 → K, (phiE c l⁻¹ *ᵥ y) ⬝ᵥ (wMat 1 c * phiE c (w 3)) *ᵥ
         (phiE c l⁻¹ *ᵥ y) = y ⬝ᵥ wMat 1 c *ᵥ y := by
       intro y
-      rw [← dotProduct_transpose_mul_mul, ← Matrix.mul_assoc, transpose_phiE_mul_wOne hc0,
+      rw [← quad_congr, ← Matrix.mul_assoc, transpose_phiE_mul_wOne hc0,
         Matrix.mul_assoc, Matrix.mul_assoc, ← map_mul, ← map_mul, ← hlw,
         show l⁻¹ * (l ^ 2 * l⁻¹) = 1 by field_simp, map_one, Matrix.mul_one]
     change x 0 ⬝ᵥ wMat 1 c *ᵥ x 0 + x 1 ⬝ᵥ wMat 1 c *ᵥ x 1 +
@@ -214,7 +216,7 @@ theorem orth2_false [Finite K] (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
   have hW := orth2_ts hc0 hw1 hl0 (by rw [hl, sq]) hαβ' hR
   have hA2 : (g.val.left : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) * g.val.left = c • 1 := by
     rw [hgA, blkDiag_eq, blkDiagF_mul, jMat_mul_self, ← blkDiag_eq (c • 1), blkDiag_smul,
-      blkDiag_one']
+      O.blkDiag_one]
   refine tri_false_of_ts h hg1 rfl hW ?_ (fun v hv l => no_eigen_of_sq hA2 hc hv l)
   have hle : subPerm g.val.left (LinearMap.range (o2Map (phiE c l⁻¹) α β)) ≤
       LinearMap.range (o2Map (phiE c l⁻¹) α β) := by

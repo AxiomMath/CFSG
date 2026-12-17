@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineFourThree
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineRankBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,15 +31,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace SixNineRank
 
 variable {G : Type*} [Group G]
-
-theorem comm_mem_mul {U R : Subgroup G} {g h : G} (hgR : g ∈ normalizer (R : Set G))
-    (hg : ∀ a ∈ U, g * a * g⁻¹ * a⁻¹ ∈ R) (hh : ∀ a ∈ U, h * a * h⁻¹ * a⁻¹ ∈ R) :
-    ∀ a ∈ U, (g * h) * a * (g * h)⁻¹ * a⁻¹ ∈ R := by
-  intro a ha
-  have e : (g * h) * a * (g * h)⁻¹ * a⁻¹ =
-      (g * (h * a * h⁻¹ * a⁻¹) * g⁻¹) * (g * a * g⁻¹ * a⁻¹) := by group
-  rw [e]
-  exact mul_mem ((mem_normalizer_iff.mp hgR _).mp (hh a ha)) (hg a ha)
 
 theorem comm_mem_pow {U R : Subgroup G} {g : G} (hgR : g ∈ normalizer (R : Set G))
     (hg : ∀ a ∈ U, g * a * g⁻¹ * a⁻¹ ∈ R) (n : ℕ) :
@@ -79,7 +72,7 @@ theorem mem_normalizer_szT₁_of_comm (hU : U3U1Data G L f t T R₂ U₁)
   have key : ∀ g ∈ normalizer (U₁ : Set G), g * t = t * g →
       ∀ y ∈ szT₁ L T, g * y * g⁻¹ ∈ szT₁ L T := by
     intro g hg hgt y hy
-    have hyU : y ∈ U₁ := hU.le (mem_sup_left hy)
+    have hyU : y ∈ U₁ := hU.le (Subgroup.mem_sup_left hy)
     refine hU.mem_szT₁_of_commute hR ((mem_normalizer_iff.mp hg y).mp hyU) ?_
     have hc : Commute g t := hgt
     have hyc : Commute y t := hR.t_comm y hy
@@ -281,7 +274,7 @@ theorem forall_comm_mem_szT₁_of_comm_conj
         _ = v * (x * (v * y₁ * v⁻¹) * x⁻¹) * v⁻¹ := by rw [inv_inv, hvinv]
     have hzyT : z * y₁ * z⁻¹ ∈ szT₁ L T := by
       rw [hzy]; exact hconjv _ (hconjx _ (hconjv _ hy₁))
-    have hzU : z * y₁ * z⁻¹ ∈ U₁ := hU.le (mem_sup_left hzyT)
+    have hzU : z * y₁ * z⁻¹ ∈ U₁ := hU.le (Subgroup.mem_sup_left hzyT)
     have h1 := hxv _ hzU
     have e1 : (x * v * x⁻¹ * v⁻¹) * (z * y₁ * z⁻¹) * (x * v * x⁻¹ * v⁻¹)⁻¹ = x * y₁ * x⁻¹ := by
       rw [hz]; group
@@ -316,7 +309,7 @@ theorem _root_.CFSG.SeitzReduction.RankOne.U3Start.exists_outer_involution_of_fo
   have hdec : ∀ c ∈ szT₁ L T ⊔ zpowers t, c ∈ szT₁ L T ∨ t⁻¹ * c ∈ szT₁ L T := by
     intro c hc
     obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hc
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · left; rwa [hz1, mul_one]
     · right
       have hyt : y * t = t * y := mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy
@@ -356,7 +349,7 @@ theorem exists_mem_not_forall_comm_mem (hU : U3U1Data G L f t T R₂ U₁) (h : 
     have hc : k * y' * k⁻¹ * y'⁻¹ ∈ szA₁ (szT₁ L T) := by
       rw [← hR.inf]
       exact mem_inf.mpr ⟨mul_mem ((mem_normalizer_iff.mp hkT y').mp hy') (inv_mem hy'),
-        hall y' (hU.le (mem_sup_left hy'))⟩
+        hall y' (hU.le (Subgroup.mem_sup_left hy'))⟩
     have := mul_mem hyy' (inv_mem hc)
     rwa [mul_inv_cancel_right, inv_mem_iff] at this
   have h1 := card_le_of_le hle

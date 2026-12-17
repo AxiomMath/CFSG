@@ -47,7 +47,7 @@ theorem false_of_comm_le_F4 (h331 : Stmt3_3_1_F4) (h1327 : Stmt13_2_7_F4) (h1336
     have h2 : u ∈ conjClosure V S.G1 := le_conjClosure _ _ hu
     exact congrArg Subtype.val (hab.1.is_comm.comm ⟨u, h2⟩ ⟨_, h1⟩)
   refine h1336 G T L V S fun g hg => S.NV_le_M ?_
-  refine B6.mem_normalizer_of_forall_mem (hconj g hg) fun v hv => ?_
+  refine r5e_mem_normalizer_of_conj (hconj g hg) fun v hv => ?_
   simpa using hconj g⁻¹ (S.G1.inv_mem hg) v hv
 
 theorem false_of_alt6_F4 (h331 : Stmt3_3_1_F4) (h1327 : Stmt13_2_7_F4) (h1336 : Input1336_F4)

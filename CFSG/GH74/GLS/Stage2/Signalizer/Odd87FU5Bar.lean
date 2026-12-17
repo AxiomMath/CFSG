@@ -102,7 +102,7 @@ theorem exists_signs_comm_of_bar (h : UnitaryFieldData p f K) (hp : p ≠ 2) (hn
       simpa using this
     subst hc1
     obtain ⟨B, hBH, hBs, hBnd, -⟩ := hsym hμ1
-    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => two_ne_zero_of_odd h hp (by
+    have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by
       rw [← map_ofNat h.fixedField.subtype 2, h0, map_zero])
     have : Invertible (2 : h.fixedField) := invertibleOfNonzero h2k
     obtain ⟨vb, hvb⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B)

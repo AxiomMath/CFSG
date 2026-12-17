@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB3Odd
 public import CFSG.Quasithin.Vol2.Ch10SecC8V1
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,18 +14,14 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem conjAct_apply_coe (U : Subgroup G) (g : ↥(Subgroup.normalizer (U : Set G))) (u : ↥U) :
-    ((conjAct U g u : ↥U) : G) = g * u * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply U g u
-
 theorem autOn_comm {U A L : Subgroup G}
     (hc : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ * l⁻¹ ∈ Subgroup.centralizer (U : Set G)) :
     ∀ x ∈ autOn A U, ∀ h ∈ autOn L U, x * h = h * x := by
   intro x hx h hh
-  obtain ⟨a, ha, rfl⟩ := SecB.mem_autOn_iff.mp hx
-  obtain ⟨l, hl, rfl⟩ := SecB.mem_autOn_iff.mp hh
+  obtain ⟨a, ha, rfl⟩ := SecA.mem_autOn_iff'.mp hx
+  obtain ⟨l, hl, rfl⟩ := SecA.mem_autOn_iff'.mp hh
   refine MulEquiv.ext fun u => Subtype.ext ?_
-  simp only [MulAut.mul_apply, conjAct_apply_coe]
+  simp only [MulAut.mul_apply, M22F.conjAct_apply_m22f]
   set a' : G := (a : G) with ha'
   set l' : G := (l : G) with hl'
   have hm : l' * (a' * u * a'⁻¹) * l'⁻¹ ∈ U := by
@@ -35,21 +32,11 @@ theorem autOn_comm {U A L : Subgroup G}
       (l' * (a' * u * a'⁻¹) * l'⁻¹) * (a' * l' * a'⁻¹ * l'⁻¹)⁻¹ := by group
   rw [key, ← hcU, mul_inv_cancel_right]
 
-theorem card_autOn_dvd [Finite G] (L U : Subgroup G) : Nat.card (autOn L U) ∣ Nat.card L :=
-  CFSG.Quasithin.AutOn.card_autOn_dvd _ _
-
 theorem isPGroup_autOn {p : ℕ} {A U : Subgroup G} (hA : IsPGroup p A) :
     IsPGroup p (autOn A U) :=
   CFSG.Quasithin.AutOn.isPGroup_autOn hA
 
 variable {T L I : Subgroup G}
-
-theorem L_le_normalizer_fsuVM (T L I : Subgroup G) :
-    L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
-  ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_fsuM T L)).trans (SecA.fsuM_le_normalizer_fsuVM T L I)
-
-theorem fsuUL_le' (T L I : Subgroup G) : fsuUL T L I ≤ fsuVM T L I :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp (L_le_normalizer_fsuVM T L I)
 
 theorem cenL0_le_normalizer_fsuUL [Finite G] (T L I : Subgroup G) :
     cenL0 T L I ≤ Subgroup.normalizer (fsuUL T L I : Set G) := by
@@ -57,7 +44,7 @@ theorem cenL0_le_normalizer_fsuUL [Finite G] (T L I : Subgroup G) :
   obtain ⟨haM, hac⟩ := mem_cenL0.mp ha
   have haV : a ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=
     SecA.fsuM_le_normalizer_fsuVM T L I haM
-  refine SecB.mem_normalizer_of_conj_mem fun u hu => ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
   have hmap : (fsuUL T L I).map (MulAut.conj a).toMonoidHom ≤ fsuUL T L I := by
     rw [Subgroup.map_commutator]
     have hV : (fsuVM T L I).map (MulAut.conj a).toMonoidHom = fsuVM T L I := by
@@ -94,8 +81,8 @@ omit [Finite G] in
 theorem autOn_mem_cV1 {A : Subgroup G} (hA : A ≤ cenL0 T L I) :
     ∀ x ∈ autOn A (fsuUL T L I), ∀ z ∈ cV1 T L I, x z ∈ cV1 T L I := by
   intro x hx z hz
-  obtain ⟨a, ha, rfl⟩ := SecB.mem_autOn_iff.mp hx
-  rw [Ch10.cV1, Subgroup.mem_subgroupOf, conjAct_apply_coe]
+  obtain ⟨a, ha, rfl⟩ := SecA.mem_autOn_iff'.mp hx
+  rw [Ch10.cV1, Subgroup.mem_subgroupOf, M22F.conjAct_apply_m22f]
   exact (conj_mem_centralizer_iff ((mem_cenL0.mp (hA ha)).1)).mpr hz
 
 theorem comm_mem_of_autOn {A : Subgroup G} (hA : A ≤ cenL0 T L I)
@@ -105,9 +92,9 @@ theorem comm_mem_of_autOn {A : Subgroup G} (hA : A ≤ cenL0 T L I)
   intro a ha u hu
   have haN := cenL0_le_normalizer_fsuUL T L I (hA ha)
   have hx : conjAct (fsuUL T L I) ⟨a, haN⟩ ∈ autOn A (fsuUL T L I) :=
-    SecB.mem_autOn_iff.mpr ⟨⟨a, haN⟩, ha, rfl⟩
+    SecA.mem_autOn_iff'.mpr ⟨⟨a, haN⟩, ha, rfl⟩
   have h1 := h _ hx ⟨u, hu⟩
-  rw [Ch10.cV1, Subgroup.mem_subgroupOf, Subgroup.coe_mul, conjAct_apply_coe] at h1
+  rw [Ch10.cV1, Subgroup.mem_subgroupOf, Subgroup.coe_mul, M22F.conjAct_apply_m22f] at h1
   simpa using h1
 
 theorem commutator_fsuUL_eq_bot (hyp : Hyp10 G T L I) {A : Subgroup G} (hA : A ≤ cenL0 T L I)
@@ -120,7 +107,7 @@ theorem commutator_fsuUL_eq_bot (hyp : Hyp10 G T L I) {A : Subgroup G} (hA : A �
     intro l hl a ha
     have hc := (mem_cenL0.mp (hA ha)).2 l (SecA.le_fsuL0 T L hl)
     have hcU : a * l * a⁻¹ * l⁻¹ ∈ Subgroup.centralizer (fsuUL T L I : Set G) :=
-      Subgroup.centralizer_le (fsuUL_le' T L I) hc
+      Subgroup.centralizer_le (SecA.fsuUL_le_fsuVM T L I) hc
     have e : ⁅l, a⁆ = (a * l * a⁻¹ * l⁻¹)⁻¹ := by
       rw [commutatorElement_def]
       group
@@ -139,7 +126,7 @@ theorem not_dvd_card_autOn_L {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     ¬ p ∣ Nat.card (autOn L U) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hd
-  have hdL := hd.trans (card_autOn_dvd L U)
+  have hdL := hd.trans (A38c7.card_autOn_dvd L U)
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L)] at hdL
   rcases (Nat.Prime.dvd_mul hp).mp hdL with h | h
   · exact hpL h

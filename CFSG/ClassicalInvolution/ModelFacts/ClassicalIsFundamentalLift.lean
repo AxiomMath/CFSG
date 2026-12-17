@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.StepQuasisimple
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,14 +12,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups commutatorElement
-
-theorem open_isQuasisimple {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-theorem isSubnormal_comap {G H : Type*} [Group G] [Group H] (ψ : G →* H) {A B : Subgroup H}
-    (h : IsSubnormal A B) : IsSubnormal (A.comap ψ) (B.comap ψ) :=
-  h.comap ψ
 
 theorem eq_top_of_central_odd_index {J : Type} [Group J] [Finite J]
     (hO : classicalInvolutionOddCore J = ⊥) {M : Subgroup J} (hM : M ≤ Subgroup.center J)
@@ -213,7 +208,7 @@ theorem IsClassicalMember.exists_lift (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K X : 
     refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
     obtain ⟨n₁, hn₁, l₁, hl₁, rfl⟩ := hdec x hx
     obtain ⟨n₂, hn₂, l₂, hl₂, rfl⟩ := hdec y hy
-    rw [CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hcen hn₁) (hcen hn₂)]
+    rw [commutatorElement_mul_central' (hcen hn₁) (hcen hn₂)]
     exact Subgroup.commutator_mem_commutator hl₁ hl₂
   have : Finite ↥L' := inferInstance
   have hperf'' : Group.IsPerfect ↥L' := Subgroup.isPerfect_iff.mpr hL'perf
@@ -288,7 +283,7 @@ theorem IsClassicalMember.exists_lift (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K X : 
     have hlL : ψ l ∈ L := by
       have : ψ l ∈ L'.map ψ := Subgroup.mem_map_of_mem ψ hl
       rwa [hL'map] at this
-    have hlC : ψ l ∈ Subgroup.centralizer ({z} : Set X) := isSubnormal_le h.subnormal hlL
+    have hlC : ψ l ∈ Subgroup.centralizer ({z} : Set X) := IsSubnormal.le h.subnormal hlL
     exact commutatorElement_eq_one_iff_mul_comm.mpr
       (Subgroup.mem_centralizer_singleton_iff.mp hlC)
   have hLC : L' ≤ Subgroup.centralizer ({z'} : Set K) := by
@@ -318,7 +313,7 @@ theorem IsClassicalMember.exists_lift (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K X : 
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact commutatorElement_eq_one_iff_mul_comm.mp h1
   have hsub : IsSubnormal L' (Subgroup.centralizer ({z'} : Set K)) := by
-    have h1 := isSubnormal_inf (isSubnormal_comap ψ h.subnormal)
+    have h1 := IsSubnormal.inf (IsSubnormal.comap ψ h.subnormal)
       (Subgroup.centralizer ({z'} : Set K))
     have h2 : (Subgroup.centralizer ({z} : Set X)).comap ψ ⊓
         Subgroup.centralizer ({z'} : Set K) = Subgroup.centralizer ({z'} : Set K) := by
@@ -327,14 +322,14 @@ theorem IsClassicalMember.exists_lift (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K X : 
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hψz']
       exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
     rw [h2] at h1
-    refine isSubnormal_trans (isSubnormal_of_normal_subgroupOf (le_inf hL'le hLC) ?_) h1
+    refine IsSubnormal.trans (Quasithin.A3.subnormal_of_normal (le_inf hL'le hLC) ?_) h1
     rw [Subgroup.normal_subgroupOf_iff (le_inf hL'le hLC)]
     intro x k hx hk
     obtain ⟨n, hn, l, hl, hkl⟩ := hdec k hk.1
     have : k * x * k⁻¹ = l * x * l⁻¹ := by
       rw [hkl]
       calc n * l * x * (n * l)⁻¹ = n * (l * x * l⁻¹) * n⁻¹ := by group
-        _ = l * x * l⁻¹ := CFSG.LieType.Steinberg.mul_mul_inv_of_mem_center (hcen hn) _
+        _ = l * x * l⁻¹ := center_conj_eq (hcen hn) _
     rw [this]
     exact L'.mul_mem (L'.mul_mem hl hx) (L'.inv_mem hl)
   refine ⟨L', z', ⟨hz'ord, hz'L, hperf'', hsub, ?_⟩, hL'map, hψz'⟩

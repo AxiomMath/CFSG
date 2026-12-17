@@ -1,7 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7P1
-public import Certificates.Certificate9320
+import Certificates.Kernel.Direct.C9320
 
 public section
 
@@ -14,14 +14,9 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Uniform
 
 
-theorem a7_pow_le_seven :
-    ∀ y : Hat2A7.A7, y ^ 1 = 1 ∨ y ^ 2 = 1 ∨ y ^ 3 = 1 ∨ y ^ 4 = 1 ∨ y ^ 5 = 1 ∨ y ^ 6 = 1 ∨
-      y ^ 7 = 1 :=
-  Certificates.certificate9320
-
 theorem orderOf_le_seven (y : Hat2A7.A7) : orderOf y ≤ 7 := by
   have key : ∃ k : ℕ, 0 < k ∧ k ≤ 7 ∧ y ^ k = 1 := by
-    rcases a7_pow_le_seven y with h | h | h | h | h | h | h <;>
+    rcases CertificateChecks.KernelDirect.C9320.a7_pow_le_seven y with h | h | h | h | h | h | h <;>
       exact ⟨_, by norm_num, by norm_num, h⟩
   obtain ⟨k, hk0, hk7, hk⟩ := key
   exact (orderOf_le_of_pow_eq_one hk0 hk).trans hk7

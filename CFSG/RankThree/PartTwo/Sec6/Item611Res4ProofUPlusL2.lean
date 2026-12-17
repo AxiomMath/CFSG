@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL2Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_conj_mem_of_elemAbelian {e : ℕ} (he : e ≠ 0)
   have hE'card : Nat.card E' = Nat.card E := by
     rw [← hE'map, Subgroup.card_map_of_injective (f := S.toMonoidHom) S.injective]
   have hE'e : CFSG.Assembly.IsElemAbelian 3 E' :=
-    Item434Kit.isElemAbelian_of_map_injective S.injective (hE'map ▸ hE)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' S.injective (hE'map ▸ hE)
   set ρ : PGammaL2 K →* (K ≃+* K) := SemidirectProduct.rightHom with hρ
   have hcyc : IsCyclic (K ≃+* K) :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three K hKc).2
@@ -42,7 +43,7 @@ theorem exists_conj_mem_of_elemAbelian {e : ℕ} (he : e ≠ 0)
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, hE'e.2 y hy, map_one]
   have h3 : 3 ≤ Nat.card (E' ⊓ ρ.ker : Subgroup (PGammaL2 K)) := by
-    have hcardE := Item434Alt.card_eq_card_inf_ker_mul_card_map ρ E'
+    have hcardE := card_eq_card_inf_ker_mul_card_map ρ E'
     have hd := Nat.le_of_dvd (by norm_num) hρ3
     rw [hE'card] at hcardE
     by_contra hlt
@@ -59,7 +60,7 @@ theorem exists_conj_mem_of_elemAbelian {e : ℕ} (he : e ≠ 0)
     rw [← hPmap, Subgroup.card_map_of_injective SemidirectProduct.inl_injective]
   have hPp : IsPGroup 3 P := by
     have h1 : IsPGroup 3 (E' ⊓ ρ.ker : Subgroup (PGammaL2 K)) :=
-      (Sec5.isPGroup_of_isElemAbelian hE'e).to_le inf_le_left
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE'e).to_le inf_le_left
     exact h1.comap_of_injective _ SemidirectProduct.inl_injective
   have : Finite (PGL2 K) := finite_pgl2
   obtain ⟨h, hh⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := unipPGL K)
@@ -99,7 +100,7 @@ theorem exists_conj_mem_of_elemAbelian {e : ℕ} (he : e ≠ 0)
   have hWmap : (W.comap π).map π = W := Subgroup.map_comap_eq_self hWrange
   refine ⟨x, hx1, hconj, ?_, ?_⟩
   · rw [hcent]
-    refine Item434Kit.isElemAbelian_of_map_injective hπinj ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hπinj ?_
     rw [hWmap]
     refine ⟨⟨⟨fun a b => Subtype.ext (map_conj_unipPGL_commute a.2 b.2)⟩⟩, fun w hw => ?_⟩
     exact pow_three_eq_one_of_mem_map_conj hw

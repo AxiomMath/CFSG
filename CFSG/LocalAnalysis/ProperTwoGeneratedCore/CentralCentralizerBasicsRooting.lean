@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasics
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.ProperTwoGeneratedCore.Assembly
 open CFSG.Open CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G}
-
-omit [Finite G] in
-theorem orderOf_inv_mul_mul_eq (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  simpa only [MulAut.conj_apply, inv_inv] using (MulAut.conj g⁻¹).orderOf_eq x
 
 theorem centralInvolution_exists_transport {z t : G}
     (hz : IsCentralInvolution (S : Subgroup G) z) (htz : IsConj t z) :
@@ -66,7 +63,7 @@ theorem centralInvolution_transport {z t : G} (hz : IsCentralInvolution (S : Sub
       g⁻¹ * z * g ∈ (S : Subgroup G) ∧ orderOf (g⁻¹ * z * g) = 2 ∧ g⁻¹ * z * g ≠ z := by
   obtain ⟨g, hgt, hgS⟩ := centralInvolution_exists_transport hz htz
   refine ⟨g, hgt, fun y hyS hyt => ⟨hgS y hyS hyt, ?_⟩, hgS z hz.1 (hz.2.2 t htS).symm,
-    (orderOf_inv_mul_mul_eq z g).trans hz.2.1, fun hs => hne ?_⟩
+    (GF2Type.CenterFour.orderOf_conj_eq' z g).trans hz.2.1, fun hs => hne ?_⟩
   · have hyz : y * z = z * y := hz.2.2 y hyS
     calc g⁻¹ * y * g * (g⁻¹ * z * g) = g⁻¹ * (y * z) * g := by group
       _ = g⁻¹ * (z * y) * g := by rw [hyz]
@@ -81,7 +78,7 @@ theorem centralInvolution_conj_mem_eq_of_rooting {z : G}
       ∃ y ∈ (S : Subgroup G), Commute y t ∧ y ^ n = z)
     (g : G) (hg : g⁻¹ * z * g ∈ (S : Subgroup G)) : g⁻¹ * z * g = z := by
   by_contra hne
-  have ht : orderOf (g⁻¹ * z * g) = 2 := (orderOf_inv_mul_mul_eq z g).trans hz.2.1
+  have ht : orderOf (g⁻¹ * z * g) = 2 := (GF2Type.CenterFour.orderOf_conj_eq' z g).trans hz.2.1
   have htz : IsConj (g⁻¹ * z * g) z := isConj_iff.mpr ⟨g, by group⟩
   obtain ⟨k, hk, hkS⟩ := centralInvolution_exists_transport hz htz
   obtain ⟨y, hyS, hyt, hyn⟩ := hcover _ hg ht hne
@@ -89,7 +86,7 @@ theorem centralInvolution_conj_mem_eq_of_rooting {z : G}
     have h := map_pow (MulAut.conj k⁻¹) y n
     simp only [MulAut.conj_apply, inv_inv] at h
     rw [← h, hyn]
-  have hs := hroot _ (hkS y hyS hyt) (by rw [hpow, orderOf_inv_mul_mul_eq]; exact hz.2.1)
+  have hs := hroot _ (hkS y hyS hyt) (by rw [hpow, GF2Type.CenterFour.orderOf_conj_eq']; exact hz.2.1)
   rw [hpow] at hs
   apply hne
   have h := hk.trans hs.symm
@@ -139,28 +136,13 @@ theorem coreSetting_rooting_false (hset : CoreSetting G S H) {z : G}
       ∃ y ∈ (S : Subgroup G), Commute y t ∧ y ^ n = z) : False :=
   rooting_false_of_isSimpleGroup hset.simple hset.nonabelian hz n hroot hcover
 
-omit [Finite G] in
-theorem orderOf_eq_four_of_orderOf_sq_eq_two {y : G} (h : orderOf (y ^ 2) = 2) :
-    orderOf y = 4 := by
-  have h4 : y ^ 4 = 1 := by
-    have hp := pow_orderOf_eq_one (y ^ 2)
-    rwa [h, ← pow_mul] at hp
-  have hdvd : orderOf y ∣ 4 := orderOf_dvd_of_pow_eq_one h4
-  have hn2 : ¬ orderOf y ∣ 2 := by
-    intro h2
-    rw [orderOf_dvd_iff_pow_eq_one.mp h2, orderOf_one] at h
-    norm_num at h
-  have hle : orderOf y ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hpos : 0 < orderOf y := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
-  interval_cases hy : orderOf y <;> omega
-
 theorem coreSetting_rooting_order_four_false (hset : CoreSetting G S H) {z : G}
     (hz : IsCentralInvolution (S : Subgroup G) z)
     (hsq : ∀ y ∈ (S : Subgroup G), orderOf y = 4 → y ^ 2 = z)
     (hcover : ∀ t ∈ (S : Subgroup G), orderOf t = 2 → t ≠ z →
       ∃ y ∈ (S : Subgroup G), Commute y t ∧ orderOf y = 4) : False := by
   refine coreSetting_rooting_false hset hz 2
-    (fun y hyS hy2 => hsq y hyS (orderOf_eq_four_of_orderOf_sq_eq_two hy2))
+    (fun y hyS hy2 => hsq y hyS (perp_orderOf_eq_four hy2))
     (fun t htS ht hne => ?_)
   obtain ⟨y, hyS, hyt, hy4⟩ := hcover t htS ht hne
   exact ⟨y, hyS, hyt, hsq y hyS hy4⟩

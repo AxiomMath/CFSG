@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,11 +38,6 @@ noncomputable def centerQuotientEquiv
   QuotientGroup.congr (Subgroup.center G) (Subgroup.center Image) equivalence
     (map_center_eq_of_mulEquiv equivalence)
 
-theorem quasisimple_of_mulEquiv
-    {G Image : Type*} [Group G] [Group Image] (equivalence : G ≃* Image)
-    (hquasisimple : IsQuasisimple G) : IsQuasisimple Image :=
-  hquasisimple.of_mulEquiv equivalence.symm
-
 theorem mapped_internal_normal_subgroup_normal_subgroupOf
     {G : Type*} [Group G] (overgroup : Subgroup G)
     (internalGroup : Subgroup overgroup) (hnormal : internalGroup.Normal) :
@@ -65,48 +62,19 @@ theorem normal_quasisimple_internal_subgroup_maps_to_component
       (internalGroup.equivMapOfInjective overgroup.subtype overgroup.subtype_injective)
       hquasisimple
 
-theorem normal_subgroupOf_map
-    {G Image : Type*} [Group G] [Group Image]
-    (homomorphism : G →* Image)
-    (subgroup overgroup : Subgroup G) (hbound : subgroup ≤ overgroup)
-    (hnormal : (subgroup.subgroupOf overgroup).Normal) :
-    ((Subgroup.map homomorphism subgroup).subgroupOf
-      (Subgroup.map homomorphism overgroup)).Normal := by
-  apply (Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hbound)).mpr
-  intro element conjugator helement hconjugator
-  obtain ⟨preimage, hpreimage, rfl⟩ := helement
-  obtain ⟨conjugatorPreimage, hconjugatorPreimage, rfl⟩ := hconjugator
-  have hconjugate := (Subgroup.normal_subgroupOf_iff hbound).mp hnormal
-    preimage conjugatorPreimage hpreimage hconjugatorPreimage
-  exact ⟨conjugatorPreimage * preimage * conjugatorPreimage⁻¹, hconjugate,
-    by simp only [map_mul, map_inv]⟩
-
-theorem cfsg_isSubnormal_map
-    {G Image : Type*} [Group G] [Group Image]
-    (homomorphism : G →* Image)
-    {subgroup overgroup : Subgroup G} (hsubnormal : IsSubnormal subgroup overgroup) :
-    IsSubnormal (Subgroup.map homomorphism subgroup) (Subgroup.map homomorphism overgroup) :=
-  hsubnormal.map homomorphism
-
-theorem cfsg_isSubnormal_trans
-    {G : Type*} [Group G] {subgroup intermediate overgroup : Subgroup G}
-    (hfirst : IsSubnormal subgroup intermediate) (hsecond : IsSubnormal intermediate overgroup) :
-    IsSubnormal subgroup overgroup :=
-  hfirst.trans hsecond
-
 theorem component_internal_normal_overgroup_maps_to_component
     {G : Type*} [Group G] (overgroup : Subgroup G) (hovergroupNormal : overgroup.Normal)
     (component : Subgroup overgroup) (hcomponent : IsComponentOf component ⊤) :
     IsComponentOf (Subgroup.map overgroup.subtype component) ⊤ := by
   let : overgroup.Normal := hovergroupNormal
   refine ⟨le_top, ?_, ?_⟩
-  · have hmapped := cfsg_isSubnormal_map overgroup.subtype hcomponent.2.1
+  · have hmapped := IsSubnormal.map overgroup.subtype hcomponent.2.1
     have htop : Subgroup.map overgroup.subtype ⊤ = overgroup := by
       apply le_antisymm (Subgroup.map_subtype_le _)
       intro element helement
       exact ⟨⟨element, helement⟩, Subgroup.mem_top _, rfl⟩
     rw [htop] at hmapped
-    exact cfsg_isSubnormal_trans hmapped
+    exact IsSubnormal.trans hmapped
       (IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤))
   · exact quasisimple_of_mulEquiv
       (component.equivMapOfInjective overgroup.subtype overgroup.subtype_injective)
@@ -166,7 +134,7 @@ theorem central_extension_normal_simple_factor_has_normal_quasisimple_lift
     exact Subgroup.mem_center_iff.mp (hrestrictedCentral helement) other.val
   have hcenter := surjective_centerless_image_center_eq_kernel
     (restrictedMap.comp derivedGroup.subtype) hderivedSurjective hderivedKernel
-    (nonabelian_simple_center_eq_bot hnonab)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)
   let quotientEquiv := (QuotientGroup.quotientMulEquivOfEq hcenter).trans
     (QuotientGroup.quotientKerEquivOfSurjective
       (restrictedMap.comp derivedGroup.subtype) hderivedSurjective)

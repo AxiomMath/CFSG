@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL1
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -231,7 +232,7 @@ theorem commutator_cocyc_le_fix (hZ : Z ≤ center G) (φ : G →* G) :
   have e : ⁅φ a, φ b⁆ = ⁅a * (a⁻¹ * φ a), b * (b⁻¹ * φ b)⁆ := by
     rw [mul_inv_cancel_left, mul_inv_cancel_left]
   rw [map_commutatorElement, e]
-  exact PSL.commutatorElement_mul_mem_center a b (hZ ha) (hZ hb)
+  exact comm_mul_central a b (hZ ha) (hZ hb)
 
 theorem le_map_commutator_fix_of_perfect (hZ : Z ≤ center G)
     (hw : ∀ g : G, w (g : G ⧸ Z) = (φ g : G ⧸ Z)) {L : Subgroup (G ⧸ Z)}
@@ -283,12 +284,6 @@ theorem isSubnormal_map_of_fix (hZ : Z ≤ center G) (hw : ∀ g : G, w (g : G �
 
 end Lift
 
-theorem commutator_le_self' {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 section Layer
 
 variable {G : Type} [Group G] {Z : Subgroup G} [Z.Normal] [Finite (G ⧸ Z)]
@@ -302,7 +297,7 @@ theorem noL2At_of_fix_layer (hZ : Z ≤ center G) (hw : ∀ g : G, w (g : G ⧸ 
 
 theorem noL2At_of_fix (hZ : Z ≤ center G) (hw : ∀ g : G, w (g : G ⧸ Z) = (φ g : G ⧸ Z))
     (hB : QuatBlock ((fixOf φ).map (QuotientGroup.mk' Z))) : NoL2At w :=
-  noL2At_of_fix_layer hZ hw le_rfl (commutator_le_self' _) hB
+  noL2At_of_fix_layer hZ hw le_rfl (Subgroup.commutator_le_self _) hB
 
 theorem noL2At_of_fix_blocks (hZ : Z ≤ center G) (hw : ∀ g : G, w (g : G ⧸ Z) = (φ g : G ⧸ Z))
     {F₁ F₂ : Subgroup G} (hF₁ : F₁ ≤ fixOf φ) (hF₂ : F₂ ≤ fixOf φ)

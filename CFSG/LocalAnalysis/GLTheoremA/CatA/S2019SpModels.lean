@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
+import CFSG.Mathlib.LinearAlgebra.Basis.Defs
 
 public section
 
@@ -213,14 +214,6 @@ variable {E M : Type*} [Field E] [AddCommGroup M] [Module E M] {ι : Type*} [Dec
 omit [DecidableEq ι] in
 theorem nb_apply (b : Module.Basis ι E M) (i j : ι) (z : M) : nb b i j z = b.coord j z • b i := rfl
 
-omit [DecidableEq ι] in
-private theorem coord_self (b : Module.Basis ι E M) (i : ι) : b.coord i (b i) = 1 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same]
-
-private theorem coord_ne (b : Module.Basis ι E M) {i j : ι} (hij : i ≠ j) :
-    b.coord j (b i) = 0 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hij]
-
 theorem nb_mul_self (b : Module.Basis ι E M) {i j : ι} (hij : i ≠ j) : nb b i j * nb b i j = 0 := by
   refine LinearMap.ext fun z => ?_
   rw [mul_apply_eq_comp, nb_apply, nb_apply, map_smul, coord_ne b hij, smul_zero, zero_smul,
@@ -248,21 +241,21 @@ variable (b : Module.Basis ι E M) {i j : ι}
 theorem coord_diagMap_i (hij : i ≠ j) (l : E) (z : M) :
     b.coord i (diagMap b i j l z) = l * b.coord i z := by
   rw [diagMap_apply]
-  simp only [map_add, map_smul, coord_self, coord_ne b (Ne.symm hij), smul_eq_mul]
+  simp only [map_add, map_smul, coord_self', coord_ne b (Ne.symm hij), smul_eq_mul]
   ring
 
 theorem coord_diagMap_j (hij : i ≠ j) (l : E) (z : M) :
     b.coord j (diagMap b i j l z) = l⁻¹ * b.coord j z := by
   rw [diagMap_apply]
-  simp only [map_add, map_smul, coord_self, coord_ne b hij, smul_eq_mul]
+  simp only [map_add, map_smul, coord_self', coord_ne b hij, smul_eq_mul]
   ring
 
 theorem diagMap_bi (hij : i ≠ j) (l : E) : diagMap b i j l (b i) = l • b i := by
-  rw [diagMap_apply, coord_self, coord_ne b hij]
+  rw [diagMap_apply, coord_self', coord_ne b hij]
   module
 
 theorem diagMap_bj (hij : i ≠ j) (l : E) : diagMap b i j l (b j) = l⁻¹ • b j := by
-  rw [diagMap_apply, coord_self, coord_ne b (Ne.symm hij)]
+  rw [diagMap_apply, coord_self', coord_ne b (Ne.symm hij)]
   module
 
 theorem diagMap_comp (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
@@ -327,14 +320,14 @@ theorem modelPair_lin (b : Module.Basis ι E M) (h2 : (2 : E) ≠ 0) (hij : i �
     intro h
     have h' := congrArg (b.coord j) h
     simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nb_apply, map_add,
-      map_smul, smul_eq_mul, coord_self, coord_ne b hij, coord_ne b (Ne.symm hij)] at h'
+      map_smul, smul_eq_mul, coord_self', coord_ne b hij, coord_ne b (Ne.symm hij)] at h'
     apply mul_ne_zero hc hc'
     linear_combination -h'
   · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (b.coord i) h
     simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nb_apply, map_add,
-      map_smul, map_neg, smul_eq_mul, coord_self, coord_ne b (Ne.symm hij)] at h'
+      map_smul, map_neg, smul_eq_mul, coord_self', coord_ne b (Ne.symm hij)] at h'
     apply mul_ne_zero h2 hc
     linear_combination h'
 

@@ -336,7 +336,7 @@ theorem hasLeviCensus_of_sum {Q : Type} [Group Q] [Finite Q] {ι₁ ι₂ : Type
       (fun j => by rcases j with a | b; exacts [hidx₁ a, hidx₂ b])
   have hn : (MonoidHom.pi β').range ≤ normalizer (Subgroup.pi Set.univ S :
       Set (∀ j, plusSumGroup G₁ G₂ j)) :=
-    le_normalizer_of_commutator_le hpile hcomm
+    le_normalizer_of_commutator_self hpile hcomm
   let H : Subgroup Q := ((⊤ : Subgroup Q).subgroupOf (⊤ : Subgroup Q)).comap
     (Subgroup.topEquiv.symm : Q ≃* ↥(⊤ : Subgroup Q)).toMonoidHom
   let β : ↥H →* ∀ j, plusSumGroup G₁ G₂ j := (MonoidHom.pi β').comp (Subgroup.subtype H)

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitHullTransport
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsicTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -54,7 +59,7 @@ theorem forall_commutator_mem_oddCoreIn_sup {C M : Subgroup X} (hMC : M ≤ C) {
   have hMSub : M ≤ Sub := fun m hm => ⟨hCn (hMC hm), h m hm⟩
   have hMbSub : conjugate M b ≤ Sub := by
     intro x hx
-    rw [UnbalancedLayer.mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have hxC : x ∈ C := by
       have h1 := mul_mem (mul_mem (inv_mem hbC) (hMC hx)) hbC
       rwa [show b⁻¹ * (b * x * b⁻¹) * b = x by group] at h1
@@ -82,7 +87,7 @@ theorem forall_mem_oddCoreIn_of_sup {γ b g : X} {M S : Subgroup X}
   have hSn : S ≤ normalizer ((oddCoreIn (centralizer ({γ} : Set X)) : Subgroup X) : Set X) :=
     hSC.trans (le_normalizer.trans (normalizer_le_normalizer_oddCoreIn _))
   refine inf_le_oddCoreIn (odd_card_oddCoreIn _) hSn (mem_inf.mpr ⟨?_, h1 s (hSK hs)⟩)
-  exact commutator_le_of_le_normalizer (zpowers_le.mpr hgS)
+  exact comm_le_of_le_normalizer (zpowers_le.mpr hgS)
     (commutator_mem_commutator hs (mem_zpowers g))
 
 theorem core_pumpUp (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgroup X}
@@ -145,9 +150,9 @@ theorem core_pumpUp (hI : TBInputs) (hX : TBSetting X) {a b γ : X} {S E : Subgr
     exact (mem_oddCoreIn_subgroupOf_iff hM _).mp (hle h1)
   obtain ⟨hDM, haM, -, -⟩ := UnbalancedLayer.odd_fixed_core_active_two_component ha2 hDC hDn
     hDodd hMc hLD
-  have haMX : a ∈ normalizer (M : Set X) := UnbalancedLayer.mem_normalizer_of_subgroupOf hM haM
+  have haMX : a ∈ normalizer (M : Set X) := AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hM haM
   have hEM : E ≤ normalizer (M : Set X) := fun e he =>
-    UnbalancedLayer.mem_normalizer_of_subgroupOf hM
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hM
       (hDM (show (⟨e, (hC.hE he).2⟩ : Cγ) ∈ D from mem_inf.mpr ⟨hC.hEa he, (hC.hE he).2⟩))
   refine ⟨M, hM, hMc, hSK, hSKc, haMX, hEM, fun h => ?_, ?_⟩
   · exact hC.hprop.not_trivial_left hC.ha hEodd

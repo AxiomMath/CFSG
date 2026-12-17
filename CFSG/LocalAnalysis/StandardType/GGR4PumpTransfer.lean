@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGR4Lemma47c
 public import CFSG.LocalAnalysis.StandardType.GGR4AutInn
 public import CFSG.LocalAnalysis.StandardType.GGR4Centre
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeHypSix
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,31 +31,6 @@ private theorem r4m_center_coprime {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp
     (hperf : commutator Y = ⊤) (hlab : GGHasLabel lab (Y ⧸ Subgroup.center Y)) :
     ∀ g ∈ Subgroup.center Y, Nat.Coprime p (orderOf g) := fun g hg =>
   r4m_coprime_of_order_eq_two_pow hp hp2 (ggCentreTwo_of_label hZ hlab2 htag hperf hlab g hg)
-
-private theorem r4m_eq_of_mul_inv_mem_center {X : Type} [Group X] (hperf : commutator X = ⊤)
-    {α β : MulAut X} (h : ∀ l : X, α l * (β l)⁻¹ ∈ Subgroup.center X) : α = β := by
-  let δ : X →* X :=
-    { toFun := fun l => α l * (β l)⁻¹
-      map_one' := by simp
-      map_mul' := fun l m => by
-        have hzm : (α m * (β m)⁻¹) * (β l)⁻¹ = (β l)⁻¹ * (α m * (β m)⁻¹) :=
-          (Subgroup.mem_center_iff.mp (h m) ((β l)⁻¹)).symm
-        show α (l * m) * (β (l * m))⁻¹ = (α l * (β l)⁻¹) * (α m * (β m)⁻¹)
-        rw [map_mul, map_mul, mul_inv_rev]
-        calc α l * α m * ((β m)⁻¹ * (β l)⁻¹)
-            = α l * ((α m * (β m)⁻¹) * (β l)⁻¹) := by group
-          _ = α l * ((β l)⁻¹ * (α m * (β m)⁻¹)) := by rw [hzm]
-          _ = (α l * (β l)⁻¹) * (α m * (β m)⁻¹) := by group }
-  have hδcenter : ∀ l, δ l ∈ Subgroup.center X := h
-  have hker : commutator X ≤ δ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (hδcenter b)) (δ a)
-  have htop : δ.ker = ⊤ := by rw [eq_top_iff, ← hperf]; exact hker
-  ext l
-  have hl : l ∈ δ.ker := by rw [htop]; exact Subgroup.mem_top l
-  exact mul_inv_eq_one.mp (by simpa [δ] using hl)
 
 theorem r4m_inn_of_subset_inn {G : Type} [Group G]
     {Bs X : Subgroup G} {R : Type} [Group R] {I : Set (MulAut R)}
@@ -85,19 +61,6 @@ theorem r4m_inn_of_subset_inn {G : Type} [Group G]
   have h1 := congrArg (fun z : ↥X => (z : G)) hl'
   rw [MulAut.conj_apply, ggGamma_coe] at h1
   exact h1.symm
-
-theorem r4m_hasLabel_subgroupOf {G : Type} [Group G] {lab : LargeEvenLabel}
-    {J X : Subgroup G} (hJX : J ≤ X)
-    (h : GGHasLabel lab (↥J ⧸ Subgroup.center ↥J)) :
-    GGHasLabel lab (↥(J.subgroupOf X) ⧸ Subgroup.center ↥(J.subgroupOf X)) := by
-  let e : ↥(J.subgroupOf X) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJX
-  have hmap : Subgroup.map e (Subgroup.center ↥(J.subgroupOf X)) = Subgroup.center ↥J :=
-    Subgroup.map_center_eq e
-  let iso : (↥(J.subgroupOf X) ⧸ Subgroup.center ↥(J.subgroupOf X)) ≃*
-      (↥J ⧸ Subgroup.center ↥J) := QuotientGroup.congr _ _ e hmap
-  refine largeEvenRawDatum_mono (fun R _ _ _ hq => ?_) h
-  obtain ⟨g⟩ := hq
-  exact ⟨iso.trans g⟩
 
 theorem r4m_component_J {G : Type} [Group G] {p : ℕ} {Bs X J : Subgroup G}
     (hBsN : Bs ≤ Subgroup.normalizer (X : Set G)) {x : G} (hxBs : x ∈ Bs)
@@ -142,7 +105,7 @@ theorem r4m_finish {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have hInn : ∀ b ∈ Bs, ∃ k ∈ X, ∀ l ∈ X, b * l * b⁻¹ = k * l * k⁻¹ :=
     r4m_inn_of_subset_inn θ hXperf hBsN hIinn hBs3
   obtain ⟨hsup, hdisj, hself, _hnorm, hcard_aut⟩ := ggLemma47c hBsEA hSC hZ' hInn
-  have hBXea : IsElemAbelian p (Bs ⊓ X) := isElemAbelian_mono hBsEA inf_le_left
+  have hBXea : IsElemAbelian p (Bs ⊓ X) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBsEA inf_le_left
   let A : Subgroup (MulAut ↥X) :=
     Subgroup.map (MulAut.conj : ↥X →* MulAut ↥X) ((Bs ⊓ X).subgroupOf X)
   have hAker : (MulAut.conj.comp ((Bs ⊓ X).subgroupOf X).subtype).ker = ⊥ := by

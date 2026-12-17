@@ -13,13 +13,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX.isPGroup
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 private theorem w16g_even_W6_cost (h : Cfg133 A t 3) {z : MulAut W}
     {N : Subgroup (MulAut W)} (hD : Data8 A t z N)
     (hW6 : commSub ⊤ (Subgroup.zpowers z) ∈
@@ -31,7 +24,7 @@ private theorem w16g_even_W6_cost (h : Cfg133 A t 3) {z : MulAut W}
   obtain ⟨hXe, hXA, -, -⟩ := w16g_s13_eight_X_facts h hD
   set X : Subgroup (MulAut W) := conjClosure A (Subgroup.zpowers z) with hXdef
   set W6 : Subgroup W := commSub ⊤ (Subgroup.zpowers z) with hW6def
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian h.hp (by norm_num) hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card h.hp (by norm_num) hXe
   have htt : t * t = 1 := by rw [← pow_two]; exact h.ht2
   have htX : ∀ x ∈ X, t * x * t⁻¹ ∈ X := fun x hx => hXA t h.htA x hx
   have hW6mem : W6 ∈ s13IsoComps X := by rw [hW6def, hXdef]; exact hW6
@@ -69,7 +62,7 @@ private theorem w16g_even_W6_cost (h : Cfg133 A t 3) {z : MulAut W}
       have h1 : W6 ≤ fixV (Subgroup.zpowers z) ⊓ commSub ⊤ (Subgroup.zpowers z) :=
         le_inf hle le_rfl
       have h2 : fixV (Subgroup.zpowers z) ⊓ commSub ⊤ (Subgroup.zpowers z) = ⊥ :=
-        CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hoddz
+        EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hoddz
       exact le_bot_iff.mp (h2 ▸ h1)
     exact hW6ne hbot
   have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x :=
@@ -94,7 +87,7 @@ private theorem w16g_rk_commSub_top_eq_W6 (h : Cfg133 A t 3) {z : MulAut W}
   obtain ⟨hXe, -, -, -⟩ := w16g_s13_eight_X_facts h hD
   set X : Subgroup (MulAut W) := conjClosure A (Subgroup.zpowers z) with hXdef
   set C : Set (Subgroup W) := s13IsoComps X with hCdef
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian h.hp (by norm_num) hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card h.hp (by norm_num) hXe
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
   have : Fintype ↥C := Fintype.ofFinite _

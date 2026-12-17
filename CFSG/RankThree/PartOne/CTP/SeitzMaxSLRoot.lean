@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxLinear
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -31,15 +32,6 @@ theorem commutatorElement_mem' {x y : SpecialLinearGroup (Fin n) K} (hx : x ∈ 
   rw [commutatorElement_def]
   exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
-theorem exists_fin_ne_ne' (hn : 3 ≤ n) (a b : Fin n) : ∃ c : Fin n, c ≠ a ∧ c ≠ b := by
-  by_contra hcon
-  push Not at hcon
-  have h0 := hcon ⟨0, by omega⟩
-  have h1 := hcon ⟨1, by omega⟩
-  have h2 := hcon ⟨2, by omega⟩
-  simp only [Fin.ext_iff, ne_eq] at h0 h1 h2
-  omega
-
 theorem root_mem_of_root_mem (hk : slSub n k ≤ H) (hn : 3 ≤ n) {a : K} {i j i' j' : Fin n}
     (hij : i ≠ j) (hij' : i' ≠ j') (h : SpecialLinearGroup.transvection hij a ∈ H) :
     SpecialLinearGroup.transvection hij' a ∈ H := by
@@ -61,7 +53,7 @@ theorem root_mem_of_root_mem (hk : slSub n k ≤ H) (hn : 3 ≤ n) {a : K} {i j 
   have key : P i' j' := by
     by_cases hc : i' = j
     · by_cases hd : j' = i
-      · obtain ⟨m, hmi, hmj⟩ := exists_fin_ne_ne' hn i j
+      · obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
         have hA : P i m := tgt hP (Ne.symm hmi) (Ne.symm hmj)
         have hB : P j m := src hA (Ne.symm hij) (Ne.symm hmj)
         have hC : P j i := tgt hB (Ne.symm hij) hmi
@@ -97,7 +89,7 @@ def rootSubring (hk : slSub n k ≤ H) (hn : 3 ≤ n) : Subring K where
     rw [← SpecialLinearGroup.transvection_inv]
     exact H.inv_mem (ha i j hij)
   mul_mem' := fun {a b} ha hb i l hil => by
-    obtain ⟨j, hji, hjl⟩ := exists_fin_ne_ne' hn i l
+    obtain ⟨j, hji, hjl⟩ := exists_ne_ne hn i l
     have h := commutatorElement_mem' (H := H) (ha i j (Ne.symm hji)) (hb j l hjl)
     rwa [SpecialLinearGroup.commutatorElement_transvection (Ne.symm hji) hjl hil] at h
 

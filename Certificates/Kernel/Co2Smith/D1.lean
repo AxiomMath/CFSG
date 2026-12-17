@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co2Smith.D1KT0
 public import Certificates.Kernel.Co2Smith.D1KT1
 public import Certificates.Kernel.Co2Smith.D1KT2
 import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -142,7 +143,7 @@ theorem d1Elt_eq : d1EltOK = d1EltK := by
 theorem d1Lam1_eq : d1Lam1OK = d1Lam1K := by
   unfold d1Lam1OK d1Lam1K
   rw [QD_eq]
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i _
   rw [X0_eq, qRows_eq, contains_list, glZ_eq,
     show #[unpackR 22 (d1qK (d1QK.getD i 0))] = ([d1qK (d1QK.getD i 0)].map (unpackR 22)).toArray
@@ -152,14 +153,14 @@ theorem d1Lam1_eq : d1Lam1OK = d1Lam1K := by
 theorem d1Lam2_eq : d1Lam2OK = d1Lam2K := by
   unfold d1Lam2OK d1Lam2K
   rw [QD_eq]
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i _
   rw [B8_eq, FR_eq, contains_list, (frame_eqs).2.2.2.2.2.1,
     show #[unpackR 22 (d1fK (d1QK.getD i 0)), unpackR 22 x25K] =
       ([d1fK (d1QK.getD i 0), x25K].map (unpackR 22)).toArray from rfl, run_eq, Tgt_eq,
     List.all_map]
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro t _
   exact contains_arr _ t
 
@@ -265,7 +266,7 @@ theorem d1Tree_eq (hs : d1Tree.size = 576) (hrow : ∀ i < 576, d1TreeRow i = tr
     unfold d1TreeRow at h
     rw [← take_all d1UL [] _ (by rw [UL_length, hs]; omega)] at h
     rw [← h]
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro k hk
     rw [List.mem_range] at hk
     unfold d1Sep
@@ -318,7 +319,7 @@ theorem d1Orb_eq (hw : (d1Orb.toList.all fun p => p.all (· < 22)) = true) (h : 
   refine ⟨⟨⟨hs, ?_⟩, ?_⟩, ?_⟩
   · rw [← Array.all_toList]
     rw [← hm]
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro p hp
     rw [glR_eq (orbWords_lt hw hp), glR_eq (inv_lt (orbWords_lt hw hp)), mulRows_unpack, idRows_eq,
       beq_unpack]

@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGWitOrth
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClass
 public import CFSG.LocalAnalysis.StandardType.GGWitExcAbstract
 public import CFSG.LocalAnalysis.StandardType.GGWitExcModel
+import CFSG.LocalAnalysis.StandardType.GGWitOrthClassCrAux
+import CFSG.LocalAnalysis.StandardType.GGWitOrthClassDim3Aux3
+import CFSG.LocalAnalysis.StandardType.GGWitOrthClassL51Aux
+import CFSG.LocalAnalysis.StandardType.GGWitOrthCrAux2
+import CFSG.LocalAnalysis.StandardType.GGWitOrthL51Aux4
 
 public section
 
@@ -36,7 +41,7 @@ theorem ggWitnessInput_holds : WitnessInput := by
         have hd6 : 6 ≤ Module.finrank (ZMod p) U := by omega
         refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
         intro r hr hrefl
-        exact Or.inr (wit_orth_l51 hp hp2 hp3 hd6 Q hQ hA r hr hrefl)
+        exact Or.inr (owL5_wit_orth_l51 hp hp2 hp3 hd6 Q hQ hA r hr hrefl)
       · have hp5 : 5 ≤ p := by
           have h2 : 2 ≤ p := hp.two_le
           have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
@@ -44,7 +49,7 @@ theorem ggWitnessInput_holds : WitnessInput := by
         have hd4 : 4 ≤ Module.finrank (ZMod p) U := by omega
         refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
         intro r hr hrefl
-        exact Or.inl (wit_orth_cr hp hp2 hp5 hd4 Q hQ hA r hr hrefl)
+        exact Or.inl (owCr_wit_orth_cr hp hp2 hp5 hd4 Q hQ hA r hr hrefl)
   | orthClass Q c hQ hc hA =>
     by_cases hp3 : p = 3
     · by_cases hd3 : Module.finrank (ZMod p) U = 3
@@ -59,7 +64,7 @@ theorem ggWitnessInput_holds : WitnessInput := by
           · have hd6 : 6 ≤ Module.finrank (ZMod p) U := by omega
             refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
             intro r hr hrefl
-            exact Or.inr (wit_orthClass_l51 hp hp2 Q hQ c hc hA hp3 hd6 r hr hrefl)
+            exact Or.inr (owC5_wit_orthClass_l51 hp hp2 Q hQ c hc hA hp3 hd6 r hr hrefl)
     · by_cases hp5 : p = 5
       · by_cases hd3 : Module.finrank (ZMod p) U = 3
         · rcases wit_orthClass_five_three hp hp2 Q hQ c hc hA hai hp5 hd3 with h | h
@@ -68,21 +73,21 @@ theorem ggWitnessInput_holds : WitnessInput := by
         · have hd4 : 4 ≤ Module.finrank (ZMod p) U := by omega
           refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
           intro r hr hrefl
-          exact Or.inl (wit_orthClass_cr hp hp2 Q hQ c hc hA (by omega : 5 ≤ p) hd4 r hr hrefl)
+          exact Or.inl (owCc_wit_orthClass_cr hp hp2 Q hQ c hc hA (by omega : 5 ≤ p) hd4 r hr hrefl)
       · have hp7 : 7 ≤ p := by
           have h2 : 2 ≤ p := hp.two_le
           have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
           have h6 : p ≠ 6 := by rintro rfl; norm_num at hp
           omega
         by_cases hd3 : Module.finrank (ZMod p) U = 3
-        · rcases wit_orthClass_dim3 hp hp2 Q hQ c hc hA hp7 hd3 with h | h
+        · rcases owD3_wit_orthClass_dim3 hp hp2 Q hQ c hc hA hp7 hd3 with h | h
           · exact Or.inr (Or.inr (Or.inl h))
           · exact Or.inr (Or.inr (Or.inr (Or.inr
               (fun r hr hrefl => Or.inl (h r hr hrefl)))))
         · have hd4 : 4 ≤ Module.finrank (ZMod p) U := by omega
           refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
           intro r hr hrefl
-          exact Or.inl (wit_orthClass_cr hp hp2 Q hQ c hc hA (by omega : 5 ≤ p) hd4 r hr hrefl)
+          exact Or.inl (owCc_wit_orthClass_cr hp hp2 Q hQ c hc hA (by omega : 5 ≤ p) hd4 r hr hrefl)
   | gmmn f i₀ i₁ ζ m h01 hm hζ hA =>
     refine Or.inr (Or.inl ?_)
     rw [hA]

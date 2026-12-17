@@ -24,6 +24,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KStrongEmbedded72Hold
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneSixThirtyEight
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneSixNine
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.InnerBarDecomp
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -333,7 +336,7 @@ theorem fixes_abelian_bar_dataOfSetup
     (IsPGroup.disjoint_of_ne 3 2 (by norm_num) A (pCoreOf 2 L) hA3
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)).eq_bot
   have hψinj : Function.Injective ψ := injective_comp_subgroupOf_mk' hAL hAker
-  have hrange : ψ.range = Ab := (range_comp_subgroupOf_mk' hAL).trans hmap
+  have hrange : ψ.range = Ab := (UC22.uc22r3e5c_bar2_map_range hAL).trans hmap
   have hAcomm : IsMulCommutative A := by
     refine ⟨⟨fun a b => ?_⟩⟩
     apply hψinj
@@ -412,7 +415,7 @@ theorem star_inputs_dataOfSetup
           UCK.k36OddDefChar_holds UCK.k315Spor_holds UCK.k36EqlStarSporGe4_holds) UCK.l34OuterFree) S
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   exact ⟨hSg, h614, r6_38_dataOfSetup hS S,
     r858_of_r857 hSg (UC22.R856Normal.r857_of_data hSg h614),
@@ -489,7 +492,7 @@ theorem commutator_le_of_normal_g2_center_dataOfSetup
     g2AutSylowCentralizer_of_isInner
     hp hp3 hpf hZU hc.gamma hc.sylowP.le hc.mem.1.le hnormL hc.le hZQ hZcQ hQZ
     hc.sylowQ.le hc.sylowQ.exists_sylow_eq_subgroupOf hc.inf_pCore_eq_bot hQZ h.le h.card
-    h64 hN (center_eq_bot_of_lieModel_g2 hmodel) hmodel htX htZ hnot
+    h64 hN (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 hmodel) hmodel htX htZ hnot
 
 end NormalG2Center
 
@@ -505,9 +508,9 @@ theorem false_of_normal_g2_inner_dataOfSetup
       (x * y * x⁻¹) * (l * y * l⁻¹)⁻¹ ∈ pCoreOf 2 L) : False := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hSimple : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
+  have hSimple : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel hmodel
   have hcent : center (Bar2 L) = ⊥ :=
-    @P22w.center_eq_bot_of_isSimpleGroup (Bar2 L) _ hSimple hX.cex.mem.2.2
+    @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ hSimple hX.cex.mem.2.2
   have hXZ := le_center_sylow_of_normal_inner_dataOfSetup hS hUC hC S hX hML hcent hInner
   have hLX := commutator_le_of_normal_g2_center_dataOfSetup hS hUC hC S hX hML hp3 hmodel hXZ
   obtain ⟨hSg, h614, h638, h858, h72, h76⟩ := star_inputs_dataOfSetup hS hUC hC S
@@ -529,7 +532,7 @@ theorem false_of_normal_d4_f4_of_commutator_dataOfSetup
       ∃ f : ℕ, CFSG.Blueprint.LieModel (Bar2 L) .twistedF4 0 2 f) : False := by
   obtain ⟨hSg, h614, h638, h858, h72, h76⟩ := star_inputs_dataOfSetup hS hUC hC S
   have hSimple : IsSimpleGroup (Bar2 L) := by
-    rcases hmodel with ⟨p, f, h⟩ | ⟨f, h⟩ <;> exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+    rcases hmodel with ⟨p, f, h⟩ | ⟨f, h⟩ <;> exact Evidence.isSimpleGroup_of_lieModel h
   apply false_of_lie_families_of_choiceX_of_sigmaStd g2NonsplitSylowInput_holds
     trialityTorusSylowInput_holds lieOutCyclicInput_holds hSg h614 h638 h858 h72 h76
     kStrongEmbedded72_holds hX hLX hSimple

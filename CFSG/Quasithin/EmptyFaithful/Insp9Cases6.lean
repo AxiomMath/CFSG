@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases3
 public import CFSG.Quasithin.EmptyFaithful.Insp9P7
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -42,14 +46,14 @@ theorem b56_four_dvd_or_three_primes {G : Subgroup (MulAut W)}
     exact Group.IsPerfect.not_isSolvable ↥(quasithinGenFitting G) hsolv
   · left
     obtain ⟨G₁, G₂, hsup, hinf, hcomm, hF₁, hF₂, -⟩ := h3
-    have hprod := card_sup_eq_mul hcomm hinf
+    have hprod := card_sup_of_comm hcomm hinf
     rw [hsup] at hprod
     rw [hprod]
     exact (Nat.mul_dvd_mul (b56FL_even hF₁) (b56FL_even hF₂) : 2 * 2 ∣ _)
   · left
     obtain ⟨G₁, G₂, t, hG, -, -, ⟨e⟩, -⟩ := h4
     have hG1card : Nat.card ↥G₁ = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     have hle : G₁ ≤ G := hG ▸ le_sup_left.trans le_sup_left
     have := Subgroup.card_dvd_of_le hle

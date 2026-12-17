@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergMGmatInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.ComponentClassification.BMCase
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Existence CFSG.Monster.Visible
-
-instance hmat_Qmat_normal : (Qmat.subgroupOf Hmat).Normal :=
-  gmat_rhoQvis_normal
 
 theorem hmat_Qmat_characteristic : (Qmat.subgroupOf Hmat).Characteristic := by
   change rhoQvis.Characteristic
@@ -40,7 +39,7 @@ theorem hmat_quotient_nonabelian : ∃ a b : Hmat ⧸ Qmat.subgroupOf Hmat, a * 
 
 theorem hmat_center_quotient : Subgroup.center (Hmat ⧸ Qmat.subgroupOf Hmat) = ⊥ := by
   have : IsSimpleGroup (Hmat ⧸ Qmat.subgroupOf Hmat) := hmat_quotient_isSimpleGroup
-  exact center_eq_bot_of_isSimpleGroup hmat_quotient_nonabelian
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hmat_quotient_nonabelian
 
 theorem native_M_visible_centralizer_schreier
     (hautH : ∀ β : MulAut Hmat, ∃ h : Hmat, β = MulAut.conj h) :

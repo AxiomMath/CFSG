@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartD
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aShA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -72,7 +74,7 @@ theorem borelPair_of_residual [Finite Q] {S : Subgroup Q}
     intro j
     have hcov : P j ⋖ ⊤ := (hres.2.2.1 (P j) (hres.2.1 j)).mpr ⟨j, rfl⟩
     have hle : P j ≤ Subgroup.normalizer (dInf (P j) : Set Q) := by
-      rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore]
+      rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore']
       exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _)
     rcases hcov.eq_or_eq hle le_top with e | e
     · exact e
@@ -91,7 +93,7 @@ theorem top_not_of_card [Finite Q] (hQ : Nat.card Q = 60480) {S : Subgroup Q} :
   have h1 := (CFSG.pCore 2 ↥(⊤ : Subgroup Q)).card_eq_card_quotient_mul_card_subgroup
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp
     (CFSG.pCore_isPGroup : IsPGroup 2 ↥(CFSG.pCore 2 ↥(⊤ : Subgroup Q)))
-  rw [Nat.card_congr e.toEquiv, card_SL2_four hF, Subgroup.card_top, hQ, ha] at h1
+  rw [Nat.card_congr e.toEquiv, card_sl2_four hF, Subgroup.card_top, hQ, ha] at h1
   have h2 : 2 ^ a = 1008 := by omega
   have ha' : a < 10 := by
     by_contra hc
@@ -146,11 +148,6 @@ theorem embSL_range_ne_bot [CharP K 2] (hK4 : ∃ s : Finset K, s.card = 4) (j :
 
 variable [Finite K]
 
-theorem card_SL3_four (hK : Nat.card K = 4) :
-    Nat.card (SpecialLinearGroup (Fin 3) K) = 60480 := by
-  rw [card_SL_eq (by norm_num), hK]
-  decide
-
 theorem card_upperTriangular_three (hK : Nat.card K = 4) :
     Nat.card ↥(upperTriangular 3 K) = Nat.card ↥(unitriangular 3 K) * 9 := by
   have hT : diagSL 3 K ≤
@@ -172,7 +169,7 @@ theorem exists_borelPair_sl3 [Finite Q] (hK : Nat.card K = 2 ^ 2)
   have hK4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four (by omega)
   obtain ⟨P0, hP0⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hP0 ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P0
+    hP0 ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P0
   have h₀ := linear_three_residual_of_cover ⟨2, hK⟩ (MonoidHom.id _) Function.surjective_id
     (by rw [MonoidHom.ker_id]; exact bot_le)
   simp only [Subgroup.map_id] at h₀
@@ -192,7 +189,7 @@ theorem exists_borelPair_sl3 [Finite Q] (hK : Nat.card K = 2 ^ 2)
   have hN : ∀ X : Subgroup Q, X.Normal → ⁅X, X⁆ = X → X ≠ ⊥ → X = ⊤ := fun X hXn hXp hX1 =>
     eq_top_of_normal_of_equiv e (fun Y hYn hYp hY1 => eq_top_of_normal_SL3 hYn hYp hY1) hXn hXp
       hX1
-  have hcardQ : Nat.card Q = 60480 := by rw [Nat.card_congr e.toEquiv, card_SL3_four hK']
+  have hcardQ : Nat.card Q = 60480 := by rw [Nat.card_congr e.toEquiv, card_SL_three_four hK']
   have hinf : (Q3 K 0).map φ.symm.toMonoidHom ⊓ (Q3 K 1).map φ.symm.toMonoidHom ≤
       Subgroup.normalizer (S : Set Q) := by
     rw [← Subgroup.map_inf_eq _ _ _ φ.symm.injective, inf_eq_of_covBy (covBy_Q3 0) (covBy_Q3 1)

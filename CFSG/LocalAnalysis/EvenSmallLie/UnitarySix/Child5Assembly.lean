@@ -12,6 +12,11 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsTransfer
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsL44
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,39 +121,26 @@ section Inputs₃
 
 end Inputs₃
 
-theorem nat_card_F4 : Nat.card F4 = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  exact F4.card
-
-theorem exists_involution_of_standard {G : Type} [Group G] [Finite G] {L : Subgroup G}
-    (hset : StandardSetting G L) : ∃ t ∈ centralizer (L : Set G), orderOf t = 2 :=
-  hset.standard.exists_involution_centralizer
-
-theorem le_of_isSylowOf {G : Type} [Group G] {p : ℕ} {P K : Subgroup G} (h : IsSylowOf p P K) :
-    P ≤ K := by
-  obtain ⟨Q, rfl⟩ := h
-  exact map_subtype_le _
-
 theorem S_le_normalizer_D₂ {G : Type} [Group G] [Finite G] {d : YamadaD.Data G}
     (h : YamadaD.Hyp d) (hSL : d.S ≤ d.L) (hSA : d.S ≤ normalizer (d.A₂ : Set G))
     (hZS : d.S ⊓ centralizer (d.S : Set G) = zpowers d.z) :
     d.S ≤ normalizer (d.D₂ : Set G) := by
   intro x hx
   have hxt : x ∈ normalizer (zpowers d.t : Set G) :=
-    YamadaPar.mem_normalizer_of_conj_eq fun y hy => by
+    mem_normalizer_of_forall_conj_eq fun y hy => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       rw [(Commute.zpow_right (show Commute x d.t from h.comm_of_mem_L (hSL hx)) k).eq,
         mul_inv_cancel_right]
   have hxz : x ∈ normalizer (zpowers d.z : Set G) := by
     have hz : d.z ∈ d.S ⊓ centralizer (d.S : Set G) := hZS ▸ mem_zpowers d.z
-    exact YamadaPar.mem_normalizer_of_conj_eq fun y hy => by
+    exact mem_normalizer_of_forall_conj_eq fun y hy => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       rw [(Commute.zpow_right (show Commute x d.z from
         (mem_centralizer_iff.mp hz.2 x hx)) k).eq, mul_inv_cancel_right]
-  have hxC := h.C₂_normal (YamadaD.mem_normalizer_sup (hSA hx) hxt)
-  have hxV := h.X_le_normalizer_V₁ (YamadaD.mem_normalizer_sup hxz hxt)
-  exact YamadaD.Hyp.mem_normalizer_inf hxC
-    (YamadaD.mem_normalizer_of_conj_mem fun _ hn => YamadaD.conj_mem_centralizer hxV hn)
+  have hxC := h.C₂_normal (conj_sup_mem (hSA hx) hxt)
+  have hxV := h.X_le_normalizer_V₁ (conj_sup_mem hxz hxt)
+  exact mem_normalizer_inf_of_mem hxC
+    (mem_normalizer_of_forall fun _ hn => conj_mem_centralizer_of_mem_normalizer hxV hn)
 
 theorem normalizer_le_of_unique {G : Type} [Group G] [Finite G] {S A : Subgroup G}
     (hJ : ∀ X : Subgroup G, X ≤ S → (∀ x ∈ X, ∀ y ∈ X, x * y = y * x) → Nat.card X = 2 ^ 9 →
@@ -165,7 +157,7 @@ theorem normalizer_le_of_unique {G : Type} [Group G] [Finite G] {S A : Subgroup 
         _ = x * (b * a) * x⁻¹ := by rw [hAc a ha b hb]
         _ = x * b * x⁻¹ * (x * a * x⁻¹) := by group
     · rw [card_map_of_injective (MulEquiv.injective _), hA]
-  exact YamadaD.mem_normalizer_of_conj_mem fun a ha => hX ▸ ⟨a, ha, rfl⟩
+  exact mem_normalizer_of_forall fun a ha => hX ▸ ⟨a, ha, rfl⟩
 
 section Reduce
 
@@ -190,7 +182,7 @@ theorem childU6Centerless_of_n2 (h3 : Sec3DInput) (hX : Sec3Input)
     (hY : Y13CoordInput) (hN2 : N2Input F4) : ChildU6Centerless := by
   intro G _ _ L hset hZ hQ
   have : IsSimpleGroup G := hset.simple
-  obtain ⟨t, htL, ht⟩ := exists_involution_of_standard hset
+  obtain ⟨t, htL, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset
   obtain ⟨e₀⟩ := CFSG.LieType.Multipliers.U62.nonempty_mulEquiv_T46 hQ
   let e : L ≃* T46 :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e₀
@@ -200,9 +192,9 @@ theorem childU6Centerless_of_n2 (h3 : Sec3DInput) (hX : Sec3Input)
   have hV : ∀ v ∈ (sec3DData e t).V₁, v * v = 1 :=
     fun v hv => hH.V₁_sq hset.nonab hset.kProper hv
   have hN := hH.yamada_4_16_3 hB hC hV hQq h416 hcase
-  have s0 := section3Out hset hZ hQ htL ht F4 nat_card_F4 e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
+  have s0 := section3Out hset hZ hQ htL ht F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
   have hY13 := y13Hyp_of hH hB hC hV h416 hco s0.K₁_A₁ hN
-  have hSL : sS e ≤ L := le_of_isSylowOf s0.sylow
+  have hSL : sS e ≤ L := RankThree.PartTwo.Sec18.Item185Proof.le_of_isSylowOf_sub s0.sylow
   have hSA : sS e ≤ normalizer (sA₂ e : Set G) :=
     le_normalizer.trans (normalizer_le_of_unique hJ s0.A₂_le hH.A₂_comm hH.card_A₂)
   have hzS : (sec3DData e t).z ∈ sS e ⊓ centralizer (sS e : Set G) := hZS ▸ mem_zpowers _
@@ -211,24 +203,24 @@ theorem childU6Centerless_of_n2 (h3 : Sec3DInput) (hX : Sec3Input)
   obtain ⟨P, hPN, hPs, hPc, hPH, hSP, hD₁P, hD₂P, hV₁P, htP⟩ :=
     hY13.exists_sylow s0.sylow s0.K₁_le s0.A₁_le hSK (S_le_normalizer_D₂ hH hSL hSA hZS)
   obtain ⟨N₂, hN₂⟩ := hN2 hset hZ hQ htL ht e P hPs hPc hPH hSP hD₁P hD₂P hV₁P htP
-  have s3 := section3Out hset hZ hQ htL ht F4 nat_card_F4 e (sec3DData e t).V₁
+  have s3 := section3Out hset hZ hQ htL ht F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four e (sec3DData e t).V₁
     (sec3DData e t).D₁ (sec3DData e t).D₂
     (YamadaPar.nOne (sec3DData e t).D₁ (sec3DData e t).K₁ (sec3DData e t).D₂) N₂ P
   have s4 := YamadaD.section4Out hH hB hset.nonab hset.kProper hSL hZS
     (sec3Data e t (sec3DData e t).V₁ (sec3DData e t).D₁ (sec3DData e t).D₂
       (YamadaPar.nOne (sec3DData e t).D₁ (sec3DData e t).K₁ (sec3DData e t).D₂) N₂ P)
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-  obtain ⟨m1, m2, m3, m4, m5, m6⟩ := hY13.main F4 nat_card_F4
+  obtain ⟨m1, m2, m3, m4, m5, m6⟩ := hY13.main F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four
   obtain ⟨χ, hχ₂, hχ₃, hχS⟩ := s3.K₁_model
-  obtain ⟨c2, c3⟩ := hY13.card_inf_conjR_w YamadaInputs.l44Input F4 nat_card_F4 χ hχ₂ hχ₃
+  obtain ⟨c2, c3⟩ := hY13.card_inf_conjR_w YamadaInputs.l44Input F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four χ hχ₂ hχ₃
     (fun A hA => (mem_inf.mp (hχS A hA)).1) hPs hSP hD₁P
   have hX₂ : sX₂ e ≤ sS e := s3.S_b.symm.le.trans (inf_le_left.trans inf_le_left)
   have hX₃ : sX₃ e ≤ sS e := s3.S_c.symm.le.trans (inf_le_left.trans inf_le_left)
   have hKg : sK₁ e = sX₂ e ⊔ sX₃ e ⊔ zpowers (sw e 1) ⊔ zpowers (sw e 2) := s3.K₁_gen
   have hw₂ : sw e 1 ∈ sK₁ e := by
-    rw [hKg]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+    rw [hKg]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have hw₃ : sw e 2 ∈ sK₁ e := by
-    rw [hKg]; exact mem_sup_right (mem_zpowers _)
+    rw [hKg]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have hK₁ : sK₁ e ≤ sS e ⊔ zpowers (sw e 1) ⊔ zpowers (sw e 2) := by
     rw [hKg]
     exact sup_le (sup_le (sup_le (hX₂.trans (le_sup_left.trans le_sup_left))
@@ -271,19 +263,19 @@ theorem n2Input_of (h3 : Sec3DInput) (hX : Sec3Input) (hY : Y13CoordInput)
   have hV : ∀ v ∈ (sec3DData e t).V₁, v * v = 1 :=
     fun v hv => hH.V₁_sq hset.nonab hset.kProper hv
   have hN := hH.yamada_4_16_3 hB hC hV hQq h416 hcase
-  have s0 := section3Out hset hZ hQ htL ht F4 nat_card_F4 e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
+  have s0 := section3Out hset hZ hQ htL ht F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four e ⊥ ⊥ ⊥ ⊥ ⊥ ⊥
   have hNA := normalizer_le_of_unique hJ s0.A₂_le hH.A₂_comm hH.card_A₂
   have hSA : sS e ≤ normalizer (sA₂ e : Set G) := le_normalizer.trans hNA
-  have hSL : sS e ≤ L := le_of_isSylowOf s0.sylow
+  have hSL : sS e ≤ L := RankThree.PartTwo.Sec18.Item185Proof.le_of_isSylowOf_sub s0.sylow
   have hY14 := y14Hyp_of hH hB hC hV hco hco₂ s0.K₂_A₂ hN
-  obtain ⟨m1, m2, m3, m4, m5, m6⟩ := hY14.main F4 nat_card_F4
+  obtain ⟨m1, m2, m3, m4, m5, m6⟩ := hY14.main F4 LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four
   obtain ⟨q1, q2, q3, q4, j, hj, hjP, hj3, hjfix⟩ :=
     hP₁ hset hZ hQ htL ht e θ ιG hco P hPs hPc hPH hSP hD₁P hD₂P hV₁P htP
   have hX₁ : sX₁ e ≤ sS e := s0.S_a.symm.le.trans (inf_le_left.trans inf_le_left)
   have hX₂ : sX₂ e ≤ sS e := s0.S_b.symm.le.trans (inf_le_left.trans inf_le_left)
   have hK₂g : sK₂ e = sX₁ e ⊔ sX₂ e ⊔ zpowers (sw e 0) ⊔ zpowers (sw e 1) := s0.K₂_gen
   have hPD₁ : P ≤ normalizer ((sec3DData e t).D₁ : Set G) :=
-    (le_of_isSylowOf hPs).trans (nOne_le_normalizer_D₁ hH hN.1)
+    (RankThree.PartTwo.Sec18.Item185Proof.le_of_isSylowOf_sub hPs).trans (nOne_le_normalizer_D₁ hH hN.1)
   obtain ⟨p1, p2, p3, p4⟩ := hY14.P_fields (g1 hH hB hV) (g2 hH s0.sylow hSA s0.A₂_le hNL)
     (nS hH hB hZS hNA hNL) (fun s hs => hNL (mem_inf.mpr ⟨hSL hs, hSA hs⟩)) hK₂g hX₁ hX₂ hU hw₁
     YamadaN2.card_U3_inf_s01 hPc hSP hD₁P hD₂P htP hPD₁ q1 q2 q3 q4 hj hjP hj3 hjfix

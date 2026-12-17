@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS62Defs
 public import CFSG.LargeExtraspecial.AS62Fam1
 public import CFSG.LargeExtraspecial.AS62Inv
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem eq_or_eq_of_mem_Gamma {u s y : G} (hu : u ∈ S.QG) (huu : u * u = 1)
   have h2 := hK _ (conj_mem_Gamma S hc hzΓ) _ (conj_mem_Gamma S hc hyΓ) _ (conj_mem_Gamma S hc hv)
     (by rw [hconj3, hzyv, hcu])
   rw [hcy] at h2
-  have hinj := Setting.conj_injective c
+  have hinj := Fischer.conj_injective c
   rcases h1 with h1 | h1 | h1
   · exact absurd h1 hyz
   · rcases h2 with h2 | h2 | h2

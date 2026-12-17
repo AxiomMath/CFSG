@@ -1,11 +1,12 @@
 module
 
-public import Certificates.Certificate22223
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L34Cert
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
 public import CFSG.Sporadic.SuzOddCore.InvCentralizers
+import Certificates.Kernel.CF23L34.SuzProof
+public import Certificates.Data.GrSLitL34FactsCF23SuzCheck
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ structure SuzFusParts : Prop where
   ne : eqA 1782 suzY1Arr (idA 1782) = false
 
 theorem suzFusParts : SuzFusParts := by
-  have h := Certificates.certificate22223
+  have h := CertificateChecks.KernelLC.CF23Suz.suzFusOK_true
   simp only [suzFusOK, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩

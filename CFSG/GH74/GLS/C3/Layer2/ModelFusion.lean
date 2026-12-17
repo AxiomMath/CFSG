@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.ModelBridge
 public import CFSG.GH74.GLS.C3.Layer2.InvolutionExt
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -142,7 +143,7 @@ theorem fusion_of_modelIso
   have hSeq : S₁ = S := by
     by_contra hne
     have hlt : S₁ < S := lt_of_le_of_ne hS₁S hne
-    obtain ⟨b, hbS, hbS₁, hbN⟩ := exists_mem_normalizer_not_mem_of_lt h.sylowS.isPGroup hlt
+    obtain ⟨b, hbS, hbS₁, hbN⟩ := exists_mem_normalizer_of_lt' h.sylowS.isPGroup hlt
     have hbx : b * x * b⁻¹ ∈ S₁ := (mem_normalizer_iff.1 hbN x).1 hxS₁
     have hc1 : Nat.card ↥(centralizer ({x} : Set G) ⊓ S₁) = 64 := by
       rw [hCT S₁ hTS₁ hS₁S]; exact hT
@@ -197,7 +198,7 @@ theorem fusion_of_modelIso
   have hcardS1 : Nat.card ↥(φ.range ⊔ zpowers a₀) =
       2 ^ (Nat.card (alternatingGroup (Fin (n + 4)))).factorization 2 := by
     rw [card_alt_factorization n hn, card_sup_zpowers ha₀N ha₀2 ha₀r,
-      Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm, card_T0 n hn]
+      Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv.symm, Model.card_T0_eq n hn]
     norm_num
   let S' : Sylow 2 (alternatingGroup (Fin (n + 4))) := Sylow.ofCard (φ.range ⊔ zpowers a₀) hcardS1
   have hmemS₁ : ∀ g : G, g ∈ S₁ ↔ g ∈ T ∨ g * a₁⁻¹ ∈ T := fun g =>
@@ -247,7 +248,7 @@ theorem fusion_of_modelIso
         _ = (g₁ * a₁ * g₁⁻¹) * (g₁ * d * g₁⁻¹) := by group
         _ = x * (MulAut.conj g₁).toMonoidHom d := by rw [hg₁]; rfl
     have hX₂p : IsPGroup 2 ↥X₂ := hDp.map _
-    obtain ⟨k, hkC, hk⟩ := exists_mem_conj_le_of_isSylowOf h.sylowT hX₂C hX₂p
+    obtain ⟨k, hkC, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylowT hX₂C hX₂p
     set w : G := k⁻¹ * g₁ with hw
     have hkx : k⁻¹ * x * k = x := by
       have : k * x = x * k := mem_centralizer_singleton_iff.1 hkC

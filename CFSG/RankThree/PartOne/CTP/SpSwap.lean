@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
 public import CFSG.RankThree.PartOne.CTP.SpEven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -36,10 +38,6 @@ theorem exceptionalSpAut_longBlock [Finite K] [CharP K 2] (A : SL(2, K)) :
       minorIdx_three, antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one,
       antiIdx_symm_zero, antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, CharTwo.neg_eq,
       Function.swap_def]
-
-theorem exists_frobenius_equiv [Finite K] [CharP K 2] : ∃ Fr : K ≃+* K, ∀ x, Fr x = x ^ 2 := by
-  have : ExpChar K 2 := ExpChar.prime Nat.prime_two
-  exact ⟨frobeniusEquiv K 2, fun x => rfl⟩
 
 theorem blockMat_map_ringHom {κ : Type*} [DecidableEq κ] {L : Type} [Field L] (p q : κ)
     (A : Matrix (Fin 2) (Fin 2) K) (f : K →+* L) :
@@ -134,9 +132,9 @@ theorem symplecticBlockStandardPair_swap [Finite K] [CharP K 2] {X : Type} [Grou
       simp [α, γ, exceptionalSpAut_shortBlock hFr]
     rw [hcomp]
     exact hinjL.comp (specialLinearGroup_map_bijective Fr).1
-  · rw [map_conj_one, ← hV, ← Subgroup.map_map, ← Subgroup.map_map,
+  · rw [conjg_one, ← hV, ← Subgroup.map_map, ← Subgroup.map_map,
       map_exceptionalSpAut_range_longBlock]
-  · rw [map_conj_one, ← hU, ← Subgroup.map_map, ← Subgroup.map_map,
+  · rw [conjg_one, ← hU, ← Subgroup.map_map, ← Subgroup.map_map,
       map_exceptionalSpAut_range_shortBlock]
 
 end CFSG.RankThree.PartOne.CTP

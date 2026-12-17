@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankCount
 public import CFSG.LinearAlgebra.F2QuadraticModule
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -213,15 +214,9 @@ variable (ρ : CubeRep W)
 theorem CubeRep.comm (s t : C3) : ρ s * ρ t = ρ t * ρ s := by
   rw [← ρ.map_add, ← ρ.map_add, add_comm]
 
-theorem nsmul_two_eq_zero {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    (2 : ℕ) • x = 0 := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2)]
-  have h : ((2 : ℕ) : ZMod 2) = 0 := by decide
-  rw [h, zero_smul]
-
 theorem nsmul_mod_two {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (n : ℕ) (x : M) :
     n • x = (n % 2) • x := by
-  conv_lhs => rw [← Nat.mod_add_div n 2, add_smul, mul_smul, nsmul_two_eq_zero, add_zero]
+  conv_lhs => rw [← Nat.mod_add_div n 2, add_smul, mul_smul, two_nsmul_zero, add_zero]
 
 theorem CubeRep.eval_congr {c c' : C3 → ℕ} (h : ∀ t, c t % 2 = c' t % 2) :
     ρ.eval c = ρ.eval c' := by

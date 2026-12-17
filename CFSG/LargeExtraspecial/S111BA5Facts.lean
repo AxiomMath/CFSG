@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -48,41 +50,6 @@ namespace CFSG.LargeExtraspecial.S11
 
 open Module Equiv Subgroup
 open scoped Pointwise
-
-theorem nat_card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_le_four_of_isPGroup_alternating {T : Subgroup (alternatingGroup (Fin 5))}
-    (hT : IsPGroup 2 T) : Nat.card T ≤ 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hT.exists_card_eq
-  have hdvd : Nat.card T ∣ 60 := by
-    have := T.card_subgroup_dvd_card
-    rwa [nat_card_alternating_five] at this
-  rw [hn] at hdvd ⊢
-  by_contra hlt
-  have h3 : 3 ≤ n := by
-    by_contra h
-    interval_cases n <;> simp_all
-  have h8 : 2 ^ 3 ∣ 60 := (pow_dvd_pow 2 h3).trans hdvd
-  norm_num at h8
-
-theorem card_le_two_of_isPGroup_perm_three {T : Subgroup (Perm (Fin 3))} (hT : IsPGroup 2 T) :
-    Nat.card T ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hT.exists_card_eq
-  have h6 : Nat.card (Perm (Fin 3)) = 6 := by rw [Nat.card_perm, Nat.card_fin]; decide
-  have hdvd : Nat.card T ∣ 6 := by
-    have := T.card_subgroup_dvd_card
-    rwa [h6] at this
-  rw [hn] at hdvd ⊢
-  by_contra hlt
-  have h2 : 2 ≤ n := by
-    by_contra h
-    interval_cases n <;> simp_all
-  have h4 : 2 ^ 2 ∣ 6 := (pow_dvd_pow 2 h2).trans hdvd
-  norm_num at h4
 
 theorem sign_swap_mul_swap {a b c d : Fin 5} (h1 : a ≠ b) (h2 : c ≠ d) :
     Perm.sign (swap a b * swap c d) = 1 := by

@@ -4,6 +4,9 @@ public import CFSG.GF2Type.Smith1980Orth.W4SigmaElem
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaSp
 public import CFSG.LargeExtraspecial.S3bConj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,14 +29,6 @@ theorem card_map_mul_card_le {N X : Type*} [Group N] [Group X] [Finite N] (f : N
   calc Nat.card (K.map f) * Nat.card B ≤ Nat.card (K.map f) * Nat.card (f.ker.subgroupOf K) :=
         Nat.mul_le_mul_left _ h2
     _ = Nat.card K := by rw [mul_comm]; exact h1
-
-theorem zmod2_eq_of_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one b with rfl | rfl
-  · rfl
-  · exact absurd (h.mp rfl) one_ne_zero
-  · exact absurd (h.mpr rfl) one_ne_zero
-  · rfl
 
 theorem exists_bilin_of_symm {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (f : M → M →ₗ[ZMod 2] ZMod 2) (hf : ∀ a b, f a b = f b a) :
@@ -257,7 +252,7 @@ theorem false_of_forall_not_conj (h : SigmaEnd S A V x u)
     refine ⟨⟨q, h.QG_le hq⟩, LinearEquiv.ext fun v => ?_⟩
     obtain ⟨v₁, rfl⟩ := ElemAb.exists_vec v
     rw [transvection_apply]
-    rcases zmod_two_eq_zero_or_one (f (ElemAb.vec v₁)) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (f (ElemAb.vec v₁)) with h0 | h1
     · rw [h0, zero_smul, add_zero, hφv]
       show q * (v₁ : G) * q⁻¹ = v₁
       rw [(hqv v₁).mpr h0, mul_inv_cancel_right]
@@ -484,7 +479,7 @@ theorem false_of_forall_conj (h : SigmaEnd S A V x u)
     · rw [hc, hfz, hfz']
     by_cases hac : a = c
     · rw [hac]
-    refine zmod2_eq_of_iff ((hf0 a c ha).trans (Iff.trans ?_ (hf0 c a hc).symm))
+    refine zmod_two_eq_of_iff ((hf0 a c ha).trans (Iff.trans ?_ (hf0 c a hc).symm))
     have hne : gs c * S.z * (gs c)⁻¹ ≠ gs a * S.z * (gs a)⁻¹ := by
       rw [hgs c hc, hgs a ha]
       exact fun e => hac (hιinj e).symm
@@ -521,13 +516,13 @@ theorem false_of_forall_conj (h : SigmaEnd S A V x u)
     rw [hβ0 _ c hz0, hQz]
     exact h.mem_QG_iff _ (hιA c)
   have hx₀ : β (ElemAb.vec zA) (ElemAb.vec xA) = 1 :=
-    zmod_two_eq_one_of_ne_zero fun h0 => h.x_not_mem ((hperp _).mp h0)
+    zmod_two_eq_one fun h0 => h.x_not_mem ((hperp _).mp h0)
   have hinv : ∀ (g : N) (a c : Additive A.E), β (A.conjHom g a) (A.conjHom g c) = β a c := by
     intro g a c
     by_cases ha : a = 0
     · simp only [ha, map_zero, LinearMap.zero_apply]
     have hga : A.conjHom g a ≠ 0 := (LinearEquiv.map_ne_zero_iff _).mpr ha
-    refine zmod2_eq_of_iff ((hβ0 _ _ hga).trans (Iff.trans ?_ (hβ0 a c ha).symm))
+    refine zmod_two_eq_of_iff ((hβ0 _ _ hga).trans (Iff.trans ?_ (hβ0 a c ha).symm))
     have hgs' : S.Qa (gs (A.conjHom g a)) = S.Qa ((g : G) * gs a) := by
       refine Setting.Qa_eq_of_conj_eq S ?_
       rw [hgs _ hga, show ι (A.conjHom g a) = (g : G) * ι a * (g : G)⁻¹ from rfl, ← hgs a ha]
@@ -560,7 +555,7 @@ theorem false_of_forall_conj (h : SigmaEnd S A V x u)
     have hq' : (q : G) ∈ S.QG := hq
     obtain ⟨v₁, rfl⟩ := ElemAb.exists_vec v
     have hv₁ : (v₁ : G) ∈ S.QG := (h.mem_QG_iff _ v₁.2).mpr ((hperp _).mp hv)
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rcases S.mul_comm_or hq' hv₁ with he | he
     · left
       have e : A.conjHom q (ElemAb.vec v₁) = ElemAb.vec v₁ := by
@@ -578,7 +573,7 @@ theorem false_of_forall_conj (h : SigmaEnd S A V x u)
     obtain ⟨w₁, rfl⟩ := ElemAb.exists_vec w
     obtain ⟨q, hq, hq'⟩ := h.surj _ ((hperp _).mp hw)
     refine ⟨A.conjHom ⟨q, h.QG_le hq⟩, ⟨⟨q, h.QG_le hq⟩, hq, rfl⟩, ?_⟩
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rcases hq' with hq' | hq'
     · left
       have e : A.conjHom ⟨q, h.QG_le hq⟩ (ElemAb.vec xA) = ElemAb.vec (xA * w₁) := by
@@ -606,7 +601,7 @@ theorem false_of_forall_conj (h : SigmaEnd S A V x u)
     h.finrank_A hz0 hx₀ Hz hHβ hHzz Qh hQH hQn hQ1 hQsurj hQt
   obtain ⟨v₁, rfl⟩ := ElemAb.exists_vec v
   obtain ⟨w₁, rfl⟩ := ElemAb.exists_vec w
-  rw [mem_span_singleton_iff_two, not_or] at hv hw
+  rw [mem_span_singleton_iff, not_or] at hv hw
   have hv1 : (v₁ : G) ≠ 1 := fun e => hv.1 (ElemAb.vec_eq_zero_iff.mpr e)
   have hw1 : (w₁ : G) ≠ 1 := fun e => hw.1 (ElemAb.vec_eq_zero_iff.mpr e)
   have hvzz : (v₁ : G) ≠ S.z := fun e => hv.2 (ElemAb.vec_eq_vec_iff.mpr e)

@@ -34,7 +34,7 @@ theorem MinCexQ8.conj {K R W H : Subgroup G} {S : Sylow 2 G} (c : MinCexQ8 Ω K 
     intro h
     apply c.proper
     have := congrArg (conjSub g⁻¹) h
-    rwa [conjSub_inv_conjSub, conjSub_top_eq_top] at this
+    rwa [conjSub_inv_conjSub, T3CII.conjSub_top] at this
   minimal := c.minimal
 
 theorem MinCexQ8.conj_of_mem (c : MinCexQ8 Ω K S R W H) {x : G} (hx : x ∈ H) :
@@ -65,16 +65,6 @@ theorem MinCexQ8.centralizer_ne_top (h6 : E18_6Q8) (c : MinCexQ8 Ω K S R W H) {
     exact Subgroup.mem_centralizer_singleton_iff.mp this
   rw [c.center_eq_bot h6] at hc
   exact Subgroup.mem_bot.mp hc
-
-theorem e189_caseA (hΩ : HypOmegaGen Ω) {K J : Subgroup G}
-    {z t : G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hz : IsUniqueInvolution K z)
-    (ht : IsUniqueInvolution J t) (htz : t ≠ z) (hzt : z * t = t * z)
-    (hnorm : conjSub t K = K) : (∃ g : G, g * t * g⁻¹ = z * t) ∨ J ∈ KPerp Ω K :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.e189_caseA hΩ hK hJ hz ht htz hzt hnorm
-
-theorem AEmpty.restrict (hΩ : HypOmegaGen Ω) {Y K : Subgroup G}
-    (hKY : K ≤ Y) (hA : AEmpty Ω K) : AEmpty (restrictFamily Ω Y) (K.subgroupOf Y) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.AEmpty.restrict hΩ hKY hA
 
 end A
 

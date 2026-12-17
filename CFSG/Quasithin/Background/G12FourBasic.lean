@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Twelve
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -195,7 +197,7 @@ theorem g12f_radE_self_zero (hB : IsSymplectic B) (v : V) : radE B v v 0 = 1 := 
   show radE B v v 0 x = x
   rw [radE_apply hB (hB.1 v)]
   simp only [zero_mul, add_zero]
-  rw [add_assoc, g12_vadd_self, add_zero]
+  rw [add_assoc, add_self_V, add_zero]
 
 theorem g12f_radE_add_self (hB : IsSymplectic B) {v a : V} (hva : B v a = 0) (c : ZMod 2) :
     radE B v (a + v) c = radE B v a c := by
@@ -270,7 +272,7 @@ theorem g12f_radE_symm (hB : IsSymplectic B) {Γ : Subgroup (GLV V)} (hΓ : Γ �
   have h2 := Γ.mul_mem hc h1
   rw [radE_mul hB hay hm2, g12_add_self c, zero_add] at h2
   have e3 : y + (y + a + w) = w + a := by
-    rw [add_comm w a, ← add_assoc, ← add_assoc, g12_vadd_self, zero_add]
+    rw [add_comm w a, ← add_assoc, ← add_assoc, add_self_V, zero_add]
   have e4 : B y (y + a + w) = 1 := by
     rw [map_add, map_add, hB.1 y, hya, hyw]
     decide
@@ -289,20 +291,20 @@ theorem g12f_eq_commutator_of_elliptic (hB : IsSymplectic B) {Γ : Subgroup (GLV
       exact Γ.one_mem
     · rw [← g12f_radE_add_eq hB hxy]
       have hs0 : x + y ≠ 0 := fun h => hxy' (by
-        calc x = x + (y + y) := by rw [g12_vadd_self, add_zero]
+        calc x = x + (y + y) := by rw [add_self_V, add_zero]
           _ = (x + y) + y := by rw [add_assoc]
           _ = y := by rw [h, zero_add])
       refine hell (x + y) hs0 x ?_ hx ?_
       · rw [map_add, LinearMap.add_apply, hB.1 x, hB.symm' y x, hxy, add_zero]
       · intro h
         apply hy
-        calc y = x + x + y := by rw [g12_vadd_self, zero_add]
+        calc y = x + x + y := by rw [add_self_V, zero_add]
           _ = x + (x + y) := by rw [add_assoc]
           _ = x + x := by rw [← h]
-          _ = 0 := g12_vadd_self x
+          _ = 0 := add_self_V x
   refine g12f_eq_commutator_of_tvProd hB hΓ hv0 htv ?_
   rintro _ ⟨x, y, hx, hy, rfl⟩
-  rcases g12_eq_zero_or_one (B x y) with h0 | h1
+  rcases zmod2_cases (B x y) with h0 | h1
   · exact horth x y hx hy h0
   · obtain ⟨c, -, hc0, hxc, hyc⟩ := g12_exists_mem_hyperplane_inter hB hd
       (hB.finrank_perp hx) hx hy

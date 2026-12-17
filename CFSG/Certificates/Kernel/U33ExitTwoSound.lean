@@ -41,6 +41,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -61,12 +63,6 @@ open CFSG.KS.PK CFSG.ClassicalInvolution.Q3.TA3.Check
 
 theorem frc_eq {β : Sort _} (y : Nat) (k : Nat → β) : frc y k = k y := by
   cases y <;> rfl
-
-theorem beq_iff {x y : Nat} : Nat.beq x y = true ↔ x = y :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl x⟩
-
-theorem blt_iff {x y : Nat} : Nat.blt x y = true ↔ x < y := by
-  rw [Nat.blt_eq]
 
 theorem fx_eq (x i : Nat) : fx x i = fd 5 x i := by
   unfold fx fd
@@ -124,7 +120,7 @@ theorem rep_inj {c c' : Nat} {σ : Equiv.Perm (Fin 28)} (hc : Canon c) (hc' : Ca
 
 theorem rep_of_repB {c : Nat} {σ : Equiv.Perm (Fin 28)} (h : repB c σ = true) : Rep c σ := by
   intro i
-  exact beq_iff.1 (List.all_eq_true.1 h i (List.mem_finRange i))
+  exact beq_eq_true.1 (List.all_eq_true.1 h i (List.mem_finRange i))
 
 @[expose] def evP (S : List (Equiv.Perm (Fin 28))) (w : List Nat) : Equiv.Perm (Fin 28) :=
   (w.map fun l => S.getD l 1).prod
@@ -201,7 +197,7 @@ theorem evP_mem {H : Subgroup (Equiv.Perm (Fin 28))} {S : List (Equiv.Perm (Fin 
 
 theorem innerW_iff {w : List Nat} : innerW w = true ↔ ∀ l ∈ w, l < 2 := by
   unfold innerW
-  simp only [List.all_eq_true, blt_iff]
+  simp only [List.all_eq_true, blt_eq_true]
 
 theorem mem_iff_innerW {P : Subgroup (Equiv.Perm (Fin 28))} {S : List (Equiv.Perm (Fin 28))}
     (hP : ∀ l < 2, S.getD l 1 ∈ P) (hout : ∀ x ∈ P, x * S.getD 2 1 ∉ P) {w : List Nat}
@@ -217,7 +213,7 @@ theorem mem_iff_innerW {P : Subgroup (Equiv.Perm (Fin 28))} {S : List (Equiv.Per
       rintro rfl
       exact hi rfl
     have hl : w.getLast hne = 2 := by
-      have h := beq_iff.1 hw'.2
+      have h := beq_eq_true.1 hw'.2
       rwa [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hne, Option.getD_some] at h
     have e : w = w.dropLast ++ [2] := by
       conv_lhs => rw [← List.dropLast_append_getLast hne]
@@ -230,7 +226,7 @@ theorem mem_iff_innerW {P : Subgroup (Equiv.Perm (Fin 28))} {S : List (Equiv.Per
 theorem memN_iff {x : Nat} {L : List Nat} : memN x L = true ↔ x ∈ L := by
   unfold memN
   rw [List.any_eq_true]
-  exact ⟨fun ⟨y, hy, h⟩ => beq_iff.1 h ▸ hy, fun h => ⟨x, h, beq_iff.2 rfl⟩⟩
+  exact ⟨fun ⟨y, hy, h⟩ => beq_eq_true.1 h ▸ hy, fun h => ⟨x, h, beq_eq_true.2 rfl⟩⟩
 
 theorem subN_mem {L Q : List Nat} (h : subN L Q = true) {x : Nat} (hx : x ∈ L) : x ∈ Q :=
   memN_iff.1 (List.all_eq_true.1 h x hx)
@@ -272,7 +268,7 @@ theorem incB_pairwise : ∀ {l : List Nat} {p : Nat}, incB p l = true →
   | [], _, _ => ⟨List.Pairwise.nil, fun _ h => absurd h List.not_mem_nil⟩
   | x :: l, p, h => by
     have h' : (Nat.blt p x && incB x l) = true := h
-    rw [Bool.and_eq_true, blt_iff] at h'
+    rw [Bool.and_eq_true, blt_eq_true] at h'
     obtain ⟨h1, h2⟩ := incB_pairwise h'.2
     refine ⟨List.Pairwise.cons (fun y hy => h2 y hy) h1, fun y hy => ?_⟩
     rcases List.mem_cons.1 hy with rfl | hy
@@ -282,7 +278,7 @@ theorem incB_pairwise : ∀ {l : List Nat} {p : Nat}, incB p l = true →
 theorem pair_of_pairC {t a b : Nat} {T A B : Equiv.Perm (Fin 28)} (ht : Rep t T) (ha : Rep a A)
     (hb : Rep b B) (h : pairC t a b = true) : A * A = T ∧ B * B = T ∧ B * A = T * A * B := by
   unfold pairC relC at h
-  simp only [Bool.and_eq_true, beq_iff] at h
+  simp only [Bool.and_eq_true, beq_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨rep_eq (h1 ▸ rep_mul ha ha) ht, rep_eq (h2 ▸ rep_mul hb hb) ht, ?_⟩
   exact rep_eq (rep_mul hb ha) (h3 ▸ rep_mul (rep_mul ht ha) hb)
@@ -296,7 +292,7 @@ theorem ent_facts {E : List (Nat × List Nat)} (hS : List.Forall₂ Rep gs S) (h
       evP S e.2 * T = T * evP S e.2 := by
   have h := List.all_eq_true.1 hent e he
   unfold entOK at h
-  simp only [Bool.and_eq_true, beq_iff] at h
+  simp only [Bool.and_eq_true, beq_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   have hr : Rep e.1 (evP S e.2) := h1 ▸ rep_evW hS e.2
   exact ⟨h1, hr, h2, rep_eq (rep_mul hr hT) (h3 ▸ rep_mul hT hr)⟩
@@ -344,7 +340,7 @@ theorem entry_of_sq {E : List (Nat × List Nat)} (hS : List.Forall₂ Rep gs S) 
     ∃ e ∈ E.filter (fun e => Nat.beq (mulC e.1 e.1) t), evP S e.2 = a := by
   obtain ⟨e, he, rfl⟩ := complete_of_checks hS hT hSA hent hinc hC ha
     (by rw [← haa, mul_assoc])
-  refine ⟨e, List.mem_filter.2 ⟨he, beq_iff.2 ?_⟩, rfl⟩
+  refine ⟨e, List.mem_filter.2 ⟨he, beq_eq_true.2 ?_⟩, rfl⟩
   have hr := (ent_facts hS hT hent he).2.1
   exact rep_inj (canon_mul _ _) htc (haa ▸ rep_mul hr hr) hT
 
@@ -362,7 +358,7 @@ theorem atT_of_checks {E : List (Nat × List Nat)} {Qi Qo : List Nat} {W : List 
   have htc : Canon t := by
     unfold witC at hw
     simp only [Bool.and_eq_true] at hw
-    exact blt_iff.1 hw.1.1.1.1.1
+    exact blt_eq_true.1 hw.1.1.1.1.1
   refine ⟨fun a b a' b' hab hab' hty x hx => ?_, ?_⟩
   ·
     have key : ∀ {a b : Equiv.Perm (Fin 28)}, (a ∈ A ∧ b ∈ A ∧ a * a = T ∧ b * b = T ∧
@@ -380,7 +376,7 @@ theorem atT_of_checks {E : List (Nat × List Nat)} {Qi Qo : List Nat} {W : List 
       obtain ⟨-, hrb, hfb, -⟩ := ent_facts hS hT hent heb'
       have hrel : relC t ea.1 eb.1 = true := by
         unfold relC
-        refine beq_iff.2 (rep_inj (canon_mul _ _) (canon_mul _ _) (rep_mul hrb hra) ?_)
+        refine beq_eq_true.2 (rep_inj (canon_mul _ _) (canon_mul _ _) (rep_mul hrb hra) ?_)
         rw [hba]
         exact rep_mul (rep_mul hT hra) hrb
       have h := List.all_eq_true.1 (List.all_eq_true.1 huniq ea hea) eb heb
@@ -419,7 +415,7 @@ theorem atT_of_checks {E : List (Nat × List Nat)} {Qi Qo : List Nat} {W : List 
     obtain ⟨hao, hbo, hrelo⟩ := pair_of_pairC hT r0 r1 hpo
     obtain ⟨hai, hbi, hreli⟩ := pair_of_pairC hT r2 r3 hpi
     have hG : evP S w5 = (evP S w4)⁻¹ :=
-      eq_inv_of_mul_eq_one_right (rep_eq (beq_iff.1 hgi ▸ rep_mul r4 r5) rep_one)
+      eq_inv_of_mul_eq_one_right (rep_eq (beq_eq_true.1 hgi ▸ rep_mul r4 r5) rep_one)
     have hqo := rep_q8 hT r0 r1
     have hqi := rep_q8 hT r2 r3
     have hf2 : formW w2 = true := by
@@ -435,14 +431,14 @@ theorem atT_of_checks {E : List (Nat × List Nat)} {Qi Qo : List Nat} {W : List 
       decide
     · obtain ⟨c, hc, hcc⟩ := List.any_eq_true.1 hc
       obtain ⟨C, hC', hrc⟩ := forall₂_left hqo hc
-      rw [Bool.and_eq_true, beq_iff, beq_iff] at hcc
+      rw [Bool.and_eq_true, beq_eq_true, beq_eq_true] at hcc
       refine ⟨C, hC', rep_eq (hcc.1 ▸ rep_mul hrc hrc) hT, ?_⟩
       have h := rep_eq (rep_mul (rep_mul (rep_mul r4 hrc) r5) hT)
         (hcc.2 ▸ rep_mul hT (rep_mul (rep_mul r4 hrc) r5))
       rwa [hG] at h
     · obtain ⟨d, hd', hdd⟩ := List.any_eq_true.1 hd
       obtain ⟨e, he, hee⟩ := List.any_eq_true.1 hdd
-      rw [Bool.and_eq_true, beq_iff] at hee
+      rw [Bool.and_eq_true, beq_eq_true] at hee
       obtain ⟨x, hx, hxx⟩ := List.any_eq_true.1 hee.2
       obtain ⟨D, hD, hrd⟩ := forall₂_left hqo hd'
       obtain ⟨E', -, hre⟩ := forall₂_left hqo he

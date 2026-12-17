@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74p
 public import CFSG.Quasithin.H13.A6S1372L74r
 public import CFSG.Quasithin.H13.A6S1372L74t
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -69,7 +71,7 @@ theorem commute_convI_cL1 (hhat : ¬ IsHatA6 L)
   obtain ⟨g, hg, rfl⟩ := (mem_autI hUe).1 hφ
   have hgX := hg
   rw [sup_comm] at hgX
-  obtain ⟨r, hr, k, hk, hrk⟩ := (A6L19.mem_sup_iff hRK).1 hgX
+  obtain ⟨r, hr, k, hk, hrk⟩ := (mem_sup_iff_mul_of_le_normalizer hRK).1 hgX
   have hrU : r ∈ Subgroup.normalizer (U : Set G) := hXU (Subgroup.mem_sup_right hr)
   have hkU : k ∈ Subgroup.normalizer (U : Set G) := hXU (Subgroup.mem_sup_left hk)
   have e : g = ⟨r, hrU⟩ * ⟨k, hkU⟩ := Subtype.ext hrk.symm
@@ -130,7 +132,7 @@ theorem false_of_card_three (h1227 : U3.Stmt13_2_2_7)
   have hX'K : X ⊔ S.L1 ≤ Subgroup.normalizer (K : Set G) := sup_le hXK hL1K
   have hX'W : X ⊔ S.L1 ≤ Subgroup.normalizer (W : Set G) := fun g hg =>
     hWN g (hX'H hg) (hX'L hg) (hX'K hg)
-  have hWe : IsElemAbelian 2 W := A1b.isElemAbelian_of_le (hWU₀.trans inf_le_left) hab
+  have hWe : IsElemAbelian 2 W := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (hWU₀.trans inf_le_left) hab
   have hOW : pCoreOf 2 K ≤ Subgroup.centralizer (W : Set G) := fun o ho => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
@@ -156,7 +158,7 @@ theorem false_of_card_three (h1227 : U3.Stmt13_2_2_7)
     group
   obtain ⟨U, hUW, hU1, hX'U, hOXU⟩ := A6L74.exists_minimal_reduced le_sup_left hXK le_sup_left
     hX'X hX'W hWe hW1 (fun h => hk₀O (h hk₀)) hfpf
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le hUW hWe
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUW hWe
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := le_sup_left.trans hX'U
   have hcU : (S.cL1 hhat : G) ∈ Subgroup.normalizer (U : Set G) :=
     hX'U (Subgroup.mem_sup_right hcL)
@@ -193,7 +195,7 @@ theorem false_of_card_three (h1227 : U3.Stmt13_2_2_7)
       (MonoidHom.rangeRestrict_surjective _)
   obtain ⟨I, -, hJX, -, -, hnat, -⟩ := B2F.structure_of_not_le_of_quot hUe hred hsolv hsyl hJ
   have hI : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hI
     subst hI
     have hbot : autI hUe (thompsonJ X) = ⊥ := by
@@ -218,7 +220,7 @@ theorem false_of_card_three (h1227 : U3.Stmt13_2_2_7)
       Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_iff.2 fun l hl => (hcc l hl).symm)
     exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
   have hst : convI hUe ⟨(S.cL1 hhat : G), hcU⟩ ∈ CFSG.Quasithin.stabSub (commV Lb) :=
-    S1417.mem_stabSub_of_forall
+    mem_stabSub_of_invariant
       (fun u hu => S1417.commV_stable_of_commute hzc (Subgroup.mem_zpowers _) hu)
       (fun u hu => S1417.commV_stable_of_commute hzc
         ((Subgroup.zpowers _).inv_mem (Subgroup.mem_zpowers _)) hu)

@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.LocalQTTab2ParseSound
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -23,9 +28,6 @@ theorem getDK_eq : ∀ (l : List ℕ) (i d : ℕ), getDK l i d = l.getD i d
 
 theorem headK_eq (l : List ℕ) (d : ℕ) : headK l d = l.headD d := by
   cases l <;> rfl
-
-theorem letL_eq (y : ℕ) (k : ℕ → List ℕ) : letL y k = k y := by
-  cases y <;> rfl
 
 theorem normQ_spec (F R : List ℕ) (k : List ℕ → List ℕ → List ℕ) :
     ∃ F' R', normQ F R k = k F' R' ∧ F' ++ R'.reverse = F ++ R.reverse ∧ (F' = [] → R' = []) := by
@@ -113,7 +115,7 @@ theorem goQ_spec (op : ℕ → ℕ → ℕ) (d : ℕ) (gens : List ℕ) (start :
   | [], _, _, _, _, _, _, _, _, _ => rfl
   | pk :: par, acc, i, c, F, R, hm, hl, hc, hq => by
     have hm' : andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i) (monoA par (i + 1) pk.1)) = true := by
-      rw [← letB_eq i (fun i' => andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i')
+      rw [← Misc.E6Std.letB_eq' i (fun i' => andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i')
         (monoA par (i' + 1) pk.1)))]
       exact hm
     rw [andB_iff, andB_iff, Nat.ble_eq, Nat.ble_eq] at hm'
@@ -193,12 +195,6 @@ theorem passGoT_perm : ∀ (rs : List (List ℕ)) (o : Option (List ℕ)),
     rw [← List.append_assoc]
     exact (mergeK_permT a r).append (passGoT_perm rs none)
 
-theorem flatten_singletonsT : ∀ (l : List ℕ), (l.map fun x => [x]).flatten = l
-  | [] => rfl
-  | x :: l => by
-    rw [List.map_cons, List.flatten_cons, flatten_singletonsT l]
-    rfl
-
 theorem sortK_perm (l : List ℕ) : (sortK l).Perm l := by
   have key : ∀ m, (Nat.rec (motive := fun _ => List (List ℕ)) (List.map (fun x => [x]) l)
       (fun _ ih => passK ih) m).flatten.Perm l := by
@@ -206,7 +202,7 @@ theorem sortK_perm (l : List ℕ) : (sortK l).Perm l := by
     induction m with
     | zero =>
       change (List.map (fun x => [x]) l).flatten.Perm l
-      rw [flatten_singletonsT]
+      rw [flatten_singletons]
     | succ m ih => exact (passGoT_perm _ none).trans ih
   exact key 13
 
@@ -230,7 +226,7 @@ theorem sincA_spec : ∀ (l : List ℕ) (o : Option ℕ), sincA l o = true →
     | some y' =>
       have hy' : y' = y := Option.some.inj hy
       subst hy'
-      have hyx : y' < x := blt_iff.mp h'.1
+      have hyx : y' < x := blt_eq_true.mp h'.1
       rcases List.mem_cons.mp hz with rfl | hz
       · exact hyx
       · exact hyx.trans (hlt x rfl z hz)
@@ -282,7 +278,7 @@ theorem card_toFinset_map {α β : Type} [DecidableEq α] [DecidableEq β] {f : 
 theorem lenL_dedupL (l : List ℕ) : lenL (dedupL l) = l.toFinset.card := by
   obtain ⟨h1, h2⟩ := dedupA_spec l [] List.nodup_nil
   have e : dedupL l = dedupA l [] := rfl
-  rw [lenL_eq, e, ← List.toFinset_card_of_nodup h1]
+  rw [Misc.M12Hyp.lenL_eq, e, ← List.toFinset_card_of_nodup h1]
   congr 1
   ext z
   simp [h2]
@@ -363,15 +359,6 @@ theorem tbl_spanP (l : List (Perm (Fin n))) : (spanP l).map tbl = spanT n (l.map
     apply List.map_congr_left
     intro y _
     exact tbl_mul _ _
-
-theorem rec_mapT (m : ℕ → ℕ) (l : List ℕ) :
-    List.rec (motive := fun _ => List ℕ) [] (fun x _ ih2 => List.cons (m x) ih2) l = l.map m := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change m x :: List.rec (motive := fun _ => List ℕ) [] (fun x _ ih2 => List.cons (m x) ih2) l = _
-    rw [ih]
-    rfl
 
 theorem code_spanP (hn : n ≤ 32) (l : List (Perm (Fin n))) :
     (spanP l).map P.code = spanK n (l.map P.code) := by
@@ -475,7 +462,7 @@ theorem codeT_eq_E : ∀ t : List ℕ, codeT t = P.E (fun i => t.getD i 0) t.len
 theorem tabOK_perm (hn : n ≤ 32) {t : List ℕ} (h : tabOK n t = true) :
     ∃ σ : Perm (Fin n), tbl σ = t ∧ P.code σ = codeT t := by
   unfold tabOK at h
-  rw [andB_iff, andB_iff, beq_iff, allL_iff, lenL_eq] at h
+  rw [andB_iff, andB_iff, beq_eq_true, allL_iff, Misc.M12Hyp.lenL_eq] at h
   obtain ⟨hl, hlt, hp⟩ := h
   obtain ⟨σ, hσ⟩ := exists_of_permK hp
   refine ⟨σ, ?_, hσ⟩
@@ -489,7 +476,7 @@ theorem tabOK_perm (hn : n ≤ 32) {t : List ℕ} (h : tabOK n t = true) :
     List.getD_eq_getElem _ _ h2]
   intro j hj
   rw [List.getD_eq_getElem _ _ hj]
-  have := blt_iff.mp (hlt _ (List.getElem_mem hj))
+  have := blt_eq_true.mp (hlt _ (List.getElem_mem hj))
   omega
 
 theorem tabs_perm (hn : n ≤ 32) : ∀ ts : List (List ℕ), allT ts (tabOK n) = true →
@@ -544,10 +531,10 @@ theorem closed_of (hn : n ≤ 32) {L : List (Perm (Fin n))} (h : closedT n (L.ma
 theorem eok_of (hn : n ≤ 32) {L E : List (Perm (Fin n))}
     (h : eokT n (L.map P.code) (E.map P.code) = true) : EOK n (L.map tbl) (E.map tbl) := by
   unfold eokT at h
-  simp only [allBs_cons, allBs_nil, andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, andB_iff, and_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   rw [distinctL_map hn] at h1
-  rw [beq_iff, lenL_eq, List.length_map] at h2
+  rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
   refine ⟨h1.map tbl_injective, by rw [List.length_map, h2], ?_, ?_, ?_⟩
   · intro t ht
     obtain ⟨τ, hτ, rfl⟩ := List.mem_map.mp ht
@@ -665,7 +652,7 @@ theorem classP (hn : n ≤ 32) {PP EA EB : List (Perm (Fin n))}
         (spanP [τ1, τ2, τ3, τ4]).map P.code := by
       rw [code_spanP hn]
       rfl
-    rw [hsK, orB_iff, orB_iff, blt_iff, lenL_dedupL, allL_map, allL_map] at k4
+    rw [hsK, orB_iff, orB_iff, blt_eq_true, lenL_dedupL, allL_map, allL_map] at k4
     have hfin : (spanP [τ1, τ2, τ3, τ4]).toFinset = (spanP σs).toFinset := by
       ext z
       rw [List.mem_toFinset, List.mem_toFinset, hspan]
@@ -778,12 +765,12 @@ theorem check_soundK {n : ℕ} (hn : n ≤ 32) (D : Dat) (c₁ c₂ c₃ : List 
     exact (Bool.false_ne_true h).elim
   | some pPar =>
   simp only [hp1, hp2, hp3] at h
-  rw [letB_eq, letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   have e1 : clPar = D.clPar := by rw [h₁]; exact parseK_sound hp1
   have e2 : hPar = D.hPar := by rw [h₂]; exact parseK_sound hp2
   have e3 : pPar = D.pPar := by rw [h₃]; exact parseK_sound hp3
   subst e1 e2 e3
-  simp only [allBs_cons, allBs_nil, andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, andB_iff, and_true] at h
   obtain ⟨m1, m2, m3, oka, okb, okEa, okEb, dcl, dH, hord, cH, dP, lP, oddP, clP, clEa, clEb,
     eA, eB, aEa, aEb, nAB, sA, sB, wA, wB, cls⟩ := h
   obtain ⟨a, hta, hca⟩ := tabOK_perm hn oka
@@ -838,11 +825,11 @@ theorem check_soundK {n : ℕ} (hn : n ≤ 32) (D : Dat) (c₁ c₂ c₃ : List 
   rw [cPl] at dP lP clP eA eB cls
   rw [cEa] at clEa eA aEa nAB sA wA wB cls
   rw [cEb] at clEb eB aEb nAB sB wA wB cls
-  rw [ccl, cHl, lenL_eq, lenL_eq, List.length_map, List.length_map] at hord
+  rw [ccl, cHl, Misc.M12Hyp.lenL_eq, Misc.M12Hyp.lenL_eq, List.length_map, List.length_map] at hord
   rw [← hca] at cH aEa aEb wA wB
   rw [← hcb] at wA wB
   rw [← code_wordP hn] at wA wB
-  rw [lenL_eq, List.length_map] at lP
+  rw [Misc.M12Hyp.lenL_eq, List.length_map] at lP
   have hPnd : PPm.Nodup := ((distinctL_map hn PPm).mp dP)
   unfold Check
   rw [tcl, tHl, tPl, tEa, tEb, tga, tgb, ← hta]
@@ -851,14 +838,14 @@ theorem check_soundK {n : ℕ} (hn : n ≤ 32) (D : Dat) (c₁ c₂ c₃ : List 
     eok_of hn eA, eok_of hn eB, ?_, ?_, ?_, selfCent_of hn sA, selfCent_of hn sB, wit_of hn wA,
     wit_of hn wB, class_of hn cls⟩
   · rw [List.length_map, List.length_map]
-    exact beq_iff.mp hord
+    exact beq_eq_true.mp hord
   · intro t ht
     obtain ⟨τ, hτ, rfl⟩ := List.mem_map.mp ht
     rw [allL_map] at cH
     exact (mul_comm_iff_tbl τ a).mp ((comm_code hn τ a).mp (cH τ hτ))
   · rw [List.length_map]
-    exact beq_iff.mp lP
-  · rw [beq_iff] at oddP
+    exact beq_eq_true.mp lP
+  · rw [beq_eq_true] at oddP
     change D.order / 128 % 2 = 1 at oddP
     omega
   · exact (mem_tbl a _).mpr ((memL_code hn a _).mp aEa)

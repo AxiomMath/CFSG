@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.ThreeEightSL
 public import CFSG.CGT.PushingUpLit.BHS6.ThreeEightGaps
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,52 +16,13 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
 
-theorem center_sl2_eq_bot {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h1 : (r - 1) ^ 2 = 0 := by
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    calc (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-      _ = 1 - 0 * r + 1 := by rw [hr2, h2]
-      _ = 2 := by ring
-      _ = 0 := h2
-  have h3 : r = 1 := by
-    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h1
-    exact sub_eq_zero.1 this
-  apply Subtype.ext
-  rw [← hrA, h3]
-  simp
-
-theorem exists_four_galoisField {n : ℕ} (hn : 2 ≤ n) :
-    ∃ s : Finset (GaloisField 2 n), s.card = 4 := by
-  let _ : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-  have hcard : Fintype.card (GaloisField 2 n) = 2 ^ n := by
-    rw [Fintype.card_eq_nat_card]
-    exact GaloisField.card 2 n (by omega)
-  have h2 : 4 ≤ Fintype.card (GaloisField 2 n) := by
-    rw [hcard]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq
-    (s := (Finset.univ : Finset (GaloisField 2 n))) (n := 4) (by simpa using h2)
-  exact ⟨t, ht⟩
-
 theorem isSimpleGroup_sl2_galoisField {n : ℕ} (hn : 2 ≤ n) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) := by
-  obtain ⟨-, hsimple⟩ := isQuasisimple_special_linear_two (exists_four_galoisField hn)
-  have hc := center_sl2_eq_bot (K := GaloisField 2 n)
+  obtain ⟨-, hsimple⟩ := isQuasisimple_special_linear_two (exists_finset_card_four_galoisField hn)
+  have hc := ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := GaloisField 2 n)
   exact ((QuotientGroup.quotientBot
     (G := Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n))).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hc.symm)).isSimpleGroup
-
-theorem isPerfect_sl2_galoisField {n : ℕ} (hn : 2 ≤ n) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
-  CFSG.LinearGroups.special_linear_isPerfect (K := GaloisField 2 n) (n := 2) le_rfl
-    (Or.inr (exists_four_galoisField hn))
 
 theorem isPerfect_of_isLin2TypeGF [Finite Γ] {E : Subgroup Γ} {n : ℕ} (hn : 2 ≤ n)
     (hshort : IsShort2 E) (h : IsLin2TypeGF E n) : Group.IsPerfect ↥E := by
@@ -151,7 +115,7 @@ theorem perfect_of_isLin2TypeGF [Finite Γ] (hmult : SL2EvenMultiplierTrivial) {
     rw [hker, Subgroup.mem_bot] at h1
     exact (QuotientGroup.eq_one_iff q).1 h1
   have hQeq : (CFSG.pCore 2 ↥E).map E.subtype = pCoreOf 2 E := by
-    rw [← CFSG.CGT.PushingUpLit.oTwoIn_eq_map, oTwoIn_eq_pCoreOf]
+    rw [← ThreeFromEight.oTwoIn_eq_map, oTwoIn_eq_pCoreOf]
   rw [← map_shortU_eq_commutator E, ← hQeq]
   congr 1
   exact le_antisymm hUQ hQU

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S36SpFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem mem_centralizer_iff (u : ↥(Uq M T L)) :
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     obtain ⟨g, hg⟩ := hE e he
-    have hv := conj_mem (d.normU (hEM he)) u
+    have hv := mem_normalizer_conj (d.normU (hEM he)) u
     have h1 := hg u ⟨_, hv⟩ rfl
     rw [hu g (d.actsMat_mem_img hEM hE he hg)] at h1
     have h2 : d.vec (⟨_, hv⟩ * u⁻¹) = 1 := by
@@ -228,7 +229,7 @@ theorem pre_le_centralizer {W' : Submodule d.F (V4 d.F)}
 theorem toAdd_vec_comm {x : G} (hx : x ∈ M) {g : Sp4 d.F} (hg : ActsMat d.vec x g)
     (u : ↥(Uq M T L)) :
     Multiplicative.toAdd (d.vec ⟨x * u * x⁻¹ * (u : G)⁻¹,
-      mul_mem (conj_mem (d.normU hx) u) (inv_mem u.2)⟩) =
+      mul_mem (mem_normalizer_conj (d.normU hx) u) (inv_mem u.2)⟩) =
         mat g *ᵥ Multiplicative.toAdd (d.vec u) - Multiplicative.toAdd (d.vec u) :=
   vec_commutator (d.normU hx) hg u
 

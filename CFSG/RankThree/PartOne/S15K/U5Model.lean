@@ -232,11 +232,11 @@ theorem exists_not_mem_primaryComponent {g : ↥(idU h)} {μ : K} (hμ : h.bar �
     exact hμ
   · apply Units.ext
     rw [GeneralLinearGroup.coe_scalar]
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     have h1 := mem_primaryComponent_X_sub_C.mp (hall v)
     rw [toLinU_apply_eq] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h1]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h1]
     ext i
     simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 

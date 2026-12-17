@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.Cor37B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,50 +37,6 @@ theorem mem_sup_of_cent {C N L : Subgroup G} (hN : ∀ c ∈ C, ∀ n ∈ N, c *
       exact ⟨1, N.one_mem, l, hl, by simp⟩
   exact hle hg
 
-theorem mem_sup_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : a * b = b * a := h a ha b hb
-        have hc' : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-          have := congrArg (fun y => y⁻¹) hc
-          simp only [mul_inv_rev] at this
-          exact this
-        rw [mul_inv_rev]
-        exact hc'.symm }
-  have hle : A ⊔ B ≤ S := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      exact ⟨a, ha, 1, B.one_mem, by simp⟩
-    · intro b hb
-      exact ⟨1, A.one_mem, b, hb, by simp⟩
-  exact hle hg
-
-theorem zpowers_involution_cases {z w : G} (hz : z * z = 1) (hw : w ∈ Subgroup.zpowers z) :
-    w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hz2 : z ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact hz
-  have hk : z ^ k = z ^ (k % 2) := by
-    have hdecomp : k = 2 * (k / 2) + k % 2 := by omega
-    conv_lhs => rw [hdecomp, zpow_add, zpow_mul, hz2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
 theorem sq_mem_of_cent {P Pb : Subgroup G} {z : G}
     (hnorm : ∀ c ∈ Subgroup.centralizer (P : Set G), ∀ n ∈ Pb, c * n * c⁻¹ ∈ Pb)
     (hsup : ∀ x ∈ Subgroup.centralizer (P : Set G), x ∈ Pb ⊔ Subgroup.zpowers z)
@@ -87,7 +45,7 @@ theorem sq_mem_of_cent {P Pb : Subgroup G} {z : G}
   have hLC : Subgroup.zpowers z ≤ Subgroup.centralizer (P : Set G) :=
     Subgroup.zpowers_le.mpr hzC
   obtain ⟨p, hp, w, hw, hpw⟩ := mem_sup_of_cent hnorm hLC (hsup x hx)
-  rcases zpowers_involution_cases hz hw with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hw with rfl | rfl
   · rw [← hpw]
     have : p * 1 * (p * 1) = p * p := by group
     rw [this]
@@ -208,7 +166,7 @@ theorem pb_eq_sup {σ τ z : G} {P Pb M L : Subgroup G} (hPgen : P = Subgroup.cl
       intro a ha b hb
       have hbσ : b * σ = σ * b := (mem_zpowers_commute hσz hb).symm
       exact (mem_zpowers_commute hbσ ha).symm
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_comm hcomm (hcentL l hl hlσ)
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm (hcentL l hl hlσ)
     have haPb : a ∈ Pb := (Subgroup.zpowers_le.mpr hσPb) ha
     have hmPb : m ∈ Pb := hMin m hm hmσ
     have hb1 : b = 1 := by

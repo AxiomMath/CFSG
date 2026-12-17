@@ -8,6 +8,9 @@ import CFSG.Quasithin.Background.C35InspSmall
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.NumberTheory.TwoPowAddOneOdd
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -16,12 +19,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNBar
 open CFSG.Blueprint
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem odd_of_two_pow_mod_three_eq_two {f : ℕ} (hf : 2 ^ f % 3 = 2) : Odd f := by
-  rcases Nat.even_or_odd f with he | ho
-  · have h := CFSG.two_pow_mod_three_of_even he
-    omega
-  · exact ho
 
 omit [Finite X] in
 theorem two_le_f_of_lieModel_psl3_two {f r : ℕ} (hX : LieModel X .PSL 3 2 f) (hr : r.Prime)
@@ -53,7 +50,7 @@ theorem false_of_lieModel_psl3_two [IsSimpleGroup X] (hnab : ∃ a b : X, a * b 
     CFSG.NumberTheory.eleven_le_of_dvd_two_pow_add_one hr hr3 hnodd hrn
   have hr2 : r ≠ 2 := by omega
   have hf2 : 2 ≤ f := two_le_f_of_lieModel_psl3_two hX hr hr11 hA
-  have hfodd : Odd f := odd_of_two_pow_mod_three_eq_two hf
+  have hfodd : Odd f := odd_of_two_pow_mod_three hf
   have hAodd : Odd (Nat.card A) := by
     rw [hA]
     exact hr.odd_of_ne_two hr2
@@ -62,7 +59,7 @@ theorem false_of_lieModel_psl3_two [IsSimpleGroup X] (hnab : ∃ a b : X, a * b 
   have hcardH : Nat.card ↥(A ⊔ U) = r * 2 ^ k := by
     rw [UC22.uc22p2214_card_sup_of_permutes hAU hInf, hA, hk]
   have hsolv : Group.IsSolvable ↥(A ⊔ U) := by
-    refine CFSG.Quasithin.C35Pf.isSolvable_of_card_pow_mul_pow (p := 2) (q := r)
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := r)
       (a := k) (b := 1) Nat.prime_two hr (by omega) ?_
     rw [hcardH, mul_comm, pow_one]
   have hBT : UC22.F10.K108BT (fun S _ => LieModel S .PSL 3 2 f) :=

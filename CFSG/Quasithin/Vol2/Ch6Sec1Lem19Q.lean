@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,25 +15,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ} {y : G}
-
-omit [Finite G] in
-theorem sq_eq_one_of_mem_zpowers {z a : G} (hz2 : z ^ 2 = 1) (ha : a ∈ Subgroup.zpowers z) :
-    a ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hzz : z ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hz2]
-  rw [pow_two, ← zpow_add, ← two_mul, zpow_mul, hzz, one_zpow]
-
-omit [Finite G] in
-theorem zpowers_le_pCoreOf_centralizer {z : G} (hz2 : z ^ 2 = 1) :
-    Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ ?_
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  · rw [← centralizer_zpowers_eq]
-    exact Subgroup.centralizer_le_normalizer _
-  · exact isPGroup_of_forall_pow fun a ha =>
-      ⟨1, by rw [pow_one]; exact sq_eq_one_of_mem_zpowers hz2 ha⟩
 
 namespace Hyp611Nat
 
@@ -53,7 +39,7 @@ theorem charTwo_centralizer_z (h : Hyp611Nat G T M L V n) {z : G} (hz : z ∈ ch
   refine ⟨d, hd, hsyl, ?_⟩
   have hO : pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) ≠ ⊥ := by
     intro h0
-    have := zpowers_le_pCoreOf_centralizer hz2 (Subgroup.mem_zpowers z)
+    have := LocalAnalysis.UniquenessCase.PartTwo.s16c1_zpowers_le_pCoreOf hz2 (Subgroup.mem_zpowers z)
     rw [h0, Subgroup.mem_bot] at this
     exact hz1 this
   have hInH : InH (P : Subgroup G) (Subgroup.centralizer ({z} : Set G)) := by
@@ -69,7 +55,7 @@ theorem ZS_le_pCoreOf_centralizer_z (h : Hyp611Nat G T M L V n) (hn : n = 2) {z 
   have hz2 : z ^ 2 = 1 := h.toHyp611.isElemAbelian.2 z hz.1
   have hTN : conjSub d⁻¹ T ≤ Subgroup.normalizer (ch6ZS T L V : Set G) := by
     have h1 := conjSub_mono d⁻¹ h.T_le_normalizer_ZS
-    rwa [← conjSub_normalizer, conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hd.2)] at h1
+    rwa [← conjSub_normalizer, zl_conjSub_eq (Subgroup.inv_mem _ hd.2)] at h1
   have hOT := F7.isSylowTwoOf_pCoreOf_le hsyl
   have hZcard : Nat.card (ch6ZS T L V) = 4 := by rw [h.card_ZS, hn]; norm_num
   have hzle : Subgroup.zpowers z ≤ ch6ZS T L V := Subgroup.zpowers_le.mpr hz
@@ -77,7 +63,7 @@ theorem ZS_le_pCoreOf_centralizer_z (h : Hyp611Nat G T M L V n) (hn : n = 2) {z 
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hz2 hz1
   have hidx : (Subgroup.zpowers z).relIndex (ch6ZS T L V) = 2 := by
-    have := card_mul_relIndex_of_le hzle
+    have := card_mul_relIndex' hzle
     rw [hzcard, hZcard] at this
     omega
   have hZab : ∀ a ∈ ch6ZS T L V, ∀ b ∈ ch6ZS T L V, a * b = b * a := by
@@ -152,7 +138,7 @@ theorem qz {z : G} (hz1 : z ≠ 1)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Gz hg) x).mp (hZO hx)
   have hTV : conjSub d⁻¹ T ≤ Subgroup.normalizer (V : Set G) := by
     have h1 := conjSub_mono d⁻¹ h.toHyp611.T_le_normalizer
-    rwa [← conjSub_normalizer, conjSub_eq_of_mem_normalizer'
+    rwa [← conjSub_normalizer, zl_conjSub_eq
       (Subgroup.inv_mem _ (h.toHyp611.L_le_normalizer hd.1))] at h1
   have hQV : conjClosure (ch6ZS T L V) Gz ≤ Subgroup.normalizer (V : Set G) :=
     (hQO.trans (F7.isSylowTwoOf_pCoreOf_le hsyl)).trans hTV
@@ -161,11 +147,11 @@ theorem qz {z : G} (hz1 : z ≠ 1)
   obtain ⟨c'', hc'', hZc⟩ :=
     exists_centralizer_conjSub_eq h.toHyp611Nat.transitive_ZS hzS hz1 hzmem.2
   refine ⟨hchar, hQO, hQV, ?_, ?_⟩
-  · rw [hEc, conjSub_normalizer, ← conjSub_eq_of_mem_normalizer'
+  · rw [hEc, conjSub_normalizer, ← zl_conjSub_eq
       (le_normalizer_conjClosure (ch6ZS T L V) Gz hc')]
     exact conjSub_mono _ hQV
   · rw [hZc]
-    exact Hyp6116.conjSub_le_conjClosure hc''
+    exact Vol2.Ch11.SecG.conjSub_le_conjClosure hc''
 
 end Cfg619
 

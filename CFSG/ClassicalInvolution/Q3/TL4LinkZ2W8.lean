@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2L2B4A
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,26 +17,6 @@ open CFSG.Blueprint
 section Aux
 
 variable {Y : Type} [Group Y]
-
-private theorem aux_conj_comm_iff (x h w : Y) :
-    (x * h * x⁻¹) * (x * w * x⁻¹) = (x * w * x⁻¹) * (x * h * x⁻¹) ↔ h * w = w * h := by
-  have e1 : (x * h * x⁻¹) * (x * w * x⁻¹) = x * (h * w) * x⁻¹ := by group
-  have e2 : (x * w * x⁻¹) * (x * h * x⁻¹) = x * (w * h) * x⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro H
-    exact mul_left_cancel (mul_right_cancel H)
-  · intro H
-    rw [H]
-
-private theorem aux_comm_of_mem_closure {x t u : Y} (hxt : x * t = t * x) (hxu : x * u = u * x)
-    {e : Y} (he : e ∈ Subgroup.closure ({t, u} : Set Y)) : x * e = e * x := by
-  have hle : Subgroup.closure ({t, u} : Set Y) ≤ Subgroup.centralizer ({x} : Set Y) := by
-    rw [Subgroup.closure_le]
-    rintro y (rfl | rfl)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr hxt.symm
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr hxu.symm
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle he)).symm
 
 private theorem aux_eq_one_of_mem_odd {P : Sylow 2 Y} {O : Subgroup Y} (hO : Odd (Nat.card O))
     {k : Y} (hkO : k ∈ O) (hkP : k ∈ (P : Subgroup Y)) : k = 1 := by
@@ -155,7 +137,7 @@ theorem Z2Set.exists_conj_le_edgeCent (hs : Z2Set n R S t J u R₀ T₀ P) {Q : 
       x * h * x⁻¹ ∈ Subgroup.centralizer ({x * w * x⁻¹} : Set Y) := by
     intro x h w
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    exact (aux_conj_comm_iff x h w).symm
+    exact (comm_conj_iff x h w).symm
   have hPN : (P : Subgroup Y) ≤ Subgroup.normalizer
       ((Subgroup.centralizer ({t} : Set Y) ⊓ Subgroup.centralizer ({u} : Set Y) : Subgroup Y) :
         Set Y) := by
@@ -277,7 +259,7 @@ private theorem Z2Set.aux_mem_of_conj (hs : Z2Set n R S t J u R₀ T₀ P)
   · exact h
   · exfalso
     rw [h] at hk'
-    have hut : u * t⁻¹ = 1 := aux_eq_one_of_mem_odd (P := P) (odd_natCard_oddCoreOf _) hk'
+    have hut : u * t⁻¹ = 1 := aux_eq_one_of_mem_odd (P := P) (Asc77.oddCoreOf_odd_natCard _) hk'
       (mul_mem hs.aux_u_P (inv_mem hs.aux_t_P))
     exact hs.aux_t_ne_u (mul_inv_eq_one.mp hut).symm
 
@@ -333,7 +315,7 @@ theorem Z2Set.mem_E_of_sylow_le (hs : Z2Set n R S t J u R₀ T₀ P)
   have hoP : o ∈ (P : Subgroup Y) := by
     have h := mul_mem (inv_mem heP) hyP
     rwa [inv_mul_cancel_left] at h
-  rw [aux_eq_one_of_mem_odd (P := P) (odd_natCard_oddCoreOf _) ho hoP, mul_one]
+  rw [aux_eq_one_of_mem_odd (P := P) (Asc77.oddCoreOf_odd_natCard _) ho hoP, mul_one]
   exact he'
 
 private theorem Z2Set.aux_commutes (hs : Z2Set n R S t J u R₀ T₀ P) : Commutes R₀ T₀ := by
@@ -583,7 +565,7 @@ theorem Z2Set.not_conj_tu (hs : Z2Set n R S t J u R₀ T₀ P) {b : Y} (hbP : b 
   have hE := hs.sq_mem_E hxA h4
   rw [hsq, hθt] at hE
   have htu := hs.aux_tu
-  rcases T8.mem_closure_pair_involutions hs.large.datum.isUniqueInvolution_core.sq hs.hu.sq htu
+  rcases mem_closure_pair_of_comm hs.large.datum.isUniqueInvolution_core.sq hs.hu.sq htu
     hE with h | h | h | h
   · have h' : t * u = 1 := by
       calc t * u = (c * g)⁻¹ * (c * (g * (t * u) * g⁻¹) * c⁻¹) * (c * g) := by group
@@ -749,7 +731,7 @@ theorem Z2Set.hfus_of_max (hs : Z2Set n R S t J u R₀ T₀ P)
     have hlt : (P : Subgroup Y) ⊓ Subgroup.centralizer ({b} : Set Y) <
         Subgroup.zpowers (g * (t * u) * g⁻¹) ⊔
           ((P : Subgroup Y) ⊓ Subgroup.centralizer ({b} : Set Y)) :=
-      IsConcreteLE.lt_iff_le_and_exists.mpr
+      lt_iff_le_and_exists_mem_notMem.mpr
         ⟨le_sup_right, _, Subgroup.mem_sup_left (Subgroup.mem_zpowers _), hy'⟩
     have hc1 := Subgroup.card_lt_of_lt hlt
     have hc2 := Subgroup.card_le_of_le hsub

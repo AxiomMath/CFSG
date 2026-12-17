@@ -31,15 +31,6 @@ theorem hypC23_of_cgs {T Mc M H : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (h
   decide
 
 omit [Finite G] in
-theorem isBlock2_of_oTwoFIn {M X : Subgroup G} (hX : IsBlock2 (oTwoFIn M) X) : IsBlock2 M X := by
-  have hXF : X ≤ oTwoFIn M := hX.2.1
-  have hFM : IsSubnormal (oTwoFIn M) M :=
-    A4.subnormal_of_normal C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
-  have hsub : IsSubnormal X M := A4.subnormal_trans (IsBlock2.isSubnormal hX) hFM
-  exact ⟨hX.1, hXF.trans C2Six.oTwoFIn_le,
-    (isSubnormal_iff_subgroupOf (hXF.trans C2Six.oTwoFIn_le)).mp hsub⟩
-
-omit [Finite G] in
 theorem fitting_le_imageOTwoQuot {M H : Subgroup G} (hF : oTwoFIn M ≤ H) :
     CFSG.fittingSubgroup (OTwoQuot M) ≤ imageOTwoQuot M H := by
   intro q hq

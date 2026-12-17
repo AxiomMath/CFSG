@@ -22,17 +22,12 @@ private theorem range_eq_commutator_of_perfect {X B Ab : Type} [Group X] [Group 
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
 
-private theorem map_commutator_mulEquiv {A B : Type} [Group A] [Group B] (φ : A ≃* B) :
-    (commutator A).map φ.toMonoidHom = commutator B := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 φ.surjective]
-
 private theorem range_comp_eq_commutator {G : Type} [Group G] {A : Subgroup G} {B X : Type}
     [Group B] [Group X] (φ : A ≃* B) (θ : X →* B) (hθ : θ.range = commutator B) :
     (A.subtype.comp (φ.symm.toMonoidHom.comp θ)).range = ⁅A, A⁆ := by
   have h1 : (φ.symm.toMonoidHom.comp θ).range = commutator ↥A := by
     rw [MonoidHom.range_comp, hθ]
-    exact map_commutator_mulEquiv φ.symm
+    exact commutator_map_equiv φ.symm
   rw [MonoidHom.range_comp, h1]
   exact Subgroup.map_subtype_commutator A
 

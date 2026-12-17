@@ -24,10 +24,6 @@ local notation "𝔛" => puAmalgam h.le
 local notation "𝔘" => GoldAmalgam.Universal (puAmalgam h.le)
 local notation "𝔄" => SimpleGraph.Adj (GoldAmalgam.treeGraph (puAmalgam h.le))
 
-private theorem stab_le_normalizer_bloc' (ν : Vtx 𝔛) :
-    stab 𝔛 ν ≤ Subgroup.normalizer (Bloc h.le L ν : Set 𝔘) :=
-  le_normalizer_of_map_conj_le fun g hg => by rw [← bloc_smul h g ν, (mem_stab _).mp hg]
-
 theorem not_commutator_vv_qv_le_bloc {α ν : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (hν : IsMVtx 𝔛 ν)
     (hB : ¬ ⁅Vv 𝔛 α, Qv 𝔛 α⁆ ≤ Bloc h.le L α) : ¬ ⁅Vv 𝔛 ν, Qv 𝔛 ν⁆ ≤ Bloc h.le L ν := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ hα hν
@@ -45,7 +41,7 @@ theorem exists_not_mem_bloc (hb : 2 < critDist 𝔛) {ν : Vtx 𝔛} (hν : IsMV
   push Not at hall
   apply hB
   have hVs : Vv 𝔛 ν ≤ stab 𝔛 ν := (vv_le_qv h hb hν).trans (qv_le_stab _ ν)
-  refine L441.commutator_iSup₂_le (stab_le_normalizer_bloc' h ν) (fun ρ hρ =>
+  refine L441.commutator_iSup₂_le (S46.stab_le_normalizer_bloc₀ h ν) (fun ρ hρ =>
     (zv_le_vv h hρ).trans hVs) fun ρ hρ => ?_
   obtain ⟨ρ', hρ', hdρ', hle⟩ := exists_zv_le_zm h hν hρ
   refine (Subgroup.commutator_mono hle le_rfl).trans ?_
@@ -102,9 +98,9 @@ theorem exists_lam_of_not_le_bloc (hH : Hyp40 h φ) (h2c : C441.S441C2Cent)
   obtain ⟨ρ, hρ, hdρ, x, hx, hxB⟩ :=
     exists_not_mem_bloc h (by omega) hν (not_commutator_vv_qv_le_bloc h hα hν hB)
   obtain ⟨k, hk, hN⟩ := exists_not_le_normalizer_of_not_mem_bloc h hφ hb hcμ' hρ hdρ hx hxB
-  have hkρ : IsMVtx 𝔛 (k • ρ) := (isMVtx_smul _ k ρ).mpr hρ
+  have hkρ : IsMVtx 𝔛 (k • ρ) := (PU.isMVtx_smul _ k ρ).mpr hρ
   have hdkρ : (puAmalgam h.le).treeGraph.dist ν (k • ρ) = 2 := by
-    have := dist_smul _ k ν ρ
+    have := PU.dist_smul _ k ν ρ
     rwa [(mem_stab _).mp hk, hdρ] at this
   obtain ⟨hcl, hgeol, -, -⟩ :=
     isCritical_relIndex_of_not_normalizer h hφ hb hcμ hkρ hdkρ hN h3

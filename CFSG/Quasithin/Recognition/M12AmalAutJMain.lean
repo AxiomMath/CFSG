@@ -3,40 +3,14 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalAutJFacts
 public import CFSG.Quasithin.Recognition.M12AmalAutFeit
 public import CFSG.Quasithin.EmptyFaithful.S1422Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin.M12AmalAut
 
 open CFSG.Sporadic.Bridge Equiv CFSG.Quasithin.AmalTransport CFSG.Open CFSG.QuasithinUnique
-
-theorem aut_pCoreOf_le_T {H : Subgroup AutG} (hH : autData.T ≤ H) :
-    CFSG.Open.pCoreOf 2 H ≤ autData.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S : Sylow 2 AutG := aut_syl.1.toSylow aut_syl.2
-  have hP : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have hnorm : autData.T ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 H : Set AutG) :=
-    hH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-  have hsup : IsPGroup 2 (CFSG.Open.pCoreOf 2 H ⊔ autData.T : Subgroup AutG) :=
-    hP.to_sup_of_normal_left' aut_syl.1 hnorm
-  have h1 : CFSG.Open.pCoreOf 2 H ⊔ autData.T = (S : Subgroup AutG) :=
-    S.maximal_isPGroup.eq_of_ge hsup le_sup_right
-  have h2 : (S : Subgroup AutG) = autData.T := rfl
-  rw [h2] at h1
-  exact le_sup_left.trans h1.le
-
-theorem aut_conj_mem_pCoreOf {H : Subgroup AutG} {g : AutG} (hg : g ∈ H) {p : AutG}
-    (hp : p ∈ CFSG.Open.pCoreOf 2 H) :
-    g * p * g⁻¹ ∈ CFSG.Open.pCoreOf 2 H ∧ g⁻¹ * p * g ∈ CFSG.Open.pCoreOf 2 H := by
-  refine ⟨(Subgroup.mem_normalizer_iff.1
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg) p).1 hp, ?_⟩
-  have h2 := (Subgroup.mem_normalizer_iff.1
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (H.inv_mem hg)) p).1 hp
-  simpa using h2
-
-theorem aut_core_tel {H : Subgroup AutG} (hH : autData.T ≤ H) {q : AutG}
-    (hq : q ∈ CFSG.Open.pCoreOf 2 H) : ∃ i : Fin 128, telG i = q :=
-  (autData.mem_T_iff q).1 (aut_pCoreOf_le_T hH hq)
 
 theorem LBq_of_mem_core {i : Fin 128} (hq : telG i ∈ CFSG.Open.pCoreOf 2 autData.B) : LBq i := by
   obtain ⟨h1, h2⟩ := aut_conj_mem_pCoreOf autData.y_mem_B hq
@@ -135,21 +109,6 @@ noncomputable def autPCoreOfCongr {D E : Type*} [Group D] [Group E] {H : Subgrou
     {K : Subgroup E} (e : ↥H ≃* ↥K) : ↥(CFSG.Open.pCoreOf 2 H) ≃* ↥(CFSG.Open.pCoreOf 2 K) :=
   ((autPCoreOfEquiv H).symm.trans (autPCoreCongr e)).trans (autPCoreOfEquiv K)
 
-theorem autCardCenterOfEq {D E : Type*} [Group D] [Group E] {R : Subgroup D} {R' : Subgroup E}
-    (e : ↥R ≃* ↥R') : Nat.card ↥(centerOf R) = Nat.card ↥(centerOf R') := by
-  rw [card_centerOf_eq_card_center, card_centerOf_eq_card_center, ← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ e.injective).toEquiv
-
-theorem aut_map_map_symm_eq {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (M : Subgroup G) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
-
 open scoped Pointwise in
 theorem aut_pair_cases {T' M₁ M₂ : Subgroup AutG} (h : IsYAmalgamPair T' M₁ M₂) :
     ∃ φ : AutG ≃* AutG, (M₁.map φ.toMonoidHom = autData.A ∧ M₂.map φ.toMonoidHom = autData.B) ∨
@@ -176,7 +135,7 @@ theorem aut_pair_cases {T' M₁ M₂ : Subgroup AutG} (h : IsYAmalgamPair T' M�
   let φ : AutG ≃* AutG := (MulAut.conj k).symm
   have hT'φ : T'.map φ.toMonoidHom = autData.T := by
     rw [hT'map]
-    exact aut_map_map_symm_eq (MulAut.conj k) autData.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) autData.T
   have hTle : ∀ M : Subgroup AutG, IsMaximalTwoLocal M → Subgroup.normalizer (T' : Set AutG) ≤ M →
       autData.T ≤ M.map φ.toMonoidHom := by
     intro M _ hN
@@ -226,7 +185,7 @@ theorem autM12AmalgamFacts_unfolded
   · exfalso
     have e₁ : ↥P₁ ≃* ↥autData.B :=
       iso'.φ1.trans (MulEquiv.subgroupCongr hB)
-    have hcard := autCardCenterOfEq (autPCoreOfCongr e₁)
+    have hcard := F6.card_centerOf_eq (autPCoreOfCongr e₁)
     exact aut_card_center_B_ne_two (hcard.symm.trans hV.2.2)
 
 end CFSG.Quasithin

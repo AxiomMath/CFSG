@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -58,11 +60,11 @@ private theorem isPSolvable_inf_of_solvable_map (k : S8Core G) {H : Subgroup G}
   let KH : Subgroup ↥HM := KG.subgroupOf HM
   have hKle : KG ≤ HM := le_inf (Subgroup.map_subtype_le K) (k.pPrimeCore_le hH)
   have hKGnorm : H ≤ Subgroup.normalizer (KG : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype H K
+    le_normalizer_map_subtype' H K
   have : KH.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKle).mpr (inf_le_left.trans hKGnorm)
   have hcardKH : Nat.card ↥KH = Nat.card ↥K := by
-    have h1 : Nat.card ↥KH = Nat.card ↥KG := CFSG.natCard_subgroupOf_eq KG HM hKle
+    have h1 : Nat.card ↥KH = Nat.card ↥KG := rankThree_card_subgroupOf_eq KG HM hKle
     rw [h1, Subgroup.card_map_of_injective H.subtype_injective]
   have hcop : Nat.Coprime k.q (Nat.card ↥KH) := by
     rw [hcardKH]
@@ -148,7 +150,7 @@ private theorem two_le_pRank_three_of_two_le_map (k : S8Core G) {H : Subgroup G}
       CFSG.SectionRank.pRank_le_one_of_isCyclic Nat.prime_three hQcyc
     omega
   have h2T : 2 ≤ CFSG.Open.pRank 3 (T : Subgroup ↥HM) :=
-    CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic Nat.prime_three (by norm_num)
+    RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic Nat.prime_three (by norm_num)
       T.isPGroup hTnc
   have h2HM : 2 ≤ CFSG.Open.pRank 3 HM := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup HM]
@@ -224,7 +226,7 @@ private theorem layerLift_ker_center_and_odd (k : S8Core G) {H : Subgroup G} (hH
       have hsub : KG.subgroupOf J = (KG ⊓ J).subgroupOf J := by
         ext x
         simp [Subgroup.mem_subgroupOf]
-      rw [hsub, CFSG.natCard_subgroupOf_eq (KG ⊓ J) J inf_le_right]
+      rw [hsub, rankThree_card_subgroupOf_eq (KG ⊓ J) J inf_le_right]
     have hdiv : Nat.card φ.ker ∣ Nat.card ↥KG :=
       (Subgroup.card_dvd_of_le hker).trans (hcardsub ▸
         Subgroup.card_dvd_of_le (inf_le_left : KG ⊓ J ≤ KG))
@@ -246,13 +248,13 @@ private theorem exists_orderOf_eq_three_centralizing_layerLift (k : S8Core G)
   let J : Subgroup G := layerLift k.q H
   let KG : Subgroup G := K.map H.subtype
   have h3dvd : 3 ∣ Nat.card F :=
-    CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hF3 hFne
+    dvd_card_of_isPGroup hF3 hFne
   obtain ⟨zF, hz3F⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
   refine ⟨(zF : G), (Subgroup.orderOf_coe zF).trans hz3F, ?_⟩
   have hFh_normal : (F.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hFH).mpr hHnorm
   have hcard : Nat.card ↥(F.subgroupOf H) = Nat.card F :=
-    CFSG.natCard_subgroupOf_eq F H hFH
+    rankThree_card_subgroupOf_eq F H hFH
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hF3
   have hcop3 : Nat.Coprime k.q 3 :=
     (Nat.coprime_primes hp Nat.prime_three).mpr hq3
@@ -295,7 +297,7 @@ private theorem false_of_normalizer_not_le (hSE : StronglyEmbeddedFive)
   let N : Subgroup X := ((H ⊓ k.M).subgroupOf H).map (QuotientGroup.mk' K)
   have hN : IsStronglyPEmbedded k.q N := k.isStronglyPEmbedded_map_quotient_pPrimeCore hH
   have hK : CFSG.Open.IsKGroup X :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient'
+    Open.IsKGroup.quotient
       (CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.cstar.kProper hH.ne_top) K
   have hO : CFSG.pPrimeCore k.q X = ⊥ := CFSG.pPrimeCore_quotient_eq_bot hp
   have h2 : 2 ≤ CFSG.Open.pRank k.q (⊤ : Subgroup X) :=

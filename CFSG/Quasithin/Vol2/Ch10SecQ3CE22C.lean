@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CL
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CM
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CN
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,7 +54,7 @@ theorem exists_K_dataC (hE22 : E2.E22StatementC)
   have hcomm := hD.comm
   have htrans := hD.trans
   have htypes := hD.types
-  have h2J : oTwoUpper H ≤ thompsonJ H := SecE.twoResidual_eq_oTwoUpper H ▸ h2J'
+  have h2J : oTwoUpper H ≤ thompsonJ H := H13.twoResidual_eq_oTwoUpper' H ▸ h2J'
   obtain ⟨K₀, hK₀⟩ : ∃ K₀, K₀ ∈ I' := Finset.card_pos.mp (by omega)
   have hKs : ∀ t ∈ T, K.map (MulAut.conj t).toMonoidHom ∈ cComp H := fun t ht =>
     H13.LocDbl.map_conj_mem_cComp hKc (Subgroup.le_normalizer (hTH ht))
@@ -83,7 +86,7 @@ theorem exists_K_dataC (hE22 : E2.E22StatementC)
           exact isSolvable_conjAut (isSolvable_of_isL2Natural_one hj) t
         have hS := isSolvable_iSup hcard hsol hcomm
         rw [← hJ] at hS
-        exact hAne (eq_bot_of_perfect_of_le hS (autI_mono hel hKJ) hAperf)
+        exact hAne (rtd_eq_bot_of_perfect_of_solvable hS (autI_mono hel hKJ) hAperf)
       · exact ⟨j, Or.inl ⟨hj, hj2⟩⟩
     · exact ⟨2, Or.inr ⟨h5, rfl⟩⟩
   obtain ⟨k, hj⟩ := hty
@@ -102,7 +105,7 @@ theorem exists_K_dataC (hE22 : E2.E22StatementC)
     refine le_trans ?_ (SecF.C10P4F.le_normalizer_oTwoUpper K₀)
     by_cases h : L' = K₀
     · rw [h]; exact Subgroup.le_normalizer
-    · exact SecE.le_normalizer_of_commute fun a ha b hb => hcomm L' hL' K₀ hK₀ h a ha b hb
+    · exact shift_le_normalizer_of_comm fun a ha b hb => hcomm L' hL' K₀ hK₀ h a ha b hb
   have hKtJ : K.map (MulAut.conj t).toMonoidHom ≤ thompsonJ H := by
     have h1 := oTwoUpper_mono (le_of_mem_cComp (hKs t ht))
     rw [← eq_oTwoUpper_of_perfect (perfect_of_mem_cComp (hKs t ht))] at h1

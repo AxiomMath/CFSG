@@ -52,10 +52,6 @@ end Item419
 
 namespace Res4Three419
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 end Res4Three419
 
 open Res4Three419

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Gl8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResChiefAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -16,7 +20,7 @@ theorem not_dvd_card_mulAut {W : Type} [Group W] [Finite W] (hc : ∀ a b : W, a
     {p r : ℕ} (hp : p.Prime) (hr : p ^ r ∣ 9838563) (hr1 : 1 ≤ r) (hexp : ∀ w : W, w ^ p = 1)
     (hcard : Nat.card W = p ^ r) : ¬ 360 ∣ Nat.card (MulAut W) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hc hexp hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := p) hc hexp hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   have hpd : p ∣ 3 * 7 * 7 * 17 * 31 * 127 :=
     (dvd_pow_self p (by omega)).trans hr
@@ -52,7 +56,7 @@ theorem forall_eq_one_of_alt6 {X W : Type} [Group X] [Group W] [Finite W]
     have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hk
     apply h
     have := Subgroup.card_dvd_of_injective φ hinj
-    rwa [Nat.card_congr e.toEquiv, card_alternatingGroup_six] at this
+    rwa [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
   · intro x
     have : x ∈ φ.ker := by rw [hk]; exact mem_top x
     exact this
@@ -86,7 +90,7 @@ theorem Config.fusionOddCore_eq_bot_of_cent {V : Type} [Group V] (hc : ∀ x y :
   classical
   by_contra hne
   have hFT : OddSolv := fun _ _ _ h => CFSG.FeitThompson.isSolvable_of_odd_natCard _ h
-  have hNodd : Odd (Nat.card (fusionOddCore G)) := natCard_fusionOddCore_odd G
+  have hNodd : Odd (Nat.card (fusionOddCore G)) := CGT.Timmesfeld75.odd_card_fusionOddCore G
   obtain ⟨M, ⟨hMn, hMN, hMne⟩, hmin⟩ := WellFounded.has_min
     (wellFounded_lt (α := Subgroup G))
     {K : Subgroup G | K.Normal ∧ K ≤ fusionOddCore G ∧ K ≠ ⊥} ⟨fusionOddCore G, inferInstance,
@@ -179,7 +183,7 @@ theorem isComponentOf_top_of_alt6 {G : Type} [Group G] {H K : Subgroup G} [K.Nor
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
     revert this
     decide
-  obtain ⟨hq, -⟩ := M24Std.isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hq, -⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   refine ⟨le_top, ?_, hq⟩
   refine CFSG.Open.IsSubnormal.step hHK ?_
     (CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl _))

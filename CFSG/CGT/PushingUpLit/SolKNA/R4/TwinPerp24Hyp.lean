@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Vertex
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23Sub
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -49,10 +52,10 @@ private theorem sq_gen : ∀ a ∈ ({t, D.F.j, vertex D} : Set Y), a * a = 1 := 
   · exact vertex_sq_eq D hc hm hju
 
 theorem isElemAbelian_cube : IsElemAbelian 2 (cube D) := by
-  have hcomm := ChainFrame.commutes_closure (comm_gen D hc hm hju)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (comm_gen D hc hm hju)
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact ChainFrame.sq_closure (sq_gen D hc hm hju) (comm_gen D hc hm hju) x hx
+  exact sq_closure (sq_gen D hc hm hju) (comm_gen D hc hm hju) x hx
 
 theorem card_cube : Nat.card (cube D) = 8 := by
   obtain ⟨hv1, hvt, hvj, hvtj⟩ := vertex_ne D hc hm hju
@@ -188,19 +191,6 @@ theorem commute_of_tightInO2 {X : Type} [Group X] [Finite X] {x : X}
   calc x * y = (y * x * y⁻¹ * x⁻¹) * (x * y) := by rw [h1, one_mul]
     _ = y * x := by group
 
-open CFSG.ClassicalInvolution.Balance in
-theorem hyp51At_of_commute {B : Subgroup G} {c b : G} (hB : IsElemAbelian 2 B) (hcB : c ∈ B)
-    (hc1 : c ≠ 1) (hbB : b ∈ B) (hb1 : b ≠ 1) (hbc : b ≠ c)
-    (hbC : b ∈ Subgroup.centralizer ({c} : Set G))
-    (h : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L →
-      ∀ y ∈ L, oddQuotMk c ⟨b, hbC⟩ * y = y * oddQuotMk c ⟨b, hbC⟩) : Hyp51At B c := by
-  have hnot : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L → ¬ MovedByAll B c L := by
-    intro L hL hm
-    obtain ⟨y, hyL, hy⟩ := hm _ (oddQuotMk_mem_modOdd hbB hbC)
-      (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hbB hb1 hbc hbC)
-    exact hy (h L hL y hyL)
-  exact ⟨fun L L' hL _ hm _ => absurd hm (hnot L hL), fun L hL hm => absurd hm (hnot L hL)⟩
-
 end Vacuous
 
 section Twin
@@ -274,7 +264,7 @@ theorem hyp51At_cube_t (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.
     Hyp51At (cube D) t := by
   classical
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hju := frame_ju h hW hnc D
   have hm : Even D.m := twoFrame_m_even hr h hW D
   have hfac := frame_frattini hr h h2 hW hnc hK' hne D
@@ -284,9 +274,9 @@ theorem hyp51At_cube_t (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.
   have hz1 : t ≠ 1 := hz.ne_one
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hK'
   have hKC : tightCore R ≤ Subgroup.centralizer ({t} : Set Y) :=
-    CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz
+    PhilipHall.Frame.le_centralizer_of_unique hz
   have hK'C : K' ≤ Subgroup.centralizer ({t} : Set Y) :=
-    CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz'
+    PhilipHall.Frame.le_centralizer_of_unique hz'
   have hj2 : D.F.j * D.F.j = 1 := D.j_sq
   have htj : t * D.F.j = D.F.j * t := hc t D.t_mem_W D.F.j D.j_mem_W
   have hjC : D.F.j ∈ Subgroup.centralizer ({t} : Set Y) :=
@@ -294,7 +284,7 @@ theorem hyp51At_cube_t (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.
   have htC : t ∈ Subgroup.centralizer ({t} : Set Y) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   set E : Subgroup Y := Subgroup.closure ({t, D.F.j} : Set Y) with hEdef
-  have hEp : IsPGroup 2 E := isPGroup_two_of_sq (closure_pair_sq hz2 hj2 htj)
+  have hEp : IsPGroup 2 E := isPGroup_two_of_sq (mul_self_eq_one_of_mem_closure_pair hz2 hj2 htj)
   have hEC : E ≤ Subgroup.centralizer ({t} : Set Y) := by
     rw [hEdef, Subgroup.closure_le]
     rintro x (hx | hx)

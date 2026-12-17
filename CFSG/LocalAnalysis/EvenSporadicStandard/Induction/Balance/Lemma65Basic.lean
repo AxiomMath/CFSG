@@ -49,7 +49,7 @@ theorem zpow_e_cases (k : ℤ) : e ^ k = 1 ∨ e ^ k = e := by
     rw [h, zpow_one]
 
 theorem commute_of_mem_H₁ {h : Γ} (hh : h ∈ H₁) : h * e = e * h := by
-  have : h ∈ centralizer ({e} : Set Γ) := hS.centralizer_e ▸ mem_sup_left hh
+  have : h ∈ centralizer ({e} : Set Γ) := hS.centralizer_e ▸ Subgroup.mem_sup_left hh
   exact mem_centralizer_singleton_iff.1 this
 
 theorem comm_of_mem_E {x y : Γ} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
@@ -91,11 +91,11 @@ theorem mem_H₁_or_mul_mem_H₁ {x : Γ} (hx : x ∈ E) : x ∈ H₁ ∨ x * e 
 theorem E_eq_sup : E = (E ⊓ H₁) ⊔ zpowers e := by
   refine le_antisymm (fun x hx => ?_) (sup_le inf_le_left (zpowers_le.2 hS.mem))
   rcases hS.mem_H₁_or_mul_mem_H₁ hx with h | h
-  · exact mem_sup_left ⟨hx, h⟩
+  · exact Subgroup.mem_sup_left ⟨hx, h⟩
   · have hxe : x * e ∈ E ⊓ H₁ := ⟨E.mul_mem hx hS.mem, h⟩
     have : x = (x * e) * e := by rw [mul_assoc, hS.e_mul_e, mul_one]
     rw [this]
-    exact mul_mem (mem_sup_left hxe) (mem_sup_right (mem_zpowers e))
+    exact mul_mem (Subgroup.mem_sup_left hxe) (Subgroup.mem_sup_right (mem_zpowers e))
 
 theorem card_zpowers_e : Nat.card ↥(zpowers e) = 2 := by
   rw [Nat.card_zpowers, hS.order]

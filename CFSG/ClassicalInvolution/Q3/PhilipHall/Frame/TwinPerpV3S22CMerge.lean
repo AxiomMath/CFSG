@@ -68,14 +68,14 @@ theorem adapted_boundsAllC (_hcit : CIT3Below n) (_hP : TL4.TightBelowRPlus 3 n)
   have hUL : L ⊓ W ∈ USet (CoreAssembly.conjClass (tightCore R)) := by
     have c : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
       Q3CL.T8.ctxOf hP' hW
-    obtain ⟨ρ, hρ⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP'.cls hd'.mem hz hzW
+    obtain ⟨ρ, hρ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP'.cls hd'.mem hz hzW
     have := Q3CL.Thompson.inf_W_of_mem_D hΩ hW ρ.hR ρ.hK ρ.hRK
     rw [hρ] at this
     exact this.2.1
   have hUL' : L' ⊓ W ∈ USet (CoreAssembly.conjClass (tightCore R)) := by
     have c : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
       Q3CL.T8.ctxOf hP' hW
-    obtain ⟨ρ, hρ⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP'.cls hd'.hK'.1 hd'.hzK' hzW
+    obtain ⟨ρ, hρ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP'.cls hd'.hK'.1 hd'.hzK' hzW
     have := Q3CL.Thompson.inf_W_of_mem_D hΩ hW ρ.hR ρ.hK ρ.hRK
     rw [hρ] at this
     exact this.2.1
@@ -87,8 +87,8 @@ theorem adapted_boundsAllC (_hcit : CIT3Below n) (_hP : TL4.TightBelowRPlus 3 n)
   have hx2sq : x₂ * x₂ = t := hd'.sq₂
   have ht2 : t * t = 1 := hz.sq
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have ha1sq : a₁ * a₁ = t := T7A.sq_eq_of_orderOf_four hz h1 o1
-  have ha2sq : a₂ * a₂ = t := T7A.sq_eq_of_orderOf_four hd'.hzK' h2 o2
+  have ha1sq : a₁ * a₁ = t := Uniform.U4.mul_self_eq_of_orderOf_four hz h1 o1
+  have ha2sq : a₂ * a₂ = t := Uniform.U4.mul_self_eq_of_orderOf_four hd'.hzK' h2 o2
   have hinv : x₁⁻¹ * x₁⁻¹ = x₂⁻¹ * x₂⁻¹ := by
     calc x₁⁻¹ * x₁⁻¹ = (x₁ * x₁)⁻¹ := by group
       _ = (x₂ * x₂)⁻¹ := by rw [hx1sq, hx2sq]

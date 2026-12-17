@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aFStar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTable
 public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,7 +97,7 @@ theorem oddLieType_or_M11 (hCI : GSLit.ClassicalInvolutionInput) (hDC : CFDouble
   obtain ⟨b, hb, hBb, hbK⟩ := h.exists_b_mem_K hB hKa hZK
   have hWb : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     rw [hBb]
-    exact UnbalancedCorr.normalizer_zpowers_eq_centralizer hb
+    exact normalizer_zpowers_eq hb
   obtain ⟨hKW, hKpc⟩ := h.isPComponent_K
   rw [hWb] at hKW hKpc
   obtain ⟨hrank, hwit⟩ := rankOne_witness_of_doubleCover hDC h.K h.toHyp52.isQuasisimple_K hZK
@@ -108,7 +109,7 @@ theorem oddLieType_or_M11 (hCI : GSLit.ClassicalInvolutionInput) (hDC : CFDouble
       at hrank
   have hA : IsQuasisimple (h.K ⧸ CFSG.oddCore h.K) :=
     LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two h.K)).symm
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two h.K)).symm
       h.toHyp52.isQuasisimple_K
   obtain ⟨-, -, -, -, -, -, r, hr, hSK, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrankK hA

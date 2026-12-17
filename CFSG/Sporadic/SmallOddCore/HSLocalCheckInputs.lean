@@ -54,3 +54,18 @@ open CFSG.PSL3Four.Native CFSG.Sporadic.SmallOddCore.Native
     (wordTabS 3850 hsDGens (hsDClassWords.getD l.val [])) 1000
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.Sporadic.SmallOddCore.Native
+
+public theorem tabRep_natArr {n : ℕ} {T : Table} (hp : permOK n T = true) (hs : (natArr T).size = n) :
+    TabRep (natArr T) (tp n T) :=
+  ⟨hs, co2Rep_natArr_iff.2 (rep_tp hp)⟩
+
+end CFSG.Sporadic.SmallOddCore

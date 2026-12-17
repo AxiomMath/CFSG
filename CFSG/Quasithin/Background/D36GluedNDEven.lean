@@ -5,34 +5,15 @@ import CFSG.Quasithin.Background.D36GluedNDOut
 import CFSG.Quasithin.Background.F918Z4bL2
 import CFSG.Quasithin.Background.F918Z4c1PSL
 import CFSG.Quasithin.Background.F918Z4c2Main
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.GorensteinWalter
-
-theorem conj_injective_of_simple {G : Type} [Group G] (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  have hc : Subgroup.center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnonab
-      apply hab
-      have : a ∈ Subgroup.center G := by rw [h]; trivial
-      exact ((Subgroup.mem_center_iff.mp this) b).symm
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun φ : MulAut G => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  rw [hc] at this
-  exact Subgroup.mem_bot.mp this
 
 variable {Y : Type} [CommGroup Y] [Finite Y] {X A L₀ : Subgroup (MulAut Y)} {U U' : Subgroup Y}
 
@@ -59,7 +40,7 @@ theorem false_of_psl2_two {n : ℕ} (hn : 3 ≤ n) (hL : IsPSL 2 2 n ↥L₀) : 
   have hk := S.rk_le hAut
   obtain ⟨hs1, -, hB⟩ := S.swap.shape_B S.exp
   have hkn : rk ↥(A ⊓ stabSub U) = n := by omega
-  have hinj := conj_injective_of_simple S.simple S.nonab
+  have hinj := conj_injective_of_isSimpleGroup S.simple S.nonab
   set E : Subgroup (MulAut ↥L₀) := S.theta.range with hEdef
   have hE : IsElemAb2 E := by
     refine ⟨?_, ?_⟩
@@ -90,7 +71,7 @@ theorem false_of_psl2_two {n : ℕ} (hn : 3 ≤ n) (hL : IsPSL 2 2 n ↥L₀) : 
     have hrE : MulAut.conj r ∈ E := hr.1
     have hcomm := hE.1 φ hφE _ hrE
     apply hinj
-    rw [← mulAut_mul_conj_mul_inv_eq_conj φ r, hcomm, mul_assoc, mul_inv_cancel, mul_one]
+    rw [← Fischer.mul_conj_mul_inv φ r, hcomm, mul_assoc, mul_inv_cancel, mul_one]
   obtain ⟨e⟩ := exists_mulEquiv_psl2_galoisField (by omega) hL
   set φ' : MulAut (PSL2 (GaloisField 2 n)) := MulAut.congr e φ with hφ'def
   set R₀' : Subgroup (PSL2 (GaloisField 2 n)) := R₀.map e.toMonoidHom with hR₀'def

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.HMathieu.Greedy
 public import CFSG.Quasithin.Background.HMathieuEnumAll
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -161,7 +162,7 @@ theorem cand_eq (T : GTabs R cmR mkR) {l : List P} (hl : IsCommInvol l) {c : Nat
         intro y hy
         have := List.all_eq_true.1 hall y hy
         simpa using this
-      exact commute_subprods hxl' s hs
+      exact LQT.Syl.Pf.commute_subprods hxl' s hs
     have e1 : decide (s = 1) = (R.idxOf s == R.length) := by
       rw [Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_iff]
       exact (idxOf_eq_length_iff T (hS s hs)).symm
@@ -210,7 +211,7 @@ theorem map_subprods_cons (T : GTabs R cmR mkR) {x : P} (hx : x ∈ R) {l : List
   congr 1
   refine List.map_congr_left fun s hs => ?_
   simp only [Function.comp_apply]
-  exact idxOf_mul T hx (mem_or_one_of_subprods T hl hs) (commute_subprods hxl s hs)
+  exact idxOf_mul T hx (mem_or_one_of_subprods T hl hs) (LQT.Syl.Pf.commute_subprods hxl s hs)
 
 end Ext
 
@@ -286,17 +287,6 @@ theorem appMapR_eq (S T : List Nat) (g : Nat → Nat) : appMapR S T g = S ++ T.m
   | nil => exact hT
   | cons s S ih => exact congrArg (s :: ·) ih
 
-theorem testBit_eq_beq (c x : Nat) :
-    c.testBit x = Nat.beq (Nat.land (Nat.shiftRight c x) 1) 1 := by
-  rw [Nat.testBit]
-  change (1 &&& c >>> x != 0) = Nat.beq (c >>> x &&& 1) 1
-  rw [Nat.and_comm, Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (c >>> x) with h | h <;> rw [h] <;> rfl
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  rw [Bool.eq_false_iff]
-  exact fun e => h (Nat.eq_of_beq_eq_true e)
-
 theorem candR_eq {m : Nat} {mkR : Nat → Nat} {c x : Nat} (hx : x < m) (S : List Nat) :
     candR m c x (mkR x) S = (c.testBit x && !(S.contains x) &&
       S.all fun s => s == m || decide (x < mkF mkR m x s)) := by
@@ -313,13 +303,13 @@ theorem candR_eq {m : Nat} {mkR : Nat → Nat} {c x : Nat} (hx : x < m) (S : Lis
       by_cases hs : s = x
       · subst hs
         simp
-      · rw [beq_false_of_ne hs]
+      · rw [nbeqF hs]
         have hxs : (x == s) = false := by simpa [beq_iff_eq] using Ne.symm hs
         rw [hxs, Bool.false_or]
         by_cases hm : s = m
         · subst hm
           simp
-        · rw [beq_false_of_ne hm]
+        · rw [nbeqF hm]
           have hmF : mkF mkR m x s = Nat.land (Nat.shiftRight (mkR x) (8 * s)) 255 := by
             rw [mkF, ite_eq_right (Nat.ne_of_lt hx), ite_eq_right hm]
           have hb : Nat.blt x (Nat.land (Nat.shiftRight (mkR x) (Nat.mul 8 s)) 255) =
@@ -410,7 +400,7 @@ theorem gAllR_eq {σ : Type} {D : List (Nat × Nat)} {m : Nat} (hD : D.length = 
         by_cases hs : s = m
         · subst hs
           rw [ite_eq_left rfl, Nat.beq_refl]
-        · rw [ite_eq_right hs, beq_false_of_ne hs]
+        · rw [ite_eq_right hs, nbeqF hs]
           rfl
       rw [hmap]
       cases candR m c y (mkD D y) S <;> rfl

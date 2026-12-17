@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A5V1367b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -52,7 +56,7 @@ theorem not_case124_of_two_components {J N N' : Subgroup (MulAut V)} (hN : IsCom
       have hMM : M ≤ G₁ ⊔ G₂ := by
         rw [← hp]
         exact (Subgroup.commutator_mono hM.1 hM.1).trans
-          (commutator_le_of_zpowers hJt (mem_normalizer_sup ht₁ ht₂))
+          (commutator_le_of_zpowers hJt (Vol2.Ch10.SecA.Six.mem_normalizer_sup ht₁ ht₂))
       rcases le_or_le_of_component rfl hc (isComponentOf_of_le hM hMM hMJ) with h | h
       · exact eq_of_subnormal_qs (A3.subnormal_of_le_of_le hM.2.1 h (le_sup_left.trans hMJ))
           hqM hqG
@@ -69,7 +73,7 @@ theorem inf_centralizer_eq {J A B N : Subgroup (MulAut V)} (hsup : A ⊔ B = J)
     J ⊓ Subgroup.centralizer (N : Set (MulAut V)) = B := by
   apply le_antisymm
   · rintro x ⟨hx, hxN⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc (hsup ▸ hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsup ▸ hx)
     have haN : a ∈ A ⊓ Subgroup.centralizer (N : Set (MulAut V)) := by
       refine ⟨ha, Subgroup.mem_centralizer_iff.mpr fun m hm => ?_⟩
       have h1 := Subgroup.mem_centralizer_iff.mp hxN m hm
@@ -100,18 +104,18 @@ theorem piece_natural {G₁ : Subgroup (MulAut V)} {W C : Subgroup V} {F : Type}
     W = commV G₁ ⊔ C ∧ ∀ g ∈ G₁, ∀ w ∈ W, w ∉ C → g w * w⁻¹ ∈ C → g * g = 1 := by
   rcases hp with ⟨hW, ⟨k, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨m, K, _, _, hK, π, hπ⟩⟩ |
     ⟨-, m, K, _, _, hK, I, π, -, -, -, hreal⟩ | ⟨⟨e₃⟩, -⟩
-  · have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact ⟨hW, fun g hg w hw hwC hfix => mul_self_eq_one_of_fix_natural hπ hg hw hwC hfix⟩
-  · exact (false_of_injective_four e (FFC.injective_of_faithful_sec (FFC.symDn_faithful le_rfl) hπ)
+  · exact (false_of_injective_four e (FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful le_rfl) hπ)
       orderOf_cycle4).elim
-  · have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := K)
     exact (false_of_injective_four e
-      (FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ) hγ).elim
-  · have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+      (FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ) hγ).elim
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := K)
     exact (false_of_injective_four e
-      (FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)) hγ).elim
+      (FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)) hγ).elim
   · obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := ZMod 2)
     exact (false_of_injective_four e (π := e₃.symm.toMonoidHom) e₃.symm.injective hγ).elim
 
@@ -129,7 +133,7 @@ theorem case3_core {J G₁ G₂ A B N N' : Subgroup (MulAut V)} {WA WB : Subgrou
       (∀ g ∈ J, ∀ w ∈ W₂, g w ∈ W₂) ∧ W₁ = commV G₁ ⊔ fixV J ∧ commV G₂ ≤ W₂ ∧
       (∀ g ∈ G₁, ∀ w ∈ W₁, w ∉ fixV J → g w * w⁻¹ ∈ fixV J → g * g = 1) ∧
       G₂ ⊓ Subgroup.centralizer (N' : Set (MulAut V)) = ⊥ := by
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   subst hNG
   have hAJ : A ≤ J := hAB ▸ le_sup_left
   have hNJ : N ≤ J := hsup ▸ le_sup_left
@@ -141,7 +145,7 @@ theorem case3_core {J G₁ G₂ A B N N' : Subgroup (MulAut V)} {WA WB : Subgrou
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
     have hs : IsSimpleGroup ↥N :=
-      @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4) e
+      @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4) e
     exact (centralizer_eq_bot_of_simple hs (isComponentOf_of_le hN le_rfl hNJ)).2
   have hB : J ⊓ Subgroup.centralizer (N : Set (MulAut V)) = B :=
     inf_centralizer_eq hAB hcAB hNA hCA
@@ -161,7 +165,7 @@ theorem case3_core {J G₁ G₂ A B N N' : Subgroup (MulAut V)} {WA WB : Subgrou
   have hBJ : B ≤ J := hsup ▸ le_sup_right
   obtain ⟨hCB, -⟩ := factor_kind hfB (isComponentOf_of_le hN' hN'B hBJ)
   exact ⟨WA, WB, hWsup, hWinf, fun g hg w hw => hIA ⟨g, hg⟩ w hw,
-    fun g hg w hw => hIB ⟨g, hg⟩ w hw, hW, G64.B56Piece.commV_le hpB, hN1, hCB⟩
+    fun g hg w hw => hIB ⟨g, hg⟩ w hw, hW, InternalSec.commV_le_of_b56Piece hpB, hN1, hCB⟩
 
 theorem swap_case3 {J G₁ G₂ N N' : Subgroup (MulAut V)}
     (h : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J)
@@ -173,14 +177,14 @@ theorem swap_case3 {J G₁ G₂ N N' : Subgroup (MulAut V)}
       (∀ g ∈ J, ∀ w ∈ W₂, g w ∈ W₂) ∧ W₁ = commV G₁ ⊔ fixV J ∧ commV G₂ ≤ W₂ ∧
       (∀ g ∈ G₁, ∀ w ∈ W₁, w ∉ fixV J → g w * w⁻¹ ∈ fixV J → g * g = 1) ∧
       G₂ ⊓ Subgroup.centralizer (N' : Set (MulAut V)) = ⊥ := by
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hG₁J : G₁ ≤ J := hsup ▸ le_sup_left
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hs : IsSimpleGroup ↥G₁ :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4) e
   have hNeq : N = G₁ := (centralizer_eq_bot_of_simple hs (isComponentOf_of_le hN hNG hG₁J)).1
   have eN : ↥N ≃* ↥(StSL 2 F) := (MulEquiv.subgroupCongr hNeq).trans e
   obtain ⟨h1, h2, h4'⟩ := not_case124_of_two_components hN hN' hne
@@ -217,9 +221,9 @@ theorem swap_case3 {J G₁ G₂ N N' : Subgroup (MulAut V)}
     have hfB : B56FactorList ↥B := by
       rcases hB with ⟨⟨e₂⟩, -⟩ | ⟨k, K, _, _, hK, π, hπ⟩
       · exact factorList_of_sl3_two e₂
-      · have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      · have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         let e₂ := MulEquiv.ofBijective π ⟨hi, hπ.1⟩
-        exact Or.inl ⟨k, K, inferInstance, inferInstance, two_le_of_field hK, hK, ⟨e₂.symm⟩⟩
+        exact Or.inl ⟨k, K, inferInstance, inferInstance, one_le_of_card_field hK, hK, ⟨e₂.symm⟩⟩
     rcases le_or_le_of_component hAB hcAB hN with hNA | hNB
     · have hNA' : N = A := (centralizer_eq_bot_of_simple hsA (isComponentOf_of_le hN hNA hAJ)).1
       exact (false_of_injective_four eN

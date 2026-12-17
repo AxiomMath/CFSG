@@ -1,10 +1,12 @@
 module
 
 public import CFSG.Sporadic.Co1Block.TwoCCent
-public import Certificates.Certificate15094
 public import CFSG.Sporadic.Co1Block.TwoACent
 import CFSG.Sporadic.Co1Patterson.GraphNative
 public import CFSG.Sporadic.Co1Block.TwoBCentBase2
+import Certificates.Kernel.Co1B.C15094
+import Certificates.Kernel.Co1B.C2047
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalCo1HoltFreeTwoCInputs
 
 public section
 
@@ -18,7 +20,7 @@ theorem gtOK_validRows {Gs : Array (Array ℕ)} {T : GTree} (h : gtOK Gs T = tru
   unfold gtOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hall⟩, -⟩, -⟩ := h
-  have hp := CFSG.Sporadic.Th.allIn_eq_true.1 hall i (Nat.zero_le _) hi
+  have hp := KS.PK.mth_allIn_iff.1 hall i (Nat.zero_le _) hi
   simp only [gtPointOK, Bool.and_eq_true] at hp
   exact hp.1
 
@@ -42,7 +44,7 @@ theorem rep_twoCDag
     (k : ℕ) :
     MRep (twoCDagRows.getD k Native.one) ((strongDagG cG twoCD1 twoCBray twoCD2).getD k 1) := by
   rw [twoCDagRows_eq]
-  exact getD_rep (rep_strongDag rep_iotaC twoC_cent_check) MRep.one k
+  exact getD_rep (rep_strongDag rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check) MRep.one k
 
 theorem rep_holtFreeP :
     MRep holtFreePRows holtFreePG := by
@@ -59,7 +61,7 @@ theorem holtFreePG_mem :
 theorem holtFree_order_parts :
     Native.pow holtFreePRows 11 = Native.one ∧ holtFreePRows ≠ Native.one ∧
       CFSG.Sporadic.Co1.InvNative.validRows holtFreePRows = true := by
-  have h := Certificates.certificate15094.1
+  have h := CertificateChecks.KernelCo1B.C15094.c15094.1
   simp only [holtFreeOrderCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -83,7 +85,7 @@ theorem holtFreePG_inv :
 
 theorem holtFreePG_fix
     {q : GL24} (hq : q ∈ twoCQ) (hpq : holtFreePG * q = q * holtFreePG) : q = 1 ∨ q = cG := by
-  have hgt := (qCheck_parts twoC_q_check).1
+  have hgt := (qCheck_parts CertificateChecks.KernelCo1B.C2047.twoC_q_check).1
   obtain ⟨f, hf, -, heq⟩ := prodTree_closure_eq valHom valHom_injective hgt twoCQg
     (qRep_arr qRep_twoC)
   have hq' : q ∈ (Subgroup.closure (twoCQg '' {l | l < twoCQRows.toArray.size}) : Set GL24) := by
@@ -99,7 +101,7 @@ theorem holtFreePG_fix
       (CFSG.Sporadic.Co1Patterson.validRows_mul holtFree_order_parts.2.2 hvalid)
       (CFSG.Sporadic.Co1Patterson.validRows_mul hvalid holtFree_order_parts.2.2) ?_
     rw [rep_holtFreeP.mul hrep, hpq, ← hrep.mul rep_holtFreeP]
-  have hfix := Certificates.certificate15094.2.1
+  have hfix := CertificateChecks.KernelCo1B.C15094.c15094.2.1
   rw [holtFreeFixCheck, Array.all_eq_true] at hfix
   have hfi := hfix i hi
   rw [← getElem!_pos T.pts i hi, hrows, beq_self_eq_true, Bool.not_true, Bool.false_or,
@@ -305,7 +307,7 @@ theorem co1_twoC_data
     rw [twoCQ_eq]
     exact subset_closure ⟨l, hl, rfl⟩
   have hrepq : ∀ l < 11, MRep (twoCQRows.getD l Native.one) (twoCQg l) := fun l hl =>
-    qRep_twoC l (by rw [twoCQRows_length]; exact hl)
+    qRep_twoC l (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl)
   have hwQ : ∀ {q : GL24}, q ∈ twoCQ → holtFreeWG q ∈ twoCQ := fun hq' =>
     twoCQ.mul_mem hq' (twoCQ_normal _ holtFreePG_mem _ hq')
   obtain ⟨pA, hpA⟩ : ∃ pA : GA, (pA : GL24) = holtFreePG := ⟨⟨holtFreePG, hpGA⟩, rfl⟩
@@ -329,7 +331,7 @@ theorem co1_twoC_data
   have hrF : MRep holtFreeF (holtFreeWG (twoCQg Data.fIdx)) := by
     unfold holtFreeF
     exact rep_holtFreeW (hrepq _ (by decide))
-  obtain ⟨hc1, -, hc2, hc3, hc4, hc5, hc6⟩ := Certificates.certificate15094
+  obtain ⟨hc1, -, hc2, hc3, hc4, hc5, hc6⟩ := CertificateChecks.KernelCo1B.C15094.c15094
   have hfa : (xFix (holtFreeWG (twoCQg Data.aIdx))).ncard = 2280 := by
     rw [ncard_fix_certX hrA]
     exact hc2

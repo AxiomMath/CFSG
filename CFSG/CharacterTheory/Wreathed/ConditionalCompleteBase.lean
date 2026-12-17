@@ -374,7 +374,7 @@ theorem conditional_complete_base_column_support_and_principal_block_exhaustion_
     fun r _ => ⟨hdegCz _ _, hdegCz _ _⟩
   have hdegg : ∀ I ∈ V, ∑ φ ∈ B₀, deg φ * Cz I.1 I.2 φ = 0 := fun I _ => hdegCz _ _
   have hJM' : M ≤ J.card := hJM.ge
-  have hVcard : V.card = (m - 1) * (m - 2) / 6 := card_orbit_representatives_two_pow V hV6 hVrep
+  have hVcard : V.card = (m - 1) * (m - 2) / 6 := FlatComplete.card_reps V hV6 hVrep
   have hVne : V.Nonempty := Finset.card_pos.mp (card_orbit_representatives_pos hn V hV6 hVrep)
   have hlab : ∀ r, ∃ P Q : Fin 2 → basis.index, r ∈ Finset.Ico 1 M →
       ((P 0 = γ r 0 ∧ Q 0 = γ r 1) ∨ (P 0 = γ r 1 ∧ Q 0 = γ r 0)) ∧
@@ -475,7 +475,7 @@ theorem conditional_complete_base_column_support_and_principal_block_exhaustion_
     have hsymf : ∀ i j, cf i j = cf j i ∧ cf i j = cf j (-i - j) := fun i j =>
       ⟨Finset.sum_congr rfl fun χ _ => by rw [(hsymb i j χ).1],
         Finset.sum_congr rfl fun χ _ => by rw [(hsymb i j χ).2]⟩
-    exact base_column_orbit_invariant cf hsymf hI'
+    exact FlatComplete.c_orbit_eq cf hsymf hI'
   ·
     rw [hBcard, hJM, hVcard, ← card_formula hm2 hM2 (six_dvd_two_pow_sub_one_mul_sub_two n)]
     omega

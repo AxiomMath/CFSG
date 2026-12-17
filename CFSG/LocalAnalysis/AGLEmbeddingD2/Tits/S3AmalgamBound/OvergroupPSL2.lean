@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupCon
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupPSL2Torus
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -20,13 +24,13 @@ theorem isSolvable_of_card_dvd_six {G : Type*} [Group G] [Finite G] (h : Nat.car
   rw [heq] at hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h | h | h | h
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
 
 theorem card_psl2_dvd (F : Type) [Field F] [Finite F] :
@@ -72,9 +76,9 @@ theorem eq_top_of_torus_element
     (hzg : z * g = Nat.card F - 1 ∨ z * g = Nat.card F + 1)
     {W : Subgroup (PSL2MatrixGroup F)} {x : PSL2MatrixGroup F} (hxW : x ∈ W)
     (hx : orderOf x = z) (hW : ¬ CFSG.HallHigman.IsPSolvable 3 W) : W = ⊤ := by
-  have hns : ¬ Group.IsSolvable W := fun h => hW (isPSolvable_of_isSolvable Nat.prime_three h)
+  have hns : ¬ Group.IsSolvable W := fun h => hW (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three h)
   have hxo : orderOf (⟨x, hxW⟩ : W) = z := (Subgroup.orderOf_coe ⟨x, hxW⟩).symm.trans hx
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hq1 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hzq : Nat.card F ≤ 2 * z + 1 := by
     have : z * g ≤ z * 2 := Nat.mul_le_mul_left z hg2
@@ -88,7 +92,7 @@ theorem eq_top_of_torus_element
   · exact absurd (Group.isSolvable_of_comm fun a b => hC.commGroup.mul_comm a b) hns
   · have hz'0 : z' ≠ 0 := by have := Nat.card_pos (α := W); omega
     have : NeZero z' := ⟨hz'0⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z'
+    have := isSolvable_dihedralGroup z'
     exact absurd (Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective) hns
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
     exact absurd (Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective) hns
@@ -105,7 +109,7 @@ theorem eq_top_of_torus_element
       · exact absurd (Nat.dvd_trans hz3 h) (by norm_num)
     have hW60 : Nat.card W = 60 := by
       rw [Nat.card_congr e.toEquiv]
-      exact MaxUp.card_alternatingFive'
+      exact card_alternatingGroup_fin_five
     have hKW' : Nat.card W ≤ Nat.card (PSL2MatrixGroup F) := Nat.le_of_dvd Nat.card_pos hKW
     have hqv : Nat.card F = 2 ∨ Nat.card F = 4 ∨ Nat.card F = 5 ∨ Nat.card F = 7 := by
       subst hz3'

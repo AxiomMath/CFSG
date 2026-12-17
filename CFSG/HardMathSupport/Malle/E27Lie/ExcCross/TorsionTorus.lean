@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.TorsionFixed
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -17,23 +18,17 @@ set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem torusGroup_comm {x y : ModGL τ L} (hx : x ∈ torusGroup τ L) (hy : y ∈ torusGroup τ L) :
-    x * y = y * x := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
 variable (τ L) in
 @[expose] def Tor3 : Subgroup (ModGL τ L) where
   carrier := {x | x ∈ torusGroup τ L ∧ x ^ 3 = 1}
   mul_mem' := fun {x y} hx hy => by
-    have hc : Commute x y := torusGroup_comm hx.1 hy.1
+    have hc : Commute x y := RankThree.Chevalley.commute_of_mem_torusGroup hx.1 hy.1
     exact ⟨mul_mem hx.1 hy.1, by rw [hc.mul_pow, hx.2, hy.2, one_mul]⟩
   one_mem' := ⟨one_mem _, one_pow 3⟩
   inv_mem' := fun {x} hx => ⟨inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩
 
 theorem Tor3_comm {x y : ModGL τ L} (hx : x ∈ Tor3 τ L) (hy : y ∈ Tor3 τ L) : x * y = y * x :=
-  torusGroup_comm hx.1 hy.1
+  RankThree.Chevalley.commute_of_mem_torusGroup hx.1 hy.1
 
 theorem Tor3_cube {x : ModGL τ L} (hx : x ∈ Tor3 τ L) : x ^ 3 = 1 := hx.2
 

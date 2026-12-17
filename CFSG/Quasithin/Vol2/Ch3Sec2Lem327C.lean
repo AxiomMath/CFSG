@@ -20,14 +20,14 @@ open CFSG.Open CFSG.Blueprint
 theorem stmt3_2_7C_of (h325 : Stmt3_2_5) (h326 : Stmt3_2_6C) : Stmt3_2_7C := by
   intro G _ _ T L V₀ hfsu
   by_cases hL : L = conjClosure L T
-  · exact Or.inl (isTISetUnder_of_stmt3_2_5 h325 hfsu hL)
+  · exact Or.inl (TI325.of_stmt3_2_5 h325 hfsu hL)
   obtain ⟨-, hcomm, -, hcases⟩ := h326 G T L V₀ hfsu hL
   rcases hcases with ⟨-, -, -, -, -, -, -, hVM, -⟩ | ⟨-, -, hVM, -⟩ | ⟨-, hc⟩
-  · exact Or.inl (isTISetUnder_of_eq_conjClosure hVM)
-  · exact Or.inl (isTISetUnder_of_eq_conjClosure hVM)
+  · exact Or.inl (TI325.of_eq_conjClosure hVM)
+  · exact Or.inl (TI325.of_eq_conjClosure hVM)
   · rcases hc with ⟨-, -, -, hVM⟩ | ⟨-, hVM, -⟩ | hiii | hiv
-    · exact Or.inl (isTISetUnder_of_eq_conjClosure hVM)
-    · exact Or.inl (isTISetUnder_of_eq_conjClosure hVM)
+    · exact Or.inl (TI325.of_eq_conjClosure hVM)
+    · exact Or.inl (TI325.of_eq_conjClosure hVM)
     · exact Or.inr (Or.inl ⟨lieModel_autOn_fsuV_of_case3_2_6_iii hfsu hiii, hL, hiii⟩)
     · exact Or.inr (Or.inr ⟨hL, hcomm, hiv⟩)
 

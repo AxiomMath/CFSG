@@ -26,15 +26,6 @@ section General
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem quasithinOmegaOneCenter_le_inf (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
-
-omit [Finite G] in
-theorem quasithinOmegaOneCenter_le_self (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (quasithinOmegaOneCenter_le_inf T).trans inf_le_left
-
-omit [Finite G] in
 theorem mem_centralizer_singleton_of {x z : G} (h : z * x = x * z) :
     x ∈ Subgroup.centralizer ({z} : Set G) :=
   Subgroup.mem_centralizer_iff.mpr fun w hw => by
@@ -68,7 +59,7 @@ theorem centralizer_le_of_isUniqueM {H Mp P : Subgroup G} (hU : IsUniqueM H Mp) 
     exact Subgroup.centralizer_le_normalizer _ hc'
   have hloc : IsTwoLocal (Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G)) :=
     ⟨Subgroup.zpowers z, hZ1, hZ2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq : M' = Mp := hU.2 M' ⟨hM', hH.trans (hCN.trans hle)⟩
   exact hM'eq ▸ hCN.trans hle
 
@@ -119,7 +110,7 @@ theorem stmt5_1_14_first_of (h331 : Stmt3_3_1) (h36 : A36ForSQTK) (h37 : A37ForS
       intro t ht
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      have hwc := quasithinOmegaOneCenter_le_inf T hw
+      have hwc := SzF53B2.B2Base.zb_le_S T hw
       exact (Subgroup.mem_centralizer_iff.mp hwc.2 t ht).symm
     have hx' : x ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
       sup_le hKC hTC hx
@@ -143,7 +134,7 @@ theorem stmt5_1_14_first_of (h331 : Stmt3_3_1) (h36 : A36ForSQTK) (h37 : A37ForS
     · intro l hl
       exact mem_centralizer_singleton_of (Subgroup.mem_centralizer_iff.mp hzL l hl).symm
     · intro t ht
-      have hzc := quasithinOmegaOneCenter_le_inf T hzZ
+      have hzc := SzF53B2.B2Base.zb_le_S T hzZ
       exact mem_centralizer_singleton_of (Subgroup.mem_centralizer_iff.mp hzc.2 t ht).symm
   have hLTK : L ⊔ T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     hLTz.trans (hcent z hzZ hz1)

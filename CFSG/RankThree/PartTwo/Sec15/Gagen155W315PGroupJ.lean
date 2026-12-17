@@ -10,6 +10,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.J2
 
 public section
 
@@ -17,71 +19,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Proof155P
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
   CFSG.RankThree.LocalRank
-
-private theorem center_nativeJ2_eq_bot :
-    Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥ := by
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 :=
-    CFSG.Sporadic.J2.isSimpleGroup_J2
-  have hxg : CFSG.RankThree.PartTwo.Sec17.G1724.xE *
-      CFSG.RankThree.PartTwo.Sec17.G1724.gE ≠
-      CFSG.RankThree.PartTwo.Sec17.G1724.gE *
-        CFSG.RankThree.PartTwo.Sec17.G1724.xE := by
-    intro h
-    have h1 : CFSG.RankThree.PartTwo.Sec17.G1724.gE *
-        CFSG.RankThree.PartTwo.Sec17.G1724.xE *
-        CFSG.RankThree.PartTwo.Sec17.G1724.gE⁻¹ =
-        CFSG.RankThree.PartTwo.Sec17.G1724.xE := by
-      rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-    rw [CFSG.RankThree.PartTwo.Sec17.G1724.gE_conj_x] at h1
-    have h3 : CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 3 = 1 := by
-      calc
-        CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 3 =
-            CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 3 * 1 := (mul_one _).symm
-        _ = CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 3 *
-            (CFSG.RankThree.PartTwo.Sec17.G1724.xE *
-              CFSG.RankThree.PartTwo.Sec17.G1724.xE⁻¹) := by rw [mul_inv_cancel]
-        _ = (CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 3 *
-            CFSG.RankThree.PartTwo.Sec17.G1724.xE) *
-              CFSG.RankThree.PartTwo.Sec17.G1724.xE⁻¹ := by rw [mul_assoc]
-        _ = CFSG.RankThree.PartTwo.Sec17.G1724.xE ^ 4 *
-            CFSG.RankThree.PartTwo.Sec17.G1724.xE⁻¹ := by rw [← pow_succ]
-        _ = CFSG.RankThree.PartTwo.Sec17.G1724.xE *
-            CFSG.RankThree.PartTwo.Sec17.G1724.xE⁻¹ := by rw [h1]
-        _ = 1 := mul_inv_cancel _
-    have hd3 : orderOf CFSG.RankThree.PartTwo.Sec17.G1724.xE ∣ 3 :=
-      orderOf_dvd_iff_pow_eq_one.mpr h3
-    have hd5 : orderOf CFSG.RankThree.PartTwo.Sec17.G1724.xE ∣ 5 :=
-      orderOf_dvd_iff_pow_eq_one.mpr
-        (CFSG.RankThree.PartTwo.Sec17.G1724.xE_pow_five)
-    have hd1 : orderOf CFSG.RankThree.PartTwo.Sec17.G1724.xE ∣ 1 := by
-      have := Nat.dvd_gcd hd3 hd5
-      rwa [show Nat.gcd 3 5 = 1 by norm_num] at this
-    exact CFSG.RankThree.PartTwo.Sec17.G1724.xE_ne_one
-      (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd1))
-  have hnc : ∃ a b : CFSG.Blueprint.NativeSporadic.J2, a * b ≠ b * a := by
-    refine ⟨CFSG.ComponentClassification.J2Cover.nativeEquivP.symm
-      CFSG.RankThree.PartTwo.Sec17.G1724.xE,
-      CFSG.ComponentClassification.J2Cover.nativeEquivP.symm
-        CFSG.RankThree.PartTwo.Sec17.G1724.gE, ?_⟩
-    intro h
-    apply hxg
-    have := congrArg CFSG.ComponentClassification.J2Cover.nativeEquivP h
-    simpa using this
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center CFSG.Blueprint.NativeSporadic.J2) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have ha : a ∈ Subgroup.center CFSG.Blueprint.NativeSporadic.J2 := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
-
-private theorem card_alternatingGroup_five :
-    Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem j2prod_facts
     {T : Type} [Group T] [Finite T]
@@ -121,13 +58,13 @@ theorem j2prod_facts
   have hZ1 : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hZ2 : Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥ :=
-    center_nativeJ2_eq_bot
+    Sec13.RonanStep131b.j2_center_eq_bot
   rcases Proof153Twin2.pair_prod hZ1 hZ2 hVsub' hEsub' hVp' hEp' hV'ne hE'ne hVE' with
     ⟨⟨eVA5⟩, ⟨eEJ2⟩⟩ | ⟨⟨eVJ2⟩, ⟨eEA5⟩⟩
   · right
     have hcardV : Nat.card ↥V = 60 := by
       rw [← Subgroup.card_map_of_injective (K := V) (f := e.toMonoidHom) e.injective,
-        Nat.card_congr eVA5.toEquiv, card_alternatingGroup_five]
+        Nat.card_congr eVA5.toEquiv, card_alternatingGroup_fin_five]
     refine ⟨?_, ?_⟩
     · rw [hcardV]; norm_num
     · have h1 : CFSG.Open.pRank 5 (⊤ : Subgroup ↥E) =
@@ -142,7 +79,7 @@ theorem j2prod_facts
   · left
     have hcardE : Nat.card ↥E = 60 := by
       rw [← Subgroup.card_map_of_injective (K := E) (f := e.toMonoidHom) e.injective,
-        Nat.card_congr eEA5.toEquiv, card_alternatingGroup_five]
+        Nat.card_congr eEA5.toEquiv, card_alternatingGroup_fin_five]
     refine ⟨?_, ?_⟩
     · have h1 : CFSG.Open.pRank 5 (⊤ : Subgroup ↥V) =
           CFSG.Open.pRank 5 (⊤ : Subgroup ↥(V.map e.toMonoidHom)) :=

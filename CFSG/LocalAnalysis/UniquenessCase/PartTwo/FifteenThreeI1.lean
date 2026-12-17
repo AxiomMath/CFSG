@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeK2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeK
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.GroupTheory.PRankCommutingPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -24,258 +28,6 @@ variable {D : Data G} {V₀ V L K₀ : Subgroup G}
     (UC22.IsAlt (X ⧸ Subgroup.center X) 5 ∨ IsL3 (X ⧸ Subgroup.center X) 1) →
     Subgroup.center X = ⊥
 
-private theorem k2_not_forall_comm_of_isQuasisimple {A : Type} [Group A] [Finite A]
-    (hA : CFSG.Open.IsQuasisimple A) : ¬ ∀ a b : A, a * b = b * a := by
-  rintro hc
-  obtain ⟨-, hsimple⟩ := hA
-  have := hsimple
-  have hcenter : Subgroup.center A = ⊤ := by
-    rw [eq_top_iff]
-    intro z _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact (hc z y).symm
-  have : Subsingleton (A ⧸ Subgroup.center A) := QuotientGroup.subsingleton_iff.mpr hcenter
-  obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (A ⧸ Subgroup.center A)).exists_pair_ne
-  exact hab (Subsingleton.elim a b)
-
-private theorem k2_isComponent_subgroupOf {A : Type} [Group A] {H K : Subgroup A}
-    (h : CFSG.Open.IsComponentOf K H) : CFSG.IsComponent (K.subgroupOf H) := by
-  rw [CFSG.isComponent_iff_open]
-  exact ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-
-private theorem k2_component_eq_or_commute {A : Type} [Group A] [Finite A]
-    {H K L : Subgroup A} (hK : CFSG.Open.IsComponentOf K H)
-    (hL : CFSG.Open.IsComponentOf L H) :
-    K = L ∨ ∀ x ∈ K, ∀ y ∈ L, x * y = y * x := by
-  rcases CFSG.LocalCores.distinct_components_commute (k2_isComponent_subgroupOf hK)
-    (k2_isComponent_subgroupOf hL) with h | h
-  · left
-    have h' := Subgroup.subgroupOf_inj.mp h
-    rwa [inf_eq_left.mpr hK.1, inf_eq_left.mpr hL.1] at h'
-  · right
-    intro a ha b hb
-    have ha' : (⟨a, hK.1 ha⟩ : ↥H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.mpr ha
-    have hb' : (⟨b, hL.1 hb⟩ : ↥H) ∈ L.subgroupOf H := Subgroup.mem_subgroupOf.mpr hb
-    have hc := Subgroup.commutator_mem_commutator ha' hb'
-    rw [h, Subgroup.mem_bot] at hc
-    have hcomm : Commute (⟨a, hK.1 ha⟩ : ↥H) ⟨b, hL.1 hb⟩ :=
-      commutatorElement_eq_one_iff_commute.mp hc
-    exact congrArg Subtype.val hcomm.eq
-
-private theorem k2_iSup_le_normalizer_of_eq_or_comm {A : Type} [Group A] {ι : Type}
-    {T : ι → Subgroup A}
-    (hcomm : ∀ i j, T i = T j ∨ ∀ x ∈ T i, ∀ y ∈ T j, x * y = y * x) (i : ι) :
-    (⨆ j, T j) ≤ Subgroup.normalizer (T i : Set A) := by
-  refine iSup_le fun j => ?_
-  rcases hcomm i j with h | h
-  · rw [h]; exact Subgroup.le_normalizer
-  · refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    intro y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    exact h x hx y hy
-
-private theorem k2_isComponentOf_iSup_of_eq_or_comm {A : Type} [Group A] {ι : Type}
-    {T : ι → Subgroup A}
-    (hq : ∀ i, CFSG.Open.IsQuasisimple ↥(T i))
-    (hcomm : ∀ i j, T i = T j ∨ ∀ x ∈ T i, ∀ y ∈ T j, x * y = y * x) (i : ι) :
-    CFSG.Open.IsComponentOf (T i) (⨆ j, T j) := by
-  refine ⟨le_iSup T i, ?_, hq i⟩
-  exact CFSG.Open.IsSubnormal.step (le_iSup T i)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup T i)).mpr
-      (k2_iSup_le_normalizer_of_eq_or_comm hcomm i))
-    (CFSG.Open.IsSubnormal.refl _)
-
-private theorem s15_Three_component_eq {A : Type} [Group A] [Finite A]
-    {ι : Type} {T : ι → Subgroup A}
-    (hq : ∀ i, CFSG.Open.IsQuasisimple ↥(T i))
-    (hcomm : ∀ i j, T i = T j ∨ ∀ x ∈ T i, ∀ y ∈ T j, x * y = y * x)
-    {B : Subgroup A} (hB : CFSG.Open.IsComponentOf B (⨆ i, T i)) :
-    ∃ i, B = T i := by
-  by_contra h
-  push Not at h
-  have hcommB : ∀ i, ∀ b ∈ B, ∀ y ∈ T i, b * y = y * b := fun i =>
-    (k2_component_eq_or_commute hB (k2_isComponentOf_iSup_of_eq_or_comm hq hcomm i)).resolve_left
-      (h i)
-  have hcent : (⨆ i, T i) ≤ Subgroup.centralizer (B : Set A) := by
-    refine iSup_le fun i => ?_
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact hcommB i b hb x hx
-  have hcommB' : ∀ x y : ↥B, x * y = y * x := by
-    intro x y
-    have hxsup : (x : A) ∈ ⨆ i, T i := hB.1 x.2
-    have h1 := hcent hxsup
-    rw [Subgroup.mem_centralizer_iff] at h1
-    exact Subtype.ext (h1 y y.2).symm
-  exact (k2_not_forall_comm_of_isQuasisimple hB.2.2) hcommB'
-
-private theorem s15_Three_solvable_normal_le_center {Q : Type} [Group Q] [Finite Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) (N : Subgroup Q) (hN : N.Normal) (hs : Group.IsSolvable ↥N) :
-    N ≤ Subgroup.center Q := by
-  obtain ⟨hperf, hsimple⟩ := hQ
-  have := hsimple
-  let π := QuotientGroup.mk' (Subgroup.center Q)
-  have hNbar_normal : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective _)
-  have hNbar_solv : Group.IsSolvable ↥(N.map π) := by
-    have : Group.IsSolvable ↥N := hs
-    let m : ↥N →* ↥(N.map π) :=
-      (π.comp N.subtype).codRestrict (N.map π) (fun x => Subgroup.mem_map_of_mem π x.2)
-    have hm : Function.Surjective m := by
-      rintro ⟨z, hz⟩
-      obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-      exact ⟨⟨x, hx⟩, rfl⟩
-    exact Group.isSolvable_of_surjective (f := m) hm
-  have := hNbar_normal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · rw [Subgroup.map_eq_bot_iff] at h
-    rwa [QuotientGroup.ker_mk'] at h
-  · have : Group.IsSolvable ↥(⊤ : Subgroup (Q ⧸ Subgroup.center Q)) := h ▸ hNbar_solv
-    have hQZsolv : Group.IsSolvable (Q ⧸ Subgroup.center Q) :=
-      Group.isSolvable_of_surjective (f := (Subgroup.topEquiv).toMonoidHom)
-        (MulEquiv.surjective _)
-    have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a :=
-      IsSimpleGroup.comm_iff_isSolvable.mpr hQZsolv
-    have hcommutator : commutator Q ≤ Subgroup.center Q := by
-      change ⁅(⊤ : Subgroup Q), ⊤⁆ ≤ Subgroup.center Q
-      rw [Subgroup.commutator_le]
-      intro a _ b _
-      have hmem : ⁅a, b⁆ ∈ π.ker := by
-        rw [MonoidHom.mem_ker, map_commutatorElement]
-        exact commutatorElement_eq_one_iff_mul_comm.mpr (hcomm (π a) (π b))
-      rwa [QuotientGroup.ker_mk'] at hmem
-    have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := by
-      rw [← hperf]
-      exact hcommutator
-    rw [top_le_iff.mp htop]
-    exact le_top
-
-private theorem s15_Three_quot_center_iso {Q T : Type} [Group Q] [Group T] (π : Q →* T)
-    (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center Q)
-    (hT : Subgroup.center T = ⊥) : Nonempty ((Q ⧸ Subgroup.center Q) ≃* T) := by
-  have hZker : Subgroup.center Q ≤ π.ker := by
-    intro z hz
-    rw [MonoidHom.mem_ker]
-    have hzT : π z ∈ Subgroup.center T :=
-      Subgroup.map_center_le_center hπ (Subgroup.mem_map_of_mem π hz)
-    rwa [hT, Subgroup.mem_bot] at hzT
-  have hker_eq : π.ker = Subgroup.center Q := le_antisymm hker hZker
-  refine ⟨(QuotientGroup.quotientMulEquivOfEq hker_eq.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective π hπ)⟩
-
-omit [Finite G] in
-private theorem s15_Three_barLift_exists (hV : IsElemAbelian 2 V) {Y : Subgroup G}
-    (hY : Y ≤ stabTil V₀ V) (h2 : barSub V₀ V hV (pCoreOf 2 Y) = ⊥) :
-    ∃ ψ : Bar2 Y →* MulAut (Vtil V₀ V hV),
-      ∀ y : ↥Y, ψ (QuotientGroup.mk y) = actTil V₀ V hV ⟨y, hY y.2⟩ := by
-  let f : ↥Y →* MulAut (Vtil V₀ V hV) := (actTil V₀ V hV).comp (Subgroup.inclusion hY)
-  have hker : CFSG.pCore 2 ↥Y ≤ f.ker := by
-    intro x hx
-    rw [MonoidHom.mem_ker]
-    have hxP : (x : G) ∈ pCoreOf 2 Y := ⟨x, hx, rfl⟩
-    have h1 : actTil V₀ V hV ⟨(x : G), hY x.2⟩ ∈ barSub V₀ V hV (pCoreOf 2 Y) :=
-      actTil_mem_barSub V₀ V hV hxP (hY x.2)
-    rw [h2, Subgroup.mem_bot] at h1
-    exact h1
-  refine ⟨QuotientGroup.lift (CFSG.pCore 2 ↥Y) f hker, ?_⟩
-  intro y
-  rfl
-
-omit [Finite G] in
-private theorem s15_Three_barSub_comap_map (hV : IsElemAbelian 2 V) {Y : Subgroup G}
-    (hY : Y ≤ stabTil V₀ V) (ψ : Bar2 Y →* MulAut (Vtil V₀ V hV))
-    (hψ : ∀ y : ↥Y, ψ (QuotientGroup.mk y) = actTil V₀ V hV ⟨y, hY y.2⟩)
-    (C : Subgroup (Bar2 Y)) :
-    barSub V₀ V hV ((C.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))).map Y.subtype) =
-      C.map ψ := by
-  ext φ
-  constructor
-  · intro hφ
-    obtain ⟨g, hg, rfl⟩ := (mem_barSub V₀ V hV _ φ).1 hφ
-    obtain ⟨y, hyC, hyg⟩ := Subgroup.mem_map.1 hg
-    refine Subgroup.mem_map.2 ⟨QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y, hyC, ?_⟩
-    change ψ (QuotientGroup.mk y) = actTil V₀ V hV g
-    rw [hψ y]
-    exact congrArg (actTil V₀ V hV) (Subtype.ext (by
-      change y.1 = (g : G)
-      exact hyg))
-  · rintro ⟨c, hc, rfl⟩
-    obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y) c
-    refine (mem_barSub V₀ V hV _ (ψ c)).2 ⟨⟨(y : G), hY y.2⟩, ?_, ?_⟩
-    · refine Subgroup.mem_map.2 ⟨y, ?_, rfl⟩
-      rw [Subgroup.mem_comap, hy]
-      exact hc
-    · rw [← hy]
-      change actTil V₀ V hV ⟨(y : G), hY y.2⟩ = ψ (QuotientGroup.mk y)
-      rw [hψ y]
-
-omit [Finite G] in
-private theorem k2_layer_top_of_O2E_eq {Y : Subgroup G} (hYE : F11.O2E Y = Y) :
-    CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ := by
-  have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) :=
-    QuotientGroup.mk'_surjective _
-  have hTop : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  have hcomap : (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y))).comap
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) = ⊤ := by
-    apply Subgroup.map_injective Y.subtype_injective
-    change F11.O2E Y = (⊤ : Subgroup ↥Y).map Y.subtype
-    rw [hYE, hTop]
-  have h := Subgroup.map_comap_eq_self_of_surjective hπ
-    (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)))
-  rw [hcomap, Subgroup.map_top_of_surjective _ hπ] at h
-  exact h.symm
-
-private theorem k2_map_component_eq_bot_or_isComponentOf {D : Data G} {V₀ V K₀ : Subgroup G}
-    {Y : Subgroup G} (hV : IsElemAbelian 2 V)
-    (ψ : Bar2 Y →* MulAut (Vtil V₀ V hV))
-    (hXbar : (⊤ : Subgroup (Bar2 Y)).map ψ = s15XBar D V₀ V hV K₀)
-    {C : Subgroup (Bar2 Y)} (hC : CFSG.Open.IsComponentOf C ⊤) :
-    C.map ψ = ⊥ ∨ CFSG.Open.IsComponentOf (C.map ψ) (s15XBar D V₀ V hV K₀) := by
-  by_cases hCbot : C.map ψ = ⊥
-  · exact Or.inl hCbot
-  · right
-    have hqC : CFSG.Open.IsQuasisimple ↥(C.map ψ) := by
-      let f : ↥C →* ↥(C.map ψ) :=
-        (ψ.comp C.subtype).codRestrict (C.map ψ) (fun x => Subgroup.mem_map_of_mem ψ x.2)
-      have hf : Function.Surjective f := by
-        rintro ⟨z, hz⟩
-        obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hz
-        exact ⟨⟨c, hc⟩, rfl⟩
-      have : Nontrivial ↥(C.map ψ) := (Subgroup.nontrivial_iff_ne_bot _).2 hCbot
-      exact uc22br4_isQuasisimple_of_surjective hC.2.2 f hf
-    refine ⟨?_, ?_, hqC⟩
-    · rw [← hXbar]
-      rintro φ ⟨c, hc, rfl⟩
-      exact Subgroup.mem_map.2 ⟨c, Subgroup.mem_top c, rfl⟩
-    · have hsub := A3.subnormal_map ψ hC.2.1
-      rwa [hXbar] at hsub
-
-private theorem s15_Three_le_stabTil (h : Hyp151 D V₀ V L) : D.M ≤ stabTil V₀ V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-
-private theorem s15_Three_isQuasisimple_conj (hV : IsElemAbelian 2 V) (h : Hyp151 D V₀ V L)
-    (hq : CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV K₀)) {m : G} (hm : m ∈ D.M)
-    (hK : K₀ ≤ D.M) :
-    CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV (conjSubgroup K₀ m)) := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
-  rw [s15_Three_barSub_conj_eq hV hMs hK hm]
-  exact CFSG.Open.IsQuasisimple.of_mulEquiv
-    ((barSub V₀ V hV K₀).equivMapOfInjective _ (MulAut.conj _).injective).symm hq
-
-private theorem s15_Three_center_eq_bot_of_mulEquiv {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (h : Subgroup.center A = ⊥) : Subgroup.center B = ⊥ := by
-  have h1 : (Subgroup.center B).map e.symm.toMonoidHom ≤ Subgroup.center A :=
-    Subgroup.map_center_le_center (f := e.symm.toMonoidHom) e.symm.surjective
-  rw [h] at h1
-  have h2 : (Subgroup.center B).map e.symm.toMonoidHom = ⊥ := le_bot_iff.1 h1
-  rw [Subgroup.map_eq_bot_iff,
-    MonoidHom.ker_eq_bot e.symm.toMonoidHom e.symm.injective] at h2
-  exact le_bot_iff.1 h2
-
 private theorem s15_Three_component_cover_conj (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     (hshape : s15Shape D V₀ V hV L K₀) (hq : CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV K₀))
     {Y : Subgroup G} (hYM : CFSG.Open.IsSubnormal Y D.M) (hYE : F11.O2E Y = Y)
@@ -284,16 +36,16 @@ private theorem s15_Three_component_cover_conj (h : Hyp151 D V₀ V L) (hV : IsE
     ∃ C : Subgroup (Bar2 Y), CFSG.Open.IsComponentOf C ⊤ ∧
       barSub V₀ V hV ((C.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))).map Y.subtype) =
         barSub V₀ V hV (conjSubgroup K₀ m₀) := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hYs : Y ≤ stabTil V₀ V := hYM.le.trans hMs
   have h2 : barSub V₀ V hV (pCoreOf 2 Y) = ⊥ :=
     TwelveTwentyThree.barSub_pCoreOf_eq_bot_of_isSubnormal hV hYM
       (barSub_pCoreOf_eq_bot_of_hyp125 h.hyp125)
-  obtain ⟨ψ, hψ⟩ := s15_Three_barLift_exists hV hYs h2
+  obtain ⟨ψ, hψ⟩ := s16h_barLift_exists hV hYs h2
   have hTop : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
     rw [Subgroup.map_top, Subgroup.range_subtype]
   have hXmap : (⊤ : Subgroup (Bar2 Y)).map ψ = s15XBar D V₀ V hV K₀ := by
-    have h := s15_Three_barSub_comap_map hV hYs ψ hψ ⊤
+    have h := s16h_barSub_comap_map hV hYs ψ hψ ⊤
     rw [Subgroup.comap_top, hTop] at h
     rw [← hYX]; exact h.symm
   have hlayer : CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ :=
@@ -336,7 +88,7 @@ private theorem s15_Three_component_cover_conj (h : Hyp151 D V₀ V L) (hV : IsE
       rcases k2_map_component_eq_bot_or_isComponentOf hV ψ hXmap hC with hbot | hcomp
       · rw [hbot]; exact bot_le
       · rw [hXbar_eq] at hcomp
-        obtain ⟨m, hm⟩ := s15_Three_component_eq hqA hcommA hcomp
+        obtain ⟨m, hm⟩ := s16h_component_eq hqA hcommA hcomp
         have hTmne : T m ≠ T ⟨m₀, hm₀⟩ := by
           intro heq
           exact hcontra C hC (by rw [hm, heq])
@@ -358,7 +110,7 @@ private theorem s15_Three_component_cover_conj (h : Hyp151 D V₀ V L) (hV : IsE
     exact (k2_not_forall_comm_of_isQuasisimple (hqA ⟨m₀, hm₀⟩)) hcommK
   obtain ⟨C, hC, hCmap⟩ := hex
   refine ⟨C, hC, ?_⟩
-  rw [s15_Three_barSub_comap_map hV hYs ψ hψ C, hCmap]
+  rw [s16h_barSub_comap_map hV hYs ψ hψ C, hCmap]
 
 omit [Finite G] in
 private theorem s15_Three_barSub_core_eq_map (hV : IsElemAbelian 2 V) {Y K : Subgroup G}
@@ -401,41 +153,6 @@ private theorem s15_Three_component_normal {A : Type} [Group A] [Finite A] {C : 
       intro y hy
       exact (h x hx y hy).symm
   exact Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr hle)
-
-private theorem s15_Three_one_le_pRank_of_dvd {X : Type} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (hd : p ∣ Nat.card X) : 1 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨h, hh⟩ := exists_prime_orderOf_dvd_card' (G := X) p hd
-  have hle : Subgroup.zpowers h ≤ (⊤ : Subgroup X) := le_top
-  have hcard : Nat.card (Subgroup.zpowers h) = p ^ 1 := by
-    rw [Nat.card_zpowers, hh, pow_one]
-  refine CFSG.SectionRank.le_pRank hp.one_lt hle ?_ hcard
-  refine ⟨IsMulCommutative.of_comm (fun a b => ?_), fun x hx => ?_⟩
-  · refine Subtype.ext ?_
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    show (a : X) * (b : X) = (b : X) * (a : X)
-    rw [← hi, ← hj]
-    exact (Commute.zpow_zpow_self h i j).eq
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hi]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hh, pow_orderOf_eq_one,
-      one_zpow]
-
-private theorem s15_Three_pRank3_eq_one_of_card {X : Type} [Group X] [Finite X]
-    (h3 : 3 ∣ Nat.card X) (h9 : ¬ 9 ∣ Nat.card X) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup X) = 1 := by
-  refine le_antisymm ?_ (s15_Three_one_le_pRank_of_dvd Nat.prime_three h3)
-  by_contra h
-  have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by omega
-  have hle : 3 ^ CFSG.Open.pRank 3 (⊤ : Subgroup X) ∣ Nat.card X := by
-    obtain ⟨E, -, hE, hEcard⟩ :=
-      CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup X)
-    rw [← hEcard]
-    exact Subgroup.card_subgroup_dvd_card E
-  exact h9 (by
-    have hpow : 3 ^ 2 ∣ 3 ^ CFSG.Open.pRank 3 (⊤ : Subgroup X) := Nat.pow_dvd_pow 3 h2
-    simpa using hpow.trans hle)
 
 private theorem s15_Three_pRank3_of_L3_or_Alt5 {X : Type} [Group X] [Finite X]
     (h : IsL3 X 1 ∨ UC22.IsAlt X 5) : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 1 := by
@@ -497,22 +214,13 @@ private theorem s15_Three_core_map (C : Subgroup (Bar2 Y)) (hC : ⁅C, C⁆ = C)
     _ = perfectCore C := by rw [hmap]
     _ = C := (perfectCore_eq_self_iff C).mpr hC
 
-private theorem s15_Three_pCoreOf_eq_inf {K : Subgroup G} (hK : IsSubnormal K Y) :
-    pCoreOf 2 K = K ⊓ pCoreOf 2 Y := by
-  refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
-    (A4.pCoreOf_le_of_subnormal 2 hK)) ?_
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).to_le inf_le_right)
-  refine (le_inf Subgroup.le_normalizer ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
-  exact hK.le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-
 private theorem s15_Three_ker_eq {K : Subgroup G} (hKY : K ≤ Y) (hK : IsSubnormal K Y) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥Y)).comp (Subgroup.inclusion hKY)).ker =
       CFSG.pCore 2 ↥K := by
   have hY : (pCoreOf 2 Y).subgroupOf Y = CFSG.pCore 2 ↥Y :=
-    A4.subgroupOf_map_subtype' Y (CFSG.pCore 2 ↥Y)
+    subgroupOf_subtype_map Y (CFSG.pCore 2 ↥Y)
   have hK' : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K :=
-    A4.subgroupOf_map_subtype' K (CFSG.pCore 2 ↥K)
+    subgroupOf_subtype_map K (CFSG.pCore 2 ↥K)
   have hmemY : ∀ y : ↥Y, y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ pCoreOf 2 Y := by
     intro y
     rw [← hY, Subgroup.mem_subgroupOf]
@@ -537,7 +245,7 @@ private theorem s15_Three_core_normal {Y : Subgroup G} {C : Subgroup (Bar2 Y)}
   let K : Subgroup G := Kt.map Y.subtype
   have hCC : ⁅C, C⁆ = C := Subgroup.isPerfect_iff.mp ⟨hC.2.2.1⟩
   have hKtmap : Kt.map π = C := s15_Three_core_map C hCC
-  have hKsubgroup : K.subgroupOf Y = Kt := A4.subgroupOf_map_subtype' Y Kt
+  have hKsubgroup : K.subgroupOf Y = Kt := subgroupOf_subtype_map Y Kt
   have hKY : K ≤ Y := Subgroup.map_subtype_le Kt
   have hmapY : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
     rw [Subgroup.map_top, Subgroup.range_subtype]
@@ -595,7 +303,7 @@ private theorem s15_Three_pRank3_image {Y L' : Subgroup G} (hL'Y : L' ≤ Y)
   let φ : ↥L' →* Bar2 Y :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)).comp (Subgroup.inclusion hL'Y)
   have hY : (pCoreOf 2 Y).subgroupOf Y = CFSG.pCore 2 ↥Y :=
-    A4.subgroupOf_map_subtype' Y (CFSG.pCore 2 ↥Y)
+    subgroupOf_subtype_map Y (CFSG.pCore 2 ↥Y)
   have hmemY : ∀ y : ↥Y, y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ pCoreOf 2 Y := by
     intro y
     rw [← hY, Subgroup.mem_subgroupOf]
@@ -647,7 +355,7 @@ private theorem s15_Three_pRank3_conj (hV : IsElemAbelian 2 V) (h : Hyp151 D V�
     (hK : K₀ ≤ D.M) {m : G} (hm : m ∈ D.M) :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(barSub V₀ V hV (conjSubgroup K₀ m))) =
       CFSG.Open.pRank 3 (⊤ : Subgroup ↥(barSub V₀ V hV K₀)) := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hiso : Nonempty (↥(barSub V₀ V hV K₀) ≃*
       ↥(barSub V₀ V hV (conjSubgroup K₀ m))) := by
     rw [s15_Three_barSub_conj_eq hV hMs hK hm]
@@ -679,14 +387,14 @@ private theorem s15_Three_core_rank_one (hS2 : RSchur2_153) (hV : IsElemAbelian 
     exact ⟨(barSub V₀ V hV K₀).equivMapOfInjective _ (MulAut.conj _).injective⟩
   have hTZ : Subgroup.center ↥(barSub V₀ V hV (conjSubgroup K₀ m)) = ⊥ := by
     obtain ⟨e⟩ := hTiso
-    exact s15_Three_center_eq_bot_of_mulEquiv e hZ
+    exact kdSporC_center_eq_bot_of_equiv e hZ
   have hKT : barSub V₀ V hV K = barSub V₀ V hV (conjSubgroup K₀ m) :=
     (s15_Three_barSub_core_eq_map hV hKY hYKstab ψ hψ hKmap).trans hCmap
   have hiso : Nonempty ((Bar2 K ⧸ Subgroup.center (Bar2 K)) ≃*
       ↥(barSub V₀ V hV (conjSubgroup K₀ m))) :=
     s15_Three_cover_iso (K₀ := conjSubgroup K₀ m) hV hMs hKY hKs hYC hYMsub.le h2
       hKq hTq hTZ hKT
-  have hKC : K ∈ calC D.M := ⟨A3.subnormal_trans hKs hYMsub, hKperf, hKq⟩
+  have hKC : K ∈ calC D.M := ⟨GLTheoremA.I142N.isSubnormal_trans' hKs hYMsub, hKperf, hKq⟩
   have hKodd : Odd (Nat.card (Subgroup.center (Bar2 K))) := (s15_Three_bar2_facts hKC).2
   have hL2' : IsL3 (Bar2 K ⧸ Subgroup.center (Bar2 K)) 1 ∨
       UC22.IsAlt (Bar2 K ⧸ Subgroup.center (Bar2 K)) 5 := by
@@ -719,27 +427,18 @@ private theorem s15_Three_core_rank_one (hS2 : RSchur2_153) (hV : IsElemAbelian 
       (CFSG.SectionRank.pRank_coe_eq_openPRank 3 K)
   omega
 
-private theorem s15_Three_map_conj_mul {A : Type} [Group A] (H : Subgroup A) (φ ψ : A) :
-    (H.map (MulAut.conj φ).toMonoidHom).map (MulAut.conj ψ).toMonoidHom =
-      H.map (MulAut.conj (ψ * φ)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
 private theorem s15_Three_map_conj_inv_eq_iff {A : Type} [Group A] (X : Subgroup A) (a b : A) :
     X.map (MulAut.conj a⁻¹).toMonoidHom = X.map (MulAut.conj b⁻¹).toMonoidHom ↔
       X.map (MulAut.conj (b * a⁻¹)).toMonoidHom = X := by
   constructor
   · intro h
     have h1 := congrArg (Subgroup.map (MulAut.conj b).toMonoidHom) h
-    rw [s15_Three_map_conj_mul, s15_Three_map_conj_mul, mul_inv_cancel, map_one] at h1
+    rw [UC22.uc22p22d_map_conj_map_conj, UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel, map_one] at h1
     rw [show X.map (MulEquiv.toMonoidHom (1 : MulAut A)) = X from Subgroup.map_id X] at h1
     exact h1
   · intro h
     have h1 := congrArg (Subgroup.map (MulAut.conj b⁻¹).toMonoidHom) h
-    rw [s15_Three_map_conj_mul] at h1
+    rw [UC22.uc22p22d_map_conj_map_conj] at h1
     rw [show b⁻¹ * (b * a⁻¹) = a⁻¹ from by group] at h1
     exact h1
 
@@ -759,7 +458,7 @@ private theorem s15_Three_mem_nBar_of_kBar_eq (h : Hyp151 D V₀ V L) (hV : IsEl
     rw [← heq]
     exact barSub_mono V₀ V hV (Subgroup.map_mono hshape.1)
   exact hnab (fun x y => Subtype.ext
-    (s15_Three_mul_comm_of_commutator_eq_bot hcomm x (hKleL x.2) y (hKleB y.2)))
+    (mul_comm_of_commutator_bot hcomm x (hKleL x.2) y (hKleB y.2)))
 
 private theorem s15_Three_lBar_eq_of_kBar_eq (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     (hshape : s15Shape D V₀ V hV L K₀)
@@ -767,7 +466,7 @@ private theorem s15_Three_lBar_eq_of_kBar_eq (h : Hyp151 D V₀ V L) (hV : IsEle
     {g g' : G} (hg : g ∈ D.M) (hg' : g' ∈ D.M)
     (heq : barSub V₀ V hV (conjSubgroup K₀ g) = barSub V₀ V hV (conjSubgroup K₀ g')) :
     barSub V₀ V hV (conjSubgroup L g) = barSub V₀ V hV (conjSubgroup L g') := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hk : g' * g⁻¹ ∈ D.M := D.M.mul_mem hg' (D.M.inv_mem hg)
   have hgk : (⟨g', hMs hg'⟩ : ↥(stabTil V₀ V)) * (⟨g, hMs hg⟩ : ↥(stabTil V₀ V))⁻¹ =
       ⟨g' * g⁻¹, hMs hk⟩ := Subtype.ext (by simp)
@@ -788,7 +487,7 @@ private theorem s15_Three_lBar_eq_of_kBar_eq (h : Hyp151 D V₀ V L) (hV : IsEle
     have h1 := congrArg (Subgroup.map
       (MulAut.conj (actTil V₀ V hV ⟨g', hMs hg'⟩ *
         (actTil V₀ V hV ⟨g, hMs hg⟩)⁻¹)⁻¹).toMonoidHom) hKinv
-    rw [s15_Three_map_conj_mul, inv_mul_cancel, map_one] at h1
+    rw [UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, map_one] at h1
     rw [show (barSub V₀ V hV K₀).map
         (MulEquiv.toMonoidHom (1 : MulAut (MulAut (Vtil V₀ V hV)))) =
         barSub V₀ V hV K₀ from
@@ -807,7 +506,7 @@ private theorem s15_Three_lBar_eq_of_kBar_eq (h : Hyp151 D V₀ V L) (hV : IsEle
     have h1 := congrArg (Subgroup.map
       (MulAut.conj (actTil V₀ V hV ⟨g', hMs hg'⟩ *
         (actTil V₀ V hV ⟨g, hMs hg⟩)⁻¹)).toMonoidHom) h3
-    rw [s15_Three_map_conj_mul, mul_inv_cancel, map_one] at h1
+    rw [UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel, map_one] at h1
     rw [show (barSub V₀ V hV L).map
         (MulEquiv.toMonoidHom (1 : MulAut (MulAut (Vtil V₀ V hV)))) =
         barSub V₀ V hV L from
@@ -826,7 +525,7 @@ private theorem s15_Three_three_conj_gap (h : Hyp151 D V₀ V L) (hV : IsElemAbe
       barSub V₀ V hV (conjSubgroup K₀ m₁) ≠ barSub V₀ V hV (conjSubgroup K₀ m₂) ∧
       barSub V₀ V hV (conjSubgroup K₀ m₁) ≠ barSub V₀ V hV (conjSubgroup K₀ m₃) ∧
       barSub V₀ V hV (conjSubgroup K₀ m₂) ≠ barSub V₀ V hV (conjSubgroup K₀ m₃) := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   let T : ↥D.M → Subgroup (MulAut (Vtil V₀ V hV)) :=
     fun m => barSub V₀ V hV (conjSubgroup K₀ (m : G))
   let U : ↥D.M → Subgroup (MulAut (Vtil V₀ V hV)) :=
@@ -987,7 +686,7 @@ private theorem s15_Three_hyp81_of_three_gap
     (X := ↥(barSub V₀ V hV K₀))
     (K := barSub (v1Sub D.M V₀ V hV L) V hV K₀)
     (Z := commSub ⊤ (barSub (v1Sub D.M V₀ V hV L) V hV K₀)) hperf
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hK0M : K₀ ≤ D.M := hshape.1.trans h.le
   have := s15_Three_cTilde_normal (D := D) hV hMs
   obtain ⟨X, Y, hCTX, hXM, hXnorm, hXbar, hYX, hYstar, hYrest⟩ :=
@@ -997,14 +696,14 @@ private theorem s15_Three_hyp81_of_three_gap
     A3.subnormal_of_normal hY119.1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hY119.1).mpr hY119.2.2.2.1)
   have hXMsub : CFSG.Open.IsSubnormal X D.M := A3.subnormal_of_normal hXM hXnorm
-  have hYMsub : CFSG.Open.IsSubnormal Y D.M := A3.subnormal_trans hYXsub hXMsub
+  have hYMsub : CFSG.Open.IsSubnormal Y D.M := GLTheoremA.I142N.isSubnormal_trans' hYXsub hXMsub
   have hYE : F11.O2E Y = Y := hY119.2.2.1
   have hYC : Y ⊓ F11.CTilde D.M V₀ V ≤ OInf Y := hY119.2.2.2.2.1
   have hYKstab : Y ≤ stabTil V₀ V := hYMsub.le.trans hMs
   have h2 : barSub V₀ V hV (pCoreOf 2 Y) = ⊥ :=
     TwelveTwentyThree.barSub_pCoreOf_eq_bot_of_isSubnormal hV hYMsub
       (barSub_pCoreOf_eq_bot_of_hyp125 h.hyp125)
-  obtain ⟨ψ, hψ⟩ := s15_Three_barLift_exists hV hYKstab h2
+  obtain ⟨ψ, hψ⟩ := s16h_barLift_exists hV hYKstab h2
   have hlayer : CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ :=
     k2_layer_top_of_O2E_eq hYE
   obtain ⟨m₁, hm₁, m₂, hm₂, m₃, hm₃, hne₁₂, hne₁₃, hne₂₃⟩ :=
@@ -1021,15 +720,15 @@ private theorem s15_Three_hyp81_of_three_gap
     s15_Three_core_normal hC₂ hC₂n
   obtain ⟨K₃, hK₃Y, hK₃N, hK₃sub, hK₃perf, hK₃q, ⟨e₃⟩, hK₃map⟩ :=
     s15_Three_core_normal hC₃ hC₃n
-  have hK₁C : K₁ ∈ calC D.M := ⟨A3.subnormal_trans hK₁sub hYMsub, hK₁perf, hK₁q⟩
-  have hK₂C : K₂ ∈ calC D.M := ⟨A3.subnormal_trans hK₂sub hYMsub, hK₂perf, hK₂q⟩
-  have hK₃C : K₃ ∈ calC D.M := ⟨A3.subnormal_trans hK₃sub hYMsub, hK₃perf, hK₃q⟩
+  have hK₁C : K₁ ∈ calC D.M := ⟨GLTheoremA.I142N.isSubnormal_trans' hK₁sub hYMsub, hK₁perf, hK₁q⟩
+  have hK₂C : K₂ ∈ calC D.M := ⟨GLTheoremA.I142N.isSubnormal_trans' hK₂sub hYMsub, hK₂perf, hK₂q⟩
+  have hK₃C : K₃ ∈ calC D.M := ⟨GLTheoremA.I142N.isSubnormal_trans' hK₃sub hYMsub, hK₃perf, hK₃q⟩
   have hC₁map' : C₁.map ψ = barSub V₀ V hV (conjSubgroup K₀ m₁) :=
-    (s15_Three_barSub_comap_map hV hYKstab ψ hψ C₁).symm.trans hC₁map
+    (s16h_barSub_comap_map hV hYKstab ψ hψ C₁).symm.trans hC₁map
   have hC₂map' : C₂.map ψ = barSub V₀ V hV (conjSubgroup K₀ m₂) :=
-    (s15_Three_barSub_comap_map hV hYKstab ψ hψ C₂).symm.trans hC₂map
+    (s16h_barSub_comap_map hV hYKstab ψ hψ C₂).symm.trans hC₂map
   have hC₃map' : C₃.map ψ = barSub V₀ V hV (conjSubgroup K₀ m₃) :=
-    (s15_Three_barSub_comap_map hV hYKstab ψ hψ C₃).symm.trans hC₃map
+    (s16h_barSub_comap_map hV hYKstab ψ hψ C₃).symm.trans hC₃map
   have hr₁ : CFSG.Open.pRank 3 K₁ = 1 :=
     s15_Three_core_rank_one hS2 hV h hq hZ hL2 hMs hK0M hYMsub hYC hYKstab h2 ψ hψ hm₁
       hC₁ hC₁map' hK₁Y hK₁sub hK₁perf hK₁q hK₁map
@@ -1195,7 +894,7 @@ theorem s15_Three_hyp81_of_three (hS2 : RSchur2_153) (hSimple : RSimple153) (h12
     have : (K₃.subgroupOf Y).Normal := hN₃
     exact Subgroup.sup_normal _ _
   have hL'Msub : CFSG.Open.IsSubnormal L' D.M :=
-    A3.subnormal_trans (A3.subnormal_of_normal hL'Y hNL') hYM
+    GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hL'Y hNL') hYM
   have hL'perf : ⁅L', L'⁆ = L' := by
     refine le_antisymm ?_ ?_
     · refine Subgroup.commutator_le.mpr ?_

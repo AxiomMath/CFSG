@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Ree.Model.PSL2
 public import CFSG.LocalAnalysis.SectionRank.OddCover.AltForm
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -16,50 +17,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_of_mem_center {a b c : G} (hb : ⁅b, c⁆ ∈ Subgroup.center G) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  have hbc : b * c = ⁅b, c⁆ * c * b := by rw [commutatorElement_def]; group
-  have hac : a * c = ⁅a, c⁆ * c * a := by rw [commutatorElement_def]; group
-  have hk := Subgroup.mem_center_iff.1 hb
-  generalize ⁅b, c⁆ = k at hbc hk ⊢
-  have e : ⁅a * b, c⁆ * (c * (a * b)) = (a * b) * c := by rw [commutatorElement_def]; group
-  have e' : (a * b) * c = (k * ⁅a, c⁆) * (c * (a * b)) := by
-    calc (a * b) * c = a * (b * c) := by group
-      _ = a * (k * c * b) := by rw [hbc]
-      _ = (a * k) * c * b := by group
-      _ = (k * a) * c * b := by rw [hk a]
-      _ = k * ((a * c) * b) := by group
-      _ = k * (⁅a, c⁆ * c * a * b) := by rw [hac]
-      _ = (k * ⁅a, c⁆) * (c * (a * b)) := by group
-  rw [e'] at e
-  rw [mul_right_cancel e, ← hk]
-
-theorem commutatorElement_mul_right_of_mem_center {a b c : G} (hc : ⁅a, c⁆ ∈ Subgroup.center G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have hac : a * c = ⁅a, c⁆ * c * a := by rw [commutatorElement_def]; group
-  have hab : a * b = ⁅a, b⁆ * b * a := by rw [commutatorElement_def]; group
-  have hk := Subgroup.mem_center_iff.1 hc
-  generalize ⁅a, c⁆ = k at hac hk ⊢
-  have e : ⁅a, b * c⁆ * ((b * c) * a) = a * (b * c) := by rw [commutatorElement_def]; group
-  have e' : a * (b * c) = ⁅a, b⁆ * k * ((b * c) * a) := by
-    calc a * (b * c) = (a * b) * c := by group
-      _ = ⁅a, b⁆ * b * (a * c) := by rw [hab]; group
-      _ = ⁅a, b⁆ * b * (k * c * a) := by rw [hac]
-      _ = ⁅a, b⁆ * (b * k) * c * a := by group
-      _ = ⁅a, b⁆ * (k * b) * c * a := by rw [hk b]
-      _ = ⁅a, b⁆ * k * ((b * c) * a) := by group
-  rw [e'] at e
-  exact mul_right_cancel e
-
-theorem commutatorElement_mul_center {a b z z' : G} (hz : z ∈ Subgroup.center G)
-    (hz' : z' ∈ Subgroup.center G) : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hz
-  have h2 := Subgroup.mem_center_iff.1 hz'
-  have hz1 : ⁅z, b * z'⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (h1 _).symm
-  have hz2 : ⁅a, z'⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (h2 a)
-  rw [commutatorElement_mul_left_of_mem_center (hz1 ▸ one_mem _), hz1, mul_one,
-    commutatorElement_mul_right_of_mem_center (hz2 ▸ one_mem _), hz2, mul_one]
 
 end Commutators
 
@@ -164,12 +121,12 @@ theorem small_Ree_actual_central_cover_two_local_three_rank {X : Type*} [Group X
     exact hxcomm c c')
   have hadd1 : ∀ c c' e, ⁅ℓ (c + c'), ℓ e⁆ = ⁅ℓ c, ℓ e⁆ * ⁅ℓ c', ℓ e⁆ := fun c c' e => by
     obtain ⟨z, hz, hzeq⟩ := hlift (ℓ c * ℓ c') (ℓ (c + c')) (by rw [map_mul, hℓ, hℓ, hℓ, hxadd])
-    have h := commutatorElement_mul_center (a := ℓ c * ℓ c') (b := ℓ e) hz (one_mem _)
+    have h := SeitzReduction.LinearPilot.commutatorElement_mul_central (p := ℓ c * ℓ c') (q := ℓ e) hz (one_mem _)
     rw [mul_one] at h
     rw [hzeq, h, commutatorElement_mul_left_of_mem_center (hℓcen c' e)]
   have hadd2 : ∀ c e e', ⁅ℓ c, ℓ (e + e')⁆ = ⁅ℓ c, ℓ e⁆ * ⁅ℓ c, ℓ e'⁆ := fun c e e' => by
     obtain ⟨z, hz, hzeq⟩ := hlift (ℓ e * ℓ e') (ℓ (e + e')) (by rw [map_mul, hℓ, hℓ, hℓ, hxadd])
-    have h := commutatorElement_mul_center (a := ℓ c) (b := ℓ e * ℓ e') (one_mem _) hz
+    have h := SeitzReduction.LinearPilot.commutatorElement_mul_central (p := ℓ c) (q := ℓ e * ℓ e') (one_mem _) hz
     rw [mul_one] at h
     rw [hzeq, h, commutatorElement_mul_right_of_mem_center (hℓcen c e')]
   have hsq : ∀ r : K, r ≠ 0 → ∀ c c', ⁅ℓ (r ^ 2 * c), ℓ (r ^ 2 * c')⁆ = ⁅ℓ c, ℓ c'⁆ := by
@@ -179,7 +136,7 @@ theorem small_Ree_actual_central_cover_two_local_three_rank {X : Type*} [Group X
       rw [map_mul, map_mul, map_inv, hD, hℓ, hℓ, hdx, Units.val_mk0]
     obtain ⟨z, hz, hzeq⟩ := hlift _ _ (hconj c)
     obtain ⟨z', hz', hzeq'⟩ := hlift _ _ (hconj c')
-    rw [hzeq, hzeq', commutatorElement_mul_center hz hz']
+    rw [hzeq, hzeq', SeitzReduction.LinearPilot.commutatorElement_mul_central hz hz']
     have h := map_commutatorElement (MulAut.conj D) (ℓ c) (ℓ c')
     simp only [MulAut.conj_apply] at h
     rw [← h, Subgroup.mem_center_iff.1 (hℓcen c c') D, mul_inv_cancel_right]
@@ -205,7 +162,7 @@ theorem small_Ree_actual_central_cover_two_local_three_rank {X : Type*} [Group X
     rintro v ⟨c, hc⟩ w ⟨c', hc'⟩
     obtain ⟨z, hz, rfl⟩ := hlift (ℓ c) v (by rw [hℓ, hc])
     obtain ⟨z', hz', rfl⟩ := hlift (ℓ c') w (by rw [hℓ, hc'])
-    rw [← commutatorElement_eq_one_iff_mul_comm, commutatorElement_mul_center hz hz', hb0]
+    rw [← commutatorElement_eq_one_iff_mul_comm, SeitzReduction.LinearPilot.commutatorElement_mul_central hz hz', hb0]
   have hU3 : ∀ g ∈ U, g ^ 3 = 1 := by
     rintro _ ⟨c, rfl⟩
     exact hx3 c

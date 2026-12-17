@@ -245,6 +245,7 @@ theorem alpha_mem_of_mem_pairProducts (hcheck : BridgeCheck)
     powIndex_spec hcheck hData, hi, hj]
   exact B.mul_mem (B.pow_mem u.2 p.1.val) (B.pow_mem v.2 p.2.val)
 
+set_option maxRecDepth 100000 in
 theorem exists_central_involution_mem_commutator_closure
     (hcheck : BridgeCheck)
     (B : Subgroup (MulAut Khat))

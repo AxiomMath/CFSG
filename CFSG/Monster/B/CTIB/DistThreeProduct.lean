@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.CTIB.DistThreeProductCore
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeSplit
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -17,12 +18,6 @@ open CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Std.FieldExtensio
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_mul_self {d a : G} (hd : d * d = 1) (ha : a * a = 1)
-    (hda : d * a * (d * a) = 1) : Commute d a := by
-  have h1 : d * a = (d * a)⁻¹ := eq_inv_of_mul_eq_one_left hda
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_left ha, inv_eq_of_mul_eq_one_left hd] at h1
-  exact h1
 
 theorem mul_eq_mul_mul {c e a : G} (hc : c * c = 1) (hce : Commute c e) :
     e * a = c * e * (c * a) := by
@@ -99,7 +94,7 @@ theorem false_of_adj_of_mul_eq
   have hle := natCard_centralizer_le (ker_eq_zpowers_cStab hcomp.2.1) ⟨clabelS y, hyv⟩
   have hcard : Nat.card (Subgroup.centralizer {ρ ⟨clabelS y, hyv⟩}) = 95126814720 := by
     rw [hconj]
-    exact (CFSG.Monster.B.E6.FieldInvF4.card_centralizer_conj _ _).trans
+    exact (natCard_centralizer_conj _ _).trans
       CFSG.Monster.B.E6.FieldInvF4.card_centralizer_tStar
   have hr : (ρ ⟨clabelS y, hyv⟩).right ≠ 1 := by
     rw [hρb, SemidirectProduct.mul_right, SemidirectProduct.right_inl, mul_one]
@@ -160,8 +155,8 @@ theorem eq_or_eq_of_clabelS_eq_mul
   have hwv : cgraph.dist w v = 3 := by rw [SimpleGraph.dist_comm]; exact hvw
   have hLvw := hL v w hvw
   obtain ⟨hev, hcw, hne, hce⟩ := hLvw
-  have hc2 := clabelS_mul_clabelS v
-  have he2 := clabelS_mul_clabelS w
+  have hc2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v
+  have he2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w
   have hd2 : clabelS v * clabelS w * (clabelS v * clabelS w) = 1 := by
     calc clabelS v * clabelS w * (clabelS v * clabelS w) =
           clabelS v * (clabelS w * clabelS v) * clabelS w := by group
@@ -172,9 +167,9 @@ theorem eq_or_eq_of_clabelS_eq_mul
   have hod : orderOf (clabelS v * clabelS w) = 2 :=
     orderOf_eq_prime (by rw [sq]; exact hd2) hd1
   have hdc : Commute (clabelS v * clabelS w) (clabelS v) := (Commute.refl _).mul_left hce
-  have ha2 := clabelS_mul_clabelS x
+  have ha2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS x
   have hda : Commute (clabelS v * clabelS w) (clabelS x) :=
-    commute_of_mul_self hd2 ha2 (by rw [← hy]; exact clabelS_mul_clabelS y)
+    commute_of_mul_self hd2 ha2 (by rw [← hy]; exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS y)
   have hdp : Commute (clabelS v * clabelS w) (clabelS v * clabelS x) := hdc.mul_right hda
   have hea := mul_eq_mul_mul (a := clabelS x) hc2 hce.symm
   have hac : Commute (clabelS x) (clabelS v) := by
@@ -264,8 +259,8 @@ theorem distance_three_product_determines_endpoints
       clabelS v * clabelS w = a * b → ({a, b} : Set Shat) = {clabelS v, clabelS w} := by
   have hLvw := hL v w hvw
   obtain ⟨-, -, -, hce⟩ := hLvw
-  have hc2 := clabelS_mul_clabelS v
-  have he2 := clabelS_mul_clabelS w
+  have hc2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v
+  have he2 := HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w
   have key : ∀ x y : CVert, clabelS y = clabelS v * clabelS w * clabelS x →
       clabelS x = clabelS v ∨ clabelS x = clabelS w := fun x y hy =>
     eq_or_eq_of_clabelS_eq_mul hL hO hP hT hvw hy
@@ -290,7 +285,7 @@ theorem distance_three_product_determines_endpoints
     · rw [Set.mem_singleton_iff.1 h]
       exact ⟨isConj_clabelS v w, isConj_iff.2 ⟨1, by rw [hcomm', one_mul, inv_one, mul_one]⟩⟩
   · obtain ⟨x, rfl⟩ := exists_clabelS_eq_of_isConj ha
-    have hainv : (clabelS x)⁻¹ = clabelS x := inv_eq_of_mul_eq_one_left (clabelS_mul_clabelS x)
+    have hainv : (clabelS x)⁻¹ = clabelS x := inv_eq_of_mul_eq_one_left (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS x)
     have hb' : IsConj (clabelS v) (clabelS v * clabelS w * clabelS x) := by
       have e1 : clabelS v * clabelS w * clabelS x = clabelS x * b * (clabelS x)⁻¹ := by
         rw [hab, hainv]

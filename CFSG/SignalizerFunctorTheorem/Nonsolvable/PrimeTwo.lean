@@ -52,3 +52,21 @@ theorem signalizer_functor_theorem_two
     mcBrideRankOneTheoremAt_two k hk A hA hrank Θ hcent hcop hinv hbal hK
 
 end CFSG.SignalizerFunctorTheorem
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mcBrideHypothesisB_two_of_coprime (H : Subgroup G) (h : Nat.Coprime 2 (Nat.card H)) :
+    signalizerMcBrideHypothesisB 2 H := by
+  refine ⟨Nat.prime_two, h, fun K L hKH _ _ _ hnc => ?_⟩
+  exfalso
+  have : Group.IsSolvable H := isSolvable_of_coprime_two H h
+  have : Group.IsSolvable K :=
+    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKH)
+  obtain ⟨x, y, hxy⟩ := hnc
+  exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance x y)
+
+end CFSG.SignalizerFunctorTheorem

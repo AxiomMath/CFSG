@@ -4,11 +4,10 @@ public import CFSG.Sporadic.HNSchreier.Involution
 public import CFSG.Sporadic.HNSchreier.Simple
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public noncomputable section
 
@@ -16,20 +15,6 @@ namespace CFSG.Sporadic.HNSchreier
 
 open CFSG.Blueprint.NativeSporadic CFSG.Sporadic.HNSchreier.Native CFSG.Sporadic.HN.Local
 open CFSG.ComponentClassification.OuterAutomorphisms Matrix Equiv
-
-theorem not_isMulCommutative_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ¬ IsMulCommutative G := fun hc =>
-  h ((@Group.is_simple_iff_prime_card G _ hc).1 inferInstance)
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right fun ht =>
-    not_isMulCommutative_of_simple h (Subgroup.center_eq_top_iff.1 ht)
-
-theorem commutator_eq_top_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : commutator G = ⊤ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G)).resolve_left fun hb =>
-    not_isMulCommutative_of_simple h ((commutator_eq_bot_iff G).1 hb)
 
 instance jh_simple :
     IsSimpleGroup JH := by
@@ -43,7 +28,7 @@ theorem card_JH_not_prime :
 
 theorem center_JH :
 
-    Subgroup.center JH = ⊥ := center_eq_bot_of_simple card_JH_not_prime
+    Subgroup.center JH = ⊥ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card card_JH_not_prime
 
 theorem orbit_sizes_one : ∀ j : Fin 12, Data.subgroupOrbitSizes[j.val]! = 1 → j = 0 := by
   decide
@@ -241,7 +226,7 @@ theorem card_RH :
 
 theorem commutator_JH :
     ⁅JH, JH⁆ = JH := by
-  have h := commutator_eq_top_of_simple card_JH_not_prime
+  have h := commutator_eq_top_of_simple_card card_JH_not_prime
   rw [commutator_def] at h
   have := congrArg (Subgroup.map JH.subtype) h
   rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
@@ -401,3 +386,20 @@ theorem ctuc_hn_specified_split_outer_extension :
     conjR_cU, conjC_not_mem_inner, orderOf_conjC, orderOf_hnOuterC⟩
 
 end CFSG.Sporadic.HNSchreier
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.A10T
+
+public theorem isSimpleGroup_of_hn
+    {S : Type} [Group S]
+    (e : S ≃* Blueprint.NativeSporadic.Carrier .HN) :
+    IsSimpleGroup S ∧ ∃ a b : S, a * b ≠ b * a := by
+  have : IsSimpleGroup (Blueprint.NativeSporadic.Carrier .HN) :=
+    Sporadic.HNSchreier.fam_hn_certified_simplicity.2
+  have hS : IsSimpleGroup S := e.isSimpleGroup
+  refine ⟨hS, exists_noncomm_of_simple_of_not_prime ?_⟩
+  rw [Nat.card_congr e.toEquiv, RankThree.PartOne.SPOR.hn_card]
+  norm_num
+
+end CFSG.ComponentClassification.GSThmB.A10T

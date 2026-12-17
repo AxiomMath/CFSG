@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolutionRankTwo
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -14,24 +15,8 @@ section Transport
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem map_center_eq_of_mulEquiv (e : A ≃* B) : (center A).map e.toMonoidHom = center B := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [mem_center_iff]
-    intro b'
-    obtain ⟨a', rfl⟩ := e.surjective b'
-    change e a' * e a = e a * e a'
-    rw [← map_mul, ← map_mul, mem_center_iff.1 ha a']
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_center_iff]
-    intro a'
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, mem_center_iff.1 hb (e a')]
-
 @[expose] def quotientCenterCongr (e : A ≃* B) : A ⧸ center A ≃* B ⧸ center B :=
-  QuotientGroup.congr (center A) (center B) e (map_center_eq_of_mulEquiv e)
+  QuotientGroup.congr (center A) (center B) e (center_map_mulEquiv e)
 
 end Transport
 

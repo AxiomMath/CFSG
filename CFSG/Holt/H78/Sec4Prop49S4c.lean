@@ -2,6 +2,7 @@ module
 
 import CFSG.Holt.H78.Sec4KnownKV
 public import CFSG.Holt.H78.Sec4Prop49S4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -302,7 +303,7 @@ theorem P49K3.exists_sigma (K : P49K3 hS C) (hι : ∀ j, j = K.j₀)
   have hvσ : v * σ * v⁻¹ = σ := by
     rw [hσ, ← conj_pow, ← conj_pow, hvg, inv_pow, inv_pow, ← hσ, hσinv]
   have hσC : σ ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) :=
-    mem_centralizer_zpowers_iff.mpr (by
+    Walter.J1Props.mem_centralizer_zpowers_iff.mpr (by
       calc σ * v = v * σ * v⁻¹ * v := by rw [hvσ]
         _ = v * σ := by group)
   have hσα : σ • α = α := mem_stabilizer_iff.mp (pow_mem hg2α _)

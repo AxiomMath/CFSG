@@ -35,3 +35,58 @@ open Assembly.LowTwoRank
   Nonempty (G ≃* s.Group)
 
 end CFSG.Models
+
+end
+
+namespace CFSG.Quasithin.B69K.OddCovers
+open CFSG.Open
+
+public theorem lieModel_of_stated {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
+    (h : StatedClassicalModel X t n p f) : CFSG.Models.LieModel X t n p f :=
+  ⟨h.1, Or.inl h⟩
+
+end CFSG.Quasithin.B69K.OddCovers
+
+namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls
+open CFSG.Open
+open TauCeti
+open CFSG.Models
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
+    (hn : n ≠ 0) (h : LieModel G t n p f) : StatedClassicalModel G t n p f := by
+  rcases h with ⟨-, h | ⟨h0, -⟩⟩
+  · exact h
+  · exact absurd h0 hn
+
+end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.SymplecticAux
+
+public theorem not_namesTag_psp (d : TauCeti.LieTypeIndex) (p f : ℕ) :
+    ¬ CFSG.Models.NamesTag d .PSp p f := by
+  cases d <;> exact id
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.SymplecticAux
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+public theorem characteristic_eq_of_namesTag {d : TauCeti.LieTypeIndex}
+    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {p f : ℕ} (h : CFSG.Models.NamesTag d t p f) :
+    d.characteristic = p := by
+  cases d <;> cases t <;> simp_all [CFSG.Models.NamesTag]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.RankThree.PartTwo.Sec4.Census
+open CFSG
+open CFSG.Assembly.LowTwoRank
+open CFSG.Models
+open Matrix
+open Subgroup
+
+public theorem lieModel_lie {t : StatedLieTag} {p f : ℕ} (h : StatedLieAdmissible t 0 p f)
+    (d : TauCeti.ValidLieTypeIndex) (hd : NamesTag d.1 t p f) :
+    LieModel (TauCeti.CFSGIndex.lie d).Group t 0 p f :=
+  ⟨h, Or.inr ⟨rfl, d, hd, ⟨MulEquiv.refl _⟩⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec4.Census

@@ -38,12 +38,12 @@ private theorem exists_pow_conj_of_le_normalizer {L S E₀ Q : Subgroup G} {n p 
     intro x hx g hg
     rw [← hW]
     rcases hg with hg | hg
-    · exact mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hQS hx) g).1 hg)
     · obtain ⟨k, hk⟩ := hpow x hx
       have h1 := hk g (hE₀L hg) (hE₀S hg)
       have h2 : x * g * x⁻¹ = (x * g * x⁻¹ * (g ^ k)⁻¹) * g ^ k := by group
       rw [h2]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (pow_mem hg k))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (pow_mem hg k))
   obtain ⟨a, ha⟩ := hS.isPGroup.exists_card_eq
   have hWc : Nat.card (S ⊔ E₀ : Subgroup G) = 2 ^ a * r ^ 2 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer S E₀ hE₀S
@@ -146,7 +146,7 @@ theorem uc22s218n_stronglyEmbedded_of_torus (D : Data G) (hSg : UC6S846.SigmaStd
   obtain ⟨x, hxQ, hx1, hxC⟩ := uc22p218s_exists_mem_centralizer hp hr hQel hQc hEel hE1 hpow
   have hxle : zpowers x ≤ D.M ⊓ centralizer (E : Set G) := zpowers_le.2 ⟨hQM hxQ, hxC⟩
   have hpos : 1 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hp hxle (isElemAbelian_zpowers (hQel.2 x hxQ))
+    GLTheoremA.S11.y10xE_le_pRank hp hxle (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hQel.2 x hxQ))
       (by rw [Nat.card_zpowers, orderOf_eq_prime (hQel.2 x hxQ) hx1, pow_one])
   have hXN : ∀ X : Subgroup G, X ≤ E → Nat.card X = r →
       1 < CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := by
@@ -156,9 +156,9 @@ theorem uc22s218n_stronglyEmbedded_of_torus (D : Data G) (hSg : UC6S846.SigmaStd
       rw [hk y (hXE hy)]
       exact pow_mem hy k
     have h2 : 2 ≤ CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) :=
-      UC6S846.le_pRank' hp (le_inf hQM hQX) hQel hQc
+      GLTheoremA.S11.y10xE_le_pRank hp (le_inf hQM hQX) hQel hQc
     omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   have hEC : E ≤ centralizer (R : Set G) :=
     uc22p218s_le_centralizer hX hr hr2 hrn hML hR hER hEL hEel.2
   exact h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E (le_inf hER hEC) hEel hEc

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151cSix
 public import CFSG.Quasithin.EmptyFaithful.S151cIrr
 public import CFSG.Quasithin.EmptyFaithful.S151cE9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -142,7 +144,7 @@ theorem card_eq_of_shape6 {Y : Subgroup (MulAut W)} {r : ℚ} (h6 : Shape6 Y r) 
     have h2 : x ^ 2 = 1 := hA'2.2 x hx.2
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; group
-  have hcard := card_sup_of_normalizes hnorm hinf
+  have hcard := inv_card_sup hnorm hinf
   rw [← hXeq, hF27, hA'4] at hcard
   rw [hcard]
   norm_num
@@ -211,7 +213,7 @@ theorem genTop_of_concl (hV : ∀ v : W, v ^ 2 = 1) {Y : Subgroup (MulAut W)} {r
     have hfd : FDec Y Pi :=
       { mem := hmem
         vindep := iSupIndep_fin_two_iff.mpr hdisj
-        vsup := by rw [iSup_fin_two_eq]; exact hsup
+        vsup := by rw [iSup_fin_two]; exact hsup
         triv := fun i j hij => by
           fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | simpa [Pi] using ‹_› }
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -290,7 +292,7 @@ theorem not_genTop_of_not_le_closure (h : Setting151c X Tb Xc) {L : Subgroup (Mu
     ¬ GenTop (autSub L U) (autSub Tb U) := by
   intro hgen
   apply hnot
-  have hXs : X ≤ stabSub U := le_stabSub_of_invariant hU
+  have hXs : X ≤ stabSub U := le_stabSub_of_forall hU
   have hTs : Tb ≤ stabSub U := h.syl.1.trans hXs
   intro u hu
   have h1 : u ∈ (Subgroup.closure {x : ↥U | ∃ ψ ∈ autSub L U, ∃ z ∈ fixV (autSub Tb U),
@@ -312,7 +314,7 @@ theorem block_S3rk4_of_not_genTop (h : Setting151c X Tb Xc) {r : ℚ}
   by_contra hcon
   have hLX : L ≤ X := (block_le_J hI hL).trans (Jhat_le X)
   have hUinv : ∀ x ∈ X, ∀ u ∈ commV L, x u ∈ commV L := fun x hx u hu => hLn.commV_invariant hx hu
-  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_invariant hUinv
+  have hXs : X ≤ stabSub (commV L) := le_stabSub_of_forall hUinv
   have hUsq : ∀ v : ↥(commV L), v ^ 2 = 1 := fun v => Subtype.ext (h.sq v)
   have hH := block_d217hyp h hr hr2 hI hL
   have hD := (block_d217 h hr hr2 hI hL).2
@@ -322,7 +324,7 @@ theorem block_S3rk4_of_not_genTop (h : Setting151c X Tb Xc) {r : ℚ}
     intro τ hτ y hy
     obtain ⟨t, htT, rfl⟩ := mem_autSub.mp hτ
     exact conj_resHom_mem_autSub hXs hLX hLn (h.syl.1 htT) hy
-  have hUne : commV L ≠ ⊥ := fun e => hI.ne_bot L hL (eq_bot_of_commV_eq_bot e)
+  have hUne : commV L ≠ ⊥ := fun e => hI.ne_bot L hL (FixVLat.eq_bot_of_commV_eq_bot e)
   have hrkpos : 0 < rk ↥(commV L) := by
     rcases Nat.eq_zero_or_pos (rk ↥(commV L)) with h0 | h0
     · exfalso
@@ -334,7 +336,7 @@ theorem block_S3rk4_of_not_genTop (h : Setting151c X Tb Xc) {r : ℚ}
       exact hu
     · exact h0
   have hfix : fixV (autSub Tb (commV L)) ≠ ⊥ := by
-    have := rk_fixV_pos_of_isPGroup_two hUsq hH2 hrkpos
+    have := SmithD321.rk_fixV_pos hUsq hH2 hrkpos
     intro hbot
     rw [hbot, rk_bot] at this
     exact lt_irrefl _ this

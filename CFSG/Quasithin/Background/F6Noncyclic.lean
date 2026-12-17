@@ -6,6 +6,13 @@ public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeCentralizer
 public import CFSG.Quasithin.Background.F6NoncyclicCore
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,11 +25,6 @@ open scoped commutatorElement
 namespace F6
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
-
-omit [Finite D] in
-theorem perm_three_center : ∀ σ : Equiv.Perm (Fin 3), (∀ τ : Equiv.Perm (Fin 3),
-    σ * τ = τ * σ) → σ = 1 := by
-  decide +kernel
 
 theorem pCoreOf_eq_bot_of_card_inf (h : IsGoldschmidtTriple G₁ G₂)
     (hT : Nat.card ↥(G₁ ⊓ G₂) = 2) : pCoreOf 2 G₁ = ⊥ := by
@@ -149,10 +151,10 @@ theorem sup_inf_eq_top : twoResidual (⊤ : Subgroup D) ⊔ G₁ ⊓ G₂ = ⊤ 
   refine top_le_iff.mp ?_
   have h1 : G₁ ≤ twoResidual (⊤ : Subgroup D) ⊔ G₁ ⊓ G₂ := by
     calc G₁ = G₁ ⊓ G₂ ⊔ twoResidual G₁ := (inf_sup_twoResidual_left h).symm
-      _ ≤ _ := sup_le le_sup_right ((twoResidual_mono le_top).trans le_sup_left)
+      _ ≤ _ := sup_le le_sup_right ((E1.twoResidual_mono le_top).trans le_sup_left)
   have h2 : G₂ ≤ twoResidual (⊤ : Subgroup D) ⊔ G₁ ⊓ G₂ := by
     calc G₂ = G₁ ⊓ G₂ ⊔ twoResidual G₂ := (inf_sup_twoResidual_right h).symm
-      _ ≤ _ := sup_le le_sup_right ((twoResidual_mono le_top).trans le_sup_left)
+      _ ≤ _ := sup_le le_sup_right ((E1.twoResidual_mono le_top).trans le_sup_left)
   calc (⊤ : Subgroup D) = G₁ ⊔ G₂ := h.gen.symm
     _ ≤ _ := sup_le h1 h2
 
@@ -216,11 +218,6 @@ theorem centralizer_le_of_isPGroup (hL3 : IsPGroup 3 ↥(twoResidual (⊤ : Subg
 
 end Klein
 
-omit [Finite D] in
-theorem centralizer_zpowers_eq (t : D) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set D) = Subgroup.centralizer ({t} : Set D) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem isCyclic_map_inf_centralizer {L N : Subgroup D} [N.Normal] (hNL : N ≤ L)
     (hN : ¬ 2 ∣ Nat.card ↥N) {t : D} (ht : t ^ 2 = 1)
     (hcyc : IsCyclic ↥(L ⊓ Subgroup.centralizer ({t} : Set D))) :
@@ -234,7 +231,7 @@ theorem isCyclic_map_inf_centralizer {L N : Subgroup D} [N.Normal] (hNL : N ≤ 
       mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]⟩
   have hmap := centralizer_map_eq_of_pGroup_prime_complement_kernel 2 Nat.prime_two π
     (QuotientGroup.mk'_surjective N) (by rwa [QuotientGroup.ker_mk']) (Subgroup.zpowers t) ht2
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hmap
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om, centralizer_zpowers_om] at hmap
   have hle : L.map π ⊓ Subgroup.centralizer ({π t} : Set (D ⧸ N)) ≤
       (L ⊓ Subgroup.centralizer ({t} : Set D)).map π := by
     rintro _ ⟨⟨ℓ, hℓ, rfl⟩, hyc'⟩
@@ -528,7 +525,7 @@ theorem card_zpowers_sup_zpowers {x b : D} (hx : orderOf x = 3) (hb : orderOf b 
   have hNc : Nat.card ↥N = 3 := by rw [hN, Nat.card_zpowers, hx]
   have hKc : Nat.card ↥K = 2 := by rw [hK, Nat.card_zpowers, hb]
   have hbN : b ∈ Subgroup.normalizer (N : Set D) := by
-    rw [mem_normalizer_iff_map_conj, hN, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom,
+    rw [mem_normalizer_iff_map, hN, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply, hbx, Subgroup.zpowers_inv]
   have hKN : K ≤ Subgroup.normalizer (N : Set D) := Subgroup.zpowers_le.mpr hbN
   have hNK : N ⊓ K = ⊥ := by
@@ -536,18 +533,12 @@ theorem card_zpowers_sup_zpowers {x b : D} (hx : orderOf x = 3) (hb : orderOf b 
     have h1 : Nat.card ↥(N ⊓ K) ∣ 3 := hNc ▸ Subgroup.card_dvd_of_le inf_le_left
     have h2 : Nat.card ↥(N ⊓ K) ∣ 2 := hKc ▸ Subgroup.card_dvd_of_le inf_le_right
     exact Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 (by norm_num)) h2
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hKN
+  have h1 := relIndex_sup_of_le_normalizer_ctl hKN
   have h2 := Subgroup.relIndex_mul_card (H := N) (K := K)
   rw [hNK, Subgroup.card_bot, mul_one, hKc] at h2
   have h3 := Subgroup.relIndex_mul_card (H := N) (K := K ⊔ N)
   rw [inf_eq_left.mpr le_sup_right, hNc, h1, h2] at h3
   rw [sup_comm, ← h3]
-
-theorem klein_sq : ∀ u : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), u ^ 2 = 1 := by
-  decide +kernel
-
-theorem klein_comm : ∀ u v : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), u * v = v * u := by
-  decide +kernel
 
 theorem exists_eq_zpowers_of_card_prime {p : ℕ} [Fact p.Prime] {K : Subgroup D}
     (hK : Nat.card ↥K = p) : ∃ x ∈ K, K = Subgroup.zpowers x ∧ orderOf x = p := by
@@ -573,7 +564,7 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
     IsF618CaseTwo D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ pCore_le_pPrimeCore)
+  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
   set L := twoResidual (⊤ : Subgroup D) with hLdef
   set T := G₁ ⊓ G₂ with hTdef
   set Q₁ := pCoreOf 2 G₁ with hQ₁def
@@ -584,8 +575,8 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
     obtain ⟨k, hk⟩ := hL3.exists_card_eq
     rw [hk]
     exact Odd.pow (by decide)
-  have hL₁c := card_twoResidual_eq_three_of_le h hL3 (twoResidual_mono le_top)
-  have hL₂c := card_twoResidual_eq_three_of_le h.symm hL3 (twoResidual_mono le_top)
+  have hL₁c := card_twoResidual_eq_three_of_le h hL3 (E1.twoResidual_mono le_top)
+  have hL₂c := card_twoResidual_eq_three_of_le h.symm hL3 (E1.twoResidual_mono le_top)
   obtain ⟨x₁, hx₁L, hL₁x, hx₁3⟩ := exists_eq_zpowers_of_card_prime hL₁c
   obtain ⟨x₂, hx₂L, hL₂x, hx₂3⟩ := exists_eq_zpowers_of_card_prime hL₂c
   have hQ₁c : Nat.card ↥Q₁ = 2 := by rw [Nat.card_congr e₁.toEquiv]; simp
@@ -595,11 +586,11 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
   have haT : a ∈ T := pCoreOf_le_inf_left h haQ
   have hbT : b ∈ T := pCoreOf_le_inf_right h hbQ
   have hT2 : ∀ s ∈ T, s ^ 2 = 1 := fun s hs => by
-    have h1 : (⟨s, hs⟩ : ↥T) ^ 2 = 1 := eT.injective (by rw [map_pow, klein_sq, map_one])
+    have h1 : (⟨s, hs⟩ : ↥T) ^ 2 = 1 := eT.injective (by rw [map_pow, klein_pow_two, map_one])
     simpa using congrArg Subtype.val h1
   have hTc : ∀ s ∈ T, ∀ s' ∈ T, s * s' = s' * s := fun s hs s' hs' => by
     have h1 : (⟨s, hs⟩ : ↥T) * ⟨s', hs'⟩ = ⟨s', hs'⟩ * ⟨s, hs⟩ :=
-      eT.injective (by rw [map_mul, map_mul, klein_comm])
+      eT.injective (by rw [map_mul, map_mul, ComponentClassification.Sol78.klein_comm])
     simpa using congrArg Subtype.val h1
   have hQne : Q₁ ≠ Q₂ := by
     intro heq
@@ -628,13 +619,13 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
     rw [hQ₂b]
     exact Subgroup.zpowers_le.mpr hbQ₁
   have hcom₁ : ∀ q ∈ Q₁, ∀ l ∈ twoResidual G₁, q * l = l * q := by
-    have h1 := commutator_eq_bot_of_odd (X := L) (G₁ := G₁) (twoResidual_mono le_top) hodd
+    have h1 := commutator_eq_bot_of_odd (X := L) (G₁ := G₁) (E1.twoResidual_mono le_top) hodd
     intro q hq l hl
     have h2 := Subgroup.commutator_mem_commutator hq hl
     rw [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
     exact h2
   have hcom₂ : ∀ q ∈ Q₂, ∀ l ∈ twoResidual G₂, q * l = l * q := by
-    have h1 := commutator_eq_bot_of_odd (X := L) (G₁ := G₂) (twoResidual_mono le_top) hodd
+    have h1 := commutator_eq_bot_of_odd (X := L) (G₁ := G₂) (E1.twoResidual_mono le_top) hodd
     intro q hq l hl
     have h2 := Subgroup.commutator_mem_commutator hq hl
     rw [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
@@ -669,9 +660,9 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
       have := orderOf_dvd_of_pow_eq_one h2
       rw [hx3] at this
       omega
-    have hs₁ := hmemQ h hL₁c hs hcom₁ x₁ hx₁L hx₁3 (hsL x₁ (twoResidual_mono le_top hx₁L))
+    have hs₁ := hmemQ h hL₁c hs hcom₁ x₁ hx₁L hx₁3 (hsL x₁ (E1.twoResidual_mono le_top hx₁L))
     have hs₂ := hmemQ h.symm hL₂c (by rw [inf_comm]; exact hs) hcom₂ x₂ hx₂L hx₂3
-      (hsL x₂ (twoResidual_mono le_top hx₂L))
+      (hsL x₂ (E1.twoResidual_mono le_top hx₂L))
     have hQQ : Q₁ ⊓ Q₂ = ⊥ := by
       refine Subgroup.eq_bot_of_card_eq _ ?_
       have hd : Nat.card ↥(Q₁ ⊓ Q₂) ∣ 2 := hQ₁c ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -704,7 +695,7 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
         mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]⟩
     have ht1' : Subgroup.zpowers t ≠ ⊥ := by rwa [ne_eq, Subgroup.zpowers_eq_bot]
     have := hA.1 (Subgroup.zpowers t) ht2 ht1'
-    rwa [← hLP, centralizer_zpowers_eq] at this
+    rwa [← hLP, centralizer_zpowers_om] at this
   have hcl := commutator_commutator_eq_bot hLgen hL3 hx₁c hx₂c ha₁ ha₂ hb₁ hb₂
     (by rw [← ha2]; exact pow_orderOf_eq_one a) (by rw [← hb2]; exact pow_orderOf_eq_one b)
     ha1 hb1 hcyc
@@ -712,8 +703,8 @@ theorem isF618CaseTwo_of_klein (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pP
   ·
     left
     have hx : x₁ * x₂ = x₂ * x₁ := by
-      have h1 := Subgroup.commutator_mem_commutator (twoResidual_mono le_top hx₁L)
-        (twoResidual_mono le_top hx₂L)
+      have h1 := Subgroup.commutator_mem_commutator (E1.twoResidual_mono le_top hx₁L)
+        (E1.twoResidual_mono le_top hx₂L)
       rwa [hab, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     set A := Subgroup.zpowers x₁ ⊔ Subgroup.zpowers b with hAdef
     set B := Subgroup.zpowers x₂ ⊔ Subgroup.zpowers a with hBdef
@@ -786,7 +777,7 @@ theorem f6_16 (h : IsGoldschmidtTriple G₁ G₂) (hO : CFSG.pPrimeCore 3 D = �
           pCoreOf 2 G₂ = ⊥) ∨ IsF618CaseTwo D) := by
   have hL3 := isPGroup_twoResidual_of_noncyclic h hO hm hnc
   refine ⟨hL3, ?_⟩
-  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ pCore_le_pPrimeCore)
+  have hQ : Open.pCore 2 D = ⊥ := le_bot_iff.mp (hO ▸ RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three)
   have hodd : Odd (Nat.card ↥(twoResidual (⊤ : Subgroup D))) := by
     obtain ⟨k, hk⟩ := hL3.exists_card_eq
     rw [hk]

@@ -61,7 +61,7 @@ variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)} (θ : ↥L ≃* Per
 variable {θ β}
 
 theorem vec_apply (hβ : Compat θ β) (x : ↥L) (u : ↥(commV L)) (i : Fin 5) :
-    vec β ⟨(x : MulAut W) u, mem_commV_of_mem x.2 u.2⟩ i = vec β u ((θ x)⁻¹ i) :=
+    vec β ⟨(x : MulAut W) u, commV_apply_mem_of_mem x.2 u.2⟩ i = vec β u ((θ x)⁻¹ i) :=
   hβ x u _ i
 
 @[expose] noncomputable def eltHom (L : Subgroup (MulAut W)) (θ : ↥L ≃* Perm (Fin 5)) :
@@ -93,7 +93,7 @@ theorem card_fixV_inf_commV (hβ : Compat θ β) (B : Subgroup (MulAut W)) (hBL 
       have hσB : (eltHom L θ σ) ∈ B := hσ
       have hfix : (eltHom L θ σ) u.1 = u.1 := u.2.1 _ hσB
       have h1 := vec_apply hβ (θ.symm σ) ⟨u.1, u.2.2⟩ i
-      have h2 : vec β ⟨(θ.symm σ : MulAut W) u.1, mem_commV_of_mem (θ.symm σ).2 u.2.2⟩ =
+      have h2 : vec β ⟨(θ.symm σ : MulAut W) u.1, commV_apply_mem_of_mem (θ.symm σ).2 u.2.2⟩ =
           vec β ⟨u.1, u.2.2⟩ := by
         congr 1
         exact Subtype.ext hfix
@@ -116,7 +116,7 @@ theorem card_fixV_inf_commV (hβ : Compat θ β) (B : Subgroup (MulAut W)) (hBL 
         rw [eltHom_apply, elt_theta]
         exact hx
       have h1 := vec_apply hβ ⟨x, hxL⟩ u₀
-      have h2 : vec β ⟨x u₀.1, mem_commV_of_mem hxL u₀.2⟩ = vec β u₀ := by
+      have h2 : vec β ⟨x u₀.1, commV_apply_mem_of_mem hxL u₀.2⟩ = vec β u₀ := by
         funext i
         rw [h1 i, hvec]
         exact hfix _ hσ i
@@ -193,7 +193,7 @@ theorem fixV_inf_commV_eq_bot (hβ : Compat θ β) {K : Subgroup (MulAut W)} (hK
     have hx : elt L θ σ ∈ altOf L θ := elt_mem_altOf hσ
     have hwK : (elt L θ σ) w = w := hw.1 _ (hK hx)
     have h1 := vec_apply hβ (θ.symm σ) ⟨w, hw.2⟩ i
-    have h2 : vec β ⟨(θ.symm σ : MulAut W) w, mem_commV_of_mem (θ.symm σ).2 hw.2⟩ =
+    have h2 : vec β ⟨(θ.symm σ : MulAut W) w, commV_apply_mem_of_mem (θ.symm σ).2 hw.2⟩ =
         vec β ⟨w, hw.2⟩ := by
       congr 1
       exact Subtype.ext hwK

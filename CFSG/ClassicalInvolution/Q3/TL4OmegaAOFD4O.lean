@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFD4C
 public import CFSG.ClassicalInvolution.Q3.TL4D4NC
 public import CFSG.ClassicalInvolution.Q3.Q3MFODOrb
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSim
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,11 +39,6 @@ theorem d4Proj_eq_of_spinAction_eq {x y : spinGroup Q₄} (h : spinAction Q₄ x
   congr 1
   exact Subtype.ext hm
 
-theorem inv_mul_conj_mul {X : Type} [Group X] (τ : MulAut X) (y : X) :
-    τ⁻¹ * MulAut.conj y * τ = MulAut.conj (τ⁻¹ y) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply_self]
-
 theorem exists_sim_of_pres (α : MulAut (spinGroup Q₄)) (hα2 : α * α = 1)
     (hpres : Q3MFOD.Pres α) :
     ∃ (a : V₈ ≃ₗ[𝔽₃] V₈) (m s : 𝔽₃), (m = 1 ∨ m = -1) ∧ (s = 1 ∨ s = -1) ∧
@@ -51,7 +47,7 @@ theorem exists_sim_of_pres (α : MulAut (spinGroup Q₄)) (hα2 : α * α = 1)
   have hn3 : 3 ≤ 4 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect (spinGroup Q₄) := isPerfect_spinGroup_quadPlus hn3
-  have hF3 : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   obtain ⟨a, μ, hμ, hsim, hαa⟩ := Q3MFOD.exists_sim_of_mat3 hF3 α
     (Q3MFOD.spin_plus4_sim_of_family α (Q3MFOD.descAut α) (Q3MFOD.descAut_apply α) hpres)
   have hcomm : ∀ h ∈ elementaryGroup Q₄, a * a * h = h * (a * a) := by
@@ -105,9 +101,9 @@ theorem d4OutCentR_of (h11 : SimFam 1 1) (h1m : SimFam 1 (-1)) (hm1 : SimFam (-1
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hmodel
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have hker' : ψ.ker = Subgroup.center (spinGroup Q₄) :=
-    le_antisymm hker (ModelFacts.ChevAut.center_le_ker_of_surjective hψ hZ)
+    le_antisymm hker (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hψ hZ)
   obtain ⟨e, -⟩ := Q3T.exists_mulEquiv_apply_eq ψ hψ (Q3T.d4Proj 𝔽₃)
     (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).1
     (hker'.trans (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).2.2.symm)
@@ -158,7 +154,7 @@ theorem d4OutCentR_of (h11 : SimFam 1 1) (h1m : SimFam 1 (-1)) (hm1 : SimFam (-1
     · exact hmm a hsim ha2 β'' hβ''odd hβ''fix
   obtain ⟨y, hy⟩ := Q3T.exists_eq_conj_of_smul_statedPointFamily β'' hfam hβ''odd
   have hβ'conj : MulAut.congr e β = MulAut.conj (τ⁻¹ y) := by
-    rw [← inv_mul_conj_mul, ← hy, hβ'', MulAut.conj_apply]
+    rw [← ggOmW6dA_conj_conj, ← hy, hβ'', MulAut.conj_apply]
     group
   rw [Q3NM.mem_innSubgroup_iff]
   refine ⟨e.symm (τ⁻¹ y), (MulAut.congr e).injective ?_⟩

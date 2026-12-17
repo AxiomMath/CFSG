@@ -26,7 +26,7 @@ private theorem hdRo7DAJAux_three_dvd_card_of_bigElem {T : Type} [Group T] [Fini
     have h1 : Nat.card ↥E = 1 := by rw [hbot]; exact Subgroup.card_bot
     have : 3 ^ 4 ≤ 1 := by rw [← h1]; exact hcard
     omega
-  exact (CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hE.isPGroup hEne).trans
+  exact (dvd_card_of_isPGroup hE.isPGroup hEne).trans
     (Subgroup.card_subgroup_dvd_card E)
 
 private theorem hdRo7DAJAux_card_statedProj_of_scalars_bot {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -34,7 +34,7 @@ private theorem hdRo7DAJAux_card_statedProj_of_scalars_bot {ι : Type} [Fintype 
     Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedOmega Q)) =
       Nat.card ↥(CFSG.Open.StatedOmega Q) := by
   have hbot : (CFSG.Open.StatedScalars ι (ZMod 2)).subgroupOf (CFSG.Open.StatedOmega Q) = ⊥ := by
-    rw [CFSG.HardMathSupport.Timmesfeld.Proving.statedScalars_zmod2_eq_bot,
+    rw [Open.StatedAPI.statedScalars_zmod_two_eq_bot,
       Subgroup.bot_subgroupOf]
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((CFSG.Open.StatedScalars ι (ZMod 2)).subgroupOf (CFSG.Open.StatedOmega Q))
@@ -222,17 +222,17 @@ private theorem hdRo7DAJAux_repr_unitsSMul {p : ℕ} [Fact p.Prime] {V : Type} [
     rw [map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, hf i, smul_smul]
-  rw [hfun, map_sum, Finsupp.finsetSum_apply]
+  rw [hfun, map_sum, sum_apply]
   have hterm : ∀ i, b.repr (((b.repr v) i * (u i : ZMod p)) • b i) j
-      = ((b.repr v) i * (u i : ZMod p)) * (if i = j then 1 else 0) := by
+      = ((b.repr v) i * (u i : ZMod p)) * (if j = i then 1 else 0) := by
     intro i
-    rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
+    rw [map_smul, smul_apply, Module.Basis.repr_self, Finsupp.single_apply,
       smul_eq_mul]
   simp only [hterm]
   rw [Finset.sum_eq_single j]
   · rw [ite_eq_left rfl, mul_one, mul_comm]
   · intro i _ hij
-    rw [ite_eq_right hij, mul_zero]
+    rw [ite_eq_right hij.symm, mul_zero]
   · intro h
     exact absurd (Finset.mem_univ j) h
 
@@ -434,67 +434,6 @@ theorem hdRo7DAJAux_model_card_le {G : Type} [Group G] [Finite G] {p : ℕ} [Fac
     (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).mp hcomb
   omega
 
-private theorem hdRo7DAJAux_nonabelian_of_data
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs J : Subgroup G}
-    {n : ℕ} (hn5 : 5 ≤ n)
-    {Λ K : Type} [Fintype Λ] [Fintype K]
-    {MJ : CoxeterMatrix K}
-    (hWeylMJ : GGIsWeylMatrix MJ)
-    (fJ : MJ.Group ≃* ↥(ggAutomizer J Bs))
-    (hΛcard : Nat.card Λ ≤ Nat.card K + 3)
-    (hn : n ≤ Nat.card Λ) :
-    ∃ u ∈ ggAutomizer J Bs, ∃ v ∈ ggAutomizer J Bs, u * v ≠ v * u := by
-  classical
-  by_contra h
-  push Not at h
-  have hnoedge : ∀ j j' : K, j ≠ j' → MJ.M j j' = 2 := by
-    intro j j' hne
-    have hcomm : fJ (MJ.simple j) * fJ (MJ.simple j') =
-        fJ (MJ.simple j') * fJ (MJ.simple j) :=
-      Subtype.ext (h (fJ (MJ.simple j)) (fJ (MJ.simple j)).2
-        (fJ (MJ.simple j')) (fJ (MJ.simple j')).2)
-    have hsimple_comm : MJ.simple j * MJ.simple j' = MJ.simple j' * MJ.simple j :=
-      fJ.injective (by simpa [map_mul] using hcomm)
-    have hsq : (MJ.simple j * MJ.simple j') ^ 2 = 1 := by
-      have hc : Commute (MJ.simple j) (MJ.simple j') := hsimple_comm
-      rw [hc.mul_pow]
-      rw [show MJ.simple j ^ 2 = 1 from by
-            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
-            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j,
-          show MJ.simple j' ^ 2 = 1 from by
-            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
-            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j']
-      simp
-    have horder : orderOf (MJ.simple j * MJ.simple j') = MJ.M j j' := by
-      rw [← CoxeterMatrix.toCoxeterSystem_simple]
-      exact CoxeterSystem.orderOf_simple_mul_simple MJ.toCoxeterSystem j j'
-    have hdvd : MJ.M j j' ∣ 2 := by
-      rw [← horder]
-      exact orderOf_dvd_iff_pow_eq_one.mpr hsq
-    have h1 : MJ.M j j' ≠ 1 := MJ.off_diagonal j j' hne
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h' | h'
-    · exact (h1 h').elim
-    · exact h'
-  have hsub : Subsingleton K := by
-    refine ⟨fun j j' => ?_⟩
-    by_contra hne
-    have hpath := ggRC_weyl_connected hWeylMJ j j'
-    have hEq : j = j' := by
-      induction hpath with
-      | refl => rfl
-      | tail _ hstep _ =>
-          exact (hstep.2 (hnoedge _ _ hstep.1)).elim
-    exact hne hEq
-  have hKpos : 0 < Nat.card K := by omega
-  have : Nonempty K := by
-    rw [← Fintype.card_pos_iff]
-    simpa [Nat.card_eq_fintype_card] using hKpos
-  have hKcard : Nat.card K = 1 := by
-    have : Fintype.card K = 1 := Fintype.card_eq_one_iff.mpr
-      ⟨Classical.arbitrary K, fun x => Subsingleton.elim x _⟩
-    simpa [Nat.card_eq_fintype_card] using this
-  omega
-
 private theorem hdRo7DAJAux_sideDatum_nonabelian
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs J X : Subgroup G} {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -524,7 +463,7 @@ private theorem hdRo7DAJAux_sideDatum_nonabelian
       rw [this]
       simp
     omega
-  exact hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := n) hn5 hWeylMJ
+  exact CFSG.StandardType.HdRo7D.hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := n) hn5 hWeylMJ
     fJ hΛcard hn
 
 private theorem hdRo7DAJAux_le3_nonabelian
@@ -552,7 +491,7 @@ private theorem hdRo7DAJAux_le3_nonabelian
       rw [Nat.card_eq_fintype_card]
       exact Fintype.card_coe S
     omega
-  exact hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := n) hn5 hWeylMJ
+  exact CFSG.StandardType.HdRo7D.hdRo7DAJAux_nonabelian_of_data (p := p) (Bs := Bs) (J := J) (n := n) hn5 hWeylMJ
     fJ hΛcard hn
 
 theorem d_aj_holds : DAJLeaf := by

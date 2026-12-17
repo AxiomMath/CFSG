@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.TAIL.SylAux
 public import CFSG.RankThree.PartOne.S11d.InnerBasic
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,45 +53,6 @@ theorem isQuasisimple_of_simple_of_center_bot {Q : Type*} [Group Q] [Nontrivial 
   · obtain ⟨a, b, hab⟩ := hnc
     exact ⟨eQ.symm a, eQ.symm b, fun h => hab (by simpa using congrArg eQ h)⟩
 
-theorem eq_one_of_mem_inf_centralizer {L : Subgroup G} (hZ : Subgroup.center ↥L = ⊥) {y : G}
-    (hyL : y ∈ L) (hyC : y ∈ Subgroup.centralizer (L : Set G)) : y = 1 := by
-  have hmem : (⟨y, hyL⟩ : L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hyC g g.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
-theorem exists_decomp_sup_centralizer {L : Subgroup G} {x : G}
-    (hx : x ∈ L ⊔ Subgroup.centralizer (L : Set G)) :
-    ∃ l ∈ L, ∃ z ∈ Subgroup.centralizer (L : Set G), x = l * z := by
-  rw [sup_comm] at hx
-  have hx' : x ∈ ((Subgroup.centralizer (L : Set G) ⊔ L : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (Subgroup.centralizer_le_normalizer (L : Set G))] at hx'
-  obtain ⟨z, hz, l, hl, rfl⟩ := hx'
-  refine ⟨l, hl, z, hz, ?_⟩
-  exact (Subgroup.mem_centralizer_iff.mp hz l hl).symm
-
-theorem normalizer_of_conj_mem_of_finite [Finite G] {B : Subgroup G} {w : G}
-    (h : ∀ b ∈ B, w * b * w⁻¹ ∈ B) : w ∈ Subgroup.normalizer (B : Set G) := by
-  have hle : B.map (MulAut.conj w).toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact h b hb
-  have hcard : Nat.card B ≤ Nat.card (B.map (MulAut.conj w).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj w).injective]
-  have heq : B.map (MulAut.conj w).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have hx' : w * x * w⁻¹ ∈ B.map (MulAut.conj w).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨b, hb, hbx⟩ := hx'
-  have : b = x := by
-    have h1 : w * b * w⁻¹ = w * x * w⁻¹ := hbx
-    simpa using h1
-  exact this ▸ hb
-
 theorem mem_zpowers_of_pRank [Finite G] {L : Subgroup G} {c y : G} (hc7 : orderOf c = 7)
     (hy7 : orderOf y = 7) (hcC : c ∈ Subgroup.centralizer (L : Set G))
     (hyC : y ∈ Subgroup.centralizer (L : Set G)) (hcomm : y * c = c * y)
@@ -118,7 +81,7 @@ theorem mem_zpowers_of_pRank [Finite G] {L : Subgroup G} {c y : G} (hc7 : orderO
   have hcard' : Nat.card ↥((Subgroup.zpowers y ⊔ Subgroup.zpowers c).subgroupOf
       (Subgroup.centralizer (L : Set G))) = 7 ^ m := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv, hm]
-  have h1 := CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num : 1 < 7) _ inferInstance hcard'
+  have h1 := le_pRank_of_elementaryAbelian (by norm_num : 1 < 7) _ inferInstance hcard'
   have hm1 : m ≤ 1 := h1.trans hC1
   have hle : Subgroup.zpowers y ≤ Subgroup.zpowers y ⊔ Subgroup.zpowers c := le_sup_left
   have hcardy : Nat.card ↥(Subgroup.zpowers y) = 7 := by rw [Nat.card_zpowers, hy7]
@@ -144,15 +107,6 @@ section ConfigPart
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L B : Subgroup G} {n : ℕ}
 
-theorem mem_normalizer_zpowers_of_comm {x c : G} (h : x * c = c * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  refine normalizer_of_conj_mem_of_finite fun b hb => ?_
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h1 : x * c * x⁻¹ = c := by rw [h]; group
-  have h2 : x * c ^ j * x⁻¹ = c ^ j := by rw [← conj_zpow, h1]
-  rw [h2]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) j
-
 theorem config_isQuasisimple (cfg : Sec109.Config 7 A c L B n) : CFSG.IsQuasisimple ↥L := by
   have hZ : Subgroup.center ↥L = ⊥ := (Sec109.lnTwoOuter ↥L n cfg.model).1
   obtain ⟨hnt, hs⟩ := CFSG.LieType.Simplicity.fam_PSL_simplicity ↥L n 2 1 cfg.model
@@ -172,13 +126,13 @@ theorem mem_normalizer_L_of_inf (cfg : Sec109.Config 7 A c L B n) {b y : G} (hbB
     (config_isQuasisimple cfg) hne (B := Subgroup.zpowers b) (Subgroup.zpowers_le.mpr hbL')
     (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hbL))
   have hbc : b ∈ Subgroup.centralizer (L : Set G) := hcent (Subgroup.mem_zpowers b)
-  exact hb1 (eq_one_of_mem_inf_centralizer (Sec109.lnTwoOuter ↥L n cfg.model).1 hbL hbc)
+  exact hb1 (thc_eq_one (Sec109.lnTwoOuter ↥L n cfg.model).1 hbL hbc)
 
 theorem mem_normalizer_L_of_normalizer_A (cfg : Sec109.Config 7 A c L B n) {x : G}
     (hxc : x ∈ Subgroup.centralizer ({c} : Set G)) (hxA : x ∈ Subgroup.normalizer (A : Set G)) :
     x ∈ Subgroup.normalizer (L : Set G) := by
   have hxz : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hxc)
+    mem_normalizer_zpowers_of_central (Subgroup.mem_centralizer_singleton_iff.mp hxc)
   have hA3 : Nat.card A = 343 := by rw [cfg.A_card]; norm_num
   have hB' : Nat.card (B.map (MulAut.conj x).toMonoidHom) = 49 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]

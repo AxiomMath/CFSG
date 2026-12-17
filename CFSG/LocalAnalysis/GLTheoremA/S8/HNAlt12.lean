@@ -11,7 +11,6 @@ public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -25,12 +24,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -116,14 +113,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsFrame
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
@@ -131,9 +120,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -154,7 +141,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -195,45 +181,48 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.HeldB.Common
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -434,7 +423,7 @@ theorem alt3_center {σ : alternatingGroup (Fin 12)} (hσ : σ ∈ alt3)
       rw [← Subgroup.card_top (G := alt3), hcomm, Subgroup.card_bot]
     rw [card_alt3] at this
     norm_num at this
-  have hZ := CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab
+  have hZ := center_eq_bot_of_nonabelian hnab
   have hmem : (⟨σ, hσ⟩ : alt3) ∈ Subgroup.center alt3 := by
     rw [Subgroup.mem_center_iff]
     intro b
@@ -519,18 +508,11 @@ theorem card_alt4 : Nat.card alt4 = 20160 := by
     Fintype.card_fin]
   decide
 
-theorem exists_noncomm_of_simple {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let : CommGroup S := { (inferInstance : Group S) with mul_comm := hc }
-  exact h (IsSimpleGroup.prime_card (α := S))
-
 theorem center_trivial_of_simple {Q : Type} [Group Q] {A : Subgroup Q} [Finite A]
     [IsSimpleGroup A] (h : ¬ (Nat.card A).Prime) {σ : Q} (hσ : σ ∈ A)
     (hc : ∀ b ∈ A, σ * b = b * σ) : σ = 1 := by
-  have hZ := CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab
-    (exists_noncomm_of_simple h)
+  have hZ := center_eq_bot_of_nonabelian
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card h)
   have hmem : (⟨σ, hσ⟩ : A) ∈ Subgroup.center A := by
     rw [Subgroup.mem_center_iff]
     intro b
@@ -584,3 +566,20 @@ theorem alt4_facts :
     (fun _ ha hc => center_trivial_of_simple (by rw [card_alt4]; norm_num) ha hc)
 
 end CFSG.LocalAnalysis.GLTheoremA.S8.HNRows
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.Fi7
+open CFSG.Sporadic.Fi24 (J)
+set_option linter.unusedSectionVars false
+
+public theorem fi24_model (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
+    Finite J ∧ IsSimpleGroup J ∧ (∃ a c : J, a * c ≠ c * a) ∧
+      Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group) := by
+  have hfin : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
+  have hs : IsSimpleGroup J := CFSG.Sporadic.Fi24.isSimpleGroup_J
+  have hpr : ¬ (Nat.card J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
+  exact ⟨hfin, hs, @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card J _ hfin hs hpr,
+    ⟨CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some⟩⟩
+
+end CFSG.HardMathSupport.Dickson.I271.Fi7

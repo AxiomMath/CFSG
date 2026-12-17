@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithC27RCaseIIPerm8
 public import CFSG.Quasithin.Background.SmithC27RCaseIIPar8
 public import CFSG.Quasithin.Background.SmithC27RCaseIIStd8
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 

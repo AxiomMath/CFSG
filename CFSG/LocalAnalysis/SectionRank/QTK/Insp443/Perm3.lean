@@ -1,33 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Hyp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.SectionRank.QTK.Insp443
-
-theorem perm3_perfect_eq_bot {P : Subgroup (Equiv.Perm (Fin 3))} (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  have hA : P ≤ alternatingGroup (Fin 3) := by
-    rw [← hP]
-    calc ⁅P, P⁆ ≤ commutator (Equiv.Perm (Fin 3)) := Subgroup.commutator_mono le_top le_top
-      _ ≤ Equiv.Perm.sign.ker := Group.Abelianization.commutator_le_ker _
-      _ = alternatingGroup (Fin 3) := rfl
-  have hcard : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-    rfl
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have : IsCyclic (alternatingGroup (Fin 3)) := isCyclic_of_prime_card hcard
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := alternatingGroup (Fin 3))
-  rw [← hP, Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hA hx⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hA hy⟩)
-  have h1 : (⟨y, hA hy⟩ : alternatingGroup (Fin 3)) * ⟨x, hA hx⟩ =
-      ⟨x, hA hx⟩ * ⟨y, hA hy⟩ := by
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  exact congrArg Subtype.val h1
 
 section Perm3
 
@@ -48,19 +27,11 @@ theorem sig3_eq {g : ↥(Subgroup.normalizer (W : Set G))} {i j : Fin 3}
     (h : (A i).map (MulAut.conj (g : G)).toMonoidHom = A j) : sig3 hperm g i = j :=
   hinj (by rw [← sig3_spec hperm g i, h])
 
-theorem map_conj_mul3 (a b : G) (K : Subgroup G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 include hinj in
 theorem sig3_mul (g h : ↥(Subgroup.normalizer (W : Set G))) (i : Fin 3) :
     sig3 hperm (g * h) i = sig3 hperm g (sig3 hperm h i) := by
   apply sig3_eq hinj
-  rw [Subgroup.coe_mul, map_conj_mul3, sig3_spec hperm h i, sig3_spec hperm g]
+  rw [Subgroup.coe_mul, swap_map_conj_mul, sig3_spec hperm h i, sig3_spec hperm g]
 
 include hinj in
 theorem sig3_one (i : Fin 3) : sig3 hperm 1 i = i := by
@@ -85,7 +56,7 @@ theorem le_normalizer_of_perm3 {L : Subgroup G} (hLW : L ≤ Subgroup.normalizer
   let φ : ↥L →* Equiv.Perm (Fin 3) := (psi3 hinj hperm).comp (Subgroup.inclusion hLW)
   have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hL
   have hperf : ⁅φ.range, φ.range⁆ = φ.range := Subgroup.isPerfect_iff.mp (Group.IsPerfect.range φ)
-  have hbot := perm3_perfect_eq_bot hperf
+  have hbot := eq_bot_of_perfect_perm_three hperf
   intro l hl
   have h1 : φ ⟨l, hl⟩ = 1 := by
     have : φ ⟨l, hl⟩ ∈ φ.range := ⟨_, rfl⟩

@@ -30,6 +30,14 @@ import CFSG.FeitThompson.Representations.CentralActionCasesComplementOrderBound
 public import CFSG.FeitThompson.Representations.NormalKernelLayerWeightedDegreeSum
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -112,13 +120,6 @@ theorem ker_lineAut (hinv : ∀ u ∈ U, Subgroup.map (conjQuotientAut H H0 u) E
     simpa using this
   · simpa using h.2 (x : ↥H ⧸ H0.subgroupOf H) x.2
 
-theorem commutator_le_ker_of_isMulCommutative {G M : Type*} [Group G] [Group M]
-    [IsMulCommutative M] (f : G →* M) : commutator G ≤ f.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, commutatorElement_def]
-  simp [IsMulCommutative.is_comm.comm (f a) (f b)]
-
 theorem commutator_le_lineFixer {p : ℕ} (hp : p.Prime) (hcard : Nat.card Ei = p)
     (hinv : ∀ u ∈ U, Subgroup.map (conjQuotientAut H H0 u) Ei = Ei) :
     ⁅U, U⁆ ≤ lineFixer H H0 U Ei := by
@@ -128,7 +129,7 @@ theorem commutator_le_lineFixer {p : ℕ} (hp : p.Prime) (hcard : Nat.card Ei = 
   have _habel : IsMulCommutative (MulAut ↥Ei) :=
     ⟨⟨fun _ _ => (IsCyclic.mulAutMulEquiv ↥Ei).injective (by rw [map_mul, map_mul, mul_comm])⟩⟩
   have hker : commutator ↥U ≤ (lineFixer H H0 U Ei).subgroupOf U :=
-    ker_lineAut hinv ▸ commutator_le_ker_of_isMulCommutative (lineAut H H0 U Ei hinv)
+    ker_lineAut hinv ▸ commutator_le_kernel (lineAut H H0 U Ei hinv)
   rw [← Subgroup.map_subtype_commutator U]
   rintro x ⟨y, hy, rfl⟩
   exact Subgroup.mem_subgroupOf.1 (hker hy)
@@ -182,50 +183,12 @@ section Conjugation
 
 open Pointwise ScalarComplementPermutationNorm
 
-theorem lineFixer_eq_inf_autFixer (H H0 U : Subgroup L) [H.Normal] [H0.Normal]
-    (Ei : Subgroup (↥H ⧸ H0.subgroupOf H)) :
-    lineFixer H H0 U Ei
-      = U ⊓ autFixer (conjQuotientAut H H0) (Ei : Set (↥H ⧸ H0.subgroupOf H)) := by
-  ext x; rw [mem_lineFixer, Subgroup.mem_inf, mem_autFixer]; rfl
-
-theorem conj_smul_autFixer {V : Type*} [Group V] (ρ : L →* MulAut V) (S : Set V) (g : L) :
-    MulAut.conj g • autFixer ρ S = autFixer ρ (ρ g '' S) := by
-  have key : ∀ (x : L) (v : V), ρ (g⁻¹ * x * g) v = v ↔ ρ x (ρ g v) = ρ g v := fun x v => by
-    rw [map_mul, map_mul, map_inv]
-    change (ρ g).symm ((ρ x) ((ρ g) v)) = v ↔ _
-    rw [MulEquiv.symm_apply_eq]
-  ext x
-  rw [mem_conj_smul_iff, mem_autFixer, mem_autFixer]
-  exact ⟨fun h w hw => by obtain ⟨v, hv, rfl⟩ := hw; exact (key x v).1 (h v hv),
-    fun h v hv => (key x v).2 (h (ρ g v) ⟨v, hv, rfl⟩)⟩
-
-theorem conj_smul_lineFixer {Ej : Subgroup (↥H ⧸ H0.subgroupOf H)} {g : L}
-    (hU : MulAut.conj g • U = U) (hE : Subgroup.map (conjQuotientAut H H0 g) Ei = Ej) :
-    MulAut.conj g • lineFixer H H0 U Ei = lineFixer H H0 U Ej := by
-  rw [lineFixer_eq_inf_autFixer, lineFixer_eq_inf_autFixer, Subgroup.smul_inf, hU,
-    conj_smul_autFixer]
-  congr 2
-  rw [← hE, Subgroup.coe_map]
-  rfl
-
 theorem relIndex_lineFixer_eq_of_conj {Ej : Subgroup (↥H ⧸ H0.subgroupOf H)} {g : L}
     (hU : MulAut.conj g • U = U) (hE : Subgroup.map (conjQuotientAut H H0 g) Ei = Ej) :
     (lineFixer H H0 U Ei).relIndex U = (lineFixer H H0 U Ej).relIndex U := by
   have h := Subgroup.relIndex_pointwise_smul (MulAut.conj g) (lineFixer H H0 U Ei) U
   rw [conj_smul_lineFixer hU hE, hU] at h
   exact h.symm
-
-theorem map_coe_mulAut_mul {Q : Type*} [Group Q] (σ τ : MulAut Q) (S : Subgroup Q) :
-    Subgroup.map ((σ * τ : MulAut Q) : Q →* Q) S
-      = Subgroup.map ((σ : Q →* Q)) (Subgroup.map ((τ : Q →* Q)) S) := by
-  rw [Subgroup.map_map]
-  exact congrFun (congrArg Subgroup.map (MonoidHom.ext fun _ => rfl)) S
-
-theorem map_coe_mulAut_one {Q : Type*} [Group Q] (S : Subgroup Q) :
-    Subgroup.map ((1 : MulAut Q) : Q →* Q) S = S := by
-  ext x
-  simp only [Subgroup.mem_map]
-  exact ⟨fun ⟨y, hy, h⟩ => h ▸ hy, fun h => ⟨x, h, rfl⟩⟩
 
 theorem map_conjQuotientAut_pow_Eline {q : ℕ}
     {Eline : ZMod q → Subgroup (↥H ⧸ H0.subgroupOf H)} {b : L}
@@ -235,7 +198,7 @@ theorem map_conjQuotientAut_pow_Eline {q : ℕ}
   induction n with
   | zero => rw [pow_zero, map_one, map_coe_mulAut_one]; simp
   | succ k ih =>
-    rw [pow_succ', map_mul, map_coe_mulAut_mul, ih, hb]
+    rw [pow_succ', map_mul, CFSG.map_coe_mulAut_mul, ih, hb]
     push_cast
     ring_nf
 
@@ -526,11 +489,6 @@ section ResConstituentsLinear
 variable {H H0 K : Subgroup L} [H.Normal] [H0.Normal]
 
 omit [H.Normal] in
-theorem coe_coe_subgroupOfEquivOfLe_symm (hHK : H ≤ K) (h : ↥H) :
-    ((((Subgroup.subgroupOfEquivOfLe hHK).symm h : ↥(H.subgroupOf K)) : ↥K) : L) = (h : L) := by
-  simp [Subgroup.subgroupOfEquivOfLe]
-
-omit [H.Normal] in
 theorem exists_monoidHom_units_of_mem_resConstituents [Finite L] (hHK : H ≤ K)
     [Fintype ↥(H.subgroupOf K)] (habel : IsMulCommutative (↥H ⧸ H0.subgroupOf H))
     {θ : ↥K → ℂ} (hθ : θ ∈ Irr ↥K)
@@ -548,7 +506,7 @@ theorem exists_monoidHom_units_of_mem_resConstituents [Finite L] (hHK : H ≤ K)
     have hxH0 : (x : L) ∈ H0 := Subgroup.mem_subgroupOf.1 (SetLike.mem_coe.1 hx)
     have hmem : e x ∈ (H0.subgroupOf K).subgroupOf (H.subgroupOf K) := by
       refine Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.2 ?_)
-      rw [he, coe_coe_subgroupOfEquivOfLe_symm]
+      rw [he, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe]
       exact hxH0
     have h1 := mem_charValueKernel.1 (hkerlam (SetLike.mem_coe.2 hmem))
     refine mem_charValueKernel.2 ?_
@@ -778,7 +736,7 @@ theorem scalarEqualityFamily_subset_virtualChars [Fintype L] :
   obtain ⟨W, hW⟩ := NormalInducedFamily.exists_fdRep_character_eq_of_mem_indFam K
     (scalarEqualityFamily_subset_indFam Eline hf)
   exact SetLike.mem_coe.2 (mem_virtualChars_of_mem_span_Irr
-    (hW ▸ FDRep.character_mem_span_Irr W))
+    (hW ▸ InducedCharacterConstruction.fdRepCharacter_mem_span_Irr W))
 
 theorem span_scalarEqualityFamily_le [Fintype L] [K.Normal] :
     Submodule.span ℤ (scalarEqualityFamily K H H0 U Eline) ≤ virtualCharsOnOne A :=
@@ -796,16 +754,10 @@ omit hc in
 theorem relIndex_dvd_card [Finite L] (X Y : Subgroup L) : X.relIndex Y ∣ Nat.card Y :=
   Dvd.intro_left (Nat.card ↥(X.subgroupOf Y)) (Subgroup.card_mul_index (X.subgroupOf Y))
 
-omit hc in
-theorem relIndex_ne_zero [Finite L] (X Y : Subgroup L) : X.relIndex Y ≠ 0 := fun h0 => by
-  have h := relIndex_dvd_card X Y
-  rw [h0, zero_dvd_iff] at h
-  exact absurd h Nat.card_pos.ne'
-
 theorem one_lt_relIndex_lineFixer [Finite L] :
     1 < (lineFixer H H0 U (Eline 0)).relIndex U := by
   have hle : lineFixer H H0 U (Eline 0) ≤ U := lineFixer_le H H0 U (Eline 0)
-  have hnz := relIndex_ne_zero (lineFixer H H0 U (Eline 0)) U
+  have hnz := relIndex_ne_zero_of_finite' (lineFixer H H0 U (Eline 0)) U
   have hn1 : (lineFixer H H0 U (Eline 0)).relIndex U ≠ 1 := fun h =>
     hc.lineFixer_ne 0 (le_antisymm hle (Subgroup.relIndex_eq_one.1 h))
   omega
@@ -824,7 +776,7 @@ theorem relIndex_lineFixer_dvd_relIndex_lineFixerInf :
 omit hc in
 theorem pos_relIndex_lineFixerInf [Finite L] :
     0 < (lineFixerInf H H0 U Eline).relIndex U :=
-  Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+  Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
 
 omit hc in
 theorem relIndex_lineFixerInf_le_relIndex_commutator [Finite L]
@@ -832,7 +784,7 @@ theorem relIndex_lineFixerInf_le_relIndex_commutator [Finite L]
     (lineFixerInf H H0 U Eline).relIndex U ≤ (⁅U, U⁆ : Subgroup L).relIndex U := by
   have h := Subgroup.relIndex_mul_relIndex _ _ _ hcomm (lineFixerInf_le H H0 U Eline 0)
   have hcpos : 0 < (⁅U, U⁆ : Subgroup L).relIndex (lineFixerInf H H0 U Eline) :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   calc (lineFixerInf H H0 U Eline).relIndex U
       ≤ (⁅U, U⁆ : Subgroup L).relIndex (lineFixerInf H H0 U Eline)
           * (lineFixerInf H H0 U Eline).relIndex U := Nat.le_mul_of_pos_left _ hcpos
@@ -1089,7 +1041,7 @@ theorem coe_axisSystem_autB_apply [Finite L] [Fact p.Prime] [NeZero q]
     ScalarLineModel.coe_autBOfNormalizer_apply]
 
 theorem natCard_K [Finite L] : Nat.card K = Nat.card H * Nat.card U := by
-  have h1 := natCard_mul_mul_natCard_inf H U
+  have h1 := card_setMul_mul_card_inf H U
   rw [hc.disjoint_H_U.eq_bot, Subgroup.card_bot, mul_one] at h1
   rw [← h1, ← hc.sup_H_U, ← Subgroup.normal_mul]
   rfl
@@ -1391,12 +1343,6 @@ theorem exists_axisSubfamily [Fintype L] [K.Normal] {S : Finset (L → ℂ)}
   · rw [Finset.card_image_of_injOn (fun θ hθ ψ hψ h => hTinj θ hθ ψ hψ h)]
     exact hTcard
 
-omit hc in
-theorem inf_subgroupOf_eq (X Y Z : Subgroup L) :
-    (X ⊓ Y).subgroupOf Z = X.subgroupOf Z ⊓ Y.subgroupOf Z := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 theorem exists_axisIrrFinset_covering [Fintype L]
     (hinf : ∀ i j : ZMod q, i ≠ j → (lineFixer H H0 U (Eline 0)).relIndex U
       < (lineFixer H H0 U (Eline i) ⊓ lineFixer H H0 U (Eline j)).relIndex U) :
@@ -1431,7 +1377,7 @@ theorem exists_axisIrrFinset_covering [Fintype L]
   have hinf' : ∀ i j : Fin q, i ≠ j → Sys.a
       < (Sys.scalar.lineCentralizer i ⊓ Sys.scalar.lineCentralizer j).index := by
     intro i j hij
-    rw [hlc, hlc, ha, ← inf_subgroupOf_eq]
+    rw [hlc, hlc, ha, ← CFSG.inf_subgroupOf]
     exact hinf _ _ fun h => hij ((ZMod.finEquiv q).injective h)
   have hH0K : H0 ≤ K := hc.H0_le_H.trans hc.H_le_K
   obtain ⟨T0, hT0mem, hT0inj, hT0cov, hT0card⟩ := Sys.exists_axisIrr_transversal_covering
@@ -1656,9 +1602,9 @@ theorem exists_degree_dvd_relIndex_lineFixer [Finite L] {θ : ↥K → ℂ} (hθ
         have h1 := MulAut.conjNormal_apply (H := N) (z⁻¹) (e (MulAut.conjNormal (z : L) h))
         have h2 : (((e (MulAut.conjNormal (z : L) h) : ↥N) : ↥K) : L)
             = (z : L) * (h : L) * (z : L)⁻¹ := by
-          rw [he, coe_coe_subgroupOfEquivOfLe_symm, MulAut.conjNormal_apply]
+          rw [he, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe, MulAut.conjNormal_apply]
         have h3 : (((e h : ↥N) : ↥K) : L) = (h : L) := by
-          rw [he, coe_coe_subgroupOfEquivOfLe_symm]
+          rw [he, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe]
         rw [show (((MulAut.conjNormal (z⁻¹ : ↥K) (e (MulAut.conjNormal (z : L) h)) : ↥N) : ↥K))
             = (z⁻¹ : ↥K) * ((e (MulAut.conjNormal (z : L) h) : ↥N) : ↥K) * (z⁻¹ : ↥K)⁻¹ from h1]
         push_cast
@@ -1774,7 +1720,7 @@ theorem lineFixerInf_eq_commutator [Finite L] (hcomm : ⁅U, U⁆ ≤ lineFixerI
   have h := Subgroup.relIndex_mul_relIndex _ _ _ hcomm (lineFixerInf_le H H0 U Eline 0)
   rw [hvu] at h
   have hupos : 0 < (lineFixerInf H H0 U Eline).relIndex U :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have h1 : (⁅U, U⁆ : Subgroup L).relIndex (lineFixerInf H H0 U Eline) = 1 := by
     nlinarith [h, hupos]
   exact le_antisymm (Subgroup.relIndex_eq_one.1 h1) hcomm
@@ -1805,7 +1751,7 @@ theorem axisLayer [Fintype L] [K.Normal] {S : Finset (L → ℂ)}
     refine ⟨Q, hQS, hQIrr, hQdeg, Q.card, ?_, hcount, le_rfl⟩
     have hppos : 0 < p - 1 := by have := hc.three_le_p; omega
     have hvpos : 0 < (⁅U, U⁆ : Subgroup L).relIndex U :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     rcases Nat.eq_zero_or_pos Q.card with h0 | h0
     · rw [h0, zero_mul] at hcount
       exact absurd hcount.symm (Nat.mul_ne_zero hppos.ne' hvpos.ne')
@@ -1825,7 +1771,7 @@ theorem relIndex_inf_le_sq [Finite L] {A' B' : Subgroup L} (hAU : A' ≤ U) (hBU
   have hcC : Nat.card C * C.relIndex U = Nat.card U :=
     ScalarComplementPermutationNorm.card_mul_relIndex hCU
   have hprod : Nat.card ((A' : Set L) * (B' : Set L)) * Nat.card C = Nat.card A' * Nat.card B' :=
-    natCard_mul_mul_natCard_inf A' B'
+    card_setMul_mul_card_inf A' B'
   have hsub : ((A' : Set L) * (B' : Set L)) ⊆ (U : Set L) := by
     rintro z ⟨x, hx, y, hy, rfl⟩
     exact U.mul_mem (hAU hx) (hBU hy)
@@ -1907,7 +1853,7 @@ theorem inf_lineFixer_eq_of_relIndex_eq [Finite L] {i j : ZMod q} (hij : i ≠ j
   ·
     exfalso
     have hpos : 0 < (lineFixer H H0 U (Eline 0)).relIndex U :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have h1 : (lineFixer H H0 U (Eline i) ⊓ lineFixer H H0 U (Eline j)).relIndex
         (lineFixer H H0 U (Eline i)) = 1 := by
       have hm := Subgroup.relIndex_mul_relIndex _ _ _ (inf_le_left (b := lineFixer H H0 U (Eline j)))
@@ -1934,7 +1880,7 @@ theorem inf_lineFixer_eq_of_relIndex_eq [Finite L] {i j : ZMod q} (hij : i ≠ j
       (inf_le_left.trans (lineFixer_le H H0 U (Eline i)))
     rw [hlg] at hm
     have hupos : 0 < (lineFixerInf H H0 U Eline).relIndex U :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have h1 : (lineFixerInf H H0 U Eline).relIndex
         (lineFixer H H0 U (Eline i) ⊓ lineFixer H H0 U (Eline j)) = 1 := by
       nlinarith [hm, hupos]
@@ -2261,9 +2207,9 @@ theorem mem_lineFixer_of_mem_inertiaGroup {lam : ↥(H.subgroupOf K) → ℂ}
       have h1 := MulAut.conjNormal_apply (H := N) (z⁻¹) (e (MulAut.conjNormal (z : L) h))
       have h2 : (((e (MulAut.conjNormal (z : L) h) : ↥N) : ↥K) : L)
           = (z : L) * (h : L) * (z : L)⁻¹ := by
-        rw [he, coe_coe_subgroupOfEquivOfLe_symm, MulAut.conjNormal_apply]
+        rw [he, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe, MulAut.conjNormal_apply]
       have h3 : (((e h : ↥N) : ↥K) : L) = (h : L) := by
-        rw [he, coe_coe_subgroupOfEquivOfLe_symm]
+        rw [he, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe]
       rw [show (((MulAut.conjNormal (z⁻¹ : ↥K) (e (MulAut.conjNormal (z : L) h)) : ↥N) : ↥K))
           = (z⁻¹ : ↥K) * ((e (MulAut.conjNormal (z : L) h) : ↥N) : ↥K) * (z⁻¹ : ↥K)⁻¹ from h1]
       push_cast
@@ -2329,8 +2275,8 @@ theorem apply_one_of_indClassFun_notMem_Irr [Fintype L] [K.Normal] {θ : ↥K �
     obtain ⟨h, rfl⟩ := e0.surjective x
     rw [heb_apply]
     apply Subtype.ext
-    rw [MulAut.conjNormal_apply, he0, coe_coe_subgroupOfEquivOfLe_symm,
-      coe_coe_subgroupOfEquivOfLe_symm, MulAut.conjNormal_apply]
+    rw [MulAut.conjNormal_apply, he0, Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe,
+      Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe, MulAut.conjNormal_apply]
   have hqK : ¬ q ∣ Nat.card ↥K := (Nat.Prime.coprime_iff_not_dvd hc.q_prime).1 hc.coprime_q_K
   obtain ⟨lam, hlamT, hlamfix⟩ := exists_comp_eq_mem_resConstituents hc.q_prime hqK eb hebq
     hθIrr (fun x => by rw [hcoe, hbinv])
@@ -2566,7 +2512,7 @@ theorem exists_scalarInvariantSystem [Finite L] [K.Normal] [Fact p.Prime] [Fact 
     have h2 := Subgroup.relIndex_mul_index hker_ge
     rw [hidx, ← Subgroup.relIndex, (hc.relIndex_sup_lineFixerInf).2] at h2
     have hpos : 0 < p ^ q * C.relIndex U :=
-      Nat.mul_pos (pow_pos hc.p_prime.pos _) (Nat.pos_of_ne_zero (relIndex_ne_zero _ _))
+      Nat.mul_pos (pow_pos hc.p_prime.pos _) (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
     have h3 : ((H0 ⊔ C).subgroupOf K).relIndex F.ker = 1 := by
       nlinarith
     exact le_antisymm (Subgroup.relIndex_eq_one.1 h3) hker_ge

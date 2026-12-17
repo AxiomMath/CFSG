@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreInner
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TFinal
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Aux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,33 +55,13 @@ theorem exists_sq_eq_comm_of_trivial {K R : Subgroup F} {z t : F} (hK : IsClassi
   calc t * a = (t * a * t⁻¹ * a⁻¹) * a * t := by group
     _ = a * t := by rw [h3]; group
 
-omit [Finite F] in
-theorem mul_self_eq_of_orderOf_four {J : Subgroup F} {t v : F} (hJt : IsUniqueInvolution J t)
-    (hvJ : v ∈ J) (hv4 : orderOf v = 4) : v * v = t := by
-  have hv22 : (v * v) * (v * v) = 1 := by
-    have : v ^ 4 = 1 := by rw [← hv4]; exact pow_orderOf_eq_one v
-    simpa [pow_succ, mul_assoc] using this
-  rcases hJt.unique (v * v) (J.mul_mem hvJ hvJ) hv22 with h | h
-  · exfalso
-    have : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    rw [hv4] at this
-    omega
-  · exact h
-
-omit [Finite F] in
-theorem isPGroup_zpowers_of_orderOf_four {v : F} (hv4 : orderOf v = 4) :
-    IsPGroup 2 (Subgroup.zpowers v) := by
-  refine IsPGroup.of_card (n := 2) ?_
-  rw [Nat.card_zpowers, hv4]
-  norm_num
-
 theorem nontrivAction {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) {J : Subgroup F}
     {t : F} (hJ : IsClassical2A7 ⊤ J t) (hne : t ≠ z) {v : F} (hvJ : v ∈ J)
     (hv4 : orderOf v = 4) (hvz : v * z = z * v) (hvK : v * v ∈ Subgroup.normalizer (K : Set F))
     (hv : v ∉ Subgroup.normalizer (K : Set F)) : ¬ ∀ k ∈ K, ⁅v * v, k⁆ ∈ oddCoreOf K := by
   intro hT0
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four hv4
-  have hvv : v * v = t := mul_self_eq_of_orderOf_four (isUniqueInvolution hJ) hvJ hv4
+  have hvv : v * v = t := Uniform.U4.mul_self_eq_of_orderOf_four (isUniqueInvolution hJ) hvJ hv4
   obtain ⟨R, hR2, hvR, -, hRK, -, hRcomm, hRinv⟩ :=
     exists_twin_sylow hK hv2 hvz (conjSub_inv_ne hv) hvK
   have htR : t ∈ R := hvv ▸ R.mul_mem hvR hvR

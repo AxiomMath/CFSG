@@ -30,11 +30,6 @@ theorem c0 : Nat.beq (Co3OZ.C 0) 1 = true := by quickRfl
 
 theorem cN : Nat.beq (Co3OZ.C 17152) 170775 = true := by quickRfl
 
-theorem extract_get {S : Array (Array Nat)} {k j : Nat} (hj : j < k) (hk : k ≤ S.size) :
-    (S.extract 0 k)[j]! = S[j]! := by
-  rw [getElem!_pos (S.extract 0 k) j (by simp; omega), getElem!_pos S j (by omega)]
-  simp
-
 end CertificateChecks.KernelSporSch.Co3OrbZ
 
 end

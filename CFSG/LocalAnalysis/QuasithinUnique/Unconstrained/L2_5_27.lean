@@ -118,7 +118,7 @@ theorem lemma2527 : Lemma2527 := by
   have hconj : ∀ a ∈ N.SC, N.x⁻¹ * a * N.x ∈ N.S := by
     intro a ha
     have : N.x⁻¹ * a * N.x ∈ CFSG.conjugate N.SC N.x := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : N.x * (N.x⁻¹ * a * N.x) * N.x⁻¹ = a := by group
       rw [e]; exact ha
     exact h.concl255.2.1 this
@@ -138,7 +138,7 @@ theorem lemma2527 : Lemma2527 := by
     have h1 := D.inv_mul_mem_SC hK0 hx1 hx2 hab
     have hmem2 : (N.x⁻¹ * (a : G) * N.x)⁻¹ * (N.x⁻¹ * (b : G) * N.x) ∈
         CFSG.conjugate N.SC N.x := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : N.x * ((N.x⁻¹ * (a : G) * N.x)⁻¹ * (N.x⁻¹ * (b : G) * N.x)) * N.x⁻¹ =
           (a : G)⁻¹ * b := by group
       rw [e]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoMatrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -145,9 +146,6 @@ theorem mem_detFixed {A : GL (Fin r) K} :
       h.bar (A : Matrix (Fin r) (Fin r) K).det = (A : Matrix (Fin r) (Fin r) K).det :=
   Iff.rfl
 
-theorem det_ne_zero_of_GL (A : GL (Fin r) K) : (A : Matrix (Fin r) (Fin r) K).det ≠ 0 :=
-  (isUnits_det_units A).ne_zero
-
 theorem lMat_gram (A : GL (Fin r) K) :
     ((evenMat h (A : Matrix (Fin r) (Fin r) K) 0).map h.bar)ᵀ * hypGram r 0 K *
       evenMat h (A : Matrix (Fin r) (Fin r) K) 0 = hypGram r 0 K :=
@@ -155,7 +153,7 @@ theorem lMat_gram (A : GL (Fin r) K) :
 
 theorem det_lMat {A : GL (Fin r) K} (hA : A ∈ detFixed h r) :
     (evenMat h (A : Matrix (Fin r) (Fin r) K) 0).det = 1 := by
-  rw [det_evenMat (isUnits_det_units A), mem_detFixed.mp hA, div_self (det_ne_zero_of_GL A)]
+  rw [det_evenMat (isUnits_det_units A), mem_detFixed.mp hA, div_self (det_ne_zero_of_gl A)]
 
 theorem evenMat_mul_evenMat_zero (A B : GL (Fin r) K) :
     evenMat h (A : Matrix (Fin r) (Fin r) K) 0 * evenMat h (B : Matrix (Fin r) (Fin r) K) 0 =
@@ -349,3 +347,29 @@ theorem swapElt_mul_lHom {i j : Fin r} (hij : i ≠ j) {A : SpecialLinearGroup (
 end Swap
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCover
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo
+open CFSG.ClassicalGroups.UnitaryFlag
+open scoped commutatorElement
+variable {r : ℕ} {ε : ℕ}
+
+public theorem weylPerm_swapSet_inr_inr (T : Finset (Fin r)) (i : Fin r) :
+    weylPerm (ε := ε) (swapSet T) (.inr (.inr i)) = if i ∈ T then .inl i else .inr (.inr i) := by
+  rw [weylPerm_inr_inr, swapSet_inr]
+  split_ifs <;> rfl
+
+end CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo
+
+namespace CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo
+open CFSG.ClassicalGroups.UnitaryFlag
+open scoped commutatorElement
+variable {r : ℕ} {ε : ℕ}
+
+public theorem weylPerm_swapSet_inl (T : Finset (Fin r)) (i : Fin r) :
+    weylPerm (ε := ε) (swapSet T) (.inl i) = if i ∈ T then .inr (.inr i) else .inl i := by
+  rw [weylPerm_inl, swapSet_inl]
+  split_ifs <;> rfl
+
+end CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwo

@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Reduction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.OddStandard.Solomon75
 
 open Subgroup CFSG CFSG.GH74.GLS
-
-private theorem exists_not_comm_alt {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : alternatingGroup (Fin n), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨2, by omega⟩, ?_⟩,
-    ⟨Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨3, by omega⟩, ?_⟩, ?_⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · intro h
-    have h2 := congrArg (fun p : alternatingGroup (Fin n) =>
-      (p : Equiv.Perm (Fin n)) ⟨2, by omega⟩) h
-    simp [Equiv.swap_apply_def] at h2
 
 theorem isAhatIntr_of_solomon2An_hypotheses {G : Type} [Group G] {z : G} {L : Subgroup G}
     {n : ℕ} (hn : 8 ≤ n) (hLC : L ≤ centralizer ({z} : Set G))
@@ -31,7 +21,7 @@ theorem isAhatIntr_of_solomon2An_hypotheses {G : Type} [Group G] {z : G} {L : Su
   have hsimple : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by simp; omega)
   refine ⟨hLC, hzL, hLpc, n, hn, ⟨hperf, e.isSimpleGroup, ?_⟩, hcard, ⟨e⟩⟩
-  obtain ⟨a, b, hab⟩ := exists_not_comm_alt (by omega : 4 ≤ n)
+  obtain ⟨a, b, hab⟩ := alternatingGroup_nonabelian (by omega : 4 ≤ n)
   refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
   have := congrArg e h
   simpa only [map_mul, MulEquiv.apply_symm_apply] using this

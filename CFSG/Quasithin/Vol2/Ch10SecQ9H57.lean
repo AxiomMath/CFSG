@@ -65,22 +65,6 @@ theorem map_le_of_fix {K F : Subgroup Y} [F.Normal] (hKF : K ⊔ F = ⊤) (hKp :
   rw [← hperf, Subgroup.commutator_le]
   exact hcomm
 
-theorem inf_oddCore_eq_bot [Finite Y] {R : Subgroup Y} (hR : IsPGroup 2 ↥R) :
-    R ⊓ CFSG.oddCore Y = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
-  obtain ⟨k, hk⟩ := hR ⟨x, hx.1⟩
-  have h1 : orderOf x ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h3 : Odd (orderOf x) := (QuasithinUnique.EscapingLocal.odd_card_oddCore Y).of_dvd_nat
-    (Subgroup.orderOf_dvd_natCard _ hx.2)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · exfalso
-    rw [hj] at h3
-    exact (Nat.not_even_iff_odd.mpr h3) (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-
 theorem fix_of_inf_eq_bot {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (e : Y ⧸ CFSG.oddCore Y ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) {R : Subgroup Y}
     (hRF : R ⊓ CFSG.oddCore Y = ⊥) (φ : MulAut Y) (hφR : ∀ r ∈ R, φ r ∈ R) {w : Y}
@@ -106,42 +90,5 @@ theorem fix_of_inf_eq_bot {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   have h := hRF' _ (R.mul_mem (R.inv_mem hwR) (hφR w hwR)) hmem
   rw [inv_mul_eq_one] at h
   exact h.symm
-
-theorem mem_of_odd_of_mem_sup [Finite Y] {K Q : Subgroup Y} (hQ : IsPGroup 2 ↥Q)
-    (hQK : Q ≤ Subgroup.normalizer (K : Set Y)) {x : Y} (hx : x ∈ K ⊔ Q)
-    (hxo : Odd (orderOf x)) : x ∈ K := by
-  have hx' : x ∈ ((K ⊔ Q : Subgroup Y) : Set Y) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left K Q hQK] at hx'
-  obtain ⟨k, hk, q, hq, rfl⟩ := hx'
-  have hpow : ∀ n : ℕ, ∃ k' ∈ K, (k * q) ^ n = k' * q ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, K.one_mem, by rw [pow_zero, pow_zero, mul_one]⟩
-    | succ n ih =>
-      obtain ⟨k', hk', he⟩ := ih
-      refine ⟨k' * (q ^ n * k * (q ^ n)⁻¹), K.mul_mem hk' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (hQK (Q.pow_mem hq n)) k).mp hk
-      · rw [pow_succ, he, pow_succ]
-        group
-  obtain ⟨k', hk', he⟩ := hpow (orderOf (k * q))
-  rw [pow_orderOf_eq_one] at he
-  have hqK : q ^ orderOf (k * q) ∈ K := by
-    rw [eq_inv_of_mul_eq_one_right he.symm]
-    exact K.inv_mem hk'
-  obtain ⟨a, ha⟩ := hQ ⟨q, hq⟩
-  have hqa : orderOf q ∣ 2 ^ a :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val ha)
-  have hcop : (orderOf (k * q)).Coprime (orderOf q) :=
-    (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hxo)).coprime_dvd_right hqa
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  have hq' : q ∈ K := hm ▸ K.pow_mem hqK m
-  exact K.mul_mem hk hq'
-
-theorem le_of_le_sup [Finite Y] {K Q X : Subgroup Y} (hQ : IsPGroup 2 ↥Q)
-    (hQK : Q ≤ Subgroup.normalizer (K : Set Y)) (hX : X ≤ K ⊔ Q) (hXp : ⁅X, X⁆ = X) : X ≤ K := by
-  rw [eq_oTwoUpper_of_perfect hXp]
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hxX, hxo⟩
-  exact mem_of_odd_of_mem_sup hQ hQK (hX hxX) hxo
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.SL2Inv

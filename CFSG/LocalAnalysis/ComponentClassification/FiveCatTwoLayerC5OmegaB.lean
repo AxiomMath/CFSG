@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatTwoLayerC5Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,18 +19,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 theorem AFive.of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L') (h : AFive L) :
     AFive L' :=
   ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm.trans h.some⟩
-
-theorem mem_center_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {a : A} :
-    e a ∈ center B ↔ a ∈ center A := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h b
-    obtain ⟨g, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, h g]
 
 theorem CInv.of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L') (h : CInv L) :
     CInv L' := by

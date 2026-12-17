@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.NQTermComponentPair
 public import CFSG.Quasithin.H13.NQBlockRadicalSylow
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.CoreFree
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -144,12 +146,12 @@ theorem prime_radical_normalizers_localize_to_actual_Ccomponents {p : ℕ} (hp :
     with hΔ
   have hΔcomp : ∀ M ∈ Δ, CFSG.IsComponent M := by
     rintro _ ⟨g, rfl⟩
-    have h1 := NQTerm.isComponent_conjugate hLbc g⁻¹
+    have h1 := ComponentClassification.UnbalancedLayer.isComponent_conjugate hLbc g⁻¹
     rwa [CFSG.conjugate, inv_inv] at h1
   have hΔK : ∀ k ∈ normalizer (Sb : Set (G ⧸ N)), ∀ M ∈ Δ,
       M.map (MulAut.conj k).toMonoidHom ∈ Δ := by
     rintro k - _ ⟨g, rfl⟩
-    exact ⟨k * g, (NQTerm.map_conj_mul Lb k g).symm⟩
+    exact ⟨k * g, (map_conj_mul_eq Lb k g).symm⟩
   have hΔc : ∀ M₁ ∈ Δ, ∀ M₂ ∈ Δ, M₁ ≠ M₂ → ⁅M₁, M₂⁆ = ⊥ := fun M₁ h₁ M₂ h₂ hne =>
     (CFSG.LocalCores.distinct_components_commute (hΔcomp M₁ h₁) (hΔcomp M₂ h₂)).resolve_left hne
   have hLΔ : Lb ∈ Δ := ⟨1, by rw [map_one]; exact (Subgroup.map_id Lb).symm⟩

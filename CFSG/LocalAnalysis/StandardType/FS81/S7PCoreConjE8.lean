@@ -128,7 +128,7 @@ private theorem exists_conj_pinnedElt_e7Incl_pinnedElt :
       ⟨hμroot, hμpos⟩
   have hq : EPilot.pinnedElt .E8 (w⁻¹ • E8Pilot.e7Embed δ) (zmodTwoEquivGalois c) ∈ Qθ := by
     rw [EPilot.highRadical, Subgroup.mem_subgroupOf, CFSG.LieType.Chevalley.parabolicRadical]
-    exact CFSG.LieType.Chevalley.rootSubgroup_le_rootSpan hμmem
+    exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hμmem
       (Subgroup.subset_closure ⟨zmodTwoEquivGalois c, rfl⟩)
   have hconjval : m * EPilot.pinnedElt .E8 (w⁻¹ • E8Pilot.e7Embed δ) (zmodTwoEquivGalois c) *
         m⁻¹ = EPilot.pinnedElt .E8 (E8Pilot.e7Embed δ) (zmodTwoEquivGalois c) := by

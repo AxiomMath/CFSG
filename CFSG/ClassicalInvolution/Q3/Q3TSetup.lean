@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.M11OddCore
 public import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
 public import CFSG.ClassicalInvolution.Q3.ExactDelta
 public import CFSG.ClassicalInvolution.Q3.StrongBalance
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -65,18 +66,6 @@ section Alpha
 
 variable {G : Type} [Group G]
 
-theorem oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot3
-    {F : Subgroup G} {x : G} (hxF : x ∈ F) (hx1 : x ≠ 1) (h : alphaCore F = ⊥) :
-    oddCoreIn (Subgroup.centralizer ({x} : Set G)) ≤ Subgroup.centralizer (F : Set G) := by
-  intro u hu
-  have huF : u ∈ uCore F := involutionOddCore_le_uCore hxF hx1 hu
-  rw [Subgroup.mem_centralizer_iff]
-  intro f hf
-  have h1 : ⁅u, f⁆ ∈ alphaCore F :=
-    commutator_le_alphaCore (Subgroup.commutator_mem_commutator huF hf)
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
-
 theorem le_centralizer_involutionOddCore_of_alpha [Finite G] {Ω : Set (Subgroup G)}
     (hΩ : ConjInvariant Ω) (hO : LocalOddCentralizer3 Ω) {F : Subgroup G} (hFab : IsElemAbelian 2 F)
     (hnc : ∀ b ∈ F, b ≠ 1 → b ∉ Subgroup.center G) (hα : alphaCore F = ⊥) {x : G} (hxF : x ∈ F)
@@ -87,7 +76,7 @@ theorem le_centralizer_involutionOddCore_of_alpha [Finite G] {Ω : Set (Subgroup
   have hΔ : deltaCore F = ⊥ :=
     le_bot_iff.mp (by simpa [hα] using (deltaCore_le_alphaCore (F := F)))
   have hrF : involutionOddCore x ≤ Subgroup.centralizer (F : Set G) :=
-    oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot3 hxF hx1 hα
+    TypeCSetup.oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot hxF hx1 hα
   intro u hu
   rw [Subgroup.mem_centralizer_iff]
   intro r hr
@@ -223,7 +212,7 @@ theorem setup3_of_alpha (hα : TypeC3Alpha) (hnab : ∃ a b : G, a * b ≠ b * a
         ⟨he.mem₁, hLΩ, he.cls₁, hw, hc, Ne.symm hwz1⟩
       exact member_centralizes_oddCore_of_edge hnab hΩ.conjInvariant hO he'
         (hα G hnab K z hz hBelow h3 h4 hΔ hB hA2 K₁ L z₁ w he') hLΩ hLz
-        (isSubnormal_le hw.subnormal)
+        (IsSubnormal.le hw.subnormal)
   obtain ⟨g, -, hg⟩ := conjClass3_involution hz he.mem₁ he.cls₁
   have h := RouteD.Gaps.localOddCentral_conj hΩ.conjInvariant g⁻¹ z₁ hP1
   rwa [hg, show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at h

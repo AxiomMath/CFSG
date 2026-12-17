@@ -275,13 +275,6 @@ theorem uw7BCls_cases (e0 j : ℕ) : uw7BCls e0 j = 1 ∨ uw7BCls e0 j = 2 ∨ u
   unfold uw7BCls
   split_ifs <;> simp
 
-theorem dec12_mem_F' {c : ℕ} (hc : c &&& 63 = 0) : dec12 c ∈ planeSub 0 := by
-  rw [mem_F_iff, fst_dec12_eq_zero_iff]
-  intro i hi
-  have h := testBit_and_63 c i
-  rw [hc, Nat.zero_testBit] at h
-  simpa [hi] using h.symm
-
 theorem wit_line {v : ℕ} (hv : v < 75735) (hin : uw7InB (uw7E0 ()) v = true)
     (hc : uw7BCls (uw7E0 ()) v = 1) :
     ∃ P : Fin 365211, (∀ x ∈ lineSet P.val, x ∈ planeSub 0) ∧
@@ -292,10 +285,10 @@ theorem wit_line {v : ℕ} (hv : v < 75735) (hin : uw7InB (uw7E0 ()) v = true)
     rw [lineSet_eq] at hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl
-    · exact dec12_mem_F' h2
-    · exact dec12_mem_F' h3
+    · exact CFSG.GF2Type.SmithTypeE.E7.dec12_mem_F h2
+    · exact CFSG.GF2Type.SmithTypeE.E7.dec12_mem_F h3
     · rw [dec12_xor]
-      exact Submodule.add_mem _ (dec12_mem_F' h2) (dec12_mem_F' h3)
+      exact Submodule.add_mem _ (CFSG.GF2Type.SmithTypeE.E7.dec12_mem_F h2) (CFSG.GF2Type.SmithTypeE.E7.dec12_mem_F h3)
   · rw [tvP_smul]
     change planeImg w (uw7E0 ()) = v
     rw [planeImg_eq_planeImgM]

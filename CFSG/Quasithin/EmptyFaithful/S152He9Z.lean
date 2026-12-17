@@ -101,7 +101,7 @@ theorem pCoreY_eq : pCoreOf 2 (yOf152 T Mc M) =
         _ = x * v := by group
 
 theorem relIndex_five : (pCoreOf 2 (yOf152 T Mc M)).relIndex (yOf152 T Mc M) = 5 := by
-  rw [c.pCoreY_eq, ← card_autOn_eq_relIndex c.hYV]
+  rw [c.pCoreY_eq, ← AutOn.card_autOn_eq_relIndex c.hYV]
   exact c.card_five
 
 theorem pCoreY_le_rc : pCoreOf 2 (yOf152 T Mc M) ≤ rcOf Mc M := c.pCoreY_le.trans c.O2M_le_rc
@@ -129,7 +129,7 @@ theorem inf_rc_le_centralizer :
     exact Subgroup.card_eq_one.mp hk
   intro x hx
   have hmem : conjAct (V154 T Mc M) ⟨x, hI hx⟩ ∈ autOn (yOf152 T Mc M ⊓ rcOf Mc M) (V154 T Mc M) :=
-    mem_autOn_iff_exists.mpr ⟨x, hI hx, hx, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨x, hI hx, hx, rfl⟩
   rw [hbot, Subgroup.mem_bot] at hmem
   exact A4.conjAct_eq_one_iff.mp hmem
 
@@ -140,8 +140,8 @@ theorem nt : ∃ r ∈ rcOf Mc M, ∃ y ∈ yOf152 T Mc M,
   have hbot : ⁅autOn (yOf152 T Mc M) (V154 T Mc M), autOn (rcOf Mc M) (V154 T Mc M)⁆ ≤ ⊥ := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    obtain ⟨y, hyN, hyY, rfl⟩ := mem_autOn_iff_exists.mp ha
-    obtain ⟨r, hrN, hrR, rfl⟩ := mem_autOn_iff_exists.mp hb
+    obtain ⟨y, hyN, hyY, rfl⟩ := FLc.mem_autOn_iff.mp ha
+    obtain ⟨r, hrN, hrR, rfl⟩ := FLc.mem_autOn_iff.mp hb
     rw [Subgroup.mem_bot]
     have hmem : y * r * y⁻¹ * r⁻¹ ∈ Subgroup.centralizer (V154 T Mc M : Set G) := by
       have h1 := Subgroup.inv_mem _ (hcon r hrR y hyY)
@@ -197,9 +197,9 @@ theorem normalizer_rc_le : (yOf152 T Mc M ⊔ rcOf Mc M) ⊓
       rw [h2, Subgroup.card_bot] at h3
       omega
   have hy1 : conjAct (V154 T Mc M) ⟨y, hyVN⟩ ∈ Cy := by
-    refine Subgroup.mem_inf.2 ⟨mem_autOn_iff_exists.mpr ⟨y, hyVN, hyY, rfl⟩, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨FLc.mem_autOn_iff.mpr ⟨y, hyVN, hyY, rfl⟩, ?_⟩
     refine Subgroup.mem_centralizer_iff.2 fun b hb => ?_
-    obtain ⟨r', hr'N, hr'R, rfl⟩ := mem_autOn_iff_exists.mp hb
+    obtain ⟨r', hr'N, hr'R, rfl⟩ := FLc.mem_autOn_iff.mp hb
     have hmem : y * r' * y⁻¹ * r'⁻¹ ∈ Subgroup.centralizer (V154 T Mc M : Set G) := by
       apply c.inf_rc_le_centralizer
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩

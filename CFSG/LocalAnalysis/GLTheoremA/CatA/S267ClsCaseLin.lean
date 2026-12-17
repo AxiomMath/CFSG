@@ -38,13 +38,6 @@ section Small
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K] {p : ℕ}
 
-theorem dvd_sub_one_of_dvd_pow_sub_one (hp : p.Prime) {m : ℕ} (hm : 1 ≤ m)
-    (h : p ∣ m ^ p - 1) : p ∣ m - 1 := by
-  have := Fact.mk hp
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hm), Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h
-  rwa [Nat.cast_sub hm, Nat.cast_one]
-
 omit [Finite K] in
 theorem dvd_card_sub_one_of_pow (hp : p.Prime) {c : Kˣ} (hc1 : c ≠ 1) (hcp : c ^ p = 1) :
     p ∣ Nat.card K - 1 := by

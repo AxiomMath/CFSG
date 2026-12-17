@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72Local
 public import CFSG.Timmesfeld.Bridge.Asc72Width
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,20 +14,6 @@ variable {G : Type} [Group G] {D : Set G}
 
 theorem self_mem_conjOrbit (M : Subgroup G) (u : G) : u ∈ conjOrbit M u :=
   ⟨1, M.one_mem, by group⟩
-
-theorem conj_mem_closure {S : Set G} {g : G} (hg : ∀ x ∈ S, g * x * g⁻¹ ∈ S) {k : G}
-    (hk : k ∈ Subgroup.closure S) : g * k * g⁻¹ ∈ Subgroup.closure S := by
-  induction hk using Subgroup.closure_induction with
-  | mem x hx => exact Subgroup.subset_closure (hg x hx)
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
 
 theorem commute_of_mem_closure {S T : Set G} (h : ∀ x ∈ S, ∀ y ∈ T, Commute x y) {a b : G}
     (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure T) : Commute a b := by
@@ -56,7 +43,7 @@ theorem mem_centralizer_of_inf_eq_bot {M : Subgroup G} [M.Normal] {u : G}
 theorem conj_mem_closure_conjOrbit_inf {M : Subgroup G} [M.Normal] {u m x : G} (hm : m ∈ M)
     (hx : x ∈ Subgroup.closure (conjOrbit M u) ⊓ M) :
     m * x * m⁻¹ ∈ Subgroup.closure (conjOrbit M u) ⊓ M := by
-  refine ⟨conj_mem_closure ?_ hx.1, ‹M.Normal›.conj_mem x hx.2 m⟩
+  refine ⟨conj_mem_closure_of_invariant ?_ hx.1, ‹M.Normal›.conj_mem x hx.2 m⟩
   rintro _ ⟨m', hm', rfl⟩
   exact ⟨m * m', M.mul_mem hm hm', by group⟩
 

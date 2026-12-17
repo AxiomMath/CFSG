@@ -79,7 +79,7 @@ theorem ggQ2_W_noEichler {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x 
     simp [htag] at hc
     obtain ⟨e, hC⟩ := hc
     exact ggQ2_noEichler_of_rho M
-      (ggWeylNoEichlerRhoOn_of_fin (ggWeylNoEichlerRho_D hr5) e hC) φ hφ
+      (ggWeylNoEichlerRhoOn_of_fin (ggBCDE_rho_D hr5) e hC) φ hφ
   ·
     obtain ⟨htag, -⟩ := htwD
     have hr5 : 5 ≤ labL.rank := by
@@ -91,7 +91,7 @@ theorem ggQ2_W_noEichler {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x 
     simp [htag] at hc
     obtain ⟨e, hC⟩ := hc
     exact ggQ2_noEichler_of_rho M
-      (ggWeylNoEichlerRhoOn_of_fin (ggWeylNoEichlerRho_D hr5) e hC) φ hφ
+      (ggWeylNoEichlerRhoOn_of_fin (ggBCDE_rho_D hr5) e hC) φ hφ
   ·
     have hcard4 : Fintype.card M.Λ = 4 := by
       have h := hcard_lie

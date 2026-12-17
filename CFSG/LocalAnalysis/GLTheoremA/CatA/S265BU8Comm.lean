@@ -22,12 +22,6 @@ private theorem eq_of_scalar_mul_eq {n : ℕ} (hn : 0 < n) {a b : Kˣ} {g : GL (
   simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_apply_eq] at e'
   exact Units.ext e'
 
-private theorem conj_scalar_mul {n : ℕ} (g t : GL (Fin n) K) (u : Kˣ) :
-    g * (GeneralLinearGroup.scalar (Fin n) u * t) * g⁻¹ =
-      GeneralLinearGroup.scalar (Fin n) u * (g * t * g⁻¹) := by
-  rw [← mul_assoc g, ← GeneralLinearGroup.scalar_commute u g]
-  group
-
 private theorem exists_comm_char {ℓ f : ℕ} {h : UnitaryFieldData ℓ f K} {n : ℕ} (hn : 3 ≤ n)
     (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) {E₀ : Subgroup (MulAut (primeFormP h (idGram K n)))}
     (hED : E₀ ≤ primeFormD h (idGram K n)) (hEc : ∀ c ∈ E₀, ∀ d ∈ E₀, c * d = d * c)
@@ -69,7 +63,7 @@ private theorem exists_comm_char {ℓ f : ℕ} {h : UnitaryFieldData ℓ f K} {n
     have h1 := hP (e * e') (L e * L e') (by rw [map_mul, hL, hL, Subgroup.coe_mul])
     rw [Subgroup.coe_mul, show (L e : GL (Fin n) K) * L e' * T * ((L e : GL (Fin n) K) * L e')⁻¹ =
         (L e : GL (Fin n) K) * ((L e' : GL (Fin n) K) * T * (L e' : GL (Fin n) K)⁻¹) *
-          (L e : GL (Fin n) K)⁻¹ by group, hκ e', conj_scalar_mul, hκ e, ← mul_assoc,
+          (L e : GL (Fin n) K)⁻¹ by group, hκ e', StandardType.TypeA.conj_scalar_mul, hκ e, ← mul_assoc,
       ← map_mul] at h1
     rw [eq_of_scalar_mul_eq (by omega) h1.symm, mul_comm]
   have h1 : κ 1 = 1 := by

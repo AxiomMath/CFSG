@@ -214,24 +214,6 @@ section Rank
 
 variable {G : Type} [Group G]
 
-theorem card_eq_two_pow_pRank [Finite G] {U : Subgroup G} (h : CFSG.IsElementaryAbelian 2 ↥U) :
-    Nat.card ↥U = 2 ^ pRank 2 ↥U := by
-  have hp : IsPGroup 2 ↥U := CFSG.IsElementaryAbelian.isPGroup 2 ↥U
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp
-  rw [hk, CFSG.pRank_eq_of_card_eq_pow one_lt_two hk]
-
-theorem isElementaryAbelian_of_forall {U : Subgroup G} (hab : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u)
-    (hsq : ∀ u ∈ U, u * u = 1) : CFSG.IsElementaryAbelian 2 ↥U :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hab hsq
-
-theorem forall_of_isElementaryAbelian {U : Subgroup G} (h : CFSG.IsElementaryAbelian 2 ↥U) :
-    (∀ u ∈ U, ∀ v ∈ U, u * v = v * u) ∧ (∀ u ∈ U, u * u = 1) := by
-  refine ⟨fun u hu v hv => ?_, fun u hu => ?_⟩
-  · have hc := mul_comm' (⟨u, hu⟩ : ↥U) ⟨v, hv⟩
-    exact congrArg Subtype.val hc
-  · have : (u : G) ^ 2 = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := U) u hu
-    rwa [sq] at this
-
 theorem mul_self_eq_one_of_isElementaryAbelian {A : Type} [Group A]
     (hA : CFSG.IsElementaryAbelian 2 A) (a : A) : a * a = 1 := by
   have h2 : a ^ 2 = 1 := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
@@ -243,7 +225,7 @@ theorem pRank_top_eq {A : Type} [Group A] [Finite A] (hA : CFSG.IsElementaryAbel
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (CFSG.IsElementaryAbelian.isPGroup 2 A)
   have h1 : pRank 2 A = k := CFSG.pRank_eq_of_card_eq_pow one_lt_two hk
   have htop : CFSG.IsElementaryAbelian 2 ↥(⊤ : Subgroup A) :=
-    isElementaryAbelian_of_forall (fun u _ v _ => mul_comm' u v)
+    GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u _ v _ => mul_comm' u v)
       (fun u _ => mul_self_eq_one_of_isElementaryAbelian hA u)
   have h2 : Nat.card ↥(⊤ : Subgroup A) = 2 ^ k := by rw [Subgroup.card_top]; exact hk
   rw [h1]
@@ -254,8 +236,8 @@ theorem le_iSup_centralizer_hyperplanes [Finite G] {B Y' : Subgroup G}
     (hY : Odd (Nat.card ↥Y')) :
     Y' ≤ ⨆ (E : Subgroup G) (_ : E ≤ B) (_ : pRank 2 ↥B - 1 ≤ pRank 2 ↥E),
       Y' ⊓ centralizer (E : Set G) := by
-  have hcard : Nat.card ↥B = 2 ^ pRank 2 ↥B := card_eq_two_pow_pRank hB
-  obtain ⟨hab, hsq⟩ := forall_of_isElementaryAbelian hB
+  have hcard : Nat.card ↥B = 2 ^ pRank 2 ↥B := GLS.C3.Layer1.Back.card_eq_two_pow_pRank hB
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hB
   have hElem : CFSG.Open.IsElemAbelian 2 B := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hab a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
     rw [sq]
@@ -270,19 +252,19 @@ theorem le_iSup_centralizer_hyperplanes [Finite G] {B Y' : Subgroup G}
   refine iSup_le fun S => iSup_le fun hS => ?_
   obtain ⟨hSB, hScard⟩ := hS
   have hSel : CFSG.IsElementaryAbelian 2 ↥S :=
-    isElementaryAbelian_of_forall (fun u hu v hv => hab u (hSB hu) v (hSB hv))
+    GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => hab u (hSB hu) v (hSB hv))
       (fun u hu => hsq u (hSB hu))
   have hrank : pRank 2 ↥S = pRank 2 ↥B - 1 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hScard
   exact le_iSup_of_le S (le_iSup_of_le hSB (le_iSup_of_le hrank.ge le_rfl))
 
 theorem pRank_comap_subtype [Finite G] {D E' : Subgroup G} (hD : CFSG.IsElementaryAbelian 2 ↥D)
     (hE : E' ≤ D) : pRank 2 ↥(E'.comap D.subtype) = pRank 2 ↥E' := by
-  obtain ⟨hab, hsq⟩ := forall_of_isElementaryAbelian hD
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have h1 : CFSG.IsElementaryAbelian 2 ↥E' :=
-    isElementaryAbelian_of_forall (fun u hu v hv => hab u (hE hu) v (hE hv))
+    GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => hab u (hE hu) v (hE hv))
       (fun u hu => hsq u (hE hu))
   have h2 : CFSG.IsElementaryAbelian 2 ↥(E'.comap D.subtype) := by
-    refine isElementaryAbelian_of_forall (G := ↥D) (fun u hu v hv => ?_) (fun u hu => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (G := ↥D) (fun u hu v hv => ?_) (fun u hu => ?_)
     · exact Subtype.ext (hab u.1 u.2 v.1 v.2)
     · exact Subtype.ext (hsq u.1 u.2)
   have hmap : (E'.comap D.subtype).map D.subtype = E' :=
@@ -291,8 +273,8 @@ theorem pRank_comap_subtype [Finite G] {D E' : Subgroup G} (hD : CFSG.IsElementa
     have := Subgroup.card_map_of_injective (K := E'.comap D.subtype) D.subtype_injective
     rw [hmap] at this
     exact this.symm
-  have e1 := card_eq_two_pow_pRank h1
-  have e2 := card_eq_two_pow_pRank h2
+  have e1 := GLS.C3.Layer1.Back.card_eq_two_pow_pRank h1
+  have e2 := GLS.C3.Layer1.Back.card_eq_two_pow_pRank h2
   rw [hcard] at e2
   exact Nat.pow_right_injective (le_refl 2) (e2.symm.trans e1)
 
@@ -301,3 +283,24 @@ end Rank
 end WeakSigGen
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.FixFourS3
+
+public theorem isElementaryAbelian_map_equiv {Kt Y : Type} [Group Kt] [Group Y] (ψ : Kt ≃* Y)
+    {E : Subgroup Kt} (hE : CFSG.IsElementaryAbelian 2 ↥E) :
+    CFSG.IsElementaryAbelian 2 ↥(E.map ψ.toMonoidHom) := by
+  have hEc := hE.1
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  · obtain ⟨a, ha, rfl⟩ := hu
+    obtain ⟨b, hb, rfl⟩ := hv
+    have := (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE).1 a ha b hb
+    change ψ a * ψ b = ψ b * ψ a
+    rw [← map_mul, ← map_mul, this]
+  · obtain ⟨a, ha, rfl⟩ := hu
+    have := (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE).2 a ha
+    change ψ a * ψ a = 1
+    rw [← map_mul, this, map_one]
+
+end CFSG.GH74.Generic.BProg.B2.FixFourS3

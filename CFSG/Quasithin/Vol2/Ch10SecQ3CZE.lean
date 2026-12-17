@@ -69,7 +69,7 @@ theorem exists_eq_of_mem_cComp (hloc : LocalSQTK G) (h37 : Vol2Native.A37ForSQTK
   by_contra hne
   push Not at hne
   have hKX : K ≤ twoResidual X := by
-    rw [SecE.twoResidual_eq_oTwoUpper, eq_oTwoUpper_of_perfect (perfect_of_mem_cComp hK)]
+    rw [H13.twoResidual_eq_oTwoUpper', eq_oTwoUpper_of_perfect (perfect_of_mem_cComp hK)]
     exact oTwoUpper_mono (le_of_mem_cComp hK)
   have hKns := not_isSolvable_of_mem_cComp hK
   by_cases hsol : ∀ i, Group.IsSolvable ↥(B i)
@@ -83,7 +83,7 @@ theorem exists_eq_of_mem_cComp (hloc : LocalSQTK G) (h37 : Vol2Native.A37ForSQTK
           (Subgroup.subgroupOfEquivOfLe hBX).symm.surjective
       have hle : (B i).subgroupOf X ≤ R := by
         rw [hR, A3.solvableRadical_eq_solvRad_top]
-        exact le_solvRad_of_subnormal (A3.subnormal_top_iff.mpr (hB i).1.2.2) hsol'
+        exact le_solvRad_of_subnormal (IsSubnormal.top_iff.mpr (hB i).1.2.2) hsol'
       exact ⟨⟨x, hBX hx⟩, hle (show (⟨x, hBX hx⟩ : ↥X) ∈ (B i).subgroupOf X from hx), rfl⟩
     have hKR : K ≤ R.map X.subtype := hKX.trans (hO ▸ iSup_le hBR)
     have : Group.IsSolvable ↥R := A3.solvableRadical_isSolvable

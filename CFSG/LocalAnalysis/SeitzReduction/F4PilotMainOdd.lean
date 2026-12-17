@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainOddField
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndOddQuot
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTField
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -125,7 +127,7 @@ theorem false_of_fieldRow_odd (hF : FieldNeighbourInput) (hU : FieldRowUniqueOdd
     not_mem_F4_field hw.standard hw.card_eq e hw.mem_centralizer hw.orderOf_eq hq.card_eq Ψ.symm
   have huniq := unique_of_step3_F4_field hw.standard hw.card_eq e hw.mem_centralizer
     hw.orderOf_eq hq.card_eq Ψ.symm h3
-  have : Finite (fixSubfield σ) := finite_of_natCard_eq_two_pow hw.card_eq
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hw.card_eq
   have hLG₀ : L ≤ pieceSpan e := le_pieceSpan h4 e
   have htC : t ∉ centralizer (pieceSpan e : Set G) := fun htC =>
     not_exists_inner_F4_field hw.standard hw.card_eq e hw.mem_centralizer hw.orderOf_eq
@@ -233,7 +235,7 @@ theorem false_of_f4Work_of_inputs' (hGLS : GLS3OddLieAutComponentsInput)
         catSp6EvenOuterFamily_G2 catSp6EvenOuterFamily_F4 catSp6EvenOuterFamily_E6
         catSp6EvenOuterFamily_E7 catSp6EvenOuterFamily_E8 catSp6EvenOuterFamily_twistedE6
         catSp6EvenOuterFamily_trialityD4) hGLS hSp6Odd hMinn hMcomp hres
-  have : CharP (fixSubfield σ) 2 := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hw.card_eq
   rcases Nat.lt_or_ge f 2 with hf1 | hf2
   · obtain rfl : f = 1 := by have := hw.one_le; omega
     exact false_of_two hcat h2 hw e

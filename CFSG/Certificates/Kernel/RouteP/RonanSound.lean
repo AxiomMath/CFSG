@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.RouteP.MonoSet
 public import CFSG.Certificates.Kernel.Spor.Fi24NetPtSound
 public import Certificates.Data.Kernel.RouteP.Ronan
 import CFSG.Certificates.Kernel.RouteP.GeomSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -12,25 +14,9 @@ namespace CFSG.KS.RouteP
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.RouteP CFSG.KC.Fi24NetPt CFSG.KS.Fi24NetPt
   CFSG.KS.Fi24Net
 
-private theorem ksRN_memS_land (a b N : Nat) :
-    memS (Nat.land a b) N = (memS a N && memS b N) := by
-  unfold memS
-  rw [show Nat.land a b = a &&& b from rfl, Nat.testBit_and]
-
-theorem land_shr_one (a p : Nat) :
-    Nat.land (Nat.shiftRight a p) 1 = if a.testBit p then 1 else 0 := by
-  have h1 : Nat.land (Nat.shiftRight a p) 1 = (a >>> p) % 2 := Nat.and_one_is_mod _
-  have h2 : a.testBit p = decide ((a >>> p) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [h1, h2]
-  by_cases h : (a >>> p) % 2 = 1
-  · simp [h]
-  · simp only [h, decide_false, Bool.false_eq_true, ite_false]
-    omega
-
 theorem kvN_eq (a b p : Nat) : kvN a b p = kv a b p := by
   unfold kvN kv
-  rw [land_shr_one, land_shr_one]
+  rw [ExcExtK.land_one_bit, ExcExtK.land_one_bit]
   by_cases ha : a.testBit p = true <;> by_cases hb : b.testBit p = true <;> simp [ha, hb]
 
 theorem eLN_eq (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (z : Int) (N : Nat) :
@@ -77,7 +63,7 @@ theorem ptW_eq (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) :
   | [], _ => rfl
   | z :: w, N => by
     change strictN (ptW NW KA KB w N) (eLN NW KA KB z) = eL NW KA KB z (eW NW KA KB w N)
-    rw [strictN_eq', eLN_eq, ptW_eq NW KA KB w N]
+    rw [Ord.strictN_eqO, eLN_eq, ptW_eq NW KA KB w N]
 
 theorem twd_letters : ∀ (n c : Nat), ∀ z ∈ twd n c, z = -1 ∨ z = -2
   | 0, _, z, h => by
@@ -192,7 +178,7 @@ private theorem ksRN_grpOK_entries {R E : Nat → Nat} {g lo hi : Nat}
     have hs : spanPt R E g lo e = true := by simpa only [hb] using hfr
     unfold spanPt at hs
     simp only [letB_eq'] at hs
-    rcases orB_true hs with hs | hs
+    rcases KD.Fi24FreeK.or_t hs with hs | hs
     · obtain ⟨hp, ht⟩ := CFSG.KC.Benes.andB_true hs
       exact Or.inl ⟨Nat.eq_of_beq_eq_true hp, by simpa only [memP_eq] using ht⟩
     · obtain ⟨hle', hs⟩ := CFSG.KC.Benes.andB_true hs
@@ -215,7 +201,7 @@ private theorem ksRN_grpOK_cover {R E : Nat → Nat} {g lo hi : Nat}
     have e : memS (Nat.land (tgt R g)
         (unionE R E (Nat.beq (Nat.land g 1) 0) lo (hi - lo))) N = memS (tgt R g) N := by
       rw [hV]
-    rw [ksRN_memS_land, hN, Bool.true_and] at e
+    rw [memS_land, hN, Bool.true_and] at e
     exact e
   obtain ⟨i, hi, hmem⟩ :=
     ksRN_memS_unionE R E (Nat.beq (Nat.land g 1) 0) lo N (hi - lo) hU
@@ -245,7 +231,7 @@ theorem n4OK_spec {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {R : Nat → 
   intro N hN
   have e : memS (Nat.land (imgW NW KA KB w (pl R 0)) (l3S R)) N =
       memS (imgW NW KA KB w (pl R 0)) N := by rw [hH]
-  rw [ksRN_memS_land, hN, Bool.true_and] at e
+  rw [memS_land, hN, Bool.true_and] at e
   exact e
 
 theorem h4OK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO : Nat → Nat → Nat}
@@ -277,7 +263,7 @@ theorem h4OK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO : Nat
     simp only [letB_eq'] at hp
     obtain ⟨h0, hrest⟩ := CFSG.KC.Benes.andB_true hp
     refine ⟨Nat.eq_of_beq_eq_true h0, ?_⟩
-    rcases orB_true hrest with h | h
+    rcases KD.Fi24FreeK.or_t hrest with h | h
     · exact Or.inl (Nat.eq_of_beq_eq_true h)
     · obtain ⟨hG, hX⟩ := CFSG.KC.Benes.andB_true h
       exact Or.inr ⟨by simpa only [memP_eq] using hG, by simpa only [memP_eq] using hX⟩
@@ -287,7 +273,7 @@ theorem h4OK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO : Nat
     simp only [letB_eq'] at hp
     obtain ⟨h0, hrest⟩ := CFSG.KC.Benes.andB_true hp
     refine ⟨Nat.eq_of_beq_eq_true h0, ?_⟩
-    rcases orB_true hrest with h | h
+    rcases KD.Fi24FreeK.or_t hrest with h | h
     · exact Or.inl (Nat.eq_of_beq_eq_true h)
     · obtain ⟨hG, hX⟩ := CFSG.KC.Benes.andB_true h
       exact Or.inr ⟨by simpa only [memP_eq] using hG, by simpa only [memP_eq] using hX⟩

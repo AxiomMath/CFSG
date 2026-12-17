@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.L2.G4
 public import CFSG.Sporadic.SuzRecog.LevelTwoCoverCheck
 meta import CFSG.Sporadic.SuzRecog.LevelTwoCoverCheck
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 public section
 
@@ -44,26 +45,17 @@ theorem volt_get {x k : Nat} (hx : x < 2835) (hk : k < 36) : volt[36 * x + k]! =
   rw [L2G.hexTable_at (by omega), Nat.zero_add]
   exact L2G.hexE SuzRTV.eq SuzRTV.all hx hk
 
-theorem nbrC_get {u : Nat} (hu : u < 8991) : nbrC[u]! = coverList nbr volt u := by
-  unfold nbrC coverLists
-  rw [getElem!_pos _ u (by rw [Array.size_ofFn]; exact hu), Array.getElem_ofFn]
-
 theorem nbrC_low {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) {k : Nat} (hk : k < 36) :
     (nbrC[u]!)[k]! = nbK (u % 2997) k + 2997 * ((u / 2997 + voltK (u % 2997) k) % 3) := by
-  rw [nbrC_get hu]
+  rw [CFSG.Sporadic.SuzRecog.LevelTwoCover.nbrC_eq hu]
   unfold coverList
   simp only [hl, ↓reduceIte]
   rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
   dsimp only
   rw [L2G.nbr_get hl hk, volt_get hl hk]
 
-theorem nbrC_size {u : Nat} (hu : u < 8991) (hl : u % 2997 < 2835) : (nbrC[u]!).size = 36 := by
-  rw [nbrC_get hu]
-  unfold coverList
-  simp only [hl, ↓reduceIte, Array.size_ofFn]
-
 theorem nbrC_high {u : Nat} (hu : u < 8991) (hl : 2835 ≤ u % 2997) : nbrC[u]! = #[] := by
-  rw [nbrC_get hu]
+  rw [CFSG.Sporadic.SuzRecog.LevelTwoCover.nbrC_eq hu]
   unfold coverList
   have hl' : ¬ u % 2997 < 2835 := by omega
   simp only [hl', ↓reduceIte]
@@ -92,7 +84,7 @@ theorem parts : nbK 0 34 = 2970 ∧ (∀ k < 34, nbK 0 k ≠ 2970) ∧ nbK 0 23 
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
-  rw [L2G.nbeq] at h1 h3 h5 h6 h9 h11
+  rw [CFSG.beq_eq_true] at h1 h3 h5 h6 h9 h11
   have ne : ∀ {n : Nat} {f : Nat → Nat} {y : Nat}, allN n (fun k => !Nat.beq (f k) y) = true →
       ∀ k < n, f k ≠ y := by
     intro n f y hh k hk e
@@ -160,12 +152,12 @@ theorem cP1_get {i k : Nat} (hi : i < 3) (hk : k < 36) :
 
 theorem occ_true {i u k : Nat} (hi : i < 3) (hk : k < 36) (h : cP1 i k = u) :
     occB nbrC[342 + 2997 * i]! u = true :=
-  occB_true (by rw [nbrC_size (by omega) (by omega)]; exact hk) (by rw [cP1_get hi hk, h])
+  occB_true (by rw [CFSG.Sporadic.SuzRecog.LevelTwoCover.nbrC_size (by omega) (by omega)]; exact hk) (by rw [cP1_get hi hk, h])
 
 theorem occ_false {i u : Nat} (hi : i < 3) (h : ∀ k < 36, cP1 i k ≠ u) :
     occB nbrC[342 + 2997 * i]! u = false :=
   occB_false fun k hk => by
-    rw [nbrC_size (by omega) (by omega)] at hk
+    rw [CFSG.Sporadic.SuzRecog.LevelTwoCover.nbrC_size (by omega) (by omega)] at hk
     rw [cP1_get hi hk]
     exact h k hk
 
@@ -173,7 +165,7 @@ theorem range3 : List.range 3 = [0, 1, 2] := rfl
 
 theorem sheet0 : sheetAt 8964 = 2 := by
   unfold sheetAt
-  rw [L2G.p1_eq, range3]
+  rw [CertificateChecks.KernelSpor.SuzWF.p1_eq, range3]
   have a0 := adj_eq (i := 0) (u := 8964) (by norm_num) (by norm_num) (by norm_num)
   have a1 := adj_eq (i := 1) (u := 8964) (by norm_num) (by norm_num) (by norm_num)
   have a2 := adj_eq (i := 2) (u := 8964) (by norm_num) (by norm_num) (by norm_num)
@@ -184,7 +176,7 @@ theorem sheet0 : sheetAt 8964 = 2 := by
 
 theorem sheet1 : sheetAt 2890 = 1 := by
   unfold sheetAt
-  rw [L2G.p1_eq, range3]
+  rw [CertificateChecks.KernelSpor.SuzWF.p1_eq, range3]
   have a0 := adj_eq (i := 0) (u := 2890) (by norm_num) (by norm_num) (by norm_num)
   have a1 := adj_eq (i := 1) (u := 2890) (by norm_num) (by norm_num) (by norm_num)
   rw [occ_false (by norm_num) parts.2.2.2.2.2.2.2.2.2.1] at a0
@@ -193,10 +185,10 @@ theorem sheet1 : sheetAt 2890 = 1 := by
 
 theorem holOK_true : holOK = true := by
   have b0 : adjB nbrC (p1 + 2997 * 2) 8964 = true := by
-    rw [L2G.p1_eq, adj_eq (by norm_num) (by norm_num) (by norm_num)]
+    rw [CertificateChecks.KernelSpor.SuzWF.p1_eq, adj_eq (by norm_num) (by norm_num) (by norm_num)]
     exact occ_true (by norm_num) (by norm_num) parts.2.2.2.2.2.2.2.2.1
   have b1 : adjB nbrC (p1 + 2997 * 1) 2890 = true := by
-    rw [L2G.p1_eq, adj_eq (by norm_num) (by norm_num) (by norm_num)]
+    rw [CertificateChecks.KernelSpor.SuzWF.p1_eq, adj_eq (by norm_num) (by norm_num) (by norm_num)]
     exact occ_true (by norm_num) (by norm_num) parts.2.2.2.2.2.2.2.2.2.2
   unfold holOK sheetOK
   rw [lift0, lift1, sheet0, sheet1, listed0, listed1, b0, b1]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.StrongPQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -114,7 +115,7 @@ theorem isStronglyPEmbedded_sup_of_normal (hp : p.Prime) {Y : Subgroup G}
     have h2 := pow_orderOf_eq_one (x : G)
     rwa [h1] at h2
   have hzp : IsPGroup p (Subgroup.zpowers (x : G)) :=
-    StrongP.isPGroup_zpowers_of_pow_eq_one hxgp
+    isPGroup_zpowers_four hxgp
   have hzp' : IsPGroup p (Subgroup.zpowers (g⁻¹ * (x : G) * g)) := by
     have h := hzp.map (MulAut.conj g⁻¹).toMonoidHom
     rw [MonoidHom.map_zpowers] at h

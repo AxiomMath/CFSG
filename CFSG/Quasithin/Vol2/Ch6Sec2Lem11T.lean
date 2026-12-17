@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11S
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,32 +53,13 @@ theorem line_ZS : D.line ![0, 1, 0, 0] ![1, 0, 0, 0] = ch6ZS T L V := by
     show D.kv (α • (![0, 1, 0, 0] : Fin 4 → ZMod 2) + β • ![1, 0, 0, 0]) = _
     rw [show α • (![0, 1, 0, 0] : Fin 4 → ZMod 2) + β • ![1, 0, 0, 0] = ![β, α, 0, 0] by
       ext i; fin_cases i <;> simp]
-    rw [D.kv_vec, zv0, pow_zero, pow_zero, mul_one, mul_one]
+    rw [D.kv_vec, val_zero2, pow_zero, pow_zero, mul_one, mul_one]
   · rintro ⟨a, b, rfl⟩
     refine ⟨b, a, ?_⟩
     show D.kv (b • (![0, 1, 0, 0] : Fin 4 → ZMod 2) + a • ![1, 0, 0, 0]) = _
     rw [show b • (![0, 1, 0, 0] : Fin 4 → ZMod 2) + a • ![1, 0, 0, 0] = ![a, b, 0, 0] by
       ext i; fin_cases i <;> simp]
-    rw [D.kv_vec, zv0, pow_zero, pow_zero, mul_one, mul_one]
-
-omit [Finite G] D in
-theorem mem_normalizer_of_map_eq {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : (MulAut.conj g).toMonoidHom x ∈ K.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [h] at this
-    exact this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      have := congrArg (fun w => g⁻¹ * w * g) h1
-      simpa [mul_assoc] using this
-    rwa [← this]
+    rw [D.kv_vec, val_zero2, pow_zero, pow_zero, mul_one, mul_one]
 
 theorem U_le_T : uCh611 T L V ≤ T := by
   intro u hu
@@ -313,7 +296,7 @@ theorem Data611.false (D : Data611 G T M L V d u₁ z) : False := by
       rw [cP4, cQ4]
       exact D.line_ZS
     rw [h4] at h1
-    exact D.nzs (Data611.mem_normalizer_of_map_eq h1)
+    exact D.nzs (mem_normalizer_of_map_conj_eq_self h1)
   have hlift : IsHStar T M Y → E1.LiftS5.RootFourLift Y T
       ((MulEquiv.refl (Equiv.Perm (Fin 5))).toMonoidHom.comp ψ) := by
     intro _

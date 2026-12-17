@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Basic
 public import CFSG.Assembly.OddCoreSpan
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -45,7 +46,7 @@ theorem normalizer_oddCoreIn (X : Subgroup G) :
   simpa [mul_assoc] using this
 
 theorem isSubnormal_oddCoreIn (X : Subgroup G) : IsSubnormal (oddCoreIn X) X := by
-  refine isSubnormal_of_normal_subgroupOf (oddCoreIn_le X) ?_
+  refine Quasithin.A3.subnormal_of_normal (oddCoreIn_le X) ?_
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreIn_le X)]
   exact normalizer_oddCoreIn X
 
@@ -70,7 +71,7 @@ theorem le_oddCoreIn_of_isSubnormal [Finite G] {X S : Subgroup G} (hS : IsSubnor
 
 theorem oddCoreIn_le_of_isSubnormal [Finite G] {N P : Subgroup G} (h : IsSubnormal N P) :
     oddCoreIn N ≤ oddCoreIn P :=
-  le_oddCoreIn_of_isSubnormal (isSubnormal_trans (isSubnormal_oddCoreIn N) h)
+  le_oddCoreIn_of_isSubnormal (IsSubnormal.trans (isSubnormal_oddCoreIn N) h)
     (odd_card_oddCoreIn N)
 
 end OddCore
@@ -81,15 +82,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def normalClosureIn (H L : Subgroup G) : Subgroup G :=
   ⨆ h ∈ H, L.map (MulAut.conj h).toMonoidHom
-
-theorem map_map_conj (L : Subgroup G) (a b : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  show b * (a * x * a⁻¹) * b⁻¹ = b * a * x * (b * a)⁻¹
-  group
 
 theorem le_normalClosureIn (H L : Subgroup G) : L ≤ normalClosureIn H L := by
   intro x hx
@@ -108,7 +100,7 @@ theorem conj_mem_normalClosureIn {H L : Subgroup G} {h x : G} (hh : h ∈ H)
     refine iSup_le fun h' => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hh' => ?_
-    rw [map_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     exact le_iSup₂_of_le (h * h') (mul_mem hh hh') le_rfl
   exact key ⟨x, hx, rfl⟩
 
@@ -125,28 +117,12 @@ theorem normal_subgroupOf_normalClosureIn {H L : Subgroup G} (hLH : L ≤ H) :
 
 theorem isSubnormal_normalClosureIn {H L : Subgroup G} (hLH : L ≤ H) :
     IsSubnormal (normalClosureIn H L) H :=
-  isSubnormal_of_normal_subgroupOf (normalClosureIn_le_of_le hLH)
+  Quasithin.A3.subnormal_of_normal (normalClosureIn_le_of_le hLH)
     (normal_subgroupOf_normalClosureIn hLH)
 
 end NormalClosure
 
 section Perfect
-
-theorem eq_top_of_perfect_of_odd_index {X : Type*} [Group X] [Finite X] (hX : commutator X = ⊤)
-    (M : Subgroup X) [M.Normal] (hM : Odd M.index) : M = ⊤ := by
-  have hodd : Odd (Nat.card (X ⧸ M)) := by rwa [← Subgroup.index_eq_card]
-  have hsolv : Group.IsSolvable (X ⧸ M) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : Group.IsPerfect X := ⟨hX⟩
-  have : Group.IsPerfect (X ⧸ M) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' M) (QuotientGroup.mk'_surjective M)
-  by_contra hne
-  have : Nontrivial (X ⧸ M) := by
-    rw [← not_subsingleton_iff_nontrivial]
-    intro hs
-    exact hne (QuotientGroup.subsingleton_iff.mp hs)
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (X ⧸ M)
-  rw [Group.IsPerfect.commutator_eq_top] at hlt
-  exact lt_irrefl _ hlt
 
 theorem twoResidual_eq_top_of_perfect {X : Type*} [Group X] [Finite X] (hX : commutator X = ⊤) :
     TwoResidual.subgroup X = ⊤ := by
@@ -188,7 +164,7 @@ theorem oddCore_le_center_of_isQuasisimple (hJ : CFSG.Open.IsQuasisimple J) :
     componentClassificationOddCore J ≤ Subgroup.center J := by
   have : Group.IsPerfect J := ⟨hJ.1⟩
   have : Nontrivial J := Quasisimple.nontrivial hJ
-  rcases Quasisimple.normal_le_center_or_eq_top hJ (componentClassificationOddCore J) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ (componentClassificationOddCore J) with h | h
   · exact h
   · exfalso
     have hodd : Odd (Nat.card J) := by
@@ -214,3 +190,52 @@ theorem commutator_commutator_eq_of_isPGroup {P V : Subgroup G} (hP : IsPGroup 2
 end Coprime
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.GlueLie
+open CFSG.ClassicalInvolution.Balance
+open scoped commutatorElement
+variable {Q : Type} [Group Q] [Finite Q]
+
+public theorem eq_one_of_mem_oddCoreIn_of_mul_self {H : Subgroup Q} {x : Q} (hx : x ∈ oddCoreIn H)
+    (h2 : x * x = 1) : x = 1 := by
+  have h1 : orderOf x ∣ Nat.card (oddCoreIn H) := by
+    have := orderOf_dvd_natCard (⟨x, hx⟩ : oddCoreIn H)
+    rwa [Subgroup.orderOf_mk] at this
+  have hodd : Odd (orderOf x) := (odd_card_oddCoreIn H).of_dvd_nat h1
+  have h3 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
+  rcases (Nat.dvd_prime Nat.prime_two).mp h3 with h | h
+  · exact orderOf_eq_one_iff.mp h
+  · rw [h] at hodd
+    exact absurd hodd (by decide)
+
+end CFSG.ClassicalInvolution.Q3.GlueLie
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.LTAbs
+
+public theorem _root_.CFSG.CGT.PushingUpLit.SolKNA.isQuasisimple_open_quotient_oddCore {E : Type*} [Group E] [Finite E]
+    (h : CFSG.IsQuasisimple E) :
+    CFSG.Open.IsQuasisimple (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := by
+  have h' : CFSG.Open.IsQuasisimple E := ⟨h.1.commutator_eq_top, h.2.1⟩
+  exact CFSG.ComponentClassification.Quasisimple.central_quotient h' _
+    (CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple h')
+
+end CFSG.CGT.PushingUpLit.SolKNA.LTAbs
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG.Open
+open CFSG.Assembly.Dichotomy
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Balance
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_normalizer_involutionOddCore {A : Subgroup G} (hA : IsElemAbelian 2 A) {a : G}
+    (ha : a ∈ A) : A ≤ Subgroup.normalizer (involutionOddCore a : Set G) := fun e he =>
+  normalizer_oddCoreIn (Subgroup.centralizer ({a} : Set G))
+    (Subgroup.mem_centralizer_singleton_iff.mpr
+      (congrArg Subtype.val (hA.1.is_comm.comm (⟨e, he⟩ : A) ⟨a, ha⟩)))
+
+end CFSG.ClassicalInvolution.Q3

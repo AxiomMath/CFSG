@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldAut3Alg
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldDefs
 public import CFSG.Quasithin.Background.F918Z4bAut
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -40,7 +41,7 @@ theorem l2Aut3Classification_holds : L2Aut3Classification := by
     obtain ⟨g, hg⟩ := hD
     obtain ⟨G, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
     have hg3 : (Matrix.ProjGenLinGroup.mk G) ^ 3 = 1 := by
-      apply CFSG.Quasithin.pglAction_injective_of_finite F
+      apply RankThree.PartTwo.Sec4.Item434CharThree.pglAction_injective F
       rw [map_pow, hg, hβ'3, map_one]
     have hGn : ∀ d : Fˣ, G ≠ Matrix.GeneralLinearGroup.scalar (Fin 2) d := by
       intro d hd
@@ -85,7 +86,7 @@ theorem l2Aut3Classification_holds : L2Aut3Classification := by
             psl2QuotientMap F B := by
         rw [MulEquiv.symm_apply_eq]; exact h1.symm
       change e₀ (psl2FieldAut F σ (e₀.symm _)) = _
-      rw [h2, CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2.psl2FieldAut_mk]
+      rw [h2, Walter.W67.Borel5.fieldAut_quotientMap]
       have h3 : e₀ (psl2QuotientMap F (Matrix.SpecialLinearGroup.map σ.toRingHom B)) =
           QuotientGroup.mk (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F
             (Matrix.SpecialLinearGroup.map σ.toRingHom B)) := rfl

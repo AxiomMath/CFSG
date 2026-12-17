@@ -11,20 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem c23a_rk_subgroupOf_eq {U V : Subgroup G} (h : U ≤ V) :
-    rk ↥(U.subgroupOf V) = rk ↥U := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
-private theorem c23a_mQuot_eq_rk_sub {V U : Subgroup G} (hUV : U ≤ V) :
-    E3.mQuot V U = rk ↥V - rk ↥U := by
-  have h1 := rk_add_rkIdx (U.subgroupOf V)
-  have h2 : rk ↥(U.subgroupOf V) = rk ↥U := c23a_rk_subgroupOf_eq hUV
-  have h3 : rkIdx (U.subgroupOf V) = E3.mQuot V U := (E3.mQuot_eq_rkIdx V U).symm
-  rw [h2, h3] at h1
-  omega
-
 theorem c23a_lt_rParam {M V W W' : Subgroup G} {k : ℕ} (hk : k ≤ 2) (hP : C23APair M V W W')
     (hN : normalizer (V : Set G) = M) : (k : ℕ∞) < E3.rParam V := by
   refine lt_of_lt_of_le (b := ((k + 1 : ℕ) : ℕ∞)) ?_ ?_

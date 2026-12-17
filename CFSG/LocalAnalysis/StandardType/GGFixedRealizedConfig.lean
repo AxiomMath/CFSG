@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCellWitness
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 public import CFSG.LocalAnalysis.StandardType.GGReflectionBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -115,13 +116,13 @@ theorem ggFixedRealizedInL_of_config {G : Type} [Group G] [Finite G] (hL : GGLBa
   have hexp : ∀ b ∈ Bs, b ^ p = 1 := hBsabel.2
   have hpJ : p ∣ Nat.card J := hP G p B x L D J hI hDJ
   obtain ⟨hJL, hLpc, -⟩ := eq_of_le_of_stdSub hI hDJ hpJ
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hInn
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hInn
   have hEBs : ggFixG Bs t ≤ Bs := Subgroup.map_subtype_le _
   have hT : CFSG.Open.lBalanceIsPComponent p (centralizer (ggFixG Bs t : Set G)) Jt :=
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ Jt hJC).mp hpc
   have hKx : CFSG.Open.lBalanceIsKGroup ↥(centralizer ({x} : Set G)) :=
     lBalanceIsKGroup_of_kProper hI.2.2.1
-      (centralizer_singleton_ne_top_of_isSimpleGroup hI.2.1 hx1)
+      (centralizer_ne_top hI.2.1 hx1)
   obtain ⟨n, hnJt, hnN, hn⟩ := hind
   rcases GGDichotomy.dichotomy_core hL hp hcomm hexp hEBs hxE hKx hBsL
       ((largeEvenPComponent_iff_lBalance p _ L).1 hLpc).2 hT with h | h

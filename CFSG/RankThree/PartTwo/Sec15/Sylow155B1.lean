@@ -38,7 +38,7 @@ theorem le_normalizer_u155 {A M X H : Subgroup G}
     (hHI : H ≤ Subgroup.normalizer (delta A (lB A) M : Set G))
     (hHX : H ≤ Subgroup.normalizer (X : Set G)) :
     H ≤ Subgroup.normalizer (u155 A M X : Set G) :=
-  Late.le_normalizer_inf hHI (Proof155w2.le_normalizer_centralizerSection hHX
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHI (Proof155w2.le_normalizer_centralizerSection hHX
     (hHX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)))
 
 theorem u155_le {A M X : Subgroup G} :

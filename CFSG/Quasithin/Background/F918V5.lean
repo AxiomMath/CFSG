@@ -74,6 +74,6 @@ theorem false_of_intertwiner {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Sub
     exact hk.symm
   have heq := hZ.homog 1 Tb.one_mem t ht hiso
   rw [hmap1] at heq
-  exact htV (mem_stabSub_iff_map_eq.mpr heq.symm)
+  exact htV (StabLat.mem_stabSub_iff_map.mpr heq.symm)
 
 end CFSG.Quasithin

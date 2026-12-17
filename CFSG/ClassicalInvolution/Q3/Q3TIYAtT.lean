@@ -121,7 +121,7 @@ theorem exists_twin_iso_at_t3 (hR : RouteD3Setup K z) (hKT : K ≠ T)
     obtain ⟨N₁, hN₁, rfl⟩ := hN
     have hne' : N₁ ≠ T := fun h => hne (by rw [h])
     exact (hTiso N₁ hN₁ hne').conjSub g
-  have hJt' : J ∈ centralizingMembers (conjClass3 K) {t} := ⟨hJ.1, isSubnormal_le hJt.subnormal⟩
+  have hJt' : J ∈ centralizingMembers (conjClass3 K) {t} := ⟨hJ.1, Open.IsSubnormal.le hJt.subnormal⟩
   have hKt : K ∈ centralizingMembers (conjClass3 K) {t} := by
     refine ⟨hKΩ, fun k hk => ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -162,7 +162,7 @@ theorem involution_ne_of_member3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, x
     (hJK : J ≠ K) (hJT : J ≠ T) (hJt : IsClassicalMember3 J t) : t ≠ z := by
   obtain ⟨c⟩ := TwinLoc3.of_setup (twinRowFacts3_of_row hrow) h3 hR hshape
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨⟨1, conjSub_one K⟩, isSubnormal_le hR.cls.subnormal⟩
+    ⟨⟨1, conjSub_one K⟩, Open.IsSubnormal.le hR.cls.subnormal⟩
   intro htz
   subst htz
   obtain ⟨L', hL', hL'J, hnc⟩ := c.exists_noncomm_of_ne hKz hT.mem hT.ne.symm
@@ -236,7 +236,7 @@ theorem exists_atT3 (h3 : OddThreeFreeInput) (hR : RouteD3Setup K z) (hrow : Twi
   obtain ⟨c0⟩ := TwinLoc3.of_setup rf h3 hSJ hshape_t
   rw [hcl] at c0
   have hJmem : J ∈ centralizingMembers (conjClass3 K) {t} :=
-    ⟨hJΩ, isSubnormal_le hJt.subnormal⟩
+    ⟨hJΩ, Open.IsSubnormal.le hJt.subnormal⟩
   have hJJ₂ : J ≠ J₂ := fun h => hJ₂J h.symm
   have hmemt : ∀ L : Subgroup G, L ∈ conjClass3 K → Commutes J L →
       L ∈ centralizingMembers (conjClass3 K) {t} := fun L hL hc =>

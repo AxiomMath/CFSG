@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.AltCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem eq_top_of_commutator_coreAct_alt (h3 : 3 ≤ n) (H : Subgroup ↥(coreMo
     by_cases hab : a = b
     · rw [hab, pairVec_self]
       exact H.one_mem
-    · obtain ⟨k, hka, hkb⟩ := exists_ne_ne h3 a b
+    · obtain ⟨k, hka, hkb⟩ := CFSG.exists_ne_ne h3 a b
       have hσ : cyc a b k ∈ alternatingGroup (Fin n) := by
         rw [Equiv.Perm.mem_alternatingGroup]
         exact (cyc_isThreeCycle hab (Ne.symm hka) (Ne.symm hkb)).sign
@@ -118,28 +120,6 @@ theorem evenHom_surjective (G : Subgroup Γ) (φ : ↥G →* Equiv.Perm (Fin n))
   rw [evenHom_coe]
   exact hg
 
-theorem conj_mem_commutator {H K : Subgroup Γ} {g : Γ}
-    (hH : g ∈ Subgroup.normalizer (H : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ))
-    {x : Γ} (hx : x ∈ ⁅H, K⁆) : g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  refine Subgroup.closure_induction (p := fun x _ => g * x * g⁻¹ ∈ Subgroup.closure
-    {z : Γ | ∃ h₁ ∈ H, ∃ h₂ ∈ K, ⁅h₁, h₂⁆ = z}) ?_ ?_ ?_ ?_ hx
-  · rintro _ ⟨h₁, hh₁, h₂, hh₂, rfl⟩
-    refine Subgroup.subset_closure ⟨g * h₁ * g⁻¹, ?_, g * h₂ * g⁻¹, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hH h₁).mp hh₁
-    · exact (Subgroup.mem_normalizer_iff.mp hK h₂).mp hh₂
-    · simp only [commutatorElement_def]
-      group
-  · simp
-  · intro a b _ _ ha hb
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 end Even
 
 section Core
@@ -175,9 +155,9 @@ theorem exists_perfectCore {G V : Subgroup Γ} (hVn : G ≤ Subgroup.normalizer 
     · rw [Subgroup.mem_normalizer_iff]
       intro x
       constructor
-      · exact conj_mem_commutator (le_normalizer_evenSub G φ hg) (hWG hg)
+      · exact conj_mem_commutator_of_normalizer (le_normalizer_evenSub G φ hg) (hWG hg)
       · intro hx
-        have h1 := conj_mem_commutator (le_normalizer_evenSub G φ (G.inv_mem hg))
+        have h1 := conj_mem_commutator_of_normalizer (le_normalizer_evenSub G φ (G.inv_mem hg))
           (hWG (G.inv_mem hg)) hx
         simpa [mul_assoc] using h1
     · set H : Subgroup ↥(coreMod n) := ((⁅evenSub G φ, W⁆.subgroupOf V).map ψ) with hH

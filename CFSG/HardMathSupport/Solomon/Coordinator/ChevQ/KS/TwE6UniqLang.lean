@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.Fischer.Classification.Recognition.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterIn
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem glaPComponent_unique_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlg
   set R : KernelComponent (rootCharHom a) → Subgroup (ModGL τ L) :=
     fun i => rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β d hβ, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -60,12 +61,12 @@ theorem glaPComponent_unique_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlg
       IsComponentOf (R i) (S.Γ ⊓ Subgroup.centralizer {d}) := by
     intro i hi
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hi⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hi⟩
   have key : ∀ {J₀ : Subgroup C}, GLAPComponent 3 (fixSubgroup β) J₀ →
       ∃ i, CFSG.IsQuasisimple (R i) ∧ J₀ = (R i).comap ι := by
     intro J₀ hJ₀
     have hperf : ⁅J₀, J₀⁆ = J₀ := glaPComponent_perfect hJ₀
-    have hne : J₀ ≠ ⊥ := glaPComponent_ne_bot hJ₀
+    have hne : J₀ ≠ ⊥ := MovingAround.glaPComponent_ne_bot' hJ₀
     have hJ₀C : J₀ ≤ fixSubgroup β := hJ₀.1
     have hPmap : J₀.map ι ≤ S.Γ ⊓ Subgroup.centralizer {d} := by
       rw [← hfix]
@@ -89,7 +90,7 @@ theorem glaPComponent_unique_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlg
     rw [hcomapfix] at hcomp
     refine ⟨i₀, hi₀, ?_⟩
     have hsub : IsSubnormal J₀ ((R i₀).comap ι) :=
-      isSubnormal_of_le_of_le hJ₀.2.1 hJR hcomp.1
+      Quasithin.A3.subnormal_of_le_of_le hJ₀.2.1 hJR hcomp.1
     rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hsub hcomp.2.2 with
       h | h
     · exact h
@@ -134,7 +135,7 @@ theorem twE6UniqModel_of_ratQuasiEq (hR : RatQuasiEq) : TwE6UniqModel := by
       (fun h' => hh1 (Subtype.ext h'))
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK2 (by decide)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
     hap h1
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have : Finite ↥(twistedE6RootGroup K σ) :=

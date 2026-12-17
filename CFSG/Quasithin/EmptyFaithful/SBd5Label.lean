@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd4Close
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Model
 public import CFSG.Quasithin.EmptyFaithful.SBd2L3Branch2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,8 +19,6 @@ open scoped commutatorElement
 namespace SBd5
 
 section S3
-
-theorem perm3_sq_of_pow_four : ∀ x : Equiv.Perm (Fin 3), x ^ 4 = 1 → x * x = 1 := by decide
 
 theorem perm3_eq_one_of_comm :
     ∀ σ a : Equiv.Perm (Fin 3), σ * σ = 1 → a ^ 3 = 1 → a ≠ 1 → σ * a * σ⁻¹ = a → σ = 1 := by
@@ -89,7 +92,7 @@ theorem mem_L₁_of_snd_eq_one (hS : OfourStruct X L₁ L₂ tb)
     (he₁ : ∀ (l : MulAut W) (hl : l ∈ L₁), (e ⟨l, Subgroup.mem_sup_left hl⟩).2 = 1)
     (he₂ : ∀ (l : MulAut W) (hl : l ∈ L₂), (e ⟨l, Subgroup.mem_sup_right hl⟩).1 = 1)
     {x : MulAut W} (hx : x ∈ L₁ ⊔ L₂) (h : (e ⟨x, hx⟩).2 = 1) : x ∈ L₁ := by
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hx
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm hS.comm hx
   have hmul : e ⟨l₁ * l₂, hx⟩ = e ⟨l₁, Subgroup.mem_sup_left hl₁⟩ * e ⟨l₂, Subgroup.mem_sup_right hl₂⟩ := by
     rw [← map_mul]
     rfl
@@ -108,7 +111,7 @@ theorem mem_L₂_of_fst_eq_one (hS : OfourStruct X L₁ L₂ tb)
     (he₁ : ∀ (l : MulAut W) (hl : l ∈ L₁), (e ⟨l, Subgroup.mem_sup_left hl⟩).2 = 1)
     (he₂ : ∀ (l : MulAut W) (hl : l ∈ L₂), (e ⟨l, Subgroup.mem_sup_right hl⟩).1 = 1)
     {x : MulAut W} (hx : x ∈ L₁ ⊔ L₂) (h : (e ⟨x, hx⟩).1 = 1) : x ∈ L₂ := by
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hx
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm hS.comm hx
   have hmul : e ⟨l₁ * l₂, hx⟩ = e ⟨l₁, Subgroup.mem_sup_left hl₁⟩ * e ⟨l₂, Subgroup.mem_sup_right hl₂⟩ := by
     rw [← map_mul]
     rfl
@@ -168,44 +171,6 @@ theorem label_X (hS : OfourStruct X L₁ L₂ tb) {σ a c : MulAut W} (hσ : σ 
 end X
 
 section Generic
-
-theorem eq_of_mem_card_three {H : Type*} [Group H] {A : Subgroup H} (hA : Nat.card A = 3) {u x : H}
-    (hu : u ∈ A) (hu1 : u ≠ 1) (hx : x ∈ A) : x = 1 ∨ x = u ∨ x = u⁻¹ := by
-  have hord : orderOf u = 3 := by
-    have h3 : orderOf u ∣ 3 := by
-      have h1 : orderOf (⟨u, hu⟩ : A) ∣ Nat.card A := orderOf_dvd_natCard _
-      rwa [Subgroup.orderOf_mk, hA] at h1
-    rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hu1
-    · exact h
-  have hfin : Finite A := Nat.finite_of_card_ne_zero (by rw [hA]; norm_num)
-  have hzp : Subgroup.zpowers u = A :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hu) (by rw [Nat.card_zpowers, hord, hA])
-  rw [← hzp] at hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hu3 : u ^ (3 : ℤ) = 1 := by
-    have h := pow_orderOf_eq_one u
-    rw [hord] at h
-    simpa using h
-  have hmod : u ^ k = u ^ (k % 3) := by
-    have h1 := zpow_mod_orderOf u k
-    rw [hord, Nat.cast_ofNat] at h1
-    exact h1.symm
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · left; rw [hmod, h, zpow_zero]
-  · right; left; rw [hmod, h, zpow_one]
-  · right; right
-    rw [hmod, h]
-    have : u ^ (2 : ℤ) * u = 1 := by
-      rw [← zpow_add_one]
-      simpa using hu3
-    exact eq_inv_of_mul_eq_one_left this
-
-theorem pow_card_eq_one_of_mem {H : Type*} [Group H] {A : Subgroup H} {x : H} (hx : x ∈ A) :
-    x ^ Nat.card A = 1 := by
-  have := pow_card_eq_one' (G := ↥A) (x := ⟨x, hx⟩)
-  exact congrArg Subtype.val this
 
 end Generic
 
@@ -368,7 +333,7 @@ theorem l3YLLabel_of_l3 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38Fo
     rcases Hyp153.lemma_15_3_7_cases h113 hyp with ⟨hcore, -⟩ | ⟨hP, -⟩
     · exact hcore
     · exfalso
-      have h9 := S153F.card_eq_nine_of_isElemAbelianOfRank hQ
+      have h9 := SBc.card_nine_of_isElemAbelianOfRank hQ
       have h27 := hP.2.1
       rw [h9] at h27
       norm_num at h27
@@ -383,8 +348,8 @@ theorem l3YLLabel_of_l3 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38Fo
   have hYLY : YL ≤ Y := hYLle.trans inf_le_left
   have hYCsec : YC ≤ centralizerSection Y L P := oTwoUpper_le _
   have hYCY : YC ≤ Y := fun y hy => (hYCsec hy).1
-  have hYLO : YL = oTwoUpper YL := (A4.oTwoUpper_oTwoUpper _).symm
-  have hYCO : YC = oTwoUpper YC := (A4.oTwoUpper_oTwoUpper _).symm
+  have hYLO : YL = oTwoUpper YL := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
+  have hYCO : YC = oTwoUpper YC := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hYNL : Y ≤ Subgroup.normalizer (YL : Set G) := fun g hg =>
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨(Subgroup.le_normalizer hg : g ∈ Subgroup.normalizer (Y : Set G)), hYpL hg⟩)

@@ -175,7 +175,7 @@ private theorem rank_diag_covP [Finite G] {n : ℕ} {T A J M XM YM D L₁ : Subg
   have hLS : A1b.conjSub e L₁ ≤ S ⊔ YM := by
     have h1 : A1b.conjSub e L₁ ≤ A1b.conjSub e (perfectCore L₁ ⊔ YM) :=
       A1b.conjSub_mono e hkey
-    rw [A1b.conjSub_sup, E111R.conjSub_eq_of_mem_normalizer (hEYM e he)] at h1
+    rw [Vol2.Ch11.SecE3.Lie3.conjSub_sup', E111R.conjSub_eq_of_mem_normalizer (hEYM e he)] at h1
     refine h1.trans (sup_le_sup_right ?_ _)
     rw [← hSeq]
     exact A1b.conjSub_mono e le_sup_left
@@ -187,7 +187,7 @@ private theorem rank_diag_covP [Finite G] {n : ℕ} {T A J M XM YM D L₁ : Subg
     have hvE : v ∈ RonanE111.actE T A J := hVE ⟨hv.1.1, hv.1.2⟩
     rw [hLeq]
     apply E111R.mem_normalizer_of_conjSub_eq
-    rw [A1b.conjSub_sup, E111R.conjSub_eq_of_mem_normalizer hv.2,
+    rw [Vol2.Ch11.SecE3.Lie3.conjSub_sup', E111R.conjSub_eq_of_mem_normalizer hv.2,
       E111R.conjSub_eq_of_mem_normalizer (hEYM v hvE)]
   obtain ⟨v, hv, s, hs, hvs⟩ := hex
   have hvE : v ∈ RonanE111.actE T A J := hVE ⟨hv.1.1, hv.1.2⟩
@@ -398,7 +398,7 @@ theorem P_le_cov_E1P [Finite G] {X T J : Subgroup G}
   have hS2 : IsPGroup 2 ↥(T ⊓ Subgroup.normalizer (J : Set G)) := hT.2.1.to_le inf_le_left
   have hRJ : R ≤ J := by
     rw [hRdef]
-    exact twoResidual_le_of_le_sup_two hSN hS2 hPH
+    exact UniquenessCase.PartTwo.TwelveEighteen.twoResidual_le_of_le_sup_two hSN hS2 hPH
   obtain ⟨Z, hZA, hZV, hZVA⟩ :=
     exists_compl hAab (inf_le_left : A ⊓ Subgroup.normalizer (J : Set G) ≤ A)
   have hset : E111R.DiagSetting X T A J Z := ⟨hR, hAT, hAab, hJ, hZA, hZV⟩

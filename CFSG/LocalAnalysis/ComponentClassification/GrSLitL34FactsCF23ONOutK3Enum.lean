@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3
+import Certificates.Kernel.ONOutK3.Assemble
+import Certificates.Kernel.ONOutK3.Cover
 
 public noncomputable section
 
@@ -14,18 +16,18 @@ abbrev CM : Subgroup Pv := Subgroup.centralizer ({zP} : Set Pv)
 @[expose] def mElt (k : ℕ) : Pv := treeElt hP mPar mLab k
 
 theorem mIm_spec : ∀ k < 161280, mIm[k]! = pAct3 (mElt k) base3 :=
-  tree_spec m_tree_check hP valid3_base3 fun l hl _ ht => arrStep_eq (prep_hArrs l hl) ht
+  tree_spec CertificateChecks.KernelSpor.ONK3.m_tree hP valid3_base3 fun l hl _ ht => arrStep_eq (prep_hArrs l hl) ht
 
 theorem mSim_spec : ∀ k < 161280, mSim[k]! = pAct3 (sigmaPv (mElt k)) base3 := by
   intro k hk
-  rw [tree_spec m_sim_check (fun l => sigmaPv (hP l)) valid3_base3
+  rw [tree_spec CertificateChecks.KernelSpor.ONK3.m_sim (fun l => sigmaPv (hP l)) valid3_base3
     (fun l hl _ ht => arrStep_eq (prep_vArrs l hl) ht) k hk, mElt, map_treeElt]
 
-theorem mElt_mem : ∀ k < 161280, mElt k ∈ CM := treeElt_mem m_tree_check hP CM hP_mem
+theorem mElt_mem : ∀ k < 161280, mElt k ∈ CM := treeElt_mem CertificateChecks.KernelSpor.ONK3.m_tree hP CM hP_mem
 
 theorem mElt_inj {k k' : ℕ} (hk : k < 161280) (hk' : k' < 161280) (h : mElt k = mElt k') :
     k = k' :=
-  distinct_spec m_distinct_check hk hk' (by rw [mIm_spec k hk, mIm_spec k' hk', h])
+  distinct_spec CertificateChecks.KernelSpor.ONK3.m_distinct hk hk' (by rw [mIm_spec k hk, mIm_spec k' hk', h])
 
 theorem card_CM : Nat.card CM = 161280 := by
   have e : CM = onM.subgroupOf Pv := by
@@ -43,9 +45,9 @@ theorem exists_mElt {x : Pv} (hx : x ∈ CM) : ∃ k < 161280, mElt k = x := by
 
 theorem map3_pathEval {k : ℕ} (hk : k < 161280) {t : Pt3} (ht : Valid3 t) :
     map3 (pathEval hArrs mPar mLab k) t = pAct3 (mElt k) t := by
-  simp only [pAct3, map3, pathEval_spec m_tree_check hP prep_hArrs k hk _ ht.1,
-    pathEval_spec m_tree_check hP prep_hArrs k hk _ ht.2.1,
-    pathEval_spec m_tree_check hP prep_hArrs k hk _ ht.2.2, mElt]
+  simp only [pAct3, map3, pathEval_spec CertificateChecks.KernelSpor.ONK3.m_tree hP prep_hArrs k hk _ ht.1,
+    pathEval_spec CertificateChecks.KernelSpor.ONK3.m_tree hP prep_hArrs k hk _ ht.2.1,
+    pathEval_spec CertificateChecks.KernelSpor.ONK3.m_tree hP prep_hArrs k hk _ ht.2.2, mElt]
 
 theorem tTest_of_twist {k : ℕ} (hk : k < 161280) (h : mElt k * sigmaPv (mElt k) = 1) :
     tTest k = true := by
@@ -68,11 +70,11 @@ theorem card_twist_le : Nat.card {x : Pv // x ∈ CM ∧ x * sigmaPv x = 1} ≤ 
   calc Nat.card _ ≤ Nat.card {k // k ∈ tList.toFinset} := Nat.card_le_card_of_injective _ hinj
     _ = tList.toFinset.card := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     _ ≤ tList.length := List.toFinset_card_le _
-    _ ≤ 1344 := t_count_check
+    _ ≤ 1344 := CertificateChecks.KernelSpor.ONK3.tList_len
 
 theorem cover_spec {k : ℕ} (hk : k < 161280) (h : mSim[k]! = mIm[k]!) :
     ∃ j < 60, fIm[j]! = mIm[k]! ∨ zfIm[j]! = mIm[k]! := by
-  have hc := allBelowN_spec cover_check hk
+  have hc := allBelowN_spec CertificateChecks.KernelSpor.ONK3.cover hk
   unfold cTest at hc
   rw [h] at hc
   simp only [beq_self_eq_true, Bool.not_true, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,

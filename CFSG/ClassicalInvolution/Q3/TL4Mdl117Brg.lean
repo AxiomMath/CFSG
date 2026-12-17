@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Certificates.Data.GH74.AE117
 
 public section
 
@@ -15,13 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.Mdl117
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr Certificates.AE117
 
 variable {n : ℕ}
-
-theorem ae117_check :
-    (adjCheck 5 () = true ∧ adjCheck 6 () = true ∧ adjCheck 7 () = true) ∧
-      (cocCheck₅ () = true ∧ cocCheck₆ () = true ∧ cocCheck₇ () = true) ∧
-      (genCheck₅ () = true ∧ genCheck₆ () = true ∧ genCheck₇ () = true) ∧
-      (spanCheck 5 () = true ∧ spanCheck 6 () = true ∧ spanCheck 7 () = true) :=
-  Certificates.certificate55114
 
 theorem inPi_iff (x : Wr n) : inPi x = true ↔ mkQ n x = 1 := by
   rw [show mkQ n x = 1 ↔ x ∈ piSub n from QuotientGroup.eq_one_iff x, mem_piSub]
@@ -59,50 +53,19 @@ theorem ord5Pi_iff (x : Wr n) : ord5Pi x = true ↔ orderOf (mkQ n x) = 5 := by
       rw [hp, orderOf_one] at h
       omega
 
-theorem indL_nil : indL ([] : List (Fin n)) = 0 := funext fun i => by simp [indL]
-
 theorem one_eq_mk : (1 : Wr 4) = ⟨vec4 [], 1⟩ := Wr.ext (funext fun i => by simp [vec4]; rfl) rfl
-
-theorem embedVec_vec4 (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) :
-    embedVec ι (vec4 s) = indL (s.map ι) := by
-  classical
-  funext x
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨i, rfl⟩ := hx
-    rw [embedVec_apply]
-    simp only [vec4, indL, List.mem_map, ι.injective.eq_iff, exists_eq_right]
-  · rw [embedVec_of_not_mem ι _ hx]
-    simp only [indL, List.mem_map]
-    split_ifs with h2
-    · obtain ⟨i, -, rfl⟩ := h2
-      exact absurd ⟨i, rfl⟩ hx
-    · rfl
-
-theorem embedPerm_swap (ι : Fin 4 ↪ Fin n) (i j : Fin 4) :
-    embedPerm ι (Equiv.swap i j) = Equiv.swap (ι i) (ι j) := by
-  classical
-  refine Equiv.ext fun x => ?_
-  by_cases hx : x ∈ Set.range ι
-  · obtain ⟨k, rfl⟩ := hx
-    rw [embedPerm_apply, ι.injective.map_swap]
-  · rw [embedPerm_of_not_mem ι _ hx, Equiv.swap_apply_of_ne_of_ne] <;> rintro rfl <;>
-      exact hx ⟨_, rfl⟩
-
-theorem embed_mk (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) (σ : Equiv.Perm (Fin 4)) :
-    embed ι ⟨vec4 s, σ⟩ = ⟨indL (s.map ι), embedPerm ι σ⟩ :=
-  Wr.ext (embedVec_vec4 ι s) rfl
 
 theorem embedPerm_d₁ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₁ = Equiv.swap (ι 0) (ι 1) * Equiv.swap (ι 2) (ι 3) := by
-  rw [d₁, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₁, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 theorem embedPerm_d₂ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₂ = Equiv.swap (ι 0) (ι 2) * Equiv.swap (ι 1) (ι 3) := by
-  rw [d₂, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₂, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 theorem embedPerm_d₃ (ι : Fin 4 ↪ Fin n) :
     embedPerm ι d₃ = Equiv.swap (ι 0) (ι 3) * Equiv.swap (ι 1) (ι 2) := by
-  rw [d₃, embedPerm_mul, embedPerm_swap, embedPerm_swap]
+  rw [d₃, embedPerm_mul, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap, PhilipHall.Frame.TwinPerp23.LemL.embedPerm_swap]
 
 theorem memLC_eq (ι : Fin 4 ↪ Fin n) (b : Bool) :
     memLC (ι 0) (ι 1) (ι 2) (ι 3) b = (if b then kList else kStarList).map (embed ι) := by
@@ -110,14 +73,6 @@ theorem memLC_eq (ι : Fin 4 ↪ Fin n) (b : Bool) :
   cases b <;>
     simp only [memLC, kList, kStarList, zQ, List.map_cons, List.map_nil, h1, embed_mk,
       embedPerm_d₁, embedPerm_d₂, embedPerm_d₃, embedPerm_one, Bool.false_eq_true, ↓reduceIte]
-
-theorem sort_eq (α : Finset (Fin n)) (h : α.card = 4) :
-    α.sort (· ≤ ·) = [emb α h 0, emb α h 1, emb α h 2, emb α h 3] := by
-  have hl : (α.sort (· ≤ ·)).length = 4 := by rw [Finset.length_sort, h]
-  apply List.ext_getElem (by rw [hl]; rfl)
-  intro i h1 h2
-  have hi : i < 4 := by rw [hl] at h1; exact h1
-  interval_cases i <;> simp [emb, Finset.orderEmbOfFin_apply]
 
 theorem memAtL_eq (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
     memAtL α b = (if b then kList else kStarList).map (embed (emb α h)) := by

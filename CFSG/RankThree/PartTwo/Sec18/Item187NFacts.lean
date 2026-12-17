@@ -46,13 +46,13 @@ theorem MinCex.ne_top (hX : MinCex A M H c X) : X ≠ ⊤ := by
   intro htop
   have : IsSimpleGroup G := hX.sec18H.isSimpleGroup
   obtain ⟨P, hP1, hP2, hMP⟩ := (mem_scriptM_iff.mp hX.sec18H.mem_scriptM).1.1
-  refine normalizer_ne_top_of_isPGroup_two hX.sec18H.nonabelian hP2 hP1 ?_
+  refine SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two hX.sec18H.nonabelian hP2 hP1 ?_
   rw [← hMP]
   exact top_le_iff.mp (htop ▸ hX.le_M)
 theorem MinCex.isKGroup (hX : MinCex A M H c X) : CFSG.IsKGroup ↥X :=
   (hX.sec18H.toTheoremFourHyp.sectionFourHyp hX.ne_top).kGroup
 theorem MinCex.isKGroup_Y (hX : MinCex A M H c X) : CFSG.IsKGroup (NSolY X) :=
-  CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hX.isKGroup _
+  IsKGroup.quotient hX.isKGroup _
 theorem MinCex.not_three_dvd_Y (hX : MinCex A M H c X) : ¬ 3 ∣ Nat.card (NSolY X) := fun h =>
   hX.not_three_dvd (h.trans (Subgroup.card_quotient_dvd_card _))
 theorem MinCex.rank_Y (hX : MinCex A M H c X) :
@@ -64,7 +64,7 @@ theorem MinCex.rank_Y (hX : MinCex A M H c X) :
 private theorem nsolMk_surjective_of_card (X : Subgroup G) : Function.Surjective (nsolMk X) := by
   have hker : (nsolMk X).ker = CFSG.pCore 2 ↥X := by
     ext x
-    rw [MonoidHom.mem_ker, nsolMk_eq_one_iff, pCoreOf_eq_map_pCore]
+    rw [MonoidHom.mem_ker, nsolMk_eq_one_iff, Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore]
     constructor
     · rintro ⟨y, hy, hyx⟩
       have : y = x := Subtype.ext hyx

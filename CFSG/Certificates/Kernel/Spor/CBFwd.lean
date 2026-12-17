@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Spor.CBLevelSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
 public import Certificates.Data.Kernel.Spor.ChainK
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -29,31 +32,6 @@ open CFSG.KC.Enum CFSG.KC.Pack CFSG.KS.PackFld
     (PTS POS PAR LAB : Nat → Nat) (lo cnt : Nat) : Bool :=
   allBlk lo (fun k => bIf(Nat.blt k m, cbPtF n m len STEP PTS POS PAR LAB k, true)) cnt
 
-theorem cbf_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem cbf_ne {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-theorem blt_false_of{a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (lt_of_blt e) h
-
-theorem bnot_of {b : Bool} (h : b = false) : Bool.not b = true := by
-  rw [h]
-  rfl
-
-theorem false_of_bnot {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem cbPtF_facts {n m len k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (h : cbPtF n m len STEP PTS POS PAR LAB k = true) :
     PTS k < n ∧ POS (PTS k) = k ∧
@@ -67,28 +45,28 @@ theorem cbPtF_facts {n m len k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR 
         (k ≠ 0 → lexLt (POS (STEP t (PTS k))) (len + t) (PAR k) (LAB k) = false) := by
   unfold cbPtF at h
   rw [strictB_eq, strictB_eq, strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
-  obtain ⟨h2, h3⟩ := band_iff.1 h2
-  obtain ⟨h3, h4⟩ := band_iff.1 h3
-  obtain ⟨h4, h5⟩ := band_iff.1 h4
+  obtain ⟨h1, h2⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h2
+  obtain ⟨h3, h4⟩ := band_true.1 h3
+  obtain ⟨h4, h5⟩ := band_true.1 h4
   refine ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun hk => ?_, fun hk hk1 => ?_,
     fun t ht => ?_⟩
-  · have := (bif_iff.1 h3).2 (cbf_beq_false hk)
-    obtain ⟨a1, a2⟩ := band_iff.1 this
-    obtain ⟨a2, a3⟩ := band_iff.1 a2
+  · have := (bif_iff.1 h3).2 (nbeqF hk)
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a2, a3⟩ := band_true.1 a2
     refine ⟨lt_of_blt a1, lt_of_blt a2, fun hl => ?_, fun hl => ?_⟩
-    · exact Nat.eq_of_beq_eq_true ((bif_iff.1 a3).1 (blt_of_lt hl))
-    · exact Nat.eq_of_beq_eq_true ((bif_iff.1 a3).2 (blt_false_of hl))
-  · have := (bif_iff.1 h4).2 (cbf_beq_false hk)
-    exact (bif_iff.1 this).1 (blt_of_lt hk1)
+    · exact Nat.eq_of_beq_eq_true ((bif_iff.1 a3).1 (blt_t hl))
+    · exact Nat.eq_of_beq_eq_true ((bif_iff.1 a3).2 (blt_false hl))
+  · have := (bif_iff.1 h4).2 (nbeqF hk)
+    exact (bif_iff.1 this).1 (blt_t hk1)
   · have := allN_spec h5 t ht
     rw [strictB_eq, strictB_eq] at this
-    obtain ⟨a1, a2⟩ := band_iff.1 this
-    obtain ⟨a2, a3⟩ := band_iff.1 a2
-    obtain ⟨a3, a4⟩ := band_iff.1 a3
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a2, a3⟩ := band_true.1 a2
+    obtain ⟨a3, a4⟩ := band_true.1 a3
     refine ⟨lt_of_blt a1, lt_of_blt a2, fun hp => ?_, fun hk => ?_⟩
-    · exact false_of_bnot ((bif_iff.1 a3).2 (cbf_beq_false hp))
-    · exact false_of_bnot ((bif_iff.1 a4).2 (cbf_beq_false hk))
+    · exact Bool.eq_false_of_not_eq_true' ((bif_iff.1 a3).2 (nbeqF hp))
+    · exact Bool.eq_false_of_not_eq_true' ((bif_iff.1 a4).2 (nbeqF hk))
 
 theorem cbPt_of_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (h1 : PTS k < n) (h2 : POS (PTS k) = k)
@@ -100,17 +78,17 @@ theorem cbPt_of_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR 
     cbPt n m r STEP PTS POS PAR LAB k = true := by
   unfold cbPt
   rw [strictB_eq, strictB_eq, strictB_eq]
-  refine band_iff.2 ⟨blt_of_lt h1, band_iff.2 ⟨by rw [h2]; exact Nat.beq_refl k,
-    band_iff.2 ⟨bif_iff.2 ⟨fun _ => rfl, fun hk => ?_⟩,
-    band_iff.2 ⟨bif_iff.2 ⟨fun _ => rfl, fun hk => ?_⟩, allN_of_forall fun j hj => ?_⟩⟩⟩⟩
-  · obtain ⟨a1, a2, a3⟩ := h3 (cbf_ne hk)
-    exact band_iff.2 ⟨blt_of_lt a1, band_iff.2 ⟨blt_of_lt a2, by rw [a3]; exact Nat.beq_refl _⟩⟩
-  · have hk' : k ≠ 0 := cbf_ne hk
+  refine band_true.2 ⟨blt_t h1, band_true.2 ⟨by rw [h2]; exact Nat.beq_refl k,
+    band_true.2 ⟨bif_iff.2 ⟨fun _ => rfl, fun hk => ?_⟩,
+    band_true.2 ⟨bif_iff.2 ⟨fun _ => rfl, fun hk => ?_⟩, allN_of_forall fun j hj => ?_⟩⟩⟩⟩
+  · obtain ⟨a1, a2, a3⟩ := h3 (nbeq_ne hk)
+    exact band_true.2 ⟨blt_t a1, band_true.2 ⟨blt_t a2, by rw [a3]; exact Nat.beq_refl _⟩⟩
+  · have hk' : k ≠ 0 := nbeq_ne hk
     refine bif_iff.2 ⟨fun hs => h4 hk' (lt_of_blt hs), fun _ => rfl⟩
   · obtain ⟨a1, a2, a3⟩ := h5 j hj
     rw [strictB_eq, strictB_eq]
-    refine band_iff.2 ⟨blt_of_lt a1, band_iff.2 ⟨blt_of_lt a2, bif_iff.2 ⟨fun _ => rfl, fun hp => ?_⟩⟩⟩
-    exact bnot_of (a3 (cbf_ne hp))
+    refine band_true.2 ⟨blt_t a1, band_true.2 ⟨blt_t a2, bif_iff.2 ⟨fun _ => rfl, fun hp => ?_⟩⟩⟩
+    exact Lean.Grind.Bool.not_eq_of_eq_false (a3 (nbeq_ne hp))
 
 theorem cbPt_of_fwd {n m len : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (hmn : m ≤ n) (hinv : ∀ t < len, ∀ x < n, STEP (len + t) (STEP t x) = x)
@@ -124,8 +102,8 @@ theorem cbPt_of_fwd {n m len : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LA
     unfold cbPos at h
     rw [strictB_eq] at h
     have hq' : POS y ≠ n := by omega
-    have := (bif_iff.1 h).2 (cbf_beq_false hq')
-    exact Nat.eq_of_beq_eq_true (band_iff.1 this).2
+    have := (bif_iff.1 h).2 (nbeqF hq')
+    exact Nat.eq_of_beq_eq_true (band_true.1 this).2
   have hsurj : ∀ t < len, ∀ k' < m, ∃ k < m, STEP t (PTS k) = PTS k' := by
     intro t ht
     let φ : Fin m → Fin m := fun k => ⟨POS (STEP t (PTS k.val)), ((hF k.val k.2).2.2.2.2 t ht).2.1⟩
@@ -190,7 +168,7 @@ theorem cbPtF_of_range {n m len NS : Nat} {STEP : Nat → Nat → Nat} {PTS POS 
   have e : Nat.add (Nat.mul (k / 16) 16) (k % 16) = k := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  rw [e, blt_of_lt hk] at h
+  rw [e, blt_t hk] at h
   exact h
 
 theorem stepX_inv {F FI : Nat → Nat → Nat} {IDX : Nat → Nat} {len n : Nat}
@@ -199,7 +177,7 @@ theorem stepX_inv {F FI : Nat → Nat → Nat} {IDX : Nat → Nat} {len n : Nat}
       (CFSG.KS.CH.stepX F FI IDX len t x) = x := by
   intro t ht x hx
   unfold CFSG.KS.CH.stepX
-  simp only [blt_of_lt ht, blt_false_of (by omega : ¬ len + t < len), Nat.sub_eq,
+  simp only [blt_t ht, blt_false (by omega : ¬ len + t < len), Nat.sub_eq,
     Nat.add_sub_cancel_left]
   exact h t ht x hx
 

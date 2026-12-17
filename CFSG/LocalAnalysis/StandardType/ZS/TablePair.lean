@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.TableCommon
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 
 public section
 
@@ -21,13 +23,6 @@ private theorem one_add_pow_prime_of_square_zero {M : Module.End (ZMod p) U} (hM
         add_zero, succ_nsmul]
       abel
   rw [hpow p, ← Nat.cast_smul_eq_nsmul (ZMod p) p M, ZMod.natCast_self, zero_smul, add_zero]
-
-theorem orderOf_reflection_mul_dvd_of_four (hp : p ≠ 2) {a b : U}
-    {φ ψ : Module.Dual (ZMod p) U} (hφ : φ a = 2) (hψ : ψ b = 2) (h4 : φ b * ψ a = 4) :
-    orderOf (Module.reflection hφ * Module.reflection hψ) ∣ p := by
-  rw [orderOf_dvd_iff_pow_eq_one]
-  exact CFSG.StandardType.reflection_mul_reflection_pow_char hφ hψ
-    ((Fact.out : p.Prime).odd_of_ne_two hp) h4
 
 theorem orderOf_reflection_mul_dvd_of_eq_zero {a b : U}
     {φ ψ : Module.Dual (ZMod p) U} (hφ : φ a = 2) (hψ : ψ b = 2) (h0 : φ b = 0) :
@@ -241,13 +236,6 @@ private theorem map_reflection_eq_span_pair (u v : U) {χ : Module.Dual (ZMod p)
   exact Submodule.mem_map.mpr ⟨Module.reflection hχ y,
     hle (Submodule.mem_map.mpr ⟨y, hy, rfl⟩), Module.involutive_reflection hχ y⟩
 
-private theorem root_ne_zero_of_eq_two (hp : p ≠ 2) {a : U} {φ : Module.Dual (ZMod p) U}
-    (hφ : φ a = 2) : a ≠ 0 := by
-  intro h
-  have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
-  rw [h, map_zero] at hφ
-  exact h2 hφ.symm
-
 private theorem map_pair_eq_span_pair {a b : U} {φ ψ : Module.Dual (ZMod p) U}
     (hφ : φ a = 2) (hψ : ψ b = 2) :
     Submodule.map (Module.reflection hφ : U →ₗ[ZMod p] U) (Submodule.span (ZMod p) {a, b}) =
@@ -360,7 +348,7 @@ theorem splitSupport_closure_reflection_pair (hp : p ≠ 2) {a b : U}
     {φ ψ : Module.Dual (ZMod p) U} (hφ : φ a = 2) (hψ : ψ b = 2) (hα : φ b ≠ 0) (hβ : ψ a ≠ 0)
     (h4 : φ b * ψ a ≠ 4) :
     SplitSupport (Subgroup.closure {Module.reflection hφ, Module.reflection hψ}) 2 := by
-  have ha := root_ne_zero_of_eq_two hp hφ
+  have ha := ne_zero_of_pairing hp hφ
   have hli := linearIndependent_pair_of_pairing hφ hψ h4 ha
   obtain ⟨hmr, hms⟩ := map_pair_eq_span_pair hφ hψ
   have hfix := closure_pair_fixes_ker_inf hφ hψ

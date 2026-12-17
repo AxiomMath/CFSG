@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenTargets
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,13 +19,6 @@ section Syl
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem natCard_isSylow2In_eq {V P : Subgroup G} (h : IsSylow2In V P) :
-    Nat.card V = 2 ^ (Nat.card P).factorization 2 := by
-  obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 ↥P))
-  have h1 := h.natCard_eq (isSylow2In_map_sylow P Q)
-  rw [h1, Subgroup.card_map_of_injective P.subtype_injective]
-  exact Sylow.card_eq_multiplicity Q
-
 theorem natCard_le_of_eq_sup_oddCoreOf {X J T P : Subgroup G} (hJX : J ≤ X)
     (hX : X = J ⊔ oddCoreOf X) (hT : IsSylow2In T J) (hPX : P ≤ X) (hP : IsPGroup 2 P) :
     Nat.card P ≤ Nat.card T := by
@@ -33,8 +27,8 @@ theorem natCard_le_of_eq_sup_oddCoreOf {X J T P : Subgroup G} (hJX : J ≤ X)
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hPX hx))
   have hJN : J ≤ Subgroup.normalizer (oddCoreOf X : Set G) := fun x hx =>
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hJX hx))
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hPN
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hJN
+  have h1 := nfCard_sup_mul_card_inf hPN
+  have h2 := nfCard_sup_mul_card_inf hJN
   have hinf : P ⊓ oddCoreOf X = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -64,7 +58,7 @@ theorem natCard_le_of_eq_sup_oddCoreOf {X J T P : Subgroup G} (hJX : J ≤ X)
   have hJ0 : Nat.card J ≠ 0 := Nat.card_pos.ne'
   rw [hn] at h4 ⊢
   have h7 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hJ0).mp h4
-  rw [natCard_isSylow2In_eq hT]
+  rw [AscL62.natCard_eq_pow_of_isSylow2In hT]
   exact Nat.pow_le_pow_right (by norm_num) h7
 
 theorem isSylow2In_of_eq_sup_oddCoreOf {X J T : Subgroup G} (hJX : J ≤ X)

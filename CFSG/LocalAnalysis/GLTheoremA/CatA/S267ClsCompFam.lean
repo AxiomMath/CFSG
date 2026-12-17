@@ -271,7 +271,7 @@ theorem transpose_mul_mul_of_mem_isomGL_toBilin' {J : Matrix ι ι K} {g : GL ι
   have h := mem_isomGL.mp hg (Pi.single i 1) (Pi.single j 1)
   rw [← Matrix.toBilin'_single ((g : Matrix ι ι K)ᵀ * J * (g : Matrix ι ι K)),
     ← Matrix.toBilin'_comp, ← Matrix.toBilin'_single J, LinearMap.BilinForm.comp_apply,
-    Matrix.toLin'_apply, Matrix.toLin'_apply]
+    Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact h
 
 theorem blkI_le_statedSp {r : ℕ}

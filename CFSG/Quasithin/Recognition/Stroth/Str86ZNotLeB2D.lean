@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Setup
 
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoChain
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -137,7 +138,7 @@ theorem str86_bigB_le_normalizer_D_sup
     have hcQ1h : c ∈ Subgroup.normalizer ((MulAut.conj h • Q1 L1 L2 S : Subgroup G) : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro x
-      simp only [mem_conj_smul_iff']
+      simp only [H13.AS91.mem_conj_smul]
       have hN := hBQ1 hchB
       have e : h⁻¹ * (c * x * c⁻¹) * h = (h⁻¹ * c * h) * (h⁻¹ * x * h) * (h⁻¹ * c * h)⁻¹ := by
         group
@@ -154,7 +155,7 @@ theorem str86_bigB_le_normalizer_D_sup
       Subgroup.zpowers_le.mpr hcD
     have hzp1 : Subgroup.zpowers c ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
       Subgroup.zpowers_le.mpr (hBQ1 hcB)
-    exact F1.le_normalizer_sup hzp hzp1 (Subgroup.mem_zpowers c)
+    exact A1a.le_normalizer_sup hzp hzp1 (Subgroup.mem_zpowers c)
   intro b hb
   obtain ⟨q, hq, hqb⟩ := str86_exists_q1_mul_mem_conj_bigB hF hSB h1 hn hL2 hh hhB hb
   have hqX : q ∈ Subgroup.normalizer (X : Set G) :=
@@ -202,7 +203,7 @@ theorem str86_b2_relIndex_D
     rw [hsec, hDQ1]
     have hconjD : MulAut.conj h • (Q1 L1 L2 S ⊓ Q2 L1 L2 S) = D := by
       ext x
-      rw [hD, mem_conj_smul_iff', Subgroup.mem_inf, Subgroup.mem_inf, mem_conj_smul_iff']
+      rw [hD, H13.AS91.mem_conj_smul, Subgroup.mem_inf, Subgroup.mem_inf, H13.AS91.mem_conj_smul]
       have hQ2x : h⁻¹ * x * h ∈ Q2 L1 L2 S ↔ x ∈ Q2 L1 L2 S := by
         have := Subgroup.mem_normalizer_iff.mp (hQ2P2 ((P2 L1 L2 S).inv_mem hh)) x
         rw [inv_inv] at this
@@ -210,7 +211,7 @@ theorem str86_b2_relIndex_D
       rw [hQ2x]
     have hconjK : MulAut.conj h • str86Core L1 L2 S = str86Core L1 L2 S := by
       ext x
-      rw [mem_conj_smul_iff']
+      rw [H13.AS91.mem_conj_smul]
       have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_str86Core L1 L2 S
         ((P2 L1 L2 S).inv_mem hh)) x)
       rw [inv_inv] at this

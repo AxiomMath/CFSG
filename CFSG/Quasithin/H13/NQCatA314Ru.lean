@@ -23,7 +23,7 @@ theorem ru_centralizer :
       Subgroup.centralizer ({z₀} : Set (J ruData)) = ruCtx.Y 1 := by
   obtain ⟨z₀, hz2, hZ, hzT⟩ := ruCtx_centre
   have : FaithfulSMul (J ruData) (Fin ruData.n) :=
-    faithfulSMul_of_base (base_lt ru_facts) (base_property ru_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
   have hsT : ruCtx.D.sTabs = ruSTabsL := ru_D_sTabs
   obtain ⟨-, hr, hnc⟩ := Certificates.certificate4215
   have hnc2 : ncChk ruData.n ruCtx.ta ruSLPL[154]! = true := hnc
@@ -58,7 +58,7 @@ theorem desc_ru
   have hTL := hT.1
   have hBc : Nat.card B = 122880 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B)
-    rw [show Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 60 from A314.card_isAlt_five hA, hO] at h1
+    rw [show Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 60 from L32A.C.card_of_isAlt_five hA, hO] at h1
     norm_num at h1
     exact h1
   have hX := sup_ne_of_isSimpleGroup hB hBL hne hLs
@@ -90,7 +90,7 @@ theorem desc_ru
       Nat.card (Subgroup.centralizer ({z₀} : Set (J ruData))) := by
     rw [card_sup_subgroupOf hBL hTL, hXc, hC, hY1]
   obtain ⟨z', hz'T, hz'c, hz'o, hXeq⟩ := @exists_eq_centralizer_of_unique (J ruData) ↥L
-    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv ru_facts.toBaseFacts)) ruCtx.S ru_S_sylow z₀
+    (Subgroup.toGroup _) _ _ _ (eL.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)) ruCtx.S ru_S_sylow z₀
     hz0Z huniq (T.subgroupOf L) ((B ⊔ T).subgroupOf L) (isSylowTwoOf_top_subgroupOf hT) hXT hXL
   set z : G := (z' : G) with hzdef
   have hCX : L ⊓ Subgroup.centralizer ({z} : Set G) = B ⊔ T := by

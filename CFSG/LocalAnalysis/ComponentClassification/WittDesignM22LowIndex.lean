@@ -5,8 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22PointStabi
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
 public import Certificates.Certificate2195
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndexInputs
-public import Certificates.Certificate2033
-public import Certificates.Certificate3029
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import Certificates.Kernel.LocalComp.WittA2033
 
 public noncomputable section
 
@@ -107,17 +107,9 @@ theorem mem_normalizer_zpowers_iff {G : Type*} [Group G] [Finite G] (z g : G) :
       have : y = x := (MulAut.conj g).injective e
       exact this ▸ hy
 
-theorem factorization_prime_mul {p m : ℕ} (hp : p.Prime) (hm : ¬p ∣ m) :
-    (p * m).factorization p = 1 := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Nat.factorization_mul hp.ne_zero hm0, Finsupp.add_apply, hp.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-
 @[expose] def sylowOfCard {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime] {m : ℕ}
     (hG : Nat.card G = p * m) (hm : ¬p ∣ m) (K : Subgroup G) (hK : Nat.card K = p) : Sylow p G :=
-  Sylow.ofCard K (by rw [hG, factorization_prime_mul hp.out hm, pow_one, hK])
+  Sylow.ofCard K (by rw [hG, factorization_mul_self hp.out hm, pow_one, hK])
 
 theorem table_facts :
     (∀ x, ofTable zTab x = (CFSG.Sporadic.Mathieu.m22gA * CFSG.Sporadic.Mathieu.m22gB) x) ∧
@@ -128,12 +120,7 @@ theorem table_facts :
     (∀ x, (ofTable yTab)^[7] x = x) ∧ ofTable yTab 0 ≠ 0 ∧
     (∀ x, ofTable wTab (ofTable zTab x) = ofTable zPowTabs[9]! (ofTable wTab x)) ∧
     (∀ x, ofTable cTab (ofTable wTab x) = ofTable wPowTabs[2]! (ofTable cTab x)) :=
-  Certificates.certificate2033.1
-
-theorem count_tables : m22Count (fun g => ∀ x, g x = ofTable wTab x) = 1 ∧
-    m22Count (fun g => ∀ x, g x = ofTable cTab x) = 1 ∧
-    m22Count (fun g => ∀ x, g x = ofTable yTab x) = 1 :=
-  Certificates.certificate2033.2.1
+  CertificateChecks.KernelLC.Witt.facts2033.1
 
 theorem count_normalizers :
     m22Count (fun f => ∃ j : Fin 11, ∀ x, f (ofTable zTab x) = ofTable zPowTabs[j.val]! (f x)) =
@@ -142,7 +129,7 @@ theorem count_normalizers :
       20 ∧
     m22Count (fun f => ∃ j : Fin 7, ∀ x, f (ofTable yTab x) = ofTable yPowTabs[j.val]! (f x)) =
       21 :=
-  Certificates.certificate2033.2.2
+  CertificateChecks.KernelLC.Witt.facts2033.2.2
 
 theorem exists_of_table {t : Array ℕ} (h : m22Count (fun g => ∀ x, g x = ofTable t x) = 1) :
     ∃ w : M22, ⇑(w : Equiv.Perm (Fin 22)) = ofTable t := by
@@ -151,23 +138,23 @@ theorem exists_of_table {t : Array ℕ} (h : m22Count (fun g => ∀ x, g x = ofT
 
 @[expose] def z₀ : M22 := CFSG.Sporadic.Mathieu.m22a * CFSG.Sporadic.Mathieu.m22b
 
-@[expose] def w₁ : M22 := (exists_of_table count_tables.1).choose
+@[expose] def w₁ : M22 := (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.1).choose
 
-@[expose] def c₄ : M22 := (exists_of_table count_tables.2.1).choose
+@[expose] def c₄ : M22 := (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.2.1).choose
 
-@[expose] def y₀ : M22 := (exists_of_table count_tables.2.2).choose
+@[expose] def y₀ : M22 := (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.2.2).choose
 
 theorem coe_z₀ : ⇑(z₀ : Equiv.Perm (Fin 22)) = ofTable zTab :=
   funext fun x => (table_facts.1 x).symm
 
 theorem coe_w₁ : ⇑(w₁ : Equiv.Perm (Fin 22)) = ofTable wTab :=
-  (exists_of_table count_tables.1).choose_spec
+  (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.1).choose_spec
 
 theorem coe_c₄ : ⇑(c₄ : Equiv.Perm (Fin 22)) = ofTable cTab :=
-  (exists_of_table count_tables.2.1).choose_spec
+  (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.2.1).choose_spec
 
 theorem coe_y₀ : ⇑(y₀ : Equiv.Perm (Fin 22)) = ofTable yTab :=
-  (exists_of_table count_tables.2.2).choose_spec
+  (exists_of_table CertificateChecks.KernelLC.Witt.count_tables.2.2).choose_spec
 
 theorem coe_pow_apply (g : M22) (j : ℕ) (x : Fin 22) :
     ((g ^ j : M22) : Equiv.Perm (Fin 22)) x = (⇑(g : Equiv.Perm (Fin 22)))^[j] x := by

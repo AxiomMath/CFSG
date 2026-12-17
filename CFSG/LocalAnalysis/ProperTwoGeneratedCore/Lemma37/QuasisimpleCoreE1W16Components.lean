@@ -7,6 +7,7 @@ import CFSG.GroupTheory.LocalCores.PrimeSetCore
 import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
 import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.Local
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -31,10 +32,10 @@ theorem exists_mem_inf_inv_mul_mem_centralizer_of_isComponent (hO : pPrimeCore 2
     intro x hxK hxC
     have hmem : (⟨x, hxK⟩ : K) ∈ center K := mem_center_iff.mpr fun y =>
       Subtype.ext ((mem_centralizer_iff.mp hxC) y y.2)
-    rw [Walter.center_eq_bot_of_isSimpleGroup hnonab, mem_bot] at hmem
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnonab, mem_bot] at hmem
     exact congrArg Subtype.val hmem
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (Walter.isSubnormal_of_isComponentOf hK')
+    (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK')
   have hPmem : ∀ x : K, x ∈ (P : Subgroup K) ↔ (x : Y) ∈ (R : Subgroup Y) := by
     intro x
     constructor
@@ -90,7 +91,7 @@ theorem sylow_le_of_isComponent_of_fpf (hO : pPrimeCore 2 Y = ⊥) (R : Sylow 2 
   have : IsSimpleGroup K := Walter.isSimpleGroup_of_isComponentOf hO hY hK'
   have hnonab := Walter.nonabelian_of_isComponentOf hK'
   obtain ⟨P, hP⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (Walter.isSubnormal_of_isComponentOf hK')
+    (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK')
   have hPmem : ∀ x : K, x ∈ (P : Subgroup K) ↔ (x : Y) ∈ (R : Subgroup Y) := by
     intro x
     constructor

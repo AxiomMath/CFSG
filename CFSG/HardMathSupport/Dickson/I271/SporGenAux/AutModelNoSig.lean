@@ -4,24 +4,13 @@ public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.NoSigArith
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PlaneKill
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.RankOK
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.I271
 
 open CFSG.Open CFSG.Sporadic.SmallOddCore
-
-theorem conj_injective_of_center_bot_sg {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun y => by
-    have h1 := congrArg (fun f : MulAut X => f y) hx
-    change x * y * x⁻¹ = y at h1
-    calc y * x = x * y * x⁻¹ * x := by rw [h1]
-      _ = x * y := by group
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
 
 section Model
 
@@ -53,16 +42,6 @@ theorem PFree.of_isPGroup {M : Type*} [Group M] {p : ℕ} {S : Subgroup M} (h : 
   have hcop' : Nat.Coprime (orderOf u) (p ^ n) := Nat.Coprime.pow_right n hcop
   exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop' (orderOf_dvd_of_pow_eq_one hn'))
 
-theorem isElemAbelian_of_map_injective' {X Y : Type*} [Group X] [Group Y] {f : X →* Y}
-    (hf : Function.Injective f) {p : ℕ} {P : Subgroup X} (hP : IsElemAbelian p (P.map f)) :
-    IsElemAbelian p P := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val
-      (hP.1.is_comm.comm ⟨f a, a, a.2, rfl⟩ ⟨f b, b, b.2, rfl⟩)
-  · rw [map_pow, map_one]
-    exact hP.2 _ ⟨x, hx, rfl⟩
-
 theorem noSig_of_autModel_rank {M : Type*} [Group M] [Finite M] {P R : Subgroup M}
     (h : AutModel P R) {p : ℕ} (hp : p.Prime) (Q0 : Subgroup ↥P)
     (hQ : IsElemAbelian p Q0) (hQ2 : Nat.card Q0 = p ^ 2)
@@ -74,7 +53,7 @@ theorem noSig_of_autModel_rank {M : Type*} [Group M] [Finite M] {P R : Subgroup 
   have : Finite ↥P := inferInstance
   have hcen : Subgroup.center ↥P = ⊥ := autModel_center_eq_bot h
   have hinj : Function.Injective (MulAut.conj : ↥P →* MulAut ↥P) :=
-    conj_injective_of_center_bot_sg hcen
+    conj_injective_of_center_bot hcen
   have hEel : IsElemAbelian p (Q0.map (MulAut.conj : ↥P →* MulAut ↥P)) := hQ.map _
   have hEcard : Nat.card (Q0.map (MulAut.conj : ↥P →* MulAut ↥P)) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective hinj, hQ2]

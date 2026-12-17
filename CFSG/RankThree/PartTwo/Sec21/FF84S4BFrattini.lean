@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Sylow
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S19
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem not_three_dvd_card_of_isPGroup_two' {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨k, hk⟩ := hX.exists_card_eq
-  rw [hk]
-  intro h
-  have h3 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
 theorem B_frattini_B {S B : Subgroup G} (hS : IsPGroup 2 S) (hB : IsPGroup 3 B) (hBS : B ≤ Nor S)
     (_hSN : S ⊓ Nor B = S ⊓ CenS B) :
     Nor (S ⊔ B) ⊓ Nor S = (S ⊔ B) ⊓ Nor S ⊔ Nor B ⊓ Nor S := by
@@ -28,7 +21,7 @@ theorem B_frattini_B {S B : Subgroup G} (hS : IsPGroup 2 S) (hB : IsPGroup 3 B) 
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 B (S ⊔ B) := by
     rw [sup_comm]
     exact CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Syl.isSylowOf_sup hB
-      (not_three_dvd_card_of_isPGroup_two' hS) hBS
+      (not_three_dvd_of_isPGroup_two hS) hBS
   have hLM : S ⊔ B ≤ Nor (S ⊔ B) ⊓ Nor S := le_inf Subgroup.le_normalizer hLS
   have hFr := CFSG.LocalAnalysis.UniquenessCase.UC6.frattini_of_isSylowOf
     (H := Nor (S ⊔ B) ⊓ Nor S) (L := S ⊔ B) (P := B) hLM inf_le_left hsyl

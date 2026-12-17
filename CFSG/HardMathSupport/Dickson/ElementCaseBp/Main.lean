@@ -10,31 +10,6 @@ namespace CFSG.HardMathSupport.Dickson.ElementCaseBp
 open CFSG.ClassicalInvolution.Balance.LocalBalance CFSG.HardMathSupport.Timmesfeld.Balance
 open scoped commutatorElement
 
-private theorem mem_normalizer_of_conjSub_eq' {Y : Type*} [Group Y] {g : Y} {K : Subgroup Y}
-    (h : conjSub g K = K) : g ∈ Subgroup.normalizer (K : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have := conj_mem_conjSub (g := g) hy
-    rwa [h] at this
-  · intro hy
-    have h1 : g * y * g⁻¹ ∈ conjSub g K := by rw [h]; exact hy
-    have := mem_conjSub_iff.1 h1
-    have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    rwa [e] at this
-
-private theorem commutator_le_left_of_le_normalizer {Y : Type*} [Group Y] {K L : Subgroup Y}
-    (hL : L ≤ Subgroup.normalizer (K : Set Y)) : ⁅K, L⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro k hk l hl
-  have h := (Subgroup.mem_normalizer_iff.mp (hL hl) k⁻¹).mp (K.inv_mem hk)
-  have e : ⁅k, l⁆ = k * (l * k⁻¹ * l⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact K.mul_mem hk h
-
 private theorem commutator_eq_bot_of_le_sSup {Y : Type*} [Group Y] {L O : Subgroup Y}
     {𝒦 : Set (Subgroup Y)} (hL : ⁅L, L⁆ = L) (hLE : L ≤ sSup 𝒦)
     (hK : ∀ K ∈ 𝒦, ⁅L, O⁆ ≤ Subgroup.centralizer (K : Set Y)) : ⁅L, O⁆ = ⊥ := by
@@ -87,7 +62,7 @@ theorem commutator_pLayer_pPrimeCore_centralizer_eq_bot {Z : Type} [Group Z] [Fi
     by_cases hxK : x ∈ Subgroup.normalizer (K : Set Z)
     · exact commutator_le_centralizer_of_mem_normalizer hKc (hK K hKc).2 hxK hxc hLC hL hLE
         (hN K hKc)
-    · have hmoved : conjSub x K ≠ K := fun h => hxK (mem_normalizer_of_conjSub_eq' h)
+    · have hmoved : conjSub x K ≠ K := fun h => hxK (Solomon.Coordinator.mem_normalizer_of_conjSub_eq h)
       have hOK : O ≤ Subgroup.centralizer (K : Set Z) := by
         intro d hd
         rw [Subgroup.mem_centralizer_iff]
@@ -103,7 +78,7 @@ theorem commutator_pLayer_pPrimeCore_centralizer_eq_bot {Z : Type} [Group Z] [Fi
         rw [h0]
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr bot_le
       have h2 : ⁅⁅K, L⁆, O⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-        ((commutator_le_left_of_le_normalizer hLK).trans hKO)
+        ((Quasithin.F112W.commutator_le_self_of_le_normalizer hLK).trans hKO)
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2)
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp

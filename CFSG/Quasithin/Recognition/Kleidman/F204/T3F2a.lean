@@ -2,29 +2,17 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFAll
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin.Kleidman.F204
 
 open Subgroup
-
-theorem card_mul_le_card_mul_card_inf {G : Type*} [Group G] [Finite G] {V C₁ C₂ : Subgroup G}
-    (h1 : C₁ ≤ V) (h2 : C₂ ≤ V) :
-    Nat.card C₁ * Nat.card C₂ ≤ Nat.card V * Nat.card (C₁ ⊓ C₂ : Subgroup G) := by
-  have e1 : (C₂.relIndex C₁) * Nat.card (C₂ ⊓ C₁ : Subgroup G) = Nat.card C₁ :=
-    Subgroup.relIndex_mul_card C₂ C₁
-  have e2 : (C₂.relIndex V) * Nat.card (C₂ ⊓ V : Subgroup G) = Nat.card V :=
-    Subgroup.relIndex_mul_card C₂ V
-  rw [inf_eq_left.mpr h2] at e2
-  have hle : C₂.relIndex C₁ ≤ C₂.relIndex V :=
-    Subgroup.relIndex_le_of_le_right h1 (by unfold Subgroup.relIndex; exact index_ne_zero_of_finite)
-  rw [inf_comm] at e1
-  calc Nat.card C₁ * Nat.card C₂
-      = (C₂.relIndex C₁ * Nat.card (C₁ ⊓ C₂ : Subgroup G)) * Nat.card C₂ := by rw [e1]
-    _ ≤ (C₂.relIndex V * Nat.card (C₁ ⊓ C₂ : Subgroup G)) * Nat.card C₂ :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hle)
-    _ = Nat.card V * Nat.card (C₁ ⊓ C₂ : Subgroup G) := by rw [← e2]; ring
 
 theorem sixteen_mul_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGroup 2 W)
     (σ : Equiv.Perm W) (hσ5 : σ ^ 5 = 1) (hσ : σ ≠ 1) (C : Subgroup W)
@@ -39,7 +27,7 @@ theorem sixteen_mul_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGro
     apply Nat.card_congr
     exact (Equiv.subtypeEquivRight fun w => (hC w).symm)
   have hcong : 2 ^ n ≡ 2 ^ k [MOD 5] := by
-    have h := card_modEq_fix_five σ hσ5
+    have h := lit_card_modEq_fix σ hσ5
     rw [hfixeq, hk, hn] at h
     exact h
   have hkle : k ≤ n := (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp
@@ -65,7 +53,7 @@ theorem sixteen_mul_le_card_of_fix {W : Type*} [Group W] [Finite W] (hW : IsPGro
       norm_num
     have h2 := Nat.ModEq.cancel_left_of_coprime (Nat.Coprime.symm hcop) h1
     exact h2
-  have h4 : 4 ∣ d := four_dvd_of_two_pow_mod_five d hmod
+  have h4 : 4 ∣ d := four_dvd_of_pow_two d hmod
   rw [hn, hk]
   have hpow : 2 ^ 4 ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by
     obtain ⟨c, rfl⟩ := h4
@@ -114,7 +102,7 @@ theorem sixteen_mul_le_card_of_five {G : Type*} [Group G] [Finite G] {V : Subgro
     have e : C = (V ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf V := by
       rw [Subgroup.inf_subgroupOf_left]
     rw [e]
-    exact natCard_subgroupOf' inf_le_left
+    exact natCard_subgroupOf inf_le_left
   rw [hcard] at this
   exact this
 
@@ -207,7 +195,7 @@ theorem fa5_ff_card' {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
   have hA₂ : IsPGroup 2 (A.map (MulAut.conj g).toMonoidHom) := hA.map _
   have hmapA₂ : (A.map (MulAut.conj g).toMonoidHom).map φ =
       (A.map φ).map (MulAut.conj x).toMonoidHom := by
-    rw [map_map_conj, hg]
+    rw [Timmesfeld.RankOne.map_map_conj, hg]
   have hinjx : Function.Injective (MulAut.conj x).toMonoidHom := (MulAut.conj x).injective
   have hK₂ : Nat.card ((A.map (MulAut.conj g).toMonoidHom).map φ) = 4 := by
     rw [hmapA₂, Subgroup.card_map_of_injective hinjx, hK1]
@@ -257,7 +245,7 @@ theorem fa5_ff_card' {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
       · intro h hh
         obtain ⟨a, -, rfl⟩ := Subgroup.mem_map.mp hh
         exact Subgroup.mem_centralizer_iff.mp hvL _ a.2
-  have hprod := card_mul_le_card_mul_card_inf
+  have hprod := card_mul_card_le_card_mul_card_inf
     (inf_le_left : V ⊓ Subgroup.centralizer ((A.map L.subtype : Subgroup G) : Set G) ≤ V)
     (inf_le_left : V ⊓ Subgroup.centralizer
       ((((A.map (MulAut.conj g).toMonoidHom).map L.subtype : Subgroup G)) : Set G) ≤ V)
@@ -293,7 +281,7 @@ theorem fa5_ff_all' {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
     obtain ⟨x, hx⟩ := exists_conj_map_eq_alt5 (A.map φ) (T.map φ) hK1 hT
     obtain ⟨g, hg⟩ := hφ x
     have hBφ : (A.map (MulAut.conj g).toMonoidHom).map φ = T.map φ := by
-      rw [map_map_conj, hg, hx]
+      rw [Timmesfeld.RankOne.map_map_conj, hg, hx]
     rw [inf_centralizer_eq_of_map_eq φ hker hBφ.symm,
       card_inf_centralizer_conj_L hLV g, hC4]
   · intro T₁ T₂ h1 h2 hne

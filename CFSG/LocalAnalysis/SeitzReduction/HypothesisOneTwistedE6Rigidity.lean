@@ -97,7 +97,7 @@ theorem mem_graphFixedRootBorel_of_normalizes_fixedHeightSeries {t : TwistTag}
               (mem_relWeylTwist_iff_smul t).1 hwρ, ih]
             rfl
         show height (w • permLattice (t.perm ^ k) γ) < 0
-        rw [hcomm, height_permLattice]
+        rw [hcomm, ToralSign.height_permLattice]
         exact hneg
       have hB : n * z * n⁻¹ ∈ borelGroup t.tag K :=
         Subgroup.mem_sup_right (heightSeries_le_posUnipotent _ hx)
@@ -137,9 +137,9 @@ theorem mem_graphFixedRootBorel_of_normalizes_fixedHeightSeries {t : TwistTag}
       rintro _ ⟨β, hβ, rfl⟩
       refine ⟨permLattice t.perm β, ⟨hβ.1.permLattice t.cartan_perm, ?_, ?_⟩,
         (mem_relWeylTwist_iff_smul t).1 hwρ β⟩
-      · rw [height_permLattice]
+      · rw [ToralSign.height_permLattice]
         exact hβ.2.1
-      · rw [height_permLattice]
+      · rw [ToralSign.height_permLattice]
         exact hβ.2.2
     exact subset_of_rootSpan_inf_le
       (T := {α | IsRoot t.tag α ∧ 0 < height α ∧ h' ≤ height α})
@@ -185,8 +185,8 @@ theorem exists_eq_conj_of_mem_fixedActors_of_fix_fixedHeightSeries {t : TwistTag
   set Th : Set (Fin t.tag.rank → ℤ) := {α | IsRoot t.tag α ∧ 0 < height α ∧ h ≤ height α}
     with hTh
   have hThρ : ∀ α ∈ Th, permLattice t.perm α ∈ Th := fun α hα =>
-    ⟨hα.1.permLattice t.cartan_perm, by rw [height_permLattice]; exact hα.2.1,
-      by rw [height_permLattice]; exact hα.2.2⟩
+    ⟨hα.1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2.1,
+      by rw [ToralSign.height_permLattice]; exact hα.2.2⟩
   have hQC : ∀ x ∈ heightSeries t.tag K h ⊓ twistedFixedGroup t K σ.toRingHom,
       x ∈ graphFixedRootGroup t K σ.toRingHom := fun x hx =>
     graphFixedPosUnipotent_le_graphFixedRootGroup t K _ (Subgroup.mem_inf.2
@@ -320,7 +320,7 @@ theorem exists_eq_conj_of_mem_fixedActors_of_fix_fixedHeightSeries {t : TwistTag
     obtain ⟨γ, γ', hγ, hγ', hγh, hγ'h, he⟩ := hd i
     have e : γ = Pi.single i 1 + γ' := by rw [he, sub_add_cancel]
     have h1 := hchar γ ⟨hγ, by omega, hγh⟩
-    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, rootChar_single,
+    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single,
       hchar γ' ⟨hγ', by omega, hγ'h⟩, mul_one] at h1
     exact h1
   have hdc1 : rootDiagUnit t.tag c = 1 := by rw [hc1, rootDiagUnit_one]

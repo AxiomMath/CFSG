@@ -96,3 +96,34 @@ structure Asc76Inputs : Prop where
   z4q8sq : Asc76LeafZ4Q8Sq
 
 end CFSG.GF2Type.Aschbacher1976Full
+
+end
+
+namespace CFSG.GF2Type.Aschbacher1976Full.HS.Card
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem Fz_le_Hz (z : G) : Fz z ≤ Hz z := Subgroup.map_subtype_le _
+
+end CFSG.GF2Type.Aschbacher1976Full.HS.Card
+
+namespace CFSG.GF2Type.Aschbacher1976Full.LeafSemidihedral
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.GF2Type.Aschbacher1976Full.Shape.mem_Hz {z g : G} : g ∈ Hz z ↔ g * z = z * g :=
+  Subgroup.mem_centralizer_singleton_iff
+
+end CFSG.GF2Type.Aschbacher1976Full.LeafSemidihedral
+
+namespace CFSG.GF2Type.Aschbacher1976Full.Shape
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem z_mem_Hz (z : G) : z ∈ Hz z := mem_Hz.mpr rfl
+
+end CFSG.GF2Type.Aschbacher1976Full.Shape

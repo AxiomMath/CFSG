@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -23,25 +24,11 @@ section Roots
 
 variable {L : Type} [Field L] [IsAlgClosed L]
 
-theorem exists_zpow_eq_of_isAlgClosed {d : ℤ} (hd : d ≠ 0) (c : Lˣ) : ∃ x : Lˣ, x ^ d = c := by
-  have hroot : ∀ (n : ℕ), n ≠ 0 → ∀ c : Lˣ, ∃ x : Lˣ, x ^ n = c := fun n hn c => by
-    obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq (c : L) (Nat.pos_of_ne_zero hn)
-    have hy0 : y ≠ 0 := by
-      rintro rfl
-      rw [zero_pow hn] at hy
-      exact c.ne_zero hy.symm
-    exact ⟨Units.mk0 y hy0, Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hy])⟩
-  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg d
-  · obtain ⟨x, hx⟩ := hroot n (by rintro rfl; exact hd rfl) c
-    exact ⟨x, by rw [zpow_natCast, hx]⟩
-  · obtain ⟨x, hx⟩ := hroot n (by rintro rfl; exact hd rfl) c⁻¹
-    exact ⟨x, by rw [zpow_neg, zpow_natCast, hx, inv_inv]⟩
-
 theorem exists_rootChar_rows_eq {τ : Tag} {N : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
     (hN : N.det ≠ 0) (γ : Fin τ.rank → Lˣ) :
     ∃ a : Fin τ.rank → Lˣ, ∀ i, FourGroupChevalley.rootChar a (N i) = γ i := by
   classical
-  choose e he using fun i => exists_zpow_eq_of_isAlgClosed (L := L) hN (γ i)
+  choose e he using fun i => exists_zpow_root (L := L) hN (γ i)
   refine ⟨fun j => FourGroupChevalley.rootChar e (N.adjugate j), fun i => ?_⟩
   have hrow : (N * N.adjugate) i = ∑ j, N i j • N.adjugate j := by
     funext k
@@ -50,11 +37,11 @@ theorem exists_rootChar_rows_eq {τ : Tag} {N : Matrix (Fin τ.rank) (Fin τ.ran
       (N i) = FourGroupChevalley.rootChar e ((N * N.adjugate) i) := by
     rw [hrow, rootChar_sum]
     refine Finset.prod_congr rfl fun j _ => ?_
-    rw [rootChar_zsmul]
+    rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rw [h1, Matrix.mul_adjugate, show ((N.det • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ)) i) =
     N.det • (Pi.single i 1 : Fin τ.rank → ℤ) by
       funext k
-      simp [Matrix.one_apply, Pi.single_apply, eq_comm], rootChar_zsmul, CTTorus.rootChar_single,
+      simp [Matrix.one_apply, Pi.single_apply, eq_comm], Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CTTorus.rootChar_single,
     he i]
 
 end Roots
@@ -105,7 +92,7 @@ theorem exists_torus_lang [IsAlgClosed L] {Fr : L →+* L} {q : ℕ} (hq : 2 ≤
     · simp [hij, Ne.symm hij]
   obtain ⟨a, ha⟩ := exists_rootChar_rows_eq hNdet γ
   refine ⟨rootDiagUnit τ a, rootDiagUnit_mem_torusGroup a, ?_⟩
-  rw [units_map_entrywiseHom_rootDiagUnit, canonicalRep_conj_rootDiagUnit]
+  rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit, canonicalRep_conj_rootDiagUnit]
   change rootDiagUnitHom τ L a * (rootDiagUnitHom τ L _)⁻¹ = rootDiagUnitHom τ L γ
   rw [← map_inv, ← map_mul]
   congr 1

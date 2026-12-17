@@ -98,7 +98,7 @@ theorem mem_cent_of_map {ψ : P →* H} (hψ : Function.Injective ψ) {x : P}
     have hyc := mem_cent_of_map hψ hb
     have : y = (y * a'⁻¹) * a' := by group
     rw [this, sup_comm]
-    exact mul_mem (mem_sup_left hyc) (mem_sup_right ha')
+    exact mul_mem (Subgroup.mem_sup_left hyc) (Subgroup.mem_sup_right ha')
   iota := by
     rw [← hι]
     simp only [MonoidHom.comp_apply]

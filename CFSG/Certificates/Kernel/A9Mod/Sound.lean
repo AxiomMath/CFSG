@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.A9Mod.Defs
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import CFSG.Sporadic.Th.Recog.A9Mod.Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -15,23 +17,13 @@ namespace CFSG.KC.A9Mod
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.G24 CFSG.KC.Misc.Spec
 open CFSG.Sporadic.Th.Recog CFSG.Sporadic.Th.Recog.A9Mod
 
-theorem andB_eq (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : CFSG.KC.Ord.orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KC.Ord.notB a = !a := by cases a <;> rfl
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
 theorem allP_true {α : Type} {l : List α} {f : α → Bool} (h : allP l f = true) :
     ∀ c ∈ l, f c = true := by
   induction l with
   | nil => simp
   | cons c l ih =>
     have h' : CFSG.KC.Ord.andB (f c) (allP l f) = true := h
-    rw [andB_eq, Bool.and_eq_true] at h'
+    rw [KS.PK.andB_eq, Bool.and_eq_true] at h'
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h'.1
@@ -43,7 +35,7 @@ theorem allP_of {α : Type} {l : List α} {f : α → Bool} (h : ∀ c ∈ l, f 
   | nil => rfl
   | cons c l ih =>
     change CFSG.KC.Ord.andB (f c) (allP l f) = true
-    rw [andB_eq, h c List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
+    rw [KS.PK.andB_eq, h c List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
     rfl
 
 theorem natRec_all (P : ℕ → Bool) (n : ℕ)
@@ -54,7 +46,7 @@ theorem natRec_all (P : ℕ → Bool) (n : ℕ)
   | succ n ih =>
     have h' : CFSG.KC.Ord.andB (P n) (Nat.rec (motive := fun _ => Bool) true (fun v ih => CFSG.KC.Ord.andB (P v) ih) n)
         = true := h
-    rw [andB_eq, Bool.and_eq_true] at h'
+    rw [KS.PK.andB_eq, Bool.and_eq_true] at h'
     intro v hv
     rcases Nat.lt_succ_iff_lt_or_eq.1 hv with hv | rfl
     · exact ih h'.2 v hv
@@ -65,13 +57,13 @@ theorem allV_true {P : ℕ → Bool} (h : allV P = true) : ∀ v < 256, P v = tr
 
 theorem memN_true {x : ℕ} {l : List ℕ} (h : memN x l = true) : x ∈ l := by
   unfold memN at h
-  simp only [letB_eq] at h
+  simp only [KS.PK.letB_eq] at h
   induction l with
   | nil => exact absurd h Bool.false_ne_true
   | cons z l ih =>
     have h' : CFSG.KC.Ord.orB (Nat.beq x z) (List.rec (motive := fun _ => Bool) false
         (fun z _ ih => CFSG.KC.Ord.orB (Nat.beq x z) ih) l) = true := h
-    rw [orB_eq, Bool.or_eq_true] at h'
+    rw [KS.PK.orB_eq, Bool.or_eq_true] at h'
     rcases h' with h' | h'
     · exact List.mem_cons.2 (Or.inl (Nat.eq_of_beq_eq_true h'))
     · exact List.mem_cons_of_mem _ (ih h')
@@ -115,25 +107,24 @@ theorem mem_repsOf {β : Type} {nodes : List (ℕ × β)} {R : ℕ} (h : R ∈ r
 theorem getD_unQ (q : ℕ) (j : Fin 8) : (unQ q).getD j 0 = (q >>> (8 * j.val)) &&& 255 := by
   simp [unQ, Array.getD_eq_getD_getElem?]
 
-theorem t255 (i : ℕ) : (255 : ℕ).testBit i = decide (i < 8) := by
-  rw [show (255 : ℕ) = 2 ^ 8 - 1 by norm_num, Nat.testBit_two_pow_sub_one]
-
 theorem toLin_unQ (q : ℕ) : lin q = Matrix.toLin' (pkMat 8 q).transpose := by
   unfold lin toLin
   congr 1
   ext i j
   rw [Matrix.of_apply, getD_unQ, Matrix.transpose_apply]
-  simp only [pkMat, Matrix.of_apply, bv, Nat.testBit_and, Nat.testBit_shiftRight, t255, i.2,
+  simp only [pkMat, Matrix.of_apply, bv, Nat.testBit_and, Nat.testBit_shiftRight, testBit_255, i.2,
     decide_true, Bool.and_true]
 
 theorem lin_mulQ (a b : ℕ) : lin (mulQ a b) = lin a * lin b := by
-  rw [toLin_unQ, toLin_unQ, toLin_unQ, mulQ, pkMat_mulF2, Matrix.transpose_mul, Matrix.toLin'_mul,
-    Module.End.mul_eq_comp]
+  rw [toLin_unQ, toLin_unQ, toLin_unQ, mulQ, pkMat_mulF2, Matrix.transpose_mul,
+    Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp, Matrix.toLin'_apply',
+    Matrix.toLin'_apply']
 
 theorem IDQ_eq : IDQ = oneF2 8 := by decide +kernel
 
 theorem lin_IDQ : lin IDQ = 1 := by
-  rw [toLin_unQ, IDQ_eq, pkMat_oneF2, Matrix.transpose_one, Matrix.toLin'_one, Module.End.one_eq_id]
+  rw [toLin_unQ, IDQ_eq, pkMat_oneF2, Matrix.transpose_one, Matrix.toLin'_apply',
+    Matrix.mulVecLin_one, Module.End.one_eq_id]
 
 theorem lin_single (q : ℕ) (j : Fin 8) :
     lin q (Pi.single j 1) = bv ((q >>> (8 * j.val)) &&& 255) := by
@@ -159,7 +150,7 @@ theorem lin_powQ (q k : ℕ) : lin (powQ q k) = lin q ^ k := by
 
 theorem mulQ_lt (a b : ℕ) : mulQ a b < 2 ^ 64 := by
   unfold mulQ mulF2
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   have hFR : Nat.mul (Nat.sub (Nat.shiftLeft 1 8) 1)
       (Nat.div (Nat.sub (Nat.shiftLeft 1 (Nat.mul 8 8)) 1) (Nat.sub (Nat.shiftLeft 1 8) 1)) <
       2 ^ 64 := by decide
@@ -213,14 +204,14 @@ theorem lane_packMap {α : Type} (f : α → ℕ) (cs : List α) (t : ℕ) :
       apply Nat.eq_of_testBit_eq
       intro i
       simp only [Nat.lor_eq, Nat.land_eq, Nat.shiftLeft_eq', mul_zero, Nat.shiftRight_zero,
-        Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, t255]
+        Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_255]
       by_cases h : i < 8 <;> simp [h]
     | succ t =>
       rw [List.map_cons, List.getD_cons_succ, ← ih t]
       apply Nat.eq_of_testBit_eq
       intro i
       simp only [Nat.lor_eq, Nat.land_eq, Nat.shiftLeft_eq', Nat.testBit_and, Nat.testBit_or,
-        Nat.testBit_shiftLeft, Nat.testBit_shiftRight, t255]
+        Nat.testBit_shiftLeft, Nat.testBit_shiftRight, testBit_255]
       by_cases h : i < 8
       · have h1 : 8 * (t + 1) + i ≥ 8 := by omega
         have h2 : 8 * (t + 1) + i - 8 = 8 * t + i := by omega
@@ -241,7 +232,7 @@ theorem enumG_sound (fs : List (ℕ × ℕ)) (φ : ℕ × Bool → ℕ) :
       (enumG fs gens fun vs => k (List.cons v vs))) = true at h
     have hx := hg (x, fx) List.mem_cons_self
     have hv := allV_true h (φ (x, fx)) hx.1
-    rw [orB_eq, andB_eq, notB_eq] at hv
+    rw [KS.PK.orB_eq, KS.PK.andB_eq, KS.PK.notB_eq] at hv
     have he : enumG fs gens (fun vs => k (List.cons (φ (x, fx)) vs)) = true := by
       cases fx
       · simpa using hv
@@ -255,7 +246,7 @@ theorem spinOK_sound (A A' : ℕ → ℕ) (f : Module.End (ZMod 2) V8)
   change CFSG.KC.Ord.andB (colsOK A' cs) (CFSG.KC.Ord.andB (fixOK A A' gens fs)
     (CFSG.KC.Ord.andB (Nat.beq (mulQ (wQ A gens cs) Winv) IDQ)
       (enumG fs gens fun vals => leaf (mulQ (dQ cs vals) Winv)))) = true at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [KS.PK.andB_eq, Bool.and_eq_true] at h
   obtain ⟨hcols, hfix, hW, henum⟩ := h
   have hW' : mulQ (wQ A gens cs) Winv = IDQ := Nat.eq_of_beq_eq_true hW
   have key : ∀ j x, f (bv (mvQ (A j) x)) = lin (A' j) (f (bv x)) := fun j x => by
@@ -288,7 +279,7 @@ theorem spinOK_sound (A A' : ℕ → ℕ) (f : Module.End (ZMod 2) V8)
     change CFSG.KC.Ord.andB (Nat.beq (A' j) M) (allP gens fun g => Prod.rec (motive := fun _ => Bool)
       (fun x fx => Bool.rec (motive := fun _ => Bool) true
         (Nat.beq (mvQ (A j) x) (Nat.land x 255)) fx) g) = true at he'
-    rw [andB_eq, Bool.and_eq_true] at he'
+    rw [KS.PK.andB_eq, Bool.and_eq_true] at he'
     obtain ⟨hM, hgs⟩ := he'
     have hx := allP_true hgs g hg
     obtain ⟨x, fx⟩ := g
@@ -354,7 +345,7 @@ theorem relsQ_true (g s1 s2 s3 k : ℕ) (h0 : 0 < k → lin g = σ eltG)
     (h3 : 3 < k → lin s3 = σ eltS₃) (rels : List (List ℕ)) (hrel : ∀ r ∈ rels, evalA r = 1)
     (hlet : ∀ r ∈ rels, ∀ i ∈ r, i < 8 ∧ i % 4 < k) : relsQ g s1 s2 s3 rels = true := by
   unfold relsQ
-  simp only [letB_eq]
+  simp only [KS.PK.letB_eq]
   refine allP_of (f := fun r => Nat.beq (evalWQ g s1 s2 s3 (powQ g 8) (powQ s1 5) s2 (powQ s3 2) r)
     IDQ) fun r hr => Nat.beq_eq_true_eq _ _ ▸ eq_of_lin_eq (evalWQ_lt _ _ _ _ _ _ _ _ _) IDQ_lt ?_
   rw [evalWQ_spec σ _ _ _ _ _ _ _ _ r fun i hi => sel8_spec σ _ _ _ _ _ _ _ _ k
@@ -443,7 +434,7 @@ theorem conjQ_sound (N R m2 m3 t P Pi : ℕ) (h : conjQ N R m2 m3 t P Pi = true)
     (hg : lin N = σ eltG) (h1 : lin R = σ eltS₁) (h2 : lin m2 = σ eltS₂) (h3 : lin m3 = σ eltS₃) :
     ConjToTarget σ := by
   unfold conjQ at h
-  simp only [letB_eq, andB_eq, Bool.and_eq_true] at h
+  simp only [KS.PK.letB_eq, KS.PK.andB_eq, Bool.and_eq_true] at h
   obtain ⟨ha, hb, hinv⟩ := h
   have hw : ∀ w : List ℕ, (∀ i ∈ w, i < 8 ∧ i % 4 < 4) →
       lin (evalWQ N R m2 m3 (powQ N 8) (powQ R 5) m2 (powQ m3 2) w) = σ (evalA w) :=
@@ -510,7 +501,7 @@ theorem s3OK_sound (N R m2 : ℕ) (sr : SpinRec) (wits : List WitRec)
     (h : s3OK N R m2 sr wits = true) (hg : lin N = σ eltG) (h1 : lin R = σ eltS₁)
     (h2 : lin m2 = σ eltS₂) : ConjToTarget σ := by
   unfold s3OK at h
-  simp only [letB_eq] at h
+  simp only [KS.PK.letB_eq] at h
   have hw : ∀ w : List ℕ, (∀ i ∈ w, i < 8 ∧ i % 4 < 3) →
       lin (evalWQ N R m2 IDQ (powQ N 8) (powQ R 5) m2 IDQ w) = σ (evalA w) :=
     fun w hw => evalWQ_spec σ _ _ _ _ _ _ _ _ w fun i hi => sel8_spec σ _ _ _ _ _ _ _ _ 3
@@ -532,7 +523,7 @@ theorem s3OK_sound (N R m2 : ℕ) (sr : SpinRec) (wits : List WitRec)
       change σ eltS₃ * lin IDQ = lin IDQ * σ eltS₃
       rw [lin_IDQ, mul_one, one_mul]
   obtain ⟨c, hc, hleaf⟩ := spinOK_sound _ _ (σ eltS₃) hA sr _ h
-  rw [orB_eq, notB_eq, relsQ_true σ N R m2 c 4 (fun _ => hg) (fun _ => h1) (fun _ => h2)
+  rw [KS.PK.orB_eq, KS.PK.notB_eq, relsQ_true σ N R m2 c 4 (fun _ => hg) (fun _ => h1) (fun _ => h2)
     (fun _ => hc) relsA9Q (relsA9Q_eq ▸ relsA9_spec) (relsA9Q_eq ▸ relsA9_letters)] at hleaf
   obtain ⟨⟨m3, t, P, Pi⟩, -, hm, hconj⟩ := witMatch_sound N R m2 wits c (by simpa using hleaf)
   subst hm
@@ -545,7 +536,7 @@ theorem memS_sound (subs : List SubRec) (m : ℕ) (h : memS subs m = true) :
   | cons e subs ih =>
     change CFSG.KC.Ord.orB (Prod.rec (motive := fun _ => Bool) (fun m2 _ => Nat.beq m m2) e) (memS subs m)
       = true at h
-    rw [orB_eq, Bool.or_eq_true] at h
+    rw [KS.PK.orB_eq, Bool.or_eq_true] at h
     rcases h with h | h
     · obtain ⟨m2, x⟩ := e
       exact ⟨_, List.mem_cons_self, Nat.eq_of_beq_eq_true h⟩
@@ -557,7 +548,7 @@ theorem nodeOK_sound (N : ℕ) (nd : NodeRec) (h : nodeOK N nd = true) (hg : lin
   obtain ⟨R, sr, subs⟩ := nd
   change lin R = σ eltS₁ at h1
   unfold nodeOK at h
-  simp only [letB_eq, andB_eq, Bool.and_eq_true] at h
+  simp only [KS.PK.letB_eq, KS.PK.andB_eq, Bool.and_eq_true] at h
   obtain ⟨hs, hsubs⟩ := h
   have hH : lin (evalWQ N R IDQ IDQ (powQ N 8) (powQ R 5) IDQ IDQ wordHQ) = σ (evalA wordH) :=
     evalWQ_spec σ _ _ _ _ _ _ _ _ _ fun i hi => sel8_spec σ _ _ _ _ _ _ _ _ 2
@@ -571,7 +562,7 @@ theorem nodeOK_sound (N : ℕ) (nd : NodeRec) (h : nodeOK N nd = true) (hg : lin
     change σ eltS₂ * σ eltG = σ (evalA wordH) * σ eltS₂
     rw [← wordH_spec, ← map_mul, ← map_mul, inv_mul_cancel_right]
   obtain ⟨c, hc, hleaf⟩ := spinOK_sound _ _ (σ eltS₂) hA sr _ hs
-  rw [orB_eq, notB_eq, relsQ_true σ N R c IDQ 3 (fun _ => hg) (fun _ => h1) (fun _ => hc)
+  rw [KS.PK.orB_eq, KS.PK.notB_eq, relsQ_true σ N R c IDQ 3 (fun _ => hg) (fun _ => h1) (fun _ => hc)
     (fun hk => by omega) relsK2Q (relsK2Q_eq ▸ relsK2_spec) (relsK2Q_eq ▸ relsK2_letters)]
     at hleaf
   obtain ⟨⟨m2, sr3, wits⟩, he, hm⟩ := memS_sound subs c (by simpa using hleaf)
@@ -593,7 +584,7 @@ theorem s1Match_sound (N : ℕ) (recs : List S1Rec) (reps : List ℕ) (m : ℕ)
           (memN R reps))))) (Nat.beq m m1) = true at h
     rcases Bool.eq_false_or_eq_true (Nat.beq m m1) with hb | hb
     · rw [hb] at h
-      simp only [andB_eq, Bool.and_eq_true] at h
+      simp only [KS.PK.andB_eq, Bool.and_eq_true] at h
       obtain ⟨e1, e2, e3, e4, e5⟩ := h
       exact ⟨_, List.mem_cons_self, Nat.eq_of_beq_eq_true hb, Nat.eq_of_beq_eq_true e1,
         Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3, Nat.eq_of_beq_eq_true e4,
@@ -608,7 +599,7 @@ theorem s1OK_sound (N : ℕ) (sr : SpinRec) (recs : List S1Rec) (reps : List ℕ
       lin N = τ eltG → lin R = τ eltS₁ → ConjToTarget τ)
     (hg : lin N = σ eltG) : ConjToTarget σ := by
   unfold s1OK at h
-  simp only [letB_eq] at h
+  simp only [KS.PK.letB_eq] at h
   have hA : ∀ j, σ eltS₁ * lin (powQ N j) = lin (powQ (mulQ N N) j) * σ eltS₁ := by
     intro j
     rw [lin_powQ, lin_powQ, lin_mulQ, hg]
@@ -618,7 +609,7 @@ theorem s1OK_sound (N : ℕ) (sr : SpinRec) (recs : List S1Rec) (reps : List ℕ
           rw [inv_mul_cancel_right, map_mul]
       _ = σ eltG * σ eltG * σ eltS₁ := by rw [eltS₁_conj, map_mul, map_mul]
   obtain ⟨c, hc, hleaf⟩ := spinOK_sound _ _ (σ eltS₁) hA sr _ h
-  rw [orB_eq, notB_eq, relsQ_true σ N c IDQ IDQ 2 (fun _ => hg) (fun _ => hc) (fun hk => by omega)
+  rw [KS.PK.orB_eq, KS.PK.notB_eq, relsQ_true σ N c IDQ IDQ 2 (fun _ => hg) (fun _ => hc) (fun hk => by omega)
     (fun hk => by omega) relsK1Q (relsK1Q_eq ▸ relsK1_spec) (relsK1Q_eq ▸ relsK1_letters)]
     at hleaf
   obtain ⟨⟨m1, C, Ci, R⟩, -, hm, e1, e2, e3, e4, hR⟩ := s1Match_sound N recs reps c

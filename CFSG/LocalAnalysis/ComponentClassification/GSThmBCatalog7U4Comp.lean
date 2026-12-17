@@ -108,10 +108,6 @@ theorem bdUL_mul_bdUR (U W : unitarySU p f K 2) :
       bd ((U : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1
   rw [bd_mul, bd_mul, mul_one, one_mul, mul_one, one_mul]
 
-theorem ul_smul_one (c : K) : ul (c • (1 : Matrix (Fin 4) (Fin 4) K)) = c • 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ul]
-
 theorem lr_smul_one (c : K) : lr (c • (1 : Matrix (Fin 4) (Fin 4) K)) = c • 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [lr]
@@ -126,7 +122,7 @@ theorem mk_bdUL_injective :
   have hlr := congrArg lr hc
   have hul := congrArg ul hc
   rw [lr_bd, lr_smul_one] at hlr
-  rw [ul_bd, ul_smul_one] at hul
+  rw [ul_bd, CatFactsL4U4.OFU.ul_smul_one] at hul
   have h1 : (c : K) = 1 := by
     have := congrFun (congrFun hlr 0) 0
     simpa using this.symm
@@ -144,7 +140,7 @@ theorem mk_bdUR_injective :
   have hlr := congrArg lr hc
   have hul := congrArg ul hc
   rw [lr_bd, lr_smul_one] at hlr
-  rw [ul_bd, ul_smul_one] at hul
+  rw [ul_bd, CatFactsL4U4.OFU.ul_smul_one] at hul
   have h1 : (c : K) = 1 := by
     have := congrFun (congrFun hul 0) 0
     simpa using this.symm
@@ -373,7 +369,7 @@ theorem eq_factorU_of_pComponent [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f K
       (centralizer ({QuotientGroup.mk g} : Set (StatedProj (StatedSU 4 (p ^ f) K)))))) :
     L = factorUL h ∨ L = factorUR h := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hZ : scal p f K ≤ center (unitarySU p f K 4) := fun z hz => mem_center_of_mem_scal hz
   have hcomm := fun z z' (hz : z * g = g * z) (hz' : z' * g = g * z') =>
     comm_mem_sup h h2 hl hg hz hz'

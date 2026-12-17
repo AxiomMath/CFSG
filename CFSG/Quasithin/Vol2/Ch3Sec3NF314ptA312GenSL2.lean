@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptA312Gen0
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,12 +13,6 @@ namespace CFSG.Quasithin.H13.NF314ptA312
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.InspA312
 
 abbrev SL2 (p : ℕ) : Type := Matrix.SpecialLinearGroup (Fin 2) (ZMod p)
-
-theorem two_ne_zero_zmod (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h')
 
 theorem sl2_diag {p : ℕ} [Fact p.Prime] (x : SL2 p) (hb : x.1 0 1 = 0) (hc : x.1 1 0 = 0)
     (hd : x.1 1 1 = x.1 0 0) : x = 1 ∨ x = -1 := by
@@ -38,7 +35,7 @@ theorem sl2_diag {p : ℕ} [Fact p.Prime] (x : SL2 p) (hb : x.1 0 1 = 0) (hc : x
 
 theorem sl2_involution_eq (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (x : SL2 p) (hx : x * x = 1) :
     x = 1 ∨ x = -1 := by
-  have h2 := two_ne_zero_zmod p hp2
+  have h2 := e7Lift_two_ne_zero p hp2
   have hM : x.1 * x.1 = 1 := by
     have := congrArg Subtype.val hx
     rwa [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at this
@@ -114,7 +111,7 @@ theorem neg_one_ne_one_sl2 (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : (-1 : SL2 
   intro h
   have h00 := congrArg (fun x : SL2 p => x.1 0 0) h
   simp at h00
-  exact two_ne_zero_zmod p hp2 (by linear_combination -h00)
+  exact e7Lift_two_ne_zero p hp2 (by linear_combination -h00)
 
 theorem card_center_sl2 (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
     Nat.card (Subgroup.center (SL2 p)) = 2 := by
@@ -131,22 +128,6 @@ theorem card_center_sl2 (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
   apply orderOf_eq_prime
   · simp
   · exact neg_one_ne_one_sl2 p hp2
-
-theorem center_map_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : ∀ g, g * x = x * g := Subgroup.mem_center_iff.mp hx
-    refine Subgroup.mem_center_iff.mpr (fun h => ?_)
-    obtain ⟨g, rfl⟩ := e.surjective h
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hx' g]
-  · intro hy
-    have hy' : ∀ h, h * y = y * h := Subgroup.mem_center_iff.mp hy
-    refine ⟨e.symm y, Subgroup.mem_center_iff.mpr (fun g => ?_), by simp⟩
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hy' (e g)
 
 theorem simple_sl2_mod_center (p : ℕ) [Fact p.Prime] (hp4 : 4 ≤ p) :
     IsSimpleGroup (SL2 p ⧸ Subgroup.center (SL2 p)) := by
@@ -226,7 +207,7 @@ theorem sl2_O2_card {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q} (p : ℕ) [
   have hZO : Subgroup.center ↥B ≤ CFSG.pCore 2 ↥B := by
     intro z hz
     have hz' : e z ∈ Subgroup.center (SL2 p) := by
-      rw [← center_map_equiv e]
+      rw [← map_center_equiv e]
       exact Subgroup.mem_map_of_mem _ hz
     rcases sl2_central_eq p hp2 (e z) hz' with h | h
     · have : z = 1 := e.injective (by rw [h, map_one])
@@ -238,7 +219,7 @@ theorem sl2_O2_card {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q} (p : ℕ) [
       exact hcO
   have hPSL : IsSimpleGroup (↥B ⧸ Subgroup.center ↥B) := by
     have e' : (↥B ⧸ Subgroup.center ↥B) ≃* (SL2 p ⧸ Subgroup.center (SL2 p)) :=
-      QuotientGroup.congr (Subgroup.center ↥B) (Subgroup.center (SL2 p)) e (center_map_equiv e)
+      QuotientGroup.congr (Subgroup.center ↥B) (Subgroup.center (SL2 p)) e (map_center_equiv e)
     exact (MulEquiv.isSimpleGroup_congr e').mpr (simple_sl2_mod_center p hp4)
   have hOZ : CFSG.pCore 2 ↥B ≤ Subgroup.center ↥B := by
     let φ : ↥B →* ↥B ⧸ Subgroup.center ↥B := QuotientGroup.mk' _
@@ -278,16 +259,16 @@ theorem sl2_quot_eq {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q} {p q : ℕ}
   have hsimp := isSimpleGroup_of_isPSL hq
   have hN : 1 < Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) := Finite.one_lt_card
   have hO := sl2_O2_card p hp2 hp4 e hsimp hN
-  have hBc : Nat.card ↥B = p * (p ^ 2 - 1) := card_sl2 (Fact.out) ⟨e⟩
+  have hBc : Nat.card ↥B = p * (p ^ 2 - 1) := A313.IsSL2.card_eq (Fact.out) ⟨e⟩
   have hQc : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = q * (q ^ 2 - 1) / 2 := card_psl2_odd hq hq2
-  have hmul := card_eq_quot_mul B
+  have hmul := SBc17.card_eq_quot_mul_pCore B
   rw [hO, hQc, hBc] at hmul
   have hq2d : 2 ∣ q * (q ^ 2 - 1) := by
     have hsq : q ^ 2 % 2 = 1 := by rw [Nat.pow_mod, hq2]
     exact Dvd.dvd.mul_left (by omega) q
   have hfin : p * (p ^ 2 - 1) = q * (q ^ 2 - 1) := by
     rw [hmul, Nat.div_mul_cancel hq2d]
-  exact eq_of_mul_sq_sub_one_eq (by have := (Fact.out : p.Prime).two_le; omega)
+  exact ggPhanNSAPairAux_card_fun_eq (by have := (Fact.out : p.Prime).two_le; omega)
     (by have := hqp.two_le; omega) hfin
 
 end CFSG.Quasithin.H13.NF314ptA312

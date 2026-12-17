@@ -56,9 +56,9 @@ theorem card_kernelPosStabilizer_le_G2
   have hlen : g2SignReps.length = 2 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact (StabCert.card_kernelPosStabilizer_le g2Certificate_check g2SignStab0_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.g2Certificate_check g2SignStab0_check).trans
       g2SignStab0_passing
-  · exact (StabCert.card_kernelPosStabilizer_le g2Certificate_check g2SignStab1_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.g2Certificate_check g2SignStab1_check).trans
       g2SignStab1_passing
 
 end CFSG.LieType.Chevalley

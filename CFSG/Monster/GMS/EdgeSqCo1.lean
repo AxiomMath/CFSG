@@ -5,12 +5,15 @@ public import CFSG.Monster.GMS.S365Root
 public import CFSG.Sporadic.Co1.Module.TwoB
 public import Certificates.Data.CFSGNative.Co1.EdgeSq
 public import CFSG.Monster.GMS.EdgeSqCo1Inputs
-public import Certificates.Certificate10030
 public meta import CFSG.Monster.GMS.S365Root
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import Certificates.Data.CFSGNative.Co1.EdgeSq
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import Certificates.Kernel.Co1M.C10030
+import Certificates.Kernel.Co1M.C10070
+import Certificates.Kernel.Co1M.C10076
+import Certificates.Kernel.Co1M.R10070
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -24,12 +27,6 @@ open scoped Matrix
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.EdgeSqNative CFSG.Sporadic.Co1.S365UNative
   CFSG.Sporadic.Co1.InvNative CFSG.Sporadic.Co1.S365Native
-
-theorem edgeCheck_sA_ok : edgeCheck rowsSA = true :=
-  Certificates.certificate10030.1
-
-theorem edgeCheck_sC_ok : edgeCheck rowsSC = true :=
-  Certificates.certificate10030.2
 
 @[expose] def EdgeFactAt (s : Co1) : Prop :=
   ∀ a b : Fin 24 → ZMod 2, a ∈ co1Orbit 0 → b ∈ co1Orbit 0 → a + b ∈ co1Orbit 0 →
@@ -50,17 +47,6 @@ theorem exists_pt_of_mem_co1Orbit_zero
   obtain ⟨p, hp, rfl⟩ := hu
   exact ⟨p, hp, rfl⟩
 
-theorem pts_lt
-    {p : ℕ} (hp : p < 98280) : (orbitOf 2 98280).pts[p]! < 2 ^ 24 :=
-  ((vOrbitOK_facts orbitOK_v₂).2 p hp).1
-
-theorem tyLab_three_iff
-    {w : ℕ} (hw : w < 2 ^ 24) :
-    tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w = 3 ↔
-      toVecD 24 w ∈ co1Orbit 0 := by
-  rw [co1Orbit_zero, orbit_Co1_eq]
-  exact tyLab_spec w hw 3 (by norm_num)
-
 theorem edgeFactAt_of_check
     {S : Array ℕ} (h : edgeCheck S = true) {s : Co1}
     (hs : matHom s = rowsMatrix 24 S) : EdgeFactAt s := by
@@ -70,8 +56,8 @@ theorem edgeFactAt_of_check
   obtain ⟨hX, hF⟩ := h
   obtain ⟨p, hp, rfl⟩ := exists_pt_of_mem_co1Orbit_zero ha
   obtain ⟨p', hp', rfl⟩ := exists_pt_of_mem_co1Orbit_zero hb
-  have hpa : (orbitOf 2 98280).pts[p]! < 2 ^ 24 := pts_lt hp
-  have hpb : (orbitOf 2 98280).pts[p']! < 2 ^ 24 := pts_lt hp'
+  have hpa : (orbitOf 2 98280).pts[p]! < 2 ^ 24 := CertificateChecks.KernelCo1M.pt_lt76 hp
+  have hpb : (orbitOf 2 98280).pts[p']! < 2 ^ 24 := CertificateChecks.KernelCo1M.pt_lt76 hp'
   have hfixed : ∀ {x : ℕ}, x < 2 ^ 24 → (co1Act s (toVecD 24 x) = toVecD 24 x ↔
       isFixedN (transposeRows 24 S) x = true) := by
     intro x hx
@@ -81,7 +67,7 @@ theorem edgeFactAt_of_check
       toVecD 24 (orbitOf 2 98280).pts[q]! → q ∈ fixedIdx (orbitOf 2 98280).pts 98280
         (transposeRows 24 S) := by
     intro q hq hfq
-    exact List.mem_filter.2 ⟨List.mem_range.2 hq, (hfixed (pts_lt hq)).1 hfq⟩
+    exact List.mem_filter.2 ⟨List.mem_range.2 hq, (hfixed (CertificateChecks.KernelCo1M.pt_lt76 hq)).1 hfq⟩
   have hpair := hF p (hmem hp hfa) p' (hmem hp' hfb)
   unfold pairOKN at hpair
   simp only [Bool.or_eq_true] at hpair
@@ -94,7 +80,7 @@ theorem edgeFactAt_of_check
         co1Orbit 0 := by
       rw [toVecD_xor]
       exact hab
-    have h3 := (tyLab_three_iff hxor).2 hab'
+    have h3 := (S365.lbl_three_iff hxor).2 hab'
     have h4 : (tyLabN qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280
         ((orbitOf 2 98280).pts[p]! ^^^ (orbitOf 2 98280).pts[p']!) == 3) = true := by
       rw [beq_iff_eq]
@@ -126,15 +112,6 @@ theorem edgeFactAt_of_check
       rw [e, ← hs]
       rfl
 
-theorem co1Act_mul_apply (g h : Co1) (v : Fin 24 → ZMod 2) :
-    co1Act (g * h) v = co1Act g (co1Act h v) := by
-  rw [map_mul]
-  rfl
-
-theorem co1Act_inv_apply (c : Co1) (v : Fin 24 → ZMod 2) : co1Act c⁻¹ (co1Act c v) = v := by
-  rw [← co1Act_mul_apply, inv_mul_cancel, map_one]
-  rfl
-
 theorem EdgeFactAt.conj
     {t : Co1} (ht : EdgeFactAt t) {s : Co1} (c : Co1) (hc : c * s * c⁻¹ = t) :
     EdgeFactAt s := by
@@ -153,7 +130,7 @@ theorem EdgeFactAt.conj
     have hxs : co1Act s (co1Act c⁻¹ x) = co1Act c⁻¹ x := by
       rw [← co1Act_mul_apply, hst, co1Act_mul_apply, hx]
     have h1 := Leech.bil₀_co1Act c⁻¹ (co1Act c a) x
-    rw [co1Act_inv_apply] at h1
+    rw [Tri.co1Act_inv_co1Act] at h1
     rw [← h1]
     exact hperp _ hxs
   obtain ⟨y, hy1, hy2⟩ := ht (co1Act c a) (co1Act c b) (Leech.co1Act_mem_co1Orbit ha c)
@@ -162,9 +139,9 @@ theorem EdgeFactAt.conj
   refine ⟨co1Act c⁻¹ y, ?_, ?_⟩
   · have h1 : co1Act s (co1Act c⁻¹ y) = co1Act c⁻¹ (co1Act t y) := by
       rw [← co1Act_mul_apply, hst, co1Act_mul_apply]
-    rw [h1, ← map_add, hy1, co1Act_inv_apply]
+    rw [h1, ← map_add, hy1, Tri.co1Act_inv_co1Act]
   · have h1 := Leech.bil₀_co1Act c⁻¹ (co1Act c a) y
-    rw [co1Act_inv_apply] at h1
+    rw [Tri.co1Act_inv_co1Act] at h1
     rw [h1]
     exact hy2
 
@@ -241,7 +218,7 @@ theorem exists_sC :
     ∃ s : Co1, matHom s = rowsMatrix 24 rowsSC := by
   obtain ⟨kN, hkN⟩ := exists_gen_family nWord1 nWord2
   have hkN' : ∀ l < nGens.size, matHom (kN l) = rowsMatrix 24 nGens[l]! := hkN
-  obtain ⟨hNs, -⟩ := repOK_facts repOK_C
+  obtain ⟨hNs, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_C70
   exact exists_rep nGens kN hkN' wordC (by rw [hNs]; decide) 5
 
 theorem edgeFactAt_of_orderOf_two
@@ -254,12 +231,12 @@ theorem edgeFactAt_of_orderOf_two
   obtain ⟨EA, hEA⟩ := exists_sA
   obtain ⟨EC, hEC⟩ := exists_sC
   obtain ⟨hEAo, -⟩ := S365.sA_facts hEA
-  obtain ⟨hEAf, hEAq⟩ := invariants_of_packed counts_A hEA
-  obtain ⟨hECf, hECq⟩ := invariants_of_packed counts_C hEC
+  obtain ⟨hEAf, hEAq⟩ := invariants_of_packed CertificateChecks.KernelCo1M.counts_A70 hEA
+  obtain ⟨hECf, hECq⟩ := invariants_of_packed CertificateChecks.KernelCo1M.counts_C70 hEC
   have hECo : orderOf EC = 2 :=
-    orderOf_eq_of_orderIs hEC (by norm_num) (repOK_facts repOK_C).2.2.1
-  have hA : EdgeFactAt EA := edgeFactAt_of_check edgeCheck_sA_ok hEA
-  have hC : EdgeFactAt EC := edgeFactAt_of_check edgeCheck_sC_ok hEC
+    orderOf_eq_of_orderIs hEC (by norm_num) (repOK_facts CertificateChecks.KernelCo1M.repOK_C70).2.2.1
+  have hA : EdgeFactAt EA := edgeFactAt_of_check CertificateChecks.KernelCo1M.c10030_sA hEA
+  have hC : EdgeFactAt EC := edgeFactAt_of_check CertificateChecks.KernelCo1M.c10030_sC hEC
   rcases hcls s hs with h | h | h
   · obtain ⟨i1, i2, -⟩ := co1Inv_isConj_invariants h
     refine hA.of_isConj (isConj_of_invariants hs hEAo ?_ ?_)

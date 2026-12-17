@@ -34,11 +34,6 @@ theorem map_centralizer_eq (hψ : Function.Injective ψ) (X : StatedSp n K) :
   · rintro ⟨⟨y, rfl⟩, hy⟩
     exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
 
-theorem false_of_commute {H : Type*} [Group H] {Q : Subgroup H} (hQ : CFSG.IsQuasisimple Q)
-    (h : ∀ g ∈ Q, ∀ g' ∈ Q, g * g' = g' * g) : False := by
-  obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hQ
-  exact hab (Subtype.ext (h a a.2 b b.2))
-
 theorem choice_core (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3) (hL : finrank K L = 2)
     (hs : 4 ≤ F.s) (hψ : Function.Injective ψ) (hBs : ∀ g, g ∈ Bs ↔ ∃ f, ψ (F.tor f) = g)
     {β : Fin F.s → ZMod 3} (hβ : β ≠ 0) {L₁ : Subgroup G}
@@ -83,11 +78,11 @@ theorem choice_core (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3) (hL : fi
   have hL₁'q : CFSG.IsQuasisimple (L₁.comap ψ) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1 hL₁'.2.2
   have hL₁'p : ⁅L₁.comap ψ, L₁.comap ψ⁆ = L₁.comap ψ :=
-    LayerFacts.ggCommutator_eq_of_isQuasisimple hL₁'q
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hL₁'q
   have blocks := F.blocks_tor hK hζo hβ
   obtain ⟨k, hk, hLO⟩ := SevSpNs.exists_le_spSupported blocks hL₁'
   have hT3 : spEnd (F.tor β) ^ 3 = 1 := by
-    rw [← spEnd_pow, F.tor_pow_three hζ β, spEnd_one]
+    rw [← WitSpNs.spEnd_pow, F.tor_pow_three hζ β, spEnd_one]
   have hdim := F.spFixedDim_tor hζo hL β
   have hsplit : (F.zeroSet β).card + (F.suppSet β).card = F.s := by
     have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin F.s)))
@@ -107,7 +102,7 @@ theorem choice_core (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3) (hL : fi
       · have hbot : spFixedFactor (F.tor β) ≤ ⊥ := by
           intro g hg
           rw [Subgroup.mem_bot]
-          refine eq_of_spEnd_eq' fun v => ?_
+          refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
           obtain ⟨d, rfl⟩ := F.Φ.surjective v
           rw [spEnd_one_apply]
           refine fix_of_mem_spSupported hg (phi3_irreducible hK) monic_phi3
@@ -177,7 +172,7 @@ theorem choice_core (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3) (hL : fi
     have hw : 3 ≤ (F.suppSet β).card := by
       by_contra hw
       have hle := F.le_spFixedFactor hK hζo hL (c := β) (by omega) hL₁'p hL₁'.1
-      exact false_of_commute hL₁'q fun g hg g' hg' =>
+      exact GH74.Generic.S1.Exo.nb_false_of_comm_self hL₁'q fun g hg g' hg' =>
         commute_of_mem_spFixedFactor hK (F.tor_pow_three hζ β) hX1 (hle hg) (hLO hg')
     have hq := SevSpNs.isQuasisimple_spPull_of_le (h := ⟨phi3 K, hk⟩) Nat.prime_three
       (by norm_num) le_rfl blocks phi3_ne_X_sub_one hL₁' hLO

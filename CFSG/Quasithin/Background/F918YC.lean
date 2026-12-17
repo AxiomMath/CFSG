@@ -3,42 +3,11 @@ module
 public import CFSG.Quasithin.Background.F918YC0
 public import CFSG.Quasithin.Background.F918D4
 public import CFSG.Quasithin.Background.F918D5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin
-
-private theorem yc_map_mul {W : Type} [CommGroup W] (a b : MulAut W) (U : Subgroup W) :
-    U.map (a * b).toMonoidHom = (U.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem yc_map_one {W : Type} [CommGroup W] (U : Subgroup W) :
-    U.map (1 : MulAut W).toMonoidHom = U := by
-  ext x
-  simp
-
-private theorem yc_mem_iff_of_map_eq {W : Type} [CommGroup W] {V : Subgroup W} {g : MulAut W}
-    (hg : V.map g.toMonoidHom = V) (v : W) : g v ∈ V ↔ v ∈ V := by
-  have h1 : g v ∈ V.map g.toMonoidHom ↔ v ∈ V := Subgroup.mem_map_iff_mem g.injective
-  rw [hg] at h1
-  exact h1
-
-private theorem yc_mem_normalizer_of_comm {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    {g : MulAut W} (hg : ∀ x ∈ L, g * x = x * g) :
-    g ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [mul_inv_eq_iff_eq_mul.2 (hg x hx)]
-    exact hx
-  · intro hx
-    have h1 : g * (g * x * g⁻¹) = g * x := by
-      rw [hg _ hx]
-      group
-    rw [mul_left_cancel h1] at hx
-    exact hx
 
 private theorem yc_eq_of_agree {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
     {V : Subgroup W} {σ : MulAut W} (h : N4Base W L V σ) {a b : MulAut W} (ha : a ∈ L)
@@ -102,7 +71,7 @@ private theorem yc_triv_on_V {W : Type} [CommGroup W] [Finite W] {L : Subgroup (
     have hpN : σ⁻¹ * g ∈ Subgroup.normalizer (L : Set (MulAut W)) :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ hσN) hgN
     have hpV : V.map (σ⁻¹ * g).toMonoidHom = V := by
-      rw [yc_map_mul, hgσ, ← yc_map_mul, inv_mul_cancel, yc_map_one]
+      rw [yc_map_mul, hgσ, ← yc_map_mul, inv_mul_cancel, n5_map_one]
     obtain ⟨l₀, hl₀, hl₀V⟩ := cover_normalizer_stab h.hexp L V h.hinv h.hcomm h.hnat h.hZ
       (σ⁻¹ * g) (Subgroup.mem_normalizer_iff.1 hpN) (yc_mem_iff_of_map_eq hpV)
     obtain ⟨k, hk⟩ : ∃ k : MulAut W, k = g⁻¹ * (σ * l₀) := ⟨_, rfl⟩

@@ -11,15 +11,16 @@ open Module QuadraticMap CFSG.GroupTheory.WeirSylow
 
 variable {K : Type} [Field K] {β γ : K}
 
-@[expose] def qaConj : QuadraticAlgebra K (-γ) β ≃ₐ[K] QuadraticAlgebra K (-γ) β where
-  toFun := star
-  invFun := star
-  left_inv := star_star
-  right_inv := star_star
-  map_mul' x y := by rw [star_mul, mul_comm]
-  map_add' := star_add
-  commutes' r := by
-    ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
+@[expose] def qaConj : QuadraticAlgebra K (-γ) β ≃ₐ[K] QuadraticAlgebra K (-γ) β :=
+  AlgEquiv.ofCommutes
+    { toFun := star
+      invFun := star
+      left_inv := star_star
+      right_inv := star_star
+      map_mul' x y := by rw [star_mul, mul_comm]
+      map_add' := star_add }
+    fun r => by
+      ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
 
 theorem qaConj_apply (z : QuadraticAlgebra K (-γ) β) : qaConj z = star z :=
   rfl

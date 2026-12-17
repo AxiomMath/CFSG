@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.C22PfG
 public import CFSG.Quasithin.Background.SmithC27RCaseIIG2Iso
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -25,11 +27,11 @@ theorem radicalParabolicU33_holds :
   obtain ⟨eD⟩ := SBc17.nonempty_mulEquiv_PSU3_of_isPSU hD
   obtain ⟨eX⟩ := SBc17.nonempty_mulEquiv_PSU3_of_isPSU hX
   have hcardΓ : Nat.card ↥(quasithinG2 (ZMod 2)) = 12096 := by
-    rw [SmithC27.card_quasithinG2' (n := 1) (by rw [hF, pow_one]), hF]
+    rw [card_quasithinG2_1527d (n := 1) (by rw [hF, pow_one]), hF]
     norm_num
   have hcardC : Nat.card (commutator ↥(quasithinG2 (ZMod 2))) = 6048 := by
     rw [← Nat.card_congr (commutatorSubgroupEquiv (quasithinG2 (ZMod 2))).toEquiv]
-    exact SBc11.card_of_isPSU_three_three hD
+    exact Vol2.Ch11.SecA.card_of_isPSU_three hD
   have hq : IsPGroup 2 (↥(quasithinG2 (ZMod 2)) ⧸ commutator ↥(quasithinG2 (ZMod 2))) := by
     refine IsPGroup.of_card (n := 1) ?_
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup

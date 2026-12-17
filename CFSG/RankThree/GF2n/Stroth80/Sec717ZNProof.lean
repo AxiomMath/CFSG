@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCaseA
 public import CFSG.RankThree.GF2n.Stroth80.Sec717InvProof
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,8 +70,8 @@ theorem sec717ZN_of_parts (h51 : Stroth51Statement)
   have hNR : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
   have hZ0n : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, g * y * g⁻¹ ∈ Z0 := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
       (hZ0.mem_normalizer (fun ρ hρ y hy => hQnorm ρ (hRM hρ) y hy) hg) y).mp hy
@@ -128,7 +129,7 @@ theorem sec717ZN_of_parts (h51 : Stroth51Statement)
     obtain ⟨hQL, hLN, hLcard, hLR, hLcomm, hZ0L⟩ := hL
     obtain ⟨K, hKf, hKfin, hKZ, φ, hφr, hker, -⟩ := hp3c
     obtain ⟨n0, -, hZn0, -⟩ := hc.hyp.cp
-    have : CharP K 2 := sec717_charP_two (n := n0) (by rw [hKZ, hZn0])
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n0) (by rw [hKZ, hZn0])
     have e1 : Nat.card (sec717CentreN M Q (hc.CN t) hNM hQnorm) =
         Nat.card Z0 * Nat.card Z ^ 4 := by
       rw [hLcard, hZcard]

@@ -22,19 +22,13 @@ section UnitaryRank
 
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial CFSG.LinearGroups
 
-private theorem uniNCRank_isHermIsometry_iff_stdHermForm {K : Type} [Field K] {f n : ℕ}
-    (h : UnitaryFieldData 2 f K) {A : Matrix (Fin n) (Fin n) K} :
-    IsHermIsometry (2 ^ f) A ↔
-      ∀ x y, stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  simp only [IsHermIsometry, stdHermForm_apply, h.bar_apply]
-
 private theorem uniNCRank_isHermIsometry_mem_guSet {K : Type} [Field K] {f n : ℕ}
     (h : UnitaryFieldData 2 f K) {g : GL (Fin n) K}
     (hg : IsHermIsometry (2 ^ f) (g : Matrix (Fin n) (Fin n) K)) :
     g ∈ LargeEvenGUSet (Fin n) K (2 ^ f) := by
   have hstd : ∀ x y, stdHermForm h n
       ((g : Matrix (Fin n) (Fin n) K) *ᵥ x) ((g : Matrix (Fin n) (Fin n) K) *ᵥ y) =
-      stdHermForm h n x y := (uniNCRank_isHermIsometry_iff_stdHermForm h).mp hg
+      stdHermForm h n x y := (isHermIsometry_iff_stdHermForm h).mp hg
   have hmat := CFSG.StandardType.SUTB.map_bar_transpose_mul_of_isometry h hstd
   refine ⟨1, one_ne_zero, by simp, ?_⟩
   have hbar : ((g : Matrix (Fin n) (Fin n) K).map (· ^ (2 ^ f))) =
@@ -43,19 +37,6 @@ private theorem uniNCRank_isHermIsometry_mem_guSet {K : Type} [Field K] {f n : �
     simp only [Matrix.map_apply, h.bar_apply]
   rw [hbar, hmat]
   simp
-
-private theorem uniNCRank_isConjBy_eq {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h : IsConjBy g a) (h' : IsConjBy g a') : a = a' := by
-  ext y
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective
-    ((LargeEvenScalars (Fin n) K).subgroupOf (LargeEvenSUGroup (Fin n) K q)) y
-  subst hx
-  let x' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g * (x : GL (Fin n) K) * g⁻¹, hnorm x x.2⟩
-  have hx' : (x' : GL (Fin n) K) = g * (x : GL (Fin n) K) * g⁻¹ := rfl
-  rw [h x x' hx', h' x x' hx']
 
 private theorem uniNCRank_isConjBy_projConj {K : Type} [Field K] {f : ℕ}
     (h : UnitaryFieldData 2 f K) {d : GL (Fin 6) K}
@@ -84,7 +65,7 @@ private theorem uniNCRank_eq_projConj_of_isConjBy {K : Type} [Field K] {f : ℕ}
     {δ' : MulAut (PSUg 6 K (2 ^ f))} (hδ : IsConjBy d δ') :
     δ' = TableB.projConj (LargeEvenSUGroup (Fin 6) K (2 ^ f))
       ⟨d, TableBUE.gu_subset_normalizer (d := 6) h hdGU⟩ :=
-  uniNCRank_isConjBy_eq (n := 6) (q := 2 ^ f)
+  isConjBy_eq (n := 6) (q := 2 ^ f)
     (fun k hk => (Subgroup.mem_normalizer_iff.mp
       (TableBUE.gu_subset_normalizer (d := 6) h hdGU) k).mp hk) hδ
     (uniNCRank_isConjBy_projConj h hdGU)

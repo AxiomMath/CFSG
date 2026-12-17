@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtStabIrred
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtStabRoots
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -317,7 +318,7 @@ theorem tfOrthStabilizer (hp : p ≠ 2) {m : ℕ} :
   have hfull : p = 3 → X = Subgroup.closure {t | IsRefl p t ∧ IsIsom p Q t ∧
       HardMathSupport.Kantor79.movedSpace t ≤ HardMathSupport.Kantor79.commutatorSpace X} :=
     fun hp3 => tfOrthStabilizer_full_of_class hQ ho hp3 hd
-  rcases irredOnSection_reflStab_or hp hQ hs hm hm3 ho hfull hh hh' with hirr | hexc
+  rcases irredOnSection_reflStab_or_aux hp hQ hs hm hm3 ho hfull hh hh' with hirr | hexc
   · refine Or.inl ⟨?_, ?_, ?_⟩
     · exact tfOrthStabilizer_finrank hp hQ hs hm hm3 ho hh hh'
     · exact hirr

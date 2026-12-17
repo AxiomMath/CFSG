@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.Setup
 public import CFSG.CGT.PushingUpLit.BHS.SL2Normalizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG CFSG.RankThree.PartOne
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {L : Subgroup G} {n : ℕ}
-
-theorem eq_of_forall_mulVec {F : Type} [Field F] {g h : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hgh : ∀ v : Fin 2 → F,
-      (g : Matrix (Fin 2) (Fin 2) F).mulVec v = (h : Matrix (Fin 2) (Fin 2) F).mulVec v) :
-    g = h := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (hgh (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 @[expose] def conjU {x : G} (hx : x ∈ Subgroup.normalizer (L : Set G)) :
     ↥(blockU L) →* ↥(blockU L) :=
@@ -136,7 +129,7 @@ theorem exists_scalar {x : G} (hx : x ∈ Subgroup.normalizer (L : Set G))
       show Multiplicative.toAdd (τ (Multiplicative.ofAdd (Multiplicative.toAdd (D.ψ _)))) = _
       rw [ofAdd_toAdd, hτ]
     rw [hLHS, D.ψ_conjU_twisted hx l v, toAdd_ofAdd, D.φ_conjL_eq_of_comm hx hc l, hcw]
-  obtain ⟨a, ha⟩ := BHS.exists_scalar_of_commutes_sl2 c hcomm
+  obtain ⟨a, ha⟩ := Quasithin.C41Pf.SL3N.exists_scalar_of_commute c hcomm
   refine ⟨a, fun v => ?_⟩
   rw [← hτ]
   have : τ (D.ψ v) = Multiplicative.ofAdd (c (Multiplicative.toAdd (D.ψ v))) := by

@@ -290,17 +290,13 @@ theorem reg_c : wE (letG aJ bJ E2) (kwS Hp FAData.c3Words[0]!) = c3J 0 := by
   exact (wE_kwS aJ bJ FAData.c3Words[0]! fun l hl =>
     strong_pairs_J _ (by have := c3_letters l hl; omega)).1
 
-theorem seedWordJ_cons (l : ℕ) (w : List ℕ) :
-    seedWordJ (l :: w) = (if l = 1 then aJ else bJ) * seedWordJ w := by
-  rw [seedWordJ, seedWordJ, List.map_cons, List.prod_cons]
-
 theorem wE_seedJ (E : List ↥JH) : ∀ w : List ℕ,
     wE (letG aJ bJ E) ((w.map fun l => if l = 1 then 0 else 2).reverse) = seedWordJ w
   | [] => by
     rw [seedWordJ, List.map_nil, List.map_nil, List.prod_nil, List.reverse_nil, wE_nil]
   | l :: w => by
     rw [List.map_cons, List.reverse_cons, wE_append, wE_seedJ E w, wE_cons, wE_nil, one_mul,
-      seedWordJ_cons]
+      CFSG.Sporadic.HNSchreier.seedWordJ_cons]
     congr 1
     by_cases h : l = 1 <;> simp [h, letG, f4]
 

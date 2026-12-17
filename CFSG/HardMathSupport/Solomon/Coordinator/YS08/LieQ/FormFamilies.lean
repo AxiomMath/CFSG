@@ -5,6 +5,10 @@ public import CFSG.LieType.ChevTwo.OppCl.FormsEA
 public import CFSG.LieType.ChevTwo.OppCl.AutLifts
 public import CFSG.LieType.ChevTwo.OppCl.Toolkit
 import CFSG.LieType.ChevTwo.OppCl.FormsSplitBasic
+import CFSG.LieType.ChevTwo.OppCl.FormsEAOmega
+import CFSG.LieType.ChevTwo.OppCl.FormsEASU
+import CFSG.LieType.ChevTwo.OppCl.FormsEASp
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAutLift
 
 public section
 
@@ -19,7 +23,7 @@ variable (F : Type) [Field F] [Finite F] [CharP F 2]
 theorem radRigid_PSp (r : ℕ) (hr : 2 ≤ r) (hF : 4 ≤ Nat.card F ∨ 3 ≤ r) :
     RadRigid 2 (StatedProj (StatedSp r F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hE1, hE2⟩ := ea_Sp r F
+  obtain ⟨-, hE1, hE2⟩ := LieType.ChevTwo.OppCl.ea_Sp_aux r F
   have hdim : 4 ≤ Module.finrank F (Fin r ⊕ Fin r → F) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     omega
@@ -36,7 +40,7 @@ theorem radRigid_PSp (r : ℕ) (hr : 2 ≤ r) (hF : 4 ≤ Nat.card F ∨ 3 ≤ r
       (Or.inl hE2) (hflag_iso (spForm r F) (natRep (StatedSp r F))) (fun g h => h))
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  refine autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _)
+  refine TK.autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _)
     (fun _ => semiIso_inv _) p R hR ?_
   rcases le_or_gt 3 r with h3 | h3
   · exact induced_PSp F p r h3 R hR
@@ -46,7 +50,7 @@ theorem radRigid_PSp (r : ℕ) (hr : 2 ≤ r) (hF : 4 ≤ Nat.card F ∨ 3 ≤ r
 theorem radRigid_PSU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 4 ≤ n) :
     RadRigid 2 (StatedProj (StatedSU n (2 ^ f) F)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hE1, hE2⟩ := ea_SU F f hK n
+  obtain ⟨-, hE1, hE2⟩ := LieType.ChevTwo.OppCl.ea_SU_aux F f hK n
   have hdim : 4 ≤ Module.finrank F (Fin n → F) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
     exact hn
@@ -66,7 +70,7 @@ theorem radRigid_PSU (f : ℕ) (hK : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 4
       (hflag_iso _ _) (fun g h => h))
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  exact autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _) (fun _ => semiIso_inv _)
+  exact TK.autLift_of_induced _ (semiIso_one _) (fun _ _ => semiIso_mul _) (fun _ => semiIso_inv _)
     p R hR (induced_PSU F p f hK n (by omega) (Or.inr hn) R hR)
 
 theorem radRigid_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
@@ -84,7 +88,7 @@ theorem radRigid_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
   have hι : 5 ≤ Fintype.card (Fin n ⊕ Fin n) := by
     rw [Fintype.card_sum, Fintype.card_fin]
     omega
-  obtain ⟨-, hE1, -⟩ := ea_Omega F (quadPlusForm n F) hι
+  obtain ⟨-, hE1, -⟩ := LieType.ChevTwo.OppCl.ea_Omega_aux F (quadPlusForm n F) hι
   have hdim : 6 ≤ Module.finrank F (Fin n ⊕ Fin n → F) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     omega
@@ -106,7 +110,7 @@ theorem radRigid_POmegaPlus (n : ℕ) (hn : 5 ≤ n) :
       (fun g hg => FS.semiIso_polar (quadPlusForm n F) hg.1 hg.2))
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  refine autLift_of_induced _ ⟨one_mem _, semiIsoQ_one _⟩
+  refine TK.autLift_of_induced _ ⟨one_mem _, semiIsoQ_one _⟩
     (fun a b ha hb => ⟨mul_mem ha.1 hb.1, semiIsoQ_mul _ ha.2 hb.2⟩)
     (fun a ha => ⟨inv_mem ha.1, semiIsoQ_inv _ ha.2⟩) p R hR ?_
   intro α hα
@@ -130,7 +134,7 @@ theorem radRigid_POmegaMinus (n : ℕ) (hn : 4 ≤ n) (b c : F)
   have hι : 5 ≤ Fintype.card (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
-  obtain ⟨-, hE1, -⟩ := ea_Omega F (quadMinusForm n F b c hirr) hι
+  obtain ⟨-, hE1, -⟩ := LieType.ChevTwo.OppCl.ea_Omega_aux F (quadMinusForm n F b c hirr) hι
   have hdim : 6 ≤ Module.finrank F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F) := by
     rw [Module.finrank_fintype_fun_eq_card]
     simp only [Fintype.card_sum, Fintype.card_fin]
@@ -156,7 +160,7 @@ theorem radRigid_POmegaMinus (n : ℕ) (hn : 4 ≤ n) (b c : F)
       (fun g hg => FS.semiIso_polar (quadMinusForm n F b c hirr) hg.1 hg.2))
   intro p hp hp2 R hR
   have : Fact p.Prime := ⟨hp⟩
-  refine autLift_of_induced _ ⟨one_mem _, semiIsoQ_one _⟩
+  refine TK.autLift_of_induced _ ⟨one_mem _, semiIsoQ_one _⟩
     (fun a b ha hb => ⟨mul_mem ha.1 hb.1, semiIsoQ_mul _ ha.2 hb.2⟩)
     (fun a ha => ⟨inv_mem ha.1, semiIsoQ_inv _ ha.2⟩) p R hR ?_
   intro α hα

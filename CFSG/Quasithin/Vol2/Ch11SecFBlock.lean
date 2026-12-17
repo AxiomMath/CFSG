@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecFMult
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,12 +47,12 @@ theorem pCoreOf_eq_fsuV_of_isSp4Block (hF : Sp4Facts) (h13 : ASInputs.AS_I_1_3_S
   have hVU : fsuV T I ≤ blockU L := hU ▸ fsuV_le_pCoreOf_L hF h hset hk hV₂
   have hLV : L ≤ Subgroup.normalizer (fsuV T I : Set G) := SecA.L_le_normalizer_fsuV h
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
-    (le_sup_right : L ≤ blockQ L ⊔ L).trans (A3.sup_le_normalizer_commutator (blockQ L) L)
+    (le_sup_right : L ≤ blockQ L ⊔ L).trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized (blockQ L) L)
   have hLZ : L ≤ Subgroup.normalizer (blockZ L : Set G) := fun l hl =>
-    SecD.mem_normalizer_inf (hLU hl) (SecA.mem_normalizer_centralizer (Subgroup.le_normalizer hl))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLU hl) (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl))
   have hsup : fsuV T I ⊔ blockZ L = blockU L := by
     rcases hirr (fsuV T I ⊔ blockZ L) le_sup_right (sup_le hVU inf_le_left)
-        (SecD.le_normalizer_sup hLV hLZ) with heq | heq
+        (Ch4.CentK.le_normalizer_sup_centKU5 hLV hLZ) with heq | heq
     · exfalso
       have hVZ : fsuV T I ≤ fsuV T I ⊓ Subgroup.centralizer (L : Set G) :=
         le_inf le_rfl ((le_sup_left.trans heq.le).trans inf_le_right)

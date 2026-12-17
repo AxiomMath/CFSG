@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIBDich
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +94,7 @@ theorem two_mul_card_Lbar_le (hbad : ∀ g : G, g * S.z * g⁻¹ ∈ A → g * S
     have hne := hA.axisV_ne hM hII hbad hxD hx0
     rw [axisV_cl hWs hxQ hxz] at hne
     have hlt := Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne (axisD_le_spanD g) hne)
-    obtain ⟨y, hyD, hyH⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne (axisD_le_spanD g) hne)
+    obtain ⟨y, hyD, hyH⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne (axisD_le_spanD g) hne)
     have hsup : axisD S g ⊔ ZMod 2 ∙ y = spanD S :=
       Submodule.eq_of_le_of_finrank_eq (sup_le (axisD_le_spanD g)
         ((Submodule.span_singleton_le_iff_mem _ _).mpr hyD))
@@ -121,7 +122,7 @@ theorem two_mul_card_Lbar_le (hbad : ∀ g : G, g * S.z * g⁻¹ ∈ A → g * S
         have hinv := hypFun_ρ hWs ⟨k, hk.2⟩ huD hyD
         rw [hkt, hty, show ((t : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u =
           u + μ • S.cl (g * S.z * g⁻¹) by rw [hμ]; abel] at hinv
-        rcases zmod2_dichotomy μ with rfl | rfl
+        rcases zmod2_cases μ with rfl | rfl
         · rw [zero_smul] at hμ
           exact (sub_eq_zero.mp hμ.symm)
         · exfalso

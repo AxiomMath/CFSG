@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma56
 public import CFSG.GroupTheory.PCore.CommutingBalance
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Setup
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Statements
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem center_oddBar_eq_bot (hCov : CFSp4CoverInv) {p f : ℕ} (hp : p.Prime) (
   have hMN : M ≤ N := le_normalizer
   have hON : (oddCoreIn M).subgroupOf N |>.Normal := by
     refine (normal_subgroupOf_iff_le_normalizer ((map_subtype_le _).trans hMN)).mpr ?_
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 M)
+    exact normalizer_le_normalizer_map_characteristic M (pPrimeCore 2 M)
   set O := (oddCoreIn M).subgroupOf N with hO
   set π := QuotientGroup.mk' O with hπ
   have hkerπ : ¬ 2 ∣ Nat.card π.ker := by
@@ -77,7 +79,7 @@ theorem center_oddBar_eq_bot (hCov : CFSp4CoverInv) {p f : ℕ} (hp : p.Prime) (
     rw [← h1]
     exact (Nat.card_congr (Subgroup.centerCongr e).toEquiv).symm
   have hLieY : Blueprint.LieModel (↥Yh ⧸ center ↥Yh) .PSp 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (GorensteinWalter.FieldTransport.quotientCenterMulEquiv e).symm hLie
   set t := π ⟨a, haM⟩ with ht_def
   have ht : t * t = 1 := by
@@ -140,7 +142,7 @@ section Main
 
 theorem five_le_of_lieModel_psl_two {Y : Type} [Group Y] {p f : ℕ} (hp2 : p ≠ 2)
     (h : Blueprint.LieModel Y .PSL 2 p f) : 5 ≤ p ^ f := by
-  obtain ⟨⟨hp, hf, -, -, h23⟩, -⟩ := GSLit.statedClassicalModel_of_lieModel_psl_two h
+  obtain ⟨⟨hp, hf, -, -, h23⟩, -⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two h
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h3 : 3 ≤ p ^ f := (hp.two_le.lt_of_ne (Ne.symm hp2)).trans_le (Nat.le_self_pow (by omega) p)
   have hne : p ^ f ≠ 3 := fun h => h23 (by rw [h])
@@ -157,7 +159,7 @@ theorem J0_le_Lay (h : Hyp52 X) (y : X) : J0 h y ≤ Lay h y := by
   have hA : IsPGroup 2 ((zpowers h.a).subgroupOf Y) := hza.comap_subtype
   have hcA : centralizer (((zpowers h.a).subgroupOf Y : Subgroup ↥Y) : Set ↥Y) =
       (centralizer ({h.a} : Set X) ⊓ Y).subgroupOf Y := by
-    rw [B5a.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
+    rw [StandardSubgroupAPI.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
       inf_subgroupOf_right]
   have hJ0Y : J0 h y ≤ Y := (GSLit.fixedLayer_le_inf _ _).trans inf_le_right
   have hJ0a : J0 h y ≤ centralizer ({h.a} : Set X) :=

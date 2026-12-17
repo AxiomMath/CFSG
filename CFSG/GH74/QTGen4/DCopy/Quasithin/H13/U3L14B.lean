@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3L14B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +29,7 @@ theorem Y_not_M_F4 (h1336 : A6.Stmt13_3_6_F4)
   have hN : oTwoUpper (centralizer (conjClosure V₃ (A6.g1 T V) : Set G)) ≤
       normalizer (V : Set G) ⊓ normalizer (L : Set G) := fun y hy =>
     ⟨S.YM_NV ⟨hy, hYM hy⟩, hYM hy⟩
-  have h2 := (oTwoUpper_oTwoUpper (centralizer (conjClosure V₃ (A6.g1 T V) : Set G))).symm
+  have h2 := (S15221.oTwoUpper_idem_eq (centralizer (conjClosure V₃ (A6.g1 T V) : Set G))).symm
   have hNY := S.NY0_M hN Y_CV3 h2 (S.T_G1.trans G1_NY) S.Y_G1 hY
   have hG1 : A6.g1 T V ≤ normalizer (L : Set G) := G1_NY.trans hNY
   rcases h1336 G T L V S.h13 S.irr with h | ⟨h, -⟩
@@ -44,10 +49,10 @@ theorem isPGroup_Y_inter_F4 (h1336 : A6.Stmt13_3_6_F4) {g : G} (hgL : g ∈ L)
 
   have hYg3 : Yg ≤ centralizer ((V₃.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
     intro x hx
-    rw [mem_map_conj_iff] at hx
+    rw [mem_conj_map] at hx
     rw [mem_centralizer_iff]
     intro w hw
-    replace hw := mem_map_conj_iff.1 hw
+    replace hw := mem_conj_map.1 hw
     have h1 := (mem_centralizer_iff.1 (Y_CV3 hx)) _ hw
     calc w * x = g * ((g⁻¹ * w * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * x * g) * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
@@ -60,16 +65,16 @@ theorem isPGroup_Y_inter_F4 (h1336 : A6.Stmt13_3_6_F4) {g : G} (hgL : g ∈ L)
   have hYMM : YM ≤ M := (oTwoUpper_le _).trans inf_le_right
   have hYMN : YM ≤ normalizer (V : Set G) ⊓ M := fun y hy =>
     ⟨S.YM_NV ⟨hYMY hy, hYMM hy⟩, hYMM hy⟩
-  have hYM2 : YM = oTwoUpper YM := (oTwoUpper_oTwoUpper _).symm
+  have hYM2 : YM = oTwoUpper YM := (S15221.oTwoUpper_idem_eq _).symm
   have hTYM : T ≤ normalizer (YM : Set G) := fun t ht =>
     normalizer_le_normalizer_oTwoUpper _
-      (mem_normalizer_inf (G1_NY (S.T_G1 ht)) (le_normalizer (S.T_L ht)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (G1_NY (S.T_G1 ht)) (le_normalizer (S.T_L ht)))
   have hLYM := S.L_NY0 hYMN (hYMY.trans Y_CV3) hYM2 hTYM
 
   set Y₁ := oTwoUpper (Y ⊓ Yg) with hY₁
   have hYMYg : YM ≤ Yg := by
     intro x hx
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map]
     have h1 := (mem_normalizer_iff.1 (hLYM (inv_mem hgL)) x).1 hx
     have h2 : g⁻¹ * x * g ∈ YM := by simpa using h1
     exact hYMY h2
@@ -85,7 +90,7 @@ theorem isPGroup_Y_inter_F4 (h1336 : A6.Stmt13_3_6_F4) {g : G} (hgL : g ∈ L)
     have hYMne : YM ≠ ⊥ := hY₁eq ▸ hne
     have hNM := S.NY0_M hYMN (hYMY.trans Y_CV3) hYM2 hTYM (hYMY.trans S.Y_G1) hYMne
     have hYN : Y ≤ normalizer (Y₁ : Set G) := fun y hy =>
-      normalizer_le_normalizer_oTwoUpper _ (mem_normalizer_inf (le_normalizer hy) (S.Y_NYg hg2 hy))
+      normalizer_le_normalizer_oTwoUpper _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy) (S.Y_NYg hg2 hy))
     exact S.Y_not_M_F4 h1336 hY (hYN.trans (hY₁eq ▸ hNM))
   exact isPGroup_of_oTwoUpper_eq_bot hY₁
 
@@ -146,7 +151,7 @@ theorem stepB_F4 (h1336 : A6.Stmt13_3_6_F4) (h37 : A37ForSQTK) (h38 : A38ForSQTK
     refine CFSG.Open.IsSubnormal.step S.Y_CV2 ?_
       (CFSG.Open.IsSubnormal.step (centralizer_le_normalizer _) ?_ (CFSG.Open.IsSubnormal.refl _))
     · exact normal_subgroupOf_of_le_normalizer (fun c hc => G1_NY (S.CV2_G1 hc))
-    · exact normal_subgroupOf_of_le_normalizer (fun n hn => mem_normalizer_centralizer hn)
+    · exact normal_subgroupOf_of_le_normalizer (fun n hn => mem_normalizer_centralizer_of_mem_normalizer hn)
   have hKG2 := cComp_mem_of_subnormal hYsub hKY
   have hV2ne : V₂ ≠ ⊥ := fun h => S.V1_ne (le_bot_iff.1 (h ▸ S.le12))
   have hO2G2 : pCoreOf 2 (normalizer (V₂ : Set G)) ≠ ⊥ := by
@@ -163,11 +168,11 @@ theorem stepB_F4 (h1336 : A6.Stmt13_3_6_F4) (h37 : A37ForSQTK) (h38 : A38ForSQTK
 
   have hKle : K ≤ Y ⊓ Y.map (MulAut.conj g).toMonoidHom := by
     intro k hk
-    refine Subgroup.mem_inf.2 ⟨le_of_mem_cComp hKY hk, mem_map_conj_iff.2 ?_⟩
+    refine Subgroup.mem_inf.2 ⟨le_of_mem_cComp hKY hk, mem_conj_map.2 ?_⟩
     have h1 := (mem_normalizer_iff.1 (inv_mem hgK) k).1 hk
     have h2 : g⁻¹ * k * g ∈ K := by simpa using h1
     exact le_of_mem_cComp hKY h2
-  exact not_isPGroup_of_perfect (perfect_of_mem_cComp hKY) (ne_bot_of_mem_cComp hKY)
+  exact not_isPGroup_two_of_perfect (perfect_of_mem_cComp hKY) (ne_bot_of_mem_cComp hKY)
     (h2.to_le hKle)
 
 end Set14

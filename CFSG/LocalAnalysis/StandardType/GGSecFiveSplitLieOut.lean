@@ -11,7 +11,7 @@ import CFSG.Quasithin.Background.A1cModuleCoprime
 import CFSG.Quasithin.Background.A3Structure312Facts
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import Certificates.Certificate8026Base
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -58,7 +58,7 @@ private theorem lieModel_range_centerQuot_of
       intro l'
       obtain ⟨w, rfl⟩ := ψ.rangeRestrict_surjective l'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hv w]
-  exact lieModel_of_mulEquiv' (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective
+  exact LieModel.of_mulEquiv (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective
     ψ.rangeRestrict ψ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
     hZ) hmodel
 

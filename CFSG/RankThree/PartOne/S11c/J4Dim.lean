@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11c.J4Extraspecial
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,11 +14,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.LinearAlgebra Module Polynomial Subgroup
 open scoped commutatorElement
-
-theorem orderOf_two_zmod_eleven : orderOf (2 : ZMod 11) = 11 - 1 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 instance fact_prime_eleven : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 

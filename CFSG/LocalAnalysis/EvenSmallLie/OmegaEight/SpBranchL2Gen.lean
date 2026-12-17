@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchKill
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,10 +109,6 @@ section
 
 variable [Finite G] {t : G} {TH T₁ T₂ : Subgroup G}
 
-omit [Finite G] in
-theorem card_map_conj (g : G) (H : Subgroup G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H := card_map _ _
-
 theorem conj_of_map (hD : L2Data t TH T₁ T₂) (ht2 : t * t = 1)
     (hT₁p : IsPGroup 2 T₁) (hTHT₁ : TH ≤ T₁) (hTH : TH ≤ centralizer ({t} : Set G))
     (hTHmax : ∀ V : Subgroup G, V ≤ centralizer ({t} : Set G) → IsPGroup 2 V → TH ≤ V → V = TH)
@@ -119,7 +118,7 @@ theorem conj_of_map (hD : L2Data t TH T₁ T₂) (ht2 : t * t = 1)
   have hu2 : u * u = 1 := by
     rw [← hgu, show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, ht2]; group
   have hcard : Nat.card (T₂ ⊓ centralizer ({u} : Set G) : Subgroup G) = Nat.card TH := by
-    rw [← hmap, card_map_conj]
+    rw [← hmap, LocalAnalysis.GLTheoremA.H1017.card_map_conj]
   have huT₁ : u ∈ T₁ := by
     by_contra h
     exact absurd (hD.C u huT h hu2) (by rw [hcard]; exact lt_irrefl _)
@@ -130,7 +129,7 @@ theorem conj_of_map (hD : L2Data t TH T₁ T₂) (ht2 : t * t = 1)
       rw [hmap]
       exact le_antisymm (inf_le_inf_right _ hT₁₂) (le_inf hle inf_le_right)
     refine hD.B u ⟨huT₁, hu2, ?_, ?_, ?_⟩
-    · rw [heq, hTC, card_map_conj]
+    · rw [heq, hTC, LocalAnalysis.GLTheoremA.H1017.card_map_conj]
     · rw [heq, hTC, nInv_map]
     · rw [heq, hTC, nOrd4_map]
   ·
@@ -176,7 +175,7 @@ theorem conj_of_map (hD : L2Data t TH T₁ T₂) (ht2 : t * t = 1)
         group
       have hKidx : K.relIndex TH = 2 := by
         have h1 := relIndex_mul_card (H := K) (K := TH)
-        have h2 : Nat.card K = Nat.card C₁ := card_map_conj _ _
+        have h2 : Nat.card K = Nat.card C₁ := LocalAnalysis.GLTheoremA.H1017.card_map_conj _ _
         have hpos : 0 < Nat.card C₁ := Nat.card_pos
         rw [inf_of_le_left hKTH, h2, ← hcard₁] at h1
         exact Nat.eq_of_mul_eq_mul_right hpos h1
@@ -192,7 +191,7 @@ theorem max_of_L2 (hD : L2Data t TH T₁ T₂) (ht2 : t * t = 1) (htT₁ : t ∈
     ∀ P : Subgroup G, IsPGroup 2 P → T₂ ≤ P → P = T₂ := by
   intro P hP hTP
   by_contra hne
-  obtain ⟨n, hnP, hnN, hnT⟩ := Stage1.exists_mem_normalizer_not_mem hP (lt_of_le_of_ne hTP (Ne.symm hne))
+  obtain ⟨n, hnP, hnN, hnT⟩ := exists_mem_normalizer_ssub_twoGroup hP (lt_of_le_of_ne hTP (Ne.symm hne))
   have hTC₂ : T₂ ⊓ centralizer ({t} : Set G) = TH :=
     inf_centralizer_eq hT₂p (hTHT₁.trans hT₁₂) hTH hTHmax
   have hmap : TH.map (MulAut.conj n).toMonoidHom =

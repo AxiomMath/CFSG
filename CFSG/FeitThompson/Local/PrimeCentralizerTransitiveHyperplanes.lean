@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.PrimeCentralizerAbelianCommutatorConjugates
 import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 import CFSG.FeitThompson.Local.MinimalCounterexampleUniqueMinimalNormal
 import CFSG.FeitThompson.Local.FittingMonoNormal
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -54,9 +56,9 @@ theorem natCard_conjAct_smul (a : ConjAct G) (L : Subgroup G) :
 theorem relIndex_conjAct_smul [Finite G] (a : ConjAct G) {L K : Subgroup G} (h : L ≤ K) :
     (a • L).relIndex (a • K) = L.relIndex K := by
   have hle : (a • L : Subgroup G) ≤ a • K := Subgroup.pointwise_smul_le_pointwise_smul_iff.2 h
-  have h1 := natCard_mul_relIndex hle
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hle
   rw [natCard_conjAct_smul, natCard_conjAct_smul] at h1
-  exact Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥L)) (h1.trans (natCard_mul_relIndex h).symm)
+  exact Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥L)) (h1.trans (ComponentClassification.AutL2Facts.card_mul_relIndex h).symm)
 
 theorem le_inv_smul_iff_smul_le {a : ConjAct G} {X Y : Subgroup G} :
     X ≤ a⁻¹ • Y ↔ a • X ≤ Y := by
@@ -272,7 +274,7 @@ private theorem hyperplaneDecomposition_aux :
   have hinv : σ.invariants = ⊥ := by
     have h0 : actionCentralizer ρ (⊤ : Subgroup ↥K) = ⊥ := by
       refine Subgroup.map_injective V.subtype_injective ?_
-      rw [hmapL, map_subtype_top', hc.reduced.inf_V_centralizer_K, Subgroup.map_bot]
+      rw [hmapL, map_top_subtype, hc.reduced.inf_V_centralizer_K, Subgroup.map_bot]
     have h1 : fixedSpace σ ⊤ = ⊥ := by rw [← hfix, h0, OrderIso.map_bot]
     rwa [fixedSpace_top] at h1
   set ι := {L : Subgroup ↥K // L.index = q ∧ fixedSpace σ L ≠ ⊥}
@@ -315,7 +317,7 @@ private theorem hyperplaneDecomposition_aux :
       refine e.injective ?_
       rw [OrderIso.map_iSup, OrderIso.map_top]
       simpa only [hfix] using htop
-    rw [h1, map_subtype_top']
+    rw [h1, map_top_subtype]
   ·
     intro S T hS hT hdisj
     have hSim : f '' (f ⁻¹' S) = S := Set.image_preimage_eq_of_subset (hrange ▸ hS)
@@ -454,7 +456,7 @@ theorem ne_bot_of_relIndex_eq {L : Subgroup G} (hLK : L ≤ K) (hLidx : L.relInd
     L ≠ ⊥ := by
   rintro rfl
   have hq := hc.prime_q
-  have h1 := natCard_mul_relIndex hLK
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hLK
   rw [hLidx, Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨1, one_mem _⟩⟩, one_mul,
     hc.card_K] at h1
   have hd : q ^ 1 = q ^ d := by rw [pow_one]; exact h1

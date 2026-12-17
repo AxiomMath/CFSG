@@ -199,7 +199,7 @@ theorem three_klein_54 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ 
     exact h4
   · have ha' : a ∈ VZ T M := hXV ha
     have hb' : b ∈ VZ T M := hXV hb
-    exact B2F.isElemAbelian_comm hV ha' hb'
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hV ha' hb'
   · exact F7.isElemAbelian_pow_eq_one hV (hXV ha)
 
 theorem five_54 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
@@ -214,7 +214,7 @@ theorem five_54 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     exact Subgroup.mem_sup_left hg
   have hUI : UH153 T M V₁ Mc ≤ Igp153 T M V₁ Mc g := le_sup_left
   obtain ⟨-, -, hST, hINorm, -⟩ := sx_facts_gen (L := Y153 Mc M) (U := UH153 T M V₁ Mc)
-    (I := Igp153 T M V₁ Mc g) hI (U_le_T cx) (T_le_normalizer_U cx) cx.hF.normalizes_L
+    (I := Igp153 T M V₁ Mc g) hI (U_le_T cx) (S153E55.T_le_normalizer_U cx) cx.hF.normalizes_L
     cx.hF.sylow_LT
   have hWgS : ∀ y ∈ conjSubgroup (Wgp153 T M V₁ Mc g) g, y ∈ Pgp153 T M V₁ Mc g := by
     intro y hy
@@ -222,7 +222,7 @@ theorem five_54 (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     have := hINorm g⁻¹ ((Igp153 T M V₁ Mc g).inv_mem hgI) _ h1
     simpa [mul_assoc] using this
   have hnorm : conjSubgroup (Wgp153 T M V₁ Mc g) g ≤
-      Subgroup.normalizer (UH153 T M V₁ Mc : Set G) := fun y hy => T_le_normalizer_U cx (hST (hWgS y hy))
+      Subgroup.normalizer (UH153 T M V₁ Mc : Set G) := fun y hy => S153E55.T_le_normalizer_U cx (hST (hWgS y hy))
   refine ⟨?_, hnorm⟩
   rw [Subgroup.commutator_le]
   intro y hy u hu

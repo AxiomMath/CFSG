@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.RankThree.PartOne.N143.SectionRankSplit
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -45,13 +46,6 @@ theorem ne_three_of_dvd_pow_sub_one_or_add_one {p f : ℕ} (hf : 1 ≤ f)
     omega
   · have := (Nat.dvd_add_right h3pow).mp h
     omega
-
-theorem three_ne_zero_galoisField {p f : ℕ} [Fact p.Prime] (hp : p ≠ 3) :
-    (3 : GaloisField p f) ≠ 0 := by
-  intro h0
-  have : ((3 : ℕ) : GaloisField p f) = 0 := by exact_mod_cast h0
-  have hdvd := (CharP.cast_eq_zero_iff (GaloisField p f) p 3).1 this
-  exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).1 hdvd)
 
 theorem oddCentralCoverRank3For_lieThree : OddCentralCoverRank3For IsLieThreeIndex := by
   intro Y _ _ hK hperf he S _ _ _ hnonab φ hφ hcent h3 h3dvd ⟨i, hi, ⟨e⟩⟩

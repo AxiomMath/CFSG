@@ -23,17 +23,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.OrbRow CFSG.KC.HeChain CFSG.KS.Ra
   CertificateChecks.KernelLC.HeFix CertificateChecks.KernelHe7223
   CertificateChecks.KernelSchreierFam.He725 CFSG.KS.PF
 
-theorem allBlk_of' {b : ℕ} {f : ℕ → Bool} : ∀ {len : ℕ},
-    (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-    rw [h len (by omega)]
-    exact allBlk_of' fun l hl => h l (by omega)
-
 theorem allN5_of {f : ℕ → Bool} (h : ∀ k < 5, f k = true) : allN 5 f = true := by
   change Bool.rec (motive := fun _ => Bool) false true (allBlk 0 f 5) = true
-  rw [allBlk_of' fun l hl => by
+  rw [CFSG.KS.Raw.allBlk_of fun l hl => by
     have e : Nat.add 0 l = l := Nat.zero_add l
     rw [e]
     exact h l hl]
@@ -218,7 +210,7 @@ theorem scan_fibre
   obtain ⟨hSRl, hSR⟩ := srK_sound hsr
   obtain ⟨r, kt, -, hr, hkt, hse⟩ := hSR q (by omega)
   have hr' : r < XR.length := by
-    rw [← lenS_eq]
+    rw [← CFSG.KC.OrbRow.cent_lenS]
     exact hr
   have hSvq : getS Sv q = pos := by
     rw [getS_eq, List.getD_eq_getElem _ _ hq, hqp]

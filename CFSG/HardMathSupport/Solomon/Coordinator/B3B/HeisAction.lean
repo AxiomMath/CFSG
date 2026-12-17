@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.HeisCoord
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponents
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -32,7 +35,7 @@ theorem mul_eq_mul_mul_z_of_coords {a b : G} (ha : a ∈ heisSub x y) (hb : b �
   subst hxa hxb
   have key : ∀ (w : Fin (n + n) → ZMod 3) (c : ZMod 3),
       heisNF x y z w (c + 1) = heisNF x y z w c * z := fun w c => by
-    rw [heisNF_add_right h.zp, zmod3_val_one, pow_one]
+    rw [heisNF_add_right h.zp, val_one3, pow_one]
   rw [heisNF_mul h hy3, heisNF_mul h hy3, heisCocycle_single_castAdd_left,
     heisCocycle_single_natAdd_left, Pi.single_eq_same, ← key,
     add_comm (Pi.single (Fin.natAdd n j) 1 : Fin (n + n) → ZMod 3) (Pi.single (Fin.castAdd n j) 1),
@@ -305,11 +308,11 @@ theorem le_zpowers_of_le_centralizer_inf [Finite G] (hn : 0 < n) (L : Subgroup G
     rw [← hHk]
     exact Subgroup.card_dvd_of_le hH
   have hfac := congrArg (fun m => m.factorization 3) hmul
-  simp only [Nat.factorization_mul hK0 hR0, Finsupp.add_apply] at hfac
+  simp only [Nat.factorization_mul hK0 hR0, add_apply] at hfac
   have hK3 : (Nat.card K).factorization 3 ≤ 2 * n + 1 := by omega
   have hPN : P ≤ Subgroup.normalizer (Q : Set G) := fun p hp =>
     hLN (Subgroup.mem_inf.1 (hP hp)).2
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (A := Q) hPN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Q) hPN
   obtain ⟨a, ha⟩ := hP3.exists_card_eq
   have hQcard : Nat.card Q = 3 ^ (2 * n + 1) := card_heisSub h hy3 hn
   have hdvd : Nat.card ↥(Q ⊔ P) ∣ 3 ^ (2 * n + 1 + a) := by

@@ -28,6 +28,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.RankThree.PartOne.K159.BorelSL
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

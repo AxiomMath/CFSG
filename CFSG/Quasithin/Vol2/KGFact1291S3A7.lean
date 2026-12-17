@@ -71,7 +71,7 @@ theorem s3Hyp_A7
     exact hY' (KG1297.eq_top_of_dvd hTY' hdvd hne)
   obtain ⟨k, hk, hYk⟩ := overgroup_Z hTY'
   have hk89 : k = 8 ∨ k = 9 := by
-    have hcardk := card_Z hk
+    have hcardk := H23P4.card_lat_a7 hk
     rw [← hYk, card_map_subtype, h168] at hcardk
     interval_cases k <;> simp only [List.getD_cons_succ, List.getD_cons_zero] at hcardk <;> omega
   set H' : Subgroup ↥(alternatingGroup (Fin 7)) := (Z 3).comap A7s.subtype with hH'def
@@ -91,7 +91,7 @@ theorem s3Hyp_A7
   have hmod : Nonempty (ModO2 H' ≃* Equiv.Perm (Fin 3)) := by
     refine modO2_perm3_of_index_three hTH' hT2 ?_ ?_
     · have hH'card : Nat.card H' = 24 := by
-        rw [← card_map_subtype, hH'map, card_Z (by norm_num : 3 < 12)]
+        rw [← card_map_subtype, hH'map, H23P4.card_lat_a7 (by norm_num : 3 < 12)]
         rfl
       have hTcard : Nat.card T7 = 8 := by
         rw [T7, Nat.card_congr (Subgroup.subgroupOfEquivOfLe D7_le_A7s).toEquiv, card_D7]

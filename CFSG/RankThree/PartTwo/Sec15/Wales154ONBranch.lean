@@ -7,6 +7,8 @@ import CFSG.Models.PGLOrders
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofRead
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -63,14 +65,14 @@ theorem eq_sup_deltaZero_of_trivial {A Z : Subgroup G} {LB : Subgroup G → Subg
         rw [e1]
         exact inv_mem h1
       have hAC' : A ≤ Subgroup.normalizer (C : Set G) :=
-        Late.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)
       have hCQ : C ≤ Q := inf_le_left
       set Q₁ := ⁅C, A⁆ with hQ₁def
       have hQ₁C : Q₁ ≤ C := Subgroup.le_normalizer_iff_commutator_le_left.mp hAC'
       have hC3 : ¬ 3 ∣ Nat.card C := fun h3 => hQ3' (h3.trans (Subgroup.card_dvd_of_le hCQ))
       have hQ₁0 : Q₁ ∈ scriptQZero A LB := by
         refine ⟨⟨⟨le_top, isPiSubgroup_piCompl_of_le hQ3 (hQ₁C.trans hCQ),
-          le_normalizer_commutator_of_le hAC' Subgroup.le_normalizer⟩, fun B hB => ?_⟩, ?_⟩
+          le_normalizer_commutator_of hAC' Subgroup.le_normalizer⟩, fun B hB => ?_⟩, ?_⟩
         · exact (inf_le_inf_right _ (hQ₁C.trans hCQ)).trans (hQB B hB)
         · exact (CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 3
             Nat.prime_three A C hA3 hAC'
@@ -83,7 +85,7 @@ theorem eq_sup_deltaZero_of_trivial {A Z : Subgroup G} {LB : Subgroup G → Subg
       rw [hQA, Subgroup.commutator_le]
       intro q hq a ha
       have hCD : C ≤ Subgroup.normalizer (D : Set G) :=
-        hCQ.trans (Sec6.le_normalizer_commutator_left Q E)
+        hCQ.trans (Subgroup.normalizer_commutator_ge_left Q E)
       have hq' : q ∈ ((D ⊔ C : Subgroup G) : Set G) := by
         rw [← hfac]
         exact hq
@@ -210,7 +212,7 @@ theorem mk_mem_pCore_imgX {X Y : Subgroup G} (hXY : X ≤ Y) {x : G}
       rfl
   have hW2' : IsPGroup 2 (W.subgroupOf (imgX X Y)) :=
     hW2.of_equiv (Subgroup.subgroupOfEquivOfLe hWK).symm
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hWn hW2'
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hWn hW2'
   have hmem : κ ⟨x, hXY (hPX hx)⟩ ∈ W := ⟨⟨x, hXY (hPX hx)⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
   exact ⟨⟨_, hWK hmem⟩, hle (Subgroup.mem_subgroupOf.mpr hmem), rfl⟩
 
@@ -247,7 +249,7 @@ theorem read154_hj_pt (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8) {A
       · exact KFacts.KS14.not_isLThreeEpsAt_j2 5 1
           (Or.inr ⟨by norm_num, ⟨φJ.symm.trans φU⟩⟩)
     · exact (KFacts.KS14.ks17J2NotList.1 p (f * e)
-        (Proof155w3.isoLThreePi_of_mulEquiv φJ hiso)).elim
+        (Main148.isoLThreePi_congr φJ hiso)).elim
     · exact Or.inl ⟨c', hc', htriv, L', hL', ⟨φJ⟩, Or.inr (Or.inl h6)⟩
     · exact Or.inl ⟨c', hc', htriv, L', hL', ⟨φJ⟩, Or.inr (Or.inr h5)⟩
   · rcases h3 with hON | h7 | h7
@@ -257,7 +259,7 @@ theorem read154_hj_pt (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8) {A
   · obtain ⟨φJ⟩ := quot_j2_of_allPointsHJ hR.toSec14Std hHJ hc' hL'
     exact (KFacts.KS14.ks17J2NotList.2.1.false (φJ.symm.trans φ7)).elim
   · obtain ⟨φJ⟩ := quot_j2_of_allPointsHJ hR.toSec14Std hHJ hc' hL'
-    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (IsLThreeEpsAt.of_mulEquiv φJ hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_j2 2 (n * m) (Main148.isLThreeEpsAt_congr148 φJ hε)).elim
 
 end Read
 
@@ -283,7 +285,7 @@ theorem item154ProperWhenHJ_ON (h148 : Item148R) (h134 : Item134) (h48 : Sec4.It
   have hOY : pPrimeCoreOf 3 Y = CFSG.Open.pCoreOf 2 Y :=
     Proof1515.pPrimeCoreOf_eq_pCoreOf_two heqY
   have hN : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 1382446517760 := by
-    rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON]
+    rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON_eq]
   have hdvd := card_quot_dvd hXY
   have hle := two_mul_card_quot_le hXY hYX
   rw [hN] at hdvd hle
@@ -312,7 +314,7 @@ theorem item154ProperWhenHJ_ON (h148 : Item148R) (h134 : Item134) (h48 : Sec4.It
           rw [hc]
           exact Proof1515.not_sq_dvd_small (Or.inr rfl) hp hp6, by rw [hc]; norm_num⟩
       · have hc : Nat.card (↥X ⧸ CFSG.pPrimeCore 3 ↥X) = 60 := by
-          rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_five]
+          rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five]
         refine ⟨Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hXq hneX fun p hp hp6 => by
           rw [hc]
           exact Proof1515.not_sq_dvd_small (Or.inl rfl) hp hp6, by rw [hc]; norm_num⟩
@@ -359,7 +361,7 @@ theorem item154ProperWhenHJ_ON (h148 : Item148R) (h134 : Item134) (h48 : Sec4.It
       (actQ_mem_normalizer_barR m.2 (hAR hc''A))
     exact Or.inl (commutator_le_pCoreOf_of_barR_eq_bot hRm.1 hbot)
   · exfalso
-    rw [card_of_isTripleCover hON', CFSG.Sporadic.ON.card_ON] at hq3
+    rw [card_of_isTripleCover hON', CFSG.Sporadic.ON.card_ON_eq] at hq3
     have := Nat.le_of_dvd Nat.card_pos hq3
     omega
   · have hf : Function.Surjective (ψ.toMonoidHom.comp (QuotientGroup.mk' _)) :=

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorBlock
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorScalar
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalar
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarFixed
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -34,22 +36,6 @@ theorem semilin_symm_sim {σ : K ≃+* K} {F : V ≃+ V} {μ : K} (hμ : μ ≠ 
   rw [h2, ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
 
 end Generic
-
-theorem hom_eq_one_of_perfect_of_comm {G A : Type*} [Group G] [Group A] (hP : Group.IsPerfect G)
-    (hA : ∀ a b : A, a * b = b * a) (φ : G →* A) : ∀ g, φ g = 1 := by
-  have hφ : (⊤ : Subgroup G) ≤ φ.ker := by
-    rw [← hP.commutator_eq_top]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, hA (φ a) (φ b),
-      mul_inv_cancel_right, mul_inv_cancel]
-  intro g
-  exact MonoidHom.mem_ker.mp (hφ (Subgroup.mem_top g))
-
-theorem hom_eq_one_of_perfect_of_commMonoid {G A : Type*} [Group G] [CommMonoid A]
-    (hP : Group.IsPerfect G) (φ : G →* A) (g : G) : φ g = 1 := by
-  have h := hom_eq_one_of_perfect_of_comm hP (A := Aˣ) (fun a b => mul_comm a b) φ.toHomUnits g
-  have h2 := congrArg (fun u : Aˣ => (u : A)) h
-  simpa using h2
 
 section Pairs
 
@@ -231,7 +217,7 @@ theorem conj_mem_specialBlock (hx : OddOrderIsometry Q p xe) (hp : p.Prime) (hp3
     intro z hz
     let ψ : ↥((specialBlock Q xe h).map φ) →* AdjoinRoot h :=
       (blockDet Q xe h).comp (Subgroup.inclusion hP'S)
-    exact hom_eq_one_of_perfect_of_commMonoid hP'perf ψ ⟨z, hz⟩
+    exact StandardType.GGHalf.perfect_hom_eq_one hP'perf ψ ⟨z, hz⟩
   have hfm : φ f ∈ (specialBlock Q xe h).map φ := ⟨f, hf, rfl⟩
   exact mem_specialBlock.mpr ⟨hP'S hfm, hdet _ hfm⟩
 

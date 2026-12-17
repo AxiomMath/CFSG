@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F7TwoInvL3TwoBlock
 public import CFSG.Quasithin.Background.F7TwoInvU3TwoBlock
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.Quasithin.Background.F7TwoInvL3TwoSl2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,11 +45,6 @@ theorem blockHom_one_ltriElt (c : K) :
     blockHom K 1 (ltriElt c) = SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) c :=
   Subtype.ext (by rw [coe_blockHom_matrix, coe_matrix_ltriElt, blockMat_transvection_lower]; rfl)
 
-theorem commutatorElement_mem_of_mem {G : Type*} [Group G] {H : Subgroup G} {x y : G} (hx : x ∈ H)
-    (hy : y ∈ H) : ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
 theorem eq_top_of_sl3_transvections {H : Subgroup (SpecialLinearGroup (Fin 3) K)}
     (h : ∀ (i j : Fin 3) (hij : i ≠ j) (c : K), SpecialLinearGroup.transvection hij c ∈ H) :
     H = ⊤ := by
@@ -66,13 +63,13 @@ theorem eq_top_of_adjacent_transvections {H : Subgroup (SpecialLinearGroup (Fin 
   fin_cases i <;> fin_cases j
   · exact absurd rfl hij
   · exact h01 c
-  · have := commutatorElement_mem_of_mem (h01 c) (h12 1)
+  · have := commutatorElement_mem (h01 c) (h12 1)
     rwa [SpecialLinearGroup.commutatorElement_transvection (by decide) (by decide) hij,
       mul_one] at this
   · exact h10 c
   · exact absurd rfl hij
   · exact h12 c
-  · have := commutatorElement_mem_of_mem (h21 1) (h10 c)
+  · have := commutatorElement_mem (h21 1) (h10 c)
     rwa [SpecialLinearGroup.commutatorElement_transvection (by decide) (by decide) hij,
       one_mul] at this
   · exact h21 c

@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStructCases
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterAbstract
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -55,7 +55,7 @@ theorem isCompIn_outerLift (v : G) {K : Subgroup (OuterSection v)} (hK : K.IsSub
 theorem nonempty_quotient_outerLift (v : G) {K : Subgroup (OuterSection v)}
     (e : ↥K ≃* alternatingGroup (Fin 8)) :
     Nonempty (↥(outerLift v K) ⧸ center ↥(outerLift v K) ≃* alternatingGroup (Fin 8)) := by
-  have hK : ⁅K, K⁆ = K := commutator_eq_self_of_equiv_alternating_eight e
+  have hK : ⁅K, K⁆ = K := commutator_eq_self_of_equiv_alt8 e
   have hKc : center ↥K = ⊥ := center_eq_bot_of_equiv_alt8' e
   exact ⟨(quotientCenterEquivOfEquiv (outerLiftEquiv v K)).symm.trans
     ((liftCore_quotientEquiv (QuotientGroup.mk'_surjective _) (ker_mk_vSub_le_center v) hK hKc).trans
@@ -70,7 +70,7 @@ theorem commutator_outerLift_conj (v : G) {K : Subgroup (OuterSection v)}
   set φ := QuotientGroup.mk' (vSub v) with hφ
   set gH : ↥H := ⟨g, hg⟩ with hgH
   set D := liftCore φ K with hD
-  have hK : ⁅K, K⁆ = K := commutator_eq_self_of_equiv_alternating_eight e
+  have hK : ⁅K, K⁆ = K := commutator_eq_self_of_equiv_alt8 e
   have hperf : ⁅D, D⁆ = D := liftCore_perfect (QuotientGroup.mk'_surjective _)
     (ker_mk_vSub_le_center v) hK
   have hcomp : (MulAut.conj g).toMonoidHom.comp H.subtype =

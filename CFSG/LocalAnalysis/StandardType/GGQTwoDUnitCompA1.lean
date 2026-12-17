@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem qtwoDB7_inf_core_le_center {X : Type} [Group X] [Finite X] {J : Subgroup
   have hNn : ((J ⊓ CFSG.pPrimeCore 3 X).subgroupOf J).Normal := by
     rw [Subgroup.inf_subgroupOf_left]
     exact Subgroup.normal_subgroupOf
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hJ hNn with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hJ hNn with h | h
   · exfalso
     have hJR : J ≤ CFSG.pPrimeCore 3 X := by
       intro j hj
@@ -84,7 +85,7 @@ theorem qtwoDB7_centerQuot_of_surj {J Jb : Type} [Group J] [Group Jb] (hJ : comm
     (f : J →* Jb) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center J) :
     Nonempty (J ⧸ Subgroup.center J ≃* Jb ⧸ Subgroup.center Jb) := by
   let : Group.IsPerfect J := ⟨hJ⟩
-  have hcomap := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  have hcomap := comap_center_eq_center
     f hf hker
   have hc : Subgroup.center J = ((QuotientGroup.mk' (Subgroup.center Jb)).comp f).ker := by
     rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hcomap]
@@ -203,15 +204,6 @@ theorem qtwoDB7_image_isPCompIn {X : Type} [Group X] [Finite X] {J : Subgroup X}
   have hpc : CFSG.IsPComponent 3 (Jb.subgroupOf Cb) :=
     CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 3 hcomp hnotle
   exact ⟨⟨hJbCb, hpc⟩, hcomp⟩
-
-private theorem qtwoDB7_a1_centralizer_subgroupOf {G : Type*} [Group G] (H : Subgroup G)
-    (y : ↥H) :
-    (Subgroup.centralizer ({(y : G)} : Set G)).subgroupOf H =
-      Subgroup.centralizer ({y} : Set ↥H) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
 
 private theorem qtwoDB7_a1_isComponentOf_subgroupOf {G : Type*} [Group G] {K X H : Subgroup G}
     (hXH : X ≤ H) (hK : CFSG.Assembly.IsComponentOf K X) :

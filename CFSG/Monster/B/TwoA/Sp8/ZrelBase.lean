@@ -34,11 +34,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Rep4371
   CFSG.Monster.B.TwoA.Census CFSG.Monster.VisCert CFSG.Monster.B.Co2
 
-theorem decW_actD (n : ℕ) (rows : Array ℕ) (c : ℕ) :
-    decW (Native.actD n rows c) =
-      ∑ i ∈ Finset.range n, if c.testBit i then decW rows[i]! else 0 := by
-  rw [Native.actD, xorHom_actGo decW decW_xor, decW_zero, zero_add]
-
 theorem decW_actD_mem_span (rows : Array ℕ) (n c : ℕ) :
     decW (Native.actD n rows c) ∈
       Submodule.span (ZMod 2) (Set.range fun i : Fin n => decW rows[(i : ℕ)]!) := by

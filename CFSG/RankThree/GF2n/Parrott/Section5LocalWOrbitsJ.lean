@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.Section5LocalWN0
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,29 +43,10 @@ private noncomputable def sigma54 (σ₂ : ↥(H z)) : G :=
   ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)
 
 omit [Finite G] hN in
-private theorem z_ne_one (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
-  intro hz
-  have h2 := h.1
-  rw [hz, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
-omit [Finite G] hN in
-private theorem z_mul_self (h : Tim79a.ParrottHyp z) : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [h.1, pow_two] at this
-
-omit [Finite G] hN in
 private theorem eq_of_mul_z_eq {a b : G} (hz : z * z = 1) (h : a * z = b) :
     a = b * z := by
   calc a = a * z * z := by rw [mul_assoc, hz, mul_one]
     _ = b * z := by rw [h]
-
-omit [Finite G] hN in
-private theorem z1_ne_one {z₁ : G} (hz₁z : z₁ ∉ Subgroup.zpowers z) : z₁ ≠ 1 := by
-  intro h
-  apply hz₁z
-  rw [h]
-  exact Subgroup.one_mem _
 
 omit [Finite G] hN in
 private theorem z1_ne_z {z₁ : G} (hz₁z : z₁ ∉ Subgroup.zpowers z) : z₁ ≠ z := by
@@ -104,7 +86,7 @@ private theorem z1_ne_z1z (h : Tim79a.ParrottHyp z) {z₁ : G} : z₁ ≠ z₁ *
   have hz : z = 1 := by
     have := congrArg (fun x => z₁⁻¹ * x) heq
     simpa [mul_assoc] using this.symm
-  exact z_ne_one h hz
+  exact z_ne_one_of_parrottHyp h hz
 
 omit hN [Finite G] in
 private theorem conj_z_eq_self_of_mem_H (h : Tim79a.ParrottHyp z) {c : G} (hc : c ∈ H z) :
@@ -205,17 +187,6 @@ private theorem isLabel_mul_tau_of_mem_centerIn (h : Tim79a.ParrottHyp z) (P : G
   simpa [hcomm] using
     isLabel_tau_mul (z := z) ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) (τ : G) a
 
-omit [Finite G] in
-private theorem tau_not_mem_J {τ : ↥(H z)} (hqτ : qH (z := z) D τ = tA) :
-    (τ : G) ∉ J z := by
-  intro hτJ
-  have hq : qH (z := z) D ⟨(τ : G), τ.2⟩ = 1 :=
-    (J_mem_iff D ⟨(τ : G), τ.2⟩).mp (Subgroup.mem_subgroupOf.mpr hτJ)
-  have h1 : tA = (1 : A45) := by
-    rw [← hqτ]
-    exact hq
-  exact t_ne_one (congrArg Subtype.val h1)
-
 omit [Finite G] hN in
 private theorem tau_mem_lemma54W (σ τ : G) : τ ∈ lemma54W z σ τ :=
   Subgroup.mem_sup_right (Subgroup.mem_zpowers τ)
@@ -240,7 +211,7 @@ private theorem exists_label_tau_of_mem_W_J (h : Tim79a.ParrottHyp z) (P : GL8)
     (haW : a ∈ lemma54W z (sigma54 D σ₂) (τ : G)) (haJ : a ∈ J z) :
     ∃ e ∈ centerIn (J z),
       IsLemma54Label (z := z) (sigma54 D σ₂) (τ : G) (a * (τ : G)) e := by
-  have hτJ : (τ : G) ∉ J z := tau_not_mem_J (z := z) (D := D) hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) (D := D) hqτ
   have haτW : a * (τ : G) ∈ lemma54W z (sigma54 D σ₂) (τ : G) :=
     (lemma54W z (sigma54 D σ₂) (τ : G)).mul_mem haW (tau_mem_lemma54W _ _)
   have haτJ : a * (τ : G) ∉ J z := by
@@ -503,14 +474,14 @@ private theorem ncard_labelPair_preimage_J (h : Tim79a.ParrottHyp z) (P : GL8)
     (hxlab : IsLemma54Label (z := z) (sigma54 D σ₂) (τ : G) x e) :
     x * (τ : G) ∈ J z := by
   have hτG : (τ : G) * (τ : G) = 1 := tau_mul_self_val hτ
-  have hτJ : (τ : G) ∉ J z := tau_not_mem_J (z := z) (D := D) hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) (D := D) hqτ
   obtain ⟨hxW, hxJ⟩ :=
     mem_lemma54W_of_isLemma54Label (z := z) (D := D) h P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂
       he hxlab
   rcases (mem_lemma54W_iff (z := z) (σ := sigma54 D σ₂) (τ := (τ : G)) hτG).mp hxW
     with hN | hτxN
   · exact absurd hN.1.1 hxJ
-  · have h := conj_mem_J_of_mem_H (z := z) (s := (τ : G)) τ.2 hτxN.1.1
+  · have h := conj_mem_J_of_mem_H (z := z) (g := (τ : G)) τ.2 hτxN.1.1
     have hconj : (τ : G) * ((τ : G) * x) * (τ : G)⁻¹ = x * (τ : G) := by
       rw [tau_inv_val hτ]
       calc (τ : G) * ((τ : G) * x) * (τ : G) =
@@ -644,7 +615,7 @@ theorem ncard_lemma54O2 (h : Tim79a.ParrottHyp z) {z₁ : G}
     (lemma54O2 (z := z) ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) (τ : G)).ncard = 6 := by
   simpa only [lemma54O2, lemma54O, sigma54] using
     (ncard_labelPair (z := z) (D := D) h P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂
-      (e₁ := 1) (e₂ := z) (Subgroup.one_mem _) (z_mem_centerIn_J h) (z_ne_one h).symm)
+      (e₁ := 1) (e₂ := z) (Subgroup.one_mem _) (z_mem_centerIn_J h) (z_ne_one_of_parrottHyp h).symm)
 
 theorem ncard_lemma54O3 (h : Tim79a.ParrottHyp z) {z₁ : G}
     (hz₁ : z₁ ∈ centerIn (J z)) (_hz₁z : z₁ ∉ Subgroup.zpowers z) (_hord : orderOf z₁ = 2)
@@ -752,7 +723,7 @@ private theorem exists_label_conj_tau (h : Tim79a.ParrottHyp z) (P : GL8)
       m ∈ J z ∧ m * (τ : G) = c * (τ : G) * c⁻¹ ∧
       IsLemma54Label (z := z) (sigma54 D σ₂) (τ : G) (m * (τ : G)) ℓ := by
   have hτG : (τ : G) * (τ : G) = 1 := tau_mul_self_val hτ
-  have hτJ : (τ : G) ∉ J z := tau_not_mem_J (z := z) (D := D) hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) (D := D) hqτ
   obtain ⟨hc1, hcH⟩ := Subgroup.mem_inf.mp hc
   obtain ⟨hcW, -⟩ := Subgroup.mem_inf.mp hc1
   have hτW : (τ : G) ∈ lemma54W z (sigma54 D σ₂) (τ : G) := tau_mem_lemma54W _ _
@@ -795,7 +766,7 @@ private theorem exists_label_conj_b (h : Tim79a.ParrottHyp z) (P : GL8)
     ∃ f ∈ centerIn (J z),
       IsLemma54Label (z := z) (sigma54 D σ₂) (τ : G) ((c * a * c⁻¹) * (τ : G)) f := by
   have hτG : (τ : G) * (τ : G) = 1 := tau_mul_self_val hτ
-  have hτJ : (τ : G) ∉ J z := tau_not_mem_J (z := z) (D := D) hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) (D := D) hqτ
   obtain ⟨hc1, hcH⟩ := Subgroup.mem_inf.mp hc
   obtain ⟨hcW, -⟩ := Subgroup.mem_inf.mp hc1
   have hτW : (τ : G) ∈ lemma54W z (sigma54 D σ₂) (τ : G) := tau_mem_lemma54W _ _
@@ -1239,7 +1210,7 @@ private theorem six_ineq (h : Tim79a.ParrottHyp z) {a g gi : G}
     have h1 : (1 : G) = z := by
       have := congrArg (fun y => a⁻¹ * y) he
       simpa [mul_assoc] using this
-    exact z_ne_one h h1.symm
+    exact z_ne_one_of_parrottHyp h h1.symm
   · exact fun he => hneq_a 1 hone (by simpa using he.symm)
   · intro he
     apply hneq_a z hz_mem
@@ -1258,7 +1229,7 @@ private theorem six_ineq (h : Tim79a.ParrottHyp z) {a g gi : G}
     have h1 : (1 : G) = z := by
       have := congrArg (fun y => g⁻¹ * y) he
       simpa [mul_assoc] using this
-    exact z_ne_one h h1.symm
+    exact z_ne_one_of_parrottHyp h h1.symm
   · exact fun he => hgi_not_g_mul 1 hone (by simpa using he.symm)
   · intro he
     apply hgi_not_g_mul z hz_mem
@@ -1270,7 +1241,7 @@ private theorem six_ineq (h : Tim79a.ParrottHyp z) {a g gi : G}
     have h1 : (1 : G) = z := by
       have := congrArg (fun y => gi⁻¹ * y) he
       simpa [mul_assoc] using this
-    exact z_ne_one h h1.symm
+    exact z_ne_one_of_parrottHyp h h1.symm
 
 private theorem sigma54_cube (D : QuotientData (z := z) hN) :
     ((sigma1Nine (z := z) D : ↥(H z)) : G) *
@@ -1477,7 +1448,7 @@ private theorem memN_of_mem_X (_h : Tim79a.ParrottHyp z)
         ({((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)} : Set G) ⊓
         centralizer ({(τ : G)} : Set G) := by
   have hτG : (τ : G) * (τ : G) = 1 := tau_mul_self_val hτ
-  have hτJ : (τ : G) ∉ J z := tau_not_mem_J (z := z) (D := D) hqτ
+  have hτJ : (τ : G) ∉ J z := not_mem_J_of_qH_eq_tA (z := z) (D := D) hqτ
   intro n hn
   have hc := (mem_lemma54W_iff_of_mem_J (z := z)
     (σ := ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)) (τ := (τ : G)) hτG hτJ
@@ -1732,7 +1703,7 @@ theorem J_inf_lemma54W_le_closure (h : Tim79a.ParrottHyp z) {z₁ : G}
     have hcard := ncard_lemma54O2 (z := z) (D := D) h hz₁ hz₁z hord P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂
     rw [hempty] at hcard
     simp at hcard
-  obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr hO2ne
+  obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp hO2ne
   obtain ⟨hzS, hz1S, hz1zS⟩ := centerIn_mem_closure (z := z) (D := D) h hz₁ hz₁z hord
     P hP hσ₂ hq₂ hc₂ hqτ hτ hτ₁ hτ₂ ha
   intro n hn

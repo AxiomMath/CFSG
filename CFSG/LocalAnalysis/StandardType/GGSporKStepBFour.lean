@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKLayer
 import CFSG.Walter.AStar.Subnormal
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,28 +23,6 @@ private theorem gkbf_isComponent_subgroupOf {W : Type} [Group W] {H : Subgroup W
     CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK.1) hK.2.2
   have hcomp : IsComponentOf (K.subgroupOf H) (⊤ : Subgroup ↥H) := ⟨le_top, hsub, hqs⟩
   exact (CFSG.isComponent_iff_open _).mpr (CFSG.Assembly.isComponentOf_iff_open.mp hcomp)
-
-private theorem gkbf_eq_of_ne_one_of_card_two {M : Type*} [Group M] (hM : Nat.card M = 2)
-    {a b : M} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  have hgen : b ∈ Submonoid.powers a := mem_powers_of_prime_card hM ha
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff b a).mp hgen
-  have horder : orderOf a = 2 := by
-    have hdvd : orderOf a ∣ 2 := by
-      rw [← hM]
-      exact orderOf_dvd_natCard a
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ha
-    · exact h
-  have ha2 : a ^ 2 = 1 := by
-    simpa [horder] using pow_orderOf_eq_one a
-  have hmod : a ^ n = a ^ (n % 2) := by
-    conv_lhs => rw [← Nat.div_add_mod n 2]
-    rw [pow_add, pow_mul, ha2, one_pow, one_mul]
-  rcases Nat.mod_two_eq_zero_or_one n with h0 | h1
-  · rw [hmod, h0, pow_zero] at hn
-    exact absurd hn.symm hb
-  · rw [hmod, h1] at hn
-    simpa using hn
 
 private theorem gkbf_normal_card_two_le_center {W : Type} [Group W] {C M : Subgroup W}
     (hCM : M ≤ C) (hMn : (M.subgroupOf C).Normal) (hMcard : Nat.card M = 2) :
@@ -63,26 +42,11 @@ private theorem gkbf_normal_card_two_le_center {W : Type} [Group W] {C M : Subgr
         apply hm1
         have h' := congrArg (fun z => c⁻¹ * z * c) h
         simpa [mul_assoc] using h'
-      have hEq := gkbf_eq_of_ne_one_of_card_two (M := ↥M) hMcard
+      have hEq := eq_of_ne_one_of_card_two (X := ↥M) hMcard
           (a := (⟨c * m * c⁻¹, hconj⟩ : ↥M)) (b := (⟨m, hm⟩ : ↥M))
           (fun h => hconj1 (congrArg Subtype.val h)) (fun h => hm1 (congrArg Subtype.val h))
       exact congrArg Subtype.val hEq
   exact mul_inv_eq_iff_eq_mul.mp hcm
-
-private theorem gkbf_isComponent_conj {W : Type} [Group W] {H : Subgroup W} {L : Subgroup W}
-    (hL : IsComponentOf L H) {x : W} (hx : x ∈ H) :
-    IsComponentOf (L.map (MulAut.conj x).toMonoidHom) H := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro y hy
-    obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hy
-    have hxl : x * l * x⁻¹ ∈ H := H.mul_mem (H.mul_mem hx (hL.1 hl)) (H.inv_mem hx)
-    simpa [MulAut.conj_apply] using hxl
-  · have hmap := hL.2.1.map (MulAut.conj x).toMonoidHom
-    have hfix : H.map (MulAut.conj x).toMonoidHom = H :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx)
-    rwa [hfix] at hmap
-  · exact CFSG.Assembly.IsQuasisimple.of_mulEquiv
-      (L.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective).symm hL.2.2
 
 private theorem gkbf_center_card {W : Type} [Group W] {J : Subgroup W}
     (hJ : Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set W)) = 2) :

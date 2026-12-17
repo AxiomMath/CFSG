@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineC7Model
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 

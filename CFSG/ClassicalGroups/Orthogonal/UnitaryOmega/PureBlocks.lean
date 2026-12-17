@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureBlockDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportCharts
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -193,7 +194,7 @@ theorem supportedDerived_sup_inf_sup_of_finrank_two
         rw [Submodule.coe_sub, hcoe]
       · rintro ⟨w, rfl⟩
         obtain ⟨a, ha, z, hz, rfl⟩ :=
-          suppExists_add_of_isCompl (isCompl_suppPerp (polarNondegOn_of_nondegenerate hA)) w
+          exists_add_eq_of_isCompl (isCompl_suppPerp (polarNondegOn_of_nondegenerate hA)) w
         have hgz : g z = z := hfix z hz
         have hga : g (a : V) ∈ A := hpres a ha
         have hsub : g ((a : V) + z) - ((a : V) + z) = g (a : V) - (a : V) := by
@@ -221,32 +222,6 @@ theorem supportedDerived_sup_inf_sup_of_finrank_two
 end AnchoredIntersection
 
 section Model
-
-omit [Finite K] [CharP K 2] in
-private theorem finrank_coordAnchor_refl (n : ℕ) :
-    Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) = 2 := by
-  have hdim : Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) =
-      Module.finrank F (F × F) := by
-    dsimp only [coordAnchor]
-    exact LinearMap.finrank_range_of_inj LinearMap.inl_injective
-  rw [hdim, Module.finrank_prod, Module.finrank_self]
-
-private theorem finrank_coordPlane_refl (E : QuadExt F K (unitaryInvolution K 2 f))
-    (n : ℕ) (i : Fin n) :
-    Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) = 2 := by
-  have hdim : Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) =
-      Module.finrank F K := by
-    let L : K →ₗ[F] (Fin n → K) := LinearMap.single F (fun _ => K) i
-    have hL : Function.Injective L := by
-      intro x y hxy
-      have h := congrFun hxy i
-      simpa [L] using h
-    have hinj : Function.Injective
-        ((LinearMap.inr F (F × F) (Fin n → K)).comp L) :=
-      LinearMap.inr_injective.comp hL
-    dsimp only [coordPlane]
-    exact LinearMap.finrank_range_of_inj hinj
-  rw [hdim, E.finrank_eq]
 
 theorem normPureBlock_mono (n : ℕ) : Monotone (normPureBlock E n) := by
   have : FiniteDimensional F K := finiteDimensional_of_quadExt E

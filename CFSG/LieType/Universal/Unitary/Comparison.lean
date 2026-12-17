@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Universal.Unitary.Basic
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,14 +54,6 @@ theorem mem_SUid {n : ℕ} {B : GL (Fin n) F} :
       conjTr σ (B : Matrix (Fin n) (Fin n) F) * (B : Matrix (Fin n) (Fin n) F) = 1 :=
   Iff.rfl
 
-private theorem val_mul_val_inv {n : ℕ} (P : GL (Fin n) F) :
-    (P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-private theorem val_inv_mul_val {n : ℕ} (P : GL (Fin n) F) :
-    ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * (P : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 @[expose] noncomputable def conjEquiv {n : ℕ} (P : GL (Fin n) F)
     (hP : conjTr σ (P : Matrix (Fin n) (Fin n) F) * (P : Matrix (Fin n) (Fin n) F) = antidiag n) :
     SU σ n ≃* SUid σ n where
@@ -70,14 +64,14 @@ private theorem val_inv_mul_val {n : ℕ} (P : GL (Fin n) F) :
     set Am := ((A : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
     refine ⟨?_, ?_⟩
     · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-        val_mul_val_inv, det_one]
+        unit_mul_inv, det_one]
     · rw [Units.val_mul, Units.val_mul]
       calc conjTr σ (Pm * Am * Pi) * (Pm * Am * Pi)
           = conjTr σ Pi * (conjTr σ Am * (conjTr σ Pm * Pm) * Am) * Pi := by
             simp only [conjTr_mul, Matrix.mul_assoc]
         _ = conjTr σ Pi * (conjTr σ Pm * Pm) * Pi := by rw [hP, hiso]
         _ = conjTr σ (Pm * Pi) * (Pm * Pi) := by simp only [conjTr_mul, Matrix.mul_assoc]
-        _ = 1 := by rw [val_mul_val_inv, conjTr_one, Matrix.one_mul]⟩
+        _ = 1 := by rw [unit_mul_inv, conjTr_one, Matrix.one_mul]⟩
   invFun B := ⟨P⁻¹ * B * P, by
     obtain ⟨hdet, hiso⟩ := B.2
     set Pm := (P : Matrix (Fin n) (Fin n) F)
@@ -85,7 +79,7 @@ private theorem val_inv_mul_val {n : ℕ} (P : GL (Fin n) F) :
     set Bm := ((B : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
     refine ⟨?_, ?_⟩
     · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-        val_inv_mul_val, det_one]
+        unit_inv_mul, det_one]
     · rw [Units.val_mul, Units.val_mul]
       calc conjTr σ (Pi * Bm * Pm) * antidiag n * (Pi * Bm * Pm)
           = conjTr σ Pm * (conjTr σ Bm * (conjTr σ Pi * antidiag n * Pi) * Bm) * Pm := by
@@ -93,7 +87,7 @@ private theorem val_inv_mul_val {n : ℕ} (P : GL (Fin n) F) :
         _ = conjTr σ Pm * (conjTr σ Bm * (conjTr σ (Pm * Pi) * (Pm * Pi)) * Bm) * Pm := by
             rw [← hP]; simp only [conjTr_mul, Matrix.mul_assoc]
         _ = antidiag n := by
-            rw [val_mul_val_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one, hiso, Matrix.mul_one,
+            rw [unit_mul_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one, hiso, Matrix.mul_one,
               hP]⟩
   left_inv A := Subtype.ext (by simp [mul_assoc])
   right_inv B := Subtype.ext (by simp [mul_assoc])
@@ -308,11 +302,6 @@ open CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
 
-omit [Finite F] [Fact p.Prime] [CharP F p] in
-theorem det_eq_one_of_mem_statedSU {n q : ℕ} {B : GL (Fin n) F} (hB : B ∈ StatedSU n q F) :
-    (B : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hB
-
 theorem SUid_eq_statedSU (hF : Nat.card F = (p ^ f) ^ 2) (n : ℕ) :
     SUid (unitaryInvolution F p f) n = StatedSU n (p ^ f) F := by
   ext B
@@ -324,23 +313,8 @@ theorem SUid_eq_statedSU (hF : Nat.card F = (p ^ f) ^ 2) (n : ℕ) :
     ext1
     rfl
   · intro hB
-    exact ⟨det_eq_one_of_mem_statedSU hB,
+    exact ⟨GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hB,
       (unitaryForm_preserves_iff hF _).mp (statedSU_preserves hF hB)⟩
-
-omit [Fact p.Prime] [CharP F p] in
-private theorem card_units_eq (hF : Nat.card F = (p ^ f) ^ 2) :
-    Nat.card Fˣ = (p ^ f) ^ 2 - 1 := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hF]
-
-omit [Fact p.Prime] [CharP F p] in
-private theorem one_lt_pow (hF : Nat.card F = (p ^ f) ^ 2) : 1 < p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have : p ^ f ≤ 1 := not_lt.mp h
-  nlinarith [Nat.zero_le (p ^ f)]
 
 private theorem norm_eq_pow (c : F) :
     unitaryInvolution F p f c * c = c ^ (p ^ f + 1) := by
@@ -349,10 +323,10 @@ private theorem norm_eq_pow (c : F) :
 theorem exists_norm_eq_one_ne_one (hF : Nat.card F = (p ^ f) ^ 2) :
     ∃ ω : F, unitaryInvolution F p f ω * ω = 1 ∧ ω ≠ 1 := by
   have hp := (Fact.out : p.Prime)
-  have hq := one_lt_pow hF
+  have hq := ClassicalGroups.Unitary.one_lt_pow_of_card hF
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
   have hord : orderOf g = (p ^ f) ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, card_units_eq hF]
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, ClassicalGroups.Unitary.card_units_of_card hF]
   refine ⟨((g ^ (p ^ f - 1) : Fˣ) : F), ?_, ?_⟩
   · rw [norm_eq_pow, ← Units.val_pow_eq_pow_val, ← pow_mul]
     have : (p ^ f - 1) * (p ^ f + 1) = (p ^ f) ^ 2 - 1 := by
@@ -371,14 +345,14 @@ theorem exists_norm_eq_one_ne_one (hF : Nat.card F = (p ^ f) ^ 2) :
 theorem exists_norm_eq_neg_one (hF : Nat.card F = (p ^ f) ^ 2) :
     ∃ u : F, unitaryInvolution F p f u * u = -1 := by
   have hp := (Fact.out : p.Prime)
-  have hq := one_lt_pow hF
+  have hq := ClassicalGroups.Unitary.one_lt_pow_of_card hF
   rcases hp.eq_two_or_odd' with rfl | hodd
   · refine ⟨1, ?_⟩
     rw [map_one, one_mul]
     exact (CharTwo.neg_eq (1 : F)).symm
   · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
     have hord : orderOf g = (p ^ f) ^ 2 - 1 := by
-      rw [orderOf_eq_card_of_forall_mem_zpowers hg, card_units_eq hF]
+      rw [orderOf_eq_card_of_forall_mem_zpowers hg, ClassicalGroups.Unitary.card_units_of_card hF]
     obtain ⟨t, ht⟩ : ∃ t, p ^ f = 2 * t + 1 := Odd.pow hodd
     refine ⟨((g ^ t : Fˣ) : F), ?_⟩
     rw [norm_eq_pow, ← Units.val_pow_eq_pow_val, ← pow_mul]
@@ -423,3 +397,54 @@ noncomputable def equivStatedSU (hF : Nat.card F = (p ^ f) ^ 2) (n : ℕ) :
 end Finite
 
 end CFSG.LieType.Universal.Unitary
+
+end
+
+namespace CFSG.StandardType.KGPSU
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem det_antidiag_eq_one (n : ℕ) :
+    (antidiag n : Matrix (Fin n) (Fin n) K).det = 1 := by
+  have h : (antidiag n : Matrix (Fin n) (Fin n) K).det *
+      (antidiag n : Matrix (Fin n) (Fin n) K).det = 1 := by
+    rw [← det_mul, antidiag_mul_self, det_one]
+  have h2 : (antidiag n : Matrix (Fin n) (Fin n) K).det ^ 2 = (1 : K) ^ 2 := by
+    rw [pow_two, h, one_pow]
+  exact CharTwo.sq_inj.1 h2
+
+end CFSG.StandardType.KGPSU
+
+namespace CFSG.OddStandard.Seitz77
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.AGLEmbedding
+open Module
+open QuadraticMap
+open CFSG.Assembly.LowTwoRank
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
+
+public theorem statedScalars_index_eq_bot_of_card_eq_two (hK : Nat.card K = 2) :
+    StatedScalars ι K = ⊥ := by
+  rw [eq_bot_iff]
+  rintro _ ⟨c, rfl⟩
+  rw [units_eq_one_of_card_eq_two hK c, map_one]
+  exact Subgroup.one_mem _
+
+end CFSG.AGLEmbedding
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem exists_units_ne_one
+    [Finite K] (hK4 : 4 ≤ Nat.card K) : ∃ t : Kˣ, t ≠ 1 := by
+  obtain ⟨u, hu⟩ := exists_units_sq_ne_one hK4
+  exact ⟨u, fun h => hu (by rw [h]; simp)⟩
+
+end CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2

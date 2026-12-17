@@ -48,7 +48,7 @@ theorem mem_pCore_quotient_of_qGroup
       exact ⟨h, rfl⟩
     have hker : Odd (Nat.card π.ker) := by
       rw [hπdef, QuotientGroup.ker_map, comap_id]
-      exact Odd.of_dvd_nat odd_card_oddCore (card_map_dvd _ _)
+      exact Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (card_map_dvd _ _)
     obtain ⟨J, F, hFf, hFfin, hJn, hFq, ⟨e⟩, hC⟩ := hfacts.layer
     have hF : Odd (Nat.card F) := hFq ▸ hst.charPower.2.1
     have h5 : 5 < Nat.card F := hFq ▸ hst.five_lt

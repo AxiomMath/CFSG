@@ -116,12 +116,12 @@ theorem three_le_ncard_funSet_of_funManyType {X : Type} [Group X] [Finite X]
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first | exact (hij rfl).elim |
-      exact CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c12 |
-      exact CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c13 |
-      exact CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c23 |
-      exact (CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c12).symm |
-      exact (CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c13).symm |
-      exact (CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ c23).symm
+      exact ClassicalInvolution.RouteD.commutes_map ψ c12 |
+      exact ClassicalInvolution.RouteD.commutes_map ψ c13 |
+      exact ClassicalInvolution.RouteD.commutes_map ψ c23 |
+      exact (ClassicalInvolution.RouteD.commutes_map ψ c12).symm |
+      exact (ClassicalInvolution.RouteD.commutes_map ψ c13).symm |
+      exact (ClassicalInvolution.RouteD.commutes_map ψ c23).symm
   have hnorm : ∀ i j, K j ≤ Subgroup.normalizer (K i : Set X) := by
     intro i j
     by_cases hij : i = j

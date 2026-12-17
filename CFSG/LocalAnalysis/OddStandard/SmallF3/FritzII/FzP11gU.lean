@@ -26,7 +26,7 @@ theorem fz_not_u34 {X : Type} [Group X] [Finite X] {S Q : Subgroup X} (hS : IsSy
     rw [card_bar_of_pGroup hQM hQ2g, hQ4]
   have hSb : IsSylowOf 2 (bar M S) ⊤ :=
     CFSG.ComponentClassification.Asc76X.Hall32.isSylowOf_bar hMn hS
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_eq_of_isSylowOf_top hSb
+  obtain ⟨P₀, hP₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hSb
   have hB : fusionBenderBorel (BarGroup M) (2 ^ 2) 3 :=
     fusionBenderBorel_of_mulEquiv_psu3 (le_refl 2) e
   have hQbar_sq : ∀ x ∈ bar M Q, x ^ 2 = 1 := by

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,32 +26,6 @@ theorem isPGroup_map_hom {X Y : Type} [Group X] [Group Y] {p : ℕ} (f : X →* 
   have h1 : x ^ (p ^ n) = 1 := by simpa using congrArg Subtype.val hn
   show (y : Y) ^ (p ^ n) = 1
   rw [← hxy, ← map_pow, h1, map_one]
-
-theorem mem_center_of_commutators_central' {J : Type} [Group J] (hperf : Group.IsPerfect J) {x : J}
-    (hx : ∀ y : J, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center J) : x ∈ Subgroup.center J := by
-  let φ : J →* J :=
-    { toFun := fun y => x * y * x⁻¹ * y⁻¹
-      map_one' := by simp
-      map_mul' := fun y w => by
-        have hw := Subgroup.mem_center_iff.mp (hx w) y
-        calc x * (y * w) * x⁻¹ * (y * w)⁻¹
-            = (x * y * x⁻¹ * y⁻¹) * (y * (x * w * x⁻¹ * w⁻¹) * y⁻¹) := by group
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * w * x⁻¹ * w⁻¹) := by rw [hw]; group }
-  have hφ : ∀ y, φ y = x * y * x⁻¹ * y⁻¹ := fun y => rfl
-  have hle : commutator J ≤ φ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have h : φ b * φ a = φ a * φ b := Subgroup.mem_center_iff.mp (hx a) (φ b)
-    simp only [commutatorElement_def, MonoidHom.mem_ker, map_mul, map_inv]
-    calc φ a * φ b * (φ a)⁻¹ * (φ b)⁻¹ = φ b * φ a * (φ a)⁻¹ * (φ b)⁻¹ := by rw [h]
-      _ = 1 := by group
-  rw [Group.IsPerfect.commutator_eq_top] at hle
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hle (Subgroup.mem_top y)
-  rw [hφ] at h1
-  calc y * x = (x * y * x⁻¹ * y⁻¹) * (y * x) := by rw [h1]; group
-    _ = x * y := by group
 
 theorem quotEquiv_of_perfect_central {J K : Type} [Group J] [Group K] (φ : J →* K)
     (hφ : Function.Surjective φ) (hperf : Group.IsPerfect J) (hker : φ.ker ≤ Subgroup.center J) :
@@ -79,12 +54,6 @@ theorem quotEquiv_of_perfect_central {J K : Type} [Group J] [Group K] (φ : J �
       exact (QuotientGroup.eq_one_iff _).mpr hc
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hψker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
-
-theorem isChevSimple_two_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsChevSimple 2 B) : IsChevSimple 2 A := by
-  rcases h with ⟨i, hi, ⟨e'⟩⟩ | ⟨i, hi, ⟨e'⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans e'⟩⟩
 
 theorem eq_one_of_central_two_power {Kb : Type} [Group Kb] [Finite Kb] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hbot : GLAPPrimeCore p Kb = ⊥) {z : Kb} (hz : z ∈ Subgroup.center Kb) {n : ℕ}

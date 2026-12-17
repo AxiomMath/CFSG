@@ -112,12 +112,6 @@ private theorem hessImg_normalizer {Q : Type} [Group Q] {Ka Sa : Subgroup Q}
       rw [e]
       exact Ka.mul_mem (Ka.mul_mem (Ka.inv_mem hm) hmy') hm
 
-private theorem hessImg_isElemAbelian {Q : Type} [Group Q] {E : Subgroup Q}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (he : ∀ x ∈ E, x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 E := by
-  have hcomm : IsMulCommutative ↥E := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
-  exact (⟨hcomm, he⟩ : IsMulCommutative ↥E ∧ ∀ x ∈ E, x ^ 3 = 1)
-
 private theorem hessImg_final {Q : Type} [Group Q] {M T : Subgroup Q} (hTM : T ≤ M)
     (hcT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) (heT : ∀ x ∈ T, x ^ 3 = 1)
     (hT9 : Nat.card T = 9)

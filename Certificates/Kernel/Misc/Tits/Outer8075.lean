@@ -38,3 +38,12 @@ theorem conj : allN 2 (fun j => bAnd(siftD (cj j), permC (cj j))) = true := by d
 end CertificateChecks.KernelMisc.TitsOut
 
 end
+
+namespace CertificateChecks.Batch8075
+open CertificateChecks.KernelMisc
+open CertificateChecks.KernelMisc
+set_option maxRecDepth 400000
+
+public theorem ab_chars : TitsAbC.chars = '\n' :: TitsAbC.chars.tail := by decide +kernel
+
+end CertificateChecks.Batch8075

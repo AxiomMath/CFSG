@@ -93,7 +93,7 @@ theorem sz32_E1 {Y : Type} [Group Y] [Finite Y] (hcore : primeComplementCore (G 
       rw [← hX] at hg
       exact (hRX r hr g hg).symm
     rw [← hFit]
-    exact CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Y hr'
+    exact Quasithin.G8.centralizer_generalizedFitting_le_fitting Y hr'
   have hR5 : IsPGroup 5 R := (CFSG.pCore_isPGroup (p := 5) (G := Y)).to_le hRle
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 2)).mp hR2
   obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 5)).mp hR5

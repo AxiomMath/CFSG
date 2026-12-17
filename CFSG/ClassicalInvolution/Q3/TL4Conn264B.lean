@@ -45,7 +45,7 @@ theorem normal_of_not_conj_of_mul_mem_center (h4 : Thm4RBelow r n) (h : TypeRFam
         rwa [hlx] at this
       exact h.noTwins A hA (conjSub l A) ⟨hcl l A hA, x, hx, hxc⟩
     · have hcomm := Vtx.commutes_of_not_conj h4 h hO hn hA hL hc
-      exact Vtx.conjSub_eq_of_forall_commute fun a ha => (hcomm a ha l hl).symm
+      exact AscL62.conjSub_eq_of_centralizes fun a ha => (hcomm a ha l hl).symm
   have hN : omegaGen Φ ≤ Subgroup.normalizer (A : Set Q) :=
     iSup₂_le fun L hL l hl => mem_normalizer_iff_conjSub_eq.mpr (key L hL l hl)
   rw [hgen, top_le_iff] at hN

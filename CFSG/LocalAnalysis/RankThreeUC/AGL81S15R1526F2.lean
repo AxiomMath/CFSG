@@ -34,7 +34,7 @@ theorem not_isPSolvable_centralizer_of_commute_aux1 {F : Subgroup X} (hF : IsPGr
     group
   obtain ⟨d, hd, hfix⟩ :=
     CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.CosetFixedPoint.exists_fixed_point_in_coset
-    F (CFSG.pCore 2 X) hF (pRank_barO2_eq_aux_notDvdCard Nat.prime_three (by norm_num))
+    F (CFSG.pCore 2 X) hF (Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne Nat.prime_three (by norm_num))
     (fun a _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro n

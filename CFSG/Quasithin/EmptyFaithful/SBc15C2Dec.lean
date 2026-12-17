@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc13Gen
 public import CFSG.Quasithin.EmptyFaithful.S146P4
 public import CFSG.Quasithin.Background.C1PackS15212B
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
 namespace SBc15
 
 section Card
-
-theorem card_sup_eq_mul_of_commute {P : Type*} [Group P] {A B : Subgroup P}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : Disjoint A B) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have comm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype comm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact hd
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 end Card
 
@@ -107,7 +93,7 @@ theorem relIndex_pCoreOf_oTwoUpper_eq_nine [Finite G] (S : Setting146 G T M) {PQ
   have hX₂ : oTwoUpper H₂ ≤ H := (oTwoUpper_le H₂).trans (h.le₂.trans h.le)
   have hmul : Nat.card ↥(imageOTwoQuot H (oTwoUpper H)) = 3 * 3 := by
     rw [h.oTwoUpper_eq S hred, imageOTwoQuot_sup hX₁ hX₂,
-      card_sup_eq_mul_of_commute (commute_imageOTwoQuot h) (disjoint_imageOTwoQuot h),
+      RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (commute_imageOTwoQuot h) (disjoint_imageOTwoQuot h),
       card_imageOTwoQuot_oTwoUpper hp hred h, card_imageOTwoQuot_oTwoUpper hp hred h.swap]
   rw [S152Y.pCoreOf_eq_inf_of_normalizer hXH (le_normalizer_oTwoUpper H),
     C1Pack12.relIndex_inf_pCoreOf_eq_card hXH, hmul]

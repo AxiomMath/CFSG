@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticIsotropy
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -117,12 +118,6 @@ structure X10Hyp {P : Type*} [Group P] (s : MulAut P) (J : Subgroup P) (Q : ℕ)
     MulAut.conj x ≠ s → MulAut.conj y ≠ s → MulAut.conj (x * y) ≠ s → False
   card : Nat.card J = Nat.card (pPrimeCore 2 J) * (Q * (Q ^ 2 - 1) / 2)
 
-theorem congr_conj {P P' : Type*} [Group P] [Group P'] (e : P ≃* P') (g : P) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  change e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem X10Hyp.map {P P' : Type*} [Group P] [Group P'] {s : MulAut P} {J : Subgroup P} {Q : ℕ}
     (h : X10Hyp s J Q) (e : P ≃* P') :
     X10Hyp (MulAut.congr e s) (J.map e.toMonoidHom) Q where
@@ -142,7 +137,7 @@ theorem X10Hyp.map {P P' : Type*} [Group P] [Group P'] {s : MulAut P} {J : Subgr
       apply e.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, this]
     have hconj : ∀ z, MulAut.conj z ≠ MulAut.congr e s → MulAut.conj (e.symm z) ≠ s :=
-      fun z hz hc => hz (by rw [← hc, congr_conj, MulEquiv.apply_symm_apply])
+      fun z hz hc => hz (by rw [← hc, congr_conj_eq, MulEquiv.apply_symm_apply])
     have hsq : ∀ z, z * z = 1 → e.symm z * e.symm z = 1 := fun z hz => by
       rw [← map_mul, hz, map_one]
     have hne : ∀ z, z ≠ 1 → e.symm z ≠ 1 := fun z hz h1 => hz (by
@@ -249,7 +244,7 @@ theorem x10Hyp_of_conf {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Norma
       have h1' : θ.symm z = 1 := Subtype.ext h1
       rw [← MulEquiv.apply_symm_apply θ z, h1', map_one])
     have hna : ∀ z, MulAut.conj z ≠ s → ((θ.symm z : N) : G) ≠ a := fun z hz h1 => hz (by
-      rw [hsdef, ← h1, conjNormal_coe, congr_conj, MulEquiv.apply_symm_apply])
+      rw [hsdef, ← h1, conjNormal_coe, congr_conj_eq, MulEquiv.apply_symm_apply])
     have hinv : ∀ g : G, a * g = 1 → g = a := fun g hg => by
       calc g = a⁻¹ * (a * g) := by group
         _ = a := by rw [hg, mul_one, inv_eq_of_mul_eq_one_right haa]

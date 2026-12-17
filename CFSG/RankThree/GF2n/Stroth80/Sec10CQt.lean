@@ -112,13 +112,13 @@ theorem Ctx.card_Ut_le (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) {t : G}
 
 private def commQBHom (hc : Ctx M Q Z B) {t : G} (htB : t ∈ QB B) :
     ↥(Q ⊓ QB B) →* ↥B where
-  toFun x := ⟨⁅(x : G), t⁆, Ctx.QB_comm_mem hc x.2.2 htB⟩
+  toFun x := ⟨⁅(x : G), t⁆, Ctx.comm_QB_le_B hc x.2.2 htB⟩
   map_one' := Subtype.ext (by simp [commutatorElement_def])
   map_mul' x y := by
     refine Subtype.ext ?_
     have hxQB : (x : G) ∈ QB B := x.2.2
-    have hyB : ⁅(y : G), t⁆ ∈ B := Ctx.QB_comm_mem hc y.2.2 htB
-    have hxB : ⁅(x : G), t⁆ ∈ B := Ctx.QB_comm_mem hc x.2.2 htB
+    have hyB : ⁅(y : G), t⁆ ∈ B := Ctx.comm_QB_le_B hc y.2.2 htB
+    have hxB : ⁅(x : G), t⁆ ∈ B := Ctx.comm_QB_le_B hc x.2.2 htB
     have hconj : (x : G) * ⁅(y : G), t⁆ * (x : G)⁻¹ = ⁅(y : G), t⁆ := by
       rw [← Ctx.B_central_QB hc hyB hxQB]; group
     have hcomm : ⁅(y : G), t⁆ * ⁅(x : G), t⁆ = ⁅(x : G), t⁆ * ⁅(y : G), t⁆ :=
@@ -153,7 +153,7 @@ private theorem card_range_commQBHom_le (hc : Ctx M Q Z B) {t : G} (htB : t ∈ 
     _ = Nat.card Z := by
         obtain ⟨g, hg⟩ := hc.conj
         rw [hg]
-        exact card_conjSubgroup g Z
+        exact natCard_conjSubgroup g Z
 
 theorem Ctx.card_inf_QB_le_mul_card_centralizer (hc : Ctx M Q Z B) {t : G}
     (htB : t ∈ QB B) :
@@ -202,7 +202,7 @@ private theorem mem_img_inf_QB_inf_centralizer (hc : Ctx M Q Z B)
     have htQ : ∀ x ∈ Q, t * x * t⁻¹ ∈ Q := (hc.conj_mem_Q_of_mem_M htM).1
     have hcommZ : ⁅t, a⁆ ∈ Z := (comm_mem_iff_fix htQ hTπ haQ).mpr hTa
     have hcommB : ⁅t, a⁆ ∈ B := by
-      have h := Ctx.QB_comm_mem hc haA.2 htB
+      have h := Ctx.comm_QB_le_B hc haA.2 htB
       rw [← commutatorElement_inv a t]
       exact B.inv_mem h
     have hmem : ⁅t, a⁆ ∈ Z ⊓ B := Subgroup.mem_inf.mpr ⟨hcommZ, hcommB⟩

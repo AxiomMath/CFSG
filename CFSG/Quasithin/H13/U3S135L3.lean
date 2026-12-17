@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S135Gen
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -18,7 +21,7 @@ theorem hyp1281One_of (h1332 : Stmt13_3_2) {T L V : Subgroup G} (hH : QTH13 G T 
     (hnat : BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 3 1) : Hyp1281One G T L V 3 where
   hyp := hyp1223_of h1332 hH hV
   n_mem := Or.inl rfl
-  quot := nonempty_equiv_SL32_of_lieModel hlin
+  quot := LieModel.nonempty_mulEquiv_SL_three_two hlin
   natural := ⟨inferInstance, hnat⟩
   not_linear := fun hL => hH.not_excluded (Or.inr (Or.inl (Or.inl hL)))
   not_alt9 := fun hA => hH.not_excluded (Or.inr (Or.inr (Or.inl hA)))
@@ -37,9 +40,9 @@ theorem l32_centralizer_not_le (h12213 : Stmt12_2_13) {T L V : Subgroup G} (hH :
   obtain ⟨l, hl, hlZ⟩ := lemma12_8_3_two h (zpowers_le.2 hv₀) (zpowers_le.2 hv)
     (hc v₀ hv₀ hv₀1) (hc v hv hv1)
   have h1 : l * v * l⁻¹ ∈ zpowers v₀ := by
-    rw [← SteinbergBS.mem_conjugate_iff, hlZ]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hlZ]
     exact mem_zpowers v
-  rcases eq_one_or_eq_of_mem_zpowers (hsq v₀ hv₀) h1 with h2 | h2
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq (hsq v₀ hv₀) h1 with h2 | h2
   · exfalso
     apply hv1
     calc v = l⁻¹ * (l * v * l⁻¹) * l := by group
@@ -64,7 +67,7 @@ theorem l32_isTSub_V1 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1281One 
     have h1 : t * w * t⁻¹ ∈ zpowers w := by
       rw [hV₁w]
       exact (mem_normalizer_iff.1 (hTV₁ ht) w).1 hw
-    rcases eq_one_or_eq_of_mem_zpowers hw2 h1 with h2 | h2
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq hw2 h1 with h2 | h2
     · exfalso
       apply hw1'
       calc w = t⁻¹ * (t * w * t⁻¹) * t := by group
@@ -76,7 +79,7 @@ theorem l32_isTSub_V1 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1281One 
   have hTb : ∀ b ∈ fsuV1 T V, T ≤ normalizer ((zpowers b : Subgroup G) : Set G) := by
     intro b hb t ht
     obtain ⟨-, hbT, -⟩ := mem_quasithinOmegaOneCenter_iff.1 hb.2
-    refine centralizer_le_normalizer_zpowers b ?_
+    refine ggCentralizer_le_normalizer_zpowers b ?_
     rw [mem_centralizer_singleton_iff]
     exact (mem_centralizer_iff.1 hbT) t ht
   have hV1 : fsuV1 T V = zpowers w := by
@@ -85,7 +88,7 @@ theorem l32_isTSub_V1 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1281One 
       hle | hle
     · rw [hV₁w]
       exact hle (mem_zpowers b)
-    · rcases eq_one_or_eq_of_mem_zpowers (hsq b hb.1) (hle hw) with h2 | h2
+    · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq (hsq b hb.1) (hle hw) with h2 | h2
       · exact absurd h2 hw1'
       · rw [← h2]
         exact mem_zpowers w

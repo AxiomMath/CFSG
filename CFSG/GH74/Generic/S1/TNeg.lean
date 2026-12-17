@@ -100,7 +100,7 @@ theorem lin_neg_mul (hF : Nat.card F % 4 = 3) :
       z ∈ blkLin (F := F) 0 1 → z * z = 1 → z ≠ 1 → (∀ g ∈ blkLin (F := F) 0 1, g * z = z * g) →
         s * z ∈ blkLin (F := F) 2 3 := by
   intro s z hsc hs2 hs1 hz hzz hz1 hzc
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   have hs : (s : GL (Fin 4) F) = -1 := by
     rcases (mem_center_statedSL_four_iff hF s).1 hsc with h | h
     · exact absurd (Subtype.ext h) hs1
@@ -157,7 +157,7 @@ theorem uni_neg_mul (hq : p ^ f % 4 = 1) :
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hs : (s : GL (Fin 4) F) = -1 := by
     rcases (mem_center_statedSU_four_iff hF hq s).1 hsc with h | h
     · exact absurd (Subtype.ext h) hs1

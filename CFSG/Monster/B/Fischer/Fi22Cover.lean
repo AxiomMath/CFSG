@@ -3,7 +3,8 @@ module
 
 public import CFSG.Monster.B.Fischer.Fi22CoverBase1
 
-public import CFSG.Monster.B.Fischer.Fi22CoverCheck
+import Certificates.Kernel.Sporadic.Fi22.C3150
+import Certificates.Kernel.Sporadic.Fi22.C3151
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem fi22OuterR_nodup :
     fi22OuterR.Nodup := by
   have hlt := fi22OuterTPointsNat_lt
   rw [fi22OuterR, fi22FinList]
-  refine fi22Cover_check.1.map_on fun x hx y hy hxy => ?_
+  refine CertificateChecks.KernelSpor.Fi22C3151.facts.1.map_on fun x hx y hy hxy => ?_
   have := congrArg Fin.val hxy
   simp only at this
   rwa [Nat.mod_eq_of_lt (hlt x hx), Nat.mod_eq_of_lt (hlt y hy)] at this
@@ -32,7 +33,7 @@ theorem fi22OuterT_preserves_R :
     obtain ⟨i, hi, rfl⟩ := hg
     have hi9 : i < 9 := hi
     intro x
-    rw [mem_fi22OuterR_iff, mem_fi22OuterR_iff, fi22Cover_check.2.1 i hi9 x x.2,
+    rw [mem_fi22OuterR_iff, mem_fi22OuterR_iff, CertificateChecks.KernelSpor.Fi22C3151.facts.2.1 i hi9 x x.2,
       (rep_fi22OuterTStrong (k := i) (by omega)) x]
   | one => exact fun x => Iff.rfl
   | mul g h _ _ hg hh => exact fun x => (hh x).trans (hg (h x))
@@ -51,7 +52,7 @@ theorem fi22OuterT_faithful_R :
   · exfalso
     have hm : allLt fi22TPointsArr.size (fun k =>
         tr3 fi22TLevels x.1 x.2.1 x.2.2 fi22TPointsArr[k]! == fi22TPointsArr[k]!) = false := by
-      simpa [moves3] using fi22Cover_check.2.2.1 x hx
+      simpa [moves3] using CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.1 x hx
     rw [← Bool.not_eq_true, allLt_iff] at hm
     apply hm
     intro k hk
@@ -78,7 +79,7 @@ theorem fi22OuterT_involutions :
     · rintro ⟨x, hx, rfl⟩
       exact ⟨fi22TProd_mem x, (isInv3_iff x).1 hx⟩
   rw [hset, Set.ncard_image_of_injective _ fi22TProd_injective, Set.ncard_coe_finset,
-    fi22Cover_check.2.2.2.1]
+    CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.1]
 
 private theorem fi22OuterT_involution_conj_pack
     (x : Fin 1024 × Fin 32 × Fin 4) (j a b c : ℕ)
@@ -94,7 +95,7 @@ theorem fi22OuterT_involution_conj :
     ∃ j < 54, ∃ t ∈ fi22OuterT, t * fi22OuterU j * t⁻¹ = g := by
   intro g hg ho
   obtain ⟨x, rfl⟩ := fi22TProd_surj hg
-  obtain ⟨hj, ha, hb, hc, hok⟩ := fi22Cover_check.2.2.2.2.1 x ((isInv3_iff x).2 ho)
+  obtain ⟨hj, ha, hb, hc, hok⟩ := CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.1 x ((isInv3_iff x).2 ho)
   set w := fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!
   exact fi22OuterT_involution_conj_pack x w.1 w.2.1 w.2.2.1 w.2.2.2 hj ha hb hc hok
 
@@ -102,10 +103,10 @@ theorem fi22OuterU_spec
     {j : ℕ} (hj : j < 54) :
     fi22OuterU j ∈ fi22OuterT ∧ orderOf (fi22OuterU j) = 2 ∧ fi22OuterH j ∈ fi22P ∧
       ∃ i < 3, fi22OuterH j * fi22OuterU j * (fi22OuterH j)⁻¹ = fi22OuterXRep i := by
-  obtain ⟨hs, h1, h2, hh, i, hi, hc⟩ := fi22Cover_check.2.2.2.2.2.1 j hj
+  obtain ⟨hs, h1, h2, hh, i, hi, hc⟩ := CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.1 j hj
   refine ⟨(siftA_iff_mem_originalSubgroup fi22OuterChainT_arrays (by norm_num)
-      fi22Local_check.2.2.1 (rep_fi22OuterU hj)).1 hs,
-    orderOf_eq_two_of_eqA (rep_fi22OuterU hj) h1 h2, mem_fi22P_of_siftA (rep_fi22OuterH hj) hh,
+      CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1 (rep_fi22OuterU hj)).1 hs,
+    orderOf_eq_two_of_eqA (rep_fi22OuterU hj) h1 h2, CertificateChecks.KernelSpor.Fi22C3150.mem_of_siftA (rep_fi22OuterH hj) hh,
     i, hi, ?_⟩
   rw [mul_inv_eq_iff_eq_mul]
   exact eq_of_eqA (rep_compA (rep_fi22OuterH hj) (rep_fi22OuterU hj))
@@ -114,14 +115,14 @@ theorem fi22OuterU_spec
 theorem fi22OuterXRep_spec
     {i : ℕ} (hi : i < 3) :
     fi22OuterXRep i ∈ fi22P ∧ orderOf (fi22OuterXRep i) = 2 := by
-  obtain ⟨hs, h1, h2⟩ := fi22Cover_check.2.2.2.2.2.2.1 i hi
-  exact ⟨mem_fi22P_of_siftA (rep_fi22OuterXRep hi) hs,
+  obtain ⟨hs, h1, h2⟩ := CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.2.1 i hi
+  exact ⟨CertificateChecks.KernelSpor.Fi22C3150.mem_of_siftA (rep_fi22OuterXRep hi) hs,
     orderOf_eq_two_of_eqA (rep_fi22OuterXRep hi) h1 h2⟩
 
 theorem fi22OuterXRep_two :
     fi22OuterXRep 2 = fi22OuterZ :=
   eq_of_eqA (rep_fi22OuterXRep (by norm_num)) rep_fi22OuterZ
-    fi22Cover_check.2.2.2.2.2.2.2.2.2.2
+    CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.2.2.2.2.2
 
 theorem fi22P_involution_conj :
     ∀ g ∈ fi22P, orderOf g = 2 →
@@ -183,10 +184,10 @@ theorem AT_Fi22_Sylow_involution_cover :
     fi22OuterT_involutions, fun j hj => fi22OuterU_spec hj, fi22OuterT_involution_conj,
     fun i hi => fi22OuterXRep_spec hi, ?_, ?_, ?_, fi22OuterXRep_two, fi22P_involution_conj⟩
   · rw [filter_fixed_fi22OuterXRep (i := 0) (by norm_num)]
-    exact fi22Cover_check.2.2.2.2.2.2.2.1
+    exact CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.2.2.1
   · rw [filter_fixed_fi22OuterXRep (i := 1) (by norm_num)]
-    exact fi22Cover_check.2.2.2.2.2.2.2.2.1
+    exact CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.2.2.2.1
   · rw [filter_fixed_fi22OuterXRep (i := 2) (by norm_num)]
-    exact fi22Cover_check.2.2.2.2.2.2.2.2.2.1
+    exact CertificateChecks.KernelSpor.Fi22C3151.facts.2.2.2.2.2.2.2.2.2.1
 
 end CFSG.Monster.B.Fischer

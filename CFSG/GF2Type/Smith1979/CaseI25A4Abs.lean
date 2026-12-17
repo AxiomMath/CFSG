@@ -6,6 +6,8 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,13 +91,11 @@ noncomputable def ev : (ι → ZMod 2) →ₗ[ZMod 2] Additive L :=
 
 def ind (S : Finset ι) : ι → ZMod 2 := fun i => if i ∈ S then 1 else 0
 
-theorem zmod2_eq_zero_of_ne_one : ∀ x : ZMod 2, x ≠ 1 → x = 0 := by decide
-
 theorem exists_ind (s : ι → ZMod 2) : ∃ S : Finset ι, s = ind S := by
   refine ⟨Finset.univ.filter fun i => s i = 1, funext fun i => ?_⟩
   by_cases h : s i = 1
   · simp [ind, h]
-  · simp [ind, zmod2_eq_zero_of_ne_one _ h]
+  · simp [ind, ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ h]
 
 omit [Fintype ι] in
 theorem ind_eq_zero_iff (S : Finset ι) : ind S = 0 ↔ S = ∅ := by
@@ -222,7 +222,7 @@ theorem ker_ev_eq (hι : Fintype.card ι = 6) (hcard : Nat.card L = 2 ^ 5)
       by_contra hne
       apply hr0'
       funext k
-      rw [hconst i₀ k, zmod2_eq_zero_of_ne_one _ hne]
+      rw [hconst i₀ k, ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hne]
       rfl
     funext k
     rw [hconst i₀ k, hi₀]
@@ -276,17 +276,9 @@ section Combinatorics
 variable {L : Type*} [CommGroup L] {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → L}
   {Γ : Set (L ≃* L)} {f : L →* Multiplicative (ZMod 2)}
 
-theorem ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
-
-theorem ofAdd_one_mul_ofAdd_one :
-    Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by decide
-
 theorem ofAdd_one_mul_ofAdd_one_mul_ofAdd_one :
     Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 * Multiplicative.ofAdd 1 =
       Multiplicative.ofAdd 1 := by decide
-
-theorem eq_of_ne_one_of_ne_one :
-    ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by decide
 
 theorem exists_card_le_three (hι : Fintype.card ι = 6) (hsq : ∀ a : L, a * a = 1)
     (hsurj : ∀ l : L, ∃ S : Finset ι, l = ∏ i ∈ S, d i) (hprod : ∏ i, d i = 1) (l : L) :
@@ -337,7 +329,7 @@ variable (h : Setup d Γ f)
 include h
 
 theorem f_pair (i j : ι) : f (d i * d j) = 1 := by
-  rw [map_mul, h.f_d, h.f_d, ofAdd_one_mul_ofAdd_one]
+  rw [map_mul, h.f_d, h.f_d, ofAdd_one_mul_self]
 
 theorem f_triple (i j k : ι) : f (d i * d j * d k) = Multiplicative.ofAdd 1 := by
   rw [map_mul, map_mul, h.f_d, h.f_d, h.f_d, ofAdd_one_mul_ofAdd_one_mul_ofAdd_one]
@@ -379,7 +371,7 @@ theorem index_ker : f.ker.index = 2 := by
     intro y
     by_cases hy : y = 1
     · exact ⟨1, by rw [hy, map_one]⟩
-    · exact ⟨d i₀, by rw [h.f_d]; exact eq_of_ne_one_of_ne_one _ _ ofAdd_one_ne_one hy⟩
+    · exact ⟨d i₀, by rw [h.f_d]; exact eq_of_ne_one _ _ ofAdd_one_ne_one hy⟩
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top,
     Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
 
@@ -451,7 +443,7 @@ theorem eq_ker_of_invariant (M : Subgroup L) (hM : ∀ φ ∈ Γ, ∀ m ∈ M, �
   by_cases hx : f x = 1
   · exact hKM hx
   · have hxm : x * m⁻¹ ∈ f.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, eq_of_ne_one_of_ne_one _ _ hx hmK, mul_inv_cancel]
+      rw [MonoidHom.mem_ker, map_mul, map_inv, eq_of_ne_one _ _ hx hmK, mul_inv_cancel]
     simpa using M.mul_mem (hKM hxm) hm
 
 end Setup

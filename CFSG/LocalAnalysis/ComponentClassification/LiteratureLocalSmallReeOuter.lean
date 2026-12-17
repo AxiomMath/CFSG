@@ -237,7 +237,7 @@ theorem dvd_of_forall_pow_three_pow_eq {k : ℕ} (h : ∀ x : K, x ^ 3 ^ k = x) 
       exact Nat.pow_lt_pow_right (by norm_num) hrn
   have hc : P.coeff (3 ^ r) = 1 := by
     simp only [hP, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_X,
-      show (1 : ℕ) ≠ 3 ^ r by omega, ↓reduceIte, sub_zero]
+      show 3 ^ r ≠ 1 by omega, ↓reduceIte, sub_zero]
   rw [hP0, Polynomial.coeff_zero] at hc
   exact zero_ne_one hc
 
@@ -343,8 +343,8 @@ theorem conj_hIn_map (s : Kˣ) :
           Subgroup (ReeTag.G2.reeGamma K a)) : Set (ReeTag.G2.reeGamma K a)) =
         (ReeTag.G2.reeFixedTorus K a).subgroupOf (ReeTag.G2.reeGamma K a) := hNUV
   rw [← hNUV'] at hmem
-  exact ⟨map_conj_eq_of_mem_normalizer (Subgroup.mem_inf.1 hmem).1,
-    map_conj_eq_of_mem_normalizer (Subgroup.mem_inf.1 hmem).2⟩
+  exact ⟨LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.mem_inf.1 hmem).1,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.mem_inf.1 hmem).2⟩
 
 include ha hK in
 theorem exists_eq_conj_mul_frobeniusΓ_pow (α : MulAut (ReeTag.G2.reeGamma K a)) :

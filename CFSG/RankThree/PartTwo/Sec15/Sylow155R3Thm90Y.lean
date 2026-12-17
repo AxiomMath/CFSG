@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Q
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -36,19 +37,10 @@ theorem comm_mem_of_ne {p : ℕ} (hp : p.Prime) {L₁ L₂ : Subgroup Y}
   rw [show (a : Y ⧸ N) * (b : Y ⧸ N) = (b : Y ⧸ N) * (a : Y ⧸ N) from h1.symm,
     mul_inv_cancel_right]
 
-theorem mem_thetaQuotCentralizer_iff' {Λ : Subgroup Y} {x : Y} :
-    x ∈ Sec4.thetaQuotCentralizer Λ ↔ ∃ hx : x ∈ Subgroup.normalizer (Λ : Set Y),
-      Sec4.thetaQuotMulAut ↥Λ (Λ.normalizerMonoidHom ⟨x, hx⟩) = 1 := by
-  constructor
-  · rintro ⟨⟨x', hx'⟩, hk, rfl⟩
-    exact ⟨hx', hk⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
 theorem comm_mem_of_mem_thetaQuotCentralizer {Λ : Subgroup Y} (hΛ : Λ.IsSubnormal) {x : Y}
     (hx : x ∈ Sec4.thetaQuotCentralizer Λ) {m : Y} (hm : m ∈ Λ) :
     x * m * x⁻¹ * m⁻¹ ∈ aschbacherSolvableCore 3 Y := by
-  obtain ⟨hxN, hx1⟩ := mem_thetaQuotCentralizer_iff'.mp hx
+  obtain ⟨hxN, hx1⟩ := Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mp hx
   have h1 := congrArg (fun σ : MulAut (↥Λ ⧸ aschbacherSolvableCore 3 ↥Λ) =>
     σ ((⟨m, hm⟩ : ↥Λ) : ↥Λ ⧸ aschbacherSolvableCore 3 ↥Λ)) hx1
   simp only [Sec4.thetaQuotMulAut_mk, MulAut.one_apply] at h1
@@ -83,7 +75,7 @@ theorem false_of_acts {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9For J)
   let σ : MulAut (↥Λ ⧸ θΛ) := Sec4.thetaQuotMulAut ↥Λ τ
   have hσmk : ∀ l : ↥Λ, σ (l : ↥Λ ⧸ θΛ) = ((τ l : ↥Λ) : ↥Λ ⧸ θΛ) := fun l => rfl
   have hσ3 : σ ^ 3 = 1 := by rw [← map_pow, hτ3, map_one]
-  have hσ1 : σ ≠ 1 := fun h => hc (mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, h⟩)
+  have hσ1 : σ ≠ 1 := fun h => hc (Sec14.Proof142Res.mem_thetaQuotCentralizer_iff'.mpr ⟨hcN, h⟩)
   have hθτ : ∀ n ∈ θΛ, τ n ∈ θΛ := fun n hn => by
     have h := Sec4.map_aschbacherSolvableCore τ
     have h' : τ n ∈ (aschbacherSolvableCore 3 ↥Λ).map (τ : ↥Λ →* ↥Λ) :=
@@ -164,7 +156,7 @@ theorem false_of_acts {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9For J)
     have h3 : (⟨((m : ↥Λ) : Y), Subgroup.mem_subgroupOf.mp m.2⟩ : ↥M) ∈ θY.subgroupOf M :=
       Subgroup.mem_subgroupOf.mpr h2'
     exact hker0 h3
-  obtain ⟨ψ, hψ⟩ := exists_lift_of_surjective _ (MonoidHom.subgroupMap_surjective _ _) φ' hker
+  obtain ⟨ψ, hψ⟩ := exists_factor _ (MonoidHom.subgroupMap_surjective _ _) φ' hker
   have hψs : Function.Surjective ψ := by
     intro j
     obtain ⟨m, rfl⟩ := hφ' j

@@ -28,7 +28,7 @@ theorem q13e_card_B_le (h : Q13Om t L S x₁ x₂ lam rho tau om) (hB : Q13Bs t 
     have hk' : k * k ∈ q13CLP t tau x₁ x₂ rho om := q13e_sq_mem_CLP h hD k hk
     rw [q13e_CLP_eq_P h hB hC hD] at hk'
     exact hk'
-  have hf : f * f = 1 := q13c_tlam_sq h
+  have hf : f * f = 1 := q13a_tlam_sq_aux h
   have hfL : f ∈ q13L t tau x₁ x₂ rho om := q13e_f_mem_L h hD
   have hfB : ∀ k ∈ B, f * k * f⁻¹ ∈ B := by
     intro k hk

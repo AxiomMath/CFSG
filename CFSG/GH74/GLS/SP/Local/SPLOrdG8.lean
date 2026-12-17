@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLOrdG7
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -87,11 +90,11 @@ theorem rt_eq (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) [NeZero D.d]
     obtain ⟨hx, hy, hxy'⟩ := hxy
     have hcen := mem_centralizer_of_mem_thompsonPairs htt hzz htt (p := (x, y)) ⟨hx, hy, hxy'⟩
     have hx2 : orderOf x = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hx]; exact hs.syl.t_ord
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx]; exact hs.syl.t_ord
     have hy2 : orderOf y = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hy]; exact hs.syl.z_inv
-    have hxC : x ∈ D.Chat := inv_Ct_le_Chat D hs hc hcen.1 (mul_self_of_orderOf_two hx2)
-    have hyC : y ∈ D.Chat := inv_Ct_le_Chat D hs hc hcen.2 (mul_self_of_orderOf_two hy2)
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hy]; exact hs.syl.z_inv
+    have hxC : x ∈ D.Chat := inv_Ct_le_Chat D hs hc hcen.1 (mul_self_eq_one_of_orderOf_eq_two hx2)
+    have hyC : y ∈ D.Chat := inv_Ct_le_Chat D hs hc hcen.2 (mul_self_eq_one_of_orderOf_eq_two hy2)
     let a := cd.Φ.symm ⟨x, hxC⟩
     let b := cd.Φ.symm ⟨y, hyC⟩
     have hea : e a = x := by

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen3
 public import CFSG.Quasithin.Vol2.Ch11SecCB213
 public import CFSG.Quasithin.Vol2.Ch12Sec6L16a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L69
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -92,53 +96,6 @@ theorem gamma_eq_pe (F : Frame126 T L V) (E : S126FE.Frame126E F) {v : G} (hv : 
     rw [h2] at hw
     exact absurd hw (by decide)
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem le_normalizer_commutator_of_le {X H K : Subgroup G}
-    (hH : X ≤ Subgroup.normalizer (H : Set G)) (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hH hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hK hx)]
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem le_normalizer_sup_of_le {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hx)]
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem le_normalizer_of_commutator_le {W K : Subgroup G} (h : ⁅W, K⁆ ≤ W) :
-    K ≤ Subgroup.normalizer (W : Set G) := by
-  have key : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W := by
-    intro k hk w hw
-    have h1 : w * k * w⁻¹ * k⁻¹ ∈ W := by
-      have := h (Subgroup.commutator_mem_commutator hw hk)
-      rwa [commutatorElement_def] at this
-    have e : k * w * k⁻¹ = (w * k * w⁻¹ * k⁻¹)⁻¹ * w := by group
-    rw [e]
-    exact W.mul_mem (W.inv_mem h1) hw
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨key k hk w, fun hw => ?_⟩
-  have := key k⁻¹ (K.inv_mem hk) _ hw
-  simpa [mul_assoc] using this
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem eq_one_or_eq_of_mem_zpowers {e y : G} (he : e * e = 1)
-    (hy : y ∈ Subgroup.zpowers e) : y = 1 ∨ y = e := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [_root_.zpow_mul, h2, _root_.one_zpow]
-  · right
-    rw [_root_.zpow_add, _root_.zpow_mul, h2, _root_.one_zpow, one_mul, zpow_one]
-
 omit [IsMulCommutative ↥V] in
 theorem normalizer_le_M (h331 : Stmt3_3_1) (hH : Hyp126 G T L V) {W : Subgroup G}
     (hW1 : W ≠ ⊥) (hW2 : IsPGroup 2 ↥W) (hLT : L ⊔ T ≤ Subgroup.normalizer (W : Set G)) :
@@ -147,7 +104,7 @@ theorem normalizer_le_M (h331 : Stmt3_3_1) (hH : Hyp126 G T L V) {W : Subgroup G
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨W, hW1, hW2, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨W, hW1, hW2, rfl⟩ : IsTwoLocal _)
   rw [← huniq M' hM' (hLT.trans hle)]
   exact hle
 
@@ -209,12 +166,12 @@ theorem le_comm_comm_of_perfect {Q K : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hQK : Q ≤ Subgroup.normalizer (K : Set G)) (hKQ : K ≤ Subgroup.normalizer (Q : Set G)) :
     ⁅Q, K⁆ ≤ ⁅⁅Q, K⁆, K⁆ := by
   have hKN : K ≤ Subgroup.normalizer ((⁅⁅Q, K⁆, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le (le_normalizer_commutator_of_le hKQ Subgroup.le_normalizer)
+    le_normalizer_commutator_of (le_normalizer_commutator_of hKQ Subgroup.le_normalizer)
       Subgroup.le_normalizer
   have hQN : Q ≤ Subgroup.normalizer ((⁅⁅Q, K⁆, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le (le_normalizer_commutator_of_le Subgroup.le_normalizer hQK) hQK
-  have h := S153D.commutator_commutator_le_of_rotate (N := ⁅⁅Q, K⁆, K⁆) (A := K) (B := K)
-    (C := Q) hKN hKN hQN (le_of_eq (by rw [Subgroup.commutator_comm K Q])) le_rfl
+    le_normalizer_commutator_of (le_normalizer_commutator_of Subgroup.le_normalizer hQK) hQK
+  have h := commutator_commutator_le_of_le_normalizer (N := ⁅⁅Q, K⁆, K⁆) (H₁ := K) (H₂ := K)
+    (H₃ := Q) hKN hKN hQN (le_of_eq (by rw [Subgroup.commutator_comm K Q])) le_rfl
   rwa [hK, Subgroup.commutator_comm K Q] at h
 
 omit [IsMulCommutative ↥V] in
@@ -246,7 +203,7 @@ theorem comm_Qv_L_le_V (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     exact mul_mem h1 (inv_mem hl)
   have hCO : ⁅Qv T V, L⁆ ≤ CFSG.QuasithinUnique.blockQ L :=
     le_pCoreOf_of_le_normalizer 2 hCL
-      (le_normalizer_commutator_of_le hLQ Subgroup.le_normalizer) (hQ2.to_le hCQ)
+      (le_normalizer_commutator_of hLQ Subgroup.le_normalizer) (hQ2.to_le hCQ)
   have hCU : ⁅Qv T V, L⁆ ≤ CFSG.QuasithinUnique.blockU L :=
     (le_comm_comm_of_perfect hLp hQL hLQ).trans (Subgroup.commutator_mono hCO le_rfl)
   have hVU : V ≤ CFSG.QuasithinUnique.blockU L :=
@@ -256,13 +213,13 @@ theorem comm_Qv_L_le_V (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
   have hLQL : L ≤ Subgroup.normalizer (CFSG.QuasithinUnique.blockQ L : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L)
   have hLU : L ≤ Subgroup.normalizer (CFSG.QuasithinUnique.blockU L : Set G) :=
-    le_normalizer_commutator_of_le hLQL Subgroup.le_normalizer
+    le_normalizer_commutator_of hLQL Subgroup.le_normalizer
   have hLZ : L ≤ Subgroup.normalizer (CFSG.QuasithinUnique.blockZ L : Set G) :=
-    B2F.le_normalizer_inf hLU (B2F.le_normalizer_centralizer Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hLU (B6.le_normalizer_centralizer Subgroup.le_normalizer)
   have hUL : CFSG.QuasithinUnique.blockU L ≤ L :=
     (Subgroup.commutator_mono (pCoreOf_le 2 L) le_rfl).trans hLp.le
   have hVZ : V ⊔ CFSG.QuasithinUnique.blockZ L = CFSG.QuasithinUnique.blockU L := by
-    rcases hL.2.2.2.2.2 _ le_sup_right (sup_le hVU inf_le_left) (le_normalizer_sup_of_le hLV hLZ)
+    rcases hL.2.2.2.2.2 _ le_sup_right (sup_le hVU inf_le_left) (Ch4.CentK.le_normalizer_sup_centKU5 hLV hLZ)
       with h | h
     · exfalso
       have hVc : V ≤ Subgroup.centralizer (L : Set G) :=
@@ -273,7 +230,7 @@ theorem comm_Qv_L_le_V (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     rw [Subgroup.commutator_le]
     intro u hu l hl
     rw [← hVZ] at hu
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer
       ((inf_le_left.trans hUL).trans hLV) hu
     have hbl : l * b = b * l := Subgroup.mem_centralizer_iff.1 hb.2 l hl
     have e : ⁅a * b, l⁆ = ⁅a, l⁆ := by

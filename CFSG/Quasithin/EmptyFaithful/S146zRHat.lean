@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 
 theorem q_hatT_sylow (S : Setting146 G T M) :
     IsSylowTwoOf (imageOTwoQuot (mcOf T) T) (⊤ : Subgroup (OTwoQuot (mcOf T))) := by
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have hTi : ¬ 2 ∣ T.index := S.hyp.sylow.2
   have hT'p : IsPGroup 2 (T.subgroupOf (mcOf T)) :=
@@ -43,7 +43,7 @@ theorem q_image_mem_normalizer {G₁ K L : Subgroup G} (hn : L ≤ Subgroup.norm
 omit [Finite G] in
 theorem q_hatT_le_hatH (hred : IsRedCE T M H PQ p) :
     imageOTwoQuot (mcOf T) T ≤ imageOTwoQuot (mcOf T) H :=
-  q_image_mono hred.isHTM.1.1
+  imageOTwoQuot_mono hred.isHTM.1.1
 
 theorem q_hat_decomp (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     {x : OTwoQuot (mcOf T)} (hx : x ∈ imageOTwoQuot (mcOf T) H) :

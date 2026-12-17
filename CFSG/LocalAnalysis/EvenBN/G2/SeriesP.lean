@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.G2.LocalQ55
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductDefs
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -24,21 +25,6 @@ namespace SeriesPAux
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mul_self_eq_one_of_mem {A : Subgroup G} [CFSG.IsElementaryAbelian 2 A] {x : G}
-    (hx : x ∈ A) : x * x = 1 := by
-  rw [← sq]
-  exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) x hx
-
-theorem elemModulo_of_isElementaryAbelian {N A : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 A) :
-    ElemModulo N A := fun x hx y hy => by
-  have := hA
-  have hxy : x * y = y * x := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
-  refine ⟨?_, ?_⟩
-  · rw [mul_self_eq_one_of_mem (A := A) hx]
-    exact one_mem _
-  · rw [commutatorElement_def, show x * y * x⁻¹ * y⁻¹ = 1 by rw [hxy]; group]
-    exact one_mem _
 
 theorem normal_subgroupOf_of_elemModulo {N A : Subgroup G} (hNA : N ≤ A) (h : ElemModulo N A) :
     (N.subgroupOf A).Normal :=
@@ -99,81 +85,6 @@ variable
 @[expose] noncomputable def yamadaSeries (d : G2Data L K) (t : G) : Fin 7 → Subgroup G :=
   ![⊥, yamadaU₁ d t, yamadaY₂ d t, yamadaW₃ d t, yamadaF₅ d t, yamadaM₆ d t, yamadaP d t]
 
-omit [Finite K] [CharP K 2] in
-private theorem t_mem_normalizer_S (h : Setup G L f t) (d : G2Data L K) :
-    t ∈ normalizer (d.S : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-    (mem_centralizer_iff.2 fun _s hs => mem_centralizer_singleton_iff.1 (h.S_le_centralizer d hs))
-
-private theorem yamadaP_inf_centralizer_eq_S (hW : CFSG.Walter.WalterOrderForm)
-    (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaP d t ⊓ centralizer ({t} : Set G) = d.S := by
-  have hSP : d.S ≤ yamadaP d t := by
-    obtain ⟨-, -, -, -, hS₆P, -, -⟩ := h.yamadaP_facts hW d hK hQ
-    exact (S_le_yamadaS₆ d t).trans hS₆P
-  obtain ⟨-, hPR₈, -, -, -, -, -⟩ := h.yamadaP_facts hW d hK hQ
-  obtain ⟨⟨-, -, htP⟩, -⟩ := h.yamada_5_51 hW d hK hQ
-  refine le_antisymm (fun x hx => ?_) (le_inf hSP (h.S_le_centralizer d))
-  obtain ⟨hxP, hxC⟩ := Subgroup.mem_inf.1 hx
-  have hxR : x ∈ yamadaR d t := by
-    rw [← (h.yamada_5_49_1 hW d hK hQ).2.2]
-    exact Subgroup.mem_inf.2 ⟨hPR₈ hxP, hxC⟩
-  rw [yamadaR, h.centralizer_L_inf] at hxR
-  rcases (mem_sup_zpowers_iff_of h.t_mul_t (t_mem_normalizer_S h d)).1 hxR with
-      hs | ⟨s, hs, e⟩
-  · exact hs
-  · exfalso
-    apply htP
-    have := mul_mem (inv_mem (hSP hs)) hxP
-    rwa [e, inv_mul_cancel_left] at this
-
-private theorem yamadaM₆_inf_centralizer_eq_M (hW : CFSG.Walter.WalterOrderForm)
-    (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaM₆ d t ⊓ centralizer ({t} : Set G) = d.M := by
-  obtain ⟨-, -, -, -, -, -, -, -, hMS, hSL⟩ := d.inclusions
-  refine le_antisymm (fun x hx => ?_) (le_inf (h.M_le_yamadaM₆ hW d hK hQ)
-    ((hMS.trans hSL).trans h.L_le_centralizer))
-  obtain ⟨hxM, hxC⟩ := Subgroup.mem_inf.1 hx
-  have hxS : x ∈ d.S := by
-    rw [← yamadaP_inf_centralizer_eq_S hW h d hK hQ]
-    exact Subgroup.mem_inf.2 ⟨h.yamadaM₆_le_yamadaP hW d hK hQ hxM, hxC⟩
-  rw [← h.yamadaL₆_inf_S hW d hK hQ]
-  exact Subgroup.mem_inf.2 ⟨h.yamadaM₆_le_yamadaL₆ hW d hK hQ hxM, hxS⟩
-
-private theorem yamadaW₃_inf_centralizer_eq_W (hW : CFSG.Walter.WalterOrderForm)
-    (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaW₃ d t ⊓ centralizer ({t} : Set G) = d.W := by
-  have hD := hQ.doubling
-  have htt := h.t_mul_t
-  obtain ⟨hW₃V₃, -, -, hW₂W₃, htW₃, -, -⟩ := h.yamadaW₃_facts hW d hK hD
-  obtain ⟨-, hV₃E₃, -, hV₃R₂, -, -, -, -, -⟩ := h.yamadaV₃_facts hW d hK hD
-  have hWC : d.W ≤ centralizer ({t} : Set G) := (d.image_le _).trans h.L_le_centralizer
-  have hR₃R₅ : yamadaR₃ d t ≤ yamadaR₅ d t := by
-    rw [(h.yamada_5_27_2 hW d hK hD).1.1]
-    exact le_sup_left
-  have hWW₂ : d.W ≤ yamadaW₂ d t := le_sup_left
-  refine le_antisymm (fun x hx => ?_) (le_inf (hWW₂.trans hW₂W₃) hWC)
-  obtain ⟨hxW₃, hxt⟩ := Subgroup.mem_inf.1 hx
-  have hxR₃ : x ∈ yamadaR₃ d t :=
-    (hV₃E₃.trans (inf_le_left.trans le_sup_left)) (hW₃V₃ hxW₃)
-  have hxR : x ∈ yamadaR d t := by
-    rw [← (h.yamada_5_27_1 hW d hK hD).2.2]
-    exact Subgroup.mem_inf.2 ⟨hR₃R₅ hxR₃, hxt⟩
-  have hxR₂ : x ∈ yamadaR₂ d t := (h.yamadaR₂_inf_centralizer d hK).1 hxR
-  have hxV₂ : x ∈ yamadaV₂ d t := by
-    rw [← hV₃R₂]
-    exact Subgroup.mem_inf.2 ⟨hW₃V₃ hxW₃, hxR₂⟩
-  have hxW₂ : x ∈ yamadaW₂ d t := by
-    rcases (mem_sup_zpowers_iff_of htt (h.t_mem_normalizer_yamadaW₂ d hK hD).1).1 hxV₂ with
-      h1 | ⟨a, ha, rfl⟩
-    · exact h1
-    · exfalso
-      refine htW₃ ?_
-      have := mul_mem (inv_mem (hW₂W₃ ha)) hxW₃
-      rwa [inv_mul_cancel_left] at this
-  rw [← h.yamadaW₂_inf_centralizer d hK hD]
-  exact Subgroup.mem_inf.2 ⟨hxW₂, hxt⟩
-
 theorem yamada_series_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaU₁ d t ⊓ centralizer ({t} : Set G) = d.U ∧
@@ -183,10 +94,10 @@ theorem yamada_series_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Se
       yamadaM₆ d t ⊓ centralizer ({t} : Set G) = d.M ∧
       yamadaP d t ⊓ centralizer ({t} : Set G) = d.S := by
   have hD := hQ.doubling
-  have hPC := yamadaP_inf_centralizer_eq_S hW h d hK hQ
+  have hPC := yamadaP_inf_centralizer_eq hW h d hK hQ
   refine ⟨hQ.doubling.yamada_5_10_1.2.1, h.yamadaY₂_inf_centralizer d hK hD,
-    yamadaW₃_inf_centralizer_eq_W hW h d hK hQ, ?_,
-    yamadaM₆_inf_centralizer_eq_M hW h d hK hQ, hPC⟩
+    yamadaW₃_inf_centralizer hW h d hK hQ, ?_,
+    yamadaM₆_inf_centralizer_eq hW h d hK hQ, hPC⟩
   obtain ⟨-, -, -, -, -, hFD, -, hDS, -, -⟩ := d.inclusions
   refine le_antisymm (fun x hx => ?_) (le_inf (Q44.F_le_F₅ d t)
     ((hFD.trans hDS).trans (h.S_le_centralizer d)))
@@ -223,7 +134,7 @@ private theorem series_normalizes (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
   have hD := hQ.doubling
   exact ⟨(h.t_mem_normalizer_yamadaU₁ d hK hD).1,
     h.yamadaL₂_le_normalizer_yamadaY₂ d hK hD
-      (h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))),
+      (h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))),
     Q44.t_mem_normalizer_W₃ hW h d hK hD, (h.yamada_5_37_2 hW d hK hQ).2.2.2.2.2.1,
     (h.yamada_5_44_1 hW d hK hQ).1.2.1, (h.yamada_5_51 hW d hK hQ).1.2.1⟩
 
@@ -236,9 +147,9 @@ private theorem series_elemModulo (hW : CFSG.Walter.WalterOrderForm) (h : Setup 
   have hWel := (h.yamada_5_33_3_uniform hW d hK hQ.doubling).1
   obtain ⟨-, -, -, -, hF₅el, -⟩ := h.yamada_5_46_1 hW d hK hQ
   obtain ⟨-, -, -, -, -, -, hPel⟩ := h.yamada_5_57_2 hW d hK hQ
-  exact ⟨(SeriesPAux.elemModulo_of_isElementaryAbelian hWel).anti (hU₁Y₂.trans hY₂W₃),
-    (SeriesPAux.elemModulo_of_isElementaryAbelian hWel).anti hY₂W₃,
-    SeriesPAux.elemModulo_of_isElementaryAbelian hWel, hF₅el.mono hY₂W₃,
+  exact ⟨(elemModulo_of_elementaryAbelian hWel).anti (hU₁Y₂.trans hY₂W₃),
+    (elemModulo_of_elementaryAbelian hWel).anti hY₂W₃,
+    elemModulo_of_elementaryAbelian hWel, hF₅el.mono hY₂W₃,
     hPel.anti hM₆P, hPel.mono hF₅M₆⟩
 
 theorem yamadaP_conj_coset (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
@@ -334,9 +245,9 @@ theorem yamadaP_le_closure_involutions (hW : CFSG.Walter.WalterOrderForm) (h : S
   have hW₃aD₇ : (yamadaW₃ d t).map (MulAut.conj d.wa).toMonoidHom ≤ yamadaD₇ d t :=
     le_sup_right.trans hD₇eq.ge
   have hW₃sq : ∀ x ∈ yamadaW₃ d t, x * x = 1 := fun x hx =>
-    SeriesPAux.mul_self_eq_one_of_mem (A := yamadaW₃ d t) hx
+    QuasithinUnique.Setup.X7Sec.sq_of_mem (A := yamadaW₃ d t) hx
   have hX₄sq : ∀ x ∈ yamadaX₄ d t, x * x = 1 := fun x hx =>
-    SeriesPAux.mul_self_eq_one_of_mem (A := yamadaX₄ d t) hx
+    QuasithinUnique.Setup.X7Sec.sq_of_mem (A := yamadaX₄ d t) hx
   have hW₃I := SeriesPAux.le_closure_involutions (hW₃F₅.trans hF₅P) hW₃sq
   have hX₄I := SeriesPAux.le_closure_involutions ((Q44.X₄_le_F₅ d t).trans hF₅P) hX₄sq
   have hW₃bI := SeriesPAux.le_closure_involutions

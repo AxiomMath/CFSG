@@ -740,7 +740,7 @@ theorem uni_K_shape {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
       rw [← map_mul, ← map_mul]
       congr 1
       exact (CFSG.StandardType.Line63.H5.blockSU_commute_of_disjoint hdisj hu hv).symm
-    exact CFSG.StandardType.LinSemisimple.false_of_isQuasisimple_of_commute hnLcomp.2.2
+    exact StandardType.RootPlaneA.false_of_isQuasisimple_of_comm hnLcomp.2.2
       (fun x hx y hy => Subgroup.mem_centralizer_iff.mp (hnLCK hy) x (hnLK hx))
   exact ⟨I, hI2, hI3, hKfirst, Ay, hAyGh, hlev, hconst, hsing⟩
 

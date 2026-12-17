@@ -24,16 +24,6 @@ section Groups
 
 variable {G : Type*} [Group G]
 
-theorem map_centralizer_tri {G' : Type*} [Group G'] (e : G ≃* G') (J : Subgroup G) :
-    (centralizer (J : Set G)).map e.toMonoidHom =
-      centralizer ((J.map e.toMonoidHom : Subgroup G') : Set G') := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩ _ ⟨h, hh, rfl⟩
-    rw [← map_mul, ← map_mul, hy h hh]
-  · refine ⟨e.symm x, fun h hh => e.injective ?_, e.apply_symm_apply x⟩
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hx (e h) ⟨h, hh, rfl⟩
-
 theorem perfectCore_map_inf_centralizer_tri [Finite G] (e : G ≃* G) (H Y : Subgroup G) :
     perfectCore (H.map e.toMonoidHom ⊓ centralizer (Y.map e.toMonoidHom : Set G)) =
       (perfectCore (H ⊓ centralizer (Y : Set G))).map e.toMonoidHom := by
@@ -51,11 +41,6 @@ theorem commute_of_commute_conj_tri {g x y : G} (h : Commute (g * x * g⁻¹) (g
       _ = g * y * g⁻¹ * (g * x * g⁻¹) := h.eq
       _ = g * (y * x) * g⁻¹ := by group
   exact mul_left_cancel (mul_right_cancel e)
-
-theorem commutatorElement_mem_tri {H : Subgroup G} {x y : G} (hx : x ∈ H) (hy : y ∈ H) :
-    ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
 
 end Groups
 
@@ -108,10 +93,6 @@ theorem triRoots_check :
     permLattice TwistTag.E6.perm triRootB234 = triRootB245 ∧
     triRootA4 = Pi.single 3 1 := by
   decide +kernel
-
-theorem isRoot_of_triRootB {v : Fin TwistTag.E6.tag.rank → ℤ}
-    (h : twistedE6TwoRootB v = true) : IsRoot TwistTag.E6.tag v :=
-  isRoot_iff_twistedE6TwoRootB.2 h
 
 theorem triIsRoot_check :
     twistedE6TwoRootB triRootA4 = true ∧ twistedE6TwoRootB triRootG3 = true ∧

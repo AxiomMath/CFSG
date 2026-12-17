@@ -89,8 +89,6 @@ theorem atP_tabP {f : ℕ → ℕ} (hf : ∀ i < 64, f i < 64) {x : ℕ} (hx : x
   rw [fld_eq]
   exact (tabN_spec f 64 hf).2 x hx
 
-theorem enc_dec_lt {n : ℕ} (hn : n < 64) : enc (dec n) = n := enc_dec ⟨n, hn⟩
-
 @[expose] noncomputable def cfD (h1 h3 : ℕ) : FzAutD := ⟨dec h1, dec (rhoBP h1), dec h3, dec (rhoBP h3)⟩
 
 theorem enc_fzEv_cfD {h1 h3 : ℕ} (h1lt : h1 < 64) (h3lt : h3 < 64) (x : FzUT) :

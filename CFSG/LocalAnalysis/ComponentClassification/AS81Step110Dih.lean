@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,17 +14,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 section Helpers
 
 variable {K : Type} [Group K]
-
-theorem mem_centralizer_sup {A B : Subgroup K} {y : K} (hA : y ∈ centralizer (A : Set K))
-    (hB : y ∈ centralizer (B : Set K)) : y ∈ centralizer ((A ⊔ B : Subgroup K) : Set K) := by
-  have h : A ⊔ B ≤ centralizer ({y} : Set K) := sup_le
-    (fun a ha => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hA a ha))
-    (fun b hb => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hB b hb))
-  exact mem_centralizer_iff.mpr fun w hw => mem_centralizer_singleton_iff.mp (h hw)
-
-theorem commutator_mem_of_mem {H : Subgroup K} {a b : K} (ha : a ∈ H) (hb : b ∈ H) :
-    a * b * a⁻¹ * b⁻¹ ∈ H :=
-  H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem commute_of_mem_centralizer_singleton {i y c : K} (hy : y ∈ centralizer ({i} : Set K))
     (hc : c ∈ zpowers i) : y * c = c * y := by
@@ -108,7 +100,7 @@ theorem card_D_le_of_Z2 (hI : tim77I X g ≤ zpowers z)
     (fun a ha b hb => hc.extra.commutator_mem ha hb) hC4
     (fun d _ c hc' => hc.conj_of_mem_zpowers hc' d)
     (fun d hd y hy => hc.comm_X_D hy hd)
-    (fun d hd u hu => hI (comm_tim77B_tim77D hu hd)) (tim77I X g)
+    (fun d hd u hu => hI (commutator_mem_tim77I hu hd)) (tim77I X g)
     (fun d hd h => hc.mem_I_of_comm hd h)
   have h2 : Nat.card (tim77D X g ⊓ tim77I X g : Subgroup K) ≤ 2 := by
     have := card_le_of_le (inf_le_right.trans hI : tim77D X g ⊓ tim77I X g ≤ zpowers z)
@@ -140,7 +132,7 @@ theorem comm_mem_centralizer {i d x : K} (hiX : i ∈ X) (hdi : d * i = i * d) (
 
 omit [Finite K] in
 theorem not_mem_of_Z4 {i : K} (hii : i * i = z) : i ∉ zpowers z := fun h => by
-  rcases (ExtraIn.mem_zpowers_iff_of_order hc.extra.order).mp h with h3 | h3
+  rcases (mem_zpowers_iff_of_order hc.extra.order).mp h with h3 | h3
   · rw [h3, one_mul] at hii
     exact hc.z_ne_one hii.symm
   · rw [h3, hc.z_mul_self] at hii
@@ -168,7 +160,7 @@ theorem exists_D₁_of_Z4 {i : K} (hiI : i ∈ tim77I X g) (hii : i * i = z)
   have hBX : tim77B X g ≤ X := inf_le_left
   by_cases hYB : X ⊓ centralizer ({i} : Set K) ≤ tim77B X g
   · exact ⟨_, le_rfl, by omega, fun d hd y hy =>
-      comm_tim77B_tim77D (hYB hy) (mem_inf.mp hd).1⟩
+      commutator_mem_tim77I (hYB hy) (mem_inf.mp hd).1⟩
   obtain ⟨hidx, hUcard⟩ := relIndex_inf_eq_two hBX hB hYB
   have hYcard := hc.card_centralizer_of_Z4 hiI hii hIi
   have hiC : i ∈ centralizer ({i} : Set K) := mem_centralizer_singleton_iff.mpr rfl
@@ -205,8 +197,8 @@ theorem exists_D₁_of_Z4 {i : K} (hiI : i ∈ tim77I X g) (hii : i * i = z)
       rw [commute_of_mem_centralizer_singleton (mem_inf.mp hd).2 (hIi ▸ hc'),
         mul_inv_cancel_right])
     (fun d hd y hy => ⟨hc.comm_X_D (mem_inf.mp hy).1 (mem_inf.mp hd).1,
-      commutator_mem_of_mem (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
-    (fun d hd u hu => comm_tim77B_tim77D (mem_inf.mp hu).1 (mem_inf.mp hd).1)
+      comm_mem_self (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
+    (fun d hd u hu => commutator_mem_tim77I (mem_inf.mp hu).1 (mem_inf.mp hd).1)
 
 theorem comm_mem_zpowers_of_Z4 {i : K} (hIi : tim77I X g = zpowers i) {d y : K}
     (hy : y ∈ X ⊓ centralizer ({i} : Set K)) (hcI : y * d * y⁻¹ * d⁻¹ ∈ tim77I X g) :
@@ -318,8 +310,8 @@ theorem sup_eq_of_eight (h8 : Nat.card (tim77I X g) = 8) :
       Nat.card (tim77I X g) = 2 * Nat.card X :=
     hc.extra.card_centralizer (inf_le_left : tim77I X g ≤ X) hc.z_mem_I
   rw [h8] at hY
-  have hprod := card_sup_mul_card_inf (H := tim77I X g)
-    (R := X ⊓ centralizer (tim77I X g : Set K))
+  have hprod := card_sup_mul_card_inf_ch62 (A := tim77I X g)
+    (C := X ⊓ centralizer (tim77I X g : Set K))
     (inf_le_right.trans (centralizer_le_normalizer _))
   have hinf : tim77I X g ⊓ (X ⊓ centralizer (tim77I X g : Set K)) ≤ zpowers z := by
     intro c hc'
@@ -352,8 +344,8 @@ theorem card_centralizer_le_of_Q8 (h8 : Nat.card (tim77I X g) = 8)
   have hIU : tim77I X g ⊔ (tim77B X g ⊓ centralizer (tim77I X g : Set K)) ≤ X :=
     sup_le inf_le_left hUX
   have h := hc.extra.card_centralizer hIU ((le_sup_left : tim77I X g ≤ _) hc.z_mem_I)
-  have hprod := card_sup_mul_card_inf (H := tim77I X g)
-    (R := tim77B X g ⊓ centralizer (tim77I X g : Set K))
+  have hprod := card_sup_mul_card_inf_ch62 (A := tim77I X g)
+    (C := tim77B X g ⊓ centralizer (tim77I X g : Set K))
     (inf_le_right.trans (centralizer_le_normalizer _))
   have hinf : tim77I X g ⊓ (tim77B X g ⊓ centralizer (tim77I X g : Set K)) ≤ zpowers z := by
     intro c hc'
@@ -411,9 +403,9 @@ theorem card_D_le_of_Q8 (h8 : Nat.card (tim77I X g) = 8)
     (hc.card_centralizer_le_of_Q8 h8 hB hYB)
     (fun d _ c hc' => hc.conj_of_mem_zpowers hc' d)
     (fun d hd y hy => ⟨hc.comm_X_D (mem_inf.mp hy).1 (mem_inf.mp hd).1,
-      commutator_mem_of_mem (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
-    (fun d hd u hu => hZI _ (comm_tim77B_tim77D (mem_inf.mp hu).1 (mem_inf.mp hd).1)
-      (commutator_mem_of_mem (mem_inf.mp hu).2 (mem_inf.mp hd).2))
+      comm_mem_self (mem_inf.mp hy).2 (mem_inf.mp hd).2⟩)
+    (fun d hd u hu => hZI _ (commutator_mem_tim77I (mem_inf.mp hu).1 (mem_inf.mp hd).1)
+      (comm_mem_self (mem_inf.mp hu).2 (mem_inf.mp hd).2))
     (zpowers z) (fun d hd hYd => by
       have := zpowers_normal_of_mem_center hc.center
       have hW : X ≤ (centralizer ({barMap z d} : Set (K ⧸ zpowers z))).comap (barMap z) := by

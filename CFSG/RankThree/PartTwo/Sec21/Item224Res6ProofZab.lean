@@ -73,9 +73,9 @@ theorem zMat_pow_three {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {c d : Fin n → K}
     rw [e, (uF h n).add_right, (uF h n).add_right, (uF h n).smul_right,
       (uF h n).smul_right, hcc, hcd]
     linear_combination (uF h n).β c w * hω - (uF h n).β c w * ω ^ 2 * h2
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, pow_succ, pow_succ, pow_one,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, pow_succ, pow_succ, pow_one,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   have e3 : zMat f ω c d *ᵥ (zMat f ω c d *ᵥ (zMat f ω c d *ᵥ v)) = v +
       (ω ^ 2 * (uF h n).β d v + ω ^ 2 * (ω * (uF h n).β d v) +
@@ -112,9 +112,9 @@ theorem zMat_comm (ω : K) {c d : Fin n → K} (hdd : (uF h n).β d d = 0)
           rw [hlm, one_mul]
       _ = m * ((uF h n).σ l * (uF h n).β c (X *ᵥ v)) := by ring
       _ = m * (uF h n).β c v := by rw [h1]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     zMat_mulVec h ω hdd, zMat_mulVec h ω hdd, Matrix.mulVec_add, Matrix.mulVec_add,
     Matrix.mulVec_smul, Matrix.mulVec_smul, hXc, hXd, hd, hc]
   module
@@ -133,7 +133,7 @@ theorem zGL_mem {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hσω : (uF h n).σ ω = �
     (hcc : (uF h n).β c c = 0) (hdd : (uF h n).β d d = 0) (hcd : (uF h n).β c d = 1) :
     zGL h hω hcd ∈ uS h n := by
   refine ⟨?_, zMat_det h hω hcd⟩
-  have h1 := (unitaryForm_preserves_iff (card_sq_of_unitary h) _).mp
+  have h1 := (unitaryForm_preserves_iff (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) _).mp
     (zMat_isometry h hω hσω hcc hdd hcd)
   rw [← map_bar_eq_map_σ h] at h1
   change ((zMat f ω c d).map h.bar)ᵀ * ((1 : GL (Fin n) K) : Matrix _ _ K) * zMat f ω c d =

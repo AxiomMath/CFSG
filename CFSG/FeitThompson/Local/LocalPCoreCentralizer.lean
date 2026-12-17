@@ -27,6 +27,8 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 public section
 
@@ -144,7 +146,7 @@ theorem FBG_local_p_core_centralizer
           (fun h => hk1 (Subgroup.zpowers_eq_bot.1 h))
         rw [show Prep03.cent (sigmaCore M) ((zpowers k : Subgroup G) : Set G)
             = sigmaCore M ⊓ centralizer ((zpowers k : Subgroup G) : Set G) from rfl,
-          centralizer_coe_zpowers] at hz
+          centralizer_zpowers_om] at hz
         exact hz
       obtain ⟨⟨-, hHallS⟩, -, hSle⟩ := h₃ G hGmin M hM
       have hcpfs := isCommonPrimeFixedSetup_subgroupOf hG.odd_natCard hMsolv hKbot hsd hnil

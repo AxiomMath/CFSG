@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3L34
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -62,13 +64,6 @@ theorem card_le_32_of_A7 [Finite G] {f : G} (hf2 : orderOf f = 2) {V J : Subgrou
   calc Nat.card ↥ρ.range * Nat.card ↥ρ.ker ≤ 16 * 2 := Nat.mul_le_mul hrange hker2
     _ = 32 := by norm_num
 
-theorem factorization_two_mul_odd {n m : ℕ} (hn : Odd n) (hm : m ≠ 0) :
-    (n * m).factorization 2 = m.factorization 2 := by
-  have hn0 : n ≠ 0 := hn.pos.ne'
-  rw [Nat.factorization_mul hn0 hm, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.odd_iff, Nat.two_dvd_ne_zero] using hn),
-    zero_add]
-
 theorem card_sylow_eq_eight [Finite G] {P K : Subgroup G} (hP : IsSylowOf 2 P K)
     (hK25 : HasL2Model (kBar K) (fun q => q = 5 ^ 2)) : Nat.card ↥P = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -80,11 +75,11 @@ theorem card_sylow_eq_eight [Finite G] {P K : Subgroup G} (hP : IsSylowOf 2 P K)
   have hcard : Nat.card (kBar K) = 7800 := by
     rw [Thm1L34.card_kBar_of_hasL2Model hK25, show (5 : ℕ) ^ 2 = 25 by norm_num,
       Thm1L34.ordA_one_25]
-  rw [hK, hcard, factorization_two_mul_odd hodd (by norm_num)] at h1
+  rw [hK, hcard, factorization_two_mul_of_odd_D4 hodd (by norm_num)] at h1
   rw [h1]
   have : (7800 : ℕ).factorization 2 = 3 := by
     have h7800 : (7800 : ℕ) = 2 ^ 3 * 975 := by norm_num
-    rw [h7800, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h7800, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [this]
@@ -102,7 +97,7 @@ theorem card_ge_32_of_L2_25 [Finite G] {x : G} {K T : Subgroup G} (hx2 : orderOf
   obtain ⟨f', hf'T, hf'out⟩ := hout
   let ρ : ↥T →* MulAut (kBar K) := (Back.actHom hKN).comp (Subgroup.inclusion hT.le)
   have hKnorm : centralizer ({x} : Set G) ≤ normalizer (K : Set G) := fun c hc =>
-    Thm1L3.mem_normalizer_of_conj_le (hKN c hc)
+    mem_normalizer_of_forall_conj_mem (hKN c hc)
   have hPsyl : IsSylowOf 2 (T ⊓ K) K := hT.inf_of_le_normalizer hKC hKnorm
   have hP8 : Nat.card ↥(T ⊓ K) = 8 := card_sylow_eq_eight hPsyl hK25
   let ρP : ↥(T ⊓ K) →* MulAut (kBar K) := ρ.comp (Subgroup.inclusion inf_le_left)

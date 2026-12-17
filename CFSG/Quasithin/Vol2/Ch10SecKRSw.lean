@@ -12,21 +12,6 @@ open scoped Matrix
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conj_mem [Finite G] {D : Subgroup G} {d : G}
-    (h : ∀ z ∈ D, d * z * d⁻¹ ∈ D) : d ∈ Subgroup.normalizer (D : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h z, fun hz => ?_⟩
-  let f : ↥D → ↥D := fun y => ⟨d * y * d⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hz⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  exact this ▸ y.2
-
 theorem exists_conj_iff {J R : Subgroup G} (ρ : ↥J →* SL5) (hρ : Function.Surjective ρ)
     (hR : IsSylowTwoOf R J) (hker : ∀ j : ↥J, ρ j = 1 → (j : G) ∈ R) :
     ∃ A : SL5, ∀ j : ↥J, A * ρ j * A⁻¹ ∈ uniSL 5 ↔ (j : G) ∈ R := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LK
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LF
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem mem_normalizer_of_odd_pair {H K₁ K₂ X T T₁ : Subgroup G}
     (fst_ne_bot hp5 e₂ hker hXK hXO hX3 hPX hP hP3) (oTwoUpper_map_eq _ hXK hXO)
     (pow_three_mem_map _ hXK hX3) (Subgroup.map_mono hRS)
     ((pCoreOf_sup_le_map_fst hc.surj hker hS hXK).trans (Subgroup.map_mono hWR))
-    (fun h => (h8 h).1) (a := a₁) (mem_normalizer_of_forall_conj_mem fun r hr => by
+    (fun h => (h8 h).1) (a := a₁) (mem_normalizer_of_forall fun r hr => by
       obtain ⟨⟨w, hwK⟩, hw, rfl⟩ := hr
       refine ⟨⟨n * w * n⁻¹, (Subgroup.mem_normalizer_iff.mp hnK w).mp hwK⟩, hnR w hw, ?_⟩
       rw [MonoidHom.comp_apply, hconj w hwK]
@@ -63,7 +65,7 @@ theorem mem_normalizer_of_odd_pair {H K₁ K₂ X T T₁ : Subgroup G}
     (snd_ne_bot hp5 e₁ hker hXK hXO hX3 hPX hP hP3) (oTwoUpper_map_eq _ hXK hXO)
     (pow_three_mem_map _ hXK hX3) (Subgroup.map_mono hRS)
     ((pCoreOf_sup_le_map_snd hc.surj hker hS hXK).trans (Subgroup.map_mono hWR))
-    (fun h => (h8 h).2) (a := a₂) (mem_normalizer_of_forall_conj_mem fun r hr => by
+    (fun h => (h8 h).2) (a := a₂) (mem_normalizer_of_forall fun r hr => by
       obtain ⟨⟨w, hwK⟩, hw, rfl⟩ := hr
       refine ⟨⟨n * w * n⁻¹, (Subgroup.mem_normalizer_iff.mp hnK w).mp hwK⟩, hnR w hw, ?_⟩
       rw [MonoidHom.comp_apply, hconj w hwK]
@@ -87,6 +89,6 @@ theorem mem_normalizer_of_odd_pair {H K₁ K₂ X T T₁ : Subgroup G}
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, ⟨hx, hxo⟩, rfl⟩
     exact hgen x hx hxo
-  exact mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
+  exact mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.C10P34

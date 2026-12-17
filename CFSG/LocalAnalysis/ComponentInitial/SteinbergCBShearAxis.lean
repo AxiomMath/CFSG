@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -72,22 +73,6 @@ theorem le_normalizer_closure_involutions (S : Subgroup G) :
   have h' := conj_mem_closure_involutions (S.inv_mem hs) h
   have e : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
   rwa [e] at h'
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {A : Subgroup G} {x : G}
-    (h : ∀ a ∈ A, x * a * x⁻¹ ∈ A) : x ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj x).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq := Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  rw [← heq] at hb
-  obtain ⟨a, ha, hab⟩ := Subgroup.mem_map.1 hb
-  have hab' : x * a * x⁻¹ = x * b * x⁻¹ := hab
-  rw [mul_left_inj, mul_right_inj] at hab'
-  exact hab' ▸ ha
 
 theorem conj_mul_pow_eq (s a c : G) (k : ℕ) :
     s * (a * c ^ k) * s⁻¹ = (s * a * s⁻¹) * (s * c * s⁻¹) ^ k := by
@@ -323,11 +308,11 @@ theorem conj_mem_eq_of_normalizer_fixes [Finite G] (S : Sylow 2 G) {A : Subgroup
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have hh : h⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun a ha => by
+    mem_normalizer_of_forall fun a ha => by
       rw [inv_inv]
       exact hTA a (hAT a ha) (hA2 a ha)
   have hhk : h⁻¹ * ((c : G) * g⁻¹) ∈ Subgroup.normalizer (A : Set G) :=
-    mem_normalizer_of_forall_conj_mem fun a ha => by
+    mem_normalizer_of_forall fun a ha => by
       have hsq : ((c : G) * g⁻¹ * a * ((c : G) * g⁻¹)⁻¹) ^ 2 = 1 := by
         rw [conj_pow, hA2 a ha]
         group

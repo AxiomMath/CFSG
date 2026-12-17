@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -106,7 +108,7 @@ theorem exists_eq (hD : Data G T M L D n k α Φ) {x : G} (hx : x ∈ ⁅vPlus L
   have hxV : x ∈ vPlus L T := by
     have hred := Hyp331.vPlus_reduced hD.hyp.toSetup331
     have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) := le_sup_left.trans hred.2.2.2.1
-    exact Ch1Sec3.commutator_le_left_of_le_normalizer hLV hx
+    exact comm_le_of_le_normalizer hLV hx
   have : (⟨x, hxV⟩ : ↥(vPlus L T)) ∈ Φ.range := by
     rw [hD.range]
     exact Subgroup.mem_subgroupOf.mpr hx

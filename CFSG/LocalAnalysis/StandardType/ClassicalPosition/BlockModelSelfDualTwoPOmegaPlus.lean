@@ -8,7 +8,6 @@ public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -84,21 +83,15 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 

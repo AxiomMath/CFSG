@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutBase
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,8 +15,8 @@ open CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs
   CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv fixSubgroup_inv_eq'
-  glaPPrimeCore_eq_bot_of_simple psimple_equiv_of_simple_normal_comm)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (fixSubgroup_inv_eq' glaPPrimeCore_eq_bot_of_simple
+  psimple_equiv_of_simple_normal_comm)
 open scoped commutatorElement
 
 @[expose] def TypeSub (T : TauCeti.CFSGIndex → Prop) {Y : Type} [Group Y] (D : Subgroup Y)
@@ -52,7 +53,7 @@ theorem typeSub_of_equiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y
     (Subgroup.subgroupOfEquivOfLe hA.1).symm.trans
       ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (Subgroup.equivMapOfInjective _ D'.subtype D'.subtype_injective))
-  exact h _ h3 (catalogIs_of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3 eA) hT)
+  exact h _ h3 (ys03_catalogIs_of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3 eA) hT)
 
 theorem typeLayer_of_fixEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y']
     {ψ : MulAut Y} {ψ' : MulAut Y'} (e : ↥(fixSubgroup ψ) ≃* ↥(fixSubgroup ψ')) {G : Prop}
@@ -61,7 +62,7 @@ theorem typeLayer_of_fixEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Fin
 
 theorem typeLayer_congr {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y'] (θ : Y ≃* Y')
     {ψ : MulAut Y} {G : Prop} (h : TypeLayer T (MulAut.congr θ ψ) G) : TypeLayer T ψ G := by
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr θ ψ
+  have hfix := MovingAround.Inputs256k.fixSubgroup_congr_k θ ψ
   exact typeLayer_of_fixEquiv
     ((Subgroup.equivMapOfInjective _ θ.toMonoidHom θ.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)) h
@@ -108,7 +109,7 @@ theorem typeSub_of_simple_normal_comm {Y : Type} [Group Y] [Finite Y] {D S : Sub
     TypeSub T D G := by
   intro A hA hT
   obtain ⟨rfl, ⟨e⟩⟩ := psimple_equiv_of_simple_normal_comm hSle hcomm hs hnab hA
-  exact hG (catalogIs_of_mulEquiv e hT)
+  exact hG (ys03_catalogIs_of_mulEquiv e hT)
 
 theorem typeLayer_of_simple_normal_comm {Y : Type} [Group Y] [Finite Y] (ψ : MulAut Y)
     (S : Subgroup Y) (hSle : S ≤ fixSubgroup ψ) (hcomm : ⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≤ S)
@@ -122,7 +123,7 @@ theorem typeLayer_of_fixed_equiv {Y : Type} [Group Y] [Finite Y] (ψ : MulAut Y)
     TypeLayer T ψ G := by
   have : IsSimpleGroup ↥(fixSubgroup ψ) := e.isSimpleGroup
   refine typeLayer_of_simple_normal_comm ψ (fixSubgroup ψ) le_rfl ?_ inferInstance ?_
-    fun h => hG (catalogIs_of_mulEquiv e h)
+    fun h => hG (ys03_catalogIs_of_mulEquiv e h)
   · refine Subgroup.commutator_le.2 fun a ha b hb => ?_
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
@@ -145,19 +146,19 @@ theorem typeSub_of_normal_simple {Y : Type} [Group Y] [Finite Y] (D J : Subgroup
     (hG : catalogIs ↥J T → G) : TypeSub T D G := by
   intro A hA hT
   have hq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.isQuasisimple_of_simple_up34 hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAJ : A ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC
       hsol hA.1 (glaPComponent_perfect hA)
-  have hsn : IsSubnormal A J := isSubnormal_of_le_of_le hA.2.1 hAJ hJC
+  have hsn : IsSubnormal A J := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAJ hJC
   have hAeq : A = J :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (Lemma510Ns.glaPComponent_ne_bot hA)
+      (cq_glaPComponent_ne_bot hA)
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := glaPPrimeCore_eq_bot_of_simple hA hs
   have hZ : Subgroup.center ↥A = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab
-  exact hG (catalogIs_of_mulEquiv
+    center_eq_bot_of_nonabelian hnab
+  exact hG (ys03_catalogIs_of_mulEquiv
     (CFSG.HardMathSupport.Dickson.I271.pSimpleEquivSelf A hcore hZ) hT)
 
 theorem typeLayer_of_fixed_normal_simple {Y : Type} [Group Y] [Finite Y] (δ : MulAut Y)
@@ -180,7 +181,7 @@ theorem typeLayer_of_equiv_normal_simple {Y R : Type} [Group Y] [Finite Y] [Grou
   have hJsub : J.subgroupOf X = S' := Subgroup.comap_map_eq_self_of_injective X.subtype_injective S'
   have : (J.subgroupOf X).Normal := by rw [hJsub]; infer_instance
   have hsolX : Group.IsSolvable (↥X ⧸ J.subgroupOf X) := by
-    refine CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.isSolvable_quotient_of_eq' hJsub.symm ?_
+    refine isSolvable_quotient_of_eq' hJsub.symm ?_
     let f : (↥X ⧸ S') →* (R ⧸ S) := QuotientGroup.map S' S e.toMonoidHom (fun x hx => hx)
     have hf : Function.Injective f := by
       rw [injective_iff_map_eq_one]
@@ -197,7 +198,7 @@ theorem typeLayer_of_equiv_normal_simple {Y R : Type} [Group Y] [Finite Y] [Grou
     (Subgroup.equivMapOfInjective S' X.subtype X.subtype_injective).symm.trans eS'
   have := hs
   refine typeSub_of_normal_simple X J hJC hsolX eJ.isSimpleGroup ?_ fun hT =>
-    hG (catalogIs_of_mulEquiv eJ hT)
+    hG (ys03_catalogIs_of_mulEquiv eJ hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨eJ.symm a, eJ.symm b, fun h => hab (by
     have := congrArg eJ h
@@ -214,7 +215,7 @@ theorem typeLayer_of_fixed_commutator_equiv {Y : Type} [Group Y] [Finite Y] (ψ 
   let e' : ↥⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≃* X := eS.trans e
   have : IsSimpleGroup ↥⁅fixSubgroup ψ, fixSubgroup ψ⁆ := e'.isSimpleGroup
   refine typeLayer_of_simple_commutator ψ _ rfl inferInstance ?_ fun hT =>
-    hG (catalogIs_of_mulEquiv e' hT)
+    hG (ys03_catalogIs_of_mulEquiv e' hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e'.symm a, e'.symm b, fun h => hab (e'.symm.injective (by simpa using h))⟩
 
@@ -246,7 +247,7 @@ theorem typeSub_of_commutator_solvable {Y : Type} [Group Y] [Finite Y] (D S : Su
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAS)
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
   have : Nontrivial ↥A :=
-    (Subgroup.nontrivial_iff_ne_bot A).mpr (Lemma510Ns.glaPComponent_ne_bot hA)
+    (Subgroup.nontrivial_iff_ne_bot A).mpr (cq_glaPComponent_ne_bot hA)
   exact (Group.IsPerfect.not_isSolvable ↥A inferInstance).elim
 
 theorem typeLayer_of_solvable_fixed {Y : Type} [Group Y] [Finite Y] {ψ : MulAut Y}

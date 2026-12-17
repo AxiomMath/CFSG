@@ -31,7 +31,7 @@ variable {X : Type} [Group X] [Finite X] {Lb Tb : Subgroup X} {B : Type} [Group 
 
 omit [Finite X] [Finite B] in
 theorem mem_lbCopy {K : Subgroup B} {x : X} :
-    x ∈ lbCopy π K ↔ ∃ hx : x ∈ Lb, π ⟨x, mem_sup_left hx⟩ ∈ K := by
+    x ∈ lbCopy π K ↔ ∃ hx : x ∈ Lb, π ⟨x, Subgroup.mem_sup_left hx⟩ ∈ K := by
   constructor
   · rintro ⟨y, hy, rfl⟩
     exact ⟨y.2, hy⟩
@@ -87,7 +87,7 @@ theorem lbCopy_D (c : TCBar Lb Tb π Es) : lbCopy π (barSub π Tb) = Lb ⊓ Tb 
     rw [c.liftSub_barSub_T] at h
     exact ⟨hx, h.1⟩
   · rintro ⟨hx, hT⟩
-    exact ⟨hx, mem_barSub_of_mem' (π := π) (x := ⟨x, mem_sup_left hx⟩) hT⟩
+    exact ⟨hx, mem_barSub_of_mem' (π := π) (x := ⟨x, Subgroup.mem_sup_left hx⟩) hT⟩
 
 omit [Finite B] in
 theorem lbCopy_pCoreOf (c : TCBar Lb Tb π Es) {K : Subgroup B} (hK : K ≤ barSub π Lb) :
@@ -110,15 +110,15 @@ theorem mem_normalizer_lbCopy {g : ↥(tcN1 Lb Tb)} {K : Subgroup B}
   · rintro ⟨hx, hK⟩
     have hx' := (mem_normalizer_iff.1 hgL x).1 hx
     refine ⟨hx', ?_⟩
-    have e : (⟨(g : X) * x * (g : X)⁻¹, mem_sup_left hx'⟩ : ↥(tcN1 Lb Tb)) =
-        g * ⟨x, mem_sup_left hx⟩ * g⁻¹ := rfl
+    have e : (⟨(g : X) * x * (g : X)⁻¹, Subgroup.mem_sup_left hx'⟩ : ↥(tcN1 Lb Tb)) =
+        g * ⟨x, Subgroup.mem_sup_left hx⟩ * g⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv]
     exact (mem_normalizer_iff.1 h _).1 hK
   · rintro ⟨hx', hK⟩
     have hx := (mem_normalizer_iff.1 hgL x).2 hx'
     refine ⟨hx, ?_⟩
-    have e : (⟨(g : X) * x * (g : X)⁻¹, mem_sup_left hx'⟩ : ↥(tcN1 Lb Tb)) =
-        g * ⟨x, mem_sup_left hx⟩ * g⁻¹ := rfl
+    have e : (⟨(g : X) * x * (g : X)⁻¹, Subgroup.mem_sup_left hx'⟩ : ↥(tcN1 Lb Tb)) =
+        g * ⟨x, Subgroup.mem_sup_left hx⟩ * g⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv] at hK
     exact (mem_normalizer_iff.1 h _).2 hK
 
@@ -192,13 +192,13 @@ theorem commutator_mem_lbCopy (c : TCBar Lb Tb π Es) {H Xh : Subgroup B}
   intro f hf x hx
   rw [← lbCopy_pCoreOf c hHL, mem_lbCopy]
   obtain ⟨hxL, hxX⟩ := mem_lbCopy.1 hx
-  have hfN : f ∈ tcN1 Lb Tb := mem_sup_right (hFT hf)
+  have hfN : f ∈ tcN1 Lb Tb := Subgroup.mem_sup_right (hFT hf)
   have hm : f * x * f⁻¹ * x⁻¹ ∈ Lb :=
     mul_mem ((mem_normalizer_iff.1 (hFT hf).2 x).1 hxL) (inv_mem hxL)
   refine ⟨hm, ?_⟩
-  have e : (⟨f * x * f⁻¹ * x⁻¹, mem_sup_left hm⟩ : ↥(tcN1 Lb Tb)) =
-      ⟨f, hfN⟩ * ⟨x, mem_sup_left hxL⟩ * (⟨f, hfN⟩ : ↥(tcN1 Lb Tb))⁻¹ *
-        (⟨x, mem_sup_left hxL⟩ : ↥(tcN1 Lb Tb))⁻¹ := rfl
+  have e : (⟨f * x * f⁻¹ * x⁻¹, Subgroup.mem_sup_left hm⟩ : ↥(tcN1 Lb Tb)) =
+      ⟨f, hfN⟩ * ⟨x, Subgroup.mem_sup_left hxL⟩ * (⟨f, hfN⟩ : ↥(tcN1 Lb Tb))⁻¹ *
+        (⟨x, Subgroup.mem_sup_left hxL⟩ : ↥(tcN1 Lb Tb))⁻¹ := rfl
   rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
   exact hFX _ (mem_barSub_of_mem' (x := ⟨f, hfN⟩) hf) _ hxX
 

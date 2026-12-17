@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7FiveFixed
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,9 +11,6 @@ open Equiv Equiv.Perm CFSG.Quasithin.H13.A7
 
 @[expose] def borelSet : Finset (Perm (Fin 5)) :=
   Finset.univ.filter fun σ => σ 4 = 4 ∧ sign σ = 1
-
-theorem pow_four_of_pow_eight : ∀ x : Perm (Fin 5), x ^ 8 = 1 → x ^ 4 = 1 := by
-  decide +kernel
 
 theorem exists_conj_not_two : ∀ s : Perm (Fin 5), s ∉ kleinV0Set → s ^ 4 = 1 →
     ∃ g ∈ borelSet, (s * (g * s * g⁻¹)) ^ 4 ≠ 1 := by

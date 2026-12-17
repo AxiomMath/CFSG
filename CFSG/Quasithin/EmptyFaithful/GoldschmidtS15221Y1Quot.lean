@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Odd
 public import CFSG.Quasithin.EmptyFaithful.S152He4Quot
 public import CFSG.Quasithin.EmptyFaithful.S152Y06
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -24,10 +25,6 @@ theorem oTwoUpper_le_alternating {α : Type} [DecidableEq α] [Fintype α]
     rw [h, Odd.neg_one_pow hx.2] at h1
     exact absurd h1 (by decide)
 
-theorem card_alternatingGroup_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem relIndex_pCoreOf_of_quot_perm {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hY : Y = oTwoUpper Y) (hSY : S ≤ Subgroup.normalizer (Y : Set G))
     (hq : Nonempty (OTwoQuot (Y ⊔ S) ≃* Equiv.Perm (Fin 3))) :
@@ -40,7 +37,7 @@ theorem relIndex_pCoreOf_of_quot_perm {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
   have hle1 : pCoreOf 2 Y ≤ pCoreOf 2 (Y ⊔ S) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYP) hPN (pCoreOf_isPGroup 2 Y)
   have heq : Y ⊓ pCoreOf 2 (Y ⊔ S) = pCoreOf 2 Y :=
-    le_antisymm (inf_pCoreOf_le_pCoreOf hYP) (le_inf (pCoreOf_le 2 Y) hle1)
+    le_antisymm (H13.U3.inf_pCoreOf_le_pCoreOf_of_le hYP) (le_inf (pCoreOf_le 2 Y) hle1)
   have hcard := He4.card_imageOTwoQuot_mul hYP
   rw [heq] at hcard
   have h2 := Subgroup.relIndex_mul_card (pCoreOf 2 Y) Y
@@ -63,16 +60,16 @@ theorem relIndex_pCoreOf_of_quot_perm {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
       Nat.card (imageOTwoQuot (Y ⊔ S) Y) := Subgroup.card_map_of_injective e.injective
   have hdvd : Nat.card (imageOTwoQuot (Y ⊔ S) Y) ∣ 3 := by
     have := Subgroup.card_dvd_of_le hAalt
-    rw [hcardA, card_alternatingGroup_three] at this
+    rw [hcardA, CFSG.QuasithinUnique.L246.card_alt3] at this
     exact this
   have hne : imageOTwoQuot (Y ⊔ S) Y ≠ ⊥ := by
     intro hbot
     have htop : imageOTwoQuot (Y ⊔ S) S = ⊤ := by
-      have h1 := imageOTwoQuot_self_eq_top (Y ⊔ S)
+      have h1 := QA12.imageOTwoQuot_self (Y ⊔ S)
       rw [imageOTwoQuot_sup hYP hSP, hbot, bot_sup_eq] at h1
       exact h1
     have h2' : IsPGroup 2 (OTwoQuot (Y ⊔ S)) := by
-      have := isPGroup_imageOTwoQuot' (M := Y ⊔ S) hS2
+      have := isPGroup_imageOTwoQuot (M := Y ⊔ S) hS2
       rw [htop] at this
       exact this.of_equiv Subgroup.topEquiv
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2'

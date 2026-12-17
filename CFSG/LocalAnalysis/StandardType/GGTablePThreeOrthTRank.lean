@@ -30,6 +30,7 @@ import CFSG.RankThree.GF2n.Tim79CentC
 import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Mod
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -116,7 +117,7 @@ private theorem orthTRank_block_scalar {K : Type} [Field K] [Finite K] [CharP K 
       ⟨(f : V ≃ₗ[K] V), hf_cent⟩
     have hY_scalar : centralizerGL (x : V ≃ₗ[K] V) h Y = scalarGL (x : V ≃ₗ[K] V) h c_y := by
       refine Units.ext (LinearMap.ext fun v => Subtype.ext ?_)
-      rw [coe_centralizerGL, coe_scalarGL]
+      rw [coe_centralizerGL, CFSG.RankThree.PartOne.KCOrthogonal.coe_scalarGL]
       exact hc_y v
     have hYF : (Subgroup.inclusion (supportedBlock_le_centralizer h)) ⟨c, hcB⟩ =
         Y * F * Y⁻¹ * F⁻¹ := by
@@ -239,7 +240,7 @@ private theorem orthTRank_block {K : Type} [Field K] [Finite K] [CharP K 2]
     have hxscalar : centralizerGL (x : V ≃ₗ[K] V) h (ψ xÂ) =
         scalarGL (x : V ≃ₗ[K] V) h (Units.mk0 (AdjoinRoot.root h) hroot0) := by
       refine Units.ext (LinearMap.ext fun v => Subtype.ext ?_)
-      rw [coe_centralizerGL, coe_scalarGL]
+      rw [coe_centralizerGL, CFSG.RankThree.PartOne.KCOrthogonal.coe_scalarGL]
       exact (coe_root_smul_primaryComponent
         (x := (x : V ≃ₗ[K] V).toLinearMap) (a := h) v).symm
     have hroot1 : AdjoinRoot.root h = 1 := by

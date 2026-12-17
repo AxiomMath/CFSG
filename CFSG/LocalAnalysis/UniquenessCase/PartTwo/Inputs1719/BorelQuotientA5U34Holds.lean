@@ -48,8 +48,6 @@ public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.FFC5Final
 public import CFSG.Quasithin.Background.FFC6U
@@ -78,7 +76,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
@@ -102,6 +99,7 @@ public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import Certificates.Certificate2323
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -110,7 +108,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.Open CFSG.Blueprint CFSG.GroupTheory
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
-open CFSG.QuasithinUnique (IsSylowTwoOf isSylowTwoOf_top_of_sylow)
+open CFSG.QuasithinUnique (IsSylowTwoOf)
 open Subgroup (normalizerQuotient)
 
 private theorem borelData_L2Four {A : Type} [Group A] [Finite A]
@@ -130,7 +128,7 @@ private theorem borelData_L2Four {A : Type} [Group A] [Finite A]
   have hcardS : Nat.card (S : Subgroup A) = 4 := by
     rw [← Subgroup.card_map_of_injective (f := eA.toMonoidHom) eA.injective,
       ← Sylow.coe_mapSurjective (P := S) (f := eA.toMonoidHom) eA.surjective]
-    exact CFSG.GroupTheory.AlternatingFive.card_sylow_two_eq P
+    exact Quasithin.SteinbergCB.nat_card_sylow_two_alternating_five P
   have hcardN : Nat.card (Subgroup.normalizer ((S : Subgroup A) : Set A)) = 12 := by
     rw [← Subgroup.card_map_of_injective (f := eA.toMonoidHom) eA.injective,
       Subgroup.map_equiv_normalizer_eq (S : Subgroup A) eA,
@@ -211,13 +209,13 @@ private theorem borelData_prod
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨SA⟩ := Sylow.nonempty (p := 2) (G := A)
   obtain ⟨SB⟩ := Sylow.nonempty (p := 2) (G := B)
-  have hSA : IsSylowTwoOf (SA : Subgroup A) ⊤ := isSylowTwoOf_top_of_sylow SA
-  have hSB : IsSylowTwoOf (SB : Subgroup B) ⊤ := isSylowTwoOf_top_of_sylow SB
+  have hSA : IsSylowTwoOf (SA : Subgroup A) ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow SA
+  have hSB : IsSylowTwoOf (SB : Subgroup B) ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow SB
   let R : Subgroup (A × B) := (SA : Subgroup A).prod (SB : Subgroup B)
   have hR : IsSylowTwoOf R ⊤ := isSylowTwoOf_prod hSA hSB
   let eN : normalizerQuotient (S : Subgroup X) ≃* normalizerQuotient R :=
     (normalizerQuotient_equiv_of_isSylowTwoOf (Y := X) (Y' := A × B)
-      (S := (S : Subgroup X)) (S' := R) e (isSylowTwoOf_top_of_sylow S) hR).some
+      (S := (S : Subgroup X)) (S' := R) e (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S) hR).some
   let eP : normalizerQuotient R ≃*
       normalizerQuotient (SA : Subgroup A) × normalizerQuotient (SB : Subgroup B) :=
     (normalizerQuotient_prodMulEquiv (SA : Subgroup A) (SB : Subgroup B)).some
@@ -229,7 +227,7 @@ private theorem borelData_prod
   have hcommAB : IsMulCommutative (normalizerQuotient (SA : Subgroup A) ×
       normalizerQuotient (SB : Subgroup B)) := inferInstance
   have hcommX : IsMulCommutative (normalizerQuotient (S : Subgroup X)) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eQ.symm hcommAB
+    WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQ.symm hcommAB
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' 3 (hAcard SA)
   obtain ⟨b, hb⟩ := exists_prime_orderOf_dvd_card' 3 (hBcard SB)
   obtain ⟨E, hEea, hEcard⟩ := exists_isElemAbelian_nine_prod_of_orderOf_three ha hb

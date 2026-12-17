@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.G2SL2
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -245,8 +247,8 @@ theorem tail_not_factorTwo [Finite G] [Finite F] [CharP F 2]
   have hQpos : 0 < Nat.card Q := Nat.card_pos
   have hcardSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 2 ^ d :=
     Nat.eq_of_mul_eq_mul_right hQpos hmul
-  rw [CFSG.Quasithin.SL2Model.card_SL2] at hcardSL
-  obtain ⟨m, hm⟩ := CFSG.Quasithin.SL2Model.card_F_even (F := F)
+  rw [card_specialLinear_two] at hcardSL
+  obtain ⟨m, hm⟩ := card_F_even (F := F)
   have hdvd : Nat.card F ^ 2 - 1 ∣ 2 ^ d := Dvd.intro_left _ hcardSL
   have hodd : Odd (Nat.card F ^ 2 - 1) := by
     have hm2 : 2 ≤ m := by omega
@@ -277,7 +279,7 @@ theorem tail_odd [Finite F] [CharP F 2] (π : ↥X →* Matrix.GeneralLinearGrou
   rw [hrel]
   unfold detSub
   rw [Subgroup.index_ker]
-  obtain ⟨m, hm⟩ := CFSG.Quasithin.SL2Model.card_F_even (F := F)
+  obtain ⟨m, hm⟩ := card_F_even (F := F)
   have hunits := Nat.card_eq_card_units_add_one (α := F)
   have hdvd := Subgroup.card_subgroup_dvd_card
     ((Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin 2) F →* Fˣ).comp π).range
@@ -298,7 +300,7 @@ theorem tail_big (hF : 2 < Nat.card F) (hQX : Q ≤ X) (hQn : ∀ x ∈ X, ∀ q
       ((π x : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
         (M : Matrix (Fin 2) (Fin 2) F)) :
     ChainCounts F X true Q X 0 0 := by
-  obtain ⟨m, hm⟩ := CFSG.Quasithin.SL2Model.card_F_even (F := F)
+  obtain ⟨m, hm⟩ := card_F_even (F := F)
   have hF4 : 4 ≤ Nat.card F := by omega
   have hKX : tailK π ≤ X := tailK_le π
   have hKinv : Inv X (tailK π) := tail_inv π

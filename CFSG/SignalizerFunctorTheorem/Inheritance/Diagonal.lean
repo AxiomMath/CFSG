@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -95,14 +97,6 @@ theorem range_conjHom_ne {T : Subgroup H} {g g' : H}
     rw [← this]
     exact s.2
 
-theorem center_eq_bot {T : Type*} [Group T] [IsSimpleGroup T] (h : ∃ x y : T, x * y ≠ y * x) :
-    Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h' | h'
-  · exact h'
-  · obtain ⟨x, y, hxy⟩ := h
-    have hx : x ∈ Subgroup.center T := by rw [h']; trivial
-    exact absurd ((Subgroup.mem_center_iff.mp hx) y).symm hxy
-
 theorem disjoint_range_centralizer {T : Type*} [Group T] [IsSimpleGroup T]
     (h : ∃ x y : T, x * y ≠ y * x) {ψ : T →* H} (hψ : Function.Injective ψ) :
     Disjoint ψ.range (Subgroup.centralizer (ψ.range : Set H)) := by
@@ -114,7 +108,7 @@ theorem disjoint_range_centralizer {T : Type*} [Group T] [IsSimpleGroup T]
     apply hψ
     rw [map_mul, map_mul]
     exact (Subgroup.mem_centralizer_iff.mp hc (ψ s) ⟨s, rfl⟩)
-  rw [center_eq_bot h, Subgroup.mem_bot] at ht
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h, Subgroup.mem_bot] at ht
   rw [ht, map_one]
 
 theorem commute_of_ne_range {T : Type*} [Group T] [Finite T] [IsSimpleGroup T] {N : Subgroup H}

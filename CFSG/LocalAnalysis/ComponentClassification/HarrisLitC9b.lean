@@ -5,6 +5,9 @@ public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.OuterCentQS
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -23,24 +26,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)
 
-theorem fixedSubgroup_conj {S : Type*} [Group S] (s : S) :
-    fixedSubgroup (MulAut.conj s) = centralizer ({s} : Set S) := by
-  ext x
-  change MulAut.conj s x = x ↔ _
-  rw [MulAut.conj_apply, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
-theorem pPrimeCore_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : pPrimeCore 2 Y = ⊥) : pPrimeCore 2 X = ⊥ := by
-  have h1 := pPrimeCore_map_iso 2 e
-  rw [h] at h1
-  exact (map_eq_bot_iff_of_injective _ e.injective).mp h1
-
 
  in
 theorem pPrimeCore_eq_bot_of_held_inner {S : Type} [Group S] [Finite S]
@@ -51,7 +36,7 @@ theorem pPrimeCore_eq_bot_of_held_inner {S : Type} [Group S] [Finite S]
   have hC := (Sporadic.HeldB.ctbhi_held_inner_involution_centralizers_odd_core).2 (e' s)
     (by rw [MulEquiv.orderOf_eq]; exact hs)
   have hC' : pPrimeCore 2 ↥(fixedSubgroup (MulAut.conj s)) = ⊥ :=
-    pPrimeCore_eq_bot_of_mulEquiv ((MulEquiv.subgroupCongr (fixedSubgroup_conj s)).trans
+    BMCase.gmat_pPrimeCore_eq_bot_of_mulEquiv ((MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)).trans
       (centralizerEquiv e' s)) hC
   obtain ⟨hsub, -⟩ := (isTwoComponent_iff_isPComponent L).mpr hL
   have h2 := Walter.map_pPrimeCore_le_of_isSubnormal hsub
@@ -69,8 +54,8 @@ theorem false_of_held_outer {S : Type} [Group S] [Finite S]
   let e' : S ≃* Sporadic.HeldB.heP := eHe.trans Sporadic.HeldB.heEquivP
   obtain ⟨x, hx, hxP, hx2⟩ := Sporadic.HeldB.exists_heConjR_eq
     Sporadic.HeldB.ctbh_full_automorphism_permutation_model.1 (MulAut.congr e' α)
-    (by rw [Sporadic.HeldB.orderOf_congr, hα])
-    (by rwa [Sporadic.HeldB.congr_mem_range_conj_iff])
+    (by rw [gdf_orderOf_congr, hα])
+    (by rwa [congr_mem_range_conj_iff])
   obtain ⟨g, hg, hxg⟩ := Sporadic.HeldB.exists_conj_heAutU x.2 hxP hx2
   let f₁ : fixedSubgroup α ≃* (Sporadic.HeldB.heP ⊓
       centralizer {Sporadic.HeldB.heAutU} : Subgroup _) :=
@@ -113,7 +98,7 @@ theorem pPrimeCore_eq_bot_of_held {S : Type} [Group S] [Finite S] [IsSimpleGroup
     (hle : pPrimeCore 2 ↥L ≤ center ↥L) : pPrimeCore 2 ↥L = ⊥ := by
   by_cases hinn : α ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨s, rfl⟩ := hinn
-    have hZ : center S = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hnab
+    have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
       intro s t hst
       have h1 : s⁻¹ * t ∈ center S := by

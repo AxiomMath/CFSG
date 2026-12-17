@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1ElemThreeGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,7 +76,7 @@ theorem eExp_eProd
   toFun x := ω ^ (f ⬝ᵥ eExp x).val
   map_one' := by rw [eExp_one, dotProduct_zero, ZMod.val_zero, pow_zero]
   map_mul' x y := by
-    rw [eExp_mul, dotProduct_add, pow_val_add_of_pow_three ω_cube]
+    rw [eExp_mul, dotProduct_add, pow_val_add3 ω_cube]
 
 theorem charE_eProd
     (f b : Fin 6 → ZMod 3) :

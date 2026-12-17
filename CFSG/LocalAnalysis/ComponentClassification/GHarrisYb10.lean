@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisYb9
-public import Certificates.Certificate22607
+import Certificates.Kernel.Census.Small.C22607
+public import CFSG.LocalAnalysis.ComponentClassification.GHarrisKCertInputs
 
 public noncomputable section
 
@@ -127,7 +128,7 @@ theorem not_iso_Z3A5
     · rw [ha, hb, ← map_mul φ, ← map_mul φ, hφeq, D.imX_mul _ _ _ _ (by decide),
         D.imX_mul _ _ _ _ (by decide), D.imX_inv _ _ (by decide), D.imX_mul _ _ _ _ (by decide)]
       exact (D.imX_mem_Et_iff _ _).mpr (by decide)
-  have h36 := Certificates.certificate22607 a b hFP
+  have h36 := CertificateChecks.KernelCensus.check22607 a b hFP
   set V := T.map φ with hV
   have hxT : D.imX (SE.gen 6) h6 ∈ T :=
     D.mem_sylowXt hO hz ⟨_, mem_subgroupOf.mpr (D.toG_mem_S1 h6)⟩

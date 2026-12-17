@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXTor
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXComp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QCov
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
 
 public noncomputable section
 
@@ -62,11 +63,6 @@ theorem evenCent_of_mulEquiv {X : Type} [Group X] {z : X} (hz : orderOf z = 2)
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootChar_piSingle_eq_coord (l : Fin τ.rank → Kˣ) (j : Fin τ.rank) :
-    rootChar l (Pi.single j 1) = l j := by
-  have h := rootChar_nsmul_single l j 1
-  rwa [one_smul, pow_one] at h
-
 theorem rootChar_eq_one_of_commute_pinnedX_one
     {l : Fin τ.rank → Kˣ} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (h : rootDiagUnit τ l * pinnedX τ K β 1 = pinnedX τ K β 1 * rootDiagUnit τ l) :
@@ -82,7 +78,7 @@ theorem eq_one_of_rootDiagUnit_eq_one
   funext j
   have h1 := rootChar_eq_one_of_commute_pinnedX_one (K := K) (l := a) (isRoot_single τ j)
     (by rw [h, one_mul, mul_one])
-  rw [rootChar_piSingle_eq_coord] at h1
+  rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
   exact h1
 
 theorem rootDiagUnit_eq_of_single
@@ -156,10 +152,10 @@ theorem toral_rootFactors_centInv
       (∀ β ∈ rootCharKernel c, ∀ t : K, (x : ModGL τ K) * pinnedX τ K β t = pinnedX τ K β t * x) →
       ∀ j, j ≠ i → m j = 1 := by
     intro m x hx hxc j hj
-    have h1 := hxc _ ⟨isRoot_single τ j, by rw [rootChar_piSingle_eq_coord, hci j hj]⟩ 1
+    have h1 := hxc _ ⟨isRoot_single τ j, by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hci j hj]⟩ 1
     rw [hx] at h1
     have h2 := rootChar_eq_one_of_commute_pinnedX_one (isRoot_single τ j) h1
-    rwa [rootChar_piSingle_eq_coord] at h2
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h2
   apply Subtype.ext
   rw [hl, hl']
   refine rootDiagUnit_eq_of_single (hcoord l g hl hcg) (hcoord l' h hl' hch) ?_ ?_ ?_ ?_

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalClass
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusClass
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRoot
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,7 +104,7 @@ theorem minusFieldRow_global_class_of_le_of_three_le (hset : SeitzSetting G L) {
   have hf1 : 1 ≤ f := LinearPilot.one_le_of_card_eq_two_pow hKc
   have hG₀perf : ⁅G₀, G₀⁆ = G₀ := Subgroup.isPerfect_iff.mp hG₀q.1
   have hLmodel : LieModel L .POmegaMinus (r + 2) 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+    LieModel.of_mulEquiv e.symm
       (lieModel_coordinateMinus hf1 hKc (by omega) hirr)
   have hLq : CFSG.IsQuasisimple L :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_coordinateMinus (by omega) hirr)
@@ -149,7 +150,7 @@ theorem minusFieldRow_global_class_of_le_of_three_le (hset : SeitzSetting G L) {
       have hEq : G₀ = L :=
         le_antisymm (std_perfect_le hset.standardSetting hOut htC ht hG₀perf hG₀t) hLG
       exact false_of_lieModel_omegaPlus_omegaMinus hG₀L
-        (LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.subgroupCongr hEq.symm) hLmodel)
+        (LieModel.of_mulEquiv (MulEquiv.subgroupCongr hEq.symm) hLmodel)
     · have hg2' : orderOf (⟨g, hg⟩ : G₀) = 2 :=
         orderOf_eq_prime (Subtype.ext (by rw [Subgroup.coe_pow, _root_.sq]; exact hg2))
           (fun h => hg1 (congrArg Subtype.val h))
@@ -182,15 +183,15 @@ theorem minusFieldRow_global_class_of_le_of_three_le (hset : SeitzSetting G L) {
   have hcomp0 := isComponent_perfectCore_subgroupOf hLq eP
   have hcomp0m : LieModel ((perfectCore (fixedSubgroup τ₀)).subgroupOf (fixedSubgroup τ₀))
       .POmegaMinus (r + 2) 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((Subgroup.subgroupOfEquivOfLe (CFSG.Quasithin.perfectCore_le _)).trans eP).symm hLmodel
   have hfix' : fixedSubgroup β = (fixedSubgroup τ₀).map ψ.toMonoidHom :=
-    CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr ψ τ₀
+    ComponentClassification.CatFC.fixedSubgroup_congr_eq ψ τ₀
   let Φ : fixedSubgroup τ₀ ≃* fixedSubgroup β :=
     ((fixedSubgroup τ₀).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
       (MulEquiv.subgroupCongr hfix'.symm)
-  have hD := CFSG.ComponentClassification.CatLeaf.isComponent_map_mulEquiv Φ hcomp0
-  have hDm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD := Quasithin.E6.Spor.isComponent_map_mulEquiv' Φ hcomp0
+  have hDm := LieModel.of_mulEquiv
     (((perfectCore (fixedSubgroup τ₀)).subgroupOf (fixedSubgroup τ₀)).equivMapOfInjective
       Φ.toMonoidHom Φ.injective) hcomp0m
   have hb' : σ (ι b) = ι b := (hfix _).2 ⟨b, rfl⟩
@@ -204,7 +205,7 @@ theorem minusFieldRow_global_class_of_le_of_three_le (hset : SeitzSetting G L) {
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_congr_eq_fieldAutT_minus hσ (by omega : 5 ≤ r + 2) hb' hc'
     hirr' hβ hD hDm
   refine ⟨ψ.trans Θ, ?_⟩
-  rw [mulAut_congr_trans]
+  rw [congr_trans_apply]
   exact hΘ
 
 theorem minusFieldRow_global_class_of_three_le (hset : SeitzSetting G L) {r f : ℕ} {K : Type}

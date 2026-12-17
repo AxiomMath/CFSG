@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Defs
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelativePairInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,13 +79,13 @@ theorem prime_dvd_card_invariantTwoJoinIn_normalizer_inf
       (normalizer ((first ⊓ second : Subgroup G) : Set G))) := by
   let intersection := first ⊓ second
   let localGroup := normalizer (intersection : Set G)
-  have hlocalActor : actingGroup ≤ localGroup := common_normalizer_le_normalizer_inf
+  have hlocalActor : actingGroup ≤ localGroup := SignalizerFunctor.Helpers.normalizer_inf_of_le
     actingGroup first second hfirst.2.1 hsecond.2.1
   have hproper : intersection < first := by
     refine lt_of_le_of_ne inf_le_left ?_
     intro hequal
     exact hfirstEscape (hequal.symm.le.trans (inf_le_right.trans hsecondLe))
-  have hgrows := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two
+  have hgrows := pgroup_normalizer_strict_growth 2 Nat.prime_two
     first intersection hfirst.1 hproper
   have hfirstNormalizingEscape : ¬ first ⊓ localGroup ≤ overgroup := by
     intro hbound
@@ -123,7 +125,7 @@ theorem prime_dvd_card_invariantTwoJoinIn_normalizer_inf
     fun hbound => hsecondLocalEscape (hsecondLocalLe.trans hbound)
   let commonInside := secondLocal ⊓ overgroup
   have hcommonInvariant : actingGroup ≤ normalizer (commonInside : Set G) :=
-    common_normalizer_le_normalizer_inf actingGroup secondLocal overgroup
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup secondLocal overgroup
       hsecondLocal.2.2.1 (hacting.trans le_normalizer)
   obtain ⟨largerSecond, hcommonLe, hlargerSecondWithin⟩ :=
     exists_invariantTwoMaximalWithin_containing actingGroup overgroup commonInside inf_le_right
@@ -147,7 +149,7 @@ theorem prime_dvd_card_invariantTwoJoinIn_normalizer_inf
     have hsecondContained : second ≤ first := hequal.symm.le.trans inf_le_left
     have hequalGroups := hsecond.2.2 first hfirst.1 hfirst.2.1 hsecondContained
     exact hfirstEscape (hequalGroups.le.trans hsecondLe)
-  have hsecondGrows := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two
+  have hsecondGrows := pgroup_normalizer_strict_growth 2 Nat.prime_two
     second intersection hsecond.1 hsecondProper
   exact hsecondGrows.not_ge hsecondLocalNormalizerLe
 

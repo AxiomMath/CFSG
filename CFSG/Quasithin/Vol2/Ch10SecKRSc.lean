@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKRSb
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H18
 public import CFSG.Quasithin.Background.F918T0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -51,7 +53,7 @@ theorem mem_Q1_iff_mulVec {g : SL5} :
           · exact absurd (Fin.ext h0) ha
           · exact h0
         simp [Matrix.mulVec, dotProduct, Pi.single_apply, ha, h a ha1]
-    have hne := mulVec_ne_zero g (x := Pi.single (0 : Fin 5) (1 : ZMod 2)) (by simp)
+    have hne := B412.mulVec_ne_zero g (v := Pi.single (0 : Fin 5) (1 : ZMod 2)) (by simp)
     rcases zmod2_cases ((g : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 0) with h0 | h0
     · rw [hcol, h0, zero_smul] at hne
       exact absurd rfl hne

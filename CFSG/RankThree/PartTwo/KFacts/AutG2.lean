@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsSep
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.G2FieldFourEvenSimplePairs
+import CFSG.Shared.LieType.Chevalley.OddF4G2AutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,17 +42,6 @@ theorem forall_eq_iff_eq_conj_mul_g2FieldHom (α : MulAut (adjointGroup Tag.G2 K
   · rintro rfl h
     rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, coe_g2FieldHom,
       Subgroup.coe_inv]
-
-theorem even_G2_exists_exactNormalAut_zero_eq [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
-    {β : MulAut (adjointGroup Tag.G2 K)} (hβ : β ∈ unipotentPairAut Tag.G2 K) :
-    ∃ a σ, β = exactNormalAut Tag.G2 K a σ 0 := by
-  have hβ' : β ∈ rootPairAut Tag.G2 K := mem_rootPairAut.2 fun i =>
-    ⟨(even_G2_opposite_Sylow_stabilizer_fixes_simple_pairs K hK hβ i).1,
-      (even_G2_opposite_Sylow_stabilizer_fixes_simple_pairs K hK hβ i).2⟩
-  obtain ⟨p, hp, -⟩ := (ordinary_Chevalley_root_pair_common_field_parameter Tag.G2 K).1 β hβ'
-  refine ⟨p.1, p.2, mulAut_ext_adjX_adjY (fun i c => ?_) fun i c => ?_⟩
-  · rw [(hp i).1, exactNormalAut_zero_adjX]
-  · rw [(hp i).2.1, exactNormalAut_zero_adjY]
 
 theorem g2_automorphism_normal_form [Finite K] (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) :
     (∀ α : MulAut (adjointGroup Tag.G2 K), ∃ (g : adjointGroup Tag.G2 K) (σ : K ≃+* K),
@@ -115,7 +106,7 @@ theorem stdPinnedG2_stable : (stdPinnedG2 K).Stable := by
     rw [← map_mul, ← map_mul, ringAut_mul_comm K σ τ]
   refine ⟨⟨fun d hd α => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨y, rfl⟩ := hd
-    exact ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩
+    exact ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩
   · rintro α _ ⟨τ, rfl⟩ h1
     obtain ⟨g, σ, rfl⟩ := hdec α
     refine ⟨g2FieldHom K τ, ⟨τ, rfl⟩, h1, MulAut.conj g, ⟨g, rfl⟩, ?_⟩
@@ -132,7 +123,7 @@ theorem stdPinnedG2_separated : (stdPinnedG2 K).Separated := by
   obtain ⟨-, hfaith⟩ := g2_automorphism_normal_form hK3 hK4
   refine PinnedAut.Separated.of_graph_eq_empty _ rfl ?_ ?_
   · rintro φ - _ ⟨g, rfl⟩
-    exact ⟨φ g, (mul_mulAutConj_mul_inv φ g).symm⟩
+    exact ⟨φ g, (Fischer.mul_conj_mul_inv φ g).symm⟩
   · rintro _ ⟨σ, rfl⟩ hmem
     rw [hfaith σ hmem, map_one]
 

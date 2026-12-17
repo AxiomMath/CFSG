@@ -7,26 +7,14 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XKDBender
 import CFSG.Adapters.LieModelSimple
 import CFSG.GroupTheory.PCoreSurjective
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 Subgroup
-
-private theorem n924x_four_pow_mod_three (k : ℕ) : 4 ^ k % 3 = 1 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod, ih]
-
-private theorem n924x_odd_of_two_pow_mod_three {f : ℕ} (h : 2 ^ f % 3 = 2) : Odd f := by
-  by_contra hodd
-  have hf2 : 2 ∣ f := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  obtain ⟨k, rfl⟩ := hf2
-  have h2k : 2 ^ (2 * k) = 4 ^ k := by rw [pow_mul]; norm_num
-  rw [h2k, n924x_four_pow_mod_three k] at h
-  norm_num at h
 
 theorem kFact913L2Even_holds : KFact913L2Even := by
   intro Q _ _ Lb Sb Xb n hLb hShape hSb hXL hXp hSX hn hL2
@@ -76,7 +64,7 @@ theorem kFact913L2Even_holds : KFact913L2Even := by
   · by_cases hp2 : p = 2
     · subst hp2
       exact absurd hL2' (noL2Section_of_psl3_two_odd
-        (n924x_odd_of_two_pow_mod_three hmod) hp X n hn)
+        (odd_of_two_pow_mod_three hmod) hp X n hn)
     · exact absurd hL2' (noL2Section_psl3_odd hp2 hp X n hn)
   · by_cases hp2 : p = 2
     · subst hp2

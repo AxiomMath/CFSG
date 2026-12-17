@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotThm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,14 +24,6 @@ variable {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
 
 abbrev famMap (Ω : Set (Subgroup G)) : Set (Subgroup G') :=
   (fun L : Subgroup G => L.map e.toMonoidHom) '' Ω
-
-theorem map_symm_map_equiv (U : Subgroup G) :
-    (U.map e.toMonoidHom).map e.symm.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
 
 theorem famMap_symm_famMap (Ω : Set (Subgroup G)) : famMap e.symm (famMap e Ω) = Ω := by
   ext L
@@ -138,26 +132,6 @@ end Transport
 section RowsEquiv
 
 variable {X X' : Type} [Group X] [Group X']
-
-theorem isL3E8_of_mulEquiv (e : X ≃* X') (h : IsL3E8 X) : IsL3E8 X' := by
-  obtain ⟨E, hEn, hEab, hcard, ⟨q⟩⟩ := h
-  have : (E.map e.toMonoidHom).Normal := hEn.map _ e.surjective
-  have hEab' : IsElemAbelian 2 (E.map e.toMonoidHom) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-    · rcases a with ⟨_, x₁, hx₁, rfl⟩
-      rcases b with ⟨_, x₂, hx₂, rfl⟩
-      apply Subtype.ext
-      show e.toMonoidHom x₁ * e.toMonoidHom x₂ = e.toMonoidHom x₂ * e.toMonoidHom x₁
-      rw [← map_mul, ← map_mul]
-      congr 1
-      have := hEab.1.1.comm ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩
-      simpa using congrArg Subtype.val this
-    · obtain ⟨x, hx, rfl⟩ := hy
-      rw [← map_pow, hEab.2 x hx, map_one]
-  refine ⟨E.map e.toMonoidHom, inferInstance, hEab', ?_, ⟨?_⟩⟩
-  · rw [Subgroup.card_map_of_injective e.injective]
-    exact hcard
-  · exact (QuotientGroup.congr E (E.map e.toMonoidHom) e rfl).symm.trans q
 
 variable {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] [Finite Y₁] [Finite Y₂]
 
@@ -422,7 +396,7 @@ theorem le_omegaGen_aStar_iff (hΦ : TypeRHyp Φ) (hN : Odd (Nat.card N)) {K : S
     have hQV : Q ∈ vStar (quotFamily Φ N) (K.map (QuotientGroup.mk' N)) := heq ▸ hQ
     have hc := hcomm Mb hMbΦ hMbV Q hQV
     have hQN : Q ≤ Subgroup.normalizer (Mb : Set (Y ⧸ N)) := by
-      refine le_normalizer_of_commutator_le ?_
+      refine late_le_normalizer_of_comm_le ?_
       rw [Subgroup.commutator_comm]
       exact hc.trans (inf_le_left.trans (oddCoreOf_le_self Mb))
     intro g hg

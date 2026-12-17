@@ -27,23 +27,13 @@ private noncomputable def s16k_phi :
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => add_smul _ _ _
 
-private theorem s16k_phi_inj_on_core :
-    ∀ x : Fin 5 → ZMod 2, (∑ i, x i = 0) →
-      (∑ i, x i • SmallOmegaFour.sing i = 0) → x = 0 :=
-  singSum_ker
-
-private theorem s16k_phi_surj_aux :
-    ∀ v : SmallOmegaFour.ι4 → ZMod 2, ∃ x : Fin 5 → ZMod 2,
-      (∑ i, x i = 0) ∧ (∑ i, x i • SmallOmegaFour.sing i = v) :=
-  singSum_surj
-
 private noncomputable def s16k_phi0 :
     ↥(G6.coreMod 5) →* ↥(⊤ : Subgroup (Multiplicative (SmallOmegaFour.ι4 → ZMod 2))) :=
   (s16k_phi.comp (G6.coreMod 5).subtype).codRestrict ⊤ fun _ => Subgroup.mem_top _
 
 private theorem s16k_phi0_surjective : Function.Surjective s16k_phi0 := by
   intro y
-  obtain ⟨x, hx, hv⟩ := s16k_phi_surj_aux (Multiplicative.toAdd y.1)
+  obtain ⟨x, hx, hv⟩ := phi_surj_aux (Multiplicative.toAdd y.1)
   refine ⟨⟨Multiplicative.ofAdd x, G6.mem_coreMod.mpr hx⟩, ?_⟩
   apply Subtype.ext
   apply Multiplicative.toAdd.injective
@@ -57,41 +47,12 @@ private theorem s16k_phi_eq_one_iff (x : ↥(G6.coreMod 5)) :
     have h0 : ∑ i, Multiplicative.toAdd (x : G6.PermMod 5) i • SmallOmegaFour.sing i = 0 := by
       have h := congrArg Multiplicative.toAdd hx
       simpa [s16k_phi] using h
-    have hz := s16k_phi_inj_on_core (Multiplicative.toAdd (x : G6.PermMod 5))
+    have hz := phi_inj_on_core (Multiplicative.toAdd (x : G6.PermMod 5))
       (G6.mem_coreMod.mp x.2) h0
     apply Multiplicative.toAdd.injective
     simpa using hz
   · intro hx
     rw [hx, map_one]
-
-private theorem s16k_allOnes_five_not_mem_coreMod : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  rw [G6.mem_coreMod]
-  decide +kernel
-
-private theorem s16k_altDn_five_ker : (FFModel.altDn 5).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  rcases B5FinPerm.mem_zpowers_allOnes_iff.mp hz1 with h | h
-  · exact h
-  · exact absurd (h ▸ hz2) s16k_allOnes_five_not_mem_coreMod
-
-private theorem s16k_thetaFour_symm_mulVec_sing (σ : ↥(alternatingGroup (Fin 5))) (i : Fin 5) :
-    ((thetaFour.symm σ : ↥(StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1))) :
-      GL SmallOmegaFour.ι4 (ZMod 2)).1 *ᵥ SmallOmegaFour.sing i =
-        SmallOmegaFour.sing ((σ : Equiv.Perm (Fin 5)) i) := by
-  have h := omegaPerm4_spec (thetaFour.symm σ) i
-  have hσ : omegaPerm4 (thetaFour.symm σ) = (σ : Equiv.Perm (Fin 5)) := by
-    have h2 := thetaFour_apply (thetaFour.symm σ)
-    rw [MulEquiv.apply_symm_apply] at h2
-    exact h2.symm
-  rwa [hσ] at h
-
-private theorem s16k_permAct_apply_symm {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : G6.PermMod n)
-    (i : Fin n) :
-    Multiplicative.toAdd (G6.permAct n σ x) i = Multiplicative.toAdd x (σ.symm i) :=
-  G6.permAct_apply n σ x i
 
 private theorem s16k_natAct_theta_phi (σ : ↥(alternatingGroup (Fin 5))) (x : G6.PermMod 5) :
     natAct (StatedOmega (StatedQuadMinus 2 (ZMod 2) 1 1)) (thetaFour.symm σ) (s16k_phi x) =
@@ -110,7 +71,7 @@ private theorem s16k_natAct_theta_phi (σ : ↥(alternatingGroup (Fin 5))) (x : 
         ((σ : Equiv.Perm (Fin 5)).symm i) := by
     apply Finset.sum_congr rfl
     intro i _
-    simp only [s16k_permAct_apply_symm, Equiv.apply_symm_apply]
+    simp only [permAct_apply_symm, Equiv.apply_symm_apply]
   rw [hR]
   exact (Equiv.sum_comp (σ : Equiv.Perm (Fin 5)).symm
     (fun j => Multiplicative.toAdd x j • SmallOmegaFour.sing ((σ : Equiv.Perm (Fin 5)) j))).symm
@@ -126,7 +87,7 @@ theorem s16k_alternatingNatural_five_of_natOmegaMinus_zmod {W : Type} [CommGroup
   · intro σ m _
     exact (s16k_natAct_theta_phi σ m.1).symm
   · intro m
-    rw [s16k_altDn_five_ker]
+    rw [H13.altDn5_ker_828]
     exact s16k_phi_eq_one_iff m
 
 theorem s16k_alternatingNatural_five_of_natOmegaMinus_four {W : Type} [CommGroup W]

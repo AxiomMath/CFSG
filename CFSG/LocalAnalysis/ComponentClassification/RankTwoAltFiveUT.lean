@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveScalar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -119,7 +120,7 @@ theorem le_or_le_of_elemAbelian {V' : Subgroup G}
   by_cases hEV' : E ≤ V'
   · exact Or.inr hEV'
   left
-  obtain ⟨e, he, heV'⟩ := IsConcreteLE.not_le_iff_exists.mp hEV'
+  obtain ⟨e, he, heV'⟩ := not_le_iff_exists_mem_notMem.mp hEV'
   have he2 : e * e = 1 := by rw [← sq]; exact hE.2 e he
   have heV : e ∈ R ⊔ T := by
     by_contra hnot
@@ -218,7 +219,7 @@ theorem exists_Vprime_of_comm (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
   have hsup : (R ⊔ T) ⊔ V' = P := by
     refine le_antisymm (sup_le hVP hV'P) fun x hx => ?_
     by_cases hxV : x ∈ R ⊔ T
-    · exact mem_sup_left hxV
+    · exact Subgroup.mem_sup_left hxV
     obtain ⟨v, hv, hxv⟩ := h.P_exists_invol hP hPC hx hxV
     have hxvV : x * v ∉ R ⊔ T := fun he => hxV (by
       have := mul_mem he (inv_mem hv)
@@ -226,10 +227,10 @@ theorem exists_Vprime_of_comm (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
     have hxvV' : x * v ∈ V' := ⟨mul_mem hx (hVP hv), hxv, fun he => absurd he hxvV⟩
     have : x = (x * v) * v⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_right hxvV') (mem_sup_left (inv_mem hv))
+    exact mul_mem (Subgroup.mem_sup_right hxvV') (Subgroup.mem_sup_left (inv_mem hv))
   have hcard : Nat.card V' = 16 := by
     have hV'N : V' ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := fun x hx => (hP.le (hV'P hx)).1
-    have h1 := card_sup_mul_card_inf_of_le hV'N
+    have h1 := nfCard_sup_mul_card_inf hV'N
     rw [sup_comm, hsup, inf_comm, hinf, hP64, h.card_V₀, h.loc.card] at h1
     omega
   exact ⟨V', hV'P, hV'e, hcard, hinf, hsup, fun x hx hx2 hxV => ⟨hx, hx2, fun he => absurd he hxV⟩,

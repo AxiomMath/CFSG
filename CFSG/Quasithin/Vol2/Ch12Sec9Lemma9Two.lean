@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -115,7 +116,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
   have hUkab : ∀ x ∈ CFSG.conjugate (u128 V V₁) k, ∀ y ∈ CFSG.conjugate (u128 V V₁) k,
       x * y = y * x := by
     intro x hx y hy
-    have h1 := hUab _ (SteinbergBS.mem_conjugate_iff.1 hx) _ (SteinbergBS.mem_conjugate_iff.1 hy)
+    have h1 := hUab _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
     calc x * y = k⁻¹ * ((k * x * k⁻¹) * (k * y * k⁻¹)) * k := by group
       _ = k⁻¹ * ((k * y * k⁻¹) * (k * x * k⁻¹)) * k := by rw [h1]
       _ = y * x := by group
@@ -127,7 +128,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     have hxA : k⁻¹ * x * k ∈ CFSG.conjugate V₁ k := by
-      rw [SteinbergBS.mem_conjugate_iff, show k * (k⁻¹ * x * k) * k⁻¹ = x by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show k * (k⁻¹ * x * k) * k⁻¹ = x by group]
       exact hx
     rw [hV₁k] at hxA
     have h1 := Subgroup.mem_centralizer_iff.1 hxA.2 v hv
@@ -136,7 +137,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
       _ = k * v * k⁻¹ * x := by group
   have hAUk : A ≤ CFSG.conjugate (u128 V V₁) k := by
     rw [← hVk] at hAVg
-    exact hAVg.trans (LinearS3.conjugate_mono (le_conjClosure V _) k)
+    exact hAVg.trans (LocalAnalysis.GorensteinLyons.conjugate_mono_wc (le_conjClosure V _) k)
   set C := ⁅V, A⁆ with hCdef
   have hCV : C ≤ V := by
     rw [hCdef, Subgroup.commutator_le]
@@ -161,7 +162,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
       rw [Subgroup.mem_centralizer_iff]
       intro c hc
       rw [← hVk] at hx
-      exact hUkab c (hCU hc) x (LinearS3.conjugate_mono (le_conjClosure V _) k hx)
+      exact hUkab c (hCU hc) x (LocalAnalysis.GorensteinLyons.conjugate_mono_wc (le_conjClosure V _) k hx)
     have hAeq : A = CFSG.conjugate V g := inf_eq_left.2 hVg
     rw [hAeq, Subgroup.relIndex_self] at hidx
     norm_num at hidx
@@ -184,7 +185,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
     have h2 : a * c * a⁻¹ ≠ 1 := fun h => hc1 (by
       have := congrArg (fun x => a⁻¹ * x * a) h
       simpa [mul_assoc] using this)
-    have e := SteinbergBS.eq_of_card_le_two hC2.le h1 hc h2 hc1
+    have e := eq_of_mem_of_card_le_two hC2.le h1 hc h2 hc1
     calc a * c = (a * c * a⁻¹) * a := by group
       _ = c * a := by rw [e]
   obtain ⟨v₀, hv₀V, hv₀C⟩ : ∃ v ∈ V, v ∉ Subgroup.centralizer (A : Set G) := by
@@ -234,7 +235,7 @@ theorem inf_centralizer_eq_bot_of_hyperplane (h1222 : Stmt12_2_2) (h37 : A37ForS
     exact hv₀C hv₀B.2
   have hcardA' : Nat.card A = 2 ^ (n - 1) := by
     have h1 := Subgroup.card_mul_index (A.subgroupOf (CFSG.conjugate V g))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAVg).toEquiv, LinearS3.card_conjugate,
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAVg).toEquiv, LocalAnalysis.GorensteinLyons.card_conjugate_wc,
       hcard] at h1
     have h2 : (A.subgroupOf (CFSG.conjugate V g)).index = 2 := hidx
     rw [h2] at h1

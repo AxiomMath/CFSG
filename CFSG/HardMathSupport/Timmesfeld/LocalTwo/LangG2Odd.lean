@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangRankOneFrame
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenConsumer
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossOrthBase
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_langFrame_G2_odd (X : Type) [Field X] [Finite X] (hX : Odd (Nat.c
     obtain ⟨m, hm⟩ := hX
     omega
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := X)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := X)
   obtain ⟨g, z, hg, -, hzdef, ⟨hz, hw⟩, hΓ, -, -, ⟨S₀, hS₀⟩, ⟨E, hEmem, hEle, hEcard, -, -⟩,
       hρ, -, hcent⟩ :=
     odd_G2_qplus_toral_Sylow_and_fixed_root_centralizers X hX hp (by omega) hpq K₂ hdeg σ hσ
@@ -49,7 +50,7 @@ theorem innerPlaneBalance_adjointG2_qplus_odd (X : Type) [Field X] [Finite X]
     (hX : Odd (Nat.card X)) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card X + 1) :
     InnerPlaneBalance p (adjointGroup Tag.G2 X) := by
   obtain ⟨K₂, hF₂, hfin₂, Γ, E, hF, ⟨ε⟩⟩ := exists_langFrame_G2_odd X hX hp hp5 hpq
-  have hinj := conj_injective_of_mulEquiv ε
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε
     (mulAut_conj_injective_adjointGroup (τ := Tag.G2) (K := X))
   exact InnerPlaneBalance.of_mulEquiv ε (innerPlaneBalance_of_langFrame hp hF hinj)
 

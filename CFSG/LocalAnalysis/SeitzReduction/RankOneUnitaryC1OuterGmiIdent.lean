@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,7 +45,7 @@ theorem case_two
     h.exists_mul_of_mem_Q_layer h₁ h₂ hne hZ₁ hE (h.F_le_Q hx) (h.F_le_layer hx)
   have hFT : F ≤ T₁ ⊔ T₂ := fun x hx => by
     obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hFdec x hx
-    exact mul_mem (mem_sup_left hx₁) (mem_sup_right hx₂)
+    exact mul_mem (Subgroup.mem_sup_left hx₁) (Subgroup.mem_sup_right hx₂)
   have hτ₁ := hall _ (CFSG.LocalCores.isComponent_map_mulEquiv τ h₁)
   have hτ₂ := hall _ (CFSG.LocalCores.isComponent_map_mulEquiv τ h₂)
   have hinj : ∀ {A B : Subgroup X}, A.map τ.toMonoidHom = B.map τ.toMonoidHom → A = B :=
@@ -105,7 +108,7 @@ theorem case_two
   have hK₂n := h.component_normal h₂
   set E₁ := K₁ ⊓ (Dv ⊔ K₂) with hE₁
   have hDdec : ∀ y ∈ Dv ⊔ K₂, ∃ d ∈ Dv, ∃ k ∈ K₂, d * k = y := fun y hy =>
-    ncyc_exists_mul_of_mem_sup (fun z _ => gmi_top_le_normalizer hK₂n (mem_top z)) hy
+    gmh_exists_mul_of_mem_sup (fun z _ => gmi_top_le_normalizer hK₂n (mem_top z)) hy
   have hconj : ∀ g ∈ E₁, ∀ x ∈ F ⊓ K₁, g * x * g⁻¹ ∈ F ⊓ K₁ := by
     intro g hg x hx
     obtain ⟨d, hd, k, hk, hdk⟩ := hDdec g (mem_inf.mp hg).2
@@ -125,10 +128,10 @@ theorem case_two
     have hE₁K₂ : E₁ ⊓ K₂ = ⊥ := by
       rw [eq_bot_iff, ← hK₁₂]
       exact inf_le_inf_right _ inf_le_left
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := K₂) (B := E₁) (fun x _ => gmi_top_le_normalizer hK₂n (mem_top x))
     rw [inf_comm, hE₁K₂, Subgroup.card_bot, mul_one] at h1
-    have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := K₂) (B := Dv) (fun x _ => gmi_top_le_normalizer hK₂n (mem_top x))
     have hle : K₂ ⊔ E₁ ≤ K₂ ⊔ Dv := sup_le le_sup_left
       (inf_le_right.trans (by rw [sup_comm]))
@@ -148,7 +151,7 @@ theorem case_two
     have hd₁E : d₁ ∈ E₁ := by
       refine mem_inf.mpr ⟨hd₁, ?_⟩
       rw [show d₁ = d₁ * d₂ * d₂⁻¹ by group]
-      exact mul_mem (mem_sup_left hd) (mem_sup_right (inv_mem hd₂))
+      exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (inv_mem hd₂))
     have hτd := h.D_τ _ hd
     rw [map_mul] at hτd
     have hc : τ d₂ * τ d₁ = τ d₁ * τ d₂ :=

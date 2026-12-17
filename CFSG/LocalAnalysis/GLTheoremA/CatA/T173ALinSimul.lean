@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ALinDefs
 import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open scoped MatrixGroups IsMulCommutative
-
-private theorem hasEnoughRootsOfUnity_of_dvd_card_sub_one {F : Type} [Field F] [Finite F]
-    {n : ℕ} [NeZero n] (hn : n ∣ Nat.card F - 1) : HasEnoughRootsOfUnity F n := by
-  set N := Nat.card F - 1 with hN
-  have hNu : Nat.card Fˣ = N := Nat.card_units F
-  have hNpos : 0 < N := by
-    have h1 : 1 < Nat.card F := Finite.one_lt_card
-    omega
-  have : NeZero N := ⟨by omega⟩
-  have htop : rootsOfUnity N F = ⊤ := by
-    ext x
-    simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
-    rw [← hNu]
-    exact pow_card_eq_one'
-  have hNcard : N ≤ Nat.card (rootsOfUnity N F) := by
-    rw [htop, Subgroup.card_top, hNu]
-  have : HasEnoughRootsOfUnity F N := HasEnoughRootsOfUnity.of_card_le hNcard
-  exact HasEnoughRootsOfUnity.of_dvd F hn
 
 theorem lin_simul_diag {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinArith p n d F)
     {A₀ : Subgroup (GL (Fin d) F)} (hA : IsElemAbelian p A₀) :

@@ -249,7 +249,7 @@ theorem kFact1410a_holds :
     (QuotientGroup.quotientMulEquivOfEq (G := ↥L) hZ).trans
       (QuotientGroup.quotientBot (G := ↥L))
   have hclL : CFSG.AGLEmbedding.IsClassicalTwoOrG2 ↥L :=
-    CFSG.HardMathSupport.Cooperstein.Proving.isClassicalTwoOrG2_of_mulEquiv e0 hcl
+    AGLEmbedding.isClassicalTwoOrG2_of_iso e0 hcl
   rcases hclL with ⟨d, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨d, hd, ⟨e⟩⟩
   · rcases CFSG.AGLEmbedding.ParabAutIrr.classical_model_or_g2 d hd e with
       ⟨t, n, f, ht, hm⟩ | ⟨q, hv, hq2, hdq⟩

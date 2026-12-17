@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartTwo.Sec11.Item116Holes
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -354,12 +356,6 @@ theorem coordMat_22_eq_one {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
   simp only [Pi.add_apply, Pi.neg_apply, Pi.single_eq_same] at key
   exact (neg_add_eq_zero.mp key).symm
 
-theorem mem_normalizer_zpowers_of_central {l x : G} (h : l * x = x * l) :
-    l ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
-  Sec10.mem_normalizer_zpowers_of_conj_mem (by
-    rw [h, mul_assoc, mul_inv_cancel, mul_one]
-    exact Subgroup.mem_zpowers x)
-
 theorem coordMat_of_central {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
     (hv : ∀ v : Fin 3 → ZMod 3, (f (Multiplicative.ofAdd v) : G) =
       c ^ (v 0).val * d ^ (v 1).val * a ^ (v 2).val)
@@ -688,19 +684,6 @@ section Core
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c d a : G}
 
 omit [Finite G] in
-theorem a_mem_norm_of_mem {x : G} (hx : x ∈ A) :
-    x ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact A.mul_mem (A.mul_mem hx hy) (A.inv_mem hx)
-  · intro hy
-    have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-    rw [← e]
-    exact A.mul_mem (A.mul_mem (A.inv_mem hx) hy) hx
-
-omit [Finite G] in
 theorem a_mem_norm {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
     (hv : ∀ v : Fin 3 → ZMod 3, (f (Multiplicative.ofAdd v) : G) =
       c ^ (v 0).val * d ^ (v 1).val * a ^ (v 2).val) :
@@ -757,7 +740,7 @@ theorem exists_case34_chi2 {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
     · exfalso
       have hcg : (g : G) * c * (g : G)⁻¹ ∈ Subgroup.zpowers c :=
         (mem_zpowers_c_conj hv g).mpr ⟨e1, hgs.1⟩
-      have h22 := coordMat_22_eq_one hv hcj g (Sec10.mem_normalizer_zpowers_of_conj_mem hcg)
+      have h22 := coordMat_22_eq_one hv hcj g (mem_normalizer_zpowers hcg)
       rw [hg2] at h22
       exact absurd h22 (by decide)
     · have hW := shape_of_le hv hle (⟨w0, hw0⟩ : Subgroup.normalizer (A : Set G))
@@ -891,7 +874,7 @@ theorem forall_k {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
     exact mul_20_eq_zero _ _ hN.1 hN.2 hM.1
   refine ⟨(k : ℕ), ?_⟩
   rw [← hg]
-  apply Sec10.mem_normalizer_zpowers_of_conj_mem
+  apply mem_normalizer_zpowers
   exact (mem_zpowers_c_conj hv ((r ^ (k : ℕ))⁻¹ * (⟨w', hw'⟩ : Subgroup.normalizer (A : Set G)))).mpr
     ⟨hN10, hN20⟩
 

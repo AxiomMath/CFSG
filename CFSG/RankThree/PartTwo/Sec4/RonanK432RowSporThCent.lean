@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSporThTools
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThShapeSMain
-public import Certificates.Certificate17307
+import Certificates.Kernel.ThCentU.Glue
+import Certificates.Kernel.ThLocal.Glue
 
 public section
 
@@ -60,7 +61,7 @@ open CFSG.Open CFSG.Sporadic.Th CFSG.Blueprint CFSG.Sporadic.Th.Native CFSG.Sect
 
 theorem th_card_centralizer_U :
     Nat.card (Subgroup.centralizer ({thU} : Set ↥CFSG.Sporadic.Th.J)) = 174960 :=
-  Certificates.certificate17307.1
+  CertificateChecks.KernelThCentU.th_centU17307.1
 
 theorem th_three_dvd_index_U :
     3 ∣ (Subgroup.centralizer ({thU} : Set ↥CFSG.Sporadic.Th.J)).index := by
@@ -83,7 +84,7 @@ theorem th_witness_Z :
     ∃ g : ↥J, (g * thZ * g⁻¹) * thZ = thZ * (g * thZ * g⁻¹) ∧
       g * thZ * g⁻¹ ∉ Subgroup.zpowers thZ := by
   have : Finite ↥J := finite_J
-  obtain ⟨Q, -, hzQ, hz3, -, -, hQ⟩ := Certificates.certificate13650
+  obtain ⟨Q, -, hzQ, hz3, -, -, hQ⟩ := CertificateChecks.KernelThLocal.th_local13650
   have hzo : orderOf thZ = 3 := th_orderOf.2.1
   obtain ⟨t, -, -, E, -, hE, hEcard, hEcl⟩ := hQ thZ hzQ hzo
   have hz3' : thZ ^ 3 = 1 := hz3

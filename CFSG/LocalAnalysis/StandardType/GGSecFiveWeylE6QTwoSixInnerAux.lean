@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAutLQAux
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniMat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,7 +90,7 @@ theorem conj_mem_largeEvenSUGroup (hK : Nat.card K = 4) {A g : GL (Fin 6) K}
     (hA : A ∈ LargeEvenGUSet (Fin 6) K (2 ^ 1))
     (hg : g ∈ LargeEvenSUGroup (Fin 6) K (2 ^ 1)) :
     A * g * A⁻¹ ∈ LargeEvenSUGroup (Fin 6) K (2 ^ 1) := by
-  have : CharP K 2 := USixTwo.charP_two_of_card_four hK
+  have : CharP K 2 := charP_two_of_card_four_B42 hK
   exact CFSG.LocalAnalysis.GLTheoremA.T156.Uni.conj_mem_su (j := 1) hA hg
 
 theorem exists_inducing_conj (hK : Nat.card K = 4)
@@ -174,22 +175,6 @@ namespace CFSG.StandardType.E6QTwo
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 variable {Bs L : Subgroup G} {x : G} {ω : K}
-
-omit [Finite G] [Finite K] in
-theorem piOf_ker_aux
-    (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
-    (piOf (K := K) θ).ker = Subgroup.center L := by
-  ext y
-  rw [MonoidHom.mem_ker, piOf, MonoidHom.comp_apply]
-  constructor
-  · intro h
-    have h1 : QuotientGroup.mk' (Subgroup.center L) y = 1 := by
-      apply θ.injective
-      simpa using h
-    exact (QuotientGroup.eq_one_iff (N := Subgroup.center L) y).mp h1
-  · intro h
-    rw [QuotientGroup.mk'_apply,
-      (QuotientGroup.eq_one_iff (N := Subgroup.center L) y).mpr h, map_one]
 
 omit [Finite G] [Finite K] in
 theorem piOf_inj_inf (hZ2 : IsPGroup 2 (Subgroup.center L))

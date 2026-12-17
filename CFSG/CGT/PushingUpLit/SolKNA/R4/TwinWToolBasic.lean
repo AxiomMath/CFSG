@@ -57,11 +57,6 @@ theorem isPGroup_of_mem_wSet {W : Subgroup G} (hW : W ∈ WSet Ω) : IsPGroup 2 
   obtain ⟨η, hη, rfl⟩ := hW
   exact TC.etaSpan_isPGroup hη
 
-theorem comm_of_mem_wSet (hΩ : HypOmegaGen Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) :
-    ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
-  obtain ⟨η, hη, rfl⟩ := hW
-  exact TC.etaSpan_comm hΩ hη
-
 theorem eq_iSup_uinS_of_le (hΩ : HypOmegaGen Ω)
     (h16 : ∀ J ∈ Ω, ∀ P : Subgroup G, IsSylow2In P J → 16 ≤ Nat.card P) {W : Subgroup G}
     (hW : W ∈ WSet Ω) {S : Sylow 2 G} (hWS : W ≤ (S : Subgroup G)) :
@@ -104,10 +99,10 @@ theorem exists_conj_of_mem_mem (hΩ : HypOmegaGen Ω)
   have hle : ∀ V ∈ WSet Ω, z ∈ V → V ≤ Subgroup.centralizer ({z} : Set G) := by
     intro V hV hzV v hv
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact comm_of_mem_wSet hΩ hV v hv z hzV
+    exact Q3CL.Thompson.commutes_of_mem_WSet hΩ hV v hv z hzV
   obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge (isPGroup_of_mem_wSet hW) (hle W hW hzW)
   obtain ⟨T', hT', hW'T'⟩ := IsSylow2In.exists_ge (isPGroup_of_mem_wSet hW') (hle W' hW' hzW')
-  obtain ⟨c, hcC, hc⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hT hT'
+  obtain ⟨c, hcC, hc⟩ := Thompson.exists_conj_of_isSylow2In hT hT'
   refine ⟨c, hcC, ?_⟩
   have hW'' : conjSub c⁻¹ W' ∈ WSet Ω := WSet.conj hΩ.conjInvariant hW' c⁻¹
   have hW''T : conjSub c⁻¹ W' ≤ T := by

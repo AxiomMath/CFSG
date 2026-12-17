@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P73
 public import CFSG.GH74.GLS.C3.Layer1.Th2L83GenCore
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,7 +50,7 @@ theorem fixBar_gen_of_gamma {K X B E : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈
       intro a ha b hb
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha
       exact (Commute.zpow_left (hBE u hu b hb) m).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hf
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hf
     have haB : a ∈ B := zpowers_le.2 hu ha
     have haX := hBX haB
     have hbX := hEX hb
@@ -76,8 +79,8 @@ theorem card_sylow_eq_two_pow {K P : Subgroup G} (hP : IsSylowOf 2 P K) :
     Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
   have h0 : Nat.card ↥(pPrimeCore 2 ↥K) ≠ 0 := Nat.card_pos.ne'
   have h1 : Nat.card (kBar K) ≠ 0 := Nat.card_pos.ne'
-  rw [hP.card_eq, hK, Nat.factorization_mul h1 h0, Finsupp.add_apply,
-    Back.Setup91.factorization_two_of_odd hodd, add_zero]
+  rw [hP.card_eq, hK, Nat.factorization_mul h1 h0, add_apply,
+    factorization_two_of_odd hodd, add_zero]
 
 omit [Finite G] in
 theorem conj_injective_of_centerless {K : Subgroup G} (hcen : CenterlessBar K) :
@@ -109,7 +112,7 @@ theorem eq_five_of_ordA_one_eq_sixty {m : ℕ} (hodd : Odd m) (h : CFSG.Open.ord
           omega
         exact Nat.mul_le_mul hm h2
       omega
-    have := Th2.lt_div_aux hg hle hX
+    have := lt_div_aux hg hle hX
     rw [h] at this
     exact lt_irrefl _ this
 
@@ -136,7 +139,7 @@ theorem fixBar_gen_L2 {K X P E : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈ K, x 
       hconj (by rw [map_one]; exact hp)
     have h2 : (⟨p.1, hP.le p.2⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h1
     have h3 : p.1 ∈ P ⊓ pPrimeCoreOf 2 K :=
-      ⟨p.2, Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hP.le p.2, h2⟩⟩
+      ⟨p.2, Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hP.le p.2, h2⟩⟩
     rw [hbot, Subgroup.mem_bot] at h3
     rw [Subgroup.mem_bot]
     exact Subtype.ext h3
@@ -165,17 +168,17 @@ theorem fixBar_gen_L2 {K X P E : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈ K, x 
     · have h168 : Nat.card (kBar K) = 168 := by rw [hcardK']; decide
       have : (168 : ℕ).factorization 2 = 3 := by
         have h : (168 : ℕ) = 2 ^ 3 * 21 := by norm_num
-        rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-          Back.Setup91.factorization_two_of_odd (by decide : Odd 21)]
+          factorization_two_of_odd (by decide : Odd 21)]
       rw [h168, this] at hPcard
       omega
     · have h360 : Nat.card (kBar K) = 360 := by rw [hcardK']; decide
       have : (360 : ℕ).factorization 2 = 3 := by
         have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-        rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-          Back.Setup91.factorization_two_of_odd (by decide : Odd 45)]
+          factorization_two_of_odd (by decide : Odd 45)]
       rw [h360, this] at hPcard
       omega
   have hinv : ∀ w ∈ ι.range, orderOf w = 2 →
@@ -193,7 +196,7 @@ theorem fixBar_gen_L2 {K X P E : Subgroup G} (hKX : ∀ x ∈ X, ∀ k ∈ K, x 
         rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
         exact hsq
       have h2 : u ^ 2 ∈ P ⊓ pPrimeCoreOf 2 K :=
-        ⟨P.pow_mem hu 2, Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem (hP.le hu) 2, h1⟩⟩
+        ⟨P.pow_mem hu 2, Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.pow_mem (hP.le hu) 2, h1⟩⟩
       rw [hbot, Subgroup.mem_bot] at h2
       exact h2
     have hu1 : u ≠ 1 := by

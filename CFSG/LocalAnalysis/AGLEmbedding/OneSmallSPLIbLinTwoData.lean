@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbMData
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLK0ThmZ
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallPosT
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 namespace CFSG.AGLEmbedding
@@ -54,7 +56,7 @@ theorem le_centralizer_of_perfect_of_solvable [K.Normal] (T₁ : Sylow p K) {Y�
   have hsolv' := hsolv (W.map f) hA
   have hperf' : ⁅W.map f, W.map f⁆ = W.map f := by rw [← Subgroup.map_commutator, hperf]
   have hbot := eq_bot_of_commutator_eq_self_of_le le_rfl hsolv' hperf'
-  rw [Subgroup.map_eq_bot_iff, hf, ker_conjNormal_eq_centralizer] at hbot
+  rw [Subgroup.map_eq_bot_iff, hf, ker_conjNormal] at hbot
   exact hbot
 
 end Borel

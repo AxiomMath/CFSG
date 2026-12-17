@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Enum.ZCVSound
 public import CFSG.Certificates.Kernel.Enum.ZCHSound
 public import CFSG.Certificates.Kernel.Enum.ZChkISound
 public import CFSG.Certificates.Kernel.Enum.SSound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -73,12 +75,12 @@ theorem zcw_kc (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hw0 : 0 < w)
     rw [Nat.eq_of_beq_eq_true hzw]
     exact hgz0
   have hgzw : wG ga gb ZW ZL = gz :=
-    prep_unique (wperm_prep_word (ai := AI) (bi := BI) hn hwn ha hb hzl) hgz0
+    Suz27216.suzPrep_eq (wperm_prep_word (ai := AI) (bi := BI) hn hwn ha hb hzl) hgz0
   have hZ := zPowOK_prep hzpow hgz
   have hzp1 : gz ^ p = 1 := by
     have h := (hZ p (by omega)).1
     rw [Nat.eq_of_beq_eq_true hzp] at h
-    exact prep_unique h hidp
+    exact Suz27216.suzPrep_eq h hidp
   have hz1 : gz ≠ 1 := ne_one_of_moves hzm hzP hgz
   have hzo : orderOf gz = p := by
     have : Fact p.Prime := ⟨hp⟩
@@ -109,11 +111,11 @@ theorem zcw_kc (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hw0 : 0 < w)
       have he1 : g1 ^ O1 c = 1 := by
         have h := (hP1 (O1 c) (by omega)).1
         rw [Nat.eq_of_beq_eq_true hr1] at h
-        exact prep_unique h hidp
+        exact Suz27216.suzPrep_eq h hidp
       have he2 : g2 ^ O2 c = 1 := by
         have h := (hP2 (O2 c) (by omega)).1
         rw [Nat.eq_of_beq_eq_true hr2] at h
-        exact prep_unique h hidp
+        exact Suz27216.suzPrep_eq h hidp
       have hg1i : PRep n w (P1I c 1) g1⁻¹ := by simpa using (hP1 1 (by omega)).2
       have hg2i : PRep n w (P2I c 1) g2⁻¹ := by simpa using (hP2 1 (by omega)).2
       obtain ⟨hn0, hnR, hrep⟩ := hNH c hc
@@ -126,10 +128,10 @@ theorem zcw_kc (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hw0 : 0 < w)
       have hsk := hs (K3 c) hK3
       have h3 : 3 ∣ Nat.card ↥(Subgroup.closure ({g1, g2} : Set (Equiv.Perm (Fin n)))) := by
         have hc3 : s (K3 c) * s (K3 c) * s (K3 c) = 1 :=
-          prep_unique (eq3_prep hk3e hsk hsk hsk) hidp
+          Suz27216.suzPrep_eq (eq3_prep hk3e hsk hsk hsk) hidp
         have hne : s (K3 c) ≠ 1 := ne_one_of_moves hk3m hK3P hsk
         have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-        refine three_dvd_card_of_orderOf_three (hsH (K3 c) hK3) (orderOf_eq_prime ?_ hne)
+        refine three_dvd_card_of_orderOf (hsH (K3 c) hK3) (orderOf_eq_prime ?_ hne)
         rw [pow_succ, pow_two]
         exact hc3
       obtain ⟨hKZ, hkze⟩ := hkz c hc
@@ -137,7 +139,7 @@ theorem zcw_kc (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hw0 : 0 < w)
         have he : s (KZ c) = gz := by
           have h := hs (KZ c) hKZ
           rw [Nat.eq_of_beq_eq_true hkze] at h
-          exact prep_unique h hgz
+          exact Suz27216.suzPrep_eq h hgz
         rw [← he]
         exact hsH (KZ c) hKZ
       exact ⟨g1, g2, fun _ => ⟨⟨hg1, hg1i, hg2, hg2i⟩, hg1M, hg2M, hsimp, hncomm, hzH, h3⟩⟩
@@ -244,10 +246,10 @@ theorem zcw_kcB (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hw0 : 0 < w)
     (fun i hi => by have h := lRange_iff.1 hL i hi; rwa [Nat.zero_add] at h) hp hzl hzw hzpow hzp
     hzm (Nat.blt_eq.mp hzP)
     (fun i hi => by have h := zRangeI_iff.1 hX i hi; rwa [Nat.zero_add] at h)
-    (fun c hc => (hwd c hc).1) (fun c hc => (hwd c hc).2) hp1 hp2 (fun c hc => bIf_ft (hcomm c hc))
+    (fun c hc => (hwd c hc).1) (fun c hc => (hwd c hc).2) hp1 hp2 (fun c hc => MaxD2.bnot_e (hcomm c hc))
     (fun c hc => hRange_iff.1 (hH c hc)) hNH (fun c hc i hi => (hnc c hc i hi).1)
     (fun c hc i hi => (hnc c hc i hi).2)
-    (fun c hc => ⟨(hk3 c hc).1, (hk3 c hc).2.1, (hk3 c hc).2.2.1, bIf_ft (hk3 c hc).2.2.2⟩) hkz
+    (fun c hc => ⟨(hk3 c hc).1, (hk3 c hc).2.1, (hk3 c hc).2.2.1, MaxD2.bnot_e (hk3 c hc).2.2.2⟩) hkz
     (VP := VP) (VC1 := VC1) (VC2 := VC2) ?_ hsyl
     (fun i hi => by have h := sRange_iff.1 hS i hi; rwa [Nat.zero_add] at h) hNS hk
   intro i hi hx

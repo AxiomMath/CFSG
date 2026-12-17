@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318B
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem fixed_eq_zero {F : Type} [Field F] {w : Fin 3 → F}
-    (hw : ∀ g : Matrix.SpecialLinearGroup (Fin 3) F, (g : Matrix (Fin 3) (Fin 3) F).mulVec w = w) :
-    w = 0 := by
-  funext j
-  obtain ⟨i, hij⟩ : ∃ i : Fin 3, i ≠ j := ⟨j + 1, by
-    intro h
-    have := congrArg (fun x : Fin 3 => (x : ℕ)) h
-    fin_cases j <;> simp_all⟩
-  have h := congrFun (hw (Matrix.SpecialLinearGroup.transvection hij (1 : F))) i
-  rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_mulVec, Matrix.one_mulVec,
-    Pi.add_apply, Matrix.single_mulVec] at h
-  simpa using h
 
 theorem moduleAct_true_eq {F : Type} [Field F] (g : Matrix.SpecialLinearGroup (Fin 3) F) :
     moduleAct true ((specialLinearGroupEquivStatedSL 3 F g : ↥(StatedSL 3 F)) :

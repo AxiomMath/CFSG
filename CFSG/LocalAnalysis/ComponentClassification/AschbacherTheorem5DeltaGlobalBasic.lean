@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveStrong
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,14 +27,8 @@ theorem twoElt_conj {t : G} (ht : ∃ k : ℕ, t ^ (2 ^ k) = 1) (g : G) :
   rw [conj_pow, hk]
   group
 
-omit [Finite G] in
-theorem twoElt_of_mem {P : Subgroup G} (hP : IsPGroup 2 P) {t : G} (ht : t ∈ P) :
-    ∃ k : ℕ, t ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨t, ht⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem exists_other (hC : Counterexample G D r Abar) (i : Fin r) : ∃ j : Fin r, j ≠ i :=
-  Strong.exists_ne_index (two_le hC) i
+  exists_ne_of_two_le (two_le hC) i
 
 theorem centralizer_le_conj_of_centralizes (hC : Counterexample G D r Abar) (k : Fin r) (g : G)
     {t : G} (ht2 : ∃ k : ℕ, t ^ (2 ^ k) = 1) (ht1 : t ≠ 1)
@@ -89,7 +85,7 @@ theorem eq_bot_of_le_inf_conj (hC : Counterexample G D r Abar) {i j : Fin r} {x 
   rw [eq_bot_iff]
   intro t ht
   rw [Subgroup.mem_bot]
-  exact eq_one_of_mem_inf_conj hC hx (twoElt_of_mem hP ht) (hPi ht) (hPj ht)
+  exact eq_one_of_mem_inf_conj hC hx (Quasithin.St84.Setup.exists_pow_two_of_mem hP ht) (hPi ht) (hPj ht)
 
 theorem not_centralizes_of_mem_conj (hC : Counterexample G D r Abar) {i : Fin r} (k : Fin r)
     {g : G} (hg : g ∉ Subgroup.normalizer (D : Set G)) {t : G}
@@ -148,7 +144,7 @@ theorem commute_of_normalizers (hC : Counterexample G D r Abar) {a : Fin r} {g :
       simpa [mul_assoc] using h3
     have h2 : t⁻¹ * (w⁻¹ * t * w) ∈ L := L.mul_mem (L.inv_mem (hT ht).1) h1
     simpa [mul_assoc] using h2
-  have h1 := eq_one_of_mem_inf_conj hC hg (twoElt_of_mem hP (hTWP t ht w hw)) hcA hcL
+  have h1 := eq_one_of_mem_inf_conj hC hg (Quasithin.St84.Setup.exists_pow_two_of_mem hP (hTWP t ht w hw)) hcA hcL
   have h2 : t⁻¹ * w⁻¹ * t * w = (w * t)⁻¹ * (t * w) := by group
   rw [h2, inv_mul_eq_one] at h1
   exact h1.symm

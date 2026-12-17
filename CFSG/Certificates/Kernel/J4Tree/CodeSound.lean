@@ -125,7 +125,7 @@ theorem proj12_eq (v : V2) : proj12 v = projN (v2N v) := by
   unfold proj12 projN
   apply foldl_range_congr
   intro acc j hj
-  rw [testBit_v2N v (by omega)]
+  rw [J4Q.testBit_V2 v (by omega)]
 
 theorem rho12_rows {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
     (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (hs : secCb.toList.all V2.wf = true)

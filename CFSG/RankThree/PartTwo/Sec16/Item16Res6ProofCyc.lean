@@ -10,6 +10,9 @@ import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.RankThree.PartTwo.Sec16.Item16Tail24
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -168,15 +171,6 @@ theorem not_three_dvd_card_of_fix [Group.IsSolvable (Outer X)] (hZ : Subgroup.ce
 
 end Burnside
 
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hab
-    have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
 theorem eq_bot_of_zpowers_eq_top {X : Type*} [Group X] {x : X}
     (hzx : Subgroup.zpowers x = ⊤) {Q : Subgroup (MulAut X)} (hQx : ∀ σ ∈ Q, σ x = x) :
     Q = ⊥ := by
@@ -200,7 +194,7 @@ theorem eq_bot_of_schreierCycThree (hS : SchreierCycThree) {X : Type} [Group X] 
       CFSG.ComponentClassification.CatalogueKProper.simple_quotient_of_isKGroup hK ⊤ X
         (Subgroup.topEquiv (G := X)).toMonoidHom (Subgroup.topEquiv (G := X)).surjective
     have := hS X hab hcat hcyc
-    exact h3 (not_three_dvd_card_of_fix (center_eq_bot_of_simple hab) hcyc hx hQp hQx)
+    exact h3 (not_three_dvd_card_of_fix (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hab) hcyc hx hQp hQx)
   · have hcomm : ∀ a b : X, a * b = b * a := fun a b => by
       by_contra hne
       exact hab ⟨a, b, hne⟩
@@ -211,20 +205,6 @@ theorem eq_bot_of_schreierCycThree (hS : SchreierCycThree) {X : Type} [Group X] 
       exact Subgroup.normalClosure_le_normal
         (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers x))
     exact eq_bot_of_zpowers_eq_top hzx hQx
-
-theorem three_dvd_mul_sq_sub_one (n : ℕ) : 3 ∣ n * (n ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have h1 : n ^ 2 - 1 = (n - 1) * (n + 1) := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
-    simp only [Nat.add_sub_cancel_left]
-    ring_nf
-    omega
-  rw [h1]
-  rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h0 | h0
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h0) _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero (by omega)) _) _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (by omega)) _) _
 
 theorem range_eq_bot_of_not_three_dvd {K H : Type*} [Group K] [Group H] [Finite K]
     (hK : Group.IsPerfect K) {V : Subgroup K} [V.Normal]
@@ -297,7 +277,7 @@ theorem step1624KDThree_of_schreier (hS : SchreierCycThree) : Step1624KDThree :=
   set O := CFSG.pPrimeCore 3 ↥D with hO
   set x : ↥D ⧸ O := ((⟨c, hcD⟩ : D) : ↥D ⧸ O) with hx
   have hKG : IsKGroup (↥D ⧸ O) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient
+    IsKGroup.quotient
       (h.toTheoremFourHyp.sectionFourHyp hDtop).kGroup O
   have hx3 : orderOf x = 3 := orderOf_mk_eq_three (d := ⟨c, hcD⟩) (by
     rw [Subgroup.orderOf_mk, h.orderOf_eq])

@@ -11,20 +11,15 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
 open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
-theorem i112v_isSUThreeTwoPow_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSUThreeTwoPow X) : IsSUThreeTwoPow Y := by
-  obtain ⟨K, hK, hf, n, h1, h2, h3, hcard, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, n, h1, h2, h3, hcard, ⟨e.symm.trans f⟩⟩
-
 theorem i112v_exc_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsHatSix X ∨ IsHatSeven X ∨ IsHatMTwentyTwo X ∨ IsSLThreeExc X ∨ IsSUThreeExc X) :
     IsHatSix Y ∨ IsHatSeven Y ∨ IsHatMTwentyTwo Y ∨ IsSLThreeExc Y ∨ IsSUThreeExc Y := by
   rcases h with h | h | h | h | h
   · exact Or.inl (i112f_isHatSix_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (i112f_isHatSeven_of_mulEquiv e h))
+  · exact Or.inr (Or.inl (IsHatSeven.of_mulEquiv e h))
   · exact Or.inr (Or.inr (Or.inl (i112f_isHatMTwentyTwo_of_mulEquiv e h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (i112f_isSLThreeExc_of_mulEquiv e h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (i112f_isSUThreeExc_of_mulEquiv e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (isSLThreeExc_of_mulEquiv e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (isSUThreeExc_of_mulEquiv e h))))
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ}
 
@@ -43,7 +38,7 @@ theorem i112v_bar (hS : GLStanding G m p) {X B L : Subgroup G} (hB : IsElemAbeli
     rintro rfl
     have : IsSimpleGroup G := hS.simple
     apply hnL
-    rcases i112f_eq_bot_or_top_of_isSubnormal hL.2.1 with h | h
+    rcases IsSubnormal.eq_bot_or_top hL.2.1 with h | h
     · have hN : Subgroup.normalizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
         Subgroup.normalizer_eq_top_iff.2 inferInstance
       rw [h, hN]
@@ -57,7 +52,7 @@ theorem i112v_bar (hS : GLStanding G m p) {X B L : Subgroup G} (hB : IsElemAbeli
   have hNc : ¬ p ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
   have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
-  refine ⟨hp, hp2, hXne, isKGroup_quotient' hXK N, glaPPrimeCore_quotient_eq_bot hp,
+  refine ⟨hp, hp2, hXne, Open.IsKGroup.quotient hXK N, glaPPrimeCore_quotient_eq_bot hp,
     isElemAbelian_barX hB, ?_, i112b_glaPComponent_of_isComponentOf
       (glaPPrimeCore_quotient_eq_bot hp) hL.2.2.1, ?_⟩
   · rw [rank_barX_of_isPGroup hp hBp hBX]

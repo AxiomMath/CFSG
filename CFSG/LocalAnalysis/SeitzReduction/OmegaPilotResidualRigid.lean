@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidity
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,7 +15,7 @@ open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect perfec
   map_perfectCore)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open LinearPilot (autFixSubgroup mem_autFixSubgroup conjChart conjChart_apply conjugateToSelf
-  coe_conjugateToSelf coe_conjugateToSelf_symm mem_conjugate_iff_mul_mul_inv_mem)
+  coe_conjugateToSelf coe_conjugateToSelf_symm)
 
 section Chart
 
@@ -72,13 +74,6 @@ theorem map_inf_centralizer_eq_autFixSubgroup' (e : L ≃* C) {x : G}
     rw [mem_centralizer_singleton_iff]
     calc (l : G) * x = (x * l * x⁻¹) * x := by rw [← h]
       _ = x * l := by group
-
-omit [Group C] in
-theorem perfectCore_subgroupOf_of_le' [Finite G] {H M : Subgroup G} (hHM : H ≤ M) :
-    perfectCore (H.subgroupOf M) = (perfectCore H).subgroupOf M := by
-  apply map_injective M.subtype_injective
-  rw [map_perfectCore, subgroupOf_map_subtype, inf_of_le_left hHM,
-    subgroupOf_map_subtype, inf_of_le_left ((perfectCore_le H).trans hHM)]
 
 theorem map_perfectCore_inf_centralizer_eq' [Finite G] [Finite C] (e : L ≃* C) {x : G}
     (hx : x ∈ normalizer (L : Set G)) :
@@ -190,13 +185,6 @@ theorem fp_eq_of_fieldRigidIn (hset : StandardSetting G L) (hOut : Group.IsSolva
   have key := hrig G φ₁ φ₂ hinj₁ hinj₂ (hX₁.trans hX₂.symm) y _ _ hβX h₁ h₂
   rw [key, he', normalizerAut_conjChart' e g hyN' hgyN]
 
-omit [Finite G] in
-theorem conj_not_mem_centralizer' {t : G} (ht : orderOf t = 2)
-    (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {g : G}
-    (hg : g⁻¹ * t * g ∈ centralizer ({t} : Set G)) (hne : g⁻¹ * t * g ≠ t) :
-    g⁻¹ * t * g ∉ centralizer (L : Set G) :=
-  LinearPilot.conj_not_mem_centralizer ht hKt hg hne
-
 theorem fp_eq_of_nonField (hset : StandardSetting G L) (hOut : Group.IsSolvable (Outer L))
     (e : L ≃* C) (fp : MulAut C →* (K ≃+* K)) (hFR : NonFieldCoresRigid fp) {t : G}
     (ht : orderOf t = 2)
@@ -229,8 +217,8 @@ theorem fp_eq_of_nonField (hset : StandardSetting G L) (hOut : Group.IsSolvable 
     apply hne
     calc g⁻¹ * t * g = g⁻¹ * (g * t * g⁻¹) * g := by rw [h]
       _ = t := by group
-  have hC := conj_not_mem_centralizer' ht hKt hg hne
-  have hC' := conj_not_mem_centralizer' ht hKt hg' hne'
+  have hC := LinearPilot.conj_not_mem_centralizer ht hKt hg hne
+  have hC' := LinearPilot.conj_not_mem_centralizer ht hKt hg' hne'
   rw [inv_inv] at hC'
   refine fp_eq_of_fieldRigidIn hset hOut e fp htC ht hCN hg ?_ hyt hyN hgyN
   refine hFR _ _ (normalizerAut_sq_eq_one' e _ (LinearPilot.conj_mul_conj_eq_one ht g))
@@ -311,7 +299,7 @@ theorem exists_conj_eq_mul_of_fp_ne_one (hset : StandardSetting G L)
     rw [hβ, normalizerAut_conjChart' e g htN' hgtN]
     refine normalizerAut_ne_one' e hgtN fun hC => hfp ?_
     have hmem : g * t * g⁻¹ ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hC, hgtC⟩
-    rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h1 | h1
     · exfalso
       have h0 : t = 1 := by
         have e1 : t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -340,7 +328,7 @@ theorem exists_conj_eq_mul_of_fp_ne_one (hset : StandardSetting G L)
   have hyL' : y ∈ L' := by
     rw [← hzy]
     exact (e'.symm z).2
-  have hgyL : g * y * g⁻¹ ∈ L := mem_conjugate_iff_mul_mul_inv_mem.1 hyL'
+  have hgyL : g * y * g⁻¹ ∈ L := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyL'
   refine ⟨g * φ₁ m * g⁻¹, ⟨g * y * g⁻¹, hgyL⟩, ?_, ?_⟩
   · have hzy' : ((e'.symm z : L') : G) = y := hzy
     have h1 : (⟨g * y * g⁻¹, hgyL⟩ : L) = conjugateToSelf L g (e'.symm z) :=

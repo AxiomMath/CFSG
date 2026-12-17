@@ -69,21 +69,6 @@ theorem T_le_normalizer_K (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
     T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
   hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
 
-theorem T_le_normalizer_S (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
-    T ≤ Subgroup.normalizer (sec53S T L : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have htL : t ∈ Subgroup.normalizer (L : Set G) := T_le_normalizer_L hyp ht
-  constructor
-  · rintro ⟨hyT, hyL⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hyT) (T.inv_mem ht),
-      (Subgroup.mem_normalizer_iff.mp htL y).mp hyL⟩
-  · rintro ⟨hyT, hyL⟩
-    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp htL y).mpr hyL⟩
-    have := T.mul_mem (T.mul_mem (T.inv_mem ht) hyT) ht
-    simpa [mul_assoc] using this
-
 theorem perfectCore_fG1 (hyp : Hyp5_2_4 G T M L V H B D L₂ n)
     (hsol : Group.IsSolvable ↥(fG1 M L H B ⊓ fG2 M L H D)) : perfectCore (fG1 M L H B) = L := by
   have h := hyp.toHyp5_1_8.toHyp5_0_1

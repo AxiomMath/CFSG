@@ -42,11 +42,6 @@ section Kernels
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
 variable (H : Module.End (ZMod 2) V)
 
 theorem aeval_g1_eq : aeval H g1 = H ^ 4 + H + 1 := by simp [g1]

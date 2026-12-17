@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem mem_statedScalars_of_commute_irred {h w : GL (Fin 3) K}
     CFSG.RankThree.PartTwo.Sec4.mem_statedScalars_of_eq_smul hHa ha
   set W : Submodule K (Fin 3 → K) := LinearMap.ker (Matrix.toLin' (M - 1)) with hW
   have hmemW : ∀ v, v ∈ W ↔ M *ᵥ v = v := fun v => by
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
       sub_eq_zero]
   have hinv : ∀ v ∈ W, (w : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈ W := by
     intro v hv
@@ -104,15 +105,16 @@ theorem mem_statedScalars_of_commute_irred {h w : GL (Fin 3) K}
       have h0 : M + 1 = 0 := by
         apply Matrix.toLin'.injective
         refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply, hall v, map_zero, LinearMap.zero_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hall v, map_zero, LinearMap.zero_apply]
       exact eq_neg_of_add_eq_zero_left h0
     refine hscal (-ν) (neg_ne_zero.mpr hν0) ?_
     rw [hHM, hMn, smul_neg, neg_smul]
   ·
     have hM1 : M = 1 := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec]
+
       exact (hmemW v).mp (by rw [htop]; exact Submodule.mem_top)
     exact hscal ν hν0 (by rw [hHM, hM1])
 

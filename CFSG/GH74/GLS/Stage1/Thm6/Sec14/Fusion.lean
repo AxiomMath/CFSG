@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.M12Facts.Classes
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -175,9 +176,6 @@ theorem conj_z_mem_P0 [Finite G] (o : Out13 G x T V S a b y) {g : G} (hg : g⁻�
       = g'⁻¹ * (g⁻¹ * (a ^ 2 * b ^ 2) * g) * g' := by group
     _ = x := by rw [← hg']; group
 
-theorem conj_inj_aux {f u w : G} (e : f * u * f⁻¹ = f * w * f⁻¹) : u = w :=
-  mul_left_cancel (mul_right_cancel e)
-
 section Fusing
 
 variable (o : Out13 G x T V S a b y)
@@ -250,9 +248,9 @@ theorem f_moves_z {f : G} (hf3 : Is3Element f)
   obtain ⟨hfA, hfAU⟩ : f * nu a b y x (2, 0, 0, 0) * f⁻¹ ∈ nfSub h pU closed_pU ∧ True :=
     ⟨f_norm_U o hf hA, trivial⟩
   rcases hall _ hfA with e | e | e | e
-  · exact hA1 (conj_inj_aux (by rw [e]; group))
+  · exact hA1 (qdd_conj_injective (by rw [e]; group))
   · have : f * nu a b y x (2, 0, 0, 0) * f⁻¹ = f * nu a b y x zNF * f⁻¹ := by rw [e, hz]
-    exact hne _ _ (by decide) (conj_inj_aux this)
+    exact hne _ _ (by decide) (qdd_conj_injective this)
   ·
     have hfB : f * nu a b y x (0, 2, 0, 0) * f⁻¹ = nu a b y x (0, 2, 0, 0) := by
       rw [← hZA]
@@ -324,7 +322,7 @@ theorem exists_conj_U_to_z {f : G} (hf3 : Is3Element f)
       apply z_ne_one h
       have e : f * nu a b y x zNF * f⁻¹ = 1 := by rw [hwZ, nu_zero]
       rw [hZ]
-      exact conj_inj_aux (f := f) (u := nu a b y x zNF) (w := 1) (by rw [e]; group)
+      exact qdd_conj_injective (g := f) (a := nu a b y x zNF) (b := 1) (by rw [e]; group)
     · exfalso
       apply hmoves
       rw [hZ]; exact hwZ

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25V02
 public import CFSG.ClassicalInvolution.Asc77.AscCX8E
 public import CFSG.ClassicalInvolution.Asc77.AscCX4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_badCompl_of_bad {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
       (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr hbA
   have hD₀bad : z ∉ zStarOf (Subgroup.centralizer (Subgroup.zpowers b : Set G)) := by
-    rwa [centralizer_zpowers_eq_singleton']
+    rwa [centralizer_zpowers']
   have hD₀1 : Subgroup.zpowers b ≠ ⊥ := by
     intro h
     apply hb1

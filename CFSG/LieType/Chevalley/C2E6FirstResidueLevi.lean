@@ -464,3 +464,15 @@ theorem liftSU_weylSU
   liftSU_eq_iff.mpr (psiA_nativeRep hi)
 
 end CFSG.LieType.Chevalley.C2E6Std
+
+end
+
+namespace CFSG.Monster.B.TwoA.Amalgam
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Std
+
+public theorem _root_.CFSG.Monster.B.TwoA.Amalgam.firstJ_eq_setOf : firstJ = {j : Fin 4 | j ≠ 0} := by
+  ext j
+  fin_cases j <;> simp [firstJ]
+
+end CFSG.Monster.B.TwoA.Amalgam

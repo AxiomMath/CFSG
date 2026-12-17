@@ -61,7 +61,7 @@ theorem pspVertexSLeaf9_of_layersWC (hL : PspLayersWC9) : PspVertexSLeaf9 := by
   have htB : t ∈ Subgroup.closure ({z, t} : Set G) := Subgroup.subset_closure (by simp)
   have hsz : z ≠ t₁ * t₂ * t₃ := fun e => hindep (e ▸ hzB)
   have hst : t ≠ t₁ * t₂ * t₃ := fun e => hindep (e ▸ htB)
-  have helem := T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hcz hct
+  have helem := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hcz hct
   have h8 := T8T.natCard_closure_three hz2 ht2 hs2 hzt hcz hct hstd.hz.ne_one hstd.ht.ne_one hne
     hs1 hindep
   exact hyp51At_of_layers_wc hbad.nonabelian (hb9 2 (by norm_num)) (by norm_num) (by norm_num)

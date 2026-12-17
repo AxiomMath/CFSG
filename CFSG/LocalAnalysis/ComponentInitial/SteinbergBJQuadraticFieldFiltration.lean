@@ -42,23 +42,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Ring.Nat
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.QuadraticFieldFiltration
-
-theorem add_pow_two_pow_of_commute {R : Type*} [Ring R] (h2 : ∀ z : R, z + z = 0) {x y : R}
-    (hxy : Commute x y) (k : ℕ) : (x + y) ^ 2 ^ k = x ^ 2 ^ k + y ^ 2 ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hc : Commute (x ^ 2 ^ k) (y ^ 2 ^ k) := hxy.pow_pow _ _
-    rw [pow_succ, pow_mul, ih, pow_mul, pow_mul, sq, sq, sq, add_mul, mul_add, mul_add, ← hc.eq]
-    calc x ^ 2 ^ k * x ^ 2 ^ k + x ^ 2 ^ k * y ^ 2 ^ k +
-          (x ^ 2 ^ k * y ^ 2 ^ k + y ^ 2 ^ k * y ^ 2 ^ k) =
-        x ^ 2 ^ k * x ^ 2 ^ k + y ^ 2 ^ k * y ^ 2 ^ k +
-          (x ^ 2 ^ k * y ^ 2 ^ k + x ^ 2 ^ k * y ^ 2 ^ k) := by abel
-      _ = x ^ 2 ^ k * x ^ 2 ^ k + y ^ 2 ^ k * y ^ 2 ^ k := by rw [h2, add_zero]
 
 variable {K : Type*} [Field K] {A : Type*} [AddCommGroup A]
 

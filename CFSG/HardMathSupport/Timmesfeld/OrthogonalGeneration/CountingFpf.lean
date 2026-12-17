@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.CountingPairs
 public import CFSG.LocalAnalysis.GLTheoremB.UniqDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +59,7 @@ lemma card_one_add_card_zero {α : Type*} [Fintype α] (f : α → ZMod 2) :
     Fintype.card_congr (Equiv.subtypeEquivRight fun a => by
       constructor
       · intro h h0; rw [h0] at h; exact absurd h (by decide)
-      · intro h; exact zmod2_eq_one_of_ne_zero h)
+      · intro h; exact zmod_two_eq_one h)
   have : Fintype.card {a // f a = 0} ≤ Fintype.card α := Fintype.card_subtype_le _
   omega
 

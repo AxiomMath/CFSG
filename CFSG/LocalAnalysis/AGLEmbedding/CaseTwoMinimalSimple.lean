@@ -12,7 +12,6 @@ import CFSG.Adapters.Certificate43Check
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -27,8 +26,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 import CFSG.LieType.Ree.SmallReeModelSchreier
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.SpinOmega
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -47,6 +44,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -60,7 +58,7 @@ theorem isSolvable_of_ne_top_of_isCaseTwoGroup {p : ℕ} {K : Type}
   rcases hd with ⟨-, q, hqp, hqe, hdq⟩ | ⟨-, hdq⟩
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := CFSG.Adapters.certificate43_holds
+    have := certificate43_holds
     obtain ⟨eP⟩ := nonempty_mulEquiv_psl2GF_of_isLinTwoIndex (p := 2) (n := 3) (d := ⟨d, hv⟩)
       ⟨q, hdq, hqp, hqe⟩
     exact isSolvable_of_ne_top_of_mulEquiv (e.trans eP)

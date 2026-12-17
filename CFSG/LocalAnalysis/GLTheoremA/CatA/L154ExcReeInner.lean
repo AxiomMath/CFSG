@@ -43,14 +43,14 @@ theorem l154_inner_of_innDiagOn_nonCfg {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     CFSG.StandardType.Canonical.largeEvenMarking_mono
       (fun _ _ _ _ _ _ hh => hh x (Subgroup.mem_zpowers x)) hInn.2
   have h2 := MI.marking_transport (indRel p K x) hdiag hM
-  have h3 := FP.canon_marking_and_labelAll_simple'
+  have h3 := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I _ => ¬ L154OutdiagCfg p lab → GGOutdiagPrime p R I)
     (fun lab hlab => ?_) h2
   · obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨⟨hcfg, φ, hφ, hind⟩, hI⟩⟩ :=
       CFSG.StandardType.Canonical.largeEvenMarking_exists h3
     have e1 : φ = MulAut.congr θ (MI.indAut p K x hxN) := (MI.induces_indRel_iff hxN θ).1 hind
     have hφp : φ ^ p = 1 := by
-      rw [e1, ← map_pow, l154_indAut_pow_eq_one hxN hxp, map_one]
+      rw [e1, ← map_pow, FP.indAut_pow_eq_one hxN hxp, map_one]
     obtain ⟨g, hg⟩ := hI hcfg φ hφ hφp
     have e2 : MulAut.congr θ.symm (MulAut.conj g) = MulAut.conj (θ.symm g) :=
       OuterAutomorphisms.congr_conj θ.symm g

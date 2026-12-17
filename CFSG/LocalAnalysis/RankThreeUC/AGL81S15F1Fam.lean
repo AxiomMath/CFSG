@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3EvenModel
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -23,7 +25,7 @@ theorem f1For_of_A5 (K : Type) [Group K] [Finite K]
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
   have h168 : 168 ∣ Nat.card Y := by
-    rw [← isLThreeTwo_card_eq hY]
+    rw [← RankThreeTheoremC.a6a_card_isLThreeTwo hY]
     exact Subgroup.card_dvd_of_surjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y))
   have hYK : Nat.card Y ∣ Nat.card K := Subgroup.card_subgroup_dvd_card Y
   rw [hK] at hYK
@@ -42,7 +44,7 @@ theorem f1For_of_card_175560 (K : Type) [Group K] [Finite K] (hK : Nat.card K = 
   classical
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N2 : Subgroup ↥Y := CFSG.pCore 2 ↥Y with hN2def
-  have hcard168 : Nat.card (↥Y ⧸ N2) = 168 := isLThreeTwo_card_eq hY
+  have hcard168 : Nat.card (↥Y ⧸ N2) = 168 := RankThreeTheoremC.a6a_card_isLThreeTwo hY
   have hdvd : Nat.card Y ∣ 175560 := hK ▸ Subgroup.card_subgroup_dvd_card Y
   have hmul : Nat.card Y = Nat.card (↥Y ⧸ N2) * Nat.card N2 :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup N2
@@ -138,7 +140,7 @@ theorem f1L2_proved :
   simp only at hd
   subst hd
   have hmodel :=
-    ThreeRankCls.statedClassical_of_lieModel (by omega) (lieModel_A 1 q hv e2)
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_A 1 q hv e2)
   obtain ⟨-, F, instF, instFin, hF, ⟨eF⟩⟩ := hmodel
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have e3 : K ≃* PSL2MatrixGroup F :=
@@ -174,7 +176,7 @@ theorem f1For_of_twistedA_even (K : Type) [Group K] [Finite K]
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 2 q
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSU 3 q.p q.exponent := by
-    have := statedClassicalModel_of_lieModel' (by omega) (lieModel_twistedA 2 q hv e)
+    have := LieModel.statedClassicalModel_of_ne_zero (by omega) (lieModel_twistedA 2 q hv e)
     rwa [hc, hf] at this
   rw [hq2] at hmodel
   have hcard : q.card = 2 ^ q.exponent := by
@@ -189,13 +191,6 @@ theorem f1For_of_twistedA_even (K : Type) [Group K] [Finite K]
   have : Finite (PSU3 2 q.exponent) := Finite.of_equiv K e'.toEquiv
   have hB := (bender_psu3_borel_full q.exponent hm).map_mulEquiv e'.symm
   exact not_isLThreeTwo_of_stronglyEmbedded (fun Q => (hB Q).1) Y hY
-
-theorem f1U3Even_proved :
-    ∀ (K : Type) [Group K] [Finite K] (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.PrimePower),
-      q.p = 2 → q.card % 3 = 1 → d.1 = .twistedA 2 q →
-        Nonempty (K ≃* (TauCeti.CFSGIndex.lie d).Group) → F1For K := by
-  intro K _ _ d q hq2 hq3 hd e
-  exact f1For_of_twistedA_even K d q hq2 hq3 hd e
 
 end U3EvenProof
 

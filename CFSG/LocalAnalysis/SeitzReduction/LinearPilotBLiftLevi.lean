@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandardSetting
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -161,7 +163,7 @@ theorem bLift_neighbour_levTorus_four (hL : standardComponentIsStandard L) {t : 
         E ≤ ⁅E, zpowers (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)⁆ →
         HasBLift E := by
   have hcop : Nat.Coprime 4 (Nat.card K - 1) := by
-    have h := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 (odd_natCard_sub_one (K := K)))
+    have h := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 (odd_card_sub_one_of_charTwo (F := K)))
     rwa [show (2 : ℕ) ^ 2 = 4 by norm_num] at h
   exact bLift_neighbour_levTorus hL htC ht hK e le_rfl a (exists_pow_four_ne_one hq) hcop hX htX
     hDe

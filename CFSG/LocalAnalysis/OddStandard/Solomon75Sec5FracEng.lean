@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentA
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_mirror_comm (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z 
   have hL34 := hS₁.l52.c r hrNs hr2' hJ
   have hCn : centralizer ({r} : Set X) ≤
       normalizer (pPrimeCoreOf 2 (LPlusIn (centralizer ({r} : Set X))) : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   refine ⟨Zs ⊓ centralizer ({r} : Set X), hS₁.isPGroup_Z.to_le inf_le_left,
     inf_le_right.trans hCn, fun x hx => ?_⟩
   obtain ⟨o, ho, w, hw, hxs⟩ := commutator_decomp_of_mirror hS₁.pair.mem hrs hL34 hx
@@ -83,7 +84,7 @@ theorem sec5_centModOdd_of_K0_ne_bot (h : Sec5Data X n z Z S) {s : X} (hs : IsSe
   have hcov₁ := exists_cover_LPlus h hAj hr2' hscj
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({r} : Set X))) with h𝒪
   have hCn : centralizer ({r} : Set X) ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hsC : s ∈ centralizer ({r} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hrs.symm
   have hE₁𝒪 : Aj ⊓ LPlusIn (centralizer ({r} : Set X)) ≤ normalizer (𝒪 : Set X) :=
     fun x hx => hCn (LPlusIn_le _ hx.2)

@@ -9,11 +9,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoONan
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Induction
 public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
 
 public section
 
@@ -46,14 +44,6 @@ theorem normalizer_inf_le_gammaIn {G : Type} [Group G] [Finite G] {k p : ℕ}
   exact ⟨⟨n, hnT⟩, CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le k p _ _ hle hrank hmem,
     rfl⟩
 
-theorem one_le_pRank_of_isPGroup {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {F : Subgroup G} (hF : IsPGroup p F) (hF1 : F ≠ ⊥) : 1 ≤ CFSG.Open.pRank p F := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card F :=
-    hF.card_eq_or_dvd.resolve_left fun h => hF1 (Subgroup.card_eq_one.mp h)
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := p) F]
-  exact CFSG.one_le_pRank_of_dvd_card hp hdvd
-
 namespace ThreeNineHyp
 
 variable {X : Type} [Group X] [Finite X] {K E D X₁ : Subgroup X} {p d : ℕ}
@@ -68,7 +58,7 @@ theorem isPGroup_D (h : ThreeNineHyp K E D X₁ p d) : IsPGroup d D := by
 theorem normalizer_inf_le_of_le_D (h : ThreeNineHyp K E D X₁ p d) {F : Subgroup X}
     (hFD : F ≤ D) (hF1 : F ≠ ⊥) : Subgroup.normalizer (F : Set X) ⊓ (K ⊔ D) ≤ X₁ :=
   (normalizer_inf_le_gammaIn h.d_prime.one_lt hFD le_sup_right
-    (one_le_pRank_of_isPGroup h.d_prime (h.isPGroup_D.to_le hFD) hF1)).trans h.gammaD
+    (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot h.d_prime (h.isPGroup_D.to_le hFD) hF1)).trans h.gammaD
 
 theorem D_le (h : ThreeNineHyp K E D X₁ p d) : D ≤ X₁ :=
   fun _x hx => h.normalizer_inf_le_of_le_D le_rfl h.D_ne_bot

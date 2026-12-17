@@ -153,7 +153,7 @@ theorem z_mem_of_perfect_cover {z : C} (hzc : ∀ c : C, c * z = z * c) (hz2 : z
       intro heq
       rw [← heq, hzcard] at hRcard
       exact absurd hRcard (lt_irrefl 2)
-    obtain ⟨r, hrR, hrH⟩ := _root_.IsConcreteLE.exists_of_lt hzlt
+    obtain ⟨r, hrR, hrH⟩ := _root_.exists_mem_notMem_of_lt hzlt
     have hrP : r ∈ L ⊔ zpowers z := by
       rw [hLz]
       exact hRP hrR

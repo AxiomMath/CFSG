@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAbelian
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylUCheck
+import Certificates.Kernel.LocalComp.Weyl3186
+import Certificates.Kernel.LocalComp.Weyl3222
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylUData
 
 public noncomputable section
 
@@ -268,7 +270,7 @@ theorem signPerm_bU_ne : signPerm bU ≠ xPlane := fun h =>
 
 theorem xPlane_mul_zPerm : xPlane * zPerm = signPerm bU := by
   rw [← signPerm_frameZ, xPlane_eq_aU, ← signPerm_add aU_mem_evenSub frameZ_mem_evenSub,
-    frameZ_eq_aU_add_bU, ← add_assoc, frameVec_add_self, zero_add]
+    frameZ_eq_aU_add_bU, ← add_assoc, Child8.frameVec_add_self, zero_add]
 
 theorem signPerm_bU_mul_zPerm : signPerm bU * zPerm = xPlane := by
   rw [← xPlane_mul_zPerm, mul_assoc, zPerm_mul_self, mul_one]
@@ -474,7 +476,7 @@ theorem cSub_eq_closure : cSub = closure cGamma := by
 theorem rep_signArrs {v : ℕ} (hv : v < 256) (he : framePop v % 2 = 0) :
     Rep 240 signArrs[v]! (signPerm (frameDecode v)) := by
   rw [signArrs_get hv]
-  exact rep_signArr (decode_mem_evenSub hv he)
+  exact rep_signArr (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask hv he)
 
 theorem tElt_false (c : ArrCert) (i : ℕ) : tElt c i false = c.pts[i]! := by
   simp only [tElt, Bool.false_eq_true, ite_false]
@@ -482,7 +484,7 @@ theorem tElt_false (c : ArrCert) (i : ℕ) : tElt c i false = c.pts[i]! := by
 theorem rep_tInv {i : ℕ} (hi : i < 8192) {b : Bool} {X : Equiv.Perm (Fin 240)}
     (hX : Rep 240 (tElt tPlusCert i b) X) : Rep 240 (tInv tPlusCert i b) X⁻¹ := by
   have hv : validA 240 tPlusCert.pts[i]! = true := by
-    have := t_facts.valid i hi
+    have := CertificateChecks.KernelLC.W3186.tList_facts.valid i hi
     rwa [tElt_false] at this
   have hP := rep_of_validA hv
   have hPi := rep_inv_of_validA hv
@@ -545,15 +547,15 @@ theorem center_cT_spec {c : Equiv.Perm (Fin 240)} (hc : c ∈ cSub) :
       by_cases he : framePop v % 2 = 0
       · right
         exact commA'_of_comm hrep (rep_signArrs (List.mem_range.1 hv) he)
-          (hcen _ (signPerm_mem_cSub (decode_mem_evenSub (List.mem_range.1 hv) he)))
+          (hcen _ (signPerm_mem_cSub (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask (List.mem_range.1 hv) he)))
       · left
         simpa using he
-    have h := centerC_check
+    have h := CertificateChecks.KernelLC.W3186.centerC_ok
     rw [centerCCheck] at h
     have h1 := List.all_eq_true.1 (allLt_spec h hi) b hb
     simp only [hcomm, Bool.not_true, Bool.false_or, Bool.or_eq_true] at h1
     rcases h1 with ((h2 | h2) | h2) | h2
-    · rw [(isId_iff hrep).1 h2]
+    · rw [(CertificateChecks.KernelLC.W3186.isId_iff' hrep).1 h2]
       exact one_mem _
     · rw [eq_of_eqA hrep signArrs_15 h2]
       exact xPlane_mem_uSub
@@ -565,13 +567,11 @@ theorem center_cT_spec {c : Equiv.Perm (Fin 240)} (hc : c ∈ cSub) :
     have hdx : d * xPlane = xPlane * d := mem_centralizer_singleton_iff.1 (mem_inf.1 hd).2
     exact ((centralizer_iff_uSub (mem_inf.1 hd).1).1 hdx c hu).symm
 
-theorem decode_5 : frameDecode 5 = vec2 0 2 := by decide
-
 theorem decode_80 : frameDecode 80 = vec2 4 6 := by decide
 
 theorem signArrs_5 : Rep 240 signArrs[5]! (signPerm (vec2 0 2)) := by
   have := rep_signArrs (v := 5) (by norm_num) (by decide)
-  rwa [decode_5] at this
+  rwa [CFSG.EvenSmallLie.OmegaEight.Weyl.frameDecode_five] at this
 
 theorem signArrs_80 : Rep 240 signArrs[80]! (signPerm (vec2 4 6)) := by
   have := rep_signArrs (v := 80) (by norm_num) (by decide)
@@ -590,33 +590,33 @@ theorem center_mod_spec {c : Equiv.Perm (Fin 240)} (hc : c ∈ cSub)
       by_cases he : framePop v % 2 = 0
       · right
         have hv' := List.mem_range.1 hv
-        have hve := decode_mem_evenSub hv' he
+        have hve := ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask hv' he
         exact memE1_of_mem (rep_commInv hrep hinv (rep_signArrs hv' he) (signPerm_mul_self hve))
           (hmod _ (signPerm_mem_cSub hve))
       · left
         simpa using he
     · exact memE1_of_mem (rep_commInv hrep hinv (rep_permArr g) (permMat_involution hg))
         (hmod _ (permMat_mem_cSub hg))
-  have h := centerMod_check
+  have h := CertificateChecks.KernelLC.W3186.centerMod_ok
   rw [centerModCheck] at h
   have h1 := List.all_eq_true.1 (allLt_spec h hi) b hb
   simp only [hmodGens, Bool.not_true, Bool.false_or, Bool.or_eq_true] at h1
   have hS02 : signPerm (vec2 0 2) ∈ (e1Sub ⊔ closure {signPerm (vec2 0 2), signPerm (vec2 4 6)} :
-      Subgroup (Equiv.Perm (Fin 240))) := mem_sup_right (subset_closure (Set.mem_insert _ _))
+      Subgroup (Equiv.Perm (Fin 240))) := Subgroup.mem_sup_right (subset_closure (Set.mem_insert _ _))
   have hS46 : signPerm (vec2 4 6) ∈ (e1Sub ⊔ closure {signPerm (vec2 0 2), signPerm (vec2 4 6)} :
       Subgroup (Equiv.Perm (Fin 240))) :=
-    mem_sup_right (subset_closure (Set.mem_insert_of_mem _ rfl))
+    Subgroup.mem_sup_right (subset_closure (Set.mem_insert_of_mem _ rfl))
   rcases h1 with ((h2 | h2) | h2) | h2
-  · exact mem_sup_left (mem_e1Sub_of_memE1 hrep h2)
-  · have h3 := mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
+  · exact Subgroup.mem_sup_left (mem_e1Sub_of_memE1 hrep h2)
+  · have h3 := Subgroup.mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
       (mem_e1Sub_of_memE1 (rep_compA hrep signArrs_5) h2)
     have := mul_mem h3 (inv_mem hS02)
     rwa [mul_inv_cancel_right] at this
-  · have h3 := mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
+  · have h3 := Subgroup.mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
       (mem_e1Sub_of_memE1 (rep_compA hrep signArrs_80) h2)
     have := mul_mem h3 (inv_mem hS46)
     rwa [mul_inv_cancel_right] at this
-  · have h3 := mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
+  · have h3 := Subgroup.mem_sup_left (T := closure {signPerm (vec2 0 2), signPerm (vec2 4 6)})
       (mem_e1Sub_of_memE1 (rep_compA (rep_compA hrep signArrs_5) signArrs_80) h2)
     have := mul_mem (mul_mem h3 (inv_mem hS46)) (inv_mem hS02)
     rwa [mul_inv_cancel_right, mul_inv_cancel_right] at this
@@ -764,7 +764,7 @@ theorem commSet_spec {s : Array ℕ} {S : Equiv.Perm (Fin 240)} (hs : Rep 240 s 
 theorem commSet_facts : commSetOK signArrs[5]! [0, 3, 12, 15] = true ∧
     commSetOK signArrs[80]! [0, 48, 192, 240] = true ∧
       commSetOK signArrs[85]! pairMasks16 = true := by
-  have h := commSet_check
+  have h := CertificateChecks.KernelLC.W3186.commSet_ok
   rw [commSetCheck, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -986,7 +986,7 @@ theorem unique_spec {i : ℕ} (hi : i < 8192) {b : Bool} (hb : b ∈ [false, tru
         conjStable (tElt tPlusCert i b)) = true) :
     eqA 240 (tElt tPlusCert i b) signArrs[15]! = true ∨
       eqA 240 (tElt tPlusCert i b) signArrs[240]! = true := by
-  have hc := unique_check
+  have hc := CertificateChecks.KernelLC.W3186.unique_ok
   rw [uniqueCheck] at hc
   have h1 := List.all_eq_true.1 (allLt_spec hc hi) b hb
   simp only [h, Bool.not_true, Bool.false_or, Bool.or_eq_true] at h1
@@ -1042,7 +1042,7 @@ theorem uSub_unique (V : Subgroup (Equiv.Perm (Fin 240))) (hVT : V ≤ tSub)
     rw [conjStable, Bool.and_eq_true, allLt_iff]
     refine ⟨fun k hk => ?_, ?_⟩
     · have hg := rep_tPlusGen hk
-      have hgi := rep_inv_of_validA (t_facts.gens k hk).1
+      have hgi := rep_inv_of_validA (CertificateChecks.KernelLC.W3186.tList_facts.gens k hk).1
       have hc := rep_conjA' hg hgi hrep
       rw [Bool.or_eq_true]
       rcases hconj _ (tPlusSub_le_tSub (tPlusGen_mem hk)) with h | h
@@ -1060,9 +1060,9 @@ theorem uSub_unique (V : Subgroup (Equiv.Perm (Fin 240))) (hVT : V ≤ tSub)
         conjStable (tElt tPlusCert i b)) = true := by
     rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true',
       Bool.not_eq_true']
-    refine ⟨⟨⟨(isId_iff (rep_compA hrep hrep)).2 (hsq v hv), ?_⟩, ?_⟩, hstab⟩
+    refine ⟨⟨⟨(CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA hrep hrep)).2 (hsq v hv), ?_⟩, ?_⟩, hstab⟩
     · by_contra h
-      exact hv1 ((isId_iff hrep).1 (Bool.not_eq_false _ ▸ h))
+      exact hv1 ((CertificateChecks.KernelLC.W3186.isId_iff' hrep).1 (Bool.not_eq_false _ ▸ h))
     · by_contra h
       exact hvz ((eqA_negArr_iff hrep).1 (Bool.not_eq_false _ ▸ h))
   have hU : uSub ≤ V := by

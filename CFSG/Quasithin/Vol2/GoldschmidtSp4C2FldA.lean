@@ -145,7 +145,7 @@ theorem exists_frobenius_pow (K : Type) [Field K] [Finite K] [CharP K 2] (ψ : K
     ∃ s : ℕ, ∀ x : K, ψ x = x ^ 2 ^ s := by
   let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
   have hbij : Function.Bijective ψ := ⟨ψ.injective, Finite.injective_iff_surjective.1 ψ.injective⟩
-  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective ψ hbij) (fun x => by
+  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes (e := RingEquiv.ofBijective ψ hbij) (fun x => by
     have := congrArg (fun f : ZMod 2 →+* K => f x)
       (RingHom.ext_zmod (ψ.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
     simpa using this)

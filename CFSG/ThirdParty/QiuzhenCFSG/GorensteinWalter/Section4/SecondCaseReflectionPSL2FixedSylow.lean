@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseRe
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralOddRotationCentralizer
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -31,104 +33,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem odd_centralizer_le_torus_of_inverting_join_fixed
-    {G : Type u} [Group G] [Finite G]
-    (U : Subgroup G) (s w : G)
-    (hsU : s ∈ U) (hsI : IsInvolution s)
-    (hwU : w ∉ U) (hwsq : w * w = 1)
-    (hwinv : ∀ x : G, x ∈ U → w * x * w⁻¹ = x⁻¹)
-    (hnormalizer : ∀ R : Subgroup G, R ≤ U → R ≠ ⊥ →
-      Subgroup.normalizer (R : Set G) = U ⊔ Subgroup.zpowers w)
-    (X : Subgroup G) (hXodd : ∀ x : G, x ∈ X → Odd (orderOf x))
-    (hXcent : X ≤ Subgroup.centralizer ({s} : Set G)) :
-    X ≤ U := by
-  intro x hx
-  have hxcent : x ∈ Subgroup.centralizer ({s} : Set G) := hXcent hx
-  let R : Subgroup G := Subgroup.zpowers s
-  have hRleU : R ≤ U := Subgroup.zpowers_le.mpr hsU
-  have hRne : R ≠ ⊥ := by
-    intro hbot
-    have hsR : s ∈ R := Subgroup.mem_zpowers s
-    have hsbot : s ∈ (⊥ : Subgroup G) := by simpa [hbot] using hsR
-    exact hsI.1 (Subgroup.mem_bot.mp hsbot)
-  have hsingleton_subset_R : ({s} : Set G) ⊆ (R : Set G) := by
-    intro y hy
-    rw [Set.mem_singleton_iff.mp hy]
-    exact Subgroup.mem_zpowers s
-  have hxcentR : x ∈ Subgroup.centralizer (R : Set G) := by
-    rw [Subgroup.mem_centralizer_iff] at hxcent ⊢
-    intro y hy
-    rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-    have hcs : Commute x s := by
-      have h : s * x = x * s := hxcent s (by simp)
-      exact h.symm
-    exact (hcs.zpow_right n).symm
-  have hxN : x ∈ Subgroup.normalizer (R : Set G) :=
-    (Subgroup.centralizer_le_normalizer (R : Set G)) hxcentR
-  have hN : Subgroup.normalizer (R : Set G) = U ⊔ Subgroup.zpowers w :=
-    hnormalizer R hRleU hRne
-  have hxUw : x ∈ U ⊔ Subgroup.zpowers w := by
-    rw [← hN]
-    exact hxN
-  rcases (mem_sup_zpowers_of_involution_inverts hwU hwsq hwinv).mp hxUw with
-    ⟨u, hu, hx_or⟩
-  rcases hx_or with hxu | hxuw
-  · rw [hxu]
-    exact hu
-  · exfalso
-    have hxodd : Odd (orderOf x) := hXodd x hx
-    have hw_inv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hwsq
-    have hwuw : w * u * w = u⁻¹ := by
-      calc
-        w * u * w = (w * u * w⁻¹) * w * w := by
-          rw [hw_inv]
-          simp [mul_assoc, hwsq]
-        _ = u⁻¹ * w * w := by rw [hwinv u hu]
-        _ = u⁻¹ := by rw [mul_assoc, hwsq, mul_one]
-    have hx2 : (u * w) ^ 2 = 1 := by
-      rw [pow_two]
-      calc
-        (u * w) * (u * w) = u * (w * u * w) := by group
-        _ = u * u⁻¹ := by rw [hwuw]
-        _ = 1 := by simp
-    have hord2 : orderOf (u * w) ∣ 2 :=
-      orderOf_dvd_of_pow_eq_one (by simpa [hxuw] using hx2)
-    have huw_ne : u * w ≠ 1 := by
-      intro h1
-      apply hwU
-      have hw_eq : w = u⁻¹ := by
-        calc
-          w = u⁻¹ * (u * w) := by group
-          _ = u⁻¹ * 1 := by rw [h1]
-          _ = u⁻¹ := by simp
-      simpa [hw_eq] using U.inv_mem hu
-    have hord_eq : orderOf (u * w) = 2 :=
-      orderOf_eq_prime (by simpa [hxuw] using hx2) huw_ne
-    have h2dvd : 2 ∣ orderOf x := by
-      rw [hxuw, hord_eq]
-    exact hxodd.not_two_dvd_nat h2dvd
-
-private lemma gcd_sub_one_two_of_odd_fixed (q : ℕ) (hq : Odd q) :
-    Nat.gcd (q - 1) 2 = 2 := by
-  have h2 : 2 ∣ q - 1 := by
-    rcases hq with ⟨k, hk⟩
-    use k
-    omega
-  exact Nat.dvd_antisymm (Nat.gcd_dvd_right _ _)
-    (Nat.dvd_gcd h2 (dvd_refl 2))
-
-private theorem centralizer_conj_mem_fixed
-    {G : Type u} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G)) :
-    g⁻¹ * x * g ∈ Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  have h' : (g⁻¹ * x * g) * t = t * (g⁻¹ * x * g) := by
-    calc
-      (g⁻¹ * x * g) * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx.eq]
-      _ = t * (g⁻¹ * x * g) := by group
-  exact h'
 
 /-- The reflected-torus core with a fixed Sylow subgroup: given a reflected
 cyclic torus `U` with involution `s₀` and reflecting involution `w`, the
@@ -178,7 +82,7 @@ private theorem secondCase_fixedSylow_of_reflected_torus
         (∀ x : PSL2 K, x ∈ X → Odd (orderOf x)) →
           X ≤ Subgroup.centralizer ({s0} : Set (PSL2 K)) → X ≤ U :=
     fun X hXodd hXcent =>
-      odd_centralizer_le_torus_of_inverting_join_fixed U s0 w
+      odd_centralizer_le_torus_of_inverting_join U s0 w
         hs0U hs0I hwU hwsq hwinv hnormalizer X hXodd hXcent
   obtain ⟨g, hgt⟩ :=
     psl2_involutions_conjugate_of_odd_prime_power K hK s0 t hs0I ht
@@ -332,7 +236,7 @@ private theorem secondCase_fixedSylow_of_reflected_torus
   have hPnotT : ¬ (P : Subgroup (PSL2 K)) ≤ T := by
     intro hPleT
     exact hPnotcyc (Subgroup.isCyclic_of_le hPleT)
-  obtain ⟨s', hs'P, hs'T⟩ := IsConcreteLE.not_le_iff_exists.mp hPnotT
+  obtain ⟨s', hs'P, hs'T⟩ := not_le_iff_exists_mem_notMem.mp hPnotT
   have hs'sup : s' ∈ T ⊔ Subgroup.zpowers s := by
     rw [← hNt]
     exact hPleNt hs'P

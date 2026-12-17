@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,41 +21,9 @@ section TwoPower
 
 variable {X : Type*} [Group X]
 
-theorem mem_of_pow_two_pow_eq_one {N : Subgroup X} [N.Normal] (hN : Odd N.index) {x : X}
-    {k : ℕ} (hx : x ^ 2 ^ k = 1) : x ∈ N := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  have hcop : N.index.Coprime (orderOf x) := by
-    rw [hj]
-    exact Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hN)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact pow_mem (N.pow_index_mem x) m
-
-theorem le_of_isPGroup {N P : Subgroup X} [N.Normal] (hN : Odd N.index) (hP : IsPGroup 2 P) :
-    P ≤ N := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  exact mem_of_pow_two_pow_eq_one hN (k := k) (by simpa using congrArg Subtype.val hk)
-
-theorem eq_one_of_pow_two_pow_eq_one {C : Subgroup X} (hC : Odd (Nat.card C)) {x : X}
-    (hxC : x ∈ C) {k : ℕ} (hx : x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  have h1 : orderOf x ∣ Nat.card C := by
-    have := orderOf_dvd_natCard (⟨x, hxC⟩ : C)
-    rwa [Subgroup.orderOf_mk] at this
-  rcases j with _ | j
-  · rwa [pow_zero, orderOf_eq_one_iff] at hj
-  · rw [hj] at h1
-    exact absurd (hC.of_dvd_nat ((dvd_pow_self 2 (Nat.succ_ne_zero j)).trans h1))
-      (Nat.not_odd_iff_even.mpr even_two)
-
 end TwoPower
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_card_pPrimeCore : Odd (Nat.card (pPrimeCore 2 G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
 namespace EndSetting
 
@@ -59,15 +32,15 @@ include hE
 
 theorem nonempty_endSylow : Nonempty (EndSylow Q) := by
   obtain ⟨t, ht⟩ := hE.exists_isOverlapInv
-  obtain ⟨S, hS, htS⟩ := exists_isSylowOf_le
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using ht.1))
+  obtain ⟨S, hS, htS⟩ := OddStandard.ONanRec.exists_isSylowOf_of_le'
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using ht.1))
     ((zpowers_le).mpr ht.mem_normalizer)
   exact ⟨⟨t, ht, S, hS, htS (mem_zpowers t)⟩⟩
 
 theorem pPrimeCore_le_normalizer : pPrimeCore 2 G ≤ normalizer (Q : Set G) := by
   obtain ⟨E, hEK, hE2, hE4⟩ := hE.main.four
   refine le_normalizer_of_fourGroup hE.main.tight (hEK.trans (twoPrimeLayerIn_le Q)) hE2 hE4
-    odd_card_pPrimeCore ?_
+    GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd ?_
   rw [normalizer_eq_top_iff.mpr inferInstance]
   exact le_top
 
@@ -81,7 +54,7 @@ theorem toBar_mem_centralizer_of_mem {o : normalizer (Q : Set G)}
     have : ((pPrimeCore 2 G).subgroupOf (normalizer (Q : Set G))).Normal :=
       Subgroup.normal_subgroupOf
     exact this.map _ (toBar_surjective Q)
-  have hBodd : Odd (Nat.card B) := odd_card_pPrimeCore.of_dvd_nat (card_bar_dvd _)
+  have hBodd : Odd (Nat.card B) := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd.of_dvd_nat (card_bar_dvd _)
   have hBL : B ⊓ L = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (B.subgroupOf L) with h | h
     · exact disjoint_iff.mp (subgroupOf_eq_bot.mp h)
@@ -127,7 +100,7 @@ theorem false_of_normal_le_map {N : Subgroup (G ⧸ pPrimeCore 2 G)} [N.Normal]
   obtain ⟨E, hEK, hE2, hE4⟩ := hE.main.four
   have hidx : Odd (N.comap π).index := by
     rwa [index_comap_of_surjective N (QuotientGroup.mk'_surjective _)]
-  have hEN : E ≤ N.comap π := le_of_isPGroup hidx (isPGroup_of_sq_eq_one hE2)
+  have hEN : E ≤ N.comap π := Quasithin.I4.le_of_odd_index hidx (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE2)
   obtain ⟨g, hg⟩ : ∃ g : G, g ∉ normalizer (Q : Set G) := by
     by_contra h
     push Not at h
@@ -260,7 +233,7 @@ theorem exists_mulEquiv_dihedral
     have h2 := (M.psi_eq_one_iff _).mp h1
     obtain ⟨k, hk⟩ := X.hS.isPGroup s
     have h3 : toBar Q (inclusion X.S_le s) = 1 := by
-      refine eq_one_of_pow_two_pow_eq_one hodd h2 (k := k) ?_
+      refine eq_one_of_mem_odd hodd h2 (a := k) ?_
       rw [← map_pow, ← map_pow, hk, map_one, map_one]
     have h4 := toBar_injOn_of_isPGroup X.hS.isPGroup s.2 (one_mem X.S)
       (h3.trans (map_one _).symm)

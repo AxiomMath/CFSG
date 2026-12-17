@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Covers
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,13 +16,6 @@ theorem isBenderGroup_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃
   | isPSL2 n hn f => exact .isPSL2 n hn (e.symm.trans f)
   | isSuzuki n hn f => exact .isSuzuki n hn (e.symm.trans f)
   | isPSU3 n hn f => exact .isPSU3 n hn (e.symm.trans f)
-
-theorem center_eq_bot_of_isSimpleGroup {K : Type*} [Group K] [IsSimpleGroup K]
-    (h : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h' | h'
-  · exact h'
-  · obtain ⟨a, b, hab⟩ := h
-    exact absurd (Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top b) a) hab
 
 variable {J : Type*} [Group J]
 
@@ -104,7 +99,7 @@ theorem bender_cover_quotient_of_isCyclic
     rw [hZ₀, Subgroup.zpowers_le]
     exact Subgroup.pow_mem _ c.2 2
   have : Z₀.Normal := Subgroup.normal_of_le_center hle
-  have hcen := center_quotient_eq_map hle (center_eq_bot_of_isSimpleGroup hnonab)
+  have hcen := center_quotient_eq_map hle (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)
   obtain ⟨e⟩ := quotientCenterEquiv hle hcen
   have : Group.IsPerfect J := ⟨hperf⟩
   have hcard : Nat.card (Subgroup.center (J ⧸ Z₀)) = 2 := by

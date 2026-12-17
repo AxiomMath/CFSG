@@ -14,7 +14,7 @@ theorem le_or_commute_of_normal {L P : Subgroup Γ} [L.Normal] [P.Normal]
     (hL : CFSG.IsQuasisimple ↥L) {y : Γ} (hy : y ∈ P) :
     L ≤ P ∨ ∀ l ∈ L, l * y = y * l := by
   have hE : (P.comap L.subtype).Normal := Subgroup.Normal.comap inferInstance _
-  rcases normal_le_center_or_eq_top hL (P.comap L.subtype) with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL (P.comap L.subtype) with hc | htop
   · right
     let α : ↥L →* ↥L :=
       MonoidHom.mk' (fun l => ⟨y * l * y⁻¹, (Subgroup.Normal.conj_mem (H := L) l.1 l.2 y)⟩) (by

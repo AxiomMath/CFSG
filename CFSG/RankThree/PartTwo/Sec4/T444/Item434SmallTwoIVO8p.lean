@@ -91,3 +91,24 @@ theorem item434SmallTwoIV_O8p_of (hO : Item434SmallTwoIV_O8p_27Outer) : Item434S
 end Families
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429E.O8
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.Assembly.RankThreeEven (projOmegaPlus)
+open CFSG.Open (StatedOmega StatedQuadPlus StatedScalars StatedProj)
+open Matrix
+open scoped Matrix
+
+public theorem card_projOmegaPlus : Nat.card (projOmegaPlus 4 (GaloisField 2 1)) = 174182400 := by
+  have hm : CFSG.Open.StatedClassicalModel (projOmegaPlus 4 (GaloisField 2 1)) .POmegaPlus 4 2 1 :=
+    ⟨⟨Nat.prime_two, le_rfl, le_refl 4⟩, GaloisField 2 1, inferInstance, inferInstance,
+      GaloisField.card 2 1 one_ne_zero, ⟨Item434SmallTwoIV.statedOmegaPlusEquiv.symm⟩⟩
+  rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hm).2.2.2.1 rfl]
+  decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429E.O8

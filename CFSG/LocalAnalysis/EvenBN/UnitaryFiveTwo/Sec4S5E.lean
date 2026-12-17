@@ -18,7 +18,7 @@ namespace Data.Hyp
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
 theorem t_comm_of_mem_S (h : d.Hyp) {s : G} (hs : s ∈ d.S) : d.t * s = s * d.t :=
-  (mem_centralizer_singleton_iff.1 (h.R_le_H (mem_sup_left hs))).symm
+  (mem_centralizer_singleton_iff.1 (h.R_le_H (Subgroup.mem_sup_left hs))).symm
 
 end Data.Hyp
 

@@ -45,7 +45,7 @@ theorem exists_lift_elementary {M N : Type} [Group M] [Group N] [Finite M] [Fini
     have h2 : (Nat.card π.ker).factorization p = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hker
     rw [h1, Q.card_eq_multiplicity, hcardPt, hn,
-      Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero n hp.ne_zero), Finsupp.add_apply, h2,
+      Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero n hp.ne_zero), add_apply, h2,
       hp.factorization_pow, Finsupp.single_eq_same, zero_add]
   have hQ'le : Q'.map π ≤ P' := by
     rintro _ ⟨x, hx, rfl⟩

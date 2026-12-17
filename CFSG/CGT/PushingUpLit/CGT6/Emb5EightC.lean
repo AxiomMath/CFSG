@@ -34,7 +34,7 @@ theorem Emb5Cfg.exists_layer (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1)
   refine ⟨Lg.map G.subtype, ⟨Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_⟩⟩
   · rintro g hg _ ⟨x, hx, rfl⟩
     exact conj_mem_map_subtype hg Lg (hnorm.conj_mem x hx ⟨g, hg⟩)
-  · exact isQuasisimple_of_mulEquiv (Lg.equivMapOfInjective G.subtype G.subtype_injective) hL.1
+  · exact LocalCores.isQuasisimple_of_mulEquiv (Lg.equivMapOfInjective G.subtype G.subtype_injective) hL.1
   · have hy' : (⟨y, hYG hy⟩ : ↥G) ∈ (conjClosure Y G).subgroupOf G :=
       Subgroup.mem_subgroupOf.mpr (le_conjClosure hy)
     rcases le_or_commute_of_normal (L := Lg) (P := (conjClosure Y G).subgroupOf G) hL.1 hy' with

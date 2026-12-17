@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C1GNDefs
 import CFSG.Quasithin.Background.C118Main
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNBridgeA
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,12 +18,12 @@ theorem _root_.CFSG.Quasithin.IsC118Pair.subgroupOf {X₁ T T₁ T₂ : Subgroup
     (h : IsC118Pair T T₁ T₂) :
     IsC118Pair (T.subgroupOf X₁) (T₁.subgroupOf X₁) (T₂.subgroupOf X₁) := by
   obtain ⟨h1, h1Z, h1c, h2, h2B, h2c, hΩ⟩ := h
-  have hT₁ : T₁ ≤ T := h1Z.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hT₁ : T₁ ≤ T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hT₂ : T₂ ≤ T := h2B.trans (C1GN.baum_le T)
   have hB : baum T ≤ X₁ := (C1GN.baum_le T).trans hTX
   have hbaum : baum (T.subgroupOf X₁) = (baum T).subgroupOf X₁ := by
     have h' : (baum (T.subgroupOf X₁)).map X₁.subtype = baum T := by
-      rw [← baum_map_of_injective X₁.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hTX]
+      rw [← MS93.S51.baum_map_inj X₁.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hTX]
     rw [← h']
     exact (Subgroup.comap_map_eq_self_of_injective X₁.subtype_injective _).symm
   let eT : ↥(T.subgroupOf X₁) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hTX
@@ -38,11 +39,11 @@ theorem _root_.CFSG.Quasithin.IsC118Pair.subgroupOf {X₁ T T₁ T₂ : Subgroup
   · rw [omegaOneCenterOf_subgroupOf hTX]
     exact fun x hx => Subgroup.mem_subgroupOf.mpr (h1Z (Subgroup.mem_subgroupOf.mp hx))
   · rw [← hcT T₁, Subgroup.comap_equiv_eq_map_symm']
-    exact characteristic_map_equiv_pair eT.symm h1c
+    exact characteristic_map_equiv eT.symm h1c
   · rw [hbaum]
     exact fun x hx => Subgroup.mem_subgroupOf.mpr (h2B (Subgroup.mem_subgroupOf.mp hx))
   · rw [← hcB T₂, Subgroup.comap_equiv_eq_map_symm']
-    exact characteristic_map_equiv_pair eB.symm h2c
+    exact characteristic_map_equiv eB.symm h2c
   · intro Ω _ _ H ι' hι' hH
     have hrange : (ι'.comp eB.symm.toMonoidHom).range = ι'.range := by
       ext y

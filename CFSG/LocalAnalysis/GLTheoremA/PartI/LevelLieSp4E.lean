@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerB1
 import CFSG.LocalAnalysis.GLTheoremA.S6.AltSetup
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultLie
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -44,29 +49,18 @@ theorem not_comm_H : ¬ IsMulCommutative ↥(StatedSp 2 (GaloisField 2 3)) := by
   exact ⟨⟨fun a b => Subtype.ext (h.is_comm.comm (a : ↥(StatedSp 2 (GaloisField 2 3))) b)⟩⟩
 
 
-theorem charP_two_of_card_eight (K : Type) [Field K] [Fintype K] (h : Fintype.card K = 8) :
-    CharP K 2 := by
-  obtain ⟨p, hc, n, hp, hn⟩ := FiniteField.card' K
-  have h8 : p ∣ 8 := by
-    rw [← h, hn]
-    exact dvd_pow_self p (PNat.ne_zero n)
-  have h2 : p ∣ 2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 by norm_num; exact h8)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2
-  subst hp2
-  exact hc
-
 theorem bridge_B2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B 2 q).Valid)
     (hq : q.card = 8) :
     Nonempty ((TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩).Group ≃*
       ↥(StatedSp 2 (GaloisField 2 3))) := by
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 2 q hv (MulEquiv.refl _) with hm | hm
   · rw [h1, h2] at hm
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
     have : Fintype K := Fintype.ofFinite K
     have : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
-    have : CharP K 2 := charP_two_of_card_eight K (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
+    have : CharP K 2 := k328r7f_charP K (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
     have hcard : Fintype.card K = Fintype.card (GaloisField 2 3) := by
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
         GaloisField.card 2 3 (by norm_num)]
@@ -79,43 +73,6 @@ theorem bridge_B2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B 2 q).Va
     exact ⟨e'.trans eP⟩
   · exact absurd (show 3 ≤ 2 from hm.admissible.2.2.1) (by norm_num)
 
-
-theorem fixSubgroup_conj_eq {G : Type} [Group G] (s : G) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer {s} := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have : s * x = x * s := by
-      calc s * x = s * x * s⁻¹ * s := by group
-        _ = x * s := by rw [h]
-    exact this.symm
-  · intro h
-    rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem center_eq_bot_of_simple' {G : Type} [Group G] [IsSimpleGroup G] (hnc : ¬ IsMulCommutative G) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    apply hnc
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have ha : a ∈ Subgroup.center G := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem eq_one_of_conj_eq_one' {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {z : G}
-    (h : MulAut.conj z = 1) : z = 1 := by
-  have hz : z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut G => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  rw [hZ, Subgroup.mem_bot] at hz
-  exact hz
 
 theorem eq_one_of_Pm_eq_one {K : Type} [Field K] [CharP K 2] {A : ↥(StatedSp 2 K)}
     (hP : Pm (mat A) = 1) : A = 1 := by
@@ -167,7 +124,7 @@ theorem downLe_of_parts {S : Type} [Group S] (e : S ≃* ↥(StatedSp 2 (GaloisF
   have : IsSimpleGroup ↥(StatedSp 2 (GaloisField 2 3)) := isSimple_H
   have : IsSimpleGroup S := e.isSimpleGroup
   have hnc : ¬ IsMulCommutative S := not_comm_of_mulEquiv e not_comm_H
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hnc
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonabelian' hnc
   have h3S : 3 ∣ Nat.card S := by
     rw [Nat.card_congr e.toEquiv]
     have h := Subgroup.card_subgroup_dvd_card (D0 (GaloisField 2 3))
@@ -176,7 +133,7 @@ theorem downLe_of_parts {S : Type} [Group S] (e : S ≃* ↥(StatedSp 2 (GaloisF
   intro α hα I hI
   by_cases hin : α ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨s, rfl⟩ := hin
-    rw [fixSubgroup_conj_eq] at hI
+    rw [u42_fix_conj] at hI
     have hs3 : s ^ 3 = 1 := by
       apply eq_one_of_conj_eq_one' hZ
       rw [map_pow]
@@ -199,11 +156,11 @@ theorem downLe_of_parts {S : Type} [Group S] (e : S ≃* ↥(StatedSp 2 (GaloisF
         exact h3S
       have hnctop : ¬ IsMulCommutative (⊤ : Subgroup S) :=
         not_comm_of_mulEquiv Subgroup.topEquiv hnc
-      obtain ⟨eP⟩ := pSimple_equiv_of_simple' (⊤ : Subgroup S) hnctop h3top
+      obtain ⟨eP⟩ := LevelLieU4E.pSimple_equiv_of_simple (⊤ : Subgroup S) hnctop h3top
       rw [hIt, kLevel_congr 3 eP, kLevel_congr 3 Subgroup.topEquiv]
-      exact kLevel_le_two_of_k2' hS
+      exact i1412L_kLevel_le_two hS
     · have hI' := glaPComponent_map_mulEquiv Nat.prime_three e hI
-      rw [map_centralizer_equiv'] at hI'
+      rw [lmap_centralizer] at hI'
       have hs'3 : (e s) ^ 3 = 1 := by
         rw [← map_pow, hs3, map_one]
       have hs'1 : e s ≠ 1 := fun h => hs1 (e.injective (h.trans (map_one e).symm))
@@ -211,7 +168,7 @@ theorem downLe_of_parts {S : Type} [Group S] (e : S ≃* ↥(StatedSp 2 (GaloisF
         by_cases h0 : Pm (mat (e s)) = 0
         · exact hB (e s) hs'3 h0 _ hI'
         · exact typeA_kLevel hK hs'3 h0 (Pm_ne_one_of_ne_one hs'1) hI'
-      obtain ⟨eI⟩ := pSimple_map_equiv' 3 e I
+      obtain ⟨eI⟩ := LevelLieU.pSimple_map_equiv 3 e I
       rw [← kLevel_congr 3 eI]
       exact hk
   · exact hout α hα hin I hI

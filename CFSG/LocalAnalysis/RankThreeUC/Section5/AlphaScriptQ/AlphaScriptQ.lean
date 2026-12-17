@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 import all CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

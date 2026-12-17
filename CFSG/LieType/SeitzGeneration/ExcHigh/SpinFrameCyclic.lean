@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameToral
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -163,13 +166,13 @@ theorem polarNondegOn_of_minimal_cyc (hgO : g ∈ TauCeti.QuadraticMap.orthogona
           rw [QuadraticMap.map_add Q a b, ha.2, hb.2, hSS a ha.1 b hb.1]; simp⟩
         zero_mem' := ⟨S.zero_mem, QuadraticMap.map_zero Q⟩
         smul_mem' := fun c a ha => ⟨S.smul_mem c ha.1, by
-          rw [map_smul_eq_sq, ha.2, mul_zero]⟩ }
+          rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, ha.2, mul_zero]⟩ }
     have hS₀st : ∀ x ∈ S₀, g x ∈ S₀ := fun x hx =>
       ⟨hst x hx.1, by rw [map_of_mem hgO, hx.2]⟩
     rcases hmin S₀ (fun s hs => hs.1) hS₀st with h0 | hfull
     · obtain ⟨s, hsS, hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hS0
       have hgs : g s ≠ s := fun h => hs0 (hSfix s hsS h)
-      have hQ2 : (2 : K) * Q s = 0 := by rw [← polar_self_eq_two_mul]; exact hSS s hsS s hsS
+      have hQ2 : (2 : K) * Q s = 0 := by rw [← HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]; exact hSS s hsS s hsS
       have hd : g s - s ∈ S₀ := by
         refine ⟨S.sub_mem (hst s hsS) hsS, ?_⟩
         rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
@@ -306,7 +309,7 @@ theorem IsPieceCyc.anisotropic {P : Submodule K V} (hP : IsPieceCyc Q g P)
       rw [← pow_mul]
       have h3 : 2 * (k + 1) = p + 1 := by omega
       rw [h3, pow_succ, hgp, one_mul]
-    have h4 := OrthBlk.pow_apply_of_fixed h (k + 1)
+    have h4 := pow_apply_of_mem_fixSub h (k + 1)
     rw [← h1] at h4
     exact h4
   have hg2p : (g ^ 2) ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hgp, one_pow]
@@ -358,7 +361,7 @@ theorem IsPieceCyc.anisotropic {P : Submodule K V} (hP : IsPieceCyc Q g P)
   rw [← hspan] at hgtP
   obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp hgtP
   have hQgt : Q (g t) = 0 := by rw [map_of_mem hgO, hQt]
-  rw [← hαβ, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hsQ, hQt,
+  rw [← hαβ, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hsQ, hQt,
     polar_smul_left_eq, polar_smul_right_eq] at hQgt
   have hαβ0 : α * β * polar Q s t = 0 := by linear_combination hQgt
   rcases mul_eq_zero.mp hαβ0 with h3 | h3
@@ -405,7 +408,7 @@ theorem exists_goodPlanes_cyclic (hQ : (polarBilin Q).Nondegenerate) (hp : p.Pri
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self s))
       (fun x hx => by
         obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx
-        rw [map_smul_eq_sq, hsQ, mul_zero])
+        rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hsQ, mul_zero])
     simpa using Submodule.span_singleton_eq_bot.mp this
   refine exists_goodPlanes_of_decomposition (P := P) (V₀ := V₀)
     (S := {h | ∃ i : ℕ, h = g ^ i}) (fun i => (hP i).2.1) hPdim
@@ -421,7 +424,7 @@ theorem exists_goodPlanes_cyclic (hQ : (polarBilin Q).Nondegenerate) (hp : p.Pri
   · rintro h ⟨i, rfl⟩ j x hx
     exact OrthBlk.pow_apply_mem (hP j).2.2.1 i x hx
   · rintro h ⟨i, rfl⟩ x hx
-    rw [OrthBlk.pow_apply_of_fixed (OrthBlk.mem_fixIn.mp hx).2 i]
+    rw [pow_apply_of_mem_fixSub (OrthBlk.mem_fixIn.mp hx).2 i]
     exact hx
 
 end Cyclic

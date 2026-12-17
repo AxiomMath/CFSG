@@ -17,7 +17,7 @@ theorem false_of_binaryNaturalSp4_one {V : Type} [CommGroup V] {L : Subgroup (Mu
     {U Z : Subgroup V} (hq : CFSG.IsQuasisimple ↥L) (h : BinaryNaturalSp4 L U Z 1) : False := by
   obtain ⟨π, hπ⟩ := asSp4S6 V L U Z h
   have : Group.IsPerfect ↥L := hq.1
-  have : Nontrivial ↥L := nontrivial_of_isQuasisimple hq
+  have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
   exact not_surjective_perm_of_perfect (n := 6) (by norm_num) ⟨π, hπ.1⟩
 
 @[expose] def AsB51NonsplitOffSp4 : Prop :=

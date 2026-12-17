@@ -73,12 +73,12 @@ theorem facts_of_isZ3PGLThreePi {e : G} {Y' A : Subgroup G}
     rw [Subgroup.mem_bot]
     exact ψ.injective (h1.trans ψ.map_one.symm)
   · obtain ⟨D, hD, hD9⟩ := Sec13.exists_elemAbelian_nine_projImage_slPi hK hq
-    have hDb := Sec13.isElemAbelian_map hD ψ.symm.toMonoidHom
+    have hDb := Quasithin.H.ZTrans.isElemAbelian_map_hom hD ψ.symm.toMonoidHom
     have hDb9 : Nat.card (D.map ψ.symm.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective ψ.symm.injective, hD9]
     obtain ⟨S, -, hS, hS9, -⟩ := Sec13.exists_elemAbelian_map_eq (H := Y') (M := ⊤) hDb
       (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    refine ⟨S.map Y'.subtype, ?_, Sec13.isElemAbelian_map hS _, ?_⟩
+    refine ⟨S.map Y'.subtype, ?_, Quasithin.H.ZTrans.isElemAbelian_map_hom hS _, ?_⟩
     · rintro _ ⟨s, -, rfl⟩
       exact s.2
     · rw [Subgroup.card_map_of_injective Y'.subtype_injective, hS9, hDb9]

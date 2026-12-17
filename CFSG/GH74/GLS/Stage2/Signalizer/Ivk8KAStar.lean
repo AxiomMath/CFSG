@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Stmt813
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -44,9 +47,9 @@ theorem pcfg_star_map {Y : Type} [Group Y] {i : Fin 4} (χ : Y ≃* ↥S) {α : 
         exact hmem
       rw [hχ]
       exact h1
-    rw [← fixSub_congr] at hfix
+    rw [← Bender.Thm1.fixSub_congr] at hfix
     obtain ⟨y, hyfix, hyχ⟩ := hfix
-    have hn := mem_normalizer_map (toPerm χ) (hnorm y hyfix)
+    have hn := map_mem_normalizer (toPerm χ) (hnorm y hyfix)
     rw [toPerm_conj] at hn
     have hy : (χ y : Perm42) = s := congrArg Subtype.val hyχ
     rw [hy] at hn
@@ -58,13 +61,13 @@ theorem kay_star_L34_full
     (hP : IsPGroup p ↥P) (hP1 : P ≠ ⊥) (hcomm : ∀ e ∈ P, e * α = α * e)
     (hnorm : ∀ c ∈ fixSub α, MulAut.conj c ∈ normalizer (P : Set (MulAut Y))) :
     p = 3 ∧ UnitaryFix α ∧ Nat.card ↥P = 9 ∧ α ∉ innSub Y := by
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hF
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hF
   have h2' : MulAut.congr ψ α * MulAut.congr ψ α = 1 := by rw [← map_mul, hα2, map_one]
   have h1' : MulAut.congr ψ α ≠ 1 := fun h =>
     hα1 ((MulAut.congr ψ).injective (h.trans (map_one _).symm))
   obtain ⟨i, β, hβ⟩ := exists_class_rep h2' h1'
   obtain ⟨χ, hχ⟩ : ∃ χ : Y ≃* ↥S, MulAut.congr χ α = Cls3.conjIso (rrR i) :=
-    ⟨ψ.trans β, by rw [congr_trans]; exact hβ⟩
+    ⟨ψ.trans β, by rw [ksMulAut_congr_trans]; exact hβ⟩
   have hcfg := pcfg_star_map χ hχ hp hp2 hP hP1 hcomm hnorm
   obtain ⟨hi3, hp3, hcard⟩ := star_model_of starModel_thm hcfg
   subst hi3
@@ -89,7 +92,7 @@ theorem kay_star_L34_full
 theorem invol_not_comm_order_three {Y : Type} [Group Y] [Finite Y] (hF : LieModel Y .PSL 3 2 2)
     (_hs : IsSimpleGroup Y) {t b : Y} (ht2 : t * t = 1) (ht1 : t ≠ 1) (hb : orderOf b = 3) :
     t * b ≠ b * t := by
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hF
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hF
   intro hcomm
   have ht : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
   have ht'S : (ψ t : Perm42) ∈ S := (ψ t).2

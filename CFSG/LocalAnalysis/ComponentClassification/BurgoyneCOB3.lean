@@ -50,10 +50,10 @@ theorem mem_oIsoBlock_compl_of_blkL_eq_one {J : Finset (Fin d)} {B : GL (Fin d) 
     (h1 : blkL (compInd K J) (B : Matrix (Fin d) (Fin d) K) = 1) : B ∈ oIsoBlock K hw Jᶜ := by
   have hB' : (B : Matrix (Fin d) (Fin d) K) * compInd K Jᶜ = compInd K Jᶜ * B := by
     rw [compInd_compl, mul_sub, sub_mul, mul_one, one_mul, hB]
-  have e : B = blkLGL (compInd_mul_self Jᶜ) B hB' := by
+  have e : B = blkLGL (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self Jᶜ) B hB' := by
     apply Units.ext
     rw [coe_blkLGL, compInd_compl]
-    exact eq_blkL_one_sub_of_blkL_eq_one (compInd_mul_self J) hB h1
+    exact eq_blkL_one_sub_of_blkL_eq_one (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J) hB h1
   rw [e]
   exact blkLGL_mem_oIsoBlock hw Jᶜ hBI hB'
 
@@ -180,7 +180,7 @@ theorem b3_false (hK : ringChar K ≠ 2) (hker : OKer (oQ (diagGL hw))) {J I : F
       ← Matrix.smul_one_eq_diagonal]
   have hCm : blkL (compInd K Iᶜ) (B₁ : Matrix (Fin d) (Fin d) K) ^ m =
       (a : K) • (1 - compInd K Iᶜ) + compInd K Iᶜ := by
-    rw [blkL_pow (compInd_mul_self Iᶜ) (hcIc hS₁), hBm, blkL, Matrix.smul_mul, Matrix.one_mul]
+    rw [blkL_pow (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self Iᶜ) (hcIc hS₁), hBm, blkL, Matrix.smul_mul, Matrix.one_mul]
   have hCodd : blkL (compInd K Iᶜ) (B₁ : Matrix (Fin d) (Fin d) K) ^ m =
       blkL (compInd K Iᶜ) (B₁ : Matrix (Fin d) (Fin d) K) := by
     obtain ⟨k, rfl⟩ := hm

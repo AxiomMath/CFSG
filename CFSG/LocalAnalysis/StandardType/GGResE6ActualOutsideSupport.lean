@@ -70,18 +70,17 @@ public import Certificates.Certificate1952
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13604
 public import Certificates.Certificate13657
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate830101
 public import CFSG.LocalAnalysis.StandardType.GGResE6ActualInsideSupport
 public import CFSG.LocalAnalysis.StandardType.GGResE6ActualSevenRootSupport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -243,10 +242,6 @@ lemma e6_pair_action
       rw [map_sub, map_smul, horth, smul_zero, sub_zero]
       module
 
-lemma zmod3_sq_eq_one_of_ne_zero (b : ZMod 3) (hb : b ≠ 0) : b * b = 1 := by
-  revert b
-  decide +kernel
-
 lemma e6_pair_isometry
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -289,9 +284,9 @@ lemma e6_pair_Bgww
   let v1 : V := Hcomb h (rootVec m1)
   let v2 : V := Hcomb h (rootVec m2)
   have h1 : Bform v1 w * Bform v1 w = 1 :=
-    zmod3_sq_eq_one_of_ne_zero (Bform v1 w) hb1
+    zmod3_sq_eq_one (Bform v1 w) hb1
   have h2 : Bform v2 w * Bform v2 w = 1 :=
-    zmod3_sq_eq_one_of_ne_zero (Bform v2 w) hb2
+    zmod3_sq_eq_one (Bform v2 w) hb2
   rw [e6_pair_action Bform h α hpair hB hlin hgenB hinv w m1 m2 horth]
   change Bform (w - Bform v1 w • v1 - Bform v2 w • v2) w = 2
   simp only [map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
@@ -607,10 +602,6 @@ lemma e6HComb_sub_smul {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (h : Fin 6 → V) (u : Fin 6 → ZMod 3) (c : ZMod 3) (v : Fin 6 → ZMod 3) :
     Hcomb h (u - c • v) = Hcomb h u - c • Hcomb h v := by
   rw [e6HComb_sub, e6HComb_smul]
-
-lemma zmod3_two_mul_eq_two (x : ZMod 3) (h : 2 * x = 2) : x = 1 := by
-  revert x
-  decide +kernel
 
 theorem e6_actual_norm1_outside_false
     {G : Type} [Group G] [Finite G]

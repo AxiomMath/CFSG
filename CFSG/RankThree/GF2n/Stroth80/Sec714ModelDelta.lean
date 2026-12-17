@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Stmt
 import CFSG.RankThree.GF2n.Stroth80.Sec7Transport
 import CFSG.RankThree.GF2n.Stroth80.Sec111Order
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,12 +94,6 @@ omit [Finite G] in
 theorem mk_mem_bar {S : Subgroup G} (m : ↥M) (hm : (m : G) ∈ S) :
     (QuotientGroup.mk m : Mbar M Q) ∈ bar M Q S :=
   Subgroup.mem_map.mpr ⟨m, Subgroup.mem_subgroupOf.mpr hm, rfl⟩
-
-omit [Finite G] in
-theorem exists_of_mem_bar {S : Subgroup G} {g : Mbar M Q} (hg : g ∈ bar M Q S) :
-    ∃ m : ↥M, (m : G) ∈ S ∧ (QuotientGroup.mk m : Mbar M Q) = g := by
-  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hg
-  exact ⟨m, Subgroup.mem_subgroupOf.mp hm, rfl⟩
 
 section Sub
 
@@ -216,7 +211,7 @@ theorem dmap_CN_facts (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStateme
   obtain ⟨hψV, -, hψW⟩ := psi_facts h310chi hS hs.toSec5 (Or.inr hs.omegaNat) tm rfl
   have hcomm : (QuotientGroup.mk m : Mbar M Q) * QuotientGroup.mk tm =
       QuotientGroup.mk tm * QuotientGroup.mk m :=
-    ((mk_commute_iff m tm).mpr (hc.Rt_comm_mem_Q hmR)).eq
+    ((caseA2_commute_iff m tm).mpr (hc.Rt_comm_mem_Q hmR)).eq
   refine (hψW _).mp ?_
   rw [dmap_comm hcomm.symm e]
   exact h1 _ (hψV e)
@@ -294,5 +289,27 @@ theorem delta_conj (hS : IsTensorSetup hc n M₀ ρ b) {t : G} (ht : t ∈ LB M 
   rw [e2, map_sub, hinv]
 
 end Delta
+
+end CFSG.RankThree.GF2n.Stroth80.S714
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.S714
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} [(Q.subgroupOf M).Normal] {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} {ρ : Mbar M Q →* Multiplicative (AddAut M₀.E)}
+
+omit [Finite G] [Finite K] in
+public theorem dmap_act_comm {g x : Mbar M Q} (hgx : g * x = x * g) (e : M₀.E) :
+    dmap ρ g ((ρ x).toAdd e) = (ρ x).toAdd (dmap ρ g e) := by
+  have h1 : (ρ g).toAdd ((ρ x).toAdd e) = (ρ x).toAdd ((ρ g).toAdd e) := by
+    have e1 : (ρ (g * x)).toAdd e = (ρ g).toAdd ((ρ x).toAdd e) := by
+      rw [map_mul]
+      rfl
+    have e2 : (ρ (x * g)).toAdd e = (ρ x).toAdd ((ρ g).toAdd e) := by
+      rw [map_mul]
+      rfl
+    rw [← e1, ← e2, hgx]
+  simp only [dmap, map_sub, h1]
 
 end CFSG.RankThree.GF2n.Stroth80.S714

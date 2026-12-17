@@ -4,18 +4,14 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L66In
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem asc82_84z_t_mem_centralizer {G : Type} [Group G] [Finite G] {t : G}
-    {L : Subgroup G} (hS : Sec3SettingLB G t L) : t ∈ centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le hx)
 
 private theorem asc82_84z_type {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     {z g : G} {B : Subgroup G} (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (hM : Asc82Tab6M)
@@ -25,9 +21,9 @@ private theorem asc82_84z_type {G : Type} [Group G] [Finite G] {t : G} {L S : Su
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hctx.omega6m⟩
   have hz2 : orderOf z = 2 := hctx.pocket.1
   obtain ⟨c, hc⟩ := isConj_iff_inv_mul.mp huconj
-  have hu2 : orderOf u = 2 := by rw [← hc, orderOf_conjugate_eq, hz2]
+  have hu2 : orderOf u = 2 := by rw [← hc, GF2Type.CenterFour.orderOf_conj_eq', hz2]
   have huN : u ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS u huC)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS u huC)
   have hlayer : layerCent L u = ⊥ := by
     have h := h37 G t L hS z c hctx.pocket (by rw [hc]; exact huC)
     rw [hc] at h
@@ -42,7 +38,7 @@ theorem sec8s_not_isConj_z_t {G : Type} [Group G] [Finite G] {t : G} {L S : Subg
   intro hzt
   have hS : Sec3SettingLB G t L := hctx.toSec3SettingLB
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hctx.omega6m⟩
-  have htCL : t ∈ centralizer (L : Set G) := asc82_84z_t_mem_centralizer hS
+  have htCL : t ∈ centralizer (L : Set G) := sec68_t_mem_centralizer hS
   have htC : t ∈ centralizer ({t} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have htype : InducesTypeSome L t 6 (-1) 4 1 := asc82_84z_type h36 h37 hM hctx htC hzt
   have htN : t ∈ normalizer (L : Set G) := (Subgroup.centralizer_le_normalizer (L : Set G)) htCL
@@ -55,7 +51,7 @@ theorem asc82Lemma84Z_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h82 : Asc82L
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hctx.omega6m⟩
   have hz2 : orderOf z = 2 := hctx.pocket.1
   have hzL : z ∈ L := hctx.pocket.mem
-  have htCL : t ∈ centralizer (L : Set G) := asc82_84z_t_mem_centralizer hS
+  have htCL : t ∈ centralizer (L : Set G) := sec68_t_mem_centralizer hS
   have hzt_comm : z * t = t * z :=
     Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le hzL)
   have hnotConj : ¬ IsConj z t := sec8s_not_isConj_z_t h36 h37 hM hctx
@@ -63,9 +59,9 @@ theorem asc82Lemma84Z_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h82 : Asc82L
   constructor
   · rintro ⟨hwconj, hwC⟩
     obtain ⟨c, hc⟩ := isConj_iff_inv_mul.mp hwconj
-    have hw2 : orderOf w = 2 := by rw [← hc, orderOf_conjugate_eq, hz2]
+    have hw2 : orderOf w = 2 := by rw [← hc, GF2Type.CenterFour.orderOf_conj_eq', hz2]
     have hwN : w ∈ normalizer (L : Set G) :=
-      mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS w hwC)
+      CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS w hwC)
     have htype : InducesTypeSome L w 6 (-1) 4 1 := asc82_84z_type h36 h37 hM hctx hwC hwconj
     have hin := (hM.inner_iff G L hLM w hw2 hwN).mpr htype
     have hwt : w ≠ t := by

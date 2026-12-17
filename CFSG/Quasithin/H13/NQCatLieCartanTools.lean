@@ -65,7 +65,7 @@ theorem torusConcl_of_le [Finite G] {C U H : Subgroup G} {alt : Prop} (hUC : U �
   have hcard : Nat.card (E.map C.subtype) = 16 := by
     rw [Subgroup.card_map_of_injective C.subtype_injective]
     exact hE16
-  obtain ⟨h1, h2⟩ := h _ hEU' (isElemAbelian_map hE _) hcard hEC'
+  obtain ⟨h1, h2⟩ := h _ hEU' (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _) hcard hEC'
   have heq : H.subgroupOf C ⊓ Subgroup.centralizer (E : Set ↥C) =
       (H ⊓ Subgroup.centralizer ((E.map C.subtype : Subgroup G) : Set G)).subgroupOf C := by
     ext x

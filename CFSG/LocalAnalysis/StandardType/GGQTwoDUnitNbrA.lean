@@ -41,15 +41,6 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
   {a b c : Fin m} {α : MulAut ↥Bs} {g : G} {b' : ↥Bs}
 
-theorem qtwoDB16_dSign_single {m : ℕ} {a b c : Fin m} (hca : c ≠ a) (hcb : c ≠ b) :
-    dSign m a b (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
-  have hsingle : Pi.single c (1 : ZMod 3) = dBasis m c :=
-    (Pi.basisFun_apply (ZMod 3) (Fin m) c).symm
-  have hnot : ¬ (c = a ∨ c = b) := by tauto
-  have hfix : dSign m a b (dBasis m c) = dBasis m c := by
-    rw [dSign_apply, ite_eq_right hnot, one_smul]
-  rw [hsingle, hfix]
-
 theorem qtwoDB16_sum_dBasis_eq_one (m : ℕ) :
     (∑ j, dBasis m j) = (1 : DVec m) := by
   funext k

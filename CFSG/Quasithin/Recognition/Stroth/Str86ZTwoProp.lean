@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA12Quot
 public import CFSG.RankThree.GF2n.Tim81.Sec2.NaturalFixedPointwise
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 namespace CFSG.Quasithin.Stroth
@@ -205,7 +206,7 @@ theorem str86_natural_case_false
         exact h
       have hmem : (⟨s, hsH⟩ : ↥H) ∈ pCore 2 ↥H :=
         (QuotientGroup.eq_one_iff _).mp hmk1
-      have := (F1.mem_pCore_iff_coe (⟨s, hsH⟩ : ↥H)).mp hmem
+      have := (A38c8.mem_pCore_iff_coe' (⟨s, hsH⟩ : ↥H)).mp hmem
       rwa [str86_pCoreOf_u3H hF.toW] at this
     let y : G := s * x * s⁻¹ * x⁻¹
     have hyZ : y ∈ Z2 L1 L2 S := by
@@ -377,7 +378,7 @@ theorem str86_orth_case_cards
   have hfixcard : Nat.card (fixedSub ρ A) = 2 ^ l := by
     exact IsOrthModule.card_fixedSub (hF := hl) horth' A hA2 hAcard
   have hR : Hyp111R L1 L2 S := Hyp111R.of_hyp111 rankOneListedFacts hF.1
-  obtain ⟨g, hgL1, hgborel⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR)
+  obtain ⟨g, hgL1, hgborel⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR)
   have hgB : g ∉ bigB L1 L2 S := by
     intro h
     apply hgborel
@@ -418,7 +419,7 @@ theorem str86_orth_case_cards
         (show Subgroup.centralizer (E : Set G) ⊓ W ≤ Z2 L1 L2 S from
           inf_le_right.trans hWZ2)]
     rw [h1, Subgroup.inf_relIndex_right]
-    exact Subgroup.relIndex_le_of_le_right hWZ2 (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hWZ2 (relIndex_ne_zero_of_finite' _ _)
   have hrelcard : (W ⊓ Subgroup.centralizer (E : Set G)).relIndex W = 2 ^ (3 * l) := by
     have h := Subgroup.relIndex_mul_card (H := W ⊓ Subgroup.centralizer (E : Set G)) (K := W)
     rw [inf_eq_left.mpr inf_le_left, hfixcardE] at h

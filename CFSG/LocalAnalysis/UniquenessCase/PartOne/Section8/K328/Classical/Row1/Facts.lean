@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -19,20 +20,6 @@ private theorem k328r1f_omega_facts {F : Type} [Field F] [Fintype F] (hF : Finty
     exact one_ne_zero (by linear_combination hω - h2)
   · intro h
     exact one_ne_zero (by linear_combination hω - h - ω * h2)
-
-private theorem k328r1f_orderOf_diag {F : Type} [Field F] (g : GL (Fin 4) F) (v : Fin 4 → F)
-    (hg : (g : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal v) (h3 : ∀ i, v i ^ 3 = 1)
-    (i : Fin 4) (hi : v i ≠ 1) : orderOf g = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime ?_ ?_
-  · apply Units.ext
-    rw [Units.val_pow_eq_pow_val, hg, Matrix.diagonal_pow, Units.val_one]
-    have : v ^ 3 = 1 := funext fun j => by simpa using h3 j
-    rw [this, Matrix.diagonal_one']
-  · intro h1
-    apply hi
-    have := congrArg (fun m : GL (Fin 4) F => (m : Matrix (Fin 4) (Fin 4) F) i i) h1
-    simpa [hg] using this
 
 private theorem k328r1f_not_mem_zpowers {F : Type} [Field F] {ω : F} (z₀ t₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
@@ -67,10 +54,6 @@ private theorem k328r1f_not_mem_zpowers {F : Type} [Field F] {ω : F} (z₀ t₀
     rw [sq]
     exact this
 
-private theorem k328r1f_exists_gl {F : Type} [Field F] (M : Matrix (Fin 4) (Fin 4) F)
-    (h : M.det = 1) : ∃ g : GL (Fin 4) F, (g : Matrix (Fin 4) (Fin 4) F) = M :=
-  ⟨((Matrix.isUnit_iff_isUnit_det M).2 (by rw [h]; exact isUnit_one)).unit, IsUnit.unit_spec _⟩
-
 private theorem k328r1f_mem_centralizer {F : Type} [Field F] {z₀ g : GL (Fin 4) F}
     (hdet : (g : Matrix (Fin 4) (Fin 4) F).det = 1)
     (hcomm : (z₀ : Matrix (Fin 4) (Fin 4) F) * g = g * z₀) :
@@ -88,11 +71,11 @@ private theorem k328r1f_commutator_eq {F : Type} [Field F] {g d z : GL (Fin 4) F
 private theorem k328r1f_z_mem {F : Type} [Field F] {ω : F} (hω3 : ω ^ 3 = 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1]) :
     z₀ ∈ stdComp (StatedSL 4 F) z₀ := by
-  obtain ⟨P, hP⟩ := k328r1f_exists_gl (F := F)
+  obtain ⟨P, hP⟩ := k328r1c_exists_gl (F := F)
     !![0, 0, 1, 0; 1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 0, 1] (by
       rw [Matrix.det_succ_row_zero]
       simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Fin.succAbove])
-  obtain ⟨D, hD⟩ := k328r1f_exists_gl (F := F) (Matrix.diagonal ![1, ω ^ 2, ω, 1]) (by
+  obtain ⟨D, hD⟩ := k328r1c_exists_gl (F := F) (Matrix.diagonal ![1, ω ^ 2, ω, 1]) (by
     rw [Matrix.det_diagonal, Fin.prod_univ_four]
     simp
     linear_combination hω3)
@@ -126,12 +109,12 @@ private theorem k328r1f_t_mem {F : Type} [Field F] {ω : F} (h2 : (2 : F) = 0) (
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
     (ht : (t₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω ^ 2, 1, 1]) :
     t₀ ∈ stdComp (StatedSL 4 F) z₀ := by
-  obtain ⟨τ, hτ⟩ := k328r1f_exists_gl (F := F)
+  obtain ⟨τ, hτ⟩ := k328r1c_exists_gl (F := F)
     !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] (by
       rw [Matrix.det_succ_row_zero]
       simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Fin.succAbove]
       linear_combination (-1 : F) * h2)
-  obtain ⟨D, hD⟩ := k328r1f_exists_gl (F := F) (Matrix.diagonal ![1, ω, ω ^ 2, 1]) (by
+  obtain ⟨D, hD⟩ := k328r1c_exists_gl (F := F) (Matrix.diagonal ![1, ω, ω ^ 2, 1]) (by
     rw [Matrix.det_diagonal, Fin.prod_univ_four]
     simp
     linear_combination hω3)

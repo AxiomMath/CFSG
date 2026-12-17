@@ -91,3 +91,19 @@ theorem coe_diagHom (x : Kˣ × Kˣ) :
   (torusSL K p).map (proj 3 K)
 
 end CFSG.Quasithin.H13.NQCore.L3Odd
+
+end
+
+namespace CFSG.Quasithin.H13.NQCore.L3Odd
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem diagHom_injective : Function.Injective (diagHom : Kˣ × Kˣ →* SL(3, K)) := by
+  intro x y h
+  have h1 := congrArg (fun g : SL(3, K) => ((g : Matrix (Fin 3) (Fin 3) K) 0 0)) h
+  have h2 := congrArg (fun g : SL(3, K) => ((g : Matrix (Fin 3) (Fin 3) K) 1 1)) h
+  simp [diagMat] at h1 h2
+  exact Prod.ext (Units.ext h1) (Units.ext h2)
+
+end CFSG.Quasithin.H13.NQCore.L3Odd

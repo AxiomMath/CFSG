@@ -74,7 +74,7 @@ theorem hermitianRoot_center_pow_two_of_coordinates
   let e : hermitianUnipotentCoord J ≃* R :=
     (MulEquiv.ofBijective f.rangeRestrict
       ⟨MonoidHom.rangeRestrict_injective_iff.mpr
-        (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ), f.rangeRestrict_surjective⟩).trans
+        (Converse.hUPSU_injective J hJ), f.rangeRestrict_surjective⟩).trans
         (MulEquiv.subgroupCongr hrange)
   have hcomm_map : (commutator (hermitianUnipotentCoord J)).map e.toMonoidHom =
       commutator R := by

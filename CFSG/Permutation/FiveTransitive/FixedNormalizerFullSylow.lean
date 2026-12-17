@@ -55,7 +55,7 @@ private theorem image_card
   rw [W.card_eq_multiplicity, hperm, hseven]
   change 2 ^ (5040).factorization 2 = 16
   rw [show 5040 = 2 ^ 4 * 315 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
   norm_num

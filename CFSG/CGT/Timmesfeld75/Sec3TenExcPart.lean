@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.Sec3TenFpf
 public import CFSG.CGT.Timmesfeld75.Sec3TenExcBasic
 public import CFSG.CGT.Timmesfeld75.Sec3TenCaseA
 public import CFSG.CGT.Timmesfeld75.Sec3TenCaseB2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -50,7 +51,7 @@ theorem Sec3.exists_mul_of_mem_normalizer_dihedral [Finite G] (hS : Sec3 T T₁)
   have hss : s * s = 1 := by
     rw [hs, ← map_mul]
     have : (⟨t₀, ht₀X⟩ * ⟨t₀, ht₀X⟩ : ↥(T ⊔ T₁)) = 1 :=
-      Subtype.ext (elemAbelian_mul_self hTab ht₀T)
+      Subtype.ext (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht₀T)
     rw [this, map_one]
   have hcard : Nat.card ((T.subgroupOf (T ⊔ T₁)).map mk) = 2 := hS.card_map_dihedral hn e
   have hsT : s ∈ (T.subgroupOf (T ⊔ T₁)).map mk :=
@@ -95,7 +96,7 @@ theorem Sec3.exists_mul_of_mem_normalizer_dihedral [Finite G] (hS : Sec3 T T₁)
       calc b * s = (b * s * b⁻¹) * b := by group
         _ = s * b := by rw [hbs]
     rw [← map_mul, ← map_mul, this]
-  obtain ⟨j, hj⟩ := dih_exists_sr_of_sq hn (by rw [← map_mul, hss, map_one])
+  obtain ⟨j, hj⟩ := exists_eq_sr hn (by rw [← map_mul, hss, map_one])
     (fun h => hs1 (e.injective (h.trans (map_one e).symm)))
   rw [hj] at hbs'
   rcases dih_eq_one_or_of_comm_sr hn j hbs' with h1 | h1

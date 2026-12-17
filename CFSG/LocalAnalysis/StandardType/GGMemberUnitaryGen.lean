@@ -85,7 +85,7 @@ theorem ggGenConcl_unitary_nbr {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
     have h6X : Nat.card (ggRankOneIn X Bs
         ((ε (Equiv.swap a b) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs)) = 6 := by
       rw [hεpair a b hab, ggMUG1_card_map K 2 f m ψ hKcard hker (by omega) ⟨0, by omega⟩,
-        ggMUG1_card_su_two K 2 f hKcard, hf]
+        ggPhanNSAGenAux_card_su_two K 2 f hKcard, hf]
       norm_num
     obtain ⟨rL, hrLA, hrLC⟩ := hrL
     obtain ⟨a', ha'A, hra'⟩ := ggCoxRefl_conj_of_connected e hconn hrLC hrXC

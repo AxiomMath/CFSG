@@ -34,7 +34,7 @@ theorem index : (genSub {r : FreeGroup (Fin 5) | r ∈ coverWs.map FreeGroup.mk}
       (subsetOf 5 [0, 1, 2, 3])).FiniteIndex ∧
     (genSub {r : FreeGroup (Fin 5) | r ∈ coverWs.map FreeGroup.mk}
       (subsetOf 5 [0, 1, 2, 3])).index ≤ 8064 := by
-  have h := XU62K.t1
+  have h := CFSG.KBRoute.XU62K.t1
   unfold CFSG.KBRoute.XU62K.T1.ok at h
   exact genSub_index_le_of_tableOk coverWs t h (by norm_num) CFSG.KBRoute.XU62K.top _ w
 

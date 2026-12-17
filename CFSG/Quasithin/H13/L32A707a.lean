@@ -71,10 +71,10 @@ theorem false_of_sz_of_hypF918
       rw [hMpL]
       exact isSz_congr eL hSz
     have hVinv : autIH V₁ I H (conjClosure K T) ≤ stabSub (subM V₁ (conjClosure I H) I) :=
-      B1.le_stabSub_of_invariant fun g hg w hw => hirr'.1.2.1 ⟨g, hg⟩ w hw
+      le_stabSub_of_forall fun g hg w hw => hirr'.1.2.1 ⟨g, hg⟩ w hw
     have hCinv : autIH V₁ I H (conjClosure K T) ≤
         stabSub (XMod.fixed ↥(autIH V₁ I H (conjClosure K T)) (subM V₁ (conjClosure I H) I)) :=
-      B1.le_stabSub_of_invariant fun g hg w hw => XMod.isInv_fixed _ ⟨g, hg⟩ w hw
+      le_stabSub_of_forall fun g hg w hw => XMod.isInv_fixed _ ⟨g, hg⟩ w hw
     have hCV := hirr'.1.2.2.2.1
     have hirrM : ∀ J : Subgroup ↥(tildeOf V₁ (conjClosure I H)),
         (∀ x ∈ autIH V₁ I H (conjClosure K T), ∀ w ∈ J, x w ∈ J) →
@@ -138,9 +138,9 @@ theorem false_of_sz_of_hypF918
       exact lt_irrefl _ (lt_of_lt_of_le hCV fun w _ => hall w)
     ·
       have hTV : autIH V₁ I H T ≤ stabSub (subM V₁ (conjClosure I H) I) := by
-        refine B1.le_stabSub_of_invariant fun t ht w hw => ?_
+        refine le_stabSub_of_forall fun t ht w hw => ?_
         rw [hVT] at hw ⊢
-        exact A6.SzSec.map_mem_orbSup ht hw
+        exact mem_orbSup_of_mem_map ht hw
       have hTC : autIH V₁ I H T ≤
           stabSub (XMod.fixed ↥(autIH V₁ I H (conjClosure K T))
             (subM V₁ (conjClosure I H) I)) := fun t ht =>

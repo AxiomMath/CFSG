@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeRank
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -56,7 +59,7 @@ theorem bw2_end {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [map_ofNat, map_zero,
       show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm]
     ext v
-    rw [LinearMap.add_apply, one_apply_eq_self, add_self_vec']
+    rw [LinearMap.add_apply, one_apply_eq_self, f2_add_self]
     rfl
   let A : Algebra.adjoin (ZMod 2) S := ⟨f, Algebra.subset_adjoin (by simp [S])⟩
   let B : Algebra.adjoin (ZMod 2) S := ⟨g, Algebra.subset_adjoin (by simp [S])⟩
@@ -96,8 +99,8 @@ theorem exists_eq_conj_aP_of_mem_eZero {k : Type*} [Field k] [Finite k]
     rw [MulAut.conj_apply, haeq, hbeq, hfeq]; exact fP_conj_bP hk hu
   have hJA : MulAut.conj J A = B * A⁻¹ := by
     rw [MulAut.conj_apply, haeq, hbeq, hjeq]; exact jP_conj_aP hk hu
-  have hAinv : A⁻¹ = A ^ 2 := (sq_eq_inv_of_pow_three ha3).symm
-  have hBinv : B⁻¹ = B ^ 2 := (sq_eq_inv_of_pow_three hb3).symm
+  have hAinv : A⁻¹ = A ^ 2 := (pow_two_eq_inv ha3).symm
+  have hBinv : B⁻¹ = B ^ 2 := (pow_two_eq_inv hb3).symm
   have hA4 : A ^ 4 = A := by
     rw [show 4 = 3 + 1 by norm_num, pow_add, ha3, one_mul, pow_one]
   have hA22 : (A ^ 2) ^ 2 = A := by
@@ -353,7 +356,7 @@ lemma even_finrank_sub_rk_triEnd {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
         one_apply_eq_self, LinearMap.map_sub] at hh
       have hcalc : A (A w) - A w - (A w - w) = A (A w) + w := by
         calc A (A w) - A w - (A w - w) = A (A w) - (A w + A w) + w := by abel
-          _ = A (A w) - 0 + w := by rw [add_self_vec' (A w)]
+          _ = A (A w) - 0 + w := by rw [f2_add_self (A w)]
           _ = A (A w) + w := by abel
       rwa [hcalc] at hh
     have h2' : (A * A) w + w = 0 := by
@@ -367,7 +370,7 @@ lemma even_finrank_sub_rk_triEnd {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
     rw [h4, hA, one_apply_eq_self] at h3'
     have hAw : A w = w := by
       have h3'' : A w + w = 0 := by rw [add_comm]; exact h3'
-      have hww : w + w = 0 := add_self_vec' w
+      have hww : w + w = 0 := f2_add_self w
       calc A w = A w + 0 := by rw [add_zero]
         _ = A w + (w + w) := by rw [hww]
         _ = (A w + w) + w := by abel
@@ -426,7 +429,7 @@ private lemma fpf_branch {X : Type} [Group X] [Finite X] {V : Type} [AddCommGrou
   have ha3 : a ^ 3 = 1 := by simpa [ha] using pow_orderOf_eq_one a
   have hb3' : b ^ 3 = 1 := by simpa [hb3] using pow_orderOf_eq_one b
   have ha2 : orderOf (a ^ 2) = 3 := by
-    rw [sq_eq_inv_of_pow_three ha3, orderOf_inv, ha]
+    rw [pow_two_eq_inv ha3, orderOf_inv, ha]
   have hABcomm : (ρ a * β) * ρ b = ρ b * (ρ a * β) := by
     calc (ρ a * β) * ρ b = ρ a * (β * ρ b) := by noncomm_ring
       _ = ρ a * (ρ b * β) := by rw [← hcomm b]

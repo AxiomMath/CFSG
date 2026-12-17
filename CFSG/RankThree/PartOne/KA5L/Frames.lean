@@ -42,22 +42,6 @@ section Braid
 
 variable {K : Type} [Field K]
 
-theorem braid_one : uSL (1 : K) * vSL (-1) * uSL 1 = vSL (-1) * uSL 1 * vSL (-1) := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem braid_unit {a b : K} (ha : a ≠ 0)
-    (h : uSL a * vSL (-b) * uSL a = vSL (-b) * uSL a * vSL (-b)) : a * b = 1 := by
-  have h0 := congrArg Subtype.val h
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at h0
-  have h1 := congrFun (congrFun h0 0) 1
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at h1
-  rcases h1 with h1 | h1
-  · linear_combination -h1
-  · exact absurd h1 ha
-
 end Braid
 
 section Blocks

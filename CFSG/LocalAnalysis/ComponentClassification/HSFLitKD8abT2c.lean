@@ -93,7 +93,7 @@ theorem mem_B_of_fix {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g ∈ 
     apply y_not_comm_xy S
     have hy2 : S.y * S.y = 1 := by rw [← pow_two, S.y_sq]
     have hbc : (g * S.y) * (S.x * S.y) = (S.x * S.y) * (g * S.y) :=
-      central_of_mem_B S h (R_le_TE S (mul_mem S.x_mem S.y_mem))
+      KD46.comm_B_TE S h (R_le_TE S (mul_mem S.x_mem S.y_mem))
     have h2 : g * (S.x * S.y) = (S.x * S.y) * g := comm_of hxy
     have hgb : g = (g * S.y) * S.y := by rw [mul_assoc, hy2, mul_one]
     calc S.y * (S.x * S.y) = (g * S.y)⁻¹ * ((g * S.y) * S.y * (S.x * S.y)) := by group

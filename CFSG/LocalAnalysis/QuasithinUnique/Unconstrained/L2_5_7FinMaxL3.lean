@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3Fix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3Pkg
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxRank
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,20 +73,6 @@ theorem card_V1_eq_card_V2 [Finite F] :
     Nat.card (V1 : Subgroup (projectiveSL 3 F)) = Nat.card (V2 : Subgroup (projectiveSL 3 F)) := by
   rw [V1_eq_map_V2]
   exact Subgroup.card_map_of_injective (iota (F := F)).injective
-
-theorem xP_wP_inj {a c a' c' : F} (h : xP a * wP c = xP a' * wP c') : a = a' ∧ c = c' := by
-  have hsq : (xP a * wP c) * (xP a' * wP c') = 1 := by
-    rw [← h]
-    have h2 := isElemAbelian_V1.2 _ (mem_V1.mpr ⟨a, c, rfl⟩ : xP a * wP c ∈ (V1 : Subgroup (projectiveSL 3 F)))
-    simpa [pow_two] using h2
-  rw [V1_mul] at hsq
-  have haa : a + a' = 0 := by
-    by_contra hne
-    exact xP_wP_ne (a + a') (c + c') 0 hne (by rw [hsq, wP_zero])
-  have ha : a = a' := CharTwo.add_eq_zero.mp haa
-  subst ha
-  rw [haa, xP_zero, one_mul] at hsq
-  exact ⟨rfl, CharTwo.add_eq_zero.mp ((wP_eq_one_iff _).mp hsq)⟩
 
 theorem card_V1 [Finite F] :
     Nat.card (V1 : Subgroup (projectiveSL 3 F)) = Nat.card F ^ 2 := by
@@ -210,7 +197,7 @@ theorem card_lt_of_outer {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
   set I := c.range with hI
   set Es := semilinearAutGroup 3 F with hEs
   set D := linearAutGroup 3 F with hD
-  have hinj : Function.Injective c := conj_injective_of_center center_trivial_M
+  have hinj : Function.Injective c := conj_injective_of center_trivial_M
   set B := E.comap c with hB
   set E₀ := E ⊓ I with hE₀
   set E₁ := E ⊓ Es with hE₁

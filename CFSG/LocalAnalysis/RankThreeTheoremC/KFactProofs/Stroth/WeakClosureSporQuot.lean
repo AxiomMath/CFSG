@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporLines
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -93,7 +95,7 @@ theorem alt9_sylow_three_not_comm (S : Sylow 3 (alternatingGroup (Fin 9))) :
     rw [hN]
     exact factorization_eq_of_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
   have hC : Nat.card (Subgroup.centralizer ({y} : Set (alternatingGroup (Fin 9)))) ∣ 2160 := by
-    rw [card_centralizer_subgroup (alternatingGroup (Fin 9)) y]
+    rw [card_centralizer_subgroup_eq (alternatingGroup (Fin 9)) y]
     have h1 := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.centralizer
       ({(y : Equiv.Perm (Fin 9))} : Set (Equiv.Perm (Fin 9))) ⊓ alternatingGroup (Fin 9) ≤ _)
     have h2 := Equiv.Perm.nat_card_centralizer (Equiv.swap (0 : Fin 9) 1 * Equiv.swap 0 2)

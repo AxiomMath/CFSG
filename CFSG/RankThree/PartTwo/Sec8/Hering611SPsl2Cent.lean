@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutL2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,7 +17,7 @@ theorem centralizer_psl2_of_pow_three {F : Type} [Field F] [Finite F] {n : ℕ} 
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.prime_three.odd_of_ne_two (by norm_num)).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hX3 : IsPGroup 3 (Subgroup.zpowers x) := fun g => by
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp g.2
     refine ⟨1, Subtype.ext ?_⟩

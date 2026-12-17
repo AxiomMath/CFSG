@@ -67,7 +67,7 @@ theorem d48b_rel_unique
     (fun i s => by
       have hm : d4bSimple i s < d4Certificate.roots.length := by
         cases s <;> fin_cases i <;> decide
-      have := hcomm (Finsupp.single (toLabel d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1)
+      have := hcomm (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1)
       rwa [d4bθ_simple k i s hm] at this)
   have hdet := d4b_det_Ω k (B⁻¹ * B') (Subgroup.mul_mem _ (Subgroup.inv_mem _ hB) hB')
   rw [hc, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hdet

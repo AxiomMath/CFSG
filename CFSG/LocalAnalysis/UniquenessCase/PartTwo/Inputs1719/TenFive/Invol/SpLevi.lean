@@ -285,7 +285,7 @@ private lemma exists_traHom_of_relIndex {p : ℕ} [Fact p.Prime] [CharP K p] [Fi
   have h2p : 2 ≤ p := (Fact.out : p.Prime).two_le
   omega
 
-private lemma two_ne_zero_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p] :
+public lemma two_ne_zero_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p] :
     (2 : K) ≠ 0 := by
   intro h
   have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h)

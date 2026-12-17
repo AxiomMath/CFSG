@@ -2,9 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrBRoots
 public import CFSG.RankThree.PartOne.K159.KleinModel
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LieType.Universal.Spin.Twisted.Datum
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -121,7 +121,7 @@ variable [Finite K] {b c : K}
 
 theorem range_kleinHom_le (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (kleinHom K).range ≤ (spinAction (quadMinus 4 K b c)).range := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K)
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K)
     (n := 4) (by omega)
   rw [range_spinAction_quadMinus_eq_commutator le_rfl hirr, MonoidHom.range_eq_map,
     ← Group.IsPerfect.commutator_eq_top, commutator_def, Subgroup.map_commutator]
@@ -268,19 +268,15 @@ end CharTwo
 
 variable [Finite K] {b c : K}
 
-omit [Finite K] in
-theorem charP_two_of_card (hK : Nat.card K = 2) : CharP K 2 :=
-  CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (two_eq_zero_of_card hK)
-
 variable (b c) in
 noncomputable def kleinZ (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hK : Nat.card K = 2) :
     SpecialLinearGroup (Fin 4) (ZMod 2) →* spinGroup (quadMinus 4 K b c) :=
-  letI := charP_two_of_card hK
+  letI := charP_two_of_card_two' hK
   (kleinSpin b c hirr).comp (slEquiv (ringEquivZModTwo K hK).symm).toMonoidHom
 
 theorem kleinZ_elemTv (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hK : Nat.card K = 2)
     {i j : Fin 4} (hij : i ≠ j) :
-    letI := charP_two_of_card hK
+    letI := charP_two_of_card_two' hK
     kleinZ b c hirr hK (elemTv i j) =
       kleinSpin b c hirr (SpecialLinearGroup.transvection hij 1) := by
   simp only [kleinZ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, elemTv_eq_transvection hij,
@@ -293,48 +289,48 @@ include hirr hK
 
 theorem kleinZ_E01 :
     kleinZ b c hirr hK (elemTv 0 1) = lr 4 b c (by decide : (1 : Fin (4 - 1)) ≠ 2) true true := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E01]
 
 theorem kleinZ_E10 :
     kleinZ b c hirr hK (elemTv 1 0) =
       lr 4 b c (by decide : (1 : Fin (4 - 1)) ≠ 2) false false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E10]
 
 theorem kleinZ_E03 :
     kleinZ b c hirr hK (elemTv 0 3) = lr 4 b c (by decide : (0 : Fin (4 - 1)) ≠ 1) true true := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E03]
 
 theorem kleinZ_E12 :
     kleinZ b c hirr hK (elemTv 1 2) = lr 4 b c (by decide : (0 : Fin (4 - 1)) ≠ 1) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E12]
 
 theorem kleinZ_E21 :
     kleinZ b c hirr hK (elemTv 2 1) = lr 4 b c (by decide : (1 : Fin (4 - 1)) ≠ 0) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E21]
 
 theorem kleinZ_E13 :
     kleinZ b c hirr hK (elemTv 1 3) = lr 4 b c (by decide : (0 : Fin (4 - 1)) ≠ 2) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E13]
 
 theorem kleinZ_E31 :
     kleinZ b c hirr hK (elemTv 3 1) = lr 4 b c (by decide : (2 : Fin (4 - 1)) ≠ 0) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E31]
 
 theorem kleinZ_E23 :
     kleinZ b c hirr hK (elemTv 2 3) = lr 4 b c (by decide : (1 : Fin (4 - 1)) ≠ 2) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E23]
 
 theorem kleinZ_E32 :
     kleinZ b c hirr hK (elemTv 3 2) = lr 4 b c (by decide : (2 : Fin (4 - 1)) ≠ 1) true false := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   rw [kleinZ_elemTv hirr hK (by decide), kleinSpin_E32]
 
 end Images

@@ -53,7 +53,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 @[expose] def blk (e : Perm α) (x : α) : Finset α := univ.filter (e.SameCycle x)
 
-@[expose] def cycParts (e : Perm α) : Finset (Finset α) := e.support.image (blk e)
+@[expose] def cycParts (e : Perm α) : Finset (Finset α) := e.supportFinset.image (blk e)
 
 theorem mem_blk {e : Perm α} {x y : α} : y ∈ blk e x ↔ e.SameCycle x y := by
   simp [blk]
@@ -80,23 +80,23 @@ theorem blk_conj (e w : Perm α) (x : α) :
     simpa using hu
 
 theorem card_blk {e : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1) {x : α}
-    (hx : x ∈ e.support) : (blk e x).card = r := by
-  have hbs : blk e x = (e.cycleOf x).support := by
+    (hx : x ∈ e.supportFinset) : (blk e x).card = r := by
+  have hbs : blk e x = (e.cycleOf x).supportFinset := by
     ext y
-    rw [mem_blk, mem_support_cycleOf_iff]
+    rw [mem_blk, mem_supportFinset_cycleOf_iff]
     exact ⟨fun h => ⟨h, hx⟩, fun h => h.1⟩
-  have hcyc : (e.cycleOf x).IsCycle := isCycle_cycleOf e (mem_support.1 hx)
+  have hcyc : (e.cycleOf x).IsCycle := isCycle_cycleOf e (mem_supportFinset_iff.1 hx)
   have hdvd : (blk e x).card ∣ r := by
     rw [hbs, ← hcyc.orderOf]
     exact (orderOf_cycleOf_dvd_orderOf e x).trans (orderOf_dvd_of_pow_eq_one her)
   rcases hr.eq_one_or_self_of_dvd _ hdvd with h1 | h1
   · rw [hbs] at h1
-    exact absurd h1 (card_support_ne_one _)
+    exact absurd h1 (card_supportFinset_ne_one _)
   · exact h1
 
 theorem card_cycParts_conj (e w : Perm α) : (cycParts (w * e * w⁻¹)).card = (cycParts e).card := by
   have : cycParts (w * e * w⁻¹) = (cycParts e).image (fun B => B.map w.toEmbedding) := by
-    simp only [cycParts, support_conj, image_image]
+    simp only [cycParts, supportFinset_conj, image_image]
     rw [map_eq_image, image_image]
     congr 1
     funext x
@@ -104,8 +104,8 @@ theorem card_cycParts_conj (e w : Perm α) : (cycParts (w * e * w⁻¹)).card = 
   rw [this, card_image_of_injective _ (map_injective _)]
 
 theorem pow_apply_mem_support_of_commute {e f : Perm α} (hfe : Commute f e) {y : α}
-    (hy : y ∈ f.support) (j : ℕ) : (e ^ j) y ∈ f.support := by
-  rw [mem_support] at hy ⊢
+    (hy : y ∈ f.supportFinset) (j : ℕ) : (e ^ j) y ∈ f.supportFinset := by
+  rw [mem_supportFinset_iff] at hy ⊢
   intro h
   apply hy
   have : (e ^ j) (f y) = (e ^ j) y := by rw [← mul_apply, ← (hfe.pow_right j).eq, mul_apply, h]
@@ -156,9 +156,9 @@ theorem shift_of_sameCycle {e f : Perm α} {r : ℕ} (her : e ^ r = 1) (hfe : Co
   · exact hpair j i hj hi h' h.symm
 
 theorem map_mem_cycParts_of_mapsTo {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1)
-    {x : α} (hx : x ∈ e.support)
+    {x : α} (hx : x ∈ e.supportFinset)
     (hinv : ∀ z ∈ blk (w * e * w⁻¹) (w x), e z ∈ blk (w * e * w⁻¹) (w x))
-    (hmeet : ∃ u ∈ blk e x, w u ∈ e.support) : (blk e x).map w.toEmbedding ∈ cycParts e := by
+    (hmeet : ∃ u ∈ blk e x, w u ∈ e.supportFinset) : (blk e x).map w.toEmbedding ∈ cycParts e := by
   set f := w * e * w⁻¹
   have hO : blk f (w x) = (blk e x).map w.toEmbedding := blk_conj e w x
   have hinvp : ∀ k : ℕ, ∀ z ∈ blk f (w x), (e ^ k) z ∈ blk f (w x) := by
@@ -181,14 +181,14 @@ theorem map_mem_cycParts_of_mapsTo {e w : Perm α} {r : ℕ} (hr : r.Prime) (her
   exact mem_image_of_mem _ hwu
 
 theorem isWit_of_sc {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1)
-    (hk : (cycParts e).card < r) {x : α} (hx : x ∈ e.support)
+    (hk : (cycParts e).card < r) {x : α} (hx : x ∈ e.supportFinset)
     (hnot : (blk e x).map w.toEmbedding ∉ cycParts e)
-    (hmeet : ∃ u ∈ blk e x, w u ∈ e.support) : IsWit e w := by
+    (hmeet : ∃ u ∈ blk e x, w u ∈ e.supportFinset) : IsWit e w := by
   intro hc
   set f := w * e * w⁻¹ with hf
   have hfe : Commute f e := hc
-  have hyf : w x ∈ f.support := by
-    rw [hf, support_conj]
+  have hyf : w x ∈ f.supportFinset := by
+    rw [hf, supportFinset_conj]
     exact mem_map_of_mem _ hx
   obtain ⟨i, hi, j, hj, hij, hne⟩ : ∃ i < r, ∃ j < r,
       blk f ((e ^ i) (w x)) = blk f ((e ^ j) (w x)) ∧ i ≠ j := by
@@ -208,18 +208,18 @@ theorem isWit_of_sc {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1)
     hmeet)
 
 theorem isWit_of_sc_orth {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r = 1)
-    (hk : (cycParts e).card ≤ r) {x : α} (hx : x ∈ e.support)
+    (hk : (cycParts e).card ≤ r) {x : α} (hx : x ∈ e.supportFinset)
     (hnot : (blk e x).map w.toEmbedding ∉ cycParts e)
-    (hmeet : ∃ u ∈ blk e x, w u ∈ e.support)
-    (horth : ∃ x' ∈ e.support, ∃ y' ∈ e.support,
+    (hmeet : ∃ u ∈ blk e x, w u ∈ e.supportFinset)
+    (horth : ∃ x' ∈ e.supportFinset, ∃ y' ∈ e.supportFinset,
       ((blk e x').map w.toEmbedding ∩ blk e y').card ≠ 1) : IsWit e w := by
   intro hc
   set f := w * e * w⁻¹ with hf
   have hfe : Commute f e := hc
   set y := w x with hy
-  have hsuppf : f.support = e.support.map w.toEmbedding := by rw [hf, support_conj]
-  have hyf : y ∈ f.support := by rw [hsuppf]; exact mem_map_of_mem _ hx
-  have hjf : ∀ j : ℕ, (e ^ j) y ∈ f.support := pow_apply_mem_support_of_commute hfe hyf
+  have hsuppf : f.supportFinset = e.supportFinset.map w.toEmbedding := by rw [hf, supportFinset_conj]
+  have hyf : y ∈ f.supportFinset := by rw [hsuppf]; exact mem_map_of_mem _ hx
+  have hjf : ∀ j : ℕ, (e ^ j) y ∈ f.supportFinset := pow_apply_mem_support_of_commute hfe hyf
   by_cases hsh : ∃ d, 0 < d ∧ d < r ∧ f.SameCycle y ((e ^ d) y)
   · obtain ⟨d, hd0, hdr, hd⟩ := hsh
     exact hnot (map_mem_cycParts_of_mapsTo hr her hx (mapsTo_blk_of_shift hr her hfe hd0 hdr hd)
@@ -237,7 +237,7 @@ theorem isWit_of_sc_orth {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r =
     · rw [card_cycParts_conj, card_image_of_injOn (fun i hi j hj h =>
         hginj i (mem_range.1 hi) j (mem_range.1 hj) h), card_range]
       exact hk
-  have hcyc : ∀ z ∈ f.support, ∃ j < r, z ∈ g j := by
+  have hcyc : ∀ z ∈ f.supportFinset, ∃ j < r, z ∈ g j := by
     intro z hz
     have hm : blk f z ∈ cycParts f := mem_image_of_mem _ hz
     rw [← himg] at hm
@@ -251,10 +251,10 @@ theorem isWit_of_sc_orth {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r =
     rw [← mul_apply, ← pow_add, ← pow_mod_apply her, add_comm i j] at h
     exact mem_blk.2 h
   have hr2 : 2 ≤ r := hr.two_le
-  have hsub : f.support ⊆ e.support := by
+  have hsub : f.supportFinset ⊆ e.supportFinset := by
     intro z hz
     obtain ⟨j, hj, hzj⟩ := hcyc z hz
-    rw [mem_support]
+    rw [mem_supportFinset_iff]
     intro hez
     have h1 := hshift j 1 z hzj
     rw [pow_one, hez] at h1
@@ -266,12 +266,12 @@ theorem isWit_of_sc_orth {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r =
       omega
     · rw [show j + 1 = r by omega, Nat.mod_self] at h3
       omega
-  have hseq : f.support = e.support :=
+  have hseq : f.supportFinset = e.supportFinset :=
     eq_of_subset_of_card_le hsub (by rw [hsuppf, card_map])
   obtain ⟨x', hx', y', hy', hne⟩ := horth
   apply hne
   obtain ⟨j, hj, hj'⟩ : ∃ j < r, (blk e x').map w.toEmbedding = g j := by
-    have hwx' : w x' ∈ f.support := by rw [hsuppf]; exact mem_map_of_mem _ hx'
+    have hwx' : w x' ∈ f.supportFinset := by rw [hsuppf]; exact mem_map_of_mem _ hx'
     have hm : blk f (w x') ∈ cycParts f := mem_image_of_mem _ hwx'
     rw [← himg] at hm
     obtain ⟨j, hj, hgj⟩ := mem_image.1 hm
@@ -315,9 +315,9 @@ theorem isWit_of_sc_orth {e w : Perm α} {r : ℕ} (hr : r.Prime) (her : e ^ r =
         Nat.mod_eq_of_lt hj]
     rwa [h2] at h1
 
-theorem mem_zpowers_of_commute_fullCycle {e g : Perm α} (hc : e.IsCycle) (hs : e.support = univ)
+theorem mem_zpowers_of_commute_fullCycle {e g : Perm α} (hc : e.IsCycle) (hs : e.supportFinset = univ)
     (h : Commute g e) : g ∈ Subgroup.zpowers e := by
-  have hall : ∀ z : α, e z ≠ z := fun z => mem_support.1 (hs ▸ mem_univ z)
+  have hall : ∀ z : α, e z ≠ z := fun z => mem_supportFinset_iff.1 (hs ▸ mem_univ z)
   obtain ⟨a, -, -⟩ := id hc
   obtain ⟨i, hi⟩ := hc.sameCycle (hall a) (hall (g a))
   refine Subgroup.mem_zpowers_iff.2 ⟨i, ?_⟩
@@ -348,7 +348,7 @@ theorem balance_of_small_bad {e : Perm α} (Q : Subgroup (Perm α)) (B : Finset 
   apply hw₂B
   exact mem_union_right _ (mem_image.2 ⟨w₁ * w₂, h, by group⟩)
 
-theorem balance_of_fullCycle {e : Perm α} (hc : e.IsCycle) (hs : e.support = univ)
+theorem balance_of_fullCycle {e : Perm α} (hc : e.IsCycle) (hs : e.supportFinset = univ)
     (Q : Subgroup (Perm α)) (hcop : (Nat.card Q).Coprime (Fintype.card α))
     (hQ : 2 * Fintype.card α < Nat.card Q) :
     ∃ w₁ ∈ Q, ∃ w₂ ∈ Q, IsWit e w₁ ∧ IsWit e w₂ ∧ IsWit e (w₁ * w₂) := by
@@ -398,10 +398,10 @@ theorem balance_of_prime_card {e : Perm α} (hp : (Fintype.card α).Prime) (he :
   have hc : e.IsCycle := by
     refine isCycle_of_prime_order (hord ▸ hp) ?_
     rw [hord]
-    have := card_le_univ e.support
+    have := card_le_univ e.supportFinset
     have := hp.pos
     omega
-  have hs : e.support = univ := by
+  have hs : e.supportFinset = univ := by
     apply eq_univ_of_card
     rw [← hc.orderOf, hord]
   exact balance_of_fullCycle hc hs Q hcop hQ

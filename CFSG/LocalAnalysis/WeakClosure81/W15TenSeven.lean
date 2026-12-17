@@ -16,27 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def eSub15 (V₀ P H : Subgroup G) : Subgroup G :=
   conjClosure (V₀ ⊓ centralizer (P : Set G)) H
 
-private theorem inf_centralizer_ne_bot_of_normalized {P W : Subgroup G} (hP : IsPGroup 2 P)
-    (hWP : W ≤ P) (hnorm : P ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    W ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ Subgroup.centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 namespace Hyp1510
 
 variable {M V₀ V U S H P : Subgroup G}
@@ -74,7 +53,7 @@ theorem inf_centralizer_ne_bot (hI : NamedInputs15 G)
   have hnorm : P ≤ normalizer (V₀ : Set G) := by
     rw [h.hyp.normalizer₀]
     exact hP.le_M hI hS h
-  exact inf_centralizer_ne_bot_of_normalized hP.sylow.isPGroup hP.V₀_le hnorm h.hyp.ne_bot
+  exact inf_centralizer_ne_bot_of_le hP.sylow.isPGroup hP.V₀_le hnorm h.hyp.ne_bot
 
 theorem eSub15_inf_ne_bot (hI : NamedInputs15 G) (hS : Std15 G)
     (h : Cex15 M V₀ V U S) (hP : Hyp1510 V₀ V U S H P) :

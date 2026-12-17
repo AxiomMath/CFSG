@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base7
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base5
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,19 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H CFSG.Assembly.LowTwoRank Matrix
 open scoped Matrix
 
 variable {K : Type} [Field K]
-
-theorem matrix_ext_mulVec {A B : Matrix (Fin 3) (Fin 3) K} (h : ∀ v, A *ᵥ v = B *ᵥ v) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using this
-
-theorem trvMat_mul_self [CharP K 2] {w ψ : Fin 3 → K} (h : ψ ⬝ᵥ w = 0) :
-    (1 + vecMulVec w ψ) * (1 + vecMulVec w ψ) = 1 := by
-  refine matrix_ext_mulVec fun v => ?_
-  rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, SL3Pair.one_add_vecMulVec_mulVec,
-    SL3Pair.one_add_vecMulVec_mulVec, dotProduct_add, dotProduct_smul, h, smul_zero, add_zero,
-    add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
 
 @[expose] noncomputable def trv [CharP K 2] (w ψ : Fin 3 → K) (h : ψ ⬝ᵥ w = 0) :
     GL (Fin 3) K :=
@@ -36,10 +27,6 @@ theorem coe_trv [CharP K 2] {w ψ : Fin 3 → K} (h : ψ ⬝ᵥ w = 0) :
 theorem trv_mul_self [CharP K 2] {w ψ : Fin 3 → K} (h : ψ ⬝ᵥ w = 0) :
     trv w ψ h * trv w ψ h = 1 :=
   Units.ext (trvMat_mul_self h)
-
-theorem det_one_add_vecMulVec (w ψ : Fin 3 → K) :
-    (1 + vecMulVec w ψ).det = 1 + ψ ⬝ᵥ w := by
-  rw [Matrix.vecMulVec_eq Unit, Matrix.det_one_add_replicateCol_mul_replicateRow]
 
 theorem trv_mem_statedSL [CharP K 2] {w ψ : Fin 3 → K} (h : ψ ⬝ᵥ w = 0) :
     trv w ψ h ∈ StatedSL 3 K := by
@@ -98,7 +85,7 @@ theorem exists_axis {A : GL (Fin 3) K} (h2 : Module.finrank K (fixSub A) = 2) :
     exact inv_mul_cancel₀ hj₁
   refine ⟨ψ, hψ, fun u => by rw [hkerf, LinearMap.mem_ker, hfψ],
     (A : Matrix (Fin 3) (Fin 3) K) *ᵥ v₀ - v₀, SL3Pair.matrix_eq_one_add fun v => ?_⟩
-  rw [SL3Pair.vecMulVec_mulVec', ← hfψ]
+  rw [vecMulVec_mulVec', ← hfψ]
   have h1 : v - f v • v₀ ∈ fixSub A := by
     rw [hkerf, LinearMap.mem_ker, map_sub, map_smul, hfv₀, smul_eq_mul, mul_one, sub_self]
   rw [mem_fixSub, Matrix.mulVec_sub, Matrix.mulVec_smul] at h1
@@ -166,11 +153,6 @@ theorem dvd_card_sub_one [Finite K] {l : K} (hl : l ≠ 1) {p : ℕ} (hp : p.Pri
   rw [Nat.Coprime.gcd_eq_one hcop, pow_one] at h2
   exact hl h2
 
-theorem charP_two_of_card [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem mParam_eq [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     {Y : Subgroup (MulAut (W6 K))} (h1 : diagSL K ≤ Y) (h2 : Y ≤ normD K) :
     E3.mParam Y = 2 * n := by
@@ -221,7 +203,7 @@ theorem exists_model_X {L W X : Subgroup G} {n : ℕ} (hW : IsElemAbelian 2 W)
       ∃ Φ : IntMod W hW ≃* W6 K, (autI hW L).map (congrHom Φ) = diagSL K ∧
         (autI hW X).map (congrHom Φ) ≤ normD K := by
   obtain ⟨K, hKf, hKfin, hK, Φ, hΦ⟩ := exists_model hW hLW h
-  exact ⟨K, hKf, hKfin, charP_two_of_card hK, hK, Φ, hΦ,
+  exact ⟨K, hKf, hKfin, HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK, hK, Φ, hΦ,
     map_autI_le_normD Φ hΦ fun x hxX hxW => hXN ⟨hxX, hxW⟩⟩
 
 end CFSG.Quasithin.Vol2.Ch11.SecB.K8

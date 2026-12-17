@@ -58,7 +58,7 @@ theorem factorization_five_card_of_isSpor_bar2_J2
     factorization_five_card_bar2_of_isSpor_bar2_J2 h
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hB0 : Nat.card (Bar2 L) ≠ 0 := Nat.card_pos.ne'
-  rw [← hcardmul, Nat.factorization_mul hO0 hB0, Finsupp.add_apply, hfacO, hfacB, zero_add]
+  rw [← hcardmul, Nat.factorization_mul hO0 hB0, add_apply, hfacO, hfacB, zero_add]
 
 private theorem isElemAbelian_five_sylow_of_isSpor_bar2_J2
     {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : IsSpor (Bar2 L) .J2)
@@ -281,7 +281,7 @@ theorem factorization_five_card_of_lieModel_bar2_tits
     factorization_five_card_bar2_of_lieModel_bar2_tits h
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hB0 : Nat.card (Bar2 L) ≠ 0 := Nat.card_pos.ne'
-  rw [← hcardmul, Nat.factorization_mul hO0 hB0, Finsupp.add_apply, hfacO, hfacB, zero_add]
+  rw [← hcardmul, Nat.factorization_mul hO0 hB0, add_apply, hfacO, hfacB, zero_add]
 
 private theorem isElemAbelian_five_sylow_of_lieModel_bar2_tits
     {G : Type} [Group G] [Finite G] {L : Subgroup G}

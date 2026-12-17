@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXAA
 public import CFSG.Quasithin.Background.D2Tools
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,35 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w16g_stableUnder_bot {X : Subgroup (MulAut W)} :
-    StableUnder X (⊥ : Subgroup W) := by
-  intro x hx u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
-
-omit [Finite W] in
-private theorem w16g_sup_zpowers_eq_of_relIndex {H X : Subgroup (MulAut W)} {ℓ : MulAut W}
-    {p : ℕ} (hp : p.Prime) (hHle : H ≤ X) (hHrel : H.relIndex X = p) (hℓX : ℓ ∈ X)
-    (hℓnot : ℓ ∉ H) : H ⊔ Subgroup.zpowers ℓ = X := by
-  have hle : H ⊔ Subgroup.zpowers ℓ ≤ X := sup_le hHle (Subgroup.zpowers_le.mpr hℓX)
-  have h1 := Subgroup.relIndex_mul_relIndex H (H ⊔ Subgroup.zpowers ℓ) X le_sup_left hle
-  rw [hHrel] at h1
-  have hne1 : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ≠ 1 := by
-    intro h
-    have hle' : H ⊔ Subgroup.zpowers ℓ ≤ H := Subgroup.relIndex_eq_one.mp h
-    have hzle : Subgroup.zpowers ℓ ≤ H :=
-      le_trans (le_sup_right : Subgroup.zpowers ℓ ≤ H ⊔ Subgroup.zpowers ℓ) hle'
-    exact hℓnot (hzle (Subgroup.mem_zpowers ℓ))
-  have hdvd : H.relIndex (H ⊔ Subgroup.zpowers ℓ) ∣ p := ⟨_, h1.symm⟩
-  rcases (Nat.dvd_prime hp).1 hdvd with hd1 | hdp
-  · exact absurd hd1 hne1
-  · have he1 : (H ⊔ Subgroup.zpowers ℓ).relIndex X = 1 := by
-      have h1' := h1
-      rw [hdp] at h1'
-      exact Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact h1')
-    exact le_antisymm hle (Subgroup.relIndex_eq_one.mp he1)
 
 omit [Finite W] in
 private theorem w16g_s13IsoSum_eq_of_secIsoOn {X : Subgroup (MulAut W)} {A B : Subgroup W}
@@ -95,7 +67,7 @@ theorem w16g_secIsoOn_of_kerOn_eq (hW : ∀ w : W, w * w = 1) {X : Subgroup (Mul
       rw [h1] at hrel
       exact (by norm_num : (1 : ℕ) ≠ 3) hrel
     have hHlt : H < X := lt_of_le_of_ne hHle hHneX
-    obtain ⟨x, hxX, hxH⟩ := _root_.IsConcreteLE.exists_of_lt hHlt
+    obtain ⟨x, hxX, hxH⟩ := _root_.exists_mem_notMem_of_lt hHlt
     have hxH₀ : x ∉ X ⊓ centSub U₀ := by change x ∉ H; exact hxH
     have hxH₁ : x ∉ X ⊓ centSub U₁ := by rw [← hHker]; exact hxH
     have hnt₀ : ∃ u ∈ U₀, x u ≠ u := by
@@ -214,7 +186,7 @@ theorem w16g_secIsoOn_of_kerOn_eq (hW : ∀ w : W, w * w = 1) {X : Subgroup (Mul
         · exact hxD z
       have hXle : X ≤ stabSub D := by
         have hsup : H ⊔ Subgroup.zpowers x = X :=
-          w16g_sup_zpowers_eq_of_relIndex (p := 3) (by norm_num) hHle hrel hxX hxH
+          CFSG.w16g_sup_zpowers_eq_of_relIndex (p := 3) (by norm_num) hHle hrel hxX hxH
         rw [← hsup]
         exact sup_le hHstab hxstab
       intro y hy w hw

@@ -2,10 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Assembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Transport
-public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqCert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Reduction
+import Certificates.Kernel.Fi23Sq.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqReduce
 
 public section
 
@@ -35,7 +36,7 @@ theorem fi23_of_centralizer_quasisimple
   obtain ⟨ψ, hψ⟩ := TwoFi22.exists_iso_Cd hq h2 hQ htc htc1
   let M := TwoFi22.modelOfIso ψ (Subtype.ext hψ)
   have hF : TwoFi22.SquareFacts :=
-    ⟨TwoFi22.sqStatement_d.1, TwoFi22.sqStatement_d.2⟩
+    ⟨CertificateChecks.KernelFi23Sq.sqStatement24650.1, CertificateChecks.KernelFi23Sq.sqStatement24650.2⟩
   exact TwoFi22.isSporadic_fi23_of_threeTransposition hnonab hq ht rfl hQ
     (fun x y hx hy => TwoFi22.orderOf_mul_mem_class M hF TwoFi22.fi23_frame hnonab ht x y hx hy)
 

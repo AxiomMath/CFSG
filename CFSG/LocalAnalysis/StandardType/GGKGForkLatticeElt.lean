@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGReflection
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -18,34 +19,6 @@ open CFSG CFSG.Assembly CFSG.Open
 @[expose] def GGKGLatticeElt (p r : ℕ) (R : Type) [Group R] : Prop :=
   ∀ E : Subgroup R, IsElemAbelian p E → p ^ 3 ≤ Nat.card E → p ^ r ≤ Nat.card E →
     (∀ g : R, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E) → GGKGLatticeAt p E
-
-private theorem ggKGLe_lift_conj_mul_inv {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
-    (Λ : R →* MulAut L') {n : L'} {w : R} (hΛn : Λ (ψ n) = MulAut.conj n) (hw : ψ n = w)
-    (e : R) : Λ (w * e * w⁻¹) = MulAut.conj n * Λ e * (MulAut.conj n)⁻¹ := by
-  have h : Λ w = MulAut.conj n := by rw [← hw, hΛn]
-  rw [← h, ← map_mul, ← map_inv, ← map_mul]
-
-private theorem ggKGLe_map_centralizer {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (S : Set R) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h z ⟨x, hx, rfl⟩
-    have h' := h x hx
-    calc e x * y = e (x * e.symm y) := by rw [map_mul, MulEquiv.apply_symm_apply]
-      _ = e (e.symm y * x) := by rw [h']
-      _ = y * e x := by rw [map_mul, MulEquiv.apply_symm_apply]
-  · intro h x hx
-    have h' := h (e x) ⟨x, hx, rfl⟩
-    calc x * e.symm y = e.symm (e x * y) := by rw [map_mul, MulEquiv.symm_apply_apply]
-      _ = e.symm (y * e x) := by rw [h']
-      _ = e.symm y * x := by rw [map_mul, MulEquiv.symm_apply_apply]
-
-private theorem ggKGLe_injective_toMonoidHom {R R' : Type} [Group R] [Group R'] (e : R ≃* R') :
-    Function.Injective e.toMonoidHom := by
-  intro a b h
-  exact e.injective (by simpa using h)
 
 private theorem ggKGLe_symm_coe_of {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     {E : Subgroup R} {E' : Subgroup R'} (eE : ↥E ≃* ↥E')
@@ -196,7 +169,7 @@ theorem ggKGLatticeElt_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R'
   let E' : Subgroup R' := E.map e.toMonoidHom
   have hEab' : IsElemAbelian p E' := IsElemAbelian.map hEab e.toMonoidHom
   have hcardE' : Nat.card E' = Nat.card E :=
-    Subgroup.card_map_of_injective (ggKGLe_injective_toMonoidHom e)
+    Subgroup.card_map_of_injective (injective_toMonoidHom_cs5 e)
   have h3' : p ^ 3 ≤ Nat.card E' := by rw [hcardE']; exact h3
   have hr' : p ^ r ≤ Nat.card E' := by rw [hcardE']; exact hr
   have hsc' : ∀ g : R', (∀ e' ∈ E', g * e' = e' * g) → g ^ p = 1 → g ∈ E' := by
@@ -214,16 +187,16 @@ theorem ggKGLatticeElt_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R'
     rw [← MulEquiv.apply_symm_apply e g]
     exact Subgroup.mem_map_of_mem e.toMonoidHom hge
   obtain ⟨m, Q, π', hQform, hπ'surj, hπ'prop⟩ := h E' hEab' h3' hr' hsc'
-  let eE : ↥E ≃* ↥E' := E.equivMapOfInjective e.toMonoidHom (ggKGLe_injective_toMonoidHom e)
+  let eE : ↥E ≃* ↥E' := E.equivMapOfInjective e.toMonoidHom (injective_toMonoidHom_cs5 e)
   have heE : ∀ x : ↥E, (eE x : R') = e (x : R) := fun x =>
-    Subgroup.coe_equivMapOfInjective_apply E e.toMonoidHom (ggKGLe_injective_toMonoidHom e) x
+    Subgroup.coe_equivMapOfInjective_apply E e.toMonoidHom (injective_toMonoidHom_cs5 e) x
   let π : (Fin m → ℤ) →+ Additive ↥E := eE.symm.toMonoidHom.toAdditive.comp π'
   refine ⟨m, Q, π, hQform, ?_, ?_⟩
   · have hsurj : Function.Surjective (eE.symm.toMonoidHom.toAdditive) := eE.symm.surjective
     exact hsurj.comp hπ'surj
   · intro w₀ hw₀
     have hw₀' : GGKGIsReflAt p E' (e w₀) :=
-      hw₀.map e.toMonoidHom (ggKGLe_injective_toMonoidHom e)
+      hw₀.map e.toMonoidHom (injective_toMonoidHom_cs5 e)
     obtain ⟨w, hwroot, hwformula⟩ := hπ'prop (e w₀) hw₀'
     refine ⟨w, hwroot, fun y => ?_⟩
     have hπcoe : ∀ y, ((Additive.toMul (π y) : ↥E) : R) =
@@ -239,7 +212,7 @@ theorem ggKGRootDatumAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
   let E' : Subgroup R' := E.map e.toMonoidHom
   intro w₀ hw₀
   have hw₀' : GGKGIsReflAt p E' (e w₀) :=
-    hw₀.map e.toMonoidHom (ggKGLe_injective_toMonoidHom e)
+    hw₀.map e.toMonoidHom (injective_toMonoidHom_cs5 e)
   obtain ⟨w', hw'formula, J', hw'J', hJ'comp, hpJ', hlay'⟩ := hE' (e w₀) hw₀'
   let w : R := e.symm w'
   have hew : e w = w' := e.apply_symm_apply w'
@@ -253,7 +226,7 @@ theorem ggKGRootDatumAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
     change ⇑e.toMonoidHom '' ↑(E ⊓ Subgroup.centralizer ({w} : Set R)) =
       ↑(Subgroup.map e.toMonoidHom E ⊓ Subgroup.centralizer ({w'} : Set R'))
     rw [← Subgroup.coe_map e.toMonoidHom (E ⊓ Subgroup.centralizer ({w} : Set R)),
-      Subgroup.map_inf _ _ _ (ggKGLe_injective_toMonoidHom e)]
+      Subgroup.map_inf _ _ _ (injective_toMonoidHom_cs5 e)]
     rw [ggKGLe_map_centralizer e ({w} : Set R), Set.image_singleton, hew]
   have hcomp' : Assembly.IsComponentOf J'
       (Subgroup.map e.toMonoidHom (Subgroup.centralizer
@@ -262,9 +235,9 @@ theorem ggKGRootDatumAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
     exact hJ'comp
   have hJcomp : Assembly.IsComponentOf (J'.comap e.toMonoidHom)
       (Subgroup.centralizer ((E ⊓ Subgroup.centralizer ({w} : Set R) : Subgroup R) : Set R)) :=
-    (isComponentOf_comap_of_injective e.toMonoidHom (ggKGLe_injective_toMonoidHom e) hcomp').1
+    (isComponentOf_comap_of_injective e.toMonoidHom (injective_toMonoidHom_cs5 e) hcomp').1
   have hJmap : (J'.comap e.toMonoidHom).map e.toMonoidHom = J' :=
-    (isComponentOf_comap_of_injective e.toMonoidHom (ggKGLe_injective_toMonoidHom e) hcomp').2
+    (isComponentOf_comap_of_injective e.toMonoidHom (injective_toMonoidHom_cs5 e) hcomp').2
   refine ⟨w, ?_, J'.comap e.toMonoidHom, ?_, hJcomp, ?_, ?_⟩
   · intro a ha
     have ha' : e a ∈ E' := Subgroup.mem_map_of_mem e.toMonoidHom ha
@@ -275,7 +248,7 @@ theorem ggKGRootDatumAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
     exact h'
   · rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hew]
     exact hw'J'
-  · rw [← Subgroup.card_map_of_injective (ggKGLe_injective_toMonoidHom e)
+  · rw [← Subgroup.card_map_of_injective (injective_toMonoidHom_cs5 e)
       (K := J'.comap e.toMonoidHom), hJmap]
     exact hpJ'
   · intro a ha haw
@@ -290,11 +263,11 @@ theorem ggKGRootDatumAt_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
       have h1 : Subgroup.centralizer ({e a} : Set R') =
           (Subgroup.centralizer ({a} : Set R)).map e.toMonoidHom := by
         rw [ggKGLe_map_centralizer, Set.image_singleton]
-      rw [h1, largeEvenLayer_map_of_injective e.toMonoidHom (ggKGLe_injective_toMonoidHom e)]
+      rw [h1, largeEvenLayer_map_of_injective e.toMonoidHom (injective_toMonoidHom_cs5 e)]
     have hle : J' ≤ (LargeEvenLayer (Subgroup.centralizer ({a} : Set R))).map e.toMonoidHom := by
       rw [← hBig]
       exact hle'
-    rw [← Subgroup.comap_map_eq_self_of_injective (ggKGLe_injective_toMonoidHom e)
+    rw [← Subgroup.comap_map_eq_self_of_injective (injective_toMonoidHom_cs5 e)
       (LargeEvenLayer (Subgroup.centralizer ({a} : Set R)))]
     exact (Subgroup.map_le_iff_le_comap).mp (by rw [hJmap]; exact hle)
 
@@ -304,7 +277,7 @@ theorem ggKGRootDatum_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
   let E' : Subgroup R' := E.map e.toMonoidHom
   have hEab' : IsElemAbelian p E' := IsElemAbelian.map hEab e.toMonoidHom
   have hcardE' : Nat.card E' = Nat.card E :=
-    Subgroup.card_map_of_injective (ggKGLe_injective_toMonoidHom e)
+    Subgroup.card_map_of_injective (injective_toMonoidHom_cs5 e)
   have h3' : p ^ 3 ≤ Nat.card E' := by rw [hcardE']; exact h3
   have hr' : p ^ r ≤ Nat.card E' := by rw [hcardE']; exact hr
   have hsc' : ∀ g : R', (∀ e' ∈ E', g * e' = e' * g) → g ^ p = 1 → g ∈ E' := by

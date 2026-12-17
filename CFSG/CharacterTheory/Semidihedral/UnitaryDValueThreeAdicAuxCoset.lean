@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdicFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,7 +133,7 @@ theorem exists_conj_QT_of_mem_CT {r w w' : G} (hr : r ∈ D.CT) (hw : w ∈ D.QT
   have heC : e ∈ D.C :=
     D.conj_mem_C (D.QT_le_normalizer_T hw₂Q) (D.C.inv_mem hc₃'C)
   have heo : orderOf e = orderOf c₃' := by
-    rw [he, orderOf_conj_eq, orderOf_inv]
+    rw [he, Monster.GMS.orderOf_conj_aux, orderOf_inv]
   have hdQ : c₃' * e ∈ D.QT := by
     have : c₃' * e = w' * w₂⁻¹ := by
       rw [hw'eq, he]
@@ -195,7 +198,7 @@ theorem mem_CT_of_fix {g : G} (hg : g ∈ Subgroup.normalizer (D.T : Set G))
     have hc1 : (D.t ^ i * D.y)⁻¹ * g ∈ D.C := by simpa using hc
     have hg1 : g = D.t ^ i * (D.y * ((D.t ^ i * D.y)⁻¹ * g)) := by group
     have hz : g * E.u₀ ^ 3 * g⁻¹ = (E.u₀ ^ 3)⁻¹ := by
-      rw [hg1, conj_mul_eq, conj_mul_eq,
+      rw [hg1, conj_frob_eq, conj_frob_eq,
         D.C_conj hc1 (E.Z_le_C E.u₀_cube_mem_Z), D.y_W _ (E.Z_le_W E.u₀_cube_mem_Z)]
       exact conj_eq_of_comm ((Commute.pow_left
         (E.t_comm_Z ((E.Z).inv_mem E.u₀_cube_mem_Z) : Commute D.t _) i).eq)

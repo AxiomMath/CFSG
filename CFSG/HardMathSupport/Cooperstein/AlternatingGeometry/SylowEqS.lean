@@ -2,28 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.NormalTwoGroupWr
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.SymThreeLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 open Equiv Equiv.Perm CFSG.AGLEmbedding CFSG.Quasithin CFSG.Open
-
-theorem eq_top_of_alt_odd {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {H : Subgroup (Perm Ω)}
-    (hA : alternatingGroup Ω ≤ H) {t : Perm Ω} (ht : t ∈ H) (hs : sign t = -1) : H = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  by_cases hg : sign g = 1
-  · exact hA (mem_alternatingGroup.2 hg)
-  · have hg' : sign g = -1 := by
-      rcases Int.units_eq_one_or (sign g) with h | h
-      · exact absurd h hg
-      · exact h
-    have h1 : g * t ∈ alternatingGroup Ω := by
-      rw [mem_alternatingGroup, map_mul, hg', hs]; rfl
-    have h2 : g = (g * t) * t⁻¹ := by group
-    rw [h2]
-    exact H.mul_mem (hA h1) (H.inv_mem ht)
 
 variable {G : Type} [Group G] [Finite G] {S M : Subgroup G} {r s : ℕ}
 

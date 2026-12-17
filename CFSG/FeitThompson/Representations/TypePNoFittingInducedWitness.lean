@@ -9,6 +9,9 @@ import CFSG.FeitThompson.Local.PCoreLinearAlternativePConfiguration
 import CFSG.FeitThompson.Local.TypePInnerActionFaithful
 public import CFSG.FeitThompson.Representations.FixedFreeKernelMovingCharacterPair
 public import Mathlib.Tactic.Monotonicity.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -37,9 +40,6 @@ namespace NoFittingInducedWitness
 theorem hallCoreIn_eq_hallCoreOf (M : Subgroup G) : hallCoreIn M = hallCoreOf M := (rfl)
 
 theorem fittingIn_eq_fittingOf [Finite G] (M : Subgroup G) : fittingIn M = fittingOf M := (rfl)
-
-theorem cent_eq_centralizerIn (X Y : Subgroup G) :
-    cent X (Y : Set G) = centralizerIn X Y := (rfl)
 
 @[expose] noncomputable def fittingEquiv [Finite G] (M : Subgroup G) :
     ↥(fittingRaw ↥M) ≃* ↥(fittingOf M) :=
@@ -98,7 +98,7 @@ theorem centralizerIn_eq_bot_of_no_witness
     centralizerIn U (hallCoreOf M) = ⊥ := by
   by_contra hne
   obtain ⟨ψ, hψirr, hψ1, β, -, -, lam, -, hlam, hlamirr, -, -, hker⟩ :=
-    FNI_type_p_fitting_induced_witness h₁ G hG M U W₁ W₂ hM hc (Nat.card ↥W₁)
+    FNI_type_p_fitting_induced_witness_aux h₁ G hG M U W₁ W₂ hM hc (Nat.card ↥W₁)
       ((centralizerIn U (hallCoreOf M)).relIndex U) rfl rfl hne
   refine hno ⟨ψ ∘ fittingEquiv M, FrobeniusInduction.mem_Irr_comp_mulEquiv hψirr (fittingEquiv M),
     by simpa using hψ1, ?_, ?_⟩
@@ -638,7 +638,7 @@ private theorem order_equation_aux
     rw [← Subgroup.orderOf_coe]; exact hordb
   have hHab : IsMulCommutative ↥(hallCoreOf M) :=
     ⟨⟨fun x y => e.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩
-  have : IsMulCommutative ↥((hallCoreOf M).subgroupOf M) := isMulCommutative_subgroupOf hHab
+  have : IsMulCommutative ↥((hallCoreOf M).subgroupOf M) := isMulCommutative_subgroupOf_E_of_isMulCommutative hHab
   have : ((hallCoreOf M).subgroupOf M).Normal := hsemiM.normal_subgroupOf
   have hH' : Nat.card ↥((hallCoreOf M).subgroupOf M) = p ^ q :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHle).toEquiv).trans hHcard
@@ -722,7 +722,7 @@ private theorem order_equation_aux
       by_contra hcon
       push Not at hcon
       exact hθ1 (funext hcon)
-    refine hno ⟨θ, hθirr, apply_one_eq_one_of_mem_Irr hθirr, hθ, ?_⟩
+    refine hno ⟨θ, hθirr, Irr.apply_one_eq_one_of_isMulCommutative hθirr, hθ, ?_⟩
     intro hall
     have hNnorm : ((hallCoreOf M).subgroupOf M).Normal := inferInstance
     have hmem : ∀ x : ↥M, x⁻¹ * ((x₀ : ↥M)) * x ∈ (hallCoreOf M).subgroupOf M := fun x => by
@@ -733,7 +733,7 @@ private theorem order_equation_aux
     have hone : indClassFun ((hallCoreOf M).subgroupOf M)
         (θ : ↥((hallCoreOf M).subgroupOf M) → ℂ) 1
         = (((hallCoreOf M).subgroupOf M).index : ℂ) := by
-      rw [indClassFun_one, apply_one_eq_one_of_mem_Irr hθirr, mul_one]
+      rw [indClassFun_one, Irr.apply_one_eq_one_of_isMulCommutative hθirr, mul_one]
       have hne0 : (Nat.card ↥((hallCoreOf M).subgroupOf M) : ℂ) ≠ 0 :=
         Nat.cast_ne_zero.2 Nat.card_pos.ne'
       rw [div_eq_iff hne0, ← Nat.cast_mul, Subgroup.index_mul_card]
@@ -1012,7 +1012,7 @@ private theorem field_identification_aux
       RingHom.congr_fun (RingHom.ext_zmod
         ((φE : GaloisField p q →+* GaloisField p q).comp (algebraMap (ZMod p) _))
         (algebraMap (ZMod p) _)) c
-    let φA : GaloisField p q ≃ₐ[ZMod p] GaloisField p q := AlgEquiv.ofRingEquiv hφE
+    let φA : GaloisField p q ≃ₐ[ZMod p] GaloisField p q := AlgEquiv.ofCommutes _ hφE
     let σ' : E' ≃ₐ[ZMod p] E' := ψ.trans (φA.trans ψ.symm)
     let b : V ≃ₗ[ZMod p] V := φ.trans (σ'.toLinearEquiv.trans φ.symm)
     have hbB : b ∈ (W₁.subgroupOf M).map ρ := (hB b).2 ⟨σ', fun v => by simp [b]⟩

@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfOrd3
-public import Certificates.Certificate7226
+import Certificates.Kernel.Misc.Asc81c.GlueT
+public import CFSG.Quasithin.Background.Asc81cPfCheckT
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -12,12 +14,6 @@ namespace Asc81c
 namespace Pf
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KGroups.Native Check
-
-theorem c7226_check4 : checkT 4 = true :=
-  Certificates.certificate7226.1
-
-theorem c7226_check3 : checkT 3 = true :=
-  Certificates.certificate7226.2
 
 theorem mem_allLists {N : ℕ} : ∀ {k : ℕ} {l : List ℕ}, l.length = k → (∀ a ∈ l, a < N) →
     l ∈ allLists N k
@@ -66,7 +62,7 @@ theorem index_fixV_triple (hW : ∀ w : W, w ^ 2 = 1) {A M B : Subgroup (MulAut 
   have i₁ := index_fixV_frob21 hW hF₁ (exists_ne_of_not_commutes hAM) le_sup_right hM hM3
   have i₂ := index_fixV_frob21 hW hF₂ (exists_ne_of_not_commutes hMB) le_sup_left hM hM3
   have iM := (index_fixV_eq_four hW hM hM3).1
-  have hsup := fixV_sup (A ⊔ M) (M ⊔ B)
+  have hsup := RankThree.S4Free.Stell.fixV_sup_eq_inf (A ⊔ M) (M ⊔ B)
   constructor
   · have h1 := Subgroup.index_dvd_of_le (show fixV ((A ⊔ M) ⊔ (M ⊔ B)) ≤ fixV (A ⊔ M) by
       rw [hsup]; exact inf_le_left)
@@ -136,7 +132,7 @@ theorem pre1_eq_true {H : Subgroup (MulAut W)} {n : ℕ}
         Nat.card (fixV (Subgroup.zpowers (quoAct H ⟨a, haH⟩))) := by
       refine Nat.card_congr ((Equiv.subtypeEquiv (Equiv.ofBijective φ hφ)
         (fun i => (permOf_eq_iff hφ _ i i).trans Iff.rfl)).trans
-        (Equiv.subtypeEquivRight fun q => ⟨fun h => mem_fixV_zpowers h,
+        (Equiv.subtypeEquivRight fun q => ⟨fun h => E6.mem_fixV_zpowers_of_apply_eq h,
           fun h => h _ (Subgroup.mem_zpowers _)⟩))
     rw [e1]
     rw [hcard] at hfix
@@ -165,7 +161,7 @@ theorem pre1_eq_true {H : Subgroup (MulAut W)} {n : ℕ}
     intro w _
     have hrep := rep_evalG_quoAct hφ hrepm hrepa w
     unfold ord21A
-    rw [eqA_iff (rep_powA hrep 21) rep_idA]
+    rw [eqA_iff (GH74.KGroups.NativeChecks.rep_powA hrep 21) rep_idA]
     have h1 : ((evalG (⟨m, hmH⟩ : H) ⟨a, haH⟩ w : H) : MulAut W) = evalG m a w :=
       map_evalG H.subtype _ _ w
     have h2 : evalG m a w ∈ F := evalG_mem hmF haF w
@@ -234,12 +230,12 @@ theorem triple333
     rw [quoAct_mk_eq_iff hW (hodd a haH hao)] at h2
     rw [quoAct_mk_eq_iff hW (hodd b hbH hbo)] at h3
     have hw : w ∈ fixV H := by
-      rw [hH, fixV_sup, fixV_sup, fixV_sup]
+      rw [hH, RankThree.S4Free.Stell.fixV_sup_eq_inf, RankThree.S4Free.Stell.fixV_sup_eq_inf, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-      · rw [hAa]; exact mem_fixV_zpowers h2
-      · rw [hMm]; exact mem_fixV_zpowers h1
-      · rw [hMm]; exact mem_fixV_zpowers h1
-      · rw [hBb]; exact mem_fixV_zpowers h3
+      · rw [hAa]; exact E6.mem_fixV_zpowers_of_apply_eq h2
+      · rw [hMm]; exact E6.mem_fixV_zpowers_of_apply_eq h1
+      · rw [hMm]; exact E6.mem_fixV_zpowers_of_apply_eq h1
+      · rw [hBb]; exact E6.mem_fixV_zpowers_of_apply_eq h3
     exact (QuotientGroup.eq_one_iff w).2 hw
   have hcardQ : Nat.card (W ⧸ fixV H) = (fixV H).index := (Subgroup.index_eq_card _).symm
   have hpow : Nat.card (W ⧸ fixV H) = 2 ^ rk (⊤ : Subgroup (W ⧸ fixV H)) := by
@@ -327,7 +323,7 @@ theorem triple333
           ord21A (2 ^ n) t = true → c ^ 21 = 1 := by
         intro c t ht h
         unfold ord21A at h
-        rw [eqA_iff (rep_powA ht 21) rep_idA, ← permOfHom_apply, ← map_pow, ← map_pow] at h
+        rw [eqA_iff (GH74.KGroups.NativeChecks.rep_powA ht 21) rep_idA, ← permOfHom_apply, ← map_pow, ← map_pow] at h
         exact hM' (h.trans (map_one _).symm)
       have hc₁21 := h21 c₁ hrep₁ hc₁
       have hc₂21 := h21 c₂ hrep₂ hc₂
@@ -340,7 +336,7 @@ theorem triple333
           rw [← permOfHom_apply, ← permOfHom_apply, ← permOfHom_apply, ← map_pow, ← map_mul,
             ← map_mul, ← map_pow, ← map_mul, ← map_mul, mul_assoc]
         rw [e]
-        exact rep_compA ht (rep_compA hrepm (rep_powA ht 20))
+        exact rep_compA ht (rep_compA hrepm (GH74.KGroups.NativeChecks.rep_powA ht 20))
       have hr₁ := hconjrep c₁ hrep₁
       have hr₂ := hconjrep c₂ hrep₂
       have hinv : ∀ c : H, c ^ 21 = 1 → c ^ 20 = c⁻¹ := fun c h =>
@@ -393,7 +389,7 @@ theorem triple333
             (conjA (2 ^ n) (evalWA (2 ^ n) (x0 n) (linA n ca) w₁) (x0 n))
             (conjA (2 ^ n) (evalWA (2 ^ n) (x0 n) (linA n cb) w₂) (x0 n)) v) = true := by
           unfold ord21A
-          rw [eqA_iff (rep_powA hvrep 21) rep_idA, ← permOfHom_apply, ← map_pow, ← map_pow, hv21,
+          rw [eqA_iff (GH74.KGroups.NativeChecks.rep_powA hvrep 21) rep_idA, ← permOfHom_apply, ← map_pow, ← map_pow, hv21,
             map_one, map_one]
         rw [hv'] at hv
         exact Bool.noConfusion hv
@@ -419,11 +415,11 @@ theorem triple333
   · have hcard : Nat.card (W ⧸ fixV H) = 2 ^ 3 := by rw [hpow, hr]
     obtain ⟨φ, hφ, hxor, hrepm⟩ := exists_frame3 hQ hξ3 (by rw [hcard]; norm_num)
       (by rw [hcard] at hfixm; omega)
-    exact core 3 (Or.inl rfl) hcard φ hφ hxor hrepm c7226_check3
+    exact core 3 (Or.inl rfl) hcard φ hφ hxor hrepm CertificateChecks.KernelAsc81c.checkT3_ok
   · have hcard : Nat.card (W ⧸ fixV H) = 2 ^ 4 := by rw [hpow, hr]
     obtain ⟨φ, hφ, hxor, hrepm⟩ := exists_frame4 hQ hξ3 (by rw [hcard]; norm_num)
       (by rw [hcard] at hfixm; omega)
-    exact core 4 (Or.inr rfl) hcard φ hφ hxor hrepm c7226_check4
+    exact core 4 (Or.inr rfl) hcard φ hφ hxor hrepm CertificateChecks.KernelAsc81c.checkT4_ok
 
 end Triple
 

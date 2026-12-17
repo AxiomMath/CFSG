@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.W4O83Step1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,7 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.W4O83
 
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4 CFSG.Open
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 open CFSG.RankThree.OrthogonalInvolutions (add_self_vec neg_vec_eq)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
@@ -104,60 +104,13 @@ theorem pCoreOf_facts (K : Subgroup G) :
     exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
 
 omit [Finite G] in
-theorem zpow_eq_one_or_self {x : G} (hx2 : orderOf x = 2) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have h2 : ((orderOf x : ℕ) : ℤ) = 2 := by exact_mod_cast hx2
-  have h := zpow_mod_orderOf x k
-  rw [h2] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h, h0, zpow_zero]
-  · right
-    rw [← h, h1, zpow_one]
-
-omit [Finite G] in
-theorem normalizer_zpowers_eq_centralizer {x : G} (hx2 : orderOf x = 2) :
-    normalizer (zpowers x : Set G) = centralizer ({x} : Set G) := by
-  have hx1 : x ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hx2
-    omega
-  ext g
-  constructor
-  · intro h
-    rw [mem_centralizer_singleton_iff]
-    have h1 : g * x * g⁻¹ ∈ zpowers x := (mem_normalizer_iff.mp h x).mp (mem_zpowers x)
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h1
-    rcases zpow_eq_one_or_self hx2 k with h2 | h2
-    · exfalso
-      have hk' : g * x * g⁻¹ = 1 := by
-        rw [h2] at hk
-        exact hk.symm
-      apply hx1
-      calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * 1 * g := by rw [hk']
-        _ = 1 := by group
-    · have hk' : g * x * g⁻¹ = x := by
-        rw [h2] at hk
-        exact hk.symm
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = x * g := by rw [hk']
-  · intro h
-    have hg : g ∈ centralizer ((zpowers x : Subgroup G) : Set G) := by
-      rw [mem_centralizer_iff]
-      intro y hy
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-      have hcomm : Commute x g := (mem_centralizer_singleton_iff.mp h).symm
-      exact (hcomm.zpow_left k).eq
-    exact (centralizer_le_normalizer _) hg
-
-omit [Finite G] in
 theorem centralizer_pCoreOf_le (hchar : IsCharTwoType G) {x : G} (hx2 : orderOf x = 2) :
     ∀ y ∈ centralizer ({x} : Set G),
       (∀ r ∈ pCoreOf 2 (centralizer ({x} : Set G)), y * r = r * y) →
       y ∈ pCoreOf 2 (centralizer ({x} : Set G)) := by
   intro y hy hcomm
   have hloc : IsTwoLocal (centralizer ({x} : Set G)) := by
-    refine ⟨zpowers x, ?_, ?_, (normalizer_zpowers_eq_centralizer hx2).symm⟩
+    refine ⟨zpowers x, ?_, ?_, (normalizer_zpowers_eq hx2).symm⟩
     · intro hbot
       rw [zpowers_eq_bot] at hbot
       rw [hbot, orderOf_one] at hx2

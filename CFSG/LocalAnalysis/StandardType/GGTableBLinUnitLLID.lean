@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLIDProof
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG CFSG.Assembly TableB
 section Config
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow {p : ℕ} {n : G} (hn : n ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers n) := CFSG.Open.isElemAbelian_zpowers hn
 
 theorem bstar_innerDiag_of_twoLocalSCr {p r : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hC : GGConfig p B Bs x L D J)
@@ -81,7 +78,7 @@ theorem bstar_innerDiag_of_twoLocalSCr {p r : ℕ} {B Bs : Subgroup G} {x : G}
       have := congrArg Subtype.val hnp
       simpa using this
     have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers (n : G)) := by
-      refine isElemAbelian_sup hBA (isElemAbelian_zpowers_of_pow hnp') fun b hb c hc => ?_
+      refine HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hBA (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hnp') fun b hb c hc => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
       exact (Commute.zpow_right (hnB b hb : Commute b (n : G)) k).eq
     have hET : B ⊔ Subgroup.zpowers (n : G) ≤ Subgroup.normalizer (T : Set G) := by

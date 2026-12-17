@@ -159,7 +159,7 @@ theorem exists_conj_t_of_eight (h : U3Start G L f t T)
   obtain ⟨k, hk, s, hs, hks⟩ := Set.mem_mul.mp hmem
   have hsA : (s : G) ∈ normalizer (szA L T t : Set G) := (mem_inf.mp (mem_subgroupOf.mp hs)).2
   have ha := h.exists_conj_t_eq_of_mem_szA hS2 hR hinv s.2
-    ((mem_normalizer_iff.mp hsA t).mp (mem_sup_right (mem_zpowers t)))
+    ((mem_normalizer_iff.mp hsA t).mp (Subgroup.mem_sup_right (mem_zpowers t)))
   have hkA := hker k hk
   have hy : (k : G) * s = y := congrArg Subtype.val hks
   refine ⟨k, mem_inf.mpr ⟨k.2, mem_centralizer_iff.mpr fun b hb => ?_⟩, ?_⟩

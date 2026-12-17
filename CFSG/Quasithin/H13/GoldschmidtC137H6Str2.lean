@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,10 +24,10 @@ theorem hXD : X ≤ normalizer ((L ⊓ centralizer (V : Set G) : Subgroup G) : S
   have hxL := Subgroup.mem_normalizer_iff.1 (h.hn hx)
   constructor
   · rintro ⟨hdL, hdC⟩
-    exact ⟨(hxL d).1 hdL, C124.conj_mem_centralizer_of_le h.hXN hx hdC⟩
+    exact ⟨(hxL d).1 hdL, conj_mem_centralizer_of_le h.hXN hx hdC⟩
   · rintro ⟨hdL, hdC⟩
     refine ⟨(hxL d).2 hdL, ?_⟩
-    have := C124.conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hdC
+    have := conj_mem_centralizer_of_le h.hXN (X.inv_mem hx) hdC
     simpa [mul_assoc] using this
 
 theorem C_le_D_mul_T {c : G} (hc : c ∈ X ⊓ centralizer (V : Set G)) :

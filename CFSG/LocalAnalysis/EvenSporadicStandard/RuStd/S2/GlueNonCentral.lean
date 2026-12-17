@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Cen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueThree
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,14 +55,14 @@ theorem t_noncentral_of (hc : Config G L t) (hF : RuFacts L) (h3 : RuThreeFacts 
   have hn₂ : Nat.card (centralizer ({τ₂} : Set (CenG r))) = 3 * 1440 := by
     have e1 : Nat.card (centralizer ({τ₂} : Set (CenG r))) =
         Nat.card (centralizer ({r, t * (v : G)} : Set G)) := by
-      rw [card_cen_eq, centralizer_pair_eq_inf]
+      rw [card_cen_eq, centralizer_pair]
     have e2 : Nat.card (centralizer ({g⁻¹ * r * g, t} : Set G)) =
         Nat.card (centralizer ({tCen hc hr'L} : Set (CenG (g⁻¹ * r * g)))) := by
-      rw [card_cen_eq, centralizer_pair_eq_inf]
+      rw [card_cen_eq, centralizer_pair]
       rfl
     have e3 : Nat.card (centralizer ({r, t * (v : G)} : Set G)) =
         Nat.card (centralizer ({g⁻¹ * r * g, t} : Set G)) := by
-      have h := card_centralizer_conj_image g ({g⁻¹ * r * g, t} : Set G)
+      have h := card_centralizer_image_conj g ({g⁻¹ * r * g, t} : Set G)
       rw [Set.image_pair] at h
       have e : g * (g⁻¹ * r * g) * g⁻¹ = r := by group
       rw [e, hg] at h
@@ -70,7 +72,7 @@ theorem t_noncentral_of (hc : Config G L t) (hF : RuFacts L) (h3 : RuThreeFacts 
     rw [e1, e3, e2]
     exact e4.trans (by norm_num)
   have hρO : rCen r ∈ O := rCen_mem_oddCore hr3
-  have hodd : ∀ x ∈ O, Odd (orderOf x) := fun x hx => odd_orderOf_of_mem_oddCore hx
+  have hodd : ∀ x ∈ O, Odd (orderOf x) := fun x hx => OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hx
   have hρ3 : orderOf (rCen r) = 3 := by rw [orderOf_rCen]; exact hr3
   have hO₁ : ∀ x ∈ O, x * τ₁ = τ₁ * x → x ∈ zpowers (rCen r) := by
     intro x hx hxτ

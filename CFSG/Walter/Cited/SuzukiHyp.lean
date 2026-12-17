@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.Cited.OddQuotient
 public import CFSG.Walter.Cited.FourGroupCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -15,50 +19,19 @@ structure Hyp (M : Type*) [Group M] [Finite M] : Prop where
 
 variable {M : Type*} [Group M] [Finite M]
 
-theorem odd_card_pPrimeCore : Odd (Nat.card (CFSG.pPrimeCore 2 M)) :=
-  Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := M))
-
-omit [Finite M] in
-theorem le_pPrimeCore {N : Subgroup M} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ CFSG.pPrimeCore 2 M :=
-  le_sSup ⟨hN, Nat.coprime_two_left.mpr hodd⟩
-
-theorem card_comap_mk' (O : Subgroup M) [O.Normal] (C : Subgroup (M ⧸ O)) :
-    Nat.card (C.comap (QuotientGroup.mk' O)) = Nat.card C * Nat.card O := by
-  have h1 := (C.comap (QuotientGroup.mk' O)).card_mul_index
-  rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective O),
-    Subgroup.card_eq_card_quotient_mul_card_subgroup O, ← C.card_mul_index] at h1
-  have hi : C.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi)
-  rw [h1]
-  ring
-
 theorem eq_bot_of_odd_quotient {C : Subgroup (M ⧸ CFSG.pPrimeCore 2 M)} (hC : C.Normal)
     (hodd : Odd (Nat.card C)) : C = ⊥ := by
   set O := CFSG.pPrimeCore 2 M
   have hcomap : (C.comap (QuotientGroup.mk' O)).Normal := hC.comap _
-  have hle := le_pPrimeCore hcomap (by rw [card_comap_mk']; exact hodd.mul odd_card_pPrimeCore)
+  have hle := ComponentClassification.UnbalancedGS.le_pPrimeCore_two_of_normal_odd hcomap (by rw [card_comap_mk]; exact hodd.mul ComponentClassification.Burgoyne.C.odd_card_pPrimeCore)
   have hmap := Subgroup.map_mono (f := QuotientGroup.mk' O) hle
   rw [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O),
     QuotientGroup.map_mk'_self] at hmap
   exact le_bot_iff.mp hmap
 
-theorem card_map_of_inf_ker_eq_bot {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (K : Subgroup G) (hK : K ⊓ f.ker = ⊥) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.comp K.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    have : (x : G) ∈ K ⊓ f.ker := ⟨x.2, hx⟩
-    rw [hK, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (Subtype.ext this)
-  have hrange : K.map f = (f.comp K.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem exists_lift {x : M ⧸ CFSG.pPrimeCore 2 M} (hx : orderOf x = 2) :
     ∃ t : M, orderOf t = 2 ∧ (t : M ⧸ CFSG.pPrimeCore 2 M) = x :=
-  exists_orderOf_eq_two_mk_eq _ odd_card_pPrimeCore hx
+  exists_orderOf_eq_two_mk_eq _ ComponentClassification.Burgoyne.C.odd_card_pPrimeCore hx
 
 namespace Hyp
 
@@ -79,14 +52,14 @@ theorem factorization_two : (Nat.card M).factorization 2 = 2 := by
 
 theorem le_centralizer_core (P : Sylow 2 M) :
     (P : Subgroup M) ≤ Subgroup.centralizer (CFSG.pPrimeCore 2 M : Set M) :=
-  le_centralizer_of_isKleinFour (h.klein P) odd_card_pPrimeCore fun s hs hs1 =>
+  le_centralizer_of_isKleinFour (h.klein P) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore fun s hs hs1 =>
     h.comm s (h.orderOf_eq_two hs hs1)
 
 theorem sylow_inf_core (P : Sylow 2 M) :
     (P : Subgroup M) ⊓ CFSG.pPrimeCore 2 M = ⊥ := by
   refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
   rw [h.card_sylow P, show (4 : ℕ) = 2 ^ 2 by norm_num]
-  exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr odd_card_pPrimeCore)
+  exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr ComponentClassification.Burgoyne.C.odd_card_pPrimeCore)
 
 theorem card_map_sylow (P : Sylow 2 M) :
     Nat.card ((P : Subgroup M).map (QuotientGroup.mk' (CFSG.pPrimeCore 2 M))) = 4 := by
@@ -97,11 +70,11 @@ theorem card_map_sylow (P : Sylow 2 M) :
 theorem factorization_two_quotient :
     (Nat.card (M ⧸ CFSG.pPrimeCore 2 M)).factorization 2 = 2 := by
   have hM := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pPrimeCore 2 M)
-  have hodd := (odd_card_pPrimeCore (M := M))
+  have hodd := (ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (R := M))
   have h2 := h.factorization_two
   rw [hM, Nat.factorization_mul (Nat.pos_of_ne_zero (by
       intro h0; rw [h0, zero_mul] at hM; exact Nat.card_pos.ne' hM)).ne' hodd.pos.ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+    add_apply, Nat.factorization_eq_zero_of_not_dvd
       (fun h2 => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)), add_zero] at h2
   exact h2
 
@@ -127,7 +100,7 @@ theorem isMulCommutative_centralizer_quotient {x : M ⧸ CFSG.pPrimeCore 2 M}
     IsMulCommutative (Subgroup.centralizer ({x} : Set (M ⧸ CFSG.pPrimeCore 2 M))) := by
   obtain ⟨t, ht, rfl⟩ := exists_lift hx
   have htt : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
-  have hle := centralizer_mk_le_map _ odd_card_pPrimeCore htt
+  have hle := centralizer_mk_le_map _ ComponentClassification.Burgoyne.C.odd_card_pPrimeCore htt
   have hC := h.comm t ht
   refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
   obtain ⟨a', ha', ha'eq⟩ := hle a.2
@@ -152,7 +125,7 @@ theorem normal_of_quotient {T : Subgroup (M ⧸ CFSG.pPrimeCore 2 M)} (hT : T.No
   have hmapT : (P : Subgroup M).map (QuotientGroup.mk' O) = T := by
     refine Subgroup.eq_of_le_of_card_ge (hTReq ▸ hR) ?_
     rw [hT4, h.card_map_sylow P]
-  refine normal_of_normal_map O odd_card_pPrimeCore P.isPGroup (h.le_centralizer_core P) ?_
+  refine normal_of_normal_map O ComponentClassification.Burgoyne.C.odd_card_pPrimeCore P.isPGroup (h.le_centralizer_core P) ?_
   rw [hmapT]
   exact hT
 

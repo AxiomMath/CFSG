@@ -5,20 +5,13 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918OmegaShape
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918OmegaPlusSix
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918Perm
 import CFSG.HardMathSupport.RichardWeiss.Proving.PLType.SymCent
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
-
-private theorem five_dvd_factorial_div_two {n : ℕ} (hn : 5 ≤ n) : 5 ∣ n.factorial / 2 := by
-  have h5 : 5 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
-  have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  obtain ⟨k, hk⟩ := h2
-  rw [hk, Nat.mul_div_cancel_left k (by norm_num)]
-  rw [hk] at h5
-  exact (Nat.Coprime.dvd_mul_left (by norm_num : Nat.Coprime 5 2)).1 h5
 
 private noncomputable def mulEquivPermOfAltSwap {X : Type} [Group X] {n : ℕ}
     {Y : Subgroup X} (e : X ≃* alternatingGroup (Fin n)) {a b : Fin n} (hab : a ≠ b)

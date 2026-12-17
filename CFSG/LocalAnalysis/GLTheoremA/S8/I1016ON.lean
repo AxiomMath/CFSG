@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ON
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.ONAut
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -127,13 +129,6 @@ theorem false_of_sq_normalizes_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E V
       _ = y * e := by rw [h]
   rw [Subgroup.mem_centralizer_singleton_iff, ← hn]
   exact (hey.zpow_right n).eq
-
-omit [Finite X] in
-theorem elemAbelian_of_le {p : ℕ} {E F : Subgroup X} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-    simpa using congrArg Subtype.val (hE.1.is_comm.comm ⟨a, hFE a.2⟩ ⟨b, hFE b.2⟩))⟩⟩,
-    fun x hx => hE.2 x (hFE hx)⟩
 
 theorem exists_orderOf_two_mem_zpowers {x : X} (hx1 : x ≠ 1) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
     ∃ t ∈ Subgroup.zpowers x, orderOf t = 2 := by
@@ -277,7 +272,7 @@ theorem i1016_ON_native
     have h49 : 7 ^ 2 ∣ Nat.card E := hn ▸ pow_dvd_pow 7 hn2
     obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime 7 h49
     refine false_of_seven_sq_normalizes_two_ON e (E := P.map E.subtype) ?_ ?_ hV hV1 ?_
-    · refine elemAbelian_of_le hE ?_
+    · refine IsElemAbelian.mono hE ?_
       rintro _ ⟨a', -, rfl⟩
       exact a'.2
     · rw [Subgroup.card_map_of_injective E.subtype_injective, hP]

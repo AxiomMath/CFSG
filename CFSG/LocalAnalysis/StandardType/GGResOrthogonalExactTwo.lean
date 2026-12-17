@@ -116,14 +116,14 @@ theorem actualImageHom_selfCentralizing
   have hβrange : βhom.range ≤ (MulAut.conj : Kq →* MulAut Kq).range := by
     rintro _ ⟨b, rfl⟩
     exact hβInn b
-  let conjInj := CFSG.mulAutConj_injective_of_center_eq_bot hZq
+  let conjInj := conj_injective_of_center_bot hZq
   let r : Bs → Kq := fun b =>
     (MonoidHom.ofInjective conjInj).symm ⟨βhom b, hβrange ⟨b, rfl⟩⟩
   have hrconj : ∀ b : Bs, MulAut.conj (r b) = βhom b :=
     fun b => MonoidHom.apply_ofInjective_symm conjInj ⟨βhom b, hβrange ⟨b, rfl⟩⟩
   have hrmul : ∀ a b : Bs, r (a * b) = r a * r b := by
     intro a b
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZq
+    apply conj_injective_of_center_bot hZq
     simp [hrconj, βhom, map_mul]
   let rhom : Bs →* Kq := MonoidHom.mk' r hrmul
   refine ⟨rhom, ?_, ?_, ?_⟩
@@ -168,7 +168,7 @@ theorem actualImageHom_selfCentralizing
           rw [hb]
           rfl
     have h2 : r b = QuotientGroup.mk n := by
-      apply CFSG.mulAutConj_injective_of_center_eq_bot hZq
+      apply conj_injective_of_center_bot hZq
       rw [hrconj b, h1]
     rw [← hnq]
     simpa [h2] using (⟨b, rfl⟩ : r b ∈ rhom.range)

@@ -81,7 +81,7 @@ theorem mem_T_of_commute {w : G} (hw2 : w * w = 1) (hw : ∀ p ∈ T, p * w = w 
   have hQ : IsPGroup 2 (T ⊔ zpowers w : Subgroup G) := h.T_pgroup.to_sup_of_normal_right' hpg hTn
   have hwH : w ∈ centralizer ({z} : Set G) :=
     mem_centralizer_singleton_iff.2 (hw z h.z_mem).symm
-  exact h.mem_T_of_two_group hwH hQ le_sup_left (mem_sup_right (mem_zpowers w))
+  exact h.mem_T_of_two_group hwH hQ le_sup_left (Subgroup.mem_sup_right (mem_zpowers w))
 
 include h in
 theorem hom_central_eq_one [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)

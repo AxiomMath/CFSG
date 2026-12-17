@@ -65,7 +65,7 @@ theorem le_primeFormD_of_nl_of_ne {ℓ f n p : ℕ} {F : Type} [Field F]
   have hq₀ : ¬(n = 3 ∧ ℓ ^ (f / p) = 2) := fun h' => hqp ⟨h'.1, by
     rw [← Nat.div_mul_cancel hpf, pow_mul, h'.2]⟩
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' hF hn hq hp
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core hF hn hq hp
       hp2 x (orderOf_eq_prime hxp hx1) _ rfl hσ
   have hxeq : x = primeFormConjHom hF _ M * primeFormFieldHom hF isPrimeFormGram_one
       (primeFormFieldFactor hF isPrimeFormGram_one hn hq x) * (primeFormConjHom hF _ M)⁻¹ := by

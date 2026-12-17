@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoSplit
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdBasicConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,36 +57,12 @@ section Junk
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {P : Subgroup G} {x : G}
 
-theorem cyc_le_inf_cent (d : Cyc L P x) :
-    P ≤ centralizer (L : Set G) ⊓ centralizer ({x} : Set G) :=
-  le_inf d.le (le_centralizer_of_mem_isCyclic d.cyclic d.mem)
-
-theorem cyc_odd_relIndex_inf (d : Cyc L P x) :
-    ¬ 2 ∣ P.relIndex (centralizer (L : Set G) ⊓ centralizer ({x} : Set G)) := by
-  intro h2
-  apply d.odd_index
-  exact h2.trans (Dvd.intro _ (relIndex_mul_relIndex P _ (centralizer (L : Set G))
-    (cyc_le_inf_cent d) inf_le_left))
-
-omit [Finite G] in
-theorem conj_mem_cent_of_mem_normalizer {c k : G} (hc : c ∈ normalizer (L : Set G))
-    (hk : k ∈ centralizer (L : Set G)) : c * k * c⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have h' : c⁻¹ * h * c ∈ L := by
-    have := (mem_normalizer_iff.1 (inv_mem hc) h).1 hh
-    simpa using this
-  have hkh := mem_centralizer_iff.1 hk _ h'
-  calc h * (c * k * c⁻¹) = c * ((c⁻¹ * h * c) * k) * c⁻¹ := by group
-    _ = c * (k * (c⁻¹ * h * c)) * c⁻¹ := by rw [hkh]
-    _ = c * k * c⁻¹ * h := by group
-
 theorem oddJunk_conj_mem (hS : StandardSetting G L) (d : Cyc L P x) {c : G}
     (hc : c ∈ centralizer ({x} : Set G)) {w : G}
     (hw : w ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({x} : Set G))) :
     c * w * c⁻¹ ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({x} : Set G)) :=
-  oddPart_conj_mem_of_normalizes (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic
-    (fun _ hk => Subgroup.mem_inf.2 ⟨conj_mem_cent_of_mem_normalizer (cent_le_normalizer hS d hc)
+  oddPart_conj_mem_of_normalizes (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic
+    (fun _ hk => Subgroup.mem_inf.2 ⟨EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (cent_le_normalizer hS d hc)
       (Subgroup.mem_inf.1 hk).1, mul_mem (mul_mem hc (Subgroup.mem_inf.1 hk).2) (inv_mem hc)⟩) hw
 
 theorem exists_mul_of_sign_eq_one (hS : StandardSetting G L) (θ : L ≃* alternatingGroup (Fin n))

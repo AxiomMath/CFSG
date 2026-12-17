@@ -165,16 +165,10 @@ theorem ordL_innerL (M : SL2) : ordL (innerL M) = ordS (enc M) := by
   rw [ordL, normL_eq, ordLAux_innerL]
   rfl
 
-theorem brec_and (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem brec_or (a b : Bool) : Bool.rec (motive := fun _ => Bool) b true a = (a || b) := by
-  cases a <;> rfl
-
 theorem allL_nil (f : Nat → Bool) : allL [] f = true := rfl
 
 theorem allL_cons (x : Nat) (L : List Nat) (f : Nat → Bool) :
-    allL (x :: L) f = (f x && allL L f) := brec_and _ _
+    allL (x :: L) f = (f x && allL L f) := HTD42Q.qrec_and _ _
 
 theorem allL_spec (L : List Nat) (f : Nat → Bool) : allL L f = true ↔ ∀ x ∈ L, f x = true := by
   induction L with
@@ -190,7 +184,7 @@ theorem cntL_eq (L : List Nat) (f : Nat → Bool) : cntL L f = (L.filter f).leng
     cases f x <;> simp [ih]
 
 theorem allI_cons (x : Nat) (L : List Nat) (f : Nat → Nat → Bool) (i : Nat) :
-    allI (x :: L) f i = (f i x && allI L f (i + 1)) := brec_and _ _
+    allI (x :: L) f i = (f i x && allI L f (i + 1)) := HTD42Q.qrec_and _ _
 
 theorem allI_spec (L : List Nat) (f : Nat → Nat → Bool) : ∀ s : Nat,
     allI L f s = true ↔ ∀ (i : Nat) (h : i < L.length), f (s + i) L[i] = true := by
@@ -218,7 +212,7 @@ theorem allI_spec (L : List Nat) (f : Nat → Nat → Bool) : ∀ s : Nat,
       simpa using h'
 
 theorem incL_cons (x : Nat) (L : List Nat) (p : Nat) :
-    incL (x :: L) p = (Nat.blt p x && incL L x) := brec_and _ _
+    incL (x :: L) p = (Nat.blt p x && incL L x) := HTD42Q.qrec_and _ _
 
 theorem incL_spec (L : List Nat) : ∀ p : Nat, incL L p = true →
     L.Pairwise (· < ·) ∧ ∀ y ∈ L, p < y := by
@@ -244,14 +238,14 @@ theorem all2_exists (f : Nat → Nat → Bool) (L : List Nat) : ∀ W : List Nat
     | nil => exact absurd (h : false = true) Bool.false_ne_true
     | cons w W =>
       have h' : Bool.rec (motive := fun _ => Bool) false (all2 L f W) (f x w) = true := h
-      rw [brec_and, Bool.and_eq_true] at h'
+      rw [HTD42Q.qrec_and, Bool.and_eq_true] at h'
       rcases List.mem_cons.1 hy with rfl | hy
       · exact ⟨w, h'.1⟩
       · exact ih W h'.2 y hy
 
 theorem ckSort_spec {L : List Nat} (h : ckSort L = true) :
     L.length = 720 ∧ L.Pairwise (· < ·) := by
-  have h' : (incL L 0 && Nat.beq (cntL L fun _ => true) 720) = true := (brec_and _ _).symm.trans h
+  have h' : (incL L 0 && Nat.beq (cntL L fun _ => true) 720) = true := (HTD42Q.qrec_and _ _).symm.trans h
   rw [Bool.and_eq_true, Nat.beq_eq, cntL_eq, List.filter_true] at h'
   exact ⟨h'.2, (incL_spec L 0 h'.1).1⟩
 
@@ -265,10 +259,10 @@ theorem ln_of_ckLP {L : List Nat} {LP : Nat} (h : ckLP L LP = true) :
 theorem ckRep_spec {R : List Nat} {RP : Nat} (h : ckRep R RP = true) :
     ∀ j < 7, repS (ln RP j) = j := by
   intro j hj
-  have h' := (brec_and _ _).symm.trans h
+  have h' := (HTD42Q.qrec_and _ _).symm.trans h
   rw [Bool.and_eq_true, Nat.beq_eq, cntL_eq, List.filter_true] at h'
   have h2 := (allI_spec R _ 0).1 h'.1 j (by omega)
-  simp only [Nat.zero_add, brec_and, Bool.and_eq_true, Nat.beq_eq] at h2
+  simp only [Nat.zero_add, HTD42Q.qrec_and, Bool.and_eq_true, Nat.beq_eq] at h2
   rw [h2.2]
   exact h2.1
 

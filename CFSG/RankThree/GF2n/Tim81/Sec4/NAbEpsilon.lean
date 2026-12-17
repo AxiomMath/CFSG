@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbAlpha
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -313,7 +314,7 @@ private theorem inf_centralizer_inf_eq_bot_of_singer
   have hNinv : H ≤ Subgroup.normalizer (N : Set G) := by
     intro g hg
     rw [hNdef]
-    exact mem_normalizer_inf (hN hg) (le_normalizer_iInf_conjSubgroup hg)
+    exact ABGLocalTools.mem_normalizer_inf (hN hg) (le_normalizer_iInf_conjSubgroup hg)
   have hNeq : N = W₀ := hmin N inf_le_left hNne hNinv
   have hW0leP : W₀ ≤ Pc M V := by
     have hle : W₀ ≤ ⨅ g : ↥H, conjSubgroup (g : G) (Pc M V) := by
@@ -729,13 +730,13 @@ private theorem card_conjSubgroup_inf_V_W0
     {W₀ : Subgroup G} (hN : H ≤ Subgroup.normalizer (W₀ : Set G)) :
     Nat.card ↥(conjSubgroup h₀ V ⊓ W₀) = Nat.card ↥(V ⊓ W₀) := by
   obtain ⟨y₀, hy₀H, -, hVy₀, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
-  have hW₀conj : conjSubgroup y₀ W₀ = W₀ := conjSubgroup_eq_self_iff.mpr (hN hy₀H)
+  have hW₀conj : conjSubgroup y₀ W₀ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hy₀H)
   calc Nat.card ↥(conjSubgroup h₀ V ⊓ W₀)
       = Nat.card ↥(conjSubgroup y₀ V ⊓ W₀) := by rw [hVy₀]
     _ = Nat.card ↥(conjSubgroup y₀ V ⊓ conjSubgroup y₀ W₀) := by rw [hW₀conj]
     _ = Nat.card ↥(conjSubgroup y₀ (V ⊓ W₀)) := by
         rw [CFSG.RankThree.GF2n.conjSubgroup_inf]
-    _ = Nat.card ↥(V ⊓ W₀) := card_conjSubgroup y₀ (V ⊓ W₀)
+    _ = Nat.card ↥(V ⊓ W₀) := Stroth80.natCard_conjSubgroup y₀ (V ⊓ W₀)
 
 private theorem kernel_bounds_of_partner
     (h : RootHyp M V) (hPH : Pc M V ≤ H)
@@ -996,9 +997,9 @@ theorem closure_commutator_Pc_eq_inf_V_W0
   obtain ⟨c, hc, hcL⟩ :=
     RootHyp.exists_conj_not_le_kOf h hPH hVH hH hnM hK hnab hL hLW hLV
   have hcV : conjSubgroup c V = V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hc)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hc)
   have hcL' : conjSubgroup c L = V ⊔ Subgroup.zpowers (c * a * c⁻¹) := by
-    rw [hLdef, CFSG.CGT.Timmesfeld75.conjSubgroup_sup, hcV]
+    rw [hLdef, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hcV]
     rw [CFSG.CGT.Timmesfeld75.conjSubgroup, MonoidHom.map_zpowers]
     rfl
   have halphaK : c * a * c⁻¹ ∉ kOf V H := by

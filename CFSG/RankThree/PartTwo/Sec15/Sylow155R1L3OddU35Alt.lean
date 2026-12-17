@@ -30,7 +30,7 @@ theorem eq_one_of_two_elem_of_u35 (h : Sec15R G A c L)
     (show 3 ∣ 9 by norm_num).trans (h9 ▸ Subgroup.card_dvd_of_le inf_le_right)
   have hxL : x ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3L
-      (centralizer_singleton_le_normalizer_zpowers c hxc)
+      (ggCentralizer_le_normalizer_zpowers c hxc)
   have hθ := Proof1520.theta_eq_bot_of_isSimpleGroup h.mem_thetaComponentsAt hsimp
   have φL : ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1 :=
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot).symm.trans φU

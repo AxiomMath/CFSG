@@ -19,12 +19,6 @@ private theorem list_two_valid {a b : ℕ} (ha : a < 4096) (hb : b < 4096) :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl <;> assumption
 
-private theorem tU_append (w w' : List ℕ) : tU (w ++ w') = tU w * tU w' := by
-  simp only [tU, List.map_append, List.prod_append]
-
-private theorem tU_nil : tU ([] : List ℕ) = 1 := by
-  simp only [tU, List.map_nil, List.prod_nil]
-
 private theorem eq_1465_of_mem_hypPts {r : ℕ} (hr : r ∈ hypPts) (h : ptSub r = ptSub 1465) :
     r = 1465 := by
   have hline : r ∈ lineOf 1465 :=

@@ -3,7 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCensusSound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCensusData
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.ThThree
-public import Certificates.Certificate17305
+import Certificates.Kernel.ThCensus.Glue
 
 public section
 
@@ -29,12 +29,6 @@ open CFSG.Open CFSG.Sporadic.Th CFSG.Blueprint CFSG.Sporadic.Th.Native CFSG.Sect
 section Census
 
 
-theorem prog3_lt' : prog3.all (Op.lt n3) = true := by decide
-
-theorem rowsMatrix_regs3' :
-    (regs3 ()).size = n3 ∧ ∀ r < n3, rowsMatrix (regs3 ())[r]! = matJ (slpJ a b prog3 r) :=
-  rowsMatrix_slpRows rowsMatrix_seedA rowsMatrix_seedB prog3_lt'
-
 theorem progU_lt : TabThNative.progU.all (Op.lt TabThNative.nU) = true := by decide
 
 theorem rowsMatrix_regsU :
@@ -42,25 +36,27 @@ theorem rowsMatrix_regsU :
       rowsMatrix (TabThNative.regsU ())[r]! = matJ (slpJ a b TabThNative.progU r) :=
   rowsMatrix_slpRows rowsMatrix_seedA rowsMatrix_seedB progU_lt
 
-theorem ord_of_ordOK' {X : Array V4} {g : ↥J} (hX : rowsMatrix X = matJ g) {p : ℕ}
-    [Fact p.Prime] (h : ordOK X p = true) : orderOf g = p := by
-  unfold ordOK at h
-  simp only [Bool.and_eq_true] at h
-  have hid : rowsMatrix idRows = matJ (1 : ↥J) := by rw [rowsMatrix_idRows, matJ_one]
-  refine orderOf_eq_prime (eq_of_rowsMatrix_eq (g := g ^ p) (h := 1) ?_ hid h.1)
-    (ne_of_rowsDiffer hX hid h.2)
-  rw [rowsMatrix_powRowsN, hX, matJ_pow]
-
 theorem th_orderOf :
     orderOf thS = 3 ∧ orderOf thZ = 3 ∧ orderOf thU = 3 :=
-  ⟨Certificates.certificate17305.1, Certificates.certificate17305.2.1,
-    Certificates.certificate17305.2.2.1⟩
+  ⟨CertificateChecks.KernelThCensus.th_census17305.1, CertificateChecks.KernelThCensus.th_census17305.2.1,
+    CertificateChecks.KernelThCensus.th_census17305.2.2.1⟩
 
 theorem th_census (x : ↥J) (hx : orderOf x = 3) :
     ∃ k : ↥J, ∃ c : ↥J, (c = thS ∨ c = thZ ∨ c = thU) ∧ ∃ e : ℕ, (e = 1 ∨ e = 2) ∧
       k * c ^ e * k⁻¹ = x :=
-  Certificates.certificate17305.2.2.2 x hx
+  CertificateChecks.KernelThCensus.th_census17305.2.2.2 x hx
 
 end Census
+
+end CFSG.HardMathSupport.Dickson.I271
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271
+
+public theorem th_orders : thS ^ 3 = 1 ∧ thZ ^ 3 = 1 ∧ thU ^ 3 = 1 := by
+  obtain ⟨hs, hz, hu⟩ := th_orderOf
+  exact ⟨by rw [← hs]; exact pow_orderOf_eq_one _, by rw [← hz]; exact pow_orderOf_eq_one _,
+    by rw [← hu]; exact pow_orderOf_eq_one _⟩
 
 end CFSG.HardMathSupport.Dickson.I271

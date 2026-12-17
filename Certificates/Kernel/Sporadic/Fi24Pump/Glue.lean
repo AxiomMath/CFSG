@@ -7,6 +7,9 @@ public import Certificates.Kernel.Sporadic.Fi24F3d.KneserAut
 public import CFSG.Certificates.Kernel.Spor.Fi24PumpKSound
 public import CFSG.Sporadic.Fi24.PtGraphBridge
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24PumpFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -24,15 +27,6 @@ section Words
 
 theorem wordElt_nil : wordElt [] = 1 := rfl
 
-theorem wordElt_cons (l : ℕ) (w : List ℕ) :
-    wordElt (l :: w) = pairG CFSG.Sporadic.Fi24.gs l * wordElt w := by
-  unfold wordElt
-  rw [List.map_cons, List.prod_cons]
-
-theorem wordElt_append (u v : List ℕ) : wordElt (u ++ v) = wordElt u * wordElt v := by
-  unfold wordElt
-  rw [List.map_append, List.prod_append]
-
 theorem wordElt_repW (v : List ℕ) : ∀ p, wordElt (repW v p) = wordElt v ^ p
   | 0 => rfl
   | p + 1 => by rw [repW_succ, wordElt_append, wordElt_repW v p, pow_succ']
@@ -48,18 +42,6 @@ theorem eq_of_base {x y : CFSG.Sporadic.Fi24.J}
   exact h1.symm
 
 theorem chainBase_lt' : ∀ b ∈ chainBase.toList, b < 306936 := by decide
-
-theorem card_subtype_fin_eq (n : ℕ) (q : ℕ → Prop) [DecidablePred q] :
-    Nat.card {k : Fin n // q k.val} = ((range n).filter q).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← card_map Fin.valEmbedding]
-  congr 1
-  ext i
-  simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨k.2, hk⟩
-  · rintro ⟨hi, hq⟩
-    exact ⟨⟨i, hi⟩, hq, rfl⟩
 
 theorem card_fix_eq {g : CFSG.Sporadic.Fi24.J} {F : ℕ → ℕ} (h : ∀ p < 306936, idx 306936 g p = F p) :
     Nat.card {k : Fin 306936 // g • k = k} = #((range 306936).filter fun x => F x = x) := by
@@ -158,20 +140,6 @@ theorem knJ {g : J} (M : KnModel (g : GL (Fin 781) (ZMod 3)) 9) :
 
 theorem KP9_deg : ∀ p : KP 9, (univ.filter fun q => KP.Disj q p).card = 21 := by decide
 
-theorem conj_comm_iff {G : Type*} [Group G] (c a b : G) :
-    (c * a * c⁻¹) * (c * b * c⁻¹) = (c * b * c⁻¹) * (c * a * c⁻¹) ↔ a * b = b * a := by
-  constructor
-  · intro hh
-    have h1 : c * (a * b) * c⁻¹ = c * (b * a) * c⁻¹ := by
-      calc c * (a * b) * c⁻¹ = (c * a * c⁻¹) * (c * b * c⁻¹) := by group
-        _ = (c * b * c⁻¹) * (c * a * c⁻¹) := hh
-        _ = c * (b * a) * c⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h1)
-  · intro hh
-    calc (c * a * c⁻¹) * (c * b * c⁻¹) = c * (a * b) * c⁻¹ := by group
-      _ = c * (b * a) * c⁻¹ := by rw [hh]
-      _ = (c * b * c⁻¹) * (c * a * c⁻¹) := by group
-
 noncomputable def actFix {g t : J} (h : t * g = g * t) :
     {k : Fin 306936 // g • k = k} ≃ {k : Fin 306936 // g • k = k} where
   toFun k := ⟨t • k.1, by rw [smul_smul, ← h, mul_smul, k.2]⟩
@@ -209,7 +177,7 @@ theorem fiveFix_of_kn {g : J} (M : KnModel (g : GL (Fin 781) (ZMod 3)) 9) : Five
           k.1 ≠ l.1 ∧ cls k.1 * cls l.1 = cls l.1 * cls k.1 := by
       intro k l
       change t • k.1 ≠ t • l.1 ∧ cls (t • k.1) * cls (t • l.1) = cls (t • l.1) * cls (t • k.1) ↔ _
-      rw [CFSG.Sporadic.Fi24.cls_smul, CFSG.Sporadic.Fi24.cls_smul, conj_comm_iff,
+      rw [CFSG.Sporadic.Fi24.cls_smul, CFSG.Sporadic.Fi24.cls_smul, HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff,
         (MulAction.injective t).ne_iff]
     have hσ' : ∀ p q, KP.Disj (σ' p) (σ' q) ↔ KP.Disj p q := by
       intro p q

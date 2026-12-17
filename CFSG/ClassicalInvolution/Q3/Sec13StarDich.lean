@@ -48,7 +48,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4D4NCCor
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AET
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2W
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -59,11 +58,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -144,7 +142,7 @@ private theorem mem_dstarComp_of_spanQuot {r : ℕ} {Ω : Set (Subgroup G)} (hD 
     intro M M' hM hM' h
     obtain ⟨-, hne, U, hU, hUM, hUN⟩ := omegaStarNbr_of_restrict (hLX M hM) (hLX M' hM')
       (omegaStarNbr_of_quotZ hO hRc hRK (hmemX M hM) (hmemX M' hM') h)
-    exact ⟨hPΩ hM', hne, U, TC.Thin.USet_mono hPΩ hU, hUM, hUN⟩
+    exact ⟨hPΩ hM', hne, U, S1916.USet_mono hPΩ hU, hUM, hUN⟩
   have hlift : ∀ M' ∈ dstarComp (quotFamZ R (restrictFamily P X)) ((K.subgroupOf X).map q),
       ∃ M ∈ P, (M.subgroupOf X).map q = M' ∧ M ∈ dstarComp Ω K := by
     intro M' hM'

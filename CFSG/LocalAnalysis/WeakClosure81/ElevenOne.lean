@@ -109,7 +109,7 @@ theorem eleven_thirteen {M V Q U L X : Subgroup G}
     · exact absurd h hX
     · exact h
   have hnot := Asc81c.not_le_normalizer_of_frob21 h21 hnc hXY h3
-  obtain ⟨φ, hφY, hφN⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨φ, hφY, hφN⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨gN, hgM, rfl⟩ := (mem_autI hV).1 (hdec.Y_le i₀ hφY)
   have hgNV : (gN : G) ∈ Subgroup.normalizer (V : Set G) := gN.2
   have hgY : ∀ a ∈ Y i₀, (Y i₀).map (MulAut.conj a).toMonoidHom = Y i₀ := fun a ha =>

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NSShape
 public import CFSG.ClassicalInvolution.Q3.Q3NLFrame
 import CFSG.ClassicalInvolution.Asc77.WP3SCUTq
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,12 +21,6 @@ open scoped MatrixGroups commutatorElement
 section Sylow
 
 variable {G : Type} [Group G]
-
-theorem exists_conj_involution_commuting3 {N F : Subgroup G} (hN : Odd (Nat.card N))
-    (hFN : F ≤ Subgroup.normalizer (N : Set G)) (hF2 : IsPGroup 2 F) {w : G} (hw2 : w * w = 1)
-    (hcomm : ∀ x ∈ F, (x * w * x⁻¹) * w ∈ N) :
-    ∃ o ∈ N, ∀ x ∈ F, x * (o * w * o⁻¹) = (o * w * o⁻¹) * x :=
-  CFSG.ClassicalInvolution.Asc77.exists_conj_involution_commuting hN hFN hF2 hw2 hcomm
 
 end Sylow
 
@@ -121,7 +116,7 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {K : Subgroup G} {z :
 
 theorem isPGroup_zpowers_of_sq_eq_one3 {c : G} (hc : c * c = 1) :
     IsPGroup 2 (Subgroup.zpowers c) := by
-  refine isPGroup_two_of_sq_eq_one fun x hx => ?_
+  refine isPGroup_two_of_sq fun x hx => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← (Commute.refl c).mul_zpow, hc, one_zpow]
 
@@ -183,7 +178,7 @@ theorem commutes_locImg_K_of_ne {ι : Type}
     (hne : locElt (conjClass3 K) z n (mem_locLayer_of_member hN hn) ≠
       locElt (conjClass3 K) z z hz) :
     Commutes (locImg (conjClass3 K) z K) (locImg (conjClass3 K) z N) := by
-  obtain ⟨j, hj⟩ := Q3W.exists_range_of_mem3 D
+  obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D
     (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩ : locImg (conjClass3 K) z N ∈ locFamily (conjClass3 K) z)
   by_cases hji : j = i₀
   · exfalso
@@ -203,8 +198,8 @@ theorem commutes_locImg_K_of_ne {ι : Type}
       exact locElt_mem_locImg (le_centralizingLayer hKm) hKc.mem
     apply hne
     exact Q3NT.eq_of_involutions_of_kind_eq_sl23 (D.kind j) hi₀ (D.hom j) hcard hπn hπz
-      (locElt_mul_self _ (mul_self_eq_one_of_member hn))
-      (locElt_mul_self _ (mul_self_eq_one_of_member hKc))
+      (locElt_mul_self _ (Q3W.mul_self_eq_one_of_isClassicalMember3 hn))
+      (locElt_mul_self _ (Q3W.mul_self_eq_one_of_isClassicalMember3 hKc))
       (fun e => by
         have := orderOf_locElt_of_member hN hn
         rw [e, orderOf_one] at this
@@ -250,7 +245,7 @@ theorem commutator_swap_mem {Ω : Set (Subgroup G)} {A B : Subgroup G}
 theorem mem_trivialOnQuot_self3 {M : Subgroup G} {m : G} (hm : IsClassicalMember3 M m) :
     m ∈ trivialOnQuot M :=
   mem_trivialOnQuot_of_centralizes fun _ hx =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hm.subnormal hx)).symm
+    (Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hm.subnormal hx)).symm
 
 theorem mem_trivialOnQuot_of_member_le {Ω : Set (Subgroup G)} {M : Subgroup G}
     (hM : M ∈ centralizingMembers Ω {z}) : z ∈ trivialOnQuot M :=
@@ -264,9 +259,9 @@ theorem fuzzyFrame3_of_fuzzyPair (hU : NTUniqPair3) (h : NTCommon3 K z) {N₁ N�
   have hΩ := h.inClass
   have hz := h.mem_locLayer
   have hKm := h.mem_centralizingMembers
-  have hz2 : z * z = 1 := mul_self_eq_one_of_member h.cls
-  have hn₁2 := mul_self_eq_one_of_member fp.cls₁
-  have hn₂2 := mul_self_eq_one_of_member fp.cls₂
+  have hz2 : z * z = 1 := Q3W.mul_self_eq_one_of_isClassicalMember3 h.cls
+  have hn₁2 := Q3W.mul_self_eq_one_of_isClassicalMember3 fp.cls₁
+  have hn₂2 := Q3W.mul_self_eq_one_of_isClassicalMember3 fp.cls₂
   have hn₁Y := mem_locLayer_of_member fp.mem₁ fp.cls₁
   have hn₂Y := mem_locLayer_of_member fp.mem₂ fp.cls₂
   obtain ⟨hne₁, hne₂, hne₁₂, hne₁₂z⟩ := images_ne_of_indepModOdd hn₁Y hn₂Y hz fp.indep
@@ -274,7 +269,7 @@ theorem fuzzyFrame3_of_fuzzyPair (hU : NTUniqPair3) (h : NTCommon3 K z) {N₁ N�
   obtain ⟨i₀, hi₀, hKi₀⟩ := exists_kind_eq_sl23 hMFZ D hKm h.cls
   have hK₁ := commutes_locImg_K_of_ne D hi₀ hKi₀ h.cls hKm hz fp.mem₁ fp.cls₁ hne₁
   have hK₂ := commutes_locImg_K_of_ne D hi₀ hKi₀ h.cls hKm hz fp.mem₂ fp.cls₂ hne₂
-  obtain ⟨o, ho, hoc⟩ := exists_conj_involution_commuting3
+  obtain ⟨o, ho, hoc⟩ := Asc77.exists_conj_involution_commuting
     (N := oddCoreIn (locLayer (conjClass3 K) z)) (F := Subgroup.zpowers n₁)
     (odd_card_oddCoreIn _) (Subgroup.zpowers_le.mpr (normalizer_oddCoreIn _ hn₁Y))
     (isPGroup_zpowers_of_sq_eq_one3 hn₁2) hn₂2 (fun x hx => by
@@ -325,7 +320,7 @@ theorem fuzzyFrame3_of_fuzzyPair (hU : NTUniqPair3) (h : NTCommon3 K z) {N₁ N�
     mem_trivialOnQuot_of_uniq hU h hN₂'m hcls₂' hn₁Y hn₁₂' fun x hx =>
       (commutes_locImg_iff fp.mem₁ hN₂'m).mp hc₁₂' n₁ fp.cls₁.mem x hx
   have T := exactTriple_zpowers (a := n₁) (b := o * n₂ * o⁻¹) (c := z) hn₁2
-    (mul_self_eq_one_of_member hcls₂') hz2 fp.cls₁.ne_one hcls₂'.ne_one h.cls.ne_one hn₁₂' hzn₁
+    (Q3W.mul_self_eq_one_of_isClassicalMember3 hcls₂') hz2 fp.cls₁.ne_one hcls₂'.ne_one h.cls.ne_one hn₁₂' hzn₁
     hzn₂' hn₁₂ne hnz₁ hnz₂
   have hrange : Set.range ![n₁, o * n₂ * o⁻¹, z] = ({n₁, o * n₂ * o⁻¹, z} : Set G) := by
     ext x

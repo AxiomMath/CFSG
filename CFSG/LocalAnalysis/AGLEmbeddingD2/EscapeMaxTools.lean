@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

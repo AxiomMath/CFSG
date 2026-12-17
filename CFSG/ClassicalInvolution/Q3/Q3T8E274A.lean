@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8Std8
 public import CFSG.ClassicalInvolution.Q3.Q3T8BendEnd
 public import CFSG.ClassicalInvolution.Q3.Q3CLFrame
 import CFSG.ClassicalInvolution.Q3.Q3CLFrame274
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -210,7 +211,7 @@ theorem not_muIsoS3_of_std8 {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup
   have hK : K ∈ Ω := hs.stand.mem
   have hP : PartIHyp Ω := ⟨hΩ, hs.stand.cls, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
-  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hs.stand.aEmpty⟩
+  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hs.stand.aEmpty⟩
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
@@ -218,8 +219,8 @@ theorem not_muIsoS3_of_std8 {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup
     mem_normalizer_iff_conjSub_eq.mpr (hs.hW.2.2 s hs')
   have hRD : R ∈ DSet Ω W := ⟨hRΩ, fun x hx => hSN x (hRS hx)⟩
   have hTD : T ∈ DSet Ω W := ⟨hTΩ, fun x hx => hSN x (hTS hx)⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have hnot : ∀ {R' : Subgroup G}, R' ∈ DSet Ω W → ∃ r ∈ R', r ∉ W := by
     intro R' hR'
     by_contra h
@@ -247,7 +248,7 @@ theorem not_muIsoS3_of_std8 {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup
   rintro ⟨φ⟩
   have h1 := Thompson.muDelta_mul_self hΩ hW hx
   have h2 := Thompson.muDelta_mul_self hΩ hW hy
-  refine perm3_not_comm_involutions (φ x) (φ y) (by rw [← map_mul, h1, map_one])
+  refine s3_no_commuting (φ x) (φ y) (by rw [← map_mul, h1, map_one])
     (by rw [← map_mul, h2, map_one])
     (fun h => muDelta_ne_one hW hx (φ.injective (by rw [h, map_one])))
     (fun h => muDelta_ne_one hW hy (φ.injective (by rw [h, map_one])))

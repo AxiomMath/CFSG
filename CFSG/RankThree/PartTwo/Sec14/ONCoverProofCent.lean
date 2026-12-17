@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res11ProofDefs
 public import CFSG.RankThree.PartTwo.Sec14.ONCoverProofModel
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,14 +17,6 @@ attribute [local irreducible] dotProduct
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.Native.ONTriple Subgroup
 
 namespace ONCoverCent
-
-theorem isTripleCover_congr {X X' Y : Type*} [Group X] [Group X'] [Group Y] (e : X ≃* X')
-    (h : Sec4.IsTripleCover X Y) : Sec4.IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).symm.trans φ⟩⟩
-  rw [← hc, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem eq_bot_of_normal_of_not_dvd {X Y : Type*} [Group X] [Finite X] [Group Y]
     [IsSimpleGroup Y] (h3 : 3 ∣ Nat.card Y) (hT : Sec4.IsTripleCover X Y) {N : Subgroup X}
@@ -157,7 +152,7 @@ theorem ks1515ONCent_holds :
       rw [mem_subgroupOf]
       exact hθM ⟨x, hx, rfl⟩
   have hQT : Sec4.IsTripleCover (↥N ⧸ M.subgroupOf N) Blueprint.NativeSporadic.ON :=
-    isTripleCover_congr ((QuotientGroup.quotientMulEquivOfEq hθeq.symm).trans
+    KFacts.KS14.isTripleCover_congr ((QuotientGroup.quotientMulEquivOfEq hθeq.symm).trans
       (QuotientGroup.quotientInfEquivProdNormalizerQuotient K M hKM)) hKcov
   have hsurj : ∀ x : ↥N ⧸ M.subgroupOf N, ∃ k ∈ K, ∃ hk : k ∈ N, q ⟨k, hk⟩ = x := by
     intro x
@@ -208,7 +203,7 @@ theorem ks1515ONCent_holds :
   have hX₀c : Nat.card X₀ = 1080 := by
     obtain ⟨hZc, ⟨eA⟩⟩ := hX₀cov
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥X₀), hZc,
-      Nat.card_congr eA.toEquiv, card_alt_six]
+      Nat.card_congr eA.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hXc : Nat.card fX.range = 1080 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hfXinj).toEquiv, hX₀c]
   have hzqX : zq ∈ fX.range := ⟨⟨z, hzX⟩, rfl⟩

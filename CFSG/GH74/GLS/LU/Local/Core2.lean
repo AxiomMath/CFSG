@@ -10,44 +10,6 @@ namespace CFSG.GH74.GLS.LU.Local
 open Subgroup
 open scoped Pointwise
 
-theorem card_sup_mul_card_inf_of_commute {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have hcomm : ∀ (m : H) (n : K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => hc m m.2 n n.2
-  set φ : (H × K) →* G := MonoidHom.noncommCoprod H.subtype K.subtype hcomm with hφdef
-  have hrange : φ.range = H ⊔ K := by
-    rw [hφdef, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hφ : ∀ x : H × K, φ x = (x.1 : G) * (x.2 : G) := fun x => by
-    rw [hφdef, MonoidHom.noncommCoprod_apply]; rfl
-  have key : ∀ x : φ.ker, (x.1.1 : G) * (x.1.2 : G) = 1 := fun x => by
-    rw [← hφ]; exact x.2
-  have hK : ∀ x : φ.ker, (x.1.1 : G) ∈ K := by
-    intro x
-    have h2 : (x.1.2 : G) = (x.1.1 : G)⁻¹ := eq_inv_of_mul_eq_one_right (key x)
-    have h3 : (x.1.1 : G) = (x.1.2 : G)⁻¹ := by rw [h2, inv_inv]
-    rw [h3]; exact K.inv_mem x.1.2.2
-  let e : φ.ker ≃ ↥(H ⊓ K) :=
-    { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, hK x⟩
-      invFun := fun y => ⟨(⟨(y : G), y.2.1⟩, ⟨(y : G)⁻¹, K.inv_mem y.2.2⟩), by
-        rw [MonoidHom.mem_ker, hφ]; simp⟩
-      left_inv := by
-        intro x
-        apply Subtype.ext
-        apply Prod.ext
-        · rfl
-        · apply Subtype.ext
-          exact (eq_inv_of_mul_eq_one_right (key x)).symm
-      right_inv := fun y => rfl }
-  have h1 := Subgroup.card_mul_index φ.ker
-  rw [Subgroup.index_ker, hrange, Nat.card_prod, Nat.card_congr e] at h1
-  rw [mul_comm]
-  exact h1
-
-theorem card_map_conj {G : Type*} [Group G] (H : Subgroup G) (c : G) :
-    Nat.card ↥(H.map (MulAut.conj c).toMonoidHom) = Nat.card ↥H :=
-  (Nat.card_congr ((MulAut.conj c).subgroupMap H).toEquiv).symm
-
 theorem exists_conj_mem_sylow_of_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (S : Sylow p G) {C : Subgroup G} (hSC : (S : Subgroup G) ≤ C) {s : G} (hs : s ∈ C)
     (hsp : ∃ n : ℕ, orderOf s = p ^ n) : ∃ c ∈ C, c⁻¹ * s * c ∈ (S : Subgroup G) := by

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrJ
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrK
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrD
 public import CFSG.Quasithin.Vol2.Ch11SecBHBMain
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -55,9 +58,6 @@ theorem le_of_odd {H K B : Subgroup G} (hBH : B ≤ H) (hBo : Odd (Nat.card B))
   refine B6.mem_of_pow_mem_of_coprime hk (Nat.Coprime.pow_right _ ?_)
   exact Nat.coprime_two_right.mpr (Odd.of_dvd_nat hBo (Subgroup.orderOf_dvd_natCard B hb))
 
-theorem isPGroup_autOn {T B : Subgroup G} (hT2 : IsPGroup 2 T) : IsPGroup 2 (autOn T B) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hT2
-
 variable [Finite G]
 
 theorem case2a_false (hBC : FactBorelCartan) {H T X K B : Subgroup G}
@@ -78,7 +78,7 @@ theorem case2a_false (hBC : FactBorelCartan) {H T X K B : Subgroup G}
   have hBK : B ≤ K := le_of_odd hBH hB.2.1 h2K
   have hK9 : ¬ 9 ∣ Nat.card (E2.star X H K) := by
     obtain ⟨-, h | h | h⟩ := hBen
-    · rw [card_of_isPSL_two_two_two h]
+    · rw [H13.L34Br.card_of_isPSL_two h]
       norm_num
     · exact absurd h not_isSz_two
     · rw [card_of_isPSU_three_two_two h]
@@ -86,9 +86,9 @@ theorem case2a_false (hBC : FactBorelCartan) {H T X K B : Subgroup G}
   have hcB := card_star_mul_card_inf (X := X) hBH
   rw [hB9] at hcB
   have hdvdK : Nat.card (E2.star X H B) ∣ Nat.card (E2.star X H K) :=
-    Subgroup.card_dvd_of_le (star_mono hBK)
+    Subgroup.card_dvd_of_le (E2.E22N.plumb_star_mono hBK)
   obtain ⟨d, hd, hdo⟩ := exists_borel_elt hBC le_rfl (Or.inl hBen) hBor
-  have hdX : d ∈ E2.star X H X := star_mono inf_le_left hd
+  have hdX : d ∈ E2.star X H X := E2.E22N.plumb_star_mono inf_le_left hd
   have h3X : 3 ∣ Nat.card (E2.star X H X) := by
     have h := orderOf_dvd_natCard (⟨d, hdX⟩ : ↥(E2.star X H X))
     rwa [Subgroup.orderOf_mk, hdo] at h
@@ -135,7 +135,7 @@ theorem case2a_false (hBC : FactBorelCartan) {H T X K B : Subgroup G}
       Subgroup.normalizerMonoidHom_apply_apply_coe B (Subgroup.inclusion le_rfl x) c
     rw [hconj]
     exact this
-  have h4 := card_le_four_of_stab hB9 C hC3 (autOn T B) (isPGroup_autOn hT2) hAC
+  have h4 := card_le_four_of_stab hB9 C hC3 (autOn T B) (H13.autOn_isPGroup hT2) hAC
   omega
 
 omit [Finite G] in
@@ -201,7 +201,7 @@ theorem case2b_false (hW2 : FactOutL34Sp44) (hFB : Ch11.SecB.FactBorelComm)
       exact hnt hbot
   have hC := centralizer_eq_bot_of hZ h2 (eq_bot_of_normal_star hmin)
   have hidx := index_le_four_of_dvd hC h2 (hW2 _ htype)
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hOJ : pCoreOf 2 H ≤ kerIn X H := Ch11.SecB.le_kerIn_of_le_normalizer (hQT.trans hTX) hHO
@@ -210,7 +210,7 @@ theorem case2b_false (hW2 : FactOutL34Sp44) (hFB : Ch11.SecB.FactBorelComm)
       (subnormal_of_mem_cComp hKc)).trans hOJ
   have hcent : ∀ k ∈ K, k ∈ kerIn X H → ∀ y ∈ K, k * y * k⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
     intro k hk hkJ y hy
-    refine Ch11.SecB.inf_pCoreOf_le_pCoreOf hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy)
+    refine H13.U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hy)
       (K.inv_mem hk)) (K.inv_mem hy), ?_⟩
     exact ((hJ k).mp hkJ).2 y (Subgroup.mem_sup_left hy)
   have hR := Ch11.SecB.isPGroup_commutator_inf_of_isBorelIn hFB hKH hKperf hOK hcent le_rfl
@@ -231,3 +231,28 @@ theorem case2b_false (hW2 : FactOutL34Sp44) (hFB : Ch11.SecB.FactBorelComm)
 end C11AmS
 
 end CFSG.Quasithin.Vol2.Ch10.SecB
+
+end
+
+namespace CFSG.Quasithin.H13.Fin125
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Quasithin.Vol2.Ch10.SecB
+open CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem odd_dvd_card_hall {H T X C : Subgroup G} (hXH : X ≤ H) (hT : IsSylowTwoOf T X)
+    (hC : Lin2.IsHallTwoPrimeOf C X) {r : ℕ} (hr : Odd r)
+    (hrX : r ∣ Nat.card (E2.star X H X)) : r ∣ Nat.card C := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 := card_star_mul_card_inf (X := X) hXH
+  rw [card_eq_card_mul_card hT hC] at h1
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hT.2.1
+  rw [ha] at h1
+  have h2 : r ∣ 2 ^ a * Nat.card C := by
+    rw [← h1]
+    exact hrX.mul_right _
+  exact (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hr)).dvd_of_dvd_mul_left h2
+
+end CFSG.Quasithin.H13.Fin125

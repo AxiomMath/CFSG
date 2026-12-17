@@ -58,11 +58,6 @@ theorem psiD_eq_one_iff (g : groupD) :
     rw [this, LinearEquiv.apply_symm_apply]
     rfl
 
-theorem jD_mem_setD (k : Fin 4) : jD k ∈ setD := by
-  fin_cases k
-  exacts [Or.inl rfl, Or.inr (Or.inr (Or.inl rfl)), Or.inr (Or.inl rfl),
-    Or.inr (Or.inr (Or.inr rfl))]
-
 theorem xUnit_mem_groupD
     (k : Fin 4) (c : K) : xUnit Tag.E6 K (jD k) c ∈ groupD :=
   Subgroup.subset_closure ⟨jD k, jD_mem_setD k, c, Or.inl rfl⟩
@@ -118,21 +113,6 @@ theorem rootSubgroup_add_le
   rw [← hs, ← hcomm ((c : K) * s) 1, commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem (h1 ⟨_, rfl⟩) (h2 ⟨_, rfl⟩)) (inv_mem (h1 ⟨_, rfl⟩)))
     (inv_mem (h2 ⟨_, rfl⟩))
-
-theorem smul_mem_roots {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {α : Fin 4 → ℤ} (hα : α ∈ roots 4) :
-    ε • α ∈ roots 4 := by
-  rcases hε with rfl | rfl
-  · rwa [one_smul]
-  · rw [neg_one_smul]
-    exact neg_mem_roots hα
-
-theorem sub_eps_mem_roots {i j : Fin 4} (h : i < j) :
-    OrthogonalSplit.eps 4 i - OrthogonalSplit.eps 4 j ∈ roots 4 :=
-  ⟨i, j, h, Or.inl rfl⟩
-
-theorem add_eps_mem_roots {i j : Fin 4} (h : i < j) :
-    OrthogonalSplit.eps 4 i + OrthogonalSplit.eps 4 j ∈ roots 4 :=
-  ⟨i, j, h, Or.inr (Or.inr (Or.inl rfl))⟩
 
 theorem rootSubgroup_smul_posRoots_le
     {H : Subgroup ((Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))} {ε : ℤ}

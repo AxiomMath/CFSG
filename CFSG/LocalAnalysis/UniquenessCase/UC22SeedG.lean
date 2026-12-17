@@ -6,6 +6,7 @@ import CFSG.Quasithin.Background.B6Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,55 +19,8 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_top_eq_pCore_two : pCoreOf 2 (⊤ : Subgroup G) = CFSG.pCore 2 G := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := G)).symm, Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom = MonoidHom.id G := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
-theorem normal_omegaOneCenterOf (X : Subgroup G) [X.Normal] : (omegaOneCenterOf X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  change n ∈ Subgroup.closure {x | x ∈ centerOf X ∧ x ^ 2 = 1} at hn
-  change g * n * g⁻¹ ∈ Subgroup.closure {x | x ∈ centerOf X ∧ x ^ 2 = 1}
-  have hg : g ∈ Subgroup.normalizer (X : Set G) := by
-    rw [Subgroup.normalizer_eq_top]
-    exact Subgroup.mem_top g
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    refine Subgroup.subset_closure ⟨⟨‹X.Normal›.conj_mem x hx.1.1 g,
-      B6.conj_mem_centralizer_of_mem_normalizer hg hx.1.2⟩, ?_⟩
-    rw [conj_pow, hx.2, mul_one, mul_inv_cancel]
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
-
 theorem normal_VZ_top (T : Subgroup G) : (VZ T ⊤).Normal :=
   Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_conjClosure _ ⊤))
-
-theorem omegaOneCenter_le_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1.2
-
-theorem omegaOneCenter_le_omegaOneCenterOf_thompsonJ [Finite G] (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ omegaOneCenterOf (thompsonJ T) := by
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro z ⟨⟨hzT, hzC⟩, hz2⟩
-  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
-  have hcomm : ∀ a ∈ A, ∀ b ∈ Subgroup.zpowers z, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact (Commute.zpow_right (Subgroup.mem_centralizer_iff.mp hzC a (hA.1 ha)) n).eq
-  have hB : IsElemAbelian 2 (A ⊔ Subgroup.zpowers z) :=
-    IsElemAbelian.sup_of_commute hA.2.1 (isElemAbelian_zpowers hz2) hcomm
-  have hBT : A ⊔ Subgroup.zpowers z ≤ T := sup_le hA.1 (Subgroup.zpowers_le.mpr hzT)
-  have hAB : A = A ⊔ Subgroup.zpowers z :=
-    Subgroup.eq_of_le_of_card_ge le_sup_left (hA.2.2 _ hBT hB)
-  have hzJ : z ∈ thompsonJ T :=
-    B6.le_thompsonJ hA (hAB ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
-  exact Subgroup.subset_closure
-    ⟨⟨hzJ, Subgroup.centralizer_le (B6.thompsonJ_le T) hzC⟩, hz2⟩
 
 end General
 
@@ -259,7 +213,7 @@ theorem centralizer_VZ_le_ker (h : SeedSetting T π)
   apply hnc
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   exact hsup.symm.trans_le (sup_le (Subgroup.centralizer_le (le_conjClosure _ _))
-    (Subgroup.le_centralizer_iff.mpr (omegaOneCenter_le_centralizer T)))
+    (Subgroup.le_centralizer_iff.mpr (H13.N1246.Z_le_CT T)))
 
 theorem not_thompsonJ_le_pCore (h : SeedSetting T π)
     (hnc : ⁅(⊤ : Subgroup G), quasithinOmegaOneCenter T⁆ ≠ ⊥)
@@ -269,7 +223,7 @@ theorem not_thompsonJ_le_pCore (h : SeedSetting T π)
   have h1 : thompsonJ (⊤ : Subgroup G) ≤ CFSG.pCore 2 G :=
     B6.thompsonJ_le_of_sylow_of_le h.sylow hJO (Subgroup.normalizer_eq_top (H := CFSG.pCore 2 G)).ge
   have h2 : thompsonJ T = thompsonJ (⊤ : Subgroup G) :=
-    B6.thompsonJ_eq_of_le (h1.trans h.pCore_le) le_top
+    GammaExtra.thompsonJ_eq_of_le (h1.trans h.pCore_le) le_top
   have hJn : (thompsonJ T).Normal := by
     rw [h2]
     exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (B6.le_normalizer_thompsonJ ⊤))
@@ -281,7 +235,7 @@ theorem not_thompsonJ_le_pCore (h : SeedSetting T π)
   rw [sup_eq_left.mpr hTC] at hsup
   apply hnc
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  exact hsup.symm.trans_le (Subgroup.centralizer_le (omegaOneCenter_le_omegaOneCenterOf_thompsonJ T))
+  exact hsup.symm.trans_le (Subgroup.centralizer_le (S1417.omegaOneCenter_le_omegaOneCenterOf T))
 
 theorem not_thompsonJ_le_centralizer_VZ (h : SeedSetting T π)
     (hnc : ⁅(⊤ : Subgroup G), quasithinOmegaOneCenter T⁆ ≠ ⊥)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Kernel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115QuotientMembership
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 namespace CFSG
 end CFSG
@@ -64,7 +66,7 @@ public theorem lemma115_qbar_inverted
       (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [baseCoset_stabilizer] using d83.u_mem_M
+    simpa [MulAction.stabilizer_quotient] using d83.u_mem_M
   have huAlpha : d103.uBar • alpha = alpha := by
     have hrepresentative : d103.uBar • alpha = d103.uStar • alpha := by
       rw [d103.uBar_eq]
@@ -330,7 +332,7 @@ public theorem lemma115_quotient_lift
     exact Subgroup.map_subtype_le (S : Subgroup H)
   have hHodd : Odd (Nat.card H) := by
     rw [show Nat.card H = Nat.card core * Nat.card d103.Qbar by
-      simpa [H] using lemma115_card_quotient_subgroup_comap core d103.Qbar]
+      simpa [H] using card_comap_mk_eq_mul core d103.Qbar]
     exact hcoreOdd.mul d103.Qbar_card_odd
   have hQodd : Odd (Nat.card Q) :=
     hHodd.of_dvd_nat (Subgroup.card_dvd_of_le hQH)

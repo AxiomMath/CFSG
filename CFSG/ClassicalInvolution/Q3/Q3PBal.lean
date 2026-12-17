@@ -21,14 +21,14 @@ theorem IsClassicalMember3.le_centralizer_of_le_centralizer (hL : IsClassicalMem
     {T : Subgroup X} (hT : IsComponentOf T ⊤) (hTz : T ≤ Subgroup.centralizer ({z} : Set X)) :
     L ≤ Subgroup.centralizer (T : Set X) := by
   set C : Subgroup X := Subgroup.centralizer ({z} : Set X) with hC
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   have hTC : IsComponentOf (T.subgroupOf C) ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
-    · have h := isSubnormal_subgroupOf hT.2.1 C
+    · have h := LBalance.subnormal_subgroupOf hT.2.1 C
       rwa [Subgroup.top_subgroupOf] at h
-    · exact Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hTz) hT.2.2
+    · exact Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTz) hT.2.2
   have hLsub : IsSubnormal (L.subgroupOf C) ⊤ := by
-    have h := isSubnormal_subgroupOf hL.subnormal C
+    have h := LBalance.subnormal_subgroupOf hL.subnormal C
     rwa [Subgroup.subgroupOf_self] at h
   have hsolv : Group.IsSolvable (L.subgroupOf C) :=
     have := hL.isSolvable
@@ -120,7 +120,7 @@ theorem quasisimpleConnected3Comp_of_solvBalance (hb : L2PrimeBalanceSolv)
     exact iSup₂_le fun M hM => hall ⟨M, hM⟩ (hconn.preconnected _ _)
   have hqs : CFSG.Open.IsQuasisimple T := hT.2.2
   subst htopT
-  exact Components.quasisimple_of_equiv Subgroup.topEquiv.symm hqs
+  exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm hqs
 
 theorem quasisimpleConnected3_of_solvBalance (hb : L2PrimeBalanceSolv)
     (hs : SolvableMemberSplit) : QuasisimpleConnected3 :=

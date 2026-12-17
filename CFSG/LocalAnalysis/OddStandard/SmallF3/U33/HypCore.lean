@@ -49,11 +49,6 @@ private theorem isCyclic_sylow_of_equiv {A B : Type*} [Group A] [Group B] (e : A
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem oddCore_eq_pPrimeCore_two_local (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore H).trans (CFSG.pPrimeCore_eq_piCore H 2).symm
-
 private theorem centralizer_inf_subgroupOf_aux (hC : SmallF3Cyclic G L) {t : G}
     (ht : orderOf t = 2) (htL : t ∈ Subgroup.centralizer (L : Set G)) :
     IsCyclic ↥((Subgroup.centralizer (L : Set G) ⊓ invCent t).subgroupOf (invCent t)) ∧
@@ -76,7 +71,7 @@ private theorem centralizer_inf_subgroupOf_aux (hC : SmallF3Cyclic G L) {t : G}
     CFSG.cyclic_sylow_normal_odd_complement (G := ↥(R.subgroupOf H)) S' hS'cyc
   have hNbot : CFSG.pPrimeCore 2 ↥(R.subgroupOf H) = ⊥ := by
     have hHO : CFSG.oddCore ↥H = ⊥ := hC.balanced t ht
-    rw [oddCore_eq_pPrimeCore_two_local] at hHO
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hHO
     have : (CFSG.pPrimeCore 2 ↥(R.subgroupOf H)).Characteristic := hNchar
     have hNmapn : ((CFSG.pPrimeCore 2 ↥(R.subgroupOf H)).map
         (R.subgroupOf H).subtype).Normal :=
@@ -87,7 +82,7 @@ private theorem centralizer_inf_subgroupOf_aux (hC : SmallF3Cyclic G L) {t : G}
       exact hNodd
     have hle : (CFSG.pPrimeCore 2 ↥(R.subgroupOf H)).map (R.subgroupOf H).subtype ≤
         CFSG.pPrimeCore 2 ↥H :=
-      CFSG.le_pPrimeCore_of_normal_coprime hNmapn (Nat.coprime_two_left.mpr hNmapodd)
+      LocalAnalysis.ComponentInitial.le_pPrimeCore hNmapn (Nat.coprime_two_left.mpr hNmapodd)
     have hbot : (CFSG.pPrimeCore 2 ↥(R.subgroupOf H)).map (R.subgroupOf H).subtype = ⊥ :=
       le_bot_iff.mp (hle.trans_eq hHO)
     rwa [Subgroup.map_eq_bot_iff_of_injective _ (R.subgroupOf H).subtype_injective] at hbot

@@ -47,7 +47,7 @@ variable {L : Type} [Field L]
   zero_mem' := rootChar_zero a
   neg_mem' := fun {v} hv => by
     have hv' : rootChar a v = 1 := hv
-    exact (rootChar_neg' a v).trans (by rw [hv', inv_one])
+    exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv a v).trans (by rw [hv', inv_one])
 
 abbrev threeSixU (i : Fin 4) : Fin TwistTag.D4.tag.rank → ℤ := trialityU i
 
@@ -73,7 +73,7 @@ theorem rootChar_pow_mulVec_eq_one {q : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -
     have hA : (twelveW ^ 4) *ᵥ (((twelveW ^ 4) ^ k) *ᵥ x) =
         ε • ((ε • twelveW ^ 4) *ᵥ (((twelveW ^ 4) ^ k) *ᵥ x)) := by
       rw [Matrix.smul_mulVec, smul_smul, hε2, one_smul]
-    rw [hA, rootChar_zsmul, hfix, ih, one_pow, one_zpow]
+    rw [hA, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hfix, ih, one_pow, one_zpow]
 
 theorem rootChar_eq_one_of_mem_trialitySigma {q : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     {a : Fin TwistTag.D4.tag.rank → Lˣ}
@@ -92,7 +92,7 @@ theorem rootChar_eq_one_of_mem_trialitySigma {q : ℕ} {ε : ℤ} (hε : ε = 1 
     have hβ' : rootChar a (((twelveW ^ 4) ^ k) *ᵥ threeSixU j) = 1 := by
       rcases h with h | h
       · rwa [h] at hβ1
-      · rw [h, rootChar_neg'] at hβ1
+      · rw [h, ClassicalInvolution.G2D4Models.rootChar_neg_inv] at hβ1
         exact inv_eq_one.1 hβ1
     have := rootChar_pow_mulVec_eq_one hε hfix hβ' (3 - k)
     rwa [Matrix.mulVec_mulVec, hk', Matrix.one_mulVec] at this
@@ -100,7 +100,7 @@ theorem rootChar_eq_one_of_mem_trialitySigma {q : ℕ} {ε : ℤ} (hε : ε = 1 
   rcases h with h | h
   · rw [h]
     exact rootChar_pow_mulVec_eq_one hε hfix hu m
-  · rw [h, rootChar_neg', rootChar_pow_mulVec_eq_one hε hfix hu m, inv_one]
+  · rw [h, ClassicalInvolution.G2D4Models.rootChar_neg_inv, rootChar_pow_mulVec_eq_one hε hfix hu m, inv_one]
 
 theorem eq_one_of_rootChar_eq_one_of_ne {q : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     {a : Fin TwistTag.D4.tag.rank → Lˣ}
@@ -126,7 +126,7 @@ theorem eq_one_of_rootChar_eq_one_of_ne {q : ℕ} {ε : ℤ} (hε : ε = 1 ∨ �
     (x₂ := (ε • trialityA) *ᵥ u) (x₃ := v) (x₄ := (ε • trialityA) *ᵥ v) hu1 hwu hv1 hwv hdet
   funext k
   have h1 : rootChar a (Pi.single k 1) = 1 := hall _
-  rw [rootChar_single] at h1
+  rw [PartOne.KE.CTTorus.rootChar_single] at h1
   exact h1
 
 end Kernel
@@ -144,14 +144,14 @@ variable (L) in
     (Fin TwistTag.D4.tag.rank → Lˣ) →* Lˣ where
   toFun a := rootChar a v
   map_one' := by simp [rootChar]
-  map_mul' a b := rootChar_mul_tuple a b v
+  map_mul' a b := ClassicalInvolution.ModelFacts.Levi.rootChar_mul a b v
 
 variable (L) in
 @[expose] def sigmaKernel (i : Fin 4) : Subgroup (Fin TwistTag.D4.tag.rank → Lˣ) where
   carrier := {a | ∀ α : Fin TwistTag.D4.tag.rank → ℤ, α ∈ trialitySigma i → rootChar a α = 1}
-  mul_mem' := fun {a b} ha hb α hα => by rw [rootChar_mul_tuple, ha α hα, hb α hα, one_mul]
+  mul_mem' := fun {a b} ha hb α hα => by rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha α hα, hb α hα, one_mul]
   one_mem' := fun α _ => by simp [rootChar]
-  inv_mem' := fun {a} ha α hα => by rw [rootChar_inv_apply, ha α hα, inv_one]
+  inv_mem' := fun {a} ha α hα => by rw [HardMathSupport.C14Torus.rootChar_inv_left, ha α hα, inv_one]
 
 variable (L) in
 @[expose] def threeSixLine

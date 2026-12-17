@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+public import CFSG.Open.PGLModelStated
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem center_M : Subgroup.center M = ⊥ := by
   rfl
 
 @[expose] def equivSL : projSL 4 F4 ≃* M :=
-  (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL 4 F4)).symm.trans
+  (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 4 F4)).symm.trans
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSL 4 F4)).symm.trans
       ((projectiveSpecialLinearGroupEquivStatedProj 4 F4).symm.trans
         ((QuotientGroup.quotientMulEquivOfEq center_M).trans QuotientGroup.quotientBot)))

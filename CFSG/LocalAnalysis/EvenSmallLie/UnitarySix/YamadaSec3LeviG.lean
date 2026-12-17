@@ -91,10 +91,10 @@ theorem chB12_eq : chB12.grp = chX1.grp ⊔ conjR chX1.grp (wP [15]) := by
   · refine grp_le fun w hw => ?_
     simp only [chB12, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (wP_mem_grp (by simp [chX1]))
-    · exact mem_sup_left (wP_mem_grp (by simp [chX1]))
-    · exact mem_sup_right (conjR_wP_mem (by norm_num) w₁_sq (wP_mem_grp (by simp [chX1])))
-    · exact mem_sup_right (conjR_wP_mem (by norm_num) w₁_sq (wP_mem_grp (by simp [chX1])))
+    · exact Subgroup.mem_sup_left (wP_mem_grp (by simp [chX1]))
+    · exact Subgroup.mem_sup_left (wP_mem_grp (by simp [chX1]))
+    · exact Subgroup.mem_sup_right (conjR_wP_mem (by norm_num) w₁_sq (wP_mem_grp (by simp [chX1])))
+    · exact Subgroup.mem_sup_right (conjR_wP_mem (by norm_num) w₁_sq (wP_mem_grp (by simp [chX1])))
   · refine sup_le (grp_le fun w hw => wP_mem_grp ?_) (conjR_grp_le (by norm_num) w₁_sq ?_)
     · simp only [chX1, List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl <;> simp [chB12]
@@ -109,10 +109,10 @@ theorem chB23_eq : chB23.grp = chX2.grp ⊔ conjR chX2.grp (wP [16]) := by
   · refine grp_le fun w hw => ?_
     simp only [chB23, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (wP_mem_grp (by simp [chX2]))
-    · exact mem_sup_left (wP_mem_grp (by simp [chX2]))
-    · exact mem_sup_right (conjR_wP_mem (by norm_num) w₂_sq (wP_mem_grp (by simp [chX2])))
-    · exact mem_sup_right (conjR_wP_mem (by norm_num) w₂_sq (wP_mem_grp (by simp [chX2])))
+    · exact Subgroup.mem_sup_left (wP_mem_grp (by simp [chX2]))
+    · exact Subgroup.mem_sup_left (wP_mem_grp (by simp [chX2]))
+    · exact Subgroup.mem_sup_right (conjR_wP_mem (by norm_num) w₂_sq (wP_mem_grp (by simp [chX2])))
+    · exact Subgroup.mem_sup_right (conjR_wP_mem (by norm_num) w₂_sq (wP_mem_grp (by simp [chX2])))
   · refine sup_le (grp_le fun w hw => wP_mem_grp ?_) (conjR_grp_le (by norm_num) w₂_sq ?_)
     · simp only [chX2, List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl <;> simp [chB23]
@@ -165,15 +165,6 @@ theorem map_B23_thetaG : (B23 F4).map (thetaG e) = sX₂ e ⊔ conjR (sX₂ e) (
   rw [sX₂_sup_conj, thetaG, map_phiG_comp]
   exact congrArg (toG e) map_B23
 
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (f : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (f : A →* B) = Subgroup.center B := Subgroup.map_center_eq f
-  let f' : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B := QuotientGroup.congr _ _ f hc
-  refine ⟨?_, f'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (f : A →* B) f.surjective, ← Subgroup.map_commutator, hp]
-
 theorem isQuasisimple_SL2F4 : CFSG.Open.IsQuasisimple SL(2, F4) := by
   have h4 : 4 ≤ Nat.card F4 := by rw [Nat.card_eq_fintype_card, F4.card]
   refine ⟨(CFSG.LinearGroups.special_linear_dimension_two_perfect
@@ -200,7 +191,7 @@ theorem X₂_quasisimple_F4 :
     MonoidHom.ofInjective (blockSL_injective (K := F4) (m := 3) (k := 2) (i := 1) (by omega))
   have e2 : B23 F4 ≃* (B23 F4).map (thetaG e) :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
-  exact isQuasisimple_of_mulEquiv' (e1.trans e2) isQuasisimple_SL2F4
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (e1.trans e2) isQuasisimple_SL2F4
 
 @[expose] noncomputable def sK₂EquivPSL :
     sK₂ e ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) F4 :=

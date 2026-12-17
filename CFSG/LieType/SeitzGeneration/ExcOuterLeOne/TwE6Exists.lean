@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.BigCellConj
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.PairLemma
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.Generic
 import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.QBorel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 open CFSG.LieType.SeitzGeneration
 open CFSG.RankThree.PartOne.CTP
@@ -42,14 +44,6 @@ theorem twPair_le {σ η : K ≃+* K} {M : Subgroup ↥(twistedE6RootGroup K σ)
   · exact M.mul_mem (M.mul_mem hg (hRM hy)) (M.inv_mem hg)
 
 omit [Finite K] in
-private theorem twE6X1_P_apply_labelPerm (v : RootModule TwistTag.E6.tag K) (a : Label TwistTag.E6.tag) :
-    (diagramMap TwistTag.E6 K : Module.End K (RootModule TwistTag.E6.tag K)) v
-      (labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm a) = v a := by
-  change Finsupp.equivMapDomain (labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm) v
-      (labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm a) = v a
-  rw [Finsupp.equivMapDomain_apply, Equiv.symm_apply_apply]
-
-omit [Finite K] in
 private theorem twE6X1_P_single (b : Label TwistTag.E6.tag) :
     (diagramMap TwistTag.E6 K : Module.End K (RootModule TwistTag.E6.tag K)) (Finsupp.single b 1) =
       Finsupp.single (labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm b) 1 :=
@@ -85,7 +79,7 @@ private theorem twE6X1_core (σ : K ≃+* K) (A : Module.End K (RootModule Twist
   have key := congrArg
     (fun F : Module.End K (RootModule TwistTag.E6.tag K) => F (Finsupp.single b 1)) hcomm
   simp only [mul_apply_eq_comp, twE6X1_P_single, hb] at key
-  have h3 := twE6X1_P_apply_labelPerm (entrywise σ.toRingHom A (Finsupp.single b 1)) a
+  have h3 := ExcWideThree.TwE6LongRoot.Psi.diagramMap_apply_labelPerm (entrywise σ.toRingHom A (Finsupp.single b 1)) a
   rw [ha, key] at h3
   rw [entrywise_single, Finsupp.mapRange_apply] at h3
   exact h3.symm
@@ -121,7 +115,7 @@ theorem twE6_entry_mem_fixSubfield {θ : Fin Tag.E6.rank → ℤ} (hθ : IsMaxHe
     (negLabel (τ := TwistTag.E6.tag) hθ.1) hb ha
 
 omit [Finite K] in
-private theorem twE6X2_ringChar_fixSubfield (σ : K ≃+* K) :
+public theorem twE6X2_ringChar_fixSubfield (σ : K ≃+* K) :
     ringChar ↥(fixSubfield σ) = ringChar K := by
   have : CharP K (ringChar K) := ringChar.charP K
   have : CharP ↥(fixSubfield σ) (ringChar K) :=
@@ -129,7 +123,7 @@ private theorem twE6X2_ringChar_fixSubfield (σ : K ≃+* K) :
   exact ringChar.eq _ _
 
 omit [Finite K] in
-private theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
+public theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
     Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype (u2 c) = u2 (c : K) := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, u2_coe, u2_coe]
@@ -137,7 +131,7 @@ private theorem twE6X2_map_u2 (c : ↥(fixSubfield σ)) :
   fin_cases i <;> fin_cases j <;> simp
 
 omit [Finite K] in
-private theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
+public theorem twE6X2_map_l2 (c : ↥(fixSubfield σ)) :
     Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype (l2 c) = l2 (c : K) := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe, l2_coe, l2_coe]
@@ -196,7 +190,7 @@ private theorem twE6X2_aux (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → 
       exact (hbig (c : K)).2
   have hX : ∀ c : K, σ c = c → η c = c →
       ∃ x ∈ twR σ η, twIncl σ x = xE6 θ c := fun c hc hηc =>
-    xPar_fixed_mem_twR σ η hθ.1 (isMaxHeightRoot_perm_fixed hθ) hc hηc
+    twE6_xPar_fixed_twR σ η hθ.1 (isMaxHeightRoot_perm_fixed hθ) hc hηc
   have hxR : ∀ c : K, σ c = c → η c = c → xE6 θ c ∈ (twPair σ η g).map (twIncl σ) := by
     intro c hc hηc
     obtain ⟨x, hx, hxe⟩ := hX c hc hηc
@@ -281,14 +275,6 @@ private theorem twE6BC_eq_hiRoot {θ : Fin Tag.E6.rank → ℤ} (hθ : IsMaxHeig
   exact key θ (mem_rootFinset.2 hθ.1) hh
 
 omit [Finite K] in
-private theorem twE6BC_coe_xE6 {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) (c : K) :
-    ((xE6 γ c : ↥(adjointGroup Tag.E6 K)) : ModGL Tag.E6 K) =
-      pinnedX Tag.E6 K γ (((rootOperatorFamily Tag.E6).pinnedFamilySign γ : K) * c) := by
-  have hss := (rootOperatorFamily Tag.E6).pinnedFamilySign_mul_self K γ
-  rw [(rootOperatorFamily Tag.E6).pinnedX_eq_eltUnit K hγ, ← mul_assoc, hss, one_mul, xE6,
-    xPar_of_isRoot hγ, (rootOperatorFamily Tag.E6).coe_eltElement]
-
-omit [Finite K] in
 private theorem twE6F_xE6 (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
     ∃ ε : K, ε * ε = 1 ∧ ∀ c : K,
       twE6F σ (xE6 γ c) = xE6 (permLattice TwistTag.E6.perm γ) (ε * σ c) := by
@@ -314,9 +300,9 @@ private theorem twE6F_xE6 (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ :
       exact hP _
     have lhs : ((twE6F σ (xE6 γ c) : ↥(adjointGroup Tag.E6 K)) : ModGL Tag.E6 K) =
         pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm γ) (ε₀ * σ (s * c)) :=
-      (coe_twE6F σ _).trans (by rw [twE6BC_coe_xE6 hγ c]; exact key)
+      (coe_twE6F σ _).trans (by rw [twE6_xPar_fixed_eq_pinnedX hγ c]; exact key)
     refine lhs.trans ?_
-    rw [twE6BC_coe_xE6 hργ]
+    rw [twE6_xPar_fixed_eq_pinnedX hργ]
     congr 1
     rw [map_mul, hσs]
     linear_combination (-(ε₀ * s * σ c)) * hs'
@@ -342,12 +328,12 @@ private theorem twE6_exists_weyl_commute {q : ↥(adjointGroup Tag.E6 K)}
       pinnedX Tag.E6 K (hiRoot Tag.E6) z * (q : ModGL Tag.E6 K) := by
     intro z
     have h1 := congrArg (fun g : ↥(adjointGroup Tag.E6 K) => (g : ModGL Tag.E6 K)) (hq (sθ * z))
-    simp only [Subgroup.coe_mul, twE6BC_coe_xE6 hθ] at h1
+    simp only [Subgroup.coe_mul, twE6_xPar_fixed_eq_pinnedX hθ] at h1
     rwa [← mul_assoc, hsθ2, one_mul] at h1
   have hqn : (q : ModGL Tag.E6 K) * pinnedX Tag.E6 K (-hiRoot Tag.E6) (sn * m) =
       pinnedX Tag.E6 K (-hiRoot Tag.E6) (sn * m) * (q : ModGL Tag.E6 K) := by
     have h1 := congrArg (fun g : ↥(adjointGroup Tag.E6 K) => (g : ModGL Tag.E6 K)) h
-    simpa only [Subgroup.coe_mul, twE6BC_coe_xE6 hθn] using h1
+    simpa only [Subgroup.coe_mul, twE6_xPar_fixed_eq_pinnedX hθn] using h1
   have hc0 : -(ε * (sn * m))⁻¹ ≠ 0 :=
     neg_ne_zero.2 (inv_ne_zero (mul_ne_zero hε0 (mul_ne_zero hsn0 hm)))
   set c : Kˣ := Units.mk0 _ hc0 with hcdef
@@ -395,7 +381,7 @@ private theorem twE6_conj_Q_mem_negUnipotent {n : ModGL Tag.E6 K}
     have hroot : IsRoot Tag.E6 (γ - corootPair (hiRoot Tag.E6) γ • hiRoot Tag.E6) := by
       rw [← rootReflection_smul hθ]
       exact IsRoot.smul hγ _
-    rw [twE6BC_coe_xE6 hγ c, hμ, hπ, rootReflection_smul hθ]
+    rw [twE6_xPar_fixed_eq_pinnedX hγ c, hμ, hπ, rootReflection_smul hθ]
     exact rootSpan_le_negUnipotent (S := {α | IsRoot Tag.E6 α ∧ height α < 0}) (fun α hα => hα)
       (pinnedX_mem_rootSpan (S := {α | IsRoot Tag.E6 α ∧ height α < 0})
         ⟨hroot, hneg γ (mem_rootFinset.2 hγ) hl⟩ _)
@@ -420,7 +406,7 @@ private theorem twE6_Q_le_posUnipotent {q : ↥(adjointGroup Tag.E6 K)} (hq : q 
   induction hq using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨γ, hγ, hl, c, rfl⟩ := hx
-    rw [twE6BC_coe_xE6 hγ c]
+    rw [twE6_xPar_fixed_eq_pinnedX hγ c]
     exact rootSpan_le_posUnipotent (S := {α | IsRoot Tag.E6 α ∧ 0 < height α}) (fun α hα => hα)
       (pinnedX_mem_rootSpan (S := {α | IsRoot Tag.E6 α ∧ 0 < height α})
         ⟨hγ, hlvl γ (mem_rootFinset.2 hγ) hl⟩ _)
@@ -478,7 +464,7 @@ omit [Finite K] in
 private theorem twE6F_xE6_of_fixed (σ : K ≃+* K) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (hρ : permLattice TwistTag.E6.perm γ = γ) {c : K} (hc : σ c = c) :
     twE6F σ (xE6 γ c) = xE6 γ c := by
-  obtain ⟨x, hx⟩ := xPar_fixed_mem_twIncl_range σ hγ hρ hc
+  obtain ⟨x, hx⟩ := twE6_xPar_fixed_range σ hγ hρ hc
   rw [← hx, twE6F_twIncl]
 
 omit [Finite K] in
@@ -575,15 +561,6 @@ theorem twE6_bigCell_Q (_hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → ℤ
     rw [hx]
     exact h5
 
-private theorem twE6X4a_eq_hiRoot {θ : Fin Tag.E6.rank → ℤ} (hθ : IsMaxHeightRoot Tag.E6 θ) :
-    θ = hiRoot Tag.E6 := by
-  have hmax := hiRoot_isMax (τ := Tag.E6) (Or.inr (Or.inl rfl))
-  have hh : height θ = height (hiRoot Tag.E6) :=
-    le_antisymm (hmax.2 θ hθ.1) (hθ.2 (hiRoot Tag.E6) hmax.1)
-  have key : ∀ γ ∈ rootFinset Tag.E6, height γ = height (hiRoot Tag.E6) → γ = hiRoot Tag.E6 := by
-    decide +kernel
-  exact key θ (mem_rootFinset.2 hθ.1) hh
-
 private theorem twE6X4a_perm_delta1 :
     permLattice (τ := Tag.E6) TwistTag.E6.perm (delta1 Tag.E6) = delta1 Tag.E6 := by
   decide +kernel
@@ -591,17 +568,6 @@ private theorem twE6X4a_perm_delta1 :
 private theorem twE6X4a_perm_delta2 :
     permLattice (τ := Tag.E6) TwistTag.E6.perm (delta2 Tag.E6) = delta2 Tag.E6 := by
   decide +kernel
-
-private theorem twE6X4a_charP_two (F : Type) [Field F] [Finite F] (h : Nat.card F = 2) :
-    CharP F 2 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, hc, n, hp, hn⟩ := FiniteField.card' F
-  have hdvd : p ∣ 2 := by
-    rw [← h, Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self p n.ne_zero
-  obtain rfl : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-  exact hc
 
 private theorem twE6X4a_map_t12 {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
     Matrix.SpecialLinearGroup.map f (t12 c) = t12 (f c) := by
@@ -640,13 +606,13 @@ theorem twE6_irrational_of_bigCell_two (hS : TwE6Setup K σ η p) {θ : Fin Tag.
     (hgH : ∀ x ∈ twR σ η, g * x * g⁻¹ ∈ H)
     (hbad : entry (twIncl σ g) (negLabel hθ.1) (rootLabel hθ.1) ∉ fixSubfield η) :
     ∃ s : K, σ s = s ∧ η s ≠ s ∧ xE6 θ s ∈ H.map (twIncl σ) := by
-  obtain rfl : θ = hiRoot Tag.E6 := twE6X4a_eq_hiRoot hθ
-  have hkC : CharP ↥(fixSubfield (fixSubfieldRestrict η σ)) 2 := twE6X4a_charP_two _ hk2
+  obtain rfl : θ = hiRoot Tag.E6 := twE6BC_eq_hiRoot hθ
+  have hkC : CharP ↥(fixSubfield (fixSubfieldRestrict η σ)) 2 := om_charP_two_of_card_two _ hk2
   have hF2 : CharP ↥(fixSubfield σ) 2 :=
     ((fixSubfield (fixSubfieldRestrict η σ)).subtype.charP_iff Subtype.val_injective 2).1 hkC
   have hKC : CharP K 2 :=
     ((fixSubfield σ).subtype.charP_iff Subtype.val_injective 2).1 hF2
-  have hε1 : (ε : K) = 1 := intCast_eq_one_of_pm_one hε
+  have hε1 : (ε : K) = 1 := intCast_eq_one_of_charTwo hε
   have hK : Nat.card ↥(fixSubfield σ) = Nat.card ↥(fixSubfield (fixSubfieldRestrict η σ)) ^ p := by
     have h := CFSG.RankThree.PartOne.SEITZ6.card_eq_card_fixSubfield_pow (fixSubfieldRestrict η σ)
     rw [hS.orderOf_restrict] at h
@@ -696,14 +662,14 @@ theorem twE6_irrational_of_bigCell_two (hS : TwE6Setup K σ η p) {θ : Fin Tag.
       permLattice TwistTag.E6.perm γ = γ → σ c = c → η c = c →
       xE6 γ c ∈ H.map (twIncl σ) := by
     intro γ c hγ hρ hc hηc
-    obtain ⟨x, hx, hxι⟩ := xPar_fixed_mem_twR σ η hγ hρ hc hηc
+    obtain ⟨x, hx, hxι⟩ := twE6_xPar_fixed_twR σ η hγ hρ hc hηc
     rw [← hxι]
     exact Subgroup.mem_map_of_mem _ (hRH hx)
   have hconjE : ∀ (γ : Fin Tag.E6.rank → ℤ) (c : K), IsRoot Tag.E6 γ →
       permLattice TwistTag.E6.perm γ = γ → σ c = c → η c = c →
       twIncl σ g * xE6 γ c * (twIncl σ g)⁻¹ ∈ H.map (twIncl σ) := by
     intro γ c hγ hρ hc hηc
-    obtain ⟨x, hx, hxι⟩ := xPar_fixed_mem_twR σ η hγ hρ hc hηc
+    obtain ⟨x, hx, hxι⟩ := twE6_xPar_fixed_twR σ η hγ hρ hc hηc
     rw [← hxι]
     have e : twIncl σ g * twIncl σ x * (twIncl σ g)⁻¹ = twIncl σ (g * x * g⁻¹) := by
       simp only [map_mul, map_inv]
@@ -788,13 +754,6 @@ theorem exists_irrational_longRootElt_twE6_of_two (hS : TwE6Setup K σ η p)
   exact twE6_irrational_of_bigCell_two hS hθ hk2 (twPair σ η (r * g * r')) (twR_le_twPair σ η _)
     (r * g * r') q ε hε hq1 hq2 hq3 (fun x hx => conj_mem_twPair σ η (r * g * r') hx) hbad
 
-omit [Finite K] in
-theorem ringChar_fixSubfield (σ : K ≃+* K) : ringChar ↥(fixSubfield σ) = ringChar K := by
-  have : CharP K (ringChar K) := ringChar.charP K
-  have : CharP ↥(fixSubfield σ) (ringChar K) :=
-    ((fixSubfield σ).subtype.charP_iff Subtype.val_injective _).2 inferInstance
-  exact ringChar.eq _ _
-
 theorem exists_irrational_longRootElt_twE6 (hS : TwE6Setup K σ η p) {θ : Fin Tag.E6.rank → ℤ}
     (hθ : IsMaxHeightRoot Tag.E6 θ) (g : ↥(twistedE6RootGroup K σ)) (hg : g ∉ twR σ η) :
     ∃ r ∈ twR σ η, ∃ r' ∈ twR σ η, ∃ t : K, σ t = t ∧ η t ≠ t ∧
@@ -803,7 +762,7 @@ theorem exists_irrational_longRootElt_twE6 (hS : TwE6Setup K σ η p) {θ : Fin 
   · exact exists_irrational_longRootElt_twE6_of_two hS hθ hk2 g hg
   · refine exists_irrational_longRootElt_twE6_of_ge3 hS hθ ?_ g hg
     by_cases h2 : ringChar K = 2
-    · rw [← ringChar_fixSubfield σ] at h2
+    · rw [← twE6X2_ringChar_fixSubfield σ] at h2
       exact Or.inr ((card_fixSubfield_eq_two_or_four_dvd (fixSubfieldRestrict η σ) h2).resolve_left hk2)
     · exact Or.inl h2
 

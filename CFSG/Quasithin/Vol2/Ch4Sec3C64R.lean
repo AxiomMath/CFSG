@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64Y
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64Cob
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64TH
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,7 +30,7 @@ theorem mem_normalizer_sqComm {E : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (E : Set G)) :
     g ∈ Subgroup.normalizer ((sqComm E : Subgroup G) : Set G) := by
   have hE : ∀ e ∈ E, g * e * g⁻¹ ∈ E := fun e he => (Subgroup.mem_normalizer_iff.1 hg e).1 he
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   have hle : sqComm E ≤ (sqComm E).comap (MulAut.conj g).toMonoidHom := by
     refine sqComm_le (fun e he => ?_) (fun e he e' he' => ?_)
     · show g * e ^ 2 * g⁻¹ ∈ sqComm E
@@ -43,29 +46,6 @@ theorem mem_normalizer_sqComm {E : Subgroup G} {g : G}
       exact Subgroup.subset_closure (Or.inr ⟨_, hE e he, _, hE e' he', rfl⟩)
   intro x hx
   exact hle hx
-
-omit [Finite G] in
-theorem comm_mul_mul {x y a b : G} (hxa : Commute x a) (hxb : Commute x b) (hya : Commute y a)
-    (hyb : Commute y b) (hxy : Commute x y) :
-    (x * a) * (y * b) * (x * a)⁻¹ * (y * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hc : Commute x (a * b * a⁻¹ * b⁻¹) :=
-    ((hxa.mul_right hxb).mul_right hxa.inv_right).mul_right hxb.inv_right
-  have hc' : Commute y (a * b * a⁻¹ * b⁻¹) :=
-    ((hya.mul_right hyb).mul_right hya.inv_right).mul_right hyb.inv_right
-  have e1 : (x * a) * (y * b) = x * y * (a * b) := by
-    rw [mul_assoc x a, ← mul_assoc a y b, ← hya.eq, mul_assoc y a b, ← mul_assoc x y]
-  have e2 : (x * a)⁻¹ * (y * b)⁻¹ = (b * a)⁻¹ * (x * y)⁻¹ := by
-    rw [← mul_inv_rev, ← mul_inv_rev]
-    congr 1
-    rw [mul_assoc y b, ← mul_assoc b x a, ← hxb.eq, mul_assoc x b a, ← mul_assoc y x, hxy.eq]
-  calc (x * a) * (y * b) * (x * a)⁻¹ * (y * b)⁻¹
-      = (x * a) * (y * b) * ((x * a)⁻¹ * (y * b)⁻¹) := by group
-    _ = x * y * (a * b) * ((b * a)⁻¹ * (x * y)⁻¹) := by rw [e1, e2]
-    _ = x * y * (a * b * a⁻¹ * b⁻¹) * (x * y)⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * (x * y) * (x * y)⁻¹ := by
-        rw [mul_assoc x y, hc'.eq, ← mul_assoc, hc.eq]
-        group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 namespace Hyp64
 
@@ -101,7 +81,7 @@ theorem mem_Q_of_induces_one {r : G} (hr : r ∈ R)
     rw [show (⟨l, hl⟩ : ↥L) * ⟨l⁻¹, L.inv_mem hl⟩ = 1 from Subtype.ext (mul_inv_cancel l),
       map_one]
   rw [← MonoidHom.mem_ker, h.blk.ker] at h2
-  have h3 := (L246.mem_blockQ_iff _).2 h2
+  have h3 := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).2 h2
   have e : ((⟨l, hl⟩ * ⟨r * l⁻¹ * r⁻¹,
       (Subgroup.mem_normalizer_iff.1 (h.RN hr) _).1 (L.inv_mem hl)⟩ : ↥L) : G) =
       l * r * l⁻¹ * r⁻¹ := by
@@ -330,7 +310,7 @@ theorem exists_data {u : ↥(blockU L)}
         calc l * (e * e' * e⁻¹ * e'⁻¹) * l⁻¹ = (l * e * l⁻¹) * (l * e' * l⁻¹) *
               (l * e * l⁻¹)⁻¹ * (l * e' * l⁻¹)⁻¹ := by group
           _ = (κ * e) * (κ' * e') * (κ * e)⁻¹ * (κ' * e')⁻¹ := by rw [hle, hle']
-          _ = e * e' * e⁻¹ * e'⁻¹ := comm_mul_mul (hQU e he.1 κ hκ).symm
+          _ = e * e' * e⁻¹ * e'⁻¹ := commutator_mul_mul_of_commute (hQU e he.1 κ hκ).symm
               (hQU e' he'.1 κ hκ).symm (hQU e he.1 κ' hκ').symm (hQU e' he'.1 κ' hκ').symm
               (AppC.blockU_comm_blockU hL hκ hκ')
       calc l * (e * e' * e⁻¹ * e'⁻¹) = (l * (e * e' * e⁻¹ * e'⁻¹) * l⁻¹) * l := by group
@@ -339,7 +319,7 @@ theorem exists_data {u : ↥(blockU L)}
     (fun e he e' he' => E.mul_mem (E.mul_mem (E.mul_mem he he') (E.inv_mem he)) (E.inv_mem he'))
   have hTQy : TH ≤ Subgroup.normalizer (Qy : Set G) := by
     intro t' ht'
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     rw [mem_Qy] at hx ⊢
     have hr := hyc t' ht'
@@ -353,9 +333,9 @@ theorem exists_data {u : ↥(blockU L)}
     rw [e]
     exact h1
   have hTE : TH ≤ Subgroup.normalizer (E : Set G) := fun t' ht' =>
-    mem_normalizer_inf (hHQ (Subgroup.mem_sup_right ht')) (hTQy ht')
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHQ (Subgroup.mem_sup_right ht')) (hTQy ht')
   have hyE : y ∈ Subgroup.normalizer (E : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     rintro x ⟨hxQ, hxQy⟩
     refine Subgroup.mem_inf.2 ⟨?_, (mem_Qy _).2 ?_⟩
     · have h1 := (Subgroup.mem_normalizer_iff.1 hy2Q _).1 ((mem_Qy x).1 hxQy)
@@ -370,7 +350,7 @@ theorem exists_data {u : ↥(blockU L)}
     by_contra hne
     have hLS : L ≤ Subgroup.normalizer (S : Set G) := by
       intro l hl
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have h1 := Subgroup.mem_centralizer_iff.1 (hSC hx) l hl
       rw [h1]

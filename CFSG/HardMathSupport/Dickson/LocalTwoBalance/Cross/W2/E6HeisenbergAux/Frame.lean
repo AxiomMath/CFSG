@@ -51,7 +51,7 @@ theorem balance_of_frame {K : Type} [Field K] [Finite K] (h3 : ¬ 3 ∣ Nat.card
     langDescent_ofFrobenius (Or.inr (Or.inl rfl)) w' K hFr hg0C hg0
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved Tag.E6 L DL
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast ι₀, Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K, map_zero]
+    rw [← map_natCast ι₀, Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K, map_zero]
   have hqpow : IsPrimePow DL.q ∧ ((DL.q : ℕ) : L) = 0 :=
     ⟨by
       rw [show DL.q = Fintype.card K from Nat.card_eq_fintype_card]

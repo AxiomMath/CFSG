@@ -79,7 +79,7 @@ theorem I9_le_M (S : Slice D L D₃ Y H q)
   have hchar : ringChar F ≠ 2 := by
     rw [ringChar.eq F (Fintype.card F)]
     omega
-  have : Nontrivial SL(2, F) := nontrivial_of_ne _ _ (CFSG.PSL2Table.neg_one_ne_one_SL h2)
+  have : Nontrivial SL(2, F) := nontrivial_of_ne _ _ (neg_one_ne_one_sl2 h2)
   obtain ⟨e⟩ := hZ p SL(2, F) (Matrix.SL2.commutator_eq_top h2 h4) V σ hσ
     (fun g hg v hv => eq_zero_of_fixed_of_ne_one σ hchar hp2 hneg hfpf hg v hv)
     Finite.one_lt_card.ne'

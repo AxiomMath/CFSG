@@ -6,6 +6,8 @@ public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -33,9 +35,6 @@ private abbrev D (m : ℕ) := DihedralGroup (2 ^ m)
 private abbrev R (m : ℕ) : Subgroup (D m) :=
   Subgroup.zpowers (DihedralGroup.r 1)
 
-private lemma rotation_ne_zero (m : ℕ) : 2 ^ m ≠ 0 := by
-  positivity
-
 private lemma rotation_ne_one (m : ℕ) (hm : 2 ≤ m) : 2 ^ m ≠ 1 := by
   have : 4 ≤ 2 ^ m := by
     simpa using (Nat.pow_le_pow_right (by decide : 0 < 2) hm)
@@ -43,13 +42,13 @@ private lemma rotation_ne_one (m : ℕ) (hm : 2 ≤ m) : 2 ^ m ≠ 1 := by
 
 private lemma rotation_card (m : ℕ) (_hm : 1 ≤ m) :
     Nat.card (↥(R m)) = 2 ^ m := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   change Nat.card (Subgroup.zpowers (DihedralGroup.r 1 : D m)) = 2 ^ m
   rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
 
 private lemma rotation_mem_image (m : ℕ) (hm : 2 ≤ m) (f : MulAut (D m)) :
     f (DihedralGroup.r 1) ∈ R m := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   have horder : orderOf (f (DihedralGroup.r 1)) = 2 ^ m := by
     rw [MulEquiv.orderOf_eq f, DihedralGroup.orderOf_r_one]
   rcases dihedralGroup_cases (f (DihedralGroup.r 1)) with ⟨i, hi⟩ | ⟨i, hi⟩
@@ -79,7 +78,7 @@ private lemma reflection_not_rotation (m : ℕ) :
 private lemma reflection_image_exists (m : ℕ) (hm : 2 ≤ m)
     (f : MulAut (D m)) :
     ∃ b : R m, f (DihedralGroup.sr 0) = DihedralGroup.sr 0 * (b : D m) := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   let : (R m).Characteristic := rotation_characteristic m hm
   have hsnot : f (DihedralGroup.sr 0) ∉ R m := by
     intro hs
@@ -159,7 +158,7 @@ private lemma reflection_image_mul (m : ℕ) (hm : 2 ≤ m)
 private lemma semidirect_card (m : ℕ) (hm : 2 ≤ m) :
     Nat.card (R m ⋊[MonoidHom.id (MulAut (↥(R m)))] MulAut (↥(R m))) =
       2 ^ (m + (m - 1)) := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   let : Fintype (↥(R m)) := Fintype.ofFinite _
   have hR : Nat.card (↥(R m)) = 2 ^ m := rotation_card m (by omega)
   have hA : Nat.card (MulAut (↥(R m))) = 2 ^ (m - 1) := by
@@ -192,7 +191,7 @@ private noncomputable def encode (m : ℕ) (hm : 2 ≤ m) :
 
 private lemma encode_injective (m : ℕ) (hm : 2 ≤ m) :
     Function.Injective (encode m hm) := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   let : (R m).Characteristic := rotation_characteristic m hm
   intro f g hfg
   apply MulEquiv.ext
@@ -224,7 +223,7 @@ private lemma encode_injective (m : ℕ) (hm : 2 ≤ m) :
 /-- For `m ≥ 2`, the automorphism group of `DihedralGroup (2^m)` is a 2-group. -/
 public theorem dihedral_mulAut_is_twoGroup {m : ℕ} (hm : 2 ≤ m) :
     IsPGroup 2 (MulAut (DihedralGroup (2 ^ m))) := by
-  let : NeZero (2 ^ m) := ⟨rotation_ne_zero m⟩
+  let : NeZero (2 ^ m) := ⟨two_pow_ne_zero m⟩
   let : Fintype (↥(R m)) := Fintype.ofFinite _
   have hSD : IsPGroup 2
       (R m ⋊[MonoidHom.id (MulAut (↥(R m)))] MulAut (↥(R m))) :=
@@ -232,3 +231,12 @@ public theorem dihedral_mulAut_is_twoGroup {m : ℕ} (hm : 2 ≤ m) :
   exact hSD.of_injective (encode m hm) (encode_injective m hm)
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.CatFC
+
+public theorem e16_arith_eight_dvd_two {q : ℕ} (hq : q % 4 = 1) : 8 ∣ q ^ 2 - 1 :=
+  e16_arith_eight_dvd_sq_sub_one hq 1
+
+end CFSG.ComponentClassification.CatFC

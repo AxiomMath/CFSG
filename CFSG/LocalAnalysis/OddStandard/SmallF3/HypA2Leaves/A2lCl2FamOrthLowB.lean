@@ -9,9 +9,10 @@ public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -103,7 +104,7 @@ theorem cl24_orthogonal_nonsplit_six_component_oddLieCentralQuotient {K W : Type
   let eTot := E.trans ((QuotientGroup.congr _ _ eSU (Subgroup.map_center_eq eSU)).trans
     (QuotientGroup.quotientMulEquivOfEq hZ))
   have hadm : StatedLieAdmissible .PSU 4 p e := ⟨hp, he, by norm_num, hnq⟩
-  exact ⟨.PSU, 4, e, hRel e rfl, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSU, 4, e, hRel e rfl, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hF,
       ⟨MulEquiv.refl _⟩⟩⟩)⟩
 

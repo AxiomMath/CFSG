@@ -34,13 +34,6 @@ private theorem qplus_of_hyperbolic_pair {α γ : Fin n ⊕ Fin n → K}
     hbot hbotPlus hαperp hαq hαγ
   simpa only [bot_sup_eq] using h
 
-private theorem qplus_sup_pair {A : Submodule K (Fin n ⊕ Fin n → K)}
-    (hA : QNondeg A) (hP : QPlus A) {v w : Fin n ⊕ Fin n → K}
-    (hv : v ∈ qPerp n K A) (hvs : quadPlus n K v = 0)
-    (hvw : polar (quadPlus n K) v w ≠ 0) :
-    QPlus (A ⊔ K ∙ v ⊔ K ∙ w) :=
-  QPlus.sup_pair hA hP hv hvs hvw
-
 private theorem polar_zero_of_le {p q : Submodule K (Fin n ⊕ Fin n → K)}
     {u v : Fin n ⊕ Fin n → K} (hp : p = K ∙ u) (hq : q = K ∙ v)
     (h : p ≤ qPerp n K q) : polar (quadPlus n K) u v = 0 := by
@@ -73,7 +66,7 @@ private theorem flipColl_symm {p q : Submodule K (Fin n ⊕ Fin n → K)}
     (h : FlipColl σ p q) : FlipColl σ q p :=
   ⟨h.1.symm, by rw [sup_comm]; exact h.2⟩
 
-private theorem cycleHomotopic_quad_of_perp₂_eq {a b d : FlipPt σ n}
+public theorem cycleHomotopic_quad_of_perp₂_eq {a b d : FlipPt σ n}
     (hab : (flipGraph σ n).Adj a b) (hba : (flipGraph σ n).Adj b a)
     (had : (flipGraph σ n).Adj a d) (hda : (flipGraph σ n).Adj d a) :
     CycleHomotopic (solidWalks σ n) (quadWalk hab hba had hda) .nil := by
@@ -487,7 +480,7 @@ private theorem exists_perp_plane_of_hyperbolic_pair {α γ w₁ : Fin n ⊕ Fin
     ⟨_, rfl⟩
   have hA₁plus : QPlus A₁ := by
     rw [hA₁]
-    exact qplus_sup_pair hA₀nd hA₀plus hαperpA₀ hαq hαw₁
+    exact QPlus.sup_pair hA₀nd hA₀plus hαperpA₀ hαq hαw₁
   have hA₁nd : QNondeg A₁ := by
     rw [hA₁]
     have h := QNondeg.sup_pair (A := A₀) (v := α) (w := w₁) hA₀nd hαperpA₀ hαq hαw₁
@@ -529,7 +522,7 @@ private theorem exists_hyperbolic_pair_in_orthogonal {α β γ δ w₁ : Fin n �
     ⟨_, rfl⟩
   have hNplus : QPlus N := by
     rw [hN]
-    exact qplus_sup_pair hA₁nd hA₁plus hγperpA₁ hγq hγw₂
+    exact QPlus.sup_pair hA₁nd hA₁plus hγperpA₁ hγq hγw₂
   have hNnd : QNondeg N := by
     rw [hN]
     have h := QNondeg.sup_pair (A := A₁) (v := γ) (w := w₂) hA₁nd hγperpA₁ hγq hγw₂
@@ -605,21 +598,6 @@ private theorem exists_perp_hyperbolic_pair {α β γ δ : Fin n ⊕ Fin n → K
   obtain ⟨s, s', hs_q, hs'_q, hss', hs0, hperp⟩ :=
     exists_hyperbolic_pair_in_orthogonal hA₀ hA₁ hA₁plus hA₁nd hA₁dim hγperpA₁ hγq hγ0 hn
   exact ⟨s, s', w₁, hs_q, hs'_q, hss', hs0, hperp, hαw₁, hβw₁, hδw₁⟩
-
-private theorem cycleHomotopic_quad_of_perp_eq {a b d : FlipPt σ n}
-    (hab : (flipGraph σ n).Adj a b) (hba : (flipGraph σ n).Adj b a)
-    (had : (flipGraph σ n).Adj a d) (hda : (flipGraph σ n).Adj d a) :
-    CycleHomotopic (solidWalks σ n) (quadWalk hab hba had hda) .nil := by
-  classical
-  have h1 : CycleHomotopic (solidWalks σ n)
-      (.cons hab (.cons hba .nil) : (flipGraph σ n).Walk a a) .nil := by
-    simpa [Subsingleton.elim hba hab.symm] using
-      cycleHomotopic_cons_cons_nil (solidWalks σ n) hab
-  have h2 : CycleHomotopic (solidWalks σ n)
-      (.cons had (.cons hda .nil) : (flipGraph σ n).Walk a a) .nil := by
-    simpa [Subsingleton.elim hda had.symm] using
-      cycleHomotopic_cons_cons_nil (solidWalks σ n) had
-  simpa [quadWalk] using h1.append h2
 
 private theorem exists_quad_span_data {a b c d : FlipPt σ n}
     (hab : (flipGraph σ n).Adj a b) (hbc : (flipGraph σ n).Adj b c)
@@ -1040,7 +1018,7 @@ theorem cycleHomotopic_quad_of_perp (hσ : IsUnitaryInvolution σ) [Finite K] {q
   · exact cycleHomotopic_quad_of_perp₂ hσ hK hq h3 hab hbc hcd hda hac hbd
   · by_cases hac_eq : a = c
     · subst hac_eq
-      exact cycleHomotopic_quad_of_perp_eq hab hbc hcd hda
+      exact cycleHomotopic_quad_of_perp₂_eq hab hbc hcd hda
     · obtain ⟨α, β, γ, δ, hαspan, hβspan, hγspan, hδspan, hαq, hβq, hγq, hδq,
         hαh, hβh, hγh, hδh, hβα, hβγ, hδα, hδγ, hαγ, hβδ, hα0, hβ0, hγ0, hδ0,
         hα_notin⟩ := exists_quad_span_data hab hbc hcd hda hac hbd hac_eq
@@ -1179,7 +1157,7 @@ private theorem exists_solid_of_quad (hσ : IsUnitaryInvolution σ) (hn : 4 ≤ 
     ⟨A₀ ⊔ K ∙ β ⊔ K ∙ δ, rfl⟩
   have hNplus : QPlus N := by
     rw [hN]
-    exact qplus_sup_pair (A := A₀) hA₀nd hA₀plus hβperp hβq hβδ
+    exact QPlus.sup_pair (A := A₀) hA₀nd hA₀plus hβperp hβq hβδ
   have hNnd : QNondeg N := by
     rw [hN]
     have h := QNondeg.sup_pair (A := A₀) (v := β) (w := δ) hA₀nd hβperp hβq hβδ

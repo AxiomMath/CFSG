@@ -28,7 +28,7 @@ theorem seg27_bridge_five {H : Type} [Group H] [Finite H] {θ : H →* Equiv.Per
     {a : H} {K : Subgroup H} (hK : Seg27Five φ a K) :
     Nat.card (K.map θ) = 120 ∧ ∃ p q : Fin 8, Seg27Six ((derivedOf K).map θ) p q := by
   classical
-  have hKd : derivedOf K ≤ _root_.commutator H := seg27_derivedOf_le_commutator K
+  have hKd : derivedOf K ≤ _root_.commutator H := Section3Model.derivedOf_le_commutator K
   have hXalt : (derivedOf K).map θ ≤ alternatingGroup (Fin 8) :=
     Subgroup.map_le_iff_le_comap.mpr fun x _ => hA x
   obtain ⟨eL⟩ := seg27_nonempty_mulEquiv_map φ hθ hKd
@@ -36,7 +36,7 @@ theorem seg27_bridge_five {H : Type} [Group H] [Finite H] {θ : H →* Equiv.Per
   have eX : ↥((derivedOf K).map θ) ≃* alternatingGroup (Fin 5) := eL.symm.trans e5
   obtain ⟨o, ho⟩ := (seg27_hasSixOrbit_iff φ hθ hKd).1 hK.six
   obtain ⟨p, q, hpq⟩ := seg27_six_of_A5 hXalt eX ho
-  have hcardK : Nat.card K = 240 := lines_card_z2_sym5 hK.shape
+  have hcardK : Nat.card K = 240 := card_of_isShapeZ2TimesSym_five hK.shape
   have hker' : Nat.card (K ⊓ θ.ker : Subgroup H) = 2 := by
     rw [show K ⊓ θ.ker = Subgroup.zpowers a by rw [hker, hK.inf_center], Nat.card_zpowers]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -52,7 +52,7 @@ theorem seg27_bridge_six {H : Type} [Group H] [Finite H] {θ : H →* Equiv.Perm
     (hK : IsShapeZ2TimesSym 6 ↥K) :
     ∃ p q : Fin 8, p ≠ q ∧ (derivedOf K).map θ = seg27AltFix {p, q} := by
   classical
-  have hKd : derivedOf K ≤ _root_.commutator H := seg27_derivedOf_le_commutator K
+  have hKd : derivedOf K ≤ _root_.commutator H := Section3Model.derivedOf_le_commutator K
   have hYalt : (derivedOf K).map θ ≤ alternatingGroup (Fin 8) :=
     Subgroup.map_le_iff_le_comap.mpr fun x _ => hA x
   obtain ⟨eL⟩ := seg27_nonempty_mulEquiv_map φ hθ hKd

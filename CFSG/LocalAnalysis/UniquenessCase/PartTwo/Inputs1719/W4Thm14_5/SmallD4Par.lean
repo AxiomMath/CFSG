@@ -16,6 +16,10 @@ import CFSG.Quasithin.Vol2.Ch11L2Q5cNot3
 public import CFSG.LieType.Chevalley.WeylRoots
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 import CFSG.LocalAnalysis.SteinbergBNLinearTwoOuterInvolutionRigidity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -53,7 +57,7 @@ theorem not_nParamSingle_of_is3D4 {X : Type} [Group X] {f n : ℕ} (h : Is3D4 X 
       · exact (Nat.le_of_dvd (by positivity) hd).trans (by omega)
       · exact (Nat.le_of_dvd (by positivity) hd).trans (by omega)
     · rw [ordTrialityD4]
-      exact Dvd.dvd.mul_left (CFSG.Quasithin.Vol2.Ch11.SecB.three_dvd_two_pow_sq_sub_one f) _
+      exact Dvd.dvd.mul_left (three_dvd_sq_sub_one f) _
   have hq : Nat.card (X ⧸ Subgroup.center X) = Nat.card X := by
     rw [hZ]
     exact Nat.card_congr (QuotientGroup.quotientBot (G := X)).toEquiv
@@ -108,7 +112,7 @@ theorem nParam_eq_of_is3D4_parabolic {G : Type} [Group G] [Finite G] {L P : Subg
   have hU := isSylowTwoOf_subgroupOf_top hUsyl
   have hparA : IsParabolic2 (⊤ : Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) Pa := by
     obtain ⟨S, hSN⟩ := hpar.map φ.toMonoidHom φ.surjective
-    exact ⟨le_top, S, CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S, inf_le_right.trans hSN⟩
+    exact ⟨le_top, S, H13.L32A.C.SkPf.isSylowTwoOf_sylow S, inf_le_right.trans hSN⟩
   by_cases htop : Pa = ⊤
   ·
     exfalso
@@ -148,7 +152,7 @@ theorem nParam_eq_of_is3D4_parabolic {G : Type} [Group G] [Finite G] {L P : Subg
       by_cases h4 : 4 ≤ Nat.card ↥(orbitField TwistTag.D4 K σ.toRingHom (d4Index j))
       ·
         have hL4 : ∃ s : Finset ↥(orbitField TwistTag.D4 K σ.toRingHom (d4Index j)),
-            s.card = 4 := exists_finset_card_four h4
+            s.card = 4 := exists_finset_card_four_of_le h4
         obtain ⟨g, hg, hker⟩ := exists_levi_hom_fixed σ (d4Index j) hUsyl.2.1 hL4
         have : IsSimpleGroup (SL2 ↥(orbitField TwistTag.D4 K σ.toRingHom (d4Index j))) :=
           sl2_isSimple hL4

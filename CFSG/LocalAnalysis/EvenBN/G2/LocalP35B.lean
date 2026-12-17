@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalP35A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -20,17 +25,6 @@ private theorem sq_mul_eq_comm_mul_sq {w m : G} (hw : w * w = 1) :
   have h : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
   rw [h]
   group
-
-private theorem mul_self_eq_one_of_isElementaryAbelian {A : Subgroup G}
-    (hA : CFSG.IsElementaryAbelian 2 A) {a : G} (ha : a ∈ A) : a * a = 1 := by
-  have := hA
-  rw [← sq]
-  exact CFSG.elemPow_eq_one_of_isElementaryAbelian a ha
-
-private theorem mul_comm_of_isElementaryAbelian {A : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 A)
-    {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have := hA
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : A) ⟨b, hb⟩)
 
 private noncomputable def commMap (A : Subgroup G) (t : G) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (ht : t ∈ normalizer (A : Set G)) : A →* A :=
@@ -121,7 +115,7 @@ private theorem autImage_commutator_mem {H : Subgroup G} (φ : H ≃* H) {A B N 
 private theorem isElementaryAbelian_autImage {H : Subgroup G} (φ : H ≃* H) {A : Subgroup G}
     (hc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hs : ∀ x ∈ A, x * x = 1) :
     CFSG.IsElementaryAbelian 2 (autImage φ A) := by
-  refine isElementaryAbelian_two_of_forall (mul_comm_of_mem_autImage φ hc) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (mul_comm_of_mem_autImage φ hc) fun x hx => ?_
   obtain ⟨a, ha, rfl⟩ := mem_autImage.1 hx
   have h1 : a * a = 1 := Subtype.ext (hs a ha)
   rw [← Subgroup.coe_mul, ← map_mul, h1, map_one]
@@ -166,7 +160,7 @@ private theorem yamadaW₃_inf_yamadaR₂ (hW : CFSG.Walter.WalterOrderForm) (h 
     have := mul_mem (inv_mem (hW₂W₃ ha)) hxW₃
     rwa [inv_mul_cancel_left] at this
 
-private theorem yamadaW₃_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
+public theorem yamadaW₃_inf_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaW₃ d t ⊓ centralizer ({t} : Set G) = d.W := by
   have hD := hQ.doubling
@@ -206,8 +200,8 @@ private theorem mem_M_or_mem_D_of_mul_self_mem_W (d : G2Data L K) {s : G} (hs : 
   obtain ⟨E, hE1, hEmax⟩ := (Set.toFinite {E' : Subgroup G | d.W ≤ E' ∧ E' ≤ d.S ∧
     ElemModulo d.W E'}).exists_le_maximal hP
   rcases ((d.yamada_3_12_2_quotients E).2.1).1 hEmax with rfl | rfl
-  · exact Or.inl (hE1 (mem_sup_left (mem_zpowers s)))
-  · exact Or.inr (hE1 (mem_sup_left (mem_zpowers s)))
+  · exact Or.inl (hE1 (Subgroup.mem_sup_left (mem_zpowers s)))
+  · exact Or.inr (hE1 (Subgroup.mem_sup_left (mem_zpowers s)))
 
 private theorem yamadaM_le_yamadaL₃ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) : d.M ≤ yamadaL₃ d t := by
@@ -243,7 +237,7 @@ theorem mem_or_mem_of_mul_self_mem_yamadaW₂ (hW : CFSG.Walter.WalterOrderForm)
   have hW₃E₃ : yamadaW₃ d t ≤ yamadaE₃ d t := hW₃V₃.trans hV₃E₃
   have htV₃ : t ∈ yamadaV₃ d t := by
     rw [← hsup]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have hM₃L₃ : yamadaM₃ d t ≤ yamadaL₃ d t := by
     rw [← (h.yamada_5_30_2 hW d hK hD).2.2.2.1.1]
     exact le_sup_left
@@ -271,7 +265,7 @@ theorem mem_or_mem_of_mul_self_mem_yamadaW₂ (hW : CFSG.Walter.WalterOrderForm)
     rcases h.zpow_eq_one_or_eq k with hk | hk <;> rw [hk]
     · rw [mul_one]
     · exact h.t_mul_t
-  have hρR₃ : s * τ ∈ yamadaR₃ d t := hR₂R₃ (by rw [hR₂eq.1]; exact mem_sup_left hρ)
+  have hρR₃ : s * τ ∈ yamadaR₃ d t := hR₂R₃ (by rw [hR₂eq.1]; exact Subgroup.mem_sup_left hρ)
   have hρN := (hRN hρR₃).1
   have hρY : s * τ ∈ normalizer (yamadaY₂ d t : Set G) := hR₂eq.2 hρ
   set w' := w₀ * ((s * τ) * y * (s * τ)⁻¹) with hw'
@@ -314,12 +308,12 @@ private theorem closure_sq_yamadaV₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
   obtain ⟨hW₃V₃, hV₃N, -, -, -, hsup, -⟩ := h.yamadaW₃_facts hW d hK hD
   obtain ⟨hel, hcard', -, -⟩ := h.yamada_5_33_3_uniform hW d hK hQ.doubling
   have hcomm : ∀ a ∈ yamadaW₃ d t, ∀ b ∈ yamadaW₃ d t, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isElementaryAbelian hel ha hb
+    Sporadic.LySchreier.ea_comm hel ha hb
   have hsq1 : ∀ a ∈ yamadaW₃ d t, a * a = 1 := fun a ha =>
-    mul_self_eq_one_of_isElementaryAbelian hel ha
+    Sporadic.LySchreier.ea_sq hel ha
   have htV₃ : t ∈ yamadaV₃ d t := by
     rw [← hsup]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have ht : t ∈ normalizer (yamadaW₃ d t : Set G) := hV₃N htV₃
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_mul_t
   obtain ⟨B, -, hB1, hB2, hBcard⟩ := exists_subgroup_card_commutator hcomm hsq1 h.t_mul_t ht
@@ -377,7 +371,7 @@ private theorem closure_sq_yamadaV₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
     obtain ⟨a, ha, rfl⟩ := hB2 b hb
     exact subset_closure ⟨t * a, mul_mem htV₃ (hW₃V₃ ha), (sq _).symm⟩
 
-private theorem yamadaW₃_inf_yamadaC₁_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
+public theorem yamadaW₃_inf_yamadaC₁_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaW₃ d t ⊓ yamadaC₁ d t ≤ yamadaW₁ d t := by
   have hD := hQ.doubling
@@ -398,7 +392,7 @@ private theorem yamadaW₃_inf_yamadaC₁_le (hW : CFSG.Walter.WalterOrderForm) 
     rw [← h.yamadaY₂_inf_yamadaR₁ d hK hD]
     exact ⟨hy, (le_sup_left : yamadaC₁ d t ≤ yamadaR₁ d t) hyC₁⟩
   have hY₁W₁ : yamadaY₁ d t ≤ yamadaW₁ d t := sup_le (hYW.trans le_sup_left) le_sup_right
-  exact mul_mem (mem_sup_left hw) (hY₁W₁ hyY₁)
+  exact mul_mem (Subgroup.mem_sup_left hw) (hY₁W₁ hyY₁)
 
 private theorem mul_self_mem_yamadaC₁_of_mem_yamadaC₃ (hW : CFSG.Walter.WalterOrderForm)
     (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) {c : G}
@@ -549,7 +543,7 @@ private theorem closure_sq_yamadaM₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
   have hmm : ∀ m ∈ yamadaM₂ d t, m * m ∈ d.Y := fun m hm =>
     h.mul_self_mem_Y_of_mem_yamadaL₂ d hK hD (h.yamadaM₂_le_yamadaL₂ d hK hD hm)
   have hsq : ∀ w ∈ yamadaW₃ d t, ∀ m : G, (w * m) * (w * m) = (w * m * w⁻¹ * m⁻¹) * (m * m) :=
-    fun w hw m => sq_mul_eq_comm_mul_sq (mul_self_eq_one_of_isElementaryAbelian hel hw)
+    fun w hw m => sq_mul_eq_comm_mul_sq (Sporadic.LySchreier.ea_sq hel hw)
   set Q := closure {z | ∃ g ∈ yamadaM₃ d t, z = g ^ 2} with hQdef
   have hQY₂ : Q ≤ yamadaY₂ d t := by
     refine (closure_le _).2 fun z ⟨g, hg, e⟩ => ?_
@@ -589,7 +583,7 @@ private theorem closure_sq_yamadaM₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
   have hV : d.U ≤ Q ⊓ yamadaU₁ d t := le_inf (hUY.trans hYQ) (hD.spec).2.1
   have hJ : d.J₃ ≤ normalizer ((Q ⊓ yamadaU₁ d t : Subgroup G) : Set G) := fun j hj => by
     have hjJ : j ∈ d.J := d.image_mono inf_le_left hj
-    exact Common.mem_normalizer_inf (hJQ hjJ) (h.J_le_normalizer_yamadaU₁ d hK hD hjJ)
+    exact mem_normalizer_inf_of_mem (hJQ hjJ) (h.J_le_normalizer_yamadaU₁ d hK hD hjJ)
   rcases h.eq_or_eq_of_le_yamadaU₁ d hK hD hV inf_le_right hJ with hVU | hVU₁
   · exfalso
     have hYU₁ : d.Y ≤ normalizer (yamadaU₁ d t : Set G) :=
@@ -642,7 +636,7 @@ private theorem closure_sq_yamadaM₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
     have hM₁M₃ : yamadaM₁ d t ≤ yamadaM₃ d t := (h.yamadaM₁_le_yamadaM₂ d hK hD).trans hM₂M₃
     have hM₃N : yamadaM₃ d t ≤ normalizer (yamadaM₁ d t : Set G) := by
       intro x hx
-      apply mem_normalizer_of_conj_mem
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       intro m hm
       have hc := commutator_mem_of_sq_mem (H := yamadaM₃ d t) (N := d.Y)
         (fun a ha n hn => (mem_normalizer_iff.1 (hR₃Y (hM₃R₃ ha)) n).1 hn) hsqY hx (hM₁M₃ hm)
@@ -677,8 +671,8 @@ private theorem commutator_t_mem_W_of_mem_yamadaW₃ (hW : CFSG.Walter.WalterOrd
   obtain ⟨hel, -, -, -⟩ := h.yamada_5_33_3_uniform hW d hK hQ.doubling
   have htV₃ : t ∈ yamadaV₃ d t := by
     rw [← hsup]
-    exact mem_sup_right (mem_zpowers t)
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_isElementaryAbelian hel ha)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
+  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right (Sporadic.LySchreier.ea_sq hel ha)
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_mul_t
   rw [← h.closure_sq_yamadaV₃ hW d hK hQ]
   have : (a * t) ^ 2 ∈ closure {z | ∃ g ∈ yamadaV₃ d t, z = g ^ 2} :=
@@ -701,7 +695,7 @@ private theorem closure_sq_yamadaL₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
     rw [← (h.yamada_5_30_2 hW d hK hD).2.2.2.1.1]
     exact le_sup_left
   have hV₃L₃ : yamadaV₃ d t ≤ yamadaL₃ d t := hV₃E₃.trans inf_le_left
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have hL₂R₂ : yamadaL₂ d t ≤ yamadaR₂ d t := le_sup_left
   have hL₂W₃ : yamadaL₂ d t ≤ normalizer (yamadaW₃ d t : Set G) := fun x hx =>
     (hRN (hR₂R₃ (hL₂R₂ hx))).1
@@ -710,7 +704,7 @@ private theorem closure_sq_yamadaL₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
     rw [← hV₃L₂]
     refine sup_le ?_ le_sup_right
     rw [← hsup]
-    exact sup_le le_sup_left ((zpowers_le).2 (mem_sup_right htL₂))
+    exact sup_le le_sup_left ((zpowers_le).2 (Subgroup.mem_sup_right htL₂))
   have hW₂N : yamadaR₃ d t ≤ normalizer (yamadaW₂ d t : Set G) := fun x hx =>
     (h.normalizer_yamadaV₂_le hW d hK hD).1 ((h.yamadaL₃_facts hW d hK hD).2.2.2.1 hx)
   have hYW₂ : d.Y ≤ yamadaW₂ d t := (h.Y_le_yamadaY₂ d hK hD).trans le_sup_right
@@ -727,7 +721,7 @@ private theorem closure_sq_yamadaL₃ (hW : CFSG.Walter.WalterOrderForm) (h : Se
   · rw [e, sq]
     rw [hL₃eq] at hl
     obtain ⟨w, hw, l₂, hl₂, rfl⟩ := Common.exists_mul_of_le_normalizer hL₂W₃ l hl
-    rw [sq_mul_eq_comm_mul_sq (mul_self_eq_one_of_isElementaryAbelian hel hw)]
+    rw [sq_mul_eq_comm_mul_sq (Sporadic.LySchreier.ea_sq hel hw)]
     exact mul_mem ((hP hl₂).2 w hw)
       (hYW₂ (h.mul_self_mem_Y_of_mem_yamadaL₂ d hK hD hl₂))
   · rw [← h.closure_sq_yamadaV₃ hW d hK hQ]
@@ -817,17 +811,17 @@ private theorem mem_yamadaE₂_of_forall_commutator_mem_yamadaX₂ (hW : CFSG.Wa
   have hR₂eq := h.yamadaR₂_eq_sup_yamadaY₂ d hK hD
   have hS₂ := h.yamada_5_13_3 d hK hD
   have htR₂ : t ∈ yamadaR₂ d t :=
-    (h.yamada_5_6_1 d hK).2.1 (mem_sup_left (h.t_mem_yamadaC₁ d hK))
+    (h.yamada_5_6_1 d hK).2.1 (Subgroup.mem_sup_left (h.t_mem_yamadaC₁ d hK))
   have htR₃ : t ∈ yamadaR₃ d t := hR₂R₃ htR₂
   have hX₂R₂ : yamadaX₂ d t ≤ yamadaR₂ d t :=
     sup_le ((hXF.trans (hFD.trans hDS)).trans (le_sup_right : d.S ≤ yamadaR₂ d t))
       (h.yamadaY₂_le_yamadaR₂ d hK hD)
   have hY₂X₂ : yamadaY₂ d t ≤ yamadaX₂ d t := le_sup_right
-  have hyX₂ : y ∈ normalizer (yamadaX₂ d t : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have hyX₂ : y ∈ normalizer (yamadaX₂ d t : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => by
     have := mul_mem (hc x (hR₂R₃ (hX₂R₂ hx))) hx
     rwa [show y * x * y⁻¹ * x⁻¹ * x = y * x * y⁻¹ by group] at this
   have hyt : y * t * y⁻¹ ∈ yamadaX₂ d t ⊔ zpowers t := by
-    have := mul_mem (mem_sup_left (hc t htR₃)) (mem_sup_right (mem_zpowers t) :
+    have := mul_mem (Subgroup.mem_sup_left (hc t htR₃)) (Subgroup.mem_sup_right (mem_zpowers t) :
       t ∈ yamadaX₂ d t ⊔ zpowers t)
     rwa [show y * t * y⁻¹ * t⁻¹ * t = y * t * y⁻¹ by group] at this
   have hyU₂ : y ∈ normalizer (yamadaU₂ d t : Set G) :=
@@ -889,7 +883,7 @@ private theorem mem_yamadaE₂_of_forall_commutator_mem_yamadaX₂ (hW : CFSG.Wa
     rwa [h.yamadaX₂_inf_centralizer d hK hD] at h4
   rw [hyeq, hρeq]
   have hE₂ : d.F ≤ yamadaE₂ d t := (le_sup_left : d.F ≤ yamadaF₂ d t).trans le_sup_left
-  exact mul_mem (mul_mem (hE₂ hsF) (mem_sup_right hτ)) (mem_sup_left (mem_sup_right hy₂))
+  exact mul_mem (mul_mem (hE₂ hsF) (Subgroup.mem_sup_right hτ)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₂))
 
 private theorem not_yamadaW₂_le_yamadaW₁ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     (hQ : h.QFacts d) : ¬ yamadaW₂ d t ≤ yamadaW₁ d t := by
@@ -953,13 +947,13 @@ theorem yamada_5_35_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     have hW₂el := hTwo.isElementaryAbelian_left
     have hX₂el := hTwo.isElementaryAbelian_right
     have hcW : ∀ x ∈ yamadaW₂ d t, ∀ y ∈ yamadaW₂ d t, x * y = y * x :=
-      fun x hx y hy => mul_comm_of_isElementaryAbelian hW₂el hx hy
+      fun x hx y hy => Sporadic.LySchreier.ea_comm hW₂el hx hy
     have hsW : ∀ x ∈ yamadaW₂ d t, x * x = 1 := fun x hx =>
-      mul_self_eq_one_of_isElementaryAbelian hW₂el hx
+      Sporadic.LySchreier.ea_sq hW₂el hx
     have hcX : ∀ x ∈ yamadaX₂ d t, ∀ y ∈ yamadaX₂ d t, x * y = y * x :=
-      fun x hx y hy => mul_comm_of_isElementaryAbelian hX₂el hx hy
+      fun x hx y hy => Sporadic.LySchreier.ea_comm hX₂el hx hy
     have hsX : ∀ x ∈ yamadaX₂ d t, x * x = 1 := fun x hx =>
-      mul_self_eq_one_of_isElementaryAbelian hX₂el hx
+      Sporadic.LySchreier.ea_sq hX₂el hx
     have hW' := isElementaryAbelian_autImage φ hcW hsW
     have hX' := isElementaryAbelian_autImage φ hcX hsX
     have hW'F : autImage φ (yamadaW₂ d t) ≤ yamadaF₂ d t :=
@@ -1024,7 +1018,7 @@ theorem yamada_5_35_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     intro φ
     have hL'R₃ : autImage φ (yamadaL₃ d t) ≤ yamadaR₃ d t := autImage_le φ _
     have hsq1 := hsq' φ _ hsqL
-    rcases le_or_le_of_subset_union (fun y hy => h.mem_or_mem_of_mul_self_mem_yamadaW₂ hW d hK hQ
+    rcases le_or_le_of_forall_mem_or (fun y hy => h.mem_or_mem_of_mul_self_mem_yamadaW₂ hW d hK hQ
       (hL'R₃ hy) (hsq1 y hy)) with h1 | h1
     · exact Subgroup.eq_of_le_of_card_ge h1 (card_autImage φ hL₃R₃).ge
     · exfalso
@@ -1041,7 +1035,7 @@ theorem yamada_5_35_4 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d 
     intro φ
     have hC'R₃ : autImage φ (yamadaC₃ d t) ≤ yamadaR₃ d t := autImage_le φ _
     have hsq1 := hsq' φ _ hsqC
-    rcases le_or_le_of_subset_union (fun y hy => h.mem_or_mem_of_mul_self_mem_yamadaW₂ hW d hK hQ
+    rcases le_or_le_of_forall_mem_or (fun y hy => h.mem_or_mem_of_mul_self_mem_yamadaW₂ hW d hK hQ
       (hC'R₃ hy) (hsq1 y hy)) with h1 | h1
     · exfalso
       have h2 : yamadaC₃ d t ≤ autImage φ.symm (yamadaL₃ d t) :=

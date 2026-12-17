@@ -15,7 +15,7 @@ open CFSG.ComponentClassification.PresentationLocal Amalg
 variable {G : Type} [Group G] [Finite G] {IH : ℕ → Prop} {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {n : ℕ} {I : AEIdent (orbOf (TC.nbrAdj Ω) K J) n} {D : PairChart Ω K J I}
 
-private theorem ofPerm_comm_supp {σ : Equiv.Perm (Fin n)} {w : Wr n} {s : Set (Fin n)}
+public theorem ofPerm_comm_supp {σ : Equiv.Perm (Fin n)} {w : Wr n} {s : Set (Fin n)}
     (hw : SupportedOn w s) (hσ : ∀ x ∈ s, σ x = x) : ofPerm σ * w = w * ofPerm σ := by
   have hσs : ∀ x, x ∉ s → σ x ∉ s := fun x hx h => hx (by
     have := σ.injective (hσ _ h)
@@ -48,7 +48,7 @@ private theorem ofPerm_comm_supp {σ : Equiv.Perm (Fin n)} {w : Wr n} {s : Set (
     · rw [hσ i hi, hσ _ (hws i hi)]
     · rw [(hw i hi).2, (hw _ (hσs i hi)).2]
 
-private theorem ofPerm_comm_bar {σ : Equiv.Perm (Fin n)} {α : Finset (Fin n)} (h : α.card = 4)
+public theorem ofPerm_comm_bar {σ : Equiv.Perm (Fin n)} {α : Finset (Fin n)} (h : α.card = 4)
     (b : Bool) (hσ : ∀ x ∈ α, σ x = x) :
     ∀ y ∈ memBar α h b, mkQ n (ofPerm σ) * y = y * mkQ n (ofPerm σ) := by
   rintro _ ⟨w, hw, rfl⟩
@@ -129,7 +129,7 @@ theorem comm_of_chart2 (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
   have hMK : ∀ a ∈ K, ∀ b ∈ M, a * b = b * a :=
     comm_of_mem_omegaNbr hD.hyp hD.two hK (hC.orb_subset hM)
   have hLJ : ∀ a ∈ L, ∀ b ∈ J, a * b = b * a := by
-    have := comm_conjSub (fun a ha b hb => (hMK b hb a ha).symm) D.t⁻¹
+    have := MuTab.commute_conjSub (fun a ha b hb => (hMK b hb a ha).symm) D.t⁻¹
     rwa [← hLM, conjSub_inv_conjSub, hti] at this
   obtain ⟨β, hβ₀, e₃, hlabL⟩ := D.IY.label L hL
   have himg : ∀ a ∈ memBar β hβ₀ e₃, ∀ b ∈ memBar (D.γ.map D.ι) hβ b₁, a * b = b * a := by

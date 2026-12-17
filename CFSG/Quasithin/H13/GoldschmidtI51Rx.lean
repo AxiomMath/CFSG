@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtI51Dist
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -92,7 +93,7 @@ theorem stab_Q0_le_Rx (hD : IsDSystem .C3 Gs) {q : G} (hq : q ∈ QQ Gs 0) {z : 
   have hag := col_mk.1 hyz
   obtain ⟨s, hs, hs0, hcol⟩ := line_has_point hD hg ha hag h hh
   have huQ : h⁻¹ * q * h ∈ QQ Gs 0 := by
-    simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem hh) hq
+    simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem hh) hq
   have huG1 : h⁻¹ * q * h ∈ Gs 1 := TT_le 1 (QQ_le_TT hD 0 huQ)
   have hc1 : Col Gs ((h * s : G) : G ⧸ Gs 0) (g : G ⧸ Gs 0) :=
     col_mk.2 (by have := Nbd_inv hcol; simpa using this)
@@ -111,7 +112,7 @@ theorem stab_Q0_le_Rx (hD : IsDSystem .C3 Gs) {q : G} (hq : q ∈ QQ Gs 0) {z : 
   have e3 : (q * (h * t))⁻¹ * (h * t) = (t⁻¹ * (h⁻¹ * q * h) * t)⁻¹ := by group
   rw [e3]
   exact (Gs 0).inv_mem (TT_le 0 (QQ_le_TT hD 1 (by
-    simpa using normalizes_pCoreOf (Gs 1) ((Gs 1).inv_mem ht) huQ1)))
+    simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ((Gs 1).inv_mem ht) huQ1)))
 
 omit [Finite G] in
 theorem D2_smul (_hD : IsDSystem .C3 Gs) {q : G} (hq : q ∈ Gs 0) {z : G ⧸ Gs 0} (hz : z ∈ D2 Gs) :

@@ -506,7 +506,7 @@ theorem sevenLine_of_data {p : ℕ} [Fact p.Prime] {w : X} {F : Subgroup X} {m :
   set C := Subgroup.centralizer ({w} : Set X) with hCdef
   have hfac : (Nat.card C).factorization p = 3 := by
     rw [hC, Nat.factorization_mul (pow_ne_zero 3 hp.ne_zero) (by
-      rintro rfl; exact hm (dvd_zero p)), Finsupp.add_apply, hp.factorization_pow,
+      rintro rfl; exact hm (dvd_zero p)), add_apply, hp.factorization_pow,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   set S : Subgroup C := F.subgroupOf C with hS
   have hScard : Nat.card S = p ^ (Nat.card C).factorization p := by

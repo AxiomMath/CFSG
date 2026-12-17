@@ -45,9 +45,6 @@ theorem mul_bar_of_ne_zero {a : F4} (ha : a ≠ 0) : a * bar a = 1 := by
 theorem eq_one_of_bar_eq {a : F4} (h : bar a = a) (ha : a ≠ 0) : a = 1 := by
   revert a; decide
 
-theorem add_self_eq_zero' (a : F4) : a + a = 0 := by
-  revert a; decide
-
 theorem herm_add_left (v v' w : V) : herm (v + v') w = herm v w + herm v' w := by
   simp only [herm, Pi.add_apply, add_mul, Finset.sum_add_distrib]
 
@@ -547,7 +544,7 @@ theorem transvecMat_mul_self {v : V} (hv : herm v v = 0) :
   refine Matrix.ext_of_mulVec_single fun j => ?_
   rw [← mulVec_mulVec, transvecMat_mulVec, transvecMat_mulVec, one_mulVec]
   simp only [herm_add_left, herm_smul_left, hv, mul_zero, add_zero]
-  rw [add_assoc, ← add_smul, add_self_eq_zero', zero_smul, add_zero]
+  rw [add_assoc, ← add_smul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_smul, add_zero]
 
 theorem mul_transvecMat {P : Matrix (Fin 6) (Fin 6) F4} (hP : IsIsometry P) (v : V) :
     P * transvecMat v = transvecMat (P *ᵥ v) * P := by

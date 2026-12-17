@@ -14,13 +14,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 variable {G : Type} [Group G] [Finite G] {V H T : Subgroup G}
   {X : Type} [Group X] {φ : ↥(kGenIn V H) →* X}
 
-private theorem wc85bg_conjSubgroup_zpowers {X : Type} [Group X] (t g : X) :
-    conjSubgroup (Subgroup.zpowers t) g = Subgroup.zpowers (g⁻¹ * t * g) := by
-  change (Subgroup.zpowers t).map (MulAut.conj g⁻¹).toMonoidHom = _
-  rw [MonoidHom.map_zpowers]
-  congr 1
-  simp
-
 omit [Finite G] in
 private theorem wc85bg_conjSubgroup_wClos (x : G) :
     conjSubgroup (E3.wClos V 0 T) x =
@@ -48,7 +41,7 @@ private theorem wc85bg_mem_normalizer_wClos (x : G)
     rw [wc85bg_conjSubgroup_wClos]
     exact iSup₂_le h
   exact conjSubgroup_eq_iff_mem_normalizer.mp
-    (Subgroup.eq_of_le_of_card_ge hle (E3.card_conjSubgroup _ x).ge)
+    (Subgroup.eq_of_le_of_card_ge hle (S153E.card_conjSubgroup153 _ x).ge)
 
 theorem mem_normalizer_wClos_of_mem_setNormalizer (s : TailSetup V H T φ)
     (hfirst : ∀ U : Subgroup G, (∃ g : G, U = conjSubgroup V g) → U ≤ H →
@@ -58,7 +51,7 @@ theorem mem_normalizer_wClos_of_mem_setNormalizer (s : TailSetup V H T φ)
     (hk : φ k ∈ Subgroup.normalizer (symT t (P : Subgroup X))) :
     (k : G) ∈ Subgroup.normalizer (E3.wClos V 0 T : Set G) := by
   have hV : IsPGroup 2 V :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian s.hyp83.elemAbelian
+    G92.isPGroup_two_of_elem s.hyp83.elemAbelian
   have hxN : (k : G)⁻¹ ∈ Subgroup.normalizer (E3.wClos V 0 T : Set G) := by
     refine wc85bg_mem_normalizer_wClos ((k : G)⁻¹) fun A hA => ?_
     obtain ⟨g, rfl, hgT⟩ := wc85bg_exists_conjSubgroup_of_mem_gammaSet hV hA
@@ -101,7 +94,7 @@ theorem threeFirst_of_bar_generation (s : TailSetup V H T φ)
     H = (H ⊓ Subgroup.normalizer (V : Set G)) ⊔
       (H ⊓ Subgroup.normalizer (E3.wClos V 0 T : Set G)) := by
   have hV : IsPGroup 2 V :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian s.hyp83.elemAbelian
+    G92.isPGroup_two_of_elem s.hyp83.elemAbelian
   let R : Subgroup G := (H ⊓ Subgroup.normalizer (V : Set G)) ⊔
     (H ⊓ Subgroup.normalizer (E3.wClos V 0 T : Set G))
   have hTW : T ≤ Subgroup.normalizer (E3.wClos V 0 T : Set G) := by
@@ -138,7 +131,7 @@ theorem threeFirst_of_bar_generation (s : TailSetup V H T φ)
           _ = (φ k₀)⁻¹ * (φ k₀ * t) := by rw [hxt]
           _ = t := by group
       exact conjSubgroup_eq_iff_mem_normalizer.mp (by
-        rw [wc85bg_conjSubgroup_zpowers, hconj])
+        rw [conjSubgroup_zpowers, hconj])
   have hNS : Subgroup.normalizer (symT t (P : Subgroup X)) ≤ S := by
     intro x hx
     obtain ⟨k₀, rfl⟩ := s.bar.surjective x

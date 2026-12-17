@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84FPSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84FPList
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 open Certificates.Asc82NormA6 (Facts)
 open Certificates.T84P (mulE oneE M0l P0l Jl commE)
-
-private lemma t84_conj_cube {M : Type*} [Group M] (g x : M) (hg : g ^ 3 = 1) :
-    g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ = x := by
-  have h : g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ = g ^ 3 * x * (g ^ 3)⁻¹ := by
-    simp [pow_succ, mul_assoc]
-  rw [h, hg]
-  simp
 
 theorem sec8t84FPy_exists (F : Facts) (G : Certificates.T84P.Facts) :
     ∃ y : Sec8T84FPM0 F, orderOf y = 3 ∧
@@ -55,7 +49,7 @@ theorem sec8t84FPy_exists (F : Facts) (G : Certificates.T84P.Facts) :
       have hk : sec8t84FPRaw F (y₀ * h * y₀⁻¹) ∈ Jl := hh
       have h2 : sec8t84FPRaw F (y₀ * (y₀ * (y₀ * h * y₀⁻¹) * y₀⁻¹) * y₀⁻¹) ∈ Jl :=
         hfwd (y₀ * (y₀ * h * y₀⁻¹) * y₀⁻¹) (hfwd (y₀ * h * y₀⁻¹) hk)
-      rw [t84_conj_cube y₀ h hy3] at h2
+      rw [conj_three_inputs2311q y₀ h hy3] at h2
       exact h2
   have hyfix0 : ∀ u ∈ sec8t84FPJ0 F G, y₀ * u = u * y₀ → u = 1 := by
     intro u hu hcomm

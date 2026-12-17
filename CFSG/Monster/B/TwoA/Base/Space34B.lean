@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Base.Space34BBase
 
 public import CFSG.Monster.B.TwoA.Base.Space34A
 public import CFSG.Monster.B.TwoA.Base.SevenPairC
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ open scoped Pointwise
 theorem natCard_KofA3 :
     Nat.card (KofA A3) = 16 := by
   have h := natCard_ker_of_surj glHom3 glHom3_surjective
-  rw [natCard_GL_three, natCard_FA3] at h
+  rw [card_GL_three_two, natCard_FA3] at h
   rw [KofA3_eq, ← Nat.card_congr (glHom3.ker.equivMapOfInjective _
     Subtype.coe_injective).toEquiv]
   omega

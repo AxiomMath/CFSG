@@ -145,13 +145,13 @@ theorem twE6Split_classFacts
       rw [← h, mul_inv_cancel_right]
   have hY' := CFSG.Assembly.isComponentOf_iff_open.1 hY
   rw [← hfix] at hY'
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S
     hp hpL (fun h => absurd h (by decide)) hdT hap hd1
   obtain ⟨i₆, -, hmap⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S hp ψ' hinj hrange
       (MulAut.conj g) hβ hdT hap hd1 hTame hY'
   have hsym : ∀ i, a₀ (TwistTag.E6.perm i) = a₀ i := twE6Split_zetaVec_perm hζL t
-  obtain ⟨i₄, hA, hB⟩ := TwE6SplitFold.fold_class (rootCharHom a₀)
+  obtain ⟨i₄, hA, hB⟩ := TwE6SplitFold.tf_component_fold (rootCharHom a₀)
     (fun x => twE6Split_rootChar_perm hsym x) (fun m hm => twE6Split_two_torsion m hm)
     (rootCharHom (TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .F4 p t)))
     (Units.map f.toMonoidHom) (Units.map_injective f.injective)

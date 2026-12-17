@@ -39,7 +39,7 @@ theorem k_J2_center_five_holds :
         x = 1 ∨ y = 1 ∨ x = y := by
     intro x y hx hy hxc hyc
     have hT' : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ :=
-      CFSG.Quasithin.ModH.isSylowTwoOf_map_equiv e hT
+      AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
     have hx' : e x ∈ T.map e.toMonoidHom := ⟨x, hx, rfl⟩
     have hy' : e y ∈ T.map e.toMonoidHom := ⟨y, hy, rfl⟩
     have hxc' : ∀ t ∈ T.map e.toMonoidHom, e x * t = t * e x := by

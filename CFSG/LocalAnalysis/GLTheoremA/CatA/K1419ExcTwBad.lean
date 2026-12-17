@@ -2,13 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcArith
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedConfig
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.RankThree.PartOne.KLC.G2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.K1419E
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
-  CFSG.RankThree.Chevalley CFSG.RankThree.Classical CFSG.RankThree.PartOne.KD4T
+  CFSG.RankThree.Chevalley CFSG.RankThree.Classical
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.LocalAnalysis.GLTheoremB
   CFSG.ClassicalInvolution.ModelFacts.Levi CFSG.HardMathSupport.Dickson.Sec6
   CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2
@@ -78,17 +81,6 @@ end Bad
 
 section Arith
 
-theorem l3u3_three_dvd_sq_sub_one {x : ℕ} (h : ¬ 3 ∣ x) : 3 ∣ x ^ 2 - 1 := by
-  have hx : 0 < x := Nat.pos_of_ne_zero (by rintro rfl; exact h (dvd_zero 3))
-  have h1 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ hx
-  have h2 : x % 3 = 1 ∨ x % 3 = 2 := by omega
-  have h3 : x ^ 2 % 3 = 1 := by
-    rcases h2 with h2 | h2 <;> simp [Nat.pow_mod, h2]
-  omega
-
-theorem l3u3_not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h =>
-  absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
-
 theorem l3u3_nine_dvd_sixtyFour_pow_sub_one (f : ℕ) : 9 ∣ 64 ^ f - 1 := by
   have h := Nat.sub_dvd_pow_sub_pow 64 1 f
   rw [one_pow] at h
@@ -97,15 +89,15 @@ theorem l3u3_nine_dvd_sixtyFour_pow_sub_one (f : ℕ) : 9 ∣ 64 ^ f - 1 := by
 theorem l3u3_twentySeven_dvd_swap (f : ℕ) :
     27 ∣ (2 ^ f) ^ 2 * (((2 ^ f) ^ 2) ^ 2 - 1) * ((2 ^ f) * ((2 ^ f) ^ 2 - 1)) *
       ((2 ^ f) * ((2 ^ f) ^ 2 - 1)) := by
-  have h1 : 3 ∣ (2 ^ f) ^ 2 - 1 := l3u3_three_dvd_sq_sub_one (l3u3_not_three_dvd_two_pow f)
-  have h2 : 3 ∣ ((2 ^ f) ^ 2) ^ 2 - 1 := l3u3_three_dvd_sq_sub_one fun h =>
-    l3u3_not_three_dvd_two_pow f (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
+  have h1 : 3 ∣ (2 ^ f) ^ 2 - 1 := rest_three_dvd_sq_sub_one (not_three_dvd_two_pow f)
+  have h2 : 3 ∣ ((2 ^ f) ^ 2) ^ 2 - 1 := rest_three_dvd_sq_sub_one fun h =>
+    not_three_dvd_two_pow f (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
   have h3 : 3 ∣ (2 ^ f) * ((2 ^ f) ^ 2 - 1) := Dvd.dvd.mul_left h1 _
   exact mul_dvd_mul (mul_dvd_mul (Dvd.dvd.mul_left h2 _) h3) h3
 
 theorem l3u3_twentySeven_dvd_cycle (f : ℕ) :
     27 ∣ (2 ^ f) ^ 3 * (((2 ^ f) ^ 3) ^ 2 - 1) * ((2 ^ f) * ((2 ^ f) ^ 2 - 1)) := by
-  have h1 : 3 ∣ (2 ^ f) ^ 2 - 1 := l3u3_three_dvd_sq_sub_one (l3u3_not_three_dvd_two_pow f)
+  have h1 : 3 ∣ (2 ^ f) ^ 2 - 1 := rest_three_dvd_sq_sub_one (not_three_dvd_two_pow f)
   have h3 : 3 ∣ (2 ^ f) * ((2 ^ f) ^ 2 - 1) := Dvd.dvd.mul_left h1 _
   have h64 : ((2 ^ f) ^ 3) ^ 2 = 64 ^ f := by
     rw [← pow_mul, ← pow_mul, show (64 : ℕ) = 2 ^ 6 by norm_num, ← pow_mul]
@@ -185,10 +177,10 @@ theorem bad27_swap_in [IsAlgClosed L] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
       (show Commute _ g from (hZb g hg _).symm)).eq
   · rintro _ ⟨A, rfl⟩ g hg
     exact (show Commute _ g from (hZk g hg _).symm).eq
-  · exact centerless_range _ hΨab_inj fun A hA => sl2_eq_one_of_forall_comm hA
-  · exact centerless_range _ hΨk_inj fun A hA => sl2_eq_one_of_forall_comm hA
+  · exact centerless_range _ hΨab_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
+  · exact centerless_range _ hΨk_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
   · exact hZc
-  · rw [card_range_of_injective _ hΨab_inj, card_range_of_injective _ hΨk_inj, hZcard,
+  · rw [card_range_of_injective' _ hΨab_inj, card_range_of_injective' _ hΨk_inj, hZcard,
       card_sl2_frobFixed (by omega : 0 < 2 * f), card_sl2_frobFixed (by omega : 0 < f), h22]
     exact l3u3_twentySeven_dvd_swap f
 
@@ -265,11 +257,11 @@ theorem bad27_cycle_in [IsAlgClosed L] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7
     rw [Subgroup.mem_bot.1 hb, mul_one, one_mul]
   · rintro a _ b hb
     rw [Subgroup.mem_bot.1 hb, mul_one, one_mul]
-  · exact centerless_range _ hΨ₃_inj fun A hA => sl2_eq_one_of_forall_comm hA
+  · exact centerless_range _ hΨ₃_inj fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
   · exact hZc
   · intro a ha _
     exact Subgroup.mem_bot.1 ha
-  · rw [card_range_of_injective _ hΨ₃_inj, hZcard, Subgroup.card_bot,
+  · rw [card_range_of_injective' _ hΨ₃_inj, hZcard, Subgroup.card_bot,
       card_sl2_frobFixed (by omega : 0 < 3 * f), h33, mul_one]
     exact l3u3_twentySeven_dvd_cycle f
 

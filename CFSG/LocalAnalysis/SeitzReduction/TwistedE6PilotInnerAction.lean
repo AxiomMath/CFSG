@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionOuter
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusionEta
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,8 +50,8 @@ theorem factorization_card_eqLocus_etaAut [CharP K 2] (hf : 1 ≤ f) (hk : Nat.c
     (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     (Nat.card ((etaAut σ (apply_apply_eq hK hσ)).toMonoidHom.eqLocus
         (MonoidHom.id (graphFixedRootGroup TwistTag.E6 K σ)))).factorization 2 = 24 * f := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [card_eqLocus_etaAut hf hk hK σ hσ, E6Pilot.factorization_card_adjointGroup hk,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4, mul_comm]
@@ -125,7 +128,7 @@ theorem not_two_pow_dvd_card_centralizer_outer_twistedE6 [CharP K 2] (hf : 1 ≤
       ¬ 2 ^ (26 * f) ∣
         Nat.card (centralizer ({β} : Set (MulAut (graphFixedRootGroup TwistTag.E6 K σ)))) := by
     rintro β₀ ⟨φ, rfl⟩ hb hdvd
-    rw [← E6Pilot.card_centralizer_conj φ β] at hdvd
+    rw [← natCard_centralizer_conj φ β] at hdvd
     have h3 := hdvd.trans (E6Pilot.card_centralizer_dvd_card_eqLocus_mul_card_outer hZ
       (φ * β * φ⁻¹))
     have hF0 : Nat.card ((φ * β * φ⁻¹).toMonoidHom.eqLocus
@@ -133,7 +136,7 @@ theorem not_two_pow_dvd_card_centralizer_outer_twistedE6 [CharP K 2] (hf : 1 ≤
       Nat.card_pos.ne'
     have hO0 : Nat.card (Outer (graphFixedRootGroup TwistTag.E6 K σ)) ≠ 0 := Nat.card_pos.ne'
     have h4 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (mul_ne_zero hF0 hO0)).1 h3
-    rw [Nat.factorization_mul hF0 hO0, Finsupp.add_apply, hOut] at h4
+    rw [Nat.factorization_mul hF0 hO0, add_apply, hOut] at h4
     omega
   rcases (conj_etaAut_or_xiAut_of_outer hf hK σ hσ).1 β hβ2 (fun h => hβo h) with h | h
   · exact key _ h (factorization_card_eqLocus_etaAut hf hk hK σ hσ).le
@@ -165,7 +168,7 @@ theorem two_pow_dvd_card_centralizer_of_isConj_stdRepC [CharP K 2] (hf : 2 ≤ f
     (hx : IsConj x (stdRepC (apply_apply_eq hK hσ) κ)) :
     2 ^ (26 * f) ∣ Nat.card (centralizer ({x} : Set (graphFixedRootGroup TwistTag.E6 K σ))) := by
   obtain ⟨c, hc⟩ := isConj_iff.1 hx
-  rw [← E6Pilot.card_centralizer_conj c x, hc]
+  rw [← natCard_centralizer_conj c x, hc]
   exact two_pow_dvd_card_centralizer_stdRepC hf hk hK hσ κ
 
 theorem isConj_repXC_stdRepC [CharP K 2] {σ : K →+* K} (hσσ : ∀ c, σ (σ c) = c) (κ : Fin 2) :

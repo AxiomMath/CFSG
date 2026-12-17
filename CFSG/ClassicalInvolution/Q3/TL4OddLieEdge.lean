@@ -42,7 +42,7 @@ theorem conjSub_le_map_conjSub {K : Type} [Group K] (ψ : K →* X) {H : Subgrou
 theorem commutes_conjSub_of_commutes {K : Type} [Group K] (ψ : K →* X) {R₀ : Subgroup K}
     {L : Subgroup X} (hLR : L ≤ R₀.map ψ) {g h : K} (hc : Commutes (conjSub g R₀) (conjSub h R₀)) :
     Commutes (conjSub (ψ g) L) (conjSub (ψ h) L) := fun a ha b hb =>
-  ih8_commutes_map ψ hc a (conjSub_le_map_conjSub ψ hLR g ha) b
+  RouteD.commutes_map ψ hc a (conjSub_le_map_conjSub ψ hLR g ha) b
     (conjSub_le_map_conjSub ψ hLR h hb)
 
 variable [Finite X]
@@ -52,8 +52,8 @@ theorem conjSub_mem_omegaNbr_of_commutes (hR : TypeRFam 3 Φ) {K : Type} [Group 
     (hc : Commutes R₀ (conjSub g R₀)) : conjSub (ψ g) L ∈ omegaNbr Φ L := by
   have hmem : conjSub (ψ g) L ∈ Φ := hR.hyp.conjInvariant (ψ g) L hL
   have hcL : Commutes L (conjSub (ψ g) L) := fun a ha b hb =>
-    ih8_commutes_map ψ hc a (hLR.1 ha) b (conjSub_le_map_conjSub ψ hLR.1 g hb)
-  refine mem_omegaNbr_of_commutes hmem (fun h => ?_) hcL
+    RouteD.commutes_map ψ hc a (hLR.1 ha) b (conjSub_le_map_conjSub ψ hLR.1 g hb)
+  refine C25J.mem_omegaNbr_of_commutes' hmem (fun h => ?_) hcL
   rw [h] at hcL
   exact not_commutes_self_of_isPGroup hR.hyp hL hLR.2.1 hcL
 

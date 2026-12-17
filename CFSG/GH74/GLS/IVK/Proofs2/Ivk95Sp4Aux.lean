@@ -63,12 +63,6 @@ theorem isSubnormal_subgroupOf_of_normalizes {A B C : Subgroup G} (hAB : A ≤ B
     hBn.isSubnormal ⟨fun n hn g => ?_⟩
   exact hA ((g : ↥C) : G) g.2 ((n : ↥C) : G) hn
 
-theorem not_forall_comm_of_isQuasisimple {A : Subgroup G} (hA : IsQuasisimple ↥A) :
-    ¬ ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  intro hc
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hA
-    (Group.isSolvable_of_comm fun a b => Subtype.ext (hc _ a.2 _ b.2))
-
 variable [Finite G]
 
 theorem eq_or_commute_of_isComponent {A B C : Subgroup G} (hAC : A ≤ C) (hBC : B ≤ C)

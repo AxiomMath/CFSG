@@ -12,21 +12,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {t g : G} {P U S F M : Subgroup G}
 
 omit [Finite G] in
-private lemma conj_comm_zpowers {t g v : G} (htg : t * g = g * t) (hgv : g * v = v * g) :
-    g * (t * v * t⁻¹) = (t * v * t⁻¹) * g := by
-  have hgtinv : g * t⁻¹ = t⁻¹ * g := by
-    calc g * t⁻¹ = (t⁻¹ * (t * g)) * t⁻¹ := by group
-      _ = (t⁻¹ * (g * t)) * t⁻¹ := by rw [htg]
-      _ = t⁻¹ * g := by group
-  calc g * (t * v * t⁻¹) = (g * t) * v * t⁻¹ := by group
-    _ = (t * g) * v * t⁻¹ := by rw [← htg]
-    _ = t * (g * v) * t⁻¹ := by group
-    _ = t * (v * g) * t⁻¹ := by rw [hgv]
-    _ = t * v * (g * t⁻¹) := by group
-    _ = t * v * (t⁻¹ * g) := by rw [hgtinv]
-    _ = (t * v * t⁻¹) * g := by group
-
-omit [Finite G] in
 private lemma conjSub_centEl_le (_h : NtTwo t g P U S F M) :
     conjSub t (centEl U g) ≤ conjSub t U := by
   intro b hb
@@ -147,7 +132,7 @@ theorem y7n_J2_facts (h : NtTwo t g P U S F M) :
     exact y7n_g_notin_P h (y7n_M_le_P h (by rw [hMeq]; exact hg))
   constructor
   · rw [hMeq]
-    exact hAB.sup_of_commute (isElemAbelian_zpowers h.sg.g_sq) hcommZ
+    exact hAB.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.sg.g_sq) hcommZ
   · rw [hMeq]
     have hdisj : Disjoint (centEl U g ⊔ conjSub t (centEl U g)) (zpowers g) := by
       rw [disjoint_iff]

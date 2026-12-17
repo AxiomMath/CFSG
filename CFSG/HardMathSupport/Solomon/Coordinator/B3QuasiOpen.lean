@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3All
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporOpen
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieHolds
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -17,7 +18,7 @@ theorem b3SporRestPair_of_high (hJ4 : J4ThreeCentralizerResidual)
   intro name p h
   by_cases hp : p = 3
   · subst hp
-    exact b3SporPair_rest_three CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    exact b3SporPair_rest_three RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds hJ4 name h
   · exact hhigh name p h hp
 

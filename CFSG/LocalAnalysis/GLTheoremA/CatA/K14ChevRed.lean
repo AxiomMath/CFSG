@@ -17,14 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-private theorem k14_catalogIs_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs T Q) : catalogIs S Q :=
-  let ⟨i, hi, ⟨f⟩⟩ := h
-  ⟨i, hi, ⟨e.trans f⟩⟩
-
-private theorem k14_char_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;> first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
 theorem i14chev_of_facts (G : Type) [Group G] [Finite G]
     (hClos : ChevClosureQAt G 3)
     (hI33 : ∀ (S : Type) [Group S] (q r : ℕ), IsChevSimple q S → IsChevSimple r S → q ≠ r → q = 2 ∨ r = 2)
@@ -33,7 +25,7 @@ theorem i14chev_of_facts (G : Type) [Group G] [Finite G]
   intro b' a Kstar K hX _hab ha3 hKs haN hKc hKtype hnot hrk hCo2
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hap : IsPGroup 3 (Subgroup.zpowers a) := isPGroup_zpowers_of_pow_eq_one ha3
+  have hap : IsPGroup 3 (Subgroup.zpowers a) := ggIsPGroup_zpowers ha3
   have hncent : ¬ CentMod 3 Kstar a := fun h => hnot (i1431_le_sup_of_centMod hp hKs hap h hKc)
   have hKcases : catalogIs (PSimple 3 K) S9.isU4two ∨ catalogIs (PSimple 3 K) S9.isU5two ∨
       catalogIs (PSimple 3 K) S9.isSp6two := by
@@ -87,11 +79,11 @@ theorem i14chev_of_facts (G : Type) [Group G] [Finite G]
       obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp haN hap hKc
       rcases hKcases with hU4 | hU5 | hSp
       · exact hs (hSpor (PSimple 3 Kstar) s ⟨e⟩ (chevAut 3 Kstar ⟨a, haN⟩) hβ3 hβ1 (chevTransfer 3 Kstar K) hT
-          (k14_catalogIs_congr g.symm hU4))
+          (MovingAround.Lemma1315b.catalogIs_of_equiv g.symm hU4))
       · exact hs (hSporU (PSimple 3 Kstar) s ⟨e⟩ (chevAut 3 Kstar ⟨a, haN⟩) hβ3 hβ1 (chevTransfer 3 Kstar K) hT
-          (Or.inl (k14_catalogIs_congr g.symm hU5)))
+          (Or.inl (MovingAround.Lemma1315b.catalogIs_of_equiv g.symm hU5)))
       · exact hs (hSporU (PSimple 3 Kstar) s ⟨e⟩ (chevAut 3 Kstar ⟨a, haN⟩) hβ3 hβ1 (chevTransfer 3 Kstar K) hT
-          (Or.inr (k14_catalogIs_congr g.symm hSp)))
+          (Or.inr (MovingAround.Lemma1315b.catalogIs_of_equiv g.symm hSp)))
   | lie d =>
     by_cases hr2 : d.1.characteristic = 2
     ·
@@ -99,18 +91,18 @@ theorem i14chev_of_facts (G : Type) [Group G] [Finite G]
       simp only [onLie]
       exact hr2
     · exfalso
-      have hr : d.1.characteristic.Prime := k14_char_prime d.1
+      have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
       have hKr : IsChevSimple d.1.characteristic (PSimple 3 Kstar) :=
         Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨e⟩⟩
       have hJr : IsChevSimple d.1.characteristic (PSimple 3 K) :=
         hClos hp hp2 d.1.characteristic hr (Subgroup.centralizer ({b'} : Set G)) Kstar (Subgroup.zpowers a) hX hKs
-          hKr (i1431_isElemAbelian_zpowers ha3) hxN' K (by rw [hcen]; exact hKc)
+          hKr (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3) hxN' K (by rw [hcen]; exact hKc)
       rcases hKcases with hU4 | hU5 | hSp
       · rcases i1431_char_two_or_three hI33 hJr hU4 with h2 | h3
         · exact hr2 h2
         · rw [h3] at hKr
           have h6 := h1429 (Subgroup.centralizer ({b'} : Set G)) Kstar K a hX hKs hKr haN ha3 hncent hKc hU4
-          have h7 := S11.twoLocalRank_quot_le Nat.prime_three (by norm_num) Kstar
+          have h7 := S12.twoRank_pQuot_le Nat.prime_three (by norm_num) Kstar
           have h8 := CFSG.HardMathSupport.Solomon.LocalBalance.glaTwoLocalRank_subgroup_le Nat.prime_three Kstar
           omega
       · exact hNotChev _ (Or.inl hU5) _ hr hr2 hJr

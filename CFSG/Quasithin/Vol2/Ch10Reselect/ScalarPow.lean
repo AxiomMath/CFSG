@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.CardGL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_two_pow_scalar_of_pow_eq_one {K : Type*} [Field K] [Finite K] (B 
     rw [← pow_mul]
     exact hB
   have hcop : Nat.Coprime d' (Nat.card K * (Nat.card K ^ 2 - 1)) := by
-    rw [← card_SL_two K]
+    rw [← card_SL_two_D4 K]
     apply Nat.coprime_of_dvd
     intro r hr hr1 hr2
     have hr2' : r ≠ 2 := by

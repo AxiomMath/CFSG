@@ -7,6 +7,11 @@ public import CFSG.RankThree.PartOne.SRC.CoverSL3
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFBase
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Models.Blueprint
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,32 +22,11 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
 
 section General
 
-theorem pCore_two_eq_bot_of_simple {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
-    [Group.IsPerfect T] : CFSG.pCore 2 T = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := CFSG.LieType.BorelTits.pCore_characteristic 2 (G := T)
-  have hN : (CFSG.pCore 2 T).Normal := inferInstance
-  rcases hN.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 T := by
-      have h1 := CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := T)
-      rw [h] at h1
-      exact h1.of_equiv Subgroup.topEquiv
-    have : Nontrivial T := IsSimpleGroup.toNontrivial
-    exact Group.IsPerfect.not_isNilpotent T hp.isNilpotent
-
 theorem pCoreOf_eq_bot_of_mulEquiv {M T : Type*} [Group M] [Group T] {H : Subgroup M}
     (e : ↥H ≃* T) (hT : CFSG.pCore 2 T = ⊥) : pCoreOf 2 H = ⊥ := by
   unfold pCoreOf
   rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e.symm, hT, Subgroup.map_bot,
     Subgroup.map_bot]
-
-theorem mulAut_mul_conj_mul_inv' {P : Type*} [Group P] (φ : MulAut P) (g : P) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup) in
 theorem innerAut_inf_centralizer_eq_map {P : Type*} [Group P]
@@ -56,47 +40,17 @@ theorem innerAut_inf_centralizer_eq_map {P : Type*} [Group P]
     refine ⟨g, ?_, rfl⟩
     rw [mem_fixSubgroup]
     rw [Subgroup.mem_centralizer_singleton_iff] at hc
-    have h1 := mulAut_mul_conj_mul_inv' x g
+    have h1 := Fischer.mul_conj_mul_inv x g
     have h2 : x * MulAut.conj g * x⁻¹ = MulAut.conj g := by
       rw [← hc, mul_inv_cancel_right]
     exact hinj (h1.symm.trans h2)
   · rintro ⟨g, hg, rfl⟩
     refine ⟨⟨g, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := mulAut_mul_conj_mul_inv' x g
+    have h1 := Fischer.mul_conj_mul_inv x g
     rw [mem_fixSubgroup.1 hg] at h1
     calc MulAut.conj g * x = (x * MulAut.conj g * x⁻¹) * x := by rw [h1]
       _ = x * MulAut.conj g := by group
-
-open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup) in
-theorem fixSubgroup_conj {P : Type*} [Group P] (h f : MulAut P) :
-    fixSubgroup (h * f * h⁻¹) = (fixSubgroup f).map h.toMonoidHom := by
-  ext g
-  rw [mem_fixSubgroup, Subgroup.mem_map]
-  constructor
-  · intro hg
-    refine ⟨h⁻¹ g, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    apply h.injective
-    have e1 : h (h⁻¹ g) = g := by simp
-    rw [e1]
-    simpa [MulAut.mul_apply] using hg
-  · rintro ⟨g', hg', rfl⟩
-    rw [mem_fixSubgroup] at hg'
-    simp [MulAut.mul_apply, hg']
-
-theorem exists_mul_ne_of_perfect {G : Type*} [Group G] [Nontrivial G] [Group.IsPerfect G] :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have h : commutator G = ⊥ := by
-    rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro g _
-    rw [Subgroup.mem_centralizer_iff]
-    intro h _
-    exact hc h g
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  exact top_ne_bot h
 
 theorem isWeaklyLocallyOTwoBalancedWrtP_of_outTwo {M : Type} [Group M] [Finite M] {p : ℕ}
     (hp : p.Prime)
@@ -114,7 +68,7 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_outTwo {M : Type} [Group M] [Finite M
   · intro g hg
     have hgH : g ∈ H ⊓ Subgroup.centralizer ({x} : Set (MulAut M)) :=
       Subgroup.mem_inf.2 ⟨hH (Subgroup.mem_inf.1 hg).1, (Subgroup.mem_inf.1 hg).2⟩
-    exact Lemma123.mem_normalizer_inf'
+    exact mem_normalizer_inf_of_mem
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (Subgroup.le_normalizer hgH))
       (Subgroup.le_normalizer (Subgroup.mem_inf.1 hg).1)
   · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left
@@ -227,16 +181,6 @@ theorem psl_three_simple_perfect (k : Type*) [Field k] :
       (Or.inl le_rfl)).2.1,
     CFSG.LinearGroups.linear_projective_perfect (K := k) (n := 3) (by norm_num) (Or.inl le_rfl)⟩
 
-theorem center_projectiveSL_three_eq_bot (k : Type*) [Field k] :
-    Subgroup.center (projectiveSL 3 k) = ⊥ := by
-  obtain ⟨hs, hp⟩ := psl_three_simple_perfect k
-  let e := LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k
-  have : IsSimpleGroup (projectiveSL 3 k) := e.symm.isSimpleGroup
-  have : Nontrivial (Matrix.ProjectiveSpecialLinearGroup (Fin 3) k) := IsSimpleGroup.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect (G := Matrix.ProjectiveSpecialLinearGroup (Fin 3) k)
-  refine CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup
-    ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
-
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup) in
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield) in
 theorem pCoreOf_innerAut_centralizer_eq_bot_of_outer [CharP K 3] (hK : Nat.card K = 3 ^ 13)
@@ -264,8 +208,8 @@ theorem pCoreOf_innerAut_centralizer_eq_bot_of_outer [CharP K 3] (hK : Nat.card 
       (CFSG.RankThree.PartOne.linearSubfieldInclusion 3 (semilinearFixedSubfield τ)).range :=
     CFSG.HardMathSupport.Dickson.DefCharOuter.Export.fixSubgroup_fieldAut_eq_range (by norm_num)
       (by norm_num : Nat.Prime 13) hτ13 hpK
-  have hinj := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot
-    (center_projectiveSL_three_eq_bot K)
+  have hinj := conj_injective_of_center_bot
+    (ComponentClassification.RankTwoHypIIL3.center_projectiveSL_three_eq_bot K)
   set k := semilinearFixedSubfield τ
   set j := CFSG.RankThree.PartOne.linearSubfieldInclusion 3 k
   let φ : projectiveSL 3 k →* MulAut (projectiveSL 3 K) :=
@@ -274,7 +218,7 @@ theorem pCoreOf_innerAut_centralizer_eq_bot_of_outer [CharP K 3] (hK : Nat.card 
     hinj.comp (h.injective.comp (CFSG.RankThree.PartOne.linearSubfieldInclusion_injective
       (by norm_num) k))
   have heq : innerAut (projectiveSL 3 K) ⊓ Subgroup.centralizer ({x} : Set _) = φ.range := by
-    rw [innerAut_inf_centralizer_eq_map hinj, hxh, fixSubgroup_conj, hC, MonoidHom.range_eq_map,
+    rw [innerAut_inf_centralizer_eq_map hinj, hxh, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map, hC, MonoidHom.range_eq_map,
       MonoidHom.range_eq_map, Subgroup.map_map, Subgroup.map_map]
     rfl
   obtain ⟨hs, hp⟩ := psl_three_simple_perfect k
@@ -284,7 +228,7 @@ theorem pCoreOf_innerAut_centralizer_eq_bot_of_outer [CharP K 3] (hK : Nat.card 
       Matrix.ProjectiveSpecialLinearGroup (Fin 3) k :=
     ((MulEquiv.subgroupCongr heq).trans (MonoidHom.ofInjective hφ).symm).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).symm
-  exact pCoreOf_eq_bot_of_mulEquiv e pCore_two_eq_bot_of_simple
+  exact pCoreOf_eq_bot_of_mulEquiv e Goldschmidt.pCore_eq_bot_of_simple
 
 omit [Finite K] in
 theorem proj_three_injective [CharP K 3] : Function.Injective (proj 3 K) := by
@@ -341,8 +285,8 @@ theorem pCoreOf_innerAut_centralizer_eq_bot_of_inner [CharP K 3] (hK : Nat.card 
     {x : MulAut (projectiveSL 3 K)} (hx : orderOf x = 13) (hin : x ∈ innerAut (projectiveSL 3 K)) :
     pCoreOf 2 (innerAut (projectiveSL 3 K) ⊓ Subgroup.centralizer ({x} : Set _)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot
-    (center_projectiveSL_three_eq_bot K)
+  have hinj := conj_injective_of_center_bot
+    (ComponentClassification.RankTwoHypIIL3.center_projectiveSL_three_eq_bot K)
   obtain ⟨g, rfl⟩ := hin
   have hg : orderOf g = 13 := by rw [← orderOf_injective _ hinj g]; exact hx
   set Q := pCoreOf 2 (innerAut (projectiveSL 3 K) ⊓ Subgroup.centralizer
@@ -559,8 +503,8 @@ theorem inner_of_gates_three {K : Type} [Field K] [Finite K] {d : ℕ} (hK : Nat
     rw [← hEA]
     exact familyOrbitKernel_le Q this
   have hsub : Subsingleton (K ≃+* K) := ⟨fun σ τ =>
-    (CFSG.ClassicalInvolution.Q3.Q3T.ringEquiv_eq_refl_of_card_three hK σ).trans
-      (CFSG.ClassicalInvolution.Q3.Q3T.ringEquiv_eq_refl_of_card_three hK τ).symm⟩
+    (ringEquiv_eq_refl_of_card_three hK σ).trans
+      (ringEquiv_eq_refl_of_card_three hK τ).symm⟩
   have hD : α ∈ (linearConjugationHom Q).range := by
     have h1 : (⟨α, hE⟩ : matrixProjectiveImage Q) ∈ ψ.ker := by
       rw [MonoidHom.mem_ker]; exact Subsingleton.elim _ _

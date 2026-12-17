@@ -240,3 +240,17 @@ theorem dualHom_smul_dot_single (Q : SL(n, F)) (y : Fin n → F) (i : Fin n) :
 end Copies
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.RonanG25
+open CFSG.Quasithin
+open scoped MatrixGroups Matrix
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] [CharP F 2] in
+public theorem dualHom_inv_coe (N : SL(2, F)) :
+    (((dualHom F 2 N)⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)ᵀ = N.1 := by
+  rw [dualHom_apply, ← slT_inv, inv_inv, slT_coe, Matrix.transpose_transpose]
+
+end CFSG.Quasithin.RonanG25

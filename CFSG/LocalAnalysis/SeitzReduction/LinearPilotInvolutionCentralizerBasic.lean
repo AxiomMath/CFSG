@@ -203,7 +203,7 @@ theorem det_one_add_of_strict {Y : Matrix (Fin n) (Fin n) K}
   refine Finset.prod_eq_one fun c _ => ?_
   have : (1 + Y).toSquareBlock P.level c = 1 := by
     ext ⟨i, hi⟩ ⟨j, hj⟩
-    rw [toSquareBlock_def, of_apply, Matrix.add_apply, hY i j (by rw [hi, hj]), add_zero]
+    rw [toSquareBlock_def, toBlock_apply, Matrix.add_apply, hY i j (by rw [hi, hj]), add_zero]
     by_cases hij : i = j
     · subst hij
       rw [one_apply_eq, one_apply_eq]

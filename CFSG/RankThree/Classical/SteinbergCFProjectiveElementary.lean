@@ -2,6 +2,11 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -20,22 +25,6 @@ theorem traceless_mul_self {M : Matrix (Fin 2) (Fin 2) k} (hM : M.trace = 0) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, h11] <;> ring
 
-theorem traceless_mul_add_mul {M N : Matrix (Fin 2) (Fin 2) k} (hM : M.trace = 0)
-    (hN : N.trace = 0) :
-    M * N + N * M = (M * N).trace • (1 : Matrix (Fin 2) (Fin 2) k) := by
-  rw [Matrix.trace_fin_two] at hM hN
-  have h11 : M 1 1 = -M 0 0 := by linear_combination hM
-  have h11' : N 1 1 = -N 0 0 := by linear_combination hN
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, h11, h11'] <;> ring
-
-theorem mul_self_eq_trace_smul_sub (M : Matrix (Fin 2) (Fin 2) k) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) k) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem exists_eq_smul_one_add_smul (h2 : (2 : k) ≠ 0) {A G : Matrix (Fin 2) (Fin 2) k}
     (hA : A.trace = 0) (hdet : A.det ≠ 0) (hG : G * A = A * G) :
     ∃ α β : k, G = α • (1 : Matrix (Fin 2) (Fin 2) k) + β • A := by
@@ -48,7 +37,7 @@ theorem exists_eq_smul_one_add_smul (h2 : (2 : k) ≠ 0) {A G : Matrix (Fin 2) (
   have hcomm : G₀ * A = A * G₀ := by
     rw [hG₀, sub_mul, mul_sub, hG, smul_mul, one_mul, mul_smul_comm, mul_one]
   set t := (A * G₀).trace
-  have h1 : A * G₀ + G₀ * A = t • (1 : Matrix (Fin 2) (Fin 2) k) := traceless_mul_add_mul hA htr
+  have h1 : A * G₀ + G₀ * A = t • (1 : Matrix (Fin 2) (Fin 2) k) := ClassicalInvolution.Q3.TL4.MF163.traceless_anticomm hA htr
   rw [← hcomm, ← two_smul k (G₀ * A)] at h1
   have h3 : (2 * -A.det) • G₀ = t • A := by
     have := congrArg (· * A) h1
@@ -108,17 +97,9 @@ theorem mk_eq_mk_iff_smul {g h : GL (Fin 2) k} :
     rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← smul_one_eq_diagonal,
       Units.val_mk0, mul_smul_comm, mul_one, hc]
 
-theorem mk_eq_one_iff_smul {g : GL (Fin 2) k} :
-    mk g = 1 ↔ ∃ c : k, (g : Matrix (Fin 2) (Fin 2) k) = c • (1 : Matrix (Fin 2) (Fin 2) k) := by
-  rw [← mk_one, eq_comm, mk_eq_mk_iff_smul, Units.val_one]
-
 theorem mk_eq_of_eq_smul {g h : GL (Fin 2) k} {β : k}
     (hβ : (h : Matrix (Fin 2) (Fin 2) k) = β • (g : Matrix (Fin 2) (Fin 2) k)) : mk h = mk g :=
   (mk_eq_mk_iff_smul.2 ⟨β, hβ⟩).symm
-
-theorem det_ne_zero_of_GL (g : GL (Fin 2) k) : (g : Matrix (Fin 2) (Fin 2) k).det ≠ 0 := by
-  rw [← GeneralLinearGroup.val_det_apply]
-  exact Units.ne_zero _
 
 theorem exists_mul_eq_smul_of_commute {g h : GL (Fin 2) k} (hc : mk g * mk h = mk h * mk g) :
     ∃ c : k, c * c = 1 ∧ (g : Matrix (Fin 2) (Fin 2) k) * (h : Matrix (Fin 2) (Fin 2) k) =
@@ -137,12 +118,12 @@ theorem exists_mul_eq_smul_of_commute {g h : GL (Fin 2) k} (hc : mk g * mk h = m
 
 theorem trace_eq_zero_of_mk_mul_self {g : GL (Fin 2) k} (hg : mk g * mk g = 1) (hne : mk g ≠ 1) :
     (g : Matrix (Fin 2) (Fin 2) k).trace = 0 := by
-  rw [← map_mul, mk_eq_one_iff_smul] at hg
+  rw [← map_mul, ClassicalInvolution.Q3.TL4.MF163.mk_eq_one_iff] at hg
   obtain ⟨c, hc⟩ := hg
-  rw [Units.val_mul, mul_self_eq_trace_smul_sub] at hc
+  rw [Units.val_mul, cayley_hamilton_two] at hc
   by_contra htr
   apply hne
-  rw [mk_eq_one_iff_smul]
+  rw [ClassicalInvolution.Q3.TL4.MF163.mk_eq_one_iff]
   refine ⟨((g : Matrix (Fin 2) (Fin 2) k).trace)⁻¹ * (c + (g : Matrix (Fin 2) (Fin 2) k).det),
     ?_⟩
   have h1 : (g : Matrix (Fin 2) (Fin 2) k).trace • (g : Matrix (Fin 2) (Fin 2) k) =
@@ -208,7 +189,7 @@ theorem mem_four_of_commute (h2 : (2 : k) ≠ 0) {A B : GL (Fin 2) k}
     rw [hG] at hGB
     have hβ := eq_zero_of_comm h2 hAB' hAB0 hGB
     rw [hβ, zero_smul, add_zero] at hG
-    exact Or.inl (mk_eq_one_iff_smul.2 ⟨α, hG⟩)
+    exact Or.inl (ClassicalInvolution.Q3.TL4.MF163.mk_eq_one_iff.2 ⟨α, hG⟩)
   ·
     rw [one_smul] at hGA
     rw [neg_one_smul] at hGB
@@ -250,11 +231,6 @@ theorem finite_and_card_le_of_forall_mem {G : Type*} [Group G] (R : Subgroup G) 
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, ← Set.ncard_coe_finset]
   exact Set.ncard_le_ncard hsub s.finite_toSet
 
-theorem card_four_le {G : Type*} [DecidableEq G] (a b c d : G) :
-    ({a, b, c, d} : Finset G).card ≤ 4 :=
-  (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans
-    (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))))
-
 
 theorem odd_projective_linear_elementary_two_subgroups_and_centralizers (k : Type*) [Field k]
     (hk : ringChar k ≠ 2) (R : Subgroup PGL(2, k)) [hR : CFSG.IsElementaryAbelian 2 R] :
@@ -290,7 +266,7 @@ theorem odd_projective_linear_elementary_two_subgroups_and_centralizers (k : Typ
     rcases mem_four_of_commute h2 hA hB hAB hyA hyB with rfl | rfl | rfl | rfl <;> simp
   obtain ⟨hfin, hcard⟩ := finite_and_card_le_of_forall_mem R {1, mk A, mk B, mk A * mk B}
     fun x hx => hfour x (hcomm x hx _ hzR) (hcomm x hx _ hrR)
-  refine ⟨hfin, hcard.trans (card_four_le _ _ _ _), fun _ => le_antisymm ?_ ?_⟩
+  refine ⟨hfin, hcard.trans (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _), fun _ => le_antisymm ?_ ?_⟩
   · intro y hy
     rw [Subgroup.mem_centralizer_iff] at hy
     have hy' := hfour y (hy _ hzR).symm (hy _ hrR).symm

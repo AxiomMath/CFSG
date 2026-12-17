@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,16 +14,8 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
-private theorem three_pow_odd_mod_sixteen (m : ℕ) :
-    3 ^ (2 * m + 1) % 16 = 3 ∨ 3 ^ (2 * m + 1) % 16 = 11 := by
-  induction m with
-  | zero => norm_num
-  | succ k ih =>
-    have : 3 ^ (2 * (k + 1) + 1) = 9 * 3 ^ (2 * k + 1) := by ring
-    omega
-
 theorem orderRee_mod_sixteen (m : ℕ) : orderRee (3 ^ (2 * m + 1)) % 16 = 8 := by
-  have hq := three_pow_odd_mod_sixteen m
+  have hq := pow_three_mod_sixteen m
   generalize 3 ^ (2 * m + 1) = q at hq ⊢
   unfold orderRee
   rcases hq with hq | hq
@@ -74,7 +70,7 @@ private theorem eq_of_prime_pow_mul_eq {p a b x y : ℕ} (hp : p.Prime) (hx : ¬
     have hz : z ≠ 0 := by
       rintro rfl
       exact hpz (dvd_zero p)
-    rw [Nat.factorization_mul (pow_ne_zero c hp.ne_zero) hz, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero c hp.ne_zero) hz, add_apply,
       hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hpz,
       add_zero]
   have h' : (p ^ a * x).factorization p = (p ^ b * y).factorization p := by rw [h]
@@ -191,9 +187,6 @@ theorem not_lie_char_of_card_ree (hb : LieOrderBridge) {T : Type} [Group T] [Fin
     · rw [Nat.le_div_iff_mul_le (pow_pos hr.pos a), two_mul, pow_add]
       exact hcube
 
-private theorem eight_dvd_pow_two_mul_sub_one {Q : ℕ} (hQ : Odd Q) (k : ℕ) : 8 ∣ Q ^ (2 * k) - 1 := by
-  exact (Nat.eight_dvd_sq_sub_one_of_odd hQ).trans (Nat.pow_sub_one_dvd_pow_sub_one Q (dvd_mul_right 2 k))
-
 private theorem sixteen_dvd_pow_four_mul_sub_one {Q : ℕ} (hQ : Odd Q) {k : ℕ} (_hk : 1 ≤ k) :
     16 ∣ Q ^ (4 * k) - 1 := by
   have h4 : 16 ∣ Q ^ 4 - 1 := by
@@ -223,12 +216,6 @@ private theorem thirtytwo_dvd_pow_eight_sub_one {Q : ℕ} (hQ : Odd Q) : 32 ∣ 
   rw [hsplit]
   exact dvd_trans (by norm_num : (32 : ℕ) ∣ 16 * 2)
     (Nat.mul_dvd_mul h16 (hQ.pow.add_one).two_dvd)
-
-private theorem two_dvd_pow_sub_one {Q : ℕ} (hQ : Odd Q) (i : ℕ) : 2 ∣ Q ^ i - 1 :=
-  (Nat.Odd.sub_odd hQ.pow odd_one).two_dvd
-
-private theorem two_dvd_pow_add_one {Q : ℕ} (hQ : Odd Q) (i : ℕ) : 2 ∣ Q ^ i + 1 :=
-  (hQ.pow.add_one).two_dvd
 
 private theorem sixtyfour_dvd_two_four {Q : ℕ} (hQ : Odd Q) :
     64 ∣ (Q ^ (2 * 1) - 1) * (Q ^ (2 * 2) - 1) :=
@@ -290,7 +277,7 @@ theorem sixteen_dvd_lieOrderFormula {e : TauCeti.LieTypeIndex} (hv : e.Valid)
       have hprod : (Q - 1) * 16 ∣ ∏ i ∈ Finset.Icc 2 (n + 1), (Q ^ i - 1) := by
         refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
         rw [Finset.prod_pair (by norm_num)]
-        exact Nat.mul_dvd_mul (CFSG.HardMathSupport.Solomon.Coordinator.I1420.sub_one_dvd_sq_sub_one Q)
+        exact Nat.mul_dvd_mul (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one Q)
           (by simpa using sixteen_dvd_pow_four_mul_sub_one hQ (le_refl 1))
       exact (Nat.mul_dvd_mul_right hg 16).trans (Dvd.dvd.mul_left hprod _)
   | twistedA n q =>
@@ -335,7 +322,7 @@ theorem sixteen_dvd_lieOrderFormula {e : TauCeti.LieTypeIndex} (hv : e.Valid)
         have e4 : Even 4 := by decide
         simp only [e2, e4, ↓reduceIte]
         exact Nat.mul_dvd_mul
-          (CFSG.HardMathSupport.Solomon.Coordinator.I1420.add_one_dvd_sq_sub_one Q hQ.pos)
+          (l154_dvd_sq_sub_one Q hQ.pos)
           (by simpa using sixteen_dvd_pow_four_mul_sub_one hQ (le_refl 1))
       exact (Nat.mul_dvd_mul_right hg 16).trans (Dvd.dvd.mul_left hprod _)
   | B n q =>
@@ -489,7 +476,7 @@ theorem orderA_one_ne_orderRee {q : TauCeti.PrimePower} (hq : q.p = 3) (m : ℕ)
   have hk := eq_of_prime_pow_mul_eq Nat.prime_three (by rwa [← hQk]) hM3 h
   have hmod : q.card % 16 = 3 ∨ q.card % 16 = 11 := by
     rw [hQk, hk, show 3 * (2 * m + 1) = 2 * (3 * m + 1) + 1 by ring]
-    exact three_pow_odd_mod_sixteen _
+    exact pow_three_mod_sixteen _
   have hsq : (q.card ^ 2 - 1) % 16 = 8 := by
     have hQ1 : 1 ≤ q.card ^ 2 := Nat.one_le_pow _ _ hQ.pos
     have : q.card ^ 2 % 16 = 9 := by
@@ -545,7 +532,7 @@ theorem isEmpty_mulEquiv_alternating_of_card_ree {T : Type} [Group T] [Finite T]
   refine ⟨fun φ => ?_⟩
   have hc : Nat.card T = n.factorial / 2 :=
     (Nat.card_congr φ.toEquiv).trans
-      (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+      (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
   rw [hT] at hc
   have h16 := orderRee_mod_sixteen m
   have hbig := orderRee_ge hm

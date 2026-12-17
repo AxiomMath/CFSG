@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModFA5Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -114,7 +115,7 @@ theorem imgS_eq_klein (hα : Function.Surjective α) (hker : ∀ x : ↥L, α x 
       have := pow_card_eq_one' (G := ↥(imgS L S α)) (x := ⟨toPerm α x, hg⟩)
       rw [hcard] at this
       exact congrArg Subtype.val this
-    have h2 := no_order_four _ (sign_toPerm x) hg4
+    have h2 := dec_sq _ (sign_toPerm x) hg4
     simp only [klein, Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨h2, sign_toPerm x, hp _ hg⟩
   constructor

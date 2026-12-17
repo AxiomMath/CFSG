@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Transitive
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Quasithin.Recognition.M22UniqueSystem
 public import Certificates.Data.CFSGNative.Mathieu.M22
+import Certificates.Kernel.LocalComp.WittA7041
 
 @[expose] public section
 
@@ -61,7 +62,7 @@ theorem mem_m22TwoStab_iff {g : M22} : g ∈ m22TwoStab ↔
 
 theorem card_B :
     Nat.card ↥(m22TwoStab ⊓ m22PtHexStab) = 192 := by
-  rw [← count_two_point_hexad, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_two_point_hexad, ← card_m22_subtype]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
   rw [Subgroup.mem_inf, mem_m22TwoStab_iff, M22Witt.mem_m22PtHexStab_iff]
   constructor

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -24,7 +25,7 @@ open CFSG.CGT.PushingUpLit.SolKNA.R4 CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmall
 theorem twinLeafR_of_local' {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group F], Prop}
     (h : LocalNoQ16Q16' P) : TwinLeafR r n P := by
   intro Y _ _ R S t hP _ hPF
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have := hP.core.simple
   obtain ⟨K', x, y, x', y', -, ⟨g, hg⟩, -, hsub', hx, hy, hx', hy', hq⟩ :=
     exists_q16Q16_of_perp hr hP
@@ -41,7 +42,7 @@ theorem twinLeafR_of_local' {r n : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Grou
     · exact absurd h' hx4
     · exact h'
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order _ K' hsub hsub'
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hP.core.nonab) t hP.core.datum.order _ K' hsub hsub'
     (isTwoPrimeTwo_core hP) h22' x hx y hy x' hx' y' hy' hxt hq
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf

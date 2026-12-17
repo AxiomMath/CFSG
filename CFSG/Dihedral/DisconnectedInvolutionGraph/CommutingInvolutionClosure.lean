@@ -2,6 +2,7 @@ module
 
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.InvolutionGraph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

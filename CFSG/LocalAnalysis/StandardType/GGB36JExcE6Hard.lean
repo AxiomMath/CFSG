@@ -44,24 +44,13 @@ private theorem ltqE6h_card_le_of_isCyclic_exp {G : Type*} [Group G] {p : ℕ} {
   rw [← orderOf_eq_card_of_forall_mem_zpowers he']
   exact Nat.le_of_dvd hp (orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using he _ e.2)))
 
-private theorem ltqE6h_conj_injective {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro g hg
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h := congrArg (fun α : MulAut S => α x) ((MonoidHom.mem_ker).mp hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc x * g = g * x * g⁻¹ * g := by rw [h]
-    _ = g * x := by group
-
 private theorem ltqE6h_mulAut_card_le_of_normalForm {C Q : Type} [Group C] [Group Q] [Finite C]
     (hZ : Subgroup.center C = ⊥) (Θ : MulAut C →* Q) (_hsurj : Function.Surjective Θ)
     (hker : Θ.ker = (MulAut.conj : C →* MulAut C).range) (hcyc : IsCyclic Q)
     (hAut : ∀ F : Subgroup C, IsElemAbelian 3 F → Nat.card F ≤ 9)
     (E : Subgroup (MulAut C)) (hE : IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ 3 := by
   classical
-  have hinj : Function.Injective (MulAut.conj : C →* MulAut C) := ltqE6h_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C →* MulAut C) := conj_injective_of_center_bot hZ
   have hS : IsElemAbelian 3 (E ⊓ Θ.ker) := CFSG.Open.IsElemAbelian.mono hE inf_le_left
   have hle : E ⊓ Θ.ker ≤ (MulAut.conj : C →* MulAut C).range := by
     rw [← hker]; exact inf_le_right
@@ -261,7 +250,7 @@ private theorem ltqE6h_aut_projectiveSL3_card_le {K : Type} [Field K] [Finite K]
     _ ≤ 3 ^ 2 * 3 := Nat.mul_le_mul hcardSE hrangecard
     _ = 3 ^ 3 := by norm_num
 
-private theorem ltqE6h_aut_A2 {J : Type} [Group J] [Finite J] (hperf : commutator J = ⊤)
+public theorem ltqE6h_aut_A2 {J : Type} [Group J] [Finite J] (hperf : commutator J = ⊤)
     {m : ℕ} (h3 : 3 ∣ 2 ^ m - 1)
     (hlab : GGHasLabel ⟨.A, 2, m⟩ (J ⧸ Subgroup.center J)) :
     ∀ E : Subgroup (MulAut J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 3 := by
@@ -370,11 +359,6 @@ private theorem ltqE6h_false_of_E6_hard
   · have h5 := ggE6TorusLiftFiveRank hperfX htagX h3 hhX
     rw [ite_eq_right hZ] at hmrank
     omega
-
-private theorem ltqE6h_iso_twE6 {l : LargeEvenLabel}
-    (h : GGLabelIso ⟨.twE6, 0, 1⟩ l) : l = ⟨.twE6, 0, 1⟩ := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
 private local instance (priority := high) ltqE6hDecEqLabel : DecidableEq LargeEvenLabel :=
   fun a b =>

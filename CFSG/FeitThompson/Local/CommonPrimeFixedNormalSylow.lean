@@ -12,6 +12,9 @@ import CFSG.FeitThompson.Local.SolvableKernelFixedFreePrimeNilpotent
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
 public import CFSG.FeitThompson.Foundations.HallImageQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -154,7 +157,7 @@ theorem isNilpotent_quotient_pCore : Group.IsNilpotent (↥S ⧸ pCore q ↥S) :
   set R : Subgroup (X ⧸ Q) := T.map (mk' Q) with hR
   have hCH : H ⊓ centralizer (R : Set (X ⧸ Q)) = ⊥ := by
     rw [hH, hR, inf_centralizer_map_mk'_eq_map hcopT le_normalizer_of_normal,
-      centralizer_coe_zpowers, h.inf_centralizer_S t ht ht1, Subgroup.map_eq_bot_iff,
+      centralizer_zpowers_om, h.inf_centralizer_S t ht ht1, Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk']
     exact h.Z_le_pCoreIn
   have hTQ : Q ⊓ T = ⊥ :=

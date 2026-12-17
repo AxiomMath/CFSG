@@ -2,18 +2,13 @@ module
 
 public import CFSG.Open.StatedAPI
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.CGT.Foote81L6.Bridge
 
 open CFSG.Open
-
-private theorem factorization_two_pow_mul_odd {k w : ℕ} (hw : Odd w) :
-    (2 ^ k * w).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k two_ne_zero) hw.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hw.not_two_dvd_nat, add_zero]
 
 section Arith
 

@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS7a
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS7b
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -366,7 +367,7 @@ theorem A_normalizes_orbit'
       Subgroup.map_subgroupOf_eq_of_le hCbT] using h
   have hbbarNorm : bbar ∈
       Subgroup.normalizer (C : Set (↥(centralizerAt a) ⧸ thetaAt a)) :=
-    CFSG.LocalAnalysis.GorensteinLyons.map_conj_eq_self_iff.mp hCeqH.symm
+    map_conjHom_eq_iff_mem_normalizer.mp hCeqH.symm
   have hKsub : K.subgroupOf (centralizerAt a) ∈ thetaComponents 3 (centralizerAt a) :=
     ((CFSG.RankThree.PartOne.mem_thetaComponentsAt_iff (p := 3) (a := a) (L := K)).mp hKθ).2
   have hbNormH : (⟨b, hbH⟩ : ↥(centralizerAt a)) ∈
@@ -374,7 +375,7 @@ theorem A_normalizes_orbit'
         Set ↥(centralizerAt a)) :=
     (CFSG.RankThree.mem_normalizer_iff_mk_mem_normalizer Nat.prime_three hKsub
       ⟨b, hbH⟩).mpr hbbarNorm
-  exact (CFSG.Quasithin.H13.Ch3Sec3.mem_normalizer_subgroupOf_iff
+  exact (kg7One_mem_normalizer_iff
     ((CFSG.RankThree.PartOne.mem_thetaComponentsAt_iff (p := 3) (a := a) (L := K)).mp hKθ).1
     ⟨b, hbH⟩).mp hbNormH
 

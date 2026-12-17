@@ -158,7 +158,7 @@ theorem pCore_two_eq : CFSG.pCore 2 G23 = quatQ := by
     · rfl
   have hfac : (Nat.card G23).factorization 2 = 4 := by
     rw [card_G23, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let S : Sylow 2 G23 := Sylow.ofCard O (by rw [hk, hk4, hfac])
   have hmem : ∀ g : G23, g ^ 16 = 1 → g ∈ O := by

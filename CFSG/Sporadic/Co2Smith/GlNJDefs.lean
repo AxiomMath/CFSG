@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co2Smith.GlWInputs
 public import CFSG.Sporadic.Co2Smith.GlData
 public import CFSG.Sporadic.Co2Smith.GlDefs
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 

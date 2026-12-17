@@ -44,3 +44,24 @@ structure LUSyl (G : Type) [Group G] (z : G) (S : Sylow 2 G) (K₁ K₂ : Subgro
   cen_ab : LUCenAb (S : Subgroup G) K₁
 
 end CFSG.GH74.GLS.LU.Local
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.LU.Local
+variable {Gs : Type} [Group Gs] {q : ℕ} {z' : Gs} {E₁ : Subgroup Gs} {E₂ : Subgroup Gs}
+
+public theorem mem_zpowers_of_central_left (hc : LUComps Gs q z' E₁ E₂) {x : Gs} (hx : x ∈ E₁)
+    (hcen : ∀ y ∈ E₁, x * y = y * x) : x ∈ zpowers z' := by
+  have hmem : (⟨x, hx⟩ : ↥E₁) ∈ center ↥E₁ := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    exact Subtype.ext (hcen g g.2).symm
+  have h : x ∈ (center ↥E₁).map E₁.subtype := ⟨_, hmem, rfl⟩
+  rwa [hc.cen₁] at h
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.ModelCfg

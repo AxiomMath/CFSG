@@ -80,7 +80,7 @@ theorem l154_omega_passage {Q : TauCeti.CFSGIndex → Prop} {p : ℕ} (hp : p.Pr
   have eS : PQuot p S ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hSp).trans QuotientGroup.quotientBot
   have hqS : CFSG.Open.IsQuasisimple ↥S := hqPS.of_mulEquiv eS.symm
-  have hcS : IsChevSimple 2 (PSimple p S) := isChevSimple_congr (psimpleIso eK) hc
+  have hcS : IsChevSimple 2 (PSimple p S) := I141F.isChevSimple_congr' (psimpleIso eK) hc
   have hQS : catalogIs (PSimple p S) Q := catalog_forth hp hKH hN hQ
   have hxp' : (⟨x, hxH⟩ : ↥H) ^ p = 1 := Subtype.ext hxp
   have hyp' : (⟨y, hyH⟩ : ↥H) ^ p = 1 := Subtype.ext hyp

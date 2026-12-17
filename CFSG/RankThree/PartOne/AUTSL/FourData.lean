@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.AUTSL.FourPlane
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 set_option linter.unusedSectionVars false
 
@@ -14,16 +16,6 @@ open Matrix Equiv CFSG.RankThree.PartOne.KF1514B
 section Basics
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c] {p : ℕ}
-
-include c in
-theorem b_ne_zero : b ≠ 0 := by
-  intro hb
-  have hK : ringChar K = 2 := ringChar.eq K 2
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two hK c
-  apply AnisoPair.hirr (b := b) (c := c) s
-  rw [hb, hs]
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  linear_combination s * s * h2
 
 @[expose] def planeVec (x : Fin 3) (a : Fin 2 → K) : PV K := (Pi.single x a, 0)
 
@@ -531,9 +523,6 @@ section WAnalysis
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c] {p : ℕ}
 
-theorem fin3_cover : ∀ i j k : Fin 3, i ≠ j → i ≠ k → j ≠ k → ∀ y, y = i ∨ y = j ∨ y = k := by
-  decide
-
 @[expose] def blk (x y : Fin 3) (g : PV K ≃ₗ[K] PV K) : (Fin 2 → K) →ₗ[K] (Fin 2 → K) :=
   (projP x).comp (g.toLinearMap.comp (injP y))
 
@@ -554,7 +543,7 @@ theorem decomp_of_mem {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j �
     {v : PV K} (h1 : v.1 k = 0) (h2 : v.2 = 0) :
     v = planeVec i (v.1 i) + planeVec j (v.1 j) := by
   refine Prod.ext (funext fun y => ?_) ?_
-  · rcases fin3_cover i j k hij hik hjk y with rfl | rfl | rfl
+  · rcases fin3_cases3 i j k hij hik hjk y with rfl | rfl | rfl
     · simp [planeVec, Pi.single_eq_of_ne hij]
     · simp [planeVec, Pi.single_eq_of_ne hij.symm]
     · simp [planeVec, Pi.single_eq_of_ne hik.symm, Pi.single_eq_of_ne hjk.symm, h1]
@@ -832,7 +821,7 @@ theorem card_le_of_rel3 (hp : p.Prime) (hpq : p ∣ Nat.card K + 1) {D : Subgrou
           · exact Subtype.ext h
         rw [e1, e2, h1]
     refine Subtype.ext (funext fun y => ?_)
-    rcases fin3_cover i j k hij hik hjk y with rfl | rfl | rfl
+    rcases fin3_cases3 i j k hij hik hjk y with rfl | rfl | rfl
     · exact h1
     · exact key y hj h2
     · exact key y hk h3
@@ -848,8 +837,6 @@ section Core2
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c] {p : ℕ}
 
-theorem fin3_third : ∀ i j : Fin 3, i ≠ j → ∃ k, k ≠ i ∧ k ≠ j := by decide
-
 theorem exists_zero_of_data (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K + 1)
     {D : Subgroup (Pt b c p)} (hcard : Nat.card D = p ^ 2) (J S : Subgroup (PV K ≃ₗ[K] PV K))
     (hJO : J ≤ Oq b c) (hJc : ∀ j ∈ J, ∀ d ∈ D, j * dh b c p d = dh b c p d * j)
@@ -863,7 +850,7 @@ theorem exists_zero_of_data (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card
   have hSO : S ≤ Oq b c := hSJ.trans hJO
   by_cases hL : ∃ i j, i ≠ j ∧ RelOn D i j
   · obtain ⟨i, j, hij, hrel⟩ := hL
-    obtain ⟨k, hki, hkj⟩ := fin3_third i j hij
+    obtain ⟨k, hki, hkj⟩ := exists_third i j hij
     have hik : i ≠ k := hki.symm
     have hjk : j ≠ k := hkj.symm
     have hik' : ∃ d ∈ D, sT (tg d i) ≠ sT (tg d k) := by
@@ -878,7 +865,7 @@ theorem exists_zero_of_data (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card
       exact ⟨d, hd, by rwa [← hrel d hd]⟩
     have hJk : J ≤ fixPlane k := by
       refine triv_plane (hnz k) (fun y hy => ?_) J hJc hJ
-      rcases fin3_cover i j k hij hik hjk y with rfl | rfl | rfl
+      rcases fin3_cases3 i j k hij hik hjk y with rfl | rfl | rfl
       · obtain ⟨d, hd, hne⟩ := hik'
         exact ⟨d, hd, hne.symm⟩
       · obtain ⟨d, hd, hne⟩ := hjk'
@@ -886,7 +873,7 @@ theorem exists_zero_of_data (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card
       · exact absurd rfl hy
     have hfix := long_case_fix hp hpq hij hik hjk hrel hnz hik' hjk' S hSO hSc hS2 hSn
     refine false_of_fix_planes hnz S hS1 hSE hSc (fun s hs x a => ?_)
-    rcases fin3_cover i j k hij hik hjk x with rfl | rfl | rfl
+    rcases fin3_cases3 i j k hij hik hjk x with rfl | rfl | rfl
     · exact (hfix s hs a).1
     · exact (hfix s hs a).2
     · exact mem_fixPlane.1 (hJk (hSJ hs)) a

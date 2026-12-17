@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FamilyArith
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.EvenSporadicStandard.Induction
 
 open CFSG.Blueprint CFSG.Open Polynomial
 
-theorem matrix_pow_three_eq_zero {K : Type*} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
-    (h : IsNilpotent N) : N ^ 3 = 0 := by
-  have hφ : IsNilpotent (Matrix.toLinAlgEquiv' N) := h.map (Matrix.toLinAlgEquiv' : _ ≃ₐ[K] _)
-  have hc := hφ.charpoly_eq_X_pow_finrank
-  have h0 := LinearMap.aeval_self_charpoly (Matrix.toLinAlgEquiv' N)
-  rw [hc, map_pow, Polynomial.aeval_X, Module.finrank_fin_fun] at h0
-  exact (Matrix.toLinAlgEquiv' (R := K) (n := Fin 3)).injective (by rw [map_pow, h0, map_zero])
-
 theorem matrix_pow_four_eq_one_of_pow_eight {K : Type*} [Field K] [CharP K 2]
     {A : Matrix (Fin 3) (Fin 3) K} (h : A ^ 8 = 1) : A ^ 4 = 1 := by
   have hp : ((X : K[X]) - 1) ^ 8 = X ^ 8 - 1 := by
@@ -29,7 +22,7 @@ theorem matrix_pow_four_eq_one_of_pow_eight {K : Type*} [Field K] [CharP K 2]
     have := congrArg (Polynomial.aeval A) hp
     simp only [map_pow, map_sub, aeval_X, map_one, h, sub_self] at this
     exact this
-  have h3 : (A - 1) ^ 3 = 0 := matrix_pow_three_eq_zero ⟨8, hN⟩
+  have h3 : (A - 1) ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent ⟨8, hN⟩
   have hp4 : ((X : K[X]) - 1) ^ 4 = X ^ 4 - 1 := by
     simpa using sub_pow_char_pow (X : K[X]) (1 : K[X]) (p := 2) (n := 2)
   have h4 : (A - 1) ^ 4 = 0 := by rw [pow_succ, h3, zero_mul]
@@ -76,7 +69,7 @@ theorem projSL_three_no_order_eight {K : Type} [Field K] [CharP K 2]
 theorem lieModel_psl_three_no_order_eight {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (h : LieModel X .PSL 3 2 n) (g : X) : orderOf g ≠ 8 := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel h (by decide)
+    LieModel.statedClassicalModel h (by decide)
   have : CharP K 2 :=
     CFSG.LieType.Steinberg.CentralExt.GriessNative.charP_two_of_card hn hK rfl
   let e' : X ≃* CFSG.Assembly.RankThreeEven.projSL 3 K :=
@@ -135,7 +128,7 @@ theorem padicValNat_ordA {n : ℕ} (hn : 1 ≤ n) : padicValNat 2 (ordA 2 (2 ^ n
     have : (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) ≠ 0 := by positivity
     exact this hTd.symm
   have hd0 : d ≠ 0 := Nat.gcd_ne_zero_left (by norm_num)
-  rw [ordA_two]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   change padicValNat 2 (T / d) = 3 * n
   rw [Nat.padicValNat_def, Nat.multiplicity_div_of_dvd hdT,
     multiplicity_eq_zero_of_not_dvd hdodd, Nat.sub_zero, ← Nat.padicValNat_def, hv]
@@ -162,15 +155,15 @@ theorem ordA_ne_on {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 460815505920 :=
       Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hn3 : n = 3 := by omega
   subst hn3
-  rw [ordA_two] at h
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula] at h
   norm_num at h
 
 theorem lieModel_psl_three_four_equiv {A B : Type} [Group A] [Group B]
     (hA : LieModel A .PSL 3 2 2) (hB : LieModel B .PSL 3 2 2) : Nonempty (A ≃* B) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hA (by decide)
+    LieModel.statedClassicalModel hA (by decide)
   obtain ⟨-, K', _, _, hK', ⟨e'⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hB (by decide)
+    LieModel.statedClassicalModel hB (by decide)
   obtain ⟨f⟩ := CFSG.LieType.Multipliers.L34.nonempty_mulEquiv_PSL3 hK e
   obtain ⟨f'⟩ := CFSG.LieType.Multipliers.L34.nonempty_mulEquiv_PSL3 hK' e'
   exact ⟨f.symm.trans f'⟩

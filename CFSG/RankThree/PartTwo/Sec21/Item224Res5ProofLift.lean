@@ -18,19 +18,6 @@ theorem exists_fixed_of_invariant {P Y : Type*} [Group P] [Finite Y] {p : ℕ} [
   obtain ⟨⟨y, hy⟩, hfix⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card Ω' hcard
   exact ⟨y, hy, fun g => congrArg Subtype.val (hfix g)⟩
 
-theorem exists_odd_lift {L : Type*} [Group L] [Finite L] (Θ : Subgroup L) [Θ.Normal]
-    (x : L ⧸ Θ) (hx : Odd (orderOf x)) : ∃ y : L, (y : L ⧸ Θ) = x ∧ Odd (orderOf y) := by
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  have hcop : (2 ^ a).Coprime (orderOf (QuotientGroup.mk y : L ⧸ Θ)) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hx)
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(y ^ 2 ^ a) ^ k, ?_, ?_⟩
-  · rw [QuotientGroup.mk_pow, QuotientGroup.mk_pow]
-    exact hk
-  · have h1 : (y ^ 2 ^ a) ^ b = 1 := by rw [← pow_mul, ← hab, pow_orderOf_eq_one]
-    exact Odd.of_dvd_nat hb ((orderOf_pow_dvd k).trans (orderOf_dvd_of_pow_eq_one h1))
-
 @[expose] def torsionIn {L : Type*} [Group L] (Θ : Subgroup L) (hΘ : Θ ≤ Subgroup.center L)
     (m : ℕ) : Subgroup L where
   carrier := {θ | θ ∈ Θ ∧ θ ^ m = 1}
@@ -130,23 +117,5 @@ theorem exists_fixed_lift_of_three {L T : Type*} [Group L] [Finite L] [Group T]
     rw [hl, hc.mul_pow, hθ₀', mul_inv_cancel]
   refine ⟨l, hlx, hl3, fun t => huniq l (ψ t l) hlx (hfix t l hlx) hl3 ?_⟩
   rw [← map_pow, hl3, map_one]
-
-theorem aschbacherSolvableCore_le_center {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : aschbacherSolvableCore 3 Q ≤ Subgroup.center Q := by
-  obtain ⟨hθs, -, -, -, -⟩ :=
-    solvable_prime_complement_core_characterization (H := Q) Nat.prime_three
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ
-      (aschbacherSolvableCore 3 Q) with h | h
-  · exact h
-  · exfalso
-    have hsol' : Group.IsSolvable Q := by
-      have hsol : Group.IsSolvable ↥(aschbacherSolvableCore 3 Q) := hθs
-      rw [h] at hsol
-      exact Group.isSolvable_of_surjective
-        (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup Q) ≃* Q).toMonoidHom) (MulEquiv.surjective _)
-    obtain ⟨hperf, -, a, b, hab⟩ := hQ
-    have : Nontrivial (Q ⧸ Subgroup.center Q) := ⟨⟨a * b, b * a, hab⟩⟩
-    have : Nontrivial Q := (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-    exact (Group.IsPerfect.not_isSolvable Q) hsol'
 
 end CFSG.RankThree.PartTwo.Sec21.Item224Res5Proof

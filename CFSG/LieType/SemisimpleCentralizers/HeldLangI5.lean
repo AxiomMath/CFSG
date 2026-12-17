@@ -47,7 +47,7 @@ theorem transport_kd264 {L L' : Type} [Group L] [Group L'] (e : L ≃* L') {m : 
     rw [onCenterQuotient_congr, mem_innAutDerived_congr]
     exact hout
   obtain ⟨E', hE'fix, hE'ab, hE'card⟩ := h (MulAut.congr e β) h3 hout'
-  refine ⟨E'.map e.symm.toMonoidHom, ?_, isElemAbelian_map_of_injective e.symm.toMonoidHom hE'ab, ?_⟩
+  refine ⟨E'.map e.symm.toMonoidHom, ?_, SignalizerFunctorTheorem.Quadratic.lift_elem_map e.symm.toMonoidHom hE'ab, ?_⟩
   · rintro _ ⟨x', hx', rfl⟩
     have h1 : MulAut.congr e β x' = x' := hE'fix hx'
     show β (e.symm x') = e.symm x'

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.SecModel
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Factor
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Tools
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -323,7 +325,7 @@ theorem l32_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L 
   rcases hmod with hV | hD
   · have h3 : finrank (ZMod 2) Q = 3 := by
       have h1 := card_eq_of_modIso hV
-      rw [natCard_Vec3, CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank] at h1
+      rw [natCard_Vec3, QuasithinUnique.ONan.natCard_space] at h1
       have h2 : 2 ^ finrank (ZMod 2) Q = 2 ^ 3 := by rw [← h1]; norm_num
       exact Nat.pow_right_injective le_rfl h2
     obtain ⟨e, he⟩ := hV
@@ -338,7 +340,7 @@ theorem l32_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L 
     have hfV : Nat.card (fixVec3 (innImg L B eL)) =
         2 ^ finrank (ZMod 2) ↥(LocalAnalysis.CommutingFactor.fixedSub A) := by
       rw [← hyImg, ← natCard_fixedSub_of_modIso_repV ⟨e, he⟩, natCard_fixedSub_yRep_yImg eY hAY,
-        CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank]
+        QuasithinUnique.ONan.natCard_space]
     refine ⟨by omega, .inl ⟨?_, ?_⟩⟩
     · unfold secChi
       rw [hkx, hky, hix, hiy]
@@ -348,7 +350,7 @@ theorem l32_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L 
       omega
   · have h3 : finrank (ZMod 2) Q = 3 := by
       have h1 := card_eq_of_modIso hD
-      rw [natCard_Vec3, CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank] at h1
+      rw [natCard_Vec3, QuasithinUnique.ONan.natCard_space] at h1
       have h2 : 2 ^ finrank (ZMod 2) Q = 2 ^ 3 := by rw [← h1]; norm_num
       exact Nat.pow_right_injective le_rfl h2
     obtain ⟨e, he⟩ := hD
@@ -363,7 +365,7 @@ theorem l32_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L 
     have hfD : Nat.card (fixDual3 (innImg L B eL)) =
         2 ^ finrank (ZMod 2) ↥(LocalAnalysis.CommutingFactor.fixedSub A) := by
       rw [← hyImg, ← natCard_fixedSub_of_modIso_repDual ⟨e, he⟩, natCard_fixedSub_yRep_yImg eY hAY,
-        CFSG.Quasithin.H13.NQTerm.card_eq_two_pow_finrank]
+        QuasithinUnique.ONan.natCard_space]
     refine ⟨by omega, .inr ⟨?_, ?_⟩⟩
     · unfold secChi
       rw [hkx, hky, hix, hiy]

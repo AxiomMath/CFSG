@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Background.RonanF713Sylow
 public import CFSG.Quasithin.Background.RonanF13Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSup
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -75,8 +77,8 @@ private theorem Z_one_le_edgeSylow (_H : X.Sec4Hyp s r) {d₁ : ℕ} (hd₁ : X.
     hZle2.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi ((d₁ : ℤ) + 1)))
   have hP2 : IsPGroup 2 (X.Z 1 ⊔ X.Q ((d₁ : ℤ) + 1) : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right'
-      ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1))
-      (pCoreOf_isPGroup' (X.Gi ((d₁ : ℤ) + 1))) hnorm
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1))
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d₁ : ℤ) + 1))) hnorm
   have hPS : (X.Z 1 ⊔ X.Q ((d₁ : ℤ) + 1) : Subgroup G) ≤ X.edgeSylow (d₁ : ℤ) :=
     le_of_normal_isSylowTwoOf (X.isSylowTwoOf_edgeSylow (d₁ : ℤ))
       (X.edgeSylow_subgroupOf_normal (d₁ : ℤ)) hPle hP2
@@ -91,7 +93,7 @@ private theorem Z_one_eq_Qg' (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.Ha
   have hr1 : 2 * d₁ = r := (X.s45_step10 H hd₀ hd₁ hna hodd₀).2
   have hrcast : (r : ℤ) = 2 * (d₁ : ℤ) := by omega
   have hZne : X.Z 1 ≠ ⊥ := X.Z_ne_bot_of 1 (X.Q_ne_bot H.char 1)
-  have hZ2 : IsPGroup 2 (X.Z 1) := (pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)
+  have hZ2 : IsPGroup 2 (X.Z 1) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)
   have hKZ : X.K ≤ Subgroup.normalizer (X.Z 1 : Set G) := by
     intro k hk
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -275,7 +277,7 @@ private theorem s45_step11 (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.HasB
     have hZG : X.Z 0 ≤ X.Gi (d₀ : ℤ) := by
       have h := hd₀.1 (d₀ : ℤ) (by simp)
       simpa using h
-    exact le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)) hZG
+    exact le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)) hZG
   have hcomm : ⁅X.Z 0, X.Z (d₀ : ℤ)⁆ = ⊥ := by
     rw [hd0center, eq_bot_iff, Subgroup.commutator_le]
     intro a ha b hb
@@ -704,7 +706,7 @@ private theorem d1_Z0_inf_Q2_le_Z1 (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ 
     Subgroup.le_centralizer_iff.mp hL1C
   have hYleL1 : (X.Z 0 ⊓ X.Q 2 : Subgroup G) ≤ X.L 1 := by
     have hY2 : IsPGroup 2 ↥(X.Z 0 ⊓ X.Q 2) :=
-      (pCoreOf_isPGroup' (X.Gi 2)).to_le inf_le_right
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le inf_le_right
     have hYG1 : (X.Z 0 ⊓ X.Q 2 : Subgroup G) ≤ X.Gi 1 :=
       (inf_le_right : X.Z 0 ⊓ X.Q 2 ≤ X.Q 2).trans
         ((X.Q_le_Gi_adj 2).trans inf_le_left)
@@ -761,7 +763,7 @@ private theorem d1_Aprime_comm_self_le_Z1 (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
       ((Subgroup.commutator_mono inf_le_right inf_le_right).trans
         (h2.trans (inf_le_right.trans hp)))
   have hC2 : IsPGroup 2 ↥⁅X.Q 0 ⊓ X.Q 2, X.Q 0 ⊓ X.Q 2⁆ :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le ((Subgroup.commutator_le_self _).trans inf_le_left)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le ((Subgroup.commutator_le_self _).trans inf_le_left)
   have h := X.le_pCoreOf_arcStab_r H (a := -2) hC2 (by simpa using hC)
   rw [hZ1Qg]
   simpa using h
@@ -1043,7 +1045,7 @@ private theorem K_le_normalizer_Q_zero_inf_centralizer_Ki_one :
     have hL : conjSub g (X.L 1) = X.L 1 := by
       simpa [conjSub] using Subgroup.mem_normalizer_iff_map_conj_eq.mp
         (le_normalizer_oTwoPrime (X.Gi 1) (X.K_le_Gi 1 hg))
-    rw [conjSub_inf, conjSub_eq_of_mem hg, hL]
+    rw [conjSub_inf, F7.conjSub_eq_of_mem hg, hL]
   intro k hk
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change conjSub k (X.Q 0 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)) =
@@ -1060,7 +1062,7 @@ private theorem Q_zero_inf_centralizer_K_eq_bot (H : X.Sec4Hyp s r) :
     (le_inf inf_le_right (inf_le_left.trans (X.Q_le_Gi 0))).trans
       (X.centralizer_K_le_GT (H.two_le_n 0) (H.two_le_n 1) 0)
   have hT : IsPGroup 2 ↥(X.Q 0 ⊓ Subgroup.centralizer (X.K : Set G)) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le
       (inf_le_left : X.Q 0 ⊓ Subgroup.centralizer (X.K : Set G) ≤ X.Q 0)
   have hbot := CFSG.Quasithin.RonanF13.inf_eq_bot_of_odd
     (T := X.Q 0 ⊓ Subgroup.centralizer (X.K : Set G)) (D := X.GT) hT H.odd_GT
@@ -1073,7 +1075,7 @@ private theorem d1_Q0_inf_centralizer_Ki1_le_Z0 (H : X.Sec4Hyp s r) {d₀ d₁ :
     X.Q 0 ⊓ Subgroup.centralizer (X.Ki 1 : Set G) ≤ X.Z 0 := by
   let C : Subgroup G := X.Q 0 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)
   have hCQ0 : C ≤ X.Q 0 := inf_le_left
-  have hC2 : IsPGroup 2 ↥C := (pCoreOf_isPGroup' (X.Gi 0)).to_le hCQ0
+  have hC2 : IsPGroup 2 ↥C := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hCQ0
   have hCfin : Finite ↥C :=
     finite_of_le_stabilizer X.hyp (H := C) (hCQ0.trans (X.Q_le_Gi 0))
   have hKifin : Finite ↥(X.Ki 0) :=
@@ -1118,7 +1120,7 @@ private theorem d1_false_of_d1_eq_three (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
   have hKi1fin : Finite ↥(X.Ki 1) :=
     finite_of_le_stabilizer X.hyp (H := X.Ki 1)
       ((inf_le_left : X.Ki 1 ≤ X.K).trans (X.K_le_Gi 1))
-  have hQ2 : IsPGroup 2 ↥(X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+  have hQ2 : IsPGroup 2 ↥(X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hN : X.Ki 1 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
     ((inf_le_left : X.Ki 1 ≤ X.K).trans (X.K_le_Gi 0)).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
@@ -1533,7 +1535,7 @@ private theorem commutator_Z_one_Z_h_le_Qg (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
   obtain ⟨hr, hd0, hd1ge, hsr, hdh, -⟩ := X.s45_facts H hd₀ hd₁ hna hodd₀
   have hRZh := X.commutator_Z_one_Z_h_le_Z_h H hd₁
   have hR2 : IsPGroup 2 (⁅X.Z 1, X.Z ((d₁ : ℤ) + 1)⁆ : Subgroup G) :=
-    ((pCoreOf_isPGroup' (X.Gi ((d₁ : ℤ) + 1))).to_le (X.Z_le_Q _)).to_le hRZh
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d₁ : ℤ) + 1))).to_le (X.Z_le_Q _)).to_le hRZh
   have hRGi1 : ⁅X.Z 1, X.Z ((d₁ : ℤ) + 1)⁆ ≤ X.Gi 1 :=
     X.commutator_Z_one_Z_h_fixes_vert_one H hd₀ hd₁ hna hodd₀
   have hRGi0 : ⁅X.Z 1, X.Z ((d₁ : ℤ) + 1)⁆ ≤ X.Gi 0 :=
@@ -1597,7 +1599,7 @@ private theorem card_Z_of_odd (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.H
   have h := X.Z_add m 1
   have hjeq : (1 : ℤ) + 2 * (m : ℤ) = j := by omega
   rw [hjeq] at h
-  rw [h, card_conjSub, hcard]
+  rw [h, Loc442Q.card_conjSub_eq, hcard]
 
 private theorem centerOf_L_zero_eq_bot (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
     (hd₀ : X.HasB 0 d₀) (hd₁ : X.HasB 1 d₁)
@@ -1698,7 +1700,7 @@ private theorem s45_R_le_Z_pred (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X
         constructor <;> omega
       exact hmem u hu
     have hZ2 : IsPGroup 2 (X.Z ((d₁ : ℤ) + 1 - 1)) :=
-      (pCoreOf_isPGroup' (X.Gi _)).to_le (X.Z_le_Q _)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi _)).to_le (X.Z_le_Q _)
     change X.Z ((d₁ : ℤ) + 1 - 1) ≤ pCoreOf 2 (X.arcStab 0 (r : ℤ))
     have h := X.le_pCoreOf_arcStab_r (H := H) (U := X.Z ((d₁ : ℤ) + 1 - 1)) (a := 0)
       hZ2 (by simpa using hfix)
@@ -1992,7 +1994,7 @@ private theorem two_pow_factorization_card_sl_local {K : Type*} [Field K] [Finit
       rw [hqnat, Nat.factorization_pow_self Nat.prime_two]
     have h2' : Nat.factorization (Nat.card K ^ 2 - 1) 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hodd
-    rw [Finsupp.coe_add, Pi.add_apply, h1, h2', add_zero]
+    rw [FunLike.coe_add, Pi.add_apply, h1, h2', add_zero]
   rw [hfac, hqnat]
 
 private theorem card_map_sylow_local {K : Type*} [Field K] [Finite K] [CharP K 2]
@@ -2241,7 +2243,7 @@ private theorem Z_le_iSup_conj_inf_centralizer (H : X.Sec4Hyp s r) (i : ℤ)
       exact ⟨⟨p, hp⟩, rfl⟩
     exact Finite.of_surjective _ hsurj
   have hQeq : Q = conjSub l P :=
-    Subgroup.eq_of_le_of_card_ge hleQ (by rw [card_conjSub, hcardQ])
+    Subgroup.eq_of_le_of_card_ge hleQ (by rw [Loc442Q.card_conjSub_eq, hcardQ])
   have hQhconj : conjSub l (X.Q (i)) = X.Q (i) := by
     refine Subgroup.mem_normalizer_iff_map_conj_eq.mp ?_
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi (i)))

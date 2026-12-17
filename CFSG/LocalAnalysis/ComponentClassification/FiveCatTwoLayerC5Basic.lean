@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -37,16 +39,12 @@ theorem LitLayer.map {G H : Type} [Group G] [Group H] (e : G ≃* H) {L : Subgro
     rw [h1]
     exact map_one e
 
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem LitLayer.card_eq {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : LitLayer L) :
     Nat.card L = 60 * Nat.card (center L) ∧ Odd (Nat.card (center L)) := by
   obtain ⟨-, ⟨eA⟩, hz⟩ := h
   refine ⟨?_, ?_⟩
   · rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center L), Nat.card_congr eA.toEquiv,
-      card_alt_five]
+      card_alternatingGroup_fin_five]
   · by_contra hodd
     have heven : 2 ∣ Nat.card (center L) := by
       rcases Nat.even_or_odd (Nat.card (center L)) with he | ho
@@ -64,11 +62,6 @@ theorem LitLayer.card_eq {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : L
     have hx1 : x = 1 := Subtype.ext (Subtype.ext h1)
     rw [hx1, orderOf_one] at hx
     exact absurd hx (by norm_num)
-
-theorem card_SL_two {K : Type} [Field K] [Finite K] :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  rw [LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num)]
-  simp
 
 @[expose] def NoLitLayer (G : Type) [Group G] : Prop := ∀ L : Subgroup G, ¬ LitLayer L
 
@@ -94,20 +87,6 @@ theorem NoLitLayer.not_twoLayers {G : Type} [Group G] (h : NoLitLayer G) : ¬ Tw
   rintro ⟨L₁, -, h₁, -⟩
   exact h L₁ h₁
 
-private theorem eq_one_of_mem_center_of_zStar {P : Type} [Group P] [Finite P]
-    (hZ : Open.fusionZStar P = pPrimeCore 2 P) {w : P} (hw : w ∈ center P) (hww : w * w = 1) :
-    w = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hwZ : w ∈ Open.fusionZStar P := by
-    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro y'
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ y'
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw y]
-  rw [hZ] at hwZ
-  have hcop := LocalAnalysis.ComponentInitial.coprime_orderOf_of_mem_pPrimeCore (p := 2) hwZ
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hww)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop.symm h2)
-
 theorem properFixedComponent_of_isComponent {S : Type} [Group S] [Finite S] {σ : MulAut S}
     (hσ : ∀ y, σ (σ y) = y) (hσ1 : σ ≠ 1) {L : Subgroup (fixedSubgroup σ)} (hL : IsComponent L) :
     ProperFixedComponent σ (L.map (fixedSubgroup σ).subtype) := by
@@ -115,7 +94,7 @@ theorem properFixedComponent_of_isComponent {S : Type} [Group S] [Finite S] {σ 
     comap_map_eq_self_of_injective (subtype_injective _) L
   refine ⟨hσ, map_subtype_le L, ?_, fun htop => hσ1 ?_⟩
   · rw [hLL]
-    exact isPComponent_two_of_isComponent hL
+    exact GH74.E2.isPComponent_two_of_component hL
   · have hF : fixedSubgroup σ = ⊤ := top_le_iff.mp (htop ▸ map_subtype_le L)
     ext x
     have hx : x ∈ fixedSubgroup σ := hF ▸ mem_top x
@@ -138,7 +117,7 @@ theorem litLayer_of_properFixed {S : Type} [Group S] [Finite S] [IsSimpleGroup S
     exact Subtype.ext (congrArg Subtype.val h1).symm
   have hzz' : (z : S) * (z : S) = 1 := congrArg Subtype.val hzz
   have hww : (⟨(z : S), hzP⟩ : ↥P) * ⟨(z : S), hzP⟩ = 1 := Subtype.ext hzz'
-  have h1 := eq_one_of_mem_center_of_zStar hZ hwc hww
+  have h1 := C5Exc.eq_one_of_mem_center_of_zStar hZ hwc hww
   have h2 : (z : S) = 1 := congrArg Subtype.val h1
   exact Subtype.ext h2
 

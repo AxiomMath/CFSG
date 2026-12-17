@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Balance.Bender.Ambient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,18 +33,12 @@ theorem isSylowIn_inf_of_le_centralizer {G : Type} [Group G] [Finite G] {p : ℕ
     (hSN.trans (inf_le_right.trans hX₀))
   exact Subgroup.card_le_of_le (le_inf hSP (hSN.trans inf_le_right))
 
-private theorem relIndex_sup_of_le_normalizer {G : Type*} [Group G] {H N : Subgroup G}
-    (hLE : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hLE
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hLE
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hLE).toEquiv.symm
-
 private theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] [Finite G]
     {H N : Subgroup G} (hLE : H ≤ Subgroup.normalizer (N : Set G)) :
     Nat.card ↥(H ⊔ N) * Nat.card ↥(N ⊓ H) = Nat.card ↥N * Nat.card ↥H := by
   have h1 := Subgroup.relIndex_mul_card N (H ⊔ N)
   have h2 := Subgroup.relIndex_mul_card N H
-  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_of_le_normalizer hLE] at h1
+  rw [inf_eq_left.mpr le_sup_right, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hLE] at h1
   rw [← h1, ← h2]
   ring
 

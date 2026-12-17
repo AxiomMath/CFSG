@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Co1.Module.PairsCheckInputs
 public meta import CFSG.Sporadic.Co1.Module.Forms
 public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Perm.Chain
+import Certificates.Kernel.VecCert.Co1Final
 
 @[expose] public section
 
@@ -41,16 +42,12 @@ theorem q₀_toVecD (c : ℕ) : q₀ (toVecD 24 c) = if q0N c then 1 else 0 := b
   unfold q₀ q0N Qm
   rw [Matrix.dotProduct_mulVec, ← toVecD_vecMulN, dot_toVecD]
 
-theorem orbitOK_v₂ :
-    vOrbitOK 24 98280 dat.colsA dat.colsB (orbitOf 2 98280) = true :=
-  co1BaseFacts.orbit
-
 theorem inPts_iff
     (w : ℕ) (hw : w < 2 ^ 24) :
     inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w = true ↔
       toVecD 24 w ∈ MulAction.orbit Jmat v₂ := by
   rw [orbit_v₂_eq]
-  obtain ⟨-, hfacts⟩ := vOrbitOK_facts orbitOK_v₂
+  obtain ⟨-, hfacts⟩ := vOrbitOK_facts CertificateChecks.KernelVec.Co1.orbit_v₂
   constructor
   · intro h
     simp only [inPts, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
@@ -327,7 +324,7 @@ theorem mclCheckT_spec
     rw [orbit_Co1_eq, orbit_v₂_eq] at ht1
     obtain ⟨p, hp, rfl⟩ := ht1
     have hp' : p < 98280 := hp
-    have hpt : (orbitOf 2 98280).pts[p]! < 2 ^ 24 := ((vOrbitOK_facts orbitOK_v₂).2 p hp').1
+    have hpt : (orbitOf 2 98280).pts[p]! < 2 ^ 24 := ((vOrbitOK_facts CertificateChecks.KernelVec.Co1.orbit_v₂).2 p hp').1
     have e1 : toVecD 24 x0 + orbitVec 2 98280 p =
         toVecD 24 (x0 ^^^ (orbitOf 2 98280).pts[p]!) := by rw [toVecD_xor]; rfl
     have e2 : orbitVec 2 98280 p + toVecD 24 (x0 ^^^ u) =

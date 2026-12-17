@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -38,12 +42,6 @@ structure IsDoubleCover (t : G) (L : Subgroup G) (π : L →* Q) : Prop where
   t_mem : t ∈ L
   le_centralizer : L ≤ centralizer {t}
   orderOf_t : orderOf t = 2
-
-theorem card_map_eq_of_ker_eq {X Y Z : Type*} [Group X] [Group Y] [Group Z] {f : X →* Y}
-    {g : X →* Z} (hfg : f.ker = g.ker) (M : Subgroup X) :
-    Nat.card (M.map f) = Nat.card (M.map g) := by
-  rw [← MonoidHom.domRestrict_range, ← MonoidHom.domRestrict_range, ← Subgroup.index_ker,
-    ← Subgroup.index_ker, MonoidHom.ker_domRestrict, MonoidHom.ker_domRestrict, hfg]
 
 theorem liftSub_map_eq {π : L →* Q} {M : Subgroup L} (hM : π.ker ≤ M) :
     liftSub π (M.map π) = M.map L.subtype := by
@@ -121,16 +119,6 @@ theorem exists_mem_eq (H : IsDoubleCover t L π) (q : Q) : ∃ l : G, ∃ hl : l
   obtain ⟨⟨l, hl⟩, h⟩ := H.surj q
   exact ⟨l, hl, h⟩
 
-theorem pi_conj (π : L →* Q) {l y : G} (hl : l ∈ L) (hy : y ∈ L) :
-    π ⟨l * y * l⁻¹, L.mul_mem (L.mul_mem hl hy) (L.inv_mem hl)⟩ =
-      π ⟨l, hl⟩ * π ⟨y, hy⟩ * (π ⟨l, hl⟩)⁻¹ := by
-  rw [← map_inv, ← map_mul, ← map_mul]
-  rfl
-
-theorem mem_of_conj_mem {l y : G} (hl : l ∈ L) (hy : l * y * l⁻¹ ∈ L) : y ∈ L := by
-  have := L.mul_mem (L.mul_mem (L.inv_mem hl) hy) hl
-  simpa [mul_assoc] using this
-
 theorem conjSubgroup_liftSub (π : L →* Q) (X : Subgroup Q) {l : G} (hl : l ∈ L) :
     conjSubgroup (liftSub π X) l =
       liftSub π (X.map (MulAut.conj (π ⟨l, hl⟩)⁻¹).toMonoidHom) := by
@@ -140,11 +128,11 @@ theorem conjSubgroup_liftSub (π : L →* Q) (X : Subgroup Q) {l : G} (hl : l �
   · rintro ⟨hx, hX⟩
     have hxL : x ∈ L := mem_of_conj_mem hl hx
     refine ⟨hxL, ⟨_, hX, ?_⟩⟩
-    rw [pi_conj π hl hxL, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    rw [sz32_psi_conj π hl hxL, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   · rintro ⟨hxL, ⟨y, hy, hyx⟩⟩
     refine ⟨L.mul_mem (L.mul_mem hl hxL) (L.inv_mem hl), ?_⟩
-    rw [pi_conj π hl hxL, ← hyx, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    rw [sz32_psi_conj π hl hxL, ← hyx, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have e : π ⟨l, hl⟩ * ((π ⟨l, hl⟩)⁻¹ * y * (π ⟨l, hl⟩)⁻¹⁻¹) * (π ⟨l, hl⟩)⁻¹ = y := by group
     rw [e]
     exact hy
@@ -157,7 +145,7 @@ theorem mem_normalizer_liftSub_iff (H : IsDoubleCover t L π) (X : Subgroup Q) {
     obtain ⟨y, hy, rfl⟩ := H.exists_mem_eq q
     have h1 := hN y
     simp only [mem_liftSub] at h1
-    rw [← pi_conj π hl hy]
+    rw [← sz32_psi_conj π hl hy]
     constructor
     · intro hq
       obtain ⟨_, h2⟩ := h1.1 ⟨hy, hq⟩
@@ -169,19 +157,10 @@ theorem mem_normalizer_liftSub_iff (H : IsDoubleCover t L π) (X : Subgroup Q) {
     simp only [mem_liftSub]
     constructor
     · rintro ⟨hg, hgX⟩
-      exact ⟨_, by rw [pi_conj π hl hg]; exact (hq _).1 hgX⟩
+      exact ⟨_, by rw [sz32_psi_conj π hl hg]; exact (hq _).1 hgX⟩
     · rintro ⟨hg', hgX⟩
       have hg := mem_of_conj_mem hl hg'
-      exact ⟨hg, (hq _).2 (by rw [← pi_conj π hl hg]; exact hgX)⟩
-
-theorem map_conj_inv_eq {X Y : Subgroup Q} {g : Q} (h : X.map (MulAut.conj g).toMonoidHom = Y) :
-    Y.map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [← h, Subgroup.map_map]
-  convert Subgroup.map_id X
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
+      exact ⟨hg, (hq _).2 (by rw [← sz32_psi_conj π hl hg]; exact hgX)⟩
 
 section Todd
 
@@ -205,7 +184,7 @@ theorem toddLift_conj_class [Finite L] {B : Subgroup G} (hBL : B ≤ L)
   obtain ⟨g, hg⟩ := hconj (by omega)
   obtain ⟨l, hl, rfl⟩ := H.exists_mem_eq g
   refine ⟨l, hl, ?_⟩
-  rw [conjSubgroup_liftSub π _ hl, map_conj_inv_eq hg]
+  rw [conjSubgroup_liftSub π _ hl, map_conj_inv hg]
   have : Finite (liftSub π (imgSub π B)) := Finite.of_injective _
     (Subgroup.inclusion_injective (liftSub_le π _))
   refine eq_of_le_of_card_ge (le_liftSub_imgSub π hBL) ?_
@@ -228,7 +207,7 @@ theorem toddLift_fuse {s : G} (hs : s ∈ L) (hs2 : orderOf s = 2) :
     · rw [inv_inv]
       exact L.mul_mem (L.mul_mem hl hs) (L.inv_mem hl)
     · simp only [inv_inv]
-      rw [pi_conj π hl hs]
+      rw [sz32_psi_conj π hl hs]
       exact hg
 
 theorem normalizer_subgroupOf_eq (X : Subgroup Q) :
@@ -260,7 +239,7 @@ theorem eq_of_forall_commute {e : G} (he : e ∈ liftSub π D.A)
   refine (H.ker ⟨e, heL⟩).1 (D.eq_one_of_forall_conj heA fun k hk => ?_)
   obtain ⟨l, hl, rfl⟩ := H.exists_mem_eq k
   have h1 := hc l (H.mem_normalizer_of_pi D hl (D.K_le_normalizer hk))
-  rw [← pi_conj π hl heL]
+  rw [← sz32_psi_conj π hl heL]
   congr 1
   refine Subtype.ext ?_
   change l * e * l⁻¹ = e
@@ -359,7 +338,7 @@ theorem toddLift_sq [Finite L] [Group.IsPerfect L] (hker : π.ker = center L)
     rw [← liftSub_map_eq (hker ▸ hZM), conjSubgroup_liftSub π _ (L.inv_mem hl), hπ, inv_inv,
       hg]
   rw [hE]
-  refine SolomonWong.conjSubgroup_sq ?_ l⁻¹
+  refine OmegaEight.sq_eq_one_of_mem_conjSubgroup ?_ l⁻¹
   rintro _ ⟨m, hm, rfl⟩
   simpa using congrArg Subtype.val (hMsq m hm)
 
@@ -377,7 +356,7 @@ theorem sq_eq_one_of_sq_mem_center (hE : ∀ e ∈ liftSub π D.A, e ^ 2 = 1)
     obtain ⟨l, hl, rfl⟩ := H.exists_mem_eq g
     have hmem : l * a * l⁻¹ ∈ liftSub π D.A :=
       mem_liftSub.2 ⟨L.mul_mem (L.mul_mem hl a.2) (L.inv_mem hl), by
-        rw [pi_conj π hl a.2]; exact hg⟩
+        rw [sz32_psi_conj π hl a.2]; exact hg⟩
     have h2 := hE _ hmem
     rw [conj_pow, mul_inv_eq_one, mul_eq_left] at h2
     exact Subtype.ext (by rw [SubgroupClass.coe_pow, h2]; rfl)

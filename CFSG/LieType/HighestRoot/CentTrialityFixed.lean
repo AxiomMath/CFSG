@@ -58,14 +58,14 @@ theorem restrictHom_twistC
         Subtype.ext (by simp only [one_smul])
       rw [e1, e1, restrictHom_upper cartan_two_zero, restrictHom_upper cartan_two_zero]
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Upper]
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     · have e1 : ∀ d : K, (⟨_, xPar_single_mem_rankOne' (nd 2) (Or.inr rfl) d⟩ : rankOneTwo K) =
           ⟨xPar (rootOperatorFamily d4) (-Pi.single (nd 2) 1) d,
             xPar_neg_single_mem_rankOne (F := rootOperatorFamily d4) _ d⟩ := fun d =>
         Subtype.ext (by simp only [neg_one_smul])
       rw [e1, e1, restrictHom_lower cartan_two_zero, restrictHom_lower cartan_two_zero]
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Lower]
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 variable {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 include hσ

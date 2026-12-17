@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.Extras
 import CFSG.LieType.Universal.Spin.Structure.Levels
 import CFSG.LieType.Universal.Spin.Structure.Spinor
 import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -55,21 +56,6 @@ private theorem isCoord_oddFrame : (oddFrame n K).IsCoord (idxB (n := n)) zB whe
   idx_ne := idxB_ne_zB
   z_eq := rfl
   polar_z v := polar_quadOdd_single_inr_inr n K v
-
-private theorem exists_oddRootGroup_eq {γ : Fin n → ℤ}
-    (hγ : γ ∈ RootSystem.roots (isFiniteType_cartanB n) ∅) :
-    (∃ (i j : Fin n) (hij : i ≠ j) (s t : Bool),
-        toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t) ∧
-          oddRootGroup n K γ = ((oddFrame n K).longRoot hij s t).range) ∨
-      ∃ (i : Fin n) (s : Bool), toStdB n γ = Pi.single i (boolSign s) ∧
-        oddRootGroup n K γ = ((oddFrame n K).shortRoot i s).range := by
-  rw [rootsB_eq] at hγ
-  rcases hγ with ⟨i, j, s, t, hij, hs, ht, h⟩ | ⟨i, s, hs, h⟩
-  · obtain ⟨s', rfl⟩ := exists_boolSign_eq hs
-    obtain ⟨t', rfl⟩ := exists_boolSign_eq ht
-    exact Or.inl ⟨i, j, hij, s', t', h, oddRootGroup_eq_long hij s' t' h⟩
-  · obtain ⟨s', rfl⟩ := exists_boolSign_eq hs
-    exact Or.inr ⟨i, s', h, oddRootGroup_eq_short i s' h⟩
 
 private theorem lvlB_sub_long₁ {γ : Fin n → ℤ} {i j : Fin n} {s t : Bool}
     (hstd : toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) :
@@ -345,14 +331,6 @@ private theorem isDiag_of_mem_iSup {x : spinGroup (quadOdd n K)}
   · rw [map_mul]
     exact isDiag_mul hy hz
 
-private theorem sum_longCoroot (k i j : Fin n) (t : Bool) :
-    ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val), longCoroot i j true t m true =
-      (if i.val ≤ k.val then 1 else 0) + (if j.val ≤ k.val then boolSign t else 0) := by
-  simp only [longCoroot, Finset.sum_add_distrib]
-  rw [Finset.sum_ite_eq', Finset.sum_ite_eq']
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  cases t <;> simp
-
 private theorem sum_shortCoroot (k i : Fin n) :
     ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val), shortCoroot i true m true =
       if i.val ≤ k.val then 2 else 0 := by
@@ -382,7 +360,7 @@ private theorem prod_diag_torusB (k j : Fin n) (τ : Kˣ) :
       spinMat (quadOdd n K) (torusB K j τ) (idxB m true) (idxB m true) =
         ((τ ^ ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val),
           corootB j m true : Kˣ) : K) := by
-  rw [← prod_zpow_eq_zpow_sum, Units.coe_prod]
+  rw [← prod_zpow_eq, Units.coe_prod]
   refine Finset.prod_congr rfl fun m _ => ?_
   rw [spinMat_apply_of_eq_smul (spinAction_torusB_single j τ m true), ite_eq_left rfl]
 

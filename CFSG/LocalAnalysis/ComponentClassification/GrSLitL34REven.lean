@@ -73,7 +73,7 @@ theorem uList_of_evenLie
       obtain ⟨eP⟩ :=
         GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
       exact not_isL34Type_outer_nonclassical hO hτ' hadm hm hσ2 hout h.2.2.1
-        (LieType.CurtisTits.lieModel_of_mulEquiv eP htype)
+        (LieModel.of_mulEquiv eP htype)
 
 end L34R
 

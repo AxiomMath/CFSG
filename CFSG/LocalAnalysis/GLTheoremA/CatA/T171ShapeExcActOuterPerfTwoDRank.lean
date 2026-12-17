@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDDatum
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfAssemble
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem twoDExcFixedPointsDatumAt_of_five_le
   obtain ⟨Q, hQT, hQG, hstep⟩ := S.exists_step_frobTwist_adjoint hq
   have hSC : ∀ T : Set (Fin τ.rank → ℤ),
       torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L := fun T =>
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hyC : y ∈ adjointGroup τ L := hSC Ψ hyZ
   have hFc : ∀ g, frobTwistGL τ L 2 e (y * Q) g = y * S.D.step g * y⁻¹ := by
     intro g
@@ -95,7 +96,7 @@ theorem twoDExcFixedPointsDatumAt_of_five_le
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ Ψ, (rootSubgroup τ L γ).map (frobTwistGL τ L 2 e (y * Q)) =
       rootSubgroup τ L (S.rhoTwist v γ) := by
@@ -106,7 +107,7 @@ theorem twoDExcFixedPointsDatumAt_of_five_le
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots Ψ, ∀ A : SL2 L,
@@ -115,7 +116,7 @@ theorem twoDExcFixedPointsDatumAt_of_five_le
           (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 e) A) :=
     fun β hβ A => by rw [hFc]; exact hpin β hβ A
   have hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 :=
-    simplyLaced_of_five_le_rank (τ := τ) (by have := compRank_le Ψ; omega)
+    simplyLaced_of_five_le_rank (τ := τ) (by have := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ; omega)
   obtain ⟨D, -, hDroots, hDsimple, hDperf, hDtor, hDfixed⟩ :=
     exists_twoD_datum_fixed_roots hτ he i (S.rhoTwist v) hiso hmaps hpos hG hcT hcG hU hpin'
   have hyZ' : y ∈ torusGroup τ L ⊔ rootSpan τ L (kernelRoots (rootCharHom a)) :=

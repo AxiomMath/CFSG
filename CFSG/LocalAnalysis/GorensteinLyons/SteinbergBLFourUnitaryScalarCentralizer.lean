@@ -59,15 +59,15 @@ omit [Fintype ι] in
 theorem eq_smul_basis_of_repr (e : Basis ι F W) {z : W} {i : ι}
     (hz : ∀ l, l ≠ i → e.repr z l = 0) : z = e.repr z i • e i := by
   refine e.ext_elem fun l => ?_
-  rw [map_smul, Basis.repr_self, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
+  rw [map_smul, Basis.repr_self, _root_.smul_apply, smul_eq_mul, Finsupp.single_apply]
   by_cases hl : i = l
   · subst hl
     rw [ite_eq_left rfl, mul_one]
-  · rw [ite_eq_right hl, mul_zero, hz l (Ne.symm hl)]
+  · rw [ite_eq_right (Ne.symm hl), mul_zero, hz l (Ne.symm hl)]
 
 omit [Fintype ι] in
 theorem repr_basis_of_ne (e : Basis ι F W) {i l : ι} (hl : l ≠ i) : e.repr (e i) l = 0 := by
-  rw [Basis.repr_self, Finsupp.single_apply, ite_eq_right (Ne.symm hl)]
+  rw [Basis.repr_self, Finsupp.single_apply, ite_eq_right hl]
 
 theorem diag_apply_basis (e : Basis ι F W) (c : ι → F) (l : ι) :
     Matrix.toLin e e (Matrix.diagonal c) (e l) = c l • e l := by
@@ -187,7 +187,7 @@ theorem exists_smul_of_commute [FiniteDimensional F W] (hB : B.IsSymm) (hBl : B.
       obtain ⟨g, hg, hgD⟩ := hD i j hji
       have hxy : x = (g : W →ₗ[F] W) ((ω - 1)⁻¹ • x) - (ω - 1)⁻¹ • x := by
         refine e.ext_elem fun m => ?_
-        rw [map_sub, Finsupp.sub_apply, hgD, repr_diag, map_smul, Finsupp.smul_apply,
+        rw [map_sub, sub_apply, hgD, repr_diag, map_smul, _root_.smul_apply,
           smul_eq_mul]
         by_cases hmi : m = i
         · subst hmi
@@ -196,7 +196,7 @@ theorem exists_smul_of_commute [FiniteDimensional F W] (hB : B.IsSymm) (hBl : B.
             one_mul]
         · rw [hx m hmi]
           ring
-      rw [hxy, map_sub, hφ g hg, map_sub, Finsupp.sub_apply, hgD, repr_diag,
+      rw [hxy, map_sub, hφ g hg, map_sub, sub_apply, hgD, repr_diag,
         hcl i j l hli hlj, one_mul, sub_self]
     intro l hli
     by_cases hlj : l = j
@@ -212,7 +212,7 @@ theorem exists_smul_of_commute [FiniteDimensional F W] (hB : B.IsSymm) (hBl : B.
     have hDz : ∀ z, (∀ l, l ≠ i → e.repr z l = 0) → (g : W →ₗ[F] W) z = ω • z := by
       intro z hz
       refine e.ext_elem fun m => ?_
-      rw [hgD, repr_diag, map_smul, Finsupp.smul_apply, smul_eq_mul]
+      rw [hgD, repr_diag, map_smul, _root_.smul_apply, smul_eq_mul]
       by_cases hmi : m = i
       · subst hmi
         rw [hci m j hji]
@@ -225,7 +225,7 @@ theorem exists_smul_of_commute [FiniteDimensional F W] (hB : B.IsSymm) (hBl : B.
     · rw [one_smul, one_smul]
     · exact hω i x hx
     · have hωx : ∀ l, l ≠ i → e.repr (ω • x) l = 0 := fun l hl => by
-        rw [map_smul, Finsupp.smul_apply, hx l hl, smul_zero]
+        rw [map_smul, _root_.smul_apply, hx l hl, smul_zero]
       rw [sq, mul_smul, hω i _ hωx, hω i x hx, mul_smul]
   obtain ⟨s, hs⟩ : ∃ s : Fin (finrank F W) → F, ∀ i, s i = e.repr (φ (e i)) i :=
     ⟨_, fun _ => rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019SpModels
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Basis.Defs
 
 public section
 
@@ -103,13 +104,6 @@ section Lin
 variable {E M : Type*} [Field E] [AddCommGroup M] [Module E M] {ι : Type*} [DecidableEq ι]
   (b : Module.Basis ι E M) {i j : ι}
 
-omit [DecidableEq ι] in
-private theorem coord_self' (i : ι) : b.coord i (b i) = 1 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same]
-
-private theorem coord_ne' (hij : i ≠ j) : b.coord j (b i) = 0 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hij]
-
 theorem modelThree_lin [CharP E 3] [Finite E] (b : Module.Basis ι E M) (hij : i ≠ j) {l : E}
     (hl : l ≠ 0)
     (hl2 : l ^ 2 ≠ 1) (h9 : 9 ≤ Nat.card E) :
@@ -149,7 +143,7 @@ theorem modelThree_lin [CharP E 3] [Finite E] (b : Module.Basis ι E M) (hij : i
     have h1 := LinearMap.congr_fun h (b i)
     have hνa : ν a = a • nb b i j := rfl
     simp only [hνa, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
-      LinearMap.smul_apply, nb_apply, map_add, map_smul, coord_self', coord_ne' b hij,
+      LinearMap.smul_apply, nb_apply, map_add, map_smul, coord_self', coord_ne b hij,
       smul_zero, zero_smul, zero_add, one_smul, smul_smul,
       map_zero] at h1
     exact mul_ne_zero hc' ha ((smul_eq_zero.1 h1).resolve_right (b.ne_zero i))

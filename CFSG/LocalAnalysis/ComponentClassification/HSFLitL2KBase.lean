@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2Skeleton
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitConjOrbit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,52 +10,7 @@ namespace CFSG.ComponentClassification.HSFLit.L2K
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
 
-theorem k8_comm_of_mem_R8 {σ : Perm (ZMod 8)} (hσ : σ ∈ R8) : k8 * σ = σ * k8 := by
-  obtain ⟨u, c, hu, rfl⟩ := hσ
-  rw [aff8_mul, aff8_mul, mul_comm u5 u]
-  congr 1
-  rcases hu with rfl | rfl <;> revert c <;> decide
-
-theorem comm_mem_R8 {σ τ : Perm (ZMod 8)} (hσ : σ ∈ R8) (hτ : τ ∈ R8) :
-    σ * τ * σ⁻¹ * τ⁻¹ = 1 ∨ σ * τ * σ⁻¹ * τ⁻¹ = z8 := by
-  obtain ⟨u, c, hu, rfl⟩ := hσ
-  obtain ⟨u', c', hu', rfl⟩ := hτ
-  rw [aff8_inv, aff8_inv, aff8_mul, aff8_mul, aff8_mul, ← aff8_one]
-  rcases hu with rfl | rfl <;> rcases hu' with rfl | rfl <;> revert c c' <;> decide
-
-theorem z8_comm_aff8' (u : (ZMod 8)ˣ) (b : ZMod 8) : aff8 u b * z8 = z8 * aff8 u b := by
-  rw [aff8_mul, aff8_mul, mul_one, one_mul]
-  congr 1
-  revert u b
-  decide
-
-theorem k8_sq : k8 ^ 2 = 1 := by
-  rw [pow_two, aff8_mul, ← aff8_one]
-  decide
-
-theorem k8_not_mem_R8 : k8 ∉ R8 := by decide
-
 theorem z8_mul_k8_not_mem_R8 : z8 * k8 ∉ R8 := by decide
-
-theorem x8_mem_R8 : x8 ∈ R8 := ⟨1, 1, Or.inl rfl, by rw [mul_one]⟩
-
-theorem y8_mem_R8 : y8 ∈ R8 := ⟨-1, 0, Or.inr rfl, by rw [mul_zero]⟩
-
-theorem z8_mem_R8 : z8 ∈ R8 := ⟨1, 2, Or.inl rfl, rfl⟩
-
-theorem x8_sq : x8 ^ 2 = z8 := by rw [pow_two, aff8_mul]; rfl
-
-theorem x8_pow_four : x8 ^ 4 = 1 := by
-  rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, x8_sq, pow_two, aff8_mul, ← aff8_one]
-  rfl
-
-theorem z8_ne_one : z8 ≠ 1 := by decide
-
-theorem y8_sq : y8 ^ 2 = 1 := by rw [pow_two, aff8_mul, ← aff8_one]; rfl
-
-theorem y8_x8_y8 : y8 * x8 * y8⁻¹ = x8⁻¹ := by
-  rw [aff8_inv, aff8_inv, aff8_mul, aff8_mul]
-  decide
 
 theorem y8_ne_one : y8 ≠ 1 := by decide
 
@@ -123,21 +79,8 @@ theorem t_sq : t ^ 2 = 1 := by
   rw [← A.orderOf_t]
   exact pow_orderOf_eq_one t
 
-theorem t_mem_C : t ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr rfl
-
-theorem commute_t_of_mem_C {g : X} (hg : g ∈ centralizer ({t} : Set X)) : g * t = t * g :=
-  mem_centralizer_singleton_iff.mp hg
-
 include A in
 theorem L_le_C : L ≤ centralizer ({t} : Set X) := A.config.le_centralizer
-
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {g : G} (hg2 : g ^ 2 = 1) :
-    IsPGroup 2 (zpowers g) := by
-  intro h
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp h.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one, ← hn, ← zpow_natCast, ← zpow_mul,
-    mul_comm, zpow_mul, zpow_natCast, hg2, one_zpow]
 
 variable (C : A.CaseK)
 
@@ -159,8 +102,8 @@ structure Gens (A : L2Data t L) where
 
 include A in
 theorem nonempty_gens : Nonempty (Gens A) := by
-  obtain ⟨x₀, hx, hψx⟩ := exists_mem_R_ψX_eq (A := A) x8_mem_R8
-  obtain ⟨y₀, hy, hψy⟩ := exists_mem_R_ψX_eq (A := A) y8_mem_R8
+  obtain ⟨x₀, hx, hψx⟩ := exists_mem_R_ψX_eq (A := A) HSDihedral.H8.x8_memR
+  obtain ⟨y₀, hy, hψy⟩ := exists_mem_R_ψX_eq (A := A) HSDihedral.H8.y8_memR
   exact ⟨⟨x₀, y₀, hx, hy, hψx, hψy⟩⟩
 
 namespace Gens
@@ -307,7 +250,7 @@ theorem exists_conj_le_T {P : Subgroup X} (hP : IsPGroup 2 P)
 include C in
 theorem eq_one_or_eq_t_of_sq {g : X} (hg : g ∈ centralizer ({t} : Set X))
     (hgC : g ∈ coreActionKernel L) (hg2 : g ^ 2 = 1) : g = 1 ∨ g = t := by
-  obtain ⟨c, hc, hcP⟩ := exists_conj_le_T (A := A) (isPGroup_zpowers_of_sq hg2)
+  obtain ⟨c, hc, hcP⟩ := exists_conj_le_T (A := A) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hg2)
     (zpowers_le.mpr hg)
   have hcgT : c * g * c⁻¹ ∈ A.T := hcP ⟨g, mem_zpowers g, rfl⟩
   have hcgK : c * g * c⁻¹ ∈ A.K := by
@@ -393,7 +336,7 @@ theorem z_comm_R {r : X} (hr : r ∈ A.R) : S.z * r = r * S.z := by
   have h1 : S.z * r * S.z⁻¹ * r⁻¹ = 1 := by
     refine eq_one_of_ψX hm ?_
     obtain ⟨u, c, -, hc⟩ := ψX_mem_R8 hr
-    rw [ψX_comm S.z_mem.1 hr.1, S.ψ_z, ← hc, ← z8_comm_aff8']
+    rw [ψX_comm S.z_mem.1 hr.1, S.ψ_z, ← hc, ← z8_comm_aff8]
     group
   calc S.z * r = S.z * r * S.z⁻¹ * r⁻¹ * (r * S.z) := by group
     _ = r * S.z := by rw [h1, one_mul]

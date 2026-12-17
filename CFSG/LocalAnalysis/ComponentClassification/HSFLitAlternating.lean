@@ -285,8 +285,8 @@ theorem Config.false_of_mulEquiv_alternating {n : ℕ} (e : X ≃* alternatingGr
   set E : Subgroup X := zpowers x2 ⊔ zpowers x1 with hE
   have hE2 : IsPGroup 2 E := GSLit.isPGroup_two_sup_zpowers h1 h2 h12
   have hEc : ¬ IsCyclic E := by
-    have hx1E : x1 ∈ E := mem_sup_right (mem_zpowers x1)
-    have hx2E : x2 ∈ E := mem_sup_left (mem_zpowers x2)
+    have hx1E : x1 ∈ E := Subgroup.mem_sup_right (mem_zpowers x1)
+    have hx2E : x2 ∈ E := Subgroup.mem_sup_left (mem_zpowers x2)
     exact not_isCyclic_of_two_involutions (a := ⟨x1, hx1E⟩) (b := ⟨x2, hx2E⟩)
       (by rw [Subgroup.orderOf_mk]; exact h1) (by rw [Subgroup.orderOf_mk]; exact h2)
       (fun h3 => hne (congrArg Subtype.val h3))

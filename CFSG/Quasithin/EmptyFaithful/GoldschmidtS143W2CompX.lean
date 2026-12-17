@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompW
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompH
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompU
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,14 +18,6 @@ namespace S143
 
 namespace InspW2
 
-theorem map_conj_mul {G : Type*} [Group G] (L : Subgroup G) (c c' : G) :
-    L.map (MulAut.conj (c * c')).toMonoidHom =
-      (L.map (MulAut.conj c').toMonoidHom).map (MulAut.conj c).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
 section Main
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {A : Subgroup G} {t d x : G}
@@ -33,11 +26,11 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {A : Subgrou
 theorem normalizer_of_component (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
     (hL : IsComponentIn L (Gw d x)) : Gw d x ≤ Subgroup.normalizer (L : Set G) := by
   by_contra hne
-  rw [IsConcreteLE.not_le_iff_exists] at hne
+  rw [not_le_iff_exists_mem_notMem] at hne
   obtain ⟨g₀, hg₀G, hg₀N⟩ := hne
   set L₂ : Subgroup G := L.map (MulAut.conj g₀).toMonoidHom with hL₂def
   have hL₂ : IsComponentIn L₂ (Gw d x) := isComponentIn_conj hL hg₀G
-  have hne12 : L ≠ L₂ := fun e => hg₀N (map_conj_eq_iff.mp e.symm)
+  have hne12 : L ≠ L₂ := fun e => hg₀N (dcm_map_conj_eq_iff.mp e.symm)
   have hall : ∀ Λ : Subgroup G, IsComponentIn Λ (Gw d x) → Λ = L ∨ Λ = L₂ := by
     intro Λ hΛ
     by_contra hcon
@@ -48,7 +41,7 @@ theorem normalizer_of_component (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
     fun e => Subgroup.map_injective (MulAut.conj _).injective e
   set N : Subgroup ↥(Gw d x) := (Subgroup.normalizer (L : Set G)).subgroupOf (Gw d x) with hNdef
   have hmemN : ∀ b : ↥(Gw d x), b ∈ N ↔ L.map (MulAut.conj (b : G)).toMonoidHom = L := fun b =>
-    Subgroup.mem_subgroupOf.trans map_conj_eq_iff.symm
+    Subgroup.mem_subgroupOf.trans dcm_map_conj_eq_iff.symm
   have hidx : N.index = 2 := by
     refine Subgroup.index_eq_two_iff_exists_notMem_and.mpr ⟨⟨g₀, hg₀G⟩, ?_, fun b => ?_⟩
     · exact fun hmem => hg₀N (Subgroup.mem_subgroupOf.mp hmem)
@@ -58,7 +51,7 @@ theorem normalizer_of_component (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
         rw [hmemN]
         have hb2 : L.map (MulAut.conj ((b * ⟨g₀, hg₀G⟩ : ↥(Gw d x)) : G)).toMonoidHom =
             L₂.map (MulAut.conj (b : G)).toMonoidHom := by
-          rw [hL₂def, Subgroup.coe_mul, map_conj_mul]
+          rw [hL₂def, Subgroup.coe_mul, map_conj_mul_eq]
         rw [hb2]
         rcases hall _ (isComponentIn_conj hL₂ b.2) with hb' | hb'
         · exact hb'
@@ -111,14 +104,14 @@ theorem normalizer_of_component (h : Ctx T M g A t d x) (hf : LocalFacts T d x)
       have := hnorm.conj_mem _ hkN (⟨g₀, hg₀G⟩⁻¹)
       have h' := Subgroup.mem_subgroupOf.mp this
       simpa using h'
-    rw [← map_conj_eq_iff]
+    rw [← dcm_map_conj_eq_iff]
     calc L₂.map (MulAut.conj k).toMonoidHom = L.map (MulAut.conj (k * g₀)).toMonoidHom :=
-          (map_conj_mul L k g₀).symm
+          (map_conj_mul_eq L k g₀).symm
       _ = L.map (MulAut.conj (g₀ * (g₀⁻¹ * k * g₀))).toMonoidHom := by
           rw [show k * g₀ = g₀ * (g₀⁻¹ * k * g₀) by group]
       _ = (L.map (MulAut.conj (g₀⁻¹ * k * g₀)).toMonoidHom).map (MulAut.conj g₀).toMonoidHom :=
-          map_conj_mul L g₀ _
-      _ = L₂ := by rw [map_conj_eq_iff.mpr hc]
+          map_conj_mul_eq L g₀ _
+      _ = L₂ := by rw [dcm_map_conj_eq_iff.mpr hc]
   set Z : Subgroup G := Gw d x ⊓ Subgroup.centralizer (L : Set G) with hZdef
   have hZc : ∀ c ∈ Gw d x,
       (∀ u ∈ K0 T d x, ∀ k ∈ Z.map (MulAut.conj c).toMonoidHom,

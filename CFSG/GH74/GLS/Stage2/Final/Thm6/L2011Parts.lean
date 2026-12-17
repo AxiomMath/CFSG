@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011Stmts
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011BarIso
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L20 CFSG.GH74.GLS.Bg
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage2.Local.P34
-open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff bar_mem_conjugate_iff)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff)
 open CFSG.GH74.GLS.Stage2.Final.Thm6.L2012 (F20_conj_mem F20_le_OddCore)
 
 @[expose] def Ctx2011 (G : Type) [Group G] [Finite G] (z : G) (k : Kind) (S : Subgroup G) : Prop :=
@@ -71,7 +72,7 @@ theorem zc_mul (z g c : G) : zc z (g * c) = c⁻¹ * zc z g * c := by
 
 theorem mem_Ag_mul (z g c : G) {x : G} : x ∈ Ag z (g * c) ↔ c * x * c⁻¹ ∈ Ag z g := by
   unfold Ag
-  rw [bar_mem_conjugate_iff, bar_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : g * c * x * (g * c)⁻¹ = g * (c * x * c⁻¹) * g⁻¹ := by group
   rw [e]
 
@@ -201,18 +202,6 @@ theorem F0_le_F1 (z g : G) : F0 z g ≤ F20 z ⊓ pPrimeCoreOf 2 (H0 z g) := by
     exact Nat.Coprime.coprime_dvd_right h1 h2
   exact CFSG.RankThree.PartTwo.Sec14.le_pPrimeCoreOf hFH le_rfl hodd
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_zpowers {z y : G} (hz2 : z * z = 1) (h : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
-  have hsq : z ^ 2 = 1 := by rw [sq]; exact hz2
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [← Int.emod_add_mul_ediv n 2, h0, zero_add, zpow_mul]
-    simp [hsq]
-  · right
-    rw [← Int.emod_add_mul_ediv n 2, h1, zpow_add, zpow_mul]
-    simp [hsq]
-
 end Assembly
 
 section Pkg
@@ -248,7 +237,7 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
     ⟨hx, Subgroup.mem_centralizer_iff.2 fun f hf => (hxf f hf).symm⟩
   have hzJ : z ∈ J₂ := hJ₂.z_mem
   have hzF : ∀ f ∈ F₁, z * f = f * z := fun f hf =>
-    (Subgroup.mem_centralizer_singleton_iff.1 (oddCore_le_Cen z (F20_le_OddCore z hf.1) :) ).symm
+    (Subgroup.mem_centralizer_singleton_iff.1 (L20.OddCore_le_Cen z (F20_le_OddCore z hf.1) :) ).symm
   set N : Subgroup G := pPrimeCoreOf 2 J₂ with hNdef
   set z' : G := d⁻¹ * z * d with hz'
   have hdD : d ∈ D := hmemD d hdJ hdF
@@ -270,8 +259,8 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
     have e2 : y * z'⁻¹ = (y * (j⁻¹ * z * j)⁻¹) * ((j⁻¹ * z * j) * z'⁻¹) := by group
     rw [e2, e1]
     refine N.mul_mem hjy ?_
-    have h3 : n⁻¹ * (z * n * z⁻¹) ∈ N := N.mul_mem (N.inv_mem hnN) (pPrimeCoreOf_conj_mem hzJ hnN)
-    have h4 := pPrimeCoreOf_conj_mem (J := J₂) (J₂.inv_mem hdJ) h3
+    have h3 : n⁻¹ * (z * n * z⁻¹) ∈ N := N.mul_mem (N.inv_mem hnN) (Bender.Thm2.L915.pPrimeCoreOf_conj hzJ hnN)
+    have h4 := Bender.Thm2.L915.pPrimeCoreOf_conj (H := J₂) (J₂.inv_mem hdJ) h3
     simpa using h4
   have hyz'ND : y * z'⁻¹ ∈ pPrimeCoreOf 2 D := by
     have hle : N ⊓ D ≤ pPrimeCoreOf 2 D := by
@@ -282,9 +271,9 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
         intro m
         constructor
         · intro hm
-          exact ⟨pPrimeCoreOf_conj_mem hxJ hm.1, D.mul_mem (D.mul_mem hx hm.2) (D.inv_mem hx)⟩
+          exact ⟨Bender.Thm2.L915.pPrimeCoreOf_conj hxJ hm.1, D.mul_mem (D.mul_mem hx hm.2) (D.inv_mem hx)⟩
         · intro hm
-          have h1 := pPrimeCoreOf_conj_mem (J := J₂) (J₂.inv_mem hxJ) hm.1
+          have h1 := Bender.Thm2.L915.pPrimeCoreOf_conj (H := J₂) (J₂.inv_mem hxJ) hm.1
           have h2 := D.mul_mem (D.mul_mem (D.inv_mem hx) hm.2) hx
           have e : x⁻¹ * (x * m * x⁻¹) * x⁻¹⁻¹ = m := by group
           have e' : x⁻¹ * (x * m * x⁻¹) * x = m := by group
@@ -329,7 +318,7 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
     intro f hf
     have hAg : f ∈ Ag z h := by
       unfold Ag
-      refine bar_mem_conjugate_iff.2 ?_
+      refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 ?_
       have : h * f * h⁻¹ = f := by rw [hhF f hf]; group
       rw [this]
       exact F20_le_OddCore z hf.1
@@ -338,7 +327,7 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
     refine ⟨by rw [hzh]; exact hyS, ?_, ?_⟩
     · rw [hzh]
       intro hmem
-      rcases eq_one_or_eq_of_zpowers hz2 hmem with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h1 | h1
       · rw [h1, orderOf_one] at hy2; omega
       · exact hyz h1
     · intro hbot
@@ -354,8 +343,8 @@ theorem pkg2010_of_parts (hAd : Adapter20_9) (hSyl : SylowIn20) (hCS : CentS20) 
     have hmem : h * f * h⁻¹ ∈ OddCore z := by
       have h2 : f ∈ Ag z h := hfh.2
       unfold Ag at h2
-      exact bar_mem_conjugate_iff.1 h2
-    have hc := Subgroup.mem_centralizer_singleton_iff.1 (oddCore_le_Cen z hmem)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h2
+    have hc := Subgroup.mem_centralizer_singleton_iff.1 (L20.OddCore_le_Cen z hmem)
     have e : f * zc z h = zc z h * f := by
       simp only [zc]
       calc f * (h⁻¹ * z * h) = h⁻¹ * ((h * f * h⁻¹) * z) * h := by group

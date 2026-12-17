@@ -55,6 +55,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -99,7 +100,7 @@ theorem twinYP1On_of_visible_rowT (hΩall : HypOmegaModAll p f) (hAT : AEmptyTwi
     (hP4 : Ih8G2D4 p f) (hH : TwinFrameHyp51 p f) (hGenT : TwinYGenTOn p f P)
     (hVis : TwinYVisibleOn p f P) : TwinYP1On p f P := by
   intro G _ _ _ hnab K z S tY nY hrow hP hshape T hT clsT e
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : HypOmegaMod p f (𝒞 K) := hΩall G hnab S.odd S.five K z S.cls S.below
   have hA : ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M :=
     hAT G hnab K z S tY nY hrow hP hshape

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617F
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64I
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +28,7 @@ theorem eight_dvd_card_K_inf_centralizer (hG : C3Hyp G) (hs : Th2Std x y K T S)
   have hbC : u * e ∈ centralizer ({x} : Set G) :=
     (centralizer ({x} : Set G)).mul_mem (hs.K_le_C huK) he.1
   have hbN : u * e ∈ normalizer (K : Set G) :=
-    C3.Layer1.P34.mem_normalizer_of_conj_le (fun a ha => by
+    uc611_fus_mem_normalizer_of_conj_le (fun a ha => by
       have := hKN (u * e)⁻¹ ((centralizer ({x} : Set G)).inv_mem hbC) a ha
       simpa using this)
   have hb2 : (u * e) * (u * e) = 1 := by
@@ -111,7 +114,7 @@ theorem eight_dvd_card_K_inf_centralizer (hG : C3Hyp G) (hs : Th2Std x y K T S)
           have h2 : (⟨b * j * b⁻¹, normalizer_conj_mem b hbN j j.2⟩ : ↥K) * j⁻¹ ∈ pPrimeCore 2 ↥K :=
             (QuotientGroup.eq_one_iff _).1 h1
           have h3 : b * (j : G) * b⁻¹ * (j : G)⁻¹ ∈ pPrimeCoreOf 2 K :=
-            C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (normalizer_conj_mem b hbN j j.2)
+            Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (normalizer_conj_mem b hbN j j.2)
               (K.inv_mem j.2), h2⟩
           have h4 : b⁻¹ * ((j : G) * b * (j : G)⁻¹) = b * (j : G) * b⁻¹ * (j : G)⁻¹ := by
             rw [hbinv]; group
@@ -125,7 +128,7 @@ theorem eight_dvd_card_K_inf_centralizer (hG : C3Hyp G) (hs : Th2Std x y K T S)
         rw [hya]
         have hmkeq : (QuotientGroup.mk (⟨y, hyK⟩ : ↥K) : kBar K) = QuotientGroup.mk j := by
           have h1 : (QuotientGroup.mk ((j : ↥K) * (⟨y, hyK⟩ : ↥K)⁻¹) : kBar K) = 1 :=
-            (QuotientGroup.eq_one_iff _).2 (C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 hjy).2
+            (QuotientGroup.eq_one_iff _).2 (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hjy).2
           rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
           exact (mul_inv_eq_one.1 h1).symm
         rw [hmkeq, hkb]

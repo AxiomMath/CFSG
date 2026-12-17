@@ -25,7 +25,7 @@ theorem ggBstarBound_of_input [Finite K] [CharP K 2] (hτ : τ = .E7 ∨ τ = .E
     hEh
   obtain ⟨A', hA', hA'c⟩ := TableBSymp.exists_of_subset_inn hZ
     (fun φ hφ => (inf_le_right : Eh ⊓ inner (RecipeGroup τ K) ≤ inner (RecipeGroup τ K)) hφ)
-    (TableB.isElemAbelian_mono hEh inf_le_left)
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left)
   have hV : Nat.card (torusPow τ K p) = p ^ τ.rank := by
     rcases hτ with rfl | rfl
     · exact card_torusPow_E7 hp hpq

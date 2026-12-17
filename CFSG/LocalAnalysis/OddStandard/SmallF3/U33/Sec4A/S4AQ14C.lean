@@ -12,12 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem q14_normal_subgroupOf {Q N : Subgroup G} (hN : ∀ q ∈ Q, ∀ n ∈ N, q * n * q⁻¹ ∈ N) :
-    (N.subgroupOf Q).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    simpa using hN g g.2 x hx⟩
-
 theorem q14_sectionIso_of_equiv {Q N : Subgroup G} [(N.subgroupOf Q).Normal] {K : Type} [Group K]
     (e : ↥Q ⧸ N.subgroupOf Q ≃* K) : Sec4SectionIso Q N K :=
   ⟨e.toMonoidHom.comp (QuotientGroup.mk' _), e.surjective.comp (QuotientGroup.mk'_surjective _),

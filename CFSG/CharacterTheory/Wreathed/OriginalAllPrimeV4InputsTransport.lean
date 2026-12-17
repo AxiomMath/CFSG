@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NModel
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Basic
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -139,7 +140,7 @@ theorem exists_mem_W_map_eq (hW : IsWModel σ φ) (hσ : σ.IsValid) {J : Subgro
     exact Subgroup.mem_sup_left hj'O
   have hWp : W ≤ Subgroup.normalizer (pCoreIn σ.p σ.N : Set G) :=
     (V4.W_le_N hσ hJ hWW).trans V4.N_le_normalizer_pCore
-  obtain ⟨u', hu'W, k, hk, hu'k⟩ := (V4.mem_sup_iff_of_le_normalizer hWp).mp hj'W
+  obtain ⟨u', hu'W, k, hk, hu'k⟩ := (mem_sup_iff_mul_of_le_normalizer hWp).mp hj'W
   have hu'N : u' ∈ σ.N := V4.W_le_N hσ hJ hWW hu'W
   have hkN : k ∈ σ.N := σ.ON_le_N (V4.pCore_N_le_ON hσ hk)
   refine ⟨u', hu'W, hu'N, ?_⟩
@@ -344,7 +345,7 @@ theorem lemmaII46Input_of_isWModel
     rw [← hW.model.map_x₂]
     exact hW.model.le_normalizer_map hYN (Subgroup.zpowers_le.mpr (hTY σ.x₂_mem_T))
       ⟨⟨σ.x₂, hx₂N⟩, Subgroup.mem_zpowers σ.x₂, rfl⟩
-  obtain ⟨g, hgW₀, hgON⟩ := IsConcreteLE.not_le_iff_exists.mp hW₀N
+  obtain ⟨g, hgW₀, hgON⟩ := not_le_iff_exists_mem_notMem.mp hW₀N
   have hgC : g ∈ σ.C := hW₀C hgW₀
   have hgN : g ∈ σ.N := σ.C_le_N hgC
   obtain ⟨v, hv⟩ := (hW.mem_L_iff ⟨g, hgN⟩).mp ((hW₀.trans inf_le_right) hgW₀)

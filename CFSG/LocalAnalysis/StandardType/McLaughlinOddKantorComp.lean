@@ -56,7 +56,7 @@ theorem isConnTr_trComp (t : V ≃ₗ[ZMod p] V) : IsConnTr (trComp S t) := by
   by_cases hPe : P = ∅
   · exact Or.inl hPe
   right
-  obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr hPe
+  obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp hPe
   refine Set.Subset.antisymm hP fun b hb => ?_
   have hab : Relation.ReflTransGen (NcRel S) a b := (rtg_ncRel_symm (hP ha).2).trans hb.2
   induction hab with

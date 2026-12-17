@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitSpBlkExt
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitSpNsBlock
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -23,8 +24,8 @@ theorem form_span_eq_zero {s t : Set (Fin n ⊕ Fin n → K)}
   | mem x hx =>
     induction hb using Submodule.span_induction with
     | mem y hy => exact h x hx y hy
-    | zero => exact form_zero_right x
-    | add y z _ _ h1 h2 => rw [form_add_right, h1, h2, add_zero]
+    | zero => exact HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right x
+    | add y z _ _ h1 h2 => rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, h1, h2, add_zero]
     | smul c y _ h1 => rw [form_smul_right, h1, mul_zero]
   | zero => exact form_zero_left b
   | add x z _ _ h1 h2 => rw [form_add_left, h1, h2, add_zero]
@@ -151,7 +152,7 @@ theorem exists_fix_family (v : StatedSp n K) : ∀ d : ℕ, n + d ≤ Module.fin
         intro p hp q hq
         obtain ⟨z, hz, s, hs, rfl⟩ := Submodule.mem_sup.mp hp
         obtain ⟨z', hz', s', hs', rfl⟩ := Submodule.mem_sup.mp hq
-        rw [form_add_left, form_add_right, form_add_right, hcon z hz z' hz',
+        rw [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon z hz z' hz',
           hZT z' hz' s (hXT hs), hXiso s hs s' hs', form_antisymm, hZT z hz s' (hXT hs')]
         ring
       have h1 := finrank_le_of_isotropic hiso

@@ -31,15 +31,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem kappaPrimes_nonempty_of_isHallPiSubgroup_ne_bot [Finite G] {M K : Subgroup G} (hKM : K ≤ M)
-    (hK : IsHallPiSubgroup (kappaPrimes M) (K.subgroupOf M)) (hKbot : K ≠ ⊥) :
-    (kappaPrimes M).Nonempty := by
-  obtain ⟨p, hp, hpK⟩ := Nat.exists_prime_and_dvd (n := Nat.card ↥K)
-    (fun h => hKbot (Subgroup.card_eq_one.1 h))
-  refine ⟨p, isPiSubgroup_iff.1 hK.isPiSubgroup p ?_⟩
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv]
-  exact Nat.mem_primeFactors.2 ⟨hp, hpK, Nat.card_pos.ne'⟩
-
 theorem natCard_eq_commutator_mul_of_isLocalKappaSetup
     (h₃ : _root_.CFSG.FeitThompson.Statements.FNI_kappa_local_pair.{u})
     (h₅ : _root_.CFSG.FeitThompson.Statements.FNI_kappa_semiprime_complement_existence.{u})
@@ -131,7 +122,7 @@ theorem structure_of_isNilpotent_sigmaCore
   have hGmin : IsOddOrderMinimalSimple G :=
     ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.isSolvable⟩
   obtain ⟨Y, hY⟩ :=
-    exists_isSylowProduct (mixedFitting M) {p : ℕ | p.Prime ∧ p ∉ sigmaPrimes M}
+    LocalTypeIAlternative.exists_isSylowProduct (mixedFitting M) {p : ℕ | p.Prime ∧ p ∉ sigmaPrimes M}
   obtain ⟨hHS, -, -, hYτ, hdir, hprod, -, hquot, hM''⟩ :=
     _root_.CFSG.FeitThompson.Proofs.FBG_nilpotent_sigma_core_fitting_structure h₁ h₂ h₄ h₅ h₇ h₈ h₉
       G hG M hsetup.isCoatom hnil Y hY

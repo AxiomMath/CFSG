@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Pair
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Norm
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Sl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,36 +14,6 @@ open QuaternionGroup Subgroup
 open scoped MatrixGroups
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) =
-      Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 namespace Cfg
 
@@ -154,7 +126,7 @@ theorem core (hcfg : Cfg A B) {H K Q : Subgroup G} (hQ : A ⊔ B = Q) (hQH : Q �
     · exact le_inf (inf_le_left.trans le_sup_left) (inf_le_right.trans le_sup_left)
   have hnorm : B ⊔ zpowers y₂ ≤ normalizer ((A ⊔ zpowers y₁ : Subgroup G) : Set G) :=
     (Subgroup.le_centralizer_iff.mp hcomm).trans (Subgroup.centralizer_le_normalizer _)
-  have hcard := card_sup_mul_card_inf hnorm
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hinf, hcfg.card_inf, hJ₁24, hJ₂24] at hcard
   have hsup : Nat.card ↥((A ⊔ zpowers y₁) ⊔ (B ⊔ zpowers y₂)) = 288 := by omega
   have hKle : Nat.card K ≤ 288 := by

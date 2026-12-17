@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5111Cent
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Lie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -90,28 +93,18 @@ theorem forall_comm_of_alphaHom_eq_conj (s : ↥(Subgroup.normalizer (K : Set G)
     at h1
   rw [QuotientGroup.eq] at h1
   have h2 := (inferInstance : (CFSG.pCore 2 ↥K).Normal).conj_mem _ h1 y⁻¹
-  rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   refine ⟨_, h2, ?_⟩
   simp [mul_assoc]
 
 theorem mem_normalizer_of_forall_comm {Q : Subgroup G} (hOQ : pCoreOf 2 K ≤ Q) (hQK : Q ≤ K)
     {c : G} (hc : ∀ k ∈ K, c * k * c⁻¹ * k⁻¹ ∈ pCoreOf 2 K) :
     c ∈ Subgroup.normalizer (Q : Set G) := by
-  refine mem_normalizer_of_conj_mem' fun q hq => ?_
+  refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
   have h := Q.mul_mem (hOQ (hc q (hQK hq))) hq
   simpa [mul_assoc] using h
 
 end Alpha
-
-theorem map_mulAut_mul {Y : Type} [Group Y] (x y : MulAut Y) (P : Subgroup Y) :
-    P.map (x * y).toMonoidHom = (P.map y.toMonoidHom).map x.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_mulAut_inv_map {Y : Type} [Group Y] (x : MulAut Y) (P : Subgroup Y) :
-    (P.map x.toMonoidHom).map x⁻¹.toMonoidHom = P := by
-  rw [← map_mulAut_mul, inv_mul_cancel]
-  exact Subgroup.map_id P
 
 theorem map_normalizer_of_map_eq {Y : Type} [Group Y] {U : Subgroup Y} {α : MulAut Y}
     (h : U.map α.toMonoidHom = U) :
@@ -158,7 +151,7 @@ theorem three_rank2 (hF : FactL2LieParabolic) (hG : FactRank2CartanGraph)
   have hSN : S ≤ Subgroup.normalizer (K : Set G) := hSH.trans hKN
   have hS2 : IsPGroup 2 S := pCoreOf_isPGroup 2 _
   have hTHK : T ⊔ K = H := by
-    rw [hKdef, ← F6.twoResidual_eq_oTwoUpper]
+    rw [hKdef, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hSTK : S ≤ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
     rw [← hOMK]
@@ -243,7 +236,7 @@ theorem three_rank2 (hF : FactL2LieParabolic) (hG : FactRank2CartanGraph)
     le_pCoreOf_of_le_normalizer 2 (le_inf (hOT.trans h.T_le) (pCoreOf_le 2 H))
       (inf_le_right.trans (le_normalizer_pCoreOf 2 H)) (pCoreOf_isPGroup 2 H)
   have hN₀H : H ≤ Subgroup.normalizer (N₀ : Set G) :=
-    F1.le_normalizer_sup hKN (le_normalizer_pCoreOf 2 H)
+    A1a.le_normalizer_sup hKN (le_normalizer_pCoreOf 2 H)
   obtain ⟨Pj, -, hiff, hj, -⟩ := hF (O2Q K) k hk htype Ub hU
   have hP0 : Subgroup.normalizer (Ub : Set (O2Q K)) ≤ Pj 0 := (hj 0).1.le
   have hP0c : Pj 0 ⋖ ⊤ := (hiff _ hP0).mpr ⟨0, rfl⟩
@@ -271,8 +264,8 @@ theorem three_rank2 (hF : FactL2LieParabolic) (hG : FactRank2CartanGraph)
         rw [← map_inv, ← map_mul]
         rfl
       have hfix : (Pj 0).map (alphaHom K ⟨s₀⁻¹ * s, hSN hs'⟩).toMonoidHom = Pj 0 := by
-        rw [hα, map_mulAut_mul, hswap s hs hin,
-          ← hswap s₀ hs₀ (fun ⟨yb, hh⟩ => hnot yb hh), map_mulAut_inv_map]
+        rw [hα, CFSG.map_mul_aut, hswap s hs hin,
+          ← hswap s₀ hs₀ (fun ⟨yb, hh⟩ => hnot yb hh), map_aut_map_inv]
       rcases hKG _ hs' with hin' | ⟨-, -, hmv⟩
       · exact (hinner _ hs' hin').2
       · exact absurd hfix (hmv _ hP0 hP0c)

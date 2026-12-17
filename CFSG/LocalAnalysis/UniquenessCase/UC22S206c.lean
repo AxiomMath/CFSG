@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K318Red
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

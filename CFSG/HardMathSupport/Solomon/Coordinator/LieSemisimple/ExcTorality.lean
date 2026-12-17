@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.A2Block
 public import CFSG.RankThree.Chevalley.SteinbergBID4NativeA2
 public import CFSG.RankThree.Lattice.SteinbergBIRoots
 public import CFSG.Timmesfeld.RankTwo.ModelG2Comm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.Chevalley.PinnedBridge
 
 public noncomputable section
 
@@ -177,14 +179,12 @@ theorem g2LPsiCoord_cast (p : ℕ) (x : G2LModel ℤ) :
   rcases p with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | p <;>
     simp [g2LPsiCoord, g2LCast]
 
-theorem dim_G2L : RootOps.dim Tag.G2 = 14 := by decide
-
 @[expose] def g2LPhi : RootModule Tag.G2 L →ₗ[L] G2LModel L :=
   ∑ p ∈ Finset.range 14, (RootOps.posCoord Tag.G2 L p).smulRight (g2LCast (g2LData p))
 
 theorem g2LPhi_posVec {q : ℕ} (hq : q < 14) :
     g2LPhi (RootOps.posVec Tag.G2 L q) = g2LCast (g2LData q) := by
-  have hq' : q < RootOps.dim Tag.G2 := by rw [dim_G2L]; exact hq
+  have hq' : q < RootOps.dim Tag.G2 := by rw [CFSG.LieType.Chevalley.dim_G2]; exact hq
   simp only [g2LPhi, LinearMap.sum_apply, LinearMap.smulRight_apply]
   rw [Finset.sum_eq_single q (fun p _ hp => by
       rw [RootOps.posCoord_posVec hq', ite_eq_right hp, zero_smul])
@@ -226,23 +226,15 @@ theorem g2LPsi_cast {q : ℕ} (hq : q < 14) :
   change g2LPsiCoord q (g2LCast (g2LData q)) • _ = _
   rw [g2LPsiCoord_cast, g2LPsiCoord_data q hq q hq, ite_eq_left rfl, Int.cast_one, one_smul]
 
-theorem ext_posVec_G2L {M : Type*} [AddCommGroup M] [Module L M]
-    {f g : RootModule Tag.G2 L →ₗ[L] M}
-    (h : ∀ p, p < 14 → f (RootOps.posVec Tag.G2 L p) = g (RootOps.posVec Tag.G2 L p)) : f = g := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  obtain ⟨p, hp, rfl⟩ := RootOps.posLabel_surjective b
-  have hp' : p < 14 := by rw [← dim_G2L]; exact hp
-  simpa [RootOps.posVec_eq_single hp] using h p hp'
-
 theorem g2LPsi_phi (x : RootModule Tag.G2 L) : g2LPsi (g2LPhi x) = x := by
   have h : g2LPsi ∘ₗ g2LPhi = (LinearMap.id : Module.End L (RootModule Tag.G2 L)) :=
-    ext_posVec_G2L fun p hp => by
+    Timmesfeld.CrossChar.ext_posVec_G2 fun p hp => by
       rw [LinearMap.comp_apply, g2LPhi_posVec hp, g2LPsi_cast hp, LinearMap.id_apply]
   exact congrArg (fun f => f x) h
 
 theorem trace_g2LPhi (x : RootModule Tag.G2 L) : Matrix.trace (g2LPhi x).1 = 0 := by
   have h : (Matrix.traceLinearMap (Fin 3) L L ∘ₗ LinearMap.fst L _ _) ∘ₗ g2LPhi = 0 :=
-    ext_posVec_G2L fun p hp => by
+    Timmesfeld.CrossChar.ext_posVec_G2 fun p hp => by
       rw [LinearMap.comp_apply, g2LPhi_posVec hp, LinearMap.zero_apply]
       change Matrix.trace ((g2LData p).1.map (Int.castRingHom L)) = 0
       have h0 := trace_g2LData p hp
@@ -381,8 +373,8 @@ theorem g2LPhi_elt {i j : Fin 3} (hij : i ≠ j) (t : L) :
       g2LRho (Matrix.SpecialLinearGroup.transvection hij t) ∘ₗ g2LPhi := by
   have hpos : RootOps.rootPos (⟨g2LSigma i j, isRoot_g2LSigma hij⟩ : Root Tag.G2) = g2LPos i j :=
     RootOps.rootPos_eq (g2LPos_spec i j hij).1 (g2LPos_spec i j hij).2
-  refine ext_posVec_G2L fun p hp => ?_
-  have hp' : p < RootOps.dim Tag.G2 := by rw [dim_G2L]; exact hp
+  refine Timmesfeld.CrossChar.ext_posVec_G2 fun p hp => ?_
+  have hp' : p < RootOps.dim Tag.G2 := by rw [CFSG.LieType.Chevalley.dim_G2]; exact hp
   obtain ⟨c1, c2, c3, hval⟩ := g2L_check i j hij p hp
   have hD : ∀ k, 1 ≤ k → k ≤ 3 →
       (rootOperatorFamily Tag.G2).D L ⟨g2LSigma i j, isRoot_g2LSigma hij⟩ k
@@ -757,7 +749,7 @@ theorem g2L_diag_eq (b : Fin Tag.G2.rank → Lˣ) :
   refine Units.ext ?_
   rw [coe_g2L]
   change g2LEnd _ = rootDiag b
-  refine ext_posVec_G2L fun p hp => ?_
+  refine Timmesfeld.CrossChar.ext_posVec_G2 fun p hp => ?_
   rw [g2LEnd_apply, g2LPhi_posVec hp, g2LRho_diag_data b p hp, map_smul, g2LPsi_cast hp]
   exact (rootDiag_posVec_G2 b p hp).symm
 
@@ -879,12 +871,6 @@ theorem g2ShortPairWords_complete :
           l ∈ g2ShortPairWords.map Prod.fst := by
   decide +kernel
 
-theorem wordProd_smul_g2L (l : List (Fin Tag.G2.rank)) (v : Fin Tag.G2.rank → ℤ) :
-    (coxeterSystem Tag.G2).wordProd l • v = l.foldr (reflect Tag.G2) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem g2LSigma_zero_one : g2LSigma 0 1 = Pi.single 0 1 := by decide +kernel
 
 theorem g2LWeight_one : g2LWeight 1 = Pi.single 1 1 := by decide +kernel
@@ -922,8 +908,8 @@ theorem exists_weyl_a2Pair_G2 {α β : Fin Tag.G2.rank → ℤ} (h : IsA2Pair α
       (by rw [← hβ'l]; exact hform) (by rw [← hβ'l]; exact hform'))
     obtain ⟨h0, h2⟩ := g2LongPairWords_spec ent hent
     refine ⟨w * (coxeterSystem Tag.G2).wordProd (g2PairWord ent.2), ?_, ?_⟩
-    · rw [mul_smul, wordProd_smul_g2L, h0, hα]
-    · rw [mul_smul, wordProd_smul_g2L, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
+    · rw [mul_smul, Quasithin.B42G2Cur.wordProd_smul_G2, h0, hα]
+    · rw [mul_smul, Quasithin.B42G2Cur.wordProd_smul_G2, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
   · right
     have hα : w • g2LWeight 1 = α := by rw [g2LWeight_one]; exact hw
     have hn : iform α α = 2 := by rw [← hα, iform_smul]; exact iform_g2LWeight 1
@@ -942,8 +928,8 @@ theorem exists_weyl_a2Pair_G2 {α β : Fin Tag.G2.rank → ℤ} (h : IsA2Pair α
       (by rw [← hβ'l]; exact hform) (by rw [← hβ'l]; exact hform'))
     obtain ⟨h0, h2⟩ := g2ShortPairWords_spec ent hent
     refine ⟨w * (coxeterSystem Tag.G2).wordProd (g2PairWord ent.2), ?_, ?_⟩
-    · rw [mul_smul, wordProd_smul_g2L, h0, hα]
-    · rw [mul_smul, wordProd_smul_g2L, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
+    · rw [mul_smul, Quasithin.B42G2Cur.wordProd_smul_G2, h0, hα]
+    · rw [mul_smul, Quasithin.B42G2Cur.wordProd_smul_G2, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
 
 end
 
@@ -958,15 +944,6 @@ section
 
 variable
   {L : Type} [Field L]
-
-theorem coe_xPar_mem_rootSubgroup_G2 {γ : Fin Tag.G2.rank → ℤ} (hγ : IsRoot Tag.G2 γ) (x : L) :
-    ((xPar (rootOperatorFamily Tag.G2) γ x : adjointGroup Tag.G2 L) : ModGL Tag.G2 L) ∈
-      rootSubgroup Tag.G2 L γ := by
-  have h := (rootOperatorFamily Tag.G2).pinnedX_eq_eltUnit L hγ
-    (((rootOperatorFamily Tag.G2).pinnedFamilySign γ : L) * x)
-  rw [← mul_assoc, (rootOperatorFamily Tag.G2).pinnedFamilySign_mul_self L, one_mul] at h
-  rw [xPar_of_isRoot hγ, RootOperatorFamily.coe_eltElement, ← h]
-  exact Subgroup.subset_closure ⟨_, rfl⟩
 
 theorem rootSubgroup_le_rootSpan_of_comm {S : Set (Fin Tag.G2.rank → ℤ)} {a b g : ℕ} {N : ℤ}
     (ha : a < 12) (hb : b < 12) (hg : g < 12)
@@ -1174,7 +1151,7 @@ section
 
 theorem a2BlockToral_G2 : A2BlockToral Tag.G2 := by
   intro L _ _ hL α β hpair
-  have h3 : (3 : L) ≠ 0 := three_ne_zero_of_ringChar_ne_three hL
+  have h3 : (3 : L) ≠ 0 := three_ne_zero_of_ringChar hL
   rcases exists_weyl_a2Pair_G2 hpair with ⟨v, h1, h2⟩ | ⟨v, h1, h2⟩
   · have key := a2BlockAt_of_frame hL ((g2L_isA2Frame (L := L)).transport v)
     simp only [h1, h2] at key
@@ -1207,9 +1184,6 @@ open scoped MatrixGroups
 theorem d4L_chain_add : ∀ i j k : Fin 3, chainRoot d4ChainA2 i j + chainRoot d4ChainA2 j k =
     chainRoot d4ChainA2 i k := by
   decide +kernel
-
-theorem d4LRep_bijective (L : Type) [Field L] : Function.Bijective (d4A2Rep L) :=
-  ⟨d4A2Rep_injective, d4A2Rep_surjective⟩
 
 @[expose] def d4LEquiv (L : Type) [Field L] :
     SL(3, L) ≃* subsystemGroup Tag.D4 L d4SuppA2 :=

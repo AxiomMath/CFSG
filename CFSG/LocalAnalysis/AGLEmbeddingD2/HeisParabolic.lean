@@ -45,7 +45,7 @@ theorem heisG2Family_holds :
 
 theorem kFactBlockFiveHeisParabolic_holds : KFactBlockFiveHeisParabolic :=
   kFactBlockFiveHeisParabolic_of
-    (asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved)
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved)
     CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds heisLinearFamily_holds
     heisSpFamily_holds heisSUFamily_holds heisSpinPlusFamily_holds heisSpinMinusFamily_holds
     heisG2Family_holds

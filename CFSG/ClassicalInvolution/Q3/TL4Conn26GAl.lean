@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26S4B
 public import CFSG.ClassicalInvolution.Q3.TL4OddBasic
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -151,7 +152,7 @@ theorem TightStd8R.not_le_omegaNbrGen_of_alpha (hs : TightStd8R r n Rd Sd z J S 
           have := (tightCore Rd).mul_mem ((tightCore Rd).mul_mem ((tightCore Rd).inv_mem hk') hwK)
             hk'
           simpa [mul_assoc] using this
-      exact le_oddCoreOf_of_normal_odd inf_le_left hnorm hodd hmem
+      exact S1911.le_oddCoreOf_of_le_of_odd inf_le_left hnorm hodd hmem
   obtain ⟨-, P, hP, hPnc⟩ := hΩ.omega1 _ hs.mem
   apply hPnc
   refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩

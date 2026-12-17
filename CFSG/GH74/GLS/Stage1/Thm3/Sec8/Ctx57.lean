@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx56
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,8 +21,8 @@ namespace Basic
 theorem card_le_mul_inf {G : Type*} [Group G] [Finite G] {C S S₁ : Subgroup G} {n : ℕ}
     (hCS : C ≤ S) (h2 : S₁.relIndex S ≤ n) : Nat.card ↥C ≤ n * Nat.card ↥(S₁ ⊓ C) := by
   have h1 : S₁.relIndex C ≤ S₁.relIndex S :=
-    Subgroup.relIndex_le_of_le_right hCS (relIndex_ne_zero' _ _)
-  have h3 := card_mul_relIndex_of_le (A := S₁ ⊓ C) (B := C) inf_le_right
+    Subgroup.relIndex_le_of_le_right hCS (relIndex_ne_zero_of_finite' _ _)
+  have h3 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := S₁ ⊓ C) (B := C) inf_le_right
   rw [Subgroup.inf_relIndex_right] at h3
   have h4 : Nat.card ↥(S₁ ⊓ C) * S₁.relIndex C ≤ Nat.card ↥(S₁ ⊓ C) * n :=
     Nat.mul_le_mul_left _ (h1.trans h2)
@@ -56,7 +61,7 @@ theorem card_S_eq_of_w_one (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W
   obtain ⟨hD, hY⟩ := hs.YData_of_concl86 hC hE
   subst hD
   obtain ⟨-, hto, htu', -⟩ := hC.2.2.2.2.1
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hto
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two hto
   have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have htu : t * u * t⁻¹ = u * z := by rw [ht'] at htu' ⊢; exact htu'
   have hDeq : Nh S h = zpowers t ⊔ zpowers w := hC.2.2.2.1.1
@@ -71,7 +76,7 @@ theorem card_S_eq_of_w_one (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W
 
 theorem relIndex_Y_S (_hII : II4_4_4_center) (_hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)
     (cfg : Cfg88 z S K₁ W₂ U u h Y t w) : Y.relIndex S = 4 := by
-  have h1 := Basic.card_mul_relIndex_of_le cfg.hY.Y_le_S
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex cfg.hY.Y_le_S
   have h3 : Nat.card ↥S = 256 := by rw [cfg.hS256]; norm_num
   rw [cfg.hY.card, h3] at h1
   omega
@@ -99,7 +104,7 @@ theorem W_dec (cfg : Cfg88 z S K₁ W₂ U u h Y t w) :
   have hmem : d₀ ∈ zpowers w := by
     rw [← cfg.hD₀]
     exact Subgroup.mem_inf.2 ⟨hd₀, hd₀W⟩
-  rcases (Basic.mem_zpowers_of_sq' cfg.hw2).1 hmem with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self cfg.hw2).1 hmem with h1 | h1
   · left
     rw [hxy, h1, mul_one]
     exact hy
@@ -147,7 +152,7 @@ theorem four_mul_card_cent_le (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K�
       have h1 := key d⁻¹ (inv_mem hd) _ hy
       have e : d⁻¹ * (d * y * d⁻¹) * d⁻¹⁻¹ = y := by group
       rwa [e] at h1
-  have hcard := Basic.card_sup_mul_card_inf' (A := A) (B := Nh S h) hDN
+  have hcard := M.card_sup_mul_card_inf (A := A) (B := Nh S h) hDN
   have hinf : A ⊓ Nh S h = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -204,15 +209,15 @@ theorem d_swap (h87 : conjugate E₁ t = E₁) (h88 : conjugate E₁ w = E₂) :
   rw [e]
   constructor
   · intro hy
-    have h1 : w * y * w⁻¹ ∈ conjugate E₁ t := mem_conjugate_iff.2 hy
+    have h1 : w * y * w⁻¹ ∈ conjugate E₁ t := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hy
     rw [h87] at h1
-    have h2 : y ∈ conjugate E₁ w := mem_conjugate_iff.2 h1
+    have h2 : y ∈ conjugate E₁ w := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 h1
     rwa [h88] at h2
   · intro hy
     rw [← h88] at hy
-    have h1 : w * y * w⁻¹ ∈ E₁ := mem_conjugate_iff.1 hy
+    have h1 : w * y * w⁻¹ ∈ E₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy
     rw [← h87] at h1
-    exact mem_conjugate_iff.1 h1
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
 
 theorem d_not_P (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U E₁ E₂)
     (cfg : Cfg88 z S K₁ W₂ U u h Y t w) (_hII : II4_4_4_center)
@@ -233,9 +238,9 @@ theorem d_not_P (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hE : EData Y U E�
   constructor
   · intro hy
     have : y ∈ conjugate E₁ (t * w) := by rw [h1]; exact hy
-    exact (hswap y).1 (mem_conjugate_iff.1 this)
+    exact (hswap y).1 (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this)
   · intro hy
-    have := mem_conjugate_iff.2 ((hswap y).2 hy)
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 ((hswap y).2 hy)
     rwa [h1] at this
 
 theorem cent_U_d (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)

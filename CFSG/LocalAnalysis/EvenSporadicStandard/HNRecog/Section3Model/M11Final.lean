@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.M11B
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.M11Cent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Transport
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,41 +22,10 @@ noncomputable def nativeEquivOpen : ↥NativeSporadic.M11 ≃* ↥CFSG.Open.M11 
   (NativeSporadic.M11.equivMapOfInjective (MulAut.conj m11Conj).toMonoidHom
     (MulAut.conj m11Conj).injective).trans (MulEquiv.subgroupCongr nativeM11_map_conj)
 
-theorem commutator_eq_top_of_simple {M : Type} [Group M] [IsSimpleGroup M]
-    (h : ∃ a b : M, a * b ≠ b * a) : _root_.commutator M = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator M) with hb | ht
-  · obtain ⟨a, b, hab⟩ := h
-    exfalso
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ _root_.commutator M :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact ht
-
-theorem eq_one_of_central_of_simple {M : Type} [Group M] [IsSimpleGroup M]
-    (h : ∃ a b : M, a * b ≠ b * a) {t : M} (ht : ∀ s : M, s * t = t * s) : t = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with hb | htop
-  · have : t ∈ Subgroup.center M := Subgroup.mem_center_iff.mpr fun s => by rw [ht s]
-    rw [hb, Subgroup.mem_bot] at this
-    exact this
-  · obtain ⟨a, b, hab⟩ := h
-    exfalso
-    apply hab
-    have : b ∈ Subgroup.center M := by rw [htop]; trivial
-    exact Subgroup.mem_center_iff.mp this a
-
 theorem m11_noncomm : ∃ a b : ↥CFSG.Open.M11, a * b ≠ b * a :=
   ⟨⟨m11a1, m11a1_mem⟩, ⟨m11b1, m11b1_mem⟩, fun h => by
     have h' := congrArg Subtype.val h
     exact absurd h' (by decide +kernel)⟩
-
-theorem exists_noncomm_of_mulEquiv {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    (h : ∃ a b : N, a * b ≠ b * a) : ∃ a b : M, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun hc => hab ?_⟩
-  have := congrArg e hc
-  simpa using this
 
 theorem exists_conj_m11zG (s : ↥CFSG.Open.M11) (hs : s * s = 1)
     (hs1 : s ≠ 1) : ∃ h : ↥CFSG.Open.M11, h * m11zG * h⁻¹ = s := by
@@ -156,13 +128,13 @@ theorem m11Facts_holds : M11Facts where
     obtain ⟨e⟩ := h
     have : IsSimpleGroup M :=
       e.isSimpleGroup_congr.mpr CFSG.ClassicalInvolution.Q3.isSimpleGroup_m11_kernel
-    exact commutator_eq_top_of_simple
+    exact commutator_eq_top_of_nonabelian
       (exists_noncomm_of_mulEquiv (e.trans nativeEquivOpen) m11_noncomm)
   center_trivial := fun M _ h t ht => by
     obtain ⟨e⟩ := h
     have : IsSimpleGroup M :=
       e.isSimpleGroup_congr.mpr CFSG.ClassicalInvolution.Q3.isSimpleGroup_m11_kernel
-    exact eq_one_of_central_of_simple
+    exact eq_one_of_forall_comm_of_simple
       (exists_noncomm_of_mulEquiv (e.trans nativeEquivOpen) m11_noncomm) ht
   one_class := fun M _ h s t hs ht hs1 ht1 => by
     obtain ⟨e⟩ := h

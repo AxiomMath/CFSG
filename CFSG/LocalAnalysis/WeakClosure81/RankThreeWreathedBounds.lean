@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GU
 public import CFSG.LocalAnalysis.WeakClosure81.PSLThreeInvolutionCentralizer
 public import CFSG.LocalAnalysis.WeakClosure81.PSUThreeInvolutionCentralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

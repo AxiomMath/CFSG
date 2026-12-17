@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeDerived
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -62,7 +63,7 @@ private theorem center_statedSU_three_three :
     exact congrArg (fun x : ↥S => ((x : GL (Fin 3) F9) : Matrix (Fin 3) (Fin 3) F9)) this
   have hD := hcomm ⟨CFSG.Open.StatedCenterThree.diagGL a,
     CFSG.Open.StatedCenterThree.diagGL_mem (q := 3 ^ 1) (by norm_num) haq⟩
-  have hdiag := CFSG.Open.StatedCenterThree.eq_diagonal_of_commute hinj hD.symm
+  have hdiag := eq_diagonal_of_mul_diagonal_eq hinj hD.symm
   have hP := hcomm ⟨CFSG.Open.StatedCenterThree.cyc3GL,
     CFSG.Open.StatedCenterThree.cyc3GL_mem (q := 3 ^ 1) (by norm_num)⟩
   change CFSG.Open.StatedCenterThree.cyc3 * M = M * CFSG.Open.StatedCenterThree.cyc3 at hP

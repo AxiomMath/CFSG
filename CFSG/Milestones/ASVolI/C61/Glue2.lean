@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,21 +13,13 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {H Λ K₁ : Subgroup G}
 
 omit [Finite G] in
-theorem burnsideC56_glue_exists_x {S X : Subgroup G} (h2 : S.relIndex X = 2) :
-    ∃ x ∈ X, x ∉ S := by
-  by_contra hcon
-  push Not at hcon
-  have : S.relIndex X = 1 := Subgroup.relIndex_eq_one.mpr hcon
-  omega
-
-omit [Finite G] in
 theorem burnsideC56_glue_c1 (hC : C61Concl Λ H (Λ ⊓ H) K₁) :
     (Λ ⊓ H).relIndex (Λ ⊓ Subgroup.normalizer ((Λ ⊓ H : Subgroup G) : Set G)) = 2 ∧
       thompsonJ (Λ ⊓ H) = baum (Λ ⊓ H) ∧
       ∀ x ∈ Λ ⊓ Subgroup.normalizer ((Λ ⊓ H : Subgroup G) : Set G), x ∉ Λ ⊓ H →
         (baum (Λ ⊓ H) : Set G) = (pCoreOf 2 H : Set G) * (ChC.rconj x (pCoreOf 2 H) : Set G) := by
   obtain ⟨⟨h2, h1⟩, -⟩ := hC
-  obtain ⟨x₀, hx₀, hx₀S⟩ := burnsideC56_glue_exists_x h2
+  obtain ⟨x₀, hx₀, hx₀S⟩ := exists_mem_diff_of_relIndex_two h2
   refine ⟨h2, (h1 x₀ hx₀ hx₀S).1, fun x hx hxS => ?_⟩
   have hb := (h1 x hx hxS).2
   have hle : conjR (pCoreOf 2 H) x ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := by

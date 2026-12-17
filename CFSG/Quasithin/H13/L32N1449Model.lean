@@ -1,7 +1,10 @@
 module
 
-public import Certificates.Certificate7201
 public import CFSG.Quasithin.H13.L32NO3Model3
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.H13.Q1449
+public import CFSG.Quasithin.H13.L32N1449Inputs
 
 public section
 
@@ -9,13 +12,10 @@ namespace CFSG.Quasithin.H13.Q1449Cert
 
 open Mat8Cert L1442M S7Cert S8Cert G5Cert O3Cert
 
-theorem q1449Check_eq : q1449Check = true :=
-  Certificates.certificate7201
-
 theorem q1449Check_parts :
     xsB = true ∧ cPWB = true ∧ alt0B = true ∧ expB = true ∧ cjB = true ∧ x0AB = true ∧
       betaB = true ∧ sigB = true ∧ irrB = true ∧ invRkB = true := by
-  have h := q1449Check_eq
+  have h := CertificateChecks.KernelH13.q1449Check_true
   simp only [q1449Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
@@ -79,7 +79,7 @@ theorem xsB_spec (hc : c < 2) :
     xsS c ∈ wE c ∧ xsS c ∉ om3FE ∧ mul8 (xsS c) (xsS c) = one8 := by
   have h := q1449Check_parts.1
   simp only [xsB, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h c (mem_zero_one hc)
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h c (CFSG.mem_zero_one hc)
   refine ⟨List.contains_iff_mem.mp h1, fun h' => ?_, h3⟩
   rw [List.contains_iff_mem.mpr h'] at h2
   exact Bool.noConfusion h2
@@ -123,7 +123,7 @@ theorem mem_WW_of_comm (hc : c < 2) {p : GL (Fin 8) (ZMod 2)} (hp : p ∈ PP c)
   have h := q1449Check_parts.2.1
   simp only [cPWB, List.all_eq_true, Bool.or_eq_true, Std.HashSet.contains_ofList,
     List.contains_iff_mem, Bool.not_eq_true', List.all_eq_false, beq_iff_eq] at h
-  rcases h c (mem_zero_one hc) _ ((mem_PP_iff hc p).mp hp) with h1 | ⟨w, hw, hne⟩
+  rcases h c (CFSG.mem_zero_one hc) _ ((mem_PP_iff hc p).mp hp) with h1 | ⟨w, hw, hne⟩
   · exact (mem_WW_iff hc p).mpr h1
   · exfalso
     apply hne
@@ -151,7 +151,7 @@ theorem x0_alt (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 8) (ZMod
     G5Cert.b5V ((x₀ : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec v) v = 0 := by
   have h := q1449Check_parts.2.2.1
   simp only [alt0B, List.all_eq_true, Bool.not_eq_true', List.mem_range] at h
-  have h1 := h c (mem_zero_one hc) (code8 v) (code8_lt v)
+  have h1 := h c (CFSG.mem_zero_one hc) (code8 v) (code8_lt v)
   rw [← vec8_code8 v, mulVec_vec8, hx₀, ← b5N_spec, h1]
   rfl
 
@@ -161,7 +161,7 @@ theorem cen_pow (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 8) (ZMo
   simp only [expB, List.all_eq_true, List.mem_filter, beq_iff_eq, and_imp] at h
   refine eq_one_of_colsOf ?_
   rw [colsOf_pow]
-  refine h c (mem_zero_one hc) _ ((mem_gam_iff hc x).mp hx) ?_
+  refine h c (CFSG.mem_zero_one hc) _ ((mem_gam_iff hc x).mp hx) ?_
   rw [← hx₀, ← colsOf_mul, ← colsOf_mul, ← Units.val_mul, ← Units.val_mul, hxc]
 
 theorem mem_span_iff (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 8) (ZMod 2)) = xsS c)
@@ -183,7 +183,7 @@ theorem mem_span_iff (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 8)
     have h1 := himg (code8 w) (List.mem_range.mpr (code8_lt w))
     have h2 : mv8 (xsS c) (code8 w) ^^^ code8 w =
         code8 ((x₀ : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec w + w) := by
-      rw [← code8_vec8 (O3Cert.xor_lt_256 (mv8_lt ((subB_spec (wB_spec hc).2.1).1 _
+      rw [← code8_vec8 (CFSG.xor_lt_256 (mv8_lt ((subB_spec (wB_spec hc).2.1).1 _
         (xsB_spec hc).1) _) (code8_lt w)), vec8_xor, ← hx₀, ← mulVec_vec8, vec8_code8]
     rwa [h2] at h1
 
@@ -193,7 +193,7 @@ theorem exists_conj_x0 (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 
   have h := q1449Check_parts.2.2.2.2.1
   simp only [cjB, List.all_eq_true, Bool.or_eq_true, Std.HashSet.contains_ofList,
     List.contains_iff_mem, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h
-  rcases h c (mem_zero_one hc) _ ((mem_WW_iff hc w).mp hw) with h3 | ⟨t, -, ⟨⟨ht1, ht2⟩, ht3⟩, ht4⟩
+  rcases h c (CFSG.mem_zero_one hc) _ ((mem_WW_iff hc w).mp hw) with h3 | ⟨t, -, ⟨⟨ht1, ht2⟩, ht3⟩, ht4⟩
   · exact absurd ((mem_omega3_iff w).mpr h3) hw3
   · obtain ⟨k, hk, hk'⟩ := exists_cols_gam hc ht2
     refine ⟨k, hk, ?_⟩
@@ -262,7 +262,7 @@ theorem betaB_spec (hc : c < 2) :
       ∀ j < 5, mv8 (betaC c) ((fiveS c).getD j 0) = fL.getD j 0 := by
   have h := q1449Check_parts.2.2.2.2.2.2.1
   simp only [betaB, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, List.mem_range] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h c (mem_zero_one hc)
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h c (CFSG.mem_zero_one hc)
   refine ⟨fun v hv => ?_, h2, h3⟩
   have h4 := Bool.eq_iff_iff.mp (h1 v hv)
   rw [beq_iff_eq, List.contains_iff_mem] at h4
@@ -306,7 +306,7 @@ theorem sigB_spec (hc : c < 2) {a : List ℕ} (ha : a ∈ elemsOf (aL c)) :
   have h := q1449Check_parts.2.2.2.2.2.2.2.1
   simp only [sigB, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     beq_iff_eq, beq_eq_false_iff_ne, List.contains_iff_mem, List.mem_range] at h
-  obtain ⟨h1, h2⟩ := h c (mem_zero_one hc) a ha
+  obtain ⟨h1, h2⟩ := h c (CFSG.mem_zero_one hc) a ha
   refine ⟨h1, fun hs => ?_⟩
   rcases h2 with h2 | h2
   · exact absurd hs h2
@@ -411,7 +411,7 @@ theorem irrB_spec (hc : c < 2) : ∀ v < 256, v ∈ spanN (imgBasis (xsS c)) ∨
   have h := q1449Check_parts.2.2.2.2.2.2.2.2.1
   simp only [irrB, List.all_eq_true, Bool.or_eq_true, Std.HashSet.contains_ofList,
     List.contains_iff_mem, List.mem_range] at h
-  exact h c (mem_zero_one hc)
+  exact h c (CFSG.mem_zero_one hc)
 
 theorem eq_top_of_irr (hc : c < 2) (hx₀ : colsOf (x₀ : Matrix (Fin 8) (Fin 8) (ZMod 2)) = xsS c)
     (S : Submodule (ZMod 2) (Fin 8 → ZMod 2))
@@ -439,7 +439,7 @@ theorem invRkB_spec (hc : c < 2) : ∀ x ∈ gamE c, x = one8 ∨ mul8 x x ≠ o
   simp only [invRkB, List.all_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true',
     beq_eq_false_iff_ne] at h
   intro x hx
-  rcases h c (mem_zero_one hc) x hx with (((h1 | h1) | h1) | h1) | h1
+  rcases h c (CFSG.mem_zero_one hc) x hx with (((h1 | h1) | h1) | h1) | h1
   · exact Or.inl h1
   · exact Or.inr (Or.inl h1)
   · exact Or.inr (Or.inr (Or.inl h1))

@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Misc.OqSearchSound
 import CFSG.Certificates.Kernel.Misc.OqCertSound
 import CFSG.Certificates.Kernel.Misc.OqElemSound
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqDataKill
+import CFSG.Shared.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqInputs
 
 public section
 
@@ -21,10 +22,6 @@ theorem search2K_sound (u : Bool) {t : ℕ} (ht : t < 64) :
     (search2K (b2n u) t).map unpack6 = oqFrom u t :=
   search2K_sound' u ht
 
-theorem sortedK_sound {L : List ℕ} (h : sortedK L = true) :
-    strictSorted (L.map fun x => codeT (unpack6 x)) = true :=
-  sortedK_sound' h
-
 theorem validK_sound (u : Bool) {P : ℕ} (h : validK (b2n u) P = true) :
     validT u (unpack6 P) = true :=
   validK_sound' u h
@@ -37,11 +34,6 @@ theorem certK_sound (u : Bool) {P : ℕ} {ws : List (List ℕ)} {v w : ℕ}
     (hws : ∀ x ∈ ws, ∀ a ∈ x, a < 4) (h : certK (b2n u) P ws v w = true) : validCert u (unpack6 P) (ws, v, w) = true :=
   certK_sound' u hws h
 
-theorem conjK_sound {P r : ℕ} {w : List ℕ} (h : conjK P r w = true) :
-    (∀ a ∈ w, a < 3) ∧
-      compT (evalW (unpack6 P) w) (unpack6 P) = compT (unpack6 r) (evalW (unpack6 P) w) :=
-  conjK_sound' h
-
 theorem elem_sound (u : Bool) {R S BR I : List ℕ} (hinv : invsK (b2n u) R BR = true)
     (h : ∀ s ∈ S, elemT (b2n u) (rtK R BR) I (tabK s) (bOfK (b2n u) s) = true) :
     ∀ r ∈ R, ∀ s ∈ S,
@@ -53,54 +45,28 @@ theorem elem_sound (u : Bool) {R S BR I : List ℕ} (hinv : invsK (b2n u) R BR =
           compT (unpack6 r) (unpack6 s) ∈ I.map unpack6) :=
   elem_sound' u hinv h
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> simp [impB]
-
-theorem notB_iff {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
 theorem allL_iff' {L : List ℕ} {f : ℕ → Bool} : allL L f = true ↔ ∀ x ∈ L, f x = true := by
   induction L with
   | nil => exact ⟨fun _ x hx => absurd hx List.not_mem_nil, fun _ => rfl⟩
   | cons x t ih =>
     change andB (f x) (allL t f) = true ↔ _
-    rw [andB_iff, ih, List.forall_mem_cons]
+    rw [KS.SlpPc.slw_and, ih, List.forall_mem_cons]
 
 theorem allN_iff' {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ i, i < m → f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ m ih =>
     change andB (f m) (allN m f) = true ↔ _
-    rw [andB_iff, ih, Nat.forall_lt_succ_right, and_comm]
-
-theorem memK_iff {x : ℕ} {L : List ℕ} : memK x L = true ↔ x ∈ L := by
-  induction L with
-  | nil =>
-    refine ⟨fun h => ?_, fun h => absurd h List.not_mem_nil⟩
-    change false = true at h
-    exact absurd h (by decide)
-  | cons y t ih =>
-    change orB (Nat.beq y x) (memK x t) = true ↔ _
-    rw [List.mem_cons, ← ih]
-    cases h : Nat.beq y x
-    · have hne : x ≠ y := fun e => Nat.ne_of_beq_eq_false h e.symm
-      change memK x t = true ↔ _
-      simp [hne]
-    · have he : x = y := (Nat.eq_of_beq_eq_true h).symm
-      change true = true ↔ _
-      simp [he]
+    rw [KS.SlpPc.slw_and, ih, Nat.forall_lt_succ_right, and_comm]
 
 theorem nodupK_sound {L : List ℕ} (h : nodupK L = true) : L.Nodup := by
   induction L with
   | nil => exact List.nodup_nil
   | cons x t ih =>
     change andB (notB (memK x t)) (nodupK t) = true at h
-    rw [andB_iff, notB_iff] at h
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_not] at h
     refine List.nodup_cons.2 ⟨fun hx => ?_, ih h.2⟩
-    rw [← memK_iff, h.1] at hx
+    rw [← eMemK_iff, h.1] at hx
     exact absurd hx (by decide)
 
 theorem isNilK_iff {α : Type} {L : List α} : isNilK L = true ↔ L = [] := by
@@ -126,16 +92,8 @@ theorem eqLN_sound {a b : List ℕ} (h : eqLN a b = true) : a = b := by
       exact absurd h (by decide)
     | cons y s =>
       change andB (Nat.beq x y) (eqLN t s) = true at h
-      rw [andB_iff] at h
+      rw [KS.SlpPc.slw_and] at h
       rw [Nat.eq_of_beq_eq_true h.1, ih h.2]
-
-theorem lenK_eq (L : List ℕ) : lenK L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons _ t ih =>
-    change Nat.succ (lenK t) = _
-    rw [ih]
-    rfl
 
 theorem dropK_eq {α : Type} (a : ℕ) (L : List α) : dropK a L = L.drop a := by
   induction a generalizing L with
@@ -186,14 +144,6 @@ theorem headK_eq (R : List ℕ) : headK R = R.map (· % 64) := by
     rw [ih, fld6_zero]
     rfl
 
-theorem appK_eq {α : Type} (l₁ l₂ : List α) : appK l₁ l₂ = l₁ ++ l₂ := by
-  induction l₁ with
-  | nil => rfl
-  | cons a t ih =>
-    change List.cons a (appK t l₂) = _
-    rw [ih]
-    rfl
-
 theorem level2K_append (u k : ℕ) (A B : List (ℕ × List ℕ × List ℕ)) :
     level2K u k (A ++ B) = level2K u k A ++ level2K u k B := by
   induction A with
@@ -201,7 +151,7 @@ theorem level2K_append (u k : ℕ) (A B : List (ℕ × List ℕ × List ℕ)) :
   | cons st t ih =>
     change appK (step2K u k st) (level2K u k (t ++ B)) =
       appK (step2K u k st) (level2K u k t) ++ level2K u k B
-    rw [appK_eq, appK_eq, ih, List.append_assoc]
+    rw [appK_eqP, appK_eqP, ih, List.append_assoc]
 
 theorem fstsK_append (A B : List (ℕ × List ℕ × List ℕ)) :
     fstsK (A ++ B) = fstsK A ++ fstsK B := by
@@ -229,11 +179,11 @@ theorem badK_sound (u : Bool) {R : List ℕ} (h : badK (b2n u) R = true) {t : �
     (hR : ∀ r ∈ R, r % 64 ≠ t) : oqFrom u t = [] := by
   have h1 : impB (notB (memK t (headK R))) (isNilK (search2K (b2n u) t)) = true :=
     allN_iff'.1 h t ht
-  rw [impB_iff, notB_iff] at h1
+  rw [Ext.impB_iff, KS.SlpPc.slw_not] at h1
   have h2 : memK t (headK R) = false := by
     cases hm : memK t (headK R)
     · rfl
-    · rw [memK_iff, headK_eq] at hm
+    · rw [eMemK_iff, headK_eq] at hm
       obtain ⟨r, hr, hrt⟩ := List.mem_map.1 hm
       exact absurd hrt (hR r hr)
   rw [← search2K_sound u ht, isNilK_iff.1 (h1 h2), List.map_nil]
@@ -245,7 +195,7 @@ theorem conjsK_sound {KR : List ℕ} {D : List (ℕ × List ℕ × ℕ)} (h : co
   | cons e t ih =>
     change andB (andB (Nat.blt e.2.2 (lenK KR)) (conjK e.1 (getK KR e.2.2) e.2.1))
       (conjsK KR t) = true at h
-    rw [andB_iff, andB_iff, Nat.blt_eq, lenK_eq, getK_eq] at h
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, Nat.blt_eq, lenK_eq', getK_eq] at h
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h.1
@@ -263,7 +213,7 @@ theorem certsK_sound {u : ℕ} {KR : List ℕ} {CD : List (List (List ℕ) × �
       exact absurd h (by decide)
     | cons c s =>
       change andB (andB (validK u P) (certK u P c.1 c.2.1 c.2.2)) (certsK u t s) = true at h
-      rw [andB_iff, andB_iff] at h
+      rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and] at h
       intro x hx
       rcases List.mem_cons.1 hx with rfl | hx
       · exact ⟨h.1.1, c.1, c.2.1, c.2.2, h.1.2⟩

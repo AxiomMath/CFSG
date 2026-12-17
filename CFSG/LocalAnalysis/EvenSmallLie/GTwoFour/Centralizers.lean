@@ -7,6 +7,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2Even
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2LongRoot
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.Unipotent
 public import CFSG.LieType.Chevalley.SignKernelComponentPerfect
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -24,33 +32,6 @@ local notation "X" => pinnedX Tag.G2 K
 theorem le_commutator_of_map_subtype {M : Type*} [Group M] {H : Subgroup M} {Z : Subgroup H}
     (h : Z.map H.subtype ≤ ⁅Z.map H.subtype, Z.map H.subtype⁆) : Z ≤ ⁅Z, Z⁆ := by
   rwa [← Subgroup.map_commutator, Subgroup.map_le_map_iff_of_injective H.subtype_injective] at h
-
-theorem commutator_eq_of_le {M : Type*} [Group M] {H : Subgroup M} (h : H ≤ ⁅H, H⁆) :
-    ⁅H, H⁆ = H :=
-  le_antisymm (Subgroup.commutator_le.2 fun _ ha _ hb =>
-    mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)) h
-
-theorem conj_mem_commutator {M : Type*} [Group M] {H : Subgroup M} {n w : M} (hn : n ∈ H)
-    (hw : w ∈ ⁅H, H⁆) : n * w * n⁻¹ ∈ ⁅H, H⁆ := by
-  have hwH : w ∈ H := Subgroup.commutator_le_self H hw
-  have h := mul_mem (Subgroup.commutator_mem_commutator hn hwH) hw
-  rwa [commutatorElement_def, inv_mul_cancel_right] at h
-
-theorem map_subtype_centralizer {M : Type*} [Group M] (H : Subgroup M) (x : H) :
-    (Subgroup.centralizer {x}).map H.subtype = H ⊓ Subgroup.centralizer {(x : M)} := by
-  ext g
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hh) H.subtype
-  · rintro ⟨hg, hgx⟩
-    refine ⟨⟨g, hg⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
-    exact Commute.of_map H.subtype_injective (Subgroup.mem_centralizer_singleton_iff.1 hgx)
-
-theorem commutator_subgroupOf_eq {M : Type*} [Group M] {H M' : Subgroup M} (hle : H ≤ M')
-    (h : ⁅H, H⁆ = H) : ⁅H.subgroupOf M', H.subgroupOf M'⁆ = H.subgroupOf M' := by
-  refine commutator_eq_of_le (le_commutator_of_map_subtype ?_)
-  rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hle, h]
 
 theorem pinnedX_mem_commutator
     {S : Subgroup (ModGL .G2 K)} {α : Fin Tag.G2.rank → ℤ}
@@ -74,27 +55,6 @@ theorem torus_conj_pow
 section CharTwo
 
 variable [CharP K 2]
-
-omit [CharP K 2] in
-theorem sq_add_self_add_one (hK : Nat.card K = 4) {ω : K} (h0 : ω ≠ 0) (h1 : ω ≠ 1) :
-    ω ^ 2 + ω + 1 = 0 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have hpow : (Units.mk0 ω h0) ^ 3 = 1 := by rw [← h3]; exact pow_card_eq_one'
-  have hpow' : ω ^ 3 = 1 := by
-    have := congrArg Units.val hpow
-    rwa [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hpow'
-  exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 h1)
-
-omit [CharP K 2] in
-theorem eq_or_eq_sq_of_sq_add {ω d : K} (hω : ω ^ 2 + ω + 1 = 0) (hd : d ^ 2 + d + 1 = 0) :
-    d = ω ∨ d = ω ^ 2 := by
-  have h : (d - ω) * (d - ω ^ 2) = 0 := by
-    linear_combination hd + (ω - 1 - d) * hω
-  rcases mul_eq_zero.1 h with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_zero.1 h)
 
 theorem exists_unit_ne_one (hK : Nat.card K = 4) :
     ∃ ω : Kˣ, (ω : K) ≠ 1 ∧ (ω : K) ^ 2 ≠ 1 ∧ (ω : K) ^ 2 + (ω : K) + 1 = 0 := by
@@ -120,40 +80,7 @@ theorem ringEquiv_apply_eq_or (hK : Nat.card K = 4) (σ : K ≃+* K) (c : K) :
   have hc := sq_add_self_add_one hK h0 h1
   have hσ : σ c ^ 2 + σ c + 1 = 0 := by
     rw [← map_pow, ← map_add, ← map_one σ, ← map_add, hc, map_zero]
-  exact eq_or_eq_sq_of_sq_add hc hσ
-
-omit [CharP K 2] in
-theorem ringEquiv_mul_self (hK : Nat.card K = 4) (σ : K ≃+* K) : σ * σ = 1 := by
-  refine RingEquiv.ext fun c => ?_
-  change σ (σ c) = c
-  by_cases h0 : c = 0
-  · subst h0; simp
-  by_cases h1 : c = 1
-  · subst h1; simp
-  have hc := sq_add_self_add_one hK h0 h1
-  rcases ringEquiv_apply_eq_or hK σ c with h | h
-  · rw [h, h]
-  · rw [h, map_pow, h]
-    linear_combination c * (c - 1) * hc
-
-omit [CharP K 2] in
-theorem ringEquiv_eq_sq (hK : Nat.card K = 4) {σ : K ≃+* K} (hσ : σ ≠ 1) (c : K) :
-    σ c = c ^ 2 := by
-  obtain ⟨c₀, hc₀⟩ : ∃ c₀, σ c₀ ≠ c₀ := by
-    by_contra h
-    push Not at h
-    exact hσ (RingEquiv.ext h)
-  have h00 : c₀ ≠ 0 := fun h => hc₀ (by rw [h, map_zero])
-  have h01 : c₀ ≠ 1 := fun h => hc₀ (by rw [h, map_one])
-  have hc₀sq := sq_add_self_add_one hK h00 h01
-  have hσc₀ : σ c₀ = c₀ ^ 2 := (ringEquiv_apply_eq_or hK σ c₀).resolve_left hc₀
-  by_cases h0 : c = 0
-  · subst h0; simp
-  by_cases h1 : c = 1
-  · subst h1; simp
-  rcases eq_or_eq_sq_of_sq_add hc₀sq (sq_add_self_add_one hK h0 h1) with rfl | rfl
-  · exact hσc₀
-  · rw [map_pow, hσc₀]
+  exact root_cases hc hσ
 
 omit [CharP K 2] in
 theorem xUnit_inv
@@ -175,11 +102,11 @@ theorem commutator_rankOne
     rw [← key]
     exact Subgroup.commutator_mem_commutator (torusElt_mem_g2RankOne i ω)
       (xUnit_mem_g2RankOne i _)
-  refine commutator_eq_of_le ((Subgroup.closure_le _).2 ?_)
+  refine commutator_self_eq_of_le ((Subgroup.closure_le _).2 ?_)
   rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
   · exact hx c
   · rw [SetLike.mem_coe, yUnit_eq_conj]
-    exact conj_mem_commutator (weylElt_mem_g2RankOne i 1) (hx _)
+    exact conj_mem_commutator_self (weylElt_mem_g2RankOne i 1) (hx _)
 
 theorem le_commutator_centralizer_c
     [Finite K] (hK : Nat.card K = 4) :
@@ -240,7 +167,7 @@ theorem commutator_centralizer_rootX_c
     [Finite K] (hK : Nat.card K = 4) :
     ⁅Subgroup.centralizer {rootX rootC (1 : K)}, Subgroup.centralizer {rootX rootC (1 : K)}⁆ =
       Subgroup.centralizer {rootX rootC (1 : K)} := by
-  refine commutator_eq_of_le (le_commutator_of_map_subtype ?_)
+  refine commutator_self_eq_of_le (le_commutator_of_map_subtype ?_)
   rw [map_subtype_centralizer]
   exact le_commutator_centralizer_c hK
 
@@ -263,7 +190,7 @@ abbrev rankOneA
 theorem commutator_rankOneA
     (hK : Nat.card K = 4) :
     ⁅rankOneA K, rankOneA K⁆ = rankOneA K :=
-  commutator_subgroupOf_eq (g2RankOne_le_adjointGroup g2ia) (commutator_rankOne hK g2ia)
+  perfect_subgroupOf (g2RankOne_le_adjointGroup g2ia) (commutator_rankOne hK g2ia)
 
 theorem rankOneA_le_centralizer
     [Finite K] :
@@ -272,33 +199,6 @@ theorem rankOneA_le_centralizer
   intro l hl
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.1 hl) 1).eq
-
-theorem eq_one_of_commute_uSL_vSL {M : SL2 K} (hu : M * uSL 1 = uSL 1 * M)
-    (hv : M * vSL 1 = vSL 1 * M) : M = 1 := by
-  have hu' := congrArg (fun N : SL2 K => (N : Matrix (Fin 2) (Fin 2) K)) hu
-  have hv' := congrArg (fun N : SL2 K => (N : Matrix (Fin 2) (Fin 2) K)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hu' hv'
-  have e00 := congrFun (congrFun hu' 0) 0
-  have e01 := congrFun (congrFun hu' 0) 1
-  have f00 := congrFun (congrFun hv' 0) 0
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 f00
-  have hr : (M : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    linear_combination e00
-  have hq : (M : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
-    linear_combination f00
-  have hps : (M : Matrix (Fin 2) (Fin 2) K) 0 0 = (M : Matrix (Fin 2) (Fin 2) K) 1 1 := by
-    linear_combination e01
-  have hdet := M.2
-  rw [Matrix.det_fin_two] at hdet
-  have hp : (M : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
-    have h2 : ((M : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) ^ 2 = 0 := by
-      linear_combination hdet + (M : Matrix (Fin 2) (Fin 2) K) 0 0 * hps +
-        (M : Matrix (Fin 2) (Fin 2) K) 0 1 * hr +
-        (1 - (M : Matrix (Fin 2) (Fin 2) K) 0 0) * (CharTwo.two_eq_zero (R := K))
-    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
-  have hs : (M : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := hps ▸ hp
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hp, hq, hr, hs]
 
 omit [CharP K 2] in
 theorem entrywise_mem_g2RankOne_a
@@ -377,7 +277,7 @@ theorem mul_self_eq_one_of_fix
       (by rw [hρu, units_map_entrywise_pinnedX, map_one])
     have hv1 := hcomm (vSL 1) (by rw [hρv, ← yUnit_g2ia]; exact yUnit_mem_g2RankOne _ _)
       (by rw [hρv, units_map_entrywise_pinnedX, map_one])
-    rw [eq_one_of_commute_uSL_vSL (hρi hu1) (hρi hv1), map_one]
+    rw [StandardType.ExcFramesHalf.eq_one_of_commute_uSL_vSL_charTwo (hρi hu1) (hρi hv1), map_one]
   subst hl₀1
   change m * 1 = (g : ModGL .G2 K) at hml₀
   rw [mul_one] at hml₀
@@ -447,9 +347,9 @@ theorem pinnedX_mem_commutator_longF2
   obtain ⟨ε₁, hε₁, h₁⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hr7
   obtain ⟨ε₂, hε₂, h₂⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hr10
   obtain ⟨ε₃, hε₃, h₃⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hr11
-  rw [eq_one_of_mul_self_eq_one_two hε₁] at h₁
-  rw [eq_one_of_mul_self_eq_one_two hε₂] at h₂
-  rw [eq_one_of_mul_self_eq_one_two hε₃] at h₃
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₁] at h₁
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₂] at h₂
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₃] at h₃
   set n := canonicalRep (coxeterSystem .G2) K w
   have hid := congrArg (fun y => n * y * n⁻¹) (g2_pinnedX_commutator_long (K := K) 1 1)
   have e : ∀ a₁ a₂ a₃ a₄ : ModGL .G2 K, n * (a₁ * a₂ * a₃ * a₄) * n⁻¹ =
@@ -463,7 +363,7 @@ theorem pinnedX_mem_commutator_longF2
 
 theorem commutator_longF2 :
     ⁅longF2 K, longF2 K⁆ = longF2 K :=
-  commutator_eq_of_le ((Subgroup.closure_le _).2 fun _ ⟨_, hγ, h⟩ =>
+  commutator_self_eq_of_le ((Subgroup.closure_le _).2 fun _ ⟨_, hγ, h⟩ =>
     h ▸ pinnedX_mem_commutator_longF2 hγ)
 
 omit [CharP K 2] in
@@ -474,7 +374,7 @@ theorem mul_self_mem_inner
     (by rw [hK]; norm_num)
   have h : α * α ∈ Θ.ker := by
     rw [MonoidHom.mem_ker, map_mul]
-    exact ringEquiv_mul_self hK _
+    exact OddStandard.Seitz77.ringAut_mul_self_eq_one hK _
   rw [hker] at h
   exact h
 
@@ -496,7 +396,7 @@ theorem exists_conj_eq_frobenius
       ψ' * α * ψ'⁻¹ = β := by
     by_cases hψ1 : Θ ψ = 1
     · exact ⟨ψ, by rw [← MonoidHom.mem_ker, hker] at hψ1; exact hψ1, hψ⟩
-    · have hΘψ : ∀ c, Θ ψ c = c ^ 2 := ringEquiv_eq_sq hK hψ1
+    · have hΘψ : ∀ c, Θ ψ c = c ^ 2 := UnitarySix.YamadaInputs.eq_sq_of_ne_one hK hψ1
       have hδ' : δ = (Θ ψ).toRingHom :=
         RingHom.ext fun c => by rw [hδ]; exact (hΘψ c).symm
       have hΘβ : Θ β = Θ ψ := by

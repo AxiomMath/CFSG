@@ -115,8 +115,8 @@ theorem frobAut_pow_f {f : ℕ} (hf : Nat.card K = 2 ^ f) :
     linear_combination h4 - b * h2
   have hAr : A = reflMat (Qm n hn4 b c) (tailVec n hn) (tailVec_form_ne_zero n hn b c) := by
     apply Units.ext
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hAv,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAv,
       reflMat_mulVec_one _ (tailVec_form n hn b c), polar_tailVec, hpb]
   rw [frobAut, ← map_pow, hTf, tailRefl, reflAut]
   congr 2

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Prop27.Defs
 public import CFSG.GH74.GLS.Prop27.EndGame
 public import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -94,7 +96,7 @@ theorem locBal2_of_benderType_suzuki
       have hodd' : Odd (orderOf ((MulAut.conjNormal (H := N) x) q * q⁻¹)) := by
         rw [← Subgroup.orderOf_coe, hyeq]
         exact hNodd _ hy
-      have h1 := eq_one_of_isPGroup_two_of_odd_orderOf hQ2 hyQ hodd'
+      have h1 := eq_one_of_odd_of_mem hQ2 hyQ hodd'
       exact mul_inv_eq_one.mp h1
     obtain ⟨r, hrZ, hr⟩ := hBT.lemma_3_6_a Q (MulAut.conjNormal (H := N) x) hσQ
     have hxr : x = (r : X) := hcent_eq x r hr
@@ -102,11 +104,11 @@ theorem locBal2_of_benderType_suzuki
     have hodd'' : Odd (orderOf r) := by
       rw [← Subgroup.orderOf_coe, ← hxr]
       exact hNodd x hx
-    have hr1 := eq_one_of_isPGroup_two_of_odd_orderOf hQ2 hrQ hodd''
+    have hr1 := eq_one_of_odd_of_mem hQ2 hrQ hodd''
     rw [hxr, hr1]
     rfl
   obtain ⟨g, hg, hg1⟩ := hc.exists_conj_rootCenter hu2 hu1
-  refine pPrimeCore_centralizer_eq_bot_of_mulEquiv (MulAut.conj ((g : X)⁻¹)) ?_
+  refine ComponentClassification.GSThmB.QPUJ.Even.pPrimeCore_centralizer_eq_bot_of_mulEquiv (MulAut.conj ((g : X)⁻¹)) ?_
   have hconj : (MulAut.conj ((g : X)⁻¹) : MulAut X) e0 =
       (((g⁻¹ * ⟨e0, hmemN⟩ * g : ↥N)) : X) := by
     simp

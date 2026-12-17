@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,21 +17,6 @@ universe u v
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem mul_mul_inv_of_mem_center {z : G} (hz : z ∈ center G) (g : G) : z * g * z⁻¹ = g := by
-  rw [← mem_center_iff.1 hz g, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_mul_of_mem_center {c d : G} (hc : c ∈ center G)
-    (hd : d ∈ center G) (a b : G) : ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have hda : a * d = d * a := mem_center_iff.1 hd a
-  calc ⁅c * a, d * b⁆ = c * (a * (d * b) * a⁻¹) * c⁻¹ * (d * b)⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = a * (d * b) * a⁻¹ * (d * b)⁻¹ := by rw [mul_mul_inv_of_mem_center hc]
-    _ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by
-        rw [← mul_assoc a d b, hda]
-        group
-    _ = ⁅a, b⁆ := by rw [mul_mul_inv_of_mem_center hd, commutatorElement_def]
 
 end Central
 
@@ -117,7 +105,7 @@ theorem exists_surjective_of_isPerfect [Finite K] [Finite P] [Group.IsPerfect P]
       obtain ⟨s, hs⟩ := hdecomp x
       obtain ⟨t, ht⟩ := hdecomp y
       have e : ⁅x, y⁆ = ⁅α s, α t⁆ := by
-        have h := commutatorElement_mul_mul_of_mem_center hs ht (α s) (α t)
+        have h := commutatorElement_mul_central' hs ht (α s) (α t)
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e, ← map_commutatorElement]
       exact ⟨_, rfl⟩
@@ -262,3 +250,106 @@ theorem sylow_two_of_isPerfect [Finite K] [Finite P] [Group.IsPerfect P]
 end TwoPart
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+universe u
+open Subgroup
+
+public theorem odd_card_ker_of_two_cover_trivial {T : Type*} [Group T] {E : Type u} [Group E] [Finite E]
+    [Group.IsPerfect E] (η : E →* T) (hη : Function.Surjective η) (hC : η.ker ≤ center E)
+    (H : ∀ {E' : Type u} [Group E'] [Finite E'] [Group.IsPerfect E'] (θ : E' →* T),
+      Function.Surjective θ → θ.ker ≤ center E' → IsPGroup 2 θ.ker → θ.ker = ⊥) :
+    Odd (Nat.card η.ker) := by
+  set N := CFSG.LieType.Steinberg.oddPart η.ker hC
+  have hN : N ≤ η.ker := fun _ hc => hc.1
+  set η' : E ⧸ N →* T := QuotientGroup.lift N η hN
+  have hη'mk : ∀ x : E, η' (x : E ⧸ N) = η x := fun x => QuotientGroup.lift_mk _ _ _
+  have hη' : Function.Surjective η' := by
+    intro q
+    obtain ⟨x, rfl⟩ := hη q
+    exact ⟨x, hη'mk x⟩
+  have hker' : η'.ker = η.ker.map (QuotientGroup.mk' N) := QuotientGroup.ker_lift N η hN
+  have hcen' : η'.ker ≤ center (E ⧸ N) := by
+    rw [hker']
+    rintro _ ⟨c, hc, rfl⟩
+    rw [mem_center_iff]
+    intro g
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective g
+    exact congrArg (QuotientGroup.mk (s := N)) (mem_center_iff.1 (hC hc) g)
+  have h2' : IsPGroup 2 η'.ker := by
+    rintro ⟨x, hx⟩
+    rw [hker'] at hx
+    obtain ⟨c, hc, rfl⟩ := hx
+    obtain ⟨a, ha⟩ := CFSG.LieType.Steinberg.exists_pow_two_pow_mem_oddPart hC hc
+    refine ⟨a, Subtype.ext ?_⟩
+    change (QuotientGroup.mk' N c) ^ 2 ^ a = 1
+    rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+    exact ha
+  have : Group.IsPerfect (E ⧸ N) :=
+    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+  have hbot := H η' hη' hcen' h2'
+  have hodd : ∀ c ∈ η.ker, Odd (orderOf c) := by
+    intro c hc
+    have hmem : (c : E ⧸ N) ∈ η'.ker := by
+      rw [MonoidHom.mem_ker, hη'mk]
+      exact hc
+    rw [hbot, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
+    exact hmem.2
+  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
+  intro h2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
+  have hx' : orderOf ((x : η.ker) : E) = 2 := by rw [Subgroup.orderOf_coe, hx]
+  have := hodd _ x.2
+  rw [hx'] at this
+  exact (Nat.not_even_iff_odd.2 this) even_two
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+namespace CFSG.GroupTheory
+universe u
+
+end CFSG.GroupTheory
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_of_odd_of_mem_sup {N S : Subgroup G}
+    (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hS : IsPGroup 2 S) {x : G} (hx : x ∈ N ⊔ S)
+    (hxo : Odd (orderOf x)) : x ∈ N := by
+  have hNS : N ⊔ S ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hSN
+  set N' := N.subgroupOf (N ⊔ S) with hN'
+  set S' := S.subgroupOf (N ⊔ S) with hS'
+  have : N'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hNS
+  have htop : N' ⊔ S' = ⊤ := by
+    apply Subgroup.map_injective (N ⊔ S).subtype_injective
+    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
+      Subgroup.map_subgroupOf_eq_of_le le_sup_right, ← MonoidHom.range_eq_map,
+      Subgroup.range_subtype]
+  have hS2 : IsPGroup 2 (S'.map (QuotientGroup.mk' N')) :=
+    (hS.comap_of_injective _ (Subgroup.subtype_injective _)).map _
+  have htop' : (⊤ : Subgroup (↥(N ⊔ S) ⧸ N')) ≤ S'.map (QuotientGroup.mk' N') := by
+    rw [← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N'), ← htop,
+      Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
+  obtain ⟨k, hk⟩ := hS2 ⟨QuotientGroup.mk' N' ⟨x, hx⟩, htop' (Subgroup.mem_top _)⟩
+  have hk' : (QuotientGroup.mk' N' ⟨x, hx⟩) ^ 2 ^ k = 1 := by
+    simpa using congrArg Subtype.val hk
+  have hdvd1 : orderOf (QuotientGroup.mk' N' ⟨x, hx⟩) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
+  have hdvd2 : orderOf (QuotientGroup.mk' N' ⟨x, hx⟩) ∣ orderOf (⟨x, hx⟩ : ↥(N ⊔ S)) :=
+    orderOf_map_dvd _ _
+  rw [Subgroup.orderOf_mk] at hdvd2
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd1
+  have hodd := Odd.of_dvd_nat hxo hdvd2
+  rw [hj] at hodd
+  have hj0 : j = 0 := by
+    by_contra hne
+    exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' hne).mpr even_two)
+  rw [hj0, pow_zero, orderOf_eq_one_iff, QuotientGroup.mk'_apply,
+    QuotientGroup.eq_one_iff] at hj
+  exact hj
+
+end CFSG.Quasithin.Vol2.Ch10.SecD

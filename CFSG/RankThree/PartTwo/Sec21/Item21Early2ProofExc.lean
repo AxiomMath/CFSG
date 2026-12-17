@@ -64,7 +64,7 @@ theorem three_le_pRank_of_excModel
         obtain rfl : n = 2 := by omega
         obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hG
         have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-        have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+        have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
         have hm := lieModel_adjointQuotient_G2_four hK4 hadm
         have hZnt : Nontrivial (Subgroup.center J) := (Subgroup.nontrivial_iff_ne_bot _).mpr hZ
         have hZc : Nat.card (Subgroup.center J) = 2 :=

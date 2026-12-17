@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenOmegaMinusSixNatu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC163Lift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusSmallCommCore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -97,7 +98,7 @@ theorem s168e3_exists_noncyclic_five_fix_nonsingular_of_omegaMinus_six_four_natu
     ∃ P : Subgroup G, P ≤ D.M ⊓ centralizer ({w} : Set G) ∧
       IsPGroup 5 P ∧ ¬ IsCyclic ↥P := by
   classical
-  let : CharP F 2 := s16k_charP_two_of_card (a := 2) (by norm_num) (by
+  let : CharP F 2 := ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) (by
     rw [hF]; norm_num)
   have hcong : (2 : ℤ) ^ 2 ≡ -1 [ZMOD (5 : ℤ)] := by decide
   obtain ⟨EΩ, hEΩle, hEΩel, hEΩcard, hEΩfix⟩ :=
@@ -175,7 +176,7 @@ theorem s168e3_exists_elemAbelian_five_fix_nonsingular_of_omegaMinus_six_four_na
       c hF hirr ε ψ hcoords hw hns
   let : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨E, hEP, hEel, hEcard⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic (p := 5) (by norm_num) hPp hPnc
+    A1c.exists_isElemAbelian_card_sq (p := 5) (by norm_num) hPp hPnc
   exact ⟨E, hEP.trans hP, hEel, by rw [hEcard]; norm_num⟩
 
 theorem s168e3_uniqueMax_nonsingular_of_omegaMinus_six_four_natural

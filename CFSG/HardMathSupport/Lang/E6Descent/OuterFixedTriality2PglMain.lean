@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2PglFix
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -19,21 +21,6 @@ open scoped MatrixGroups
 section Descent
 
 variable {L : Type} [Field L] [CharP L 2]
-
-theorem twistHom_secZ_even {μ : Lˣ} {Fr : L →+* L} (hFr : Fr (μ : L) = (μ : L)) :
-    twistHom TwistTag.D4 L Fr (yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1) =
-      yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1 := by
-  have hp2 : TwistTag.D4.perm 2 = 2 := by decide
-  rw [map_mul, twistHom_xUnit, twistHom_yUnit, hp2, hFr, map_one]
-
-theorem pow_two_pow_even {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ + 1 = 0) {n : ℕ} (hn : Even n) :
-    (μ : L) ^ 2 ^ n = (μ : L) := by
-  have h3 : (μ : L) ^ 3 = 1 := by linear_combination ((μ : L) - 1) * hμ
-  obtain ⟨k, rfl⟩ := hn
-  have hmod : 2 ^ (k + k) % 3 = 1 := by
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  rw [← Nat.div_add_mod (2 ^ (k + k)) 3, hmod, pow_add, pow_mul, h3, one_pow, one_mul, pow_one]
 
 end Descent
 
@@ -68,7 +55,7 @@ theorem nonempty_autFix_equiv_secFixE {n : ℕ} (hn1 : 1 ≤ n) {K : Type} [Fiel
   have hFr : ∀ c, Fr c = c ^ (2 ^ n) := fun c => iterateFrobenius_def 2 n c
   have hcomm : ι.comp σ.toRingHom = Fr.comp ι := by
     ext c
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     rw [hFr, hσ, map_pow]
   set z := yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1 with hz
   have hzG : z ∈ adjointGroup TwistTag.D4.tag L :=
@@ -180,7 +167,7 @@ theorem card_autFix_y0_even {f : ℕ} (hf : 1 ≤ f) (hfe : Even f) {K : Type} [
       (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  obtain ⟨μ, hμ⟩ := LangTwisted2Proof.exists_cube_root_unit (L := AlgebraicClosure K)
+  obtain ⟨μ, hμ⟩ := exists_sq_add_self_add_one (L := AlgebraicClosure K)
   set Fr := iterateFrobenius (AlgebraicClosure K) 2 f with hFrdef
   have hFr : ∀ c, Fr c = c ^ 2 ^ f := fun c => iterateFrobenius_def 2 f c
   have hFrμ : Fr (μ : AlgebraicClosure K) = (μ : AlgebraicClosure K) := by

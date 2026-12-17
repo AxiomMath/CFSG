@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.BabyMonster.B9201Facts
 public import CFSG.Certificates.Kernel.BabyMonster.WfProd
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -65,11 +66,6 @@ open CFSG.Monster.B.Primes.Native CFSG.KC.BM.B9201
 @[expose] def TabOK (L : List (List ℕ)) (tab : List (ℕ × ℕ × ℕ)) : Prop :=
   List.rec (motive := fun _ => Prop) True
     (fun e _ ih => AllStrips [L.getD e.2.1 []] (L.getD e.1 []) (L.getD e.2.2 []) ∧ ih) tab
-
-theorem beq_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 section Monoid
 
@@ -154,7 +150,7 @@ theorem valO_upd (σ : ℕ → Option ℕ) (k : ℕ) (o : Option ℕ) :
   by_cases hi : i = k
   · subst hi
     rw [Nat.beq_refl, _root_.Bool.cond_true, Function.update_self]
-  · rw [beq_ne hi, Bool.cond_false, Function.update_of_ne hi]
+  · rw [nbeqF hi, Bool.cond_false, Function.update_of_ne hi]
 
 theorem step_sound {tab : List (ℕ × ℕ × ℕ)} (ht : TabSound val tab) (σ : ℕ → Option ℕ) (ins : Ins)
     (o : Option ℕ) (h : stepVal tab σ ins = some o) :
@@ -190,7 +186,7 @@ theorem valO_init2 (a b : M) (h0 : val 0 = a) (h1 : val 1 = b) :
   · by_cases e2 : i = 2
     · subst e2
       simp [valO, h1]
-    · rw [beq_ne e1, beq_ne e2]
+    · rw [nbeqF e1, nbeqF e2]
       simp [valO, e1, e2]
 
 end Monoid
@@ -220,7 +216,7 @@ theorem tab_sound {L : List (List ℕ)} : ∀ (tab : List (ℕ × ℕ × ℕ)) (
     refine ⟨fun i hi => hw i (by simp at hi; omega), ?_⟩
     intro p hp
     rcases List.mem_cons.1 hp with rfl | hp
-    · exact stripMat_mul1 (hb x (by omega)) (hb y (by omega)) hs
+    · exact CertificateChecks.KernelBM.E35.mulA (hb x (by omega)) (hb y (by omega)) hs
     · exact hsnd p hp
 
 theorem finOK_spec {σ : ℕ → Option ℕ} {regs : ℕ → ℕ} {B : ℕ} : ∀ (is : List ℕ) (k₀ : ℕ),

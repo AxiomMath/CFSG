@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.Fusion
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +44,7 @@ theorem exists_mem_normalizer_not_mem_sq_mem [Finite G] {T U : Subgroup G} (hU :
     (hTU : T ≤ U) (hne : T ≠ U) :
     ∃ x ∈ U, x ∈ Subgroup.normalizer (T : Set G) ∧ x ∉ T ∧ x * x ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨s, hsU, hsN, hsT⟩ := exists_mem_normalizer_not_mem hU hTU hne
+  obtain ⟨s, hsU, hsN, hsT⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem hU hTU hne
   have hex : ∃ k : ℕ, s ^ (2 ^ k) ∈ T := by
     obtain ⟨k, hk⟩ := hU ⟨s, hsU⟩
     refine ⟨k, ?_⟩
@@ -82,11 +87,6 @@ theorem conjSubgroup_centralizer (g a : G) :
     calc a * (g⁻¹ * y * g) = g⁻¹ * ((g * a * g⁻¹) * y) * g := by group
       _ = g⁻¹ * (y * (g * a * g⁻¹)) * g := by rw [h]
       _ = (g⁻¹ * y * g) * a := by group
-
-theorem natCard_centralizer_conj (g a : G) :
-    Nat.card (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) := by
-  rw [← conjSubgroup_centralizer, card_conjSubgroup]
 
 theorem centralizer_ne_top_of_simple [IsSimpleGroup G] (hnc : ¬ ∀ a b : G, a * b = b * a) {c : G}
     (hc : c ≠ 1) : Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
@@ -289,7 +289,7 @@ theorem sylow_top_iff_odd (d : OddByQuat R S t)
     · rw [hTU']
       exact hU
     · exfalso
-      obtain ⟨s, hsU, hsN, hsT⟩ := exists_mem_normalizer_not_mem (p := 2) hU.2.1 hTU hTU'
+      obtain ⟨s, hsU, hsN, hsT⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem (p := 2) hU.2.1 hTU hTU'
       have hzs : Subgroup.zpowers s ≤ A := (Subgroup.zpowers_le).mpr hsN
       have hP2 : IsPGroup 2 (T ⊔ Subgroup.zpowers s : Subgroup G) :=
         IsPGroup.to_sup_of_normal_left' hT.2.1 (hU.2.1.to_le ((Subgroup.zpowers_le).mpr hsU)) hzs
@@ -306,15 +306,6 @@ end Criterion
 section Escape
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem mul_comm_of_comm {a b y : G} (ha : a * y = y * a) (hb : b * y = y * b) :
-    (a * b) * y = y * (a * b) := by
-  calc (a * b) * y = a * (b * y) := mul_assoc a b y
-    _ = a * (y * b) := by rw [hb]
-    _ = (a * y) * b := (mul_assoc a y b).symm
-    _ = (y * a) * b := by rw [ha]
-    _ = y * (a * b) := mul_assoc y a b
 
 
 theorem x_not_mem_C (d : OddByQuat R S t) (hT : IsSylow2Of T (Subgroup.normalizer (S : Set G)))
@@ -415,7 +406,7 @@ theorem card_sq_le_card_T (d : OddByQuat R S t)
   have hmul := Subgroup.coe_mul_of_right_le_normalizer_left S (conjSubgroup x S) hS₁N
   have hQ : Nat.card (S ⊔ conjSubgroup x S : Subgroup G) =
       Nat.card S * Nat.card (conjSubgroup x S) := by
-    refine natCard_eq_mul_of_inf_eq_bot le_sup_left le_sup_right (d.inf_S_S₁ hT e) fun m hm => ?_
+    refine card_eq_mul_of_factor le_sup_left le_sup_right (d.inf_S_S₁ hT e) fun m hm => ?_
     have h1 : m ∈ ((S ⊔ conjSubgroup x S : Subgroup G) : Set G) := hm
     rw [hmul] at h1
     obtain ⟨a, ha, b, hb, rfl⟩ := h1
@@ -541,7 +532,7 @@ theorem c_central (d : OddByQuat R S t) (hT : IsSylow2Of T (Subgroup.normalizer 
     T ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ({t * (x * t * x⁻¹)} : Set G) := by
   have hT₁ := d.conj_t_mem hT e.normalizes
   have hcT : ∀ y ∈ T, y * (t * (x * t * x⁻¹)) = (t * (x * t * x⁻¹)) * y := fun y hy =>
-    (mul_comm_of_comm (d.t_central hT y hy) (hT₁.2 y hy)).symm
+    (mul_comm_mul_of_comm (d.t_central hT y hy) (hT₁.2 y hy)).symm
   have hcomm : (x * t * x⁻¹) * t = t * (x * t * x⁻¹) :=
     (d.t_central hT _ hT₁.1).symm
   refine sup_le (fun y hy => ?_) ((Subgroup.zpowers_le).mpr ?_)
@@ -672,7 +663,7 @@ theorem sylow_top_of_characteristic (d : OddByQuat R S t)
     (hchar : (S.subgroupOf T).Characteristic) : IsSylow2Of T ⊤ := by
   rw [d.sylow_top_iff_odd hT]
   have hAB : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (S : Set G) := by
-    refine le_normalizer_of_conj_mem fun a ha s hs => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha s hs => ?_
     let α : MulAut T := Subgroup.normalizerMonoidHom T ⟨a, ha⟩
     have hα := Subgroup.characteristic_iff_map_eq.mp hchar α
     have hsT : s ∈ T := d.S_le_T hT hs

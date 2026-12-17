@@ -67,8 +67,6 @@ theorem card_tT (hC : CensusChecks) : Nat.card tT = 8192 := by
 abbrev tSize (r : Equiv.Perm (Fin 240)) : ℕ :=
   (conjClosure 240 (listTables tGens) (listTables (tGens.map (·⁻¹))) (toTable r) 600).1.size
 
-theorem hn240 : (240 : ℕ) < 2 ^ 32 := by norm_num
-
 theorem hord {g : Equiv.Perm (Fin 240)} (hg : ordTest 240 2 (toTable g) = true) : orderOf g = 2 :=
   (ordTest_iff perm_faithful (rep_toTable hn240 g) (by norm_num)).1 hg
 

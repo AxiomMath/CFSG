@@ -67,7 +67,7 @@ theorem exists_splitTorus_weyl {F : Type*} [Field F] [CharP F 2] [Finite F]
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) p (by rw [hcardU]; exact hpdvd)
   refine ⟨p, hpp, hp2, splitTorusSLHom F a, ?_, fun u hu => ?_, fun u hu => ?_, ?_⟩
-  · rw [orderOf_injective _ splitTorusSLHom_injective a, ha]
+  · rw [orderOf_injective _ SeitzReduction.RankOne.gmb_splitTorus_injective a, ha]
   · exact splitTorus_conj_mem_lowerUnipotent a hu
   · exact splitTorus_conj_mem_upperUnipotent a hu
   · obtain ⟨g, hg, u, hu, hu1, hw⟩ := standardSplitWeylSL_eq_conj (F := F)

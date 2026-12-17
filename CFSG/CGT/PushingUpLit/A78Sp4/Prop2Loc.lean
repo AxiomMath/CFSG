@@ -24,7 +24,7 @@ theorem sp4_prop2 (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) : ∀ g : G
       ∃ n ∈ Subgroup.normalizer (Z : Set G), ∀ x ∈ P, n * x * n⁻¹ ∈ T := by
     intro P hP hP2
     rw [h.side₁.normalizer_Z] at hP ⊢
-    exact exists_mem_conj_le_of_isSylowOf h.side₁.sylow_T hP hP2
+    exact GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly h.side₁.sylow_T hP hP2
   have hAJ : ∀ g : G, Z.map (MulAut.conj g).toMonoidHom ≤ S →
       ∃ x ∈ Z.map (MulAut.conj g).toMonoidHom ⊓ J, x ≠ 1 := by
     intro g hgS

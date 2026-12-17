@@ -10,7 +10,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Layer
 public import CFSG.GH74.Generic.S45.LUniLift
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -75,52 +76,6 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem sl2_invol (h2 : (2 : F) ≠ 0) (A : Matrix.SpecialLinearGroup (Fin 2) F) (hA : A * A = 1) :
-    A = 1 ∨ A = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F).det = 1 := A.2
-  rw [Matrix.det_fin_two] at hdet
-  have e : ∀ i j, ((A * A : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j =
-      ((1 : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j := by
-    intro i j; rw [hA]
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  have e11 := e 1 1
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_apply,
-    Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases hs : a + d = 0
-  · exfalso
-    have hd : d = -a := by linear_combination hs
-    apply h2
-    rw [hd] at hdet
-    linear_combination -(e00 + hdet)
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have ha2 : a * a = 1 := by rw [hb] at e00; linear_combination e00
-    have had : a * d = 1 := by rw [hb, hc] at hdet; linear_combination hdet
-    have hda : d = a := by linear_combination a * had - d * ha2
-    have ha : a = 1 ∨ a = -1 := by
-      have : (a - 1) * (a + 1) = 0 := by linear_combination ha2
-      rcases mul_eq_zero.mp this with h | h
-      · left; linear_combination h
-      · right; linear_combination h
-    rcases ha with ha | ha
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, hb, hc, hda, ha] at *
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, hb, hc, hda, ha] at *
-
 theorem sl2_center (A : Matrix.SpecialLinearGroup (Fin 2) F) (hA : ∀ B, A * B = B * A) :
     A = 1 ∨ A = -1 := by
   have hmem : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) :=
@@ -138,28 +93,6 @@ theorem sl2_center (A : Matrix.SpecialLinearGroup (Fin 2) F) (hA : ∀ B, A * B 
     rw [← hrA, show r = -1 by linear_combination h]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-
-theorem sl2_neg_one_ne (h2 : (2 : F) ≠ 0) : (-1 : Matrix.SpecialLinearGroup (Fin 2) F) ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.neg_apply,
-    Matrix.one_apply_eq] at h00
-  exact h2 (by linear_combination (-1 : F) * h00)
-
-theorem exists_sq_add_sq_eq_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ α β : F, α ^ 2 + β ^ 2 = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hR : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.mp hodd
-  have hf : (Polynomial.X ^ 2 : Polynomial F).degree = 2 := by simp
-  have hg : (Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F).degree = 2 := by
-    rw [Polynomial.degree_add_eq_left_of_degree_lt] <;> simp
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic hf hg hR
-  refine ⟨a, b, ?_⟩
-  simp at hab
-  linear_combination hab
 
 theorem sl2_conj_of_anticomm (t : Matrix.SpecialLinearGroup (Fin 2) F) (ht : t * t = -1)
     (M : Matrix (Fin 2) (Fin 2) F) (hM : M.det = 1) (htr : M 0 0 + M 1 1 = 0)
@@ -232,7 +165,7 @@ theorem sl2_invert [Finite F] (h2 : (2 : F) ≠ 0) (hodd : Odd (Nat.card F))
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_two, ← ha_def, ← hb_def, ← hc_def, ← hd_def, hc, hd] <;>
           field_simp <;> ring1
-  · obtain ⟨α, β, hαβ⟩ := exists_sq_add_sq_eq_neg_one hodd
+  · obtain ⟨α, β, hαβ⟩ := exists_sq_add_sq_neg_one' hodd
     refine sl2_conj_of_anticomm t ht
       !![α + a * β, (β - 2 * a * α - a ^ 2 * β) / c; c * β, -(α + a * β)] ?_ (by simp) ?_
     · simp only [Matrix.det_fin_two_of]
@@ -246,7 +179,7 @@ theorem sl2_invert [Finite F] (h2 : (2 : F) ≠ 0) (hodd : Odd (Nat.card F))
 theorem sl2Data_sl2 [Finite F] (hodd : Odd (Nat.card F)) :
     SL2Data (Matrix.SpecialLinearGroup (Fin 2) F) (-1) := by
   have h2 : (2 : F) ≠ 0 := CFSG.ABGLocalTools.two_ne_zero_of_odd_card hodd
-  refine ⟨by simp, sl2_neg_one_ne h2, fun a => by simp, fun a ha => sl2_center a ha,
+  refine ⟨by simp, neg_one_ne_one_sl2 h2, fun a => by simp, fun a ha => sl2_center a ha,
     fun a ha => sl2_invol h2 a ha, ?_, fun t ht => sl2_invert h2 hodd t ht⟩
   let t : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
   refine ⟨t, Subtype.ext ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.TCX.G2.Sector
 public import CFSG.RankThree.PartOne.TCX.G2.PlaneSplit
 public import CFSG.RankThree.PartOne.TCX.Generator
 public import CFSG.RankThree.PartOne.KLC.G2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,7 +16,6 @@ open CFSG.RankThree.PartOne.TCX
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.Sec66T (exists_canonical_generator)
 
-open CFSG.RankThree.PartOne.KLC (dvd_sub_one_or_dvd_add_one)
 
 open CFSG.RankThree.PartOne.K128 (dvd_card_of_pRank_pos pRank_le_one_G2)
 

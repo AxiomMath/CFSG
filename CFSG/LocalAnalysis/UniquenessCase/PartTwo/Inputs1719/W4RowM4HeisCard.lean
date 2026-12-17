@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.HeisCoord
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,7 +120,7 @@ private theorem m4psiA_range (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) :
       change ∃ p, m4psiA h hy p = z
       refine ⟨(1, Multiplicative.ofAdd 1), ?_⟩
       change heisNF x y z (m4suppA 0) 1 = z
-      rw [m4suppA_zero, heisNF_zero_left, zmod3_val_one, pow_one]
+      rw [m4suppA_zero, heisNF_zero_left, val_one3, pow_one]
     · rw [← hg]
       change ∃ p, m4psiA h hy p = x i
       refine ⟨(Multiplicative.ofAdd (Pi.single i 1), 1), ?_⟩
@@ -287,7 +288,7 @@ private theorem m4heisSub_eq_sup (x y : Fin 4 → G) (z : G) :
   simp only [Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff, Set.mem_range]
   tauto
 
-private theorem m4card (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) :
+public theorem m4card (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) :
     Nat.card (heisSub x y z) = 3 ^ 6 := by
   rw [m4heisSub_eq_sup]
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
@@ -335,11 +336,11 @@ private theorem m4_pow_three_of_mem_Q (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^
     decide
   rw [pow_three, ← mul_assoc, h1, h2, hv, hc, heisNF_zero_left, ZMod.val_zero, pow_zero]
 
-private theorem m4_pow_three (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) {g : G}
+public theorem m4_pow_three (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) {g : G}
     (hg : g ∈ heisSub x y z) : g ^ 3 = 1 :=
   m4_pow_three_of_mem_Q h hy g (m4_le_Q h hg)
 
-private theorem m4_closure_mono (x y : Fin 4 → G) (z : G) :
+public theorem m4_closure_mono (x y : Fin 4 → G) (z : G) :
     heisSub x y z ≤ Subgroup.closure (Set.range x ∪ Set.range y ∪ {z}) := by
   rw [heisSub]
   apply Subgroup.closure_mono
@@ -347,18 +348,5 @@ private theorem m4_closure_mono (x y : Fin 4 → G) (z : G) :
   · exact Or.inr rfl
   · exact Or.inl (Or.inr ⟨0, rfl⟩)
   · exact Or.inl (Or.inl ⟨i, rfl⟩)
-
-theorem card_heisSub {G : Type*} [Group G] {x y : Fin 4 → G} {z : G} (h : HeisCfg 3 4 x y z)
-    (hy : ∀ i, y i ^ 3 = 1) : Nat.card (heisSub x y z) = 3 ^ 6 :=
-  m4card h hy
-
-theorem pow_three_eq_one_of_mem_heisSub {G : Type*} [Group G] {x y : Fin 4 → G} {z : G}
-    (h : HeisCfg 3 4 x y z) (hy : ∀ i, y i ^ 3 = 1) {g : G} (hg : g ∈ heisSub x y z) :
-    g ^ 3 = 1 :=
-  m4_pow_three h hy hg
-
-theorem heisSub_le_closure {G : Type*} [Group G] (x y : Fin 4 → G) (z : G) :
-    heisSub x y z ≤ Subgroup.closure (Set.range x ∪ Set.range y ∪ {z}) :=
-  m4_closure_mono x y z
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row

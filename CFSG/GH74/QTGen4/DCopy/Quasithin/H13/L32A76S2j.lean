@@ -175,11 +175,11 @@ theorem exists_TA_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V 
     rcases hV₁el _ hc with h | h
     · left
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe']
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
       exact h
     · right
       apply Subtype.ext
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe']
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
       exact h
 
   have hRnS₁ : ¬ R ≤ S₁ := by
@@ -242,7 +242,7 @@ theorem exists_TA_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V 
       have hON : NA ≤ Subgroup.normalizer (pCoreOf 2 LA : Set G) :=
         hNLA.trans (normalizer_le_normalizer_pCoreOf 2 LA)
       exact (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 LA).trans hLAN) hON
-        (pCoreOf_isPGroup 2 LA)).trans (pCoreOf_two_le_of_isSylowTwoOf hTA)
+        (pCoreOf_isPGroup 2 LA)).trans (F53Push.pCoreOf_le_of_sylow hTA)
     · refine le_centralizer_of_autOn_eq_bot ((pCoreOf_le 2 LA).trans hLAN) ?_
       refine E8.eq_bot_of_isPGroup_of_normal hAel h8 ?_ ?_
       · refine ⟨fun α hα β => ?_⟩

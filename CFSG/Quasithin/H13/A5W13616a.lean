@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A5S136k
 public import CFSG.Quasithin.Vol2.Ch11SecSZK
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLem125
 public import CFSG.Quasithin.H13.A5X1367n
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,51 +14,6 @@ namespace CFSG.Quasithin.H13.A5
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 open CFSG.LieType.BorelTits (pCoreOf_le pCoreOf_isPGroup normalizer_le_normalizer_pCoreOf)
 open scoped commutatorElement
-
-theorem exists_omegaOneCenter_of_normal {G : Type} [Group G] [Finite G] {T U : Subgroup G}
-    (hT : IsPGroup 2 T) (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  set C := U.subgroupOf T ⊓ Subgroup.center ↥T with hC
-  have hCne : C ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  have hC2 : IsPGroup 2 C := (hT.to_subgroup (U.subgroupOf T)).to_inf_left
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hdvd : 2 ∣ Nat.card ↥C := by
-    rcases hC2.card_eq_or_dvd with h1 | h2
-    · exfalso
-      apply hCne
-      exact Subgroup.eq_bot_of_card_eq C h1
-    · exact h2
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥C) 2 hdvd
-  have hx1 : x.1.1 ≠ 1 := by
-    intro h1
-    have : x = 1 := by
-      apply Subtype.ext
-      apply Subtype.ext
-      exact h1
-    rw [this, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  have hx2 : x.1.1 ^ 2 = 1 := by
-    have h2 := pow_orderOf_eq_one x
-    rw [hx] at h2
-    have h2' : (x ^ 2).1.1 = (1 : ↥C).1.1 := by rw [h2]
-    simpa using h2'
-  intro h
-  apply hx1
-  have hmem : x.1.1 ∈ U ⊓ quasithinOmegaOneCenter T := by
-    refine ⟨Subgroup.mem_subgroupOf.mp x.2.1, Subgroup.subset_closure ⟨⟨x.1.2, ?_⟩, hx2⟩⟩
-    show x.1.1 ∈ Subgroup.centralizer (T : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    have := Subgroup.mem_center_iff.mp x.2.2 ⟨t, ht⟩
-    exact congrArg Subtype.val this
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hmem
 
 namespace Setting
 
@@ -93,7 +50,7 @@ theorem pCoreOf_sup_T_eq_bot (h1222 : Stmt12_2_2)
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
-    exact le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
   have hL : quasithinIsLocal S.Tv K₀ :=
     ⟨S.isPGroup_T.to_le inf_le_left, hK₀,
       (B6.isSylowTwoOf_mono hsylTv le_sup_right (sup_le hK₀G S.Tv_le_Gv)).2.2,
@@ -131,7 +88,7 @@ theorem pCoreOf_sup_T_eq_bot (h1222 : Stmt12_2_2)
       IsSubnormal.step le_sup_left ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer hTK₂)) (IsSubnormal.refl _)
     exact (pCoreOf_two_le_of_subnormal hsub).trans
-      (pCoreOf_two_le_of_isSylowTwoOf (hK₂H ▸ hTsyl))
+      (F53Push.pCoreOf_le_of_sylow (hK₂H ▸ hTsyl))
   have hK₀p : ⁅K₀, K₀⁆ = K₀ := perfect_of_mem_cComp hK₀
   obtain ⟨φ, hφs, hφk⟩ := hA5₂
   set R₀ := K₀.subgroupOf K₂ with hR₀
@@ -248,13 +205,13 @@ theorem pCoreOf_sup_T_eq_bot (h1222 : Stmt12_2_2)
   have hCTn : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (K₂ : Set G) : Subgroup G) : Set G) := by
     intro t ht
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · refine ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht), ?_⟩
       exact (Subgroup.mem_normalizer_iff.mp
-        (normalizer_le_normalizer_centralizer K₂ (hTK₂ ht)) x).mp hx.2
+        (normalizer_le_centralizer_normalizer K₂ (hTK₂ ht)) x).mp hx.2
     · refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hx.1) ht, ?_⟩
       have := (Subgroup.mem_normalizer_iff.mp
-        (normalizer_le_normalizer_centralizer K₂ (Subgroup.inv_mem _ (hTK₂ ht))) x).mp hx.2
+        (normalizer_le_centralizer_normalizer K₂ (Subgroup.inv_mem _ (hTK₂ ht))) x).mp hx.2
       rwa [inv_inv] at this
   apply exists_omegaOneCenter_of_normal S.isPGroup_T inf_le_left hCTn hCT
   rw [eq_bot_iff, ← hZ₂]
@@ -279,11 +236,11 @@ theorem not_le_normalizer_of_characteristic (h1222 : Stmt12_2_2)
     have hn := Subgroup.normal_of_index_eq_two h2
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mp hn
   have hTC : T ≤ Subgroup.normalizer (C : Set G) :=
-    hTvn.trans (normalizer_le_normalizer_of_characteristic hCT hchar)
+    hTvn.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCT hchar)
   have hC2 : IsPGroup 2 C := S.isPGroup_T.to_le (hCT.trans inf_le_left)
   have hCH : C ≤ K₀ ⊔ T := (hCT.trans inf_le_left).trans le_sup_right
   have hle : C ≤ pCoreOf 2 (K₀ ⊔ T) :=
-    le_pCoreOf_of_normalizes hCH (sup_le hKC hTC) hC2
+    GroupTheory.le_pCoreOf_of_le_normalizer' hCH (sup_le hKC hTC) hC2
   rw [hO] at hle
   exact le_bot_iff.mp hle
 

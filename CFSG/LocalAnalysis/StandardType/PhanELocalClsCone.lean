@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanELocalCls
 public import CFSG.LocalAnalysis.StandardType.PhanELocalSelVolU
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

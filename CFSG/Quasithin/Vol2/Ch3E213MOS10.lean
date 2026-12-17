@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Vol2.Ch3E213MOS2
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
@@ -19,7 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -32,19 +30,16 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -59,8 +54,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -135,23 +131,6 @@ theorem map_inf_eq_centralizer {Y : Type} [Group Y] {ι : X →* Y} (hι : Funct
     exact ⟨⟨x, hxK, rfl⟩, (mem_centralizer_map_iff hι).mpr hxC⟩
   · rintro ⟨⟨x, hxK, rfl⟩, hxC⟩
     exact ⟨x, ⟨hxK, (mem_centralizer_map_iff hι).mp hxC⟩, rfl⟩
-
-omit [Finite X] in
-theorem conjNormal_injective {K : Subgroup X} [K.Normal]
-    (hC : Subgroup.centralizer (K : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut ↥K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  have hxC : x ∈ Subgroup.centralizer (K : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have h1 : x * k * x⁻¹ = k := by
-      have := congrArg (fun φ : MulAut ↥K => ((φ ⟨k, hk⟩ : ↥K) : X)) (MonoidHom.mem_ker.mp hx)
-      simpa using this
-    calc k * x = x * k * x⁻¹ * x := by rw [h1]
-      _ = x * k := by group
-  rw [hC] at hxC
-  exact hxC
 
 omit [Finite X] in
 theorem map_conjNormal_eq {K : Subgroup X} [K.Normal] :

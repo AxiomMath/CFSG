@@ -80,7 +80,7 @@ theorem exists_conj_mem_M_not_mem_QG {S : Setting G}
       group
     rw [e1, e2, hcomm]
   · intro hx
-    exact hnc ((SME.mem_Qa_iff S g₀ c₁).2 hx)
+    exact hnc ((Quasithin.H13.AS91.mem_Qa_iff_conj S g₀ c₁).2 hx)
 
 theorem smithE8Compat_of (I : Inputs10) (hAS : AschbacherSmithWideInput) : SmithE8Compat := by
   intro G _ _ _ S hw hU

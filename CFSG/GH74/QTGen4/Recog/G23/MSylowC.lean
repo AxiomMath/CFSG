@@ -40,10 +40,6 @@ theorem thG_surj {M : Subgroup G} (θ : ↥M →* SL(3, ZMod 2)) (hθs : Functio
   obtain ⟨m, hm⟩ := hθs u
   exact ⟨m.1, m.2, by rw [thG_of_mem θ m.2]; simpa using hm⟩
 
-theorem G23Two.comm_fitting {M : Subgroup G} (hM : G23Two M) {x y : G}
-    (hx : x ∈ quasithinGenFitting M) (hy : y ∈ quasithinGenFitting M) : x * y = y * x :=
-  congrArg Subtype.val (hM.elem.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem G23Two.sq_fitting {M : Subgroup G} (hM : G23Two M) {x : G}
     (hx : x ∈ quasithinGenFitting M) : x * x = 1 := by
   rw [← sq]

@@ -32,7 +32,7 @@ private theorem m11Centralizer_eq_iff {g h : Subgroup.centralizer ({m11a} : Set 
     g = h ↔ ((g : NativeSporadic.M11) : Equiv.Perm (Fin 11)) = h :=
   Subtype.ext_iff.trans Subtype.ext_iff
 
-private theorem m11_local_three_obstruction_facts_0 :
+public theorem m11_local_three_obstruction_facts_0 :
     m11LocalThreeC ≠ 1 ∧ m11LocalThreeC ^ 3 = 1 ∧
       (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 2 ≠ 1 ∧
       (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 4 = 1 := by
@@ -45,12 +45,5 @@ end CertificateChecks.Batch8049
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.Semidihedral CFSG.Semidihedral.ProperSubgroupRegularity CFSG.Sporadic.Mathieu CFSG.Blueprint in
-theorem certificate8049 : 
-    m11LocalThreeC ≠ 1 ∧ m11LocalThreeC ^ 3 = 1 ∧
-      (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 2 ≠ 1 ∧
-      (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 4 = 1 := by
-  exact CertificateChecks.Batch8049.m11_local_three_obstruction_facts_0
 
 end Certificates

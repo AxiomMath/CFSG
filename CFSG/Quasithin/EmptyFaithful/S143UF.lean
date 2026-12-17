@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143UE
 public import CFSG.Quasithin.EmptyFaithful.S143SD
 public import CFSG.Quasithin.EmptyFaithful.S143SC
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -117,7 +120,7 @@ theorem zfus_of_inspect2
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_left (show Commute (wOfX d x) l from hcom l hl) j).eq
-  obtain ⟨wj, hwj, l, hl, hu'eq⟩ := (Lin2.mem_sup_iff_of_le_normalizer hLN).1 hu'L
+  obtain ⟨wj, hwj, l, hl, hu'eq⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hLN).1 hu'L
   have hF0 : u' ≠ wOfX d x := fun h => hN1 (s⁻¹ * s₁) (by rw [← hu'z, h])
   have hF1 : ∀ m ∈ L, u' ≠ m * (wOfX d x * (d * d)) * m⁻¹ := by
     intro m hm h
@@ -151,7 +154,7 @@ theorem zfus_of_inspect2
         _ = s * u' * s⁻¹ := by rw [hmu]
         _ = u := by rw [hu'def]; group
   have hmC : ∀ m ∈ L, m * wOfX d x = wOfX d x * m := fun m hm => (hcom m hm).symm
-  rcases mem_zpowers_of_sq_eq_one hw2 hwj with h1 | h1
+  rcases CFSG.zpowers_cases hw2 hwj with h1 | h1
   ·
     rw [h1, one_mul] at hu'eq
     have hl2 : l * l = 1 := by rw [← hu'eq]; exact hu'2

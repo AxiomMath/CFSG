@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch7S7Row
 public import CFSG.Quasithin.Vol2.Ch8Sec1
 public import CFSG.Quasithin.Background.HA7Cent
 public import CFSG.Quasithin.Background.E6Gamma
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Quasithin.Background.E1Invariance
 
 public section
 
@@ -23,33 +25,6 @@ open scoped IsMulCommutative
           orderOf y = 2 ^ mQuot (fsuV T I) U - 1
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_ti {V M U : Subgroup G} (hTI : IsTISetUnder V M) (hUV : U ≤ V)
-    (hU : U ≠ ⊥) {g : G} (hgM : g ∈ M) (hgU : g ∈ Subgroup.centralizer (U : Set G)) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  by_contra hgN
-  apply hU
-  rw [eq_bot_iff, ← hTI g hgM hgN]
-  intro u hu
-  refine Subgroup.mem_inf.2 ⟨hUV hu, ?_⟩
-  have hcomm : g * u = u * g := (Subgroup.mem_centralizer_iff.1 hgU u hu).symm
-  refine ⟨u, hUV hu, ?_⟩
-  change g⁻¹ * u * g⁻¹⁻¹ = u
-  rw [inv_inv, mul_assoc, ← hcomm, ← mul_assoc, inv_mul_cancel, one_mul]
-
-theorem twoPrimeResidual_le_inf_centralizer {H V : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (V : Set G))
-    (h : ∀ y ∈ H, (∃ k : ℕ, y ^ 2 ^ k = 1) → y ∈ Subgroup.centralizer (V : Set G)) :
-    twoPrimeResidual H ≤ H ⊓ Subgroup.centralizer (V : Set G) := by
-  obtain ⟨S, hS⟩ := E1.exists_isSylowIn_two H
-  have hSC : S ≤ Subgroup.centralizer (V : Set G) := fun s hs => by
-    obtain ⟨k, hk⟩ := hS.2.1 ⟨s, hs⟩
-    exact h s (hS.1 hs) ⟨k, by simpa using congrArg Subtype.val hk⟩
-  refine iInf₂_le (H ⊓ Subgroup.centralizer (V : Set G))
-    ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer hHN), fun h2 => ?_⟩
-  exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hS.1 hSC)))
 
 omit [Finite G] in
 theorem mem_centralizer_of_twoElement {V M U : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -95,21 +70,7 @@ theorem mem_gammaE64_of {V M W : Subgroup G} (hTI : IsTISetUnder V M) (hWV : W �
   refine ⟨hWV, hW, hCW, ?_⟩
   have hHN : M ⊓ Subgroup.centralizer (W : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     fun g hg => mem_normalizer_of_ti hTI hWV hW hg.1 hg.2
-  exact (twoPrimeResidual_le_inf_centralizer hHN h2).trans (inf_le_inf_right _ inf_le_left)
-
-theorem exists_maximal_centralizer {V M U : Subgroup G} (hUV : U ≤ V)
-    (hCU : ¬ Subgroup.centralizer (U : Set G) ≤ M) :
-    ∃ U₂ : Subgroup G, U ≤ U₂ ∧ U₂ ≤ V ∧ ¬ Subgroup.centralizer (U₂ : Set G) ≤ M ∧
-      ∀ W : Subgroup G, U₂ ≤ W → W ≤ V → ¬ Subgroup.centralizer (W : Set G) ≤ M → W = U₂ := by
-  classical
-  let P : ℕ → Prop := fun n => ∃ W : Subgroup G, U ≤ W ∧ W ≤ V ∧
-    ¬ Subgroup.centralizer (W : Set G) ≤ M ∧ Nat.card W = n
-  obtain ⟨U₂, hUU₂, hU₂V, hCU₂, hc⟩ :=
-    Nat.findGreatest_spec (P := P) (Subgroup.card_le_card_group U) ⟨U, le_rfl, hUV, hCU, rfl⟩
-  refine ⟨U₂, hUU₂, hU₂V, hCU₂, fun W hW hWV hCW => ?_⟩
-  have h1 : Nat.card W ≤ Nat.findGreatest P (Nat.card G) :=
-    Nat.le_findGreatest (Subgroup.card_le_card_group W) ⟨W, hUU₂.trans hW, hWV, hCW, rfl⟩
-  exact (Subgroup.eq_of_le_of_card_ge hW (by rw [hc]; exact h1)).symm
+  exact (Vol2.Ch11.SecB.twoPrimeResidual_le_of_forall hHN h2).trans (inf_le_inf_right _ inf_le_left)
 
 theorem stmt7_5_5_of
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -123,7 +84,7 @@ theorem stmt7_5_5_of
       (Or.inr (Or.inr hrow)))))))))))))
   have hLM := fsuM_le_normalizer_of_le_normalizer hTL
   have hTI : IsTISetUnder (fsuV T I) (fsuM T L) :=
-    isTISetUnder_of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
+    TI325.of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
   obtain ⟨htw, hnat⟩ := hrow
   obtain ⟨φ, hφN, hinf, hsup, hniso⟩ := exists_twist hV hN hNM htw
   have hA7 : A7Four (V := IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (intSub hV I) ⊥ := hnat
@@ -159,7 +120,7 @@ theorem stmt7_5_5_of
       omega
     have hU1 : U ≠ ⊥ := by
       rintro rfl
-      have h1 := E3.card_eq_two_pow_mul (isPGroup_of_isElemAbelian_two hV)
+      have h1 := E3.card_eq_two_pow_mul (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
         (bot_le : (⊥ : Subgroup G) ≤ fsuV T I)
       have h2 : Nat.card ↥(fsuV T I) = 2 ^ 8 := hcard
       rw [Subgroup.card_bot, mul_one, h2] at h1

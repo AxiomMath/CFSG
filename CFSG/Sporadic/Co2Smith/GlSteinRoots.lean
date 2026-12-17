@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Universal.Unitary.Extras.Basic
 public import CFSG.Fischer.F4
 public import CFSG.LieType.Universal.Unitary.Extras
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -11,20 +12,16 @@ namespace CFSG.Sporadic.Co2Smith
 open CFSG.LieType.Universal CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.Fischer
   CFSG.LieType.RootSystem CFSG.LieType.Universal.Unitary.SUExtras Matrix
 
-theorem natCard_F4 : Nat.card F4 = (2 ^ 1) ^ 2 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-  norm_num
-
 noncomputable abbrev su6σ : F4 ≃+* F4 := unitaryInvolution F4 2 1
 
 theorem su6σ_apply (c : F4) : su6σ c = c * c := by
   rw [unitaryInvolution_apply, pow_one, sq]
 
-theorem su6σ_su6σ (c : F4) : su6σ (su6σ c) = c := unitaryInvolution_involutive natCard_F4 c
+theorem su6σ_su6σ (c : F4) : su6σ (su6σ c) = c := unitaryInvolution_involutive Quasithin.H13.Ch9.L34N.card_F4_eq c
 
 abbrev SU6 : Type := SU su6σ 6
 
-noncomputable abbrev su6D : UniversalRootDatum SU6 := rootDatum natCard_F4 6
+noncomputable abbrev su6D : UniversalRootDatum SU6 := rootDatum Quasithin.H13.Ch9.L34N.card_F4_eq 6
 
 theorem su6D_rootGroup (γ : Fin (6 / 2) → ℤ) :
     su6D.rootGroup γ = rootGroup su6σ su6σ_su6σ 6 γ := rfl
@@ -124,11 +121,6 @@ theorem su6Fund_injective : Function.Injective su6Fund := by decide
 theorem su6Fund_mem_roots (r : Fin 18) : su6Fund r ∈ su6D.roots :=
   (mem_su6D_roots_iff _).2 ⟨r, rfl⟩
 
-theorem F4.eq_iff_code (x y : F4) : x = y ↔ x.code = y.code := by
-  cases x
-  cases y
-  simp
-
 @[expose, instance_reducible] def f4DecEq : DecidableEq F4 := fun x y =>
   decidable_of_iff _ (F4.eq_iff_code x y).symm
 
@@ -164,8 +156,6 @@ theorem su6Wt_long_eq : ∀ (i : Fin 6) (r : Fin 18), 12 ≤ r.val → 2 • su6
     i = (su6Pos r).1 := by
   decide
 
-theorem fin6_rev_ne : ∀ k : Fin 6, Fin.rev k ≠ k := by decide
-
 theorem rootMatrix_rev_rev {i j : Fin 6} (c : F4) :
     rootMatrix su6σ (Fin.rev j) (Fin.rev i) c = rootMatrix su6σ i j (-su6σ c) := by
   rw [rootMatrix, rootMatrix, Fin.rev_rev, Fin.rev_rev, map_neg, su6σ_su6σ,
@@ -193,7 +183,7 @@ theorem rootGroup_le_range_short {r : Fin 18} (hr : r.val < 12) :
     exact absurd hw (su6Wt_not_long i r hr)
   · refine iSup_le fun i => iSup_le fun k => iSup_le fun hi => iSup_le fun hik =>
       iSup_le fun hk => iSup_le fun hw => ?_
-    exact absurd hk (fin6_rev_ne k)
+    exact absurd hk (rev_ne_self_six k)
 
 theorem rootGroup_le_range_long {r : Fin 18} (hr : 12 ≤ r.val) :
     su6D.rootGroup (su6Fund r) ≤ (longRootHom su6σ (su6Pos_fst_ne_rev r)).range := by
@@ -210,7 +200,7 @@ theorem rootGroup_le_range_long {r : Fin 18} (hr : 12 ≤ r.val) :
     exact le_rfl
   · refine iSup_le fun i => iSup_le fun k => iSup_le fun hi => iSup_le fun hik =>
       iSup_le fun hk => iSup_le fun hw => ?_
-    exact absurd hk (fin6_rev_ne k)
+    exact absurd hk (rev_ne_self_six k)
 
 theorem rootMatrix_apply_pos (r : Fin 18) (hr : r.val < 12) (c : F4) :
     rootMatrix su6σ (su6Pos r).1 (su6Pos r).2 c (su6Pos r).1 (su6Pos r).2 = c := by

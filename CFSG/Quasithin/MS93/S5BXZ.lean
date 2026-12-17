@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S5Stmt
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.MSPBridge
 public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -63,7 +66,7 @@ omit [Finite G] [Fintype F] in
 theorem le_normalizer_kerG : M ≤ Subgroup.normalizer (kerG a : Set G) := by
   have hle : kerG a ≤ M := Subgroup.map_subtype_le _
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hle).1 ?_
-  rw [kerG, PU.map_subtype_subgroupOf]
+  rw [kerG, map_subtype_subgroupOf_eq]
   exact a.normal_ker
 
 theorem not_le_kerG (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) : ¬ L ≤ kerG a := by
@@ -134,23 +137,13 @@ theorem eq_of_map_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) {N : Subg
     (hON : pCoreOf 2 M ≤ N) (hmap : ∀ m : ↥M, ∃ n : ↥M, (n : G) ∈ N ∧ a n = a m) : N = M :=
   le_antisymm hNM (h.eq_sup.le.trans (sup_le hLN (le_of_map_eq h hd hNM hNn hON hmap)))
 
-omit [Fintype F] in
-theorem isPerfect_sp4 (hF : 4 ≤ Nat.card F) : Group.IsPerfect ↥(StatedSp 2 F) := by
-  have : Group.IsPerfect (TauCeti.GLSymplecticFin 2 F) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin F 2 (Or.inl (Or.inr hF))
-  let e : TauCeti.GLSymplecticFin 2 F ≃* StatedSp 2 F :=
-    (TauCeti.GLSymplecticFin.mulEquivGLSymplectic 2 F).trans
-      (MulEquiv.subgroupCongr (CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic
-        (n := 2) (K := F)).symm)
-  exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
 theorem map_L_eq_top (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 2 ≤ k) :
     (L.subgroupOf M).map a = ⊤ := by
   have hF : 4 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card, hd.2.1]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have := isPerfect_sp4 hF
+  have := SeitzReduction.F4Pilot.isPerfect_statedSp_two hF
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have : ((L.subgroupOf M).map a).Normal := hLn.map a hd.2.2.1
@@ -171,8 +164,8 @@ theorem map_L_eq_top (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 2 �
 theorem eq_sup_pCoreOf (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 2 ≤ k) :
     M = L ⊔ pCoreOf 2 M := by
   have hNn : M ≤ Subgroup.normalizer ((L ⊔ pCoreOf 2 M : Subgroup G) : Set G) :=
-    le_normalizer_sup h.le_normalizer (le_normalizer_pCoreOf M)
-  refine (eq_of_map_eq h hd (sup_le h.L_le (pCoreOf_le' M)) hNn le_sup_left le_sup_right
+    A1a.le_normalizer_sup h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M)
+  refine (eq_of_map_eq h hd (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)) hNn le_sup_left le_sup_right
     fun m => ?_).symm
   have hm : a m ∈ (L.subgroupOf M).map a := by rw [map_L_eq_top h hd hk]; exact Subgroup.mem_top _
   obtain ⟨l, hl, hlm⟩ := hm

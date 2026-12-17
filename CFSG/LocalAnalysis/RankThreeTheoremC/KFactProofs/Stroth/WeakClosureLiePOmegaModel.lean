@@ -15,23 +15,6 @@ section Comm
 
 variable {K : Type} [Field K]
 
-theorem finrank_commSpace_conj {W V : Type} [AddCommGroup W] [Module K W] [AddCommGroup V]
-    [Module K V] (E : W ≃ₗ[K] V) (g : W ≃ₗ[K] W) :
-    finrank K (commSpace (E.symm.trans (g.trans E))) = finrank K (commSpace g) := by
-  have h : commSpace (E.symm.trans (g.trans E)) = (commSpace g).map (E : W →ₗ[K] V) := by
-    ext x
-    rw [CFSG.RankThree.OrthogonalInvolutions.mem_commSpace, Submodule.mem_map]
-    constructor
-    · rintro ⟨v, rfl⟩
-      refine ⟨g (E.symm v) - E.symm v, CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.2
-        ⟨E.symm v, rfl⟩, ?_⟩
-      simp
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨w, rfl⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.1 hy
-      exact ⟨E w, by simp⟩
-  rw [h]
-  exact LinearEquiv.finrank_map_eq E _
-
 theorem finrank_commSpace_prodCongr {W X : Type} [AddCommGroup W] [Module K W] [AddCommGroup X]
     [Module K X] (g : W ≃ₗ[K] W) :
     finrank K (commSpace (g.prodCongr (1 : X ≃ₗ[K] X))) = finrank K (commSpace g) := by
@@ -86,7 +69,7 @@ theorem exists_orthogonal_of_prod_comm {G : Type} [Group G] (X T : FormSpace K K
       (isomEquivOrthogonal (X.prod T) hXT (ψ₀ g)) : V ≃ₗ[K] V) m = _
     rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
     rfl
-  rw [h1, finrank_commSpace_conj, finrank_commSpace_prodCongr]
+  rw [h1, StandardType.OrthTorus.finrank_commSpace_conj_trans, finrank_commSpace_prodCongr]
 
 theorem exists_orthogonal_embedding_comm {G : Type} [Group G] (S : FormSpace K K)
     {QS : QuadraticForm K S.V} (hSF : ∀ x y, S.F x y = QS x) (hQS : (polarBilin QS).Nondegenerate)
@@ -108,7 +91,7 @@ theorem exists_orthogonal_embedding_comm {G : Type} [Group G] (S : FormSpace K K
         (isomEquivOrthogonal S hSF (φ g)) : V ≃ₗ[K] V) m = _
       rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
       rfl
-    rw [h1, finrank_commSpace_conj]
+    rw [h1, StandardType.OrthTorus.finrank_commSpace_conj_trans]
   obtain ⟨b₀, c₀, hirr⟩ := exists_irreducible_quadratic K
   set r := n - t with hr
   have hr1 : 1 ≤ r := by omega

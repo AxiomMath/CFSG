@@ -2,6 +2,8 @@ module
 
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.H13.NQCatLieOverRank2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -19,25 +21,6 @@ theorem card_of_isPSL_two_two {Y : Type} [Group Y] {m : ℕ} (h : IsPSL 2 2 m Y)
   rw [Nat.card_congr (e.trans Vol2Native.A312L.sl2EquivStatedProj.symm).toEquiv,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]
 
-theorem mul_sq_sub_one_lt {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) :
-    x * (x ^ 2 - 1) < y * (y ^ 2 - 1) := by
-  have h1 : x ^ 2 - 1 ≤ y ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hxy.le 2) 1
-  have h2 : 0 < y ^ 2 - 1 := by
-    have : 4 ≤ y ^ 2 := by nlinarith
-    omega
-  calc x * (x ^ 2 - 1) ≤ x * (y ^ 2 - 1) := Nat.mul_le_mul_left x h1
-    _ < y * (y ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hxy h2
-
-theorem eq_of_card_psl {m n : ℕ} (h : 2 ^ m * ((2 ^ m) ^ 2 - 1) = 2 ^ n * ((2 ^ n) ^ 2 - 1)) :
-    m = n := by
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  refine Nat.pow_right_injective le_rfl ?_
-  rcases lt_trichotomy (2 ^ m) (2 ^ n) with hlt | heq | hgt
-  · exact absurd h (mul_sq_sub_one_lt h1 hlt).ne
-  · exact heq
-  · exact absurd h (mul_sq_sub_one_lt h2 hgt).ne'
-
 theorem eq_of_isPSL_of_equiv_sl2 {Y : Type} [Group Y] {m n : ℕ} (h : IsPSL 2 2 m Y) {K : Type}
     [Field K] [Finite K] (hK : Nat.card K = 2 ^ n) (e : Y ≃* SpecialLinearGroup (Fin 2) K) :
     m = n := by
@@ -45,10 +28,6 @@ theorem eq_of_isPSL_of_equiv_sl2 {Y : Type} [Group Y] {m n : ℕ} (h : IsPSL 2 2
   rw [Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]
     at hc
   exact eq_of_card_psl hc.symm
-
-theorem three_dvd_card_of_isPSL {Y : Type} [Group Y] {m : ℕ} (h : IsPSL 2 2 m Y) :
-    3 ∣ Nat.card Y :=
-  CFSG.Open.StatedAPI.three_dvd_card_of_statedClassicalModel_psl_two_two h
 
 theorem not_isPSL_modO2_bot {X : Type} [Group X] {B : Subgroup X} (hB : B = ⊥) {m : ℕ} :
     ¬ IsPSL 2 2 m (ModO2 B) := by

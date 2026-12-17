@@ -4,6 +4,9 @@ public import CFSG.LieType.HighestRoot.RootsBasic
 public import CFSG.LieType.Steinberg.Bruhat
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -131,7 +134,7 @@ theorem rootGroup_le_normalizer_highestRootRadical (hext : SteinbergExtras D n H
   rcases h.lt_or_eq with hpos | hzero
   · exact (rootGroup_le_highestRootRadical hδ hpos).trans Subgroup.le_normalizer
   refine le_normalizer_iSup₂ fun x hx γ hγ y hy => ?_
-  rw [Steinberg.conj_eq_commutatorElement_mul]
+  rw [conj_eq_commutator_mul]
   refine mul_mem ?_ (rootGroup_le_highestRootRadical hγ.1 hγ.2 hy)
   have hind := linIndepPair_of_rootForm (ne_zero_of_mem_roots _ _ hδ) hzero.symm hγ.2.ne'
   refine (iSup₂_le fun ε hε => ?_ : ⨆ ε ∈ openCone D.roots δ γ, D.rootGroup ε ≤ _)
@@ -147,7 +150,7 @@ theorem borel_le_normalizer_highestRootRadical
     borel D H ≤ Subgroup.normalizer (highestRootRadical D r : Set K) := by
   refine sup_le ?_ (iSup₂_le fun δ hδ => rootGroup_le_normalizer_highestRootRadical hext hδ.1
     (rootForm_nonneg_of_ht_pos hr hδ.1 hδ.2))
-  refine le_normalizer_of_map_conj_le fun x hx => map_conj_le_iff.2 fun y hy =>
+  refine le_normalizer_of_forall_map_conj_le fun x hx => map_conj_le_iff.2 fun y hy =>
     conj_mem_of_forall_mem (fun γ hγ z hz => ?_) hy
   exact rootGroup_le_highestRootRadical hγ.1 hγ.2
     ((Subgroup.mem_normalizer_iff.1 (iSup_le_normalizer_rootGroup hct hγ.1 hx) z).1 hz)
@@ -168,12 +171,6 @@ theorem divisibleNormalizes_of_divisible_eq_empty (h : D.divisible = ∅) :
 
 theorem divisibleWeylMem_of_divisible_eq_empty (h : D.divisible = ∅) :
     DivisibleWeylMem D n := fun i hi => absurd (h ▸ hi) (Set.notMem_empty i)
-
-theorem le_normalizer_of_forall_commute {A B : Subgroup K}
-    (h : ∀ x ∈ A, ∀ y ∈ B, Commute x y) : A ≤ Subgroup.normalizer (B : Set K) :=
-  le_normalizer_of_map_conj_le fun x hx => map_conj_le_iff.2 fun y hy => by
-    rw [(h x hx y hy).eq, mul_inv_cancel_right]
-    exact hy
 
 theorem IsHighestRoot.ht_pos {r : Fin D.rank → ℤ} (hr : IsHighestRoot D r) : 0 < ht r :=
   ht_pos_of_nonneg hr.mem_roots

@@ -4,6 +4,7 @@ public import CFSG.LieType.Universal.Unitary.Roots.Generation
 public import CFSG.ClassicalGroups.Unitary.Form
 public import CFSG.HardMathSupport.Lang.AlphaThree.UnitarySupport
 public import CFSG.HardMathSupport.Lang.AlphaThree.UnitaryBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -15,18 +16,16 @@ set_option linter.unusedSectionVars false
 
 variable {F : Type*} [Field F] [CharP F 2] {σ : F ≃+* F} {n : ℕ}
 
-theorem one_add_one_eq_zero : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-
 theorem one_mem_traceZero : (1 : F) ∈ traceZero σ := by
-  rw [mem_traceZero, map_one, one_add_one_eq_zero]
+  rw [mem_traceZero, map_one, one_add_one_F]
 
 variable (σ) in
 @[expose] def eOne : traceZero σ := ⟨1, one_mem_traceZero⟩
 
-theorem eOne_add_eOne : eOne σ + eOne σ = 0 := Subtype.ext one_add_one_eq_zero
+theorem eOne_add_eOne : eOne σ + eOne σ = 0 := Subtype.ext one_add_one_F
 
 theorem single_add_self (i j : Fin n) : single i j (1 : F) + single i j 1 = 0 := by
-  rw [← Matrix.single_add, one_add_one_eq_zero, Matrix.single_zero]
+  rw [← Matrix.single_add, one_add_one_F, Matrix.single_zero]
 
 variable (σ) in
 @[expose] noncomputable def sEl (hn : 9 ≤ n) (l : Fin 4) : SU σ n :=

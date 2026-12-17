@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.AxisCount.BabyShort
 public import CFSG.Monster.AxisCount.CoverLetters
 public import CFSG.Monster.AxisCount.BabyCoverCheckInputs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -157,38 +159,6 @@ theorem orbit_eq_image_rows {us : List (List Native.Gen)}
       exact smul_mem_orbit_closure (S := ggen us '' Set.Iio us.length)
         (Set.mem_image_of_mem _ (Set.mem_Iio.2 hg)) ih
 
-theorem ncard_iUnion_disj {α : Type*} (S : ℕ → Set α) : ∀ n, (∀ r < n, (S r).Finite) →
-    (∀ r < n, ∀ r' < n, r ≠ r' → Disjoint (S r) (S r')) →
-    (⋃ r ∈ Set.Iio n, S r).ncard = ((List.range n).map fun r => (S r).ncard).sum
-  | 0, _, _ => by simp
-  | n + 1, hfin, h => by
-    have e : (⋃ r ∈ Set.Iio (n + 1), S r) = (⋃ r ∈ Set.Iio n, S r) ∪ S n := by
-      ext x
-      simp only [Set.mem_iUnion, Set.mem_Iio, Set.mem_union, exists_prop]
-      constructor
-      · rintro ⟨r, hr, hx⟩
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hr with hr | rfl
-        · exact Or.inl ⟨r, hr, hx⟩
-        · exact Or.inr hx
-      · rintro (⟨r, hr, hx⟩ | hx)
-        · exact ⟨r, by omega, hx⟩
-        · exact ⟨n, by omega, hx⟩
-    have hd : Disjoint (⋃ r ∈ Set.Iio n, S r) (S n) := by
-      rw [Set.disjoint_iUnion₂_left]
-      intro r hr
-      exact h r (by simp at hr; omega) n (by omega) (by simp at hr; omega)
-    have hf : (⋃ r ∈ Set.Iio n, S r).Finite :=
-      Set.Finite.biUnion (Set.finite_Iio n) (fun r hr => hfin r (by simp at hr; omega))
-    rw [e, Set.ncard_union_eq hd hf (hfin n (by omega)),
-      ncard_iUnion_disj S n (fun r hr => hfin r (by omega))
-        (fun r hr r' hr' => h r (by omega) r' (by omega)),
-      List.range_succ, List.map_append, List.sum_append]
-    simp
-
-theorem map_range_getElem! (l : List ℕ) : (List.range l.length).map (fun r => l[r]!) = l := by
-  refine List.ext_getElem (by simp) fun i h1 h2 => ?_
-  simp [h2]
-
 theorem orbitFacts_of {o : BabyOrbit} (h : BabyOrbits o) :
     OrbitFacts o.U o.h.toList o.lam.toList o.size.toList := by
   obtain ⟨hw, horb⟩ := h
@@ -244,7 +214,7 @@ theorem orbitFacts_of {o : BabyOrbit} (h : BabyOrbits o) :
   · intro r hr
     rw [hget, hsget]
     exact hcard r (by omega)
-  · rw [ncard_iUnion_disj _ _ (fun r hr => by rw [hget]; exact hfin r (by omega))
+  · rw [ncard_iUnion_lt _ _ (fun r hr => by rw [hget]; exact hfin r (by omega))
       (fun r hr r' hr' hne => by rw [hget, hget]; exact hdisj r (by omega) r' (by omega) hne),
       ← htot, ← map_range_getElem! o.size.toList]
     simp only [Array.length_toList] at hlen2 ⊢

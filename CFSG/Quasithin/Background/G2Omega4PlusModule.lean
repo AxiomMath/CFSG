@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G2SL2
 public import CFSG.Quasithin.Background.G2Omega4PlusModel
 public import Mathlib.GroupTheory.Nilpotent
+public import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,20 +39,6 @@ theorem sl2_e12_c3 : e12 (1 : ZMod 2) * c3 (ZMod 2) = c3 (ZMod 2) * c3 (ZMod 2) 
 theorem sl2_exists_invol_fix : ∀ a : Fin 2 → ZMod 2, a = 0 ∨
     ∃ τ : SL(2, ZMod 2), τ * τ = 1 ∧ τ ≠ 1 ∧ τ • a = a := by
   decide +kernel
-
-theorem rep_mul_apply {Γ X : Type*} [Group Γ] [AddCommGroup X] (ρ : Γ →* AddMonoid.End X)
-    (g h : Γ) (x : X) : ρ (g * h) x = ρ g (ρ h x) := by
-  rw [map_mul]
-  rfl
-
-theorem rep_one_apply {Γ X : Type*} [Group Γ] [AddCommGroup X] (ρ : Γ →* AddMonoid.End X)
-    (x : X) : ρ 1 x = x := by
-  rw [map_one]
-  rfl
-
-theorem rep_inv_apply {Γ X : Type*} [Group Γ] [AddCommGroup X] (ρ : Γ →* AddMonoid.End X)
-    (g : Γ) (x : X) : ρ g⁻¹ (ρ g x) = x := by
-  rw [← rep_mul_apply, inv_mul_cancel, rep_one_apply]
 
 @[expose] noncomputable def restrictHom {Γ X : Type*} [Group Γ] [AddCommGroup X]
     (ρ : Γ →* AddMonoid.End X) (Y : AddSubgroup X) (hY : ∀ g : Γ, ∀ x ∈ Y, ρ g x ∈ Y) :
@@ -835,9 +823,6 @@ variable {Y : Type*} [CommGroup Y]
     rw [map_mul]
     rfl
 
-theorem inv_eq_self_of_sq (h2 : ∀ y : Y, y * y = 1) (y : Y) : y⁻¹ = y :=
-  inv_eq_of_mul_eq_one_right (h2 y)
-
 @[expose] def subgroupEquivOfAdd (S : AddSubgroup (Additive Y)) {M : Type*} [AddCommGroup M]
     (e : ↥S ≃+ M) : ↥(AddSubgroup.toSubgroup' S) ≃* Multiplicative M where
   toFun y := Multiplicative.ofAdd (e ⟨Additive.ofMul (y : Y), (AddSubgroup.mem_toSubgroup' _ _).1 y.2⟩)
@@ -923,11 +908,11 @@ theorem mul_module_decomposition [Finite Y] (h2 : ∀ y : Y, y * y = 1)
     · rintro ⟨A, y, hz⟩
       refine ⟨A, Additive.toMul y, ?_⟩
       have := congrArg Additive.toMul hz
-      rw [inv_eq_self_of_sq h2]
+      rw [F53Mod.inv_eq_self_of_sq h2]
       exact this
     · rintro ⟨A, y, hz⟩
       refine ⟨A, Additive.ofMul y, ?_⟩
-      rw [inv_eq_self_of_sq h2] at hz
+      rw [F53Mod.inv_eq_self_of_sq h2] at hz
       exact congrArg Additive.ofMul hz
   · rw [hH.X₂_eq_closure, AddSubgroup.toSubgroup'_closure]
     congr 1
@@ -936,11 +921,11 @@ theorem mul_module_decomposition [Finite Y] (h2 : ∀ y : Y, y * y = 1)
     · rintro ⟨B, y, hz⟩
       refine ⟨B, Additive.toMul y, ?_⟩
       have := congrArg Additive.toMul hz
-      rw [inv_eq_self_of_sq h2]
+      rw [F53Mod.inv_eq_self_of_sq h2]
       exact this
     · rintro ⟨B, y, hz⟩
       refine ⟨B, Additive.ofMul y, ?_⟩
-      rw [inv_eq_self_of_sq h2] at hz
+      rw [F53Mod.inv_eq_self_of_sq h2] at hz
       exact congrArg Additive.ofMul hz
   · obtain ⟨s, e, he⟩ := hH.X₁_natural
     refine ⟨s, subgroupEquivOfAdd (X₁ (addEndHom ρ)) e, fun A x y hy => ?_⟩

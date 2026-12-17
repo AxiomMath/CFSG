@@ -42,25 +42,6 @@ private theorem exists_dist_eq_three
     obtain ⟨y', -, hy'⟩ := exists_adj_dist_pred (v := v) (y := y) (n := 3 + n) (by omega)
     exact ih (by omega) hy'
 
-private theorem mem_sphereFour_symm
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have hord : ∀ a b : CVert, LabelFour a b → LabelFour b a := by
-    intro a b h
-    have e : lblOrd b a = lblOrd a b := by
-      rw [lblOrd, lblOrd, ← MulEquiv.orderOf_eq (MulAut.conj (clabel a)) (clabel b * clabel a),
-        MulAut.conj_apply]
-      congr 1
-      group
-    rw [LabelFour, e]
-    exact h
-  exact ⟨fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord v w h.2⟩,
-    fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord w v h.2⟩⟩
-
-private theorem ncard_neighborSet_eq_valency
-    (y : CVert) :
-    (cgraph.neighborSet y).ncard = 3968055 := by
-  rw [← Nat.card_coe_set_eq, natCard_neighborSet_eq, natCard_neighborSet_cv0_eq]
-
 private theorem ncard_eq_of_four {α : Type*} [Finite α] {s a b c d : Set α}
     (hs : s = a ∪ b ∪ c ∪ d) (hab : Disjoint a b) (hac : Disjoint a c) (had : Disjoint a d)
     (hbc : Disjoint b c) (hbd : Disjoint b d) (hcd : Disjoint c d) :
@@ -80,7 +61,7 @@ private theorem sum_ncard_adj_cells
       {z | cgraph.Adj y z ∧ z ∈ sphereFour v}.ncard = 3968055 := by
   have : Finite CVert := short_F4_involution_coset_graph_data.1
   have h34 := disjoint_sphereThree_sphereFour exists_rootModel v
-  rw [← ncard_neighborSet_eq_valency y]
+  rw [← ncard_neighborSet y]
   refine (ncard_eq_of_four ?_ ?_ ?_ ?_ ?_ ?_ ?_).symm
   · ext z
     refine ⟨fun hz => ?_, ?_⟩

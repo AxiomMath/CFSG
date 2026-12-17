@@ -187,7 +187,7 @@ private theorem rootDiagUnit_coordTuple_orbit_mem
           exact hqsum), smul_add]
     have hθneg : ∀ x, IsRoot ReeTag.F4.tag x → θ (-x) = -θ x := fun x hx => by
       simp only [hθ]
-      rw [CFSG.RankThree.PartOne.KLR.dualRoot_neg hx, smul_neg]
+      rw [RankThree.Chevalley.dualRoot_neg_F4 hx, smul_neg]
     have hθαroot : IsRoot ReeTag.F4.tag (θ α) := by
       rw [hθ]; exact (hΨ.mapsTo hαker).1
     have hθ2θ : θ (θ (θ α)) = (w * ReeTag.F4.weylPerm w) • (θ α) := by

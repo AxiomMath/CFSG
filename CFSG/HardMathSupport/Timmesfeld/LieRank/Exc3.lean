@@ -22,8 +22,8 @@ theorem lieCoverRankHighExc3_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
     omega
   · obtain ⟨e⟩ := nonempty_mulEquiv_openOmega_of_lieModel hm
     have hc := statedClassicalModel_of_lieModel (by decide) (by decide) (by decide) hm
-    have hZ := Tables.Multiplier.center_dvd_table hGA (Tables.T1b.isQuasisimple_of_open' hq)
-      (MulEquiv.refl _) (Tables.Multiplier.lieModel_of_classical hc)
+    have hZ := Tables.Multiplier.center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq)
+      (MulEquiv.refl _) (Quasithin.B69K.OddCovers.lieModel_of_stated hc)
     have h6 : Nat.card (Subgroup.center L) ∣ 6 := hZ
     exact O7.pRank_quotient_le_of_cover_O7 hq e hdvd h6
   · obtain ⟨e⟩ := nonempty_mulEquiv_adjointGroup_G2_of_lieModel hm

@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -76,10 +77,6 @@ theorem pow_half_zmod (hp2 : p ≠ 2) {a : ZMod p} (n : ℕ) :
 end ZMod
 
 variable {F : Type} [Field F] {p n : ℕ}
-
-theorem ringChar_ne_two [CharP F p] (hp2 : p ≠ 2) : ringChar F ≠ 2 := by
-  rw [ringChar.eq F p]
-  exact hp2
 
 theorem natCast_pow_half [hp : Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (m : ℕ) :
     ((m : F)) ^ (p ^ n / 2) =

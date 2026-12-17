@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011S5Diag
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012CBar
 public import CFSG.GH74.GLS.Stage2.Local.P34Bar
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der75Main
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Prod.Transport
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
 
 public section
 
@@ -18,24 +21,9 @@ section Pair
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
-theorem prodSL2_of_pair (hP : Stage1Pair G z S q L₁ L₂) :
-    ∃ (F₁ F₂ : Type) (_ : Field F₁) (_ : Field F₂) (_ : Finite F₁) (_ : Finite F₂),
-      Nat.card F₁ = q ∧ Nat.card F₂ = q ∧ IVK.ProdSL2 (CentralizerBar z) L₁ L₂ F₁ F₂ := by
-  obtain ⟨F₁, iF₁, fF₁, hF₁q, ⟨e₁⟩⟩ := hP.sl₁
-  obtain ⟨F₂, iF₂, fF₂, hF₂q, ⟨e₂⟩⟩ := hP.sl₂
-  have hnormal : (L₁ ⊔ L₂).Normal := by
-    rw [hP.prod.1]
-    exact Stage1.Thm6.Prod.LBar_isNormal z
-  have hcent : centralizer ((L₁ ⊔ L₂ : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) ≤
-      L₁ ⊔ L₂ := by
-    rw [hP.prod.1, ← hP.fitting]
-    exact CFSG.centralizer_generalizedFitting_le _
-  exact ⟨F₁, F₂, iF₁, iF₂, fF₁, fF₂, hF₁q, hF₂q,
-    ⟨hP.prod.2.1, ⟨e₁⟩, ⟨e₂⟩, hP.prod.2.2, hnormal, hcent⟩⟩
-
 theorem zbar_mem_inf (hP : Stage1Pair G z S q L₁ L₂) (hz : orderOf z = 2) :
     toBar z ⟨z, mem_Cen_self z⟩ ∈ L₁ ⊓ L₂ := by
-  have hzL : z ∈ LC z := z_mem_LC_of_pair hP hz
+  have hzL : z ∈ LC z := Signalizer.Ivk8.BT.ResD.z_mem_LC hP hz
   have hb : toBar z ⟨z, mem_Cen_self z⟩ ∈ LBar z :=
     ⟨⟨z, mem_Cen_self z⟩, Subgroup.mem_subgroupOf.mpr hzL, rfl⟩
   rw [← hP.prod.1] at hb
@@ -163,12 +151,12 @@ theorem S1_le_LC_of_psp4 (hSC : S ≤ Cen z) (hP : Stage1PSp4 G z S q L₁ L₂)
   have hRS1 : RC S z ≤ S1 S z := rc_le_S1 hSC hP.pair
   have e2 := Subgroup.relIndex_mul_relIndex (RC S z) (S1 S z) S hRS1 bar_S1_le_S
   rw [hP.index] at e2
-  have h0 : (S1 S z).relIndex S ≠ 0 := bar_relIndex_ne_zero _ _
+  have h0 : (S1 S z).relIndex S ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   have h1 : (S1 S z).relIndex S ≠ 1 := fun h => not_S_le_S1 hP.pair (Subgroup.relIndex_eq_one.1 h)
   have h3 : (RC S z).relIndex (S1 S z) = 1 := by
     by_contra hne
     have ha : 2 ≤ (RC S z).relIndex (S1 S z) := by
-      have : (RC S z).relIndex (S1 S z) ≠ 0 := bar_relIndex_ne_zero _ _
+      have : (RC S z).relIndex (S1 S z) ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
       omega
     have hb : 2 ≤ (S1 S z).relIndex S := by omega
     have := Nat.mul_le_mul ha hb

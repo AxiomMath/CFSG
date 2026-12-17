@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.NotCentralPrelim
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -224,10 +228,10 @@ theorem exists_conj_eq_xv (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K 
         rw [e]
         rcases hxl with h1 | h1
         · rw [h1, hml]
-          exact mem_sup_left hxcY
+          exact Subgroup.mem_sup_left hxcY
         · rw [h1, show m * (t * l) * m⁻¹ = t * (m * l * m⁻¹) by
             rw [← mul_assoc m t l, hmt]; group, hml]
-          exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hxcY)
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hxcY)
       have h2 := hY _ hmem
       rw [e] at h2
       apply hat
@@ -270,8 +274,8 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
   have hWL : d.W ≤ L := d.image_le _
   have hy₀E : y₀ ∈ E := by
     rcases ha with h1 | h1 <;> rw [h1]
-    · exact mem_sup_left hvW
-    · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hvW)
+    · exact Subgroup.mem_sup_left hvW
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hvW)
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => by
     have := hEab.1
     exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
@@ -289,7 +293,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
   have hBE : ∀ l ∈ d.leviB, ∀ x ∈ E, l * x * l⁻¹ ∈ E := by
     intro l hl x hx
     rcases (h.mem_sup_zpowers_iff hWL).1 hx with hxW | hxW
-    · exact mem_sup_left ((mem_normalizer_iff.1 (hBW hl) x).1 hxW)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hBW hl) x).1 hxW)
     · refine (h.mem_sup_zpowers_iff hWL).2 (Or.inr ?_)
       have e : t * (l * x * l⁻¹) = l * (t * x) * l⁻¹ := by
         calc t * (l * x * l⁻¹) = (t * l) * x * l⁻¹ := by group
@@ -309,7 +313,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     exact hEab.2 x x.2)⟩
   obtain ⟨Q, hQ, hRQ⟩ := h.exists_isSylowOf_le d
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hQ hEaC (hE2.map _)
+  obtain ⟨c, hcC, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ hEaC (hE2.map _)
   have hct : c * t = t * c := mem_centralizer_singleton_iff.1 hcC
   set b₀ := a * c with hb₀
   have hb₀t : b₀⁻¹ * y₀ * b₀ = t := by
@@ -317,7 +321,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
       _ = t := by rw [← hct]; group
   set E'' := E.map (MulAut.conj b₀⁻¹).toMonoidHom with hE''
   have hmemE'' : ∀ y, y ∈ E'' ↔ b₀ * y * b₀⁻¹ ∈ E := fun y => by
-    rw [hE'', mem_map_conj_iff, inv_inv]
+    rw [hE'', mem_map_conj_iff', inv_inv]
   have hE''Q : E'' ≤ Q := by
     intro y hy
     have h1 := hc (a⁻¹ * (b₀ * y * b₀⁻¹) * a) ⟨_, (hmemE'' y).1 hy, by
@@ -345,7 +349,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
       have hxR := hE''R hx
       rcases h.mem_or_mul_mem_of_mem_sup_kernel (sup_le_sup_right (d.image_le _) _ hxR) hx2 with
         hxL | hxL
-      · exact mem_sup_left ⟨hx, hxL⟩
+      · exact Subgroup.mem_sup_left ⟨hx, hxL⟩
       · exact (h.mem_sup_zpowers_iff hK₀L).2 (Or.inr ⟨mul_mem htE'' hx, hxL⟩)
     · exact sup_le inf_le_left ((zpowers_le).2 htE'')
   have hK₀ab : IsElemAbelian 2 K₀ := by
@@ -359,7 +363,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
     rw [← hE''eq, hE''card, hEcard] at h1
     omega
   have hK₀max : Maximal (fun E₁ : Subgroup G => E₁ ≤ L ∧ CFSG.IsElementaryAbelian 2 E₁) K₀ := by
-    refine ⟨⟨hK₀L, isElementaryAbelian_of_isElemAbelian hK₀ab⟩, fun E₁ ⟨hE₁L, hE₁⟩ hK₀E₁ => ?_⟩
+    refine ⟨⟨hK₀L, LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hK₀ab⟩, fun E₁ ⟨hE₁L, hE₁⟩ hK₀E₁ => ?_⟩
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.IsElementaryAbelian.isPGroup 2 E₁)
     have hk3 : k ≤ 3 * f := by
       rw [← (d.pRank_S hK hf1).2]
@@ -370,7 +374,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
     exact (Subgroup.eq_of_le_of_card_ge hK₀E₁ hle).ge
   set B' := d.leviB.map (MulAut.conj b₀⁻¹).toMonoidHom with hB'
   have hmemB' : ∀ y, y ∈ B' ↔ b₀ * y * b₀⁻¹ ∈ d.leviB := fun y => by
-    rw [hB', mem_map_conj_iff, inv_inv]
+    rw [hB', mem_map_conj_iff', inv_inv]
   have hB'C : B' ≤ centralizer ({t} : Set G) := by
     intro y hy
     rw [mem_centralizer_singleton_iff]
@@ -405,7 +409,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
         rw [hzX]
         exact ⟨x, hx, rfl⟩
       have h1 := hB'K₀ y hy _ hzx
-      rw [hzX, mem_map_conj_iff] at h1
+      rw [hzX, mem_map_conj_iff'] at h1
       rwa [show z⁻¹ * (y * (z * x * z⁻¹) * y⁻¹) * z = z⁻¹ * y * z * x * (z⁻¹ * y * z)⁻¹ by
         group] at h1
     have hPbot := d.eq_bot_of_le_normalizer_X hPL hPperf hPX
@@ -413,7 +417,7 @@ theorem exists_normalizer_conj_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat
       Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj b₀⁻¹).injective] at hPbot
     exact (d.leviB_perfect hK4).2 hPbot
   ·
-    refine ⟨b₀ * z, mem_normalizer_of_conj_mem fun x hx => ?_, ?_⟩
+    refine ⟨b₀ * z, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_, ?_⟩
     · have hzx : z * x * z⁻¹ ∈ E'' := by
         rcases (h.mem_sup_zpowers_iff hWL).1 hx with hxW | hxW
         · have : z * x * z⁻¹ ∈ K₀ := by
@@ -457,8 +461,8 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : G2Data L K) (hK : Nat.
   have htt : ∀ x : G, t * (t * x) = x := fun x => by rw [← mul_assoc, h.t_mul_t, one_mul]
   have hHE : ∀ k ∈ H, ∀ x ∈ E, k * x * k⁻¹ ∈ E := fun k hk x hx =>
     (mem_normalizer_iff.1 hk x).1 hx
-  have htE : t ∈ E := mem_sup_right (mem_zpowers t)
-  have hWE : ∀ w ∈ d.W, w ∈ E := fun w hw => mem_sup_left hw
+  have htE : t ∈ E := Subgroup.mem_sup_right (mem_zpowers t)
+  have hWE : ∀ w ∈ d.W, w ∈ E := fun w hw => Subgroup.mem_sup_left hw
   have htWE : ∀ w ∈ d.W, t * w ∈ E := fun w hw => mul_mem htE (hWE w hw)
   have hnY := h.conj_not_mem_Y d hK
   have hLt : ∀ l ∈ L, l * t = t * l := fun l hl =>
@@ -472,7 +476,7 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : G2Data L K) (hK : Nat.
   have hN₀ : ∀ n ∈ L ⊓ normalizer (d.W : Set G), n ∈ H := by
     intro n hn
     obtain ⟨hnL, hnW⟩ := Subgroup.mem_inf.1 hn
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     rcases (hEi x).1 hx with hxW | hxW
     · exact hWE _ ((mem_normalizer_iff.1 hnW x).1 hxW)
     · refine (hEi _).2 (Or.inr ?_)
@@ -536,7 +540,7 @@ theorem false_of_normalizer_conj (h : Setup G L f t) (d : G2Data L K) (hK : Nat.
       intro z hz hzc
       rcases (hEi _).1 (hHE k hk z hz) with hW | hW
       · by_cases hYz : k * z * k⁻¹ ∈ d.Y
-        · exact mem_sup_left hYz
+        · exact Subgroup.mem_sup_left hYz
         · obtain ⟨k', -, hk'⟩ := hP₂full hP₂ _ hW hYz
           exact absurd (by rw [show (k⁻¹ * k') * t * (k⁻¹ * k')⁻¹ =
             k⁻¹ * (k' * t * k'⁻¹) * k by group, hk']; group) (hzc (k⁻¹ * k'))
@@ -765,7 +769,7 @@ theorem centralizer_L_inf (h : Setup G L f t) :
     have hmem : t * d.xc ∈ (fun u => t * u) '' (d.U : Set G) := ⟨d.xc, hcU, rfl⟩
     rw [← h.conj_set_normalizer_yamadaR_eq d hK] at hmem
     obtain ⟨n, hn, hnt⟩ := hmem
-    have hcR : c ∈ yamadaR d t := mem_sup_right hc
+    have hcR : c ∈ yamadaR d t := Subgroup.mem_sup_right hc
     have hcc : ∀ r ∈ yamadaR d t, c * r = r * c := by
       intro r hr
       have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _
@@ -839,13 +843,13 @@ theorem center_yamadaR (h : Setup G L f t) (d : G2Data L K) :
     obtain ⟨u, hu, c, hc, rfl⟩ := h.exists_mul_of_mem_center_yamadaR d hzR
       fun r hr => (mem_centralizer_iff.1 hzc r hr).symm
     rw [h.centralizer_L_inf] at hc
-    exact mul_mem (mem_sup_left hu) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hc)
   · have hUS : d.U ≤ d.S := by rw [← (d.yamada_3_12_centers).1]; exact inf_le_left
     have hUC : d.U ≤ centralizer (d.S : Set G) := by
       rw [← (d.yamada_3_12_centers).1]; exact inf_le_right
-    refine sup_le (fun u hu => Subgroup.mem_inf.2 ⟨mem_sup_left (hUS hu),
+    refine sup_le (fun u hu => Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_left (hUS hu),
       mem_centralizer_iff.2 fun r hr => ?_⟩) ((zpowers_le).2 (Subgroup.mem_inf.2
-        ⟨mem_sup_right h.t_mem_kernel, mem_centralizer_iff.2 fun r hr =>
+        ⟨Subgroup.mem_sup_right h.t_mem_kernel, mem_centralizer_iff.2 fun r hr =>
           mem_centralizer_singleton_iff.1 (h.yamadaR_le_centralizer d hr)⟩))
     have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ (S_commute_kernel d t)).2
     have hr' : r ∈ ((yamadaR d t : Subgroup G) : Set G) := hr
@@ -880,7 +884,7 @@ theorem conj_t_eq_tU (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
   ext x
   constructor
   · rintro ⟨n, hn, rfl⟩
-    have htU : t ∈ d.U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htU : t ∈ d.U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     rcases (h.mem_sup_zpowers_iff hUL).1 ((mem_normalizer_iff.1 hn t).1 htU) with hU | hU
     · exact absurd ((d.inclusions).1 hU) (h.conj_not_mem_Y d hK n)
     · exact ⟨_, hU, by beta_reduce; rw [← mul_assoc, h.t_mul_t, one_mul]⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.EInvariant
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowBoundsCount
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Aa
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,21 +39,11 @@ private lemma card_mulAut_of_sixteen {A : Subgroup G}
     Nat.card (MulAut ↥A) = 20160 := by
   have hpow : ∀ a : ↥A, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using hsq (a : G) a.2)
   have hcomm' : ∀ a b : ↥A, a * b = b * a := fun a b => Subtype.ext (hcomm a a.2 b b.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥A) hcomm' hpow (n := 4) (by rw [hA16]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL (p := 2) e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 4]
   decide
-
-private theorem B_le_normInL (W : ThLocalIn L S A B z) : B ≤ normInL L A := by
-  intro x hx
-  refine mem_normInL.2 ⟨W.B_le hx, fun a ha => ?_⟩
-  have hc := (W.mem_B_iff x (W.B_le hx)).1 hx a ha
-  have hxa : x * a * x⁻¹ = a := by
-    calc x * a * x⁻¹ = (a * x) * x⁻¹ := by rw [hc]
-      _ = a := by group
-  rw [hxa]
-  exact ha
 
 theorem ThLocalIn.conjHom_surjective (W : ThLocalIn L S A B z) :
     Function.Surjective (ThLocalIn.conjHom L A) := by

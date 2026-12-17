@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTorality
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagLift
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwoDFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -98,10 +100,10 @@ theorem noL34Layer_exc_inner_untw_of {τ : Tag}
   have h2L : (2 : AlgebraicClosure K) ≠ 0 := by
     have := natCast_ne_zero_algebraicClosure Nat.prime_two h2K
     simpa using this
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   have : Finite ↥(adjointGroup τ K) := inferInstance
   refine noL34Layer_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame S hT hap h1) ?_
+    (LieSemisimple.langSetup_tame S hT hap h1) ?_
   intro i hq
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | inner => exact ssexc_not_L34_inner S h2L hT i hk
@@ -151,18 +153,6 @@ theorem ssexc_noL34_inn_adjoint {τ : Tag}
     (fun c => by simp [MulAut.conj_apply]) (by rw [← Subgroup.coe_pow, hx3]; rfl) hx1
 
 
-theorem ssexc_commutator_eq_top_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hm : ⁅a, b⁆ ∈ commutator G := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact hab hm
-  · exact h
-
 
 section G2
 
@@ -180,7 +170,7 @@ theorem noL34InnAt_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∈ inner ↥(adjointGroup Tag.G2 F) :=
     (congr_mem_inner_iff_of_equiv θ ψ).2 hψ
@@ -192,7 +182,7 @@ theorem noL34InnAt_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     ⟨⟨hadm.1, hf, rfl, h3⟩, untwisted_adjointGroup hFcard⟩
   obtain ⟨hnt, hsimp⟩ := CFSG.LieType.Simplicity.fam_g2_simplicity _ p f hM
   have hZ : Subgroup.center ↥(adjointGroup Tag.G2 F) = ⊥ := center_adjointGroup_eq_bot
-  have hnab := exists_noncomm_of_center_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine noL34Layer_congr θ ?_
   by_cases h1 : MulAut.congr θ ψ = 1
   · rw [h1]
@@ -220,7 +210,7 @@ theorem noL34InnAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∈ inner ↥(adjointGroup Tag.F4 F) :=
     (congr_mem_inner_iff_of_equiv θ ψ).2 hψ
@@ -229,7 +219,7 @@ theorem noL34InnAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     ⟨⟨hadm.1, hf, rfl⟩, untwisted_adjointGroup hFcard⟩
   obtain ⟨hnt, hsimp⟩ := CFSG.LieType.Simplicity.fam_f4_simplicity _ p f hM
   have hZ : Subgroup.center ↥(adjointGroup Tag.F4 F) = ⊥ := center_adjointGroup_eq_bot
-  have hnab := exists_noncomm_of_center_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine noL34Layer_congr θ ?_
   by_cases h1 : MulAut.congr θ ψ = 1
   · rw [h1]
@@ -256,7 +246,7 @@ theorem noL34InnAt_e6 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∈ inner ↥(adjointGroup Tag.E6 F) :=
     (congr_mem_inner_iff_of_equiv θ ψ).2 hψ
@@ -265,7 +255,7 @@ theorem noL34InnAt_e6 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     ⟨⟨hadm.1, hf, rfl⟩, untwisted_adjointGroup hFcard⟩
   obtain ⟨hnt, hsimp⟩ := CFSG.LieType.Simplicity.fam_e6_simplicity _ p f hM
   have hZ : Subgroup.center ↥(adjointGroup Tag.E6 F) = ⊥ := center_adjointGroup_eq_bot
-  have hnab := exists_noncomm_of_center_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine noL34Layer_congr θ ?_
   by_cases h1 : MulAut.congr θ ψ = 1
   · rw [h1]
@@ -292,7 +282,7 @@ theorem noL34InnAt_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∈ inner ↥(adjointGroup Tag.E7 F) :=
     (congr_mem_inner_iff_of_equiv θ ψ).2 hψ
@@ -301,7 +291,7 @@ theorem noL34InnAt_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     ⟨⟨hadm.1, hf, rfl⟩, untwisted_adjointGroup hFcard⟩
   obtain ⟨hnt, hsimp⟩ := CFSG.LieType.Simplicity.fam_e7_simplicity _ p f hM
   have hZ : Subgroup.center ↥(adjointGroup Tag.E7 F) = ⊥ := center_adjointGroup_eq_bot
-  have hnab := exists_noncomm_of_center_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine noL34Layer_congr θ ?_
   by_cases h1 : MulAut.congr θ ψ = 1
   · rw [h1]
@@ -328,7 +318,7 @@ theorem noL34InnAt_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∈ inner ↥(adjointGroup Tag.E8 F) :=
     (congr_mem_inner_iff_of_equiv θ ψ).2 hψ
@@ -337,7 +327,7 @@ theorem noL34InnAt_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInpu
     ⟨⟨hadm.1, hf, rfl⟩, untwisted_adjointGroup hFcard⟩
   obtain ⟨hnt, hsimp⟩ := CFSG.LieType.Simplicity.fam_e8_simplicity _ p f hM
   have hZ : Subgroup.center ↥(adjointGroup Tag.E8 F) = ⊥ := center_adjointGroup_eq_bot
-  have hnab := exists_noncomm_of_center_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine noL34Layer_congr θ ?_
   by_cases h1 : MulAut.congr θ ψ = 1
   · rw [h1]

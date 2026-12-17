@@ -73,7 +73,7 @@ theorem triD4LineTheta_agree
     change triEmb K σ L y = rootDiagUnit Tag.D4
       (fun i => Units.map (algebraMap K L) (thetaTuple σ a B i))
     rw [triEmb_apply, hyT, trialityTorusHom_apply, trialityOuter_mul_middle_eq, hbc]
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     rfl
   have hQ : rootDiagUnit Tag.D4 bL ∈ d4A2Qv L triD4LineV := by
     rw [← htri]

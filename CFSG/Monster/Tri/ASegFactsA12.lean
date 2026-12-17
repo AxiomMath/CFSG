@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Tri.ASegFactsFusion
 public import CFSG.Monster.GMS.S46Basic
 public import CFSG.Monster.GMS.NotConj
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -192,7 +193,7 @@ theorem aseg_h85_of
   have hnotB : ¬ IsConj z₀ (x : G) := fun h => hnc (x.2.trans h.symm)
   have hl : IsLineTriple a (u : G) v := ⟨u.2, v.2, huv.2⟩
   have he : IsEightExt (u : G) v x := by
-    refine ⟨hxx, hxu, hxv, ne_one_of_isConj ha x.2, fun e => hu (Or.inl (Subtype.ext e.symm)),
+    refine ⟨hxx, hxu, hxv, S365.ne_one_of_isConj_a ha x.2, fun e => hu (Or.inl (Subtype.ext e.symm)),
       fun e => hv (Or.inl (Subtype.ext e.symm)), fun e => ?_⟩
     have hxu' : (x : G) * u = v := by
       calc (x : G) * u = u * v * u := by rw [e]
@@ -205,7 +206,7 @@ theorem aseg_h85_of
   have hxuvB : IsConj z₀ ((x : G) * u * v) := by
     have hcount := F.eightLines.1 (u : G) v x hl he
     by_contra hcon
-    rw [twoBCount_eq_ite, ite_eq_right hnotB, ite_eq_left hxuB, ite_eq_left hxvB,
+    rw [S365.twoBCount_eq_ite, ite_eq_right hnotB, ite_eq_left hxuB, ite_eq_left hxvB,
       ite_eq_right hcon] at hcount
     omega
   have hcfg : Cfg a z₀ (u : G) (v : G) (x : G) false true true true :=

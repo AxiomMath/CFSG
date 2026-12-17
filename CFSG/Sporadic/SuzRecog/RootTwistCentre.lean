@@ -2,6 +2,13 @@ module
 
 public import CFSG.Sporadic.SuzRecog.RootTwist
 public import CFSG.Sporadic.SuzRecog.ModelGroups
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import Certificates.Kernel.Sporadic.OddCore.SuzRKF
+import Certificates.Kernel.Sporadic.OddCore.SuzRKZF
+import Certificates.Kernel.Sporadic.OddCore.SuzRTF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.SuzRecog.ModelGroupsChecks
 
 public noncomputable section
 
@@ -32,7 +39,7 @@ theorem kGen_parts :
       ModelGroupsCheck.commA kGenBArr ModelGroupsCheck.t1A = true ∧
       ModelGroupsCheck.commA kGenAArr rhoArr = true ∧
       ModelGroupsCheck.commA kGenBArr rhoArr = true := by
-  have h := kGen_check
+  have h := CertificateChecks.KernelSpor.SuzRTF.kGenOK_true
   simp only [kGenOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -51,23 +58,23 @@ theorem rep_kGen
   · rw [show kGens[1]! = kGenBArr by simp [kGens]]
     exact rep_kGenB
   · rw [show kGens[2]! = invCand 1782 kGenAArr by simp [kGens]]
-    exact ModelGroups.rep_invCand rep_kGenA
+    exact KS.Raw.rep_invCand rep_kGenA
   · rw [show kGens[3]! = invCand 1782 kGenBArr by simp [kGens]]
-    exact ModelGroups.rep_invCand rep_kGenB
+    exact KS.Raw.rep_invCand rep_kGenB
 
 theorem kGenA_mem_K :
     kGenA ∈ invE 1 ⊓ Model.Crho1 :=
-  mem_inf.2 ⟨ModelGroups.mem_invE_one_iff.2 ⟨(ModelGroups.commA_iff rep_kGenA rep_t1).1
+  mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨(ModelGroups.commA_iff rep_kGenA ModelGroups.rep_t1).1
       kGen_parts.2.2.2.2.1,
     (inM_iff rep_kGenA).1 kGen_parts.2.2.1⟩,
-    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_kGenA rep_rho1).1
+    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_kGenA CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       kGen_parts.2.2.2.2.2.2.1, (inM_iff rep_kGenA).1 kGen_parts.2.2.1⟩⟩
 
 theorem kGenB_mem_K :
     kGenB ∈ invE 1 ⊓ Model.Crho1 :=
-  mem_inf.2 ⟨ModelGroups.mem_invE_one_iff.2 ⟨(ModelGroups.commA_iff rep_kGenB rep_t1).1
+  mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨(ModelGroups.commA_iff rep_kGenB ModelGroups.rep_t1).1
       kGen_parts.2.2.2.2.2.1, (inM_iff rep_kGenB).1 kGen_parts.2.2.2.1⟩,
-    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_kGenB rep_rho1).1
+    ModelGroups.mem_Crho1_iff.2 ⟨(ModelGroups.commA_iff rep_kGenB CFSG.Sporadic.SuzRecog.Q3A.rep_rho).1
       kGen_parts.2.2.2.2.2.2.2, (inM_iff rep_kGenB).1 kGen_parts.2.2.2.1⟩⟩
 
 theorem kEnum_facts :
@@ -77,7 +84,7 @@ theorem kEnum_facts :
       (i = 0 ∨ (kPar[i]! < i ∧ kLab[i]! < 2 ∧
         eqA 1782 kEls[i]! (compA 1782 kGens[kLab[i]!]! kEls[kPar[i]!]!) = true)) ∧
       ∀ s < 4, kStep i s = true := by
-  have h := kEnum_check
+  have h := CertificateChecks.KernelSpor.SuzRKF.kEnumOK_true
   simp only [kEnumOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, h2, fun i hi => ?_⟩
@@ -162,7 +169,7 @@ theorem class_facts :
       cTab.getD (LevelTwo.fp (ModelGroupsCheck.conjA cTr[i]! rhoArr)) 960 = i ∧
       (i = 0 ∨ (cPar[i]! < i ∧ cLab[i]! < 2 ∧
         eqA 1782 cTr[i]! (compA 1782 cGens[cLab[i]!]! cTr[cPar[i]!]!) = true)) := by
-  have h := class_check
+  have h := CertificateChecks.KernelSpor.SuzRTF.classOK_true
   simp only [classOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun i hi => ?_⟩
@@ -179,22 +186,16 @@ theorem rep_cGen
   · rw [show cGens[1]! = ModelGroupsCheck.bA by simp [cGens]]
     exact (rep_permC class_facts.2.1).1
 
-theorem rep_c1a' :
-    Rep 1782 ModelGroupsCheck.aA ModelGroups.c1a := (rep_permC class_facts.1).1
-
-theorem rep_c1b' :
-    Rep 1782 ModelGroupsCheck.bA ModelGroups.c1b := (rep_permC class_facts.2.1).1
-
 theorem cGen_mem_invE
     (s : ℕ) : cGen s ∈ invE 1 := by
   unfold cGen
   split_ifs
-  · exact ModelGroups.mem_invE_one_iff.2 ⟨(ModelGroups.commA_iff rep_c1a' rep_t1).1
+  · exact CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨(ModelGroups.commA_iff CFSG.Sporadic.SuzRecog.ModelGroups.rep_c1a ModelGroups.rep_t1).1
       class_facts.2.2.2.2.1,
-      (inM_iff rep_c1a').1 class_facts.2.2.1⟩
-  · exact ModelGroups.mem_invE_one_iff.2 ⟨(ModelGroups.commA_iff rep_c1b' rep_t1).1
+      (inM_iff CFSG.Sporadic.SuzRecog.ModelGroups.rep_c1a).1 class_facts.2.2.1⟩
+  · exact CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨(ModelGroups.commA_iff CFSG.Sporadic.SuzRecog.ModelGroups.rep_c1b ModelGroups.rep_t1).1
       class_facts.2.2.2.2.2.1,
-      (inM_iff rep_c1b').1 class_facts.2.2.2.1⟩
+      (inM_iff CFSG.Sporadic.SuzRecog.ModelGroups.rep_c1b).1 class_facts.2.2.2.1⟩
 
 theorem rep_cElt
     {i : ℕ} (hi : i < 960) : Rep 1782 cTr[i]! (cElt i) :=
@@ -219,20 +220,20 @@ theorem cElt_conj_injective {i j : ℕ} (hi : i < 960) (hj : j < 960)
     (h : cElt i * rho1 * (cElt i)⁻¹ = cElt j * rho1 * (cElt j)⁻¹) : i = j := by
   have hf : LevelTwo.fp (ModelGroupsCheck.conjA cTr[i]! rhoArr) =
       LevelTwo.fp (ModelGroupsCheck.conjA cTr[j]! rhoArr) :=
-    LevelTwo.fp_eq_of_rep (ModelGroups.rep_conjA (rep_cElt hi) rep_rho1)
-      (h ▸ ModelGroups.rep_conjA (rep_cElt hj) rep_rho1)
+    LevelTwo.fp_eq_of_rep (ModelGroups.rep_conjA (rep_cElt hi) CFSG.Sporadic.SuzRecog.Q3A.rep_rho)
+      (h ▸ ModelGroups.rep_conjA (rep_cElt hj) CFSG.Sporadic.SuzRecog.Q3A.rep_rho)
   rw [← (class_facts.2.2.2.2.2.2.2.2 i hi).2.1, ← (class_facts.2.2.2.2.2.2.2.2 j hj).2.1, hf]
 
 theorem card_K_le :
     Nat.card ↥(invE 1 ⊓ Model.Crho1) ≤ 3456 := by
-  have h := ModelGroups.mul_card_le_of_inv_mul_mem (H := invE 1) (K := invE 1 ⊓ Model.Crho1)
+  have h := mul_card_le_of_inv_mul_mem (H := invE 1) (N := invE 1 ⊓ Model.Crho1)
     inf_le_left (fun i : Fin 960 => cElt i) (fun i => cElt_mem_invE i i.2) (fun i j hij => ?_)
   · rw [card_invE (by norm_num : 1 < 4)] at h
     have e : invInnerOrders.getD 1 0 = 3317760 := rfl
     omega
   · apply Fin.ext
     apply cElt_conj_injective i.2 j.2
-    have hc := ModelGroups.conj_eq_of_mul_comm (ModelGroups.mem_Crho1_iff.1 (mem_inf.1 hij).2).1
+    have hc := conj_eq_of_comm (ModelGroups.mem_Crho1_iff.1 (mem_inf.1 hij).2).1
     calc cElt i * rho1 * (cElt i)⁻¹ =
         cElt i * ((cElt i)⁻¹ * cElt j * rho1 * ((cElt i)⁻¹ * cElt j)⁻¹) * (cElt i)⁻¹ := by
           rw [hc]
@@ -256,20 +257,20 @@ theorem mem_zpowers_rho1_of_mem_centralizer
     mem_inf.2 ⟨CW_le_invE rho1_mem_CW, ModelGroups.mem_Crho1_iff.2 ⟨rfl,
       (mem_inf.1 rho1_mem_CW).2⟩⟩
   have hcK : c ∈ invE 1 ⊓ Model.Crho1 :=
-    mem_inf.2 ⟨hc, ModelGroups.mem_Crho1_iff.2 ⟨hcent _ hρ, (ModelGroups.mem_invE_one_iff.1 hc).2⟩⟩
+    mem_inf.2 ⟨hc, ModelGroups.mem_Crho1_iff.2 ⟨hcent _ hρ, (CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.1 hc).2⟩⟩
   rw [K_eq_closure] at hcK
   obtain ⟨i, hi, rfl⟩ := exists_eq_kElt hcK
   have hA := (ModelGroups.commA_iff (rep_kElt hi) rep_kGenA).2 (hcent _ kGenA_mem_K)
   have hB := (ModelGroups.commA_iff (rep_kElt hi) rep_kGenB).2 (hcent _ kGenB_mem_K)
   have hC := (eqA_iff (rep_powA (rep_kElt hi) 3) rep_idA).2 h3
-  have h := allLt_spec kCentre_check hi
+  have h := allLt_spec CertificateChecks.KernelSpor.SuzRKZF.kCentreOK_true hi
   simp only [hA, hB, hC, Bool.and_self, Bool.not_true, Bool.false_or, Bool.or_eq_true] at h
   rcases h with (h | h) | h
   · rw [eq_of_eqA (rep_kElt hi) rep_idA h]
     exact one_mem _
-  · rw [eq_of_eqA (rep_kElt hi) rep_rho1 h]
+  · rw [eq_of_eqA (rep_kElt hi) CFSG.Sporadic.SuzRecog.Q3A.rep_rho h]
     exact mem_zpowers _
-  · rw [eq_of_eqA (rep_kElt hi) (rep_compA rep_rho1 rep_rho1) h]
+  · rw [eq_of_eqA (rep_kElt hi) (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho CFSG.Sporadic.SuzRecog.Q3A.rep_rho) h]
     exact mul_mem (mem_zpowers _) (mem_zpowers _)
 
 end CFSG.Sporadic.SuzRecog.RootTwist

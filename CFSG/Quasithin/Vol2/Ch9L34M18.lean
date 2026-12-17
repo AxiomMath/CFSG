@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9L34M9
 public import Mathlib.Data.LawfulXor.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

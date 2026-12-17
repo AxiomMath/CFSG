@@ -112,10 +112,4 @@ theorem sporThreeDvd_of_commute (s : SporadicName)
   exact hab (commute_of_closure_range_eq_top (closure_range_presGen e)
     (h G ⟨a, b, hab⟩ h3 e) a b)
 
-theorem commute_of_mem_zpowers {G : Type*} [Group G] {g x y : G} (hx : x ∈ Subgroup.zpowers g)
-    (hy : y ∈ Subgroup.zpowers g) : Commute x y := by
-  obtain ⟨m, rfl⟩ := hx
-  obtain ⟨n, rfl⟩ := hy
-  exact Commute.zpow_zpow_self g m n
-
 end CFSG.RankThree.PartTwo.KFacts.KS14

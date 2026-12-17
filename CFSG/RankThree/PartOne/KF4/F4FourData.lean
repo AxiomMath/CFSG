@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KF4.F4FourArith
 public import CFSG.RankThree.PartOne.KF4.F4ThreeData
 public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KE.E6FourPlane
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -171,7 +173,7 @@ theorem f4_four_inner_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   have hC : Subgroup.center (adjointGroup .F4 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   have hinj0 : Function.Injective (rootDiagUnitHom .F4 L) := rootDiagUnit_injective
   let φ : A₀ →* ModGL .F4 L := (MulAut.conj g0⁻¹).toMonoidHom.comp
     ((adjEmb .F4 K L).comp ((MulAut.conj c).toMonoidHom.comp A₀.subtype))
@@ -195,7 +197,7 @@ theorem f4_four_inner_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine exists_ne_one_ker_of_card_sq' hp hA₀ χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀ χ fun q => ?_
     have h1 : rootDiagUnit .F4 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -304,7 +306,7 @@ theorem f4_four_exists_nonregular (K : Type) [Field K] [Finite K] {ℓ f : ℕ} 
     { toFun := fun q => β q i
       map_one' := by rw [hβone]; rfl
       map_mul' := fun q q' => by rw [hβmul]; rfl }
-  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker_of_card_sq' hp hA₀ χ fun q => by
+  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker hp hA₀ χ fun q => by
     have h1 : rootDiagUnit .F4 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)
@@ -344,7 +346,7 @@ theorem f4_four_hI (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime
   have hC : Subgroup.center (adjointGroup .F4 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .F4 K) :=
     A.comap (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) = A := by

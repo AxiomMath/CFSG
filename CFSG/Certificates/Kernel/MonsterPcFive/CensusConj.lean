@@ -2,13 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterPcFive.CensusCover
 public import CFSG.Certificates.Kernel.MonsterPcFive.CensusRun
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.KC.MonPcFive
 
 open Subgroup
-open CFSG.KC.BM.PcFive (pow_mod_five)
 
 variable {G : Type*} [Group G] {u2 u1 : G} {b : Fin 6 → G} {x : G}
 
@@ -53,7 +53,7 @@ theorem rep_step (H : PcHyp u2 u1 b x) (C : TabChecks) (h4 : Comm4 (aG b x)) {t 
     intro j
     have e := V9.beq_eq (allBelow_spec hc j.val j.2)
     have e2 := congrArg (psi u2 u1 b x) e
-    rw [← H.psi_mul C (red0 (aR_red _)) ht, ← H.psi_mul C ht (iotaV_red _), psi_zr,
+    rw [← H.psi_mul C (red0 (aR_red _)) ht, ← H.psi_mul C ht (iotaV_red _), psi_r,
       psi_iotaV H] at e2
     rw [mul_assoc, inv_mul_eq_iff_eq_mul]
     exact e2

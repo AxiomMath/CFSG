@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMMin
 public import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -59,7 +65,7 @@ theorem Ctx.card_eq_four_of_fpf (c : Ctx p A T) (hp3 : p = 3) {H : Subgroup G} (
   have hle : Nat.card U ≤ 4 :=
     c.rank1 hH (V := U) (fun x hx => Subgroup.mem_inf.2 ⟨hUT hx,
       mem_centralizer_iff.2 fun h hh => hUC x hx h hh⟩) hU
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hU).exists_card_eq
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU).exists_card_eq
   have hk2 : k ≤ 2 := by
     by_contra h
     push Not at h
@@ -95,7 +101,7 @@ theorem Ctx.exists_U0 (c : Ctx p A T) (hp3 : p = 3)
       (fun H hH => (hcon H hH).le)
   obtain ⟨H₀, hH₀, hne⟩ := hex
   refine ⟨H₀, hH₀, c.card_eq_four_of_fpf hp3 hH₀ ?_ ?_ ?_ ?_ hne ?_⟩
-  · exact isElemAbelian_mono (isElemAbelian_zOmega T) inf_le_left
+  · exact GLTheoremB.MovingAround.l1110_isElemAbelian_of_le (isElemAbelian_zOmega T) inf_le_left
   · exact inf_le_left.trans zOmega_le
   · intro u hu h hh
     exact mem_centralizer_iff.1 (mem_inf.1 hu).2 h hh
@@ -128,7 +134,7 @@ theorem Ctx.exists_centralizer_ne_one_of_three (c : Ctx p A T) (hp3 : p = 3) :
       have := commutator_eq_bot_iff_le_centralizer.1 h hx
       exact (mem_centralizer_iff.1 this y hy).symm
     rw [hS.commutator_eq_squares] at hcomm
-    obtain ⟨f, hf, hf1⟩ := exists_mem_ne_one hcomm
+    obtain ⟨f, hf, hf1⟩ := exists_ne_one_of_ne_bot hcomm
     have hfS : f ∈ S := hS.squares_le hf
     have hfA : ∀ a ∈ A, a * f = f * a :=
       commute_of_sup_zpowers hsup (fun h hh => hS.cent f hfS h hh) (hS.squares_b hf)
@@ -149,7 +155,7 @@ theorem Ctx.exists_centralizer_ne_one_of_three (c : Ctx p A T) (hp3 : p = 3) :
   have hne : H ≠ H₀ := fun h => hS.not_mem (h ▸ hbH₀)
   have hcard9 : Nat.card (H ⊓ H₀ : Subgroup G) * p ^ 2 = Nat.card A :=
     IsHyp.card_inf c.prime hAc hS.hyp hH₀ hne
-  have hUe : IsElemAbelian 2 U₀ := isElemAbelian_mono (isElemAbelian_zOmega T) inf_le_left
+  have hUe : IsElemAbelian 2 U₀ := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le (isElemAbelian_zOmega T) inf_le_left
   have hcommSU : ∀ x ∈ S, ∀ y ∈ U₀, x * y = y * x := fun x hx y hy =>
     (mem_zOmega.1 (mem_inf.1 hy).1).2.1 x (hS.le hx)
   obtain ⟨hVe, hVcard⟩ := isElemAbelian_sup_of_commuting hSe hUe hcommSU
@@ -168,26 +174,6 @@ theorem Ctx.exists_centralizer_ne_one_of_three (c : Ctx p A T) (hp3 : p = 3) :
       exact mem_centralizer_iff.1 (mem_inf.1 hx).2 h (mem_inf.1 hh).2
   have := c.rank2 (inf_le_left.trans hS.hyp.1) hcard9 hVT hVe
   omega
-
-omit [Finite G] in
-theorem exists_involution_pow {T : Subgroup G} (hT : IsPGroup 2 T) {t : G} (ht : t ∈ T)
-    (ht1 : t ≠ 1) : ∃ n : ℕ, (t ^ n) ^ 2 = 1 ∧ t ^ n ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hT.exists_orderOf_eq_pow (⟨t, ht⟩ : T)
-  rw [Subgroup.orderOf_mk] at hk
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact ht1 (orderOf_eq_one_iff.1 (by simpa using hk))
-  refine ⟨2 ^ (k - 1), ?_, ?_⟩
-  · rw [← pow_mul, ← pow_succ]
-    have : k - 1 + 1 = k := by omega
-    rw [this, ← hk]
-    exact pow_orderOf_eq_one t
-  · intro h
-    have := orderOf_dvd_of_pow_eq_one h
-    rw [hk] at this
-    have h2 := (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).1 this
-    omega
 
 theorem card_two_pow_le_four {n : ℕ} (h : ∃ k : ℕ, n = 2 ^ k) (h4 : n ≤ 4) :
     n = 1 ∨ n = 2 ∨ n = 4 := by
@@ -214,7 +200,7 @@ theorem Ctx.centralizes_of_three (c : Ctx p A T) (hp3 : p = 3) {z : G} (hzZ : z 
     set X := V ⊓ centralizer (H : Set G) with hX
     obtain ⟨α, hα, hαH⟩ := hH.exists_not_mem c.prime
     have hsup := hH.sup_zpowers c.prime hα hαH
-    have hXe : IsElemAbelian 2 X := isElemAbelian_mono hV inf_le_left
+    have hXe : IsElemAbelian 2 X := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hV inf_le_left
     have hXT : X ≤ T ⊓ centralizer (H : Set G) := le_inf (inf_le_left.trans hVT) inf_le_right
     have hX4 : Nat.card X ≤ 4 := c.rank1 hH hXT hXe
     have hXn : A ≤ normalizer (X : Set G) := le_normalizer_inf_centralizer hAc hH.1 hVn
@@ -228,7 +214,7 @@ theorem Ctx.centralizes_of_three (c : Ctx p A T) (hp3 : p = 3) {z : G} (hzZ : z 
       have : Fact p.Prime := ⟨c.prime⟩
       have hmod : Nat.card X ≡ Nat.card X₀ [MOD p] :=
         card_modEq_card_inf_centralizer (c.pow_p hα) (hXn hα)
-      have hX2 : IsPGroup 2 X := isPGroup_of_isElemAbelian hXe
+      have hX2 : IsPGroup 2 X := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hXe
       have hX₀2 : IsPGroup 2 X₀ := hX2.to_le inf_le_left
       obtain ⟨k, hk⟩ := hX2.exists_card_eq
       obtain ⟨j, hj⟩ := hX₀2.exists_card_eq
@@ -300,13 +286,13 @@ theorem Ctx.exists_central_involution_of_three (c : Ctx p A T) (hp3 : p = 3)
   obtain ⟨H₀, hH₀, hU₀⟩ := c.exists_U0 hp3 hfix
   set U₀ := zOmega T ⊓ centralizer (H₀ : Set G) with hU₀def
   obtain ⟨t, htT, ht1, htA⟩ := hC
-  obtain ⟨n, hn2, hn1⟩ := exists_involution_pow c.two htT ht1
+  obtain ⟨n, hn2, hn1⟩ := exists_pow_sq_eq_one_ne_one c.two htT ht1
   set c₀ := t ^ n with hc₀
   have hc₀T : c₀ ∈ T := T.pow_mem htT n
   have hc₀A : ∀ a ∈ A, a * c₀ = c₀ * a := fun a ha => (Commute.pow_right (htA a ha) n).eq
-  have hze : IsElemAbelian 2 (zpowers c₀) := isElemAbelian_zpowers hn2
+  have hze : IsElemAbelian 2 (zpowers c₀) := Quasithin.isElemAbelian_zpowers151b hn2
   have hzpT : zpowers c₀ ≤ T := zpowers_le.2 hc₀T
-  have hUe : IsElemAbelian 2 U₀ := isElemAbelian_mono (isElemAbelian_zOmega T) inf_le_left
+  have hUe : IsElemAbelian 2 U₀ := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le (isElemAbelian_zOmega T) inf_le_left
   have hcomm : ∀ x ∈ U₀, ∀ y ∈ zpowers c₀, x * y = y * x := by
     intro x hx y hy
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hy
@@ -336,16 +322,6 @@ theorem Ctx.exists_central_involution_of_three (c : Ctx p A T) (hp3 : p = 3)
   have := c.rank1 hH₀ hEle hEe
   omega
 
-omit [Finite G] in
-theorem conj_mem_map_of_characteristic {T : Subgroup G} {Q : Subgroup T} (hQ : Q.Characteristic)
-    {a : G} (ha : a ∈ normalizer (T : Set G)) {x : G} (hx : x ∈ Q.map T.subtype) :
-    a * x * a⁻¹ ∈ Q.map T.subtype := by
-  obtain ⟨x', hx', rfl⟩ := mem_map.1 hx
-  have h := (characteristic_iff_map_le.1 hQ) (T.normalizerMonoidHom ⟨a, ha⟩)
-    (mem_map_of_mem _ hx')
-  refine mem_map.2 ⟨_, h, ?_⟩
-  simp [Subgroup.normalizerMonoidHom_apply_apply_coe]
-
 theorem Ctx.isCyclic_of_three (c : Ctx p A T) (hp3 : p = 3)
     (hC : ∃ t ∈ T, t ≠ 1 ∧ ∀ a ∈ A, a * t = t * a) :
     ∀ Q : Subgroup T, Q.Characteristic → IsMulCommutative Q → IsCyclic Q := by
@@ -362,9 +338,9 @@ theorem Ctx.isCyclic_of_three (c : Ctx p A T) (hp3 : p = 3)
     exact congrArg (fun q : Q => ((q : T) : G)) this
   have hVn : A ≤ normalizer (omega1 Q' hQ'c : Set G) := by
     intro a ha
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
-    refine ⟨conj_mem_map_of_characteristic hQc (c.norm ha) hy.1, ?_⟩
+    refine ⟨pu_conj_mem hQc (c.norm ha) hy.1, ?_⟩
     have : (a * y * a⁻¹) ^ 2 = a * y ^ 2 * a⁻¹ := by
       rw [pow_two, pow_two]; group
     rw [this, hy.2]; group

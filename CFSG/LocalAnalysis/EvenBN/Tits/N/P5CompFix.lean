@@ -155,12 +155,6 @@ section Components
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem isComponentOf_map_mulAut (e : MulAut Q) {K : Subgroup Q} (hK : IsComponentOf K ⊤) :
-    IsComponentOf (K.map e.toMonoidHom) ⊤ := by
-  have h := G310.isComponentOf_map_mulEquiv e hK
-  rwa [Subgroup.map_top_of_surjective _ e.surjective] at h
-
 theorem comm_of_components {K L : Subgroup Q} (hK : IsComponentOf K ⊤) (hL : IsComponentOf L ⊤)
     (hne : K ≠ L) : ∀ y ∈ L, ∀ k ∈ K, y * k = k * y := by
   intro y hy k hk
@@ -231,7 +225,7 @@ theorem map_eq_of_fpf {p : ℕ} [Fact p.Prime] {φ : MulAut Q} (hφ : φ ^ p = 1
     exact hit j
   have hcomm : ∀ i, 1 ≤ i → i < p → ∀ y ∈ K, ∀ k ∈ K, (φ ^ i) y * k = k * (φ ^ i) y := by
     intro i hi1 hip y hy k hk
-    exact comm_of_components hK (isComponentOf_map_mulAut (φ ^ i) hK) (hdist i hi1 hip).symm
+    exact comm_of_components hK (StandardType.ggRCS_isComponentOf_map_mulAut (φ ^ i) hK) (hdist i hi1 hip).symm
       _ ⟨y, hy, rfl⟩ k hk
   have hmem : ∀ j, partialNorm φ b j ∈ Ab := by
     intro j
@@ -284,7 +278,7 @@ theorem map_eq_of_involution {ψ : MulAut Q} (hψ : ψ ^ 2 = 1) {K : Subgroup Q}
     have := congrArg (fun e : MulAut Q => e x) hψ
     simpa [pow_two] using this
   have hcomm : ∀ y ∈ K.map ψ.toMonoidHom, ∀ k ∈ K, y * k = k * y :=
-    comm_of_components hK (isComponentOf_map_mulAut ψ hK) (Ne.symm hne)
+    comm_of_components hK (StandardType.ggRCS_isComponentOf_map_mulAut ψ hK) (Ne.symm hne)
   let f : K →* Q := MonoidHom.mk' (fun k => (k : Q) * ψ k) (by
     intro k₁ k₂
     have h := hcomm (ψ k₁) ⟨k₁, k₁.2, rfl⟩ k₂ k₂.2

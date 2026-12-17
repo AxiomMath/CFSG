@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1115c
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7K28_8
 import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Main
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -141,7 +145,7 @@ theorem cover_of_dichotomy {X B T : Subgroup G}
     have hEi : E ≤ (Subgroup.normalizer (tripleOf T' i : Set ↥X)).map π := by
       rw [← hgen]
       exact sup_le (inf_le_left.trans (hcent.trans (hNT i))) (hsQ i hi)
-    rcases CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.fin_three_cases i with
+    rcases fin3_cases i with
       rfl | rfl | rfl
     · exact Or.inl (hEi.trans h0)
     · exact absurd rfl hi1
@@ -197,7 +201,7 @@ theorem l34FactsAut
     group
   have hDX : ∀ d ∈ D', MulAut.conj d ∈ Subgroup.normalizer (TT : Set (MulAut ↥K)) := by
     intro d hd
-    refine I28_8.mem_normalizer_of_conj_mem' (hconj d hd) (fun m hm => ?_)
+    refine mem_normalizer_of_both (hconj d hd) (fun m hm => ?_)
     have h := hconj d⁻¹ (D'.inv_mem hd) m hm
     rwa [map_inv, inv_inv] at h
   rcases exists_tau hL hD'9 hX hDX with hbot | ⟨τ, hXτ, hτ2, hout, hfix⟩
@@ -233,7 +237,7 @@ theorem l34FactsAut
     have hQcard : Nat.card Q = 7 := by
       rw [hQ, Nat.card_zpowers, hx', Subgroup.orderOf_coe, hx7]
     have hρT : ∀ t (ht : t ∈ T), ρ ⟨t, hTK ht⟩ = 1 ∨ ρ ⟨t, hTK ht⟩ = τ := fun t ht =>
-      zpowers_involution_cases hτ2 (hXτ ▸ hmemTT t ht)
+      RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hτ2 (hXτ ▸ hmemTT t ht)
     have hact : ∀ t ∈ T, t * x' * t⁻¹ = x' ∨ t * x' * t⁻¹ = x'⁻¹ := by
       intro t ht
       have h1 := hρ1 ⟨t, hTK ht⟩ x
@@ -250,7 +254,7 @@ theorem l34FactsAut
       · exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
       · exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)) _
     have hTQ : T ≤ Subgroup.normalizer (Q : Set Y) := fun t ht =>
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_of_conj_mem
+      OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj
         (hconjQ t ht) (fun q hq => by simpa using hconjQ t⁻¹ (inv_mem ht) q hq)
     obtain ⟨t0, ht0, hρt0⟩ : ∃ t0 : ↥NK, (t0 : Y) ∈ T ∧ ρ t0 = τ := by
       have : τ ∈ TT := hXτ ▸ Subgroup.mem_zpowers τ
@@ -363,7 +367,7 @@ theorem eq_one_of_mem_center {X J : Subgroup G} (hJX : J ≤ X) (hJ34 : IsLThree
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hyc (k : ↥X ⧸ GLAPPrimeCore 3 ↥X) k.2)
-  rw [Claims1115b.center_eq_bot_of_isLThreeFour h34, Subgroup.mem_bot, hπ,
+  rw [Lemma1112.center_eq_bot_of_isLThreeFour h34, Subgroup.mem_bot, hπ,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
   have hdvd : orderOf (⟨y, hyJ⟩ : ↥Jb) ∣ Nat.card (GLAPPrimeCore 3 ↥Jb) :=
     Subgroup.orderOf_dvd_natCard _ hcen
@@ -451,9 +455,9 @@ theorem cover_single
     rw [Claims1115b.card_barX_of_isPGroup (inf_le_left.trans hBX) (hB3.to_le inf_le_left)]
     exact card_inf_eq_nine hB hbB hb1 hinf hsup
   have hDK : barX 3 X (B ⊓ J) ≤ barX 3 X (GLAPLayer 3 X) :=
-    Inputs1115.barX_le_barX (inf_le_right.trans hJK)
-  have hDJ : barX 3 X (B ⊓ J) ≤ barX 3 X J := Inputs1115.barX_le_barX inf_le_right
-  have hJK' : barX 3 X J ≤ barX 3 X (GLAPLayer 3 X) := Inputs1115.barX_le_barX hJK
+    Lemma129.barX_mono129 (inf_le_right.trans hJK)
+  have hDJ : barX 3 X (B ⊓ J) ≤ barX 3 X J := Lemma129.barX_mono129 inf_le_right
+  have hJK' : barX 3 X J ≤ barX 3 X (GLAPLayer 3 X) := Lemma129.barX_mono129 hJK
   have hDT : barX 3 X (B ⊓ J) ≤
       Subgroup.normalizer (barX 3 X T : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) :=
     barX_le_normalizer (inf_le_left.trans hT.2.2.1)
@@ -608,10 +612,10 @@ theorem le_normalizer_of_three {X T : Subgroup G} (hTX : T ≤ X) (hT2 : IsPGrou
 omit [Finite G] in
 theorem barX_gLBConj_le {X N L : Subgroup G} {b : G} (hbX : b ∈ X) (hbN : b ∈ N)
     (h : barX 3 X L ≤ barX 3 X N) : barX 3 X (GLBConj b L) ≤ barX 3 X N := by
-  rw [barX_gLBConj_eq 3 hbX]
+  rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 hbX]
   have h1 := gLBConj_mono (QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨b, hbX⟩) h
   have h2 : GLBConj (QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨b, hbX⟩) (barX 3 X N) = barX 3 X N := by
-    rw [← barX_gLBConj_eq 3 hbX, gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hbN)]
+    rw [← HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 hbX, gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hbN)]
   exact h1.trans h2.le
 
 theorem cover_cyc
@@ -686,19 +690,19 @@ theorem cover_cyc
     exact card_inf_eq_nine hB hbB hb1 hinf hsup
   have hBbel : IsElemAbelian 3 (barX 3 X B) := (hBel.subgroupOf X).map _
   have hbbB : bb ∈ barX 3 X B := Inputs1115.mk_mem_barX hbX hbB
-  have hB₀B : B₀ ≤ barX 3 X B := Inputs1115.barX_le_barX inf_le_left
+  have hB₀B : B₀ ≤ barX 3 X B := Lemma129.barX_mono129 inf_le_left
   have hlayb : barX 3 X (GLAPLayer 3 X) = E ⊔ (barX 3 X K₂ ⊔ barX 3 X K₃) := by
     rw [hlay, CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_sup (sup_le hK₁.1 hK₂.1) hK₃.1,
       CFSG.HardMathSupport.Solomon.Coordinator.i183_barX_sup hK₁.1 hK₂.1, sup_assoc]
-  have hK₂b : barX 3 X K₂ = GLBConj bb E := barX_gLBConj_eq 3 hbX K₁
-  have hK₃b : barX 3 X K₃ = GLBConj bb (barX 3 X K₂) := barX_gLBConj_eq 3 hbX K₂
+  have hK₂b : barX 3 X K₂ = GLBConj bb E := HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 hbX K₁
+  have hK₃b : barX 3 X K₃ = GLBConj bb (barX 3 X K₂) := HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq 3 hbX K₂
   have hcentE : barX 3 X K₂ ⊔ barX 3 X K₃ ≤
       Subgroup.centralizer (E : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) :=
     sup_le (Claims1115b.barX_le_centralizer_of_ne' hK₁ hK₂ h12)
       (Claims1115b.barX_le_centralizer_of_ne' hK₁ hK₃ h13)
   have hB₀lay : B₀ ≤ barX 3 X (GLAPLayer 3 X) :=
-    Inputs1115.barX_le_barX (inf_le_right.trans hJlay)
-  have hJlayb : barX 3 X J ≤ barX 3 X (GLAPLayer 3 X) := Inputs1115.barX_le_barX hJlay
+    Lemma129.barX_mono129 (inf_le_right.trans hJlay)
+  have hJlayb : barX 3 X J ≤ barX 3 X (GLAPLayer 3 X) := Lemma129.barX_mono129 hJlay
   set NE : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X) :=
     Subgroup.normalizer (E : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) with hNE
   set ρ : ↥NE →* MulAut ↥E := E.normalizerMonoidHom with hρ
@@ -761,12 +765,12 @@ theorem cover_cyc
     have hylay : y ∈ Subgroup.centralizer
         (barX 3 X (GLAPLayer 3 X) : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) := by
       rw [hlayb]
-      have := Claims1115c.le_centralizer_sup (P := E) (Q := barX 3 X K₂ ⊔ barX 3 X K₃)
+      have := le_centralizer_sup' (P := E) (Q := barX 3 X K₂ ⊔ barX 3 X K₃)
         (R := Subgroup.zpowers y) ((Subgroup.zpowers_le).2 hyE)
-        (Claims1115c.le_centralizer_sup ((Subgroup.zpowers_le).2 hy2)
+        (le_centralizer_sup' ((Subgroup.zpowers_le).2 hy2)
           ((Subgroup.zpowers_le).2 hy3))
       exact this (Subgroup.mem_zpowers y)
-    have hyJ : y ∈ barX 3 X J := Inputs1115.barX_le_barX inf_le_right hyB₀
+    have hyJ : y ∈ barX 3 X J := Lemma129.barX_mono129 inf_le_right hyB₀
     have hyJc : y ∈ Subgroup.centralizer (barX 3 X J : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) :=
       Subgroup.centralizer_le hJlayb hylay
     have hy3' : y ^ 3 = 1 := hBbel.2 y (hB₀B hyB₀)
@@ -917,7 +921,7 @@ theorem input1115PushUp_of_inputsCyc
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := hT.2.2.1
   have hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.comm_of_isElemAbelian S.cfg.hAel
+    RankThree.PartTwo.Late.b8_comm_of_isElemAbelian S.cfg.hAel
   have hAC : A ≤ Cg a := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.2 (hAab x hx a S.cfg.ha)
   have hAN : A ≤ Subgroup.normalizer (Lemma1115.jLayer a H : Set G) :=

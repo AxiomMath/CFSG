@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S4OmegaTau
 public import CFSG.LargeExtraspecial.S2OrthGen
 public import CFSG.LargeExtraspecial.S4FiveApp
 public import CFSG.LargeExtraspecial.S4FiveRad
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -59,21 +60,6 @@ theorem conj_mem_pointRadical {x w : U ≃ₗ[ZMod 2] U}
 
 variable [FiniteDimensional (ZMod 2) U]
 
-theorem pointRadical_le_omegaGroup (hq : q.polarBilin.Nondegenerate) {p : U} (hp0 : p ≠ 0)
-    (hp : q p = 0) : pointRadical q p ≤ omegaGroup q hq := by
-  intro x hx
-  refine ⟨hx.1, ?_⟩
-  obtain ⟨w, hpw, rfl⟩ := (mem_pointRadical_iff hq hp0 hp).mp hx
-  by_cases hw : w ∈ (ZMod 2) ∙ p
-  · rw [(eichler_eq_one_iff hq hp0 hp hpw).mpr hw, commSpace_one, finrank_bot]
-    exact ⟨0, rfl⟩
-  · rw [(eichler_type_of_not_mem_span hq hp0 hp hpw hw).1]
-    have hli : LinearIndependent (ZMod 2) ![p, w] :=
-      linearIndependent_pair_iff.mpr ⟨hp0, fun h => hw (h ▸ Submodule.zero_mem _),
-        fun h => hw (h ▸ Submodule.mem_span_singleton_self p)⟩
-    rw [finrank_span_pair hli]
-    exact even_two
-
 end Abstract
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
@@ -102,7 +88,7 @@ theorem radConfig (hNo : NoA2 S g)
 theorem bV_mem_orbitOf (hNo : NoA2 S g)
     (hntr : ∃ v : Vt S g t, v ≠ 0 ∧ v ∉ orbitOf (RmodN S g t) (aV ht)) {h : S.M}
     (hth : t ∈ S.Lbar ((h : G) * g)) : bV hth ∈ orbitOf (RmodN S g t) (aV ht) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   set RC := radConfig H C ht ht1 hVQ hNo hntr with hRC
   by_contra hb
   have hQb : RC.qOrbitForm hntr (bV hth) = 1 := by
@@ -139,7 +125,7 @@ theorem RmodN_eq_omegaGroup (hNo : NoA2 S g)
     rintro _ ⟨x, hx, e, he, rfl⟩
     have hxO := RC.mem_orthogonalGroup_of_mem hntr hx
     have hmem := conj_mem_pointRadical hxO (hE ▸ he)
-    refine pointRadical_le_omegaGroup _ (fun h0 => aV_ne_zero H ht (x.map_eq_zero_iff.mp h0)) ?_
+    refine S2.pointRadical_le_omegaGroup _ (fun h0 => aV_ne_zero H ht (x.map_eq_zero_iff.mp h0)) ?_
       hmem
     rw [TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hxO, hQa]
   · obtain ⟨k, hk⟩ := even_finrank_Vt H C ht ht1 hVQ

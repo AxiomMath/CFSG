@@ -68,7 +68,7 @@ theorem exists_lift_of_fixed {b : G} (hbN : b ∈ Subgroup.normalizer (L : Set G
   refine ⟨c, ?_, ?_⟩
   · have h1 := congrArg (fun x : L => (x : G)) (hcfix ⟨n, Subgroup.mem_zpowers n⟩)
     simp only [hα, MonoidHom.comp_apply, Subgroup.coe_subtype] at h1
-    rw [Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     calc b * (c : G) = b * c * b⁻¹ * b := by group
       _ = c * b := by rw [h1]
   · exact QuotientGroup.eq_iff_div_mem.mpr (by rwa [div_eq_mul_inv])
@@ -113,7 +113,7 @@ theorem commute_of_isCyclic_two {M : Type*} [Group M] {V : Subgroup M} [Finite V
   intro v hv
   have h1 := congrArg (fun τ : MulAut V => ((τ ⟨v, hv⟩ : V) : M)) hσ1
   simp only [hσ, MulAut.one_apply] at h1
-  rw [Sec4.normalizerMonoidHom_apply_coe] at h1
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
   calc s * v = s * v * s⁻¹ * s := by group
     _ = v * s := by rw [h1]
 
@@ -148,17 +148,6 @@ theorem mem_range_conj_of_mem_sup {g : G} (hgN : g ∈ Subgroup.normalizer (L : 
   have : v = ⟨g, hgN⟩ := Subtype.ext hvg
   rw [← this]
   exact hv
-
-theorem conj_mem_sup_thetaQuotCentralizer {n g : G} (hn : n ∈ Subgroup.normalizer (L : Set G))
-    (hg : g ∈ L ⊔ thetaQuotCentralizer L) : n * g * n⁻¹ ∈ L ⊔ thetaQuotCentralizer L := by
-  have hLn : L.map (MulAut.conj n).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
-  have hCn : (thetaQuotCentralizer L).map (MulAut.conj n).toMonoidHom = thetaQuotCentralizer L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L hn)
-  have h1 : n * g * n⁻¹ ∈ (L ⊔ thetaQuotCentralizer L).map (MulAut.conj n).toMonoidHom :=
-    ⟨g, hg, rfl⟩
-  rwa [Subgroup.map_sup, hLn, hCn] at h1
 
 theorem innThetaNoncyclic_of (hL : L ∈ thetaComponents 3 G) {b : G}
     (hbN : b ∈ Subgroup.normalizer (L : Set G)) (hb3 : b ^ 3 = 1) {A U : Subgroup G}
@@ -225,7 +214,7 @@ theorem innThetaNoncyclic_of (hL : L ∈ thetaComponents 3 G) {b : G}
       Subgroup.mem_centralizer_singleton_iff.mpr hlb.symm
     have hmemG : (l : G) * g * (l : G)⁻¹ ∈ Wg :=
       ⟨(Subgroup.mem_normalizer_iff.mp (Sec6.le_normalizer_theta _ hlC) g).mp hgΘ,
-        conj_mem_sup_thetaQuotCentralizer hlN hgS⟩
+        Sec13.RonanStep131b.conj_mem_sup_thetaQuotCentralizer hlN hgS⟩
     have hmem : (⟨l, hlN⟩ : N) * g * (⟨l, hlN⟩ : N)⁻¹ ∈ Wg.subgroupOf N :=
       Subgroup.mem_subgroupOf.mpr hmemG
     exact Subgroup.mem_map_of_mem φ hmem

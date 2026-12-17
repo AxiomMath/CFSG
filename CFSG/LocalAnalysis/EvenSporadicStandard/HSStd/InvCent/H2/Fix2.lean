@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,11 +27,11 @@ theorem exists_commute_of_normal_two_group [Finite G] {t : G} (ht : t * t = 1) {
         exact hcon ⟨w, hw, hw1, hwt.symm⟩
       have hσ : ∀ x, (MulAut.conj t) ((MulAut.conj t) x) = x := by
         intro x
-        simpa [MulAut.conj_apply] using conj_conj_of_mul_self_eq_one ht x
+        simpa [MulAut.conj_apply] using conj_conj_of_sq ht x
       have hZσ : ∀ w ∈ Z, (MulAut.conj t) w ∈ Z := fun w hw => by
         simpa [MulAut.conj_apply] using hZn.conj_mem w hw t
       have hfpσ : ∀ w ∈ Z, (MulAut.conj t) w = w → w = 1 := fun w hw hw' =>
-        hfp w hw (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hw'))
+        hfp w hw (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hw'))
       have hinv := fixedPointFree_inverts (MulAut.conj t) hσ hZσ hfpσ
       have h2 : 2 ∣ Nat.card Z := by
         obtain ⟨n, hn⟩ := hZ2.exists_card_eq
@@ -55,25 +56,7 @@ theorem exists_commute_of_normal_two_group [Finite G] {t : G} (ht : t * t = 1) {
       have hxi : (MulAut.conj t) (x : G) = (x : G)⁻¹ := hinv x x.2
       have hxinv : (x : G)⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
       rw [hxinv] at hxi
-      exact hx1 (hfp x x.2 (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hxi)))
-
-theorem inf_centralizer_ne_bot [Finite G] {W : Subgroup G} (hW2 : IsPGroup 2 ↥W) (hW1 : W ≠ ⊥) :
-    W ⊓ centralizer (W : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥W := (Subgroup.nontrivial_iff_ne_bot W).2 hW1
-  have : Nontrivial (Subgroup.center ↥W) := hW2.center_nontrivial
-  obtain ⟨c, hc1⟩ := exists_ne (1 : Subgroup.center ↥W)
-  have hx1 : ((c : ↥W) : G) ≠ 1 := by
-    intro h1
-    exact hc1 (Subtype.ext (Subtype.ext h1))
-  refine (Subgroup.ne_bot_iff_exists_ne_one (H := W ⊓ centralizer (W : Set G))).2
-    ⟨⟨((c : ↥W) : G), (c : ↥W).2, ?_⟩, ?_⟩
-  · change ((c : ↥W) : G) ∈ centralizer (W : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 c.2 (⟨w, hw⟩ : ↥W))
-  · intro h1
-    exact hx1 (congrArg Subtype.val h1)
+      exact hx1 (hfp x x.2 (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hxi)))
 
 theorem exists_fixed_of_simple_nonab [Finite G] {L : Subgroup G} (_hL : IsSimpleGroup ↥L)
     (hnab : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a) {z : G} (hz : z * z = 1)

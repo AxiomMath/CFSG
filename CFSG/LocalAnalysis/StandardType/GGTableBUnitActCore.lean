@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdMod
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdNbr
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -19,10 +20,6 @@ theorem permSU_mul (hK : UnitaryFieldData 2 n K) (σ τ : Equiv.Perm (Fin d)) :
 
 theorem permSU_one (hK : UnitaryFieldData 2 n K) : permSU hK (1 : Equiv.Perm (Fin d)) = 1 :=
   Subtype.ext (map_one (CFSG.RankThree.Classical.permGL (K := K)))
-
-theorem permSU_inv (hK : UnitaryFieldData 2 n K) (σ : Equiv.Perm (Fin d)) :
-    (permSU hK σ)⁻¹ = permSU hK σ⁻¹ :=
-  Subtype.ext (map_inv (CFSG.RankThree.Classical.permGL (K := K)) σ).symm
 
 theorem coe_permSU_conj (hK : UnitaryFieldData 2 n K) {D : ↥(unitarySU 2 n K d)}
     {t : Fin d → K} (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal t)
@@ -70,7 +67,7 @@ theorem conj_mul_inv_mem_heart (hM : UnitTB.Model φ) (_hp : p.Prime) (hpq : p �
     hat.ratio_pow hM.field hd hM.ker (hAp a ha) (σ⁻¹ k) k
   obtain ⟨De, hDe⟩ := exists_diagSU hM.field hpq hpow hprod
   have heq : MulAut.conj (φ (permSU hM.field σ)) * a * (MulAut.conj (φ (permSU hM.field σ)))⁻¹ *
-      a⁻¹ = MulAut.conj (φ De) := actsDiagU_unique hM.surj het (actsDiagU_conj hDe)
+      a⁻¹ = MulAut.conj (φ De) := actsDiagU_unique hM.surj het (LineU.actsDiagU_conj hDe)
   rw [heq]
   exact Subgroup.subset_closure ⟨De, _, hDe, hpow, rfl⟩
 
@@ -84,7 +81,7 @@ theorem exists_perm_of_normalizes [Finite K] (hM : UnitTB.Model φ)
         diagonal (u ∘ π) * ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) := by
   classical
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hpv : ∀ k l m : Fin d, TypeA.ggPairVec k l ζ m ^ p = 1 := fun k l m =>
     TypeA.pow_ggPairVec hζ.pow_eq_one m
@@ -134,7 +131,7 @@ theorem exists_weyl_fix [Finite K] (hM : UnitTB.Model φ) (hK : Nat.card K = (2 
   obtain ⟨g, rfl⟩ := hM.surj w
   obtain ⟨π, hπ⟩ := exists_perm_of_normalizes hM hK hp hp2 hpq hd hA hsc hdiag hw
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hpv : ∀ k l m : Fin d, TypeA.ggPairVec k l ζ m ^ p = 1 := fun k l m =>
     TypeA.pow_ggPairVec hζ.pow_eq_one m

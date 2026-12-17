@@ -4,6 +4,7 @@ public import Certificates.Certificate8057
 public import CFSG.RankThree.PartTwo.KFacts.K426Kit
 public import CFSG.RankThree.PartTwo.KFacts.K426A6
 public import CFSG.Sporadic.Schreier.PairMcLOrder
+import Certificates.Kernel.K426.McLFacts
 
 public section
 
@@ -39,17 +40,11 @@ theorem mcl3_caseB_check :
         mcl3Keys mcl3CBCert 972 = true :=
   Certificates.certificate8057.2.2
 
-theorem mcl3Keys_lt : ∀ q ∈ mcl3Keys, q < 275 := by decide
-
 theorem mem_mclP_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 275)} (hG : Rep 275 g G)
     (h : siftA 275 PairMcL.levels PairMcL.baseArr 0 g = true) : G ∈ mclP := by
   rw [mclP_eq_original]
   exact (siftA_iff_mem_originalSubgroup mclChainArrays (by norm_num) PairMcL.chain_check.1
     hG).1 h
-
-theorem factorization_card_mclP_three : (Nat.card mclP).factorization 3 = 6 := by
-  rw [card_mclP, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num]
-  exact factorization_pow_mulG Nat.prime_three (by norm_num)
 
 @[expose] noncomputable def mcl3Q : Subgroup (Equiv.Perm (Fin 275)) :=
   closure (permsA 275 mcl3QGens)
@@ -61,7 +56,7 @@ theorem mcl3Q_le : mcl3Q ≤ mclP := by
     mcl3_lines_check.1).1 hl)) (allLt_spec mcl3_lines_check.2.1 hl)
 
 theorem card_mcl3Q : Nat.card mcl3Q = 3 ^ (Nat.card mclP).factorization 3 := by
-  rw [factorization_card_mclP_three, mcl3Q, linesOK3_card mcl3Keys_lt mcl3_lines_check.1]
+  rw [Sec15.Sylow155L143.factorization_three_card_mclP, mcl3Q, linesOK3_card CertificateChecks.KernelK426.hps mcl3_lines_check.1]
   norm_num
 
 theorem mcl3Lines_valid {j : ℕ} (hj : j < 148) : validA 275 mcl3Lines[j]! = true :=
@@ -69,7 +64,7 @@ theorem mcl3Lines_valid {j : ℕ} (hj : j < 148) : validA 275 mcl3Lines[j]! = tr
 
 theorem mcl3_lines {g : Equiv.Perm (Fin 275)} (hg : g ∈ mcl3Q) (hg3 : g ^ 3 = 1) :
     g = 1 ∨ ∃ j < 148, ∃ e < 3, g = permOfArr 275 mcl3Lines[j]! ^ e :=
-  linesOK3_spec mcl3Keys_lt mcl3_lines_check.1 hg hg3
+  linesOK3_spec CertificateChecks.KernelK426.hps mcl3_lines_check.1 hg hg3
 
 theorem mcl3_trans {j : ℕ} (hj : j < 148) :
     permOfArr 275 mcl3Trans[j]! ∈ mclP ∧
@@ -85,20 +80,20 @@ theorem mcl3_caseA :
       Nat.card (closure (permsA 275 mcl3CAGens)) = 29160 :=
   case_centralizer2P (by norm_num) (by simp [mcl3ChainAArrs]) (by decide) (rep_mclGen (by norm_num))
     (rep_mclGen (by norm_num)) mcl3_caseA_check.1 (rep_of_validA (mcl3Lines_valid (by norm_num)))
-    mcl3Keys_lt mcl3_caseA_check.2.1
+    CertificateChecks.KernelK426.hps mcl3_caseA_check.2.1
 
 theorem mcl3_caseB :
     closure (permsA 275 mcl3CBGens) = centralizer {permOfArr 275 mcl3Lines[1]!} ⊓ mclP ∧
       Nat.card (closure (permsA 275 mcl3CBGens)) = 972 :=
   case_centralizer2P (by norm_num) (by simp [mcl3ChainBArrs]) (by decide) (rep_mclGen (by norm_num))
     (rep_mclGen (by norm_num)) mcl3_caseB_check.1 (rep_of_validA (mcl3Lines_valid (by norm_num)))
-    mcl3Keys_lt mcl3_caseB_check.2
+    CertificateChecks.KernelK426.hps mcl3_caseB_check.2
 
 theorem mcl3_O :
     closure (permsA 275 mcl3OGens) ≤ closure (permsA 275 mcl3CAGens) ∧
       ((closure (permsA 275 mcl3OGens)).subgroupOf (closure (permsA 275 mcl3CAGens))).Normal ∧
       Nat.card (closure (permsA 275 mcl3OGens)) = 243 := by
-  obtain ⟨-, -, hle, hnorm, -, hcard, -⟩ := normal_p Nat.prime_three mcl3Keys_lt
+  obtain ⟨-, -, hle, hnorm, -, hcard, -⟩ := normal_p Nat.prime_three CertificateChecks.KernelK426.hps
     (centOKP_enum mcl3_caseA_check.2.1) mcl3_caseA_check.2.2 mem_mclP_of_sift (by norm_num)
   exact ⟨hle, hnorm, hcard⟩
 

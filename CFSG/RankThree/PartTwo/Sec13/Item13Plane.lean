@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13GL
 public import CFSG.RankThree.PartTwo.Sec13.Statements
 public import CFSG.RankThree.PartTwo.KFacts.K74Plane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_pow_mul_of_mem (hA : CFSG.Assembly.IsElemAbelian 3 A) (haA : a �
   rw [hmul] at hx'
   obtain ⟨y, hy, b, hb, rfl⟩ := hx'
   have ha3 : a ^ 3 = 1 := hA.2 a haA
-  rcases eq_of_mem_zpowers_of_pow_three ha3 hy with h | h | h
+  rcases mem_zpowers_cube ha3 hy with h | h | h
   · exact ⟨0, by norm_num, b, hb, by rw [h, pow_zero]⟩
   · exact ⟨1, by norm_num, b, hb, by rw [h, pow_one]⟩
   · exact ⟨2, by norm_num, b, hb, by rw [h]⟩
@@ -166,7 +168,7 @@ theorem eq_of_le_of_le_normalizer [Finite G] {K V : Subgroup G}
         rw [hvab]
         calc k * (a ^ i * b) * k⁻¹ = (k * a ^ i * k⁻¹) * (k * b * k⁻¹) := by group
           _ = a ^ i * (k * b * k⁻¹) := by rw [hkai]
-      rcases eq_of_mem_zpowers_of_pow_three (hA.2 v (hVA hvV)) hkv with h1 | h1 | h1
+      rcases mem_zpowers_cube (hA.2 v (hVA hvV)) hkv with h1 | h1 | h1
       · exfalso
         apply hv1'
         have : v = k⁻¹ * (k * v * k⁻¹) * k := by group
@@ -575,10 +577,6 @@ theorem transvAxis_le_wStar_and_card [Finite G] {K : Subgroup G}
     rw [hwa b, hwa b'] at h1
     exact Subtype.ext (mul_left_cancel h1)
 
-theorem normalizerMonoidHom_apply_val (w : G) (hw : w ∈ Subgroup.normalizer (A : Set G))
-    (x : A) : ((A.normalizerMonoidHom ⟨w, hw⟩ x : A) : G) = w * x * w⁻¹ :=
-  rfl
-
 theorem oThreeWStar_eq_transvAxis [Finite G] {K : Subgroup G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (haA : a ∈ A)
     (hAa : A = Subgroup.zpowers a ⊔ B) (haB : a ∉ B) (hB9 : Nat.card B = 9)
@@ -804,7 +802,7 @@ theorem zpowers_mul_injOn [Finite G] (hA : CFSG.Assembly.IsElemAbelian 3 A) (haA
   have ha3 : a ^ 3 = 1 := hA.2 a haA
   have hmem : a * b ∈ Subgroup.zpowers (a * b') := h ▸ Subgroup.mem_zpowers _
   have hab3 : (a * b') ^ 3 = 1 := hA.2 _ (A.mul_mem haA (hBA hb'))
-  rcases eq_of_mem_zpowers_of_pow_three hab3 hmem with h1 | h1 | h1
+  rcases mem_zpowers_cube hab3 hmem with h1 | h1 | h1
   · exfalso
     apply haB
     have : a = b⁻¹ := eq_inv_of_mul_eq_one_left h1

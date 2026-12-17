@@ -37,7 +37,7 @@ theorem eq_gammaConj_base (hF : IsF5Type a z) (hL : F5Local G a z) (hlines : Lin
         rintro rfl
         have h1 : IsConj a (x * x) := hs.2.2
         rw [mul_self_of_isConj hF hx.1] at h1
-        exact ne_one_of_isConj hF h1 rfl
+        exact Section3.lines_ne_one_of_isConj_a hF h1 rfl
       have h := (adj_act_iff τ hx.1 hs.1.1).2 ⟨hxs, hs.2.2⟩
       rw [h2 s hs.1] at h
       refine ⟨fun hh => h.1 hh.symm, ?_⟩

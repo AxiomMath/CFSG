@@ -78,7 +78,7 @@ theorem Hyp.exists_E_hom (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.
   have hψ₁ : ∀ e : d.E, ψ₁ e = QuotientGroup.mk
       (⟨(e : G)⁻¹ * d.t * e * d.t, hcr e e.2⟩ : VA) := fun _ => rfl
   let ι : d.A₂ →* VA ⧸ V' := (QuotientGroup.mk' V').comp (inclusion le_sup_right)
-  have hι : ∀ a : d.A₂, ι a = QuotientGroup.mk (⟨a, mem_sup_right a.2⟩ : VA) := fun _ => rfl
+  have hι : ∀ a : d.A₂, ι a = QuotientGroup.mk (⟨a, Subgroup.mem_sup_right a.2⟩ : VA) := fun _ => rfl
   have hιsurj : Function.Surjective ι := by
     intro q
     induction q using QuotientGroup.induction_on with | H w => ?_
@@ -215,7 +215,7 @@ theorem Hyp.elemAbMod_V_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
     have hcomm : ∀ a ∈ d.A₂, a * (e * e) = (e * e) * a := by
       intro a ha
       set w := e * a * e⁻¹ * a⁻¹ with hw
-      have hwV : w ∈ d.V := d.commutator_mem_V_of_mem_C₀ (hEC he) (mem_sup_right ha)
+      have hwV : w ∈ d.V := d.commutator_mem_V_of_mem_C₀ (hEC he) (Subgroup.mem_sup_right ha)
       have hew : e * w * e⁻¹ = w := by
         rw [← mem_centralizer_iff.1 (hd.E_le_centralizer_V hGMS he) w hwV,
           mul_inv_cancel_right]
@@ -301,3 +301,17 @@ theorem Hyp.sec3_6 (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+public theorem Hyp.isPGroup_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
+    IsPGroup 2 d.E :=
+  IsPGroup.of_card (n := f * 14) (by rw [hd.card_E hGMS, ← pow_mul])
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

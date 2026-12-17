@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec18.Item182
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLChoice
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -64,11 +68,11 @@ theorem le_of_forall_pow_mem {I N : Subgroup G} (hIp : Group.IsPerfect I)
   ·
     exfalso
     have hZ3 : Nat.card (center (I ⧸ CFSG.pCore 2 I)) = 3 := by
-      rw [← KFacts.L34.card_center_specialLinearGroup KFacts.L34.card_galoisField_two_two,
+      rw [← KFacts.L34.card_center_specialLinearGroup card_galoisField_two_two,
         ← map_center_eq eI, card_map_of_injective eI.injective]
     have h1 : Nat.card (N'.map φ) ∣ 3 := hZ3 ▸ card_dvd_of_le hcen
     have hQ : Nat.card (I ⧸ CFSG.pCore 2 I) = 60480 := by
-      rw [Nat.card_congr eI.toEquiv, KFacts.KS14.card_SL_three_four]
+      rw [Nat.card_congr eI.toEquiv, RonanK429F.card_SL3_gf4]
     have h3 : 3 ∣ Nat.card ((I ⧸ CFSG.pCore 2 I) ⧸ N'.map φ) := by
       have hmul := card_eq_card_quotient_mul_card_subgroup (N'.map φ)
       rw [hQ] at hmul
@@ -86,19 +90,6 @@ theorem le_of_forall_pow_mem {I N : Subgroup G} (hIp : Group.IsPerfect I)
       rw [← map_pow, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact mem_map_of_mem φ (mem_subgroupOf.mpr (by simpa using hxm))
     exact hm3 (hz ▸ orderOf_dvd_of_pow_eq_one hm)
-
-omit [Finite G] in
-theorem mul_pow_mul_inv_mem {L : Subgroup G} {l p : G} (hl : l ∈ L)
-    (hp : p ∈ normalizer (L : Set G)) (m : ℕ) : (l * p) ^ m * (p ^ m)⁻¹ ∈ L := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have h1 : (l * p) ^ (m + 1) * (p ^ (m + 1))⁻¹ =
-        ((l * p) ^ m * (p ^ m)⁻¹) * (p ^ m * l * (p ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [h1]
-    exact L.mul_mem ih ((mem_normalizer_iff.mp (pow_mem hp m) l).mp hl)
 
 theorem le_of_map_starQuot_le {I L : Subgroup G} (hIp : Group.IsPerfect I)
     (eI : I ⧸ CFSG.pCore 2 I ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))
@@ -134,7 +125,7 @@ theorem item4_44_3SL_of_inputs
   have hIp : ⁅I, I⁆ = I := Sec18.commutator_inSubgroup_perfectResidual H
   have hAH : A ≤ H := Sec18.le_of_mem_scriptH₀ hH
   have hAI : A ≤ normalizer (I : Set G) :=
-    hAH.trans (Sec18.le_normalizer_inSubgroup_perfectResidual H)
+    hAH.trans (Sec6.le_normalizer_residual H)
   have hAL := h.le_normalizer_of_mem_thetaComponents h45 hL
   have hZ : IsZ3L34OrHeisSL34 ((A ⊔ L).map π) :=
     Ctx4443.isZ3L34OrHeisSL34_map h434 h45 hs hL hLM hsL hss
@@ -144,7 +135,7 @@ theorem item4_44_3SL_of_inputs
   have hAT : A ≤ normalizer ((CFSG.Open.pCoreOf 2 I : Subgroup G) : Set G) := by
     have := CFSG.LieType.BorelTits.pCore_characteristic (G := I) 2
     exact hAI.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.Open.pCore 2 I))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.Open.pCore 2 I))
   have hLq := (isComponent_map_starQuot hL h3).1
   have hIsL : I.map π ≤ L.map π := by
     refine le_of_quotient (map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 I))
@@ -164,7 +155,7 @@ theorem item4_44_3SL_of_inputs
   obtain ⟨hLcard, hZL⟩ := card_of_shape hshape
   have hIs60 : 60480 ≤ Nat.card (I.map π) := by
     have hmul := card_eq_card_quotient_mul_card_subgroup (T.subgroupOf (I.map π))
-    rw [Nat.card_congr eIs.toEquiv, KFacts.KS14.card_SL_three_four] at hmul
+    rw [Nat.card_congr eIs.toEquiv, RonanK429F.card_SL3_gf4] at hmul
     rw [hmul]
     exact Nat.le_mul_of_pos_right _ Nat.card_pos
   have hIsEq : I.map π = L.map π := by
@@ -174,7 +165,7 @@ theorem item4_44_3SL_of_inputs
     omega
   obtain ⟨K, _, hKs, h9, ⟨ψ⟩⟩ := exists_solvable_quotient_projSL h.isE27.isPGroup hL h3 hAL hZ
   have : Group.IsPerfect L := hL.1
-  have hq := quasisimple_of_residual hres (sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ
+  have hq := quasisimple_of_residual hres (Census.sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ
   have hθ2 := isPGroup_two_aschbacherSolvableCore hmult hq ψ
   have hθO : aschbacherSolvableCore 3 L ≤ CFSG.pCore 2 L := le_sSup ⟨inferInstance, hθ2⟩
   have hθL := inf_pPrimeCore_eq_of_mem_thetaComponents hL h3
@@ -188,6 +179,6 @@ theorem item4_44_3SL_of_inputs
   obtain ⟨t, ht, hte⟩ := hmem
   have h1 : l = x * (x⁻¹ * l) := by group
   rw [h1, ← hte]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨t, hθO ht, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨t, hθO ht, rfl⟩)
 
 end CFSG.RankThree.PartTwo.Sec4.Item4443SL

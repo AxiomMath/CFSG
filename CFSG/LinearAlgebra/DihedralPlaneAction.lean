@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.SL2CoprimeOrder
 public import CFSG.CharacterTheory.Semidihedral.Local.ProperSubgroupForms
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,15 +14,6 @@ section Matrices
 
 variable {k : Type*} [Field k]
 
-theorem mul_self_eq_trace_smul_sub_det_smul (A : Matrix (Fin 2) (Fin 2) k) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) k) := by
-  have h := Matrix.aeval_self_charpoly A
-  rw [Matrix.charpoly_fin_two] at h
-  simp only [map_add, map_sub, map_mul, aeval_X_pow, aeval_C, aeval_X,
-    Algebra.algebraMap_eq_smul_one] at h
-  rw [← sub_eq_zero, ← h, sq, smul_mul_assoc, one_mul]
-  abel
-
 theorem det_eq_one_of_conj_eq_inv (hk : (2 : k) ≠ 0) {A A' B : Matrix (Fin 2) (Fin 2) k}
     (hAA' : A * A' = 1) (hBB : B * B = 1) (hBAB : B * A * B = A') (hA2 : A * A ≠ 1) :
     A.det = 1 := by
@@ -32,7 +24,7 @@ theorem det_eq_one_of_conj_eq_inv (hk : (2 : k) ≠ 0) {A A' B : Matrix (Fin 2) 
     rw [Matrix.det_mul, Matrix.det_one] at h1 h3
     rw [Matrix.det_mul, Matrix.det_mul] at h2
     linear_combination h1 + A.det * h2 - A.det * A.det * h3
-  have hCH := mul_self_eq_trace_smul_sub_det_smul A
+  have hCH := cayley_hamilton_two A
   have hA'2 : A' * A' = A.trace • A' - A.det • (1 : Matrix (Fin 2) (Fin 2) k) := by
     have h1 : A' * A' = B * (A * A) * B := by
       rw [← hBAB]
@@ -78,7 +70,7 @@ theorem det_eq_neg_one_of_mul_self_eq_one (hk : (2 : k) ≠ 0) {B : Matrix (Fin 
     rwa [Matrix.det_mul, Matrix.det_one] at h
   rcases mul_self_eq_one_iff.mp hdet with hd | hd
   · exfalso
-    have hCH := mul_self_eq_trace_smul_sub_det_smul B
+    have hCH := cayley_hamilton_two B
     rw [hBB, hd, one_smul] at hCH
     have h2 : B.trace • B = (2 : k) • (1 : Matrix (Fin 2) (Fin 2) k) := by
       rw [two_smul]

@@ -86,7 +86,7 @@ theorem axis_mem_BR {r : Q} (hr : IsShortCoord (coordOf r)) : axis r ∈ BR := b
   have h32 : (32 : ℚ)⁻¹ ∈ dyadic := by
     have e : (32 : ℚ)⁻¹ = (2 : ℚ)⁻¹ ^ 5 := by norm_num
     rw [e]
-    exact pow_mem inv_two_mem_dyadic' 5
+    exact pow_mem CFSG.Monster.Griess.two_mem_dyadic_inv 5
   refine mem_BR_iff.2 ⟨fun i j => ?_, fun c => ?_, fun j i => ?_⟩
   · have e : ((axis r).1 : Matrix (Fin 24) (Fin 24) ℚ) i j = Am (axis r) i j := rfl
     rw [e, Am_axis, axisE_coe hr]

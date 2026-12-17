@@ -55,7 +55,7 @@ theorem s16w_exists_permuting_three_subgroup {A Q : Type*} [Group A] [Finite A] 
     rw [hJA_card, hb,
       Nat.factorization_mul (pow_ne_zero a (by norm_num : (3 : ℕ) ≠ 0))
         (pow_ne_zero b (by norm_num : (2 : ℕ) ≠ 0)),
-      Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_three,
+      add_apply, Nat.factorization_pow_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd h3ndvd, add_zero]
   let P : Sylow 3 ↥JA := Classical.arbitrary _
   have hPcard : Nat.card ↥P = 3 ^ a := by

@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -35,12 +38,6 @@ variable {A}
 @[expose] def tau : Wr2 A := inr (Multiplicative.ofAdd 1)
 
 @[expose] def base (a b : A) : Wr2 A := inl (a, b)
-
-theorem zmod2_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  obtain ⟨a, rfl⟩ : ∃ a : ZMod 2, Multiplicative.ofAdd a = x := ⟨x.toAdd, rfl⟩
-  fin_cases a
-  · left; rfl
-  · right; rfl
 
 theorem tau_mul_tau : (tau : Wr2 A) * tau = 1 := by
   unfold tau
@@ -92,7 +89,7 @@ theorem base_ne_base_mul_tau (a b c d : A) : base a b ≠ base c d * tau := by
 theorem eq_base_or_eq_base_mul_tau (w : Wr2 A) :
     (∃ a b, w = base a b) ∨ ∃ a b, w = base a b * tau := by
   obtain ⟨⟨a, b⟩, g⟩ := w
-  rcases zmod2_cases g with rfl | rfl
+  rcases zmodTwo_cases g with rfl | rfl
   · left
     refine ⟨a, b, ?_⟩
     rw [mk_eq_inl_mul_inr, map_one, mul_one]; rfl
@@ -123,10 +120,6 @@ theorem mem_baseSubgroup_iff (w : Wr2 A) : w ∈ (baseSubgroup : Subgroup (Wr2 A
 
 instance : (baseSubgroup : Subgroup (Wr2 A)).Normal := by
   rw [← swapChar_ker]; infer_instance
-
-theorem card_multiplicative_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd]
-  exact Nat.card_zmod 2
 
 theorem conj_base_base (c d a b : A) :
     base c d * base a b * (base c d)⁻¹ = base (c * a * c⁻¹) (d * b * d⁻¹) := by
@@ -197,9 +190,9 @@ theorem card_subgroup_of_exists (H : Subgroup (Wr2 A)) (h : ∃ x ∈ H, swapCha
     rw [eq_top_iff]
     intro y _
     obtain ⟨x, hxH, hx⟩ := h
-    rcases zmod2_cases y with rfl | rfl
+    rcases zmodTwo_cases y with rfl | rfl
     · exact one_mem _
-    · rcases zmod2_cases (swapChar x) with h1 | h1
+    · rcases zmodTwo_cases (swapChar x) with h1 | h1
       · exact absurd h1 hx
       · exact ⟨⟨x, hxH⟩, h1⟩
   rw [this, Subgroup.card_top, card_multiplicative_zmod_two]
@@ -354,7 +347,7 @@ variable {B : Type*} [Group B]
 theorem map_swap_compat (f : A →* B) (g : Multiplicative (ZMod 2)) :
     (f.prodMap f).comp (swapHom A g).toMonoidHom
       = (swapHom B (MonoidHom.id _ g)).toMonoidHom.comp (f.prodMap f) := by
-  rcases zmod2_cases g with rfl | rfl
+  rcases zmodTwo_cases g with rfl | rfl
   · ext ⟨a, b⟩ <;> simp
   · rw [MonoidHom.id_apply, swapHom_one', swapHom_one']
     ext ⟨a, b⟩ <;> rfl
@@ -388,3 +381,15 @@ theorem mapEquiv_tau (f : A ≃* B) : mapEquiv f (tau : Wr2 A) = tau :=
 end Functoriality
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerFiveS0
+
+public theorem base_pow {A : Type*} [Group A] (a b : A) (n : ℕ) :
+    Wreath.base a b ^ n = Wreath.base (a ^ n) (b ^ n) := by
+  induction n with
+  | zero => simp [Wreath.base_one]
+  | succ n ih => rw [pow_succ, ih, Wreath.base_mul_base, ← pow_succ, ← pow_succ]
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.InnerFiveS0

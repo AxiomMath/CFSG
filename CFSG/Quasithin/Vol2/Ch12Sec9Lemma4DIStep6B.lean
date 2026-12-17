@@ -23,13 +23,13 @@ theorem kmap_pCore_mem (Ω : Subgroup Γ) (e : ↥Ω ≃* Δ) (H : Subgroup Γ) 
   have hsub : (H.subgroupOf Ω).map Ω.subtype = H ⊓ Ω := Subgroup.subgroupOf_map_subtype H Ω
   have hcore : pCoreOf 2 (H ⊓ Ω) = (pCoreOf 2 (H.subgroupOf Ω)).map Ω.subtype := by
     rw [← hsub]
-    exact CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 Ω.subtype Subtype.val_injective _
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 Ω.subtype Subtype.val_injective _
   rw [hcore] at hγ
   obtain ⟨x, hx, hxγ⟩ := Subgroup.mem_map.1 hγ
   have hx' : x = ⟨γ, hγΩ⟩ := Subtype.ext hxγ
   rw [hx'] at hx
   refine ⟨hx, ?_⟩
-  have hmap := CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2 e.toMonoidHom e.injective
+  have hmap := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 e.toMonoidHom e.injective
     (H.subgroupOf Ω)
   rw [hmap]
   exact Subgroup.mem_map_of_mem _ hx

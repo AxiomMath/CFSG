@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG.SectionRank.Ccomm
 
 theorem not_dvd_card_GL_three {d : ℕ} (hd : d ≤ 7) :
     ¬ 25 ∣ Nat.card (Matrix.GeneralLinearGroup (Fin d) (ZMod 3)) := by
-  rw [card_GL_zmod]
-  interval_cases d <;> simp [Fin.prod_univ_succ]
-
-theorem not_five_dvd_card_GL_three {d : ℕ} (hd : d ≤ 3) :
-    ¬ 5 ∣ Nat.card (Matrix.GeneralLinearGroup (Fin d) (ZMod 3)) := by
   rw [card_GL_zmod]
   interval_cases d <;> simp [Fin.prod_univ_succ]
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ7.D4MaxArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,8 +78,8 @@ theorem goldschmidt_finish2 (hgold : CFSG.Goldschmidt.TopStatement)
     rw [hF₃]
     calc 4 ≤ 2 ^ n := four_le_two_pow hn
       _ ≤ (2 ^ n) ^ 3 := Nat.le_self_pow (by norm_num) _
-  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F₃) := isSimpleGroup_SL2 h4₃
-  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F₁) := isSimpleGroup_SL2 h4₁
+  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F₃) := isSimpleGroup_SL_two_of_charTwo h4₃
+  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F₁) := isSimpleGroup_SL_two_of_charTwo h4₁
   have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
   have hsl3 : Nat.card (SpecialLinearGroup (Fin 2) F₃) = (2 ^ n) ^ 3 * (((2 ^ n) ^ 3) ^ 2 - 1) := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF₃]
@@ -109,15 +112,15 @@ theorem goldschmidt_finish2 (hgold : CFSG.Goldschmidt.TopStatement)
       exact le_sup_right.trans (S.maximal_isPGroup.2 hsup le_sup_left)
     have hR' : (R.comap φ) = ⊥ := by
       have : (R.comap φ).Normal := Subgroup.Normal.comap hRn φ
-      refine normal_pgroup_eq_bot_prod ?_ ?_ (CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot)
-        (CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot) _ (hR.comap_of_injective φ hφ)
+      refine normal_pgroup_eq_bot_prod ?_ ?_ (center_SL2_eq_bot')
+        (center_SL2_eq_bot') _ (hR.comap_of_injective φ hφ)
       · rw [hsl3]
         have h3d3 : 3 ∣ ((2 ^ n) ^ 3) ^ 2 - 1 := by
-          have := three_dvd_two_pow_sq_sub_one (3 * n)
+          have := three_dvd_sq_sub_one (3 * n)
           rwa [pow_mul'] at this
         exact h3d3.mul_left _
       · rw [hsl1]
-        exact (three_dvd_two_pow_sq_sub_one n).mul_left _
+        exact (three_dvd_sq_sub_one n).mul_left _
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨y, rfl⟩ := hSle (hRS hx)
@@ -189,7 +192,7 @@ theorem goldschmidt_finish2 (hgold : CFSG.Goldschmidt.TopStatement)
     rw [pow_mul']; exact dvd_mul_right _ _
   have hpow1 : 2 ^ n ∣ 2 ^ n * ((2 ^ n) ^ 2 - 1) := dvd_mul_right _ _
   have hcarrier := exists_carrier hL hZ f₁ f₂ hf₁inj hf₂inj
-    (CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot (K := F₃)) hcomm
+    (center_SL2_eq_bot' (F := F₃)) hcomm
   have hΨsurj : Function.Surjective Ψ := by
     rcases hcarrier with ⟨K, hK⟩ | ⟨K₁, K₂, hK12, hK1, hK2⟩
     ·
@@ -213,7 +216,7 @@ theorem goldschmidt_finish2 (hgold : CFSG.Goldschmidt.TopStatement)
       have hprod := card_eq_prod_components hL hZ
       have hsum : (Nat.card Y).factorization 2 =
           ∑ K : ComponentIndex Y, (Nat.card K.1).factorization 2 := by
-        rw [hprod, Nat.factorization_prod (fun K _ => hK0 K), Finsupp.finsetSum_apply]
+        rw [hprod, Nat.factorization_prod (fun K _ => hK0 K), sum_apply]
       have hYle : (Nat.card Y).factorization 2 ≤ 4 * n := by
         rw [← hv2X]
         exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hX0).2 hYX 2

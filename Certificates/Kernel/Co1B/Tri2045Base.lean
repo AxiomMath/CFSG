@@ -25,6 +25,10 @@ public meta import Certificates.Data.CFSGNative.ONSchreier.Compact
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 @[expose] public noncomputable section
 
@@ -40,14 +44,9 @@ open CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier CFSG.Sporadic.SmallF2 Matr
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
 theorem vlt {m : Nat} (h : Nat.blt (TB.V m) 16777216 = true) : TB.V m < 2 ^ 24 := by
-  have := lt_of_blt h
+  have := CFSG.lt_of_blt h
   norm_num
   exact this
-
-theorem eqA_refl (n : Nat) (t : Array Nat) : eqA n t t = true := by
-  rw [eqA, allLt_iff]
-  intro i _
-  simp
 
 theorem four_le {G : Type*} [Group G] [Finite G] {K : Subgroup G} {a z : G} (ha : a ∈ K)
     (hz : z ∈ K) (h1 : a ≠ 1) (h2 : z ≠ 1) (h3 : z ≠ a) (h4 : a * z ≠ 1) : 4 ≤ Nat.card K := by
@@ -105,19 +104,19 @@ abbrev DD : Subgroup (Equiv.Perm (Fin 1365)) := Subgroup.closure {φE xE, φE yE
 
 theorem sign_rep {P T k : Nat} {g : Equiv.Perm (Fin 1365)} (hg : Rep 1365 (unpack 1365 11 P) g)
     (h : CFSG.KC.Pack.signK 1365 11 (mask 11) P T k = true) : Equiv.Perm.sign g = (-1) ^ k :=
-  CFSG.KC.Pack.sign_of_signK h (fun i => by rw [← hg i, unpack_get' i.2])
+  CFSG.KC.Pack.sign_of_signK h (fun i => by rw [← hg i, SporSch.unpack_getT i.2])
 
 theorem sign_x : Equiv.Perm.sign (φE xE) = 1 := by
   rw [sign_rep rep_xE kSX]
-  exact Even.neg_one_pow (Nat.even_iff.2 (beq_of_true kKX))
+  exact Even.neg_one_pow (Nat.even_iff.2 (Nat.eq_of_beq_eq_true kKX))
 
 theorem sign_y : Equiv.Perm.sign (φE yE) = 1 := by
   rw [sign_rep rep_yE kSY]
-  exact Even.neg_one_pow (Nat.even_iff.2 (beq_of_true kKY))
+  exact Even.neg_one_pow (Nat.even_iff.2 (Nat.eq_of_beq_eq_true kKY))
 
 theorem sign_b5 : Equiv.Perm.sign (φE (bE 5)) = -1 := by
   rw [sign_rep (rep_bE (by norm_num)) kS5]
-  exact Odd.neg_one_pow (Nat.odd_iff.2 (beq_of_true kK5))
+  exact Odd.neg_one_pow (Nat.odd_iff.2 (Nat.eq_of_beq_eq_true kK5))
 
 theorem DD_le_alt : DD ≤ alternatingGroup (Fin 1365) := by
   rw [Subgroup.closure_le]
@@ -191,13 +190,6 @@ theorem okB {j : Nat} (hj : j < 10) :
   have := triOK_of (hTr (m := j) (by omega)) (kW (m := j) (by omega))
   rwa [matIdx_lt hj] at this
 
-theorem getElem!_push_lt {A : Array (Array Nat)} {x : Array Nat} {j : Nat} (hj : j < A.size) :
-    (A.push x)[j]! = A[j]! := by
-  rw [getElem!_pos (A.push x) j (by simp; omega), getElem!_pos A j hj, Array.getElem_push_lt]
-
-theorem getElem!_push_eq {A : Array (Array Nat)} {x : Array Nat} : (A.push x)[A.size]! = x := by
-  rw [getElem!_pos (A.push x) A.size (by simp), Array.getElem_push_eq]
-
 theorem ext_all {n w : Nat} {PS PSI : Nat → Nat} : ∀ (ds : List (List Int))
     (A : Array (Array Nat)) (kS : Nat), A.size = kS → (∀ j < kS, A[j]! = unpack n w (PS j)) →
     (∀ i < ds.length, allN (kS + i) (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true ∧
@@ -219,10 +211,10 @@ theorem ext_all {n w : Nat} {PS PSI : Nat → Nat} : ∀ (ds : List (List Int))
         unpack n w (PS j) := by
       intro j hj
       rcases Nat.lt_or_ge j kS with h | h
-      · rw [getElem!_push_lt (by omega)]
+      · rw [CFSG.KC.SuzOut.push_get_lt (by omega)]
         exact hA j h
       · obtain rfl : j = kS := by omega
-        rw [← hs, getElem!_push_eq, hs]
+        rw [← hs, CFSG.onSeven_getElem!_push_eq, hs]
         exact hv
     have ih := ext_all ds (A.push (CFSG.Sporadic.Co2Schreier.wordArrN n A d)) (kS + 1)
       (by simp [hs]) hA' (fun i hi => by
@@ -238,7 +230,7 @@ theorem strong_eq : twoBStrong = CFSG.Sporadic.Co2Schreier.extendArrsN 1365
         twoBTris twoBXYRows.1)
       (CFSG.Sporadic.Co1Block.Native.triPerm (CFSG.Sporadic.Co1Block.Native.triTable twoBTris)
         twoBTris twoBXYRows.2) twoBChainWords := rfl
-  rw [e, okX.2, okY.2, beq_of_true kS0, beq_of_true kS1]
+  rw [e, okX.2, okY.2, Nat.eq_of_beq_eq_true kS0, Nat.eq_of_beq_eq_true kS1]
   rfl
 
 theorem strong_facts : twoBStrong.size = 6 ∧ ∀ j < 6, twoBStrong[j]! = unpack 1365 11 (RO.S j) := by
@@ -248,18 +240,18 @@ theorem strong_facts : twoBStrong.size = 6 ∧ ∀ j < 6, twoBStrong[j]! = unpac
     (fun j hj => by interval_cases j <;> simp)
     (fun i hi => by
       have := WK.all i (by simpa [twoBChainWords] using hi)
-      exact ⟨(CFSG.KC.Pack.band_iff.1 this).1, (CFSG.KC.Pack.band_iff.1 this).2⟩)
+      exact ⟨(CFSG.band_true.1 this).1, (CFSG.band_true.1 this).2⟩)
   simpa [twoBChainWords] using this
 
 theorem binds : Binds 1365 11 RO.S 6 3 RO.BP twoBStrong twoBChainBase.toArray := by
   refine ⟨by norm_num, by norm_num, by norm_num, strong_facts.1, strong_facts.2,
     by simp [twoBChainBase], fun t ht => ?_⟩
   interval_cases t
-  · rw [beq_of_true kB0]
+  · rw [Nat.eq_of_beq_eq_true kB0]
     rfl
-  · rw [beq_of_true kB1]
+  · rw [Nat.eq_of_beq_eq_true kB1]
     rfl
-  · rw [beq_of_true kB2]
+  · rw [Nat.eq_of_beq_eq_true kB2]
     rfl
 
 theorem strong_perm {j : Nat} (hj : j < 6) :
@@ -276,7 +268,7 @@ theorem allPerms : CFSG.Sporadic.Schreier.Tits.allPermsOK 1365 twoBStrong = true
 theorem orbits : rawOrbitSizes 1365 twoBStrong twoBChainBase.toArray = [1365, 1024, 180] := by
   rw [rawOrbitSizesK_orb binds kP6 RO.ho (by norm_num)]
   rw [show List.range 3 = [0, 1, 2] from rfl]
-  simp only [List.map_cons, List.map_nil, beq_of_true kR0, beq_of_true kR1, beq_of_true kR2]
+  simp only [List.map_cons, List.map_nil, Nat.eq_of_beq_eq_true kR0, Nat.eq_of_beq_eq_true kR1, Nat.eq_of_beq_eq_true kR2]
 
 theorem base_eq' : CFSG.Sporadic.Schreier.Tits.baseArr 1365 twoBChainBase =
     twoBChainBase.toArray := by decide
@@ -297,12 +289,12 @@ theorem strong_rep {j : Nat} (hj : j < 6) :
 
 theorem perm0 : permOfArr 1365 twoBStrong[0]! = φE xE := by
   have h' := rep_xE
-  rw [← beq_of_true kS0, ← strong_facts.2 0 (by norm_num)] at h'
+  rw [← Nat.eq_of_beq_eq_true kS0, ← strong_facts.2 0 (by norm_num)] at h'
   exact (strong_rep (j := 0) (by norm_num)).unique h'
 
 theorem perm1 : permOfArr 1365 twoBStrong[1]! = φE yE := by
   have h' := rep_yE
-  rw [← beq_of_true kS1, ← strong_facts.2 1 (by norm_num)] at h'
+  rw [← Nat.eq_of_beq_eq_true kS1, ← strong_facts.2 1 (by norm_num)] at h'
   exact (strong_rep (j := 1) (by norm_num)).unique h'
 
 theorem range_eq : Set.range (fun j : Fin 2 => permOfArr 1365 twoBStrong[(j : ℕ)]!) =

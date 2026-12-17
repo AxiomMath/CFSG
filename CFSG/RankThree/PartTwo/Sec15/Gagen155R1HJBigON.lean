@@ -52,7 +52,7 @@ theorem generalizedFitting_sup_pCoreOf_eq_pCore_and_mem_scriptY2 {A Y K : Subgro
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hKhP hP2
   have hKh2 : K ⊔ CFSG.Open.pCoreOf 2 Y ∈ scriptY2 A :=
     ⟨⟨fun htop => hY2.1.1 (top_le_iff.mp (htop ▸ hKhY)),
-        Sec14.le_normalizer_sup hAK hAP⟩,
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAK hAP⟩,
       fun h0 => hY2.2 (le_bot_iff.mp (h0 ▸ hPKh))⟩
   refine ⟨(isCharacteristicP_iff_generalizedFitting_eq_pCore
     ↥(K ⊔ CFSG.Open.pCoreOf 2 Y) 2).mp ?_, hKh2⟩
@@ -110,7 +110,7 @@ theorem isTripleCover_quot_pCoreOf_of_le_sup {Y K X₁ : Subgroup G}
       obtain ⟨k, hk⟩ := hP2 ⟨_, hxP⟩
       exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
     · have hKb' : Sec4.IsTripleCover ↥f.range (alternatingGroup (Fin 6)) :=
-        Proof1515.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hKbar
+        KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hKbar
       have hn : ((CFSG.pCore 2 ↥X₁).map f.rangeRestrict).Normal :=
         Subgroup.Normal.map inferInstance _ f.rangeRestrict_surjective
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥X₁).map f.rangeRestrict) :=
@@ -126,7 +126,7 @@ theorem isTripleCover_quot_pCoreOf_of_le_sup {Y K X₁ : Subgroup G}
   have e : ↥X₁ ⧸ CFSG.pCore 2 ↥X₁ ≃* ↥Kb :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       ((QuotientGroup.quotientKerEquivRange f).trans (MulEquiv.subgroupCongr hrange))
-  exact Proof1515.isTripleCover_congr e.symm hKbar
+  exact KFacts.KS14.isTripleCover_congr e.symm hKbar
 
 omit [Finite G] in
 theorem mem_sectionCentralizer_of_le_sup_pCoreOf {A Y K X₁ : Subgroup G} {c₀ : G}
@@ -186,7 +186,7 @@ theorem exists_mem_scriptY0_of_le_centralizer {A : Subgroup G} {LB : Subgroup G 
     exists_mul_mem_of_le_sup_pCoreOf hKY hX₁Kh
   have hNX₁ : X₁ ⊓ CFSG.Open.pCoreOf 2 Y ≤ CFSG.Open.pCoreOf 2 X₁ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hX₁Y.trans hYP)) (hP2.to_le inf_le_right)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hX₁Y.trans hYP)) (hP2.to_le inf_le_right)
   refine ⟨X₁, hX₁0, hX₁Y, isTripleCover_quot_pCoreOf_of_le_sup hKY hX₁Y hKX₁ hKP hKbar, ?_⟩
   exact mem_sectionCentralizer_of_le_sup_pCoreOf hc₀ hKc hKY hAP hX₁0.1.1.2 hKP hNX₁
 

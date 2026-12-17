@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterE
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterF4G2
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterTwisted
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterReeG2
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -105,7 +107,7 @@ theorem defCharOuterRankTwoFamF4 : DefCharOuterRankTwoFam .F4 := by
       QuotientGroup.quotientBot))
   obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
     q.exponent_pos K hK .F4 (Or.inl rfl)
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   exact exists_inner_of_cyclic_quotient e Θ hker hp D hD.2
@@ -133,7 +135,7 @@ theorem defCharOuterRankTwoFamG2 : DefCharOuterRankTwoFam .G2 := by
   have h3 : q.p ≠ 3 := by omega
   obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
     q.exponent_pos K hK .G2 (Or.inr ⟨rfl, h3⟩)
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   exact exists_inner_of_cyclic_quotient e Θ hker hp D hD.2 hlt
@@ -210,7 +212,7 @@ theorem defCharOuterRankTwoFamTwistedE6 : DefCharOuterRankTwoFam .twistedE6 := b
   have e : S ≃* graphFixedRootGroup TwistTag.E6 K σ.toRingHom :=
     e0.trans (eB.symm.trans eC)
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hpK : ¬ q.p ∣ Nat.card K - 1 := by
     intro h
     have h1 : q.p ∣ Nat.card K := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -181,7 +182,7 @@ theorem layer_eq_commutator (hs : Setting46e t L p f S w z V i j)
       normalizer_commutator_ge_right E _
     have hK1E : K₁ ≤ E := le_sup_left.trans hsup.le
     have hK1 : ⁅K₁, K₁⁆ = K₁ := by
-      have hsimp := isSimpleGroup_of_lieModel_psl2 hLie
+      have hsimp := Blueprint.LieModel.isSimpleGroup_psl_two hLie
       have hq := LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hLie)
       have : Group.IsPerfect ↥K₁ := (LocalCores.isQuasisimple_of_mulEquiv e₁.symm hq.1).1
       exact commutator_eq_self

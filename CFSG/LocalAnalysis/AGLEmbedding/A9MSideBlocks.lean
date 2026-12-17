@@ -77,7 +77,7 @@ theorem D1A9DataCore.eq_of_not_mem_normalizer (h : D1A9DataCore P M H R X σ z)
     h01 (Subgroup.map_injective (MulAut.conj σ).injective he)
   have h02 : L ≠ (L.map (MulAut.conj σ).toMonoidHom).map (MulAut.conj σ).toMonoidHom := by
     intro he
-    rw [← map_conj_mul_eq] at he
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he
     have hσ2 : σ * σ ∈ Subgroup.normalizer (L : Set G) :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mpr he.symm
     have hσ4 : σ = (σ * σ) * (σ * σ) := by

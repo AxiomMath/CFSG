@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -156,12 +157,6 @@ theorem charP_five_of_card125 (K : Type) [Field K] [Finite K] (hK : Nat.card K =
   rw [h2] at hpc
   exact hpc
 
-theorem mat2_sq (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem coe_pow_three (T : SpecialLinearGroup (Fin 2) K) :
     ((T ^ 3 : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       (T : Matrix (Fin 2) (Fin 2) K) * (T : Matrix (Fin 2) (Fin 2) K) *
@@ -201,7 +196,7 @@ theorem exists_orderOf_nine_card125 [Finite K] (hK : Nat.card K = 125) :
         Matrix.cons_val_fin_one, Matrix.empty_val', Matrix.cons_val_fin_one]
       linear_combination hτ
     have hsq : N * N = N - 1 := by
-      rw [mat2_sq N, hdetN, htr]
+      rw [fin_two_mul_self N, hdetN, htr]
       simp
     calc N * N * N = (N - 1) * N := by rw [hsq]
       _ = N * N - N := by rw [sub_mul, one_mul]

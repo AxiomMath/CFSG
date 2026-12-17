@@ -27,7 +27,7 @@ theorem CompData.map {G G' : Type*} [Group G] [Group G'] {F : Subgroup G} (h : C
 
 theorem CompData.of_isQuasisimple {G : Type*} [Group G] {F : Subgroup G} (h : IsQuasisimple F) :
     CompData F :=
-  ⟨PSL.commutator_eq_self_of_isQuasisimple h, 1, fun _ => F, by simp,
+  ⟨HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self h, 1, fun _ => F, by simp,
     fun _ => ⟨h, le_rfl, fun _ hx _ hl => mul_mem (mul_mem hx hl) (inv_mem hx)⟩⟩
 
 theorem CompData.congr {G : Type*} [Group G] {F F' : Subgroup G} (h : CompData F) (e : F = F') :

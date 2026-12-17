@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
 public import CFSG.HardMathSupport.Lang.TwE6Step3.FixedSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem pair_group_facts {G : Type*} [Group G] {x₀ y₀ : G} {p : ℕ} (hp : 0
   have hAset : ((Subgroup.zpowers x₀ ⊔ Subgroup.zpowers y₀ : Subgroup G) : Set G) =
       (Subgroup.zpowers x₀ : Set G) * (Subgroup.zpowers y₀ : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (CFSG.HardMathSupport.Lang.TwE6Step3.le_normalizer_of_commute hab)
+      (shift_le_normalizer_of_comm hab)
   have hAmem : ∀ x ∈ Subgroup.zpowers x₀ ⊔ Subgroup.zpowers y₀,
       ∃ a ∈ Subgroup.zpowers x₀, ∃ b ∈ Subgroup.zpowers y₀, x = a * b := by
     intro x hx
@@ -93,7 +95,7 @@ theorem exists_conj_pair_mem_torusGroup {τ : Tag} {p : ℕ} [hp : Fact p.Prime]
     group
   have hap : ∀ i, a i ^ p = 1 := by
     have h : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hda, conj_pow_eq_one' c hx₀p]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hda, conj_pow_eq_one' c hx₀p]
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
     simpa using this

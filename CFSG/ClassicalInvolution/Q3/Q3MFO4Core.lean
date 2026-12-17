@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvoluti
 public import CFSG.ClassicalInvolution.Asc77.AscCX9X1
 public import CFSG.ClassicalInvolution.Q3.Q3NMAut
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,27 +24,6 @@ section Field3
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem eq_zero_or_one_or_neg_one_of_card (hF : Nat.card F = 3) (x : F) :
-    x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have h := FiniteField.pow_card x
-  rw [hc] at h
-  have h3 : x * (x - 1) * (x + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h3 with h4 | h4
-  · rcases mul_eq_zero.mp h4 with h5 | h5
-    · exact Or.inl h5
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h5))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h4))
-
-theorem two_ne_zero_of_card (hF : Nat.card F = 3) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_odd_natCard (by rw [hF]; decide)
-
-theorem ringEquiv_eq_refl (hF : Nat.card F = 3) (σ : F ≃+* F) : σ = RingEquiv.refl F := by
-  ext x
-  rcases eq_zero_or_one_or_neg_one_of_card hF x with rfl | rfl | rfl <;> simp
-
 end Field3
 
 section CoreZero
@@ -53,8 +34,8 @@ theorem core_zero (hF : Nat.card F = 3) (A : GL (Fin 4) F)
     (hfix : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range,
       conjAut 4 F A (proj 4 F r) = proj 4 F r)
     (hsq : conjAut 4 F A * conjAut 4 F A = 1) : A * A = 1 := by
-  have h2 := two_ne_zero_of_card hF
-  have h4 := four_ne_zero h2
+  have h2 := two_ne_zero_of_card_three hF
+  have h4 := four_ne_zero_of h2
   have r01 := exact_rel_conj h4 A (hfix _ (u01_mem 1)) (trace_E01 1)
   have r10 := exact_rel_conj h4 A (hfix _ (u10_mem 1)) (trace_E10 1)
   obtain ⟨m01, m02, m03, -, -, -, -, -, -, -, -⟩ := shape_comm r01 r10
@@ -71,7 +52,7 @@ theorem core_zero (hF : Nat.card F = 3) (A : GL (Fin 4) F)
     rw [m01, m02, m03] at h
     linear_combination h
   have hc1 : (c : F) = 1 := by
-    rcases eq_zero_or_one_or_neg_one_of_card hF ((A : Matrix (Fin 4) (Fin 4) F) 0 0) with
+    rcases eq_zero_or_one_or_neg_one hF ((A : Matrix (Fin 4) (Fin 4) F) 0 0) with
       h | h | h
     · exact absurd (by rw [← h00, h, mul_zero]) c.ne_zero
     · rw [← h00, h, mul_one]
@@ -92,8 +73,8 @@ theorem core_one (hF : Nat.card F = 3) (A : GL (Fin 4) F)
     (hsq : (conjAut 4 F A * dualAut 4 F) * (conjAut 4 F A * dualAut 4 F) = 1) :
     ∃ m n : F, m ≠ 0 ∧ n ≠ 0 ∧ (A : Matrix (Fin 4) (Fin 4) F) =
       !![0, m, 0, 0; -m, 0, 0, 0; 0, 0, 0, n; 0, 0, -n, 0] := by
-  have h2 := two_ne_zero_of_card hF
-  have h4 := four_ne_zero h2
+  have h2 := two_ne_zero_of_card_three hF
+  have h4 := four_ne_zero_of h2
   have hσ1 : fieldAut 4 F (RingEquiv.refl F) = 1 := map_one _
   have hfix' : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range,
       (conjAut 4 F A * fieldAut 4 F (RingEquiv.refl F) * dualAut 4 F) (proj 4 F r) =
@@ -139,7 +120,7 @@ theorem core_one (hF : Nat.card F = 3) (A : GL (Fin 4) F)
       _ = ((c : F) • (1 : Matrix (Fin 4) (Fin 4) F)) * (A : Matrix (Fin 4) (Fin 4) F)ᵀ := by
           rw [← Matrix.mul_assoc, ← hcm]
       _ = (c : F) • (A : Matrix (Fin 4) (Fin 4) F)ᵀ := by rw [Matrix.smul_mul, Matrix.one_mul]
-  exact eq_spForm_of_shape h2 (det_ne_zero A) hs c hA
+  exact eq_spForm_of_shape h2 (ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A) hs c hA
 
 end CoreOne
 

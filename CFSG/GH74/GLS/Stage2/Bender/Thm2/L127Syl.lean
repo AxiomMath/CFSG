@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeSylow
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der7
 public import CFSG.GH74.GLS.TwoThin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,7 +92,7 @@ theorem card_inf_sylow {K O R : Subgroup G} (hOK : O ≤ K) (hRK : R ≤ K)
 
 theorem odd_card_sup_of_normalizes {O R : Subgroup G} (hRN : R ≤ normalizer (O : Set G))
     (hO : Odd (Nat.card ↥O)) (hR3 : IsPGroup 3 ↥R) : Odd (Nat.card ↥(O ⊔ R)) := by
-  refine CFSG.GH74.GLS.Stage2.Bender.Thm2.L129.odd_card_of_forall_odd_orderOf fun x => ?_
+  refine odd_card_of_forall_odd_orderOf fun x => ?_
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right R O hRN
   have hx : (x : G) ∈ (↑(R ⊔ O) : Set G) := by rw [sup_comm]; exact x.2
   rw [hset] at hx
@@ -130,9 +131,9 @@ theorem inf_sylow_of_maximal {S M R : Subgroup G} (hSM : S ≤ M) (hS2 : IsPGrou
     (hmax : ∀ W : Subgroup G, W ≤ M → IsPGroup 3 ↥W → S ≤ normalizer (W : Set G) → R ≤ W → W = R) :
     Nat.card ↥((R ⊓ pPrimeCoreOf 2 M).subgroupOf (pPrimeCoreOf 2 M)) =
       3 ^ (Nat.card ↥(pPrimeCoreOf 2 M)).factorization 3 := by
-  have hOM : pPrimeCoreOf 2 M ≤ M := CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_le M
-  have hMO : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf M
-  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := odd_card_pPrimeCoreOf M
+  have hOM : pPrimeCoreOf 2 M ≤ M := L128.pPrimeCoreOf_le M
+  have hMO : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
+  have hOodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Signalizer.L52Two.odd_card_O M
   have hRN : R ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := hRM.trans hMO
   have hKodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M ⊔ R)) := odd_card_sup_of_normalizes hRN hOodd hR3
   have hKM : pPrimeCoreOf 2 M ⊔ R ≤ M := sup_le hOM hRM

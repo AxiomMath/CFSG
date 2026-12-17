@@ -11,14 +11,6 @@ section Group
 
 variable {A : Type*} [Group A] [Finite A]
 
-theorem mem_normalizer_of_conj_into {T : Subgroup A} {g : A} (hg : ∀ t ∈ T, g * t * g⁻¹ ∈ T) :
-    g ∈ Subgroup.normalizer (T : Set A) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨t, ht, rfl⟩
-    exact hg t ht
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 omit [Finite A] in
 theorem mem_of_mem_sup_coprime {N O : Subgroup A} [N.Normal] {q : ℕ}
     (hO : q.Coprime (Nat.card O)) {t : A} (ht : t ∈ N ⊔ O) {k : ℕ} (htk : t ^ q ^ k = 1) :

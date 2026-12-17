@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifti
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.CharacterTheory.Semidihedral.Principal.ParameterFiveTorusNormalizerSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P51a
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5PCen
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5PRev
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

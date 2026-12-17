@@ -39,40 +39,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_LineEq_mem_form {G : Type*} [Group G] (u d : G) (hud : u * d = d * u) (x : G)
-    (hx : x ∈ Subgroup.closure ({u, d} : Set G)) : ∃ a b : ℤ, x = u ^ a * d ^ b := by
-  have hcomm : Commute u d := hud
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a b : ℤ, x = u ^ a * d ^ b}
-      mul_mem' := by
-        rintro x y ⟨a, b, rfl⟩ ⟨c, e, rfl⟩
-        refine ⟨a + c, b + e, ?_⟩
-        have hc : d ^ b * u ^ c = u ^ c * d ^ b := (Commute.zpow_zpow hcomm c b).eq.symm
-        calc u ^ a * d ^ b * (u ^ c * d ^ e)
-            = u ^ a * (d ^ b * u ^ c) * d ^ e := by simp only [mul_assoc]
-          _ = u ^ a * (u ^ c * d ^ b) * d ^ e := by rw [hc]
-          _ = u ^ (a + c) * d ^ (b + e) := by
-            rw [zpow_add, zpow_add]
-            simp only [mul_assoc]
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro x ⟨a, b, rfl⟩
-        refine ⟨-a, -b, ?_⟩
-        rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-        exact (Commute.zpow_zpow hcomm (-a) (-b)).eq.symm }
-  have hle : Subgroup.closure ({u, d} : Set G) ≤ S := by
-    apply (Subgroup.closure_le _).mpr
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with h | h
-    · exact (⟨1, 0, by simp [h]⟩ : ∃ a b : ℤ, y = u ^ a * d ^ b)
-    · exact (⟨0, 1, by simp [h]⟩ : ∃ a b : ℤ, y = u ^ a * d ^ b)
-  exact hle hx
 
 theorem closure_pair_eq_of_mem {G : Type*} [Group G] [Finite G] (u e d : G)
     (hud : u * d = d * u) (hu3 : u ^ 3 = 1) (_hd3 : d ^ 3 = 1) (_hd1 : d ≠ 1)

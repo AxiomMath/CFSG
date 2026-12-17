@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterWeylOvergroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,9 +15,6 @@ open Subgroup GomiFusion RootAxisTwoCore FullCenter FullCenterRadical FullCenter
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.QuasithinUnique.Setup.X7b
   CFSG.RankThree.PartOne.KCRootAxis
 open scoped Matrix Pointwise
-
-theorem swap_swap_axis (i : Axis) : i.swap.swap = i := by
-  cases i <;> rfl
 
 section Mutual
 
@@ -87,7 +86,7 @@ theorem comm_Ks_Fi (h : FCHyp L K n φ t) (i : Axis) {x : G} (hx : x ∈ 𝐅 �
       mul_mem' := by
         rintro a b ⟨haH, ha⟩ ⟨hbH, hb⟩
         refine ⟨mul_mem haH hbH, ?_⟩
-        have hbZ : b * x * b⁻¹ * x⁻¹ ∈ 𝐙 := pull_mono φ (rootU_le_center _) hb
+        have hbZ : b * x * b⁻¹ * x⁻¹ ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center _) hb
         have e1 : a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ = b * x * b⁻¹ * x⁻¹ := by
           rw [comm_ZP h haH hbZ, mul_inv_cancel_right]
         rw [show a * b * x * (a * b)⁻¹ * x⁻¹ =
@@ -99,7 +98,7 @@ theorem comm_Ks_Fi (h : FCHyp L K n φ t) (i : Axis) {x : G} (hx : x ∈ 𝐅 �
       inv_mem' := by
         rintro a ⟨haH, ha⟩
         refine ⟨inv_mem haH, ?_⟩
-        have haZ : a * x * a⁻¹ * x⁻¹ ∈ 𝐙 := pull_mono φ (rootU_le_center _) ha
+        have haZ : a * x * a⁻¹ * x⁻¹ ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center _) ha
         have e1 : a⁻¹ * (a * x * a⁻¹ * x⁻¹) * a = a * x * a⁻¹ * x⁻¹ := by
           rw [comm_ZP h (inv_mem haH) haZ, inv_mul_cancel_right]
         rw [show a⁻¹ * x * a⁻¹⁻¹ * x⁻¹ = (a⁻¹ * (a * x * a⁻¹ * x⁻¹) * a)⁻¹ by group, e1]
@@ -122,7 +121,7 @@ theorem conj_R_ZP (h : FCHyp L K n φ t) (i : Axis) {r : G} (hr : r ∈ 𝐑[i])
   rw [← SetLike.mem_coe, ← R_mul h i] at hr
   obtain ⟨q, hq, e, he, rfl⟩ := hr
   have hc := commE_mem_U h i he (pull_mono φ (center_le_rootA i) hz)
-  have hcZ : e * z * e⁻¹ * z⁻¹ ∈ 𝐙 := pull_mono φ (rootU_le_center i) hc
+  have hcZ : e * z * e⁻¹ * z⁻¹ ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center i) hc
   have hez : e * z * e⁻¹ = (e * z * e⁻¹ * z⁻¹) * z := by group
   have h1 : q * (e * z * e⁻¹) * q⁻¹ = e * z * e⁻¹ := by
     rw [h.Q_comm_ZP hq (hez ▸ mul_mem hcZ hz), mul_inv_cancel_right]
@@ -131,7 +130,7 @@ theorem conj_R_ZP (h : FCHyp L K n φ t) (i : Axis) {r : G} (hr : r ∈ 𝐑[i])
 
 theorem eq_one_of_conj_R_mem_U (h : FCHyp L K n φ t) (i : Axis) {r : G} (hr : r ∈ 𝐑[i])
     {u : G} (hu : u ∈ 𝐔[i.swap]) (hru : r * u * r⁻¹ ∈ 𝐔[i]) : u = 1 := by
-  have hc := conj_R_ZP h i hr (pull_mono φ (rootU_le_center i.swap) hu)
+  have hc := conj_R_ZP h i hr (pull_mono φ (OneAxisRadical.rootU_le_center i.swap) hu)
   have huU : u ∈ 𝐔[i] := by
     have := mul_mem (inv_mem hc) hru
     rwa [show (r * u * r⁻¹ * u⁻¹)⁻¹ * (r * u * r⁻¹) = u by group] at this
@@ -163,7 +162,7 @@ theorem conj_R_mem_Fi (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 
   have hay : y * a = a * y := by
     have hc := inv_mem (commE_mem_U h i (F_le_E h i hy.1) ha)
     rw [show (y * a * y⁻¹ * a⁻¹)⁻¹ = a * y * a⁻¹ * y⁻¹ by group] at hc
-    have hcZ : a * y * a⁻¹ * y⁻¹ ∈ 𝐙 := pull_mono φ (rootU_le_center i) hc
+    have hcZ : a * y * a⁻¹ * y⁻¹ ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center i) hc
     have e1 : r * x * r⁻¹ * y * (r * x * r⁻¹)⁻¹ * y⁻¹ = a * y * a⁻¹ * y⁻¹ := by
       rw [← hfa]
       calc f * a * y * (f * a)⁻¹ * y⁻¹ = f * (a * y * a⁻¹ * y⁻¹) * (y * f⁻¹ * y⁻¹) := by group
@@ -174,7 +173,7 @@ theorem conj_R_mem_Fi (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 
           rw [F_comm h hf hy.1, mul_inv_cancel_right, mul_inv_cancel, mul_one]
     have hyK : y ∈ 𝐊⋆ := by
       rw [Ks_eq h]
-      exact mem_sup_left hy.1
+      exact Subgroup.mem_sup_left hy.1
     have h1 := hkey y hyK (e1 ▸ hc)
     have h2 : a * y * a⁻¹ * y⁻¹ = 1 := by
       rw [← e1, h1]
@@ -223,8 +222,8 @@ theorem false_of_ne_bot (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     exact (h1.resolve_left hne').1
   have hUZ : 𝐔[i.swap] ≤ (center 𝐑[i]).map 𝐑[i].subtype := by
     intro u hu
-    have huZ : u ∈ 𝐙 := pull_mono φ (rootU_le_center _) hu
-    refine mem_center_map_iff.mpr ⟨mem_sup_left (mem_sup_left (Setup.ZP_le_PG huZ)),
+    have huZ : u ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center _) hu
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (Setup.ZP_le_PG huZ)),
       fun r hr => ?_⟩
     have h1 : r * u * r⁻¹ ∈ 𝐔[i.swap] := by
       have h2 : r * u * r⁻¹ ∈ (⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆).map (MulAut.conj r).toMonoidHom :=

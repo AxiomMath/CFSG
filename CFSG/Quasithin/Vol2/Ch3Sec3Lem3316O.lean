@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316N
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -153,22 +155,12 @@ theorem card_radSp_le [Finite F] (hF : Nat.card F = 4) (j : Fin 2) :
   have hk8 : k ≠ 8 := fun h => hne (by rw [h])
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
-omit [Field F] in
-theorem sq_ne_one_of_ne_one {F : Type} [Field F] [CharP F 2] {l : F} (hl : l ≠ 1) :
-    l ^ 2 ≠ 1 := by
-  intro h
-  apply hl
-  have h1 : (l + 1) ^ 2 = 0 := by
-    linear_combination h + (l + 1) * (two_eq_zero' : (2 : F) = 0)
-  have h2 : l + 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h1
-  linear_combination h2 - (two_eq_zero' : (2 : F) = 0)
-
 theorem spMat_upperUnipotentSp {C : Matrix (Fin 2) (Fin 2) F} (hC : Cᵀ = C) :
     spMat (upperUnipotentSp 2 F hC) = fromBlocks 1 C 0 1 :=
   coe_upperUnipotentSp hC
 
 theorem torSp_eq (j : Fin 2) (l : Fˣ) :
-    torSp j l = SymplecticTorusWeyl.leviSp (TauCeti.diagGL (torVec j l)) := rfl
+    torSp j l = SymplecticTorusWeyl.leviSp (Matrix.GeneralLinearGroup.diagonal (torVec j l)) := rfl
 
 theorem spLevi_one_eq (A : SpecialLinearGroup (Fin 2) F) :
     spLevi 1 A = SymplecticTorusWeyl.leviSp (Matrix.SpecialLinearGroup.toGL A) := by
@@ -215,7 +207,7 @@ theorem exists_noncomm [CharP F 2] (j : Fin 2) {l : Fˣ} (hl : l ≠ 1) :
       congr 1
       apply Units.ext
       rw [Units.val_mul, Units.val_mul, Units.val_mul, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-        Matrix.SpecialLinearGroup.coe_GL_coe_matrix, TauCeti.diagGL_coe, diagonal_fin_two]
+        Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_fin_two]
       ext a b
       fin_cases a <;> fin_cases b <;> simp [Aν, A, torVec, Matrix.mul_apply, Fin.sum_univ_two]
     · intro h

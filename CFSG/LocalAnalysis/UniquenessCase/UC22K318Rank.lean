@@ -178,7 +178,7 @@ theorem three_lt_pRank_of_flag {X : Subgroup L} {q : ℕ} [Fact q.Prime] (hq2 : 
     have h := Subgroup.card_le_of_le hle
     rw [hEcard, card_map_of_injective D.subtype_injective, hK] at h
     nlinarith [hq.two_le]
-  obtain ⟨y, hyE, hyK⟩ := IsConcreteLE.not_le_iff_exists.1 hEK
+  obtain ⟨y, hyE, hyK⟩ := not_le_iff_exists_mem_notMem.1 hEK
   have hyY : y ∈ Y := hEY hyE
   have hyt : t * y = y * t := mem_centralizer_iff.1 hyY.2 _ (mem_zpowers _)
   have hyq : y ^ q = 1 := by

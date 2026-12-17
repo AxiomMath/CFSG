@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Refl
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -111,7 +112,7 @@ theorem centralizer_le_normalizer_of_sec21Pair (h222 : Item222) (h213 : Item213)
         exact mul_inv_cancel _
       calc w = w ^ 3 * (w * w)⁻¹ := by group
         _ = 1 := by rw [hw3, h2, inv_one, one_mul]
-  exact Item22Res3Proof.le_normalizer_of_conj_mem hconj
+  exact le_normalizer_of_forall_conj hconj
 
 theorem exists_noncentral_fixed (h222 : Item222) {A E U L : Subgroup G} {c : G}
     (hpair : Sec21Pair G A E U c L) :

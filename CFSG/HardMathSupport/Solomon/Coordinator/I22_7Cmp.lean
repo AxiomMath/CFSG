@@ -19,17 +19,6 @@ section Main
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem i227cmp_three_dvd (hcore : GLAPPrimeCore 3 K = ⊥) {L : Subgroup K}
-    (hL : IsComponentOf L ⊤) : 3 ∣ Nat.card L := by
-  by_contra hnd
-  have hcop : Nat.Coprime 3 (Nat.card L) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hnd
-  have h1 : L ≤ GLAPPrimeCoreOf 3 (⊤ : Subgroup K) := by
-    rw [← glaPPrimeCoreOf_eq_self_of_coprime hcop]
-    exact glaPPrimeCoreOf_le_of_isSubnormal Nat.prime_three hL.2.1
-  rw [glaPPrimeCoreOf_top_eq_bot_of_eq_bot hcore, le_bot_iff] at h1
-  have hnt : Nontrivial L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
-  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt h1
-
 end Main
 
 theorem i227cmp_main
@@ -54,7 +43,7 @@ theorem i227cmp_main
       exact ⟨k' * k, by simp only [gLBConj_gLBConj]⟩
     · intro L hL
       obtain ⟨x, hx, hxc⟩ := exists_orderOf_eq_prime_not_mem_center (hOc L hL).2.2
-        Nat.prime_three (by norm_num) (i227cmp_three_dvd h3 (hOc L hL))
+        Nat.prime_three (by norm_num) (MovingAround.Claims1110k.three_dvd_card_of_component h3 (hOc L hL))
       refine ⟨x, x.2, ?_, ?_⟩
       · rw [← hx]; exact Subgroup.orderOf_coe x
       · by_contra hno

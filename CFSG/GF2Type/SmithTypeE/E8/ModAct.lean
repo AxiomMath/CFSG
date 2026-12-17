@@ -16,32 +16,24 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors (e7Rep56 e7Y56 e7n6)
 open CFSG.SeitzReduction (highRoot)
 open CFSG.SeitzReduction.EPilot (pinnedElt)
 
-theorem rep_mul_apply (a b : ↥(adjointGroup .E7 (ZMod 2))) (v : Fin e7Data.d →₀ ZMod 2) :
-    e7Rep56 (ZMod 2) (a * b) v = e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b v) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem rep_one_apply (v : Fin e7Data.d →₀ ZMod 2) : e7Rep56 (ZMod 2) 1 v = v := by
-  rw [map_one]
-  rfl
-
 theorem rep_comm_apply {a b : ↥(adjointGroup .E7 (ZMod 2))} (h : a * b = b * a)
     (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b v) = e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a v) := by
-  rw [← rep_mul_apply, ← rep_mul_apply, h]
+  rw [← F.rep_mul_apply, ← F.rep_mul_apply, h]
 
 theorem rep_braid_apply {a b : ↥(adjointGroup .E7 (ZMod 2))} (h : a * b * a = b * a * b)
     (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a v)) =
       e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b v)) := by
   have := congrArg (fun g => e7Rep56 (ZMod 2) g v) h
-  simpa only [rep_mul_apply] using this
+  simpa only [F.rep_mul_apply] using this
 
 theorem rep_dihedral_apply {a b : ↥(adjointGroup .E7 (ZMod 2))}
     (h : a * b * a * b = b * a * b * a) (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b v))) =
       e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a (e7Rep56 (ZMod 2) b (e7Rep56 (ZMod 2) a v))) := by
   have := congrArg (fun g => e7Rep56 (ZMod 2) g v) h
-  simpa only [rep_mul_apply] using this
+  simpa only [F.rep_mul_apply] using this
 
 section Action
 
@@ -66,7 +58,7 @@ theorem Acts.mul {g h : G} {T T' : ↥(adjointGroup .E7 (ZMod 2))} (hh : h ∈ S
     (hg : Acts S φ g T) (hH : Acts S φ h T') : Acts S φ (g * h) (T * T') := by
   intro u hu
   have e : g * h * u * (g * h)⁻¹ = g * (h * u * h⁻¹) * g⁻¹ := by group
-  rw [e, hg _ (S.conj_mem_QG hh hu), hH u hu, rep_mul_apply]
+  rw [e, hg _ (S.conj_mem_QG hh hu), hH u hu, F.rep_mul_apply]
 
 theorem mem_QG_of_acts [Finite G] {g : G} {T : ↥(adjointGroup .E7 (ZMod 2))} (hgM : g ∈ S.M)
     (hg : Acts S φ g T) (hT : ∀ v, e7Rep56 (ZMod 2) T v = v) : g ∈ S.QG :=
@@ -111,7 +103,7 @@ theorem Acts.invol {x : G} {T : ↥(adjointGroup .E7 (ZMod 2))} (hx : IsConj S.z
   intro v
   have h1 : x * x = 1 := mul_self_eq_one_of_isConj' S hx
   have := acts_of_mem_QG (g := x * x) (by rw [h1]; exact S.QG.one_mem) (hT.mul hxM hT) v
-  rwa [rep_mul_apply] at this
+  rwa [F.rep_mul_apply] at this
 
 end Action
 
@@ -129,7 +121,7 @@ theorem sq_mem_of_comm (hxM : x ∈ S.M) (hyM : y ∈ S.M) (hA : Acts S φ x A) 
   have hxy : Acts S φ (x * y) (A * B) := hA.mul hyM hB
   rw [sq]
   refine mem_QG_of_acts (S.M.mul_mem hm hm) (hxy.mul hm hxy) fun v => ?_
-  simp only [rep_mul_apply]
+  simp only [F.rep_mul_apply]
   rw [rep_comm_apply hc, hAA, hBB]
 
 theorem cube_mem_of_braid (hxM : x ∈ S.M) (hyM : y ∈ S.M) (hA : Acts S φ x A)
@@ -141,7 +133,7 @@ theorem cube_mem_of_braid (hxM : x ∈ S.M) (hyM : y ∈ S.M) (hA : Acts S φ x 
   rw [show (x * y) ^ 3 = x * y * (x * y * (x * y)) by rw [pow_succ, sq, mul_assoc]]
   refine mem_QG_of_acts (S.M.mul_mem hm (S.M.mul_mem hm hm))
     (hxy.mul (S.M.mul_mem hm hm) (hxy.mul hm hxy)) fun v => ?_
-  simp only [rep_mul_apply]
+  simp only [F.rep_mul_apply]
   rw [rep_braid_apply hbr, hBB, hAA, hBB]
 
 theorem fourth_mem_of_dihedral (hxM : x ∈ S.M) (hyM : y ∈ S.M) (hA : Acts S φ x A)
@@ -157,7 +149,7 @@ theorem fourth_mem_of_dihedral (hxM : x ∈ S.M) (hyM : y ∈ S.M) (hA : Acts S 
     rw [pow_succ, pow_succ, sq, mul_assoc, mul_assoc]]
   refine mem_QG_of_acts (S.M.mul_mem hm (S.M.mul_mem hm (S.M.mul_mem hm hm))) hxy4
     fun v => ?_
-  simp only [rep_mul_apply]
+  simp only [F.rep_mul_apply]
   rw [rep_dihedral_apply hd8, hAA, hBB, hAA, hBB]
 
 theorem exists_eq_of_mem_commQt {w : G} {T : ↥(adjointGroup .E7 (ZMod 2))} (hwM : w ∈ S.M)
@@ -182,7 +174,7 @@ theorem smithE8E23_of (hF : E8ModelFacts) (hM : SmithE8Module) : SmithE8E23 := b
   by_cases hrr : r = r'
   · subst hrr
     exact Or.inl (mem_QG_of_acts (S.M.mul_mem hxM hyM) (hA.mul hyM hB) fun v => by
-      rw [rep_mul_apply, hAA])
+      rw [F.rep_mul_apply, hAA])
   rcases hF.pair_rel_sym r r' hr hr' hrr with hc | hbr | hd8
   · exact Or.inr (Or.inl (sq_mem_of_comm hxM hyM hA hB hAA hBB hc))
   · exact Or.inr (Or.inr (Or.inl (cube_mem_of_braid hxM hyM hA hB hAA hBB hbr)))
@@ -200,7 +192,7 @@ theorem smithE8E25_of (hF : E8ModelFacts) (hM : SmithE8Module) : SmithE8E25 := b
   have hrr : r ≠ r' := by
     rintro rfl
     exact hxyQ (mem_QG_of_acts (S.M.mul_mem hxM hyM) (hA.mul hyM hB) fun v => by
-      rw [rep_mul_apply, hAA])
+      rw [F.rep_mul_apply, hAA])
   have hint : ∀ v ∈ S.commQt x ⊓ S.commQt y, φ v = 0 ∨
       (r * r' = r' * r ∧ φ v ∈ weightVec) := by
     intro v hv
@@ -226,11 +218,11 @@ theorem smithE8E25_of (hF : E8ModelFacts) (hM : SmithE8Module) : SmithE8E25 := b
       have hF3 := acts_of_mem_QG hcu ((hxy.mul hm hxy).mul hm hxy)
       have h2 : ∀ u, e7Rep56 (ZMod 2) (r * r' * (r * r')) u = u := by
         intro u
-        simp only [rep_mul_apply]
+        simp only [F.rep_mul_apply]
         rw [rep_comm_apply hc, hAA, hBB]
       refine mem_QG_of_acts hm hxy fun v' => ?_
       have := hF3 v'
-      rwa [rep_mul_apply, h2] at this
+      rwa [F.rep_mul_apply, h2] at this
   · rw [eq_bot_iff]
     intro v hv
     rcases hint v hv with h0 | ⟨hc, -⟩

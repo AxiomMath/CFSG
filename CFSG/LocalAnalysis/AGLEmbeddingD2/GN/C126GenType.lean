@@ -3,23 +3,16 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.Quasithin.Background.C126Split
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.GN
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.B2F CFSG.Quasithin.E2
-
-theorem padicValNat_factorial_two_pow (m : ℕ) :
-    padicValNat 2 (2 ^ m).factorial = 2 ^ m - 1 := by
-  induction m with
-  | zero => rw [Nat.padicValNat_def]; simp
-  | succ k ih =>
-    have e : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
-    rw [e, Nat.padicValNat_def, multiplicity_factorial_mul (n := 2 ^ k),
-      ← Nat.padicValNat_def, ih]
-    have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-    omega
 
 theorem padicValNat_factorial_two_pow_succ {m : ℕ} (hm : 1 ≤ m) :
     padicValNat 2 (2 ^ m + 1).factorial = 2 ^ m - 1 := by
@@ -117,12 +110,12 @@ theorem isSolvable_biSup_of_commuting {X : Type*} [Group X] (I : Finset (Subgrou
       rw [Finset.iSup_insert, sup_comm]
       have h1 := ih hJI'
       have h2 := hsolv L₀ hL₀I
-      refine C126.isSolvable_sup_of_le_normalizer' (fun b hb => ?_) h1 h2
+      refine RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (fun b hb => ?_) h1 h2
       have hle : (⨆ L ∈ J, L) ≤ Subgroup.centralizer (L₀ : Set X) := by
         refine iSup₂_le fun L hL c hc => Subgroup.mem_centralizer_iff.2 fun d hd => ?_
         have hne : L₀ ≠ L := fun he => hL₀J (he ▸ hL)
         exact hcomm L₀ hL₀I L (hJI' hL) hne d hd c hc
-      exact (le_normalizer_of_commute (A := L₀) (B := ⨆ L ∈ J, L) fun a ha c hc =>
+      exact (shift_le_normalizer_of_comm (A := L₀) (B := ⨆ L ∈ J, L) fun a ha c hc =>
         (Subgroup.mem_centralizer_iff.1 (hle hc) a ha)) hb
   exact key I le_rfl
 

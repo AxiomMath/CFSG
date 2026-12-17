@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3ProdAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Emb
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -57,10 +60,10 @@ theorem not_seven_dvd_card_of_prod {Γ : Type} [Group Γ] [Finite Γ] (N : Subgr
     rw [← map_pow, ← hg, pow_orderOf_eq_one, map_one]
   have hnt : ∃ s : alternatingGroup (Fin 6), s ≠ 1 := by
     have : Nontrivial (alternatingGroup (Fin 6)) :=
-      Finite.one_lt_card_iff_nontrivial.1 (by rw [DRes.card_alt6]; norm_num)
+      Finite.one_lt_card_iff_nontrivial.1 (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     exact exists_ne 1
   have h1 := eq_one_of_pow_seven (A := alternatingGroup (Fin 6))
-    (fun N hN => DRes.alt6_hsimple N hN) (fun _ h => DRes.alt6_central h) hnt (by
+    (fun N hN => DRes.alt6_hsimple N hN) (fun _ h => eq_one_of_forall_commute_alternatingGroup_six h) hnt (by
       rw [CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]; norm_num) hα
   have : g = 1 := hρ (by rw [h1, map_one])
   rw [this, orderOf_one] at hg

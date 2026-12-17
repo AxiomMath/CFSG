@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Nat
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem surjective_e3Hom_u5 :
   have h1 := card_range_eq et_le_Lq (E8.e3Hom basis_u5 Lq_le) ker_e3Hom_u5
   rw [card_eSub, card_Lq] at h1
   have h2 : Nat.card (E8.e3Hom basis_u5 Lq_le).range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-    rw [E8.card_statedSL3]; omega
+    rw [StatedAPI.card_statedSL_three_zmod_two]; omega
   rw [← MonoidHom.range_eq_top]
   exact Subgroup.eq_top_of_card_eq _ h2
 
@@ -114,7 +115,7 @@ theorem conclK_m24_u5 (MK : Subgroup G₀) :
     FFn.isFFModule_autOn_of_sum (n := 2) (k := 1) (by decide) le_rfl (by norm_num) hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_u5 : Set G₀))
       (eSub basis_u5)) :=
-    isFFModule_of_le (autOn_mono' Lq_le) hFFL
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left Lq_le) hFFL
   have hnat : IsNaturalSumUnder 3 Lq (eSub basis_u5) := by
     refine ⟨1, fun _ => eSub basis_u5, by norm_num, ?_, ?_, iSupIndep_subsingleton _, ?_⟩
     · intro i

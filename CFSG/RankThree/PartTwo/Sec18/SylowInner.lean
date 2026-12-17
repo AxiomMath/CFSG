@@ -14,6 +14,11 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Late.Item2010
 public import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -26,15 +31,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace SylowInner
-
-omit [Finite G] in
-theorem mem_map_conj_inv_iff {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem sec18Std_map_conj {A M : Subgroup G} (h : Sec18Std G A M) (y : G) :
     Sec18Std G (A.map (MulAut.conj y).toMonoidHom) (M.map (MulAut.conj y).toMonoidHom) :=
@@ -79,16 +75,6 @@ theorem inducesInnerMod_of_mem_sup {L : Subgroup G} {c x : G}
   rw [h1]
   exact Subgroup.one_mem _
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
-  have h2 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have hd : orderOf x ∣ Nat.gcd (2 ^ n) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left n (by norm_num))] at hd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd)
-
 theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : Item184_1)
     (h182 : Item182Alt1C) : Claim1844Inner := by
   intro G _ _ A M H c hH
@@ -112,7 +98,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
   have hc3 : orderOf c = 3 := orderOf_eq_three_of_sec18H h184 hH
   have hLcC : Lc ≤ C := SylowFusion.lc_le_centralizer H c
   have hCN : C ≤ Subgroup.normalizer (Lc : Set G) :=
-    (centralizer_le_normalizer_zpowers c).trans (normalizer_zpowers_le_normalizer_lc h1842 hH)
+    (Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers c).trans (normalizer_zpowers_le_normalizer_lc h1842 hH)
   have hLcp : ⁅Lc, Lc⁆ = Lc := commutator_inSubgroup_perfectResidual _
   have hZ : Subgroup.center (Lc ⧸ CFSG.pCore 2 Lc) = ⊥ :=
     SylowFusion.center_quotient_lc_eq_bot h184 hH
@@ -125,7 +111,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
     exact O.one_mem
   set A' := A.map (MulAut.conj g⁻¹).toMonoidHom with hA'def
   set M' := M.map (MulAut.conj g⁻¹).toMonoidHom with hM'def
-  have hmemA' : ∀ x, x ∈ A' ↔ g * x * g⁻¹ ∈ A := fun x => mem_map_conj_inv_iff
+  have hmemA' : ∀ x, x ∈ A' ↔ g * x * g⁻¹ ∈ A := fun x => mem_map_conj_inv
   have h' : Sec18Std G A' M' := sec18Std_map_conj h g⁻¹
   have hA' := isE27_of_mem_partTwoE h'.mem_partTwoE
   have hA'3 : ∀ x ∈ A', x ^ 3 = 1 := hA'.1.2
@@ -140,7 +126,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
     (normalizer_le_gamma le_rfl (by rw [hA'.pRank_eq]; norm_num)).trans hΓM'
   have hA'M' : A' ≤ M' := Subgroup.le_normalizer.trans hWM'
   have hM'top : M' ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h'.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h'.mem_scriptM.1)
   suffices hall : ∀ x ∈ A', InducesInnerMod x Lc O by
     intro a ha
     exact hall _ ((hmemA' _).mpr (by rwa [show g * (g⁻¹ * a * g) * g⁻¹ = a by group]))
@@ -155,7 +141,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
   set S := R ⊓ Lc with hS
   have hSLc : CFSG.ABGLocalTools.IsSylowOf 3 S Lc := hRT.inf_of_le_normalizer le_sup_right hTK
   obtain ⟨y, hyLc, hSy⟩ :=
-    exists_map_conj_eq_of_isSylowOf (SylowFusion.isSylowOf_lc h1812 h184 hH) hSLc
+    Quasithin.SteinbergBS.isSylowOf_exists_map_conj (SylowFusion.isSylowOf_lc h1812 h184 hH) hSLc
   have hmemS : ∀ s ∈ S, ∃ b ∈ B, s = y * b * y⁻¹ := by
     intro s hs
     rw [hSy] at hs
@@ -211,7 +197,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
   have hyN : y ∈ Subgroup.normalizer (Lc : Set G) := Subgroup.le_normalizer hyLc
   have hH''res : inSubgroup perfectResidual H'' = Lc := by
     rw [hH''def, inSubgroup_perfectResidual_map (MulAut.conj y).toMonoidHom
-      (MulAut.conj y).injective, hH₃res', Late.map_conj_eq_of_mem_normalizer hyN]
+      (MulAut.conj y).injective, hH₃res', LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyN]
   have hyc : y * c = c * y := Subgroup.mem_centralizer_singleton_iff.mp (hLcC hyLc)
   have hc' : y * c * y⁻¹ = c := by rw [hyc, mul_inv_cancel_right]
   have hsc : c * s = s * c := Subgroup.mem_centralizer_iff.mp hsA c hcA
@@ -283,7 +269,7 @@ theorem claim1844Inner_of (h4443 : Sec4.Item4_44_3) (h1812 : Item181_2) (h184 : 
     have hbO : b ∈ O := SylowFusion.mem_pCoreOf_of_forall_mem hZ hbLc fun x hx =>
       hO2M'Lc ⟨hbk x (hLcK hx),
         Lc.mul_mem (Lc.mul_mem (Lc.mul_mem hbLc hx) (Lc.inv_mem hbLc)) (Lc.inv_mem hx)⟩
-    exact eq_one_of_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Lc) hbO
+    exact eq_one_of_pow_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Lc) hbO
       (hS3 b hb)
   have hM'K : M' ≤ Subgroup.normalizer (K : Set G) := fun w hw =>
     Rem187QProof.mem_normalizer_of_localRank

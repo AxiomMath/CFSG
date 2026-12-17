@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_nbr_sup_eq_stab_of_vtype_false (hA : F53Amalgam H M S) {δ : Geo 
   subst hn5
   set X' : Subgroup ↥(stab δ) := X.subgroupOf (stab δ) with hXdef
   have hXb2 : IsPGroup 2 (X'.map ψ) := (hX2.comap_subtype).map ψ
-  obtain ⟨x₀, hx₀X, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hXQ
+  obtain ⟨x₀, hx₀X, hx₀Q⟩ := not_le_iff_exists_mem_notMem.mp hXQ
   have hx₀s : x₀ ∈ stab δ := hX hx₀X
   have hψx₀ : ψ ⟨x₀, hx₀s⟩ ≠ 1 := fun h => hx₀Q ((hker _).mp h)
   have hψx₀mem : ψ ⟨x₀, hx₀s⟩ ∈ X'.map ψ := ⟨⟨x₀, hx₀s⟩, hx₀X, rfl⟩
@@ -95,7 +96,7 @@ theorem exists_nbr_sup_eq_stab_of_vtype_false (hA : F53Amalgam H M S) {δ : Geo 
   have hker0 : ψ.ker ≤ E0 := by
     intro z hz
     have : (z : G) ∈ Qv δ := (hker z).mp hz
-    exact Qv_le_edge hA hμ₀' this
+    exact Qv_le_inf hA hμ₀' this
   have hR0 : Nat.card (E0.map ψ) = 8 := by
     have h2 : IsPGroup 2 (E0.map ψ) := (hsyl.2.1.comap_subtype).map ψ
     have hidx : (E0.map ψ).index = E0.index := by
@@ -103,9 +104,9 @@ theorem exists_nbr_sup_eq_stab_of_vtype_false (hA : F53Amalgam H M S) {δ : Geo 
         Subgroup.comap_map_eq_self hker0]
     have hodd : ¬ 2 ∣ (E0.map ψ).index := by rw [hidx]; exact hsyl.2.2
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp h2
-    have hdvd : Nat.card (E0.map ψ) ∣ 120 := card_perm5 ▸ Subgroup.card_subgroup_dvd_card _
+    have hdvd : Nat.card (E0.map ψ) ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card _
     have hmul := (E0.map ψ).card_mul_index
-    rw [card_perm5] at hmul
+    rw [card_perm_five] at hmul
     rw [hk] at hdvd hmul ⊢
     have hk3 : k ≤ 3 := by
       by_contra h
@@ -157,7 +158,7 @@ theorem exists_nbr_sup_eq_stab_of_vtype_false (hA : F53Amalgam H M S) {δ : Geo 
       ((Subgroup.zpowers_le.mpr htX).trans (Subgroup.map_mono hXY))
   have hkerY : ψ.ker ≤ Y' := fun z hz => hEY (by
     have : (z : G) ∈ Qv δ := (hker z).mp hz
-    exact Qv_le_edge hA hμn this)
+    exact Qv_le_inf hA hμn this)
   have hY'top : Y' = ⊤ := by
     rw [eq_top_iff]
     intro z _

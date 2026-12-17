@@ -59,8 +59,8 @@ theorem le_centralizer_of_fixV [IsMulCommutative ↥(conjClosure (conjClosure V�
   have hconj : autOn (CFSG.conjugate L s) VM =
       conjAutSub (conjAct VM ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩) (autOn L VM) :=
     autOn_conjugate c.L_le_NVM (c.T_le_NVM (T.inv_mem hs))
-  rw [← hconj, Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM,
-    Vol2.Ch11.SecC.B51.fixV_autOn hLs] at h
+  rw [← hconj, commV_autOn_eq1527d c.L_le_NVM,
+    Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLs] at h
   have hUVM : ⁅VM, L⁆ ≤ VM := Subgroup.le_normalizer_iff_commutator_le_left.mp c.L_le_NVM
   intro x hx
   have h1 : (⟨x, hUVM hx⟩ : ↥VM) ∈ (⁅VM, L⁆).subgroupOf VM := Subgroup.mem_subgroupOf.2 hx
@@ -94,7 +94,7 @@ theorem case_iii_of_d321Two [IsMulCommutative ↥(conjClosure (conjClosure V₀ 
       (Subgroup.normalizer (conjClosure L T : Set G)), L⁆).subgroupOf
         (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)))) := by
   obtain ⟨hpsl, hds⟩ := h2
-  rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM] at hds
+  rw [commV_autOn_eq1527d c.L_le_NVM] at hds
   have hexp : ∀ w : ↥(conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G))), w ^ 2 = 1 :=
     fun w => Subtype.ext (by simpa using c.elemVM.2 w w.2)
@@ -121,10 +121,10 @@ theorem case_iv_of_d321Three [IsMulCommutative ↥(conjClosure (conjClosure V₀
       (⁅conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)), L⁆ ⊓
         Subgroup.centralizer (conjClosure L T : Set G)).subgroupOf
           (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))) := by
-    rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM, Vol2.Ch11.SecC.B51.fixV_autOn c.L₀_le_NVM]
+    rw [commV_autOn_eq1527d c.L_le_NVM, Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf c.L₀_le_NVM]
     ext x
     simp [Subgroup.mem_subgroupOf]
-  rw [e1, Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM] at hds
+  rw [e1, commV_autOn_eq1527d c.L_le_NVM] at hds
   have hexp : ∀ w : ↥(conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G))), w ^ 2 = 1 :=
     fun w => Subtype.ext (by simpa using c.elemVM.2 w w.2)

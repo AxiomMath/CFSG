@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Pinned.Primes.FiveRelations
 public import Certificates.Certificate16027
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,12 +10,8 @@ namespace CFSG.Monster.B.Pinned
 
 open CFSG.Blueprint
 
-theorem MFive_mul_inv :
-    MFive * rowsMat 5 4 fiveCommInvRows = 1 :=
-  Certificates.certificate16027.1
-
 theorem isUnit_det_MFive : IsUnit MFive.det := by
-  have h := congrArg Matrix.det MFive_mul_inv
+  have h := congrArg Matrix.det CertificateChecks.Batch16027.MFive_mul_inv_0
   rw [Matrix.det_mul, Matrix.det_one] at h
   exact IsUnit.of_mul_eq_one _ h
 
@@ -72,7 +69,7 @@ theorem pinned_B_five_power_six_subgroup :
   obtain ⟨hn, e, he, -⟩ := hD.quotient_equiv
   refine ⟨hQ, by norm_num, hD.center_eq, hD.commutator_eq (i₀ := 0) (j₀ := 1) rfl,
     by rw [Nat.card_zpowers, orderOf_zFive], ⟨hn, e, he⟩,
-    mem_normalizer_of_conj xFive_conj_mem, xFive_not_mem, hP, by norm_num, ?_⟩
+    StandardType.mem_normalizer_of_forall_conj_mem xFive_conj_mem, xFive_not_mem, hP, by norm_num, ?_⟩
   rw [← hP]
   exact Subgroup.card_subgroup_dvd_card PFive
 

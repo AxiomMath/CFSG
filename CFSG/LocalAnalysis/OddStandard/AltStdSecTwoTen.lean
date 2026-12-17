@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoEleven
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSCentralExt
 public import CFSG.Sporadic.HN.Local.Main
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,19 +22,6 @@ open Subgroup CFSG.OddStandard.AltStdBal CFSG.Blueprint CFSG.Blueprint.NativeSpo
   ∀ (G : Type) [Group G] [Finite G] (L Q : Subgroup G) (n : ℕ) (z u : G),
     Setting G L n → Cyc L Q z → ShapeTwo L Q z u → n ≤ 9 → False
 
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (a : A) :
-    Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({φ a} : Set B)) := by
-  refine Nat.card_congr ⟨fun x => ⟨φ x, ?_⟩, fun y => ⟨φ.symm y, ?_⟩, ?_, ?_⟩
-  · have hx := mem_centralizer_singleton_iff.1 x.2
-    exact mem_centralizer_singleton_iff.2 (hx.map φ)
-  · have hy := mem_centralizer_singleton_iff.1 y.2
-    exact mem_centralizer_singleton_iff.2 (by
-      simpa using (hy.map φ.symm))
-  · intro x
-    exact Subtype.ext (φ.symm_apply_apply x)
-  · intro y
-    exact Subtype.ext (φ.apply_symm_apply y)
-
 theorem hn_card_centralizer_ne
     (g : NativeSporadic.HN)
     (hg : orderOf g = 2) :
@@ -44,10 +33,10 @@ theorem hn_card_centralizer_ne
     omega
   intro hC
   rcases CFSG.Sporadic.HN.Local.hn_involution_cover g hg2 hg1 with hc | hc
-  · rw [← CFSG.RankThree.PartTwo.Census.card_centralizer_of_isConj hc,
+  · rw [← natCard_centralizer_eq_of_isConj hc,
       CFSG.Sporadic.HN.Local.hn_card_centralizer_t2] at hC
     norm_num [Nat.factorial] at hC
-  · rw [← CFSG.RankThree.PartTwo.Census.card_centralizer_of_isConj hc,
+  · rw [← natCard_centralizer_eq_of_isConj hc,
       CFSG.Sporadic.HN.Local.hn_card_centralizer_t4] at hC
     norm_num [Nat.factorial] at hC
 
@@ -69,7 +58,7 @@ theorem false_of_stdHyp_hs_ten
     obtain ⟨φ⟩ := h7 G K hK h2 hq
     obtain ⟨e⟩ := h.iso
     have hCz := card_centralizer_eq_two_mul_factorial h d T.card T.cent T.outer T.sq e
-    rw [card_centralizer_mulEquiv φ z] at hCz
+    rw [card_centralizer_congr φ z] at hCz
     have hord : orderOf (φ z) = 2 := by rw [MulEquiv.orderOf_eq]; exact d.order
     exact hn_card_centralizer_ne (φ z) hord hCz
 

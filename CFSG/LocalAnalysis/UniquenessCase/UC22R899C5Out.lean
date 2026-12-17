@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC22R899C5Frat
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Stab
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

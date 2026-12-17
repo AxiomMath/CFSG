@@ -78,7 +78,7 @@ theorem involutionClassCount_eq_two_of_eps_one (hGold : Asc76X.GoldschmidtTheore
     (hV'inv : ∀ x ∈ P, x * x = 1 → x ∉ R ⊔ T → x ∈ V') :
     CFSG.Quasithin.involutionClassCount G = 2 := by
   have hV₀2 : ∀ w ∈ V₀, w * w = 1 := fun w hw => h.mul_self (h.V₀_le hw)
-  have hR2 : ∀ r ∈ R, r * r = 1 := fun r hr => h.mul_self (mem_sup_left hr)
+  have hR2 : ∀ r ∈ R, r * r = 1 := fun r hr => h.mul_self (Subgroup.mem_sup_left hr)
   obtain ⟨z₀, hz₀, hz₀1, -⟩ := exists_ne_one_ne h.card_V₀ hV₀2 (one_mem V₀)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   exact involutionClassCount_eq_two (by rw [sq]; exact hV₀2 z₀ hz₀) hz₀1

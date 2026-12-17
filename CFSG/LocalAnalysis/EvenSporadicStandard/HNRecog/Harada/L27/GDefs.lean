@@ -33,7 +33,7 @@ theorem isPlusExtraspecial_subgroupOf {Γ : Type*} [Group Γ] {m : ℕ} {D N : S
     (hDN : D ≤ N) (hD : IsPlusExtraspecial m D) : IsPlusExtraspecial m (D.subgroupOf N) := by
   obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := hD
   have hEN : E ≤ N := hED.trans hDN
-  refine ⟨TwoHSData.isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDN).symm hExt, ?_,
+  refine ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDN).symm hExt, ?_,
     E.subgroupOf N, fun x hx => hED hx, ⟨?_, ?_⟩, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDN).toEquiv]
     exact hcard

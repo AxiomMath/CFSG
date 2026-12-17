@@ -39,12 +39,12 @@ theorem w135c2_one_lt_dim (hW : ∀ w : W, w ^ 2 = 1) (hirr : IsIrrOn L ⊤ ⊥)
         exact ⟨fun _ => Subsingleton.elim w 1, fun _ => Subgroup.mem_top w⟩
       exact (bot_lt_iff_ne_bot.mp hirr.1) htop
     have hlt : 1 < Nat.card W := Finite.one_lt_card
-    rw [w135_card_eq_two_pow_rk hW, hd, hd0, mul_zero, pow_zero] at hlt
+    rw [SmithD37.natCard_eq_two_pow_rk hW, hd, hd0, mul_zero, pow_zero] at hlt
     exact absurd hlt (lt_irrefl 1)
   by_contra hlt2
   have hd1 : d = 1 := by omega
   have hcardEq : Nat.card (Additive W) = Nat.card ↥(LEnd L) := by
-    rw [Nat.card_congr Additive.toMul, w135_card_eq_two_pow_rk hW, hd, hd1, mul_one, hk]
+    rw [Nat.card_congr Additive.toMul, SmithD37.natCard_eq_two_pow_rk hW, hd, hd1, mul_one, hk]
   let : Field ↥(LEnd L) := (w135c2_lend_isField hW hirr).toField
   let : Module ↥(LEnd L) (Additive W) := Module.compHom (Additive W) (LEnd L).subtype
   have : Finite ↥(LEnd L) := by

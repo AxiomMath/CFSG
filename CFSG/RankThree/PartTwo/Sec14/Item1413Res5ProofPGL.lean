@@ -16,6 +16,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,8 +28,7 @@ namespace CFSG.RankThree.PartTwo.Sec14
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec15 CFSG.RankThree.PartTwo.Late
   CFSG.GH74.GLS
-open CFSG.RankThree.PartTwo.Sec4 (thetaQuotMulAut thetaQuotMulAut_mk InducesTypeOn
-  normalizerMonoidHom_apply_coe)
+open CFSG.RankThree.PartTwo.Sec4 (thetaQuotMulAut thetaQuotMulAut_mk InducesTypeOn)
 open scoped commutatorElement Pointwise
 
 namespace Proof1413Res5
@@ -92,12 +95,6 @@ theorem mem_theta_of_conj_mem {L : Subgroup G} {w : G}
   have hu1 := key k u hσu huk
   exact ⟨t', (QuotientGroup.eq_one_iff t').mp hu1, rfl⟩
 
-theorem pow_apply_eq_of_apply_eq {X : Type*} [Group X] {σ : MulAut X} {u : X} (hu : σ u = u)
-    (n : ℕ) : (σ ^ n) u = u := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hu, ih]
-
 theorem fix_of_not_mem_sup {A L : Subgroup G} {c d x a : G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (h27 : Nat.card A = 27) (hcA : c ∈ A) (hdA : d ∈ A)
     (hxA : x ∈ A) (haA : a ∈ A) (hdL : d ∈ L) (hd1 : d ≠ 1)
@@ -154,7 +151,7 @@ theorem fix_of_not_mem_sup {A L : Subgroup G} {c d x a : G}
     have e2 : (⟨a ^ m, hamN⟩ : Subgroup.normalizer (L : Set G)) = ⟨a, hAN haA⟩ ^ m :=
       Subtype.ext (by simp)
     rw [e2, map_pow, map_pow]
-    exact pow_apply_eq_of_apply_eq hu m
+    exact Quasithin.F112Crit.autPow_apply_eq hu m
   rw [hσam] at hu'
   exact Sec16.Proof1613Fix.fix_of_type3 hdL hd3 hd1 hxd hx (-j) hzN u hu' hu2
 
@@ -185,12 +182,12 @@ theorem mem_theta_of_mem_sup {Γ : Type*} [Group Γ] [Finite Γ] {Y S : Subgroup
     have h1 : m = (m * n) * n⁻¹ := by group
     rw [h1]
     exact mul_mem hρS (inv_mem hnS)
-  obtain ⟨hMs, hM3⟩ := Sec6.theta_solvable_and_not_dvd Y₁
+  obtain ⟨hMs, hM3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Y₁
   have hle : M ⊓ Subgroup.centralizer (S : Set Γ) ≤ Y₂ :=
     le_inf ((inf_le_left.trans hMY).trans inf_le_left) inf_le_right
   have hnorm : Y₂ ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (S : Set Γ) : Subgroup Γ) : Set Γ) :=
-    le_normalizer_inf (hY₂₁.trans hY₁M)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hY₂₁.trans hY₁M)
       (inf_le_right.trans Subgroup.le_normalizer)
   have hsol : Group.IsSolvable ↥(M ⊓ Subgroup.centralizer (S : Set Γ)) :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion inf_le_left)
@@ -199,9 +196,6 @@ theorem mem_theta_of_mem_sup {Γ : Type*} [Group Γ] [Finite Γ] {Y S : Subgroup
     hM3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hmN : m ∈ N := Sec6.le_theta_of_normal hle hnorm hsol h3 ⟨hm, hmS⟩
   exact mul_mem hmN hn
-
-theorem not_three_dvd_pCoreOf (X : Subgroup G) : ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 X) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
 
 structure Pt142 (A : Subgroup G) (c : G) (L : Subgroup G) : Prop where
   std : Sec14Std G A c L
@@ -238,19 +232,19 @@ theorem k_le_normalizer : k142 A (lB A) c ≤ Subgroup.normalizer (L : Set G) :=
 theorem theta_le :
     inSubgroup (aschbacherSolvableCore 3) L ≤ pPrimeCoreOf 3 (k142 A (lB A) c) := by
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans P.l_le)
     (P.k_le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
   rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
 
 theorem mem_theta_of_mem (hspor : SporadicModels131) {g : G}
     (hgO : g ∈ pPrimeCoreOf 3 (k142 A (lB A) c) ⊔ Subgroup.zpowers c) (hgL : g ∈ L) :
     g ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-  have h := Item148PtRes2.inf_le_theta hspor P.std (not_three_dvd_pCoreOf _)
+  have h := Item148PtRes2.inf_le_theta hspor P.std (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _)
     (P.l_le.trans (le_normalizer_pPrimeCoreOf 3 _))
     ((pPrimeCoreOf_le 3 _).trans P.k_le_centralizer)
   exact ⟨⟨g, hgL⟩, h (Subgroup.mem_subgroupOf.mpr hgO), rfl⟩
@@ -264,8 +258,8 @@ theorem sup_le_normalizer :
 theorem le_normalizer_sup :
     L ≤ Subgroup.normalizer
       ((pPrimeCoreOf 3 (k142 A (lB A) c) ⊔ Subgroup.zpowers c : Subgroup G) : Set G) :=
-  Proof142Res.le_normalizer_sup_of (P.l_le.trans (le_normalizer_pPrimeCoreOf 3 _))
-    (P.std.toSec13Data.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+  Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (P.l_le.trans (le_normalizer_pPrimeCoreOf 3 _))
+    (P.std.toSec13Data.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
 
 theorem commutator_mem_theta (hspor : SporadicModels131) {k l : G}
     (hk : k ∈ pPrimeCoreOf 3 (k142 A (lB A) c) ⊔ Subgroup.zpowers c) (hl : l ∈ L) :
@@ -295,7 +289,7 @@ theorem zpow_eq_one_of_mem (hspor : SporadicModels131) {i : ℤ}
     P.eq_k.le.trans (sup_le_sup_right (sup_le_sup_left hOH L) X)
   have hKN : K ≤ Subgroup.normalizer (OK : Set G) := le_normalizer_pPrimeCoreOf 3 K
   have hXN : X ≤ Subgroup.normalizer ((L ⊔ OK : Subgroup G) : Set G) :=
-    Proof142Res.le_normalizer_sup_of (P.x_le.trans P.k_le_normalizer) (P.x_le.trans hKN)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (P.x_le.trans P.k_le_normalizer) (P.x_le.trans hKN)
   have hLN : L ≤ Subgroup.normalizer (OK : Set G) := P.l_le.trans hKN
   have hci' : c ^ i ∈ ((L ⊔ OK : Subgroup G) : Set G) * (X : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left (L ⊔ OK) X hXN]
@@ -335,7 +329,7 @@ theorem zpow_eq_one_of_mem (hspor : SporadicModels131) {i : ℤ}
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
         show c ^ 3 = 1 from hc3 ▸ pow_orderOf_eq_one c, one_zpow]
     have ho3 : orderOf (c ^ (i * n)) = 3 := orderOf_eq_prime h3 hne
-    exact not_three_dvd_pCoreOf _ (ho3 ▸ Subgroup.orderOf_dvd_natCard OK hcOK)
+    exact Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _ (ho3 ▸ Subgroup.orderOf_dvd_natCard OK hcOK)
   have h3in : (3 : ℤ) ∣ i * n := by
     have h1 := orderOf_dvd_iff_zpow_eq_one.mpr hcin1
     rw [hc3] at h1
@@ -391,8 +385,8 @@ theorem xA_le_pCore
   have hMK : M ≤ K := sup_le P.x_le (pPrimeCoreOf_le 3 K)
   have hM3 : IsPiSubgroup (piCompl 3) M := by
     refine isPiSubgroup_piCompl_sup ?_ ?_ (P.x_le.trans hKOK)
-    · exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (not_three_dvd_pCoreOf _)
-    · exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (not_three_dvd_pCoreOf _)
+    · exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _)
+    · exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _)
   have hLM : L ≤ Subgroup.normalizer (M : Set G) := by
     intro l hl
     refine Subgroup.mem_normalizer_fintype fun m hm => ?_
@@ -490,7 +484,7 @@ theorem img_le_of_le (hspor : SporadicModels131) {d x : G} (hdA : d ∈ A) (hdL 
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime ha3 ha1,
         orderOf_eq_prime hdα3 hd1']
-    have hC := Sec13.centralizer_singleton_eq_of_zpowers_eq hzp
+    have hC := centralizer_eq_of_zpowers_eq hzp
     have hM : thetaC142 A (lB A) c aα = thetaC142 A (lB A) c dα := by
       rw [thetaC142, thetaC142, hC]
     rw [← hM, ← hQα]
@@ -675,9 +669,9 @@ theorem exists_mem_scriptQ_of_pgl (hspor : SporadicModels131) {A L : Subgroup G}
           (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _))
       have h1 := isPiSubgroup_piCompl_sup
         ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-          (Sec6.theta_solvable_and_not_dvd _).2)
+          (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime _).2)
         ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-          (Sec6.theta_solvable_and_not_dvd _).2) hNM
+          (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime _).2) hNM
       rw [hJ, sup_comm]
       exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mp h1
     set N0 := ker142 A (lB A) c with hN0
@@ -704,7 +698,7 @@ theorem exists_mem_scriptQ_of_pgl (hspor : SporadicModels131) {A L : Subgroup G}
       have hzO : (z : G) ∈ pPrimeCoreOf 3 K ⊔ Subgroup.zpowers c :=
         Subgroup.mem_subgroupOf.mp hαz
       have hyO := P.mem_pCore_of_mem hspor hyK (hzy ▸ hzO)
-      exact not_three_dvd_pCoreOf _ (hy3 ▸ Subgroup.orderOf_dvd_natCard _ hyO)
+      exact Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _ (hy3 ▸ Subgroup.orderOf_dvd_natCard _ hyO)
     set Y := sSup (scriptQPi A (lB A) H (piOf 2)) with hYdef
     have hYÑ : Y ≤ Ñ := by
       refine sSup_le fun R hR => le_inf (hRK R hR) fun r hr => ?_

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
 import CFSG.RankThree.PartTwo.Sec4.Steps439
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_e81_of_three_lt_pRank {X : Type*} [Group X] (h : 3 < CFSG.pRank 3
     rw [Set.not_nonempty_iff_eq_empty] at hS0
     have h0 : CFSG.pRank 3 X = 0 := by
       change sSup S = 0
-      rw [hS0, csSup_empty]
+      rw [hS0, sSup_empty]
       rfl
     omega
   obtain ⟨r, ⟨E, hE, hEc⟩, hr⟩ := exists_lt_of_lt_csSup hne h
@@ -47,7 +49,7 @@ theorem exists_e27_of_e81 {X : Type*} [Group X] {D : Subgroup X}
   have : Finite D := Nat.finite_of_card_ne_zero (by rw [hD81]; norm_num)
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := D) (n := 3)
     (by rw [hD81]; norm_num)
-  refine ⟨K.map D.subtype, Source.isElemAbelian_of_le hD (Subgroup.map_subtype_le K), ?_⟩
+  refine ⟨K.map D.subtype, Open.IsElemAbelian.mono hD (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective D.subtype_injective, hK]
   norm_num
 
@@ -116,13 +118,13 @@ theorem false_of_abelian_index_three (h : Ctx434Core G A M Q) [Finite X]
     · omega
     · exact hZ
   have hA27 : Nat.card (A.map (quotConj e)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e, h27']
+    rw [Item434Cover.card_map_quotConj_eq h e, h27']
   set P := (A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := by
     apply Subgroup.map_comap_eq_self
     rintro _ ⟨a, ha, rfl⟩
     exact hinn a ha
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, hA27]
   have hPp : IsPGroup 3 P := IsPGroup.of_card (n := 3) (by rw [hP27]; norm_num)
@@ -186,7 +188,7 @@ theorem false_of_elemAbelian_index_three (h : Ctx434Core G A M Q) [Finite X]
     (hcen : Subgroup.center X = ⊥) {E : Subgroup X} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     (hE81 : 81 ≤ Nat.card E) (hidx : 3 ^ (Nat.card X).factorization 3 ≤ 3 * Nat.card E)
     (h27 : Nat.card (A.map (layerConj G)) = 27) : False :=
-  false_of_abelian_index_three h e hinn hcen hE.1 (Sec5.isPGroup_of_isElemAbelian hE) le_rfl hE
+  false_of_abelian_index_three h e hinn hcen hE.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) le_rfl hE
     hE81 hidx h27
 
 theorem false_of_elemAbelian_index_three_of_outer (h : Ctx434Core G A M Q) [Finite X]

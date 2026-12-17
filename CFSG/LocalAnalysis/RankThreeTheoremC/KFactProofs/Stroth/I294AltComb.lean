@@ -2,16 +2,13 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 open CFSG CFSG.Open Subgroup
-
-private theorem altComb_pow_val_add {G : Type*} [Group G] {p : ℕ} [NeZero p] {g : G}
-    (hg : g ^ p = 1) (a b : ZMod p) : g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hg, pow_add]
 
 private theorem altComb_fix_left {α : Type*} {A B C : Equiv.Perm α} (h : A * B * C = 1) {b : α}
     (hB : B b = b) (hC : C b = b) : A b = b := by
@@ -57,7 +54,7 @@ private theorem altComb_exists_fun_three {n : ℕ} {P : Equiv.Perm (Fin n) → P
 
 private theorem altComb_exists_pcycle {n p : ℕ} (hp2 : 2 ≤ p) {S : Finset (Fin n)}
     (hS : p ≤ S.card) :
-    ∃ σ : Equiv.Perm (Fin n), σ.IsCycle ∧ σ.support.card = p ∧ σ.support ⊆ S := by
+    ∃ σ : Equiv.Perm (Fin n), σ.IsCycle ∧ σ.supportFinset.card = p ∧ σ.supportFinset ⊆ S := by
   obtain ⟨T, hTS, hTcard⟩ := Finset.exists_subset_card_eq hS
   have hl : T.toList.Nodup := Finset.nodup_toList T
   have hlen : T.toList.length = p := by rw [Finset.length_toList, hTcard]
@@ -66,8 +63,8 @@ private theorem altComb_exists_pcycle {n p : ℕ} (hp2 : 2 ≤ p) {S : Finset (F
     intro x h
     rw [h, List.length_singleton] at hlen
     omega
-  have hsupp : (T.toList.formPerm).support = T := by
-    rw [List.support_formPerm_of_nodup _ hl hnt, Finset.toList_toFinset]
+  have hsupp : (T.toList.formPerm).supportFinset = T := by
+    rw [List.supportFinset_formPerm_of_nodup _ hl hnt, Finset.toList_toFinset]
   refine ⟨T.toList.formPerm, List.isCycle_formPerm hl hn, ?_, ?_⟩
   · rw [hsupp, hTcard]
   · rw [hsupp]
@@ -76,12 +73,12 @@ private theorem altComb_exists_pcycle {n p : ℕ} (hp2 : 2 ≤ p) {S : Finset (F
 private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 * p ≤ n)
     {x : Equiv.Perm (Fin n)} (hxo : orderOf x = p) (hx1 : x ≠ 1) :
     ∃ s : Fin 3 → Equiv.Perm (Fin n),
-      (∀ i, (s i).IsCycle ∧ (s i).support.card = p ∧ Commute x (s i)) ∧
+      (∀ i, (s i).IsCycle ∧ (s i).supportFinset.card = p ∧ Commute x (s i)) ∧
         ∀ i j, i ≠ j → Equiv.Perm.Disjoint (s i) (s j) := by
   have hp2 : 2 ≤ p := hp.two_le
-  have hCcard : ∀ c ∈ x.cycleFactorsFinset, c.support.card = p := by
+  have hCcard : ∀ c ∈ x.cycleFactorsFinset, c.supportFinset.card = p := by
     intro c hc
-    have hmem : c.support.card ∈ x.cycleType := by
+    have hmem : c.supportFinset.card ∈ x.cycleType := by
       rw [Equiv.Perm.cycleType_def]
       exact Multiset.mem_map_of_mem _ (Finset.mem_val.mpr hc)
     have hd := Equiv.Perm.dvd_of_mem_cycleType hmem
@@ -90,8 +87,8 @@ private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 
     rcases (Nat.dvd_prime hp).mp hd with h | h
     · omega
     · exact h
-  have hCsum : x.support.card = x.cycleFactorsFinset.card * p := by
-    have hmap : x.cycleFactorsFinset.1.map (Finset.card ∘ Equiv.Perm.support)
+  have hCsum : x.supportFinset.card = x.cycleFactorsFinset.card * p := by
+    have hmap : x.cycleFactorsFinset.1.map (Finset.card ∘ Equiv.Perm.supportFinset)
         = x.cycleFactorsFinset.1.map (fun _ => p) :=
       Multiset.map_congr rfl (fun c hc => hCcard c (Finset.mem_val.mp hc))
     rw [← Equiv.Perm.sum_cycleType, Equiv.Perm.cycleType_def, hmap, Multiset.map_const',
@@ -101,36 +98,36 @@ private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 
     rcases Nat.eq_zero_or_pos x.cycleFactorsFinset.card with h | h
     · exfalso
       apply hx1
-      have hsupp : x.support.card = 0 := by rw [hCsum, h, zero_mul]
-      exact Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hsupp)
+      have hsupp : x.supportFinset.card = 0 := by rw [hCsum, h, zero_mul]
+      exact Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hsupp)
     · exact h
   have hCcyc : ∀ c ∈ x.cycleFactorsFinset, c.IsCycle := fun c hc =>
     (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
   have hCcomm : ∀ c ∈ x.cycleFactorsFinset, Commute x c := fun c hc =>
     (Equiv.Perm.self_mem_cycle_factors_commute hc).symm
-  have hCsub : ∀ c ∈ x.cycleFactorsFinset, c.support ⊆ x.support := fun c hc =>
-    Equiv.Perm.mem_cycleFactorsFinset_support_le hc
+  have hCsub : ∀ c ∈ x.cycleFactorsFinset, c.supportFinset ⊆ x.supportFinset := fun c hc =>
+    Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le hc
   have hCdisj : ∀ c ∈ x.cycleFactorsFinset, ∀ c' ∈ x.cycleFactorsFinset, c ≠ c' →
       Equiv.Perm.Disjoint c c' := fun c hc c' hc' hne =>
     Equiv.Perm.cycleFactorsFinset_pairwise_disjoint x hc hc' hne
-  have hFcard : x.supportᶜ.card = n - x.cycleFactorsFinset.card * p := by
+  have hFcard : x.supportFinsetᶜ.card = n - x.cycleFactorsFinset.card * p := by
     rw [Finset.card_compl, Fintype.card_fin, hCsum]
-  have hFdisj : ∀ σ : Equiv.Perm (Fin n), σ.support ⊆ x.supportᶜ → Equiv.Perm.Disjoint x σ := by
+  have hFdisj : ∀ σ : Equiv.Perm (Fin n), σ.supportFinset ⊆ x.supportFinsetᶜ → Equiv.Perm.Disjoint x σ := by
     intro σ hσ
     rw [Equiv.Perm.disjoint_iff_eq_or_eq]
     intro y
     by_cases hy : σ y = y
     · exact Or.inr hy
     · left
-      have hy'' := hσ (Equiv.Perm.mem_support.mpr hy)
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy''
+      have hy'' := hσ (Equiv.Perm.mem_supportFinset_iff.mpr hy)
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hy''
       exact hy''
-  have hFcomm : ∀ σ : Equiv.Perm (Fin n), σ.support ⊆ x.supportᶜ → Commute x σ :=
+  have hFcomm : ∀ σ : Equiv.Perm (Fin n), σ.supportFinset ⊆ x.supportFinsetᶜ → Commute x σ :=
     fun σ hσ => (hFdisj σ hσ).commute
   have hCFdisj : ∀ c ∈ x.cycleFactorsFinset, ∀ σ : Equiv.Perm (Fin n),
-      σ.support ⊆ x.supportᶜ → Equiv.Perm.Disjoint c σ := by
+      σ.supportFinset ⊆ x.supportFinsetᶜ → Equiv.Perm.Disjoint c σ := by
     intro c hc σ hσ
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_of_subset_left (hCsub c hc)
       (Finset.disjoint_of_subset_right hσ _root_.disjoint_compl_right)
   rcases (show x.cycleFactorsFinset.card = 1 ∨ x.cycleFactorsFinset.card = 2 ∨
@@ -139,26 +136,26 @@ private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 
     obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h1
     have haC : a ∈ x.cycleFactorsFinset := by rw [ha]; exact Finset.mem_singleton_self a
     obtain ⟨σ, hσc, hσcard, hσsub⟩ := altComb_exists_pcycle hp2
-      (S := x.supportᶜ) (by rw [hFcard, h1]; omega)
+      (S := x.supportFinsetᶜ) (by rw [hFcard, h1]; omega)
     obtain ⟨τ, hτc, hτcard, hτsub⟩ := altComb_exists_pcycle hp2
-      (S := x.supportᶜ \ σ.support)
+      (S := x.supportFinsetᶜ \ σ.supportFinset)
       (by rw [Finset.card_sdiff_of_subset hσsub, hFcard, h1, hσcard]; omega)
-    have hτsub' : τ.support ⊆ x.supportᶜ := hτsub.trans Finset.sdiff_subset
+    have hτsub' : τ.supportFinset ⊆ x.supportFinsetᶜ := hτsub.trans Finset.sdiff_subset
     refine altComb_exists_fun_three (P := fun σ : Equiv.Perm (Fin n) =>
-      σ.IsCycle ∧ σ.support.card = p ∧ Commute x σ) (u := a) (v := σ) (w := τ)
+      σ.IsCycle ∧ σ.supportFinset.card = p ∧ Commute x σ) (u := a) (v := σ) (w := τ)
       ⟨hCcyc a haC, hCcard a haC, hCcomm a haC⟩
       ⟨hσc, hσcard, hFcomm σ hσsub⟩ ⟨hτc, hτcard, hFcomm τ hτsub'⟩
       (hCFdisj a haC σ hσsub) (hCFdisj a haC τ hτsub') ?_
-    exact Equiv.Perm.disjoint_iff_disjoint_support.mpr
+    exact Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr
       (Finset.disjoint_of_subset_right hτsub Finset.disjoint_sdiff)
   ·
     obtain ⟨a, b, hab, hC2⟩ := Finset.card_eq_two.mp h2
     have haC : a ∈ x.cycleFactorsFinset := by rw [hC2]; simp
     have hbC : b ∈ x.cycleFactorsFinset := by rw [hC2]; simp
     obtain ⟨σ, hσc, hσcard, hσsub⟩ := altComb_exists_pcycle hp2
-      (S := x.supportᶜ) (by rw [hFcard, h2]; omega)
+      (S := x.supportFinsetᶜ) (by rw [hFcard, h2]; omega)
     exact altComb_exists_fun_three (P := fun σ : Equiv.Perm (Fin n) =>
-      σ.IsCycle ∧ σ.support.card = p ∧ Commute x σ) (u := a) (v := b) (w := σ)
+      σ.IsCycle ∧ σ.supportFinset.card = p ∧ Commute x σ) (u := a) (v := b) (w := σ)
       ⟨hCcyc a haC, hCcard a haC, hCcomm a haC⟩
       ⟨hCcyc b hbC, hCcard b hbC, hCcomm b hbC⟩ ⟨hσc, hσcard, hFcomm σ hσsub⟩
       (hCdisj a haC b hbC hab) (hCFdisj a haC σ hσsub) (hCFdisj b hbC σ hσsub)
@@ -166,7 +163,7 @@ private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 
     have h3' : 2 < x.cycleFactorsFinset.card := by omega
     obtain ⟨a, haC, b, hbC, c, hcC, hab, hac, hbc⟩ := Finset.two_lt_card.mp h3'
     exact altComb_exists_fun_three (P := fun σ : Equiv.Perm (Fin n) =>
-      σ.IsCycle ∧ σ.support.card = p ∧ Commute x σ) (u := a) (v := b) (w := c)
+      σ.IsCycle ∧ σ.supportFinset.card = p ∧ Commute x σ) (u := a) (v := b) (w := c)
       ⟨hCcyc a haC, hCcard a haC, hCcomm a haC⟩
       ⟨hCcyc b hbC, hCcard b hbC, hCcomm b hbC⟩
       ⟨hCcyc c hcC, hCcard c hcC, hCcomm c hcC⟩
@@ -174,7 +171,7 @@ private theorem altComb_exists_three_pcycles {n p : ℕ} (hp : p.Prime) (hn : 3 
 
 private theorem altComb_exists_elemAbelian {n p : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
     {x : Equiv.Perm (Fin n)} (s : Fin 3 → Equiv.Perm (Fin n))
-    (hs : ∀ i, (s i).IsCycle ∧ (s i).support.card = p ∧ Commute x (s i))
+    (hs : ∀ i, (s i).IsCycle ∧ (s i).supportFinset.card = p ∧ Commute x (s i))
     (hdisj : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (s i) (s j)) :
     ∃ E : Subgroup (Equiv.Perm (Fin n)),
       E ≤ Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ alternatingGroup (Fin n) ∧
@@ -190,7 +187,7 @@ private theorem altComb_exists_elemAbelian {n p : ℕ} (hp : p.Prime) (hodd : p 
   let ϕ : ∀ i : Fin 3, Multiplicative (ZMod p) →* Equiv.Perm (Fin n) := fun i =>
     MonoidHom.mk' (fun a => s i ^ a.toAdd.val) (fun a b => by
       simp only [toAdd_mul]
-      exact altComb_pow_val_add (hpow i) _ _)
+      exact RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one (hpow i) _ _)
   have hϕ : ∀ i a, ϕ i a = s i ^ a.toAdd.val := fun i a => rfl
   have hcomm : Pairwise fun i j => ∀ a b, Commute (ϕ i a) (ϕ j b) := by
     intro i j hij a b
@@ -234,8 +231,8 @@ private theorem altComb_exists_elemAbelian {n p : ℕ} (hp : p.Prime) (hodd : p 
     rw [hΦf] at ha
     simp only [hϕ] at ha
     have h0 : a 0 = 1 := by
-      obtain ⟨b, hb⟩ := (hs 0).1.nonempty_support
-      have hb' : s 0 b ≠ b := Equiv.Perm.mem_support.mp hb
+      obtain ⟨b, hb⟩ := (hs 0).1.nonempty_supportFinset
+      have hb' : s 0 b ≠ b := Equiv.Perm.mem_supportFinset_iff.mp hb
       have hB : (s 1 ^ (a 1).toAdd.val) b = b :=
         Equiv.Perm.pow_apply_eq_self_of_apply_eq_self (hsep 0 1 (by decide) b hb') _
       have hC : (s 2 ^ (a 2).toAdd.val) b = b :=
@@ -243,8 +240,8 @@ private theorem altComb_exists_elemAbelian {n p : ℕ} (hp : p.Prime) (hodd : p 
       have hA := altComb_fix_left ha hB hC
       exact altComb_eq_one_of_pow_val (hord 0) (((hs 0).1.pow_eq_one_iff' hb').mpr hA)
     have h1 : a 1 = 1 := by
-      obtain ⟨b, hb⟩ := (hs 1).1.nonempty_support
-      have hb' : s 1 b ≠ b := Equiv.Perm.mem_support.mp hb
+      obtain ⟨b, hb⟩ := (hs 1).1.nonempty_supportFinset
+      have hb' : s 1 b ≠ b := Equiv.Perm.mem_supportFinset_iff.mp hb
       have hA : (s 0 ^ (a 0).toAdd.val) b = b :=
         Equiv.Perm.pow_apply_eq_self_of_apply_eq_self (hsep 1 0 (by decide) b hb') _
       have hC : (s 2 ^ (a 2).toAdd.val) b = b :=
@@ -252,8 +249,8 @@ private theorem altComb_exists_elemAbelian {n p : ℕ} (hp : p.Prime) (hodd : p 
       have hB := altComb_fix_mid ha hA hC
       exact altComb_eq_one_of_pow_val (hord 1) (((hs 1).1.pow_eq_one_iff' hb').mpr hB)
     have h2 : a 2 = 1 := by
-      obtain ⟨b, hb⟩ := (hs 2).1.nonempty_support
-      have hb' : s 2 b ≠ b := Equiv.Perm.mem_support.mp hb
+      obtain ⟨b, hb⟩ := (hs 2).1.nonempty_supportFinset
+      have hb' : s 2 b ≠ b := Equiv.Perm.mem_supportFinset_iff.mp hb
       have hA : (s 0 ^ (a 0).toAdd.val) b = b :=
         Equiv.Perm.pow_apply_eq_self_of_apply_eq_self (hsep 2 0 (by decide) b hb') _
       have hB : (s 1 ^ (a 1).toAdd.val) b = b :=

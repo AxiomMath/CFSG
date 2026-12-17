@@ -1,40 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KOm
 
 open scoped Pointwise
-
-private lemma orderOf_quotient_mk'_eq_of_odd {G : Type*} [Group G]
-    {N : Subgroup G} [N.Normal] (hN : IsPGroup 2 ↥N) {x : G} (hx : Odd (orderOf x)) :
-    orderOf (QuotientGroup.mk' N x) = orderOf x := by
-  classical
-  let K : Subgroup G := Subgroup.zpowers x
-  have hcop : Nat.Coprime 2 (Nat.card ↥K) := by
-    simpa [K, Nat.card_zpowers] using hx.coprime_two_left
-  have hKp : IsPGroup (Nat.card ↥K) ↥K := IsPGroup.card
-  have hdisj : Disjoint N K := IsPGroup.disjoint_of_coprime hN hKp hcop
-  have hbot : N.subgroupOf K = ⊥ := Subgroup.subgroupOf_eq_bot.mpr hdisj
-  let f : G →* G ⧸ N := QuotientGroup.mk' N
-  have hker : (f.domRestrict K).ker = ⊥ := by
-    rw [MonoidHom.ker_domRestrict, QuotientGroup.ker_mk']
-    exact hbot
-  have hinj : Function.Injective (f.domRestrict K) :=
-    (MonoidHom.ker_eq_bot_iff (f.domRestrict K)).mp hker
-  have hcard : Nat.card ↥(Subgroup.map (f.domRestrict K) ⊤) =
-      Nat.card ↥(⊤ : Subgroup ↥K) :=
-    Subgroup.card_map_of_injective hinj
-  have hmap : Subgroup.map (f.domRestrict K) ⊤ = Subgroup.zpowers (f x) := by
-    rw [Subgroup.map_top, MonoidHom.domRestrict_range K f, MonoidHom.map_zpowers]
-  calc
-    orderOf (f x) = Nat.card ↥(Subgroup.zpowers (f x)) := (Nat.card_zpowers (f x)).symm
-    _ = Nat.card ↥(Subgroup.map (f.domRestrict K) ⊤) := by rw [hmap]
-    _ = Nat.card ↥(⊤ : Subgroup ↥K) := hcard
-    _ = Nat.card ↥K := Subgroup.card_top
-    _ = orderOf x := Nat.card_zpowers x
 
 
 theorem zpowers_mul_eq_mul_zpowers {G : Type*} [Group G] [Finite G] {H S T L : Subgroup G}
@@ -140,9 +114,9 @@ theorem zpowers_mul_eq_mul_zpowers {G : Type*} [Group G] [Finite G] {H S T L : S
       rw [show xb = ⟨b, hbP⟩ from rfl, Subgroup.orderOf_mk]
       simpa [hsem.orderOf_eq t] using ha
     have hord_a : orderOf (QuotientGroup.mk' (S.subgroupOf P) xa) = orderOf xa :=
-      orderOf_quotient_mk'_eq_of_odd hS2P hxa_odd
+      Timmesfeld.Bridge.RootClosure.orderOf_mk_eq_of_odd hS2P hxa_odd
     have hord_b : orderOf (QuotientGroup.mk' (S.subgroupOf P) xb) = orderOf xb :=
-      orderOf_quotient_mk'_eq_of_odd hS2P hxb_odd
+      Timmesfeld.Bridge.RootClosure.orderOf_mk_eq_of_odd hS2P hxb_odd
     have hord_eq : orderOf (QuotientGroup.mk' (S.subgroupOf P) xa) =
         orderOf (QuotientGroup.mk' (S.subgroupOf P) xb) := by
       rw [hord_a, hord_b, show orderOf xa = orderOf a from Subgroup.orderOf_mk a haP,

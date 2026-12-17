@@ -10,6 +10,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -74,15 +75,6 @@ theorem tw_inv_smul_mod3 (g : WeylGroup Tag.E6) (m : Fin Tag.E6.rank → ℤ)
   simp only [Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul] at this
   exact ⟨-(g⁻¹ • y) i, by linarith⟩
 
-theorem tw_rootChar_pow_exp {L : Type} [Field L] (ω : Lˣ) (k : Fin Tag.E6.rank → ℕ)
-    (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (fun i => ω ^ k i) v = ω ^ (∑ i, (k i : ℤ) * v i) := by
-  unfold rootChar
-  rw [← liftProd_zpow_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  show (ω ^ k i) ^ v i = _
-  rw [← zpow_natCast, ← zpow_mul]
-
 theorem tw_torus_exp_fix {L : Type} [Field L] {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
     (hq : q % 3 = 2) {ω : Lˣ} (hω : IsPrimitiveRoot (ω : L) 3) (v : WeylGroup Tag.E6)
     (k : Fin Tag.E6.rank → ℕ)
@@ -104,21 +96,21 @@ theorem tw_torus_exp_fix {L : Type} [Field L] {Fr : L →+* L} {q : ℕ} (hFr : 
     rw [h1.symm.trans h]
     group
   rw [canonicalRep_conj_rootDiagUnit] at h3
-  have h2 := (congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h3) t).symm
+  have h2 := (congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' h3) t).symm
   simp only [weylTuple] at h2
   set m : Fin Tag.E6.rank → ℤ := v⁻¹ • (Pi.single t 1 : Fin Tag.E6.rank → ℤ) with hm
   clear_value m
   obtain ⟨S, hS⟩ : ∃ S : ℤ, S = ∑ i, (k i : ℤ) * (twE6W0 • m) i := ⟨_, rfl⟩
   have e1 := rootChar_units_map_pow (τ := Tag.E6) (L := L) hFr
     (fun j => ω ^ k (CFSG.RankThree.E6.e6Rho.symm j)) m
-  have e2 := tw_rootChar_pow_exp ω (fun j => k (CFSG.RankThree.E6.e6Rho.symm j)) ((q : ℤ) • m)
+  have e2 := Assembly.rootChar_zeta ω (fun j => k (CFSG.RankThree.E6.e6Rho.symm j)) ((q : ℤ) • m)
   have h3' : ω ^ (∑ j, (k (CFSG.RankThree.E6.e6Rho.symm j) : ℤ) * (((q : ℤ) • m) j)) =
       ω ^ k t :=
     e2.symm.trans (e1.symm.trans h2)
   have hW : ∀ m' : Fin Tag.E6.rank → ℤ,
       permLattice CFSG.RankThree.E6.e6Rho.symm m' = -(twE6W0 • m') :=
     fun m' => by
-      rw [twE6W0_smul, neg_neg, CFSG.RankThree.E6.e6Rho_symm]
+      rw [twE6W0_smul, neg_neg, RankThree.Classical2.e6Rho_symm]
   have hsum : ∑ j, (k (CFSG.RankThree.E6.e6Rho.symm j) : ℤ) * (((q : ℤ) • m) j) =
       (q : ℤ) * (-S) := by
     have e3 : ∑ j, (k (CFSG.RankThree.E6.e6Rho.symm j) : ℤ) * (((q : ℤ) • m) j) =
@@ -182,7 +174,7 @@ theorem tw_diag_exponent {K : Type} [Field K] {σ : K ≃+* K} {ω : (AlgebraicC
       rw [e1, ht3]
       exact (map_one (rootDiagUnitHom TwistTag.E6.tag (AlgebraicClosure K))).symm
     intro i
-    have := congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1) i
+    have := congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' h1) i
     simpa using this
   have hpow : ∀ b : (AlgebraicClosure K)ˣ, b ^ 3 = 1 → ∃ k : ℕ, b = ω ^ k := by
     intro b hb
@@ -200,7 +192,7 @@ theorem tw_e6RootParams_zpow {L : Type} [Field L] (ζ : Lˣ) (m : Fin Tag.E6.ran
     e6RootParams (fun l => ζ ^ m l) = fun j => ζ ^ (∑ l, Tag.E6.cartan l j * m l) := by
   funext j
   simp only [e6RootParams]
-  rw [← liftProd_zpow_sum]
+  rw [← prodZpowSum]
   refine Finset.prod_congr rfl fun l _ => ?_
   rw [← zpow_mul, mul_comm]
 
@@ -222,7 +214,7 @@ theorem tw_kills_of_pair {K : Type} [Field K] {σ : K ≃+* K}
   have hω3' : ∀ (k : Fin Tag.E6.rank → ℕ), (3 : ℤ) ∣ ∑ i, α i * (k i : ℤ) →
       rootChar (fun i => ω ^ k i) α = 1 := by
     intro k hk
-    rw [tw_rootChar_pow_exp]
+    rw [Assembly.rootChar_zeta]
     have hk' : (3 : ℤ) ∣ ∑ i, (k i : ℤ) * α i := by
       simpa only [mul_comm] using hk
     obtain ⟨c, hc⟩ := hk'
@@ -259,37 +251,6 @@ theorem tw_kills_of_pair {K : Type} [Field K] {σ : K ≃+* K}
   refine ⟨a, ?_, MonoidHom.mem_ker.1 ha⟩
   rw [← hφx]
   exact hax
-
-theorem tw_diagramMap_conj_diag {L : Type} [Field L] (ω : Lˣ) (hω3 : ω ^ 3 = 1)
-    (v : WeylGroup TwistTag.E6.tag) (k : Fin TwistTag.E6.tag.rank → ℕ)
-    (hk : InvFixedZ v (fun j => (k j : ℤ))) :
-    diagramMap TwistTag.E6 L *
-        (canonicalRep (coxeterSystem TwistTag.E6.tag) L v *
-          rootDiagUnit TwistTag.E6.tag (fun i => ω ^ k i) *
-          (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)⁻¹) *
-        (diagramMap TwistTag.E6 L)⁻¹ =
-      canonicalRep (coxeterSystem TwistTag.E6.tag) L v *
-        rootDiagUnit TwistTag.E6.tag (fun i => ω ^ k i) *
-        (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)⁻¹ := by
-  rw [canonicalRep_conj_rootDiagUnit]
-  have h1 := diagramMap_mul_rootDiagUnit (t := TwistTag.E6) (K := L)
-    (weylTuple v fun i => ω ^ k i)
-  rw [h1, mul_inv_cancel_right]
-  congr 1
-  funext i
-  have hinv : ∀ c : Fin TwistTag.E6.tag.rank, TwistTag.E6.perm (TwistTag.E6.perm c) = c := by
-    intro c
-    revert c
-    decide
-  have hs : TwistTag.E6.perm.symm i = TwistTag.E6.perm i := by
-    rw [Equiv.symm_apply_eq, hinv]
-  simp only [weylTuple]
-  rw [hs]
-  have e1 := tw_rootChar_pow_exp (L := L) ω k
-    (v⁻¹ • (Pi.single (TwistTag.E6.perm i) 1 : Fin TwistTag.E6.tag.rank → ℤ))
-  have e2 := tw_rootChar_pow_exp (L := L) ω k
-    (v⁻¹ • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ))
-  exact e1.trans ((zpow_eq_zpow_of_dvd hω3 (hk i)).trans e2.symm)
 
 theorem tw_outer_false {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 2) (σ : K ≃+* K)
@@ -380,7 +341,7 @@ theorem tw_outer_false {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     have h2 : (twE6W0 • m) l = -(m (e6RhoFour l)) := by
       rw [twE6W0_smul]
       simp only [Pi.neg_apply, permLattice, Function.comp_apply]
-      rw [CFSG.RankThree.E6.e6Rho_symm]
+      rw [RankThree.Classical2.e6Rho_symm]
       have : e6RhoFour = CFSG.RankThree.E6.e6Rho := e6RhoFour_eq_twistPerm
       rw [this]
     show Units.map Fr.toMonoidHom (ω ^ m (e6RhoFour l)) = _
@@ -393,7 +354,7 @@ theorem tw_outer_false {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (congrArg (ωv.foldr e6StarS) hinner.symm).trans key
   have key3 : (fun l => ω ^ (((coxeterSystem Tag.E6).wordProd ωv • (twE6W0 • m)) l)) =
       fun l => ω ^ m l := by
-    rw [wordProd_smul_eq_foldr]
+    rw [ExcWideThree.rf_wordProd_smul_eq_foldr]
     exact (foldr_e6StarS_zpow ω ωv (twE6W0 • m)).symm.trans key2
   have hv3 : ∀ l, (3 : ℤ) ∣ (((coxeterSystem Tag.E6).wordProd ωv • (twE6W0 • m)) l) - m l := by
     intro l

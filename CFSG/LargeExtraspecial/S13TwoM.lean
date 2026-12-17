@@ -53,7 +53,7 @@ theorem false_of_pair (hbot : Ebar S g K ⊓ Ebar S g₁ K = ⊥) {s s' : S.O} (
     have := Fbar_inf_eq_bot Y Y₁ hne
     rw [← this]
     exact Submodule.mem_inf.mpr ⟨hvF, hv2⟩
-  have hWs : Vt S g s' ≤ Wt S g s := Vt_le_Wt_symm (Vt_le_Wt_of_mem_Nbar X' hs'N)
+  have hWs : Vt S g s' ≤ Wt S g s := Vt_le_Wt_symm (S10.Vt_le_Wt_of_mem_Nbar X' hs'N)
   have hcomm' := commSpace_t_eq X'.H X'.C X'.ht X'.ht1 X'.hVQ
   have hfix : Vt S g s' ≤ fixSub S (Ebar S g₁ K ⊓ ptStab S (Fbar S g₁ K ⊔ Fbar S g K)) := by
     intro v hv y hy
@@ -87,7 +87,7 @@ theorem Ebar_inf_ne_bot : Ebar S g K ⊓ Ebar S g₁ K ≠ ⊥ := by
   obtain ⟨t, τ, X, Xτ, Xτt, hτN, hτt⟩ := Y.exists_triple hCE
   set T₀ := Ebar S g K ⊓ ptStab S (Fbar S g K ⊔ Fbar S g₁ K) with hT₀
   have hAE := Y.Abar_le_Ebar hCE X
-  have htE : t ∈ Ebar S g K := hAE (Subgroup.mem_inf.mpr ⟨X.ht, self_mem_Nbar X.H X.ht⟩)
+  have htE : t ∈ Ebar S g K := hAE (Subgroup.mem_inf.mpr ⟨X.ht, S5.mem_Nbar_self X.H X.ht⟩)
   have hτE : τ ∈ Ebar S g K := hAE (Subgroup.mem_inf.mpr ⟨Xτ.ht, hτN⟩)
   have hcard := card_Ebar_eq_two_mul Y hg hperp hne
   by_cases htT : t ∈ T₀
@@ -95,7 +95,7 @@ theorem Ebar_inf_ne_bot : Ebar S g K ⊓ Ebar S g₁ K ≠ ⊥ := by
   by_cases hτT : τ ∈ T₀
   · exact false_of_pair hCE Y hg hperp hne hbot Xτ X hτT (mem_Nbar_symm X Xτ hτN) hτt.symm
   have hτtT : τ * t ∈ T₀ := mul_mem_of_card_eq_two_mul inf_le_left hcard hτE htE hτT htT
-  have hτtN : τ * t ∈ Nbar S g t := mul_mem hτN (self_mem_Nbar X.H X.ht)
+  have hτtN : τ * t ∈ Nbar S g t := mul_mem hτN (S5.mem_Nbar_self X.H X.ht)
   refine false_of_pair hCE Y hg hperp hne hbot Xτt X hτtT (mem_Nbar_symm X Xτt hτtN) ?_
   intro e
   apply Xτ.ht1

@@ -23,7 +23,7 @@ theorem BlockData.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
   · obtain ⟨k, hk1, hk⟩ := h.card_center
     exact ⟨k, hk1, by rw [hcard]; exact hk⟩
   · obtain ⟨τ, n, hm, hs⟩ := h.shape
-    exact ⟨τ, n, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv eq hm, hs⟩
+    exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv eq hm, hs⟩
   · rw [hM, hcard]
     exact h.fullCover
 

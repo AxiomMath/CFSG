@@ -10,8 +10,6 @@ namespace CFSG.KC.F42
 
 open CFSG.KC.Enum CFSG.EvenSmallLie.FFourTwo
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 theorem lowSel_eq (b j : ℕ) :
     Bool.rec (motive := fun _ => ℕ) (Nat.log2 b) j (Nat.beq (Nat.shiftLeft 1 j) b) = Nat.log2 b := by
   cases h : Nat.beq (Nat.shiftLeft 1 j) b
@@ -23,7 +21,7 @@ theorem lowSel_eq (b j : ℕ) :
 
 theorem lowK_eq (m : ℕ) : lowK m = Pc.lowIdx m := by
   unfold lowK
-  rw [strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   exact lowSel_eq _ _
 
 theorem dropK_eq (m : ℕ) : dropK m = Pc.dropLow m := rfl
@@ -49,7 +47,7 @@ theorem mwLoop_eq {cm : ℕ → ℕ → ℕ} {f : ℕ} {g : ℕ → ℕ → ℕ}
         (strictN (g E (lowK w)) fun E' => mwLoop g fu E' (dropK w)) E (Nat.beq w 0) = _
       rw [hb, Pc.mw_of_ne _ _ _ h0]
       change strictN (g E (lowK w)) (fun E' => mwLoop g fu E' (dropK w)) = _
-      rw [strictN_eq, hg, lowK_eq, dropK_eq, ih _ _ hd]
+      rw [KS.QMdlK.strictN_q, hg, lowK_eq, dropK_eq, ih _ _ hd]
 
 theorem mwR_eq {cm : ℕ → ℕ → ℕ} {f : ℕ} {g : ℕ → ℕ → ℕ} (hg : ∀ E i, g E i = Pc.mg cm f E i)
     (E w : ℕ) : mwR g E w = Pc.mw cm f E w :=
@@ -78,7 +76,7 @@ theorem tlLoop_eq {cm : ℕ → ℕ → ℕ} {f : ℕ} {g : ℕ → ℕ → ℕ}
       rw [hb, Pc.tl_of_ne _ _ _ _ h0]
       change strictN (mwR g (g r (lowK t)) (cm (lowK t) i))
         (fun r' => tlLoop cm g i fu r' (dropK t)) = _
-      rw [strictN_eq, mwR_eq hg, hg, lowK_eq, dropK_eq, ih _ _ hd]
+      rw [KS.QMdlK.strictN_q, mwR_eq hg, hg, lowK_eq, dropK_eq, ih _ _ hd]
 
 theorem mgR_eq (cm : ℕ → ℕ → ℕ) : ∀ f E i, mgR cm f E i = Pc.mg cm f E i := by
   intro f
@@ -111,7 +109,7 @@ theorem invLoop_eq (cm : ℕ → ℕ → ℕ) (n : ℕ) :
       rw [hb, Pc.inv]
       change strictN (invLoop cm n fu (dropK E)) (fun x => mgR cm n x (lowK E)) = _
       simp only [h0, ↓reduceDIte]
-      rw [strictN_eq, mgR_eq, dropK_eq, lowK_eq, ih _ hd]
+      rw [KS.QMdlK.strictN_q, mgR_eq, dropK_eq, lowK_eq, ih _ hd]
 
 theorem invG_eq (cm : ℕ → ℕ → ℕ) (n E : ℕ) : invG cm n E = Pc.inv cm n E :=
   invLoop_eq cm n E E le_rfl

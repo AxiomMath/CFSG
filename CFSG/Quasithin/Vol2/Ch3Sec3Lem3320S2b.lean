@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S2a
 public import CFSG.Quasithin.Vol2.Ch3Sec3InputsA131
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -44,21 +47,6 @@ theorem exists_pow_of_isCyclic {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z] {z 
   omega
 
 omit [Finite G] in
-theorem le_pRank_of_elemAb {p : ℕ} (hp : 1 < p) {Q : Type*} [Group Q] [Finite Q]
-    {E : Subgroup Q} (hE : CFSG.IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.pRank p Q := by
-  refine le_csSup ⟨Nat.card Q, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨A, -, hA⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card A := hA.symm
-    _ ≤ Nat.card Q := Subgroup.card_le_card_group A
-
-omit [Finite G] in
-theorem mk_eq_one_iff {B N : Subgroup G} [(N.subgroupOf B).Normal] {g : G} (hg : g ∈ B) :
-    QuotientGroup.mk' (N.subgroupOf B) ⟨g, hg⟩ = 1 ↔ g ∈ N := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
 theorem mk_comm_iff {B N : Subgroup G} [(N.subgroupOf B).Normal] {a b : G} (ha : a ∈ B)
     (hb : b ∈ B) :
     QuotientGroup.mk' (N.subgroupOf B) ⟨a, ha⟩ * QuotientGroup.mk' (N.subgroupOf B) ⟨b, hb⟩ =
@@ -87,7 +75,7 @@ theorem mem_Y_TD {b : G} (hb : b ∈ X ⊔ T ⊔ D) :
   have hTD : T ⊔ D ≤ Subgroup.normalizer (conjClosure X D : Set G) := fun g hg =>
     H.hBY ((sup_le (le_sup_right.trans le_sup_left) le_sup_right : T ⊔ D ≤ X ⊔ T ⊔ D) hg)
   rw [H.hBeq, sup_assoc] at hb
-  obtain ⟨y, hy, k, hk, e⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTD).mp hb
+  obtain ⟨y, hy, k, hk, e⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTD).mp hb
   exact ⟨y, hy, k, hk, e.symm⟩
 
 theorem commutator_le_or (hB : IsB₀ X T D B₀) :
@@ -98,7 +86,7 @@ theorem commutator_le_or (hB : IsB₀ X T D B₀) :
   · exact Or.inl h
   right
   have hcomm : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((⁅Y, Y⁆ : Subgroup G) : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun g hg c hc => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg c hc => ?_
     have hle : ⁅Y, Y⁆ ≤ ⁅Y, Y⁆.comap (MulAut.conj g).toMonoidHom := by
       rw [Subgroup.commutator_le]
       intro a ha b hb
@@ -113,7 +101,7 @@ theorem commutator_le_or (hB : IsB₀ X T D B₀) :
     have := hle hc
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   have hN : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((⁅Y, Y⁆ ⊔ B₀ : Subgroup G) : Set G) :=
-    fun g hg => ChiefCount.mem_normalizer_sup (hcomm hg) (hB.nor hg)
+    fun g hg => mem_normalizer_sup' (hcomm hg) (hB.nor hg)
   have hlt : B₀ < ⁅Y, Y⁆ ⊔ B₀ :=
     lt_of_le_of_ne le_sup_right fun heq => h (le_sup_left.trans heq.symm.le)
   have hYY : ⁅Y, Y⁆ ≤ Y := Subgroup.commutator_le.mpr fun a ha b hb => by
@@ -171,7 +159,7 @@ theorem mem_of_centralizes_TD (hB : IsB₀ X T D B₀) {c : G} (hc : c ∈ T ⊔
   have hconjN : ∀ g ∈ X ⊔ T ⊔ D, (∀ k ∈ C, g * k * g⁻¹ ∈ B₀ ⊔ C) →
       ∀ n ∈ B₀ ⊔ C, g * n * g⁻¹ ∈ B₀ ⊔ C := by
     intro g hg hgC n hn
-    obtain ⟨b, hb, k, hk, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCB₀).mp hn
+    obtain ⟨b, hb, k, hk, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCB₀).mp hn
     have e : g * (b * k) * g⁻¹ = (g * b * g⁻¹) * (g * k * g⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hconjB₀ hg hb)) (hgC k hk)
@@ -183,13 +171,13 @@ theorem mem_of_centralizes_TD (hB : IsB₀ X T D B₀) {c : G} (hc : c ∈ T ⊔
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left (hgk k hk))
   have hXn : X ≤ Subgroup.normalizer ((B₀ ⊔ C : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun x hx => hconjN x (Subgroup.mem_sup_left
+    CFSG.le_normalizer_of_conj fun x hx => hconjN x (Subgroup.mem_sup_left
       (Subgroup.mem_sup_left hx)) (hYT x fun k hk => (C.inv_mem hk).2 x (le_conjClosure X D hx))
   have hTn' : T ≤ Subgroup.normalizer ((B₀ ⊔ C : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun t ht => hconjN t (hTB ht)
+    CFSG.le_normalizer_of_conj fun t ht => hconjN t (hTB ht)
       (hYT t fun k hk => hCT _ (C.inv_mem hk) t ht)
   have hDn : D ≤ Subgroup.normalizer ((B₀ ⊔ C : Subgroup G) : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun d hd => hconjN d (Subgroup.mem_sup_right hd)
+    refine CFSG.le_normalizer_of_conj fun d hd => hconjN d (Subgroup.mem_sup_right hd)
       fun k hk => Subgroup.mem_sup_right ⟨?_, fun y hy => ?_⟩
     · exact (T ⊔ D).mul_mem ((T ⊔ D).mul_mem (Subgroup.mem_sup_right hd) hk.1)
         ((T ⊔ D).inv_mem (Subgroup.mem_sup_right hd))
@@ -208,7 +196,7 @@ theorem mem_of_centralizes_TD (hB : IsB₀ X T D B₀) {c : G} (hc : c ∈ T ⊔
     have hYN := (H.X_le_of_normal hNn (hB.max _ hlt hNB hNn)).2
     have hTY : ∀ t ∈ T, ∀ y ∈ Y, ⁅t, y⁆ ∈ B₀ := by
       intro t ht y hy
-      obtain ⟨b, hb, k, hk, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCB₀).mp (hYN hy)
+      obtain ⟨b, hb, k, hk, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCB₀).mp (hYN hy)
       have e : ⁅t, b * k⁆ = (t * b) * ⁅k, t⁻¹⁆ * (t * b)⁻¹ * ⁅t, b⁆ := by
         simp only [commutatorElement_def]
         group
@@ -277,7 +265,7 @@ theorem fStar_eq (hB : IsB₀ X T D B₀) (habel : ⁅conjClosure X D, conjClosu
     have h1 := Subgroup.mem_centralizer_iff.mp hqY _ (Subgroup.mem_map.mpr ⟨⟨y, Y_le_B hy⟩,
       Subgroup.mem_subgroupOf.mpr hy, rfl⟩)
     exact (mk_comm_iff hc (Y_le_B hy)).mp h1.symm
-  obtain ⟨y, hy, b, hb, e⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+  obtain ⟨y, hy, b, hb, e⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (hB.le.trans H.hBY)).mp (H.mem_of_centralizes hB habel hc hcY)
   refine Subgroup.mem_map.mpr ⟨⟨y, Y_le_B hy⟩, Subgroup.mem_subgroupOf.mpr hy, ?_⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]

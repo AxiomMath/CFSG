@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.FixedPointFree
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IK0
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -279,7 +280,7 @@ theorem comm_mem_V (h : ZIKData Q Y V V' B K ρ) :
       exact commutatorElement_eq_one_iff_mul_comm.mpr (hcommT (π aK) (π ⟨b, hbK⟩))
     simpa using Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)
   have hbrc : a * b * c = 1 := by
-    have hh : aK * ρK aK * ρK (ρK aK) = 1 := z4i_mul_rho_rho_sq ρK hρK3 hfpfK aK
+    have hh : aK * ρK aK * ρK (ρK aK) = 1 := fpfThree_norm ρK hρK3 hfpfK aK
     have hh' := congrArg (fun z : K => (z : H)) hh
     simpa [← hbK', ← hcK', b, c] using hh'
   have hc : c = (a * b)⁻¹ := eq_inv_of_mul_eq_one_right hbrc

@@ -17,7 +17,6 @@ open CertificateChecks.KernelSpor
 
 theorem reps : repsB = true := by quickRfl
 theorem fix : fixB = true := by quickRfl
-theorem c0 : Nat.beq (rcnt (HeC.LR 0)) 8330 = true := by quickRfl
 
 end CertificateChecks.KernelSporSch.PHeCn
 

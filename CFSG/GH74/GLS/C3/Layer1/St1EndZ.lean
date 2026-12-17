@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem normal_of_pRank_CxK_le_one {x : G} {K : Subgroup G}
   by_contra hkc
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K.map (MulAut.conj c).toMonoidHom ≠ K := by
     intro h
     apply hkc

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.T2KSW.WCover
 public import CFSG.CGT.PushingUpLit.T2KSW.ClassThree
 public import CFSG.CGT.PushingUpLit.T2KSW.ZStarE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.CGT.PushingUpLit.T2K.Global
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ}
 omit [Finite G] in
 theorem Ec_inf_oTwoIn_le_ZR : Ec L T ⊓ oTwoIn L ≤ ZR L T := by
   rintro e ⟨he, heW⟩
-  refine mem_ZR.2 ⟨⟨he.1, oTwoIn_le L heW⟩, fun r hr => ?_⟩
+  refine mem_ZR.2 ⟨⟨he.1, SixThree.oTwoIn_le L heW⟩, fun r hr => ?_⟩
   exact Subgroup.mem_centralizer_iff.1 he.2 r (Rl_le_L hr)
 
 theorem blockU_le_normalizer_Ec (hLM : L ≤ M) (hMN : M ≤ Subgroup.normalizer (L : Set G))
@@ -36,7 +39,7 @@ theorem ZR_eq_ellTilde_sup (H : CoordData G L M n) (hT : IsSylowOf 2 T M) (hA : 
     rw [← Rl_inf_Dc H.nat H.le H.normal hT]
     exact ⟨hzR, hzD⟩
   obtain ⟨v, hv, e, he, rfl⟩ :=
-    (mem_sup_iff_mul (blockU_le_normalizer_Ec H.le H.normal hT)).1 (hWVE hzW)
+    (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (blockU_le_normalizer_Ec H.le H.normal hT)).1 (hWVE hzW)
   have heW : e ∈ oTwoIn L := by
     have := (oTwoIn L).mul_mem ((oTwoIn L).inv_mem (blockU_le_oTwoIn L hv)) hzW
     simpa using this
@@ -63,7 +66,7 @@ theorem sq_mem_ZR_of_wleVE (H : CoordData G L M n) (hT : IsSylowOf 2 T M) (hA : 
     obtain ⟨s, hs⟩ := hA r hr.2 hr.1
     exact H.sq_mem_oTwoIn_of_utri hr.2 hs
   by_cases hrW : r ∈ oTwoIn L
-  · obtain ⟨v, hv, e, he, rfl⟩ := (mem_sup_iff_mul hVn).1 (hWVE hrW)
+  · obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 (hWVE hrW)
     have hv2 : v ^ 2 = 1 := H.nat.sq_eq_one_of_mem_blockU hv
     have hve : v * e = e * v := Subgroup.mem_centralizer_iff.1 he.2 v (blockU_le L hv)
     have heW : e ∈ oTwoIn L := by
@@ -76,7 +79,7 @@ theorem sq_mem_ZR_of_wleVE (H : CoordData G L M n) (hT : IsSylowOf 2 T M) (hA : 
         _ = e ^ 2 := by rw [hv2, one_mul]
     rw [e2]
     exact Ec_inf_oTwoIn_le_ZR ⟨(Ec L T).pow_mem he 2, (oTwoIn L).pow_mem heW 2⟩
-  · obtain ⟨v, hv, e, he, hve⟩ := (mem_sup_iff_mul hVn).1 (hWVE hr2)
+  · obtain ⟨v, hv, e, he, hve⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 (hWVE hr2)
     have heW : e ∈ oTwoIn L := by
       have := (oTwoIn L).mul_mem ((oTwoIn L).inv_mem (blockU_le_oTwoIn L hv)) hr2
       rw [hve] at this
@@ -124,7 +127,7 @@ theorem card_ZR_sup_Ec_le_of_wleVE (H : CoordData G L M n) (hT : IsSylowOf 2 T M
     · exact sup_le_sup_right le_sup_left _
   have hℓn : ellTilde H.D ≤ Subgroup.normalizer (Ec L T : Set G) :=
     (ellTilde_le_blockU _).trans (blockU_le_normalizer_Ec H.le H.normal hT)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hℓn
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hℓn
   have hℓcard : Nat.card (ellTilde H.D) = 2 ^ n * Nat.card (blockZ L) := by
     have h1 := card_ellTilde_mul H.nat H.D
     rw [H.nat.card_blockU, sq] at h1

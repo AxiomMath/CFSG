@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Ru
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Classes
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingSolvable
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSE
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -180,7 +181,7 @@ theorem false_of_b1Frame
       exact (le_sup_right : T ⊓ centralizer (L : Set G) ≤ gmsV L T) htT₀
     have htA := h313.stronglyClosed f hfA g htV
     rw [hg] at htA
-    refine ht1 (eq_one_of_mem_of_mem_centralizer hZ (hAL htA) (mem_inf.mp htT₀).2 ?_)
+    refine ht1 (eq_one_of_mem_inf_centralizer hZ (hAL htA) (mem_inf.mp htT₀).2 ?_)
     rw [← pow_two]
     exact hT₀el.2 t htT₀
   exact RuB1.false_of_normalizer_eq_sup_ru hfr.ru hWodd hfr.normalizer_eq hfr.inf_eq

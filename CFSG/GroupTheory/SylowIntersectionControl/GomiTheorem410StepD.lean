@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410StepA
 import CFSG.GroupTheory.SylowIntersectionControl.GomiOverCore
 import CFSG.Quasithin.Background.A4V
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +63,7 @@ private theorem le_of_inf_conjClosure_le_s4d {Q C N S : Subgroup Ω}
     obtain ⟨k, hk⟩ := CFSG.Quasithin.B6.isTwoQuotient_of_sup_eq (C := N) (D := G)
       (T := S) hS2 hNn (by rw [sup_comm]; exact hsup.symm) d (hCG hd)
     exact ⟨k, C.pow_mem hd _, hk⟩
-  obtain ⟨k, hk⟩ := CFSG.Quasithin.B6.exists_relIndex_eq_two_pow hCin hpow
+  obtain ⟨k, hk⟩ := exists_relIndex_eq_two_pow' hCin hpow
   have hcop : Nat.Coprime ((C ⊓ N).relIndex C) (Q.relIndex C) := by
     rw [hk]
     exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd).pow_left k
@@ -85,7 +86,7 @@ theorem Gomi410Cex.centralizer_eq (h : Gomi410Cex f hyp G)
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact ((Subgroup.mem_centralizer_iff.mp
-      (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (pCoreOf 2 G) hv).2) q hq).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 G) hv).2) q hq).symm
   have hQn : G ≤ Subgroup.normalizer (pCoreOf 2 G : Set Ω) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G
   have hVn : G ≤ Subgroup.normalizer (gomiV G : Set Ω) :=

@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3L54Prelim
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,20 +33,10 @@ section Theta
 variable {G : Type} [Group G] [Finite G] {B A : Subgroup G}
 
 omit [Finite G] in
-theorem comm_of_isElemAbelian (hB : IsElemAbelian 2 B) : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x :=
-  fun x hx y hy => congrArg Subtype.val (hB.1.is_comm.comm (⟨x, hx⟩ : B) ⟨y, hy⟩)
-
-omit [Finite G] in
-theorem le_normalizer_involutionOddCore (hB : IsElemAbelian 2 B) {d : G} (hd : d ∈ B) :
-    B ≤ Subgroup.normalizer (involutionOddCore d : Set G) := fun x hx =>
-  normalizer_oddCoreIn (Subgroup.centralizer ({d} : Set G))
-    (Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_isElemAbelian hB x hx d hd))
-
-omit [Finite G] in
 theorem le_normalizer_commutator (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (hd : d ∈ B) :
     B ≤ Subgroup.normalizer ((⁅involutionOddCore d, A⁆ : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_commutator (le_normalizer_involutionOddCore hB hd hx)
-    (le_normalizer_of_le (comm_of_isElemAbelian hB) hAB hx)
+  cf_mem_normalizer_commutator (Q3.le_normalizer_involutionOddCore hB hd hx)
+    (y5x_le_normalizer_of_comm (Quasithin.SimsF5.atElem_comm hB) hAB hx)
 
 omit [Finite G] in
 theorem mem_normalizer_centralOddCore {g : G} (hg : g ∈ Subgroup.centralizer (A : Set G)) :
@@ -52,19 +47,19 @@ omit [Finite G] in
 theorem le_normalizer_central (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (hd : d ∈ B) :
     B ≤ Subgroup.normalizer ((centralOddCore A ⊓ Subgroup.centralizer ({d} : Set G) :
       Subgroup G) : Set G) := fun x hx =>
-  mem_normalizer_inf
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     (mem_normalizer_centralOddCore (Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      (comm_of_isElemAbelian hB x hx a (hAB ha)).symm))
+      (Quasithin.SimsF5.atElem_comm hB x hx a (hAB ha)).symm))
     (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr
-      (comm_of_isElemAbelian hB x hx d hd)))
+      (Quasithin.SimsF5.atElem_comm hB x hx d hd)))
 
 omit [Finite G] in
 theorem le_normalizer_commutator_of_central {d : G} :
     (centralOddCore A ⊓ Subgroup.centralizer ({d} : Set G)) ≤
       Subgroup.normalizer ((⁅involutionOddCore d, A⁆ : Subgroup G) : Set G) := fun _ ht =>
-  mem_normalizer_commutator
+  cf_mem_normalizer_commutator
     (normalizer_oddCoreIn (Subgroup.centralizer ({d} : Set G)) ht.2)
-    (mem_normalizer_of_forall_commute fun a ha =>
+    (normalizer_of_commute fun a ha =>
       (Subgroup.mem_centralizer_iff.mp (centralOddCore_le_centralizer A ht.1) a ha).symm)
 
 omit [Finite G] in
@@ -76,7 +71,7 @@ theorem le_normalizer_commutator_of_le (hB : IsElemAbelian 2 B) (hAB : A ≤ B) 
 omit [Finite G] in
 theorem commutator_le_involutionOddCore (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G}
     (hd : d ∈ B) : ⁅involutionOddCore d, A⁆ ≤ involutionOddCore d :=
-  commutator_le_self fun _ hx => le_normalizer_involutionOddCore hB hd (hAB hx)
+  burnsideC121_commutator_le fun _ hx => Q3.le_normalizer_involutionOddCore hB hd (hAB hx)
 
 omit [Finite G] in
 theorem thetaA_le_centralizer (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (hd : d ∈ B) :
@@ -97,13 +92,13 @@ theorem odd_card_thetaA (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (hd : d
 omit [Finite G] in
 theorem le_normalizer_thetaA (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (hd : d ∈ B) :
     B ≤ Subgroup.normalizer ((thetaA A d : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_sup (le_normalizer_commutator hB hAB hd hx) (le_normalizer_central hB hAB hd hx)
+  b5_mem_normalizer_sup (le_normalizer_commutator hB hAB hd hx) (le_normalizer_central hB hAB hd hx)
 
 omit [Finite G] in
 theorem mem_thetaA_decomp {d w : G} (hw : w ∈ thetaA A d) :
     ∃ x ∈ (⁅involutionOddCore d, A⁆ : Subgroup G),
       ∃ t ∈ (centralOddCore A ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G), x * t = w :=
-  (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _ le_normalizer_commutator_of_central
+  (mem_sup_of_normalizing _ _ le_normalizer_commutator_of_central
     w).mp hw
 
 omit [Finite G] in
@@ -120,7 +115,7 @@ theorem commutator_thetaA_le (hB : IsElemAbelian 2 B) (hAB : A ≤ B) {d : G} (h
           simp only [commutatorElement_def]; group
       _ = ⁅x, a⁆ := by rw [hta']; simp only [commutatorElement_def]
   rw [e]
-  exact commutator_le_self (le_normalizer_commutator_of_le hB hAB hd)
+  exact burnsideC121_commutator_le (le_normalizer_commutator_of_le hB hAB hd)
     (Subgroup.commutator_mem_commutator hx ha)
 
 theorem thetaA_inf_centralizer_le (hB : IsElemAbelian 2 B) (h8 : 8 ≤ Nat.card B)
@@ -143,20 +138,20 @@ theorem thetaA_balance (hB : IsElemAbelian 2 B) (h8 : 8 ≤ Nat.card B) (hW : We
     thetaA A d ⊓ Subgroup.centralizer ({c} : Set G) ≤ thetaA A c := by
   have hAel : IsElemAbelian 2 A :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hAB
-  have hAp : IsPGroup 2 A := isPGroup_two hAel
+  have hAp : IsPGroup 2 A := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hAel
   have hAθ : A ≤ Subgroup.normalizer ((thetaA A d : Subgroup G) : Set G) := fun x hx =>
     le_normalizer_thetaA hB hAB hd (hAB hx)
   have hAC : A ≤ Subgroup.normalizer ((Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
     fun x hx => Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr
-      (comm_of_isElemAbelian hB x (hAB hx) c hc))
+      (Quasithin.SimsF5.atElem_comm hB x (hAB hx) c hc))
   have hAY : A ≤ Subgroup.normalizer
       ((thetaA A d ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hAθ hx) (hAC hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAθ hx) (hAC hx)
   have hYodd : Odd (Nat.card (thetaA A d ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G)) :=
     (odd_card_thetaA hB hAB hd).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   refine (commutator_sup_centralizer hAp hAY hYodd).symm.le.trans (sup_le ?_ ?_)
   ·
-    have h1 := commutator_le_self (P := A) (Y := thetaA A d ⊓ Subgroup.centralizer ({c} : Set G))
+    have h1 := burnsideC121_commutator_le (J := A) (V := thetaA A d ⊓ Subgroup.centralizer ({c} : Set G))
       hAY
     have h2 : ⁅thetaA A d ⊓ Subgroup.centralizer ({c} : Set G), A⁆ ≤ ⁅involutionOddCore d, A⁆ :=
       (Subgroup.commutator_mono inf_le_left le_rfl).trans (commutator_thetaA_le hB hAB hd)

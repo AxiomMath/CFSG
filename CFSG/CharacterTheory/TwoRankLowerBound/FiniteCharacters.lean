@@ -178,3 +178,52 @@ theorem principalFiniteComplexRepresentation_isIrreducible
   · exact Or.inr (Subrepresentation.ext htop)
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+
+public theorem characterPairing_sum_left {H : Type*} [Group H] [Fintype H] {ι : Type*}
+    (s : Finset ι) (c : ι → ℂ) (F : ι → H → ℂ) (h : H → ℂ) :
+    characterPairing (fun x => ∑ i ∈ s, c i * F i x) h =
+      ∑ i ∈ s, c i * characterPairing (F i) h := by
+  unfold characterPairing
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
+  ring
+
+end CFSG.Semidihedral.Principal
+
+namespace CFSG.Semidihedral.Principal.RotationCongruence
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+
+public theorem character_eq_of_isConj {G : Type*} [Group G] (θ : FiniteComplexRepresentation G)
+    {x y : G} (h : IsConj x y) : θ.character x = θ.character y := by
+  obtain ⟨c, hc⟩ := isConj_iff.mp h
+  rw [← hc]
+  exact (Representation.char_conj _ x c).symm
+
+end CFSG.Semidihedral.Principal.RotationCongruence
+
+namespace CFSG.LyonsUnitaryFour
+open CFSG.TwoRankLowerBound.Helpers
+open scoped BigOperators Classical
+variable {S : Type*} [Group S]
+
+public theorem _root_.CFSG.Semidihedral.Principal.CyclicInversion.representation_eq_character_smul_of_finrank_one (data : FiniteComplexRepresentation S)
+    (hdim : Module.finrank ℂ data.vector = 1) (g : S) :
+    data.representation g = data.character g • (1 : Module.End ℂ data.vector) := by
+  obtain ⟨c, hc, -⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim
+    (data.representation g)
+  have htr : data.character g = c := by
+    change LinearMap.trace ℂ _ (data.representation g) = c
+    rw [hc, map_smul, LinearMap.trace_id, hdim]
+    simp
+  rw [hc, htr]
+  rfl
+
+end CFSG.LyonsUnitaryFour

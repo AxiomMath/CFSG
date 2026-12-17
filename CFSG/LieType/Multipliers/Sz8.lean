@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import CFSG.LieType.Multipliers.Sz8Inputs
 public import Certificates.Certificate10007
 public meta import CFSG.LieType.Multipliers.Sz8Bridge
+import Certificates.Kernel.Misc.Coset.C10007M
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.GroupTheory.PresentedGroup
 
 public section
 
@@ -64,16 +67,12 @@ theorem isKleinFour_of_card_le_four {K : Type*} [Group K] [Finite K] (hK : Nat.c
   · exact absurd (Monoid.exp_eq_one_iff.mp h |>.elim x 1) h1
   · exact h
 
-theorem matCheck_wWord :
-    matCheck [wWord 0 ++ [(0, false)], wWord 1 ++ [(1, false)]] = true :=
-  Certificates.certificate10007.1
-
 local macro "mem_tac" : tactic =>
   `(tactic| simp only [kerWords, relStrings, List.mem_cons, eq_self_iff_true, true_or, or_true])
 
 theorem lift_genSz_wWord (i : Fin 2) :
     FreeGroup.lift genSz (FreeGroup.mk (wWord i)) = genSz i := by
-  have h := matCheck_wWord
+  have h := CertificateChecks.KernelMiscCoset.C10007.matCheck_wWord
   rw [matCheck, List.all_eq_true] at h
   have h' := lift_genSz_eq_one (wordMat_eq_one (of_decide_eq_true (h (wWord i ++ [(i, false)]) (by
     fin_cases i
@@ -84,16 +83,8 @@ theorem lift_genSz_wWord (i : Fin 2) :
   change (FreeGroup.lift genSz (FreeGroup.of i)⁻¹)⁻¹ = _
   rw [map_inv, inv_inv, FreeGroup.lift_apply_of]
 
-private theorem finite_congr {ι : Type*} {S T : Set (FreeGroup ι)} (h : S = T)
-    [Finite (PresentedGroup S)] : Finite (PresentedGroup T) := by
-  subst h; infer_instance
-
 private theorem card_congr {ι : Type*} {S T : Set (FreeGroup ι)} (h : S = T) :
     Nat.card (PresentedGroup S) = Nat.card (PresentedGroup T) := by
-  subst h; rfl
-
-private theorem orderOf_mk_congr {ι : Type*} {S T : Set (FreeGroup ι)} (h : S = T)
-    (x : FreeGroup ι) : orderOf (PresentedGroup.mk S x) = orderOf (PresentedGroup.mk T x) := by
   subst h; rfl
 
 private theorem ne_one_of_two_dvd {G : Type*} [Group G] {g : G} (h : 2 ∣ orderOf g) : g ≠ 1 := by

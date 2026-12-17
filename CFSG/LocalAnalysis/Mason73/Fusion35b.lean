@@ -335,7 +335,7 @@ theorem conj_x1T_zT [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
       ⁅centralizer {tT (n := n) (by omega)}, centralizer {tT (n := n) (by omega)}⁆)
     (hx1tx : x1T (by omega) ∈ ⁅centralizer {txT n}, centralizer {txT n}⁆) :
     ∃ g : G, g * ι (x1T (by omega)) * g⁻¹ = ι (zT (by omega)) :=
-  conj_x1T_of_not_isolated hn hι (by rw [hS]; exact GHarris.isSylowOf_top S) hc0 hM3 hx1t hx1tx
+  conj_x1T_of_not_isolated hn hι (by rw [hS]; exact CGT.Higman76.isSylowOf_coe_sylow S) hc0 hM3 hx1t hx1tx
     (exists_conj_zT_ne hn hι S hS)
 
 end CFSG.LocalAnalysis.Mason73

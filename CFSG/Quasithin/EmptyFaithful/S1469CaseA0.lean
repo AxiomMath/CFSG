@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C1GNBlocks
 public import CFSG.Quasithin.EmptyFaithful.S146Three
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem Setting146.mcOf_eq_centralizer (S : Setting146 G T M) {z : G}
 theorem exists_sq_mem_normalizer_of_lt {A S₀ : Subgroup G} (hS : IsPGroup 2 S₀) (hA : A < S₀) :
     ∃ r ∈ S₀, r ∉ A ∧ r ∈ Subgroup.normalizer (A : Set G) ∧ r ^ 2 ∈ A := by
   classical
-  obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hS hA
+  obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt hS hA
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hS) ⟨x, hxS⟩
   have hk' : orderOf x = 2 ^ k := (Subgroup.orderOf_coe (⟨x, hxS⟩ : S₀)).trans hk
   have hex : ∃ j, x ^ (2 ^ j) ∈ A := ⟨k, by rw [← hk', pow_orderOf_eq_one]; exact A.one_mem⟩
@@ -96,7 +97,7 @@ theorem pCoreOf_le_of_eq_pCoreOf_normalizer {H R : Subgroup G} (hRH : R ≤ H)
     exact hle
   by_contra hQR
   have hlt : R < R ⊔ Q := lt_of_le_of_ne le_sup_left fun h => hQR (sup_eq_left.mp h.symm)
-  obtain ⟨x, hxP, hxR, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hP2 hlt
+  obtain ⟨x, hxP, hxR, hxN⟩ := exists_mem_normalizer_of_lt hP2 hlt
   have hx' : x ∈ ((R ⊔ Q : Subgroup G) : Set G) := hxP
   rw [Subgroup.coe_mul_of_left_le_normalizer_right R Q hRQ] at hx'
   obtain ⟨r, hr, q, hq, rfl⟩ := hx'

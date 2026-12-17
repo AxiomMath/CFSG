@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsF
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsSylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -152,7 +153,7 @@ theorem gmc_exists_conj_tw {x : G} (hxv : x * (t * w)⁻¹ ∈ U₁) (hx2 : x ^ 
     rw [e, hinv, inv_inv, ← sq]
     exact hL.muOne_sq_mem_szA₁ hS hc hW.mu hK hμ hcU
   have hW'V : Nat.card (W' ⊔ V : Subgroup G) ≤ (2 ^ f) ^ 3 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := W') (fun y hy => hL.muOne_T₁_le_normalizer hS (hW'T₁ hy))
     have hinf : 2 ^ f ≤ Nat.card (V ⊓ W' : Subgroup G) := by
       rw [← hA₁card]
@@ -320,7 +321,7 @@ theorem gmc_conj_not_mem_U₁ (g : G) : g * t * g⁻¹ ∉ U₁ := by
       _ = g⁻¹ * ((g * t * g⁻¹) * u) * g := by rw [hux]
       _ = t * (g⁻¹ * u * g) := by group
   have hBp : IsPGroup 2 B := (hU₁2.to_le inf_le_left).map _
-  obtain ⟨a, haC, ha⟩ := exists_conj_mem_of_isSylowOf h.isSylowOf_centralizer hBt hBp
+  obtain ⟨a, haC, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup h.isSylowOf_centralizer hBt hBp
   have hat : a * t = t * a := mem_centralizer_singleton_iff.mp haC
   have hca : g * a * t * (g * a)⁻¹ = g * t * g⁻¹ := by
     rw [show g * a * t * (g * a)⁻¹ = g * (a * t) * a⁻¹ * g⁻¹ by group, hat]
@@ -341,7 +342,7 @@ theorem gmc_exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T 
   have h := hS.start
   obtain ⟨K, _, _, _, v, μ, hK, hc, hμ⟩ := hS.exists_coords
   have hcT : ∀ τ ∈ T, z * τ * z⁻¹ ∈ swapS₂ P U T := fun τ hτ =>
-    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (mem_sup_right hτ))
+    (mem_normalizer_iff.mp hzN τ).mp (hW.le_S₂ (Subgroup.mem_sup_right hτ))
   have hSUP' : U ⊔ T ≤ P' := hW.le_S₂.trans hSP'
   have hmapT : ∀ τ ∈ T, z * τ * z⁻¹ ∈ T.map (MulAut.conj z).toMonoidHom := fun τ hτ =>
     ⟨τ, hτ, by simp⟩
@@ -374,13 +375,13 @@ theorem gmc_exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T 
       have htw : t * w⁻¹ ∉ U₁ := fun h' => hW.w_not_mem (by
         have h3 := hL.muOne_mem_T₁_of_mem_T hS h' (mul_mem hW.t_mem (inv_mem hW.w_mem))
         rw [show w = (t * w⁻¹)⁻¹ * t by group]
-        exact mul_mem (inv_mem (mem_sup_left h3)) (mem_sup_right (mem_zpowers t)))
+        exact mul_mem (inv_mem (Subgroup.mem_sup_left h3)) (Subgroup.mem_sup_right (mem_zpowers t)))
       apply htw
       rw [show t * w⁻¹ = (z * t * z⁻¹ * t⁻¹)⁻¹ * (z * t * z⁻¹ * w⁻¹) by group]
       exact mul_mem (inv_mem h2) h1
     obtain ⟨c₁, hc₁T, hc₁⟩ := hL.muOneCent_exists_conj_eq hS hc hW.mu hK hμ hW.w_mem hW.w_sq
       hW.w_not_mem hW.w_cent hzTS h1
-    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
+    have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ (Subgroup.mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T)))
     have hy : s⁻¹ * c₁ * z ∈ T := by
       refine U3C1OuterLevelData.norm_mem_T_of_commute hS hP'2
         ((le_sup_right : T ≤ U ⊔ T).trans hSUP')
@@ -394,14 +395,14 @@ theorem gmc_exists_sylow : ∃ S : Sylow 2 G, (S : Subgroup G) = swapS₂ P U T 
         _ = t * (s⁻¹ * c₁ * z) := by rw [e]
     apply hzS
     rw [show z = c₁⁻¹ * s * (s⁻¹ * c₁ * z) by group]
-    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (mem_sup_right hy))
+    exact mul_mem (mul_mem (inv_mem hc₁S) hW.s_mem_S₂) (hW.le_S₂ (Subgroup.mem_sup_right hy))
   ·
     have hxv : z * t * z⁻¹ * (t * w)⁻¹ ∈ U₁ := by
       rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
       · exfalso
         rw [← two_mul, pow_mul, hx2, one_pow, one_mul] at h1
         have h1' : t * w ∈ U₁ := by simpa using inv_mem h1
-        exact hW.tw_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
+        exact hW.tw_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
       · rwa [pow_succ, pow_mul, hx2, one_pow, one_mul] at h1
     exact hW.gmc_conj_mul_tw_not_mem z hxv
 

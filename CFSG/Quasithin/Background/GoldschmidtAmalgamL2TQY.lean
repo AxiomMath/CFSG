@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TQA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -35,8 +37,8 @@ theorem conjSub_K_le_yGrp {y : D} (hy : y ∈ A) : conjSub y (kerK B V) ≤ yGrp
 theorem card_kerK_sup_conj {y : D} (hyA : y ∈ A) (hyT : y ∉ A ⊓ B) :
     Nat.card ↥(kerK B V ⊔ conjSub y (kerK B V)) = 16 := by
   have hint : kerK B V ⊓ conjSub y (kerK B V) = ⊥ := g.hyp.K_inf_conj_eq_bot hyA hyT
-  have h1 := card_sup_mul_card_inf_of_commute' (g.hyp.kerK_comm_conjSub hyA hyT)
-  rw [hint, Subgroup.card_bot, card_conjSub, g.hyp.card_kerK] at h1
+  have h1 := card_sup_mul_card_inf_of_comm (g.hyp.kerK_comm_conjSub hyA hyT)
+  rw [hint, Subgroup.card_bot, Loc442Q.card_conjSub_eq, g.hyp.card_kerK] at h1
   omega
 
 theorem yGrp_eq_sup (hT : Nat.card ↥(A ⊓ B) = 64) {y : D} (hyA : y ∈ A) (hyT : y ∉ A ⊓ B) :
@@ -89,7 +91,7 @@ theorem card_yGrp_inf_U (hT : Nat.card ↥(A ⊓ B) = 64) :
   have hYQ : yGrp A B V ≤ pCoreOf 2 A := yGrp_le_QA g
   have hRnorm : (pCoreOf 2 A ⊓ pCoreOf 2 B) ≤ Subgroup.normalizer (yGrp A B V : Set D) :=
     inf_le_left.trans ((g.hyp.QA_le_T.trans inf_le_left).trans A_le_normalizer_yGrp)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hRnorm
+  have h1 := card_sup_mul_card_inf_of_normalizes hRnorm
   have hRY : Nat.card ↥((pCoreOf 2 A ⊓ pCoreOf 2 B) ⊔ yGrp A B V) ≤ 32 :=
     hQ ▸ Subgroup.card_le_of_le (sup_le inf_le_left hYQ)
   rw [hR, hY] at h1

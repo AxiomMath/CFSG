@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Gen
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -48,30 +51,11 @@ theorem commutator_zpowers_le {H : Subgroup G} {z : G} (hz : z ∈ H) : ⁅H, zp
 
 theorem le_normalizer_commutator [Finite G] {H K : Subgroup G} :
     H ≤ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := fun _ hc =>
-  mem_normalizer_of_forall_conj (commutator_conj_mem hc)
-
-theorem zpow_one_or_self_of_mul_self {z : G} (hz2 : z * z = 1) (n : ℤ) : z ^ n = 1 ∨ z ^ n = z := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  induction n using Int.induction_on with
-  | zero => exact Or.inl (zpow_zero z)
-  | succ n ih =>
-    rw [zpow_add_one]
-    rcases ih with h | h
-    · rw [h, one_mul]
-      exact Or.inr rfl
-    · rw [h, hz2]
-      exact Or.inl rfl
-  | pred n ih =>
-    rw [zpow_sub_one, hzi]
-    rcases ih with h | h
-    · rw [h, one_mul]
-      exact Or.inr rfl
-    · rw [h, hz2]
-      exact Or.inl rfl
+  od_mem_normalizer_of_conj_subset (commutator_conj_mem hc)
 
 theorem commutator_zpowers_self_mem {H : Subgroup G} {z : G} (hz2 : z * z = 1)
     (hzN : z ∈ normalizer (H : Set G)) {x : G} (hx : x ∈ H) (n : ℤ) : ⁅x, z ^ n⁆ ∈ H := by
-  rcases zpow_one_or_self_of_mul_self hz2 n with h | h
+  rcases zpow_eq_one_or_eq hz2 n with h | h
   · rw [h]
     simp
   · rw [h]
@@ -84,21 +68,6 @@ end Comm
 section Layer
 
 variable {G : Type} [Group G]
-
-theorem le_Em_of_isCompIn {H J : Subgroup G} (hJ : IsCompIn H J) : J ≤ Em H := by
-  rw [Em_def]
-  obtain ⟨hJH, hJc⟩ := hJ
-  have hsub : (J.subgroupOf H).map H.subtype = J := Subgroup.map_subgroupOf_eq_of_le hJH
-  rw [← hsub]
-  exact Subgroup.map_mono (le_sSup hJc)
-
-theorem Em_le_of_forall_comp {H T : Subgroup G} (h : ∀ J, IsCompIn H J → J ≤ T) : Em H ≤ T := by
-  rw [Em_def, Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun K hK => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  have hsub : (K.map H.subtype).subgroupOf H = K :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective K
-  exact h (K.map H.subtype) ⟨Subgroup.map_subtype_le K, by rw [hsub]; exact hK⟩
 
 end Layer
 

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNILinFactor
 import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2LinBlock
 import CFSG.Quasithin.Background.F918Z2Core
 import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -68,32 +69,6 @@ private theorem l02qfnb_statedSLCenterQuotEquivProjective_mk {m : ℕ} {E : Type
   rw [l02qfnb_statedSLCenterQuotEquivProjective]
   simp only [MulEquiv.trans_apply, QuotientGroup.quotientMulEquivOfEq_mk]
   rfl
-
-private theorem l02qfnb_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
-private theorem l02qfnb_ker_projMk_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (l02qfnb_projMk_eq_iff H x 1).mp hx'
-  have hxG : (x : GL ι K) = Matrix.GeneralLinearGroup.scalar ι c⁻¹ := by
-    have : (x : GL ι K)⁻¹ = Matrix.GeneralLinearGroup.scalar ι c := by simpa using hc.symm
-    rw [map_inv, ← this, inv_inv]
-  have hxZ : (x : GL ι K) ∈ Subgroup.center (GL ι K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c⁻¹, hxG.symm⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact Subgroup.mem_center_iff.1 hxZ (y : GL ι K)
 
 private theorem l02qfnb_data {N : ℕ} {K : Type} [Field K] [Finite K] (M : GL (Fin N) K)
     (hord : (orderOf M : K) ≠ 0) (C : Subgroup (GL (Fin N) K))
@@ -176,7 +151,7 @@ private theorem l02qfnb_data {N : ℕ} {K : Type} [Field K] [Finite K] (M : GL (
     simpa [MonoidHom.mulSingle_apply] using this
   have hC'T : C.comap θ ≤ (StatedSL (d i) (D i)).map
       (MonoidHom.mulSingle (fun k => GL (Fin (d k)) (D k)) i) := by
-    have h1 := commutator_eq_self_of_isComponentOf_top hC'top
+    have h1 := AGLEmbedding.commutator_eq_self_of_component hC'top
     have h2 := Subgroup.commutator_mono hi hi
     rw [h1] at h2
     exact h2.trans (commutator_factorSub_le (H := fun k => GL (Fin (d k)) (D k))
@@ -205,9 +180,9 @@ private theorem l02qfnb_data {N : ℕ} {K : Type} [Field K] [Finite K] (M : GL (
       rw [hCeq2] at ha
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      have hy1 := eq_one_of_mem_statedSL_of_le_one (by omega) hy
+      have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL (by omega) hy
       rw [hy1, map_one, map_one]
-    exact not_isQuasisimple_of_comm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by simp [hall a a.2, hall b b.2])) hC.2.2
   refine ⟨r, D, d, hFld, hFin, hAlg, Φ, θ, ?_, hΦinj, hΦrange, hθinj, hθrange.trans hcent,
     hθapply, ⟨i, hd2, hCeq2⟩⟩
@@ -218,13 +193,6 @@ private theorem l02qfnb_map_smul_matrix {N : ℕ} {K : Type} [Field K] (σ : K �
     (c • A).map σ = (σ c) • A.map σ := by
   ext i j
   simp [Matrix.map_apply, Matrix.smul_apply, map_mul]
-
-private theorem l02qfnb_gl_map_val {n : ℕ} {K : Type} [Field K] (σ : K ≃+* K) (g : GL (Fin n) K) :
-    ((Matrix.GeneralLinearGroup.map (σ : K →+* K) g : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) = (g : Matrix (Fin n) (Fin n) K).map σ := by
-  ext i j
-  rw [Matrix.GeneralLinearGroup.map_apply]
-  rfl
 
 private theorem l02qfnb_sl_map_val {n : ℕ} {K : Type} [Field K] (τ : K ≃+* K)
     (g : Matrix.SpecialLinearGroup (Fin n) K) :
@@ -501,7 +469,7 @@ theorem fniLin_block {N : ℕ} (hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
         = (Φ (Pi.mulSingle i (l02qfnb_mat x))).map σ := hs_apply _
       _ = ((θ (mulI x) : GL (Fin N) K) : Matrix (Fin N) (Fin N) K).map σ := by rw [hθmulI x]
       _ = ((Matrix.GeneralLinearGroup.map (σ : K →+* K) (θ (mulI x)) : GL (Fin N) K) :
-            Matrix (Fin N) (Fin N) K) := (l02qfnb_gl_map_val σ (θ (mulI x))).symm
+            Matrix (Fin N) (Fin N) K) := (coe_GLmap σ (θ (mulI x))).symm
       _ = (θ w : Matrix (Fin N) (Fin N) K) := by rw [hwσ]
       _ = (θ (mulI y) : Matrix (Fin N) (Fin N) K) := by rw [← hyw]
       _ = Φ (Pi.mulSingle i (l02qfnb_mat ⟨y, hy⟩)) := hθmulI ⟨y, hy⟩
@@ -752,7 +720,7 @@ theorem fniLin_block {N : ℕ} (hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
     have hc' : πCSL c ∈ (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K)).ker := by
       rw [MonoidHom.mem_ker]
       simpa [πC] using congrArg Subtype.val hc
-    have hcen := l02qfnb_ker_projMk_le_center (LargeEvenSLGroup (Fin N) K) hc'
+    have hcen := LayerCC.ker_largeEvenProjMk_le_center (LargeEvenSLGroup (Fin N) K) hc'
     rw [Subgroup.mem_center_iff] at hcen ⊢
     intro d
     apply Subtype.ext
@@ -814,7 +782,7 @@ theorem fniLin_block {N : ℕ} (hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
     have h := congrArg Subtype.val ha
     change LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) cSL = _ at h
     exact h
-  obtain ⟨z, hz⟩ := (l02qfnb_projMk_eq_iff (LargeEvenSLGroup (Fin N) K) cSL x).mp hcSL_proj
+  obtain ⟨z, hz⟩ := (cuq2b_projMk_eq_iff (LargeEvenSLGroup (Fin N) K) cSL x).mp hcSL_proj
   let σu : Kˣ →* Kˣ := Units.map (σ : K →+* K)
   have hx_eq : (x : GL (Fin N) K) = (cSL : GL (Fin N) K) *
       Matrix.GeneralLinearGroup.scalar (Fin N) z := by
@@ -854,7 +822,7 @@ theorem fniLin_block {N : ℕ} (hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
     exact hx'_mat
   have hproj : LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) x' =
       LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) cSL'' := by
-    rw [l02qfnb_projMk_eq_iff]
+    rw [cuq2b_projMk_eq_iff]
     refine ⟨(σu z)⁻¹, ?_⟩
     have h1 : Matrix.GeneralLinearGroup.scalar (Fin N) ((σu z)⁻¹) =
         (x' : GL (Fin N) K)⁻¹ * (cSL'' : GL (Fin N) K) := by

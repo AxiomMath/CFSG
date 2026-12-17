@@ -4,6 +4,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M3Co1Rank
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeDefs
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -149,7 +150,7 @@ theorem card_fixed_le_of_hyperplane_three_six {F H : Subgroup ↥CFSG.Sporadic.C
   have : Finite ↥GA := Co1T.finite_GA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hQ : Nat.card Co1T.Qg = 3 ^ (Nat.card ↥GA).factorization 3 := by
-    rw [Co1T.card_Qg, ← Subgroup.card_top (G := ↥GA), Co1T.factorization_card_GA]
+    rw [CertificateChecks.KernelCo1ThreeK.card_QgK, ← Subgroup.card_top (G := ↥GA), Co1T.factorization_card_GA]
   obtain ⟨g, hg⟩ :=
     CFSG.LieType.BorelTits.exists_conj_mem_sylow (Sylow.ofCard Co1T.Qg hQ) hF.isPGroup
   have hcard : ∀ K : Subgroup ↥GA, Nat.card (K.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card K :=

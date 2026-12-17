@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixNsWrap
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalUnitHypLift
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylRest13Known
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylUnitFive
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,7 +39,7 @@ theorem largeEvenLabelAll_rowPlain_unitFiveMinus {p : ℕ} (hp : p.Prime) (hp2 :
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hQ'⟩ := hQ
     refine ⟨K, i1, i2, hK, hQ', fun hs hna => ?_⟩
-    have hZ := ggNbrCenter_eq_bot_of_simple_of_exists_noncomm hs hna
+    have hZ := center_eq_bot_of_simple' hs hna
     have hd6 : ((5 + 1 : ℕ), n) ≠ (6, 1) := fun he => by
       have h1 : n = 1 := congrArg Prod.snd he
       subst h1

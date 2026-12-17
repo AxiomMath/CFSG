@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChart2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBFix
-public import Certificates.Certificate6136
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChart4
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChartRep
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.L34W.ChCoverGlue
 
 public section
 
@@ -143,7 +144,7 @@ theorem betaHat_g (P : Pos d) {g : G} (hg : g ∈ A) (hq : P.q (jq A ⟨g, hg⟩
   have hβ : ∀ x, P.q (betaHat A (le_normalizer hg) x) =
       (wordPerm (tg 0) * repPerm 31) * P.q x * (wordPerm (tg 0) * repPerm 31)⁻¹ := by
     intro x
-    rw [betaHat_of_mem hg, map_mul, map_mul, map_inv, hq, wordPerm_tg_zero', one_mul, inv_inv]
+    rw [betaHat_of_mem hg, map_mul, map_mul, map_inv, hq, CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero, one_mul, inv_inv]
   intro w
   have := betaRep_of_decomp P.isQ (by norm_num) (by norm_num) hβ w
   rwa [nf_zero, inv_one, one_mul, mul_one] at this
@@ -201,7 +202,7 @@ theorem Datum.exists_chart4_g {G : Type} [Group G] [Finite G] {A : Subgroup G}
         (relsOK_of_frame4 hCp.frame4 hα) e he))
   have hord : orderOf ((F.p 0 : ↥d.S) : G) = 4 := (orderOf_t F h hkle).trans hc
   have hq_eq : d.q = ((F.p 0 : ↥d.S) : G) ^ 2 := by
-    refine eq_of_orderOf_two_of_isCyclic hcyc ⟨⟨(d.q_mem_X h).1, d.q_mem⟩, d.q_cent⟩
+    refine sec64_unique_inv hcyc ⟨⟨(d.q_mem_X h).1, d.q_mem⟩, d.q_cent⟩
       (pow_mem (t_mem_Z2 F h) 2) d.q_ord ?_
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hord]; norm_num), hord]
   obtain ⟨g, hg, hq⟩ := exists_g P
@@ -240,7 +241,7 @@ theorem Datum.exists_chart2_g {G : Type} [Group G] [Finite G] {A : Subgroup G}
   have hkle := ker_le_zpowers2 P.isQ hstd
   have hord : orderOf ((F.p 0 : ↥d.S) : G) = 2 := (orderOf_t F h hkle).trans hc
   have hq : ((F.p 0 : ↥d.S) : G) = d.q :=
-    eq_of_orderOf_two_of_isCyclic hcyc (t_mem_Z2 F h)
+    sec64_unique_inv hcyc (t_mem_Z2 F h)
       ⟨⟨(d.q_mem_X h).1, d.q_mem⟩, d.q_cent⟩ hord d.q_ord
   have hfr : Frame2 (F.p 0 : G) (F.p 1 : G) (F.p 2 : G) (F.p 3 : G) (F.p 4 : G) (F.p 5 : G)
       (F.p 6 : G) :=
@@ -284,13 +285,13 @@ theorem Datum.exists_chart4_g_cert {G : Type} [Group G] [Finite G] {A : Subgroup
     (h : Hyp G A) (hc : Nat.card ↥(d.X ⊓ A ⊓ centralizer (A : Set G)) = 4) :
     ∃ α : ℕ, α ≤ 1 ∧ ∃ c : Chart4 d α, ∃ g : G, g ∈ A ∧ (∀ s ∈ d.S, g⁻¹ * s * g ∈ d.S) ∧
       GAct α c.t c.pi c.tau c.mu c.lam c.ze c.xi g :=
-  d.exists_chart4_g h hc Certificates.certificate6136
+  d.exists_chart4_g h hc CertificateChecks.KernelL34W.chCover_true
 
 theorem Datum.exists_chart2_g_cert {G : Type} [Group G] [Finite G] {A : Subgroup G} (d : Datum A)
     (h : Hyp G A) (hc : Nat.card ↥(d.X ⊓ A ⊓ centralizer (A : Set G)) = 2) :
     ∃ c : Chart2 d, ∃ g : G, g ∈ A ∧ (∀ s ∈ d.S, g⁻¹ * s * g ∈ d.S) ∧
       GAct 2 d.q c.pi c.tau c.mu c.lam c.ze c.xi g :=
-  d.exists_chart2_g h hc Certificates.certificate6136
+  d.exists_chart2_g h hc CertificateChecks.KernelL34W.chCover_true
 
 end Charts
 

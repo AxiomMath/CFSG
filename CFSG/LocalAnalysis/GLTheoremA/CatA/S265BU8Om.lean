@@ -80,7 +80,7 @@ theorem qUConcl_of_u8 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {
     omega
   have hTB2 : IsPGroup 2 (⁅T, B⁆ : Subgroup Ω) :=
     cfg.two.to_le (Subgroup.le_normalizer_iff_commutator_le_left.1 cfg.bnorm)
-  obtain ⟨g₀, hg₀, hg₀S⟩ := IsConcreteLE.not_le_iff_exists.1 hTB
+  obtain ⟨g₀, hg₀, hg₀S⟩ := not_le_iff_exists_mem_notMem.1 hTB
   have hΦg₀ : Φ g₀ ≠ 1 := fun h1 => hg₀S ((centMod_iff_centralizer cfg.core (hnorm g₀)).1
     ((chevAut_eq_one_iff hp cfg.comp (hnorm g₀)).1 h1))
   have : IsCyclic (K ≃+* K) := by

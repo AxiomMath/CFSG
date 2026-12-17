@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecEE3Adj
 public import CFSG.Quasithin.Vol2.Ch10SecEN3d
 public import CFSG.Quasithin.Vol2.Ch10SecEE3C
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Inv2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem inf_centralizer_le_pCoreOf
     (hyp.fsu.sylow.1.to_le ((inf_le_inf_right _ hX).trans (inf_centralizer_le_T h37 h38 hyp)))
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
-  have hxC := normalizer_le_normalizer_centralizer' (fsuVM T L I) (hXN hx)
+  have hxC := normalizer_le_normalizer_CE (fsuVM T L I) (hXN hx)
   intro y
   constructor
   · intro hy

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -17,10 +18,6 @@ namespace L257
 variable (N : Notation25 hs)
 
 theorem S_le_M : N.S ≤ M := N.tuple.sylow_inf.le.trans inf_le_right
-
-theorem SK_le_S : N.SK ≤ N.S := inf_le_left
-
-theorem SK_le_K : N.SK ≤ N.K := inf_le_right
 
 theorem x_conj_S {s : G} (hs' : s ∈ N.S) : N.x * s * N.x⁻¹ ∈ N.S :=
   (Subgroup.mem_normalizer_iff.mp N.x_mem.2 s).mp hs'
@@ -66,12 +63,12 @@ theorem K0_eq_K_of_rank2 (hNI : NonIso257) (h3 : Id2519.Prop121Three) (hlv : Lv2
   · exact h
   · exfalso
     have hcore : pCoreOf 2 N.H ≠ ⊥ := hlv.facts254.SC_eq ▸ hlv.facts254.SC_ne_bot
-    have hc : N.K ∈ cComp N.H := Vol2Native.mem_cComp_of_isComponentIn N.isComp
+    have hc : N.K ∈ cComp N.H := H13.Sec1216Lv.cComp_of_isComponentIn N.isComp
     rcases h3 G hs.setting.simple hs.setting.nonabelian hs.setting.qtke N.H hcore N.K hc with
       hnorm | ⟨-, hlist⟩
     · apply hne
       ext y
-      rw [CFSG.QuasithinUnique.mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       exact (Subgroup.mem_normalizer_iff.mp (hnorm (N.S_le_H hsS)) y).symm
     · exact (hNI ↥N.K n hn.1 hn.2).2.2.2.1 hlist
 
@@ -124,26 +121,26 @@ theorem exists_swapper_257 (hRB : RankTwoBorelFacts) (hlist : IsRankTwoEvenType 
       have hsK : s ∈ Subgroup.normalizer (N.K : Set G) := hs.2
       have hsM : s ∈ M := L257.S_le_M N hsS
       have hKs : CFSG.conjugate N.K s = N.K :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hsK
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsK
       have hsB : CFSG.conjugate (N.K ⊓ Subgroup.normalizer (N.SK : Set G)) s =
           N.K ⊓ Subgroup.normalizer (N.SK : Set G) := by
-        rw [← hB, BenderBranch.conjugate_inf, hKs]
+        rw [← hB, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hKs]
         have hM : CFSG.conjugate M s = M := by
-          rw [BenderBranch.conjugate_eq_iff_mem_normalizer]
+          rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
           exact Subgroup.le_normalizer hsM
         rw [hM]
       have hlt : CFSG.conjugate (N.K ⊓ Subgroup.normalizer (N.SK : Set G)) s <
           CFSG.conjugate K₁ s :=
-        lt_of_le_of_ne (BenderBranch.conjugate_mono hlt₁.le s)
+        lt_of_le_of_ne (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hlt₁.le s)
           (fun e => hlt₁.ne (BenderBranch.conjugate_inj.mp e))
       rw [hsB] at hlt
       have hlt' : CFSG.conjugate K₁ s < N.K := by
         have h1 : CFSG.conjugate K₁ s < CFSG.conjugate N.K s :=
-          lt_of_le_of_ne (BenderBranch.conjugate_mono hlt₁'.le s)
+          lt_of_le_of_ne (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hlt₁'.le s)
             (fun e => hlt₁'.ne (BenderBranch.conjugate_inj.mp e))
         rwa [hKs] at h1
       rcases honly _ hlt hlt' with h1 | h1
-      · exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp h1
+      · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1
       · exact absurd h1 (hno' s hsS)
     rcases hdyn K₁ (hB ▸ hlt₁.le) hlt₁'.le hnorm with h | h
     · exact hlt₁.ne (h.trans hB).symm

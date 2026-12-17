@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrth
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverage
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLUnitary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -13,11 +14,6 @@ open CFSG.ComponentClassification.TBLit
 open scoped MatrixGroups commutatorElement
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem map_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map e.toMonoidHom = commutator H := by
-  rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-    map_top_of_surjective _ e.surjective]
 
 @[expose] def isoOrthGL (hK : ringChar K ≠ 2) (R : GL (Fin n) K)
     (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = R) :
@@ -34,7 +30,7 @@ variable {G H : Type*} [Group G] [Group H] {I : Subgroup H} (e : G ≃* I)
 abbrev transportGL (L : Subgroup G) : Subgroup H := (L.map e.toMonoidHom).map I.subtype
 
 theorem trans_commutator : transportGL e (commutator G) = ⁅I, I⁆ := by
-  rw [transportGL, map_commutator_mulEquiv, Subgroup.map_subtype_commutator]
+  rw [transportGL, sk_map_commutator, Subgroup.map_subtype_commutator]
 
 theorem trans_iSup {ι : Type*} (L : ι → Subgroup G) :
     transportGL e (⨆ i, L i) = ⨆ i, transportGL e (L i) := by
@@ -80,7 +76,7 @@ end Transport
 theorem orthComponentData [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (R : GL (Fin n) K)
     (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = R) (hexc : ¬ (Nat.card K = 3 ∧ n ≤ 4)) :
     OrthComponentData n K R := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hK R hR
@@ -91,7 +87,7 @@ theorem orthComponentData [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (R :
     have hq := CatalogueBOrthogonal.derived_quasisimple Q h2 hQnd hT3.ge hTQ
     have hq' := isQuasisimple_trans e hq
     rw [trans_commutator] at hq'
-    refine ⟨commutator_eq_self_of_isQuasisimple hq', 1,
+    refine ⟨HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq', 1,
       fun _ => ⁅CatalogueBGraphForm.isometryGroup n K R, CatalogueBGraphForm.isometryGroup n K R⁆,
       by simp, fun _ => ⟨hq', le_rfl, ?_⟩⟩
     intro x hx l hl
@@ -131,3 +127,47 @@ theorem orthComponentData [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (R :
     rw [← trans_iSup, hsup, trans_commutator]
 
 end CFSG.ComponentClassification.Burgoyne.PSL
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20.L3OddGroup
+open Subgroup
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.Burgoyne.PSL
+variable {k : Type} [Field k] [Finite k]
+
+public theorem nonempty_commutator_isometryGroup_equiv_psl2 (hk : ringChar k ≠ 2)
+    (h3 : Nat.card k ≠ 3) (R : GL (Fin 3) k) (hR : (R : Matrix (Fin 3) (Fin 3) k)ᵀ = R) :
+    Nonempty (↥(⁅CatalogueBGraphForm.isometryGroup 3 k R,
+      CatalogueBGraphForm.isometryGroup 3 k R⁆ : Subgroup (GL (Fin 3) k)) ≃*
+        Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) := by
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic k hk
+  have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hk R hR
+  have hdim : Module.finrank k (Fin 3 → k) = 3 := Module.finrank_fin_fun k
+  obtain ⟨_, _, e, -, -, hcomm, -, -⟩ := orthogonal_three_derived hodd h3
+    (CatalogueBLinearHigherB.matrixQuadraticForm R) hQnd hdim
+  set eI := isoOrthGL hk R hR
+  let eA : ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup
+      (CatalogueBLinearHigherB.matrixQuadraticForm R))) ≃*
+      ↥(⁅CatalogueBGraphForm.isometryGroup 3 k R, CatalogueBGraphForm.isometryGroup 3 k R⁆ :
+        Subgroup (GL (Fin 3) k)) :=
+    (((commutator (TauCeti.QuadraticMap.orthogonalGroup
+      (CatalogueBLinearHigherB.matrixQuadraticForm R))).equivMapOfInjective _ eI.injective).trans
+      (((commutator (TauCeti.QuadraticMap.orthogonalGroup
+        (CatalogueBLinearHigherB.matrixQuadraticForm R))).map eI.toMonoidHom).equivMapOfInjective
+        _ (CatalogueBGraphForm.isometryGroup 3 k R).subtype_injective)).trans
+      (MulEquiv.subgroupCongr (trans_commutator eI))
+  let eB : ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup
+      (CatalogueBLinearHigherB.matrixQuadraticForm R))) ≃* ↥(traceZeroSpecialImage k) :=
+    (MulEquiv.subgroupCongr hcomm).trans
+      ((traceZeroSpecialImage k).equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm
+  let eC : ↥(traceZeroSpecialImage k) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) k :=
+    (QuotientGroup.quotientKerEquivRange (CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
+      (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) k →* GL (Fin 2) k))).symm.trans
+      (QuotientGroup.quotientMulEquivOfEq ker_traceZeroAction)
+  exact ⟨(eA.symm.trans eB).trans eC⟩
+
+end CFSG.RankThree.PartTwo.Sec20.L3OddGroup

@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbG23.Model
 public import CFSG.Walter.Ree.Model.Fusion
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,33 +37,6 @@ theorem isElemAbelian_closure_of {X : Type*} [Group X] {p : ℕ} {S : Set X}
     rw [hxy.mul_pow, ihx, ihy, one_mul]
   | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
-theorem conj_injective {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have h1 : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 := congrArg (fun σ : MulAut X => σ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-    calc y * x = (x * y * x⁻¹) * x := by rw [h2]
-      _ = x * y := by group
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact h1
-
-theorem commute_of_conj_commute {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) {x y : X}
-    (h : MulAut.conj x * MulAut.conj y = MulAut.conj y * MulAut.conj x) : x * y = y * x := by
-  apply conj_injective hZ
-  rw [map_mul, map_mul, h]
-
-theorem fix_of_commute_conj {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) {σ : MulAut X}
-    {x : X} (h : σ * MulAut.conj x = MulAut.conj x * σ) : σ x = x := by
-  apply conj_injective hZ
-  have h1 : MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-    ext y
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  rw [h1, h, mul_inv_cancel_right]
-
 end Res611Fix
 
 section Certs
@@ -81,7 +56,7 @@ theorem ks611G2AutCent_of (hR : KS611ReeThreeInvolCent) : KS611G2AutCent := by
   push Not at hV
   obtain ⟨Ψ⟩ := exists_equiv_g23 hY
   have hZ : Subgroup.center Y = ⊥ :=
-    Sec4.center_eq_bot_of_mulEquiv Ψ CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv Ψ CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have : CharP (ZMod 3) CFSG.LieType.Ree.ReeTag.G2.prime := ZMod.charP 3
   obtain ⟨-, -, ⟨Θ, -, -, hΘker⟩, -⟩ :=
     CFSG.LieType.Chevalley.G2_three_exact_automorphism_normal_form (f := 1) le_rfl (ZMod 3)
@@ -126,7 +101,7 @@ theorem ks611G2AutCent_of (hR : KS611ReeThreeInvolCent) : KS611G2AutCent := by
   have hinvol : ∀ v ∈ V, v ≠ 1 → ∀ y : Y, MulAut.conj y = v → y ≠ 1 ∧ y ^ 2 = 1 := by
     intro v hv hv1 y hy
     refine ⟨fun h => hv1 (by rw [← hy, h, map_one]), ?_⟩
-    apply conj_injective hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, hy, map_one, pow_two]
     exact hVsq v hv
   by_cases hboth : Θ (κ v₁) = 1 ∧ Θ (κ v₂) = 1
@@ -137,15 +112,15 @@ theorem ks611G2AutCent_of (hR : KS611ReeThreeInvolCent) : KS611G2AutCent := by
     obtain ⟨hy₂1, hy₂2⟩ := hinvol v₂ hv₂ hv₂1 y₂ hy₂
     have hy₁₂ : y₁ ≠ y₂ := fun h => hv₁₂ (by rw [← hy₁, ← hy₂, h])
     have hc₁₂ : y₁ * y₂ = y₂ * y₁ :=
-      commute_of_conj_commute hZ (by rw [hy₁, hy₂]; exact hVcomm v₁ hv₁ v₂ hv₂)
+      Sec20.mul_comm_of_conj_comm hZ (by rw [hy₁, hy₂]; exact hVcomm v₁ hv₁ v₂ hv₂)
     obtain ⟨x, hx⟩ := hFi hfF
     have hx1 : x ≠ 1 := fun h => hf1 (by rw [← hx, h, map_one])
     have hx3 : x ^ 3 = 1 := by
-      apply conj_injective hZ
+      apply conj_injective_of_center_bot hZ
       rw [map_pow, hx, map_one]
       exact hFe.2 f hfF
     have hxy : ∀ y : Y, MulAut.conj y ∈ V → x * y = y * x := fun y hyV =>
-      commute_of_conj_commute hZ (by rw [hx]; exact hcomm f hfF _ hyV)
+      Sec20.mul_comm_of_conj_comm hZ (by rw [hx]; exact hcomm f hfF _ hyV)
     set W := Subgroup.closure ({y₁, y₂} : Set Y) with hW
     have hWe : CFSG.Assembly.IsElemAbelian 2 W := by
       refine isElemAbelian_closure_of ?_ ?_
@@ -225,9 +200,9 @@ theorem ks611G2AutCent_of (hR : KS611ReeThreeInvolCent) : KS611G2AutCent := by
     have hF₀card : Nat.card F₀ = Nat.card F := by
       have hmap : F₀.map (MulAut.conj : Y →* MulAut Y) = F :=
         Subgroup.map_comap_eq_self (hFi)
-      rw [← hmap, Subgroup.card_map_of_injective (conj_injective hZ)]
+      rw [← hmap, Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)]
     have hF₀e : CFSG.Assembly.IsElemAbelian 3 F₀ := by
-      refine Sec4.Item434Kit.isElemAbelian_of_map_injective (conj_injective hZ) ?_
+      refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' (conj_injective_of_center_bot hZ) ?_
       rw [Subgroup.map_comap_eq_self hFi]
       exact hFe
     refine hR (e t) (by rw [hphi, hσt]) (fun h => ht1 (e.injective (h.trans (map_one e).symm)))
@@ -240,7 +215,7 @@ theorem ks611G2AutCent_of (hR : KS611ReeThreeInvolCent) : KS611G2AutCent := by
       exact hF9
     · rintro _ ⟨x, hx, rfl⟩
       have hxt : x * t = t * x :=
-        commute_of_conj_commute hZ (by rw [ht]; exact hcomm _ hx τ hτV)
+        Sec20.mul_comm_of_conj_comm hZ (by rw [ht]; exact hcomm _ hx τ hτV)
       change e x * e t = e t * e x
       rw [← map_mul, ← map_mul, hxt]
 
@@ -278,7 +253,7 @@ theorem ks611ReeThreeInvolCent_holds : KS611ReeThreeInvolCent := by
     norm_num
   have hdvd : Nat.card F ∣ 24 := hF'card ▸ hC ▸ Subgroup.card_dvd_of_le hF'le
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hF3 : IsPGroup 3 F := Sec5.isPGroup_of_isElemAbelian hFe
+  have hF3 : IsPGroup 3 F := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hFe
   obtain ⟨k, hk⟩ := hF3.exists_card_eq
   rw [hk] at hdvd hF9
   have hk2 : k < 2 := by

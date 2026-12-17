@@ -9,6 +9,9 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7Seven
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8One
 public import CFSG.LieType.SeitzGeneration.ExcHigh.F4One
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6One
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -59,10 +62,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeInnerAux
 open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration CFSG.Open CFSG.AGLEmbedding
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
 
-theorem isPGroup_of_elemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsPGroup p E :=
-  fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-
 theorem normalizesRSub_of_aut {d : TauCeti.ValidLieTypeIndex} {E₀ : Subgroup (Cat d)}
     (h : NormalizesRSubgroup d (E₀.map (MulAut.conj : Cat d →* MulAut (Cat d)))) :
     NormalizesRSub d E₀ := by
@@ -72,7 +71,7 @@ theorem normalizesRSub_of_aut {d : TauCeti.ValidLieTypeIndex} {E₀ : Subgroup (
 theorem isPGroup_map_conj {d : TauCeti.ValidLieTypeIndex} {p : ℕ} {E₀ : Subgroup (Cat d)}
     (hE : IsElemAbelian p E₀) :
     IsPGroup p (E₀.map (MulAut.conj : Cat d →* MulAut (Cat d))) :=
-  (isPGroup_of_elemAbelian hE).map _
+  (IsElemAbelian.isPGroup hE).map _
 
 theorem innerPlane_map_conj {d : TauCeti.ValidLieTypeIndex} {p : ℕ} (E₀ : Subgroup (Cat d)) :
     InnerPlane d p (E₀.map (MulAut.conj : Cat d →* MulAut (Cat d))) :=
@@ -98,16 +97,6 @@ theorem hyperGen_of_unique_cube {d : TauCeti.ValidLieTypeIndex} {p : ℕ} (hp : 
   · rw [hx]
     exact hyperGen_conj x hhyp
 
-theorem one_le_card (q : TauCeti.PrimePower) : 1 ≤ q.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact Nat.one_le_pow _ _ q.prime_p.pos
-
-theorem dvd_sq_sub_one_of_orderOf_dvd_two {p q : ℕ} (hq : 1 ≤ q)
-    (h : orderOf ((q : ℕ) : ZMod p) ∣ 2) : p ∣ q ^ 2 - 1 := by
-  have h2 : ((q : ℕ) : ZMod p) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.1 h
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow,
-    Nat.cast_one, h2, sub_self]
-
 theorem orderOf_pos_of_ne {q : TauCeti.PrimePower} {p : ℕ} (hp : p.Prime) (hpq : p ≠ q.p) :
     0 < orderOf ((q.card : ℕ) : ZMod p) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -115,12 +104,6 @@ theorem orderOf_pos_of_ne {q : TauCeti.PrimePower} {p : ℕ} (hp : p.Prime) (hpq
     (not_dvd_card_of_ne hp hpq) ((ZMod.natCast_eq_zero_iff _ p).1 h0)
   exact orderOf_pos_iff.2 (isOfFinOrder_iff_pow_eq_one.2
     ⟨p - 1, by have := hp.two_le; omega, ZMod.pow_card_sub_one_eq_one hne⟩)
-
-theorem seven_le_of_ne_five {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h5 : p ≠ 5) : 7 ≤ p := by
-  have h6 : p ≠ 6 := fun h => by
-    rw [h] at hp
-    norm_num at hp
-  omega
 
 section Families
 
@@ -143,7 +126,7 @@ theorem false_F4 {q : PrimePower} (hv : (LieTypeIndex.F4 q).Valid) {p : ℕ} (hp
   · have key : ∀ e ≤ 30, 3 ≤ degCount Tag.F4 e → e = 1 ∨ e = 2 := by decide
     rcases key _ (le_thirty_of_degCount_pos (τ := Tag.F4) (by simp) (by omega)) hge with h1 | h2'
     · exact hN (normalizesRSub_of_aut (ExcHigh.normalizesRSubgroup_F4_of_dvd_sub_one q hv hp hp5
-        (ExcHigh.dvd_sub_one_of_orderOf_eq_one (one_le_card q) h1) (isPGroup_map_conj hE₀)
+        (dvd_sub_one_of_orderOf_eq_one' (one_le_primePower_card_excFive q) h1) (isPGroup_map_conj hE₀)
         (innerPlane_map_conj E₀)))
     · exact h2 h2'
 
@@ -161,10 +144,10 @@ theorem hyperGen_E6 (h63 : ExcCubeHighAt LieTypeIndex.E6 3) {q : PrimePower}
     · exact false_of_rankLE2_of_card hp (rankLE1_cat_E6 q hv hp hpq (by omega)).rankLE2 hE₀ hc
     · exact false_of_rankLE2_of_card hp (rankLE2_cat_E6 q hv hp (by omega)) hE₀ hc
   · rcases eq_of_three_le_degCount_E6 hge with h1 | h2 | h3
-    · exact absurd (dvd_sq_sub_one_of_orderOf_dvd_two (one_le_card q) (by rw [h1]; norm_num)) hsq
-    · exact absurd (dvd_sq_sub_one_of_orderOf_dvd_two (one_le_card q) (by rw [h2])) hsq
+    · exact absurd (excRest_dvd_sq_sub_one (one_le_primePower_card_excFive q) (by rw [h1]; norm_num)) hsq
+    · exact absurd (excRest_dvd_sq_sub_one (one_le_primePower_card_excFive q) (by rw [h2])) hsq
     · exact hyperGen_of_unique_cube hp
-        (ExcHigh.sylowTorus_cat_E6_three hv hp (ExcHigh.seven_le_of_orderOf_three hp hp5 h3) hpq h3)
+        (ExcHigh.sylowTorus_cat_E6_three hv hp (seven_le_of_orderOf_three hp hp5 h3) hpq h3)
         (h63 q hv p hp hp2 hpq hlist hsq h3) hE₀ hc hN
 
 theorem hyperGen_E7 (h76 : ExcCubeHighAt LieTypeIndex.E7 6) {q : PrimePower}
@@ -179,8 +162,8 @@ theorem hyperGen_E7 (h76 : ExcCubeHighAt LieTypeIndex.E7 6) {q : PrimePower}
     · exact false_of_rankLE2_of_card hp (rankLE2_cat_E7 q hv hp (by omega)) hE₀ hc
   · rcases eq_of_three_le_degCount_E7 hge with h1 | h2' | h3 | h6
     · exact absurd (normalizesRSub_of_aut (ExcHigh.normalizesRSubgroup_E7_A6_of_not_dvd_index q hv
-        hp (ExcHigh.not_dvd_index_A6_of_dvd_sub_one hp hp5 (one_le_card q)
-          (ExcHigh.dvd_sub_one_of_orderOf_eq_one (one_le_card q) h1))
+        hp (ExcHigh.not_dvd_index_A6_of_dvd_sub_one hp hp5 (one_le_primePower_card_excFive q)
+          (dvd_sub_one_of_orderOf_eq_one' (one_le_primePower_card_excFive q) h1))
         (isPGroup_map_conj hE₀) (innerPlane_map_conj E₀))) hN
     · exact absurd h2' h2
     · exact absurd (normalizesRSub_of_aut (ExcHigh.normalizesRSubgroup_E7_of_not_dvd_index q hv
@@ -189,7 +172,7 @@ theorem hyperGen_E7 (h76 : ExcCubeHighAt LieTypeIndex.E7 6) {q : PrimePower}
     · exact hyperGen_of_unique_cube hp
         (ExcHigh.sylowTorus_cat_E7_six hv hp (ExcHigh.seven_le_of_orderOf_six hp h6) hpq h6)
         (h76 q hv p hp hp2 hpq hlist
-          (ExcHigh.not_dvd_sq_sub_one_of_orderOf hp (one_le_card q) h6 (by decide)) h6)
+          (ExcHigh.not_dvd_sq_sub_one_of_orderOf hp (one_le_primePower_card_excFive q) h6 (by decide)) h6)
         hE₀ hc hN
 
 theorem false_E8 {q : PrimePower} (hv : (LieTypeIndex.E8 q).Valid) {p : ℕ} (hp : p.Prime)
@@ -206,7 +189,7 @@ theorem false_E8 {q : PrimePower} (hv : (LieTypeIndex.E8 q).Valid) {p : ℕ} (hp
     · have h5 : p ≠ 5 := fun h5 => hopen (Or.inr (Or.inr (Or.inr (Or.inr ⟨h5, h1⟩))))
       exact hN (normalizesRSub_of_aut (ExcHigh.normalizesRSubgroup_E8_of_dvd_sub_one q hv hp
         (seven_le_of_ne_five hp hp5 h5)
-        (ExcHigh.dvd_sub_one_of_orderOf_eq_one (one_le_card q) h1) (isPGroup_map_conj hE₀)
+        (dvd_sub_one_of_orderOf_eq_one' (one_le_primePower_card_excFive q) h1) (isPGroup_map_conj hE₀)
         (innerPlane_map_conj E₀)))
     · exact hopen (Or.inl h2)
     · exact hopen (Or.inr (Or.inl h3))
@@ -227,13 +210,13 @@ theorem hyperGen_twistedE6 (h26 : ExcCubeHighAt LieTypeIndex.twistedE6 6) {q : P
     · exact false_of_rankLE2_of_card hp (rankLE2_cat_twistedE6 q hv hp (by omega)) hE₀ hc
   · rcases eq_of_three_le_degCountTw hge with h1 | h2' | h6
     · exact absurd (normalizesRSub_of_aut (ExcHigh.normalizesRSubgroup_twistedE6_of_dvd_sub_one q
-        hv hp hp5 (ExcHigh.dvd_sub_one_of_orderOf_eq_one (one_le_card q) h1)
+        hv hp hp5 (dvd_sub_one_of_orderOf_eq_one' (one_le_primePower_card_excFive q) h1)
         (isPGroup_map_conj hE₀) (innerPlane_map_conj E₀))) hN
     · exact absurd h2' h2
     · exact hyperGen_of_unique_cube hp
         (ExcHigh.sylowTorus_cat_twE6_six hv hp (ExcHigh.seven_le_of_orderOf_six hp h6) hpq h6)
         (h26 q hv p hp hp2 hpq hlist
-          (ExcHigh.not_dvd_sq_sub_one_of_orderOf hp (one_le_card q) h6 (by decide)) h6)
+          (ExcHigh.not_dvd_sq_sub_one_of_orderOf hp (one_le_primePower_card_excFive q) h6 (by decide)) h6)
         hE₀ hc hN
 
 end Families
@@ -406,7 +389,7 @@ theorem exists_orth_model_card {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogona
   rcases hd with ⟨r, q, rfl, hr3, hq⟩ | ⟨r, q, rfl⟩ | ⟨r, q, rfl⟩
   · have hq' : p ≠ q.p := by simpa using hpd
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -421,7 +404,7 @@ theorem exists_orth_model_card {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogona
         ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) q.p 2).mp (by exact_mod_cast h)
       exact hq ((Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp this)
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) ≠ 0 :=
-      natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     obtain ⟨V, _, _, _, Q, π, hπ⟩ := orthCover_odd hr3 h2
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq hr3)
     exact ⟨q, _, V, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, Q,
@@ -430,13 +413,13 @@ theorem exists_orth_model_card {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogona
     have hr4 : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) ≠ 0 :=
-      natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     obtain ⟨V, _, _, _, Q, π, hπ⟩ := orthCover_plus (by omega : 3 ≤ r)
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv)
     exact ⟨q, _, V, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, Q,
@@ -448,13 +431,13 @@ theorem exists_orth_model_card {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogona
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩)) ≠ 0 :=
-      natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      ExcHigh.natCast_ne_zero_of_not_dvd_card hp (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     obtain ⟨V, _, _, _, Q, π, hπ⟩ := orthCover_minus hr4 hirr e
     exact ⟨q, _, V, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, Q,
       π, ⟨r, Or.inr (Or.inr rfl)⟩, by rw [hcard, TauCeti.PrimePower.card_def], hπ, hpK⟩
@@ -1254,7 +1237,7 @@ theorem seitzGoodInnerExc_of_cubes (h63 : ExcCubeHighAt TauCeti.LieTypeIndex.E6 
   intro d p hp hp2 hpd hlist E₀ hE₀ hcard ⟨htop, hN, hgood⟩
   by_cases ho : ExcCubeOpenClass d.1 p
   · exact hopen d p hp hp2 hpd hlist E₀ hE₀ hcard ⟨htop, hN, hgood, ho⟩
-  have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left fun h3 => ho (Or.inl h3)
+  have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left fun h3 => ho (Or.inl h3)
   obtain ⟨d, hv⟩ := d
   rcases htop with ⟨q, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩ | ⟨q, rfl⟩
   · have hpq : p ≠ q.p := by simpa using hpd

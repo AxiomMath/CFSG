@@ -53,7 +53,7 @@ theorem s16c11_v1_cover_section_alt_ten (D : Data G) (hin : In10 D) (h1217 : R12
     rw [hD'] at hReal
     exact hReal
   have hsq : ∀ v : ↥J₀, v ^ 2 = 1 := fun v =>
-    Subtype.ext (s15_Infra_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
+    Subtype.ext (s15_LP_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
   rcases s16c11_v1_cover_alt_ten ↥J₀ hsq φ.range (fixV φ.range) le_rfl hcomm hAN with
     hbot | ⟨_, hJcard, hR⟩
   · exact absurd hbot hfix
@@ -84,7 +84,7 @@ theorem s16c11_v1_rMV_alt_ten (D : Data G) (hin : In10 D) (h1217 : R1217 D) (_h1
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hk).2) l hl
   obtain ⟨hJ, Θ, hΘ⟩ := s16c11_v1_model_pair hM hLX hLK
   have hsq : ∀ v : ↥J₀, v ^ 2 = 1 := fun v =>
-    Subtype.ext (s15_Infra_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
+    Subtype.ext (s15_LP_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
   obtain ⟨E, hEH, hE3, hEnc, hEcard⟩ := s16c11_v1_blocks_ten_of_realizes hsq hR
   have hφeq : φ = CFSG.Quasithin.H13.VolI.resHom (lBar ⊥ V hV L) J₀ hJ := by
     refine MonoidHom.ext fun x => ?_
@@ -146,7 +146,7 @@ theorem s16c11_v1_dimD1_alt_ten (D : Data G) (hin : In10 D) (h1217 : R1217 D) (_
     rw [kBar] at hk
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hk).2) l hl
   have hLL₀ : lBar ⊥ V hV L ≤ L₀ := s16c11_v1_le_right_of_centralizes hK hdir hLX hLK
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := fun w => s15_Infra_vtil_sq_eq_one ⊥ V hV w
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := fun w => s15_LP_vtil_sq_eq_one ⊥ V hV w
   have hcore : ∀ F ∈ E3.aSet 2 (G6.coreAct 10).range, IsPGroup 2 ↥F → F ≠ ⊥ →
       4 ≤ rkIdx (fixV F) := fun F hF h2 hne => s16c11_v1_coreMod_ten_dimD1 hF h2 hne
   have h24 := s16c11_v1_rkIdx_aSet_alt (n := 10) (by norm_num) hcore hW hM hK hdir hL₀ hA
@@ -180,16 +180,16 @@ theorem s16c11_v1_noncyclic_three_alt_ten (D : Data G) {V L : Subgroup G}
   have hE₁p : IsPGroup 3 ↥(eSix.map (Equiv.Perm.viaEmbeddingHom emb)) :=
     hE9.map (Equiv.Perm.viaEmbeddingHom emb)
   have hE₁c : ¬ IsCyclic ↥(eSix.map (Equiv.Perm.viaEmbeddingHom emb)) :=
-    SpLift.not_isCyclic_map (Equiv.Perm.viaEmbeddingHom emb) hemb hEnc
+    not_isCyclic_map (Equiv.Perm.viaEmbeddingHom emb) hemb hEnc
   have hE₂p : IsPGroup 3 ↥((eSix.map (Equiv.Perm.viaEmbeddingHom emb)).map
       e.symm.toMonoidHom) := hE₁p.map e.symm.toMonoidHom
   have hE₂c : ¬ IsCyclic ↥((eSix.map (Equiv.Perm.viaEmbeddingHom emb)).map
       e.symm.toMonoidHom) :=
-    SpLift.not_isCyclic_map e.symm.toMonoidHom e.symm.injective hE₁c
+    not_isCyclic_map e.symm.toMonoidHom e.symm.injective hE₁c
   let P : Subgroup (MulAut (Vtil ⊥ V hV)) :=
     ((eSix.map (Equiv.Perm.viaEmbeddingHom emb)).map e.symm.toMonoidHom).map L₀.subtype
   have hPp : IsPGroup 3 ↥P := hE₂p.map L₀.subtype
-  have hPc : ¬ IsCyclic ↥P := SpLift.not_isCyclic_map L₀.subtype L₀.subtype_injective hE₂c
+  have hPc : ¬ IsCyclic ↥P := not_isCyclic_map L₀.subtype L₀.subtype_injective hE₂c
   have hL₀X : L₀ ≤ Mbar D.M ⊥ V hV := by
     rw [← hdir.2.2]
     exact le_sup_right

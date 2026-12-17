@@ -70,7 +70,7 @@ theorem not_two_factor_F4
     have h3 : ((F8.DH V (fsuV1 T V) (hz T V) (g : G)).subgroupOf
         (conjClosure V (hz T V))).index = 8 := by
       show (F8.DH V (fsuV1 T V) (hz T V) (g : G)).relIndex (conjClosure V (hz T V)) = 8
-      rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian C.hF98.F911_3), ← hmeq,
+      rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' C.hF98.F911_3), ← hmeq,
         ← hcardB, h8]
     rw [h3] at h1
     exact Nat.le_of_dvd (by norm_num) h1

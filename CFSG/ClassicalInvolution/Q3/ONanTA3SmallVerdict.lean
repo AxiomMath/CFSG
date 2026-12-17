@@ -63,14 +63,6 @@ theorem oddCoreImg_eq_bot_3 {t : Y} (hno : NoOddNormalAt3 t) {H : Subgroup Y}
       (Subgroup.mul_mem _ (Subgroup.mul_mem _ ho (hconj c hc)) (hconj d hd)))) hev
 
 omit [Finite Y] in
-theorem tightCore_eq_of_pGroup {R : Subgroup Y} (hR : IsPGroup 2 R) : tightCore R = R := by
-  refine le_antisymm (tightCore_le R) fun x hx => Subgroup.subset_closure ⟨hx, ?_⟩
-  obtain ⟨n, hn⟩ := hR ⟨x, hx⟩
-  have hxn : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hxn)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-
-omit [Finite Y] in
 theorem commute_of_mem_q8List {t a b x : Y} (hxa : x * a = a * x) (hxb : x * b = b * x)
     (hxt : x * t = t * x) {r : Y} (hr : r ∈ q8List t a b) : x * r = r * x := by
   have ha : Commute x a := hxa

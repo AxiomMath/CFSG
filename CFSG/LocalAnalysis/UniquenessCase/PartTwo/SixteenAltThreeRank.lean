@@ -146,7 +146,7 @@ theorem s168e3_two_block_three_rank_allocation
     ext w
     have hw : w ∈ F := by rw [htop]; exact Subgroup.mem_top w
     have hw' : w ∈ fixV (Subgroup.zpowers tau) := by simpa only [F] using hw
-    exact (mem_fixV_zpowers tau w).mp hw'
+    exact (ASVolI.ChH.mem_fixV_zpowers tau w).mp hw'
   have hnotboth : ¬ (¬ Q1 ≤ F ∧ ¬ Q2 ≤ F) := by
     rintro ⟨h1, h2⟩
     have h1ge := hD1ge h1

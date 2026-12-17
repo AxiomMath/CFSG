@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC3Sylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,7 +16,7 @@ theorem partCSylow_maxInNormalizer (T : Sylow 2 (quasiNormalizer u)) :
   intro n hnX hnT ⟨k, hk⟩
   set n₀ : quasiNormalizer u := ⟨n, hnX⟩
   have hn₀ : n₀ ∈ Subgroup.normalizer ((T : Subgroup (quasiNormalizer u)) : Set _) := by
-    refine mem_normalizer_of_conj_mem fun t ht => ?_
+    refine mem_normalizer_of_forall fun t ht => ?_
     obtain ⟨t', ht', ht'e⟩ := Subgroup.mem_map.mp
       ((Subgroup.mem_normalizer_iff.mp hnT _).mp (Subgroup.mem_map_of_mem _ ht))
     rw [show n₀ * t * n₀⁻¹ = t' from Subtype.ext ht'e.symm]

@@ -18,25 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_commutator' {H₁ H₂ : Subgroup G} {x : G}
-    (h₁ : x ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : x ∈ Subgroup.normalizer (H₂ : Set G))
-    {v : G} (hv : v ∈ ⁅H₁, H₂⁆) : x * v * x⁻¹ ∈ ⁅H₁, H₂⁆ := by
-  rw [Subgroup.commutator_def] at hv ⊢
-  induction hv using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    apply Subgroup.subset_closure
-    refine ⟨x * a * x⁻¹, (Subgroup.mem_normalizer_iff.1 h₁ a).1 ha, x * b * x⁻¹,
-      (Subgroup.mem_normalizer_iff.1 h₂ b).1 hb, ?_⟩
-    simp only [commutatorElement_def]; group
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have : x * (y * z) * x⁻¹ = (x * y * x⁻¹) * (x * z * x⁻¹) := by group
-    rw [this]; exact Subgroup.mul_mem _ hy hz
-  | inv y _ hy =>
-    have : x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ := by group
-    rw [this]; exact Subgroup.inv_mem _ hy
-
 theorem perm_commute_of_fix {α β : Type*} (c f : Perm (α ⊕ β))
     (hc : ∀ j, c (Sum.inr j) = Sum.inr j) (hf : ∀ p, f (Sum.inl p) = Sum.inl p) :
     c * f = f * c := by

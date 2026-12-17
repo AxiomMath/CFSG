@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CReflSteps
 import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGHdRo7CDefs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -11,13 +15,6 @@ namespace CFSG.StandardType.HdRo7C
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open CFSG.StandardType.OrthF3
-
-private lemma hdRo7CCoefAux_zmod3_eq_pm_one (a : ZMod 3) (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
-  have h : a = 0 ∨ a = 1 ∨ a = -1 := by revert a; decide
-  tauto
-
-private lemma hdRo7CCoefAux_zmod3_sq (a : ZMod 3) (ha : a ≠ 0) : a * a = 1 := by
-  rcases hdRo7CCoefAux_zmod3_eq_pm_one a ha with h | h <;> rw [h] <;> decide
 
 private lemma hdRo7CCoefAux_sp_fix_axis
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
@@ -110,25 +107,6 @@ private theorem hdRo7CCoefAux_KL
     rw [hcoord_exp, hcoord_w, zero_sub] at h
     exact neg_eq_zero.mp h
   exact (mul_eq_zero.mp hprod).resolve_right hNF.hu0
-
-private lemma hdRo7CCoefAux_signChange_mem
-    {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
-    (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) {i : Fin (n + 1)} (hi : i ≠ 0) :
-    C2SP 3 b (ggOrthSignChange b i) := by
-  refine ⟨1, fun j => if j = i then -1 else 1, by simp, ?_, ?_, ?_⟩
-  · show (if (0 : Fin (n + 1)) = i then -1 else 1) = 1
-    rw [ite_eq_right (Ne.symm hi)]
-  · intro j
-    dsimp only
-    by_cases hj : j = i
-    · rw [ite_eq_left hj]; right; rfl
-    · rw [ite_eq_right hj]; left; rfl
-  · intro j
-    rw [Equiv.Perm.one_apply]
-    show ggOrthSignChange b i (b j) = (if j = i then -1 else 1) • b j
-    by_cases hj : j = i
-    · rw [hj, ite_eq_left rfl, ggOrthSignChange_apply_self, neg_one_smul]
-    · rw [ite_eq_right hj, ggOrthSignChange_apply_of_ne b hj, one_smul]
 
 private lemma hdRo7CCoefAux_signChange_fix
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {m : ℕ}
@@ -356,13 +334,13 @@ private lemma hdRo7CCoefAux_nonzero_coord
     b.coord i u * φ (b i) = b.coord j u * φ (b j) := by
   set ai := b.coord i u with hai_def
   set aj := b.coord j u with haj_def
-  have hai_sq : ai * ai = 1 := hdRo7CCoefAux_zmod3_sq ai hai
-  have haj_sq : aj * aj = 1 := hdRo7CCoefAux_zmod3_sq aj haj
+  have hai_sq : ai * ai = 1 := zmod3_sq_eq_one ai hai
+  have haj_sq : aj * aj = 1 := zmod3_sq_eq_one aj haj
   have hε : (aj * ai) * (aj * ai) = 1 := by
     rw [show (aj * ai) * (aj * ai) = (aj * aj) * (ai * ai) by ring, haj_sq, hai_sq, mul_one]
   have hεpm : aj * ai = 1 ∨ aj * ai = -1 := by
-    rcases hdRo7CCoefAux_zmod3_eq_pm_one ai hai with h | h <;>
-      rcases hdRo7CCoefAux_zmod3_eq_pm_one aj haj with h' | h' <;>
+    rcases omm_sign_eq ai hai with h | h <;>
+      rcases omm_sign_eq aj haj with h' | h' <;>
         rw [h, h'] <;> decide
   have hi_cond : ai * (aj * ai) = aj := by
     rw [show ai * (aj * ai) = aj * (ai * ai) by ring, hai_sq, mul_one]
@@ -418,10 +396,10 @@ theorem c2_reflCoef_holds : C2ReflCoefLeaf := by
       exact hdRo7CCoefAux_zero_coord hS n hn b A hPle hStab r u φ hNF i hi hai
     · by_cases hii : i = i₀
       · subst hii
-        rw [mul_assoc, hdRo7CCoefAux_zmod3_sq (b.coord i u) hai, mul_one]
+        rw [mul_assoc, zmod3_sq_eq_one (b.coord i u) hai, mul_one]
       · have hcomm := hdRo7CCoefAux_nonzero_coord hS n hn b A hPle hStab r u φ hNF i i₀
           hi hi₀ hii hai hai₀
-        have hsq := hdRo7CCoefAux_zmod3_sq (b.coord i u) hai
+        have hsq := zmod3_sq_eq_one (b.coord i u) hai
         have hmul := congrArg (fun x => x * b.coord i u) hcomm
         have hbi : φ (b i) = b.coord i₀ u * φ (b i₀) * b.coord i u := by
           rw [show b.coord i u * φ (b i) * b.coord i u =

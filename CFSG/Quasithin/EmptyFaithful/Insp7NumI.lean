@@ -18,7 +18,7 @@ namespace Insp7
 theorem center_eq_pCore_of_simple_quotient {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
     {X : Type} [Group X] (hX : IsSimpleGroup X) (e : (L ⧸ CFSG.pCore 2 L) ≃* X) :
     Subgroup.center L = CFSG.pCore 2 L := by
-  have hQZ : CFSG.pCore 2 L ≤ Subgroup.center L := pCore_le_center_of_quasisimple hq
+  have hQZ : CFSG.pCore 2 L ≤ Subgroup.center L := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq
   have hsimple : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := e.isSimpleGroup_congr.mpr hX
   refine le_antisymm ?_ hQZ
   have hN : ((Subgroup.center L).map (QuotientGroup.mk' (CFSG.pCore 2 L))).Normal :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoCloseAux4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,11 +77,11 @@ theorem ggQ2s08r4_repr_single_apply
       (ggQ2s08r4_basis M f hf).repr u i +
         (ggQ2s08r4_basis M f hf).repr u k * (if i = k then 1 else 0) := by
   rw [ggQ2s08r4_singleEquiv_apply, map_add, map_smul, Module.Basis.repr_self]
-  rw [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply]
+  rw [add_apply, smul_apply, Finsupp.single_apply]
   by_cases h : k = i
-  · rw [ite_eq_left h, ite_eq_left h.symm]
+  · rw [ite_eq_left h.symm]
     simp
-  · rw [ite_eq_right h, ite_eq_right (fun h' => h h'.symm)]
+  · rw [ite_eq_right (Ne.symm h)]
     simp
 
 theorem ggQ2s08r4_sign_K_le
@@ -190,7 +192,7 @@ theorem ggQ2s08r4_sign_K_le
       have hpsq : (∏ i, (ggQ2s08r4_basis M f hf).repr v i) *
           (∏ i, (ggQ2s08r4_basis M f hf).repr v i) = 1 := by
         rw [← Finset.prod_mul_distrib]
-        exact Finset.prod_eq_one fun i _ => ggQ2s08r4_zmod3_sq _ (hne_v i)
+        exact Finset.prod_eq_one fun i _ => zmod3_sq_eq_one _ (hne_v i)
       have heneg : (∏ i, (ggQ2s08r4_basis M f hf).repr v i) = -1 :=
         ggQ2s08r4_zmod3_eq_neg_one _ he hpsq
       let s : Fin N → ZMod 3 := fun i =>

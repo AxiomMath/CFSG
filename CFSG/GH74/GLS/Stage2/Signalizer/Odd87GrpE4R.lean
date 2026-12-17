@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Zc
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpQ8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -16,18 +19,6 @@ section
 
 variable {G : Type} [Group G] {z : G} {k : Kind}
 variable {A : Type} [Group A] [Finite A] {a : A} {p : ℕ} {X : Subgroup A}
-
-omit [Finite A] in
-theorem mem_normalizer_of_normal {R : Subgroup A} (hR : R.Normal) (g : A) :
-    g ∈ normalizer (R : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  constructor
-  · intro hr
-    exact hR.conj_mem r hr g
-  · intro hr
-    have := hR.conj_mem _ hr g⁻¹
-    simpa [mul_assoc] using this
 
 theorem SubData.R_comm (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J : Subgroup A} (d : SubData c J)
     (h : Sl2Cl p (secZ a X J) (secX a X J) (secJ a X J)) : ⁅pCore 2 A, X⁆ = ⊥ := by
@@ -46,11 +37,11 @@ theorem SubData.R_comm (F : E4Hyp G z k) {c : E4Ctx G z A a p X} {J : Subgroup A
     rw [this]
     exact mul_mem hr (hRn.conj_mem _ (inv_mem hr) x)
   have hW2 : IsPGroup 2 ↥W := hR2.to_le hWR
-  have hXR : X ≤ normalizer (R : Set A) := fun x _ => mem_normalizer_of_normal hRn x
+  have hXR : X ≤ normalizer (R : Set A) := fun x _ => normalizer_of_normal hRn x
   have hXW : X ≤ normalizer (W : Set A) := fun x hx =>
-    CoreA.mem_normalizer_commutator (mem_normalizer_of_normal hRn x) (le_normalizer hx)
+    mem_normalizer_commutator_of_mem (normalizer_of_normal hRn x) (le_normalizer hx)
   have haW : a ∈ normalizer (W : Set A) :=
-    CoreA.mem_normalizer_commutator (mem_normalizer_of_normal hRn a) c.a_mem_normalizer
+    mem_normalizer_commutator_of_mem (normalizer_of_normal hRn a) c.a_mem_normalizer
   have hsetup : Setup412 p W X a :=
     { prime := c.A4.prime, odd := c.A4.odd, W2 := hW2, Xp := c.A4.pgroup, XW := hXW, zW := haW,
       z2 := c.z2, zX := c.a_mem_normalizer, comm := c.A4.comm, Cz := fun w _ hw => c.inv w hw }

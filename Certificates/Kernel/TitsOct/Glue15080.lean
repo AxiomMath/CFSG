@@ -61,7 +61,7 @@ theorem nb0 : ∃ k < 5, nbK lpD PL 0 k = 1755 := by
   exact ⟨k, by rw [degK_eq] at hk; simpa using hk, e⟩
 
 theorem aF_B {j : ℕ} (hj : j < 5) : aF j 0 = 0 ∧ aF j • titsLine 0 = titsLine 0 := by
-  obtain ⟨h1, h2⟩ := fixV_sound (allN_iff'.1 fix0 j hj)
+  obtain ⟨h1, h2⟩ := fixV_sound (Raw.Orb.allN_iff.1 fix0 j hj)
   have hf : ∀ y < 1755, gp (FP j) y = ev (wEl (fwPt.getD j [])).1 y :=
     fun y hy => by rw [gp_ev (aF_prep hj) hy]; rfl
   obtain ⟨k, hk, e⟩ := nb0

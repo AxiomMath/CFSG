@@ -45,7 +45,7 @@ theorem case2_G93Case2
     exact congrArg Subtype.val this
   have hz1 : ((zc : ↥L) : GLV V) ≠ 1 := fun hh => hzc1 (Subtype.ext (Subtype.ext hh))
   have hF := natCard_endCommutant_eq_four h.H_irr hg hgo hzcomm hz1 hV
-  have hEnd : EndIsField L 2 := endIsField_of_natCard h.H_irr (by rw [hF]; norm_num)
+  have hEnd : EndIsField L 2 := Harris.G2.endIsField_of_natCard h.H_irr (by rw [hF]; norm_num)
   have hSD : SelfDual L ⊤ := selfDual_of_hatM22 ψ hψ
   have hcentEq := centralizer_eq_center_of_card hF hZ
   have hcentle : Subgroup.centralizer (L : Set (GLV V)) ≤ L := by

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsPair
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517A
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -33,7 +34,7 @@ theorem dvd_card_normalizer_of_spom (hK : K517_4a) {X : Type} [Group X] [Finite 
     p ∣ Nat.card (Subgroup.normalizer (T₁ : Set X)) ∧ p ∣ Nat.card (Subgroup.normalizer (T₂ : Set X)) := by
   obtain ⟨hsimple, hnab⟩ := bad1517_aux_simple_nonabelian (p := p) (S := ↥Ls) (Or.inr hbad)
   have := hsimple
-  have hZ : Subgroup.center ↥Ls = ⊥ := bad1517_aux_center_eq_bot hnab
+  have hZ : Subgroup.center ↥Ls = ⊥ := center_eq_bot_of_nonabelian hnab
   have key : ∃ (Q : TauCeti.PrimePower) (d : TauCeti.ValidLieTypeIndex), Q.p = 2 ∧ p ∣ Q.card + 1 ∧
       (d.1 = TauCeti.LieTypeIndex.B 3 Q ∨ d.1 = TauCeti.LieTypeIndex.twistedD 4 Q) ∧
       Nonempty (↥Ls ≃* (TauCeti.CFSGIndex.lie d).Group) := by

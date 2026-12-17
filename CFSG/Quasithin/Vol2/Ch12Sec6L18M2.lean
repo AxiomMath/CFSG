@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L14b
 public import CFSG.Quasithin.Vol2.KGFact12614NoFF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -205,7 +206,7 @@ theorem factUv12618_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A3
     obtain ⟨y, hy, t, ht, hyt⟩ := hx'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hyt, hp, hj', mul_one]
     exact hy'
@@ -223,11 +224,11 @@ theorem factUv12618_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A3
   have hKA : K ≤ A := InternalSec.autOn_le_autOn_of_le le_sup_left
   have hpowA : ∀ a ∈ A, ∃ k : ℕ, a ^ 2 ^ k ∈ K := by
     intro a ha
-    obtain ⟨⟨x, hxN⟩, hxX, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨x, hxN⟩, hxX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     obtain ⟨k, hk⟩ := hpow x hxX
     refine ⟨k, ?_⟩
     rw [← map_pow]
-    exact QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, by simpa using hk, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, by simpa using hk, rfl⟩
   have hKJ : K ≤ J := by
     rcases KG12614.le_or_inf_eq_bot hKs (hKA.trans hAJ) with h | h
     · exact h
@@ -285,11 +286,11 @@ theorem factUv12618_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A3
   set u₀ : ↥U := ⟨v₀, hv₀U⟩ with hu₀
   have hu₀1 : u₀ ≠ 1 := fun h => hv₀1 (congrArg Subtype.val h)
   have hu₀F : u₀ ∈ fixV K := by
-    rw [fixV_autOn_eq hKvU, Subgroup.mem_subgroupOf]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKvU, Subgroup.mem_subgroupOf]
     exact hv₀K
   have hu₀C : u₀ ∈ commV K := by
     have h1 : v₀ ∈ (commV K).map U.subtype := by
-      rw [Vol2.Ch11.SecC.B51.map_commV_autOn hKvU]
+      rw [NQRigid.commV_autOn_map hKvU]
       exact hVvU hv₀.1
     obtain ⟨u, hu, hue⟩ := h1
     rwa [show u = u₀ from Subtype.ext hue] at hu
@@ -398,7 +399,7 @@ theorem factUv12618_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A3
       apply le_antisymm (Subgroup.map_comap_le _ _)
       intro x hx
       have h2 : x ∈ (commV K).map U.subtype := by
-        rw [Vol2.Ch11.SecC.B51.map_commV_autOn hKvU]
+        rw [NQRigid.commV_autOn_map hKvU]
         exact hVvU hx
       obtain ⟨u, hu, rfl⟩ := h2
       exact ⟨⟨u, hu⟩, hx, rfl⟩
@@ -415,7 +416,7 @@ theorem factUv12618_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A3
         intro x
         refine Subgroup.mem_inf.2 ⟨(x : ↥Wc).2, ?_⟩
         have h1 := (Subgroup.mem_inf.1 ((hfWk _).1 x.2)).1
-        rw [fixV_autOn_eq hKvU, Subgroup.mem_subgroupOf] at h1
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKvU, Subgroup.mem_subgroupOf] at h1
         exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hC.lv_le) h1
       refine le_of_le_of_eq (Nat.card_le_card_of_injective (fun x => ⟨_, hmap x⟩) ?_)
         (card_Vv_inf h1222 hH hv hβ)

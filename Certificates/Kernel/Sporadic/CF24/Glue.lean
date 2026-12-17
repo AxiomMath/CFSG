@@ -30,8 +30,6 @@ local notation "wk" => wordK 1782 11 (mask 11) (pidn 1782 11)
 
 theorem sz : szOK 1782 11 = true := by quickRfl
 
-theorem beq_of {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem zword_one {c : Nat} (hc : c < 14) : zword (suzW [c]) = [zc c] := by
   interval_cases c <;> decide +kernel
 
@@ -63,14 +61,12 @@ theorem yCodes : ∀ c ∈ cf24YCodes, c < 14 := by
   intro c hc
   exact Nat.blt_eq.mp (List.all_eq_true.1 h c hc)
 
-theorem gcS_eq : gcS = 7 := by decide
-
 theorem lx : lettersOK gcS (zword cf24X) = true := by
-  rw [cf24X, zword_codes _ xCodes, gcS_eq]
+  rw [cf24X, zword_codes _ xCodes, KernelCosetJ.SuzTab.gcS_eq]
   exact lettersOK_codes _ xCodes
 
 theorem ly : lettersOK gcS (zword cf24Y) = true := by
-  rw [cf24Y, zword_codes _ yCodes, gcS_eq]
+  rw [cf24Y, zword_codes _ yCodes, KernelCosetJ.SuzTab.gcS_eq]
   exact lettersOK_codes _ yCodes
 
 theorem nthW_eq : ∀ (L : List (List Int)) (h : Nat), nthW L h = L.getD h []
@@ -86,7 +82,7 @@ theorem genA {k : Nat} (hk : k < 7) : (invInnerGenArrs 0)[k]! = unpack 1782 11 (
 
 theorem ell_val {j : Nat} (hj : j < 5) : pc (pc (pc (GH 2) (GH (j + 3))) (pv (GH 2)))
     (pv (GH (j + 3))) = LF j :=
-  beq_of (allN_spec lK j hj)
+  Nat.eq_of_beq_eq_true (allN_spec lK j hj)
 
 theorem ppL {j : Nat} (hj : j < 5) : PP 1782 11 (LF j) := by
   rw [← ell_val hj]
@@ -108,11 +104,11 @@ theorem ellSize : cf24EllArrs.size = 5 := by
 
 theorem ellInv_eq {j : Nat} (hj : j < 5) : (cf24EllArrs.map (invCand 1782))[j]! =
     unpack 1782 11 (LIF j) := by
-  rw [getElem!_map_of_lt (by rw [ellSize]; exact hj), ell_eq hj, invCand_PP (ppL hj),
-    beq_of (allN_spec liK j hj)]
+  rw [KernelOm2.get_map (by rw [ellSize]; exact hj), ell_eq hj, invCand_PP (ppL hj),
+    Nat.eq_of_beq_eq_true (allN_spec liK j hj)]
 
 theorem ppLI {j : Nat} (hj : j < 5) : PP 1782 11 (LIF j) := by
-  rw [← beq_of (allN_spec liK j hj)]
+  rw [← Nat.eq_of_beq_eq_true (allN_spec liK j hj)]
   exact (ppL hj).inv
 
 theorem b0K : B0 = CFSG.KD.CJSuzTab.PB0 := rfl
@@ -121,7 +117,7 @@ theorem b1K : B1 = CFSG.KD.CJSuzTab.PB1 := rfl
 theorem bParts : permB 1782 11 B0 = true ∧ permB 1782 11 B1 = true ∧ pv B0 = B0I ∧ pv B1 = B1I := by
   have h := permB01
   simp only [bAnd_iff] at h
-  exact ⟨h.1, h.2.1, beq_of h.2.2.1, beq_of h.2.2.2⟩
+  exact ⟨h.1, h.2.1, Nat.eq_of_beq_eq_true h.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2⟩
 
 theorem ppB {h : Nat} (hh : h < 2) : PP 1782 11 (BF h) := by
   interval_cases h
@@ -144,7 +140,7 @@ theorem bS {h : Nat} (hh : h < 2) : (#[b0Arr, b1Arr] : Array (Array ℕ))[h]! = 
 
 theorem bSI {h : Nat} (hh : h < 2) : ((#[b0Arr, b1Arr] : Array (Array ℕ)).map (invCand 1782))[h]! =
     unpack 1782 11 (BIF h) := by
-  rw [getElem!_map_of_lt (by simp; omega), bS hh, invCand_PP (ppB hh), bfi hh]
+  rw [KernelOm2.get_map (by simp; omega), bS hh, invCand_PP (ppB hh), bfi hh]
 
 theorem imgW {h : Nat} (hh : h < 7) : imgWords[h]! = nthW IW.W h := by
   have e : IW.W = KernelCosetJ.SuzTabIT.W := rfl
@@ -161,7 +157,7 @@ theorem imgL {h : Nat} (hh : h < 7) : lettersOK 2 imgWords[h]! = true := by
   exact (Array.all_eq_true.1 hil) h (by omega)
 
 theorem sg_val {h : Nat} (hh : h < 7) : wk BF BIF (nthW IW.W h) = SGF h :=
-  beq_of (allN_spec sgK h hh)
+  Nat.eq_of_beq_eq_true (allN_spec sgK h hh)
 
 theorem genSize : suzGenArrs.size = 7 := by
   rw [suzGenArrs, Array.size_map]
@@ -184,11 +180,11 @@ theorem ppSG {h : Nat} (hh : h < 7) : PP 1782 11 (SGF h) := by
   exact imgL hh
 
 theorem sgi_val {h : Nat} (hh : h < 7) : pv (SGF h) = SGIF h :=
-  beq_of (allN_spec sgiK h hh)
+  Nat.eq_of_beq_eq_true (allN_spec sgiK h hh)
 
 theorem sgInv_eq {h : Nat} (hh : h < 7) : (suzGenArrs.map (invCand 1782))[h]! =
     unpack 1782 11 (SGIF h) := by
-  rw [getElem!_map_of_lt (by rw [genSize]; exact hh), sg_eq hh, invCand_PP (ppSG hh), sgi_val hh]
+  rw [KernelOm2.get_map (by rw [genSize]; exact hh), sg_eq hh, invCand_PP (ppSG hh), sgi_val hh]
 
 theorem ppSGI {h : Nat} (hh : h < 7) : PP 1782 11 (SGIF h) := by
   rw [← sgi_val hh]
@@ -198,13 +194,13 @@ theorem x_eq : cf24XArr = unpack 1782 11 XK := by
   have hl : lettersOK 7 (codesZ cf24XCodes) = true := lettersOK_codes _ xCodes
   rw [cf24XArr, cf24X, zword_codes _ xCodes, wordArr, wordA_unpack sz (j := 7)
     (fun _ h' => sg_eq h') (fun _ h' => sgInv_eq h') (fun _ h' => permB_of_pp (ppSG h'))
-    (fun _ h' => permB_of_pp (ppSGI h')) hl, beq_of xK]
+    (fun _ h' => permB_of_pp (ppSGI h')) hl, Nat.eq_of_beq_eq_true xK]
 
 theorem y_eq : cf24YArr = unpack 1782 11 YK := by
   have hl : lettersOK 7 (codesZ cf24YCodes) = true := lettersOK_codes _ yCodes
   rw [cf24YArr, cf24Y, zword_codes _ yCodes, wordArr, wordA_unpack sz (j := 7)
     (fun _ h' => sg_eq h') (fun _ h' => sgInv_eq h') (fun _ h' => permB_of_pp (ppSG h'))
-    (fun _ h' => permB_of_pp (ppSGI h')) hl, beq_of yK]
+    (fun _ h' => permB_of_pp (ppSGI h')) hl, Nat.eq_of_beq_eq_true yK]
 
 theorem lxp : lettersOK 5 cf24XP = true := by decide
 theorem lyp : lettersOK 5 cf24YP = true := by decide
@@ -212,7 +208,7 @@ theorem lyp : lettersOK 5 cf24YP = true := by decide
 theorem xyParts : wk LF LIF cf24XP = XK ∧ wk LF LIF cf24YP = YK ∧ pc XK YK = pc YK XK := by
   have h := xyK
   simp only [bAnd_iff] at h
-  exact ⟨beq_of h.1, beq_of h.2.1, beq_of h.2.2⟩
+  exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem wL {wd : List Int} (hl : lettersOK 5 wd = true) :
     wordArr 1782 cf24EllArrs wd = unpack 1782 11 (wk LF LIF wd) :=
@@ -251,7 +247,7 @@ theorem pg1 (P x : Nat) : pg 1 (mask 1) P x = if P.testBit x then 1 else 0 := by
   rcases Nat.mod_two_eq_zero_or_one (P / 2 ^ x) with h | h <;> simp [h]
 
 theorem inO1_eq (x : Nat) : cf24InO1 x = (pg 1 (mask 1) OM x == 1) := by
-  rw [pg1, ← beq_of omK, testBit_maskL, cf24InO1]
+  rw [pg1, ← Nat.eq_of_beq_eq_true omK, testBit_maskL, cf24InO1]
   by_cases h : x ∈ cf24O1 <;> simp [h]
 
 theorem bk_canon : canonK 1782 11 (mask 11) (1782 * 11) BK = true := betaK_parts.2.1
@@ -279,8 +275,8 @@ theorem check : cf24PermCheck = true := by
       Nat.beq_refl]
   · simp only [allBelow, List.all_eq_true, List.mem_range]
     intro j hj x hx'
-    rw [ell_eq hj, unpack_getElem!, ite_eq_left hx', inO1_eq, inO1_eq]
-    have e := beq_of (allN_spec (allN_spec oK j hj) x hx')
+    rw [ell_eq hj, WordF.getElem!_unpack, ite_eq_left hx', inO1_eq, inO1_eq]
+    have e := Nat.eq_of_beq_eq_true (allN_spec (allN_spec oK j hj) x hx')
     rw [e]
     exact beq_self_eq_true _
   · simp only [allBelow, List.all_eq_true, List.mem_range]
@@ -288,14 +284,14 @@ theorem check : cf24PermCheck = true := by
     rw [betaArr_eq, ell_eq hj, compA_unpack bk_canon (ppL hj).1, compA_unpack (ppL hj).1 bk_canon,
       eqA_unpack (canonK_pcomp bk_canon (ppL hj).1) (canonK_pcomp (ppL hj).1 bk_canon)]
     exact allN_spec bK j hj
-  · rw [inO1_eq, beq_of p1]
+  · rw [inO1_eq, Nat.eq_of_beq_eq_true p1]
     rfl
-  · rw [t0_eq, unpack_getElem!, ite_eq_left (by norm_num), inO1_eq, beq_of p2]
+  · rw [S26990.t0_eq, WordF.getElem!_unpack, ite_eq_left (by norm_num), inO1_eq, Nat.eq_of_beq_eq_true p2]
     rfl
-  · rw [betaArr_eq, unpack_getElem!, ite_eq_left (by norm_num), inO1_eq, beq_of p3]
+  · rw [betaArr_eq, WordF.getElem!_unpack, ite_eq_left (by norm_num), inO1_eq, Nat.eq_of_beq_eq_true p3]
     rfl
-  · rw [tBetaArr, t0_eq, betaArr_eq, compA_unpack t0_canon bk_canon, unpack_getElem!,
-      ite_eq_left (by norm_num), inO1_eq, beq_of p4]
+  · rw [tBetaArr, S26990.t0_eq, betaArr_eq, compA_unpack t0_canon bk_canon, WordF.getElem!_unpack,
+      ite_eq_left (by norm_num), inO1_eq, Nat.eq_of_beq_eq_true p4]
     rfl
 
 end CertificateChecks.KernelSpor.CF24

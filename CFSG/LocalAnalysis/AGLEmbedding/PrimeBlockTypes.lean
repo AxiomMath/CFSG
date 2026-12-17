@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ZZPrimeDefs
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalCoprimePreimages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -180,12 +181,12 @@ theorem coprime_card_of_nineThreeTwo (hKP : KFactParabolicPrime) {M S L : Subgro
   have hT₁ := isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT
   have hN : Subgroup.normalizer ((T.subgroupOf Lb : Subgroup ↥Lb) : Set ↥Lb) ≤
       Jb.subgroupOf Lb := fun z hz =>
-    Subgroup.mem_subgroupOf.mpr (hNT ⟨z.2, coe_mem_normalizer_of_subgroupOf hT.1 hz⟩)
+    Subgroup.mem_subgroupOf.mpr (hNT ⟨z.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 hz⟩)
   have hne : Jb.subgroupOf Lb ≠
       Subgroup.normalizer ((T.subgroupOf Lb : Subgroup ↥Lb) : Set ↥Lb) := by
     intro heq
     have hJN : Jb ≤ Subgroup.normalizer (T : Set _) := fun j hj => by
-      refine coe_mem_normalizer_of_subgroupOf (x := ⟨j, hJL hj⟩) hT.1 ?_
+      refine GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf (n := ⟨j, hJL hj⟩) hT.1 ?_
       rw [← heq]
       exact Subgroup.mem_subgroupOf.mpr hj
     have hTJ : T ≤ Jb := fun t ht => hNT ⟨hT.1 ht, Subgroup.le_normalizer ht⟩

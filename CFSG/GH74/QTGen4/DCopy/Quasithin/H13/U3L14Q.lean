@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.U3L14Q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14E
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -60,18 +63,18 @@ theorem K_eq_comm_J_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317
   rw [(S.reduced_K_F4 h1332 hD.faithful hD.quasi).2]
 
   have hcomm : ⁅K, thompsonJ T⁆ ≤ pCoreOf 2 K := by
-    refine le_trans (le_inf (commutator_le_of_le_normalizer (hJT.trans hD.T_K)) hle) ?_
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ K
+    refine le_trans (le_inf (comm_le_of_le_normalizer (hJT.trans hD.T_K)) hle) ?_
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ K
       inf_le_left ?_ ((LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk => ?_
-    exact mem_normalizer_inf (le_normalizer hk)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
       (LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hKH hk))
 
   have hKT : (K.subgroupOf (K ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hD.T_K)
   have hO2K : pCoreOf 2 K ≤ T :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 K (K ⊔ T)
-      le_sup_left hKT).trans (pCoreOf_two_le_of_isSylowTwoOf (S.syl le_sup_right))
+      le_sup_left hKT).trans (F53Push.pCoreOf_le_of_sylow (S.syl le_sup_right))
 
   set P := pCoreOf 2 K ⊔ thompsonJ T with hP
   have hPT : P ≤ T := sup_le hO2K hJT
@@ -112,7 +115,7 @@ theorem K_eq_comm_J_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317
   have hPn : (P.subgroupOf (K ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer (hPT.trans le_sup_right)).2 (sup_le hKP hTP)
   exact (le_sup_right (a := pCoreOf 2 K)).trans
-    (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 P (K ⊔ T)
+    (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 P (K ⊔ T)
       (hPT.trans le_sup_right) hPn (S.isP_T.to_le hPT))
 
 end Set14

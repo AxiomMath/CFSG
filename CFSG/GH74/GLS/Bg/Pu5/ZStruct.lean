@@ -61,7 +61,7 @@ theorem mem_cSec_of_mem_zStar (h44 : II4_44) (hquat : II4_4_quat) (hG : IsKPrope
     w ∈ cSec K := by
   have hwC : w ∈ centralizer ({a} : Set G) :=
     rigidProduct_le_cent a (Subgroup.mem_inf.1 hw).1
-  obtain ⟨T, hT, hwT⟩ := exists_isSylowOf_ge' (zpowers_le.2 hwC) (isPGroup_zpowers_of_pow_eq_one hw2)
+  obtain ⟨T, hT, hwT⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (zpowers_le.2 hwC) (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hw2)
   have hwT' : w ∈ T := hwT (mem_zpowers w)
   have hcl := zStruct hquat hG hgen hT w ⟨hwT', hw⟩
   have hle : Subgroup.closure (zGen a T) ≤ cSec K := by
@@ -70,7 +70,7 @@ theorem mem_cSec_of_mem_zStar (h44 : II4_44) (hquat : II4_4_quat) (hG : IsKPrope
     by_cases hKK : K' = K
     · subst hKK
       exact rr_inv_mem_cSec h44 hG hK' hx.2 hx2
-    · exact le_cSec_of_ne (rr_pcomp hK') (rr_pcomp hK) hKK hx.2
+    · exact le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hK') (IVK.Lifted.rigid_isPCompIn hK) hKK hx.2
   exact hle hcl
 
 theorem lpFull (hLP : L292LP) (h44 : II4_44) (hquat : II4_4_quat) (hG : IsKProperSimple G)
@@ -87,7 +87,7 @@ theorem lpFull (hLP : L292LP) (h44 : II4_44) (hquat : II4_4_quat) (hG : IsKPrope
   have hH : IsPGroup 2 ↥(zpowers y ⊔ zpowers b) := isPGroup_zpowers_sup hy2 hb2 hyb'
   have hHC : zpowers y ⊔ zpowers b ≤ centralizer ({a} : Set G) :=
     sup_le (zpowers_le.2 hyC) (zpowers_le.2 hab)
-  obtain ⟨T, hT, hHT⟩ := exists_isSylowOf_ge' hHC hH
+  obtain ⟨T, hT, hHT⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' hHC hH
   have hyT : y ∈ T := hHT (Subgroup.mem_sup_left (mem_zpowers y))
   have hbT : b ∈ T := hHT (Subgroup.mem_sup_right (mem_zpowers b))
   have hcl := zStruct hquat hG hgen hT y ⟨hyT, hy⟩

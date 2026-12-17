@@ -1,10 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BabyTwistPureAFi
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BabyTwistPureDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Twist
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.BRank0
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalThreeB
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Fi23Q.SubClsPure
 
 public section
 
@@ -21,7 +22,7 @@ theorem babyNoPureFourAt_zero : BabyNoPureFourAt 0 := by
     babyInv_zero_map_of_isConj_d _ BThreeFi23.phiB_injective
       ((CFSG.Sporadic.Fi23.isConj_d_iff _).2 ⟨⟨770, by norm_num⟩, rfl⟩)
   obtain ⟨c, hc⟩ := isConj_iff.1 (CFSG.Monster.Existence.babyTableIII.2 0 t _ ht hr)
-  obtain ⟨S, hSC, hScard, hSpure⟩ := PureA.exists_sylow_centralizer_conjPt_pure
+  obtain ⟨S, hSC, hScard, hSpure⟩ := CertificateChecks.KernelFi23Q.sub_pure
   have hS1 : S.map BThreeFi23.phiB ≤
       Subgroup.centralizer {BThreeFi23.phiB (CFSG.Sporadic.Fi23.conjPt 770)} := by
     rintro _ ⟨y, hy, rfl⟩
@@ -32,7 +33,7 @@ theorem babyNoPureFourAt_zero : BabyNoPureFourAt 0 := by
     rw [Subgroup.card_map_of_injective BThreeFi23.phiB_injective, hScard, hr.2,
       show babyCentOrder 0 = 3 ^ 9 * (2 ^ 38 * 5 ^ 2 * 7 ^ 2 * 11 * 13 * 17 * 19) by
         norm_num [babyCentOrder],
-      Fi23Sylow.factorization_three_pow_mul 9 _ (by norm_num)]
+      factorization_three_pow_mul 9 _ (by norm_num)]
   have hD1 : D.map (MulAut.conj c).toMonoidHom ≤
       Subgroup.centralizer {BThreeFi23.phiB (CFSG.Sporadic.Fi23.conjPt 770)} := by
     rintro _ ⟨x, hx, rfl⟩

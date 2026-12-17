@@ -2,7 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14Assembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14Map
-public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassC
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassNOrth
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SymMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SymAut

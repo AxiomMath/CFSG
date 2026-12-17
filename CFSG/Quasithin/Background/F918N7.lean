@@ -7,6 +7,8 @@ import CFSG.Quasithin.Background.B69Red
 public import CFSG.Quasithin.Background.B5NonInputs
 public import CFSG.Quasithin.Background.F918P1
 import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,24 +18,12 @@ open CFSG.Open
 
 section Generic
 
-private theorem n7_mul_pow_mem {G : Type*} [Group G] {K : Subgroup G} {k σ : G} (hk : k ∈ K)
-    (hσ : σ ∈ Subgroup.normalizer (K : Set G)) (n : ℕ) : ∃ k' ∈ K, (k * σ) ^ n = k' * σ ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', hn⟩ := ih
-    have hσn : σ ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hσ n
-    have hc : σ ^ n * k * (σ ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hσn k).mp hk
-    refine ⟨k' * (σ ^ n * k * (σ ^ n)⁻¹), K.mul_mem hk' hc, ?_⟩
-    rw [pow_succ, hn]
-    group
-
 private theorem n7_pCoreOf_eq_bot_of_irr {P : Type} [CommGroup P] [Finite P] (hP : ∀ p : P, p ^ 2 = 1)
     {G K : Subgroup (MulAut P)} (hKG : K ≤ G) (hn : ∀ g ∈ G, ∀ k ∈ K, g * k * g⁻¹ ∈ K)
     (hq : CFSG.IsQuasisimple ↥K) (hirr : XMod.IsIrrSec ↥K (⊥ : Subgroup P) ⊤) :
     pCoreOf 2 G = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hQ2 : IsPGroup 2 ↥(pCoreOf 2 G) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G
   have hQle : pCoreOf 2 G ≤ G := CFSG.LieType.BorelTits.pCoreOf_le 2 G
   have hnot : ¬ K ≤ pCoreOf 2 G := by
@@ -46,7 +36,7 @@ private theorem n7_pCoreOf_eq_bot_of_irr {P : Type} [CommGroup P] [Finite P] (hP
     (fun n hn' l hl => hn n (hQle hn') l hl)
     (fun l hl n hn' => B1Red.conj_mem_pCoreOf (hKG hl) hn') hnot
   have hodd : Odd (Nat.card ↥(XMod.eqvAut ↥K P)) :=
-    InternalSec.odd_card_eqvAut_of_irr hP hirr (InternalSec.exists_noncomm_of_isQuasisimple hq)
+    InternalSec.odd_card_eqvAut_of_irr hP hirr (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
   rw [eq_bot_iff]
   intro q hq'
   have hqe : q ∈ XMod.eqvAut ↥K P := by
@@ -67,19 +57,6 @@ end Generic
 section Restrict
 
 variable {X : Type} [CommGroup X]
-
-theorem n7_map_eq_of_mem_stabSub {U : Subgroup X} {g : MulAut X} (hg : g ∈ stabSub U) :
-    U.map g.toMonoidHom = U := by
-  ext x
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact (hg u).2 hu
-  · intro hx
-    exact ⟨g.symm x, (hg (g.symm x)).1 (by simpa using hx), by simp⟩
-
-private theorem n7_mem_stabSub_of_map_eq {U : Subgroup X} {g : MulAut X} (hg : U.map g.toMonoidHom = U) :
-    g ∈ stabSub U :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hg
 
 private theorem n7_autSub_normal {Y L : Subgroup (MulAut X)} {U : Subgroup X}
     (hN : Y ⊓ stabSub U ≤ Subgroup.normalizer (L : Set (MulAut X))) :
@@ -124,31 +101,17 @@ private theorem n7_autSub_two {L S : Subgroup (MulAut X)} {U : Subgroup X}
       map_one]
   have hκ : resHom U ⟨l, hLs hl⟩ ∈ autSub L U := mem_autSub.mpr ⟨⟨l, hLs hl⟩, hl, rfl⟩
   have hgls : g = ⟨l, hLs hl⟩ * ⟨s, hSs hs⟩ := Subtype.ext hls.symm
-  obtain ⟨k', hk', hpow⟩ := n7_mul_pow_mem hκ hσN (2 ^ e)
+  obtain ⟨k', hk', hpow⟩ := mul_pow_mem_of_normalizes hκ hσN (2 ^ e)
   refine ⟨e, ?_⟩
   rw [hgls, map_mul, hpow, hσe, mul_one]
   exact hk'
-
-private theorem n7_isQuasisimple_autSub {L : Subgroup (MulAut X)} {U : Subgroup X} (hLs : L ≤ stabSub U)
-    (hq : CFSG.IsQuasisimple ↥L) (hne : ∃ l ∈ L, ∃ u ∈ U, l u ≠ u) :
-    CFSG.IsQuasisimple ↥(autSub L U) := by
-  obtain ⟨l, hl, u, hu, hlu⟩ := hne
-  let ψ : ↥L →* ↥(autSub L U) :=
-    ((resHom U).comp (Subgroup.inclusion hLs)).codRestrict (autSub L U)
-      (fun l => mem_autSub.2 ⟨Subgroup.inclusion hLs l, l.2, rfl⟩)
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective (φ := ψ) hq ?_ ⟨⟨l, hl⟩, fun h1 => hlu ?_⟩
-  · intro φ
-    obtain ⟨g, hg, hgφ⟩ := mem_autSub.1 φ.2
-    exact ⟨⟨g, hg⟩, Subtype.ext hgφ⟩
-  · have h2 : resHom U ⟨l, hLs hl⟩ = 1 := congrArg Subtype.val h1
-    exact congrArg (fun φ : MulAut ↥U => ((φ ⟨u, hu⟩ : ↥U) : X)) h2
 
 private theorem n7_isIrrSec_autSub {L : Subgroup (MulAut X)} {U : Subgroup X} (hLs : L ≤ stabSub U)
     (hirr : XMod.IsIrr ↥L U) : XMod.IsIrrSec ↥(autSub L U) (⊥ : Subgroup ↥U) ⊤ := by
   obtain ⟨-, hlt, hJ⟩ := hirr
   refine ⟨?_, fun J hJinv _ _ => ?_⟩
-  · obtain ⟨u, hu, hu1⟩ := IsConcreteLE.exists_of_lt hlt
-    refine IsConcreteLE.lt_iff_le_and_exists.mpr ⟨bot_le, ⟨u, hu⟩, trivial, fun h1 => hu1 ?_⟩
+  · obtain ⟨u, hu, hu1⟩ := exists_mem_notMem_of_lt hlt
+    refine lt_iff_le_and_exists_mem_notMem.mpr ⟨bot_le, ⟨u, hu⟩, trivial, fun h1 => hu1 ?_⟩
     rw [Subgroup.mem_bot] at h1 ⊢
     exact congrArg Subtype.val h1
   · have hinv : XMod.IsInv ↥L (J.map U.subtype) := by
@@ -169,14 +132,6 @@ end Restrict
 section Final
 
 variable {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
-
-private theorem n7_Lb_le_stabSub (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) : Lb ≤ stabSub Vb := by
-  subst hML
-  intro g hg u
-  refine ⟨fun hu => ?_, fun hu => h.irr.1 ⟨g, hg⟩ u hu⟩
-  have h1 := h.irr.1 ⟨g, hg⟩⁻¹ _ hu
-  change (g⁻¹ : MulAut X) (g u) ∈ Vb at h1
-  simpa using h1
 
 private theorem n7_Tb_le_normalizer (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) :
     Tb ≤ Subgroup.normalizer (Lb : Set (MulAut X)) := by
@@ -210,7 +165,7 @@ theorem z35_b4Hyp (hA21 : AsA21SQTKSection) (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb
   have hirr : XMod.IsIrrSec ↥(autSub Lb Vb) (⊥ : Subgroup ↥Vb) ⊤ :=
     n7_isIrrSec_autSub hLs (hML ▸ h.irr)
   have hO2 := n7_pCoreOf_eq_bot_of_irr hexp hle hn hq hirr
-  have hF := InternalSec.quasithinGenFitting_eq_of_two_pow hle hn (B1Red.isQuasisimple_to_open hq) htwo hO2
+  have hF := InternalSec.quasithinGenFitting_eq_of_two_pow hle hn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) htwo hO2
   obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := h.qsqtk
   have hS : SQTKGroup S := ⟨fun p hp hp2 => hSQT p hp hp2, hK⟩
   have hLX : Lb ≤ Mb ⊔ Tb := hML ▸ le_sup_left
@@ -305,7 +260,7 @@ theorem z35_four (h : Z35 Mb Tb Lb Vb) (hidx : (Tb ⊓ stabSub Vb).relIndex Tb �
       ⟨1, Tb.one_mem, (n7_map_eq_of_mem_stabSub ((stabSub Vb).one_mem)).symm⟩
     have hmemt : Vb.map t.toMonoidHom ∈ {S : Subgroup X | ∃ t ∈ Tb, S = Vb.map t.toMonoidHom} :=
       ⟨t, ht, rfl⟩
-    have hne : Vb ≠ Vb.map t.toMonoidHom := fun he => htn (n7_mem_stabSub_of_map_eq he.symm)
+    have hne : Vb ≠ Vb.map t.toMonoidHom := fun he => htn (LocalAnalysis.UniquenessCase.PartTwo.s16e_twoO_mem_stabSub he.symm)
     exact disjoint_iff.mp (h.indep.pairwiseDisjoint hmem1 hmemt hne)
 
 end Final

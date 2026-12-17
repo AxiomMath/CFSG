@@ -55,7 +55,7 @@ theorem exists_fixed_order_four_uThree {G : Type} [Group G] [Finite G] {K : Subg
   have hq : 2 < 2 ^ m :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm2)
   have hZK : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd (eKP.trans (Sec4.projSUEquivUnitaryPSU 2 m hGF)).symm
+    center_eq_bot_congr (eKP.trans (Sec4.projSUEquivUnitaryPSU 2 m hGF)).symm
       (KFacts.center_unitaryPSU_three_eq_bot hGF hq)
   have hcardK : Nat.card (K ⧸ aschbacherSolvableCore 3 K) = ordTwistedA 2 (2 ^ m) :=
     (Nat.card_congr eKP.toEquiv).trans (KFacts.card_projSU_three_two hm1)

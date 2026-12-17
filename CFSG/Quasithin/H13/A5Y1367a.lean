@@ -17,42 +17,31 @@ section Transfer
 
 variable {G : Type} [Group G]
 
-theorem autOn_commutator {W A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (W : Set G))
-    (hB : B ≤ Subgroup.normalizer (W : Set G)) :
-    autOn ⁅A, B⁆ W = ⁅autOn A W, autOn B W⁆ := by
-  unfold autOn
-  rw [← Subgroup.map_commutator]
-  congr 1
-  apply Subgroup.map_injective (Subgroup.normalizer (W : Set G)).subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hA hB)]
-
 theorem conjAct_mem_autOn_of_le {U W Z : Subgroup G} (hWU : W ≤ U)
     (hZW : Z ≤ Subgroup.normalizer (W : Set G)) {g : G}
     (hgU : g ∈ Subgroup.normalizer (U : Set G)) (hgW : g ∈ Subgroup.normalizer (W : Set G))
     (h : conjAct U ⟨g, hgU⟩ ∈ autOn Z U) : conjAct W ⟨g, hgW⟩ ∈ autOn Z W := by
-  obtain ⟨z, hzZ, hzg⟩ := Setup.mem_autOn_iff.1 h
-  refine Setup.mem_autOn_iff.2 ⟨⟨z, hZW hzZ⟩, hzZ, ?_⟩
+  obtain ⟨z, hzZ, hzg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 h
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨z, hZW hzZ⟩, hzZ, ?_⟩
   ext w
   have h1 := congrArg (fun φ : MulAut ↥U => ((φ ⟨w, hWU w.2⟩ : ↥U) : G)) hzg
-  simp only [Setup.coe_conjAct_apply] at h1
-  rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+  simp only [F95gens_conjAct_apply] at h1
+  rw [F95gens_conjAct_apply, F95gens_conjAct_apply]
   exact h1
 
 theorem autOn_le_of_autOn_le {U W X Z : Subgroup G} (hWU : W ≤ U)
     (hXU : X ≤ Subgroup.normalizer (U : Set G)) (hZW : Z ≤ Subgroup.normalizer (W : Set G))
     (h : autOn X U ≤ autOn Z U) : autOn X W ≤ autOn Z W := by
   intro φ hφ
-  obtain ⟨x, hxX, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+  obtain ⟨x, hxX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   exact conjAct_mem_autOn_of_le hWU hZW (hXU hxX) x.2
-    (h (Setup.mem_autOn_iff.2 ⟨⟨x, hXU hxX⟩, hxX, rfl⟩))
+    (h (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨x, hXU hxX⟩, hxX, rfl⟩))
 
 theorem conjAct_eq_one_of_mem_centralizer {W : Subgroup G} {g : G}
     (hgN : g ∈ Subgroup.normalizer (W : Set G)) (hgC : g ∈ Subgroup.centralizer (W : Set G)) :
     conjAct W ⟨g, hgN⟩ = 1 := by
   ext w
-  rw [Setup.coe_conjAct_apply, MulAut.one_apply]
+  rw [F95gens_conjAct_apply, MulAut.one_apply]
   have h := Subgroup.mem_centralizer_iff.mp hgC (w : G) w.2
   show g * (w : G) * g⁻¹ = w
   rw [← h, mul_inv_cancel_right]
@@ -101,7 +90,7 @@ theorem le_normalizer_jStar :
   intro h hh
   have key : ∀ k ∈ autOn Y W, ∀ x ∈ jStar Y T W, k * x * k⁻¹ ∈ jStar Y T W := fun k hk x hx =>
     conjSub_jStar_le hk ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  refine B6.mem_normalizer_of_forall_mem (key h hh) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key h hh) fun x hx => ?_
   have := key h⁻¹ (Subgroup.inv_mem _ hh) x hx
   simpa using this
 
@@ -180,7 +169,7 @@ theorem b53Hyp_jStar (hWT : W ≤ T) (hTY : T ≤ Y) (hR : IsTwoReducedIn Y W)
       show ((ρ y : ↥X) : MulAut ↥W) = j
       rw [hy]
   refine ⟨pCoreOf_jStar hTY hR, jStar_eq_ffJ hR.2.2.1 hWT hTY hYW, ↥H, inferInstance,
-    inferInstance, f.ker, inferInstance, InternalSec.sqtkGroup_subgroup hSQ H,
+    inferInstance, f.ker, inferInstance, SBd19F.sqtkGroup_subgroup hSQ H,
     ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem b56Cases_jStar (h56 : AsB56) (hWT : W ≤ T) (hTY : T ≤ Y) (hR : IsTwoReducedIn Y W)

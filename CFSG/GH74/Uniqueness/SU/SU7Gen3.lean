@@ -11,27 +11,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU7.Gen
 
 open Subgroup
 
-theorem card_map_mul_card_inf_ker {X H : Type*} [Group X] [Group H] (f : X →* H)
-    (R : Subgroup X) : Nat.card (R.map f) * Nat.card ↥(R ⊓ f.ker) = Nat.card R := by
-  let g : ↥R →* H := f.comp R.subtype
-  have hr : g.range = R.map f := by
-    ext y
-    simp only [g, MonoidHom.mem_range, Subgroup.mem_map, MonoidHom.comp_apply,
-      Subgroup.coe_subtype, Subtype.exists]
-    exact ⟨fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩, fun ⟨a, ha, h⟩ => ⟨a, ha, h⟩⟩
-  have hk : g.ker = (R ⊓ f.ker).subgroupOf R := by
-    ext ⟨r, hr⟩
-    simp only [g, MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype,
-      Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    exact ⟨fun h => ⟨hr, h⟩, fun h => h.2⟩
-  have h1 := Subgroup.card_mul_index g.ker
-  have h2 : Nat.card g.ker = Nat.card ↥(R ⊓ f.ker) := by
-    rw [hk]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [h2, Subgroup.index_ker, hr] at h1
-  rw [mul_comm]
-  exact h1
-
 theorem normal_le_of_central_sylow {H : Type*} [Group H] [Finite H] {D A : Subgroup H}
     (hDn : ∀ h : H, ∀ d ∈ D, h * d * h⁻¹ ∈ D) (hAD : A ≤ D)
     (hAc : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) (hAp : IsPGroup 2 A) (hAidx : ¬ 2 ∣ A.relIndex D)

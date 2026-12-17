@@ -9,6 +9,8 @@ import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.GH74.GLS.IVK.L2.Fixed
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIIDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,40 +61,6 @@ theorem mem_range_conj_H6 (φ : MulAut H6) : φ ∈ (MulAut.conj : H6 →* MulAu
   rw [h]
   exact Subgroup.mem_top φ
 
-theorem center_eq_bot_of_isSimpleGroup {T : Type*} [Group T] [IsSimpleGroup T]
-    [Group.IsPerfect T] : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : T, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    have htop : commutator T = ⊤ := Group.IsPerfect.commutator_eq_top
-    have hbot : commutator T = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact hcomm y x
-    obtain ⟨a, b, hab⟩ := exists_pair_ne T
-    apply hab
-    have ha : a ∈ (⊥ : Subgroup T) := by rw [← hbot, htop]; exact Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup T) := by rw [← hbot, htop]; exact Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-
-theorem center_eq_bot_of_mulEquiv {T T' : Type*} [Group T] [Group T'] (ψ : T ≃* T')
-    (h : Subgroup.center T = ⊥) : Subgroup.center T' = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : ψ.symm z ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro a
-    apply ψ.injective
-    rw [map_mul, map_mul, ψ.apply_symm_apply]
-    exact hz (ψ a)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot, ← ψ.apply_symm_apply z, hz', map_one]
-
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 
 theorem center_layer_eq_bot_of_sp62 (h : Ctx434Core G A M Q)
@@ -127,8 +95,8 @@ theorem false_of_sp62 (h : Ctx434Core G A M Q)
     have : Group.IsPerfect (layer G ⧸ Subgroup.center (layer G)) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (layer G)))
         (QuotientGroup.mk'_surjective _)
-    exact center_eq_bot_of_mulEquiv θ center_eq_bot_of_isSimpleGroup
-  have hinj := conj_injective_of_center_eq_bot hZX
+    exact center_eq_bot_congr θ center_eq_bot_of_isSimpleGroup_of_isPerfect
+  have hinj := conj_injective_of_center_bot hZX
   have hout : ¬ 3 ∣ Nat.card (Outer H6) := by
     rw [card_outer_H6]
     norm_num
@@ -137,7 +105,7 @@ theorem false_of_sp62 (h : Ctx434Core G A M Q)
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, hA27]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h θ)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h θ)
   have hPp : IsPGroup 3 P := IsPGroup.of_card (n := 3) (by rw [hP27]; norm_num)
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW zH tH)
     (by rw [card_wreathW_zH, factorization_card_H6]; norm_num) hPp

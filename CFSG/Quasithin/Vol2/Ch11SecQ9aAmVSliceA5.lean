@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F918Z8Op4d
 public import CFSG.Quasithin.Background.HSU3Borel
 public import CFSG.Quasithin.SteinbergBYEvenUnitaryTwoThreeControl
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmV
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -29,12 +30,6 @@ private theorem eq_two_of_psl_card_sixty {f : ℕ} (hf : 1 ≤ f) (hc : 2 ^ f * 
     have : 8 * 63 ≤ 2 ^ f * (4 ^ f - 1) := Nat.mul_le_mul h8 (by omega)
     omega
 
-private theorem sz_eq_suzukiMatrixGroup_A5 (n : ℕ) :
-    Sz n = CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup n :=
-  (show CFSG.Theory.Comparator.SzModel n = Sz n by
-      simp only [CFSG.Theory.Comparator.SzModel, CFSG.Theory.Comparator.SzGenerators, CFSG.Open.Sz,
-        CFSG.Open.SzGenerators]).symm.trans (CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup n)
-
 private theorem card_ne_sixty_of_sz (a : ℕ) {K : Type} [Group K] (e : K ≃* ↥(Sz a)) :
     Nat.card K ≠ 60 := by
   intro h60
@@ -42,7 +37,7 @@ private theorem card_ne_sixty_of_sz (a : ℕ) {K : Type} [Group K] (e : K ≃* �
   · rw [Nat.card_congr e.toEquiv, card_sz_zero] at h60
     omega
   · rw [Nat.card_congr e.toEquiv,
-      Nat.card_congr (MulEquiv.subgroupCongr (sz_eq_suzukiMatrixGroup_A5 a)).toEquiv,
+      Nat.card_congr (MulEquiv.subgroupCongr (SignalizerFunctorTheorem.McBride.SzModel.sz_eq_suzukiMatrixGroup a)).toEquiv,
       opq4d_card_suzukiMatrixGroup (m := a) (by omega)] at h60
     have h8 : 8 ≤ 2 ^ (2 * a + 1) := by
       calc 8 = 2 ^ 3 := by norm_num

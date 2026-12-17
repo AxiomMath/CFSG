@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.IrrBound
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5Three.OrderFourteen
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem threeBound_four : ThreeBound 4 64 := by
     have : Nontrivial V := (Module.finrank_pos_iff (R := ZMod 2) (M := V)).1 (by omega)
     have hmem := irr_orders (by omega) (by omega) hirr h3
     have hdvd : Nat.card Y ∣ 20160 := by
-      rw [← card_linEquiv_four hV]; exact Subgroup.card_subgroup_dvd_card Y
+      rw [← natCard_GL_four hV]; exact Subgroup.card_subgroup_dvd_card Y
     simp only [irrOrders, Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with h | h | h | h | h | h | h | h | h | h
     · omega

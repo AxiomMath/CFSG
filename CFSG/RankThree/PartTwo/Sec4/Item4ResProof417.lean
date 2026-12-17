@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -32,20 +33,6 @@ theorem IsQuad417.le_normalizer (h45 : Item4_5) {G : Type} [Group G] [Finite G]
   exact h45 G hG A hA3 (Or.inr ⟨hAe, m, hm, hcard⟩) L (mem_thetaComponents_of_isComponent3 hL)
 
 namespace Res417
-
-theorem isSLThreePiAt_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {q : ℕ}
-    (h : IsSLThreePiAt Y q) : IsSLThreePiAt X q := by
-  obtain ⟨K, hK, hKf, h⟩ := h
-  refine ⟨K, hK, hKf, ?_⟩
-  rcases h with ⟨h1, h2, ⟨f⟩⟩ | ⟨h1, h2, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, h2, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨h1, h2, ⟨e.trans f⟩⟩
-
-theorem isoLThreePi_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    [Fact p.Prime] (h : IsoLThreePi Y p f) : IsoLThreePi X p f := by
-  rcases h with ⟨h1, ⟨e'⟩⟩ | ⟨h1, ⟨e'⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨h1, ⟨e.trans e'⟩⟩
 
 end Res417
 
@@ -97,7 +84,7 @@ theorem exists_field_of_inducesOuterTheta (h47 : Item4_7) {G : Type} [Group G] [
     (Subgroup.mem_centralizer_iff.mp hcAC.2 x hx)
   have hAH : A ≤ H := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (hcomm c hcAC.1 a ha).symm
-  have hH : SectionFourHyp H := sectionFourHyp_subgroup hG H
+  have hH : SectionFourHyp H := Census.sectionFourHyp_subgroup hG H
   have h3H : 3 ∣ Nat.card (Subgroup.center H) := by
     have hz : (⟨c, hcH⟩ : H) ∈ Subgroup.center H := by
       rw [Subgroup.mem_center_iff]
@@ -131,7 +118,7 @@ theorem exists_field_of_inducesOuterTheta (h47 : Item4_7) {G : Type} [Group G] [
     refine hSL ⟨p, e, inferInstance, he, ?_⟩
     rcases h with h | h
     · exact Or.inl (isSLThreePiAt_congr eθ.symm h)
-    · exact Or.inr (isoLThreePi_congr eθ.symm h)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 eθ.symm h)
   rcases h47' with ⟨p, e, _, -, -, -, hf⟩ | ⟨p, e, _, -, he, -, hsl, -⟩ | ⟨-, hf⟩ |
       ⟨n, hn, hsl, -⟩ | ⟨n, -, -, hgf, -⟩
   · exact ⟨a, haA, Or.inl (hk _ hf)⟩

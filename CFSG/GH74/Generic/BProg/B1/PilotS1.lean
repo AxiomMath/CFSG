@@ -23,8 +23,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Main.Bridge
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
@@ -62,6 +60,12 @@ public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,20 +76,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.S3 CFSG.GH
 open CFSG.GH74.Generic.BProg.B1.PilotS5
 
 section Gen
-
-theorem card_map_eq_of_inj {G N : Type*} [Group G] [Group N] (π : G →* N) (S : Subgroup G)
-    (h : ∀ s ∈ S, π s = 1 → s = 1) : Nat.card ↥(S.map π) = Nat.card ↥S := by
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun s : S => (⟨π s, Subgroup.mem_map_of_mem _ s.2⟩ : S.map π)) ⟨?_, ?_⟩).symm
-  · intro a b hab
-    have h1 : π ((a : G)⁻¹ * b) = 1 := by
-      have := congrArg Subtype.val hab
-      simp only at this
-      rw [map_mul, map_inv, this, inv_mul_cancel]
-    have h2 : (a : G)⁻¹ * b = 1 := h _ (S.mul_mem (S.inv_mem a.2) b.2) h1
-    exact Subtype.ext (inv_mul_eq_one.1 h2)
-  · rintro ⟨_, g, hg, rfl⟩
-    exact ⟨⟨g, hg⟩, rfl⟩
 
 theorem exists_lift_elementaryAbelian_pow {G H : Type*} [Group G] [Finite G] [Group H] (ρ : G →* H)
     {p : ℕ} (hp : p.Prime) (hker : ¬ p ∣ Nat.card ρ.ker) (E : Subgroup H) (hE : E ≤ ρ.range)
@@ -122,7 +112,7 @@ theorem exists_lift_elementaryAbelian_pow {G H : Type*} [Group G] [Finite G] [Gr
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P'))
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero k hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero k hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have hSinj : ∀ x ∈ S.map P'.subtype, ∀ y ∈ S.map P'.subtype, ρ x = ρ y → x = y := by
@@ -261,7 +251,7 @@ theorem exists_y_of_e8 {x : G} {K A : Subgroup G} (hx : orderOf x = 2)
       IsElementaryAbelian.subgroupOf hAC
     exact IsElementaryAbelian.map (proj x)
   have hAbc : Nat.card ↥Ab = 8 := by
-    rw [hAb, imgBar, card_map_eq_of_inj, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv,
+    rw [hAb, imgBar, card_map_of_forall_eq_one, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv,
       hA8]
     intro g hg hg1
     exact eq_one_of_proj_eq_one (Subtype.ext (hAsq g hg)) hg1
@@ -291,7 +281,7 @@ theorem exists_y_of_e8 {x : G} {K A : Subgroup G} (hx : orderOf x = 2)
   obtain ⟨hbmem, hbne, hb2⟩ := bar_facts hKC hyK hy2
   have hyne : bar x y ∉ zpowers (xbar x) := by
     intro hmem
-    rcases mem_zpowers_of_two (PilotS5.orderOf_xbar hx) hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hmem with h | h
     · exact hbne h
     · have h1 : proj x ⟨x, hxC⟩ = proj x ⟨y, hyC⟩ := by
         rw [← bar_of_mem hyC, h]; rfl
@@ -423,7 +413,7 @@ theorem shape1_data {x : G} {K : Subgroup G} (hG : Gen4 G) (hx : orderOf x = 2)
     exact Subgroup.mem_subgroupOf.1 (mem_of_two_pow_eq_one_of_map_mem hK.2 h2 hxbar)
   set e : ↥(imgBar x K) ≃* P := eK.symm.trans eP with he
   have hzc : ∀ g ∈ imgBar x K, g * xbar x = xbar x * g := fun g _ => xbar_comm x g
-  have hez : e ⟨xbar x, hxbar⟩ = z₀ := hP.equiv_central e hxbar hzc (PilotS5.orderOf_xbar hx)
+  have hez : e ⟨xbar x, hxbar⟩ = z₀ := hP.equiv_central e hxbar hzc (L5U5.orderOf_xbar hx)
   have hKc : IsComponent (imgBar x K) := by
     obtain ⟨-, Kb, hKb, -, hmap, -⟩ := hK
     show IsComponent ((K.subgroupOf (centralizer ({x} : Set G))).map
@@ -434,7 +424,7 @@ theorem shape1_data {x : G} {K : Subgroup G} (hG : Gen4 G) (hx : orderOf x = 2)
   refine ⟨hxK, hKc.1, IsSL4Model.natCard_center hS, hP.split1Like e hxbar hez, fun w hw => ?_,
     fun E hE hel hc => hP.e8_of_equiv e hxbar hez E hE hel hc⟩
   have : w ∈ zpowers (xbar x) := by rw [← hB2.2.2.1]; exact hw
-  exact mem_zpowers_of_two (PilotS5.orderOf_xbar hx) this
+  exact ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) this
 
 omit [Finite G] in
 theorem source_le {x : G} {K A : Subgroup G} (hxK : x ∈ K) (hA : IsSource2 x K A) :

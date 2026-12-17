@@ -18,7 +18,7 @@ theorem l143RowsT_ON (T : Type)
     [Group T] (hT : Nonempty (T ≃* CFSG.Blueprint.NativeSporadic.ON)) : L143Rows T := by
   obtain ⟨ψ⟩ := hT
   have : Finite CFSG.Blueprint.NativeSporadic.ON :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   have : Finite T := Finite.of_equiv _ ψ.symm.toEquiv
   intro x hx3 _
   have hP : IsPGroup 3 (Subgroup.zpowers x) :=

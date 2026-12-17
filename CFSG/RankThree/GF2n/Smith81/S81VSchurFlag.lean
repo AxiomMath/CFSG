@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81UElem
 public import CFSG.LinearAlgebra.S81JSchurEq
 import TauCeti.RepresentationTheory.Unipotent.Solvable
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
+import CFSG.TauCeti.LinearAlgebra.Matrix.Triangular
 
 public section
 
@@ -12,52 +14,6 @@ open CFSG CFSG.Open CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary 
   CFSG.RankThree.GF2n.Smith81 CFSG.RankThree.GF2n.Smith81.U6Cube
 
 variable {F : Type} [Field F]
-
-private theorem s81v_sub_one_mem_flag {V : Type*} [AddCommGroup V] [Module F V] {n : ℕ}
-    (b : Basis (Fin n) F V) {T : V →ₗ[F] V}
-    (hT : (LinearMap.toMatrixAlgEquiv b T).IsUpperUnitriangular) (i : ℕ) {v : V}
-    (hv : v ∈ Submodule.span F (b '' {j | (j : ℕ) < i + 1})) :
-    (T - 1) v ∈ Submodule.span F (b '' {j | (j : ℕ) < i}) := by
-  obtain ⟨hTu, hTd⟩ := (Matrix.isUpperUnitriangular_def _).mp hT
-  have hle : Submodule.span F (b '' {j | (j : ℕ) < i + 1}) ≤
-      (Submodule.span F (b '' {j | (j : ℕ) < i})).comap (T - 1) := by
-    rw [Submodule.span_le]
-    rintro _ ⟨j, hj, rfl⟩
-    rw [SetLike.mem_coe, Submodule.mem_comap, Basis.mem_span_image]
-    intro k hk
-    rw [Finset.mem_coe, Finsupp.mem_support_iff] at hk
-    simp only [Set.mem_ofPred_eq] at hj ⊢
-    by_contra hki
-    apply hk
-    have hjk : j ≤ k := by
-      rw [Fin.le_iff_val_le_val]
-      omega
-    rcases hjk.lt_or_eq with hlt | heq
-    · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
-      rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
-        Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
-    · subst heq
-      have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
-      rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
-        Basis.repr_self, Finsupp.single_eq_same, sub_self]
-  exact hle hv
-
-private theorem s81v_commute_of_mem_span {V : Type*} [AddCommGroup V] [Module F V]
-    {S : Set (V →ₗ[F] V)}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, Commute x y) {y z : V →ₗ[F] V} (hy : y ∈ Submodule.span F S)
-    (hz : z ∈ Submodule.span F S) : Commute y z := by
-  induction hy using Submodule.span_induction with
-  | mem x hx =>
-    induction hz using Submodule.span_induction with
-    | mem w hw => exact hS x hx w hw
-    | zero => exact Commute.zero_right _
-    | add a c _ _ ha hc => exact ha.add_right hc
-    | smul r a _ ha => exact ha.smul_right r
-  | zero => exact Commute.zero_left _
-  | add a c _ _ ha hc => exact ha.add_left hc
-  | smul r a _ ha => exact ha.smul_left r
 
 private theorem s81v_finrank_eq_three {N : Submodule F ((Fin 6 → F) →ₗ[F] (Fin 6 → F))}
     {W : Submodule F (Fin 6 → F)} (hW1 : ∀ y ∈ N, ∀ w ∈ W, y w = 0)
@@ -148,7 +104,7 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
     induction hy using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨a, rfl⟩ := hx
-      exact s81v_sub_one_mem_flag b (hb a) i hv
+      exact sub_one_mem_flag b (hb a) i hv
     | zero => simp
     | add x z _ _ hx hz => exact Submodule.add_mem _ hx hz
     | smul r x _ hx => exact Submodule.smul_mem _ r hx
@@ -158,11 +114,11 @@ theorem exists_schur_space [Finite F] [CharP F 2] {E : Subgroup (GL (Fin 6) F)}
       rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hcomm]
     exact (hρc.sub_right (Commute.one_right _)).sub_left (Commute.one_left _)
   have hcommN : ∀ y ∈ N, ∀ z ∈ N, Commute y z := fun y hy z hz =>
-    s81v_commute_of_mem_span hcommS hy hz
+    commute_of_mem_span hcommS hy hz
   have hfun : ∀ a : E, Matrix.toLin' (nilpOf ((a : GL (Fin 6) F))) = ρ a - 1 := by
     intro a
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, LinearMap.sub_apply, one_apply_eq_self, hact]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.sub_apply, one_apply_eq_self, hact]
     simp only [nilpOf, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hNeq : N = Submodule.map
       (Matrix.toLin' : Matrix (Fin 6) (Fin 6) F ≃ₗ[F] ((Fin 6 → F) →ₗ[F] (Fin 6 → F))).toLinearMap

@@ -83,37 +83,10 @@ theorem lemma_1_2_1_one (hK : LocalSQTK G) (h39 : A39ForSQTKCat) {H : Subgroup G
   cCompSpan_eq_perfectCore_of_subgroup H
     (h39 _ (sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH)).1
 
-theorem commutator_le_pCoreOf_inf_of_le {H L₁ L₂ : Subgroup G} (h₁ : L₁ ∈ cComp H)
-    (h₂ : L₂ ∈ cComp H) (hc : ⁅L₁, L₂⁆ ≤ pCoreOf 2 H) :
-    ⁅L₁, L₂⁆ ≤ pCoreOf 2 L₁ ⊓ pCoreOf 2 L₂ ∧ pCoreOf 2 L₁ ⊓ pCoreOf 2 L₂ ≤ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn₁ := le_normalizer_of_mem_cComp h₁ h₂
-  have hn₂ := le_normalizer_of_mem_cComp h₂ h₁
-  have hc₁ : ⁅L₁, L₂⁆ ≤ L₁ := Subgroup.le_normalizer_iff_commutator_le_left.mp hn₁
-  have hc₂ : ⁅L₁, L₂⁆ ≤ L₂ := by
-    rw [Subgroup.commutator_comm]
-    exact Subgroup.le_normalizer_iff_commutator_le_left.mp hn₂
-  have hLH₁ : L₁ ≤ H := le_of_mem_cComp h₁
-  have hLH₂ : L₂ ≤ H := le_of_mem_cComp h₂
-  have hpH : IsPGroup 2 (pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have hnormO : ∀ {L : Subgroup G}, L ≤ H →
-      L ≤ Subgroup.normalizer ((L ⊓ pCoreOf 2 H : Subgroup G) : Set G) := by
-    intro L hLH x hx
-    refine Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, ?_⟩
-    exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hLH hx)
-  have hle₁ : L₁ ⊓ pCoreOf 2 H ≤ pCoreOf 2 L₁ :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (hnormO hLH₁)
-      (hpH.to_le inf_le_right)
-  have hle₂ : L₂ ⊓ pCoreOf 2 H ≤ pCoreOf 2 L₂ :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (hnormO hLH₂)
-      (hpH.to_le inf_le_right)
-  refine ⟨le_inf (fun x hx => hle₁ ⟨hc₁ hx, hc hx⟩) (fun x hx => hle₂ ⟨hc₂ hx, hc hx⟩), ?_⟩
-  exact inf_le_left.trans (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp h₁))
-
 theorem lemma_1_2_1_two (hK : LocalSQTK G) (h37 : A37ForSQTKCat) {H L₁ L₂ : Subgroup G}
     (hH : pCoreOf 2 H ≠ ⊥) (h₁ : L₁ ∈ cComp H) (h₂ : L₂ ∈ cComp H) (hne : L₁ ≠ L₂) :
     ⁅L₁, L₂⁆ ≤ pCoreOf 2 L₁ ⊓ pCoreOf 2 L₂ ∧ pCoreOf 2 L₁ ⊓ pCoreOf 2 L₂ ≤ pCoreOf 2 H :=
-  commutator_le_pCoreOf_inf_of_le h₁ h₂
+  Quasithin.commutator_le_pCoreOf_inf_of_le_sq h₁ h₂
     (commutator_le_pCoreOf_of_ne
       (h37 _ (sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH)) h₁ h₂ hne)
 

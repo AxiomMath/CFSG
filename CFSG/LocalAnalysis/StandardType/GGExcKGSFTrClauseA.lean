@@ -16,27 +16,6 @@ namespace GGSFTr
 variable {t : StatedLieTag} {n f p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G]
   {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
 
-private theorem toB_injective : Function.Injective T.toB := by
-  intro b b' h
-  apply T.toHom_injective
-  have h1 : ((T.toB b : M.Bfull) : GGAutU t n f) =
-      ((T.toB b' : M.Bfull) : GGAutU t n f) := congrArg Subtype.val h
-  rwa [T.toB_val, T.toB_val] at h1
-
-private theorem toB_ne_one {b : Bs} (hb : b ≠ 1) : T.toB b ≠ 1 := by
-  intro h
-  exact hb (T.toB_injective (by rw [h, map_one]))
-
-private theorem hom_eq_coe_toB (b : Bs) :
-    T.hom ⟨(b : G), T.bs_le b.2⟩ = ((T.toB b : M.Bfull) : GGAutU t n f) := by
-  rw [T.toB_val b, T.toHom_apply b]
-
-private theorem fwd_inf_centralizer_singleton_eq (b : Bs) :
-    T.fwd (ψ.range ⊓ Subgroup.centralizer {(b : G)}) =
-      (ggPsiU t n f).range ⊓
-        Subgroup.centralizer {((T.toB b : M.Bfull) : GGAutU t n f)} := by
-  rw [T.fwd_inf_centralizer_singleton (⟨b, T.bs_le b.2⟩ : T.N), T.hom_eq_coe_toB b]
-
 theorem clauseA (h : GGClauseA t n f p (ggPsiU t n f) M.Bfull M.S M.π M.coord) :
     GGClauseA t n f p ψ Bs M.S M.π T.coord := by
   intro b hb L hcomp

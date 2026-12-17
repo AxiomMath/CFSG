@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Unitary.FixedData
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Assembly
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -70,7 +71,7 @@ theorem not_commute_of_orderOf_prime_dvd {p r : ℕ} (hp : p.Prime) (h5 : 5 ≤ 
   intro hux
   have h1 := orderOf_dvd_of_commute_of_mem_P hp h5 hF hu hu1 hux
   rw [hx] at h1
-  have hmod := two_pow_mod_three_of_odd (hp.odd_of_ne_two (by omega))
+  have hmod := two_pow_mod_three_odd (hp.odd_of_ne_two (by omega))
   have hpos : 0 < 2 ^ p := by positivity
   rcases (Nat.Prime.dvd_mul hr).mp h1 with h3 | h2
   · have : r = 3 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h3

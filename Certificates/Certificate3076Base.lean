@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SortTreeSound
 public import Certificates.Kernel.MonsterB.Sp8OrbData
 public import Mathlib.Data.Nat.Bits
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ theorem vec_ok : natCertOK vecAct 45 vecValid 1 vecCert = true ∧ vecCert.pts.s
   obtain ⟨h1, h2, h3⟩ := natBfs_tree (fuel := 300) (by norm_num) (by norm_num) tV eV
   refine ⟨h1, h2, fun x hx h0 => ?_⟩
   have hv := (allN_iff _ _).1 vV (x - 1) (by omega)
-  rw [beq_iff] at hv
+  rw [CFSG.beq_eq_true] at hv
   obtain ⟨i, hi, e⟩ := Array.mem_iff_getElem.1 ((h3 x).2 ⟨x - 1, by omega, by rw [hv]; omega⟩)
   refine ⟨i, by rw [← h2]; exact hi, ?_⟩
   rw [getElem!_pos vecCert.pts i hi]

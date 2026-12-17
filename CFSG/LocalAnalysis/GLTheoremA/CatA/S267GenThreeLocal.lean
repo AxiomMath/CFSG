@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenDefs
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcCensus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +27,7 @@ private theorem threeTwoWitness_lie (d : TauCeti.ValidLieTypeIndex)
     rcases Nat.lt_or_ge n 2 with hn | hn
     · obtain rfl : n = 1 := by omega
       obtain ⟨⟨hp, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := hc
-      have h1 : (-1 : K) ≠ 1 := neg_one_ne_one_of_card hp h2 hK
+      have h1 : (-1 : K) ≠ 1 := neg_one_ne_one_of_card_pow hp h2 hK
       refine (threeTwoWitness_psl_two_odd (Ring.two_ne_zero fun h => h1 ?_) ?_).of_mulEquiv
         e.symm
       · exact neg_one_eq_one_iff.2 h

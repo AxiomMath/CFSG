@@ -60,7 +60,7 @@ theorem KD264Y1KerB3_even (d : ValidLieTypeIndex) (q : PrimePower) (hd : d.1 = .
     exact h4
   let φ := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj 3 q hd1 hp
     (le_refl 3)
-  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_map φ hE
+  have hE' : CFSG.Open.IsElemAbelian 3 (E.map φ.toMonoidHom) := isElemAbelian_three_map φ hE
   have hc' : Nat.card (E.map φ.toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective φ.injective, hc]
   have hK := kerConcl_sp3 ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hd1⟩) hK3 hK4

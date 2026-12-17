@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Fi23.Tr.Points
+import Certificates.Kernel.Fi23C.Final
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -130,7 +132,7 @@ theorem b_mul_b : b * b = b⁻¹ := by
   rw [eq_inv_iff_mul_eq_one]
   apply mat_injective
   rw [mat_mul, mat_mul, mat_b, mat_one, mul_assoc]
-  exact matrixFacts.B_inv
+  exact CertificateChecks.KernelFi23M.matrixFacts.B_inv
 
 theorem rep_tbi :
     Rep 137632 tbi b⁻¹ := by
@@ -161,7 +163,7 @@ theorem rep_tdd :
 
 theorem trAct_spec :
     ∀ k, ∀ m < 137632, trAct orb trc.orb tdd tbi k m = idx 137632 (conjPt k) m :=
-  treeAct_spec rep_pa rep_pb rep_tbi rep_tdd a_inv conjPt conjPt_eq
+  CertificateChecks.KernelFi23C.treeAct_rep rep_pa rep_pb rep_tbi rep_tdd a_inv conjPt conjPt_eq
 
 theorem trAct_lt
     {k m : ℕ} (hm : m < 137632) : trAct orb trc.orb tdd tbi k m < 137632 := by

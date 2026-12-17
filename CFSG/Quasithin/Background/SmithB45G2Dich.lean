@@ -89,7 +89,7 @@ theorem repLie_quad_of_rho {f m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) M)
       rw [← Matrix.mulVec_mulVec, hΦ', hΦ', Matrix.mulVec_mulVec, ← hMx, ← hMy, hE,
         Matrix.zero_mulVec]
     exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, hv v, map_zero, LinearMap.zero_apply])
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hv v, map_zero, LinearMap.zero_apply])
   obtain ⟨P, Q, hPQ⟩ := tRep_single_iso (K := K) E lab j₀ hlab
   set φ := frK (F := K) E (j₀ : ℕ) with hφ
   have hR : ∀ g, ((lab j₀).rep g).map φ = P * tRep K E lab g * Q := fun g => by

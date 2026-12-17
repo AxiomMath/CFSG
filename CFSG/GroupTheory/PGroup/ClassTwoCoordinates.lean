@@ -115,26 +115,13 @@ theorem eElt_mem_of_forall_mem {n : ℕ} {H : Subgroup G} {f : Fin n → G}
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
     exact H.pow_mem (hf i) _
 
-theorem eElt_append {m k : ℕ} (v : Fin m → G) (w : Fin k → G) (c : Fin m → ZMod 2)
-    (d : Fin k → ZMod 2) :
-    eElt (Fin.append v w) (Fin.append c d) = eElt v c * eElt w d := by
-  have h : (fun i => Fin.append v w i ^ (Fin.append c d i).val) =
-      Fin.append (fun i => v i ^ (c i).val) (fun j => w j ^ (d j).val) := by
-    funext i
-    refine Fin.addCases ?_ ?_ i
-    · intro i
-      simp [Fin.append_left]
-    · intro j
-      simp [Fin.append_right]
-  rw [eElt, eElt, eElt, h, List.ofFn_fin_append, List.prod_append]
-
 theorem eElt_eq_castAdd_mul_natAdd {m n : ℕ} (f : Fin (m + n) → G)
     (v : Fin (m + n) → ZMod 2) :
     eElt f v = eElt (fun i : Fin m => f (Fin.castAdd n i)) (fun i => v (Fin.castAdd n i)) *
       eElt (fun j : Fin n => f (Fin.natAdd m j)) (fun j => v (Fin.natAdd m j)) := by
   conv_lhs => rw [← Fin.append_castAdd_natAdd (m := m) (n := n) (f := f)]
   conv_lhs => rw [← Fin.append_castAdd_natAdd (m := m) (n := n) (f := v)]
-  exact eElt_append _ _ _ _
+  exact SectionRank.QTK.Insp443.eElt_append _ _ _ _
 
 theorem eElt_ofAdd_cols {n : ℕ} (B : Matrix (Fin n) (Fin n) (ZMod 2))
     (v : Fin n → ZMod 2) :

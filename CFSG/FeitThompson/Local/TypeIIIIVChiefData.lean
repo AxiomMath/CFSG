@@ -11,6 +11,8 @@ import CFSG.FeitThompson.OddOrder.PConfigChiefFactorLinearModel
 public import CFSG.FeitThompson.OddOrder.ChiefFactorIrreducibleComplementModule
 import CFSG.FeitThompson.Local.ChiefFactorCentralizationFittingBound
 import CFSG.FeitThompson.Local.RankTwoSectionChiefFactorCentralization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -519,7 +521,7 @@ theorem FPF_type_iii_iv_chief_data
     exact hcfg.coprime_natCard_H_sup
   have hfpf : IsFixedPointFreeOn U W₁ := by
     intro b hb hb1
-    rw [centralizerIn_eq, centralizer_coe_eq_centralizer_singleton (rfl : zpowers b = zpowers b)]
+    rw [centralizerIn_eq, centralizer_coe_eq_of_zpowers_eq (rfl : zpowers b = zpowers b)]
     refine le_antisymm (fun x hx => ?_) bot_le
     obtain ⟨hxU, hxc⟩ := Subgroup.mem_inf.1 hx
     have h1 : x ∈ (⁅M, M⁆ : Subgroup G) ⊓ centralizer ({b} : Set G) :=
@@ -557,3 +559,17 @@ theorem FPF_type_iii_iv_chief_data
 end CFSG.FeitThompson.Proofs
 
 end
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+open CFSG.FeitThompson
+open Prep06
+open CFSG.FeitThompson.Prep05
+open scoped commutatorElement
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+
+public theorem prep06_hallCoreIn_eq_hallCoreOf {G : Type*} [Group G] (M : Subgroup G) :
+    (Prep06.hallCoreIn M : Subgroup G) = hallCoreOf M := (rfl)
+
+end CFSG.FeitThompson.Proofs

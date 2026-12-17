@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.FusionE
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.Basic
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.SylowLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -33,13 +34,6 @@ private theorem wongS_orderOf_cM : orderOf cM = 4 := by
 private theorem wongS_orderOf_c1 : orderOf D.c1 = 4 := by
   rw [show D.c1 = D.i1 cM from rfl, orderOf_injective D.i1 D.inj1 cM]
   exact wongS_orderOf_cM
-
-private theorem wongS_two_pow_factorization_14400 : 2 ^ (14400 : ℕ).factorization 2 = 64 := by
-  rw [Nat.factorization_def 14400 Nat.prime_two]
-  have h1 : (14400 : ℕ) = 2 ^ 6 * 225 := by norm_num
-  rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 225)]
-  norm_num
 
 theorem centralizer_t_inf_centralizer_v_le_S [Finite G] :
     centralizer {D.t} ⊓ centralizer {D.v} ≤ D.S := by
@@ -95,22 +89,22 @@ theorem card_S [Finite G] : Nat.card D.S = 64 := by
     rw [hTv_eq]
     refine (closure_le _).mpr ?_
     rintro g (rfl | rfl | rfl | rfl | rfl)
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_right (mem_zpowers D.c1)
-    · exact mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_right (mem_zpowers D.c1)
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
     · have hc2 : D.c2 = D.c1⁻¹ * D.w := by
         rw [show D.w = D.c1 * D.c2 from rfl]
         group
       rw [hc2]
-      exact mul_mem (mem_sup_right (inv_mem (mem_zpowers D.c1)))
-        (mem_sup_left (subset_closure (by simp)))
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers D.c1)))
+        (Subgroup.mem_sup_left (subset_closure (by simp)))
     · have ht : D.t ∈ closure {D.r, D.h1, D.h2, D.w} :=
         zpowers_le.mpr (subset_closure (by simp)) D.t_mem_zpowers_h1
       have hr : D.r ∈ closure {D.r, D.h1, D.h2, D.w} := subset_closure (by simp)
       have hu : D.u = D.t * D.r := by
         rw [show D.r = D.t * D.u from rfl, ← mul_assoc, D.t_mul_t, one_mul]
       rw [hu]
-      exact mul_mem (mem_sup_left ht) (mem_sup_left hr)
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_left hr)
   have hS2 : IsPGroup 2 D.S := hSup2.to_le hS_le
   obtain ⟨k, hk⟩ := hS2.exists_card_eq
   have hle : Tv ≤ D.S := by
@@ -163,7 +157,7 @@ theorem isSylow_S [Finite G] : ∃ P : Sylow 2 G, (P : Subgroup G) = D.S := by
   have hU : CFSG.ABGLocalTools.IsSylowOf 2 D.S (centralizer {D.t}) := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card D.S_le_centralizer_t ?_
     rw [card_S D, D.hyp.card_centralizer]
-    exact wongS_two_pow_factorization_14400.symm
+    exact two_pow_factorization_14400.symm
   have htS : D.t ∈ D.S := wongS_t_mem D
   have hchar : ((zpowers D.t).subgroupOf D.S).Characteristic := by
     rw [← D.center_S]

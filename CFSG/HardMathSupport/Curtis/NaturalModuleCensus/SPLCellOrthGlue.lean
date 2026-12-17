@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.SPLCellBig
 public import CFSG.RankThree.PartOne.AUTSL.OmegaModel
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,7 +14,7 @@ open scoped IsMulCommutative
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.RankThree.Classical.SteinbergBY (OrthogonalGates)
-open CFSG.RankThree.PartOne.AUTSL (derivedProjEquiv exists_ne_zero_of_polar_nondegenerate)
+open CFSG.RankThree.PartOne.AUTSL (derivedProjEquiv)
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter (linearConjugationHom)
 
 namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellOrth
@@ -24,25 +25,9 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  have hx' : ∀ z, x * z * x⁻¹ = z := fun z => by
-    have := congrArg (fun a : MulAut G => a z) (MonoidHom.mem_ker.1 hx)
-    simpa [MulAut.conj_apply] using this
-  have : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := hx' z
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  rw [h] at this
-  exact this
-
 theorem fixes_of_comm_conj (h : Subgroup.center G = ⊥) (γ : MulAut G) (y : G)
     (hcomm : γ * MulAut.conj y = MulAut.conj y * γ) : γ y = y := by
-  apply conj_injective_of_center_eq_bot h
+  apply conj_inj_of_center_bot h
   ext z
   have h1 := congrArg (fun a : MulAut G => a (γ.symm z)) hcomm
   simp only [MulAut.mul_apply, MulAut.conj_apply] at h1
@@ -203,7 +188,7 @@ theorem pos_dim : 0 < 2 * n := by have := h.four_le_n; omega
 
 omit [Finite K] in
 theorem exists_ne_zero : ∃ v, Q v ≠ 0 :=
-  exists_ne_zero_of_polar_nondegenerate h.pos_dim Q h.nondegenerate
+  cM1_exists_Q_ne_zero h.pos_dim Q h.nondegenerate
 
 theorem simple_nonabelian : IsSimpleGroup (matrixProjectiveDerived Q) ∧
     ∃ a b : matrixProjectiveDerived Q, a * b ≠ b * a :=
@@ -216,7 +201,7 @@ theorem center_eq_bot : Subgroup.center (matrixProjectiveDerived Q) = ⊥ :=
 
 theorem conj_injective :
     Function.Injective (MulAut.conj : matrixProjectiveDerived Q →* MulAut (matrixProjectiveDerived Q)) :=
-  conj_injective_of_center_eq_bot h.center_eq_bot
+  conj_inj_of_center_bot h.center_eq_bot
 
 omit [Finite K] in
 theorem mem_E_of_five_le (hn : 5 ≤ n) (β : MulAut (matrixProjectiveDerived Q)) :

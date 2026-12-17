@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDown
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +18,6 @@ open scoped commutatorElement
 namespace S8.L83
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem imageMod_mono {p : ℕ} {K I J : Subgroup G} (h : I ≤ J) : imageMod p K I ≤ imageMod p K J := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, h hx, rfl⟩
 
 omit [Finite G] in
 theorem isPGroup_imageMod {p : ℕ} {K S : Subgroup G} (hS : IsPGroup 2 S) :
@@ -39,13 +35,6 @@ theorem imageMod_le_normalizer {p : ℕ} {K I S : Subgroup G}
   intro h
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
   exact (Subgroup.mem_normalizer_iff.1 (hIS (Subgroup.mem_subgroupOf.1 hx))) h
-
-omit [Finite G] in
-theorem barAut_pow_three {K : Subgroup G} {d : G} (hdK : d ∈ Subgroup.normalizer (K : Set G))
-    (hd3 : d ^ 3 = 1) : (barAut 3 K ⟨d, hdK⟩) ^ 3 = 1 := by
-  rw [← map_pow]
-  have h : (⟨d, hdK⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ 3 = 1 := Subtype.ext (by simpa using hd3)
-  rw [h, map_one]
 
 theorem pquot_imageMod {p : ℕ} (hp : p.Prime) {K J : Subgroup G} (hJK : J ≤ K) :
     Nonempty (PQuot p (imageMod p K J) ≃* PQuot p J) := by
@@ -120,7 +109,7 @@ theorem imageMod_component_fix {K J : Subgroup G} {d : G} (hdK : d ∈ Subgroup.
         exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
       set y₀ : ↥M := ⟨d, hdK⟩ with hy₀
       have hy₀p : IsPGroup 3 (Subgroup.zpowers y₀) :=
-        isPGroup_zpowers_of_pow_eq_one (Subtype.ext (by simpa using hd3))
+        ggIsPGroup_zpowers (Subtype.ext (by simpa using hd3))
       set k₀ : ↥M := ⟨(k : G), Subgroup.le_normalizer k.2⟩ with hk₀
       have hk : π k₀ * π y₀ = π y₀ * π k₀ := by
         rw [← map_mul, ← map_mul, hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
@@ -145,14 +134,6 @@ theorem imageMod_component_fix {K J : Subgroup G} {d : G} (hdK : d ∈ Subgroup.
           (QuotientGroup.eq_one_iff n').2 hn', mul_one]
   rw [hfix] at hmap
   exact hmap
-
-theorem pow_transport_apply {Q A : Type*} [Group Q] [Group A] (e : Q ≃* A) (α : MulAut Q) (k : ℕ)
-    (x : A) : (((e.symm.trans α).trans e : MulAut A) ^ k) x = e ((α ^ k) (e.symm x)) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, pow_succ', MulAut.mul_apply]
-    simp
 
 theorem root9_aux {n : ℕ} {β : MulAut ↥(alternatingGroup (Fin n))} (hβ : β ^ 3 = 1)
     {J₂ : Subgroup ↥(alternatingGroup (Fin n))} (hJ₂ : GLAPComponent 3 (fixSubgroup β) J₂)
@@ -213,7 +194,7 @@ theorem root9_aux {n : ℕ} {β : MulAut ↥(alternatingGroup (Fin n))} (hβ : �
     exact Finset.subset_univ _
   · obtain ⟨x, -, hx3, rfl⟩ := AltDown.exists_conj_of_alt hn5 Nat.prime_three (by norm_num) hβ hβ1
     have hJF := AltDown.le_range_ofSubtype_of_glaPComponent Nat.prime_three (by norm_num) hx3 hJ₂
-    set s : Finset (Fin n) := ((x : Equiv.Perm (Fin n)).support)ᶜ with hs
+    set s : Finset (Fin n) := ((x : Equiv.Perm (Fin n)).supportFinset)ᶜ with hs
     obtain ⟨eF⟩ := AltDown.nonempty_range_ofSubtype_equiv s s.card rfl
     have hm5 : 5 ≤ s.card := h24 _ s.card eF hJF
     have : IsSimpleGroup ↥(alternatingGroup (Fin s.card)) :=
@@ -270,7 +251,7 @@ theorem root9_of_fix_component {Q : Type} [Group Q] [Finite Q] {n : ℕ}
       · rintro ⟨h, hh, hhi⟩
         have hmem : e h ∈ (alternatingGroup.ofSubtype s).range := hJs ▸ ⟨h, hh, rfl⟩
         rw [alternatingGroup.mem_range_ofSubtype_iff] at hmem
-        exact hmem (Equiv.Perm.mem_support.2 hhi)
+        exact hmem (Equiv.Perm.mem_supportFinset_iff.2 hhi)
       · intro hi
         have hi' : i ∈ s := hi
         have h8 : (s.erase i).card = 8 := by rw [Finset.card_erase_of_mem hi', hs9]
@@ -288,8 +269,8 @@ theorem root9_of_fix_component {Q : Type} [Group Q] [Finite Q] {n : ℕ}
         have hσs : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin n))) ∈ (alternatingGroup.ofSubtype s).range := by
           rw [alternatingGroup.mem_range_ofSubtype_iff]
           intro u hu
-          have hu' := Equiv.Perm.support_mul_le _ _ hu
-          rw [Equiv.Perm.support_swap (Ne.symm hvi), Equiv.Perm.support_swap (Ne.symm hwv)] at hu'
+          have hu' := Equiv.Perm.supportFinset_mul_subset _ _ hu
+          rw [Equiv.Perm.supportFinset_swap (Ne.symm hvi), Equiv.Perm.supportFinset_swap (Ne.symm hwv)] at hu'
           simp only [Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton] at hu'
           rcases hu' with (rfl | rfl) | (rfl | rfl) <;> assumption
@@ -625,7 +606,7 @@ theorem alt_case (h2013 : I2013At) {K J I S : Subgroup G} {d : G} {n : ℕ} (hKn
     obtain ⟨f⟩ := pquot_imageMod Nat.prime_three hJK
     obtain ⟨g⟩ := hJ9
     exact ⟨f.trans g⟩
-  have hroot9 := root9_of_fix_component e (barAut_pow_three hdK hd3) hcomp hJ9'
+  have hroot9 := root9_of_fix_component e (K148F.k148f_barAut_pow_three hdK hd3) hcomp hJ9'
   have hI8' : IsAltPType 3 (imageMod 3 K I) 8 := by
     obtain ⟨f⟩ := pquot_imageMod Nat.prime_three hIK
     obtain ⟨g⟩ := hI8

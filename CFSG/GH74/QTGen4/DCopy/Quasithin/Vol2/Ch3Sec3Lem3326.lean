@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3326
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 namespace CFSG.Quasithin.H13
@@ -36,12 +39,12 @@ theorem stmt3_3_26_of_F4
   have hVd : ∀ d ∈ D, d ∈ M → CFSG.conjugate (vPlus L T) d = vPlus L T := by
     intro d hdD hdM
     have hZ : d ∈ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
-      Hyp331.normalizer_le_normalizer_of_characteristic (L246C127.omegaOneCenter_le_self T)
+      normalizer_le_normalizer_of_characteristic (quasithinOmegaOneCenter_le_self T)
         (L246C127.characteristic_omegaOneCenter T) (h.DN hdD)
     have hMp : d ∈ Subgroup.normalizer (mPlus L T : Set G) := by
       rw [← h.toSetup331.eq_normalizer h38 h39]
       exact hdM
-    exact A38.map_conj_eq_iff.mpr (inv_mem (mem_normalizer_conjClosure hZ hMp))
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (inv_mem (mem_normalizer_conjClosure_ch62 hZ hMp))
   by_contra hcon
   have hall : ∀ d ∈ D, CFSG.conjugate (vPlus L T) d ≤ qL L T := by
     intro d hd
@@ -53,7 +56,7 @@ theorem stmt3_3_26_of_F4
   set W := conjClosure (vPlus L T) (T ⊔ D) with hWdef
   have hWQ : W ≤ qL L T := by
     refine conjClosure_le fun x hx v hv => ?_
-    obtain ⟨s, hs, d, hd, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer h.DN).mp hx
+    obtain ⟨s, hs, d, hd, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.DN).mp hx
     have hdv : d * v * d⁻¹ ∈ qL L T := by
       refine hall d⁻¹ (D.inv_mem hd) ⟨v, hv, ?_⟩
       simp [MulAut.conj_apply]
@@ -71,7 +74,7 @@ theorem stmt3_3_26_of_F4
   have hWne : W ≠ ⊥ := fun hb => hVne (le_bot_iff.mp (hb ▸ le_conjClosure _ _))
   have hWN : T ⊔ D ≤ Subgroup.normalizer (W : Set G) := le_normalizer_conjClosure _ _
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
-    refine le_normalizer_of_conj_le fun l hl w hw => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl w hw => ?_
     have hc : ⁅l, w⁆ ∈ W := by
       have h1 : ⁅l, w⁆ ∈ ⁅qL L T, L⁆ := by
         rw [Subgroup.commutator_comm]

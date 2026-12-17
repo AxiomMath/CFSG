@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918K0
 public import CFSG.Quasithin.H13.VolIA38Orders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Open CFSG.Quasithin.H13.VolI
 theorem NSCard.ge {N : ℕ} (h : NSCard N) : 660 ≤ N := by
   rcases h with rfl | ⟨p, hp, hp11, rfl⟩
   · norm_num
-  · have h2 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+  · have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
     have h3 : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) :=
       Nat.mul_le_mul hp11 (Nat.sub_le_sub_right (Nat.pow_le_pow_left hp11 2) 1)
     omega
@@ -21,7 +22,7 @@ theorem NSCard.exists_prime_dvd {N : ℕ} (h : NSCard N) : ∃ q : ℕ, q.Prime 
   rcases h with rfl | ⟨p, hp, hp11, rfl⟩
   · exact ⟨11, by norm_num, le_rfl, by norm_num⟩
   · refine ⟨p, hp, hp11, ?_⟩
-    have h2 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+    have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
     have hd : p ∣ 2 * ordA 1 p := h2 ▸ dvd_mul_right p _
     exact Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hp Nat.prime_two).2 (by omega)) hd
 
@@ -46,7 +47,7 @@ theorem not_nsCard_between {N p₀ : ℕ} (hJ : N ≠ 175560) (h1 : p₀ * (p₀
     (h2 : 2 * N < (p₀ + 1) * ((p₀ + 1) ^ 2 - 1)) : ¬ NSCard N := by
   rintro (h | ⟨p, hp, hp11, rfl⟩)
   · exact hJ h
-  · have h3 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+  · have h3 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
     rcases le_or_gt p p₀ with hle | hlt
     · have h4 : p * (p ^ 2 - 1) ≤ p₀ * (p₀ ^ 2 - 1) :=
         Nat.mul_le_mul hle (Nat.sub_le_sub_right (Nat.pow_le_pow_left hle 2) 1)

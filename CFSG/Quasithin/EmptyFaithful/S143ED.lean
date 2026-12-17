@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143EC
 public import CFSG.Quasithin.EmptyFaithful.S143Invol
 public import CFSG.Quasithin.EmptyFaithful.S143EA
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -43,7 +45,7 @@ theorem tilde_mul_self (w : ↥(tildeOf (quasithinOmegaOneCenter T) (uOfL22 T M)
 end Tilde
 
 theorem Counter.goodElt {g : G} (c : Counter T M g) : GoodElt128 T (yOfL22 T M) g :=
-  ⟨c.g_mem, by rw [normalizer_Z_eq_centralizer_of_hyp c.h1281]; exact c.g_nmem⟩
+  ⟨c.g_mem, by rw [Hyp1281Two.normalizer_omegaOneCenter c.h1281]; exact c.g_nmem⟩
 
 theorem E_eq_VZ {g : G} (c : Counter T M g) :
     Hyp1281Two.wOfU T M ⊓ rconj (Hyp1281Two.wOfU T M) g = VZ T M := by
@@ -81,7 +83,7 @@ include c
 
 theorem uOfL22_le_qOf : uOfL22 T M ≤ qOf T :=
   le_pCoreOf_of_le_normalizer 2 c.h1281.uOfL22_le_g1 c.h1281.g1_le_normalizer_uOfL22
-    (c.h1281.sylow.1.to_le (uOfL22_le_T_of_hyp c.h1281))
+    (c.h1281.sylow.1.to_le (Hyp1281Two.uOfL22_le_T c.h1281))
 
 theorem centralizerMod_eq_qOf :
     centralizerMod (quasithinOmegaOneCenter T) (mcOf T) (uOfL22 T M) = qOf T :=
@@ -117,7 +119,7 @@ theorem card_rOf : Nat.card (rOf T M) = 64 := by
   have hWX : Hyp1281Two.wOfU T M ≤
       Subgroup.normalizer (rconj (Hyp1281Two.wOfU T M) g : Set G) :=
     (h.wOfU_le_pCoreOf hU hg).trans (h.pCoreOf_sup_uOfL22_le_normalizer_X hU hg)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hWX
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWX
   rw [sup_comm, ← (h.pCoreOf_sup_uOfL22_eq_wOfU_sup hU hg).1, inf_comm, hEV, h.rank_two,
     card_rconj_eq] at hprod
   have hW : Nat.card (Hyp1281Two.wOfU T M) = 16 := card_wOf c

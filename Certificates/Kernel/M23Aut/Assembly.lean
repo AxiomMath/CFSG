@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23Beta4
 public import Certificates.Kernel.M23Aut.Checks
 public import Certificates.Kernel.M23Aut.ChecksG
 public import CFSG.Certificates.Kernel.M23AutKSound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -149,13 +152,7 @@ theorem prodW_hom {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) (S : List X)
     φ (prodW (wI S) w) = prodW (wI (S.map φ)) w := by
   rw [map_prodW, map_wI]
 
-theorem conj_pow' {X : Type*} [Group X] (c z : X) (k : ℕ) :
-    (c * z * c⁻¹) ^ k = c * z ^ k * c⁻¹ := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, pow_succ]; group
-
-theorem e_eq : e = one 23 := beq_iff.1 (andB_iff.1 ch7108_ab).1
+theorem e_eq : e = one 23 := beq_eq_true.1 (andB_iff.1 ch7108_ab).1
 
 theorem evK_w {X : Type*} [Group X] (φ : X →* Perm (Fin 23)) (S : List X) (w : List ℕ)
     (hw : ∀ l ∈ w, l < 2 * S.length) :
@@ -173,11 +170,11 @@ theorem tabA_eq : ∀ i : Fin 23, nth tabA i = ((m23PermA i : Fin 23) : ℕ) := 
 theorem tabB_eq : ∀ i : Fin 23, nth tabB i = ((m23PermB i : Fin 23) : ℕ) := by decide +kernel
 
 theorem ta_eq : ta = code (ιM m23GenA) := by
-  rw [beq_iff.1 (andB_iff.1 (andB_iff.1 ch7108_ab).2).1, ofFn_eq, code_eq]
+  rw [beq_eq_true.1 (andB_iff.1 (andB_iff.1 ch7108_ab).2).1, ofFn_eq, code_eq]
   exact E_congr fun i hi => (tabA_eq ⟨i, hi⟩).trans (vals_fin (ιM m23GenA) ⟨i, hi⟩).symm
 
 theorem tb_eq : tb = code (ιM m23GenB) := by
-  rw [beq_iff.1 (andB_iff.1 (andB_iff.1 ch7108_ab).2).2, ofFn_eq, code_eq]
+  rw [beq_eq_true.1 (andB_iff.1 (andB_iff.1 ch7108_ab).2).2, ofFn_eq, code_eq]
   exact E_congr fun i hi => (tabB_eq ⟨i, hi⟩).trans (vals_fin (ιM m23GenB) ⟨i, hi⟩).symm
 
 theorem ab_eq : [ta, tb] = [m23GenA, m23GenB].map fun g => code (ιM g) := by
@@ -238,12 +235,12 @@ theorem gens_eq : hA = code (ιM hAM) ∧ hB = code (ιM hBM) ∧ fA = code (ιM
     h.2.2.2.2.trans (evK_ks _ (by decide))⟩
 
 theorem lW_eq : lW = code (ιM lWM) := by
-  rw [beq_iff.1 (andB_iff.1 ch7108_gens.2).1, ab_eq,
+  rw [beq_eq_true.1 (andB_iff.1 ch7108_gens.2).1, ab_eq,
     evK_w ιM _ _ fun l hl => lt_two _ _ (lWW_lt l hl)]
   rfl
 
 theorem lX_eq : lX = code (ιM lXM) := by
-  rw [beq_iff.1 (andB_iff.1 ch7108_gens.2).2, lW_eq, evK_ks _ (by decide), code_mul hn23,
+  rw [beq_eq_true.1 (andB_iff.1 ch7108_gens.2).2, lW_eq, evK_ks _ (by decide), code_mul hn23,
     code_inv hn23, code_mul hn23, lXM, map_mul, map_mul, map_inv]
 
 theorem facts : inHbarK hA = true ∧ inHbarK hB = true ∧ ord8K 23 e hA = true ∧
@@ -312,7 +309,7 @@ theorem hAB_codes : [hA, hB] = [a', b'].map fun g => code (ιH g) := by
 theorem htree : (∀ i < hN, ∃ g ∈ Subgroup.closure {x | x ∈ [a', b']}, code (ιH g) = tC 23 hT i) ∧
     ∀ i j, i < j → j < hN → tC 23 hT i < tC 23 hT j := by
   refine treeK_sound ιH hn23 (PP := hP) (PD := hD) ?_
-    fun i hi => blt_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.1 i hi)
+    fun i hi => blt_eq_true.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.1 i hi)
   rw [← hAB_codes, ← e_eq]
   exact ch7108_htree
 
@@ -332,7 +329,7 @@ theorem iWT_snd : iWT.map Prod.snd = gsI.map fun g => code (ιH g) := by
 theorem itree : (∀ i < iN, ∃ g ∈ Subgroup.closure {x | x ∈ gsI}, code (ιH g) = tC 23 iT i) ∧
     ∀ i j, i < j → j < iN → tC 23 iT i < tC 23 iT j := by
   refine treeK_sound ιH hn23 (PP := iP) (PD := iD) ?_
-    fun i hi => blt_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.2.1 i hi)
+    fun i hi => blt_eq_true.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.2.1 i hi)
   rw [← iWT_snd, ← e_eq]
   exact ch7108_itree
 
@@ -460,7 +457,7 @@ theorem autH_sound (hcard : Nat.card ↥HB ≤ 1920) (γ : ↥HB →* ↥NativeS
         have e : y = cH⁻¹ * y' * cH := by rw [hy']; group
         rw [e, h]; group
       exact (hneγ b').2 hb2.1 this
-    · rw [hy', conj_pow', hy, (hpowγ b' 2).2 hb2.2]
+    · rw [hy', conj_pow_gl, hy, (hpowγ b' 2).2 hb2.2]
       group
   have hji : j ∈ i2 := by
     refine (invAt_iff _ _ _ _ _).1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_inv j hj) ?_
@@ -489,7 +486,7 @@ theorem autH_sound (hcard : Nat.card ↥HB ≤ 1920) (γ : ↥HB →* ↥NativeS
           have e : γ' (a' * b') = cH⁻¹ * (cH * γ' (a' * b') * cH⁻¹) * cH := by group
           rw [e, h]; group
         exact (hneγ _).2 hab5.1 this
-      · rw [hry, conj_pow', (hpowγ _ 5).2 hab5.2]
+      · rw [hry, conj_pow_gl, (hpowγ _ 5).2 hab5.2]
         group) (by
       rw [hcodes, pwK_iff]
       intro w hw
@@ -553,7 +550,7 @@ theorem gsL_codes : [fA, fB, fC, lX] = gsL.map fun g => code (ιL g) := by
 theorem ltree : (∀ i < lN, ∃ g ∈ Subgroup.closure {x | x ∈ gsL}, code (ιL g) = tC 23 lT i) ∧
     ∀ i j, i < j → j < lN → tC 23 lT i < tC 23 lT j := by
   refine treeK_sound ιL hn23 (PP := lP) (PD := lD) ?_
-    fun i hi => blt_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.2.2 i hi)
+    fun i hi => blt_eq_true.1 (CFSG.KS.Raw.Orb.allN_iff.1 ch7108_gidx.2.2 i hi)
   rw [← gsL_codes, ← e_eq]
   exact ch7108_ltree
 

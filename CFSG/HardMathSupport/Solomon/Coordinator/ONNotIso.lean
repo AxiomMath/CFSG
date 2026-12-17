@@ -14,7 +14,7 @@ theorem card_onan_group :
   have b' : CFSG.Blueprint.NativeSporadic.Carrier .ONan ≃*
       (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
   rw [← Nat.card_congr b'.toEquiv]
-  exact CFSG.Sporadic.ON.card_ON
+  exact CFSG.Sporadic.ON.card_ON_eq
 
 theorem inputONNotIso_holds :
     LocalBalance.Lemma56Ns.InputONNotIso := by

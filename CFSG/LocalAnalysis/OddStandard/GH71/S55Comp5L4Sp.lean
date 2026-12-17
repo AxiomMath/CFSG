@@ -14,16 +14,11 @@ variable {K : Type} [Field K]
 
 namespace C5
 
-theorem det_of_mem_statedSp {A : GL (Fin 2 ⊕ Fin 2) K} (hA : A ∈ StatedSp 2 K) :
-    (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).det = 1 :=
-  SymplecticGroup.det_eq_one (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
-    ((ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := K)).le hA))
-
 @[expose] noncomputable def spSL : StatedSp 2 K →* SpecialLinearGroup (Fin 4) K where
   toFun M := ⟨reindexAlgEquiv K K finSumFinEquiv
       ((M : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K), by
     rw [coe_reindexAlgEquiv, det_reindex_self]
-    exact det_of_mem_statedSp M.2⟩
+    exact LocalAnalysis.GLTheoremA.S267.P3.Field.det_of_mem_statedSp_two M.2⟩
   map_one' := Subtype.ext (by simp)
   map_mul' M N := Subtype.ext (by
     change reindexAlgEquiv K K finSumFinEquiv

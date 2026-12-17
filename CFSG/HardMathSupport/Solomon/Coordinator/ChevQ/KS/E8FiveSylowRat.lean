@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE8F.E8Arith5
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveSylowGroup
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveFourGrp
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveFourLift
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem exists_conj_into_sylowRat (hm : IsLift F m) (hK : Nat.card K = ℓ ^ f) 
   have hN : Nat.card (sylowRat F m) = (Nat.card K * Nat.card K + 1) ^ 4 * 5 := by
     rw [card_sylowRat hm hK, card_sylowGrp hm, hT0]
     ring
-  exact factorization_five_eq_of_ordProj _ _ (e8P4_ordProj_five h5) hN
+  exact factorization_eq_of_card _ _ (e8P4_ordProj_five h5) hN
 
 end Rat
 

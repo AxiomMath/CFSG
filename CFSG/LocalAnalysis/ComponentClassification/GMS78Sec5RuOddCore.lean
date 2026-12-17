@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAltern
 public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21L2
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -110,16 +112,6 @@ theorem sq_conj_eq_of_card_four {R : Subgroup G} (hRe : IsElemAbelian 2 R) (hR4 
     _ = r * (r * s) := by rw [hxr, hs']
     _ = s := by rw [← mul_assoc, hrr, one_mul]
 
-omit [Finite G] in
-theorem le_oddCoreIn_of_le_normalizer {K X : Subgroup G} (hXK : X ≤ K)
-    (hX : K ≤ normalizer (X : Set G)) (hodd : Odd (Nat.card X)) : X ≤ oddCoreIn K := by
-  have hn : (X.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hXK).mpr hX
-  have hodd' : Odd (Nat.card (X.subgroupOf K)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hXK).toEquiv]
-  have hle := le_assemblyOddCore hn hodd'
-  intro x hx
-  exact ⟨⟨x, hXK hx⟩, hle hx, rfl⟩
-
 theorem eq_one_of_mem_isPGroup_of_odd_orderOf {P : Type*} [Group P] [Finite P]
     (hP : IsPGroup 2 P) {x : P} {m : ℕ} (hm : Odd m) (hx : orderOf x ∣ m) : x = 1 := by
   obtain ⟨k, hk⟩ := hP.exists_orderOf_eq_pow x
@@ -187,7 +179,7 @@ theorem inf_centralizer_eq_of_twoElements_le {K R : Subgroup G} (hR : IsSylowOf 
       have := key k⁻¹ (inv_mem hk) _ hx
       simpa [mul_assoc] using this
   have hOC : oddCoreIn C = ⊥ := by
-    have hle := le_oddCoreIn_of_le_normalizer ((oddCoreIn_le C).trans hCK)
+    have hle := AS81.le_oddCoreIn_of_odd_normal ((Asc76X.oddCoreIn_le C).trans hCK)
       (hKC.trans (normalizer_le_normalizer_oddCoreIn C)) (odd_card_oddCoreIn C)
     rw [hO] at hle
     exact le_bot_iff.mp hle
@@ -231,10 +223,6 @@ theorem inf_centralizer_eq_of_twoElements_le {K R : Subgroup G} (hR : IsSylowOf 
 
 
 
-theorem card_psl2_four : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  rw [CFSG.Walter.psl2_even_card (by norm_num)]
-  norm_num
-
 theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
     (hK : TightlyEmbedded K) (hR : IsSylowOf 2 R K) (hRe : IsElemAbelian 2 R)
     (hR4 : Nat.card R = 4) (hO : oddCoreIn K = ⊥) (hg : g ∉ normalizer (K : Set G))
@@ -251,10 +239,10 @@ theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
   set a := (Nat.card K).factorization 2 with ha
   have han : a ≤ n := factorization_le_of_caseD hK hg hT hTN hY hn0 φ hφ hker
   have hRa : Nat.card R = 2 ^ a := hR.card_eq
-  have hK₂K : K₂ ≤ K := oUpperTwoPrime_le K
+  have hK₂K : K₂ ≤ K := AS81.oUpper_le' K
   have hK₂Y : K₂ ≤ Y := by
     rw [hY]
-    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨mem_sup_left hx, k, hk⟩
+    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨Subgroup.mem_sup_left hx, k, hk⟩
   have hR2 : ∀ r ∈ R, r ^ 2 = 1 := fun r hr => hRe.2 r hr
   have hRK₂ : R ≤ K₂ := fun r hr => mem_oUpperTwoPrime (hR.le hr) (n := 1) (by simpa using hR2 r hr)
   have hφO : ∀ y : Y, φ y = 1 ↔ (y : G) ∈ oddCoreIn K := fun y => by
@@ -273,12 +261,12 @@ theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
     intro y hy
     have h2 : (φ y).2 = 1 := by simpa [ψ] using hy
     ext1
-    · exact sq_eq_one_multiplicative _
+    · exact sq_eq_one_pi _
     · simp [h2]
   have hcardL : Nat.card PSL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Walter.psl2_even_card hn0
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   have hK₂n : (K₂.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (oUpperTwoPrime_le _)).trans
+    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (AS81.oUpper_le' _)).trans
       ((sup_le le_normalizer hTN).trans (normalizer_le_normalizer_oUpperTwoPrime K)))
   have hL : IsSimpleGroup PSL(2, GaloisField 2 n) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
@@ -412,7 +400,7 @@ theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
     have h60 : IsPGroup 2 PSL(2, GaloisField 2 2) :=
       hCt.of_equiv Subgroup.topEquiv
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp h60
-    rw [card_psl2_four] at hm
+    rw [QuasithinUnique.K1.Alt.card_psl_two_four] at hm
     have h3 : (3 : ℕ) ∣ 2 ^ m := hm ▸ (by norm_num : (3 : ℕ) ∣ 60)
     exact absurd ((Nat.prime_dvd_prime_iff_eq (by norm_num) Nat.prime_two).mp
       ((Nat.Prime.dvd_of_dvd_pow (by norm_num) h3))) (by norm_num)
@@ -437,7 +425,7 @@ theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
     have := key k⁻¹ (inv_mem hk) (inv_mem hkK₂) _ hx
     simpa [mul_assoc] using this
   have hCc1 : Cc = ⊥ := by
-    have := le_oddCoreIn_of_le_normalizer inf_le_left hKCc hCcodd
+    have := AS81.le_oddCoreIn_of_odd_normal inf_le_left hKCc hCcodd
     rw [hO] at this
     exact le_bot_iff.mp this
   refine inf_centralizer_eq_of_forall_prime hR hRe hrR fun y hy p hp hp2 hyp => ?_

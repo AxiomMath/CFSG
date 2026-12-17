@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E6
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Main
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E8
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem famInnerNoPSL2_of_explicit
     (hinner : ExcInnerNoPSL2 τ) : FamInnerNoPSL2 t := by
   intro J _ n p f hp hp2 hadm hm g hg L hL
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e (MulAut.conj g)) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective _).trans hg
   have hβg : ∀ h : adjointGroup τ F, ((MulAut.congr e (MulAut.conj g)) h : ModGL τ F) =
@@ -86,10 +87,10 @@ theorem not_lieModel_psl_two_of_famInner
     ⟨t, 0, r, e, hr, hr2, hadm, hS⟩ (MulAut.conj s) hc2 hc1 L hL
   obtain ⟨-, -, hsub, -, -⟩ := hL
   have hord : orderOf (MulAut.conj s) = 2 := orderOf_eq_prime (by rw [sq]; exact hc2) hc1
-  have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hLm
-  have hZ := GSThmB.X10Rec.center_eq_pPrimeCore hq hs
+  have hs := LieModel.isSimpleGroup_psl_two hLm
+  have hZ := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hLZ : LieModel (↥L ⧸ center ↥L) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ).symm hLm
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ).symm hLm
   have hodd : Odd (Nat.card (center ↥L)) := by
     rw [hZ]
     exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := ↥L))
@@ -170,7 +171,7 @@ theorem false_of_quasisimple_of_famInner
     rw [map_mul, map_mul, map_inv, hm]
   have hJq := (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 J).1 hJ
   obtain ⟨hJsn, hJres, hJqq⟩ := hJq
-  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := FooteLit.isSimpleGroup_of_lieModel_psl_two hJm
+  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJm
   have hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (↥J ⧸ pPrimeCore 2 ↥J)) with h | h
     · exact h
@@ -227,7 +228,7 @@ theorem false_of_quasisimple_of_famInner
     exact LocalCores.isQuasisimple_of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJqq
   have hJm₁ : LieModel (↥(J.map φ) ⧸ pPrimeCore 2 ↥(J.map φ)) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ))
+    LieModel.of_mulEquiv (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ))
       hJm
   exact not_lieModel_psl_two_of_famInner hO ht hfam hr hr2 hadm hS hs2 hs1 hJ₁ hp h5 hJm₁
 

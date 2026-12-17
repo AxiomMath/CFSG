@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerLift
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -25,7 +26,7 @@ variable {G : Type} [Group G] [Finite G]
 noncomputable def statedProjEquivProjSp (n : ℕ) (K : Type) [Field K] :
     StatedProj (StatedSp n K) ≃* CFSG.Assembly.RankThreeEven.projSp n K :=
   (CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk (StatedSp n K)).trans
-    (MulEquiv.subgroupCongr (projImage_statedSp_eq_projSp n K))
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSp n K))
 
 theorem row2_lifts_of_field {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
     (h : Sec12Hyp G p A c L E) (h13 : Sec13Facts G p A c L E) (hEA : E = A)

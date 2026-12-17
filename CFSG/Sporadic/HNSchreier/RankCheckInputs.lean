@@ -1,12 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.HNSchreier.InvolCheckBase
 public import CFSG.Sporadic.HNSchreier.RankData
 public import CFSG.Sporadic.HNSchreier.FAData
-public meta import CFSG.Sporadic.HNSchreier.InvolCheckBase
 public meta import CFSG.Sporadic.HNSchreier.RankData
 public meta import CFSG.Sporadic.HNSchreier.FAData
+public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.InvolCheckInputs
 
 public section
 

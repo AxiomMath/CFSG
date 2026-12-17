@@ -62,7 +62,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
   CFSG.ClassicalInvolution.WeakCT CFSG.LieType.CurtisTits CFSG.ClassicalInvolution.RouteD.TWE.B6
 open CliffordAlgebra
 open CFSG.ClassicalInvolution.RouteD.TWE.B4 (mem_negSpace_iff' mem_posSpace_iff')
-open CFSG.ClassicalInvolution.RouteD.TWT8 (isCompl_pos_neg)
 open CFSG.ClassicalInvolution.Generic (Commutes fundamentalSubgroups)
 open scoped MatrixGroups
 
@@ -112,7 +111,7 @@ theorem eq_of_scalar_involutions (hodd : Odd (Nat.card K)) {L L' : Subgroup (V ‚
       rw [mem_negSpace_iff', mem_posSpace_iff', hv, neg_one_smul, neg_inj]
     have h4 : Module.finrank K (negSpace i') = 4 := finrank_negSpace hodd hL'
     have h4' : Module.finrank K (negSpace i) = 4 := finrank_negSpace hodd hL
-    have hsum := Submodule.finrank_add_eq_of_isCompl (isCompl_pos_neg h2 hi2)
+    have hsum := Submodule.finrank_add_eq_of_isCompl (TWE.B4.isCompl_pos_neg h2 hi2)
     rw [‚Üê hneg, h4, h4'] at hsum
     exact hdim hsum.symm
 

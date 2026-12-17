@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -56,7 +60,7 @@ theorem noCfgSEps_statedSp_two {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   ·
     obtain ⟨H, hH⟩ := hD
     obtain ⟨y, hy⟩ : IsInnerAut α := hH ▸ conjAut_mem_inner_of_charTwo H
-    have hinj := conj_injective_of_center_eq_bot hZT
+    have hinj := conj_inj_of_center_bot hZT
     have hy3 : y ^ 3 = 1 := hinj (by rw [map_pow, hy, hα3, map_one])
     have hy1 : y ≠ 1 := fun h => hc.ne_one (by rw [← hy, h, map_one])
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -69,12 +73,12 @@ theorem noCfgSEps_statedSp_two {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
     have hKN : K ≤ N := by rw [hN, ← hfix]; exact hc.le_perfectResidual
     have hNC : N ≤ autFix α := by rw [hN, hfix]; exact Subgroup.map_subtype_le _
     have hNq : IsQuasisimple N := CFSG.LocalCores.isQuasisimple_of_mulEquiv ι.symm
-      (RonanKChevTwo.SpFour.isQuasisimple_sl2 h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
     have hNZ : Subgroup.center N = ⊥ :=
-      center_eq_bot_of_mulEquiv ι Sec19.Item19Res2Proof.center_sl2_eq_bot
+      GorensteinWalter.center_eq_bot_of_mulEquiv ι center_SL2_eq_bot'
     have hcube := hc.isTypeEpsCube_of_le hKN hNC hNq hNZ
     refine not_isTypeEpsCube_of_card_sl2_even (n := n) hn ?_ hcube
-    rw [Nat.card_congr ι.toEquiv, card_SL_two, hF]
+    rw [Nat.card_congr ι.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF]
   ·
     obtain ⟨φ, hφ, H, hαH⟩ := sp4_even_order_three_field_descent α hα3 hD
     obtain ⟨h3n, -⟩ := eq_frobenius_pow_of_orderOf_eq_three Nat.prime_two hn hF hφ
@@ -89,7 +93,7 @@ theorem noCfgSEps_statedSp_two {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
       ext y
       rw [Sec4.mem_autFix, mem_range_proj_spIncl_iff φ y]
     have eSp : StatedSp 2 (fixedField φ) ≃* StatedProj (StatedSp 2 (fixedField φ)) :=
-      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨proj_injective_of_charTwo, proj_surjective⟩
+      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
     have eα : Sec4.autFix α ≃* StatedProj (StatedSp 2 (fixedField φ)) := by
       rw [hαH]
       exact (((autFixConjEquiv (conjAut 2 F H) (fieldAut 2 F φ)).trans
@@ -125,7 +129,7 @@ theorem noCfgSEps_statedSp_two {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
         exact Group.IsPerfect.not_isSolvable K (Group.isSolvable_of_comm hKab)
       obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna
       have hcube := hc.isTypeEpsCube_of_le hc.le_autFix le_rfl
-        (CFSG.LocalCores.isQuasisimple_of_mulEquiv eα.symm hq) (center_eq_bot_of_mulEquiv eα hZ)
+        (CFSG.LocalCores.isQuasisimple_of_mulEquiv eα.symm hq) (GorensteinWalter.center_eq_bot_of_mulEquiv eα hZ)
       exact not_isTypeEpsCube_of_card_sp4_even hm hcardC hcube
 
 theorem rowSEpsOf_seven_Sp4 (n : ℕ) (hn : 1 ≤ n) : RowSEpsOf (projSp 2 (GaloisField 2 n)) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134LieF4Group
 public import CFSG.LieType.Chevalley.SylowOpposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,53 +11,13 @@ namespace CFSG.Quasithin.F134.LieG2
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.BorelTits CFSG.ABGLocalTools
 open CFSG.Quasithin.F134.LieF4
 
-theorem exists_proper_overgroup_of_not_dvd {Y : Type*} [Group Y] [Finite Y] (hBT : Holds Y 2)
-    {U H : Subgroup Y} (hU : IsSylowOf 2 U ⊤) (hUH : U ≤ H)
-    (hcard : ¬ Nat.card H ∣ (U.subgroupOf H).index.factorial) :
-    ∃ Q : Subgroup Y, Q ≠ ⊤ ∧ H ≤ Q ∧ Subgroup.normalizer (U : Set Y) ≤ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set C := (U.subgroupOf H).normalCore with hC
-  have hCne : C ≠ ⊥ := by
-    intro hbot
-    have h := (U.subgroupOf H).index_normalCore_dvd_factorial_index
-    rw [← hC, hbot, Subgroup.index_bot] at h
-    exact hcard h
-  set V := C.map H.subtype with hV
-  have hVU : V ≤ U := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact Subgroup.mem_subgroupOf.1 (Subgroup.normalCore_le _ hc)
-  have hVne : V ≠ ⊥ := by
-    intro h
-    apply hCne
-    rwa [hV, Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective] at h
-  have hVsub : V.subgroupOf H = C := by
-    rw [hV, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  have hHV : H ≤ Subgroup.normalizer (V : Set Y) := by
-    have hn : (V.subgroupOf H).Normal := by
-      rw [hVsub]
-      exact Subgroup.normalCore_normal _
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le C)).1 hn
-  obtain ⟨S, Q, hQ, hNQ, -, -, hSQ⟩ := hBT V hVne (hU.isPGroup.to_le hVU)
-  have hHQ : H ≤ Q := hHV.trans hNQ
-  exact ⟨Q, hQ, hHQ, normalizer_le_of_isSylowOf
-    (isSylowOf_of_sylow S (Subgroup.le_normalizer.trans hSQ))
-    (hU.of_le (hUH.trans hHQ) le_top) hSQ⟩
-
 section Root
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootSubgroup_single_le_posUnipotent (i : Fin τ.rank) :
-    rootSubgroup τ K (Pi.single i 1) ≤ posUnipotent τ K := by
-  rw [← rootSpan_singleton]
-  exact rootSpan_le_posUnipotent fun α hα => by
-    rw [Set.mem_singleton_iff] at hα
-    subst hα
-    exact ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩
-
 theorem rootSubgroup_single_le_borelGroup (i : Fin τ.rank) :
     rootSubgroup τ K (Pi.single i 1) ≤ borelGroup τ K :=
-  (rootSubgroup_single_le_posUnipotent i).trans le_sup_right
+  (QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i).trans le_sup_right
 
 end Root
 
@@ -85,7 +46,7 @@ theorem card_eq_card_inf_borelGroup_mul [Finite K] {i : Fin τ.rank} {H : Subgro
   have : Finite (ModGL τ K) := finite_modGL
   set X := rootSubgroup τ K (Pi.single i 1) with hX
   have hXspan : rootSpan τ K (inversionSet (simple τ i)) = X := by
-    rw [inversionSet_simple, rootSpan_singleton]
+    rw [inversionSet_simple, SmithCurtis.Chev.rootSpan_singleton]
   have hXB : X ≤ borelGroup τ K := rootSubgroup_single_le_borelGroup i
   have hcardX : Nat.card X = Nat.card K := by
     rw [← hXspan, card_rootSpan_inversionSet, CoxeterSystem.length_simple, pow_one]
@@ -174,7 +135,7 @@ theorem le_borelGroup_or_dvd [Finite K] {i : Fin τ.rank} {H : Subgroup (ModGL �
   by_cases hHB : H ≤ borelGroup τ K
   · exact Or.inl hHB
   right
-  have hXH := (rootSubgroup_single_le_posUnipotent (K := K) i).trans hUH
+  have hXH := (QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent (K := K) i).trans hUH
   have hcard := card_eq_card_inf_borelGroup_mul hXH hHP hHB
   have hUB : posUnipotent τ K ≤ borelGroup τ K := le_sup_right
   obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le (le_inf hUH hUB)
@@ -263,22 +224,13 @@ theorem false_of_le_parabolicSubgroup_of_card_eight [Finite K]
     (by rw [card_sl2_eight hK]; norm_num)
   have hSG := hsyl (S.map ρ) ((Subgroup.map_le_range _ S).trans hM)
     (by rw [Subgroup.card_map_of_injective hρinj, hS]; norm_num)
-  obtain ⟨g, -, hSg⟩ := exists_mem_eq_map_conj_of_isSylowOf (hsyl P hPP hP) hSG
+  obtain ⟨g, -, hSg⟩ := SteinbergBS.isSylowOf_exists_map_conj (hsyl P hPP hP) hSG
   refine noElemNine_sl2_eight hK S (by rw [hS]; norm_num) fun s hs => hρinj ?_
   have hfs : ρ s ∈ P.map (MulAut.conj g).toMonoidHom := hSg ▸ ⟨s, hs, rfl⟩
   obtain ⟨x, hx, hxs⟩ := hfs
   rw [map_pow, ← hxs, map_one, ← map_pow, hexp x hx, map_one]
 
 end RankOne
-
-theorem ncard_posRoots_G2 :
-    {α : Fin Tag.G2.rank → ℤ | IsRoot .G2 α ∧ 0 < height α}.ncard = 6 := by
-  have h : {α : Fin Tag.G2.rank → ℤ | IsRoot .G2 α ∧ 0 < height α} =
-      (((rootFinset .G2).filter fun β => 0 < height β : Finset _) : Set _) := by
-    ext d
-    rw [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, mem_rootFinset]
-  rw [h, Set.ncard_coe_finset]
-  decide +kernel
 
 section G2
 
@@ -299,7 +251,7 @@ theorem le_borelGroup_of_card_eq [Finite K] {n : ℕ}
     ((triangular_borel_structure.{0, 0} .G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
   have hUC : posUnipotent .G2 K ≤ C := le_sup_right.trans hBC
   have hUcard : Nat.card (posUnipotent .G2 K) = 2 ^ (6 * n) := by
-    rw [card_posUnipotent, ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
+    rw [card_posUnipotent, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hU : IsSylowOf 2 ((posUnipotent .G2 K).subgroupOf C) ⊤ := by
     rw [isSylowOf_iff]
@@ -307,17 +259,17 @@ theorem le_borelGroup_of_card_eq [Finite K] {n : ℕ}
   have hUH' : (posUnipotent .G2 K).subgroupOf C ≤ H.subgroupOf C := fun x hx => hUH hx
   have hidx : (((posUnipotent .G2 K).subgroupOf C).subgroupOf (H.subgroupOf C)).index = 9 := by
     have h := (((posUnipotent .G2 K).subgroupOf C).subgroupOf (H.subgroupOf C)).index_mul_card
-    rw [card_subgroupOf_of_le hUH', card_subgroupOf_of_le hUC,
-      card_subgroupOf_of_le hHC, hH] at h
+    rw [natCard_subgroupOf_eq_natCard_of_le hUH', natCard_subgroupOf_eq_natCard_of_le hUC,
+      natCard_subgroupOf_eq_natCard_of_le hHC, hH] at h
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   have hcard : ¬ Nat.card (H.subgroupOf C) ∣
       (((posUnipotent .G2 K).subgroupOf C).subgroupOf (H.subgroupOf C)).index.factorial := by
-    rw [hidx, card_subgroupOf_of_le hHC, hH, hUcard]
+    rw [hidx, natCard_subgroupOf_eq_natCard_of_le hHC, hH, hUcard]
     intro h
     have h12 : 2 ^ 12 ∣ Nat.factorial 9 :=
       (pow_dvd_pow 2 (by omega : 12 ≤ 6 * n)).trans ((Dvd.intro_left _ rfl).trans h)
     exact absurd h12 (by decide)
-  obtain ⟨Q', hQ', hHQ', hNQ'⟩ := exists_proper_overgroup_of_not_dvd
+  obtain ⟨Q', hQ', hHQ', hNQ'⟩ := LieD4.exists_proper_overgroup_of_not_dvd
     (holds_adjointGroup_tag .G2 K 2) hU hUH' hcard
   have hBN : borelGroup .G2 K ≤ Subgroup.normalizer (posUnipotent .G2 K : Set (ModGL .G2 K)) := by
     rw [← (borel_self_normalizers .G2 K).1]

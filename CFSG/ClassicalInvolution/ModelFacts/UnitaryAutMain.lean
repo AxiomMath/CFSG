@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutLift
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutModel
 public import CFSG.ClassicalInvolution.Phan.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -176,16 +177,9 @@ section Galois
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem card_galoisField_two_mul_eq (hq : 5 ≤ p ^ f) :
-    Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p (2 * f) (by omega), ← pow_mul, mul_comm]
-
 theorem unitaryAutClassification (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {d : ℕ} (hd : 3 ≤ d) :
     UnitaryAutClassification (GaloisField p (2 * f)) p f d :=
-  unitaryAutClassification_of_card (card_galoisField_two_mul_eq hq) hp2 hq hd
+  unitaryAutClassification_of_card (card_K hq) hp2 hq hd
 
 theorem unitaryAutClassification_isometry (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {d : ℕ} (hd : 3 ≤ d)
     (X : Type) [Group X] (θ : Su (GaloisField p (2 * f)) p f d →* X)
@@ -208,7 +202,7 @@ theorem unitaryAutClassification_isometry (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {d 
       ((∀ x, σ (σ x) = x) →
         (φ = RingEquiv.refl (GaloisField p (2 * f)) ∨
           φ = unitaryInvolution (GaloisField p (2 * f)) p f) ∧ α.comp α = MonoidHom.id _) :=
-  unitaryAutClassification_isometry_of_card (card_galoisField_two_mul_eq hq) hp2 hq hd X θ hθ
+  unitaryAutClassification_isometry_of_card (card_K hq) hp2 hq hd X θ hθ
     hker σ
 
 end Galois

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdPair
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +56,7 @@ theorem odd_central_trivial (hX : pPrimeCore 2 X = ⊥) {Q : Subgroup X} (hQ : Q
     intro y hy
     exact Odd.of_dvd_nat hodd (orderOf_dvd_of_pow_eq_one hy.2.2)
   have hle : T ≤ pPrimeCore 2 X :=
-    GroupTheory.le_pPrimeCore_of_normal hTn
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hTn
       (Nat.coprime_two_left.2 (IVK.Proofs2.Ivk93Adapt.odd_card_of_forall_odd T hodd'))
   have := hle hvT
   rw [hX, Subgroup.mem_bot] at this
@@ -78,11 +79,6 @@ theorem isSimpleGroup_of_isComponent_center_trivial {Q : Subgroup X} (hQ : IsCom
   have := hQ.1.2.1
   exact MulEquiv.isSimpleGroup e.symm
 
-omit [Finite X] in
-theorem layer_eq_of_unique {Q : Subgroup X} (hQ : IsComponent Q)
-    (hone : ∀ Q' : Subgroup X, IsComponent Q' → Q' = Q) : layer X = Q :=
-  le_antisymm (sSup_le fun K hK => (hone K hK).le) (le_sSup hQ)
-
 theorem center_layer_trivial (hX : pPrimeCore 2 X = ⊥) {x : X} {K₁ K₂ Q : Subgroup X}
     (hx : PairX x K₁ K₂) (hQ : IsComponent Q) (hone : ∀ Q' : Subgroup X, IsComponent Q' → Q' = Q)
     (hQ₁ : K₁ ≤ Q) (hQ₂ : K₂ ≤ Q)
@@ -90,7 +86,7 @@ theorem center_layer_trivial (hX : pPrimeCore 2 X = ⊥) {x : X} {K₁ K₂ Q : 
       ∃ v : X, Odd (orderOf v) ∧ v * x = x * v ∧ (u = v ∨ u = x * v)) :
     ∀ u ∈ Q, (∀ q ∈ Q, u * q = q * u) → u = 1 := by
   intro u huQ huc
-  have hlayer : layer X = Q := layer_eq_of_unique hQ hone
+  have hlayer : layer X = Q := Signalizer.Ivk8.P2S2.layer_eq_of_forall_eq hQ hone
   have hQn : Q.Normal := by
     have hc : (layer X).Characteristic := layer_characteristic
     have : (layer X).Normal := inferInstance
@@ -119,7 +115,7 @@ theorem center_layer_trivial (hX : pPrimeCore 2 X = ⊥) {x : X} {K₁ K₂ Q : 
       rw [← pow_two]
       exact Odd.of_dvd_nat hvodd (orderOf_pow_dvd 2)
     have hv2 : v * v = 1 := odd_central_trivial hX hQn hv2Q hv2c hv2odd
-    have hv1 : v = 1 := L2012.eq_one_of_sq_odd hv2 hvodd
+    have hv1 : v = 1 := eq_one_of_mul_self_of_odd_orderOf hv2 hvodd
     rw [hv1, mul_one] at hu
     subst hu
     have hQC : Q ≤ centralizer ({u} : Set X) := by
@@ -162,7 +158,7 @@ theorem mkH_ne_of_comm {H : Subgroup G} {x y : G} (hxH : x ∈ H) (hyH : y ∈ H
       _ = x⁻¹ * (x⁻¹ * y) * y := by rw [hc.eq]
       _ = (x * x)⁻¹ * (y * y) := by group
       _ = 1 := by rw [hxx, hyy]; simp
-  have h1 := L2012.eq_one_of_sq_odd hsq hodd
+  have h1 := eq_one_of_mul_self_of_odd_orderOf hsq hodd
   apply hne
   have := congrArg Subtype.val h1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one] at this

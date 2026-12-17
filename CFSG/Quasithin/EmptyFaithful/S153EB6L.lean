@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.Quasithin.EmptyFaithful.S153EB6H
 public import CFSG.Quasithin.EmptyFaithful.S153EB6J
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -99,12 +101,6 @@ section GLLevel
 
 variable {n : ℕ}
 
-theorem gl_ext {A B : Matrix.GeneralLinearGroup (Fin n) (ZMod 2)}
-    (h : ∀ v : Fin n → ZMod 2,
-      (A : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v = (B : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v) :
-    A = B :=
-  Units.ext (Matrix.ext_of_mulVec_single fun _ => h _)
-
 theorem gl_mulVec_mul (A B : Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) (v : Fin n → ZMod 2) :
     ((A * B : Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v =
       (A : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec ((B : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v) := by
@@ -151,12 +147,12 @@ theorem exists_comm3_gl (hn : 4 ≤ n) {x : Matrix.GeneralLinearGroup (Fin n) (Z
         · simp [tauK_apply, hl]
   obtain ⟨g, hg⟩ := G64.exists_conj_of_isTransvecGL hx hT
   have hcomm : γc * γt = γt * γc := by
-    apply gl_ext
+    apply gl_ext'
     intro v
     rw [gl_mulVec_mul, gl_mulVec_mul, hγc, hγt, hγt, hγc]
     exact tauK_cblock hjk hj0 hj1 hk0 hk1 v
   have hc3 : γc ^ 3 = 1 := by
-    apply gl_ext
+    apply gl_ext'
     intro v
     rw [pow_succ, pow_two, gl_mulVec_mul, gl_mulVec_mul, hγc, hγc, hγc, gl_mulVec_one]
     exact cblock_cube h2 hjk v
@@ -234,7 +230,7 @@ theorem exists_comm3_of_transvection [Finite V] (hexp : ∀ v : V, v ^ 2 = 1) {n
     (hcard : Nat.card V = 2 ^ n) {a : MulAut V} (ha1 : a ≠ 1)
     (hc : Nat.card ↥(commV (Subgroup.zpowers a)) = 2) :
     ∃ g : MulAut V, orderOf g = 3 ∧ g * a = a * g := by
-  obtain ⟨e⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one hexp hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hexp hcard
   obtain ⟨c, hc3, hcc⟩ := exists_comm3_gl hn (isTransvecGL_autGLe e ha1 hc)
   refine ⟨(autGLe e).symm c, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
@@ -245,7 +241,7 @@ theorem exists_comm3_of_transvection [Finite V] (hexp : ∀ v : V, v ^ 2 = 1) {n
 
 theorem isSimple_mulAut [Finite V] (hexp : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 3 ≤ n)
     (hcard : Nat.card V = 2 ^ n) : IsSimpleGroup (MulAut V) := by
-  obtain ⟨e⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one hexp hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hexp hcard
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := Bridge.isSimple_sl_zmod2 n hn
   let ι : Matrix.SpecialLinearGroup (Fin n) (ZMod 2) ≃* Matrix.GeneralLinearGroup (Fin n) (ZMod 2) :=
     MulEquiv.ofBijective Matrix.SpecialLinearGroup.toGL

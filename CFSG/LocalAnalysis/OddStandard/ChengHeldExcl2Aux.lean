@@ -167,7 +167,7 @@ theorem relIndex_sup_zpowers_eq_two {G : Type*} [Group G] [Finite G] {H : Subgro
     · left; rw [hk, h]; simp
     · right; rw [hk, h]; simp
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
-  refine ⟨⟨μ, mem_sup_right (mem_zpowers μ)⟩, fun b => ?_⟩
+  refine ⟨⟨μ, Subgroup.mem_sup_right (mem_zpowers μ)⟩, fun b => ?_⟩
   have hb : (b : G) ∈ (H : Set G) * (zpowers μ : Set G) := by rw [← hcoe]; exact b.2
   obtain ⟨h, hh, y, hy, hb'⟩ := hb
   have hb'' : h * y = (b : G) := hb'

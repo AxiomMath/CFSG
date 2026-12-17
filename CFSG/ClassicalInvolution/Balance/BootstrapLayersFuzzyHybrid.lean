@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyPairFrames
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationHybrid
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

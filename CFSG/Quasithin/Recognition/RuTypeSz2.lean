@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Sz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -90,27 +91,6 @@ theorem frob20_orderOf_w {X : Type*} [Group X] [Finite X] (hX : Nat.card X = 20)
     rw [h1, orderOf_one] at hu
     norm_num at hu
 
-theorem meta_mem_normalizer {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h1
-    rw [← this]
-    exact hy
-
 theorem meta_isComplement {X : Type*} [Group X] [Finite X] {m n : ℕ} (hmn : Nat.Coprime m n)
     {u w : X} (hu : orderOf u = m) (hw : orderOf w = n) (hX : Nat.card X = m * n) :
     (zpowers u).IsComplement' (zpowers w) := by
@@ -132,7 +112,7 @@ theorem meta_normal {X : Type*} [Group X] [Finite X] {m n k : ℕ} (hmn : Nat.Co
   have hc := meta_isComplement hmn hu hw hX
   have hK : zpowers w ≤ Subgroup.normalizer (zpowers u : Set X) := by
     rw [Subgroup.zpowers_le]
-    refine meta_mem_normalizer fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← conj_zpow, hr]
     exact zpow_mem (pow_mem (Subgroup.mem_zpowers u) k) j

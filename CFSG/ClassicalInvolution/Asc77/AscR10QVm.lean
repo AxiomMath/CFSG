@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10QV
 public import CFSG.ClassicalInvolution.Uniform.U3M11
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -36,7 +37,7 @@ theorem quotViol_false_of_m11 {c : Q3.CompData} (hc : c = Q3.CompData.m11) (ψ :
   subst hc
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (Q3.center_m11_eq_bot Q3.m11Facts).le
+    exact hker.trans (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
   obtain ⟨zR, hzR⟩ := hR
   obtain ⟨zS, hzS⟩ := hS
   have hsq : ∀ {w : ↥CFSG.Blueprint.NativeSporadic.M11}, orderOf w = 2 → w * w = 1 := by

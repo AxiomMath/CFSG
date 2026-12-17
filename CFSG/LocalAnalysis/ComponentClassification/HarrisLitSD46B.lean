@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46c
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitClassical
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219A
 public import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -92,7 +93,7 @@ theorem harris46Semidihedral_of_classical
   have hb'2 : b' ^ 2 = 1 := Subtype.ext hβ2'
   have hb'Z : ∀ y : ↥M, y * b' = b' * y := fun y =>
     Subtype.ext (mem_centralizer_singleton_iff.mp y.2)
-  have hOodd : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) := odd_card_pPrimeCore _
+  have hOodd : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hb'J : b' ∈ Jh := by
     have hON : pPrimeCore 2 ↥M ≤ normalizer (Jh : Set ↥M) :=
       L219.pPrimeCore_le_normalizer ((CatalogueBAlternating.pComponent_two_iff Jh).mp hJh)
@@ -104,7 +105,7 @@ theorem harris46Semidihedral_of_classical
     have hk : y⁻¹ * b' ∈ pPrimeCore 2 ↥M := QuotientGroup.eq.mp hyb
     have : b' = y * (y⁻¹ * b') := by group
     rw [this]
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hk)
   set Jx := Jh.map M.subtype with hJx
   have hJxM : Jx ≤ M := map_subtype_le _
   have hJxcomp : IsPComponent 2 (Jx.subgroupOf M) := by
@@ -120,7 +121,7 @@ theorem harris46Semidihedral_of_classical
     by_cases hy1 : QuotientGroup.mk' (pPrimeCore 2 ↥M) y' = 1
     · left
       have hO : y' ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).mp hy1
-      rw [SD46.eq_one_of_mem_of_odd hOodd hO hy2']
+      rw [secTwo_eq_one_of_sq hOodd hO hy2']
       rfl
     · right
       have hyord : orderOf (QuotientGroup.mk' (pPrimeCore 2 ↥M) y') = 2 :=
@@ -130,7 +131,7 @@ theorem harris46Semidihedral_of_classical
       have hk2 : (y'⁻¹ * b') ^ 2 = 1 := by
         have hc : Commute y'⁻¹ b' := (hb'Z y'⁻¹)
         rw [hc.mul_pow, inv_pow, hy2', inv_one, one_mul, hb'2]
-      have h1 := SD46.eq_one_of_mem_of_odd hOodd hk hk2
+      have h1 := secTwo_eq_one_of_sq hOodd hk hk2
       have hyb' : y' = b' := (inv_mul_eq_one.mp h1)
       rw [hyb']
       rfl

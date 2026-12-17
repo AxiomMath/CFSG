@@ -67,7 +67,7 @@ theorem le_of_caseiii (hA3 : A3Orbits G) (h122 : Lemma122A) {T Mc M : Subgroup G
     rcases hcase with hn | ⟨t', ht', hn', hpair, -⟩
     · exact absurd (hn t ht) htN
     · exact ⟨t', ht', hn', hpair⟩
-  have hne : L ≠ conjByElt t' L := fun h => ht'N (A38.map_conj_eq_iff.mp h.symm)
+  have hne : L ≠ conjByElt t' L := fun h => ht'N (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hnc : Set.ncard (conjSubgroupsBy Mc L) = 2 := by
     rw [horb, hpair]
     exact Set.ncard_pair hne
@@ -86,7 +86,7 @@ theorem le_of_caseiii (hA3 : A3Orbits G) (h122 : Lemma122A) {T Mc M : Subgroup G
     have hmem : conjByElt t L ∈ conjSubgroupsBy T L := ⟨t, ht, rfl⟩
     rw [hpair] at hmem
     rcases hmem with h | h
-    · exact absurd (A38.map_conj_eq_iff.mp h) htN
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h) htN
     · exact h
   show Subgroup.closure {x : G | x ∈ Mc ∧ ∃ k : ℕ, orderOf x = 3 ^ k} ≤ Kc
   rw [hcl, hY, hKc, hLt]

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -8,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 section Generic
@@ -203,7 +206,7 @@ theorem le_Wt_of_fpf [Fintype k] (hS : Setting h L η t Q T)
   refine fun a ha => hS.RG_inf_centralizer_K1'_le hk hψA hψt hZ (mem_inf.2 ⟨hSR ha, ?_⟩)
   obtain ⟨b, hb, rfl⟩ := exists_eq_inv_mul_conj_of_inf_centralizer_eq_bot hjS hfp ha
   have hbN : b⁻¹ ∈ normalizer (centralizer ((𝓚 : Subgroup G) : Set G) : Set G) :=
-    mem_normalizer_centralizer (inv_mem (hS.RG_le_normalizer_K1' hk hψA hψt hZ (hSR hb)))
+    mem_normalizer_centralizer_of_mem (inv_mem (hS.RG_le_normalizer_K1' hk hψA hψt hZ (hSR hb)))
   have h1 : b⁻¹ * j * b⁻¹⁻¹ ∈ centralizer ((𝓚 : Subgroup G) : Set G) :=
     (mem_normalizer_iff.1 hbN j).1 hjC
   rw [inv_inv] at h1
@@ -310,15 +313,15 @@ theorem mem_prodFactor_of_mem_J2 [Fintype k] (hS : Setting h L η t Q T)
   exfalso
   have hV2R : (𝓥 : Subgroup G) ≤ miyamotoRG h L η t Q := inf_le_left
   have hjN1 : j ∈ normalizer ((𝓥 ⊓ prodFactorOne ψ₂ : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hJV hj) (Common.le_normalizer_prodFactorOne ψ₂ (mem_inf.1 hj).1)
+    mem_normalizer_inf_of_mem (hJV hj) (Common.le_normalizer_prodFactorOne ψ₂ (mem_inf.1 hj).1)
   have hjN2 : j ∈ normalizer ((𝓥 ⊓ prodFactorTwo ψ₂ : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hJV hj) (Common.le_normalizer_prodFactorTwo ψ₂ (mem_inf.1 hj).1)
+    mem_normalizer_inf_of_mem (hJV hj) (Common.le_normalizer_prodFactorTwo ψ₂ (mem_inf.1 hj).1)
   have hS1 := hS.le_Wt_of_fpf hk hψA hψt hZ (inf_le_left.trans hV2R) hjN1
     (hS.V2_inf_Y1_inf_centralizer hk₂ hψα₂ hj h1) hjC
   have hS2 := hS.le_Wt_of_fpf hk hψA hψt hZ (inf_le_left.trans hV2R) hjN2
     (hS.V2_inf_Y2_inf_centralizer hk₂ hψα₂ hj h2) hjC
   have hV : Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) (𝓥 : Subgroup G) = 𝓥 :=
-    mem_normalizer_iff_map_conj_eq.1 hS.t_mem_normalizer_V2
+    mem_normalizer_iff_map.1 hS.t_mem_normalizer_V2
   have hSt : Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) (𝓥 ⊓ prodFactorOne ψ₂) =
       𝓥 ⊓ prodFactorTwo ψ₂ := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj t).injective, hV, hS.map_conj_t_Y1 hψt₂]

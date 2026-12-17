@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KeyLemma
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 import CFSG.GroupTheory.Commutator.PowMem
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

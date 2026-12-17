@@ -14,6 +14,10 @@ import CFSG.FeitThompson.Local.SigmaPrimeNormalizerOutsideComplement
 import CFSG.FeitThompson.Local.TwoBetaFixedCoresHallPosition
 import CFSG.FeitThompson.Local.NonabelianAmbientSingleRankTwoPrime
 import CFSG.FeitThompson.Local.KappaPrimeLineFixedEquivalence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 namespace CFSG.FeitThompson.Prep03
 
@@ -100,12 +104,6 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_bot' (K : Subgroup G) : K ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro x _
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp
-
 theorem isThreeHallSetup_of_isNormalizedTauHallSplitting {G : Type*} [Group G] [Fintype G]
     (hamb : IsAmbient G) {M E E₁ E₂ E₃ : Subgroup G} (hM : IsCoatom M)
     (hsd : FreeCore.IsInternalSemidirectProduct M (sigmaCore M) E)
@@ -162,7 +160,7 @@ theorem FNI_kappa_semiprime_complement_existence
     isThreeHallSetup_of_isNormalizedTauHallSplitting hamb hM hsd hsplit
   by_cases hcase : ∀ r ∈ (Nat.card ↥K).primeFactors, r ∈ tau1Primes M
   ·
-    obtain ⟨F₁, hF₁, hKF₁⟩ := exists_isHallPiSubgroupOf_ge_of_isPiSubgroup (π := tau1Primes M)
+    obtain ⟨F₁, hF₁, hKF₁⟩ := exists_isHallPiSubgroupOf_ge (π := tau1Primes M)
       hEsolv hKE (isPiSubgroup_iff.2 hcase)
     have hE₁Hall : CFSG.FeitThompson.IsHallPiSubgroupOf
         (tau1Primes M) E₁ E :=
@@ -219,7 +217,7 @@ theorem FNI_kappa_semiprime_complement_existence
       rw [Subgroup.relIndex_bot_left] at hr
       exact fun hc => hc (hMprimes r hr)
     · rw [bot_sup_eq, hKE']; exact hsetup.decomp
-    · exact ⟨bot_le, le_sup_right, le_normalizer_bot' _, rfl, by simp⟩
+    · exact ⟨bot_le, le_sup_right, le_normalizer_bot_subgroup _, rfl, by simp⟩
     · rw [bot_sup_eq, hKE']; exact hsetup.isHall_E₁
     · rw [hKE']; exact hsetup.isHall_E₁.1
     · intro k _ _

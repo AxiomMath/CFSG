@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsOrth
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTw
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutTriAux.A2Minus
 public import CFSG.HardMathSupport.Dickson.KD.CharP
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -38,10 +39,10 @@ theorem up34OddLeaf_of_inner (hInn3 : NoL34Inn 3) (hTwoD : ∀ τ : Tag, SsExcTw
     (hDiagTwE6 : Up34DiagTwE6) : Up34OddLeaf := by
   have hO : LieOrderFormulasInput := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
   refine up34OddLeaf_of_noL34 (fun r hr hr2 => ?_) (fun r hr hr2 => ?_)
-  · rcases three_or_five_le_of_prime hr hr2 with rfl | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hr hr2 with rfl | h5
     · exact hInn3
     · exact noL34Inn_of_innAt (noL34InnAt_all hTwoD hExc hTwE6) h5
-  · rcases three_or_five_le_of_prime hr hr2 with rfl | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hr hr2 with rfl | h5
     · exact noL34Out_three
     · exact noL34Out_ge_five (up34DiagPsl_of_hO hO) (up34DiagPsu_of_lieOrderFormulas hO)
         (up34DiagE6_holds_of (hTwoD _) (hExc _)) hDiagTwE6 triD4A2Minus34_holds h5

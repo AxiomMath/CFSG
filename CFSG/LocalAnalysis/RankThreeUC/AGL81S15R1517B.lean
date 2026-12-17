@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,17 +16,11 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.O
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem pRank_add_le_pRank_sup_of_commute_aux_bot {q : ℕ} (hq : q.Prime) :
-    CFSG.Open.pRank q (⊥ : Subgroup Y) = 0 := by
-  refine Nat.le_zero.1 (CFSG.SectionRank.pRank_le hq.one_lt fun E hE _ => ?_)
-  rw [le_bot_iff.1 hE]
-  simp
-
 theorem pRank_add_le_pRank_sup_of_commute {q : ℕ} (hq : q.Prime) {A B : Subgroup Y}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) :
     CFSG.Open.pRank q A + CFSG.Open.pRank q B ≤ CFSG.Open.pRank q (A ⊔ B) := by
   have h := pRank_add_le_pRank_sup_add_pRank_inf hcomm hq
-  rwa [hAB, pRank_add_le_pRank_sup_of_commute_aux_bot hq, add_zero] at h
+  rwa [hAB, ProofSupport.ClauseBLayerAction.pRank_bot_eq hq, add_zero] at h
 
 omit [Finite Y] in
 theorem nonTrans_of_normal_aux_le_pElement {E : Subgroup Y} (hE : IsPGroup 3 E) :
@@ -66,14 +62,6 @@ theorem nonTrans_of_normal {S : Subgroup Y} [S.Normal]
       exact hx'
   · rw [MulAut.conjNormal_apply]
     exact hgab
-
-theorem out1517_of_data421_aux_card_le {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
-    {E N : Subgroup G} (hE : IsElemAbelian p E) (hEN : E ≤ N) :
-    Nat.card E ≤ p ^ CFSG.Open.pRank p N := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := hE.isPGroup.exists_card_eq
-  rw [hk]
-  exact Nat.pow_le_pow_right hp.pos (CFSG.SectionRank.le_pRank hp.one_lt hEN hE hk)
 
 theorem out1517_of_data421_aux_pRank_map_le {p : ℕ} (hp : p.Prime) {A B : Type*} [Group A]
     [Finite A] [Group B] [Finite B] (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
@@ -161,17 +149,6 @@ theorem out1517_of_data421_aux_mem_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   rw [← hm]
   exact pow_mem hmem m
 
-omit [Finite Y] in
-theorem out1517_of_data421_aux_inf_centralizer {S : Subgroup Y} (hZ : Subgroup.center ↥S = ⊥) :
-    S ⊓ Subgroup.centralizer (S : Set Y) = ⊥ := by
-  refine eq_bot_iff.2 fun x hx => ?_
-  have hxc : (⟨x, hx.1⟩ : ↥S) ∈ Subgroup.center ↥S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hx.2 g g.2)
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact Subgroup.mem_bot.2 (congrArg Subtype.val hxc)
-
 theorem out1517_of_data421_aux_three_le_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {S : Subgroup Y} [S.Normal] (hZ : Subgroup.center ↥S = ⊥)
     (hpY : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y))
@@ -185,20 +162,11 @@ theorem out1517_of_data421_aux_three_le_gen {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hEH : E ≤ S ⊔ Subgroup.centralizer (S : Set Y) := fun x hx =>
       out1517_of_data421_aux_mem_sup hp hp2 h (hE.2 x hx)
     have h1 := out1517_of_data421_aux_card_le_sup hp
-      (out1517_of_data421_aux_inf_centralizer hZ) hE hEH
+      (inf_centralizer_eq_bot_of_center hZ) hE hEH
     rw [hcard] at h1
     have h2 := (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup S] at h2
     omega
-
-omit [Finite Y] in
-theorem out1517_of_data421_aux_map_centralizer {S D : Subgroup Y} (hDS : D ≤ S) :
-    (Subgroup.centralizer ((D.subgroupOf S : Subgroup ↥S) : Set ↥S)).map S.subtype ≤
-      Subgroup.centralizer (D : Set Y) := by
-  rintro _ ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 hz ⟨d, hDS hd⟩ hd)
 
 theorem out1517_of_data421_aux_not_isPSolvable {p : ℕ} (hp : p.Prime) {S D : Subgroup Y}
     (hDS : D ≤ S)
@@ -209,7 +177,7 @@ theorem out1517_of_data421_aux_not_isPSolvable {p : ℕ} (hp : p.Prime) {S D : S
   intro hsolv
   refine h ?_
   have h1 := CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le
-    hsolv (out1517_of_data421_aux_map_centralizer hDS)
+    hsolv (l55_map_centralizer_le hDS)
   exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
     (Subgroup.equivMapOfInjective _ S.subtype S.subtype_injective).symm h1
 
@@ -228,10 +196,10 @@ theorem out1517_of_data421_aux_rank_centralizer {p : ℕ} (hp : p.Prime) {S D : 
   have hinf : CS ⊓ Subgroup.centralizer (S : Set Y) = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     have hx' : x ∈ S ⊓ Subgroup.centralizer (S : Set Y) := ⟨hCSS hx.1, hx.2⟩
-    rwa [out1517_of_data421_aux_inf_centralizer hZ] at hx'
+    rwa [inf_centralizer_eq_bot_of_center hZ] at hx'
   have h2 := pRank_add_le_pRank_sup_of_commute hp hcomm hinf
   have h3 : CS ⊔ Subgroup.centralizer (S : Set Y) ≤ Subgroup.centralizer (D : Set Y) :=
-    sup_le (out1517_of_data421_aux_map_centralizer hDS)
+    sup_le (l55_map_centralizer_le hDS)
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hDS))
   exact (Nat.add_le_add_right h1 _).trans (h2.trans (CFSG.SectionRank.pRank_mono hp.one_lt h3))
 
@@ -252,23 +220,6 @@ theorem out1517_of_data421_aux_isSylowOf_subgroupOf {p : ℕ} (hp : p.Prime) {P 
   exact ⟨Subgroup.comap_mono hPK, hP.comap_subtype, by
     rwa [Subgroup.relIndex_subgroupOf hKS]⟩
 
-omit [Finite Y] in
-theorem out1517_of_data421_aux_normalizer_subgroupOf {S D : Subgroup Y} (hDS : D ≤ S) :
-    Subgroup.normalizer ((D.subgroupOf S : Subgroup ↥S) : Set ↥S) =
-      (Subgroup.normalizer (D : Set Y)).subgroupOf S := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    by_cases hy : y ∈ S
-    · exact h ⟨y, hy⟩
-    · refine ⟨fun hyD => absurd (hDS hyD) hy, fun hxy => absurd ?_ hy⟩
-      have hS := S.mul_mem (S.mul_mem (S.inv_mem x.2) (hDS hxy)) x.2
-      have : (x : Y)⁻¹ * ((x : Y) * y * (x : Y)⁻¹) * (x : Y) = y := by group
-      rwa [this] at hS
-  · intro h y
-    exact h y
-
 theorem out1517_of_data421_aux_sylowShape {S D : Subgroup Y} (hDS : D ≤ S)
     (hle : ∀ P : Subgroup Y, IsPGroup 3 P → P ≤ S)
     (h : SylowShape1517 (D.subgroupOf S)) : SylowShape1517 D := by
@@ -277,7 +228,7 @@ theorem out1517_of_data421_aux_sylowShape {S D : Subgroup Y} (hDS : D ≤ S)
   have hPK : P ≤ Subgroup.normalizer (D : Set Y) ⊓ S := le_inf hP.le hPS
   have hP1 := out1517_of_data421_aux_isSylowOf_of_le Nat.prime_three hP hPK inf_le_left
   have hP2 := out1517_of_data421_aux_isSylowOf_subgroupOf Nat.prime_three hP1 (inf_le_right)
-  rw [Subgroup.inf_subgroupOf_right, ← out1517_of_data421_aux_normalizer_subgroupOf hDS] at hP2
+  rw [Subgroup.inf_subgroupOf_right, ← normalizer_subgroupOf_eq hDS] at hP2
   have hmap : (P.subgroupOf S).map S.subtype = P := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPS]
   let e : ↥(P.subgroupOf S) ≃* ↥P := Subgroup.subgroupOfEquivOfLe hPS

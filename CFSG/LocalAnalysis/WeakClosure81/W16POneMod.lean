@@ -134,20 +134,6 @@ private theorem exists_nonidentity_fixed_coset {R K T : Subgroup G} [(K.subgroup
 end QuotientFixed
 
 omit [Finite G] in
-private theorem isSylowIn_img'' {J E : Subgroup G} (M : ModDataE J E) {T : Subgroup G}
-    (hT : IsSylowIn 2 T J) : IsSylowIn 2 (M.img T) (M.img J) := by
-  have hrelidx : (M.img T).relIndex (M.img J) = ((T.subgroupOf J) ⊔ M.ρ.ker).index := by
-    unfold ModDataE.img
-    rw [Subgroup.subgroupOf_self, Subgroup.relIndex_map_map]
-    simp
-  have hdvd : ((T.subgroupOf J) ⊔ M.ρ.ker).index ∣ T.relIndex J :=
-    Subgroup.index_dvd_of_le (H := T.subgroupOf J)
-      (K := (T.subgroupOf J) ⊔ M.ρ.ker) le_sup_left
-  refine ⟨M.img_mono hT.le, M.isPGroup_img hT.isPGroup, ?_⟩
-  rw [hrelidx]
-  exact fun h => hT.not_dvd_relIndex (h.trans hdvd)
-
-omit [Finite G] in
 private theorem conjGenerated_conjSubgroup {M V₀ V : Subgroup G} (hgen : ConjGenerated M V₀ V)
     (g : G) : ConjGenerated (conjSubgroup M g) (conjSubgroup V₀ g) (conjSubgroup V g) := by
   intro a ha ha0
@@ -313,7 +299,7 @@ theorem inf_pCoreOf_img (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
       ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (D.img (conjSubgroup M g))) hy)
   obtain ⟨T, hT, -⟩ := CFSG.Quasithin.exists_isSylowIn_ge 2
     (bot_le : (⊥ : Subgroup G) ≤ conjSubgroup M g) IsPGroup.of_bot
-  have hTsyl : IsSylowIn 2 (D.img T) (D.img (conjSubgroup M g)) := isSylowIn_img'' D hT
+  have hTsyl : IsSylowIn 2 (D.img T) (D.img (conjSubgroup M g)) := ModDataE.isSylowIn_img D hT
   have hXT : X ≤ D.img T :=
     CFSG.Quasithin.IsSylowIn.le_of_normal hTsyl hXJ hXnorm hXpg
   have hUinv : ∀ y ∈ D.img (conjSubgroup M g),
@@ -338,7 +324,7 @@ theorem inf_pCoreOf_img (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
   have hev : 2 ∣ Nat.card (conjSubgroup V g ⧸
       (conjSubgroup V₀ g).subgroupOf (conjSubgroup V g)) := by
     rw [← Subgroup.index_eq_card]
-    obtain ⟨n, hn⟩ := (B2F.isPGroup_of_isElemAbelian hEab).index
+    obtain ⟨n, hn⟩ := (G92.isPGroup_two_of_elem hEab).index
       ((conjSubgroup V₀ g).subgroupOf (conjSubgroup V g))
     rw [hn]
     refine dvd_pow_self 2 ?_
@@ -734,7 +720,7 @@ theorem assumption131 (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
       intro a ha
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
-      exact (B2F.isElemAbelian_comm (hEab_conj x hxJ) (Subgroup.map_mono hV0V ha) hb).symm
+      exact (RankThreeTheoremC.parity_comm (hEab_conj x hxJ) (Subgroup.map_mono hV0V ha) hb).symm
     exact le_bot_iff.mp ((Subgroup.commutator_mono (hcomm_conj_le x hxJ) le_rfl).trans
       (le_of_eq h2))
 
@@ -767,7 +753,7 @@ theorem conjImgSpace_le_fixSub (_h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
   have heVy : e ∈ conjSubgroup V y := (Subgroup.map_mono c.hyp.h6.le) heV₀y
   have hEab : IsElemAbelian 2 (conjSubgroup V y) :=
     E3.isElemAbelian_conjSubgroup c.hyp.h6.elemAbelian y
-  exact mul_inv_eq_iff_eq_mul.mpr (B2F.isElemAbelian_comm hEab hjVy heVy)
+  exact mul_inv_eq_iff_eq_mul.mpr (RankThreeTheoremC.parity_comm hEab hjVy heVy)
 
 theorem normalizer_img_le (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
     (D : ModDataE (conjSubgroup M g) (conjSubgroup V g)) :

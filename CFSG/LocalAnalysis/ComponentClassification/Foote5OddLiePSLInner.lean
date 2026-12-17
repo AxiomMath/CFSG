@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLSplit
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,14 +34,14 @@ theorem psi_ker (hZ : center (ProjectiveSpecialLinearGroup (Fin n) k) = ⊥) :
     (psi n k).ker ≤ center SL(n, k) := by
   intro y hy
   rw [MonoidHom.mem_ker, psi_apply] at hy
-  have h1 := conj_injective hZ (hy.trans (map_one _).symm)
+  have h1 := conj_inj_of_center_bot hZ (hy.trans (map_one _).symm)
   rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
 
 theorem psi_range_normal : (psi n k).range.Normal := by
   rw [psi_surjective_range]
   constructor
   rintro _ ⟨x, rfl⟩ φ
-  exact ⟨φ x, (conj_apply_eq φ x)⟩
+  exact ⟨φ x, (StandardType.conj_apply_mulAut φ x)⟩
 
 theorem psi_faith (hZ : center (ProjectiveSpecialLinearGroup (Fin n) k) = ⊥)
     (x : MulAut (ProjectiveSpecialLinearGroup (Fin n) k))
@@ -47,13 +49,13 @@ theorem psi_faith (hZ : center (ProjectiveSpecialLinearGroup (Fin n) k) = ⊥)
   ext z
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (center SL(n, k)) z
   have h := hx y
-  rw [psi_apply, ← conj_apply_eq] at h
-  exact conj_injective hZ h
+  rw [psi_apply, ← StandardType.conj_apply_mulAut] at h
+  exact conj_inj_of_center_bot hZ h
 
 theorem innerDiagonalAction_conj (A : GL (Fin n) k) (y : SL(n, k)) :
     innerDiagonalAction n k A * psi n k y * (innerDiagonalAction n k A)⁻¹ =
       psi n k (slConjugation n k A y) := by
-  rw [psi_apply, psi_apply, ← conj_apply_eq, innerDiagonalAction_mk]
+  rw [psi_apply, psi_apply, ← StandardType.conj_apply_mulAut, innerDiagonalAction_mk]
 
 theorem slConjugation_smul (A : GL (Fin n) k) (c : kˣ) :
     slConjugation n k (GeneralLinearGroup.scalar (Fin n) c * A) = slConjugation n k A := by
@@ -84,12 +86,12 @@ theorem conj_mem_of_mem_range {P : Type} [Group P] [Finite P] (hZ : center P = �
   obtain ⟨⟨t, rfl⟩, hti⟩ := mem_inf.mp hs
   rw [mem_centralizer_singleton_iff] at hti
   have hit : i t = t := by
-    apply conj_injective hZ
-    rw [conj_apply_eq]
+    apply conj_inj_of_center_bot hZ
+    rw [StandardType.conj_apply_mulAut]
     calc i * MulAut.conj t * i⁻¹ = MulAut.conj t * i * i⁻¹ := by rw [hti]
       _ = MulAut.conj t := by group
   refine hRc t hit ?_ r hr
-  rwa [orderOf_injective _ (conj_injective hZ)] at hso
+  rwa [orderOf_injective _ (conj_inj_of_center_bot hZ)] at hso
 
 theorem commute_inner_split
     {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)

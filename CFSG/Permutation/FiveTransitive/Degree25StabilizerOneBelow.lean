@@ -39,7 +39,7 @@ private theorem three_seventh_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show 8778792960000 =
           3 ^ 7 * 4014080000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -75,7 +75,7 @@ private theorem three_seventh_not_dvd_five_point_stabilizer_of_not_alternating
       (6375600 : ℕ).factorization 3 = 2 := by
     rw [show 6375600 = 3 ^ 2 * 708400 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 3 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -83,7 +83,7 @@ private theorem three_seventh_not_dvd_five_point_stabilizer_of_not_alternating
       (Nat.card P).factorization 3 = 9 := by
     rw [hPcard,
       Nat.factorization_mul (by norm_num) hHne,
-      Finsupp.add_apply, hindexFactorization,
+      add_apply, hindexFactorization,
       hHfactorization]
   let : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   let S : Sylow 3 P := Sylow.nonempty.some
@@ -122,7 +122,7 @@ private theorem two_seventeenth_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show 8778792960000 =
           2 ^ 17 * 66976875 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -158,7 +158,7 @@ private theorem two_seventeenth_not_dvd_five_point_stabilizer_of_not_alternating
       (6375600 : ℕ).factorization 2 = 4 := by
     rw [show 6375600 = 2 ^ 4 * 398475 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -166,7 +166,7 @@ private theorem two_seventeenth_not_dvd_five_point_stabilizer_of_not_alternating
       (Nat.card P).factorization 2 = 21 := by
     rw [hPcard,
       Nat.factorization_mul (by norm_num) hHne,
-      Finsupp.add_apply, hindexFactorization,
+      add_apply, hindexFactorization,
       hHfactorization]
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   let S : Sylow 2 P := Sylow.nonempty.some
@@ -219,7 +219,7 @@ private theorem five_point_stabilizer_card_dvd_without_three_seventh
       rw [show 2926264320000 =
           3 ^ 6 * 4014080000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -228,11 +228,11 @@ private theorem five_point_stabilizer_card_dvd_without_three_seventh
   · have horiginal :
         (8778792960000 : ℕ).factorization p =
           (2926264320000 : ℕ).factorization p := by
-      have hp' : 3 ≠ p := Ne.symm hp
+      have hp' : p ≠ 3 := hp
       rw [show 8778792960000 =
           3 * 2926264320000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 3 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -280,7 +280,7 @@ private theorem five_point_stabilizer_card_dvd_without_two_seventeenth
       rw [show 1463132160000 =
           2 ^ 16 * 22325625 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -289,11 +289,11 @@ private theorem five_point_stabilizer_card_dvd_without_two_seventeenth
   · have horiginal :
         (2926264320000 : ℕ).factorization p =
           (1463132160000 : ℕ).factorization p := by
-      have hp' : 2 ≠ p := Ne.symm hp
+      have hp' : p ≠ 2 := hp
       rw [show 2926264320000 =
           2 * 1463132160000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -327,7 +327,7 @@ private theorem two_sixteenth_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show 1463132160000 =
           2 ^ 16 * 22325625 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -363,7 +363,7 @@ private theorem two_sixteenth_not_dvd_five_point_stabilizer_of_not_alternating
       (6375600 : ℕ).factorization 2 = 4 := by
     rw [show 6375600 = 2 ^ 4 * 398475 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -371,7 +371,7 @@ private theorem two_sixteenth_not_dvd_five_point_stabilizer_of_not_alternating
       (Nat.card P).factorization 2 = 20 := by
     rw [hPcard,
       Nat.factorization_mul (by norm_num) hHne,
-      Finsupp.add_apply, hindexFactorization,
+      add_apply, hindexFactorization,
       hHfactorization]
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   let S : Sylow 2 P := Sylow.nonempty.some
@@ -424,7 +424,7 @@ private theorem five_point_stabilizer_card_dvd_without_two_sixteenth
       rw [show 731566080000 =
           2 ^ 15 * 22325625 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -433,11 +433,11 @@ private theorem five_point_stabilizer_card_dvd_without_two_sixteenth
   · have horiginal :
         (1463132160000 : ℕ).factorization p =
           (731566080000 : ℕ).factorization p := by
-      have hp' : 2 ≠ p := Ne.symm hp
+      have hp' : p ≠ 2 := hp
       rw [show 1463132160000 =
           2 * 731566080000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -471,7 +471,7 @@ private theorem two_fifteenth_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show 731566080000 =
           2 ^ 15 * 22325625 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -507,7 +507,7 @@ private theorem two_fifteenth_not_dvd_five_point_stabilizer_of_not_alternating
       (6375600 : ℕ).factorization 2 = 4 := by
     rw [show 6375600 = 2 ^ 4 * 398475 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 2 by norm_num).factorization_pow,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -515,7 +515,7 @@ private theorem two_fifteenth_not_dvd_five_point_stabilizer_of_not_alternating
       (Nat.card P).factorization 2 = 19 := by
     rw [hPcard,
       Nat.factorization_mul (by norm_num) hHne,
-      Finsupp.add_apply, hindexFactorization,
+      add_apply, hindexFactorization,
       hHfactorization]
   let : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   let S : Sylow 2 P := Sylow.nonempty.some
@@ -568,7 +568,7 @@ theorem five_point_stabilizer_card_dvd_without_two_fifteenth
       rw [show 365783040000 =
           2 ^ 14 * 22325625 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization_pow,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -577,11 +577,11 @@ theorem five_point_stabilizer_card_dvd_without_two_fifteenth
   · have horiginal :
         (731566080000 : ℕ).factorization p =
           (365783040000 : ℕ).factorization p := by
-      have hp' : 2 ≠ p := Ne.symm hp
+      have hp' : p ≠ 2 := hp
       rw [show 731566080000 =
           2 * 365783040000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 2 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']

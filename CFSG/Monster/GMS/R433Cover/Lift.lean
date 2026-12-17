@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.GMS.R433Cover.Relators
 public import CFSG.YGroups.Y433.Bound
+import Certificates.Kernel.B433Alt.Bound
 
 public section
 
@@ -145,7 +146,7 @@ theorem lift_family {π : E →* G} {z : E} (hz : CentralKernel π z) (hπ : Fun
     · intro c hc; rw [map_mul, hπz, mul_one]; exact hgh1 c hc
     · intro w hw
       rw [evalWord_mul_central hzc, hrelgh w hw, one_mul]
-      have := length_even_of_mem_yRels w hw
+      have := CFSG.YGroups.U433.relators_even w hw
       obtain ⟨m, hm⟩ : ∃ m, w.length = 2 * m := ⟨w.length / 2, by omega⟩
       rw [hm, pow_mul, sq, hz2, one_pow]
     · rw [evalWord_mul_central hzc]
@@ -167,10 +168,10 @@ theorem exists_hom_R433 {π : E →* G} {z : E} (hz : CentralKernel π z) (hπ :
   have hψ : ∀ c < 11, ψ (yGen 4 3 3 c) = g' c := fun c hc =>
     CFSG.YGroups.yModelHom_yGen (by simpa [CFSG.YGroups.ngen] using hc)
   have hFψ : ψ (F433 2 1 3) = 1 := by
-    rw [F433_213_eq, map_pow, CFSG.YGroups.Relabel.map_evalWord]
+    rw [F433_213_eq, map_pow, KC.B433Alt.omS_map_evalWord]
     have : evalWord (fun c => ψ (yGen 4 3 3 c)) [0, 5, 6, 7, 1, 2, 8] =
         evalWord g' [0, 5, 6, 7, 1, 2, 8] := by
-      apply CFSG.YGroups.evalWord_congr
+      apply KC.B433Alt.omS_evalWord_congr
       intro c hc
       exact hψ c (by simp at hc; omega)
     rw [this]; exact hg3
@@ -234,7 +235,7 @@ theorem surj_of_perfect {π : E →* G} {z : E} (hz : CentralKernel π z) {ρ : 
 global instance rather than a local hypothesis, so it is recorded here (under a name unique to this
 file) and the results below no longer assume it. -/
 instance Lift_finiteR433 : Finite R433 :=
-  CFSG.YGroups.R433.finite_iff.2 CFSG.YGroups.B433_finite_card_le.1
+  CFSG.YGroups.R433.finite_iff.2 CertificateChecks.KernelB433.B433_finite_card_le.1
 
 theorem nonempty_mulEquiv_of_cover {π : E →* G} {z : E} (hz : CentralKernel π z)
     (hπ : Function.Surjective π) {ρ : R433 →* G} (hρ : Function.Surjective ρ) {Y : List ℕ}

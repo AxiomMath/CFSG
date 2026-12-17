@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf3Odd
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf7Sec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuotCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -26,16 +28,6 @@ variable [PrintedQuotOdd] [PrintedQuotCent]
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
   {S : Sylow 2 G} {R W H : Subgroup G}
-
-omit [PrintedQuotOdd] [PrintedQuotCent] in
-theorem dichotomy_of_thm4Twin {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hlt : Nat.card G < n)
-    (hΩ : HypOmegaGen Ω)
-    (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
-    (h2 : ∀ L ∈ Ω, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L))
-    (hO : classicalInvolutionOddCore G = ⊥) (hA : ∀ L ∈ Ω, AEmpty Ω L) {L : Subgroup G}
-    (hL : L ∈ Ω) :
-    (∀ M ∈ Ω, M ∈ dstarComp Ω L) ∨ (∀ M ∈ Ω, ∃ y : G, conjSub y L = M) := by
-  exact CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.dichotomy_of_thm4Twin h4 hlt hΩ hq8 h2 hO hA hL
 
 omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.section_le_H (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 3 (Nat.card G))
@@ -65,7 +57,7 @@ theorem MinCexQ8.section_le_H (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 
   have hΛ' : HypOmegaGen (quotFamily Λ N₀) := TwinEdge.hypOmegaGen_quotFamily_odd hΛ hN₀odd
   have hΛq8' := q8_quot_odd hN₀odd hΛq8
   have hΛ2' := two_quot_odd hΛ2 hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)
@@ -77,7 +69,7 @@ theorem MinCexQ8.section_le_H (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 
       M ∈ dstarComp (quotFamily Λ N₀) (K₁.map (QuotientGroup.mk' N₀))
   ·
     have hmem := E187C.section_connected_of Y.subtype hΛ.conjInvariant
-      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
+      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
     exact hgen.trans (iSup₂_le fun L hL => hmem L hL)
   ·
     have hdis : ¬ ∀ L ∈ quotFamily Λ N₀, ∀ J ∈ quotFamily Λ N₀,
@@ -85,11 +77,11 @@ theorem MinCexQ8.section_le_H (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 
       fun h => hconn fun M hM => h _ (map_mem_quotFamily hK₁) M hM
     have hΛA : ∀ L ∈ Λ, AEmpty Λ L := hA3 hdis
     have hAΛ' := aEmpty_quot_odd hΛ hN₀odd hΛA
-    rcases dichotomy_of_thm4Twin hT4 hlt hΛ' hΛq8' hΛ2' hOq hAΛ'
+    rcases TwinThmE.dichotomy_of_thm4Twin hT4 hlt hΛ' hΛq8' hΛ2' hOq hAΛ'
       (map_mem_quotFamily hK₁) with hc' | horb
     · exact absurd hc' hconn
     have hall := E187C.section_hall_of hΛ.conjInvariant
-      (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
+      (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
     obtain ⟨W₁, hW₁, hW₁S, hW₁n, hCW₁⟩ := hWex
     have hEStand : EStandQ8 Λ K₁ S₁ R₁ W₁ :=
       { hyp := hΛ

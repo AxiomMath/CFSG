@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
 public import CFSG.Sporadic.Bridge.HSSurj
 import CFSG.GroupTheory.SmallOrderNotSimple
 public import CFSG.Walter.W67.CentralExt
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
 
 public section
 
@@ -58,13 +60,13 @@ theorem hs_multiplier_native
       by_cases hsq : q ^ 2 ∣ Nat.card CFSG.Blueprint.NativeSporadic.HS
       · rw [hcard] at hsq
         rcases eq_three_or_five_of_sq_dvd_hs hq hq2 hsq with rfl | rfl
-        · obtain ⟨x, y, h, -, -, hxy, hc9, hhx, hhy⟩ := CFSG.SectionRank.HS_sylow3_square_witness
+        · obtain ⟨x, y, h, -, -, hxy, hc9, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
           refine htr P (isMulCommutative_sylow_of_square hψ hψker hxy ?_ (by simpa using hhx)
             hhy P)
           rw [hc9, hcard, CFSG.GroupTheory.factorization_eq_of_pow_dvd (k := 2) Nat.prime_three
             (by norm_num) (by norm_num) (by norm_num)]
         · obtain ⟨x, y, h, hx5, hy5, -, hzx, hzy, hc, hhx, hhy, hhz⟩ :=
-            CFSG.SectionRank.HS_sylow5_cubic_witness
+            CertificateChecks.KernelLocalQT.hs_sylow5
           have hT : (Nat.card CFSG.Blueprint.NativeSporadic.HS).factorization 5 = 3 := by
             rw [hcard]
             exact CFSG.GroupTheory.factorization_eq_of_pow_dvd Nat.prime_five (by norm_num)

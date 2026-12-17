@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdBMRows
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdersB
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdersM
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

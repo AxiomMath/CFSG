@@ -3,6 +3,8 @@ module
 
 import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Fifteen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -117,7 +119,7 @@ theorem mem_QaInterImage_CQ_of_polar_aVec_eq_zero (S : Setting z E F) {a : G}
   intro x hx
   rw [Submodule.mem_span_singleton] at hx
   obtain ⟨c, rfl⟩ := hx
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · simp
   · simpa [aVec] using hB
 
@@ -147,7 +149,7 @@ theorem rhoBar_apply_eq_of_invariant (S : Setting z E F) {a : G} (haQ : a ∈ Q 
   have hd_ne : d ≠ 0 := sub_ne_zero.mpr hne
   have hdspan : d ∉ (ZMod 2) ∙ aVec S haQ := by
     intro hmem
-    rw [CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff] at hmem
+    rw [mem_span_singleton_iff] at hmem
     rcases hmem with h | h
     · exact hd_ne h
     · exact haU (h ▸ hdU)

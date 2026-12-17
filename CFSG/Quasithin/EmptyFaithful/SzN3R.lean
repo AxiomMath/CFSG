@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153F18B
 public import CFSG.Quasithin.EmptyFaithful.S153F18C
 public import CFSG.Quasithin.EmptyFaithful.S153F19
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -49,23 +50,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem szN3_le_or_le_of_forall {H K₁ K₂ : Subgroup G} (h : ∀ x ∈ H, x ∈ K₁ ∨ x ∈ K₂) :
-    H ≤ K₁ ∨ H ≤ K₂ := by
-  by_contra hno
-  push Not at hno
-  obtain ⟨hn1, hn2⟩ := hno
-  obtain ⟨x, hxH, hxK₁⟩ := IsConcreteLE.not_le_iff_exists.mp hn1
-  obtain ⟨y, hyH, hyK₂⟩ := IsConcreteLE.not_le_iff_exists.mp hn2
-  have hx2 : x ∈ K₂ := (h x hxH).resolve_left hxK₁
-  have hy1 : y ∈ K₁ := (h y hyH).resolve_right hyK₂
-  rcases h (x * y) (H.mul_mem hxH hyH) with h1 | h2
-  · apply hxK₁
-    have := K₁.mul_mem h1 (K₁.inv_mem hy1)
-    simpa using this
-  · apply hyK₂
-    have := K₂.mul_mem (K₂.inv_mem hx2) h2
-    simpa using this
-
 end Generic
 
 section Context
@@ -88,7 +72,7 @@ theorem szN3_core_eq (h113 : StageLemma14113) (hyp : Hyp153 G T Mc M)
   rcases Hyp153.lemma_15_3_7_cases h113 hyp with ⟨hcore, -⟩ | ⟨hP, -⟩
   · exact hcore
   · exfalso
-    have h9 := S153F.card_eq_nine_of_isElemAbelianOfRank hE9
+    have h9 := SBc.card_nine_of_isElemAbelianOfRank hE9
     have h27 := hP.2.1
     rw [h9] at h27
     norm_num at h27

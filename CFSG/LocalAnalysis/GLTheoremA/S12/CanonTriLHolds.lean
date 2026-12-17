@@ -127,6 +127,10 @@ import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -241,7 +245,7 @@ theorem false_of_G2_of_quot_heldSU {J : Type} [Group J] [Finite J] {m a k : ℕ}
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
       have hiso : CFSG.StandardType.GGLabelIso ⟨.G2, 0, m⟩ ⟨.twA, b, k⟩ :=
         ggLabelRigidInput_holds ⟨.G2, 0, m⟩ ⟨.twA, b, k⟩ (J ⧸ Subgroup.center J) hlab
-          (CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA hk (by omega)
+          (StandardType.ggTUClA_lambda2_twA hk (by omega)
             fun hb => by omega) hhas
           (CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.ggHasLabel_twA hE (φ.trans ψ))
       have h := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso
@@ -271,24 +275,13 @@ theorem false_of_G2_of_orthModel {J : Type} [Group J] [Finite J] {m s f : ℕ}
   · exact false_of_canonLabel_G2 (hD.1 hM) (by simp)
   · exact false_of_canonLabel_G2 (hD.2 hM) (by simp)
 
-theorem pow_eq_one_of_conj_pow_eq_one {S : Type} [Group S] (hcen : Subgroup.center S = ⊥)
-    {a : S} {p : ℕ} (h : MulAut.conj a ^ p = 1) : a ^ p = 1 := by
-  have hc : a ^ p ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := DFunLike.congr_fun (show MulAut.conj (a ^ p) = 1 by rw [map_pow, h]) z
-    rw [MulAut.conj_apply, MulAut.one_apply] at hz
-    exact (mul_inv_eq_iff_eq_mul.mp hz).symm
-  rw [hcen] at hc
-  exact Subgroup.mem_bot.mp hc
-
 theorem false_of_G2_orth {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : MulAut S} {p m : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hcen : Subgroup.center S = ⊥) (hF : FamOrth labL)
     (hin : InnDiagKind S labL β) (hβp : β ^ p = 1) {K : Subgroup S}
     (hK : CFSG.Open.IsComponentOf K (fixSubgroup β))
     (hKl : HasLabel ↥K (fun l : GLALabel => l = ⟨.G2, 0, m⟩)) : False := by
   obtain ⟨hmodel, a, rfl⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnOrthMark.innDiagKind_orth_data hcen hF hin
-  have hap : a ^ p = 1 := pow_eq_one_of_conj_pow_eq_one hcen hβp
+  have hap : a ^ p = 1 := pow_eq_one_of_conj_pow hcen hβp
   obtain ⟨t, ht, hG⟩ : ∃ t : StatedLieTag, (t = .POmegaPlus ∨ t = .POmegaMinus) ∧
       StatedClassicalModel S t labL.rank 2 (canonLabel labL).n := by
     rcases hmodel with hG | hG
@@ -447,7 +440,7 @@ theorem false_of_G2_symp {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
     exact false_of_G2_of_quot_heldSU τ hτ hb hτk hE hKl' hφ
   · obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
     have hne' : ¬(s = 2 ∧ Nat.card F = 2) := fun h => hne (by rw [h.1, h.2])
-    have hchar : CharP F 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
+    have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp
       (s := s) hs2 hne' hchar eX
     exact false_of_G2_of_quot_statedSp hs2 hcard hne' hKl' (eJ.trans eXZ)
@@ -455,7 +448,7 @@ theorem false_of_G2_symp {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
     obtain ⟨-, -, hK2, ⟨eX⟩⟩ := hSp42
     let f₀ : ↥(StatedSp 2 F) ≃* ↥CFSG.ComponentClassification.PresentationLocal.sympFour :=
       (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp 2 F)
-        (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hK2)).symm.trans
+        (RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hK2)).symm.trans
         (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hK2)
     have hmap : (commutator ↥(StatedSp 2 F)).map f₀.toMonoidHom =
         commutator ↥CFSG.ComponentClassification.PresentationLocal.sympFour := by
@@ -477,18 +470,13 @@ theorem false_of_G2_symp {S : Type} [Group S] [Finite S] {labL : GLALabel} {β :
         with h | h
       · exact h
       · exact absurd (Subgroup.center_eq_top_iff.1 h) (Group.IsPerfect.not_isMulCommutative _)
-    obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+    obtain ⟨eXZ⟩ := psimple_equiv
       (eX.trans eC)
     let eA := (eJ.trans eXZ).trans ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcenC).trans
       CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating)
     exact false_of_canonLabel_G2
       (CFSG.LocalAnalysis.GLTheoremA.Y10GSympLabel.canonLabel_eq_of_quot_alternating
         ggLabelRigidInput_holds hKl' eA) (by simp)
-
-theorem two_eq_zero_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hcard : Nat.card F = 2 ^ n) :
-    (2 : F) = 0 := by
-  have := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
-  exact_mod_cast CharP.cast_eq_zero F 2
 
 theorem exists_card_eq_two_pow {F E : Type} [Field F] [Field E] [Algebra F E] [Finite E]
     (h2 : (2 : F) = 0) : ∃ k : ℕ, Nat.card E = 2 ^ k := by
@@ -507,7 +495,7 @@ theorem false_of_G2_lin {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : 
   classical
   obtain ⟨F, hF', hFf, d, hd, hcard, A, u, e, hαu, hu⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.innDiag_linear_data hcen hF hin
-  have h2 : (2 : F) = 0 := two_eq_zero_of_card hcard
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow hcard
   have hue : MulAut.congr e β = u := by
     ext z
     obtain ⟨l, rfl⟩ := e.surjective z
@@ -538,7 +526,7 @@ theorem false_of_G2_lin {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : 
       CFSG.LieType.SemisimpleCentralizers.Held.SLComponentsTrivial_holds A hord _ hM'
   obtain ⟨eJM⟩ := nonempty_centerQuot_of_map_eq (LargeEvenProjMk (StatedSL d F))
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ker_projMk_le_center hM.2.2.1 hMJ
-  obtain ⟨eMZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eMZ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective M _ hMinj)
   let := hEf
   let := hEalg
@@ -554,7 +542,7 @@ theorem false_of_G2_uni {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : 
   classical
   obtain ⟨F, hF', hFf, d, τ, hτ, hτQ, hcardF, hd, hd3, A, u, e, hA, hαu, hu⟩ :=
     innDiag_unitary_data hcen hFam hin
-  have h2 : (2 : F) = 0 := two_eq_zero_of_card (n := 2 * labL.n) (by rw [hcardF, ← pow_mul,
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow (n := 2 * labL.n) (by rw [hcardF, ← pow_mul,
     Nat.mul_comm])
   generalize hQdef : 2 ^ labL.n = Q at *
   have hdQ : (d, Q) ≠ (3, 2) := by
@@ -622,7 +610,7 @@ theorem false_of_G2_uni {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : 
     refine ⟨(c : F)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) F => (X : Matrix (Fin d) (Fin d) F)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl, Units.val_inv_eq_inv_val,
+    rw [hM, ← map_inv, val_scalar_gl, Units.val_inv_eq_inv_val,
       Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := uniScalar_holds F Q d τ hτ hτQ hcardF hd hdQ (A ^ p) hconjB
   have hodd : Odd (orderOf A) :=
@@ -654,7 +642,7 @@ theorem false_of_G2_uni {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : 
     (M.map (StatedSU d Q F).subtype) hcompGU
   obtain ⟨eJM⟩ := nonempty_centerQuot_of_map_eq (LargeEvenProjMk (StatedSU d Q F))
     (ker_projMk_uni_le_center (StatedSU d Q F)) hM.2.2.1 hMJ
-  obtain ⟨eMZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eMZ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective M _ hMinj)
   rcases hsized with ⟨a, dd, E, hE, hEfin, τ', hτ', ha2, hτ'Q, hcardE, ⟨eM⟩⟩ |
     ⟨b, e', E, hE, hEfin, hb2, hcardE, ⟨eM⟩⟩
@@ -779,7 +767,7 @@ theorem false_of_G2_small {S : Type} [Group S] [Finite S] {labL : GLALabel} {β 
   ·
     obtain ⟨-, rfl, rfl⟩ := hlam
     have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel hS
-    have h360 := CFSG.LocalAnalysis.GLTheoremA.card_of_B2der hM
+    have h360 := StandardType.TableCRes.tcDict_card_B2der hM
     rw [Nat.card_congr (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).toEquiv]
       at h360
     rw [h360] at h12
@@ -787,7 +775,7 @@ theorem false_of_G2_small {S : Type} [Group S] [Finite S] {labL : GLALabel} {β 
   ·
     obtain ⟨-, rfl, rfl⟩ := hlam
     have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel hS
-    have h6048 := CFSG.LocalAnalysis.GLTheoremA.card_of_G2der hM
+    have h6048 := StandardType.TableCRes.tcDict_card_G2der hM
     rw [Nat.card_congr (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).toEquiv]
       at h6048
     rw [h6048] at h12
@@ -1005,7 +993,7 @@ theorem false_of_G2_trialityModel {q : TauCeti.PrimePower} {K : Type} [Field K] 
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hxp : x ^ p = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβp, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hβp, map_one])
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   have hmon : MonomialToralAt Tag.D4 p := by
     by_cases hp3 : p = 3
@@ -1020,10 +1008,10 @@ theorem false_of_G2_trialityModel {q : TauCeti.PrimePower} {K : Type} [Field K] 
       hq₀ hmon x hxp hx1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne q.prime_p hp hK hpq
-  have hTame := langSetup_hTame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S hp ι hinj hrange (MulAut.conj x) hconj hT hap h1 hTame hJ
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hA := typeAShape_d4Class S hp hpL hTp h1 i
   have hAC : ringChar (AlgebraicClosure K) = 2 := by
     rw [ringChar_algebraicClosure, ← hq2]
@@ -1033,7 +1021,7 @@ theorem false_of_G2_trialityModel {q : TauCeti.PrimePower} {K : Type} [Field K] 
   rw [hAC] at hmodel
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
-  obtain ⟨eJZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eJ
+  obtain ⟨eJZ⟩ := psimple_equiv eJ
   have hG : CFSG.Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .G2 0 2 m :=
     CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel hJl
   rcases hmodel with hM | hM
@@ -1060,7 +1048,7 @@ theorem false_of_G2_triD4
   simp only at ht hn2
   subst ht
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .trialityD4 0 2 n := hM
-  have hce := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+  have hce := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   obtain ⟨-, K₀, _, _, hK₀, σ₀, hσ₀, ⟨e₀⟩⟩ := hce
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hq : q.card = 2 ^ n := TauCeti.PrimePower.card_def q
@@ -1147,26 +1135,6 @@ open CFSG.SeitzReduction.SymplecticPilot (isSimpleGroup_commutator_statedSp_two)
 open scoped Matrix
 
 
-theorem spRange_f4_B2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
-    ∃ Ψ : StatedSp 2 K →* ModGL .F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 2 K) ∧
-      Ψ.range = subsystemGroup .F4 K f4LeviB2 := by
-  classical
-  obtain ⟨W, hW⟩ := f4_spPair_even hK4
-  have hle := symplecticBlockStandardPair_le_sup hW
-  obtain ⟨θ, c, hrange, hker, -, -, hU, hV⟩ := hW
-  have hUW : rankOne (f4Datum K).rootGroup (f4Node 1) ≤ W := by
-    rw [← hU, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hVW : rankOne (f4Datum K).rootGroup (f4Node 2) ≤ W := by
-    rw [← hV, ← hrange]
-    exact Subgroup.map_le_range _ _
-  have hWeq : W = rankOne (f4Datum K).rootGroup (f4Node 1) ⊔
-      rankOne (f4Datum K).rootGroup (f4Node 2) := le_antisymm hle (sup_le hUW hVW)
-  refine ⟨(adjointGroup .F4 K).subtype.comp θ, ?_, ?_⟩
-  · intro x hx
-    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, hrange, hWeq, map_subtype_sup_b2]
-
 theorem spRange_f4_C3 {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 0 < f)
     (hK : Nat.card K = p ^ f) :
     ∃ Ψ : StatedSp 3 K →* ModGL .F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
@@ -1229,8 +1197,8 @@ theorem spRange_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) 
   obtain ⟨ψ0, hψ0a, hψ0b⟩ : ∃ ψ : SL(3, K) →* adjointGroup .F4 K,
       ψ.comp (blk K 0) = ρF (f4Node 1) ∧ ψ.comp (blk K 1) = ρF (f4Node 0) := by
     obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 1) (j := f4Node 0)
-      (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10 f4_cartan_01
-      CompsPF4Small.f4_sl3_witness_10_copy
+      (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_cartan_01
+      ComponentClassification.CatLeafProof.f4_sl3_witness_10
     exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))⟩
   obtain ⟨φ, hφl, hφs⟩ : ∃ φ : StatedSp 2 K →* adjointGroup .F4 K,
       φ.comp (spBlock K 1) = ρF (f4Node 2) ∧ φ.comp (spBlock K 0) = ρF (f4Node 1) := by
@@ -1255,30 +1223,6 @@ theorem spRange_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) 
       obtain rfl : i = 0 := Fin.ext (by have := i.2; omega)
       exact hψ0b)
     φ hφl hφs
-  refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_⟩
-  · intro x hx
-    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_b3]
-
-theorem spRange_f4_B3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hf : 0 < f)
-    (hK : Nat.card K = 2 ^ f) (hK4 : 4 ≤ Nat.card K) :
-    ∃ Ψ : StatedSp 3 K →* ModGL .F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
-      Ψ.range = subsystemGroup .F4 K f4LeviB3 := by
-  obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
-    f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
-  obtain ⟨Wsp, hsp⟩ := f4_spPair_even_swap (K := K) hK4
-  have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
-    (U := fun k => rankOne (f4Datum K).rootGroup (b3Node k))
-    (fun i j hij a ha b hb => by
-      obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
-      exact f4_commutes_rankOne_zero_two a ha b hb)
-    (fun i j hij hj => by
-      obtain ⟨rfl, rfl⟩ := fin3_adj_cases i j hij hj
-      exact ⟨W, hW⟩)
-    (fun i j hi hj => by
-      obtain ⟨rfl, rfl⟩ := fin3_end_cases i j hi hj
-      exact ⟨Wsp, hsp⟩)
   refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_⟩
   · intro x hx
     exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
@@ -1372,7 +1316,7 @@ theorem exists_spCover_of_spRange {τ : Tag} {L : Type} [Field L] [IsAlgClosed L
     rw [MonoidHom.mem_ker] at hx
     have hΨ'x : Ψ' x ∈ Subgroup.center ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
       hker (MonoidHom.mem_ker.mpr (congrArg Subtype.val hx))
-    refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.mem_center_of_commutator_mem_center hSpPerf
+    refine ggrk_mem_center_of_commutator_mem_center hSpPerf
       (fun y => hΨker ?_)
     rw [MonoidHom.mem_ker]
     have h1 : Ψ' ⁅x, y⁆ = 1 := by
@@ -1399,7 +1343,7 @@ theorem false_of_G2_of_spCover {R : Type} [Group R] {m k mm : ℕ} {K : Type} [F
     hne ⟨(Prod.mk.inj h).1, by rw [Nat.card_eq_fintype_card]; exact (Prod.mk.inj h).2⟩
   have hSpPerf : commutator (StatedSp m K) = ⊤ := (spFactorFacts_holds K m hm hne').perfect
   obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective hSpPerf g hg hker
-  have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e₂⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp (s := m) hm hne hchar
     (MulEquiv.refl _)
   exact false_of_G2_of_quot_statedSp hm hK hne hRl (e₁.trans e₂)
@@ -1513,7 +1457,7 @@ theorem false_of_G2_of_sp42 {R F : Type} [Group R] [Field F] [Finite F] (hK2 : N
     False := by
   let f₀ : ↥(StatedSp 2 F) ≃* ↥CFSG.ComponentClassification.PresentationLocal.sympFour :=
     (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp 2 F)
-      (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hK2)).symm.trans
+      (RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hK2)).symm.trans
       (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hK2)
   have hmap : (commutator ↥(StatedSp 2 F)).map f₀.toMonoidHom =
       commutator ↥CFSG.ComponentClassification.PresentationLocal.sympFour := by
@@ -1535,7 +1479,7 @@ theorem false_of_G2_of_sp42 {R F : Type} [Group R] [Field F] [Finite F] (hK2 : N
       with h | h
     · exact h
     · exact absurd (Subgroup.center_eq_top_iff.1 h) (Group.IsPerfect.not_isMulCommutative _)
-  obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eXZ⟩ := psimple_equiv
     (e.symm.trans eC)
   let eA := eXZ.trans ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcenC).trans
     CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating)
@@ -1559,8 +1503,8 @@ theorem false_of_G2_f4_class_nonA {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases f4_nonA_casesP2 hp hp2' S hpL hTp h1 i hnonA with ⟨v, hroots, -, -⟩ |
       ⟨v, J, hJ, hroots, -, -⟩
   · by_cases hQ : 3 ≤ S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
@@ -1642,15 +1586,15 @@ theorem false_of_G2_adjointF4 {K : Type} [Field K] [Finite K] (hK2 : ringChar K 
       hmon hperf β h (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : Tag.F4 = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := fun h => absurd h (by decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hRl := (CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_congr eJ _).1 hJl
   have hch : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -1692,14 +1636,14 @@ theorem false_of_G2_F4 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
   simp only at ht
   subst ht
   have hLM : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .F4 0 2 n := hM
-  have hce := CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLM
+  have hce := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLM
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hce
   have hZ : Subgroup.center ↥(adjointGroup .F4 K) = ⊥ := center_adjointGroup_eq_bot
   let ψ : S ≃* ↥(adjointGroup .F4 K) :=
     (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).symm.trans
       (e₀.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot))
   have hK2 : ringChar K = 2 := by
-    have := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact ringChar.eq K 2
   have hβ'mem : MulAut.congr ψ β ∈ innAutDerived _ := (mem_innAutDerived_congr ψ).2 hβmem
   have hβ'p : (MulAut.congr ψ β) ^ p = 1 := by rw [← map_pow, hβp, map_one]

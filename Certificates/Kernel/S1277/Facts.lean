@@ -4,6 +4,7 @@ public import Certificates.Kernel.S1277.SvFacts
 public import Certificates.Kernel.S1277.Link
 public import Certificates.Kernel.S1277.Cand
 public import Certificates.Kernel.S1277.Arith
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.KC.S1277Lat CFSG.KC.S1277Mod CFSG.KC.S1277Cand CFSG.KD.S1277Mod CFSG.K
   CFSG.KP.S1277Link CFSG.KP.S1277Mod CFSG.KP.S1277Fr CFSG.KP.S1277Sig CFSG.KP.S1277Ar
   CFSG.Quasithin.H13.S127.Mod CFSG.Quasithin.H13.I1277 Certificates.Data.S1277Struct
   Certificates.Data.S1277Facts
-
-theorem getD_of_mem {l : List ℕ} {i : ℕ} (h : i ∈ l) : ∃ j < l.length, l.getD j 0 = i := by
-  obtain ⟨j, hj, hji⟩ := List.getElem_of_mem h
-  exact ⟨j, hj, by rw [List.getD_eq_getElem _ _ hj, hji]⟩
 
 theorem nfig_eq : nfig = [] := by decide +kernel
 
@@ -36,13 +33,13 @@ theorem modelFacts_gm6 : ModelFacts1277 gm6 := by
     hQnK hQ2
   have hN := nodesChk_spec nodes_g i hi
   rcases cov_sound cov_g i hi with h | h | h | h
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     have hc := ncAll_spec nc_g j hj
     rw [← hzc] at hc
     refine Or.inr (Or.inr (Or.inl ?_))
     unfold NCFacts
     exact nc_sound hκ hN hQK hQN hc
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     obtain ⟨hV, hbp, hlt, hlen, hfix, hpair⟩ := v_sound hκ hN hQK hQN (vAll_spec v_g j hj)
     refine Or.inl ?_
     unfold VFacts
@@ -51,7 +48,7 @@ theorem modelFacts_gm6 : ModelFacts1277 gm6 := by
         hpair⟩
   · rw [nfig_eq] at h
     exact absurd h List.not_mem_nil
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     refine Or.inr (Or.inr (Or.inr (Or.inl ?_)))
     have hfr := fr_g
     rw [← hzc] at hfr
@@ -68,24 +65,24 @@ theorem modelFacts_nm6 : ModelFacts1277 nm6 := by
     hQnK hQ2
   have hN := nodesChk_spec nodes_n i hi
   rcases cov_sound cov_n i hi with h | h | h | h
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     have hc := ncAll_spec nc_n j hj
     rw [← hzc] at hc
     refine Or.inr (Or.inr (Or.inl ?_))
     unfold NCFacts
     exact nc_sound hκ hN hQK hQN hc
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     obtain ⟨hV, hbp, hlt, hlen, hfix, hpair⟩ := v_sound hκ hN hQK hQN (vAll_spec v_n j hj)
     refine Or.inl ?_
     unfold VFacts
     refine ⟨fun c hc => by rw [modFacts_nm6.idB]; exact hV c hc, _, hbp,
       fun i hi => by rw [modFacts_nm6.length]; exact hlt i hi, census_G0 modFacts_nm6 hlt hlen hfix
         hpair⟩
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     refine Or.inr (Or.inl ?_)
     unfold NFFacts
     exact nf_sound hκ hN hQK hQN (nfAll_spec nf_n j hj)
-  · obtain ⟨j, hj, rfl⟩ := getD_of_mem h
+  · obtain ⟨j, hj, rfl⟩ := mem_reps h
     by_cases hsv : sgin.getD j 0 = svn
     · refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
       rw [hsv, svn_eq] at hQN

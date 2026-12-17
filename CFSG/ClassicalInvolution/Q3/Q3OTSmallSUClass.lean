@@ -16,6 +16,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIRed
 public import CFSG.ClassicalInvolution.Q3.Q3TY32
 public import CFSG.ClassicalInvolution.Q3.Q3URDict
 public import CFSG.ClassicalInvolution.Q3.Q3URStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -146,7 +148,7 @@ theorem klein_class3 {H : Type} [Group H] (hperf : Group.IsPerfect SU₄)
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (e s) : Su 𝔽₉ 3 1 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact mulEquiv_mem_center_iff e s
+    exact mem_center_mulEquiv_iff e s
   have hπ : Function.Surjective π := (QuotientGroup.mk'_surjective _).comp e.surjective
   have hfix : ∀ r : SU₄, v * FrameVertex.innerHom ψ r = FrameVertex.innerHom ψ r * v →
       outerAction ψ hker π hπ hπk v (π r) = π r := by
@@ -172,7 +174,7 @@ theorem klein_class3 {H : Type} [Group H] (hperf : Group.IsPerfect SU₄)
   have hne' : R.map e.toMonoidHom ≠ R'.map e.toMonoidHom := fun h =>
     hne (Subgroup.map_injective e.injective h)
   have hc' : e x' * (e x)⁻¹ ∈ Subgroup.center (Su 𝔽₉ 3 1 4) := by
-    have := (mulEquiv_mem_center_iff e (x' * x⁻¹)).mpr hc
+    have := (mem_center_mulEquiv_iff e (x' * x⁻¹)).mpr hc
     rwa [map_mul, map_inv] at this
   obtain ⟨Dm, hDD, hDu, hact⟩ := su4_klein_matrix3 (K := 𝔽₉) (p := 3) (f := 1) hK hp2 le_rfl
     (fun z hz => Q3.Q3P21.cop_center_su4_three z hz) pow3_su_two hR hR' hne'
@@ -212,7 +214,7 @@ theorem twinSqAlpha3_psu (hadm : StatedLieAdmissible .PSU 4 3 1) : TwinSqAlpha 3
   have hperf : Group.IsPerfect (modelUniv .PSU 4 3 1 Fact.out).K :=
     Group.isPerfect_def.2
       (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero .PSU 4 3 1 Fact.out trivial hadm).1.1
-  have hnc := fund_noncentral_modelUniv (t := .PSU) (n := 4) trivial hadm (by simp)
+  have hnc := S28.fund_noncentral_center (t := .PSU) (n := 4) trivial hadm (by simp)
   intro H _ _ ψ R R' x x' hpair k hkR hkk v hvR hvR' hvv
   have hodd := Q3NM.autOddFreeOn_PSU (n := 4) (by norm_num) ψ.rangeRestrict
     ψ.rangeRestrict_surjective ((MonoidHom.ker_rangeRestrict ψ).le.trans hpair.ker)
@@ -276,10 +278,10 @@ theorem twinSqAlpha3_psu (hadm : StatedLieAdmissible .PSU 4 3 1) : TwinSqAlpha 3
     ((hφP R').mp hpair.mem') hpair.ne hpair.hx hpair.hx2 hpair.hx1 hpair.hx' hpair.hx'2
     hpair.hx'1 hpair.same hkR' hkk' v hvR hvR' hvv
   refine Q3NM.alphaOf_eq_bot_of_on ψ.range _ hodd _
-    (Q3NM.mul_self_eq_one_of_mem_closure_pair hy2 hxx' hyz)
+    (mul_self_eq_one_of_mem_closure_pair hy2 hxx' hyz)
     ⟨FrameVertex.innerHom ψ x, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl), hz1⟩ ?_
   intro g hg hg1
-  rcases mem_closure_pair_cases hy2 hxx' hyz g hg with rfl | rfl | rfl | rfl
+  rcases m42_mem_closure_inv_pair hy2 hxx' hyz g hg with rfl | rfl | rfl | rfl
   · exact absurd rfl hg1
   · obtain ⟨D, hDg, hDD, hlift⟩ := hP1
     exact Or.inr ⟨D, hDg, hDD, hlift⟩

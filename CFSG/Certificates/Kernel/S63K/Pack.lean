@@ -14,11 +14,6 @@ open CFSG.KC.Co1F2 CFSG.LargeExtraspecial.S63 CFSG.Sporadic.SmallF2.Native
 @[expose] noncomputable def idP : Nat :=
   (List.range 24).foldr (fun i acc => Nat.lor (Nat.shiftLeft 1 (25 * i)) acc) 0
 
-theorem unpackR_get (X : Nat) {i : Nat} (hi : i < 24) :
-    (unpackR 24 X)[i]! = X / 2 ^ (24 * i) % 2 ^ 24 := by
-  rw [getElem!_pos (unpackR 24 X) i (by simp [unpackR, hi])]
-  simp [unpackR]
-
 theorem unpackR_size (X : Nat) : (unpackR 24 X).size = 24 := by simp [unpackR]
 
 theorem unpackR_mod (X : Nat) : unpackR 24 X = unpackR 24 (X % 2 ^ 576) := by
@@ -38,7 +33,7 @@ theorem unpackR_mod (X : Nat) : unpackR 24 X = unpackR 24 (X % 2 ^ 576) := by
 
 theorem testBit_of_unpackR (X j : Nat) (hj : j < 576) :
     (X % 2 ^ 576).testBit j = ((unpackR 24 X)[j / 24]!).testBit (j % 24) := by
-  rw [unpackR_get X (by omega), Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow,
+  rw [Co1OddB.get_unpackR X (by omega), Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow,
     Nat.testBit_div_two_pow]
   have e : j % 24 + 24 * (j / 24) = j := by omega
   simp [hj, Nat.mod_lt j (by norm_num : 0 < 24), e]
@@ -76,7 +71,7 @@ theorem validR_unpackR (X : Nat) : validR (unpackR 24 X) = true := by
   unfold validR
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, decide_eq_true_eq]
   refine ⟨unpackR_size X, fun i hi => ?_⟩
-  rw [unpackR_get X hi]
+  rw [Co1OddB.get_unpackR X hi]
   exact Nat.mod_lt _ (by norm_num)
 
 end CFSG.KC.S63K

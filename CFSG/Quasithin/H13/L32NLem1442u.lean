@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14411b
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.Quasithin.H13.L1442U
 open Matrix L1442M Mat8Cert
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_zero (v : V) : v + v = 0 := by
-  have h : (2 : ZMod 2) • v = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  rwa [two_smul] at h
 
 theorem fix_eq_zero {Γ : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hirr : ∀ J : Submodule (ZMod 2) V, (∀ γ ∈ Γ, ∀ v ∈ J, γ v ∈ J) → J = ⊥ ∨ J = ⊤)
@@ -70,7 +68,7 @@ theorem exists_coordsS3 [Finite V] (hdim : Module.finrank (ZMod 2) V = 8)
     intro v
     have h0 := hfix (t (t v) + t v + v) (by rw [map_add, map_add, ht3]; abel)
     have h1 : t (t v) = -(t v + v) := by rw [← sub_eq_zero, sub_neg_eq_add, ← add_assoc]; exact h0
-    rw [h1, neg_eq_iff_add_eq_zero, add_self_zero]
+    rw [h1, neg_eq_iff_add_eq_zero, add_self_V]
   obtain ⟨Y, hY⟩ : ∃ Y : Submodule (ZMod 2) V,
       Y = LinearMap.ker ((s : V →ₗ[ZMod 2] V) - LinearMap.id) := ⟨_, rfl⟩
   have hmemY : ∀ v, v ∈ Y ↔ s v = v := fun v => by
@@ -90,7 +88,7 @@ theorem exists_coordsS3 [Finite V] (hdim : Module.finrank (ZMod 2) V = 8)
   have htsΦ : ∀ p : Y × Y, t (s (Φ p)) = Φ (p.2, p.1) := by
     intro p
     rw [hsΦ, hΦv, hΦv, map_add, map_add, htt]
-    have h := add_self_zero (t (p.2 : V))
+    have h := add_self_V (t (p.2 : V))
     calc t (p.1 : V) + (t (p.2 : V) + (p.2 : V)) + t (p.2 : V)
         = t (p.1 : V) + (p.2 : V) + (t (p.2 : V) + t (p.2 : V)) := by abel
       _ = (p.2 : V) + t (p.1 : V) := by rw [h, add_zero, add_comm]
@@ -113,13 +111,13 @@ theorem exists_coordsS3 [Finite V] (hdim : Module.finrank (ZMod 2) V = 8)
       rw [hmemY, map_add, hs2, add_comm]
     have hp1 : v + t (v + s v) ∈ Y := by
       rw [hmemY, map_add, hst, (hmemY _).mp hp2, htt]
-      have h := add_self_zero (s v)
+      have h := add_self_V (s v)
       calc s v + (t (v + s v) + (v + s v)) = v + t (v + s v) + (s v + s v) := by abel
         _ = v + t (v + s v) := by rw [h, add_zero]
     refine ⟨(⟨_, hp1⟩, ⟨_, hp2⟩), ?_⟩
     rw [hΦv]
     show v + t (v + s v) + t (v + s v) = v
-    rw [add_assoc, add_self_zero, add_zero]
+    rw [add_assoc, add_self_V, add_zero]
   let Φe : (Y × Y) ≃ₗ[ZMod 2] V := LinearEquiv.ofBijective Φ ⟨hinj, hsurj⟩
   have hΦe : ∀ p, Φe p = Φ p := fun p => rfl
   have hY4 : Module.finrank (ZMod 2) Y = 4 := by

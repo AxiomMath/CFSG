@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalIso
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -36,37 +40,11 @@ theorem le_iSup_pieceCore_pair {m : ℕ} {K : Type} [Field K] [Finite K] (hK : 4
   rw [← iSup_blockSL_pair_eq_top K m, modelToG_iSup]
   exact iSup_mono fun i => modelToG_blockSL_le_pieceCore_of_two_le e (card_nodePair i).ge hK
 
-theorem mem_normalizer_iSup_family {M : Type*} [Group M] {ι' : Sort*} {H : ι' → Subgroup M}
-    {g : M} (hg : ∀ i, g ∈ normalizer (H i : Set M)) :
-    g ∈ normalizer ((⨆ i, H i : Subgroup M) : Set M) := by
-  have hmap : ∀ i, (H i).map (MulAut.conj g).toMonoidHom = H i := fun i => by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.1 (hg i) x).1 hx
-    · intro hy
-      refine ⟨g⁻¹ * y * g, (mem_normalizer_iff.1 (hg i) _).2 ?_, ?_⟩
-      · rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-      · change g * (g⁻¹ * y * g) * g⁻¹ = y
-        group
-  have hsup : (⨆ i, H i).map (MulAut.conj g).toMonoidHom = ⨆ i, H i := by
-    rw [Subgroup.map_iSup]
-    exact iSup_congr hmap
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← hsup]
-    exact ⟨x, hx, rfl⟩
-  · rw [← hsup] at hx
-    obtain ⟨x', hx', hxx'⟩ := hx
-    have : x' = x := by
-      change g * x' * g⁻¹ = g * x * g⁻¹ at hxx'
-      simpa using hxx'
-    exact this ▸ hx'
-
 theorem mem_normalizer_iSup_pieceCore_pair {m : ℕ} {K : Type*} [Field K]
     (e : L ≃* LinearFlag.projectiveSL (m + 1) K) {t : G} (ht : t ∈ centralizer (L : Set G)) :
     t ∈ normalizer ((⨆ i : Fin m, pieceCore e ({i.castSucc, i.succ} : Finset (Fin (m + 1))) :
       Subgroup G) : Set G) :=
-  mem_normalizer_iSup_family fun _ => le_normalizer_pieceCore e ht _
+  mem_normalizer_iSup fun _ => le_normalizer_pieceCore e ht _
 
 end Join
 

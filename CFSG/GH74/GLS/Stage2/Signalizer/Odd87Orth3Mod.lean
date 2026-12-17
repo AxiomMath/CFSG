@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthData
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -253,17 +254,6 @@ theorem omega3_le_isometrySL (R : GL (Fin 3) k) :
   fun _ hg => commutator_le_self_of_comm _ hg
 
 variable [Finite k]
-
-theorem two_ne_zero_of_odd_card (hodd : Odd (Nat.card k)) : (2 : k) ≠ 0 := by
-  intro h2
-  have hk : ringChar k = 2 := by
-    have := CharP.ringChar_of_prime_eq_zero Nat.prime_two (by simpa using h2)
-    exact this
-  have : Fintype k := Fintype.ofFinite k
-  have h1 := FiniteField.even_card_of_char_two hk
-  rw [← Nat.card_eq_fintype_card] at h1
-  obtain ⟨m, hm⟩ := hodd
-  omega
 
 theorem ad_param (hodd : Odd (Nat.card k)) (R : GL (Fin 3) k)
     (hR : (R : Matrix (Fin 3) (Fin 3) k)ᵀ = R) :
@@ -529,7 +519,7 @@ theorem exists_ad_hom3 (hodd : Odd (Nat.card k)) (R : GL (Fin 3) k)
         ∃ c : k, T = c • (1 : Matrix (Fin 3) (Fin 3) k)) ∧
       (∀ S, ι S = 1 → S = 1 ∨ S = -1) := by
   obtain ⟨ι, P, P', hPP', hP'P, hiso, hι, -⟩ := ad_param hodd R hR
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   exact ⟨ι, hiso, fun W hW => irreducible_of_param h2 hPP' hP'P hι W hW,
     fun T hT => commutant_of_param h2 hPP' hP'P hι T hT,
     fun S hS => ker_of_param h2 hPP' hP'P hι S hS⟩
@@ -554,7 +544,7 @@ theorem omega3_irreducible (hodd : Odd (Nat.card k)) (h5 : 5 ≤ Nat.card k) (R 
     (hR : (R : Matrix (Fin 3) (Fin 3) k)ᵀ = R) (W : Submodule k (Fin 3 → k))
     (hW : ∀ g ∈ omega3 R, ∀ v ∈ W, (g : Matrix (Fin 3) (Fin 3) k) *ᵥ v ∈ W) : W = ⊥ ∨ W = ⊤ := by
   obtain ⟨ι, P, P', hPP', hP'P, hrange, hι⟩ := omega3_param hodd h5 R hR
-  refine irreducible_of_param (two_ne_zero_of_odd_card hodd) hPP' hP'P hι W fun S v hv => ?_
+  refine irreducible_of_param (two_ne_zero_of_odd_card' hodd) hPP' hP'P hι W fun S v hv => ?_
   exact hW _ (hrange ▸ MonoidHom.mem_range.mpr ⟨S, rfl⟩) v hv
 
 theorem omega3_commutant (hodd : Odd (Nat.card k)) (h5 : 5 ≤ Nat.card k) (R : GL (Fin 3) k)
@@ -562,7 +552,7 @@ theorem omega3_commutant (hodd : Odd (Nat.card k)) (h5 : 5 ≤ Nat.card k) (R : 
     (hT : ∀ g ∈ omega3 R, T * (g : Matrix (Fin 3) (Fin 3) k) = (g : Matrix (Fin 3) (Fin 3) k) * T) :
     ∃ c : k, T = c • (1 : Matrix (Fin 3) (Fin 3) k) := by
   obtain ⟨ι, P, P', hPP', hP'P, hrange, hι⟩ := omega3_param hodd h5 R hR
-  refine commutant_of_param (two_ne_zero_of_odd_card hodd) hPP' hP'P hι T fun S => ?_
+  refine commutant_of_param (two_ne_zero_of_odd_card' hodd) hPP' hP'P hι T fun S => ?_
   exact hT _ (hrange ▸ MonoidHom.mem_range.mpr ⟨S, rfl⟩)
 
 theorem omega3_trace_exists (hodd : Odd (Nat.card k)) (h5 : 5 ≤ Nat.card k) (R : GL (Fin 3) k)
@@ -578,3 +568,18 @@ theorem omega3_trace_exists (hodd : Odd (Nat.card k)) (h5 : 5 ≤ Nat.card k) (R
 end Transport
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Matrix
+open CFSG
+open scoped MatrixGroups commutatorElement
+
+public theorem adMat_neg_one {k : Type} [Field k] : adMat (-1 : SL(2, k)) = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [adMat, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

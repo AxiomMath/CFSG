@@ -26,7 +26,7 @@ theorem charNormal_of_baum_eq [Finite G] {X R Q : Subgroup G}
     intro hb
     apply hA0
     rw [h] at hb
-    exact le_bot_iff.1 (hb ▸ (le_iSup₂_of_le A hA le_rfl).trans (B2F.thompsonJ_le_baum Q))
+    exact le_bot_iff.1 (hb ▸ (le_iSup₂_of_le A hA le_rfl).trans (C5.thompsonJ_le_baum' Q))
   · rw [Subgroup.subgroupOf_self]
     infer_instance
   · rw [h]

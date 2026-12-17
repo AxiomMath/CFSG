@@ -102,7 +102,7 @@ theorem s16e_d5_zpowers_le_pCore (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulA
   have hleB : Subgroup.zpowers (a i) ≤ B :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hfam.mem_A i, hfam.mem_cent i⟩)
   exact hleB.trans
-    (CFSG.LocalAnalysis.UniquenessCase.UCK.le_pCoreOf_of_normal inf_le_left hBnorm hBp)
+    (H13.NQBlock.le_pCoreOf_of_subgroupOf_normal inf_le_left hBnorm hBp)
 
 theorem s16e_d5_conc_133 (hfr : s16e_d5_Frame L K Z) {A : Subgroup (MulAut W)}
     (hLn : ∀ g ∈ A, g ∈ Subgroup.normalizer (L : Set (MulAut W)))

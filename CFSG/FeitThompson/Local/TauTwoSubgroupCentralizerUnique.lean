@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Local.AbelianHallTauTwoControlsCentralizers
 import CFSG.FeitThompson.Local.SigmaCoreNormalHallDerived
 import CFSG.FeitThompson.Local.QuotientFittingInvariantComplement
 import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -30,7 +31,7 @@ theorem centralizer_le_and_isUniqueMaximalOvergroup_of_forall_mem_tauTwoPrimes
   have hMsolv : Group.IsSolvable ↥M := hG.isSolvable_of_ne_top M hM.1
   have hXσ : IsPiSubgroup (sigmaPrimes M)ᶜ (X.subgroupOf M) := by
     refine isPiSubgroup_iff.2 fun p hp => ?_
-    rw [natCard_subgroupOf_of_le hXM] at hp
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXM] at hp
     exact notMem_sigmaPrimes_of_mem_tauTwoPrimes (hXτ p hp)
   obtain ⟨E', hE', hXE'⟩ := exists_isHallSubgroup_ge_of_isPiSubgroup hXσ
   set E : Subgroup G := E'.map M.subtype with hEdef
@@ -48,7 +49,7 @@ theorem centralizer_le_and_isUniqueMaximalOvergroup_of_forall_mem_tauTwoPrimes
   have hEsolv : Group.IsSolvable ↥E := hG.isSolvable_of_ne_top E hEtop
   have hXτ' : IsPiSubgroup (tauTwoPrimes M) (X.subgroupOf E) := by
     refine isPiSubgroup_iff.2 fun p hp => ?_
-    rw [natCard_subgroupOf_of_le hXE] at hp
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXE] at hp
     exact hXτ p hp
   obtain ⟨E₂', hE₂', hXE₂'⟩ := exists_isHallSubgroup_ge_of_isPiSubgroup hXτ'
   set E₂ : Subgroup G := E₂'.map E.subtype with hE₂def

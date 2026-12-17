@@ -217,7 +217,7 @@ include ht in
 theorem isQuasisimple_ker : CFSG.Open.IsQuasisimple ↥(rho ht).ker := by
   have h := CFSG.GH74.L5U5.isQuasisimple_su (K := K) (p := 2) (f := 3) card_K (d := 3) le_rfl
     (by decide)
-  have h2 := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (kerEquiv ht).symm h
+  have h2 := LocalCores.isQuasisimple_of_mulEquiv (kerEquiv ht).symm h
   exact ⟨Group.isPerfect_def.1 h2.1, h2.2.1⟩
 
 include ht in

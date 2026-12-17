@@ -124,7 +124,7 @@ theorem false_of_uniqueSet (u : U4P D L K n p)
     rcases (Nat.Prime.dvd_mul hq).1 h with h | h
     · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
     · exact hqp ((Nat.prime_dvd_prime_iff_eq hq hpp).1 h)
-  have hbN := u4x_B0_le_normalizer c hodd hb
+  have hbN := Ctx21.B0_le_normalizer c hodd hb
   obtain ⟨x₀, hx₀, x₁, hx₁, hx₀q, hx₁q, hc₀, hc₁, hc⟩ := u.decomp c hb hq hqn hbo
   obtain ⟨hcomm, -, -, -, hX, hN, -⟩ := u4x_bar_structure u.hL u.hK u.hne u.hset u.shape
   have hT := u4x_isSylowOf_barImage D.sylowM

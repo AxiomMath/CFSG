@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Main
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4OrthCent
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -15,10 +16,10 @@ theorem exists_noncentral_involution_of_POmegaPlus {Q : Type} [Group Q] [Finite 
     ∃ x : Q, orderOf x = 2 ∧ x ∉ center Q := by
   classical
   obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, ⟨e⟩⟩ :=
-    GriessNative.classical_of_lieModel (t := .POmegaPlus) hL (by decide)
+    LieModel.statedClassicalModel (t := .POmegaPlus) hL (by decide)
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   have hn4' : 4 ≤ n := hn4
   have hn3 : 3 ≤ n := by omega
   set S := StatedProj (StatedOmega (StatedQuadPlus n K))

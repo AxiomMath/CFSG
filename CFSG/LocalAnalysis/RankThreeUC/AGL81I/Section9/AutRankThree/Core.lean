@@ -58,7 +58,8 @@ theorem eq_bot_of_normal_isPGroup_ringChar [Nonempty ι] {Y : Subgroup (GL ι K)
   refine (Subgroup.eq_bot_iff_forall N).mpr fun n hn => ?_
   have h1 : ((n : GL ι K) : Matrix ι ι K) = 1 := by
     refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_one,
+      LinearMap.id_apply]
     exact (htop ▸ Submodule.mem_top (x := v) : v ∈ fixedSubmodule N) n hn
   exact Subtype.ext (Units.ext h1)
 
@@ -79,7 +80,7 @@ theorem isSolvable_of_fittingSubgroup_le_center_of_layer_eq_bot {G : Type*} [Gro
   have hc : Subgroup.centralizer (CFSG.generalizedFitting G : Set G) = ⊤ := by
     rw [Subgroup.centralizer_eq_top_iff_subset, CFSG.generalizedFitting.eq_sup, hL, sup_bot_eq]
     exact hF
-  have hB := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup (G := G)
+  have hB := Quasithin.G8.centralizer_generalizedFitting_le_fitting (H := G)
   rw [hc] at hB
   exact Group.isSolvable_of_comm fun a b =>
     (Subgroup.mem_center_iff.mp (hF (hB (Subgroup.mem_top a))) b).symm

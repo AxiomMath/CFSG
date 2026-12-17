@@ -21,8 +21,6 @@ local notation "S1" G => siftOK 513 10 3 U38C1.LR U38C1.TRI U38C1.BP G
 local notation "SX" G => siftOK 513 10 4 UX.LR UX.TRI UX.BP G
 local notation "PM" => pcomp 513 10 (mask 10)
 
-theorem q211SzOK : szOK 513 10 = true := by quickRfl
-
 theorem q211Perm : allN 3 (fun j => permB 513 10 (QH.F j)) = true := by quickRfl
 
 theorem q211Nums : Nat.beq QE.N 729 = true ∧ Nat.beq QE.ng 3 = true :=

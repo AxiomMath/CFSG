@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -121,9 +122,9 @@ theorem kd26g_linear (hG : GriessAllModelsStatement) {K : Type} [Group K] [Finit
       (Nat.card N).factorization p := by rw [hcenter]; exact hM
   have hKperf : Group.IsPerfect K := Group.isPerfect_def.2 hK.1
   have hHperf : Group.IsPerfect H :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn3
+    ClassicalModels.specialLinear_isPerfect_of_three_le hn3
   obtain ⟨h1, h2⟩ := rank_of_cover hp N le_rfl
-    (CFSG.LieType.Steinberg.isCyclic_center_specialLinearGroup (m + 1) F) hHperf hKperf ρ hρ hρk
+    (isCyclic_center_SL (m + 1) F) hHperf hKperf ρ hρ hρk
     hZ hM' hE' hk' ht2' ht'N hEt'
   refine ⟨?_, fun hcard => ?_⟩
   · exact le_trans (by omega) h1

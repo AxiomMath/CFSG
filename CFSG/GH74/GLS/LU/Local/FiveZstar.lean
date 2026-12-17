@@ -12,37 +12,6 @@ section Zstar
 
 variable {M : Type} [Group M] [Finite M]
 
-theorem exists_mem_normalizer_of_lt {p : ℕ} [Fact p.Prime] {S T : Subgroup M} (hS : IsPGroup p ↥S)
-    (hTS : T ≤ S) (hne : T ≠ S) : ∃ n ∈ S, n ∉ T ∧ n ∈ normalizer (T : Set M) := by
-  have : Group.IsNilpotent ↥S := hS.isNilpotent
-  have hlt : T.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hne
-    apply le_antisymm hTS
-    intro x hx
-    have : (⟨x, hx⟩ : ↥S) ∈ T.subgroupOf S := by rw [h]; trivial
-    exact this
-  have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
-  have hss := hnc _ hlt
-  obtain ⟨⟨n, hnS⟩, hn1, hn2⟩ := Set.exists_of_ssubset hss
-  refine ⟨n, hnS, hn2, ?_⟩
-  have hn1' := Subgroup.mem_normalizer_iff.mp hn1
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hyS : y ∈ S := hTS hy
-    have := (hn1' ⟨y, hyS⟩).mp (by simpa [Subgroup.mem_subgroupOf] using hy)
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hy
-    have hyS : y ∈ S := by
-      have h1 : n * y * n⁻¹ ∈ S := hTS hy
-      have h2 : n⁻¹ * (n * y * n⁻¹) * n ∈ S := S.mul_mem (S.mul_mem (S.inv_mem hnS) h1) hnS
-      simpa [mul_assoc] using h2
-    have := (hn1' ⟨y, hyS⟩).mpr (by simpa [Subgroup.mem_subgroupOf] using hy)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 theorem zStar_iso {z : M} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T : Subgroup M} (hT : IsPGroup 2 ↥T)
     (hzT : z ∈ T) (hTc : T ≤ centralizer ({z} : Set M))
     (hTmax : ∀ P : Subgroup M, IsPGroup 2 ↥P → P ≤ centralizer ({z} : Set M) → T ≤ P → P = T)
@@ -158,14 +127,6 @@ theorem zStar_iso_sub {M₀ : Subgroup M} {z : M} (hzM : z ∈ M₀) (hz2 : z * 
   have hcz := Subgroup.mem_centralizer_singleton_iff.mp hc
   exact ⟨c.1, ⟨c.2, Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hcz)⟩, k.1,
     ⟨k, hk, rfl⟩, congrArg Subtype.val hmck⟩
-
-theorem odd_card_oddCore' (M : Type) [Group M] [Finite M] : Odd (Nat.card (CFSG.oddCore M)) := by
-  have hle : CFSG.oddCore M ≤ CFSG.pPrimeCore 2 M :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : Nat.card (CFSG.oddCore M) ∣ Nat.card (CFSG.pPrimeCore 2 M) :=
-    Subgroup.card_dvd_of_le hle
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := 2) (G := M)))
 
 end Zstar
 

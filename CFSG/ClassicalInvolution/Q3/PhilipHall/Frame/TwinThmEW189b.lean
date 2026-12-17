@@ -55,34 +55,6 @@ section B
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem classicalClause_restrict (hcls : Q3CL.ClassicalClause Ω) (Y : Subgroup G) :
-    Q3CL.ClassicalClause (restrictFamily Ω Y) where
-  subnormal :=
-    (TwinThmE.classicalClause_restrict hcls Y).subnormal
-  commOdd :=
-    (TwinThmE.classicalClause_restrict hcls Y).commOdd
-
-theorem two_restrict (h2 : ∀ L ∈ Ω, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L))
-    (Y : Subgroup G) :
-    ∀ L ∈ restrictFamily Ω Y, IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.two_restrict h2 Y
-
-theorem q8_restrict
-    (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
-    (Y : Subgroup G) :
-    ∀ L ∈ restrictFamily Ω Y,
-      ∃ P : Subgroup Y, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.q8_restrict hq8 Y
-
-theorem hypOmegaGen_of_sub {Φ Ψ : Set (Subgroup G)} (h : HypOmegaGen Φ) (hsub : Ψ ⊆ Φ)
-    (hc : ConjInvariant Ψ) : HypOmegaGen Ψ where
-  conjInvariant := hc
-  omega1 := fun K hK => h.omega1 K (hsub hK)
-  omega2 := fun K hK => h.omega2 K (hsub hK)
-  omega3 := fun K hK J hJ => h.omega3 K (hsub hK) J (hsub hJ)
-  omega4 := fun K hK J hJ => h.omega4 K (hsub hK) J (hsub hJ)
-  omega5 := fun K hK J hJ => h.omega5 K (hsub hK) J (hsub hJ)
-
 theorem aEmpty_of_sub {Φ Ψ : Set (Subgroup G)} (h : HypOmegaGen Φ) (hsub : Ψ ⊆ Φ)
     (hA : ∀ L ∈ Φ, AEmpty Φ L) : ∀ L ∈ Ψ, AEmpty Ψ L := by
   intro L hL J hJ hJn zK zJ hzK hzJ

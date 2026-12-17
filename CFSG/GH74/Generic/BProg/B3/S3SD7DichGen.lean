@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.GroupAction.Jordan
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -154,10 +156,6 @@ theorem elemAb_top {K : Type*} [Group K] [hK : IsElementaryAbelian 2 K] :
       (IsElementaryAbelian.exponent_dvd_p 2 K) (a : K)
     simpa using this
 
-theorem elemAb_of_le {G : Type*} [Group G] {E F : Subgroup G}
-    [hE : IsElementaryAbelian 2 ↥E] (h : F ≤ E) : IsElementaryAbelian 2 ↥F :=
-  CFSG.IsElementaryAbelian.of_le inferInstance h
-
 theorem card_eq_two_pow_pRank {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     [hE : IsElementaryAbelian 2 ↥E] : Nat.card ↥E = 2 ^ pRank 2 ↥E := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -181,11 +179,6 @@ theorem pRank_eq_of_card {G : Type*} [Group G] [Finite G] {E : Subgroup G}
   rw [h] at h2
   exact (Nat.pow_right_injective (le_refl 2) h2).symm
 
-theorem sq_mul_of_comm {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * y * (x * y) = 1 := by
-  have h2 : x * y * x = y := by rw [hxy, mul_assoc, hx, mul_one]
-  rw [← mul_assoc, h2, hy]
-
 @[expose] def V4 {G : Type*} [Group G] (x y : G) (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) : Subgroup G where
   carrier := {z | z = 1 ∨ z = x ∨ z = y ∨ z = x * y}
@@ -195,12 +188,12 @@ theorem sq_mul_of_comm {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y 
     have h2 : x * y * x = y := by rw [hxy, mul_assoc, hx, mul_one]
     have h3 : y * (x * y) = x := by rw [← mul_assoc, ← hxy, mul_assoc, hy, mul_one]
     have h4 : x * y * y = x := by rw [mul_assoc, hy, mul_one]
-    have h5 : x * y * (x * y) = 1 := sq_mul_of_comm hx hy hxy
+    have h5 : x * y * (x * y) = 1 := mul_mul_self_eq_one hx hy hxy
     have h6 : y * x = x * y := hxy.symm
     rintro a b (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
       simp [h1, h2, h3, h4, h5, h6, hx, hy]
   inv_mem' := by
-    have h5 : x * y * (x * y) = 1 := sq_mul_of_comm hx hy hxy
+    have h5 : x * y * (x * y) = 1 := mul_mul_self_eq_one hx hy hxy
     rintro a (rfl | rfl | rfl | rfl)
     · simp
     · simp [inv_eq_of_mul_eq_one_right hx]
@@ -247,19 +240,6 @@ theorem mem_centralizer_V4 {σ : G} (h1 : σ * x = x * σ) (h2 : σ * y = y * σ
   · exact h1.symm
   · exact h2.symm
   · rw [mul_assoc, ← h2, ← mul_assoc, ← h1, mul_assoc]
-
-theorem mem_centralizer_zpowers {σ : G} (h1 : σ * x = x * σ) :
-    σ ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact ((Commute.zpow_left (show Commute x σ from h1.symm) n)).eq
-
-theorem card_zpowers_of_sq {z : G} (hz : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers z) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hz) hz1
 
 end V4
 

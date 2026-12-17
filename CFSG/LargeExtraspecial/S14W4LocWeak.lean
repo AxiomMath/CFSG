@@ -88,7 +88,7 @@ theorem conj_mem_sup_ker {L : Subgroup K} {a : K}
   have hy' : a * y * a⁻¹ ∈ f.ker := (MonoidHom.normal_ker f).conj_mem y hy a
   have e : a * (ℓ * y) * a⁻¹ = ℓ' * ((ℓ'⁻¹ * (a * ℓ * a⁻¹)) * (a * y * a⁻¹)) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hℓ') (mem_sup_right (mul_mem hk hy'))
+  exact mul_mem (Subgroup.mem_sup_left hℓ') (Subgroup.mem_sup_right (mul_mem hk hy'))
 
 theorem exists_conj_normalizes {G : Type*} [Group G] [Finite G] {Y L L' : Subgroup G}
     [hY : Y.Normal] (hYodd : ¬ 2 ∣ Nat.card Y) (hL : IsPGroup 2 L) (hLY : L ⊓ Y = ⊥)

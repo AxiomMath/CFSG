@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31Kl1
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Kl2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Claim
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31e
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -22,33 +25,9 @@ open scoped IsMulCommutative
 
 namespace S126P31
 
-theorem commutator_eq_top_of_perfect {Y : Type*} [Group Y] {X : Subgroup Y} (h : ⁅X, X⁆ = X) :
-    commutator ↥X = ⊤ := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 section Hodd
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem pCoreOf_eq_self_P31 {p : ℕ} {Q : Subgroup Y} (hQ : IsPGroup p Q) : pCoreOf p Q = Q := by
-  refine le_antisymm (pCoreOf_le p Q) fun y hy => ?_
-  have htop : (⊤ : Subgroup Q) ≤ CFSG.Open.pCore p Q :=
-    le_pCore p Subgroup.normal_top (hQ.of_equiv Subgroup.topEquiv.symm)
-  exact ⟨⟨y, hy⟩, htop (Subgroup.mem_top _), rfl⟩
-
-theorem pCoreOf_le_top_of_isSubnormal_P31 {p : ℕ} [Fact p.Prime] {K : Subgroup Y}
-    (hK : K.IsSubnormal) : pCoreOf p K ≤ pCoreOf p ⊤ := by
-  induction hK with
-  | top => exact le_rfl
-  | step H K hle hK hN ih =>
-    refine le_trans ?_ ih
-    refine le_pCoreOf_of_le_normalizer p ((pCoreOf_le p H).trans hle) ?_ (pCoreOf_isPGroup p H)
-    intro m hm
-    have hmH : m ∈ Subgroup.normalizer (H : Set Y) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN hm
-    exact normalizer_le_normalizer_pCoreOf p H hmH
 
 theorem eq_one_of_central_two_element
     (hO2 : ∀ N : Subgroup Y, N.Normal → IsPGroup 2 N → N = ⊥) {X : Subgroup Y}
@@ -69,8 +48,8 @@ theorem eq_one_of_central_two_element
     exact IsPGroup.of_card (n := j) (by rw [hZ', Nat.card_zpowers, hj])
   have hZp : IsPGroup 2 Z := hZ'p.map _
   have hle : Z ≤ pCoreOf 2 (⊤ : Subgroup Y) := by
-    rw [← pCoreOf_eq_self_P31 hZp]
-    exact pCoreOf_le_top_of_isSubnormal_P31 hZsub
+    rw [← QuasithinUnique.pCoreOf_eq_of_isPGroup hZp]
+    exact EmptyFaithfulMultiple.L1547.pCoreOf_le_top_of_isSubnormal hZsub
   have hcore : pCoreOf 2 (⊤ : Subgroup Y) = ⊥ := by
     refine hO2 _ ?_ (pCoreOf_isPGroup 2 ⊤)
     exact Subgroup.normalizer_eq_top_iff.1 (top_le_iff.1 (le_normalizer_pCoreOf 2 ⊤))
@@ -144,7 +123,7 @@ theorem conjClosure_eq_of_psl_sl (hLie : L34LieFacts12631) (F : Frame126 T L V)
       (Subgroup.mem_normalizer_iff.1 (hall t ht) k).1 hk) (le_conjClosure K T))
   have hKc : K ∈ cComp H := h918.K_cComp
   have hK₂c : conjSub t₀ K ∈ cComp H := L1233.conjSub_mem_cComp hKc (hTH ht₀)
-  have hKK₂ : K ≠ conjSub t₀ K := fun he => ht₀K (L1233.mem_normalizer_of_conjSub_eq he.symm)
+  have hKK₂ : K ≠ conjSub t₀ K := fun he => ht₀K (mem_normalizer_of_conjSub_eq152 he.symm)
   set X := star H K with hX
   set X₂ := star H (conjSub t₀ K) with hX₂
   have e₂ : ↥X₂ ≃* ↥X :=
@@ -152,9 +131,9 @@ theorem conjClosure_eq_of_psl_sl (hLie : L34LieFacts12631) (F : Frame126 T L V)
       ((X.equivMapOfInjective _ (MulAut.conj _).injective).symm)
   have hq₂ : CFSG.IsQuasisimple ↥X₂ := CFSG.IsQuasisimple.of_mulEquiv e₂ hq
   have hC₁ : CFSG.IsComponent X :=
-    ⟨hq, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp hKc))⟩
+    ⟨hq, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp hKc))⟩
   have hC₂ : CFSG.IsComponent X₂ :=
-    ⟨hq₂, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp hK₂c))⟩
+    ⟨hq₂, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp hK₂c))⟩
   have hcomm : ∀ x ∈ X, ∀ y ∈ X₂, x * y = y * x := by
     rcases CFSG.LocalCores.distinct_components_commute hC₁ hC₂ with h1 | h1
     · exact absurd (L1233.star_injOn hKc hK₂c h1) hKK₂
@@ -186,7 +165,7 @@ theorem conjClosure_eq_of_psl_sl (hLie : L34LieFacts12631) (F : Frame126 T L V)
         Subtype.ext (hcomm g g.2 a (hB'X ha)), rfl⟩
     have hcAB : ∀ a ∈ A', ∀ b ∈ B', a * b = b * a := fun a ha b hb =>
       hcomm a (hA'le ha) b (hB'X hb)
-    have h9 := L1233.card_sup_of_commute hcAB hiA'B'
+    have h9 := OddStandard.card_sup_of_commute hcAB hiA'B'
     rw [hA'3, hB'3] at h9
     have hle := Subgroup.card_le_of_le (sup_le hZA hZB)
     rw [h9, hZ', Subgroup.card_map_of_injective X.subtype_injective] at hle
@@ -212,11 +191,11 @@ theorem kList12631_of
   have h918 : HypF918 T V L F.V1 F.V5 H K := ((h1230 G T L V F hH hZ).2 H K hIs).2.2
   have hperf : ⁅star H K, star H K⁆ = star H K :=
     perfect_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp)
-  have hcomm : commutator ↥(star H K) = ⊤ := S126P31.commutator_eq_top_of_perfect hperf
+  have hcomm : commutator ↥(star H K) = ⊤ := Ch4.E443.F4411.commutator_eq_top_of_perfect hperf
   have hO2 : ∀ N : Subgroup (HStar H), N.Normal → IsPGroup 2 N → N = ⊥ :=
     fun N hn hp => S126P31.eq_bot_of_isPGroup hn hp
   have hsub : (star H K).IsSubnormal :=
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp))
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp))
   have hodd : ∀ z ∈ Subgroup.center ↥(star H K), ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1 :=
     fun z hz k hzk => S126P31.eq_one_of_central_two_element hO2 hsub hz hzk
   rcases hweak h1229 G T L V F hH hZ H K hIs h918 with hA | hP

@@ -1,11 +1,14 @@
 module
 
-public import CFSG.Sporadic.HNSchreier.RankCheck
 public import CFSG.Sporadic.HNOddCore.RankData
 public import CFSG.Sporadic.HNOddCore.InvData
-public meta import CFSG.Sporadic.HNSchreier.RankCheck
 public meta import CFSG.Sporadic.HNOddCore.RankData
 public meta import CFSG.Sporadic.HNOddCore.InvData
+public import CFSG.Sporadic.HNSchreier.LocalCheck
+public meta import CFSG.Sporadic.HNSchreier.LocalCheck
+public import Certificates.Kernel.SporSch.HN.Invol2099
+public import Certificates.Kernel.SporSch.HN.Rank2105
+public meta import Certificates.Kernel.SporSch.HN.Rank2105
 
 public section
 

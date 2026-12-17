@@ -228,7 +228,7 @@ private theorem aux_conj_forward :
         (q : V' ≃ₗ[ZMod 3] V') ((e2 : Wc ≃ₗ[ZMod 3] W'c) ⟨b, hb⟩ : V')
       rw [he2 ⟨b, hb⟩, hqC_apply ((e2 : Wc ≃ₗ[ZMod 3] W'c) ⟨b, hb⟩)]
 
-private theorem aux_isConj {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+public theorem aux_isConj {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} (hQ : Q.Nondegenerate)
     {p q : OGroup Q} (hp : p * p = piOrth Q) (hq : q * q = piOrth Q) : IsConj p q := by
   obtain ⟨e, he⟩ := aux_conj_forward (Module.finrank (ZMod 3) V) Q Q rfl rfl hQ hQ p hp q hq
@@ -248,9 +248,5 @@ private theorem aux_isConj {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (q : V ≃ₗ[ZMod 3] V) x
   rw [he ((e : V ≃ₗ[ZMod 3] V).symm x)]
   simp
-
-theorem isConj_of_mul_self_eq_piOrth (hQ : Q.Nondegenerate) {p q : OGroup Q}
-    (hp : p * p = piOrth Q) (hq : q * q = piOrth Q) : IsConj p q := by
-  exact aux_isConj hQ hp hq
 
 end CFSG.OddStandard.SmallF3.Omega

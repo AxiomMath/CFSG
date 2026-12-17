@@ -29,11 +29,6 @@ theorem card_hat_eq {U : Subgroup G} (D : HatModelU U) {A : Subgroup G} (hA : A 
     rw [← ha]
     exact L128A.HatU.π_mem_hat D a.2 (hA a.2)
 
-theorem card_submodule {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
-    (S : Submodule (ZMod 2) W) : Nat.card S = 2 ^ Module.finrank (ZMod 2) S := by
-  have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := S), Nat.card_zmod]
-
 def stabHat {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     (S : Submodule (ZMod 2) W) : Subgroup (W ≃ₗ[ZMod 2] W) where
   carrier := {γ | ∀ w ∈ S, γ w ∈ S}
@@ -113,7 +108,7 @@ theorem lemma14323Parts_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   · have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
     have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by
       rw [he] at hV1; omega
-    obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+    obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
     obtain ⟨-, h5, -⟩ := h12811h G T L V 3 (fsuV1 T V) V₂ hs g hgP hgN a haV₂ ha1 D
     rw [hrE, hd] at h5
     change 2 + Nat.log 2 ((D.img (CFSG.conjugate (centerOf (fsuU T V)) g)).relIndex
@@ -193,7 +188,7 @@ theorem lemma14323Parts_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
         rw [← D.ρ_π ⟨k, hHN hk⟩ v (hVU hv)]
         exact hmaps (L128A.HatU.rho_mem_img D hk (hHN hk)) _
           (L128A.HatU.π_mem_hat D hv (hVU hv))
-      | one => rw [L128A.HatU.π_one]; exact Submodule.zero_mem _
+      | one => rw [HatModelU.π_one]; exact Submodule.zero_mem _
       | mul y y' hy hy' ih ih' =>
         rw [D.π_mul y hy y' hy']
         exact Submodule.add_mem _ ih ih'
@@ -249,7 +244,7 @@ theorem lemma14324One_of_big (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
         rcases huniq _ hxc with h1 | h1
         · exact Or.inl (congrArg Subtype.val h1)
         · exact Or.inr (congrArg Subtype.val h1)
-      obtain ⟨c, hcZ, hcV⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨c, hcZ, hcV⟩ := exists_mem_notMem_of_lt hlt
       obtain ⟨-, -, -, hV1, -⟩ := stmtL32NModule_of_inputs h1332 h1334 G T L V h.hyp h.fsu
       have hV1ne : fsuV1 T V ≠ ⊥ := fun hb => by
         rw [hb, Subgroup.card_bot] at hV1

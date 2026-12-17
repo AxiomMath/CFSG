@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S12.ReflectionTorus
 public import CFSG.RankThree.PartOne.S12.KFTransfer
 import CFSG.RankThree.PartOne.S12.Sec1212Aut
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -44,23 +46,10 @@ theorem swap_braid {a b c : X} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     exact h.symm
   rw [h1, h2]
 
-theorem swap_mul_swap_pow_three {a b c : X} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
-    (Equiv.swap a b * Equiv.swap b c) ^ 3 = 1 := by
-  have hs := Equiv.swap_mul_self a b
-  have ht := Equiv.swap_mul_self b c
-  have hb := swap_braid hab hbc hac
-  set s := Equiv.swap a b
-  set t := Equiv.swap b c
-  calc (s * t) ^ 3 = (s * t * s) * (t * s * t) := by rw [pow_succ, pow_succ, pow_one]; group
-    _ = (t * s * t) * (t * s * t) := by rw [hb]
-    _ = t * s * (t * t) * s * t := by group
-    _ = t * (s * s) * t := by rw [ht]; group
-    _ = 1 := by rw [hs, mul_one, ht]
-
 theorem orderOf_swap_mul_swap_three {a b c : X} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     orderOf (Equiv.swap a b * Equiv.swap b c) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime (swap_mul_swap_pow_three hab hbc hac) ?_
+  refine orderOf_eq_prime (l05nK42d_swap3 hab hbc hac) ?_
   intro h
   have h1 : Equiv.swap a b = Equiv.swap b c := by
     have h' := mul_eq_one_iff_eq_inv.1 h
@@ -69,19 +58,6 @@ theorem orderOf_swap_mul_swap_three {a b c : X} (hab : a ≠ b) (hbc : b ≠ c) 
   simp only [Equiv.swap_apply_left] at h2
   rw [Equiv.swap_apply_of_ne_of_ne hab hac] at h2
   exact hab h2.symm
-
-theorem swap_mul_swap_comm {a b c d : X} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) :
-    Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  have h := Equiv.swap_apply_apply (Equiv.swap a b) c d
-  rw [Equiv.swap_apply_of_ne_of_ne hac.symm hbc.symm,
-    Equiv.swap_apply_of_ne_of_ne had.symm hbd.symm, Equiv.swap_inv] at h
-  have hs := Equiv.swap_mul_self a b
-  set s := Equiv.swap a b
-  set t := Equiv.swap c d
-  calc s * t = s * t * (s * s) := by rw [hs, mul_one]
-    _ = (s * t * s) * s := by group
-    _ = t * s := by rw [← h]
 
 end Swaps
 
@@ -114,7 +90,7 @@ theorem chain_swap_facts (n : ℕ) :
         Equiv.swap j.castSucc j.succ * Equiv.swap i.castSucc i.succ := by
     intro i j hi hj hij
     have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
-    refine swap_mul_swap_comm ?_ ?_ ?_ ?_ <;>
+    refine th3_swap_commute ?_ ?_ ?_ ?_ <;>
       simp only [ne_eq, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc] <;> omega
   have h3 : ∀ i j : Fin n, ((i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) →
       orderOf ((Equiv.swap i.castSucc i.succ : Equiv.Perm (Fin (n + 1))) *
@@ -297,7 +273,7 @@ theorem autMovedInG_le_of_faithful {B : Subgroup G} (hd : RefFacts.ElemData p E)
     {t : MulAut E} (ht : t ∈ reflectionSet p E) : autMovedInG E t ≤ B := by
   refine RefFacts.autMovedInG_le_of_nontrivial hd ht.1 hBE ?_ ?_
   · intro b hb
-    obtain ⟨w, hw, hwt⟩ := WeylIso.exists_lift (WeylIso.mem_torusWeyl_of_mem_reflectionSet ht)
+    obtain ⟨w, hw, hwt⟩ := Sec1322.exists_lift (WeylIso.mem_torusWeyl_of_mem_reflectionSet ht)
     rw [← hwt, Equivariance.coe_conjAut hw]
     exact hBinv w ⟨Subgroup.mem_top w, hw⟩ b hb
   · by_contra hcon
@@ -425,7 +401,7 @@ theorem phan_conclusion (hPhan : ExtPhan) (hn : 3 ≤ n) (hp : p.Prime) (hp5 : 5
     chain_package W (by omega) hp hp5 hEel hBE hBinv hirr hfaith hK
   refine extPhan_ambient hPhan (I := lieGenerated p E) (E := B) (n := n)
     (K := fun i => kZero p E (tt i)) hn hf hp (by omega) hpf
-    (Planes.isElementaryAbelian_of_le hBE hEel) hBI
+    (Quasithin.BlueprintB2.isElementaryAbelian_of_le hBE hEel) hBI
     (fun i => by rw [hgenEq]; exact le_iSup (fun i => kZero p E (tt i)) i) hgenEq.symm
     (fun i => (hK (tt i) (hR i)).2.1) ?_ ?_ htor
   · intro i j hij hnadj
@@ -454,7 +430,7 @@ theorem ctA_conclusion (hCT : ExtCurtisTitsA) (hn : 3 ≤ n) (hp : p.Prime) (hp5
     chain_package W (by omega) hp hp5 hEel hBE hBinv hirr hfaith hK
   refine extCurtisTitsA_ambient hCT (I := lieGenerated p E) (E := B) (n := n)
     (K := fun i => kZero p E (tt i)) hn hf hp hpf
-    (Planes.isElementaryAbelian_of_le hBE hEel) hBI
+    (Quasithin.BlueprintB2.isElementaryAbelian_of_le hBE hEel) hBI
     (fun i => by rw [hgenEq]; exact le_iSup (fun i => kZero p E (tt i)) i) hgenEq.symm
     (fun i => (hK (tt i) (hR i)).2.1) ?_ ?_ htor
   · intro i j hij hnadj

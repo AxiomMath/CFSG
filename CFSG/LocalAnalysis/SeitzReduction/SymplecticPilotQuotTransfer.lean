@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotBasic
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGen
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueReduce
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,11 +62,6 @@ theorem eq_top_of_map_mk_eq_top [Group.IsPerfect M] {S : Subgroup M}
 
 end Groups
 
-theorem commutator_subgroupOf_eq {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf K, H.subgroupOf K⁆ = H.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hHK, hH]
-
 section Transfer
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
@@ -75,7 +72,7 @@ theorem injective_mk_comp_inclusion {M : Subgroup G} (hLM : L ≤ M) {t : G} (ht
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hZ : Odd (Nat.card (center M))) :
     Function.Injective ((QuotientGroup.mk' (center M)).comp (Subgroup.inclusion hLM)) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro x hx
   have hxZ : Subgroup.inclusion hLM x ∈ center M := by
@@ -99,7 +96,7 @@ theorem exists_conj_fieldSp_of_quot (hset : SeitzSetting G L) {n : ℕ} (hn : 3 
         γ (QuotientGroup.mk' (center G₀) (Subgroup.inclusion hLS (e.symm x))) =
           QuotientGroup.mk' (center G₀) ⟨_, hu⟩ := by
   set π : G₀ →* G₀ ⧸ center G₀ := QuotientGroup.mk' (center G₀) with hπ
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp hn e)
   have hw2 : orderOf (g⁻¹ * t * g) = 2 := by
@@ -239,7 +236,7 @@ theorem map_conj_perfectCore_le_spGlobal {n : ℕ} (e : L ≃* StatedSp n K) (hL
       (QuotientGroup.mk'_surjective _)]
     refine perfectCore_eq_self_of_perfect ?_
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      commutator_subgroupOf_eq hPle (F4Pilot.commutator_centralizerPerfectCore _)]
+      perfect_subgroupOf hPle (F4Pilot.commutator_centralizerPerfectCore _)]
   have hlS : l ∈ spGlobal e := hLS hlL
   set T₀ : Subgroup G := modelToG e (leviTorusSp K ({j} : Finset (Fin n))) with hT₀
   have hcent : ∀ y ∈ R, ∀ x ∈ leviTorusSp K ({j} : Finset (Fin n)),
@@ -344,7 +341,7 @@ theorem mem_normalizer_of_conj_centerQuotAction (hset : SeitzSetting G L) {n f :
       (QuotientGroup.mk'_surjective _)]
     refine perfectCore_eq_self_of_perfect ?_
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      commutator_subgroupOf_eq (hPle j) (F4Pilot.commutator_centralizerPerfectCore _)]
+      perfect_subgroupOf (hPle j) (F4Pilot.commutator_centralizerPerfectCore _)]
   have hPsup : ⨆ j, (pieceCore e ({j} : Finset (Fin n))).subgroupOf (spGlobal e) = ⊤ := by
     apply Subgroup.map_injective (spGlobal e).subtype_injective
     rw [Subgroup.map_iSup, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -407,7 +404,7 @@ end Transfer
 theorem spOmegaRowUniqueQuotInput_of_standardClass {κ : Sp2mKind}
     (h : SpGraphStandardClassQuotInput κ) : SpOmegaRowUniqueQuotInput κ := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨γ, hγ⟩ := h G L hset n f K hn hKc hf e t ht hKt hroot hglob htN g hg
   exact mem_normalizer_of_conj_centerQuotAction hset (by omega) hKc hf e ht hKt hglob.1.1.1

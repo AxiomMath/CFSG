@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6Q8Q8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -20,8 +21,8 @@ theorem cc_mem_center : cc ∈ Subgroup.center (QuaternionGroup 2 × QuaternionG
 
 theorem cc_mul_cc : cc * cc = 1 := by
   refine Prod.ext ?_ ?_
-  · exact a2_mul_a2
-  · exact a2_mul_a2
+  · exact q8_a2_sq
+  · exact q8_a2_sq
 
 theorem cc_ne_one : cc ≠ 1 := by
   intro h

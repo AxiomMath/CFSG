@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepAConfig
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 public import CFSG.LocalAnalysis.StandardType.GGTBFixDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoCartan
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem lr7ef_reflTransGen_of_closed {α : Type*} {r : α → α → Prop} {P : α → Prop}
-    {a : α} (hcl : ∀ x y, P x → r x y → P y) (ha : P a) :
-    ∀ b, Relation.ReflTransGen r a b → P b := by
-  intro b hb
-  induction hb with
-  | refl => exact ha
-  | tail hprev hr ih => exact hcl _ _ ih hr
 
 private theorem lr7ef_connected_leaf {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {ML : CoxeterMatrix Λ} (hconn : GGDeletedConnected ML b) (e : Fin 6 ≃ Λ)
@@ -82,26 +75,6 @@ private theorem lr7ef_connected_leaf {Λ : Type} [Fintype Λ] [DecidableEq Λ] {
         revert p hp hxy hM hy
         decide +kernel)
 
-private theorem lr7ef_cartan_of_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
-    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1]
-    fin_cases i <;> decide
-  · have heij : e i ≠ e j := fun h => hij (e.injective h)
-    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
-      rw [hML]
-      exact GGIntCartan.reindex e ggIntCartan_E₆
-    have hMle : ML.M (e i) (e j) ≤ 3 := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      fin_cases i <;> fin_cases j <;> decide
-    have h1 := (hCL.pair h₂ heij).2 hMle
-    rw [h1.1]
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-
 theorem eq_span_singleton_of_cartan_E6 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     [Module.Finite (ZMod 3) V] {h : Fin 6 → V} {α : Fin 6 → Module.Dual (ZMod 3) V}
     {x : V} (hdim : Module.finrank (ZMod 3) V = 6)
@@ -151,7 +124,7 @@ theorem ggDepE_frame_of_config_of_dim_six {G : Type} [Group G] [Finite G]
         (ι (Additive.ofMul ⟨x, hx⟩)) := by
   subst hp3
   obtain ⟨e, hML⟩ := hE
-  have hcart := lr7ef_cartan_of_reindex e hCL hML
+  have hcart := e6Cartan_reindex e hCL hML
   have hpair : ∀ i j, α (some (e i)) (h (some (e j))) = (CartanMatrix.E 6 i j : ZMod 3) := by
     intro i j
     rw [hL, hcart]
@@ -159,7 +132,7 @@ theorem ggDepE_frame_of_config_of_dim_six {G : Type} [Group G] [Finite G]
     intro h0
     have h1 : Additive.ofMul (⟨x, hx⟩ : Bs) = 0 := ι.injective (by simpa using h0)
     have h2 : (⟨x, hx⟩ : Bs) = 1 := congrArg Additive.toMul h1
-    exact l05nDD1_x_ne_one hH (congrArg (fun z : Bs => (z : G)) h2)
+    exact l6aF_x_ne_one hH (congrArg (fun z : Bs => (z : G)) h2)
   have hxker := l05nDD1_alpha_x (by norm_num : (3 : ℕ) ≠ 2) hH hx hφ hL hCL hAL
   refine ⟨e, lr7ef_connected_leaf hconn e hML, hML, hcart, rfl, hpair, hxne,
     (fun i => hxker (e i)), ?_, ?_⟩
@@ -188,11 +161,11 @@ theorem ggDepE_frame_of_config (hFix : GGTBFixInput) {G : Type} [Group G] [Finit
         (ι (Additive.ofMul ⟨x, hx⟩)) := by
   classical
   obtain ⟨e, hML⟩ := hE
-  have hcart := lr7ef_cartan_of_reindex e hCL hML
+  have hcart := e6Cartan_reindex e hCL hML
   refine ⟨e, lr7ef_connected_leaf hconn e hML, hcart, ?_⟩
   have hx1 : (⟨x, hx⟩ : Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hx'ne : ι (Additive.ofMul ⟨x, hx⟩) ≠ 0 := by
     intro h0
     apply hx1

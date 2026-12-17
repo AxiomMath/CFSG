@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatT
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatChk
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem closure_conj_le {M : Subgroup (Equiv.Perm (Fin n))} {r : Equiv.Perm (Fin
   rintro _ ⟨k, hk, rfl⟩
   have hk1 : k < gs.size := by simpa using hk
   show permOfArr n (gs.map (conjA n cA))[k]! ∈ _
-  rw [map_getElem! _ _ hk1, permOfArr_eq_of_rep (rep_conjA hvc (rep_of_validA (hval k hk1)))]
+  rw [arr_map_get! _ _ hk1, permOfArr_eq_of_rep (rep_conjA hvc (rep_of_validA (hval k hk1)))]
   have hg := hle (Subgroup.subset_closure (mem_permsA hk1))
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hc hg) (Subgroup.inv_mem _ hc)
 
@@ -54,16 +55,6 @@ theorem isSylowTwoOf_of_card {X : Type} [Group X] {P C : Subgroup X} (hPC : P �
   change ¬ 2 ∣ P.relIndex C
   rw [h2]
   exact hm
-
-theorem pCoreOf_le_of_isSylowTwoOf {X : Type} [Group X] [Finite X] {P C : Subgroup X}
-    (hP : IsSylowTwoOf P C) : pCoreOf 2 C ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQn : ((pCoreOf 2 C).subgroupOf C).Normal := by
-    have h1 : (pCoreOf 2 C).subgroupOf C = CFSG.Open.pCore 2 ↥C :=
-      Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-    rw [h1]
-    exact CFSG.LieType.BorelTits.pCore_normal 2
-  exact le_of_normal_of_isSylowTwoOf hP (pCoreOf_le 2 C) hQn (pCoreOf_isPGroup 2 C)
 
 theorem hatCoreAt_of_coverOK {M : Subgroup (Equiv.Perm (Fin n))} {r : Equiv.Perm (Fin n)}
     {gs₁ gs₂ : Array (Array ℕ)} {ps : List ℕ} {c₁ c₂ : ArrCert} {cls : Array ℕ} {a m : ℕ}
@@ -81,8 +72,8 @@ theorem hatCoreAt_of_coverOK {M : Subgroup (Equiv.Perm (Fin n))} {r : Equiv.Perm
   intro t U S _ _ _ hUc hU _ _ _ _ _ _ _ _ _ _ _ hle
   have hsyl₁ := isSylowTwoOf_of_card hP₁ ((enumOK_spec hps h₁).2.1.trans hc₁) hC hm
   have hsyl₂ := isSylowTwoOf_of_card hP₂ ((enumOK_spec hps h₂).2.1.trans hc₂) hC hm
-  have h63 := card_le_of_coverOK hps h₁ h₂ hcov (hle.trans (pCoreOf_le_of_isSylowTwoOf hsyl₁))
-    (hle.trans (pCoreOf_le_of_isSylowTwoOf hsyl₂)) hUc
+  have h63 := card_le_of_coverOK hps h₁ h₂ hcov (hle.trans (LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hsyl₁))
+    (hle.trans (LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hsyl₂)) hUc
   omega
 
 theorem hatCoreAt_conj {X : Type} [Group X] [Finite X] {M : Subgroup X} {r c : X} (hc : c ∈ M)

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55R3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55FTGQuot
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Simple
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem normal_of_odd_centralizer {A : Type} [Group A] [Finite A] {J : Subgroup 
     have hle : J.map (MulAut.conj g).toMonoidHom ≤ centralizer (J : Set A) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
     have hev : ¬ Odd (Nat.card ↥(J.map (MulAut.conj g).toMonoidHom)) :=
-      FTG.not_odd_card_of_isQuasisimple hJ'.1
+      ComponentClassification.FooteLit.not_odd_card_of_isQuasisimple hJ'.1
     have hd := Subgroup.card_dvd_of_le hle
     exact hodd (dvd_trans (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev)) hd)
 
@@ -78,39 +80,6 @@ theorem hbarComp_of_bad (hInv : InvSec) {G : Type} [Group G] [Finite G] {z : G} 
   have hbot : pPrimeCore 2 (HBar H) = ⊥ :=
     _root_.CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥H) 2
   exact le_bot_iff.mp (hbot ▸ hle)
-
-theorem center_eq_bot_of_centralizer_eq_bot {A : Type} [Group A] {J : Subgroup A}
-    (h : centralizer (J : Set A) = ⊥) : center ↥J = ⊥ := by
-  refine eq_bot_iff.mpr fun z hz => ?_
-  have hz' : (z : A) ∈ centralizer (J : Set A) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro j hj
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨j, hj⟩)
-  rw [h, Subgroup.mem_bot] at hz'
-  exact Subgroup.mem_bot.mpr (Subtype.ext hz')
-
-theorem kindFactorAll_of_equiv {k : Kind} {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
-    (h : KindFactorAll k Y) : KindFactorAll k T := by
-  have hL2 : IVK.IsL2 Y (fun r => Odd r ∧ 5 ≤ r) → IVK.IsL2 T (fun r => Odd r ∧ 5 ≤ r) := by
-    rintro ⟨F, hF, hFin, hP, ⟨f⟩⟩
-    exact ⟨F, hF, hFin, hP, ⟨e.symm.trans f⟩⟩
-  have hSec : ∀ {B : Type} [Group B], IsSection Y B → IsSection T B := by
-    rintro B _ ⟨U, φ, hφ⟩
-    exact ⟨U, e.toMonoidHom.comp φ, e.surjective.comp hφ⟩
-  cases k with
-  | g2 => exact hL2 h
-  | psp4 => exact hL2 h
-  | m12 => exact hL2 h
-  | l4 ε =>
-    rcases h with h | h
-    · exact Or.inl (hL2 h)
-    · exact Or.inr (hSec h)
-  | mcl =>
-    obtain ⟨n, h1, h2, h3⟩ := h
-    exact ⟨n, h1, h2, hSec h3⟩
-  | ly =>
-    obtain ⟨n, h1, h2, h3⟩ := h
-    exact ⟨n, h1, h2, hSec h3⟩
 
 theorem l3_not_kindFactorAll (k : Kind) {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (hodd : Odd (p ^ f)) (hL : CFSG.Blueprint.LieModel Y .PSL 3 p f) :

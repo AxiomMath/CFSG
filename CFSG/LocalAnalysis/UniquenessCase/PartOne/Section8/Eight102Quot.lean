@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R869T3
 import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

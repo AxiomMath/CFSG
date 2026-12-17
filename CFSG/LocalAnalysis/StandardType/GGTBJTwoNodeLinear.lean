@@ -80,7 +80,7 @@ theorem exists_diagonal_cover_of_large_linear_side_of_marking_of_cfg
   have hLift : GGTorusLift p (r - 1) (LargeEvenProj (LargeEvenSLGroup (Fin (r + 1)) F)) := by
     have hrank : r - 1 = r + 1 - 2 := by omega
     rw [hrank]
-    exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) F)
+    exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) F)
       (TypeA.ggTorusLift_sub_two hp (by simpa only [hF] using hpq) (by omega)
         (slHasSections_of_four_le hp (by simpa only [hF] using hpq) (by omega)))
   have hTB : GGTorusTBGroup p (r - 1)
@@ -270,7 +270,7 @@ theorem GGResHyp.fix_mem_centralizer_J_of_typeA_marking_K_exactThree
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData r (Nat.card (CoxeterMatrix.A r).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A r).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := r) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := r) (by omega)))
     have hc := Nat.card_congr e.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr e).toEquiv
     simpa [hc, hz] using h0
@@ -286,7 +286,7 @@ theorem GGResHyp.fix_mem_centralizer_J_of_typeA_marking_K_exactThree
     isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   have hJcompZ : IsComponentOf J
       (K ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) := by
-    simpa only [CFSG.Walter.centralizer_zpowers_eq'] using hJcompG
+    simpa only [centralizer_zpowers_om] using hJcompG
   obtain ⟨S, hS, hJ⟩ := exists_block_of_isComponentOf_centralizer_SL
     (L' := K) (E := Bs) (D' := Subgroup.zpowers x) hφs hker hdiagK
     (Subgroup.zpowers_le.mpr hxBs) hJcompZ

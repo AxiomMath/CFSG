@@ -102,7 +102,7 @@ theorem exists_hom_of_rigid {X : Type} [Group X] [Finite X] {t : X} (h : Patters
   have hgO : ∀ k ∈ C[t] ⊓ C[A qW], g * k * g⁻¹ * k⁻¹ ∈ coreOf (C[t] ⊓ C[A qW]) :=
     fun k hk => (mem_trivModCore.1 (hT hg)).2 k hk
   obtain ⟨Z, hZ, hagree, -⟩ := exists_isoOn_agree hA hAa hqa rfl hs1 hs2 hg1 hg2 hsO hgO h1
-  have hkey := keyId_of_rigid hA hAa heC hZ hqa hqe rfl hagree h2 aNC_mul_self
+  have hkey := keyId_of_rigid hA hAa heC hZ hqa hqe rfl hagree h2 HardMathSupport.Cooperstein.Coordinator.FFSporadic.aNC_sq
     (vt_mul_self vE) hτw hτa hτe hρw hρa hρe
   have hB1 : ∀ x ∈ edgeStab vA vE, x ∈ C[aNC] → x ∈ C[(vE : NativeSporadic.Co1)] :=
     fun x hx hxa => edgeStab_mem_cent_vE hx hxa

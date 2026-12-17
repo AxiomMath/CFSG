@@ -15,6 +15,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSL
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA2
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleCommutator
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -79,7 +82,7 @@ theorem exists_lifts_of_le_linearAutGroup {p : ℕ} (hp : p.Prime) {n : ℕ} (hn
       rw [h1, ← hz]
       show (⁅A, B⁆ : GL (Fin n) k) ^ p = 1
       rw [← hpow, hone]
-    refine glScalar_injective (n := n) (F := k) (by omega) ?_
+    refine scalar_injective_fin (n := n) (F := k) (by omega) ?_
     rw [hscal, map_one]
   refine ⟨A, B, ?_, ?_, ?_, ?_, hAp, hBp, z, hzpow, hz⟩
   · rw [hA]; exact hxD
@@ -197,7 +200,7 @@ theorem exists_perfect_fixSubgroup_of_diagonal_eq {p : ℕ} (hp : p.Prime) (hp2 
     have h1 : p ∣ Nat.card k - (Nat.card k - 1) := Nat.dvd_sub hdvd hpq
     rw [show Nat.card k - (Nat.card k - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : k) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpk
+  have hpK : (p : k) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpk
   have hMx : (Matrix.toLin' (M : Matrix (Fin n) (Fin n) k)) ^ p = 1 := toLin'_pow_eq_one hM
   have hsq : Squarefree (minpoly k (Matrix.toLin' (M : Matrix (Fin n) (Fin n) k))) :=
     squarefree_minpoly_of_pow_eq_one hpK hMx
@@ -274,10 +277,10 @@ private theorem sl_plane_kernel {p : ℕ} (hp : p.Prime) {n : ℕ} (hn : 2 ≤ n
   have hxp : x ^ p = 1 := by
     obtain ⟨-, hexpCl⟩ := closure_pair_comm_and_pow_eq_one hA₁B₁ hA₁p hB₁p
     refine hexpCl x ?_
-    rw [CFSG.StandardType.closure_pair_eq_sup]
+    rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
     exact hx
   have hcp : c ^ p = 1 := by
-    refine glScalar_injective (n := n) (F := k) (by omega) ?_
+    refine scalar_injective_fin (n := n) (F := k) (by omega) ?_
     calc GeneralLinearGroup.scalar (Fin n) (c ^ p)
         = (GeneralLinearGroup.scalar (Fin n) c) ^ p := map_pow _ c p
       _ = (SpecialLinearGroup.toGL x) ^ p := by rw [hsGL]
@@ -340,7 +343,7 @@ private theorem exists_sl_plane {p m : ℕ} (hp : p.Prime) {n : ℕ} (hn : 2 ≤
   · obtain ⟨hcommCl, hexpCl⟩ := closure_pair_comm_and_pow_eq_one hA₁B₁ hA₁p hB₁p
     have hE₀eq : Subgroup.zpowers A₁ ⊔ Subgroup.zpowers B₁ =
         Subgroup.closure ({A₁, B₁} : Set (SpecialLinearGroup (Fin n) k)) :=
-      (CFSG.StandardType.closure_pair_eq_sup A₁ B₁).symm
+      (ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers A₁ B₁).symm
     have hmc : IsMulCommutative ↥(Subgroup.zpowers A₁ ⊔ Subgroup.zpowers B₁) :=
       isMulCommutative_iff.2 fun (x y : ↥(Subgroup.zpowers A₁ ⊔ Subgroup.zpowers B₁)) =>
         Subtype.ext (hcommCl (x : SpecialLinearGroup (Fin n) k) (by rw [← hE₀eq]; exact x.2)
@@ -354,7 +357,7 @@ private theorem exists_sl_plane {p m : ℕ} (hp : p.Prime) {n : ℕ} (hn : 2 ≤
   · intro a
     have ha : (a : SpecialLinearGroup (Fin n) k) ∈
         Subgroup.closure ({A₁, B₁} : Set (SpecialLinearGroup (Fin n) k)) := by
-      rw [CFSG.StandardType.closure_pair_eq_sup]
+      rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
       exact a.2
     have himg : ((conjAut n k).comp SpecialLinearGroup.toGL) ''
         ({A₁, B₁} : Set (SpecialLinearGroup (Fin n) k)) =
@@ -387,7 +390,7 @@ private theorem exists_good_of_elementary_plane {p : ℕ} (hp : p.Prime) (hp2 : 
     ∃ β ∈ E, β ≠ 1 ∧
       ∃ Q : Subgroup (projectiveSL n k), Q ≤ fixSubgroup β ∧ ⁅Q, Q⁆ = Q ∧ p ∣ Nat.card Q := by
   classical
-  have hpK : (p : k) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpk
+  have hpK : (p : k) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpk
   by_contra hgoal
   have hblocks : ∀ a ∈ E₀, a ≠ 1 →
       ∀ (hsq : Squarefree (minpoly k (Matrix.toLin' (a : Matrix (Fin n) (Fin n) k))))
@@ -627,7 +630,7 @@ private theorem exists_good_of_nonsplit {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
   rcases Nat.lt_or_ge n 3 with hn3 | hn3
   · exact (false_of_nonsplit_two hp hp2 (by omega) hA hB hns).elim
-  · have hpK : (p : k) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpF
+  · have hpK : (p : k) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF
     have hAp : conjAut n k A ^ p = 1 := by
       obtain ⟨a, ha⟩ := hA
       rw [← map_pow, ha, conjAut_scalar]

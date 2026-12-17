@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeM3RSHom
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeM3RSFlag
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,47 +16,6 @@ namespace CFSG.StandardType.RCKRP
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 open CFSG.Open (StatedLieTag)
-
-private theorem rckM3as_range_mulVecLin_ne_bot {n : ℕ} {F : Type} [Field F]
-    {e : Matrix (Fin n) (Fin n) F} (he : e ≠ 0) :
-    LinearMap.range (Matrix.mulVecLin e) ≠ ⊥ := by
-  intro hbot
-  apply he
-  have h0 : Matrix.mulVecLin e = 0 := LinearMap.range_eq_bot.mp hbot
-  refine Matrix.mulVec_injective ?_
-  rw [← Matrix.coe_mulVecLin (M := e),
-    ← Matrix.coe_mulVecLin (M := (0 : Matrix (Fin n) (Fin n) F)), h0, Matrix.mulVecLin_zero]
-
-private theorem rckM3as_mem_center_of_injective {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Injective f) {y : G}
-    (hy : f y ∈ Subgroup.center H) : y ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hy ⊢
-  intro z
-  apply hf
-  rw [map_mul, map_mul]
-  exact hy (f z)
-
-private theorem rckM3as_map_injective {R S : Type*} [CommRing R] [CommRing S]
-    {n : Type*} [Fintype n] [DecidableEq n] (σ : R ≃+* S) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := n) σ.toRingHom) := by
-  intro A B h
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  apply σ.injective
-  have h' := congrFun (congrFun (congrArg
-    (fun M : Matrix.SpecialLinearGroup n S => (M : Matrix n n S)) h) i) j
-  simpa [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] using h'
-
-private theorem rckM3as_map_surjective {R S : Type*} [CommRing R] [CommRing S]
-    {n : Type*} [Fintype n] [DecidableEq n] (σ : R ≃+* S) :
-    Function.Surjective (Matrix.SpecialLinearGroup.map (n := n) σ.toRingHom) := by
-  intro B
-  refine ⟨⟨σ.symm.mapMatrix (B : Matrix n n S), ?_⟩, ?_⟩
-  · rw [← RingEquiv.map_det σ.symm (B : Matrix n n S), B.2, map_one]
-  · apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    simp only [RingEquiv.mapMatrix_apply]
-    exact σ.apply_symm_apply _
 
 theorem rckM3_PSL
     (m g : ℕ) (hg : 1 ≤ g) (S : Set (GL (Fin (m + 1)) (GaloisField 2 g)))
@@ -124,7 +85,7 @@ theorem rckM3_PSL
       GaloisField.card 2 (g * a) (Nat.mul_ne_zero (by omega) (by omega))
     have hcard_eq : Nat.card (GaloisField 2 (g * a)) = Nat.card K := by
       rw [hcardGF, hKcard]
-    obtain ⟨σ⟩ := CFSG.RankThree.PartOne.CTP.nonempty_ringEquiv_of_natCard_eq hcard_eq
+    obtain ⟨σ⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq hcard_eq
     have hperfSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin (k + 1)) K) :=
       CFSG.SeitzReduction.LinearPilot.InvPlacement.isPerfect_specialLinearGroup_of_four_le hK4
         (Fin (k + 1))
@@ -138,7 +99,7 @@ theorem rckM3_PSL
             Subgroup.commutator_mono hρle hρle
       · exact hρcomm
     obtain ⟨m', hm'2, hiso⟩ :=
-      fePSL_dualPair_blockGroup_iso m g hg S hS hodd he hdeg2 hJe K hKcard
+      ClassicalPosition.fePSL_blockGroup_commutator_iso m g hg S hS hodd he hdeg2 hJe K hKcard
     have hJeq : J' = ⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
         glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆ :=
       fePSL_component_eq m g S hJe hm'2 hK4 hiso
@@ -156,7 +117,7 @@ theorem rckM3_PSL
       rw [h2, hρrange, ← hJeq]
     refine ⟨k, ι, ?_, hιrange, ?_⟩
     · intro y hy
-      exact rckM3as_mem_center_of_injective ι hιinj hy
+      exact pinned_center_of_inj ι hιinj hy
     · intro β hβ
       have hβ' : β ∈ (SpecialLinear.rootDatum k (GaloisField 2 (g * a))).roots := hβ
       obtain ⟨hij, -⟩ := SpecialLinear.idx_spec k hβ'

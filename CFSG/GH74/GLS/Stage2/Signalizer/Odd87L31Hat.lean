@@ -51,7 +51,7 @@ theorem hat_equiv_of_cover {G : Type} [Group G] [Finite G] {J X : Subgroup G} (h
         have h1 : Nat.card (f.ker.map X.subtype) ∣ Nat.card (pPrimeCoreOf 2 J) :=
           Subgroup.card_dvd_of_le hle
         rw [Subgroup.card_map_of_injective X.subtype_injective] at h1
-        exact Nat.coprime_two_left.mpr ((odd_card_pPrimeCoreOf_J J).of_dvd_nat h1)
+        exact Nat.coprime_two_left.mpr ((L52Two.odd_card_O J).of_dvd_nat h1)
       exact le_sSup ⟨inferInstance, hcop⟩
     · intro x hx
       have h1 : f x ∈ pPrimeCore 2 (↥J ⧸ pPrimeCore 2 ↥J) :=
@@ -83,7 +83,7 @@ theorem hat_map_pLayerOf_subgroupOf {G : Type} [Group G] [Finite G] (H : Subgrou
 theorem hat_pLayerOf_equiv {G : Type} [Group G] [Finite G] (X : Subgroup G)
     (hq : IsQuasisimple (↥X ⧸ pPrimeCore 2 ↥X)) :
     Nonempty (↥(pLayerOf 2 X) ⧸ pPrimeCore 2 ↥(pLayerOf 2 X) ≃* (↥X ⧸ pPrimeCore 2 ↥X)) := by
-  refine hat_equiv_of_cover (TwoThin.pLayerOf_le 2 X) (fun j hj => ?_) hq
+  refine hat_equiv_of_cover (P27.pLayerOf_le_P27 2 X) (fun j hj => ?_) hq
   have h1 := hat_map_pLayerOf_subgroupOf X
   rw [hat_layer_eq_top hq] at h1
   have hmem : (QuotientGroup.mk (⟨j, hj⟩ : ↥X) : ↥X ⧸ pPrimeCore 2 ↥X) ∈
@@ -98,24 +98,6 @@ end HatLayer
 
 section ClauseB
 
-theorem hat_not_isSolvable_of_isQuasisimple {G : Type} [Group G] {X : Subgroup G}
-    (hq : IsQuasisimple (↥X ⧸ pPrimeCore 2 ↥X)) : ¬ Group.IsSolvable ↥X := by
-  intro hsol
-  obtain ⟨hperf, hsimp, -⟩ := hq
-  have hsolQ : Group.IsSolvable (↥X ⧸ pPrimeCore 2 ↥X) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (pPrimeCore 2 ↥X))
-      (QuotientGroup.mk'_surjective _)
-  have : IsSimpleGroup ((↥X ⧸ pPrimeCore 2 ↥X) ⧸ center (↥X ⧸ pPrimeCore 2 ↥X)) := hsimp
-  have hnt : Nontrivial (↥X ⧸ pPrimeCore 2 ↥X) :=
-    (QuotientGroup.mk_surjective (s := center (↥X ⧸ pPrimeCore 2 ↥X))).nontrivial
-  have := hperf
-  exact Group.IsPerfect.not_isSolvable (↥X ⧸ pPrimeCore 2 ↥X) hsolQ
-
-theorem hat_isL2_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {P : ℕ → Prop}
-    (h : IVK.IsL2 X P) : IVK.IsL2 Y P := by
-  obtain ⟨F₀, i₁, i₂, hP, ⟨e'⟩⟩ := h
-  exact ⟨F₀, i₁, i₂, hP, ⟨e.symm.trans e'⟩⟩
-
 theorem l31_b_of_four {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G}
     (h29n : Lemma29NonSolv) (hctx : Stage2Ctx G z k S) {U X : Subgroup G}
     (hU : IVK.IsFourSubgroup U) (hX : X ≤ centralizer (U : Set G))
@@ -124,35 +106,12 @@ theorem l31_b_of_four {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Su
       IVK.IsL2 (↥X ⧸ pPrimeCore 2 ↥X) Odd := by
   obtain ⟨e⟩ := hat_pLayerOf_equiv X hq
   rcases h29n G z k S hctx U hU X hX (hat_not_isSolvable_of_isQuasisimple hq) with hL2 | ⟨⟨e'⟩⟩
-  · exact Or.inr (hat_isL2_of_mulEquiv e hL2)
+  · exact Or.inr (P27.QId.isL2_of_mulEquiv e hL2)
   · exact Or.inl ⟨e.symm.trans e'⟩
 
 end ClauseB
 
 section FourSubgroups
-
-theorem hat_isFourSubgroup_of_card_sq {G : Type} [Group G] (V : Subgroup G)
-    (h4 : Nat.card V = 4) (hsq : ∀ v ∈ V, v * v = 1) : IVK.IsFourSubgroup V := by
-  have hVcomm : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
-    intro v hv w hw
-    have h1 : v * w * (v * w) = 1 := hsq _ (V.mul_mem hv hw)
-    have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hsq v hv)
-    have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hsq w hw)
-    have h2 : v * w = (v * w)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    rw [h2, mul_inv_rev, hv', hw']
-  refine ⟨?_, h4⟩
-  exact
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hVcomm a a.2 b b.2)⟩⟩
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one (fun a => by
-        apply Subtype.ext
-        simpa [sq] using hsq a a.2) }
-
-theorem hat_isFourSubgroup_map {X Y : Type} [Group X] [Group Y] {V : Subgroup X}
-    (hV : IVK.IsFourSubgroup V) (f : X →* Y) (hf : Function.Injective f) :
-    IVK.IsFourSubgroup (V.map f) := by
-  obtain ⟨hEA, hc⟩ := hV
-  have := hEA
-  exact ⟨IsElementaryAbelian.map f, by rw [Subgroup.card_map_of_injective hf, hc]⟩
 
 theorem hat_exists_isFourSubgroup_of_involutions {G : Type} [Group G] {a b : G}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1)
@@ -200,7 +159,7 @@ theorem hat_exists_isFourSubgroup_of_involutions {G : Type} [Group G] {a b : G}
     · exact ha
     · exact hb
     · exact hab2
-  exact ⟨V, hat_isFourSubgroup_of_card_sq V hcard hsq⟩
+  exact ⟨V, IVK.Proofs2.isFourSubgroup_of_card_sq V hcard hsq⟩
 
 theorem hat_exists_isFourSubgroup_dihedral (c : ℕ) (hc : 1 ≤ c) :
     ∃ V : Subgroup (DihedralGroup (2 * c)), IVK.IsFourSubgroup V := by
@@ -259,7 +218,7 @@ theorem hat_exists_isFourSubgroup_of_two_le_pRank {Y : Type} [Group Y] [Finite Y
     rw [Set.not_nonempty_iff_eq_empty] at hne
     have h0 : pRank 2 Y = 0 := by
       show sSup S = 0
-      rw [hne, csSup_empty]
+      rw [hne, sSup_empty]
       rfl
     omega
   have hbdd : BddAbove S := by
@@ -275,7 +234,7 @@ theorem hat_exists_isFourSubgroup_of_two_le_pRank {Y : Type} [Group Y] [Finite Y
   have h4 : Nat.card (F.map A.subtype) = 4 := by
     rw [Subgroup.card_map_of_injective A.subtype_injective, hF]
     norm_num
-  refine ⟨F.map A.subtype, hat_isFourSubgroup_of_card_sq _ h4 ?_⟩
+  refine ⟨F.map A.subtype, IVK.Proofs2.isFourSubgroup_of_card_sq _ h4 ?_⟩
   rintro _ ⟨f, -, rfl⟩
   have hf : f ^ 2 = 1 :=
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 A) f
@@ -301,7 +260,7 @@ theorem l31_b_of_isDihedral {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {
     mem_centralizer_iff.mpr fun u hu => (hcomm x hx u (hUR hu)).symm
   rcases l31_b_of_four h29n hctx hU hX hq0 with ⟨⟨e'⟩⟩ | hL2
   · exact Or.inl ⟨e.symm.trans e'⟩
-  · exact Or.inr (hat_isL2_of_mulEquiv e hL2)
+  · exact Or.inr (P27.QId.isL2_of_mulEquiv e hL2)
 
 end ClauseBWrapper
 

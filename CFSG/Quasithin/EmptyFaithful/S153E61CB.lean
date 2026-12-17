@@ -17,17 +17,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem comm_of_sq_eq_one {A : Subgroup G} (h : ∀ a ∈ A, a * a = 1) {a b : G} (ha : a ∈ A) (hb : b ∈ A) :
-    a * b = b * a := by
-  have h1 := h _ (A.mul_mem ha hb)
-  have h2 := h _ ha
-  have h3 := h _ hb
-  have e1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right h2
-  have e2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right h3
-  have e3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, e1, e2] at e3
-  exact e3.symm
-
 theorem sq_eq_one_of_fpf {I P V N₁ N₂ P₁ P₂ : Subgroup G} (pd : S153E55.PDecomp I P V N₁ N₂ P₁ P₂)
     (hV2 : ∀ v ∈ V, v * v = 1) (h₁sq : ∀ x ∈ P₁, x * x ∈ V) {y : G} (hyN : y ∈ N₂)
     (hy : ∀ v ∈ V, y * v * y⁻¹ = v → v = 1) : ∀ a ∈ P₁, a * a = 1 := by
@@ -86,7 +75,7 @@ theorem exists_fpf (cx : Ctx15350 T Mc M V₁ V₂ t)
   · intro v hv hvy
     have hfix := S153E55.fixV_eq_bot_of_perm (W := IntMod (VZ T M) hV) IntMod.sq_eq_one e hcomm a₀.2 ha3 ha1
     have hw : IntMod.mk hV ⟨v, hv⟩ ∈ fixV (Subgroup.zpowers (a₀ : MulAut (IntMod (VZ T M) hV))) := by
-      rw [mem_fixV_zpowers_iff, ← hy']
+      rw [mem_fixV_zpowers_iff_apply, ← hy']
       refine IntMod.val_injective ?_
       rw [convI_apply_val]
       exact hvy

@@ -10,6 +10,9 @@ public import Certificates.Kernel.SporSch.Ru.LB2255P
 public import Certificates.Kernel.SporSch.Ru.LWit
 public import CFSG.Certificates.Kernel.SporSch.Ru2254Sound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -45,7 +48,7 @@ theorem comms : ∀ i < 3, ∀ j < 3, ruCommTest (ruZLA i) ruLGensA[j]! = true :
   have hX : ∀ x < 4060, pg 12 (mask 12) (RuW.LG j) x < 4060 := fun x hx =>
     Nat.blt_eq.mp (allN_spec (range_of_permOK (allN_spec RuLW.pLG j hj)) x hx)
   rw [zl_eq hi, comm_eq' (y0_lt hi) (y1_lt hi)
-    (fun x hx => by rw [RuW.lg_eq hj, Orb.unpack_get hx]) hX]
+    (fun x hx => by rw [RuW.lg_eq hj, SporSch.unpack_getT hx]) hX]
   exact allN_spec h j hj
 
 theorem orbAll : ∀ k < 19, orbOK k = true := by
@@ -75,7 +78,7 @@ theorem orbFix_eq {k : Nat} (hk : k < 19) : ruLOrbFix (ruRepZA k) = inv (Nat.mul
     (p := fun l => (ruRepZA k)[l[0]!]! == l[0]!) (P := pOF k) fun a ha b hb => by
       have h0 := tr_lt RuLS.hl (i := 0) (by norm_num) ha
       have h1 := tr_lt RuLS.hl (i := 1) (by norm_num) hb
-      rw [comp_get h1 (by norm_num : 0 < 4060), tk_get hk (tv_lt h0 h1 (by norm_num)), beq_nat]
+      rw [comp_get h1 (by norm_num : 0 < 4060), tk_get hk (tv_lt h0 h1 (by norm_num)), CFSG.KC.NatBuckets.beqN]
       unfold pOF
       rw [PackFld.strictB_eqP]
   rw [cL0, cL1] at h2
@@ -84,7 +87,7 @@ theorem orbFix_eq {k : Nat} (hk : k < 19) : ruLOrbFix (ruRepZA k) = inv (Nat.mul
 
 theorem yt_get {i k : Nat} (hi : i < 3) (hk : k < 19) {x : Nat} (hx : x < 4060) :
     (compA 4060 (ruZLA i) (ruRepZA k))[x]! = ytK i k x := by
-  rw [zl_eq hi, compA_get hx, tk_get hk hx, comp_get (y1_lt hi) (tk_lt hk x hx)]
+  rw [zl_eq hi, KernelSpor.OddCore.compA_get hx, tk_get hk hx, comp_get (y1_lt hi) (tk_lt hk x hx)]
   rfl
 
 theorem yt_lt {i k : Nat} (hi : i < 3) (hk : k < 19) {x : Nat} (hx : x < 4060) :
@@ -100,7 +103,7 @@ theorem fix_eq {i k : Nat} (hi : i < 3) (hk : k < 19) :
   · rw [ruFixCnt, fixedList_length_eq fun x hx => yt_get hi hk hx]
     exact Nat.eq_of_beq_eq_true e1
   · rw [ruFixCnt, fixedList_length_eq (f := fun x => ytK i k (ytK i k x)) fun x hx => by
-      rw [compA_get hx, yt_get hi hk hx, yt_get hi hk (yt_lt hi hk hx)]]
+      rw [KernelSpor.OddCore.compA_get hx, yt_get hi hk hx, yt_get hi hk (yt_lt hi hk hx)]]
     exact Nat.eq_of_beq_eq_true e2
 
 theorem inv_eq {k : Nat} (hk : k < 19) : ruLInv (ruRepZA k) = inv (Nat.mul 7 k) ::

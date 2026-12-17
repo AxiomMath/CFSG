@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidSetup
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8Five
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSevenClasses
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwF4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -22,11 +25,6 @@ theorem eval_charpoly_neg_one {r : ℕ} (t : ℤ) :
     show Matrix.scalar (Fin r) t + 1 = Matrix.scalar (Fin r) (t + 1) by rw [map_add, map_one],
     Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
-
-theorem natAbs_eval_charpoly_neg_one {r : ℕ} (q : ℕ) :
-    ((-1 : Matrix (Fin r) (Fin r) ℤ).charpoly.eval (q : ℤ)).natAbs = (q + 1) ^ r := by
-  rw [eval_charpoly_neg_one, Int.natAbs_pow,
-    show (q : ℤ) + 1 = ((q + 1 : ℕ) : ℤ) by push_cast; ring, Int.natAbs_natCast]
 
 theorem dvd_add_one_regime {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (q : ℕ) (hpq : p ∣ q + 1) :
     ¬ p ∣ q ∧ p ∣ q + 1 ∧ 4 ≤ q := by
@@ -61,7 +59,7 @@ theorem isInnerLocallyBalanced_adjoint_of_negBalance {τ : Tag} (d : ℕ)
     (by rw [neg_one_sq]) hp hp3 hL K hQ ?_ ?_
   · rw [eval_charpoly_neg_one]
     positivity
-  · rw [natAbs_eval_charpoly_neg_one, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+  · rw [StandardType.ExcTwE6Nons.ggKGTt_charpoly_neg_one_eval_natAbs, Nat.factorization_pow, smul_apply, smul_eq_mul]
     exact hord
 
 theorem isInnerLocallyBalanced_adjointE8_of_dvd_add_one_of_negBalance {p : ℕ} (hp : p.Prime)
@@ -95,7 +93,7 @@ theorem factorization_card_adjointGroup_E7_le_of_dvd_add_one (K : Type) [Field K
       have : 1 ≤ Nat.card K := by omega
       zify [this, Nat.one_le_pow 2 _ (by omega : 0 < Nat.card K)]
       ring
-    rw [h1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpK1, zero_add]
   have hlte : ∀ k : ℕ, k ≠ 0 → p ^ (Nat.card K ^ (2 * k) - 1).factorization p =
       p ^ (Nat.card K + 1).factorization p * p ^ k.factorization p := fun k hk => by
@@ -111,9 +109,9 @@ theorem factorization_card_adjointGroup_E7_le_of_dvd_add_one (K : Type) [Field K
       norm_num) hdvd
     rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
     all_goals interval_cases p <;> first | omega | (norm_num at hp)
-  rw [ordProj_eq_one_of_not_dvd' (hnd 1 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 3 (by simp)),
-    ordProj_eq_one_of_not_dvd' (hnd 4 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 5 (by simp)),
-    ordProj_eq_one_of_not_dvd' (hnd 6 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 9 (by simp))] at h
+  rw [ordProj_eq_one (hnd 1 (by simp)), ordProj_eq_one (hnd 3 (by simp)),
+    ordProj_eq_one (hnd 4 (by simp)), ordProj_eq_one (hnd 5 (by simp)),
+    ordProj_eq_one (hnd 6 (by simp)), ordProj_eq_one (hnd 9 (by simp))] at h
   have h7 : (7 : ℕ).factorization p ≤ 1 := by
     rcases eq_or_ne p 7 with rfl | hne
     · rw [Nat.Prime.factorization_self (by norm_num)]
@@ -159,7 +157,7 @@ theorem isInnerLocallyBalanced_adjointF4_of_dvd_add_one_of_negBalance {p : ℕ} 
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero (((Nat.card K + 1 : ℕ)) : L) := ⟨by
     rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]
@@ -189,7 +187,7 @@ theorem isInnerLocallyBalanced_adjointF4_of_dvd_add_one_of_negBalance {p : ℕ} 
   have hfac : (Nat.card (⊤ : Subgroup (adjointGroup Tag.F4 K))).factorization p ≤
       (Nat.card S).factorization p + 1 := by
     rw [Subgroup.card_top, card_adjointGroup_F4, factorization_ordF4_of_dvd_add_one hp hp5 hq2 hpq,
-      hScard, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      hScard, Nat.factorization_pow, smul_apply, smul_eq_mul,
       show Tag.F4.rank = 4 from rfl]
     omega
   refine isInnerLocallyBalanced_of_large_conj hp
@@ -206,7 +204,7 @@ theorem f4InnerResidual_of_negBalance
     (hL : ∀ p : ℕ, p.Prime → 5 ≤ p → LangTorusPlaneBalance Tag.F4 f4Neg p fun q => p ∣ q + 1)
     (h3 : F4InnerResidualThree) : F4InnerResidual := by
   intro K _ _ p hp hp2 hpK D hD hcard hDin hcase H hH hDH
-  rcases eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · exact h3 K hpK D hD hcard hDin (hcase.imp id fun h => h.2) H hH hDH
   · rcases hcase with h1 | ⟨rfl, -⟩
     · exact isInnerLocallyBalanced_adjointF4_of_dvd_add_one_of_negBalance hp h5 (hL p hp h5) K h1
@@ -258,7 +256,7 @@ theorem crossCharInnerAt_E8_seven_of_classes_negBalance
   · by_cases h7 : p = 7
     · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E8) h1 q hv hp hp7 h7 hpq he
     · exact crossCharInnerAt_E8_dvd_sub_one _ ⟨q, rfl⟩ p hp hp2 hc
-        ⟨q, rfl, eleven_le_of_prime_seven_le_ne hp hp7 h7, dvd_sub_one_of_orderOf_eq_one hq1 he⟩
+        ⟨q, rfl, eleven_le_of_prime_of_seven_le hp hp7 h7, dvd_sub_one_of_orderOf_eq_one' hq1 he⟩
   · exact crossCharInnerAt_E8_dvd_add_one_of_negBalance hL _ ⟨q, rfl⟩ p hp hp2 hc
       ⟨⟨q, rfl, dvd_add_one_of_orderOf_eq_two hp he⟩, hp7⟩
   · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E8)
@@ -338,7 +336,7 @@ theorem crossCharInnerAt_E7_seven_of_classes_negBalance
   · by_cases h7 : p = 7
     · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E7) h1 q hv hp hp7 h7 hpq he
     · exact crossCharInnerAt_E7_dvd_sub_one _ ⟨q, rfl⟩ p hp hp2 hc
-        ⟨q, rfl, eleven_le_of_prime_seven_le_ne hp hp7 h7, dvd_sub_one_of_orderOf_eq_one hq1 he⟩
+        ⟨q, rfl, eleven_le_of_prime_of_seven_le hp hp7 h7, dvd_sub_one_of_orderOf_eq_one' hq1 he⟩
   · exact crossCharInnerAt_E7_dvd_add_one_of_negBalance hL _ ⟨q, rfl⟩ p hp hp2 hc
       ⟨⟨q, rfl, dvd_add_one_of_orderOf_eq_two hp he⟩, hp7⟩
   · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E7)

@@ -4,6 +4,8 @@ public import Certificates.Kernel.HN1408.SylTChk
 public import Certificates.Kernel.HN1408.SylSGlue
 public import Certificates.Kernel.HN1408.CzTScan
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,9 +51,6 @@ theorem blk_or_swap_closure {s : Set (Equiv.Perm (Fin 1408))}
       have e : y (y⁻¹ i) = i := by simp
       rw [e] at h
       tauto
-
-theorem bIf_not_iff (u v : Bool) : bIf(u, v, bIf(v, false, true)) = true ↔ (u = true ↔ v = true) := by
-  cases u <;> cases v <;> decide
 
 theorem bIf_swap_iff (u v : Bool) : bIf(u, bIf(v, false, true), v) = true ↔
     (u = true ↔ ¬ v = true) := by
@@ -110,7 +109,7 @@ theorem foldr_count (q : ℕ → Bool) (l : List ℕ) :
 theorem cntN_eq (n : ℕ) (q : ℕ → Bool) : cntN n q = (List.range n).countP q := by
   unfold cntN
   rw [Orb.foldN_eq]
-  simp only [Orb.nIf_eq]
+  simp only [KC.SlpM.chk_nIf]
   exact foldr_count q _
 
 theorem ncard_count {G : Type*} {f : ℕ → G} {n : ℕ}
@@ -158,7 +157,7 @@ theorem ent_word {s : ℕ} (hs : s < 2048) {w : List ℕ} (hw : lettersOK w = tr
     (h : SylS.T s = WK w) : x s = elemW w := by
   have r := R.rep s hs
   rw [h] at r
-  exact perm_eq_of_rep r (rep_word hw).1
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique r (rep_word hw).1
 
 theorem ent_gen {j : ℕ} (hj : j < 5) : x (j + 1) = elemW (sWords.getD j []) := by
   have e : SylS.T (Nat.succ j) = SylS.G j :=
@@ -166,7 +165,7 @@ theorem ent_gen {j : ℕ} (hj : j < 5) : x (j + 1) = elemW (sWords.getD j []) :=
   have r := R.rep (j + 1) (by omega)
   rw [Nat.succ_eq_add_one] at e
   rw [e] at r
-  exact perm_eq_of_rep r (gen_rep j hj).2
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique r (gen_rep j hj).2
 
 theorem ent_blocks {i : ℕ} (hi : i < 2048) : x i ∈ blocks1408 ↔ halfB i = true := by
   rw [mem_blocks_iff (R.mem_S hi), halfB, Nat.blt_eq, pt_of_rep (R.canon i hi) (R.rep i hi) 0
@@ -196,7 +195,7 @@ theorem ent_az : x (r32 SylS.FM 3) = elemA * elemZ := by
   rw [← R.ent_a, ← R.ent_z, h]
 
 theorem sylow_card : Nat.card ↥(wordSubgroup sWords) = 2 ^ 11 := by
-  rw [card_of_mem_iff R.mem R.inj]
+  rw [card_of_tab R.mem R.inj]
   norm_num
 
 theorem a_mem : elemA ∈ wordSubgroup sWords := R.ent_a ▸ R.mem_S (R.fm_lt (by norm_num))
@@ -222,12 +221,8 @@ theorem tgK_parts : (∀ l < 3, r32 TG l < 2048 ∧ SylS.T (r32 TG l) = WK (tGen
   simp only [Bool.and_eq_true] at h1
   exact ⟨Nat.blt_eq.mp h1.1, Nat.eq_of_beq_eq_true h1.2.1, h1.2.2⟩
 
-omit R in
-theorem tGens_letters {l : ℕ} (hl : l < 3) : lettersOK (tGens.getD l []) = true := by
-  interval_cases l <;> decide
-
 theorem ent_tg {l : ℕ} (hl : l < 3) : x (r32 TG l) = elemW (tGens.getD l []) :=
-  R.ent_word (RecS.tgK_parts.1 l hl).1 (RecS.tGens_letters hl) (RecS.tgK_parts.1 l hl).2.1
+  R.ent_word (RecS.tgK_parts.1 l hl).1 (CFSG.KD.HN1408.CzT.tGens_letters hl) (RecS.tgK_parts.1 l hl).2.1
 
 theorem tg_T {l : ℕ} (hl : l < 3) : elemW (tGens.getD l []) ∈ wordSubgroup sWords ∧
     elemW (tGens.getD l []) ∈ blocks1408 := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.L34ConjugateCoverRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ExceptionalComponentCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenThreeL34S1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenElevenA
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -85,9 +86,9 @@ theorem s15_eq_one_of_l34_component_rank_nine
       (Subgroup.equivMapOfInjective H (MulAut.conj σ).toMonoidHom
         (MulAut.conj σ).injective) hL34
   have hsimple0 : IsSimpleGroup ↥(H.map (MulAut.conj φ).toMonoidHom) :=
-    CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel hL0
+    OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hL0
   have hsimple1 : IsSimpleGroup ↥H1' :=
-    CFSG.Quasithin.H13.E54.isSimpleGroup_of_lieModel hL1
+    OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hL1
   obtain ⟨K0, hK0mem, hbar0, -⟩ :=
     exists_calC_cover_of_simple_component (D := D) (V₀ := V₀) (V := V) (hV := hV)
       c.setting.hyp16.hyp125 c.std.h127 c.std.h119 hcomp0 hsimple0

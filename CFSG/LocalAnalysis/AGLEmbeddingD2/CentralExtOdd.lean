@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,20 +15,6 @@ open scoped commutatorElement Pointwise
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_of_mem_center {a b k : G} (hk : k ∈ Subgroup.center G) :
-    ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  have hkb : b * k = k * b := Subgroup.mem_center_iff.mp hk b
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * k * b * (a * k)⁻¹ * b⁻¹ = a * (k * b) * k⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * k) * k⁻¹ * a⁻¹ * b⁻¹ := by rw [hkb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center {a b k : G} (hk : k ∈ Subgroup.center G) :
-    ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  calc ⁅a, b * k⁆ = ⁅b * k, a⁆⁻¹ := (commutatorElement_inv _ _).symm
-    _ = ⁅b, a⁆⁻¹ := by rw [commutatorElement_mul_left_of_mem_center hk]
-    _ = ⁅a, b⁆ := commutatorElement_inv _ _
 
 theorem commutatorElement_pow_right {a b : G} (h : Commute ⁅a, b⁆ b) (n : ℕ) :
     ⁅a, b⁆ ^ n = ⁅a, b ^ n⁆ := by
@@ -39,33 +28,6 @@ theorem commutatorElement_pow_pow {a b : G} (ha : Commute ⁅a, b⁆ a) (hb : Co
   have h1 : ⁅a ^ m, b⁆ = ⁅a, b⁆ ^ m := (CFSG.SectionRank.LocalWitness.commutator_pow_eq ha m).symm
   have h2 : Commute ⁅a ^ m, b⁆ b := by rw [h1]; exact hb.pow_left m
   rw [← commutatorElement_pow_right h2 n, h1, pow_mul]
-
-theorem conj_commutatorElement (h a b : G) :
-    h * ⁅a, b⁆ * h⁻¹ = ⁅h * a * h⁻¹, h * b * h⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commute_of_mem_center {k : G} (hk : k ∈ Subgroup.center G) (g : G) : Commute k g :=
-  (Subgroup.mem_center_iff.mp hk g).symm
-
-theorem commute_of_mem_closure_pair {x y : G} (hxy : x * y = y * x) {a b : G}
-    (ha : a ∈ Subgroup.closure ({x, y} : Set G)) (hb : b ∈ Subgroup.closure ({x, y} : Set G)) :
-    a * b = b * a := by
-  have h1 : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({x, y} : Set G) := by
-    rw [Subgroup.closure_le]
-    rintro s (rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] <;>
-      rintro t (rfl | rfl)
-    · rfl
-    · exact hxy.symm
-    · exact hxy
-    · rfl
-  have h2 : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.closure_le]
-    rintro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    rintro t rfl
-    exact (Subgroup.mem_centralizer_iff.mp (h1 ha) s hs).symm
-  exact Subgroup.mem_centralizer_iff.mp (h2 hb) a rfl
 
 end Commutators
 
@@ -146,8 +108,8 @@ theorem eq_one_of_complement {p : ℕ} [hp : Fact p.Prime] (hφ : Function.Surje
     obtain ⟨n, hn, d, hd, rfl⟩ := hmem g
     obtain ⟨n', hn', d', hd', rfl⟩ := hmem g'
     rw [(commute_of_mem_center (hNc hn) d).eq, (commute_of_mem_center (hNc hn') d').eq,
-      commutatorElement_mul_left_of_mem_center (hNc hn),
-      commutatorElement_mul_right_of_mem_center (hNc hn'), commutatorElement_def]
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left (hNc hn),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (hNc hn'), commutatorElement_def]
     exact D.mul_mem (D.mul_mem (D.mul_mem hd hd') (D.inv_mem hd)) (D.inv_mem hd')
   have hzc : Subgroup.zpowers z ≤ Subgroup.center Γ := Subgroup.zpowers_le.mpr (hker hz.1)
   have : (Subgroup.zpowers z).Normal := Subgroup.normal_of_le_center hzc
@@ -213,8 +175,8 @@ theorem commute_lift_of_square (hker : φ.ker ≤ Subgroup.center Γ) {x y h : T
     (commutatorElement_pow_right (commute_of_mem_center hc y') 2).symm
   have hc2c : ⁅x', y'⁆ ^ 2 ∈ Subgroup.center Γ := (Subgroup.center Γ).pow_mem hc 2
   have h2 : h' * ⁅x', y'⁆ * h'⁻¹ = ⁅x', y'⁆ ^ 2 := by
-    rw [conj_commutatorElement, e₁, e₂, commutatorElement_mul_left_of_mem_center (hker hk₁),
-      commutatorElement_mul_right_of_mem_center (hker hk₂)]
+    rw [conj_commutatorElement_eq, e₁, e₂, StandardType.TwoLocalAt.commutatorElement_mul_center_left (hker hk₁),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (hker hk₂)]
     calc ⁅x', x' ^ 2 * y' ^ 2⁆ = x' ^ 2 * ⁅x', y' ^ 2⁆ * (x' ^ 2)⁻¹ := by
           simp only [commutatorElement_def]
           group
@@ -297,11 +259,11 @@ theorem exists_lift_of_cubic (hker : φ.ker ≤ Subgroup.center Γ) {x y h : T}
     have h12 : ⁅⁅x', y'⁆, w⁆ = ⁅⁅x', y'⁆, w⁆ ^ 11 * ⁅⁅x', y'⁆, w⁆ := by
       calc ⁅⁅x', y'⁆, w⁆ = h' * ⁅⁅x', y'⁆, w⁆ * h'⁻¹ := by
             rw [(commute_of_mem_center ha h').symm.eq, mul_inv_cancel_right]
-        _ = ⁅h' * ⁅x', y'⁆ * h'⁻¹, h' * w * h'⁻¹⁆ := conj_commutatorElement _ _ _
+        _ = ⁅h' * ⁅x', y'⁆ * h'⁻¹, h' * w * h'⁻¹⁆ := conj_commutatorElement_eq _ _ _
         _ = ⁅⁅x', y'⁆ ^ 4 * k₃, w ^ 3 * k⁆ := by rw [e₃, e]
         _ = ⁅⁅x', y'⁆ ^ 4, w ^ 3⁆ := by
-            rw [commutatorElement_mul_left_of_mem_center (hker hk₃),
-              commutatorElement_mul_right_of_mem_center (hker hk)]
+            rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hker hk₃),
+              StandardType.TwoLocalAt.commutatorElement_mul_center_right (hker hk)]
         _ = ⁅⁅x', y'⁆, w⁆ ^ (4 * 3) :=
             commutatorElement_pow_pow (commute_of_mem_center ha _) (commute_of_mem_center ha w) 4 3
         _ = ⁅⁅x', y'⁆, w⁆ ^ 11 * ⁅⁅x', y'⁆, w⁆ := by rw [← pow_succ]
@@ -341,8 +303,8 @@ theorem exists_lift_of_cubic (hker : φ.ker ≤ Subgroup.center Γ) {x y h : T}
   obtain ⟨v₁, hv₁, hxv⟩ := hfix hk₁ e₁ (by rw [map_pow, hx, hx5]) hxo
   obtain ⟨v₂, hv₂, hyv⟩ := hfix hk₂ e₂ (by rw [map_pow, hy, hy5]) hyo
   have hcomm : ⁅x' * v₁, y' * v₂⁆ = ⁅x', y'⁆ := by
-    rw [commutatorElement_mul_left_of_mem_center (hker hv₁),
-      commutatorElement_mul_right_of_mem_center (hker hv₂)]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hker hv₁),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right (hker hv₂)]
   refine ⟨x' * v₁, y' * v₂, by rw [map_mul, MonoidHom.mem_ker.mp hv₁, mul_one, hx],
     by rw [map_mul, MonoidHom.mem_ker.mp hv₂, mul_one, hy], hxv, hyv, ?_, ?_⟩
   · rw [hcomm]

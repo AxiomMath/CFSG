@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7EndF1
 public import CFSG.ClassicalInvolution.Q3.Q3T7EndF2
 public import CFSG.GH74.Uniqueness.Bender.SuzukiAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +67,7 @@ theorem false_of_weakMember_of_benderType (hFc : Subgroup.centralizer (F : Set G
   have hz2 : orderOf z = 2 := hK.orderOf_eq_two
   set Fz : ↥F := ⟨z, hzF⟩ with hFz
   have hFz2 : orderOf Fz = 2 := by rw [hFz, Subgroup.orderOf_mk]; exact hz2
-  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_orderOf_two hFz2)
+  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_two hFz2)
   obtain ⟨t, hc⟩ := hT.exists_benderCore Q
   have hFzQ : Fz ∈ (Q : Subgroup ↥F) := hzQ (Subgroup.mem_zpowers Fz)
   have hFzr : Fz ∈ rootCenter (Q : Subgroup ↥F) ∧ Fz ≠ 1 :=
@@ -74,7 +76,7 @@ theorem false_of_weakMember_of_benderType (hFc : Subgroup.centralizer (F : Set G
   have hx3' : x ^ 3 = 1 := by
     have := pow_orderOf_eq_one x
     rwa [hx3] at this
-  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hK.subnormal
+  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hK.subnormal
   have hcz : ∀ g ∈ Subgroup.centralizer ({z} : Set G), g * z * g⁻¹ = z := by
     intro g hg
     have h := Subgroup.mem_centralizer_singleton_iff.mp hg
@@ -186,7 +188,7 @@ theorem false_of_weakMember_of_benderType (hFc : Subgroup.centralizer (F : Set G
             _ = ((w * c * w⁻¹) * w⁻¹) * w := by rw [← h]
             _ = w * c * w⁻¹ := by group
         rw [h2]; exact hc'
-    have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hZnormQ
+    have hprod := nfCard_sup_mul_card_inf hZnormQ
     obtain ⟨q, hq⟩ : ∃ q, q = 2 ^ n := ⟨_, rfl⟩
     have hq4 : 4 ≤ q := by
       rw [hq]

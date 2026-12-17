@@ -37,6 +37,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -116,7 +117,7 @@ theorem d4T36_hactor {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : Type) [F
       { toFun := fun q => β q ⟨0, by decide⟩
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine d4Q_exists_ne_one_ker_of_card_sq hp hA₀card χ fun q => ?_
+    refine exists_ne_one_ker hp hA₀card χ fun q => ?_
     have h1 : rootDiagUnit TwistTag.D4.tag (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Misc
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem not_prime_of_two_dvd {n : ℕ} (h2 : 2 ∣ n) (hne : n ≠ 2) : ¬ n.Prime := by
-  intro hp
-  rcases hp.eq_two_or_odd' with h | ho
-  · exact hne h
-  · exact ho.not_two_dvd_nat h2
 
 theorem eq_of_commuting_involutions_of_cyclic_sylow {H : Type} [Group H] [Finite H]
     (hcyc : ∀ P : Sylow 2 H, IsCyclic ↥(P : Subgroup H)) {a b : H} (ha : orderOf a = 2)
@@ -166,7 +155,7 @@ theorem not_forall_commute_of_pOmegaPlus [Finite G] {Y : Subgroup G}
   have hdvd : 2 ∣ Nat.card (oddCore ↥Y) := by
     rw [← horder]
     exact (oddCore ↥Y).orderOf_dvd_natCard hxO
-  exact (odd_card_oddCore' ↥Y).not_two_dvd_nat hdvd
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥Y).not_two_dvd_nat hdvd
 
 theorem false_of_isTwoU43_of_pOmegaPlus {Q : Type} [Group Q] [Finite Q] (h₁ : IsTwoU43 Q)
     (h₂ : LieModel Q .POmegaPlus 4 3 1) : False := by

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H248L227QK
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Data.Nat.Choose.Dvd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -145,42 +147,12 @@ section Abelian
 
 variable {X : Type*} [Group X]
 
-private theorem zpowers_comm (w : X) :
-    ∀ a ∈ Subgroup.zpowers w, ∀ b ∈ Subgroup.zpowers w, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow_self w i j).eq
-
 private theorem zpowers_comm_of_commute {w : X} {A : Subgroup X} (h : ∀ a ∈ A, a * w = w * a) :
     ∀ a ∈ A, ∀ b ∈ Subgroup.zpowers w, a * b = b * a := by
   intro a ha b hb
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hc : Commute a w := h a ha
   exact (hc.zpow_right j).eq
-
-private theorem sup_comm_aux {A₁ A₂ : Subgroup X} (h1 : ∀ a ∈ A₁, ∀ b ∈ A₁, a * b = b * a)
-    (h2 : ∀ a ∈ A₂, ∀ b ∈ A₂, a * b = b * a) (h12 : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) :
-    ∀ a ∈ A₁ ⊔ A₂, ∀ b ∈ A₁ ⊔ A₂, a * b = b * a := by
-  have s1 : ∀ a ∈ A₁, A₁ ⊔ A₂ ≤ Subgroup.centralizer {a} := by
-    intro a ha
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h1 x hx a ha)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h12 a ha x hx).symm
-  have s2 : ∀ a ∈ A₂, A₁ ⊔ A₂ ≤ Subgroup.centralizer {a} := by
-    intro a ha
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h12 x hx a ha)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h2 x hx a ha)
-  intro a ha
-  have hle : A₁ ⊔ A₂ ≤ Subgroup.centralizer {a} := by
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.2
-        (Subgroup.mem_centralizer_singleton_iff.1 (s1 x hx ha)).symm
-    · exact Subgroup.mem_centralizer_singleton_iff.2
-        (Subgroup.mem_centralizer_singleton_iff.1 (s2 x hx ha)).symm
-  intro b hb
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hb)).symm
 
 private theorem q_mul_card_le [Finite X] {q : ℕ} (hq : q.Prime) {U A B : Subgroup X}
     (hexp : ∀ u ∈ U, u ^ q = 1) (hAB : A ≤ B) (hBU : B ≤ U) (hne : A ≠ B) :
@@ -200,7 +172,7 @@ private theorem mem_of_commute_of_card [Finite X] {q : ℕ} {U A : Subgroup X}
     (hab : ∀ A : Subgroup X, A ≤ U → (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) → Nat.card A ≤ q ^ 3)
     (hAU : A ≤ U) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hcard : q ^ 3 ≤ Nat.card A)
     {w : X} (hw : w ∈ U) (hwA : ∀ a ∈ A, a * w = w * a) : w ∈ A := by
-  have hsup := sup_comm_aux hA (zpowers_comm w) (zpowers_comm_of_commute hwA)
+  have hsup := comm_sup_of_comm hA (zjr_comm_zpowers w) (zpowers_comm_of_commute hwA)
   have h1 := hab (A ⊔ Subgroup.zpowers w) (sup_le hAU (Subgroup.zpowers_le.2 hw)) hsup
   have heq : A = A ⊔ Subgroup.zpowers w :=
     Subgroup.eq_of_le_of_card_ge le_sup_left (h1.trans hcard)
@@ -405,7 +377,7 @@ theorem card_le_of_abelian_le {X : Type} [Group X] [Finite X] {q : ℕ} (hq : q.
         q * Nat.card Z ≤ Nat.card B ∧ Nat.card B ≤ q ^ 3 := by
       have hBU : Z ⊔ Subgroup.zpowers x ≤ U := sup_le hZU (Subgroup.zpowers_le.2 hxU)
       have hBab : ∀ a ∈ Z ⊔ Subgroup.zpowers x, ∀ b ∈ Z ⊔ Subgroup.zpowers x, a * b = b * a :=
-        sup_comm_aux (fun a ha b hb => hZcen a ha b (hZU hb)) (zpowers_comm x)
+        comm_sup_of_comm (fun a ha b hb => hZcen a ha b (hZU hb)) (zjr_comm_zpowers x)
           (zpowers_comm_of_commute fun a ha => hZcen a ha x hxU)
       refine ⟨Z ⊔ Subgroup.zpowers x, hBU, hBab, ?_, ?_, hab _ hBU hBab⟩
       · intro w hw hxw
@@ -426,7 +398,7 @@ theorem card_le_of_abelian_le {X : Type} [Group X] [Finite X] {q : ℕ} (hq : q.
         have hBy : ∀ a ∈ B, a * y = y * a := hB5 y hyU hxy
         have hAU : B ⊔ Subgroup.zpowers y ≤ U := sup_le hBU (Subgroup.zpowers_le.2 hyU)
         have hAab : ∀ a ∈ B ⊔ Subgroup.zpowers y, ∀ b ∈ B ⊔ Subgroup.zpowers y, a * b = b * a :=
-          sup_comm_aux hBab (zpowers_comm y) (zpowers_comm_of_commute hBy)
+          comm_sup_of_comm hBab (zjr_comm_zpowers y) (zpowers_comm_of_commute hBy)
         refine ⟨B ⊔ Subgroup.zpowers y, hAU, hAab, ?_, hab _ hAU hAab, ?_⟩
         · intro w hw hxw hyw
           have hle : B ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer {w} :=

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312E
 public import CFSG.Quasithin.H13.NQS1312F
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +44,7 @@ theorem pow_three_eq_one_of_codes {κ : GL (Fin 6) (ZMod 2)} {f : List ℕ}
   · rw [Units.val_pow_eq_pow_val, Units.val_one, hf, pow_three, ← colMat_mul6, ← colMat_mul6, h3,
       colMat_id6]
   · obtain ⟨v, hv64, hvne, hvlt⟩ := hv
-    have h2 := glLin_vecOf_of_coe hf v
+    have h2 := glLin_vecOf hf v
     rw [h1, map_one] at h2
     exact hvne (vecOf_injective hvlt hv64 h2.symm)
 
@@ -56,17 +60,6 @@ theorem kGL_mul_k2GL : kGL * k2GL = k2GL * kGL := by
     k2c_spec.2.2.1]
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pow_eq_pow_mod_three {M : Type*} [Monoid M] {κ : M} (h : κ ^ 3 = 1) (n : ℕ) :
-    κ ^ n = κ ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, h, one_pow, one_mul]
-
-theorem mem_normalizer_of_map_le {X : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom ≤ X) : g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 variable {V : Subgroup G} [IsElementaryAbelian 2 V] {Φ : Additive V ≃ₗ[ZMod 2] W6}
 
@@ -144,7 +137,7 @@ theorem exists_e9 {T L : Subgroup G} {z : G} (hU3 : LieModel (↥L ⧸ CFSG.pCor
   have hYL : Y ≤ L := sup_le (zpowers_le.2 hy₁L) inf_le_left
   have hDn : ∀ g ∈ L, ∀ d ∈ D, g * d * g⁻¹ ∈ D := fun g hg d hd =>
     ⟨L.mul_mem (L.mul_mem hg hd.1) (L.inv_mem hg),
-      (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (hLV hg)) d).1 hd.2⟩
+      (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (hLV hg)) d).1 hd.2⟩
   have hc : y₂ * y₁ * y₂⁻¹ * y₁⁻¹ ∈ D := by
     have hmem : y₂ * y₁ * y₂⁻¹ * y₁⁻¹ ∈ L :=
       L.mul_mem (L.mul_mem (L.mul_mem hy₂L hy₁L) (L.inv_mem hy₂L)) (L.inv_mem hy₁L)
@@ -161,11 +154,11 @@ theorem exists_e9 {T L : Subgroup G} {z : G} (hU3 : LieModel (↥L ⧸ CFSG.pCor
       have : (MulAut.conj y₂).toMonoidHom y₁ = (y₂ * y₁ * y₂⁻¹ * y₁⁻¹) * y₁ := by
         simp [MulAut.conj_apply]
       rw [this]
-      exact Y.mul_mem (mem_sup_right hc) (mem_sup_left (mem_zpowers y₁))
+      exact Y.mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left (mem_zpowers y₁))
     · rintro _ ⟨d, hd, rfl⟩
-      exact mem_sup_right (hDn y₂ hy₂L d hd)
+      exact Subgroup.mem_sup_right (hDn y₂ hy₂L d hd)
   have hY3 : 3 ∣ Nat.card Y := by
-    have := orderOf_dvd_natCard (⟨y₁, mem_sup_left (mem_zpowers y₁)⟩ : Y)
+    have := orderOf_dvd_natCard (⟨y₁, Subgroup.mem_sup_left (mem_zpowers y₁)⟩ : Y)
     rwa [Subgroup.orderOf_mk, hy₁3] at this
   have hy₂3' : y₂ ^ 3 = 1 := hy₂3 ▸ pow_orderOf_eq_one y₂
   obtain ⟨a, haY, ha3, hy₂a⟩ := exists_orderOf_three_commute hY3 hy₂3' hy₂N
@@ -257,7 +250,7 @@ theorem lineH_le_lineN : lineH Φ ≤ lineN Φ := by
 omit [Finite G] in
 theorem lineN_le_normalizer_lineH : lineN Φ ≤ normalizer (lineH Φ : Set G) := by
   rw [← centralizer_lineSub, lineN]
-  exact normalizer_le_normalizer_centralizer _
+  exact normalizer_le_normalizer_CE _
 
 omit [Finite G] in
 theorem mem_lineH_of_tau_k {k₁ : G} (hk₁ : k₁ ∈ normalizer (V : Set G))
@@ -266,11 +259,11 @@ theorem mem_lineH_of_tau_k {k₁ : G} (hk₁ : k₁ ∈ normalizer (V : Set G))
   rw [lineH, mem_centralizer_iff]
   rintro _ (rfl | rfl)
   · have h := conj_ptOf hk₁ hk (vecOf 15)
-    rw [glLin_vecOf_of_coe coe_kGL, (kc_fix_iff 15 (by norm_num)).2 (by norm_num)] at h
+    rw [glLin_vecOf coe_kGL, (kc_fix_iff 15 (by norm_num)).2 (by norm_num)] at h
     calc ptOf Φ (vecOf 15) * k₁ = k₁ * ptOf Φ (vecOf 15) * k₁⁻¹ * k₁ := by rw [h]
       _ = k₁ * ptOf Φ (vecOf 15) := by group
   · have h := conj_ptOf hk₁ hk (vecOf 52)
-    rw [glLin_vecOf_of_coe coe_kGL, (kc_fix_iff 52 (by norm_num)).2 (by norm_num)] at h
+    rw [glLin_vecOf coe_kGL, (kc_fix_iff 52 (by norm_num)).2 (by norm_num)] at h
     calc ptOf Φ (vecOf 52) * k₁ = k₁ * ptOf Φ (vecOf 52) * k₁⁻¹ * k₁ := by rw [h]
       _ = k₁ * ptOf Φ (vecOf 52) := by group
 
@@ -282,11 +275,11 @@ theorem mem_lineN_of_tau_k2 {x : G} (hx : x ∈ normalizer (V : Set G))
   rintro _ ⟨w, hw, rfl⟩
   change x * w * x⁻¹ ∈ lineSub Φ
   rcases hw with rfl | rfl
-  · rw [conj_ptOf hx hk, glLin_vecOf_of_coe coe_k2GL, k2c_spec.2.2.2.1, vecOf_fiftynine,
+  · rw [conj_ptOf hx hk, glLin_vecOf coe_k2GL, k2c_spec.2.2.2.1, vecOf_fiftynine,
       ptOf_add]
     exact mul_mem (subset_closure (Set.mem_insert _ _))
       (subset_closure (Set.mem_insert_of_mem _ rfl))
-  · rw [conj_ptOf hx hk, glLin_vecOf_of_coe coe_k2GL, k2c_spec.2.2.2.2]
+  · rw [conj_ptOf hx hk, glLin_vecOf coe_k2GL, k2c_spec.2.2.2.2]
     exact subset_closure (Set.mem_insert _ _)
 
 omit [Finite G] in
@@ -295,7 +288,7 @@ theorem not_mem_lineH_of_tau_k2 {x : G} (hx : x ∈ normalizer (V : Set G))
   intro hxH
   have hk := tau_eq_iff.1 hτ
   have h := conj_ptOf hx hk (vecOf 15)
-  rw [glLin_vecOf_of_coe coe_k2GL, k2c_spec.2.2.2.1] at h
+  rw [glLin_vecOf coe_k2GL, k2c_spec.2.2.2.1] at h
   have hc : x * ptOf Φ (vecOf 15) * x⁻¹ = ptOf Φ (vecOf 15) := by
     have := (mem_centralizer_iff.1 hxH) _ (Set.mem_insert _ _)
     rw [← this]
@@ -347,13 +340,13 @@ theorem charTwo_lineH
     obtain ⟨s, hs, hst⟩ := hΦT t ht
     obtain ⟨i, hi, rfl⟩ := eq_s0GL hs
     have h1 := conj_ptOf (hTV ht) hst (vecOf 15)
-    rw [glLin_vecOf_of_coe (coe_s0GL hi), s0c_fix_fifteen _ (by
-      rw [s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; exact hi)]
+    rw [glLin_vecOf (coe_s0GL hi), s0c_fix_fifteen _ (by
+      rw [s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hi)]
       exact List.getElem_mem _)] at h1
     calc t * ptOf Φ (vecOf 15) = t * ptOf Φ (vecOf 15) * t⁻¹ * t := by group
       _ = ptOf Φ (vecOf 15) * t := by rw [h1]
   have hN : CharTwo (lineN Φ) := by
-    refine charTwo_normalizer_of_inf_center hH.qtke.2.1 (isSylowTwoOf_top hH.sylow)
+    refine charTwo_normalizer_of_inf_center hH.qtke.2.1 (isSylowTwoOf_top_of_quasithin hH.sylow)
       isPGroup_lineSub fun h0 => ptOf_fifteen_ne_one (Φ := Φ) ?_
     have : ptOf Φ (vecOf 15) ∈ lineSub Φ ⊓ (T ⊓ centralizer (T : Set G)) :=
       ⟨subset_closure (Set.mem_insert _ _), huT⟩

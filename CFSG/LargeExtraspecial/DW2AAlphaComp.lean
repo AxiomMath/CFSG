@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DW2AAlphaZ
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,27 +20,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 section GroupLemmas
 
 variable {X : Type*} [Group X]
-
-theorem braid_of_orderOf_eq_three {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h3 : orderOf (a * b) = 3) : a * b * a = b * a * b := by
-  have h := pow_orderOf_eq_one (a * b)
-  rw [h3, pow_succ, pow_two] at h
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e : a * b * a = (b * a * b)⁻¹ := by
-    refine eq_inv_of_mul_eq_one_left ?_
-    calc a * b * a * (b * a * b) = a * b * (a * b) * (a * b) := by group
-      _ = 1 := h
-  rw [e, mul_inv_rev, mul_inv_rev, ha', hb', mul_assoc]
-
-theorem commute_of_orderOf_dvd_two {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h : orderOf (a * b) ∣ 2) : a * b = b * a := by
-  have h2 := orderOf_dvd_iff_pow_eq_one.mp h
-  rw [pow_two] at h2
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left h2
-  rw [e, mul_inv_rev, ha', hb']
 
 theorem eq_of_braid_of_commute {s t₁ t₂ : X} (hs : s * s = 1) (h2 : t₂ * t₂ = 1)
     (B1 : s * t₁ * s = t₁ * s * t₁) (B2 : s * t₂ * s = t₂ * s * t₂)

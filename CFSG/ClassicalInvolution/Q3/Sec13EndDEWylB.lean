@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylA
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEQ2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +77,7 @@ theorem exists_mem_dew1V {u : G} (hu : u ∈ zGroup Ω) (hu1 : u ≠ 1) : ∃ K,
 theorem conj_eq_or_mul {K : Subgroup G} {u : G} (hK : K ∈ Ω) (hu : IsUniqueInvolution K u)
     {k x : G} (hk : k ∈ K) (hx : x ∈ zGroup Ω) : k * x * k⁻¹ = x ∨ k * x * k⁻¹ = u * x := by
   have h1 := h.dComm_mem_zpowers hK hu hx hk
-  have h2 := det_tw_eq_one_or_of_mem_zpowers hu.sq hu.ne_one h1
+  have h2 := stepA_mem_zpowers_cases hu.sq hu.ne_one h1
   unfold dComm at h2
   rcases h2 with h2 | h2
   · left
@@ -220,7 +225,7 @@ omit h [Finite G] in
 private theorem dewb1_notin_zpowers {K L : Subgroup G} {u v : G} (sp : DewPair Ω K L u v) :
     v ∉ Subgroup.zpowers u := by
   intro hv
-  rcases det_tw_eq_one_or_of_mem_zpowers sp.invK.sq sp.invK.ne_one hv with h1 | h1
+  rcases stepA_mem_zpowers_cases sp.invK.sq sp.invK.ne_one hv with h1 | h1
   · exact sp.invL.ne_one h1
   · exact sp.ne h1.symm
 
@@ -322,7 +327,7 @@ theorem dewStar_dewStar {K L : Subgroup G} {u v : G} (sp : DewPair Ω K L u v) :
       _ = 1 := by group
   have hkZ : k ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers sp.invK.sq sp.invK.ne_one hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases sp.invK.sq sp.invK.ne_one hmem with h1 | h1
     · apply hkv
       rw [h1, one_mul, mul_one]
     · apply hkv
@@ -331,7 +336,7 @@ theorem dewStar_dewStar {K L : Subgroup G} {u v : G} (sp : DewPair Ω K L u v) :
   obtain ⟨i, j, hi, hj, hii, hjj, hji, hnf⟩ :=
     exists_q8_gen sp.invK (h.isQuatSub_of_mem sp.memK) (h.card K sp.memK)
   have hQ : Q8Data K u i j := ⟨sp.invK, hi, hj, hii, hjj, hji, hnf⟩
-  have hkk : k * k = u := det_tw_q8_sq hQ hk hkZ
+  have hkk : k * k = u := e8f_sq_of_q8 hQ hk hkZ
   calc dewStar K (dewStar K L) = conjSub k (dewStar K L) := h.dewStar_eq sp' hk hkuv_ne
     _ = conjSub k (conjSub k L) := by rw [h.dewStar_eq sp hk hkv]
     _ = conjSub (k * k) L := (conjSub_mul k k L).symm
@@ -385,42 +390,6 @@ theorem mem_normalizer_iff_commute {K L : Subgroup G} {u v : G} (sp : DewPair Ω
 
 omit h in
 omit [Finite G] in
-private theorem dewb2_mem_sup {K J : Subgroup G} (hc : Commutes K J) {x : G} (hx : x ∈ K ⊔ J) :
-    ∃ k ∈ K, ∃ j ∈ J, k * j = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ j ∈ J, k * j = x}
-      one_mem' := ⟨1, K.one_mem, 1, J.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨k1, hk1, j1, hj1, rfl⟩ ⟨k2, hk2, j2, hj2, rfl⟩
-        refine ⟨k1 * k2, K.mul_mem hk1 hk2, j1 * j2, J.mul_mem hj1 hj2, ?_⟩
-        calc k1 * k2 * (j1 * j2) = k1 * (k2 * j1) * j2 := by group
-          _ = k1 * (j1 * k2) * j2 := by rw [hc k2 hk2 j1 hj1]
-          _ = k1 * j1 * (k2 * j2) := by group
-      inv_mem' := by
-        rintro _ ⟨k, hk, j, hj, rfl⟩
-        have hcj : j⁻¹ * k⁻¹ = k⁻¹ * j⁻¹ := by
-          rw [← mul_inv_rev k j, hc k hk j hj, mul_inv_rev j k]
-        refine ⟨k⁻¹, K.inv_mem hk, j⁻¹, J.inv_mem hj, ?_⟩
-        rw [mul_inv_rev, hcj] }
-  have hKS : K ≤ S := by
-    intro k hk
-    exact ⟨k, hk, 1, J.one_mem, mul_one k⟩
-  have hJS : J ≤ S := by
-    intro j hj
-    exact ⟨1, K.one_mem, j, hj, one_mul j⟩
-  obtain ⟨k, hk, j, hj, hkj⟩ := (sup_le hKS hJS : K ⊔ J ≤ S) hx
-  exact ⟨k, hk, j, hj, hkj⟩
-
-omit h in
-omit [Finite G] in
-private theorem dewb2_ne_mul {u v : G} (hv : v ≠ 1) : u ≠ u * v := by
-  intro h
-  apply hv
-  have h' : u * 1 = u * v := by rw [mul_one]; exact h
-  exact (mul_left_cancel h').symm
-
-omit h in
-omit [Finite G] in
 private theorem dewb2_u_mul_ne {u : G} (hu1 : u ≠ 1) (x : G) : u * x ≠ x := by
   intro h
   apply hu1
@@ -439,17 +408,17 @@ private theorem dewb2_coord {E : Subgroup G} {e : Fin 3 → G} (he : TL4.E8Basis
     exact hadd _ (TL4.e8Coord_mem he a) _ (TL4.e8Coord_mem he b)
   have hs0 : ∀ c : ZMod 2, ψ (TL4.e8Coord e (Pi.single 0 c)) = 0 := by
     intro c
-    rcases TL4.zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, TL4.e8Coord_zero, h1]
     · rw [TL4.e8Coord_single, h0]
   have hs1 : ∀ c : ZMod 2, ψ (TL4.e8Coord e (Pi.single 1 c)) = c * ψ (e 1) := by
     intro c
-    rcases TL4.zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, TL4.e8Coord_zero, h1, zero_mul]
     · rw [TL4.e8Coord_single, one_mul]
   have hs2 : ∀ c : ZMod 2, ψ (TL4.e8Coord e (Pi.single 2 c)) = c * ψ (e 2) := by
     intro c
-    rcases TL4.zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, TL4.e8Coord_zero, h1, zero_mul]
     · rw [TL4.e8Coord_single, one_mul]
   have hdec : v = (Pi.single 0 (v 0) : Fin 3 → ZMod 2) + (Pi.single 1 (v 1) : Fin 3 → ZMod 2) +
@@ -629,22 +598,22 @@ theorem exists_mem_isElationOf {K : Subgroup G} {u : G} (hK : K ∈ Ω)
       _ = b := by rw [hu.sq, one_mul]
   have hA : a ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu1 hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu1 hmem with h1 | h1
     · rw [h1, one_mul] at haa; exact hu1 haa.symm
     · rw [h1, hu.sq] at haa; exact hu1 haa.symm
   have hB : b ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu1 hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu1 hmem with h1 | h1
     · rw [h1, one_mul] at hbb; exact hu1 hbb.symm
     · rw [h1, hu.sq] at hbb; exact hu1 hbb.symm
   have hAB : a * b ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu1 hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu1 hmem with h1 | h1
     · rw [h1, one_mul] at hsqab; exact hu1 hsqab.symm
     · rw [h1, hu.sq] at hsqab; exact hu1 hsqab.symm
   have hBA : b⁻¹ * a ∉ Subgroup.zpowers u := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hu.sq hu1 hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hu.sq hu1 hmem with h1 | h1
     · have hab : a = b := (inv_mul_eq_one.mp h1).symm
       rw [← hab, haa, hu.sq] at hba
       exact hu1 hba
@@ -760,7 +729,7 @@ theorem card_sup_twins {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) :
       obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
       exact Subgroup.mul_mem_sup p.1.2 p.2.2
     · intro hx
-      obtain ⟨k, hk, j, hj, hkj⟩ := dewb2_mem_sup hc hx
+      obtain ⟨k, hk, j, hj, hkj⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hx
       exact Finset.mem_coe.mpr
         (Finset.mem_image.mpr ⟨(⟨k, hk⟩, ⟨j, hj⟩), Finset.mem_univ _, hkj⟩)
   have hcardT : Nat.card ↥(K ⊔ J) = ((Finset.univ : Finset (K × J)).image f).card := by
@@ -794,7 +763,7 @@ theorem card_sup_twins {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) :
           rw [e]
           exact J.mul_mem hj0 (J.inv_mem hj)
         rw [h.inf_eq_of_dewTwins tw] at hw
-        rcases det_tw_eq_one_or_of_mem_zpowers tw.invK.sq hu1 hw with h1 | h1
+        rcases stepA_mem_zpowers_cases tw.invK.sq hu1 hw with h1 | h1
         · left
           have hk' : k = k0 := (inv_mul_eq_one.mp h1).symm
           rw [hk'] at hkj
@@ -868,7 +837,7 @@ private theorem dewb2_dewDelta_decomp {K J : Subgroup G} {u : G} (tw : DewTwins 
   unfold dewDelta at hx
   rw [Subgroup.mem_inf] at hx
   obtain ⟨hxs, hxq⟩ := hx
-  obtain ⟨k, hk, j, hj, hkj⟩ := dewb2_mem_sup (h.commutes_of_dewTwins tw) hxs
+  obtain ⟨k, hk, j, hj, hkj⟩ := ModelFacts.TG3.mem_sup_of_commutes (h.commutes_of_dewTwins tw) hxs
   exact ⟨k, hk, j⁻¹, J.inv_mem hj, by rw [inv_inv, hkj], hxq⟩
 
 theorem dewDelta_mul_self {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) {x : G}
@@ -892,13 +861,13 @@ theorem dewDelta_mul_self {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) {x
       rw [h.inf_pCore tw.memJ tw.invJ] at hJQ
       exact hJQ
     have hxz : k * j⁻¹ ∈ Subgroup.zpowers u := (Subgroup.zpowers u).mul_mem hkz hjz
-    rcases det_tw_eq_one_or_of_mem_zpowers tw.invK.sq tw.invK.ne_one hxz with h1 | h1
+    rcases stepA_mem_zpowers_cases tw.invK.sq tw.invK.ne_one hxz with h1 | h1
     · rw [h1, mul_one]
     · rw [h1, tw.invK.sq]
   · obtain ⟨i, i', hi, hi', hii, hi'i', hi'i, hNF⟩ :=
       exists_q8_gen tw.invK (h.isQuatSub_of_mem tw.memK) (h.card K tw.memK)
     have hQK : Q8Data K u i i' := ⟨tw.invK, hi, hi', hii, hi'i', hi'i, hNF⟩
-    have hkk : k * k = u := det_tw_q8_sq hQK hk hkz
+    have hkk : k * k = u := e8f_sq_of_q8 hQK hk hkz
     have hjz : j ∉ Subgroup.zpowers u := by
       intro hjz
       apply hkz
@@ -912,7 +881,7 @@ theorem dewDelta_mul_self {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) {x
     obtain ⟨c, d, hc', hd', hcc, hdd, hdc, hNF'⟩ :=
       exists_q8_gen tw.invJ (h.isQuatSub_of_mem tw.memJ) (h.card J tw.memJ)
     have hQJ : Q8Data J u c d := ⟨tw.invJ, hc', hd', hcc, hdd, hdc, hNF'⟩
-    have hjj : j * j = u := det_tw_q8_sq hQJ hj hjz
+    have hjj : j * j = u := e8f_sq_of_q8 hQJ hj hjz
     have hjinv : j⁻¹ * j⁻¹ = u := by
       rw [← mul_inv_rev, hjj]
       exact inv_eq_of_mul_eq_one_right tw.invK.sq
@@ -963,7 +932,7 @@ theorem dewDelta_act_of_commute {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J
     · have hv1 : v ≠ 1 := hMv.ne_one
       have hvz : v ∉ Subgroup.zpowers u := by
         intro hz
-        rcases det_tw_eq_one_or_of_mem_zpowers tw.invK.sq tw.invK.ne_one hz with h1 | h1
+        rcases stepA_mem_zpowers_cases tw.invK.sq tw.invK.ne_one hz with h1 | h1
         · exact hv1 h1
         · exact hvu h1
       have hkN : k ∈ Subgroup.normalizer (M : Set G) :=
@@ -1014,7 +983,7 @@ theorem dewDelta_act_of_not_commute {K J : Subgroup G} {u : G} (tw : DewTwins Ω
   obtain ⟨hNΩ, hNu⟩ := h.dewStar_mem_dew1V sp1
   have hv1 : v ≠ 1 := hMv.ne_one
   have sp2 : DewPair Ω J (dewStar K M) u (u * v) :=
-    ⟨tw.memJ, hNΩ, tw.invJ, hNu, dewb2_ne_mul hv1⟩
+    ⟨tw.memJ, hNΩ, tw.invJ, hNu, dewh2_mul_ne hv1⟩
   have hjv : j⁻¹ * (u * v) ≠ u * v * j⁻¹ := by
     intro heq
     have hw : u * v ∈ zGroup Ω := (zGroup Ω).mul_mem huD hv
@@ -1050,7 +1019,7 @@ theorem dewTau_mem {K J : Subgroup G} {u v : G} (hK : K ∈ dew1V Ω u) (hJ : J 
   have sp1 : DewPair Ω K M u v := ⟨hKΩ, hMΩ, hKu, hMv, fun h' => hvu h'.symm⟩
   obtain ⟨hNΩ, hNu⟩ := h.dewStar_mem_dew1V sp1
   have sp2 : DewPair Ω J (dewStar K M) u (u * v) :=
-    ⟨hJΩ, hNΩ, hJu, hNu, dewb2_ne_mul hv1⟩
+    ⟨hJΩ, hNΩ, hJu, hNu, dewh2_mul_ne hv1⟩
   have hR : dewStar J (dewStar K M) ∈ dew1V Ω (u * (u * v)) := h.dewStar_mem_dew1V sp2
   rw [← mul_assoc, hKu.sq, one_mul] at hR
   exact hR
@@ -1091,7 +1060,7 @@ theorem dewTau_comp {K₁ K₂ K₃ : Subgroup G} {u v : G} (h₁ : K₁ ∈ dew
   have sp1 : DewPair Ω K₁ M u v := ⟨h₁Ω, hMΩ, h₁u, hMv, fun h' => hvu h'.symm⟩
   obtain ⟨hNΩ, hNu⟩ := h.dewStar_mem_dew1V sp1
   have sp2 : DewPair Ω K₂ (dewStar K₁ M) u (u * v) :=
-    ⟨h₂Ω, hNΩ, h₂u, hNu, dewb2_ne_mul hv1⟩
+    ⟨h₂Ω, hNΩ, h₂u, hNu, dewh2_mul_ne hv1⟩
   show dewStar K₃ (dewStar K₂ (dewStar K₂ (dewStar K₁ M))) = dewStar K₃ (dewStar K₁ M)
   rw [h.dewStar_dewStar sp2]
 
@@ -1155,7 +1124,7 @@ theorem dewb3_exists_tau {u : G} (hu : u ∈ zGroup Ω) (hu1 : u ≠ 1)
     · exact h1
   have huc : u ∉ Subgroup.zpowers (TL4.e8Coord e v) := by
     intro hmem
-    rcases det_tw_eq_one_or_of_mem_zpowers hMc.sq hMc.ne_one hmem with h1 | h1
+    rcases stepA_mem_zpowers_cases hMc.sq hMc.ne_one hmem with h1 | h1
     · exact hu1 h1
     · exact hcu h1.symm
   obtain ⟨hU4, -, -⟩ := h.det_tw_core hM hMc hu huc
@@ -1234,9 +1203,6 @@ theorem centralizer_eq_dewKer_sup {u : G} (hu : u ∈ zGroup Ω) (hu1 : u ≠ 1)
         ((Subgroup.mem_centralizer_iff.mp hg) u hu).symm
 
 omit h in
-theorem dewb3_zmod_two_det : ∀ d : ZMod 2, d ≠ 0 → d = 1 := by decide
-
-omit h in
 theorem dewb3_fin_two_fixed : ∀ a b : Fin 3 → ZMod 2, a ≠ 0 → b ≠ 0 → a ≠ b →
     ∃ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.det ≠ 0 ∧ A.mulVec a = ![1, 0, 0] ∧
       A.mulVec b = ![0, 1, 0] := by
@@ -1275,7 +1241,7 @@ theorem dewb3_exists_conjMat {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e)
     intro B
     rw [h.rhoD_range he]
     exact Subgroup.mem_top _
-  obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp (hmem' ⟨A, dewb3_zmod_two_det _ hA⟩)
+  obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp (hmem' ⟨A, zmod2_eq_one _ hA⟩)
   exact ⟨g, congrArg Subtype.val hg⟩
 
 theorem dewb3_conjMat_pow {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e) (g : G) (i : ℕ) :

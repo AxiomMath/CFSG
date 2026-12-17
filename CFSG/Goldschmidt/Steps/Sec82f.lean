@@ -102,10 +102,10 @@ theorem exists_mul_eq_of_mem_centralizer (h31 : S_G31) (h35 : S_G35) (c : Ctx S 
   set Y' := (Subgroup.centralizer (A : Set G)).subgroupOf M with hY'
   have hLn : L'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer c.hLM).mpr c.hML
   let e : L ≃* L' := (Subgroup.subgroupOfEquivOfLe c.hLM).symm
-  have hLq : CFSG.Open.IsQuasisimple L' := isQuasisimple_of_mulEquiv e ⟨c.hL.2.2.2.1, c.hL.2.2.2.2⟩
+  have hLq : CFSG.Open.IsQuasisimple L' := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e ⟨c.hL.2.2.2.1, c.hL.2.2.2.2⟩
   have hII' : IsGoldTypeII L' := SStarTransport.isGoldTypeII_of_mulEquiv e hII
   have hS' : IsSStarIn L' A' :=
-    SStarTransport.isSStarIn_subgroupOf (Sec8.sstar_of_le c.hset c.hLtop c.hAL) c.hLM
+    SStarTransport.isSStarIn_subgroupOf (G73.isSStarIn c.hset c.hLtop c.hAL) c.hLM
   have hA1 : A' ≠ ⊥ := by
     obtain ⟨b, hb, hb1⟩ := Sec8.exists_mem_ne_one c.hset
     intro h

@@ -131,10 +131,10 @@ theorem seventeen_eighteenAS (D : Data G) (V₀ V : Subgroup G)
     have hN : D.M ≤ normalizer (L : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).1 hnorm
     have hcl : UC22.conjClosure D.M L = L := by
-      refine le_antisymm ?_ (TwelveTwentyThree.le_conjClosure D.M L)
+      refine le_antisymm ?_ (InS3.Campbell340.le_conjClosure_self D.M L)
       refine iSup₂_le ?_
       rintro K ⟨g, hg, rfl⟩
-      rw [UC6S846.mem_normalizer_iff_map_conj.mp (hN hg)]
+      rw [sz32b_mem_normalizer_iff_map.mp (hN hg)]
     have hm3L : 2 < CFSG.Open.pRank 3 L := by rwa [hcl] at h3
     have hnt : ¬ F08.Thin8 L := by
       intro ht

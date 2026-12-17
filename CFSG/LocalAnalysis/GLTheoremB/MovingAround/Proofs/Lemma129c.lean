@@ -21,7 +21,7 @@ theorem lemma129_printed_of_inputs (h121 : Prop121_corStatement) (h128 : Lemma12
   have hp := prime_of h
   have hFel : IsElemAbelian p F := (A_el h).mono hs.F_le_A
   rcases apply_input1916Main h1916 h hs.hK hs.hr (isElemAbelian_autBar hs.hFK hFel)
-      (by rw [card_autBar p hs.hFK hs.hFc, card_eq_pow_pRank hp hFel]) with
+      (by rw [card_autBar p hs.hFK hs.hFc, Claims1116.card_eq_pow_pRank' hp hFel]) with
     hbal | halt | hspor | hlie
   · exact absurd hbal hs.hbal
   · obtain ⟨D'⟩ := Lemma129d.exists_altData h hs halt

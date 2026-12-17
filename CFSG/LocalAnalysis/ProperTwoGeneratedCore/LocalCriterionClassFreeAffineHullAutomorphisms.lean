@@ -51,3 +51,33 @@ theorem automorphism_subgroup_isSolvable
   rwa [outerAutomorphismMap_ker] at ha'
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHull
+
+end
+
+namespace CFSG
+
+public theorem isCoatom_of_map_equiv' {X Y : Type} [Group X] [Group Y] (ψ : X ≃* Y)
+    {H : Subgroup X} (h : IsCoatom (H.map ψ.toMonoidHom)) : IsCoatom H := by
+  refine ⟨?_, fun K hK => ?_⟩
+  · intro htop
+    apply h.1
+    rw [htop, Subgroup.map_top_of_surjective _ ψ.surjective]
+  · have hψ : Function.Injective ψ.toMonoidHom := ψ.injective
+    have hlt : H.map ψ.toMonoidHom < K.map ψ.toMonoidHom := by
+      refine lt_of_le_of_ne (Subgroup.map_mono hK.le) ?_
+      intro heq
+      exact hK.ne (Subgroup.map_injective hψ heq)
+    have htop := h.2 _ hlt
+    apply Subgroup.map_injective hψ
+    rw [htop, Subgroup.map_top_of_surjective _ ψ.surjective]
+
+end CFSG
+
+namespace CFSG
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
+
+omit [Finite G] in
+public theorem sh_derived_le : ⁅K, K⁆ ≤ K := Subgroup.commutator_le.2 fun _g₁ h₁ _g₂ h₂ =>
+  mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
+
+end CFSG

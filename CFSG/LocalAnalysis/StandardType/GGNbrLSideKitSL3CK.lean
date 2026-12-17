@@ -11,52 +11,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification
 open scoped commutatorElement
 
-private theorem lsck_mem_center_of_commutator_mem_center {G : Type*} [Group G]
-    (hG : commutator G = ⊤) {g : G} (hc : ∀ x : G, ⁅g, x⁆ ∈ Subgroup.center G) :
-    g ∈ Subgroup.center G := by
-  have hmul : ∀ x y : G, ⁅g, x * y⁆ = ⁅g, x⁆ * ⁅g, y⁆ := by
-    intro x y
-    have hxc : x * ⁅g, y⁆ = ⁅g, y⁆ * x := Subgroup.mem_center_iff.mp (hc y) x
-    have hcx : ⁅g, y⁆ * x⁻¹ = x⁻¹ * ⁅g, y⁆ := by
-      calc ⁅g, y⁆ * x⁻¹ = x⁻¹ * (x * ⁅g, y⁆) * x⁻¹ := by group
-        _ = x⁻¹ * (⁅g, y⁆ * x) * x⁻¹ := by rw [hxc]
-        _ = x⁻¹ * ⁅g, y⁆ := by group
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    calc g * (x * y) * g⁻¹ * (x * y)⁻¹
-        = g * x * (g⁻¹ * (g * y * g⁻¹ * y⁻¹)) * x⁻¹ := by group
-      _ = g * x * g⁻¹ * (⁅g, y⁆ * x⁻¹) := by rw [commutatorElement_def]; group
-      _ = g * x * g⁻¹ * (x⁻¹ * ⁅g, y⁆) := by rw [hcx]
-      _ = g * x * g⁻¹ * x⁻¹ * (g * y * g⁻¹ * y⁻¹) := by rw [commutatorElement_def]; group
-  have hinv : ∀ u : G, ⁅g, u⁻¹⁆ * ⁅g, u⁆ = 1 := by
-    intro u
-    have h := hmul u⁻¹ u
-    rw [inv_mul_cancel, commutatorElement_one_right] at h
-    exact h.symm
-  have hpow : ∀ x : G, ⁅g, x⁆ = 1 := by
-    intro x
-    have hx : x ∈ commutator G := by rw [hG]; exact Subgroup.mem_top x
-    change x ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ at hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, -, b, -, rfl⟩ := hw
-      have hp : ⁅g, a⁆ * ⁅g, b⁆ = ⁅g, b⁆ * ⁅g, a⁆ :=
-        Subgroup.mem_center_iff.mp (hc b) _
-      have hpi : ⁅g, a⁻¹⁆ = ⁅g, a⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv a)
-      have hqi : ⁅g, b⁻¹⁆ = ⁅g, b⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv b)
-      rw [commutatorElement_def a b, hmul, hmul, hmul, hpi, hqi]
-      calc ⁅g, a⁆ * ⁅g, b⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹
-          = ⁅g, b⁆ * ⁅g, a⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ := by rw [hp]
-        _ = 1 := by group
-    | one => simp
-    | mul x y _ _ hx hy => rw [hmul, hx, hy, one_mul]
-    | inv x _ hx =>
-      have := hinv x
-      rw [hx, mul_one] at this
-      exact this
-  refine Subgroup.mem_center_iff.mpr fun x => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hpow x)).symm
-
 private def lsck_centralQuotientMap {K X : Type*} [Group K] [Group X] (ψ : K →* X)
     (hψ : Function.Surjective ψ) : K ⧸ Subgroup.center K →* X ⧸ Subgroup.center X :=
   QuotientGroup.map (Subgroup.center K) (Subgroup.center X) ψ
@@ -76,7 +30,7 @@ private theorem lsck_centralQuotientMap_bijective {K X : Type*} [Group K] [Group
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective a
     rw [lsck_centralQuotientMap_mk, QuotientGroup.eq_one_iff] at ha
     rw [QuotientGroup.eq_one_iff]
-    refine lsck_mem_center_of_commutator_mem_center hK fun x => hker ?_
+    refine ggrk_mem_center_of_commutator_mem_center hK fun x => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp ha (ψ x)).symm
   · intro y

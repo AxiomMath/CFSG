@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUStatement
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,7 +21,7 @@ variable {Y : Type*} [Group Y]
 
 theorem fusionOddCore_map_mulEquiv (σ : MulAut Y) :
     (Open.fusionOddCore Y).map σ.toMonoidHom = Open.fusionOddCore Y := by
-  rw [UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
   exact pPrimeCore_map_iso 2 σ
 
 @[expose] noncomputable def zStarAut (Y : Type*) [Group Y] :
@@ -199,7 +204,7 @@ theorem exists_fixed_lift [Finite Y] {α : MulAut Y} (hα : ∀ y, α (α y) = y
   have hcard : ¬ 2 ∣ Fintype.card O := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hc := pPrimeCore_coprime_card (p := 2) (G := Y)
-    rw [← UnbalancingLocal.fusionOddCore_eq_pPrimeCore, Nat.card_eq_fintype_card] at hc
+    rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore, Nat.card_eq_fintype_card] at hc
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 hc
   obtain ⟨o₀, ho₀⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2) hcard hσ
   have ho₀' : d * α o₀ = o₀ := congrArg Subtype.val ho₀
@@ -210,22 +215,6 @@ theorem exists_fixed_lift [Finite Y] {α : MulAut Y} (hα : ∀ y, α (α y) = y
   · rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff (o₀ : Y)).mpr
       (fusionOddCore_le_fusionZStar o₀.2), mul_one, hv, QuotientGroup.mk_mul,
       (QuotientGroup.eq_one_iff t).mpr htZ, mul_one]
-
-theorem mulAut_conj_map {S : Type*} [Group S] (σ : MulAut S) (s : S) :
-    MulAut.conj (σ s) = σ * MulAut.conj s * σ⁻¹ := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem mulAut_conj_injective {S : Type*} [Group S] (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro s hs
-  rw [← hZ]
-  refine mem_center_iff.mpr fun x => ?_
-  have h := congrArg (fun τ : MulAut S => τ x) (MonoidHom.mem_ker.mp hs)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc x * s = s * x * s⁻¹ * s := by rw [h]
-    _ = s * x := by group
 
 theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZStar Y)]
     (hna : ∃ a b : Y ⧸ Open.fusionZStar Y, a * b ≠ b * a) {α : MulAut Y}
@@ -242,8 +231,8 @@ theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZ
   set ᾱ := zStarAut Y α with hᾱ
   set B := A.map (zStarAut Y) with hB
   set Q := centralizer ({ᾱ} : Set (MulAut S)) with hQ
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set gens : Set S := {s | ᾱ s = s ∧ Odd (orderOf s)} with hgens
   set T : Subgroup S := closure gens with hT
   set X : Subgroup (MulAut S) := T.map MulAut.conj with hX
@@ -254,7 +243,7 @@ theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZ
     · apply hκ
       have hc : zStarAut Y (β * α) = zStarAut Y (α * β) := congrArg _ (h1 β hβ)
       rw [map_mul, map_mul, hs] at hc
-      rw [mulAut_conj_map, ← hc, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← hc, mul_inv_cancel_right]
     · have hodd : Odd (orderOf β) := by
         have h := orderOf_dvd_natCard (⟨β, hβ⟩ : A)
         rw [Subgroup.orderOf_mk] at h
@@ -270,7 +259,7 @@ theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZ
     rw [hX, hT, MonoidHom.map_closure, closure_le]
     rintro _ ⟨s, hs, rfl⟩
     rw [SetLike.mem_coe, hQ, mem_centralizer_singleton_iff]
-    have h := mulAut_conj_map ᾱ s
+    have h := conj_apply_eq ᾱ s
     rw [hs.1] at h
     calc MulAut.conj s * ᾱ = ᾱ * MulAut.conj s * ᾱ⁻¹ * ᾱ := by rw [← h]
       _ = ᾱ * MulAut.conj s := by group
@@ -291,7 +280,7 @@ theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZ
   have hQN : Q ≤ normalizer (X : Set (MulAut S)) := by
     have key : ∀ γ ∈ Q, ∀ x ∈ X, γ * x * γ⁻¹ ∈ X := by
       rintro γ hγ _ ⟨t, ht, rfl⟩
-      exact ⟨γ t, hTinv γ hγ t ht, mulAut_conj_map γ t⟩
+      exact ⟨γ t, hTinv γ hγ t ht, conj_apply_eq γ t⟩
     intro γ hγ
     refine mem_normalizer_iff.mpr fun x => ⟨key γ hγ x, fun hx => ?_⟩
     have := key γ⁻¹ (inv_mem hγ) _ hx
@@ -326,7 +315,7 @@ theorem map_le_oddCore_centralizer [Finite Y] [IsSimpleGroup (Y ⧸ Open.fusionZ
   have hPO : P.subgroupOf Q ≤ pPrimeCore 2 ↥Q := by
     apply le_sSup
     refine ⟨(normal_subgroupOf_iff hPQ).mpr fun x γ hx hγ => ?_, ?_⟩
-    · exact Walter.conj_mem_map_of_characteristic (hQN hγ) hx
+    · exact conj_mem_map_of_characteristic' (hQN hγ) hx
     · rw [Nat.card_congr (subgroupOfEquivOfLe hPQ).toEquiv, hP,
         card_map_of_injective (subtype_injective _)]
       exact pPrimeCore_coprime_card
@@ -351,7 +340,7 @@ theorem zStarQuotient_simple {K : Type*} [Group K] [Finite K] {Y : Subgroup K}
   have hq := CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 Y hY
   set O := Open.fusionOddCore ↥Y
   have hq₁ : IsQuasisimple (↥Y ⧸ O) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (UnbalancingLocal.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
+    (QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
   have hmap : (Open.fusionZStar ↥Y).map (QuotientGroup.mk' O) = center (↥Y ⧸ O) :=
     map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O) _
   let e : (↥Y ⧸ O) ⧸ center (↥Y ⧸ O) ≃* ↥Y ⧸ Open.fusionZStar ↥Y :=
@@ -367,22 +356,16 @@ section Main
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem normalizerMonoidHom_of_mem {Y : Subgroup K} {c : K} (hc : c ∈ Y) :
-    Y.normalizerMonoidHom ⟨c, le_normalizer hc⟩ = MulAut.conj ⟨c, hc⟩ := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem commutator_mem_oddCore_of_zStarAut_eq_one {Y : Subgroup K} (hY : IsPComponent 2 Y)
     {g : K} (hg : g ∈ normalizer (Y : Set K)) (h1 : zStarAut Y (Y.normalizerMonoidHom ⟨g, hg⟩) = 1)
     {y : K} (hy : y ∈ Y) : ⁅g, y⁆ ∈ (pPrimeCore 2 Y).map Y.subtype := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsPerfect Y := CatalogueBHeldSmallCore.pComponent_perfect 2 Y hY
   have hm := mem_oddCore_of_zStarAut_eq_one h1 ⟨y, hy⟩
-  rw [UnbalancingLocal.fusionOddCore_eq_pPrimeCore] at hm
+  rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore] at hm
   have hm' : y⁻¹ * (g * y * g⁻¹) ∈ (pPrimeCore 2 Y).map Y.subtype :=
     ⟨_, hm, by simp⟩
-  have hconj := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+  have hconj := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
     (le_normalizer hy) hm'
   rw [show y * (y⁻¹ * (g * y * g⁻¹)) * y⁻¹ = ⁅g, y⁆ by rw [commutatorElement_def]; group]
     at hconj
@@ -446,30 +429,6 @@ theorem zStarAut_mem_oddCore_centralizer {Y : Subgroup K} (hY : IsPComponent 2 Y
   exact map_le_oddCore_centralizer hna hα A hAodd h1 h2 h3
     ⟨ψ ⟨w, hWN hw⟩, ⟨⟨w, hWN hw⟩, mem_subgroupOf.mpr hw, rfl⟩, rfl⟩
 
-omit [Finite K] in
-theorem mem_normalizer_of_conjugate_eq {Y : Subgroup K} {g : K} (h : conjugate Y g = Y) :
-    g ∈ normalizer (Y : Set K) := by
-  have hmem : ∀ x, x ∈ conjugate Y g ↔ g * x * g⁻¹ ∈ Y := fun x => by
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      show g * ((MulAut.conj g⁻¹) y) * g⁻¹ ∈ Y
-      rw [MulAut.conj_apply, show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-      exact hy
-    · intro hx
-      refine ⟨g * x * g⁻¹, hx, ?_⟩
-      show (MulAut.conj g⁻¹) (g * x * g⁻¹) = x
-      rw [MulAut.conj_apply]
-      group
-  exact mem_normalizer_iff.mpr fun x =>
-    ⟨fun hx => (hmem x).mp (h.symm ▸ hx), fun hx => h ▸ (hmem x).mpr hx⟩
-
-omit [Finite K] in
-theorem commutator_self_le (W : Subgroup K) : ⁅W, W⁆ ≤ W := by
-  rw [commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
 theorem footeCore_of_abelianCore_of_oddOuterInner (hLB : FooteLBalanceInput)
     (hAC : FooteAbelianCoreAxiom) (hK : SectionRank.IsKGroupCat K) {a : K} (ha : orderOf a = 2)
     {Y : Subgroup K} (hY : IsPComponent 2 Y) (hout : OddOuterInner (Y ⧸ Open.fusionZStar Y)) :
@@ -487,10 +446,10 @@ theorem footeCore_of_abelianCore_of_oddOuterInner (hLB : FooteLBalanceInput)
   have hOK := Walter.map_pPrimeCore_le_of_isSubnormal hsub
   obtain ⟨hWN, hcent⟩ := hLB K a ha Y hY
   set W := oddCoreOfCentralizer a
-  have hWW := commutator_self_le W
+  have hWW := sd_commutator_self_le W
   by_cases hswap : conjugate Y a ≠ Y
   · exact ((commutator_mono hWW le_rfl).trans (hcent (Or.inl hswap))).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set ψ := Y.normalizerMonoidHom
   set ᾱ := zStarAut Y (ψ ⟨a, haN⟩) with hᾱ
   have ha2 : a * a = 1 := by rw [← sq, ← ha]; exact pow_orderOf_eq_one a
@@ -499,7 +458,7 @@ theorem footeCore_of_abelianCore_of_oddOuterInner (hLB : FooteLBalanceInput)
   ·
     refine ((commutator_mono hWW le_rfl).trans (hcent (Or.inr fun x hx => ?_))).trans hOK
     have hc := commutator_mem_oddCore_of_zStarAut_eq_one hY haN hα1 hx
-    have hc' := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+    have hc' := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
       (le_normalizer (inv_mem hx)) hc
     rw [show x⁻¹ * ⁅a, x⁆ * x⁻¹⁻¹ = x⁻¹ * a⁻¹ * x * a by
       rw [commutatorElement_def, hainv]; group] at hc'
@@ -542,13 +501,13 @@ theorem footeCore_of_abelianCore_of_oddOuterInner (hLB : FooteLBalanceInput)
 theorem generalizedFitting_mulAut_eq_range {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) :
     GeneralizedFitting.subgroup (MulAut S) = (MulAut.conj : S →* MulAut S).range := by
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
   let e : S ≃* Inn := MonoidHom.ofInjective hκ
   have : Inn.Normal := ⟨fun n hn g => by
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, mulAut_conj_map g s⟩⟩
+    exact ⟨g s, conj_apply_eq g s⟩⟩
   have : IsSimpleGroup Inn := e.symm.isSimpleGroup
   have hnc : ∃ x y : Inn, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hna
@@ -560,7 +519,7 @@ theorem generalizedFitting_mulAut_eq_range {S : Type} [Group S] [Finite S] [IsSi
     ext s
     have h := mem_centralizer_iff.mp hσ (MulAut.conj s) ⟨s, rfl⟩
     have h' : MulAut.conj (σ s) = MulAut.conj s := by
-      rw [mulAut_conj_map, ← h, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
     exact hκ h'
   rw [← generalizedFitting_eq_componentClassification]
   exact Semidihedral.CoreFreeDihedral.generalizedFitting_eq_of_normal_simple_centralizer_eq_bot
@@ -571,8 +530,8 @@ theorem oddCore_centralizer_mulAut_eq_bot (hU : CatalogueU.CatalogAlmostSimpleUn
     (hcat : Blueprint.Catalog S) (hbal : UBalanced S) {i : MulAut S} (hi : orderOf i = 2) :
     pPrimeCore 2 ↥(centralizer ({i} : Set (MulAut S))) = ⊥ := by
   by_contra hne
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
   let e : S ≃* Inn := MonoidHom.ofInjective hκ
   have hF := generalizedFitting_mulAut_eq_range hna
@@ -589,7 +548,7 @@ theorem oddCore_centralizer_mulAut_eq_bot (hU : CatalogueU.CatalogAlmostSimpleUn
     exact SectionRank.catalog_of_mulEquiv e.symm hcat
   have hz : ∃ z : MulAut S, orderOf z = 2 ∧
       CFSG.oddCore (centralizer ({z} : Set (MulAut S))) ≠ ⊥ :=
-    ⟨i, hi, by rwa [oddCore_eq_pPrimeCore_two]⟩
+    ⟨i, hi, by rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two]⟩
   have hout := hU (MulAut S) hs hnc hc hz
   unfold OutcomeLocal.UOutcome at hout
   rw [hF] at hout
@@ -597,7 +556,7 @@ theorem oddCore_centralizer_mulAut_eq_bot (hU : CatalogueU.CatalogAlmostSimpleUn
   rcases hout with h | ⟨n, hn, h7, ⟨e'⟩, -⟩ | ⟨h | ⟨⟨e'⟩⟩, -⟩
   · exact Or.inl ((ClassicalInvolution.oddLieType_congr e).2 h)
   · exact Or.inr (Or.inl ⟨n, hn, h7, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)))
+  · exact Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e.symm h)))
   · exact Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))
 
 theorem core_commutator_le_of_balanced_of_oddOuterInner (hLB : FooteLBalanceInput)
@@ -614,7 +573,7 @@ theorem core_commutator_le_of_balanced_of_oddOuterInner (hLB : FooteLBalanceInpu
   set W := oddCoreOfCentralizer a
   by_cases hswap : conjugate Y a ≠ Y
   · exact (hcent (Or.inl hswap)).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set ψ := Y.normalizerMonoidHom
   set ᾱ := zStarAut Y (ψ ⟨a, haN⟩) with hᾱ
   have ha2 : a * a = 1 := by rw [← sq, ← ha]; exact pow_orderOf_eq_one a
@@ -622,7 +581,7 @@ theorem core_commutator_le_of_balanced_of_oddOuterInner (hLB : FooteLBalanceInpu
   by_cases hα1 : ᾱ = 1
   · refine (hcent (Or.inr fun x hx => ?_)).trans hOK
     have hc := commutator_mem_oddCore_of_zStarAut_eq_one hY haN hα1 hx
-    have hc' := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+    have hc' := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
       (le_normalizer (inv_mem hx)) hc
     rw [show x⁻¹ * ⁅a, x⁆ * x⁻¹⁻¹ = x⁻¹ * a⁻¹ * x * a by
       rw [commutatorElement_def, hainv]; group] at hc'
@@ -646,3 +605,19 @@ theorem core_commutator_le_of_balanced_of_oddOuterInner (hLB : FooteLBalanceInpu
 end Main
 
 end CFSG.ComponentClassification.FooteLit
+
+end
+
+namespace CFSG.ComponentClassification.Foote5
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FooteLit
+open scoped commutatorElement
+
+public theorem oddAut_conj {Y : Type*} [Group Y] (c : Y) :
+    oddAut Y (MulAut.conj c) = MulAut.conj (QuotientGroup.mk c) := by
+  ext s
+  induction s using QuotientGroup.induction_on
+  simp [MulAut.conj_apply]
+
+end CFSG.ComponentClassification.Foote5

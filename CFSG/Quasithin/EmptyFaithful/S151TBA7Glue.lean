@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151TBBridge
 public import CFSG.Quasithin.EmptyFaithful.S151TBA7Comb
 public import CFSG.Quasithin.EmptyFaithful.S151TBA7Aut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -13,24 +14,14 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem mem_autOn_iff {X V : Subgroup G} {φ : MulAut ↥V} :
-    φ ∈ autOn X V ↔
-      ∃ n : ↥(Subgroup.normalizer (V : Set G)), (n : G) ∈ X ∧ conjAct V n = φ := by
-  unfold autOn
-  rw [Subgroup.mem_map]
-  simp only [Subgroup.mem_subgroupOf]
-
 theorem conjAct_mem_autOn {X V : Subgroup G} (n : ↥(Subgroup.normalizer (V : Set G)))
     (hn : (n : G) ∈ X) : conjAct V n ∈ autOn X V :=
-  mem_autOn_iff.2 ⟨n, hn, rfl⟩
-
-theorem autOn_mono {X Y V : Subgroup G} (h : X ≤ Y) : autOn X V ≤ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
+  Vol2.Ch10.SecA.mem_autOn_iff'.2 ⟨n, hn, rfl⟩
 
 theorem conjAct_commute_iff (V : Subgroup G) (n m : ↥(Subgroup.normalizer (V : Set G))) :
     conjAct V n * conjAct V m = conjAct V m * conjAct V n ↔
       (n : G) * (m : G) * (n : G)⁻¹ * (m : G)⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  have h := conjAct_eq_one_iff V (n * m * n⁻¹ * m⁻¹)
+  have h := H13.U3.GC137.conjAct_eq_one_iff_gc V (n * m * n⁻¹ * m⁻¹)
   have h1 : conjAct V (n * m * n⁻¹ * m⁻¹) = ⁅conjAct V n, conjAct V m⁆ := by
     simp [commutatorElement_def]
   rw [h1, commutatorElement_eq_one_iff_mul_comm] at h
@@ -38,9 +29,9 @@ theorem conjAct_commute_iff (V : Subgroup G) (n m : ↥(Subgroup.normalizer (V :
 
 theorem conj_mem_autOn {X R V : Subgroup G} (hXR : X ≤ Subgroup.normalizer (R : Set G))
     {x a : MulAut ↥V} (hx : x ∈ autOn X V) (ha : a ∈ autOn R V) : x * a * x⁻¹ ∈ autOn R V := by
-  obtain ⟨g₁, hg₁, rfl⟩ := mem_autOn_iff.1 hx
-  obtain ⟨g₂, hg₂, rfl⟩ := mem_autOn_iff.1 ha
-  refine mem_autOn_iff.2 ⟨g₁ * g₂ * g₁⁻¹, ?_, by simp [map_mul, map_inv]⟩
+  obtain ⟨g₁, hg₁, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.1 hx
+  obtain ⟨g₂, hg₂, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.1 ha
+  refine Vol2.Ch10.SecA.mem_autOn_iff'.2 ⟨g₁ * g₂ * g₁⁻¹, ?_, by simp [map_mul, map_inv]⟩
   show (g₁ : G) * g₂ * (g₁ : G)⁻¹ ∈ R
   exact (Subgroup.mem_normalizer_iff.mp (hXR hg₁) g₂).mp hg₂
 
@@ -55,18 +46,6 @@ theorem mem_pCoreOf_of_centralizer
   have h := mk_mem_center_of_centralizer hC (x := ⟨x, hxK⟩) hxV
   rw [hcen, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h
   exact ⟨⟨x, hxK⟩, h, rfl⟩
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff_of_ker_eq {Q : Type*} [Group Q] {α : ↥K →* Q}
-    (hk : α.ker = CFSG.pCore 2 ↥K) {x : G} (hx : x ∈ K) :
-    x ∈ pCoreOf 2 K ↔ α ⟨x, hx⟩ = 1 := by
-  rw [← MonoidHom.mem_ker, hk]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [this] at hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
 
 theorem mul_inv_comm_iff {H : Type*} [Group H] (a τ : H) :
     a * (τ * a⁻¹ * τ⁻¹) = 1 ↔ a * τ = τ * a := by
@@ -160,12 +139,12 @@ theorem weight_two_of_case_b {K R V M : Subgroup G}
     · intro hx
       exact conjAct_mem_autOn _ ⟨hx, x.2⟩
     · intro hx
-      obtain ⟨n, hn, hnx⟩ := mem_autOn_iff.1 hx
+      obtain ⟨n, hn, hnx⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.1 hx
       have hn' : (n : G) ∈ M ⊓ K := hn
       have h1' : conjAct V (n⁻¹ * ⟨(x : G), hKV x.2⟩) = 1 := by
         rw [map_mul, map_inv, hnx]
         simp
-      have h2 := (conjAct_eq_one_iff V _).1 h1'
+      have h2 := (H13.U3.GC137.conjAct_eq_one_iff_gc V _).1 h1'
       have h3 : (n : G)⁻¹ * (x : G) ∈ pCoreOf 2 K :=
         mem_pCoreOf_of_centralizer hC hcen (K.mul_mem (K.inv_mem hn'.2) x.2) (by simpa using h2)
       have h4 : (n : G)⁻¹ * (x : G) ∈ M := hO2M h3
@@ -191,11 +170,6 @@ theorem weight_two_of_case_b {K R V M : Subgroup G}
   rw [hM, hMt, hcommute]
   exact (permWeight_pairVec_iff _ _ _ hij).symm
 
-theorem dihedral_four_central_unique :
-    ∀ w : DihedralGroup 4, (∀ g : DihedralGroup 4, g * w = w * g) → w ≠ 1 →
-      w = DihedralGroup.r 2 := by
-  decide
-
 omit [Finite G] in
 theorem false_of_case_iii {K R V M : Subgroup G} (hMR : M ≤ Subgroup.normalizer (R : Set G))
     (hD : Nonempty (↥(autOn R V) ≃* DihedralGroup 4))
@@ -204,7 +178,7 @@ theorem false_of_case_iii {K R V M : Subgroup G} (hMR : M ≤ Subgroup.normalize
     (hMap : ((autOn (M ⊓ K) V).subgroupOf (autOn (K ⊔ R) V)).map e.toMonoidHom =
       MulAction.stabilizer (Equiv.Perm (Fin 7)) P ⊓ alternatingGroup (Fin 7)) : False := by
   obtain ⟨ψ⟩ := hD
-  have hRA : autOn R V ≤ autOn (K ⊔ R) V := autOn_mono le_sup_right
+  have hRA : autOn R V ≤ autOn (K ⊔ R) V := SBc17.autOn_mono_left le_sup_right
   set z₁ : ↥(autOn R V) := ψ.symm (DihedralGroup.r 2) with hz₁
   have hψz₁ : ψ z₁ = DihedralGroup.r 2 := ψ.apply_symm_apply _
   have hz₁c : ∀ a : ↥(autOn R V), a * z₁ = z₁ * a := by
@@ -291,44 +265,6 @@ theorem false_of_case_iii {K R V M : Subgroup G} (hMR : M ≤ Subgroup.normalize
   rw [← map_mul, ← map_mul]
   exact congrArg e (Subtype.ext hμz)
 
-theorem stabilizes_conj {σ : Equiv.Perm (Fin 7)} (π : Equiv.Perm (Fin 7))
-    {P : Finset (Finset (Fin 7))} (h : StabilizesPartition σ P) :
-    StabilizesPartition (π * σ * π⁻¹) (P.image (Finset.image π)) := by
-  unfold StabilizesPartition at h ⊢
-  rw [Finset.image_image]
-  have hcomp : (Finset.image (π * σ * π⁻¹)) ∘ (Finset.image π) =
-      (Finset.image π) ∘ (Finset.image σ) := by
-    funext B
-    simp only [Function.comp_apply, Finset.image_image]
-    congr 1
-    funext b
-    simp
-  rw [hcomp, ← Finset.image_image, h]
-
-theorem isPartitionOfType_image {n : ℕ} {P : Finset (Finset (Fin n))} {sizes : Multiset ℕ}
-    (hP : IsPartitionOfType P sizes) (π : Equiv.Perm (Fin n)) :
-    IsPartitionOfType (P.image (Finset.image π)) sizes := by
-  obtain ⟨hne, hdisj, hcov, hcard⟩ := hP
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro B hB
-    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
-    exact (hne B₀ hB₀).image π
-  · intro B hB B' hB' hne'
-    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
-    obtain ⟨B₀', hB₀', rfl⟩ := Finset.mem_image.mp hB'
-    have hne₀ : B₀ ≠ B₀' := fun h => hne' (by rw [h])
-    exact (Finset.disjoint_image π.injective).mpr (hdisj B₀ hB₀ B₀' hB₀' hne₀)
-  · have : (P.image (Finset.image π)).biUnion id = Finset.image π (P.biUnion id) := by
-      rw [Finset.image_biUnion, Finset.biUnion_image]
-      rfl
-    rw [this, hcov]
-    exact Finset.image_univ_of_surjective π.surjective
-  · have hinj : Function.Injective (Finset.image π) := Finset.image_injective π.injective
-    rw [Finset.image_val_of_injOn hinj.injOn, Multiset.map_map, ← hcard]
-    apply Multiset.map_congr rfl
-    intro B _
-    exact Finset.card_image_of_injective _ π.injective
-
 theorem exists_majority (w : Fin 7 → ZMod 2) :
     ∃ X : Finset (Fin 7), 4 ≤ X.card ∧ ((∀ i ∈ X, w i = 1) ∨ (∀ i ∈ X, w i = 0)) := by
   by_cases h : 4 ≤ (Finset.univ.filter fun i => w i = 1).card
@@ -409,7 +345,7 @@ theorem false_of_case_iv {K R V M : Subgroup G}
     have hx1 : φ x = 1 ↔ (x : G) ∈ Subgroup.centralizer (V : Set G) := by
       show e (φ1 x) = 1 ↔ _
       rw [MulEquiv.map_eq_one_iff]
-      have h := conjAct_eq_one_iff V (Subgroup.inclusion hKV x)
+      have h := H13.U3.GC137.conjAct_eq_one_iff_gc V (Subgroup.inclusion hKV x)
       exact ⟨fun h' => h.1 (congrArg Subtype.val h'), fun h' => Subtype.ext (h.2 h')⟩
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, hx1]
     have hc : (x : G) ∈ Subgroup.centralizer (V : Set G) ↔ (x : G) ∈ pCoreOf 2 K :=

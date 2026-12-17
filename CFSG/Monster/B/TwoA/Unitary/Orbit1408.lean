@@ -85,32 +85,18 @@ theorem decW_mem_OmegaW
   rw [← e, ← getElem!_pos Native.vectors i hi]
   exact wvec_mem_OmegaW ⟨i, hi'⟩
 
-theorem shift_codes_ok :
-    ∀ j < 891, Native.vectors.contains (6144 ^^^ n6VecArr[j]!) = true ∧
-    6144 ^^^ n6VecArr[j]! < 2 ^ 22 ∧ 6144 ^^^ n6VecArr[j]! ≠ 6144 :=
-  Certificates.certificate3079.1
-
-theorem tau_codes_ok :
-    ∀ i < 1408, Native.vectors.contains o14VecArr[i]! = true ∧
-    o14VecArr[i]! ≠ 6144 :=
-  Certificates.certificate3079.2.1
-
-theorem tau_shift_disjoint :
-    ∀ i < 1408, ∀ j < 891, o14VecArr[i]! ≠ 6144 ^^^ n6VecArr[j]! :=
-  Certificates.certificate3079.2.2.1
-
 theorem DeltaW_subset :
     DeltaW ⊆
     OmegaW := by
   rintro _ ⟨j, rfl⟩
   rw [sigmaW_add_n6vec]
-  exact decW_mem_OmegaW (shift_codes_ok j j.2).1
+  exact decW_mem_OmegaW (CertificateChecks.Batch3079.shift_codes j j.2).1
 
 theorem sigmaW_notMem_DeltaW :
     sigmaW ∉ DeltaW := by
   rintro ⟨j, hj⟩
   rw [sigmaW_add_n6vec, sigmaW_eq_decW] at hj
-  exact (shift_codes_ok j j.2).2.2 (decW_injective (shift_codes_ok j j.2).2.1 (by norm_num) hj)
+  exact (CertificateChecks.Batch3079.shift_codes j j.2).2.2 (decW_injective (CertificateChecks.Batch3079.shift_codes j j.2).2.1 (by norm_num) hj)
 
 theorem sigmaW_add_injective :
     Function.Injective fun j : Fin
@@ -168,22 +154,12 @@ theorem genUL_act :
   rw [genUL_smul hk, wAct_genK_decW]
   rfl
 
-theorem tauCert_ok :
-    natCertOK genAct 17 (fun a => decide (a < 2 ^ 22)) 60 tauCert = true :=
-  Certificates.certificate3079.2.2.2.1
-
-theorem tauCert_pts : tauCert.pts = o14VecArr :=
-  Certificates.certificate3079.2.2.2.2
-
-theorem tauCert_size : tauCert.pts.size = 1408 := by rw
-    [tauCert_pts, o14VecArr_size]
-
 theorem tauP_eq (i : ℕ) : tauP i = decW o14VecArr[i]! := by rw
-    [tauP, tauCert_pts]
+    [tauP, CertificateChecks.Orb14.tau_pts]
 
 theorem o14VecArr_zero : o14VecArr[0]! = 60 := by
-  rw [← tauCert_pts]
-  exact natCertOK_root tauCert_ok
+  rw [← CertificateChecks.Orb14.tau_pts]
+  exact natCertOK_root CertificateChecks.Orb14.tau_ok
 
 theorem tauP_zero : tauP 0 = tauW := by
   rw [tauP_eq, o14VecArr_zero]; rfl
@@ -191,37 +167,37 @@ theorem tauP_zero : tauP 0 = tauW := by
 theorem tauP_inj : ∀ i < 1408, ∀ j < 1408, tauP i = tauP j → i = j :=
     by
   intro i hi j hj h
-  rw [← tauCert_size] at hi hj
-  exact natCertOK_inj tauCert_ok hi hj (decW_injective
-    (of_decide_eq_true (natCertOK_valid tauCert_ok hi))
-    (of_decide_eq_true (natCertOK_valid tauCert_ok hj)) h)
+  rw [← CertificateChecks.Orb14.tau_size] at hi hj
+  exact natCertOK_inj CertificateChecks.Orb14.tau_ok hi hj (decW_injective
+    (of_decide_eq_true (natCertOK_valid CertificateChecks.Orb14.tau_ok hi))
+    (of_decide_eq_true (natCertOK_valid CertificateChecks.Orb14.tau_ok hj)) h)
 
 theorem tauP_closed :
     ∀ i < 1408, ∀ s ∈ genUL ''
     {k | k < 17}, ∃ j <
     1408, tauP j = s • tauP i := by
   intro i hi s hs
-  rw [← tauCert_size] at hi ⊢
-  exact natCertOK_closed tauCert_ok genUL_act hi hs
+  rw [← CertificateChecks.Orb14.tau_size] at hi ⊢
+  exact natCertOK_closed CertificateChecks.Orb14.tau_ok genUL_act hi hs
 
 theorem tauPar_lt : ∀ i, 0 < i → i < 1408 → tauPar i < i := by
   intro i h0 hi
-  rw [← tauCert_size] at hi
-  exact (natCertOK_tree tauCert_ok h0 hi).1
+  rw [← CertificateChecks.Orb14.tau_size] at hi
+  exact (natCertOK_tree CertificateChecks.Orb14.tau_ok h0 hi).1
 
 theorem tauLab_lt : ∀ i, 0 < i → i < 1408 → tauLab i < 17 := by
   intro i h0 hi
-  rw [← tauCert_size] at hi
-  exact (natCertOK_tree tauCert_ok h0 hi).2.1
+  rw [← CertificateChecks.Orb14.tau_size] at hi
+  exact (natCertOK_tree CertificateChecks.Orb14.tau_ok h0 hi).2.1
 
 theorem tauP_tree :
     ∀ i, 0 < i → i < 1408 → tauP i
     = genUL (tauLab i)
     • tauP (tauPar i) := by
   intro i h0 hi
-  rw [← tauCert_size] at hi
-  obtain ⟨hp, hl, e⟩ := natCertOK_tree tauCert_ok h0 hi
-  rw [tauP, e, genUL_act _ hl _ (natCertOK_valid tauCert_ok (hp.trans hi))]
+  rw [← CertificateChecks.Orb14.tau_size] at hi
+  obtain ⟨hp, hl, e⟩ := natCertOK_tree CertificateChecks.Orb14.tau_ok h0 hi
+  rw [tauP, e, genUL_act _ hl _ (natCertOK_valid CertificateChecks.Orb14.tau_ok (hp.trans hi))]
 
 theorem orbit_tauW :
     MulAction.orbit Usig tauW = tauP
@@ -259,23 +235,23 @@ theorem tauOrb_subset :
     usigOrbit tauW ⊆ OmegaW := by
   rw [usigOrbit_tau]
   rintro _ ⟨i, rfl⟩
-  exact decW_mem_OmegaW (tau_codes_ok i i.2).1
+  exact decW_mem_OmegaW (CertificateChecks.Batch3079.tau_codes i i.2).1
 
 theorem tauW_mem_OmegaW :
     tauW ∈ OmegaW := tauOrb_subset
     (mem_usigOrbit_self _)
 
 theorem tau_lt (i : Fin 1408) : o14VecArr[(i : ℕ)]! < 2 ^ 22 := by
-  have hi : (i : ℕ) < tauCert.pts.size := by rw [tauCert_size]; exact i.2
-  have := of_decide_eq_true (natCertOK_valid tauCert_ok hi)
-  rwa [tauCert_pts] at this
+  have hi : (i : ℕ) < tauCert.pts.size := by rw [CertificateChecks.Orb14.tau_size]; exact i.2
+  have := of_decide_eq_true (natCertOK_valid CertificateChecks.Orb14.tau_ok hi)
+  rwa [CertificateChecks.Orb14.tau_pts] at this
 
 theorem sigmaW_notMem_tauOrb :
     sigmaW ∉ usigOrbit tauW := by
   rw [usigOrbit_tau]
   rintro ⟨i, hi⟩
   rw [sigmaW_eq_decW] at hi
-  exact (tau_codes_ok i i.2).2 (decW_injective (tau_lt i) (by norm_num) hi)
+  exact (CertificateChecks.Batch3079.tau_codes i i.2).2 (decW_injective (tau_lt i) (by norm_num) hi)
 
 theorem disjoint_DeltaW_tauOrb :
     Disjoint DeltaW (usigOrbit tauW)
@@ -284,7 +260,7 @@ theorem disjoint_DeltaW_tauOrb :
   rw [usigOrbit_tau, Set.disjoint_left]
   rintro _ ⟨j, rfl⟩ ⟨i, hi⟩
   rw [sigmaW_add_n6vec] at hi
-  exact tau_shift_disjoint i i.2 j j.2 (decW_injective (tau_lt i) (shift_codes_ok j j.2).2.1 hi)
+  exact CertificateChecks.Batch3079.disjoint i i.2 j j.2 (decW_injective (tau_lt i) (CertificateChecks.Batch3079.shift_codes j j.2).2.1 hi)
 
 theorem OmegaW_eq_union :
     OmegaW = {sigmaW} ∪ DeltaW ∪

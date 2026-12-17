@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitRadical
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,12 +33,12 @@ theorem commutator_mem_elationGenerators (L : Submodule K (Fin n → K))
     have h1 : (g : Matrix (Fin n) (Fin n) K) *ᵥ (a⁻¹ • w) = w := by
       rw [Matrix.mulVec_smul, hgL w hw, smul_smul, inv_mul_cancel₀ ha, one_smul]
     conv_lhs => rw [← h1]
-    exact inv_mulVec_mulVec g _
+    exact RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec g _
   have hgiV : ∀ z, ((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ z -
       b⁻¹ • z ∈ L := fun z => by
     have h := L.smul_mem (-b⁻¹) (hgV (((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) :
       Matrix (Fin n) (Fin n) K) *ᵥ z))
-    rw [mulVec_inv_mulVec] at h
+    rw [sl_mulVec_inv_mulVec] at h
     convert h using 1
     rw [smul_sub, smul_smul, neg_mul, inv_mul_cancel₀ hb, neg_smul, neg_smul, one_smul]
     abel
@@ -54,7 +55,7 @@ theorem commutator_mem_elationGenerators (L : Submodule K (Fin n → K))
   · rw [hc]
     set y := ((k⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v
     set u := ((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ y
-    have hky : (k : Matrix (Fin n) (Fin n) K) *ᵥ y = v := mulVec_inv_mulVec k v
+    have hky : (k : Matrix (Fin n) (Fin n) K) *ᵥ y = v := sl_mulVec_inv_mulVec k v
     have h2 : (k : Matrix (Fin n) (Fin n) K) *ᵥ u - b⁻¹ • v ∈ L := by
       have := hkL _ (hgiV y)
       rwa [Matrix.mulVec_sub, Matrix.mulVec_smul, hky] at this
@@ -66,7 +67,7 @@ theorem commutator_mem_elationGenerators (L : Submodule K (Fin n → K))
     convert h5 using 1
     rw [smul_sub, smul_smul, inv_mul_cancel₀ hb, one_smul]
     abel
-  · rw [hc, hgi _ (hk'L v hv), Matrix.mulVec_smul, mulVec_inv_mulVec, Matrix.mulVec_smul,
+  · rw [hc, hgi _ (hk'L v hv), Matrix.mulVec_smul, sl_mulVec_inv_mulVec, Matrix.mulVec_smul,
       hgL v hv, smul_smul, inv_mul_cancel₀ ha, one_smul]
 
 end Generic

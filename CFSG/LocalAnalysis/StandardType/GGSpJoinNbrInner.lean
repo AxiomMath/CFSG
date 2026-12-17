@@ -31,7 +31,7 @@ theorem ggSpInnerAction_of_mp (hMp : GGInnerDiagMpInput) {Bs X : Subgroup G} {m 
     exact bot_le
   have hQ : ∀ b ∈ Bs, GGPsiInnerDiag (ggU .PSp (m + 1) f).D ψ b := by
     have hmk := hMp G .PSp (m + 1) f ψ hadm hrk hker X hrange _ hmark
-    exact largeEvenMarking_elim_const
+    exact GGDichotomy.marking_elim_const
       (Q := ∀ b ∈ Bs, GGPsiInnerDiag (ggU .PSp (m + 1) f).D ψ b)
       (largeEvenMarking_mono (fun _ _ _ _ _ _ h b hb => h.2 b (h.1.1 hb) (h.1.2 b hb)) hmk)
   obtain ⟨g, hg, hbg⟩ :=

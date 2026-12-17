@@ -13,17 +13,7 @@ variable {X : Type*} [Group X] {n : Nat} {mul : Nat → Nat → Nat} {dec : Nat 
 
 theorem allFrom_get {a k : Nat} {p : Nat → Bool} (h : allFrom a k p = true) {i : Nat} (hi : i < k) :
     p (a + i) = true :=
-  allB_eq_true.1 h i hi
-
-theorem allFrom_two {a k₁ k₂ : Nat} {p : Nat → Bool} (h₁ : allFrom a k₁ p = true)
-    (h₂ : allFrom (a + k₁) k₂ p = true) : allFrom a (k₁ + k₂) p = true := by
-  refine allB_eq_true.2 fun i hi => ?_
-  by_cases h : i < k₁
-  · exact allB_eq_true.1 h₁ i h
-  · have := allB_eq_true.1 h₂ (i - k₁) (by omega)
-    change p (a + k₁ + (i - k₁)) = true at this
-    change p (a + i) = true
-    rwa [Nat.add_assoc, Nat.add_sub_cancel' (by omega)] at this
+  allB_true_iff.1 h i hi
 
 variable {GS PT GI LB RP nl OT CZ : Nat}
 
@@ -33,7 +23,7 @@ theorem s13_labParts (h : labOK n mul GS GI LB RP nl = true) :
     ∀ c < n, lbL LB c < nl ∧ lbW LB c < n ∧
       mul (lbW LB c) (rpL RP (lbL LB c)) = mul c (lbW LB c) ∧
       ∀ i < 4, lbL LB (mul (mul (l16 GS i) c) (l16 GI i)) = lbL LB c := by
-  simp only [labOK, labC, Bool.and_eq_true, allB_eq_true] at h
+  simp only [labOK, labC, Bool.and_eq_true, allB_true_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun i hi => ⟨Nat.le_of_ble_eq_true (h1 i hi).1, Nat.eq_of_beq_eq_true (h1 i hi).2⟩,
     fun l hl => ⟨Nat.le_of_ble_eq_true (h2 l hl).1, Nat.eq_of_beq_eq_true (h2 l hl).2⟩,
@@ -137,7 +127,7 @@ theorem s13_czOf_aut (M : IsModel (⊤ : Subgroup X) n mul dec) (hT : treeB n 4 
 theorem s13_hParts {t HL : Nat} (h : hOK n mul t HL = true) :
     (∀ j < 128, hL HL j < n ∧ mul (hL HL j) t = mul t (hL HL j)) ∧
       ∀ j < 127, hL HL j < hL HL (j + 1) := by
-  simp only [hOK, Bool.and_eq_true, allB_eq_true] at h
+  simp only [hOK, Bool.and_eq_true, allB_true_iff] at h
   exact ⟨fun j hj => ⟨Nat.le_of_ble_eq_true (h.1.1 j hj).1, Nat.eq_of_beq_eq_true (h.1.1 j hj).2⟩,
     fun j hj => Nat.le_of_ble_eq_true (h.1.2 j hj)⟩
 
@@ -200,7 +190,7 @@ theorem s13_cand (M : IsModel (⊤ : Subgroup X) n mul dec) (hord : ordOK n mul 
   simp only [cmOK, Bool.and_eq_true] at hcm
   have hcw := Nat.eq_of_beq_eq_true hcm.1
   have hx : (!candB mul t OT LB CZ HL w cw u ||
-      (Nat.blt (rkL RK u) c && Nat.beq (clL CL (rkL RK u)) u)) = true := allB_eq_true.1 hcm.2 u hu
+      (Nat.blt (rkL RK u) c && Nat.beq (clL CL (rkL RK u)) u)) = true := allB_true_iff.1 hcm.2 u hu
   have hcand : candB mul t OT LB CZ HL w cw u = true := by
     obtain ⟨m, m', e⟩ := s14_mul_aut M γ hw ht hu ht h hγt.symm
     simp only [candB, Bool.and_eq_true]
@@ -334,7 +324,7 @@ theorem search_complete (M : IsModel (⊤ : Subgroup X) 8192 mul dec) {GS PT t :
     ⟨_, M.code_lt (mem_top _), M.dec_code (mem_top _)⟩
   obtain ⟨hk1, hcl1⟩ := s13_cand M hord hT hlab hcz hH ht8 hc1 (hg 1 (by norm_num)) α hα hu hdu
   have hw1 : w1C mul HL R1 n1 (clL CL1 (rkL RK1 u)) (lane W1 16 65535 (rkL RK1 u)) = true :=
-    allB_eq_true.1 h1 _ hk1
+    allB_true_iff.1 h1 _ hk1
   rw [hcl1] at hw1
   obtain ⟨hr1, hj1, hm1⟩ := s13_w1 hw1
   generalize Nat.land (lane W1 16 65535 (rkL RK1 u)) 511 = r1 at hr1 hm1
@@ -352,15 +342,15 @@ theorem search_complete (M : IsModel (⊤ : Subgroup X) 8192 mul dec) {GS PT t :
   have hip2 : ipE mul t OT (lane PV 8 255 0) (lane R1 13 8191 r1) u' = true :=
     s13_ipE M hord γ₁ g10 (hg 1 (by norm_num)) (hg 2 (by norm_num)) (hR R1 r1) hu' ht8 g11.symm
       hdu' pv0
-  have hl2 : lvl2At mul t OT HL CL2 c2 R1 R2 PV n2 (W2 r1) r1 = true := allB_eq_true.1 h2 r1 hr1
+  have hl2 : lvl2At mul t OT HL CL2 c2 R1 R2 PV n2 (W2 r1) r1 = true := allB_true_iff.1 h2 r1 hr1
   have hw2 : (!ipE mul t OT (lane PV 8 255 0) (lane R1 13 8191 r1) (clL CL2 (rkL RK2 u')) ||
       w2C mul HL R1 R2 n2 r1 (clL CL2 (rkL RK2 u')) (lane (W2 r1) 20 1048575 (rkL RK2 u'))) =
-      true := allB_eq_true.1 hl2 _ hk2
+      true := allB_true_iff.1 hl2 _ hk2
   rw [hcl2, hip2, Bool.not_true, Bool.false_or] at hw2
   obtain ⟨hr2, hj2, hp1, hm2a, hm2b⟩ := s13_w2 hw2
   generalize Nat.land (lane (W2 r1) 20 1048575 (rkL RK2 u')) 4095 = r2 at hr2 hp1 hm2b
   generalize Nat.shiftRight (lane (W2 r1) 20 1048575 (rkL RK2 u')) 12 = j2 at hj2 hm2a hm2b
-  have hU2 : r2u2 R2 r2 < 8192 := Nat.le_of_ble_eq_true (allB_eq_true.1 hu2 r2 hr2)
+  have hU2 : r2u2 R2 r2 < 8192 := Nat.le_of_ble_eq_true (allB_true_iff.1 hu2 r2 hr2)
   have hr2u1 : r2u1 R1 R2 r2 = lane R1 13 8191 r1 := by
     unfold r2u1
     rw [hp1]
@@ -389,7 +379,7 @@ theorem search_complete (M : IsModel (⊤ : Subgroup X) 8192 mul dec) {GS PT t :
   have hw3 : (!ipE mul t OT (lane PV 8 255 1) (r2u1 R1 R2 r2) (clL CL3 (rkL RK3 v)) ||
       !ipE mul t OT (lane PV 8 255 2) (r2u2 R2 r2) (clL CL3 (rkL RK3 v)) ||
       w3C mul HL R1 R2 R3 n3 r2 (clL CL3 (rkL RK3 v)) (lane (W3 r2) 24 16777215 (rkL RK3 v))) =
-      true := allB_eq_true.1 hl3 _ hk3
+      true := allB_true_iff.1 hl3 _ hk3
   rw [hcl3, hip13, hip23, Bool.not_true, Bool.false_or, Bool.false_or] at hw3
   obtain ⟨hq3, hj3, hp3, hm3a, hm3b, hm3c⟩ := s13_w3 hw3
   generalize Nat.land (lane (W3 r2) 24 16777215 (rkL RK3 v)) 131071 = r3 at hq3 hp3 hm3c

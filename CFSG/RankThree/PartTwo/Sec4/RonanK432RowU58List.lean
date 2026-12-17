@@ -20,7 +20,7 @@ theorem u58Chi_inj {a b : ZMod 9} (h : u58Chi (.ofAdd a) = u58Chi (.ofAdd b)) : 
   Multiplicative.ofAdd.injective (expHom_injective ζ9_pow_nine orderOf_ζ9 h)
 
 @[expose] noncomputable def u58DE (E : Fin 5 → ZMod 9) : GL (Fin 5) K :=
-  TauCeti.diagGL fun i => u58Chi (.ofAdd (E i))
+  Matrix.GeneralLinearGroup.diagonal fun i => u58Chi (.ofAdd (E i))
 
 theorem u58DE_mul (E F : Fin 5 → ZMod 9) : u58DE E * u58DE F = u58DE (E + F) := by
   unfold u58DE
@@ -44,7 +44,7 @@ theorem u58DE_neg (E : Fin 5 → ZMod 9) : (u58DE E)⁻¹ = u58DE (-E) := by
   simp only [Pi.inv_apply, Pi.neg_apply, ofAdd_neg, map_inv]
 
 theorem u58DE_inj {E F : Fin 5 → ZMod 9} (h : u58DE E = u58DE F) : E = F := by
-  have h' := TauCeti.diagGL_injective (k := K) h
+  have h' := Matrix.GeneralLinearGroup.diagonal_injective (R := K) h
   funext i
   exact u58Chi_inj (congrFun h' i)
 

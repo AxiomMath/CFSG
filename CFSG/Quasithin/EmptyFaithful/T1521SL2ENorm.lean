@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SL2Aut
 import CFSG.Dihedral.GorensteinWalter.PGL2CharTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.PSL2Table CFSG.GorensteinWalter CFSG.ComponentClassification.Catalogue
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem toPGL_surjective_of_charTwo [Finite K] [CharP K 2] :
-    Function.Surjective
-      (Matrix.ProjectiveSpecialLinearGroup.toPGL : PSL(2, K) →* PGL(2, K)) :=
-  CFSG.GorensteinWalter.toPGL_surjective_of_charTwo' K
 
 theorem mem_borel_of_conj_unip_mem {y : PSL(2, K)}
     (h : y * mk (unip 1) * y⁻¹ ∈ unipotent K) : y ∈ borel K := by
@@ -40,14 +37,14 @@ theorem exists_twist_of_unipotent_stable [Finite K] [CharP K 2] (β : MulAut PSL
   have hpgl : pglAction K γ.left = MulAut.conj y := by rw [← hy, pglAction_toPGL]
   rw [hx, hpgl] at hβ ⊢
   have h1 := hβ _ (mk_unip_mem_unipotent 1)
-  rw [MulAut.mul_apply, psl2FieldAut_mk_unip', map_one, MulAut.conj_apply] at h1
+  rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, map_one, MulAut.conj_apply] at h1
   obtain ⟨M, hM, rfl⟩ := mem_borel_of_conj_unip_mem h1
   have hM10 : (M : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := (mem_borelSL_iff M).mp hM
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [hM10, mul_zero, sub_zero] at hdet
   have h0 : (M : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
   refine ⟨(M : Matrix (Fin 2) (Fin 2) K) 0 0 ^ 2, γ.right, pow_ne_zero 2 h0, fun s => ?_⟩
-  rw [MulAut.mul_apply, psl2FieldAut_mk_unip', MulAut.conj_apply, mk_conj,
+  rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, MulAut.conj_apply, mk_conj,
     conj_unip_of_borel hM10]
 
 end CFSG.Quasithin.L21521E

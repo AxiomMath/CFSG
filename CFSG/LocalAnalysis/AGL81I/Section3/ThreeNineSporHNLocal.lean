@@ -2,26 +2,27 @@ module
 
 public import CFSG.Blueprint.NativeSporadic
 public import Certificates.Certificate2081
-public import Certificates.Certificate14985
-public import Certificates.Certificate2102
 public import Certificates.Certificate3166
 public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
 public import Certificates.Certificate2100
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate14980
 public import Certificates.Certificate16041
 public import Certificates.Certificate13607
-public import Certificates.Certificate13608
 public import Certificates.Certificate13609
 import CFSG.RankThree.PartOne.KS.HNFiveLocal
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNFiveOrders
 import CFSG.RankThree.PartOne.Q1327S.HNCenter
+public import CFSG.RankThree.PartOne.KS.HNFiveInputs
+public import Certificates.Kernel.SporSch.HN.C13608
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,7 +113,7 @@ theorem card_centralizer_dvd_HN_of_five_central {L : Type} [Group L]
     rw [MulEquiv.orderOf_eq, hz]
   have hcard0 : Nat.card (Subgroup.centralizer ({e' z} : Set JH)) =
       Nat.card (Subgroup.centralizer ({z} : Set L)) :=
-    @CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv
+    @card_centralizer_map_equiv
       L _ ↥JH inferInstance e' z
   have hcard : Nat.card (Subgroup.centralizer ({w} : Set JH)) =
       Nat.card (Subgroup.centralizer ({z} : Set L)) := by
@@ -123,7 +124,7 @@ theorem card_centralizer_dvd_HN_of_five_central {L : Type} [Group L]
   · obtain ⟨k, hk⟩ := hconj
     obtain ⟨c, hc⟩ := isConj_iff.1 hk
     have hk5 : orderOf (fJ ^ k) = 5 := by
-      rw [← hc, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.orderOf_conj_eq, hw]
+      rw [← hc, Monster.GMS.orderOf_conj_aux, hw]
     have hcent : Subgroup.centralizer ({fJ ^ k} : Set JH) =
         Subgroup.centralizer ({fJ} : Set JH) :=
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq
@@ -131,7 +132,7 @@ theorem card_centralizer_dvd_HN_of_five_central {L : Type} [Group L]
         (by rw [CFSG.Sporadic.HNOddCore.orderOf_fJ]; norm_num)
     have hwk : Nat.card (Subgroup.centralizer ({w} : Set JH)) =
         Nat.card (Subgroup.centralizer ({fJ ^ k} : Set JH)) := by
-      rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj c w,
+      rw [← natCard_centralizer_conj c w,
         hc]
     have h630 : Nat.card (Subgroup.centralizer ({w} : Set JH)) = 630000 := by
       rw [hwk, hcent]

@@ -68,26 +68,6 @@ theorem eq_seven_of_lt_eleven {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) (h : p < 1
   · exact absurd hp (by norm_num)
   · exact absurd hp (by norm_num)
 
-theorem cases_dvd_four {e : ℕ} (hd : e ∣ 4) : e = 1 ∨ e = 2 ∨ e = 4 := by
-  have h : e ≤ 4 := Nat.le_of_dvd (by norm_num) hd
-  interval_cases e
-  · exact absurd hd (by norm_num)
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact absurd hd (by norm_num)
-  · exact Or.inr (Or.inr rfl)
-
-theorem cases_dvd_six {e : ℕ} (hd : e ∣ 6) : e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 6 := by
-  have h : e ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  interval_cases e
-  · exact absurd hd (by norm_num)
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact absurd hd (by norm_num)
-  · exact absurd hd (by norm_num)
-  · exact Or.inr (Or.inr (Or.inr rfl))
-
 end I294CrossLargeExc
 
 theorem i294CrossLargePrimeOn_of_abelOrRankFour {φ : TauCeti.LieTypeIndex → Prop}

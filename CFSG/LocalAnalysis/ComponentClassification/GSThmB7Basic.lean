@@ -73,14 +73,14 @@ theorem exists_sylow_of_normalizer_le {S Y : Subgroup X} (hS : IsSylowIn S Y)
         exact (mem_normalizer_iff.mp hwN ⟨y, hyR⟩).mpr hy
     have hwY : w ∈ Y := hN hwN'
     have hle : S.subgroupOf Y ≤ (S ⊔ zpowers w).subgroupOf Y := fun y hy =>
-      mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hy))
+      mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hy))
     have h2 : IsPGroup 2 ((S ⊔ zpowers w).subgroupOf Y) := by
       have hsub : S ⊔ zpowers w ≤ (R : Subgroup X) := sup_le hR (zpowers_le.mpr hwR)
       exact (R.isPGroup.to_le hsub).comap_subtype
     have heq := RY.maximal_isPGroup.eq_of_le h2 (hRY ▸ hle)
     have hwS' : w ∈ S := by
       have : (⟨w, hwY⟩ : Y) ∈ (S ⊔ zpowers w).subgroupOf Y :=
-        mem_subgroupOf.mpr (mem_sup_right (mem_zpowers w))
+        mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers w))
       rw [heq.symm, hRY] at this
       exact this
     exact hwS hwS'

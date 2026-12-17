@@ -68,9 +68,9 @@ theorem commutator_le_centralizer_V_of_mem_calLOf (c : Ctx23L D Ch) (h208 : S20_
   obtain ⟨K', hK', hL'K'⟩ := hL'.1.2.2.2
   have hLsub : IsSubnormal c.L c.N := (N_facts c h208 h1930).2.2.1
   have hKN : K ∈ calC c.N :=
-    ⟨CFSG.Quasithin.A3.subnormal_trans hK.1 hLsub, hK.2.1, hK.2.2⟩
+    ⟨GLTheoremA.I142N.isSubnormal_trans' hK.1 hLsub, hK.2.1, hK.2.2⟩
   have hK'N : K' ∈ calC c.N :=
-    ⟨CFSG.Quasithin.A3.subnormal_trans hK'.1 hL'.2, hK'.2.1, hK'.2.2⟩
+    ⟨GLTheoremA.I142N.isSubnormal_trans' hK'.1 hL'.2, hK'.2.1, hK'.2.2⟩
   have hTN : D.T ≤ c.N := T_le_N c
   have hcalC : ∀ M₀ ∈ calC c.N, ∀ t : D.T,
       M₀.map (MulAut.conj (t : G)).toMonoidHom ∈ calC c.N := fun M₀ hM₀ t => by

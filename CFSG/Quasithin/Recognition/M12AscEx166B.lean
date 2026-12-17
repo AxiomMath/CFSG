@@ -50,20 +50,6 @@ theorem no_cyclic_even (h : KleinCore (⊤ : Subgroup X) V z y) {U : Subgroup X}
   have := Nat.le_of_dvd (by norm_num) this
   omega
 
-omit [Finite X] in
-theorem mem_of_sq_eq_one {L : Subgroup X} [L.Normal] (hL : Odd L.index) {x : X} (hx : x * x = 1) :
-    x ∈ L := by
-  have h1 : orderOf (QuotientGroup.mk x : X ⧸ L) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_two, ← QuotientGroup.mk_mul, hx, QuotientGroup.mk_one])
-  have h2 : orderOf (QuotientGroup.mk x : X ⧸ L) ∣ L.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  have h3 : Odd (orderOf (QuotientGroup.mk x : X ⧸ L)) := Odd.of_dvd_nat hL h2
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h4 | h4
-  · exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 h4)
-  · rw [h4] at h3
-    exact absurd h3 (by decide)
-
 theorem not_pgl2 (h : KleinCore (⊤ : Subgroup X) V z y) {F : Type} [Field F] [Finite F]
     (hF : IsOddPrimePower (Nat.card F)) {L : Subgroup X} (e : ↥L ≃* PGL2 F) : False := by
   have hq : Odd (Nat.card F) := by
@@ -155,7 +141,7 @@ theorem eq_top_of_involution_count (h : KleinCore (⊤ : Subgroup X) V z y) {L :
     intro c hc
     have hc' : IsConj z c := hc
     obtain ⟨g, hg⟩ := isConj_iff.1 hc'
-    apply mem_of_sq_eq_one hL
+    apply Timmesfeld.Bridge.mem_of_odd_index hL
     rw [← hg]
     calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [h.z_sq]; group

@@ -15,12 +15,6 @@ namespace UnitaryFieldTransfer
 
 variable {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
-theorem fixedField_charP : CharP h.fixedField 2 :=
-  finite_field_prime_power_characteristic Nat.prime_two h.one_le h.card_fixedField
-
-theorem fixedField_finite : Finite h.fixedField :=
-  Nat.finite_of_card_ne_zero (by rw [h.card_fixedField]; positivity)
-
 theorem map_subtype_map_bar (M : Matrix (Fin n) (Fin n) h.fixedField) :
     (M.map h.fixedField.subtype).map h.bar = M.map h.fixedField.subtype :=
   Matrix.ext fun i j => (M i j).2
@@ -224,7 +218,7 @@ theorem eq_one_of_map_eq_scalar (hn : 3 ≤ n)
     {g : matrixIsometryGroup (Cl : Matrix (Fin n) (Fin n) h.fixedField)} {c : Kˣ}
     (hc : GeneralLinearGroup.map h.fixedField.subtype (g : GL (Fin n) h.fixedField) =
       GeneralLinearGroup.scalar (Fin n) c) : g = 1 := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have : NeZero n := ⟨by omega⟩
   obtain ⟨i₀, -⟩ : ∃ i : Fin n, (i : ℕ) = 0 := ⟨⟨0, by omega⟩, rfl⟩
   have hgm : ((g : GL (Fin n) h.fixedField) : Matrix (Fin n) (Fin n) h.fixedField).map
@@ -303,7 +297,7 @@ theorem exists_transferPsi_eq (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
     ∃ x, transferPsi h hCl hcan hC x = α := by
   have : CharP K 2 := h.charP
   have := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨⟨A, φ⟩, rfl⟩ := primeFormPsi_surjective h hC hn hq α
   rw [mem_centralizer_singleton_iff, primeFormPsi_apply] at hα
@@ -438,7 +432,7 @@ theorem transferTheta_eq_one_iff (hn : 3 ≤ n)
     (x : matrixIsometryGroup (Cl : Matrix (Fin n) (Fin n) h.fixedField) ⋊[fixedAct h hcan]
       (K ≃+* K)) :
     transferTheta h hcan x = 1 ↔ x.left = 1 ∧ fixedRestrict h x.right = 1 := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have : NeZero n := ⟨by omega⟩
   rw [transferTheta_apply]
@@ -504,7 +498,7 @@ theorem even_unitary_canonical_field_centralizer_transfer {f n : ℕ} {K : Type}
             (fixedIsometryHom h hCl)).range)
           (hxM : x ∈ centralizer {primeFormFieldHom h hC σ}),
           (e ⟨x, hx⟩ : MulAut (projectiveSL n h.fixedField)) = Θ ⟨x, hxM⟩ := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have hcaseL := canonical_case_of_map h hCl hcase

@@ -29,19 +29,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem sec34_conj_zpow {x b : G} (hx : x * x = 1) (hb : b * b = 1) (j : ℤ) :
-    x * (x * b) ^ j * x = (x * b) ^ (-j) := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : x * (x * b) * x⁻¹ = (x * b)⁻¹ := by
-    rw [hxi]
-    calc x * (x * b) * x = (x * x) * (b * x) := by group
-      _ = b * x := by rw [hx, one_mul]
-      _ = (x * b)⁻¹ := by rw [mul_inv_rev, hxi, hbi]
-  have h2 := conj_zpow (a := x) (b := x * b) (i := j)
-  rw [h1, inv_zpow, ← zpow_neg, hxi] at h2
-  exact h2.symm
-
 theorem sec34_closure_pair {x b : G} (hx : x * x = 1) (hb : b * b = 1) {g : G}
     (hg : g ∈ Subgroup.closure ({x, b} : Set G)) :
     (∃ i : ℤ, g = (x * b) ^ i) ∨ (∃ i : ℤ, g * x = (x * b) ^ i) := by
@@ -65,19 +52,19 @@ theorem sec34_closure_pair {x b : G} (hx : x * x = 1) (hb : b * b = 1) {g : G}
       rw [key g i hi, hj]
       calc (x * b) ^ i * x * (x * b) ^ j * x
           = (x * b) ^ i * (x * (x * b) ^ j * x) := by group
-        _ = (x * b) ^ i * (x * b) ^ (-j) := by rw [sec34_conj_zpow hx hb j]
+        _ = (x * b) ^ i * (x * b) ^ (-j) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hx hb j]
         _ = (x * b) ^ (i - j) := by rw [← zpow_add, sub_eq_add_neg]
     · refine Or.inl ⟨i - j, ?_⟩
       rw [key g i hi, key h j hj]
       calc (x * b) ^ i * x * ((x * b) ^ j * x)
           = (x * b) ^ i * (x * (x * b) ^ j * x) := by group
-        _ = (x * b) ^ i * (x * b) ^ (-j) := by rw [sec34_conj_zpow hx hb j]
+        _ = (x * b) ^ i * (x * b) ^ (-j) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hx hb j]
         _ = (x * b) ^ (i - j) := by rw [← zpow_add, sub_eq_add_neg]
   | inv g _ ih =>
     rcases ih with ⟨i, hi⟩ | ⟨i, hi⟩
     · exact Or.inl ⟨-i, by rw [hi, zpow_neg]⟩
     · refine Or.inr ⟨i, ?_⟩
-      rw [key g i hi, mul_inv_rev, hxi, ← zpow_neg, sec34_conj_zpow hx hb (-i), neg_neg]
+      rw [key g i hi, mul_inv_rev, hxi, ← zpow_neg, OddStandard.SmallF3.Omega.sec11c_dih_conj' hx hb (-i), neg_neg]
 
 theorem sec34_sq_mem {M : Subgroup G} {x b s : G} (hxM : x ∈ M) (hx : x * x = 1)
     (hb : b * b = 1) (hsM : s ∈ normalizer (M : Set G))
@@ -89,7 +76,7 @@ theorem sec34_sq_mem {M : Subgroup G} {x b s : G} (hxM : x ∈ M) (hx : x * x = 
   rcases sec34_closure_pair hx hb hs with ⟨i, hi⟩ | ⟨i, hi⟩
   ·
     have hxs : x * s * x = s⁻¹ := by
-      rw [hi, sec34_conj_zpow hx hb i, zpow_neg]
+      rw [hi, OddStandard.SmallF3.Omega.sec11c_dih_conj' hx hb i, zpow_neg]
     have hs' : s = x * s⁻¹ * x := by
       calc s = (x * x) * s * (x * x) := by rw [hx, one_mul, mul_one]
         _ = x * (x * s * x) * x := by group
@@ -107,7 +94,7 @@ theorem sec34_sq_mem {M : Subgroup G} {x b s : G} (hxM : x ∈ M) (hx : x * x = 
       rw [hs']
       calc (x * b) ^ i * x * ((x * b) ^ i * x)
           = (x * b) ^ i * (x * (x * b) ^ i * x) := by group
-        _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [sec34_conj_zpow hx hb i]
+        _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hx hb i]
         _ = 1 := by rw [← zpow_add, add_neg_cancel, zpow_zero]
     have h2 : s ^ 2 = 1 := by rw [sq]; exact h1
     have h3 := orderOf_dvd_of_pow_eq_one h2

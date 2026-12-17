@@ -11,7 +11,7 @@ theorem isL34Type_of_gsWeakCorr {G : Type} [Group G] {a b : G} {J M : Subgroup G
     (hJ : GSWeakMaximalComponent J) (hC : GSWeakCorr a J b M)
     (htype : IsL34Type (J ⧸ Open.fusionZStar J)) : IsL34Type (M ⧸ Open.fusionZStar M) := by
   obtain ⟨e⟩ := hJ.2 M (GSWeakReach.single hC)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e htype
+  exact Blueprint.LieModel.of_mulEquiv e htype
 
 end CFSG.ComponentClassification.GrSLit
 

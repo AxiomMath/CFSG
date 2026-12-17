@@ -129,7 +129,7 @@ private lemma card_normalizer_map_sylow
     exact (fusionBenderBorel_of_isSz (n := 2 * a + 1) (H := ↥N) hNsz P).2.2.2.2
   have hCU := centralizer_le_map_sylow_of_odd_index hH hNodd P hzord hTleC
   have hSZ : S ≤ Subgroup.normalizer (Z : Set ↥U) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (Subgroup.center T)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (Subgroup.center T)
   have hC : S ⊓ Subgroup.centralizer ({z} : Set ↥U) ≤ T :=
     inf_le_right.trans hCU
   have hCardS : Nat.card S ≤ Nat.card T * (Nat.card Z - 1) :=

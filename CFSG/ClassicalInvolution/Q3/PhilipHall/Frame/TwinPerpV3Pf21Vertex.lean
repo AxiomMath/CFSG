@@ -64,7 +64,7 @@ theorem v3_out_gen (hSp : ModelFactSp62) (hD4 : ModelFactD42) (h4 : Thm4RTwinBel
     Quiet c t htC ∨ TwinExitPf9.LiftedAtSec J c t htC ∨ (ExitAt J c t htC ∧ MovedOddFreeAt c t htC) := by
   have hC := CoreData.of_S hPerp.core
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   obtain ⟨S₀, h₀⟩ := TwinEdge.twinCoreHyp_core hPerp.core.toHyp
   have hid := TwinEdge.tightCore_idem R
   have hΩeq : CoreAssembly.conjClass (tightCore (tightCore R)) =
@@ -93,7 +93,7 @@ theorem v3Hyp51U1_of_model (hSp : ModelFactSp62) (hD4 : ModelFactD42) (hM12 : Mo
   have hC := CoreData.of_S hP.core
   have hBelow : CIT3Below (Nat.card Y) := hC.card ▸ hC.below
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   have hΩ := d.hyp
   have hcc : (u₁ * u₂) * (u₁ * u₂) = 1 := d.sq_12
   have hc2 : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
@@ -213,15 +213,15 @@ theorem star_vertexY (hSp : ModelFactSp62) (hD4 : ModelFactD42) (hM12 : ModelFac
   have hC := CoreData.of_S hP.core
   have hBelow : CIT3Below (Nat.card Y) := hC.card ▸ hC.below
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   have hcB : a₁ * a₂ ∈ Subgroup.closure ({a₁ * a₂, t, a₃ * a₄} : Set Y) :=
     Subgroup.subset_closure (by simp)
   have htB : t ∈ Subgroup.closure ({a₁ * a₂, t, a₃ * a₄} : Set Y) :=
     Subgroup.subset_closure (by simp)
-  have hcc : (a₁ * a₂) * (a₁ * a₂) = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hcB
+  have hcc : (a₁ * a₂) * (a₁ * a₂) = 1 := FrameAEmptyPf.elem_sq hB hcB
   have hc2 : IsPGroup 2 (Subgroup.zpowers (a₁ * a₂)) :=
     CFSG.ClassicalInvolution.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hcc
-  have s1 : a₁ * a₁ = t := T7A.sq_eq_of_orderOf_four hzK ha₁ o₁
+  have s1 : a₁ * a₁ = t := Uniform.U4.mul_self_eq_of_orderOf_four hzK ha₁ o₁
   have ct : ∀ {J : Subgroup Y} {x : Y}, IsUniqueInvolution J t → x ∈ J → t * x = x * t :=
     fun hJ hx => hJ.commute_of_mem hx
   have hcC : ∀ x : Y, x * a₁ = a₁ * x → x * a₂ = a₂ * x → x ∈ Subgroup.centralizer ({a₁ * a₂} : Set Y) := by

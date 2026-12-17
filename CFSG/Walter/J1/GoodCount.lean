@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.J1.Exclude27
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,29 +14,11 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem card_dvd_of_free {K X : Type*} [Group K] [Finite K] [MulAction K X] [Finite X]
-    (hfree : ∀ (k : K) (x : X), k • x = x → k = 1) : Nat.card K ∣ Nat.card X := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype X := Fintype.ofFinite X
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    MulAction.card_eq_sum_card_group_div_card_stabilizer K X]
-  refine Finset.dvd_sum fun ω _ => ?_
-  have hstab : Fintype.card (MulAction.stabilizer K ω.out) = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨1, fun k => Subtype.ext ?_⟩
-    exact hfree k ω.out (MulAction.mem_stabilizer_iff.mp k.2)
-  rw [hstab, Nat.div_one]
-
 @[reducible, expose] def conjActionOn (K : Subgroup G) (S : Set (Subgroup G))
     (hS : ∀ k ∈ K, ∀ Y ∈ S, Y.map (MulAut.conj k).toMonoidHom ∈ S) : MulAction K S where
   smul k Y := ⟨Y.1.map (MulAut.conj (k : G)).toMonoidHom, hS k k.2 Y.1 Y.2⟩
-  one_smul Y := Subtype.ext (map_conj_one Y.1)
-  mul_smul k l Y := Subtype.ext (map_conj_mul Y.1 k l)
-
-theorem mem_normalizer_of_map_conj_eq [Finite G] {Y : Subgroup G} {k : G}
-    (hk : Y.map (MulAut.conj k).toMonoidHom = Y) : k ∈ Subgroup.normalizer (Y : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hy => hk ▸ conj_mem_map_conj hy
+  one_smul Y := Subtype.ext (map_conj_one' Y.1)
+  mul_smul k l Y := Subtype.ext (map_conj_mul_eq Y.1 k l)
 
 end General
 
@@ -195,7 +181,7 @@ theorem eq_coord_of_good {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : IsMa
       have hYν' : (Y : Subgroup G).map (MulAut.conj ν).toMonoidHom = Y := congrArg Subtype.val hYν
       obtain ⟨hYA, hY3, y, hy, hYy⟩ := Y.2
       exact hνA' (h.mem_of_normalizer_of_orderOf_three habel hA hYA hY3 hy hYy hν3
-        (mem_normalizer_of_map_conj_eq hYν'))
+        (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq hYν'))
     rw [hfix] at hmod
     rw [← Nat.card_coe_set_eq]
     exact (Nat.modEq_zero_iff_dvd.mp hmod)
@@ -209,22 +195,22 @@ theorem eq_coord_of_good {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : IsMa
           congrArg Subtype.val (hT4.isMulCommutative.is_comm.comm ⟨k⁻¹, hk'⟩
             ⟨x, (hmemT x).mpr (by rcases hx with rfl | rfl | rfl <;> simp)⟩)
         rintro Z (rfl | rfl | rfl)
-        · exact map_conj_eq_of_mem_normalizer (mem_normalizer_inf_centralizer (hTN hk')
+        · exact map_conj_eq_of_mem_normalizer' (mem_normalizer_inf_centralizer (hTN hk')
             (hcomm a (Or.inl rfl)).symm)
-        · exact map_conj_eq_of_mem_normalizer (mem_normalizer_inf_centralizer (hTN hk')
+        · exact map_conj_eq_of_mem_normalizer' (mem_normalizer_inf_centralizer (hTN hk')
             (hcomm b (Or.inr (Or.inl rfl))).symm)
-        · exact map_conj_eq_of_mem_normalizer (mem_normalizer_inf_centralizer (hTN hk')
+        · exact map_conj_eq_of_mem_normalizer' (mem_normalizer_inf_centralizer (hTN hk')
             (hcomm (a * b) (Or.inr (Or.inr rfl))).symm)
       have := hfix _ hk𝒞
-      rw [← map_conj_mul, inv_mul_cancel, map_conj_one] at this
+      rw [← map_conj_mul_eq, inv_mul_cancel, map_conj_one'] at this
       rw [this]
       exact hk𝒞
     let := conjActionOn T (𝒢 \ 𝒞) hS
     have : Finite (𝒢 \ 𝒞 : Set (Subgroup G)) := (Set.toFinite _).to_subtype
-    have := card_dvd_of_free (K := T) (X := (𝒢 \ 𝒞 : Set (Subgroup G))) (by
+    have := Sporadic.FischerOddCore.card_dvd_of_free (K := T) (X := (𝒢 \ 𝒞 : Set (Subgroup G))) (by
       rintro ⟨k, hk⟩ ⟨Y, hY⟩ hkY
       have hkY' : (Y : Subgroup G).map (MulAut.conj k).toMonoidHom = Y := congrArg Subtype.val hkY
-      have hkN := mem_normalizer_of_map_conj_eq hkY'
+      have hkN := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq hkY'
       obtain ⟨⟨hYA, hY3, y, hy, hYy⟩, hY𝒞⟩ := hY
       apply Subtype.ext
       change k = 1

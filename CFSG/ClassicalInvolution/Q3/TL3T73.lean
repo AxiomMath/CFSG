@@ -380,3 +380,16 @@ theorem exists_orderOf_eq_four_star {k : ℕ} {T : Finset (Fin k)} (hT : T.card 
 end Products
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TC.Thin
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+
+public theorem kleinOn_le_alternatingGroup {n : ℕ} (A : Finset (Fin n)) :
+    kleinOn A ≤ alternatingGroup (Fin n) := fun _ hσ =>
+  Equiv.Perm.mem_alternatingGroup.mpr (sign_of_mem_kleinOn hσ)
+
+end CFSG.ClassicalInvolution.Q3.TC.Thin

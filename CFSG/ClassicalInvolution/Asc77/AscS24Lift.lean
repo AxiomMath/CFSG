@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeULift
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Red
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -106,7 +107,7 @@ theorem linear_lift_of_centralizes {F : Type} [Field F] [Finite F] (h4 : 4 ≤ N
     have h1 : (Y.map θ').map φ = (M.subgroupOf (K ⊔ J)).map φ := by
       rw [Subgroup.map_map, hθ', hY, hMX']
     have h2 : Y.map θ' = M.subgroupOf (K ⊔ J) :=
-      ih8_eq_of_map_eq φ hker (hperfθ Y hYp) (RouteD.typeU_perfect_subgroupOf hMX hMp) h1
+      RouteD.eq_of_map_eq_of_perfect φ hker (hperfθ Y hYp) (typeU_perfect_subgroupOf hMX hMp) h1
     show Y.map ((K ⊔ J).subtype.comp θ') = M
     rw [← Subgroup.map_map, h2, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hMX]
   have hKθ : K ≤ θ.range ∧ J ≤ θ.range := by
@@ -173,7 +174,7 @@ theorem unitary_lift_of_centralizes {K₀ : Type} [Field K₀] [Finite K₀] {p 
     have h1 : (Y.map θ').map φ = (M.subgroupOf (K ⊔ J)).map φ := by
       rw [Subgroup.map_map, hθ', hY, hMX']
     have h2 : Y.map θ' = M.subgroupOf (K ⊔ J) :=
-      ih8_eq_of_map_eq φ hker (hperfθ Y hYp) (RouteD.typeU_perfect_subgroupOf hMX hMp) h1
+      RouteD.eq_of_map_eq_of_perfect φ hker (hperfθ Y hYp) (typeU_perfect_subgroupOf hMX hMp) h1
     show Y.map ((K ⊔ J).subtype.comp θ') = M
     rw [← Subgroup.map_map, h2, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hMX]
   have hKθ : K ≤ θ.range ∧ J ≤ θ.range := by

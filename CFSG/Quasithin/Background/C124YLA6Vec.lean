@@ -63,11 +63,6 @@ theorem kerB_iff (y : V6) : kerB y = true ↔ y = 0 ∨ y = fun _ => 1 := by
   revert y
   decide +kernel
 
-theorem allOnes_mem_core : allOnes 6 ∈ coreMod 6 := by
-  rw [mem_coreMod, Fin.sum_univ_six]
-  simp only [allOnes, toAdd_ofAdd]
-  decide
-
 theorem mem_ker_iff (m : PermMod 6) :
     m ∈ (FFModel.altDn 6).ker ↔ kerB (Multiplicative.toAdd m) = true := by
   rw [kerB_iff]
@@ -89,7 +84,7 @@ theorem mem_ker_iff (m : PermMod 6) :
       exact ⟨one_mem _, one_mem _⟩
     · have : m = allOnes 6 := Multiplicative.toAdd.injective (by simpa [allOnes] using h)
       rw [this]
-      exact ⟨Subgroup.mem_zpowers _, allOnes_mem_core⟩
+      exact ⟨Subgroup.mem_zpowers _, H13.VolI.allOnes_six_mem⟩
 
 theorem fix_iff (g : P6) (m : PermMod 6) :
     permAct 6 g m * m⁻¹ ∈ (FFModel.altDn 6).ker ↔ fixB g (Multiplicative.toAdd m) = true := by

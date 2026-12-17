@@ -26,12 +26,12 @@ end HeSetup
 
 set_option synthInstance.maxSize 1000 in
 set_option synthInstance.maxHeartbeats 200000 in
-private theorem he42ti_gl2_cent : ∀ g P Q : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M M' : M2, M ≠ 0 →
+public theorem he42ti_gl2_cent : ∀ g P Q : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M M' : M2, M ≠ 0 →
     g.val * M = M * g.val → g.val * (P.val * M * Q.valᵀ) = (P.val * M * Q.valᵀ) * g.val →
     g.val * M' = M' * g.val → g.val * (P.val * M' * Q.valᵀ) = (P.val * M' * Q.valᵀ) * g.val := by
   decide +kernel
 
-private theorem he42ti_normalizer_of_conj (S : HeSetup G) {n x : G} (hn : n ∈ S.N)
+public theorem he42ti_normalizer_of_conj (S : HeSetup G) {n x : G} (hn : n ∈ S.N)
     (hx : x ∈ S.B) (hx1 : x ≠ 1) (hnx : n * x * n⁻¹ ∈ S.B) :
     n ∈ normalizer (S.B : Set G) := by
   have hxZ : x ∈ S.A ⊓ S.A' := hx.1

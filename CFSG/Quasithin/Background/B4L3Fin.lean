@@ -237,3 +237,130 @@ theorem exists_invol_fixS : ∀ S : Finset Vec, IsPlane S → ∃ g : Γ, IsInvo
   decide +kernel
 
 end CFSG.Quasithin.L3
+
+end
+
+namespace CFSG.Quasithin.S1549D
+
+public theorem vec_sq (v : Multiplicative L3.Vec) : v ^ 2 = 1 := by
+  apply Multiplicative.toAdd.injective
+  funext i
+  have : (Multiplicative.toAdd v i) + Multiplicative.toAdd v i = 0 := by
+    generalize Multiplicative.toAdd v i = a
+    revert a
+    decide
+  simpa [pow_two] using this
+
+end CFSG.Quasithin.S1549D
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD
+
+public theorem L3.eq_of_basis {f g : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
+    (hg : ∀ a b, g (a + b) = g a + g b) (h : ∀ j : Fin 3, f (Pi.single j 1) = g (Pi.single j 1))
+    (v : L3.Vec) : f v = g v := by
+  have hf0 : f 0 = 0 := by
+    have := hf 0 0
+    rw [add_zero] at this
+    exact (add_eq_left.mp this.symm)
+  have hg0 : g 0 = 0 := by
+    have := hg 0 0
+    rw [add_zero] at this
+    exact (add_eq_left.mp this.symm)
+  have hs : ∀ j : Fin 3, ∀ a : ZMod 2, f (Pi.single j a) = g (Pi.single j a) := by
+    intro j a
+    have ha : a = 0 ∨ a = 1 := by revert a; decide
+    rcases ha with rfl | rfl
+    · rw [Pi.single_zero, hf0, hg0]
+    · exact h j
+  have hv : v = (Pi.single (0 : Fin 3) (v 0) : L3.Vec) + (Pi.single (1 : Fin 3) (v 1) : L3.Vec) +
+      (Pi.single (2 : Fin 3) (v 2) : L3.Vec) := by
+    funext i
+    fin_cases i <;> simp
+  rw [hv, hf, hf, hg, hg, hs, hs, hs]
+
+end CFSG.Quasithin.Vol2.Ch10.SecD
+
+namespace CFSG.Quasithin.H13.NQS134
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecC.vec_add_self' : ∀ a : L3.Vec, a + a = 0 := by decide
+
+end CFSG.Quasithin.H13.NQS134
+
+namespace CFSG.Quasithin.H13.X3324
+
+public theorem vec_neg : ∀ v : L3.Vec, -v = v := by decide
+
+end CFSG.Quasithin.H13.X3324
+
+namespace CFSG.Quasithin
+
+public theorem l3_eq_one_of_central (γ : L3.Γ) (hγ : ∀ δ : L3.Γ, γ * δ = δ * γ) : γ = 1 := by
+  obtain ⟨c, hc0, hcim⟩ := L3.invol_center L3.x12 L3.x12_invol
+  have hcγ : L3.act γ c = c := by
+    have hc : c ∈ L3.cim L3.x12 := by rw [hcim]; simp
+    obtain ⟨v, -, hv⟩ := Finset.mem_image.mp hc
+    have hv' : L3.act L3.x12 v - v = c := hv
+    have h1 : L3.act γ c ∈ L3.cim L3.x12 := by
+      refine Finset.mem_image.mpr ⟨L3.act γ v, Finset.mem_univ _, ?_⟩
+      show L3.act L3.x12 (L3.act γ v) - L3.act γ v = L3.act γ c
+      rw [← hv', L3.act_sub, ← L3.act_mul, ← L3.act_mul, hγ]
+    rw [hcim] at h1
+    simp only [Finset.mem_insert, Finset.mem_singleton] at h1
+    rcases h1 with h0 | h0
+    · exfalso
+      apply hc0
+      have := L3.act_inv_act γ c
+      rw [h0, L3.act_zero] at this
+      exact this.symm
+    · exact h0
+  apply L3.act_injective
+  intro v
+  by_cases hv : v = 0
+  · rw [hv, L3.act_zero]
+  · obtain ⟨δ, rfl⟩ := L3.act_trans c v hc0 hv
+    rw [← L3.act_mul, hγ, L3.act_mul, hcγ]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.L3Split
+open CFSG.Quasithin
+open L3
+
+public theorem L3_not_comm : ∃ a b : Γ, a * b ≠ b * a := by decide
+
+end CFSG.Quasithin.L3Split
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD
+
+public theorem L3.exists_act_eq {f : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
+    (hinj : Function.Injective f) : ∃ δ : L3.Γ, ∀ v, L3.act δ v = f v := by
+  have hf0 : f 0 = 0 := by
+    have := hf 0 0
+    rw [add_zero] at this
+    exact (add_eq_left.mp this.symm)
+  set M : Matrix (Fin 3) (Fin 3) (ZMod 2) := Matrix.of fun i j => f (Pi.single j 1) i with hM
+  have hMv : ∀ v, M.mulVec v = f v := by
+    refine L3.eq_of_basis (fun a b => Matrix.mulVec_add M a b) hf fun j => ?_
+    funext i
+    simp [hM, Matrix.mulVec, dotProduct, Pi.single_apply]
+  have hdet : M.det = 1 := by
+    have hne : M.det ≠ 0 := by
+      intro h0
+      obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
+      apply hv0
+      apply hinj
+      rw [← hMv, hv, hf0]
+    generalize M.det = d at hne ⊢
+    revert d
+    decide
+  exact ⟨⟨M, hdet⟩, fun v => hMv v⟩
+
+end CFSG.Quasithin.Vol2.Ch10.SecD
+
+namespace CFSG.Quasithin
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.act_injective (g : L3.Γ) : Function.Injective (L3.act g) := fun x y h => by
+  have := congrArg (L3.act g⁻¹) h
+  rwa [L3.act_inv_act, L3.act_inv_act] at this
+
+end CFSG.Quasithin

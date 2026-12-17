@@ -13,7 +13,7 @@ open CFSG Subgroup Equiv
 variable {X : Type} [Group X]
 
 theorem mem_alternatingGroup_fin_nine_of_eight {σ : Perm (Fin 9)} (h2 : σ * σ = 1)
-    (h8 : σ.support.card = 8) : σ ∈ alternatingGroup (Fin 9) := by
+    (h8 : σ.supportFinset.card = 8) : σ ∈ alternatingGroup (Fin 9) := by
   rw [Perm.mem_alternatingGroup, Perm.sign_of_cycleType,
     SixGen.cycleType_of_mul_self (k := 4) h2 (by norm_num) h8]
   decide
@@ -34,7 +34,7 @@ theorem false_of_eight_of_conj (S₀ : Sig36 X t J 9 e E D) (h33 : Sol78.Balance
     (hHN : normalizer (Sol78.signalizerCompletion E E : Set X) ≤ normalizer (M : Set X))
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ)
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) {Q Sc : Subgroup X}
@@ -52,7 +52,7 @@ theorem false_of_eight_of_conj (S₀ : Sig36 X t J 9 e E D) (h33 : Sol78.Balance
       Q ⊓ Q.map (MulAut.conj x).toMonoidHom = ⊥)
     {x g : X} (hxH : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hx2 : x * x = 1)
     (hgx : g⁻¹ * t * g = x) (hgH : g ∉ normalizer (Sol78.signalizerCompletion E E : Set X))
-    (h8 : (ρ ⟨x, hHN hxH⟩).support.card = 8) : False := by
+    (h8 : (ρ ⟨x, hHN hxH⟩).supportFinset.card = 8) : False := by
   classical
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
   have hxN : x ∈ normalizer (M : Set X) := hHN hxH
@@ -79,12 +79,12 @@ theorem false_of_eight_of_conj (S₀ : Sig36 X t J 9 e E D) (h33 : Sol78.Balance
   have hρx'' : ρ ⟨x'', hx''N⟩ = ρ ⟨h₂, hh₂N⟩ * (ρ ⟨h₁, hh₁N⟩ * ρ ⟨x, hxN⟩ * (ρ ⟨h₁, hh₁N⟩)⁻¹) *
       (ρ ⟨h₂, hh₂N⟩)⁻¹ := by
     rw [apply_conj_of_mem_normalizer ρ hh₂N hx'N hx''N, hρx']
-  have h8'' : (ρ ⟨x'', hx''N⟩).support.card = 8 := by
-    rw [hρx'', Perm.card_support_conj, Perm.card_support_conj]
+  have h8'' : (ρ ⟨x'', hx''N⟩).supportFinset.card = 8 := by
+    rw [hρx'', Perm.card_supportFinset_conj, Perm.card_supportFinset_conj]
     exact h8
   have hρx''1 : ρ ⟨x'', hx''N⟩ ≠ 1 := by
     intro h1
-    rw [h1, Perm.support_one, Finset.card_empty] at h8''
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at h8''
     omega
   have hx''Q : x'' ∉ Q := fun h1 =>
     hρx''1 (hρ.eq_one_of_mem_coreActionKernel (by norm_num) (hQK h1).2)
@@ -108,7 +108,7 @@ theorem false_of_eight_of_conj (S₀ : Sig36 X t J 9 e E D) (h33 : Sol78.Balance
     rwa [hg''def, show g * h₁⁻¹ * h₂⁻¹ * h₂ * h₁ = g by group] at h1
   have hd4'' : ∀ y ∈ Q, y * x'' = x'' * y → y ≠ 1 →
       ∀ hy : g'' * y * g''⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g'' * y * g''⁻¹, hy⟩).support.card := fun y hy hys hy1 hyN =>
+        6 ≤ (ρ ⟨g'' * y * g''⁻¹, hy⟩).supportFinset.card := fun y hy hys hy1 hyN =>
     S₀.six_le_card_support_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup θ hρ hQK hQ2
       hQcard htQ hQS hSH hS2 hCQ hh₂ hx''Q htQ hgs'' hx''2 hy hys hy1 hyN
   exact hL8 X t J e E D S₀ hW M hMH hMpc hJM hHN hsup θ ρ hρ hNoA9 Q Sc hQK hQ2 hQcard htQ hQS

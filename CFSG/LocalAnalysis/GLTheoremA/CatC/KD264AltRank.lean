@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltInner
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Rank
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Inner
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem isElemAbelian_map {p : ℕ} {A : Type*} [Group A] {f : A →* Y} (_hf : Function.Injective f)
-    {S : Subgroup A} (hS : IsElemAbelian p S) : IsElemAbelian p (S.map f) := by
-  have hcomm : ∀ u ∈ S.map f, ∀ v ∈ S.map f, u * v = v * u := by
-    intro u hu v hv
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hu
-    obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hv
-    have hst : s * t = t * s := by
-      have := hS.1.is_comm.comm (⟨s, hs⟩ : S) ⟨t, ht⟩
-      exact congrArg Subtype.val this
-    rw [← map_mul, ← map_mul, hst]
-  refine ⟨⟨⟨fun x y => Subtype.ext (hcomm x x.2 y y.2)⟩⟩, ?_⟩
-  intro x hx
-  obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.1 hx
-  rw [← hsx, ← map_pow, hS.2 s hs, map_one]
 
 omit [Finite Y] in
 theorem map_ker_psiHom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ n)
@@ -64,8 +49,8 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n
   have hf : Function.Injective f := K.subtype_injective.comp e.symm.injective
   set S' : Subgroup Y := S.map f with hS'def
   set C : Subgroup Y := B ⊓ Subgroup.centralizer (K : Set Y) with hCdef
-  have hS' : IsElemAbelian p S' := isElemAbelian_map hf hS
-  have hC : IsElemAbelian p C := isElemAbelian_mono hB inf_le_left
+  have hS' : IsElemAbelian p S' := KD264Gen.isElemAbelian_map hf hS
+  have hC : IsElemAbelian p C := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hS'K : ∀ y ∈ S', y ∈ K := by
     intro y hy
     obtain ⟨s, -, rfl⟩ := Subgroup.mem_map.1 hy
@@ -78,7 +63,7 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n
     rw [Subgroup.mem_centralizer_iff] at hcK
     exact (hcK y (hS'K y hy)).symm
   have hT : IsElemAbelian p (S' ⊔ C) :=
-    CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hS' hC hSC
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hS' hC hSC
   have hTle : Nat.card ↥(S' ⊔ C) ≤ Nat.card B := hmax (S' ⊔ C) le_top hT
   have hCN : C ≤ Subgroup.normalizer (S' : Set Y) := by
     intro c hc
@@ -117,7 +102,7 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hcen
   have hS'card : Nat.card S' = Nat.card S := Subgroup.card_map_of_injective hf
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [hinf, Subgroup.card_bot, mul_one, hS'card] at hprod
   have hCker : Nat.card C = Nat.card ψ.ker := card_inf_centralizer_eq_ker hp hp2 hn K hK e B hB
   have hkr := Subgroup.card_ker_mul_card_range ψ

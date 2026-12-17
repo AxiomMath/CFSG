@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.OddStandard.GlueL34
 public import CFSG.LocalAnalysis.OddStandard.L34FaithfulSL3
 public import CFSG.LocalAnalysis.OddStandard.L34FaithfulSeitz
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_seitz77Outcome {G : Type} [Group G] [Finite G] {L : Subgroup G}
       (fun _ => hQnab) (MulEquiv.piUnique (fun _ : Unit => G ⧸ center G)).symm
   let eG : G ≃* ↥(CFSG.layer (G ⧸ center G)) :=
     eQ.symm.trans ((MulEquiv.subgroupCongr hlayer).trans Subgroup.topEquiv).symm
-  have hcard : Nat.card (L ⧸ center L) = 20160 := GlueL34.card_eq_of_lieModel_psl34 h34
+  have hcard : Nat.card (L ⧸ center L) = 20160 := LieModel.card_psl_three_four h34
   rcases hout with hN | hii | ⟨X, _, hX, ⟨e⟩⟩
   ·
     rw [hO, bot_sup_eq] at hN
@@ -69,7 +70,7 @@ theorem false_of_seitz77Outcome {G : Type} [Group G] [Finite G] {L : Subgroup G}
       omega
     all_goals omega
   ·
-    have hXcard : Nat.card X = 20160 := GlueL34.card_eq_of_lieModel_psl34 hX
+    have hXcard : Nat.card X = 20160 := LieModel.card_psl_three_four hX
     have hXnt : Nontrivial X := by
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h

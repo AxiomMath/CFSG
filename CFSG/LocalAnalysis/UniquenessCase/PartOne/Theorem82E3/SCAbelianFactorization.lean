@@ -189,7 +189,7 @@ theorem centralizer_sup_pPrimeCore_eq_top_of_abelian_sylow_normalizer
     rw [show Nat.card K₀ = Nat.card K from Subgroup.card_map_of_injective R.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hKp
   have hK₀le : K₀ ≤ CFSG.pPrimeCore 3 X :=
-    CFSG.le_pPrimeCore_of_normal_coprime hK₀normal hK₀cop
+    ComponentInitial.le_pPrimeCore hK₀normal hK₀cop
   have hKT : K₀ ⊔ T = R := by
     rw [← hQmap, ← Subgroup.map_sup, hKsup, Subgroup.map_top, Subgroup.range_subtype]
   have hRle : R ≤ C ⊔ CFSG.pPrimeCore 3 X := by
@@ -269,7 +269,7 @@ theorem inf_le_pPrimeCore_of_rank_one_normalClosures
     have hlt : 1 < 3 ^ (Nat.card (N₁ ⊓ N₂ : Subgroup X)).factorization 3 :=
       Nat.one_lt_pow (by omega) (by norm_num)
     omega
-  exact CFSG.le_pPrimeCore_of_normal_coprime inferInstance
+  exact ComponentInitial.le_pPrimeCore inferInstance
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hno3)
 
 theorem top_le_sup_pPrimeCore_of_abelian_sylow_weaklyClosed

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -70,7 +74,7 @@ theorem mem_normalizer_pullP [Finite G] {e : L ≃* projImage (slPi π 3 (p ^ f)
           ((slAct e ⟨a, mem_normalizer_of_normal a⟩ m : projImage (slPi π 3 (p ^ f) K)) :
             ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk x') :
     a ∈ Subgroup.normalizer (pullP e X : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro g hg
   obtain ⟨hgL, x, hx, hxe⟩ := mem_pullP.mp hg
   obtain ⟨x', hx', hx'e⟩ := ha (e ⟨g, hgL⟩) x hx hxe.symm
@@ -152,7 +156,7 @@ theorem two_and_unitary_of_rank_fourP (hG : SectionFourHyp G) (hK : PiField π p
         rw [hσψ, coe_projOf, frobGL_tStd]
     have hle : E ≤ Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G) := by
       refine hEgen.trans ((Subgroup.closure_le _).mpr fun x hx => ?_)
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       rintro _ ⟨k, rfl⟩
       have : x * (t : G) ^ k * x⁻¹ = (t : G) ^ k := by
         rw [(Commute.zpow_right (hcomm x hx) k).eq, mul_inv_cancel_right]
@@ -272,17 +276,6 @@ section FieldRank
 
 variable {K : Type} [Field K]
 
-theorem diagUnits_one : diagUnits (1 : Kˣ) 1 1 = 1 := by
-  apply Units.ext
-  rw [Units.val_one, coe_diagUnits, ← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
-theorem diagUnits_inv (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel, diagUnits_one]
-
 theorem eq_of_diagUnits_mem_statedScalars {a b c : Kˣ}
     (h : diagUnits a b c ∈ StatedScalars (Fin 3) K) : a = c ∧ b = c := by
   obtain ⟨t, ht⟩ := h
@@ -315,14 +308,14 @@ theorem mk_diagE_ne_pow {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (n : ℕ) 
   have hpow : ∀ m : ℕ, diagUnits τu (τu ^ 2) 1 ^ m = diagUnits (τu ^ m) (τu ^ (2 * m)) 1 := by
     intro m
     induction m with
-    | zero => simp [diagUnits_one]
+    | zero => simp [Sec12.KS128Move.diagUnits_one]
     | succ m ih =>
       rw [pow_succ, ih, diagUnits_mul]
       congr 1 <;> group
   rw [hpow] at h
   have hs : (diagUnits (τu ^ n) (τu ^ (2 * n)) 1)⁻¹ * diagE τu ∈ StatedScalars (Fin 3) K := by
     rw [← mk_eq_one_iff_mem_statedScalars, map_mul, map_inv, h, inv_mul_cancel]
-  rw [diagUnits_inv, diagE, diagUnits_mul, inv_one, one_mul] at hs
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagE, diagUnits_mul, inv_one, one_mul] at hs
   obtain ⟨h0, h1⟩ := eq_of_diagUnits_mem_statedScalars hs
   rw [mul_one] at h1
   rw [inv_mul_eq_one] at h0
@@ -382,7 +375,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
     rw [mem_slPi_iff hπ]
     refine ⟨mul_mem ((scalar_mem_glPi_iff hK _).mpr (inv_mem hμT))
       (diagUnits_mem_glPi hK hτuT (one_mem _) (one_mem _)), ?_⟩
-    rw [hD₂, Units.val_mul, Matrix.det_mul, det_scalar_three, coe_diagE, det_diagonal,
+    rw [hD₂, Units.val_mul, Matrix.det_mul, det_scalar_val, coe_diagE, det_diagonal,
       Fin.prod_univ_three]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, mul_one, Units.val_inv_eq_inv_val, inv_pow, hμ3, hτu, Units.val_mk0]
@@ -421,7 +414,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
           exact Units.ext (by rw [Units.val_pow_eq_pow_val, hτu, Units.val_mk0, hτ,
             Units.val_one])
         rw [diagE, pow_three, diagUnits_mul, diagUnits_mul, hτu3, mul_one, mul_one,
-          diagUnits_one]
+          Sec12.KS128Move.diagUnits_one]
       rw [this, map_one]
       rfl)
     rw [← Subgroup.coe_pow, this, Subgroup.coe_one]
@@ -437,7 +430,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
     apply commute_of_slAct_eqP (e := e)
     rw [hx₁, MulEquiv.apply_symm_apply]
     apply Subtype.ext
-    rw [hσψ, coe_projOf, frobGL_diagTau hτ hψτ]
+    rw [hσψ, coe_projOf, LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq hτ hψτ]
   have hσx₂ : σ * (x₂ : G) = x₂ * σ := by
     apply commute_of_slAct_eqP (e := e)
     rw [hx₂, MulEquiv.apply_symm_apply]
@@ -454,7 +447,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
     fin_cases i <;> simp [hτu, hψτ]
   have hx₁1 : (x₁ : G) ≠ 1 := by
     intro h
-    apply diagTau_not_mem_statedScalars hτ hτ1
+    apply Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1
     rw [← mk_eq_one_iff_mem_statedScalars, ← he₁, show x₁ = 1 from Subtype.ext h, map_one]
     rfl
   have hx₂n : ∀ n : ℕ, (x₂ : G) ≠ (x₁ : G) ^ n := by
@@ -474,7 +467,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
     rintro x y hxy _ ⟨k, rfl⟩
     exact ((Commute.zpow_left (show Commute y x from hxy.symm) k)).eq
   have hE₁e : CFSG.Assembly.IsElemAbelian 3 E₁ := by
-    have := isElemAbelian_sup_zpowers (isElemAbelian_bot (G := G)) hc3' (fun a ha => by
+    have := isElemAbelian_sup_zpowers (LocalAnalysis.GLTheoremA.H1017.isElemAbelian_bot_three (G := G)) hc3' (fun a ha => by
       rw [Subgroup.mem_bot.mp ha, one_mul, mul_one])
     rwa [bot_sup_eq] at this
   have hE₂e : CFSG.Assembly.IsElemAbelian 3 E₂ :=
@@ -519,7 +512,7 @@ theorem two_and_unitary_of_field (hG : SectionFourHyp G) (hK : PiField π p f K)
     refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
     · exact hdiag c 1 (isPGLAtP_of_mem_centralizer e hcC) (fun i j hij => by
         rw [Units.val_one, Matrix.one_apply_ne hij])
-    · exact hdiag _ _ hx₁P (diagTau_offdiag hτ)
+    · exact hdiag _ _ hx₁P (Sec14.L3PGL.offDiag_diagTau hτ)
     · refine hdiag _ _ hx₂P fun i j hij => ?_
       rw [hD₂, Units.val_mul, GeneralLinearGroup.coe_scalar, coe_diagE, Matrix.scalar_apply,
         diagonal_mul_diagonal, diagonal_apply_ne _ hij]

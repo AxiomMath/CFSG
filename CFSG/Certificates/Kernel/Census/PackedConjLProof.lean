@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Census.PackedConjL
 public import CFSG.Certificates.Kernel.Census.PackedLProof
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -46,7 +47,7 @@ theorem fitW_spec {W : Nat} {l : List Nat} (h : fitW W l = true) : ∀ x ∈ l, 
 
 theorem getW_eq {W : Nat} {a : Array Nat} (h : fitW W a.toList = true) (k : Nat) :
     getW W (packW W a.toList) k = a[k]! := by
-  rw [getW_packW W _ (fitW_spec h), getElem!_eq_toList_getDL]
+  rw [getW_packW W _ (fitW_spec h), getElem!_eq_toList_getD]
   rfl
 
 section Checks
@@ -65,11 +66,11 @@ theorem prootL_eq {nodes : Array NodeP} {cN : Array ArrCertP}
   · have hb : Nat.blt r.1 nodes.size = true := by rw [Nat.blt_eq]; exact h1
     have hm : (nodes.map NodeP.basis)[r.1]! = nodes[r.1]!.basis := by
       rw [getElem!_pos _ r.1 (by simpa using h1), getElem!_pos nodes r.1 h1, Array.getElem_map]
-    rw [hb, hm, hc r.1 h1, pmem_pmaskCert, ← getElem!_eq_toList_getDL]
+    rw [hb, hm, hc r.1 h1, pmem_pmaskCert, ← getElem!_eq_toList_getD]
     generalize nodes[r.1]! = nd
     cases nd with
     | mk b wt ch =>
-      simp only [strictB_eqL, Bool.true_and]
+      simp only [C690.gcSB, Bool.true_and]
       rw [range_all_getElem! b _ (fun x => Nat.beq x (pconjT n w cs[r.2]! ci[r.2]! u) ||
         Nat.beq x (pid n w)) (fun _ _ => rfl)]
       simp only [Bool.and_assoc]
@@ -85,7 +86,7 @@ theorem prootsL_eq {W : Nat} {nodes : Array NodeP} {cN : Array ArrCertP}
     prootsL n w W nodes cs ci l =
       l.all fun ur => prootOKC n w (nodes.map NodeP.basis) cN cs ci ur.1 ur.2 := by
   unfold prootsL
-  simp only [strictB_eqL]
+  simp only [C690.gcSB]
   congr 1
   funext ur
   exact prootL_eq hc (getW_eq hcs) (getW_eq hci) ur.1 ur.2

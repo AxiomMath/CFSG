@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairPair
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSUHolds
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG.LieType.BorelTits (unitaryInvolution)
 open scoped commutatorElement
 
 namespace SURepair
-
-theorem commutator_le_left_of_le_normalizer {G : Type} [Group G] {T B : Subgroup G}
-    (hBT : B ≤ Subgroup.normalizer (T : Set G)) : ⁅T, B⁆ ≤ T := by
-  rw [Subgroup.commutator_le]
-  intro t ht b hb
-  rw [commutatorElement_def]
-  have h1 : b * t⁻¹ * b⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp (hBT hb) _).mp (T.inv_mem ht)
-  have h2 := T.mul_mem ht h1
-  rwa [show t * (b * t⁻¹ * b⁻¹) = t * b * t⁻¹ * b⁻¹ by group] at h2
 
 section Aut
 
@@ -196,7 +189,7 @@ theorem ggUnitaryBTwoLocalInput_holds : GGUnitaryBTwoLocalInput := by
     have := hAc u
     rwa [inv_inv] at this
   have hle := SURepair.commutator_le_range h hn4 hker hC hT2 hTN hBT hB
-  have hTBT := SURepair.commutator_le_left_of_le_normalizer hBT
+  have hTBT := commutator_le_left_of_le_normalizer hBT
   refine ⟨T ⊓ ggG0 p B x L D J, inf_le_right, ?_, hT2.to_le inf_le_left, fun b hb => ?_⟩
   · intro hbot
     apply hTB

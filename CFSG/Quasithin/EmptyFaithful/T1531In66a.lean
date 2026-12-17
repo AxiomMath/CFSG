@@ -170,7 +170,7 @@ theorem Y_facts (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
   have hpY : p ∈ autI hV (Y153 Mc M) := by
     have h1 : autI hV (Y153 Mc M) = oTwoUpper (autI hV M) := c.hyp.autOn_Y153 h113
     rw [h1]
-    exact mem_oTwoUpper_of_odd hpX (odd_orderOf_of_pow_three hp3)
+    exact mem_oTwoUpper_of_odd hpX (ComponentClassification.HarrisLit.P1.odd_orderOf_of_pow_three hp3)
   obtain ⟨y₀, hy₀Y, hy₀p⟩ := (mem_autI hV).1 hpY
   have hy₀E : (y₀ : G) ∈ Subgroup.normalizer (E : Set G) :=
     (mem_normalizer_iff_stab hV hEV y₀.2).2 (hy₀p ▸ hpS)
@@ -192,7 +192,7 @@ theorem Y_facts (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     have hpYE : p ∈ autI hV (YE153 Mc M E) := hconv ▸ convI_mem_autI hV hyYE hyN
     have hfix : fixV (Subgroup.zpowers p) = ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).2 fun w hw => hpfix w ?_
-      exact mem_fixV_zpowers_iff.mp hw
+      exact mem_fixV_zpowers_iff_apply.mp hw
     have hrk := rk_commV_add_rk_fixV p
     rw [hfix, rk_bot] at hrk
     have htop : commV (Subgroup.zpowers p) = ⊤ :=

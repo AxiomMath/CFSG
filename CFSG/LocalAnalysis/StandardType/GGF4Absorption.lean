@@ -54,7 +54,7 @@ private theorem ggF4_join_nonempty {G : Type} [Group G] [Finite G] {p : ℕ}
   have hxB : x ∈ B := hc.1.2.2.2.2.2.2.1.2.1
   have hxinf : (x : G) ∈ B ⊓ Subgroup.centralizer (K : Set G) := ⟨hxB, hxC⟩
   rw [inf_centralizer_eq_zpowers_of_sHat hN.1] at hxinf
-  have hyx : y ∉ Subgroup.zpowers x := GGConfig.not_mem_zpowers_of_ggNbr hc hN
+  have hyx : y ∉ Subgroup.zpowers x := ggQ2tnBig_nbr_not_mem_zpowers hc hN
   have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
   have hx1 : x ≠ 1 := hc.1.2.2.2.2.2.2.1.2.2.1
   have hxpow : x ^ p = 1 := hBs.2 x hxBs
@@ -89,7 +89,7 @@ theorem ggF4_join_fix_one {G : Type} [Group G] [Finite G] {p : ℕ}
     have hmem : (b : G) ∈ B ⊓ Subgroup.centralizer (K : Set G) := ⟨hbB, hbC⟩
     rwa [inf_centralizer_eq_zpowers_of_sHat hN.1] at hmem
   have hc : GGConfig p B Bs x L D J := hR.1.1
-  have hyx : y ∉ Subgroup.zpowers x := GGConfig.not_mem_zpowers_of_ggNbr hc hN
+  have hyx : y ∉ Subgroup.zpowers x := ggQ2tnBig_nbr_not_mem_zpowers hc hN
   have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
   obtain ⟨hp, hBs, hxBs, hLx, h4⟩ := hc.tableB_facts
   have hypow : y ^ p = 1 := hBs.2 y (hc.2.1.1 hN.1.2.1)
@@ -301,7 +301,7 @@ private theorem ggF4_join_chosen_hex
       (Nat.card ↥(ggAutomizer K' Bs) = 24 ∨ Nat.card ↥(ggAutomizer K' Bs) = 48) := by
   intro K' hK'
   have hy'1 : y' K' hK' ≠ 1 := fun h =>
-    GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 (hN' K' hK') (h ▸ Subgroup.one_mem _)
+    ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 (hN' K' hK') (h ▸ Subgroup.one_mem _)
   exact ggF4_join_endpoint hR hP hF4 hfixA (hfixN K' hK') hy'1
     (hRM _ _ (hN' K' hK')) (hWK _ _ (hN' K' hK'))
 
@@ -369,7 +369,7 @@ private noncomputable def ggF4_join_endpoints
   have hfixLinL : GGFixLineComp Bs x L := ggF4_join_fixLine_L hR hFixL
   have hfixLinK : GGFixLineComp Bs y K := ggF4_join_fixLine_nbr hR hB hF1 hn
   have hy1 : y ≠ 1 := fun h =>
-    GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 hn (h ▸ Subgroup.one_mem _)
+    ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 hn (h ▸ Subgroup.one_mem _)
   let C := ggF4_join_chosen hR hP hF4 hFixL hRM hWK hF1
   let tL : MulAut ↥Bs := Classical.choose
     (ggF4_join_endpoint hR hP hF4 hfixA hfixLinL hx1 le_sup_left hWL)
@@ -398,9 +398,9 @@ private theorem ggF4_join_frame_cond {G : Type} [Group G] [Finite G] {p : ℕ} [
   have hx'1 : (⟨x, E.fixL.mem⟩ : ↥Bs) ≠ 1 :=
     fun h => hx1 (by simpa using congrArg Subtype.val h)
   have hyi : (E.y i hi : G) ∉ Subgroup.zpowers (x : G) :=
-    GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 (E.nbr i hi)
+    ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 (E.nbr i hi)
   have hyj : (E.y j hj : G) ∉ Subgroup.zpowers (x : G) :=
-    GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 (E.nbr j hj)
+    ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 (E.nbr j hj)
   have hclos : (E.y j hj : G) ∈ Subgroup.closure ({(x : G), (E.y i hi : G)} : Set G) :=
     GGNbr.mem_closure_pair (E.nbr j hj) (E.nbr i hi)
   exact ggF4_frame (tL := E.tL) (t₁ := E.t i) (t₂ := E.t j)
@@ -499,7 +499,7 @@ private theorem ggF4_join_nbr_le
   have hAind : ggAutomizerJoin L Bs 𝒦 ≤ ggInduced ⊤ Bs := ggAutomizerJoin_le_ggInduced_top L 𝒦
   have hAH : ggAutomizerJoin L Bs 𝒦 ≤ ggAutomizer (L ⊔ ⨆ K' ∈ 𝒦, K') Bs :=
     ggF4_join_automizer_le 𝒦
-  have hyNot : y ∉ Subgroup.zpowers x := GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 hn
+  have hyNot : y ∉ Subgroup.zpowers x := ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 hn
   have hy1 : y ≠ 1 := fun h => hyNot (h ▸ Subgroup.one_mem _)
   have E := ggF4_join_endpoints hR hP hF4 hFixL hWL hRM hWK hF1 hn
   obtain ⟨w, hwA, hw | ⟨i, hi, hw⟩⟩ :=
@@ -510,7 +510,7 @@ private theorem ggF4_join_nbr_le
   · exact ggF4_join_absorb hP hF4 hp2 hBs hNT hAind hAH hRM E hn hy1 (E.fixN i hi)
       (le_sup_of_le_right (le_iSup₂_of_le i hi le_rfl))
       ((hR.1.2.2.1.2 _ _ (E.nbr i hi)).le_normalizer)
-      (fun h => GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 (E.nbr i hi) (h ▸ Subgroup.one_mem _))
+      (fun h => ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 (E.nbr i hi) (h ▸ Subgroup.one_mem _))
       (hRM _ _ (E.nbr i hi)) (E.tN_mem i hi) (E.tN_refl i hi) (E.tN_inv i hi)
       (E.tN_comm i hi) (E.tN_card i hi) hwA hw
 

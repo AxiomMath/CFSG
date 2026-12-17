@@ -3,6 +3,7 @@ module
 public import Certificates.Data.E6CaseI
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Core
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Defs
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -25,14 +26,14 @@ theorem pairZ_castL_eq {k : ℕ} (hk : k < e6Certificate.roots.length) (vec : Li
   unfold pairZ castL dotL
   rw [vecs_getD e6Certificate hk, sum_zipWith_ofFn_left]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [getD_map_natCast]
+  rw [getD_map_cast]
 
 theorem killBit_iff {r : ℕ} (hr : r < 72) (n : ℕ) :
     killBit (RootTables.ofCert e6Certificate) r n = true ↔
       triPairing (vec3 (τ := .E6) (digits3 .E6 n)) (e6Certificate.root r) = 0 := by
   have h2 : ((pairZ (RootTables.ofCert e6Certificate) r (castL (digits3 .E6 n)) : ℤ) :
       ZMod 3) = triPairing (vec3 (τ := .E6) (digits3 .E6 n)) (e6Certificate.root r) := by
-    rw [pairZ_castL_eq (len72 ▸ hr), Int.cast_sum]
+    rw [pairZ_castL_eq (C2E6Std.length_e6Certificate ▸ hr), Int.cast_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
     simp only [vec3, Int.cast_mul, Int.cast_natCast]
     ring

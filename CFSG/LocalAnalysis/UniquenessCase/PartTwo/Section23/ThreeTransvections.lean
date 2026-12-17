@@ -8,13 +8,11 @@ public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
 public import CFSG.Quasithin.Vol2.Ch11SecGOdd2
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.ActionOnSub
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure312Defs
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Nine
@@ -33,6 +31,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -136,7 +137,7 @@ theorem image_eq_top
   have hφa : InG Y φ a := hfull₁ a haW₁
   have hψb : InG Y ψ b := hfull₂ b hbW₂
   have hφb : φ b = 1 := by
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (φ b) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ b) with h0 | h1
     · exact absurd ((hker₁ b).mp h0) hbW₁
     · exact h1
   have hψa : ψ a = 0 := (hker₂ a).mpr haW₂
@@ -148,7 +149,7 @@ private theorem sup_span_eq_top_of_ker_eq
     (hker : ∀ v, φ v = 0 ↔ v ∈ W) {x : V} (hxW : x ∉ W) :
     W ⊔ Submodule.span (ZMod 2) {x} = ⊤ := by
   have hφx : φ x = 1 := by
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (φ x) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ x) with h0 | h1
     · exact absurd ((hker x).mp h0) hxW
     · exact h1
   rw [eq_top_iff]
@@ -179,7 +180,7 @@ private theorem le_axis_of_isInvariant
   intro x hxX
   by_contra hxW
   have hφx : φ x = 1 := by
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (φ x) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ x) with h0 | h1
     · exact absurd ((hker x).mp h0) hxW
     · exact h1
   have htop := sup_span_eq_top_of_ker_eq hker hxW
@@ -197,11 +198,11 @@ private theorem le_axis_of_isInvariant
   rw [tv_apply, hφx, one_smul] at hmemX
   refine haX ?_
   have hthis : x + a + x ∈ X := by
-    simpa [sub_eq_add_neg, CFSG.GroupTheory.GLnTwoSplitting.two_neg] using
+    simpa [sub_eq_add_neg, neg_eq_self'] using
       X.sub_mem hmemX hxX
   rw [show x + a + x = a by
     rw [add_assoc, add_comm a x, ← add_assoc,
-      CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self, zero_add]] at hthis
+      f2_add_self, zero_add]] at hthis
   exact hthis
 
 private theorem map_invariant_of_normal
@@ -365,7 +366,7 @@ private theorem mQuot_conj_eq_one_of_InCalO {U M : Subgroup G} {g : G}
     have hne : E3.mQuot Ug M ≠ 0 := by
       intro h0
       have hzero : E3.mQuot Ug (Ug ⊓ M) = 0 := by
-        rw [CFSG.Quasithin.Vol2.Ch11.SecG.mQuot_inf_left]
+        rw [WeakClosure81.mQuot_inf_left]
         exact h0
       exact hO.1.1 (inf_eq_left.mp ((E3.mQuot_eq_zero_iff hUgP inf_le_left).mp hzero))
     omega
@@ -374,7 +375,7 @@ private theorem mQuot_conj_eq_one_of_InCalO {U M : Subgroup G} {g : G}
     have hne : E3.mQuot U Mg ≠ 0 := by
       intro h0
       have hzero : E3.mQuot U (U ⊓ Mg) = 0 := by
-        rw [CFSG.Quasithin.Vol2.Ch11.SecG.mQuot_inf_left]
+        rw [WeakClosure81.mQuot_inf_left]
         exact h0
       exact hO.2.1 (inf_eq_left.mp
         ((E3.mQuot_eq_zero_iff (IsElemAbelian.isPGroup hU) inf_le_left).mp hzero))

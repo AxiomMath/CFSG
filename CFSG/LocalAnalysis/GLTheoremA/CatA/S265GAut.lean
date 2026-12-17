@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenF4Noninner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265G
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.RankThree.Chevalley
 
 set_option linter.unusedSectionVars false
-
-private theorem card_eq_inf_ker_mul_map {Γ Γ' : Type*} [Group Γ] [Group Γ'] (φ : Γ →* Γ')
-    (S : Subgroup Γ) :
-    Nat.card S = Nat.card (S ⊓ φ.ker : Subgroup Γ) * Nat.card (S.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp S.subtype)
-  have hker : (φ.comp S.subtype).ker.map S.subtype = S ⊓ φ.ker := by
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact Subgroup.mem_inf.2 ⟨s.2, hs⟩
-    · intro hx
-      obtain ⟨hxS, hxk⟩ := Subgroup.mem_inf.1 hx
-      exact ⟨⟨x, hxS⟩, hxk, rfl⟩
-  have hrange : (φ.comp S.subtype).range = S.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h, hrange, ← hker, Subgroup.card_map_of_injective S.subtype_injective]
-
-private theorem apply_eq_of_commute_conj_of_center {H : Type*} [Group H]
-    (hZ : Subgroup.center H = ⊥) {α : MulAut H} {g : H}
-    (h : α * MulAut.conj g = MulAut.conj g * α) : α g = g := by
-  apply mulAut_conj_injective_of_center_eq_bot hZ
-  ext y
-  have hy := congrArg (fun φ : MulAut H => φ (α⁻¹ y)) h
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self] at hy
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  exact hy
 
 section F4Eight
 
@@ -71,7 +46,7 @@ theorem card_le_three_mul_card_inf_conj (hK : Nat.card K = 2 ^ 3)
       MulAut (adjointGroup .F4 K)).range) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Θ, hker⟩ := exists_outHom_F4Eight hK
-  have h := card_eq_inf_ker_mul_map Θ E
+  have h := card_eq_card_inf_ker_mul_card_map Θ E
   rw [hker] at h
   have hmap : Nat.card (E.map Θ) ≤ 3 := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (hE.map Θ)
@@ -107,7 +82,7 @@ variable
 
 theorem apply_eq_of_commute_conj {α : MulAut (adjointGroup τ K)} {g : adjointGroup τ K}
     (h : α * MulAut.conj g = MulAut.conj g * α) : α g = g :=
-  apply_eq_of_commute_conj_of_center center_adjointGroup_eq_bot h
+  fix_of_commute_conj center_adjointGroup_eq_bot h
 
 end Center
 

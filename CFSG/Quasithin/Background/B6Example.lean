@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,9 +18,6 @@ private theorem card_zpowers_swap :
     intro h
     have := congrArg (fun f : Equiv.Perm (Fin 3) => f 0) h
     simp at this)
-
-private theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
 
 private theorem mem_zpowers_swap {x : Equiv.Perm (Fin 3)}
     (hx : x ∈ Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1)) : x = 1 ∨ x = Equiv.swap 0 1 := by
@@ -63,7 +61,7 @@ theorem minParabolic_perm_three :
         (Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1)).index :=
       Subgroup.relIndex_top_right _
     have h := Subgroup.index_mul_card (Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1))
-    rw [B6.card_zpowers_swap, B6.card_perm_three] at h
+    rw [B6.card_zpowers_swap, card_perm_three] at h
     rw [e]
     have : (Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1)).index = 3 := by omega
     rw [this]
@@ -81,7 +79,7 @@ theorem minParabolic_perm_three :
       rw [lt_top_iff_ne_top]
       intro h
       have h2 := B6.card_zpowers_swap
-      rw [h, Subgroup.card_top, B6.card_perm_three] at h2
+      rw [h, Subgroup.card_top, card_perm_three] at h2
       omega
     rw [isUniqueMaxOver_iff]
     refine ⟨⟨hlt, fun K hK _ => ?_⟩, le_rfl, fun N hN hTN => ?_⟩

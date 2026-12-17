@@ -50,7 +50,7 @@ theorem pRank_chevAut_ge {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
         have hB' := hB.2 a a.2
         exact Subtype.ext (by simpa using hB')
       rw [← ha, ← map_pow, hpow, map_one]
-  obtain ⟨k, hk'⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨k, hk'⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   have hrk : r ≤ k := by
     rw [hk'] at hpow
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hpow

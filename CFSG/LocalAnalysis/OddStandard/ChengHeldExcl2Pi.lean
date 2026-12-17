@@ -46,7 +46,7 @@ theorem isConj_q_pi_of_graph {z : G} (hzX : z ∈ d.X) (hzQS : z ∉ d.QS) (hz2 
   obtain ⟨x, hxV, hx1, hxQS⟩ := K.exists_conj_mem_QS (E := K.c.V)
     (by rw [K.sf.card_V]; norm_num) hVX
   have hxS : x ∈ d.S := hVS hxV
-  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (mem_sup_right hxS) (hVz x hxV)
+  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (Subgroup.mem_sup_right hxS) (hVz x hxV)
     (K.sf.V_sq x hxV) hx1 hxQS
   have hzt : cj K.c.t z = K.c.t⁻¹ := by
     simp only [Kind.Act, ↓reduceIte] at hact
@@ -104,7 +104,7 @@ theorem isConj_q_pi_of_unitary {z : G} (hzX : z ∈ d.X) (hzQS : z ∉ d.QS) (hz
     have e : g₀ * x * g₀⁻¹ = (g₀ * s * g₀⁻¹) * (g₀ * s * g₀⁻¹) := by rw [← hxs]; group
     rw [e]
     exact K.c.sq_mem_QS K.hα K.h K.hP K.hQ hsX
-  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (mem_sup_right hxS) hxz hx2 hx1 hx'
+  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (Subgroup.mem_sup_right hxS) hxz hx2 hx1 hx'
   have hzxz : z * x = x * z := hxz.symm
   have hzx2 : (z * x) * (z * x) = 1 := by
     calc z * x * (z * x) = z * (x * z) * x := by group
@@ -129,7 +129,7 @@ theorem isConj_q_pi_zero : IsConj d.q K.c.pi := by
   obtain ⟨hyX, hyQS, hact⟩ := K.c.rep_mem k y hrep
   have hzX : y * x ∈ d.X := d.X.mul_mem hyX (d.Q_le_X hxQ)
   have hzQS : y * x ∉ d.QS := fun h => hyQS (by
-    have := mul_mem h (d.QS.inv_mem (mem_sup_left hxQ))
+    have := mul_mem h (d.QS.inv_mem (Subgroup.mem_sup_left hxQ))
     simpa using this)
   have hact' := K.act_mul_Q hyX hxQ hact
   cases k

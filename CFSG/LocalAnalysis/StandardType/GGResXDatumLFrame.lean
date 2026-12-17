@@ -15,29 +15,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l04fLC_automizer_fixes_x {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hcfg : GGConfig p B Bs x L D J) (hxBs : x ∈ Bs) :
-    ∀ ψ ∈ ggAutomizer L Bs, ψ ⟨x, hxBs⟩ = ⟨x, hxBs⟩ := by
-  have hcent : L ≤ Subgroup.centralizer ({x} : Set G) := hcfg.tableB_facts.2.2.2.1
-  have hle : ggAutomizer L Bs ≤ MulAction.stabilizer (MulAut ↥Bs) (⟨x, hxBs⟩ : ↥Bs) := by
-    rw [ggAutomizer, Subgroup.closure_le]
-    intro ψ hψ
-    obtain ⟨g, hgL, -, hg⟩ := hψ
-    have hmem : g ∈ Subgroup.centralizer ({x} : Set G) := hcent hgL
-    have hcomm : g * x = x * g :=
-      ((Subgroup.mem_centralizer_iff.mp hmem) x (by simp)).symm
-    change ψ • (⟨x, hxBs⟩ : ↥Bs) = (⟨x, hxBs⟩ : ↥Bs)
-    rw [MulAut.smul_def]
-    apply Subtype.ext
-    have h : ((ψ ⟨x, hxBs⟩ : ↥Bs) : G) = g * x * g⁻¹ := by
-      have h1 := hg (⟨x, hxBs⟩ : ↥Bs)
-      simpa using h1
-    rw [h, hcomm]
-    group
-  intro ψ hψ
-  simpa only [MulAction.mem_stabilizer_iff, MulAut.smul_def] using hle hψ
-
 theorem ggResXDatum_lframe (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp p B Bs x L D J y K) (hx : x ∈ Bs) (hdat : GGResXDatum p Bs L) (V : Type)
@@ -161,7 +138,7 @@ theorem ggResXDatum_lframe (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G]
       have hmem : φ i ∈ ggAutomizer L Bs := by
         rw [hgen]
         exact Subgroup.subset_closure ⟨i, rfl⟩
-      exact l04fLC_automizer_fixes_x hH.1 hx (φ i) hmem
+      exact l6aF_automizer_fixes_x hH.1 hx (φ i) hmem
   · intro h0
     have hzero : Additive.ofMul (⟨x, hx⟩ : ↥Bs) = 0 := by
       apply ι.injective
@@ -170,7 +147,7 @@ theorem ggResXDatum_lframe (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G]
     have h1 : (⟨x, hx⟩ : ↥Bs) = 1 := by
       have h := Additive.ofMul.injective hzero
       simpa using h
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
 
 end CFSG.StandardType
 

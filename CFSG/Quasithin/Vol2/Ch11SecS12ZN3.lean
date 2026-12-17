@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec1Defs
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZJ
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZK
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,16 +18,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace ZN3
-
-omit [Finite G] in
-theorem le_normalizer_of_inner {L J : Subgroup G}
-    (hinn : ∀ ℓ ∈ L, ∃ j ∈ J, j⁻¹ * ℓ ∈ Subgroup.centralizer (J : Set G)) :
-    L ≤ Subgroup.normalizer (J : Set G) := by
-  intro ℓ hℓ
-  obtain ⟨j, hj, hjc⟩ := hinn ℓ hℓ
-  have e : ℓ = j * (j⁻¹ * ℓ) := by group
-  rw [e]
-  exact Subgroup.mul_mem _ (Subgroup.le_normalizer hj) (Subgroup.centralizer_le_normalizer _ hjc)
 
 end ZN3
 
@@ -198,7 +189,7 @@ theorem exists_component_le_of_uniqueM {M X₁ L : Subgroup G} (hUM : IsUniqueM 
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hc hx)).symm
   have e₁ : ℓ₁ = k₁ * (k₁⁻¹ * ℓ₁) := by group
   have e₂ : ℓ₂ = k₂ * (k₂⁻¹ * ℓ₂) := by group
-  rw [e₁, e₂, commutatorElement_mul_mul (hcomm hc₁ (hKE hk₂)) (hcomm hc₁ hc₂E)
+  rw [e₁, e₂, LocalAnalysis.GLTheoremA.S267.HqRank.commutatorElement_mul_mul (hcomm hc₁ (hKE hk₂)) (hcomm hc₁ hc₂E)
     (hcomm hc₂ (hKE hk₁)), commutatorElement_def]
   exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
 

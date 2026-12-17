@@ -5,6 +5,9 @@ public import CFSG.Fischer.Classification.Unitary.Model
 public import CFSG.Fischer.Classification.Recognition.Main
 public import CFSG.ClassicalGroups.Symplectic.Perfect
 public import CFSG.LargeExtraspecial.S12TriA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,13 +18,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 open Subgroup Matrix CFSG.Open CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classification
 open scoped commutatorElement
-
-theorem commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (h : commutator H = ⊤) : commutator G = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  rw [← apply_mem_commutator_iff φ, h]
-  exact mem_top _
 
 theorem triResult_symp {G : Type} [Group G] {D : Set G} {t : G} (htG : t ∉ commutator G)
     (h2 : ∃ m : ℕ, 2 ≤ m ∧ ∃ b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2),
@@ -52,7 +48,7 @@ theorem triResult_symp {G : Type} [Group G] {D : Set G} {t : G} (htG : t ∉ com
         (f := (TauCeti.GLSymplecticFin.mulEquivGLSymplectic m (ZMod 2)).toMonoidHom)
         (MulEquiv.surjective _)
     apply htG
-    rw [commutator_eq_top_of_mulEquiv ψ hperf.commutator_eq_top]
+    rw [commutator_eq_top_of_mulEquiv' ψ hperf.commutator_eq_top]
     exact mem_top t
 
 theorem false_unitary {G : Type} [Group G] {D : Set G} {t : G} (htG : t ∉ commutator G)
@@ -65,7 +61,7 @@ theorem false_unitary {G : Type} [Group G] {D : Set G} {t : G} (htG : t ∉ comm
   obtain ⟨m, hm, hmodel⟩ := h4
   obtain ⟨φ, -⟩ := fischerCentralQuotientModel_iff_U2.1 hmodel
   apply htG
-  rw [commutator_eq_top_of_mulEquiv (φ.trans (Unitary.u2Equiv m)) (Unitary.commutator_PG hm)]
+  rw [commutator_eq_top_of_mulEquiv' (φ.trans (Unitary.u2Equiv m)) (Unitary.commutator_PG hm)]
   exact mem_top t
 
 theorem mem_commutator_of_perfect {X : Type*} [Group X] {C : Subgroup X}
@@ -73,18 +69,6 @@ theorem mem_commutator_of_perfect {X : Type*} [Group X] {C : Subgroup X}
   have h1 : c ∈ (commutator C).map C.subtype := ⟨⟨c, hc⟩, h ▸ mem_top _, rfl⟩
   rw [map_subtype_commutator] at h1
   exact commutator_mono le_top le_top h1
-
-theorem commutator_eq_top_of_isSimpleGroup {H : Type*} [Group H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) : commutator H = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hc : ⁅a, b⁆ ∈ commutator H := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hab hc
-  · exact h
 
 theorem triGood_fi24
     {X : Type} [Group X] [Finite X] {d : X} (hd2 : orderOf d = 2)
@@ -94,10 +78,10 @@ theorem triGood_fi24
   have hLs : IsSimpleGroup L :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi23.isSimpleGroup_Fi23 eL
   have hLna : ∃ a b : L, a * b ≠ b * a :=
-    Recognition.exists_not_commute_of_isSimpleGroup (by
+    exists_noncomm_of_simple_of_not_prime (by
       rw [Nat.card_congr eL.toEquiv]
       exact Recognition.card_Fi23_not_prime)
-  have hLp : commutator L = ⊤ := commutator_eq_top_of_isSimpleGroup hLna
+  have hLp : commutator L = ⊤ := commutator_eq_top_of_simple hLna
   have hLX : ∀ l ∈ L, l ∈ commutator X := fun l hl => mem_commutator_of_perfect hLp hl
   have hEq : (commutator X ⊓ centralizer {d} : Subgroup X) = L := by
     apply le_antisymm
@@ -143,7 +127,7 @@ theorem triGood_hasType
     CFSG.Milestones.cl_lit_fischer_3t_existence_uniqueness_full k
   obtain ⟨iso, hiso⟩ := hrec G D hH.pair hH.center hH.simple hk
   have hd : iso t ∈ Dk := hiso ▸ ⟨t, ht, rfl⟩
-  have hdX : iso t ∉ commutator (Carrier k) := by rwa [apply_mem_commutator_iff]
+  have hdX : iso t ∉ commutator (Carrier k) := by rwa [mem_commutator_congr]
   have hd2 : orderOf (iso t) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact Pair.orderOf_eq_two hH.pair ht

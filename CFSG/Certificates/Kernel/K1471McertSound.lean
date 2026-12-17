@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.K1471Mcert
 public import CFSG.RankThree.Asc83Table.MatCert
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.RankThree.Asc83Table.Native
 open scoped commutatorElement
 
 variable {M V : Type} {O : Ops M V} {p d : ℕ} (Sp : OpsSpec O p d) [Inhabited M]
-
-theorem inv_eq_sq {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) : x⁻¹ = x ^ 2 :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hx)
 
 include Sp in
 theorem sylFusionWitness_of_mcert {sA sB : String} {n : ℕ} {prog : List Op}

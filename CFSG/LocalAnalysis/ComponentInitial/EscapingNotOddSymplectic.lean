@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddLinear
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplecticUniversalPairExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddSymplectic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 

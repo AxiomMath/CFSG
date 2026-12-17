@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34L44c
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Inspectc
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,12 +39,12 @@ theorem l34omega_mem_of_commute (hS : Setting G) (hU0 : FullCoreLocal G)
   have hyx' : y * x = x * y := mem_centralizer_singleton_iff.mp hyC
   have hel : IsElemAbelian 3 (zpowers x ⊔ zpowers y) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) (CFSG.AGLEmbedding.isElemAbelian_zpowers hy3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3)
       (by
-        rw [p34_centralizer_zpowers y]
+        rw [centralizer_zpowers' y]
         exact zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hyx'.symm))
   have hcomm : ∀ e ∈ zpowers x, e * y = y * e := fun e he =>
-    mem_centralizer_iff.mp (by rw [p34_centralizer_zpowers x]; exact hyC) e he
+    mem_centralizer_iff.mp (by rw [centralizer_zpowers' x]; exact hyC) e he
   have hcard : Nat.card (zpowers x ⊔ zpowers y : Subgroup G) = 3 ^ 2 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers x) hy3 hyx hcomm,
       Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
@@ -76,7 +77,7 @@ theorem l34omega_mem_K (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL34T
   have hyc3 : yc ^ 3 = 1 := Subtype.ext (by simpa using hy3)
   have hy3' : l34Hom x J yc ^ 3 = 1 := by rw [← map_pow, hyc3, map_one]
   obtain ⟨c, ⟨hcy, hcK⟩, hcN⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (hK10 _ _ hKn hKc hKL _ hTK hTsyl _ hyN hyK hy3')
+    not_le_iff_exists_mem_notMem.mp (hK10 _ _ hKn hKc hKL _ hTK hTsyl _ hyN hyK hy3')
   obtain ⟨j, hjJ, rfl⟩ := Subgroup.mem_map.mp hcK
   have hjJ' : (j : G) ∈ J := mem_subgroupOf.mp hjJ
   have hcomm : j * yc * j⁻¹ * yc⁻¹ ∈ primeComplementCore (G := ↥(centralizer ({x} : Set G))) 3 := by

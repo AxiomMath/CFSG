@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_3
+import CFSG.Mathlib.GroupTheory.Solvable
 
 namespace CFSG
 end CFSG
@@ -274,7 +275,7 @@ public theorem quotientBarUCardinality_odd_of_odd_U_sec9
   have hquot_dvd : Nat.card (U ⧸ C.subgroupOf U) ∣ Nat.card U :=
     Subgroup.card_quotient_dvd_card (C.subgroupOf U)
   have hquot_odd : Odd (Nat.card (U ⧸ C.subgroupOf U)) :=
-    odd_of_card_dvd hUodd hquot_dvd
+    Odd.of_dvd_nat hUodd hquot_dvd
   exact hcard ▸ hquot_odd
 
 /-- Cyclic quotient data for `\overline U = U/C`. -/
@@ -539,39 +540,6 @@ public theorem kernelInducedFamily_subfamily_of_le_sec9
       rw [Subgroup.mem_subgroupOf] at ha ⊢
       exact hY0Y ha
 
-public theorem conjugateCharacter_inducedCF_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H]
-    (theta : Section1.ClassFunction H) :
-    Section1.conjugateCharacter (Section1.inducedCF H theta) =
-      Section1.inducedCF H (Section1.conjugateCharacter theta) := by
-  classical
-  let := Fintype.ofFinite G
-  funext g
-  unfold Section1.conjugateCharacter Section1.inducedCF Section1.inducedClassFunction
-  calc
-    star ((Nat.card H : ℂ)⁻¹ *
-        ∑ x : G, (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0)) =
-      (Nat.card H : ℂ)⁻¹ *
-        star (∑ x : G,
-          (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0)) := by
-          simp
-    _ = (Nat.card H : ℂ)⁻¹ *
-        ∑ x : G, star
-          (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0) := by
-          rw [star_sum]
-    _ = (Nat.card H : ℂ)⁻¹ *
-        ∑ x : G,
-          (if hx : x * g * x⁻¹ ∈ H then
-            (Section1.conjugateCharacter theta) ⟨x * g * x⁻¹, hx⟩ else 0) := by
-          congr 1
-          refine Finset.sum_congr rfl ?_
-          intro x _hx
-          by_cases hmem : x * g * x⁻¹ ∈ H
-          · simp [hmem]
-            rfl
-          · simp [hmem]
-
 public theorem subgroupInKernel'_conjugateCharacter_iff_sec9
     {H : Type u} [Group H]
     (phi : Section1.ClassFunction H) (A : Subgroup H) :
@@ -586,26 +554,6 @@ public theorem subgroupInKernel'_conjugateCharacter_iff_sec9
     have ha := h a
     simpa [Section1.subgroupInKernel', Section1.conjugateCharacter, Section1.degree]
       using congrArg star ha
-
-public theorem isIrreducibleCharacterOnGroup_conjugateCharacter_sec9
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G} :
-    Section1.IsIrreducibleCharacterOnGroup χ →
-      Section1.IsIrreducibleCharacterOnGroup (Section1.conjugateCharacter χ) := by
-  rintro ⟨n, ρ, hρirr, hχchar⟩
-  have hdualirr : Representation.IsIrreducible ρ.dual :=
-    Section1.representation_dual_irreducible_of ρ hρirr
-  have hdualchar : Section1.conjugateCharacter ρ.character = ρ.dual.character := by
-    ext g
-    calc
-      Section1.conjugateCharacter ρ.character g = star (ρ.character g) := by
-        simp [Section1.conjugateCharacter]
-      _ = ρ.character g⁻¹ := by
-        exact (Section1.representation_character_inv_eq_star_character ρ g).symm
-      _ = ρ.dual.character g := by
-        rw [Representation.char_dual]
-  rw [hχchar, hdualchar]
-  exact Section1.isIrreducibleCharacterOnGroup_of_representation ρ.dual hdualirr
 
 public theorem kernelInducedFamily_conjugate_mem_of_irreducible_conj_sec9
     {G : Type u} [Group G] [Finite G]
@@ -638,7 +586,7 @@ public theorem kernelInducedFamily_conjugationClosed_sec9
       ∀ χ : Section1.ClassFunction M,
         χ ∈ S → Section1.conjugateCharacter χ ∈ S := by
   exact kernelInducedFamily_conjugate_mem_of_irreducible_conj_sec9
-    M N H Y S (fun θ hθ => isIrreducibleCharacterOnGroup_conjugateCharacter_sec9 hθ)
+    M N H Y S (fun θ hθ => Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hθ)
 
 public theorem msChoice_of_hypothesis_9_2_sec9
     {G : Type u} [Group G] [Finite G]
@@ -735,7 +683,7 @@ public theorem section8InducedNonkernelFamily_of_kernelInducedFamily_le_sec9
     have hambient : P ((ambientDerivedSubgroup M).subgroupOf M) := by
       simpa [P] using hχ_ambient
     have hEq : ((ambientDerivedSubgroup M).subgroupOf M) = derivedSubgroup M :=
-      section12_ambientDerivedSubgroup_subgroupOf_eq (E := M)
+      section15_ambientDerived_subgroupOf_eq (M := M)
     exact hEq ▸ hambient
   rcases hP with ⟨θ, hθirr, hθnonker, hχeq⟩
   refine ⟨θ, hθirr, ?_, hχeq⟩
@@ -892,41 +840,6 @@ public theorem section12ComplementIn_left_isComplement'_subgroupOf_sec9
   exact isComplement'_of_disjoint_sup_eq_top_of_normal
     (H.subgroupOf M) (K.subgroupOf M) hdisjSub hsupTop
 
-public theorem internalSemidirectProduct_top_of_normal_isComplement'_sec9
-    {L : Type u} [Group L]
-    {H K : Subgroup L} [H.Normal]
-    (hcomp : H.IsComplement' K) :
-    Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) H K := by
-  refine ⟨by intro _ _; trivial, by intro _ _; trivial, ?_, ?_, ?_⟩
-  · intro k _ h hh
-    simpa [Section2.conjBy] using
-      (inferInstance : H.Normal).conj_mem h hh k
-  · apply le_antisymm
-    · intro x hx
-      exact (Subgroup.disjoint_def.mp hcomp.disjoint) hx.1 hx.2
-    · exact bot_le
-  · intro c _hc
-    rcases hcomp.2 c with ⟨⟨⟨h, hhH⟩, ⟨k, hkK⟩⟩, hck⟩
-    exact ⟨h, hhH, k, hkK, hck.symm⟩
-
-public theorem solvable_of_normal_and_quotient_sec9
-    {L : Type u} [Group L]
-    (N : Subgroup L) [N.Normal] :
-    Group.IsSolvable N →
-      Group.IsSolvable (L ⧸ N) →
-        Group.IsSolvable L := by
-  intro hN hQ
-  let : Group.IsSolvable N := hN
-  let : Group.IsSolvable (L ⧸ N) := hQ
-  exact
-    Group.isSolvable_of_ker_le_range
-      N.subtype
-      (QuotientGroup.mk' N)
-      (by
-        intro x hx
-        refine ⟨⟨x, ?_⟩, rfl⟩
-        exact (QuotientGroup.eq_one_iff (N := N) (x := x)).1 hx)
-
 public theorem typePDefinitionData_ambientDerived_solvable_sec9
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
@@ -941,7 +854,7 @@ public theorem typePDefinitionData_ambientDerived_solvable_sec9
   rcases hMF with ⟨hMFhall, _hMFmax⟩
   rcases hMFhall with ⟨hMFleM, hMFnormM, hMFnil, _hMFhall⟩
   have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    simpa [D] using (section15_ambientDerived_le (G := G) (M := M))
   have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormM
   have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
@@ -990,55 +903,8 @@ public theorem typePDefinitionData_ambientDerived_solvable_sec9
       (f := hcompMFU.symm.QuotientMulEquiv.toMonoidHom)
       hcompMFU.symm.QuotientMulEquiv.injective
   let : (MF.subgroupOf D).Normal := hMFnormD
-  exact solvable_of_normal_and_quotient_sec9 (MF.subgroupOf D)
+  exact GorensteinWalter.isSolvable_of_normal_solvable_quotient_solvable (MF.subgroupOf D)
     hMFsub_solv hquot_solv
-
-public theorem typePDefinitionData_W1_card_coprime_ambientDerived_sec9
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : Section8.typePDefinitionData M MF U W1 W2) :
-    Nat.Coprime (Nat.card W1) (Nat.card (ambientDerivedSubgroup M)) := by
-  classical
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, hW1hall, hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hM2le, _hFitEq, _hFitLeD,
-      _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-  let D : Subgroup G := ambientDerivedSubgroup M
-  have hDnormalM : (D.subgroupOf M).Normal := by
-    simpa [D] using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
-  let : (D.subgroupOf M).Normal := hDnormalM
-  have hcompLocal : (D.subgroupOf M).IsComplement' (W1.subgroupOf M) :=
-    section12ComplementIn_left_isComplement'_subgroupOf_sec9 hcompMW1
-  rcases hW1hall with ⟨hW1M, hHallW1⟩
-  have hW1card : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-    natCard_subgroupOf_eq W1 M hW1M
-  have hDcard : Nat.card (D.subgroupOf M) = Nat.card D :=
-    natCard_subgroupOf_eq D M hcompMW1.1
-  have hindex : (W1.subgroupOf M).index = Nat.card (D.subgroupOf M) :=
-    hcompLocal.index_eq_card
-  have hcopSub :
-      Nat.Coprime (Nat.card (W1.subgroupOf M)) (Nat.card (D.subgroupOf M)) := by
-    rw [← hindex]
-    exact hHallW1.card_coprime_index
-  rw [hW1card, hDcard] at hcopSub
-  simpa [D] using hcopSub
-
-public theorem isHallSubgroup_map_of_surjective_sec9
-    {G G' : Type*} [Group G] [Finite G] [Group G'] [Finite G']
-    {π : Set Nat.Primes} {H : Subgroup G}
-    (hHall : IsHallSubgroup π H)
-    (f : G →* G') (hf : Function.Surjective f) :
-    IsHallSubgroup π (H.map f) := by
-  refine isHallSubgroup_of (G := G') (π := π) (H := H.map f)
-    (hcard := ?_) (hindex := ?_)
-  · intro q hq_dvd
-    exact hHall.p_in_pi_of_p_dvd_card q
-      (hq_dvd.trans (Subgroup.card_map_dvd (H := H) f))
-  · intro q hq_mem hq_dvd_idx
-    have hidx_dvd : (H.map f).index ∣ H.index :=
-      Subgroup.index_map_dvd (H := H) hf
-    exact (hHall.p_in_pi_of_p_dvd_index q
-      (hq_dvd_idx.trans hidx_dvd)) hq_mem
 
 public theorem ambientDerived_W1_isComplement'_subgroupOf_M_of_hypothesis_9_2_sec9
     {G : Type u} [Group G] [Finite G]
@@ -1253,7 +1119,7 @@ public theorem HMK_index_eq_q_mul_relIndex_of_hypothesis_9_2_sec9
   rcases hcompD with ⟨hMFleD', hUleD, hD_eq, hMFUdisj⟩
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   rcases hMFtype.1 with ⟨hMFleM, hMFnormalM, _hMFnil, _hMFhall⟩
   have hM_le_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
@@ -1287,8 +1153,8 @@ public theorem HMK_index_eq_q_mul_relIndex_of_hypothesis_9_2_sec9
       (MF.subgroupOf D) (U.subgroupOf D) hMFUdisjSub hMFUsupTop
   have hcardD : Nat.card D = Nat.card MF * Nat.card U := by
     have h := hcompMFU.card_mul_card
-    rw [natCard_subgroupOf_eq MF D hMFleD,
-      natCard_subgroupOf_eq U D hUleD] at h
+    rw [rankThree_card_subgroupOf_eq MF D hMFleD,
+      rankThree_card_subgroupOf_eq U D hUleD] at h
     exact h.symm
   have hHK_le_D : HK ≤ D := by
     dsimp [HK]
@@ -1328,16 +1194,16 @@ public theorem HMK_index_eq_q_mul_relIndex_of_hypothesis_9_2_sec9
       (MF.subgroupOf HK) (K.subgroupOf HK) hdisjMFK_sub hMF_K_supTop
   have hcardHK : Nat.card HK = Nat.card MF * Nat.card K := by
     have h := hcompMFK.card_mul_card
-    rw [natCard_subgroupOf_eq MF HK le_sup_left,
-      natCard_subgroupOf_eq K HK le_sup_right] at h
+    rw [rankThree_card_subgroupOf_eq MF HK le_sup_left,
+      rankThree_card_subgroupOf_eq K HK le_sup_right] at h
     exact h.symm
   have hcardHKsub : Nat.card (HK.subgroupOf D) = Nat.card HK :=
-    natCard_subgroupOf_eq HK D hHK_le_D
+    rankThree_card_subgroupOf_eq HK D hHK_le_D
   have hmulIndex : Nat.card HK * HK.relIndex D = Nat.card D := by
     rw [Subgroup.relIndex, ← hcardHKsub]
     exact (HK.subgroupOf D).card_mul_index
   have hcardKsub : Nat.card (K.subgroupOf U) = Nat.card K :=
-    natCard_subgroupOf_eq K U hK_le_U
+    rankThree_card_subgroupOf_eq K U hK_le_U
   have hcardKIndex : Nat.card K * K.relIndex U = Nat.card U := by
     rw [Subgroup.relIndex, ← hcardKsub]
     exact (K.subgroupOf U).card_mul_index
@@ -1850,11 +1716,11 @@ public theorem case_9_7_a_index_a_odd_sec9
     ⟨hnormalC, ρ, _hcyc, hρcard, _haction, _hker⟩
   let : (C.subgroupOf U).Normal := hnormalC
   have hUodd : Odd (Nat.card U) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
   have hquotOdd : Odd (Nat.card (U ⧸ C.subgroupOf U)) :=
-    odd_of_card_dvd hUodd (Subgroup.card_quotient_dvd_card (C.subgroupOf U))
+    Odd.of_dvd_nat hUodd (Subgroup.card_quotient_dvd_card (C.subgroupOf U))
   have hrangeOdd : Odd (Nat.card ρ.range) :=
-    odd_of_card_dvd hquotOdd (Subgroup.card_range_dvd ρ)
+    Odd.of_dvd_nat hquotOdd (Subgroup.card_range_dvd ρ)
   exact hρcard ▸ hrangeOdd
 
 public theorem case_9_7_a_first_count_factor_pos_sec9
@@ -2294,5 +2160,25 @@ public theorem case_9_7_b_u_dvd_sec9
       IsFrobeniusGroupWithKernelComplement
         ((MF.subgroupOf (MF ⊔ U)).map (QuotientGroup.mk' (H0.subgroupOf (MF ⊔ U))))
         ((U.subgroupOf (MF ⊔ U)).map (QuotientGroup.mk' (H0.subgroupOf (MF ⊔ U))))
+
+end CFSG.Section9
+
+end
+
+namespace CFSG.Section9
+universe u
+
+public theorem theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
+    {G : Type u} [Group G] [Finite G]
+    (M MF U W1 W2 H0 C : Subgroup G)
+    (p q a : ℕ) :
+    case_9_7_a_data M MF U W1 W2 H0 C p q a →
+      ((MF.subgroupOf M).subgroupOf
+        ((ambientDerivedSubgroup M).subgroupOf M)).Normal := by
+    intro hcase
+    have h92 := case_9_7_a_hypothesis_9_2_sec9 hcase
+    rcases h92.mf.1 with ⟨_hMFleM, hMFnormalM, _hMFnil, _hMFhall⟩
+    exact Subgroup.Normal.subgroupOf hMFnormalM
+      ((ambientDerivedSubgroup M).subgroupOf M)
 
 end CFSG.Section9

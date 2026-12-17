@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.LieType.SeitzGeneration.ExcHigh.NativeCond
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoSpine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

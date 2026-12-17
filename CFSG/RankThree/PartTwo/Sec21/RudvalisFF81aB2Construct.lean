@@ -1,12 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aB2Elem
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF81.B2Construct
 
-open CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem (Setup exists_of_mem_A exists_pow_eq_zpow)
+open CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem (Setup exists_of_mem_A)
 
 variable {G : Type*} [Group G]
 

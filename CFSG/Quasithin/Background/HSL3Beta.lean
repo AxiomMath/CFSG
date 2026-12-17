@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL3Alpha
 public import CFSG.Quasithin.Background.HSU3Beta
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,13 +50,6 @@ theorem coe_swapGL : ((swapGL : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = swap
 omit [Finite K] in
 theorem swapGL_mul_self : (swapGL : GL (Fin 3) K) * swapGL = 1 :=
   Units.ext (by rw [Units.val_mul, coe_swapGL, swapMat_mul_self, Units.val_one])
-
-theorem pow_eq_one_of_odd_of_mul_self {G : Type*} [Group G] {g : G} {p : ℕ} (hp : Odd p)
-    (hgp : g ^ p = 1) (hg2 : g * g = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hg2)
-  have h2 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one hgp
-  have h3 : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hp
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h3 h1 h2)
 
 omit [Finite K] in
 theorem exists_diag_of_fix_plane {p : ℕ} (hp : Odd p) {B : GL (Fin 3) K} (hBp : B ^ p = 1)
@@ -654,7 +648,7 @@ theorem le_betaH {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
   have hxo : orderOf (y : MulAut (PairMod K)) = p := by
     rw [Subgroup.orderOf_coe, hy]
   have hUx : U ≤ fixV (Subgroup.zpowers (y : MulAut (PairMod K))) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (y.2.2 u hu)
   have h1 := le_rkIdx_fixV_of_odd hn hK hLX hXN hB hp2 y.2.1 hxo
   have h2 := rkIdx_anti hUx
   exact_mod_cast h1.trans h2

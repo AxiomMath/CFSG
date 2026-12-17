@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.Defs
 public import CFSG.GroupTheory.CommutatorProductCard
 public import CFSG.RankThree.GF2n.Smith81.Sec220Coprime
 public import CFSG.RankThree.GF2n.Stroth80.Anisotropic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,22 +37,6 @@ private theorem norm_fixed {F : Type} [Field F] (σ : RingAut F) {a : F} (ha : a
   rw [hs, RingAut.one_apply] at h3
   rw [pow_zero, RingAut.one_apply] at h2
   exact mul_right_cancel₀ ha (h2.symm.trans h3)
-
-private theorem mul_pred_add_one_lt_pow {r s : ℕ} (hr : 2 ≤ r) (hs : 2 ≤ s) :
-    s * (r - 1) + 1 < r ^ s := by
-  obtain ⟨t, rfl⟩ : ∃ t, r = t + 2 := ⟨r - 2, by omega⟩
-  induction s, hs using Nat.le_induction with
-  | base =>
-    have : t + 2 - 1 = t + 1 := by omega
-    rw [this]
-    nlinarith
-  | succ s hs ih =>
-    have e : t + 2 - 1 = t + 1 := by omega
-    rw [e] at ih ⊢
-    rw [pow_succ]
-    have h0 : s * (t + 1) + 2 ≤ (t + 2) ^ s := by omega
-    have h1 := Nat.mul_le_mul_right (t + 2) h0
-    nlinarith [Nat.zero_le (s * t * t), Nat.zero_le (s * t)]
 
 private theorem ringAut_eq_one_of_iterate {F : Type} [Field F] [Finite F] (σ : RingAut F)
     {a : F} (ha : a ≠ 0)
@@ -118,7 +103,7 @@ private theorem ringAut_eq_one_of_iterate {F : Type} [Field F] [Finite F] (σ : 
   have hpos : 0 < s * (Nat.card F₀ - 1) := Nat.mul_pos hs0 (by omega)
   have hle := Nat.le_of_dvd hpos hdvd
   rw [hcardF] at hle
-  have key := mul_pred_add_one_lt_pow hr2 hs2
+  have key := mul_sub_one_add_one_lt_pow hr2 hs2
   omega
 
 end FieldPart

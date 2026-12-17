@@ -49,7 +49,7 @@ private theorem natOrderClass_of_natural_high {W : Type} [CommGroup W]
     rw [show (6 / 2 : ℕ) = 3 from rfl] at hR
     let : Field K := hKfield
     let : Finite K := hKfin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     exact natOrderClass_of_pow_three_dvd hKcard hR
       (pow_three_dvd_card_statedOmega_quadMinus_three hirr)
   · obtain ⟨K, hKfield, hKfin, hKcard, hR⟩ := h
@@ -60,7 +60,7 @@ private theorem natOrderClass_of_natural_high {W : Type} [CommGroup W]
     rw [show (6 / 2 : ℕ) = 3 from rfl] at hR
     let : Field K := hKfield
     let : Finite K := hKfin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     exact natOrderClass_of_pow_three_dvd hKcard hR pow_three_dvd_card_statedOmega_quadPlus_three
   · obtain ⟨-, K, hKfield, hKfin, hKcard, hR⟩ := h
     rw [show (6 / 2 : ℕ) = 3 from rfl] at hR
@@ -71,7 +71,7 @@ private theorem natOrderClass_of_natural_high {W : Type} [CommGroup W]
     rw [show (8 / 2 : ℕ) = 4 from rfl] at hR
     let : Field K := hKfield
     let : Finite K := hKfin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     exact natOrderClass_of_pow_three_dvd hKcard hR
       (pow_three_dvd_card_statedOmega_quadMinus_four hirr)
 

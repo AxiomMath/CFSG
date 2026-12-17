@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S5Syl
 public import CFSG.LargeExtraspecial.S4Basic
 public import CFSG.LargeExtraspecial.S4Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_mem_normalizer_conj (H : Hyp4 S g) (C : Cons311 S g) {x m : S.O}
   have heq := C.weaklyClosed _ (j⁻¹ * k).2 hjk
   refine ⟨S.ρ (j⁻¹ * k), ⟨_, rfl⟩, ?_, ?_⟩
   · rw [Lbar_mul S (j⁻¹ * k)] at heq
-    exact mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq' heq
   · have hcy : c * y = y * c := mem_centralizer_singleton_iff.mp hcK.2
     rw [← hj] at hcy
     simp only [map_mul, map_inv]

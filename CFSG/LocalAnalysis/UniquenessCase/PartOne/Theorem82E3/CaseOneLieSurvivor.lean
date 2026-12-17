@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneMecha
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.KInputsLie
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -198,7 +199,7 @@ theorem false_of_pomega8m (h : Case811Sylow c) {p : ℕ} (hp : p ∈ D.sig)
     refine CFSG.SectionRank.le_pRank (E := Subgroup.zpowers ((z₀ :
       ↥(c.L ⊓ Subgroup.centralizer (h.A : Set G))) : G)) hp_prime.one_lt ?_ ?_ ?_
     · exact Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨c.hyp81.1 z₀.2.1, z₀.2.2⟩)
-    · exact CFSG.Open.isElemAbelian_zpowers (by rw [← hzord]; exact pow_orderOf_eq_one _)
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hzord]; exact pow_orderOf_eq_one _)
     · rw [Nat.card_zpowers, hzord, pow_one]
   have hcentE : ∀ E : Subgroup G, E ≤ h.A → CFSG.Open.IsElemAbelian 3 E →
       Nat.card E = 9 → 0 < CFSG.Open.pRank p (D.M ⊓ Subgroup.centralizer (E : Set G)) := by

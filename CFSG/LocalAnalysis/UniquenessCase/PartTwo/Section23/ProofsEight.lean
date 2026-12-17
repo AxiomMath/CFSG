@@ -11,10 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_of_isSz {X : Type} [Group X] {a : ℕ} (h : IsSz X a) : Odd a := by
-  obtain ⟨-, -, -, -, hodd, -⟩ := h.admissible
-  exact hodd
-
 theorem s23_8_of (D : Data G) (Ch : Choice2011 G) {W : ∀ (X : Type) [Group X], MulAut X → Prop}
     (hE : UC22P20gExcFacts) (h207 : S20_7 D) (h52 : S23_5_2 D Ch) (h53 : S23_5_3 D Ch)
     (h54 : S23_5_4 D Ch) (h215 : S21_5 D Ch) (h218 : S21_8N D Ch) (h219 : S21_9NFull D Ch)
@@ -44,7 +40,7 @@ theorem s23_8_of (D : Data G) (Ch : Choice2011 G) {W : ∀ (X : Type) [Group X],
     · rcases Nat.even_or_odd a with ⟨k, rfl⟩ | hodd
       · exact ⟨hN, Or.inr ⟨Or.inr (Or.inr ⟨k, by rwa [← two_mul] at hL2⟩), hbar⟩⟩
       · exact ⟨hN, Or.inl ⟨a, hodd, Or.inl hL2⟩⟩
-  · exact ⟨hSz h1930 c K hK a hSz', Or.inl ⟨a, odd_of_isSz hSz', Or.inr hSz'⟩⟩
+  · exact ⟨hSz h1930 c K hK a hSz', Or.inl ⟨a, uc22r3e5c_odd_of_isSz hSz', Or.inr hSz'⟩⟩
   · have hp3 : p ≠ 3 := ne_three_of_isL2Odd hL2O
     by_cases hp5 : p = 5
     · subst hp5

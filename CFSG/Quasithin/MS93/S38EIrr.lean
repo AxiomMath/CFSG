@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S38EUniq
 public import CFSG.Quasithin.MS93.S38EY
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,27 +36,6 @@ structure EndSetup (V G₀ Lt Tb Qa E : Subgroup U₀) (e : ℕ) : Prop where
   nQa : G₀ ≤ Subgroup.normalizer (Qa : Set U₀)
   qa2 : IsPGroup 2 ↥Qa
   faith : ∀ x ∈ E, x ∉ Qa → Lt ≤ Subgroup.closure {y | ∃ k ∈ G₀, k * x * k⁻¹ = y}
-
-theorem le_normalizer_comm_of {N A B : Subgroup U₀} (hA : N ≤ Subgroup.normalizer (A : Set U₀))
-    (hB : N ≤ Subgroup.normalizer (B : Set U₀)) :
-    N ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup U₀) : Set U₀) := by
-  have key : ∀ g ∈ N, ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hg
-    have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show (MulAut.conj g) ⁅a, b⁆ ∈ ⁅A, B⁆
-      rw [map_commutatorElement]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 (hA hg) a).1 ha)
-        ((Subgroup.mem_normalizer_iff.1 (hB hg) b).1 hb)
-    intro x hx
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem le_relIndex_kerRel_aux {G₀ Lt Qa E : Subgroup U₀} [Finite ↥G₀] {Y : Type*} [CommGroup Y]
     (ρ : ↥G₀ →* MulAut Y) (hE : E ≤ G₀)
@@ -121,12 +102,9 @@ variable {V G₀ Lt Tb Qa E : Subgroup U₀} {e : ℕ}
 theorem commV_le (hS : EndSetup V G₀ Lt Tb Qa E e) : ⁅V, Lt⁆ ≤ V :=
   Subgroup.le_normalizer_iff_commutator_le_left.1 (hS.lt_le.trans hS.nV)
 
-theorem comm_le_self (V : Subgroup U₀) : ⁅V, V⁆ ≤ V :=
-  Subgroup.le_normalizer_iff_commutator_le_left.1 Subgroup.le_normalizer
-
 theorem le_normalizer_comm (hS : EndSetup V G₀ Lt Tb Qa E e) :
     G₀ ≤ Subgroup.normalizer ((⁅V, V⁆ : Subgroup U₀) : Set U₀) :=
-  le_normalizer_comm_of hS.nV hS.nV
+  LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hS.nV hS.nV
 
 theorem c1_le (hS : EndSetup V G₀ Lt Tb Qa E e) : ⁅⁅V, V⁆, Tb⁆ ≤ ⁅V, V⁆ :=
   Subgroup.le_normalizer_iff_commutator_le_left.1 (hS.tb_le.trans hS.le_normalizer_comm)
@@ -136,14 +114,14 @@ theorem comm_comm_le (hS : EndSetup V G₀ Lt Tb Qa E e) : ⁅⁅V, Lt⁆, V⁆ 
 
 theorem comm_mul_comm (hS : EndSetup V G₀ Lt Tb Qa E e) {a b : U₀} (ha : a ∈ ⁅V, V⁆)
     (hb : b ∈ ⁅V, V⁆) : a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp (hS.cls2 hb) a (comm_le_self V ha)
+  Subgroup.mem_centralizer_iff.mp (hS.cls2 hb) a (Subgroup.commutator_le_self V ha)
 
 theorem exists_lam (hS : EndSetup V G₀ Lt Tb Qa E e) :
     ∃ lam : ↥⁅V, V⁆ →* ℂˣ, (∀ c : ↥⁅V, V⁆, (c : U₀) ∈ ⁅⁅V, V⁆, Tb⁆ → lam c = 1) ∧
       ∃ c : ↥⁅V, V⁆, (c : U₀) ∈ ⁅⁅V, Lt⁆, V⁆ ∧ lam c ≠ 1 := by
   have : Finite ↥G₀ := hS.finite
   have : Finite ↥⁅V, V⁆ :=
-    Finite.of_injective _ (Subgroup.inclusion_injective ((comm_le_self V).trans hS.v_le))
+    Finite.of_injective _ (Subgroup.inclusion_injective ((Subgroup.commutator_le_self V).trans hS.v_le))
   let _ : CommGroup ↥⁅V, V⁆ :=
     { (inferInstance : Group ↥⁅V, V⁆) with
       mul_comm := fun a b => Subtype.ext (hS.comm_mul_comm a.2 b.2) }

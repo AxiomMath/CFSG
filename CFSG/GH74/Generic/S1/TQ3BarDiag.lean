@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.S1.LayerPair
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -151,7 +155,7 @@ theorem q3_false_of_two_factor {H : Type} [Group H] [Finite H] (hH : Gen4 H) {σ
     rw [map_mul, map_mul]
     exact h1.symm
   have hfr : q8Frattini c = 1 := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center c
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central c
       (fun x => hq x) with rfl | rfl
     · exact map_one _
     · decide
@@ -173,7 +177,7 @@ theorem q3_centralizes_of_perfect {H : Type} [Group H] {L : Subgroup H} (hL : �
             simp only [commutatorElement_def]
             group
           rw [h1, hza', hzb']
-          exact commutatorElement_mul_mul_of_commute
+          exact commutatorElement_mul_mul
             (hzac b hb).symm (hzac zb hzb).symm (hzbc a ha).symm
         calc ⁅a, b⁆ * g = g * ⁅a, b⁆ * g⁻¹ * g := by rw [hconj]
           _ = g * ⁅a, b⁆ := by group
@@ -214,16 +218,6 @@ theorem q3_conjSub_injective {H : Type} [Group H] (g : H) {K₁ K₂ : Subgroup 
   have h2 : z ∈ K₂ ↔ g * z * g⁻¹ ∈ conjSub g K₂ := by
     rw [CFSG.GH74.GLS.TwoThin.mem_conjSub_iff', show g⁻¹ * (g * z * g⁻¹) * g = z by group]
   rw [h1, h2, h]
-
-theorem q3_eq_pow_sq_of_odd {H : Type} [Group H] {g : H} (hg : Odd (orderOf g)) :
-    ∃ k : ℕ, g = (g * g) ^ k := by
-  obtain ⟨n, hn⟩ := hg
-  refine ⟨n + 1, ?_⟩
-  have h1 : g ^ (orderOf g) = 1 := pow_orderOf_eq_one g
-  calc g = g ^ (orderOf g + 1) := by rw [pow_succ, h1, one_mul]
-    _ = (g * g) ^ (n + 1) := by
-      rw [← sq, ← pow_mul, hn]
-      congr 1
 
 
 theorem q3_false_of_diag {H : Type} [Group H] [Finite H] (hH : Gen4 H) {σ : H} (hσ : σ * σ = 1)
@@ -269,7 +263,7 @@ theorem q3_false_of_diag {H : Type} [Group H] [Finite H] (hH : Gen4 H) {σ : H} 
   have hC : ∃ a ∈ A', ∃ m ∈ L, a * m ≠ m * a := by
     by_contra hnot
     push Not at hnot
-    refine quasisimple_not_commutative hL.1 (fun l m => ?_)
+    refine Quasithin.Insp9.qs_not_commutative hL.1 (fun l m => ?_)
     have hl' : σ⁻¹ * (l : H) * σ ∈ L' := hσL l l.2
     have h1 := hnot (δ l) (hδmem l) m m.2
     have h2 : (m : H) * (σ⁻¹ * (l : H) * σ) = (σ⁻¹ * (l : H) * σ) * m := hLL' _ m.2 _ hl'
@@ -283,7 +277,7 @@ theorem q3_false_of_diag {H : Type} [Group H] [Finite H] (hH : Gen4 H) {σ : H} 
   have hC' : ∃ a ∈ A', ∃ m ∈ L', a * m ≠ m * a := by
     by_contra hnot
     push Not at hnot
-    refine quasisimple_not_commutative hL'comp.1 (fun x y => ?_)
+    refine Quasithin.Insp9.qs_not_commutative hL'comp.1 (fun x y => ?_)
     have hxL : σ * (x : H) * σ⁻¹ ∈ L := (hmem' x).1 x.2
     have hδx : δ ⟨σ * (x : H) * σ⁻¹, hxL⟩ = σ * (x : H) * σ⁻¹ * x := by
       show σ * (x : H) * σ⁻¹ * (σ⁻¹ * (σ * (x : H) * σ⁻¹) * σ) = _
@@ -365,7 +359,7 @@ theorem q3_false_of_diag {H : Type} [Group H] [Finite H] (hH : Gen4 H) {σ : H} 
       have hgg : conjSub (g * g) L = L := by
         rw [← q3_conjSub_conjSub, hgL, hgL']
       have hggN : g * g ∈ normalizer (L : Set H) := (q3_conjSub_eq_self_iff _ _).1 hgg
-      obtain ⟨k, hk⟩ := q3_eq_pow_sq_of_odd hgo
+      obtain ⟨k, hk⟩ := eq_pow_mul_self_of_odd hgo
       have hgN : g ∈ normalizer (L : Set H) := by
         rw [hk]
         exact (normalizer (L : Set H)).pow_mem hggN k

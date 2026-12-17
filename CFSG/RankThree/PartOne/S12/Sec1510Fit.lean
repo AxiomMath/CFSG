@@ -30,17 +30,6 @@ theorem centralizer_layer_normal : (Subgroup.centralizer (layer Hb : Set Hb)).No
     _ = g * (y * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
     _ = (g * y * g⁻¹) * l := by group
 
-omit [Finite Hb] in
-theorem normal_map_of_characteristic {Y : Subgroup Hb} [Y.Normal] {C : Subgroup ↥Y}
-    [C.Characteristic] : (C.map Y.subtype).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨c, hc, rfl⟩ := hn
-  have h1 := Subgroup.characteristic_iff_map_eq.mp ‹C.Characteristic› (MulAut.conjNormal g)
-  have hαc : (MulAut.conjNormal g : MulAut ↥Y) c ∈ C := by
-    rw [← h1]
-    exact Subgroup.mem_map_of_mem _ hc
-  exact ⟨_, hαc, by simp [MulAut.conjNormal_apply]⟩
-
 theorem fitting_layer_centralizer (p : ℕ) [Fact p.Prime]
     (hA : ∀ M : Subgroup Hb, M.Normal → Group.IsNilpotent ↥M → ¬ p ∣ Nat.card ↥M → M = ⊥) :
     ∃ Qb : Subgroup Hb,
@@ -78,7 +67,7 @@ theorem fitting_layer_centralizer (p : ℕ) [Fact p.Prime]
     · have hqp : q.1.1.Prime := (Nat.mem_primeFactors.1 q.1.2).1
       have : Fact q.1.1.Prime := ⟨hqp⟩
       have : (pCore q.1.1 ↥Yb).Characteristic := pCore_characteristic
-      have hnorm := normal_map_of_characteristic (Y := Yb) (C := pCore q.1.1 ↥Yb)
+      have hnorm := normal_map_of_characteristic (O := Yb) (P := pCore q.1.1 ↥Yb)
       have hpg : IsPGroup q.1.1 ↥((pCore q.1.1 ↥Yb).map Yb.subtype) := pCore_isPGroup.map _
       have hnil : Group.IsNilpotent ↥((pCore q.1.1 ↥Yb).map Yb.subtype) := hpg.isNilpotent
       have hndvd : ¬ p ∣ Nat.card ↥((pCore q.1.1 ↥Yb).map Yb.subtype) := by

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFCount
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CritCases
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalDich
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalQ
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,25 +19,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
-
-theorem mem_normalizer_of_mem_centralizer {C : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (C : Set G)) : g ∈ Subgroup.normalizer (C : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : g * h * g⁻¹ = h := by
-      rw [← Subgroup.mem_centralizer_iff.mp hg h hh]
-      group
-    rw [e]; exact hh
-  · intro hh
-    have hginv : g⁻¹ ∈ Subgroup.centralizer (C : Set G) := inv_mem hg
-    have hc := Subgroup.mem_centralizer_iff.mp hginv _ hh
-    have e : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = (g * h * g⁻¹) * g⁻¹ * g := by rw [hc]
-        _ = g * h * g⁻¹ := by group
-    rw [e]; exact hh
 
 theorem conj_mem_centralizer_of_mem {B : Subgroup G} {g n : G} (hg : g ∈ B)
     (hn : n ∈ Subgroup.centralizer (B : Set G)) :
@@ -100,7 +83,7 @@ theorem H1 (hT1 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ZCentral δ ↔ vtype 
   obtain ⟨g, hg1, hg2⟩ := exists_conj_stab_false (L1 := L1) (L2 := L2) (S := S) hwf
   obtain ⟨q, hqQ2, hqQ1⟩ : ∃ q ∈ Q2 L1 L2 S, q ∉ Q1 L1 L2 S := by
     have h := not_Q2_le_Q1 F
-    rw [IsConcreteLE.not_le_iff_exists] at h
+    rw [not_le_iff_exists_mem_notMem] at h
     obtain ⟨q, hq, hq'⟩ := h
     exact ⟨q, hq, hq'⟩
   have hqS : q ∈ P1 L1 L2 S := F.sylow_P1.1 (F.Q2_le_S hqQ2)
@@ -129,7 +112,7 @@ theorem H1 (hT1 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ZCentral δ ↔ vtype 
   have hcent := centralizes_Zv_of_zcentral hwZ hT' htT
   have h5 := five_centralizes_Zv_of_two F hwf htw htn hcent htQ
   have hcard : Nat.card (stab w) = 15 * Nat.card S := by
-    have h := card_conjSub g (stab w)
+    have h := Loc442Q.card_conjSub_eq g (stab w)
     rw [hg1, card_P1 F] at h
     exact h.symm
   have hS5 : ¬ 5 ∣ Nat.card S := by
@@ -219,7 +202,7 @@ theorem H2 {x : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vtype x = false) (hZF : ZFa
     False := by
   have hA := Amal.of_frame F
   obtain ⟨a, haA, haQ⟩ : ∃ a ∈ A, a ∉ Qv x := by
-    rw [IsConcreteLE.not_le_iff_exists] at hAQ
+    rw [not_le_iff_exists_mem_notMem] at hAQ
     exact hAQ
   have hasq : a ^ 2 = 1 := hA2.2 a haA
   have ha_stab : a ∈ stab x := hAx haA
@@ -253,7 +236,7 @@ theorem H2 {x : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vtype x = false) (hZF : ZFa
   obtain ⟨g, hg, hPle⟩ := isSylowTwoOf_exists_conj_le hT0 hPH hPgrp
   have hT : IsSylowTwoOf (conjSub g T0) (stab x) := by
     have h := isSylowTwoOf_conj hT0 g
-    rwa [conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at h
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hg)] at h
   have haT : a ∈ conjSub g T0 := hPle (Subgroup.mem_zpowers a)
   have haC : a ∈ Subgroup.centralizer (Zv x : Set G) := centralizes_Zv_of_zcentral hZ hT haT
   have haQ' : a ∈ conjSub g T0 ⊓ Subgroup.centralizer (Zv x : Set G) :=
@@ -321,11 +304,6 @@ theorem H3 (hT1 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ZCentral δ ↔ vtype 
 
 end H3
 
-theorem isPGroup_two_of_sq_gen {K : Type} [Group K] {U : Subgroup K} (hU : ∀ u ∈ U, u ^ 2 = 1) :
-    IsPGroup 2 U := by
-  intro y
-  exact ⟨1, by simpa using Subtype.ext (hU y y.2)⟩
-
 section H4
 
 variable (F : Frame L1 L2 S D X)
@@ -341,7 +319,7 @@ theorem inf_centralizer_eq_inf_Qv {x y : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
   · intro u hu
     have hU : Zv x ⊓ Subgroup.centralizer (Zv y : Set G) ≤ Qv y :=
       hA.le_Qv_of_ZFaithful hZy (fun v hv => hsy (Subgroup.mem_inf.mp hv).1)
-        (isPGroup_two_of_sq_gen fun v hv => hV2 v (Subgroup.mem_inf.mp hv).1)
+        (OddStandard.Solomon75.isPGroup_two_of_sq fun v hv => hV2 v (Subgroup.mem_inf.mp hv).1)
         (fun v hv => (Subgroup.mem_inf.mp hv).2)
     exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hu).1, hU hu⟩
   · intro u hu
@@ -377,7 +355,7 @@ theorem H4_pair (hT1 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ZCentral δ ↔ v
   have hEx := inf_centralizer_eq_inf_Qv F hZy hsy
   have hEy := inf_centralizer_eq_inf_Qv F hZx hsx
   have hAy : IsPGroup 2 ((Zv y).subgroupOf (stab x)) :=
-    isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+    OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
       simpa using hV2y _ (Subgroup.mem_subgroupOf.mp hu))
   obtain ⟨hcx, hq, hcZC⟩ := H3 F hT1 hx hsx hAy
     (exists_noncomm_of_not_le F hEx hnot1) hdis
@@ -388,7 +366,7 @@ theorem H4_pair (hT1 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ZCentral δ ↔ v
     rw [hcx, hcZQ] at h
     omega
   have hAx' : IsPGroup 2 ((Zv x).subgroupOf (stab y)) :=
-    isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+    OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
       simpa using hV2x _ (Subgroup.mem_subgroupOf.mp hu))
   have hidy : (Zv y ⊓ Subgroup.centralizer (Zv x : Set G)).relIndex (Zv y) ≤
       (Zv x ⊓ Qv y).relIndex (Zv x) := by

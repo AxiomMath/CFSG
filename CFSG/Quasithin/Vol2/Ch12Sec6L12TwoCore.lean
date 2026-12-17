@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoAlt
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,27 +17,6 @@ open CFSG.Open CFSG.Blueprint Subgroup
 section Generic
 
 variable {X : Type} [Group X]
-
-theorem le_normalizer_pCoreOf (Y : Subgroup X) :
-    Y ≤ Subgroup.normalizer (pCoreOf 2 Y : Set X) := by
-  have key : ∀ g ∈ Y, ∀ u : X, u ∈ pCoreOf 2 Y → g * u * g⁻¹ ∈ pCoreOf 2 Y := by
-    intro g hg u hu
-    obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    refine Subgroup.mem_map.mpr ⟨(⟨g, hg⟩ : ↥Y) * v * (⟨g, hg⟩ : ↥Y)⁻¹, ?_, ?_⟩
-    · exact (CFSG.pCore_normal (p := 2) (G := ↥Y)).conj_mem v hv _
-    · simp
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    exact key y hy u hu
-  · intro hu
-    have h := key y⁻¹ (Y.inv_mem hy) _ hu
-    simpa [mul_assoc] using h
-
-theorem pCoreOf_le_self (H : Subgroup X) : pCoreOf 2 H ≤ H :=
-  Subgroup.map_subtype_le _
 
 theorem le_ker_of_central {H : Type} [Group H] (θ : H →* alternatingGroup (Fin 6))
     (hθ : Function.Surjective θ) (N : Subgroup H) [hN : N.Normal]
@@ -74,7 +55,7 @@ theorem o2_quotient_of_surj {H X : Type} [Group H] [Finite H] [Group X] (ψ : H 
   refine ⟨φ, hsurj, ?_, hφ⟩
   apply le_antisymm
   ·
-    apply CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker φ)
+    apply SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker φ)
     intro g
     obtain ⟨h, hh⟩ := g.1.2
     have hθh : θ h = 1 := by
@@ -166,7 +147,7 @@ namespace Setup
 variable {G : Type} [Group G] [Finite G] {K L E : Subgroup G}
 
 omit [Finite G] in
-theorem le_K (S : Setup K L E) : E ≤ K := (S.hE.trans (pCoreOf_le_self L)).trans S.hLK
+theorem le_K (S : Setup K L E) : E ≤ K := (S.hE.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L)).trans S.hLK
 
 theorem config (S : Setup K L E) :
     A6Config ((L.subgroupOf K).map (QuotientGroup.mk' (Subgroup.center ↥K)))
@@ -216,7 +197,7 @@ theorem config (S : Setup K L E) :
     intro f hf
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hf
     have hxE : (x : G) ∈ E := Subgroup.mem_subgroupOf.mp hx
-    have hxL : (x : G) ∈ L := (S.hE.trans (pCoreOf_le_self L)) hxE
+    have hxL : (x : G) ∈ L := (S.hE.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L)) hxE
     have hxL' : x ∈ L.subgroupOf K := Subgroup.mem_subgroupOf.mpr hxL
     have hθ : θ ⟨x, hxL'⟩ = 1 := by
       have hu : e ⟨x, hxL'⟩ ∈ φL.ker := by
@@ -336,7 +317,7 @@ theorem five_dvd_of_config {X : Type} [Group X] [Finite X] {Y F : Subgroup X}
   have h1 : Nat.card ↥Y = Nat.card (↥Y ⧸ φ.ker) * Nat.card ↥φ.ker :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   have h2 : Nat.card (↥Y ⧸ φ.ker) = 360 := by
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, card_alt6]
+    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h3 : Nat.card ↥φ.ker = Nat.card ↥(pCoreOf 2 Y) := by
     rw [hφk]
     exact (Subgroup.card_map_of_injective (f := Y.subtype) Y.subtype_injective).symm
@@ -348,10 +329,6 @@ theorem five_dvd_of_config {X : Type} [Group X] [Finite X] {Y F : Subgroup X}
     norm_num at this ⊢
     exact this
   exact h5.trans (Subgroup.card_subgroup_dvd_card Y)
-
-theorem comm_of_isElemAbelian {X : Type} [Group X] {F : Subgroup X} (hF : IsElemAbelian 2 F)
-    {a b : X} (ha : a ∈ F) (hb : b ∈ F) : a * b = b * a :=
-  congrArg Subtype.val (hF.1.is_comm.comm (⟨a, ha⟩ : ↥F) ⟨b, hb⟩)
 
 theorem four_le_twoRank_of_config {X : Type} [Group X] [Finite X] {F : Subgroup X}
     (hF : IsElemAbelian 2 F) (h16 : 16 ≤ Nat.card ↥F) : 4 ≤ CFSG.Open.twoRank X := by
@@ -375,7 +352,7 @@ theorem four_le_twoRank_of_config {X : Type} [Group X] [Finite X] {F : Subgroup 
     · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
       obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb]
-      exact comm_of_isElemAbelian hF (hE'le (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hF (hE'le (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
         (hE'le (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩))
     · intro a ha
       exact (show a ^ 2 = 1 from by

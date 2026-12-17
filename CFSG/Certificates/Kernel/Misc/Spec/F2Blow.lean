@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import CFSG.Certificates.Kernel.Misc.Spec.Words
 public import CFSG.Certificates.Kernel.Misc.Spec.ArrMat
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -287,7 +289,7 @@ theorem testBit_blowRows (rs : List (List ℕ)) (q : ℕ) : ∀ (acc i : ℕ),
 theorem shape4_iff (ds : List (List ℕ)) : CFSG.KC.Misc.G24.shape4 ds = true ↔
     ds.length = 14 ∧ ∀ r ∈ ds, r.length = 14 ∧ ∀ d ∈ r, d < 4 := by
   unfold CFSG.KC.Misc.G24.shape4
-  rw [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.allLL_iff, lenLLK_eq]
+  rw [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, Sp6.Snd.allLL_eq_true, lenLLK_eq]
   refine and_congr Iff.rfl (forall_congr' fun r => forall_congr' fun _ => ?_)
   rw [CFSG.KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, CFSG.KS.PK.lenN_misc_eq,
     CFSG.KS.PK.allL_lqt_iff]

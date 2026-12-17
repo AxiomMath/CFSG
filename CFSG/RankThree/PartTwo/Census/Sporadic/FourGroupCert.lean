@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Sporadic.RankFourCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,54 +43,14 @@ namespace FourGroup
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_closure_pair {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) :
-    IsPGroup 2 (Subgroup.closure ({a, b} : Set G)) := by
-  have hcomm : ({a, b} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have hcc := Subgroup.closure_le_centralizer_centralizer ({a, b} : Set G)
-  have hsq : ∀ g ∈ Subgroup.closure ({a, b} : Set G), g ^ 2 = 1 := by
-    intro g hg
-    induction hg using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => exact one_pow 2
-    | mul x y hx hy ihx ihy =>
-      have hxy : Commute x y :=
-        Set.centralizer_centralizer_comm_of_comm hcomm _ (hcc hx) _ (hcc hy)
-      rw [hxy.mul_pow, ihx, ihy, one_mul]
-    | inv x _ ihx => rw [inv_pow, ihx, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using hsq g g.2)⟩
-
-theorem conj_mem_closure {s : Set G} {g : G} (hg : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s)
-    {y : G} (hy : y ∈ Subgroup.closure s) : g * y * g⁻¹ ∈ Subgroup.closure s := by
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact hg x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-    rw [e]
-    exact (Subgroup.closure s).mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact (Subgroup.closure s).inv_mem hx
-
 theorem mem_normalizer_closure_of_pow_three {s : Set G} {w : G} (hw : w ^ 3 = 1)
     (h : ∀ x ∈ s, w * x * w⁻¹ ∈ Subgroup.closure s) :
     w ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
   have hw' : w * w * w = 1 := by rw [← pow_three', hw]
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  refine ⟨conj_mem_closure h, fun hy => ?_⟩
-  have h1 := conj_mem_closure h (conj_mem_closure h hy)
+  refine ⟨conj_mem_closure_of h, fun hy => ?_⟩
+  have h1 := conj_mem_closure_of h (conj_mem_closure_of h hy)
   have e : w * (w * (w * y * w⁻¹) * w⁻¹) * w⁻¹ = y := by
     have e3 : w * (w * (w * y * w⁻¹) * w⁻¹) * w⁻¹ = w * w * w * y * (w * w * w)⁻¹ := by group
     rw [e3, hw', one_mul, inv_one, mul_one]

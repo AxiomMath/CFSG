@@ -53,6 +53,9 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -89,24 +92,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem isTwinAt_conj {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {K T : Subgroup G} {z : G}
-    (h : IsTwinAt Ω K T z) (g : G) :
-    IsTwinAt Ω (conjSub g K) (conjSub g T) (g * z * g⁻¹) where
-  mem := by
-    rw [centralizingMembers_conj hΩ g z]
-    exact ⟨T, h.mem, rfl⟩
-  ne := fun hEq => h.ne (conjSub_injective g hEq)
-  comm_T := by
-    intro N hN hNT
-    rw [centralizingMembers_conj hΩ g z] at hN
-    obtain ⟨N₀, hN₀, rfl⟩ := hN
-    exact (commutes_conjSub_iff g).mpr (h.comm_T N₀ hN₀ fun hEq => hNT (by rw [hEq]))
-  comm_K := by
-    intro N hN hNK
-    rw [centralizingMembers_conj hΩ g z] at hN
-    obtain ⟨N₀, hN₀, rfl⟩ := hN
-    exact (commutes_conjSub_iff g).mpr (h.comm_K N₀ hN₀ fun hEq => hNK (by rw [hEq]))
-
 end Conj
 
 section Reduction
@@ -127,7 +112,7 @@ theorem twinYNoCentralOn_of_noExtra
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
   have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two S.cls.orderOf_eq_two
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   have hKex := S.exact K hKΩ
   have hu2 : e.u * e.u = 1 := e.u_mul_self hKT' hz2
   have hu1 : e.u ≠ 1 := e.u_ne_one S.cls hKex hodd hKT'
@@ -171,7 +156,7 @@ theorem twinYNoCentralOn_of_noExtra
       rw [← h2, h1]
     have := hclsw.mem
     rw [hbot, Subgroup.mem_bot] at this
-    exact ne_one_of_orderOf_eq_two hclsw.orderOf_eq_two this
+    exact OddStandard.Solomon75.sca_ne_one hclsw.orderOf_eq_two this
   have hΦw : ∀ N ∈ Φ, N ∈ centralizingMembers (𝒞 K) {w} ∧ N ≠ M := by
     intro N hN
     refine ⟨⟨hN.1.1, fun n hn => ?_⟩, fun hEq => hMself (hEq ▸ hcomm N hN.1 hN.2.1 hN.2.2)⟩

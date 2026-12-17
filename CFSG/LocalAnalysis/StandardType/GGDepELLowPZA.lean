@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWLowPZAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -8,34 +10,7 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nPA_submonoid_inv_mem {P : Type*} [Group P] [Finite P] (T : Submonoid P)
-    {g : P} (hg : g ∈ T) : g⁻¹ ∈ T := by
-  have h1 : g ^ (orderOf g - 1) * g = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos g), pow_orderOf_eq_one]
-  have h2 : g⁻¹ = g ^ (orderOf g - 1) := (eq_inv_of_mul_eq_one_left h1).symm
-  rw [h2]
-  exact T.pow_mem hg _
-
-private lemma l05nPA_card_subgroup {M : Type*} [Monoid M] {S : Set M}
-    (hinv : ∀ g ∈ Submonoid.closure S, ∃ g' ∈ Submonoid.closure S, g * g' = 1 ∧ g' * g = 1)
-    (H : Subgroup Mˣ)
-    (hH : ∀ u : Mˣ, u ∈ H ↔ (u : M) ∈ Submonoid.closure S) :
-    Nat.card ↥H = Nat.card ↥(Submonoid.closure S) := by
-  apply Nat.card_eq_of_bijective
-    (fun u : ↥H => (⟨(u.1 : M), (hH u.1).mp u.2⟩ : ↥(Submonoid.closure S)))
-  constructor
-  · intro a b hab
-    apply Subtype.ext
-    apply Units.ext
-    simpa using congrArg Subtype.val hab
-  · intro g
-    obtain ⟨g', hg'mem, hg'1, hg'2⟩ := hinv (g : M) g.2
-    refine ⟨⟨(⟨(g : M), g', hg'1, hg'2⟩ : Mˣ), ?_⟩, ?_⟩
-    · exact (hH _).mpr g.2
-    · apply Subtype.ext
-      rfl
-
-private lemma l05nPA_sub_inv {S S' : Set (Module.End (ZMod 3) (GGDepAE 3 6))}
+public lemma l05nPA_sub_inv {S S' : Set (Module.End (ZMod 3) (GGDepAE 3 6))}
     (hS : ∀ s ∈ S, s * s = 1) (hsub : S' ⊆ Submonoid.closure S) :
     ∀ g ∈ Submonoid.closure S', ∃ g' ∈ Submonoid.closure S', g * g' = 1 ∧ g' * g = 1 := by
   let M := Module.End (ZMod 3) (GGDepAE 3 6)
@@ -63,7 +38,7 @@ private lemma l05nPA_sub_inv {S S' : Set (Module.End (ZMod 3) (GGDepAE 3 6))}
     change (u : M) ∈ Submonoid.closure S'
     exact hg'
   have huinv : ((u⁻¹ : Mˣ) : M) ∈ Submonoid.closure S' :=
-    l05nPA_submonoid_inv_mem P hu
+    submonoid_inv_mem P hu
   have hval : ((u⁻¹ : Mˣ) : M) = g' := rfl
   exact ⟨g', hval ▸ huinv, hgg', hg'g⟩
 
@@ -117,14 +92,14 @@ theorem ggDepEL_card_dvd {S S' : Set (Module.End (ZMod 3) (GGDepAE 3 6))}
     { carrier := P.carrier
       one_mem' := P.one_mem
       mul_mem' := P.mul_mem
-      inv_mem' := fun {u} hu => l05nPA_submonoid_inv_mem P hu }
+      inv_mem' := fun {u} hu => submonoid_inv_mem P hu }
   have hle : H' ≤ H := by
     intro u hu
     exact Submonoid.closure_le.mpr hsub (show (u : M) ∈ Submonoid.closure S' from hu)
   have hcard : Nat.card ↥H = Nat.card ↥(Submonoid.closure S) :=
-    l05nPA_card_subgroup hinv H (fun u => Iff.rfl)
+    twlk_card_subgroup hinv H (fun u => Iff.rfl)
   have hcard' : Nat.card ↥H' = Nat.card ↥(Submonoid.closure S') :=
-    l05nPA_card_subgroup hinv' H' (fun u => Iff.rfl)
+    twlk_card_subgroup hinv' H' (fun u => Iff.rfl)
   have hdv := Subgroup.card_dvd_of_le hle
   rwa [hcard', hcard] at hdv
 

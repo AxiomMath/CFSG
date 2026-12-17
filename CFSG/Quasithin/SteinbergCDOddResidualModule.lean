@@ -7,6 +7,11 @@ public import CFSG.Quasithin.SteinbergCDOddResidualTools
 public import CFSG.Quasithin.SteinbergCDSwappedFactorsCoreSupports
 public import CFSG.RankThree.PGroups.SolvableTrivialComplementCore
 import CFSG.Walter.ReeOrder.JT.Section7ZA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -51,7 +56,7 @@ theorem le_inSubgroup_pCore_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact one_mem _
   have hcop : Nat.Coprime (p ^ m) (2 ^ k) :=
     Nat.Coprime.pow m k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-  exact ⟨_, CFSG.Walter.JT.mem_of_pow_mem_of_coprime hm hk' hcop, rfl⟩
+  exact ⟨_, mem_of_coprime_pow_pow hm hk' hcop, rfl⟩
 
 theorem exists_pow_mem_pCore_of_mem_sup [X.Normal] {p : ℕ} (hP : IsPGroup p (X ⧸ pCore 2 X)) {d : E}
     (hd : d ∈ X ⊔ pCore 2 E) : ∃ m : ℕ, d ^ p ^ m ∈ pCore 2 E := by
@@ -186,8 +191,8 @@ theorem mem_sup_pCore_of_conj_eq_frattini [Finite E] [X.Normal] (T : Sylow 2 E)
     refine mem_sup_pCore_of_conj_eq T hXT fun x => ?_
     have h := congrArg (fun σ : MulAut (X ⧸ pCore 2 X) => σ (x : X ⧸ pCore 2 X)) hm'
     exact h
-  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top T.isPGroup hXT g
-  exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime h1 (mem_sup_left hk)
+  obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top T.isPGroup hXT g
+  exact mem_of_coprime_pow_pow h1 (Subgroup.mem_sup_left hk)
     (Nat.Coprime.pow m k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2))
 
 theorem le_of_forall_two_pow_mem [Finite E] [X.Normal] (T : Sylow 2 E)
@@ -207,7 +212,7 @@ theorem le_of_forall_two_pow_mem [Finite E] [X.Normal] (T : Sylow 2 E)
     have h2 : (y : X ⧸ pCore 2 X) ^ p ^ m ∈ frattini (X ⧸ pCore 2 X) := by
       rw [hm]
       exact one_mem _
-    exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime h2 h1 (hcop m k)
+    exact mem_of_coprime_pow_pow h2 h1 (hcop m k)
   intro d hdD
   have hdX : d ∈ X ⊔ pCore 2 E := by
     refine mem_sup_pCore_of_conj_eq_frattini T hXT hp hp2 hP fun x => ?_
@@ -222,7 +227,7 @@ theorem le_of_forall_two_pow_mem [Finite E] [X.Normal] (T : Sylow 2 E)
     exact mul_mem h1 (inv_mem hdD)
   obtain ⟨m, hm⟩ := exists_pow_mem_pCore_of_mem_sup hP hdX
   obtain ⟨k, hk⟩ := hD d hdD
-  exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime (hRN hm) hk (hcop m k)
+  exact mem_of_coprime_pow_pow (hRN hm) hk (hcop m k)
 
 theorem coprime_residual_module_decomposition [Finite E] [X.Normal] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hP : IsPGroup p (X ⧸ pCore 2 X)) {U : Subgroup E} [U.Normal]
@@ -414,7 +419,7 @@ theorem irreducible_odd_residual_full_central_core_module_exact_kernel [Finite E
   rw [← hR] at hUZ
   have hRU : R ≤ centralizer (U : Set E) := hR ▸ pCore_le_centralizer_of_isPrimeReduced hUred
   have hUab : ∀ x y : U, x * y = y * x := fun x y =>
-    Subtype.ext ((BlueprintB2.isElementaryAbelian_iff.mp hUel).1 x x.2 y y.2)
+    Subtype.ext ((RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hUel).1 x x.2 y y.2)
   have hU2 : IsPGroup 2 U := IsElementaryAbelian.isPGroup 2 U
   have hqU : q ≤ centralizer (U : Set E) := hqR.trans hRU
   obtain ⟨hdec, hdisj, hVX⟩ :=
@@ -520,7 +525,7 @@ theorem irreducible_odd_residual_full_central_core_module_exact_kernel [Finite E
           _ = g * z * g⁻¹ * k := by group
       · rw [conj_pow, hz2, mul_one, mul_inv_cancel]
     have hZel : IsElementaryAbelian 2 Z := by
-      refine BlueprintB2.isElementaryAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+      refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
       · exact ((BlueprintB2.mem_centerTorsion_iff.mp ha).2.1 b
           (BlueprintB2.mem_centerTorsion_iff.mp hb).1).symm
       · exact (BlueprintB2.mem_centerTorsion_iff.mp ha).2.2
@@ -585,7 +590,7 @@ theorem irreducible_odd_residual_full_central_core_module_exact_kernel [Finite E
     have hPVp' : IsPGroup p ((X.map ρ).subgroupOf ρ.range) := hPVp.comap_subtype
     have hΓ2 : ∀ γ : ρ.range, ∃ k : ℕ, γ ^ 2 ^ k ∈ (X.map ρ).subgroupOf ρ.range := by
       rintro ⟨_, g, rfl⟩
-      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top T.isPGroup hXT g
+      obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top T.isPGroup hXT g
       refine ⟨k, ?_⟩
       rw [mem_subgroupOf]
       exact ⟨g ^ 2 ^ k, hk, by simp [map_pow]⟩
@@ -645,10 +650,10 @@ theorem irreducible_odd_residual_full_central_core_module_exact_kernel [Finite E
           have h2 : γ ^ r.1.1 ^ m = 1 := congrArg Subtype.val hm
           rw [h2]
           exact one_mem _
-        exact CFSG.Walter.JT.mem_of_pow_mem_of_coprime h1 hk
+        exact mem_of_coprime_pow_pow h1 hk
           (Nat.Coprime.pow m k ((Nat.coprime_primes hr Nat.prime_two).mpr hr2))
     have hgen : generalizedFitting ρ.range = (X.map ρ).subgroupOf ρ.range := by
-      rw [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable, hFit]
+      rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable, hFit]
     have hf : ∀ x : X, (ρ.comp X.subtype) x ∈ X.map ρ := fun x => mem_map_of_mem ρ x.2
     set f : X →* X.map ρ := (ρ.comp X.subtype).codRestrict (X.map ρ) hf with hfdef
     have hfs : Function.Surjective f := by

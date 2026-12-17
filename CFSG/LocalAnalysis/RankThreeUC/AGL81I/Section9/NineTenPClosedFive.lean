@@ -78,7 +78,7 @@ theorem nineTenPClosed_of_exceptional
     hcomp hnorm hne
   have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
       (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-    rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+    rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
     rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
       (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
   rw [heq] at hres

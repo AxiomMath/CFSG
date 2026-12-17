@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 import CFSG.RankThree.GF2n.Smith81.Orth212C5Alg
+import Mathlib.GroupTheory.Sylow
 
 public section
 

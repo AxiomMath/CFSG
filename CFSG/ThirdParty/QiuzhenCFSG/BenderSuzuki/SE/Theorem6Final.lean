@@ -179,7 +179,7 @@ public theorem IsStronglyEmbedded.theorem6Conclusion_of_involution
   have hcNorm : c⁻¹ ∈ Subgroup.normalizer (M : Set X) :=
     (Subgroup.normalizer (M : Set X)).inv_mem (Subgroup.le_normalizer hc)
   have hMc : M.conjBy c⁻¹ = M :=
-    section11_conjBy_eq_of_mem_normalizer hcNorm
+    conjBy_eq_of_mem_normalizer_local hcNorm
   have hconj : rightConjugate M t = rightConjugate M g := by
     calc
       rightConjugate M t = M.conjBy t⁻¹ := rfl

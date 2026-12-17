@@ -27,7 +27,7 @@ theorem a5_order_three_conj (a b : ↥(alternatingGroup (Fin 5))) (ha : orderOf 
 
 @[expose] def a5GenPairTau : ↥(alternatingGroup (Fin 5)) :=
   ⟨Equiv.swap 0 3 * Equiv.swap 3 4,
-    IsThreeCycle.mem_alternatingGroup (card_support_eq_three_iff.mp (by decide))⟩
+    IsThreeCycle.mem_alternatingGroup (card_supportFinset_eq_three_iff.mp (by decide))⟩
 
 theorem a5GenPair_g0_conj :
     a5GenPairG0 * a5GenPairSigma * a5GenPairG0⁻¹ = a5GenPairTau := by
@@ -35,14 +35,14 @@ theorem a5GenPair_g0_conj :
   decide
 
 theorem a5GenPair_supports :
-    ((a5GenPairSigma : Perm (Fin 5)).support ∩
-      (a5GenPairTau : Perm (Fin 5)).support).card = 1 := by
+    ((a5GenPairSigma : Perm (Fin 5)).supportFinset ∩
+      (a5GenPairTau : Perm (Fin 5)).supportFinset).card = 1 := by
   decide
 
 theorem a5GenPair_closure_eq_top :
     Subgroup.closure ({a5GenPairSigma, a5GenPairTau} : Set ↥(alternatingGroup (Fin 5))) = ⊤ := by
-  have hσ : (a5GenPairSigma : Perm (Fin 5)).support.card = 3 := by decide
-  have hτ : (a5GenPairTau : Perm (Fin 5)).support.card = 3 := by decide
+  have hσ : (a5GenPairSigma : Perm (Fin 5)).supportFinset.card = 3 := by decide
+  have hτ : (a5GenPairTau : Perm (Fin 5)).supportFinset.card = 3 := by decide
   have hclosPerm : Subgroup.closure ({(a5GenPairSigma : Perm (Fin 5)),
       (a5GenPairTau : Perm (Fin 5))} : Set (Perm (Fin 5))) = alternatingGroup (Fin 5) :=
     closure_pair_threeCycles_eq_alt5 _ _ hσ hτ a5GenPair_supports
@@ -58,7 +58,7 @@ theorem a5GenPair_closure_eq_top :
 theorem a5_conj_gen (a : ↥(alternatingGroup (Fin 5))) (ha : orderOf a = 3) :
     ∃ g : ↥(alternatingGroup (Fin 5)), Subgroup.closure {a, g * a * g⁻¹} = ⊤ := by
   have hσ3 : IsThreeCycle (a5GenPairSigma : Perm (Fin 5)) :=
-    card_support_eq_three_iff.mp (by decide)
+    card_supportFinset_eq_three_iff.mp (by decide)
   have hσ0ord : orderOf a5GenPairSigma = 3 := by
     rw [← Subgroup.orderOf_coe]
     exact hσ3.orderOf

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanP11Edge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -24,30 +25,17 @@ structure StdModel (p e : ℕ) [Fact p.Prime] where
     (plusDatum 4 (GaloisField p e) (by norm_num))
   spec : ModelSpec S ε hε h4
 
-theorem StdModel.card_K (hq : 5 ≤ p ^ e) : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := by
-  have he : 1 ≤ e := by
-    rcases Nat.eq_zero_or_pos e with rfl | h
-    · simp at hq
-    · exact h
-  exact card_galoisField_two_mul p e he
-
-theorem two_ne_zero_gf (hp2 : p ≠ 2) (k : ℕ) : (2 : GaloisField p k) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : GaloisField p k) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (GaloisField p k) p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).1 h')
-
 variable (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
 
 include hp2 hq in
 theorem StdModel.ptStep0 : PtStep0 M.S :=
-  ptStep0_of_model (StdModel.card_K hq) M.good M.spec hq (two_ne_zero_gf hp2 e)
-    (two_ne_zero_gf hp2 (2 * e))
+  ptStep0_of_model (card_K hq) M.good M.spec hq (two_ne_zero_galoisField_td4 hp2 e)
+    (two_ne_zero_galoisField_td4 hp2 (2 * e))
 
 include hp2 hq in
 theorem StdModel.ptEdge : PtEdge M.S :=
-  ptEdge_of_model (StdModel.card_K hq) M.good M.spec hq (two_ne_zero_gf hp2 e)
-    (two_ne_zero_gf hp2 (2 * e)) M.nonsq
+  ptEdge_of_model (card_K hq) M.good M.spec hq (two_ne_zero_galoisField_td4 hp2 e)
+    (two_ne_zero_galoisField_td4 hp2 (2 * e)) M.nonsq
 
 end Bundle
 

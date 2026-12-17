@@ -82,7 +82,7 @@ theorem qShape_of_index_two {X : Type} [Group X] [Finite X]
       rw [hQeq]
       infer_instance
     · have hnle : ¬ Q ≤ A := fun hle => hQeq (Subgroup.eq_of_le_of_card_ge hle (by omega))
-      obtain ⟨g, hgQ, hgA⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+      obtain ⟨g, hgQ, hgA⟩ := not_le_iff_exists_mem_notMem.1 hnle
       have hcen : ∀ y : X, y * g = g * y → y = 1 ∨ y = x ∨ y = g ∨ y = g * x := by
         intro y hyg
         by_cases hyA : y ∈ A

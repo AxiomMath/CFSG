@@ -11,7 +11,7 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 
 theorem apTab_unpack {n w X i : Nat} (hX : canonK n w (mask w) (n * w) X = true) (hi : i < n) :
     ap (tabT (unpack n w X)) i = pg w (mask w) X i := by
-  rw [ap_tabT _ (unpack_lt hX), CFSG.KC.Misc.PairCount.unpack_get hi]
+  rw [ap_tabT _ (unpack_lt hX), SporSch.unpack_getT hi]
 
 theorem apW_unpack {n w X : Nat} (hX : canonK n w (mask w) (n * w) X = true) :
     ∀ L : List Nat, (∀ Y ∈ L, canonK n w (mask w) (n * w) Y = true) →
@@ -26,7 +26,7 @@ theorem apW_unpack {n w X : Nat} (hX : canonK n w (mask w) (n * w) X = true) :
     have e : apW ((List.map (fun Y => tabT (unpack n w Y)) (Y :: L)) ++
         [tabT (unpack n w X)]) i = ap (tabT (unpack n w Y))
           (apW ((L.map fun Y => tabT (unpack n w Y)) ++ [tabT (unpack n w X)]) i) := rfl
-    rw [e, ih i hi, List.foldr_cons, pg_pcomp' hY hc hi, apTab_unpack hY (pg_lt' hc hi)]
+    rw [e, ih i hi, List.foldr_cons, pg_pcomp' hY hc hi, apTab_unpack hY (KC.L34KSnd.canon_lt hc hi)]
 
 theorem apPowW_of_apW {n w X : Nat} {ws : List Table} (hX : canonK n w (mask w) (n * w) X = true)
     (hw : ∀ i < n, apW ws i = pg w (mask w) X i) :
@@ -38,7 +38,7 @@ theorem apPowW_of_apW {n w X : Nat} {ws : List Table} (hX : canonK n w (mask w) 
     have e1 : apPowW [tabT (unpack n w X)] (e + 1) i =
         ap (tabT (unpack n w X)) (apPowW [tabT (unpack n w X)] e i) := rfl
     rw [apPowW, h1, hw _ h2, e1, apTab_unpack hX h2]
-    exact ⟨rfl, pg_lt' hX h2⟩
+    exact ⟨rfl, KC.L34KSnd.canon_lt hX h2⟩
 
 theorem ordW_of_apW {n w X : Nat} {ws : List Table} (hX : canonK n w (mask w) (n * w) X = true)
     (hw : ∀ i < n, apW ws i = pg w (mask w) X i) (m : Nat) :

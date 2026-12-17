@@ -131,14 +131,6 @@ theorem genG_coe (k : ℕ) (hk : k < 5) :
     ((genG k : AutG) : Perm (Fin 24)) = genP k := by
   simp [genG, hk]
 
-theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} (w : List (ℕ × Bool))
-    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
-  induction w with
-  | nil => rfl
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [h l (by simp), ih (fun l' hl' => h l' (by simp [hl']))]
-
 theorem wordProd_invW {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     wordProd x (invW w) = (wordProd x w)⁻¹ := by
   induction w with
@@ -308,11 +300,6 @@ private theorem compL_cons (l m : List ℕ) (b : ℕ) :
     compL l (b :: m) = l.getD b 0 :: compL l m := rfl
 
 private theorem length_compL (l m : List ℕ) : (compL l m).length = m.length := by simp [compL]
-
-private theorem compL_getD {l m : List ℕ} {p : ℕ} (hp : p < m.length) :
-    (compL l m).getD p 0 = l.getD (m.getD p 0) 0 := by
-  rw [List.getD_eq_getElem _ _ (by rwa [length_compL]), List.getD_eq_getElem _ _ hp]
-  simp [compL]
 
 private theorem compL_lt {l : List ℕ} (hl : ∀ a ∈ l, a < 32) (m : List ℕ) :
     ∀ a ∈ compL l m, a < 32 := by
@@ -531,10 +518,10 @@ private theorem decOK_spec {g j i : ℕ} (hg : g < 5) (hj : j < 28) (hi : i < 12
   exact ⟨hk, ha, hb, compL_compL_eq (dTab_getD_fits hj).2 (telTab_getD_fits ha).2
     (telTab_getD_fits hi) (genTab_getD_fits hg) (dTab_getD_fits hk) (telTab_getD_fits hb) he⟩
 
-private theorem decXOK_all (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecXOK j i :=
+public theorem decXOK_all (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecXOK j i :=
   decOK_spec (by norm_num) hj hi (triplesAll_getD (decX_rows j hj) (by rw [length_telPk]; exact hi))
 
-private theorem decYOK_all (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecYOK j i :=
+public theorem decYOK_all (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecYOK j i :=
   decOK_spec (by norm_num) hj hi (triplesAll_getD (decY_rows j hj) (by rw [length_telPk]; exact hi))
 
 theorem decX_c0 : ∀ j, 0 ≤ j → j < 2 → ∀ i < 128, DecXOK j i :=
@@ -579,35 +566,6 @@ theorem decX_c12 : ∀ j, 24 ≤ j → j < 26 → ∀ i < 128, DecXOK j i :=
 theorem decX_c13 : ∀ j, 26 ≤ j → j < 28 → ∀ i < 128, DecXOK j i :=
   fun j _ hj i hi => decXOK_all j (by omega) i hi
 
-theorem decX_chk (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecXOK j i := by
-  by_cases h0 : j < 2
-  · exact decX_c0 j (by omega) h0 i hi
-  by_cases h1 : j < 4
-  · exact decX_c1 j (by omega) h1 i hi
-  by_cases h2 : j < 6
-  · exact decX_c2 j (by omega) h2 i hi
-  by_cases h3 : j < 8
-  · exact decX_c3 j (by omega) h3 i hi
-  by_cases h4 : j < 10
-  · exact decX_c4 j (by omega) h4 i hi
-  by_cases h5 : j < 12
-  · exact decX_c5 j (by omega) h5 i hi
-  by_cases h6 : j < 14
-  · exact decX_c6 j (by omega) h6 i hi
-  by_cases h7 : j < 16
-  · exact decX_c7 j (by omega) h7 i hi
-  by_cases h8 : j < 18
-  · exact decX_c8 j (by omega) h8 i hi
-  by_cases h9 : j < 20
-  · exact decX_c9 j (by omega) h9 i hi
-  by_cases h10 : j < 22
-  · exact decX_c10 j (by omega) h10 i hi
-  by_cases h11 : j < 24
-  · exact decX_c11 j (by omega) h11 i hi
-  by_cases h12 : j < 26
-  · exact decX_c12 j (by omega) h12 i hi
-  exact decX_c13 j (by omega) hj i hi
-
 theorem decY_c0 : ∀ j, 0 ≤ j → j < 2 → ∀ i < 128, DecYOK j i :=
   fun j _ hj i hi => decYOK_all j (by omega) i hi
 
@@ -650,35 +608,6 @@ theorem decY_c12 : ∀ j, 24 ≤ j → j < 26 → ∀ i < 128, DecYOK j i :=
 theorem decY_c13 : ∀ j, 26 ≤ j → j < 28 → ∀ i < 128, DecYOK j i :=
   fun j _ hj i hi => decYOK_all j (by omega) i hi
 
-theorem decY_chk (j : ℕ) (hj : j < 28) (i : ℕ) (hi : i < 128) : DecYOK j i := by
-  by_cases h0 : j < 2
-  · exact decY_c0 j (by omega) h0 i hi
-  by_cases h1 : j < 4
-  · exact decY_c1 j (by omega) h1 i hi
-  by_cases h2 : j < 6
-  · exact decY_c2 j (by omega) h2 i hi
-  by_cases h3 : j < 8
-  · exact decY_c3 j (by omega) h3 i hi
-  by_cases h4 : j < 10
-  · exact decY_c4 j (by omega) h4 i hi
-  by_cases h5 : j < 12
-  · exact decY_c5 j (by omega) h5 i hi
-  by_cases h6 : j < 14
-  · exact decY_c6 j (by omega) h6 i hi
-  by_cases h7 : j < 16
-  · exact decY_c7 j (by omega) h7 i hi
-  by_cases h8 : j < 18
-  · exact decY_c8 j (by omega) h8 i hi
-  by_cases h9 : j < 20
-  · exact decY_c9 j (by omega) h9 i hi
-  by_cases h10 : j < 22
-  · exact decY_c10 j (by omega) h10 i hi
-  by_cases h11 : j < 24
-  · exact decY_c11 j (by omega) h11 i hi
-  by_cases h12 : j < 26
-  · exact decY_c12 j (by omega) h12 i hi
-  exact decY_c13 j (by omega) hj i hi
-
 private theorem decXA_rows : ∀ j < 2,
     triplesAll (fun k _ _ _ => k < 2) (decXTab.getD j []) telPk = true := by
   decide +kernel
@@ -718,7 +647,7 @@ private theorem sepAB_rows : telPk.all (fun x => telPk.all fun z =>
       true := by
   decide +kernel
 
-private theorem sepABOK_all (i : ℕ) (hi : i < 128) : SepABOK i := by
+public theorem sepABOK_all (i : ℕ) (hi : i < 128) : SepABOK i := by
   intro i' hi' he
   have hmem : ∀ {n : ℕ}, n < 128 → telPk.getD n 0 ∈ telPk := fun hn => by
     rw [List.getD_eq_getElem _ _ (by rw [length_telPk]; exact hn)]
@@ -731,7 +660,7 @@ private theorem sepABOK_all (i : ℕ) (hi : i < 128) : SepABOK i := by
   have hd1 := dTab_getD_fits (j := 1) (by norm_num)
   have hd2 := dTab_getD_fits (j := 2) (by norm_num)
   rw [telPk_getD, telPk_getD, compCode_pack ht.2 hd1.2 hd1.1, digit_pack (compL_lt ht.2 _),
-    digit_pack ht'.2, digit_pack hd2.2, ← compL_getD (by rw [ht'.1]; exact hp), he]
+    digit_pack ht'.2, digit_pack hd2.2, ← KC.F48S.compL_getD (by rw [ht'.1]; exact hp), he]
 
 theorem sepAB_c0 : ∀ i, 0 ≤ i → i < 8 → SepABOK i :=
   fun i _ hi => sepABOK_all i (by omega)
@@ -781,39 +710,6 @@ theorem sepAB_c14 : ∀ i, 112 ≤ i → i < 120 → SepABOK i :=
 theorem sepAB_c15 : ∀ i, 120 ≤ i → i < 128 → SepABOK i :=
   fun i _ hi => sepABOK_all i (by omega)
 
-theorem sepAB_chk (i : ℕ) (hi : i < 128) : SepABOK i := by
-  by_cases h0 : i < 8
-  · exact sepAB_c0 i (by omega) h0
-  by_cases h1 : i < 16
-  · exact sepAB_c1 i (by omega) h1
-  by_cases h2 : i < 24
-  · exact sepAB_c2 i (by omega) h2
-  by_cases h3 : i < 32
-  · exact sepAB_c3 i (by omega) h3
-  by_cases h4 : i < 40
-  · exact sepAB_c4 i (by omega) h4
-  by_cases h5 : i < 48
-  · exact sepAB_c5 i (by omega) h5
-  by_cases h6 : i < 56
-  · exact sepAB_c6 i (by omega) h6
-  by_cases h7 : i < 64
-  · exact sepAB_c7 i (by omega) h7
-  by_cases h8 : i < 72
-  · exact sepAB_c8 i (by omega) h8
-  by_cases h9 : i < 80
-  · exact sepAB_c9 i (by omega) h9
-  by_cases h10 : i < 88
-  · exact sepAB_c10 i (by omega) h10
-  by_cases h11 : i < 96
-  · exact sepAB_c11 i (by omega) h11
-  by_cases h12 : i < 104
-  · exact sepAB_c12 i (by omega) h12
-  by_cases h13 : i < 112
-  · exact sepAB_c13 i (by omega) h13
-  by_cases h14 : i < 120
-  · exact sepAB_c14 i (by omega) h14
-  exact sepAB_c15 i (by omega) hi
-
 theorem dCodes_one : dCodes.getD 1 [] = [6] := by decide +kernel
 
 theorem dCodes_two : dCodes.getD 2 [] = [8] := by decide +kernel
@@ -849,7 +745,7 @@ theorem tel_mem (i : ℕ) (hi : i < 128) :
   have e : telG i = wordProd (fun k => if k = 0 then genG 0 else if k = 1 then genG 1 else genG 2)
       (telW i) := by
     unfold telG
-    refine wordProd_congr _ fun l hl => ?_
+    refine M12Amal.wordProd_congr _ fun l hl => ?_
     have := telLetters i hi l hl
     have : l.1 = 0 ∨ l.1 = 1 ∨ l.1 = 2 := by omega
     rcases this with e | e | e <;> simp [e]
@@ -873,14 +769,14 @@ theorem tel_next (i : ℕ) (hi : i < 128) (g : ℕ) (hg : g < 3) :
 
 theorem dec_x (j i : ℕ) (hj : j < 28) (hi : i < 128) :
     ∃ (k : Fin 28) (i₁ i₂ : Fin 128), dG j * telG i * genG 3 = telG i₁ * dG k * telG i₂ := by
-  obtain ⟨hk, h1, h2, he⟩ := decX_chk j hj i hi
+  obtain ⟨hk, h1, h2, he⟩ := decXOK_all j hj i hi
   refine ⟨⟨_, hk⟩, ⟨_, h1⟩, ⟨_, h2⟩, ?_⟩
   exact reprG_eq (reprG_mul (reprG_mul (reprG_d j hj) (reprG_tel i hi)) (reprG_gen 3 (by omega)))
     (reprG_mul (reprG_mul (reprG_tel _ h1) (reprG_d _ hk)) (reprG_tel _ h2)) he
 
 theorem dec_y (j i : ℕ) (hj : j < 28) (hi : i < 128) :
     ∃ (k : Fin 28) (i₁ i₂ : Fin 128), dG j * telG i * genG 4 = telG i₁ * dG k * telG i₂ := by
-  obtain ⟨hk, h1, h2, he⟩ := decY_chk j hj i hi
+  obtain ⟨hk, h1, h2, he⟩ := decYOK_all j hj i hi
   refine ⟨⟨_, hk⟩, ⟨_, h1⟩, ⟨_, h2⟩, ?_⟩
   exact reprG_eq (reprG_mul (reprG_mul (reprG_d j hj) (reprG_tel i hi)) (reprG_gen 4 (by omega)))
     (reprG_mul (reprG_mul (reprG_tel _ h1) (reprG_d _ hk)) (reprG_tel _ h2)) he

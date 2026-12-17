@@ -36,6 +36,7 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -43,11 +44,9 @@ namespace CertificateChecks.KernelFi23T
 
 open CFSG.KC.Enum CFSG.KC.Fi23K CFSG.KC.Fi23C CFSG.KC.Fi23T CFSG.KS.Raw.Orb
 
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 theorem memS_iff {H : Nat → Nat} {s c x : Nat} : memS H s c x = true ↔ tb H (s + 1) x < c := by
   unfold memS
-  exact blt_iff
+  exact CFSG.blt_eq_true
 
 theorem wJ_nil (G : Nat → Nat) (x : Nat) : wJ G [] x = x := rfl
 
@@ -56,12 +55,12 @@ theorem wJ_cons (G : Nat → Nat) (p : Nat) (w : List Nat) (x : Nat) :
 
 theorem lJ_pt {G : Nat → Nat} {p : Nat} (x : Nat) (hp : p < 31671) : lJ G p x = cJ G p x := by
   unfold lJ
-  rw [nIf_eq, ite_eq_left (blt_iff.2 hp)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_left (CFSG.blt_eq_true.2 hp)]
 
 theorem lJ_reg {G : Nat → Nat} {p : Nat} (x : Nat) (hp : ¬ p < 31671) :
     lJ G p x = tb G (p - 31671) x := by
   unfold lJ
-  rw [nIf_eq, ite_eq_right (fun h => hp (blt_iff.1 h))]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (fun h => hp (CFSG.blt_eq_true.1 h))]
   rfl
 
 theorem listK_spec {H : Nat → Nat} {rl rp c bd : Nat} (h : listK H rl rp c bd = true) :
@@ -75,13 +74,13 @@ theorem listK_spec {H : Nat → Nat} {rl rp c bd : Nat} (h : listK H rl rp c bd 
     simp only [strictB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
     exact h1
   · have h2 := allN_iff.1 h.2.1 i (by rw [Nat.pred_eq_sub_one]; omega)
-    exact blt_iff.1 h2
+    exact CFSG.blt_eq_true.1 h2
   · have h3 := allN_iff.1 h.2.2 x hx
     rw [strictB_eq, bIf_eq] at h3
     by_cases hm : tb H rp x < c
-    · rw [ite_eq_left (blt_iff.2 hm)] at h3
+    · rw [ite_eq_left (CFSG.blt_eq_true.2 hm)] at h3
       exact Or.inl ⟨hm, Nat.eq_of_beq_eq_true h3⟩
-    · rw [ite_eq_right (fun e => hm (blt_iff.1 e))] at h3
+    · rw [ite_eq_right (fun e => hm (CFSG.blt_eq_true.1 e))] at h3
       exact Or.inr (Nat.eq_of_beq_eq_true h3)
 
 theorem presK_spec {G H : Nat → Nat} {s c : Nat} {w : List Nat} (h : presK G H s c w = true) :
@@ -122,7 +121,7 @@ theorem cntK_spec {G H : Nat → Nat} {w : List Nat} {c : Nat} (h : cntK G H w c
   have e := Nat.eq_of_beq_eq_true h
   unfold cntT at e
   rw [foldN_eq] at e
-  simp only [nIf_eq] at e
+  simp only [CFSG.KC.SlpM.chk_nIf] at e
   rw [← e]
   exact (foldr_count _ _).symm
 
@@ -139,13 +138,13 @@ theorem trK_spec {G H : Nat → Nat} {b gr ng : Nat} {dom : Nat → Bool} {s lo 
   simp only [Bool.and_eq_true] at h1
   obtain ⟨hp, hd, hpos, hr⟩ := h1
   rw [bIf_eq] at hr
-  refine ⟨blt_iff.1 hp, hd, Nat.eq_of_beq_eq_true hpos, fun e => ?_, fun e => ?_⟩
+  refine ⟨CFSG.blt_eq_true.1 hp, hd, Nat.eq_of_beq_eq_true hpos, fun e => ?_, fun e => ?_⟩
   · rw [ite_eq_left (by rw [e]; exact Nat.beq_refl s)] at hr
     exact Nat.eq_of_beq_eq_true hr
   · rw [ite_eq_right (fun hb => e (Nat.eq_of_beq_eq_true hb)), strictB_eq, bAnd_eq, bAnd_eq,
       bAnd_eq] at hr
     simp only [Bool.and_eq_true] at hr
-    exact ⟨Nat.le_of_ble_eq_true hr.1, blt_iff.1 hr.2.1, blt_iff.1 hr.2.2.1,
+    exact ⟨Nat.le_of_ble_eq_true hr.1, CFSG.blt_eq_true.1 hr.2.1, CFSG.blt_eq_true.1 hr.2.2.1,
       Nat.eq_of_beq_eq_true hr.2.2.2⟩
 
 theorem covK_spec {H : Nat → Nat} {b n : Nat} {dom : Nat → Bool} (h : covK H b n dom = true)
@@ -153,7 +152,7 @@ theorem covK_spec {H : Nat → Nat} {b n : Nat} {dom : Nat → Bool} (h : covK H
     tb H (b + 3) x < n ∧ tb H b (tb H (b + 3) x) = x := by
   have h1 := allN_iff.1 h x hx
   rw [bIf_eq, ite_eq_left hd, strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
-  exact ⟨blt_iff.1 h1.1, Nat.eq_of_beq_eq_true h1.2⟩
+  exact ⟨CFSG.blt_eq_true.1 h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 theorem ctK_spec {G H : Nat → Nat} {b lo c : Nat} (h : ctK G H b lo c = true) {j : Nat}
     (hlo : lo ≤ j) (hj : j < lo + c) :
@@ -167,12 +166,12 @@ theorem ctK_spec {G H : Nat → Nat} {b lo c : Nat} (h : ctK G H b lo c = true) 
   simp only [Bool.and_eq_true] at h1
   obtain ⟨hp, hm, hpos, hr⟩ := h1
   rw [bIf_eq] at hr
-  refine ⟨blt_iff.1 hp, memS_iff.1 hm, Nat.eq_of_beq_eq_true hpos, fun e => ?_, fun e => ?_⟩
+  refine ⟨CFSG.blt_eq_true.1 hp, memS_iff.1 hm, Nat.eq_of_beq_eq_true hpos, fun e => ?_, fun e => ?_⟩
   · rw [ite_eq_left (by rw [e]; rfl)] at hr
     exact Nat.eq_of_beq_eq_true hr
   · rw [ite_eq_right (fun hb => e (Nat.eq_of_beq_eq_true hb)), bAnd_eq] at hr
     simp only [Bool.and_eq_true] at hr
-    exact ⟨blt_iff.1 hr.1, Nat.eq_of_beq_eq_true hr.2⟩
+    exact ⟨CFSG.blt_eq_true.1 hr.1, Nat.eq_of_beq_eq_true hr.2⟩
 
 theorem boolRec_eq_true {a b : Bool} :
     Bool.rec (motive := fun _ => Bool) (Bool.not a) a b = true ↔ (a = true ↔ b = true) := by

@@ -16,59 +16,6 @@ namespace S153E58
 
 open S153E57
 
-theorem realizesVia_mk_sub {V : Type*} [CommGroup V] {Γ : Type} [Group Γ] {A : Type} [CommGroup A]
-    (act : Γ → A → A) (hact1 : ∀ γ, act γ 1 = 1) {H : Subgroup (MulAut V)} {U : Subgroup V}
-    (π : Γ →* ↥H) (hπ : Function.Surjective π) (hHU : ∀ h : ↥H, ∀ u ∈ U, (h : MulAut V) u ∈ U)
-    (e : ↥U ≃* A)
-    (he : ∀ (γ : Γ) (u : ↥U) (hu : ((π γ : ↥H) : MulAut V) (u : V) ∈ U),
-      e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (e u)) :
-    (FFModel.mk Γ A act ⊤ ⊥).RealizesVia H U ⊥ π := by
-  refine ⟨hπ, bot_le, bot_le, hHU, ?_, fun _ _ _ => trivial, ?_, ?_⟩
-  · intro h z hz
-    rw [Subgroup.mem_bot] at hz ⊢
-    rw [hz, map_one]
-  · intro γ m hm
-    change m ∈ (⊥ : Subgroup A) at hm
-    change act γ m ∈ (⊥ : Subgroup A)
-    rw [Subgroup.mem_bot] at hm ⊢
-    rw [hm, hact1]
-  · let β : ↥U →* ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤ :=
-      (QuotientGroup.mk' _).comp (Subgroup.topEquiv.symm.toMonoidHom.comp e.toMonoidHom)
-    have hβ : ∀ u : ↥U,
-        β u = ((Subgroup.topEquiv.symm (e u) : ↥(⊤ : Subgroup A)) :
-          ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤) := fun _ => rfl
-    have hinj : ∀ a b : ↥(⊤ : Subgroup A), ((a : ↥(⊤ : Subgroup A) ⧸
-        (⊥ : Subgroup A).subgroupOf ⊤) = b) → a = b := by
-      intro a b h
-      rw [QuotientGroup.eq, Subgroup.bot_subgroupOf, Subgroup.mem_bot] at h
-      exact (inv_mul_eq_one.mp h)
-    refine ⟨β, ?_, ?_, ?_⟩
-    · intro y
-      obtain ⟨⟨m, -⟩, rfl⟩ := QuotientGroup.mk_surjective y
-      refine ⟨e.symm m, ?_⟩
-      rw [hβ]
-      congr 1
-      exact Subtype.ext (by simp)
-    · intro u
-      rw [hβ, QuotientGroup.eq_one_iff, Subgroup.bot_subgroupOf, Subgroup.mem_bot,
-        Subgroup.mem_bot]
-      constructor
-      · intro h
-        have h' := congrArg Subtype.val h
-        simpa using h'
-      · intro h
-        have hu1 : u = 1 := Subtype.ext h
-        apply Subtype.ext
-        simp [hu1]
-    · intro γ u m hu hm hum
-      rw [hβ] at hum ⊢
-      have hm' := hinj _ _ hum
-      congr 1
-      apply Subtype.ext
-      change e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (m : A)
-      rw [he, ← hm']
-      rfl
-
 section Dual
 
 variable {W : Type} [CommGroup W] {H K : Subgroup (MulAut W)} {W₁ W₂ : Subgroup W}

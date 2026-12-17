@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbOneFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -97,7 +98,7 @@ theorem odd_index_NG : Odd (NG G X).index := by
         exact this
       have h5 : g ∈ NG G X := by
         intro x hx
-        have := cbo_inv_conj_mem (A := X) (g := (g : MulAut V)⁻¹) h4 x hx
+        have := cbo_inv_conj_mem (X := X) (g := (g : MulAut V)⁻¹) h4 x hx
         simpa using this
       rw [QuotientGroup.eq]
       simpa using (NG G X).inv_mem h5

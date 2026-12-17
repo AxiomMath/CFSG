@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Classes
 public import CFSG.Certificates.Kernel.Sp43KGrp
 public import Certificates.Data.Kernel.Sp43KOrb
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -153,7 +154,7 @@ theorem mem_inf_of {D₀ : Sylow 5 G} {P₀ : Sylow 3 G} {e : Fin 2 ⊕ Fin 2 �
     · right
       rw [hback, hneg, act_neg]
   have hcN : g⁻¹ * x * g ∈ normalizer ((D₀ : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     have h1 : g * y * g⁻¹ ∈ ((g • D₀ : Sylow 5 G) : Subgroup G) := by
       rw [mem_smul_sylow_iff]

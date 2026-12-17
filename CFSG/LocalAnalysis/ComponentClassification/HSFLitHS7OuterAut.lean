@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitHS7Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.ComponentClassification.HSFLit.HS7
 
 open CFSG Subgroup CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem center_eq_bot_of_equiv_A7 {Q : Type*} [Group Q] (e : Q ≃* alternatingGroup (Fin 7)) :
-    center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : e z ∈ center (alternatingGroup (Fin 7)) := by
-    rw [mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [alternatingGroup.center_eq_bot (by simp), mem_bot] at h1
-  rw [mem_bot]
-  exact e.injective (h1.trans (map_one e).symm)
 
 theorem nonempty_zStar_equiv_A7 {Y : Type*} [Group Y]
     (e : Y ⧸ pPrimeCore 2 Y ≃* alternatingGroup (Fin 7)) :

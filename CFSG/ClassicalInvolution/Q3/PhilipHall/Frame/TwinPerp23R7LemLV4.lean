@@ -117,15 +117,15 @@ theorem false_of_commV_pair (hk7 : k ≤ 7) {σ : Equiv.Perm (Fin k)} (hs : Equi
     rw [← Finset.card_pos]
     omega
   rcases hι.fix_or with hfx | hfp <;> rcases hι'.fix_or with hfx' | hfp'
-  · have hsupp : σ.support ⊆ (R ∪ R')ᶜ := by
+  · have hsupp : σ.supportFinset ⊆ (R ∪ R')ᶜ := by
       intro x hx
-      rw [Equiv.Perm.mem_support] at hx
+      rw [Equiv.Perm.mem_supportFinset_iff] at hx
       rw [Finset.mem_compl, Finset.mem_union]
       rintro (hx1 | hx1)
       · exact hx (hfx x hx1)
       · exact hx (hfx' x hx1)
-    have hc : σ.support.card ≤ 2 := by
-      calc σ.support.card ≤ ((R ∪ R')ᶜ).card := Finset.card_le_card hsupp
+    have hc : σ.supportFinset.card ≤ 2 := by
+      calc σ.supportFinset.card ≤ ((R ∪ R')ᶜ).card := Finset.card_le_card hsupp
         _ = k - (R ∪ R').card := by rw [Finset.card_compl, Fintype.card_fin]
         _ ≤ 2 := by omega
     exact h1 (eq_one_of_sign_one_of_card_support_le_two hs hc)
@@ -169,9 +169,9 @@ theorem false_of_commV_pair (hk7 : k ≤ 7) {σ : Equiv.Perm (Fin k)} (hs : Equi
       by_cases hx : x ∈ R ∪ R'
       · exact hinvU x hx
       · rw [hfixC x hx, hfixC x hx]
-    have hsupp : σ.support = R ∪ R' := by
+    have hsupp : σ.supportFinset = R ∪ R' := by
       refine Finset.ext fun x => ?_
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       constructor
       · intro hx
         by_contra hxU

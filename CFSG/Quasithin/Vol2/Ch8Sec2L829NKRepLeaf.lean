@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepAT
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Quasithin.Background.RonanF918Five
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_17
 
 public section
 
@@ -28,7 +29,7 @@ theorem nk_leafSL3Rep : NKLeafSL3Rep := by
     intro a
     conv_lhs => rw [← ZMod.natCast_zmod_val a]
     exact map_natCast (algebraMap (ZMod 2) K) a.val
-  obtain ⟨e₂⟩ := CFSG.Quasithin.RonanF918.isPSL_three_equiv_statedSL_zmod_two hL
+  obtain ⟨e₂⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL hL
   let e₃ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃* ↥(StatedSL 3 (ZMod 2)) :=
     (MonoidHom.ofInjective Matrix.SpecialLinearGroup.toGL_injective).trans
       (MulEquiv.subgroupCongr (StatedAPI.statedSL_eq_range_toGL 3 (ZMod 2)).symm)
@@ -57,6 +58,7 @@ theorem nk_leafSL3Rep : NKLeafSL3Rep := by
       refine LinearMap.ext fun v => ?_
       simp [hθ]
     rw [this]
+    rw [Matrix.finrank_range_mulVecLin]
     exact hrk.le
   obtain ⟨b, hb1, hb2⟩ := nk_sl3_transvection_rep hK θ hθinj hirr' htv'
   have hn : n = 3 := by
@@ -80,8 +82,8 @@ theorem nk_leafSL3Rep : NKLeafSL3Rep := by
         ((φ h : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
       have : (θ h : (Fin n → K) →ₗ[K] (Fin n → K)) =
           Matrix.toLin' ((φ h : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-        LinearMap.ext fun v => by rw [LinearEquiv.coe_coe, hθ, Matrix.toLin'_apply]
-      rw [this, LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+        LinearMap.ext fun v => by rw [LinearEquiv.coe_toLinearMap, hθ, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      rw [this, LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rw [← h2, ← h1, h3]
   have hre : ∀ (f : (Fin n → K) →ₗ[K] (Fin n → K)),
       LinearMap.toMatrix b' b' f = (LinearMap.toMatrix b b f).submatrix (Fin.cast hn) (Fin.cast hn) := by

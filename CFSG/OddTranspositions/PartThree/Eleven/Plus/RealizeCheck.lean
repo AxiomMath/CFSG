@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.FiveReflection
 public import CFSG.OddTranspositions.PartThree.Eleven.Plus.PermData
 public import CFSG.RankThree.Native.F5MatrixArrays
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -195,10 +196,6 @@ def realizeCheck (_ : Unit := ()) : Bool :=
   decide (signProp true) && decide (signProp false) &&
   decide (matProp Mt) && decide (matProp Mf) &&
   decide (coverProp true) && decide (coverProp false)
-
-theorem getElem_toArray_ofFn {n : ℕ} (f : Fin n → Array ℕ) (i : Fin n) :
-    ((List.ofFn f).toArray)[(i : ℕ)]! = f i := by
-  simp
 
 theorem getElem_toArray_ofFn_MA (π : Bool) (i : Fin 60) :
     ((List.ofFn fun i : Fin 60 => MA π i).toArray)[(i : ℕ)]! = MA π i :=

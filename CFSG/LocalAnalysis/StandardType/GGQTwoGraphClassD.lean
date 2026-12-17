@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -8,21 +9,8 @@ namespace CFSG.StandardType
 
 open Module
 
-private def ggQ2gd_nbr {m : ℕ} (i j : Fin m) : Prop := i ≠ j ∧ CartanMatrix.D m i j ≠ 0
-
-private lemma ggQ2gd_nbr_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    CartanMatrix.D m i j ≠ 0 ↔
-      (i.val + 1 = j.val ∧ j.val + 2 < m) ∨
-      (j.val + 1 = i.val ∧ i.val + 2 < m) ∨
-      (i.val + 3 = m ∧ (j.val + 2 = m ∨ j.val + 1 = m)) ∨
-      (j.val + 3 = m ∧ (i.val + 2 = m ∨ i.val + 1 = m)) := by
-  rw [CartanMatrix.D, Matrix.of_apply]
-  simp only [hij, ite_false]
-  constructor
-  · intro h
-    split_ifs at h with h1 h2 h3 h4 <;> omega
-  · intro h
-    rcases h with ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ | ⟨a, b⟩ <;> omega
+private def ggQ2gd_nbr {m : ℕ} (i j : Fin m) : Prop := i ≠ j ∧
+    (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j ≠ 0
 
 private lemma ggQ2gd_nbr_iff' {m : ℕ} {i j : Fin m} :
     ggQ2gd_nbr i j ↔
@@ -171,7 +159,8 @@ private lemma ggQ2gd_leaf {m : ℕ} (hm : 4 ≤ m) {i : Fin m}
   exact hab ((huniq a ha).trans (huniq b hb).symm)
 
 private lemma ggQ2gd_nbr_transport {m n : ℕ} {g : Fin m → Fin n} (hg : Function.Injective g)
-    (hcart : ∀ i j, CartanMatrix.D n (g i) (g j) = CartanMatrix.D m i j) :
+    (hcart : ∀ i j, (CartanMatrix.D n).submatrix Fin.rev Fin.rev (g i) (g j) =
+        (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j) :
     ∀ i j, ggQ2gd_nbr i j ↔ ggQ2gd_nbr (g i) (g j) := by
   intro i j
   constructor
@@ -182,7 +171,8 @@ private lemma ggQ2gd_nbr_transport {m n : ℕ} {g : Fin m → Fin n} (hg : Funct
 
 private lemma ggQ2gd_center_image {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
     (g : Fin m → Fin n) (hg : Function.Injective g)
-    (hcart : ∀ i j, CartanMatrix.D n (g i) (g j) = CartanMatrix.D m i j) :
+    (hcart : ∀ i j, (CartanMatrix.D n).submatrix Fin.rev Fin.rev (g i) (g j) =
+        (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j) :
     g ⟨m - 3, by omega⟩ = ⟨n - 3, by omega⟩ := by
   have hn5 : 5 ≤ n := by omega
   have hnb := ggQ2gd_nbr_transport hg hcart
@@ -200,7 +190,8 @@ private lemma ggQ2gd_center_image {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
 
 private lemma ggQ2gd_zero_contra {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
     (g : Fin m → Fin n) (hg : Function.Injective g)
-    (hcart : ∀ i j, CartanMatrix.D n (g i) (g j) = CartanMatrix.D m i j)
+    (hcart : ∀ i j, (CartanMatrix.D n).submatrix Fin.rev Fin.rev (g i) (g j) =
+        (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j)
     (hcenter : g ⟨m - 3, by omega⟩ = ⟨n - 3, by omega⟩)
     (h0 : g ⟨0, by omega⟩ = ⟨0, by omega⟩) : False := by
   have hnb := ggQ2gd_nbr_transport hg hcart
@@ -284,7 +275,8 @@ private lemma ggQ2gd_zero_contra {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
 
 private lemma ggQ2gd_rigid {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
     (g : Fin m → Fin n) (hg : Function.Injective g)
-    (hcart : ∀ i j, CartanMatrix.D n (g i) (g j) = CartanMatrix.D m i j)
+    (hcart : ∀ i j, (CartanMatrix.D n).submatrix Fin.rev Fin.rev (g i) (g j) =
+        (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j)
     (hcenter : g ⟨m - 3, by omega⟩ = ⟨n - 3, by omega⟩) :
     ∀ i, g i ≠ ⟨0, by omega⟩ := by
   have hnb := ggQ2gd_nbr_transport hg hcart
@@ -330,10 +322,11 @@ private lemma ggQ2gd_rigid {m n : ℕ} (hm : 4 ≤ m) (hn : n = m + 1)
     omega
 
 theorem ggQ2g_classD {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {n : ℕ} (hn : 4 ≤ n)
-    (e : Fin n ≃ D.ι) (he : ∀ i j, D.cartan (e i) (e j) = CartanMatrix.D n i j)
+    (e : Fin n ≃ D.ι) (he : ∀ i j, D.cartan (e i) (e j) =
+        (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     (e₀ c : D.ι) (hce : c ≠ e₀) (hcl : ∃! d, d ≠ c ∧ D.cartan c d ≠ 0) {k : ℕ} (hk : 2 ≤ k)
     (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     n = 2 * k + 1 ∧ e₀ = e ⟨0, by omega⟩ ∧
       (c = e ⟨n - 2, by omega⟩ ∨ c = e ⟨n - 1, by omega⟩) := by
   classical
@@ -353,7 +346,8 @@ theorem ggQ2g_classD {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {n : ℕ} (hn : 4 
   have hg_inj : Function.Injective g := by
     intro i j h
     exact f.injective (Subtype.ext (e.symm.injective h))
-  have hg_cart : ∀ i j, CartanMatrix.D (2 * k) i j = CartanMatrix.D n (g i) (g j) := by
+  have hg_cart : ∀ i j, (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j =
+      (CartanMatrix.D n).submatrix Fin.rev Fin.rev (g i) (g j) := by
     intro i j
     have h1 := he (g i) (g j)
     have h2 : e (g i) = (f i : D.ι) := by
@@ -410,7 +404,7 @@ theorem ggQ2g_classD {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {n : ℕ} (hn : 4 
       exact h.trans hzero
     · intro j hj
       have hjne : e.symm c ≠ j := hj.1
-      have hjnz : CartanMatrix.D n (e.symm c) j ≠ 0 := hj.2
+      have hjnz : (CartanMatrix.D n).submatrix Fin.rev Fin.rev (e.symm c) j ≠ 0 := hj.2
       have hdc : e j ≠ c := by
         intro hh
         exact hjne (e.injective (hh.trans (e.apply_symm_apply c).symm)).symm

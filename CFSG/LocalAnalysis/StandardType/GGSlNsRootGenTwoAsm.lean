@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenAsm
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenCoverComp
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenTwistGen
 public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenCover
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

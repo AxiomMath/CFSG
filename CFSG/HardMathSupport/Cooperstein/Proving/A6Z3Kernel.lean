@@ -8,7 +8,6 @@ public section
 namespace CFSG.HardMathSupport.Cooperstein.Proving
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.RankThree.PartTwo
-open CFSG.HardMathSupport.Cooperstein.Transport (pCore_eq_open_local)
 
 section Subnormal
 

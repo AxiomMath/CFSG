@@ -72,9 +72,9 @@ theorem a7_cycleType_of_orderOf_two (c : alternatingGroup (Fin 7)) (hc : orderOf
     have h2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
     exact le_antisymm (Nat.le_of_dvd (by norm_num) h1) h2
   have hrep := Multiset.eq_replicate_card.2 hmem
-  have hsum : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 7 := by
-    have := σ.support.card_le_univ
+  have hsum : σ.cycleType.sum = σ.supportFinset.card := Equiv.Perm.sum_cycleType σ
+  have hle : σ.supportFinset.card ≤ 7 := by
+    have := σ.supportFinset.card_le_univ
     simpa using this
   rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
   have hm3 : Multiset.card σ.cycleType ≤ 3 := by omega

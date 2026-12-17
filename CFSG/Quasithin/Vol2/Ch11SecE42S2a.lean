@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE42A36
 public import CFSG.Quasithin.Vol2.Ch11SecE42Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecE
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped MatrixGroups
-
-private theorem eleven_le_of_mod_five {p : ℕ} (hp : p.Prime) (h5 : p % 5 = 1 ∨ p % 5 = 4) :
-    11 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  interval_cases p <;> first | omega | (exfalso; norm_num at hp)
 
 theorem sl2NegOne_mulVec {p : ℕ} [Fact p.Prime] (v : Fin 2 → ZMod p) :
     Matrix.mulVec ((A1c.sl2NegOne p : SL(2, ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) v = -v := by
@@ -25,7 +20,7 @@ theorem not_isQuasisimple_of_sl2pE {X : Type} [Group X] [Finite X] (hE : IsSL2pE
     ¬ CFSG.IsQuasisimple X := by
   obtain ⟨p, hp, h5, -, hF, -, -, ψ, hψs, hψk, -⟩ := hE
   have : Fact p.Prime := ⟨hp⟩
-  refine not_isQuasisimple_of_fitting hF fun htop => ?_
+  refine SecA.C10KH.not_isQuasisimple_of_gF hF fun htop => ?_
   have hp2 : p ≠ 2 := by
     rintro rfl
     omega
@@ -57,7 +52,7 @@ theorem exists_sl2_map_of_sl2pE {K : Subgroup G} (hE : IsSL2pE (↥K ⧸ CFSG.pC
     refine le_antisymm (le_sSup ⟨inferInstance, hFodd⟩) ?_
     have hn : ((CFSG.oddCore X).map ψ).Normal := Subgroup.Normal.map inferInstance ψ hψs
     have hodd : Odd (Nat.card ((CFSG.oddCore X).map ψ)) :=
-      (SecD.odd_card_oddCore X).of_dvd_nat (Subgroup.card_map_dvd _ ψ)
+      (OddStandard.SmallF3.Omega.ff_odd_card_oddCore X).of_dvd_nat (Subgroup.card_map_dvd _ ψ)
     have h0 := eq_bot_of_normal_odd_sl2 (by omega) hn hodd
     rw [← hψk]
     exact (Subgroup.map_eq_bot_iff _).mp h0
@@ -78,7 +73,7 @@ theorem exists_sl2_map_of_sl2pE {K : Subgroup G} (hE : IsSL2pE (↥K ⧸ CFSG.pC
       rw [map_mul, map_mul, map_mul, map_inv, h2, inv_mul_cancel]
     have h4 : k * o * k⁻¹ * o ∈ CFSG.pCore 2 ↥K := by
       rwa [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
-    rw [← SecD.pCoreOf_subgroupOf] at h4
+    rw [← subgroupOf_pCoreOf_eq] at h4
     exact h4
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

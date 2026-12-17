@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,35 +18,6 @@ open CFSG.Blueprint CFSG.Sporadic.Mathieu Equiv CFSG.ClassicalInvolution.Asc77
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem sup_centralizer_eq_top_conj {a b : G}
-    (h : Subgroup.centralizer ({a} : Set G) ⊔ Subgroup.centralizer ({b} : Set G) = ⊤) (g : G) :
-    Subgroup.centralizer ({g * a * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * b * g⁻¹} : Set G) =
-      ⊤ := by
-  have key : ∀ c : G, (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj g).toMonoidHom ≤
-      Subgroup.centralizer ({g * c * g⁻¹} : Set G) := by
-    intro c y hy
-    obtain ⟨y₀, hy₀, rfl⟩ := hy
-    have hy₀' : y₀ ∈ Subgroup.centralizer ({c} : Set G) := hy₀
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy₀' ⊢
-    show (g * y₀ * g⁻¹) * (g * c * g⁻¹) = (g * c * g⁻¹) * (g * y₀ * g⁻¹)
-    calc g * y₀ * g⁻¹ * (g * c * g⁻¹) = g * (y₀ * c) * g⁻¹ := by group
-      _ = g * (c * y₀) * g⁻¹ := by rw [hy₀']
-      _ = g * c * g⁻¹ * (g * y₀ * g⁻¹) := by group
-  rw [eq_top_iff]
-  intro x _
-  have hx : g⁻¹ * x * g ∈
-      Subgroup.centralizer ({a} : Set G) ⊔ Subgroup.centralizer ({b} : Set G) :=
-    h ▸ Subgroup.mem_top _
-  have hmap : (Subgroup.centralizer ({a} : Set G) ⊔ Subgroup.centralizer ({b} : Set G)).map
-      (MulAut.conj g).toMonoidHom ≤
-        Subgroup.centralizer ({g * a * g⁻¹} : Set G) ⊔
-          Subgroup.centralizer ({g * b * g⁻¹} : Set G) := by
-    rw [Subgroup.map_sup]
-    exact sup_le_sup (key a) (key b)
-  refine hmap ⟨g⁻¹ * x * g, hx, ?_⟩
-  show g * (g⁻¹ * x * g) * g⁻¹ = x
-  group
 
 end Conj
 
@@ -113,7 +87,7 @@ theorem sup_centralizer_m11SdZ_m11SdYElt :
     rw [e]
     exact mem_wordB h1 h2
   have hcl : Subgroup.closure ({m11a, m11b} : Set ↥NativeSporadic.M11) = ⊤ :=
-    closure_pair_eq_top m11_eq _ _
+    closure_pair_top m11_eq _ _
   rw [eq_top_iff, ← hcl, Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact hA
@@ -142,13 +116,13 @@ theorem exists_conj_pair_mem_m11SdS {u v : ↥NativeSporadic.M11} (hu2 : u * u =
   have hS : IsPGroup 2 m11SdS := IsPGroup.of_card (n := 4) (by rw [card_m11SdS]; norm_num)
   have hidx : ¬ 2 ∣ m11SdS.index := by
     have h := Subgroup.card_mul_index m11SdS
-    rw [card_m11SdS, card_m11_kernel] at h
+    rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11] at h
     have : m11SdS.index = 495 := by omega
     rw [this]
     norm_num
   have hVab := T7A.isElemAbelian2_closure_pair hu2 hv2 hu1 hv1 huv hcomm
   have hV : IsPGroup 2 ↥(Subgroup.closure ({u, v} : Set ↥NativeSporadic.M11)) :=
-    isPGroup_two_of_sq_eq_one hVab.2
+    isPGroup_two_of_sq hVab.2
   obtain ⟨P, hP⟩ := hV.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥NativeSporadic.M11 (hS.toSylow hidx) P
   have hu : u ∈ ((g • hS.toSylow hidx : Sylow 2 ↥NativeSporadic.M11) : Subgroup _) := by

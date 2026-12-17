@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Representations.ProperNormalLayerDegreeIndexMember
 import CFSG.FeitThompson.Representations.CentralSectionNormalDegreeBound
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
 import Mathlib.Combinatorics.Matroid.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_nonneg_weight [K.Normal] {f : L → ℂ} (hf : f ∈ indFam K (Ir
   obtain ⟨θ, hθ, rfl⟩ := mem_indFam K |>.1 hf
   obtain ⟨d, -, hd1⟩ := exists_apply_one_eq_of_mem_Irr hθ
   refine ⟨((K.index * d : ℕ) : ℝ) ^ 2 / (K.relIndex (inertiaGroup K θ) : ℝ), by positivity, ?_⟩
-  rw [cfInner_self_indClassFun K hθ, indClassFun_one_eq_index_mul, hd1]
+  rw [cfInner_self_indClassFun K hθ, indClassFun_apply_one, hd1]
   push_cast
   ring
 
@@ -258,7 +259,7 @@ theorem exists_degree_le_of_mem_kerLayerIndFam [Fintype L] [B.Normal] (hBD : B �
   obtain ⟨θ, hθ, rfl⟩ := mem_kerLayerIndFam.1 hχ
   obtain ⟨hirr, hker, -⟩ := mem_kerLayerIrr.1 hθ
   obtain ⟨d, hd, hd1⟩ := exists_apply_one_eq_of_mem_Irr hirr
-  refine ⟨d, hd, by rw [indClassFun_one_eq_index_mul, hd1]; ring, ?_⟩
+  refine ⟨d, hd, by rw [indClassFun_apply_one, hd1]; ring, ?_⟩
   have h := apply_one_le_relIndex_mul_sqrt hBD hDC hCK hcomm hirr hker
   rwa [hd1, Complex.norm_natCast] at h
 

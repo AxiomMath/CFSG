@@ -73,12 +73,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -88,6 +85,8 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -103,7 +102,7 @@ theorem isSimpleGroup_nonabelian_center_of_equiv_GL_three_two {J : Type*} [Group
     (ι : J ≃* GL (Fin 3) (ZMod 2)) :
     IsSimpleGroup J ∧ (∃ x y : J, x * y ≠ y * x) ∧ center J = ⊥ := by
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hs : IsSimpleGroup J := ι.isSimpleGroup
   have hZGL : center (GL (Fin 3) (ZMod 2)) = ⊥ := by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
@@ -125,7 +124,7 @@ theorem isSimpleGroup_nonabelian_center_of_equiv_GL_three_two {J : Type*} [Group
   have htop : center J = ⊤ := eq_top_iff.2 fun x _ => mem_center_iff.2 fun y => hab y x
   have h1 : Nat.card J = 1 := by
     rw [← card_top (G := J), ← htop, hZ, card_bot]
-  rw [Nat.card_congr ι.toEquiv, card_GL_three_zmod_two] at h1
+  rw [Nat.card_congr ι.toEquiv, card_gl32] at h1
   exact absurd h1 (by norm_num)
 
 theorem isQuasisimple_of_equiv_GL_three_two {J : Type*} [Group J]
@@ -162,13 +161,6 @@ theorem lieModel_PSL_three_two_of_equiv {J : Type} [Group J] (ι : J ≃* GL (Fi
     inferInstance, inferInstance, by rw [Nat.card_zmod, pow_one],
     ⟨(((e₁.trans ι).trans e₂).trans e₃).trans (projectiveSpecialLinearGroupEquivStatedProj 3 _)⟩⟩
 
-theorem statedClassicalModel_PSL_two_seven_of_equiv {J : Type} [Group J]
-    (ι : J ≃* GL (Fin 3) (ZMod 2)) : StatedClassicalModel (J ⧸ center J) .PSL 2 7 1 := by
-  rcases PSL3_two_PSL2_seven_paired_isomorphism _ (lieModel_PSL_three_two_of_equiv ι) with
-    ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
-  · exact h
-  all_goals exact absurd h (by norm_num)
-
 theorem lieModel_twistedG2_iff (X : Type) [Group X] (n ℓ e : ℕ) :
     LieModel X .twistedG2 n ℓ e ↔ n = 0 ∧ ReeTitsModel X .twistedG2 ℓ e :=
   CFSG.Blueprint.LieModel.reeTits_iff (by decide)
@@ -181,7 +173,7 @@ theorem not_reeTitsModel_twistedG2_of_GL_three_two_component
     (hJGL : Nonempty (J ≃* GL (Fin 3) (ZMod 2))) (ℓ e : ℕ) :
     ¬ ReeTitsModel D .twistedG2 ℓ e ∧ ¬ LieModel D .twistedG2 0 ℓ e := by
   obtain ⟨ι⟩ := hJGL
-  have hsrc := statedClassicalModel_PSL_two_seven_of_equiv ι
+  have hsrc := SteinbergCE.statedClassicalModel_PSL_two_seven_of_GL_three_two ι
   have hR : ∀ ℓ e : ℕ, ¬ ReeTitsModel D .twistedG2 ℓ e := by
     intro ℓ e h
     obtain ⟨-, -, hℓ, ⟨m', hm', hem'⟩, hiso⟩ := small_Ree_model_Schreier _ ℓ e h

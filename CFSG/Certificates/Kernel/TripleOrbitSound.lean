@@ -7,22 +7,13 @@ public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic.FinCases
 public import Mathlib.Algebra.Group.End
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.Triple
 
 open CFSG.KLie.CT Equiv
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-private theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-private theorem bRec_eq (b t e : Bool) :
-    (Bool.rec (motive := fun _ => Bool) e t b : Bool) = if b then t else e := by cases b <;> rfl
-
-private theorem nRec_eq (b : Bool) (t e : Nat) :
-    (Bool.rec (motive := fun _ => Nat) e t b : Nat) = if b then t else e := by cases b <;> rfl
 
 private theorem fget_eq (X i w : Nat) : fget X i w = X / 2 ^ (i * w) % 2 ^ w := by
   change (X >>> (i * w)) &&& (1 <<< w - 1) = _
@@ -48,33 +39,14 @@ private theorem code_lt (r : Nat) : code r < 32768 := by
 private theorem imgC_eq (G c : Nat) : imgC G c =
     fget G (fget c 0 5) 5 + (32 * fget G (fget c 1 5) 5 + 1024 * fget G (fget c 2 5) 5) := rfl
 
-private theorem recAnd_spec (g : Nat → Bool) : ∀ n,
-    (Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (g i)) n : Bool) = true →
-    ∀ i < n, g i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    change (Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (g i)) n) (g n) : Bool) = true at h
-    cases hgn : g n with
-    | false =>
-      rw [hgn] at h
-      exact absurd h Bool.false_ne_true
-    | true =>
-      rw [hgn] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-      · exact recAnd_spec g n h i hlt
-      · exact hgn
-
 private theorem allBelow_spec {m hi : Nat} {f : Nat → Bool}
     (h : CFSG.KC.Loop.allBelow m hi f = true) (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
   intro i him
-  have h1 := recAnd_spec (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       Bool.rec (motive := fun _ => Bool) false ih2
         ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
           (Nat.add (Nat.shiftLeft h 6) l))) 64) hi h (i / 64) (by omega)
-  have h2 := recAnd_spec (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
+  have h2 := recAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
       (Nat.blt i m)) (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64)
     (Nat.mod_lt _ (by omega))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
@@ -88,7 +60,7 @@ private theorem allBelow_spec {m hi : Nat} {f : Nat → Bool}
 private theorem injC_spec {c : Nat} (h : injC c = true) :
     fget c 0 5 < 22 ∧ fget c 1 5 < 22 ∧ fget c 2 5 < 22 ∧ fget c 0 5 ≠ fget c 1 5 ∧
       fget c 0 5 ≠ fget c 2 5 ∧ fget c 1 5 ≠ fget c 2 5 := by
-  simp only [injC, andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.blt_eq] at h
+  simp only [injC, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.blt_eq] at h
   obtain ⟨⟨h0, h1, h2⟩, h01, h02, h12⟩ := h
   exact ⟨h0, h1, h2, Nat.ne_of_beq_eq_false h01, Nat.ne_of_beq_eq_false h02,
     Nat.ne_of_beq_eq_false h12⟩
@@ -102,7 +74,7 @@ private theorem nodeOK_spec {G0 G1 : Nat} {T : Nat → Nat} {N i : Nat}
         rec T (fget (rec T i >>> 15) 0 14) >>> 30 = rec T i >>> 30 - 1 ∧
         imgC (if Nat.beq (fget (rec T i) 29 1) 0 = true then G0 else G1)
           (code (rec T (fget (rec T i >>> 15) 0 14))) = code (rec T i)) := by
-  simp only [nodeOK, andB_eq, bRec_eq, nRec_eq, Bool.and_eq_true] at h
+  simp only [nodeOK, CertificateChecks.KernelCo1B.andB_eq_and, KS.ON.bIfE, nIf_eq, Bool.and_eq_true] at h
   obtain ⟨hinj, hnext, hpar⟩ := h
   refine ⟨hinj, fun hi => ?_, fun hd => ?_, fun hd => ?_⟩
   · split at hnext
@@ -131,7 +103,7 @@ theorem tripleOrbit_sound {G0 G1 : Nat} {T : Nat → Nat} {a b : Perm (Fin 22)}
   classical
   have hall : CFSG.KC.Loop.allBelow 9240 145 (nodeOK G0 G1 T 9240) = true := by
     have e : treeOK G0 G1 T 9240 145 = (Nat.ble 9240 (Nat.mul 64 145) &&
-        CFSG.KC.Loop.allBelow 9240 145 (nodeOK G0 G1 T 9240)) := andB_eq _ _
+        CFSG.KC.Loop.allBelow 9240 145 (nodeOK G0 G1 T 9240)) := CertificateChecks.KernelCo1B.andB_eq_and _ _
     rw [e, Bool.and_eq_true] at hk
     exact hk.2
   have hnode : ∀ i < 9240, nodeOK G0 G1 T 9240 i = true := allBelow_spec hall (by omega)

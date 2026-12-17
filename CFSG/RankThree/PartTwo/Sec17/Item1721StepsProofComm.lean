@@ -9,6 +9,7 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.Asc83Table.M22
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaSTransfer
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailData
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Basic
 
 public section
 
@@ -193,7 +194,7 @@ theorem commutator_mem_of_inn {L : Subgroup G}
   have hcA : c ∈ A := hAeq ▸ (le_sup_left : Subgroup.zpowers c ≤ _) (Subgroup.mem_zpowers c)
   have hcL : ∀ x ∈ L, c * x = x * c := fun x hx =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hLc hx)).symm
-  have hcY : c ∈ Y := ⟨hAT hcA, mem_thetaQuotCentralizer_of_commute hcL⟩
+  have hcY : c ∈ Y := ⟨hAT hcA, Ronan138S.mem_thetaQuotCentralizer_of_commute hcL⟩
   set S' := (T ⊓ L).subgroupOf L with hS'
   have hS'3 : IsPGroup 3 S' := (hT3.to_le inf_le_left).comap_of_injective L.subtype
     L.subtype_injective
@@ -258,13 +259,13 @@ theorem commutator_mem_of_inn {L : Subgroup G}
     rw [← hr3]
     exact pow_orderOf_eq_one r
   have hYcomm : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb =>
-    Sec13.mul_comm_of_isCyclic (P := Y) ha hb
+    Sec13.mul_comm_of_isCyclic (W := Y) ha hb
   have hdecomp : ∀ t ∈ T, ∃ s ∈ T ⊓ L, s⁻¹ * t ∈ Y := by
     intro t ht
     obtain ⟨k, hk⟩ := hT3 ⟨t, ht⟩
     have htk : t ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have htS : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer ht))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer ht))
         (Subgroup.zpowers_le.mpr (hTL ht)) (Subgroup.mem_zpowers t)
     obtain ⟨s, hs, hsY⟩ :=
       exists_inv_mul_mem_thetaQuotCentralizer_of_inn hZ hInn hS (hTL ht) htS htk

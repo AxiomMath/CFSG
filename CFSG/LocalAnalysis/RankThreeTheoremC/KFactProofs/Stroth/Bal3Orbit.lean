@@ -63,7 +63,7 @@ theorem RedConfig.le_normalizer_of_forall (h : RedConfig p P z D) (hQ : CFSG.pCo
   have hc₁1 : c₁ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc₁o; exact hp.one_lt.ne hc₁o
   have hc₂1 : c₂ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc₂o; exact hp.one_lt.ne hc₂o
   have hc₃1 : c₃ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc₃o; exact hp.one_lt.ne hc₃o
-  have hE₁ : IsElemAbelian p (zpowers c₁) := isElemAbelian_zpowers hc₁p
+  have hE₁ : IsElemAbelian p (zpowers c₁) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc₁p
   have hE₁c : Nat.card (zpowers c₁) = p ^ 1 := by rw [Nat.card_zpowers, hc₁o, pow_one]
   have hc₂E₁ : c₂ ∈ centralizer ((zpowers c₁ : Subgroup X) : Set X) := by
     rw [mem_centralizer_iff]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnMain
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnDCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -248,7 +250,7 @@ theorem noN2_U4_three (hcen : Subgroup.center (hypPSU h 2 0) = ⊥)
     rintro rfl
     apply hz1
     rw [← hBz, map_one, map_one]
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hcomm : hypProj h 2 0 g * hypProj h 2 0 B = hypProj h 2 0 B * hypProj h 2 0 g := by
     apply hinj
     have := hVZ v hvV z z.2
@@ -270,6 +272,6 @@ theorem cf67CoreDeriv_U4_three {Y : Type} [Group Y] [Finite Y] (hLie : LieModel 
   obtain ⟨-, K, _, _, h, ⟨e⟩⟩ := un_hyp_model 2 0 (by norm_num) (by norm_num) hLie
   refine CF67CoreDeriv.of_mulEquiv e ?_
   intro hs hn V Z h2 h3
-  exact noN2_U4_three h (un_center_eq_bot_of_simple hs hn) h2
+  exact noN2_U4_three h (center_eq_bot_of_simple' hs hn) h2
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.Un

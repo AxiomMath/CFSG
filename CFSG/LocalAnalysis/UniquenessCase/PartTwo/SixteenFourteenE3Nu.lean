@@ -15,24 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s1614e3_ieor_of_card {p n : ℕ} [hp : Fact p.Prime] {W : Type} [Group W] [Finite W]
-    (hcomm : ∀ a b : W, a * b = b * a) (hpow : ∀ a : W, a ^ p = 1)
-    (hcard : Nat.card W = p ^ n) : IsElemAbelianOfRank p n W := by
-  let _ : CommGroup W := { (inferInstance : Group W) with mul_comm := hcomm }
-  let _ : Module (ZMod p) (Additive W) := AddCommGroup.zmodModule (n := p) fun x => by
-    rw [← ofMul_toMul x, ← ofMul_pow, hpow, ofMul_one]
-  have hF : Module.Finite (ZMod p) (Additive W) := Module.Finite.of_finite
-  have hFr : Module.Free (ZMod p) (Additive W) := Module.Free.of_divisionRing _ _
-  have h := @Module.natCard_eq_pow_finrank (ZMod p) (Additive W) _ _ _ hF
-  have hfin : Module.finrank (ZMod p) (Additive W) =
-      Module.finrank (ZMod p) (Fin n → ZMod p) := by
-    rw [Nat.card_zmod] at h
-    rw [Module.finrank_fin_fun]
-    exact Nat.pow_right_injective hp.out.two_le (h.symm.trans hcard)
-  exact ⟨AddEquiv.toMultiplicativeRight
-    (@LinearEquiv.ofFinrankEq (ZMod p) (Additive W) (Fin n → ZMod p) _ _ _ hFr _ _ _ _ hF _
-      hfin).toAddEquiv⟩
-
 theorem s1614e3_lemmaP_split (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
     {V L : Subgroup G} (hV : IsElemAbelian 2 V) (hc : Counterex16 D ⊥ V L hV) {p : ℕ}
     (hp : p ∈ D.sig) (hpr : CFSG.Open.pRank p (Mbar D.M ⊥ V hV) ≤ 2) :
@@ -96,7 +78,7 @@ theorem s1614e3_lemmaP_split (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
   have hĒcard : Nat.card (barSub ⊥ V hV E) = p ^ 2 := by
     rw [hj, hj2]
   have hΛrank : IsElemAbelianOfRank p 2 ↥(barSub ⊥ V hV E) :=
-    s1614e3_ieor_of_card (fun a b => Subtype.ext (hΛel.comm a.2 b.2))
+    s16t_a_ieor_of_card (fun a b => Subtype.ext (hΛel.comm a.2 b.2))
       (fun a => Subtype.ext (hΛel.2 a a.2)) hĒcard
   have hC₀eq : Nat.card (preBarSub E ⊥ V hV ⊥) = p := by
     have h1 : Nat.card (preBarSub E ⊥ V hV ⊥) * p ^ 2 = p * p ^ 2 := by

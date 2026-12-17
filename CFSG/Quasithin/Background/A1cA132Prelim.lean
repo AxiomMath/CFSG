@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1cSL2Facts
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,15 +12,6 @@ open Matrix
 open scoped MatrixGroups
 
 namespace A1c
-
-theorem card_SL2_zmod {r : ℕ} [Fact r.Prime] : Nat.card SL(2, ZMod r) = r * (r ^ 2 - 1) := by
-  rw [Matrix.card_SL_field (𝔽 := ZMod r), ZMod.card]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have hr1 : 1 < r := (Fact.out : r.Prime).one_lt
-  have h1 : r ^ 2 - r = r * (r - 1) := by
-    rw [Nat.mul_sub, mul_one, sq]
-  have h2 : (r ^ 2 - 1) * (r * (r - 1)) = (r - 1) * (r * (r ^ 2 - 1)) := by ring
-  rw [h1, h2, Nat.mul_div_cancel_left _ (by omega)]
 
 theorem card_le_of_exponent_sl2 {r p : ℕ} [Fact r.Prime] [hp : Fact p.Prime] (hr2 : r ≠ 2)
     (hp2 : p ≠ 2) (hpr : p ≠ r) (K : Subgroup SL(2, ZMod r)) (hK : ∀ k ∈ K, k ^ p = 1) :

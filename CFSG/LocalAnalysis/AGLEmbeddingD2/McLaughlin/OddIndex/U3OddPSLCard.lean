@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddPSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem pslMk_mem_normalizer_iff (x : SL(2, fixedSubfield F p f)) :
   have h1 := key x hx
   have h2 := key x⁻¹ (by rw [map_inv]; exact Subgroup.inv_mem _ hx)
   rw [inv_inv] at h2
-  have h3 := mem_normalizer_zpowers_of_conj_mem h1 h2
+  have h3 := mem_normalizer_zpowers_of_conj h1 h2
   exact map_mem_normalizer_zpowers (pslMk (fixedSubfield F p f)) h3
 
 theorem normalizer_psl_eq_map_comap :

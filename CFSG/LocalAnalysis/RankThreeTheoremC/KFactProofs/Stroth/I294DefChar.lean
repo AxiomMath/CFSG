@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Out
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeDefChar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -68,7 +69,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_charP
     GLAPPrimeCoreOf p (centralizer ({w} : Set Y)) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hρ : Function.Injective (MulAut.conjNormal : Y →* MulAut ↥L) :=
-    i294_conjNormal_injective hC
+    EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
   have hxval : (MulAut.conjNormal : Y →* MulAut ↥L) w = MulAut.conj (⟨w, hwL⟩ : ↥L) :=
     MulAut.conjNormal_val (h := (⟨w, hwL⟩ : ↥L))
   have hxI : (MulAut.conjNormal : Y →* MulAut ↥L) w ∈ (MulAut.conj : ↥L →* MulAut ↥L).range :=

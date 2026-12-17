@@ -9,6 +9,7 @@ public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Glue
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutTwE6
 public import Certificates.Certificate9530
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggShadow_false_altSix (hyp : GGHypThreeSixteenFlat p H E)
     hp ▸ ggSeitzExc_not_dvd_index_flat hyp
   have hfact : 360 ≤ (H.subgroupOf (CFSG.generalizedFitting W)).index.factorial := by
     rw [← hKcard]
-    exact CFSG.Holt.SmallGroups.card_le_factorial_index hX
+    exact card_le_factorial_index hX
   have hidx6 : 6 ≤ (H.subgroupOf (CFSG.generalizedFitting W)).index := by
     by_contra h
     push Not at h
@@ -88,7 +89,7 @@ theorem ggShadow_false_szThirtyTwo
     (hperf : ∀ P : Subgroup W, ⁅P, P⁆ = P → P ≤ CFSG.generalizedFitting W)
     (hK : LieModel ↥(CFSG.generalizedFitting W) .twistedB2 0 2 5) : False := by
   have hcard : Nat.card ↥(CFSG.generalizedFitting W) = 32537600 :=
-    CFSG.HardMathSupport.Dickson.Bal207.card_of_suzukiModel_two_five hK.suzukiModel.2
+    LocalAnalysis.GLTheoremA.S265.s265e_fin_card_sz32 hK.suzukiModel.2
   obtain ⟨C, hC⟩ := ggExists_component_of_layer_ne_bot hL
   obtain ⟨-, hmark⟩ := hyp.2.2.1 C hC
   obtain ⟨lab, -, R, _, I, F, θ, -, -, ⟨htag, -⟩, hmod⟩ :=

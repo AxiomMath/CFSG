@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.D4QK.Glue
 public import Certificates.Kernel.D4QK.Checks6
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
 
 public section
 
@@ -20,7 +22,7 @@ theorem ordP : eqM (mulWK Y1 Y1I) oneK = true ∧ eqM (mulWK Y2 Y2) oneK = true 
     eqM (powK ZE 7) oneK = true ∧ notB (eqM (mulWK Y1 Y1) oneK) = true := by
   have h := ord
   unfold ordK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem c1 : (mulR y1A y1iA == oneR) = true := by

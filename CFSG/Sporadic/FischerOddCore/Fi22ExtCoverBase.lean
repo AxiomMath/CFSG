@@ -7,16 +7,12 @@ public import CFSG.Sporadic.FischerOddCore.LabelSpec
 import Mathlib.Tactic.Group
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckBase
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckBase
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckBase
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheckBase
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheckBase
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
@@ -24,7 +20,7 @@ public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterArrays
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
 public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
-public import CFSG.Monster.B.Fischer.Fi22GraphCheckBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public noncomputable section
 
@@ -94,7 +90,7 @@ theorem fi22ExtRoots_size : fi22ExtRoots.size = 79 := by simp [fi22ExtRoots, fi2
 
 theorem card_fixed_eq_fixCount {g : Array ℕ} {G : Equiv.Perm (Fin 3510)} (hg : Rep 3510 g G) :
     (Finset.univ.filter fun p => G p = p).card = fixCount 3510 g := by
-  rw [fixCount, ← card_fin_subtype_eq_countP, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [fixCount, ← card_fin_subtype_eq_countP', Nat.card_eq_fintype_card, Fintype.card_subtype]
   apply congrArg Finset.card
   apply Finset.filter_congr
   intro p _

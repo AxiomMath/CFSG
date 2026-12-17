@@ -11,7 +11,6 @@ public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpinOdd
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofOrthBridge
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthExcl
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryLift
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -118,11 +117,11 @@ theorem exists_uni_of_map (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ e) ^ 2) (hq : 
       exact congrArg (Subgroup.map β') (le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb =>
         B.mul_mem (B.mul_mem (B.mul_mem ha hb) (B.inv_mem ha)) (B.inv_mem hb)) hB)
   have hB12 : (B12 K p e).map β' = R₁ :=
-    ModelFacts.eq_of_map_eq_of_isPerfect ψ hker
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq ψ hker
       (hperf _ (CFSG.ClassicalInvolution.RouteD.B12_perfect_su hK hq)) hR₁
       (by rw [Subgroup.map_map, hψ, hU])
   have hB23 : (B23 K p e).map β' = R₂ :=
-    ModelFacts.eq_of_map_eq_of_isPerfect ψ hker
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq ψ hker
       (hperf _ (CFSG.ClassicalInvolution.RouteD.B23_perfect_su hK hq)) hR₂
       (by rw [Subgroup.map_map, hψ, hV])
   have hid : (MulAut.conj (1 : Su K p e 3)⁻¹).toMonoidHom = MonoidHom.id _ := by
@@ -182,7 +181,7 @@ theorem perf_le {R : Subgroup (spinGroup Q)} (hR : R ∈ 𝔉) : ⁅R, R⁆ = R 
 
 theorem eq_of_map_eq {R₁ R₂ : Subgroup (spinGroup Q)} (h₁ : R₁ ∈ 𝔉) (h₂ : R₂ ∈ 𝔉)
     (h : R₁.map (spinAction Q) = R₂.map (spinAction Q)) : R₁ = R₂ :=
-  ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) (ker_spinAction_le_center Q)
+  StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) (ker_spinAction_le_center Q)
     (S.perf_le h₁) (S.perf_le h₂) h
 
 theorem commutes_of_map {R₁ R₂ : Subgroup (spinGroup Q)} (h₁ : R₁ ∈ 𝔉)

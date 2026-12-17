@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_smul_ne (htrans : MulAction.IsPretransitive X Ω) {I : Finset Ω}
     (hu : I ≠ Finset.univ) : ∃ g : X, g • I ≠ I := by
   by_contra h
   have h' : ∀ g : X, g • I = I := fun g => by_contra fun hg => h ⟨g, hg⟩
-  obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hne
   refine hu (Finset.eq_univ_iff_forall.mpr fun b => ?_)
   obtain ⟨g, hg⟩ := htrans.exists_smul_eq a b
   have h1 : g • a ∈ g • I := Finset.smul_mem_smul_finset ha
@@ -133,7 +135,7 @@ theorem eq_erase_of_fixed {R : Subgroup X} {o : Ω}
         exact ⟨fun hb => h' b hb, fun hb => by rw [hb]; exact hoK⟩
       rw [hKo, Finset.card_singleton] at hKe
       exact Nat.not_even_one hKe
-  obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hKne
+  obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hKne
   have hao : a ≠ o := fun h => hoK (by rw [← h]; exact ha)
   ext b
   rw [Finset.mem_erase]
@@ -221,28 +223,6 @@ variable {ρ : X →* MulAut A} {t : Ω → A} {z : A}
 namespace PermAux
 
 omit [Fintype Ω] in
-theorem prod_symmDiff_of_mul_self (ht : ∀ a, t a * t a = 1) (I J : Finset Ω) :
-    ∏ a ∈ I ∆ J, t a = (∏ a ∈ I, t a) * ∏ a ∈ J, t a := by
-  have h1 := Finset.prod_inter_mul_prod_sdiff I J t
-  have h2 := Finset.prod_inter_mul_prod_sdiff J I t
-  rw [Finset.inter_comm J I] at h2
-  have h3 : ∏ a ∈ I ∆ J, t a = (∏ a ∈ I \ J, t a) * ∏ a ∈ J \ I, t a := by
-    rw [Finset.symmDiff_def]
-    exact Finset.prod_union disjoint_sdiff_sdiff
-  have h4 : (∏ a ∈ I ∩ J, t a) * ∏ a ∈ I ∩ J, t a = 1 := by
-    rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun a _ => ht a
-  rw [h3, ← h1, ← h2]
-  calc (∏ a ∈ I \ J, t a) * ∏ a ∈ J \ I, t a
-      = ((∏ a ∈ I ∩ J, t a) * ∏ a ∈ I ∩ J, t a) * ((∏ a ∈ I \ J, t a) * ∏ a ∈ J \ I, t a) := by
-        rw [h4, one_mul]
-    _ = _ := by ac_rfl
-
-theorem pair_mul_mem (hzz : z * z = 1) {a b : A} (ha : a = 1 ∨ a = z) (hb : b = 1 ∨ b = z) :
-    a * b = 1 ∨ a * b = z := by
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb, hzz]
-
-omit [Fintype Ω] in
 theorem exists_rho_prod (hT : TData ρ t z) (g : X) (I : Finset Ω) :
     ∃ ε : A, (ε = 1 ∨ ε = z) ∧ ρ g (∏ a ∈ I, t a) = (∏ a ∈ I, t (g • a)) * ε := by
   refine Finset.induction_on I ⟨1, Or.inl rfl, by simp⟩ ?_
@@ -283,7 +263,7 @@ theorem isInvFamily_prod_mem (hT : TData ρ t z) :
   empty_mem := Or.inl (by simp)
   symmDiff_mem I hI J hJ := by
     show (∏ a ∈ I ∆ J, t a) = 1 ∨ (∏ a ∈ I ∆ J, t a) = z
-    rw [prod_symmDiff_of_mul_self hT.t_sq]
+    rw [prod_symmDiff_eq hT.t_sq]
     exact pair_mul_mem hT.z_sq hI hJ
   smul_mem g I hI := prod_smul_mem_pair hT g I hI
 
@@ -297,7 +277,7 @@ theorem kerProp_of_tData (hT : TData ρ t z) (htrans : MulAction.IsPretransitive
   by_contra hcon
   have hne : I ≠ ∅ := fun h => hcon (Or.inl h)
   have hu : I ≠ Finset.univ := fun h => hcon (Or.inr h)
-  obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hne
   obtain ⟨b, hb⟩ : ∃ b, b ∉ I := by
     by_contra h
     exact hu (Finset.eq_univ_iff_forall.mpr fun b => by_contra fun hb => h ⟨b, hb⟩)

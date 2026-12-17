@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairHSOrder
-public import CFSG.Sporadic.Schreier.PairHSCountBase
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Schreier.PairOuter
 public import CFSG.Sporadic.Schreier.PairSimple

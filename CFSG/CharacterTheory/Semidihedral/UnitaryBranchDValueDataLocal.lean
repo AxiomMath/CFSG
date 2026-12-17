@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchDValueDataProjective
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -309,14 +311,6 @@ theorem exists_cycling_element [Finite G] [Group.IsPerfect G] (n : ℕ) (hn : 4 
     rw [← h1]
     exact congrArg (fun x : {x : V // x ≠ 1} => ((x : V) : G)) hσb
 
-theorem centralizer_closure_pair_eq (t s₀ : G) :
-    Subgroup.centralizer (Subgroup.closure ({t, s₀} : Set G) : Set G) =
-      Subgroup.centralizer {t} ⊓ Subgroup.centralizer {s₀} := by
-  ext x
-  rw [FieldFactorOneFixedCore.mem_centralizer_closure_pair_iff, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq]
-
 theorem torus_product_facts {t s₀ : G} (hts : t * s₀ = s₀ * t) (ht2 : t * t = 1)
     (hs2 : s₀ * s₀ = 1) (hVK : IsKleinFour (Subgroup.closure ({t, s₀} : Set G)))
     {A₀ W : Subgroup G}
@@ -330,7 +324,7 @@ theorem torus_product_facts {t s₀ : G} (hts : t * s₀ = s₀ * t) (ht2 : t * 
     (∀ c ∈ Subgroup.centralizer {t} ⊓ Subgroup.centralizer {s₀}, c * c = 1 →
       c = 1 ∨ c = t ∨ c = s₀ ∨ c = t * s₀) ∧
     W ⊓ A₀ = ⊥ := by
-  have hD := centralizer_closure_pair_eq t s₀
+  have hD := ggCentralizer_closure_pair t s₀
   have hWc : ∀ a b : W, a * b = b * a := fun a b => by
     let := IsCyclic.commGroup (α := W)
     exact mul_comm a b
@@ -362,14 +356,14 @@ theorem torus_product_facts {t s₀ : G} (hts : t * s₀ = s₀ * t) (ht2 : t * 
       have h : x.2.1 * x.2.1 = 1 :=
         congrArg (fun y : Subgroup.closure ({t, s₀} : Set G) × A₀ × W => y.2.1) hxx
       apply Subtype.ext
-      refine FieldFactorOneFixedCore.eq_one_of_sq_eq_one_of_odd (hA₀odd _ x.2.1.2) ?_
+      refine OddStandard.AltStdSec.eq_one_of_odd_of_sq (hA₀odd _ x.2.1.2) ?_
       rw [sq]
       exact congrArg Subtype.val h
     have hw : x.2.2 = 1 := by
       have h : x.2.2 * x.2.2 = 1 :=
         congrArg (fun y : Subgroup.closure ({t, s₀} : Set G) × A₀ × W => y.2.2) hxx
       apply Subtype.ext
-      refine FieldFactorOneFixedCore.eq_one_of_sq_eq_one_of_odd (hWodd _ x.2.2.2) ?_
+      refine OddStandard.AltStdSec.eq_one_of_odd_of_sq (hWodd _ x.2.2.2) ?_
       rw [sq]
       exact congrArg Subtype.val h
     have hcx : c = x.1 := by
@@ -377,7 +371,7 @@ theorem torus_product_facts {t s₀ : G} (hts : t * s₀ = s₀ * t) (ht2 : t * 
       rw [hx, MulEquiv.apply_symm_apply, ← hx, ha, hw] at h
       simpa using h
     rw [hcx]
-    exact FieldFactorOneFixedCore.mem_closure_pair_cases hts ht2 hs2 x.1.2
+    exact TwoLinearLocal.mem_closure_pair hts ht2 hs2 x.1.2
   · rw [eq_bot_iff]
     rintro w ⟨hwW, hwA⟩
     have h1 : (e (1, ⟨w, hwA⟩, 1) : G) = (e (1, 1, ⟨w, hwW⟩) : G) := by

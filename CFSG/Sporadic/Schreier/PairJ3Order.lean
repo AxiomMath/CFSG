@@ -124,10 +124,6 @@ theorem j3_word_orders :
   obtain ⟨o3', o4'⟩ := (patRel_comm_iff o1 o2 (by norm_num) 19 9).1 hrel
   exact ⟨o1, o2, o3', o4'⟩
 
-theorem card_j3 :
-    Nat.card Blueprint.NativeSporadic.J3 = 50232960 := by
-  rw [Nat.card_congr j3PermEquiv.toEquiv, card_j3P]
-
 theorem orderOf_j3Seed
     (u : Blueprint.NativeSporadic.J3) :
     orderOf u = orderOf (j3PermEquiv u : Equiv.Perm (Fin 6156)) := by
@@ -143,7 +139,7 @@ theorem FAM_J3_order :
       orderOf j3SeedA = 2 ∧ orderOf j3SeedB = 3 ∧ orderOf (j3SeedA * j3SeedB) = 19 := by
   obtain ⟨o1, o2, o3, -⟩ := j3_word_orders
   refine ⟨j3Chain_valid.1, j3Chain_base, j3Chain_orbitSizes, card_j3P, j3P_transitive,
-    card_j3P_stabilizer, o1, o2, o3, card_j3, ?_, ?_, ?_⟩
+    card_j3P_stabilizer, o1, o2, o3, CFSG.Sporadic.J3.card_J3, ?_, ?_, ?_⟩
   · rw [orderOf_j3Seed, j3PermEquiv_seedA, o1]
   · rw [orderOf_j3Seed, j3PermEquiv_seedB, o2]
   · rw [orderOf_j3Seed, map_mul, Subgroup.coe_mul, j3PermEquiv_seedA, j3PermEquiv_seedB, o3]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC4Z
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -59,7 +61,7 @@ theorem A_card (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} :
 
 theorem A_mem {x : G} (hx : x ∈ E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D) :
     ∃ a ∈ E9.E, ∃ ζ ∈ Zsub (Vsub z e.s₁ hWc) E9.D, x = a * ζ := by
-  obtain ⟨a, ha, ζ, hζ, h⟩ := SU1.mem_sup_of_commute (A := E9.E) (B := Zsub (Vsub z e.s₁ hWc) E9.D)
+  obtain ⟨a, ha, ζ, hζ, h⟩ := mem_sup_of_comm (H := E9.E) (K := Zsub (Vsub z e.s₁ hWc) E9.D)
     (E_comm_Z f E9 hWc) hx
   exact ⟨a, ha, ζ, hζ, h.symm⟩
 
@@ -97,7 +99,7 @@ theorem A_inf_V : (E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D) ⊓ Vsub z e.s₁ hWc
     rw [E_inf_V f E9 hWc, mem_bot] at h2
     rw [h2, one_mul]; exact hζ
   · intro x hx
-    exact mem_inf.mpr ⟨mem_sup_right hx, hx.1⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_right hx, hx.1⟩
 
 theorem zpowers_le_E : zpowers e.s₁ ≤ E9.E := (zpowers_le).mpr E9.s₁_mem
 
@@ -113,7 +115,7 @@ theorem z_conj_A : ∀ a ∈ E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D,
     calc z * (a₁ * ζ) * z⁻¹ = (z * a₁ * z⁻¹) * (z * ζ * z⁻¹) := by group
       _ = a₁ * ζ⁻¹ := by rw [hza, hzζ]
   rw [this]
-  exact mul_mem (mem_sup_left ha₁) (mem_sup_right ((Zsub (Vsub z e.s₁ hWc) E9.D).inv_mem hζ))
+  exact mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ((Zsub (Vsub z e.s₁ hWc) E9.D).inv_mem hζ))
 
 theorem V_le_normalizer_A (hz : orderOf z = 2)
     (hW5 : Nat.card (oc (centralizer ({e.s₁} : Set G))) = 3 ^ 5) :
@@ -146,7 +148,7 @@ theorem V_le_normalizer_A (hz : orderOf z = 2)
     rw [h1]
     have hE : e.s₁ ^ i * d ∈ E9.E :=
       E9.E.mul_mem (zpow_mem (E9.s₁_mem) i) (E9.D_le_E hd)
-    exact mul_mem (mul_mem (mem_sup_right hu) (mem_sup_left hE)) (mem_sup_right hζ)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hE)) (Subgroup.mem_sup_right hζ)
   intro v hv
   rw [mem_normalizer_iff]
   intro x
@@ -162,7 +164,7 @@ theorem cent_E_le (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁
   have hcH : c ∈ centralizer ({e.s₁} : Set G) ⊓ centralizer ({z} : Set G) :=
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hc, mem_centralizer_singleton_iff.mpr hcz⟩
   rw [f.cent] at hcH
-  obtain ⟨p, hp, f', hf', hpf⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := f.F)
+  obtain ⟨p, hp, f', hf', hpf⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := f.F)
     (fun p hp a ha => zpowers_comm_of_mem_centralizer
       (mem_centralizer_singleton_iff.mpr (f.F_s₁ a ha)) hp) hcH
   obtain ⟨c', hc', v, hv, hkv⟩ := W_eq_sup_V hz f hWc hk
@@ -247,7 +249,7 @@ theorem cent_E_le (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁
     intro a ha b hb
     obtain ⟨n, rfl⟩ := hb
     exact ((Commute.zpow_right (show Commute a z from (E9.Es_comm a (E9.Es_ge ha)))) n).eq
-  obtain ⟨e', he', w, hw, hew⟩ := SU1.mem_sup_of_commute (A := E9.E) (B := zpowers z) hcomm hf'c
+  obtain ⟨e', he', w, hw, hew⟩ := mem_sup_of_comm (H := E9.E) (K := zpowers z) hcomm hf'c
   have hw' : w = 1 ∨ w = z := by
     obtain ⟨n, rfl⟩ := hw
     beta_reduce
@@ -259,12 +261,12 @@ theorem cent_E_le (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁
     · right; rw [h1, h2, zpow_one]
   have hzv : z * v * z⁻¹ = v⁻¹ := hv.2
   rcases hw' with hw1 | hwz
-  · refine ⟨q * e' * v, mul_mem (mem_sup_left (E9.E.mul_mem hqE he')) (mem_sup_right hvZ), Or.inl ?_⟩
+  · refine ⟨q * e' * v, mul_mem (Subgroup.mem_sup_left (E9.E.mul_mem hqE he')) (Subgroup.mem_sup_right hvZ), Or.inl ?_⟩
     rw [hw1, mul_one] at hew
     rw [hg', ← hew]
   · rw [hwz] at hew
-    refine ⟨q * e' * v⁻¹, mul_mem (mem_sup_left (E9.E.mul_mem hqE he'))
-      (mem_sup_right ((Zsub (Vsub z e.s₁ hWc) E9.D).inv_mem hvZ)), Or.inr ?_⟩
+    refine ⟨q * e' * v⁻¹, mul_mem (Subgroup.mem_sup_left (E9.E.mul_mem hqE he'))
+      (Subgroup.mem_sup_right ((Zsub (Vsub z e.s₁ hWc) E9.D).inv_mem hvZ)), Or.inr ?_⟩
     rw [hg', ← hew]
     calc q * (e' * z) * v = q * e' * (z * v * z⁻¹) * z := by group
       _ = q * e' * v⁻¹ * z := by rw [hzv]
@@ -274,7 +276,7 @@ theorem NHE_le_normalizer_A (hz : orderOf z = 2)
     NHE E9.E z ≤ normalizer ((E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D : Subgroup G) : Set G) := by
   have hz1 : z ≠ 1 := by
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have key : ∀ g ∈ NHE E9.E z, ∀ a ∈ E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D,
       g * a * g⁻¹ ∈ E9.E ⊔ Zsub (Vsub z e.s₁ hWc) E9.D := by
     intro g hg a ha
@@ -285,7 +287,7 @@ theorem NHE_le_normalizer_A (hz : orderOf z = 2)
       have hb' : g⁻¹ * b * g ∈ E9.E := by
         have := (mem_normalizer_iff.mp (inv_mem hgN) b).mp hb
         simpa [mul_assoc] using this
-      have h1 := A_comm f E9 hWc a ha _ (mem_sup_left hb')
+      have h1 := A_comm f E9 hWc a ha _ (Subgroup.mem_sup_left hb')
       calc g * a * g⁻¹ * b = g * (a * (g⁻¹ * b * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * b * g) * a) * g⁻¹ := by rw [h1]
         _ = b * (g * a * g⁻¹) := by group

@@ -28,7 +28,7 @@ theorem inW_ofInt_iff (x : Fin 3 → ℤ) : InW (Torus.ofInt (StrothTypeIndex.t3
 
 theorem val_intCast_mod_two (hn : 1 ≤ n) (X : ℤ) :
     (((X : ZMod (2 ^ (StrothTypeIndex.t300 n).k 0)).val % 2 : ℕ) : ℤ) = X % 2 := by
-  rw [Int.natCast_mod, ZMod.val_intCast]
+  rw [Int.natCast_emod, ZMod.val_intCast]
   push_cast
   exact Int.emod_emod_of_dvd X (dvd_pow_self 2 (by rw [t300_k]; omega))
 

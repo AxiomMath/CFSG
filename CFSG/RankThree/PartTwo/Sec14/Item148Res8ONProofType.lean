@@ -38,7 +38,7 @@ theorem step148KTypeCover_of_theta
   have hKY := le_of_mem_thetaComponentsIn hK
   have hKM : K ≤ Y ⊔ A := (hKY.trans inf_le_left).trans le_sup_left
   have hθK := hθ G A c L h Y hY hs hYB B Q e K Le hP
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hsec : 3 ∣ Nat.card ↥(img148 A Y K) →
       Late.sectionCentralizer A K (pPrimeCoreOf 3 Y) = (Subgroup.zpowers e : Set G) :=
     fun h3 => sectionCentralizer_eq_zpowers148 h.isE27 hY.2 hYB (hB.1 heB) he1 hKY hKΔ

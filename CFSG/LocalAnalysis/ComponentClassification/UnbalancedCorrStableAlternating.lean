@@ -15,11 +15,6 @@ open CFSG.ComponentClassification.UnbalancedLayer (GSUnbalancingTriple)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open scoped Pointwise
 
-theorem assembly_isStandardSubgroup_of_isStandardSubgroup {Y : Type*} [Group Y]
-    {L : Subgroup Y} (h : IsStandardSubgroup L) :
-    Assembly.ComponentType.IsStandardSubgroup L :=
-  StandardSubgroupAPI.isStandardSubgroup_iff_assembly.1 h
-
 theorem five_le_of_mulEquiv_alternatingGroup {Y : Type*} [Group Y] [IsSimpleGroup Y]
     (hY : ∃ u v : Y, u * v ≠ v * u) {n : ℕ} (φ : Y ≃* alternatingGroup (Fin n)) : 5 ≤ n := by
   by_contra h

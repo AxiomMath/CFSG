@@ -46,7 +46,7 @@ theorem sporadicTwoPairHolds_of_onePair (hB : SporadicBridges) (hOut : SporadicO
     {name : TauCeti.SporadicName} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : SporadicOnePairHolds name p) : SporadicTwoPairHolds name p := by
   intro S _ _ hS hnab he
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have he' : Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic name).Group) :=
     ⟨he.some.trans (hB name).some⟩
   have hO := hOut S hS hnab name he'
@@ -57,7 +57,7 @@ theorem localTwoBalanceSporadicGtFive_of_rest (hB : SporadicBridges) (hOut : Spo
     (hord : SporadicTwoOrders) (h : SporadicTwoRest) : LocalTwoBalanceSporadicGtFive := by
   intro S _ _ hS hnab name he p hp hp5
   have hp2 : p ≠ 2 := by omega
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hO := hOut S hS hnab name he
   obtain ⟨e⟩ := he
   let f : S ≃* NativeSporadic.Carrier name := e.trans (hB name).some.symm

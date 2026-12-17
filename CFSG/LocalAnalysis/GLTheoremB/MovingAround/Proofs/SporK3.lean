@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273c2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -59,7 +63,7 @@ theorem input27_4Spor_ofK (hOne : SporadicLocalOneData) (hCube : Inputs273.SporO
     obtain ⟨hSs, hSna⟩ := CFSG.LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp hLc
     have : IsSimpleGroup (PSimple p (GLBConj g K)) := hSs
     have hap3 : a ^ p = 1 := hA'.2.1.2 a ha
-    have hap := Inputs273.isPGroup_zpowers_of_pow hap3
+    have hap := ggIsPGroup_zpowers hap3
     have hI := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_chevTransfer hp haL hap hJL
     obtain ⟨eJI⟩ := CFSG.LocalAnalysis.GLTheoremA.nonempty_pSimple_equiv_chevTransfer hp haL hap hJL
     refine (Inputs123a.isLocallyOTwoBalancedWrtP_congr eJI).2 ?_
@@ -69,7 +73,7 @@ theorem input27_4Spor_ofK (hOne : SporadicLocalOneData) (hCube : Inputs273.SporO
         ext x
         simp [mem_fixSubgroup]
       rw [hfix] at hI
-      obtain ⟨e1⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv hp hSna hI
+      obtain ⟨e1⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hSna hI
       exact (Inputs123a.isLocallyOTwoBalancedWrtP_congr (e1.trans eS)).2 hO2K
     · rcases hDown _ hSs hSna s ⟨eS.trans e⟩ hKs p hp hp2 _
           (CFSG.LocalAnalysis.GLTheoremA.chevAut_pow_eq_one p _ haL hap3) hα1 _ hI with hbal | ⟨hrk, h3⟩
@@ -110,7 +114,7 @@ theorem input27_4SporDown_of_rowsK (hOut : SporadicOuterLeTwo) (hBr : SporadicBr
     Input27_4SporDownK := by
   intro S _ _ hS hnab s he hK p hp hp2 α hα hα1 I hI
   have := hS
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hS hnab s he
   obtain ⟨e⟩ := he
   have e' : S ≃* CFSG.Blueprint.NativeSporadic.Carrier s := e.trans (hBr s).some.symm
@@ -122,12 +126,12 @@ theorem input27_4SporDown_of_rowsK (hOut : SporadicOuterLeTwo) (hBr : SporadicBr
       have : Fact p.Prime := ⟨hp⟩
       exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hα hα1, pow_one])
     obtain ⟨x, rfl⟩ := le_inner_of_isPGroup hcop hαp (Subgroup.mem_zpowers α)
-    have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_injective_of_center_eq_bot hcen
+    have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_injective_of_center_bot hcen
     have hxo : orderOf x = p := by
       have : Fact p.Prime := ⟨hp⟩
       rw [← orderOf_injective _ hinj x]
       exact orderOf_eq_prime hα hα1
-    rw [Inputs1415.fixSubgroup_conj] at hI
+    rw [GLTheoremA.u42_fix_conj] at hI
     exact hrows s p hrow hK S ⟨e⟩ x hxo I hI
   · right
     push Not at hrow
@@ -189,43 +193,43 @@ theorem downRow_B_threeK
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     Inputs273c.DownRow .B 3 :=
   Inputs273c.downRow_B_three_of_census CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_Fi22_three
     (CFSG.HardMathSupport.Dickson.BMRows.census_B_three
-      (isKGroup_carrier_of CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hK))
+      (isKGroup_carrier_of RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hK))
 
 theorem downRow_M_threeK
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     Inputs273c.DownRow .M 3 :=
   Inputs273c.downRow_M_three_of_census CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_Fi24_three
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_Th_three
     (CFSG.HardMathSupport.Dickson.BMRows.census_M_three
-      (isKGroup_carrier_of CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hK))
+      (isKGroup_carrier_of RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hK))
 
 theorem downRow_B_fiveK
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     Inputs273c.DownRow .B 5 :=
-  Inputs273c.downRow_B_five_of_census CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  Inputs273c.downRow_B_five_of_census RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     Inputs273c.cubePairHolds_HS_five
     (CFSG.HardMathSupport.Dickson.BMRows.census_B_five
-      (isKGroup_carrier_of CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hK))
+      (isKGroup_carrier_of RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hK))
 
 theorem downRow_M_fiveK
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     Inputs273c.DownRow .M 5 :=
   Inputs273c.downRow_M_five_of_census CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_HN_five
     (CFSG.HardMathSupport.Dickson.BMRows.census_M_five
-      (isKGroup_carrier_of CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hK))
+      (isKGroup_carrier_of RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hK))
 
 theorem downRows_of_restK
     :
     ∀ name p, SporadicOnePair name p ∨ Inputs273c.CubeRow name p →
       CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic name).Group → Inputs273c.DownRow name p := by
-  have hBr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hIn : DefCharInnerCoreFree := CFSG.HardMathSupport.Solomon.Coordinator.defCharInnerCoreFree_holds
   have hOutC : CFSG.HardMathSupport.Dickson.I271.DefCharOuterCoreFree := Inputs273b.defCharOuterCoreFree_holds
@@ -236,26 +240,26 @@ theorem downRows_of_restK
   · simp only [SporadicOnePair, Finset.mem_insert, Finset.mem_singleton] at h
     rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, rfl⟩
     · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .J3 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .J3 (by decide)
         exact Inputs273c.downRow_of_split hIn hOutC hBr h3 (by norm_num) centShapeSplit_J3
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .McL (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .McL (by decide)
         refine Inputs273c.downRow_of_noComp hBr h3 (Inputs273c.centTypes_of_constrained h3 fun k hk => ?_)
         refine mcl_constrainedShape_three CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL k
           (fun h1 => ?_) (by rw [← hk]; exact pow_orderOf_eq_one k)
         rw [h1, orderOf_one] at hk
         norm_num at hk
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Suz (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Suz (by decide)
         exact Inputs273c.downRow_of_split hIn hOutC hBr h3 (by norm_num) centShapeSplit_Suz
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .ONan (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .ONan (by decide)
         exact Inputs273c.downRow_of_centTypes h3 (hBr .ONan).some
           (SporTables.centTypes_of_centShapeRk h3 onThree_centShapeRk)
           fun _ _ _ _ _ ⟨_, ⟨e⟩⟩ =>
             Inputs273c.balanced_of_alt (m := 6) h3 (by norm_num) (by norm_num) (by norm_num) e
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Co3 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Co3 (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_Co3
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Co2 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Co2 (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_Co2
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Co1 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Co1 (by decide)
         refine Inputs273c.downRow_of_goodSpor hIn hOutC hBr h3 (by norm_num) (names := [.Suz]) (fun S hS => ?_)
           (SporTables.centTypes_of_centShapeRk h3
             (TabCo1.centShapeRk_Co1_three hBr (TabCo1.co1ThreeAShape_holds hOut hBr)))
@@ -263,38 +267,38 @@ theorem downRows_of_restK
         subst hS
         exact Inputs273c.sporOneAt_of_onePair h3 (by norm_num) hOut hBr
           CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_Suz_three
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Fi22 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Fi22 (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_Fi22
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Fi23 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Fi23 (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num)
             (TabFi23.leafShape_Fi23_of TabFi23.pConstrained_t3_two)
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Fi24Prime (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Fi24Prime (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_Fi24_three
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_HN
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Ly (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Ly (by decide)
         refine Inputs273c.downRow_of_goodSpor hIn hOutC hBr h3 (by norm_num) (names := [.McL]) (fun S hS => ?_)
           (SporTables.centTypes_of_centShapeRk h3 (tabLy_centShapeRk hOut hBr))
         rw [List.mem_singleton] at hS
         subst hS
         exact Inputs273c.sporOneAt_of_onePair h3 (by norm_num) hOut hBr
           CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOnePairHolds_McL
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Th (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Th (by decide)
         exact Inputs273c.downRow_of_leafShape hIn hOutC hBr h3 (by norm_num) leafShape_Th
       · exact downRow_B_threeK hK
       · exact downRow_M_threeK hK
     · rcases h with rfl | rfl | rfl | rfl | rfl
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Co1 (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Co1 (by decide)
         refine Inputs273c.downRow_of_goodSpor hIn hOutC hBr h5 (by norm_num) (names := [.J2]) (fun S hS => ?_)
           (SporTables.centTypes_of_centShapeMulti h5 (TabCo1.centShapeMulti_Co1_five hOut))
         rw [List.mem_singleton] at hS
         subst hS
         exact Inputs273c.sporOneAt_J2_five
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
         exact Inputs273c.downRow_of_goodSpor hIn hOutC hBr h5 (by norm_num) (names := [])
           (fun S hS => (List.not_mem_nil hS).elim)
           (SporTables.centTypes_of_centShapeRk' h5 (hn5_centShapeRk'_HN hnFiveMoved_holds))
-      · have := CFSG.Sporadic.finite_carrier_of_ne_M .Ly (by decide)
+      · have := Sporadic.Catalog.finite_carrier_of_ne_M .Ly (by decide)
         exact Inputs273c.downRow_of_noComp hBr h5 (Inputs273c.centTypes_of_constrained h5 fun k hk =>
           pConstrainedShape_Ly_five _ ⟨MulEquiv.refl _⟩ hk)
       · exact downRow_B_fiveK hK
@@ -318,8 +322,8 @@ theorem downRows_of_restK
 theorem input27_4SporDownK_holds
     : Input27_4SporDownK :=
   input27_4SporDown_of_rowsK CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-    (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card)
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+    (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness)
     (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
       CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds)
     downRows_of_restK

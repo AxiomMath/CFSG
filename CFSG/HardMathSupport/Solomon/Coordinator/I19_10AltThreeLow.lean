@@ -1,6 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Lower
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -14,54 +19,10 @@ section Join
 variable {M : Type*} [Group M]
 
 
-private theorem i1910a3_join_comm_aux {A B : Subgroup M} (h : A ≤ centralizer (B : Set M)) :
-    ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n =>
-  (h m.2 n n.2).symm
-
 private theorem i1910a3_join_range {A B : Subgroup M} (h : A ≤ centralizer (B : Set M)) :
-    (MonoidHom.noncommCoprod A.subtype B.subtype (i1910a3_join_comm_aux h)).range = A ⊔ B := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (i1910a3_join_comm_aux h)
+    (MonoidHom.noncommCoprod A.subtype B.subtype (Timmesfeld.Balance.Alt.join_comm_aux h)).range = A ⊔ B := by
+  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (Timmesfeld.Balance.Alt.join_comm_aux h)
   rwa [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-
-private theorem i1910a3_join_facts {A B : Subgroup M} {p : ℕ} (h : A ≤ centralizer (B : Set M))
-    (hAB : A ⊓ B = ⊥) (hA : IsMulCommutative A ∧ ∀ x ∈ A, x ^ p = 1)
-    (hB : IsMulCommutative B ∧ ∀ x ∈ B, x ^ p = 1) :
-    IsMulCommutative (A ⊔ B : Subgroup M) ∧ (∀ x ∈ A ⊔ B, x ^ p = 1) ∧
-      (Finite A → Finite B → Nat.card (A ⊔ B : Subgroup M) = Nat.card A * Nat.card B) := by
-  set φ := MonoidHom.noncommCoprod A.subtype B.subtype (i1910a3_join_comm_aux h) with hφ
-  have hrange := i1910a3_join_range h
-  have hinj : Function.Injective φ := by
-    rw [hφ, MonoidHom.noncommCoprod_injective]
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hAB
-  obtain ⟨hAc, hAe⟩ := hA
-  obtain ⟨hBc, hBe⟩ := hB
-  refine ⟨⟨⟨?_⟩⟩, ?_, ?_⟩
-  · intro x y
-    obtain ⟨x, hx⟩ := x
-    obtain ⟨y, hy⟩ := y
-    rw [← hrange] at hx hy
-    obtain ⟨u, rfl⟩ := hx
-    obtain ⟨v, rfl⟩ := hy
-    apply Subtype.ext
-    show φ u * φ v = φ v * φ u
-    rw [← map_mul, ← map_mul]
-    congr 1
-    refine Prod.ext ?_ ?_
-    · exact Subtype.ext (congrArg Subtype.val (hAc.is_comm.comm u.1 v.1))
-    · exact Subtype.ext (congrArg Subtype.val (hBc.is_comm.comm u.2 v.2))
-  · intro x hx
-    rw [← hrange] at hx
-    obtain ⟨u, rfl⟩ := hx
-    rw [← map_pow]
-    have : u ^ p = 1 := Prod.ext (Subtype.ext (hAe _ u.1.2 |> fun h' => by simpa using h'))
-      (Subtype.ext (hBe _ u.2.2 |> fun h' => by simpa using h'))
-    rw [this, map_one]
-  · intro hAf hBf
-    have e : (A × B) ≃ (A ⊔ B : Subgroup M) :=
-      (MonoidHom.ofInjective hinj).toEquiv.trans (MulEquiv.subgroupCongr hrange).toEquiv
-    rw [← Nat.card_prod, Nat.card_congr e]
 
 theorem i1910a3_exists_elemAbelian_join
     {M : Type*} [Group M] [Finite M] {p : ℕ} (_hp : p.Prime)
@@ -100,7 +61,7 @@ theorem i1910a3_exists_elemAbelian_join
         rw [Subgroup.mem_bot]
         refine hYz j y (hEY j hy.2) fun y' hy' => ?_
         exact (ihy j hj hy.1 y' hy').symm
-      obtain ⟨hc, he, hn⟩ := i1910a3_join_facts hle hinf ⟨ihc, ihe⟩ ⟨(hE j).1, (hE j).2.1⟩
+      obtain ⟨hc, he, hn⟩ := Timmesfeld.Balance.Alt.join_facts hle hinf ⟨ihc, ihe⟩ ⟨(hE j).1, (hE j).2.1⟩
       rw [hJ]
       refine ⟨hc, he, ?_, ?_⟩
       · rw [hn inferInstance inferInstance, ihn, (hE j).2.2, Finset.card_insert_of_notMem hj]
@@ -123,49 +84,6 @@ open Subgroup
 variable {M : Type*} [Group M]
 
 
-private theorem i1910a3_card_comap_mk (O : Subgroup M) [O.Normal] (K : Subgroup (M ⧸ O)) :
-    Nat.card (K.comap (QuotientGroup.mk' O)) = Nat.card O * Nat.card K :=
-  QuotientGroup.card_preimage_mk O (K : Set (M ⧸ O))
-
-private theorem i1910a3_le_normalizer_of_forward {H K : Subgroup M}
-    (h : ∀ x ∈ K, ∀ y ∈ H, x * y * x⁻¹ ∈ H) : K ≤ normalizer (H : Set M) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  refine fun y => ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
-private theorem i1910a3_exists_normalized_two_sylow [Finite M] {p : ℕ} (hp : p.Prime) {V K : Subgroup M}
-    (hK : K ≤ normalizer (V : Set M)) (hKp : IsPGroup p K) (hnd : ¬ p ∣ Nat.card V)
-    (hV2 : 2 ∣ Nat.card V) :
-    ∃ S : Subgroup M, S ≠ ⊥ ∧ IsPGroup 2 S ∧ K ≤ normalizer (S : Set M) := by
-  classical
-  have := Fact.mk hp
-  let f : K →* MulAut V := V.normalizerMonoidHom.comp (Subgroup.inclusion hK)
-  let _ : MulDistribMulAction K V := MulDistribMulAction.compHom V f
-  have hcard : Nat.card (Sylow 2 V) ∣ Nat.card V :=
-    (Sylow.card_dvd_index (default : Sylow 2 V)).trans (Subgroup.index_dvd_card _)
-  have hnd' : ¬ p ∣ Nat.card (Sylow 2 V) := fun h => hnd (h.trans hcard)
-  have hfix : (MulAction.fixedPoints K (Sylow 2 V)).Nonempty := by
-    by_contra hne
-    rw [Set.not_nonempty_iff_eq_empty] at hne
-    have hmod := hKp.card_modEq_card_fixedPoints (Sylow 2 V)
-    rw [hne] at hmod
-    have h0 : Nat.card (↥(∅ : Set (Sylow 2 V))) = 0 := by simp
-    rw [h0] at hmod
-    exact hnd' ((Nat.modEq_zero_iff_dvd).1 hmod)
-  obtain ⟨Q, hQ⟩ := hfix
-  rw [MulAction.mem_fixedPoints] at hQ
-  refine ⟨(Q : Subgroup V).map V.subtype, ?_, ?_, ?_⟩
-  · intro h
-    exact Q.ne_bot_of_dvd_card hV2 ((Subgroup.map_eq_bot_iff_of_injective (Q : Subgroup V) V.subtype_injective).1 h)
-  · exact Q.isPGroup.map V.subtype
-  · refine i1910a3_le_normalizer_of_forward fun x hx y hy => ?_
-    obtain ⟨s, hs, rfl⟩ := hy
-    have h1 := Subgroup.smul_mem_pointwise_smul s (⟨x, hx⟩ : K) (Q : Subgroup V) hs
-    rw [← Sylow.pointwise_smul_def, hQ] at h1
-    exact ⟨_, h1, rfl⟩
-
 theorem i1910a3_exists_lift_twoLocal
     {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (O : Subgroup M) [O.Normal] (hO : Nat.Coprime p (Nat.card O))
@@ -185,7 +103,7 @@ theorem i1910a3_exists_lift_twoLocal
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hPbar
   set Mhat : Subgroup M := Pbar.comap π with hMhat
   have hMhatcard : Nat.card Mhat = Nat.card O * p ^ n := by
-    rw [hMhat, i1910a3_card_comap_mk, hn]
+    rw [hMhat, Timmesfeld.Balance.Alt.card_comap_mk, hn]
   let P0 : Sylow p Mhat := default
   have hP0card : Nat.card P0 = p ^ n := by
     rw [P0.card_eq_multiplicity, hMhatcard,
@@ -226,7 +144,7 @@ theorem i1910a3_exists_lift_twoLocal
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hT.1 (Subgroup.card_eq_one.1 (by simpa using hm))
-  have hVcard : Nat.card V = Nat.card O * 2 ^ m := by rw [hV, i1910a3_card_comap_mk, hm]
+  have hVcard : Nat.card V = Nat.card O * 2 ^ m := by rw [hV, Timmesfeld.Balance.Alt.card_comap_mk, hm]
   have hnd : ¬ p ∣ Nat.card V := by
     intro h
     have hc : Nat.Coprime p (Nat.card V) := by
@@ -237,12 +155,12 @@ theorem i1910a3_exists_lift_twoLocal
   have hV2 : 2 ∣ Nat.card V := by
     rw [hVcard]; exact Dvd.dvd.mul_left (dvd_pow_self 2 hm0) _
   have hPmN : Pm ≤ normalizer (V : Set M) := by
-    refine i1910a3_le_normalizer_of_forward fun x hx y hy => ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun x hx y hy => ?_
     have hy' : π y ∈ T := hy
     show π (x * y * x⁻¹) ∈ T
     rw [map_mul, map_mul, map_inv]
     exact (mem_normalizer_iff.1 (hPT (hPmπ x hx)) (π y)).1 hy'
-  obtain ⟨S, hS, hS2, hSN⟩ := i1910a3_exists_normalized_two_sylow hp hPmN hPmp hnd hV2
+  obtain ⟨S, hS, hS2, hSN⟩ := Timmesfeld.Balance.Alt.exists_normalized_two_sylow hp hPmN hPmp hnd hV2
   exact ⟨Pm, S, ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, hexp, hPmcard.trans hn.symm,
     hS, hS2, hSN⟩
 
@@ -284,7 +202,7 @@ theorem i1910a3_exists_twoLocal_lower {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   let E : I → Subgroup (↥X ⧸ GLAPPrimeCore p ↥X) := fun i => E'.map (ψ i)
   have hYbar : ∀ i, Y i = barX p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i
-    rw [barX_gLBConj p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
+    rw [Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
     exact MonoidHom.range_comp _ _
   have hcomp : ∀ i, GLAPComponent p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i

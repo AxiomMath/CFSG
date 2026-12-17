@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Easy
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem kaU1_perfect_centralizer_T1 {F : Type} [Field F] [Finite F] (h2 : (2 : F
     exact mem_centralizer_T1_iff h2
   have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
     CFSG.LinearGroups.special_linear_isPerfect (K := F) (n := 2) le_rfl
-      (Or.inr (exists_finset_card_four h4))
+      (Or.inr (exists_finset_four h4))
   have hprod : Group.IsPerfect
       (Matrix.SpecialLinearGroup (Fin 2) F × Matrix.SpecialLinearGroup (Fin 2) F) := by
     rw [Group.isPerfect_def, _root_.commutator_def, ← Subgroup.top_prod_top,

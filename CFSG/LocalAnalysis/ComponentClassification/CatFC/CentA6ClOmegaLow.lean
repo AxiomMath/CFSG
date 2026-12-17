@@ -143,7 +143,7 @@ theorem omega_five_model {K W : Type} [Field K] [Finite K] [AddCommGroup W] [Mod
     exact absurd (h1 ▸ hodd) (by decide)
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
-  exact ⟨hq, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨hq, hadm, LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide,
       LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)⟩
 
@@ -181,7 +181,7 @@ theorem omega_nonsplit_four_model {K W : Type} [Field K] [Finite K] [AddCommGrou
   have hadm : StatedLieAdmissible .PSL 2 p (2 * e) :=
     ⟨hp, by omega, le_rfl, fun h => hE2 (hE.trans (Prod.mk.inj h).2),
       fun h => hE3 (hE.trans (Prod.mk.inj h).2)⟩
-  exact ⟨hq, hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨hq, hadm, LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hE,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 (extension (δ : K))⟩⟩⟩)⟩
 

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C126RFSurj
 public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.A3Structure38Facts
 public import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_5
 
 public section
 
@@ -18,7 +21,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin B2F E2
 
 theorem PType.nontrivial {A : Type*} [Group A] {P : Subgroup A} (h : PType P) : Nontrivial ↥P := by
   rcases h with ⟨n, hn, F, _, _, hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · have := nontrivial_sl2 (F := F)
+  · have := H13.NQCore.L3Odd.nontrivial_sl2 (K := F)
     exact e.toEquiv.nontrivial
   · exact e.toEquiv.nontrivial
 
@@ -39,7 +42,7 @@ theorem a134_of_surjective {Y A : Type} [Group Y] [Group A]
   rcases hP with ⟨n, hn, F, _, _, hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact Or.inl ⟨n, isPSL_two_two_quot_center hY f hf hn hF e⟩
   · obtain ⟨e1⟩ := nonempty_quot_center_mulEquiv hY f hf
-      (center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp)))
+      (GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp)))
     exact Or.inl ⟨2, isPSL_two_two_two_of_alternating_five _ ⟨e1.trans e⟩⟩
 
 theorem iSup_le_normalizer {A : Type*} [Group A] (I : Finset (Subgroup A))

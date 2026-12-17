@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.CL_LIT_Walter_abelian_Sylow_two_simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,27 +37,6 @@ theorem ree_not_dvd_five (m : ℕ) :
         omega
   · have h7 : (q - 1) % 5 = 0 := Nat.mod_eq_zero_of_dvd h5
     omega
-
-theorem odd_psl_not_dvd_eight (q : ℕ) (h : q % 8 = 3 ∨ q % 8 = 5) :
-    ¬ 8 ∣ q * (q ^ 2 - 1) / 2 := by
-  intro hd
-  have hq1 : 1 ≤ q := by omega
-  have h16 : q ^ 2 % 16 = 9 := by
-    have : q % 16 = 3 ∨ q % 16 = 5 ∨ q % 16 = 11 ∨ q % 16 = 13 := by omega
-    rcases this with h | h | h | h <;> simp [pow_two, Nat.mul_mod, h]
-  obtain ⟨k, hk⟩ : ∃ k, q ^ 2 - 1 = 16 * k + 8 := ⟨q ^ 2 / 16 - 0, by omega⟩
-  have hq2 : Odd q := by rw [Nat.odd_iff]; omega
-  have hmul : q * (q ^ 2 - 1) / 2 = 4 * (q * (2 * k + 1)) := by
-    rw [hk]
-    have : q * (16 * k + 8) = 2 * (4 * (q * (2 * k + 1))) := by ring
-    rw [this]; simp
-  rw [hmul] at hd
-  have h2 : 2 ∣ q * (2 * k + 1) := by
-    have : 4 * 2 ∣ 4 * (q * (2 * k + 1)) := by simpa using hd
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
-  have hodd : Odd (q * (2 * k + 1)) := hq2.mul (by simp)
-  have := (Nat.odd_iff.mp hodd)
-  omega
 
 theorem even_case_f (f idx : ℕ) (hf : 2 ≤ f) (hidx : idx % 2 = 1)
     (h : 2 ^ f * ((2 ^ f) ^ 2 - 1) = 8 * idx) : f = 3 ∧ idx = 63 := by

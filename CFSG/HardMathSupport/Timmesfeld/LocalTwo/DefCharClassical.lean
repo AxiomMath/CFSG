@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterA
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterA1
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterC
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.OuterTwistedA
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
       ∀ p : ℕ, p.Prime → 5 < p → idx.1.characteristic = p →
         ∀ D : Subgroup (MulAut S), IsElemAbelian p D → Nat.card D = p ^ 2 →
           ∃ x ∈ D ⊓ innerAut S, x ≠ 1
-
-theorem lt_pow_two_of_prime {p : ℕ} (hp : p.Prime) : p < p ^ 2 := by
-  simpa using Nat.pow_lt_pow_right hp.one_lt (show 1 < 2 by norm_num)
 
 theorem ne_two_of_five_lt {p : ℕ} (hp5 : 5 < p) : p ≠ 2 := by omega
 
@@ -136,7 +134,7 @@ theorem outerRank_C {S : Type} [Group S] [Finite S] (idx : TauCeti.ValidLieTypeI
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hpq : p = q.p := by simpa using hch.symm
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨.C r q, hv⟩ :
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨.C r q, hv⟩ :
     TauCeti.ValidLieTypeIndex)
   let K := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   let e : S ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp r K) :=

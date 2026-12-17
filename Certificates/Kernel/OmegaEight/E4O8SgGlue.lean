@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.OmegaEight.E4O8CentGlue
 public import Certificates.Kernel.OmegaEight.E4O8SgK
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -27,14 +28,8 @@ theorem sg_mem_iff {L : List Nat} {x : Nat} : e4Mem L x = true ↔ x ∈ L := by
   · intro hx
     exact ⟨x, hx, Nat.beq_refl x⟩
 
-theorem sg_not_of {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b <;> revert h <;> decide
-
 theorem sg_of_not {b : Bool} (h : bIf(b, false, true) = false) : b = true := by
   cases b <;> revert h <;> decide
-
-theorem sg_and {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> revert h <;> decide
 
 theorem sg_or {c d : Bool} (h : bIf(c, true, d) = true) (hd : d = false) : c = true := by
   subst hd
@@ -89,7 +84,7 @@ theorem sg_T_conj {i : Nat} (hi : i < 3) : CFSG.KC.BfsPin.PP 360 9 (sgQK i) ∧
   have e := allN_spec hw i hi
   simp only [bAnd_iff] at e
   obtain ⟨eQ, eu, ev, en⟩ := e
-  have hq := wordK_sound ch550106sz hp0 _ (e4c_lets hlet i)
+  have hq := wordK_sound CFSG.KD.D42.hn360 hp0 _ (e4c_lets hlet i)
   rw [← Nat.eq_of_beq_eq_true eQ] at hq
   refine ⟨hq.1, hq.2, ?_, fun hm => ?_⟩
   · have hu' := e4c_mul (hpU (i + 1) (by omega)) hq.1
@@ -100,7 +95,7 @@ theorem sg_T_conj {i : Nat} (hi : i < 3) : CFSG.KC.BfsPin.PP 360 9 (sgQK i) ∧
     rw [Nat.eq_of_beq_eq_true ev, hv''] at hv'
     rw [sg_T0, sg_conj_closure, sgT, eq_mul_inv_of_mul_eq hu'.symm,
       eq_mul_inv_of_mul_eq hv'.symm]
-  · have en' := sg_not_of en
+  · have en' := MaxD2.bnot_e en
     rw [sg_mem_iff.2 hm] at en'
     exact Bool.noConfusion en'
 
@@ -128,7 +123,7 @@ theorem sg_E_sub {i : Nat} (hi : i < 4) : ∀ x ∈ sgE.getD i [],
   rw [sg_E_eq hi] at hx
   simp only [e4Q, List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨CFSG.KC.BfsPin.PP.id ch550106sz, by rw [e4c_pid]; exact Subgroup.one_mem _⟩
+  · exact ⟨CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360, by rw [e4c_pid]; exact Subgroup.one_mem _⟩
   · exact hr
   · exact ⟨hu, hU⟩
   · exact hm hu hr.1 hU hr.2
@@ -173,8 +168,8 @@ theorem sg_mem_T {i : Nat} (hi : i < 4) {g : Equiv.Perm (Fin 360)} (hg : g ∈ s
       rw [← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
     rw [e]
     exact hstep c hpc hcL _ g hg
-  have hU := hgen _ (hpU i hi) fun x hx => sg_mem_iff.1 (sg_and (allL_iff.1 hcl x hx)).1
-  have hV := hgen _ (hpV i hi) fun x hx => sg_mem_iff.1 (sg_and (allL_iff.1 hcl x hx)).2
+  have hU := hgen _ (hpU i hi) fun x hx => sg_mem_iff.1 (SporSch.Pf.band_t (allL_iff.1 hcl x hx)).1
+  have hV := hgen _ (hpV i hi) fun x hx => sg_mem_iff.1 (SporSch.Pf.band_t (allL_iff.1 hcl x hx)).2
   unfold sgT at hg
   induction hg using Subgroup.closure_induction_left with
   | one => exact ⟨pid, sg_mem_iff.1 h1, e4c_pid⟩
@@ -282,7 +277,7 @@ theorem sg_S {s : Equiv.Perm (Fin 360)}
   obtain ⟨h8, h9, -, -⟩ := sg_pm
   have g8 := sg_gen (by norm_num) h8
   have g9 := sg_gen (by norm_num) h9
-  have p1 := CFSG.KC.BfsPin.PP.id ch550106sz
+  have p1 := CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨0, by norm_num, p1, e4c_pid⟩
@@ -303,7 +298,7 @@ theorem sgWalk_spec {Y : Nat} : ∀ (R : List (Nat × Nat × Nat × Nat)) (ps : 
   | [], _, _, r, hr => absurd hr List.not_mem_nil
   | r :: R, ps, h, r', hr' => by
     have h' : bAnd(sgOne Y r.1 (ps.headD (nat_lit 360)), sgWalk Y R ps.tail) = true := h
-    obtain ⟨h1, h2⟩ := sg_and h'
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h'
     rcases List.mem_cons.1 hr' with rfl | hr'
     · exact ⟨_, h1⟩
     · exact sgWalk_spec R ps.tail h2 r' hr'
@@ -319,7 +314,7 @@ theorem sgAct_spec {y i : Nat} (h : sgAct y i = false) : ∀ j < 8,
   unfold sgAct sgActZ at h
   have h' := sg_of_not h
   intro j hj ⟨eu, ev⟩
-  have e := sg_not_of (allN_spec h' j hj)
+  have e := MaxD2.bnot_e (allN_spec h' j hj)
   rw [eu, ev, Nat.beq_refl, Nat.beq_refl] at e
   revert e
   decide
@@ -394,7 +389,7 @@ theorem e4c_sg : ∀ y : Equiv.Perm (Fin 360),
   have e := allN_spec hyk k hk
   simp only [bAnd_iff] at e
   obtain ⟨eY, eYu, eYv⟩ := e
-  have hc := wordK_sound ch550106sz hp0 _ (e4c_lets hlet k)
+  have hc := wordK_sound CFSG.KD.D42.hn360 hp0 _ (e4c_lets hlet k)
   have hpY : CFSG.KC.BfsPin.PP 360 9 (sgYK k) := by
     rw [Nat.eq_of_beq_eq_true eY]
     exact hpS.mul hc.1

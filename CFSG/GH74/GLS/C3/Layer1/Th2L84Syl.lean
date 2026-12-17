@@ -14,6 +14,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic6
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic7
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic8
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic9
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -151,26 +152,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_involution_mem_center {R : Subgroup G} (hR : IsPGroup 2 ↥R) {x : G} (hxR : x ∈ R)
-    (hx1 : x ≠ 1) : ∃ u ∈ R, orderOf u = 2 ∧ ∀ r ∈ R, u * r = r * u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥R := ⟨⟨⟨x, hxR⟩, 1, fun h => hx1 (congrArg Subtype.val h)⟩⟩
-  have := hR.center_nontrivial
-  have hC : IsPGroup 2 ↥(center ↥R) := hR.of_injective (center ↥R).subtype (center ↥R).subtype_injective
-  obtain ⟨n, hn⟩ := hC.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    have h1 : 1 < Nat.card ↥(center ↥R) := Finite.one_lt_card
-    rw [hn] at h1
-    simp at h1
-  have hdvd : 2 ∣ Nat.card ↥(center ↥R) := by rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  refine ⟨((a : ↥R) : G), (a : ↥R).2, ?_, fun r hr => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact ha
-  · have := Subgroup.mem_center_iff.1 a.2 ⟨r, hr⟩
-    exact (congrArg Subtype.val this).symm
-
 omit [Finite G] in
 theorem le_cmbar_of_comm {x : G} {K T M : Subgroup G} (hTM : T ⊓ CxK x K ≤ M) (hKM : K ≤ M)
     (hcomm : ∀ q ∈ T ⊓ CxK x K, ∀ k ∈ K, ⁅k, q⁆ ∈ pPrimeCoreOf 2 M) :
@@ -180,7 +161,7 @@ theorem le_cmbar_of_comm {x : G} {K T M : Subgroup G} (hTM : T ⊓ CxK x K ≤ M
   have hqN : q ∈ normalizer (K : Set G) := (Subgroup.mem_inf.1 hq.2).2.1
   have hNO : q ∈ normalizer (pPrimeCoreOf 2 M : Set G) :=
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hqM)
-  refine Subgroup.mem_inf.2 ⟨hqM, mem_normalizer_sup hqN hNO, hNO, fun k hk => ?_⟩
+  refine Subgroup.mem_inf.2 ⟨hqM, mem_normalizer_sup_of_mem hqN hNO, hNO, fun k hk => ?_⟩
   refine Th2.comm_mem_sup (O := pPrimeCoreOf 2 M) (A := K) (B := pPrimeCoreOf 2 M) (c := q)
     (fun a ha => TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (hKM ha)))
     (fun b hb => Subgroup.le_normalizer hb) (fun a ha => hcomm q hq a ha) (fun b hb => ?_) k hk

@@ -144,7 +144,7 @@ theorem fourSub_ea {G : Type*} [Group G] {u v : G} (hu : u * u = 1) (hv : v * v 
     · rfl
     · calc u * v * v = v * u * v := by rw [huv]
         _ = v * (u * v) := by group
-  apply mk_ea
+  apply GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq
   · intro x hx y hy
     rcases hy with rfl | rfl | rfl | rfl
     · rw [one_mul, mul_one]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSType16a
 public import CFSG.Quasithin.Recognition.HSType129g
 public import CFSG.Quasithin.Recognition.HSType15e
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusArith
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem dvd_int_pow_sub_one_iff_orderOf {p e d : ℕ} {Q : ℤ} (he : orderOf (Q
 theorem ordProj_int_pow_sub_one_of_not_dvd {p e d : ℕ} {Q : ℤ}
     (he : orderOf (Q : ZMod p) = e) (hd : ¬ e ∣ d) :
     p ^ ((Q ^ d - 1).natAbs).factorization p = 1 :=
-  ordProj_eq_one_of_not_dvd' fun h =>
+  ordProj_eq_one fun h =>
     hd ((dvd_int_pow_sub_one_iff_orderOf he).1 (Int.natCast_dvd.2 h))
 
 theorem int_pow_sub_one_ne_zero {Q : ℤ} (hQ : 2 ≤ Q.natAbs) {d : ℕ} (hd : d ≠ 0) :
@@ -92,7 +93,7 @@ theorem ordProj_cyclotomic_int_eval {p e : ℕ} {Q : ℤ} (hp : p.Prime) (hQ : 2
   have hs : S.natAbs ≠ 0 := fun h => hN0 (by rw [hN, h, mul_zero])
   have hSp' : ¬ p ∣ S.natAbs := fun h => hSp (Int.natCast_dvd.2 h)
   conv_rhs => rw [hN]
-  rw [Nat.ordProj_mul p hn1 hs, ordProj_eq_one_of_not_dvd' hSp', mul_one]
+  rw [Nat.ordProj_mul p hn1 hs, ordProj_eq_one hSp', mul_one]
 
 theorem prod_ordProj_int_pow_sub_one {p : ℕ} {Q : ℤ} {e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hQ : 2 ≤ Q.natAbs) (hpQ : ¬ (p : ℤ) ∣ Q) (he : orderOf (Q : ZMod p) = e) (D : List ℕ)
@@ -109,7 +110,7 @@ theorem prod_ordProj_int_pow_sub_one {p : ℕ} {Q : ℤ} {e : ℕ} (hp : p.Prime
       obtain ⟨k, rfl⟩ := hed
       have he0 : e ≠ 0 := fun h => hd0 (by rw [h, zero_mul])
       have hk : k ≠ 0 := fun h => hd0 (by rw [h, mul_zero])
-      have hk1 : p ^ k.factorization p = 1 := ordProj_eq_one_of_not_dvd' (by
+      have hk1 : p ^ k.factorization p = 1 := ordProj_eq_one (by
         simpa [Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero he0)] using hpd)
       rw [ordProj_int_pow_sub_one_of_dvd hp hp2 hQ hpQ he he0 hk, hk1, mul_one,
         List.filter_cons_of_pos (by simp), List.length_cons, pow_succ, mul_comm]

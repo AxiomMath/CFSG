@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFE8Def
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,29 +15,6 @@ open Subgroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ffE8K1_polar_eq {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
-    (fr : PFrame Q ι c) (x y : V) :
-    QuadraticMap.polar Q x y = ∑ i, 2 * c i * (fr.b.repr x i * fr.b.repr y i) := by
-  rw [QuadraticMap.polar, fr.map_eq (x + y), fr.map_eq x, fr.map_eq y, ← Finset.sum_sub_distrib,
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_add, Finsupp.add_apply]
-  ring
-
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ffE8K1_polar_basis {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
-    (fr : PFrame Q ι c) (i : ι) (x : V) :
-    QuadraticMap.polar Q (fr.b i) x = 2 * c i * fr.b.repr x i := by
-  rw [ffE8K1_polar_eq fr, Finset.sum_eq_single i]
-  · rw [Module.Basis.repr_self_apply, ite_eq_left rfl]
-    ring
-  · intro j _ hj
-    rw [Module.Basis.repr_self_apply, ite_eq_right (Ne.symm hj)]
-    ring
-  · intro h
-    exact absurd (Finset.mem_univ i) h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffE8K1_signChange_fix {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε))
@@ -93,10 +72,6 @@ theorem ffE8K1_two_nonzero (c : Fin 4 → ZMod 3) (h : ∑ k, c k ^ 2 = 2) :
   revert c
   decide +kernel
 
-theorem ffE8K1_sq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  revert x
-  decide
-
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffE8K1_coeff {ε : ZMod 3} (hε : ε = 1 ∨ ε = -1) {u : V} [Invertible (Q u)]
     (hu : Q u = -ε) (c : ZMod 3) : ⅟(Q u) * (2 * ε * c) = c := by
@@ -147,7 +122,7 @@ theorem ffE8K1_refl_mem_normalizer {ε : ZMod 3} (hε : ε = 1 ∨ ε = -1)
       normalizer (ffE8Group fr : Set (OGroup Q)) := by
   obtain ⟨j, k, hjk, hcj, hck, hoth⟩ := ffE8K1_coords hε fr hu ha hb
   have hpol : ∀ p, QuadraticMap.polar Q u (fr.b p) = 2 * ffE8Norm ε p * fr.b.repr u p :=
-    fun p => by rw [QuadraticMap.polar_comm Q u (fr.b p), ffE8K1_polar_basis]
+    fun p => by rw [QuadraticMap.polar_comm Q u (fr.b p), ffOutFFE8Cent_polar_basis]
   have hr1 : ∀ i : Fin 2, TauCeti.QuadraticMap.reflection Q u (fr.b (Sum.inl i)) =
       fr.b (Sum.inl i) := by
     intro i
@@ -177,8 +152,8 @@ theorem ffE8K1_refl_mem_normalizer {ε : ZMod 3} (hε : ε = 1 ∨ ε = -1)
     rw [TauCeti.QuadraticMap.reflection_apply, hpol]
     simp only [ffE8Norm, Sum.elim_inr]
     rw [ffE8K1_coeff hε hu]
-  have hjj := ffE8K1_sq_one _ hcj
-  have hkk := ffE8K1_sq_one _ hck
+  have hjj := zmod3_sq_eq_one _ hcj
+  have hkk := zmod3_sq_eq_one _ hck
   have hrj : TauCeti.QuadraticMap.reflection Q u (fr.b (Sum.inr j)) =
       (-(fr.b.repr u (Sum.inr j) * fr.b.repr u (Sum.inr k))) • fr.b (Sum.inr k) := by
     rw [hrefl j, ffE8K1_aux hexp, hjj, sub_self, zero_smul, zero_add]
@@ -209,7 +184,7 @@ theorem ffE8K1_refl_mem_normalizer_perp {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ff
     TauCeti.QuadraticMap.reflectionOrthogonal Q u ∈
       normalizer (ffE8Group fr : Set (OGroup Q)) := by
   have hpol : ∀ p, QuadraticMap.polar Q u (fr.b p) = 2 * ffE8Norm ε p * fr.b.repr u p :=
-    fun p => by rw [QuadraticMap.polar_comm Q u (fr.b p), ffE8K1_polar_basis]
+    fun p => by rw [QuadraticMap.polar_comm Q u (fr.b p), ffOutFFE8Cent_polar_basis]
   refine ffE8K1_mem_normalizer_of_monomial fr
     (TauCeti.QuadraticMap.reflectionOrthogonal_mul_self Q u) 1 (fun _ => 1) ?_ ?_
   · intro i k

@@ -51,19 +51,6 @@ private theorem w183b2_cj_le {p : LGL 2 V} (hp : p ∈ Y) {X : Subgroup (LGL 2 V
   exact Y.mul_mem (Y.mul_mem hp haY) (Y.inv_mem hp)
 
 omit [Finite V] in
-private theorem w183b2_mem_normalizer_imgOf_iff {ψ : ↥Y →* G'} (hψ : Function.Injective ψ)
-    {B : Subgroup (LGL 2 V)} (hB : B ≤ Y) {p : LGL 2 V} (hp : p ∈ Y) :
-    ψ ⟨p, hp⟩ ∈ Subgroup.normalizer (imgOf ψ B : Set G') ↔
-      p ∈ Subgroup.normalizer (B : Set (LGL 2 V)) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.mem_normalizer_iff_map_conj_eq]
-  change (imgOf ψ B).map (MulAut.conj (ψ ⟨p, hp⟩)).toMonoidHom = imgOf ψ B ↔
-    B.map (MulAut.conj p).toMonoidHom = B
-  rw [show (imgOf ψ B).map (MulAut.conj (ψ ⟨p, hp⟩)).toMonoidHom = imgOf ψ (cj p B) from
-    (imgOf_cj ψ hB hp).symm]
-  change imgOf ψ (cj p B) = imgOf ψ B ↔ cj p B = B
-  rw [w183b2_imgOf_eq_iff hψ (w183b2_cj_le hp hB) hB]
-
-omit [Finite V] in
 private theorem w183b2_isElemAbelian_of_le {E B : Subgroup (LGL 2 V)} (hE : IsElemAbelian 2 E)
     (hBE : B ≤ E) : IsElemAbelian 2 B := by
   refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
@@ -138,11 +125,11 @@ private theorem w183b2_imgOf_gen_sup (hL : SimpleCore Y L) {X Q : Subgroup (LGL 
     refine ⟨?_, ?_⟩
     · rw [← imgOf_psiOf_L hL]
       exact apply_mem_imgOf ψ hp.1 (hL.le hp.1)
-    · exact (w183b2_mem_normalizer_imgOf_iff hψ hQ (hL.le hp.1)).mpr hp.2
+    · exact (w183b2img_mem_normalizer_imgOf_iff hψ hQ (hL.le hp.1)).mpr hp.2
   · refine iSup_le fun q => iSup_le fun hq => ?_
     obtain ⟨l, hl, hlq⟩ := exists_psiOf_eq_of_mem_innAutOf hL hq.1
     have hlN : l ∈ Subgroup.normalizer (Q : Set (LGL 2 V)) := by
-      apply (w183b2_mem_normalizer_imgOf_iff hψ hQ (hL.le hl)).mp
+      apply (w183b2img_mem_normalizer_imgOf_iff hψ hQ (hL.le hl)).mp
       rw [hlq]
       exact hq.2
     refine le_iSup_of_le l (le_iSup_of_le (show l ∈ L ⊓ Subgroup.normalizer
@@ -200,14 +187,14 @@ theorem w183b2_sp44_no_r2 (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br2On
     rwa [hS']
   rw [← hy₁a] at hmemN
   have hy₁N : (y₁ : LGL 2 V) ∈ Subgroup.normalizer (T ⊓ L : Set (LGL 2 V)) :=
-    (w183b2_mem_normalizer_imgOf_iff hψ hSLY y₁.2).mp hmemN
+    (w183b2img_mem_normalizer_imgOf_iff hψ hSLY y₁.2).mp hmemN
   have hy₁ND : (y₁ : LGL 2 V) ∈
       Subgroup.normalizer (cj (y : LGL 2 V) D : Set (LGL 2 V)) :=
     hw ⟨y₁.2, hy₁N⟩
   rw [← hy₁a]
   rw [show autConj (ψ y) (imgOf ψ D) = imgOf ψ (cj (y : LGL 2 V) D) from
     (imgOf_cj ψ (hc.h131.le_G D hD) y.2).symm]
-  exact (w183b2_mem_normalizer_imgOf_iff hψ hD'Y y₁.2).mpr hy₁ND
+  exact (w183b2img_mem_normalizer_imgOf_iff hψ hD'Y y₁.2).mpr hy₁ND
 
 omit [Finite V] in
 theorem br2RadY_of_two_radicals (hT : IsSylowIn 2 T Y) (hL : Br2OneComp Y T L)
@@ -355,7 +342,7 @@ theorem br2RadY_of_two_radicals (hT : IsSylowIn 2 T Y) (hL : Br2OneComp Y T L)
       w183b2_le_normalizer_inf hTY hLY hL.normal hτT
     have hτN : ψ ⟨τ, hτY⟩ ∈ Subgroup.normalizer
         (imgOf ψ T ⊓ innAutOf ↥L : Set (MulAut ↥L)) := by
-      have h := (w183b2_mem_normalizer_imgOf_iff hψ hSLY hτY).mpr hτNT
+      have h := (w183b2img_mem_normalizer_imgOf_iff hψ hSLY hτY).mpr hτNT
       rwa [hS'] at h
     have hτdyn' : ActsOnDynkinMod ⊥ (innAutOf ↥L) (ψ ⟨τ, hτY⟩) :=
       psiOf_dynkin hL.core hτY hτdyn

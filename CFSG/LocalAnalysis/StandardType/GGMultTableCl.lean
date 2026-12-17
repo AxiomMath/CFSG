@@ -336,3 +336,156 @@ example : ggMultCanonTable (ggMultTableCl (.A 4) false 3 3) =
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma cenM_ggMultOrd_eq_one_or_two {p nf : ℕ}
+    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) : ggMultOrd p nf = 1 ∨ ggMultOrd p nf = 2 := by
+  rcases hdvd with h | h
+  · left
+    unfold ggMultOrd
+    rw [ite_eq_left h]
+  · unfold ggMultOrd
+    split_ifs with h1
+    · left
+      rfl
+    · right
+      rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggTUClA_dvd_of_ord_eq_two {p n : ℕ} (h : ggMultOrd p n = 2) :
+    p ∣ 2 ^ n + 1 := by
+  unfold ggMultOrd at h
+  by_cases h1 : p ∣ 2 ^ n - 1
+  · rw [ite_eq_left h1] at h
+    omega
+  · rw [ite_eq_right h1] at h
+    by_cases h2 : p ∣ 2 ^ n + 1
+    · exact h2
+    · rw [ite_eq_right h2] at h
+      omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggTUClA_ord_eq_one_or_two {p n : ℕ} (hd : ggMultOrd p n ≠ 0) :
+    ggMultOrd p n = 1 ∨ ggMultOrd p n = 2 := by
+  by_cases h1 : p ∣ 2 ^ n - 1
+  · unfold ggMultOrd
+    rw [ite_eq_left h1]
+    exact Or.inl rfl
+  · by_cases h2 : p ∣ 2 ^ n + 1
+    · unfold ggMultOrd
+      rw [ite_eq_right h1, ite_eq_left h2]
+      exact Or.inr rfl
+    · exfalso
+      unfold ggMultOrd at hd
+      rw [ite_eq_right h1, ite_eq_right h2] at hd
+      exact hd rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggTUClA_dvd_of_ord_eq_one {p n : ℕ} (h : ggMultOrd p n = 1) :
+    p ∣ 2 ^ n - 1 := by
+  unfold ggMultOrd at h
+  by_cases h1 : p ∣ 2 ^ n - 1
+  · exact h1
+  · rw [ite_eq_right h1] at h
+    split_ifs at h; omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem am2t_blockA_one_eq (r nf : ℕ) :
+    ggMultBlockA r nf 1 = ⟨⟨.A, r, nf⟩, decide (¬ (r = 1 ∧ nf = 1))⟩ := by
+  simp only [ggMultBlockA]
+  simp
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ltrd4a_blockA_tag (r nf d : ℕ) :
+    (ggMultBlockA r nf d).lab.tag = .A ∨ (ggMultBlockA r nf d).lab.tag = .twA := by
+  unfold ggMultBlockA
+  split_ifs <;> simp
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ltrd4b_ord_ne_zero {n : ℕ} (h : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1) :
+    ggMultOrd 3 n ≠ 0 := by
+  rcases h with h | h
+  · simp only [ggMultOrd, ite_eq_left h]; norm_num
+  · have hnot : ¬ (3 ∣ 2 ^ n - 1) := by
+      intro h1
+      have h2 : 3 ∣ 2 ^ n + 1 - (2 ^ n - 1) :=
+        Nat.dvd_sub h h1
+      have hdiff : 2 ^ n + 1 - (2 ^ n - 1) = 2 := by
+        have := Nat.one_le_two_pow (n := n); omega
+      rw [hdiff] at h2
+      norm_num at h2
+    simp only [ggMultOrd, ite_eq_right hnot, ite_eq_left h]; norm_num
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l04fHL3_ggMultOrd_cases {nf : ℕ} (h : ggMultOrd 3 nf ≠ 0) :
+    ggMultOrd 3 nf = 1 ∨ ggMultOrd 3 nf = 2 := by
+  by_cases h1 : 3 ∣ 2 ^ nf - 1
+  · left; simp [ggMultOrd, h1]
+  · by_cases h2 : 3 ∣ 2 ^ nf + 1
+    · right; simp [ggMultOrd, h1, h2]
+    · exact absurd (by simp [ggMultOrd, h1, h2]) h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l04fHL2_ord_eq_one {n : ℕ} (h : ggMultOrd 3 n = 1) : 3 ∣ 2 ^ n - 1 := by
+  unfold ggMultOrd at h
+  by_cases h1 : 3 ∣ 2 ^ n - 1
+  · exact h1
+  · rw [ite_eq_right h1] at h
+    split_ifs at h
+    omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem l04fHL2_ord_eq_two {n : ℕ} (h : ggMultOrd 3 n = 2) : 3 ∣ 2 ^ n + 1 := by
+  unfold ggMultOrd at h
+  by_cases h1 : 3 ∣ 2 ^ n - 1
+  · rw [ite_eq_left h1] at h; omega
+  · rw [ite_eq_right h1] at h
+    by_cases h2 : 3 ∣ 2 ^ n + 1
+    · exact h2
+    · rw [ite_eq_right h2] at h; omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggTUClA_blockA_lab_two_small {k n : ℕ} (hk : ¬ 2 ≤ k) :
+    (ggMultBlockA k n 2).lab = ⟨.A, 1, n⟩ := by
+  simp [ggMultBlockA, hk]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggTUClA_blockA_lab_two {k n : ℕ} (hk : 2 ≤ k) :
+    (ggMultBlockA k n 2).lab = ⟨.twA, k, n⟩ := by
+  simp [ggMultBlockA, hk]
+
+end CFSG.StandardType

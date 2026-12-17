@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.Core
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

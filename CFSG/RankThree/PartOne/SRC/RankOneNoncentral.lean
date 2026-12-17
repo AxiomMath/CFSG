@@ -6,6 +6,8 @@ public import CFSG.RankThree.CentralExtension.MinimalCoverFrattini
 public import CFSG.RankThree.PartOne.FTL.Frattini
 public import CFSG.RankThree.PartOne.SRC.RankOneAux
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -133,13 +135,13 @@ theorem central_of_rank_le_three_gen {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact (Nat.pow_le_pow_iff_right hp.one_lt).mp this
   have hcomm : ∀ a b : ↥D ⧸ frattini ↥D, a * b = b * a := by
     intro a b
-    have := CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator (P := ↥D)
+    have := instIsMulCommutativeQuotientSubgroupCommutator (G := ↥D)
     apply (QuotientGroup.quotientMulEquivOfEq hfc).injective
     rw [map_mul, map_mul]
     exact this.is_comm.comm _ _
   have hpow : ∀ a : ↥D ⧸ frattini ↥D, a ^ p = 1 :=
     CFSG.RankThree.PartTwo.quotient_pow_eq_one hexpD _
-  obtain ⟨ecoord⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hcomm hpow hn
+  obtain ⟨ecoord⟩ := nonempty_mulEquiv_of_elementary (p := p) hcomm hpow hn
   let ψ : W →* MulAut (↥D ⧸ frattini ↥D) :=
     (CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism (frattini ↥D)).comp
       MulAut.conjNormal

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Frame
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4PlanBase
 public import CFSG.Sporadic.J4.QT2LocFiveProofBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem fpfAt_map_cm {Y : Type} [Group Y] (m : Y) {W : Subgroup Y} {y : Y} (h : 
     show m * a * m⁻¹ * (m * a * m⁻¹) = 1
     calc m * a * m⁻¹ * (m * a * m⁻¹) = m * (a * a) * m⁻¹ := by group
       _ = 1 := by rw [hsq a ha]; group
-  · have e := normalizer_map_equiv_eq (MulAut.conj m) W
+  · have e := CFSG.normalizer_map_equiv (MulAut.conj m) W
     change cm m y ∈ Subgroup.normalizer ((W.map (MulAut.conj m).toMonoidHom : Subgroup Y) :
       Set Y)
     rw [e]

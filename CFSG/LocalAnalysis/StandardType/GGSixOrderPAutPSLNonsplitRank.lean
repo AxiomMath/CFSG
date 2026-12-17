@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitLinear
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -12,22 +13,11 @@ namespace OrdPNS
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 
-theorem coe_aeval_restrict_apply {e : Module.End K V} {p : Submodule K V}
-    (hp : ∀ x ∈ p, e x ∈ p) (P : K[X]) (w : p) :
-    ((aeval (e.restrict hp) P w : p) : V) = aeval e P (w : V) := by
-  induction P using Polynomial.induction_on' with
-  | add P Q hP hQ => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
-      Submodule.coe_add, hP, hQ]
-  | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
-      Module.algebraMap_end_apply, Module.algebraMap_end_apply, Submodule.coe_smul,
-      Module.End.pow_restrict, LinearMap.coe_restrict_apply]
-
 theorem mapsTo_ker_aeval {e x : Module.End K V} (h : Commute e x) (P : K[X]) :
     ∀ v ∈ LinearMap.ker (aeval e P), x v ∈ LinearMap.ker (aeval e P) := by
   intro v hv
   rw [LinearMap.mem_ker] at hv ⊢
-  rw [← mul_apply_eq_comp, (commute_aeval h P).eq, mul_apply_eq_comp, hv, map_zero]
+  rw [← mul_apply_eq_comp, (GH74.GLS.Stage2.OddAut.commute_aeval h P).eq, mul_apply_eq_comp, hv, map_zero]
 
 theorem eq_of_restrict_eq {p q : Submodule K V} (hpq : IsCompl p q) {x y : Module.End K V}
     (hp : ∀ v ∈ p, x v = y v) (hq : ∀ v ∈ q, x v = y v) : x = y := by

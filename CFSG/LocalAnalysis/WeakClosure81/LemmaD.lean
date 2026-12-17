@@ -2,6 +2,9 @@ module
 
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Hyperplane
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,12 +15,6 @@ open scoped commutatorElement
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 variable {E : Type*} [Group E]
-
-theorem conj_eq_inv_of_mem_zpowers' {t w : E} (h : t * w * t⁻¹ = w⁻¹) {y : E}
-    (hy : y ∈ Subgroup.zpowers w) : t * y * t⁻¹ = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h, inv_zpow']
-  rw [zpow_neg]
 
 theorem exists_prime_order_of_conj_eq_inv [Finite E] {a : E} {Y : Subgroup E}
     (ha : a * a = 1) (hN : a ∈ Subgroup.normalizer (Y : Set E))
@@ -61,12 +58,12 @@ theorem exists_prime_order_of_conj_eq_inv [Finite E] {a : E} {Y : Subgroup E}
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.zpowers w) p hcard
   refine ⟨p, hp, (z : E), (Subgroup.zpowers_le.mpr hwY) z.2, ?_, ?_⟩
   · rw [Subgroup.orderOf_coe]; exact hz
-  · exact conj_eq_inv_of_mem_zpowers' hwinv z.2
+  · exact w16g_conj_inv_of_mem_zpowers hwinv z.2
 
 theorem index_le_two_of_lt_four {A H : Subgroup E} [Finite E] (hA : IsElemAbelian 2 A)
     (h : (H.subgroupOf A).index < 4) : (H.subgroupOf A).index ≤ 2 := by
   have hA2 : IsPGroup 2 ↥A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 A hA
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 A hA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := hA2.index (H.subgroupOf A)
   rw [hn] at h ⊢
@@ -144,40 +141,6 @@ theorem le_normalizer_centralizer_of_comm {A B : Subgroup E}
       have h := conj_mem_centralizer_of_comm hcomm (A.inv_mem ha) hx
       rwa [show a⁻¹ * (a * x * a⁻¹) * (a⁻¹)⁻¹ = x by group] at h⟩
 
-theorem centralizer_zpowers_sup (y₁ y₂ : E) :
-    Subgroup.centralizer ((Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ : Subgroup E) : Set E) =
-      Subgroup.centralizer ({y₁} : Set E) ⊓ Subgroup.centralizer ({y₂} : Set E) := by
-  apply le_antisymm
-  · refine le_inf (Subgroup.centralizer_le ?_) (Subgroup.centralizer_le ?_)
-    · rintro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact Subgroup.mem_sup_left (Subgroup.mem_zpowers y₁)
-    · rintro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y₂)
-  · intro x hx
-    rw [Subgroup.mem_inf] at hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro z hz
-    have hy1 : y₁ ∈ Subgroup.centralizer ({x} : Set E) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact (hx.1 y₁ rfl).symm
-    have hy2 : y₂ ∈ Subgroup.centralizer ({x} : Set E) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact (hx.2 y₂ rfl).symm
-    have hle : Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ ≤
-        Subgroup.centralizer ({x} : Set E) :=
-      sup_le (Subgroup.zpowers_le.mpr hy1) (Subgroup.zpowers_le.mpr hy2)
-    exact ((Subgroup.mem_centralizer_iff.mp (hle hz)) x rfl).symm
-
 theorem eq_or_eq_of_le_of_index_two {A H K : Subgroup E} [Finite E]
     (hHA : H ≤ A) (hHK : H ≤ K) (hKA : K ≤ A)
     (hHi : (H.subgroupOf A).index = 2) : K = H ∨ K = A := by
@@ -240,11 +203,6 @@ theorem mul_inv_mem_of_not_mem_of_index_two {A B : Subgroup E} [Finite E]
   have hce : c * a⁻¹ = (c * r) * (a * r)⁻¹ := by group
   rw [hce]
   exact B.mul_mem hcr (B.inv_mem har)
-
-theorem odd_dvd_two {n : ℕ} (hodd : Odd n) (h : n ∣ 2) : n = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp h with h1 | h2
-  · exact h1
-  · rw [h2] at hodd; obtain ⟨k, hk⟩ := hodd; omega
 
 theorem not_mem_centralizer_singleton_of_conj_eq_inv {g y : E}
     (hinv : g * y * g⁻¹ = y⁻¹) (hodd : Odd (orderOf y)) (hyne : y ≠ 1) :
@@ -810,7 +768,7 @@ theorem lemmaD {A X : Subgroup E} [Finite E] (hA : IsElemAbelian 2 A)
   have hZCA : A ⊓ Subgroup.centralizer (Z : Set E) = B₁ ⊓ B₂ := by
     change A ⊓ Subgroup.centralizer
       ((Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ : Subgroup E) : Set E) = B₁ ⊓ B₂
-    rw [centralizer_zpowers_sup]
+    rw [centralizer_zpowers_sup_zpowers]
     rw [show A ⊓ (Subgroup.centralizer ({y₁} : Set E) ⊓ Subgroup.centralizer ({y₂} : Set E)) =
         (A ⊓ Subgroup.centralizer ({y₁} : Set E)) ⊓ (A ⊓ Subgroup.centralizer ({y₂} : Set E))
         from by ext x; simp only [Subgroup.mem_inf]; tauto]

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SuzNine.Sound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem prep_wordK_pos {j : ℕ} {PS : ℕ → ℕ} {gs : ℕ → Equiv.Perm (Fi
         rw [Nat.and_one_is_mod]
         omega
       have e2 : Nat.shiftRight (k + k) 1 = k := by
-        rw [shr_eq]
+        rw [sh_div]
         omega
       have hprod : posProd gs (Int.ofNat k :: wd) = gs (k - 1) * posProd gs wd := by
         simp [posProd]

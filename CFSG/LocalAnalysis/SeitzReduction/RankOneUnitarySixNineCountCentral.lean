@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineCountSum
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 

@@ -223,7 +223,7 @@ theorem top_map_conj {K V : Subgroup G} (hKV : K ≤ normalizer (V : Set G))
         (conjAct V ⟨t, htV⟩ v) := by
     intro k v
     apply Subtype.ext
-    rw [conjAct_val, conjAct_val, conjAct_val, conjAct_val]
+    rw [SimsF5.tr_conjAct_apply, SimsF5.tr_conjAct_apply, SimsF5.tr_conjAct_apply, SimsF5.tr_conjAct_apply]
     group
   have h₂ : ∀ (k : ↥K) (v : ↥V), F₂ (conjAct V ⟨k, hKV k.2⟩ v) =
       act4 (S6Out.phiEquiv.symm (θ k)) (F₂ v) := by
@@ -240,7 +240,7 @@ theorem top_map_conj {K V : Subgroup G} (hKV : K ≤ normalizer (V : Set G))
     exact (fix_dv45_iff _).2 (S6Out.phi_inv_D6 τ hτ)
   have hy₂ : F₂ ⟨y, hy⟩ = F ⟨y, hy⟩ := by
     have hty' : conjAct V ⟨t, htV⟩ ⟨y, hy⟩ = ⟨y, hy⟩ :=
-      Subtype.ext (by rw [conjAct_val, hty, mul_inv_cancel_right])
+      Subtype.ext (by rw [SimsF5.tr_conjAct_apply, hty, mul_inv_cancel_right])
     rw [hF₂, hty', MulAut.inv_apply, MulEquiv.symm_apply_eq]
     exact hsy.symm
   have hF₂F := eq_of_gen hKV hy hgen (fun k => act4 (S6Out.phiEquiv.symm (θ k))) h₂ hFe hy₂

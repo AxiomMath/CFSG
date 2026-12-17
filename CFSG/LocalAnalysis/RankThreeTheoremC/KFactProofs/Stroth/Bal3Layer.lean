@@ -28,7 +28,7 @@ theorem center_eq_bot_of_isComponentOf (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   have hpg : IsPGroup p (center K) := isPGroup_center_of_isComponentOf hp hcore hK
   have hKsub : K.IsSubnormal :=
-    ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1 Subgroup.IsSubnormal.top
+    IsSubnormal.mathlib hK.2.1 Subgroup.IsSubnormal.top
   set S : Subgroup X := (center K).map K.subtype with hS
   have hSsub : S.IsSubnormal := by
     refine Subgroup.IsSubnormal.step S K (Subgroup.map_subtype_le _) hKsub ?_
@@ -104,7 +104,7 @@ theorem RedConfig.mem_of_mem_centralizer (h : RedConfig p P z D) {c : X} (hc : o
     le_centralizer_iff.mp (zpowers_le.mpr hcC)
   have hel : IsElemAbelian p (D ⊔ zpowers c) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.elem
-      (isElemAbelian_zpowers hcp) hcomm
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) hcomm
   have hQD : D ⊔ zpowers c ≤ centralizer (D : Set X) :=
     sup_le (le_centralizer_iff_isMulCommutative.mpr h.elem.1) (zpowers_le.mpr hcC)
   have hsyl := h.sylow

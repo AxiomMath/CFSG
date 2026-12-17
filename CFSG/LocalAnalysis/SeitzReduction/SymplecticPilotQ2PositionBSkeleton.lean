@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2Position
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -129,7 +131,7 @@ theorem exists_le_centralizer_perfectCore_of_twoSided_compat (hset : StandardSet
     intro m hm
     rw [hφ'rep, hy]
     have hm' : l⁻¹ * m * l ∈ CFSG.conjugate L x := by
-      rw [SeitzQ2.mem_conjugate_iff_conj_mem] at hm ⊢
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hm ⊢
       have e' : x * (l⁻¹ * m * l) * x⁻¹ = g₁ * m * g₁⁻¹ := by rw [hg₁def]; group
       rw [e']
       exact hm
@@ -225,7 +227,7 @@ theorem not_normal_map_oddCore_of_twoSided_compat (hset : StandardSetting G L)
     hXJ
   set DG := (DC.map e.symm.toMonoidHom).map L.subtype with hDG
   have hDGL : DG ≤ L := map_subtype_le _
-  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_of_mem_centralizer htC)
+  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_singleton_of_mem htC)
   have hyD : (e.symm (rep k) : G) ∈ DG := ⟨e.symm (rep k), ⟨rep k, hrepD k, rfl⟩, rfl⟩
   have hy1 : (e.symm (rep k) : G) ≠ 1 := by
     intro h

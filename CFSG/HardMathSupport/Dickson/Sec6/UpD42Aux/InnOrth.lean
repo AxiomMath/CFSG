@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.InnOrthModel
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnOrth
 public import CFSG.LocalAnalysis.OddStandard.AltNoHeQuasisimple
 public import CFSG.GroupTheory.IsComponentOfMap
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +27,7 @@ theorem exists_component_of_isD42_two {S : Type} [Group S] [Finite S] {β : MulA
   have hle : I ≤ GLALayer (fixSubgroup β) := hβ I hI.1 (glaPComponent_perfect hI)
   obtain ⟨hcomp, -⟩ := glaPComponent_isComponent_of_le_layer hI hle
   have : IsSimpleGroup (↥I ⧸ Subgroup.center ↥I) := hcomp.2.2.2
-  have hmodel := CFSG.GH74.statedClassicalModel_of_lieModel (by decide) (lieModel_of_isD42 hD)
+  have hmodel := LieModel.statedClassicalModel_of_ne_zero (by decide) (lieModel_of_isD42 hD)
   have : IsSimpleGroup (↥I ⧸ GLAPPrimeCore 3 ↥I) :=
     (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_orthogonal_two
       _ .POmegaPlus (Or.inl rfl) 4 1 hmodel).2
@@ -42,7 +45,7 @@ theorem exists_component_of_upD42Pumpup_conj_orthogonal {t : StatedLieTag}
         IsCatalogLieIso (↥I ⧸ Subgroup.center ↥I) IsD42Index := by
   have := hs
   obtain ⟨hx3, hx1, I, hI, hD⟩ := hx
-  have hZ : Subgroup.center S = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hxcube : x ^ 3 = 1 := by
     have h1 : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hx3
     have h2 : x ^ 3 ∈ Subgroup.center S := by
@@ -56,7 +59,7 @@ theorem exists_component_of_upD42Pumpup_conj_orthogonal {t : StatedLieTag}
     perfectInLayer_conj_omega (ht.elim (fun h => Or.inr (Or.inl h))
       (fun h => Or.inr (Or.inr h))) hG Nat.prime_three (by decide) (by decide) x hxcube
   obtain ⟨hcomp, hDI⟩ := exists_component_of_isD42_two hPIL hI hD
-  rw [OrthBlocks.fixSubgroup_conj_eq_centralizer'] at hcomp
+  rw [Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hcomp
   exact ⟨hxcube, fun h => hx1 (by rw [h, map_one]), I, hcomp, hDI⟩
 
 theorem exists_projOrth_component_of_upD42Pumpup {t : StatedLieTag}
@@ -79,8 +82,8 @@ theorem exists_projOrth_component_of_upD42Pumpup {t : StatedLieTag}
     Up34Chev2.exists_projOrth_model_two ht hG
   let J := I.map e.toMonoidHom
   have hJ : IsComponentOf J (Subgroup.centralizer ({e x} : Set _)) := by
-    have h := CFSG.isComponentOf_map_mulEquiv e hI
-    simpa only [CFSG.Walter.map_centralizer_mulEquiv, Set.image_singleton] using h
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e hI
+    simpa only [map_centralizer_set, Set.image_singleton] using h
   let eI : ↥I ≃* ↥J := I.equivMapOfInjective e.toMonoidHom e.injective
   let eQ := QuotientGroup.congr _ _ eI (Subgroup.map_center_eq eI)
   obtain ⟨d, hd, ⟨eD⟩⟩ := hD
@@ -186,16 +189,16 @@ theorem upD42Chev2Inn_orthogonal_holds : UpD42Chev2Inn
   | D r q =>
     have hq2 : q.p = 2 := hc
     have hm := blueprintLieModel_D r q hv e
-    have hr : 4 ≤ r := (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hm).2.2
-    have hC := CFSG.GH74.statedClassicalModel_of_lieModel (by omega) hm
+    have hr : 4 ≤ r := (LieModel.admissible hm).2.2
+    have hC := LieModel.statedClassicalModel_of_ne_zero (by omega) hm
     rw [hq2] at hC
     obtain ⟨hn, hf⟩ := rank_and_field_of_upD42Pumpup_conj_orthogonal (Or.inl rfl) hs hnab hC hx
     exact Or.inl ⟨⟨.D r q, hv⟩, ⟨hn, hq2, hf⟩, ⟨e⟩⟩
   | twistedD r q =>
     have hq2 : q.p = 2 := hc
     have hm := blueprintLieModel_twistedD r q hv e
-    have hr : 4 ≤ r := (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hm).2.2
-    have hC := CFSG.GH74.statedClassicalModel_of_lieModel (by omega) hm
+    have hr : 4 ≤ r := (LieModel.admissible hm).2.2
+    have hC := LieModel.statedClassicalModel_of_ne_zero (by omega) hm
     rw [hq2] at hC
     obtain ⟨hn, hf⟩ := rank_and_field_of_upD42Pumpup_conj_orthogonal (Or.inr rfl) hs hnab hC hx
     exact Or.inl ⟨⟨.twistedD r q, hv⟩, ⟨hn, hq2, hf⟩, ⟨e⟩⟩

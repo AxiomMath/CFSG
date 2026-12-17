@@ -75,7 +75,7 @@ theorem false_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
     (hrU : r ∈ commU_YS S) (hr : S.q r = 1)
     (hR : ∀ v ∈ fixW_YS S, v ∈ commU_YS S → v = 0 ∨ v = r) : False := by
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
-  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := finite_linearEquiv_YR
+  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := O62.finite_linearEquiv
   have hK : ∀ {s : S.Qt ≃ₗ[ZMod 2] S.Qt} (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup S.q),
       (∀ w ∈ fixW_YS S, s w = w) → Even (finrank (ZMod 2) (commSpace s)) →
         (⟨s, hs⟩ : S.O) ∈ S.LbarAsc := fun hs hsW heven =>

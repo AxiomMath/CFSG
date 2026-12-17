@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecW
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,15 +39,6 @@ theorem le_oddTwoCore {M : Subgroup A} (hM : M.Normal)
       {K : Subgroup (A ⧸ pPrimeCore 2 A) | K.Normal ∧ IsPGroup 2 K} from ⟨hn, hp⟩)
   exact hle (mem_map_of_mem _ hm)
 
-omit [Finite A] [Finite A'] in
-theorem exists_pow_mem_of_mem_oddTwoCore {x : A} (hx : x ∈ oddTwoCore A) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ pPrimeCore 2 A := by
-  have hx' : QuotientGroup.mk' (pPrimeCore 2 A) x ∈ pCore 2 (A ⧸ pPrimeCore 2 A) := hx
-  obtain ⟨k, hk⟩ := CFSG.pCore_isPGroup ⟨_, hx'⟩
-  refine ⟨k, ?_⟩
-  rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow]
-  exact congrArg Subtype.val hk
-
 theorem map_mem_oddTwoCore (f : A →* A') (hf : Function.Surjective f) {x : A}
     (hx : x ∈ oddTwoCore A) : f x ∈ oddTwoCore A' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -54,7 +46,7 @@ theorem map_mem_oddTwoCore (f : A →* A') (hf : Function.Surjective f) {x : A}
   refine le_oddTwoCore (M := (oddTwoCore A).map f) (Normal.map inferInstance f hf) ?_
     (mem_map_of_mem f hx)
   rintro _ ⟨m, hm, rfl⟩
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_oddTwoCore hm
+  obtain ⟨k, hk⟩ := CatFactsSmall.A10.exists_pow_mem_of_mem_oddTwoCore hm
   exact ⟨k, by rw [← map_pow]; exact hO (mem_map_of_mem f hk)⟩
 
 omit [Finite A] in
@@ -63,7 +55,7 @@ theorem mem_oddTwoCore_of_injective (f : A →* A') (hf : Function.Injective f) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_oddTwoCore (M := (oddTwoCore A').comap f) (Normal.comap inferInstance f) ?_ hx
   intro m hm
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_oddTwoCore (A := A') hm
+  obtain ⟨k, hk⟩ := CatFactsSmall.A10.exists_pow_mem_of_mem_oddTwoCore (A := A') hm
   refine ⟨k, ?_⟩
   have hn : ((pPrimeCore 2 A').comap f).Normal := Normal.comap inferInstance f
   have hodd : Nat.Coprime 2 (Nat.card ((pPrimeCore 2 A').comap f)) := by
@@ -120,7 +112,7 @@ theorem commutator_mem_of_isPerfect' {V N : Subgroup G} [Group.IsPerfect V] (hNV
         rw [mul_assoc ((v : ↥V ⧸ N.subgroupOf V)⁻¹), hcen u v, ← mul_assoc, inv_mul_cancel,
           one_mul] }
   intro v hv
-  have h1 := TwoQuot.eq_one_of_isPerfect' c (fun u u' => hcen u (δ u')) ⟨v, hv⟩
+  have h1 := map_eq_one_of_isPerfect_of_commute c (fun u u' => hcen u (δ u')) ⟨v, hv⟩
   have h2 : ((δ ⟨v, hv⟩ : ↥V) : ↥V ⧸ N.subgroupOf V) = 1 := h1
   rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at h2
   exact h2
@@ -174,7 +166,7 @@ theorem le_coreActionKernel_of_isSolvable {C K₁ K₂ R : Subgroup G} (h1 : K�
   obtain ⟨hn1, hn2, hO1, hO2⟩ := pComponent_sup_facts h1 h2 hc1 hc2
   have : Group.IsPerfect K₁ := isPerfect_of_isPComponent_subgroupOf h1 hc1
   have : Group.IsPerfect K₂ := isPerfect_of_isPComponent_subgroupOf h2 hc2
-  have : Group.IsPerfect ↥(K₁ ⊔ K₂) := isPerfect_sup
+  have : Group.IsPerfect ↥(K₁ ⊔ K₂) := LocalAnalysis.EvenBN.Common.isPerfect_sup_of_isPerfect
   have hq1 := ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K₁ C h1).mp hc1).2.2
   have hq2 := ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K₂ C h2).mp hc2).2.2
   have hVC : K₁ ⊔ K₂ ≤ C := sup_le h1 h2
@@ -253,7 +245,7 @@ theorem mem_centralizer_of_map {f : G →* G'} {L : Subgroup G} [Group.IsPerfect
   have hLg : conjugate L g = L := by
     have hcg : conjugate L g ≤ centralizer (f.ker : Set G) := by
       intro z hz
-      rw [mem_conjugate_iff] at hz
+      rw [SolAltLit.mem_conjugate_iff_conj] at hz
       rw [mem_centralizer_iff]
       intro k hk
       have hk' : g * k * g⁻¹ ∈ f.ker :=
@@ -267,7 +259,7 @@ theorem mem_centralizer_of_map {f : G →* G'} {L : Subgroup G} [Group.IsPerfect
     ext x
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [SetLike.mem_coe, mem_conjugate_iff] at hz
+      rw [SetLike.mem_coe, SolAltLit.mem_conjugate_iff_conj] at hz
       have h1 := mem_centralizer_iff.mp hg (f (g * z * g⁻¹)) (mem_map_of_mem f hz)
       refine ⟨g * z * g⁻¹, hz, ?_⟩
       rw [map_mul, map_mul, map_inv] at h1 ⊢
@@ -275,14 +267,14 @@ theorem mem_centralizer_of_map {f : G →* G'} {L : Subgroup G} [Group.IsPerfect
       exact (mul_left_cancel h2).symm
     · rintro ⟨z, hz, rfl⟩
       refine ⟨g⁻¹ * z * g, ?_, ?_⟩
-      · rw [SetLike.mem_coe, mem_conjugate_iff, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
+      · rw [SetLike.mem_coe, SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
         exact hz
       · have h1 := mem_centralizer_iff.mp hg (f z) (mem_map_of_mem f hz)
         rw [map_mul, map_mul, map_inv]
         calc (f g)⁻¹ * f z * f g = (f g)⁻¹ * (f z * f g) := by group
           _ = (f g)⁻¹ * (f g * f z) := by rw [h1]
           _ = f z := by group
-  have hgN : g ∈ normalizer (L : Set G) := mem_normalizer_of_conjugate_eq hLg
+  have hgN : g ∈ normalizer (L : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hLg
   have h1 := TwoQuot.commutator_mem_of_isPerfect (N := ⊥) bot_le
     (by rw [bot_subgroupOf]; infer_instance) (inv_mem hgN) fun l hl => by
       refine ⟨1, one_mem _, l⁻¹ * g⁻¹⁻¹ * l * g⁻¹, ?_, by rw [one_mul]⟩
@@ -346,7 +338,7 @@ theorem mem_normalizer_of_map {f : G →* G'} {L : Subgroup G} [Group.IsPerfect 
   have hLc : L ≤ centralizer (f.ker : Set G) := le_centralizer_iff.mp hkc
   have hcg : conjugate L g ≤ centralizer (f.ker : Set G) := by
     intro z hz
-    rw [mem_conjugate_iff] at hz
+    rw [SolAltLit.mem_conjugate_iff_conj] at hz
     rw [mem_centralizer_iff]
     intro k hk
     have hk' : g * k * g⁻¹ ∈ f.ker := (inferInstance : f.ker.Normal).conj_mem k hk g
@@ -355,11 +347,11 @@ theorem mem_normalizer_of_map {f : G →* G'} {L : Subgroup G} [Group.IsPerfect 
       _ = g⁻¹ * ((g * z * g⁻¹) * (g * k * g⁻¹)) * g := by rw [h1]
       _ = z * k := by group
   have : Group.IsPerfect (conjugate L g) := Group.IsPerfect.map _
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   refine TwoQuot.eq_of_map_eq_of_le_centralizer f hcg hLc ?_
   have h2 := conjugate_eq_of_mem_normalizer hg
   rw [← h2]
-  exact map_conjugate _ _ _
+  exact Quasithin.H13.NQRigid.map_conjugate_hom _ _ _
 
 omit [Finite G] in
 theorem isStandardSubgroup_subgroupOf {L H : Subgroup G} (hLH : L ≤ H)
@@ -396,8 +388,8 @@ theorem map_inf_of_ker_le {f : G →* G'} {A D : Subgroup G} (hkA : f.ker ≤ A)
 omit [Finite G] [Finite G'] in
 theorem map_mem_normalizer {f : G →* G'} {Y : Subgroup G} {g : G}
     (hg : g ∈ normalizer (Y : Set G)) : f g ∈ normalizer ((Y.map f : Subgroup G') : Set G') := by
-  apply mem_normalizer_of_conjugate_eq
-  rw [← map_conjugate, conjugate_eq_of_mem_normalizer hg]
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+  rw [← Quasithin.H13.NQRigid.map_conjugate_hom, conjugate_eq_of_mem_normalizer hg]
 
 omit [Finite G'] in
 theorem isStandardSubgroup_map {f : G →* G'} (hf : Function.Surjective f) {L : Subgroup G}
@@ -430,7 +422,7 @@ theorem isComponent_subgroupOf_centralizer {L H : Subgroup G} {t : G} (htH : t �
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl }
-  have h1 := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e ⟨hq', hs'⟩
+  have h1 := LocalCores.isComponent_map_mulEquiv e ⟨hq', hs'⟩
   have he : (L.subgroupOf (C ⊓ H)).map e.toMonoidHom =
       (L.subgroupOf H).subgroupOf (C.subgroupOf H) := by
     ext ⟨⟨z, hzH⟩, hzC⟩
@@ -472,7 +464,7 @@ theorem isComponent_map_centralizer {f : G →* G'} (hf : Function.Surjective f)
   rw [hCt]
   refine ⟨map_mono hLt, ?_⟩
   set φ := f.subgroupMap (centralizer ({t} : Set G)) with hφ
-  rw [← OddQuot.map_subgroupOf_subgroupMap f hLt]
+  rw [← map_subgroupMap_subgroupOf f hLt]
   obtain ⟨hq, hs⟩ := hc
   refine ⟨CFSG.LocalCores.isQuasisimple_of_surjective hq (φ.subgroupMap _)
     (φ.subgroupMap_surjective _) fun k hk => ?_, hs.map (f.subgroupMap_surjective _)⟩

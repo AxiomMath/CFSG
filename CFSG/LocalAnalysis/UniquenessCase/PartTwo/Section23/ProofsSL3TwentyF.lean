@@ -100,7 +100,7 @@ private theorem uc22s2320_pq_facts (D : Data G) {q p : ℕ} (hq : q.Prime)
       (barPreimage D.M (CFSG.pCore q (Bar2 D.M)) ≤ CFSG.Open.relPPrimeCore p D.M) := by
   have hcore : (CFSG.pCore q (Bar2 D.M)).Normal := CFSG.pCore_normal
   have hPqM : barPreimage D.M (CFSG.pCore q (Bar2 D.M)) ≤ D.M :=
-    uc22p21c_barPreimage_le D.M _
+    PartTwo.s13_barPreimage_le D.M _
   have hPqNormM : D.M ≤ Subgroup.normalizer
       (barPreimage D.M (CFSG.pCore q (Bar2 D.M)) : Set G) :=
     uc22p22u_barPreimage_normalizes (M := D.M) (D := CFSG.pCore q (Bar2 D.M))
@@ -236,7 +236,7 @@ private theorem uc22s2320_z_mem_conj_M (D : Data G) (Ch : Choice2011 G)
     z ∈ D.M.map (MulAut.conj g).toMonoidHom := by
   have hVE : c.V ≤ c.E := by
     change c.V ≤ conjClosure D.M c.V
-    exact uc22p22v_le_conjClosure D.M c.V
+    exact InS3.Campbell340.le_conjClosure_self D.M c.V
   have hZgE : D.Z.map (MulAut.conj g).toMonoidHom ≤ c.E :=
     (uc22s2320_conj_Z_le_V c hgL).trans hVE
   have hzcentE : z ∈ Subgroup.centralizer (c.E : Set G) := (Subgroup.mem_inf.mp hzCME).2
@@ -270,7 +270,7 @@ private theorem uc22s2320_final_contradiction (D : Data G) (Ch : Choice2011 G)
   have hQinf : Q ≤ D.M ⊓ Subgroup.normalizer (Q0 : Set G) :=
     le_inf hQM (hQle.trans (Subgroup.le_normalizer))
   have hQcharNorm : Subgroup.normalizer (Q0 : Set G) ≤ Subgroup.normalizer (Q : Set G) := by
-    have h := CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    have h := normalizer_le_normalizer_characteristic_map
       Q0 (Q.subgroupOf Q0) hQchar
     have hmap : (Q.subgroupOf Q0).map Q0.subtype = Q := Subgroup.map_subgroupOf_eq_of_le hQle
     rwa [hmap] at h

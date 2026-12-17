@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313Pre
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

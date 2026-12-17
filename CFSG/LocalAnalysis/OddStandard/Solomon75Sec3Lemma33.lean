@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Struct
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -45,16 +46,16 @@ theorem IsSec5Pair.comm_mem_K0_centralizer (hA : HypA X) (hn : IsMaxAhatDeg X n)
   set F := K0 X n (normalizer (Z : Set X)) with hF
   have hFK : F ≤ Kz := hp.K0_normalizer_le hA hn
   have hFO : F ≤ normalizer (pPrimeCoreOf 2 Kz : Set X) := fun x hx =>
-    mem_normalizer_pPrimeCoreOf_of_mem (hFK hx)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hFK hx)
   have hKsup : Kz ≤ pPrimeCoreOf 2 Kz ⊔ F := hp.K0_centralizer_le_sup
   have hcov : F ⊔ pPrimeCoreOf 2 Kz = Kz :=
     le_antisymm (sup_le hFK (oddCoreOf_le Kz)) (by rw [sup_comm]; exact hKsup)
   have hOF : pPrimeCoreOf 2 F ≤ pPrimeCoreOf 2 Kz :=
     (pPrimeCoreOf_eq_inf_of_covers hFK hcov).le.trans inf_le_right
   have hsKz : s ∈ normalizer (Kz : Set X) :=
-    mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hsC))
+    Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hsC))
   have hsO : s ∈ normalizer (pPrimeCoreOf 2 Kz : Set X) :=
-    normalizer_le_normalizer_pPrimeCoreOf Kz hsKz
+    RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two Kz hsKz
   intro k hk
   have hk' : k ∈ ((pPrimeCoreOf 2 Kz ⊔ F : Subgroup X) : Set X) := hKsup hk
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ F hFO] at hk'
@@ -237,7 +238,7 @@ theorem IsSec5Pair.pTwoCoreOf_K0_le (hA : HypA X) (hn : IsMaxAhatDeg X n)
     le_pTwoCoreOf hZF hp.isPGroup (K0_le n _)
   have hZK : Z ≤ K0 X n (centralizer ({z} : Set X)) := hZF.trans hFK
   exact le_of_le_sup_of_isPGroup hZP hP2 (odd_card_oddCoreOf _)
-    (fun x hx => mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)) hPOZ
+    (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)) hPOZ
 
 theorem IsSec5Pair.oddTwoCoreOf_le_sup (hA : HypA X) (hn : IsMaxAhatDeg X n)
     (hp : IsSec5Pair X n z Z) :
@@ -257,10 +258,10 @@ theorem IsSec5Pair.oddTwoCoreOf_le_sup (hA : HypA X) (hn : IsMaxAhatDeg X n)
     have hwF : w ∈ F := oddTwoCoreOf_le F hw
     have hwK : w ∈ Kz := hFK hwF
     have hwO : w ∈ normalizer (pPrimeCoreOf 2 Kz : Set X) :=
-      mem_normalizer_pPrimeCoreOf_of_mem hwK
+      Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hwK
     have hS : ∀ A ∈ EinfSet X n z Z, A ≤ normalizer (pPrimeCoreOf 2 Kz : Set X) := by
       intro A hA x hx
-      exact mem_normalizer_pPrimeCoreOf_of_mem (hEinfKz (le_sSup hA hx))
+      exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hEinfKz (le_sSup hA hx))
     have hcomm : ∀ A ∈ EinfSet X n z Z, ∀ a ∈ A, ⁅a, w⁆ ∈ pPrimeCoreOf 2 Kz := by
       rintro A ⟨L, ⟨⟨u₀, hu₀⟩, hLn⟩, rfl⟩ a ha
       have hEF := hp.isPCompIn_K0_E hu₀ hLn
@@ -278,7 +279,7 @@ theorem lemma33b_of_isSec5Pair (hA : HypA X) (hn : IsMaxAhatDeg X n)
   have hZK : Z ≤ K0 X n (centralizer ({z} : Set X)) := hp.sylow.1.trans inf_le_left
   refine ⟨le_antisymm hZP (hp.pTwoCoreOf_K0_le hA hn), ?_⟩
   exact isSylowTwoIn_of_le_sup_odd (hZP.trans (pTwoCoreOf_le_oddTwoCoreOf _)) hp.isPGroup
-    (odd_card_oddCoreOf _) (fun x hx => mem_normalizer_pPrimeCoreOf_of_mem (hZK hx))
+    (odd_card_oddCoreOf _) (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZK hx))
     (hp.oddTwoCoreOf_le_sup hA hn)
 
 end Main33

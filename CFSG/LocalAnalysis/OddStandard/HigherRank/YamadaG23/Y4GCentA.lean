@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,9 +11,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem mul_eq_commutator_mul (x y : G) : x * y = ⁅x, y⁆ * (y * x) := by
-  rw [commutatorElement_def]; group
 
 private theorem conj_eq_of_comm {g h : G} (hgh : ⁅g, h⁆ = 1) : MulAut.conj g h = h := by
   rw [MulAut.conj_apply, (commutatorElement_eq_one_iff_mul_comm.mp hgh)]
@@ -105,22 +103,22 @@ theorem y4_central_aut {a₁ b₁ a₂ b₂ z y : G} (hz2 : z ^ 2 = 1)
       simp only [map_mul, map_one, one_mul, MulAut.mul_apply, MulAut.one_apply,
         j_a1b2, j_b1b2, j_a2b2, j_b2b2, j_a1z, j_b1z, j_b2z]
   have hya1 : y * a₁ = (if ⁅y, a₁⁆ = z then z else 1) * a₁ * y := by
-    rw [mul_eq_commutator_mul]
+    rw [fiveInv_comm_swap]
     by_cases h : ⁅y, a₁⁆ = z
     · rw [ite_eq_left h, h]; group
     · rw [ite_eq_right h, (hy a₁ (by simp)).resolve_right h]; group
   have hya2 : y * b₁ = (if ⁅y, b₁⁆ = z then z else 1) * b₁ * y := by
-    rw [mul_eq_commutator_mul]
+    rw [fiveInv_comm_swap]
     by_cases h : ⁅y, b₁⁆ = z
     · rw [ite_eq_left h, h]; group
     · rw [ite_eq_right h, (hy b₁ (by simp)).resolve_right h]; group
   have hya3 : y * a₂ = (if ⁅y, a₂⁆ = z then z else 1) * a₂ * y := by
-    rw [mul_eq_commutator_mul]
+    rw [fiveInv_comm_swap]
     by_cases h : ⁅y, a₂⁆ = z
     · rw [ite_eq_left h, h]; group
     · rw [ite_eq_right h, (hy a₂ (by simp)).resolve_right h]; group
   have hya4 : y * b₂ = (if ⁅y, b₂⁆ = z then z else 1) * b₂ * y := by
-    rw [mul_eq_commutator_mul]
+    rw [fiveInv_comm_swap]
     by_cases h : ⁅y, b₂⁆ = z
     · rw [ite_eq_left h, h]; group
     · rw [ite_eq_right h, (hy b₂ (by simp)).resolve_right h]; group

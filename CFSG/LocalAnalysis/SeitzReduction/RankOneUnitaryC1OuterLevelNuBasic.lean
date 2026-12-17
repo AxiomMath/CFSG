@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterLevelWeight
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NcycBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -11,12 +14,6 @@ namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup
 
-theorem outerNu_card_le_of_isCyclic {H : Type*} [Group H] [Finite H] [IsCyclic H] {n : ℕ}
-    (hn : 0 < n) (hpow : ∀ a : H, a ^ n = 1) : Nat.card H ≤ n := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact orderOf_le_of_pow_eq_one hn (hpow g)
-
 namespace U3Start
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {T : Subgroup G}
@@ -25,7 +22,7 @@ theorem outerNu_card_le (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {P : Subgroup G}
     (hPT : P ≤ T) {n : ℕ} (hn : 0 < n) (hpow : ∀ s ∈ P, s ^ n ∈ szT₁ L T ⊔ zpowers t) :
     Nat.card P ≤ Nat.card (P ⊓ (szT₁ L T ⊔ zpowers t) : Subgroup G) * n := by
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨φ, hker, hcyc⟩ := h.exists_outHom_of_card_sylow hS2
   have : IsCyclic φ.range := hcyc
   let ψ : P →* φ.range := φ.rangeRestrict.comp (Subgroup.inclusion hPT)
@@ -49,7 +46,7 @@ theorem outerNu_card_le (h : U3Start G L f t T)
       congrArg (fun x : (P ⊓ (szT₁ L T ⊔ zpowers t) : Subgroup G) => (x : G)) hab
     exact Subtype.ext (Subtype.ext h1)
   have hr : Nat.card ψ.range ≤ n := by
-    refine outerNu_card_le_of_isCyclic hn fun a => ?_
+    refine card_le_of_isCyclic hn fun a => ?_
     obtain ⟨s, hs⟩ := a.2
     apply Subtype.ext
     show (a : φ.range) ^ n = 1
@@ -131,7 +128,7 @@ theorem outerNu_le_of_sq_mem (h : U3Start G L f t T)
     have hzy : y * z = z * y :=
       commute_of_mem_zpowers hz (mem_centralizer_iff.mp htC y hy)
     have hz2 : z * z = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact mul_one 1
       · exact ht2
     have hs_eq : s = y * z * v := by
@@ -154,7 +151,7 @@ theorem outerNu_le_of_sq_mem (h : U3Start G L f t T)
       rw [e]
       exact mul_mem hy2 hs2A₁
     rw [← hyz]
-    exact mul_mem (mem_sup_left hyW) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hyW) (Subgroup.mem_sup_right hz)
   have hQ : P ⊓ (szT₁ L T ⊔ zpowers t) ≤ W ⊔ zpowers t := by
     intro q hq
     obtain ⟨hqP, hqS⟩ := mem_inf.mp hq
@@ -196,7 +193,7 @@ theorem outerNu_le_of_sq_mem (h : U3Start G L f t T)
   have hQeq := eq_of_le_of_card_ge hQ hQge
   have htQ : t ∈ P ⊓ (szT₁ L T ⊔ zpowers t) := by
     rw [hQeq]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   exact htP (mem_inf.mp htQ).1
 
 end U3Start

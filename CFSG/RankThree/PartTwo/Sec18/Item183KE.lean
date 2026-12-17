@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item183KDiag
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem diag183_of_mem (h : Hyp183 G A M c K) (hS : SylowS A K S)
   have hxc : x ∉ Subgroup.zpowers c := fun h' => hxC (hzC h')
   have hsc : s ∉ Subgroup.zpowers c := fun h' => hsK (hzK h')
   have hsCA : s ∉ A := fun hsA => hsc (by rw [← hCA]; exact ⟨hsA, hxa⟩)
-  have hE₀ab : CFSG.Assembly.IsElemAbelian 3 E₀ := Sec13.isElemAbelian_zpowers_sup hc3 hx3 hcx
+  have hE₀ab : CFSG.Assembly.IsElemAbelian 3 E₀ := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hc3 hx3 hcx
   have hE₀9 : Nat.card E₀ = 9 := Sec4.card_zpowers_sup_zpowers hx3 hco hxc hcx.symm
   have hE₀K : E₀ ≤ K := sup_le hzK (Subgroup.zpowers_le.mpr hxK)
   have hsE₀ : s ∉ E₀ := fun hs => hsK (hE₀K hs)
@@ -111,7 +112,7 @@ theorem diag183_of_mem (h : Hyp183 G A M c K) (hS : SylowS A K S)
   have hEK : ¬ ∃ y : G, ((E ⊓ K : Subgroup G) : Set G) ⊆ (Subgroup.zpowers y : Set G) :=
     not_subset_zpowers_of_le (D := E₀) (le_inf le_sup_left hE₀K) hE₀ab.2 hE₀9.ge
   have hE₁ab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers c ⊔ Subgroup.zpowers s) :=
-    Sec13.isElemAbelian_zpowers_sup hc3 hs3 hcs
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three hc3 hs3 hcs
   have hE₁9 : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers s : Subgroup G) = 9 :=
     Sec4.card_zpowers_sup_zpowers hs3 hco hsc hcs.symm
   have hE₁le : Subgroup.zpowers c ⊔ Subgroup.zpowers s ≤ E ⊓ C :=
@@ -147,7 +148,7 @@ theorem diag183_of_mem (h : Hyp183 G A M c K) (hS : SylowS A K S)
     · set H := Subgroup.normalizer (E : Set G) ⊓
         Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
       have hAH : A ≤ H := fun b hb =>
-        ⟨hAE hb, Sec12.mem_normalizer_zpowers_of_commute (h.commute hb h.mem_A)⟩
+        ⟨hAE hb, LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (h.commute hb h.mem_A)⟩
       obtain ⟨Q, hQ⟩ := (h.isE27.isPGroup.comap_subtype (K := H)).exists_le_sylow
       refine ⟨(Q : Subgroup H).map H.subtype, ⟨Q, rfl⟩, fun hle => ?_⟩
       have hAP : ∀ b ∈ A, b ∈ (Q : Subgroup H).map H.subtype := fun b hb =>
@@ -163,7 +164,7 @@ theorem diag183_of_mem (h : Hyp183 G A M c K) (hS : SylowS A K S)
     have ha'3 : a' ^ 3 = 1 := h.pow_three ha'.1
     have ha'S : a' ∈ S ⊓ K := ⟨hS.le ha'.1, ha'.2⟩
     have hDab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers c ⊔ Subgroup.zpowers a') :=
-      Sec13.isElemAbelian_zpowers_sup hc3 ha'3 (h.commute h.mem_A ha'.1)
+      Sec12.Hering129C.isElemAbelian_zpowers_sup_three hc3 ha'3 (h.commute h.mem_A ha'.1)
     have hD9 : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers a' : Subgroup G) = 9 :=
       Sec4.card_zpowers_sup_zpowers ha'3 hco ha'c (h.commute ha'.1 h.mem_A)
     have hDA : Subgroup.zpowers c ⊔ Subgroup.zpowers a' ≤ A :=

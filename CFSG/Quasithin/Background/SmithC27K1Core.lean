@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.SmithC27Setup
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,11 +23,6 @@ section Module
 open G6
 
 variable {n : ℕ}
-
-private theorem zmod_two_add_eq_zero_iff : ∀ x y : ZMod 2, x + y = 0 ↔ x = y := by decide
-
-private theorem multiplicative_zmod_two_cases :
-    ∀ z : Multiplicative (ZMod 2), z = 1 ∨ z = Multiplicative.ofAdd 1 := by decide
 
 private def pairVec (i j : Fin n) : PermMod n :=
   Multiplicative.ofAdd (Pi.single i 1 + Pi.single j 1)
@@ -157,25 +159,6 @@ section Perm
 
 variable {n : ℕ}
 
-private theorem perm_pair_of_commute {p q : Fin n} (hpq : p ≠ q) {π : Equiv.Perm (Fin n)}
-    (h : π * Equiv.swap p q = Equiv.swap p q * π) :
-    (π p = p ∧ π q = q) ∨ (π p = q ∧ π q = p) := by
-  have hs : Equiv.swap (π p) (π q) = Equiv.swap p q := by
-    rw [Equiv.swap_apply_apply, h, mul_inv_cancel_right]
-  have h1 : Equiv.swap p q (π p) = π q := by
-    rw [← hs, Equiv.swap_apply_left]
-  by_cases hp : π p = p
-  · left
-    refine ⟨hp, ?_⟩
-    rw [← h1, hp, Equiv.swap_apply_left]
-  · by_cases hq : π p = q
-    · right
-      refine ⟨hq, ?_⟩
-      rw [← h1, hq, Equiv.swap_apply_right]
-    · exfalso
-      rw [Equiv.swap_apply_of_ne_of_ne hp hq] at h1
-      exact hpq (π.injective h1)
-
 private theorem perm_eq_one_or_swap {p q : Fin n} {π : Equiv.Perm (Fin n)}
     (h : (π p = p ∧ π q = q) ∨ (π p = q ∧ π q = p)) (hf : ∀ f, f ≠ p → f ≠ q → π f = f) :
     π = 1 ∨ π = Equiv.swap p q := by
@@ -244,16 +227,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem conjAct_apply_coe' {V : Subgroup G} (g : ↥(Subgroup.normalizer (V : Set G)))
-    (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = (g : G) * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
-private theorem conjAct_eq_one_iff' {V : Subgroup G}
-    (g : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
 private theorem conjAct_mem_autOn {V Y : Subgroup G} (y : ↥(Subgroup.normalizer (V : Set G)))
     (hy : (y : G) ∈ Y) : conjAct V y ∈ autOn Y V :=
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hy)
@@ -273,18 +246,8 @@ private theorem coe_starOf {V Y : Subgroup G} (hY : Y ≤ Subgroup.normalizer (V
 private theorem starOf_eq_one_iff {V Y : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (V : Set G)) {x : G} (hx : x ∈ Y) :
     starOf hY hx = 1 ↔ x ∈ Subgroup.centralizer (V : Set G) := by
-  rw [← conjAct_eq_one_iff' ⟨x, hY hx⟩, ← coe_starOf hY hx]
+  rw [← a6br_conjAct_eq_one_iff ⟨x, hY hx⟩, ← coe_starOf hY hx]
   exact ⟨fun h => by rw [h]; rfl, fun h => Subtype.ext h⟩
-
-private theorem eq_one_or_eq_of_mem_zpowers {Γ : Type*} [Group Γ] {g x : Γ} (hg : g * g = 1)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, hk, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, hk, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 end Conj
 
@@ -298,18 +261,6 @@ private theorem le_of_isMaxElemAbelian' {S A U : Subgroup G} (hA : IsMaxElemAbel
   rw [eq_omegaOneOf_centralizer hA]
   intro u hu
   exact Subgroup.subset_closure ⟨⟨hUS hu, hUA hu⟩, hU2 u hu⟩
-
-omit [Finite G] in
-private theorem characteristic_commutator_subgroupOf' {P E : Subgroup G} (hEP : E ≤ P)
-    (hE : (E.subgroupOf P).Characteristic) : ((⁅E, P⁆).subgroupOf P).Characteristic := by
-  have h : (⁅E, P⁆).subgroupOf P = ⁅E.subgroupOf P, (⊤ : Subgroup P)⁆ := by
-    have hmap : ⁅E.subgroupOf P, (⊤ : Subgroup P)⁆.map P.subtype = ⁅E, P⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hEP,
-        ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rw [← hmap, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective P.subtype_injective]
-  rw [h]
-  infer_instance
 
 end Elem
 
@@ -340,7 +291,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     hV ▸ le_normalizer_omegaOneCenterOf_pCoreOf _
   have hVQ : V ≤ pCoreOf 2 (K ⊔ R) := hV ▸ A4.omegaOneCenterOf_le _
   have hVc : V ≤ Subgroup.centralizer (pCoreOf 2 (K ⊔ R) : Set G) :=
-    hV ▸ ((A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _))
+    hV ▸ ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _))
   have hVe : IsElemAbelian 2 V := hV ▸ isElemAbelian_omegaOneCenterOf _
   have hQR : pCoreOf 2 (K ⊔ R) ≤ R := hQ ▸ inf_le_left
   have hUQ : U ≤ pCoreOf 2 (K ⊔ R) := hUV.trans hVQ
@@ -364,7 +315,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     intro x hx u
     have hgu : ((((starOf hXV hx : ↥(autOn (K ⊔ R) V)) : MulAut ↥V) ⟨u, hUV u.2⟩ : ↥V) : G) ∈
         U := by
-      rw [coe_starOf, conjAct_apply_coe']
+      rw [coe_starOf, H13.Ch4.G2Ru.conjAct_apply_coe]
       exact hconjU x hx u u.2
     rw [← hθ (starOf hXV hx) u hgu]
     congr 1
@@ -388,7 +339,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     simp only [Equiv.swap_apply_left, Equiv.Perm.one_apply] at h3
     exact hpq h3.symm
   have hzp : ∀ g : MulAut ↥V, g ∈ Subgroup.zpowers (τ : MulAut ↥V) → g = 1 ∨ g = τ :=
-    fun g hg => eq_one_or_eq_of_mem_zpowers hτ2 hg
+    fun g hg => mem_zpowers_involution hτ2 hg
   have hJR : thompsonJ R ≤ K ⊔ R := (B6.thompsonJ_le R).trans hRX
   have hJst : ∀ (y : G) (hy : y ∈ thompsonJ R),
       starOf hXV (hJR hy) = 1 ∨ starOf hXV (hJR hy) = τ := by
@@ -431,7 +382,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
       (ι (starOf hXV (hRX hr)) p = p ∧ ι (starOf hXV (hRX hr)) q = q) ∨
         (ι (starOf hXV (hRX hr)) p = q ∧ ι (starOf hXV (hRX hr)) q = p) := by
     intro r hr
-    apply perm_pair_of_commute hpq
+    apply comm_swap_apply hpq
     rw [← hτ, ← map_mul, ← map_mul, hRcomm r hr]
   have hRs2 : IsPGroup 2 (autOn R V) := h.isPGroup.comap_subtype.map (conjAct V)
   have hP2 : IsPGroup 2 (((autOn R V).subgroupOf (autOn (K ⊔ R) V)).map ι) :=
@@ -450,7 +401,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     have hJc : thompsonJ R ≤ Subgroup.centralizer (V : Set G) := iSup₂_le fun A hA => hne A hA
     obtain ⟨y, hy, hyτ⟩ := exists_of_mem_autOn hτJ
     rw [← hyτ]
-    exact (conjAct_eq_one_iff' y).mpr (hJc hy)
+    exact (a6br_conjAct_eq_one_iff y).mpr (hJc hy)
   obtain ⟨a, haA, haC⟩ := Set.not_subset.mp hAc
   have haJ : a ∈ thompsonJ R := B6.le_thompsonJ hA haA
   have haX : a ∈ K ⊔ R := hJR haJ
@@ -486,7 +437,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
   have hUA : U ⊓ A ≤ U₀ := by
     rintro u ⟨huU, huA⟩
     have h1 : a * u * a⁻¹ = u := by
-      rw [B2F.isElemAbelian_comm hA.2.1 haA huA, mul_inv_cancel_right]
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 haA huA, mul_inv_cancel_right]
     have h2 := (hcomm_iff a haX ⟨u, huU⟩).mp h1
     rw [hιa] at h2
     exact (hU₀_iff ⟨u, huU⟩).mpr ((coreAct_swap_eq_iff _).mp h2)
@@ -510,7 +461,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
   have hker : lam.ker = U₀.subgroupOf U := by
     ext u
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hU₀_iff u, hlam, ofAdd_eq_one]
-    exact zmod_two_add_eq_zero_iff _ _
+    exact mixedParity_zero_iff _ _
   have hsurj : Function.Surjective lam := by
     have h1 : lam (θ.symm ⟨pairVec p e, pairVec_mem_coreMod p e⟩) = Multiplicative.ofAdd 1 := by
       rw [hlam, MulEquiv.apply_symm_apply]
@@ -520,7 +471,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
         Pi.single_eq_of_ne hpq.symm, Pi.single_eq_of_ne (Ne.symm heq)]
       rfl
     intro z
-    rcases multiplicative_zmod_two_cases z with rfl | rfl
+    rcases zmodTwo_cases z with rfl | rfl
     · exact ⟨1, map_one lam⟩
     · exact ⟨_, h1⟩
   have hUidx : U₀.relIndex U = 2 := by
@@ -537,11 +488,11 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
   have hAQ : A ⊓ pCoreOf 2 (K ⊔ R) = A ⊓ Subgroup.centralizer (V : Set G) := by
     rw [hQ, ← inf_assoc, inf_eq_left.mpr hA.1]
   have hAidx : (A ⊓ pCoreOf 2 (K ⊔ R)).relIndex A = 2 := by
-    rw [hAQ, ← card_autOn_eq_relIndex hAn, hAs, Nat.card_zpowers, hτord]
+    rw [hAQ, ← AutOn.card_autOn_eq_relIndex hAn, hAs, Nat.card_zpowers, hτord]
   have hA₀Q : (A ⊓ pCoreOf 2 (K ⊔ R)) ⊔ U ≤ pCoreOf 2 (K ⊔ R) := sup_le inf_le_right hUQ
   have hA₀e : IsElemAbelian 2 ((A ⊓ pCoreOf 2 (K ⊔ R)) ⊔ U) := by
-    refine B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hA.2.1)
-      (B2F.isElemAbelian_mono hUV hVe) fun x hx u hu => ?_
+    refine B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1)
+      (Fan86.Sigma3.elem_mono hUV hVe) fun x hx u hu => ?_
     exact Subgroup.mem_centralizer_iff.mp (hUc hu) x hx.2
   have hA₀card : Nat.card ↥((A ⊓ pCoreOf 2 (K ⊔ R)) ⊔ U) = Nat.card A := by
     have hTU : A ⊓ pCoreOf 2 (K ⊔ R) ≤ Subgroup.normalizer (U : Set G) :=
@@ -562,7 +513,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
   have hZ₁R : Z₁ ≤ R := (A4.omegaOneCenterOf_le _).trans (B6.thompsonJ_le R)
   have hZ₁2 : ∀ z ∈ Z₁, z ^ 2 = 1 := fun z hz => A4.sq_eq_one_of_mem_omegaOneCenterOf hz
   have hZ₁cJ : Z₁ ≤ Subgroup.centralizer (thompsonJ R : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   have hZ₁B : ∀ B : Subgroup G, IsMaxElemAbelian R B → Z₁ ≤ B := fun B hB =>
     le_of_isMaxElemAbelian' hB hZ₁R hZ₁2
       (hZ₁cJ.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (B6.le_thompsonJ hB))))
@@ -572,7 +523,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
       (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ R)
       (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf _)
   have hCchar : ((⁅Z₁, R⁆ : Subgroup G).subgroupOf R).Characteristic :=
-    characteristic_commutator_subgroupOf' hZ₁R hZ₁char
+    characteristic_commutator_subgroupOf hZ₁R hZ₁char
   have hCR : (⁅Z₁, R⁆ : Subgroup G) ≤ R := Subgroup.commutator_le.mpr fun z hz r hr => by
     rw [commutatorElement_def]
     exact R.mul_mem (R.mul_mem (R.mul_mem (hZ₁R hz) hr) (R.inv_mem (hZ₁R hz))) (R.inv_mem hr)
@@ -667,7 +618,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     obtain ⟨u, hu, d, hd, rfl⟩ := hzUD
     have hrX' : r ∈ K ⊔ R := hRX hr
     have hcomm : a * (u * d) * a⁻¹ = u * d := by
-      rw [B2F.isElemAbelian_comm hA.2.1 haA (hZ₁B A hA hz), mul_inv_cancel_right]
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 haA (hZ₁B A hA hz), mul_inv_cancel_right]
     have hau : a * u * a⁻¹ = u := by
       have h1 : a * u * a⁻¹ ∈ U := hconjU a haX u hu
       have h2 := hDn a haX d hd
@@ -742,7 +693,7 @@ theorem autOn_eq_zpowers_of_k1 {H R M K V U : Subgroup G} (h : Hyp27 H R M K)
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     exact ((Subgroup.mem_centralizer_iff.mp (hle hc)) _ rfl).symm
-  have hρM : (ρ₀ : G) ∈ M := h.hyp.cgs (inf_normalizer_le_cgsIn_of_char hCR hCne hCchar
+  have hρM : (ρ₀ : G) ∈ M := h.hyp.cgs (L246.C123.le_cgsIn_of_char hCR hCne hCchar
     ⟨h.K_le hρ₀K, Subgroup.centralizer_le_normalizer _ hρcent⟩)
   have hρMK : conjAct V ρ₀ ∈ autOn (M ⊓ K) V := conjAct_mem_autOn _ ⟨hρM, hρ₀K⟩
   have h1 : starOf hXV hρX * τ = τ * starOf hXV hρX := Subtype.ext (hMK _ hρMK)

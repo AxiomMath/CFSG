@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.ClsExcE
 public import CFSG.RankThree.PartOne.KF.ClsExcE6Data
 public import CFSG.RankThree.PartOne.KF.ClsExcE6Two
 public import CFSG.RankThree.PartOne.KF.ClsLiftSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.Blueprint (AdjointQuotient UntwistedChevalleyModel TwistedChevalleyMod
 open scoped MatrixGroups
 
 namespace KFU
-
-theorem card_multiplicative_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod n) ≃ ZMod n), Nat.card_zmod]
 
 theorem card_multiplier_E6 {f : ℕ} :
     Nat.card (Blueprint.Multiplier.generic .E6 0 2 f ×
@@ -96,7 +94,7 @@ theorem kf123ClassifyTag_E6
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥L ⧸ Subgroup.center ↥L) .E6 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -131,7 +129,7 @@ theorem kf123ClassifyTag_twistedE6
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : TwistedChevalleyModel (↥L ⧸ Subgroup.center ↥L) .E6 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, σ, hσ, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩

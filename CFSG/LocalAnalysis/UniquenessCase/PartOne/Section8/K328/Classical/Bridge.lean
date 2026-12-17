@@ -34,29 +34,12 @@ theorem exists_omega_of_three_dvd {F : Type} [Field F] [Fintype F] (h : 3 ∣ Fi
   have : ((x : F) - 1) * ((x : F) ^ 2 + x + 1) = 0 := by linear_combination h3
   exact (mul_eq_zero.1 this).resolve_left h1
 
-theorem ne_zero_of_omega {F : Type} [Field F] {ω : F} (h : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  simp at h
-
-theorem charP_of_nat_card_eq {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    (h : Nat.card F = p ^ f) : CharP F p := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
-
 theorem exists_gl_diagonal {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     (d : ι → F) (hd : ∀ i, d i ≠ 0) :
     ∃ g : GL ι F, (g : Matrix ι ι F) = Matrix.diagonal d := by
   refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal d) ?_, rfl⟩
   rw [Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.2 fun i _ => hd i
-
-theorem exists_gl_of_mul_eq_one {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (A B : Matrix ι ι F) (h : A * B = 1) : ∃ g : GL ι F, (g : Matrix ι ι F) = A := by
-  refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A ?_, rfl⟩
-  intro h0
-  have := congrArg Matrix.det h
-  rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-  exact zero_ne_one this
 
 theorem pow_eq_one_of_scalar_mem_statedSL {n : ℕ} {F : Type} [Field F] {c : Fˣ}
     (h : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSL n F) : (c : F) ^ n = 1 := by

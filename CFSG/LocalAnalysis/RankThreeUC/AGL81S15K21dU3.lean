@@ -24,11 +24,6 @@ theorem exists_noncomm_of_four_dvd {S : Type} [Group S] [IsSimpleGroup S]
   · rw [← h1] at hp
     exact absurd hp (by norm_num)
 
-theorem isSylowTwoOf_of_isSylowOf {S : Type} [Group S] [Finite S] {U : Subgroup S}
-    (hU : CFSG.ABGLocalTools.IsSylowOf 2 U ⊤) : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.ABGLocalTools.isSylowOf_iff.1 hU
-
 end K21dU3Proof
 
 section U3
@@ -57,7 +52,7 @@ theorem k21dGeomU3_holds : K21dGeomU3 := by
       Group.isSolvable_of_isSolvable_injective (f := (Subgroup.topEquiv (G := S)).symm.toMonoidHom)
         (Subgroup.topEquiv (G := S)).symm.injective
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
-  · have h96 : Nat.card D ∣ 96 := hord U D (K21dU3Proof.isSylowTwoOf_of_isSylowOf hU) hUD hDtop
+  · have h96 : Nat.card D ∣ 96 := hord U D (K21dTitsProof.isSylowTwoOf_of_isSylowOf_two hU) hUD hDtop
     have h9 : 9 ∣ Nat.card D := hE9 ▸ Subgroup.card_dvd_of_le hED
     exact absurd (h9.trans h96) (by norm_num)
 

@@ -48,19 +48,13 @@ section Layer
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem isPGroup_zpowers_of_pow_four {t : X} (h : t ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  have h4 : orderOf t ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by norm_num [h])
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h4
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem exists_mem_centralizer_lift {w : X} (hw : w ^ 4 = 1)
     {y : X ⧸ classicalInvolutionOddCore X}
     (hy : y ∈ Subgroup.centralizer ({QuotientGroup.mk' (classicalInvolutionOddCore X) w} :
       Set (X ⧸ classicalInvolutionOddCore X))) :
     ∃ x ∈ Subgroup.centralizer ({w} : Set X),
       QuotientGroup.mk' (classicalInvolutionOddCore X) x = y := by
-  have hP : IsPGroup 2 (Subgroup.zpowers w) := isPGroup_zpowers_of_pow_four hw
+  have hP : IsPGroup 2 (Subgroup.zpowers w) := PhilipHall.Frame.TwinExitPf6.isPGroup_zpowers_of_pow_four hw
   have : Fact (IsPGroup 2 (Subgroup.zpowers w)) := ⟨hP⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card (classicalInvolutionOddCore X)) :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.HBfsClosed
 public import CFSG.Certificates.Kernel.Spor.HBfsTree
 public import CFSG.Certificates.Kernel.Spor.MulHSound
+import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -231,7 +233,7 @@ theorem conjTree_keys (n : Nat) (gens gensInv : Array Table) (x : Table) (cap : 
   refine ⟨?_, ?_⟩
   · unfold conjTreeOK
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨hpos, by rw [hr]; exact tblEqH_self n x⟩, allInH_of fun i h1 h2 => ?_⟩
+    refine ⟨⟨hpos, by rw [hr]; exact tblEqH_self n x⟩, SporSch.LySyl.allIn_of fun i h1 h2 => ?_⟩
     obtain ⟨a1, a2, a3⟩ := htr i (by omega) h2
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     refine ⟨⟨a1, a2⟩, ?_⟩

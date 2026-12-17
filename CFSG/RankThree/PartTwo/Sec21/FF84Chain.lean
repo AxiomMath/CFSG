@@ -11,14 +11,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isSylowOf (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
-    ∃ P : Subgroup G, IsSylowOf p P H := by
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p H))
-  refine ⟨(P : Subgroup H).map H.subtype, Subgroup.map_subtype_le _, P.isPGroup.map _, ?_⟩
-  rw [Subgroup.relIndex, Subgroup.subgroupOf,
-    Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective H)]
-  exact (Nat.Prime.coprime_iff_not_dvd Fact.out).2 P.not_dvd_index
-
 theorem ff84Extraspecial_of_items_m (h21 : FF84_2_1) (h22 : FF84_2_2) (h35 : FF84_3_5)
     (h36 : FF84_3_6) (h47 : FF84_4_7) (h48 : FF84_4_8) (h410 : FF84_4_10m)
     (h411 : FF84_4_11m) : FF84Extraspecial := by
@@ -26,7 +18,7 @@ theorem ff84Extraspecial_of_items_m (h21 : FF84_2_1) (h22 : FF84_2_2) (h35 : FF8
   have hyp : FF84Hyp b L :=
     ⟨hsimple, hnab, hchar, hb, hLC, hLN, hquasi, hmodel, hcyc, hnsc, hrank, hi, hii₁, hii₂, hiii⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨B, hB⟩ := exists_isSylowOf 3 (Cen b)
+  obtain ⟨B, hB⟩ := FF79.exists_isSylowOf 3 (Cen b)
   obtain ⟨b₁, hb₁, b₂, hb₂, hgen, hmono, hfus⟩ := h21 G b L hyp B hB
   rcases h22 G b L B b₁ b₂ hyp hB hb₁ hb₂ hgen hmono with hA | ⟨K, hK⟩
   · have hs : FF84Sec3 b L B b₁ b₂ := ⟨hyp, hB, hb₁, hb₂, hgen, hmono, hfus, hA⟩

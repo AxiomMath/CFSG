@@ -1,9 +1,13 @@
 module
 
-public import CFSG.Sporadic.Fi23.Tr.Cert
 import all Certificates.Data.CFSGNative.Fi23.Tr
 import all CFSG.Sporadic.Fi23.Centralizer
 public import CFSG.Sporadic.Fi23.Centralizer
+import Certificates.Kernel.Fi23T.Far
+import Certificates.Kernel.Fi23T.Final
+import Certificates.Kernel.Fi23T.Local
+public import Certificates.Data.CFSGNative.Fi23.Tr
+public meta import Certificates.Data.CFSGNative.Fi23.Tr
 
 public section
 
@@ -52,7 +56,7 @@ theorem biT_eq : biT = genTables orb (-2) := by
 theorem tr_checks :
     trChecks orb (dTable orb) (genTables orb (-2)) (pZero ()) trc 3 = true := by
   unfold trc
-  exact tr_certificate
+  exact CertificateChecks.KernelFi23T.tr_ok
 
 theorem tr_parts :
     trIncOK cData 1080 = true ∧ trIncOK trData 3240 = true ∧ trMemOK cB cData = true ∧
@@ -82,7 +86,7 @@ theorem treeOK_spec' {n r : ℕ} {T : Tree} {letters : Array Table} {lv : Array 
   simp only [Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨hm, h0⟩, hall⟩ := h
   refine ⟨hm, h0, fun k hk => ?_⟩
-  have := (allIn_eq_true.1 hall) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 hall) k (Nat.zero_le _) hk
   simp only [treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Array.all_eq_true,
     Bool.or_eq_true, Array.contains_iff_mem] at this
   obtain ⟨⟨⟨hlt, -⟩, -⟩, hpar⟩ := this
@@ -93,7 +97,7 @@ theorem treeOK_spec' {n r : ℕ} {T : Tree} {letters : Array Table} {lv : Array 
 
 theorem pMaps_spec {T : Table} {A B : PBits} (h : pMaps T A B = true) {x : ℕ} (hx : x < 31671) :
     pBit B (ap T x) = pBit A x := by
-  have := allIn_eq_true.1 h x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 h x (Nat.zero_le _) hx
   simpa using this
 
 theorem trIncOK_spec {S : Array ℕ} {n : ℕ} (h : trIncOK S n = true) :
@@ -102,12 +106,12 @@ theorem trIncOK_spec {S : Array ℕ} {n : ℕ} (h : trIncOK S n = true) :
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun k hk => ?_, h3⟩
-  have := allIn_eq_true.1 h2 k (Nat.zero_le _) hk
+  have := KS.PK.mth_allIn_iff.1 h2 k (Nat.zero_le _) hk
   simpa using this
 
 theorem trMemOK_spec {B : PBits} {S : Array ℕ} (h : trMemOK B S = true) {x : ℕ}
     (hx : x < 31671) : pBit B x = S.contains x := by
-  have := allIn_eq_true.1 h x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 h x (Nat.zero_le _) hx
   simpa using this
 
 theorem trStarOK_spec {O : WOrbit} {D bi : Table} {ea phiP : Array ℕ} {cB : PBits}
@@ -120,16 +124,12 @@ theorem trStarOK_spec {O : WOrbit} {D bi : Table} {ea phiP : Array ℕ} {cB : PB
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, h3, fun u hu => ?_⟩
-  have := allIn_eq_true.1 h4 u (Nat.zero_le _) hu
+  have := KS.PK.mth_allIn_iff.1 h4 u (Nat.zero_le _) hu
   simp only [Bool.and_eq_true, beq_iff_eq] at this
   obtain ⟨a1, a2⟩ := this
   refine ⟨a1, ?_⟩
   rw [a2]
   simp
-
-theorem cGens_size : cGens.size = 9 := rfl
-
-theorem xiGens_size : xiGens.size = 10 := rfl
 
 theorem trGensOK_spec {cB tB : PBits} {letters : Array Table} {treeC treeR : Tree}
     (h : trGensOK cB tB letters treeC treeR = true) :
@@ -141,15 +141,15 @@ theorem trGensOK_spec {cB tB : PBits} {letters : Array Table} {treeC treeR : Tre
         (pBit tB x = true → pBit cB x = false → inTreeB treeR x = true) ∧
         (pBit cB x = true → pBit tB x = true) := by
   unfold trGensOK at h
-  rw [cGens_size] at h
+  rw [CertificateChecks.KernelFi23T.cGens_size] at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, fun l hl => ?_, h3, h4, fun x hx => ?_⟩
-  · have := allIn_eq_true.1 h2 l (Nat.zero_le _) hl
+  · have := KS.PK.mth_allIn_iff.1 h2 l (Nat.zero_le _) hl
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     obtain ⟨⟨a1, a2⟩, a3⟩ := this
     exact ⟨a1, a2, a3⟩
-  · have := allIn_eq_true.1 h5 x (Nat.zero_le _) hx
+  · have := KS.PK.mth_allIn_iff.1 h5 x (Nat.zero_le _) hx
     simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at this
     obtain ⟨⟨a1, a2⟩, a3⟩ := this
     refine ⟨fun hc => ?_, fun ht hc => ?_, fun hc => ?_⟩
@@ -174,7 +174,7 @@ theorem trCommOK_spec {O : WOrbit} {D bi : Table} {cB : PBits} {ord par : Array 
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h0⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2, h3, h0, fun k hk1 hk => ?_, fun x hx => ?_⟩
-  · have := allIn_eq_true.1 h4 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h4 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, ne_eq] at this
     obtain ⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩ := this
     exact ⟨a1, a2, a3, a4, a5⟩
@@ -187,7 +187,7 @@ theorem trDomOK_spec {O : WOrbit} {D bi : Table} {cB tB : PBits} {domW ncW : Arr
     (hfT : pBit tB f = false) :
     domW[f]! < 31671 ∧ pBit cB domW[f]! = true ∧ tauAct O D bi domW[f]! f = f ∧
       ncW[f]! < 31671 ∧ pBit tB ncW[f]! = true ∧ tauAct O D bi ncW[f]! f ≠ f := by
-  have := allIn_eq_true.1 h f (Nat.zero_le _) hf
+  have := KS.PK.mth_allIn_iff.1 h f (Nat.zero_le _) hf
   simp only [hfT, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne,
     ne_eq] at this
   obtain ⟨⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩, a6⟩ := this
@@ -201,7 +201,7 @@ theorem trCsOK_spec {O : WOrbit} {D bi : Table} {cB tB : PBits} (h : trCsOK O D 
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, fun y hy => ?_⟩
-  have := allIn_eq_true.1 h8 y (Nat.zero_le _) hy
+  have := KS.PK.mth_allIn_iff.1 h8 y (Nat.zero_le _) hy
   simpa using this
 
 theorem trOrbitOK_spec {alpha beta : Table} {z tB : PBits} {o : TrOrb} {chunks : ℕ}
@@ -219,13 +219,13 @@ theorem trOrbitOK_spec {alpha beta : Table} {z tB : PBits} {o : TrOrb} {chunks :
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, fun x hx => ?_, fun k hk => ?_, fun k hk1 hk => ?_, fun k hk => ?_⟩
-  · have := allIn_eq_true.1 h6 x (Nat.zero_le _) hx
+  · have := KS.PK.mth_allIn_iff.1 h6 x (Nat.zero_le _) hx
     simpa using this
   · have := parAll_eq_true h7 k hk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     obtain ⟨⟨⟨a1, a2⟩, a3⟩, a4⟩ := this
     exact ⟨a1, a2, a3, a4⟩
-  · have := allIn_eq_true.1 h8 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h8 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at this
     exact this
   · have := parAll_eq_true h9 k hk
@@ -242,10 +242,10 @@ theorem trRowOK_spec {O : WOrbit} {o : TrOrb} {D bi : Table} {tB : PBits} {rowIn
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun f hf hfT => ?_, fun m hm => ?_⟩
-  · have := allIn_eq_true.1 h2 f (Nat.zero_le _) hf
+  · have := KS.PK.mth_allIn_iff.1 h2 f (Nat.zero_le _) hf
     simp only [hfT, Bool.false_or, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at this
     exact this
-  · have := allIn_eq_true.1 h3 m (Nat.zero_le _) hm
+  · have := KS.PK.mth_allIn_iff.1 h3 m (Nat.zero_le _) hm
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq,
       Bool.not_eq_true'] at this
     rcases this with a | ⟨⟨a1, a2⟩, a3⟩
@@ -265,15 +265,15 @@ theorem trFarOK_spec {O : WOrbit} {o : TrOrb} {D bi : Table} {tB : PBits} {rowIn
       Perm.Native.treeOK 137632 v0 tr phi (Array.range 10) = true ∧
       ∀ m < 137632, trIsFar rowInv m = true → inTreeB tr m = true := by
   unfold trFarOK at h
-  rw [xiGens_size] at h
+  rw [CertificateChecks.KernelFi23T.xiGens_size] at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨fun l hl => ?_, h2, h3, h4, fun m hm hf => ?_⟩
-  · have := allIn_eq_true.1 h1 l (Nat.zero_le _) hl
+  · have := KS.PK.mth_allIn_iff.1 h1 l (Nat.zero_le _) hl
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     obtain ⟨⟨a1, a2⟩, a3⟩ := this
     exact ⟨a1, a2, a3⟩
-  · have := allIn_eq_true.1 h5 m (Nat.zero_le _) hm
+  · have := KS.PK.mth_allIn_iff.1 h5 m (Nat.zero_le _) hm
     simpa [hf] using this
 
 theorem trMuOK_spec {O : WOrbit} {o : TrOrb} {D bi : Table} {rowInv : Table} {v0 : ℕ}
@@ -293,16 +293,16 @@ theorem trMuOK_spec {O : WOrbit} {o : TrOrb} {D bi : Table} {rowInv : Table} {v0
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, -⟩, -⟩, -⟩, -⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨h1, fun k hk => ?_, fun k hk1 hk => ?_, fun x hx hxV hxR => ?_⟩
-  · have := allIn_eq_true.1 h6 k (Nat.zero_le _) hk
+  · have := KS.PK.mth_allIn_iff.1 h6 k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.not_eq_true',
       beq_iff_eq] at this
     obtain ⟨⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩, a6⟩ := this
     exact ⟨a1, a2, a3, a4, a5, a6⟩
-  · have := allIn_eq_true.1 h7 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h7 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', beq_iff_eq] at this
     obtain ⟨⟨⟨a1, a2⟩, a3⟩, a4⟩ := this
     exact ⟨a1, a2, a3, a4⟩
-  · have := allIn_eq_true.1 h8 x (Nat.zero_le _) hx
+  · have := KS.PK.mth_allIn_iff.1 h8 x (Nat.zero_le _) hx
     simp only [hxV, Bool.false_or, Bool.or_eq_true, beq_iff_eq, hxR, false_or,
       Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
@@ -315,10 +315,20 @@ theorem trEdOK_spec {O : WOrbit} {o : TrOrb} {D bi : Table} {rowInv : Table} {v0
       trAct O o D bi edK[f]! mOrd[edX[f]!]! = trAct O o D bi f v0 := by
   unfold trEdOK at h
   dsimp only at h
-  have := allIn_eq_true.1 h f (Nat.zero_le _) hf
+  have := KS.PK.mth_allIn_iff.1 h f (Nat.zero_le _) hf
   simp only [hfV, hfar, Bool.not_true, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq,
     Bool.not_eq_true', beq_iff_eq] at this
   obtain ⟨⟨⟨a1, a2⟩, a3⟩, a4⟩ := this
   exact ⟨a1, a2, a3, a4⟩
+
+end CFSG.Sporadic.Fi23
+
+end
+
+namespace CFSG.Sporadic.Fi23
+open Native
+
+public theorem dom_ok :
+    trDomOK orb dT biT cB tB trc.domW trc.ncW = true := tr_parts.2.2.2.2.2.2.2.1
 
 end CFSG.Sporadic.Fi23

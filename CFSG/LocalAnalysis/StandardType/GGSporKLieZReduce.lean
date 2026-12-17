@@ -8,9 +8,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PCoreFreeFixedPointsCentralize
 import CFSG.Walter.Bender1970.S2.TwoSubgroup
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -21,47 +21,6 @@ open CFSG CFSG.Open CFSG.Assembly
 @[expose] def PCoreSevenTrivial (R : Type*) [Group R] : Prop :=
   ∀ x : R, orderOf x = 7 → pCoreOf 2 (Subgroup.centralizer ({x} : Set R)) = ⊥
 
-private lemma l937z_rd_centralizer_map_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (x : G) :
-    Subgroup.centralizer ({(e x)} : Set H) =
-      (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine Subgroup.mem_map.mpr ⟨e.symm y, ?_, by simp⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]
-    have h := (Subgroup.mem_centralizer_iff.mp hy) (e x) (Set.mem_singleton _)
-    simpa using congrArg e.symm h
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]
-    have h := (Subgroup.mem_centralizer_iff.mp hy) x (Set.mem_singleton _)
-    simpa using congrArg e h
-
-private lemma l937z_rd_pCoreOf_map_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (K : Subgroup G) :
-    pCoreOf 2 (K.map e.toMonoidHom) = (pCoreOf 2 K).map e.toMonoidHom := by
-  let f : G →* H := e.toMonoidHom
-  let eK : ↥K ≃* ↥(K.map f) := K.equivMapOfInjective f e.injective
-  have hcomp : (K.map f).subtype.comp eK.toMonoidHom = f.comp K.subtype := by
-    ext k
-    rfl
-  calc
-    pCoreOf 2 (K.map f) = (CFSG.pCore 2 ↥(K.map f)).map (K.map f).subtype := rfl
-    _ = ((CFSG.pCore 2 ↥K).map eK.toMonoidHom).map (K.map f).subtype := by
-          rw [CFSG.pCore_map_iso 2 eK]
-    _ = (CFSG.pCore 2 ↥K).map ((K.map f).subtype.comp eK.toMonoidHom) :=
-          Subgroup.map_map (CFSG.pCore 2 ↥K) (K.map f).subtype eK.toMonoidHom
-    _ = (CFSG.pCore 2 ↥K).map (f.comp K.subtype) := by rw [hcomp]
-    _ = ((CFSG.pCore 2 ↥K).map K.subtype).map f :=
-          (Subgroup.map_map (CFSG.pCore 2 ↥K) f K.subtype).symm
-    _ = (pCoreOf 2 K).map f := rfl
-
 theorem pCoreSevenTrivial_of_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃* R')
     (h : PCoreSevenTrivial R) : PCoreSevenTrivial R' := by
   intro x' hx'
@@ -71,7 +30,7 @@ theorem pCoreSevenTrivial_of_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R
   have hh : pCoreOf 2 (Subgroup.centralizer ({e.symm x'} : Set R)) = ⊥ := h (e.symm x') hx
   have hmap := l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.centralizer ({e.symm x'} : Set R))
   rw [hh, Subgroup.map_bot] at hmap
-  rw [← l937z_rd_centralizer_map_mulEquiv e (e.symm x')] at hmap
+  rw [← centralizer_singleton_mulEquiv e (e.symm x')] at hmap
   simpa using hmap
 
 theorem lieZRow_of_pCoreSevenTrivial {R : Type} [Group R] [Finite R]

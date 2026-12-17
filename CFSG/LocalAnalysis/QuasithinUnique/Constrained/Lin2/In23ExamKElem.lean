@@ -44,7 +44,7 @@ theorem ExamAbs.exists_RprimeE {Kg : Type} [Group Kg] [Finite Kg] {A A' P R : Su
       (∀ r ∈ R₀, r * r = 1 → ∀ g : X, g * r * g⁻¹ ∈ U → g * r * g⁻¹ ∈ R₀) := by
   have hP2 : IsPGroup 2 P := h.sylowP.2.1
   have hPX : IsSylowTwoOf (P.map θ) ⊤ := CFSG.Quasithin.A312.isSylowTwoOf_top_map θ hθ h.sylowP
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hPX hU
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hPX hU
   let Θ : Kg →* X := (MulAut.conj g).toMonoidHom.comp θ
   have hΘsurj : Function.Surjective Θ := (MulAut.conj g).surjective.comp hθ
   have hΘP : P.map Θ = U := by
@@ -119,8 +119,8 @@ theorem ExamAbs.exists_RprimeE {Kg : Type} [Group Kg] [Finite Kg] {A A' P R : Su
         rw [map_inv]; group
       rw [this]
       exact Subgroup.inv_mem _ ihx
-  refine ⟨R.map Θ, A.map Θ, A'.map Θ, ?_, ?_, ?_, isElemAbelian_map' h.A_elem Θ,
-    isElemAbelian_map' h.A'_elem Θ, ?_, ?_⟩
+  refine ⟨R.map Θ, A.map Θ, A'.map Θ, ?_, ?_, ?_, LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map h.A_elem Θ,
+    LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map h.A'_elem Θ, ?_, ?_⟩
   · rw [← hΘP]
     exact Subgroup.map_mono h.R_le_P
   · rintro n hn _ ⟨ρ, hρ, rfl⟩

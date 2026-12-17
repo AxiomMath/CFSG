@@ -20,10 +20,10 @@ theorem case2_rank
     m ≤ 5 ∧ (m = 5 → ¬ A ≤ L) := by
   obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
     (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   have hq := isQuasisimple_toMulSub h.L_comp.2.2
   have e' : CQ (toMulSub L) ≃* S22 := cqEquiv_toMulSub_comp e
-  have hc := card_le_two_mul_inf hW hq.1 hirr hAN hAel e' m22_center_eq_bot' m22_mulAut_card
+  have hc := card_le_two_mul_inf hW hq.1 hirr hAN hAel e' H13.J4.center_M22 m22_mulAut_card
   have hel0 : IsElemAbelian2 (toMulSub A ⊓ toMulSub L) :=
     ⟨fun a ha b hb => hAel.1 a ha.1 b hb.1, fun a ha => hAel.2 a ha.1⟩
   have h4 := card_le_two_pow_of_le hW hirr inf_le_right hel0 e' m22_rank_le

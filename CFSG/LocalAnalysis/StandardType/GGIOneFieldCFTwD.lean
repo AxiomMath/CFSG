@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGBstarLIDTwDFieldGamma
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestEndRankMinus
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailFinal
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -38,10 +39,6 @@ theorem eq_of_lt_of_card_le [Finite G] {p : ℕ} (hp : p.Prime) {Eb E' Eh : Subg
   exact Subgroup.eq_of_le_of_card_ge hle (hcard.trans h1)
 
 end Card
-
-theorem isPGroup_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsPGroup p E := fun x =>
-  ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
 
 section Inn
 
@@ -114,7 +111,7 @@ theorem exists_twoSubgroup_of_inn_gamma {n p : ℕ} (hn4 : 4 ≤ n) (hne : Even 
   obtain ⟨hnd, hT3⟩ := regular_coordinateQuadMinus n K b c hn4 hirr
   have hZ : Subgroup.center (matrixDerived (Qm n hn4 b c)) = ⊥ :=
     OrthRestOdd.center_matrixDerived_eq_bot hnd (by omega)
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have : Finite (GL (Fin (2 * n)) K) := Finite.of_injective (fun g : GL (Fin (2 * n)) K =>
     (g : Matrix (Fin (2 * n)) (Fin (2 * n)) K)) Units.val_injective
   have hIsoΓ : ∀ x : matrixDerived (Qm n hn4 b c), ∀ v,
@@ -122,7 +119,7 @@ theorem exists_twoSubgroup_of_inn_gamma {n p : ℕ} (hn4 : 4 ≤ n) (hne : Even 
     (mem_matrixIsometries_iff _ _).1 (matrixDerived_le_isometries _ x.2) v
   set Ab := Eb.comap (MulAut.conj : matrixDerived (Qm n hn4 b c) →* _) with hAb
   have hAbab : IsElemAbelian p Ab := isElemAbelian_comap hEb hinj
-  have hAbp : IsPGroup p Ab := isPGroup_of_isElemAbelian hAbab
+  have hAbp : IsPGroup p Ab := Open.IsElemAbelian.isPGroup hAbab
   set E : Subgroup (GL (Fin (2 * n)) K) := Ab.map (matrixDerived (Qm n hn4 b c)).subtype with hE
   have hEp : IsPGroup p E := hAbp.map _
   have hEiso : ∀ g ∈ E, ∀ v, Qm n hn4 b c ((g : Matrix (Fin (2 * n)) (Fin (2 * n)) K) *ᵥ v) =
@@ -139,7 +136,7 @@ theorem exists_twoSubgroup_of_inn_gamma {n p : ℕ} (hn4 : 4 ≤ n) (hne : Even 
     intro y hy
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
     rw [QuadraticMap.map_smul, hvQ, smul_zero]
-  have hYp := polar_zero_of_sing hYsing
+  have hYp := LIDTwDF.polar_zero_of_sing hYsing
   have hfin : finrank K (Fin (2 * n) → K) = 2 * n := Module.finrank_fin_fun K
   set ι : matrixDerived (Qm n hn4 b c) →* ((Fin (2 * n) → K) ≃ₗ[K] (Fin (2 * n) → K)) :=
     matrixLinearIso.toMonoidHom.comp (matrixDerived (Qm n hn4 b c)).subtype with hι
@@ -214,7 +211,7 @@ theorem ggInnerDiagBound_gamma {f n p : ℕ} (hf : Nat.card K = 2 ^ f) (hn4 : 4 
   obtain ⟨E', hlt, hE'le, W, hW1, hW2, hW⟩ := ggFieldInnR_gamma hf hn4 hirr hp hp2 hK1 Eb Eh
     hEbI hEb hr h3 ⟨V, hV1, hV2, hV⟩ hle hEh ⟨φ, hφEh, hφI⟩
   have hE'Eh : E' = Eh :=
-    eq_of_lt_of_card_le hp ((isPGroup_of_isElemAbelian hEh).to_le hE'le) hlt hE'le hcard
+    eq_of_lt_of_card_le hp ((Open.IsElemAbelian.isPGroup hEh).to_le hE'le) hlt hE'le hcard
   exact ⟨W, hW1, hW2, fun ψ hψ => hW ψ (hE'Eh ▸ hψ)⟩
 
 theorem ggInnerDiagBound_omegaMinus {n m p : ℕ} {b c : K} (hK : Nat.card K = 2 ^ n)

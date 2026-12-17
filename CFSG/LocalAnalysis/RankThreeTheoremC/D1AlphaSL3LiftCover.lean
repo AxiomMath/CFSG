@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_surjective_lift {S K Q : Type*} [Group S] [Group K] [Group Q]
     obtain ⟨s, hs⟩ := hdecomp x
     obtain ⟨t, ht⟩ := hdecomp y
     have e : ⁅x, y⁆ = ⁅α s, α t⁆ := by
-      have h := commutatorElement_mul_mul_of_mem_center hs ht (α s) (α t)
+      have h := commutatorElement_mul_central' hs ht (α s) (α t)
       rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
     rw [e, ← map_commutatorElement]
     exact ⟨_, rfl⟩

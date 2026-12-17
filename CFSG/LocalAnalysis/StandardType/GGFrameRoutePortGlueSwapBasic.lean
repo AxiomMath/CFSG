@@ -7,6 +7,8 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 import CFSG.CGT.Stroth77.Arch76Lemma2Coord
 import CFSG.Quasithin.Background.RonanF57Unitary
 import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearPm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,27 +16,6 @@ namespace CFSG.StandardType.FrameRoute.GlueSwap
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.CGT.Stroth77.Arch76 CFSG.HardMathSupport.Curtis.UnitaryLevi
-open CFSG.Quasithin.RonanF57 (unitaryFieldData_of_card)
-
-lemma pow_val_eq_iff {F : Type} [Field F] {ζ : Fˣ}
-    (hζ : orderOf ζ = 3) (a b : ZMod 3) : ζ ^ a.val = ζ ^ b.val ↔ a = b := by
-  rw [pow_eq_pow_iff_modEq, hζ]
-  constructor
-  · intro h
-    apply ZMod.val_injective 3
-    have hmod : a.val % 3 = b.val % 3 := h
-    rwa [Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at hmod
-  · rintro rfl
-    rfl
-
-lemma prod_pow_val {F : Type} [Field F] {ζ : Fˣ}
-    (hζ : orderOf ζ = 3) (m : ℕ) (v : Fin m → ZMod 3) :
-    ∏ i, ζ ^ (v i).val = ζ ^ (∑ i, v i).val := by
-  have h3 : ζ ^ 3 = 1 := by rw [← hζ]; exact pow_orderOf_eq_one ζ
-  induction m with
-  | zero => simp [ZMod.val_zero]
-  | succ n ih =>
-    rw [Fin.prod_univ_succ, Fin.sum_univ_succ, ih (fun i => v i.succ), pow_val_add h3]
 
 noncomputable def coordinateSumRoot {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     {u : G → Fin m → ZMod 3} (_hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) (b : G) : ZMod 3 :=
@@ -62,7 +43,7 @@ lemma correctedDiag_prod {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     (hζ : orderOf ζ = 3) (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0)
     {b : G} (hb : b ∈ Bs) : ∏ i, correctedDiag hdet (ζ := ζ) b i = 1 := by
   simp only [correctedDiag]
-  rw [prod_pow_val hζ m (fun i => u b i - coordinateSumRoot hdet b)]
+  rw [UnitaryModel.prod_pow_val_zeta hζ m (fun i => u b i - coordinateSumRoot hdet b)]
   have hsum : ∑ i, (u b i - coordinateSumRoot hdet b) = 0 := by
     calc ∑ i, (u b i - coordinateSumRoot hdet b)
         = (∑ i, u b i) - ∑ _i : Fin m, coordinateSumRoot hdet b :=
@@ -79,35 +60,35 @@ lemma pow_pow_three_eq_one {F : Type} [Field F] {ζ : Fˣ}
 
 lemma diagGL_mem_unitarySU {F : Type} [Field F] {m : ℕ} (hF : Nat.card F = 4)
     {d : Fin m → Fˣ} (hd : ∏ i, d i = 1) :
-    TauCeti.diagGL d ∈ unitarySU 2 1 F m := by
-  have hU := unitaryFieldData_of_card hF
+    Matrix.GeneralLinearGroup.diagonal d ∈ unitarySU 2 1 F m := by
+  have hU := QTwo.qTwoNGB_ufd hF
   have hnorm : ∀ k, hU.norm ((d k : Fˣ) : F) = 1 := by
     intro k
     rw [UnitaryFieldData.norm, hU.bar_apply]
     have h3 : ((d k : Fˣ) : F) ^ 3 = 1 := by
-      simpa using congrArg (fun u : Fˣ => (u : F)) (units_pow_three_eq_one_of_card_four hF (d k))
+      simpa using congrArg (fun u : Fˣ => (u : F)) (units_pow_three_of_card_four hF (d k))
     calc ((d k : Fˣ) : F) * ((d k : Fˣ) : F) ^ 2 = ((d k : Fˣ) : F) ^ 3 := by ring
       _ = 1 := h3
   rw [mem_unitarySU_iff hU]
   refine ⟨?_, ?_⟩
-  · rw [TauCeti.diagGL_coe, Matrix.det_diagonal]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal]
     simpa using congrArg (fun u : Fˣ => (u : F)) hd
-  · simpa [TauCeti.diagGL_coe] using
+  · simpa [Matrix.GeneralLinearGroup.coe_diagonal_apply] using
       CFSG.SeitzReduction.UnitaryPilot.unitary_diagonal hU hnorm
 
 lemma correctedDiag_mem_unitarySU {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     {u : G → Fin m → ZMod 3} {F : Type} [Field F] {ζ : Fˣ}
     (hF : Nat.card F = 4) (hζ : orderOf ζ = 3)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) {b : G} (hb : b ∈ Bs) :
-    TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) ∈ unitarySU 2 1 F m :=
+    Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) ∈ unitarySU 2 1 F m :=
   diagGL_mem_unitarySU hF (correctedDiag_prod hζ hdet hb)
 
 lemma diagGL_eq_scalar_mul_correctedDiag {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     {u : G → Fin m → ZMod 3} {F : Type} [Field F] {ζ : Fˣ}
     (hζ : orderOf ζ = 3) (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) (b : G) :
-    TauCeti.diagGL (fun i => ζ ^ (u b i).val) =
+    Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) =
       Matrix.GeneralLinearGroup.scalar (Fin m) (ζ ^ (coordinateSumRoot hdet b).val) *
-        TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) := by
+        Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) := by
   have h3 : ζ ^ 3 = 1 := by rw [← hζ]; exact pow_orderOf_eq_one ζ
   have h : (fun _ : Fin m => ζ ^ (coordinateSumRoot hdet b).val) * correctedDiag hdet (ζ := ζ) b =
       fun i => ζ ^ (u b i).val := by
@@ -159,8 +140,8 @@ lemma conj_mul_of_central {G : Type} [Group G] {z : G}
     (hF : Nat.card F = 4) (hζ : orderOf ζ = 3)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) {b : G} (hb : b ∈ Bs)
     (s : ↥(unitarySU 2 1 F m)) : ↥(unitarySU 2 1 F m) :=
-  ⟨TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) * s *
-      (TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b))⁻¹,
+  ⟨Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) * s *
+      (Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b))⁻¹,
     Subgroup.mul_mem _
       (Subgroup.mul_mem _ (correctedDiag_mem_unitarySU hF hζ hdet hb) s.2)
       (Subgroup.inv_mem _ (correctedDiag_mem_unitarySU hF hζ hdet hb))⟩
@@ -171,15 +152,15 @@ lemma conjSU_coe {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) {b : G} (hb : b ∈ Bs)
     (s : ↥(unitarySU 2 1 F m)) :
     (conjSU hF hζ hdet hb s : GL (Fin m) F) =
-      TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ := by
   have hD := diagGL_eq_scalar_mul_correctedDiag (ζ := ζ) hζ hdet b
   have hcent : ∀ x : GL (Fin m) F,
       Matrix.GeneralLinearGroup.scalar (Fin m) (ζ ^ (coordinateSumRoot hdet b).val) * x =
         x * Matrix.GeneralLinearGroup.scalar (Fin m) (ζ ^ (coordinateSumRoot hdet b).val) :=
     fun x => Matrix.GeneralLinearGroup.scalar_commute _ x
-  change TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) * s *
-      (TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b))⁻¹ = _
+  change Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) * s *
+      (Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b))⁻¹ = _
   rw [hD, conj_mul_of_central hcent]
 
 lemma correctedDiag_pow_three {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
@@ -188,22 +169,15 @@ lemma correctedDiag_pow_three {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ}
     (i : Fin m) : (correctedDiag hdet (ζ := ζ) b i) ^ 3 = 1 := by
   simpa [correctedDiag] using pow_pow_three_eq_one hζ (u b i - coordinateSumRoot hdet b).val
 
-lemma permSU_coe {F : Type} [Field F] {m : ℕ}
-    (h : UnitaryFieldData 2 1 F) (σ : Equiv.Perm (Fin m)) :
-    ((CFSG.SeitzReduction.UnitaryPilot.permSU h σ : unitarySU 2 1 F m) : GL (Fin m) F) =
-      TauCeti.permutationGL (k := F) σ⁻¹ := by
-  apply Units.ext
-  rw [CFSG.SeitzReduction.UnitaryPilot.coe_permSU, TauCeti.permutationGL_coe, inv_inv]
-
 lemma permSU_conj_diagGL {F : Type} [Field F] {m : ℕ}
     (h : UnitaryFieldData 2 1 F) (σ : Equiv.Perm (Fin m)) (d : Fin m → Fˣ) :
     ((CFSG.SeitzReduction.UnitaryPilot.permSU h σ : unitarySU 2 1 F m) : GL (Fin m) F) *
-        TauCeti.diagGL d *
+        Matrix.GeneralLinearGroup.diagonal d *
         (((CFSG.SeitzReduction.UnitaryPilot.permSU h σ : unitarySU 2 1 F m) :
           GL (Fin m) F))⁻¹ =
-      TauCeti.diagGL (d ∘ ⇑σ) := by
+      Matrix.GeneralLinearGroup.diagonal (d ∘ ⇑σ) := by
   rw [permSU_coe h σ, TauCeti.permutationGL_mul_diagGL_mul_inv (σ := σ⁻¹)]
-  apply congrArg TauCeti.diagGL
+  apply congrArg Matrix.GeneralLinearGroup.diagonal
   funext i
   simp
 
@@ -224,7 +198,7 @@ lemma permSU_swap_mul_self {F : Type} [Field F] {m : ℕ}
     (hF : Nat.card F = 4) (hζ : orderOf ζ = 3)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) (b : G) (hb : b ∈ Bs) :
     ↥(unitarySU 2 1 F m) :=
-  ⟨TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b), correctedDiag_mem_unitarySU hF hζ hdet hb⟩
+  ⟨Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b), correctedDiag_mem_unitarySU hF hζ hdet hb⟩
 
 lemma conjSU_phi {G : Type} [Group G] {Bs : Subgroup G}
     {L : Subgroup G} {F : Type} [Field F] {m : ℕ}
@@ -232,8 +206,8 @@ lemma conjSU_phi {G : Type} [Group G] {Bs : Subgroup G}
     (hF : Nat.card F = 4) (hζ : orderOf ζ = 3)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0)
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     {b : G} (hb : b ∈ Bs) (s : ↥(unitarySU 2 1 F m)) :
     ((φ (conjSU hF hζ hdet hb s) : ↥L) : G) = b⁻¹ * ((φ s : ↥L) : G) * b :=
@@ -243,23 +217,23 @@ lemma diag_phi_mem_Bs {G : Type} [Group G] {B Bs : Subgroup G}
     {L : Subgroup G} (hBs : GGBstar 3 B Bs) {F : Type} [Field F] {m : ℕ}
     {φ : ↥(unitarySU 2 1 F m) →* ↥L} {ζ : Fˣ} {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     {d : Fin m → Fˣ} (hd3 : ∀ i, d i ^ 3 = 1)
-    {t : ↥(unitarySU 2 1 F m)} (ht : (t : GL (Fin m) F) = TauCeti.diagGL d) :
+    {t : ↥(unitarySU 2 1 F m)} (ht : (t : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal d) :
     ((φ t : ↥L) : G) ∈ Bs := by
   have hcent : ((φ t : ↥L) : G) ∈ Subgroup.centralizer (Bs : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    have hcommD : TauCeti.diagGL (fun i => ζ ^ (u b i).val) * TauCeti.diagGL d =
-        TauCeti.diagGL d * TauCeti.diagGL (fun i => ζ ^ (u b i).val) := by
+    have hcommD : Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * Matrix.GeneralLinearGroup.diagonal d =
+        Matrix.GeneralLinearGroup.diagonal d * Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) := by
       rw [← map_mul, ← map_mul]
       congr 1
       funext i
       rw [Pi.mul_apply, Pi.mul_apply, mul_comm]
-    have hEq : (t : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * t *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ := by
+    have hEq : (t : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * t *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ := by
       rw [ht, hcommD, mul_assoc, mul_inv_cancel, mul_one]
     have h := hw b hb t t hEq
     calc b * ((φ t : ↥L) : G)
@@ -269,8 +243,8 @@ lemma diag_phi_mem_Bs {G : Type} [Group G] {B Bs : Subgroup G}
     have ht3 : t ^ 3 = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_pow, ht]
-      rw [show (TauCeti.diagGL d) ^ 3 = TauCeti.diagGL (d ^ 3) from
-        (map_pow TauCeti.diagGL d 3).symm]
+      rw [show (Matrix.GeneralLinearGroup.diagonal d) ^ 3 = Matrix.GeneralLinearGroup.diagonal (d ^ 3) from
+        (map_pow Matrix.GeneralLinearGroup.diagonal d 3).symm]
       rw [show d ^ 3 = 1 by funext i; simp [hd3 i]]
       exact map_one _
     have hφ3 : ((φ (t ^ 3) : ↥L) : G) = ((φ t : ↥L) : G) ^ 3 := by
@@ -287,8 +261,8 @@ lemma exists_zpow_mul_diag {G : Type} [Group G] {B Bs : Subgroup G} {x : G}
     {φ : ↥(unitarySU 2 1 F m) →* ↥L} (hφs : Function.Surjective φ)
     {ζ : Fˣ} (hζ : orderOf ζ = 3) {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) {b : G} (hb : b ∈ Bs) :
     ∃ j : ℤ, b = x ^ j * ((φ (correctedDiagSU hF hζ hdet b hb) : ↥L) : G)⁻¹ := by

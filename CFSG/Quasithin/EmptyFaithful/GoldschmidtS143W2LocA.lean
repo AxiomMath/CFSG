@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143UE
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -93,7 +94,7 @@ theorem z4StarSL23_struct {P : Type*} [Group P] (hP : IsZ4StarSL23 P) :
       (fun h => hι1 (congrArg Subtype.val ((map_eq_one_iff φ φ.injective).mp h)))
     exact congrArg Subtype.val (φ.injective this)
   have hdecomp : ∀ y : P, ∃ a ∈ A, ∃ b ∈ B, y = a * b := fun y =>
-    CFSG.Quasithin.mem_sup_of_commute hAB (hsup ▸ Subgroup.mem_top y)
+    exists_mul_of_mem_sup_of_le_centralizer' hAB (hsup ▸ Subgroup.mem_top y)
   have hcentral : ∀ y : P, (∀ g : P, g * y = y * g) → y ∈ A := by
     intro y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hdecomp y

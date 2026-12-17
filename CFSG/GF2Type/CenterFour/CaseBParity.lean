@@ -188,20 +188,11 @@ theorem cmBit_mul_left (hC : Config z n) {x x' y : G} (hx : x ∈ coreAt z) (hx'
   rw [cmBit_comm, cmBit_mul_right hC hy hx hx', cmBit_comm y x, cmBit_comm y x']
 
 omit [Finite G] in
-private theorem conj_mul_self_eq_one' (hC : Config z n) (g : G) :
-    (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 := by
-  have hz2 : z * z = 1 := by
-    have h := pow_orderOf_eq_one z
-    rwa [hC.orderOf_eq, sq] at h
-  calc (g⁻¹ * z * g) * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
-    _ = 1 := by rw [hz2]; group
-
-omit [Finite G] in
 theorem cmBit_psi_mul (hC : Config z n) {g : G} (hH : g⁻¹ * z * g ∈ centralizer ({z} : Set G))
     {x y y' : G} (hx : x ∈ coreAt z) (hy : y ∈ coreAt z) (hy' : y' ∈ coreAt z) :
     cmBit x (psi (g⁻¹ * z * g) (y * y')) =
       cmBit x (psi (g⁻¹ * z * g) y) + cmBit x (psi (g⁻¹ * z * g) y') := by
-  have hz₁ := conj_mul_self_eq_one' hC g
+  have hz₁ := cfg_conj_mul_self hC g
   have hψy := psi_mem_core hC hz₁ hH hy
   have hψy' := psi_mem_core hC hz₁ hH hy'
   have hxz : cmBit x z = 0 :=
@@ -240,7 +231,7 @@ theorem cmBit_psi_self (hC : Config z n) {g : G} (hH : g⁻¹ * z * g ∈ centra
     (hall : ∀ q ∈ coreAt z,
       psi (g⁻¹ * z * g) q ∈ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G))
     {x : G} (hx : x ∈ coreAt z) : cmBit x (psi (g⁻¹ * z * g) x) = 0 := by
-  have hz₁ := conj_mul_self_eq_one' hC g
+  have hz₁ := cfg_conj_mul_self hC g
   have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (hall x hx)).2
   have hxx : x * x * (g⁻¹ * z * g) = (g⁻¹ * z * g) * (x * x) := by
     rcases hC.sq_eq x hx with h | h
@@ -286,7 +277,7 @@ theorem cmBit_psi_of_mem_sup (hC : Config z n) {g : G}
     {s y : G} (hs : s ∈ (coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G)) ⊔ centerAt z)
     (hy : y ∈ coreAt z) : cmBit s (psi (g⁻¹ * z * g) y) = 0 := by
   rw [cmBit_eq_zero_iff]
-  have hz₁ := conj_mul_self_eq_one' hC g
+  have hz₁ := cfg_conj_mul_self hC g
   have hψQ := psi_mem_core hC hz₁ hH hy
   have hψR := hall y hy
   have hle : (coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G)) ⊔ centerAt z ≤
@@ -363,13 +354,13 @@ theorem CaseB.even_of_forall_mem (hC : Config z n) {g : G}
         exact one_mem _
       · rw [h]
         exact Subgroup.mem_sup_right hC.mem_center)
-    (fun a b c => cmBit_mul_left hC a.2 b.2 (psi_mem_core hC (conj_mul_self_eq_one' hC g) hH c.2))
+    (fun a b c => cmBit_mul_left hC a.2 b.2 (psi_mem_core hC (cfg_conj_mul_self hC g) hH c.2))
     (fun a b c => cmBit_psi_mul hC hH a.2 b.2 c.2)
     (fun a => cmBit_psi_self hC hH hall a.2)
     (fun a s hs b => by
       rw [Subgroup.mem_subgroupOf] at hs
       show cmBit ((a : G) * (s : G)) _ = _
-      rw [cmBit_mul_left hC a.2 s.2 (psi_mem_core hC (conj_mul_self_eq_one' hC g) hH b.2),
+      rw [cmBit_mul_left hC a.2 s.2 (psi_mem_core hC (cfg_conj_mul_self hC g) hH b.2),
         cmBit_psi_of_mem_sup hC hH hK hall hs b.2, add_zero])
     (fun a ha => by
       rw [Subgroup.mem_subgroupOf]

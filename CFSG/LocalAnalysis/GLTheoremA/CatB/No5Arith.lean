@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.No5
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.Coordinator
-
-private theorem prime_eq_of_dvd_pow {q p k : ℕ} (hq : q.Prime) (hp : p.Prime) (h : q ∣ p ^ k) :
-    q = p :=
-  (Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h)
 
 theorem prime_dvd_co1 {q : ℕ} (hq : q.Prime) (h : q ∣ CFSG.Open.orderCo1) :
     q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 13 ∨ q = 23 := by
@@ -22,10 +19,10 @@ theorem prime_dvd_co1 {q : ℕ} (hq : q.Prime) (h : q ∣ CFSG.Open.orderCo1) :
       · rcases (Nat.Prime.dvd_mul hq).1 h with h | h
         · rcases (Nat.Prime.dvd_mul hq).1 h with h | h
           · rcases (Nat.Prime.dvd_mul hq).1 h with h | h
-            · exact Or.inl (prime_eq_of_dvd_pow hq Nat.prime_two h)
-            · exact Or.inr (Or.inl (prime_eq_of_dvd_pow hq Nat.prime_three h))
-          · exact Or.inr (Or.inr (Or.inl (prime_eq_of_dvd_pow hq Nat.prime_five h)))
-        · exact Or.inr (Or.inr (Or.inr (Or.inl (prime_eq_of_dvd_pow hq (by norm_num) h))))
+            · exact Or.inl (eq_of_prime_dvd_pow hq Nat.prime_two h)
+            · exact Or.inr (Or.inl (eq_of_prime_dvd_pow hq Nat.prime_three h))
+          · exact Or.inr (Or.inr (Or.inl (eq_of_prime_dvd_pow hq Nat.prime_five h)))
+        · exact Or.inr (Or.inr (Or.inr (Or.inl (eq_of_prime_dvd_pow hq (by norm_num) h))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
           ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 h)))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl

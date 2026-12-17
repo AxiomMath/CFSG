@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLinear
 import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveDiag
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 

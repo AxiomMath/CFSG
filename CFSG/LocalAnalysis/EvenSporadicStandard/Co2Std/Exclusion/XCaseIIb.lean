@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.KDM22
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -147,7 +149,7 @@ private theorem quotCenterConj_ne_one (g : X) (K : Subgroup X)
     have := QuotientGroup.eq_iff_div_mem.mp (hquot x)
     simpa [div_eq_mul_inv] using this
   have hcz : conjSubgroupEquiv g K hg = 1 :=
-    CFSG.GorensteinWalter.perfect_central_automorphism_eq hperf _ _ hδ
+    perfect_central_automorphism_eq hperf _ _ hδ
   have hfix : conjSubgroupEquiv g K hg ⟨k, hk⟩ = ⟨k, hk⟩ := by rw [hcz]; rfl
   have hgk : g * k * g⁻¹ = k := by
     have := congrArg Subtype.val hfix
@@ -155,17 +157,6 @@ private theorem quotCenterConj_ne_one (g : X) (K : Subgroup X)
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc k * g = (g * k * g⁻¹) * g := by rw [hgk]
     _ = g * k := by group
-
-private theorem center_quotient_center_eq_bot {K : Type*} [Group K]
-    (hS : IsSimpleGroup (K ⧸ center K))
-    (hnonab : ∃ a b : K ⧸ center K, a * b ≠ b * a) :
-    center (K ⧸ center K) = ⊥ := by
-  have := hS
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (K ⧸ center K)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
 
 private noncomputable def layerProj (G : Type*) [Group G] [Finite G]
     (K : ComponentIndex G) : ↥(layer G) →* K.1 ⧸ center K.1 :=
@@ -246,7 +237,7 @@ private theorem layerProj_eq_one_centralizes [Finite X] {K : Subgroup X} (hK : I
     have := QuotientGroup.eq_iff_div_mem.mp (hquot x)
     simpa [div_eq_mul_inv] using this
   have hcz : conjSubgroupEquiv (y : X) K hg = 1 :=
-    CFSG.GorensteinWalter.perfect_central_automorphism_eq hK.1.1 _ _ hδ
+    perfect_central_automorphism_eq hK.1.1 _ _ hδ
   have hfix : conjSubgroupEquiv (y : X) K hg k = k := by rw [hcz]; rfl
   have := congrArg Subtype.val hfix
   rwa [conjSubgroupEquiv_coe] at this
@@ -405,7 +396,7 @@ private theorem quotCenterConj_layerProj [Finite X] (h : XHyp ρ Q V₁ V₂ z Q
       _ = ((conjSubgroupEquiv z K hKz (x ⟨K, hK⟩) : ↥K ⧸ center ↥K)⁻¹ *
             (x ⟨K, hK⟩ : ↥K ⧸ center ↥K)) * y := by group
   have hzF : center (↥K ⧸ center ↥K) = ⊥ :=
-    center_quotient_center_eq_bot hK.1.2.1 hK.1.2.2
+    center_quot_eq_bot hK.1.2.1 hK.1.2.2
   rw [hzF] at hcent
   have h1 : (conjSubgroupEquiv z K hKz (x ⟨K, hK⟩) : ↥K ⧸ center ↥K)⁻¹ *
       (x ⟨K, hK⟩ : ↥K ⧸ center ↥K) = 1 := Subgroup.mem_bot.mp hcent

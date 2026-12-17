@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs7
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,32 +54,14 @@ theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p 
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 omit [Finite G] in
-theorem centralizer_ne_top_of_ne_one (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {a : G} (ha : a ≠ 1) :
-    Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
-  intro htop
-  have hZ : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ Subgroup.centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact (Subgroup.mem_centralizer_singleton_iff.1 this)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hZ
-    exact ha hZ
-  · obtain ⟨u, v, huv⟩ := hnonab
-    apply huv
-    have hu : u ∈ Subgroup.center G := h ▸ Subgroup.mem_top u
-    exact ((Subgroup.mem_center_iff.1 hu) v).symm
-
-omit [Finite G] in
 theorem isElemAbelian_zpowers_of_mem {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {x : G}
     (hx : x ∈ E) : IsElemAbelian p (Subgroup.zpowers x) :=
-  isElemAbelian_mono hE (Subgroup.zpowers_le.2 hx)
+  MovingAround.l1110_isElemAbelian_of_le hE (Subgroup.zpowers_le.2 hx)
 
 omit [Finite G] in
 theorem isPGroup_zpowers_of_mem {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {x : G}
     (hx : x ∈ E) : IsPGroup p (Subgroup.zpowers x) :=
-  isPGroup_of_isElemAbelian (isElemAbelian_zpowers_of_mem hE hx)
+  RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_zpowers_of_mem hE hx)
 
 theorem pump_step (h183 : Input18_3_4) {p : ℕ} (hp : p.Prime) (hS4 : Stage4Order G p)
     (hKP : CFSG.Open.IsKProper G) (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a)
@@ -116,7 +99,7 @@ theorem pump_step (h183 : Input18_3_4) {p : ℕ} (hp : p.Prime) (hS4 : Stage4Ord
     rw [hCzx, inf_comm]
     exact glaPComponent_of_isSubnormal' hp (hxL.2.1.inf Ca) hIc
   have hKa : CFSG.Open.IsKGroup ↥Ca :=
-    isKGroup_of_isKProper hKP (centralizer_ne_top_of_ne_one hsimple hnonab ha.2.1)
+    isKGroup_of_isKProper hKP (asm_centralizer_ne_top hsimple hnonab ha.2.1)
   have hxCa : Subgroup.zpowers x ≤ Ca := Subgroup.zpowers_le.2 (hACa hxA)
   obtain ⟨𝒞, h𝒞c, h𝒞sup, -, h𝒞tr⟩ := h183 G Ca hKa p hp (Subgroup.zpowers x) hxCa
     (isElemAbelian_zpowers_of_mem hA.1 hxA) I hI2
@@ -210,5 +193,188 @@ theorem pump_step (h183 : Input18_3_4) {p : ℕ} (hp : p.Prime) (hS4 : Stage4Ord
     group
   rw [e]
   exact OK.mul_mem ((Subgroup.mem_normalizer_iff.1 (hIOK hi) _).1 hod) (hiI i hi)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H81
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711.glaPLayer_ne_bot_of_glaPComponent {p : ℕ} {X M : Subgroup G} (hM : GLAPComponent p X M) :
+    GLAPLayer p X ≠ ⊥ := by
+  intro h
+  apply glaPComponent_ne_bot' hM
+  have hle : M ≤ GLAPLayer p X := le_sSup hM
+  rw [h] at hle
+  exact le_bot_iff.1 hle
+
+end CFSG.LocalAnalysis.GLTheoremA.H81
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem y5x_kSub_conj_mem {I H : Subgroup G} {g z : G} (hg : g ∈ H)
+    (hz : z ∈ closureIn I H) : g * z * g⁻¹ ∈ closureIn I H := by
+  rw [closureIn_eq_iSup_gLBConj] at hz ⊢
+  have key : (⨆ h ∈ H, GLBConj h I) ≤
+      (⨆ h ∈ H, GLBConj h I).comap (MulAut.conj g).toMonoidHom := by
+    refine iSup₂_le fun h hh => ?_
+    intro w hw
+    have hw' : h * w * h⁻¹ ∈ I := CFSG.LocalAnalysis.GLTheoremB.mem_gLBConj.1 hw
+    have hmem : g * w * g⁻¹ ∈ GLBConj (h * g⁻¹) I := by
+      rw [CFSG.LocalAnalysis.GLTheoremB.mem_gLBConj]
+      have e : h * g⁻¹ * (g * w * g⁻¹) * (h * g⁻¹)⁻¹ = h * w * h⁻¹ := by group
+      rw [e]
+      exact hw'
+    exact le_biSup (fun k => GLBConj k I) (H.mul_mem hh (H.inv_mem hg)) hmem
+  exact Subgroup.mem_comap.1 (key hz)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+
+public theorem amb_false_of_solvable_component {p : ℕ} {S : Type} [Group S] [Finite S]
+    {X I : Subgroup S} (hsolv : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
+  have := hsolv
+  have hJX : I ≤ X := hI.1
+  have hperf : ⁅I, I⁆ = I := glaPComponent_perfect hI
+  have hne : I ≠ ⊥ := glaPComponent_ne_bot' hI
+  have hJ'ne : I.subgroupOf X ≠ ⊥ := by
+    intro h0
+    apply hne
+    rw [← Subgroup.map_subgroupOf_eq_of_le hJX, h0, Subgroup.map_bot]
+  have hlt : ⁅I.subgroupOf X, I.subgroupOf X⁆ < I.subgroupOf X :=
+    Group.IsSolvable.commutator_lt_of_ne_bot hJ'ne
+  have heq : ⁅I.subgroupOf X, I.subgroupOf X⁆ = I.subgroupOf X := by
+    apply Subgroup.map_injective (f := X.subtype) X.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJX]
+    exact hperf
+  rw [heq] at hlt
+  exact lt_irrefl _ hlt
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.HardMathSupport.Dickson.Bal207
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+
+public theorem excVac_false_of_solvable {G : Type} [Group G] [Finite G] {p : ℕ} {X I : Subgroup G}
+    (hX : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
+  have hIX : I ≤ X := hI.1
+  have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
+  have : Group.IsSolvable ↥I :=
+    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIX)
+      (Subgroup.inclusion_injective hIX)
+  have : Nontrivial ↥I := (Subgroup.nontrivial_iff_ne_bot I).2 (glaPComponent_ne_bot' hI)
+  exact Group.IsPerfect.not_isSolvable (G := ↥I) inferInstance
+
+end CFSG.HardMathSupport.Dickson.Bal207
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+
+public theorem H1429Sub.false_of_solvable {G : Type} [Group G] [Finite G] {X I : Subgroup G}
+    (hX : Group.IsSolvable ↥X) (hI : GLAPComponent 3 X I) : False := by
+  have hIX : I ≤ X := hI.1
+  have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
+  have : Group.IsSolvable ↥I :=
+    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIX)
+      (Subgroup.inclusion_injective hIX)
+  have : Nontrivial ↥I := (Subgroup.nontrivial_iff_ne_bot I).2 (glaPComponent_ne_bot' hI)
+  exact Group.IsPerfect.not_isSolvable (G := ↥I) inferInstance
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_normalizer_closureIn_S4S (I H : Subgroup G) :
+    H ≤ Subgroup.normalizer (closureIn I H : Set G) := by
+  intro h hh
+  rw [mem_normalizer_iff_gLBConj_eq, closureIn_eq_iSup_gLBConj I H]
+  have hsup : GLBConj h (⨆ g ∈ H, GLBConj g I) = ⨆ g ∈ H, GLBConj h (GLBConj g I) := by
+    unfold GLBConj
+    simp only [Subgroup.map_iSup]
+  rw [hsup]
+  apply le_antisymm
+  · refine iSup₂_le fun g hg => ?_
+    rw [gLBConj_gLBConj]
+    exact le_biSup (fun g => GLBConj g I) (H.mul_mem hg hh)
+  · refine iSup₂_le fun g hg => ?_
+    have e : GLBConj g I = GLBConj h (GLBConj (g * h⁻¹) I) := by
+      rw [gLBConj_gLBConj, inv_mul_cancel_right]
+    rw [e]
+    exact le_biSup (fun g' => GLBConj h (GLBConj g' I)) (H.mul_mem hg (H.inv_mem hh))
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem rtd_nonempty_pSimple_equiv_top {p : ℕ} (hp : p.Prime) {T : Type} [Group T] [Finite T]
+    [IsSimpleGroup T] (hnc : ∃ a b : T, a * b ≠ b * a) {I : Subgroup T}
+    (hI : GLAPComponent p (⊤ : Subgroup T) I) : Nonempty (PSimple p I ≃* T) := by
+  have hIeq : I = ⊤ := by
+    rcases rtd_isSubnormal_top hI.2.1 rfl with h | h
+    · exact absurd h (glaPComponent_ne_bot' hI)
+    · exact h
+  subst hIeq
+  have hq : CFSG.Open.IsQuasisimple (PQuot p (⊤ : Subgroup T)) :=
+    isQuasisimple_pQuot_of_glaPComponent hp hI
+  have hnt : Nontrivial (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T)) := by
+    have : Nontrivial (PQuot p (⊤ : Subgroup T) ⧸ Subgroup.center (PQuot p (⊤ : Subgroup T))) :=
+      hq.2.toNontrivial
+    exact (QuotientGroup.mk'_surjective
+      (Subgroup.center (PQuot p (⊤ : Subgroup T)))).nontrivial
+  have hOb : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊥ := by
+    let ψ : ↥(⊤ : Subgroup T) ≃* T := Subgroup.topEquiv
+    have : ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom).Normal :=
+      Subgroup.Normal.map (GLAPPrimeCore.normal p _) ψ.toMonoidHom ψ.surjective
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
+        ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom) with h | h
+    · exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).1 h
+    · exfalso
+      have htop : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊤ := by
+        apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
+        rw [h, Subgroup.map_top_of_surjective _ ψ.surjective]
+      obtain ⟨a, b, hab⟩ := exists_pair_ne (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T))
+      apply hab
+      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
+      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
+      rw [QuotientGroup.eq, htop]
+      exact Subgroup.mem_top _
+  have hZtop : Subgroup.center ↥(⊤ : Subgroup T) = ⊥ := by
+    have h1 := Subgroup.map_center_eq (Subgroup.topEquiv : ↥(⊤ : Subgroup T) ≃* T)
+    rw [center_eq_bot_of_nonabelian hnc] at h1
+    exact (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).1 h1
+  let e1 : PQuot p (⊤ : Subgroup T) ≃* ↥(⊤ : Subgroup T) :=
+    (QuotientGroup.quotientMulEquivOfEq hOb).trans QuotientGroup.quotientBot
+  let e2 : PSimple p (⊤ : Subgroup T) ≃*
+      (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) :=
+    QuotientGroup.congr _ _ e1 (Subgroup.map_center_eq e1)
+  let e3 : (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) ≃* ↥(⊤ : Subgroup T) :=
+    (QuotientGroup.quotientMulEquivOfEq hZtop).trans QuotientGroup.quotientBot
+  exact ⟨e2.trans (e3.trans Subgroup.topEquiv)⟩
 
 end CFSG.LocalAnalysis.GLTheoremA

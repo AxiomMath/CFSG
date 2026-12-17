@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn26Mu
 public import CFSG.ClassicalInvolution.Q3.Q3MTBig
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26X
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -79,9 +80,9 @@ theorem exists_conj_eta (hcl : ConjInvariant Ω) {W₀ : Subgroup G} (hW₀ : W�
       (∀ s ∈ (S : Subgroup G), ∀ U ∈ η, conjSub s U ∈ η) ∧
         conjSub g W₀ = ⨆ U ∈ η, U := by
   obtain ⟨η₀, ⟨S₀, hη₀, hinv⟩, rfl⟩ := hW₀
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   refine ⟨g, conjSub g '' η₀, ?_, ?_, ?_⟩
-  · have := conjSub_image_mem_etaSet hcl hη₀ g
+  · have := Sec7.etaSet_conj hcl hη₀ g
     rwa [hg] at this
   · rintro s hs _ ⟨U, hU, rfl⟩
     rw [← hg, mem_conjSub_iff] at hs
@@ -124,7 +125,7 @@ theorem TightStd8R.exists_unique_member_E4 (hs : TightStd8R r n Rd Sd z J S R T 
     obtain ⟨φ⟩ := hE
     rw [← hgW]
     exact ⟨(muGroupConjEquivGen hΩ g W).symm.trans φ⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
   have hRD : R ∈ DSet Ω W₂ := ⟨hs.hR.1, fun x hx => hSN x (hRS₂ hx)⟩
   obtain ⟨r₀, hr₀R, hr₀W⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW₂ hRD
   let ρK : Rep Ω W₂ := ⟨K, R, r₀, hK, hRD, hRsyl, hr₀R, hr₀W⟩
@@ -147,7 +148,7 @@ theorem TightStd8R.exists_unique_member_E4 (hs : TightStd8R r n Rd Sd z J S R T 
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hV₀U
     exact h4
   have hzLV : zL ∈ L ⊓ W₂ := T3.mem_of_isPGroup hzL inf_le_left hV₀2 (by omega)
-  obtain ⟨ρL, hρL⟩ := exists_rep_of_involution_mem_gen c₂ hP.cls hL hzL hzLV.2
+  obtain ⟨ρL, hρL⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c₂ hP.cls hL hzL hzLV.2
   have hρLL : ρL.K = L := hρL
   by_cases hLK : L = K
   · exact absurd (hLK ▸ hLX) hKX
@@ -164,7 +165,7 @@ theorem TightStd8R.exists_sylow_meeting_X (hs : TightStd8R r n Rd Sd z J S R T W
     with hXdef
   have hΩ := hs.hyp
   have hRsyl : IsSylow2In R (tightCore Rd) :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1
   have hRN : ∀ r ∈ R, conjSub r X = X := fun r hr =>
     conjSub_omegaNbrGen_of_conjSub_eq hΩ.conjInvariant (conjSub_eq_self_of_mem (hs.hR.2.1 hr))
   have hYN : X ⊔ R ≤ Subgroup.normalizer (X : Set Y) :=

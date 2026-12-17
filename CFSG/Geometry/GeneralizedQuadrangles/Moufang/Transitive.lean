@@ -254,7 +254,7 @@ private theorem exists_smul_fix_of_dist_eq_four (hP : IsGeneralizedPolygon Γ 4)
 
 
 omit [FaithfulSMul H V] in
-private theorem exists_smul_eq_of_dist_eq_four_faithful (hP : IsGeneralizedPolygon Γ 4)
+public theorem exists_smul_eq_of_dist_eq_four_faithful (hP : IsGeneralizedPolygon Γ 4)
     (hT : IsThick Γ) (hM : MoufangCondition H Γ 4) {x y y' : V} (hy : Γ.dist x y = 4)
     (hy' : Γ.dist x y' = 4) : ∃ g : H, g • x = x ∧ g • y = y' := by
   classical
@@ -288,63 +288,6 @@ section StabilizerTransitiveGeneral
 variable {Γ : SimpleGraph V} {H : Type} [Group H] [MulAction H V] [GraphAction H Γ]
 variable [Fintype V] [DecidableRel Γ.Adj]
 
-theorem exists_smul_eq_of_dist_eq_four (hP : IsGeneralizedPolygon Γ 4) (hT : IsThick Γ)
-    (hM : MoufangCondition H Γ 4) {x y y' : V} (hy : Γ.dist x y = 4)
-    (hy' : Γ.dist x y' = 4) : ∃ g : H, g • x = x ∧ g • y = y' := by
-  classical
-  let φ : H →* Equiv.Perm V := MulAction.toPermHom H V
-  have hKgraph : GraphAction φ.range Γ := by
-    refine ⟨fun k a b => ?_⟩
-    obtain ⟨g, hg⟩ := k.2
-    have hka : k • a = g • a := by
-      rw [Subgroup.smul_def]
-      change (k : Equiv.Perm V) a = g • a
-      rw [← hg]
-      rfl
-    have hkb : k • b = g • b := by
-      rw [Subgroup.smul_def]
-      change (k : Equiv.Perm V) b = g • b
-      rw [← hg]
-      rfl
-    rw [hka, hkb]
-    exact GraphAction.adj_smul g a b
-  have : GraphAction φ.range Γ := hKgraph
-  have hMK : MoufangCondition φ.range Γ 4 := by
-    intro p hp u v hu hv hne hne'
-    obtain ⟨g, hfix, hgu⟩ := hM p hp u v hu hv hne hne'
-    have hφ : ∀ v : V, (φ g : Equiv.Perm V) v = g • v := by
-      intro v
-      simp [φ]
-    refine ⟨⟨φ g, MonoidHom.mem_range.2 ⟨g, rfl⟩⟩, ?_, ?_⟩
-    · intro i hi1 hi2 w hw
-      rw [Subgroup.smul_def]
-      change (φ g : Equiv.Perm V) w = w
-      rw [hφ]
-      exact hfix i hi1 hi2 w hw
-    · rw [Subgroup.smul_def]
-      change (φ g : Equiv.Perm V) u = v
-      rw [hφ]
-      exact hgu
-  have : FaithfulSMul φ.range V := inferInstance
-  obtain ⟨k, hkx, hky⟩ :=
-    exists_smul_eq_of_dist_eq_four_faithful (H := φ.range) hP hT hMK hy hy'
-  obtain ⟨g, hg⟩ := k.2
-  have hkx' : g • x = x := by
-    have hk : k • x = g • x := by
-      rw [Subgroup.smul_def]
-      change (k : Equiv.Perm V) x = g • x
-      rw [← hg]
-      rfl
-    rwa [hk] at hkx
-  have hky' : g • y = y' := by
-    have hk : k • y = g • y := by
-      rw [Subgroup.smul_def]
-      change (k : Equiv.Perm V) y = g • y
-      rw [← hg]
-      rfl
-    rwa [hk] at hky
-  exact ⟨g, hkx', hky'⟩
-
 end StabilizerTransitiveGeneral
 
 section OppositePairs
@@ -362,7 +305,7 @@ theorem exists_smul_eq_smul_eq (hP : IsGeneralizedPolygon Γ 4) (hT : IsThick Γ
   have hy₂ : Γ.dist x' (g₁ • y) = 4 := by
     rw [hg₁, h] at hdist
     exact hdist
-  obtain ⟨g₂, hg₂x, hg₂y⟩ := exists_smul_eq_of_dist_eq_four hP hT hM hy₂ h'
+  obtain ⟨g₂, hg₂x, hg₂y⟩ := exists_smul_eq_of_dist_eq_four_faithful hP hT hM hy₂ h'
   refine ⟨g₂ * g₁, ?_, ?_⟩
   · calc
       (g₂ * g₁) • x = g₂ • (g₁ • x) := by rw [mul_smul]

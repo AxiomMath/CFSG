@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBd9Lie
 public import CFSG.Quasithin.EmptyFaithful.SBd14Lie
 public import CFSG.Quasithin.EmptyFaithful.SBd14Ind
 public import CFSG.Quasithin.EmptyFaithful.SBd14Tr
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -36,7 +39,7 @@ theorem exists_borelModel {L Q : Subgroup G}
     exact h1.of_equiv ((Subgroup.center ↥L).equivMapOfInjective L.subtype L.subtype_injective).symm
   have hT : IsSylowTwoOf ((Q.subgroupOf L).map ρ₀) ⊤ :=
     isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hQ) ρ₀ hsurj₀
-  obtain ⟨φ, hφ⟩ := SzN2.exists_mulEquiv_map_eq isSylowTwoOf_projUnitriangular hT
+  obtain ⟨φ, hφ⟩ := SzN2.exists_mulEquiv_map_eq Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU hT
   refine ⟨K, inferInstance, hKfin, inferInstance, φ.toMonoidHom.comp ρ₀, hK4, ?_⟩
   exact
     { surj := φ.surjective.comp hsurj₀
@@ -45,57 +48,6 @@ theorem exists_borelModel {L Q : Subgroup G}
         rw [MonoidHom.ker_comp_of_injective _ _ φ.injective, hker₀]
         exact hZp
       map_eq := by rw [← Subgroup.map_map]; exact hφ }
-
-omit [Finite G] in
-theorem mem_sup_of_commute' {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have e : A ⊔ B = Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [e] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y hx hy ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have := h a' ha' b hb
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← this]
-      _ = a * a' * (b * b') := by group
-  | inv x hx ih =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ih
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a ha b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a * b = b * a := this
-        calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by group
-          _ = (b * a)⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem commutator_mul_central {c₁ c₂ q₁ q₂ : G} (h1 : q₁ * c₂ = c₂ * q₁) (h2 : q₁ * q₂ = q₂ * q₁)
-    (h3 : q₂ * c₁ = c₁ * q₂) : ⁅c₁ * q₁, c₂ * q₂⁆ = ⁅c₁, c₂⁆ := by
-  have h3' : q₂ * c₁⁻¹ = c₁⁻¹ * q₂ := by
-    have := congrArg (fun z => c₁⁻¹ * z * c₁⁻¹) h3
-    simpa [mul_assoc] using this.symm
-  have h2' : q₁ * q₂⁻¹ = q₂⁻¹ * q₁ := by
-    have := congrArg (fun z => q₂⁻¹ * z * q₂⁻¹) h2
-    simpa [mul_assoc] using this.symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc c₁ * q₁ * (c₂ * q₂) * (q₁⁻¹ * c₁⁻¹) * (q₂⁻¹ * c₂⁻¹)
-      = c₁ * (q₁ * c₂) * q₂ * q₁⁻¹ * c₁⁻¹ * q₂⁻¹ * c₂⁻¹ := by group
-    _ = c₁ * (c₂ * q₁) * q₂ * q₁⁻¹ * c₁⁻¹ * q₂⁻¹ * c₂⁻¹ := by rw [h1]
-    _ = c₁ * c₂ * (q₁ * q₂ * q₁⁻¹) * c₁⁻¹ * q₂⁻¹ * c₂⁻¹ := by group
-    _ = c₁ * c₂ * q₂ * c₁⁻¹ * q₂⁻¹ * c₂⁻¹ := by
-        rw [h2]; group
-    _ = c₁ * c₂ * (q₂ * c₁⁻¹) * q₂⁻¹ * c₂⁻¹ := by group
-    _ = c₁ * c₂ * (c₁⁻¹ * q₂) * q₂⁻¹ * c₂⁻¹ := by rw [h3']
-    _ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by group
 
 omit [Finite G] in
 theorem IsCorner.inv' {K : Type} [Field K] {y : projectiveSL 3 K} (h : IsCorner y) :
@@ -176,7 +128,7 @@ theorem lie_outer {L Q V₂ : Subgroup G} {d : G}
     intro x hx hmem
     have hcomm : ∀ a ∈ V₂, ∀ b ∈ centerOf L, a * b = b * a := fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp hb.2 a (hVL ha)
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute' hcomm hmem
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
     have hbL : b ∈ L := hb.1
     have h1 : ρ ⟨a * b, hx⟩ = ρ ⟨a, hVL ha⟩ := by
       have e : (⟨a * b, hx⟩ : ↥L) = ⟨a, hVL ha⟩ * ⟨b, hbL⟩ := rfl
@@ -278,7 +230,7 @@ theorem lie_outer {L Q V₂ : Subgroup G} {d : G}
   have hZcomm : centerOf L ≤ ⁅Q, Q⁆ := by
     intro z hz
     have hzL : z ∈ L := hz.1
-    have hzc : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := (mem_centerOf_iff).mp hz
+    have hzc : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := (C35Pf.mem_centerOf_iff).mp hz
     have hzQ : (⟨z, hzL⟩ : ↥L) ∈ Q.subgroupOf L := Subgroup.mem_subgroupOf.mpr (hZQ hz)
     have h1 := mem_commutator_of_central hq.1 hQLp hQLidx hzc hzQ
     have h2 : (z : G) ∈ Subgroup.map L.subtype ⁅Q.subgroupOf L, Q.subgroupOf L⁆ :=
@@ -337,7 +289,7 @@ theorem lie_outer {L Q V₂ : Subgroup G} {d : G}
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
     obtain ⟨c₁, hc₁, q₁, hq₁, rfl⟩ := hdec' a ha
     obtain ⟨c₂, hc₂, q₂, hq₂, rfl⟩ := hdec' b hb
-    rw [commutator_mul_central (hQ₀c q₁ hq₁ c₂ (hQ₁Q hc₂)) (hQ₀c q₁ hq₁ q₂ (hQ₀Q hq₂))
+    rw [commutator_mul_commuting (hQ₀c q₁ hq₁ c₂ (hQ₁Q hc₂)) (hQ₀c q₁ hq₁ q₂ (hQ₀Q hq₂))
       (hQ₀c q₂ hq₂ c₁ (hQ₁Q hc₁))]
     exact Q₁.mul_mem (Q₁.mul_mem (Q₁.mul_mem hc₁ hc₂) (Q₁.inv_mem hc₁)) (Q₁.inv_mem hc₂)
   intro x hx

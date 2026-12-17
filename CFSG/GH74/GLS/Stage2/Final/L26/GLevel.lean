@@ -84,7 +84,7 @@ theorem S_inf_WC_le_pLayerOf (hctx : Stage2Ctx G z k S)
   have : (pLayer ↥(Cen z) 2).Characteristic := pLayer_characteristic
   have hwL : w ∈ pLayer ↥(Cen z) 2 :=
     mem_of_two_pow_of_mem_sup_odd (fun n hn => coprime_orderOf_of_mem_pPrimeCore hn) hwsup hw2
-  rw [pLayerOf_eq_map]
+  rw [P34.pLayerOf_eq_map_P34]
   exact ⟨w, hwL, hws⟩
 
 theorem lemma26_of_layer_data (hctx : Stage2Ctx G z k S)
@@ -104,7 +104,7 @@ theorem lemma26_of_layer_data (hctx : Stage2Ctx G z k S)
     obtain ⟨a, ha⟩ := hSp ⟨u, huS⟩
     have h3 : (⟨u, hctx.S_le_Cen huS⟩ : ↥(Cen z)) ^ (2 ^ a) = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val ha)
-    have h5 := eq_one_of_mem_pPrimeCore_of_two_pow hmem h3
+    have h5 := Generic.BProg.B2.T1KleM.eq_one_of_mem_pPrimeCore hmem h3
     simpa using congrArg Subtype.val h5
   have hz1 : z ≠ 1 := fun h => by
     have := hctx.orderOf_z
@@ -134,7 +134,7 @@ theorem lemma26_of_layer_data (hctx : Stage2Ctx G z k S)
   have hE := layer_le_commutator h2 hnc
   have hLz := pLayer_le_commutator_of_bar (⟨t, htC⟩ : ↥(Cen z)) hE
   have hLG : pLayerOf 2 (Cen z) ≤ ⁅Cen z, Subgroup.zpowers t⁆ := by
-    rw [pLayerOf_eq_map]
+    rw [P34.pLayerOf_eq_map_P34]
     have hmap : (⁅(⊤ : Subgroup ↥(Cen z)), Subgroup.zpowers (⟨t, htC⟩ : ↥(Cen z))⁆).map (Cen z).subtype =
         ⁅Cen z, Subgroup.zpowers t⁆ := by
       rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, MonoidHom.map_zpowers]
@@ -142,7 +142,7 @@ theorem lemma26_of_layer_data (hctx : Stage2Ctx G z k S)
     rw [← hmap]
     exact Subgroup.map_mono hLz
   have hperf : Group.IsPerfect ↥(pLayerOf 2 (Cen z)) := by
-    rw [pLayerOf_eq_map]
+    rw [P34.pLayerOf_eq_map_P34]
     have : Group.IsPerfect ↥(pLayer ↥(Cen z) 2) :=
       Subgroup.isPerfect_iff.mpr (CFSG.ComponentClassification.UnbalancedCorr.pLayer_two_isPerfect _)
     exact Group.IsPerfect.map _

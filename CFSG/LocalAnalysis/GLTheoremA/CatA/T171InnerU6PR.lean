@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Tools
 import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
 import CFSG.GroupTheory.PerfectCoverProduct
 import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Ja
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem stepPR_holds :
   have hbD : b ∈ D := Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
   have hDleB : D ≤ B :=
     sup_le (Subgroup.zpowers_le.mpr hc.mem) (Subgroup.zpowers_le.mpr hbB)
-  have hcomm_bx : b * x = x * b := isElemAbelian_commute hBel hbB hc.mem
+  have hcomm_bx : b * x = x * b := RankThreeUC.S15.tiPair_comm hBel hbB hc.mem
   have hDinfo := Prop53.isElemAbelian_card_sup_zpowers (p := 3) Nat.prime_three
     (a := b) (b := x) hcomm_bx hb3 hx3 hx1 hb_not_zp
   have hDel : IsElemAbelian 3 D := by
@@ -192,7 +194,7 @@ theorem stepPR_holds :
   have hJ_le_M : J ≤ M := Subgroup.map_subtype_le Q
   have hJ_le_L : J ≤ L := hJ_le_M.trans hML
   have hJqs : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective Q M.subtype M.subtype_injective) hQqs
   have hJnormal : (J.subgroupOf M).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJ_le_M, hJ_eq]
@@ -288,7 +290,7 @@ theorem stepPR_holds :
     norm_num at h11J
   · obtain ⟨e6⟩ := hA6
     have hcard : Nat.card J = 360 := by
-      rw [Nat.card_congr e6.toEquiv, CFSG.StandardType.IOneOrthEnd.card_alternatingGroup_six]
+      rw [Nat.card_congr e6.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rw [hcard] at h11J
     norm_num at h11J
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.Rank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.X1Setup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem card_centralizer_L1 (S : Setup L z t F L1 N) (hR : RankFour L)
   have hzc : zpowers y ≤ centralizer (Cy : Set G) := by
     rw [Subgroup.zpowers_le]
     exact mem_centralizer_iff.2 fun c hc => (hyC c hc).symm
-  have hbb : ∀ b ∈ zpowers y, b = 1 ∨ b = y := fun b hb => mem_zpowers_involution hy2 hb
+  have hbb : ∀ b ∈ zpowers y, b = 1 ∨ b = y := fun b hb => zpowers_cases hy2 hb
   have hCyc : ∀ a ∈ Cy, ∀ a' ∈ Cy, a * a' = a' * a := fun a ha a' ha' =>
     hcomm a (hCyL ha) a' (hCyL ha')
   have hCys : ∀ a ∈ Cy, a * a = 1 := fun a ha => hsq a (hCyL ha)

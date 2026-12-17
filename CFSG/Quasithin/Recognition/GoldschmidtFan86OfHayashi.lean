@@ -14,28 +14,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mem_pCoreOf_iff_pCore (L : Subgroup G) (x : ↥L) :
-    (x : G) ∈ pCoreOf 2 L ↔ x ∈ CFSG.Open.pCore 2 ↥L := by
-  unfold pCoreOf
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    exact (Subtype.ext hyx : y = x) ▸ hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-theorem charTwo_top_of_charTwo (L : Subgroup G) (h : CharTwo L) : CharTwo (⊤ : Subgroup ↥L) := by
-  intro x hx
-  rw [CFSG.Quasithin.pCoreOf_top]
-  have hxc : (x : G) ∈ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
-    intro y hy
-    have hy' : (⟨y, pCoreOf_le 2 L hy⟩ : ↥L) ∈ CFSG.Open.pCore 2 ↥L :=
-      (mem_pCoreOf_iff_pCore L ⟨y, pCoreOf_le 2 L hy⟩).1 hy
-    have hxc' := hx.2
-    rw [CFSG.Quasithin.pCoreOf_top] at hxc'
-    have := Subgroup.mem_centralizer_iff.mp hxc' _ hy'
-    exact congrArg Subtype.val this
-  exact (mem_pCoreOf_iff_pCore L x).1 (h ⟨x.2, hxc⟩)
-
 end General
 
 section Hyp

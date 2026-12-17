@@ -2,17 +2,13 @@ module
 
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalLevels
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S265G
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.EvenOddRadical
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 variable
   {τ : Tag} {K : Type} [Field K] [Finite K]
@@ -103,7 +99,7 @@ theorem exists_fixed_of_odd_level {f : ℕ} (hf : Odd f) (hK : Nat.card K = 2 ^ 
     have hmod : Fintype.card (Function.fixedPoints T) % 3 = 2 := by
       have h' : 2 ^ (f * (levelRoots τ J d).ncard) % 3 =
           Fintype.card (Function.fixedPoints T) % 3 := h
-      rw [← h', two_pow_mod_three_of_odd (hf.mul hodd)]
+      rw [← h', two_pow_mod_three_odd (hf.mul hodd)]
     by_contra hcon
     push Not at hcon
     have hsub : Function.fixedPoints T ⊆ {1} := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerCorrespondenceTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBComponentRecovery
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -11,12 +15,6 @@ open CFSG CFSG.LocalCores Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_subgroupOf_of_mem {M C : Subgroup G} {g : C}
-    (hg : (g : G) ∈ normalizer (M : Set G)) : g ∈ normalizer (M.subgroupOf C : Set C) := by
-  rw [mem_normalizer_iff]
-  intro y
-  exact mem_normalizer_iff.mp hg y
 
 theorem map_pPrimeCore_centralizer_of_mulAut (e : MulAut G) (x : G) :
     ((pPrimeCore 2 (centralizer ({x} : Set G))).map (centralizer ({x} : Set G)).subtype).map
@@ -85,7 +83,7 @@ theorem exists_conjugate_le_of_sylow {H S E : Subgroup G}
   obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H P₀ Q
   refine ⟨g, g.2, fun y hy => ?_⟩
-  rw [mem_conjugate_iff] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy
   have h1 : (⟨g * y * (g : G)⁻¹, hEH hy⟩ : H) ∈ (Q : Subgroup H) :=
     hQ (show (⟨g * y * (g : G)⁻¹, hEH hy⟩ : H) ∈ E.subgroupOf H from hy)
   rw [← hg, Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
@@ -199,7 +197,7 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
     hcoreJ.symm.trans hcoreL
   have hNX : ∀ {X : Subgroup G} {g : G}, g ∈ normalizer (X : Set G) →
       g ∈ normalizer ((pPrimeCore 2 X).map X.subtype : Set G) := fun hg =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ (pPrimeCore 2 _) hg
+    normalizer_le_normalizer_map_characteristic _ (pPrimeCore 2 _) hg
   have hcoreg : ∀ {X : Subgroup G} {g : G}, g ∈ normalizer (X : Set G) →
       ∀ n ∈ (pPrimeCore 2 X).map X.subtype,
         n⁻¹ * g⁻¹ * n * g ∈ (pPrimeCore 2 X).map X.subtype := by
@@ -214,9 +212,9 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
     have : (pLayer ↥(J ⊓ centralizer ({b} : Set G)) 2).Characteristic :=
       CatalogueBPrimeJoin.pLayer_characteristic
     rw [hT]
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+    exact normalizer_le_normalizer_map_characteristic
       (J ⊓ centralizer ({b} : Set G)) (pLayer ↥(J ⊓ centralizer ({b} : Set G)) 2)
-      (normalizer_inf_mem hgJ (le_normalizer hgb))
+      (mem_normalizer_inf_of_mem hgJ (le_normalizer hgb))
   have hAL : centralizer ({b} : Set G) ⊓ normalizer (J : Set G) ≤ normalizer (L : Set G) := by
     set Cb := centralizer ({b} : Set G) with hCb
     have hT'L' : T.subgroupOf Cb ≤ L.subgroupOf Cb := fun y hy =>
@@ -238,7 +236,7 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
     have hgT : (⟨g, hgb⟩ : Cb) ∈ normalizer (T.subgroupOf Cb : Set Cb) :=
       mem_normalizer_subgroupOf_of_mem (hAT hg)
     have hL' := hrec (MulAut.conj (⟨g, hgb⟩ : Cb)) (mem_normalizer_iff_map_conj_eq.mp hgT)
-    exact mem_normalizer_of_subgroupOf hLb (mem_normalizer_iff_map_conj_eq.mpr hL')
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hLb (mem_normalizer_iff_map_conj_eq.mpr hL')
   have hker : ∀ g ∈ centralizer ({b} : Set G) ⊓ normalizer (J : Set G),
       (∀ j ∈ J, j⁻¹ * g⁻¹ * j * g ∈ (pPrimeCore 2 J).map J.subtype) ↔
         (∀ l ∈ L, l⁻¹ * g⁻¹ * l * g ∈ (pPrimeCore 2 L).map L.subtype) := by
@@ -305,14 +303,14 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
       (IsPGroup.of_card hcard)
     have hhQ : h ∈ normalizer ((centralizer ({a} : Set G) ⊓ normalizer (J : Set G) ⊓
         coreActionKernel J : Subgroup G) : Set G) :=
-      normalizer_inf_mem (le_normalizer hh)
+      mem_normalizer_inf_of_mem (le_normalizer hh)
         (normalizer_le_normalizer_coreActionKernel J (mem_inf.mp hh).2)
     have hEhL : conjugate E h ≤
         centralizer ({b} : Set G) ⊓ normalizer (L : Set G) ⊓ coreActionKernel L := by
       intro y hy
       have hyS := hEh hy
       have hyQ : y ∈ centralizer ({a} : Set G) ⊓ normalizer (J : Set G) ⊓ coreActionKernel J := by
-        rw [mem_conjugate_iff] at hy
+        rw [SolAltLit.mem_conjugate_iff_conj] at hy
         have h1 := (mem_normalizer_iff.mp (inv_mem hhQ) _).mp (hEQ hy)
         rwa [show h⁻¹ * (h * y * h⁻¹) * h⁻¹⁻¹ = y by group] at h1
       have hyK := (mem_coreActionKernel.mp (mem_inf.mp hyQ).2).2
@@ -342,7 +340,7 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
   · intro x hU
     obtain ⟨-, hxo, hax, -, -, hJx, -⟩ := gsUnbalancingTriple_iff.mp hU
     have hxN : x ∈ normalizer (J : Set G) := by
-      have h := le_normalizer_commutator (zpowers x) J
+      have h := Subgroup.normalizer_commutator_ge_left (zpowers x) J
       rw [commutator_comm, hJx] at h
       exact h (mem_zpowers x)
     have hxH : x ∈ centralizer ({a} : Set G) ⊓ normalizer (J : Set G) :=
@@ -350,7 +348,7 @@ theorem isomorphic_correspondence_sylow_growth {a b : G} {J L : Subgroup G}
     have hx2 : IsPGroup 2 (zpowers x) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
     obtain ⟨h, hh, hxS⟩ := exists_conjugate_le_of_sylow ⟨P₀, hP₀⟩ (zpowers_le.mpr hxH) hx2
-    have hxhS : h⁻¹ * x * h ∈ S := hxS (conj_mem_conjugate (mem_zpowers x) h)
+    have hxhS : h⁻¹ * x * h ∈ S := hxS (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_zpowers x) h)
     refine ⟨h, hh, hxhS, ?_⟩
     have hU' := gsUnbalancingTriple_conj hU (mem_inf.mp hh).1 (mem_inf.mp hh).2
     exact unbalancing_triple_correspondence_transfer hU' hC.1

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.NT44.PermutationModel
 public import CFSG.GH74.GLS.NT44.PermutationActions
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.LocalAnalysis.StandardType.PSL3FourThreeFixedPoints
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -118,6 +120,7 @@ private theorem restriction_facts
   obtain ⟨-, hp0Point, -, -, hchain, horbit, hwords⟩ := h
   exact ⟨hp0Point, hchain, horbit, hwords⟩
 
+set_option maxRecDepth 100000 in
 private theorem p0_word_facts
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -130,6 +133,7 @@ private theorem p0_word_facts
   have h := allLt_spec (restriction_facts hcheck).words i.isLt
   simpa only [Bool.and_eq_true] using h
 
+set_option maxRecDepth 100000 in
 private theorem p0_lift_coe
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -432,6 +436,7 @@ private theorem sp_extract_get
     getElem!_pos _ i (by omega), Array.getElem_extract]
   simp
 
+set_option maxRecDepth 100000 in
 private theorem p0_raw_point_eq
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -450,6 +455,7 @@ private theorem p0_raw_point_eq
   rw [sp_extract_get (shape_facts hcheck).spSize i.isLt] at h
   exact h
 
+set_option maxRecDepth 100000 in
 private theorem p0_pointEmbedding
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -535,14 +541,7 @@ theorem original_p0_finite_spec
 
 private theorem factorization_two_322560 : (322560 : ℕ).factorization 2 = 10 := by
   rw [show (322560 : ℕ) = 2 ^ 10 * 315 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-private theorem factorization_two_241920 : (241920 : ℕ).factorization 2 = 8 := by
-  rw [show (241920 : ℕ) = 2 ^ 8 * 945 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
@@ -604,6 +603,7 @@ private theorem original_model_counts
     exact hcardDvd
   exact ⟨hKhatCard, hcenterKhat, hAutDvd⟩
 
+set_option maxRecDepth 100000 in
 private theorem card_P0
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -671,7 +671,7 @@ private theorem t_card_eq_prime_part
   have h2410 : (241920 : ℕ) ≠ 0 := by norm_num
   have hle : (Nat.card (MulAut Khat)).factorization 2 ≤ 8 := by
     have h := (Nat.factorization_le_iff_dvd hAut0 h2410).mpr hAutDvd 2
-    rwa [factorization_two_241920] at h
+    rwa [factorization_241920] at h
   have h256 : 2 ^ 8 ∣ Nat.card (MulAut Khat) := by
     rw [show (2 : ℕ) ^ 8 = 256 by norm_num, ← hTcard]
     exact Subgroup.card_subgroup_dvd_card (PermutationActions.T hcheck)
@@ -692,8 +692,6 @@ private theorem t_card_eq_prime_part
   letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   Sylow.ofCard (PermutationActions.T hcheck) (by exact t_card_eq_prime_part hcheck)
 
-private instance factPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 private theorem p0_comap_conj
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map
@@ -706,7 +704,7 @@ private theorem p0_comap_conj
   have hcenter : Nat.card (Subgroup.center Khat) = 16 :=
     (original_model_counts hcheck).2.1
   have hkerEq : j.ker = Subgroup.center Khat := by
-    simpa [j] using (CFSG.GroupTheory.ker_conj_eq_center (G := Khat))
+    simpa [j] using (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj (X := Khat))
   have hker : IsPGroup 2 j.ker := by
     rw [hkerEq]
     exact IsPGroup.of_card (n := 4) (by rw [hcenter]; norm_num)

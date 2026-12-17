@@ -26,8 +26,8 @@ theorem ggUniversalFacts_of_lift {D : UniversalRootDatum U} {n : Fin D.rank → 
     ggSimpleRootGroupsRigid_of_rigid (ggRootGroupsRigid_of_steinberg hct hext), ?_⟩
   · unfold GGRootsGenerate ggSub
     exact hct.iSup_eq_top
-  · refine ⟨Pi.single ⟨0, hr⟩ 1, single_mem_roots _, fun hle => ?_⟩
-    apply hext.ne_bot _ (single_mem_roots ⟨0, hr⟩)
+  · refine ⟨Pi.single ⟨0, hr⟩ 1, AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem _, fun hle => ?_⟩
+    apply hext.ne_bot _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem ⟨0, hr⟩)
     rw [Subgroup.eq_bot_iff_forall]
     intro u hu
     refine hext.eq_one_of_mem_normalizer ⟨0, hr⟩ u hu ?_

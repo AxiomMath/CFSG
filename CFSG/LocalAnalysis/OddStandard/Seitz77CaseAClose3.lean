@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAClose2
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGal
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAClose1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,11 +84,6 @@ theorem comm_mem_S₀ (x y : T) : (x : G) * y * (x : G)⁻¹ * (y : G)⁻¹ ∈ 
 end CloseData
 
 
-theorem relIndex_map_subtype_eq_index {T : Subgroup G} (K : Subgroup ↥T) :
-    (K.map T.subtype).relIndex T = K.index := by
-  unfold Subgroup.relIndex
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective T.subtype_injective]
-
 theorem index_ker_eq_two (hF : Nat.card F = 16) {T : Subgroup G} [Finite G]
     (ψ' : ↥T →* RingAut F) (h2 : ∀ x, ψ' x * ψ' x = 1) (h1 : ∃ x, ψ' x ≠ 1) :
     ψ'.ker.index = 2 := by
@@ -105,16 +103,6 @@ theorem index_ker_eq_two (hF : Nat.card F = 16) {T : Subgroup G} [Finite G]
   have hne0 : ψ'.ker.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have := Subgroup.index_ker ψ'
   omega
-
-omit [Field F] [Finite F] [CharP F 2] in
-theorem mem_map_subtype_ker_iff {T : Subgroup G} {M : Type*} [Group M] (θ : ↥T →* M) {g : G}
-    (hg : g ∈ T) : g ∈ θ.ker.map T.subtype ↔ θ ⟨g, hg⟩ = 1 := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact MonoidHom.mem_ker.mp hz
-  · intro h
-    exact ⟨⟨g, hg⟩, MonoidHom.mem_ker.mpr h, rfl⟩
 
 namespace CloseData
 
@@ -166,7 +154,7 @@ theorem false_of_exists_sq_ne_one [Finite G]
           simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := ringAut_pow_four S.card_F _
   have hMidx : M.relIndex T = 2 := by
-    rw [relIndex_map_subtype_eq_index]
+    rw [relIndex_map_subtype]
     exact index_ker_eq_two S.card_F θ hθ2 ⟨x₀, hx₀⟩
   have hmemM : ∀ g (hg : g ∈ T), g ∈ M ↔ ψ ⟨g, hg⟩ * ψ ⟨g, hg⟩ = 1 := fun g hg =>
     mem_map_subtype_ker_iff θ hg
@@ -202,23 +190,6 @@ theorem false_of_exists_sq_ne_one [Finite G]
 
 end CloseData
 
-theorem card_centralizer_conj (t x : G) :
-    Nat.card ↥(centralizer ({x⁻¹ * t * x} : Set G)) = Nat.card ↥(centralizer ({t} : Set G)) := by
-  have : centralizer ({x⁻¹ * t * x} : Set G) =
-      (centralizer ({t} : Set G)).map (MulAut.conj x⁻¹).toMonoidHom := by
-    ext z
-    rw [mem_map_conj_iff, inv_inv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro hz
-      calc x * z * x⁻¹ * t = x * (z * (x⁻¹ * t * x)) * x⁻¹ := by group
-        _ = x * ((x⁻¹ * t * x) * z) * x⁻¹ := by rw [hz]
-        _ = t * (x * z * x⁻¹) := by group
-    · intro hz
-      calc z * (x⁻¹ * t * x) = x⁻¹ * (x * z * x⁻¹ * t) * x := by group
-        _ = x⁻¹ * (t * (x * z * x⁻¹)) * x := by rw [hz]
-        _ = x⁻¹ * t * x * z := by group
-  rw [this, card_map_conj]
-
 theorem card_P_ge [Finite G]
     (h : Hyp G A) (d : Datum A) :
     128 ≤ Nat.card d.P := by
@@ -249,7 +220,7 @@ theorem false_of_sq_eq_one [Finite G]
   let U₁ : Subgroup G := ψ.ker.map T.subtype
   have hU₁T : U₁ ≤ T := Subgroup.map_subtype_le _
   have hidx : U₁.relIndex T = 2 := by
-    rw [relIndex_map_subtype_eq_index]
+    rw [relIndex_map_subtype]
     exact index_ker_eq_two S.card_F ψ hβ ⟨C.tT, C.ψ_t_ne_one⟩
   have htU : d.t ∉ U₁ := fun hmem =>
     C.ψ_t_ne_one ((mem_map_subtype_ker_iff ψ C.t_mem).1 hmem)
@@ -307,7 +278,7 @@ theorem false_of_sq_eq_one [Finite G]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact isSylowOf_iff.2 hext
   have hcardK : Nat.card ↥(T ⊓ centralizer ({y} : Set G)) = Nat.card d.P := by
-    rw [hsyl.card_eq, d.P_isSylow_centralizer.card_eq, hy, card_centralizer_conj]
+    rw [hsyl.card_eq, d.P_isSylow_centralizer.card_eq, hy, card_centralizer_inv_mul_mul_eq]
   have := card_P_ge h d
   omega
 

@@ -4,21 +4,14 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 @[expose] public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.CSide
 
 open Module
-
-private lemma cSide_linFix_add_self {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (v : V) :
-    v + v = 0 := by
-  rw [add_eq_zero_iff_eq_neg]
-  rw [← neg_one_smul (ZMod 2) v, CharTwo.neg_eq (1 : ZMod 2), one_smul]
-
-private lemma cSide_linFix_neg_eq_self {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (v : V) : -v = v := by
-  rw [← neg_one_smul (ZMod 2) v, CharTwo.neg_eq (1 : ZMod 2), one_smul]
 
 private lemma cSide_linFix_card_fixed_eq_card_ker {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] (b : V ≃ₗ[ZMod 2] V) :
@@ -30,12 +23,12 @@ private lemma cSide_linFix_card_fixed_eq_card_ker {V : Type*} [AddCommGroup V]
   constructor
   · intro h
     have h' : (b : V →ₗ[ZMod 2] V) v = v := by simpa using h
-    rw [h', cSide_linFix_add_self]
+    rw [h', f2_add_self]
   · intro h
     rw [add_eq_zero_iff_eq_neg] at h
     have h' : (b : V →ₗ[ZMod 2] V) v = v := by
       rw [h]
-      exact cSide_linFix_neg_eq_self v
+      exact neg_eq_self' v
     simpa using h'
 
 private lemma cSide_linFix_card_ker_eq_two_pow_finrank {V : Type*} [AddCommGroup V]
@@ -78,7 +71,7 @@ theorem cSide_card_fix_of_free {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [
     rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.add_apply, one_apply_eq_self]
     rw [map_add, hbb]
     rw [add_assoc, ← add_assoc ((b : V →ₗ[ZMod 2] V) v) ((b : V →ₗ[ZMod 2] V) v) v,
-      cSide_linFix_add_self ((b : V →ₗ[ZMod 2] V) v), zero_add, cSide_linFix_add_self v]
+      f2_add_self ((b : V →ₗ[ZMod 2] V) v), zero_add, f2_add_self v]
   have hle : LinearMap.range f ≤ LinearMap.ker f :=
     LinearMap.range_le_ker_iff.mpr hcomp
   have hmono : finrank (ZMod 2) (LinearMap.range f) ≤ finrank (ZMod 2) (LinearMap.ker f) :=

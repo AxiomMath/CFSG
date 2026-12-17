@@ -13,7 +13,7 @@ theorem gomiAtomsOnlyTop_of_mulEquiv_alternatingGroup_six
     {K : Type} [Group K] [Finite K] (e : K ≃* alternatingGroup (Fin 6)) : GomiAtomsOnlyTop K := by
   obtain ⟨_, P₁, P₂, h⟩ := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.twoPar_alt_six
   obtain ⟨P₁', P₂', h'⟩ := h.exists_of_equiv e.symm
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (default : Sylow 2 K))
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (default : Sylow 2 K))
   exact gomiAtomsOnlyTop_of_twoPar h'
 
 end CFSG.GroupTheory

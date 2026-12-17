@@ -62,6 +62,7 @@ theorem dSub_basis_fixed : ∀ n ∈ dSubList, ∀ m ∈ combos (dSubBasis n), �
     dSubMem n u = true → actM (dCols u) m = m := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem dSub_fixed_mem : ∀ n ∈ dSubList, ∀ m < 2 ^ 11,
     (∀ u < 16, dSubMem n u = true → actM (dCols u) m = m) → m ∈ combos (dSubBasis n) := by
   decide +kernel

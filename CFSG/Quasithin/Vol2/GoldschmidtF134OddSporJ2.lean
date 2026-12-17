@@ -4,14 +4,12 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporArith
 public import CFSG.Quasithin.Background.E2TwoProofSporJ2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Sporadic.J2
-public import Certificates.Certificate3139
 public import Certificates.Certificate4142
 public import Certificates.Certificate7125
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -27,7 +25,7 @@ theorem overgroups_card_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgr
     Z = ⊤ ∨ Q (Nat.card Z) := by
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)

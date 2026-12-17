@@ -8,6 +8,8 @@ public import CFSG.Monster.B.Pinned.Primes.FiveWords
 public import CFSG.Monster.B.Pinned.Primes.Data
 public import CFSG.RankThree.Native.BFiveHCheckInputs
 public import CFSG.Monster.B.Cbar.SimpleBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -19,6 +21,7 @@ open CFSG.KC.BM CFSG.KC.BM.Reg CFSG.KC.BM.PcFive CFSG.Monster.B CFSG.Monster.B.P
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 
 set_option maxRecDepth 100000
+set_option shiftLeft.threshold 1000000
 
 section Hom
 
@@ -159,6 +162,7 @@ theorem x_ne_one : xFive ≠ 1 := by
   rw [pow_one, ← five_bridge.1, e, map_one] at h
   exact h rfl
 
+set_option maxRecDepth 100000 in
 theorem h4_ne_one : hFive ^ 4 ≠ 1 := by
   intro e
   have h := orbOK_sound (V := CFSG.KC.BM.Five.Voh) (A := CFSG.KC.BM.Five.f86) (m := 8) (m₁ := 7)
@@ -166,22 +170,17 @@ theorem h4_ne_one : hFive ^ 4 ≠ 1 := by
   rw [← five_bridge.2, ← map_pow, e, map_one] at h
   exact h rfl
 
+set_option maxRecDepth 100000 in
 theorem w20_ne_one : wFive ^ 20 ≠ 1 := by
   intro e
   have h := orbOK_sound (V := CFSG.KC.BM.Five.Vow) (A := CFSG.KC.BM.Five.W) (m := 40) (m₁ := 39)
     rfl (by norm_num) CFSG.KC.BM.Five.wf_W CFSG.KC.BM.Five.ow_orb 20 (by norm_num) (by norm_num)
   have hW : stripMat CFSG.KC.BM.Five.W = bMat wFive := by
-    rw [← mul1 CFSG.KC.BM.Five.wf_f85 CFSG.KC.BM.Five.wf_H3
+    rw [← E35.mulA CFSG.KC.BM.Five.wf_f85 CFSG.KC.BM.Five.wf_H3
       (by bm_strips CFSG.KC.BM.Five.cW 69), h_three, wFive, map_mul, map_pow, five_bridge.1,
       five_bridge.2]
   rw [hW, ← map_pow, e, map_one] at h
   exact h rfl
-
-theorem conj_pow_eq {G : Type*} [Group G] (a b : G) (n : ℕ) :
-    (a⁻¹ * b * a) ^ n = a⁻¹ * b ^ n * a := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, pow_succ]; group
 
 theorem q_facts (i : Fin 4) : qFive i ^ 5 = 1 ∧ qFive i ≠ 1 := by
   have R := fiveRel_B
@@ -193,7 +192,7 @@ theorem q_facts (i : Fin 4) : qFive i ^ 5 = 1 ∧ qFive i ≠ 1 := by
   have conj : ∀ a b : NativeSporadic.B, b ^ 5 = 1 ∧ b ≠ 1 →
       (a⁻¹ * b * a) ^ 5 = 1 ∧ a⁻¹ * b * a ≠ 1 := by
     rintro a b ⟨h5, h1⟩
-    refine ⟨by rw [conj_pow_eq, h5]; group, fun e => h1 ?_⟩
+    refine ⟨by rw [CFSG.Wreathed.BrauerWong.inv_conj_pow, h5]; group, fun e => h1 ?_⟩
     calc b = a * (a⁻¹ * b * a) * a⁻¹ := by group
       _ = 1 := by rw [e]; group
   have h1 := conj hFive _ h0

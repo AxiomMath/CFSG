@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitCompTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46b
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public noncomputable section
 
@@ -76,7 +78,7 @@ theorem isTwoComponentIn_KBar (hFC : AutPSL2FieldCentralizerInput)
       (G := ↥(centralizer ({hσ.tBar i j} : Set (MBar β)))) (p := 2)
     exact (inferInstance :
       (pLayer ↥(centralizer ({hσ.tBar i j} : Set (MBar β))) 2).Normal).isSubnormal
-  · have hKperf : Group.IsPerfect ↥K := isPerfect_perfectResidual_map _
+  · have hKperf : Group.IsPerfect ↥K := SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _
     let e := subgroupOfEquivOfLe hKM
     have hperf' : Group.IsPerfect ↥(K.subgroupOf M) :=
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -85,7 +87,7 @@ theorem isTwoComponentIn_KBar (hFC : AutPSL2FieldCentralizerInput)
     obtain ⟨e₂⟩ := GSThmB.OddQuot.nonempty_quotient_pPrimeCore_equiv π
       GSThmB.OddQuot.not_two_dvd_card_ker (K.subgroupOf M)
     have hL := hσ.lieModel_bar_K hFC hKC i j
-    have := isSimpleGroup_of_lieModel_psl2 hL
+    have := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hq : IsQuasisimple (Bar K) :=
       (LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hL)).1
     let e' : ↥(K.subgroupOf M) ⧸ pPrimeCore 2 ↥(K.subgroupOf M) ≃* Bar K :=

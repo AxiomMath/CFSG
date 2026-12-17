@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -17,21 +22,6 @@ theorem IsD8.central_eq {P : Subgroup G} (h : IsD8 P) {z : G} (hzP : z ∈ P) (h
   rw [hzz₀]
   exact hz₀u
 
-theorem eq_of_mul_eq_of_inf_eq_bot {A B : Subgroup G} (hd : A ⊓ B = ⊥) {a a' b b' : G} (ha : a ∈ A)
-    (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem ha') ha, by rw [h1]; exact B.mul_mem hb' (B.inv_mem hb)⟩
-  rw [hd, Subgroup.mem_bot] at h2
-  have h3 : a = a' := by
-    have := mul_eq_one_iff_eq_inv.1 h2
-    exact (inv_injective this).symm
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
-
 theorem IsD8.exists_four_containing [Finite G] {P : Subgroup G} (h : IsD8 P) {p : G} (hpP : p ∈ P)
     (hp2 : p * p = 1) :
     ∃ D : Subgroup G, D ≤ P ∧ CFSG.IsElementaryAbelian 2 ↥D ∧ Nat.card ↥D = 4 ∧ p ∈ D := by
@@ -43,17 +33,17 @@ theorem IsD8.exists_four_containing [Finite G] {P : Subgroup G} (h : IsD8 P) {p 
     intro d hdP hd2 hd1 hdz
     have hcomm : ∀ x ∈ zpowers d, ∀ y ∈ zpowers z, x * y = y * x := by
       intro x hx y hy
-      rcases mem_zpowers_of_sq hd2 hx with rfl | rfl
+      rcases zpowers_cases hd2 hx with rfl | rfl
       · simp
-      · rcases mem_zpowers_of_sq hzz hy with rfl | rfl
+      · rcases zpowers_cases hzz hy with rfl | rfl
         · simp
         · exact hzc _ hdP
     have hdisj : zpowers d ⊓ zpowers z = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
-      rcases mem_zpowers_of_sq hd2 hy.1 with rfl | rfl
+      rcases zpowers_cases hd2 hy.1 with rfl | rfl
       · exact one_mem _
-      · rcases mem_zpowers_of_sq hzz hy.2 with h1 | h1
+      · rcases zpowers_cases hzz hy.2 with h1 | h1
         · exact absurd h1 hd1
         · exact absurd h1 hdz
     have hdcard : Nat.card ↥(zpowers d) = 2 := by
@@ -61,9 +51,9 @@ theorem IsD8.exists_four_containing [Finite G] {P : Subgroup G} (h : IsD8 P) {p 
     have hzcard : Nat.card ↥(zpowers z) = 2 := by
       rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact hzz) hz1]
     refine ⟨sup_le (zpowers_le.2 hdP) (zpowers_le.2 hzP),
-      isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_sq hd2)
-        (isElementaryAbelian_zpowers_of_sq hzz) hcomm, ?_⟩
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, hdcard, hzcard]
+      isElementaryAbelian_sup_of_commute (Thm1G33.elemAbelian_zpowers hd2)
+        (Thm1G33.elemAbelian_zpowers hzz) hcomm, ?_⟩
+    rw [card_sup_of_commute_of_inf hcomm hdisj, hdcard, hzcard]
   by_cases hp : p ≠ 1 ∧ p ≠ z
   · obtain ⟨h1, h2, h3⟩ := key p hpP hp2 hp.1 hp.2
     exact ⟨_, h1, h2, h3, Subgroup.mem_sup_left (mem_zpowers p)⟩
@@ -92,7 +82,7 @@ theorem card_le_six_of_swap [Finite G] {P P' F : Subgroup G} (hP : IsD8 P)
   have key : ∀ s : Finset (DihedralGroup 4), (∀ x ∈ s, x * x = 1) → s.card ≤ 6 := by
     decide +kernel
   have hdec : ∀ c : ↥F, ∃ p ∈ P, ∃ q ∈ P', (c : G) = p * q := fun c =>
-    mem_sup_of_commute hcomm (hF c.2)
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm (hF c.2)
   choose pf hpf qf hqf hc using hdec
   have hswap : ∀ c : ↥F, pf c = e * qf c * e⁻¹ ∧ qf c = e * pf c * e⁻¹ := by
     intro c
@@ -158,7 +148,7 @@ variable {a : G} {P Q T S : Subgroup G}
 theorem conj_fwd (h : Sec4Core a P Q T S) {X : Subgroup G}
     (hXn : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) {y : G} (hy : y ∈ X) :
     a * y * a⁻¹ ∈ conjugate X a := by
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have := hXn (a * a) h.a_sq_mem y hy
   have e : a * (a * y * a⁻¹) * a⁻¹ = a * a * y * (a * a)⁻¹ := by group
   rw [e]
@@ -172,7 +162,7 @@ theorem central_T_cases [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔ co
   have hPaT : conjugate P a ≤ T := h.conj_le h.P_le
   have hcomm := h.comm_P_conj
   rw [hTeq] at hwT
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hcomm hwT
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hwT
   have hpc : ∀ p' ∈ P, p' * p = p * p' := by
     intro p' hp'
     have h1 := hwc p' (h.P_le hp')
@@ -213,7 +203,7 @@ theorem mem_T_or_of_normalizer [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P
   have hzcT : ∀ t ∈ T, t * z = z * t := by
     intro t ht
     rw [hTeq] at ht
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hcomm ht
+    obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ht
     calc p * q * z = p * (q * z) := by group
       _ = p * (z * q) := by rw [← hcomm z hzP q hq]
       _ = (p * z) * q := by group
@@ -308,7 +298,7 @@ theorem le_T_of_elementary [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔
     {E : Subgroup G} (hEN : ∀ e ∈ E, e ∈ S ∧ e ∈ normalizer (T : Set G))
     (hEel : CFSG.IsElementaryAbelian 2 ↥E) (hE16 : 13 ≤ Nat.card ↥E) : E ≤ T := by
   by_contra hnot
-  obtain ⟨e, heE, heT⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨e, heE, heT⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hPaT : conjugate P a ≤ T := h.conj_le h.P_le
   obtain ⟨hEc, hEs⟩ := forall_of_isElementaryAbelian hEel
   have hae : a⁻¹ * e ∈ T := (hS e (hEN e heE).1 (hEN e heE).2).resolve_left heT
@@ -345,7 +335,7 @@ theorem le_T_of_elementary [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔
       rwa [e'] at h2
     · intro q hq
       have h1 : (a⁻¹ * e) * q * (a⁻¹ * e)⁻¹ ∈ conjugate P a := h.conj_norm h.P_norm _ hae q hq
-      have h2 := mem_conjugate_iff'.1 h1
+      have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
       have e' : a * ((a⁻¹ * e) * q * (a⁻¹ * e)⁻¹) * a⁻¹ = e * q * e⁻¹ := by group
       rwa [e'] at h2
     · rw [← hTeq]
@@ -364,7 +354,7 @@ theorem exists_mem_normalizer_not_mem [Finite G] {S N : Subgroup G} (hS : IsPGro
     refine lt_top_iff_ne_top.2 fun h0 => hne ?_
     exact le_antisymm hNS (Subgroup.subgroupOf_eq_top.1 h0)
   have hlt := Group.normalizerCondition_of_isNilpotent (N.subgroupOf S) hH
-  obtain ⟨n, hn, hnH⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨n, hn, hnH⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨(n : G), n.2, fun hnN => hnH hnN, fun y hy => ⟨?_, ?_⟩⟩
   · have h1 := (Subgroup.mem_normalizer_iff.1 hn ⟨y, hNS hy⟩).1 hy
     exact h1
@@ -399,7 +389,7 @@ theorem normalizer_T_eq [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔ co
     intro m hm
     have hinvol : ∀ u ∈ T, u * u = 1 → m * u * m⁻¹ ∈ T := by
       intro u huT hu2
-      obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hcomm (hTeq ▸ huT)
+      obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm (hTeq ▸ huT)
       have hpq : p * p * (q * q) = 1 * 1 := by
         calc p * p * (q * q) = p * (p * q) * q := by group
           _ = p * (q * p) * q := by rw [hcomm p hp q hq]
@@ -420,21 +410,21 @@ theorem normalizer_T_eq [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔ co
         exact this
       have hEel := isElementaryAbelian_sup_of_commute hDpel hDqel hDcomm
       have hEcard : Nat.card ↥(Dp ⊔ Dq) = 16 := by
-        rw [card_sup_of_commute_of_disjoint hDcomm hdisj, hDpcard, hDqcard]
+        rw [card_sup_of_commute_of_inf hDcomm hdisj, hDpcard, hDqcard]
       have hET : Dp ⊔ Dq ≤ T := sup_le (hDpP.trans h.P_le) (hDqPa.trans hPaT)
       have hE' := h.le_T_of_elementary hTeq hS (E := conjugate (Dp ⊔ Dq) m⁻¹) (by
         intro y hy
-        rw [mem_conjugate_iff'] at hy
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
         have hyN : y ∈ S ⊓ normalizer (T : Set G) := by
           have := hm _ (hTN₁ (hET hy))
           have e' : m * (m⁻¹ * y * m⁻¹⁻¹) * m⁻¹ = y := by group
           rwa [e'] at this
         exact hyN)
-        (isElementaryAbelian_conjugate hEel m⁻¹) (by rw [card_conjugate', hEcard]; norm_num)
+        (Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hEel m⁻¹) (by rw [Stage1.Thm3.Sec8.conjugate_card, hEcard]; norm_num)
       have hu : p * q ∈ Dp ⊔ Dq :=
         Subgroup.mul_mem _ (Subgroup.mem_sup_left hpDp) (Subgroup.mem_sup_right hqDq)
       have hmem : m * (p * q) * m⁻¹ ∈ conjugate (Dp ⊔ Dq) m⁻¹ := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e' : m⁻¹ * (m * (p * q) * m⁻¹) * m⁻¹⁻¹ = p * q := by group
         rw [e']
         exact hu
@@ -454,7 +444,7 @@ theorem normalizer_T_eq [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔ co
     have := hinv n⁻¹ (fun y hy => by simpa using (hnnorm y hy).2)
     intro t ht
     simpa using this t ht
-  exact mem_normalizer_of_two_sided h1 h2
+  exact mem_normalizer_of_conj' h1 h2
 
 theorem S_cases [Finite G] (h : Sec4Core a P Q T S) (hTeq : T = P ⊔ conjugate P a)
     (hS : ∀ n ∈ S, n ∈ normalizer (T : Set G) → n ∈ T ∨ a⁻¹ * n ∈ T) :

@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGFFSLFive
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFLin
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.Sec12.Notation
 import CFSG.RankThree.PartTwo.Sec4.Item47Diag
@@ -16,6 +15,10 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 @[expose] public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.RankThree.PartOne.S12.Hyp
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -16,31 +17,11 @@ namespace Sec128
 
 variable {G : Type} [Group G] [Finite G] {E : Subgroup G} {d y : G}
 
-theorem mem_normalizer_of_commutator_mem (hdE : d ∈ E)
-    (h : ∀ e ∈ E, y * e * y⁻¹ * e⁻¹ ∈ Subgroup.zpowers d) :
-    y ∈ Subgroup.normalizer (E : Set G) := by
-  have hforward : ∀ e ∈ E, y * e * y⁻¹ ∈ E := fun e he => by
-    have h1 : y * e * y⁻¹ * e⁻¹ ∈ E := Subgroup.zpowers_le.mpr hdE (h e he)
-    simpa [mul_assoc] using E.mul_mem h1 he
-  let f : E → E := fun e => ⟨y * e * y⁻¹, hforward e e.2⟩
-  have hinj : Function.Injective f := fun e e' hee' => by
-    apply Subtype.ext
-    have := congrArg Subtype.val hee'
-    simpa [f] using this
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨fun he => hforward e he, fun he => ?_⟩
-  obtain ⟨e', he'⟩ := hsurj ⟨y * e * y⁻¹, he⟩
-  have h2 : y * (e' : G) * y⁻¹ = y * e * y⁻¹ := congrArg Subtype.val he'
-  have h3 : (e' : G) = e := by simpa using h2
-  exact h3 ▸ e'.2
-
 theorem torusHasTransvection_of_commutators {p : ℕ} [Fact p.Prime] (hE : IsElementaryAbelian p E)
     (hdE : d ∈ E) (hd1 : d ≠ 1) {a : G} (haE : a ∈ E) (hyd : y * d * y⁻¹ = d)
     (hya : y * a * y⁻¹ ≠ a) (h : ∀ e ∈ E, y * e * y⁻¹ * e⁻¹ ∈ Subgroup.zpowers d) :
     torusHasTransvection p E := by
-  have hy : y ∈ Subgroup.normalizer (E : Set G) := mem_normalizer_of_commutator_mem hdE h
+  have hy : y ∈ Subgroup.normalizer (E : Set G) := e6QTwoSixNormalizesBs hdE h
   set φ : MulAut E := E.normalizerMonoidHom ⟨y, hy⟩ with hφ
   have hφapp : ∀ e : E, ((φ e : E) : G) = y * e * y⁻¹ := fun e => rfl
   set d' : E := ⟨d, hdE⟩ with hd'

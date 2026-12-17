@@ -7,6 +7,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem ggQ2_reflKill {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       ∀ a ∈ A, Module.reflection (hfc i) * a = a * Module.reflection (hfc i)) :
     (∀ v : V, (∀ a ∈ A, a v = v) → v ∈ E) ∨ Nat.card A ≤ p - 1 := by
   classical
-  have h2ne : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hp2
   have hc0 : ∀ i, c i ≠ 0 := fun i => (ne_zero_of_apply_eq_two hp2 (hfc i)).1
   let t : ι → V ≃ₗ[ZMod p] V := fun i => Module.reflection (hfc i)
   have ht_apply : ∀ i v, t i v = v - f i v • c i := fun i v => Module.reflection_apply v (hfc i)
@@ -194,7 +195,7 @@ theorem ggQ2_reflKill {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         have hfr' : Module.finrank (ZMod p) ↥(U ⊔ E) + 1 = Module.finrank (ZMod p) V := hfr
         rw [htop', finrank_top] at hfr'
         omega
-      obtain ⟨v0, _, hv0⟩ := _root_.IsConcreteLE.exists_of_lt hPtop
+      obtain ⟨v0, _, hv0⟩ := _root_.exists_mem_notMem_of_lt hPtop
       obtain ⟨ψ0, hψ0ne, hPle⟩ := Submodule.exists_le_ker_of_lt_top (U ⊔ E) hPtop
       have hkerψ0 : LinearMap.ker ψ0 = U ⊔ E := by
         have hfrP : Module.finrank (ZMod p) ↥(U ⊔ E) + 1 = Module.finrank (ZMod p) V := hfr

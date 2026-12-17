@@ -57,7 +57,7 @@ include h
 
 theorem V_elem : CFSG.Open.IsElemAbelian 2 V := h.reduced.2.2.1
 
-theorem W_elem : CFSG.Open.IsElemAbelian 2 W := isElemAbelian_mono h.V_elem h.W_le
+theorem W_elem : CFSG.Open.IsElemAbelian 2 W := RankThree.S4Free.isElemAbelian_of_le h.V_elem h.W_le
 
 theorem V_normal : V.Normal :=
   Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h.reduced.2.1)

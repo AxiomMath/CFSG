@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLevi
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceTypes
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceAltSeven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -71,21 +73,6 @@ theorem isSolvable_perm_of_le_four {n : ℕ} (hn : n ≤ 4) : Group.IsSolvable (
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     interval_cases n <;> decide)
 
-theorem exists_perfect_map_eq {A B : Type*} [Group A] [Finite A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) (Q : Subgroup B) (hQ : ⁅Q, Q⁆ = Q) :
-    ∃ N : Subgroup A, N ≤ Q.comap f ∧ N.map f = Q ∧ ⁅N, N⁆ = N := by
-  classical
-  have hne : ∃ n, ∃ N : Subgroup A, N ≤ Q.comap f ∧ N.map f = Q ∧ Nat.card N = n :=
-    ⟨_, Q.comap f, le_rfl, Subgroup.map_comap_eq_self_of_surjective hf Q, rfl⟩
-  obtain ⟨N, hNle, hNmap, hNcard⟩ := Nat.find_spec hne
-  refine ⟨N, hNle, hNmap, ?_⟩
-  have h1 : ⁅N, N⁆ ≤ N := by
-    simpa only [sup_idem] using Subgroup.commutator_le_sup N N
-  have hmin : Nat.find hne ≤ Nat.card ↥⁅N, N⁆ :=
-    Nat.find_min' hne ⟨⁅N, N⁆, h1.trans hNle, by rw [Subgroup.map_commutator, hNmap, hQ], rfl⟩
-  rw [← hNcard] at hmin
-  exact Subgroup.eq_of_le_of_card_ge h1 hmin
-
 @[expose] noncomputable def quotPi {J : Subgroup Y} {Q : Type*} [Group Q]
     (e : ↥J ⧸ CFSG.pCore 2 ↥J ≃* Q) : ↥J →* Q :=
   e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥J))
@@ -112,7 +99,7 @@ theorem le_pRank_perfectJoin {J : Subgroup Y} {Q : Type*} [Group Q] [Finite Q]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨N, hNle, hNmap, hNperf⟩ :=
-    exists_perfect_map_eq (quotPi e) (quotPi_surjective e) Q₀ hQ₀
+    GH74.GLS.Stage2.Signalizer.Ivk8.exists_perfect_map_eq (quotPi e) (quotPi_surjective e) Q₀ hQ₀
   set ρ : ↥N →* ↥Q₀ := ((quotPi e).comp N.subtype).codRestrict Q₀ fun x => hNle x.2
   have hρ : Function.Surjective ρ := by
     rintro ⟨y, hy⟩
@@ -165,23 +152,6 @@ theorem commutator_alternatingGroup_self {n : ℕ} (hn : 5 ≤ n) :
   have h' := congrArg (Subgroup.map (alternatingGroup (Fin n)).subtype) h
   rwa [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h'
 
-theorem center_alternatingGroup_five : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5)))
-    with h | h
-  · exact h
-  · exfalso
-    have hc : commutator (alternatingGroup (Fin 5)) = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      have hy : y ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-        rw [h]; exact Subgroup.mem_top y
-      exact (Subgroup.mem_center_iff.1 hy x).symm
-    rw [commutator_alternatingGroup_eq_top (α := Fin 5) (by simp)] at hc
-    exact top_ne_bot hc
-
 theorem card_outer_alternatingGroup_five :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (alternatingGroup (Fin 5))) =
       2 := by
@@ -200,7 +170,7 @@ theorem card_outer_alternatingGroup_five :
       simp only [MulAut.conj_apply, MulAut.one_apply] at h1
       calc y * x = x * y * x⁻¹ * x := by rw [h1]
         _ = x * y := by group
-    rw [center_alternatingGroup_five] at hxc
+    rw [center_alt_five] at hxc
     exact hxc
   have hI : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (alternatingGroup (Fin 5))) = 60 := by
@@ -260,7 +230,7 @@ theorem exists_inner_of_sym_five {J : Subgroup Y}
     exact hx
   set ρ : ↥V →* alternatingGroup (Fin 5) := (π.comp ι).codRestrict _ hsign with hρdef
   have hρ : Function.Surjective ρ := by
-    obtain ⟨N, -, hNmap, hNperf⟩ := exists_perfect_map_eq π (quotPi_surjective e)
+    obtain ⟨N, -, hNmap, hNperf⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.exists_perfect_map_eq π (quotPi_surjective e)
       (alternatingGroup (Fin 5)) (commutator_alternatingGroup_self (by norm_num))
     have hNV : N.map J.subtype ≤ V := le_perfectJoin (by rintro _ ⟨x, -, rfl⟩; exact x.2)
       (by rw [← Subgroup.map_commutator, hNperf])
@@ -280,7 +250,7 @@ theorem exists_inner_of_sym_five {J : Subgroup Y}
     have hxy' := congrArg (fun z : CFSG.pCore 2 ↥J => ((z : ↥J) : Y)) hxy
     exact Subtype.ext (Subtype.ext hxy')
   have hKle : ρ.ker ≤ CFSG.pCore 2 ↥V :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker ρ) hK2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker ρ) hK2
   have haV : a ∈ Subgroup.normalizer (V : Set Y) := ParabAutIrr.mem_normalizer_perfectJoin haN
   set σ : MulAut ↥V := V.normalizerMonoidHom ⟨a, haV⟩ with hσdef
   set τ : MulAut ↥J := J.normalizerMonoidHom ⟨a, haN⟩ with hτdef

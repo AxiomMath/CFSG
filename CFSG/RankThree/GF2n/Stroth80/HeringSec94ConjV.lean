@@ -51,7 +51,7 @@ theorem card_Vt_inf_Q1_plus4_91 {hc : Ctx M Q Z B} {t : G} {K : Type} [Field K] 
     apply Units.ext
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, hAw v, h]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hAw v, h]
     simp
   have hli := eichler_pair_linearIndependent P.ne_zero P.sing hne
   have hfix : ∀ x : Fin 2 ⊕ Fin 2 → K,
@@ -70,7 +70,7 @@ theorem card_Vt_inf_Q1_plus4_91 {hc : Ctx M Q Z B} {t : G} {K : Type} [Field K] 
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hZW : Z ≤ Vt M (LB M Q B) B Z t ⊓ Q1 hc β := by
     intro z hz
-    refine Subgroup.mem_inf.mpr ⟨sec39_Z_le_Vt hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
+    refine Subgroup.mem_inf.mpr ⟨aux_Z_le_Vt hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
     rw [commutatorElement_def]
     exact Z.mul_mem ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hβM) z).mp hz)
       (Z.inv_mem hz)
@@ -94,7 +94,7 @@ theorem exists_subgroup_comm_mem_Vt91 (hc : Ctx M Q Z B) {V W : Subgroup G} (hZV
     have e : a * v * a⁻¹ = ⁅a, v⁆ * v := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact V.mul_mem (hZV (comm_Q91 hc ha (hVQ hv))) hv
+    exact V.mul_mem (hZV (HS6.comm_mem_Z_of_Q hc ha (hVQ hv))) hv
   refine ⟨{ carrier := {x | x ∈ W ∧ ⁅β, x⁆ ∈ V}
             mul_mem' := ?_
             one_mem' := ?_
@@ -138,7 +138,7 @@ theorem exists_chiTransport91 (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
     rw [commutatorElement_def]
     exact (Wt Q (Vt M (LB M Q B) B Z t)).mul_mem hβW
       ((Wt Q (Vt M (LB M Q B) B Z t)).inv_mem hw)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZU : Z ≤ Vt M (LB M Q B) B Z t ⊓ Q1 hc β := by
     intro z hz
     refine Subgroup.mem_inf.mpr ⟨hZV hz, (hc.mem_Q1_iff hβM).mpr ⟨hc.Z_le_Q hz, ?_⟩⟩
@@ -200,17 +200,17 @@ theorem step94ConjV_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hsQ : s ∉ Q := by
     intro hsQ
     apply hxN
-    have h1 : g * s * g⁻¹ ∈ Q := HS9.conj_mem_Q91 hc hgM hsQ
+    have h1 : g * s * g⁻¹ ∈ Q := HS93.norm_Q hc hgM hsQ
     have hxQ : x ∈ Q := by
       rw [hxe]
       exact Q.mul_mem hgq h1
-    exact sec9_Q_le_CN hc ht hxQ
+    exact endgO_Q_le_CN hc ht hxQ
   have hUs : Ut Q Z s = Vt M (LB M Q B) B Z t := HS9.centre_clause91 h34 h91b hs hr hZ0 hsZ hsQ
   have hy0 : g * s * g⁻¹ ∈ H0 M Z := hc.conj_mem_H0 hgM (hc.Rt_le_H0 t hsR)
   have hUx : Nat.card ↥(Ut Q Z x) = Nat.card ↥(Vt M (LB M Q B) B Z t) := by
     rw [hxe, Ut_mul_Q hc hy0 hgq, card_Ut_conj hc hgM s, hUs]
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := fun v hv =>
     ⟨hVQ hv, Subgroup.mem_centralizer_iff.mpr fun h hh =>

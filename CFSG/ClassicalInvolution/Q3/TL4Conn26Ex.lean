@@ -43,7 +43,7 @@ theorem le_normalizer_of_isPGroup (h : TypeRFam r Φ) {L M : Subgroup X}
     (hM : M ∈ omegaNbr Φ L) (hM2 : IsPGroup 2 ↥M) :
     M ≤ Subgroup.normalizer (L : Set X) := by
   obtain ⟨hMΦ, -, T, hT, hTM, hTN⟩ := hM
-  have hTsyl : IsSylow2In T M := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hMΦ hT hTM
+  have hTsyl : IsSylow2In T M := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hMΦ hT hTM
   have hMT : M = T := hTsyl.2.2 M le_rfl hM2 hTM
   rw [hMT]
   exact hTN

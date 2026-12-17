@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Recognition.HSTypeL12h
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem card_le_of_two_subgroup_H [Finite G] (h : HSSetting z V) {t' : G}
     obtain ⟨w, hwZ, hw1, hwz', hww⟩ := h.exists_mem_ZQ_ne
     have hwz : w ∉ Subgroup.zpowers z := by
       intro hwz
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
       · exact hw1 h1
       · exact hwz' h1
     obtain ⟨s, ⟨hsmemH, -⟩, hss, hsinv, g₀, hg₀⟩ := h.exists_invol_inverts_ZQ

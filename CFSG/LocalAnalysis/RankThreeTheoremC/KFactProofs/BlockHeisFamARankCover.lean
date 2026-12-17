@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisCenter
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCover
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,10 +19,6 @@ noncomputable def heisARTopEquiv {L : Type} [Group L] {n : ℕ} {K : Type} [Fiel
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
         n K)))
 
-theorem heisAR_card_center_top (L : Type) [Group L] :
-    Nat.card (Subgroup.center ↥(⊤ : Subgroup L)) = Nat.card (Subgroup.center L) :=
-  Nat.card_congr (Subgroup.centerCongr Subgroup.topEquiv).toEquiv
-
 theorem heisAR_charP_two {K : Type} [Field K] [Fintype K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     CharP K 2 :=
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -36,8 +33,8 @@ theorem heisAR_card_center_dvd (hGA : CFSG.Open.GriessAllModelsStatement) {L : T
   have : Fintype K := Fintype.ofFinite K
   have := heisAR_charP_two hK
   have h := oddCenterLinear_of_griess hGA L ⊤ (heis_isComponentOf_top hq)
-    (by rw [heisAR_card_center_top]; exact hodd) n K ⟨heisARTopEquiv eX⟩
-  rwa [heisAR_card_center_top, ← Nat.card_eq_fintype_card, hK] at h
+    (by rw [card_center_top]; exact hodd) n K ⟨heisARTopEquiv eX⟩
+  rwa [card_center_top, ← Nat.card_eq_fintype_card, hK] at h
 
 theorem heisAR_exists_cover
     (hGA : CFSG.Open.GriessAllModelsStatement) {L : Type} [Group L] [Finite L]
@@ -51,7 +48,7 @@ theorem heisAR_exists_cover
   have : Fintype K := Fintype.ofFinite K
   have := heisAR_charP_two hK
   obtain ⟨ρ, -, hker, -⟩ := kFactCoverLinear_of_griess hGA L ⊤ (heis_isComponentOf_top hq)
-    (by rw [heisAR_card_center_top]; exact hodd) n K hn (heisARTopEquiv eX)
+    (by rw [card_center_top]; exact hodd) n K hn (heisARTopEquiv eX)
   refine ⟨(Subgroup.topEquiv : (⊤ : Subgroup L) ≃* L).toMonoidHom.comp ρ, fun g hg => hker ?_⟩
   rw [MonoidHom.mem_ker] at hg ⊢
   exact (MulEquiv.map_eq_one_iff Subgroup.topEquiv).1 hg

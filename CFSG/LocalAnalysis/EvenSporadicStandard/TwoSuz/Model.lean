@@ -2,13 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Faithful
 public import CFSG.Sporadic.Recognition.SuzMultiplier
-public import Certificates.Certificate25001
 public import Certificates.Certificate15030
-public import Certificates.Certificate15031
-public import Certificates.Certificate15032
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.RhoJ2
+import Certificates.Kernel.CosetJ.Suz2
+import Certificates.Kernel.EvenSporSuz.CoverGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.CoverCheck
 
 public section
 
@@ -48,7 +49,7 @@ theorem coverCheck_facts :
         zCode) ∧
       mulM negM matB = coverGS.eval ((CFSG.Sporadic.Bridge.SuzGPL.Native.surjWords.getD 1 []).map
         zCode) := by
-  have h := Certificates.certificate25001
+  have h := CertificateChecks.KernelSuz.coverCheck_true
   simp only [coverCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h4, h5, h6, h7, h8⟩
@@ -137,11 +138,11 @@ theorem exists_embedding {L : Type} [Group L] [Finite L] [Group.IsPerfect L] (q 
     ∃ (φ : SuzCover →* L) (ψ : L →* GL12), Function.Surjective φ ∧ Function.Injective ψ ∧
       q.comp φ = suzπ Certificates.certificate15030 ∧ ψ.comp φ = rho ∧ ψ t = -1 := by
   have hTab := Certificates.certificate15030
-  have hRho0 := Certificates.certificate15031
-  have hRhoJ2 := Certificates.certificate15032
+  have hRho0 := CertificateChecks.KernelCosetJ.Rho0.check
+  have hRhoJ2 := CertificateChecks.KernelCosetJ.RhoJ2.check
   have hL0 := Certificates.certificate15033
   have hL1 := Certificates.certificate15034
-  have hL2 := Certificates.certificate15035
+  have hL2 := CertificateChecks.KernelCosetJ.Suz2.card
   obtain ⟨hfin, -⟩ := card_suzCover_le hL0 hL1 hL2
   have hkerc : q.ker ≤ center L := hker ▸ hcen
   obtain ⟨φ, hφ, hcomp⟩ := exists_surjective_lift (isPresentation_suzGen hTab)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.CfgITriangular
 public import CFSG.RankThree.PartTwo.Census.TripleCoverSuz
 public import Certificates.Certificate10141
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -29,11 +30,6 @@ noncomputable def n4X : suzX := wordProd gplX wordN4
 theorem repN_y4 : RepN nY4 ((y4X : suzX) : Equiv.Perm (Fin 1782)) := repN_wordX wordY4
 
 theorem repN_n4 : RepN nN4 ((n4X : suzX) : Equiv.Perm (Fin 1782)) := repN_wordX wordN4
-
-theorem ne_of_not_beq {a b : ℕ} (h : (!Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
 
 theorem cfg4_facts :
     comp nY4 (sqN nY4) = pid ∧ comp nY1 nY4 = comp nY4 nY1 ∧ comp nY2 nY4 = comp nY4 nY2 ∧

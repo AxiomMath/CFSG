@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.I414Aut
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.I414Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.RankThree.PerfectCover.CentralQuotientPrimeSupport
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -40,21 +41,6 @@ theorem restrictAct_apply {X : Type*} [Group X] {A : Type*} [Group A] (α : A �
     ((restrictAct α L hL a x : L) : X) = α a (x : X) :=
   rfl
 
-theorem isSylowOf_top {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime] (P : Sylow r G) :
-    IsSylowOf r (P : Subgroup G) ⊤ := by
-  rw [isSylowOf_iff]
-  exact ⟨le_top, P.isPGroup, by rw [Subgroup.relIndex_top_right]; exact P.not_dvd_index⟩
-
-theorem isSylowOf_inf_of_isSubnormal {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup G} (hP : IsSylowOf p P ⊤) {H : Subgroup G} (hH : H.IsSubnormal) :
-    IsSylowOf p (P ⊓ H) H := by
-  induction hH with
-  | top => simpa using hP
-  | step H K hHK _ hN ih =>
-    have h1 := ih.inf_of_le_normalizer hHK
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hHK).mp hN)
-    rwa [inf_assoc, inf_eq_right.mpr hHK] at h1
-
 theorem map_component_eq {X : Type*} [Group X] [Finite X] {r : ℕ} [Fact r.Prime]
     (P : Sylow r X) {L : Subgroup X} (hL : IsComponent L) (hrL : r ∣ Nat.card L)
     (φ : MulAut X) (hfix : ∀ x ∈ (P : Subgroup X), φ x = x) :
@@ -63,7 +49,7 @@ theorem map_component_eq {X : Type*} [Group X] [Finite X] {r : ℕ} [Fact r.Prim
   rcases distinct_components_commute hL hL' with h | h
   · exact h.symm
   · exfalso
-    have hT := isSylowOf_inf_of_isSubnormal (isSylowOf_top P) hL.2
+    have hT := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal (SeitzReduction.RankOne.gmi_isSylowOf_top P) hL.2
     obtain ⟨Q, hQ⟩ := hT.exists_sylow_eq_subgroupOf
     have hcomm : ∀ l ∈ L, ∀ m ∈ L.map φ.toMonoidHom, m * l = l * m := by
       have : L ≤ Subgroup.centralizer ((L.map φ.toMonoidHom : Subgroup X) : Set X) :=

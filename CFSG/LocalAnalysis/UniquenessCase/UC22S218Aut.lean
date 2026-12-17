@@ -10,19 +10,19 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.Open Subgroup
-open CFSG.Quasithin.H13.Sec53F.BA (BorelAutData isSylowTwoOf_top_map)
+open CFSG.Quasithin.H13.Sec53F.BA (BorelAutData)
 
 variable {Y : Type} [Group Y] {n E : ℕ} {U H : Subgroup Y} {F : Subgroup (MulAut Y)}
 
 theorem exists_conj_mul_of_borel [Finite Y] (D : BorelAutData U H F) (α : MulAut Y) :
     ∃ y : Y, ∃ σ ∈ F, α = MulAut.conj y * σ := by
-  obtain ⟨k, -, hk⟩ := D.sylow.exists_conj (isSylowTwoOf_top_map D.sylow α)
+  obtain ⟨k, -, hk⟩ := D.sylow.exists_conj (Quasithin.E9P2.ExCrit.isSylowTwoOf_map D.sylow α)
   have hstab : ∀ x : Y, ((MulAut.conj k)⁻¹ * α) x ∈ U ↔ x ∈ U := by
     intro x
     have h1 : α x ∈ U.map (MulAut.conj k).toMonoidHom ↔ (MulAut.conj k).symm (α x) ∈ U :=
       Subgroup.mem_map_equiv
     rw [← hk] at h1
-    exact h1.symm.trans (CFSG.Quasithin.H13.Sec53F.BA.mem_map_equiv_iff' α U x)
+    exact h1.symm.trans (mem_map_iff_symm α U x)
   obtain ⟨g, -, σ, hσ, hβ⟩ := D.normal_form _ hstab
   refine ⟨k * g, σ, hσ, ?_⟩
   rw [map_mul, mul_assoc, ← hβ, mul_inv_cancel_left]

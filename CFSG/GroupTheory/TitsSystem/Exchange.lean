@@ -63,11 +63,11 @@ theorem inv_eq_self (h : IsBNPair B N S) {s : WeylGroup B N} (hs : s ∈ S) : s�
 
 theorem dc_mul_dc_of_lt (h : IsBNPair B N S) {s w : WeylGroup B N} (hs : s ∈ S)
     (hlt : wordLength S w < wordLength S (s * w)) : dc B N s * dc B N w = dc B N (s * w) :=
-  (h.bnCore.mul_subset_of_lt hs (h.mem_closure w) hlt).antisymm (dc_subset_mul s w)
+  (h.bnCore.mul_subset_of_lt hs (h.mem_closure w) hlt).antisymm (GH74.BNPair.dc_mul_subset_of s w)
 
 theorem dc_mul_dc_of_lt_right (h : IsBNPair B N S) {w t : WeylGroup B N} (ht : t ∈ S)
     (hlt : wordLength S w < wordLength S (w * t)) : dc B N w * dc B N t = dc B N (w * t) := by
-  refine Set.Subset.antisymm ?_ (dc_subset_mul w t)
+  refine Set.Subset.antisymm ?_ (GH74.BNPair.dc_mul_subset_of w t)
   intro x hx
   obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.1 hx
   have hlt' : wordLength S w⁻¹ < wordLength S (t * w⁻¹) := by
@@ -83,7 +83,7 @@ theorem dc_mul_dc_of_lt_right (h : IsBNPair B N S) {w t : WeylGroup B N} (ht : t
 theorem dc_mul_dc_of_gt (h : IsBNPair B N S) {s w : WeylGroup B N} (hs : s ∈ S)
     (hlt : wordLength S (s * w) < wordLength S w) :
     dc B N s * dc B N w = dc B N w ∪ dc B N (s * w) := by
-  refine Set.Subset.antisymm ?_ (Set.union_subset ?_ (dc_subset_mul s w))
+  refine Set.Subset.antisymm ?_ (Set.union_subset ?_ (GH74.BNPair.dc_mul_subset_of s w))
   · intro x hx
     rcases h.bnCore.mul_subset s hs w hx with h1 | h1
     · exact Or.inr h1
@@ -101,7 +101,7 @@ theorem dc_mul_dc_of_gt (h : IsBNPair B N S) {s w : WeylGroup B N} (hs : s ∈ S
 theorem dc_mul_dc_of_gt_right (h : IsBNPair B N S) {w t : WeylGroup B N} (ht : t ∈ S)
     (hlt : wordLength S (w * t) < wordLength S w) :
     dc B N w * dc B N t = dc B N w ∪ dc B N (w * t) := by
-  refine Set.Subset.antisymm ?_ (Set.union_subset ?_ (dc_subset_mul w t))
+  refine Set.Subset.antisymm ?_ (Set.union_subset ?_ (GH74.BNPair.dc_mul_subset_of w t))
   · intro x hx
     rcases h.bnCore.mul_subset_right ht w hx with h1 | h1
     · exact Or.inr h1
@@ -173,7 +173,7 @@ theorem length_mul_ne (h : IsBNPair B N S) {s : WeylGroup B N} (hs : s ∈ S) (w
     obtain ⟨n, hn⟩ := QuotientGroup.mk_surjective (s * w)
     have hnsw : (n : G) ∈ dc B N (s * w) := hn ▸ coe_mem_dc n
     have hnw : (n : G) ∈ dc B N w := by
-      have h3 : (n : G) ∈ dc B N s * dc B N w := dc_subset_mul s w hnsw
+      have h3 : (n : G) ∈ dc B N s * dc B N w := GH74.BNPair.dc_mul_subset_of s w hnsw
       have h4 : dc B N s * dc B N w ⊆ dc B N s * (dc B N s * dc B N w) := by
         rw [← mul_assoc, h.bnCore.mul_self hs]
         exact Set.mul_subset_mul_right Set.subset_union_right

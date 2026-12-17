@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S13EightD
 public import CFSG.LargeExtraspecial.S13EightC
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -48,9 +49,9 @@ theorem exists_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.O}
   set pe := S.cl ((me : G) * g * S.z * ((me : G) * g)⁻¹) with hpe
   set px := S.cl ((x : G) * g * S.z * ((x : G) * g)⁻¹) with hpx
   set pu := S.cl ((pU : G) * g * S.z * ((pU : G) * g)⁻¹) with hpu
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S Y.haQ Y.hne
-  have hpe0 : pe ≠ 0 := pt_ne_zero Y.H me
-  have hpu0 : pu ≠ 0 := pt_ne_zero Y.H pU
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S Y.haQ Y.hne
+  have hpe0 : pe ≠ 0 := S4.cl_conj_ne_zero Y.H me
+  have hpu0 : pu ≠ 0 := S4.cl_conj_ne_zero Y.H pU
   have hape : a ≠ pe := fun h => hea (h ▸ Submodule.mem_span_singleton_self _)
   have haV : a ∈ V := cl_a_mem_Vt hσ
   have hax : a ∈ S.clSub (S.QG ⊓ S.Qa ((x : G) * g)) := mem_clSub_base_symm Y.H hxP
@@ -138,7 +139,7 @@ theorem exists_config (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {σ : S.O}
     have hφF : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) φ - φ ∈ Fbar S g K :=
       sub_mem (apply_mem_Fbar_of_mem_Lbar Y.H hσ hφ) hφ
     have hσφ : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) φ = φ := by
-      rcases mem_span_cl_iff.mp hσβ with h1 | h1
+      rcases mem_span_singleton_iff.mp hσβ with h1 | h1
       · exact sub_eq_zero.mp h1
       · exfalso
         have h1' : (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) φ - φ = pe := h1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIOut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,9 +18,6 @@ variable (K : Type*) [Field K]
 
 abbrev pslRange : Subgroup (PGL2 K) :=
   (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range
-
-theorem ofAdd_one_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by decide
 
 open Classical in
 @[expose] noncomputable def diagHom [Finite K] (hK : IsOddPrimePower (Nat.card K)) :

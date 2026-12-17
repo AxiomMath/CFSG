@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Lift
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Setup
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1132Good
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.Defs
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,32 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I1132
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 open scoped commutatorElement
-
-theorem isElemAbelian_sup_of_commute {Q : Type*} [Group Q] {n : ℕ} {P R : Subgroup Q}
-    (hP : IsElemAbelian n P) (hR : IsElemAbelian n R) (h : ∀ p ∈ P, ∀ r ∈ R, p * r = r * p) :
-    IsElemAbelian n (P ⊔ R) := by
-  have hcomm : ∀ z ∈ P ⊔ R, ∀ w ∈ P ⊔ R, z * w = w * z := by
-    intro z hz w hw
-    obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup h hz
-    obtain ⟨p', hp', r', hr', rfl⟩ := t113_mem_sup h hw
-    have e1 : p * p' = p' * p := by
-      have := hP.1.is_comm.comm (⟨p, hp⟩ : P) ⟨p', hp'⟩
-      exact congrArg Subtype.val this
-    have e2 : r * r' = r' * r := by
-      have := hR.1.is_comm.comm (⟨r, hr⟩ : R) ⟨r', hr'⟩
-      exact congrArg Subtype.val this
-    calc p * r * (p' * r') = p * (r * p') * r' := by group
-      _ = p * (p' * r) * r' := by rw [← h p' hp' r hr]
-      _ = (p * p') * (r * r') := by group
-      _ = (p' * p) * (r' * r) := by rw [e1, e2]
-      _ = p' * (p * r') * r := by group
-      _ = p' * (r' * p) * r := by rw [h p hp r' hr']
-      _ = p' * r' * (p * r) := by group
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2)⟩⟩, ?_⟩
-  intro z hz
-  obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup h hz
-  have hc : Commute p r := h p hp r hr
-  rw [hc.mul_pow, hP.2 p hp, hR.2 r hr, one_mul]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -49,7 +26,7 @@ theorem lift_step {X D N : Subgroup G} (hDX : D ≤ X) (hNX : N ≤ X) (hDel : I
       barX 3 X (D ⊔ W) = barX 3 X D ⊔ E ∧
       Nat.card ↥(D ⊔ W) = Nat.card ↥(barX 3 X D ⊔ E) := by
   have hp3 : Nat.Prime 3 := Nat.prime_three
-  have hD : IsPGroup 3 D := isPGroup_of_isElemAbelian hDel
+  have hD : IsPGroup 3 D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDel
   obtain ⟨W, hWX, hWN, hWp, hDW, hWE⟩ := I113.exists_W hDX hNX hD hDN E hEN
     (fun e he => hEel.2 e he) hcent
   have hWmem : ∀ x : ↥X, (x : G) ∈ W →
@@ -70,10 +47,10 @@ theorem lift_step {X D N : Subgroup G} (hDX : D ≤ X) (hNX : N ≤ X) (hDel : I
       exact hcent _ ⟨⟨b, hbX⟩, hb, rfl⟩ _ (hWmem ⟨w, hwX⟩ hw)
     exact commutatorElement_eq_one_iff_mul_comm.1 (congrArg Subtype.val h2)
   have hWel : IsElemAbelian 3 W := by
-    refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+    refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun a ha => ?_)
     · have haX := hWX ha
       have hbX := hWX hb
-      have h1 := isElemAbelian_commute hEel (hWmem ⟨a, haX⟩ ha) (hWmem ⟨b, hbX⟩ hb)
+      have h1 := RankThreeUC.S15.tiPair_comm hEel (hWmem ⟨a, haX⟩ ha) (hWmem ⟨b, hbX⟩ hb)
       have h2 := I113.eq_of_mk'_eq hWp hWX (x := ⟨a, haX⟩ * ⟨b, hbX⟩) (y := ⟨b, hbX⟩ * ⟨a, haX⟩)
         (W.mul_mem ha hb) (W.mul_mem hb ha) (by rw [map_mul, map_mul]; exact h1)
       exact congrArg Subtype.val h2
@@ -81,13 +58,13 @@ theorem lift_step {X D N : Subgroup G} (hDX : D ≤ X) (hNX : N ≤ X) (hDel : I
       have h2 := I113.eq_of_mk'_eq hWp hWX (x := (⟨a, haX⟩ : ↥X) ^ 3) (y := 1) (W.pow_mem ha 3)
         W.one_mem (by rw [map_pow, map_one]; exact hEel.2 _ (hWmem ⟨a, haX⟩ ha))
       exact congrArg Subtype.val h2
-  have hAel : IsElemAbelian 3 (D ⊔ W) := isElemAbelian_sup_of_commute hDel hWel hcomm
+  have hAel : IsElemAbelian 3 (D ⊔ W) := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hDel hWel hcomm
   have hAX : D ⊔ W ≤ X := sup_le hDX hWX
   have hbar : barX 3 X (D ⊔ W) = barX 3 X D ⊔ E := by
-    rw [I113.barX_sup hDX hWX, hWE]
+    rw [HardMathSupport.Solomon.UniquenessMaximal.barX_sup hDX hWX, hWE]
   refine ⟨W, hWX, hWN, hWel, hWE, hcomm, hAel, hbar, ?_⟩
   rw [← hbar]
-  exact (i113g_card_barX hp3 (isPGroup_of_isElemAbelian hAel) hAX).symm
+  exact (HardMathSupport.Solomon.Coordinator.i224_card_barX hp3 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel) hAX).symm
 
 theorem i1132_of_good {X B L : Subgroup G} (hB : GLAIsBmax 3 B) (hBX : B ≤ X)
     (hL : GLAPComponent 3 X L) {D E1 E2 M4 : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)}
@@ -126,7 +103,7 @@ theorem i1132_of_good {X B L : Subgroup G} (hB : GLAIsBmax 3 B) (hBX : B ≤ X)
     · intro hz
       obtain ⟨x, hx, hxz⟩ := hG.D_le hz
       exact ⟨x, (hD'mem x).2 ⟨Subgroup.mem_subgroupOf.1 hx, by rw [hxz]; exact hz⟩, hxz⟩
-  have hD'el : IsElemAbelian 3 D' := isElemAbelian_mono hB.1 hD'B
+  have hD'el : IsElemAbelian 3 D' := MovingAround.l1110_isElemAbelian_of_le hB.1 hD'B
   have hB₀D' : B ⊓ centModSubgroup 3 L ≤ D' := by
     intro g hg
     have hgX : g ∈ X := hBX hg.1
@@ -187,11 +164,11 @@ theorem i1132_of_good {X B L : Subgroup G} (hB : GLAIsBmax 3 B) (hBX : B ≤ X)
       exact hG.E2_cent _ this m hm)
   set A : Subgroup G := D₁ ⊔ W₂ with hA
   have hAX : A ≤ X := sup_le hD₁X hW₂X
-  have hAp : IsPGroup 3 A := isPGroup_of_isElemAbelian hAel
+  have hAp : IsPGroup 3 A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel
   have hAbar' : barX 3 X A = D ⊔ E1 ⊔ E2 := by rw [hAbar, hD₁bar']
   have hBA : Nat.card B ≤ Nat.card A := by
     rw [hAcard, hD₁bar']
-    calc Nat.card B = Nat.card (barX 3 X B) := (i113g_card_barX hp3 hBp hBX).symm
+    calc Nat.card B = Nat.card (barX 3 X B) := (HardMathSupport.Solomon.Coordinator.i224_card_barX hp3 hBp hBX).symm
       _ ≤ _ := hG.card_le
   obtain ⟨S, hS1, hS2, hAS⟩ : ∃ S : Subgroup G, S ≠ ⊥ ∧ IsPGroup 2 S ∧
       A ≤ Subgroup.normalizer (S : Set G) := by
@@ -218,18 +195,18 @@ theorem i1132_of_good {X B L : Subgroup G} (hB : GLAIsBmax 3 B) (hBX : B ≤ X)
   refine ⟨A, hAB, hB₀D'.trans hD'A, ?_, ?_, ?_⟩
   · exact sup_le (sup_le hD'L (fun g hg => (hW₁c hg).1)) (fun g hg => (hW₂c hg).1)
   · intro a ha
-    obtain ⟨p, hp, r, hr, rfl⟩ := t113_mem_sup hW₂comm (show a ∈ D₁ ⊔ W₂ from ha)
-    obtain ⟨d, hd, w, hw, rfl⟩ := t113_mem_sup hW₁comm (show p ∈ D' ⊔ W₁ from hp)
+    obtain ⟨p, hp, r, hr, rfl⟩ := mem_sup_of_comm hW₂comm (show a ∈ D₁ ⊔ W₂ from ha)
+    obtain ⟨d, hd, w, hw, rfl⟩ := mem_sup_of_comm hW₁comm (show p ∈ D' ⊔ W₁ from hp)
     exact ⟨d, ⟨hD'A hd, hD'B hd⟩, w * r, ⟨A.mul_mem (hW₁A hw) (hW₂A hr),
       (centModSubgroup 3 L).mul_mem (hW₁c hw) (hW₂c hr)⟩, by rw [mul_assoc]⟩
   · have hW₁card : Nat.card W₁ = Nat.card E1 := by
       rw [← hW₁E]
-      exact (i113g_card_barX hp3 (isPGroup_of_isElemAbelian hW₁el) hW₁X).symm
+      exact (HardMathSupport.Solomon.Coordinator.i224_card_barX hp3 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hW₁el) hW₁X).symm
     have h27 : 3 ^ 3 ∣ Nat.card W₁ := by
       rw [hW₁card]
       simpa using hG.E1_dvd
     obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 h27
-    refine ⟨K.map W₁.subtype, ?_, isElemAbelian_mono hW₁el (Subgroup.map_subtype_le K), ?_⟩
+    refine ⟨K.map W₁.subtype, ?_, MovingAround.l1110_isElemAbelian_of_le hW₁el (Subgroup.map_subtype_le K), ?_⟩
     · rintro g ⟨k, -, rfl⟩
       exact ⟨⟨hW₁A k.2, by rw [I113.closureIn_eq_bClosure]; exact hW₁N k.2⟩, hW₁c k.2⟩
     · rw [Subgroup.card_map_of_injective W₁.subtype_injective, hK]

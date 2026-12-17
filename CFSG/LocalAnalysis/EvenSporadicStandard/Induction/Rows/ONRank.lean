@@ -37,7 +37,7 @@ theorem on_three_le_pRank {Y : Type} [Group Y] [Finite Y] (h : IsSporadic Y .ONa
   let φ : ↥Pv ≃* Y := onEquivPv.symm.trans e.symm
   have hE : CFSG.IsElementaryAbelian 2 ((A.subgroupOf Pv).map φ.toMonoidHom) :=
     CFSG.IsElementaryAbelian.map _
-  exact three_le_pRank_of_eight' hE (by
+  exact ComponentClassification.UnbalancedCorr.three_le_pRank_of_eight hE (by
     rw [Subgroup.card_map_of_injective φ.injective, hcard'])
 
 theorem on_pRank_L (X : Type) [Group X] (hX : IsLS [.ONan] X) : 3 ≤ CFSG.pRank 2 X :=

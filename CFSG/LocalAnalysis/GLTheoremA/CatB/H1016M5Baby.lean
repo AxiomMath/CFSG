@@ -5,6 +5,7 @@ public import CFSG.RankThree.Native.BFiveLocal
 public import CFSG.RankThree.Native.BFiveLocalRel
 public import CFSG.RankThree.Native.FiveLocalAction
 public import CFSG.RankThree.Native.FiveLocalForms
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +24,7 @@ variable {G : Type*} [Group G] [Finite G] {x h z : G} {q : Fin 4 → G}
 private theorem exists_eq_pow_mul (hR : Rel x h q z) {y : G} (hy : y ∈ P x q) :
     ∃ n < 5, ∃ u ∈ Q q, y = x ^ n * u := by
   have hN : zpowers x ≤ normalizer (Q q : Set G) :=
-    zpowers_le.2 (mem_normalizer_of_conj hR.x_conj_mem_Q)
+    zpowers_le.2 (StandardType.mem_normalizer_of_forall_conj_mem hR.x_conj_mem_Q)
   rw [P, sup_comm, ← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hN] at hy
   obtain ⟨a, ha, u, hu, rfl⟩ := Set.mem_mul.1 hy
   obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 ha)
@@ -138,7 +139,7 @@ private theorem card_le_of_le_P (hR : Rel x h q z) {T : Subgroup G} (hTP : T ≤
       _ ≤ 5 * 5 ^ 2 := Nat.mul_le_mul_left 5
           (Nat.pow_le_pow_right (by norm_num) (finrank_span_crd_le hR hTQ hT))
       _ = 5 ^ 3 := by norm_num
-  · obtain ⟨y, hyT, hyQ⟩ := IsConcreteLE.not_le_iff_exists.1 hTQ
+  · obtain ⟨y, hyT, hyQ⟩ := not_le_iff_exists_mem_notMem.1 hTQ
     obtain ⟨n, hn5, u, hu, hy⟩ := exists_eq_pow_mul hR (hTP hyT)
     have hn0 : n ≠ 0 := by
       rintro rfl
@@ -190,7 +191,7 @@ end Generic
 
 
 theorem babyFiveRankFact_holds : BabyFiveRankFact := fun _ hE =>
-  card_le_of_isElemAbelian bFiveRel factorization_card_B_five hE
+  card_le_of_isElemAbelian bFiveRel RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five hE
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M5
 

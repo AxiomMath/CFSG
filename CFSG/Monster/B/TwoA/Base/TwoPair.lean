@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Base.PairStab
 public import CFSG.Monster.B.TwoA.Base.CodeCheck
 public import CFSG.Monster.B.TwoA.Base.GroupAux
 public import CFSG.Monster.Code.LatticeCount
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -331,7 +332,7 @@ theorem closure_sigma5_tau5 : Subgroup.closure ({sigma5, tau5} : Set (Equiv.Perm
   have hnd : ([0, 1, 3, 2, 4] : List (Fin 5)).Nodup := by decide
   refine Equiv.Perm.closure_prime_cycle_swap (by decide) (List.isCycle_formPerm hnd (by decide))
     ?_ ⟨3, 4, by decide, rfl⟩
-  rw [sigma5, List.support_formPerm_of_nodup _ hnd (by decide)]
+  rw [sigma5, List.supportFinset_formPerm_of_nodup _ hnd (by decide)]
   decide
 
 theorem alpha_surjective : Function.Surjective alpha := by
@@ -349,34 +350,9 @@ theorem natCard_ker_alpha : Nat.card alpha.ker = 32 := by
   rw [h2, natCard_Ftwo] at h1
   omega
 
-theorem eq_bot_of_normal_twoGroup' {G X : Type*} [Group G] [Finite G] [MulAction G X] [Finite X]
-    [FaithfulSMul G X] (hprim : MulAction.IsPreprimitive G X) (hX : ∀ j, Nat.card X ≠ 2 ^ j)
-    {N : Subgroup G} [N.Normal] (hN : IsPGroup 2 N) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro n hn
-  rw [Subgroup.mem_bot]
-  apply eq_of_smul_eq_smul (α := X)
-  intro x
-  rw [one_smul]
-  have hB := MulAction.IsBlock.orbit_of_normal (G := G) (N := N) x
-  rcases hprim.isTrivialBlock_of_isBlock hB with hsub | huniv
-  · exact hsub (MulAction.mem_orbit x (⟨n, hn⟩ : N)) (MulAction.mem_orbit_self x)
-  · exfalso
-    have hcard : (MulAction.orbit N x).ncard = Nat.card X := by
-      rw [huniv, Set.ncard_univ]
-    have hdvd : (MulAction.orbit N x).ncard ∣ Nat.card N := by
-      rw [← MulAction.index_stabilizer N x]
-      exact Subgroup.index_dvd_card _
-    rw [hcard] at hdvd
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := hN.exists_card_eq
-    rw [hk] at hdvd
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-    exact hX j hj
-
 theorem pCore_perm_five : CFSG.pCore 2 (Equiv.Perm (Fin 5)) = ⊥ := by
   have h2 := Equiv.Perm.isMultiplyPretransitive (Fin 5) 2
-  refine eq_bot_of_normal_twoGroup' (MulAction.isPreprimitive_of_is_two_pretransitive h2)
+  refine eq_bot_of_normal_two_group_of_preprimitive (MulAction.isPreprimitive_of_is_two_pretransitive h2)
     (fun j hj => ?_) CFSG.pCore_isPGroup
   rw [Nat.card_eq_fintype_card, Fintype.card_fin] at hj
   have : j < 3 := by
@@ -388,7 +364,7 @@ theorem pCore_perm_five : CFSG.pCore 2 (Equiv.Perm (Fin 5)) = ⊥ := by
 
 theorem ker_alpha : alpha.ker = CFSG.pCore 2 Ftwo := by
   apply le_antisymm
-  · refine le_pCore_of_normal alpha.normal_ker ?_
+  · refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup alpha.normal_ker ?_
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact IsPGroup.of_card (n := 5) (by rw [natCard_ker_alpha]; norm_num)
   · have hmap : (CFSG.pCore 2 Ftwo).map alpha = ⊥ := by
@@ -396,7 +372,7 @@ theorem ker_alpha : alpha.ker = CFSG.pCore 2 Ftwo := by
         Subgroup.Normal.map CFSG.pCore_normal alpha alpha_surjective
       have hp : IsPGroup 2 ((CFSG.pCore 2 Ftwo).map alpha) :=
         CFSG.pCore_isPGroup.map alpha
-      exact eq_bot_iff.2 ((le_pCore_of_normal hn hp).trans pCore_perm_five.le)
+      exact eq_bot_iff.2 ((Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hn hp).trans pCore_perm_five.le)
     rw [← Subgroup.map_eq_bot_iff]
     exact hmap
 

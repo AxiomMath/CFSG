@@ -84,7 +84,7 @@ theorem elemAbelian_eq_range_thetaBar {B : Subgroup X₀} (hB : B ≤ Psub)
         _ = f * tBar s * a := (mul_assoc _ _ _).symm
     exact mul_inv_eq_iff_eq_mul.mpr (mul_right_cancel h3)
   have hF9 : Nat.card (thetaBar.range ⊓ B : Subgroup X₀) ≤ 9 := by
-    obtain ⟨e, heB, heA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+    obtain ⟨e, heB, heA⟩ := not_le_iff_exists_mem_notMem.mp hBA
     obtain ⟨s, a, ha, rfl⟩ := exists_tBar_mul_of_mem_Psub (hB heB)
     have hs : s ≠ 1 := by
       rintro rfl

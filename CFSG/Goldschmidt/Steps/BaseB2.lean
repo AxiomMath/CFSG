@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.AbelSyl
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Goldschmidt.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,25 +39,13 @@ private theorem isPGroup_center_of_oddCore {Q : Type*} [Group Q] [Finite Q]
   rw [h1, orderOf_one] at hy
   rw [hkm, ← hy, mul_one]
 
-private theorem isComponentOf_top_of {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    IsComponentOf (⊤ : Subgroup Q) ⊤ :=
-  ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤, Components.quasisimple_of_equiv Subgroup.topEquiv hq⟩
-
-private theorem eq_top_of_isComponentOf {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q)
-    {K : Subgroup Q} (hK : IsComponentOf K ⊤) : K = ⊤ := by
-  rcases Quasisimple.subnormal_le_center_or_eq_top hq K hK.2.1 with h | h
-  · have : Group.IsPerfect K := ⟨hK.2.2.1⟩
-    exact absurd (Quasisimple.perfect_le_center_eq_bot K h)
-      (K.nontrivial_iff_ne_bot.mp (Quasisimple.nontrivial hK.2.2))
-  · exact h
-
 private theorem pCore_eq_center_of {Q : Type*} [Group Q] [Finite Q] (hq : CFSG.Open.IsQuasisimple Q)
     (hO : goldschmidtOddCore Q = ⊥) : CFSG.Open.pCore 2 Q = Subgroup.center Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : (CFSG.Open.pCore 2 Q).Normal := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal 2
   refine le_antisymm ?_ (CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore 2 _
     inferInstance (isPGroup_center_of_oddCore hO))
-  rcases Quasisimple.normal_le_center_or_eq_top hq (CFSG.Open.pCore 2 Q) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (CFSG.Open.pCore 2 Q) with h | h
   · exact h
   · exfalso
     have hp : IsPGroup 2 (⊤ : Subgroup Q) :=
@@ -65,19 +54,6 @@ private theorem pCore_eq_center_of {Q : Type*} [Group Q] [Finite Q] (hq : CFSG.O
     have : Group.IsPerfect Q := ⟨hq.1⟩
     have : Nontrivial Q := Quasisimple.nontrivial hq
     exact Group.IsPerfect.not_isSolvable Q inferInstance
-
-private theorem goldschmidtSimpleType_congr {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.symm.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.symm.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
 
 private theorem coreConclusion_iff {Q : Type} [Group Q] [Finite Q] (hq : CFSG.Open.IsQuasisimple Q)
     (hO : goldschmidtOddCore Q = ⊥) (T : Sylow 2 Q) (B : Subgroup Q) :
@@ -97,21 +73,8 @@ private theorem coreConclusion_iff {Q : Type} [Group Q] [Finite Q] (hq : CFSG.Op
     exact ⟨goldschmidtSimpleType_congr e (hK ⊤ (isComponentOf_top_of hq)), hB⟩
   · rintro ⟨ht, hB⟩
     refine ⟨sup_top_eq _, hB, fun K hK => ?_⟩
-    obtain rfl := eq_top_of_isComponentOf hq hK
+    obtain rfl := LieType.SemisimpleCentralizers.Held.hct_comp_eq_top_of_isQuasisimple hq hK
     exact goldschmidtSimpleType_congr e.symm ht
-
-private theorem sq_eq_one_of_mem_omega1 {Q : Type*} [Group Q] {T : Subgroup Q}
-    (hT : IsMulCommutative (Omega1 T)) {u : Q} (hu : u ∈ Omega1 T) : u ^ 2 = 1 := by
-  induction hu using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    have hxy : x * y = y * x := congrArg Subtype.val (hT.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    calc (x * y) ^ 2 = x * (y * x) * y := by simp only [sq]; group
-      _ = x * (x * y) * y := by rw [hxy]
-      _ = x ^ 2 * y ^ 2 := by simp only [sq]; group
-      _ = 1 := by rw [ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 private theorem mul_center_comm {G : Type*} [Group G] {a b z w : G} (hab : a * b = b * a)
     (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :
@@ -198,7 +161,7 @@ theorem B2setup : S_B2setup := by
   have hAS : A.map (QuotientGroup.mk' (Subgroup.center G)) ≤ Sbar := by
     rw [hSbar]
     exact Subgroup.map_mono hA.le
-  have hC := hIH (G ⧸ Subgroup.center G) hcard Sbar _ hAS (isMulCommutative_map hA.comm _) hcl
+  have hC := hIH (G ⧸ Subgroup.center G) hcard Sbar _ hAS (isMulCommutative_map_conjSub hA.comm _) hcl
     (normalClosure_map_eq_top hA.gen _ (QuotientGroup.mk'_surjective _)) hObar
   obtain ⟨htype, hAbar⟩ := (coreConclusion_iff hqbar hObar Sbar _).mp hC
   refine ⟨goldschmidtSimpleType_congr
@@ -221,7 +184,7 @@ theorem N26_of (h11a : S_N11a) : S_N26 := by
     rw [hSbar, hAbar]
   have hOm : IsMulCommutative (Omega1 (Sbar : Subgroup (G ⧸ Subgroup.center G))) := by
     rw [hΩ]
-    exact isMulCommutative_map hA.comm _
+    exact isMulCommutative_map_conjSub hA.comm _
   have hel := (h11a (G ⧸ Subgroup.center G) htype Sbar hOm).1 (by rw [hSbar]; exact hSab)
   have hSAZ : (S : Subgroup G) ≤ A ⊔ Subgroup.center G := by
     intro s hs
@@ -271,7 +234,7 @@ theorem N27_of (h11a : S_N11a) (h11c : S_N11c) (h13 : S_N13) : S_N27 := by
     rw [hSbar, hAbar]
   have hOm : IsMulCommutative (Omega1 (Sbar : Subgroup (G ⧸ Subgroup.center G))) := by
     rw [hΩ]
-    exact isMulCommutative_map hA.comm _
+    exact isMulCommutative_map_conjSub hA.comm _
   have hB := (h11a (G ⧸ Subgroup.center G) htype Sbar hOm).2 (by rw [hSbar]; exact hSnab)
   obtain ⟨hOmZ, hcommZ⟩ := h11c (G ⧸ Subgroup.center G) hB Sbar
   by_contra hZA
@@ -485,13 +448,13 @@ theorem N28_of (h11b : S_N11b) : S_N28 := by
     rw [hSbar, hAbar]
   have hOm : IsMulCommutative (Omega1 (Sbar : Subgroup (G ⧸ Subgroup.center G))) := by
     rw [hΩ]
-    exact isMulCommutative_map hA.comm _
+    exact isMulCommutative_map_conjSub hA.comm _
   obtain ⟨h4, htrans⟩ := h11b (G ⧸ Subgroup.center G) htype Sbar hOm
   have hcomap : (A.map (QuotientGroup.mk' (Subgroup.center G))).comap
       (QuotientGroup.mk' (Subgroup.center G)) = A := by
     rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hZA]
   have hsq : ∀ u ∈ A.map (QuotientGroup.mk' (Subgroup.center G)), u ^ 2 = 1 := fun u hu =>
-    sq_eq_one_of_mem_omega1 hOm (hΩ ▸ hu)
+    GH74.Uniqueness.SU.K.R4.omega1_sq_eq_one_of_comm hOm (hΩ ▸ hu)
   have ha2 : ∀ a ∈ A, a ^ 2 ∈ Subgroup.center G := by
     intro a ha
     have h := hsq _ (Subgroup.mem_map_of_mem (QuotientGroup.mk' (Subgroup.center G)) ha)

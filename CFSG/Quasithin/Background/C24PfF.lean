@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Background.C24PfE
 public import CFSG.Quasithin.Background.C24PfA
 public import CFSG.Quasithin.Background.C24PfB
 public import CFSG.Quasithin.Background.C22PfD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,7 +80,7 @@ theorem mem_pCoreOf_of_commute {L : Subgroup G} {b : G} (hb : b ∈ L)
     rintro ⟨g, hg⟩
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hzO] at hg
     obtain ⟨a, ⟨i, rfl⟩, q, hq, rfl⟩ := Set.mem_mul.mp hg
-    have h1 := C22Pf.pow_mem_of_mul (hzO ⟨i, rfl⟩) hq (2 ^ k)
+    have h1 := inv_pow_mul_pow_mem (hzO ⟨i, rfl⟩) hq (2 ^ k)
     have h2 : (b ^ i) ^ 2 ^ k ∈ O := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
       exact O.zpow_mem hk i
@@ -90,7 +96,7 @@ theorem mem_pCoreOf_of_commute {L : Subgroup G} {b : G} (hb : b ∈ L)
     simpa using congrArg Subtype.val hm
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := by
     intro l hl
-    refine C22Pf.mem_normalizer_of_conj_mem fun n hn => ?_
+    refine mem_normalizer_of_forall fun n hn => ?_
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hzO] at hn
     obtain ⟨a, ⟨i, rfl⟩, q, hq, rfl⟩ := Set.mem_mul.mp hn
     have hlb : l * b * l⁻¹ ∈ N := by
@@ -162,8 +168,8 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
   have hMW : M ≤ Subgroup.normalizer (W : Set G) := le_normalizer_conjClosure R M
   have hWH : W ≤ H := conjClosure_le fun m hm r hr =>
     H.mul_mem (H.mul_mem (hyp.le hm) (hRH hr)) (H.inv_mem (hyp.le hm))
-  obtain ⟨ρ, hρR, hρN⟩ := IsConcreteLE.not_le_iff_exists.mp hRN
-  obtain ⟨T, hT, hRT⟩ := EscapingLocal.exists_isSylowTwoOf_ge hRH hR2
+  obtain ⟨ρ, hρR, hρN⟩ := not_le_iff_exists_mem_notMem.mp hRN
+  obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge hRH hR2
   obtain ⟨hHT, hcase⟩ := a3Orbits_of_a37_a38 (G := G) hA37 hA38 H T L hyp.sqtk hT hL
   rcases hcase with hTN | ⟨t, -, -, hTL, hcomm, hint, -⟩
   · exact hρN (hTN ρ (hRT hρR))
@@ -188,7 +194,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
   have hN2 : L ≤ Subgroup.normalizer (L' : Set G) :=
     le_normalizer_of_commutator_le hL'c (by rw [Subgroup.commutator_comm]; exact hc)
   have hconj' : ∀ σ ∈ H, conjByElt σ L' = L ∨ conjByElt σ L' = L' := fun σ hσ => by
-    have e : conjByElt σ L' = conjByElt (σ * ρ) L := C22Pf.map_conj_map_conj L ρ σ
+    have e : conjByElt σ L' = conjByElt (σ * ρ) L := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj L ρ σ
     rw [e]
     exact hmem _ (H.mul_mem hσ (hRH hρR))
   have hinj : ∀ σ : G, conjByElt σ L ≠ conjByElt σ L' := by
@@ -223,7 +229,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
     · exact h
   have hRRL : R ≤ Subgroup.normalizer (RL : Set G) := by
     intro r hr
-    refine C22Pf.mem_normalizer_of_conj_mem fun x hx =>
+    refine mem_normalizer_of_forall fun x hx =>
       ⟨R.mul_mem (R.mul_mem hr hx.1) (R.inv_mem hr), ?_⟩
     show r * x * r⁻¹ ∈ Subgroup.normalizer (L : Set G)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -234,7 +240,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
       · rw [h]; exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (hRLL' hx)
     have e1 : conjByElt (r * x * r⁻¹) L = conjByElt r (conjByElt x (conjByElt r⁻¹ L)) := by
       simp only [conjByElt]
-      rw [C22Pf.map_conj_map_conj, C22Pf.map_conj_map_conj, mul_assoc]
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_assoc]
     rw [e1, hK]
     have := conjByElt_inv_conjByElt r⁻¹ L
     rwa [inv_inv] at this
@@ -245,7 +251,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
     have hsub : IsSubnormal L W := by
       have h1 := B113.isSubnormal_inf_of_le (subnormal_of_mem_cComp hL) hWH
       rwa [inf_eq_right.mpr hLW] at h1
-    exact C2Push.isSylowTwoOf_inf_of_isSubnormal hsub hyp.sylow
+    exact L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hyp.sylow
   set V := omegaOneCenterOf Q with hVdef
   set Z := omegaOneCenterOf R with hZdef
   have hZV : Z ≤ V := by
@@ -288,12 +294,12 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
       · rw [h]
         exact hc
   have hJRL : thompsonJ R ≤ RL := le_inf (B6.thompsonJ_le R) hJN
-  have hJeq : thompsonJ RL = thompsonJ R := B6.thompsonJ_eq_of_le hJRL inf_le_left
+  have hJeq : thompsonJ RL = thompsonJ R := GammaExtra.thompsonJ_eq_of_le hJRL inf_le_left
   have hJne : thompsonJ R ≠ ⊥ := by
     obtain ⟨A, hA⟩ := exists_isMaxElemAbelian R
     intro hbot
     have hAb : A = ⊥ := le_bot_iff.mp (hbot ▸ B6.le_thompsonJ hA)
-    have hZe : IsElemAbelian 2 Z := B2F.isElemAbelian_omegaOneCenterOf R
+    have hZe : IsElemAbelian 2 Z := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian R
     have h1 := hA.2.2 Z (A4.omegaOneCenterOf_le R) hZe
     rw [hAb, Subgroup.card_bot] at h1
     exact hZne (Subgroup.eq_bot_of_card_le Z h1)
@@ -312,7 +318,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
       le_iSup_of_le (thompsonJ R) (le_iSup_of_le (B6.thompsonJ_le R)
         (le_iSup_of_le hJne (le_iSup_of_le hJchar le_rfl)))
     exact hyp.cgs (hle ⟨hyH, hyJ⟩)
-  obtain ⟨T₁, hT₁, hRLT₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_sup_right : RL ≤ L ⊔ RL)
+  obtain ⟨T₁, hT₁, hRLT₁⟩ := Loc442Q.exists_sylowTwo_ge (le_sup_right : RL ≤ L ⊔ RL)
     hRL2
   have hlt : RL < T₁ := by
     refine lt_of_le_of_ne hRLT₁ fun he => hns ?_
@@ -322,10 +328,10 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
     have e : RL ⊓ L = R ⊓ L := by
       rw [hRLdef, inf_assoc, inf_eq_right.mpr Subgroup.le_normalizer]
     rwa [e] at h1
-  obtain ⟨y, hyT₁, hyN, hyRL⟩ := A4.exists_mem_normalizer_not_mem hT₁.2.1 hlt
+  obtain ⟨y, hyT₁, hyN, hyRL⟩ := exists_mem_normalizer_ssub_twoGroup hT₁.2.1 hlt
   have hyY : y ∈ (L ⊔ RL) ⊓ Subgroup.normalizer (RL : Set G) := ⟨hT₁.1 hyT₁, hyN⟩
   have hyM : y ∈ M := hYM hyY
-  obtain ⟨k, hk⟩ := C1.exists_pow_eq_one_of_isPGroup hT₁.2.1 hyT₁
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hT₁.2.1 hyT₁
   have hyLR : y ∈ ((RL : Set G) * (L : Set G)) := by
     have h1 : y ∈ RL ⊔ L := by
       rw [sup_comm]
@@ -353,7 +359,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
     NR.mul_mem (NR.mul_mem (NR.mul_mem hyN hρN') (NR.inv_mem hyN)) (NR.inv_mem hρN')
   have huv : u * v * u⁻¹ * v⁻¹ ∈ RL := hQRL (hc (Subgroup.commutator_mem_commutator hu hvL'))
   have hu2 : u ^ 2 ^ k ∈ RL := by
-    have h1 := C22Pf.pow_mem_of_mul hyN (show y⁻¹ * r⁻¹ * y ∈ RL from by
+    have h1 := inv_pow_mul_pow_mem hyN (show y⁻¹ * r⁻¹ * y ∈ RL from by
       have := (Subgroup.mem_normalizer_iff.mp (NR.inv_mem hyN) _).mp (RL.inv_mem hr)
       simpa [mul_assoc] using this) (2 ^ k)
     have e : y * (y⁻¹ * r⁻¹ * y) = u := by rw [← hru]; group
@@ -376,7 +382,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
       refine RL.mul_mem ?_ hr'
       have := (Subgroup.mem_normalizer_iff.mp (NR.inv_mem huvN) _).mp hr
       simpa [mul_assoc] using this
-    have h1 := C22Pf.pow_mem_of_mul huvN hn (2 ^ k)
+    have h1 := inv_pow_mul_pow_mem huvN hn (2 ^ k)
     have e : (u * v) * ((u * v)⁻¹ * r * (u * v) * (ρ * r⁻¹ * ρ⁻¹)) = c := by
       rw [hce]; group
     rw [e] at h1
@@ -384,7 +390,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
       have e2 : c ^ 2 ^ k = (u * v) ^ 2 ^ k * (((u * v) ^ 2 ^ k)⁻¹ * c ^ 2 ^ k) := by group
       rw [e2]
       exact RL.mul_mem huv2 h1
-    obtain ⟨m, hm⟩ := C1.exists_pow_eq_one_of_isPGroup hRL2 h2
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hRL2 h2
     exact ⟨k + m, by rw [pow_add, pow_mul, hm]⟩
   have hWXW : W ≤ Subgroup.normalizer ((X ⊓ W : Subgroup G) : Set G) := fun w hw =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hHX (hWH hw), Subgroup.le_normalizer hw⟩
@@ -445,7 +451,7 @@ theorem asc24TwoChar_of (h82 : Asc82Thm2)
     rw [e]
     exact Ob.inv_mem h1
   have hb2 : ∃ j : ℕ, b ^ 2 ^ j ∈ Ob := by
-    obtain ⟨j, hj⟩ := C1.exists_pow_eq_one_of_isPGroup hR2 hc₀.1
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one hR2 hc₀.1
     have hbN : b ∈ Subgroup.normalizer (Q : Set G) := hHQ (hLH hbL)
     have hvNQ : v ∈ Subgroup.normalizer (Q : Set G) := hHQ (hL'H hvL')
     have hbv : b * v * b⁻¹ * v⁻¹ ∈ Q := hc (Subgroup.commutator_mem_commutator hbL hvL')

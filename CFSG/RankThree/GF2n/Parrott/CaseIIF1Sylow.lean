@@ -17,12 +17,6 @@ local notation "A45" => ↥QA45.originalSubgroup
 local notation "GL8" => Matrix.GeneralLinearGroup (Fin 8) (ZMod 2)
 local notation "Mat8" => Matrix (Fin 8) (Fin 8) (ZMod 2)
 
-private theorem spinB_zero_right (v : V) : b v 0 = 0 := by
-  have h2 : ∀ x : ZMod 2, x + x = 0 := by decide
-  have hq0 : q (0 : V) = 0 := by simp [q]
-  have hb : b v 0 = q v + q v := by simp [b, hq0]
-  rw [hb, h2]
-
 variable {G : Type} [Group G] {z : G}
 
 theorem exists_conj_eq_z_mul_of_isConj [Finite G] (h : Tim79a.ParrottHypA z)
@@ -45,7 +39,7 @@ theorem exists_conj_eq_z_mul_of_isConj [Finite G] (h : Tim79a.ParrottHypA z)
   have hw0 : w₀ ≠ 0 := by
     intro hw
     obtain ⟨v, hv⟩ := hnd
-    exact hv (by rw [hw]; exact spinB_zero_right v)
+    exact hv (by rw [hw]; exact b_zero_right v)
   have hjz : j ≠ z := by
     intro e
     apply hw0

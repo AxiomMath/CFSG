@@ -215,7 +215,7 @@ theorem ggQ2Lin_B_eq {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup 
       eSL (Subgroup.map_center_eq eSL)).trans
       (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center (n + 1) GGHalf.F2).symm)
   have hliftR : GGTorusLift 3 ((n + 1) / 2) (↥L ⧸ Subgroup.center ↥L) :=
-    TypeA.ggTorusLift_of_mulEquiv e hlift
+    TableBF4.ggTorusLift_of_mulEquiv e hlift
   have hm : (n + 1) / 2 + 1 ≤ LargeEvenTwoLocalRank 3 G :=
     succ_le_twoLocalRank_of_torusLift (p := 3) (r := (n + 1) / 2) (by norm_num)
       (hcfg.tableB_facts.2.2.2.1) (hcfg.2.1.2.1.2 x hcfg.tableB_facts.2.2.1)

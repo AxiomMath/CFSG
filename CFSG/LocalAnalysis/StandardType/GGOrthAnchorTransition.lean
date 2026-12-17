@@ -19,6 +19,9 @@ public import CFSG.RankThree.PartOne.FOC.CompCommutator
 public import CFSG.RankThree.PartOne.KC.OrthogonalAnchoredGeneration
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
+import CFSG.Shared.LieType.SeitzGeneration.HeisTorusU87Arith
 
 public section
 
@@ -30,131 +33,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2] {f : ℕ}
   {E : QuadExt F K (unitaryInvolution K 2 f)}
-
-private theorem oaG_viaEmbedding_castSucc {m : ℕ} (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin m ↪ Fin (m + 1)) σ) (Fin.castSucc i) =
-      Fin.castSucc (σ i) := by
-  rw [Equiv.Perm.viaEmbeddingHom_apply]
-  exact Equiv.Perm.viaEmbedding_apply σ Fin.castSuccEmb i
-
-private theorem oaG_finRotate_castSucc {k : ℕ} {j : Fin (k + 3)}
-    (hj : j ≠ Fin.last (k + 2)) :
-    finRotate (k + 4) (Fin.castSucc j) = Fin.castSucc (finRotate (k + 3) j) := by
-  apply Fin.ext
-  rw [coe_finRotate (i := Fin.castSucc j)]
-  simp only [Fin.val_castSucc]
-  rw [coe_finRotate (i := j)]
-  rw [ite_eq_right (Fin.castSucc_ne_last j), ite_eq_right hj]
-
-private theorem oaG_finRotate_castSucc_last {k : ℕ} :
-    finRotate (k + 4) (Fin.castSucc (Fin.last (k + 2))) = Fin.last (k + 3) := by
-  exact finRotate_of_lt (n := k + 3) (k := k + 2) (by omega : k + 2 < k + 3)
-
-private theorem oaG_pi2_castSucc_of_ne_last {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {j : Fin (k + 3)}
-    (hj : j ≠ Fin.last (k + 2)) :
-    π₂' (Fin.castSucc j) = π₁' (Fin.castSucc (finRotate (k + 3) j)) := by
-  rw [hπ₂', Equiv.trans_apply, oaG_finRotate_castSucc hj]
-
-private theorem oaG_pi2_castSucc_last {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') :
-    π₂' (Fin.castSucc (Fin.last (k + 2))) = π₁' (Fin.last (k + 3)) := by
-  rw [hπ₂', Equiv.trans_apply, oaG_finRotate_castSucc_last]
-
-private theorem oaG_image_via {k n : ℕ} {π π' : Fin (k + 4) ≃ Fin n}
-    {σ : Equiv.Perm (Fin (k + 3))}
-    (hπ : π' =
-      (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ).trans π)
-    (P : Finset (Fin (k + 3))) :
-    (fun i => π i.castSucc) '' ((P.image σ : Finset (Fin (k + 3))) : Set (Fin (k + 3))) =
-      (fun i => π' i.castSucc) '' (P : Set (Fin (k + 3))) := by
-  rw [Finset.coe_image, Set.image_image]
-  congr 1
-  funext i
-  rw [hπ]
-  change π (Fin.castSucc (σ i)) =
-    π ((Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ)
-      (Fin.castSucc i))
-  rw [show (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ)
-      (Fin.castSucc i) = Fin.castSucc (σ i) from by
-    rw [Equiv.Perm.viaEmbeddingHom_apply, ← Fin.castSuccEmb_apply i,
-      Equiv.Perm.viaEmbedding_apply, Fin.castSuccEmb_apply]]
-
-private theorem oaG_image_rot {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {P : Finset (Fin (k + 3))}
-    (hP : P ⊆ Finset.univ.erase (0 : Fin (k + 3))) :
-    (fun i => π₁' i.castSucc) '' (P : Set (Fin (k + 3))) =
-      (fun j => π₂' j.castSucc) ''
-        ((P.image (finRotate (k + 3)).symm : Finset (Fin (k + 3))) : Set (Fin (k + 3))) := by
-  have hsymm_ne : ∀ i : Fin (k + 3), i ≠ 0 →
-      (finRotate (k + 3)).symm i ≠ Fin.last (k + 2) := by
-    intro i hi hlast
-    apply hi
-    calc i = (finRotate (k + 3)) ((finRotate (k + 3)).symm i) :=
-          (Equiv.apply_symm_apply _ i).symm
-      _ = (finRotate (k + 3)) (Fin.last (k + 2)) := by rw [hlast]
-      _ = 0 := finRotate_last
-  have hi0_of_mem : ∀ {i : Fin (k + 3)}, i ∈ P → i ≠ 0 := by
-    intro i hi
-    have h := hP (by simpa using hi)
-    simpa using h
-  ext x
-  constructor
-  · rintro ⟨i, hi, rfl⟩
-    refine ⟨(finRotate (k + 3)).symm i, ?_, ?_⟩
-    · rw [Finset.mem_coe, Finset.mem_image]
-      exact ⟨i, by simpa using hi, rfl⟩
-    · change π₂' (Fin.castSucc ((finRotate (k + 3)).symm i)) = π₁' (Fin.castSucc i)
-      rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hsymm_ne i (hi0_of_mem hi)),
-        Equiv.apply_symm_apply]
-  · rintro ⟨j, hj, rfl⟩
-    rw [Finset.mem_coe, Finset.mem_image] at hj
-    obtain ⟨i, hi, rfl⟩ := hj
-    refine ⟨i, by simpa using hi, ?_⟩
-    change π₁' (Fin.castSucc i) = π₂' (Fin.castSucc ((finRotate (k + 3)).symm i))
-    rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hsymm_ne i (hi0_of_mem hi)),
-      Equiv.apply_symm_apply]
-
-private theorem oaG_image_rot' {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {P : Finset (Fin (k + 3))}
-    (hP : P ⊆ Finset.univ.erase (Fin.last (k + 2))) :
-    (fun j => π₂' j.castSucc) '' (P : Set (Fin (k + 3))) =
-      (fun i => π₁' i.castSucc) ''
-        ((P.image (finRotate (k + 3)) : Finset (Fin (k + 3))) : Set (Fin (k + 3))) := by
-  have hjne_of_mem : ∀ {j : Fin (k + 3)}, j ∈ P → j ≠ Fin.last (k + 2) := by
-    intro j hj
-    have h := hP (by simpa using hj)
-    simpa using h
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    refine ⟨finRotate (k + 3) j, ?_, ?_⟩
-    · rw [Finset.mem_coe, Finset.mem_image]
-      exact ⟨j, by simpa using hj, rfl⟩
-    · change π₁' (Fin.castSucc (finRotate (k + 3) j)) = π₂' (Fin.castSucc j)
-      rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
-  · rintro ⟨i, hi, rfl⟩
-    rw [Finset.mem_coe, Finset.mem_image] at hi
-    obtain ⟨j, hj, rfl⟩ := hi
-    refine ⟨j, by simpa using hj, ?_⟩
-    change π₂' (Fin.castSucc j) = π₁' (Fin.castSucc (finRotate (k + 3) j))
-    rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
-
-private theorem oaG_map_normBlock_conj {F K : Type} [Field F] [Field K] [Algebra F K]
-    [Finite K] [CharP K 2] {f : ℕ} (E : QuadExt F K (unitaryInvolution K 2 f))
-    {G : Type} [Group G] {n : ℕ} (hn : 3 ≤ n) (σ : Equiv.Perm (Fin n))
-    (P : Finset (Fin n)) (κ : normOmega E n →* G) :
-    (normBlock E n P).map (κ.comp (MulAut.conj (normPerm E hn σ)).toMonoidHom) =
-      (normBlock E n (P.image σ)).map κ := by
-  rw [← Subgroup.map_map]
-  rw [map_normBlock_normPerm]
-
-private theorem oaG_image_erase_finRotate {k : ℕ} :
-    (Finset.univ.erase (Fin.last (k + 2))).image (finRotate (k + 3)) =
-      Finset.univ.erase (0 : Fin (k + 3)) := by
-  rw [Finset.image_erase (Equiv.injective (finRotate (k + 3)))]
-  rw [Finset.image_univ_equiv]
-  rw [finRotate_last]
 
 theorem GGSecFiveBPermOmKFrame.comp_mulAut_of_fixes_normPlaneTorus {G : Type} [Group G]
     {Bs X : Subgroup G} {n m p : ℕ} {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))}

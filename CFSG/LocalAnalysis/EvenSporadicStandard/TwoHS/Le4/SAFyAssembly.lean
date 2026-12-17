@@ -24,14 +24,6 @@ theorem chi_val {G : Type} [Group G] {r : G} {Θ : HModel →* G}
   subst hxe
   exact hχ d c σ hx
 
-theorem mem_cent_of_comm {G : Type} [Group G] {r x : G} (h : x * r = r * x) :
-    x ∈ centralizer ({r} : Set G) := by
-  rw [mem_centralizer_iff]
-  intro a ha
-  rw [Set.mem_singleton_iff] at ha
-  rw [ha]
-  exact h.symm
-
 theorem exists_sr_of_not_mem {G : Type} [Group G] {L : Subgroup G} {f y : G}
     {Θ : HModel →* G} (hc : FyCoset L f y Θ) {d : DihedralGroup 4} {c : Z3}
     {σ : Equiv.Perm (Fin 5)} (h : Θ (d, c, σ) ∉ L ⊔ zpowers f) : ∃ k : ZMod 4,

@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.RangeChain
 public import Certificates.Data.CFSGNative.CTIB.Census
-public import CFSG.Certificates.Kernel.BabyMonster.Census.All
 public import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BabyMonster.Census.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Census.Check1

@@ -216,7 +216,7 @@ theorem binary_symmetric_two_flag_quadratic_unique_maximal_singular_subspace :
         have h1 := finrank_span_singleton (K := ZMod 2) hv₁0
         rw [heq] at h1
         omega
-      obtain ⟨v₂, hv₂, hv₂n⟩ := IsConcreteLE.exists_of_lt hspan
+      obtain ⟨v₂, hv₂, hv₂n⟩ := exists_mem_notMem_of_lt hspan
       have hv₂0 : v₂ ≠ 0 := fun h => hv₂n (h ▸ Submodule.zero_mem _)
       have hv₁₂ : v₁ ≠ v₂ := fun h => hv₂n (h ▸ Submodule.mem_span_singleton_self v₁)
       have hk2 : finrank (ZMod 2) (LinearMap.ker f) ≤ 2 := by

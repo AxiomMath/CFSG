@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,27 +16,6 @@ variable {E : Type} [Group E]
 
 @[expose] def centerQuotientDerivedPreimage (S : Subgroup (E ⧸ center E)) : Subgroup E :=
   ⁅S.comap (QuotientGroup.mk' (center E)), S.comap (QuotientGroup.mk' (center E))⁆
-
-theorem commutatorElement_center_mul_left {c : E} (hc : c ∈ center E) (a y : E) :
-    ⁅c * a, y⁆ = ⁅a, y⁆ := by
-  have h := mem_center_iff.mp hc
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have e : c * a * y * (a⁻¹ * c⁻¹) = a * y * a⁻¹ := by
-    calc c * a * y * (a⁻¹ * c⁻¹) = c * (a * y * a⁻¹) * c⁻¹ := by group
-      _ = (a * y * a⁻¹) * c * c⁻¹ := by rw [← h (a * y * a⁻¹)]
-      _ = a * y * a⁻¹ := by group
-  rw [e]
-
-theorem commutatorElement_mul_center_right {d : E} (hd : d ∈ center E) (a b : E) :
-    ⁅a, d * b⁆ = ⁅a, b⁆ := by
-  have h := mem_center_iff.mp hd
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have e : a * (d * b) * a⁻¹ * (b⁻¹ * d⁻¹) = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by
-    calc a * (d * b) * a⁻¹ * (b⁻¹ * d⁻¹) = (a * d) * b * a⁻¹ * b⁻¹ * d⁻¹ := by group
-      _ = (d * a) * b * a⁻¹ * b⁻¹ * d⁻¹ := by rw [h a]
-      _ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by group
-  rw [e, ← h (a * b * a⁻¹ * b⁻¹)]
-  group
 
 theorem commute_derived_of_commutator_le_center {P Q : Subgroup E}
     (hPQ : ⁅P, Q⁆ ≤ center E) {x : E} (hx : x ∈ P) {y : E} (hy : y ∈ ⁅Q, Q⁆) :
@@ -53,7 +34,7 @@ theorem commute_derived_of_commutator_le_center {P Q : Subgroup E}
       have e1 : x * ⁅a, b⁆ * x⁻¹ = ⁅x * a * x⁻¹, x * b * x⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e1, hxa, hxb, commutatorElement_center_mul_left hc,
-        commutatorElement_mul_center_right hd]
+        commutatorElement_central_mul_right hd]
     calc x * ⁅a, b⁆ = x * ⁅a, b⁆ * x⁻¹ * x := by group
       _ = ⁅a, b⁆ * x := by rw [key]
   exact mem_centralizer_iff.mp (hle hy) x rfl
@@ -89,15 +70,10 @@ theorem map_centerQuotientDerivedPreimage (S : Subgroup (E ⧸ center E)) (hS : 
   rw [centerQuotientDerivedPreimage, Subgroup.map_commutator,
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _), hS]
 
-theorem commutator_self_le (H : Subgroup E) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 @[expose] def centerQuotientDerivedRestrict (S : Subgroup (E ⧸ center E)) :
     centerQuotientDerivedPreimage S →* S :=
   ((QuotientGroup.mk' (center E)).comp (centerQuotientDerivedPreimage S).subtype).codRestrict S
-    fun x => (commutator_self_le _ x.2 : (x : E) ∈ S.comap (QuotientGroup.mk' _))
+    fun x => (sd_commutator_self_le _ x.2 : (x : E) ∈ S.comap (QuotientGroup.mk' _))
 
 theorem centerQuotientDerivedPreimage_facts (S : Subgroup (E ⧸ center E)) [S.Normal]
     [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a) :
@@ -309,7 +285,7 @@ theorem sqtk_perfect_odd_central_isotypic_pair_is_centerless
     rw [hinf, mem_bot] at h1
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hcomm : ∀ x ∈ D₁, ∀ y ∈ D₂, x * y = y * x := fun x hx y hy =>
-    commute_derived_of_commutator_le_center hP12 (commutator_self_le _ hx) hy
+    commute_derived_of_commutator_le_center hP12 (sd_commutator_self_le _ hx) hy
   have hcomm' : ∀ x ∈ D₂, ∀ y ∈ D₁, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hsupD : D₁ ⊔ D₂ = ⊤ := by
     have h1 : (D₁ ⊔ D₂) ⊔ center E = ⊤ := by

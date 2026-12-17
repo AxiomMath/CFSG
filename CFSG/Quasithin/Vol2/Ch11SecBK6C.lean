@@ -215,7 +215,7 @@ theorem r2_of_param (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutative ↥V]
       simp only [Nat.padicValNat_def]
       rw [← multiplicity_dvd_iff_le hne0]
       exact (pow_multiplicity_dvd 2 _).trans hdvd
-    have hfixeq := hA'.2.2.2 _ (autOn_mono hDA) hmq
+    have hfixeq := hA'.2.2.2 _ (SmithC27.autOn_mono' hDA) hmq
     have hw₁B' : ∀ b ∈ autOn (A ⊓ Subgroup.centralizer (V₂ : Set G)) V, b w₁ = w₁ := by
       intro b hb
       obtain ⟨d, hd, hdV, rfl⟩ := SecA.mem_autOn_iff.mp hb

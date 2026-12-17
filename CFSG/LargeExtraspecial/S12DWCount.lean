@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.PartIII.Arf.Witt
 public import CFSG.Fischer.Classification.PartIII.Symp.Gauss
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -102,7 +103,7 @@ variable [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem polar_comp_symm {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ LinearMap.BilinForm.isometryGroup (polarBilin Q)) (x y : V) :
+    (hg : g ∈ LinearMap.isometryGroup (polarBilin Q)) (x y : V) :
     polar (fun x => Q (g.symm x)) x y = polar Q x y := by
   have hg' := TauCeti.BilinForm.isIsometry_iff.mp
     (LinearMap.BilinForm.mem_isometryGroup.mp (inv_mem hg)) x y
@@ -114,16 +115,11 @@ theorem polar_comp_symm {g : V ≃ₗ[ZMod 2] V}
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem orthogonalGroup_le_isometryGroup :
-    TauCeti.QuadraticMap.orthogonalGroup Q ≤ LinearMap.BilinForm.isometryGroup (polarBilin Q) :=
+    TauCeti.QuadraticMap.orthogonalGroup Q ≤ LinearMap.isometryGroup (polarBilin Q) :=
   fun g hg => LinearMap.BilinForm.mem_isometryGroup.mpr <| TauCeti.BilinForm.isIsometry_iff.mpr
     fun x y => by
       rw [polarBilin_apply_apply, polarBilin_apply_apply]
       exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg x y
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem polar_eq_zero_imp (hQ : (polarBilin Q).Nondegenerate) :
-    ∀ x, (∀ y, polar Q x y = 0) → x = 0 :=
-  fun x hx => hQ.1 x fun y => by rw [polarBilin_apply_apply]; exact hx y
 
 theorem natCard_eq_four_pow {m : ℕ} (hV : finrank (ZMod 2) V = 2 * m) : Nat.card V = 4 ^ m := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hV, pow_mul]
@@ -162,7 +158,7 @@ theorem ncard_comp_symm (g : V ≃ₗ[ZMod 2] V) :
   rw [← h, Set.ncard_image_of_injective _ g.injective]
 
 theorem exists_vec (hQ : (polarBilin Q).Nondegenerate) {m : ℕ} (hV : finrank (ZMod 2) V = 2 * m)
-    {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ LinearMap.BilinForm.isometryGroup (polarBilin Q)) :
+    {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ LinearMap.isometryGroup (polarBilin Q)) :
     ∃ v, Q v = 0 ∧ ∀ x, Q (g.symm x) = Q x + polar Q v x := by
   obtain ⟨v, hv⟩ := exists_eq_add_polar hQ (Q' := fun x => Q (g.symm x))
     (by simp only [map_zero]) (polar_comp_symm hg)
@@ -185,7 +181,7 @@ theorem exists_vec (hQ : (polarBilin Q).Nondegenerate) {m : ℕ} (hV : finrank (
   omega
 
 theorem exists_mem_isometryGroup (hQ : (polarBilin Q).Nondegenerate) {v : V} (hv : Q v = 0) :
-    ∃ g ∈ LinearMap.BilinForm.isometryGroup (polarBilin Q),
+    ∃ g ∈ LinearMap.isometryGroup (polarBilin Q),
       ∀ x, Q ((g : V ≃ₗ[ZMod 2] V).symm x) = Q x + polar Q v x := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have hnd := polar_eq_zero_imp hQ
@@ -198,7 +194,7 @@ theorem exists_mem_isometryGroup (hQ : (polarBilin Q).Nondegenerate) {v : V} (hv
     rw [hset, ncard_add_polar_eq, hv, add_zero]
   obtain ⟨L, hL⟩ := CFSG.Fischer.Classification.exists_linearEquiv_of_ncard_eq (addPolar Q v) Q
     hnd' hnd rfl hN
-  have hLSp : L ∈ LinearMap.BilinForm.isometryGroup (polarBilin Q) :=
+  have hLSp : L ∈ LinearMap.isometryGroup (polarBilin Q) :=
     LinearMap.BilinForm.mem_isometryGroup.mpr <| TauCeti.BilinForm.isIsometry_iff.mpr fun x y => by
       rw [polarBilin_apply_apply, polarBilin_apply_apply, ← polar_addPolar Q v x y]
       unfold polar
@@ -211,9 +207,9 @@ theorem exists_mem_isometryGroup (hQ : (polarBilin Q).Nondegenerate) {v : V} (hv
 theorem card_orthogonalGroup_mul_ncard (hQ : (polarBilin Q).Nondegenerate) {m : ℕ}
     (hV : finrank (ZMod 2) V = 2 * m) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) * {v | Q v = 0}.ncard =
-      Nat.card (LinearMap.BilinForm.isometryGroup (polarBilin Q)) := by
+      Nat.card (LinearMap.isometryGroup (polarBilin Q)) := by
   classical
-  set Sp := LinearMap.BilinForm.isometryGroup (polarBilin Q) with hSp
+  set Sp := LinearMap.isometryGroup (polarBilin Q) with hSp
   set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
   set H : Subgroup Sp := O.subgroupOf Sp with hH
   have hvec : ∀ g : Sp, ∃ v, Q v = 0 ∧
@@ -256,7 +252,7 @@ theorem card_orthogonalGroup_mul_ncard (hQ : (polarBilin Q).Nondegenerate) {m : 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem polarBilin_isAlt (Q : QuadraticForm (ZMod 2) V) : (polarBilin Q).IsAlt := fun x => by
   rw [polarBilin_apply_apply]
-  exact CFSG.Fischer.Classification.Arf.polar_self_zmod2 Q x
+  exact polar_self_zmod Q x
 
 theorem card_orthogonalGroup_mul_ncard_eq (hQ : (polarBilin Q).Nondegenerate) {m : ℕ}
     (hV : finrank (ZMod 2) V = 2 * m) :

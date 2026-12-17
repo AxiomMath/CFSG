@@ -2,7 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBNPMainS
 public import CFSG.Quasithin.Vol2.Ch11SecE44S
-public import CFSG.Quasithin.Vol2.Ch11SecD552
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -32,7 +35,7 @@ theorem not_kindG2_of_kOf_eqS (hp778 : SecB.AS_p778_nParamS) (h331 : Stmt3_3_1)
   have hTK : T ≤ Subgroup.normalizer (KOf L V₁ V₁ : Set G) :=
     (SecA.IsVi.le_normalizer hV₁).trans (normalizer_le_normalizer_kOf L V₁ V₁)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer (hTz ht)) (mem_normalizer_sectionCentralizer
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTz ht)) (mem_normalizer_sectionCentralizer
       (hTK ht) (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (hTK ht)))
   have hYTz : Y ⊔ T ≤ Subgroup.centralizer ({z} : Set G) := sup_le inf_le_left hTz
   have hzT2 : IsPGroup 2 (Subgroup.zpowers z) :=
@@ -42,7 +45,7 @@ theorem not_kindG2_of_kOf_eqS (hp778 : SecB.AS_p778_nParamS) (h331 : Stmt3_3_1)
       (Subgroup.zpowers_ne_bot.mpr hz1)
       fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hYTz hx)
   obtain ⟨H, hH, hHP⟩ := exists_isHStar_le _ (Y ⊔ T) rfl hP fun hle => hYM (le_sup_left.trans hle)
-  have hO2 : oTwoUpper H ≤ Y := oTwoUpper_le_of_le_sup' hHP hT2 hTY
+  have hO2 : oTwoUpper H ≤ Y := SBd2.oTwoUpper_le_of_le_sup_two hHP hT2 hTY
   have hlie := h1144 G T L I n V₁ h hV₁ hK z hzV hz1 H hH (hHP.trans hYTz)
   set R₁ := ROf T L V₁ with hR₁
   have hR₁T := ROf_le_T h V₁
@@ -64,12 +67,12 @@ theorem not_kindG2_of_kOf_eqS (hp778 : SecB.AS_p778_nParamS) (h331 : Stmt3_3_1)
     (lOf_le_normalizer L V₁) (SecA.IsVi.le_normalizer hV₁)).trans le_sup_left
   have heven : Even (Nat.card ↥(R₁ ⊔ oTwoUpper H)) := by
     rw [even_iff_two_dvd]
-    exact dvd_trans (two_dvd_card_of_ne_bot (hT2.to_le hV₁T) (SecA.IsVi.ne_bot h hV₁ le_rfl))
+    exact dvd_trans (two_dvd_card_of_isPGroup (hT2.to_le hV₁T) (SecA.IsVi.ne_bot h hV₁ le_rfl))
       (Subgroup.card_dvd_of_le hV₁R)
   have hle := le_M_of_sylow_R₁ h1102 h1110 h1122 h hG2 hV₁ hS
     (nParam_eq_one_of_le_one hn1 heven)
   apply hH.2.1
-  rw [← oTwoUpper_sup_eq_of_sylow' hsylH]
+  rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hsylH]
   exact sup_le (le_sup_right.trans hle) h.normal
 
 theorem false_of_kindG2S (hp778 : SecB.AS_p778_nParamS) (hFact : FactSolvPointG2)

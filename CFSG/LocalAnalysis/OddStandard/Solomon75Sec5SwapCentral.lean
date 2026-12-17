@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapComm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,27 +16,6 @@ open scoped commutatorElement
 section Central
 
 variable {W : Type} [Group W] [Finite W]
-
-omit [Finite W] in
-theorem le_normalizer_of_comm {K₁ K₂ : Subgroup W} (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, Commute a b) :
-    K₂ ≤ normalizer (K₁ : Set W) := by
-  intro b hb
-  have h : ∀ c ∈ K₂, ∀ a ∈ K₁, c * a * c⁻¹ = a := fun c hc a ha => by
-    have := (hcomm a ha c hc).eq
-    calc c * a * c⁻¹ = (a * c) * c⁻¹ := by rw [← this]
-      _ = a := by group
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h b hb x hx]
-    exact hx
-  · intro hx
-    have h1 := h b⁻¹ (K₂.inv_mem hb) (b * x * b⁻¹) hx
-    have e : b⁻¹ * (b * x * b⁻¹) * b⁻¹⁻¹ = x := by group
-    rw [e] at h1
-    rw [h1]
-    exact hx
 
 omit [Finite W] in
 theorem normal_subgroupOf_inf {K N : Subgroup W} (hN : ∀ q ∈ K, ∀ m ∈ N, q * m * q⁻¹ ∈ N) :
@@ -97,8 +78,8 @@ theorem odd_normal_eq_bot_sup {K₁ K₂ : Subgroup W} (hK₁ : IsQuasisimple �
   rw [Subgroup.eq_bot_iff_forall]
   intro m hm
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing K₂ K₁
-      (le_normalizer_of_comm hcomm') m).mp (by rw [sup_comm]; exact hMQ hm)
+    (mem_sup_of_normalizing K₂ K₁
+      (i2_le_normalizer_of_comm hcomm') m).mp (by rw [sup_comm]; exact hMQ hm)
   have hb2 : ∃ n : ℕ, b ^ (2 ^ n) = 1 := by
     refine exists_pow_two_eq_one hZ₁ hb fun y hy => mul_comm_of_conj_eq hn₁ hM₁ hm hb hy ?_
     have hc : Commute a (b * y * b⁻¹) :=
@@ -129,7 +110,7 @@ theorem swap_central_contra {K₁ K₂ : Subgroup W} (hK₁ : IsQuasisimple ↥K
     (hRn : ∀ q ∈ K₁ ⊔ K₂, ∀ ρ ∈ R, q * ρ * q⁻¹ ∈ R) (hRp : IsPGroup 2 ↥R)
     (hmem : ∀ k ∈ K₁, ∃ k' ∈ K₂, k * k'⁻¹ ∈ R) : False := by
   have hnorm : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set W) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_comm hcomm)
+    sup_le Subgroup.le_normalizer (i2_le_normalizer_of_comm hcomm)
   have hρK : ∀ ρ ∈ R, ∀ k ∈ K₁, ρ * k * ρ⁻¹ ∈ K₁ := fun ρ hρ k hk =>
     (mem_normalizer_iff.mp (hnorm (hRQ hρ)) k).mp hk
   have hn₁ : ∀ q ∈ K₁, ∀ ρ ∈ R, q * ρ * q⁻¹ ∈ R := fun q hq ρ hρ =>
@@ -144,7 +125,7 @@ theorem swap_central_contra {K₁ K₂ : Subgroup W} (hK₁ : IsQuasisimple ↥K
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (hcen hx') ⟨y, hy⟩)
   have hRc : ∀ ρ ∈ R, ∀ k ∈ K₁, Commute ρ k := by
     intro ρ hρ
-    refine commute_of_central_comm (commutator_eq_self_of_quasisimple hK₁) (hρK ρ hρ) ?_
+    refine commute_of_central_comm (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hK₁) (hρK ρ hρ) ?_
     intro k hk x hx
     have h1 : k⁻¹ * ρ * k⁻¹⁻¹ ∈ R := hn₁ k⁻¹ (K₁.inv_mem hk) ρ hρ
     have e : k⁻¹ * (ρ * k * ρ⁻¹) = k⁻¹ * ρ * k⁻¹⁻¹ * ρ⁻¹ := by group
@@ -154,7 +135,7 @@ theorem swap_central_contra {K₁ K₂ : Subgroup W} (hK₁ : IsQuasisimple ↥K
     have hmemK : k⁻¹ * (ρ * k * ρ⁻¹) ∈ K₁ :=
       K₁.mul_mem (K₁.inv_mem hk) (hρK ρ hρ k hk)
     exact hcen' _ ⟨hmemR, hmemK⟩ x hx
-  refine not_commutative_of_quasisimple hK₁ fun a ha y hy => ?_
+  refine GH74.Generic.S1.Exo.nb_false_of_comm_self hK₁ fun a ha y hy => ?_
   obtain ⟨k', hk', hR⟩ := hmem a ha
   have h1 : Commute (a * k'⁻¹) y := hRc _ hR y hy
   have h2 : Commute y k'⁻¹ := hcomm y hy k'⁻¹ (K₂.inv_mem hk')

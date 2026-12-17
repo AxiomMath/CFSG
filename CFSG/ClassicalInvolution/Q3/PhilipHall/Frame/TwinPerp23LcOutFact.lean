@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LcFacts
 public import CFSG.GH74.Generic.Front.OuterModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.LieType.Universal
 open CFSG.Open (StatedSp StatedLieAdmissible)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-
-private theorem comap_center_eq_center {K L : Type*} [Group K] [Group L] [Group.IsPerfect K]
-    (π : K →* L) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center K) :
-    (Subgroup.center L).comap π = Subgroup.center K := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    have h2 : x ∈ Subgroup.upperCentralSeries K (1 + 1) := by
-      rw [Subgroup.mem_upperCentralSeries_succ_iff]
-      intro y
-      rw [Subgroup.upperCentralSeries_one]
-      apply hker
-      rw [MonoidHom.mem_ker, map_commutatorElement]
-      exact commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_center_iff.mp hx (π y)).symm
-    rwa [Group.IsPerfect.upperCentralSeries_eq_center K (by norm_num)] at h2
-  · intro x hx
-    rw [Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro l
-    obtain ⟨y, rfl⟩ := hπ l
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
 
 private theorem outer_solvable_of_central_quotient {K L : Type*} [Group K] [Group L]
     [Group.IsPerfect K] (π : K →* L) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center K)
@@ -77,13 +59,6 @@ private theorem outer_solvable_of_sp2 {F : Type} [Field F] [Finite F] (hF : Odd 
     (CFSG.ComponentClassification.CatalogueBSymplecticTwo.classical_model_two_schreier hmod).2
   exact outer_solvable_of_central_quotient π hπ hker hs
 
-private theorem perfect_le_inner_of_outer_solvable {L : Type*} [Group L]
-    [Group.IsSolvable (Outer L)] (Q : Subgroup (MulAut L)) (hQ : Group.IsPerfect ↥Q) :
-    Q ≤ (MulAut.conj : L →* MulAut L).range := by
-  intro q hq
-  obtain ⟨g, hg⟩ := perfect_action_inner (A := ↥Q) Q.subtype ⟨q, hq⟩
-  exact ⟨g, hg.symm⟩
-
 theorem luOutFact : LuOutFact := by
   intro L _ _ hL Q hQ
   have hsolv : Group.IsSolvable (Outer L) := by
@@ -92,6 +67,6 @@ theorem luOutFact : LuOutFact := by
     · refine outer_solvable_of_sp2 ?_ φ hφ hker
       rw [GaloisField.card 3 1 one_ne_zero]
       exact ⟨1, by norm_num⟩
-  exact perfect_le_inner_of_outer_solvable Q hQ
+  exact SignalizerFunctorTheorem.McBride.UnitaryOut.perfect_le_inner_of_outer_solvable Q hQ
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc

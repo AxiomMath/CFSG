@@ -75,7 +75,7 @@ theorem kf1327Q_of_leavesM
     psuFourEvenCenterTrivial_of_multipliers hGA ↥Jc f' hf'2 hq hmodel'
   have hK9 := hLR9 G p f' Jc E hp hp5 hf'2 hf'p hq hZJ hmodel' h.E_elem hJ.E_le hcard s
     (kZero p E s) hsT hsRef hKle hKθ hKmov
-  have hff : f' = f := psl_two_deg_unique hK9 hKs.2.1
+  have hff : f' = f := K1320.psl_two_degree_eq hK9 hKs.2.1
   rw [hff] at hmodel'
   rw [hff] at hf'p hf'2
   have hEmax : ∀ F : Subgroup G, IsElementaryAbelian p F → F ≤ Subgroup.centralizer (E : Set G) →
@@ -86,7 +86,7 @@ theorem kf1327Q_of_leavesM
   have hJle : Jof p R ≤ Jc := Jof_le_Jc_of_out H hJ hOut
   have hJeq : Jc = Jof p R := le_antisymm (Jc_le_Jof H hJ) hJle
   subst hJeq
-  exact Equivariance.statedClassicalModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ).symm
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ).symm
     hmodel'
 
 theorem kf1327Q_of_remM

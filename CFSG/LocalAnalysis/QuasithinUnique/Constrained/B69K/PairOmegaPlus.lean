@@ -85,7 +85,7 @@ theorem parabolicPair_orthPlus {n : ℕ} {K : Type} [Field K] [Finite K] [CharP 
   obtain ⟨S, hS⟩ := posUnip_isSylow (r := n) (K := K) 2 (by omega)
     (fun a ha => map_flag_top_ne_Xstar (r := n) (K := K) (by omega) ha)
   have hU : IsSylowTwoOf ((posUnip n K).subgroupOf (orthElementaryGroup (quadPlus n K))) ⊤ := by
-    have h := CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow S
+    have h := HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' S
     rwa [hS] at h
   have h1mem : OrthogonalSplit.flag n K 1 ∈ pOmegaPlusSubspaces n K hn :=
     Or.inl ⟨1, le_rfl, by omega, rfl⟩

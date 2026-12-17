@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614GTrans
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614GAlt
 public import CFSG.GH74.GLS.C3.Layer1.Th2L83Alt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,12 +66,12 @@ theorem mem_core_of_comm_sigma (c : Ctx M B H S K z) (hR0 : kRad H S K = pCoreOf
       rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, h k hk]
       group)
     exact h1
-  have hy := c.mem_core_of_trivial hyH hrho (mul_mem (mem_sup_left hk₀) (mem_sup_right hg))
+  have hy := c.mem_core_of_trivial hyH hrho (mul_mem (Subgroup.mem_sup_left hk₀) (Subgroup.mem_sup_right hg))
   rw [← hR0]
   refine ⟨hg, ?_⟩
   have e : g = k₀⁻¹ * (k₀ * g) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (inv_mem hk₀)) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hk₀)) (Subgroup.mem_sup_right hy)
 
 @[expose] noncomputable def sigmaK (c : Ctx M B H S K z) :
     ↥K →* MulAut ↥(omegaCenter (pCoreOf 2 H)) :=
@@ -269,7 +270,7 @@ theorem nonempty_equiv_alt5 (c : Ctx M B H S K z) (hR0 : kRad H S K = pCoreOf 2 
     have h1 := c.card_le_three c.kbarEquiv (E.subgroupOf K') hE'
     rwa [show Nat.card (E.subgroupOf K') = Nat.card E from
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv] at h1
-  obtain ⟨⟨e5⟩, -⟩ := hTr ↥V hsq X K' τ hO2 (mem_sup_right (mem_zpowers τ)) hτnot hτtr le_sup_left
+  obtain ⟨⟨e5⟩, -⟩ := hTr ↥V hsq X K' τ hO2 (Subgroup.mem_sup_right (mem_zpowers τ)) hτnot hτtr le_sup_left
     (normal_subgroupOf_sup_of_le_normalizer_left hτK) hK'simple
     (by
       obtain ⟨x, y, hxy⟩ := c.exists_ne_comm
@@ -293,12 +294,12 @@ theorem a5Case (c : Ctx M B H S K z) (hR0 : kRad H S K = pCoreOf 2 H)
     have hA5 : ∀ t ∈ alternatingGroup (Fin 5), ∃ y : ↥(K ⊔ S), f y = t := by
       intro t ht
       obtain ⟨k, hk⟩ := QuotientGroup.mk_surjective (ε.symm ⟨t, ht⟩)
-      refine ⟨⟨k, mem_sup_left k.2⟩, ?_⟩
+      refine ⟨⟨k, Subgroup.mem_sup_left k.2⟩, ?_⟩
       show α.symm (c.rho ⟨k, c.K_le k.2⟩) = t
       rw [c.rho_of_mem_K k.2, show (QuotientGroup.mk ⟨(k : G), k.2⟩ : Kbar K) =
         QuotientGroup.mk k from rfl, hk, MulEquiv.symm_apply_eq, hα,
         CFSG.GH74.GLS.Th2.L83.altAut_eq_conj (t := ⟨t, ht⟩)]
-    have hfa : f ⟨a, mem_sup_right haS⟩ ∉ alternatingGroup (Fin 5) := by
+    have hfa : f ⟨a, Subgroup.mem_sup_right haS⟩ ∉ alternatingGroup (Fin 5) := by
       intro hmem
       apply haO
       refine c.mem_core_of_inner hR0 haS ⟨ε.symm ⟨_, hmem⟩, ?_⟩
@@ -311,17 +312,17 @@ theorem a5Case (c : Ctx M B H S K z) (hR0 : kRad H S K = pCoreOf 2 H)
     by_cases hσ : σ' ∈ alternatingGroup (Fin 5)
     · exact hA5 σ' hσ
     ·
-      have hsign : Equiv.Perm.sign (σ' * (f ⟨a, mem_sup_right haS⟩)⁻¹) = 1 := by
+      have hsign : Equiv.Perm.sign (σ' * (f ⟨a, Subgroup.mem_sup_right haS⟩)⁻¹) = 1 := by
         rw [Equiv.Perm.mem_alternatingGroup] at hσ hfa
         rw [map_mul, map_inv]
         rcases Int.units_eq_one_or (Equiv.Perm.sign σ') with h1 | h1
         · exact absurd h1 hσ
-        · rcases Int.units_eq_one_or (Equiv.Perm.sign (f ⟨a, mem_sup_right haS⟩)) with h2 | h2
+        · rcases Int.units_eq_one_or (Equiv.Perm.sign (f ⟨a, Subgroup.mem_sup_right haS⟩)) with h2 | h2
           · exact absurd h2 hfa
           · rw [h1, h2]
             decide
       obtain ⟨y, hy⟩ := hA5 _ (Equiv.Perm.mem_alternatingGroup.mpr hsign)
-      refine ⟨y * ⟨a, mem_sup_right haS⟩, ?_⟩
+      refine ⟨y * ⟨a, Subgroup.mem_sup_right haS⟩, ?_⟩
       rw [map_mul, hy]
       group
   · rw [hf]

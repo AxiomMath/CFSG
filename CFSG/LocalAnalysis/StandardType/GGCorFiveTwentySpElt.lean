@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflInner
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -190,10 +193,10 @@ theorem exists_signedModel (hp : p.Prime) (hp2 : p ≠ 2)
       have hzc := Subgroup.mem_center_iff.mp (hker hzk)
       have hzp : z ^ p = 1 := by
         have h1 : (n * σ f * n⁻¹) ^ p = 1 := by
-          rw [conj_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel]
+          rw [conj_pow, ← map_pow, pow_eq_one_of_fin, map_one, mul_one, mul_inv_cancel]
         have h2 : n * σ f * n⁻¹ = σ f' * z := by rw [hz, mul_inv_cancel_left]
         rw [h2, (show Commute (σ f') z from hzc (σ f')).mul_pow, ← map_pow,
-          ReflInner.pow_eq_one_of_zmod, map_one, one_mul] at h1
+          pow_eq_one_of_fin, map_one, one_mul] at h1
         exact h1
       refine ⟨f' * f⁻¹, z, hzk, hzp, ?_⟩
       rw [MulAut.conj_apply, map_mul, map_inv, mul_assoc (σ f'), hzc (σ f)⁻¹, hz]
@@ -207,7 +210,7 @@ theorem exists_signedModel (hp : p.Prime) (hp2 : p ≠ 2)
     rw [haσ, he]
     refine ⟨?_, fun a' ha' => ?_⟩
     · rw [(show Commute (σ g) z from hzc (σ g)).mul_pow, ← map_pow,
-        ReflInner.pow_eq_one_of_zmod, map_one, one_mul, hzp]
+        pow_eq_one_of_fin, map_one, one_mul, hzp]
     · obtain ⟨f'', hf''⟩ := Θ.surjective ⟨a', ha'⟩
       have ha'σ : a' = MulAut.conj (σ f'') := by
         rw [← hΘσ, hf'']
@@ -354,7 +357,7 @@ theorem ggTorusIrred_of_signedElt (hp : p.Prime) (hp2 : p ≠ 2)
     have h1 := congrArg (fun f : Fin k → Multiplicative (ZMod p) => toAdd (f ⟨0, hk0⟩))
       (Θ.injective (Subtype.ext heq))
     simp only [Pi.inv_apply, Pi.mulSingle_eq_same, toAdd_inv, toAdd_ofAdd] at h1
-    exact coord_two_ne_zero hp hp2 (by linear_combination -h1)
+    exact two_ne_zero_zmod hp hp2 (by linear_combination -h1)
   ·
     have hF1 : F 1 = 1 := by
       have h1 := hFmul 1 A.one_mem 1 A.one_mem
@@ -445,3 +448,34 @@ end Transfer
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.StandardType.SpCoord
+open Multiplicative
+
+public lemma ggWTSBC_isRefl_permAut_swap {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
+    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
+    (Θ : (Fin k → Multiplicative (ZMod p)) ≃* ↥A) {a b : Fin k} (hab : a ≠ b) :
+    GGIsReflection p (MulAut.congr Θ (permAut (Equiv.swap a b))) :=
+  ⟨by rw [← map_pow, permAut_swap_sq, map_one],
+    (ggIsPseudoReflection_congr Θ
+      (pow_sub_one_eq_one_of_sq hp hp2 (permAut_swap_sq a b))
+      (card_fix_permAut_swap hp hp2 hab)).2⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.StandardType.SpCoord
+open Multiplicative
+
+public lemma ggWTSBC_isRefl_sgnAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ}
+    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
+    (Θ : (Fin k → Multiplicative (ZMod p)) ≃* ↥A) (i : Fin k) :
+    GGIsReflection p (MulAut.congr Θ (sgnAut i)) :=
+  ⟨by rw [← map_pow, sgnAut_sq, map_one],
+    (ggIsPseudoReflection_congr Θ (pow_sub_one_eq_one_of_sq hp hp2 (sgnAut_sq i))
+      (card_fix_sgnAut hp hp2 i)).2⟩
+
+end CFSG.StandardType

@@ -15,8 +15,6 @@ open KD7 KD8ab Sec8
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem interCard_eq_16 : ∀ i j : Fin 8, interCard i j = 16 → i = j := by decide
-
 namespace Conf
 
 variable (K : Conf S T₁)
@@ -31,11 +29,11 @@ theorem Ex_injective {i j : Fin 8} (h : K.Ex i = K.Ex j) : i = j := by
 theorem exists_conj_Ex {n : X} (hn : K.NormR1 n) (i : Fin 8) :
     ∃ j : Fin 8, (K.Ex i).map (MulAut.conj n).toMonoidHom = K.Ex j := by
   have he := K.elem_Ex i
-  refine K.eq_Ex_of ?_ (KD46.elem_map he n).comm ?_ ?_
+  refine K.eq_Ex_of ?_ (ElemAbelianTwo.map_conj he n).comm ?_ ?_
   · rintro _ ⟨e, he', rfl⟩
     exact hn e (K.Ex_le_R1 i he')
   · intro a ha
-    rw [← pow_two]; exact (KD46.elem_map he n).sq_eq_one a ha
+    rw [← pow_two]; exact (ElemAbelianTwo.map_conj he n).sq_eq_one a ha
   · rw [card_map_of_injective (MulAut.conj n).injective, K.card_Ex]
 
 noncomputable def pi {n : X} (hn : K.NormR1 n) (i : Fin 8) : Fin 8 :=

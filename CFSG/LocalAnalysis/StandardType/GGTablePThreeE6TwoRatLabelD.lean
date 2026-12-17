@@ -19,6 +19,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoRatLabelDLeafPerm
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoRatLabelDStrictBase
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoRatLabelDStrict
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -57,50 +59,9 @@ private theorem e6TwoRatLabelD_pOmegaMinus
           Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
         .POmegaMinus 4 (ringChar L) f := by
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp (ringChar_ne_of_pow_eq_one hp hap h1)
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   exact e6TwoRatLabelD_strict_of_rank_four S hp hpL hT hTp h1 i hshape.1 hshape.2 hout hsq
-
-private theorem e6TwoRatLabelD_tag_eq_twD_of_markTag {lab : LargeEvenLabel}
-    (h : markTag lab = .POmegaMinus) : lab.tag = .twD := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag <;> simp only [markTag] at h <;>
-    first
-      | rfl
-      | (split_ifs at h)
-      | simp_all
-
-private theorem e6TwoRatLabelD_rank_ne_of_markTag {lab : LargeEvenLabel}
-    (h : markTag lab = .POmegaMinus) : lab.rank ≠ 2 ∧ lab.rank ≠ 3 := by
-  have htag := e6TwoRatLabelD_tag_eq_twD_of_markTag h
-  obtain ⟨tag, rank, n⟩ := lab
-  subst htag
-  simp only [markTag] at h
-  have h2 : ¬ rank = 2 := by
-    intro hr
-    rw [ite_eq_left hr] at h
-    exact absurd h (by decide)
-  have h3 : ¬ rank = 3 := by
-    rw [ite_eq_right h2] at h
-    intro hr
-    rw [ite_eq_left hr] at h
-    exact absurd h (by decide)
-  exact ⟨h2, h3⟩
-
-private theorem e6TwoRatLabelD_markRank_eq_self_of_markTag {lab : LargeEvenLabel}
-    (htag : lab.tag = .twD) (hm : markTag lab = .POmegaMinus) : markRank lab = lab.rank := by
-  obtain ⟨h2, h3⟩ := e6TwoRatLabelD_rank_ne_of_markTag hm
-  obtain ⟨tag, rank, n⟩ := lab
-  subst htag
-  simp only [markRank]
-  rw [ite_eq_right h2, ite_eq_right h3]
-
-private theorem e6TwoRatLabelD_markDeg_eq_n_of_markTag {lab : LargeEvenLabel}
-    (htag : lab.tag = .twD) (h2 : lab.rank ≠ 2) : markDeg lab = lab.n := by
-  obtain ⟨tag, rank, n⟩ := lab
-  subst htag
-  simp only [markDeg]
-  rw [ite_eq_right h2]
 
 private theorem e6TwoRatLabelD_label
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
@@ -113,16 +74,16 @@ private theorem e6TwoRatLabelD_label
     ∃ lab : LargeEvenLabel, lab.n = f ∧ lab.tag = .twD ∧ lab.rank = 4 ∧
       RationalLabelIs S i lab := by
   have hQS' : CFSG.Open.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open hQS
-  have hZ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hQS'
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hQS
+  have hZ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hQS'
   obtain ⟨lab, hlab, htag, hrank, hchar, hdeg, hraw⟩ :=
     CFSG.StandardType.exists_label_rawDatum_of_lieModel hZ hm
-  have htag' : lab.tag = .twD := e6TwoRatLabelD_tag_eq_twD_of_markTag htag
-  obtain ⟨h2, -⟩ := e6TwoRatLabelD_rank_ne_of_markTag htag
+  have htag' : lab.tag = .twD := tag_eq_twD_of_markTag htag
+  obtain ⟨h2, -⟩ := rank_ne_of_markTag htag
   have hrank' : lab.rank = 4 := by
-    rw [← e6TwoRatLabelD_markRank_eq_self_of_markTag htag' htag, hrank]
+    rw [← markRank_eq_self_of_markTag htag' htag, hrank]
   have hn' : lab.n = f := by
-    rw [← e6TwoRatLabelD_markDeg_eq_n_of_markTag htag' h2, hdeg]
+    rw [← markDeg_eq_n_of_markTag htag' h2, hdeg]
   exact ⟨lab, hn', htag', hrank', hlab, hraw⟩
 
 end E6TwoRatLabelD

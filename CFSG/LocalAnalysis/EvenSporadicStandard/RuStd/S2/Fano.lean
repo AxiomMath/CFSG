@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.FanoLemmas
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -66,7 +68,7 @@ theorem pred_of_invariant (E U U₁ : Subgroup G) (t u : G) (φ ψ : G ≃* G) (
     (ht : P t) (hPφ : ∀ x, P x → P (φ x)) (hPψ : ∀ x, P x → P (ψ x)) :
     ∀ e ∈ E, e ≠ 1 → P e := by
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_mul_self_eq_one (hE2 x hx) (hE2 y hy) (hE2 _ (mul_mem hx hy))
+    comm_of_sq_eq_one (hE2 x hx) (hE2 y hy) (hE2 _ (mul_mem hx hy))
   have hxU₁ : ∀ x ∈ E, x ∉ U₁ → u⁻¹ * x ∈ U₁ := fun x hx hx₁ =>
     inv_mul_mem_of_index_two hU₁ hE8 hU₁4 (hU huU) huU₁ hx hx₁
   have hψE : ∀ x ∈ E, ψ x ∈ E := by

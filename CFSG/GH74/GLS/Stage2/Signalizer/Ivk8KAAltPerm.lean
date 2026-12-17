@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87AltCore
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,17 +16,6 @@ open Equiv Equiv.Perm Subgroup CFSG.GH74.GLS.Stage2.Signalizer.Odd87.AltPerm
 section Step1
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-theorem odd_orderOf_of_mem_pGroup {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {P : Subgroup G} (hP : IsPGroup p ↥P) {x : G} (hx : x ∈ P) : Odd (orderOf x) := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hd : orderOf (⟨x, hx⟩ : ↥P) ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 hd
-  have h1 : orderOf x = p ^ j := by
-    rw [← Subgroup.orderOf_coe (⟨x, hx⟩ : ↥P)] at hj
-    exact hj
-  rw [h1]
-  exact (hp.odd_of_ne_two hp2).pow
 
 omit [Fintype α] [DecidableEq α] in
 theorem eq_of_pow_two_pow {x : Perm α} (hx : Odd (orderOf x)) {a : α} (i : ℕ)
@@ -40,7 +32,7 @@ theorem fix_support {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} (hy :
     ∀ x ∈ P, ∀ a, y a ≠ a → x a = a := by
   intro x hx a ha
   by_contra hxa
-  have hxodd : Odd (orderOf x) := odd_orderOf_of_mem_pGroup hp hp2 hPp hx
+  have hxodd : Odd (orderOf x) := odd_orderOf_of_mem_isPGroup hp hp2 hPp hx
   have hyx : ∀ w, x (y w) = y (x w) := fun w => by
     have := congrArg (fun f : Perm α => f w) (hcomm x hx)
     simpa [Perm.mul_apply] using this
@@ -55,7 +47,7 @@ theorem fix_support {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} (hy :
     exact fun h => hyb (hxinj _ _ h)
   have hba : b ≠ a := by rw [hb]; exact hxa
   have hx2a : ∀ i, (x ^ (2 ^ i)) a = a → False := fun i h => hxa (eq_of_pow_two_pow hxodd i h)
-  have hyy : ∀ w, y (y w) = w := yy hy
+  have hyy : ∀ w, y (y w) = w := apply_apply_of_mul_self hy
   have hbya : b ≠ y a := by
     intro h
     apply hx2a 1
@@ -127,15 +119,6 @@ section Step2
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-theorem sign_eq_one_of_odd' {β : Type*} [Fintype β] [DecidableEq β] {v : Perm β}
-    (hv : Odd (orderOf v)) : Perm.sign v = 1 := by
-  have h1 : Perm.sign v ^ orderOf v = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Perm.sign v) with h | h
-  · exact h
-  · rw [h, hv.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
 theorem cyclic_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} (hy : y * y = 1)
     {P : Subgroup (Perm α)} (hPp : IsPGroup p ↥P) (hP1 : P ≠ ⊥)
     (hfix : ∀ x ∈ P, ∀ a, y a ≠ a → x a = a)
@@ -144,7 +127,7 @@ theorem cyclic_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} (hy :
       v ∈ normalizer (P : Set (Perm α))) : IsCyclic ↥P := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hyy : ∀ w, y (y w) = w := yy hy
+  have hyy : ∀ w, y (y w) = w := apply_apply_of_mul_self hy
   let Φ := {a : α // y a = a}
   let ι : Perm Φ →* Perm α := Equiv.Perm.ofSubtype
   have hι : Function.Injective ι := Equiv.Perm.ofSubtype_injective
@@ -193,7 +176,7 @@ theorem cyclic_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} (hy :
     exact hv _
   have hoddP' : ∀ x ∈ P', Odd (orderOf x) := by
     intro x hx
-    have := odd_orderOf_of_mem_pGroup hp hp2 hPp (show ι x ∈ P from hx)
+    have := odd_orderOf_of_mem_isPGroup hp hp2 hPp (show ι x ∈ P from hx)
     rwa [orderOf_injective ι hι] at this
   by_cases hm : 5 ≤ Nat.card Φ
   · exfalso

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenB
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,20 +27,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
     Nat.card (Iv ν) ≤ 8
 
 omit [Finite G] in
-theorem le_normalizer_commutator {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  refine X1512.le_normalizer_of_forall fun g hg x hx => ?_
-  have hle : (⁅A, B⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅A, B⁆ := by
-    rw [Subgroup.map_commutator]
-    refine Subgroup.commutator_mono ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hA hg) a).mp ha
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hB hg) a).mp ha
-  exact hle ⟨x, hx, rfl⟩
-
-omit [Finite G] in
 theorem conj_comm_mul {U : Subgroup G} (hU : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x) {g v r : G}
     (hv : v ∈ U) (hr : r ∈ U) (hgr : g * r * g⁻¹ ∈ U) :
     g * (v * r) * g⁻¹ * (v * r)⁻¹ = (g * v * g⁻¹ * v⁻¹) * (g * r * g⁻¹ * r⁻¹) := by
@@ -56,7 +44,7 @@ include C
 
 theorem stab_le_normalizer_Qstar (δ : Geo H M) :
     stab δ ≤ Subgroup.normalizer ((⁅Qv δ, oTwoRes (stab δ)⁆ : Subgroup G) : Set G) :=
-  le_normalizer_commutator (le_normalizer_pCoreOf 2 _) (le_normalizer_oTwoRes _)
+  le_normalizer_commutator_of (le_normalizer_pCoreOf 2 _) (le_normalizer_oTwoRes _)
 
 theorem Qstar_le (δ : Geo H M) : ⁅Qv δ, oTwoRes (stab δ)⁆ ≤ Qv δ ⊓ oTwoRes (stab δ) :=
   commutator_le_inf_of_normalizes ((pCoreOf_le 2 _).trans (le_normalizer_oTwoRes _))
@@ -65,7 +53,7 @@ theorem Qstar_le (δ : Geo H M) : ⁅Qv δ, oTwoRes (stab δ)⁆ ≤ Qv δ ⊓ o
 theorem Iv_P_γ_eq (P : CritPath α β α') : Vn P.δ ⊓ Vn α' = Iv P.γ := by
   have hb := C.hb5
   have hγ : α' ∈ nbrs P.γ := P.γ_adj (by omega)
-  have hδ : P.δ ∈ nbrs P.γ := mem_nbrs_comm (P.δ_adj (by omega))
+  have hδ : P.δ ∈ nbrs P.γ := S42B1.nbrs_symm (P.δ_adj (by omega))
   have hne : P.δ ≠ α' := by
     intro h
     have := P.dist_of_le (i := bMin H M - 2) (j := bMin H M) (by omega) le_rfl
@@ -136,7 +124,7 @@ theorem comm_Qstar_R_mem_Cv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
           ← QuotientGroup.mk_mul]
         congr 1
         apply Subtype.ext
-        exact isElemAbelian_comm (isElemAbelian_Vn C.hA C.hb3 δ) hc2 hc1 }, fun _ => rfl⟩
+        exact StandardType.a8nr_comm_of_mem (isElemAbelian_Vn C.hA C.hb3 δ) hc2 hc1 }, fun _ => rfl⟩
   have hrα : r ∈ Vn α' := C.R_le_Vn_alpha' hr
   obtain ⟨K', hK'⟩ : ∃ K' : Subgroup ↥Qs, K' = (Qv P.γ).subgroupOf Qs := ⟨_, rfl⟩
   have hK'img : K'.map φ ≤ ((Iv P.γ).subgroupOf (Vn δ)).map
@@ -145,7 +133,7 @@ theorem comm_Qstar_R_mem_Cv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
     have hqγ : (q : G) ∈ Qv P.γ := by rw [hK'] at hq; exact Subgroup.mem_subgroupOf.mp hq
     have hqα : (q : G) ∈ stab α' ⊓ stab P.γ :=
       ⟨Qv_le_stab_of_mem_nbrs C.hA hα' hqγ, pCoreOf_le 2 _ hqγ⟩
-    have hn := h6 C (mem_nbrs_comm hα') (C.Vn_beta_le_Qv_P_γ P) hqα
+    have hn := h6 C (S42B1.nbrs_symm hα') (C.Vn_beta_le_Qv_P_γ P) hqα
     have h1 : (q : G) * r * (q : G)⁻¹ ∈ ⁅Vn β, Vn α'⁆ ⊔ Zv α' :=
       (Subgroup.mem_normalizer_iff.mp hn r).mp (Subgroup.mem_sup_left hr)
     have hZα' : Zv α' ≤ Vn α' := Zv_le_Vn_self C.hA α'
@@ -154,13 +142,13 @@ theorem comm_Qstar_R_mem_Cv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
       rw [← C.Iv_P_γ_eq P]
       exact ⟨hmemV q q.2, (Vn α').mul_mem h2 ((Vn α').inv_mem hrα)⟩
     exact ⟨⟨_, hmemV q q.2⟩, Subgroup.mem_subgroupOf.mpr h3, (hφ q).symm⟩
-  have hIV : Iv P.γ ≤ Vn δ := Iv_le_Vn (mem_nbrs_comm hγ)
+  have hIV : Iv P.γ ≤ Vn δ := Iv_le_Vn (S42B1.nbrs_symm hγ)
   have hcardI : Nat.card (((Iv P.γ).subgroupOf (Vn δ)).map
       (QuotientGroup.mk' ((F53B3.Cv δ).subgroupOf (Vn δ)))) ≤ 4 := by
     rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk', Subgroup.relIndex_subgroupOf hIV]
     have h1 := Subgroup.relIndex_mul_card (H := F53B3.Cv δ) (K := Iv P.γ)
     have h2 : F53B3.Cv δ ⊓ Iv P.γ = Zv δ := by
-      rw [inf_comm]; exact C.Iv_inf_Cv_eq hvγ (mem_nbrs_comm hγ)
+      rw [inf_comm]; exact C.Iv_inf_Cv_eq hvγ (S42B1.nbrs_symm hγ)
     rw [h2, C.card_Zv_false hvδ] at h1
     have h3 := hI8 C hvγ
     omega
@@ -168,7 +156,7 @@ theorem comm_Qstar_R_mem_Cv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
     have h1 : K'.index = (Qv P.γ).relIndex Qs := by rw [hK']; rfl
     rw [h1]
     have h2 := Subgroup.relIndex_le_of_le_right (H := Qv P.γ) (fun q hq => (hQsle hq).1)
-      (relIndex_ne_zero_of_finite (Qv P.γ) (Qv δ))
+      (relIndex_ne_zero_of_finite' (Qv P.γ) (Qv δ))
     rw [C.relIndex_Qv_Qv_eq_two hvδ hγ] at h2
     exact h2
   have hcard : Nat.card φ.range ≤ 8 := by
@@ -222,7 +210,7 @@ theorem comm_Qstar_R_mem_Cv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
     have hvV : v ∈ Vn δ := hcommL l hlL r hr
     have hq's : q' ∈ stab δ := hQs_s _ hq'mem
     have hUc : ∀ x ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn δ, ∀ y ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn δ, x * y = y * x :=
-      fun x hx y hy => isElemAbelian_comm hUab hx hy
+      fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
     have hq'r : q' * r * q'⁻¹ ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn δ :=
       (Subgroup.mem_normalizer_iff.mp (hUn hq's) r).mp (Subgroup.mem_sup_left hr)
     have hkey := conj_comm_mul hUc (Subgroup.mem_sup_right hvV) (Subgroup.mem_sup_left hr) hq'r

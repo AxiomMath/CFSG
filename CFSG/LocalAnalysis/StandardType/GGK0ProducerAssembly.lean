@@ -17,10 +17,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGK0StageAssembly
@@ -31,6 +29,7 @@ import CFSG.LocalAnalysis.StandardType.GGK0LQ2
 import CFSG.LocalAnalysis.StandardType.GGK0LQ3
 import CFSG.LocalAnalysis.StandardType.GGK0LQ4
 import CFSG.LocalAnalysis.StandardType.GGK0LEA12TwE6
+public meta import Certificates.Certificate2264
 
 public section
 

@@ -7,6 +7,8 @@ public import CFSG.GH74.Generic.BProg.B3.SolvStabL34
 public import CFSG.GH74.Generic.BProg.B3.SolvAssembly
 public import CFSG.GH74.Generic.BProg.B3.ObsPump
 public import CFSG.GH74.Generic.BProg.B1.PilotS5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -56,7 +58,7 @@ theorem false_of_unstable
     intro hL
     obtain ⟨eJ⟩ := B1.PilotS5.hat_equiv_imgBar hJ
     exact false_of_isL34Quotient hyp.gen4 heord hJ
-      (CFSG.GH74.lieModel_of_mulEquiv (E2.centerQuotientEquiv eJ).symm hL)
+      (LieModel.of_mulEquiv (E2.centerQuotientEquiv eJ).symm hL)
   have hKG : SolvKG.KGAut (↥Jb ⧸ center ↥Jb) := SolvKG.kgAut_ghList hq.2.1 hq.2.2 hTgh hTl34
   set d0 : ↥C := ⟨d, hde⟩ with hd0
   have hd0ord : orderOf d0 = 2 := TwoThin.orderOf_mk_centralizer hde hdord
@@ -106,7 +108,7 @@ theorem false_of_unstable
     exact hid
   set Wn : Subgroup ↥Nb := ((Xe.subgroupOf C).map (piBar e)).comap Nb.subtype with hWn
   have hXeodd : Odd (Nat.card ↥Xe) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (Subgroup.card_dvd_of_le inf_le_left)
   have hWnodd : Odd (Nat.card ↥Wn) := by
     have h1 : Odd (Nat.card ↥(Xe.subgroupOf C)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Xe ≤ C)).toEquiv]
@@ -128,7 +130,7 @@ theorem false_of_unstable
     congr 1
     apply Subtype.ext
     have hw'd : (w' : G) ∈ centralizer ({d} : Set G) :=
-      TwoThin.pPrimeCoreOf_le _ (mem_inf.1 (mem_subgroupOf.1 hw')).1
+      Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ (mem_inf.1 (mem_subgroupOf.1 hw')).1
     rw [mem_centralizer_singleton_iff] at hw'd
     exact hw'd
   have hWnN : ∀ c ∈ centralizer ({dN} : Set ↥Nb), ∀ n ∈ Wn, c * n * c⁻¹ ∈ Wn := by
@@ -154,10 +156,10 @@ theorem false_of_unstable
       rw [hc0c', hw'n']
       rfl
   have hWnO : Wn ≤ pPrimeCoreOf 2 (centralizer ({dN} : Set ↥Nb)) :=
-    SolvBal.le_pPrimeCoreOf_of_odd' hWnC hWnN hWnodd
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' hWnC hWnN hWnodd
   have h519 := SolvBal.map_pPrimeCoreOf_centralizer_le ρ (P := zpowers dN)
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hdNord, pow_one]))
-  rw [MonoidHom.map_zpowers, Balance.centralizer_zpowers_eq, Balance.centralizer_zpowers_eq] at h519
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om, centralizer_zpowers_om] at h519
   have hy : ∀ w (hw : w ∈ Xe), ρ ⟨piBar e ⟨w, (mem_inf.1 hw).2⟩, hmapN w _ (hXeJ hw)⟩ ∈ oddCoreIn B t := by
     intro w hw
     have hmem : (⟨piBar e ⟨w, (mem_inf.1 hw).2⟩, hmapN w _ (hXeJ hw)⟩ : ↥Nb) ∈ Wn :=

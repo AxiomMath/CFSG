@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.SmithB42Alt7Ctx
 public import CFSG.Quasithin.Background.SmithB42Alt7Model
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,10 +20,6 @@ namespace B42Alt7
 open CFSG.Open CFSG.QuasithinUnique Equiv Equiv.Perm
 
 variable {S : Type} [CommGroup S] [Finite S] {G L : Subgroup (MulAut S)}
-
-theorem one_le_rAV_of_le_index (hV : ∀ v : S, v ^ 2 = 1) {X B : Subgroup (MulAut S)}
-    (hB : IsA2 X B) (h : Nat.card B ≤ (fixV B).index) : 1 ≤ rAV B :=
-  CFSG.Quasithin.RAV.one_le_rAV_of_le_index hV hB h
 
 theorem card_of_altConjTo {P : Subgroup ↥(alternatingGroup (Fin 7))}
     (h : AltConjTo 7 P kleinRegular7) : Nat.card P = 4 := by
@@ -68,7 +66,7 @@ theorem case7 (hV : ∀ v : S, v ^ 2 = 1) (C : Bridge.Alt57.Ctx G L 7)
     obtain ⟨h1, hc, h2, hcardB⟩ := B42A57.offender_image hB e hinj
     obtain ⟨r, f, hf, hbound, hcl⟩ := B42A57.gen7 h1 hc h2
     have hle := card_le_index_pow C hirr B ι e hinj hL f hf hcl
-    refine one_le_rAV_of_le_index hV hB.isA2 ?_
+    refine RAV.one_le_rAV_of_le_index hV hB.isA2 ?_
     rw [h4]
     refine four_le_of_pow_le ?_ (hcard ▸ hle) (by rw [← h4, ← hcardB]; exact hbound)
     rw [← hcard]
@@ -136,7 +134,7 @@ theorem le_closure_swaps {E : Subgroup (Perm (Fin 7))} (h : Res7Gen E) :
       Subgroup.zpowers_le.2 (hmem a b hab h1)
     calc 2 = Nat.card (Subgroup.zpowers (swap a b)) := by
           rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two, swap_mul_self])
-            (B42A57.swap_ne_one' hab)]
+            (swap_ne_one' hab)]
       _ ≤ _ := Subgroup.card_le_of_le hz
   · rw [hc4, ← B42A57.card_swap_pair hnd]
     refine Subgroup.card_le_of_le (Subgroup.closure_le _ |>.2 ?_)
@@ -205,7 +203,7 @@ theorem case5 (hV : ∀ v : S, v ^ 2 = 1)
       have hconj : swap c d = g * swap a b * g⁻¹ := by
         rw [← ga, ← gb, Equiv.swap_apply_apply]
       have hoff' := B1.isFFStarOffender_conjAut hoff (M.ρ_mem g)
-      refine B6.le_ffJ hoff' ?_
+      refine B19.le_ffJ hoff' ?_
       rw [B1.mem_conjAut, hconj, map_mul, map_mul, map_inv]
       have : (M.ρ g)⁻¹ * (M.ρ g * M.ρ (swap a b) * (M.ρ g)⁻¹) * M.ρ g = M.ρ (swap a b) := by
         group
@@ -273,7 +271,7 @@ theorem case5 (hV : ∀ v : S, v ^ 2 = 1)
     obtain ⟨h1, hc, h2, hcardB⟩ := B42A57.offender_image hB M.e M.e_inj
     obtain ⟨r, f, hf, hbound, hcl⟩ := B42A57.gen7 h1 hc h2
     have hle := card_le_index_pow C hirr B M.ι M.e M.e_inj M.e_ι f hf hcl
-    refine one_le_rAV_of_le_index hV hB.isA2 ?_
+    refine RAV.one_le_rAV_of_le_index hV hB.isA2 ?_
     refine le_of_pow_le (s := 6) (by norm_num) ?_ (B1.card_elemAbelian hB.2.2.1)
       (hcard ▸ hle) ?_
     · rw [← hcard]
@@ -296,7 +294,7 @@ theorem asB42Alt7_holds : AsB42Alt7 := by
       (B42Alt7.case7 hV C hirr hA h16)))))))
   · have hbig : 32 ≤ Nat.card V := by
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := V)).1
-        (QuasithinUnique.B42A57.isPGroup_two hS2)
+        (H13.L32A.HeisMod.isPGroup_two hS2)
       rw [hk] at hlo h16 ⊢
       have hk4 : 4 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).1 hlo
       have hk5 : 5 ≤ k := by

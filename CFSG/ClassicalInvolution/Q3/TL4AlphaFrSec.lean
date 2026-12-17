@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrLie
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdFam
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,7 +60,7 @@ theorem dConnected_conjClass_of_orbGrp [Finite Q] {r n : ℕ} (h4 : Thm4RBelow r
       Subgroup.map_mono hTN', ?_⟩
     rintro _ ⟨t, ht, rfl⟩
     refine (mem_normalizer_subgroupOf_iff (Subgroup.map_subtype_le M')).mpr ?_
-    rw [subgroupOf_map_subtype']
+    rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
     exact hTM' ht
   intro P hP P₂ hP₂
   obtain ⟨k, rfl⟩ := hconj P hP
@@ -119,7 +120,7 @@ theorem tightSecLinkGenR_three_of_plus {n : ℕ} (hA : CIT3Below n) (hP : TightB
       B.subgroupOf (Vtx.orbGrp Φ A)
     rw [conjSub_subgroupOf, ← e, hgB']
   obtain ⟨hBΦ, hne, T, hT, hTB, hTN⟩ := id hB
-  have hTsyl : IsSylow2In T B := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hBΦ hT hTB
+  have hTsyl : IsSylow2In T B := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hBΦ hT hTB
   have hnbr : B.subgroupOf (Vtx.orbGrp Φ A) ∈
       omegaNbr (CoreAssembly.conjClass (tightCore (A.subgroupOf (Vtx.orbGrp Φ A))))
         (tightCore (A.subgroupOf (Vtx.orbGrp Φ A))) := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2PumpTerm
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYGrp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +31,7 @@ omit [Finite G] in
 theorem sbar_mem_bar_iff {u g : G} (hg : g ∈ centralizer ({u} : Set G)) {X : Subgroup G}
     (hX : X ≤ centralizer ({u} : Set G)) :
     sbar g hg ∈ bar u X ↔ g ∈ X ⊔ pPrimeCoreOf 2 (centralizer ({u} : Set G)) := by
-  rw [mem_sup_iff_mul_of_le_normalizer (le_normalizer_O hX)]
+  rw [OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (le_normalizer_O hX)]
   constructor
   · rintro ⟨m, hm, hmeq⟩
     have hm' : (m : G) ∈ X := Subgroup.mem_subgroupOf.mp hm
@@ -40,7 +44,7 @@ theorem sbar_mem_bar_iff {u g : G} (hg : g ∈ centralizer ({u} : Set G)) {X : S
     exact ⟨_, h1, rfl⟩
   · rintro ⟨a, ha, o, ho, rfl⟩
     have haC : a ∈ centralizer ({u} : Set G) := hX ha
-    have hoC : o ∈ centralizer ({u} : Set G) := TwoThin.pPrimeCoreOf_le _ ho
+    have hoC : o ∈ centralizer ({u} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ ho
     refine ⟨⟨a, haC⟩, Subgroup.mem_subgroupOf.mpr ha, ?_⟩
     have h3 : (QuotientGroup.mk (⟨a, haC⟩ : ↥(centralizer ({u} : Set G))) :
         barQ ↥(centralizer ({u} : Set G))) = QuotientGroup.mk ⟨a * o, hg⟩ := by
@@ -80,7 +84,7 @@ theorem agree (hr4 : pRank 2 G = 4) {x v : G} {K Λ M₁ M₂ : Subgroup G}
   have hc₁ : CFSG.IsComponent (bar v M₁) := isComponent_bar hM₁
   have hc₂ : CFSG.IsComponent (bar v M₂) := isComponent_bar hM₂
   have hcomm : bar v M₁ ≤ Subgroup.centralizer ((bar v M₂ : Subgroup _) : Set _) :=
-    PumpTerm.comp_le_centralizer_of_ne hc₁ hc₂ hne
+    LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hc₁ hc₂ hne
   have hΛM : Λ ≤ K := hΛ.le.trans inf_le_left
   have hΛY : Λ ≤ centralizer ({v} : Set G) := hΛ.le.trans inf_le_right
   refine PumpTerm.false_of_commuting_cover hr4 hv hM₂ hcen₂ hKq hKcen hΛM hΛY hΛ.cover hvK
@@ -161,12 +165,12 @@ theorem lift_fixed {v t : G} {Λ V : Subgroup G} (hV2 : IsPGroup 2 ↥V)
   set O₁ : Subgroup G := pPrimeCoreOf 2 (centralizer ({v} : Set G)) with hO₁
   have hCO : ∀ g ∈ centralizer ({v} : Set G), ∀ o ∈ O₁, g * o * g⁻¹ ∈ O₁ := fun g hg o ho =>
     TwoThin.pPrimeCoreOf_normalized _ hg ho
-  obtain ⟨l₀, hl₀, o₁, ho₁, htl⟩ := (mem_sup_iff_mul_of_le_normalizer (le_normalizer_O hΛC)).1 ht
+  obtain ⟨l₀, hl₀, o₁, ho₁, htl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (le_normalizer_O hΛC)).1 ht
   have hl₀t : l₀ = t * o₁⁻¹ := by rw [htl]; group
   have hqC : ∀ q ∈ V, q ∈ centralizer ({v} : Set G) := fun q hq =>
     mem_centralizer_singleton_iff.2 (hVv q hq)
   have hodd : Odd (Nat.card ↥(Λ ⊓ O₁)) :=
-    (TwoThin.card_pPrimeCoreOf_odd _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
+    (Stage2.Signalizer.L52Two.odd_card_O _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hQt : ∀ q ∈ V, ⁅l₀, q⁆ ∈ Λ ⊓ O₁ := by
     intro q hq
     refine ⟨?_, ?_⟩
@@ -197,42 +201,7 @@ end Lift
 
 section Main
 
-theorem le_pPrimeCoreOf_of_norm {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
 variable [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  have key : ∀ m ∈ normalizer (V : Set G), ∀ c ∈ centralizer (V : Set G),
-      m * c * m⁻¹ ∈ centralizer (V : Set G) := by
-    intro m hm c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : m⁻¹ * w * m ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hm) w).1 hw
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.1 hc _ hw'
-    calc w * (m * c * m⁻¹) = m * ((m⁻¹ * w * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * w * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * w := by group
-  exact ⟨fun hc => key n hn c hc, fun hc => by
-    have := key n⁻¹ (inv_mem hn) _ hc
-    simpa [mul_assoc] using this⟩
 
 theorem inf_centralizer_le_pPrimeCoreOf {v : G} {V : Subgroup G} (hv : v ∈ V) :
     pPrimeCoreOf 2 (centralizer ({v} : Set G)) ⊓ centralizer (V : Set G) ≤
@@ -242,25 +211,25 @@ theorem inf_centralizer_le_pPrimeCoreOf {v : G} {V : Subgroup G} (hv : v ∈ V) 
     rw [mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.1 hc v hv).symm
   have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 (centralizer ({v} : Set G)) ⊓ C)) :=
-    (TwoThin.card_pPrimeCoreOf_odd _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    (Stage2.Signalizer.L52Two.odd_card_O _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have h1 : pPrimeCoreOf 2 (centralizer ({v} : Set G)) ⊓ C ≤ pPrimeCoreOf 2 C :=
-    le_pPrimeCoreOf_of_norm inf_le_right
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' inf_le_right
       (fun c hc o ho => ⟨TwoThin.pPrimeCoreOf_normalized _ (hCv hc) ho.1, C.mul_mem (C.mul_mem hc ho.2) (C.inv_mem hc)⟩)
       hodd
   have h2 : pPrimeCoreOf 2 C ≤ pPrimeCoreOf 2 (normalizer (V : Set G)) :=
-    le_pPrimeCoreOf_of_norm
-      ((TwoThin.pPrimeCoreOf_le C).trans (Subgroup.centralizer_le_normalizer (V : Set G)))
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf'
+      ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le C).trans (Subgroup.centralizer_le_normalizer (V : Set G)))
       (fun n hn o ho =>
         (Subgroup.mem_normalizer_iff.1
-          (TwoThin.mem_normalizer_pPrimeCoreOf (normalizer_le_normalizer_centralizer V hn)) o).1 ho)
-      (TwoThin.card_pPrimeCoreOf_odd C)
+          (TwoThin.mem_normalizer_pPrimeCoreOf (normalizer_le_normalizer_CE V hn)) o).1 ho)
+      (Stage2.Signalizer.L52Two.odd_card_O C)
   exact h1.trans h2
 
 theorem lam_normalized {x v : G} {K Λ : Subgroup G} (hΛ : IsLam x v K Λ) {q : G}
     (hq : q ∈ CxK x K) (hqv : q * v = v * q) : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := by
   have hqY : q ∈ centralizer ({v} : Set G) := mem_centralizer_singleton_iff.2 hqv
   have hqX : q ∈ normalizer ((K ⊓ centralizer ({v} : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf (Subgroup.mem_inf.1 hq).2.1 (Subgroup.le_normalizer hqY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.mem_inf.1 hq).2.1 (Subgroup.le_normalizer hqY)
   intro a ha
   exact conj_mem_of_unique_isPCompIn hΛ.pc hΛ.uniq hqX ha
 
@@ -298,7 +267,7 @@ theorem lam_conj_le (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (h : Th2Std x 
     have := (Subgroup.mem_normalizer_iff.1 (inv_mem hn) v₁).1 hv₁V
     simpa using this
   have hv'o : orderOf v' = 2 := by
-    have := orderOf_conj' n⁻¹ v₁
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq n⁻¹ v₁
     simpa using this.trans hv₁o
   have hv'Q : v' ∈ CxK x K := (hVQ hv'V).2
   obtain ⟨Λ', hΛ'⟩ := C3.Layer1.PumpCalc.exists_isLam hv'o h.comp hv'Q.2
@@ -315,7 +284,7 @@ theorem lam_conj_le (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (h : Th2Std x 
     (sbar_mem_bar_iff hgC' hM₂c.1).1 hmem2
   have hcv : cmap n (centralizer ({v'} : Set G)) = centralizer ({v₁} : Set G) := by
     show (centralizer ({v'} : Set G)).map (MulAut.conj n).toMonoidHom = _
-    rw [Stage1.Thm2.Recip.map_centralizer_singleton_conj, show n * v' * n⁻¹ = v₁ by rw [hv']; group]
+    rw [map_centralizer_singleton_conj, show n * v' * n⁻¹ = v₁ by rw [hv']; group]
   have hO : cmap n (pPrimeCoreOf 2 (centralizer ({v'} : Set G))) =
       pPrimeCoreOf 2 (centralizer ({v₁} : Set G)) := by
     rw [← pPrimeCoreOf_cmap, hcv]
@@ -334,7 +303,7 @@ theorem lam_conj_le (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (h : Th2Std x 
   have hag : bar v₁ M₁ = bar v₁ (cmap n M₂) :=
     agree hr4 hKq hKcen hv₁o hv₁Q.2 hΛ₁ hM₁c hΛM₁ hM₂n hcen₂
   have htC : n * g * n⁻¹ ∈ centralizer ({v₁} : Set G) :=
-    (sup_le hM₂n.1 (TwoThin.pPrimeCoreOf_le _)) ht2
+    (sup_le hM₂n.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)) ht2
   have hbar2 : sbar (n * g * n⁻¹) htC ∈ bar v₁ (cmap n M₂) := (sbar_mem_bar_iff htC hM₂n.1).2 ht2
   have hbar1 : sbar (n * g * n⁻¹) htC ∈ bar v₁ Λ₁ := by
     rw [hΛeq, hag]
@@ -379,7 +348,7 @@ theorem lam_conj_le (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (h : Th2Std x 
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
     rw [← this, hgk]
     simp
-  exact twoElt_mem_sup hXN (TwoThin.card_pPrimeCoreOf_odd N) htX hpow
+  exact twoElt_mem_sup hXN (Stage2.Signalizer.L52Two.odd_card_O N) htX hpow
 
 end Main
 

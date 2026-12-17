@@ -89,18 +89,10 @@ variable {D : Data G} {V₀ V L : Subgroup G}
 theorem s15_Three_nBar_le_M (h : Hyp151 D V₀ V L) : nBar D.M V₀ V h.isElemAbelian L ≤ D.M :=
   inf_le_left
 
-theorem s15_Three_M_le_stabTil (h : Hyp151 D V₀ V L) : D.M ≤ stabTil V₀ V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-
-theorem s15_Three_M_le_stabTil_star (h : Hyp151 D V₀ V L) :
-    D.M ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer
-    (s15_Infra_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
-
 @[expose] noncomputable def s15Psi (h : Hyp151 D V₀ V L) :
     ↥(nBar D.M V₀ V h.isElemAbelian L) →* MulAut (Vtil V₀ V h.isElemAbelian) :=
   (actTil V₀ V h.isElemAbelian).comp
-    (Subgroup.inclusion ((s15_Three_nBar_le_M h).trans (s15_Three_M_le_stabTil h)))
+    (Subgroup.inclusion ((s15_Three_nBar_le_M h).trans (s16h_le_stabTil h)))
 
 @[expose] noncomputable def s15PsiStar (h : Hyp151 D V₀ V L) :
     ↥(nBar D.M V₀ V h.isElemAbelian L) →* MulAut (vStar D.M V₀ V h.isElemAbelian L) :=
@@ -198,7 +190,7 @@ theorem s15_Three_ker_psi_eq (h1217 : R1217 D) (h : Hyp151 D V₀ V L) :
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
   change actTil V₀ V hV (Subgroup.inclusion _ g) = 1 ↔
     actTil (v1Sub D.M V₀ V hV L) V hV (Subgroup.inclusion _ g) = 1
-  rw [key V₀ (s15_Three_M_le_stabTil h), key _ (s15_Three_M_le_stabTil_star h), hc]
+  rw [key V₀ (s16h_le_stabTil h), key _ (s15_Three_M_le_stabTil_star h), hc]
 
 theorem s15_Three_ker_psi_le_phi (h1217 : R1217 D) (h : Hyp151 D V₀ V L) :
     (s15Psi h).ker ≤ (s15Phi h).ker := by
@@ -214,7 +206,7 @@ theorem s15_Three_wStar_exp (h : Hyp151 D V₀ V L) :
     ∀ w : ↥(wStar D.M V₀ V h.isElemAbelian L), w ^ 2 = 1 := by
   intro w
   apply Subtype.ext
-  exact s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian w.1
+  exact s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian w.1
 
 theorem s15_Three_psi_mem_normalizer (h : Hyp151 D V₀ V L)
     (g : ↥(nBar D.M V₀ V h.isElemAbelian L)) :
@@ -227,7 +219,7 @@ theorem s15_Three_psi_mem_normalizer (h : Hyp151 D V₀ V L)
 theorem s15_Three_psi_mem_barSub (h : Hyp151 D V₀ V L)
     (l : ↥(nBar D.M V₀ V h.isElemAbelian L)) (hl : (l : G) ∈ L) :
     s15Psi h l ∈ barSub V₀ V h.isElemAbelian L :=
-  actTil_mem_barSub V₀ V h.isElemAbelian hl (s15_Three_M_le_stabTil h (h.le hl))
+  actTil_mem_barSub V₀ V h.isElemAbelian hl (s16h_le_stabTil h (h.le hl))
 
 theorem s15_Three_exists_mem_L (h : Hyp151 D V₀ V L)
     {x : MulAut (Vtil V₀ V h.isElemAbelian)} (hx : x ∈ barSub V₀ V h.isElemAbelian L) :
@@ -287,7 +279,7 @@ private theorem s15_Three_wStar_le_fixV_zpowers_psiStar {D : Data G} {V₀ V L :
     wStar D.M V₀ V h.isElemAbelian L ≤
       fixV (Subgroup.zpowers (s15PsiStar h g)) := by
   intro u hu
-  rw [mem_fixV_zpowers]
+  rw [ASVolI.ChH.mem_fixV_zpowers]
   have h1 := congrArg (fun φ : MulAut ↥(wStar D.M V₀ V h.isElemAbelian L) =>
     (φ ⟨u, hu⟩ : vStar D.M V₀ V h.isElemAbelian L)) hg
   rw [MulAut.one_apply] at h1
@@ -330,7 +322,7 @@ private theorem s15_Three_psiStar_fix_of_psi_fix {D : Data G} {V₀ V L : Subgro
   have hgs₀ : (g : G) ∈ stabTil V₀ V := hMs₀ hgM
   have hgs₁ : (g : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V := hMs₁ hgM
   intro q hq
-  rw [mem_fixV_zpowers]
+  rw [ASVolI.ChH.mem_fixV_zpowers]
   obtain ⟨x, hx, hxq⟩ := (mem_imgTil (v1Sub D.M V₀ V hV L) V hV _ q).1 hq
   rw [← hxq]
   have hx0 : mkTil V₀ V hV x ∈
@@ -340,7 +332,7 @@ private theorem s15_Three_psiStar_fix_of_psi_fix {D : Data G} {V₀ V L : Subgro
     mem_fixV.mp (hfix hx0) (s15Psi h g) (s15_Three_psi_mem_barSub h g hgL)
   have hact₀ : actTil V₀ V hV ⟨(g : G), hgs₀⟩ (mkTil V₀ V hV x) = mkTil V₀ V hV x := by
     rw [show (⟨(g : G), hgs₀⟩ : stabTil V₀ V) =
-        Subgroup.inclusion ((s15_Three_nBar_le_M h).trans (s15_Three_M_le_stabTil h)) g from
+        Subgroup.inclusion ((s15_Three_nBar_le_M h).trans (s16h_le_stabTil h)) g from
       Subtype.ext rfl]
     exact hpsi₀
   have hmem₀ : (actStab V₀ V hV ⟨(g : G), hgs₀⟩ x).val * x.val⁻¹ ∈ V₀ := by

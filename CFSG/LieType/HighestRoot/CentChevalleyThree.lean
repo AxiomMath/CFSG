@@ -5,6 +5,8 @@ public import CFSG.LieType.HighestRoot.CentChevalleyCenter
 public import CFSG.LieType.HighestRoot.CentChevalleyToral
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -24,24 +26,6 @@ theorem signTuple_eq_one_or_eq_neg_one (i j : Fin τ.rank) :
   · exact Or.inl h.neg_one_zpow
   · exact Or.inr h.neg_one_zpow
 
-theorem ringChar_ne_two_of_card_eq_three [Finite K] (hK3 : Nat.card K = 3) : ringChar K ≠ 2 := by
-  intro h2
-  have h2' : (2 : K) = 0 := by
-    have h := ringChar.Nat.cast_ringChar (R := K)
-    rw [h2] at h
-    exact_mod_cast h
-  have h3 := three_eq_zero hK3
-  exact one_ne_zero (by linear_combination h3 - h2' : (1 : K) = 0)
-
-theorem iform_le_of_symmetrizer_le
-    {i : Fin τ.rank}
-    (hlong : ∀ j, τ.symmetrizer j j ≤ τ.symmetrizer i i) :
-    ∀ ε, IsRoot τ ε → iform ε ε ≤ iform (Pi.single i 1) (Pi.single i 1) := by
-  intro ε hε
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hε
-  rw [hj, iform_single_single]
-  linarith [hlong j]
-
 theorem iform_neg_self_ne_zero
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) : iform (-α) α ≠ 0 := by
   rw [← neg_one_smul ℤ α, iform_smul_left]
@@ -56,12 +40,6 @@ theorem ne_neg_of_isRoot
   simp only [Pi.neg_apply] at h2
   simp only [Pi.zero_apply]
   omega
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
 
 end Prelim
 
@@ -270,7 +248,7 @@ theorem eq_sup_of_card_eq_three
       Subgroup.normalizer (L : Set (ModGL τ K)))
     (eL : L ≃* Matrix.SpecialLinearGroup (Fin 2) K) :
     L = rootSubgroup τ K (Pi.single i 1) ⊔ rootSubgroup τ K (-Pi.single i 1) := by
-  have hK := ringChar_ne_two_of_card_eq_three hK3
+  have hK := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have hker := rootCharKernel_signTuple_eq (i := i) hK
   set χ := signChar τ K i with hχ
   set γ : Fin τ.rank → ℤ := Pi.single i 1 with hγ_def
@@ -322,7 +300,7 @@ theorem eq_sup_of_card_eq_three
           htop ▸ Subgroup.mem_top _
         exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 h)).1
       have := isSolvable_of_mulEquiv hK3 eL
-      exact not_isSolvable_of_isQuasisimple hq
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
         (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
           (Subgroup.inclusion_injective hle))
     ·
@@ -412,7 +390,7 @@ theorem eq_rankOneGroup_of_card_eq_three
       Subgroup.normalizer (L : Set (adjointGroup τ K)))
     (eL : L ≃* Matrix.SpecialLinearGroup (Fin 2) K) :
     L = rankOneGroup (adjDatum (rootOperatorFamily τ) K) (Pi.single i 1) := by
-  have hK := ringChar_ne_two_of_card_eq_three hK3
+  have hK := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have hγ : IsRoot τ (Pi.single i 1) := isRoot_single τ i
   rw [rankOneGroup_adjDatum _ hγ] at hz ⊢
   have hzC : (z : ModGL τ K) = rootDiagUnit τ (signTuple τ K i) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Lift
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -32,7 +33,7 @@ theorem tc_le_of_JLang_le (fr : GGTCUFrame Γ G₀ B) {J K : Subgroup X} (hJG : 
       refine fr.tcLangHom_ker _ ?_
       rw [map_mul, map_inv, hq', inv_mul_cancel]
     exact Subgroup.mem_sup_of_normal_right.2 ⟨k₀, hk₀, k₀⁻¹ * j, hc, by simp⟩
-  have hJK := perfect_le_of_le_sup_center hJ₀perf hle
+  have hJK := ggTBJsudB_le_of_le_sup_center hJ₀perf hle
   intro x hx
   have hxG : (⟨x, hJG hx⟩ : ↥G₀) ∈ J₀ := Subgroup.mem_subgroupOf.2 hx
   exact Subgroup.mem_subgroupOf.1 (hJK hxG)

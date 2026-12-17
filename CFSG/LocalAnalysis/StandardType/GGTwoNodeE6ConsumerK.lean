@@ -11,26 +11,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem e6K_card_coxeterE6 :
-    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
-    CFSG.LieType.Chevalley.cartanE_eq 6
-  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-      (M := CoxeterMatrix.E₆)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
-      (hc.symm ▸ ggIntCartan_E₆)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E6 = (CoxeterMatrix.E₆).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) =
-      Nat.card (CoxeterMatrix.E₆).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E6
-
 theorem ggE6K_card_AK {G : Type}
     [Group G] {Bs K : Subgroup G} {Λ : Type} [Fintype Λ] [DecidableEq Λ] {MK : CoxeterMatrix Λ}
     (e : Fin 6 ≃ Λ) (hMK : MK = CoxeterMatrix.E₆.reindex e)
@@ -40,7 +20,7 @@ theorem ggE6K_card_AK {G : Type}
         (Nat.card_congr hfK.toEquiv).symm
     _ = Nat.card (CoxeterMatrix.E₆).Group :=
         Nat.card_congr ((CoxeterMatrix.E₆).reindexGroupEquiv e).toEquiv
-    _ = 51840 := e6K_card_coxeterE6
+    _ = 51840 := OrthF3.ct_od2_card_coxeterE6
 
 theorem ggE6K_card_join_le (hOrbK : GGResCentBoundNbrInput) {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] (hp3 : p = 3) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}

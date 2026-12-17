@@ -33,7 +33,7 @@ theorem isComponentOf_blockImage {f N : ℕ} {K : Type} [Field K]
   have := h.finite
   let F := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryGlue.specialSU
     h (A : GL (Fin N) K) (a : K[X])
-  have hcomp := isComponentOf_map_fixSubgroup_aux
+  have hcomp := HardMathSupport.Solomon.Coordinator.LieComp.isComponentOf_map_fixSubgroup
     (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K N)) N))
     (QuotientGroup.mk'_surjective _) (by
       rw [QuotientGroup.ker_mk']
@@ -92,7 +92,7 @@ theorem blockImage_ne_of_good_ne {f N : ℕ} {K : Type} [Field K]
     simpa only [map_mul] using congrArg (QuotientGroup.mk'
       (normOneScalars h (gramSU h (idGram K N)) N)) hc'
   obtain ⟨u, hu, v, hv, huv⟩ :=
-    CFSG.ClassicalInvolution.Balance.LocalBalance.exists_noncomm_of_isQuasisimple hqa'
+    GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hqa'
   exact huv (hcomm u hu v (hEq ▸ hv))
 
 theorem primaryMultiplicity_le_one_of_ne {f N : ℕ} {K : Type} [Field K]
@@ -829,8 +829,8 @@ theorem finrank_eigenspace_diagonal {n : ℕ} {K : Type} [Field K]
   have hker : Module.End.eigenspace (Matrix.toLin' (Matrix.diagonal d)) μ =
       LinearMap.ker (Matrix.toLin' (Matrix.diagonal w)) := by
     ext v
-    rw [Module.End.mem_eigenspace_iff, LinearMap.mem_ker, Matrix.toLin'_apply,
-      Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     constructor
     · intro h
       funext i
@@ -850,7 +850,7 @@ theorem finrank_eigenspace_diagonal {n : ℕ} {K : Type} [Field K]
   have hr : Module.finrank K (LinearMap.range (Matrix.toLin' (Matrix.diagonal w))) =
       Fintype.card {i // w i ≠ 0} := by
     rw [← Matrix.rank_diagonal w]
-    rfl
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.toLin'_apply']
   have hc : Fintype.card {i // w i ≠ 0} =
       n - (Finset.univ.filter fun i => d i = μ).card := by
     have hcard : Fintype.card {i // w i ≠ 0} =
@@ -1242,7 +1242,7 @@ theorem exists_diagonal_of_unique {f N : ℕ} {K : Type} [Field K] (h : UnitaryF
             Module.End K (Fin N → K)) := by
         apply LinearMap.ext
         intro v
-        rw [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.toLin_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.GeneralLinearGroup.toLin_apply]
         rfl
       have htoLinScalar : (Matrix.GeneralLinearGroup.toLin
           (GeneralLinearGroup.scalar (Fin N) mu⁻¹) : Module.End K (Fin N → K)) =

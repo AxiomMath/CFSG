@@ -32,7 +32,7 @@ theorem exists_inP11_of_ne_conjClosure
       obtain ⟨g, hg, rfl⟩ := hK
       rintro x ⟨y, hy, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp (hNM hg) y).1 hy
-    exact le_antisymm (uc22p22v_le_conjClosure D.M L) hcl
+    exact le_antisymm (InS3.Campbell340.le_conjClosure_self D.M L) hcl
   have hnn' : ¬ D.M ≤ Subgroup.normalizer (L : Set G) := by
     intro h
     exact hnn ((Subgroup.normal_subgroupOf_iff_le_normalizer hL.1.le).2 h)
@@ -101,7 +101,7 @@ theorem exists_inP11_of_ne_conjClosure
         omega
       exact key 3 Nat.prime_three (by norm_num) (Or.inr rfl) (by norm_num) hZ3 h4
   ·
-    obtain ⟨p, hp, hp3, hpdvd⟩ := uc2_17_36a_exists_prime_gt_three hn2 hn3
+    obtain ⟨p, hp, hp3, hpdvd⟩ := UC6S898.exists_prime_gt_three_dvd hn2 hn3
     have hp2 : p ≠ 2 := by omega
     have hZ : ¬ p ∣ Nat.card (Subgroup.center (Bar2 L)) := by
       intro hdvd

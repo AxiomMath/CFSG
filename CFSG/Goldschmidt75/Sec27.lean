@@ -3,6 +3,8 @@ module
 public import CFSG.Goldschmidt75.Closure
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,13 +22,9 @@ theorem invClass_normal (S : Subgroup G) : IsNormalSet (invClass S) := by
   rintro g x ⟨h, s, hs, hs1, hs2, rfl⟩
   exact ⟨g * h, s, hs, hs1, hs2, by group⟩
 
-theorem orderOf_conj_eq (h u : G) : orderOf (h * u * h⁻¹) = orderOf u := by
-  have := orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective u
-  simpa [MulAut.conj_apply] using this
-
 theorem invClass_involution (S : Subgroup G) : IsInvolutionSet (invClass S) := by
   rintro x ⟨h, s, -, hs1, hs2, rfl⟩
-  rw [orderOf_conj_eq]
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact orderOf_eq_prime hs2 hs1
 
 variable [Finite G]
@@ -66,8 +64,8 @@ theorem noPolar_invClass (T : Sylow 2 G) {S : Subgroup G}
     have hzQ : z ∈ (Q : Subgroup G) := hQ hz
     have : y₀⁻¹ * z * y₀ ∈ conjSub y₀ (Q : Subgroup G) := conj_mem_conjSub hzQ
     rwa [hy₀] at this
-  have hxS := conj_mem_of_mem_invClass T hS hx (hmemT x (mem_sup_left (mem_zpowers x)))
-  have hyS := conj_mem_of_mem_invClass T hS hy (hmemT y (mem_sup_right (mem_zpowers y)))
+  have hxS := conj_mem_of_mem_invClass T hS hx (hmemT x (Subgroup.mem_sup_left (mem_zpowers x)))
+  have hyS := conj_mem_of_mem_invClass T hS hy (hmemT y (Subgroup.mem_sup_right (mem_zpowers y)))
   have hxx : x * x = 1 := by rw [← pow_two, ← hx2, pow_orderOf_eq_one]
   have hyy : y * y = 1 := by rw [← pow_two, ← hy2, pow_orderOf_eq_one]
   refine ⟨y₀, y₀⁻¹ * (x * y) * y₀, ?_, ?_, ?_, by group⟩
@@ -147,7 +145,7 @@ theorem centralizers_eq_top_or_stronglyEmbedded
     obtain ⟨m, hm, hmu⟩ := hconjM u hu huM
     have hu2 : orderOf u = 2 := invClass_involution S u hu
     have hord : orderOf (m⁻¹ * u * m) = 2 := by
-      have := orderOf_conj_eq m⁻¹ u
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq m⁻¹ u
       rwa [inv_inv] at this ▸ hu2
     have hs1 : m⁻¹ * u * m ≠ 1 := fun h => by
       rw [h, orderOf_one] at hord; exact absurd hord (by norm_num)

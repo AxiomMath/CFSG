@@ -24,7 +24,7 @@ theorem cfQPUJ6ThreeExc_holds :
     (Subgroup.subgroupOfEquivOfLe hJle).symm
   have hJm' : LieModel (↥(J.subgroupOf (centralizer ({t} : Set M))) ⧸
       pPrimeCore 2 ↥(J.subgroupOf (centralizer ({t} : Set M)))) .PSL 2 p (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm
   rcases hexc with ⟨τ, r, e, hτ, hm⟩ | ⟨τ, r, e, hτ, hm⟩ | ⟨r, e, hm⟩
   ·
@@ -66,7 +66,7 @@ theorem cfQPUJ6ThreeCrossChar_holds :
   · subst hr2
     exact QPUJ6.false_of_even hq hZ2 ht2 htZ hJC hJpc h5 hJLie hmod
   · have : IsSimpleGroup (M ⧸ center M) := hq.2.1
-    obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (QPUJ.Odd.exists_mul_ne_quot hq) hr2 hmod
+    obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (EvenSporadicStandard.Induction.Closing.nonabelian_quotient_of_quasisimple hq) hr2 hmod
     exact QPUJ6.false_of_odd hq hZ2 ht2 htZ hJC hJpc hp hp2 h5 hJLie hr hr2 hmod.1 hLie hB hG
 
 theorem cfQPUJ6Three_of_classical_spor

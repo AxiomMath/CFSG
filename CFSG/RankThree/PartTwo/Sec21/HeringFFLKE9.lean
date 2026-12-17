@@ -56,10 +56,10 @@ theorem fFKE9_holds : FFKE9 := by
   intro X _ _ _ h3 hmod
   refine exists_e9_normalizing_two_of_quotient (Subgroup.center X) le_rfl h3 ?_
   rcases hmod with h4 | h5 | h6
-  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one h4
+  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h4
     exact exists_e9_normalizing_two_of_mulEquiv e.symm
       (Hering214.exists_e9_normalizing_two_projectiveSL hK (Or.inl rfl))
-  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one h5
+  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h5
     exact exists_e9_normalizing_two_of_mulEquiv e.symm
       (Hering214.exists_e9_normalizing_two_projectiveSL hK (Or.inr rfl))
   · obtain ⟨e⟩ := nonempty_mulEquiv_H6_of_stated h6

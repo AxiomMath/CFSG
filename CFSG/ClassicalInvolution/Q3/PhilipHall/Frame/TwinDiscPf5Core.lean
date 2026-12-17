@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent2Quot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescentSec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecQuot
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -40,7 +42,7 @@ theorem isUniqueInvolution_coreAt_of_tq (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2
     TwinEdge.Fam.member_data hΩ hK.1 hP hPc
   have hzz : z = z' := hz.eq hz'
   subst hzz
-  exact isUniqueInvolution_mono hz (TwinADescent.coreAt_le_left c K) hzm
+  exact AscL62.isUniqueInvolution_of_le hz (TwinADescent.coreAt_le_left c K) hzm
 
 theorem mem_omegaStarNbr_of_coreFamily (hΩ : HypOmegaGen Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {K J : Subgroup G} (hK : K ∈ tqMembers3 Ω c)
@@ -79,28 +81,6 @@ end Base
 section Sec
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
-
-theorem oddCoreOf_le_of_normalizes {Y C : Subgroup G} (hYC : Y ≤ C)
-    (hCN : ∀ g ∈ C, conjSub g Y = Y) : oddCoreOf Y ≤ oddCoreOf C := by
-  have hPC : oddCoreOf Y ≤ C := (oddCoreOf_le_self Y).trans hYC
-  have hinv : ∀ g ∈ C, conjSub g (oddCoreOf Y) = oddCoreOf Y := fun g hg => by
-    rw [← AscE184Sect.oddCoreOf_conjSub, hCN g hg]
-  have hnorm : ((oddCoreOf Y).subgroupOf C).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    have h1 : (g : G) * x * (g : G)⁻¹ ∈ conjSub (g : G) (oddCoreOf Y) := conj_mem_conjSub hx
-    rwa [hinv g g.2] at h1
-  have hodd : Odd (Nat.card ↥((oddCoreOf Y).subgroupOf C)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPC).toEquiv]
-    have h1 : Odd (Nat.card (classicalInvolutionOddCore ↥Y)) :=
-      CFSG.ComponentClassification.OddCore.odd_card ↥Y
-    have h2 : Nat.card ↥(oddCoreOf Y) = Nat.card (classicalInvolutionOddCore ↥Y) :=
-      Nat.card_congr (Subgroup.equivMapOfInjective _ Y.subtype Y.subtype_injective).symm.toEquiv
-    rw [h2]
-    exact h1
-  have hle : (oddCoreOf Y).subgroupOf C ≤ classicalInvolutionOddCore ↥C := le_sSup ⟨hnorm, hodd⟩
-  intro x hx
-  exact ⟨⟨x, hPC hx⟩, hle (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 variable (Ω c) in
 @[expose] def cFam : Set (Subgroup ↥(Subgroup.centralizer ({c} : Set G))) :=
@@ -179,7 +159,7 @@ theorem oddCore_coreHull_le (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.z
     have := conjSub_map C.subtype (⟨g, hg⟩ : ↥C) (coreHull Ω c)
     rw [conjSub_coreHull hΩ hc2] at this
     exact this
-  have hle := oddCoreOf_le_of_normalizes hYC hCN
+  have hle := T8.oddCoreOf_le_oddCoreOf_of_normalized hYC hCN
   have hOY : ((n : ↥C) : G) ∈ oddCoreOf Y := by
     have h1 : n ∈ classicalInvolutionOddCore ↥(coreHull Ω c) := hn
     have hiso : (classicalInvolutionOddCore ↥(coreHull Ω c)).map
@@ -214,26 +194,8 @@ theorem exists_conj_omegaStarNbr_gen {H : Type} [Group H] [Finite H] {Λ : Set (
     (h : J.map (QuotientGroup.mk' N) ∈
       omegaStarNbr (quotFamily Λ N) (K.map (QuotientGroup.mk' N))) :
     ∃ n ∈ N, J ∈ omegaStarNbr Λ (conjSub n K) := by
-  exact E187C.exists_conj_omegaStarNbr_of (fun hJ hUb hUbJ => TwinADescent2.exists_lift_USet_gen hΛ' hN hJ hUb hUbJ)
+  exact E187C.exists_conj_omegaStarNbr_of (fun hJ hUb hUbJ => C25J.exists_lift_USet_gen hΛ' hN hJ hUb hUbJ)
     (fun hU => Sec6Gen.isPGroup_of_mem_USet hΛ hU) (fun hK hU2 hUN => TwinADescent2.exists_conj_normalizer_gen hΛ hN hK hU2 hUN) hK hJ h
-
-theorem exists_good_lift_gen {H : Type} [Group H] {Λ : Set (Subgroup H)} {N : Subgroup H}
-    [N.Normal] (good : Subgroup H → Prop) {K : Subgroup H} (hK : K ∈ Λ) (hgK : good K)
-    (hstep : ∀ L ∈ Λ, ∀ L' ∈ Λ, good L →
-      dstarAdj (quotFamily Λ N) (L.map (QuotientGroup.mk' N)) (L'.map (QuotientGroup.mk' N)) →
-      ∃ L'' ∈ Λ, L''.map (QuotientGroup.mk' N) = L'.map (QuotientGroup.mk' N) ∧ good L'')
-    {Mb : Subgroup (H ⧸ N)}
-    (hMb : Mb ∈ dstarComp (quotFamily Λ N) (K.map (QuotientGroup.mk' N))) :
-    ∃ M ∈ Λ, M.map (QuotientGroup.mk' N) = Mb ∧ good M := by
-  induction hMb with
-  | refl => exact ⟨K, hK, rfl, hgK⟩
-  | tail _ hbc ih =>
-    obtain ⟨M, hM, hMb, hgood⟩ := ih
-    obtain ⟨L', hL', hL'eq⟩ := hbc.1
-    have hL'eq' : L'.map (QuotientGroup.mk' N) = _ := hL'eq
-    subst hMb hL'eq'
-    obtain ⟨M'', hM'', hM''eq, hgood''⟩ := hstep M hM L' hL' hgood hbc
-    exact ⟨M'', hM'', hM''eq, hgood''⟩
 
 end Conn
 
@@ -268,7 +230,7 @@ theorem exists_conj_tq_of_connected (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Su
   have hBΛ := subgroupOf_mem_hullFam hB
   intro M hM
   have hMΛ := subgroupOf_mem_hullFam hM
-  obtain ⟨M', hM', hMeq, hMgood⟩ := exists_good_lift_gen (N := N₀) good hBΛ
+  obtain ⟨M', hM', hMeq, hMgood⟩ := Asc77.exists_good_lift (N := N₀) good hBΛ
     ⟨B, hB, rfl, Relation.ReflTransGen.refl⟩
     (fun L hL L' hL' hgL hadj => by
       obtain ⟨-, hadj | hadj⟩ := hadj
@@ -286,7 +248,7 @@ theorem exists_conj_tq_of_connected (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Su
         · rw [AscQuot.map_conjSub, hnn, conjSub_one]
         · exact hstepΛ (hΛ.conjInvariant _ L' hL') hgL ⟨hΛ.conjInvariant _ L' hL', Or.inr hn'⟩)
     (hconn _ (map_mem_quotFamily hMΛ))
-  obtain ⟨n, hn, hMn⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hM' hMΛ hMeq
+  obtain ⟨n, hn, hMn⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hM' hMΛ hMeq
   obtain ⟨J, hJ, rfl, hJB⟩ := hMgood
   have hnC : ((n : ↥C) : G) ∈ C := (n : ↥C).2
   refine ⟨((n : ↥C) : G), oddCore_coreHull_le hΩ hc2 hn, J, hJ, hJB, ?_⟩
@@ -313,3 +275,25 @@ theorem exists_conj_tq_of_connected (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Su
 end Main
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf6
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
+
+public theorem normal_coreHull (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c)) :
+    (coreHull Ω c).Normal :=
+  ⟨fun n hn g => by
+    have := conj_mem_conjSub (n := g) hn
+    rwa [conjSub_coreHull hΩ hc2] at this⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf6

@@ -65,10 +65,6 @@ private theorem three_dvd_of_profile {N N₀ : ℕ} {Z : ℕ → Prop} (hprof : 
     (hZ : Z 2) : 3 ∣ N :=
   (hprof.prim 3 2 isPrimitivePrimeDivisor_three_two (by norm_num)).mpr hZ
 
-private theorem isPrimitivePrimeDivisor_nineteen_eighteen : IsPrimitivePrimeDivisor 19 18 := by
-  refine ⟨by norm_num, by norm_num, fun j hj hj18 => ?_⟩
-  interval_cases j <;> norm_num
-
 theorem leviData_l2 {T : Type} [Group T] [Finite T] {n : ℕ} (h : IsL2 T n) (hn : 2 < n) :
     LeviData T n := by
   have hB : CFSG.Blueprint.LieModel T .PSL 2 2 n := h
@@ -222,10 +218,10 @@ theorem exists_orderOf_u3_three {T : Type} [Group T] [Finite T] (h : IsU3 T 3) :
       omega
   have hdvd : 19 ∣ Nat.card T := by
     rw [hcard]
-    exact (hprof.prim 19 18 isPrimitivePrimeDivisor_nineteen_eighteen (by norm_num)).mpr hz
+    exact (hprof.prim 19 18 GF2Type.SmithTypeE.isPrimitivePrimeDivisor_nineteen (by norm_num)).mpr hz
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 19 hdvd
-  exact ⟨t, fun d g hg => le_of_orderOf_eq_ppd isPrimitivePrimeDivisor_nineteen_eighteen
+  exact ⟨t, fun d g hg => le_of_orderOf_eq_ppd GF2Type.SmithTypeE.isPrimitivePrimeDivisor_nineteen
     (by norm_num) g (hg.trans ht)⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow

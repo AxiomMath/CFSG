@@ -34,12 +34,6 @@ theorem j₀_sq (h3 : (3 : F) = 0) : j₀ h3 ^ 2 = -1 := by
   fin_cases i <;> fin_cases j <;> simp [j₀, Matrix.mul_apply, Fin.sum_univ_two] <;>
     linear_combination h3
 
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one] at this
-  exact h2 (by simpa [neg_eq_iff_add_eq_zero, one_add_one_eq_two] using this)
-
 theorem pow_four_of_sq {g : SL(2, F)} (h : g ^ 2 = -1) : g ^ 4 = 1 := by
   rw [show 4 = 2 * 2 from rfl, pow_mul, h, neg_one_sq]
 

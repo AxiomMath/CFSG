@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -19,10 +23,6 @@ theorem mu3_apply (g : SL3 F) (v : Fin 3 → F) : mu3 g v = g • v := rfl
 theorem smul3_def (g : SL3 F) (v : Fin 3 → F) : g • v = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v :=
   rfl
 
-theorem mulVec3 (M : Matrix (Fin 3) (Fin 3) F) (v : Fin 3 → F) (i : Fin 3) :
-    (M *ᵥ v) i = M i 0 * v 0 + M i 1 * v 1 + M i 2 * v 2 := by
-  simp [mulVec, dotProduct, Fin.sum_univ_three]
-
 @[expose] def e0 : Fin 3 → F := ![1, 0, 0]
 
 theorem e0_zero : (e0 : Fin 3 → F) 0 = 1 := rfl
@@ -30,15 +30,6 @@ theorem e0_zero : (e0 : Fin 3 → F) 0 = 1 := rfl
 theorem e0_one : (e0 : Fin 3 → F) 1 = 0 := rfl
 
 theorem e0_two : (e0 : Fin 3 → F) 2 = 0 := rfl
-
-omit [Field F] in
-theorem vec3_ext {v w : Fin 3 → F} (h0 : v 0 = w 0) (h1 : v 1 = w 1) (h2 : v 2 = w 2) :
-    v = w := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact h2
 
 theorem smul_e0_eq {g : SL3 F} (h1 : (g • (e0 : Fin 3 → F)) 1 = 0)
     (h2 : (g • (e0 : Fin 3 → F)) 2 = 0) :
@@ -67,13 +58,13 @@ theorem dMat3_coe (c₀ c₁ c₂ : F) (h : c₀ * c₁ * c₂ = 1) :
 theorem qMat3_smul (r₁ r₂ : F) (v : Fin 3 → F) :
     qMat3 r₁ r₂ • v = ![v 0 + r₁ * v 1 + r₂ * v 2, v 1, v 2] := by
   funext i
-  rw [smul3_def, mulVec3, qMat3_coe]
+  rw [smul3_def, mulVec_three, qMat3_coe]
   fin_cases i <;> simp
 
 theorem dMat3_smul (c₀ c₁ c₂ : F) (h : c₀ * c₁ * c₂ = 1) (v : Fin 3 → F) :
     dMat3 c₀ c₁ c₂ h • v = ![c₀ * v 0, c₁ * v 1, c₂ * v 2] := by
   funext i
-  rw [smul3_def, mulVec3, dMat3_coe]
+  rw [smul3_def, mulVec_three, dMat3_coe]
   fin_cases i <;> simp
 
 theorem qMat3_mul (r₁ r₂ s₁ s₂ : F) : qMat3 r₁ r₂ * qMat3 s₁ s₂ = qMat3 (r₁ + s₁) (r₂ + s₂) := by
@@ -151,12 +142,12 @@ theorem eq_qMat3 {g : SL3 F} (h0 : g • (e0 : Fin 3 → F) = e0)
     g = qMat3 ((g : Matrix (Fin 3) (Fin 3) F) 0 1) ((g : Matrix (Fin 3) (Fin 3) F) 0 2) := by
   have hc : ∀ i, (g : Matrix (Fin 3) (Fin 3) F) i 0 = e0 i := fun i => by
     have := congrFun h0 i
-    rw [smul3_def, mulVec3] at this
+    rw [smul3_def, mulVec_three] at this
     simpa [e0] using this
   have hr : ∀ j : Fin 3, (g : Matrix (Fin 3) (Fin 3) F) 1 j = (Pi.single 1 1 : Fin 3 → F) j ∧
       (g : Matrix (Fin 3) (Fin 3) F) 2 j = (Pi.single 2 1 : Fin 3 → F) j := fun j => by
     have h := h1 (Pi.single j 1)
-    simp only [smul3_def, mulVec3] at h
+    simp only [smul3_def, mulVec_three] at h
     fin_cases j <;> simpa using h
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -284,13 +275,13 @@ theorem mulVec3_e0_mem_orbit (v : Fin 3 → F) (hv : v ≠ 0) :
     · have h2 : v 2 ≠ 0 := fun h2 => hv (vec3_ext (by simp [h0]) (by simp [h1]) (by simp [h2]))
       refine ⟨⟨!![0, (v 2)⁻¹, 0; 0, 0, 1; v 2, 0, 0], by simp [det_fin_three, h2]⟩, ?_⟩
       change !![0, (v 2)⁻¹, 0; 0, 0, 1; v 2, 0, 0] *ᵥ (e0 : Fin 3 → F) = v
-      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec3] <;> simp [e0, h0, h1]
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;> simp [e0, h0, h1]
     · refine ⟨⟨!![0, -(v 1)⁻¹, 0; v 1, 0, 0; v 2, 0, 1], by simp [det_fin_three, h1]⟩, ?_⟩
       change !![0, -(v 1)⁻¹, 0; v 1, 0, 0; v 2, 0, 1] *ᵥ (e0 : Fin 3 → F) = v
-      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec3] <;> simp [e0, h0]
+      refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;> simp [e0, h0]
   · refine ⟨⟨!![v 0, 0, 0; v 1, (v 0)⁻¹, 0; v 2, 0, 1], by simp [det_fin_three, h0]⟩, ?_⟩
     change !![v 0, 0, 0; v 1, (v 0)⁻¹, 0; v 2, 0, 1] *ᵥ (e0 : Fin 3 → F) = v
-    refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec3] <;> simp [e0]
+    refine vec3_ext ?_ ?_ ?_ <;> rw [mulVec_three] <;> simp [e0]
 
 theorem odd_index_lineStab [Fintype F] {a : ℕ} (hF : Fintype.card F = 2 ^ a) (ha : 0 < a) :
     Odd (lineStab (F := F)).index := by
@@ -475,7 +466,7 @@ theorem mem_B1A_mu3 [Fintype F] [CharP F 2] {a : ℕ} (hF : Fintype.card F = 2 ^
     congr 1
     rw [show w₀ * c - w₀ = φz * (c - 1) / ((l ^ 2)⁻¹ - 1) by ring, eq_div_iff hsq']
     linear_combination h
-  have h2 : ∀ m : Fin 3 → F, m + m = 0 := fun m => funext fun i => add_self_F (m i)
+  have h2 : ∀ m : Fin 3 → F, m + m = 0 := fun m => funext fun i => add_self_K (m i)
   have hB := mem_B1A_of_restrict h2 (odd_index_lineStab hF (by omega)) hf' hP
   have := add_mem hB (⟨![0, v₁, v₂], rfl⟩ : coboundaryA (mu3 (F := F)) ![0, v₁, v₂] ∈ B1A _)
   rwa [hf'_def, sub_add_cancel] at this

@@ -189,7 +189,7 @@ theorem dihFour_holds : DihFour := by
       exact hpr.comm hv hz.1
   have hcard := E213.card_autI_eq_relIndex h hpr hA hAN hCA
   obtain ⟨b, hb⟩ := E213M.exists_relIndex_eq_two_pow
-    ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) Z
+    ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_right) Z
   have hrk : rk ↥(autI h.elem A) = b := by
     unfold rk
     rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]

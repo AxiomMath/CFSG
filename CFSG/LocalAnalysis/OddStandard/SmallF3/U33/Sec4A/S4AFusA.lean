@@ -11,20 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma mul_self_eq_one_of_mem_closure (h : Ctx0 t L S x₁ x₂ lam rho) {g : G}
-    (hg : g ∈ closure {t, (x₁ * x₂) ^ 2}) : g * g = 1 := by
-  rcases mem_closure_t_z h hg with rfl | rfl | rfl | rfl
-  · exact one_mul 1
-  · exact t_mul_self h.hyp
-  · exact (z_mul_self_ne_one h).1
-  · have hcomm : Commute t ((x₁ * x₂) ^ 2) := t_commute_z h
-    have ht2 : t ^ 2 = 1 := by rw [pow_two, t_mul_self h.hyp]
-    have hz2 : ((x₁ * x₂) ^ 2) ^ 2 = 1 := by rw [pow_two, (z_mul_self_ne_one h).1]
-    calc t * (x₁ * x₂) ^ 2 * (t * (x₁ * x₂) ^ 2) = (t * (x₁ * x₂) ^ 2) ^ 2 :=
-          (pow_two _).symm
-      _ = t ^ 2 * ((x₁ * x₂) ^ 2) ^ 2 := hcomm.mul_pow 2
-      _ = 1 := by rw [ht2, hz2, mul_one]
-
 private lemma conj_t_eq_t_or_t_mul_z (h : Ctx t L S x₁ x₂ lam rho tau) {m : G}
     (hm : m ∈ normalizer ((closure {t, (x₁ * x₂) ^ 2} : Subgroup G) : Set G)) :
     m * t * m⁻¹ = t ∨ m * t * m⁻¹ = t * (x₁ * x₂) ^ 2 := by
@@ -43,13 +29,13 @@ private lemma conj_t_eq_t_or_t_mul_z (h : Ctx t L S x₁ x₂ lam rho tau) {m : 
       calc t = m⁻¹ * (m * t * m⁻¹) * m := by group
         _ = m⁻¹ * (m * (x₁ * x₂) ^ 2 * m⁻¹) * m := by rw [h1, hz]
         _ = (x₁ * x₂) ^ 2 := by group
-    exact t_not_mem_L h.hyp (htz ▸ (y_z_mem_L h.toCtx0).2)
+    exact S4B.p12a_hyp_t_not_mem_L h.hyp (htz ▸ (y_z_mem_L h.toCtx0).2)
   · exact Or.inr h1
 
 theorem normalizer_S_le_normalizer_E (h : Ctx t L S x₁ x₂ lam rho tau) {n : G}
     (hn : n ∈ normalizer (S : Set G)) :
     n ∈ normalizer ((closure {t, (x₁ * x₂) ^ 2} : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
   intro g hg
   have hgS : g ∈ S := (Subgroup.mem_inf.mp (h.center_ge hg)).1
   have hgC : g ∈ Subgroup.centralizer (S : Set G) :=
@@ -83,7 +69,7 @@ theorem normalizer_E_fixes_t (h : Ctx t L S x₁ x₂ lam rho tau) (hS : ¬ 2 �
   have hSN : S ≤ N := by
     intro s hs
     change s ∈ normalizer (E : Set G)
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro g hg
     have hgC : g ∈ Subgroup.centralizer (S : Set G) :=
       (Subgroup.mem_inf.mp (h.center_ge hg)).2
@@ -218,7 +204,7 @@ theorem not_conj_t_z (h : Ctx t L S x₁ x₂ lam rho tau) (hS : ¬ 2 ∣ S.inde
   have hfus := E_fusion_free h hS hxE hgE
   rw [inv_inv] at hfus
   have ht : (x₁ * x₂) ^ 2 = t := by rw [← hconj, hfus]
-  exact t_not_mem_L h.hyp (ht ▸ (y_z_mem_L h.toCtx0).2)
+  exact S4B.p12a_hyp_t_not_mem_L h.hyp (ht ▸ (y_z_mem_L h.toCtx0).2)
 
 theorem not_conj_t_tz (h : Ctx t L S x₁ x₂ lam rho tau) (hS : ¬ 2 ∣ S.index) (g : G) :
     g * t * g⁻¹ ≠ t * (x₁ * x₂) ^ 2 := by

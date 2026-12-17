@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5111Rk2
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeModelParameter
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -170,8 +172,8 @@ theorem TwoComp.eq_of_isRankOneParabolicOver (tc : TwoComp T H K₁ K₂) (hK₁
   have hKH : K ≤ H := oTwoUpper_le H
   have hK₁K : K₁ ≤ K := le_sup_left.trans tc.sup.symm.le
   have hK₂K : K₂ ≤ K := le_sup_right.trans tc.sup.symm.le
-  have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := A312.isSylowTwoOf_inf_of_subnormal hK₁.2.2.1 hTH
-  have hTK₂ : IsSylowTwoOf (T ⊓ K₂) K₂ := A312.isSylowTwoOf_inf_of_subnormal hK₂.2.2.1 hTH
+  have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₁.2.2.1 hTH
+  have hTK₂ : IsSylowTwoOf (T ⊓ K₂) K₂ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₂.2.2.1 hTH
   have hB₁ : borelOf K₁ T ≤ Bk := tc.borelOf_le hK₁ hTH
   have hB₂ : borelOf K₂ T ≤ Bk := (tc.symm hK₁).borelOf_le hK₂ hTH
   have hTB : ∀ {J : Subgroup G}, J ≤ K → T ⊓ J ≤ Bk := fun hJ =>
@@ -208,7 +210,7 @@ theorem TwoComp.eq_of_isRankOneParabolicOver (tc : TwoComp T H K₁ K₂) (hK₁
     exact le_pCoreOf_of_le_normalizer 2 inf_le_right hn
       ((pCoreOf_isPGroup 2 H).to_le inf_le_left)
   have hk₁N : k₁ ∈ Subgroup.normalizer (borelOf K₁ T : Set G) := by
-    refine mem_normalizer_of_conj_mem' fun b hb => ?_
+    refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     have hbK₁ : b ∈ K₁ := hb.1
     have hpb : k₁ * k₂ * b * (k₁ * k₂)⁻¹ ∈ borelOf K₁ T := by
       refine h1 ⟨?_, ?_⟩
@@ -223,7 +225,7 @@ theorem TwoComp.eq_of_isRankOneParabolicOver (tc : TwoComp T H K₁ K₂) (hK₁
       refine hOHK₁ ⟨?_, ?_⟩
       · rw [← map_mul, ← map_mul, hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
           QuotientGroup.eq] at hco
-        rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+        rw [C2A3Orbits.pCoreOf_eq_map_pCore]
         refine ⟨_, (inferInstance : (CFSG.pCore 2 ↥H).Normal).conj_mem _ hco
           (⟨k₂, hk₂H⟩ * ⟨b, hbH⟩), ?_⟩
         simp [mul_assoc]
@@ -259,9 +261,9 @@ theorem TwoComp.le_normalizer_of_bender (tc : TwoComp T H K₁ K₂)
     rwa [CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp
       (le_normalizer_oTwoUpper H hsH)] at h1
   rcases tc.cK _ hKs with h | h
-  · exact A38.map_conj_eq_iff.mp h
+  · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h
   exfalso
-  have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := A312.isSylowTwoOf_inf_of_subnormal hK₁.2.2.1 hTH
+  have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₁.2.2.1 hTH
   obtain ⟨y, hy, hyT⟩ := exists_mem_borelOf_not_mem hk hX hTK₁
   have hyK₁ : y ∈ K₁ := hy.1
   have hyH : y ∈ H := (le_of_mem_cComp hK₁) hyK₁
@@ -339,7 +341,7 @@ theorem three_two (h38 : Vol2Native.A38ForSQTKCat)
   have hRL₁ : IsRankOneListed (O2Q K₁) := by
     rcases hX with hL | hS
     · exact isRankOneListed_of_lieModel (by omega) hL
-    · obtain ⟨a, -, ⟨e⟩⟩ := exists_mulEquiv_sz_of_suzukiModel hS
+    · obtain ⟨a, -, ⟨e⟩⟩ := q_exists_mulEquiv_sz hS
       exact Or.inr (Or.inl ⟨a, ⟨e⟩⟩)
   have hRS₁ := hRL _ hRL₁
   have hRS₂ : IsRankOneSylow (O2Q K₂') := by
@@ -368,11 +370,11 @@ theorem three_two (h38 : Vol2Native.A38ForSQTKCat)
     rcases tc.cK _ hKs with h1 | h1
     · exfalso
       apply tc.ne
-      have h2 := map_mulAut_inv_map (MulAut.conj s) K₂'
+      have h2 := map_aut_map_inv (MulAut.conj s) K₂'
       rw [h1, ← map_inv,
         CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp (hSK₁ (S.inv_mem hs))] at h2
       exact h2.symm
-    · exact A38.map_conj_eq_iff.mp h1
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1
   have hSTK : S ≤ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) := by
     rw [← hOMK]
     refine le_trans (fun s hs => ?_) (normalizer_le_normalizer_pCoreOf 2 (M ⊓ oTwoUpper H))
@@ -380,11 +382,11 @@ theorem three_two (h38 : Vol2Native.A38ForSQTKCat)
       ⟨Subgroup.le_normalizer ((pCoreOf_le 2 _) hs).1, hKN (hSH hs)⟩
   have hSB : S ≤ Subgroup.normalizer ((oTwoUpper H ⊓ Subgroup.normalizer
       ((T ⊓ oTwoUpper H : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-    fun s hs => mem_normalizer_inf_normalizer (hKN (hSH hs)) (hSTK hs)
+    fun s hs => RonanE611.mem_normalizer_inf_normalizer (hKN (hSH hs)) (hSTK hs)
   intro P hP
   rcases tc.eq_of_isRankOneParabolicOver hK₁ hTH hRS₁ hRS₂ hP with rfl | rfl
-  · exact F1.le_normalizer_sup hSK₁ hSB
-  · exact F1.le_normalizer_sup hSK₂ hSB
+  · exact A1a.le_normalizer_sup hSK₁ hSB
+  · exact A1a.le_normalizer_sup hSK₂ hSB
 
 end Two
 

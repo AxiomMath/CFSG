@@ -29,7 +29,7 @@ theorem meets_inner_of_data {A Q : Type*} [Group A] [Finite A] [Group Q]
   by_cases hker : D ≤ Θ.ker
   · have := hY D hker hD hDI
     omega
-  · obtain ⟨α, hαD, hαk⟩ := IsConcreteLE.not_le_iff_exists.1 hker
+  · obtain ⟨α, hαD, hαk⟩ := not_le_iff_exists_mem_notMem.1 hker
     have hα3 : α ^ 3 = 1 := hD.2 α hαD
     have hΘα : Θ α ≠ 1 := fun h => hαk (MonoidHom.mem_ker.2 h)
     obtain ⟨ψ, hψ⟩ := hdesc α hα3 hΘα

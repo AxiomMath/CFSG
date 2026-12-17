@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.Basic
 public import CFSG.LargeExtraspecial.S7Seven
 public import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,7 +21,7 @@ theorem centralizer_oddCore_le (S : Setting G) (hE : timmesfeldLayer S.Mbar = �
     (h27 : Nat.card (timmesfeldOddCore S.Mbar) = 3 ^ 3) :
     centralizer (timmesfeldOddCore S.Mbar : Set S.Mbar) ≤ timmesfeldOddCore S.Mbar := by
   have hge : timmesfeldOddCore S.Mbar ≤ timmesfeldFitting S.Mbar := by
-    refine le_sSup ⟨timmesfeldOddCore_normal S.Mbar, ?_⟩
+    refine le_sSup ⟨W4O83.normal_timmesfeldOddCore S.Mbar, ?_⟩
     exact (IsPGroup.of_card (n := 3) h27).isNilpotent
   have hF : timmesfeldFStar S.Mbar = timmesfeldOddCore S.Mbar := by
     rw [timmesfeldFStar, hE, sup_bot_eq]
@@ -43,7 +44,7 @@ theorem mem_Obar_of_commute {S : Setting G} (hE : timmesfeldLayer S.Mbar = ⊥)
 theorem Mbar_le_normalizer_Obar (S : Setting G) :
     S.Mbar ≤ normalizer (S7.Obar S : Set S.O) := by
   intro x hx
-  exact mem_normalizer_of_conj_le fun y hy => conj_mem_Obar hx hy
+  exact mem_normalizer_of_forall fun y hy => conj_mem_Obar hx hy
 
 theorem eigenHyp_Obar {S : Setting G} (hw : S.width = 4) {g : G} (H : Hyp4 S g)
     (C : Cons311 S g) (hE : timmesfeldLayer S.Mbar = ⊥)

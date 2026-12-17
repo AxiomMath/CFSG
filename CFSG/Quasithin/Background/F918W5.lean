@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.F918W1
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Data.Bool.Basic_4
 
 public section
 
@@ -23,20 +26,10 @@ theorem listEqT_iff (l l' : List (Nat × Nat × Nat)) : listEqT l l' = true ↔ 
   | nil => cases l' <;> simp [listEqT]
   | cons a as ih => cases l' <;> simp [listEqT, ih, Nat.beq_eq, Prod.ext_iff, and_assoc]
 
-private theorem testBit_eq_mod (a k : Nat) : a.testBit k = decide ((a >>> k) % 2 = 1) := by
-  rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-
-private theorem bit_eq_ite (a k : Nat) : bit a k = if a.testBit k then 1 else 0 := by
-  simp only [bit, Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, testBit_eq_mod]
-  rcases Nat.mod_two_eq_zero_or_one (a >>> k) with h | h <;> simp [h]
-
 private theorem bitSet_eq (s e : Nat) : bitSet s e = s.testBit e := by
   have h : bitSet s e = Nat.beq (bit s e) 1 := rfl
   rw [h, bit_eq_ite]
   cases s.testBit e <;> rfl
-
-private theorem testBit_shiftLeft_one (n k : Nat) : (Nat.shiftLeft 1 n).testBit k = decide (n = k) := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
 
 private theorem bitSet_lor_shl (s e x : Nat) :
     bitSet (Nat.lor s (Nat.shiftLeft 1 e)) x = (bitSet s x || Nat.beq x e) := by
@@ -45,7 +38,7 @@ private theorem bitSet_lor_shl (s e x : Nat) :
     simp only [Nat.beq_eq, decide_eq_true_eq]
     exact eq_comm
   rw [h]
-  simp only [bitSet_eq, Nat.lor_eq, Nat.testBit_or, testBit_shiftLeft_one]
+  simp only [bitSet_eq, Nat.lor_eq, Nat.testBit_or, testBit_one_shiftLeft]
 
 private def GInv (vis : Nat) (L : List Nat) : Prop :=
   (∀ x, bitSet vis x = true ↔ x ∈ L) ∧ L.Nodup ∧ ∀ x ∈ L, InClos x ∧ x < 262144
@@ -103,7 +96,7 @@ private theorem chkG_facts (h : chkG = true) :
   rw [hmask] at hu ha hb hcl
   have hbase : GInv (Nat.shiftLeft 1 kid) [kid] := by
     refine ⟨fun x => ?_, List.nodup_singleton _, ?_⟩
-    · rw [bitSet_eq, testBit_shiftLeft_one, List.mem_singleton, decide_eq_true_iff, eq_comm]
+    · rw [bitSet_eq, testBit_one_shiftLeft, List.mem_singleton, decide_eq_true_iff, eq_comm]
     · intro x hx
       rw [List.mem_singleton] at hx
       subst hx
@@ -124,13 +117,10 @@ private theorem chkG_facts (h : chkG = true) :
     have h3 := (List.all_eq_true.mp this) i (by simp; omega)
     exact h3
 
-private theorem beq_eq_false_iff (a b : Nat) : Nat.beq a b = false ↔ a ≠ b := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq]
-
 theorem mem_invList {g : Nat} : g ∈ invList ↔ g ∈ gl ∧ g ≠ kid ∧ kmul g g = kid := by
   unfold invList
   rw [List.mem_filter]
-  simp [Nat.beq_eq, beq_eq_false_iff]
+  simp [Nat.beq_eq, beq_false_iff]
 
 theorem classPres_iff {x y : Nat} :
     classPres x y = true ↔ ∃ p ∈ offPairs, memF p.1 p.2 x = true ∧ memF p.1 p.2 y = true := by
@@ -155,25 +145,25 @@ theorem mem_offPairs {a b : Nat} : (a, b) ∈ offPairs ↔
     simp only [Prod.mk.injEq] at hab
     obtain ⟨rfl, rfl⟩ := hab
     simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.ble_eq] at hc
-    exact ⟨ha', hbI, (beq_eq_false_iff _ _).mp hc.1.1, hc.1.2, hc.2⟩
+    exact ⟨ha', hbI, (beq_false_iff _ _).mp hc.1.1, hc.1.2, hc.2⟩
   · rintro ⟨ha, hb, hab, hc, h16⟩
     refine ⟨a, ha, List.mem_map.mpr ⟨b, ?_, rfl⟩⟩
     rw [List.mem_filter]
     refine ⟨hb, ?_⟩
     simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.ble_eq]
-    exact ⟨⟨(beq_eq_false_iff _ _).mpr hab, hc⟩, h16⟩
+    exact ⟨⟨(beq_false_iff _ _).mpr hab, hc⟩, h16⟩
 
 private theorem mem_neigh {x1 x : Nat} : x ∈ neigh x1 ↔ x ∈ invList ∧ x ≠ x1 ∧ rel12 x1 x = true := by
   unfold neigh
   rw [List.mem_filter]
-  simp [beq_eq_false_iff]
+  simp [beq_false_iff]
 
 private theorem mem_tripleList {x1 x2 x3 : Nat} : (x1, x2, x3) ∈ tripleList ↔
     x1 ∈ invList ∧ (x2 ∈ invList ∧ x2 ≠ x1 ∧ rel12 x1 x2 = true) ∧ (x3 ∈ invList ∧ x3 ≠ x1 ∧ rel12 x1 x3 = true) ∧
       x3 ≠ x2 ∧ rel23 x2 x3 = true ∧ rel123 x1 x2 x3 = true := by
   unfold tripleList
   simp only [List.mem_flatMap, List.mem_map, List.mem_filter, mem_neigh, Prod.mk.injEq, Bool.and_eq_true,
-    Bool.not_eq_true', beq_eq_false_iff]
+    Bool.not_eq_true', beq_false_iff]
   constructor
   · rintro ⟨a, ha, b, hb, c, ⟨hc, hc1, hc2⟩, h1, h2, h3⟩
     subst h1 h2 h3
@@ -188,14 +178,6 @@ theorem mem_presList {x1 x2 x3 : Nat} : (x1, x2, x3) ∈ presList ↔
   unfold presList
   rw [List.mem_filter, mem_tripleList]
   simp only [and_assoc]
-
-private theorem genK_cases (i : Nat) : genK i = u0 ∨ genK i = a0 ∨ genK i = b0 := by
-  unfold genK
-  split
-  · exact Or.inl rfl
-  · split
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
 
 theorem run_facts (h : run = true) : D35Facts := by
   unfold run at h
@@ -227,12 +209,12 @@ theorem run_facts (h : run = true) : D35Facts := by
       unfold sList
       rw [List.mem_filter]
       refine ⟨hx2, ?_⟩
-      simp [(beq_eq_false_iff _ _).mpr h2u, hs2]
+      simp [(beq_false_iff _ _).mpr h2u, hs2]
     have hs3' : x3 ∈ sList := by
       unfold sList
       rw [List.mem_filter]
       refine ⟨hx3, ?_⟩
-      simp [(beq_eq_false_iff _ _).mpr h3u, hs3]
+      simp [(beq_false_iff _ _).mpr h3u, hs3]
     have hmem' : (x2, x3) ∈ pairList := by
       unfold pairList
       rw [List.mem_flatMap]
@@ -240,7 +222,7 @@ theorem run_facts (h : run = true) : D35Facts := by
       rw [List.mem_filter]
       refine ⟨hs3', ?_⟩
       unfold condP
-      simp [(beq_eq_false_iff _ _).mpr h23, h4, h5]
+      simp [(beq_false_iff _ _).mpr h23, h4, h5]
     rw [(listEqP_iff _ _).mp hl] at hmem'
     obtain ⟨e, he, hee⟩ := List.mem_map.mp hmem'
     simp only [Prod.mk.injEq] at hee
@@ -295,7 +277,7 @@ theorem run_facts (h : run = true) : D35Facts := by
     unfold chkO2 at hO2
     intro a ha b hb hab hcab c hc hac hbc
     have h1 := List.all_eq_true.mp (List.all_eq_true.mp hO2 a ha) b hb
-    have hab' : Nat.beq a b = false := (beq_eq_false_iff _ _).mpr hab
+    have hab' : Nat.beq a b = false := (beq_false_iff _ _).mpr hab
     rw [Bool.or_eq_true] at h1
     rcases h1 with h1 | h1
     · simp [hab', hcab] at h1
@@ -323,7 +305,7 @@ theorem run_facts (h : run = true) : D35Facts := by
     simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq] at this
     obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := this
     subst hee
-    exact ⟨e.2.2.1, e.2.2.2, (hmem _).mp h1, (hmem _).mp h2, h3, h4, h5, (beq_eq_false_iff _ _).mp h6⟩
+    exact ⟨e.2.2.1, e.2.2.2, (hmem _).mp h1, (hmem _).mp h2, h3, h4, h5, (beq_false_iff _ _).mp h6⟩
   ·
     unfold chkR at hR
     simp only [Bool.and_eq_true] at hR

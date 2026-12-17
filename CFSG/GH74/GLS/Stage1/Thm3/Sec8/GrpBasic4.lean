@@ -1,6 +1,15 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic3
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,7 +25,7 @@ theorem GQ.sq_mem_of_card_eight {Q : Subgroup G} {z : G} (hQ : GQ Q z) (h8 : Nat
     (hq : q ∈ Q) : q * q = 1 ∨ q * q = z := by
   obtain ⟨M, hMQ, -, -, h4, hMi, hout⟩ := hQ.ex
   have hMc : Nat.card ↥M = 4 := by
-    have h1 := card_mul_relIndex_of_le hMQ
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hMQ
     rw [hMi, h8] at h1
     omega
   by_cases hqM : q ∈ M
@@ -51,7 +60,7 @@ theorem decomp_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
       have h1 := hn₁ b⁻¹ (inv_mem hb) _ ha
       have e : b⁻¹ * (b * a * b⁻¹) * b⁻¹⁻¹ = a := by group
       rwa [e] at h1
-  obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_le_normalizer' hnorm (sup_comm W₁ W₂ ▸ hu)
+  obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_normalizer hnorm (sup_comm W₁ W₂ ▸ hu)
   set w₁ := b * a * b⁻¹ with hw₁
   have hw₁W : w₁ ∈ W₁ := hn₁ b hb a ha
   have huw : u = w₁ * b := by rw [hba, hw₁]; group
@@ -63,7 +72,7 @@ theorem decomp_of_involution_mem_sup {G : Type*} [Group G] [Finite G] {z u : G}
     have : ε = w₂ * (w₁ * w₂⁻¹ * w₁⁻¹) := by rw [hε]; group
     rw [this]
     exact mul_mem hw₂W (hn₂ w₁ hw₁W w₂⁻¹ (inv_mem hw₂W))
-  have hεc : ε * w₁ = w₁ * ε := cyclic_comm hW₁c ε hεW₁ w₁ hw₁W
+  have hεc : ε * w₁ = w₁ * ε := commute_of_isCyclic hW₁c ε hεW₁ w₁ hw₁W
   have hu2' : ε * (w₁ * w₁) * (w₂ * w₂) = 1 := by
     have e1 : w₂ * w₁ = ε * w₁ * w₂ := by rw [hε]; group
     calc ε * (w₁ * w₁) * (w₂ * w₂) = ε * w₁ * (w₁ * w₂ * w₂) := by group
@@ -109,7 +118,7 @@ variable {G : Type*} [Group G]
 theorem sq_one_sup {X Y : Subgroup G} (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x)
     (hX : ∀ x ∈ X, x * x = 1) (hY : ∀ y ∈ Y, y * y = 1) : ∀ e ∈ X ⊔ Y, e * e = 1 := by
   intro e he
-  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute' hXY he
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hXY he
   have h1 := hXY x hx y hy
   calc x * y * (x * y) = x * (y * x) * y := by group
     _ = x * (x * y) * y := by rw [h1]
@@ -144,7 +153,7 @@ theorem swapHom_eq_one_iff {P₁ P₂ : Subgroup G} {z d : G} (hc : ∀ a ∈ P�
     rw [← hinf]
     exact Subgroup.mem_inf.2 ⟨q.2, hq2⟩
   · intro h
-    rcases (mem_zpowers_of_sq' hz2).1 h with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 h with h1 | h1
     · rw [h1]; group
     · rw [h1, hdz, hz2]
 
@@ -257,26 +266,26 @@ theorem exists_swap_elemAb [Finite G] {P₁ P₂ X : Subgroup G} {z d : G}
     exact mul_mem (hP₁X q.2) (hP₂X (hdP q q.2))
   have hzsq : ∀ e ∈ zpowers z, e * e = 1 := by
     intro e he
-    rcases (mem_zpowers_of_sq' hz2).1 he with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 he with h | h
     · rw [h]; group
     · rw [h, hz2]
   have hzH : ∀ a ∈ zpowers z, ∀ b ∈ (swapHom P₁ P₂ d hc hdP).range, a * b = b * a := by
     intro a ha b hb
-    rcases (mem_zpowers_of_sq' hz2).1 ha with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 ha with h | h
     · rw [h]; group
     · rw [h]; exact hHz b hb
   have hzHbot : zpowers z ⊓ (swapHom P₁ P₂ d hc hdP).range = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    rcases (mem_zpowers_of_sq' hz2).1 hg.1 with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 hg.1 with h | h
     · rw [h]; exact one_mem _
     · exfalso
       apply z_not_mem_swapRange hc hinf hz2 hz1 hdz hdP
       rw [← h]
       exact hg.2
   have hYc : Nat.card ↥(zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range) = 8 := by
-    have h1 := card_sup_mul_card_inf' (A := zpowers z) (B := (swapHom P₁ P₂ d hc hdP).range)
-      (le_normalizer_of_commute' hzH)
+    have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers z) (B := (swapHom P₁ P₂ d hc hdP).range)
+      (le_normalizer_of_elementwise_commute hzH)
     rw [hzHbot, Subgroup.card_bot, mul_one, Nat.card_zpowers,
       orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1, hHc] at h1
     omega
@@ -284,12 +293,12 @@ theorem exists_swap_elemAb [Finite G] {P₁ P₂ X : Subgroup G} {z d : G}
   have hdY : ∀ a ∈ zpowers d, ∀ b ∈ zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range,
       a * b = b * a := by
     intro a ha b hb
-    rcases (mem_zpowers_of_sq' hd2).1 ha with h | h
+    rcases (mem_zpowers_iff_of_mul_self hd2).1 ha with h | h
     · rw [h]; group
     · rw [h]
-      obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute' hzH hb
+      obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzH hb
       have h1 : d * a' = a' * d := by
-        rcases (mem_zpowers_of_sq' hz2).1 ha' with h' | h'
+        rcases (mem_zpowers_iff_of_mul_self hz2).1 ha' with h' | h'
         · rw [h']; group
         · rw [h']; exact hdz'
       calc d * (a' * b') = (d * a') * b' := by group
@@ -299,7 +308,7 @@ theorem exists_swap_elemAb [Finite G] {P₁ P₂ X : Subgroup G} {z d : G}
         _ = (a' * b') * d := by group
   have hdsq : ∀ e ∈ zpowers d, e * e = 1 := by
     intro e he
-    rcases (mem_zpowers_of_sq' hd2).1 he with h | h
+    rcases (mem_zpowers_iff_of_mul_self hd2).1 he with h | h
     · rw [h]; group
     · rw [h, hd2]
   refine ⟨zpowers d ⊔ (zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range), sq_one_sup hdY hdsq hYsq, ?_⟩
@@ -307,7 +316,7 @@ theorem exists_swap_elemAb [Finite G] {P₁ P₂ X : Subgroup G} {z d : G}
   have hdYbot : zpowers d ⊓ (zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range) = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    rcases (mem_zpowers_of_sq' hd2).1 hg.1 with h | h
+    rcases (mem_zpowers_iff_of_mul_self hd2).1 hg.1 with h | h
     · rw [h]; exact one_mem _
     · exfalso
       apply hdX
@@ -316,8 +325,8 @@ theorem exists_swap_elemAb [Finite G] {P₁ P₂ X : Subgroup G} {z d : G}
       have hgY := hg.2
       rw [h] at hgY
       exact hY hgY
-  have h1 := card_sup_mul_card_inf' (A := zpowers d)
-    (B := zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range) (le_normalizer_of_commute' hdY)
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers d)
+    (B := zpowers z ⊔ (swapHom P₁ P₂ d hc hdP).range) (le_normalizer_of_elementwise_commute hdY)
   rw [hdYbot, Subgroup.card_bot, mul_one, Nat.card_zpowers,
     orderOf_eq_prime (by rw [pow_two]; exact hd2) hd1, hYc] at h1
   omega
@@ -336,22 +345,22 @@ theorem sup_eq_of_card_le {A W₀ : Subgroup G} {y g : G} (hAW : A ≤ W₀) (hy
     A ⊔ zpowers y ⊔ zpowers g = W₀ := by
   have hy1 : y ≠ 1 := fun h => hyA (h ▸ A.one_mem)
   have hg1 : g ≠ 1 := fun h => hgA (h ▸ A.one_mem)
-  have hyN : y ∈ normalizer (A : Set G) := mem_normalizer_of_invol hy2 (fun p hp => hnA y hy p hp)
+  have hyN : y ∈ normalizer (A : Set G) := mem_normalizer_of_involution hy2 (fun p hp => hnA y hy p hp)
   have hyz : zpowers y ≤ normalizer (A : Set G) := zpowers_le.2 hyN
   have hAy : A ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases (mem_zpowers_of_sq' hy2).1 hx.2 with h | h
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hx.2 with h | h
     · rw [h]; exact one_mem _
     · have : y ∈ A := by rw [← h]; exact hx.1
       exact absurd this hyA
   have hBc : Nat.card ↥(A ⊔ zpowers y) = 2 * Nat.card ↥A := by
-    have h1 := card_sup_mul_card_inf' (A := A) (B := zpowers y) hyz
+    have h1 := Sec4.M.card_sup_mul_card_inf (A := A) (B := zpowers y) hyz
     rw [hAy, Subgroup.card_bot, mul_one, Nat.card_zpowers,
       orderOf_eq_prime (by rw [pow_two]; exact hy2) hy1] at h1
     omega
   have hgB : g ∈ normalizer ((A ⊔ zpowers y : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_invol hg2
+    apply mem_normalizer_of_involution hg2
     intro p hp
     have hle : A ⊔ zpowers y ≤ (A ⊔ zpowers y).comap (MulAut.conj g).toMonoidHom := by
       apply sup_le
@@ -366,8 +375,8 @@ theorem sup_eq_of_card_le {A W₀ : Subgroup G} {y g : G} (hAW : A ≤ W₀) (hy
     exact hle hp
   have hgB' : g ∉ A ⊔ zpowers y := by
     intro hgB'
-    obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_le_normalizer' hyz (sup_comm A (zpowers y) ▸ hgB')
-    rcases (mem_zpowers_of_sq' hy2).1 hb with h | h
+    obtain ⟨b, hb, a, ha, hba⟩ := mem_sup_of_normalizer hyz (sup_comm A (zpowers y) ▸ hgB')
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hb with h | h
     · rw [h, one_mul] at hba
       apply hgA
       rw [hba]
@@ -381,12 +390,12 @@ theorem sup_eq_of_card_le {A W₀ : Subgroup G} {y g : G} (hAW : A ≤ W₀) (hy
   have hBg : (A ⊔ zpowers y) ⊓ zpowers g = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases (mem_zpowers_of_sq' hg2).1 hx.2 with h | h
+    rcases (mem_zpowers_iff_of_mul_self hg2).1 hx.2 with h | h
     · rw [h]; exact one_mem _
     · have : g ∈ A ⊔ zpowers y := by rw [← h]; exact hx.1
       exact absurd this hgB'
   have hTc : Nat.card ↥(A ⊔ zpowers y ⊔ zpowers g) = 2 * Nat.card ↥(A ⊔ zpowers y) := by
-    have h1 := card_sup_mul_card_inf' (A := A ⊔ zpowers y) (B := zpowers g) hgz
+    have h1 := Sec4.M.card_sup_mul_card_inf (A := A ⊔ zpowers y) (B := zpowers g) hgz
     rw [hBg, Subgroup.card_bot, mul_one, Nat.card_zpowers,
       orderOf_eq_prime (by rw [pow_two]; exact hg2) hg1] at h1
     omega

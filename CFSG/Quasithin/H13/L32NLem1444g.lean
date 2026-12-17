@@ -99,12 +99,8 @@ theorem card_W : Nat.card ↥(l32nW T V V₂) = 16 := by
   rw [h, h3]
   norm_num
 
-omit [Finite G] S in
-theorem card_conjugate (X : Subgroup G) (x : G) : Nat.card ↥(CFSG.conjugate X x) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective
-
 theorem card_Wg16 : Nat.card ↥(CFSG.conjugate (l32nW T V V₂) g) = 16 := by
-  rw [card_conjugate, S.card_W]
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, S.card_W]
 
 theorem inf_Wg : fsuU T V ⊓ CFSG.conjugate (l32nW T V V₂) g = V := by
   refine le_antisymm (fun x hx => ?_) (le_inf V_le_U S.V_le_Wg)
@@ -123,7 +119,7 @@ theorem Wg_le_normalizer : CFSG.conjugate (l32nW T V V₂) g ≤
   S.Wg_le_H.trans (L14332.l32nH_le_normalizer_fsuU T V)
 
 theorem card_UWg : Nat.card ↥(fsuU T V ⊔ CFSG.conjugate (l32nW T V V₂) g) = 64 := by
-  have h := L32NSet14.card_sup_mul_card_inf S.Wg_le_normalizer
+  have h := L32A.TJ1.card_sup_mul_card_inf S.Wg_le_normalizer
   rw [inf_comm, S.inf_Wg, S.card_Wg16, S.card32, S.card8, sup_comm] at h
   omega
 
@@ -134,7 +130,7 @@ theorem card_le_two_mul {A : Subgroup G} (hA : A ≤ fsuU T V ⊔ CFSG.conjugate
     Nat.card A ≤ 2 * Nat.card ↥(A ⊓ fsuU T V) := by
   have hAN : A ≤ Subgroup.normalizer (fsuU T V : Set G) :=
     hA.trans (S.UWg_le_H.trans (L14332.l32nH_le_normalizer_fsuU T V))
-  have h := L32NSet14.card_sup_mul_card_inf hAN
+  have h := L32A.TJ1.card_sup_mul_card_inf hAN
   have hle : A ⊔ fsuU T V ≤ fsuU T V ⊔ CFSG.conjugate (l32nW T V V₂) g := sup_le hA le_sup_left
   have h64 := Subgroup.card_le_of_le hle
   rw [S.card_UWg] at h64
@@ -230,11 +226,11 @@ theorem card_le_eight_of_not_swap
     have hspan : D.hat B ≤ LinearMap.ker ((D.ρ ⟨w, hwN⟩).toLinearMap - LinearMap.id) := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨b, hb, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
         LinearMap.id_apply, sub_eq_zero]
       exact hgen b hb.1
     have := hspan hv
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero] at this
   have hsqZ : ∀ a' ∈ B, ∀ b' : G, a'⁻¹ * b' ∈ centerOf (fsuU T V) → b' * b' = 1 := by
     intro a' ha' b' hab'

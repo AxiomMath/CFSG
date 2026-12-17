@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenSylow
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallFactsGW
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -172,15 +173,6 @@ theorem VF_le_H7 (hco : AltCoords 7 A B ψA ψB) : VF ψA ≤ H7 ψA ψB := by
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hc]
   · exact (mem_centralizer_iff.mp (v_mem_centralizer_A hco)) _
       (ψA.symm (aπx⁻¹ * k * aπx)).2
-
-theorem card_le_card_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {S K Q : Subgroup G}
-    (hS : IsSylowOf p S K) (hQK : Q ≤ K) (hQ : IsPGroup p Q) : Nat.card Q ≤ Nat.card S := by
-  obtain ⟨S', hS'⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  have h1 : Nat.card (Q.subgroupOf K) = Nat.card Q :=
-    Nat.card_congr (subgroupOfEquivOfLe hQK).toEquiv
-  have h2 : Nat.card (Q.subgroupOf K) ≤ Nat.card (S' : Subgroup K) := card_le_of_le hS'
-  rw [hS.card_eq, ← Sylow.card_eq_multiplicity S', ← h1]
-  exact h2
 
 theorem card_le_four_of_isPGroup [Finite G] (hco : AltCoords 7 A B ψA ψB)
     (ht1B : ∀ t ∈ centralizer (B : Set G), t * t = 1 → t ≠ 1 →

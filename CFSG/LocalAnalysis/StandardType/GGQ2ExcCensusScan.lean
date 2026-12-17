@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusChecks
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusLabel
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,12 +31,6 @@ theorem candHyp_of_candidate {vx z : V m} {j k : Finset (Root m)}
     (h : Candidate (excRaw m) vx j z k) : CandHyp m vx z k :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2⟩
 
-private theorem chk_all_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun h i hi => h ⟨i, hi⟩ (List.mem_finRange ⟨i, hi⟩),
-    fun h i _ => h i i.isLt⟩
-
 private theorem dig_lt_three (c k : ℕ) : Chk.dig c k < 3 :=
   Nat.mod_lt _ (by norm_num)
 
@@ -46,12 +42,6 @@ private theorem chk_dig_code (m : Fin 6) (v : V m) (k : Fin (dim m)) :
   have hv : (Chk.dig (code m v) (k : ℕ) : ZMod 3).val = (v k).val := congrArg ZMod.val h
   rw [ZMod.val_natCast, Nat.mod_eq_of_lt (dig_lt_three _ _)] at hv
   exact hv
-
-private theorem natCast_ne_zero_three {n : ℕ} (hn : n < 3) (h : n ≠ 0) : (n : ZMod 3) ≠ 0 := by
-  intro h0
-  rw [ZMod.natCast_eq_zero_iff n 3] at h0
-  have := Nat.le_of_dvd (by omega) h0
-  omega
 
 private theorem pivN_le (d c : ℕ) : Chk.pivN d c ≤ d := by
   unfold Chk.pivN
@@ -113,14 +103,6 @@ private theorem dig_eq_zero_of_lt_pivN {d c k : ℕ} (h : k < Chk.pivN d c) :
     have := hmin.2 k h
     simpa [List.getElem_range, bne_iff_ne] using this
 
-private theorem dig_pivN_ne_zero {d c : ℕ} (h : Chk.pivN d c < d) :
-    Chk.dig c (Chk.pivN d c) ≠ 0 := by
-  have hfi := findIdx_pivN d c
-  have hlen : Chk.pivN d c < (List.range d).length := by simpa using h
-  have hpos := (List.findIdx_eq hlen).mp hfi
-  have := hpos.1
-  simpa [List.getElem_range, bne_iff_ne] using this
-
 private theorem pivN_eq_of {d c q : ℕ} (hq : q < d) (hq0 : Chk.dig c q ≠ 0)
     (hmin : ∀ k, k < q → Chk.dig c k = 0) : Chk.pivN d c = q := by
   unfold Chk.pivN
@@ -173,15 +155,11 @@ private theorem testBit_of_subN_trunc {r c c' t : ℕ} (h : Chk.subN (Chk.trunc 
   rw [Nat.testBit_land] at h2
   exact (Bool.and_eq_true_iff.mp h2).2
 
-private theorem mem_cent_code_iff {c : Finset (Root m)} {v : V m} :
-    v ∈ cent m c ↔ ∀ t ∈ c, root m t v = 0 := by
-  simp [cent, Submodule.mem_iInf, LinearMap.mem_ker]
-
 private theorem mem_cent_of_subN_zm (hT : Chk.tabsOK m T = true) {c w : ℕ}
     (hw : w < 3 ^ dim m)
     (hsub : Chk.subN (Chk.trunc (nroots m) c) (T.zm[w]!) = true) :
     vec m w ∈ cent m (ofMask m c) := by
-  rw [mem_cent_code_iff]
+  rw [mem_cent_iff]
   intro t ht
   have h1 : (T.zm[w]!).testBit t.val = true := by
     refine testBit_of_subN_trunc hsub t.isLt ?_
@@ -208,7 +186,7 @@ private theorem not_mem_cent_of_not_subN (hT : Chk.tabsOK m T = true) {c w : ℕ
         exact (Bool.and_eq_true_iff.mp hh).1
       have hroot : root m ⟨t, ht⟩ (vec m w) = 0 := by
         have hc' : (⟨t, ht⟩ : Root m) ∈ ofMask m c := by rwa [mem_ofMask]
-        exact (mem_cent_code_iff.mp hmem) ⟨t, ht⟩ hc'
+        exact (mem_cent_iff.mp hmem) ⟨t, ht⟩ hc'
       have hz : (T.zm[w]!).testBit t = true :=
         (mem_ofMask (m := m) (n := T.zm[w]!) (t := ⟨t, ht⟩)).mp
           ((mem_ofMask_zm hT hw ⟨t, ht⟩).mpr hroot)
@@ -234,8 +212,8 @@ private theorem not_mem_span_pair_of_offPlane {cv cy w : ℕ} (hw : w < 3 ^ dim 
   have hcode : Chk.combN (dim m) cv cy a.val b.val = w := by
     have := congrArg (code m) hcomb
     rwa [code_vec m (combN_lt m cv cy a.val b.val), code_vec m hw] at this
-  have hoff := (chk_all_iff.mp h) a.val (ZMod.val_lt a)
-  have hoff2 := (chk_all_iff.mp hoff) b.val (ZMod.val_lt b)
+  have hoff := (nat_all_iff.mp h) a.val (ZMod.val_lt a)
+  have hoff2 := (nat_all_iff.mp hoff) b.val (ZMod.val_lt b)
   rw [hcode] at hoff2
   simp at hoff2
 
@@ -251,8 +229,8 @@ private theorem not_mem_span_singleton_of_offPlane {cv w : ℕ} (hw : w < 3 ^ di
   have hcode : Chk.combN (dim m) cv 0 a.val 0 = w := by
     have := congrArg (code m) hcomb
     rwa [code_vec m (combN_lt m cv 0 a.val 0), code_vec m hw] at this
-  have hoff := (chk_all_iff.mp h) a.val (ZMod.val_lt a)
-  have hoff2 := (chk_all_iff.mp hoff) 0 (by norm_num)
+  have hoff := (nat_all_iff.mp h) a.val (ZMod.val_lt a)
+  have hoff2 := (nat_all_iff.mp hoff) 0 (by norm_num)
   rw [hcode] at hoff2
   simp at hoff2
 
@@ -463,7 +441,7 @@ private theorem pivN_lt_of_ne_zero {v : V m} (hv : v ≠ 0) :
 
 private theorem apply_pivN_ne_zero {v : V m} (h : Chk.pivN (dim m) (code m v) < dim m) :
     v ⟨Chk.pivN (dim m) (code m v), h⟩ ≠ 0 := by
-  have hd := dig_pivN_ne_zero h
+  have hd := ec_pivN_dig_ne_zero h
   have hv : v ⟨Chk.pivN (dim m) (code m v), h⟩ =
       (Chk.dig (code m v) (Chk.pivN (dim m) (code m v)) : ZMod 3) := by
     rw [← congrFun (vec_code m v) ⟨_, h⟩]; rfl
@@ -634,7 +612,7 @@ theorem scanN_sound (hT : Chk.tabsOK m T = true) {ext q2 : Bool} {S : Chk.Search
   have hscan := h
   simp only [Chk.scanN] at hscan
   have hcv : code m vx < 3 ^ dim m := code_lt m vx
-  have hrow := (chk_all_iff.mp hscan) (code m vx) hcv
+  have hrow := (nat_all_iff.mp hscan) (code m vx) hcv
   obtain ⟨cy, hcy_lt, -, hcy_notmem, hUeq, hcanon⟩ := exists_canon_second hvx hU hxU
   have hbody : body (code m vx) cy = true := by
     have hrr : (!Chk.canonN (dim m) (code m vx) cy ||
@@ -644,11 +622,11 @@ theorem scanN_sound (hT : Chk.tabsOK m T = true) {ext q2 : Bool} {S : Chk.Search
       cases hl : S.line (code m vx) with
       | none =>
         simp only [hl, Bool.false_or] at hrow
-        exact (chk_all_iff.mp hrow) cy hcy_lt
+        exact (nat_all_iff.mp hrow) cy hcy_lt
       | some e =>
         have he := refLOK_false hT hcv (by rwa [vec_code m vx]) e
         simp only [hl, he, Bool.false_or] at hrow
-        exact (chk_all_iff.mp hrow) cy hcy_lt
+        exact (nat_all_iff.mp hrow) cy hcy_lt
     have hplane : (match S.plane (code m vx) cy with
         | some e => Chk.refPOK T m (code m vx) cy e
         | none => false) = false := by
@@ -694,10 +672,10 @@ theorem candScanN_sound (hT : Chk.tabsOK m T = true) {S : Chk.Search} {cv cy : �
     combN_lt m cv cy α.val β.val
   have hscan := h
   simp only [Chk.candScanN] at hscan
-  have h1 := (chk_all_iff.mp hscan) α.val (ZMod.val_lt α)
+  have h1 := (nat_all_iff.mp hscan) α.val (ZMod.val_lt α)
   have hb' : β.val - 1 < 2 := by omega
   have hbs : β.val - 1 + 1 = β.val := by omega
-  have h2 := (chk_all_iff.mp h1) (β.val - 1) hb'
+  have h2 := (nat_all_iff.mp h1) (β.val - 1) hb'
   rw [hbs] at h2
   have hbody : body α.val β.val = true := by
     cases hc : S.cand cv (Chk.combN (dim m) cv cy α.val β.val) with
@@ -730,9 +708,9 @@ private theorem cent_eq_span_of_lineOK (hT : Chk.tabsOK m T = true) {cz : ℕ}
     have ht' : t ∈ ofMask m (T.zm[cz]!) := by
       have := (hmemk ⟨t, hlt⟩).mpr hroot
       simpa using this
-    exact (mem_cent_code_iff.mp hv') t ht'
+    exact (mem_cent_iff.mp hv') t ht'
   have hcz_mem : vec m cz ∈ cent m (ofMask m (T.zm[cz]!)) := by
-    rw [mem_cent_code_iff]
+    rw [mem_cent_iff]
     intro t ht
     exact (hmemk t).mp ht
   refine le_antisymm hle ?_

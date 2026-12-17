@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KSet
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Std
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.Quasithin.H13.GoldschmidtC137SQL32
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -209,10 +210,6 @@ theorem c8k_rank (D : Data G) (hx : DataExt D) (hσ3 : SigmaThree D) (hsig : D.s
       (CFSG.SectionRank.pRank_mono hp.one_lt hKQ).trans
         (pRank_le_two_of_twoLocal D hx hσ3 hsig hm3 hp hp3 hH)
     rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup K]
-
-omit [Finite G] in
-theorem c8_cTilde_le (M V₀ V : Subgroup G) : F11.CTilde M V₀ V ≤ M :=
-  (iInf₂_le 1 V.one_mem).trans fun _ hm => hm.1
 
 theorem c8k_c0_le (D : Data G) (V₀ V K : Subgroup G) : c8kC0 D V₀ V K ≤ c8kB D K := by
   intro x hx

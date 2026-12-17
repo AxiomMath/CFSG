@@ -11,12 +11,6 @@ def KT.toList : KT → List (Nat × Nat)
   | .leaf => []
   | .node l k v r => l.toList ++ (k, v) :: r.toList
 
-private theorem bAnd_eq_true {a b : Bool}
-    (h : (Bool.rec (motive := fun _ => Bool) false b a : Bool) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h (by simp)
-  · exact ⟨rfl, h⟩
-
 theorem KT.find_mem : ∀ (t : KT) {x v : Nat}, t.find x = v + 1 → (x, v) ∈ t.toList
   | .leaf, _, _, h => absurd h (by simp [KT.find])
   | .node l k w r, x, v, h => by
@@ -86,7 +80,7 @@ theorem reachK_all {isRoot : Nat → Bool} {edge : Nat → Nat → Nat → Bool}
   induction rs with
   | nil => simp
   | cons r rs ih =>
-    have h' := bAnd_eq_true (a := reachOK isRoot edge M r) (b := reachK isRoot edge M rs) h
+    have h' := KS.SporSch.Pf.band_t (a := reachOK isRoot edge M r) (b := reachK isRoot edge M rs) h
     intro r' hr'
     rcases List.mem_cons.mp hr' with rfl | hr'
     · exact h'.1
@@ -112,8 +106,8 @@ theorem reach_sound {isRoot : Nat → Bool} {edge : Nat → Nat → Nat → Bool
     cases dd with
     | zero => exact ⟨v, hc, Relation.ReflTransGen.refl⟩
     | succ e =>
-      have hc' := bAnd_eq_true hc
-      have hc'' := bAnd_eq_true hc'.2
+      have hc' := KS.SporSch.Pf.band_t hc
+      have hc'' := KS.SporSch.Pf.band_t hc'.2
       obtain ⟨d', hd'⟩ : ∃ d', (KT.ofList n (depths rs)).find p = d' + 1 :=
         Nat.exists_eq_add_one.mpr (by simpa [Nat.blt_eq] using hc'.1)
       have hlt : d' < e + 1 := by

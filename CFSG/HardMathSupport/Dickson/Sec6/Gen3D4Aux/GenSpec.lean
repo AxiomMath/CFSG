@@ -10,12 +10,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.Gen3D4
 
 open CFSG.Open CFSG.AGLEmbedding.ChevOuter
 
-theorem gen_checkI : genCheckI = true :=
-  Certificates.certificate17201
-
-theorem gen_checkII : genCheckII = true :=
-  Certificates.certificate17202
-
 namespace Realization
 
 variable {X : Type} [Group X] (R : Realization X)

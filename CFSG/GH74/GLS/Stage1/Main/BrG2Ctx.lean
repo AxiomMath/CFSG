@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.BrG2KAbs
 public import CFSG.GH74.GLS.Stage1.Main.BrModel
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylModel
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutC
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,13 +17,6 @@ namespace CFSG.GH74.GLS.Stage1.Main
 section Abstract
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem pgroup_le_oPrimeResidual {T : Subgroup Y} (hT : IsPGroup 2 ↥T) : T ≤ oPrimeResidual 2 Y := by
-  intro x hx
-  apply Subgroup.subset_closure
-  obtain ⟨k, hk⟩ := hT ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem g2_sylow_inf {K₁ K₂ T : Subgroup Y} {F₁ F₂ : Type} [Field F₁] [Finite F₁] [Field F₂] [Finite F₂]
     {n : ℕ}
@@ -44,7 +38,7 @@ theorem g2_sylow_inf {K₁ K₂ T : Subgroup Y} {F₁ F₂ : Type} [Field F₁] 
     have h1 : (Nat.card ↥(K₁ ⊔ K₂) * 2).factorization 2 =
         (Nat.card ↥K₁ * Nat.card ↥K₂).factorization 2 := by rw [hcardK]
     rw [Nat.factorization_mul hposK.ne' (by norm_num), Nat.factorization_mul hpos₁.ne' hpos₂.ne'] at h1
-    simp only [Finsupp.coe_add, Pi.add_apply] at h1
+    simp only [FunLike.coe_add, Pi.add_apply] at h1
     rw [hK1, hK2, hv₁, hv₂] at h1
     have h2 : (Nat.factorization 2) 2 = 1 := Nat.prime_two.factorization_self
     omega
@@ -202,12 +196,12 @@ theorem G2Ctx.exists (hshape : G2SylowShapeFact) {G : Type} [Group G] [Finite G]
     have h1 : 1 < Nat.card F := Finite.one_lt_card
     rwa [hFq] at h1
   have hFac : (Nat.card ↥(StatedSL 2 F)).factorization 2 = n + 1 := by
-    rw [card_statedSL_two' F, hFq]
+    rw [Open.StatedAPI.card_statedSL_two F, hFq]
     have hne1 : p ^ f ≠ 0 := by omega
     have hne2 : (p ^ f) ^ 2 - 1 ≠ 0 := by
       have : 1 < (p ^ f) ^ 2 := Nat.one_lt_pow (by norm_num) hpf1
       omega
-    rw [Nat.factorization_mul hne1 hne2, Finsupp.coe_add, Pi.add_apply, hnq]
+    rw [Nat.factorization_mul hne1 hne2, FunLike.coe_add, Pi.add_apply, hnq]
     have : (p ^ f).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro hd
@@ -255,7 +249,7 @@ theorem G2Ctx.perfect_le_K₁_of_three (h3 : Nat.card C.F₂ = 3) {J : Subgroup 
     constructor
     intro n hn g
     obtain ⟨g, hg⟩ := g
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' C.comm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm C.comm hg
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have hbn : b * (n : CentralizerBar z) = (n : CentralizerBar z) * b := (C.comm n hn b hb).symm
     have e : a * b * (n : CentralizerBar z) * (a * b)⁻¹ = a * n * a⁻¹ := by
@@ -269,7 +263,7 @@ theorem G2Ctx.perfect_le_K₁_of_three (h3 : Nat.card C.F₂ = 3) {J : Subgroup 
   have hf : Function.Surjective f := by
     intro q
     obtain ⟨⟨g, hg⟩, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' C.comm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm C.comm hg
     refine ⟨⟨b, hb⟩, ?_⟩
     show (QuotientGroup.mk (⟨b, hK₂N hb⟩ : ↥N) : ↥N ⧸ K) = QuotientGroup.mk ⟨a * b, hg⟩
     rw [QuotientGroup.eq]

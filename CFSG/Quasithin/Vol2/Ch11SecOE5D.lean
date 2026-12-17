@@ -131,7 +131,7 @@ theorem eq_of_commute {g : unitarySU 5 1 F25 3} (ha : g * aU = aU * g) (hw : g *
     exact (Commute.pow_right ha 4).eq
   have hT := congrArg mat ht
   rw [mat_mul, mat_mul] at hT
-  obtain ⟨h02, h12, h20, h21⟩ := entries_of_commute two_ne_zero_F25 hT
+  obtain ⟨h02, h12, h20, h21⟩ := Background.Harris.KFact2d.blockzero_F two_ne_zero_F25 hT
   have hW := congrArg mat hw
   rw [mat_mul, mat_mul, mat_wU] at hW
   have e : ∀ i j, mat g i j * ![(1 : F25), -1, -1] j = ![(1 : F25), -1, -1] i * mat g i j :=

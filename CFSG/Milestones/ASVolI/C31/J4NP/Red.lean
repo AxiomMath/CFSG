@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.Base
 public import CFSG.Milestones.ASVolI.C31.J4NP.Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

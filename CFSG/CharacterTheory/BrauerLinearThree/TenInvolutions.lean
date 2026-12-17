@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.TenColumnCount
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,13 +26,13 @@ theorem card_outer_involutions_of_alternating {H : Type} [Group H] [Finite H] (W
   rcases hd with rfl | rfl
   · obtain ⟨σH, hsurj, hker, hK⟩ := CyclicAlternatingFive.exists_perm_hom W (by norm_num)
       CyclicSymmetricFour.autEquiv CyclicSymmetricFour.autEquiv_apply
-      CyclicSymmetricFour.alternating_eq_one_of_forall_commute hodd hWK hindex ψ P eP
+      alt_four_center hodd hWK hindex ψ P eP
     rw [CyclicAlternatingFive.card_outer_involutions W σH hodd hWK hinv hsurj hker hK,
       CyclicSymmetricFour.nat_card_odd_involutions]
     rfl
   · obtain ⟨σH, hsurj, hker, hK⟩ := CyclicAlternatingFive.exists_perm_hom W (by norm_num)
       CyclicAlternatingFive.autEquiv CyclicAlternatingFive.autEquiv_apply
-      CyclicAlternatingFive.alternating_eq_one_of_forall_commute hodd hWK hindex ψ P eP
+      alternatingGroup_five_center hodd hWK hindex ψ P eP
     rw [CyclicAlternatingFive.card_outer_involutions W σH hodd hWK hinv hsurj hker hK,
       CyclicAlternatingFive.nat_card_odd_involutions]
     rfl

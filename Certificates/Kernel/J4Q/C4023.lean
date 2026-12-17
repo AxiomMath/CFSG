@@ -9,6 +9,7 @@ public import Certificates.Kernel.J4Q.QTBase
 public import CFSG.Certificates.Kernel.J4Q.RepQT2B
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.J4.QTRankWitNative
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -60,13 +61,13 @@ private theorem xor_map_enc {T : Array V2} {G : Nat}
 theorem ximgs_tri : triOK ximgs xps = true := by
   apply triOK_of
   have h := xTri_chk
-  rw [strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq] at h
   have hx : ximgs.toList.map v2N = xvs.toList.map fun x => Nat.xor (vecJ rm (v2N x)
       (mulJ c rm (etaK c rm one Us (cB ^^^ aObs)) (wordJ c rm one [L0, L1, L2] [L0i, L1i, L2i] wObs)))
       (v2N x) := by
     rw [ximgs, Array.toList_map]
     exact xor_map_enc (fun x hx => by rw [v2N_frApply hK g_enc.1 hx, g_enc.2]) _
-      fun x hx => wf_of_lt (lt_of_blt (List.all_eq_true.1 xv_chk x hx))
+      fun x hx => wf_of_lt (CFSG.lt_of_blt (List.all_eq_true.1 xv_chk x hx))
   rw [hx]
   exact h
 
@@ -89,10 +90,10 @@ theorem c4023 : (wfRows e5Rows = true ∧ wfRows gRows = true ∧ wfRows yRows =
     quickRfl
   · intro f hf
     have h := fv_chk
-    rw [strictB_eq] at h
+    rw [KC.J4NPV.vj_strictB_eq] at h
     have hf' := List.all_eq_true.1 h f (Array.mem_def.1 hf)
     rw [andB_eq, Bool.and_eq_true] at hf'
-    have hw : f.wf = true := wf_of_lt (lt_of_blt hf'.1)
+    have hw : f.wf = true := wf_of_lt (CFSG.lt_of_blt hf'.1)
     rw [beq_v2N, v2N_frApply hK e5_enc.1 hw, e5_enc.2]
     exact hf'.2
 

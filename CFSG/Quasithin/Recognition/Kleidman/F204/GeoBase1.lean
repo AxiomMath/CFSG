@@ -75,17 +75,17 @@ theorem charTwo_stab (δ : Geo H M) : CharTwo (stab δ) := by
   | false =>
     obtain ⟨g, hg⟩ := exists_smul_eq_γ₀ hv
     rw [hg, stab_smul, stab_γ₀ hA.amalgam.le₁]
-    exact F53.charTwo_conjSub _ hA.amalgam.charTwo
+    exact F112Crit.APrime.charTwo_conjSub _ hA.amalgam.charTwo
   | true =>
     obtain ⟨g, hg⟩ := exists_smul_eq_γ₁ hv
     rw [hg, stab_smul, stab_γ₁ hA.amalgam.le₂]
-    exact F53.charTwo_conjSub _ hA.charTwo_right
+    exact F112Crit.APrime.charTwo_conjSub _ hA.charTwo_right
 
 theorem card_nbrs_false {δ : Geo H M} (hv : vtype δ = false) : Nat.card (nbrs δ) = 5 := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₀ hv
   have hμ : g • γ₁ (H ⊔ M) H M ∈ nbrs (g • γ₀ (H ⊔ M) H M) := (smul_adj g).mpr adj_γ₀_γ₁
   rw [CosetGeom.card_nbrs_eq_relIndex_geom hμ, stab_smul, stab_smul, stab_γ₀ hA.amalgam.le₁,
-    stab_γ₁ hA.amalgam.le₂, ← conjSub_inf, hA.inf_eq, F53.relIndex_conjSub]
+    stab_γ₁ hA.amalgam.le₂, ← conjSub_inf, hA.inf_eq, S152Fin.relIndex_conjSub]
   exact hA.relIndex_left
 
 theorem card_nbrs_true {δ : Geo H M} (hv : vtype δ = true) : Nat.card (nbrs δ) = 5 := by
@@ -93,7 +93,7 @@ theorem card_nbrs_true {δ : Geo H M} (hv : vtype δ = true) : Nat.card (nbrs δ
   have hμ : g • γ₀ (H ⊔ M) H M ∈ nbrs (g • γ₁ (H ⊔ M) H M) :=
     (smul_adj g).mpr adj_γ₀_γ₁.symm
   rw [CosetGeom.card_nbrs_eq_relIndex_geom hμ, stab_smul, stab_smul, stab_γ₀ hA.amalgam.le₁,
-    stab_γ₁ hA.amalgam.le₂, inf_comm, ← conjSub_inf, hA.inf_eq, F53.relIndex_conjSub]
+    stab_γ₁ hA.amalgam.le₂, inf_comm, ← conjSub_inf, hA.inf_eq, S152Fin.relIndex_conjSub]
   exact hA.relIndex_right
 
 theorem card_nbrs (δ : Geo H M) : Nat.card (nbrs δ) = 5 := by

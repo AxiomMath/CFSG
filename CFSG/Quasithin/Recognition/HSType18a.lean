@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSType154
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -399,7 +400,7 @@ theorem exists_d :
   set d := C.g * n₀ * C.g⁻¹ with hd
   have hdI : ∀ y ∈ C.I0, d * y * d⁻¹ ∈ C.I0 := by
     intro y hy
-    rw [mem_map_conj_iff] at hy ⊢
+    rw [mem_map_conj_iff'] at hy ⊢
     have := hpre _ hy
     rwa [hd, show C.g⁻¹ * (C.g * n₀ * C.g⁻¹ * y * (C.g * n₀ * C.g⁻¹)⁻¹) * C.g =
       (n₀ : G) * (C.g⁻¹ * y * C.g) * (n₀ : G)⁻¹ by group]
@@ -413,10 +414,10 @@ theorem exists_d :
           C.g⁻¹ * k * C.g * x * (C.g⁻¹ * k * C.g)⁻¹ ∈ C.M.pre (alternatingGroup (Fin 6)) := by
       intro k hk x hx
       have hxI : C.g * x * C.g⁻¹ ∈ C.I0 := by
-        rw [mem_map_conj_iff, show C.g⁻¹ * (C.g * x * C.g⁻¹) * C.g = x by group]
+        rw [mem_map_conj_iff', show C.g⁻¹ * (C.g * x * C.g⁻¹) * C.g = x by group]
         exact hx
       have h1 := (Subgroup.mem_normalizer_iff.mp hk _).mp hxI
-      rw [mem_map_conj_iff] at h1
+      rw [mem_map_conj_iff'] at h1
       rwa [show C.g⁻¹ * (k * (C.g * x * C.g⁻¹) * k⁻¹) * C.g =
         C.g⁻¹ * k * C.g * x * (C.g⁻¹ * k * C.g)⁻¹ by group] at h1
     have hmN : m ∈ hsNB C.z C.s := by
@@ -426,12 +427,12 @@ theorem exists_d :
         at this
     by_cases hπ : C.M.π ⟨m, hmN⟩ ∈ alternatingGroup (Fin 6)
     · left
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       exact C.M.mem_pre.mpr ⟨hmN, hπ⟩
     · right
       have hmn : m * (n₀ : G)⁻¹ ∈ hsNB C.z C.s :=
         (hsNB C.z C.s).mul_mem hmN ((hsNB C.z C.s).inv_mem n₀.2)
-      rw [mem_map_conj_iff, show C.g⁻¹ * (n * d⁻¹) * C.g = m * (n₀ : G)⁻¹ by rw [hm, hd]; group]
+      rw [mem_map_conj_iff', show C.g⁻¹ * (n * d⁻¹) * C.g = m * (n₀ : G)⁻¹ by rw [hm, hd]; group]
       refine C.M.mem_pre.mpr ⟨hmn, ?_⟩
       have e : (⟨m * (n₀ : G)⁻¹, hmn⟩ : ↥(hsNB C.z C.s)) = ⟨m, hmN⟩ * n₀⁻¹ := rfl
       rw [e, map_mul, map_inv, hn₀, Equiv.Perm.mem_alternatingGroup, map_mul, map_inv,
@@ -453,7 +454,7 @@ theorem exists_d :
     have := (C.hΨI ⟨_, hyJ⟩).mp hyI'
     rwa [e1, map_mul, map_mul, map_inv] at this
   have hdI0 : d ∈ C.I0 := (C.hΨI ⟨d, hdJ⟩).mpr (mem_hexStab_of_normalizes hnorm)
-  rw [mem_map_conj_iff, hd, show C.g⁻¹ * (C.g * n₀ * C.g⁻¹) * C.g = (n₀ : G) by group] at hdI0
+  rw [mem_map_conj_iff', hd, show C.g⁻¹ * (C.g * n₀ * C.g⁻¹) * C.g = (n₀ : G) by group] at hdI0
   have h1 := C.M.π_mem_of_mem_pre hdI0 n₀.2
   rw [show (⟨(n₀ : G), n₀.2⟩ : ↥(hsNB C.z C.s)) = n₀ from rfl, hn₀,
     Equiv.Perm.mem_alternatingGroup] at h1

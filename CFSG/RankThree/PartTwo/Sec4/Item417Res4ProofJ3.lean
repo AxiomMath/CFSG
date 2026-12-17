@@ -9,12 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Res417Four
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.Blueprint
 open scoped Pointwise
 
-theorem isElementaryAbelian_of_isElemAbelian_three {X : Type*} [Group X] {V : Subgroup X}
-    (h : CFSG.Assembly.IsElemAbelian 3 V) : IsElementaryAbelian 3 V :=
-  { toIsMulCommutative := h.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-      Subtype.ext (by simpa using h.2 x x.2) }
-
 theorem pRank_carrier_J3 :
     CFSG.pRank 3 (NativeSporadic.Carrier .J3) = 3 :=
   (CFSG.RankThree.Asc83Table.J3.native_J3).1
@@ -36,7 +30,7 @@ theorem exists_e27_J3 :
       Nat.card A = 3 ^ r}.Nonempty := by
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hne, csSup_empty] at h3
+    rw [hne, sSup_empty] at h3
     exact absurd h3 (by decide)
   have h := Nat.sSup_mem hne bddAbove_ranks_J3
   rw [h3] at h
@@ -52,7 +46,7 @@ theorem exists_card_eq_of_isElemAbelian_J3
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have hmem : k ∈ {r : ℕ | ∃ A : Subgroup (NativeSporadic.Carrier .J3),
       IsElementaryAbelian 3 A ∧ Nat.card A = 3 ^ r} :=
-    ⟨D, isElementaryAbelian_of_isElemAbelian_three hD, hk⟩
+    ⟨D, HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hD, hk⟩
   have hle := le_csSup bddAbove_ranks_J3 hmem
   have h3 := pRank_carrier_J3
   unfold CFSG.pRank at h3

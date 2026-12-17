@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOBlocks
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticDescent
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -31,11 +35,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
       Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* StatedProj (StatedSp s F'))
 
 section General
-
-theorem bracket_le_self {G : Type*} [Group G] (A : Subgroup G) : ⁅A, A⁆ ≤ A :=
-  Subgroup.commutator_le.mpr fun g hg g' hg' => by
-    rw [commutatorElement_def]
-    exact A.mul_mem (A.mul_mem (A.mul_mem hg hg') (A.inv_mem hg)) (A.inv_mem hg')
 
 theorem bracket_eq_self_of_equiv {G T : Type*} [Group G] [Group T] {A : Subgroup G}
     (φ : A ≃* T) (hT : commutator T = ⊤) : ⁅A, A⁆ = A := by
@@ -61,7 +60,7 @@ theorem card_centerQuot_dvd_of_eq_map (hJK : J ≤ K) {G : Type*} [Group G] {A :
     (hA : Nat.card A ∣ N) : Nat.card (↥J ⧸ Subgroup.center ↥J) ∣ N := by
   refine (card_centerQuot_dvd_card_image e hJK).trans ?_
   rw [hψ]
-  exact ((Subgroup.card_map_dvd _ π).trans (Subgroup.card_dvd_of_le (bracket_le_self A))).trans hA
+  exact ((Subgroup.card_map_dvd _ π).trans (Subgroup.card_dvd_of_le (Subgroup.commutator_le_self A))).trans hA
 
 theorem nonempty_centerQuot_of_image (hJK : J ≤ K) (hJ : commutator ↥J = ⊤) {T : Type*}
     [Group T] (eψ : ↥((J.comap K.subtype).map (uniMap e)) ≃* T) :
@@ -259,9 +258,9 @@ theorem spComp_cases_inner {B : Subgroup Y} (hB : IsSCp 3 ⊤ B)
     rw [← hgk] at hQ' hψ'
     have h1 : (g : F[X]) ≠ X - 1 := by
       rw [hg]
-      exact X_sq_add_X_add_one_ne
+      exact phi_ne
     have hS := blocks.selfDual g h1
-      (by rw [hg]; exact CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one)
+      (by rw [hg]; exact Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three)
     by_cases hm : 3 ≤ primaryMultiplicity (spEnd x) (g : F[X]) ∧
         ¬(primaryMultiplicity (spEnd x) (g : F[X]) = 3 ∧ 2 ^ f = 2)
     · exact Or.inr (Or.inr
@@ -297,7 +296,7 @@ theorem spComp_cases_outer {Y : Type} [Group Y] {K J : Subgroup Y} {r f : ℕ} {
   obtain ⟨eσ⟩ := nonempty_fixSubgroup_equiv (r := r) (by decide : Odd 3) hσ3
   have hfix : fixSubgroup β = (fixSubgroup (SymplecticHigher.fieldAut r F σ)).map
       (h : StatedProj (StatedSp r F) →* StatedProj (StatedSp r F)) := by
-    rw [hβ, ← congr_self_eq', fixSubgroup_mulAutCongr]
+    rw [hβ, ← congr_self_eq, fixSubgroup_mulAutCongr]
   have eβ : ↥(fixSubgroup β) ≃* StatedProj (StatedSp r (descentField σ)) :=
     (MulEquiv.subgroupCongr hfix).trans (((fixSubgroup _).equivMapOfInjective
       (h : StatedProj (StatedSp r F) →* StatedProj (StatedSp r F)) h.injective).symm.trans eσ)
@@ -322,9 +321,9 @@ theorem spComp_cases_outer {Y : Type} [Group Y] {K J : Subgroup Y} {r f : ℕ} {
       CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := descentField σ) hr hex
     have : IsSimpleGroup ↥(fixSubgroup β) := eβ.isSimpleGroup
     have hL : (J.comap K.subtype).map (uniMap e) = fixSubgroup β :=
-      eq_of_isComponentOf_of_simple le_rfl inferInstance (bracket_le_self _) hJc
+      eq_of_isComponentOf_of_simple le_rfl inferInstance (Subgroup.commutator_le_self _) hJc
     obtain ⟨eq⟩ := nonempty_centerQuot_of_image e hJK hJq.1 ((MulEquiv.subgroupCongr hL).trans eβ)
-    have hZ := center_statedProj_eq_bot (F := ↥(descentField σ)) hr hex
+    have hZ := LocalAnalysis.GLTheoremA.S267.Gen.center_statedProj_sp_eq_bot (K := ↥(descentField σ)) hr hex
     exact ⟨r, 1, ↥(descentField σ), inferInstance, inferInstance, by rw [hk2]; norm_num,
       Or.inl rfl, hr, fun h' => hr2 h'.1,
       ⟨eq.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩⟩
@@ -354,8 +353,8 @@ theorem spComp_cases {Y : Type} [Group Y] {K B J : Subgroup Y} (hB : IsSCp 3 ⊤
       hO.relIndex_dvd.trans (Nat.gcd_dvd_left 2 _)
     obtain ⟨t, ht⟩ := CFSG.RankThree.PartOne.KCSpComm.mem_of_pow_eq_one_of_relIndex_dvd_two hrel
       Nat.prime_three (by norm_num) hD hβ3
-    have hinj := conj_injective_of_center_eq_bot
-      (center_statedProj_eq_bot (F := F) hr (not_two_two hF hf hne))
+    have hinj := conj_injective_of_center_bot
+      (LocalAnalysis.GLTheoremA.S267.Gen.center_statedProj_sp_eq_bot (K := F) hr (not_two_two hF hf hne))
     have ht3 : t ^ 3 = 1 := hinj (by rw [map_pow, ht, hβ3, map_one])
     obtain ⟨x, hx, hx3⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_proj_eq_pow_eq_one_sp

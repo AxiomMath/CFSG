@@ -12,6 +12,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaOuter
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LComp
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,18 +23,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin (conjSL)
-
-private theorem ldich_two_eq_zero {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  obtain ⟨q, hq, m, hqp, hqcard⟩ := FiniteField.card' K
-  rw [Nat.card_eq_fintype_card, hqcard] at hK
-  have hdvd : q ∣ 2 ^ n := by
-    rw [← hK]
-    exact dvd_pow_self q (PNat.ne_zero m)
-  have hq2 : q = 2 := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow hdvd)
-  subst hq2
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 private theorem ldich_mu_cube {K : Type} [Field K] {d : ℕ} (hd : 1 ≤ d) {A B : GL (Fin d) K}
     (hA3 : ∃ c : K, ((A ^ 3 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
@@ -49,7 +40,7 @@ private theorem ldich_mu_cube {K : Type} [Field K] {d : ℕ} (hd : 1 ≤ d) {A B
   let z : Kˣ := Units.mk0 c hc0
   have hz : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin d) z := by
     apply Units.ext
-    rw [CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl]
+    rw [val_scalar_gl]
     exact hc
   have h1 : B * A ^ 3 * B⁻¹ = A ^ 3 := by
     rw [hz, ← Matrix.GeneralLinearGroup.scalar_commute z B, mul_assoc, mul_inv_cancel, mul_one]
@@ -61,7 +52,7 @@ private theorem ldich_mu_cube {K : Type} [Field K] {d : ℕ} (hd : 1 ≤ d) {A B
     exact mul_eq_right.mp (h1.symm.trans h2).symm
   have h4 : ((Matrix.GeneralLinearGroup.scalar (Fin d) (μ ^ 3) : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K) = 1 := by rw [h3]; rfl
-  rw [CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl] at h4
+  rw [val_scalar_gl] at h4
   have h5 := congrFun (congrFun h4 ⟨0, hd⟩) ⟨0, hd⟩
   simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h5
   exact Units.ext (by simpa using h5)
@@ -77,7 +68,7 @@ private theorem ldich_main (hDet : GGNbrLSideClsDet)
   obtain ⟨A, -, hA⟩ := hφI
   obtain ⟨B, -, hB⟩ := hψI
   obtain ⟨F, hFfld, hFfin, hFcard, ⟨eJ⟩⟩ := hF
-  have h2 : (2 : K) = 0 := ldich_two_eq_zero hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard_pow hK
   have h3J : 3 ∣ Nat.card ↥J := by
     have h1 := CFSG.HardMathSupport.Solomon.Coordinator.three_dvd_card_projectiveSL F
     have h2' : Nat.card (↥J ⧸ Subgroup.center ↥J) = Nat.card (projectiveSL 3 F) :=

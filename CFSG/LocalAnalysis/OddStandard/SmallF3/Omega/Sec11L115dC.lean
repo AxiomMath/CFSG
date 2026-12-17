@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115dA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,9 +26,9 @@ theorem sec11d_cent_mem_KD [Finite G] {t z : G} {D : Subgroup G}
       a * n * a⁻¹ ∈ oddCoreIn (secK0 t z) := fun a ha n hn =>
     sec11_conj_mem_oddCoreIn (Subgroup.le_normalizer (hKD ha)) hn
   have hx' : x ∈ secKD D ⊔ oddCoreIn (secK0 t z) := hK0 ▸ hx
-  obtain ⟨a, ha, n, hn, rfl⟩ := sec11d_mem_sup hKN x hx'
+  obtain ⟨a, ha, n, hn, rfl⟩ := szh1a_mem_sup_mul hKN x hx'
   have haD : ∀ d ∈ D, d * a = a * d := fun d hd =>
-    Subgroup.mem_centralizer_iff.mp (sec11c_oTwoRes_le _ ha) d hd
+    Subgroup.mem_centralizer_iff.mp (PspFrame.oTwoRes_le _ ha) d hd
   have hnD : n ∈ centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
@@ -64,7 +65,7 @@ theorem sec11d_exists_rho [Finite G] {t z : G} {K1 K2 R : Subgroup G}
   have hlift : ∀ κ : ↥(K1 ⊔ K2), ∃ a : ↥KD, ∃ n ∈ N0, (a : G) = n * (κ : G) := by
     intro κ
     have hκ : (κ : G) ∈ KD ⊔ N0 := hK0 ▸ hS.split.right_le κ.2
-    obtain ⟨a, ha, n, hn, hκan⟩ := sec11d_mem_sup hKN _ hκ
+    obtain ⟨a, ha, n, hn, hκan⟩ := szh1a_mem_sup_mul hKN _ hκ
     have h1 : (a : G) = n⁻¹ * (κ : G) := by
       calc a = (κ : G) * n⁻¹ := by rw [hκan]; group
         _ = n⁻¹ * (κ : G) := hS.comm' (N0.inv_mem hn) κ.2
@@ -132,7 +133,7 @@ theorem ker_of_mem [Finite G] (hρ : Sec11dRho t z K1 K2 R ρ) (hS : Sec11cSplit
   obtain ⟨n', hn', h⟩ := hρ.act y k n0 κ hk hn0 hkn
   have hcomm : (y : G) * k * (y : G)⁻¹ = k := by
     have h1 : (y : G) * k = k * (y : G) :=
-      Subgroup.mem_centralizer_iff.mp (sec11c_oTwoRes_le _ hk) (y : G) hy
+      Subgroup.mem_centralizer_iff.mp (PspFrame.oTwoRes_le _ hk) (y : G) hy
     rw [h1]
     group
   rw [hcomm, hkn] at h

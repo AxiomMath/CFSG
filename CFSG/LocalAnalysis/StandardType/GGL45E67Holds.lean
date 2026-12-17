@@ -131,23 +131,6 @@ private theorem e67_mem_H
     change endPowU F 3 x = (MonoidHom.id G) x
     rwa [CFSG.HardMathSupport.C14ExcBridgeTwF4.endPowU_apply_eq_iterate, MonoidHom.id_apply]
 
-private theorem e67_center_hom
-    {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) :
-    Function.Surjective (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))) ∧
-      (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))).ker =
-        Subgroup.center K := by
-  constructor
-  · exact θ.surjective.comp (QuotientGroup.mk'_surjective _)
-  · ext x
-    constructor
-    · intro hx
-      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply] at hx
-      exact (QuotientGroup.eq_one_iff x).mp (θ.injective (by simpa using hx))
-    · intro hx
-      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-      rw [show QuotientGroup.mk x = 1 from (QuotientGroup.eq_one_iff x).mpr hx, map_one]
-
 private theorem e67_subsingleton_of_center_eq_top {K : Type} [Group K]
     (hcenter : Subgroup.center K = ⊤) (hK : commutator K = ⊤) : Subsingleton K := by
   have hKcomm : ∀ x y : K, x * y = y * x := by
@@ -180,7 +163,7 @@ private theorem e67_nonabelian
   by_contra h
   push Not at h
   let π : K →* R := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))
-  have hker : π.ker = Subgroup.center K := (e67_center_hom θ).2
+  have hker : π.ker = Subgroup.center K := (surjective_ker_of_mulEquiv θ).2
   have hle : commutator K ≤ Subgroup.center K := by
     rw [commutator_def, Subgroup.commutator_le]
     intro x _ y _
@@ -300,21 +283,6 @@ private theorem e67_three_dvd_sub
     refine ⟨c, ?_⟩
     rw [hdec, Nat.add_sub_cancel_left] at hc
     exact hc
-
-private theorem e67_three_dvd_add
-    {q₀ : ℕ} (h : 3 ∣ q₀ ^ 3 + 1) : 3 ∣ q₀ + 1 := by
-  have hx : q₀ ^ 3 % 3 = q₀ % 3 := by
-    have h3 : q₀ % 3 = 0 ∨ q₀ % 3 = 1 ∨ q₀ % 3 = 2 := by omega
-    rw [Nat.pow_mod]
-    rcases h3 with h3 | h3 | h3 <;> rw [h3]
-  have h2 : 3 ∣ q₀ ^ 3 - q₀ :=
-    Nat.dvd_iff_mod_eq_zero.mpr (Nat.sub_mod_eq_zero_of_mod_eq hx)
-  have hQ : q₀ ≤ q₀ ^ 3 := Nat.le_self_pow (by norm_num) q₀
-  have hdec : q₀ ^ 3 + 1 = (q₀ ^ 3 - q₀) + (q₀ + 1) := by omega
-  obtain ⟨c, hc⟩ := Nat.dvd_sub h h2
-  refine ⟨c, ?_⟩
-  rw [hdec, Nat.add_sub_cancel_left] at hc
-  exact hc
 
 private theorem e67_dvd_pow_three_sub
     {q₀ s : ℕ} (h3 : 3 ∣ q₀ ^ 3 - 1)
@@ -473,7 +441,7 @@ private theorem e67_inner
   have hZ' : ¬ 3 ∣ Nat.card (Subgroup.center K) := by
     intro h3
     exact hZ K (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K)))
-      (e67_center_hom θ).1 (by rw [(e67_center_hom θ).2]) hK h3
+      (surjective_ker_of_mulEquiv θ).1 (by rw [(surjective_ker_of_mulEquiv θ).2]) hK h3
   have hc' : c ≡ 1 + (3 : ℤ) ^ (s - 1) * k [ZMOD (3 : ℤ) ^ s] := by
     simpa using hc
   exact ggL45TorusH123_of_hOne_of_inner Nat.prime_three θ hK hKG.2.2.1
@@ -574,8 +542,8 @@ private theorem e67_frame_finish
     GGL45TorusH123 3 I θ ψ E := by
   have hZ : Nat.card (Subgroup.center K) ∣ 3 := by
     have h := hker K (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K)))
-      (e67_center_hom θ).1 (by rw [(e67_center_hom θ).2]) hK
-    simpa [(e67_center_hom θ).2] using h
+      (surjective_ker_of_mulEquiv θ).1 (by rw [(surjective_ker_of_mulEquiv θ).2]) hK
+    simpa [(surjective_ker_of_mulEquiv θ).2] using h
   exact ggL45TorusH123_of_hOne_of_frame D hD hI hTI θ hK hZ hKG.1 hKG.2.2.1
     hKG.2.2.2.2.2.1 hC h3' hCR hs hk hc hH1 hH3
 
@@ -654,7 +622,7 @@ private theorem e67_frame_twE6
   obtain ⟨hAw, -, hC⟩ := hA'
   have h3n' : 3 ∣ (2 ^ e) ^ 3 + 1 := by
     simpa [show 2 ^ n = (2 ^ e) ^ 3 by rw [← hen, pow_mul]] using h3n
-  have h3e : 3 ∣ 2 ^ e + 1 := e67_three_dvd_add h3n'
+  have h3e : 3 ∣ 2 ^ e + 1 := uni_three_dvd_of_cube h3n'
   let Fr : L →+* L := iterateFrobenius L 2 n
   have hFr : ∀ c, Fr c = c ^ 2 ^ (3 * e) := by
     intro c

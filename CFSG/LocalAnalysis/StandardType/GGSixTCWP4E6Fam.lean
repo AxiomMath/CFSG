@@ -4,13 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4E6Form
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UG3
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4ULang
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Inputs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
@@ -19,7 +19,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 theorem fam_rootChar_zpow {τ : Tag} {L : Type} [Field L] {ζ : Lˣ}
     (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) (ha : ∀ j, a j = ζ ^ v j)
     (γ : Fin τ.rank → ℤ) : rootChar a γ = ζ ^ (∑ j, γ j * v j) := by
-  rw [rootChar, ← prod_zpow_eq_zpow_finset_sum]
+  rw [rootChar, ← prod_zpow_eq_zpow_finsetSum]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [ha j, ← zpow_mul, mul_comm]
 
@@ -42,7 +42,7 @@ theorem fam_rel_iff {M : Type*} [CommGroup M]
   have hi : iform (x : Fin Tag.E6.rank → ℤ) (y : Fin Tag.E6.rank → ℤ) ≠ 0 := by
     rwa [dotProduct_mulVec_eq_iform] at hxy
   have hi' : iform (y : Fin Tag.E6.rank → ℤ) (x : Fin Tag.E6.rank → ℤ) ≠ 0 := by
-    rw [iform_comm_E6]
+    rw [TablePThreeKG.lib_iform_comm]
     exact hi
   constructor
   · intro hx

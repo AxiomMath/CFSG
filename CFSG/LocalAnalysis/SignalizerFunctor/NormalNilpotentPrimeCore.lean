@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem normal_nilpotent_prime_subgroup_le_core (prime : ℕ) (prime_prime : pri
     pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe contained).symm
   obtain ⟨sylow, internal_le⟩ := internal_pgroup.exists_le_sylow
   let _characteristic := sylow.characteristic_of_normal inferInstance
-  have embedded_normal := normal_of_characteristic_subgroup normal (sylow : Subgroup normal)
+  have embedded_normal := normal_map_subtype_of_characteristic normal (sylow : Subgroup normal)
   have embedded_le := prime_set_core_contains {prime} ((sylow : Subgroup normal).map normal.subtype)
     embedded_normal ((prime_supported_singleton_iff_pgroup prime prime_prime _).mpr
       (sylow.isPGroup.map normal.subtype))

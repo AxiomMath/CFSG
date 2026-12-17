@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGAutCentLin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGAutCentSplit
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFClassModelAux1
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -37,24 +38,6 @@ theorem fg_eq_zero_of_polar_zero {P : Submodule (ZMod 3) V} (hP : (Q.restrict P)
     simpa [LinearMap.domRestrict₁₂_apply, QuadraticMap.polarBilin_apply_apply] using h y y.2)
   simpa using congrArg Subtype.val h0
 
-private theorem fg_comm_central_mul_left {G : Type*} [Group G] {z : G}
-    (hz : ∀ g : G, z * g = g * z) (x y : G) : ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  have h := hz (x * y * x⁻¹)
-  calc ⁅z * x, y⁆ = (z * (x * y * x⁻¹)) * z⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ((x * y * x⁻¹) * z) * z⁻¹ * y⁻¹ := by rw [h]
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
-
-private theorem fg_comm_central_mul_right {G : Type*} [Group G] {z : G}
-    (hz : ∀ g : G, z * g = g * z) (x y : G) : ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  have h := hz (x * y * x⁻¹ * y⁻¹)
-  calc ⁅x, z * y⁆ = (x * z) * y * x⁻¹ * y⁻¹ * z⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = (z * x) * y * x⁻¹ * y⁻¹ * z⁻¹ := by rw [hz x]
-    _ = (z * (x * y * x⁻¹ * y⁻¹)) * z⁻¹ := by group
-    _ = ((x * y * x⁻¹ * y⁻¹) * z) * z⁻¹ := by rw [h]
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
-
 theorem fg_bk_commute (S : FGSplit Q) (hperf : Group.IsPerfect (omegaGroup S.nondegW))
     (g : simGroup Q)
     (hg : ∀ a ∈ omegaGroup S.nondegW,
@@ -70,13 +53,13 @@ theorem fg_bk_commute (S : FGSplit Q) (hperf : Group.IsPerfect (omegaGroup S.non
     intro a _ b _
     show (simAct Q g) (E ⁅a, b⁆) = E ⁅a, b⁆
     rw [map_commutatorElement, map_commutatorElement]
-    have ha := toProj_eq_or_eq_piOrth (hg a a.2)
-    have hb := toProj_eq_or_eq_piOrth (hg b b.2)
+    have ha := fg_toProj_eq_or (hg a a.2)
+    have hb := fg_toProj_eq_or (hg b b.2)
     show ⁅simAct Q g (S.extW a), simAct Q g (S.extW b)⁆ = ⁅S.extW a, S.extW b⁆
     rcases ha with ha | ha <;> rcases hb with hb | hb <;> rw [ha, hb]
-    · rw [fg_comm_central_mul_right hz]
-    · rw [fg_comm_central_mul_left hz]
-    · rw [fg_comm_central_mul_left hz, fg_comm_central_mul_right hz]
+    · rw [fg_comm_central_right hz]
+    · rw [fg_comm_central_left hz]
+    · rw [fg_comm_central_left hz, fg_comm_central_right hz]
   have hK : K = ⊤ := by
     have h1 : ⁅(⊤ : Subgroup (omegaGroup S.nondegW)), ⊤⁆ = ⊤ := hperf.commutator_eq_top
     rw [h1] at hcomm

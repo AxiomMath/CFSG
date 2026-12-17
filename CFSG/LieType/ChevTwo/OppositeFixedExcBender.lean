@@ -22,7 +22,6 @@ import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Bender1970.S3.Setup
 import CFSG.Walter.JRFacts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -37,7 +36,6 @@ import Certificates.Certificate109
 import Certificates.Certificate11
 import Certificates.Certificate113
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -51,6 +49,7 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -58,7 +57,7 @@ namespace CFSG.LieType.ChevTwo
 
 open CFSG.Open
 open CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega (eq_one_of_mem_of_mem
-  eq_one_of_mem_normalizer exists_smul_eq mem_smul_iff mem_conj_smul_iff smul_conj_smul)
+  eq_one_of_mem_normalizer exists_smul_eq mem_smul_iff smul_conj_smul)
 open scoped Pointwise
 
 theorem oppositeFixed_of_stronglyEmbedded {X : Type} [Group X] [Finite X]
@@ -86,7 +85,7 @@ theorem oppositeFixed_of_stronglyEmbedded {X : Type} [Group X] [Finite X]
       Subgroup.normalizer ((U : Subgroup X) : Set X) := by
     intro g hg
     refine Sylow.smul_eq_iff_mem_normalizer.mp (huniq _ fun q hq => ?_)
-    rw [mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     have hq' := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) q).mp hq
     rw [inv_inv] at hq'
     exact hQU hq'

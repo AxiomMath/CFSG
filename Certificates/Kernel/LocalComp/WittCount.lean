@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.WittLev
 public import Certificates.Kernel.Sporadic.M22Syl.Facts
 public import CFSG.Certificates.Kernel.WittCntSound
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -61,7 +62,7 @@ theorem m22Count_eq_ccnt4 (Q : (Fin 22 → Fin 22) → Prop)
     (enumeration_nodup _ hQ) (mem_enumeration_iff _ hQ) (fun g => Q ⇑(g * d))
   rw [m22Certificate_originalSubgroup] at e2
   refine e1.trans (e2.trans ?_)
-  rw [← sum_ite_eq_countP]
+  rw [← CFSG.sum_ite_eq_countP]
   obtain ⟨T0, T1, T2, T3, T4, hlv, h0, h1, h2, h3, h4⟩ := lv_eq
   have hE : enumeration m22Certificate = products [T0, T1, T2, T3, T4] := by
     rw [← hlv]

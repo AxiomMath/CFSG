@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Proving.PRankCore
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddFixedNormalizer
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -102,15 +103,6 @@ theorem k35Good_of_not_nine_dvd {M : Type*} [Group M]
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem exists_conj_eq_of_mem_sup_centralizer (K : Subgroup X) {e : X}
-    (he : e ∈ K ⊔ centralizer (K : Set X)) : ∃ k ∈ K, ∀ y ∈ K, e * y * e⁻¹ = k * y * k⁻¹ := by
-  obtain ⟨j, hj, z, hz, rfl⟩ := (mem_sup_centralizer_iff K).1 he
-  refine ⟨j, hj, fun y hy => ?_⟩
-  have hzy : z * y = y * z := (mem_centralizer_iff.1 hz y hy).symm
-  calc j * z * y * (j * z)⁻¹ = j * (z * y) * z⁻¹ * j⁻¹ := by group
-    _ = j * y * j⁻¹ := by rw [hzy]; group
-
-omit [Finite X] in
 theorem mem_sup_centralizer_of_inner (K : Subgroup X) [Group.IsPerfect K] {g : X}
     (hg : g ∈ normalizer (K : Set X))
     (h : onCenterQuotient (K.normalizerMonoidHom ⟨g, hg⟩) ∈ Inn (K ⧸ center K)) :
@@ -157,7 +149,7 @@ theorem onCenterQuotient_of_mem (K : Subgroup X) {y : X} (hy : y ∈ K)
       rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.conj_apply]
       rfl)
   change centerQuotientHom K (K.normalizerMonoidHom ⟨y, hyN⟩) = _
-  rw [h1, CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+  rw [h1, ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
 
 theorem exists_inner_of_k35Good (K E : Subgroup X) [K.Normal] [Group.IsPerfect K]
     (hE : IsElemAbelian 3 E) (hE9 : Nat.card E = 9)

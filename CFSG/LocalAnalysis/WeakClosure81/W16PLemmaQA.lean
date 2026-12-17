@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16Setup
 public import CFSG.RankThree.GF2n.Tim77.InvolAutD
 import CFSG.CGT.Timmesfeld75.Sec3TwelveRho
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -85,7 +86,7 @@ theorem false_of_le (h152 : Thm152 G) (q : CfgLemmaQ M V₀ V h C)
   have hV₀N : V₀ ≤ Subgroup.normalizer (U' : Set G) :=
     ((le_sup_left : V₀ ≤ X).trans hXc).trans (Subgroup.centralizer_le_normalizer _)
   have hrel : U'.relIndex (V₀ ⊔ U') = U'.relIndex V₀ :=
-    B2F.relIndex_sup_eq_of_le_normalizer' hV₀N
+    relIndex_sup_of_le_normalizer_ctl hV₀N
   have hV₀p : IsPGroup 2 V₀ := CFSG.Open.IsElemAbelian.isPGroup q.hyp.elemAbelian₀
   have hbound : E3.mQuot V U' ≤ mSub V₀ := by
     have h1 : E3.mQuot V U' = E3.mQuot V₀ U' := by
@@ -123,7 +124,7 @@ theorem exists_mul_commutator_mem (q : CfgLemmaQ M V₀ V h C) {c : G} (hc : c �
   have hcA : c ∈ Subgroup.centralizer (A : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact B2F.isElemAbelian_comm q.hyp.h6.elemAbelian (q.hyp.h6.le ha) hcV
+    exact RankThreeTheoremC.parity_comm q.hyp.h6.elemAbelian (q.hyp.h6.le ha) hcV
   have hLbeq : Lb = conjSubgroup V₀ h ⊓ M := by
     rw [show Lb = bSub V₀ h from rfl, bSub, q.hyp.normalizer₀]
   have hcLb : c ∈ Subgroup.centralizer (Lb : Set G) := by

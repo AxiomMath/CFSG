@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SJ
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldschmidtBasic
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.EmptyFaithful.T1521SU3Zc
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -110,7 +112,7 @@ theorem mem_innerPart_iff_conjAct_inner {S L : Subgroup G} {n : ℕ}
         have := Subgroup.mem_normalizer_iff.mp hyN (x : G)
         change (x : G) ∈ S ⊓ L ↔ (y : G) * (x : G) * (y : G)⁻¹ ∈ S ⊓ L
         exact this
-      have := mem_of_pow_eq_one_of_mem_normalizer_aux (A4.toSylow hSyl) hyN'
+      have := mem_sylow_of_mem_normalizer (A4.toSylow hSyl) hyN'
         (k := k) (Subtype.ext (by simpa using hyk))
       exact this
     have hcS : c ∈ S := by

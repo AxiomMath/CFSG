@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepACaseI
 public import CFSG.LocalAnalysis.StandardType.GGDepACaseII
 public import CFSG.LocalAnalysis.StandardType.GGDepASmall
 public import CFSG.LocalAnalysis.StandardType.GGResLeaves
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -16,18 +17,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nDD5_five_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  have hp : p.Prime := Fact.out
-  have h2 : 2 ≤ p := hp.two_le
-  by_contra h
-  have hlt : p < 5 := by omega
-  interval_cases p <;>
-    first
-      | exact absurd rfl hp2
-      | exact absurd rfl hp3
-      | exact absurd hp (by norm_num)
 
 private theorem l05nDD5_cases_small {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hp : 5 ≤ p)
     (hN5 : 5 ≤ N) (hN10 : N ≤ 10) :
@@ -140,7 +129,7 @@ theorem ggResDepAFiveInput_of_inputs (hKG : GGReflClassLargeInput') (hOrb : GGRe
     hAL, hAK, hdel, hJ⟩ := hP.2
   have hp2 : p ≠ 2 := hH.1.1.2.2.2.2.2.1.2.1
   have hp3 : p ≠ 3 := hP.1
-  have hp : 5 ≤ p := l05nDD5_five_le hp2 hp3
+  have hp : 5 ≤ p := tfim_five_le_of_prime_ne_two_ne_three hp2 hp3
   have hxBs : x ∈ Bs := hH.1.tableB_facts.2.2.1
   have : Finite V := Finite.of_equiv (Additive ↥Bs) ι.toEquiv
   have : Module.Finite (ZMod p) V := Module.Finite.of_finite

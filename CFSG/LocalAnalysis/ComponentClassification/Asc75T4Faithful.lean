@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4SL2
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Bridge
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Linked
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -60,19 +68,10 @@ theorem mono {g : G} {L : Subgroup G} (hg : CentMod K O g) (hLK : L ≤ K) : Cen
 
 end CentMod
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_odd {O : Subgroup G} (hO : Odd (Nat.card O)) {x : G} (hx : x ∈ O)
-    {j : ℕ} (hj : x ^ (2 ^ j) = 1) : x = 1 := by
-  have hj' : (⟨x, hx⟩ : O) ^ (2 ^ j) = 1 := Subtype.ext (by simpa using hj)
-  have h := Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left j (Nat.coprime_two_left.2 hO))
-    (orderOf_dvd_of_pow_eq_one hj') (orderOf_dvd_natCard (⟨x, hx⟩ : O))
-  rw [orderOf_eq_one_iff] at h
-  exact congrArg Subtype.val h
-
 theorem inf_oddCoreIn_le {Q C : Subgroup G} (hCQ : C ≤ Q) : C ⊓ oddCoreIn Q ≤ oddCoreIn C := by
   refine le_oddCoreIn (normalIn_of_le_normalizer inf_le_left fun c hc => ?_)
     ((odd_card_oddCoreIn Q).of_dvd_nat (card_dvd_of_le inf_le_right))
-  exact inf_normalizer_le_normalizer_inf C (oddCoreIn Q)
+  exact normalizer_inf_le_normalizer_inf C (oddCoreIn Q)
     (mem_inf.mpr ⟨le_normalizer hc, normalIn_le_normalizer (oddCoreIn_normalIn Q) (hCQ hc)⟩)
 
 theorem oddCoreIn_le_oddCoreIn {Q C : Subgroup G} (hCK : C ≤ twoPrimeLayerIn Q)
@@ -85,7 +84,7 @@ theorem oddCoreIn_le_oddCoreIn {Q C : Subgroup G} (hCK : C ≤ twoPrimeLayerIn Q
   have hOC : oddCoreIn C ≤ normalizer (O : Set G) := (oddCoreIn_le C).trans (hCQ.trans hQO)
   have hNodd : Odd (Nat.card N) := by
     have hodd := (odd_card_oddCoreIn C).mul (odd_card_oddCoreIn Q)
-    rw [← card_sup_mul_card_inf hOC] at hodd
+    rw [← card_sup_mul_card_inf_of_normalizes hOC] at hodd
     exact (Nat.odd_mul.mp hodd).1
   have hCN : C ≤ normalizer (N : Set G) := fun c hc => by
     rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
@@ -102,7 +101,7 @@ theorem oddCoreIn_le_oddCoreIn {Q C : Subgroup G} (hCK : C ≤ twoPrimeLayerIn Q
     have h2 : o * c * o⁻¹ = c * ((c⁻¹ * o * c⁻¹⁻¹) * o⁻¹) := by group
     show o * c * o⁻¹ ∈ N
     rw [h2]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right (mul_mem h1 (inv_mem ho)))
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mul_mem h1 (inv_mem ho)))
   have hKN : K ≤ normalizer (N : Set G) := hKC.trans (sup_le hCN hON)
   have hNK : N ≤ K := sup_le ((oddCoreIn_le C).trans hCK) (oddCoreIn_le_twoPrimeLayerIn Q)
   have h := le_oddCoreIn (normalIn_of_le_normalizer hNK hKN) hNodd
@@ -145,7 +144,7 @@ theorem mem_oddCoreIn_of_centMod_self (hCQ : C ≤ Q) (hψ : Function.Surjective
     have h2 := mul_inv_eq_one.mp h1
     rw [mul_inv_eq_iff_eq_mul] at h2
     exact h2.symm
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, mem_bot] at hz
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at hz
   exact (hmem ⟨l, hl⟩).mpr hz
 
 theorem factorization_card_eq (hn : n ≠ 0) (hψ : Function.Surjective ψ)
@@ -155,7 +154,7 @@ theorem factorization_card_eq (hn : n ≠ 0) (hψ : Function.Surjective ψ)
   have hkerodd : Odd (Nat.card ψ.ker) := hker ▸ odd_card_oddCoreIn_subgroupOf C _
   have hL : Nat.card (oUpperTwoPrime C) = 2 ^ n * (((2 ^ n) ^ 2 - 1) * Nat.card ψ.ker) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, card_sl2 hn]
+      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, Quasithin.SzPS8.card_sl2_gf hn]
     ring
   have : ((oUpperTwoPrime C).subgroupOf C).Normal :=
     (normal_subgroupOf_iff_le_normalizer hLC).mpr
@@ -167,7 +166,7 @@ theorem factorization_card_eq (hn : n ≠ 0) (hψ : Function.Surjective ψ)
       Nat.card_congr (subgroupOfEquivOfLe hLC).toEquiv, hL]
     ring
   rw [hC]
-  exact factorization_two_pow_mul_odd n (((odd_four_pow_sub_one hn).mul hkerodd).mul hodd)
+  exact two_val_pow_mul_odd n (((odd_sq_sub_one hn).mul hkerodd).mul hodd)
 
 end Faithful
 
@@ -179,7 +178,7 @@ theorem mem_of_two_element_of_isSylowOf {K : Subgroup G} (hU : IsSylowOf 2 U Q) 
     (hQK : Q ≤ normalizer (K : Set G)) {u : G} (hu : u ∈ Q) {j : ℕ} (hj : u ^ (2 ^ j) = 1) :
     u ∈ K := by
   obtain ⟨c, hcQ, hle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hU
-    (isPGroup_zpowers_of_pow_eq_one hj) ((zpowers_le).mpr hu)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hj) ((zpowers_le).mpr hu)
   have hx : c⁻¹ * u * c ∈ U := hle ((mem_rightConjugate_iff _ c _).mpr
     (by rw [show c * (c⁻¹ * u * c) * c⁻¹ = u by group]; exact mem_zpowers u))
   have h1 := (mem_normalizer_iff.mp (hQK hcQ) _).mp (hUK hx)
@@ -192,7 +191,7 @@ include hCK hU hUL hF
 theorem eq_one_of_centMod {u : G} (huQ : u ∈ Q) {j : ℕ} (hu : u ^ (2 ^ j) = 1)
     (hc : CentMod (twoPrimeLayerIn Q) (oddCoreIn Q) u) : u = 1 := by
   obtain ⟨c, hcQ, hle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hU
-    (isPGroup_zpowers_of_pow_eq_one hu) ((zpowers_le).mpr huQ)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hu) ((zpowers_le).mpr huQ)
   have hx : c⁻¹ * u * c ∈ U := hle ((mem_rightConjugate_iff _ c _).mpr
     (by rw [show c * (c⁻¹ * u * c) * c⁻¹ = u by group]; exact mem_zpowers u))
   have hKn : Q ≤ normalizer (twoPrimeLayerIn Q : Set G) :=
@@ -204,7 +203,7 @@ theorem eq_one_of_centMod {u : G} (huQ : u ∈ Q) {j : ℕ} (hu : u ^ (2 ^ j) = 
   have hx2 : (c⁻¹ * u * c) ^ (2 ^ j) = 1 := by
     rw [show c⁻¹ * u * c = c⁻¹ * u * c⁻¹⁻¹ by rw [inv_inv], conj_pow, hu, mul_one,
       mul_inv_cancel]
-  have h1 := eq_one_of_mem_of_odd (odd_card_oddCoreIn C) hO hx2
+  have h1 := eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn C) hO hx2
   rw [show u = c * (c⁻¹ * u * c) * c⁻¹ by group, h1, mul_one, mul_inv_cancel]
 
 theorem mem_oddCoreIn_of_centMod {q : G} (hq : q ∈ Q)
@@ -309,7 +308,7 @@ theorem thm4Case3_of_sl2 {Q C U T : Subgroup G} (htight : TightlyEmbedded Q)
   set A := bar Q T
   set B := bar Q (oUpperTwoPrime C)
   have hAQ : A ⊓ bar Q Q = ⊥ := by
-    have h1 := bar_inf_of_core_le (D := Q) (Y := T) (Z := Q) (core_le Q)
+    have h1 := bar_inf_of_core_le (D := Q) (Y := T) (Z := Q) (Lemma22Full.core_le Q)
     rw [hTQ] at h1
     rw [← h1, bar, bot_subgroupOf, Subgroup.map_bot]
   have hBQ : B ≤ bar Q Q := bar_mono Q (hLC.trans hCQ)
@@ -359,9 +358,9 @@ theorem thm4Case3_of_sl2 {Q C U T : Subgroup G} (htight : TightlyEmbedded Q)
   have hsup : A ⊔ B = AschbacherTheorem3.oTwoPrime (bar Q Q ⊔ bar Q T) := by
     apply le_antisymm
     · refine sup_le (fun z hz => ?_) ((bar_oUpperTwoPrime_le (hCQ.trans le_normalizer)).trans
-        (closure_mono fun x hx => ⟨mem_sup_left (bar_mono Q hCQ hx.1), hx.2⟩))
+        (closure_mono fun x hx => ⟨Subgroup.mem_sup_left (bar_mono Q hCQ hx.1), hx.2⟩))
       obtain ⟨k, hk⟩ := isPGroup_bar hT2 ⟨z, hz⟩
-      exact subset_closure ⟨mem_sup_right hz, k, by simpa using congrArg Subtype.val hk⟩
+      exact subset_closure ⟨Subgroup.mem_sup_right hz, k, by simpa using congrArg Subtype.val hk⟩
     · rw [AschbacherTheorem3.oTwoPrime, closure_le]
       rintro z ⟨hz, k, hk⟩
       have hTbN : bar Q T ≤ normalizer (bar Q Q : Set (Bar Q)) :=
@@ -375,7 +374,7 @@ theorem thm4Case3_of_sl2 {Q C U T : Subgroup G} (htight : TightlyEmbedded Q)
         have hmem : b ^ (2 ^ k) ∈ A ⊓ bar Q Q :=
           mem_inf.mpr ⟨h1 ▸ inv_mem (pow_mem ha _), pow_mem hb _⟩
         rwa [hAQ, mem_bot] at hmem
-      refine mul_mem (mem_sup_left ha) (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ?_)
       obtain ⟨x, hxQ, rfl⟩ := (mem_bar_iff Q Q b).mp hb
       obtain ⟨y, hy, ⟨j, hj⟩, hyx⟩ := exists_two_element_pow (toBar Q) hb2
       have hyQ : (y : G) ∈ Q := by

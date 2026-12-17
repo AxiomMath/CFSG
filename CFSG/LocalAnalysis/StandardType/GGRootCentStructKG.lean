@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGSummandTwoGroup
 public import CFSG.LocalAnalysis.StandardType.GGSummandStructAbstract
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -119,25 +120,19 @@ section Pieces
 
 variable {X : Type} [Group X]
 
-theorem pCoreOf_normal_subgroupOf (p : ℕ) (H : Subgroup X) :
-    ((pCoreOf p H).subgroupOf H).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (pCoreOf_le' p H)]
-  intro q h hq hh
-  exact conj_mem_pCoreOf' p hh hq
-
 theorem ggPiece_le_or_commutator_le [Finite X] {V S Q U : Subgroup X} (hSV : S ≤ V)
     (hsn : IsSubnormal S V) (hQS : Q ≤ S) (hQn : (Q.subgroupOf V).Normal)
     (hq : ∀ [(Q.subgroupOf S).Normal], CFSG.IsQuasisimple (↥S ⧸ Q.subgroupOf S))
     (hUV : U ≤ V) (hU : IsSubnormal U V) : S ≤ U ⊔ Q ∨ ⁅S, U⁆ ≤ Q := by
   have hQSn : (Q.subgroupOf S).Normal := ggRCS_normal_subgroupOf hSV hQS hQn
   set π := QuotientGroup.mk' (Q.subgroupOf V) with hπ
-  have hC := ggRCS_isComponent_of_isComponentOf_top
+  have hC := SporadicShape.ggSporKRestOverP_isComponent
     (ggRCS_isComponentOf_map_quot hSV hsn (@hq hQSn))
   have hU' : ((U.subgroupOf V).map π).IsSubnormal := by
     have h1 : IsSubnormal (U.subgroupOf V) ⊤ := by
       have h := ggAssemblyIsSubnormal_subgroupOf hU V
       rwa [Subgroup.subgroupOf_self] at h
-    have h2 := ggIsSubnormal_map π h1
+    have h2 := LayerCores.ggSubnormal_map π h1
     rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
     exact ggRCS_isSubnormal_of_top h2 rfl
   have hπ1 : ∀ v : ↥V, π v = 1 ↔ (v : X) ∈ Q := fun v => by
@@ -175,7 +170,7 @@ theorem ggPerfect_not_dvd_of_isPGroup_two {p : ℕ} (hp : p.Prime) {A S : Subgro
   have hsol : Group.IsSolvable ↥A := by
     have : Group.IsNilpotent ↥A := hA.isNilpotent
     infer_instance
-  have hbot : S = ⊥ := CFSG.SeitzReduction.perfect_eq_bot_of_le hsol hSp hSA
+  have hbot : S = ⊥ := perfect_eq_bot_of_le hsol hSp hSA
   subst hbot
   rw [Subgroup.card_bot] at hpS
   exact hp.not_dvd_one hpS
@@ -187,14 +182,14 @@ theorem ggQuasiPiece_pCore_le {p : ℕ} (hp : p.Prime) {V E S : Subgroup X}
   obtain ⟨Q, hSV, hsn, hSp, hpS, -, hQS, hQ2, hQn, hq⟩ := hS
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQV : Q ≤ V := hQS.trans hSV
-  have hQbV : pCoreOf 2 V ≤ V := pCoreOf_le' 2 V
-  have hQbn : ((pCoreOf 2 V).subgroupOf V).Normal := pCoreOf_normal_subgroupOf 2 V
+  have hQbV : pCoreOf 2 V ≤ V := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 V
+  have hQbn : ((pCoreOf 2 V).subgroupOf V).Normal := pCoreOf_normal_subgroupOf' 2 V
   have hQQb : Q ≤ pCoreOf 2 V := by
     refine le_pCoreOf_of_normalized 2 hQV hQ2 ?_
     intro h hh q hq
     exact (Subgroup.normal_subgroupOf_iff hQV).mp hQn q h hq hh
   have hnot : ¬ S ≤ pCoreOf 2 V := fun h =>
-    ggPerfect_not_dvd_of_isPGroup_two hp (isPGroup_pCoreOf' 2 V) h hSp hpS
+    ggPerfect_not_dvd_of_isPGroup_two hp (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 V) h hSp hpS
   obtain ⟨J, hJ𝒥, hJnc⟩ : ∃ J ∈ 𝒥, ¬ J ≤ ggCentMod V Q S hQV hQn := by
     by_contra hcon
     push Not at hcon
@@ -222,7 +217,7 @@ theorem ggQuasiPiece_pCore_le {p : ℕ} (hp : p.Prime) {V E S : Subgroup X}
       exact (hnot (by rwa [hSp] at h2)).elim
   have hJeq : S ⊔ pCoreOf 2 V = J := le_antisymm (sup_le hSJ hQbJ) hJle
   exact ggTwoGroup_le_of_subnormal_sup (ggIsSubnormal_of_le_of_le hsn hSJ hJV) hQbJ
-    (isPGroup_pCoreOf' 2 V) hJeq hJQ
+    (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 V) hJeq hJQ
 
 theorem ggSummandStruct_of_structKG {V E K : Subgroup X} (hK : CFSG.IsComponent K)
     (hQK : pCoreOf 2 V ≤ K) {𝒥 : Set (Subgroup X)}
@@ -230,18 +225,18 @@ theorem ggSummandStruct_of_structKG {V E K : Subgroup X} (hK : CFSG.IsComponent 
     (hJ : ∀ J ∈ 𝒥, GGRCSSummand V E J) :
     GGSummandStruct E K V (pCoreOf 2 V) {J | J ∈ 𝒥 ∧ J ≤ K} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQV : pCoreOf 2 V ≤ V := pCoreOf_le' 2 V
-  have hQn : ((pCoreOf 2 V).subgroupOf V).Normal := pCoreOf_normal_subgroupOf 2 V
+  have hQV : pCoreOf 2 V ≤ V := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 V
+  have hQn : ((pCoreOf 2 V).subgroupOf V).Normal := pCoreOf_normal_subgroupOf' 2 V
   have hQA : pCoreOf 2 V ≤ K ⊓ V := le_inf hQK hQV
   have hKV : IsSubnormal (K ⊓ V) V := by
     have h1 : IsSubnormal K ⊤ := (ggAssemblyIsSubnormal_iff le_top).mpr hK.2.subgroupOf
-    have h2 := ggIsSubnormal_inf h1 V
+    have h2 := IsSubnormal.inf h1 V
     rwa [top_inf_eq] at h2
   refine ⟨?_, ?_, ?_⟩
   · refine le_antisymm (pCoreOf_inf_le_of_isComponent hK 2) ?_
-    refine le_pCoreOf_of_normalized 2 hQA (isPGroup_pCoreOf' 2 V) ?_
+    refine le_pCoreOf_of_normalized 2 hQA (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 V) ?_
     intro h hh q hq
-    exact conj_mem_pCoreOf' 2 (Subgroup.mem_inf.mp hh).2 hq
+    exact ASVolI.burnsideI25b_pCoreOf_conj_mem 2 (Subgroup.mem_inf.mp hh).2 hq
   · intro P hPA hperfP
     have hP𝒥 := hperf P (hPA.trans inf_le_right) hperfP
     have hT₁A : pCoreOf 2 V ⊔ sSup {J | J ∈ 𝒥 ∧ J ≤ K} ≤ K ⊓ V :=
@@ -271,9 +266,9 @@ theorem ggSummandStruct_of_structKG {V E K : Subgroup X} (hK : CFSG.IsComponent 
       rw [hemp, sSup_empty, sup_bot_eq] at hPT₁
       rw [hemp, sSup_empty]
       have hsol : Group.IsSolvable ↥(pCoreOf 2 V) := by
-        have : Group.IsNilpotent ↥(pCoreOf 2 V) := (isPGroup_pCoreOf' 2 V).isNilpotent
+        have : Group.IsNilpotent ↥(pCoreOf 2 V) := (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 V).isNilpotent
         infer_instance
-      exact (CFSG.SeitzReduction.perfect_eq_bot_of_le hsol hperfP hPT₁).le
+      exact (perfect_eq_bot_of_le hsol hperfP hPT₁).le
   · intro J hJ'
     obtain ⟨hJ𝒥, hJK⟩ := hJ'
     obtain ⟨hJV, hJsn, hJp, hQJ, -, hEJ, hJq⟩ := hJ J hJ𝒥

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.J2RecTwoBCent
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -267,7 +268,7 @@ omit [Finite G] in
 theorem pow_eq_one_of_four {c : G} (hcL : ∀ l ∈ F.L, c * l = l * c) {n : ℕ} {w : G}
     (hw : w = 1 ∨ w = z) (h4 : (c * (w * F.pt 4)) ^ n = 1) (j : Fin 5) :
     (c * (w * F.pt j)) ^ n = 1 := by
-  obtain ⟨π, hπ, hπj⟩ := exists_alt_apply_eq 4 j
+  obtain ⟨π, hπ, hπj⟩ := exists_even_map 4 j
   set σ : alternatingGroup (Fin 5) := ⟨π, Perm.mem_alternatingGroup.mpr hπ⟩ with hσ
   have hc : F.ι σ * c * (F.ι σ)⁻¹ = c := by
     rw [← hcL _ (F.ι_mem σ), mul_inv_cancel_right]

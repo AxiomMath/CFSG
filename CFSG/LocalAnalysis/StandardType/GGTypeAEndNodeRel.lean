@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNodeBlock
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -32,11 +33,6 @@ theorem weylRep_commute_transvection_of_two (h2 : (2 : F) = 0) (k : Fin n) {i j 
   exact key
 
 end Perm
-
-theorem commute_commutatorElement_of_commute {X : Type*} [Group X] {t u v : X} (hu : Commute t u)
-    (hv : Commute t v) : Commute t ⁅u, v⁆ := by
-  rw [commutatorElement_def]
-  exact ((hu.mul_right hv).mul_right hu.inv_right).mul_right hv.inv_right
 
 theorem commute_mul_mul_inv_of_commute {X : Type*} [Group X] {t s u : X} (hs : Commute t s)
     (hu : Commute t u) :
@@ -165,7 +161,7 @@ theorem slCompat_commute (hn : 3 ≤ n)
         (Ne.symm hi20) hi21 h01 c (1 : F)
       rw [mul_one] at e
       rw [← e, map_commutatorElement]
-      exact commute_commutatorElement_of_commute
+      exact LieType.Chevalley.G2FieldFour.commute_commutatorElement
         (hrow i2 (Ne.symm hi20) (by simp [i2]) (by simp [i2]; omega) c)
         (hin hi21 hi20 hi10 (by simp [i2]; omega) (by simp [i1]; omega) 1)
     · have hb2 : 2 ≤ b.val := by
@@ -182,7 +178,7 @@ theorem slCompat_commute (hn : 3 ≤ n)
           (Ne.symm hi21) hi20 hi10 c (1 : F)
         rw [mul_one] at e
         rw [← e, map_commutatorElement]
-        exact commute_commutatorElement_of_commute
+        exact LieType.Chevalley.G2FieldFour.commute_commutatorElement
           (hin (Ne.symm hi21) hi10 hi20 (by simp [i1]; omega) (by simp [i2]; omega) c)
           (hcol i2 hi20 (by simp [i2]) (by simp [i2]; omega) 1)
       · have ha2 : 2 ≤ a.val := by

@@ -31,77 +31,6 @@ open CFSG.Open (StatedLieTag)
 
 attribute [local instance] ZMod.algebra algebraicClosure.isAlgClosure IsAlgClosure.isAlgClosed
 
-private theorem l10lG1_baseChangeGL_rootDiagUnit
-    {R S : Type} [Field R] [Field S] (f : R →+* S) {τ : Tag} (a : Fin τ.rank → Rˣ) :
-    baseChangeGL f (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map f.toMonoidHom (a i) := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  rw [baseChangeGL_apply_single]
-  change Finsupp.mapRange f f.map_zero (rootDiag a (Finsupp.single b 1)) =
-    rootDiag (fun i => Units.map f.toMonoidHom (a i)) (Finsupp.single b 1)
-  rcases b with i | α
-  · rw [rootDiag_single_inl, rootDiag_single_inl, Finsupp.mapRange_single, map_one]
-  · rw [rootDiag_single_inr, rootDiag_single_inr, Finsupp.smul_single_one,
-      Finsupp.smul_single_one, Finsupp.mapRange_single]
-    congr 1
-    simp [map_prod, map_zpow₀]
-
-private theorem l10lG1_map_baseChangeGL_rootSpan_le
-    {τ : Tag} {K L : Type} [Field K] [Field L] (ι : K →+* L) (T : Set (Fin τ.rank → ℤ)) :
-    (rootSpan τ K T).map (baseChangeGL ι) ≤ rootSpan τ L T := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine iSup₂_le fun γ hγ => ?_
-  rw [rootSubgroup, Subgroup.closure_le]
-  rintro _ ⟨c, rfl⟩
-  show baseChangeGL ι (pinnedX τ K γ c) ∈ rootSpan τ L T
-  rw [baseChangeGL_pinnedX]
-  have hmem : pinnedX τ L γ (ι c) ∈ rootSubgroup τ L γ :=
-    Subgroup.subset_closure ⟨ι c, rfl⟩
-  exact (le_iSup₂_of_le (f := fun α (_ : α ∈ T) => rootSubgroup τ L α) γ hγ le_rfl) hmem
-
-private theorem l10lG1_mk_eq_mk_of_kernelRoots_subset
-    {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ ⊆ kernelRoots χ')
-    {x y : kernelRoots χ} (hxy : (⟦x⟧ : KernelComponent χ) = ⟦y⟧) :
-    (⟦⟨x.1, h x.2⟩⟧ : KernelComponent χ') = ⟦⟨y.1, h y.2⟩⟧ := by
-  have hr : Relation.EqvGen _ x y := Quotient.exact hxy
-  clear hxy
-  apply Quotient.sound
-  change Relation.EqvGen _ _ _
-  induction hr with
-  | rel a b hab => exact Relation.EqvGen.rel _ _ hab
-  | refl a => exact Relation.EqvGen.refl _
-  | symm a b _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans a b c _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
-
-private theorem l10lG1_componentRoots_eq_of_kernelRoots_eq
-    {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ = kernelRoots χ')
-    {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots χ) (hα' : α ∈ kernelRoots χ') :
-    componentRoots χ ⟦⟨α, hα⟩⟧ = componentRoots χ' ⟦⟨α, hα'⟩⟧ := by
-  ext β
-  constructor
-  · rintro ⟨hβ, hβα⟩
-    exact ⟨h.le hβ,
-      l10lG1_mk_eq_mk_of_kernelRoots_subset h.le (x := ⟨β, hβ⟩) (y := ⟨α, hα⟩) hβα⟩
-  · rintro ⟨hβ, hβα⟩
-    exact ⟨h.ge hβ,
-      l10lG1_mk_eq_mk_of_kernelRoots_subset h.ge (x := ⟨β, hβ⟩) (y := ⟨α, hα'⟩) hβα⟩
-
-private theorem l10lG1_exists_componentRoots_eq
-    {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ = kernelRoots χ') (i : KernelComponent χ) :
-    ∃ j : KernelComponent χ', componentRoots χ i = componentRoots χ' j := by
-  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
-  have hx' : (x : Fin τ.rank → ℤ) ∈ kernelRoots χ' := h ▸ x.2
-  exact ⟨⟦⟨x, hx'⟩⟧, l10lG1_componentRoots_eq_of_kernelRoots_eq h x.2 hx'⟩
-
 private theorem l10lG1_exists_units_of_pow_three
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {a : Fin Tag.F4.rank → Lˣ} (h3 : ∀ j, a j ^ 3 = 1) :
@@ -182,15 +111,15 @@ theorem ggLieF4Plane_descent
   have : CharP (algebraicClosure (ZMod 2) L) 2 :=
     CharP.of_ringHom_of_ne_zero (algebraMap (ZMod 2) (algebraicClosure (ZMod 2) L)) 2 (by norm_num)
   obtain ⟨b₁, hb₁⟩ := l10lG1_exists_units_of_pow_three (a := a₁)
-    (pow_eq_one_of_rootDiagUnit_pow h.pow₁)
+    (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₁)
   obtain ⟨b₂, hb₂⟩ := l10lG1_exists_units_of_pow_three (a := a₂)
-    (pow_eq_one_of_rootDiagUnit_pow h.pow₂)
+    (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₂)
   have hbc₁ : baseChangeGL (algebraMap (algebraicClosure (ZMod 2) L) L)
       (rootDiagUnit Tag.F4 b₁) = rootDiagUnit Tag.F4 a₁ := by
-    rw [l10lG1_baseChangeGL_rootDiagUnit, funext hb₁]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, funext hb₁]
   have hbc₂ : baseChangeGL (algebraMap (algebraicClosure (ZMod 2) L) L)
       (rootDiagUnit Tag.F4 b₂) = rootDiagUnit Tag.F4 a₂ := by
-    rw [l10lG1_baseChangeGL_rootDiagUnit, funext hb₂]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, funext hb₂]
   have hmem₁ : rootDiagUnit Tag.F4 b₁ ∈ S0.D.torus := by
     have h : baseChangeGL (algebraMap (algebraicClosure (ZMod 2) L) L)
         (rootDiagUnit Tag.F4 b₁) ∈ S.D.torus := by
@@ -265,7 +194,7 @@ theorem ggLieF4Plane_descent
           (algebraMap (algebraicClosure (ZMod 2) L) L).injective
         rw [map_one, ← h, ha2]
       simpa [jointChar, rootCharHom] using (Prod.mk_eq_one.2 ⟨hb1, hb2⟩)
-  obtain ⟨j, hj⟩ := l10lG1_exists_componentRoots_eq hkr.symm i
+  obtain ⟨j, hj⟩ := TableCRes.exists_componentRoots_eq hkr.symm i
   have hHyp : GGLieF4PlaneHyp S0.D S.ρ b₁ b₂ :=
     { frob := hρ0 ▸ S0.frob
       finite := S0.finite

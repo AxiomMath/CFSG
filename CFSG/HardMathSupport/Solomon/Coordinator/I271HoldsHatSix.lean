@@ -68,7 +68,7 @@ theorem i271h_hatSix_numerics (hO : GLAPPrimeCore 3 X = ⊥) (hBel : IsElemAbeli
   have hc1 := i112_pRank_Z_inf_B_le_one hp rfl hO hBel hL hnL hidx hZ3
   have hE : IsElemAbelian 3 (i112J B K ⊓ Subgroup.centralizer (i112J B K : Set X)) :=
     i112_isElemAbelian_Z hLc (Or.inr hZ3)
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hE
   have hk1 := pRank_eq_of_card hp.one_lt hE hk
   have : k ≤ 1 := by omega
   rw [hk]

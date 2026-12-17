@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Glauberm
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2Sp4TwoRootSix
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -52,7 +51,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 import CFSG.Monster.Existence.Defs
 import CFSG.Open.MonsterY443Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C31Steps
@@ -77,7 +75,6 @@ import CFSG.Quasithin.EmptyFaithful.T1531Final
 import CFSG.Quasithin.EmptyFaithful.T1531InspStmt
 import CFSG.Quasithin.H13.J4Classes
 import CFSG.Quasithin.H13.J4Core
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.CertTwoLocalPair
 import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
@@ -101,6 +98,7 @@ import CFSG.Sporadic.Schreier.J4SNoCompCover
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.Timmesfeld.Orders.Classical
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Certificate7014
 
 public section
 
@@ -109,7 +107,7 @@ namespace CFSG.GroupTheory.GomiLeviExc
 private theorem isGomiChevTwo_statedSp (K : Type) [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 2 ≤ m) (hk : 3 ≤ m ∨ (m = 2 ∧ 4 ≤ Nat.card K)) :
     IsGomiChevTwo ↥(CFSG.Open.StatedSp m K) := by
-  obtain ⟨f, hf1, hcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow K
+  obtain ⟨f, hf1, hcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have hadm : CFSG.Open.StatedLieAdmissible .PSp m 2 f := by
     refine ⟨Nat.prime_two, hf1, hm, ?_⟩
     rintro hpair
@@ -133,7 +131,7 @@ private theorem isGomiChevTwo_statedSp (K : Type) [Field K] [Finite K] [CharP K 
   refine IsGomiChevTwo.of_isQuasisimple
     (CFSG.LieType.Universal.Symplectic.isQuasisimple_of_admissible (n := m) (F := K) hadm hcard)
     ?_ (CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.isChevTwo_of_classicalTwoOrG2 hclass)
-  rw [CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.center_sp_eq_bot, Subgroup.card_bot]
+  rw [StandardType.ClassicalPosition.fePSp_dualPair_statedSp_center_eq_bot, Subgroup.card_bot]
   norm_num
 
 theorem gomiLeviFactor_statedSp (K : Type) [Field K] [Finite K] [CharP K 2] {m : ℕ}
@@ -145,7 +143,7 @@ theorem gomiLeviFactor_statedSp (K : Type) [Field K] [Finite K] [CharP K 2] {m :
     by_cases hK2 : Nat.card K = 2
     · exact Or.inr ⟨CFSG.SeitzReduction.F4Pilot.sp4EquivPerm hK2⟩
     · refine Or.inl (isGomiChevTwo_statedSp K (by norm_num) (Or.inr ⟨rfl, ?_⟩))
-      obtain ⟨f, hf1, hcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow K
+      obtain ⟨f, hf1, hcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
       have hf : 2 ≤ f := by
         by_contra hf
         have hf1' : f = 1 := by omega

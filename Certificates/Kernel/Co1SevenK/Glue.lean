@@ -39,7 +39,7 @@ theorem cs_of {TL : List Nat} {K : Nat} (hl : TL.length = 7)
 
 theorem valid_mul (A B : Nat) : CFSG.Sporadic.Co1.InvNative.validRows (mul (U A) (U B)) = true := by
   rw [mul_unpackW]
-  exact validRows_U _
+  exact SporSch.M24.co1Bfs_validRows_unpack _
 
 theorem eq_one_of_rep {X : Rows} (hX : CFSG.Sporadic.Co1.InvNative.validRows X = true) {x : GL24}
     (h : MRep X x) (h1 : x = 1) : X = one :=
@@ -55,9 +55,6 @@ theorem hgg_pk {GM : Nat → Nat} {ng : Nat} {gg : ℕ → ↥GA}
   simp only [gensArr, Array.getElem_ofFn]
   exact (h l hl').symm
 
-theorem finite_GA : Finite ↥GA :=
-  Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
-
 section Tree
 
 
@@ -69,7 +66,7 @@ theorem cen_tree {g : ↥GA} {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S 
     ∃ f : ℕ → ↥GA, (∀ i < N, MRep (U (P i)) (f i : GL24) ∧
       f i ∈ Subgroup.centralizer ({g} : Set ↥GA)) ∧
       ∀ c ∈ Subgroup.centralizer ({g} : Set ↥GA), ∃ i < N, c = f i := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨-, hok⟩ := gtBFS_of_bfsK hT hcap
   have hsz : (bfsTree N P PAR LAB).pts.size = N := by simp [bfsTree]
   obtain ⟨f, hf, -, heq⟩ := prodTree_closure_eq μG μG_injective hok gg (hgg_pk hrep)
@@ -144,7 +141,7 @@ theorem bot_tree {R C W : Nat → Nat}
     (hcard : Nat.card (Subgroup.centralizer ({g} : Set ↥GA)) = N)
     (hq : ∀ q : ℕ, q.Prime → q ∣ N → q ≠ 7 → q ∈ qsList) (hcl : closK P N R C W = true) :
     GLAPPrimeCoreOf 7 (Subgroup.centralizer ({g} : Set ↥GA)) = ⊥ := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   refine gLAPPrimeCoreOf_eq_bot_of_closure (by norm_num) ?_
   intro w hw hwp hw7
   have hqN : orderOf w ∣ N := by
@@ -174,7 +171,7 @@ theorem bot_tree {R C W : Nat → Nat}
     have hv : CFSG.Sporadic.Co1.InvNative.validRows
         (witY (U (P r)) (U (P a)) (U (P ai)) (U (P b)) (U (P bi))) = true := by
       simp only [witY, mul_unpackW]
-      exact validRows_U _
+      exact SporSch.M24.co1Bfs_validRows_unpack _
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     have hord : orderOf (f r * (f a * f r * (f a)⁻¹) * (f b * f r * (f b)⁻¹)) = 7 := by
       refine orderOf_eq_prime ?_ ?_

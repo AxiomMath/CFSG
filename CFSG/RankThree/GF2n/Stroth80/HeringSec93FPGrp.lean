@@ -30,7 +30,7 @@ theorem exists_fixed_mod_Z (hc : Ctx M Q Z B) {P : Subgroup G} (hP : IsPGroup 2 
   let π : ↥N →* ↥N ⧸ Z.subgroupOf N := QuotientGroup.mk' (Z.subgroupOf N)
   have hPp : IsPGroup 2 ↥(P.subgroupOf N) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPN).symm
   have hQp : IsPGroup 2 ↥(Q.subgroupOf N) :=
-    (isPGroup_Q' hc.hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hQN).symm
+    (isPGroup_Q hc.hyp).of_equiv (Subgroup.subgroupOfEquivOfLe hQN).symm
   have hP' : IsPGroup 2 ↥((P.subgroupOf N).map π) :=
     hPp.of_surjective (π.subgroupMap _) (π.subgroupMap_surjective _)
   have hO : IsPGroup 2 ↥((Q.subgroupOf N).map π) :=
@@ -108,7 +108,7 @@ theorem comm_mem_Z_of_isPGroup (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n :
     have := hc.conj_Z_of_mem_Q (hc.le hb) hz
     calc b * z = (b * z * b⁻¹) * b := by group
       _ = z * b := by rw [this]
-  obtain ⟨b₀, hb₀B, z₀, hz₀Z, rfl⟩ := exists_mul_of_mem_sup hBZ hxB
+  obtain ⟨b₀, hb₀B, z₀, hz₀Z, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hBZ hxB
   have hcomm : ∀ p ∈ P, ⁅p, b₀⁆ ∈ Z := by
     intro p hp
     have h1 := hfix p hp
@@ -153,25 +153,6 @@ theorem comm_mem_Z_of_isPGroup (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n :
   exact hz
 
 omit [Finite G] in
-theorem isPGroup_pCoreIn (X : Subgroup G) : IsPGroup 2 ↥(inSubgroup (pCore 2) X) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map X.subtype
-
-omit [Finite G] in
-theorem le_normalizer_pCoreIn (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (inSubgroup (pCore 2) X : Set G) := by
-  have key : ∀ k ∈ X, ∀ o ∈ inSubgroup (pCore 2) X, k * o * k⁻¹ ∈ inSubgroup (pCore 2) X := by
-    intro k hk o ho
-    obtain ⟨o', ho', rfl⟩ := ho
-    exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, by simp⟩
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key k hk x hx, fun h => ?_⟩
-  have := key k⁻¹ (X.inv_mem hk) _ h
-  have e : k⁻¹ * (k * x * k⁻¹) * (k⁻¹)⁻¹ = x := by group
-  rwa [e] at this
-
-omit [Finite G] in
 theorem pCoreIn_le (X : Subgroup G) : inSubgroup (pCore 2) X ≤ X := Subgroup.map_subtype_le _
 
 theorem comm_mem_Z_of_pCoreIn (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
@@ -179,7 +160,7 @@ theorem comm_mem_Z_of_pCoreIn (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : 
     {X : Subgroup G} (hLX : LB M Q B ≤ X) (hXH : X ≤ H0 M Z) :
     ∀ f ∈ inSubgroup (pCore 2) X, ∀ b ∈ B, ⁅f, b⁆ ∈ Z := by
   have hLn : LB M Q B ≤ Subgroup.normalizer (inSubgroup (pCore 2) X : Set G) :=
-    hLX.trans (le_normalizer_pCoreIn X)
+    hLX.trans (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore X)
   have hP : IsPGroup 2 ↥(inSubgroup (pCore 2) X ⊔ LB M Q B) :=
     IsPGroup.to_sup_of_normal_left' (isPGroup_pCoreIn X) (isPGroup_LB_of_ctx hc) hLn
   have hPH : inSubgroup (pCore 2) X ⊔ LB M Q B ≤ H0 M Z :=

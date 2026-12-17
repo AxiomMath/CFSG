@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Count
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_two_subgroup_cent (hzt : ∃ y : G, y * z * y⁻¹ = z * t)
     intro hc1
     rw [hc1, mul_one] at hc
     have : T = (T ⊔ zpowers x : Subgroup G) := Subgroup.eq_of_le_of_card_ge hTY hc.le
-    exact hxT (this ▸ mem_sup_right (mem_zpowers x))
+    exact hxT (this ▸ Subgroup.mem_sup_right (mem_zpowers x))
   have hc0 : c ≠ 0 := by
     intro hc0
     rw [hc0, mul_zero] at hc
@@ -60,9 +62,9 @@ theorem card_zpowers_sup : Nat.card ↥(zpowers z ⊔ zpowers t : Subgroup G) = 
   have hdisj : Disjoint (zpowers z) (zpowers t) := by
     rw [Subgroup.disjoint_def]
     intro x hxz hxt
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hxz with h1 | h1
     · exact h1
-    · rcases mem_zpowers_sq_eq_one h.cfg.t_sq hxt with h2 | h2
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.t_sq hxt with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) h.cfg.z_ne_t
   have e := Nat.card_congr (prodSupEquiv hzt_cent hdisj).toEquiv

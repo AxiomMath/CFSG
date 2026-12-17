@@ -9,6 +9,9 @@ public import CFSG.CGT.Timmesfeld75.SimpleCase
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L55B
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57D
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -19,15 +22,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_two {x : G} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hg
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 omit [Finite G] in
 theorem mem_of_mem_oddCoreIn {A : Subgroup G} {n : G} (hn : n ∈ oddCoreIn A) : n ∈ A := by
@@ -50,7 +44,7 @@ theorem conj_mem_oddCoreIn {x n : G} (hx : x ∈ normalizer (A : Set G)) (hn : n
 theorem exists_involution_lift {M : Subgroup G} {k : G} (hkM : k ∈ M) (hkA : k ∈ A)
     {a : 𝕊} (hka : psi A ε ⟨k, hkA⟩ = a) (ha2 : a * a = 1) (ha1 : a ≠ 1) :
     ∃ u ∈ M, ∃ hu : u ∈ A, psi A ε ⟨u, hu⟩ = a ∧ u * u = 1 ∧ u ≠ 1 ∧ ∃ m : ℕ, u = k ^ m := by
-  obtain ⟨m, hm, j, hj⟩ := exists_odd_pow_two_element k
+  obtain ⟨m, hm, j, hj⟩ := exists_odd_pow_two_elt k
   have hamm : a ^ m = a := by
     obtain ⟨i, rfl⟩ := hm
     rw [pow_succ, pow_mul, sq, ha2, one_pow, one_mul]
@@ -60,7 +54,7 @@ theorem exists_involution_lift {M : Subgroup G} {k : G} (hkM : k ∈ M) (hkA : k
   · have h1 : psi A ε ⟨k ^ m * k ^ m, mul_mem (pow_mem hkA m) (pow_mem hkA m)⟩ = 1 := by
       rw [show (⟨k ^ m * k ^ m, mul_mem (pow_mem hkA m) (pow_mem hkA m)⟩ : A) =
         ⟨k ^ m, pow_mem hkA m⟩ * ⟨k ^ m, pow_mem hkA m⟩ from rfl, map_mul, hψ, ha2]
-    exact eq_one_of_mem_of_odd (isPGroup_zpowers_of_pow_two hj) (odd_card_oddCoreIn A)
+    exact eq_one_of_pgroup_of_odd (HSFLit.Sec8.isPGroup_zpowers_of_pow hj) (odd_card_oddCoreIn A)
       (mul_mem (mem_zpowers _) (mem_zpowers _)) ((psi_eq_one_iff ε _).mp h1)
   · rw [← hψ]
     have h2 : (⟨k ^ m, pow_mem hkA m⟩ : A) = 1 := Subtype.ext h1
@@ -89,7 +83,7 @@ theorem exists_lift_of_fixed {v : G} (hvS : v ∈ S) (hvQ : ∀ q ∈ Q, q * v =
     exact (Commute.zpow_right (hvQ c hc) i).eq
   have hfix : ∀ p ∈ Q ⊔ zpowers v, actG L ε p x = x := by
     intro p hp
-    obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup_commute hcomm hp
+    obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hp
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hd
     have hvN := h.S_le hvS
     have hcN := h.S_le (h.QS hc)

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcCent
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,20 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.ComponentClassification
 open CFSG.LieType.Ree
 open scoped commutatorElement
-
-theorem l154_isSubnormal_inf_normal {G : Type*} [Group G] {A B N : Subgroup G}
-    (h : IsSubnormal A B) (hNB : N ≤ B) (hN : (N.subgroupOf B).Normal) :
-    IsSubnormal (A ⊓ N) N := by
-  induction h with
-  | refl A =>
-    rw [inf_eq_right.mpr hNB]
-    exact IsSubnormal.refl _
-  | step hAM hn _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right N hAM) ?_ (ih hNB hN)
-    rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hAM)]
-    intro x g hx hg
-    exact ⟨hn x g hx.1 hg.1, N.mul_mem (N.mul_mem hg.2 hx.2) (N.inv_mem hg.2)⟩
 
 theorem l154_normal_subgroupOf_of_commutator_le {G : Type*} [Group G] {C N : Subgroup G}
     (hNC : N ≤ C) (h : ⁅C, C⁆ ≤ N) : (N.subgroupOf C).Normal := by
@@ -84,9 +71,9 @@ theorem l154_ree_layer {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   have : Finite (CFSG.Blueprint.Chevalley.ModGL ReeTag.F4.tag K) :=
     CFSG.LieType.Chevalley.finite_modGL
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
-  rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj] at hT
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hT
   have hperf : ⁅T, T⁆ = T := glaPComponent_perfect hT
-  have hne : T ≠ ⊥ := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hT
+  have hne : T ≠ ⊥ := MovingAround.glaPComponent_ne_bot' hT
   have hTC : T ≤ Subgroup.centralizer ({s} : Set (ReeTag.F4.reeGamma K a)) := hT.1
   rcases CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1116b.largeRee_layer_typed ha hK hp hp3 s
     hs with hsolv | ⟨N, hNC, hCN, -, hty⟩
@@ -110,11 +97,11 @@ theorem l154_ree_layer {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
           Subgroup.commutator_mono hTC hTC
         _ ≤ N := hCN
     have hsub : IsSubnormal T N := by
-      have := l154_isSubnormal_inf_normal hT.2.1 hNC
+      have := RankThree.PartTwo.Sec20.SimsStep2053.isSubnormal_inf_normal hT.2.1 hNC
         (l154_normal_subgroupOf_of_commutator_le hNC hCN)
       rwa [inf_eq_left.2 hTN] at this
     have hNq' : CFSG.Open.IsQuasisimple ↥N :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hNq
+      T263.DX.open_of_native hNq
     have hTeq : T = N := l154_eq_of_subnormal_quasisimple hsub hNq' hperf hne
     subst hTeq
     obtain ⟨hq, hZ, hdvd⟩ := CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.layerType_props ha hK

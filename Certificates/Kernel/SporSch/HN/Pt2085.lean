@@ -73,7 +73,7 @@ theorem sL_eq_hJ : ∀ j < 17, sL j = hJ j := by
     · have hw := words_lt j h hj
       rw [sL, sJ_two h hw, hJ, gStrong_of_ge _ _ (by simp; omega)]
       change _ = Quiver.SchreierGraph.evalWord (fun i : Fin j => hJ i) _
-      rw [evalWord_eq_wJ hJ _ (plettersOK_iff.2 hw)]
+      rw [evalWord_eq_wJ hJ _ (CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 hw)]
       exact wJ_congr (m := j) (fun i hi => ih i hi (by omega)) _ hw
 
 theorem wJ_sL (w : List ℤ) (hw : ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 17) : wJ sL w = hWordJ w := by
@@ -190,9 +190,6 @@ theorem fJ_comm_aGen {j : ℕ} (hj : j < 5) :
   · exact c2
   · exact c3
   · exact c4
-
-theorem fJ_comm_g5 : fJ * g5J = g5J * fJ :=
-  HNPt2109.comm_of F_mat G5_mat cm_F.2.2.2.2.2
 
 theorem pts_data : FAData.fFixed.length = 50 ∧ (∀ t < 50, om t = FAData.fFixed.getD t 0) ∧
     (∀ s < 50, ∀ t < 50, om s = om t → s = t) ∧

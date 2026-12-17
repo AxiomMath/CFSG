@@ -79,7 +79,7 @@ theorem rcd_exists_fixed_conj [IsAlgClosed L] {f : ℕ} (hf : 1 ≤ f) {n g₀ h
     monomialSubgroup_le_adjointGroup' (canonicalRep_mem_monomialSubgroup L w)
   have hconj : ∀ c, canonicalRep (coxeterSystem D4T) L w * pinnedX D4T L (highRoot D4T) c *
       (canonicalRep (coxeterSystem D4T) L w)⁻¹ = pinnedX D4T L β c := fun c => by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_highRoot D4T) c, hw]
+    rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_highRoot D4T) c, hw]
   set d := g₀ * h * canonicalRep (coxeterSystem D4T) L w with hd
   have hdG : d ∈ adjointGroup D4T L := mul_mem (mul_mem hg₀ hh) hnw
   have hdx : d * pinnedX D4T L (highRoot D4T) e * d⁻¹ =

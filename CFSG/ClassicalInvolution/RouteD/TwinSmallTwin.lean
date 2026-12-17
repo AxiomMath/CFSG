@@ -329,7 +329,7 @@ theorem false_of_twins_other_layer {K M : Subgroup G} {z xM : G}
   have hne : Nn ≠ A := by
     rintro rfl
     have h1 : R'.map cM.d.ψ = RAM.map cM.d.ψ := hNnimg.symm.trans hAimgM
-    have h2' : R' = RAM := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect cM.d.ψ
+    have h2' : R' = RAM := StandardType.TableCRes.tcPerfect_eq_of_map_eq cM.d.ψ
       cM.d.ker_le (cq.perf R' hR') (cq.perf RAM hRAM) h1
     have h3 : F.La.range = F₁.La.range := by rw [← hR'F, ← hF₁, h2']
     have h4 : F.La (-1) = F₁.La (-1) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCube
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -92,7 +93,7 @@ theorem autNoE27_projectiveSL_three_of_mod_two {F : Type} [Field F] [Finite F] {
   obtain ⟨φ₀⟩ := nonempty_projSL_mulEquiv 3 F
   have hcyc : ∀ Q : Sylow 3 (projectiveSL 3 F), IsCyclic Q :=
     isCyclic_sylow_three_of_mulEquiv_projSL hF' φ₀.symm
-  have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := F) (n := 3) le_rfl
+  have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := F) (n := 3) le_rfl
   have hB : Nat.card (A ⊓ L : Subgroup _) ≤ 3 :=
     card_le_three_of_le_inn hcyc hZ (fun α hα => mem_range_conj_of_mem_linearAutGroup hF' hα.2)
       (fun α hα => hA.1.2 α hα.1)

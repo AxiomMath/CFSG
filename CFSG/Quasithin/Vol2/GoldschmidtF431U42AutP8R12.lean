@@ -11,8 +11,6 @@ namespace CFSG.Quasithin.H13.F431.U42Aut
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open U42F431
 open CFSG.Quasithin.H13.F431.U42 (P45)
 
-theorem F_mem_A2h : fhatA ∈ A2h := ⟨fhatL, A_cent_check.2.2.2.2.2.1, repL_fhat⟩
-
 variable {G : Type} [Group G] [Finite G] {M₁ M₂ : Subgroup G} {z : G}
 
 section Fus

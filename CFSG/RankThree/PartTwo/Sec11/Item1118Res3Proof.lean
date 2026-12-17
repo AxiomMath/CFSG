@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofOuter
 import CFSG.RankThree.PartTwo.Sec11.Item1117Res3ProofInvEltL3
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofChoose
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res2ProofG2
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -58,7 +59,7 @@ theorem kFact1118InvElt_of_basic (h45 : Sec4.Item4_5) (h117 : Item117) : KFact11
         (Subgroup.mem_zpowers d)) hk
     refine ⟨g, h.g_mem, orderOf_eq_three_of_isLThreePi h hL3 h.g_mem.1 ⟨k, hk⟩ hgd h.conj_mem
       h.g_not_mem, c, h.mem_A, fun heq => h.g_not_mem ?_⟩
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [heq]
     exact Subgroup.mem_zpowers c
 

@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.Quasithin.Background.A3Structure36BBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 @[expose] public section
 
@@ -29,7 +30,7 @@ theorem naturalSL2Action_of_kernel (h : A36BHyp X) {p : ℕ} (hp : p.Prime)
     (elemAutEquivGL e).toMonoidHom.comp (MulAut.conjNormal : X →* MulAut ↥(CFSG.fittingSubgroup X))
   have hdet : ∀ x : X, (g x : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := by
     intro x
-    have h1 := perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp g) x
+    have h1 := ext_perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp g) x
     have h2 := congrArg Units.val h1
     simpa [Matrix.GeneralLinearGroup.val_det_apply] using h2
   let ψ : X →* Matrix.SpecialLinearGroup (Fin 2) (ZMod p) :=

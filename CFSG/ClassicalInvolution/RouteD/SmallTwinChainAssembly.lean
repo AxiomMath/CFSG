@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainClosure
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainX
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,28 +16,6 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
-
-theorem le_centralizer_of_mul_left {N : Subgroup G} {a b : G}
-    (h₁ : N ≤ Subgroup.centralizer ({a} : Set G))
-    (h₂ : N ≤ Subgroup.centralizer ({a * b} : Set G)) :
-    N ≤ Subgroup.centralizer ({b} : Set G) := by
-  intro n hn
-  have c₁ : Commute n a := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hn)
-  have c₂ : Commute n (a * b) := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hn)
-  have := c₁.inv_right.mul_right c₂
-  rw [inv_mul_cancel_left] at this
-  exact Subgroup.mem_centralizer_singleton_iff.mpr this
-
-theorem le_centralizer_of_mul_right {N : Subgroup G} {a b : G}
-    (h₁ : N ≤ Subgroup.centralizer ({b} : Set G))
-    (h₂ : N ≤ Subgroup.centralizer ({a * b} : Set G)) :
-    N ≤ Subgroup.centralizer ({a} : Set G) := by
-  intro n hn
-  have c₁ : Commute n b := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hn)
-  have c₂ : Commute n (a * b) := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hn)
-  have := c₂.mul_right c₁.inv_right
-  rw [mul_inv_cancel_right] at this
-  exact Subgroup.mem_centralizer_singleton_iff.mpr this
 
 section Assembly
 
@@ -54,7 +35,7 @@ theorem twin_condition_x
     · rw [h]
       exact Or.inr hKj₀
     · have h₁ : N ≤ Subgroup.centralizer ({z} : Set G) :=
-        NonClassical.le_centralizer_of_commutes hc hz.mem
+        Q3.Q3W.le_centralizer_of_commutes3 hc hz.mem
       have h₂ : N ≤ Subgroup.centralizer ({z * w₀} : Set G) := by
         rw [hx]
         exact hN.2
@@ -66,7 +47,7 @@ theorem twin_condition_x
     · rw [h]
       exact Or.inr hKj₀.symm
     · have h₃ : N ≤ Subgroup.centralizer ({w₀} : Set G) :=
-        NonClassical.le_centralizer_of_commutes hc hw₀.mem
+        Q3.Q3W.le_centralizer_of_commutes3 hc hw₀.mem
       have h₂ : N ≤ Subgroup.centralizer ({z * w₀} : Set G) := by
         rw [hx]
         exact hN.2
@@ -132,7 +113,7 @@ theorem centralizes_layer [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a
     refine false_of_nbhd_subset hnab h2 hΩ hconn hex hsingle hz hD1 hK hj₀ hj₁ hKj₀ hlayer ?_
     intro N hN hc
     have hNw₁ : N ∈ centralizingMembers Ω {w₁} :=
-      ⟨hN, NonClassical.le_centralizer_of_commutes hc.symm hw₁.mem⟩
+      ⟨hN, Q3.Q3W.le_centralizer_of_commutes3 hc.symm hw₁.mem⟩
     have hNj₁ : N ≠ j₁ := fun h' => not_commutes_self_of_isClassicalMember hw₁ (h' ▸ hc)
     have hNw₀ : N ≤ Subgroup.centralizer ({w₀} : Set G) := by
       have := h N hNw₁ hNj₁
@@ -189,7 +170,7 @@ theorem exists_twin_chain [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a
   have hzw : z ≠ w₀ := by
     intro h
     have hj₁w₀ : j₁ ∈ centralizingMembers Ω {w₀} :=
-      ⟨hj₁, h ▸ NonClassical.le_centralizer_of_commutes hKj₁.symm hz.mem⟩
+      ⟨hj₁, h ▸ Q3.Q3W.le_centralizer_of_commutes3 hKj₁.symm hz.mem⟩
     exact hnc (hD1all j₀ hj₀ w₀ hw₀ j₁ hj₁w₀ hj₀j₁.symm)
   have hKx : K ∈ centralizingMembers Ω {z * w₀} := by
     refine ⟨hK, fun k hk => ?_⟩
@@ -203,17 +184,17 @@ theorem exists_twin_chain [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a
     rw [Subgroup.mem_centralizer_singleton_iff]
     have c₁ : Commute k z :=
       Subgroup.mem_centralizer_singleton_iff.mp
-        (NonClassical.le_centralizer_of_commutes hKj₀.symm hz.mem hk)
+        (Q3.Q3W.le_centralizer_of_commutes3 hKj₀.symm hz.mem hk)
     have c₂ : Commute k w₀ :=
       Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isClassicalMember hw₀ hk)
     exact c₁.mul_right c₂
   have hβx : β ∈ centralizingMembers Ω {z * w₀} := ⟨hβ.1, hlay β hβ hβj₁⟩
   have hx2 : orderOf (z * w₀) = 2 :=
-    orderOf_mul_of_commute_involutions hz.orderOf_eq_two hw₀.orderOf_eq_two hzw₀ hzw
+    orderOf_mul_of_commute hz.orderOf_eq_two hw₀.orderOf_eq_two hzw₀ hzw
   have hxc : ¬ ({z * w₀} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have h' : z * w₀ ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at h'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at h'
     rw [h', orderOf_one] at hx2
     omega
   have hβw₁ : Commutes j₁ β := hD1all j₁ hj₁ w₁ hw₁ β hβ hβj₁
@@ -224,7 +205,7 @@ theorem exists_twin_chain [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a
   have hnβM : ¬ Commutes β j₀ := by
     intro hc
     have h₁ : β ≤ Subgroup.centralizer ({w₀} : Set G) :=
-      NonClassical.le_centralizer_of_commutes hc hw₀.mem
+      Q3.Q3W.le_centralizer_of_commutes3 hc hw₀.mem
     have h₂ : β ≤ Subgroup.centralizer ({z * w₀} : Set G) := hβx.2
     have h₃ := le_centralizer_of_mul_right h₁ h₂
     exact hnKβ (hD1 β ⟨hβ.1, h₃⟩ hKβ.symm)
@@ -260,13 +241,6 @@ theorem map_conjSub_hom {X : Type*} [Group X] (ψ : G →* X) (g : G) (H : Subgr
   ext x
   simp
 
-theorem locAut_eq_conj (hΩ : ConjInvariant Ω) {w z : G} (hzY : z ∈ locLayer Ω w)
-    (hzw : z * w * z⁻¹ = w) (a : locQuot Ω w) :
-    locAut hΩ hzw a = locMk Ω w ⟨z, hzY⟩ * a * (locMk Ω w ⟨z, hzY⟩)⁻¹ := by
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ a
-  rw [locAut_mk, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-
 theorem locAut_mul (hΩ : ConjInvariant Ω) {w t z : G} (ht : t * w * t⁻¹ = w)
     (hz : z * w * z⁻¹ = w) (htz : (t * z) * w * (t * z)⁻¹ = w) (a : locQuot Ω w) :
     locAut hΩ htz a = locAut hΩ ht (locAut hΩ hz a) := by
@@ -276,11 +250,6 @@ theorem locAut_mul (hΩ : ConjInvariant Ω) {w t z : G} (ht : t * w * t⁻¹ = w
   apply Subtype.ext
   rw [coe_layerAut, coe_layerAut, coe_layerAut]
   group
-
-theorem locImg_sup {x : G} {A B : Subgroup G} (hA : A ≤ locLayer Ω x) (hB : B ≤ locLayer Ω x) :
-    locImg Ω x (A ⊔ B) = locImg Ω x A ⊔ locImg Ω x B := by
-  unfold locImg
-  rw [← Subgroup.map_sup, ← Subgroup.subgroupOf_sup hA hB]
 
 end LocAut
 

@@ -79,7 +79,7 @@ theorem exists_pow_three_ne_one_of_card
     rw [← Nat.card_congr e.toEquiv, hL'c]
   have hfac : (Nat.card PSL(2, GaloisField 2 3)).factorization 3 = 2 := by
     rw [hPSLc, show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let S : Sylow 3 PSL(2, GaloisField 2 3) := Sylow.ofCard P' (by rw [hP'c, hfac]; norm_num)

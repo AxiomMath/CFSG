@@ -136,7 +136,7 @@ theorem lemma_6_2_of
         refine sup_le ((L_le_centralizer s hXE hX1).trans
           (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx₀X))) ?_
         intro e he
-        exact Subgroup.mem_centralizer_singleton_iff.mpr (E_comm s e he x₀ (hP₀E hx₀))
+        exact Subgroup.mem_centralizer_singleton_iff.mpr (Std.E_comm_all s e he x₀ (hP₀E hx₀))
       P₁_cyc := hP₁cyc
       P₁_r := hP₁r
       y₀_mem := hy₀

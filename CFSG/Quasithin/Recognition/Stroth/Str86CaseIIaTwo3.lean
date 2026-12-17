@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaNatZ2
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefFixed2
 public import CFSG.Goldschmidt75.Sig32Core
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaTwoSections
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem str86_caseIIa_two_false
     isElemAbelian_str86U_of_caseII hF hSB hq hm2 hm hII hZ
   have hUH : U ≤ H := by
     have hZ1H : Z1 L1 L2 S ≤ H :=
-      (omegaOneCenterOf_le (Q1 L1 L2 S)).trans (hQ1S.trans (le_sup_right : S ≤ H))
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans (hQ1S.trans (le_sup_right : S ≤ H))
     refine conjClosure_le fun h hh z hz => ?_
     exact H.mul_mem (H.mul_mem hh (hZ1H hz)) (H.inv_mem hh)
   have hUHnormU : H ≤ Subgroup.normalizer (U : Set G) :=
@@ -152,7 +154,7 @@ theorem str86_caseIIa_two_false
   have hHnormU₁ : H ≤ Subgroup.normalizer (U₁ : Set G) :=
     CFSG.Quasithin.D14.le_normalizer_of_isNormalIn hU₁n
   have hNH : N ≤ H :=
-    hNZ.trans ((omegaOneCenterOf_le (Q1 L1 L2 S)).trans
+    hNZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans
       (hQ1S.trans (le_sup_right : S ≤ H)))
   have hNnormU₁ : N ≤ Subgroup.normalizer (U₁ : Set G) := hNH.trans hHnormU₁
   have hU₁S : ⁅U₁, S⁆ ≤ U₁ :=
@@ -175,7 +177,7 @@ theorem str86_caseIIa_two_false
     hKbB.trans ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S).trans hNP1)
   have hKbS : Kb ≤ Subgroup.normalizer (S : Set G) := hKb.trans inf_le_right
   have hKbP : Kb ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_commutator hKbN hKbS
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hKbN hKbS
   have hHnormU₂ : H ≤ Subgroup.normalizer (U₂ : Set G) :=
     CFSG.Quasithin.D14.le_normalizer_of_isNormalIn hU₂n
   have hKbU₁ : Kb ≤ Subgroup.normalizer (U₁ : Set G) :=

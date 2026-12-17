@@ -14,37 +14,6 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369u_commSub_map_conj (L : Subgroup (MulAut W)) (g : MulAut W) :
-    commSub ⊤ (L.map (MulAut.conj g).toMonoidHom) = (commSub ⊤ L).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, -, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    refine ⟨x₀ (g⁻¹ w) * (g⁻¹ w)⁻¹, ⟨x₀, hx₀, g⁻¹ w, trivial, rfl⟩, ?_⟩
-    change g (x₀ (g⁻¹ w) * (g⁻¹ w)⁻¹) = (MulAut.conj g x₀) w * w⁻¹
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, v, -, rfl⟩ := hs
-    refine ⟨MulAut.conj g x₀, ⟨x₀, hx₀, rfl⟩, g v, trivial, ?_⟩
-    change (MulAut.conj g x₀) (g v) * (g v)⁻¹ = g (x₀ v * v⁻¹)
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply_self,
-      map_mul, map_inv]
-
-omit [Finite W] in
-private theorem w1369u_le_stabSub_of_stableUnder {K : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder K U) : K ≤ stabSub U := by
-  intro k hk
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by
-      have h1 := h k⁻¹ (K.inv_mem hk) (k u) hu
-      simpa using h1,
-    fun hu => h k hk u hu⟩
-
-omit [Finite W] in
 private theorem w1369u_centSub_iSup {ι : Sort*} (U : ι → Subgroup W) :
     centSub (⨆ i, U i) = ⨅ i, centSub (U i) := by
   ext g
@@ -96,7 +65,7 @@ theorem lemmaU (_hw2 : ∀ w : W, w * w = 1) {A L N : Subgroup (MulAut W)} (hLN 
   let Lg : Subgroup (MulAut W) := L.map (MulAut.conj g).toMonoidHom
   let W₂ : Subgroup W := W₁.map g.toMonoidHom
   show ⁅L, Lg⁆ = ⊥ ∧ commSub W₁ Lg = ⊥
-  have hWdLg : commSub ⊤ Lg = W₂ := w1369u_commSub_map_conj L g
+  have hWdLg : commSub ⊤ Lg = W₂ := w1369_commSub_top_map_conj L g
   have hNconjmem : ∀ k ∈ A, ∀ n ∈ N, k * n * k⁻¹ ∈ N :=
     fun k hk n hn => (Subgroup.normal_subgroupOf_iff hNA).mp hN n k hn hk
   have hNconj : ∀ h ∈ A, StableUnder N (W₁.map h.toMonoidHom) := by
@@ -140,7 +109,7 @@ theorem lemmaU (_hw2 : ∀ w : W, w * w = 1) {A L N : Subgroup (MulAut W)} (hLN 
     obtain ⟨h, hhA, hXeq⟩ := hXmem
     have hXmem' : X ∈ conjSubs A W₁ := ⟨h, hhA, hXeq⟩
     have hStable : StableUnder N X := by rw [hXeq]; exact hNconj h hhA
-    have hNX : N ≤ stabSub X := w1369u_le_stabSub_of_stableUnder hStable
+    have hNX : N ≤ stabSub X := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hStable
     have hleX : ∀ (K : Subgroup (MulAut W)) (hK : K ≤ N), commSub X K ≤ X :=
       fun K hK => commSub_le_of_invariant fun k hk w hw =>
         (mem_stabSub.mp (hNX (hK hk)) w).mpr hw

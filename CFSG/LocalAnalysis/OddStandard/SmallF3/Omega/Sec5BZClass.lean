@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,31 +28,10 @@ variable [Finite G] {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
   {φ : (Fin 6 → ZMod 2) → G}
 
 omit [Finite G] in
-private theorem inducesTypeSome_mem_normalizer {L : Subgroup G} {s : G} {n : ℕ} {ε : ℤˣ}
-    {r : ℕ} {α : ℤˣ} (h : InducesTypeSome L s n ε r α) :
-    s ∈ normalizer (L : Set G) := by
-  obtain ⟨V, _, _, _, Q, hQ, e, x, -, -, hind, -⟩ := h
-  exact hind.1
-
-omit [Finite G] in
-private theorem normalizer_conj_mem {A : Subgroup G} {m y : G}
-    (hm : m ∈ normalizer (A : Set G)) (hy : y ∈ A) : m * y * m⁻¹ ∈ A := by
-  have hiff := (Subgroup.mem_normalizer_iff'' (H := A)).mp hm
-  have hEq : m⁻¹ * (m * y * m⁻¹) * m = y := by group
-  exact (hiff (m * y * m⁻¹)).mpr (by rw [hEq]; exact hy)
-
-omit [Finite G] in
 private theorem conjClassIn_normalizer_inv {N : Subgroup G} {z m : G} (hm : m ∈ N)
     {y : G} (hy : y ∈ conjClassIn N z) : m * y * m⁻¹ ∈ conjClassIn N z := by
   obtain ⟨n, hn, rfl⟩ := hy
   exact ⟨m * n, N.mul_mem hm hn, by group⟩
-
-omit [Finite G] in
-private theorem perm6_mul_comm (hm : Sec5Model58 t L z r A φ) (v w : Fin 6 → ZMod 2) :
-    φ v * φ w = φ w * φ v := by
-  calc φ v * φ w = φ (v + w) := (hm.perm.map_add v w).symm
-    _ = φ (w + v) := by rw [add_comm]
-    _ = φ w * φ v := hm.perm.map_add w v
 
 theorem sec5b_zG_inter_A (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
     (hm : Sec5Model58 t L z r A φ) {x : G} (hxA : x ∈ A) (hx : ∃ g : G, g⁻¹ * z * g = x) :
@@ -90,7 +70,7 @@ theorem sec5b_zG_inter_A (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
         rw [hxh]
         exact L.mul_mem (L.mul_mem hhL (IsI4PlusIn.mem hR.pocket)) (L.inv_mem hhL)
       exact absurd ((hm.mem_L_iff hxk).mp hxL) (by norm_num : ¬ Even 1)
-    · have hx2 : orderOf x = 2 := by rw [← hgx, orderOf_conjugate_eq, hz2]
+    · have hx2 : orderOf x = 2 := by rw [← hgx, GF2Type.CenterFour.orderOf_conj_eq', hz2]
       have hxN : x ∈ normalizer (L : Set G) := by
         obtain ⟨α, hα⟩ := hK2
         exact inducesTypeSome_mem_normalizer hα
@@ -120,7 +100,7 @@ theorem sec5b_zG_inter_A (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
         rw [hxh]
         exact L.mul_mem (L.mul_mem hhL (IsI4PlusIn.mem hR.pocket)) (L.inv_mem hhL)
       exact absurd ((hm.mem_L_iff hxk).mp hxL) (by norm_num : ¬ Even 5)
-    · have hx2 : orderOf x = 2 := by rw [← hgx, orderOf_conjugate_eq, hz2]
+    · have hx2 : orderOf x = 2 := by rw [← hgx, GF2Type.CenterFour.orderOf_conj_eq', hz2]
       have hxN : x ∈ normalizer (L : Set G) := by
         obtain ⟨α, hα⟩ := hK2
         exact inducesTypeSome_mem_normalizer hα
@@ -184,5 +164,43 @@ theorem sec5b_zM_ncard (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
   rw [Set.ncard_union_eq (hm.perm.disjoint_wclass (by norm_num : (3 : ℕ) ≠ 4))]
   rw [IsPerm6.ncard_wclass hm.perm 3, IsPerm6.ncard_wclass hm.perm 4]
   norm_num [Nat.choose]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {z : G} {r : G} {B : Subgroup G} {A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G}
+
+public theorem sec5b_tM_subset (hy : Sec5B59Hyp) (hR : Sec5RCtx G t L S z r B A)
+    (hm : Sec5Model58 t L z r A φ) :
+    conjClassIn (normalizer (A : Set G)) t ⊆
+      wclass φ 1 ∪ wclass φ 2 ∪ wclass φ 5 ∪ wclass φ 6 := by
+  intro x hx
+  rcases hx with ⟨m, hmM, rfl⟩
+  have hxA : m * t * m⁻¹ ∈ (A : Set G) :=
+    (Subgroup.mem_normalizer_iff.mp hmM t).mp hm.mem_A.1
+  have hx1 : m * t * m⁻¹ ≠ 1 := by
+    intro h
+    refine sec5b_t_ne_one hR ?_
+    have h2 : m * t = m * 1 := by
+      rw [mul_one]
+      exact mul_inv_eq_one.mp (by simpa [mul_assoc] using h)
+    exact mul_left_cancel h2
+  have hzM : conjClassIn (normalizer (A : Set G)) z = wclass φ 3 ∪ wclass φ 4 :=
+    sec5b_zM_eq hy hR hm
+  have hxnotzM : m * t * m⁻¹ ∉ conjClassIn (normalizer (A : Set G)) z := by
+    rintro ⟨m', hm'M, hxeq⟩
+    have hz' : z = m'⁻¹ * (m * t * m⁻¹) * m' := by rw [hxeq]; group
+    have hconj : (m'⁻¹ * m)⁻¹ * z * (m'⁻¹ * m) = t := by rw [hz']; group
+    exact (sec5_t_not_conj_z hy.h37 hR.toSec5Ctx (m'⁻¹ * m)) hconj
+  have hxnot3 : m * t * m⁻¹ ∉ wclass φ 3 := fun hw => hxnotzM (by rw [hzM]; exact Or.inl hw)
+  have hxnot4 : m * t * m⁻¹ ∉ wclass φ 4 := fun hw => hxnotzM (by rw [hzM]; exact Or.inr hw)
+  obtain ⟨k, hk1, hk6, hxWk⟩ := hm.perm.exists_wclass_pos hxA hx1
+  have hk3 : k ≠ 3 := by rintro rfl; exact hxnot3 hxWk
+  have hk4 : k ≠ 4 := by rintro rfl; exact hxnot4 hxWk
+  have hk : k = 1 ∨ k = 2 ∨ k = 5 ∨ k = 6 := by omega
+  rcases hk with rfl | rfl | rfl | rfl <;> (simp only [Set.mem_union]; tauto)
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -38,7 +38,7 @@ theorem factorization_card_mulAut_sl2_le {X : Type} [Group X] {f : ℕ} (hf : 2 
       rw [Nat.odd_iff]
       omega
     exact factorization_two_eq_of_odd rfl hodd
-  rw [Nat.factorization_mul hO0 hX0, Finsupp.add_apply, hvX] at h
+  rw [Nat.factorization_mul hO0 hX0, add_apply, hvX] at h
   omega
 
 theorem orthE2Minus_small (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement)
@@ -154,17 +154,17 @@ theorem orthE2Plus_two (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement)
     have h := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hprod0).mpr hTmul 2
     have h6 : (6 : ℕ).factorization 2 = 1 := by
       rw [show (6 : ℕ) = 2 * 3 by rfl, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+        add_apply, Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [Nat.factorization_mul (by norm_num) (mul_ne_zero (mul_ne_zero hMA0 hMS0) hMS0),
-      Finsupp.add_apply, h6, Nat.factorization_mul (mul_ne_zero hMA0 hMS0) hMS0,
-      Finsupp.add_apply, Nat.factorization_mul hMA0 hMS0, Finsupp.add_apply] at h
+      add_apply, h6, Nat.factorization_mul (mul_ne_zero hMA0 hMS0) hMS0,
+      add_apply, Nat.factorization_mul hMA0 hMS0, add_apply] at h
     omega
   have hev : Even (2 ^ f) := (Nat.even_pow' (by omega)).mpr even_two
   have hLc : Nat.card (Lgen M (LB M Q B)) =
       Nat.card Q * (2 ^ f * ((2 ^ f) ^ 2 - 1) * ordD 2 (2 ^ f)) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Q.subgroupOf (Lgen M (LB M Q B))),
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Q_le_Lgen M Q B)).toEquiv,
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (q_le_lgen M Q B)).toEquiv,
       Nat.card_congr E.toEquiv, Nat.card_prod, Nat.card_prod, hAc, hSc,
       ordD_two_eq_of_even hev (by positivity)]
     ring

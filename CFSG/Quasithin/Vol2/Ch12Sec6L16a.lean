@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2A8
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -106,23 +107,11 @@ theorem map_conj_oThreePrimeResidual (g : G) (X : Subgroup G) :
     rw [← map_pow] at hk
     exact (MulEquiv.map_eq_one_iff (MulAut.conj g)).1 hk
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem map_conj_self {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    L.map (MulAut.conj l).toMonoidHom = L := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact L.mul_mem (L.mul_mem hl hy) (L.inv_mem hl)
-  · intro hx
-    refine ⟨l⁻¹ * x * l, L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 omit [IsMulCommutative ↥V] in
 theorem Lv_conj {l : G} (hl : l ∈ L) (v : G) :
     Lv L (l * v * l⁻¹) = (Lv L v).map (MulAut.conj l).toMonoidHom := by
   have h1 : L ⊓ Gv (l * v * l⁻¹) = (L ⊓ Gv v).map (MulAut.conj l).toMonoidHom := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj l).injective, map_conj_self hl, map_conj_Gv]
+    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj l).injective, ggRCS_map_conj_eq_of_mem hl, map_conj_Gv]
   rw [Lv, Lv, h1, map_perfectCore]
 
 omit [IsMulCommutative ↥V] in
@@ -152,7 +141,7 @@ theorem centralizer_le_M (h331 : Stmt3_3_1) (hH : Hyp126 G T L V) {w : G}
   obtain ⟨-, h331B⟩ := h331 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h331B L hyp.maximal hyp.quasisimple
   rw [hyp.conjClosure_eq] at huniq
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨Subgroup.zpowers w, hP1, hP2, rfl⟩ : IsTwoLocal _)
   rw [← huniq M' hM' ((sup_le hLw hTw).trans (hCN.trans hle))]
   exact hCN.trans hle

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecECase1
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -135,7 +136,7 @@ theorem inf_centralizer_le_T
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
       SecA.le_normalizer_centralizer (fsuL0_sup_le_normalizer T L I) hx⟩
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    hN hP).trans (SecA.pCoreOf_le_of_sylow hyp.fsu.sylow le_sup_right)
+    hN hP).trans (A6.pCoreOf_le_of_sylow hyp.fsu.sylow le_sup_right)
 
 theorem le_T0_sup_of_autI_le
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SameFieldUnitaryAssembly
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Wreathed.SameFieldUnitary
 open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCoverageCriterion
   CFSG.Wreathed.SmallerRecognitionOriginalField CFSG.TwoRankLowerBound.Helpers
   CFSG.Wreathed.FullDefectLabels
-
-theorem eq_one_of_isPerfect {H A : Type*} [Group H] [CommGroup A] [Group.IsPerfect H]
-    (φ : H →* A) (h : H) : φ h = 1 :=
-  (MonoidHom.mem_ker).mp (Group.Abelianization.commutator_le_ker φ Group.IsPerfect.mem_commutator)
 
 theorem orderOf_normalizerMonoidHom_congr {G : Type*} [Group G] {U U' : Subgroup G} (h : U = U')
     {g : G} (hg : g ∈ Subgroup.normalizer (U : Set G))
@@ -184,7 +181,7 @@ theorem characterTrivial_of_wreathed
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv,
       Subgroup.card_map_of_injective N.subtype_injective]
     exact centralizerOddCore_card_odd n S e
-  have hle := CFSG.ABGLocalTools.le_oddCore_of_normal hnorm hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
   have hAE : ∀ r : centralizerOddCore n S e, ((r : N) : G) ∈ E := fun r =>
     ⟨⟨_, hAK ⟨r, r.2, rfl⟩⟩, hle (Subgroup.mem_subgroupOf.mpr ⟨r, r.2, rfl⟩), rfl⟩
   intro c
@@ -198,7 +195,7 @@ theorem characterTrivial_of_wreathed
   show θ' c' = 1
   rw [hc', ← hjs, map_mul, map_mul]
   have h1 : θ' (r : N) = 1 := hθE ⟨_, hAE r⟩
-  have h2 : θ' j = 1 := eq_one_of_isPerfect (θ'.comp (Subgroup.subtype _)) ⟨j, hj⟩
+  have h2 : θ' j = 1 := eq_one_of_perfect (θ'.comp (Subgroup.subtype _)) ⟨j, hj⟩
   have h3 : θ' s₀ = 1 := by
     apply hθS
     have hs₀' : s₀ ∈ (centralizerSylow n hn S e : Subgroup N) := hs₀

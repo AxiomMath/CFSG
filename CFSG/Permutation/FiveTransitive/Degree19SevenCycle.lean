@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Helpers
 public import CFSG.Permutation.FiveTransitive.Degree19SevenFiniteChecks
 import CFSG.Permutation.FiveTransitive.Degree24SevenCycle
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -97,7 +98,7 @@ private theorem alternatingGroup_le_of_sevenCycle_mem
           (p : Equiv.Perm (Fin 19))⁻¹ =
         Degree19SevenFiniteChecks.comparisonCycle x y z
     rw [← Equiv.permCongr_eq_mul, Degree19SevenFiniteChecks.sevenCycle,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     simp [Degree19SevenFiniteChecks.comparisonCycle, x, y, z,
       hp0, hp1, hp2, hp3]
   obtain ⟨w, hw, hwNe, hwsupport⟩ :=
@@ -193,7 +194,7 @@ theorem alternatingGroup_le_of_sevenCycle
     (h5 : ∀ a b : Fin 5 → X, Function.Injective a → Function.Injective b →
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hcycle : g.IsCycle) (hsupport : g.support.card = 7) :
+    (hcycle : g.IsCycle) (hsupport : g.supportFinset.card = 7) :
     alternatingGroup X ≤ P := by
   classical
   let e₀ : X ≃ Fin 19 := Fintype.equivFinOfCardEq hcard
@@ -201,9 +202,9 @@ theorem alternatingGroup_le_of_sevenCycle
   have hg₁cycle : g₁.IsCycle :=
     FiveTransitive.Degree24Seven.isCycle_permCongr e₀ hcycle
   have hsupportMap :
-      g₁.support = g.support.map e₀.toEmbedding := by
+      g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
     ext y
-    simp [g₁, Equiv.Perm.mem_support, Equiv.permCongr_apply]
+    simp [g₁, Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
     constructor
     · intro h h'
       apply h
@@ -212,12 +213,12 @@ theorem alternatingGroup_le_of_sevenCycle
       apply h
       apply e₀.injective
       simpa using h'
-  have hg₁support : g₁.support.card = 7 := by
+  have hg₁support : g₁.supportFinset.card = 7 := by
     rw [hsupportMap, Finset.card_map, hsupport]
   apply alternatingGroup_le_of_cycleType_eq X P hcard h5 hg
     Degree19SevenFiniteChecks.sevenCycle
   · calc
-      g₁.cycleType = {g₁.support.card} := hg₁cycle.cycleType
+      g₁.cycleType = {g₁.supportFinset.card} := hg₁cycle.cycleType
       _ = {7} := by rw [hg₁support]
       _ = Degree19SevenFiniteChecks.sevenCycle.cycleType := by
         rw [Degree19SevenFiniteChecks.sevenCycle_isCycle.cycleType,

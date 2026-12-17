@@ -193,7 +193,7 @@ theorem stabilizer_sup_stabilizer_eq_top {n : ℕ} (hn : 9 ≤ n) {D D' : Finset
   apply hco.2
   refine lt_of_le_of_ne le_sup_left fun h => hgD ?_
   rw [h]
-  exact mem_sup_right hgD'
+  exact Subgroup.mem_sup_right hgD'
 
 theorem normalizer_sup_normalizer_eq_top {n : ℕ} (hn : 9 ≤ n)
     {E F : Subgroup (alternatingGroup (Fin n))} (hE : Nat.card E = 4) (hF : Nat.card F = 4)

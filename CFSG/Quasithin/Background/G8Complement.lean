@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.G8Basic
 public import CFSG.SignalizerFunctorTheorem.Coprime.CommutatorGeneration
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -17,26 +23,6 @@ variable {G : Type*} [Group G]
   B ≤ A ∧ D ≤ A ∧ B ⊓ D = ⊥ ∧ B ⊔ D = A
 
 namespace G8
-
-theorem commute_of_isElemAbelian {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hA ha hb
-
-theorem isElemAbelian_mono {p : ℕ} {A D : Subgroup G} (hA : IsElemAbelian p A) (h : D ≤ A) :
-    IsElemAbelian p D := CFSG.Open.IsElemAbelian.mono hA h
-
-theorem mem_sup_of_commute {B D : Subgroup G} (h : ∀ b ∈ B, ∀ d ∈ D, b * d = d * b) {x : G}
-    (hx : x ∈ B ⊔ D) : ∃ b ∈ B, ∃ d ∈ D, x = b * d := by
-  have hB : B ≤ Subgroup.normalizer (D : Set G) := by
-    intro b hb
-    refine mem_normalizer_of_conj_mem (fun d hd => ?_) (fun d hd => ?_)
-    · rw [h b hb d hd]; simpa using hd
-    · have := h b⁻¹ (B.inv_mem hb) d hd
-      rw [this]; simpa using hd
-  have hcoe : (↑(B ⊔ D) : Set G) = (B : Set G) * (D : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right B D hB
-  have hx' : x ∈ (B : Set G) * (D : Set G) := by rw [← hcoe]; exact hx
-  obtain ⟨b, hb, d, hd, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨b, hb, d, hd, rfl⟩
 
 theorem card_eq_mul_of_complement {A B D : Subgroup G}
     (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hc : IsSubgroupComplementIn A B D) :
@@ -64,7 +50,7 @@ theorem card_eq_mul_of_complement {A B D : Subgroup G}
       rfl
     · rintro ⟨a, ha⟩
       have ha' : a ∈ B ⊔ D := hsup ▸ ha
-      obtain ⟨b, hb, d, hd, rfl⟩ := mem_sup_of_commute
+      obtain ⟨b, hb, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun b hb d hd => hA b (hBA hb) d (hDA hd)) ha'
       exact ⟨(⟨b, hb⟩, ⟨d, hd⟩), rfl⟩
   rw [← Nat.card_prod]
@@ -73,14 +59,6 @@ theorem card_eq_mul_of_complement {A B D : Subgroup G}
 section Finite
 
 variable [Finite G]
-
-theorem eq_bot_or_eq_of_card_two {B S : Subgroup G} (hB : Nat.card B = 2) (hSB : S ≤ B) :
-    S = ⊥ ∨ S = B := by
-  have h1 : Nat.card S ∣ Nat.card B := Subgroup.card_dvd_of_le hSB
-  rw [hB] at h1
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact Or.inl (Subgroup.card_eq_one.mp h)
-  · exact Or.inr (Subgroup.eq_of_le_of_card_ge hSB (by rw [h, hB]))
 
 theorem eq_of_lt_of_card_eq_two_mul {F M B : Subgroup G} (hFM : F ≤ M) (hMB : M ≤ B)
     (hB : Nat.card B = 2 * Nat.card F) (hne : F ≠ M) : M = B := by
@@ -110,7 +88,7 @@ theorem eq_of_complement_faithful {A B D Z : Subgroup G} (hA : ∀ a ∈ A, ∀ 
   · rintro a ⟨haA, haC⟩
     have haA' : a ∈ B ⊔ D := hsup ▸ haA
     obtain ⟨b, hb, d, hd, rfl⟩ :=
-      mem_sup_of_commute (fun b hb d hd => hA b (hBA hb) d (hDA hd)) haA'
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun b hb d hd => hA b (hBA hb) d (hDA hd)) haA'
     have hdC : d ∈ Subgroup.centralizer (Z : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
@@ -137,7 +115,7 @@ theorem g8_2_aux {X : Subgroup G} (hXs : Group.IsSolvable X) (hXodd : Odd (Nat.c
   | _ n ih =>
   intro A B hA hAX hBA hBn hfaith
   have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    commute_of_isElemAbelian hA ha ha'
+    IsElemAbelian.comm hA ha ha'
   rcases Nat.lt_or_ge n 2 with hn | hn
   · interval_cases n
     ·
@@ -174,7 +152,7 @@ theorem g8_2_aux {X : Subgroup G} (hXs : Group.IsSolvable X) (hXodd : Odd (Nat.c
           rw [hfaith, Subgroup.mem_bot] at this
           exact hb1' this
         have hA2 : 2 ^ 2 ≤ Nat.card A := by
-          obtain ⟨r, hr⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+          obtain ⟨r, hr⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).exists_card_eq
           have h1 : 2 ≤ Nat.card A := hB2 ▸ Subgroup.card_le_of_le hBA
           have h3 : Nat.card A ≠ 2 := by
             intro h
@@ -261,7 +239,7 @@ theorem g8_2_aux {X : Subgroup G} (hXs : Group.IsSolvable X) (hXodd : Odd (Nat.c
       omega
     obtain ⟨b, hbB, hbF⟩ := hFne
     have hbFD' : b ∈ F ⊔ D' := hFD'sup ▸ hBA hbB
-    obtain ⟨f, hf, d, hd, hbfd⟩ := mem_sup_of_commute
+    obtain ⟨f, hf, d, hd, hbfd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun f hf d hd => hAcomm f (hFA hf) d (hD'A hd)) hbFD'
     have hdeq : d = f⁻¹ * b := by rw [hbfd]; group
     have hdB : d ∈ B := by
@@ -289,7 +267,7 @@ theorem g8_2_aux {X : Subgroup G} (hXs : Group.IsSolvable X) (hXodd : Odd (Nat.c
     have hBD'le : B ⊓ D' ≤ B' := by
       rintro y ⟨hyB, hyD'⟩
       have hy : y ∈ F ⊔ B' := hBeq ▸ hyB
-      obtain ⟨f₁, hf₁, d₁, hd₁, rfl⟩ := mem_sup_of_commute
+      obtain ⟨f₁, hf₁, d₁, hd₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun f hf d hd => hAcomm f (hFA hf) d (hD'A (hB'D' hd))) hy
       have hf₁D' : f₁ ∈ D' := by
         have := D'.mul_mem hyD' (D'.inv_mem (hB'D' hd₁))
@@ -301,7 +279,7 @@ theorem g8_2_aux {X : Subgroup G} (hXs : Group.IsSolvable X) (hXodd : Odd (Nat.c
     have hB'faith : B' ⊓ Subgroup.centralizer (X : Set G) = ⊥ :=
       le_bot_iff.mp (hfaith ▸ inf_le_inf_right _ hB'B)
     obtain ⟨D, ⟨-, hDD', hB'D, hB'Dsup⟩, hB'fD, -⟩ :=
-      ih 1 (by omega) D' B' (isElemAbelian_mono hA hD'A) (hD'A.trans hAX) hB'D' hB'card hB'faith
+      ih 1 (by omega) D' B' (IsElemAbelian.mono hA hD'A) (hD'A.trans hAX) hB'D' hB'card hB'faith
     have hDA : D ≤ A := hDD'.trans hD'A
     have hBD : B ⊓ D = ⊥ := by
       rw [eq_bot_iff]
@@ -340,7 +318,7 @@ theorem g8_5_aux {X A B Y : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd
     ∃ D : Subgroup G, IsSubgroupComplementIn A B D ∧
       B ⊓ Subgroup.centralizer ((X ⊓ Subgroup.centralizer ((D ⊔ Y : Subgroup G) : Set G) :
         Subgroup G) : Set G) = ⊥ := by
-  have hB2 : IsPGroup 2 B := (isPGroup_of_isElemAbelian hA).to_le hBA
+  have hB2 : IsPGroup 2 B := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).to_le hBA
   set X' := X ⊓ Subgroup.centralizer (Y : Set G) with hX'
   have hB' : B ⊓ Subgroup.centralizer (X' : Set G) = ⊥ :=
     G8.g8_4_of hXn hXodd hB2 (hBA.trans hAX) hYX hBY hfaith
@@ -356,10 +334,10 @@ theorem g8_5_aux {X A B Y : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd
     have key : ∀ g ∈ A, ∀ x ∈ X', g * x * g⁻¹ ∈ X' := by
       intro g hg x hx
       exact ⟨(Subgroup.mem_normalizer_iff.mp (hAX hg) x).mp hx.1,
-        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer Y (hYA hg)) x).mp
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer Y (hYA hg)) x).mp
           hx.2⟩
     intro g hg
-    exact G8.mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
+    exact mem_normalizer_of_both (key g hg) (fun x hx => by
       simpa using key g⁻¹ (A.inv_mem hg) x hx)
   obtain ⟨n, hn⟩ := hB2.exists_card_eq
   obtain ⟨D, hD, hDfaith, -⟩ :=
@@ -367,7 +345,7 @@ theorem g8_5_aux {X A B Y : Subgroup G} (hXn : Group.IsNilpotent X) (hXodd : Odd
   refine ⟨D, hD, ?_⟩
   have : X' ⊓ Subgroup.centralizer (D : Set G) =
       X ⊓ Subgroup.centralizer ((D ⊔ Y : Subgroup G) : Set G) := by
-    rw [G8.centralizer_sup, hX', inf_assoc, inf_comm (Subgroup.centralizer (Y : Set G))]
+    rw [centralizer_sup_eq_inf, hX', inf_assoc, inf_comm (Subgroup.centralizer (Y : Set G))]
   rw [← this]
   exact hDfaith
 
@@ -389,7 +367,7 @@ theorem g8_2 {X P A : Subgroup G} (h : G81 X P A) {B : Subgroup G} (hBA : B ≤ 
   have : Group.IsNilpotent X := h.nilpotent
   have hXs : Group.IsSolvable X := inferInstance
   have hAn : A ≤ Subgroup.normalizer (X : Set G) := h.le_pGroup.trans h.le_normalizer
-  obtain ⟨n, hn⟩ := ((isPGroup_of_isElemAbelian h.elemAbelian).to_le hBA).exists_card_eq
+  obtain ⟨n, hn⟩ := ((LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.elemAbelian).to_le hBA).exists_card_eq
   exact G8.g8_2_aux hXs h.odd n A B h.elemAbelian hAn hBA hn hfaith
 
 theorem g8_5 {X P A : Subgroup G} (h : G81 X P A) {B Y : Subgroup G} (hBA : B ≤ A)

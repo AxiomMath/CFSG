@@ -23,38 +23,15 @@ section Cubes
 
 variable {F : Type} [Field F]
 
-theorem sl2Upper_mul' (a b : F) : sl2Upper F a * sl2Upper F b = sl2Upper F (a + b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Upper, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-theorem sl2Lower_mul' (a b : F) : sl2Lower F a * sl2Lower F b = sl2Lower F (a + b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2Upper_zero' : sl2Upper F 0 = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Upper]
-
-theorem sl2Lower_zero' : sl2Lower F 0 = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Lower]
-
 theorem sl2Upper_cube (h3 : (3 : F) = 0) (c : F) : sl2Upper F c ^ 3 = 1 := by
-  rw [pow_succ, pow_succ, pow_one, sl2Upper_mul', sl2Upper_mul']
+  rw [pow_succ, pow_succ, pow_one, LieType.HighestRoot.sl2Upper_mul, LieType.HighestRoot.sl2Upper_mul]
   have : c + c + c = 0 := by linear_combination c * h3
-  rw [this, sl2Upper_zero']
+  rw [this, LieType.HighestRoot.sl2Upper_zero]
 
 theorem sl2Lower_cube (h3 : (3 : F) = 0) (c : F) : sl2Lower F c ^ 3 = 1 := by
-  rw [pow_succ, pow_succ, pow_one, sl2Lower_mul', sl2Lower_mul']
+  rw [pow_succ, pow_succ, pow_one, LieType.HighestRoot.sl2Lower_mul, LieType.HighestRoot.sl2Lower_mul]
   have : c + c + c = 0 := by linear_combination c * h3
-  rw [this, sl2Lower_zero']
+  rw [this, LieType.HighestRoot.sl2Lower_zero]
 
 end Cubes
 
@@ -125,7 +102,7 @@ theorem map_conj_range_le_invCentGroup {ℓ f : ℕ} (hℓ : ℓ.Prime)
     have : Fintype (fixedField σ.toRingHom) := Fintype.ofFinite _
     have hc : Fintype.card (fixedField σ.toRingHom) = 3 := by
       rw [← Nat.card_eq_fintype_card, hcardF, hq3]
-    have := FiniteField.cast_card_eq_zero (fixedField σ.toRingHom)
+    have := Nat.cast_card_eq_zero (fixedField σ.toRingHom)
     rw [hc] at this
     exact_mod_cast this
   set S : Set (twistedGroup σ.toRingHom) :=

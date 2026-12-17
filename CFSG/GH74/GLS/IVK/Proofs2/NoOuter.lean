@@ -1,11 +1,15 @@
 module
 
-public import CFSG.GH74.GLS.IVK.Proofs2.Lemma15b
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12l
 public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupCommuting
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.GH74.GLS.IVK.L2.Lemma13f
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+public import CFSG.GH74.GLS.IVK.A7.Core
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -53,7 +57,7 @@ theorem no_outer_of_inner_action
   have hcU : c ∈ centralizer (U : Set (MulAut K)) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨v, hv, rfl⟩
-    have h := mul_conj_mul_inv_eq_conj_apply c v
+    have h := mul_conj_mul_inv c v
     rw [hcv v hv] at h
     exact (mul_inv_eq_iff_eq_mul.mp h).symm
   have hcD : c ∈ innDiagSub e :=
@@ -74,7 +78,7 @@ variable {K : Type} [Group K] [Finite K]
 
 @[expose] def restrictAut (u : MulAut K) (M : Subgroup K) (hM : ∀ m ∈ M, u m ∈ M) : MulAut M where
   toFun m := ⟨u m, hM m m.2⟩
-  invFun m := ⟨u⁻¹ m, inv_apply_mem_of_apply_mem M u hM m m.2⟩
+  invFun m := ⟨u⁻¹ m, inv_mem_of_forall_mem M u hM m m.2⟩
   left_inv m := by ext; simp
   right_inv m := by ext; simp
   map_mul' a b := by ext; simp
@@ -140,10 +144,6 @@ theorem orderOf_equiv_mk {H : Type} [Group H] (M : Subgroup K) (eM : M ≃* H) {
 end Restrict
 
 section A4
-
-theorem perm4_commute_cases : ∀ g π : Perm (Fin 4), g ^ 3 = 1 → g ≠ 1 → π * g = g * π →
-    π = 1 ∨ π = g ∨ π = g ^ 2 := by
-  decide
 
 theorem a4_aut_eq_conj_of_fixed (β : MulAut (alternatingGroup (Fin 4)))
     (x : alternatingGroup (Fin 4)) (hx : orderOf x = 3) (hβ : β x = x) :
@@ -212,13 +212,13 @@ theorem commute_five_cycle (σ π : Perm (Fin 5)) (hσ : orderOf σ = 5) (h : π
     ∃ j : ℤ, π = σ ^ j := by
   have hcyc : σ.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order' (by rw [hσ]; exact Nat.prime_five) (by rw [hσ]; simp)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hσ]
     simp
   have hmv : ∀ b, σ b ≠ b := fun b => by
-    have : b ∈ σ.support := by rw [hsupp]; exact Finset.mem_univ b
-    exact Equiv.Perm.mem_support.mp this
+    have : b ∈ σ.supportFinset := by rw [hsupp]; exact Finset.mem_univ b
+    exact Equiv.Perm.mem_supportFinset_iff.mp this
   exact eq_zpow_of_commute_of_transitive 0 (fun b => hcyc.exists_zpow_eq (hmv 0) (hmv b)) h
 
 theorem a5_aut_eq_conj_of_fixed (β : MulAut (alternatingGroup (Fin 5)))
@@ -256,9 +256,6 @@ section S4
 theorem perm4_alt_sq : ∀ a : Perm (Fin 4), Perm.sign a = 1 → ∃ c : Perm (Fin 4), c * c = a := by
   decide
 
-theorem perm4_order_three_alt : ∀ g : Perm (Fin 4), g ^ 3 = 1 → Perm.sign g = 1 := by
-  decide
-
 theorem perm4_aut_mem_alternatingGroup (β : MulAut (Perm (Fin 4))) {a : Perm (Fin 4)}
     (ha : a ∈ alternatingGroup (Fin 4)) : β a ∈ alternatingGroup (Fin 4) := by
   obtain ⟨c, rfl⟩ := perm4_alt_sq a (Perm.mem_alternatingGroup.mp ha)
@@ -287,7 +284,7 @@ theorem no_outer_normalizes_s4
   have hxM₀ : x ∈ M₀ := by
     refine ⟨eM ⟨x, hxM⟩, ?_, by simp [ι]⟩
     rw [SetLike.mem_coe, Perm.mem_alternatingGroup]
-    apply perm4_order_three_alt
+    apply perm_four_sign_of_pow_three
     have := pow_orderOf_eq_one (eM ⟨x, hxM⟩)
     rwa [orderOf_equiv_mk M eM hxM hx] at this
   exact no_outer_normalizes_a4 hF e hu hu' M₀ eM₀ hM₀ hxM₀ hx hux

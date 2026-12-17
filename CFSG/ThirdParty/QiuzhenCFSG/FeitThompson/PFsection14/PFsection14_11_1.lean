@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_b
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -129,109 +130,6 @@ public theorem section14_two_mul_lt_mul_of_odd_factor
   rw [hk, hx_eq]
   simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmain
 
-public theorem section14_odd_W1_of_sourceData
-    {G : Type u} [Group G] [Finite G]
-    {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {p q u v c d : ℕ}
-    (hctx : hypothesis_14_context_data Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Odd (Nat.card W1) := by
-  rcases hctx.1 with
-    ⟨hcase, _hSTypeP, _hTTypeP, _hp, _hq, _hC, _hD, _hc, _hd, _hUcard,
-      _hVcard, _hSfam, _hTfam, _hDadeS, _hDadeT, hNotation, _hChoice, _hMin⟩
-  rcases hcase with
-    ⟨hprod, _hcyc, _hW1ne, _hW2ne, _hnorm, _hSmax, _hTmax, _hSMF,
-      _hTMF, _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType,
-      _hTType, _hCover⟩
-  rcases hNotation with
-    ⟨_ω, _η, _μ, _ν, _μsum, _νsum, _δ, _δ', _σ, hNotationFor⟩
-  rcases hNotationFor with
-    ⟨hω, _hσ, _hη, _hδ, _hδ', _hμirr, _hνirr, _hμzero_nonprincipal, _hνzero_nonprincipal,
-      _hμind, _hνind,
-      _hμsum, _hνsum⟩
-  rcases hω with ⟨h31, _hqpos, _hppos, _ωFin, _hωNotation, _hωNat⟩
-  change Section3.isCyclicTIHypothesis W1 W2 W at h31
-  rcases h31 with
-    ⟨_hW1le, _hW2le, _hprod31, _hcyc31, hWOdd, _hW1card, _hW2card, _hTI⟩
-  exact Odd.of_dvd_nat hWOdd (Subgroup.card_dvd_of_le hprod.1)
-
-public theorem section14_two_lt_q_of_sourceData
-    {G : Type u} [Group G] [Finite G]
-    {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {p q u v c d : ℕ}
-    (hctx : hypothesis_14_context_data Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    2 < q := by
-  rcases section14_context_primes_of_sourceData hctx with ⟨_hpPrime, hqPrime⟩
-  rcases hctx.1 with
-    ⟨_hcase, _hSTypeP, _hTTypeP, _hp_card, hq_card, _hC, _hD, _hc, _hd,
-      _hUcard, _hVcard, _hSfam, _hTfam, _hDadeS, _hDadeT, _hNotation, _hDadeDiff, _hZeroDegree, _hConjIndex, _hConjBetaTau, _hBetaSupportNorm, _hChoice, _hMin, _hFourSixS, _hFourSixT⟩
-  have hqOdd : Odd q := by
-    rw [hq_card]
-    exact section14_odd_W1_of_sourceData hctx
-  have hq_ne_two : q ≠ 2 := by
-    intro hq2
-    rw [hq2] at hqOdd
-    rcases hqOdd with ⟨k, hk⟩
-    omega
-  exact lt_of_le_of_ne hqPrime.two_le (Ne.symm hq_ne_two)
-
-public theorem section14_natCard_actor_dvd_group_card_sub_one
-    {A G : Type*} [Group A] [Finite A] [Group G] [Finite G]
-    [MulDistribMulAction A G]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ g : G, a • g = g → g = 1) :
-    Nat.card A ∣ Nat.card G - 1 := by
-  classical
-  let α := {g : G // g ≠ 1}
-  let : MulAction A α :=
-    { smul := fun a x => ⟨a • (x : G), by
-        intro h
-        apply x.2
-        have h' := congrArg (fun y : G => a⁻¹ • y) h
-        simpa using h'⟩
-      one_smul := by
-        intro x
-        apply Subtype.ext
-        change (1 : A) • (x : G) = (x : G)
-        simp
-      mul_smul := by
-        intro a b x
-        apply Subtype.ext
-        change (a * b) • (x : G) = a • (b • (x : G))
-        rw [mul_smul] }
-  have hstab : ∀ x : α, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    have hfix : a • (x : G) = (x : G) := congrArg Subtype.val hax
-    exact x.2 (hfree a ha_ne (x : G) hfix)
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardα : Nat.card α = Nat.card G - 1 := by
-    let : Fintype G := Fintype.ofFinite G
-    let : Fintype α := Fintype.ofFinite α
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {g : G // g ≠ 1} = Fintype.card G - 1
-    simp
-  rw [hcardα, Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A α)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
-
 public theorem section14_frobeniusJoin_complement_card_dvd_kernel_card_sub_one
     {G : Type*} [Group G] [Finite G]
     (K R : Subgroup G)
@@ -242,9 +140,9 @@ public theorem section14_frobeniusJoin_complement_card_dvd_kernel_card_sub_one
   let Ksub : Subgroup S := K.subgroupOf S
   let Rsub : Subgroup S := R.subgroupOf S
   have hcardRsub : Nat.card Rsub = Nat.card R :=
-    natCard_subgroupOf_eq R S le_sup_right
+    rankThree_card_subgroupOf_eq R S le_sup_right
   have hcardKsub : Nat.card Ksub = Nat.card K :=
-    natCard_subgroupOf_eq K S le_sup_left
+    rankThree_card_subgroupOf_eq K S le_sup_left
   have : Ksub.Normal := IsFrobeniusGroupWithKernelComplement.normal hfrob
   let : MulDistribMulAction Rsub Ksub :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer (G := S) Rsub Ksub
@@ -261,7 +159,7 @@ public theorem section14_frobeniusJoin_complement_card_dvd_kernel_card_sub_one
       simpa [hregular a ha] using hgmem
     exact Subtype.ext (by simpa using hgbot)
   have hdiv : Nat.card Rsub ∣ Nat.card Ksub - 1 :=
-    section14_natCard_actor_dvd_group_card_sub_one hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   rw [hcardRsub, hcardKsub] at hdiv
   exact hdiv
 
@@ -297,7 +195,7 @@ public theorem section14_frobeniusWithKernel_complement_card_dvd_kernel_card_sub
       simpa [hcent_eq] using hxcent
     exact Subtype.ext (by simpa using hxbot)
   have hdiv : Nat.card R ∣ Nat.card Hsub - 1 :=
-    section14_natCard_actor_dvd_group_card_sub_one hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   have hrelR : H.relIndex L = Nat.card R := by
     simpa [Subgroup.relIndex] using hcompR.symm.index_eq_card
   have hrelE : H.relIndex L = Nat.card E :=
@@ -426,10 +324,10 @@ public theorem section14_card_sup_conjBy_eq_mul_of_directProduct_of_mem_centrali
   have hcardE : Nat.card E = Nat.card W1 * Nat.card (W2.conjBy y) := by
     have hmul := hcomp.card_mul_card
     have hcardW1E : Nat.card (W1.subgroupOf E) = Nat.card W1 :=
-      natCard_subgroupOf_eq W1 E le_sup_right
+      rankThree_card_subgroupOf_eq W1 E le_sup_right
     have hcardW2yE :
         Nat.card ((W2.conjBy y).subgroupOf E) = Nat.card (W2.conjBy y) :=
-      natCard_subgroupOf_eq (W2.conjBy y) E le_sup_left
+      rankThree_card_subgroupOf_eq (W2.conjBy y) E le_sup_left
     rw [hcardW1E, hcardW2yE] at hmul
     exact hmul.symm
   have hcardConj : Nat.card (W2.conjBy y) = Nat.card W2 :=
@@ -460,7 +358,7 @@ public theorem section14_theorem_14_11_1_K_tail_typeII_formal_inputs
       _hψmem, _hψirr, _hψdeg, _hβM⟩
   rcases Section13.theorem_13_17 Tmax Smax W W2 W1 Q P V U D C M K
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hsrc)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hsrc)
       htypeT hMmax hNormVleM hKMF with
     ⟨hfrobMK, hVK, hcomp⟩
   have hp_card : p = Nat.card W2 := by
@@ -485,7 +383,7 @@ public theorem section14_theorem_14_11_1_K_tail_typeII_formal_inputs
       subgroupCentralizerIn (⊤ : Subgroup G) W2 = P ⊔ W1 := by
     exact (Section13.theorem_13_16 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hsrc)).2
+      (Section13.section13_hypothesis_13_1_sourceData_swap hsrc)).2
   have hW2div_idx :
       Nat.card W2 ∣ Nat.card K - 1 ∧ K.relIndex M ≤ p * q := by
     rcases hcomp with hcompW2 | hcompSup
@@ -525,7 +423,7 @@ public theorem section14_theorem_14_11_1_K_tail_typeII_formal_inputs
           Nat.card (W2 ⊔ W1.conjBy y : Subgroup G) =
               Nat.card W2 * Nat.card W1 :=
             section14_card_sup_conjBy_eq_mul_of_directProduct_of_mem_centralizer
-              (section14_section12InternalDirectProduct_swap hprod) hycent
+              (Section8.section12InternalDirectProduct_swap hprod) hycent
           _ = p * q := by rw [← hp_card, ← hq_card]
       have hrel : K.relIndex M = Nat.card (W2 ⊔ W1.conjBy y : Subgroup G) :=
         Section2.internalSemidirectProduct_left_relIndex_eq_card_right hsemi
@@ -549,7 +447,7 @@ public theorem section14_odd_K_of_hypothesis_14_10_data
   rcases h1410 with
     ⟨_hMmax, hModd, _hNormVleM, hKMF, _hTypeI, _hDadeM, _hPunctM, _h52M, _hCoherM,
       _hψmem, _hψirr, _hψdeg, _hβM⟩
-  exact odd_of_card_dvd hModd
+  exact Odd.of_dvd_nat hModd
     (Subgroup.card_dvd_of_le (Section12.section16MFSubgroup_le hKMF))
 
 public theorem section14_theorem_14_11_1_K_quotient_tail_source_bridge
@@ -598,7 +496,7 @@ public theorem section14_theorem_14_11_1_K_quotient_tail_source_bridge
       ⟨_hprod, _hcyc, _hW1ne, _hW2ne, _hnorm, _hSmax, hTmax, _hSMF,
         hTMF, _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType,
         _hTType, _hCover⟩
-    exact Section8.theorem_8_8_typeII_to_source_public hTmax hTMF htypeT16
+    exact Section8.theorem_8_8_typeII_to_source_of_canonical hTmax hTMF htypeT16
   have hKodd : Odd (Nat.card K) :=
     section14_odd_K_of_hypothesis_14_10_data h1410
   rcases section14_theorem_14_11_1_K_tail_typeII_formal_inputs
@@ -644,12 +542,12 @@ public theorem section14_theorem_14_11_1_K_index_congruence_fixedPoint_source_br
   have hd_one : d = 1 :=
     Section13.theorem_13_12 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   have hVcard_eq : Nat.card V = v := by
     rw [hVcard, hd_one, Nat.mul_one]
   rcases Section13.theorem_13_2 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1) with
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1) with
     ⟨_hTmaxMF, _htypeT, _htypeII_T, _hVcomm, hVfrob, _hQelem,
       _hQcard, _hvBound, _hTfamCoh, _hTti, _hTauT⟩
   have hVdivCard : Nat.card W2 ∣ Nat.card V - 1 :=
@@ -723,7 +621,7 @@ public theorem section14_theorem_14_11_1_K_index_bounds_source_bridge
       M K Mfam τM τM₁ ψ βM p q u v c d hctx h143 h1410 hKV with
     ⟨hxpack, hrel_le⟩
   rcases hxpack with ⟨x, hk, hxOdd, hxne, hxdiv⟩
-  have hW1odd : Odd (Nat.card W1) := section14_odd_W1_of_sourceData hctx
+  have hW1odd : Odd (Nat.card W1) := section14_theorem_14_7_odd_W1_of_sourceData hctx
   have hsrc : Section13.hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d := hctx.1
   rcases hsrc with
@@ -786,7 +684,7 @@ public theorem section14_theorem_14_11_1_K_index_source_inputs_bridge
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL
       M K Mfam τM τM₁ ψ βM p q u v c d hctx h143 h1410 hKV with
     ⟨hKgt, hrel_le⟩
-  have hW1odd : Odd (Nat.card W1) := section14_odd_W1_of_sourceData hctx
+  have hW1odd : Odd (Nat.card W1) := section14_theorem_14_7_odd_W1_of_sourceData hctx
   have hsrc : Section13.hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d := hctx.1
   rcases hsrc with

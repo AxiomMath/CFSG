@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10JCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Inputs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10JWb
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,26 +23,6 @@ private lemma mem_centerIn_iff {K : Subgroup G} (a : G) :
   · rintro ⟨haK, hcent⟩
     exact ⟨⟨a, haK⟩, Subgroup.mem_center_iff.mpr fun y =>
       Subtype.ext (hcent (y : G) y.2).symm, rfl⟩
-
-private theorem exists_mul_of_le_normalizer {V W : Subgroup G}
-    (h : ∀ v ∈ V, ∀ w ∈ W, v * w * v⁻¹ ∈ W) {x : G} (hx : x ∈ V ⊔ W) :
-    ∃ v ∈ V, ∃ w ∈ W, x = v * w := by
-  let D : Subgroup G :=
-    { carrier := {x | ∃ v ∈ V, ∃ w ∈ W, x = v * w}
-      one_mem' := ⟨1, V.one_mem, 1, W.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨v1, hv1, w1, hw1, rfl⟩ ⟨v2, hv2, w2, hw2, rfl⟩
-        refine ⟨v1 * v2, V.mul_mem hv1 hv2, (v2⁻¹ * w1 * v2) * w2, W.mul_mem ?_ hw2, ?_⟩
-        · simpa using h v2⁻¹ (V.inv_mem hv2) w1 hw1
-        · group
-      inv_mem' := by
-        rintro _ ⟨v, hv, w, hw, rfl⟩
-        refine ⟨v⁻¹, V.inv_mem hv, v * w⁻¹ * v⁻¹, h v hv w⁻¹ (W.inv_mem hw), ?_⟩
-        group }
-  have hle : V ⊔ W ≤ D :=
-    sup_le (fun v hv => ⟨v, hv, 1, W.one_mem, by simp⟩)
-      (fun w hw => ⟨1, V.one_mem, w, hw, by simp⟩)
-  exact hle hx
 
 private theorem commutator_sq_mem_of_sup_normal {U N V : Subgroup G}
     (hNU : N ≤ U) (hVU : V ≤ U) (hUV : U = V ⊔ N)
@@ -199,7 +180,7 @@ theorem sec10J_key [Finite G] (h102 : Asc82Lemma102) (hP5 : Asc82FactPockets5)
           ∀ u ∈ V ⊔ secW t K1 K2, w * u * w⁻¹ * u⁻¹ ∈ zpowers z} :=
       fun a => ⟨(a : G), (Subgroup.mem_inf.mp a.2).2, by
         intro u hu
-        obtain ⟨v, hvV, n, hnW, rfl⟩ := exists_mul_of_le_normalizer hNormVW hu
+        obtain ⟨v, hvV, n, hnW, rfl⟩ := exists_mul_of_mem_sup_of_normalizes hNormVW hu
         have haV : (a : G) ∈ V := (Subgroup.mem_inf.mp a.2).1
         have haW : (a : G) ∈ secW t K1 K2 := (Subgroup.mem_inf.mp a.2).2
         have h1 : (a : G) * v * (a : G)⁻¹ * v⁻¹ ∈ zpowers z := (hV a haV v hvV).1

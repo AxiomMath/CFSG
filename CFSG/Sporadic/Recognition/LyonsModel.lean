@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.LyonsModelPerm
 public import CFSG.Sporadic.Recognition.LyonsModelGroup
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtOutMcL
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -152,7 +153,7 @@ theorem coverMap_ker_eq_center :
     (coverMap McLMultiplier.isPresentation_mclGen_of_certificate
       McLMultiplier.lift_mclCommW_of_certificate).ker =
       Subgroup.center MclCover :=
-  ker_eq_center_of_central_ker _
+  ker_eq_center_of_surjective _
     (coverMap_surjective _ _) (coverMap_ker_le_center _ _)
     (center_eq_bot_of_equiv_mcl CFSG.Sporadic.McL.mclEquivJ.symm)
 

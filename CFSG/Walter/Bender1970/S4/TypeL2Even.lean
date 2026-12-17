@@ -14,13 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Bender44
 
-omit [Finite G] in
-theorem orderOf_eq_two_of_isKleinFour {W : Subgroup G} (hW : IsKleinFour W) {w : G}
-    (hw : w ∈ W) (hw1 : w ≠ 1) : orderOf w = 2 := by
-  refine orderOf_eq_prime ?_ hw1
-  rw [pow_two]
-  exact congrArg Subtype.val (IsKleinFour.mul_self (⟨w, hw⟩ : W))
-
 variable (hG : BenderCounterexample G)
 include hG
 
@@ -142,7 +135,7 @@ theorem isTypeL2Even
   have hEM : ¬ componentLayerOf M ≤ H := by
     intro hE
     have hO : oddCoreOf M ≤ H := le_of_forall_centralizer_le_of_odd hU₀
-      (hU₀M.trans (le_normalizer_of_isNormalIn (oddCoreOf_isNormalIn' M)))
+      (hU₀M.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (oddCoreOf_isNormalIn' M)))
       (odd_card_oddCoreOf M) hU₀C
     have hMH' := le_of_oddCoreOf_le hMA (bender1970_4_3 hG hs hM) T hTM hO hE hTH
       (inf_le_right.trans hNT)
@@ -213,9 +206,9 @@ theorem isTypeL2Even
       le_normalizer_of_forall_eq hRA hKbRc T hTR fun _ _ hJ₁ hJ₂ h1 h2 =>
         eq_of_isComponentOf_of_card_le hG hRA T hTR hKbRc hV8 hJ₁ hJ₂ h1 h2
     have hNM := hG.normalizer_eq_of_isNormalIn hMco ⟨hKb.1, fun h hh k hk =>
-      (Subgroup.mem_normalizer_iff.mp (hnM hh) k).mp hk⟩ (ne_bot_of_isComponentOf hKb)
+      (Subgroup.mem_normalizer_iff.mp (hnM hh) k).mp hk⟩ (Bender37.ne_bot_of_isComponentOf hKb)
     have hNR := hG.normalizer_eq_of_isNormalIn hRco ⟨hKbR, fun h hh k hk =>
-      (Subgroup.mem_normalizer_iff.mp (hnR hh) k).mp hk⟩ (ne_bot_of_isComponentOf hKb)
+      (Subgroup.mem_normalizer_iff.mp (hnR hh) k).mp hk⟩ (Bender37.ne_bot_of_isComponentOf hKb)
     exact hvM ((centralizer_le_of_mem_benderM hR).trans (hNR.symm.trans hNM).le)
   ·
     have hRM := eq_of_le hG hs hM T hsT hKb (Or.inr hnoJR) hvV.1 hv2 hR hKbR

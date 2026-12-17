@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32NonabFB0
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,17 +15,6 @@ section FFacts
 variable {Y : Type} [Group Y] [Finite Y] {F Γ B R₀ : Subgroup Y} {x : Y}
 
 theorem nf5_isPGroup (h : NF5 F Γ B R₀ x) : IsPGroup 5 ↥F := h.sylow.isPGroup
-
-private theorem mem_zpowers_of_orderOf_prime_of_ne_one {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
-    {g w : G} (hg : orderOf g = p) (hw : w ∈ Subgroup.zpowers g) (hw1 : w ≠ 1) :
-    g ∈ Subgroup.zpowers w := by
-  have hcard : Nat.card (Subgroup.zpowers g) = p := by rw [Nat.card_zpowers, hg]
-  have hne : (⟨w, hw⟩ : Subgroup.zpowers g) ≠ 1 := fun e => hw1 (congrArg Subtype.val e)
-  have hmem : (⟨g, Subgroup.mem_zpowers g⟩ : Subgroup.zpowers g) ∈
-      Subgroup.zpowers (⟨w, hw⟩ : Subgroup.zpowers g) :=
-    mem_zpowers_of_prime_card hcard hne
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem nf5_exists_z (h : NF5 F Γ B R₀ x) : ∃ z : Y, NF5Z F z := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -98,7 +88,7 @@ theorem nf5_normal_contains (h : NF5 F Γ B R₀ x) {z : Y} (hz : NF5Z F z) {N :
     hz.gen ((w : ↥F) : Y) (w : ↥F).2 fun f hf =>
       congrArg Subtype.val (Subgroup.mem_center_iff.mp hwc ⟨f, hf⟩)
   exact Subgroup.zpowers_le.mpr (Subgroup.mem_subgroupOf.mp hwN)
-    (mem_zpowers_of_orderOf_prime_of_ne_one hz.order hwgen hw1)
+    (mem_zpowers_of_orderOf_eq_prime hz.order hwgen hw1)
 
 theorem nf5_z_mem_B (h : NF5 F Γ B R₀ x) {z : Y} (hz : NF5Z F z) : z ∈ B := by
   refine (h.hB z).2 ⟨hz.mem, ?_⟩

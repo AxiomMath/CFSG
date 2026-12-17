@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SteinbergLangFamily
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompChain
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 open scoped MatrixGroups
 
 set_option linter.unusedSectionVars false
-
-theorem graphTorus_zpow_sum {G : Type*} [CommGroup G] (a : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  refine Finset.induction_on s (by simp) fun x s hx ih => ?_
-  rw [Finset.sum_insert hx, Finset.prod_insert hx, zpow_add, ih]
 
 
 section Torus
@@ -61,7 +56,7 @@ theorem graphTorusHom_apply (γ : Fin r → Fin τ.rank → ℤ) (G : Subgroup L
 theorem rootDiagUnit_graphTorusChar_mulSingle {γ : Fin r → Fin τ.rank → ℤ}
     (hγ : ∀ j, IsRoot τ (γ j)) (j : Fin r) (t : Lˣ) :
     rootDiagUnit τ (graphTorusChar γ (Pi.mulSingle j t)) = rootSL2 τ L (γ j) (HSL t) := by
-  rw [rootSL2_HSL_eq (hγ j)]
+  rw [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hγ j)]
   congr 1
   funext i
   simp only [graphTorusChar]
@@ -100,7 +95,7 @@ theorem graphTorusHom_injective {γ : Fin r → Fin τ.rank → ℤ} {G : Subgro
     have h := congrArg (fun x => z⁻¹ * x * z) hu
     simpa [graphTorusHom_apply, mul_assoc] using h
   have h2 : graphTorusChar γ (fun j => (u j : Lˣ)) = 1 :=
-    rootDiagUnit_injective (h1.trans rootDiagUnit_one.symm)
+    C14W1.rootDiagUnit_injective' (h1.trans rootDiagUnit_one.symm)
   funext k
   apply Subtype.ext
   have h3 : ((u k : Lˣ)) ^ D = 1 := by
@@ -117,7 +112,7 @@ theorem graphTorusHom_injective {γ : Fin r → Fin τ.rank → ℤ} {G : Subgro
       rw [← zpow_mul, mul_comm], Finset.prod_comm]
     have e2 : ∀ j, ∏ i, (u j : Lˣ) ^ (A k i * corootPair (γ j) (Pi.single i 1)) =
         (u j : Lˣ) ^ (if k = j then D else 0) := fun j => by
-      rw [← hA k j, graphTorus_zpow_sum]
+      rw [← hA k j, zpow_finset_sum]
     simp only [e2]
     rw [Finset.prod_eq_single k (fun j _ hj => by simp [Ne.symm hj])
       (fun h => absurd (Finset.mem_univ k) h)]
@@ -145,7 +140,7 @@ theorem rootChar_graphTorusChar {γ : Fin r → Fin τ.rank → ℤ} (hγ : ∀ 
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [← zpow_mul, mul_comm], Finset.prod_comm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [corootPair_eq_sum (hγ j) v, graphTorus_zpow_sum]
+  rw [corootPair_eq_sum (hγ j) v, zpow_finset_sum]
 
 end Torus
 

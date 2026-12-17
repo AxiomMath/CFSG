@@ -18,28 +18,9 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-private theorem mem_centralizer_zpowers_of_commute {g x : G} (h : Commute g x) :
-    g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (h.symm.zpow_left k).eq
-
 private theorem commute_of_mem_centralizer_zpowers {g x : G}
     (h : g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G)) : Commute g x :=
   (Subgroup.mem_centralizer_iff.mp h x (Subgroup.mem_zpowers x)).symm
-
-theorem exists_normal_minimal_le [Finite G] {Q : Subgroup G} (hQn : Q.Normal) (hQ : Q ≠ ⊥) :
-    ∃ P : Subgroup G, P.Normal ∧ P ≠ ⊥ ∧ P ≤ Q ∧ ∀ R ≤ P, R.Normal → R = ⊥ ∨ R = P := by
-  classical
-  have hex : ∃ n, ∃ R : Subgroup G, R.Normal ∧ R ≠ ⊥ ∧ R ≤ Q ∧ Nat.card R = n :=
-    ⟨_, Q, hQn, hQ, le_rfl, rfl⟩
-  obtain ⟨P, hPn, hP1, hPQ, hPc⟩ := Nat.find_spec hex
-  refine ⟨P, hPn, hP1, hPQ, fun R hRP hRn => ?_⟩
-  by_cases hR : R = ⊥
-  · exact Or.inl hR
-  · refine Or.inr (Subgroup.eq_of_le_of_card_ge hRP ?_)
-    rw [hPc]
-    exact Nat.find_min' hex ⟨R, hRn, hR, hRP.trans hPQ, rfl⟩
 
 end Helpers
 
@@ -47,11 +28,6 @@ section TypeL
 
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   [FaithfulSMul G Ω] {α : Ω} {v : G}
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-private theorem mem_fixSet_zpowers_iff_smul {ω : Ω} :
-    ω ∈ fixSet Ω (Subgroup.zpowers v) ↔ v • ω = ω := by
-  rw [fixSet_zpowers, mem_fixedBy]
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 private theorem exists_longInvAt_commute (hv : IsTypeL G Ω α v) :
@@ -64,9 +40,9 @@ theorem Sec4Setting.longInvAt_typeLSection_nonempty (hS : Sec4Setting G Ω)
     (hv : IsTypeL G Ω α v) {a : fixSet Ω (Subgroup.zpowers v)} (ha : (a : Ω) = α) :
     (longInvAt (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) a).Nonempty := by
   obtain ⟨t, ht, -, -, htv, -⟩ := exists_longInvAt_commute hv
-  have htC := mem_centralizer_zpowers_of_commute htv
+  have htC := AGLEmbedding.mem_centralizer_zpowers htv
   exact ⟨centralizerImageElt (Ω := Ω) htC,
-    (hS.mem_longInvAt_centralizerImage_iff (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+    (hS.mem_longInvAt_centralizerImage_iff (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
       (three_le_card_fixSet_of_isTypeL hS.star hv) _).mpr ⟨t, ha ▸ ht, htC, fun _ => rfl⟩⟩
 
 theorem Sec4Setting.existsUnique_mem_holtDelta_smul_eq (hS : Sec4Setting G Ω)
@@ -77,30 +53,30 @@ theorem Sec4Setting.existsUnique_mem_holtDelta_smul_eq (hS : Sec4Setting G Ω)
     ∃! γ, γ ∈ holtDelta G Ω α β ∧ v • γ = γ := by
   obtain ⟨p, hp, a, ha, hpa⟩ := hβ
   have hPc := commute_of_minimal_normal_of_odd hPn hPmin
-    (Odd.of_dvd_nat odd_card_pPrimeCore_two (Subgroup.card_dvd_of_le hPO))
+    (Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (Subgroup.card_dvd_of_le hPO))
   obtain ⟨γ, -, hΔ, -⟩ := holtDelta_eq_singleton_of_mem_orbit hPn hPc
     (hS.longInvAt_typeLSection_nonempty hv ha) (⟨⟨p, hp⟩, rfl⟩ : p • a ∈ orbit P a)
   have hab : a ≠ p • a := fun h => hβα (by rw [← hpa, ← h, ha])
-  rw [hS.holtDelta_centralizerImage (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+  rw [hS.holtDelta_centralizerImage (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
     (three_le_card_fixSet_of_isTypeL hS.star hv) hab, ha, hpa] at hΔ
-  refine ⟨γ, ⟨(Set.ext_iff.mp hΔ γ).mpr rfl, mem_fixSet_zpowers_iff_smul.mp γ.2⟩,
+  refine ⟨γ, ⟨(Set.ext_iff.mp hΔ γ).mpr rfl, mem_fixSet_zpowers_iff'.mp γ.2⟩,
     fun δ ⟨hδ, hvδ⟩ => ?_⟩
   exact congrArg Subtype.val ((Set.ext_iff.mp hΔ
-    ⟨δ, mem_fixSet_zpowers_iff_smul.mpr hvδ⟩).mp hδ)
+    ⟨δ, mem_fixSet_zpowers_iff'.mpr hvδ⟩).mp hδ)
 
 theorem Sec4Setting.exists_w_of_isTypeL (hS : Sec4Setting G Ω)
     (hv : IsTypeL G Ω α v) {β : Ω} (hvβ : v • β = β) :
     ∃ w ∈ longInvSwap G Ω α β, Commute w v ∧ w * v ∈ longInv G Ω := by
   obtain ⟨t, ht, u, hu, htv, htvu⟩ := exists_longInvAt_commute hv
-  have htC := mem_centralizer_zpowers_of_commute htv
+  have htC := AGLEmbedding.mem_centralizer_zpowers htv
   have hK := hS.star_typeLSection hv
   have hKB := hS.holtTheorem1Below_typeLSection hv
   have htK : centralizerImageElt (Ω := Ω) htC ∈
       longInv (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) :=
-    (hS.mem_longInv_centralizerImage_iff (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two)
+    (hS.mem_longInv_centralizerImage_iff (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two)
       (three_le_card_fixSet_of_isTypeL hS.star hv) _).mpr ⟨t, ht.1, htC, fun _ => rfl⟩
-  set a : fixSet Ω (Subgroup.zpowers v) := ⟨α, mem_fixSet_zpowers_iff_smul.mpr hv.smul_eq⟩
-  obtain ⟨-, s, hs, -⟩ := holtDelta_nonempty hK a ⟨β, mem_fixSet_zpowers_iff_smul.mpr hvβ⟩
+  set a : fixSet Ω (Subgroup.zpowers v) := ⟨α, mem_fixSet_zpowers_iff'.mpr hv.smul_eq⟩
+  obtain ⟨-, s, hs, -⟩ := holtDelta_nonempty hK a ⟨β, mem_fixSet_zpowers_iff'.mpr hvβ⟩
   obtain ⟨⟨_, c, rfl⟩, hk⟩ := exists_conj_eq_of_mem_longInv hK hKB htK hs.1
   have hcv : Commute (c : G) v := commute_of_mem_centralizer_zpowers c.2
   refine ⟨(c : G) * t * (c : G)⁻¹, ⟨conj_mem_longInv ht.1 _, ?_⟩,
@@ -160,10 +136,6 @@ section TwoPoint
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   [FaithfulSMul G Ω] {α β γ : Ω} {w v : G}
 
-private theorem ncard_setOf_eq_one_of_unique {Y : Type*} {b : Set Y} {p : Y → Prop} {y₀ : Y}
-    (h0 : y₀ ∈ b) (hp : p y₀) (hu : ∀ y ∈ b, p y → y = y₀) : {y | y ∈ b ∧ p y}.ncard = 1 :=
-  Set.ncard_eq_one.mpr ⟨y₀, Set.ext fun y => ⟨fun h => hu y h.1 h.2, fun h => h ▸ ⟨h0, hp⟩⟩⟩
-
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem smul_eq_of_mem_longInvSwap_of_unique (hw : w ∈ longInvSwap G Ω α β) (hwv : Commute w v)
     (hγ : γ ∈ holtDelta G Ω α β) (hvγ : v • γ = γ)
@@ -197,15 +169,15 @@ theorem Sec4Setting.jOddCore_twoPointSection_eq_bot_of_unique (hS : Sec4Setting 
     (fun δ _ => Subtype.ext (show v • v • (δ : Ω) = δ by rw [← mul_smul, hv2, one_smul]))
     (fun δ _ => Subtype.ext (show w • v • (δ : Ω) = v • w • (δ : Ω) by
       rw [← mul_smul, ← mul_smul, hwv.eq]))
-  rw [ncard_setOf_eq_one_of_unique (p := fun δ => wD • δ = δ) (mem_orbit_self γΔ)
+  rw [ncard_setOf_and_eq_one (P := fun δ => wD • δ = δ) (mem_orbit_self γΔ)
       (Subtype.ext hwγ) (fun δ _ h => Subtype.ext (hw.1.2.unique (congrArg Subtype.val h) hwγ)),
-    ncard_setOf_eq_one_of_unique (p := fun δ => vD • δ = δ) (mem_orbit_self γΔ)
+    ncard_setOf_and_eq_one (P := fun δ => vD • δ = δ) (mem_orbit_self γΔ)
       (Subtype.ext hvγ) (fun δ _ h => Subtype.ext (hγu _ δ.2 (congrArg Subtype.val h))),
-    ncard_setOf_eq_one_of_unique (p := fun δ => wD • vD • δ = δ) (mem_orbit_self γΔ)
+    ncard_setOf_and_eq_one (P := fun δ => wD • vD • δ = δ) (mem_orbit_self γΔ)
       (Subtype.ext hwvγ)
       (fun δ _ h => Subtype.ext (hwvJ.2.unique (by rw [mul_smul]; exact congrArg Subtype.val h)
         (by rw [mul_smul]; exact hwvγ))),
-    ncard_setOf_eq_one_of_unique (p := fun δ => wD • δ = δ ∧ vD • δ = δ) (mem_orbit_self γΔ)
+    ncard_setOf_and_eq_one (P := fun δ => wD • δ = δ ∧ vD • δ = δ) (mem_orbit_self γΔ)
       ⟨Subtype.ext hwγ, Subtype.ext hvγ⟩
       (fun δ _ h => Subtype.ext (hw.1.2.unique (congrArg Subtype.val h.1) hwγ))] at hF
   have hb : orbit N γΔ = {γΔ} := by
@@ -325,7 +297,7 @@ theorem Sec4Setting.prop46Setup (hS : Sec4Setting G Ω)
     (hPO : P ≤ CFSG.pPrimeCore 2 (typeLSection G Ω v)) : Prop46Setup G Ω α v P := by
   have hvC : ∀ β ∈ p46Orbit G Ω v P α, v • β = β := by
     rintro β ⟨p, -, a, -, rfl⟩
-    exact mem_fixSet_zpowers_iff_smul.mp (p • a).2
+    exact mem_fixSet_zpowers_iff'.mp (p • a).2
   have hv2 : v * v = 1 := by rw [← sq, ← hv.orderOf_eq_two, pow_orderOf_eq_one]
   refine ⟨hv, hPn, hPmin, hPO,
     fun β hβ hβα => hS.existsUnique_mem_holtDelta_smul_eq hv hPn hPmin hPO hβ hβα,

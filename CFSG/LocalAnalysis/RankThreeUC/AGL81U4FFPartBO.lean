@@ -9,7 +9,6 @@ public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.Foundations
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Statements
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -43,13 +42,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -57,7 +54,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -73,7 +69,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.StronglyEmbedded.ParityCriterion
@@ -81,16 +76,15 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import Certificates.Certificate43
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC
 
 open CFSG.Open CFSG.Quasithin Subgroup CFSG.HardMathSupport.U4FF
-
-theorem charP_two_of_card_eq_pow {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
-    (hF : Nat.card F = 2 ^ n) : CharP F 2 :=
-  ringChar.of_eq (CFSG.ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq Nat.prime_two hn hF)
 
 theorem partBO_sub {S : Type} [CommGroup S] {n : ℕ} (hn : 1 ≤ n) {F : Type} [Field F] [Finite F]
     {b c : F} (hF : Nat.card F = 2 ^ n) (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -103,7 +97,7 @@ theorem partBO_sub {S : Type} [CommGroup S] {n : ℕ} (hn : 1 ≤ n) {F : Type} 
     (hAN : A ≤ Subgroup.normalizer (L : Set (MulAut S))) {Q : Subgroup (MulAut S)}
     (hQA : Q ≤ A) (hQ : IsElemAbelian2 Q) (hQq : IsQuadratic Q) :
     Nat.card Q * Nat.card (fixV Q) ≤ 2 * Nat.card S := by
-  have := charP_two_of_card_eq_pow hn hF
+  have := ASVolI.burnsideB49_charP_two hn hF
   have h := partBO_quadratic hn hF hirr (boSub ψ Q) (bo_add_self ψ hQ) (bo_quad ψ hQq)
     (bo_normalizes ε ψ hεψ hAN hQA)
   rw [boSub_card ψ Q, bo_card_fix ψ Q, bo_card_space ψ] at h
@@ -126,7 +120,7 @@ theorem partBO_stmt : PartBOStmt := by
 
 theorem partBO4_stmt : PartBO4Stmt := by
   intro S _ _ hS n hn F _ _ b c hF hirr L A ε ψ hεψ hA hAN hcon
-  have := charP_two_of_card_eq_pow hn hF
+  have := ASVolI.burnsideB49_charP_two hn hF
   obtain ⟨hA4, hSC⟩ := hcon
   exact partBO4_sub hn hF hirr (boSub ψ A) (bo_add_self ψ hA) (bo_comm ψ hA)
     (bo_normalizes ε ψ hεψ hAN le_rfl) (by rw [boSub_card ψ A, hA4])

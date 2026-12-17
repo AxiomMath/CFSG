@@ -62,7 +62,7 @@ theorem rootCharStabilizer_subset_closure_of_fixed
     have hcq : rootChar a (M *ᵥ Pi.single j 1) = rootChar a ((q : ℤ) • (Pi.single j 1 :
         Fin τ.rank → ℤ)) := by
       rw [mem_fixedCharTuples_iff.1 ha (Pi.single j 1), CTTorus.map_units_eq_pow hFr,
-        rootChar_zsmul, zpow_natCast]
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
     have h1 := (hker _ _).1 hcq
     rw [charVal_smul, charVal_single] at h1
     have h3 : ∀ i, (M *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ)) i = M i j := fun i => by

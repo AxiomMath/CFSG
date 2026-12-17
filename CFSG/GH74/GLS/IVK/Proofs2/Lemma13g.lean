@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 public import CFSG.GH74.GLS.IVK.L2.F1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -14,26 +18,17 @@ section Generic13g
 
 variable {G : Type*} [Group G]
 
-theorem mem_mul_iff_of_index_two' {P P₀ : Subgroup G} (h : (P₀.subgroupOf P).index = 2) {x y : G}
-    (hx : x ∈ P) (hy : y ∈ P) : x * y ∈ P₀ ↔ (x ∈ P₀ ↔ y ∈ P₀) := by
-  have := Subgroup.mul_mem_iff_of_index_two h (a := (⟨x, hx⟩ : P)) (b := ⟨y, hy⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
-
-theorem mul_self_mem_of_index_two {P P₀ : Subgroup G} (h : (P₀.subgroupOf P).index = 2) {x : G}
-    (hx : x ∈ P) : x * x ∈ P₀ :=
-  (mem_mul_iff_of_index_two' h hx hx).mpr Iff.rfl
-
 theorem zpow_odd_mem_iff {P P₀ : Subgroup G} (h : (P₀.subgroupOf P).index = 2) {c : G} (hc : c ∈ P)
     {u : ℤ} (hu : Odd u) : c ^ u ∈ P₀ ↔ c ∈ P₀ := by
   obtain ⟨j, rfl⟩ := hu
-  have hc2 : c * c ∈ P₀ := mul_self_mem_of_index_two h hc
+  have hc2 : c * c ∈ P₀ := ovg_mul_self_mem h hc
   have hpow : c ^ (2 * j) ∈ P₀ := by
     rw [zpow_mul]
     have : c ^ (2 : ℤ) = c * c := by rw [zpow_two]
     rw [this]
     exact P₀.zpow_mem hc2 j
   have hcj : c ^ (2 * j) ∈ P := P.zpow_mem hc _
-  rw [zpow_add, zpow_one, mem_mul_iff_of_index_two' h hcj hc]
+  rw [zpow_add, zpow_one, mul_mem_iff_of_relIndex_two h hcj hc]
   simp [hpow]
 
 theorem conj_mem_iff_of_gen {P P₀ : Subgroup G} (h : (P₀.subgroupOf P).index = 2) {c a ρ : G}
@@ -51,8 +46,8 @@ theorem conj_mem_iff_of_gen {P P₀ : Subgroup G} (h : (P₀.subgroupOf P).index
   | mul y z hy hz ihy ihz =>
     have hyP : y ∈ P := hgen ▸ hy
     have hzP : z ∈ P := hgen ▸ hz
-    have h1 := mem_mul_iff_of_index_two' h hyP hzP
-    have h2 := mem_mul_iff_of_index_two' h (hρ y hyP) (hρ z hzP)
+    have h1 := mul_mem_iff_of_relIndex_two h hyP hzP
+    have h2 := mul_mem_iff_of_relIndex_two h (hρ y hyP) (hρ z hzP)
     have h3 : ρ * (y * z) * ρ⁻¹ = (ρ * y * ρ⁻¹) * (ρ * z * ρ⁻¹) := by group
     have ihy' : y ∈ P₀ ↔ ρ * y * ρ⁻¹ ∈ P₀ := ihy hyP
     have ihz' : z ∈ P₀ ↔ ρ * z * ρ⁻¹ ∈ P₀ := ihz hzP
@@ -101,22 +96,6 @@ theorem not_le_zpowers_of_isFourSubgroup {G : Type} [Group G] {U : Subgroup G} (
   rw [hord] at this
   omega
 
-theorem exists_r_of_two_lt_orderOf {n : ℕ} {g : DihedralGroup n} (h : 2 < orderOf g) :
-    ∃ i, g = DihedralGroup.r i := by
-  rcases g with i | i
-  · exact ⟨i, rfl⟩
-  · rw [DihedralGroup.orderOf_sr] at h
-    omega
-
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] (X Q : Subgroup G)
-    (h : ∀ x ∈ X, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q) : X ≤ Subgroup.normalizer (Q : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
 end Lemma13g
 
 section Lemma13gMain
@@ -132,7 +111,7 @@ theorem ivk_1_3g : IVK_1_3g := by
   have htT : N.t ∈ (N.T : Subgroup (MulAut K)) := N.t_mem
   have htPt : N.t ∈ N.Pt := ⟨N.t_mem, N.t_mem_diag⟩
   have htP : N.t ∉ N.P := fun h => N.t_not_mem_inn (hPinn h)
-  have ht2 : N.t * N.t = 1 := mul_self_eq_one_of_orderOf_eq_two N.t_order
+  have ht2 : N.t * N.t = 1 := mul_self_of_orderOf_eq_two N.t_order
   have hPnorm : ∀ ρ ∈ (N.T : Subgroup (MulAut K)), ∀ x ∈ N.P, ρ * x * ρ⁻¹ ∈ N.P := by
     intro ρ hρ x hx
     exact ⟨(N.T : Subgroup (MulAut K)).mul_mem ((N.T : Subgroup (MulAut K)).mul_mem hρ (hPT hx))
@@ -213,7 +192,7 @@ theorem ivk_1_3g : IVK_1_3g := by
       have := Nat.le_of_dvd (by omega) h2
       omega
     have hUZ := not_le_zpowers_of_isFourSubgroup hU4 c
-    obtain ⟨a, haU, haZ⟩ := IsConcreteLE.not_le_iff_exists.mp hUZ
+    obtain ⟨a, haU, haZ⟩ := not_le_iff_exists_mem_notMem.mp hUZ
     have hρa : ρ * a * ρ⁻¹ = a := hρU a haU
     have haP : a ∈ N.P := hUP' haU
     have hZP : Subgroup.zpowers c ≤ N.P := (Subgroup.zpowers_le).mpr hcP
@@ -241,7 +220,7 @@ theorem ivk_1_3g : IVK_1_3g := by
         by_cases hxZ : x ∈ Subgroup.zpowers c
         · exact (Subgroup.zpowers_le).mpr hcl hxZ
         · have h1 : x * a⁻¹ ∈ Subgroup.zpowers c := by
-            rw [mem_mul_iff_of_index_two' hZidx hx (N.P.inv_mem haP)]
+            rw [mul_mem_iff_of_relIndex_two hZidx hx (N.P.inv_mem haP)]
             exact iff_of_false hxZ (fun h => haZ (by simpa using (Subgroup.zpowers c).inv_mem h))
           have h2 : x = (x * a⁻¹) * a := by group
           rw [h2]
@@ -258,9 +237,9 @@ theorem ivk_1_3g : IVK_1_3g := by
     have hsq : ∀ g ∈ N.Pt, g * g ∈ P₀ := by
       intro g hg
       by_cases hgP : g ∈ N.P
-      · exact mul_self_mem_of_index_two hidx hgP
+      · exact ovg_mul_self_mem hidx hgP
       · have hgt : g * N.t⁻¹ ∈ N.P := by
-          rw [mem_mul_iff_of_index_two' hidxPt hg (N.Pt.inv_mem htPt)]
+          rw [mul_mem_iff_of_relIndex_two hidxPt hg (N.Pt.inv_mem htPt)]
           have : N.t⁻¹ ∉ N.P := fun h => htP (by simpa using N.P.inv_mem h)
           exact iff_of_false hgP this
         have hg_eq : g = (g * N.t⁻¹) * N.t := by group
@@ -269,7 +248,7 @@ theorem ivk_1_3g : IVK_1_3g := by
           calc g * g = (g * N.t⁻¹) * N.t * ((g * N.t⁻¹) * N.t) := by rw [← hg_eq]
             _ = (g * N.t⁻¹) * (N.t * (g * N.t⁻¹) * N.t⁻¹) * (N.t * N.t) := by group
             _ = (g * N.t⁻¹) * (N.t * (g * N.t⁻¹) * N.t⁻¹) := by rw [ht2, mul_one]
-        rw [hgg, mem_mul_iff_of_index_two' hidx hgt htpP]
+        rw [hgg, mul_mem_iff_of_relIndex_two hidx hgt htpP]
         exact htN' _
     have : NeZero (2 ^ (n' + 1)) := ⟨by positivity⟩
     let c'P : ↥N.Pt := φt.symm (DihedralGroup.r 1)
@@ -337,7 +316,7 @@ theorem ivk_1_3g : IVK_1_3g := by
       exact Subgroup.mul_mem_sup hdP hr
     · right
       have hdt : d * N.t ∈ N.P := by
-        rw [mem_mul_iff_of_index_two' hidxPt hd htPt]
+        rw [mul_mem_iff_of_relIndex_two hidxPt hd htPt]
         exact iff_of_false hdP htP
       have hcommP : ⁅r, N.t⁆ ∈ N.P := by
         have hTT : ⁅r, N.t⁆ ∈ (N.T : Subgroup (MulAut K)) := by
@@ -360,7 +339,7 @@ theorem ivk_1_3g : IVK_1_3g := by
         simpa using this
       exact Subgroup.mul_mem_sup (N.P.mul_mem hdt hp4) hr
   have hSN : N.P ⊔ N.R ≤ Subgroup.normalizer (P₀ : Set (MulAut K)) :=
-    sup_le (le_normalizer_of_conj_mem _ _ hP₀P') (le_normalizer_of_conj_mem _ _ hRinv)
+    sup_le (le_normalizer_of_forward _ _ hP₀P') (le_normalizer_of_forward _ _ hRinv)
   have hST : N.P ⊔ N.R ≤ (N.T : Subgroup (MulAut K)) := sup_le hPT hRT
   have hmain : ∀ H : Subgroup (MulAut K), N.P ⊔ N.R ≤ H → H ≤ (N.T : Subgroup (MulAut K)) →
       N.t ∉ H → H = N.P ⊔ N.R := by

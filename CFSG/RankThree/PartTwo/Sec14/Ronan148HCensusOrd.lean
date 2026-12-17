@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 public import CFSG.Models.PGLOrders
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourOrders
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL52
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -201,7 +202,7 @@ theorem cardRow_seven_SL52 : CardRow (fun T _ => Nonempty (T ≃* projSL 5 (Galo
     have hc : Nat.card (projSL 5 (GaloisField 2 1)) = 9999360 := by
       rw [← Nat.card_congr (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.slEquivProjSL
         (by norm_num : 1 ≤ 5)).toEquiv]
-      exact CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L52.card_SL5
+      exact card_SL_five_two
     rw [hc] at hT
     norm_num at hT
 
@@ -261,7 +262,7 @@ theorem cardRow_spor_M23 :
     CardRow (fun T _ => Nonempty (T ≃* Blueprint.NativeSporadic.Carrier .M23)) :=
   cardRow_iso _ fun hT => by
     change Nat.card ↥Blueprint.NativeSporadic.M23 ∣ _ at hT
-    rw [CFSG.CGT.PushingUpLit.CGT6.card_nativeM23] at hT
+    rw [Sporadic.Schreier.m23_card] at hT
     norm_num at hT
 
 theorem olRow_spor_M23 :

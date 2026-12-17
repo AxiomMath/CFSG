@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S5Four
 public import CFSG.LargeExtraspecial.S5OneMain
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -14,13 +15,6 @@ open Subgroup CFSG.LargeExtraspecial.S4 CFSG.Open CFSG.ComponentClassification
 
 universe u
 
-theorem timmesfeldOddCore_normal (K : Type*) [Group K] : (timmesfeldOddCore K).Normal :=
-  CFSG.oddCore_normal K
-
-theorem odd_card_timmesfeldOddCore (K : Type*) [Group K] [Finite K] :
-    Odd (Nat.card (timmesfeldOddCore K)) :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := K)
-
 theorem le_timmesfeldOddCore {K : Type*} [Group K] {N : Subgroup K} (hN : N.Normal)
     (hodd : Odd (Nat.card N)) : N ≤ timmesfeldOddCore K :=
   le_sSup ⟨hN, hodd⟩
@@ -29,8 +23,8 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem card_oddCore_dvd_three (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g)
     (hn : 4 < S.width) : Nat.card (timmesfeldOddCore S.Mbar) ∣ 3 := by
-  have hON := timmesfeldOddCore_normal S.Mbar
-  have hodd := odd_card_timmesfeldOddCore S.Mbar
+  have hON := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar
+  have hodd := GF2Type.Smith1979.W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hcard : Nat.card ((timmesfeldOddCore S.Mbar).map S.Mbar.subtype) =
       Nat.card (timmesfeldOddCore S.Mbar) := card_map_of_injective S.Mbar.subtype_injective
   by_cases hbot : (timmesfeldOddCore S.Mbar).map S.Mbar.subtype = ⊥
@@ -57,7 +51,7 @@ theorem fitting_le_oddCore (S : Setting G) :
         PrimeCore.subgroup 2 S.Mbar :=
       comap_map_eq_self_of_injective S.Mbar.subtype_injective _
     have hsub : IsSubnormal ((PrimeCore.subgroup 2 S.Mbar).map S.Mbar.subtype) S.Mbar :=
-      CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf (map_subtype_le _)
+      Quasithin.A3.subnormal_of_normal (map_subtype_le _)
         (by rw [e]; exact hN)
     have h0 := eq_bot_of_isSubnormal_Mbar S hsub (hP.map S.Mbar.subtype)
     rw [(map_eq_bot_iff_of_injective _ S.Mbar.subtype_injective).mp h0]
@@ -141,7 +135,7 @@ theorem timmesfeld_5_5 (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
   refine ⟨h3, (timmesfeld_5_2 hCE hIrr H hNo C Q hn).resolve_left
     (timmesfeldLayer_ne_bot H hNo C hn), ?_⟩
   have hge : timmesfeldOddCore S.Mbar ≤ timmesfeldFitting S.Mbar := by
-    refine le_sSup ⟨timmesfeldOddCore_normal _, ?_⟩
+    refine le_sSup ⟨GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore _, ?_⟩
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hp : IsPGroup 3 (timmesfeldOddCore S.Mbar) := by
       rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h

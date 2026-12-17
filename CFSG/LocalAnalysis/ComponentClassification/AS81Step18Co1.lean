@@ -1,10 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Fusion
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Co1Cert
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
 public import CFSG.LargeExtraspecial.AS35DQ
 public import CFSG.Sporadic.Co1Block.Classes
+import Certificates.Kernel.LocalComp.Co1Fus
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Co1Tests
 
 public section
 
@@ -110,11 +111,6 @@ theorem not_mem_of_witness {Γ : Type*} [Group Γ] [Finite Γ] {τ x c : Γ} {p 
   rw [hord] at hdvd
   exact (Nat.not_even_iff_odd.mpr hN'o) (even_iff_two_dvd.mpr hdvd)
 
-theorem card_centralizer_conj_eq (k a : NativeSporadic.Co1) :
-    Nat.card (centralizer ({k * a * k⁻¹} : Set NativeSporadic.Co1)) =
-      Nat.card (centralizer ({a} : Set NativeSporadic.Co1)) := by
-  rw [CFSG.Sporadic.Co1Block.card_centralizer_equiv (MulAut.conj k) a, MulAut.conj_apply]
-
 section Model
 
 
@@ -163,7 +159,7 @@ theorem exists_sylow_centerIn_eq :
   obtain ⟨P, hQP, -⟩ := nativeSetting.exists_sylow_le_M
   refine ⟨P, isSylowOf_iff.mpr ⟨le_top, P.isPGroup, by
     rw [relIndex_top_right]; exact P.not_dvd_index⟩, ?_⟩
-  rw [centerIn_eq_map_center', nativeSetting.map_center_eq_zpowers P.isPGroup hQP]
+  rw [Sec2.centerIn_eq_map, nativeSetting.map_center_eq_zpowers P.isPGroup hQP]
   rfl
 
 theorem card_centerIn_of_isSylowOf {P : Subgroup NativeSporadic.Co1} (hP : IsSylowOf 2 P ⊤) :
@@ -237,7 +233,7 @@ theorem co1_fusion : ∀ Y : Subgroup NativeSporadic.Co1, ⊤ ≤ Y → Y ≤ �
   obtain ⟨kσ, hkσ⟩ := exists_conj_eq_aNC hσ hσc
   have hcardσ : Nat.card (⊤ ⊓ centralizer ({σ} : Set NativeSporadic.Co1) :
       Subgroup NativeSporadic.Co1) = 89181388800 := by
-    rw [top_inf_eq, ← hkσ, card_centralizer_conj_eq, card_centralizer_aNC]
+    rw [top_inf_eq, ← hkσ, Sporadic.Co1.Module.card_centralizer_conj, card_centralizer_aNC]
   have hτ' : orderOf (co1MatEquiv τ) = 2 := by rw [MulEquiv.orderOf_eq]; exact hτ
   rcases involution_classes.1 _ hτ' with h | h | h
   ·
@@ -248,7 +244,7 @@ theorem co1_fusion : ∀ Y : Subgroup NativeSporadic.Co1, ⊤ ≤ Y → Y ≤ �
       rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hg, co1MatEquiv_aNC]
     have hcard : Nat.card (centralizer ({τ} : Set NativeSporadic.Co1)) =
         Nat.card (centralizer ({aNC} : Set NativeSporadic.Co1)) := by
-      rw [← hg', card_centralizer_conj_eq]
+      rw [← hg', Sporadic.Co1.Module.card_centralizer_conj]
     apply not_two_dvd_relIndex_aNC
     have e1 := (centralizer ({τ} : Set NativeSporadic.Co1)).index_mul_card
     have e2 := (centralizer ({aNC} : Set NativeSporadic.Co1)).index_mul_card
@@ -264,11 +260,11 @@ theorem co1_fusion : ∀ Y : Subgroup NativeSporadic.Co1, ⊤ ≤ Y → Y ≤ �
     refine ⟨11, by norm_num, by norm_num, by rw [hcardσ]; norm_num, ?_⟩
     exact exists_witness_of_isConj iotaC_mem_GA h
       (fusCheck_sound (p := 11) (k := 1) rep_iotaC iotaC_mem_GA
-        co1Fus11_check)
+        CertificateChecks.KernelLC.Co1Fus.fus11)
   ·
     refine ⟨13, by norm_num, by norm_num, by rw [hcardσ]; norm_num, ?_⟩
     exact exists_witness_of_isConj A₁_mem h
-      (fusCheck_sound (p := 13) (k := 3) rep_A₁ A₁_mem co1Fus13_check)
+      (fusCheck_sound (p := 13) (k := 3) rep_A₁ A₁_mem CertificateChecks.KernelLC.Co1Fus.fus13)
 
 theorem co1_fusionModel :
     FusionModel (⊤ : Subgroup NativeSporadic.Co1) ⊤ where

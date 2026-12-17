@@ -57,8 +57,6 @@ theorem ne_of_chk {x : ℕ} (h : Bool.not (Nat.beq x 2) = true) : x ≠ 2 := by
   rw [Bool.not_eq_eq_eq_not, Bool.not_true] at h
   exact Nat.ne_of_beq_eq_false h
 
-theorem nil_ok : ∀ c ∈ ([] : List ℕ), okL c := fun _ h => absurd h List.not_mem_nil
-
 theorem rw_Y : RW (wordT 31671 (genTables orbLit) y13Letters) wY :=
   (rw_wordT y13Letters (letters_ok _)).word (by
     unfold y13Letters
@@ -80,7 +78,7 @@ theorem pin13_ok : fi23Pin13OK orbLit = true := by
   have hG := rw_G
   have hD := rw_D
   have t1 : eqTab (powT 31671 13 (wordT 31671 (genTables orbLit) y13Letters)) (idT 31671) = true :=
-    tabEq (rw_powT hY 13) rw_idT (wp_eq_of_eqB ch17403_y13 (ok_powW hY.2.1 13) nil_ok)
+    tabEq (rw_powT hY 13) rw_idT (wp_eq_of_eqB ch17403_y13 (ok_powW hY.2.1 13) CertificateChecks.KernelFi23Five.nil_ok)
   have t2 : eqTab (wordT 31671 (genTables orbLit) y13Letters) (idT 31671) = false :=
     eqTab_false (i := 2) (by norm_num) (by
       rw [hY.ap (by norm_num), rw_idT.ap (by norm_num)]
@@ -96,7 +94,7 @@ theorem pin13_ok : fi23Pin13OK orbLit = true := by
     tabEq (rw_compT hD hY) (rw_compT hY hD)
       (wp_eq_of_eqB ch17403_dy (ok_append hY.2.1 hD.2.1) (ok_append hD.2.1 hY.2.1))
   have t5 : eqTab (powT 31671 2 (dTable orbLit)) (idT 31671) = true :=
-    tabEq (rw_powT hD 2) rw_idT (wp_eq_of_eqB ch17403_d2 (ok_powW hD.2.1 2) nil_ok)
+    tabEq (rw_powT hD 2) rw_idT (wp_eq_of_eqB ch17403_d2 (ok_powW hD.2.1 2) CertificateChecks.KernelFi23Five.nil_ok)
   have t6 : eqTab (dTable orbLit) (idT 31671) = false :=
     eqTab_false (i := 2) (by norm_num) (by
       rw [hD.ap (by norm_num), rw_idT.ap (by norm_num)]

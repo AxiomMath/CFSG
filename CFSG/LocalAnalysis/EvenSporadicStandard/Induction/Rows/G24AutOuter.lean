@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutClasses
-public import Certificates.Certificate27204
+import Certificates.Kernel.G24Cls.C27204
 
 public section
 
@@ -43,7 +43,7 @@ theorem outer_facts :
       (Nat.card ↥(normalizer (twoBD : Set PP)) = 503193600 →
         ∀ s ∈ normalizer (twoBD : Set PP), s * s = 1 → s ∉ twoBD →
           ∃ d ∈ twoBD, d * s * d⁻¹ = o) := by
-  have h := Certificates.certificate27204
+  have h := CertificateChecks.KernelG24.Out27204.outer_ok
   have hX : permOfArr 1365 xa = xBar := strong0_eq
   have hY : permOfArr 1365 ya = yBar := strong1_eq
   rw [hX, hY] at h

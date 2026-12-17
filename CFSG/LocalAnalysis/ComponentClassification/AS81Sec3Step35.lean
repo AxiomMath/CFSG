@@ -3,6 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step34
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3BR
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,18 +72,6 @@ section Y1
 variable {G : Type} [Group G] [Finite G] {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G} {x : G}
   {Zs P T Q B₀ : Subgroup G} {z y : G} {D J U : Subgroup G}
 
-theorem isPGroup_zpowers_of_pow_three {M : Type*} [Group M] {k : M} {n : ℕ} (hk : k ^ 3 ^ n = 1) :
-    IsPGroup 3 (zpowers k) := by
-  rintro ⟨_, hy⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨n, Subtype.ext ?_⟩
-  change (k ^ i) ^ 3 ^ n = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-
-omit [Finite G] in
-theorem inv_mul_mul_eq_of_comm {a b : G} (h : b * a = a * b) : a⁻¹ * b * a = b := by
-  rw [mul_assoc, h, inv_mul_cancel_left]
-
 theorem exists_y₁
     (hSz : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y) :
     ∃ y₁ : G, y₁ ∈ centralizer (A : Set G) ∧ y₁ ∈ normalizer (R : Set G) ∧
@@ -127,7 +125,7 @@ theorem exists_y₁
     exact hAK _ h3 (pow_mem hy₁A _)
   have hy₁E : y * (f c)⁻¹ ∈ normalizer (E : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hFr.R_le_E hEAR]
-    exact mem_normalizer_sup (centralizer_le_normalizer _
+    exact mem_normalizer_sup_of_mem (centralizer_le_normalizer _
       (centralizer_le (by exact_mod_cast (inf_le_right : E ⊓ A ≤ A)) hy₁A)) hy₁R
   have hxA : x ∈ A := hS.le (Sec3.mem_centerIn_A₁ hS.toSec3Pre).1
   have hy₁x : y * (f c)⁻¹ ∈ centralizer ({x} : Set G) :=
@@ -135,8 +133,8 @@ theorem exists_y₁
   have hy₁P : y * (f c)⁻¹ ∈ normalizer (P : Set G) := by
     rw [hSz.P_eq]
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (mem_normalizer_inf (Sec3.centralizer_le_normalizer_sec3B A₁ x hy₁x)
-        (mem_normalizer_normalizer hy₁E))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Sec3.centralizer_le_normalizer_sec3B A₁ x hy₁x)
+        (mem_normalizer_normalizer_of hy₁E))
   refine ⟨y * (f c)⁻¹, hy₁A, hy₁R, fun r hr hr1 => ?_, ⟨k, hy₁3⟩, hy₁E, hy₁P⟩
   have hs : y⁻¹ * r * y ∈ R := by
     have h := (mem_normalizer_iff.mp (inv_mem hyR) r).mp hr
@@ -245,7 +243,7 @@ theorem inf_centralizer_le (hSz : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y) 
         have hz : zpowers s = R ⊓ centralizer ({p} : Set G) :=
           eq_of_le_of_card_ge (zpowers_le.mpr hsC) (by rw [h, Nat.card_zpowers, hs2])
         have h1 : y₁⁻¹ * s * y₁ ∈ zpowers s := hz ▸ hτs
-        exact hτs1 (Sec3.eq_of_mem_zpowers hs2 h1 hτs1')
+        exact hτs1 (OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one hs2 h1 hτs1')
       · exact h
     have hCR : R ⊓ centralizer ({p} : Set G) = R :=
       eq_of_le_of_card_ge inf_le_left (by rw [h4, hFr.cardR])
@@ -261,7 +259,7 @@ theorem inf_centralizer_le (hSz : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y) 
     have h1 : p ∈ P ⊓ centralizer (E : Set G) :=
       ⟨hp, mem_centralizer_iff.mpr fun e he => (mem_centralizer_singleton_iff.mp (hEp he))⟩
     rwa [hSz.P_cE] at h1
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hFr.R_le_E hEAR hpE
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hFr.R_le_E hEAR hpE
   have hya : y₁⁻¹ * a * y₁ = a := inv_mul_mul_eq_of_comm (mem_centralizer_iff.mp hy₁A a ha.2)
   have hyr : y₁⁻¹ * r * y₁ = r := by
     have h1 : y₁⁻¹ * (a * r) * y₁ = a * r := inv_mul_mul_eq_of_comm hpy'
@@ -276,7 +274,7 @@ theorem R_inf_centralizer_P (hSz : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y)
     R ⊓ centralizer (P : Set G) = ⊥ := by
   have hS := hSz.setting
   have hFr := hS.frame
-  have hKte := AS76b.tightlyEmbedded_centralizer hS.base.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hS.base.hyp.standard
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hFr.elemE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hPX := P_le_X hSz
@@ -339,7 +337,7 @@ theorem P_le_centralizer_D
   obtain ⟨hDxA, -, -⟩ := sec3D_model hD
   have hDA : D ≤ A := (le_sup_left.trans hDxA).trans inf_le_left
   have hPD := P_le_normalizer_D hD
-  have hY3 := isPGroup_zpowers_of_pow_three hk
+  have hY3 := RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hk
   have hYP : zpowers y₁ ≤ normalizer (P : Set G) := zpowers_le.mpr hy₁P
   have hcop : Nat.Coprime 3 (Nat.card P) := by
     rw [hSz.P_card]
@@ -360,7 +358,7 @@ theorem P_le_centralizer_D
     rw [commutator_comm, commutator_eq_bot_iff_le_centralizer.mpr hYD]
   have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
   have hC : P ⊓ centralizer ((zpowers y₁ : Subgroup G) : Set G) ≤ centralizer (D : Set G) := by
-    rw [Sec3.centralizer_zpowers]
+    rw [centralizer_zpowers']
     refine (inf_centralizer_le hSz hy₁A hy₁R hy₁t).trans ?_
     rw [hD.center_D]
     exact fun w hw => hw.2
@@ -425,7 +423,7 @@ theorem step35_of
       exact h hwR
     have hwI : w ∈ normalizer
         ((A ⊓ normalizer ((E ⊓ A : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf hwA (mem_normalizer_normalizer (mem_normalizer_inf hwE hwA))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwA (mem_normalizer_normalizer_of (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwE hwA))
     rw [hD.D_eq]
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hwI
   ·

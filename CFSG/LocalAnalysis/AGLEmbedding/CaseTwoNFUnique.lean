@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCaseBCenter
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeUnique
 import CFSG.LocalAnalysis.AGLEmbedding.Sp48OrbitOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -240,7 +242,7 @@ theorem D1PhaseThree.false_of_kline_unique (h : D1PhaseThree p P M H R) (hR : Is
       intro x hx
       rw [Subgroup.mem_normalizer_iff]
       intro y
-      have hxC := mem_normalizer_centralizer (hXN hx)
+      have hxC := mem_normalizer_centralizer_of_mem (hXN hx)
       constructor
       · rintro ⟨hyX, hyC⟩
         exact ⟨X.mul_mem (X.mul_mem hx hyX) (X.inv_mem hx),

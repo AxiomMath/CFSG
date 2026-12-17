@@ -26,12 +26,6 @@ theorem ggNSPosPA_ggConjAut_mul {G : Type} [Group G] {Bs : Subgroup G} {g h : G}
   rw [MulAut.mul_apply, ggConjAut_apply, ggConjAut_apply, ggConjAut_apply]
   group
 
-theorem ggNSPosPA_ggConjAut_congr {G : Type} [Group G] {Bs : Subgroup G} {g h : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (hh : h ∈ Subgroup.normalizer (Bs : Set G))
-    (heq : g = h) : ggConjAut Bs hg = ggConjAut Bs hh := by
-  subst heq
-  exact congrArg (fun p => ggConjAut Bs p) (Subsingleton.elim hg hh)
-
 noncomputable def ggNSPosPA_permAutHom {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     {ψ : Su K 2 f n →* G} (h : GGNSLocalHyp p B Bs K f n ψ)
@@ -79,7 +73,7 @@ theorem ggNSPosPA_permutationGL_eq_permSU {K : Type} [Field K] [Finite K] [CharP
 theorem ggNSPosPA_diag_centralizes {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
     (_h : GGNSLocalHyp p B Bs K f n ψ) (hd : GGActsDiagonally (p := 2) (f := f) ψ Bs)
-    {u : Su K 2 f n} (hu : ∃ d : Fin n → Kˣ, (u : GL (Fin n) K) = TauCeti.diagGL d)
+    {u : Su K 2 f n} (hu : ∃ d : Fin n → Kˣ, (u : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal d)
     {b : G} (hb : b ∈ Bs) : ψ u * b = b * ψ u := by
   obtain ⟨d, hd_eq⟩ := hu
   obtain ⟨g, hgdiag, hgind⟩ := hd b hb
@@ -125,8 +119,8 @@ theorem ggNSPosPA_permAutHom_surjective {G : Type} [Group G] [Finite G] {p : ℕ
   obtain ⟨d, σ, hx⟩ := ggNSPosPA_monomial_of_mem_normalizer h hd hgN
   let P : Su K 2 f n := ggPermSU (K := K) (f := f) σ⁻¹
   let u : Su K 2 f n := x * P⁻¹
-  have hu : (u : GL (Fin n) K) = TauCeti.diagGL d := by
-    show (x : GL (Fin n) K) * (P : GL (Fin n) K)⁻¹ = TauCeti.diagGL d
+  have hu : (u : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal d := by
+    show (x : GL (Fin n) K) * (P : GL (Fin n) K)⁻¹ = Matrix.GeneralLinearGroup.diagonal d
     rw [show (P : GL (Fin n) K) = (ggPermSU (K := K) (f := f) σ⁻¹ : GL (Fin n) K) from rfl,
       ← ggNSPosPA_permutationGL_eq_permSU σ, hx]
     group

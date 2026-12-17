@@ -46,8 +46,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.FFC4Res
@@ -101,6 +99,10 @@ public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.RankThree.PartTwo.Sec4.Item47
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Open.Defs_7
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -115,7 +117,7 @@ theorem dvd_card_bar2_of_isL2 {L : Subgroup G} {p n : ℕ} (h : IsL2 (Bar2 L) n)
     (hdvd : p ∣ 2 ^ n + 1) : p ∣ Nat.card (Bar2 L) := by
   rw [card_of_isL2 h]
   exact dvd_mul_of_dvd_right
-    (CFSG.RankThree.PartOne.K1320.dvd_two_pow_double_sub_one hdvd) _
+    (dvd_two_pow_double_sub_one hdvd) _
 
 omit [Finite G] in
 theorem dvd_card_bar2_of_isSz {L : Subgroup G} {p n : ℕ} (h : IsSz (Bar2 L) n)
@@ -141,7 +143,7 @@ theorem dvd_card_bar2_of_isSz {L : Subgroup G} {p n : ℕ} (h : IsSz (Bar2 L) n)
   have hq : 2 ^ (2 * n) = (2 ^ (2 * a + 1)) ^ 2 := by
     rw [hf, mul_comm 2 (2 * a + 1), pow_mul]
   have hdvd' : p ∣ (2 ^ (2 * a + 1)) ^ 2 + 1 := by rwa [← hq]
-  rw [hcard, CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+  rw [hcard, BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hdvd' _) _
 
 omit [Finite G] in
@@ -155,7 +157,7 @@ theorem dvd_card_bar2_of_isSp4 {L : Subgroup G} {p n : ℕ} (h : IsSp4 (Bar2 L) 
   have hn1 : 1 ≤ n := h.admissible.2.1
   rw [CFSG.GroupTheory.ordBC_two_two_pow hn1]
   have h2 : p ∣ (2 ^ n) ^ 2 - 1 := by
-    have h := CFSG.RankThree.PartOne.K1320.dvd_two_pow_double_sub_one hdvd
+    have h := dvd_two_pow_double_sub_one hdvd
     rwa [show 2 ^ (2 * n) = (2 ^ n) ^ 2 by rw [mul_comm 2 n, pow_mul]] at h
   exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_left h2 _) _
 
@@ -170,7 +172,7 @@ theorem dvd_card_bar2_of_isG2
   show p ∣ ordG2 (2 ^ n)
   unfold ordG2
   have h2 : p ∣ (2 ^ n) ^ 2 - 1 := by
-    have h := CFSG.RankThree.PartOne.K1320.dvd_two_pow_double_sub_one hdvd
+    have h := dvd_two_pow_double_sub_one hdvd
     simpa [show 2 ^ (2 * n) = (2 ^ n) ^ 2 by rw [mul_comm 2 n, pow_mul]] using h
   exact dvd_mul_of_dvd_right h2 _
 
@@ -188,7 +190,7 @@ theorem dvd_card_bar2_of_isU4 {L : Subgroup G} {p n : ℕ} (hp : p.Prime)
   set q := 2 ^ n with hq
   set g := Nat.gcd 4 (q + 1)
   have h2 : p ∣ q ^ 2 - 1 := by
-    have h := CFSG.RankThree.PartOne.K1320.dvd_two_pow_double_sub_one hdvd
+    have h := dvd_two_pow_double_sub_one hdvd
     have hpow : 2 ^ (2 * n) = q ^ 2 := by
       rw [hq, mul_comm 2 n, pow_mul]
     simpa [hpow] using h
@@ -259,9 +261,9 @@ private theorem mem_calL2_or_calL3_of_p42_2 {D : Data G} {p : ℕ}
   have hpL : p ∈ piSet L := by
     refine ⟨hp_prime, ?_⟩
     rcases hshape with ⟨hL2, hcong⟩ | ⟨hSz, hcong⟩
-    · exact (dvd_card_bar2_of_isL2 hL2 (UC22.uc22p22r_dvd_succ hcong)).trans
+    · exact (dvd_card_bar2_of_isL2 hL2 (dvd_of_cong hcong)).trans
         (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))
-    · exact (dvd_card_bar2_of_isSz hSz (UC22.uc22p22r_dvd_succ hcong)).trans
+    · exact (dvd_card_bar2_of_isSz hSz (dvd_of_cong hcong)).trans
         (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))
   have hXmem : X ∈ calLpStar D p := ⟨L, ⟨hL, hpL⟩, hXdef⟩
   by_cases hA5 : IsA5xA5 (Bar2 X)
@@ -324,10 +326,10 @@ private theorem mem_calL1_of_p42_4
     refine ⟨hp_prime, ?_⟩
     rcases hshape with hSp4 | hG2
     · exact (dvd_card_bar2_of_isSp4 (hXL ▸ hSp4)
-        (UC22.uc22p22r_dvd_succ hcong)).trans
+        (dvd_of_cong hcong)).trans
         (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))
     · exact (dvd_card_bar2_of_isG2 (hXL ▸ hG2)
-        (UC22.uc22p22r_dvd_succ hcong)).trans
+        (dvd_of_cong hcong)).trans
         (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))
   have hXmem : X ∈ calLpStar D p := ⟨L, ⟨hL, hpL⟩, hXdef⟩
   have hshape' : IsG2 (Bar2 X) n ∨ IsSp4 (Bar2 X) n ∨ IsU4 (Bar2 X) n := by
@@ -346,7 +348,7 @@ private theorem mem_calL1_of_p42_5 {D : Data G} {p : ℕ}
   have hXL : X = L := hXdef.trans (conjClosure_eq_self_of_isSimpleGroup_bar2 hL (hXdef ▸ hsimple))
   have hpL : p ∈ piSet L :=
     ⟨hp_prime, (dvd_card_bar2_of_isU4 hp_prime (D.sig_prime p hp).2 (hXL ▸ hU4)
-      (UC22.uc22p22r_dvd_succ hcong)).trans
+      (dvd_of_cong hcong)).trans
       (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))⟩
   exact ⟨⟨L, ⟨hL, hpL⟩, hXdef⟩, Or.inl ⟨n, Or.inr (Or.inr hU4)⟩⟩
 

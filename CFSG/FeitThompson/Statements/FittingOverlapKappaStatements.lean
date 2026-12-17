@@ -794,3 +794,122 @@ end Statements
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+open CFSG.FeitThompson
+open CFSG.FeitThompson (conjSubgroup conjSubgroup_eq mem_conjSubgroup hallCoreIn hallCoreIn_eq hallCoreIn_le)
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem natCard_conjSubgroup (Y : Subgroup G) (g : G) :
+    Nat.card ↥(conjSubgroup Y g) = Nat.card ↥Y := by
+  rw [conjSubgroup_eq]
+  exact Subgroup.card_map_of_injective fun _ _ h => (MulAut.conj g⁻¹).injective h
+
+end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson.Proofs.TypeIISupport
+open Subgroup
+open CFSG.FeitThompson
+open CFSG.FeitThompson (conjSubgroup conjSubgroup_eq hallCoreIn hallCoreIn_eq hallCoreIn_le)
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem natCard_hallCore_eq_natCard_hallCoreIn (L : Subgroup G) :
+    Nat.card ↥(hallCore ↥L) = Nat.card ↥(hallCoreIn L) := by
+  rw [hallCoreIn_eq, Subgroup.card_map_of_injective L.subtype_injective]
+
+end CFSG.FeitThompson.Proofs.TypeIISupport
+
+namespace CFSG.FeitThompson.Proofs.OppositeSupportingKernelGrowth
+open Subgroup
+open CFSG.FeitThompson
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem conjSubgroup_sup (Y Z : Subgroup G) (g : G) :
+    conjSubgroup (Y ⊔ Z) g = conjSubgroup Y g ⊔ conjSubgroup Z g := by
+  rw [conjSubgroup_eq, conjSubgroup_eq, conjSubgroup_eq, Subgroup.map_sup]
+
+end CFSG.FeitThompson.Proofs.OppositeSupportingKernelGrowth
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.FeitThompson.subgroupOf_hallCoreIn_eq (M : Subgroup G) : (hallCoreIn M).subgroupOf M = hallCore ↥M :=
+  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
+
+end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson.LocalTypeIAlternative
+open Subgroup
+open _root_.CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+public theorem exists_isSylowProduct (X : Subgroup G) (π : Set ℕ) :
+    ∃ Y : Subgroup G, IsSylowProduct Y X π := by
+  classical
+  refine ⟨_, fun p => if hp : p.Prime then
+      have := Fact.mk hp
+      ((Classical.arbitrary (Sylow p ↥X) : Subgroup ↥X)).map X.subtype
+    else ⊥, fun p _ _ => ?_, rfl⟩
+  by_cases hp : p.Prime
+  · have := Fact.mk hp
+    refine ⟨?_, ?_⟩
+    · simp only [dite_eq_left hp]
+      exact Subgroup.map_subtype_le _
+    · simp only [dite_eq_left hp]
+      rw [Subgroup.card_map_of_injective X.subtype_injective]
+      exact (Classical.arbitrary (Sylow p ↥X)).card_eq_multiplicity
+  · refine ⟨?_, ?_⟩
+    · simp only [dite_eq_right hp]
+      exact bot_le
+    · simp only [dite_eq_right hp, Nat.factorization_eq_zero_of_not_prime _ hp, pow_zero,
+        Subgroup.card_bot]
+
+end CFSG.FeitThompson.LocalTypeIAlternative
+
+namespace CFSG.FeitThompson
+open Subgroup
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem natCard_hallCoreIn (M : Subgroup G) :
+    Nat.card (hallCoreIn M) = Nat.card (hallCore M) := by
+  rw [hallCoreIn_eq, Subgroup.card_subtype]
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+open _root_.CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+public theorem kappaPrimes_nonempty_of_isHallPiSubgroup_ne_bot [Finite G] {M K : Subgroup G} (hKM : K ≤ M)
+    (hK : IsHallPiSubgroup (kappaPrimes M) (K.subgroupOf M)) (hKbot : K ≠ ⊥) :
+    (kappaPrimes M).Nonempty := by
+  obtain ⟨p, hp, hpK⟩ := Nat.exists_prime_and_dvd (n := Nat.card ↥K)
+    (fun h => hKbot (Subgroup.card_eq_one.1 h))
+  refine ⟨p, isPiSubgroup_iff.1 hK.isPiSubgroup p ?_⟩
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv]
+  exact Nat.mem_primeFactors.2 ⟨hp, hpK, Nat.card_pos.ne'⟩
+
+end CFSG.FeitThompson

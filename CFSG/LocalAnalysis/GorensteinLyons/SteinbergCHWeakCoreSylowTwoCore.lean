@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreInternal
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreAbsorption
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.LargeEvenClassification.WeakCore
 
 public section
 
@@ -17,15 +18,9 @@ namespace SteinbergCH
 
 open CFSG.LargeEvenClassification.Helpers (weakTwoGeneratedPCore WeakCoreLocal)
 
-theorem glaWeakCore_eq_weakTwoGeneratedPCore {G : Type*} [Group G] [Finite G] (p : ℕ)
-    (P : Subgroup G) : GLAWeakCore p P = weakTwoGeneratedPCore p P := by
-  refine le_antisymm (sSup_le ?_) (iSup_le fun Q => le_sSup ⟨Q.1, Q.2.1, Q.2.2.1, Q.2.2.2, rfl⟩)
-  rintro _ ⟨Q, hQP, h2, h3, rfl⟩
-  exact CFSG.LargeEvenClassification.Helpers.eligible_normalizer_le_weak_core P Q ⟨hQP, h2, h3⟩
-
 theorem glaWeakCoreLocal_iff {G : Type*} [Group G] [Finite G] (p : ℕ) :
     GLAWeakCoreLocal G p ↔ WeakCoreLocal p G := by
-  simp only [GLAWeakCoreLocal, WeakCoreLocal, glaWeakCore_eq_weakTwoGeneratedPCore]
+  simp only [GLAWeakCoreLocal, WeakCoreLocal, GLTheoremB.glaWeakCore_eq_weakTwoGeneratedPCore]
 
 theorem inSubgroup_pCore_two_eq_pCoreOf {G : Type*} [Group G] (H : Subgroup G) :
     CFSG.inSubgroup (CFSG.pCore 2) H = pCoreOf 2 H := by
@@ -79,7 +74,7 @@ theorem weakCore_sylow_facts {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.
       CFSG.inSubgroup (CFSG.pCore 2) (GLAWeakCore p (P : Subgroup G)) ≠ ⊥) := by
   have := Fact.mk hp
   have hp1 := hp.one_lt
-  have hWeq := glaWeakCore_eq_weakTwoGeneratedPCore p (P : Subgroup G)
+  have hWeq := GLTheoremB.glaWeakCore_eq_weakTwoGeneratedPCore p (P : Subgroup G)
   have hPW : (P : Subgroup G) ≤ GLAWeakCore p (P : Subgroup G) :=
     le_normalizer.trans (DeltaWeakCore.normalizer_le_weakCore le_rfl (by omega)
       (hP3.trans (CFSG.SectionRank.pRank_mono hp1 le_sup_left)))
@@ -91,7 +86,7 @@ theorem weakCore_sylow_facts {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.
     le_antisymm (CFSG.SectionRank.pRank_mono hp1 le_top)
       (hrankP ▸ CFSG.SectionRank.pRank_mono hp1 hPW), hrankP, ?_, hNP,
     normalizer_eq_mul_normalizer_sylow hp P hPW hNP, ?_⟩
-  · rw [hWeq, glaWeakCore_eq_weakTwoGeneratedPCore]
+  · rw [hWeq, GLTheoremB.glaWeakCore_eq_weakTwoGeneratedPCore]
     exact CFSG.LargeEvenClassification.Helpers.weak_core_internal_eq_top hp1 _ (hWeq ▸ hPW)
   · rw [inSubgroup_pCore_two_eq_pCoreOf, glaWeakCoreLocal_iff, hWeq]
     exact CFSG.LargeEvenClassification.Helpers.weak_core_internal_locality_iff hp P hP3

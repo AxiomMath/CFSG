@@ -140,7 +140,7 @@ theorem relIndex_centralizer_le (hI : L2OddInnerFact) {E : Subgroup G}
     rw [← Subgroup.relIndex_map_map_of_injective _ _
       (fun a b h => (MulAut.conj x).injective h : Function.Injective (MulAut.conj x).toMonoidHom)]
     change (conjSub x (Subgroup.centralizer (V : Set G))).relIndex (conjSub x E) = _
-    rw [← conjSub_centralizer, F7.conjSub_eq_of_mem_normalizer hxN]
+    rw [← conjSub_centralizer, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxN]
   rw [h1]
   exact (Subgroup.relIndex_le_of_le_right hxE (Subgroup.index_ne_zero_of_finite)).trans
     (s.relIndex_centralizer_T_le hI)
@@ -151,7 +151,7 @@ theorem le_relIndex_centralizer (hI : L2OddInnerFact) {E : Subgroup G}
     2 ^ n ≤ (Subgroup.centralizer (E : Set G)).relIndex V := by
   obtain ⟨e, heE, heC⟩ := Set.not_subset.mp hEC
   obtain ⟨x, hxN, hxE⟩ := s.exists_conj_le_T hEN hE
-  have hxV := F7.conjSub_eq_of_mem_normalizer hxN
+  have hxV := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxN
   have htT : x * e * x⁻¹ ∈ T := hxE (mul_mem_conjSub heE)
   have htC : x * e * x⁻¹ ∉ Subgroup.centralizer (V : Set G) := fun h => by
     apply heC

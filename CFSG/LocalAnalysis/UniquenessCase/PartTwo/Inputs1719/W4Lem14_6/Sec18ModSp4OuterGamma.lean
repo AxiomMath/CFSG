@@ -88,7 +88,7 @@ theorem sum_weight_le_codim_of_gsIrreducible (hF : Fintype.card F = 2 ^ f) (hf :
     have := hs (τ g) w
     rw [hττ] at this
     exact this.symm
-  obtain ⟨Ur, hUr⟩ := exists_isAtom_subrep ρ'
+  obtain ⟨Ur, hUr⟩ := QuasithinUnique.Setup.X7a.exists_atom_subrep ρ'
   set U : Submodule F W := Ur.toSubmodule with hUdef
   have hUne : U ≠ ⊥ := fun h => hUr.1 (Subrepresentation.toSubmodule_injective h)
   have hUG : ∀ g, ∀ u ∈ U, ρ' g u ∈ U := fun g u hu => Ur.apply_mem_toSubmodule g hu
@@ -153,8 +153,8 @@ theorem sum_weight_le_codim_of_gsIrreducible (hF : Fintype.card F = 2 ^ f) (hf :
           Matrix.mulVecLin (tensorRepS (F := F) F A (τ g)) ∘ₗ S₀ :=
         LinearMap.ext fun v => hS₀T g v
       have hT : ∀ M : Matrix (↥A → Fin 4) (↥A → Fin 4) F,
-          LinearMap.toMatrix' (Matrix.mulVecLin M) = M := fun M => by
-        rw [← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
+          LinearMap.toMatrix' (Matrix.mulVecLin M) = M := fun M =>
+        Matrix.toMatrix'_mulVecLin M
       have h2 := congrArg LinearMap.toMatrix' h1
       rw [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, hT, hT] at h2
       exact h2
@@ -163,12 +163,12 @@ theorem sum_weight_le_codim_of_gsIrreducible (hF : Fintype.card F = 2 ^ f) (hf :
       have h1 : Matrix.mulVecLin (S - 1) =
           eL.symm.toLinearMap ∘ₗ (s'.toLinearMap - 1) ∘ₗ eL.toLinearMap := by
         have : Matrix.mulVecLin (S - 1) = S₀ - LinearMap.id := by
-          rw [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+          rw [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply',
+            Matrix.mulVecLin_one, LinearMap.mulVecLin_toMatrix']
         rw [this]
         refine LinearMap.ext fun v => ?_
         simp [hS₀apply]
-      unfold Matrix.rank
-      rw [h1, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range eL)]
+      rw [← Matrix.finrank_range_mulVecLin, h1, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range eL)]
       exact LinearEquiv.finrank_map_eq eL.symm _
     have hmult : ∀ C ∈ O, 3 * C.card * repMultiplicity ρ' (matRep (tensorRepS (F := F) F C)) ≤
         if C = A then 3 * A.card else 0 := by
@@ -272,7 +272,7 @@ theorem sum_weight_le_codim (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     intro W _ _ ρ'
     ext v
     simp only [mem_repFixedSpace, Set.mem_singleton_iff, forall_eq, LinearMap.mem_ker,
-      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, repLinEquiv_apply,
+      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, repLinEquiv_apply,
       sub_eq_zero]
   have key := rep_induction (k := F) (G := ↥Γ)
     (fun {W} _ _ _ ρ' => ∑ C ∈ O, 3 * C.card *

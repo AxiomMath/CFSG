@@ -10,6 +10,7 @@ import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveSylow
 import CFSG.GroupTheory.AllPSubgroupsIsCyclicOfPRankLeOne
 import CFSG.GroupTheory.SupCommute
 import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmGroup
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 

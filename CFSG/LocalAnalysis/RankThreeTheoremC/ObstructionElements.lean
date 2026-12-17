@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Basic
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -171,19 +172,6 @@ theorem exists_pow_eq_one_normalizer_le_of_isCyclic {p : ℕ} (hprime : p.Prime)
   exact mem_normalizer_iff_map_conj_eq.mpr
     (Subgroup.eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge)
 
-omit [Finite G] in
-theorem normalizer_zpowers_le_normalizer_centralizer (x : G) :
-    normalizer ((zpowers x : Subgroup G) : Set G) ≤
-      normalizer ((centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  have hCeq : centralizer ({x} : Set G) = centralizer ((zpowers x : Subgroup G) : Set G) := by
-    rw [zpowers_eq_closure, centralizer_closure]
-  intro n hn
-  have hn' : (zpowers x).map (MulAut.conj n).toMonoidHom = zpowers x :=
-    mem_normalizer_iff_map_conj_eq.mp hn
-  apply mem_normalizer_iff_map_conj_eq.mpr
-  change (centralizer ({x} : Set G)).map (MulAut.conj n).toMonoidHom = centralizer ({x} : Set G)
-  rw [hCeq, centralizer_map_automorphism, hn']
-
 theorem normalizer_zpowers_le_of_centralizer_le (hS : Setting G) (hU0 : FullCoreLocal G)
     {p : ℕ} (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M : Subgroup G}
     (hM : IsCoreMaxLocal p P M) {x : G}
@@ -202,7 +190,7 @@ theorem normalizer_zpowers_le_of_centralizer_le (hS : Setting G) (hU0 : FullCore
   have hSM : normalizer (S : Set G) ≤ M :=
     normalizer_le_of_le_of_two_le_pRank hS hU0 hp hM hSsyl.isPGroup (hSsyl.le.trans hCM)
       (h2.trans (pRank_mono p hprime.one_lt hPCS))
-  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer x)
+  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer' x)
     hSsyl).trans (sup_le hCM hSM)
 
 theorem exists_centralizer_not_le_of_not_gamma_one_le (hS : Setting G) (hU0 : FullCoreLocal G)

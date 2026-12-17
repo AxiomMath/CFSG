@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofCases
 public import CFSG.CGT.T75N.L29Kernel
 public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofCases
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -114,32 +117,6 @@ theorem eq_of_le_of_natural {K Q V : Subgroup G} {F : Type} [Field F]
   rw [← hqq]
   exact hq'V
 
-omit [Finite G] in
-theorem le_normalizer_commutator_right (H K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ k ∈ K, ∀ y ∈ ⁅H, K⁆, k * y * k⁻¹ ∈ ⁅H, K⁆ := by
-    intro k hk y hy
-    induction hy using Subgroup.closure_induction with
-    | mem z hz =>
-      obtain ⟨h, hh, a, ha, rfl⟩ := hz
-      have e : k * ⁅h, a⁆ * k⁻¹ = ⁅h, k⁆⁻¹ * ⁅h, k * a⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact mul_mem (inv_mem (Subgroup.commutator_mem_commutator hh hk))
-        (Subgroup.commutator_mem_commutator hh (mul_mem hk ha))
-    | one => simp
-    | mul y z _ _ hy hz =>
-      rw [show k * (y * z) * k⁻¹ = (k * y * k⁻¹) * (k * z * k⁻¹) by group]
-      exact mul_mem hy hz
-    | inv y _ hy =>
-      rw [show k * y⁻¹ * k⁻¹ = (k * y * k⁻¹)⁻¹ by group]
-      exact inv_mem hy
-  intro k hk
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨key k hk y, fun h => ?_⟩
-  have := key k⁻¹ (inv_mem hk) _ h
-  rwa [show k⁻¹ * (k * y * k⁻¹) * k⁻¹⁻¹ = y by group] at this
-
 theorem vTwenty_eq_c134Q_of_natural_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (hT : Ctx20 G A M L N c T)
     (h207 : kTwenty M c ⊓ Subgroup.centralizer (zTwenty T : Set G) ≤ N)
@@ -157,7 +134,7 @@ theorem vTwenty_eq_c134Q_of_natural_core {A M L N : Subgroup G} {c : G} {T : Sub
   eq_of_le_of_natural α hαs hKQ β hβinj hβ
     (Subgroup.commutator_mono (fun _ hz => (mem_center_pCoreOf_of_mem_zTwenty_core hT hz).1)
       le_rfl)
-    (le_normalizer_commutator_right _ _)
+    (le_normalizer_commutator_right' _ _)
     (fun h => hKN ((le_inf le_rfl (Subgroup.le_centralizer_iff.mp
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h))).trans h207))
 
@@ -264,7 +241,7 @@ theorem eq_of_card_sl3_eq {F F' : Type} [Field F] [Field F'] [Finite F] [Finite 
     rw [LinearFlag.card_SL_eq (by norm_num), hK, show (3 * (3 - 1) / 2 : ℕ) = 3 by norm_num,
       show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num), ← pow_mul, ← pow_mul]
   rw [e hF, e hF'] at h
-  have := eq_of_two_pow_mul_eq ((hodd _ (by omega)).mul (hodd _ (by omega)))
+  have := two_pow_mul_odd_eq ((hodd _ (by omega)).mul (hodd _ (by omega)))
     ((hodd _ (by omega)).mul (hodd _ (by omega))) h
   omega
 

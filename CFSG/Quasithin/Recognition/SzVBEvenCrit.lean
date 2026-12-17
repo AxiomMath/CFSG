@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzVBEvenDist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
 
 section Crit
-
-private theorem eq_of_ne_bot_of_le_of_card_eq_two {C Z : Subgroup G} (hne : C ≠ ⊥) (hle : C ≤ Z)
-    (hZ : Nat.card Z = 2) : C = Z := by
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  have h1 : Nat.card C ≠ 1 := fun h => hne (Subgroup.card_eq_one.mp h)
-  have h0 : 0 < Nat.card C := Nat.card_pos
-  omega
 
 variable (hC : GeoCtx G₀ G₁ G₂ T V z)
 
@@ -74,8 +68,8 @@ theorem commutator_eq_Zv_of_geo (hev : Even (critDist G₀ G₁ G₂ V))
     rw [Subgroup.commutator_comm]
     exact (Subgroup.commutator_mono (Vv_le_Vv_of_adj hadj2.symm hpb0)
       (Vv_le_pCoreOf_of_dist_lt hC hp0 d2)).trans (commutator_Vv_pCoreOf_le_Zv hC hpb1)
-  exact ⟨hne, hle, eq_of_ne_bot_of_le_of_card_eq_two hne hle1 (card_Zv hC hp1),
-    eq_of_ne_bot_of_le_of_card_eq_two hne hle2 (card_Zv hC hpb1)⟩
+  exact ⟨hne, hle, eq_of_ne_bot_of_le_card_two hne hle1 (card_Zv hC hp1),
+    eq_of_ne_bot_of_le_card_two hne hle2 (card_Zv hC hpb1)⟩
 
 theorem exists_crit_geodesic :
     ∃ p : ℕ → CosetGeom G₀ G₁ G₂, IsGeo p (critDist G₀ G₁ G₂ V) ∧ p 0 = γ₀ G₀ G₁ G₂ ∧

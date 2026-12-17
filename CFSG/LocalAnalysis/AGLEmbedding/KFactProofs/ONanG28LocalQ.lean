@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalSylow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28Generic
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -44,20 +46,20 @@ theorem bE_pow_three : bE M bi ^ 3 = 1 := by
 include hq in
 theorem zE_comm_bE : zE M * bE M bi = bE M bi * zE M := by
   obtain ⟨hbi, -, -, -, -, -, h5, -⟩ := qOK_spec hq
-  exact (M.eq_iff_codes (valid_mulCode valid_tzc (valid_txL hbi))
-    (valid_mulCode (valid_txL hbi) valid_tzc)
-    (M.rho_mul_code valid_tzc (valid_txL hbi) (rho_zE M) (rho_bE M hbi))
-    (M.rho_mul_code (valid_txL hbi) valid_tzc (rho_bE M hbi) (rho_zE M))).2 h5
+  exact (M.eq_iff_codes (valid_mulCode Certificates.Kernel.CertF8.valid_tzc (valid_txL hbi))
+    (valid_mulCode (valid_txL hbi) Certificates.Kernel.CertF8.valid_tzc)
+    (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc (valid_txL hbi) (rho_zE M) (rho_bE M hbi))
+    (M.rho_mul_code (valid_txL hbi) Certificates.Kernel.CertF8.valid_tzc (rho_bE M hbi) (rho_zE M))).2 h5
 
 include hq in
 theorem bE_notMem_zpowers : bE M bi ∉ Subgroup.zpowers (zE M) := by
   obtain ⟨hbi, -, h1, h2, h3, -⟩ := qOK_spec hq
   intro h
-  rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers (zE_pow_three M) h with h | h | h
+  rcases mem_zpowers_cases (zE_pow_three M) h with h | h | h
   · exact h1 ((M.eq_one_iff_code (valid_txL hbi) (rho_bE M hbi)).1 h)
-  · exact h2 ((M.eq_iff_codes (valid_txL hbi) valid_tzc (rho_bE M hbi) (rho_zE M)).1 h)
-  · exact h3 ((M.eq_iff_codes (valid_txL hbi) (valid_mulCode valid_tzc valid_tzc) (rho_bE M hbi)
-      (M.rho_mul_code valid_tzc valid_tzc (rho_zE M) (rho_zE M))).1 h)
+  · exact h2 ((M.eq_iff_codes (valid_txL hbi) Certificates.Kernel.CertF8.valid_tzc (rho_bE M hbi) (rho_zE M)).1 h)
+  · exact h3 ((M.eq_iff_codes (valid_txL hbi) (valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc) (rho_bE M hbi)
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (rho_zE M))).1 h)
 
 @[expose] noncomputable def QX (bi : ℕ) : Subgroup (adjointGroup .G2 K) :=
   Subgroup.zpowers (zE M) ⊔ Subgroup.zpowers (bE M bi)
@@ -120,11 +122,11 @@ theorem yA_comm_conj_zE (hK : Nat.card K = 8) :
     yA M yi * MulAut.conj (zE M) = MulAut.conj (zE M) * yA M yi := by
   obtain ⟨-, hyi, -, -, -, -, -, -, h7, -⟩ := qOK_spec hq
   have hv := valid_txL hyi
-  have e1 := IsEl.mul hK (p := (txL[yi]!, 1)) (q := (tzc, 0)) hv valid_tzc (isEl_yA M hyi)
+  have e1 := IsEl.mul hK (p := (txL[yi]!, 1)) (q := (tzc, 0)) hv Certificates.Kernel.CertF8.valid_tzc (isEl_yA M hyi)
     (isEl_conj (rho_zE M))
-  have e2 := IsEl.mul hK (p := (tzc, 0)) (q := (txL[yi]!, 1)) valid_tzc hv
+  have e2 := IsEl.mul hK (p := (tzc, 0)) (q := (txL[yi]!, 1)) Certificates.Kernel.CertF8.valid_tzc hv
     (isEl_conj (rho_zE M)) (isEl_yA M hyi)
-  exact (IsEl.inj hK (valid_semi hv valid_tzc) (valid_semi valid_tzc hv)
+  exact (IsEl.inj hK (valid_semi hv Certificates.Kernel.CertF8.valid_tzc) (valid_semi Certificates.Kernel.CertF8.valid_tzc hv)
     (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) e1 e2).2 h7
 
 include hq in
@@ -174,7 +176,7 @@ theorem EA_spec (hK : Nat.card K = 8) (hbi : bi < 243) (hyi : yi < 243) :
 include hq in
 theorem yA_mem_normalizer_QA (hK : Nat.card K = 8) :
     yA M yi ∈ Subgroup.normalizer (QA M bi : Set (MulAut (adjointGroup .G2 K))) :=
-  mem_normalizer_of_conj_le fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     rw [← yA_comm_QA M hq hK x hx, mul_inv_cancel_right]
     exact hx
 

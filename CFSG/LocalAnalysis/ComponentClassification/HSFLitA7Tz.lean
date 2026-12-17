@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Cong
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7TFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +29,7 @@ theorem four_dvd_index_of_orbit {E : Subgroup X} (hTE : S.data.T ≤ normalizer 
     Nat.pow_right_injective le_rfl (hT1.symm.trans hT2)
   have hpos : ∀ (H : Subgroup X), Nat.card H ≠ 0 := fun H => Nat.card_pos.ne'
   have hvN : (Nat.card N).factorization 2 = (Nat.card C).factorization 2 + 2 := by
-    rw [hcardN, Nat.factorization_mul (hpos _) (by norm_num), Finsupp.add_apply, hv,
+    rw [hcardN, Nat.factorization_mul (hpos _) (by norm_num), add_apply, hv,
       show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hvX : (Nat.card C).factorization 2 + 2 ≤ (Nat.card X).factorization 2 := by
@@ -37,7 +38,7 @@ theorem four_dvd_index_of_orbit {E : Subgroup X} (hTE : S.data.T ≤ normalizer 
       (Subgroup.card_subgroup_dvd_card N) 2
   have hXC : Nat.card X = Nat.card C * C.index := (C.card_mul_index).symm
   have hidx0 : C.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [hXC, Nat.factorization_mul (hpos _) hidx0, Finsupp.add_apply] at hvX
+  rw [hXC, Nat.factorization_mul (hpos _) hidx0, add_apply] at hvX
   have h2 : 2 ≤ C.index.factorization 2 := by omega
   have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hidx0).mpr h2
   simpa using this
@@ -59,8 +60,8 @@ theorem z_mul_ne_t {c d : Fin 2} : S.z * (S.t ^ (c : ℕ) * S.k ^ (d : ℕ)) ≠
             group
         _ = S.t * (S.t ^ (c : ℕ) * S.k ^ (d : ℕ))⁻¹ := by rw [h]
     rw [this]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (inv_mem (mul_mem
-      (mem_sup_left (pow_mem (mem_zpowers _) _)) (mem_sup_right (pow_mem (mem_zpowers _) _))))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (inv_mem (mul_mem
+      (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))))
   have : S.z ∈ (⊥ : Subgroup X) := S.R_inf_tk ▸ mem_inf.mpr ⟨S.z_mem, hmem⟩
   exact S.z_ne_one (mem_bot.mp this)
 
@@ -73,7 +74,7 @@ theorem conjTo_E_xy_of_tz
   have htB : S.t ∈ S.B := subset_closure (by simp)
   have hkB : S.k ∈ S.B := subset_closure (by simp)
   have hf : S.t ^ (c : ℕ) * S.k ^ (d : ℕ) ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup X) :=
-    mul_mem (mem_sup_left (pow_mem (mem_zpowers _) _)) (mem_sup_right (pow_mem (mem_zpowers _) _))
+    mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
   have hfB : S.t ^ (c : ℕ) * S.k ^ (d : ℕ) ∈ S.B := mul_mem (pow_mem htB _) (pow_mem hkB _)
   have hzt : S.z * S.t = S.t * S.z := S.z_comm_of_mem_T S.data.t_mem_T
   have hzf : ConjTo S.t (S.z * (S.t ^ (c : ℕ) * S.k ^ (d : ℕ))) → c = 1 ∧ d = 0 := by
@@ -189,7 +190,7 @@ theorem not_subConj_of_tz (hO : ∀ b ∈ S.B, ConjTo S.t b ↔ b = S.t ∨ b = 
   have hfixu' : ∀ m ∈ normalizer (S.E S.y : Set X), m * u' * m⁻¹ = u' := by
     intro m hm
     have hgm : g * m * g⁻¹ ∈ normalizer (S.E (S.x * S.y) : Set X) := by
-      refine mem_normalizer_of_conj_mem fun e he => ?_
+      refine mem_normalizer_of_forall fun e he => ?_
       have h1 := hgmem' e he
       have h2 := (mem_normalizer_iff.mp hm _).mp h1
       have h3 := hgmem _ h2
@@ -232,7 +233,7 @@ theorem orbit_xy_of_tz (hO : ∀ b ∈ S.B, ConjTo S.t b ↔ b = S.t ∨ b = S.t
   have hzB : S.z ∈ S.B := subset_closure (by simp)
   have htB : S.t ∈ S.B := subset_closure (by simp)
   have hzt : S.z * S.t = S.t * S.z := S.z_comm_of_mem_T S.data.t_mem_T
-  have htkf : S.t ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup X) := mem_sup_left (mem_zpowers _)
+  have htkf : S.t ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup X) := Subgroup.mem_sup_left (mem_zpowers _)
   have hctz : ConjTo S.t (S.z * S.t) := by
     rw [hzt]
     exact (hO _ (mul_mem htB hzB)).mpr (Or.inr rfl)

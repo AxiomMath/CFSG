@@ -6,6 +6,9 @@ public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.SeitzGeneration.SpHyperScope
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.CTP.SeitzSpIndex
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -18,22 +21,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open scoped MatrixGroups
 
 variable {r : ℕ} {K : Type} [Field K]
-
-private theorem natCard_SL_two_field (K : Type) [Field K] [Finite K] :
-    Nat.card (SL(2, K)) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem spEnd_mul_apply (g h : StatedSp r K) (v : Fin r ⊕ Fin r → K) :
-    spEnd (g * h) v = spEnd g (spEnd h v) := by
-  simp only [spEnd_apply, Subgroup.coe_mul, Units.val_mul, Matrix.mulVec_mulVec]
-
-private theorem spEnd_one_apply_aux (v : Fin r ⊕ Fin r → K) : spEnd (1 : StatedSp r K) v = v := by
-  simp [spEnd_apply]
 
 theorem single_mem_planeSub {k j : Fin r} (hkj : k ≠ j) :
     (Pi.single (Sum.inl k) 1 : Fin r ⊕ Fin r → K) ∈ planeSub (K := K) {i | i ≠ j} := by
@@ -93,7 +80,7 @@ theorem exists_block_cube (hr : 4 ≤ r) {p : ℕ} (hp : p.Prime) (A : SL(2, K))
     have h0 : b ∈ suppGroup (K := K) (coords k₀) := Subgroup.zpowers_le.2 haS hmem
     exact hb1 (eq_one_of_isSupp_disjoint hdisj01 h0 hbS)
   set F : Subgroup (StatedSp r K) := Subgroup.closure ({a, b} : Set (StatedSp r K)) with hF
-  have hFcard : Nat.card F = p ^ 2 := card_closure_pair' hp hab hao hbo hind
+  have hFcard : Nat.card F = p ^ 2 := card_closure_pair_sq hp hab hao hbo hind
   have hFS : F ≤ suppGroup (K := K) (coords k₀ ∪ coords k₁) := by
     rw [hF, Subgroup.closure_le]
     rintro x (rfl | rfl)
@@ -144,12 +131,12 @@ theorem exists_block_cube (hr : 4 ≤ r) {p : ℕ} (hp : p.Prime) (A : SL(2, K))
       · exact spEnd_longBlock_of_mem k₁ A (single_mem_planeSub h31)
       · exact spEnd_longBlock_of_mem k₂ A (single_mem_planeSub h32)
     | one => exact spEnd_one_apply_aux _
-    | mul x y _ _ hx hy => rw [spEnd_mul_apply, hy, hx]
+    | mul x y _ _ hx hy => rw [spEnd_comp_apply, hy, hx]
     | inv x _ hx =>
       calc spEnd x⁻¹ (Pi.single (Sum.inl k₃) 1) =
           spEnd x⁻¹ (spEnd x (Pi.single (Sum.inl k₃) 1)) := by rw [hx]
         _ = Pi.single (Sum.inl k₃) 1 := by
-          rw [← spEnd_mul_apply, inv_mul_cancel, spEnd_one_apply_aux]
+          rw [← spEnd_comp_apply, inv_mul_cancel, spEnd_one_apply_aux]
 
 theorem seitzHyperLieEx_symplectic_twoThree :
     SeitzHyperLieEx fun d p _ => IsSymplecticIndex d.1 ∧ IsSpTwoThree d p := by
@@ -172,14 +159,14 @@ theorem seitzHyperLieEx_symplectic_twoThree :
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
     let K : Type := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)
-    have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv hq2 hr3
     have hK2 : Nat.card K = 2 := by
       rw [CFSG.RankThree.PartOne.CTP.card_fixedField_B r q hv, hq2, hqe]
       norm_num
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hSL : 3 ∣ Nat.card (SL(2, K)) := by
-      rw [natCard_SL_two_field K, hK2]
+      rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K, hK2]
       norm_num
     obtain ⟨A, hA⟩ := exists_prime_orderOf_dvd_card' (G := SL(2, K)) 3 hSL
     obtain ⟨Eh, hEh, hEhcard, hfix⟩ := exists_block_cube (r := r) (by omega) Nat.prime_three A hA
@@ -201,7 +188,7 @@ theorem seitzHyperLieEx_symplectic_twoThree :
         Subgroup.card_map_of_injective hinj, hEhcard]
     refine ⟨E, hEab, hEcard, seitzHyperLie_symplecticReducible ⟨.B r q, hv⟩ 3 hp hp2 hpd hlist E
       hEab hEcard ⟨r, K, inferInstance, inferInstance, e, ?_, by omega, K ∙ v, ?_, ?_, ?_⟩⟩
-    · refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card Nat.prime_three ?_
+    · refine ExcHigh.natCast_ne_zero_of_not_dvd_card Nat.prime_three ?_
       rw [hK2]
       decide
     · rw [Ne, Submodule.span_singleton_eq_bot]

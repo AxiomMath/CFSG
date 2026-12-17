@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0Spec
-public import Certificates.Certificate117041
+import Certificates.Kernel.Misc.Perm.HS100.S0Glue
 
 public section
 
@@ -13,7 +13,7 @@ open Subgroup CFSG.RankThree.Native CFSG.EvenSporadicStandard.HSStd
 
 theorem model_PA0 :
     Nonempty (PA0 hs100P (1 : Equiv.Perm (Fin 100)) E0 Zp) := by
-  have h := Certificates.certificate117041
+  have h := CertificateChecks.KernelMisc.HS100.S0.s0OK_true
   obtain ⟨hb, hcl, hy, hk, ha, ht⟩ := s0_parts h
   obtain ⟨hgs, hvz, hZP, hZ2', hZ1, hvy, hYP, hU1, hX, hR, hvp, hPP⟩ := basic_spec hb
   obtain ⟨hcZ, hcU, hcY, hfZ, hfU⟩ := classes_spec hb hcl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.Q1327T.Pair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,7 +15,7 @@ variable {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
 theorem isAutTransvection_of_same_moved [Finite G] (hd : RefFacts.ElemData p E) {t s : MulAut E}
     (ht : IsAutReflection p E t) (hs : IsAutReflection p E s) (hts : t * s ≠ s * t)
     (heq : autMoved E t = autMoved E s) : IsAutTransvection p E (t * s) := by
-  have htt := RefFacts.mul_self_eq_one ht
+  have htt := S15K.ReflCtx.mul_self_eq_one_of ht
   have hinvt : ∀ y ∈ autMoved E t, t y = y⁻¹ := fun y hy =>
     RefFacts.t_apply_inv_of_mem_autMoved hd ht hy
   have hinvs : ∀ y ∈ autMoved E t, s y = y⁻¹ := fun y hy =>
@@ -64,7 +66,7 @@ theorem autMoved_ne_of_noncomm [Finite G] (hd : RefFacts.ElemData p E) {t s : Mu
 theorem card_sup_autMoved_eq [Finite G] (hd : RefFacts.ElemData p E) {t s : MulAut E}
     (ht : IsAutReflection p E t) (hs : IsAutReflection p E s)
     (hne : autMoved E t ≠ autMoved E s) : Nat.card ↥(autMoved E t ⊔ autMoved E s) = p ^ 2 := by
-  have hdisj := Q1327T.inf_eq_bot_of_card_prime hd.prime ht.2 hs.2 hne
+  have hdisj := inf_eq_bot_of_card_prime hd.prime ht.2 hs.2 hne
   rw [Torsion37.card_sup_of_commute_disjoint (fun k _ l _ => hd.comm k l)
     (disjoint_iff.2 hdisj), ht.2, hs.2, pow_two]
 
@@ -132,7 +134,7 @@ theorem isAutTransvection_of_decomp [Finite G] (hd : RefFacts.ElemData p E)
     · intro x hx
       have hx' : x ∈ Subgroup.zpowers v ⊔ P := by rw [hEeq]; trivial
       obtain ⟨a, ha, y, hy, rfl⟩ :=
-        Torsion37.exists_mul_of_mem_sup_of_commute (fun k _ l _ => hd.comm k l) hx'
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => hd.comm k l) hx'
       have hyC : y ∈ C := by
         have := C.mul_mem (C.inv_mem (hzvC ha)) hx
         simpa using this
@@ -177,7 +179,7 @@ theorem isAutTransvection_of_decomp [Finite G] (hd : RefFacts.ElemData p E)
     rintro _ ⟨x, rfl⟩
     have hx' : x ∈ Subgroup.zpowers v ⊔ P := by rw [hEeq]; trivial
     obtain ⟨a, ha, y, hy, rfl⟩ :=
-      Torsion37.exists_mul_of_mem_sup_of_commute (fun k _ l _ => hd.comm k l) hx'
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => hd.comm k l) hx'
     have haφ : φ a = a := hzvC ha
     have h1 : φ (a * y) * (a * y)⁻¹ = φ y * y⁻¹ := by
       rw [map_mul, haφ, mul_inv_rev]

@@ -13,6 +13,8 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShape
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332T3
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -138,7 +140,7 @@ private theorem Ky_ne_top : t.Ky ≠ ⊤ := by
     eq_top_iff.mpr fun x _ => (t.Ky_le (by rw [htop]; trivial)).2
   have hy : t.y ∈ Subgroup.center G :=
     Subgroup.centralizer_eq_top_iff_subset.mp hcent (Set.mem_singleton t.y)
-  rw [CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot c.standing.nonab,
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative c.standing.nonab,
     Subgroup.mem_bot] at hy
   simpa [hy] using t.orderOf_y
 

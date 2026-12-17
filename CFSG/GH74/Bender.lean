@@ -8,6 +8,7 @@ import CFSG.Assembly.Disconnected
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelPointStructure
 import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -39,7 +40,7 @@ theorem gh74Conclusion_of_isBenderGroup {G : Type} [Group G] [Finite G]
         (Or.inl (lieModel_PSL_two_two_of_mulEquiv_psl2Model le_rfl e))
     · exact GH74Conclusion.of_eight
         (Or.inr (Or.inl (lieModel_PSL_two_two_of_mulEquiv_psl2Model (by norm_num) e)))
-  · have e' : G ≃* CFSG.Open.Sz n := e.trans (MulEquiv.subgroupCongr (Bender.szModel_eq_sz n))
+  · have e' : G ≃* CFSG.Open.Sz n := e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz n))
     have : Finite (CFSG.Open.Sz n) := Finite.of_equiv G e'.toEquiv
     have h1 := Bender.le_twoRank_sz hn
     have h2 : CFSG.Open.twoRank G = CFSG.Open.twoRank (CFSG.Open.Sz n) :=
@@ -50,25 +51,16 @@ theorem gh74Conclusion_of_isBenderGroup {G : Type} [Group G] [Finite G]
       (Or.inr (Or.inr (Or.inr (Bender.lieModel_twistedB2_of_mulEquiv_sz_one e'))))
   · exact (Bender.false_of_mulEquiv_psu3Model hn e hrank hgen).elim
 
-theorem isBenderGroup_of_fusionIsBenderGroup {X : Type*} [Group X]
-    (h : CFSG.Open.fusionIsBenderGroup X) : CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · exact .isPSL2 f hf e
-  · have hmodel : CFSG.Theory.Comparator.PSU3Model f = CFSG.Open.PSU3 2 f :=
-        CFSG.Models.benderPSU3Model_eq_psu3 f
-    exact .isPSU3 f hf (e.trans (MulEquiv.subgroupCongr hmodel.symm))
-  · exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr (Bender.szModel_eq_sz a).symm))
-
 theorem gh74Conclusion_of_fusionIsBenderGroup {G : Type} [Group G] [Finite G]
     (hB : CFSG.Open.fusionIsBenderGroup G) (hrank : 3 ≤ CFSG.Open.twoRank G) (hgen : Gen4 G) :
     GH74Conclusion G :=
-  gh74Conclusion_of_isBenderGroup (isBenderGroup_of_fusionIsBenderGroup hB) hrank hgen
+  gh74Conclusion_of_isBenderGroup (Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB) hrank hgen
 
 theorem gh74Conclusion_of_stronglyEmbedded
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (M : Subgroup G) (hM : CFSG.BenderSuzuki.IsStronglyEmbeddedOrder M)
     (hrank : 3 ≤ CFSG.Open.twoRank G) (hgen : Gen4 G) : GH74Conclusion G :=
-  gh74Conclusion_of_isBenderGroup (CFSG.Milestones.bender_suzuki M hM) hrank hgen
+  gh74Conclusion_of_isBenderGroup (BenderSuzuki.bender_suzuki M hM) hrank hgen
 
 theorem even_card_of_three_le_twoRank {G : Type*} [Group G] [Finite G]
     (hrank : 3 ≤ CFSG.Open.twoRank G) : Even (Nat.card G) := by

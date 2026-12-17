@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcDC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -170,7 +172,7 @@ theorem wcOn_small [Fact p.Prime] (hp : p = 3 ∨ p = 5 ∨ p = 7) (hpq : ¬ p �
         (by decide +kernel)
     · exact wcOn_small_one (X := [0, 3, 5]) (Y := [2, 4, 6]) (S := [0]) hpq hd 0
         (by decide +kernel) (by decide +kernel)
-  · have hd := dvd_add_one_of_orderOf_eq_two' hp' he
+  · have hd := dvd_add_one_of_orderOf_eq_two hp' he
     rcases hp with rfl | rfl | rfl
     · exact wcOn_small_two (X := [0]) (Y := [2]) (S := [0]) hpq hd 3 (by decide +kernel)
         (by decide +kernel)
@@ -182,7 +184,7 @@ theorem wcOn_small [Fact p.Prime] (hp : p = 3 ∨ p = 5 ∨ p = 7) (hpq : ¬ p �
 theorem wcOn_four_five [Fact p.Prime] (hp5 : p = 5) (hpq : ¬ p ∣ Nat.card F)
     (he : orderOf ((Nat.card F : ℕ) : ZMod p) = 4) : WCOn p (adjointGroup Tag.E8 F) := by
   have hp : p.Prime := Fact.out
-  have hd := dvd_phi4_of_orderOf' hp he
+  have hd := dvd_sq_add_one_of_orderOf hp he
   subst hp5
   have hmod : Nat.card F % 5 = 2 ∨ Nat.card F % 5 = 3 := by
     have h1 : (Nat.card F ^ 2 + 1) % 5 = 0 := Nat.mod_eq_zero_of_dvd hd
@@ -214,7 +216,7 @@ theorem wcOn_adjoint [Fact p.Prime] (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card F) 
     have he30 : e ≤ 30 := le_thirty_of_degCount_pos (τ := Tag.E8) (by simp) (by omega)
     have hecases : e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 5 ∨ e = 6 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by
       interval_cases e <;> first | omega | exact absurd hcnt (by decide)
-    rcases eq_three_or_five_le' hp hp2 with hp3 | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · refine wcOn_small (Or.inl hp3) hpq ?_
       rw [he]
       omega

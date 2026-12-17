@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.E22SQ
 public import CFSG.Quasithin.EmptyFaithful.E22SUStd
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
 public import CFSG.Quasithin.EmptyFaithful.E22SUFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,7 +104,7 @@ theorem mem_longRootGroupSU_three_iff (h2 : (2 : K) ≠ 0) (x : Su K p f 3) :
 
 theorem nonempty_suStab_mulEquiv_sl2 (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) :
     Nonempty (↥(suStab K (p ^ f) 2) ≃* SL(2, fixedSubfield K p f)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨eSU⟩ := nonempty_sl2_mulEquiv_su_two (K := K) (p := p) (f := f) hK
   let e0 : Su K p f 3 ≃* ↥(StatedSU 3 (p ^ f) K) :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU hK 3)
@@ -248,7 +250,7 @@ theorem conj_mulVec_e2 (h2 : (2 : K) ≠ 0) {T T' X : Matrix (Fin 3) (Fin 3) K}
 theorem conj_mem_suStab_of_comm_zS (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     {τ : ↥(unitarySU p f K 3)} (hτ : zS hU * τ = τ * zS hU) {x : ↥(unitarySU p f K 3)}
     (hx : x ∈ suStab K (p ^ f) 2) : τ * x * τ⁻¹ ∈ suStab K (p ^ f) 2 := by
-  have h2 := two_ne_zero_of_unitaryFieldData hU hp2
+  have h2 := ComponentClassification.Burgoyne.B.utwo_ne_zero hU hp2
   have hcomm : matZ K * ((τ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       ((τ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * matZ K :=
     congrArg (fun g : ↥(unitarySU p f K 3) => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hτ
@@ -283,49 +285,14 @@ section Products
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_eq_of_le_normalizer {J T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (J : Set G)) {k : G} (hk : k ∈ J ⊔ T) :
-    ∃ j ∈ J, ∃ t ∈ T, k = j * t := by
-  let S : Subgroup G :=
-    { carrier := {k | ∃ j ∈ J, ∃ t ∈ T, k = j * t}
-      one_mem' := ⟨1, J.one_mem, 1, T.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨j₁, hj₁, t₁, ht₁, rfl⟩ ⟨j₂, hj₂, t₂, ht₂, rfl⟩
-        exact ⟨j₁ * (t₁ * j₂ * t₁⁻¹),
-          J.mul_mem hj₁ ((Subgroup.mem_normalizer_iff.mp (hT ht₁) j₂).mp hj₂),
-          t₁ * t₂, T.mul_mem ht₁ ht₂, by group⟩
-      inv_mem' := by
-        rintro _ ⟨j, hj, t, ht, rfl⟩
-        refine ⟨t⁻¹ * j⁻¹ * t, ?_, t⁻¹, T.inv_mem ht, by group⟩
-        simpa using (Subgroup.mem_normalizer_iff.mp (hT (T.inv_mem ht)) j⁻¹).mp (J.inv_mem hj) }
-  exact (sup_le (fun j hj => ⟨j, hj, 1, T.one_mem, (mul_one j).symm⟩)
-    (fun t ht => ⟨1, J.one_mem, t, ht, (one_mul t).symm⟩) : J ⊔ T ≤ S) hk
-
-theorem exists_pow_mul_eq {J T : Subgroup G} (hT : T ≤ Subgroup.normalizer (J : Set G)) {j t : G}
-    (hj : j ∈ J) (ht : t ∈ T) (m : ℕ) : ∃ j' ∈ J, (j * t) ^ m = j' * t ^ m := by
-  induction m with
-  | zero => exact ⟨1, J.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨j', hj', h⟩ := ih
-    refine ⟨j' * (t ^ m * j * (t ^ m)⁻¹), J.mul_mem hj'
-      ((Subgroup.mem_normalizer_iff.mp (hT (T.pow_mem ht m)) j).mp hj), ?_⟩
-    rw [pow_succ, h]
-    group
-
 theorem exists_pow_mem_of_le_normalizer {J T : Subgroup G}
     (hT : T ≤ Subgroup.normalizer (J : Set G)) (hTp : IsPGroup 2 T) {k : G} (hk : k ∈ J ⊔ T) :
     ∃ n : ℕ, k ^ 2 ^ n ∈ J := by
-  obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_eq_of_le_normalizer hT hk
+  obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_of_sup hT hk
   obtain ⟨n, hn⟩ := hTp ⟨t, ht⟩
   have hn' : t ^ 2 ^ n = 1 := congrArg Subtype.val hn
-  obtain ⟨j', hj', h⟩ := exists_pow_mul_eq hT hj ht (2 ^ n)
+  obtain ⟨j', hj', h⟩ := pow_mul_mem_mul_pow hT hj ht (2 ^ n)
   exact ⟨n, by rw [h, hn', mul_one]; exact hj'⟩
-
-theorem isSylowIn_of_le {T M H : Subgroup G} (hT : IsSylowIn 2 T H) (hTM : T ≤ M) (hMH : M ≤ H) :
-    IsSylowIn 2 T M := by
-  refine ⟨hTM, hT.isPGroup, fun hdvd => hT.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex T M H hTM hMH]
-  exact Dvd.dvd.mul_right hdvd _
 
 end Products
 
@@ -349,7 +316,7 @@ theorem zP_ne_one (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2) : zP hU ≠ 1 :=
   have e0 := congrFun (congrFun hmat 0) 0
   have e2 := congrFun (congrFun hmat 2) 2
   simp [matZ, Matrix.scalar_apply] at e0 e2
-  exact two_ne_zero_of_unitaryFieldData hU hp2 (by linear_combination e2 - e0)
+  exact ComponentClassification.Burgoyne.B.utwo_ne_zero hU hp2 (by linear_combination e2 - e0)
 
 theorem zP_mem_centralizer_J12P (hU : UnitaryFieldData p f K) :
     zP hU ∈ Subgroup.centralizer (J12P p f K : Set (PSU3 p f K)) := by
@@ -364,7 +331,7 @@ theorem zP_mem_centralizer_J12P (hU : UnitaryFieldData p f K) :
 theorem swP_not_mem_centralizer_J12P (hU : UnitaryFieldData p f K) (hp2 : p ≠ 2) :
     swP hU ∉ Subgroup.centralizer (J12P p f K : Set (PSU3 p f K)) := by
   intro hc
-  have h2 := two_ne_zero_of_unitaryFieldData hU hp2
+  have h2 := ComponentClassification.Burgoyne.B.utwo_ne_zero hU hp2
   let M₀ : Matrix (Fin 3) (Fin 3) K := !![0, 1, 0; -1, 0, 0; 0, 0, 1]
   have hdet : M₀.det = 1 := by simp [M₀, Matrix.det_fin_three]
   have hu : (M₀.map hU.bar)ᵀ * M₀ = 1 := by
@@ -445,7 +412,7 @@ theorem isE_one_K1 {p f : ℕ} {K : Type} [Field K] (hU : UnitaryFieldData p f K
   have hTK : T ≤ J12P p f K ⊔ T := le_sup_right
   have hSyl : IsSylowIn 2 (T ⊓ (J12P p f K ⊔ T)) (J12P p f K ⊔ T) := by
     rw [inf_eq_left.mpr hTK]
-    exact isSylowIn_of_le hT hTK le_top
+    exact ASVolI.AppH.isSylowIn_of_le_aux hT hTK le_top
   have hzK : zP hU ∈ J12P p f K ⊔ T := hTK (hVT (mem_kleinSub.mpr (Or.inr (Or.inl rfl))))
   exact e22s_isE_of_quasisimple_normal hO2 hSyl hJK hJn
     (CFSG.ClassicalInvolution.isPerfect_of_equiv_sl2 h4 e)

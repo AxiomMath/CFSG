@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11AutQBound
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11AutQModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11InputsQ
-public import Certificates.Certificate442008
+import Certificates.Kernel.OmegaAutQ.Glue
 
 public section
 
@@ -60,6 +60,6 @@ theorem asc82FactAutQ_of_check (h : check () = true) : Asc82FactAutQ := by
   exact AutQBound.aut_bound h mem_qm0 hPmQ hcardPm hcommPm hsqPm Φ' hfix
 
 theorem asc82FactAutQ_of_cert : Asc82FactAutQ :=
-  asc82FactAutQ_of_check Certificates.certificate442008
+  asc82FactAutQ_of_check CertificateChecks.KernelOmegaAutQ.check442008
 
 end CFSG.OddStandard.SmallF3.Omega

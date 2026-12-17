@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma313Star
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76ChoiceConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +27,7 @@ theorem eq_of_le_oddCoreIn_sup {Q K Y : Subgroup G} (hQ : IsTwoComponentIn Q Y)
     Sol78.oPrimeResidualOf_core_sup_eq hK.1 hK.2] at h1
   by_contra hne
   have h2 := FooteLit.commutator_le_oddCoreIn_of_ne hQ hK hne
-  have hQp : ⁅Q, Q⁆ = Q := UnbalancedCorr.commutator_eq_of_isPComponent hQ.1 hQ.2
+  have hQp : ⁅Q, Q⁆ = Q := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hQ.1 hQ.2
   have h3 : Q ≤ oddCoreIn Y := by
     rw [← hQp]
     exact (commutator_mono le_rfl h1).trans h2
@@ -49,7 +52,7 @@ theorem mem_kStarComponents_of_le_centralizer (h33 : Lemma33CentralInputFor 𝒜
     twoLayerIn_centralizer_le_normalizer h33 h32 h315a h315c hbal hprod hG hN₁ hK hs2 hKs
   have hT2 := kStarComponents_centralizer h32 h315a h315c hbal hprod hG hN₂ hK' hsK' hs2
   have hKKC : K ≤ solomonKStarOf C := le_solomonKStarOf_centralizer hK.1 hK.2
-    (isPGroup_zpowers_of_orderOf_eq_two hs2) (ne_one_of_orderOf_eq_two hs2) hKs
+    (isPGroup_zpowers_of_two hs2) (OddStandard.Solomon75.sca_ne_one hs2) hKs
   have hKL : K ≤ twoLayerIn C := hKKC.trans (solomonKStarOf_le_twoLayerIn C)
   obtain ⟨Q, hQ, hmove⟩ :=
     exists_not_le_coreActionKernel hK.1 hKKC (exists_orderOf_eq_two_of_mem_solomonKStar hK.2)

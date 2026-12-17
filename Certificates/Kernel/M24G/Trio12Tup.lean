@@ -38,14 +38,11 @@ open CFSG.KC.M24G CFSG.KC.ONanSmall CFSG.Quasithin.H13.AS91.M24G
 private theorem getD0_T (L : List Nat) (i : Nat) : L.getD i 0 = getT (treeOf L) i :=
   (getT_treeOf L i).symm
 
-private theorem getDnil_T (L : List (List Nat)) (i : Nat) : L.getD i [] = getT (treeOf L) i :=
-  (getT_treeOf L i).symm
-
 theorem stepTupF_eqT (O : List Nat) (posO : KTree (Nat × Nat)) (SL : List (List Nat))
     (posS : KTree (Nat × Nat)) (b : Nat × Nat × Nat) :
     stepTupF O posO SL posS b = stepTupT (treeOf O) posO (treeOf SL) posS b := by
   funext c
-  simp only [stepTupF, stepTupT, getD0_T, getDnil_T]
+  simp only [stepTupF, stepTupT, getD0_T, C311C.getDnil_T]
 
 theorem tupOK_eqT (O : List Nat) (posO : KTree (Nat × Nat)) (SL : List (List Nat))
     (posS : KTree (Nat × Nat)) (bs : List (Nat × Nat × Nat)) (U uPar uGen : List Nat) :

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.SL3TorMat
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.SL3TorIdent
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.SL3TorLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,27 +19,6 @@ theorem mem_core_of_mem_coreOf {G : Type} [Group G] {K : Subgroup G} {p : ℕ} (
   obtain ⟨y, hy, hyt⟩ := Subgroup.mem_map.1 h
   have : y = t := Subtype.ext hyt
   rwa [this] at hy
-
-theorem normalizer_map_mem {H G : Type} [Group H] [Group G] (f : H →* G)
-    (_hf : Function.Injective f) {T : Subgroup H} {w : H}
-    (hw : w ∈ Subgroup.normalizer (T : Set H)) :
-    f w ∈ Subgroup.normalizer ((T.map f : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    refine ⟨w * t * w⁻¹, (Subgroup.mem_normalizer_iff.1 hw t).1 ht, ?_⟩
-    simp [map_mul, map_inv]
-  · intro hy
-    obtain ⟨s, hs, hsy⟩ := Subgroup.mem_map.1 hy
-    have hs' : w⁻¹ * s * w ∈ T := by
-      rw [Subgroup.mem_normalizer_iff] at hw
-      have := (hw (w⁻¹ * s * w)).2 (by simpa [mul_assoc] using hs)
-      simpa [mul_assoc] using this
-    refine ⟨w⁻¹ * s * w, hs', ?_⟩
-    calc f (w⁻¹ * s * w) = (f w)⁻¹ * f s * f w := by simp [map_mul, map_inv]
-      _ = (f w)⁻¹ * (f w * y * (f w)⁻¹) * f w := by rw [hsy]
-      _ = y := by group
 
 theorem isElemAbelian_map_subtype {G : Type} [Group G] {K : Subgroup G} {p : ℕ}
     (W : Subgroup ↥K) (hW : IsElemAbelian p W) :

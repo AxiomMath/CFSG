@@ -7,6 +7,7 @@ import CFSG.Assembly.LowTwoRank
 import CFSG.RankThree.SubgroupLists.RationalFiveExclusions
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -100,54 +101,6 @@ theorem top_le_iSup_restrictAut {E : Subgroup (MulAut X)} {K : Subgroup X}
   rw [← this]
   exact hk'
 
-omit [Finite X] in
-theorem isElemAbelian_map_subtype {K : Subgroup X} {P : Subgroup K}
-    (hP : CFSG.Assembly.IsElemAbelian 3 P) : CFSG.Assembly.IsElemAbelian 3 (P.map K.subtype) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, a, ha, rfl⟩ := x
-    obtain ⟨_, b, hb, rfl⟩ := y
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hP.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    change ((a * b : K) : X) = ((b * a : K) : X)
-    rw [show a * b = b * a from h]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hP.2 a ha, map_one]
-
-theorem isPGroup_center_of_theta_eq_bot {K : Type} [Group K] [Finite K]
-    (hθ : aschbacherSolvableCore 3 K = ⊥) : IsPGroup 3 (Subgroup.center K) := by
-  have hchar := (solvable_prime_complement_core_characterization (H := K) Nat.prime_three)
-  intro z
-  obtain ⟨a, m, hm3, hn⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos z).ne' 3 (by norm_num)
-  refine ⟨a, ?_⟩
-  set y : K := (z : K) ^ (3 ^ a) with hy
-  have hyZ : y ∈ Subgroup.center K := Subgroup.pow_mem _ z.2 _
-  have hyo : orderOf y = m := by
-    rw [hy, orderOf_pow' _ (pow_ne_zero _ (by norm_num)), Subgroup.orderOf_coe, hn,
-      Nat.gcd_eq_right (Dvd.intro _ rfl), Nat.mul_div_cancel_left _ (pow_pos (by norm_num) _)]
-  have hN : (Subgroup.zpowers y).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have hc : g * y ^ k = y ^ k * g :=
-      ((Subgroup.mem_center_iff.mp (Subgroup.zpow_mem _ hyZ k)) g)
-    rw [hc, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers y k
-  have hsol : Group.IsSolvable (Subgroup.zpowers y) :=
-    _root_.Group.isSolvable_of_comm fun a b => by
-      obtain ⟨_, i, rfl⟩ := a
-      obtain ⟨_, j, rfl⟩ := b
-      apply Subtype.ext
-      change y ^ i * y ^ j = y ^ j * y ^ i
-      rw [← zpow_add, ← zpow_add, add_comm]
-  have h3 : ¬ 3 ∣ Nat.card (Subgroup.zpowers y) := by
-    rw [Nat.card_zpowers, hyo]
-    exact hm3
-  have hle := hchar.2.2.2.1 _ hN hsol h3
-  rw [hθ] at hle
-  have hy1 : y = 1 := (Subgroup.mem_bot).mp (hle (Subgroup.mem_zpowers y))
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, Subgroup.coe_one]
-  exact hy1
-
 theorem not_eleven_dvd_card_GL_25 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 25) :
     ¬ 11 ∣ Nat.card (GL (Fin 3) F) := by
   have : Fintype F := Fintype.ofFinite F
@@ -158,7 +111,7 @@ theorem not_eleven_dvd_card_GL_25 {F : Type} [Field F] [Finite F] (hF : Nat.card
 omit [Finite X] in
 theorem not_eleven_dvd_of_five {e : ℕ} (he : 1 ≤ e) (he2 : e ≤ 2)
     (hiso : Sec4.IsoLThreePi X 5 e) : ¬ 11 ∣ Nat.card X := by
-  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hF25 : Nat.card F = 25 := by
     have hc := hF.card
     cases π
@@ -218,7 +171,7 @@ theorem inspectSig148L3Loc_of_parts (hEven : InspectSig148L3LocEven) (hCF : OddC
   have hKq' : IsQuasisimple K := CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot) hKq
   have hZ : Subgroup.center K = ⊥ :=
-    hCF X p e hp2 he hiso K hKq' (isPGroup_center_of_theta_eq_bot hθ)
+    hCF X p e hp2 he hiso K hKq' (Sec10.Sec10XProof.isPGroup_center_of_theta_eq_bot hθ)
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hKq'.2.1
   have hKs : IsSimpleGroup K := MulEquiv.isSimpleGroup
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -248,7 +201,7 @@ theorem inspectSig148L3Loc_of_parts (hEven : InspectSig148L3LocEven) (hCF : OddC
     refine hL2 K r f hr hr2 hf hKs hM (fun P hP => ?_) (restrictAut hKE).range ?_ ?_
       (top_le_iSup_restrictAut hKE hinj hgen)
     · rw [← Subgroup.card_map_of_injective K.subtype_injective]
-      exact h3R X p e he hiso _ (isElemAbelian_map_subtype hP)
+      exact h3R X p e he hiso _ (LocalAnalysis.GLTheoremB.MovingAround.Lemma1211.isElemAbelian_map_val hP)
     · rw [← hE9]
       exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
     · rintro _ ⟨ε, rfl⟩
@@ -288,7 +241,7 @@ theorem inspectSig148L3Loc_of_parts (hEven : InspectSig148L3LocEven) (hCF : OddC
     subst hp5
     apply not_eleven_dvd_of_five he he2 hiso
     have h11 : 11 ∣ Nat.card K := by
-      rw [Nat.card_congr φ.toEquiv, CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11]
+      rw [Nat.card_congr φ.toEquiv, CFSG.Semidihedral.GL2Recognition.card_statedM11]
       norm_num
     exact h11.trans (Subgroup.card_subgroup_dvd_card K)
 

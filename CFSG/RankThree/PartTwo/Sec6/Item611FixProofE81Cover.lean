@@ -23,20 +23,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.Blueprint
 
 namespace Res611Fix
 
-theorem isElemAbelian_closure {X : Type*} [Group X] {S : Set X} (hS : S.Pairwise Commute)
-    (h3 : ∀ x ∈ S, x ^ 3 = 1) : CFSG.Assembly.IsElemAbelian 3 (Subgroup.closure S) := by
-  have hc : IsMulCommutative (Subgroup.closure S) := Subgroup.isMulCommutative_closure hS
-  refine ⟨hc, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := by
-      have := congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-      exact this
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 open Sec4.Res417Five.SepCover in
 theorem ks611G2CoverE81_of (hS : KS611G2TorusE27) : KS611G2CoverE81 := by
   intro X _ _ hZ3 hM
@@ -89,7 +75,7 @@ theorem ks611G2CoverE81_of (hS : KS611G2TorusE27) : KS611G2CoverE81 := by
       rw [hZ3] at h1
       simpa using congrArg Subtype.val h1
   set B := Subgroup.closure S with hBdef
-  refine ⟨B, isElemAbelian_closure hSc hS3, ?_⟩
+  refine ⟨B, AGLEmbedding.isElemAbelian_three_closure_of_pairwise hSc hS3, ?_⟩
   have hZB : Z ≤ B := by
     intro z hz
     exact Subgroup.subset_closure (Or.inr hz)

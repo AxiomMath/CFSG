@@ -45,6 +45,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Fintype.Prod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -87,26 +90,6 @@ theorem UT_diag {n : ℕ} {g : GL (Fin n) (ZMod 2)} (hg : g ∈ UT n) (i : Fin n
     (IsUnit.prod_iff ).1 hu i (Finset.mem_univ i)
   have h2 : ∀ x : ZMod 2, IsUnit x → x = 1 := by decide
   exact h2 _ h1
-
-theorem card_pairs_lt (n : ℕ) :
-    Fintype.card {p : Fin n × Fin n // p.1 < p.2} = n * (n - 1) / 2 := by
-  classical
-  rw [Fintype.card_subtype]
-  have h1 : ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2)).card
-      = ∑ i : Fin n, (Finset.Ioi i).card := by
-    rw [Finset.card_filter, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.card_filter]
-    congr 1
-    ext j
-    simp
-  rw [h1]
-  simp only [Fin.card_Ioi]
-  have h2 : ∑ i : Fin n, (n - 1 - (i : ℕ)) = ∑ i ∈ Finset.range n, (n - 1 - i) := by
-    rw [Fin.sum_univ_eq_sum_range (fun i => n - 1 - i) n]
-  rw [h2, Finset.sum_range_reflect (fun i => i) n]
-  have := Finset.sum_range_id_mul_two n
-  omega
 
 @[expose] def strictUpperMat (n : ℕ) (f : {p : Fin n × Fin n // p.1 < p.2} → ZMod 2) :
     Matrix (Fin n) (Fin n) (ZMod 2) :=
@@ -164,21 +147,9 @@ theorem card_UT (n : ℕ) : Nat.card (UT n) = 2 ^ (n * (n - 1) / 2) := by
     card_pairs_lt]
 
 
-theorem card_GL_two (n : ℕ) :
-    Nat.card (GL (Fin n) (ZMod 2)) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  rw [Matrix.card_GL_field, ZMod.card]
-
-theorem two_pow_sub_one_odd {k : ℕ} (hk : 1 ≤ k) : ¬ 2 ∣ 2 ^ k - 1 := by
-  have h1 : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h2 : 1 ≤ 2 ^ (k - 1) := Nat.one_le_two_pow
-  omega
-
 theorem index_UT_odd (n : ℕ) : ¬ 2 ∣ (UT n).index := by
   have h := (UT n).index_mul_card
-  rw [card_UT, card_GL_two] at h
+  rw [card_UT, s16c1610_card_GL_two] at h
   have hf : ∀ i : Fin n, 2 ^ n - 2 ^ (i : ℕ) = 2 ^ (i : ℕ) * (2 ^ (n - (i : ℕ)) - 1) := by
     intro i
     have hi : (i : ℕ) ≤ n := i.2.le

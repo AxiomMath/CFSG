@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.InputSecond
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.QuadDataGenStrong
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -56,7 +57,7 @@ theorem false_of_layer_eData
   have hCc : Nat.card (MulAut C) ∣ gl12 :=
     card_mulAut_dvd_gl12 (fun a b => Subtype.ext (hC a a.2 b b.2))
       (fun a => Subtype.ext (hF.c_elem a a.2)) (by rw [h.hC.card]; norm_num)
-  have hO : Odd (Nat.card (fusionOddCore (egQD C))) := odd_natCard_fusionOddCore _
+  have hO : Odd (Nat.card (fusionOddCore (egQD C))) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hkerO : ρ.ker ≤ fusionOddCore (egQD C) :=
     (CSide.ker_actC_le_cQuot C hC).trans (CSide.cQuot_le_oddCore h)
   have hQodd : Odd (Nat.card ρ.ker) := hO.of_dvd_nat (Subgroup.card_dvd_of_le hkerO)

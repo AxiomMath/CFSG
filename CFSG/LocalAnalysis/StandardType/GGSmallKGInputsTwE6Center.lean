@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSmallKGInputsTwE6Six
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggTwE6ThreeCoverCenterInput_of_sc (hU : GGTwE6ScThreeRankInput) :
       (fun c => by rw [frobQ_apply])).1
     rw [h]
     exact Nat.gcd_eq_left h3
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker
     (TwE6Delta.center_recipeR_eq_bot hn hK)
   set N := TableBU.twoPartOf ψ.ker hker (Nat.card L') with hNdef
   have hNk : N ≤ ψ.ker := TableBU.twoPartOf_le _ hker _

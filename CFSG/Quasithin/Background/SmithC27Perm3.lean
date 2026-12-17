@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithC27Perm2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -135,10 +136,10 @@ theorem card_symQuad (n : ℕ) [NeZero n] (h4 : (quad n).card = 4) : Nat.card (s
     constructor
     · intro h x hx
       by_contra hne
-      exact hx (h (Perm.mem_support.mpr hne))
+      exact hx (h (Perm.mem_supportFinset_iff.mpr hne))
     · intro h x hx
       by_contra hne
-      exact (Perm.mem_support.mp hx) (h x hne)
+      exact (Perm.mem_supportFinset_iff.mp hx) (h x hne)
   rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective Perm.ofSubtype_injective).toEquiv,
     Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe, h4]
   rfl
@@ -292,7 +293,7 @@ theorem nonempty_dihedral_of_sylow {Y P : Subgroup (Perm (Fin 7))}
   have hSY : symQuad 7 ≤ Y := (symQuad_le_closure_conj_quadStab (Or.inr rfl)).trans hcl
   have hS : Nat.card (symQuad 7) = 24 := card_symQuad 7 rfl
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hP2
-  have hr := relIndex_mul_card_of_le hPY
+  have hr := relIndex_mul_natCard hPY
   have hodd : ¬ 2 ∣ P.relIndex Y := hPidx
   have h24 : 24 ∣ Nat.card Y := hS ▸ Subgroup.card_dvd_of_le hSY
   have h8m : 2 ^ 3 ∣ 2 ^ m := by
@@ -325,7 +326,7 @@ theorem nonempty_dihedral_of_sylow {Y P : Subgroup (Perm (Fin 7))}
   have hcardP' : Nat.card P' = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPY).toEquiv, hcardP]
   have e1 := Subgroup.relIndex_sup_right P' N
-  have e2 := relIndex_mul_card_of_le (le_sup_right : N ≤ P' ⊔ N)
+  have e2 := relIndex_mul_natCard (le_sup_right : N ≤ P' ⊔ N)
   have e3 : Nat.card ↥(P' ⊔ N) ∣ Nat.card ↥Y := Subgroup.card_subgroup_dvd_card _
   have e4 : N.relIndex P' ∣ 2 ^ 3 := by
     have := Subgroup.relIndex_dvd_card N P'

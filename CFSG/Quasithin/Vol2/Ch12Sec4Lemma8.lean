@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4E61
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Background.E6Thirteen
 public import CFSG.Quasithin.Background.A1bTransvection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -43,14 +48,6 @@ section Stab
 
 variable {V U H : Subgroup G} [IsMulCommutative ↥V]
 
-theorem twoPrimeResidual_le_self (H : Subgroup G) : twoPrimeResidual H ≤ H :=
-  iInf₂_le H ⟨le_rfl, Subgroup.le_normalizer, by rw [Subgroup.relIndex_self]; norm_num⟩
-
-omit [IsMulCommutative ↥V] in
-theorem centralizer_le_normalizer_of_le (hUV : U ≤ V) :
-    Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (U : Set G) :=
-  (Subgroup.centralizer_le hUV).trans (Subgroup.centralizer_le_normalizer _)
-
 theorem conjAct_mem_stabSub_iff (hUV : U ≤ V) (g : Subgroup.normalizer (V : Set G)) :
     conjAct V g ∈ stabSub (U.subgroupOf V) ↔ (g : G) ∈ Subgroup.normalizer (U : Set G) := by
   constructor
@@ -59,14 +56,14 @@ theorem conjAct_mem_stabSub_iff (hUV : U ≤ V) (g : Subgroup.normalizer (V : Se
     intro x
     by_cases hx : x ∈ V
     · have h1 := h ⟨x, hx⟩
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, A1b.conjAct_coe] at h1
+      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply] at h1
       exact h1.symm
     · refine ⟨fun hxU => absurd (hUV hxU) hx, fun hxU => absurd ?_ hx⟩
       have h2 := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (V : Set G)).inv_mem g.2)
         _).1 (hUV hxU)
       simpa [mul_assoc] using h2
   · intro h u
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, A1b.conjAct_coe]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.1 h u).symm
 
 theorem autOn_inf_normalizer (hUV : U ≤ V) :
@@ -130,8 +127,8 @@ theorem relIndex_inf_normalizer_eq [Finite G] (hUV : U ≤ V)
   have hKC : H ⊓ Subgroup.normalizer (U : Set G) ⊓ Subgroup.centralizer (V : Set G) =
       H ⊓ Subgroup.centralizer (V : Set G) :=
     le_antisymm (inf_le_inf_right _ inf_le_left) (le_inf hCK inf_le_right)
-  have h1 := card_autOn_eq_relIndex hH
-  have h2 := card_autOn_eq_relIndex (hKH.trans hH)
+  have h1 := AutOn.card_autOn_eq_relIndex hH
+  have h2 := AutOn.card_autOn_eq_relIndex (hKH.trans hH)
   rw [hKC] at h2
   have h3 := Subgroup.relIndex_mul_relIndex _ _ _ hCK hKH
   have h4 := Subgroup.relIndex_mul_card (autOn (H ⊓ Subgroup.normalizer (U : Set G)) V)
@@ -191,7 +188,7 @@ theorem exists_card_three_of_autOn {L : Subgroup G} (hUV : U ≤ V)
     rw [← hy'y]
     intro u hu
     apply Subtype.ext
-    rw [A1b.conjAct_coe]
+    rw [AutOn.coe_conjAct_apply]
     have hu' : (u : G) ∈ U := Subgroup.mem_subgroupOf.1 hu
     have h1 := Subgroup.mem_centralizer_iff.1 hc _ hu'
     show (l : G) ^ (4 ^ k) * (u : G) * ((l : G) ^ (4 ^ k))⁻¹ = u
@@ -241,15 +238,15 @@ theorem lemma12_4_8_of
   have hE := hypE61_of_cx h331 h1222 h323 h3228 hcx hf.isElemAbelian hV1 hf.le_T hf.T_le
     hf.normalizes
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hf.normalizes hf.T_le
-  have hcommV := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommV := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   have hfix : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hf.card_zV]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hf.card_zV]
   have hLX : autOn L V ≤ autOn (L ⊔ T) V := A4.autOn_mono le_sup_left
   have hXN : autOn (L ⊔ T) V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
     autOn_le_normalizer_autOn_of_le (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hX2 : ∀ y ∈ autOn (L ⊔ T) V, ∃ e : ℕ, y ^ 2 ^ e ∈ autOn L V :=
     InternalSec.autOn_two_of hf.normalizes fun y hy => by
-      obtain ⟨k, hk⟩ := E6.exists_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
       exact ⟨k, le_sup_left (b := Subgroup.centralizer (V : Set G)) hk⟩
   have hker : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) := by
     have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
@@ -257,11 +254,11 @@ theorem lemma12_4_8_of
       · obtain ⟨e⟩ := h3
         have := (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1
         exact e.isSimpleGroup
-      · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+      · exact Evidence.isSimpleGroup_of_lieModel hU
     obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hf.normalizes hf.pCore hs hf.notCent
     have hsA : IsSimpleGroup ↥(autOn L V) := eA.isSimpleGroup
     have hO2 : pCoreOf 2 (autOn L V) = ⊥ := by
-      refine pCoreOf_eq_bot_of_simple hsA fun hp => ?_
+      refine He7.pCoreOf_two_eq_bot_of_simple hsA fun hp => ?_
       obtain ⟨n, hn⟩ := hp.exists_card_eq
       rw [Nat.card_congr eA.toEquiv] at hn
       rcases hq with h3 | hU
@@ -269,7 +266,7 @@ theorem lemma12_4_8_of
         have h8 : n < 8 :=
           (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 (by rw [← hn]; norm_num)
         interval_cases n <;> norm_num at hn
-      · rw [card_of_lieModel_psu_three_three hU] at hn
+      · rw [LieModel.card_psu_three_three hU] at hn
         have h13 : n < 13 :=
           (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 (by rw [← hn]; norm_num)
         interval_cases n <;> norm_num at hn
@@ -315,13 +312,13 @@ theorem lemma12_4_8_of
         _ = (z * m) * (z⁻¹ * v) := by group
         _ = (m * z) * (z⁻¹ * v) := by rw [hmz]
         _ = m * v := by group
-    have hres := (twoPrimeResidual_le_self _).trans hMU
+    have hres := (E6.E68Proof.twoPrimeResidual_le_self _).trans hMU
     have hcharU := hchar G T L V hcx hq U hUV hidx hUC
     have hnotle : ¬ fixV (autOn L V) ≤ U.subgroupOf V := by
       intro h
       apply hzU
       have h1 : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn L V) := by
-        rw [fixV_autOn_eq hf.normalizes]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
         exact hf.mem_zV.2
       exact Subgroup.mem_subgroupOf.1 (h h1)
     obtain ⟨hmaxb, hidxb, Y, hYL, hY3, hYC⟩ : IsMaxSubgroupIn (autOn (L ⊔ T) V)
@@ -345,7 +342,7 @@ theorem lemma12_4_8_of
         exact hL3 ↥V hW2 hV16 (autOn L V) hGrs hGr hcommV hfix (U.subgroupOf V) hidx' hnotle
       · obtain ⟨_, hcases⟩ := modules_cases_of_hyp1223 h1222 hyp
         have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-          rw [fixV_autOn_eq hf.normalizes]
+          rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
           exact hcases.2.1 hU
         exact hG2 ↥V hW2 (autOn (L ⊔ T) V) (autOn L V) hLX hXN hX2 hcommV hfix hnat
           (U.subgroupOf V) hidx' hnotle

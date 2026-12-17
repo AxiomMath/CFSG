@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdMain
+import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 
 public section
 
@@ -13,14 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge' {P K : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 ↥P) :
-    ∃ S : Subgroup G, IsSylowOf 2 S K ∧ P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hS hx, rfl⟩
-
 theorem exists_sylow_central_of_zP {J : Subgroup G} {z : G} (hzJ : z ∈ J) (hz2 : orderOf z = 2)
     (hZ : ∀ P : Subgroup G, IsSylowOf 2 P (centralizer ({z} : Set G) ⊓ J) → ∀ w ∈ P,
       (∀ p ∈ P, w * p = p * w) → orderOf w = 2 → w = z) :
@@ -31,10 +24,10 @@ theorem exists_sylow_central_of_zP {J : Subgroup G} {z : G} (hzJ : z ∈ J) (hz2
   have hzp : IsPGroup 2 ↥(zpowers z) :=
     IsPGroup.of_card (n := 1) (by simpa only [Nat.card_zpowers, pow_one] using hz2)
   have hzle : zpowers z ≤ CJ := (Subgroup.zpowers_le).mpr hzCJ
-  obtain ⟨P, hP, hzP⟩ := exists_isSylowOf_ge' hzle hzp
+  obtain ⟨P, hP, hzP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hzle hzp
   have hPCJ : P ≤ CJ := hP.le
   have hPJ : P ≤ J := hPCJ.trans inf_le_right
-  obtain ⟨T, hT, hPT⟩ := exists_isSylowOf_ge' hPJ hP.isPGroup
+  obtain ⟨T, hT, hPT⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hPJ hP.isPGroup
   have hzT : z ∈ T := hPT (hzP (Subgroup.mem_zpowers z))
   have hTp : IsPGroup 2 ↥T := hT.isPGroup
   have hnt : Nontrivial ↥T := ⟨⟨⟨z, hzT⟩, 1, fun h => by
@@ -100,7 +93,7 @@ theorem claimG_to_zP {z : G} {S K₁ K₂ : Subgroup G} {q : ℕ}
       have e : c⁻¹ * (c * a * c⁻¹) * c⁻¹⁻¹ = a := by group
       rwa [e] at h1
   have hPC : P ≤ C := hP.le.trans inf_le_left
-  obtain ⟨P', hP', hPP'⟩ := exists_isSylowOf_ge' hPC hP.isPGroup
+  obtain ⟨P', hP', hPP'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hPC hP.isPGroup
   obtain ⟨c, hcC, hc⟩ := hS.exists_mem_conj hP'
   have hPE : IsSylowOf 2 (P ⊓ E) E :=
     hP.inf_of_le_normalizer (le_inf hEC hEJ) (inf_le_left.trans hCnorm)

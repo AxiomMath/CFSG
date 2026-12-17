@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppCl.ToolkitBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -17,8 +19,8 @@ theorem exists_conj_linear {r : Equiv.Perm V} (hr : r ∈ semilinGroup F V) (f :
   obtain ⟨hadd', σ', hσ'⟩ := hr'
   have key : ∀ (c : F) (w : V), σ (σ' c) • w = c • w := by
     intro c w
-    have h1 : r (r⁻¹ (c • w)) = c • w := perm_apply_inv r _
-    rw [hσ' c w, hσ, perm_apply_inv] at h1
+    have h1 : r (r⁻¹ (c • w)) = c • w := sylApplyInv r _
+    rw [hσ' c w, hσ, sylApplyInv] at h1
     exact h1
   refine ⟨{ toFun := fun v => r (f (r⁻¹ v))
             map_add' := fun u v => ?_
@@ -61,7 +63,7 @@ theorem exists_invariant_compl [CharP F 2] [Finite V] (p : ℕ) [Fact p.Prime] (
     rw [hPi]
     have : ∀ r : Rh, (r : Equiv.Perm V) (π₀ ((r : Equiv.Perm V)⁻¹ w)) = w := by
       intro r
-      rw [hπ₀id _ (hW _ (inv_mem r.2) w hw), perm_apply_inv]
+      rw [hπ₀id _ (hW _ (inv_mem r.2) w hw), sylApplyInv]
     simp only [this, Finset.sum_const, Finset.card_univ]
     rw [← Nat.card_eq_fintype_card]
     exact card_smul_eq_self (F := F) p hp2 Rh hR w
@@ -75,7 +77,7 @@ theorem exists_invariant_compl [CharP F 2] [Finite V] (p : ℕ) [Fact p.Prime] (
     refine (Fintype.sum_equiv (Equiv.mulLeft (⟨s, hs'⟩ : Rh)) _ _ fun t => ?_).symm
     show s ((t : Equiv.Perm V) (π₀ ((t : Equiv.Perm V)⁻¹ v))) =
       (s * (t : Equiv.Perm V)) (π₀ ((s * (t : Equiv.Perm V))⁻¹ (s v)))
-    simp only [mul_inv_rev, Equiv.Perm.mul_apply, perm_inv_apply]
+    simp only [mul_inv_rev, Equiv.Perm.mul_apply, sylInvApply]
   let Pi' : V →ₗ[F] W := Pi.codRestrict W hPW
   have hcompl : IsCompl W (LinearMap.ker Pi') :=
     LinearMap.isCompl_of_proj fun x => Subtype.ext (hPid x x.2)

@@ -142,7 +142,7 @@ theorem inner_of_pow_three_symplectic (d : TauCeti.ValidLieTypeIndex)
     (ha : a ∈ innAutDerived (TauCeti.CFSGIndex.lie d).Group) (ha3 : a ^ 3 = 1) :
     a ∈ inner (TauCeti.CFSGIndex.lie d).Group := by
   obtain ⟨r, hr2, hne, hcard, ⟨e⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hK : Nat.card d.fixedField = d.characteristic ^ d.fieldExponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -177,7 +177,7 @@ theorem kd264Y1OutOS_holds : KD264Y1OutOS := by
       have hSC : StatedClassicalModel (TauCeti.CFSGIndex.lie ⟨.B r q, hv⟩).Group
           .POmegaOdd r q.p q.exponent :=
         ⟨⟨q.prime_p, q.exponent_pos, hn3, hB.2⟩, _, inferInstance,
-          CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+          ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
           CFSG.Models.card_fixedField_of (TauCeti.LieTypeIndex.characteristic_B r q)
             (TauCeti.LieTypeIndex.fieldExponent_B r q),
           ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hB.2

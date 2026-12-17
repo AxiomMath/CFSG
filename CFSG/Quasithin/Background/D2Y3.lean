@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Y2
 public import CFSG.Quasithin.Background.D2Y1
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_mem_normalizer_of_ne {p : ℕ} [Fact p.Prime] {N H : Subgroup (Mu
     refine le_antisymm hHN fun g hg => ?_
     have : (⟨g, hg⟩ : ↥N) ∈ H.subgroupOf N := by rw [htop]; exact Subgroup.mem_top _
     exact this
-  obtain ⟨g, hgN, hgH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨g, g.2, ?_, fun h => hgH h⟩
   rw [Subgroup.mem_normalizer_iff] at hgN ⊢
   intro h
@@ -170,7 +171,7 @@ theorem isCyclic_pCoreOf_inf_centralizer (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx
   have hfaith : ∀ b ∈ Subgroup.zpowers t, (∀ y ∈ pCoreOf 3 X, b * y = y * b) → b = 1 := by
     intro b hb hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rcases zpow_involution ht2 k with e | e
+    rcases zpow_sq_eq ht2 k with e | e
     · exact e
     · exfalso
       rw [e] at hc
@@ -215,7 +216,7 @@ theorem inverted_mem_zpowers (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
     intro v hv
     have htv : t v = v := hfix v hv
     have hyv : y v ∈ fixV (Subgroup.zpowers x) := by
-      refine fixV_smul_mem (fun p hp => ?_) hv
+      refine B69.mem_fixV_of_conj (fun p hp => ?_) hv
       rw [mul_assoc, hcomm_xy p hp y (Subgroup.mem_zpowers y), inv_mul_cancel_left]
       exact hp
     have htyv : t (y v) = y v := hfix _ hyv
@@ -238,7 +239,7 @@ theorem inverted_mem_zpowers (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
   have hEU : ∀ g ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y, ∀ u ∈ commV (Subgroup.zpowers x),
       g u ∈ commV (Subgroup.zpowers x) := by
     intro g hg u hu
-    refine commV_smul_mem (fun p hp => ?_) hu
+    refine commV_apply_mem_of_normalizes (fun p hp => ?_) hu
     have hpE : p ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y := Subgroup.mem_sup_left hp
     rw [hEcomm g hg p hpE, mul_inv_cancel_right]
     exact hp

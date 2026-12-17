@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSix
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -19,7 +21,7 @@ theorem perfectCore_parabolic_conj {S : Type} [Group S] [Finite S] {U : Subgroup
     perfectCore Pa = ⊥ ∨ ∃ (g : S) (j : Fin 2),
       perfectCore Pa = (perfectCore (P j)).map (MulAut.conj g).toMonoidHom := by
   obtain ⟨-, S₁, hS₁, hN⟩ := hpar
-  obtain ⟨g, hg⟩ := A5.G3.exists_conj_eq_of_isSylowTwoOf hU hS₁
+  obtain ⟨g, hg⟩ := F431.U42.exists_conj_isSylowTwoOf_top hU hS₁
   set c : S ≃* S := (MulAut.conj g).symm with hc
   set Pa' : Subgroup S := Pa.map c.toMonoidHom with hPa'
   have hS₁P : S₁ ≤ Pa := fun x hx => hN ⟨Subgroup.mem_top x, Subgroup.le_normalizer hx⟩
@@ -51,7 +53,7 @@ theorem perfectCore_parabolic_conj {S : Type} [Group S] [Finite S] {U : Subgroup
   · right
     obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 Pa' hUP hne' hs
     have hj : perfectCore Pa' = perfectCore (P j) := by
-      rw [← dInf_eq_perfectCore, ← dInf_eq_perfectCore, hd]
+      rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
     refine ⟨g, j, ?_⟩
     rw [← hj, ← hcore, Subgroup.map_map]
     have h' : (MulAut.conj g).toMonoidHom.comp c.toMonoidHom = MonoidHom.id S := by
@@ -88,19 +90,12 @@ theorem sp4_residualOvergroupsAt (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
   rw [hU, hP] at h
   exact h
 
-theorem isSylowTwoOf_unipotent : IsSylowTwoOf (unipotent 2 K) (⊤ : Subgroup (StatedSp 2 K)) := by
-  obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
-  have h := A312.isSylowTwoOf_top_map (projEquiv (K := K)).symm.toMonoidHom
-    (projEquiv (K := K)).symm.surjective hU
-  rwa [projUnipotent, map_projEquiv_symm_proj] at h
-
 theorem sp4_perfectCore_parabolic_conj (hK : ∃ k : ℕ, Nat.card K = 2 ^ k)
     {Pa : Subgroup (StatedSp 2 K)} (hpar : IsParabolic2 (⊤ : Subgroup (StatedSp 2 K)) Pa)
     (hne : Pa ≠ ⊤) :
     perfectCore Pa = ⊥ ∨ ∃ (g : StatedSp 2 K) (j : Fin 2),
       perfectCore Pa = (perfectCore (Q2 K j)).map (MulAut.conj g).toMonoidHom :=
-  perfectCore_parabolic_conj isSylowTwoOf_unipotent (sp4_residualOvergroupsAt hK) hpar hne
+  perfectCore_parabolic_conj F134.Sp4.isSylowTwoOf_unipotent (sp4_residualOvergroupsAt hK) hpar hne
 
 end Sp4
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenPerm
 import CFSG.Quasithin.Background.B6Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,21 +18,12 @@ theorem swap_commute_swap {a b u v : Fin N} (h : [a, b, u, v].Nodup) :
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   obtain ⟨⟨hab, hau, hav⟩, ⟨hbu, hbv⟩, huv, -⟩ := h
   have hd : (swap a b).Disjoint (swap u v) := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support, Equiv.Perm.support_swap hab,
-      Equiv.Perm.support_swap huv, Finset.disjoint_left]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Equiv.Perm.supportFinset_swap hab,
+      Equiv.Perm.supportFinset_swap huv, Finset.disjoint_left]
     intro x hx hx'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
     rcases hx with rfl | rfl <;> rcases hx' with rfl | rfl <;> simp_all
   exact hd.commute
-
-theorem exists_orderOf_four (hN : 4 ≤ N) : ∃ c : Perm (Fin N), orderOf c = 4 := by
-  let l : List (Fin N) := [⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩]
-  have hl : l.Nodup := by simp [l, List.nodup_cons, Fin.ext_iff]
-  refine ⟨l.formPerm, ?_⟩
-  have hcyc : l.formPerm.IsCycle := List.isCycle_formPerm hl (by simp [l])
-  rw [hcyc.orderOf, List.support_formPerm_of_nodup l hl (by simp [l])]
-  rw [List.toFinset_card_of_nodup hl]
-  simp [l]
 
 theorem not_isSylowTwoOf_swaps {A : Type*} [Group A] [Finite A] (hN : 4 ≤ N)
     {L Jc Tst : Subgroup A} (θ : ↥L ≃* Perm (Fin N)) (hTst : IsPGroup 2 Tst)
@@ -100,7 +92,7 @@ theorem not_isSylowTwoOf_swaps {A : Type*} [Group A] [Finite A] (hN : 4 ≤ N)
     | inv a ha iha =>
       calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
         _ = 1 := by rw [iha, inv_one]
-  obtain ⟨c, hc4⟩ := exists_orderOf_four hN
+  obtain ⟨c, hc4⟩ := perm_fin_exists_orderOf_four hN
   set g : A := ((θ.symm c : ↥L) : A) with hg
   have hgL : g ∈ L := (θ.symm c).2
   have hg4 : orderOf g = 4 := by

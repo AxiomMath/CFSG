@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofBalance
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofPGL
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartOne.S15K.AutLayer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_10
 
 public section
 

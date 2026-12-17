@@ -71,7 +71,7 @@ theorem oddCore_eq_subgroupOf_of_normal (P : Subgroup K) [P.Normal] :
   apply le_antisymm
   · have hchar : (classicalInvolutionOddCore P).Characteristic := by
       change (CFSG.oddCore P).Characteristic
-      rw [QuaternionStructure.oddCore_eq_pPrimeCore_two]
+      rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       infer_instance
     have hW : ((classicalInvolutionOddCore P).map P.subtype).Normal :=
       ConjAct.normal_of_characteristic_of_normal

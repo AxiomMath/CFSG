@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co2Smith.U62K
 public import Certificates.Kernel.Co2Smith.ChainL1J
 public import Certificates.Kernel.Co2Smith.ChainL1K
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -26,11 +27,6 @@ theorem distL_pairwise : ∀ l : List Nat, distL l = true → l.Pairwise (· ≠
     rw [e, Nat.beq_refl] at this
     exact Bool.noConfusion this
 
-theorem not_beq_of_ne {a b : Nat} (h : a ≠ b) : (!Nat.beq a b) = true := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem dist_of {α : Type} {n : Nat} {A : Array α} {f : α → Nat} (hs : A.size = n)
     (h : distL (A.toList.map fun a => cK (f a)) = true) :
     u62DistOK n (A.map fun a => unpackR 22 (f a)) = true := by
@@ -47,7 +43,7 @@ theorem dist_of {α : Type} {n : Nat} {A : Array α} {f : α → Nat} (hs : A.si
   · rw [Array.getElem_map]
     exact validM_unpack _
   · rw [hget i (by omega), hget k (by omega), bne_unpack, eqK]
-    refine not_beq_of_ne ?_
+    refine CFSG.notBeq_of_ne ?_
     have := hp k i (by simp; omega) (by simp; omega) hk
     simpa using this.symm
 

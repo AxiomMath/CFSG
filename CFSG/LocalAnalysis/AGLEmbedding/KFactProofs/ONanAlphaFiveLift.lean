@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.RankThree.PartOne.K159.CoverLift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Statements
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Nongeneration
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration_2
 
 public section
 
@@ -11,35 +14,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.AlphaFive
 
 open scoped commutatorElement
 open CFSG.Open CFSG.RankThree.PartTwo.Sec4.Census
-
-theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {a c y : G}
-    (h : Commute c y) : ⁅a * c, y⁆ = ⁅a, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * c * y * (c⁻¹ * a⁻¹) * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [h.eq, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {x b d : G}
-    (h : Commute d x) : ⁅x, b * d⁆ = ⁅x, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (b * d) * x⁻¹ * (d⁻¹ * b⁻¹) = x * b * (d * x⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = x * b * x⁻¹ * b⁻¹ := by rw [(h.inv_right).eq, mul_inv_cancel_right]
-
-theorem eq_top_of_sup_center_eq_top {G : Type*} [Group G] (hG : commutator G = ⊤)
-    {M : Subgroup G} (h : M ⊔ Subgroup.center G = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← hG, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨m', hm', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  rw [commutatorElement_mul_left_of_commute (Subgroup.mem_center_iff.mp hz _).symm,
-    commutatorElement_mul_right_of_commute (Subgroup.mem_center_iff.mp hz' _).symm,
-    commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
-
-theorem pow_eq_one_zmod {p r : ℕ} (a : Multiplicative (Fin r → ZMod p)) : a ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
-    Pi.zero_apply]
 
 theorem closure_range_basis {p r : ℕ} [NeZero p] {X : Type*} [Group X]
     (θ : Multiplicative (Fin r → ZMod p) →* X) :
@@ -152,18 +126,6 @@ section Core
 
 variable {G X : Type*} [Group G] [Finite G] [Group X]
 
-theorem glbCore_le_comap_conj (p k : ℕ) (hp : p.Prime) {P P' : Subgroup G} (l : G)
-    (h : P.map (MulAut.conj l).toMonoidHom = P') :
-    GLBCore p k P ≤ (GLBCore p k P').comap (MulAut.conj l).toMonoidHom := by
-  refine (CFSG.PreuniquenessRankFour.Helpers.fullCore_le_iff p k _ _).mpr fun Q hQ hrank => ?_
-  intro n hn
-  rw [Subgroup.mem_comap]
-  refine CFSG.AGLEmbeddingD2.normalizer_le_glbCore p k (Q := Q.map (MulAut.conj l).toMonoidHom)
-    (by rw [← h]; exact Subgroup.map_mono hQ) ?_ ?_
-  · rwa [CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp _
-      (MulAut.conj l).injective Q]
-  · exact Subgroup.le_normalizer_map (MulAut.conj l).toMonoidHom ⟨n, hn, rfl⟩
-
 theorem glbCore_eq_top_of_family {φ : G →* X} (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center G) (hperf : commutator G = ⊤) {p : ℕ} (hp : p.Prime)
     {P : Subgroup G} (hP : IsPGroup p P) {ι : Type*} (hne : Nonempty ι) (Q : ι → Subgroup G)
@@ -192,7 +154,7 @@ theorem glbCore_eq_top_of_family {φ : G →* X} (hφ : Function.Surjective φ)
       have hg : g = m * (m⁻¹ * g) := by group
       rw [hg]
       exact Subgroup.mul_mem_sup hm (hker hk)
-    exact eq_top_of_sup_center_eq_top hperf hsup
+    exact eq_top_of_sup_center hperf hsup
   refine ⟨?_, ?_⟩
   · obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G T0 T
     have h2 : ((x • T0 : Sylow p G) : Subgroup G) =
@@ -201,7 +163,7 @@ theorem glbCore_eq_top_of_family {φ : G →* X} (hφ : Function.Surjective φ)
       rfl
     have h3 : (T0 : Subgroup G).map (MulAut.conj x).toMonoidHom = (T : Subgroup G) := by
       rw [← h2, hx]
-    have h4 := glbCore_le_comap_conj p 3 hp x h3
+    have h4 := CoreD2.glbCore_le_comap_conj p 3 hp x h3
     rw [h0] at h4
     rw [eq_top_iff]
     intro y _

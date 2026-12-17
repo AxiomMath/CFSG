@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Lin
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 open CFSG.Open
 
 section Sec42
-
-theorem sec42_comm {S : Type} [Group S] {H : Subgroup S} (hH : IsElemAbelian 2 H)
-    {x y : S} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (hH.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem sec42_sq {S : Type} [Group S] {H : Subgroup S} (hH : IsElemAbelian 2 H)
-    {x : S} (hx : x ∈ H) : x * x = 1 := by
-  rw [← pow_two]
-  exact hH.2 x hx
-
-theorem sec42_dvd_eight {n : ℕ} (h : n ∣ 8) : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 := by
-  have hle : n ≤ 8 := Nat.le_of_dvd (by norm_num) h
-  interval_cases n <;> first | omega
 
 theorem sec42_exists_centralizer_ne_one {S : Type} [Group S] [Finite S] {A E : Subgroup S}
     (hA8 : Nat.card A = 8) (_hCA : Subgroup.centralizer (A : Set S) ≤ A) (hE8 : Nat.card E = 8)
@@ -76,7 +64,7 @@ theorem inter_card_two_or_four {S : Type} [Group S] [Finite S] (_hS : IsPGroup 2
   have hdvd : Nat.card (A ⊓ E : Subgroup S) ∣ 8 := by
     rw [← hA8]
     exact Subgroup.card_dvd_of_le inf_le_left
-  rcases sec42_dvd_eight hdvd with h | h | h | h <;> omega
+  rcases eq_of_dvd_eight hdvd with h | h | h | h <;> omega
 
 theorem mem_of_centralizes_of_card_two {S : Type} [Group S] [Finite S] (_hS : IsPGroup 2 S)
     {A E : Subgroup S} (hA : IsElemAbelian 2 A) (hA8 : Nat.card A = 8)
@@ -94,7 +82,7 @@ theorem mem_of_centralizes_of_card_two {S : Type} [Group S] [Finite S] (_hS : Is
     intro z hz
     obtain ⟨hzA, hzE⟩ := Subgroup.mem_inf.mp hz
     refine (hmemH z).mpr ⟨hzA, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    exact sec42_comm hE hh hzE
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hh hzE
   have haH : a ∈ H :=
     (hmemH a).mpr ⟨ha, Subgroup.mem_centralizer_iff.mpr fun h hh => (hac h hh).symm⟩
   have hcardH : 2 ≤ Nat.card H := by
@@ -118,13 +106,13 @@ theorem mem_of_centralizes_of_card_two {S : Type} [Group S] [Finite S] (_hS : Is
         have haZ : a ∈ A ⊓ E := by rw [heq]; exact haH
         exact haE (Subgroup.mem_inf.mp haZ).2
       have hH4 : Nat.card H = 4 := by
-        rcases sec42_dvd_eight hdvdH with h | h | h | h <;> omega
+        rcases eq_of_dvd_eight hdvdH with h | h | h | h <;> omega
       obtain ⟨c, hcA, hc⟩ := sec42_coset_rep hA8 hHA hH4
       refine ⟨c, hcA, fun x hx => ?_⟩
       by_cases hxH : x ∈ H
       · exact Or.inl hxH
       · exact Or.inr ((hc x hx).mpr hxH)
-  have hbb : b * b = 1 := sec42_sq hA hbA
+  have hbb : b * b = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hbA
   have hC : E ⊓ Subgroup.centralizer ({b} : Set S) ≤ A ⊓ E := by
     intro e he
     obtain ⟨heE, hec⟩ := Subgroup.mem_inf.mp he
@@ -145,8 +133,8 @@ theorem mem_of_centralizes_of_card_two {S : Type} [Group S] [Finite S] (_hS : Is
           _ = e * x := by rw [← mul_assoc b b x, hbb, one_mul]
     have heA : e ∈ A := hCA (Subgroup.mem_centralizer_iff.mpr fun h hh => hAe h hh)
     exact Subgroup.mem_inf.mpr ⟨heA, heE⟩
-  have hEb := card_le_card_fix_sq E (fun x hx y hy => sec42_comm hE hx hy)
-    (fun x hx => sec42_sq hE hx) b (fun y hy => hEn.conj_mem y hy b)
+  have hEb := card_le_card_fix_sq E (fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hx hy)
+    (fun x hx => ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hE hx) b (fun y hy => hEn.conj_mem y hy b)
     (fun y _ => by rw [hbb, one_mul, mul_one])
   have hle := Subgroup.card_le_of_le hC
   rw [hAE2] at hle

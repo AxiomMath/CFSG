@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -37,35 +41,6 @@ section D5
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K K' K₃ : Subgroup Y} {u₁ u₂ u₃ : Y} {K₄ W : Subgroup Y}
   {M : Fin 4 → Subgroup Y} {a : Fin 4 → Y} {y : Y}
-
-theorem mem_normalizer_closure {Z : Type*} [Group Z] [Finite Z] {T : Set Z} {p : Z}
-    (hp : ∀ g ∈ T, p * g * p⁻¹ ∈ Subgroup.closure T) :
-    p ∈ Subgroup.normalizer (Subgroup.closure T : Set Z) := by
-  have hcl : Subgroup.closure T ≤ (Subgroup.closure T).comap (MulAut.conj p).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    show (MulAut.conj p).toMonoidHom g ∈ Subgroup.closure T
-    simpa [MulAut.conj_apply] using hp g hg
-  have h : ∀ v ∈ Subgroup.closure T, p * v * p⁻¹ ∈ Subgroup.closure T := fun v hv => by
-    have := hcl hv
-    simpa [MulAut.conj_apply] using this
-  set V := Subgroup.closure T with hV
-  have hle : conjSub p V ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    simpa [MulAut.conj_apply] using h v hv
-  have hcard : Nat.card V ≤ Nat.card (conjSub p V) := by
-    have : Nat.card (conjSub p V) = Nat.card V :=
-      Subgroup.card_map_of_injective (f := (MulAut.conj p).toMonoidHom) (MulAut.conj p).injective
-    omega
-  have heq : conjSub p V = V := Subgroup.eq_of_le_of_card_ge hle hcard
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  have h1 : p * z * p⁻¹ ∈ V ↔ z ∈ V := by
-    have h2 : ∀ x : Z, x ∈ V ↔ p⁻¹ * x * p ∈ V := fun x => by
-      rw [← mem_conjSub_iff, heq]
-    rw [h2 (p * z * p⁻¹)]
-    have : p⁻¹ * (p * z * p⁻¹) * p = z := by group
-    rw [this]
-  exact h1.symm
 
 theorem WFFrame.far_q8 (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (hfr : WFFrame (CoreAssembly.conjClass (tightCore R)) K t W M a y) (k : Fin 4) :
@@ -300,7 +275,7 @@ theorem WFFrame.d5_commutator (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u�
     have hqe : q * e * q⁻¹ = x * ((x⁻¹ * q * x) * s * (x⁻¹ * q * x)⁻¹) * x⁻¹ := by
       rw [he']; group
     have hxti : x * t * x⁻¹ = t := by rw [hxt]; group
-    rcases klein_closure ht hs2 hts _ hs' with e1 | e1 | e1 | e1
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure ht hs2 hts _ hs' with e1 | e1 | e1 | e1
     · left; rw [hqe, e1]; group
     · right; left; rw [hqe, e1, hxti]
     · right; right; left; rw [hqe, e1, he']

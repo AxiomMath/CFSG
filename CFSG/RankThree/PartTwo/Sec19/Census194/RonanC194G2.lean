@@ -33,7 +33,7 @@ theorem idG2_holds :
     have hker := CFSG.SectionRank.g2_even_perfect_odd_cover_trivial hS
       (QuotientGroup.mk' (Subgroup.center Y)) (QuotientGroup.mk'_surjective _)
       (QuotientGroup.ker_mk' (Subgroup.center Y)).le
-      (by rw [QuotientGroup.ker_mk']; exact odd_card_center_of_pCore_eq_bot hR.pCore_two)
+      (by rw [QuotientGroup.ker_mk']; exact GroupTheory.odd_card_center_of_pCore hR.pCore_two)
     rwa [QuotientGroup.ker_mk'] at hker
   have hZ : Subgroup.center (CFSG.Blueprint.Chevalley.adjointGroup .G2
       (GaloisField 2 q.exponent)) = ⊥ :=

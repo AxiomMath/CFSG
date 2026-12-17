@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3FusionSwap
 public import CFSG.GH74.Generic.S3.V1InnerUni
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.S3 CFSG.GH
   CFSG.GH74.Generic.BProg CFSG.Blueprint CFSG.ABGLocalTools CFSG.Assembly.LowTwoRank CFSG.GH74.L5U5
   CFSG.GH74.Generic.BProg.B1.PilotS3 Subgroup
 open scoped commutatorElement
-
-theorem odd_of_mem_pPrimeCore {Θ : Type*} [Group Θ] [Finite Θ] {q : Θ} (hq : q ∈ pPrimeCore 2 Θ) :
-    Odd (orderOf q) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : Nat.Coprime 2 (Nat.card (pPrimeCore 2 Θ)) := pPrimeCore_coprime_card
-  have hd : orderOf q ∣ Nat.card (pPrimeCore 2 Θ) := Subgroup.orderOf_dvd_natCard _ hq
-  exact Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right hd hc)
 
 theorem exists_alpha {G : Type*} [Group G] (Θ : Subgroup G) [Finite Θ] (m : G)
     (h1 : ∀ θ ∈ Θ, m * θ * m⁻¹ ∈ Θ) (h2 : ∀ θ ∈ Θ, m⁻¹ * θ * m ∈ Θ) :
@@ -34,14 +28,6 @@ theorem exists_alpha {G : Type*} [Group G] (Θ : Subgroup G) [Finite Θ] (m : G)
       map_mul' := fun a b => Subtype.ext (by simp only [Subgroup.coe_mul]; group) }
   have he : (pPrimeCore 2 ↥Θ).map e.toMonoidHom = pPrimeCore 2 ↥Θ := pPrimeCore_map_iso 2 e
   exact ⟨QuotientGroup.congr (pPrimeCore 2 ↥Θ) (pPrimeCore 2 ↥Θ) e he, fun θ hθ => rfl⟩
-
-theorem conj_inv_mem_of_normalizer {G : Type} [Group G] {T : Subgroup G} {m : G}
-    (hm : m ∈ normalizer (T : Set G)) {t : G} (ht : t ∈ T) : m⁻¹ * t * m ∈ T := by
-  have hmT := mem_normalizer_iff.mp hm
-  refine (hmT (m⁻¹ * t * m)).mpr ?_
-  have e : m * (m⁻¹ * t * m) * m⁻¹ = t := by group
-  rw [e]
-  exact ht
 
 theorem false_of_odd_mul {X : Type} [Group X] {xh : X} {Kb : Subgroup X} (hxh2 : xh * xh = 1)
     (hxhc : ∀ g : X, g * xh = xh * g) (hnot : xh ∉ Kb) {w : X} (hw : w ∈ Kb)
@@ -185,7 +171,7 @@ theorem swap_out {n : G} (hn : n ∈ normalizer (T : Set G)) (hnx : n * x * n⁻
     rw [hαy] at e
     have hq : (⟨n * y * n⁻¹, hnyΘ⟩ : ↥(Th x y))⁻¹ * θ' ∈ pPrimeCore 2 ↥(Th x y) :=
       QuotientGroup.eq.1 e
-    have hodd' := (odd_of_mem_pPrimeCore hq).of_dvd_nat (orderOf_map_dvd (f0 x y) _)
+    have hodd' := (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hq).of_dvd_nat (orderOf_map_dvd (f0 x y) _)
     rw [map_mul, map_inv] at hodd'
     have hxbinv : (xbar x)⁻¹ = xbar x := inv_eq_of_mul_eq_one_right hxb2
     have hubinv : (piC x y)⁻¹ = piC x y := inv_eq_of_mul_eq_one_right hyb2
@@ -196,7 +182,7 @@ theorem swap_out {n : G} (hn : n ∈ normalizer (T : Set G)) (hnx : n * x * n⁻
       exact false_of_odd_mul hxb2 h.shape.xh_cent h.shape.xh_notin
         (hS.le_Kb (SX.mul_mem hS.mem hθ')) hodd'
   exact swap_core (f0 x y) (pPrimeCore 2 ↥(Th x y)) (ker_f0_le_Q x y)
-    (fun q hq => odd_of_mem_pPrimeCore hq) hS hyb2 hSR hRperf hRle hRu α ⟨y, hyΘ⟩
+    (fun q hq => ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hq) hS hyb2 hSR hRperf hRle hRu α ⟨y, hyΘ⟩
     (f0_apply x y ⟨y, hyΘ⟩) hαne
 
 theorem comm_step {n : G} (hn : n ∈ normalizer (T : Set G))
@@ -222,7 +208,7 @@ theorem comm_step {n : G} (hn : n ∈ normalizer (T : Set G))
   have hθs : f0 x y θ ∈ SX := by rw [hθ]; exact hs
   obtain ⟨θc, hθc, hαθ⟩ := hα2 θ hθs
   have hf₀n : f₀ ∈ normalizer (T : Set G) := Subgroup.le_normalizer hf₀
-  have hf'T : n⁻¹ * f₀ * n ∈ T := conj_inv_mem_of_normalizer hn hf₀
+  have hf'T : n⁻¹ * f₀ * n ∈ T := inv_conj_mem_of_mem_normalizer hn hf₀
   have hf'n : n⁻¹ * f₀ * n ∈ normalizer (T : Set G) := Subgroup.le_normalizer hf'T
   obtain ⟨αf, hαf⟩ := exists_alpha (Th x y) f₀ (h.norm_Th hf₀n).1 (h.norm_Th hf₀n).2
   obtain ⟨αg, hαg⟩ := exists_alpha (Th x y) (n⁻¹ * f₀ * n) (h.norm_Th hf'n).1 (h.norm_Th hf'n).2
@@ -276,7 +262,7 @@ theorem comm_step {n : G} (hn : n ∈ normalizer (T : Set G))
     rw [map_mul, map_inv, f0_apply, f0_apply]
     show (piC x ((n⁻¹ * f₀ * n) * (θ : G) * (n⁻¹ * f₀ * n)⁻¹))⁻¹ * piC x (θ : G) = _
     rw [hconj, hpθ]
-  have h5 := hS.inter_map_trivial (f0 x y) _ (fun q hq => odd_of_mem_pPrimeCore hq) hSR _ ht
+  have h5 := hS.inter_map_trivial (f0 x y) _ (fun q hq => ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hq) hSR _ ht
   have e : piC x (n⁻¹ * f₀ * n) * s * (piC x (n⁻¹ * f₀ * n))⁻¹ = s := inv_mul_eq_one.1 h5
   calc piC x (n⁻¹ * f₀ * n) * s
       = piC x (n⁻¹ * f₀ * n) * s * (piC x (n⁻¹ * f₀ * n))⁻¹ * piC x (n⁻¹ * f₀ * n) := by group
@@ -296,14 +282,14 @@ theorem false_of_sdata {n : G} (hn : n ∈ normalizer (T : Set G)) (hnx : n * x 
     calc (n⁻¹ * f * n) * (n⁻¹ * f * n) = n⁻¹ * (f * f) * n := by group
       _ = 1 := by rw [hF2 f hf]; group
   have hgC : ∀ f ∈ F, n⁻¹ * f * n ∈ centralizer ({x} : Set G) := fun f hf =>
-    h.hT.le (conj_inv_mem_of_normalizer hn (hFT hf))
+    h.hT.le (inv_conj_mem_of_mem_normalizer hn (hFT hf))
   let ι : ↥F → CentralizerBar x := fun f => piC x (n⁻¹ * (f : G) * n)
   have hι_mem : ∀ f : ↥F, ι f = 1 ∨ ι f = xbar x ∨ ι f = piC x y ∨ ι f = piC x y * xbar x := by
     intro f
     have hf := f.2
     have hgu : piC x (n⁻¹ * (f : G) * n) * piC x y = piC x y * piC x (n⁻¹ * (f : G) * n) := by
       rw [← piC_mul x (hgC _ hf) h.hyC, ← piC_mul x h.hyC (hgC _ hf),
-        h.hyc _ (conj_inv_mem_of_normalizer hn (hFT hf))]
+        h.hyc _ (inv_conj_mem_of_mem_normalizer hn (hFT hf))]
     refine classify_involution h.shape hS hyb2 ?_ hgu
       (h.comm_step hn hS α hα1 hα2 (hFT hf) (hFc _ hf))
     rw [← piC_mul x (hgC _ hf) (hgC _ hf), hconj2 _ hf, piC_one]
@@ -374,8 +360,8 @@ theorem no_normalizer_conj {A : Subgroup G} (hsrc : IsSource2 x K A) {n : G}
       · exact libData_uni hp hp2 h5
     have hX : StatedClassicalModel ↥(S3.imgBar x K) t 3 p f := by
       rcases ht with rfl | rfl
-      · exact stated_of_lieModel_PSL hmod
-      · exact stated_of_lieModel_PSU hmod
+      · exact B2.T4.T4OutCore.stated_PSL hmod
+      · exact B2.T4.T4OutCore.stated_PSU hmod
     obtain ⟨S, hS⟩ := (hLib ↥(S3.imgBar x K) hX).1 ⟨piC x y, hybK⟩ (Subtype.ext hyb2)
       (fun e => hyb1 (congrArg Subtype.val e))
     have hSD := SData.of_invData h.shape.normal hybK hyb2 hyb1 hS

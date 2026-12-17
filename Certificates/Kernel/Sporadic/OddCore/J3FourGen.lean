@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4F61J3Check
 public import CFSG.Sporadic.SmallOddCore.J3Data
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -35,9 +36,6 @@ theorem four_neg : bIf(Nat.beq (J3CentP 22) (J3CentP 22), false, true) = false â
     Nat.beq (pcomp 6156 13 (mask 13) (J3CentP 25) (J3CentP 25)) (pidn 6156 13) = false := by
   decide +kernel
 
-theorem tbl_unpack {k : Nat} (hk : k < 31) : j3CentTbl k = tabT (unpack 6156 13 (J3CentP k)) := by
-  rw [â† tabT_natArr (j3CentTbl k), j3CentTbl_eq hk]
-
 theorem j3_fourGen :
     (j3Rows.all fun r => r.outer == false || fourGenOK 6156 r.centGens 0 1) = true := by
   have h := four_ok
@@ -56,7 +54,7 @@ theorem j3_fourGen :
   unfold fourGenOK
   simp only [List.length_cons, List.length_nil, List.all_cons, List.all_nil, p22, p23, p24,
     List.getElem!_cons_zero, List.getElem!_cons_succ, Bool.and_true]
-  rw [tbl_unpack (k := 22) (by norm_num), tbl_unpack (k := 23) (by norm_num),
+  rw [Batch12625.tbl_eq (k := 22) (by norm_num), Batch12625.tbl_eq (k := 23) (by norm_num),
     involOK_unpack' (by norm_num) hid hidc h22, involOK_unpack' (by norm_num) hid hidc h23,
     commTT_unpack h22 h23, tblEq_unpack h22 h23, a1, a2, a3, a4, a5]
   revert a6

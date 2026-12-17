@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,23 +15,6 @@ open CFSG.Quasithin Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem close16_perfect_quot_two {X : Type*} [Group X] [Finite X]
-    (hperf : Group.IsPerfect X) (N : Subgroup X) [N.Normal]
-    (h : IsPGroup 2 (X ⧸ N)) : N = ⊤ := by
-  have : Group.IsPerfect X := hperf
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hNt
-  have : Nontrivial (X ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNt
-  exact Group.IsPerfect.not_isNilpotent (X ⧸ N) h.isNilpotent
-
-omit [Finite G] in
-private theorem close16_commutator_le_of_subgroupOf {X C : Subgroup G} (hCX : C ≤ X)
-    (h : ⁅(⊤ : Subgroup ↥X), ⊤⁆ ≤ C.subgroupOf X) : ⁅X, X⁆ ≤ C := by
-  have hmap := Subgroup.map_mono (f := Subgroup.subtype X) h
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype,
-    Subgroup.map_subgroupOf_eq_of_le hCX] at hmap
-  exact hmap
 
 theorem close16_normal_of_cover {M C X Y : Subgroup G}
     (hCM : (C.subgroupOf M).Normal) (hXM : X ≤ M) (hXN : (X.subgroupOf M).Normal)
@@ -198,7 +183,7 @@ theorem close16_normal_of_cover {M C X Y : Subgroup G}
       have hQ2 : IsPGroup 2 (↥Y ⧸ (Y ⊓ Y₁).subgroupOf Y) :=
         hTop2.of_equiv Subgroup.topEquiv
       have hN'top : (Y ⊓ Y₁).subgroupOf Y = ⊤ :=
-        close16_perfect_quot_two hperfY ((Y ⊓ Y₁).subgroupOf Y) hQ2
+        eq_top_of_isPGroup_quotient_of_isPerfect hperfY ((Y ⊓ Y₁).subgroupOf Y) hQ2
       have hYleN : Y ≤ Y ⊓ Y₁ := (Subgroup.subgroupOf_eq_top).mp hN'top
       exact hYleN.trans inf_le_right
   have hcard : Nat.card Y₁ ≤ Nat.card Y := by

@@ -17,22 +17,6 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem eq_of_finrank_le_one {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
-    {D : Submodule (ZMod 2) U} [FiniteDimensional (ZMod 2) D] (hD : finrank (ZMod 2) D ≤ 1)
-    {u v : U} (hu : u ∈ D) (hv : v ∈ D) (hu0 : u ≠ 0) (hv0 : v ≠ 0) : u = v := by
-  by_contra huv
-  have hli : LinearIndependent (ZMod 2) ![u, v] := linearIndependent_pair_iff.mpr ⟨hu0, hv0, huv⟩
-  have h1 := finrank_span_eq_card hli
-  have hle : Submodule.span (ZMod 2) (Set.range ![u, v]) ≤ D := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    fin_cases i
-    · exact hu
-    · exact hv
-  have h2 := Submodule.finrank_mono hle
-  simp only [Fintype.card_fin] at h1
-  omega
-
 section Three
 
 variable (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g)
@@ -78,7 +62,7 @@ theorem exists_mem_Abar_conj (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t))
     apply hw₀0
     refine eq_zero_of_forall_mem_clSub H C ht ht1 hVQ fun k hk => ?_
     obtain ⟨w, hwD, hwP, hw0⟩ := hcon k hk
-    rw [← eq_of_finrank_le_one hD1 hwD hw₀D hw0 hw₀0]
+    rw [← DW.eq_of_finrank_le_one' hD1 hwD hw₀D hw0 hw₀0]
     exact hwP
   have hkt := commute_of_mem_Rbar haQ hk
   set τ' : S.O := (S.ρ k)⁻¹ * τ * S.ρ k with hτ'def

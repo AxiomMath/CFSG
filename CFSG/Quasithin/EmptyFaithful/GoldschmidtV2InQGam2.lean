@@ -54,7 +54,7 @@ theorem comm_mem_blockQ_of_gamma_eq_one (hs : LnStr L e β)
     intro v
     obtain ⟨u, hu⟩ := hs.βsurj (Multiplicative.ofAdd v)
     have hw : ℓ * (u : G) * ℓ⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.1 (s151v_L_le_normalizer_blockU L hℓ) _).1 u.2
+      (Subgroup.mem_normalizer_iff.1 (C1GN.le_normalizer_blockU' L hℓ) _).1 u.2
     set w : ↥(blockU L) := ⟨ℓ * u * ℓ⁻¹, hw⟩ with hwdef
     have hu' : β (sigmaU g.1 g.2 u) = β u := by
       have := gammaMap_apply hs g u

@@ -167,3 +167,12 @@ theorem gram : ∀ j < 75735,
 end CertificateChecks.SmithD6Wt
 
 end
+
+namespace CertificateChecks.SmithD6Adj
+open CFSG.KD.SmithD6
+open CertificateChecks.SmithD6Wt
+set_option maxRecDepth 100000
+
+public theorem lt_of_mem {t : Nat} (h : t ∈ J.wtC.flatten) : t < 2 ^ 32 := wt64_eq_map.2 t h
+
+end CertificateChecks.SmithD6Adj

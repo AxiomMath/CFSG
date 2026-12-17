@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K147SpUSp4
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -190,12 +191,12 @@ private theorem w135c2_spFour_repOf_irreducible {K : Type} [Field K] [CharP K 2]
     have h := hU (φ ⟨l, hl⟩) u hu
     rwa [hπ, MulEquiv.symm_apply_apply] at h
   have hntW : Nontrivial V := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
-  exact ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (B42Sp4.repOf π)).mpr
+  exact ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (B42Sp4.repOf π)).mpr
     ⟨hntW, hirrW⟩⟩
 
 open CFSG.QuasithinUnique.Setup.X7b CFSG.QuasithinUnique.Setup.Layer
@@ -499,7 +500,7 @@ open CFSG.QuasithinUnique.Setup.X7b CFSG.QuasithinUnique.Setup.Layer
   CFSG.QuasithinUnique.Setup.SL2Modules CFSG.ComponentClassification.UnbalancedCatalog.SpChain
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5 in
-private theorem w135c2_spFour_natural_aux
+public theorem w135c2_spFour_natural_aux
     {W : Type} [CommGroup W] [Finite W]
     {Y L : Subgroup (MulAut W)} {t : MulAut W} (hW : ∀ w : W, w ^ 2 = 1)
     (hctx : Is135Context Y L) (htY : t ∈ Y) (ht2 : orderOf t = 2)
@@ -508,7 +509,7 @@ private theorem w135c2_spFour_natural_aux
     IsSpn ↥L 4 f ∧ NatSpn L ⊤ ⊥ 4 f := by
   classical
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp 2 2 f := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp 2 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   have hLY : L ≤ Y := hctx.2.2.1
   obtain ⟨-, K, instField, instFintype, instCharP, hKcard, ⟨φ⟩⟩ := K148.exists_antiSp_of_isSp4 hL'
   have hKf : Fintype.card K = 2 ^ f := by rw [← Nat.card_eq_fintype_card, hKcard]
@@ -546,23 +547,15 @@ private theorem w135c2_spFour_natural_aux
     rwa [hπ, MulEquiv.symm_apply_apply] at h
   exact ⟨w135c2_spFour_isSpn hL', hNat⟩
 
-theorem w135c2_sp_four_natural
-    {W : Type} [CommGroup W] [Finite W] {Y L : Subgroup (MulAut W)}
-    {t : MulAut W} (hW : ∀ w : W, w ^ 2 = 1) (hctx : Is135Context Y L) (htY : t ∈ Y)
-    (ht2 : orderOf t = 2) (hm : E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) ≤ 3) {f : ℕ}
-    (hf : 2 ≤ f) (hlie : LieModel (↥L ⧸ Subgroup.center ↥L) .PSp 2 2 f) :
-    IsSpn ↥L 4 f ∧ NatSpn L ⊤ ⊥ 4 f :=
-  w135c2_spFour_natural_aux hW hctx htY ht2 hm hf hlie
-
 theorem w135c2_sp_four
     {W : Type} [CommGroup W] [Finite W] {Y L : Subgroup (MulAut W)}
     {t : MulAut W} (hW : ∀ w : W, w ^ 2 = 1) (hctx : Is135Context Y L) (htY : t ∈ Y)
     (ht2 : orderOf t = 2) (hm : E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) ≤ 3) {f : ℕ}
     (hlie : LieModel (↥L ⧸ Subgroup.center ↥L) .PSp 2 2 f) : W4Lem13_5Concl W Y L t := by
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp 2 2 f := CFSG.Blueprint.LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp 2 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   have hf : 2 ≤ f := (CFSG.LocalAnalysis.UniquenessCase.UC22.K148.exists_antiSp_of_isSp4 hL').1
-  obtain ⟨hS, hNat⟩ := w135c2_sp_four_natural hW hctx htY ht2 hm hf hlie
+  obtain ⟨hS, hNat⟩ := w135c2_spFour_natural_aux hW hctx htY ht2 hm hf hlie
   exact w135c2_natural hctx htY ht2 hW
     (Or.inl ⟨4, f, Or.inr (Or.inl ⟨hS, hNat⟩)⟩)
 

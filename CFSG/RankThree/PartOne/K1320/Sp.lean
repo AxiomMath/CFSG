@@ -48,7 +48,7 @@ theorem kf1320Sp'_of_inputs
   · exact chain_pair_L3 hGA hS h133 h hF hF13 hT hEA hn8 hz hch hKA₂
       (PAIR22.pairLift_of_kfAt hKA₃)
   · have hLmod : StatedClassicalModel ↥L .PSp 2 2 f :=
-      statedClassicalModel_of_equiv
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot) hmodel
     exact chain_sup_model hw (hgen _ hs₁ hs₁L _ hs₂ hs₂L hord) hLmod
 

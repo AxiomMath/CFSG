@@ -11,15 +11,10 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 open scoped commutatorElement Pointwise
 
-private theorem mem_Fix_iff_forall {V : Type} [Group V] {L : Subgroup (MulAut V)} {v : V} :
-    v ∈ Fix L ↔ ∀ f ∈ L, f v = v :=
-  ⟨fun h f hf => (FixedPoints.mem_subgroup _ _ _).mp h ⟨f, hf⟩,
-    fun h => (FixedPoints.mem_subgroup _ _ _).mpr fun m => h m.1 m.2⟩
-
 private theorem index_Fix_le_of_le {V : Type} [Group V] [Finite V] {L L' : Subgroup (MulAut V)}
     (h : L ≤ L') : (Fix L).index ≤ (Fix L').index := by
   have hsub : Fix L' ≤ Fix L := fun v hv =>
-    mem_Fix_iff_forall.2 fun f hf => mem_Fix_iff_forall.1 hv f (h hf)
+    mem_Fix_iff.2 fun f hf => mem_Fix_iff.1 hv f (h hf)
   exact Subgroup.index_antitone hsub
 
 private theorem index_Fix_conj {V : Type} [Group V] [Finite V] (c r : MulAut V) :
@@ -30,18 +25,18 @@ private theorem index_Fix_conj {V : Type} [Group V] [Finite V] (c r : MulAut V) 
     constructor
     · intro hv
       refine Subgroup.mem_map.2
-        ⟨c⁻¹ v, mem_Fix_iff_forall.2 fun f hf => ?_, MulAut.apply_inv_self V c v⟩
+        ⟨c⁻¹ v, mem_Fix_iff.2 fun f hf => ?_, MulAut.apply_inv_self V c v⟩
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hf
-      have h1 := mem_Fix_iff_forall.1 hv _ (Subgroup.zpow_mem_zpowers _ k)
+      have h1 := mem_Fix_iff.1 hv _ (Subgroup.zpow_mem_zpowers _ k)
       rw [conj_zpow, MulAut.mul_apply V, MulAut.mul_apply V] at h1
       calc (r ^ k) (c⁻¹ v) = c⁻¹ (c ((r ^ k) (c⁻¹ v))) := (MulAut.inv_apply_self V c _).symm
         _ = c⁻¹ v := by rw [h1]
     · intro hv
       obtain ⟨w, hw, hwv⟩ := Subgroup.mem_map.1 hv
       rw [← hwv]
-      refine mem_Fix_iff_forall.2 fun f hf => ?_
+      refine mem_Fix_iff.2 fun f hf => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hf
-      have hw' := mem_Fix_iff_forall.1 hw (r ^ k) (Subgroup.zpow_mem_zpowers _ k)
+      have hw' := mem_Fix_iff.1 hw (r ^ k) (Subgroup.zpow_mem_zpowers _ k)
       change ((c * r * c⁻¹) ^ k) (c w) = c w
       rw [conj_zpow, MulAut.mul_apply V, MulAut.mul_apply V, MulAut.inv_apply_self V c, hw']
   rw [hset]

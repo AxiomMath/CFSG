@@ -152,7 +152,7 @@ theorem not_le_coreActionKernel_of_pump [Finite X] {Y T : Subgroup X} {x : X} (h
     have hON : (pPrimeCore 2 ↥N).map N.subtype ≤
         normalizer (((pPrimeCore 2 ↥Nx).map Nx.subtype : Subgroup X) : Set X) :=
       fun z hz => le_normalizer_pPrimeCore (hNNx (map_subtype_le _ hz))
-    have h1 := Sol78.card_sup_mul_card_inf' hON
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hON
     have hO1 : Odd (Nat.card ((pPrimeCore 2 ↥N).map N.subtype)) := by
       rw [card_map_of_injective N.subtype_injective]
       exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

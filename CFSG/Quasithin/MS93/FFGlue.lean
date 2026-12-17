@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.FFStatement
 public import CFSG.Quasithin.Background.InternalSecB5
 public import CFSG.Quasithin.Background.S1549DGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -85,11 +87,11 @@ theorem exists_offender (h : FFHyp X K) : ∃ A, IsFFStarOffender X A :=
 
 theorem b51Hyp (h : FFHyp X K) : B51Hyp (ffJ X) K := by
   set J := ffJ X with hJ
-  have hKo := B1Red.isQuasisimple_to_open h.quasisimple
+  have hKo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasisimple
   have hJX : J ≤ X := B6.ffJ_le _
   have hXJ : X ≤ Subgroup.normalizer (J : Set (MulAut V)) := B6.le_normalizer_ffJ _
   obtain ⟨A, hA⟩ := h.exists_offender
-  have hAJ : A ≤ J := B6.le_ffJ hA
+  have hAJ : A ≤ J := B19.le_ffJ hA
   have hA2 : ∀ a ∈ A, a ^ 2 = 1 := hA.2.2.1.2
   have hKnil : ∀ P : Subgroup (MulAut V), K ≤ P → ¬ IsPGroup 2 ↥P := by
     intro P hKP hP
@@ -134,9 +136,9 @@ theorem b51Hyp (h : FFHyp X K) : B51Hyp (ffJ X) K := by
       · rw [← pow_mul, mul_comm, ← hkm, pow_orderOf_eq_one]
     have hodd : Odd (orderOf z) := Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hzm)
     obtain ⟨e, he⟩ := h2 z hzJ
-    exact InternalSec.mem_of_pow_mem_of_odd he hodd
+    exact mem_of_pow_mem_of_odd he hodd
   exact ⟨by rw [hF, sup_eq_left.2 hZ], h.quasisimple, h.sqtk, hKJ, hQ,
-    (InternalSec.ffJ_ffJ _).symm⟩
+    (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩
 
 end FFHyp
 

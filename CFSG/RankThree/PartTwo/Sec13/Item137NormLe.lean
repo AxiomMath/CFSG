@@ -20,7 +20,6 @@ import CFSG.RankThree.Asc83Table.GL23
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -40,6 +39,10 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,7 +78,7 @@ theorem false_of_autIn_gl (h131 : Item131) (hspor : SporadicModels131)
       rw [Nat.card_congr f.toEquiv, card_quaternion_two] at h48
       norm_num at h48
     · obtain ⟨f⟩ := hf
-      rw [Nat.card_congr f.toEquiv, card_SL_two_three] at h48
+      rw [Nat.card_congr f.toEquiv, sl23_card] at h48
       norm_num at h48
     · rw [Nat.card_congr f.toEquiv, Nat.card_eq_fintype_card, Fintype.card_multiplicative,
         ZMod.card] at h48
@@ -90,13 +93,6 @@ theorem false_of_autIn_gl (h131 : Item131) (hspor : SporadicModels131)
     norm_num at h48
   · exact hcL hcL'
 
-
-omit [Finite G] in
-theorem isElemAbelian_inf_right {X : Subgroup G} (hX : CFSG.Assembly.IsElemAbelian 3 X)
-    (L : Subgroup G) : CFSG.Assembly.IsElemAbelian 3 (X ⊓ L) :=
-  ⟨⟨⟨fun a b => Subtype.ext (show (a : G) * b = b * a from
-      congrArg (Subtype.val : X → G) (hX.1.is_comm.comm ⟨a, a.2.1⟩ ⟨b, b.2.1⟩))⟩⟩,
-    fun x hx => hX.2 x hx.1⟩
 
 end NormLe
 
@@ -156,7 +152,7 @@ theorem item137NormLe_of (h131 : Item131) (h132 : Item132) (h13S : Sec17.Item13S
     omega
   have hirr : Sec21.IsIrreducibleOn
       (Sec4.autIn (L ⊓ Subgroup.normalizer (X : Set G)) (X ⊓ L)) := by
-    refine isIrreducibleOn_of_order_four (isElemAbelian_inf_right hX3 L) h9
+    refine isIrreducibleOn_of_order_four (Sec18.Item185Proof.irr_isElemAbelian_inf hX3 L) h9
       (τ := f (QuaternionGroup.a 1)) (by rw [hT]; exact (e₁ _).2) ?_ ?_
     · rw [← map_pow, show (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 4 = 1 by decide, map_one]
     · rw [← map_pow]
@@ -192,7 +188,7 @@ theorem item137NormLe_of (h131 : Item131) (h132 : Item132) (h13S : Sec17.Item13S
     obtain ⟨-, ⟨-, hM12z⟩, -⟩ := hspor'
     obtain ⟨φ⟩ := hM
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      center_eq_bot_of_mulEquiv φ hM12z
+      GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
     have hXcL : X ≤ Subgroup.zpowers c ⊔ L := hXdec ▸ sup_le_sup_left inf_le_right _
     have hKL := eq_of_mem_thetaComponentsAt_of_maximal h.orderOf_eq h.mem_thetaComponentsAt hZ
       hXcL hX3 (fun F' hF' hXF' => (hXF.2.1 F' hF' hXF') ▸ le_rfl)

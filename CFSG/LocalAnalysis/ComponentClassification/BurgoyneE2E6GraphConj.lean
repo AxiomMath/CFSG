@@ -62,7 +62,7 @@ theorem exists_conj_eq_graph_of_graphCoset {K : Type} [Field K] [Finite K]
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hdb : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag a) = rootDiagUnit TwistTag.E6.tag b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : adjointGroup TwistTag.E6.tag K,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -179,7 +179,7 @@ theorem exists_conj_eq_graph_of_graphCoset {K : Type} [Field K] [Finite K]
     refine MulEquiv.ext fun c => Subtype.ext (hinj ?_)
     have hsd : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag (e6GraphSign K)) =
         rootDiagUnit TwistTag.E6.tag ![1, -1, 1, 1, 1, 1] := by
-      rw [baseChangeGL_rootDiagUnit, map_e6GraphSign]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, map_e6GraphSign]
       rfl
     rw [hconj, h, MulAut.mul_apply, coe_rootDiagAut, coe_diagramConjAut, map_mul, map_mul,
       map_mul, map_mul, map_inv, map_inv, hPι, hsd, ← hPdef]

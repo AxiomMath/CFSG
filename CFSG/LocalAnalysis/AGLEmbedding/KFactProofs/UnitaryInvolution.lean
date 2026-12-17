@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Sp62BlockCMBorel
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelFinite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,11 +94,6 @@ theorem root_mem_centralizer_invol_iff (h2 : (2 : K) ≠ 0) (z : Coord J) :
     calc root J hJ z * invol J hJ = (invol J hJ * root J hJ z * (invol J hJ)⁻¹) * invol J hJ := by
           rw [hconj]
       _ = invol J hJ * root J hJ z := by group
-
-theorem coord_mul_comm_of_fst_eq_zero (z w : Coord J) (hz : z.1.1 = 0) : z * w = w * z := by
-  apply Subtype.ext
-  rw [coord_mul_val, coord_mul_val, hz]
-  ext <;> simp [add_comm]
 
 end Involution
 
@@ -204,7 +202,7 @@ theorem rootGroup_inf_centralizer_invol (h2 : (2 : K) ≠ 0) :
     obtain ⟨w', rfl⟩ := (mem_rootGroup J hJ).1 hw
     rw [← map_mul, ← map_mul]
     congr 1
-    exact (coord_mul_comm_of_fst_eq_zero J z w' hz).symm
+    exact (LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux.coord_comm_of_fst_zero J z w' hz).symm
   · intro g hg
     have hg' : g ∈ ⁅rootGroup J hJ, rootGroup J hJ⁆ := by
       rw [commutator_rootGroup J hJ hK hfix]
@@ -306,18 +304,6 @@ theorem exists_involution_model [CharP K p] (hp : p.Prime) (hp2 : p ≠ 2) (hq :
 
 end InvolutionFinite
 
-theorem map_centralizer_singleton {L G : Type*} [Group L] [Group G] (e : L ≃* G) (j : L) :
-    (Subgroup.centralizer ({j} : Set L)).map e.toMonoidHom =
-      Subgroup.centralizer ({e j} : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have := (mem_centralizer_image_iff e {j} x).2 hx
-    simpa [Set.image_singleton] using this
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    exact (mem_centralizer_image_iff e {j} (e.symm y)).1 (by simpa [Set.image_singleton] using hy)
-
 end CFSG.AGLEmbedding.UnitaryModel
 
 namespace CFSG.AGLEmbedding
@@ -331,7 +317,7 @@ theorem kFactUnitaryInvolution : KFactUnitaryInvolution := by
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   have : CharP K 3 := UnitaryModel.charP_of_card Nat.prime_three hK
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
@@ -341,11 +327,11 @@ theorem kFactUnitaryInvolution : KFactUnitaryInvolution := by
   have hmemN : ∀ x : L, x ∈ Subgroup.normalizer ((U : Subgroup L) : Set L) ↔
       e' x ∈ Subgroup.normalizer (rootGroup J hJ : Set _) := fun x => by
     rw [← hN]
-    exact (UnitaryModel.mem_map_iff e' _ x).symm
+    exact (mem_map_equiv_iff e' _ x).symm
   have hinf : ((U : Subgroup L) ⊓ Subgroup.centralizer ({e'.symm Jv} : Set L)).map
       e'.toMonoidHom = rootGroup J hJ ⊓ Subgroup.centralizer ({Jv} : Set _) := by
     rw [Subgroup.map_inf _ _ e'.toMonoidHom e'.injective, hU,
-      UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply]
+      map_centralizer_singleton_eq, MulEquiv.apply_symm_apply]
   refine ⟨e'.symm Jv, (hmemN _).2 (by simpa using hJvN), ?_, ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact hJv2
@@ -367,7 +353,7 @@ theorem kFactUnitaryInvolution : KFactUnitaryInvolution := by
   · intro hle
     apply hnc
     have := Subgroup.map_mono (f := e'.toMonoidHom) hle
-    rw [UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply, hN] at this
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply, hN] at this
     exact this
 
 end CFSG.AGLEmbedding

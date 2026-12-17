@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoStepZeroAux
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

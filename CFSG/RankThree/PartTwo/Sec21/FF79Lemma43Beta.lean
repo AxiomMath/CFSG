@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Comp
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Setup
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_2
 
 public section
 
@@ -15,13 +16,13 @@ theorem mem_H_of_2el {β : G} {H : Subgroup G} (hβ3 : β ^ 3 = 1) (hHβ : H ≤
     (hsup : Subgroup.zpowers β ⊔ H = Cen β) (hinf : Subgroup.zpowers β ⊓ H = ⊥)
     {x : G} (hx : x ∈ Cen β) (h2 : Is2El x) : x ∈ H := by
   rw [← hsup] at hx
-  obtain ⟨a, ha, h, hh, rfl⟩ := s43_mem_sup_of_comm (A := Subgroup.zpowers β) (H := H)
+  obtain ⟨a, ha, h, hh, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Subgroup.zpowers β) (C := H)
     (fun a ha h hh => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-      exact ((show Commute β h from s43_cen_comm (hHβ hh)).zpow_left i).eq) hx
+      exact ((show Commute β h from cen_comm (hHβ hh)).zpow_left i).eq) hx
   obtain ⟨m, hm⟩ := h2
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hc : Commute (β ^ i) h := ((show Commute β h from s43_cen_comm (hHβ hh)).zpow_left i)
+  have hc : Commute (β ^ i) h := ((show Commute β h from cen_comm (hHβ hh)).zpow_left i)
   rw [hc.mul_pow] at hm
   have hmem : (β ^ i) ^ 2 ^ m ∈ Subgroup.zpowers β ⊓ H := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.pow_mem _ (Subgroup.zpow_mem _ (Subgroup.mem_zpowers β) i)
@@ -89,11 +90,11 @@ theorem good_beta_core {β γ b σ : G} {H K L D : Subgroup G}
   intro Q hQ hQle hQn
   have hQH : Q ≤ H := fun q hq =>
     mem_H_of_2el hβ3 hHβ hsup hinf (hQle hq).1 (Is2El.of_mem_pGroup hQ hq)
-  have hσcen : ∀ q ∈ Q, Commute σ q := fun q hq => s43_cen_comm (hQle hq).2
+  have hσcen : ∀ q ∈ Q, Commute σ q := fun q hq => cen_comm (hQle hq).2
   let R : Subgroup G := Q ⊔ Subgroup.zpowers σ
   have hRdec : ∀ r ∈ R, ∃ q ∈ Q, ∃ i : ℤ, r = q * σ ^ i := by
     intro r hr
-    obtain ⟨q, hq, h, hh, rfl⟩ := s43_mem_sup_of_comm (A := Q) (H := Subgroup.zpowers σ)
+    obtain ⟨q, hq, h, hh, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Q) (C := Subgroup.zpowers σ)
       (fun a ha h hh => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
         exact (((hσcen a ha).zpow_left i).eq).symm) hr
@@ -119,7 +120,7 @@ theorem good_beta_core {β γ b σ : G} {H K L D : Subgroup G}
   have hRn : ∀ c ∈ H, σ * c = c * σ → ∀ r ∈ R, c * r * c⁻¹ ∈ R := by
     intro c hc hσc r hr
     obtain ⟨q, hq, i, rfl⟩ := hRdec r hr
-    have hcc : c ∈ Cen β ⊓ Cen σ := Subgroup.mem_inf.mpr ⟨hHβ hc, s43_mem_cen hσc⟩
+    have hcc : c ∈ Cen β ⊓ Cen σ := Subgroup.mem_inf.mpr ⟨hHβ hc, m42_mem_cen hσc⟩
     have h1 : c * σ ^ i * c⁻¹ = σ ^ i := by
       have : Commute c (σ ^ i) := ((show Commute σ c from hσc).symm).zpow_right i
       calc c * σ ^ i * c⁻¹ = (σ ^ i) * c * c⁻¹ := by rw [this.eq.symm]
@@ -130,7 +131,7 @@ theorem good_beta_core {β γ b σ : G} {H K L D : Subgroup G}
   have hRM : ∀ r ∈ R, r ∈ Lay H → r = 1 := by
     intro r hrR hrM
     rw [hLay] at hrM
-    obtain ⟨k, hk, l, hl, rfl⟩ := s43_mem_sup_of_comm (A := K) (H := L)
+    obtain ⟨k, hk, l, hl, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := K) (C := L)
       (fun a ha h hh => (Subgroup.mem_centralizer_iff.mp (hKc ha) h hh).symm) hrM
     have hkl : k * l = l * k := (Subgroup.mem_centralizer_iff.mp (hKc hk) l hl).symm
     have hfix := split_fix hKL hσK hσL hk hl (by rw [hRcen _ hrR]; group)

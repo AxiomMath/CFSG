@@ -164,7 +164,7 @@ theorem chevTwoOuterFixesPair_E6 : ChevTwoOuterFixesPair LieIndexE6 := by
       subst hp3
       exact not_rankLE2_cat_E6_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, -, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
       let θ : L ≃* adjointGroup Tag.E6 K := e.trans eK
@@ -173,7 +173,7 @@ theorem chevTwoOuterFixesPair_E6 : ChevTwoOuterFixesPair LieIndexE6 := by
       exact FixesIndepPair.of_mulEquiv θ
         (fixesPair_adjointE (τ := Tag.E6) (by simp) rankTwoData_E6 q.exponent_pos K hK2 hp hp5
           (not_rankLE1_of_sq hp hE hEc) hrk2 (α := MulAut.congr θ α)
-          (by rw [← map_pow, hαp, map_one]) ((congr_mem_inner_iff θ α).not.2 hα))
+          (by rw [← map_pow, hαp, map_one]) ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexE6])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexE6])
   | B _ _ => exact absurd hF (by simp [LieIndexE6])
@@ -202,7 +202,7 @@ theorem chevTwoOuterFixesPair_E7 : ChevTwoOuterFixesPair LieIndexE7 := by
       subst hp3
       exact not_rankLE2_cat_E7_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, -, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
       let θ : L ≃* adjointGroup Tag.E7 K := e.trans eK
@@ -211,7 +211,7 @@ theorem chevTwoOuterFixesPair_E7 : ChevTwoOuterFixesPair LieIndexE7 := by
       exact FixesIndepPair.of_mulEquiv θ
         (fixesPair_adjointE (τ := Tag.E7) (by simp) rankTwoData_E7 q.exponent_pos K hK2 hp hp5
           (not_rankLE1_of_sq hp hE hEc) hrk2 (α := MulAut.congr θ α)
-          (by rw [← map_pow, hαp, map_one]) ((congr_mem_inner_iff θ α).not.2 hα))
+          (by rw [← map_pow, hαp, map_one]) ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexE7])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexE7])
   | B _ _ => exact absurd hF (by simp [LieIndexE7])
@@ -240,7 +240,7 @@ theorem chevTwoOuterFixesPair_E8 : ChevTwoOuterFixesPair LieIndexE8 := by
       subst hp3
       exact not_rankLE2_cat_E8_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, -, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 q hv
       let θ : L ≃* adjointGroup Tag.E8 K := e.trans eK
@@ -249,7 +249,7 @@ theorem chevTwoOuterFixesPair_E8 : ChevTwoOuterFixesPair LieIndexE8 := by
       exact FixesIndepPair.of_mulEquiv θ
         (fixesPair_adjointE (τ := Tag.E8) (by simp) rankTwoData_E8 q.exponent_pos K hK2 hp hp5
           (not_rankLE1_of_sq hp hE hEc) hrk2 (α := MulAut.congr θ α)
-          (by rw [← map_pow, hαp, map_one]) ((congr_mem_inner_iff θ α).not.2 hα))
+          (by rw [← map_pow, hαp, map_one]) ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexE8])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexE8])
   | B _ _ => exact absurd hF (by simp [LieIndexE8])

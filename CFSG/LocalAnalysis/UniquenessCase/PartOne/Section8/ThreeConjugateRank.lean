@@ -118,7 +118,7 @@ private theorem mem_calC_of_mem_conjSetOf {G : Type} [Group G] [Finite G]
     (hK : K ∈ conjSetOf M L) : K ∈ calC M := by
   obtain ⟨g, hgM, rfl⟩ := hK
   exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map M (MulAut.conj g)
-    (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+    (sz32b_mem_normalizer_iff_map.1
       (Subgroup.le_normalizer hgM)) hL
 
 private theorem barImage_center_card_and_pRank {G : Type} [Group G] [Finite G]

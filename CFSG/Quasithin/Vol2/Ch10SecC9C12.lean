@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9B
 public import CFSG.Quasithin.Vol2.Ch10SecC9Comp
 public import CFSG.Quasithin.Vol2.Ch10SecC9Out
 public import CFSG.Quasithin.Vol2.Ch10SecC9U
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -72,7 +75,7 @@ theorem claim_of_baum (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hJc : B6.conjSub m (thompsonJ T) ≤ T := by
     rintro y ⟨x, hx, rfl⟩
     exact (hcon x (hJT hx)).1
-  have hJeq := conjSub_thompsonJ_eq hJc
+  have hJeq := H13.thompsonJ_conjSub_eq_of_le614 hJc
   have hJw : thompsonJ T ≤ Subgroup.centralizer ({w} : Set G) := by
     intro j hj
     rw [← hJeq] at hj
@@ -92,7 +95,7 @@ theorem claim_of_baum (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hN : Subgroup.normalizer ((T ⊓ Subgroup.centralizer ({w} : Set G) : Subgroup G) : Set G) ≤
       fsuM T L :=
     (normalizer_le_normalizer_baum _).trans (hbeq ▸ h1021 G T L I hyp hn3)
-  refine ⟨w, hwW, hwV1, ?_, isSylowTwoOf_of_normalizer_le hSyl (inf_le_right.trans hN), hJw,
+  refine ⟨w, hwW, hwV1, ?_, L1449.sylow_of_normalizer_le hSyl (inf_le_right.trans hN), hJw,
     fun h3 => absurd h3 hn3⟩
   rw [centralizer_conj_le_iff hm]
   exact huM
@@ -118,7 +121,7 @@ theorem claim_case1
     by_cases hT1 : T1 T L ≤ Subgroup.centralizer ({v} : Set G)
     · apply hvM
       refine le_fsuM_of_le hyp h1026 (sup_le (fun x hx => ?_) hT1)
-        (pCoreOf_centralizer_ne_bot hv1 ((SecA.isElemAbelian_fsuVM hyp).2 v (hV2V hv)))
+        (H13.kzPCoreCentralizerNeBot_kz3 hv1 ((SecA.isElemAbelian_fsuVM hyp).2 v (hV2V hv)))
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hvC.2 x hx)
     · exact hvM (hGap G T L I hyp n h1 t ht htn v ⟨hvV1, hv⟩ hT1)
@@ -144,11 +147,11 @@ theorem claim_case1
     have hlVN : l ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=
       SecA.fsuL0_le_normalizer_fsuVM T L I (SecA.conjugate_le_fsuL0 ht hl)
     have hlV2 : l * v * l⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ :=
-      (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+      (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
         (fun _ hx => SecA.fsuL0_le_normalizer_fsuVM T L I (SecA.conjugate_le_fsuL0 ht hx))
         (fun _ hx => Subgroup.le_normalizer hx) hl) v).mp hv
     have hlN : l ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-      SecA.le_normalizer_commutator (fun _ hx => SecA.fsuL0_le_normalizer_fsuVM T L I
+      A5.le_normalizer_commutator (fun _ hx => SecA.fsuL0_le_normalizer_fsuVM T L I
         (SecA.conjugate_le_fsuL0 ht hx)) (conjugate_le_normalizer hyp ht) hl
     have hlV1 : l * v * l⁻¹ ∉ fsuUL T L I := fun h =>
       hvV1 ((Subgroup.mem_normalizer_iff.mp hlN v).mpr h)
@@ -193,11 +196,11 @@ theorem claim_case2
   obtain ⟨k, hk, hkv⟩ := horb v hv hv1
   have hkM : k ∈ fsuM T L := SecA.fsuL0_le_fsuM T L (SecA.conjugate_le_fsuL0 ht hk)
   have hkV2 : k * v * k⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ :=
-    (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+    (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
       (fun _ hz => SecA.fsuL0_le_normalizer_fsuVM T L I (SecA.conjugate_le_fsuL0 ht hz))
       (fun _ hz => Subgroup.le_normalizer hz) hk) v).mp hv
   have hkN : k ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (fun _ hz => SecA.fsuL0_le_normalizer_fsuVM T L I
+    A5.le_normalizer_commutator (fun _ hz => SecA.fsuL0_le_normalizer_fsuVM T L I
       (SecA.conjugate_le_fsuL0 ht hz)) (conjugate_le_normalizer hyp ht) hk
   have hkV1 : k * v * k⁻¹ ∉ fsuUL T L I := fun h =>
     hvV1 ((Subgroup.mem_normalizer_iff.mp hkN v).mpr h)

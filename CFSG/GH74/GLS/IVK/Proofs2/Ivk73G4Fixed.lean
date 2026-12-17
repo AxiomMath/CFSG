@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAutRank
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Core
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -11,14 +12,6 @@ open Subgroup CFSG CFSG.ABGLocalTools Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
 variable {N : Type} [Group N] [Finite N] {L K Q : Subgroup N}
-
-theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X] (hX : IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hX
-  have : Group.IsSolvable (X ⧸ center X) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (center X)) (QuotientGroup.mk'_surjective _)
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := X ⧸ center X)).2 this a b)
 
 theorem Ivk73Cfg.exists_involutory_aut (h : Ivk73Cfg N L K Q) :
     ∃ α : MulAut ↥L, α ^ 2 = 1 ∧ α ≠ 1 ∧ ∀ x ∈ K.subgroupOf L, α x = x := by
@@ -58,20 +51,7 @@ theorem Ivk73Cfg.false_of_fixed_solvable (h : Ivk73Cfg N L K Q)
     exact Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe h.K_le).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe h.K_le).symm.injective
-  exact not_isSolvable_of_isQuasisimple h.K_quasi hsK
-
-omit [Finite N] in
-theorem conjNormal_injective_of_cent_trivial [L.Normal]
-    (hcent : ∀ n : N, (∀ l ∈ L, n * l = l * n) → n = 1) :
-    Function.Injective (MulAut.conjNormal : N →* MulAut ↥L) := by
-  rw [injective_iff_map_eq_one]
-  intro n hn
-  apply hcent n
-  intro l hl
-  have h1 := congrArg (fun a : MulAut ↥L => ((a ⟨l, hl⟩ : ↥L) : N)) hn
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc n * l = n * l * n⁻¹ * n := by group
-    _ = l * n := by rw [h1]
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable h.K_quasi hsK
 
 theorem Ivk73Cfg.exists_involution_mem_L (h : Ivk73Cfg N L K Q)
     (hOut : ∀ E : Subgroup (Outer ↥L), (∀ e ∈ E, e * e = 1) → Nat.card E ≤ 2 ^ 1) :
@@ -133,7 +113,7 @@ theorem Ivk73Cfg.false_of_inner_solvable (h : Ivk73Cfg N L K Q)
     exact Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe h.K_le).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe h.K_le).symm.injective
-  exact not_isSolvable_of_isQuasisimple h.K_quasi hsK
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable h.K_quasi hsK
 
 
 end CFSG.GH74.GLS.IVK

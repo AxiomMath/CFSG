@@ -8,7 +8,6 @@ namespace CFSG.RankThree.PartOne.Sec66T
 
 open CFSG CFSG.Blueprint
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 theorem lieModel_fixRes_congr {T T' : Type} [Group T] [Group T'] [Finite T] [Finite T']
     {α : MulAut T} {β : MulAut T'} (e : ↥(fixSub α) ≃* ↥(fixSub β)) {t : StatedLieTag}
@@ -21,7 +20,7 @@ theorem lieModel_fixRes_congr {T T' : Type} [Group T] [Group T'] [Finite T] [Fin
       have : x = 1 := e.injective (by rw [hx1, map_one])
       rw [this]
       exact Subgroup.one_mem _)
-  exact lieModel_of_mulEquiv e'.symm h
+  exact LieModel.of_mulEquiv e'.symm h
 
 theorem fixSub_eq_of_zpowers_eq {T : Type} [Group T] {β β' : MulAut T}
     (h : Subgroup.zpowers β = Subgroup.zpowers β') : fixSub β = fixSub β' := by

@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -293,16 +294,6 @@ theorem perm_apply_eq_of_orbit {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ τ :
 
 end Fact
 
-theorem mem_normalizer_inf' {g : Q} {A B : Subgroup Q} (hA : g ∈ Subgroup.normalizer (A : Set Q))
-    (hB : g ∈ Subgroup.normalizer (B : Set Q)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have h1 := Subgroup.mem_normalizer_iff.1 hA z
-  have h2 := Subgroup.mem_normalizer_iff.1 hB z
-  simp only [Subgroup.mem_inf]
-  rw [h1, h2]
-
 theorem exists_factorization [Finite Q] {N : Subgroup Q} (hNn : N.Normal) (hN1 : N ≠ ⊥)
     (hmin : ∀ M : Subgroup Q, M.Normal → M ≤ N → M = ⊥ ∨ M = N)
     (hnab : ∃ a ∈ N, ∃ b ∈ N, a * b ≠ b * a) :
@@ -421,7 +412,7 @@ theorem exists_factorization [Finite Q] {N : Subgroup Q} (hNn : N.Normal) (hN1 :
       exact this.symm
     obtain ⟨j, hj⟩ := hex
     have hAn : N ≤ Subgroup.normalizer ((T ⊓ S j : Subgroup Q) : Set Q) := fun n hn =>
-      mem_normalizer_inf' (hTn hn) (hnorm j hn)
+      i183_mem_normalizer_inf (hTn hn) (hnorm j hn)
     have := hTs
     have := hsimple j
     refine ⟨j, ?_⟩

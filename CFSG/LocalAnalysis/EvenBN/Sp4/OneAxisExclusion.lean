@@ -229,7 +229,7 @@ theorem false_of_one_axis {G : Type} [Group G] [Finite G]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal L with hbot | htop
     · have h1 : ((φ.symm (uElt 1 0 0 0) : L) : G) = 1 :=
         (eq_bot_iff_forall L).mp hbot _ (φ.symm (uElt 1 0 0 0)).2
-      rw [OneAxisFusion.coe_symm_eq_one_iff, ← uElt_zero_eq_one] at h1
+      rw [OneAxisFusion.coe_symm_eq_one_iff, ← UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h1
       exact one_ne_zero (uElt_inj h1).1
     · exact hS.t_not_mem_L ((eq_top_iff' L).mp htop _)
   have hperf : Group.IsPerfect G := by

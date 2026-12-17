@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RGen
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,18 +16,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1P39R
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK
 
 variable {G : Type} [Group G]
-
-theorem mul_self_of_orderOf_two {g : G} (h : orderOf g = 2) : g * g = 1 := by
-  have := pow_orderOf_eq_one g
-  rwa [h, sq] at this
-
-theorem mem_map_conj_iff {P₀ : Subgroup G} {g w : G} :
-    w ∈ P₀.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ P₀ := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hp
-  · intro h
-    exact ⟨g⁻¹ * w * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem isDihedralMaxIn_map_conj {P₀ P : Subgroup G} {g : G} (h : IsDihedralMaxIn P₀ P)
     (hg : ∀ w ∈ P, g * w * g⁻¹ ∈ P) :
@@ -32,7 +26,7 @@ theorem isDihedralMaxIn_map_conj {P₀ P : Subgroup G} {g : G} (h : IsDihedralMa
   · rintro _ ⟨p, hp, rfl⟩
     exact hg p (h.1 hp)
   · rw [hcard]
-    exact SP.Local.CtW.isDihedralOrder_of_mulEquiv
+    exact Stage1.Thm3.Sec7.dihOrder_transport
       (Subgroup.equivMapOfInjective P₀ (MulAut.conj g).toMonoidHom (MulAut.conj g).injective) h.2.2
 
 variable [Finite G]
@@ -47,7 +41,7 @@ theorem conj_P_and_z {K T : Subgroup G} {z : G}
   have hconj : ∀ {g : G}, g ∈ normalizer (T : Set G) → ∀ w ∈ T ⊓ K, g * w * g⁻¹ ∈ T ⊓ K := by
     intro g hg w hw
     rw [hPgen] at hw ⊢
-    refine conj_mem_closure (S := {u : G | u ∈ thompsonJ2 T ∧ IsConj z u}) (fun u hu => ?_) hw
+    refine conj_mem_closure_of_invariant (S := {u : G | u ∈ thompsonJ2 T ∧ IsConj z u}) (fun u hu => ?_) hw
     refine ⟨conj_mem_thompsonJ2 hg hu.1, ?_⟩
     obtain ⟨c, hc⟩ := isConj_iff.1 hu.2
     exact isConj_iff.2 ⟨g * c, by rw [← hc]; group⟩
@@ -94,10 +88,10 @@ theorem exists_frame
       IsDihedralMaxIn P₀ (T ⊓ K) ∧ a ∈ normalizer (P₀ : Set G) ∧
       a * x * a⁻¹ = x * z ∧ a * z * a⁻¹ = z ∧ (f₁ = f ∨ f₁ = f * x) ∧ a * f₁ * a⁻¹ = f₁ := by
   have hx2 : orderOf x = 2 := cfg.hx2
-  have hxx : x * x = 1 := mul_self_of_orderOf_two hx2
-  have hff : f * f = 1 := mul_self_of_orderOf_two cfg.hf2
+  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
+  have hff : f * f = 1 := mul_self_eq_one_of_orderOf_eq_two cfg.hf2
   obtain ⟨hzP, hz2, hzc⟩ := cfg.z_mem
-  have hzz : z * z = 1 := mul_self_of_orderOf_two hz2
+  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hz2; omega
   have hxT : x ∈ T := cfg.x_mem_T
   have hTle : T ≤ centralizer ({x} : Set G) := cfg.setup.sylowT.le
@@ -127,7 +121,7 @@ theorem exists_frame
     rcases eq_of_isDihedralMaxIn_three hn3 hdn hP₀ hB hC with h | h | h
     · refine ⟨a₀, ha₀S, ha₀N, ha₀T, ha₀2, ?_⟩
       have h' : ∀ w, w ∈ P₀ ↔ a₀⁻¹ * w * a₀ ∈ P₀ := fun w => by
-        rw [← mem_map_conj_iff, ← h]
+        rw [← mem_conj_map, ← h]
       have : a₀⁻¹ ∈ normalizer (P₀ : Set G) := by
         refine Subgroup.mem_normalizer_iff.2 fun w => ?_
         simpa using h' w
@@ -144,11 +138,11 @@ theorem exists_frame
         have h2 : (t⁻¹ * a₀) ^ 2 = t⁻¹ * (a₀ * t⁻¹ * a₀⁻¹) * a₀ ^ 2 := by simp only [sq]; group
         rw [h2]
         exact T.mul_mem (T.mul_mem (T.inv_mem htT) h1) ha₀2
-      · refine Thm1L3.mem_normalizer_of_conj_le fun w hw => ?_
+      · refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
         have hw' : a₀ * w * a₀⁻¹ ∈ P₀.map (MulAut.conj a₀).toMonoidHom :=
           ⟨w, hw, by simp [MulAut.conj_apply]⟩
         rw [h] at hw'
-        have := mem_map_conj_iff.1 hw'
+        have := mem_conj_map.1 hw'
         simpa [mul_assoc] using this
     · exact absurd h hAC
   obtain ⟨-, -, -, hax⟩ := h38 S a hS hTS haS haN haT ha2
@@ -167,7 +161,7 @@ theorem exists_frame
     have : g ∈ (T ⊓ K) ⊓ (zpowers f ⊔ zpowers x) := ⟨hgP, hg⟩
     rw [h37b] at this
     exact Subgroup.mem_bot.1 this
-  have hfz : f ≠ z := fun h => hz1 (hzmem (by rw [← h]; exact mem_sup_left (mem_zpowers f)) hzP)
+  have hfz : f ≠ z := fun h => hz1 (hzmem (by rw [← h]; exact Subgroup.mem_sup_left (mem_zpowers f)) hzP)
   have hfzx : f ≠ z * x := by
     intro h
     apply hz1
@@ -175,11 +169,11 @@ theorem exists_frame
     have hz' : z = f * x := by rw [h]; calc z = z * (x * x) := by rw [hxx, mul_one]
       _ = z * x * x := by rw [mul_assoc]
     rw [hz']
-    exact (zpowers f ⊔ zpowers x).mul_mem (mem_sup_left (mem_zpowers f)) (mem_sup_right (mem_zpowers x))
+    exact (zpowers f ⊔ zpowers x).mul_mem (Subgroup.mem_sup_left (mem_zpowers f)) (Subgroup.mem_sup_right (mem_zpowers x))
   have hfA : f ∈ zCenter (thompsonJ2 T) := by
-    rw [h37c]; exact mem_sup_left (mem_sup_right (mem_zpowers f))
+    rw [h37c]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers f))
   have haJ : a ∈ normalizer ((thompsonJ2 T : Subgroup G) : Set G) :=
-    Thm1L3.mem_normalizer_of_conj_le fun j hj => conj_mem_thompsonJ2 haN hj
+    mem_normalizer_of_forall_conj_mem fun j hj => conj_mem_thompsonJ2 haN hj
   have haA : a * f * a⁻¹ ∈ zpowers z ⊔ zpowers f ⊔ zpowers x := by
     have := conj_mem_zCenter haJ hfA
     rwa [h37c] at this

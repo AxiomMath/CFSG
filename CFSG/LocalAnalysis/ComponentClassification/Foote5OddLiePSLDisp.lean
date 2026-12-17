@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLRed
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLField
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,7 +58,7 @@ theorem commute_psl_of
   have hcard : Nat.card K = p ^ f := GaloisField.card p f (by omega)
   have hoddK : Odd (Nat.card K) := by rw [hcard]; exact hpodd.pow
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero
-    (CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hoddK)
+    (ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hoddK)
   have hsq : i ^ 2 = 1 := by rw [← hi]; exact pow_orderOf_eq_one i
   have hne : i ≠ 1 := by
     rintro rfl
@@ -114,7 +115,7 @@ theorem commute_psl_of
         hRodd hRi hRc
       have hcg : MulAut.congr (innerDiagonalAction n K H)⁻¹ (semilinearAction n K A σ) =
           pslFieldAut (Fin n) K σ := by
-        rw [congr_eq_conj, hH]
+        rw [congr_self_eq, hH]
         group
       rw [hcg] at hR'i hR'c
       have h1 := eq_one_field hn hZ h2 σ hσ hσ2 hR'odd hR'i hR'c

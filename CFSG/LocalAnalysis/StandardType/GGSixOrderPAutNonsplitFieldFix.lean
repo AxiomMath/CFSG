@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitLinear
+import CFSG.Shared.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -68,12 +69,6 @@ theorem exists_orderOf_eq_fixed_of_le {G : Type*} [Group G] {S : Subgroup G} [Fi
 section Fixed
 
 variable {K : Type} [Field K]
-
-theorem mem_fixed_of_fixed {σ : K ≃+* K} {a : K} (ha : σ a = a) :
-    a ∈ FixedPoints.subfield (Subgroup.zpowers σ) K := by
-  intro g
-  have hst : σ ∈ MulAction.stabilizer (K ≃+* K) a := ha
-  exact Subgroup.zpowers_le.mpr hst g.2
 
 theorem fixed_of_mem_fixed {σ : K ≃+* K} (a : FixedPoints.subfield (Subgroup.zpowers σ) K) :
     σ (a : K) = a :=

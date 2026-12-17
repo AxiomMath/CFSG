@@ -5,6 +5,8 @@ public import CFSG.RankThree.SubgroupLists.MitchellIsoCent
 public import CFSG.RankThree.SubgroupLists.MitchellIsoLevi
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -18,17 +20,6 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 section TwoByTwo
 
 variable {K : Type} [Field K]
-
-private theorem pow_eq_one_add_smul {U : Matrix (Fin 2) (Fin 2) K} (hN : (U - 1) * (U - 1) = 0)
-    (m : ℕ) : U ^ m = 1 + (m : K) • (U - 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hNU : (U - 1) * U = U - 1 := by
-      calc (U - 1) * U = (U - 1) * (U - 1) + (U - 1) := by noncomm_ring
-        _ = U - 1 := by rw [hN, zero_add]
-    rw [pow_succ, ih, Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul, hNU, Nat.cast_succ]
-    module
 
 private theorem torus_conj_mat {d : K} (hd : 2 * d = 1) :
     Matrix.diagonal ![(2 : K), d] * !![1, 1; 0, 1] =
@@ -100,7 +91,7 @@ private theorem borel_core {U X X' : Matrix (Fin 2) (Fin 2) K} (h2 : (2 : K) ≠
   rw [hε, one_smul] at hVU
   have hVN : X * U * X' * (U - 1) = (U - 1) * (X * U * X') := by
     rw [Matrix.mul_sub, Matrix.sub_mul, hVU, Matrix.mul_one, Matrix.one_mul]
-  obtain ⟨α, β, hαβ⟩ := exists_eq_add_smul_of_commute hNsc hVN
+  obtain ⟨α, β, hαβ⟩ := exists_eq_smul_add_smul hNsc hVN
   have hα : α = 1 := by
     have h' := congrArg Matrix.trace hαβ
     rw [hVtr, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, htrN, Matrix.trace_one,
@@ -121,7 +112,7 @@ private theorem borel_core {U X X' : Matrix (Fin 2) (Fin 2) K} (h2 : (2 : K) ≠
         rw [hXN, Matrix.mul_smul, ← Matrix.mul_assoc X (U - 1) X, hXN, Matrix.smul_mul, smul_smul,
           Matrix.mul_assoc (U - 1) X X]
       _ = (U - 1) * (X * X) := by rw [hb, one_smul]
-  obtain ⟨a, b, hab⟩ := exists_eq_add_smul_of_commute hNsc hXXN
+  obtain ⟨a, b, hab⟩ := exists_eq_smul_add_smul hNsc hXXN
   have hNp : (U - 1) ^ p = 0 := pow_eq_zero_of_le hp.out.two_le (by rw [sq]; exact hN2)
   have hX2p : (X * X) ^ p = a ^ p • 1 := by
     rw [hab, add_pow_char_of_commute p (((Commute.one_left (U - 1)).smul_left a).smul_right b),
@@ -225,7 +216,7 @@ theorem false_of_isoCent_normalizes {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p
     (by rw [← hV]; exact det_leviBlock hcC) htr hN2 hU1 hVU
   have hconj : x * g * x⁻¹ = g ^ β.val := by
     refine eq_of_leviBlock_eq hU0 hcG (G.pow_mem hgG _) hcC (pow_mem hgC _) ?_
-    rw [hV, hβV, leviBlock_val_pow hgC, pow_eq_one_add_smul hN2, ZMod.natCast_zmod_val]
+    rw [hV, hβV, leviBlock_val_pow hgC, pow_eq_of_sub_one_sq hN2, ZMod.natCast_zmod_val]
   by_cases hb : β * β = 1
   · apply hx4
     have hx4p : x ^ (4 * p) = 1 := hU0 _ (G.pow_mem hxG _)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,14 +28,6 @@ theorem induced_unique (hψ : Function.Surjective ψ) {a : MulAut L'} {φ₁ φ�
   ext r
   obtain ⟨l, rfl⟩ := hψ r
   rw [h₁, h₂]
-
-theorem induced_pow {a : MulAut L'} {φ : MulAut R} (h : ∀ l, φ (ψ l) = ψ (a l)) (n : ℕ) :
-    ∀ l, (φ ^ n) (ψ l) = ψ ((a ^ n) l) := by
-  induction n with
-  | zero => intro l; rfl
-  | succ n ih =>
-    intro l
-    rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, h, ih]
 
 @[expose] def inducedSub (A : Subgroup (MulAut L')) : Subgroup (MulAut R) where
   carrier := {φ | ∃ a ∈ A, ∀ l, φ (ψ l) = ψ (a l)}

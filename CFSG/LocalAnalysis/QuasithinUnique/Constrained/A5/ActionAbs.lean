@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 

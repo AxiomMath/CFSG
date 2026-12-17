@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57D
 public import CFSG.Quasithin.EmptyFaithful.S153EInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,13 +13,6 @@ open scoped commutatorElement Pointwise
 
 namespace S153E57
 
-theorem conj_mem_sup {Γ : Type*} [Group Γ] {S₁ S₂ : Subgroup Γ} (g : Γ)
-    (h₁ : ∀ a ∈ S₁, g * a * g⁻¹ ∈ S₁ ⊔ S₂) (h₂ : ∀ a ∈ S₂, g * a * g⁻¹ ∈ S₁ ⊔ S₂) :
-    ∀ a ∈ S₁ ⊔ S₂, g * a * g⁻¹ ∈ S₁ ⊔ S₂ := by
-  have : S₁ ⊔ S₂ ≤ (S₁ ⊔ S₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => h₁ a ha) (fun a ha => h₂ a ha)
-  exact fun a ha => this ha
-
 theorem mem_normalizer_sup {Γ : Type*} [Group Γ] {S₁ S₂ : Subgroup Γ} (g : Γ)
     (h₁ : ∀ a ∈ S₁, g * a * g⁻¹ ∈ S₁ ⊔ S₂) (h₂ : ∀ a ∈ S₂, g * a * g⁻¹ ∈ S₁ ⊔ S₂)
     (h₃ : ∀ a ∈ S₁, g⁻¹ * a * g⁻¹⁻¹ ∈ S₁ ⊔ S₂) (h₄ : ∀ a ∈ S₂, g⁻¹ * a * g⁻¹⁻¹ ∈ S₁ ⊔ S₂) :
@@ -26,9 +20,9 @@ theorem mem_normalizer_sup {Γ : Type*} [Group Γ] {S₁ S₂ : Subgroup Γ} (g 
   rw [Subgroup.mem_normalizer_iff]
   intro a
   constructor
-  · exact fun ha => conj_mem_sup g h₁ h₂ a ha
+  · exact fun ha => F6.GoldAmL5.aut_conj_mem_sup g h₁ h₂ a ha
   · intro ha
-    have := conj_mem_sup g⁻¹ h₃ h₄ _ ha
+    have := F6.GoldAmL5.aut_conj_mem_sup g⁻¹ h₃ h₄ _ ha
     simpa [mul_assoc] using this
 
 section Chain

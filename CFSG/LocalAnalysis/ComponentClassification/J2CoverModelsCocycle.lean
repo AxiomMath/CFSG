@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.J2Cover.M22Grp
+import Certificates.Kernel.J2Cover.ModelsBind
 
 public section
 
@@ -14,13 +17,11 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 @[expose] def cob {G : Type*} [Group G] (b : G → ZMod 2) (x y : G) : ZMod 2 :=
   b x + b y + b (x * y)
 
-theorem zmod_two_add_self (v : ZMod 2) : v + v = 0 := by grind
-
 theorem isNormCocycle_cob {G : Type*} [Group G] {b : G → ZMod 2} (hb : b 1 = 0) :
     IsNormCocycle (cob b) := by
   refine ⟨fun c => ?_, fun a => ?_, fun a c d => ?_⟩
-  · simp only [cob, one_mul, hb, zero_add, zmod_two_add_self]
-  · simp only [cob, mul_one, hb, add_zero, zmod_two_add_self]
+  · simp only [cob, one_mul, hb, zero_add, two_add_self]
+  · simp only [cob, mul_one, hb, add_zero, two_add_self]
   · simp only [cob, mul_assoc]
     grind
 
@@ -103,10 +104,10 @@ theorem isNormCocycle_of_gen {g : S → S → ZMod 2} (hl : ∀ b, g 1 b = 0) (h
       intro hn v w
       by_cases hn0 : n = 0
       · subst hn0
-        rw [elt_zero, dd, one_mul, hl, hl, zero_add, add_zero, zmod_two_add_self]
+        rw [elt_zero, dd, one_mul, hl, hl, zero_add, add_zero, two_add_self]
       · have hp := par_lt hn0
-        rw [elt_cons hn0 hn, dd_mul, ih _ hp (hp.trans hn), hdd _ (gen_lt n), hdd _ (gen_lt n),
-          hdd _ (gen_lt n)]
+        rw [elt_cons hn0 hn, dd_mul, ih _ hp (hp.trans hn), hdd _ (CertificateChecks.KernelJ2Cover.gen_lt n), hdd _ (CertificateChecks.KernelJ2Cover.gen_lt n),
+          hdd _ (CertificateChecks.KernelJ2Cover.gen_lt n)]
         simp
   refine ⟨hl, hr, fun a b c => ?_⟩
   have := key (idx a) (idx_lt a) b c
@@ -125,7 +126,7 @@ theorem eq_zero_of_gen {c : S → S → ZMod 2} (hc : IsNormCocycle c)
         rw [elt_zero, hc.1]
       · have hp := par_lt hn0
         have hcc := hc.2.2 (yS (gen n)) (elt (par n)) t
-        rw [h _ (gen_lt n), h _ (gen_lt n), ih _ hp (hp.trans hn), zero_add] at hcc
+        rw [h _ (CertificateChecks.KernelJ2Cover.gen_lt n), h _ (CertificateChecks.KernelJ2Cover.gen_lt n), ih _ hp (hp.trans hn), zero_add] at hcc
         rw [elt_cons hn0 hn, hcc, add_zero]
   rw [← elt_idx s]
   exact key _ (idx_lt s) t
@@ -172,7 +173,7 @@ theorem cocycleCheck_parts :
       ∀ a < 128, ∀ d < 128,
         maskBit (chiMask k) ((mulTab[a]!)[d]!) =
           (maskBit (chiMask k) a ^^ maskBit (chiMask k) d)) := by
-  have h := cocycleCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.cocyC
   simp only [cocycleCheck, Bool.and_eq_true, allLt_iff, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, fun j hj => ⟨(h2 j hj).1.1, (h2 j hj).1.2, fun l hl => (h2 j hj).2 l hl⟩,
@@ -187,7 +188,7 @@ theorem hCoc_tree {j : ℕ} (hj : j < 6) {x : ℕ} (hx0 : x ≠ 0) (hx : x < 128
     hCoc j (yS (gen x)) (elt (par x)) = 0 := by
   have h := allLt_spec (cocycleCheck_parts.2.1 j hj).2.1 hx
   simp only [Bool.or_eq_true, beq_iff_eq, hx0, false_or, Bool.not_eq_true'] at h
-  rw [hCoc, ← elt_succ (gen_lt x), tbl_elt _ (by have := gen_lt x; omega)
+  rw [hCoc, ← elt_succ (CertificateChecks.KernelJ2Cover.gen_lt x), tbl_elt _ (by have := CertificateChecks.KernelJ2Cover.gen_lt x; omega)
     ((par_lt hx0).trans hx), h]
   rfl
 
@@ -228,7 +229,7 @@ theorem eval_xor (m m' : ℕ) : eval g (m ^^^ m') = eval g m + eval g m' := by
   rw [eval, eval, eval, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Nat.testBit_xor]
-  cases m.testBit k <;> cases m'.testBit k <;> simp [zmod_two_add_self]
+  cases m.testBit k <;> cases m'.testBit k <;> simp [two_add_self]
 
 theorem eval_two_pow {j : ℕ} (hj : j < 384) : eval g (2 ^ j) = val g j := by
   simp only [eval, Nat.testBit_two_pow, decide_eq_true_eq]
@@ -379,7 +380,7 @@ theorem eval_wmask : ∀ x, x < 128 → ∀ h, h < 128 → eval g (wmask x h) = 
     · have hp := par_lt hx0
       have hpx : par x < 128 := hp.trans hx
       obtain ⟨hm, hm'⟩ := mulIdx_spec (a := par x) hh
-      rw [wmask_cons hx0 hx, eval_xor, eval_two_pow g (by have := gen_lt x; omega), val_eq g hm,
+      rw [wmask_cons hx0 hx, eval_xor, eval_two_pow g (by have := CertificateChecks.KernelJ2Cover.gen_lt x; omega), val_eq g hm,
         hm', ih _ hp hpx h hh, elt_cons hx0 hx]
       have := hc (yS (gen x)) (elt (par x)) (elt h)
       rw [ht x hx0 hx, zero_add] at this
@@ -393,7 +394,7 @@ theorem eval_step_mask (hq : ∀ l < 6, val g (qPos l) = 0) (s : Step) (hv : s.v
     simp only [Step.valid, Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at hv
     obtain ⟨hx0, hx⟩ := hv
     have hp := par_lt hx0
-    have hg := gen_lt x
+    have hg := CertificateChecks.KernelJ2Cover.gen_lt x
     rw [Step.mask, eval_two_pow g (by omega), val_eq g (by omega), ht x hx0 hx]
   | free l =>
     simp only [Step.valid, decide_eq_true_eq] at hv
@@ -442,7 +443,7 @@ theorem tree_cob (g : S → S → ZMod 2) (hg : IsNormCocycle g) {x : ℕ} (hx0 
     (hx : x < 128) :
     g (yS (gen x)) (elt (par x)) + cob (fun s => lamPath g (idx s)) (yS (gen x)) (elt (par x)) =
       0 := by
-  have hg3 := gen_lt x
+  have hg3 := CertificateChecks.KernelJ2Cover.gen_lt x
   have hp := par_lt hx0
   have hy : lamPath g (idx (yS (gen x))) = 0 := by
     rw [← elt_succ hg3, idx_elt (by omega), lamPath_cons g (by omega) (by omega),
@@ -478,7 +479,7 @@ theorem exists_eq_cob_add_sum (g : S → S → ZMod 2) (hg : IsNormCocycle g) :
     have : ∀ j : Fin 6, ε j * hCoc j (yS (qPos l / 128)) (elt (qPos l % 128)) =
         ε j * (if (j : ℕ) = l then 1 else 0) := fun j => by rw [hCoc_free j.isLt hl]
     rw [Finset.sum_congr rfl fun j _ => this j, sum_fin_six_delta ε hl]
-    exact zmod_two_add_self _
+    exact two_add_self _
   refine ⟨μ, ε, fun s t => ?_⟩
   have h0 := eq_zero_of_tree (g := g2) hc2.1 hc2.2.2 ht2 hq2 s t
   rw [hg2, hg1] at h0
@@ -528,7 +529,7 @@ theorem eq_zero_of_sum_eq_cob (ε : Fin 6 → ZMod 2) (b : S → ZMod 2)
       · subst hn0
         rw [elt_zero, hb1, hχ1]
       · have hp := par_lt hn0
-        rw [htree n hn0 hn, elt_cons hn0 hn, hχm, hχy _ (gen_lt n), ih _ hp (hp.trans hn)]
+        rw [htree n hn0 hn, elt_cons hn0 hn, hχm, hχy _ (CertificateChecks.KernelJ2Cover.gen_lt n), ih _ hp (hp.trans hn)]
   have hcob : ∀ s t, cob b s t = 0 := fun s t => by
     rw [cob, ← elt_idx s, ← elt_idx t, ← (mulIdx_spec (a := idx s) (idx_lt t)).2,
       hbχ _ (idx_lt s), hbχ _ (idx_lt t), hbχ _ (mulIdx_spec (a := idx s) (idx_lt t)).1,

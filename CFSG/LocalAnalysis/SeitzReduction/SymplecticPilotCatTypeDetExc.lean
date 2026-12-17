@@ -10,9 +10,8 @@ namespace CFSG.SeitzReduction.SymplecticPilot
 open CFSG CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SeitzReduction.F4Pilot (idxBC profile_idxBC)
-open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordG2' profile_ordF4' profile_ordE6'
-  profile_ordTwistedE6' profile_ordE7' profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki'
-  profile_ordTwistedF4')
+open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordF4' profile_ordE6' profile_ordTwistedE6'
+  profile_ordE7' profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki' profile_ordTwistedF4')
 
 theorem exc_vs_ordBC {M a b e m f : ℕ} {Z : ℕ → Prop} (hm : 4 ≤ m) (hf : 1 ≤ f) (he : 1 ≤ e)
     (h : Profile M (e * a) Z) (hw : Z (e * b)) (hle : ∀ k, Z k → k ≤ e * b)
@@ -23,7 +22,7 @@ theorem exc_vs_ordBC {M a b e m f : ℕ} {Z : ℕ → Prop} (hm : 4 ≤ m) (hf :
 theorem ordG2_ne_ordBC_of_four_le {e m f : ℕ} (he : 1 ≤ e) (hm : 4 ≤ m) (hf : 1 ≤ f) :
     ordG2 (2 ^ e) ≠ ordBC m (2 ^ f) := by
   intro h
-  have := (exc_vs_ordBC (a := 6) (b := 6) hm hf he (profile_ordG2' he) (Or.inl dvd_rfl)
+  have := (exc_vs_ordBC (a := 6) (b := 6) hm hf he (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 he) (Or.inl dvd_rfl)
     (fun k hk => by
       rcases hk with h | h <;> exact (Nat.le_of_dvd (by omega) h).trans (by omega)) h).1
   omega
@@ -211,7 +210,7 @@ theorem ordTits_ne_ordBC {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f) : ordTits ≠
 theorem evenLieOrder_eq_ordBC {t : StatedLieTag} {n g m f : ℕ}
     (hadm : StatedLieAdmissible t n 2 g) (hm : 2 ≤ m) (hf : 1 ≤ f)
     (h : F4Pilot.evenLieOrder t n g = ordBC m (2 ^ f)) : t = .PSp ∧ n = m ∧ g = f := by
-  have hG2 : t = .G2 → 2 ≤ g := fun ht => F4Pilot.two_le_of_admissible_G2 (ht ▸ hadm)
+  have hG2 : t = .G2 → 2 ≤ g := fun ht => Quasithin.LieOver.lo1_two_le_of_g2 (ht ▸ hadm)
   obtain ⟨-, hg, ht⟩ := hadm
   cases t
   case PSL => exact absurd h (ordA_ne_ordBC (by obtain ⟨hn, -⟩ := ht; omega) hg hm hf)

@@ -2,7 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1Native
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Engine
-public import Certificates.Certificate1037002
+import Certificates.Kernel.Co1B.C1037002
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1DispBCCheck
 
 public section
 
@@ -83,7 +84,7 @@ theorem heisBC_Y :
       HeisCfg 5 (0 + 1) x y w ∧ (∀ i, y i ^ 5 = 1) ∧ bNC * x 0 * bNC⁻¹ = (x 0)⁻¹) ∧
     (∃ (x y : Fin (0 + 1) → NativeSporadic.Co1) (w : NativeSporadic.Co1),
       HeisCfg 5 (0 + 1) x y w ∧ (∀ i, y i ^ 5 = 1) ∧ cNC * x 0 * cNC⁻¹ = (x 0)⁻¹) := by
-  have hc := Certificates.certificate1037002
+  have hc := CertificateChecks.KernelCo1B.C1037002.c1037002
   unfold dispBCCheck at hc
   simp only [Bool.and_eq_true] at hc
   obtain ⟨⟨hD, hB⟩, hC⟩ := hc

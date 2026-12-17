@@ -55,11 +55,6 @@ theorem IsTwoNilpotent.mono [Finite H] {Q X : Subgroup H} (hQ : IsTwoNilpotent Q
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact ⟨m, hm⟩
 
-theorem tightlyEmbedded_inf_subgroupOf {Q M M' : Subgroup H} (hMM' : M ≤ M')
-    (htight : TightlyEmbedded (Q.subgroupOf M')) (heven : Even (Nat.card (Q ⊓ M : Subgroup H))) :
-    TightlyEmbedded ((Q ⊓ M).subgroupOf M) :=
-  StandardSubgroupAPI.tightlyEmbedded_inf_subgroupOf_of_le hMM' htight heven
-
 theorem asc76HypII_of_hypII {A : Type*} [Group A] (hq : Open.IsQuasisimple A) (h : HypII A) :
     Asc76HypII A := by
   refine ⟨hq, fun H _ _ B Q T hiso hQN hTQ hΓ hel h4 hnil htight => ?_⟩
@@ -76,6 +71,6 @@ theorem asc76HypII_of_hypII {A : Type*} [Group A] (hq : Open.IsQuasisimple A) (h
     (even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hTeven).trans (card_dvd_of_le hTX)))
   exact h H B T hiso ⟨hel, h4, hTQle.trans hQN, inf_centralizer_eq_bot_of_not_le_gammaOneOn hΓ⟩
     ⟨Q ⊓ (T ⊔ B), inf_le_right, hTQ.of_le hTX hXQ, hnil.mono hXQ,
-      tightlyEmbedded_inf_subgroupOf (sup_le_sup_right hTQle B) htight hXeven⟩
+      StandardSubgroupAPI.tightlyEmbedded_inf_subgroupOf_of_le (sup_le_sup_right hTQle B) htight hXeven⟩
 
 end CFSG.ComponentClassification.AS76b

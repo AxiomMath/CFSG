@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S45B4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,13 +27,13 @@ theorem commutator_conjCl_sup_eq_bot {H A B : Subgroup 𝔾} (hAH : A ≤ H)
   have hCC : ⁅conjCl H A, conjCl H A⁆ = ⊥ := le_bot_iff.mp
     (commutator_conjCl_conjCl_le (hn H) hAH fun k hk => (hA k hk).le)
   rw [eq_bot_iff]
-  refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+  refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
   · rw [Subgroup.commutator_comm]
-    refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+    refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
     · rw [hCC]
     · rw [Subgroup.commutator_comm, hAB]
   · rw [Subgroup.commutator_comm]
-    refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+    refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
     · rw [hAB]
     · rw [hB]
 
@@ -76,11 +79,11 @@ theorem sup_whv_eq (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath _ p N)
   have hKL : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Lt : Set _) :=
     stab_le_normalizer_ltil h _
   have hKV : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (V : Set _) :=
-    le_normalizer_commutator hKQ hKL
+    CFSG.le_normalizer_commutator_of hKQ hKL
   have hKWh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hKVW : stab (puAmalgam h.le) (p a) ≤
-      Subgroup.normalizer ((V ⊔ Wh : Subgroup _) : Set _) := le_normalizer_sup hKV hKWh
+      Subgroup.normalizer ((V ⊔ Wh : Subgroup _) : Set _) := A1a.le_normalizer_sup hKV hKWh
   have hstab : stab (puAmalgam h.le) (p a) = Lt ⊔ Qα := stab_eq_ltil_sup_qv h c.full hα
   have hC1₁ := c.commutator_top_qv_le hZV hQ4 hp ha h34 (by omega)
   have hC1₂ := c.commutator_top_qv_le hZV hQ4 hp' ha h34 (by omega)
@@ -116,7 +119,7 @@ theorem inf_whv_sup_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.
       Subgroup.normalizer (Qv (puAmalgam h.le) (p a) : Set _) := stab_le_normalizer_qv _ _
   have hKV : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer
       ((⁅Qv (puAmalgam h.le) (p a), Ltil h.le L (p a)⁆ : Subgroup _) : Set _) :=
-    le_normalizer_commutator hKQ (stab_le_normalizer_ltil h _)
+    CFSG.le_normalizer_commutator_of hKQ (stab_le_normalizer_ltil h _)
   have hWhQ : whv h (p a) (p (a + 2)) ≤ Qv (puAmalgam h.le) (p a) :=
     c.whv_le_qv_of_dist (c.isMVtx_of_isGoodPath hp (k := a + 2) (by omega) (ha.add even_two))
       (by rw [hp.dist_eq' (i := a) (j := a + 2) (by omega) (by omega)]; omega) (by simp)
@@ -210,13 +213,13 @@ theorem center_whv_le_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : 
       have hn : ∀ K : Subgroup (puAmalgam h.le).Universal,
           K ≤ Subgroup.normalizer ((⊥ : Subgroup (puAmalgam h.le).Universal) : Set _) :=
         fun K g _ => Subgroup.mem_normalizer_iff.mpr fun x => by simp
-      refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+      refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
       · rw [Subgroup.commutator_comm]
-        refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+        refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
         · rw [hab₁]
         · rw [h0]
       · rw [Subgroup.commutator_comm]
-        refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+        refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
         · rw [Subgroup.commutator_comm, h0]
         · rw [hab₂]
     exact le_bot_iff.mp ((Subgroup.commutator_mono hZ₄W hZ₁W).trans hWab.le)
@@ -321,14 +324,14 @@ theorem center_le_zm (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     refine (zm_le_centralizer_qv _ h20 hα).trans (Subgroup.centralizer_le ?_)
     refine sup_le ?_ ((le_sup_right.trans le_sup_left).trans hXQ)
     exact (Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)).trans (le_sup_left.trans hXQ)
+      (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)).trans (le_sup_left.trans hXQ)
   refine le_of_commutator_eq_one hψs hd h₁t.1 hZX (by rw [Subgroup.commutator_comm]; exact hne₁)
     hzVh fun x hx => ?_
   have hxVW : x ∈ V ⊔ Wh := hF8 ▸ Subgroup.mem_sup_left hx
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right V Wh
     ((hVQ.trans hQs).trans hKWh)] at hxVW
   obtain ⟨v, hv, w, hw, rfl⟩ := hxVW
-  rw [S46.commutatorElement_mul_right_conj, commutatorElement_eq_one_iff_commute.mpr
+  rw [cmE_mul_right, commutatorElement_eq_one_iff_commute.mpr
     (Subgroup.mem_centralizer_iff.mp hzC v hv).symm, one_mul,
     commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_centralizer_iff.mp (hWhC hw) z hzVh),
     mul_one, mul_inv_cancel]

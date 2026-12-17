@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
 public import CFSG.RankThree.GF2n.Smith81.ESetup
 public import CFSG.RankThree.GF2n.Smith81.S81CCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 
 variable {G : Type} [Group G]
-
-private theorem s81f_card_map {G' : Type} [Group G'] (e : G ≃* G') (S : Subgroup G) :
-    Nat.card ↥(S.map e.toMonoidHom) = Nat.card ↥S :=
-  Subgroup.card_map_of_injective e.injective
 
 private def s81f_eqv {G' : Type} [Group G'] (e : G ≃* G') (S : Subgroup G) :
     ↥S ≃* ↥(S.map e.toMonoidHom) :=
@@ -69,7 +66,7 @@ private theorem s81f_layer_quot_map {G' : Type} [Group G'] (e : G ≃* G') {M Q 
   refine ⟨hN', ?_⟩
   have h1 := s81f_bar_map e M Q S
   unfold bar at h1
-  rw [h1, ← hL, WholeGroup.layer_map_mulEquiv]
+  rw [h1, ← hL, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer]
 
 theorem CaseE3L.map {G' : Type} [Group G'] (e : G ≃* G') {M Q Z B : Subgroup G}
     (h : CaseE3L M Q Z B) :

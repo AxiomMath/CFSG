@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthOne
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -183,7 +188,7 @@ theorem four_dvd_finrank_of_minus {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q 
   have hnonsing : ∀ e : V, e ∈ perp q F → e ≠ 0 → polar q p e = 0 → polar q p₁ e = 0 →
       q e = 1 := by
     intro e heF he0 hpe hp₁e
-    refine (zmod2_eq_zero_or_eq_one _).resolve_left fun he => ?_
+    refine (A2Mod.zmodTwo_eq_zero_or_one _).resolve_left fun he => ?_
     have hli : LinearIndependent (ZMod 2) ![p, e] := by
       refine linearIndependent_pair_iff.mpr ⟨hp0, he0, ?_⟩
       rintro rfl
@@ -215,9 +220,9 @@ theorem four_dvd_finrank_of_minus {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q 
   have hDy := (timmesfeld_2_1_b0 ρ hF (m := 2) le_rfl hdim hN hp₁F hpF hp₁0 hp₁ hp hp₁p hD.symm
     y hyR (hne1 hp0 hp hpc hc) (not_isTypeA_eichler hq hp0 hp hpc hc)).1
   have hxx : ρ x * ρ x = 1 := by
-    rw [← map_mul, show x * x = 1 from Subtype.ext (eichler_mul_self hp₁d), map_one]
+    rw [← map_mul, show x * x = 1 from Subtype.ext (AS35YR.siegel_mul_self hp₁d), map_one]
   have hyy : ρ y * ρ y = 1 := by
-    rw [← map_mul, show y * y = 1 from Subtype.ext (eichler_mul_self hpc), map_one]
+    rw [← map_mul, show y * y = 1 from Subtype.ext (AS35YR.siegel_mul_self hpc), map_one]
   have hxN : ∀ v ∈ N, ρ x v ∈ N := hN x hxR.2
   have hyN : ∀ v ∈ N, ρ y v ∈ N := hN y hyR.2
   have hxy : N ⊓ fixSpace (ρ x) ⊓ fixSpace (ρ y) = ⊥ := by

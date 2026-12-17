@@ -3,19 +3,13 @@ module
 public import CFSG.RankThree.PartOne.FIS.WRelation
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.OddLocalDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.OddTranspositions
 
 open CFSG.Timmesfeld.Bridge Asc72 CFSG.Timmesfeld.Connectivity
-
-private theorem not_mem_of_orderOf_eq_two_of_odd_card {X : Type*} [Group X] {R : Subgroup X}
-    (hRo : Odd (Nat.card R)) {x : X} (hx : orderOf x = 2) : x ∉ R := fun hxR => by
-  have h := R.orderOf_dvd_natCard hxR
-  rw [hx] at h
-  obtain ⟨k, hk⟩ := hRo
-  omega
 
 open CFSG.LocalAnalysis.GorensteinLyons (IsThreeTranspositions) in
 private theorem isThreeTranspositions_mk_image {X : Type*} [Group X] {Θ : Set X}
@@ -51,7 +45,7 @@ private theorem localSet_mk_subset_of_commSet_subset {X : Type*} [Group X] {Θ :
     refine (hΘ.commute_or_odd ha hc).resolve_right fun hodd => hne ?_
     have h2 : orderOf (QuotientGroup.mk' R (a * c)) ∣ 2 := by
       refine orderOf_dvd_of_pow_eq_one ?_
-      rw [map_mul, ← CFSG.Timmesfeld.commute_iff_mul_sq_eq_one]
+      rw [map_mul, ← commute_iff_sq_eq_one]
       · exact hac
       · rw [← map_mul, hΘ.mul_self_eq_one ha, map_one]
       · rw [← map_mul, hΘ.mul_self_eq_one hc, map_one]
@@ -61,7 +55,7 @@ private theorem localSet_mk_subset_of_commSet_subset {X : Type*} [Group X] {Θ :
     rwa [orderOf_eq_one_iff, map_mul, mul_eq_one_iff_eq_inv, ← map_inv, hΘ.inv_eq hc] at h1
   obtain ⟨-, hav, hne'⟩ := hcv ⟨ha, hcomm, fun h => hne (by rw [h])⟩
   refine ⟨⟨a, ha, rfl⟩, (hav.map (QuotientGroup.mk' R)).eq, fun h => ?_⟩
-  refine not_mem_of_orderOf_eq_two_of_odd_card hRo (hΘ.orderOf_mul_eq_two ha hv hne' hav) ?_
+  refine Goldschmidt.LemmaX.not_mem_of_odd_card hRo (hΘ.orderOf_mul_eq_two ha hv hne' hav) ?_
   have h' : QuotientGroup.mk' R (a * v) = 1 := by
     rw [map_mul, h, ← map_mul, hΘ.mul_self_eq_one hv, map_one]
   exact (QuotientGroup.eq_one_iff (a * v)).mp h'
@@ -72,7 +66,7 @@ theorem exists_conj_of_commSet_eq {X : Type} [Group X] [Finite X] {Θ : Set X} (
     {c v : X} (hc : c ∈ Θ) (hv : v ∈ Θ) (hcv : commSet Θ c = commSet Θ v) :
     ∃ r ∈ R, r * v * r⁻¹ = c := by
   have hT := isThreeTranspositions_mk_image hS
-    (fun x hx => not_mem_of_orderOf_eq_two_of_odd_card hRo (hS.oddT.orderOf_eq_two hx)) h3
+    (fun x hx => Goldschmidt.LemmaX.not_mem_of_odd_card hRo (hS.oddT.orderOf_eq_two hx)) h3
   have hmem := CFSG.RankThree.PartOne.FIS.wSet_mul_mem_pCore hT ⟨v, hv, rfl⟩
     ⟨⟨c, hc, rfl⟩, (localSet_mk_subset_of_commSet_subset hS.oddT hRo hc hv hcv.subset).antisymm
       (localSet_mk_subset_of_commSet_subset hS.oddT hRo hv hc hcv.symm.subset)⟩
@@ -89,7 +83,7 @@ theorem exists_conj_of_commSet_eq {X : Type} [Group X] [Finite X] {Θ : Set X} (
     rwa [mul_inv_rev, hS.oddT.inv_eq hc, hS.oddT.inv_eq hv] at h
   obtain ⟨k, hk⟩ := Odd.of_dvd_nat hRo (R.orderOf_dvd_natCard hvcR)
   exact ⟨(v * c) ^ k, R.pow_mem hvcR k,
-    conj_eq_of_odd (hS.oddT.mul_self_eq_one hv) (hS.oddT.mul_self_eq_one hc) hk⟩
+    odd_conj (hS.oddT.mul_self_eq_one hv) (hS.oddT.mul_self_eq_one hc) hk⟩
 
 end CFSG.OddTranspositions
 

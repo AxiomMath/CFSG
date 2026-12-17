@@ -18,7 +18,6 @@ public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted

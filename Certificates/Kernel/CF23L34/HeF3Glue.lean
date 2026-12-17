@@ -32,7 +32,7 @@ theorem avoid_spec {p : Nat} (hp : cn p = true) (h : avoid p = true) :
   unfold avoid at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  rw [hidT, heGen_eq (k := 0) (by decide), eU, eT]
+  rw [HeFix2330.hidT, heGen_eq (k := 0) (by decide), eU, eT]
   exact ⟨ne_of hp hid h1, ne_of hp cnG.1 h2, ne_of hp ku.2 h3, ne_of hp cT h4⟩
 
 theorem check22705 :
@@ -67,8 +67,8 @@ theorem check22705 :
   rw [← e2] at b1 b2 b3 b4
   rw [← e12] at c1 c2 c3 c4
   refine ⟨?_, ?_, ?_, a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4⟩
-  · rw [e1, cmp ka.2 ka.2, Nat.eq_of_beq_eq_true haa, hidT]
-  · rw [e2, cmp kb.2 kb.2, Nat.eq_of_beq_eq_true hbb, hidT]
+  · rw [e1, cmp ka.2 ka.2, Nat.eq_of_beq_eq_true haa, HeFix2330.hidT]
+  · rw [e2, cmp kb.2 kb.2, Nat.eq_of_beq_eq_true hbb, HeFix2330.hidT]
   · rw [e12, e1, e2, cmp kb.2 ka.2, Nat.eq_of_beq_eq_true hab]
 
 end CertificateChecks.KernelLC.HeF3

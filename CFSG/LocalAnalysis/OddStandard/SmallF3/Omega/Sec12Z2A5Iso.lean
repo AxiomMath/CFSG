@@ -83,7 +83,7 @@ theorem exists_isometry_two_three {F W : Type} [Field F] [Fintype F] (hF : Finty
       y (b 0) = (2 : F) • b 0 ∧ y (b 1) = (3 : F) • b 1 ∧ y (b 2) = b 2 := by
   classical
   have h5 : (5 : F) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rwa [hF, Nat.cast_ofNat] at this
   have h23 : (2 : F) * 3 = 1 := by linear_combination h5
   have h32 : (3 : F) * 2 = 1 := by rw [mul_comm]; exact h23
@@ -109,7 +109,7 @@ theorem exists_isometry_two_three {F W : Type} [Field F] [Fintype F] (hF : Finty
   refine ⟨b, y, ?_, hy0, hy1, hy2⟩
   have hext : B = B.compl₁₂ (y : W →ₗ[F] W) (y : W →ₗ[F] W) := by
     refine LinearMap.BilinForm.ext_basis b fun i j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     rw [hy i, hy j]
     simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
     fin_cases i <;> fin_cases j <;>

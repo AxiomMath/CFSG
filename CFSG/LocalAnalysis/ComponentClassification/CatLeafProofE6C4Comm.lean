@@ -73,7 +73,7 @@ theorem commute_e6C4Rho_zero_two
     intro g h hg' hh ε hε hρ hodd hc
     have hmem : ⁅g, h⁆ ∈ orbitFixed K {ε} := by
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-      · rw [Finset.coe_singleton, rootSpan_singleton]
+      · rw [Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
         exact hc
       · rw [commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem hg' hh) (inv_mem hg')) (inv_mem hh)

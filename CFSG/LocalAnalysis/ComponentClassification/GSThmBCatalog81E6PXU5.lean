@@ -60,11 +60,11 @@ theorem p211For_U5 :
     rw [pow_succ, Nat.mul_mod] at hq4
     have : 2 ^ g % 4 < 4 := Nat.mod_lt _ (by norm_num)
     interval_cases h : 2 ^ g % 4 <;> omega
-  have hstated := GH74.statedClassicalModel_of_lieModel (by norm_num) hLie
+  have hstated := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie
   obtain ⟨-, hsolv⟩ := unitary_classical_model_schreier hstated
   obtain ⟨N, hN⟩ := exists_derivedSeries_le_of_isSolvable (OuterAutomorphisms.inner _) hsolv
   have hKF : K ≤ generalizedFitting X :=
-    le_fstar_of_perfect hC (MulEquiv.refl _) hN (commutator_eq_of_isPComp hKC hK)
+    le_fstar_of_perfect hC (MulEquiv.refl _) hN (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   obtain ⟨-, hKv, hFv⟩ := p211_two_adic hp hp2 hf hJt hDJ hDsyl hbound hKt
   have hq'odd : Odd (p' ^ f') := ⟨p' ^ f' / 2, by omega⟩
   have hq'5 : 5 ≤ p' ^ f' := by

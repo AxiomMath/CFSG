@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -10,34 +14,12 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-private theorem dsa3_comm_mul_right {G : Type} [Group G] {z a b : G} (hb : b * z = z * b) :
-    ⁅z, a * b⁆ = ⁅z, a⁆ := by
-  have hb' : b * z⁻¹ = z⁻¹ * b := (Commute.inv_right (show Commute b z from hb)).eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * (a * b) * z⁻¹ * (a * b)⁻¹ = z * a * (b * z⁻¹) * (b⁻¹ * a⁻¹) := by group
-    _ = z * a * (z⁻¹ * b) * (b⁻¹ * a⁻¹) := by rw [hb']
-    _ = z * a * z⁻¹ * a⁻¹ := by group
-
 private theorem dsa3_comm_mul_left {G : Type} [Group G] {z r q : G} (hr : r * z = z * r) :
     ⁅z, r * q⁆ = r * ⁅z, q⁆ * r⁻¹ := by
   rw [commutatorElement_def, commutatorElement_def]
   calc z * (r * q) * z⁻¹ * (r * q)⁻¹ = (z * r) * q * z⁻¹ * (q⁻¹ * r⁻¹) := by group
     _ = (r * z) * q * z⁻¹ * (q⁻¹ * r⁻¹) := by rw [hr.symm]
     _ = r * (z * q * z⁻¹ * q⁻¹) * r⁻¹ := by group
-
-private theorem dsa3_mem_normalizer_inf {G : Type} [Group G] {g : G} {H K : Subgroup G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hH x) (hK x)
-
-private theorem dsa3_mem_normalizer_sup {G : Type} [Group G] {g : G} {H K : Subgroup G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup (X := Subgroup.zpowers g) (Subgroup.zpowers_le.mpr hH)
-    (Subgroup.zpowers_le.mpr hK) (Subgroup.mem_zpowers g)
 
 theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
     (hDSACaseIIOmega : DSLeaf LeafDSACaseIIOmega) (hDSACaseIIQQ : DSLeaf LeafDSACaseIIQQ)
@@ -122,7 +104,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
     have hfZ : ⁅z, a⁆ ∈ dsZ S := by
       rw [hZS_eq]
       exact Subgroup.mem_inf.mpr ⟨hf1, hfcent⟩
-    rw [dsa3_comm_mul_right (hZ1cent z hz b hb)]
+    rw [s151t_comm_mul_of_central (hZ1cent z hz b hb)]
     exact hOmFr hfZ
   have horth_case : ¬ NatSec L1 ⊥ (dsZi L1 S) → dsZi L1 S ≤ dsQ L2 L1 S := by
     intro hnat
@@ -149,7 +131,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
       have e2 : (pCoreOf 2 L2).subgroupOf L2 = pCore 2 ↥L2 := by
         ext x
         rw [Subgroup.mem_subgroupOf]
-        exact (F1.mem_pCore_iff_coe x).symm
+        exact (A38c8.mem_pCore_iff_coe' x).symm
       have e1 : (pCoreOf 2 L2).relIndex L2 = Nat.card (oTwoQuot ↥L2) :=
         congrArg (fun K : Subgroup ↥L2 => K.index) e2
       rw [e1]
@@ -157,7 +139,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
       calc Nat.card (oTwoQuot ↥L2)
           = Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
             Nat.card_congr e.toEquiv
-        _ = 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) := CFSG.Walter.psl2_even_card (by norm_num)
+        _ = 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)
         _ = 60 := by norm_num
     have hmul : (pCoreOf 2 L2).relIndex (S ⊓ L2) * (S ⊓ L2).relIndex L2 = 60 := by
       rw [← hO60]
@@ -201,7 +183,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
     have hQ2idx : (dsQ L2 L1 S).relIndex S = 4 := by
       calc (dsQ L2 L1 S).relIndex S
           = (dsQ L2 L1 S).relIndex (S ⊓ L2 ⊔ dsQ L2 L1 S) := by rw [← hdec2]
-        _ = (dsQ L2 L1 S).relIndex (S ⊓ L2) := F1.relIndex_sup_eq_of_le_normalizer hS2N
+        _ = (dsQ L2 L1 S).relIndex (S ⊓ L2) := Lin2.relIndex_sup_of_le_normalizer hS2N
         _ = (dsQ L2 L1 S ⊓ (S ⊓ L2)).relIndex (S ⊓ L2) :=
           (Subgroup.inf_relIndex_right _ _).symm
         _ = (pCoreOf 2 L2).relIndex (S ⊓ L2) := by rw [hQ2inf]
@@ -226,7 +208,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
       have hgQ : g ∈ Subgroup.normalizer (dsQ L2 L1 S : Set G) :=
         CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L2 ⊔ bigB L2 L1 S)
           ((le_sup_right : bigB L2 L1 S ≤ L2 ⊔ bigB L2 L1 S) hgB2)
-      exact dsa3_mem_normalizer_inf (dsa3_mem_normalizer_sup hgZ hgQ) (Subgroup.mem_inf.mp hg).2
+      exact mem_normalizer_inf_of (b5_mem_normalizer_sup hgZ hgQ) (Subgroup.mem_inf.mp hg).2
     have hdich := (m5 hM5 hq2 hT2).1 ((dsZi L1 S ⊔ dsQ L2 L1 S) ⊓ (S ⊓ L2)) hO2 inf_le_right hN5
     rcases hdich with hO | hTT
     ·
@@ -253,7 +235,7 @@ theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
       have h4Q : (dsQ L2 L1 S).relIndex (dsZi L1 S ⊔ dsQ L2 L1 S) = 4 := by
         rw [hSZ]
         exact hQ2idx
-      rw [F1.relIndex_sup_eq_of_le_normalizer hZ1N] at h4Q
+      rw [Lin2.relIndex_sup_of_le_normalizer hZ1N] at h4Q
       have hmulC := Subgroup.relIndex_mul_card (dsQ L2 L1 S) (dsZi L1 S)
       rw [h4Q, hcardZ1] at hmulC
       have hQZ4 : Nat.card ↥(dsQ L2 L1 S ⊓ dsZi L1 S) = 4 := by omega

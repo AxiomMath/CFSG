@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.Sec9Cases
 public import CFSG.Timmesfeld.ARS.Sec9Natural
 public import CFSG.Timmesfeld.ARS.Sec8Projection
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem not_special {E E' : Subgroup G} (hE : E ∈ Δ₂) (hE' : E' ∈ Δ₂) 
   have hD : ⁅E, E'⁆ ∈ Δ₂ := by
     obtain ⟨E₀, hE₀, rfl⟩ := hΔ₂
     exact mem_comp_of_le h hA hAne hA₀ hE₀ hs.1
-      (QD.commutator_le_of_le (le_gen hE) (le_gen hE'))
+      (commutator_le_of_le1424 (le_gen hE) (le_gen hE'))
   obtain ⟨X, hX, hDX⟩ := exists_centralized_orbit h hA hAne hA₀ hBlk hcl hΔ₂ h2out hD
   have hEX := commuting_orbit_of_commuting h hA hAne hA₀ hBlk hcl h3 hΔ₂ h2out hcol hD
     hE hs.2.1 hX hDX

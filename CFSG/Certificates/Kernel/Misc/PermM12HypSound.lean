@@ -5,6 +5,10 @@ public import CFSG.GH74.M12.HypCoreInputs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.List.GetD
 public import Mathlib.Data.Nat.Notation
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -12,31 +16,19 @@ namespace CFSG.KC.Misc.M12Hyp
 
 open CFSG.GH74.M12.Hyp CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
 theorem notB_iff {a : Bool} : notB a = true ↔ ¬ a = true := by
   cases a <;> simp [notB]
-
-theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp [impB]
 
 theorem brec_iff {b c : Bool} :
     Bool.rec (motive := fun _ => Bool) (notB c) c b = true ↔ (b = true ↔ c = true) := by
   cases b <;> cases c <;> simp [notB]
-
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by
-  rw [Nat.beq_eq]
 
 theorem allN_iff (m : ℕ) (f : ℕ → Bool) : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ m ih =>
     change andB (f m) (allN m f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
@@ -45,19 +37,12 @@ theorem allN_iff (m : ℕ) (f : ℕ → Bool) : allN m f = true ↔ ∀ i < m, f
     · intro h
       exact ⟨h m (Nat.lt_succ_self m), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem allL_iff (l : List ℕ) (f : ℕ → Bool) : allL l f = true ↔ ∀ x ∈ l, f x = true := by
-  induction l with
-  | nil => exact ⟨fun _ _ h => absurd h List.not_mem_nil, fun _ => rfl⟩
-  | cons x t ih =>
-    change andB (f x) (allL t f) = true ↔ _
-    rw [andB_iff, ih, List.forall_mem_cons]
-
 theorem anyL_iff (l : List ℕ) (f : ℕ → Bool) : anyL l f = true ↔ ∃ x ∈ l, f x = true := by
   induction l with
   | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩
   | cons x t ih =>
     change orB (f x) (anyL t f) = true ↔ _
-    rw [orB_iff, ih]
+    rw [KS.SlpPc.slw_or, ih]
     simp
 
 theorem memL_iff (c : ℕ) (l : List ℕ) : memL c l = true ↔ c ∈ l := by
@@ -65,14 +50,7 @@ theorem memL_iff (c : ℕ) (l : List ℕ) : memL c l = true ↔ c ∈ l := by
   | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd h List.not_mem_nil⟩
   | cons x t ih =>
     change orB (Nat.beq c x) (memL c t) = true ↔ _
-    rw [orB_iff, beq_iff, ih, List.mem_cons]
-
-theorem lenL_eq (l : List ℕ) : lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    change Nat.succ (lenL t) = _
-    rw [ih, List.length_cons]
+    rw [KS.SlpPc.slw_or, beq_eq_true, ih, List.mem_cons]
 
 theorem nodupL_iff (l : List ℕ) : nodupL l = true → l.Nodup := by
   induction l with
@@ -80,18 +58,14 @@ theorem nodupL_iff (l : List ℕ) : nodupL l = true → l.Nodup := by
   | cons x t ih =>
     intro h
     change andB (notB (memL x t)) (nodupL t) = true at h
-    rw [andB_iff, notB_iff, memL_iff] at h
+    rw [KS.SlpPc.slw_and, notB_iff, memL_iff] at h
     exact List.nodup_cons.mpr ⟨h.1, ih h.2⟩
-
-theorem allBs_cons (b : Bool) (l : List Bool) : allBs (b :: l) = andB b (allBs l) := rfl
 
 theorem allBs_nil : allBs [] = true := rfl
 
 theorem img_eq (s i : ℕ) : img s i = s / 32 ^ i % 32 := by
   change (s >>> (5 * i)) &&& (2 ^ 5 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.pow_mul]
-
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
 
 theorem encT_cons (x : ℕ) (t : List ℕ) : encT (x :: t) = x + 32 * encT t := rfl
 
@@ -130,14 +104,7 @@ theorem ofFn_eq (n : ℕ) (g : ℕ → ℕ) : ofFn n g = encT ((List.range n).ma
   | succ n ih =>
     change ofFn n g + Nat.shiftLeft (g n) (5 * n) = _
     rw [ih, List.range_succ, List.map_append, List.map_cons, List.map_nil, encT_snoc,
-      List.length_map, List.length_range, shl_eq, Nat.pow_mul, Nat.mul_comm (g n)]
-
-theorem table_eq (t : List ℕ) : (List.range t.length).map (fun i => t.getD i 0) = t := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp only [List.getElem_map, List.getElem_range]
-    exact List.getD_eq_getElem _ _ h2
+      List.length_map, List.length_range, KS.PF.shl_eq, Nat.pow_mul, Nat.mul_comm (g n)]
 
 theorem img_ofFn {n : ℕ} {g : ℕ → ℕ} (hg : ∀ i < n, g i < 32) {i : ℕ} (hi : i < n) :
     img (ofFn n g) i = g i := by
@@ -156,7 +123,7 @@ theorem V.lt32 {t : List ℕ} (h : V t) : ∀ x ∈ t, x < 32 := fun x hx => by
 theorem V.img_enc {t : List ℕ} (h : V t) (i : ℕ) : img (encT t) i = t.getD i 0 := img_encT h.lt32 i
 
 theorem V.table {t : List ℕ} (h : V t) : (List.range 12).map (fun i => t.getD i 0) = t := by
-  have := table_eq t
+  have := map_getD_range t
   rwa [h.1] at this
 
 theorem V.getD_lt {t : List ℕ} (h : V t) {i : ℕ} (hi : i < 12) : t.getD i 0 < 12 := by
@@ -193,7 +160,7 @@ theorem V.inj {s t : List ℕ} (hs : V s) (ht : V t) (h : encT s = encT t) : s =
   rw [← hs.img_enc, ← ht.img_enc, h]
 
 theorem V.beq {s t : List ℕ} (hs : V s) (ht : V t) : Nat.beq (encT s) (encT t) = true ↔ s = t :=
-  ⟨fun h => hs.inj ht (beq_iff.mp h), fun h => h ▸ Nat.beq_refl _⟩
+  ⟨fun h => hs.inj ht (beq_eq_true.mp h), fun h => h ▸ Nat.beq_refl _⟩
 
 theorem V.enc_ofFn {t : List ℕ} (h : V t) : encT t = ofFn 12 (fun i => t.getD i 0) := by
   rw [ofFn_eq, h.table]
@@ -278,7 +245,7 @@ theorem inv_enc {s : List ℕ} (hs : V s) : inv 12 (encT s) = encT (tinv s) := b
 
 theorem V.of_validT {t : List ℕ} (h : validT t = true) : V t := by
   unfold validT at h
-  rw [andB_iff, andB_iff, beq_iff, beq_iff, lenL_eq] at h
+  rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, beq_eq_true, beq_eq_true, lenL_eq] at h
   obtain ⟨hl, hlt, hm⟩ := h
   have hlt' : ∀ x ∈ t, x < 12 := by
     clear hm hl
@@ -286,7 +253,7 @@ theorem V.of_validT {t : List ℕ} (h : validT t = true) : V t := by
     | nil => exact fun _ h => absurd h List.not_mem_nil
     | cons x r ih =>
       change andB (Nat.blt x 12) _ = true at hlt
-      rw [andB_iff] at hlt
+      rw [KS.SlpPc.slw_and] at hlt
       intro y hy
       rcases List.mem_cons.mp hy with rfl | hy
       · exact Nat.le_of_ble_eq_true hlt.1
@@ -314,7 +281,7 @@ theorem V.of_validL : ∀ {l : List (List ℕ)}, validL l = true → ∀ t ∈ l
   | [], _, _, ht => absurd ht List.not_mem_nil
   | u :: r, hv, t, ht => by
     change andB (validT u) (validL r) = true at hv
-    rw [andB_iff] at hv
+    rw [KS.SlpPc.slw_and] at hv
     rcases List.mem_cons.mp ht with rfl | ht
     · exact V.of_validT hv.1
     · exact V.of_validL hv.2 t ht
@@ -370,7 +337,7 @@ theorem tcK_enc {s t : List ℕ} (hs : V s) (ht : V t) : tcK (encT s) (encT t) =
 theorem oneJ_iff {J s : List ℕ} (hJ : V J) (hs : V s) :
     oneJ (encT J) (encT s) = true ↔ s = tid ∨ s = J := by
   unfold oneJ
-  rw [orB_iff, one_eq, hs.beq v_tid, hs.beq hJ]
+  rw [KS.SlpPc.slw_or, one_eq, hs.beq v_tid, hs.beq hJ]
 
 theorem memE {L : List (List ℕ)} (hL : ∀ u ∈ L, V u) {t : List ℕ} (ht : V t) :
     memL (encT t) (L.map encT) = true ↔ t ∈ L := by
@@ -439,7 +406,7 @@ theorem take5 {t : List ℕ} (ht : V t) {a0 a1 a2 a3 a4 : ℕ} (h0 : a0 < 12) (h
     (h2 : a2 < 12) (h3 : a3 < 12) (h4 : a4 < 12)
     (h : Nat.beq (Nat.land (encT t) 33554431) (key5 a0 a1 a2 a3 a4) = true) :
     t.take 5 = [a0, a1, a2, a3, a4] := by
-  rw [beq_iff] at h
+  rw [beq_eq_true] at h
   have hk : key5 a0 a1 a2 a3 a4 = a0 + 32 * (a1 + 32 * (a2 + 32 * (a3 + 32 * a4))) := rfl
   have hl : Nat.land (encT t) 33554431 = encT t % 2 ^ 25 := by
     change encT t &&& (2 ^ 25 - 1) = _
@@ -533,7 +500,7 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
   have vX : V Xs := hvall Xs (by simp)
   clear hvall hv
   unfold c5135 at hk
-  simp only [allBs_cons, allBs_nil, andB_iff, and_true] at hk
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, KS.SlpPc.slw_and, and_true] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19,
     k20, k21, k22, k23, k24, k25, k26, k27, k28, k29, k30, k31, k32, k33, k34, k35, k36, k37, k38,
     k39, k40, k41, k42, k43, k44, k45, k46, k47, k48⟩ := hk
@@ -546,13 +513,13 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     have k := k1 g hg
     rw [m_enc vJ (vG g hg), m_enc (vG g hg) vJ, (vJ.mul' (vG g hg)).beq ((vG g hg).mul' vJ)] at k
     exact k
-  · rw [beq_iff, lenE] at k2
+  · rw [beq_eq_true, lenE] at k2
     exact k2
   · exact nodupE k3
   · exact (memE vH vJ).mp k4
   · intro a0 ha0 a1 ha1 a2 ha2 a3 ha3 a4 ha4 n01 n02 n03 n12 n13 n23 h4
     rw [List.mem_range] at ha0 ha1 ha2 ha3 ha4
-    simp only [allN_iff, impB_iff, notB_iff, beq_iff, Nat.ble_eq] at k5
+    simp only [allN_iff, Ext.impB_iff, notB_iff, beq_eq_true, Nat.ble_eq] at k5
     have k := k5 a0 ha0 a1 ha1 a2 ha2 a3 ha3 a4 ha4 n01 n02 n03 n12 n13 n23 h4
     rw [anyE] at k
     obtain ⟨t, ht, hkey⟩ := k
@@ -560,7 +527,7 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
   · intro t ht hc
     rw [allE] at k6
     have k := k6 t ht
-    rw [impB_iff, oneJ_iff vJ (vH t ht), allE] at k
+    rw [Ext.impB_iff, oneJ_iff vJ (vH t ht), allE] at k
     refine k fun s hs => ?_
     rw [m_enc (vH t ht) (vH s hs), m_enc (vH s hs) (vH t ht),
       ((vH t ht).mul' (vH s hs)).beq ((vH s hs).mul' (vH t ht))]
@@ -572,7 +539,7 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     rw [notB_iff, tcK_enc (vH c hc) (vH d hd), one_eq,
       ((vH c hc).comm' (vH d hd)).beq v_tid] at k
     exact ⟨c, hc, d, hd, k⟩
-  · rw [beq_iff, lenE] at k8
+  · rw [beq_eq_true, lenE] at k8
     exact k8
   · exact (memE vQ v_tid).mp k9
   · exact (memE vQ vJ).mp k10
@@ -602,7 +569,7 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     exact k
   · rw [anyE] at k17
     obtain ⟨s, hs, k⟩ := k17
-    rw [andB_iff, notB_iff, notB_iff, one_eq, (vQ s hs).beq v_tid, (vQ s hs).beq vJ] at k
+    rw [KS.SlpPc.slw_and, notB_iff, notB_iff, one_eq, (vQ s hs).beq v_tid, (vQ s hs).beq vJ] at k
     exact ⟨s, hs, k⟩
   · rw [anyE] at k18
     obtain ⟨c, hc, k⟩ := k18
@@ -614,18 +581,18 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     rw [allE] at k19
     have vx := vH x hx
     have k := k19 x hx
-    rw [impB_iff, impB_iff, m_enc vx vx, m_enc vx (vx.mul' vx), one_eq,
+    rw [Ext.impB_iff, Ext.impB_iff, m_enc vx vx, m_enc vx (vx.mul' vx), one_eq,
       (vx.mul' (vx.mul' vx)).beq v_tid, notB_iff, vx.beq v_tid, allE] at k
     have k := k h3 hne q hq
-    rw [impB_iff, m_enc (vQ q hq) vx, m_enc vx (vQ q hq), ((vQ q hq).mul' vx).beq (vx.mul' (vQ q hq)),
+    rw [Ext.impB_iff, m_enc (vQ q hq) vx, m_enc vx (vQ q hq), ((vQ q hq).mul' vx).beq (vx.mul' (vQ q hq)),
       oneJ_iff vJ (vQ q hq)] at k
     exact k hqx
   · exact (memE vQ vX).mp k20
   · rw [notB_iff, vX.beq vJ] at k21
     exact k21
-  · rw [beq_iff, lenE] at k22
+  · rw [beq_eq_true, lenE] at k22
     exact k22
-  · rw [beq_iff, lenE] at k23
+  · rw [beq_eq_true, lenE] at k23
     exact k23
   · exact nodupE k24
   · exact nodupE k25
@@ -650,13 +617,13 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     have k := k36 x hx
     rw [allE] at k
     have k := k y hy
-    rw [impB_iff, impB_iff, impB_iff, impB_iff, orB_iff, andB_iff, andB_iff, memE vQ1 vx,
+    rw [Ext.impB_iff, Ext.impB_iff, Ext.impB_iff, Ext.impB_iff, KS.SlpPc.slw_or, KS.SlpPc.slw_and, KS.SlpPc.slw_and, memE vQ1 vx,
       memE vQ1 vy, memE vQ2 vx, memE vQ2 vy, pow_enc vx, pow_enc vx, pow_enc vx, one_eq,
       (vx.pw 4).beq v_tid, notB_iff, (vx.pw 2).beq v_tid, m_enc vy vy,
       (vy.mul' vy).beq (vx.pw 2), m_enc vy vx, m_enc (vx.pw 3) vy,
       (vy.mul' vx).beq ((vx.pw 3).mul' vy)] at k
     exact k hx4 hx2 hyy hyx
-  · rw [beq_iff, lenE] at k37
+  · rw [beq_eq_true, lenE] at k37
     exact k37
   · exact nodupE k38
   · exact (memE vB v_tid).mp k39
@@ -674,7 +641,7 @@ theorem s5135 {Hs Qs Q1s Q2s Bs Gs : List (List Nat)} {Js Es Ns Fs Xs : List Nat
     rw [allE] at k48
     have vs := vB s hs
     have k := k48 s hs
-    rw [impB_iff, impB_iff, impB_iff, allE, m_enc vs vs, one_eq, (vs.mul' vs).beq v_tid, notB_iff,
+    rw [Ext.impB_iff, Ext.impB_iff, Ext.impB_iff, allE, m_enc vs vs, one_eq, (vs.mul' vs).beq v_tid, notB_iff,
       vs.beq v_tid, vs.beq vJ] at k
     refine k (fun t ht => ?_) hss hne
     rw [m_enc vs (vB t ht), m_enc (vB t ht) vs, (vs.mul' (vB t ht)).beq ((vB t ht).mul' vs)]

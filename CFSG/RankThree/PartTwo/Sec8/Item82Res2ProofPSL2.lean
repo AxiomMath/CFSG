@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 import CFSG.RankThree.PartTwo.KFacts.K71IdentPSU3
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofHeis
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_lift_of_fixed {B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (
     have hxk : x ^ 3 ^ k = 1 := by
       have h1 : (⟨(x : G), hx⟩ : E) ^ 3 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
       exact Subtype.ext (by simpa using congrArg Subtype.val h1)
-    exact KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hxθ hxk
+    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one hxθ hxk
   have hle : Sec8.imageModTheta L E ≤ Ebar := by
     rintro _ ⟨x, hx, rfl⟩
     exact hmemP x hx
@@ -107,7 +109,7 @@ theorem exists_lift_of_fixed {B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (
   have hθ0 : Nat.card (aschbacherSolvableCore 3 L) ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card P').factorization 3 = k := by
     rw [hP', Subgroup.card_map_of_injective L.subtype_injective, hcardP, hk,
-      Nat.factorization_mul hθ0 (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      Nat.factorization_mul hθ0 (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   have hcardQ : Nat.card E = 3 ^ k := by
@@ -185,8 +187,8 @@ theorem false_of_psl2_three (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
   have hcyc : OutThreeCyclic (L ⧸ aschbacherSolvableCore 3 L) :=
     (outThreeCyclic_psl2 F).of_mulEquiv E
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv_fwd E.symm (GorensteinWalter.psl2_center_eq_bot _)
-  have hinj := Item82OneProof.conj_injective_of_center_eq_bot hZ
+    center_eq_bot_congr E.symm (GorensteinWalter.psl2_center_eq_bot _)
+  have hinj := conj_injective_of_center_bot hZ
   have hf := inducesKind_field_of_pow_three L ha3 h.inducesOuterTheta E
   obtain ⟨σ, -, hcard, ⟨ι⟩⟩ := exists_barCentralizer_mulEquiv_of_field ha3 E hf
   rw [hF] at hcard
@@ -225,7 +227,7 @@ theorem false_of_psl2_three (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
       (Subgroup.mem_comap.mp hx).1).eq
     apply hinj
     change MulAut.conj (τ x) = MulAut.conj x
-    rw [← mul_mulAutConj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change τ * ιc x * τ⁻¹ = ιc x
     rw [hcomm, mul_inv_cancel_right]
   have hX3 : IsPGroup 3 X := by
@@ -294,7 +296,7 @@ theorem false_of_psl2_three (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
       _ = tb := MulEquiv.symm_apply_apply _ _
   have h3 : (3 : GH74.GLS.IVK.fixedField σ) = 0 := by
     have : Fintype (GH74.GLS.IVK.fixedField σ) := Fintype.ofFinite _
-    have hc := FiniteField.cast_card_eq_zero (GH74.GLS.IVK.fixedField σ)
+    have hc := Nat.cast_card_eq_zero (GH74.GLS.IVK.fixedField σ)
     rw [← Nat.card_eq_fintype_card, hej] at hc
     push_cast at hc
     exact (pow_eq_zero_iff (n := e) (by omega)).mp hc

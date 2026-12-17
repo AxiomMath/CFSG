@@ -12,6 +12,7 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -236,18 +237,6 @@ theorem factor_conj {Y : Type} [Group Y] [Finite Y] {ι : Type} [Fintype ι] {Gs
     rw [hf i, hf i', hii']
   exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj), fun i => hf i⟩
 
-theorem nonab_simple_not_isPGroup_two {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : ¬ IsPGroup 2 G := by
-  intro hP
-  have hne : Subgroup.center G ≠ ⊥ := hP.bot_lt_center.ne'
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h1 | h1
-  · exact hne h1
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by
-      rw [h1]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem isPGroup_subgroup_of_le {Y : Type} [Group Y] (p : ℕ) {N T : Subgroup Y}
     (hN : IsPGroup p N) (hTN : T ≤ N) : IsPGroup p T := by
   refine isPGroup_iff_pow_pow_eq_one.mpr fun g => ?_
@@ -264,7 +253,7 @@ theorem no_component {Y : Type} [Group Y] [Finite Y] (Gs K N T : Subgroup Y)
     (hTs : IsSimpleGroup ↥T) (hTnab : ∃ a ∈ T, ∃ b ∈ T, a * b ≠ b * a) : False := by
   have hTnot : ¬ IsPGroup 2 ↥T := by
     obtain ⟨a, ha, b, hb, hab⟩ := hTnab
-    refine nonab_simple_not_isPGroup_two ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h' => hab ?_⟩
+    refine LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h' => hab ?_⟩
     exact congrArg Subtype.val h'
   have hNT : N ⊓ T = ⊥ := by
     by_contra hne

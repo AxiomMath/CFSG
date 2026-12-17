@@ -6,6 +6,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.propos
 import Mathlib.Algebra.Algebra.ZMod
 import Mathlib.Algebra.CharP.CharAndCard
 import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -22,57 +25,6 @@ open PFchapter1section3
 # Peterfalvi, Part II, Chapter II, Claim (1)
 -/
 
-private theorem claim_1_exists_nontrivial_mem_of_subgroup_ne_bot
-    {G : Type*} [Group G] (A : Subgroup G) (hA : A ≠ ⊥) :
-    ∃ x : G, x ∈ A ∧ x ≠ 1 := by
-  by_contra hnone
-  apply hA
-  apply le_antisymm
-  · intro x hxA
-    have hx1 : x = 1 := by
-      by_contra hxne
-      exact hnone ⟨x, hxA, hxne⟩
-    simp [hx1]
-  · exact bot_le
-
-private theorem claim_1_isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by
-      simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by simp
-    _ = b * a := by rw [hinv a, hinv b]
-
-private theorem claim_1_exists_two_distinct_nontrivial_of_card_gt_two
-    {A : Type*} [Group A] [Finite A] (hcard : 2 < Nat.card A) :
-    ∃ a b : A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  have hcardF : 2 < Fintype.card A := by
-    simpa [Nat.card_eq_fintype_card] using hcard
-  rcases Fintype.two_lt_card_iff.mp hcardF with ⟨a, b, c, hab, hac, hbc⟩
-  by_cases ha : a = 1
-  · by_cases hb : b = 1
-    · exact False.elim (hab (ha.trans hb.symm))
-    · by_cases hc : c = 1
-      · exact False.elim (hac (ha.trans hc.symm))
-      · exact ⟨b, c, hb, hc, hbc⟩
-  · by_cases hb : b = 1
-    · by_cases hc : c = 1
-      · exact False.elim (hbc (hb.trans hc.symm))
-      · exact ⟨a, c, ha, hc, hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
-
 private theorem claim_1_four_subgroup_card_of_exp_two
     {A : Type*} [Group A] [Finite A]
     (a b : A) (ha_ne : a ≠ 1) (hb_ne : b ≠ 1) (hab : a ≠ b)
@@ -80,7 +32,7 @@ private theorem claim_1_four_subgroup_card_of_exp_two
     ∃ E : Subgroup A, Nat.card E = 4 ∧ ∀ z : E, (z : E) ^ 2 = 1 := by
   classical
   have hcommInst : IsMulCommutative A :=
-    claim_1_isMulCommutative_of_forall_sq_one hsq
+    isMulCommutative_of_forall_sq_one hsq
   let : IsMulCommutative A := hcommInst
   have hcomm : ∀ x y : A, x * y = y * x := fun x y =>
     (IsMulCommutative.is_comm (M := A)).comm x y
@@ -729,7 +681,7 @@ private theorem claim_1_ringAut_card_le_finrank_zmod_two
   let : Fintype F := Fintype.ofFinite F
   let : Algebra (ZMod 2) F := ZMod.algebraOfModule 2 F
   let toAlg : (F ≃+* F) → (F ≃ₐ[ZMod 2] F) := fun e =>
-    AlgEquiv.ofRingEquiv (R := ZMod 2) (A₁ := F) (A₂ := F) (f := e) (by
+    AlgEquiv.ofCommutes (R := ZMod 2) (A₁ := F) (A₂ := F) (e := e) (by
       intro x
       have h :
           (e.toRingHom.comp (algebraMap (ZMod 2) F) :

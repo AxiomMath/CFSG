@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IDict
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IPocketL
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,12 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-theorem mul_self_eq_one_of_orderOf_eq_two {G : Type} [Group G] {w : G} (h : orderOf w = 2) :
-    w * w = 1 := by
-  have h1 := pow_orderOf_eq_one w
-  rw [h, pow_two] at h1
-  exact h1
 
 theorem exists_mem_omegaProj_conj_of_hasType {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V} (hQ : Q.Nondegenerate)

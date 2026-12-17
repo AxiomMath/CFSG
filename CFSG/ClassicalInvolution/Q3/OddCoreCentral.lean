@@ -44,7 +44,7 @@ theorem le_centralizer_of_exact {p : ℕ} (hp : p.Prime) {J H N P : Subgroup G}
   have hN : (N.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hHN
   have h1 := commutator_le_inf_of_isSubnormal hp hJ hNH hN hcop hPJ hP
-  rw [inf_eq_bot_of_exact (isSubnormal_le hJ) hHN hodd hex, le_bot_iff] at h1
+  rw [inf_eq_bot_of_exact (IsSubnormal.le hJ) hHN hodd hex, le_bot_iff] at h1
   rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
   exact h1
 
@@ -127,7 +127,7 @@ theorem IsClassicalMember3.le_centralizer_oddCoreIn_of_centralizes {J : Subgroup
   set H : Subgroup G := Subgroup.centralizer ({z} : Set G) ⊓ Subgroup.centralizer ({x} : Set G)
     with hH
   have hJH : IsSubnormal J H := by
-    have := isSubnormal_inf hz.subnormal (Subgroup.centralizer ({x} : Set G))
+    have := IsSubnormal.inf hz.subnormal (Subgroup.centralizer ({x} : Set G))
     rwa [inf_eq_left.mpr hJx] at this
   have hNH : N ≤ H := le_inf hzN (oddCoreIn_le _)
   have hHN : H ≤ Subgroup.normalizer (N : Set G) :=

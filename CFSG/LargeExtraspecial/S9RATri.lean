@@ -53,10 +53,10 @@ theorem CMt_apply_mem_Wone : ∀ x ∈ S8.CMt S t, ∀ w ∈ Wone S g t g ((h : 
     (S8.mem_CMt.mp hx).2 hw
 
 theorem secHomK_comm_rho
-    (ρ : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) →*
+    (ρ : LinearMap.isometryGroup (beta H C ht ht1 hVQ) →*
       (↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ) ≃ₗ[ZMod 2]
         ↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ)))
-    (hρ : ∀ (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
+    (hρ : ∀ (e : LinearMap.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x →
       ∀ w (hw : w ∈ Wone S g t g ((h : G) * g)),
         ((ρ e (secMk (Vone S g t g ((h : G) * g)) hw) :
@@ -68,7 +68,7 @@ theorem secHomK_comm_rho
     (hW : ∀ x ∈ S8.CMt S t, ∀ w ∈ Wone S g t g ((h : G) * g),
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ Wone S g t g ((h : G) * g))
     (σ : S8.CMt S t) (hσV : ∀ v ∈ Vt S g t, ((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v)
-    (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ))
+    (e : LinearMap.isometryGroup (beta H C ht ht1 hVQ))
     (m : ↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ)) :
     secHomK _ _ _ hX hW σ (ρ e m) = ρ e (secHomK _ _ _ hX hW σ m) := by
   have haQ := H.conj_mem
@@ -101,10 +101,10 @@ theorem secHomK_comm_rho
   exact h3
 
 theorem finrank_commSpace_secHomK_typeII
-    (ρ : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) →*
+    (ρ : LinearMap.isometryGroup (beta H C ht ht1 hVQ) →*
       (↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ) ≃ₗ[ZMod 2]
         ↥((Wone S g t g ((h : G) * g)).map (Vone S g t g ((h : G) * g)).mkQ)))
-    (hρ : ∀ (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
+    (hρ : ∀ (e : LinearMap.isometryGroup (beta H C ht ht1 hVQ)) (x : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x →
       ∀ w (hw : w ∈ Wone S g t g ((h : G) * g)),
         ((ρ e (secMk (Vone S g t g ((h : G) * g)) hw) :

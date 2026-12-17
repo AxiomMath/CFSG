@@ -5,6 +5,7 @@ import CFSG.CGT.PushingUpLit.CGT6M.FiveDataJ2
 import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 import CFSG.RankThree.Native.ONThreeFusion
 import CFSG.RankThree.PartOne.CTP.SporadicNoncomm
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -59,7 +60,7 @@ theorem wcSporadicAt_J2 : WCSporadicAt .J2 := by
   rcases hmem with rfl | rfl | rfl | rfl
   · exact absurd rfl hq2
   · have : Fact (Nat.Prime 3) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact WCOn.of_cubic hx hy hz hc
   · exact wcOn_J2_five
   · exfalso; norm_num at hdvd
@@ -74,7 +75,7 @@ theorem wcOn_ON_seven :
   exact WCOn.of_hasNoncommPair CFSG.RankThree.PartOne.CTP.hasNoncommPair_ON
 
 theorem wcSporadicAt_ON : WCSporadicAt .ONan := by
-  refine wcSporadicAt_of_card .ONan (N := 460815505920) CFSG.Sporadic.ON.card_ON ?_
+  refine wcSporadicAt_of_card .ONan (N := 460815505920) CFSG.Sporadic.ON.card_ON_eq ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 460815505920 = {2, 3, 5, 7, 11, 19, 31} := by
     norm_num [Nat.primeFactors]

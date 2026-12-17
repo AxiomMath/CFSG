@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3Sp4Pt
 public import CFSG.Quasithin.Vol2.Ch9Sec3Sp4Ln
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
 public import CFSG.Quasithin.Vol2.F134LieSp4Borel
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -96,7 +98,7 @@ theorem Cfg.map_conj {Lb Wb : Subgroup (GL V₄ K)} (h : Cfg Lb Wb) {x : GL V₄
 
 theorem commute_of_cfg [Fintype K] (hK : Fintype.card K = 4) {Lb Wb : Subgroup (GL V₄ K)}
     (h : Cfg Lb Wb) : ∀ w ∈ Wb, ∀ l ∈ Lb, w * l = l * w := by
-  have := charP_two_of_card_four hK
+  have := burnsideB4h_unq_charP hK
   set A₀ := fixSp Wb with hA₀
   set R := A₀ ⊓ orth A₀ with hR
   have hA₀L : CFSG.RankThree.SubgroupLists.IsInvariant Lb A₀ := by
@@ -134,7 +136,7 @@ theorem commute_of_cfg [Fintype K] (hK : Fintype.card K = 4) {Lb Wb : Subgroup (
     intro v hv
     rw [← hgR] at hv
     obtain ⟨u, hu, rfl⟩ := hv
-    rw [SymplecticHigher.spAct, mulVecLin_apply, gl_inv_mulVec_mulVec]
+    rw [SymplecticHigher.spAct, mulVecLin_apply, inv_mulVec_mulVec]
     exact hu
   set φ := (MulAut.conj g'⁻¹).toMonoidHom with hφ
   have h' := h.map_conj (inv_mem hgS)
@@ -146,7 +148,7 @@ theorem commute_of_cfg [Fintype K] (hK : Fintype.card K = 4) {Lb Wb : Subgroup (
     exact hgF' _ (hRL l hl _ (hgF u hu))
   have hWF : ∀ w' ∈ Wb.map φ, ∀ u ∈ flag 2 K d, (w' : Matrix V₄ V₄ K) *ᵥ u = u := by
     rintro _ ⟨w, hw, rfl⟩ u hu
-    rw [hφapp, gl_mulVec_mul, gl_mulVec_mul, (hgF u hu).1 w hw, gl_inv_mulVec_mulVec]
+    rw [hφapp, gl_mulVec_mul, gl_mulVec_mul, (hgF u hu).1 w hw, inv_mulVec_mulVec]
   have hcomm : ∀ w' ∈ Wb.map φ, ∀ l' ∈ Lb.map φ, w' * l' = l' * w' := by
     have hd : d = 1 ∨ d = 2 := by omega
     rcases hd with rfl | rfl
@@ -156,7 +158,7 @@ theorem commute_of_cfg [Fintype K] (hK : Fintype.card K = 4) {Lb Wb : Subgroup (
         (fun l' hl' => ⟨_, F134.Sp4.eq_smul_e1_of_mem_flag_one (hLF l' hl' spE he)⟩)
         (fun w' hw' => hWF w' hw' spE he)
     · have hlag : ∀ v : V₄ → K, v ∈ lagInl ↔ v ∈ flag 2 K 2 := fun v => by
-        rw [mem_lagInl, F134.Sp4.mem_flag_two_iff]
+        rw [mem_lagInl, GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two]
         exact ⟨fun hv => ⟨hv 0, hv 1⟩, fun hv i => by fin_cases i; exacts [hv.1, hv.2]⟩
       refine commute_of_fix_lagInl hK h'.hLS h'.hWS h'.perf h'.h60 h'.hW16 h'.hLW
         (fun l' hl' v hv => (hlag _).mpr (hLF l' hl' v ((hlag v).mp hv)))

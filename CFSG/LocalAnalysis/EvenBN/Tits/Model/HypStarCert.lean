@@ -12,11 +12,8 @@ open Certificates.TitsAschbacherStar
 open CFSG.Quasithin.RuRank3 (titsAux titsAuxArr titsAux_mem titsAux_not_mem_D titsAux_comm
   rep_titsAux mem_titsCNt_of_mem_D)
 
-theorem starCheck_eq_true : starCheck = true :=
-  Certificates.certificate27000
-
 theorem starWit_mem : starWit ∈ titsCNt := by
-  rw [starWit, List.getD_eq_getElem _ _ (by rw [titsCNt_check.2.1]; decide)]
+  rw [starWit, List.getD_eq_getElem _ _ (by rw [CertificateChecks.KernelSporSch.TitsInv.part4.2.1]; decide)]
   exact List.getElem_mem _
 
 theorem exists_starWit :
@@ -80,7 +77,7 @@ theorem shortStarEscape :
     rw [← hu]
     group
   obtain ⟨c, hc, hrep⟩ := exists_rep_of_comm_titsTInv huA hut
-  have h := starCheck_eq_true
+  have h := CertificateChecks.Batch27000.tits_star_check_0
   rw [starCheck, List.all_eq_true] at h
   obtain ⟨h1, h2⟩ := Bool.and_eq_true _ _ ▸ h c hc
   rcases hrep with hr | hr

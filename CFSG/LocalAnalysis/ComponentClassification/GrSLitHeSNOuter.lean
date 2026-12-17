@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNDouble
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_outer_involution_mem
   have hsyl : IsSylowTwoIn T₀ heAutGroup :=
     GrS4.isSylowTwoIn_of_not_dvd hT₀ hT₂ (by rw [hidx]; decide)
   obtain ⟨c, hcR, hc⟩ :=
-    hsyl.exists_conj_le (zpowers_le.mpr heAutU_mem_heAutGroup) (isPGroup_zpowers orderOf_heAutU)
+    hsyl.exists_conj_le (zpowers_le.mpr heAutU_mem_heAutGroup) (isPGroup_zpowers_of_two orderOf_heAutU)
   refine ⟨c * heAutU * c⁻¹, hc _ (mem_zpowers _), fun hP => ?_, ?_⟩
   · have h1 := (mem_normalizer_iff.mp (heAutGroup_le_normalizer (inv_mem hcR)) _).mp hP
     rw [show c⁻¹ * (c * heAutU * c⁻¹) * c⁻¹⁻¹ = heAutU by group] at h1

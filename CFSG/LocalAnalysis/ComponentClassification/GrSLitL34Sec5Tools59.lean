@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Core
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReduction
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -39,7 +42,7 @@ theorem mem_of_mem_center_of_le {L S T : Subgroup G} {t : G}
   have hle : S ⊔ zpowers z ≤ T := sup_le hST (zpowers_le.mpr hzT)
   have heq := IsSylowTwoIn.eq_of_le hSyl le_sup_left (sup_le hSyl.1 (zpowers_le.mpr hzN))
     (hT2.to_le hle)
-  exact heq ▸ mem_sup_right (mem_zpowers z)
+  exact heq ▸ Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem card_eq_two_pow_twoExp {P H : Subgroup G} (hP : IsSylowTwoIn P H) :
     Nat.card P = 2 ^ twoExp H := by
@@ -75,7 +78,7 @@ theorem not_mem_zStarIn_of_lieModel_psl_two {K : Subgroup G} {p f : ℕ}
     (hL : Blueprint.LieModel (K ⧸ pPrimeCore 2 K) .PSL 2 p f)
     (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K)) {u : G} (hu : orderOf u = 2) : u ∉ zStarIn K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsimple := isSimpleGroup_of_lieModel_psl_two hL
+  have hsimple := Blueprint.LieModel.isSimpleGroup_psl_two hL
   have hZ : center (K ⧸ pPrimeCore 2 K) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (K ⧸ pPrimeCore 2 K)) with h | h
     · exact h
@@ -86,7 +89,7 @@ theorem not_mem_zStarIn_of_lieModel_psl_two {K : Subgroup G} {p f : ℕ}
         exact QuotientGroup.subsingleton_quotient_top
       exact hab (Subsingleton.elim _ _)
   rintro ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap, hZ, mem_bot,
+  rw [SetLike.mem_coe, GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, hZ, mem_bot,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hz
   have hu' : orderOf z = 2 := by
     rw [← Subgroup.orderOf_coe]
@@ -102,7 +105,7 @@ theorem mem_zStarIn_of_sup_oddIn {K P : Subgroup G} (hKP : K ≤ P) (hsup : K �
   obtain ⟨-, e, he⟩ := restriction_quotient_mulEquiv hKP hsup
   obtain ⟨z, hz, rfl⟩ := hu
   refine ⟨⟨z, hKP z.2⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap] at hz ⊢
+  rw [SetLike.mem_coe, GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz ⊢
   have h1 : e (QuotientGroup.mk' (pPrimeCore 2 ↥K) z) ∈ center (↥P ⧸ pPrimeCore 2 ↥P) := by
     rw [mem_center_iff]
     intro y

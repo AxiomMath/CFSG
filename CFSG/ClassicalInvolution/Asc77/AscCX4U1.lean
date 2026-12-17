@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L1
 import CFSG.ClassicalInvolution.Asc77.AscSu4ShapeEng
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

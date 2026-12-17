@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.ModelCR1Basic
 public import Certificates.Certificate550822
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Misc.YamakiNA.ChecksO
+import Certificates.Kernel.Misc.YamakiNA.Final
+import CFSG.Shared.ClassicalInvolution.Solomon73.YamakiEnum
 
 public section
 
@@ -12,39 +17,10 @@ open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamak
 
 section Checks
 
-theorem centA0Check_holds : centA0Check () = true := Certificates.certificate550822.1
-
-theorem normA0Check_holds : normA0Check () = true := Certificates.certificate550822.2.1
-
-theorem wCheck_holds : wCheck () = true := Certificates.certificate550822.2.2.1
-
-theorem stabWCheck_holds : stabWCheck () = true := Certificates.certificate550822.2.2.2.1
-
-theorem centAlphaCheck_holds : centAlphaCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.1
-
-theorem sylMeetCheck_holds : sylMeetCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.2.1
-
-theorem orbCheck_holds : orbCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.2.2.1
-
-theorem e8Check_holds : e8Check () = true :=
-  Certificates.certificate550822.2.2.2.2.2.2.2.1
-
-theorem sevenCheck_holds : sevenCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.2.2.2.2.1
-
-theorem rhoMatCheck_holds : rhoMatCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.2.2.2.2.2.1
-
-theorem rhoKerCheck_holds : rhoKerCheck () = true :=
-  Certificates.certificate550822.2.2.2.2.2.2.2.2.2.2.1
-
 theorem wCheck_spec :
     (∀ i < (enumA0 ()).elems.size, ∀ w ∈ wCodes, ((enumA0 ()).elems[i]!)[w]! = w) ∧
       ∀ v < 64, (∀ j < (gA0 ()).size, ((gA0 ())[j]!)[v]! = v) → v ∈ wCodes := by
-  have h := wCheck_holds
+  have h := KD.YamakiNA.wCheck_holds
   simp only [wCheck, Bool.and_eq_true, allLt_iff, List.all_eq_true, decide_eq_true_eq,
     Bool.or_eq_true, Bool.not_eq_true', List.contains_iff_mem] at h
   obtain ⟨h1, h2⟩ := h
@@ -71,11 +47,6 @@ theorem code_get_eq_iff (g : StatedSp 3 (ZMod 2)) {n : ℕ} (hn : n < 64) :
   · intro h
     have := congrArg codeOf h
     rwa [codeOf_vecOf _ (code_lt_64 g hn), codeOf_vecOf _ hn] at this
-
-theorem conj_mul_self {G : Type*} [Group G] {c x : G} (hx : x * x = 1) :
-    c * x * c⁻¹ * (c * x * c⁻¹) = 1 := by
-  rw [show c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ by group, hx, mul_one,
-    mul_inv_cancel]
 
 theorem toBlocks₁₁_mul' (M N : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)) :
     (M * N).toBlocks₁₁ = M.toBlocks₁₁ * N.toBlocks₁₁ + M.toBlocks₁₂ * N.toBlocks₂₁ := by
@@ -111,16 +82,10 @@ theorem toBlocks₁₁_eq_one_iff {B : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3
     rw [Matrix.mulVec_single_one, Matrix.col_apply, Pi.single_apply] at this
     simp only [Matrix.toBlocks₁₁, Matrix.of_apply, this, Sum.inl.injEq, Matrix.one_apply]
 
-theorem card_GL3 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 section Gen
 
 theorem yamakiSp_inv (i : Fin 12) : (yamakiSp i)⁻¹ = yamakiSp i :=
   inv_eq_of_mul_eq_one_right (yamakiSp_mul_self i)
-
-theorem spMat_yamakiSp_eq (i : Fin 12) : spMat (yamakiSp i) = yamakiMat i := rfl
 
 theorem a0Gen_mem_A0 {j : ℕ} (hj : j < (gA0 ()).size) : a0Gen j ∈ A0 := by
   rw [A0_eq_closure]
@@ -219,7 +184,7 @@ section Normal
 
 theorem conj_mem_A0 {i : Fin 12} (hi : i.val ∈ idxN0) {a : StatedSp 3 (ZMod 2)} (ha : a ∈ A0) :
     yamakiSp i * a * (yamakiSp i)⁻¹ ∈ A0 := by
-  have h := normA0Check_holds
+  have h := KD.YamakiNA.normA0Check_holds
   simp only [normA0Check, List.all_eq_true, allLt_iff] at h
   rw [A0_eq_closure] at ha
   induction ha using Subgroup.closure_induction with
@@ -281,8 +246,8 @@ section Normalizer
 
 theorem mem_A0_of_commute : ∀ x ∈ Hhat, (∀ a ∈ A0, x * a = a * x) → x ∈ A0 := by
   intro x hxH hx
-  obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_Hhat_iff_isSome x).mp hxH)
-  have h := centA0Check_holds
+  obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_Hhat_iff_isSome x).mp hxH)
+  have h := KD.YamakiNA.centA0Check_holds
   simp only [centA0Check, allLt_iff, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h i hi with h1 | h1
   · rw [hie, commOK_gA0_of_commute hx] at h1
@@ -293,8 +258,8 @@ theorem mem_A0_of_commute : ∀ x ∈ Hhat, (∀ a ∈ A0, x * a = a * x) → x 
 theorem mem_X0_of_mem_normalizer :
     ∀ x ∈ Hhat, x ∈ Subgroup.normalizer (A0 : Set (StatedSp 3 (ZMod 2))) → x ∈ X0 := by
   intro x hxH hxN
-  obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_Hhat_iff_isSome x).mp hxH)
-  have h := stabWCheck_holds
+  obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_Hhat_iff_isSome x).mp hxH)
+  have h := KD.YamakiNA.stabWCheck_holds
   simp only [stabWCheck, allLt_iff, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h i hi with h1 | h1
   · have ht : (wCodes.all fun w => wCodes.contains ((code x)[w]!)) = true :=
@@ -316,14 +281,14 @@ section CentAlpha
 
 theorem mem_X0_of_commute_alpha : ∀ n ∈ N0, n * alpha = alpha * n → n ∈ X0 := by
   intro n hn hna
-  obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_N0_iff_isSome n).mp hn)
-  have h := centAlphaCheck_holds
+  obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_N0_iff_isSome n).mp hn)
+  have h := KD.YamakiNA.centAlphaCheck_holds
   simp only [centAlphaCheck, allLt_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at h
   rcases h i hi with h1 | h1
   · exfalso
     apply h1
-    rw [hie, ← code_alpha, ← code_mul, ← code_mul, hna]
+    rw [hie, ← Yamaki.code_alpha, ← code_mul, ← code_mul, hna]
   · rw [hie] at h1
     exact (mem_X0_iff_isSome n).mpr h1
 
@@ -363,7 +328,7 @@ theorem le_A0_of_normal : ∀ P : Subgroup (StatedSp 3 (ZMod 2)), P ≤ N0 →
     (∀ n ∈ N0, ∀ x ∈ P, n * x * n⁻¹ ∈ P) → IsPGroup 2 P → P ≤ A0 := by
   intro P hPN hnorm hP
   have hS0 := le_S0_of_normal hPN hnorm hP
-  have h := sylMeetCheck_holds
+  have h := KD.YamakiNA.sylMeetCheck_holds
   simp only [sylMeetCheck, Bool.and_eq_true, allLt_iff, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨hw, h⟩ := h
@@ -416,7 +381,7 @@ theorem orbCheck_spec :
       ∀ i < (enumA0 ()).elems.size, (enumA0 ()).elems[i]! = idA () ∨
         (enumA0 ()).elems[i]! ∈ orbCodes [5] orbAlphaWords ++ orbCodes [4] orbPi12Words ++
           orbCodes [5, 4] orbPi3Words ++ orbCodes [3, 7] orbRhoWords := by
-  have h := orbCheck_holds
+  have h := KD.YamakiNA.orbCheck_holds
   simp only [orbCheck, Bool.and_eq_true, decide_eq_true_eq, allLt_iff, Bool.or_eq_true,
     List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨hw, hnd⟩, ha⟩, hb⟩, hc⟩, hd⟩, hcov⟩ := h
@@ -476,7 +441,7 @@ theorem ncard_orbN0 : (orbN0 alpha).ncard = 7 ∧ (orbN0 pi12).ncard = 7 ∧
   exact ⟨rfl, rfl, rfl, rfl⟩
 
 theorem card_closure_orbN0_pi12 : Nat.card (Subgroup.closure (orbN0 pi12)) = 8 := by
-  have h := e8Check_holds
+  have h := KD.YamakiNA.e8Check_holds
   simp only [e8Check, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true, Bool.or_eq_true,
     decide_eq_true_eq, List.contains_iff_mem] at h
   obtain ⟨h1, hprod⟩ := h
@@ -490,7 +455,7 @@ theorem card_closure_orbN0_pi12 : Nat.card (Subgroup.closure (orbN0 pi12)) = 8 :
     intro y hy
     obtain ⟨c, -, rfl⟩ := List.mem_map.mp ((hmemS y).mp hy)
     rw [yword_conjWord, yword_pi12]
-    exact conj_mul_self (yamakiSp_mul_self 4)
+    exact conj_mul_self_eq_one (yamakiSp_mul_self 4)
   have hcode : ∀ y ∈ S, code y ∈ orbCodes [4] orbPi12Words := by
     intro y hy
     rw [← hmap]
@@ -572,7 +537,7 @@ theorem mem_orbN0_of_mem_A0 : ∀ a ∈ A0, a ≠ 1 →
         (hmem (by decide) (orbWords_lt (Or.inr (Or.inr (Or.inr rfl)))) h)))
 
 theorem exists_fpf_seven : ∃ x ∈ N0, x ^ 7 = 1 ∧ x ≠ 1 ∧ ∀ a ∈ A0, a * x = x * a → a = 1 := by
-  have h := sevenCheck_holds
+  have h := KD.YamakiNA.sevenCheck_holds
   simp only [sevenCheck, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, allLt_iff, Bool.or_eq_true] at h
   obtain ⟨⟨⟨hw, h7⟩, h1⟩, hfix⟩ := h
@@ -602,7 +567,7 @@ theorem rhoMatCheck_spec :
     rhoP * rhoPinv = 1 ∧ rhoPinv * rhoP = 1 ∧
       (∀ j : Fin 3, rhoP *ᵥ Pi.single (Sum.inl j) 1 = vecOf (![9, 20, 38] j)) ∧
       ∀ i : Fin 12, i.val ∈ idxN0 → (rhoPinv * yamakiMat i * rhoP).toBlocks₂₁ = 0 := by
-  have h := rhoMatCheck_holds
+  have h := KD.YamakiNA.na550822rm
   simp only [rhoMatCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_⟩
@@ -627,11 +592,11 @@ theorem rhoConj_toBlocks₂₁ {n : StatedSp 3 (ZMod 2)} (hn : n ∈ N0) :
   induction hn using Subgroup.closure_induction'' with
   | mem g hg =>
     obtain ⟨i, hi, rfl⟩ := hg
-    rw [rhoConj, spMat_yamakiSp_eq]
+    rw [rhoConj, Yamaki.spMat_yamakiSp]
     exact rhoMatCheck_spec.2.2.2 i (mem_idxN0 hi)
   | inv_mem g hg =>
     obtain ⟨i, hi, rfl⟩ := hg
-    rw [yamakiSp_inv, rhoConj, spMat_yamakiSp_eq]
+    rw [yamakiSp_inv, rhoConj, Yamaki.spMat_yamakiSp]
     exact rhoMatCheck_spec.2.2.2 i (mem_idxN0 hi)
   | one =>
     rw [rhoConj_one]
@@ -682,8 +647,8 @@ theorem rhoN0_ker : rhoN0.ker = A0.subgroupOf N0 := by
   rw [MonoidHom.mem_ker, rhoN0_eq_one_iff, Subgroup.mem_subgroupOf]
   constructor
   · intro h
-    obtain ⟨i, hi, hie⟩ := exists_lt_of_lookup ((mem_N0_iff_isSome _).mp n.2)
-    have hk := rhoKerCheck_holds
+    obtain ⟨i, hi, hie⟩ := CFSG.ClassicalInvolution.Solomon73.Yamaki.exists_lt_of_isSome ((mem_N0_iff_isSome _).mp n.2)
+    have hk := KD.YamakiNA.rhoKerCheck_holds
     simp only [rhoKerCheck, allLt_iff, Bool.or_eq_true, Bool.not_eq_true'] at hk
     rcases hk i hi with h1 | h1
     · have ht : ([9, 20, 38] : List ℕ).all
@@ -701,7 +666,7 @@ theorem rhoN0_ker : rhoN0.ker = A0.subgroupOf N0 := by
 theorem rhoN0_surjective : Function.Surjective rhoN0 := by
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
-  rw [← Subgroup.index_ker, rhoN0_ker, card_GL3]
+  rw [← Subgroup.index_ker, rhoN0_ker, card_GL_three_two]
   have h1 : Nat.card (A0.subgroupOf N0) = 64 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe A0_le_N0).toEquiv, card_A0]
   have h2 := Subgroup.card_mul_index (A0.subgroupOf N0)

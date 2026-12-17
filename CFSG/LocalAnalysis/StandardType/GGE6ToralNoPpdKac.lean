@@ -64,14 +64,12 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-import Certificates.Certificate1
 import Certificates.Certificate1953
 import Certificates.Certificate1954
-import Certificates.Certificate2
 import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -128,12 +126,6 @@ private theorem parTargets_kernel : ∀ t ∈ parTargets, ∀ α ∈ rootList Ta
 private theorem parTargets_ne : ∀ t ∈ parTargets, ∃ k, t k ≠ 0 := by
   decide +kernel
 
-private theorem wordProd_smul_eq_foldr (l : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    (coxeterSystem Tag.E6).wordProd l • v = l.foldr (reflect Tag.E6) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem exists_weylAct_eq_normal
     {K : Type} [Field K] [Finite K] {b : Fin Tag.E6.rank → Kˣ} (hb : ∀ j, b j ^ 3 = 1) (hb1 : b ≠ 1) :
     ∃ v : WeylGroup Tag.E6,
@@ -176,7 +168,7 @@ theorem exists_weylAct_eq_normal
   have hζLq : (ζL : AlgebraicClosure K) ^ Nat.card K = ζL := by
     obtain ⟨k, hk⟩ := h3
     rw [show Nat.card K = 3 * k + 1 by omega, pow_succ, pow_mul, hζL3, one_pow, one_mul]
-  obtain ⟨c, hc⟩ := CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq hζLq
+  obtain ⟨c, hc⟩ := LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq hζLq
   have hc0 : c ≠ 0 := by
     intro h0
     apply ζL.ne_zero
@@ -212,7 +204,7 @@ theorem exists_weylAct_eq_normal
   have hub : weylAct u (fun i => ζ ^ p.1 i) = fun i => ζ ^ p.2.2 i := by
     funext i
     change rootChar (fun i => ζ ^ p.1 i) (u⁻¹ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) = _
-    rw [hu, inv_inv, wordProd_smul_eq_foldr,
+    rw [hu, inv_inv, HardMathSupport.Malle.SeitzCube.wordProd_smul_E6,
       CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.rootChar_eq_zpow]
     obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero (kacTable_word p hp i)
     rw [show (p.2.1.foldr (reflect Tag.E6) (Pi.single i 1)) ⬝ᵥ p.1 = p.2.2 i + 3 * k by linarith,

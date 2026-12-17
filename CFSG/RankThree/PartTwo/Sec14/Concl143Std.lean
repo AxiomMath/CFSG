@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec13.OmegaNonempty
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +45,7 @@ theorem commutator_thetaCoreOf_le_of_local {X : Type*} [Group X] [Finite X] (p :
     have hcard := congrArg (fun S : Subgroup X => Nat.card S) heq
     rw [hlineCard, hEcard] at hcard
     nlinarith [hp.two_le]
-  obtain ⟨f, hfE, hfout⟩ := IsConcreteLE.exists_of_lt hlineLt
+  obtain ⟨f, hfE, hfout⟩ := exists_mem_notMem_of_lt hlineLt
   have hf1 : f ≠ 1 := fun h => hfout (h ▸ (Subgroup.zpowers e).one_mem)
   have hfCard := elementary_line_card p hp A hab f (hEA hfE) hf1
   have heout : e ∉ Subgroup.zpowers f := by
@@ -57,7 +59,7 @@ theorem commutator_thetaCoreOf_le_of_local {X : Type*} [Group X] [Finite X] (p :
     rw [independent_elementary_pair_plane_card p hp A hab e f he (hEA hfE) he1 hfout, hEcard]
   obtain ⟨D, hDA, hfD, hDcard, hAeq⟩ :=
     rank_three_actor_complementary_plane p hp A hab hAcard f e (hEA hfE) he hf1 heout
-  have hDC := hDA.trans (commutative_plane_le_element_centralizer A hab.1 e he)
+  have hDC := hDA.trans (abelian_actor_le_element_centralizer A hab.1 e he)
   have hlineN : Subgroup.zpowers e ≤ Subgroup.normalizer (D : Set X) :=
     (Subgroup.zpowers_le_of_mem he).trans (commutative_actor_normalizes_plane A D hab.1 hDA)
   have hlineFix : Subgroup.zpowers e ≤
@@ -68,7 +70,7 @@ theorem commutator_thetaCoreOf_le_of_local {X : Type*} [Group X] [Finite X] (p :
     (Subgroup.centralizer ({e} : Set X)) hDC f hfD hf1
   rw [hAeq, Subgroup.commutator_comm,
     normalized_sup_commutator_eq_of_fixed D (Subgroup.zpowers e) _ hlineN hlineFix,
-    Subgroup.commutator_comm, hEeq, centralizer_join_zpowers]
+    Subgroup.commutator_comm, hEeq, centralizer_zpowers_sup_zpowers]
   exact hloc.trans (Subgroup.map_mono (f := (Subgroup.centralizer ({e} : Set X)).subtype)
     (hlocal D hDA hDcard))
 
@@ -99,13 +101,6 @@ theorem starConditionAt_of_not_mem_omegaA {A : Subgroup G}
   by_contra h
   exact hΩ (zpowers_mem_omegaA_iff.mpr ⟨ha, Sec13.card_zpowers_eq_three hA ha ha1, h⟩)
 
-theorem inSubgroup_theta_le_pPrimeCoreOf (X : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) X ≤ pPrimeCoreOf 3 X := by
-  obtain ⟨-, -, h3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
-  exact Subgroup.map_mono (le_sSup ⟨inferInstance,
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3⟩)
-
 theorem pPrimeCoreOf_le_inSubgroup_theta {X : Subgroup G}
     (hsol : Group.IsSolvable (pPrimeCoreOf 3 X)) :
     pPrimeCoreOf 3 X ≤ inSubgroup (aschbacherSolvableCore 3) X := by
@@ -127,7 +122,7 @@ theorem commutator_pPrimeCoreOf_le_of_isSolvable {A : Subgroup G} (hA : Late.IsE
       pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) :=
   ((Subgroup.commutator_mono (pPrimeCoreOf_le_inSubgroup_theta hsol) le_rfl).trans
     (commutator_theta_le_of_starConditionAt hA ha ha1 hstar hB haB)).trans
-    (inSubgroup_theta_le_pPrimeCoreOf _)
+    (Ronan148B.PS.inSubgroup_theta_le _)
 
 @[expose] def Step143Balance : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L : Subgroup G),
@@ -196,7 +191,7 @@ theorem sup_pPrimeCoreOf_mem_scriptQ {A : Subgroup G} {LB : Subgroup G → Subgr
     rw [sup_comm]
     exact isPiSubgroup_piCompl_sup hpiO' hpiO hO'N
   have hAN : A ≤ Subgroup.normalizer ((O ⊔ O' : Subgroup G) : Set G) :=
-    le_normalizer_sup (hAC.trans hON) (hAA.trans (le_normalizer_pPrimeCoreOf 3 _))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hAC.trans hON) (hAA.trans (le_normalizer_pPrimeCoreOf 3 _))
   have h3 : ¬ 3 ∣ Nat.card (O ⊔ O' : Subgroup G) :=
     (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hpi
   have hcomm : ⁅O ⊔ O', A⁆ ≤ O := by

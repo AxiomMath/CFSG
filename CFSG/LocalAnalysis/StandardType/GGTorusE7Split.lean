@@ -20,7 +20,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 @[expose] def coordHom : (Fin Tag.E7.rank → Kˣ) →* adjointGroup .E7 K :=
   (rootDiagUnitHom .E7 K).codRestrict (adjointGroup .E7 K)
-    fun a => CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+    fun a => LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (TableBExc.full_of_E7_E8 (Or.inl rfl) a)
 
 @[simp] theorem coe_coordHom (a : Fin Tag.E7.rank → Kˣ) :
@@ -76,7 +76,7 @@ theorem centralizer_le_range {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   refine ⟨g.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
   intro x hx
   have hxC : x ∈ adjointGroup .E7 K :=
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hx.1
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hx.1
   have hxV : (⟨x, hxC⟩ : adjointGroup .E7 K) ∈ TableBExc.torusPow .E7 K p :=
     ExcFrames.mem_torusPow_iff_coe.mpr hx
   exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hg) ⟨x, hxC⟩ hxV)

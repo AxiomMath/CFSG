@@ -66,7 +66,7 @@ theorem nonempty_mulEquiv_HS_of_relators
     rw [himg]
     exact hrel w hw
   have hgc : hsPresentation.generatorCount = 2 :=
-    CFSG.Sporadic.Bridge.HS.generatorCount_eq
+    TauCeti.Sporadic.hsPresentation_generatorCount
   let φ : hsPresentation.Group →* ↥L := presHom hsPresentation img hrelL
   have hφ0 : φ (presGen hsPresentation 0) = ⟨u, hu'⟩ := by
     rw [presHom_presGen hsPresentation img hrelL (by rw [hgc]; norm_num), himg0]

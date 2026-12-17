@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3Row
 public import CFSG.Quasithin.Vol2.KGNatSL3Par
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -35,11 +36,11 @@ theorem p01_inv [CharP K 2] : (p01 K)⁻¹ = p01 K := by
   rw [inv_eq_iff_mul_eq_one]
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, p01_mulVec, p01_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, p01_mulVec, p01_mulVec,
     Matrix.one_mulVec]
-  exact vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 variable (K) in
 @[expose] def sl2Up : SL(2, K) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
@@ -50,12 +51,12 @@ variable (K) in
 theorem blockSL_up_mulVec (x : Fin 3 → K) :
     (blockSL (sl2Up K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x = ![x 0 + x 1, x 1, x 2] := by
   rw [blockSL_mulVec]
-  exact vec3_eq (by simp [sl2Up]) (by simp [sl2Up]) (by simp)
+  exact vec3_ext (by simp [sl2Up]) (by simp [sl2Up]) (by simp)
 
 theorem blockSL_low_mulVec (x : Fin 3 → K) :
     (blockSL (sl2Low K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x = ![x 0, x 0 + x 1, x 2] := by
   rw [blockSL_mulVec]
-  exact vec3_eq (by simp [sl2Low]) (by simp [sl2Low]) (by simp)
+  exact vec3_ext (by simp [sl2Low]) (by simp [sl2Low]) (by simp)
 
 section Coord
 
@@ -119,7 +120,7 @@ theorem fixed_plane_iff (hSL : commutator (SpecialLinearGroup (Fin 2) K) = ⊤)
   rw [blockSL_low_mulVec] at k2
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, add_eq_left, add_eq_right] at k1 k2
   have hx0 : ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f u = 0 :=
-    vec3_eq (by simpa using k2) (by simpa using k1) (by simpa using hx2)
+    vec3_ext (by simpa using k2) (by simpa using k1) (by simpa using hx2)
   rw [← hf.ker, ← g_ginv_mulVec g (f u), hx0, Matrix.mulVec_zero]
 
 omit [Finite W] in
@@ -156,7 +157,7 @@ theorem exists_scalar_line (hSL : commutator (SpecialLinearGroup (Fin 2) K) = �
       f (θ (sec x)) = ![(((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
         f (θ (sec x))) 0, (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
         f (θ (sec x))) 1, 0] := fun x =>
-    vec3_eq rfl rfl (((mem_pre_plane_iff hf g _).mp (hθU _ (hsecU x))).trans rfl)
+    vec3_ext rfl rfl (((mem_pre_plane_iff hf g _).mp (hθU _ (hsecU x))).trans rfl)
   let T : (Fin 2 → K) →+ (Fin 2 → K) := AddMonoidHom.mk'
     (fun x => ![(((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       f (θ (sec x))) 0, (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
@@ -164,7 +165,7 @@ theorem exists_scalar_line (hSL : commutator (SpecialLinearGroup (Fin 2) K) = �
       have h1 : f (sec (x + y)) = f (sec x * sec y) := by
         rw [hf.map_mul, hsecf, hsecf, hsecf, ← Matrix.mulVec_add]
         congr 1
-        exact vec3_eq (by simp) (by simp) (by simp)
+        exact vec3_ext (by simp) (by simp) (by simp)
       have h2 := hθf _ (hsecU _) _ (U₂.mul_mem (hsecU x) (hsecU y)) h1
       rw [h2, hθm _ (hsecU x) _ (hsecU y), hf.map_mul, Matrix.mulVec_add]
       ext i
@@ -187,7 +188,7 @@ theorem exists_scalar_line (hSL : commutator (SpecialLinearGroup (Fin 2) K) = �
     have h1 : f (sec ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ x)) = f (s (sec x)) := by
       rw [hsecf, hs, hf.act3, gconj_mulVec, hsecf, ginv_g_mulVec, blockSL_mulVec]
       congr 1
-      exact vec3_eq (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two])
+      exact vec3_ext (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two])
         (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]) (by simp)
     have h2 := hθf _ (hsecU _) _ hsU h1
     rw [hθS s hsS _ (hsecU x), hs, hf.act3, gconj_mulVec] at h2
@@ -202,7 +203,7 @@ theorem exists_scalar_line (hSL : commutator (SpecialLinearGroup (Fin 2) K) = �
   have hfu : f u = (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![x 0, x 1, 0] := by
     conv_lhs => rw [← g_ginv_mulVec g (f u)]
     congr 1
-    exact vec3_eq rfl rfl (hu2.trans rfl)
+    exact vec3_ext rfl rfl (hu2.trans rfl)
   have h1 := hθf _ hu _ (hsecU x) (hfu.trans (hsecf x).symm)
   have h2 : T x = c • x := hc x
   rw [h1, ← g_ginv_mulVec g (f (θ (sec x))), hθsec x, hfu, ← Matrix.mulVec_smul]
@@ -211,7 +212,7 @@ theorem exists_scalar_line (hSL : commutator (SpecialLinearGroup (Fin 2) K) = �
   have e1 := congrFun h2 1
   rw [hT] at e0 e1
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Pi.smul_apply, smul_eq_mul] at e0 e1
-  exact vec3_eq (by rw [e0]; rfl) (by rw [e1]; rfl) (by simp)
+  exact vec3_ext (by rw [e0]; rfl) (by rw [e1]; rfl) (by simp)
 
 end Coord
 

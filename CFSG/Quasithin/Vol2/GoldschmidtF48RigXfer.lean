@@ -23,7 +23,7 @@ theorem cartanFPF_of_model (D : XDatum S Φ ΓM v₁ v₂) (e : S.ι.Γ ≃ V) (
     (hne : u₁ ≠ u₂) (h₀ : X) (hx : h₀ • v₁ = v₁) (hbb : h₀ • b = b) (hu₁ : h₀ • u₁ = u₁)
     (hu₂ : h₀ • u₂ = u₂) (hc : ∀ q ∈ Q, h₀ * q * h₀⁻¹ = q → q = 1) : S.CartanFPF := by
   let iso : S.ι.graph ≃g ΓM := ⟨e, fun {a b} => (hadj a b).symm⟩
-  have hdist : ∀ a b, ΓM.dist (e a) (e b) = S.ι.graph.dist a b := fun a b => iso_dist iso a b
+  have hdist : ∀ a b, ΓM.dist (e a) (e b) = S.ι.graph.dist a b := fun a b => SimpleGraph.Iso.dist_eq iso a b
   have hQb : S.Qbar S.ι.xv = Q.map Φ :=
     D.qbar_eq S.ι.xv (MulAction.stabilizer X v₁) Q (fun y => by
       rw [MulAction.mem_stabilizer_iff, ← D.stab1 y]

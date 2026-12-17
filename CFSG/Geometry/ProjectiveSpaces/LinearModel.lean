@@ -52,7 +52,7 @@ theorem pointSet_mono {W W' : Submodule E V} (h : W ≤ W') : pointSet ψ W ⊆ 
 theorem pointSet_ssubset {W W' : Submodule E V} (h : W < W') :
     pointSet ψ W ⊂ pointSet ψ W' := by
   refine Set.ssubset_iff_subset_ne.2 ⟨pointSet_mono h.le, fun he => ?_⟩
-  obtain ⟨v, hv, hvW⟩ := IsConcreteLE.exists_of_lt h
+  obtain ⟨v, hv, hvW⟩ := exists_mem_notMem_of_lt h
   have hv0 : v ≠ 0 := fun h0 => hvW (h0 ▸ W.zero_mem)
   have hp := (symm_mk_mem_pointSet (ψ := ψ) hv0).2 hv
   rw [← he, symm_mk_mem_pointSet] at hp

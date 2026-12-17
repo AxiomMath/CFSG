@@ -63,7 +63,7 @@ theorem frameANbr_mem_cover (h : FrameAInvConj) {G : Type} [Group G] [Finite G] 
     · obtain ⟨zK, s, hv⟩ := h'
       exact key M s hMΩ hv.hzJ (Or.inl ⟨zK, hv⟩)
     · obtain ⟨zM, zK, hv⟩ := h'
-      exact key M zM hMΩ hv.hzK (Or.inl ⟨zK, aviol_symmGen d.hyp hMΩ hv⟩)
+      exact key M zM hMΩ hv.hzK (Or.inl ⟨zK, Thm3Step.S5.aViol_symm d.hyp hMΩ hv⟩)
     · have ht2 := ht
       rw [d.twins] at ht2
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht2
@@ -77,7 +77,7 @@ theorem frameANbr_mem_cover (h : FrameAInvConj) {G : Type} [Group G] [Finite G] 
     · obtain ⟨zK, s, hv⟩ := h'
       exact key M s hMΩ hv.hzJ (Or.inr ⟨zK, hv⟩)
     · obtain ⟨zM, zK, hv⟩ := h'
-      exact key M zM hMΩ hv.hzK (Or.inr ⟨zK, aviol_symmGen d.hyp hMΩ hv⟩)
+      exact key M zM hMΩ hv.hzK (Or.inr ⟨zK, Thm3Step.S5.aViol_symm d.hyp hMΩ hv⟩)
     · obtain ⟨-, z', hz'K', hz'M⟩ := ht
       have hzz : z = z' := hK'z.eq hz'K'
       rw [← hzz] at hz'M

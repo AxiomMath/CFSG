@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Intersection
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveNoncentral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -49,22 +55,6 @@ theorem eq_one_of_congr_alt {D : GL (Fin 3) (ZMod 2)}
   rw [Units.val_one]
   rw [Matrix.eta_fin_three (D : M₃)] at h1 h2 h3 ⊢
   exact zmod_two_congr_alt_faithful _ _ _ _ _ _ _ _ _ h1 h2 h3
-
-theorem map_center_map_subtype {X : Type*} [Group X] {N : Subgroup X} (K : Subgroup N) :
-    ((center K).map K.subtype).map N.subtype =
-      (center (K.map N.subtype)).map (K.map N.subtype).subtype := by
-  ext x
-  rw [mem_map_center_subtype_iff, mem_map_subtype_iff]
-  constructor
-  · rintro ⟨h, h'⟩
-    obtain ⟨hK, hc⟩ := mem_map_center_subtype_iff.1 h'
-    refine ⟨mem_map_subtype_iff.2 ⟨h, hK⟩, fun k hk => ?_⟩
-    obtain ⟨hkN, hkK⟩ := mem_map_subtype_iff.1 hk
-    exact congrArg Subtype.val (hc ⟨k, hkN⟩ hkK)
-  · rintro ⟨hx, hc⟩
-    obtain ⟨h, hK⟩ := mem_map_subtype_iff.1 hx
-    exact ⟨h, mem_map_center_subtype_iff.2 ⟨hK, fun k hk =>
-      Subtype.ext (hc k (mem_map_subtype_iff.2 ⟨k.2, hk⟩))⟩⟩
 
 theorem card_center_map_subtype {X : Type*} [Group X] {N : Subgroup X} (K : Subgroup N) :
     Nat.card (center (K.map N.subtype)) = Nat.card (center K) :=
@@ -194,12 +184,12 @@ omit hnd hsup in
 theorem map_subA_ptLabelOf :
     (OddQuadraticFive.subA (ptLabelOf he hb φ hzC hz hinf hBM)).map M.subtype = 𝒜₁ := by
   ext x
-  rw [mem_map_subtype_iff]
+  rw [mem_map_subtype_iff_exists_mem]
   constructor
   · rintro ⟨hx, hxA⟩
     exact (mem_subA_ptLabelOf_iff he hb φ hzC hinf hz hBM _).1 hxA
   · intro hx
-    have hxM : x ∈ M := hBM (mem_sup_left hx)
+    have hxM : x ∈ M := hBM (Subgroup.mem_sup_left hx)
     exact ⟨hxM, (mem_subA_ptLabelOf_iff he hb φ hzC hinf hz hBM ⟨x, hxM⟩).2 hx⟩
 
 omit hnd hsup in
@@ -209,7 +199,7 @@ theorem map_subI_ptLabelOf :
   refine le_antisymm ?_ (zpowers_le.2 ⟨OddQuadraticFive.bv (ptLabelOf he hb φ hzC hz hinf hBM)
     ((1 : ZMod 2) • OddQuadraticFive.rV, 0), ⟨1, rfl⟩, by rw [one_smul]; rfl⟩)
   rintro _ ⟨x, ⟨c, rfl⟩, rfl⟩
-  rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, Prod.mk_zero_zero, OddQuadraticFive.bv_zero, map_one]
     exact one_mem _
   · rw [one_smul]
@@ -303,7 +293,7 @@ theorem degree64_noncentral_point [Finite G] [FiniteDimensional (ZMod 2) V] {D�
     rw [mul_assoc, inv_mul_eq_iff_eq_mul] at h1
     exact h1.symm
   have hLD : ∀ s, ptLevi he hb φ s ∈ normalizer (D₁ : Set G) := fun s =>
-    mem_normalizer_of_map_le (by
+    mem_normalizer_of_map_conj_le (by
       rintro _ ⟨d, hd, rfl⟩
       exact hD₁n _ (ptLevi_mem_normalizer he hb φ hzC hz s) d hd)
   set act : bilinIsometryGroup (b.restrict 𝔼) →* MulAut D₁ :=
@@ -319,7 +309,7 @@ theorem degree64_noncentral_point [Finite G] [FiniteDimensional (ZMod 2) V] {D�
       hnd' (ptQuad e) (polarBilin_ptQuad he) ((ptSub φ z hb e).subgroupOf D₁) θ hconj hsurj
       hfaith act hact
   have hmemC : ∀ {x : G}, x ∈ C.map D₁.subtype ↔ ∃ h : x ∈ D₁, (⟨x, h⟩ : D₁) ∈ C :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   refine ⟨C.map D₁.subtype, map_subtype_le _, fun m hm c hc => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     obtain ⟨d, hd, c', hc', rfl⟩ := hprod₁ m hm
@@ -362,7 +352,7 @@ theorem degree64_noncentral_point [Finite G] [FiniteDimensional (ZMod 2) V] {D�
   · have hFmap : ((F.map D₁.subtype : Subgroup G) : Set G) =
         {d | d ∈ D₁ ∧ z⁻¹ * (d⁻¹ * z * d) ∈ zpowers (ptB₁ he hb φ hzC hz)} := by
       ext x
-      rw [SetLike.mem_coe, mem_map_subtype_iff]
+      rw [SetLike.mem_coe, mem_map_subtype_iff_exists_mem]
       constructor
       · rintro ⟨h, hxF⟩
         obtain ⟨y, hy, hxy⟩ := (hF _).1 hxF
@@ -379,14 +369,14 @@ theorem degree64_noncentral_point [Finite G] [FiniteDimensional (ZMod 2) V] {D�
         exact h1
       · rintro ⟨h, hx⟩
         refine ⟨h, (hF _).2 ⟨⟨z⁻¹ * (x⁻¹ * z * x), mul_mem (inv_mem (hBD₁
-          (mem_sup_right (mem_zpowers z)))) (mul_mem (mul_mem (inv_mem h) (hBD₁ (mem_sup_right
+          (Subgroup.mem_sup_right (mem_zpowers z)))) (mul_mem (mul_mem (inv_mem h) (hBD₁ (Subgroup.mem_sup_right
             (mem_zpowers z)))) h)⟩, (mem_subI_ptLabelOf_iff he hb φ hzC hinf hz hBD₁ _).2 hx,
               Subtype.ext ?_⟩⟩
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hzz]
         group
     have h := congrArg (Subgroup.map D₁.subtype) hCF
     rw [Subgroup.map_inf_eq _ _ _ D₁.subtype_injective, Subgroup.map_sup,
-      map_subA_ptLabelOf he hb φ hzC hinf hz hBD₁, map_center_map_subtype] at h
+      map_subA_ptLabelOf he hb φ hzC hinf hz hBD₁, GorensteinLyons.SteinbergBK.map_center_map_subtype_eq] at h
     rw [← hFmap, ← coe_inf, h]
 
 abbrev symE₂₂ : ↥(binarySymMatrices 3) :=
@@ -430,7 +420,7 @@ omit hnd hsup hinf in
 include hzC hz in
 theorem orderOf_ptB₁ : orderOf (ptB₁ he hb φ hzC hz) = 2 := by
   have h2 : ptB₁ he hb φ hzC hz ^ 2 = 1 := by
-    rw [sq, ptB₁, ← map_mul, ← ofAdd_add, add_self_eq_zero_zmod_two, ofAdd_zero, map_one]
+    rw [sq, ptB₁, ← map_mul, ← ofAdd_add, f2_add_self, ofAdd_zero, map_one]
   have h1 : ptB₁ he hb φ hzC hz ≠ 1 := fun h => by
     have := ptB₁_not_mem_altSub he hb φ hzC hz
     rw [h] at this
@@ -479,11 +469,11 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
   have hb₁A := ptB₁_mem_radA he hb φ hzC hz
   have hZsC : (center C₁).map C₁.subtype ≤ C₁ := map_subtype_le _
   have hZcomm : ∀ x ∈ (center C₁).map C₁.subtype, ∀ c ∈ C₁, c * x = x * c :=
-    fun x hx c hc => (mem_map_center_subtype_iff.1 hx).2 c hc
+    fun x hx c hc => (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx).2 c hc
   have hZn : ∀ m ∈ 𝒩₁, ∀ x ∈ (center C₁).map C₁.subtype,
       m * x * m⁻¹ ∈ (center C₁).map C₁.subtype := by
     intro m hm x hx
-    refine mem_map_center_subtype_iff.2 ⟨hC₁n m hm x (hZsC hx), fun c hc => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hC₁n m hm x (hZsC hx), fun c hc => ?_⟩
     have h1 := hZcomm x hx (m⁻¹ * c * m⁻¹⁻¹) (hC₁n m⁻¹ (inv_mem hm) c hc)
     rw [inv_inv] at h1
     calc c * (m * x * m⁻¹) = m * ((m⁻¹ * c * m) * x) * m⁻¹ := by group
@@ -519,7 +509,7 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
     simp only at hv1
     subst hv1
     rw [← hv, ← ptHom_pt he hb φ hzC hz]
-    rcases zmod_two_eq_zero_or_eq_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
       exact one_mem _
     · exact mem_zpowers _
@@ -538,10 +528,10 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
     have h : g ∈ (C₁ : Set G) ∩ {d | d ∈ D₁ ∧ z⁻¹ * (d⁻¹ * z * d) ∈
         zpowers (ptB₁ he hb φ hzC hz)} := by
       rw [hCF]
-      exact mem_sup_right hgZ
+      exact Subgroup.mem_sup_right hgZ
     exact h.2.2
   have hgz : g⁻¹ * z * g = z * ptB₁ he hb φ hzC hz := by
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hgF with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hgF with h | h
     · exfalso
       apply hgB
       rw [← hD₁H]
@@ -557,7 +547,7 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
     rw [inv_eq_iff_mul_eq_one, ← sq, ← hb₁ord, pow_orderOf_eq_one]
   have hcomA : ∀ a ∈ 𝒜₂, g⁻¹ * a⁻¹ * g * a ∈ zpowers (ptB₁ he hb φ hzC hz) := by
     intro a ha
-    have haN : a ∈ 𝒩₁ := radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left ha)
+    have haN : a ∈ 𝒩₁ := radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left ha)
     have haL : a ∈ L := pullSub_le φ _ ha
     have haz : a * z = z * a := mul_comm_z hzC haL
     have hab : a * ptB₁ he hb φ hzC hz = ptB₁ he hb φ hzC hz * a := hb₁c a haN
@@ -617,10 +607,10 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         have h2 : g⁻¹ * a * g = a * (g⁻¹ * a⁻¹ * g * a)⁻¹ := by group
         rw [h2]
-        exact mem_sup_left (mul_mem ha (inv_mem (zpowers_le.2 hb₁A (hcomA a ha))))
+        exact Subgroup.mem_sup_left (mul_mem ha (inv_mem (zpowers_le.2 hb₁A (hcomA a ha))))
       · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, hgz]
-        exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hb₁A)
-    have h := inv_mem (mem_normalizer_of_map_le hmap)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hb₁A)
+    have h := inv_mem (mem_normalizer_of_map_conj_le hmap)
     rwa [inv_inv] at h
   have hgI : ∀ x ∈ altSub φ he, g * x * g⁻¹ = x := by
     intro x hx
@@ -635,7 +625,7 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
       have h4 : (g⁻¹ * x⁻¹ * g * x)⁻¹ = x⁻¹ * (g⁻¹ * x * g) := by group
       rw [h4]
       exact mul_mem (inv_mem hx) h2
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord h1 with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord h1 with h | h
     · calc g * x * g⁻¹ = x * (g * (g⁻¹ * x⁻¹ * g * x)) * g⁻¹ := by group
         _ = x := by rw [h]; group
     · exfalso
@@ -658,7 +648,7 @@ theorem kappa_eq_zero_of_lam_eq_one [Finite G] [FiniteDimensional (ZMod 2) V]
   have hY : symThreeDiag ((symE₂₂ : ↥(binarySymMatrices 3)) : M₃) = ![0, 1, 0] := by
     funext k
     fin_cases k <;> rfl
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hc with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hc with h | h
   · rw [h, inv_one, mul_one] at hconjτ
     rw [hconjτ] at hτ
     have h1 := congrArg Subtype.val (Multiplicative.ofAdd.injective (tauHom_injective φ he hτ))

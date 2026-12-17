@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPartSwap
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,41 +12,6 @@ open Equiv Equiv.Perm Subgroup
 section Pointwise
 
 variable {β : Type*} [DecidableEq β]
-
-theorem eq_one_or_eq_of_fixes_compl {p q : β} (hpq : p ≠ q) {f : Perm β}
-    (hf : ∀ x, x ≠ p → x ≠ q → f x = x) : f = 1 ∨ f = swap p q := by
-  have hfp : f p = p ∨ f p = q := by
-    by_contra hcon
-    push Not at hcon
-    exact hcon.1 (f.injective (hf (f p) hcon.1 hcon.2))
-  have hfq : f q = p ∨ f q = q := by
-    by_contra hcon
-    push Not at hcon
-    exact hcon.2 (f.injective (hf (f q) hcon.1 hcon.2))
-  rcases hfp with h1 | h1
-  · have h2 : f q = q := by
-      rcases hfq with h2 | h2
-      · exact absurd (f.injective (h2.trans h1.symm)) (Ne.symm hpq)
-      · exact h2
-    left
-    ext x
-    by_cases hxp : x = p
-    · subst hxp; simpa using h1
-    · by_cases hxq : x = q
-      · subst hxq; simpa using h2
-      · simpa using hf x hxp hxq
-  · have h2 : f q = p := by
-      rcases hfq with h2 | h2
-      · exact h2
-      · exact absurd (f.injective (h2.trans h1.symm)) (Ne.symm hpq)
-    right
-    ext x
-    by_cases hxp : x = p
-    · subst hxp; simpa using h1
-    · by_cases hxq : x = q
-      · subst hxq; simpa using h2
-      · rw [swap_apply_of_ne_of_ne hxp hxq]
-        exact hf x hxp hxq
 
 theorem fixes_of_comm_swap {τ τ' : Perm β} (hτ : τ.IsSwap) (hτ' : τ'.IsSwap)
     (hc : τ' * τ = τ * τ') (hne : τ' ≠ τ) {x : β} (hx : τ x ≠ x) : τ' x = x := by
@@ -120,7 +86,7 @@ theorem restrictFix_bijective (hαβ : Fintype.card β = Fintype.card α + 2)
     obtain ⟨a, b, hab, hτe⟩ := hτ
     have hfix' : ∀ x, x ≠ a → x ≠ b → Ψ π x = x := fun x hxa hxb =>
       hfix x (by rw [hτe]; exact swap_apply_of_ne_of_ne hxa hxb)
-    rcases eq_one_or_eq_of_fixes_compl hab hfix' with h1 | h1
+    rcases eq_one_or_eq_swap hab hfix' with h1 | h1
     · exact hinj (by rw [h1, map_one])
     · exact absurd (h1.trans hτe.symm) (hne π)
   rw [Fintype.bijective_iff_injective_and_card]
@@ -274,3 +240,28 @@ theorem embedding_swap_cases (hαβ : Fintype.card β = Fintype.card α + 2)
 end Embedding
 
 end CFSG.OddStandard.AltStdSec
+
+end
+
+namespace CFSG.OddStandard.AltStdCycTwo.Two
+open Equiv
+open Equiv.Perm
+open AltStdSec
+open scoped Pointwise
+
+public theorem not_isSwap_mul_of_comm' {α : Type*} [DecidableEq α] [Fintype α]
+    {σ₁ σ₂ : Perm α} (h₁ : σ₁.IsSwap) (h₂ : σ₂.IsSwap) (hc : σ₁ * σ₂ = σ₂ * σ₁)
+    (hne : σ₁ ≠ σ₂) : ¬ (σ₁ * σ₂).IsSwap := by
+  intro h3
+  have hd : σ₁.Disjoint σ₂ := by
+    intro i
+    by_cases hi : σ₂ i = i
+    · exact Or.inr hi
+    · left
+      exact fixes_of_comm_swap h₂ h₁ hc hne hi
+  have hcard := hd.card_supportFinset_mul
+  rw [Perm.card_supportFinset_eq_two.2 h₁, Perm.card_supportFinset_eq_two.2 h₂,
+    Perm.card_supportFinset_eq_two.2 h3] at hcard
+  omega
+
+end CFSG.OddStandard.AltStdCycTwo.Two

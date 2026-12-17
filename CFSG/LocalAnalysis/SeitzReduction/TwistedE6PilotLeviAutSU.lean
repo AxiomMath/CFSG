@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAutBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,17 +24,9 @@ section Bridge
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem unitaryFieldData_of_card (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) :
-    UnitaryFieldData 2 f K :=
-  ⟨Nat.prime_two, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-
 theorem bar_apply_eq (h : UnitaryFieldData 2 f K) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f)
     (c : K) : h.bar c = σ c := by
   rw [UnitaryFieldData.bar_apply, hσ]
-
-theorem two_eq_zero_of_unitaryFieldData (h : UnitaryFieldData 2 f K) : (2 : K) = 0 := by
-  have := h.charP
-  exact CharP.cast_eq_zero K 2
 
 variable (h : UnitaryFieldData 2 f K)
 
@@ -89,17 +82,17 @@ variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 @[expose] noncomputable def gramRealize :
     gramSU h ((antiIdGL K : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) →*
       ModGL TwistTag.E6.tag K :=
-  (E6GraphLevi.realize (two_eq_zero_of_unitaryFieldData h)).comp (gramToSL h)
+  (E6GraphLevi.realize (CGT.PushingUpLit.CGT6.two_eq_zero_of_h h)).comp (gramToSL h)
 
 theorem gramRealize_apply
     (g : gramSU h ((antiIdGL K : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) :
-    gramRealize h g = E6GraphLevi.realize (two_eq_zero_of_unitaryFieldData h) (gramToSL h g) :=
+    gramRealize h g = E6GraphLevi.realize (CGT.PushingUpLit.CGT6.two_eq_zero_of_h h) (gramToSL h g) :=
   rfl
 
 theorem ker_gramRealize :
     (gramRealize h).ker = normOneScalars h
       (gramSU h ((antiIdGL K : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) 6 := by
-  have h2 := two_eq_zero_of_unitaryFieldData h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   ext g
   rw [gramRealize, ← MonoidHom.comap_ker, mem_comap, E6GraphLevi.mem_ker_realize,
     mem_normOneScalars, coe_gramToSL]
@@ -135,7 +128,7 @@ theorem range_gramRealize {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : Nat.card K = (2 ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   rw [gramRealize, MonoidHom.range_comp, range_gramToSL h (bar_apply_eq h hσ), su6Levi,
-    (E6GraphLevi.subsystemGroup_inf_eq_map_realize hK hσ (two_eq_zero_of_unitaryFieldData h)).1]
+    (E6GraphLevi.subsystemGroup_inf_eq_map_realize hK hσ (CGT.PushingUpLit.CGT6.two_eq_zero_of_h h)).1]
 
 @[expose] noncomputable def su6LeviEquiv {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     primeFormP h ((antiIdGL K : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) ≃* su6Levi σ :=
@@ -348,7 +341,7 @@ theorem map_gramRealize_jA4Mat :
       closure {g | ∃ c : K, h.bar c = c ∧
         (g = pinnedX TwistTag.E6.tag K (Pi.single 3 1) c ∨
           g = pinnedX TwistTag.E6.tag K (-Pi.single 3 1) c)} := by
-  have h2 := two_eq_zero_of_unitaryFieldData h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hbar : ∀ c, h.bar c = h.bar c := fun _ => rfl
   rw [jA4Mat, MonoidHom.map_closure]
   apply le_antisymm
@@ -382,7 +375,7 @@ theorem map_gramRealize_jA1Mat :
             pinnedX TwistTag.E6.tag K (Pi.single 5 1) c ∨
           g = pinnedX TwistTag.E6.tag K (-Pi.single 0 1) c *
             pinnedX TwistTag.E6.tag K (-Pi.single 5 1) c)} := by
-  have h2 := two_eq_zero_of_unitaryFieldData h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hbar : ∀ c, h.bar c = h.bar c := fun _ => rfl
   rw [jA1Mat, MonoidHom.map_closure]
   apply le_antisymm
@@ -475,7 +468,7 @@ theorem isAutConjIn_su6Levi_rootSL2A4 (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) 
     (hfix : ∀ c : K, σ c = c ↔ c ∈ Set.range ι) :
     IsAutConjIn ((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       ((rootSL2A4 ι).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)) := by
-  have h := unitaryFieldData_of_card hf hK
+  have h := unitaryFieldData_twistedE6Field hf hK
   have := h.finite
   have hfix' : ∀ c, h.bar c = c ↔ c ∈ Set.range ι := fun c => by
     rw [bar_apply_eq h hσ]
@@ -490,7 +483,7 @@ theorem isAutConjIn_su6Levi_pairSL2A1 (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) 
     (hfix : ∀ c : K, σ c = c ↔ c ∈ Set.range ι) :
     IsAutConjIn ((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       ((pairSL2A1 ι).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)) := by
-  have h := unitaryFieldData_of_card hf hK
+  have h := unitaryFieldData_twistedE6Field hf hK
   have := h.finite
   have hfix' : ∀ c, h.bar c = c ↔ c ∈ Set.range ι := fun c => by
     rw [bar_apply_eq h hσ]
@@ -536,16 +529,6 @@ theorem twistedE6RelWeyl_mem_subsystemGroup_setA {ω : List (Fin TwistTag.E6.fol
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
   exact weylElt_mem_subsystemGroup (show j ∈ E6GraphLevi.setA from hω j hj) 1
-
-theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {M : Subgroup G} {m : G} (hm : m ∈ M) :
-    M.map (MulAut.conj m).toMonoidHom = M := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact M.mul_mem (M.mul_mem hm hx) (M.inv_mem hm)
-  · intro x hx
-    refine ⟨m⁻¹ * x * m, M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem relWeylC_mem_su6Levi_subgroupOf (σ : K →+* K) {ω : List (Fin TwistTag.E6.foldedTag.rank)}
     (hω : ∀ j ∈ ω.flatMap TwistTag.E6.orbitWord, j ≠ 1) :
@@ -674,13 +657,13 @@ theorem isAutConjIn_levi_tX (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ :
       (MulAut.conj (relWeylC σ (relWordTX ++ [0, 1]))).toMonoidHom =
       ((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
         (MulAut.conj (relWeylC σ relWordTX)).toMonoidHom := by
-    rw [relWeylC_append, ← E6Pilot.map_conj_map_conj_eq_conj_mul,
-      map_conj_eq_self_of_mem (relWeylC_mem_su6Levi_subgroupOf σ leviAutWords_check.2.2.2.2.2.2.1)]
+    rw [relWeylC_append, ← Subgroup.map_conj_map_conj,
+      map_conj_self_of_mem (relWeylC_mem_su6Levi_subgroupOf σ leviAutWords_check.2.2.2.2.2.2.1)]
   have hJ : ((rootSL2A4 (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
       (MulAut.conj (relWeylC σ (relWordTX ++ [0, 1]))).toMonoidHom =
       (E6GraphLevi.thetaRankOneGroup (algebraMap k K)).subgroupOf
         (graphFixedRootGroup TwistTag.E6 K σ) := by
-    rw [← E6Pilot.subgroupOf_map_conj_eq_map_conj_subgroupOf
+    rw [← rckRPirg_subgroupOf_map_conj
       ((rootSL2A4_le_su6Levi hσι).trans (su6Levi_le_graphFixedRootGroup σ))]
     exact congrArg (fun H => H.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       (map_conj_rootSL2A4 (algebraMap k K))
@@ -706,12 +689,12 @@ theorem isAutConjIn_levi_tY (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ :
       (MulAut.conj (relWeylC σ (relWordTY ++ [1, 2, 1]))).toMonoidHom =
       ((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
         (MulAut.conj (relWeylC σ relWordTY)).toMonoidHom := by
-    rw [relWeylC_append, ← E6Pilot.map_conj_map_conj_eq_conj_mul,
-      map_conj_eq_self_of_mem (relWeylC_mem_su6Levi_subgroupOf σ leviAutWords_check.2.2.2.2.2.2.2)]
+    rw [relWeylC_append, ← Subgroup.map_conj_map_conj,
+      map_conj_self_of_mem (relWeylC_mem_su6Levi_subgroupOf σ leviAutWords_check.2.2.2.2.2.2.2)]
   have hJ : ((pairSL2A1 (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
       (MulAut.conj (relWeylC σ (relWordTY ++ [1, 2, 1]))).toMonoidHom =
       (shortRankOneGroup (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) := by
-    rw [← E6Pilot.subgroupOf_map_conj_eq_map_conj_subgroupOf
+    rw [← rckRPirg_subgroupOf_map_conj
       ((pairSL2A1_le_su6Levi (apply_apply_eq hK hσ) hσι).trans
         (su6Levi_le_graphFixedRootGroup σ))]
     exact congrArg (fun H => H.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))

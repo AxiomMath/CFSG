@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3xC58NSLin2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +28,7 @@ theorem exists_mem_comm_mod {T M N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N �
   have hQ2 : IsPGroup 2 (↥T ⧸ M.subgroupOf T) := hT.to_quotient _
   have : Fact (IsPGroup 2 (↥T ⧸ M.subgroupOf T)) := ⟨hQ2⟩
   have hN'' : ((N.subgroupOf T).map φ).Normal := hN'.map φ (QuotientGroup.mk'_surjective _)
-  obtain ⟨n, hnN, hnM⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨n, hnN, hnM⟩ := not_le_iff_exists_mem_notMem.mp hne
   have : Nontrivial ((N.subgroupOf T).map φ) := by
     refine ⟨⟨⟨φ ⟨n, hNT hnN⟩, Subgroup.mem_map_of_mem φ (Subgroup.mem_subgroupOf.mpr hnN)⟩,
       1, ?_⟩⟩
@@ -91,7 +95,7 @@ theorem mem_blockZ_of_comm_mod {L : Subgroup G} (hL : IsShort2 L) {e : G}
     rw [h2]
     simpa [mul_assoc] using h1
   have hLW : L ≤ normalizer (W : Set G) := fun l hl =>
-    B6.mem_normalizer_of_forall_mem (fun u hu => hconj l hl u hu)
+    r5e_mem_normalizer_of_conj (fun u hu => hconj l hl u hu)
       (fun u hu => by simpa using hconj l⁻¹ (inv_mem hl) u hu)
   rcases hL.2.2.2.2.2 W hZW hWU hLW with h | h
   · rw [← h]; exact ⟨heU, he⟩
@@ -115,10 +119,10 @@ theorem blockU_le_of_mem {L C : Subgroup G} (hL : IsShort2 L)
   have hZU : blockZ L ≤ blockU L := inf_le_left
   have hLU : L ≤ normalizer (blockU L : Set G) := C1.le_normalizer_blockU L
   have hLZ : L ≤ normalizer (blockZ L : Set G) := fun l hl =>
-    mem_normalizer_inf (hLU hl) (mem_normalizer_centralizer (Subgroup.le_normalizer hl))
+    mem_normalizer_inf_of_mem (hLU hl) (mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hl))
   set W := (C ⊓ blockU L) ⊔ blockZ L with hW
   have hLW : L ≤ normalizer (W : Set G) := fun l hl =>
-    C1.mem_normalizer_sup (mem_normalizer_inf (hLC hl) (hLU hl)) (hLZ hl)
+    mem_normalizer_sup' (mem_normalizer_inf_of_mem (hLC hl) (hLU hl)) (hLZ hl)
   have hcomm : ∀ a ∈ C ⊓ blockU L, ∀ z ∈ blockZ L, a * z = z * a := fun a ha z hz =>
     hUc a ha.2 z (hZU hz)
   rcases hL.2.2.2.2.2 W le_sup_right (sup_le inf_le_right hZU) hLW with h | h
@@ -127,7 +131,7 @@ theorem blockU_le_of_mem {L C : Subgroup G} (hL : IsShort2 L)
     refine mem_blockZ_of_comm_mod hL heU fun k hk => ?_
     have hkeU : k * e * k⁻¹ ∈ blockU L := (mem_normalizer_iff.mp (hLU hk) e).mp heU
     have h1 : e * (k * e * k⁻¹)⁻¹ ∈ W :=
-      mem_sup_left (Subgroup.mem_inf.mpr ⟨hmem k hk, mul_mem heU (inv_mem hkeU)⟩)
+      Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨hmem k hk, mul_mem heU (inv_mem hkeU)⟩)
     rw [h] at h1
     have h2 := inv_mem h1
     have e1 : (e * (k * e * k⁻¹)⁻¹)⁻¹ = k * e * k⁻¹ * e⁻¹ := by group
@@ -138,7 +142,7 @@ theorem blockU_le_of_mem {L C : Subgroup G} (hL : IsShort2 L)
             rw [Subgroup.commutator_le]
             intro u hu k hk
             have hu' : u ∈ W := by rw [h]; exact hu
-            obtain ⟨a, ha, z, hz, rfl⟩ := mem_sup_of_commute hcomm hu'
+            obtain ⟨a, ha, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu'
             have hzk : z * k = k * z := (mem_centralizer_iff.mp hz.2 k hk).symm
             have e1 : ⁅a * z, k⁆ = a * (k * a⁻¹ * k⁻¹) := by
               rw [commutatorElement_def]
@@ -158,7 +162,7 @@ theorem lin2_exists_central {L T₁ : Subgroup G} (hL : IsShort2 L) {n : ℕ} (h
   classical
   obtain ⟨hR1, hR2', -, hR4, -, -⟩ := C56.lin2_module_facts hL hn hlin hsyl
   have hQP : blockQ L ≤ T₁ ⊓ L :=
-    hsyl.le_of_normalizes (C1.blockQ_le L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
+    hsyl.le_of_normalizes (Setup.Campbell.blockQ_le_self L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
   have hP₀Q : ¬ T₁ ⊓ L ≤ blockQ L := by
     intro h
     have h1 : (blockQ L).relIndex (T₁ ⊓ L) = 1 := Subgroup.relIndex_eq_one.mpr h
@@ -170,7 +174,7 @@ theorem lin2_exists_central {L T₁ : Subgroup G} (hL : IsShort2 L) {n : ℕ} (h
     show conjSubgroup (pCoreOf 2 L) g = pCoreOf 2 L
     rw [conjSubgroup_pCoreOf, conjSubgroup_eq_iff_mem_normalizer.mpr (hT₁L hg)]
   have hT₁P : T₁ ≤ normalizer ((T₁ ⊓ L : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (hT₁L hg)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hT₁L hg)
   obtain ⟨p, hpP, hpQ, hpc⟩ := exists_mem_comm_mod hT₁ inf_le_left hQP hT₁Q hT₁P hP₀Q
   have hpN : p ∈ normalizer (L : Set G) := Subgroup.le_normalizer hpP.2
   have hpU : p ∈ normalizer (blockU L : Set G) := C1.mem_normalizer_blockU hpN
@@ -205,7 +209,7 @@ theorem lin2_exists_central {L T₁ : Subgroup G} (hL : IsShort2 L) {n : ℕ} (h
         _ = (p * u * p⁻¹)⁻¹ * u := k1
         _ = p * u⁻¹ * p⁻¹ * u⁻¹⁻¹ := by group
   have hEU : E ≤ blockU L := (Subgroup.closure_le _).mpr fun w ⟨u, hu, hw⟩ => hw ▸ hφU u hu
-  have hET : E ≤ T₁ := hEU.trans ((C1.blockU_le_blockQ hL).trans (hQP.trans inf_le_left))
+  have hET : E ≤ T₁ := hEU.trans ((H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (hQP.trans inf_le_left))
   have hTE : T₁ ≤ normalizer (E : Set G) := by
     have key : ∀ t ∈ T₁, ∀ w ∈ E, t * w * t⁻¹ ∈ E := by
       intro t ht w hw
@@ -221,7 +225,7 @@ theorem lin2_exists_central {L T₁ : Subgroup G} (hL : IsShort2 L) {n : ℕ} (h
             (t * u * t⁻¹)⁻¹ := by group
       rw [e1, ← hcomm]
       group
-    exact fun t ht => B6.mem_normalizer_of_forall_mem (fun w hw => key t ht w hw)
+    exact fun t ht => r5e_mem_normalizer_of_conj (fun w hw => key t ht w hw)
       (fun w hw => by simpa using key t⁻¹ (inv_mem ht) w hw)
   have hEne : E ≠ ⊥ := by
     intro hbot

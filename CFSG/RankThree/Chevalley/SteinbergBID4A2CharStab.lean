@@ -48,7 +48,7 @@ theorem rootChar_smul_eq_rootChar {τ : Tag} (a : Fin τ.rank → Kˣ) (v : Weyl
     rootChar a (v • l) =
       rootChar (fun j => rootChar a (v • (Pi.single j 1 : Fin τ.rank → ℤ))) l := by
   rw [CFSG.LieType.Chevalley.smul_eq_sum_smul_single v l, rootChar_sum]
-  simp only [rootChar_zsmul]
+  simp only [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rfl
 
 theorem rootChar_single_D4 (b : Fin Tag.D4.rank → Kˣ) (i : Fin Tag.D4.rank) :

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.BabyMonster.PktShape
 public import CFSG.Certificates.Kernel.BabyMonster.PktDecode
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -21,7 +22,7 @@ theorem rowP_push {r : Array (Nat × Int)} {x : Nat × Int} (hr : rowP r) (h1 : 
     (h2 : lastP r ≤ x.1) : rowP (r.push x) := by
   intro t ht
   rw [Array.size_push] at ht
-  rw [getElem!_push r x t, getElem!_push r x (t - 1)]
+  rw [push_get r x t, push_get r x (t - 1)]
   rcases Nat.lt_or_ge t r.size with h | h
   · have h' : t - 1 < r.size := by omega
     rw [ite_eq_left h, ite_eq_left h']
@@ -40,7 +41,7 @@ theorem rowP_push {r : Array (Nat × Int)} {x : Nat × Int} (hr : rowP r) (h1 : 
 
 theorem lastP_push (r : Array (Nat × Int)) (x : Nat × Int) : lastP (r.push x) = x.1 + 1 := by
   unfold lastP
-  rw [Array.size_push, ite_eq_right (Nat.succ_ne_zero _), Nat.add_sub_cancel, getElem!_push,
+  rw [Array.size_push, ite_eq_right (Nat.succ_ne_zero _), Nat.add_sub_cancel, push_get,
     ite_eq_right (Nat.lt_irrefl _), ite_eq_left rfl]
 
 theorem rowShape_of {r : Array (Nat × Int)} (hr : rowP r) (hn : r.size ≠ 0) :

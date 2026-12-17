@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.OrderReductions.StrongEmbeddingInheritance
 public import CFSG.Assembly.OrderReductions.TwoPointInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -132,7 +134,7 @@ theorem conjugate_internal_stabilizer_eq {group : Type*} [Group group] [Finite g
       componentStabilizer (acting • (commutingGraph subgroup).connectedComponentMk inside) := by
   rw [componentStabilizer_smul, componentStabilizer_smul, ← stabilizer_eq]
   apply Subgroup.map_injective (f := subgroup.subtype) Subtype.val_injective
-  rw [CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate, Subgroup.subgroupOf_map_subtype,
+  rw [Timmesfeld.RankOne.map_map_conj, Subgroup.subgroupOf_map_subtype,
     Subgroup.subgroupOf_map_subtype, Subgroup.map_inf _ _ _ (MulAut.conj acting.val).injective]
   have invariant : subgroup.map (MulAut.conj acting.val).toMonoidHom = subgroup :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (subgroup.le_normalizer acting.property)

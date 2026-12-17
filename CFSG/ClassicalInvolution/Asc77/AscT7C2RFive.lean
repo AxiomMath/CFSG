@@ -34,17 +34,6 @@ theorem GenLE.of_map_injective {φ : S →* Q} (hφ : Function.Injective φ) {H 
   obtain ⟨y, hy, hyx⟩ := hmem
   rwa [← hφ hyx]
 
-theorem genLE_two_of_closure_pair {G : Type*} [Group G] {W : Subgroup G} {a b : G} (ha : a ∈ W)
-    (hb : b ∈ W) (hab : a * b = b * a) (hgen : Subgroup.closure ({a, b} : Set G) = W)
-    {B : Subgroup G} (hB : B ≤ W) : GenLE B 2 := by
-  have hgen' : Subgroup.closure ({(⟨a, ha⟩ : ↥W), ⟨b, hb⟩} : Set ↥W) = ⊤ := by
-    apply Subgroup.map_injective W.subtype_injective
-    rw [MonoidHom.map_closure, Set.image_pair, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact hgen
-  have h2 := genLE_two_of_abelian (a := (⟨a, ha⟩ : ↥W)) (b := ⟨b, hb⟩) (Subtype.ext hab) hgen'
-    (B.subgroupOf W)
-  exact GenLE.of_subgroupOf hB h2
-
 end Gen
 
 section Main
@@ -102,7 +91,7 @@ theorem twoSubgroupsFourGenerated_of_le_MGrp [IsSimpleGroup G] {K K' W : Subgrou
     (hSM : (S : Subgroup G) ≤ MGrp Ω W) : TwoSubgroupsFourGenerated G := by
   intro P hP
   obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow Q S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow Q S
   have hle : conjSub g P ≤ (S : Subgroup G) := hg ▸ conjSub_mono hPQ
   have h4 := GenLE.conj (genLE_four_of_le_MGrp hs hd h8 hSM hle) g⁻¹
   have hP' : (conjSub g P).map (MulAut.conj g⁻¹).toMonoidHom = P := conjSub_inv_conjSub g P

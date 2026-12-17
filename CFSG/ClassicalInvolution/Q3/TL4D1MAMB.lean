@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAMA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -26,8 +28,8 @@ theorem mem_orbit_of_not_offOrb {a i : Fin n} (h : ¬ OffOrb s t a i) :
 theorem regular_orbit (hs2 : s * s = 1) (ht2 : t * t = 1) (hst : s * t = t * s) {a : Fin n}
     (hsa : s a ≠ a) (hta : t a ≠ a) (hsta : s (t a) ≠ a) {x : Fin n}
     (hx : x = a ∨ x = s a ∨ x = t a ∨ x = s (t a)) : s x ≠ x ∧ t x ≠ x ∧ s (t x) ≠ x := by
-  have hss := apply_apply_of_mul_self hs2
-  have htt := apply_apply_of_mul_self ht2
+  have hss := sigma_sq_apply hs2
+  have htt := sigma_sq_apply ht2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Equiv.Perm.mul_apply, ← hst, Equiv.Perm.mul_apply]
   have e5 : t a ≠ s a := fun h => hsta (by rw [h, hss])
@@ -48,7 +50,7 @@ theorem regular_orbit (hs2 : s * s = 1) (ht2 : t * t = 1) (hst : s * t = t * s) 
 theorem orbVec_apply_of_not_offOrb (hs2 : s * s = 1) (hst : s * t = t * s) {a : Fin n}
     (hsa : s a ≠ a) (hta : t a ≠ a) (hsta : s (t a) ≠ a) {i : Fin n} (h : ¬ OffOrb s t a i) :
     orbVec s t a i = 1 := by
-  have hss := apply_apply_of_mul_self hs2
+  have hss := sigma_sq_apply hs2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Equiv.Perm.mul_apply, ← hst, Equiv.Perm.mul_apply]
   have e5 : t a ≠ s a := fun h => hsta (by rw [h, hss])
@@ -60,14 +62,14 @@ theorem orbVec_apply_of_not_offOrb (hs2 : s * s = 1) (hst : s * t = t * s) {a : 
   · simp [orbVec, pairVec_apply, hsta, e7, hta]
 
 theorem offOrb_s (hs2 : s * s = 1) {a c : Fin n} (h : OffOrb s t a c) : OffOrb s t a (s c) := by
-  have hss := apply_apply_of_mul_self hs2
+  have hss := sigma_sq_apply hs2
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨fun e => h2 (by rw [← e, hss]), fun e => h1 (s.injective e),
     fun e => h4 (by rw [← e, hss]), fun e => h3 (s.injective e)⟩
 
 theorem offOrb_t (ht2 : t * t = 1) (hst : s * t = t * s) {a c : Fin n} (h : OffOrb s t a c) :
     OffOrb s t a (t c) := by
-  have htt := apply_apply_of_mul_self ht2
+  have htt := sigma_sq_apply ht2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Equiv.Perm.mul_apply, ← hst, Equiv.Perm.mul_apply]
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -76,8 +78,8 @@ theorem offOrb_t (ht2 : t * t = 1) (hst : s * t = t * s) {a c : Fin n} (h : OffO
 
 theorem offOrb_symm (hs2 : s * s = 1) (ht2 : t * t = 1) (hst : s * t = t * s) {a c : Fin n}
     (h : OffOrb s t a c) : OffOrb s t c a := by
-  have hss := apply_apply_of_mul_self hs2
-  have htt := apply_apply_of_mul_self ht2
+  have hss := sigma_sq_apply hs2
+  have htt := sigma_sq_apply ht2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Equiv.Perm.mul_apply, ← hst, Equiv.Perm.mul_apply]
   obtain ⟨h1, h2, h3, h4⟩ := h

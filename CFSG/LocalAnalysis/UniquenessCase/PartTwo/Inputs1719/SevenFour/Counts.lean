@@ -19,13 +19,6 @@ private lemma sq_eq_one_of_orderOf_eq_two {t : MulAut W} (ht : orderOf t = 2) : 
   rw [← ht]
   exact pow_orderOf_eq_one t
 
-private lemma odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) : Odd (Nat.card E) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hE.isPGroup.exists_card_eq
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 theorem rk_commSub_le_two_mul_rkIdx (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) {t : MulAut W}
     (ht : orderOf t = 2) (hinv : ∀ x ∈ E, t * x * t⁻¹ = x⁻¹) :
@@ -34,7 +27,7 @@ theorem rk_commSub_le_two_mul_rkIdx (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : 
   have : Fact p.Prime := ⟨hp⟩
   by_cases hE1 : E = ⊥
   · have h0 : commSub (⊤ : Subgroup W) (⊥ : Subgroup (MulAut W)) = ⊥ :=
-      commSub_eq_bot_iff.mpr (by rw [B1.fixV_bot])
+      commSub_eq_bot_iff.mpr (by rw [S146zU.UF0.fixV_bot])
     rw [hE1, h0, rk_bot]
     exact Nat.zero_le _
   · obtain ⟨n, hcard⟩ := hE.isPGroup.exists_card_eq
@@ -131,28 +124,6 @@ private lemma inf_fixV_eq_bot_of_disjoint_map {A : Subgroup W} {t : MulAut W}
   have hamap : a ∈ A.map t.toMonoidHom := ⟨a, ha.1, hta⟩
   have hmem : a ∈ A ⊓ A.map t.toMonoidHom := ⟨ha.1, hamap⟩
   rwa [hbot] at hmem
-
-private lemma rk_iSup_hypPart_eq_sum {p : ℕ} {E : Subgroup (MulAut W)}
-    (hdec : iSupIndep (fun D : hyperplanes p E => hypPart E D))
-    (T : Finset (Subgroup (MulAut W))) (hT : ∀ D ∈ T, D ∈ hyperplanes p E) :
-    rk ↥(⨆ D ∈ T, hypPart E D) = ∑ D ∈ T, rk ↥(hypPart E D) := by
-  classical
-  have hmap : (T.subtype (fun D => D ∈ hyperplanes p E)).map
-      (Function.Embedding.subtype (fun D => D ∈ hyperplanes p E)) = T := by
-    rw [Finset.subtype_map, Finset.filter_true_of_mem hT]
-  have hsup : (⨆ D ∈ T, hypPart E D) =
-      ⨆ D ∈ T.subtype (fun D => D ∈ hyperplanes p E), hypPart E D := by
-    conv_lhs => rw [← hmap]
-    rw [← Finset.sup_eq_iSup, Finset.sup_map, Finset.sup_eq_iSup]
-    rfl
-  have hsum : (∑ D ∈ T, rk ↥(hypPart E D)) =
-      ∑ D ∈ T.subtype (fun D => D ∈ hyperplanes p E), rk ↥(hypPart E D) := by
-    conv_lhs => rw [← hmap]
-    rw [Finset.sum_map]
-    rfl
-  rw [hsup, hsum,
-    rk_iSup_biSup_eq_sum (fun D : hyperplanes p E => hypPart E D) hdec
-      (T.subtype (fun D => D ∈ hyperplanes p E))]
 
 omit [Finite W] in
 private lemma disjoint_iSup_hypPart {p : ℕ} {E : Subgroup (MulAut W)}
@@ -268,12 +239,12 @@ theorem sum_moved_add_le (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (h
     rw [commV_eq_commSub] at h
     exact (mem_stabSub.1 h u).2 hu
   have hbot : commSub ⊤ E ⊓ fixV E = ⊥ := by
-    have h := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := ⊤)
+    have h := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := ⊤)
       (fun _ _ _ _ => Subgroup.mem_top _)).2
     rw [top_inf_eq, inf_comm] at h
     exact h
   have hUU : commSub (commSub ⊤ E) E = commSub ⊤ E := by
-    have h0 := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := commSub ⊤ E)
+    have h0 := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := commSub ⊤ E)
       hstab).1
     rwa [hbot, bot_sup_eq] at h0
   obtain ⟨hdec, -⟩ :=
@@ -483,12 +454,12 @@ theorem sum_moved_le (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (hp2 :
     rw [commV_eq_commSub] at h
     exact (mem_stabSub.1 h u).2 hu
   have hbot : commSub ⊤ E ⊓ fixV E = ⊥ := by
-    have h := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := ⊤)
+    have h := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := ⊤)
       (fun _ _ _ _ => Subgroup.mem_top _)).2
     rw [top_inf_eq, inf_comm] at h
     exact h
   have hUU : commSub (commSub ⊤ E) E = commSub ⊤ E := by
-    have h0 := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := commSub ⊤ E)
+    have h0 := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := commSub ⊤ E)
       hstab).1
     rwa [hbot, bot_sup_eq] at h0
   obtain ⟨hdec, -⟩ :=
@@ -594,7 +565,7 @@ theorem dihedralDeg_le_two_mul_rk_commSub_hypPart (hW : ∀ w : W, w ^ 2 = 1) {p
   have hD₀hyp : D₀ ∈ hyperplanes p E := hD₀.1
   have hUne : hypPart E D₀ ≠ ⊥ := hD₀.2
   have hbotE : commSub ⊤ E ⊓ fixV E = ⊥ := by
-    have h := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := ⊤)
+    have h := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := ⊤)
       (fun _ _ _ _ => Subgroup.mem_top _)).2
     rw [top_inf_eq, inf_comm] at h
     exact h
@@ -688,7 +659,7 @@ theorem dihedralDeg_le_two_mul_rk_commSub_hypPart (hW : ∀ w : W, w ^ 2 = 1) {p
 
 theorem commSub_inf_fixV_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {E : Subgroup (MulAut W)} (hE : IsElemAbelian p E) : commSub ⊤ E ⊓ fixV E = ⊥ := by
-  have h := (B1.coprime_decomp hW (odd_card_of_isElemAbelian hp hp2 hE) (M := ⊤)
+  have h := (B1.coprime_decomp hW (h74_odd_card hp hp2 hE) (M := ⊤)
     (fun _ _ _ _ => Subgroup.mem_top _)).2
   rw [top_inf_eq, inf_comm] at h
   exact h
@@ -756,7 +727,7 @@ theorem rkIdx_fixV_closure_le_three_mul (hW : ∀ w : W, w ^ 2 = 1) {t x y z : M
   have hidx : (fixV (Subgroup.closure
       ({x * t * x⁻¹, y * t * y⁻¹, z * t * z⁻¹} : Set (MulAut W)))).index ≤
       (fixV (Subgroup.zpowers t)).index ^ 3 := by
-    rw [hcl, FixVLat.fixV_sup_eq, FixVLat.fixV_sup_eq]
+    rw [hcl, RankThree.S4Free.Stell.fixV_sup_eq_inf, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     calc (((fixV (Subgroup.zpowers (x * t * x⁻¹)) ⊓
           fixV (Subgroup.zpowers (y * t * y⁻¹))) ⊓
           fixV (Subgroup.zpowers (z * t * z⁻¹)))).index

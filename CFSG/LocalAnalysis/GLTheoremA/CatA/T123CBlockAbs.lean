@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CFacts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XTransport
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CLayer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,7 +54,7 @@ theorem card_center_quot_map (f : G →* H) (hf : ∀ g : G, f g = 1 → g ∈ S
     {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
     Nat.card (↥(K.map f) ⧸ Subgroup.center ↥(K.map f)) =
       Nat.card (↥K ⧸ Subgroup.center ↥K) := by
-  have hperf : Group.IsPerfect ↥K := ⟨I142N.commutator_top_of_comm_self_eq hK⟩
+  have hperf : Group.IsPerfect ↥K := ⟨Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hK⟩
   have hker : (f.subgroupMap K).ker ≤ Subgroup.center ↥K := by
     intro k hk
     rw [MonoidHom.mem_ker] at hk
@@ -80,12 +82,12 @@ theorem glaPComponent_map_subtype {p : ℕ} (hp : p.Prime) {S : Subgroup Ω} {Y 
     (hQ : IsComponentOf Q Y) (hdvd : p ∣ Nat.card (↥Q ⧸ Subgroup.center ↥Q)) :
     GLAPComponent p (Y.map S.subtype) (Q.map S.subtype) := by
   have hQ' := (Y10F.isComponentOf_map_iff S.subtype_injective).2 hQ
-  refine S12.glaPComponent_of_quasisimple' hp hQ'.2.1 hQ'.2.2 ?_
+  refine S10.glaPComponent_of_quasisimple hp hQ'.2.1 hQ'.2.2 ?_
   have hk : ∀ g : ↥S, S.subtype g = 1 → g ∈ Subgroup.center ↥S := fun g hg => by
     have h1 : g = 1 := Subtype.ext hg
     rw [h1]
     exact Subgroup.one_mem _
-  rw [card_center_quot_map S.subtype hk (I142N.comm_self_eq_of_commutator_top hQ.2.2.1)]
+  rw [card_center_quot_map S.subtype hk (commutator_self_eq_of_commutator_eq_top hQ.2.2.1)]
   exact hdvd
 
 theorem mem_centralizer_of_centMod_quasisimple {p : ℕ} (hp : p.Prime) {M : Subgroup Ω}
@@ -123,11 +125,6 @@ theorem mem_centralizer_of_centMod_quasisimple {p : ℕ} (hp : p.Prime) {M : Sub
   calc m * x = x * m * x⁻¹ * x := by rw [h2]
     _ = x * m := by group
 
-omit [Finite Ω] in
-theorem cs_zpowers (g : Ω) : cs (Subgroup.zpowers g) = cx g := by
-  rw [Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_closure {g}
-
 end Omega
 
 section Fix
@@ -164,8 +161,8 @@ theorem commutator_mem_fixSub {φ : MulAut G} {s c : G}
     refine ⟨(u * (φ u)⁻¹)⁻¹, Subgroup.inv_mem _ h3, by group⟩
   obtain ⟨z, hz, hzs⟩ := key s hs
   obtain ⟨z', hz', hzc⟩ := key c hc
-  rw [mem_fixSub, map_commutatorElement, hzs, hzc, I142N.comm_central_mul_left hz,
-    I142N.comm_central_mul_right hz']
+  rw [mem_fixSub, map_commutatorElement, hzs, hzc, StandardType.LinearFieldFix.commutator_mul_central_left hz,
+    StandardType.LinearFieldFix.commutator_mul_central_right hz']
 
 theorem map_fixSub_normal (φ : MulAut G) :
     (((fixSub φ).map (QuotientGroup.mk' (Subgroup.center G))).subgroupOf
@@ -293,7 +290,7 @@ theorem blockFact_inner {p : ℕ} (hp : p.Prime) {S D : Subgroup Ω} {x : Ω} (h
   obtain ⟨P', hP', hP'm⟩ := exists_component_lift_of_commutator_le Mo.π hπk
     (Mo.csImg_le_centralizer_img D) (Mo.csImg_normal le_rfl)
     (Mo.commutator_centralizer_img_le le_rfl) hPh
-  have hP'p : ⁅P', P'⁆ = P' := I142N.comm_self_eq_of_commutator_top hP'.2.2.1
+  have hP'p : ⁅P', P'⁆ = P' := commutator_self_eq_of_commutator_eq_top hP'.2.2.1
   have hP'd : p ∣ Nat.card (↥P' ⧸ Subgroup.center ↥P') := by
     rw [← card_center_quot_map Mo.π hπk hP'p, hP'm]
     exact hPd
@@ -309,7 +306,7 @@ theorem blockFact_inner {p : ℕ} (hp : p.Prime) {S D : Subgroup Ω} {x : Ω} (h
   obtain ⟨M', hM', hM'm⟩ := exists_component_lift_of_commutator_le Mo.π hπk
     (Mo.csImg_le_centralizer_img _) (Mo.csImg_normal hx'B)
     (Mo.commutator_centralizer_img_le hx'B) hMh
-  have hM'p : ⁅M', M'⁆ = M' := I142N.comm_self_eq_of_commutator_top hM'.2.2.1
+  have hM'p : ⁅M', M'⁆ = M' := commutator_self_eq_of_commutator_eq_top hM'.2.2.1
   have hM'd : p ∣ Nat.card (↥M' ⧸ Subgroup.center ↥M') := by
     rw [← card_center_quot_map Mo.π hπk hM'p, hM'm]
     exact hMd
@@ -376,7 +373,7 @@ theorem blockFact_field {p : ℕ} (hp : p.Prime) {S D : Subgroup Ω} {x x' : Ω}
   obtain ⟨Mh, hMh, hMd, hperf, hstab⟩ := hfld (ρ g') hpow hout
   obtain ⟨M', hM', hM'm⟩ := exists_component_lift_of_commutator_le π hπk (map_fixSub_le φ')
     (map_fixSub_normal φ') (commutator_fixSub_le φ') hMh
-  have hM'p : ⁅M', M'⁆ = M' := I142N.comm_self_eq_of_commutator_top hM'.2.2.1
+  have hM'p : ⁅M', M'⁆ = M' := commutator_self_eq_of_commutator_eq_top hM'.2.2.1
   have hM'd : p ∣ Nat.card (↥M' ⧸ Subgroup.center ↥M') := by
     rw [← card_center_quot_map π hπk hM'p, hM'm]
     exact hMd
@@ -385,7 +382,7 @@ theorem blockFact_field {p : ℕ} (hp : p.Prime) {S D : Subgroup Ω} {x x' : Ω}
     rw [hφ'def, fixSub_normalizerMonoidHom]
     exact Subgroup.map_subgroupOf_eq_of_le inf_le_left
   rw [hfix] at hM
-  obtain ⟨P, hP⟩ := T123C.exists_pComponent_of_layer_ne_bot hlay
+  obtain ⟨P, hP⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hlay
   have hPS : P ≤ S := hP.1.trans inf_le_left
   have hPx' : P ≤ S ⊓ cx x' := le_inf hPS (hP.1.trans (inf_le_right.trans
     (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hx'D))))
@@ -487,7 +484,7 @@ theorem blockFact_of_models
   have : Group.IsPerfect ↥S := ⟨hSq.1⟩
   have hpK₁ : p ∣ Nat.card K₁ := by
     by_contra hnd
-    apply S12.glaPPrimeCore_ne_top_of_glaPComponent hK₁
+    apply S10.bridge_O_ne_top hK₁
     refine top_le_iff.1 (le_sSup ⟨inferInstance, ?_⟩)
     rw [Subgroup.card_top]
     exact (Nat.Prime.coprime_iff_not_dvd hp).2 hnd

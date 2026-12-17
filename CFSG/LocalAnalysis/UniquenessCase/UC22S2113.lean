@@ -25,11 +25,13 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.InternalSecAutOn
 import CFSG.Quasithin.Background.InternalSecB4
 import CFSG.Quasithin.Background.SmithC27Star
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -210,12 +212,12 @@ theorem s21_13_of {D : Data G} {Ch : Choice2011 G} (h3 : S21_3 D Ch) (h5 : S21_5
     have hodd := uc22p21d_odd_orderOf_of_mem_calB1 c.hB0 b.2
     rw [Subgroup.orderOf_coe, hb] at hodd
     exact (Nat.not_odd_iff_even.mpr even_two) hodd
-  have hB3 := uc22s2113_isPGroup_three_of_isAlt hm5 e (uc22p2214_isSylowOf_inf D.sylowM hL.1)
+  have hB3 := uc22s2113_isPGroup_three_of_isAlt hm5 e (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1)
     D.sylowM.isPGroup hBN hBT hBab hBo fun b hb h1 => by
       by_contra hb1
       exact hthin (h3 hH c₀ L hL ⟨b, hb, hb1,
         uc22s2113_centralizesBar_of_inducedBarInfAutHom_eq_one hL.2.2 (hBN hb) h1⟩)
-  obtain ⟨p, hp, hpd, hp3⟩ := uc22p20o_prime_sub_one_ne_three (hn3 hH c)
+  obtain ⟨p, hp, hpd, hp3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three (hn3 hH c)
   have hpB : p ∣ Nat.card ↥c.B0 := by
     have hpi : p ∈ piSet c.B0 := by rw [c.hpi]; exact ⟨hp, hpd⟩
     exact hpi.2

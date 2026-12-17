@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofEightL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -37,7 +39,7 @@ theorem ent01_eq_zero_of_conj_mem_zpowers {a₀ : F} {x y : SU σ 3} (hx : x ∈
     (hy : y ∈ heisU hσ) (hya : a₀ * σ (ent01 y) ≠ ent01 y * σ a₀)
     (h : y * x * y⁻¹ ∈ Subgroup.zpowers x) : ent01 x = 0 := by
   obtain ⟨hxU, s, hs, hxs⟩ := hx
-  rcases eq_of_mem_zpowers_of_pow_three (pow_three_eq_one_of_mem_heisU hxU) h with h1 | h1 | h1
+  rcases mem_zpowers_cube (pow_three_eq_one_of_mem_heisU hxU) h with h1 | h1 | h1
   · have h2 := congrArg ent01 h1
     rw [ent01_conj hxU hy] at h2
     rw [h2]

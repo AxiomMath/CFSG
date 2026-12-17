@@ -72,12 +72,6 @@ theorem exists_rootPairs_single {τ : Tag}
   · exact ⟨_, _, _, RootPairs.of_check (e8_singleCheck i)⟩
 
 
-private theorem exists_adjData_valid {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    ∃ D : AdjData τ, D.Valid ∧ NoG2 τ := by
-  rcases hτ with rfl | hE
-  · exact ⟨_, f4Data_valid, noG2_F4⟩
-  · exact exists_adjData_valid_E hE
-
 theorem isExtraGood_xPar_single {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) (i : Fin τ.rank) (c : K) :
     IsExtraGood (xPar (rootOperatorFamily τ) (Pi.single i 1) c) := by

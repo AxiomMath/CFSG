@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,15 +25,6 @@ private lemma N_bar_mulVec (h : UnitaryFieldData p f K) {Y : Matrix (Fin n) (Fin
     exact map_bar_mulVec h Y v
   funext i
   simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, map_sub, hYbar]
-
-private lemma exists_mulVec_ne_zero {M : Matrix (Fin n) (Fin n) K} (hM : M ≠ 0) :
-    ∃ v : Fin n → K, M *ᵥ v ≠ 0 := by
-  by_contra! h
-  apply hM
-  ext i j
-  have hcol : M *ᵥ Pi.single j 1 = 0 := h (Pi.single j 1)
-  rw [Matrix.mulVec_single_one] at hcol
-  simpa [Matrix.col_apply] using congrFun hcol i
 
 private lemma X_mul_Y_eq {X Y : Matrix (Fin n) (Fin n) K} (hX : IsUnit X.det)
     (hXY : X * Y * X⁻¹ = Y⁻¹) : X * Y = Y⁻¹ * X := by
@@ -86,7 +78,7 @@ theorem exists_stable_isotropic_of_inverted_unipotent (h : UnitaryFieldData p f 
     intro hW
     rw [Submodule.eq_bot_iff] at hW
     by_cases hN2 : N ^ 2 = 0
-    · obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hN0
+    · obtain ⟨v, hv⟩ := lblk_exists_mulVec_ne_zero hN0
       have hw_mem : N *ᵥ v ∈ W := by
         rw [Submodule.mem_inf]
         constructor
@@ -95,7 +87,7 @@ theorem exists_stable_isotropic_of_inverted_unipotent (h : UnitaryFieldData p f 
         · rw [LinearMap.mem_range]
           exact ⟨v, by rw [Matrix.mulVecLin_apply]⟩
       exact hv (hW _ hw_mem)
-    · obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hN2
+    · obtain ⟨v, hv⟩ := lblk_exists_mulVec_ne_zero hN2
       have hw_mem : N ^ 2 *ᵥ v ∈ W := by
         rw [Submodule.mem_inf]
         constructor

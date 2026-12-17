@@ -39,7 +39,7 @@ theorem normalizer_LT_le (h : HypF91 T V L V₁ Vp H) {x : G} (hxLT : x ∈ L �
 theorem mem_H_of_conj_eq (h : HypF91 T V L V₁ Vp H) {g y : G} (hg : g ∈ L) (hy : y ∈ L ⊔ T)
     (hV : conjSub g⁻¹ V₁ = conjSub y⁻¹ V₁) : y * g⁻¹ ∈ H := by
   have hN : y * g⁻¹ ∈ Subgroup.normalizer (V₁ : Set G) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have := congrArg (conjSub y) hV
     rwa [← conjSub_mul, conjSub_inv_conjSub] at this
   have hLT : y * g⁻¹ ∈ L ⊔ T :=
@@ -55,7 +55,7 @@ theorem F96_1 (h : HypF91 T V L V₁ Vp H) {g y : G} (hg : g ∈ L) (hy : y ∈ 
   have key : ∀ X : Subgroup G, H ≤ Subgroup.normalizer (X : Set G) →
       conjSub g⁻¹ X = conjSub y⁻¹ X := fun X hX => by
     have e : g⁻¹ = y⁻¹ * (y * g⁻¹) := by group
-    rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hX hH)]
+    rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hX hH)]
   exact ⟨key H Subgroup.le_normalizer, key _ (le_normalizer_pCoreOf 2 H),
     key _ (le_normalizer_conjClosure Vp H), key _ (le_normalizer_conjClosure V H)⟩
 
@@ -69,7 +69,7 @@ theorem F96_2 (h : HypF91 T V L V₁ Vp H) {g g₀ : G} (hg : g ∈ L) (hg₀ : 
   have hsqH : (g₀ * g₀)⁻¹ ∈ H := Subgroup.inv_mem _ (h.L₁T_le_H hsq)
   have hQ2 : conjSub g₀⁻¹ (conjSub g₀⁻¹ (pCoreOf 2 H)) = pCoreOf 2 H := by
     rw [← conjSub_mul, show g₀⁻¹ * g₀⁻¹ = (g₀ * g₀)⁻¹ by group,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hsqH)]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hsqH)]
   constructor
   · rw [conjSub_inf, hQ, hQ2, hU]
   · rw [conjSub_inf, hQ, hQ2, hVH]
@@ -102,7 +102,7 @@ theorem F96_3 (h : HypF91 T V L V₁ Vp H) {g : G} (hne : conjSub g⁻¹ V₁ �
     rw [Subgroup.commutator_comm]; exact hQU
   have hbot : V₁ ⊓ conjSub g⁻¹ V₁ = ⊥ := by
     by_contra hne'
-    have hcard : Nat.card (conjSub g⁻¹ V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
+    have hcard : Nat.card (conjSub g⁻¹ V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
     have h1 : V₁ ≤ conjSub g⁻¹ V₁ := le_of_card_eq_two_of_inf_ne_bot h.card_V₁ hne'
     have h2 : V₁ = conjSub g⁻¹ V₁ :=
       Subgroup.eq_of_le_of_card_ge h1 (by rw [hcard, h.card_V₁])

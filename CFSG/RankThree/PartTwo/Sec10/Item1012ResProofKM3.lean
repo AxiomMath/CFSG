@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofAut
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec9.NormalizerL
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsU
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_elemAbelian_lt (hEF : partTwoE G = partTwoF G) {S : Subgroup G}
     (hy3 : y ^ 3 = 1) (hyB : ∀ b ∈ B, y * b = b * y) (hyn : y ∉ B) : False := by
   have hBE : B ∈ partTwoE G := ⟨hB, hB27, S, hS1, hS2, hBS⟩
   rw [hEF] at hBE
-  have he := Sec9.isElemAbelian_sup (Sec9.isElemAbelian_zpowers hy3) hB fun u hu b hb => by
+  have he := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hy3) hB fun u hu b hb => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     exact (Commute.zpow_left (hyB b hb) k).eq
   have hBeq := hBE.2.1 _ he le_sup_right
@@ -207,7 +208,7 @@ theorem mem_zpowers_of_mem_centralizer
     Sec4.card_zpowers_sup_zpowers hd3 hao hda (h.comm hdA h.a_mem)
   set Y₀ := Subgroup.zpowers a ⊔ Subgroup.zpowers d with hY₀
   have hY₀e : CFSG.Assembly.IsElemAbelian 3 Y₀ :=
-    Sec9.isElemAbelian_sup (Sec9.isElemAbelian_zpowers ha3) (Sec9.isElemAbelian_zpowers hd3)
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd3)
       fun u hu v hv => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv

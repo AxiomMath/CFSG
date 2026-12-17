@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtTriD4
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidConj
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -173,7 +174,7 @@ theorem setupRigid_of_descends_triD4 (S : LangSetup TwistTag.D4.tag L p) (hd : S
         (algebraMap K L).comp σ.toRingHom := RingHom.ext fun c => by
       change iterateFrobenius L r f (algebraMap K L c) = algebraMap K L (σ c)
       rw [iterateFrobenius_def, hσK, map_pow]
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   have hshift1 : ∀ x : S.Γ, Units.map (entrywiseHom (iterateFrobenius L r f))
       (x : ModGL TwistTag.D4.tag L) =

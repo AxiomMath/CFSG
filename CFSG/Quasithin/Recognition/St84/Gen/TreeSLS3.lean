@@ -241,7 +241,7 @@ theorem f112sl_localL2_baseA_of_sup_eq {L1 L2 S : Subgroup H}
     rw [hstab]
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    have hpc := CFSG.Quasithin.St84.pCoreOf_subgroupOf_map
+    have hpc := StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf
       (K := f112saNalpha L1 L2 S) (E := E) inf_le_left
     have hmem : (y : X.Universal) ∈
         (pCoreOf 2 ((f112saNalpha L1 L2 S).subgroupOf E)).map E.subtype :=

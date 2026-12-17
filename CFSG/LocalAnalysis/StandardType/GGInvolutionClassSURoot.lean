@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionLinearSU
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRestSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,14 +49,6 @@ theorem ggInvUMatrix_one (hn : 2 ≤ n) :
   split_ifs <;> first | rfl | (exfalso; omega)
 
 end Block
-
-theorem eq_of_mul_self_eq_mul_self_charTwo {F : Type*} [Field F] [CharP F 2] {x y : F}
-    (h : x * x = y * y) : x = y := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h0 : (x + y) * (x + y) = 0 := by linear_combination h + (x * y + y * y) * h2
-  have := mul_self_eq_zero.mp h0
-  rw [← CharTwo.sub_eq_add] at this
-  exact sub_eq_zero.mp this
 
 section Highest
 
@@ -163,7 +156,7 @@ theorem exists_conj_ggInvSU_of_mat_eq {σ : F ≃+* F} {n : ℕ} (hn : 2 ≤ n) 
     rintro rfl
     rw [mul_zero, inv_eq_zero] at hβ
     exact hc0 hβ
-  have hσβ : σ β = β := eq_of_mul_self_eq_mul_self_charTwo (by rw [← map_mul, ← hβ, map_inv₀, hσc])
+  have hσβ : σ β = β := eq_of_mul_self_eq_mul_self (by rw [← map_mul, ← hβ, map_inv₀, hσc])
   have hb : β⁻¹ + σ β⁻¹ = 0 := by rw [map_inv₀, hσβ]; exact CharTwo.add_self_eq_zero _
   have hβ' : -β + σ (-β) = 0 := by rw [map_neg, hσβ]; exact CharTwo.add_self_eq_zero _
   let xb : SU σ n := longRootHom σ hi (Multiplicative.ofAdd ⟨β⁻¹, hb⟩)

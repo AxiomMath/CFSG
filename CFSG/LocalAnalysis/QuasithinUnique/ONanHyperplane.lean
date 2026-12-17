@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.ONanBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

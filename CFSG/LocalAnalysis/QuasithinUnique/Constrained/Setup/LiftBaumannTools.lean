@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDelB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,12 +18,6 @@ section Tools
 variable {V : Type v} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {F : Type} [Field F]
   [Fintype F] [Fintype (ℙ F (Fin 2 → F))] [DecidableEq (ℙ F (Fin 2 → F))]
   {H T : Subgroup (V ≃ₗ[ZMod 2] V)} {n r : ℕ} {Lc : Fin r → Subgroup (V ≃ₗ[ZMod 2] V)}
-
-omit [Finite V] in
-theorem add_self_eq_zero_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [h2, zero_smul]
 
 omit [Finite V] in
 theorem blockB_apply_mem_I (ctx : FamilyCtx H T n F r Lc) {i : Fin r} {b : V ≃ₗ[ZMod 2] V}
@@ -54,7 +49,7 @@ theorem normalizes_of_fixed (ctx : FamilyCtx H T n F r Lc) {t : V ≃ₗ[ZMod 2]
         · simp [x, hki, hkj]
     have hsum : ∑ k, x k = 0 := by
       rw [Finset.sum_eq_add i j (Ne.symm hji)]
-      · simp [x, hji, add_self_eq_zero_zmod2]
+      · simp [x, hji, f2_add_self]
       · intro k _ hk
         simp [x, hk.1, hk.2]
       · intro h

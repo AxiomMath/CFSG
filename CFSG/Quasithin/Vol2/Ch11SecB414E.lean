@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414D
 public import CFSG.Quasithin.Vol2.Ch11SecB414C
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -35,11 +37,6 @@ theorem swapIdx_swapIdx (x : TIdx 2 (fun _ => α) (fun _ => β)) :
 @[expose] def galInv (v : TIdx 2 (fun _ => α) (fun _ => β) → F) :
     TIdx 2 (fun _ => α) (fun _ => β) → F :=
   fun x => v (swapIdx α β x) ^ 2
-
-omit [CharP F 2] in
-theorem pow_four_eq (hF : Fintype.card F = 4) (z : F) : z ^ 4 = z := by
-  rw [← hF]
-  exact FiniteField.pow_card z
 
 omit [Fintype F] in
 theorem galInv_add (v w : TIdx 2 (fun _ => α) (fun _ => β) → F) :
@@ -164,7 +161,7 @@ theorem false_of_stable_label (hF : Fintype.card F = 4) [Finite U]
   by_cases hinj : Function.Injective H
   · exact false_of_injective_stable α β hF hirr hH hinj
   let _ : DecidableEq F := Classical.decEq F
-  have : Nontrivial U := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+  have : Nontrivial U := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
   have hF' : Fintype.card F = 2 ^ 2 := by
     rw [hF]
     norm_num

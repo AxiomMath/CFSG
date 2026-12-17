@@ -83,15 +83,13 @@ theorem unique_R (N : Subgroup J2Syl) (hN : N.Normal) (h : IsQ8D8 N) : N = R := 
     · exact hne1 h4
     · exact hne2 h4
   have hle : N ≤ R := by
-    obtain ⟨y, hyN, hyW⟩ := IsConcreteLE.not_le_iff_exists.1 hNW
+    obtain ⟨y, hyN, hyW⟩ := not_le_iff_exists_mem_notMem.1 hNW
     intro n hn
     by_cases hnW : n ∈ W
     · exact mem_R_criterion y n hyW (hsq' y hyN) hnW (hsq' n hn)
         (hsq' (n * y) (N.mul_mem hn hyN))
     · exact mem_R_of_sq n hnW (hsq' n hn)
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, card_R])
-
-theorem z0_mem_R : z0 ∈ R := by decide +kernel
 
 theorem invol_R : ∀ s : J2Syl, (s ∈ R ∧ s ≠ 1 ∧ s * s = 1) ↔
     ((s ∈ U ∧ s ≠ 1) ∨ (s ∉ W ∧ s * s = 1)) := by decide +kernel

@@ -147,7 +147,7 @@ theorem theta_eq_bot_of_commute
     refine ⟨⟨hperf⟩, φ.isSimpleGroup, ?_⟩
     exact ⟨φ.symm a, φ.symm b, fun h => hab (by simpa using congrArg φ h)⟩
   have hmodel' : StatedClassicalModel (J ⧸ Subgroup.center J) .PSU 4 2 f :=
-    Equivariance.statedClassicalModel_of_mulEquiv φ.symm hmodel
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv φ.symm hmodel
   have hcen := psuFourEvenCenterTrivial_of_multipliers hGA J f hf hqs hmodel'
   rw [← hZθ]
   exact hcen

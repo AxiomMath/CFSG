@@ -104,7 +104,7 @@ theorem not_c6
     obtain ⟨e⟩ : Nonempty (↥(modO2Image (NR T U) K) ≃* alternatingGroup (Fin 7)) := hK7
     have hYc : Nat.card ↥(modO2Image (NR T U) (YY L U V)) = 168 := by
       rcases hB with hB | hB
-      · exact (hD.false_of_card (card_alt_five hB) (by norm_num)).elim
+      · exact (hD.false_of_card (L32A.C.card_of_isAlt_five hB) (by norm_num)).elim
       · exact Vol2.Ch11.SecB.card_isPSL_three_two_one hB
     have hker' : IsPGroup 2 (e.toMonoidHom.comp ψ).ker := by
       have : (e.toMonoidHom.comp ψ).ker = ψ.ker := by

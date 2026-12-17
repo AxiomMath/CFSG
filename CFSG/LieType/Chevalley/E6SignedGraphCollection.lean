@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphCollectionData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -246,7 +247,7 @@ theorem torusFixed_le_normalizer_negFixed :
 
 theorem torusFixed_le_normalizer_rootGenerated :
     torusFixed K ≤ Subgroup.normalizer (rootGenerated K : Set (ModGL TwistTag.E6.tag K)) :=
-  fun _ hh => mem_normalizer_sup_of_mem (torusFixed_le_normalizer_posFixed hh)
+  fun _ hh => mem_normalizer_sup' (torusFixed_le_normalizer_posFixed hh)
     (torusFixed_le_normalizer_negFixed hh)
 
 theorem torusFixed_inf_posFixed

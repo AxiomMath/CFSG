@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Griess.ProductInvariance
 public import CFSG.Monster.Griess.AxisSpectrum
 public import CFSG.Monster.IsolatedAxesBasis
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -64,28 +65,18 @@ theorem ratVec_vMinus (i j : Fin 24) :
   simp only [ratVec, vMinus, eℤ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
   split_ifs <;> norm_num
 
-theorem vecMulVec_single_single (i j : Fin 24) :
-    vecMulVec (Pi.single i (1 : ℚ)) (Pi.single j 1) = Matrix.single i j 1 := by
-  ext k l
-  simp only [vecMulVec_apply, Pi.single_apply, Matrix.single_apply]
-  rcases eq_or_ne k i with rfl | hk
-  · rcases eq_or_ne l j with rfl | hl
-    · simp
-    · simp [hl, Ne.symm hl]
-  · simp [hk, Ne.symm hk]
-
 theorem projMat_vPlus_sub_vMinus (i j : Fin 24) :
     projMat (vPlus i j) - projMat (vMinus i j) = Matrix.single i j 1 + Matrix.single j i 1 := by
   rw [projMat, projMat, ratVec_vPlus, ratVec_vMinus]
   simp only [add_vecMulVec, vecMulVec_add, sub_vecMulVec, vecMulVec_sub, smul_vecMulVec,
-    vecMulVec_smul, vecMulVec_single_single]
+    vecMulVec_smul, vecMulVec_single]
   module
 
 theorem projMat_vPlus_add_vMinus (i j : Fin 24) :
     projMat (vPlus i j) + projMat (vMinus i j) = Matrix.single i i 1 + Matrix.single j j 1 := by
   rw [projMat, projMat, ratVec_vPlus, ratVec_vMinus]
   simp only [add_vecMulVec, vecMulVec_add, sub_vecMulVec, vecMulVec_sub, smul_vecMulVec,
-    vecMulVec_smul, vecMulVec_single_single]
+    vecMulVec_smul, vecMulVec_single]
   module
 
 theorem isShortCoord_rMinus {i j : Fin 24} (hij : i < j) : IsShortCoord (coordOf (rMinus i j)) :=
@@ -238,13 +229,13 @@ theorem tensor_mem_axisSpan (η : ZMod 2) (c : C₀) (i : Fin 24) :
   rcases hη η with rfl | rfl
   · have e : sgn (P ((c : C) : Fin 24 → ZMod 2)) • tbasis (.inr (.inr (.inl (c, i, 2)))) =
         ((0 : symMat), (0 : SpaceX), tensor (Spin.E 0 c) (Pi.single i 1)) := by
-      rw [tbasis_odd_two, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero, smul_smul, sgn_sq,
+      rw [tbasis_odd_two, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero, smul_smul, CFSG.Monster.sgn_mul_self,
         one_smul]
     rw [← e]
     exact axisSpan.smul_mem _ (tbasis_odd_mem_axisSpan c i 2)
   · have e : sgn (((c : C) : Fin 24 → ZMod 2) i) • tbasis (.inr (.inr (.inl (c, i, 1)))) =
         ((0 : symMat), (0 : SpaceX), tensor (Spin.E 1 c) (Pi.single i 1)) := by
-      rw [tbasis_odd_one, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero, smul_smul, sgn_sq,
+      rw [tbasis_odd_one, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero, smul_smul, CFSG.Monster.sgn_mul_self,
         one_smul]
     rw [← e]
     exact axisSpan.smul_mem _ (tbasis_odd_mem_axisSpan c i 1)
@@ -253,7 +244,7 @@ theorem basisB_mem_axisSpan (k : BIdx) : basisB k ∈ axisSpan := by
   rcases k with z | c | ⟨⟨η, c⟩, i⟩
   · rw [basisB_inl]
     exact basisA_mem_axisSpan z
-  · rw [basisB_inr_inl, ← Xlift_rep_eq c]
+  · rw [basisB_inr_inl, ← Visible.Xlift_rep c]
     exact Xlift_mem_axisSpan (isShortCoord_rep c)
   · rw [basisB_inr_inr]
     exact tensor_mem_axisSpan η c i

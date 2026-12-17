@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.A318PQR2
 public import CFSG.Quasithin.EmptyFaithful.R3c18WD4
 public import CFSG.Quasithin.H13.VolIA36
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

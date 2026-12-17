@@ -19,20 +19,10 @@ section Basis
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spForm_ll (i j : Fin r) :
-    spForm r K (Pi.single (Sum.inl i) 1) (Pi.single (Sum.inl j) 1) = 0 := by
-  simp [spForm_apply, symGram, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks]
-
 theorem spForm_lr (i j : Fin r) :
     spForm r K (Pi.single (Sum.inl i) 1) (Pi.single (Sum.inr j) 1) = if i = j then 1 else 0 := by
   simp [spForm_apply, symGram, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks,
     Matrix.one_apply]
-
-theorem spForm_rl (i j : Fin r) :
-    spForm r K (Pi.single (Sum.inr i) 1) (Pi.single (Sum.inl j) 1) = if i = j then -1 else 0 := by
-  simp [spForm_apply, symGram, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks,
-    Matrix.one_apply]
-  split_ifs <;> simp
 
 theorem spForm_rr (i j : Fin r) :
     spForm r K (Pi.single (Sum.inr i) 1) (Pi.single (Sum.inr j) 1) = 0 := by

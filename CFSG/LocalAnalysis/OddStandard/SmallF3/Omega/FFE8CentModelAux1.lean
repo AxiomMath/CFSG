@@ -55,7 +55,7 @@ theorem ffOutFFE8CentModel_trace_signChange (fr : PFrame Q ι c) (K : Finset ι)
     LinearMap.trace (ZMod 3) V ((fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V).toLinearMap =
       (Fintype.card ι : ZMod 3) - 2 * K.card := by
   rw [LinearMap.trace_eq_matrix_trace (ZMod 3) fr.b, ← sum_ite_neg_one K]
-  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
+  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap,
     fr.signChange_basis]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hi : i ∈ K <;> simp [hi]
@@ -70,7 +70,7 @@ theorem ffOutFFE8CentModel_trace_neg (fr : PFrame Q ι c) (K : Finset ι) {γ : 
     ext w
     have h1 := h (γ.symm w)
     rw [LinearEquiv.apply_symm_apply] at h1
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.neg_apply]
     rw [h1, neg_neg]
   have h2 := LinearMap.trace_conj' ((fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V).toLinearMap γ

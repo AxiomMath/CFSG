@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofWeyl
 public import CFSG.RankThree.PartOne.KF4.LongA2Frame
 public import CFSG.RankThree.PartOne.KF4.ShortA2Frame
 public import CFSG.RankThree.PartOne.KE.StabGeneral
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem kernel_cases {α : Fin Tag.F4.rank → ℤ} (hα : IsRoot Tag.F4 α)
   have hcheck := kernelCheck_eq
   simp only [kernelCheck, List.all_eq_true, List.mem_range] at hcheck
   have hlen : Tag.F4.rootCertificate.roots.length = 48 :=
-    CFSG.Monster.B.Geometry.f4_roots_length
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length
   have h1 := hcheck k (hlen ▸ hk)
   have h3' : Tag.F4.rootCertificate.root k 1 % 3 = 0 := Int.emod_eq_zero_of_dvd h3
   simp only [h3', beq_self_eq_true, Bool.not_true, Bool.false_or, List.any_eq_true,
@@ -94,7 +95,7 @@ theorem not_isRoot_add_sigma {i j k l : Fin 3} (hij : i ≠ j) (hkl : k ≠ l) :
   simp only [sumCheck, List.all_eq_true, List.mem_finRange, true_implies, Bool.or_eq_true,
     beq_iff_eq, List.mem_range, bne_iff_ne, ne_eq] at hcheck
   have hlen : Tag.F4.rootCertificate.roots.length = 48 :=
-    CFSG.Monster.B.Geometry.f4_roots_length
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length
   rcases hcheck i j k l with (h1 | h1) | h1
   · exact hij h1
   · exact hkl h1
@@ -273,10 +274,6 @@ theorem rootDiagUnit_pow' (a : Fin Tag.F4.rank → Lˣ) (n : ℕ) :
 
 variable {ζ : Lˣ}
 
-theorem zpow_eq_one_iff_three_dvd (hζ : orderOf ζ = 3) (n : ℤ) : ζ ^ n = 1 ↔ (3 : ℤ) ∣ n := by
-  rw [← orderOf_dvd_iff_zpow_eq_one, hζ]
-  norm_cast
-
 theorem mem_rootCharKernel_bStd (hζ : orderOf ζ = 3) {α : Fin Tag.F4.rank → ℤ} :
     α ∈ rootCharKernel (bStd ζ) ↔ IsRoot Tag.F4 α ∧ (3 : ℤ) ∣ α 1 := by
   show IsRoot _ α ∧ rootChar _ α = 1 ↔ _
@@ -363,14 +360,6 @@ theorem mem_set_basic : sigmaL 0 1 ∈ setL ∧ sigmaL 1 2 ∈ setL ∧ f4ShortS
     f4ShortSigma 2 1 ∈ setS :=
   ⟨⟨0, 1, by decide, rfl⟩, ⟨1, 2, by decide, rfl⟩, ⟨1, 0, by decide, rfl⟩, ⟨2, 1, by decide, rfl⟩⟩
 
-theorem rootChar_mul' (a b : Fin Tag.F4.rank → Lˣ) (v : Fin Tag.F4.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_inv' (a : Fin Tag.F4.rank → Lˣ) (v : Fin Tag.F4.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
 theorem bStd_pow_three (hζ : orderOf ζ = 3) : bStd ζ ^ 3 = 1 := by
   rw [bStd, ← Pi.mulSingle_pow, ← hζ, pow_orderOf_eq_one, Pi.mulSingle_one]
 
@@ -417,21 +406,13 @@ theorem rootDiagUnit_bStd_mem_rangeL (hζ : orderOf ζ = 3) :
     rw [e]
     exact pow_mem hcX 2
 
-theorem exists_cube_root (a : Lˣ) : ∃ r : Lˣ, r ^ 3 = a := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (a : L) (n := 3) (by norm_num)
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by norm_num)] at hz
-    exact a.ne_zero hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hz])⟩
-
 theorem rootDiagUnit_mem_sup (hζ : orderOf ζ = 3) (c : Fin Tag.F4.rank → Lˣ) :
     rootDiagUnit Tag.F4 c ∈ (rhoL L).range ⊔ (f4rhoShort L).range := by
   obtain ⟨e01, e12, e10, e21⟩ := sigma_values
   obtain ⟨m01, m12, m10, m21⟩ := mem_set_basic
   set x : Lˣ := c 0 with hx
   set y : Lˣ := rootChar c (sigmaL 1 2) with hy
-  obtain ⟨r, hr⟩ := exists_cube_root (y * x⁻¹)
+  obtain ⟨r, hr⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.exists_cube_root (y * x⁻¹)
   set D₁ : SL(3, L) := ⟨Matrix.diagonal ![(x : L) * r, r, r * ((y⁻¹ : Lˣ) : L)], by
     rw [Matrix.det_diagonal, Fin.prod_univ_three]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -460,7 +441,7 @@ theorem rootDiagUnit_mem_sup (hζ : orderOf ζ = 3) (c : Fin Tag.F4.rank → Lˣ
     have hr0 : (r : L) ≠ 0 := r.ne_zero
     have hy0 : (y : L) ≠ 0 := y.ne_zero
     field_simp
-  obtain ⟨s, hs⟩ := exists_cube_root (c 2 ^ 2 * c 3)⁻¹
+  obtain ⟨s, hs⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.exists_cube_root (c 2 ^ 2 * c 3)⁻¹
   set D₂ : SL(3, L) := ⟨Matrix.diagonal ![(s : L), (c 2 : L) * s, (c 3 : L) * (c 2 : L) * s], by
     rw [Matrix.det_diagonal, Fin.prod_univ_three]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -495,7 +476,7 @@ theorem rootDiagUnit_mem_sup (hζ : orderOf ζ = 3) (c : Fin Tag.F4.rank → Lˣ
   set e := c * (c₁ * c₂)⁻¹ with he
   have hchar : ∀ v, rootChar e v = rootChar c v * (rootChar c₁ v * rootChar c₂ v)⁻¹ := by
     intro v
-    rw [he, rootChar_mul', rootChar_inv', rootChar_mul']
+    rw [he, ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple', rootChar_inv', ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple']
   have hc0 : rootChar c (sigmaL 0 1) = x := by
     rw [e01, rootChar_vec]
     simp [hx]

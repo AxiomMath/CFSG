@@ -10,6 +10,8 @@ import CFSG.Sporadic.Bridge.HSSurj
 import CFSG.Sporadic.Bridge.RuSurj
 public import CFSG.RankThree.Native.HSMcLFiveData
 public import CFSG.RankThree.PartOne.KS.RuFiveData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -187,7 +189,7 @@ theorem kFactNineThreeNoTwoAt_hs :
   refine kFactNineThreeNoTwoAt_of_autModel Nat.prime_five (by norm_num) hs_autModel
     (hs_autModel.le (hQP hxQ)) hC hAC hAn hAP (by rw [hA]; norm_num) hAexp hZ hZA ?_
     ⟨hs100Equiv.symm.trans e⟩
-  rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_five, card_hs100P]
+  rw [orderOf_two_zmod_five, card_hs100P]
   norm_num
 
 open CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier in
@@ -204,7 +206,7 @@ theorem kFactNineThreeNoTwoAt_ru :
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Ru.nonempty_mulEquiv
   refine kFactNineThreeNoTwoAt_of_autModel Nat.prime_five (by norm_num) ru_autModel (hQP hxQ) hC
     hAC hAn hAP (by rw [hA]; norm_num) hAexp hZ hZA ?_ ⟨ruEquivP.symm.trans e⟩
-  rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_five, card_ruP_five]
+  rw [orderOf_two_zmod_five, Sporadic.RuSchreier.card_ruP]
   norm_num
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111

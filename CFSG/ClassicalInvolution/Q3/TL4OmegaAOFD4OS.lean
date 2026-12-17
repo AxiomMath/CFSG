@@ -24,7 +24,7 @@ theorem exists_cplx_comm_of_involution {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
     (haa : a * a = 1) :
     ∃ y : V₈ ≃ₗ[𝔽₃] V₈, y ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ ∧ (∀ v, y (y v) = -v) ∧
       y * a = a * y := by
-  have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have hQ := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   obtain ⟨θ, hθO, hθ⟩ := exists_standardizing_n h2 hQ haa (fun v => by rw [hsim, neg_one_mul])
@@ -59,7 +59,7 @@ theorem exists_cplx_comm_of_involution {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
 
 theorem simFam_neg_one_one : SimFam (-1) 1 := by
   intro a hsim ha2 β hodd hβ
-  have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have haa : a * a = 1 := LinearEquiv.ext fun v => by
     rw [mul_apply_eq_comp, ha2, one_smul]
     rfl

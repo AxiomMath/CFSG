@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 
 import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -121,12 +122,6 @@ private theorem exists_alternatingGroup_le_closure_of_isConj {s s' : Perm (Fin 7
     simp only [Set.image_insert_eq, Set.image_singleton]
   rw [← himg]
   exact alternatingGroup_le_closure_image_conj k h
-
-private theorem cycleType_two :
-    (swap (0 : Fin 7) 1 * swap 2 3).cycleType = Multiset.replicate 2 2 := by
-  have h := cycleType_swap_mul_swap_of_nodup (α := Fin 7) (x := 0) (y := 1) (z := 2) (t := 3)
-    (by decide)
-  simpa using h
 
 private theorem cycleType_three :
     (swap (0 : Fin 7) 1 * swap 2 3 * swap 4 5).cycleType = Multiset.replicate 3 2 := by

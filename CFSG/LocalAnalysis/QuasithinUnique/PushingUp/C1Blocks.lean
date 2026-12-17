@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Squares
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,12 +64,9 @@ theorem blockQ_isPGroup [Finite G] (L : Subgroup G) : IsPGroup 2 (blockQ L) :=
 theorem le_normalizer_blockQ [Finite G] (L : Subgroup G) : L ≤ normalizer (blockQ L : Set G) :=
   CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 L
 
-theorem blockQ_le (L : Subgroup G) : blockQ L ≤ L :=
-  CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L
-
 theorem le_normalizer_blockU [Finite G] (L : Subgroup G) : L ≤ normalizer (blockU L : Set G) := by
   intro g hg
-  rw [← conjSubgroup_eq_iff_mem_normalizer, blockU, conjSubgroup_commutator,
+  rw [← conjSubgroup_eq_iff_mem_normalizer, blockU, E3.conjSubgroup_commutator,
     conjSubgroup_eq_self (le_normalizer_blockQ L hg),
     conjSubgroup_eq_self (Subgroup.le_normalizer hg)]
 
@@ -78,16 +81,13 @@ theorem commutator_blockU_le [Finite G] (L : Subgroup G) : ⁅blockU L, L⁆ ≤
 
 variable {L : Subgroup G}
 
-theorem blockU_le_blockQ (hL : IsShort2 L) : blockU L ≤ blockQ L := fun _ hx =>
-  (hL.2.2.1.1 hx).1
-
 theorem blockU_comm (hL : IsShort2 L) : ∀ u ∈ blockU L, ∀ q ∈ blockQ L, u * q = q * u :=
   fun _ hu q hq => ((Subgroup.mem_centralizer_iff.mp (hL.2.2.1.1 hu).2) q hq).symm
 
 theorem blockU_sq (hL : IsShort2 L) : ∀ u ∈ blockU L, u ^ 2 = 1 := hL.2.2.1.2
 
 theorem elemAb2_blockU (hL : IsShort2 L) : ElemAb2 (blockU L) :=
-  ⟨fun a ha b hb => blockU_comm hL a ha b (blockU_le_blockQ hL hb), blockU_sq hL⟩
+  ⟨fun a ha b hb => blockU_comm hL a ha b (H13.Ch4.G2Ru.blockU_le_blockQ hL hb), blockU_sq hL⟩
 
 theorem isPGroup_blockU (hL : IsShort2 L) : IsPGroup 2 (blockU L) := fun g =>
   ⟨1, Subtype.ext (by simpa using blockU_sq hL g g.2)⟩
@@ -132,28 +132,13 @@ theorem commutator_mem_blockU_of_mem_blockQ [Finite G] (hL : IsShort2 L) {y : G}
     exact commutator_mem_blockU' hl hw
 
 
-theorem le_pCoreOf_of_normalized {N K : Subgroup G} (hNK : N ≤ K)
-    (hK : K ≤ normalizer (N : Set G)) (hN : IsPGroup 2 N) : N ≤ pCoreOf 2 K :=
-  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 N K hNK
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hK) hN
-
-theorem exists_pow_eq_one_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {y : G} (hy : y ∈ P) :
-    ∃ k : ℕ, y ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer, conjSubgroup_sup, conjSubgroup_eq_self hA,
-    conjSubgroup_eq_self hB]
-
 theorem mem_normalizer_blockQ {g : G} (hg : g ∈ normalizer (L : Set G)) :
     g ∈ normalizer (blockQ L : Set G) := by
   rw [← conjSubgroup_eq_iff_mem_normalizer, blockQ, conjSubgroup_pCoreOf, conjSubgroup_eq_self hg]
 
 theorem mem_normalizer_blockU {g : G} (hg : g ∈ normalizer (L : Set G)) :
     g ∈ normalizer (blockU L : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer, blockU, conjSubgroup_commutator,
+  rw [← conjSubgroup_eq_iff_mem_normalizer, blockU, E3.conjSubgroup_commutator,
     conjSubgroup_eq_self hg, conjSubgroup_eq_self (mem_normalizer_blockQ hg)]
 
 theorem mem_normalizer_blockZ {g : G} (hg : g ∈ normalizer (L : Set G)) :
@@ -190,7 +175,7 @@ theorem inf_centralizer_blockU_le [Finite G] (hL : IsShort2 L) :
   have hCN : C ≤ normalizer (blockQ L : Set G) := hCL.trans (le_normalizer_blockQ L)
   have hX2 : IsPGroup 2 (C ⊔ blockQ L : Subgroup G) := by
     intro g
-    obtain ⟨c, hc, q, hq, hg⟩ := mem_sup_of_le_normalizer hCN g.2
+    obtain ⟨c, hc, q, hq, hg⟩ := mem_sup_of_normalizer hCN g.2
     have hcq : (g : G) * g ∈ blockQ L := by
       rw [hg]
       have e : c * q * (c * q) = (c * c) * (c⁻¹ * q * c) * q := by group
@@ -206,11 +191,11 @@ theorem inf_centralizer_blockU_le [Finite G] (hL : IsShort2 L) :
       _ = 1 := hm'
       _ = ((1 : (C ⊔ blockQ L : Subgroup G)) : G) := rfl
   have hCQ : ∀ g ∈ L, g ∈ normalizer ((C : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer (le_normalizer_blockU L hg))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (le_normalizer_blockU L hg))
   have hLX : L ≤ normalizer ((C ⊔ blockQ L : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_sup (hCQ g hg) (le_normalizer_blockQ L hg)
-  exact le_sup_left.trans (le_pCoreOf_of_normalized (sup_le hCL (blockQ_le L)) hLX hX2)
+    mem_normalizer_sup' (hCQ g hg) (le_normalizer_blockQ L hg)
+  exact le_sup_left.trans (le_pCoreOf_of_normalized (sup_le hCL (Setup.Campbell.blockQ_le_self L)) hLX hX2)
 
 theorem commutator_mul_of_comm {U : Subgroup G} (hU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {y : G}
     (hy : y ∈ normalizer (U : Set G)) {u v : G} (hu : u ∈ U) (hv : v ∈ U) :
@@ -299,24 +284,6 @@ theorem exists_mem_diff_commutator_mem {U Z : Subgroup G}
   exact (hnot (2 ^ k)).2 (h1 ▸ Z.one_mem)
 
 
-theorem exists_pow_mem_of_mem_sup {L R : Subgroup G} (hR : IsPGroup 2 R)
-    (hRN : R ≤ normalizer (L : Set G)) {g : G} (hg : g ∈ L ⊔ R) : ∃ k : ℕ, g ^ 2 ^ k ∈ L := by
-  rw [sup_comm] at hg
-  obtain ⟨r, hr, l, hl, rfl⟩ := mem_sup_of_le_normalizer hRN hg
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR hr
-  have hpow : ∀ n : ℕ, ∃ l' ∈ L, (r * l) ^ n = r ^ n * l' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ n ih =>
-      obtain ⟨l', hl', he⟩ := ih
-      refine ⟨(r⁻¹ * l' * r) * l, mul_mem ?_ hl, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp (hRN (inv_mem hr)) l').mp hl'
-        simpa using this
-      · rw [pow_succ, he]; simp [pow_succ, mul_assoc]
-  obtain ⟨l', hl', he⟩ := hpow (2 ^ k)
-  exact ⟨k, by rw [he, hk, one_mul]; exact hl'⟩
-
 theorem commutator_conj_blockU [Finite G] (hL : IsShort2 L) {y l u : G}
     (hyU : y ∈ normalizer (blockU L : Set G)) (hl : l ∈ L)
     (hc : y * l * y⁻¹ * l⁻¹ ∈ blockQ L) (hu : u ∈ blockU L) :
@@ -382,7 +349,7 @@ theorem commute_blockU_of_mem [Finite G] (hL : IsShort2 L) {y : G}
       have := fwd l⁻¹ (inv_mem hl) _ hx
       simpa [mul_assoc] using this
   have hne : ∃ u ∈ blockU L, u ∉ blockZ L :=
-    (IsConcreteLE.lt_iff_le_and_exists.mp hL.2.2.2.2.1).2
+    (lt_iff_le_and_exists_mem_notMem.mp hL.2.2.2.2.1).2
   obtain ⟨u₁, hu₁, hu₁Z, hu₁c⟩ := exists_mem_diff_commutator_mem hUab hU2 hyU hy2 hne
   have hWU' : W = blockU L := by
     rcases hL.2.2.2.2.2 W hZW hWU hLW with h | h
@@ -445,7 +412,7 @@ theorem commutator_mem_blockQ_of_mem_pCoreOf [Finite G] {H : Subgroup G} (hLH : 
   have hLP : L ⊓ pCoreOf 2 H ≤ blockQ L := by
     refine le_pCoreOf_of_normalized inf_le_left ?_ (hP2.to_le inf_le_right)
     intro g hg
-    exact mem_normalizer_inf (Subgroup.le_normalizer hg) (hPnorm (hLH hg))
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hPnorm (hLH hg))
   exact hLP ⟨h1, h2⟩
 
 theorem inf_centralizer_blockU_eq [Finite G] (hL : IsShort2 L) {H : Subgroup G} (hLH : L ≤ H)
@@ -462,20 +429,20 @@ theorem inf_centralizer_blockU_eq [Finite G] (hL : IsShort2 L) {H : Subgroup G} 
       have hgm : (g : G) ^ 2 ^ m ∈ C := pow_mem g.2 _
       have hgmQ : (g : G) ^ 2 ^ m ∈ blockQ L :=
         inf_centralizer_blockU_le hL ⟨hm, hgm.2⟩
-      obtain ⟨j, hj⟩ := exists_pow_eq_one_of_isPGroup (blockQ_isPGroup L) hgmQ
+      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (blockQ_isPGroup L) hgmQ
       refine ⟨m + j, Subtype.ext ?_⟩
       calc ((g ^ 2 ^ (m + j) : C) : G) = ((g : G) ^ 2 ^ m) ^ 2 ^ j := by
             rw [Subgroup.coe_pow, ← pow_mul, ← pow_add]
         _ = 1 := hj
         _ = ((1 : C) : G) := rfl
     have hCnorm : H ≤ normalizer (C : Set G) := fun g hg =>
-      mem_normalizer_inf (Subgroup.le_normalizer hg)
-        (mem_normalizer_centralizer (mem_normalizer_blockU (hHN hg)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+        (mem_normalizer_centralizer_of_mem (mem_normalizer_blockU (hHN hg)))
     exact le_pCoreOf_of_normalized inf_le_left hCnorm hC2
   · intro y hy
     refine ⟨hPH hy, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
     have hyN : y ∈ normalizer (L : Set G) := hHN (hPH hy)
-    have hy2 := exists_pow_eq_one_of_isPGroup hP2 hy
+    have hy2 := exists_pow_two_pow_eq_one hP2 hy
     have hyL : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ blockQ L := fun l hl =>
       commutator_mem_blockQ_of_mem_pCoreOf hLH hHN hy hl
     exact commute_blockU_of_mem hL hyN hy2 hyL u hu
@@ -511,7 +478,7 @@ theorem mem_blockQ_of_mul_mem [Finite G] (hL : IsShort2 L) {L' Mx : Subgroup G}
   have hM₁2 : IsPGroup 2 M₁ := by
     intro g
     obtain ⟨hgL, b', hb', hgb⟩ := g.2
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hMx2 hgb
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hMx2 hgb
     have hcomm : Commute (g : G) b' := hc g hgL b' hb'
     have h1 : (g : G) ^ 2 ^ k * b' ^ 2 ^ k = 1 := by
       rw [← hcomm.mul_pow]
@@ -521,9 +488,9 @@ theorem mem_blockQ_of_mul_mem [Finite G] (hL : IsShort2 L) {L' Mx : Subgroup G}
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       rw [h2]
-      exact hc x (blockQ_le L hx) _ (inv_mem (pow_mem hb' _))
+      exact hc x (Setup.Campbell.blockQ_le_self L hx) _ (inv_mem (pow_mem hb' _))
     have h3 : (g : G) ^ 2 ^ k ∈ blockQ L := hL.2.1 ⟨pow_mem hgL _, h3'⟩
-    obtain ⟨j, hj⟩ := exists_pow_eq_one_of_isPGroup (blockQ_isPGroup L) h3
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (blockQ_isPGroup L) h3
     refine ⟨k + j, Subtype.ext ?_⟩
     calc ((g ^ 2 ^ (k + j) : M₁) : G) = ((g : G) ^ 2 ^ k) ^ 2 ^ j := by
           rw [Subgroup.coe_pow, ← pow_mul, ← pow_add]
@@ -562,16 +529,16 @@ theorem commutator_mem_blockU_double [Finite G] (hL : IsShort2 L) {L' H : Subgro
   have hM2 : IsPGroup 2 M := hP2.to_le inf_le_left
   have hLK : L ≤ L ⊔ L' := le_sup_left
   have hLMnorm : L ≤ normalizer (M : Set G) := fun g hg =>
-    mem_normalizer_inf (hPnorm (hLH hg)) (Subgroup.le_normalizer (hLK hg))
+    mem_normalizer_inf_of_mem (hPnorm (hLH hg)) (Subgroup.le_normalizer (hLK hg))
   have hsplit : ∀ w ∈ M, ∃ a ∈ blockQ L, ∃ b ∈ L', w = a * b := by
     intro w hw
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc hw.2
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hw.2
     exact ⟨a, mem_blockQ_of_mul_mem hL hc hM2 hLMnorm ha hb hw, b, hb, rfl⟩
   refine commutator_mem_of_noTwoQuotient (L := L) (M := M) (N := blockU L) hL.1 hM2 ?_ ?_
     (y := p) ?_ l hl
   · intro m hm n hn
     obtain ⟨a, ha, b, hb, rfl⟩ := hsplit m hm
-    have h1 : n * b = b * n := hc n ((blockU_le_blockQ hL).trans (blockQ_le L) hn) b hb
+    have h1 : n * b = b * n := hc n ((H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L) hn) b hb
     have h2 : n * a = a * n := blockU_comm hL n hn a ha
     have : a * b * n * (a * b)⁻¹ = n := by
       calc a * b * n * (a * b)⁻¹ = a * (b * n) * b⁻¹ * a⁻¹ := by group
@@ -606,3 +573,57 @@ theorem commutator_mem_blockU_double [Finite G] (hL : IsShort2 L) {L' H : Subgro
       exact Subgroup.mul_mem _ hpK (Subgroup.inv_mem _ (hLK hl'))
 
 end CFSG.QuasithinUnique.C1
+
+end
+
+namespace CFSG.QuasithinUnique.AppC
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem conj_mem_blockQ {ℓ n : G} (hℓ : ℓ ∈ L) (hn : n ∈ blockQ L) : ℓ * n * ℓ⁻¹ ∈ blockQ L :=
+  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockQ L hℓ) n).mp hn
+
+end CFSG.QuasithinUnique.AppC
+
+namespace CFSG.CGT.Foote82
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {J : Subgroup G}
+
+public theorem blockU_le_blockQ_aux (J : Subgroup G) : blockU J ≤ blockQ J :=
+  Subgroup.le_normalizer_iff_commutator_le_left.mp (C1.le_normalizer_blockQ J)
+
+end CFSG.CGT.Foote82
+
+namespace CFSG.QuasithinUnique.L246A7
+open scoped commutatorElement
+open scoped IsMulCommutative
+variable {G : Type} [Group G] {L : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.s151v_blockU_le_L (hL : IsShort2 L) : blockU L ≤ L :=
+  (Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
+
+end CFSG.QuasithinUnique.L246A7
+
+namespace CFSG.QuasithinUnique.AppC
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem isElemAbelian_blockU (hL : IsShort2 L) : IsElemAbelian 2 (blockU L) :=
+  C5.isElemAbelian_two_iff.2 (C1.elemAb2_blockU hL)
+
+end CFSG.QuasithinUnique.AppC
+
+namespace CFSG.QuasithinUnique.AppC
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem conj_mem_blockU {ℓ u : G} (hℓ : ℓ ∈ L) (hu : u ∈ blockU L) : ℓ * u * ℓ⁻¹ ∈ blockU L :=
+  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L hℓ) u).mp hu
+
+end CFSG.QuasithinUnique.AppC

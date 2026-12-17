@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.Orbits
 import CFSG.Monster.GMS.F1Basic
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type*} [Group G]
 
 section Sylow
 
-private theorem exists_isConj_mem_center_sylow [Finite G] {z₀ : G} (hz₀ : GMSLeechCentralizer z₀)
+public theorem exists_isConj_mem_center_sylow [Finite G] {z₀ : G} (hz₀ : GMSLeechCentralizer z₀)
     (P : Sylow 2 G) (hP : Nontrivial (P : Subgroup G)) :
     ∃ t : G, IsConj z₀ t ∧ orderOf t = 2 ∧ t ∈ (P : Subgroup G) ∧
       ∀ x ∈ (P : Subgroup G), x * t = t * x := by
@@ -58,7 +59,7 @@ private theorem exists_tableV_isConj [Finite G] {d₀ : B} {a z₀ b z u : G}
   have haT : a ∈ T ∧ ∀ s ∈ T, a * s = s * a :=
     (hcen T hTK hTcard a).mpr (Or.inr (Or.inl rfl))
   have hPnt : Nontrivial (P : Subgroup G) :=
-    ⟨⟨⟨a, hTP haT.1⟩, 1, fun h => ne_one_of_orderOf ha2 (congrArg Subtype.val h)⟩⟩
+    ⟨⟨⟨a, hTP haT.1⟩, 1, fun h => fendel_ne_one ha2 (congrArg Subtype.val h)⟩⟩
   obtain ⟨t, htconj, ht2, htP, htc⟩ := exists_isConj_mem_center_sylow hG.2 P hPnt
   have htCa : t ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (htc a (hTP haT.1)).symm
@@ -83,7 +84,7 @@ private theorem exists_tableV_isConj [Finite G] {d₀ : B} {a z₀ b z u : G}
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have hcases := (hcen T hTK hTcard t).mp ⟨htT, fun s hs => (htc s (hTP hs)).symm⟩
   rcases hcases with h1 | h1 | h1 | h1
-  · exact absurd h1 (ne_one_of_orderOf ht2)
+  · exact absurd h1 (fendel_ne_one ht2)
   · exact absurd (h1 ▸ htconj).symm hG.not_isConj
   · exact ⟨z, hTV, h1 ▸ htconj⟩
   · exact ⟨a * z, hTV.swap ha2, h1 ▸ htconj⟩
@@ -97,13 +98,13 @@ theorem s31_two
       IsConj z₀ u ∧ IsConj z₀ (a * u) ∧ a ∉ leechQ u ∧
       Nat.card ↥(leechQ u ⊓ Subgroup.centralizer {a}) = 2 ^ 17 := by
   have ha2 : orderOf a = 2 := hG.1.1
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf ha2
-  have ha1 : a ≠ 1 := ne_one_of_orderOf ha2
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two ha2
+  have ha1 : a ≠ 1 := fendel_ne_one ha2
   obtain ⟨b, z, u, hTV₀⟩ := hTV a (hG.1.isTwoBabyCentralizer hSLS)
   obtain ⟨z, hTVz, hz₀z⟩ := exists_tableV_isConj hG hTV₀
   have hnc : ¬ IsConj a z := fun h => hG.not_isConj (h.trans hz₀z.symm)
   have hz2 : orderOf z = 2 := hTVz.orderOf_z
-  have hz1 : z ≠ 1 := ne_one_of_orderOf hz2
+  have hz1 : z ≠ 1 := fendel_ne_one hz2
   have haz : a ≠ z := fun h => hTVz.ne_z h.symm
   have hGz : GMSLeechCentralizer z := hG.2.of_isConj hz₀z
   have hcz : Nat.card (Subgroup.centralizer ({z} : Set G)) = 2 ^ 46 * 1982582476875 :=
@@ -129,7 +130,7 @@ theorem s31_two
   have hGu : GMSLeechCentralizer u := hG.2.of_isConj hz₀u
   have hLu : LeechData u := hL G u hGu
   have hauQ : a ∉ leechQ u := fun hQ =>
-    hG.not_isConj ((hLu.isConj_mul (ne_one_of_orderOf hu2) hQ ha1 (hTVz.ne_u).symm haa).trans
+    hG.not_isConj ((hLu.isConj_mul (fendel_ne_one hu2) hQ ha1 (hTVz.ne_u).symm haa).trans
       hz₀au.symm)
   have haCu : a ∈ Subgroup.centralizer ({u} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp

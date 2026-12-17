@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenE6TwoDiag
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenE6TwoCoroot
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenExcTwoComp
 import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_mem_ne_one_of_isComponentOf_e6Two {K : Type} [Field K] [Finite K]
   have hJ' : CFSG.Open.IsComponentOf (J.map ι')
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 a}) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ ι' hι'inj
-    rw [ExcTwoGen.map_centralizer_singleton ι' hι'inj x, hι'range, hι'x] at h
+    rw [map_centralizer_single ι' hι'inj x, hι'range, hι'x] at h
     exact CFSG.Assembly.isComponentOf_iff_open.1 h
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := by
     have h2L : ((2 : ℕ) : AlgebraicClosure K) = 0 := CharP.cast_eq_zero _ 2

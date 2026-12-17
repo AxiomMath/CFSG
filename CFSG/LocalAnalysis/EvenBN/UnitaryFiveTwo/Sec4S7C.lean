@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7B
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -145,7 +147,7 @@ theorem Data.Hyp.eq_one_of_mul_mem_D₂ {g μ : G} (hg : g ∈ Data.Lam₁ h hKU
     have hz' : z ∈ d.Cv₁ h hKU hf ⊔ d.Cv₂ h hKU hf := by
       rw [h.Cv₁_sup_Cv₂ hKU hf]
       exact hz
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := mem_sup_of_normalizer
       ((h.Cv₁_le_D₂ hKU hf).trans (h.D₂_le_normalizer_Cv₂ hKU hf)) hz'
     have hb₁D : b₁ ∈ d.D₂ := h.Cv₂_le_D₂ hKU hf hb₁
     have ha₁D : a₁ ∈ d.D₂ := h.Cv₁_le_D₂ hKU hf ha₁

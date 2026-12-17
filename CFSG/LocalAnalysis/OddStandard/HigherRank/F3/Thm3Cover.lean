@@ -10,9 +10,9 @@ open Subgroup CFSG CFSG.Open CFSG.ComponentClassification.HarrisLit
 
 theorem classBShape_of_bar_equiv {A B : Type} [Group A] [Group B]
     (e : A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) (h : ClassBShape A) : ClassBShape B := by
-  obtain ⟨eZ⟩ := ComponentClassification.FooteLit.nonempty_fusionZStar_equiv_of_quotient_equiv e
+  obtain ⟨eZ⟩ := ComponentClassification.GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv e
   obtain ⟨τ, n, hm, hs⟩ := h
-  exact ⟨τ, n, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv eZ hm, hs⟩
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ hm, hs⟩
 
 theorem nonempty_equiv_of_diag {H : Type} [Group H] [Finite H] {t : H} (ht : orderOf t = 2)
     {K₀ K₁ R : Subgroup H} (hK₀ : IsTwoComponent K₀)
@@ -31,7 +31,7 @@ theorem nonempty_equiv_of_diag {H : Type} [Group H] [Finite H] {t : H} (ht : ord
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq)
   have hker : φ.ker ≤ center (↥K₀ ⧸ pPrimeCore 2 ↥K₀) := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQo φ.ker with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQo φ.ker with
       hc | htop
     · exact hc
     · exfalso

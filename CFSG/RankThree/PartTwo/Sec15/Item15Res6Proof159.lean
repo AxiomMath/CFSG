@@ -69,7 +69,7 @@ theorem false_of_case148Seven {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
       ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
     intro J hJY hJ p f hZ
-    rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+    rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
     obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
     exact hab (img148_comm hAab a b)
   rcases hbot with h | h

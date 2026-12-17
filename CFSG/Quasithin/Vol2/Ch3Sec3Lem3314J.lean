@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314F
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ASimple
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319B
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -75,33 +77,10 @@ theorem inf_centralizer_le_pCore {V : Subgroup G}
     rw [map_mul, map_inv, MonoidHom.mem_ker.mp hn, inv_one, one_mul]
 
 omit [Finite G] in
-theorem exists_two_pow_mem {K : Subgroup G} (hT2 : IsPGroup 2 ↥T)
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ T ⊔ K) :
-    ∃ b : ℕ, x ^ 2 ^ b ∈ K := by
-  have hx' : x ∈ ((T ⊔ K : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T K hTK] at hx'
-  obtain ⟨τ, hτ, m, hm, rfl⟩ := hx'
-  have key : ∀ n : ℕ, ∃ m' ∈ K, (τ * m) ^ n = τ ^ n * m' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, K.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨m', hm', e⟩ := ih
-      refine ⟨τ⁻¹ * m' * τ * m, K.mul_mem ?_ hm, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp (hTK (T.inv_mem hτ)) m').mp hm'
-        simpa using this
-      · rw [pow_succ, e, pow_succ]
-        group
-  obtain ⟨b, hb⟩ := hT2 ⟨τ, hτ⟩
-  have hb' : τ ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  obtain ⟨m', hm', e⟩ := key (2 ^ b)
-  exact ⟨b, by rw [e, hb', one_mul]; exact hm'⟩
-
-omit [Finite G] in
 theorem mem_subgroupOf_iff_conj {W A : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (W : Set G)) (hA : conjSub x A = A) (v : ↥W) :
     v ∈ A.subgroupOf W ↔ conjAct W ⟨x, hx⟩ v ∈ A.subgroupOf W := by
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe]
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, M22F.conjAct_apply_m22f]
   constructor
   · intro h
     rw [← hA]
@@ -223,8 +202,8 @@ theorem coe_mPlus :
     (le_normalizer_of_mem_cComp e.s.mem_cComp e.L2_mem_cComp)
 
 theorem exists_two_pow_mem_mPlus (x : G) (hx : x ∈ L ⊔ T) : ∃ b : ℕ, x ^ 2 ^ b ∈ mPlus L T := by
-  refine exists_two_pow_mem e.s.sylow.1 (le_normalizer_conjClosure_right L T) ?_
-  rw [sup_comm, conjClosure_sup_eq]
+  refine exists_pow_two_mem e.s.sylow.1 (le_normalizer_conjClosure_right L T) ?_
+  rw [sup_comm, Vol2.Ch10.CW.conjClosure_sup_eq_sup]
   exact hx
 
 theorem exists_pow_eq_one (x : ↥(L ⊔ T))

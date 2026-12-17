@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFFLocal
 public import CFSG.LocalAnalysis.StandardType.GGFFModelNDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -15,11 +16,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79 (Cen CenS Nor)
 open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {K : Subgroup G} {z : Fin 3 → K}
-
-private theorem comm_of_conj_eq {H : Type} [Group H] {c d : H} (h : c * d * c⁻¹ = d) :
-    c * d = d * c := by
-  calc c * d = c * d * c⁻¹ * c := by group
-    _ = d * c := by rw [h]
 
 omit [Finite G] in
 theorem not_caseA (h : Setting b K z) (hN : ModelN K z)
@@ -68,7 +64,7 @@ theorem not_caseA (h : Setting b K z) (hN : ModelN K z)
   have hx'K : g * x * g⁻¹ ∈ K := by
     have hC : g * x * g⁻¹ ∈ Cen b := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_conj_eq hgx
+      exact comm_of_conj' hgx
     have h2 : (g * x * g⁻¹) * (g * x * g⁻¹) = 1 := by
       calc (g * x * g⁻¹) * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
         _ = 1 := by rw [hx2]; group
@@ -96,7 +92,7 @@ theorem not_caseA (h : Setting b K z) (hN : ModelN K z)
                 rw [htzG]; group]
         _ = b := hbz
     have hsC : g⁻¹ * (t : G) * g ∈ Cen b :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hsconj)
+      Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' hsconj)
     have hsK : g⁻¹ * (t : G) * g ∈ K :=
       hmem _ hsC 1 (by rw [pow_one, pow_two]; exact hs2)
     have hsx : x * (g⁻¹ * (t : G) * g) = (g⁻¹ * (t : G) * g) * x := hxK _ hsK

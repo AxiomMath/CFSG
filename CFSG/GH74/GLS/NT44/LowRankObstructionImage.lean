@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2BalGlobal
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CZFStar
 import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.GH74.Uniqueness.Section4Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 set_option autoImplicit false
 
@@ -166,7 +167,7 @@ theorem original_low_rank_obstruction_faithful_image
       Subgroup.mem_subgroupOf.mpr haA
     have hA_inj : Set.InjOn (π) ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) :=
       CFSG.GH74.GLS.Th2.Bal.piBar_injOn (a := a) (D := A) hA_sq
-    rcases CFSG.GH74.Uniqueness.mem_zpowers_involution_cases
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self
         hgen2 hvzp with hπz_one | hπz_eq
     · exact hπz_one
     · have hz_eq : (z : ↥H) = ⟨a, hAH haA⟩ :=

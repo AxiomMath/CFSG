@@ -43,11 +43,6 @@ theorem eq_mul (k : KTriple A t u w) : w = t * u := by
 
 end KTriple
 
-omit [Finite V] in
-theorem rk_sup_le' [Finite V] (U W : Subgroup V) : rk ↥(U ⊔ W) ≤ rk U + rk W := by
-  have := rk_sup_add_rk_inf U W
-  omega
-
 section Cases
 
 variable {X A : Subgroup (MulAut V)} {r : ℚ}
@@ -60,7 +55,7 @@ theorem pCoreOf_eq_sup_triple (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t
 theorem commV_pCoreOf_triple (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u w : MulAut V}
     (k : KTriple A t u w) :
     commV (pCoreOf 3 X) = commV (centR X t) ⊔ commV (centR X u) ⊔ commV (centR X w) := by
-  rw [pCoreOf_eq_sup_triple hV h k, commV_sup, commV_sup]
+  rw [pCoreOf_eq_sup_triple hV h k, B19.commV_sup, B19.commV_sup]
 
 theorem centR_inf_eq_bot (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAut V}
     (k : KleinData A t u) : centR X t ⊓ centR X u = ⊥ := by
@@ -109,7 +104,7 @@ theorem rk_commV_zpowers_le (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {N N
     rk (commV (Subgroup.zpowers x)) ≤
       rk (commSub N (Subgroup.zpowers x)) + rk (commSub N' (Subgroup.zpowers x)) := by
   rw [commV_zpowers_eq_commSub hV h hx, hU, commSub_sup_left]
-  exact rk_sup_le' _ _
+  exact LocalAnalysis.UniquenessCase.PartTwo.s16n9b_rk_sup_le _ _
 
 theorem r_of_rkIdx (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {n : ℕ}
     (hn : rkIdx (fixV A) = n) : (n : ℚ) = 2 * r := by
@@ -122,7 +117,7 @@ theorem caseTwo (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t u : MulAut V}
     (h3 : centR X (t * u) = ⊥) :
     r = 3 / 2 ∧ commV (centR X t) = commV (centR X u) ∧ rk (commV (centR X t)) = 4 := by
   have hU : commV (pCoreOf 3 X) = commV (centR X t) ⊔ commV (centR X u) := by
-    rw [commV_pCoreOf_triple hV h k.toTriple, h3, commV_bot, sup_bot_eq]
+    rw [commV_pCoreOf_triple hV h k.toTriple, h3, FixVLat.commV_bot, sup_bot_eq]
   have hkapU := kap_commV_pCoreOf hV h
   have hb := rkIdx_fixV_bounds hV h
   have hk1 := kap_Nt hV h k h1

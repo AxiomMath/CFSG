@@ -56,6 +56,7 @@ public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8G2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,10 +64,6 @@ namespace CFSG.ClassicalInvolution.NDB.NDBG3
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
   CFSG.ClassicalInvolution.RouteD.TwinY CFSG.ClassicalInvolution.Asc77
-
-theorem centralizer_one_eq_top {X : Type*} [Group X] :
-    Subgroup.centralizer ({1} : Set X) = ⊤ :=
-  eq_top_iff.2 fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (by simp)
 
 
 theorem twinMFGeneration_g2 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) :

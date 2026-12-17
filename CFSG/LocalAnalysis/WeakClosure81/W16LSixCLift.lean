@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16LSixCDefs
 public import CFSG.LocalAnalysis.WeakClosure81.W16LCGrp
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -24,12 +25,6 @@ private lemma w16l_le_of_sp_le {J E : Subgroup G} (D : ModDataE J E) {A B : Subg
   obtain ⟨y, hy, hiy⟩ := D.mem_sp.1 hxspB
   have hyx : y = x := D.ι_injOn hy.2 hxE hiy
   simpa [hyx] using hy.1
-
-omit [Finite G] in
-private lemma w16l_subgroup_eq_of_sp_eq {J E : Subgroup G} (D : ModDataE J E) {A B : Subgroup G}
-    (hA : A ≤ E) (hB : B ≤ E) (h : D.sp A = D.sp B) : A = B :=
-  le_antisymm (w16l_le_of_sp_le D hA (le_of_eq h))
-    (w16l_le_of_sp_le D hB (le_of_eq h.symm))
 
 section Certified
 
@@ -184,7 +179,7 @@ theorem IsMinFam16.liftHyp (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
       exact (CFSG.Quasithin.E3.conjSubgroup_mono_left _ hV0_le_I).trans (le_of_eq hconjI)
     have hconj : CFSG.Quasithin.conjSubgroup V₀
         ((IsMinFam16.inclK h hH k : ↥H) : G)⁻¹ = V₀ :=
-      w16l_subgroup_eq_of_sp_eq D hT_le_I hV0_le_I hspT
+      ModDataE.sp_inj_of_le D hT_le_I hV0_le_I hspT
     have hjinvN0 : ((IsMinFam16.inclK h hH k : ↥H) : G)⁻¹ ∈
         Subgroup.normalizer (V₀ : Set G) :=
       CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mp hconj
@@ -200,7 +195,7 @@ theorem IsMinFam16.liftHyp (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
       simpa [show ((IsMinFam16.inclK h hH k : ↥H) : G) = (k : G) from rfl] using hjNV
     have hconjV : CFSG.Quasithin.conjSubgroup V (k : G) = V :=
       CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mpr hjNVk
-    have hbc := barSub_conjSubgroup (K := K) (A := V) φ k
+    have hbc := DichCfg.w16q_barSub_conjSubgroup (K := K) (A := V) φ k
     rw [hconjV] at hbc
     exact CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mp hbc.symm
 

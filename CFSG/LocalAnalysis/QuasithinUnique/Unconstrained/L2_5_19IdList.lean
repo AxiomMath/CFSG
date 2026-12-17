@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinSwap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_lemma115Hyp (hq : QTKECore G) {u : G} (hu1 : u ≠ 1) (hu2 : u * 
     rw [hbot, Subgroup.mem_bot] at hcmem
     exact Subtype.ext (Subtype.ext hcmem)
   obtain ⟨z, hzZ, hz1, hz2⟩ :=
-    exists_involution_of_isPGroup_ne_bot (hT.isPGroup.to_le inf_le_left) hZne
+    exists_involution_of_ne_bot (hT.isPGroup.to_le inf_le_left) hZne
   have hz2' : z * z = 1 := by rwa [sq] at hz2
   have hzord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
   have hloc : IsTwoLocal (Subgroup.centralizer ({z} : Set G)) :=

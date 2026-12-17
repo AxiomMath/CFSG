@@ -10,6 +10,7 @@ import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,14 +20,6 @@ open CFSG.Assembly CFSG.Blueprint
 
 namespace RecipeFieldSpU
 
-theorem commutator_mem_inn_of_mulEquiv {R S : Type*} [Group R] [Group S] (e : R ≃* S)
-    (h : ∀ α β : MulAut S, α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : S →* MulAut S).range)
-    (α β : MulAut R) : α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : R →* MulAut R).range := by
-  obtain ⟨s, hs⟩ := h (MulAut.congr e α) (MulAut.congr e β)
-  refine ⟨e.symm s, (MulAut.congr e).injective ?_⟩
-  rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, hs, map_mul, map_mul, map_mul, map_inv,
-    map_inv]
-
 variable {a : ℕ} {K : Type} [Field K]
 
 theorem commutator_mem_inn_suzuki [Finite K] (ha : 1 ≤ a)
@@ -35,7 +28,7 @@ theorem commutator_mem_inn_suzuki [Finite K] (ha : 1 ≤ a)
   refine commutator_mem_of_eq_mul _
     (Set.range (CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K)) ?_ ?_ ?_ α β
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute]
   · rintro x - d hd
     exact (ggInnNormal _).conj_mem d hd x
   · intro γ
@@ -47,10 +40,10 @@ theorem ggRawFieldCentral_suzuki [Finite K] (ha : 1 ≤ a)
     GGRawFieldCentral (LargeEvenCenterQuot (LargeEvenSzGroup a K)) (LargeEvenInnSet _)
       (LargeEvenMatFieldImage (LargeEvenCenterMk (LargeEvenSzGroup a K))) := by
   intro _ hR α u _ f _
-  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
+  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   have : IsSimpleGroup (suzukiGroup a K) := (CFSG.LieType.Ree.suzuki_simple ha hK).2.2
   obtain ⟨e₂⟩ := nonempty_centerQuot_equiv_of_isSimpleGroup (H := suzukiGroup a K)
-    (nonabelian_of_mulEquiv e₁ hR)
+    (exists_noncomm_of_mulEquiv' e₁ hR)
   exact commutator_mem_inn_of_mulEquiv (e₁.trans e₂) (commutator_mem_inn_suzuki ha hK) α (u * f)
 
 end RecipeFieldSpU

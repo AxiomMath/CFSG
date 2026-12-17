@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13TC3Free
 public import CFSG.GH74.Uniqueness.SU.SU13TB3E
 public import CFSG.GH74.Uniqueness.SU.SU13Data9
 public import CFSG.GH74.Uniqueness.SU.SU13TB3Fin
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -114,8 +115,8 @@ theorem not_five_dvd9 (hKI7d : K.KI7d) (hH : K.IsTwoAlt ↥(centralizer ({z} : S
   have hUinv := sup_invariantF hz e f.toFPart hVW hVp hVidx
   have hVinv : ∀ g ∈ f.F, ∀ v ∈ V, g * v * g⁻¹ ∈ V := by
     intro g hg v hv
-    have hu : g * v * g⁻¹ ∈ zpowers e.s₁ ⊔ V := hUinv g hg v (mem_sup_right hv)
-    obtain ⟨c, hc, v', hv', hcv⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := V)
+    have hu : g * v * g⁻¹ ∈ zpowers e.s₁ ⊔ V := hUinv g hg v (Subgroup.mem_sup_right hv)
+    obtain ⟨c, hc, v', hv', hcv⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := V)
       (fun a ha b hb => zpowers_comm_of_le_oc e hVW a ha b hb) hu
     have hpowV : ∀ x ∈ V, x ^ (5 ^ m) = 1 := by
       intro x hx
@@ -149,7 +150,7 @@ theorem not_five_dvd9 (hKI7d : K.KI7d) (hH : K.IsTwoAlt ↥(centralizer ({z} : S
   have hnc : ∀ g ∈ f.F, g ≠ 1 → (∀ v ∈ V, g * v = v * g) → False := by
     intro g hg hg1 hcen
     have hU := U_le_PF hz e f.toFPart hUW hUinv hg hg1 (fun u hu => by
-      obtain ⟨c, hc, v, hv, rfl⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := V)
+      obtain ⟨c, hc, v, hv, rfl⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := V)
         (fun a ha b hb => zpowers_comm_of_le_oc e hVW a ha b hb) hu
       have hgc : c * g = g * c :=
         zpowers_comm_of_mem_centralizer (F_le_centralizerF e f.toFPart hg) hc

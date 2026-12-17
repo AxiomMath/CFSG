@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.SteinbergBSConjugateOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,19 +17,6 @@ theorem card_le_two_of_isCyclic {B : Subgroup G} (hc : IsCyclic B) (hB : ∀ x �
     Subtype.ext (by simpa using hB x x.2)
   rw [IsCyclic.exponent_eq_card] at h
   exact Nat.le_of_dvd two_pos h
-
-theorem eq_of_card_le_two [Finite G] {B : Subgroup G} (hB : Nat.card B ≤ 2) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  by_contra hxy
-  have h3 : ({1, x, y} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem (by simp [hx1.symm, hy1.symm]), Set.ncard_pair hxy]
-  have hle : ({1, x, y} : Set G).ncard ≤ (B : Set G).ncard := Set.ncard_le_ncard (by
-    intro z hz
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with rfl | rfl | rfl
-    exacts [one_mem B, hx, hy]) (Set.toFinite _)
-  have hBc : (B : Set G).ncard = Nat.card B := (Nat.card_coe_set_eq _).symm
-  omega
 
 theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     [IsElementaryAbelian 2 V] {n : ℕ} (hVn : Nat.card V = 2 ^ n) (hn : 4 ≤ n)
@@ -52,13 +40,13 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     commutatorElement_eq_one_iff_mul_comm.1 (by rw [commutatorElement_def]; exact h)
   have hAab : ∀ x ∈ conjugate V g, ∀ y ∈ conjugate V g, x * y = y * x := by
     intro x hx y hy
-    have h1 := hVab _ (mem_conjugate_iff.1 hx) _ (mem_conjugate_iff.1 hy)
+    have h1 := hVab _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
     calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
       _ = y * x := by group
   have hA2 : ∀ x ∈ conjugate V g, x ^ 2 = 1 := by
     intro x hx
-    have h1 := hV2 _ (mem_conjugate_iff.1 hx)
+    have h1 := hV2 _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
     rw [conj_pow] at h1
     have h2 : x ^ 2 = g⁻¹ * (g * x ^ 2 * g⁻¹) * g := by group
     rw [h2, h1]
@@ -95,8 +83,8 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     intro B hBA hB x hx
     have hB'V : conjugate B g⁻¹ ≤ V := by
       intro y hy
-      rw [mem_conjugate_iff, inv_inv] at hy
-      have := mem_conjugate_iff.1 (hBA hy)
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hy
+      have := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hBA hy)
       simpa [mul_assoc] using this
     have hB'c : ¬ IsCyclic (conjugate B g⁻¹) := by
       intro hc
@@ -106,7 +94,7 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     have hxc : g * x * g⁻¹ ∈ centralizer (conjugate B g⁻¹ : Set G) := by
       rw [mem_centralizer_iff]
       intro y hy
-      rw [SetLike.mem_coe, mem_conjugate_iff, inv_inv] at hy
+      rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hy
       have h1 := (mem_centralizer_iff.1 hx) _ hy
       calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
         _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
@@ -114,7 +102,7 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     have hxN := hcent _ hB'V hB'c hxc
     rw [mem_normalizer_iff]
     intro y
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have h1 := (mem_normalizer_iff.mp hxN) (g * y * g⁻¹)
     rw [show g * (x * y * x⁻¹) * g⁻¹ =
       (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ by group]
@@ -151,28 +139,28 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     intro h hh x hx y hy
     have hZ'V : conjugate K g⁻¹ ≤ V := by
       intro w hw
-      rw [mem_conjugate_iff, inv_inv] at hw
-      have := mem_conjugate_iff.1 (hDA (mem_inf.1 hw).1)
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hw
+      have := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hDA (mem_inf.1 hw).1)
       simpa [mul_assoc] using this
     have hZ'c : Nat.card (conjugate K g⁻¹) = 2 := by
       rw [conjugate, card_map_of_injective (MulAut.conj _).injective, hKcard]
     have hgh : g * h * g⁻¹ ∈ normalizer (conjugate K g⁻¹ : Set G) := by
       rw [mem_normalizer_iff]
       intro w
-      rw [mem_conjugate_iff, mem_conjugate_iff, inv_inv]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       have h1 := (mem_normalizer_iff.mp hh) (g⁻¹ * w * g)
       rw [show g⁻¹ * (g * h * g⁻¹ * w * (g * h * g⁻¹)⁻¹) * g = h * (g⁻¹ * w * g) * h⁻¹ by group]
       exact h1
     have hx' : g * x * g⁻¹ ∈ ⨆ k ∈ normalizer (conjugate K g⁻¹ : Set G), conjugate V k := by
       refine le_iSup₂ (f := fun k (_ : k ∈ normalizer (conjugate K g⁻¹ : Set G)) =>
         conjugate V k) 1 (one_mem _) ?_
-      rw [conjugate_one]
-      exact mem_conjugate_iff.1 hx
+      rw [ComponentClassification.LiteratureLocal.conjugate_one']
+      exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
     have hy' : g * y * g⁻¹ ∈ ⨆ k ∈ normalizer (conjugate K g⁻¹ : Set G), conjugate V k := by
       refine le_iSup₂ (f := fun k (_ : k ∈ normalizer (conjugate K g⁻¹ : Set G)) =>
         conjugate V k) _ hgh ?_
-      rw [mem_conjugate_iff]
-      have h1 := mem_conjugate_iff.1 (mem_conjugate_iff.1 hy)
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+      have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
       rw [show g * h * g⁻¹ * (g * y * g⁻¹) * (g * h * g⁻¹)⁻¹ = g * (h * y * h⁻¹) * g⁻¹ by group]
       exact h1
     have h1 := hhull _ hZ'V hZ'c _ hx' _ hy'
@@ -190,7 +178,7 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     rw [commutatorElement_def, mem_centralizer_iff]
     intro a ha
     have h1 : v * d * v⁻¹ ∈ conjugate (conjugate V g) v⁻¹ := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using hDA hd
     have h2 := hJ v⁻¹ (inv_mem (hVZ hv)) a ha _ h1
     have h3 : a * d⁻¹ = d⁻¹ * a := Commute.inv_right (hAab a ha d (hDA hd))
@@ -224,7 +212,7 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     intro hc
     have h2 := card_le_two_of_isCyclic hc fun x hx => hA2 x (hDA (hB₀D hx))
     have hd₀1 : d₀ ≠ 1 := fun h => hd₀K (h ▸ one_mem K)
-    have hzd : z = d₀ := eq_of_card_le_two h2 (subset_closure (by simp))
+    have hzd : z = d₀ := eq_of_mem_of_card_le_two h2 (subset_closure (by simp))
       (subset_closure (by simp)) hz1 hd₀1
     exact hd₀K (hzd ▸ hzK)
   have hd₀ : ∀ v ∈ V, v * d₀ = d₀ * v → ∀ d ∈ D, v * d = d * v := by
@@ -256,7 +244,7 @@ theorem linear_noncentral_hyperplane_faithfulness [Finite G] {V : Subgroup G}
     · exact Or.inl hvd
     refine Or.inr ?_
     have hne : ∀ w : V, w * d₀ ≠ d₀ * w → φ w ≠ 1 := fun w hw h1 => hw (hcomm h1).symm
-    have heq := eq_of_card_le_two hR2 (hcR d₀ hd₀D v hv) (hcR d₀ hd₀D v₀ hv₀V)
+    have heq := eq_of_mem_of_card_le_two hR2 (hcR d₀ hd₀D v hv) (hcR d₀ hd₀D v₀ hv₀V)
       (hne ⟨v, hv⟩ hvd) (hne ⟨v₀, hv₀V⟩ hv₀d₀)
     have h1 : φ (⟨v, hv⟩ * (⟨v₀, hv₀V⟩ : V)⁻¹) = 1 := by
       rw [map_mul, map_inv]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F2Equiv
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -140,11 +142,6 @@ structure Hyp211 (μ : Completion S.alpha G) : Prop where
   factor : ∀ d, ∀ g ∈ S.Yd d, ∃ y ∈ S.Yd S.least, ∃ x ∈ S.Xd d, g = y * x
   inter : ∀ d, S.Yd S.least ⊓ S.Xd d = S.Xd S.least
 
-theorem mulAut_mul_conj_mul_inv (φ : MulAut G) (g : G) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 variable {S}
 
 namespace Hyp211
@@ -227,7 +224,7 @@ theorem etaFun_mul (d : D) (g g' : S.Yd d) :
   rw [h.etaFun_eq d (g * g') (y * y') (a * x') hgg', h.etaFun_eq d g y x hg,
     h.etaFun_eq d g' y' x' hg']
   have key : h.piC y' * MulAut.conj (μ.toHom d a) = MulAut.conj (μ.toHom d x) * h.piC y' := by
-    have h1 := mulAut_mul_conj_mul_inv (h.piC y') (μ.toHom d a)
+    have h1 := Fischer.mul_conj_mul_inv (h.piC y') (μ.toHom d a)
     have h2 : h.piC y' (μ.toHom d a) = μ.toHom d x := by
       rw [h.piC_apply]
       congr 1

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NatL
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -22,7 +25,7 @@ theorem isNaturalSL2Module_one_of {A R V V₁ : Subgroup G}
     IsNaturalSL2Module 1 A R V V₁ := by
   set F := GaloisField 2 1 with hFdef
   have hF : Nat.card F = 2 := card_galoisField_two_one
-  have h01 : ∀ x : F, x = 0 ∨ x = 1 := eq_zero_or_one_of_card_two hF
+  have h01 : ∀ x : F, x = 0 ∨ x = 1 := eq_zero_or_eq_one_of_natCard_two hF
   let _ : CommGroup ↥V := commGroupOfElemAbelian hVe
   have hsq : ∀ v : ↥V, v * v = 1 := fun v =>
     Subtype.ext (by simpa [sq] using hVe.2 v v.2)
@@ -53,7 +56,7 @@ theorem isNaturalSL2Module_one_of {A R V V₁ : Subgroup G}
       rw [hαa, h1, MulAut.one_apply, MulAut.one_apply]
   have hθ1 : ∀ a : ↥A, θ a = 1 ↔ (a : G) ∈ Subgroup.centralizer (V : Set G) := fun a => by
     have hc : conjAct V ⟨a, hAN a.2⟩ = 1 ↔ (a : G) ∈ Subgroup.centralizer (V : Set G) :=
-      conjAct_eq_one_iff_mem_centralizer (V := V) (g := ⟨a, hAN a.2⟩)
+      s14118_conjAct_eq_one_iff (V := V) (g := ⟨a, hAN a.2⟩)
     rw [← hc, ← hα1]
     constructor
     · intro h1

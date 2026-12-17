@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2QUniq
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,13 +35,13 @@ theorem Coord.eq_fixS (C : Coord S Z H) (hS : Special S Z) {P N : Subgroup G} (h
     rw [← C.Ψ_conj hS ⟨p, hpH⟩ (hNS ha)]
     show C.Ψ (p * a * p⁻¹) = C.Ψ a
     rw [C.Ψ_eq_iff hS hpa (hNS ha)]
-    have h1 := ha'.2 p⁻¹ (mem_sup_left (inv_mem hp'))
+    have h1 := ha'.2 p⁻¹ (Subgroup.mem_sup_left (inv_mem hp'))
     have e : p * a * p⁻¹ * a⁻¹ = a * (a⁻¹ * p⁻¹⁻¹ * a * p⁻¹) * a⁻¹ := by group
     rw [e, hS.conj_Z h1 (hNS ha)]
     exact h1
   · intro ha
     rw [← SetLike.mem_coe, ← hN]
-    refine ⟨mem_sup_right ha.1, fun b hb => ?_⟩
+    refine ⟨Subgroup.mem_sup_right ha.1, fun b hb => ?_⟩
     have hmul : ((P ⊔ S : Subgroup G) : Set G) = (P : Set G) * (S : Set G) :=
       Subgroup.coe_mul_of_left_le_normalizer_right P S hPS
     have hb' : b ∈ ((P ⊔ S : Subgroup G) : Set G) := hb
@@ -99,35 +100,6 @@ theorem eq_one_of_mem_zpowers (hS2 : IsPGroup 2 S) (hx3 : x ^ 3 = 1) {w : G} (hw
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hc (orderOf_dvd_of_pow_eq_one hw3)
     (orderOf_dvd_of_pow_eq_one hm'))
 
-theorem perm3_conj_cases : ∀ τ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → σ ≠ 1 →
-    τ * σ * τ⁻¹ = σ ∨ τ * σ * τ⁻¹ = σ⁻¹ := by
-  decide
-
-theorem mem_normalizer_zpowers {c : G} (h : c * x * c⁻¹ = x ∨ c * x * c⁻¹ = x⁻¹) :
-    c ∈ normalizer ((zpowers x : Subgroup G) : Set G) := by
-  have h' : c⁻¹ * x * c = x ∨ c⁻¹ * x * c = x⁻¹ := by
-    rcases h with h | h
-    · left
-      calc c⁻¹ * x * c = c⁻¹ * (c * x * c⁻¹) * c := by rw [h]
-        _ = x := by group
-    · right
-      calc c⁻¹ * x * c = c⁻¹ * (c * x * c⁻¹)⁻¹ * c := by rw [h, inv_inv]
-        _ = x⁻¹ := by group
-  have key : ∀ d : G, (d * x * d⁻¹ = x ∨ d * x * d⁻¹ = x⁻¹) → ∀ n ∈ zpowers x,
-      d * n * d⁻¹ ∈ zpowers x := by
-    intro d hd n hn
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hn
-    rw [← conj_zpow]
-    rcases hd with hd | hd <;> rw [hd]
-    · exact zpow_mem (mem_zpowers x) j
-    · exact zpow_mem (inv_mem (mem_zpowers x)) j
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨key c h n, fun hn => ?_⟩
-  have h1 := key c⁻¹ (by rwa [inv_inv]) _ hn
-  have e : c⁻¹ * (c * n * c⁻¹) * c⁻¹⁻¹ = n := by group
-  rwa [e] at h1
-
 theorem semidirect [Finite G] {T : Subgroup G} (C : Coord S Z H) (hS : Special S Z)
     (hx : XData S Z x)
     {θ : ↥(H ⊔ zpowers x ⊔ T) →* Equiv.Perm (Fin 3) × alternatingGroup (Fin 5)}
@@ -164,7 +136,7 @@ theorem semidirect [Finite G] {T : Subgroup G} (C : Coord S Z H) (hS : Special S
       have hθ : ∀ g (hg : g ∈ H ⊔ zpowers x ⊔ T),
           θ (⟨k, hk'⟩ * ⟨x, x_mem_K⟩ * ⟨k, hk'⟩⁻¹ * (⟨g, hg⟩)⁻¹) = 1 →
           k * x * k⁻¹ * g⁻¹ ∈ S := fun g hg h => (mem_ker_iff hker).mp h
-      rcases perm3_conj_cases (θ ⟨k, hk'⟩).1 (θ ⟨x, x_mem_K⟩).1 hx3' hx1 with h | h
+      rcases CFSG.perm3_conj (θ ⟨k, hk'⟩).1 (θ ⟨x, x_mem_K⟩).1 hx3' hx1 with h | h
       · refine ⟨x, Or.inl rfl, hθ x x_mem_K ?_⟩
         rw [map_mul, map_mul, map_mul, map_inv, map_inv]
         refine Prod.ext ?_ ?_
@@ -223,10 +195,10 @@ theorem semidirect [Finite G] {T : Subgroup G} (C : Coord S Z H) (hS : Special S
     have hN : (a : G)⁻¹ * k ∈
         (H ⊔ T ⊔ zpowers x) ⊓ normalizer ((zpowers x : Subgroup G) : Set G) :=
       Subgroup.mem_inf.mpr ⟨(H ⊔ T ⊔ zpowers x).mul_mem ((H ⊔ T ⊔ zpowers x).inv_mem (hSK a.2))
-        hk, mem_normalizer_zpowers (by rw [hconj]; exact hg)⟩
+        hk, GH74.Uniqueness.SU.K.R6.Strong.mem_normalizer_zpowers_of_conj (by rw [hconj]; exact hg)⟩
     have e : k = (a : G) * ((a : G)⁻¹ * k) := by group
     rw [e]
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right hN)
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right hN)
 
 namespace QSetting
 
@@ -296,8 +268,8 @@ theorem sec2LocalQ_of (h21 : Step21) (h24 : Step24) (h25 : Step25) (h26 : Step26
   have hQHT : sec2H E F ⊔ sec2T E T₀ ≤ normalizer (hD.Q : Set G) :=
     C.le_normalizer_Qt hS hHS ht hTH
   refine ⟨hD.Q, C.isQ8Cube_Qt hS hHS hx ht hzZ hz1 hz, hD.Q_le hST htT,
-    hQHT (mem_sup_left hyH), fun Q' hQ' hQ'T hyQ' => hD.eq_Q C hTH hyH hy3 hQ' hQ'T hyQ',
-    hD.Q_le (hSH.trans le_sup_left) (mem_sup_right htT), hQHT, ?_⟩
+    hQHT (Subgroup.mem_sup_left hyH), fun Q' hQ' hQ'T hyQ' => hD.eq_Q C hTH hyH hy3 hQ' hQ'T hyQ',
+    hD.Q_le (hSH.trans le_sup_left) (Subgroup.mem_sup_right htT), hQHT, ?_⟩
   have hN := Coord.eq_fixS C hS hPH (hPH.trans hHS) (inf_le_left.trans hSE.1)
     (h25 G A R g E F hset)
   rw [hN]

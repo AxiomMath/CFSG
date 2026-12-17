@@ -16,15 +16,6 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t : 
 
 namespace BridgeC
 
-theorem sqtkGroup_of_le {X : Type} [Group X] [Finite X] (hS : SQTKGroup X) (H : Subgroup X) :
-    SQTKGroup ↥H := by
-  refine ⟨fun p hp hp2 => ?_, hS.2.subgroup H⟩
-  have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥H) ≤ CFSG.Open.pRank p (⊤ : Subgroup X) :=
-    CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt H.subtype H.subtype_injective
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 2 := hS.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup ↥H) ≤ 2
-  omega
-
 theorem pCoreOf_normalizer_ne_bot (k : Ctx67 G T Mc M V₁ V₂ E t) :
     pCoreOf 2 (Subgroup.normalizer (E : Set G)) ≠ ⊥ := by
   have hp : IsPGroup 2 ↥E := IsPGroup.of_card (n := 2) (by rw [k.L.card_eq]; norm_num)
@@ -46,7 +37,7 @@ theorem sqtkGroup_centralizer (k : Ctx67 G T Mc M V₁ V₂ E t) :
     SQTKGroup ↥(Subgroup.centralizer (E : Set G)) := by
   have hCN : Subgroup.centralizer (E : Set G) ≤ Subgroup.normalizer (E : Set G) :=
     Subgroup.centralizer_le_normalizer _
-  have hS := sqtkGroup_of_le (sqtkGroup_normalizer k)
+  have hS := SBd19F.sqtkGroup_subgroup (sqtkGroup_normalizer k)
     ((Subgroup.centralizer (E : Set G)).subgroupOf (Subgroup.normalizer (E : Set G)))
   refine ⟨?_, ?_⟩
   · intro p hp hp2

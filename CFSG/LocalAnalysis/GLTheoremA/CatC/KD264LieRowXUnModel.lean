@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultLie
 public import CFSG.GroupTheory.PLayer.CenterQuotientAction
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -42,7 +43,7 @@ theorem isGood_iff_map_mulEquiv {S T : Type} [Group S] [Group T] [Finite S] [Fin
       have hx' : x ∈ fixSubgroup (MulAut.congr e f) :=
         Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx (MulAut.congr e f))
           (Subgroup.mem_map_of_mem _ hf)
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr] at hx'
+      rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k] at hx'
       obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx'
       have hyeq : y = e.symm x := by
         rw [← hyx]
@@ -53,7 +54,7 @@ theorem isGood_iff_map_mulEquiv {S T : Type} [Group S] [Group T] [Finite S] [Fin
       refine Subgroup.mem_iInf.2 fun g => Subgroup.mem_iInf.2 fun hg => ?_
       obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.1 hg
       show e y ∈ fixSubgroup (MulAut.congr e f)
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+      rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
       exact Subgroup.mem_map_of_mem _ (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hy f) hf)
   unfold IsGood
   rw [key, ← glaPLayer_map_eq_of_injective Nat.prime_three e.toMonoidHom e.injective]
@@ -95,13 +96,13 @@ theorem projSU_mulEquiv_two_one (N p f : ℕ) [Fact p.Prime] (hp : p = 2) (hf : 
 theorem nonempty_mulEquiv_xunM (n : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedA n q).Valid) (hq : q.card = 2) :
     Nonempty (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA n q, hv⟩ ≃* xunM (n + 1)) := by
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow
     (q := q) Nat.prime_two (r := 2) (s := 1) (by norm_num) (by simpa using hq)
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   obtain ⟨e2⟩ := projSU_mulEquiv_two_one (n + 1) q.p q.exponent h1 h2
   let H : Subgroup (GL (Fin (n + 1)) xunK) := CFSG.Open.StatedSU (n + 1) (2 ^ 1) xunK
   have hPI : CFSG.PGLModel.projImage H = CFSG.PGLModel.projSU (n + 1) 2 1 :=
-    CFSG.RankThree.PartTwo.Census.projImage_statedSU (n + 1) 2 1
+    PGLModel.projImage_statedSU (n + 1) 2 1
   let e3 : CFSG.PGLModel.projSU (n + 1) 2 1 ≃* xunM (n + 1) :=
     (MulEquiv.subgroupCongr hPI).symm.trans
       (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage H).symm

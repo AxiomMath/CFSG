@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4S3DichA
 public import CFSG.ClassicalInvolution.Asc77.WP1Defs
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,20 +38,9 @@ theorem InvDich.map (e : S ≃* T) {R : Subgroup S} (h : InvDich S R) :
   ext y
   simp [MulAut.congr_apply, MulAut.conj_apply]
 
-theorem isSylow2In_map (e : S ≃* T) {V P : Subgroup S} (h : IsSylow2In V P) :
-    IsSylow2In (V.map e.toMonoidHom) (P.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map _, fun V' hV'P hV'2 hle => ?_⟩
-  have h1 : V'.comap e.toMonoidHom ≤ P := by
-    intro x hx
-    obtain ⟨y, hy, hxy⟩ := hV'P hx
-    rwa [← e.injective hxy]
-  have h3 : V ≤ V'.comap e.toMonoidHom := fun x hx => hle ⟨x, hx, rfl⟩
-  rw [← h.2.2 _ h1 (hV'2.comap_of_injective _ e.injective) h3,
-    Subgroup.map_comap_eq_self_of_surjective e.surjective]
-
 theorem isSylow2In_conj {V P : Subgroup S} (g : S) (h : IsSylow2In V (conjSub g P)) :
     IsSylow2In (conjSub g⁻¹ V) P := by
-  have h1 := isSylow2In_map (MulAut.conj g⁻¹) h
+  have h1 := Q8P.Asc77.P25R.EndL.isSylow2In_map_equiv (MulAut.conj g⁻¹) h
   change IsSylow2In (conjSub g⁻¹ V) (conjSub g⁻¹ (conjSub g P)) at h1
   rwa [← conjSub_mul, inv_mul_cancel, conjSub_one] at h1
 
@@ -59,19 +49,6 @@ end Transport
 section Chart
 
 variable {Y : Type} [Group Y] (ι : SL(2, ZMod 3) →* Y) (hι : Function.Injective ι)
-
-theorem pow_four_of_pow_eight : ∀ a : SL(2, ZMod 3), a ^ 8 = 1 → a ^ 4 = 1 := by
-  decide +kernel
-
-theorem pow_four_of_pow_two_pow {a : SL(2, ZMod 3)} {n : ℕ} (ha : a ^ 2 ^ n = 1) : a ^ 4 = 1 := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one ha)
-  have h24 : orderOf a ∣ 8 * 3 := by
-    have h := orderOf_dvd_natCard a
-    rwa [natCard_sl2Three] at h
-  have h8 : orderOf a ∣ 8 := by
-    rw [hm] at h24 ⊢
-    exact (Nat.Coprime.pow_left m (by norm_num : Nat.Coprime 2 3)).dvd_of_dvd_mul_right h24
-  exact pow_four_of_pow_eight a (orderOf_dvd_iff_pow_eq_one.mp h8)
 
 include hι
 
@@ -82,7 +59,7 @@ theorem sylow_eq_map {L₀ : Subgroup Y} (hL₀ : IsSylow2In L₀ ι.range) :
   refine (hL₀.2.2 _ (Subgroup.map_le_range ι _) hQ fun x hx => ?_).symm
   obtain ⟨y, rfl⟩ := MonoidHom.mem_range.mp (hL₀.1 hx)
   obtain ⟨n, hn⟩ := hL₀.2.1 ⟨ι y, hx⟩
-  refine ⟨y, mem_sl2ThreeQ_iff.mpr (pow_four_of_pow_two_pow (n := n) (hι ?_)), rfl⟩
+  refine ⟨y, mem_sl2ThreeQ_iff.mpr (sl23_pow_four_of_two_power (k := n) (hι ?_)), rfl⟩
   have h := congrArg Subtype.val hn
   simpa using h
 
@@ -93,7 +70,7 @@ theorem mem_of_pow_four {L₀ : Subgroup Y} (hL₀ : IsSylow2In L₀ ι.range) {
 
 theorem isUniqueInvolution_range : IsUniqueInvolution ι.range (ι (-1)) where
   mem := ⟨-1, rfl⟩
-  ne_one h := neg_one_ne_one (hι (h.trans (map_one ι).symm))
+  ne_one h := sl23_neg_one_ne_one (hι (h.trans (map_one ι).symm))
   sq := by rw [← map_mul, neg_one_mul_self, map_one]
   unique y hy hy2 := by
     obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hy

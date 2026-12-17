@@ -99,14 +99,6 @@ private theorem e6tTrans_chiZ_sum
 private def e6tTrans_finE6 {j : Fin 7} (hj : j.val < 6) : Fin Tag.E6.rank :=
   ⟨j.val, by rw [show Tag.E6.rank = 6 from rfl]; exact hj⟩
 
-private theorem e6tTrans_cast_sum_cartan (i : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ℤ) :
-    (∑ k, (x k : ZMod 3) * (Tag.E6.cartan i k : ZMod 3)) =
-      ((∑ l, Tag.E6.cartan i l * x l : ℤ) : ZMod 3) := by
-  rw [Int.cast_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Int.cast_mul]
-  ring
-
 private theorem e6tTrans_chiZ_genActZ_expand {j : Fin 7} (hj : j.val < 6)
     (v : Fin Tag.E6.rank → ZMod 3) (x : Fin Tag.E6.rank → ℤ) :
     e6tTrans_chiZ (genActZ j v) x = e6tTrans_chiZ v x -
@@ -135,7 +127,7 @@ private theorem e6tTrans_chiZ_genActZ_of_lt
     {j : Fin 7} (hj : j.val < 6)
     (v : Fin Tag.E6.rank → ZMod 3) (x : Fin Tag.E6.rank → ℤ) :
     e6tTrans_chiZ (genActZ j v) x = e6tTrans_chiZ v (simple Tag.E6 (e6tTrans_finE6 hj) • x) := by
-  rw [e6tTrans_chiZ_genActZ_expand hj, e6tTrans_cast_sum_cartan]
+  rw [e6tTrans_chiZ_genActZ_expand hj, cast_sum_cartan]
   rw [simple_smul]
   rw [show reflect Tag.E6 (e6tTrans_finE6 hj) x =
       x - (∑ l, Tag.E6.cartan (e6tTrans_finE6 hj) l * x l) •
@@ -176,11 +168,6 @@ private theorem e6tTrans_add_map_sum_single (f : (Fin Tag.E6.rank → ℤ) → (
   rw [map_zsmul]
   rfl
 
-private theorem e6tTrans_sum_single_decomp (x : Fin Tag.E6.rank → ℤ) :
-    x = ∑ i, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext k
-  simp [Finset.sum_apply, Pi.single_apply]
-
 private theorem e6tTrans_chiZ_map_of_basis
     (f : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, f (x + y) = f x + f y) (v : Fin Tag.E6.rank → ZMod 3) (c : ZMod 3)
@@ -193,18 +180,6 @@ private theorem e6tTrans_chiZ_map_of_basis
   rw [e6tTrans_chiZ_smul, hb i]
   ring
 
-private theorem e6tTrans_iform_sum_sum
-    {ι κ : Type*} (s : Finset ι) (t : Finset κ)
-    (a : ι → ℤ) (u : ι → Fin Tag.E6.rank → ℤ) (b : κ → ℤ)
-    (v : κ → Fin Tag.E6.rank → ℤ) :
-    iform (∑ i ∈ s, a i • u i) (∑ j ∈ t, b j • v j) =
-      ∑ i ∈ s, ∑ j ∈ t, a i * (b j * iform (u i) (v j)) := by
-  rw [iform_finset_sum_left]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [iform_finset_sum_right]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [iform_smul_left, iform_smul_right]
-
 private theorem e6tTrans_iform_map_of_basis
     (f : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, f (x + y) = f x + f y)
@@ -212,8 +187,8 @@ private theorem e6tTrans_iform_map_of_basis
       iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ) (Pi.single j 1))
     (x y : Fin Tag.E6.rank → ℤ) : iform (f x) (f y) = iform x y := by
   conv_lhs => rw [e6tTrans_add_map_sum_single f hadd x, e6tTrans_add_map_sum_single f hadd y]
-  conv_rhs => rw [e6tTrans_sum_single_decomp x, e6tTrans_sum_single_decomp y]
-  rw [e6tTrans_iform_sum_sum, e6tTrans_iform_sum_sum]
+  conv_rhs => rw [NTPlane.pi_eq_sum x, NTPlane.pi_eq_sum y]
+  rw [iform_sum_sum, iform_sum_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [hgram i j]
 
@@ -247,10 +222,6 @@ private theorem e6tTrans_E6G_map_kernelRoots_inv
     (hβ : β ∈ kernelRoots (e6Chi v)) : D.toFun β ∈ kernelRoots (e6Chi v') := by
   rw [e6tTrans_mem_kernelRoots_iff] at hβ ⊢
   exact ⟨(D.root_iff β).2 hβ.1, by rw [hchi, D.inv']; exact hβ.2⟩
-
-private theorem e6tTrans_isRoot_of_mem_componentRoots' {χ : Multiplicative (Fin Tag.E6.rank → ℤ) →*
-    Multiplicative (ZMod 3)} {i : KernelComponent χ} {γ : Fin Tag.E6.rank → ℤ}
-    (h : γ ∈ componentRoots χ i) : IsRoot Tag.E6 γ := (Classical.choose h).1
 
 private theorem e6tTrans_E6G_mk_eq_mk_iff
     (D : e6tTrans_E6G) (v v' : Fin Tag.E6.rank → ZMod 3)
@@ -327,50 +298,6 @@ private theorem e6tTrans_E6G_componentRoots_image
     have := (e6tTrans_E6G_mk_eq_mk_iff D v v' hchi hγ hβ).1 hγi
     simpa only [D.inv'] using this
 
-private theorem e6tTrans_closure_conj_subset {S T : Set (WeylGroup Tag.E6)} {u : WeylGroup Tag.E6}
-    (h : ∀ s ∈ S, u * s * u⁻¹ ∈ T) :
-    ∀ w ∈ Subgroup.closure S, u * w * u⁻¹ ∈ Subgroup.closure T := by
-  have hle : Subgroup.closure S ≤
-      (Subgroup.closure T).comap (MulAut.conj u).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    exact (Subgroup.mem_comap).2 (Subgroup.subset_closure (h s hs))
-  intro w hw
-  simpa [MulAut.conj_apply] using hle hw
-
-private theorem e6tTrans_twistInner_smul_image
-    (i : Fin Tag.E6.rank)
-    (Ψ : Set (Fin Tag.E6.rank → ℤ))
-    (τ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
-    (hΨ : ∀ γ ∈ Ψ, IsRoot Tag.E6 γ) :
-    twistInner ((fun x => simple Tag.E6 i • x) '' Ψ)
-      (fun x => simple Tag.E6 i • (τ (simple Tag.E6 i • x))) ↔ twistInner Ψ τ := by
-  set g : WeylGroup Tag.E6 := simple Tag.E6 i with hg
-  have hgg : g * g = 1 := (coxeterSystem Tag.E6).simple_mul_simple_self i
-  constructor
-  · rintro ⟨w, hw, hact⟩
-    refine ⟨g⁻¹ * w * g, ?_, fun δ hδ => ?_⟩
-    · refine e6tTrans_closure_conj_subset (u := g⁻¹) ?_ w hw
-      rintro s ⟨γ, ⟨ε, hε, rfl⟩, rfl⟩
-      refine ⟨ε, hε, ?_⟩
-      rw [rootReflection_smul_root g (hΨ ε hε)]
-      group
-    · have h := hact (g • δ) ⟨δ, hδ, rfl⟩
-      simp only [smul_smul, hgg, one_smul] at h
-      have h2 := congrArg (fun x => g⁻¹ • x) h
-      simpa [← mul_smul, mul_assoc] using h2
-  · rintro ⟨w, hw, hact⟩
-    refine ⟨g * w * g⁻¹, ?_, fun γ hγ => ?_⟩
-    · refine e6tTrans_closure_conj_subset (u := g) ?_ w hw
-      rintro s ⟨ε, hε, rfl⟩
-      exact ⟨g • ε, ⟨ε, hε, rfl⟩, (rootReflection_smul_root g (hΨ ε hε)).symm⟩
-    · obtain ⟨δ, hδ, rfl⟩ := hγ
-      have h := hact δ hδ
-      show g • (τ (g • (g • δ))) = (g * w * g⁻¹) • (g • δ)
-      rw [smul_smul, hgg, one_smul, h, mul_smul, mul_smul]
-      have hcancel : g⁻¹ • (g • δ) = δ := by rw [← mul_smul, inv_mul_cancel, one_smul]
-      rw [hcancel]
-
 private theorem e6tTrans_twistInner_neg_image
     (Ψ : Set (Fin Tag.E6.rank → ℤ))
     (τ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
@@ -413,7 +340,7 @@ private noncomputable def e6tTrans_e6G_smul
     exact compRank_image (simple Tag.E6 i) Ψ
   twist_iff := by
     intro Ψ τ hΨ
-    exact e6tTrans_twistInner_smul_image i Ψ τ hΨ
+    exact twistInner_smul_image i Ψ τ hΨ
 
 private noncomputable def e6tTrans_e6G_neg :
     e6tTrans_E6G where
@@ -764,7 +691,7 @@ private theorem e6tTrans_of_data
   have hΨ'root : ∀ γ ∈ Ψ', IsRoot Tag.E6 γ := by
     obtain ⟨i', hi'⟩ := hΨ'
     intro γ hγ
-    exact e6tTrans_isRoot_of_mem_componentRoots' (χ := e6Chi v') (i := i') (by rwa [hi'] at hγ)
+    exact isRoot_of_mem_componentRoots' (χ := e6Chi v') (i := i') (by rwa [hi'] at hγ)
   have hiso' : ∀ x y, iform (ρ' x) (ρ' y) = iform x y :=
     e6tTrans_iform_map_of_basis ρ' hadd' hadm'.2.1
   have hchar' : ∀ x, e6tTrans_chiZ v' (ρ' x) = 2 * e6tTrans_chiZ v' x :=
@@ -833,7 +760,7 @@ private theorem e6tTrans_of_data
     have hrootD : ∀ γ ∈ D.toFun '' componentRoots (e6Chi v) i'', IsRoot Tag.E6 γ := by
       intro γ hγ
       obtain ⟨δ, hδ, rfl⟩ := hγ
-      exact (D.root_iff δ).2 (e6tTrans_isRoot_of_mem_componentRoots' hδ)
+      exact (D.root_iff δ).2 (isRoot_of_mem_componentRoots' hδ)
     have hiff := e6tTrans_solv D ρ' (D.toFun '' componentRoots (e6Chi v) i'') hrootD
     rw [e6tTrans_E6G_image_image] at hiff
     exact hiff.mpr hsolv'

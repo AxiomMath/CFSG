@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpChainStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpGlobal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpL4Seitz
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,7 +30,7 @@ theorem false_of_normal_l44_pumpT
   have ctx : PumpCtx G := pumpCtx_of_setup h
   have hs := isSimpleGroup_of_lieModel_psl_four_two hLie
   obtain ⟨hperf, hcen⟩ := perfect_centerless_of_simple (not_commutative_psl_four_two hLie)
-  have hK : ⁅W, W⁆ = W := commutator_eq_self_of_commutator_top hperf
+  have hK : ⁅W, W⁆ = W := commutator_self_eq_of_commutator_eq_top hperf
   have hsub : W.IsSubnormal := hW.isSubnormal
   have hv2 : orderOf v = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact h.ctx.v_sq) h.v_ne_one
@@ -36,7 +38,7 @@ theorem false_of_normal_l44_pumpT
   have hM := isCompIn_outerLift_of_simple v hK hcen hsub
   have hp0 : ∃ i : ℕ, 1 ≤ i ∧
       LieModel (↥(outerLift v W) ⧸ center ↥(outerLift v W)) .PSL 4 2 (2 ^ i) :=
-    ⟨1, le_rfl, by rw [pow_one]; exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hLie⟩
+    ⟨1, le_rfl, by rw [pow_one]; exact LieModel.of_mulEquiv e.symm hLie⟩
   obtain ⟨M', hM', hmax, -⟩ := exists_maximalF_above (K₀ := outerLift v W) ⟨v, hv2, hM⟩
   have hrefl : ReflTransGen LtF (outerLift v W) M' := by
     rcases hM' with rfl | hT'

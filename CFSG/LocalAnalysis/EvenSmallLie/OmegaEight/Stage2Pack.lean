@@ -109,10 +109,6 @@ theorem toMatK_powK (a n : ℕ) : toMatK (powK a n) = toMatK a ^ n := by
   | zero => rw [powK, toMatK_idK, pow_zero]
   | succ n ih => rw [powK, toMatK_mulK, ih, pow_succ]
 
-theorem bz_injective : Function.Injective bz := by
-  intro x y h
-  cases x <;> cases y <;> first | rfl | exact absurd h (by decide)
-
 theorem eq_of_toMatK_eq {a b : ℕ} (ha : a < 2 ^ 144) (hb : b < 2 ^ 144)
     (h : toMatK a = toMatK b) : a = b := by
   apply Nat.eq_of_testBit_eq
@@ -122,7 +118,7 @@ theorem eq_of_toMatK_eq {a b : ℕ} (ha : a < 2 ^ 144) (hb : b < 2 ^ 144)
     simp only [toMatK, Matrix.of_apply] at e
     have hp' : 12 * (p / 12) + p % 12 = p := Nat.div_add_mod p 12
     rw [hp'] at e
-    exact bz_injective e
+    exact NSplit.bz_injective e
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
       (by omega))), Nat.testBit_lt_two_pow (lt_of_lt_of_le hb (Nat.pow_le_pow_right
       (by norm_num) (by omega)))]
@@ -244,3 +240,29 @@ theorem mulT_tab (g x : ℕ) : mulT (tab g) x = mulK x g := by
   rw [mulT, mulK, mulT_rows]
 
 end CFSG.EvenSmallLie.OmegaEight.Stage2
+
+end
+
+namespace CFSG.KC.O8
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+
+public theorem testBit_rowsOf (a i r : ℕ) (hi : i < 12) :
+    ((rowsOf a).getD i 0).testBit r = (decide (r < 12) && a.testBit (12 * i + r)) := by
+  have e : (rowsOf a).getD i 0 = (a >>> (12 * i)) % 2 ^ 12 := by
+    simp [rowsOf, Array.getD_eq_getD_getElem?, hi]
+  rw [e, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+
+end CFSG.KC.O8
+
+namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Minus
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+open Subgroup
+open Matrix
+
+public theorem relIndex_of_card {Y S : Subgroup GL12} (hYS : Y ≤ S) {n : ℕ} (hY : Nat.card Y = n)
+    (hS : Nat.card S = 2 * n) (hn : 0 < n) : Y.relIndex S = 2 := by
+  have h := Subgroup.relIndex_mul_card (H := Y) (K := S)
+  rw [inf_of_le_left hYS, hY, hS] at h
+  exact Nat.eq_of_mul_eq_mul_right hn h
+
+end CFSG.EvenSmallLie.OmegaEight.N3Split.Minus

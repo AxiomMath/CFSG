@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,7 +28,7 @@ theorem gfr3_good_conj {s : K} (h : GFR3Good K s) (g : K) : GFR3Good K (g * s * 
       (MulAut.conj g : K ≃* K).injective
     have hmap := map_glaPPrimeCoreOf_of_injective 3 (MulAut.conj g : K ≃* K).toMonoidHom hψ
       (Subgroup.centralizer ({s} : Set K))
-    have hc := map_inf_centralizer_of_injective (MulAut.conj g : K ≃* K).toMonoidHom hψ ⊤ s
+    have hc := map_inf_centralizer_singleton (MulAut.conj g : K ≃* K).toMonoidHom hψ ⊤ s
     rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g : K ≃* K).surjective,
       top_inf_eq] at hc
     rw [hc, h.1, Subgroup.map_bot] at hmap
@@ -85,7 +90,7 @@ theorem gfr3_oneBalanced_at [Finite K] (hp : p.Prime) (hcen : Subgroup.center K 
     (H : Subgroup (MulAut K)) (hH : innerAut K ≤ H) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut K))) = ⊥ := by
   have hψ : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   let q : MulAut K →* Outer K := QuotientGroup.mk' (inner K)
   have hqker : ∀ y : MulAut K, q y = 1 ↔ y ∈ innerAut K := fun y =>
     QuotientGroup.eq_one_iff y
@@ -108,7 +113,7 @@ theorem gfr3_oneBalanced_at [Finite K] (hp : p.Prime) (hcen : Subgroup.center K 
     have hOB : GLAPPrimeCoreOf p B = ⊥ := by
       have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj : K →* MulAut K) hψ
         (Subgroup.centralizer ({s} : Set K))
-      have hc := map_inf_centralizer_of_injective (MulAut.conj : K →* MulAut K) hψ ⊤ s
+      have hc := map_inf_centralizer_singleton (MulAut.conj : K →* MulAut K) hψ ⊤ s
       rw [top_inf_eq] at hc
       have hrange : (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) = innerAut K :=
         MonoidHom.range_eq_map _ |>.symm
@@ -167,7 +172,7 @@ theorem gfr3_oneBalanced_at [Finite K] (hp : p.Prime) (hcen : Subgroup.center K 
       simpa [mul_assoc] using this
     rw [← h3]
     group
-  rw [mulAut_mul_conj_mul_inv] at hc2
+  rw [Fischer.mul_conj_mul_inv] at hc2
   exact hσt (hψ hc2)
 
 theorem gfr3_comap (hcen : Subgroup.center K = ⊥) {D : Subgroup (MulAut K)} (hDi : D ≤ inner K)
@@ -175,7 +180,7 @@ theorem gfr3_comap (hcen : Subgroup.center K = ⊥) {D : Subgroup (MulAut K)} (h
     IsElemAbelian p (D.comap (MulAut.conj : K →* MulAut K)) ∧
       Nat.card (D.comap (MulAut.conj : K →* MulAut K)) = Nat.card D := by
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
   · apply Subtype.ext
     apply hinj
@@ -206,7 +211,7 @@ theorem gfr3_locallyBalanced_of_good [Finite K] (hcen : Subgroup.center K = ⊥)
   obtain ⟨hE, hEc⟩ := gfr3_comap hcen hDi hD
   obtain ⟨s, hsE, hs3, hsg⟩ := hgood _ hE (hEc.trans hcard)
   have hψ : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   have hsD : (MulAut.conj s : MulAut K) ∈ D := hsE
   have hs1 : s ≠ 1 := fun h => by
     rw [h, orderOf_one] at hs3

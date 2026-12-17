@@ -32,7 +32,7 @@ theorem hElt_conj_x (hX : ChevalleyExtras D k x C O) (i : Fin D.rank) (s : kˣ)
     (RootSystem.ofCartan D.isFiniteType D.divisible).refl_refl i β
   have hcor : (∑ l, D.cartan i l * (CFSG.LieType.RootSystem.reflection D.cartan i β) l) =
       -(∑ l, D.cartan i l * β l) := by
-    have := CFSG.LieType.RootSystem.coroot_reflection (D.isFiniteType.apply_self i) β
+    have := CFSG.LieType.RootSystem.coroot_reflection (D.isFiniteType.isGeneralizedCartan.diag i) β
     simpa [CFSG.LieType.RootSystem.coroot_apply] using this
   obtain ⟨ε, hε, hrel⟩ := hX.weyl i _ hβ'
   have hε2 : (ε : k) * (ε : k) = 1 := by rcases hε with rfl | rfl <;> simp

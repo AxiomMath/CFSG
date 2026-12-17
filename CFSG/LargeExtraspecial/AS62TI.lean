@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS62Inv
 public import CFSG.LargeExtraspecial.AS62Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +29,7 @@ theorem inf_orthogonal_eq_bot_of_forall {K : Submodule (ZMod 2) V} (hK2 : finran
   intro v hv
   rw [Submodule.mem_bot]
   by_contra hv0
-  have hqv : q v = 1 := eq_one_of_ne_zero_zmod2 fun h => hv0 (hsing v hv h)
+  have hqv : q v = 1 := zmod_two_eq_one fun h => hv0 (hsing v hv h)
   obtain ⟨hvK, hvK'⟩ := Submodule.mem_inf.mp hv
   obtain ⟨k, hkK, hkv⟩ : ∃ k ∈ K, k ∉ (ZMod 2 ∙ v) := by
     by_contra! h
@@ -176,7 +178,7 @@ theorem exists_conj_mem_M_ne_of (hn : 2 ≤ S.width)
     (hO : ∀ t ∈ S.QG, orderOf t = 2 → S.ZInOTwo t) (hZ : S.z ∉ center G) :
     ∃ g : G, g ∉ S.M ∧ g * S.z * g⁻¹ ∈ S.M := by
   by_contra! hiso
-  obtain ⟨N, hNn, hNodd, hN⟩ := S10.exists_odd_normal_of_isolated S.z S.z_ne_one S.z_mul_z
+  obtain ⟨N, hNn, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal S.z S.z_ne_one S.z_mul_z
     (fun g hg => by
       by_cases hgM : g ∈ S.M
       · rw [S.mem_M_iff.mp hgM]

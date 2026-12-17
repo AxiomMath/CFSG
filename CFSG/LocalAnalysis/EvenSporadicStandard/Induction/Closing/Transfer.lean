@@ -157,7 +157,7 @@ theorem false_of_transfer (hacc : AutCenterCond2 (↥L ⧸ center ↥L))
       have hZ0 : Nat.card (center ↥L) ≠ 0 := Nat.card_pos.ne'
       have hZ2 : ¬ 2 ∣ Nat.card (center ↥L) := fun h =>
         (Nat.not_even_iff_odd.2 S.centre_odd) (even_iff_two_dvd.2 h)
-      rw [h1, Nat.factorization_mul hY0 hZ0, Finsupp.add_apply,
+      rw [h1, Nat.factorization_mul hY0 hZ0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hZ2, add_zero]
     show 2 ^ (Nat.card (↥L ⧸ center ↥L)).factorization 2 ∣
       Nat.card (fixSubgroup (normalizerAction L ⟨t₂, ht₂N⟩))

@@ -6,7 +6,6 @@ public meta import CFSG.Sporadic.Co1Block.IotaData
 public meta import CFSG.Sporadic.Co1Block.Iota
 public meta import CFSG.Sporadic.Co1Block.CentCheck
 public meta import CFSG.Sporadic.Schreier.Co1ChainCheck
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
@@ -151,7 +150,7 @@ theorem c129070 : f0Check () = true := by
   unfold f0Check
   simp only [hD1, hD2, fI, fIB, fS1, fS2, fa, fb, Bool.true_and, Bool.and_true]
   rw [gB, gS1, gS2, g27, g28, iotaA_u, aR_u', bR_u']
-  simp only [← MatL.unpack_mulK, ← MatL.unpack_idM, validRows_unpack', beq_of_K hab, beq_of_K hbb,
+  simp only [← MatL.unpack_mulK, ← MatL.unpack_idM, CFSG.KS.SporSch.M24.co1Bfs_validRows_unpack, beq_of_K hab, beq_of_K hbb,
     hb1, hba, beq_of_K hs1a, beq_of_K hs1b, beq_of_K hs2b, beq_of_K hs2ab, beq_of_K h27,
     beq_of_K h28, Bool.and_self]
 

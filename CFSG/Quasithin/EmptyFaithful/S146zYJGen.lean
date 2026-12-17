@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134J1Local
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -66,10 +67,10 @@ theorem janko_not_commute_four_five (h : JankoHyp₀ G) {y s₁ s₂ : G} (hy : 
       _ = g⁻¹ * (g * s₂ * g⁻¹) * g := by rw [hg, he]
       _ = s₂ := by group
   · rw [← hg]
-    exact conj_commute g s₂ s₁ hc.symm
+    exact dec_conj_commute g s₂ s₁ hc.symm
   · rw [← hg]
-    exact conj_commute g y s₁ hy1
-  · exact conj_commute g y s₂ hy2
+    exact dec_conj_commute g y s₁ hy1
+  · exact dec_conj_commute g y s₂ hy2
 
 end Janko
 
@@ -168,7 +169,7 @@ theorem card_le_two_mul_of_mul_mem {H K : Subgroup G}
     by_cases hKH : K ≤ H
     · rw [(Subgroup.relIndex_eq_one).2 hKH]
       norm_num
-    · obtain ⟨a, haK, haH⟩ := IsConcreteLE.not_le_iff_exists.1 hKH
+    · obtain ⟨a, haK, haH⟩ := not_le_iff_exists_mem_notMem.1 hKH
       refine (Subgroup.relIndex_eq_two_iff.2 ⟨a, haK, fun b hb => ?_⟩).le
       by_cases hbH : b ∈ H
       · refine Or.inr ⟨hbH, fun hba => haH ?_⟩
@@ -232,7 +233,7 @@ theorem janko_no_five (h : JankoHyp₀ G) (hG : Nat.card G = 175560) {U B : Subg
     have h2 : orderOf s₁ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hsq s₁ hs₁V.2)
     have h3 := Nat.le_of_dvd (by norm_num) h2
     omega
-  obtain ⟨s₂, hs₂V, hs₂⟩ := IsConcreteLE.exists_of_lt hz
+  obtain ⟨s₂, hs₂V, hs₂⟩ := exists_mem_notMem_of_lt hz
   have hs₂1 : s₂ ≠ 1 := fun he => hs₂ (he ▸ Subgroup.one_mem _)
   have hs₁₂ : s₁ ≠ s₂ := fun he => hs₂ (he ▸ Subgroup.mem_zpowers _)
   exact janko_not_commute_four_five h hy (hsq s₁ hs₁V.2) hs₁ (hsq s₂ hs₂V.2) hs₂1 hs₁₂

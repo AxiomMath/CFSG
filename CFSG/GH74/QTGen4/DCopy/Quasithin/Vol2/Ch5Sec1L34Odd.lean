@@ -41,7 +41,7 @@ theorem D_le_centralizerModO2_of_odd_F4 (hI : L2OddInnerFact) (hL : L34SylowNorm
     A4.isSylowTwoOf_inf_normal (hh.isSylowTwoOf hTH) (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
   set π : ↥K →* O2Q K := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hS := isSylowTwoOf_map_hom' hTK π
+  have hS := A38c7.isSylowTwoOf_map_hom_range hTK π
   rw [MonoidHom.range_eq_top_of_surjective π hπs] at hS
   set S := ((T ⊓ K).subgroupOf K).map π with hSdef
   have hcop := h.coprime_card_D_of_odd hF hn

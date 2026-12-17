@@ -80,3 +80,18 @@ public theorem CFSG.IsMinCE.pSubgroup_ne_top {G : Type*} [Group G] [Finite G] [I
     IsPGroup.isNilpotent (p := p) (G := G) (h := hGp)
   have hsolvable : Group.IsSolvable G := @Group.IsNilpotent.to_isSolvable G _ hnilpotent
   exact IsMinCE.not_solvable (G := G) hsolvable
+
+section
+
+public theorem _root_.CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
+    {G : Type*} [Group G] [Finite G] [IsMinCE G] {Q : Subgroup G}
+    (hQ_ne_bot : Q ≠ ⊥) (hQ_ne_top : Q ≠ ⊤) :
+    Subgroup.normalizer (Q : Set G) ≠ ⊤ := by
+  intro hNtop
+  have hQnormal : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
+  let : IsSimpleGroup G := IsMinCE.simple
+  rcases hQnormal.eq_bot_or_eq_top with hQbot | hQtop
+  · exact hQ_ne_bot hQbot
+  · exact hQ_ne_top hQtop
+
+end

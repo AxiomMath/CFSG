@@ -152,8 +152,8 @@ theorem mem_zpowers_of_mem_centralizer {H : Type*} [Group H] [Finite G] {ψ : H 
   have hxb : Commute x b := CFSG.StandardType.TableB.IsElemAbelian.comm hB hxB hbB
   set S : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers b with hS
   have hSab : CFSG.Open.IsElemAbelian 3 S :=
-    CFSG.StandardType.TableB.isElemAbelian_sup (isElemAbelian_zpowers hx3)
-      (isElemAbelian_zpowers hb3) (fun a ha c hc => by
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3)
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hb3) (fun a ha c hc => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
         exact ((hxb.zpow_left i).zpow_right j).eq)

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.A6S13821Hat6e
 public import CFSG.Quasithin.H13.A6S13821e
 public import CFSG.Quasithin.H13.A6S13821Hat6c
 public import CFSG.Quasithin.H13.A6S13821HatMA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,7 +67,7 @@ theorem false_of_hat6_central (h13 : Lem13813)
   have hT2 : IsPGroup 2 T := hF.sylow_H.2.1
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF918
   have hnf := hFine G T V L (fsuV1 T V) S.V3 H K hF918 (S.sqtkGroup_of_mem_Hz hH)
-    (L32A.C.conjClosure_T_eq_self hTK) (IsHat.of_mulEquiv eA hHat)
+    (L1295B.conjClosure_eq hTK) (IsHat.of_mulEquiv eA hHat)
   have hπ : Function.Surjective (piOf φ) := piOf_surjective φ
   have hker : ∀ k : ↥K, piOf φ k = 1 ↔ (k : G) ∈ oTwoZIn K := piOf_eq_one_iff φ
   have hfus : ∀ t (ht : t ∈ T) (x : ↥K), orderOf (piOf φ x) = 3 →
@@ -185,7 +187,7 @@ theorem false_of_hat6_noncentral
       show ((⟨g, hg⟩ * r * (⟨g, hg⟩)⁻¹ : ↥(Subgroup.normalizer (K : Set G))) : G) ∈ R
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact (Subgroup.mem_normalizer_iff.mp hgR _).mp hr'
-    · rw [map_mul, map_mul, map_inv, hre, conj_apply_aut]
+    · rw [map_mul, map_mul, map_inv, hre, conj_apply_eq]
   have hnormER : ∀ u : A6, (∀ e ∈ ER, u * e * u⁻¹ ∈ ER) →
       u ∈ Subgroup.normalizer (ER : Set A6) := fun u hu => Subgroup.mem_normalizer_fintype hu
   have hmemN : ∀ (g : G) (hgK : g ∈ K), g ∈ Subgroup.normalizer (R : Set G) →
@@ -351,7 +353,7 @@ theorem false_of_hat6_noncentral
   have hconjG : ∀ g : G, g ∈ H → ∀ x ∈ VH, g * x * g⁻¹ ∈ VH := fun g hg x hx =>
     (Subgroup.mem_normalizer_iff.mp (hVN hg) x).mp hx
   obtain ⟨v₀, hv₀V, hv₀U⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (S.V_not_le_UH hS.hNS h13315 h1356two hH h13314)
+    not_le_iff_exists_mem_notMem.mp (S.V_not_le_UH hS.hNS h13315 h1356two hH h13314)
   have hv₀VH : v₀ ∈ VH := le_conjClosure V H hv₀V
   have hidx : (S.V3.subgroupOf V).index = 2 := S.relIndex_V3_V
   have hV3U : S.V3 ≤ UH := le_conjClosure _ _

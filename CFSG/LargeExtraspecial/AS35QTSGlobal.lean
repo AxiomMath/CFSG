@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QTSLocal
 public import CFSG.LargeExtraspecial.AS35JFiveNine
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,12 +36,6 @@ theorem lineSet_conj (d c g : G) :
     simpa [mul_assoc] using this
   · rintro ⟨y', hy', rfl⟩
     exact conj_mem_lineSet S g hy'
-
-theorem commute_conj {a b : G} (g : G) (h : a * b = b * a) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) := by
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
 
 theorem commute_conj_inv {a b : G} (g : G) (h : g * a * g⁻¹ * (g * b * g⁻¹) =
     g * b * g⁻¹ * (g * a * g⁻¹)) : a * b = b * a := by
@@ -95,21 +90,6 @@ theorem exists_fixed_of_involutive {α : Type*} {s : Set α} (hfin : s.Finite)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hc⟩ := Equiv.Perm.exists_fixed_point_of_prime hcard hσ
   exact ⟨c, c.2, congrArg Subtype.val hc⟩
-
-theorem conj_pow_of_dihedral {d u : G} (hd : d * d = 1) (hu : u * u = 1) (k : ℕ) :
-    d * (d * u) ^ k * d = ((d * u) ^ k)⁻¹ := by
-  have h1 : d * (d * u) * d = (d * u)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hu, inv_eq_of_mul_eq_one_right hd, ← mul_assoc,
-      hd, one_mul]
-  induction k with
-  | zero => simp [hd]
-  | succ k ih =>
-    calc d * (d * u) ^ (k + 1) * d = (d * (d * u) ^ k * d) * (d * (d * u) * d) := by
-          rw [pow_succ, show d * ((d * u) ^ k * (d * u)) * d =
-            d * (d * u) ^ k * (d * d) * (d * u) * d by rw [hd]; group]
-          group
-      _ = ((d * u) ^ k)⁻¹ * (d * u)⁻¹ := by rw [ih, h1]
-      _ = ((d * u) ^ (k + 1))⁻¹ := by rw [← mul_inv_rev, ← pow_succ']
 
 theorem isConj_reflection {d u : G} (hd : d * d = 1) (hu : u * u = 1) (j : ℕ) :
     IsConj d (d * (d * u) ^ (2 * j)) ∧ IsConj u (d * (d * u) ^ (2 * j + 1)) := by

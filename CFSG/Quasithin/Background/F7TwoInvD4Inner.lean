@@ -11,15 +11,11 @@ open CFSG.LocalAnalysis.EvenBN.TrialityD4 Subgroup
 
 variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
 
-theorem u_mul_w₀ : d.u * d.w₀ = d.w₀ * d.u := d.gen_mul_w₀ false
-
-theorem v_mul_w₀ : d.v * d.w₀ = d.w₀ * d.v := d.gen_mul_w₀ true
-
 theorem uv_mul_w₀ : d.u * d.v * d.w₀ = d.w₀ * (d.u * d.v) := by
-  rw [mul_assoc, v_mul_w₀ d, ← mul_assoc, u_mul_w₀ d, mul_assoc]
+  rw [mul_assoc, TrialityD4Data.v_mul_w₀ d, ← mul_assoc, TrialityD4Data.u_mul_w₀ d, mul_assoc]
 
 theorem vu_mul_w₀ : d.v * d.u * d.w₀ = d.w₀ * (d.v * d.u) := by
-  rw [mul_assoc, u_mul_w₀ d, ← mul_assoc, v_mul_w₀ d, mul_assoc]
+  rw [mul_assoc, TrialityD4Data.u_mul_w₀ d, ← mul_assoc, TrialityD4Data.v_mul_w₀ d, mul_assoc]
 
 theorem x₄_eq_conj (a : d.Γ) : d.x₄ a = MulAut.conj (d.u * d.v) (d.x₁ a) := by
   have h := d.u_conj_x₃_eq_x₄ a
@@ -95,11 +91,7 @@ theorem conj_w₀_x₂ (a : d.Γ₀) : MulAut.conj d.w₀ (d.x₂ a) = MulAut.co
 
 theorem conj_w₀_conj_u (y : X) :
     MulAut.conj d.w₀ (MulAut.conj d.u y) = MulAut.conj d.u (MulAut.conj d.w₀ y) := by
-  rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← map_mul, ← map_mul, u_mul_w₀ d]
-
-theorem S_le_centralizer_x₆ : d.S ≤ Subgroup.centralizer {d.x₆ 1} := fun _ hs =>
-  Subgroup.mem_centralizer_singleton_iff.2
-    (Subgroup.mem_centralizer_iff.1 (d.S_le_centralizer_V hs) (d.x₆ 1) (d.x₆_mem_V 1)).symm
+  rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← map_mul, ← map_mul, TrialityD4Data.u_mul_w₀ d]
 
 theorem U_sup_conj_le_S_sup_conj_w₀ {U : Subgroup X} (hU : U ≤ d.S) {g : X}
     (hg : ∀ y ∈ U, MulAut.conj g y = MulAut.conj d.w₀ y) :
@@ -120,7 +112,7 @@ theorem S_sup_conj_w₀_eq_top : d.S ⊔ d.S.map (MulAut.conj d.w₀).toMonoidHo
     exact (conj_w₀_x₂ d a).symm
 
 theorem invAutGen_conj_x₆ : InvAutGen X (MulAut.conj (d.x₆ 1)) :=
-  invAutGen_conj_of_centralizing (S_le_centralizer_x₆ d) (w₀_mem_invXi_x₆ d)
+  invAutGen_conj_of_centralizing (TrialityD4Data.S_le_centralizer_x₆_one d) (w₀_mem_invXi_x₆ d)
     (S_sup_conj_w₀_eq_top d)
 
 theorem u_x₄_u (a : d.Γ) : d.u * d.x₄ a * d.u = d.x₃ a := by
@@ -135,7 +127,7 @@ theorem uvu_x₄ (a : d.Γ) : d.u * d.v * d.u * d.x₄ a * (d.u * d.v * d.u) = d
     _ = d.u * d.x₁ a * d.u := by rw [u_x₄_u d, v_x₃_v d]
 
 theorem w₀_u_x₁_u (a : d.Γ) : d.w₀ * (d.u * d.x₁ a * d.u) * d.w₀ = d.x₁ a := by
-  have h : d.w₀ * d.u = d.u * d.w₀ := (u_mul_w₀ d).symm
+  have h : d.w₀ * d.u = d.u * d.w₀ := (TrialityD4Data.u_mul_w₀ d).symm
   have uu (y : X) : d.u * (d.u * y) = y := by rw [← mul_assoc, d.u_mul_self, one_mul]
   calc d.w₀ * (d.u * d.x₁ a * d.u) * d.w₀ = (d.w₀ * d.u) * d.x₁ a * (d.u * d.w₀) := by
         simp only [mul_assoc]

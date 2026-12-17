@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocIdx2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Slim
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +38,7 @@ theorem vPairs_nonempty_of_idx2Cover_of_mem {L K : Subgroup H} {u : H} (hu2 : or
   have hu'2 : u' * u' = 1 := by
     have : u ^ 2 = 1 := by rw [← hu2]; exact pow_orderOf_eq_one u
     exact Subtype.ext (by simpa [pow_two] using this)
-  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers hu'2).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_mul_self hu'2).exists_le_sylow
   have huP : u' ∈ (P : Subgroup ↥Cu) := hP (mem_zpowers u')
   set S : Subgroup H := (P : Subgroup ↥Cu).map Cu.subtype with hS
   have hSCu : S ≤ Cu := Subgroup.map_subtype_le _
@@ -58,7 +62,7 @@ theorem vPairs_nonempty_of_idx2Cover_of_mem {L K : Subgroup H} {u : H} (hu2 : or
     hSmax hTL hTp hST (fun z hz hzc => (le_sup_left : K ≤ K ⊔ zpowers u)
       (hZS S hSCu hSp hSmax z hz hzc)) ?_ ?_
   · intro z hz _
-    obtain ⟨hzK, hzc⟩ := mem_center_map_iff.1 hz
+    obtain ⟨hzK, hzc⟩ := mem_map_center_iff_ch615.1 hz
     have hzC : z ∈ Cu := hKC hzK
     have hzE : (⟨z, hzC⟩ : ↥Cu) ∈ E := mem_subgroupOf.2 hzK
     have hcen : (⟨⟨z, hzC⟩, hzE⟩ : ↥E) ∈ center ↥E := by
@@ -73,7 +77,7 @@ theorem vPairs_nonempty_of_idx2Cover_of_mem {L K : Subgroup H} {u : H} (hu2 : or
       have h1 : u = 1 := congrArg (fun w : ↥(center ↥E) => (((w : ↥E) : ↥Cu) : H)) h
       rw [h1, orderOf_one] at hu2
       exact absurd hu2 (by decide)
-    rcases eq_one_or_eq_of_card_eq_two hcov.card_center hx1 ⟨⟨⟨z, hzC⟩, hzE⟩, hcen⟩ with h | h
+    rcases two_elems_of_card_two hcov.card_center hx1 ⟨⟨⟨z, hzC⟩, hzE⟩, hcen⟩ with h | h
     · left
       exact congrArg (fun w : ↥(center ↥E) => (((w : ↥E) : ↥Cu) : H)) h
     · right
@@ -87,7 +91,7 @@ theorem vPairs_nonempty_of_idx2Cover_of_mem {L K : Subgroup H} {u : H} (hu2 : or
     have hpos : 0 < Nat.card ↥K := Nat.card_pos
     have h2 : twoAdic Cu = twoAdic K + 1 := by
       unfold twoAdic
-      rw [hCuK, Nat.factorization_mul (by norm_num) hpos.ne', Finsupp.add_apply,
+      rw [hCuK, Nat.factorization_mul (by norm_num) hpos.ne', add_apply,
         Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same]
       omega
     have hSK : S ⊓ K = ((P : Subgroup ↥Cu) ⊓ E).map Cu.subtype := by
@@ -130,32 +134,12 @@ theorem sol78Local39Q_of_idx2Cover {N L K : Subgroup H} {t u : H}
   have := conj_inv_mem_of_map_eq hKg hh
   simpa [mul_assoc] using this
 
-theorem card_centralizer_le_two_of_central_eq {L K : Subgroup H} {u : H} (huL : u ∈ L)
-    (hu2 : orderOf u = 2) (hKL : K ≤ L)
-    (hC : ∀ c ∈ L, (∀ k ∈ K, c * k = k * c) → c = 1 ∨ c = u) :
-    Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) ≤ 2 := by
-  let u' : ↥L := ⟨u, huL⟩
-  have hz2 : orderOf u' = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
-  have hxk : ∀ x : ↥L, (∀ k ∈ (K.subgroupOf L : Subgroup ↥L), k * x = x * k) → x ∈ zpowers u' := by
-    intro x hx
-    have h1 : ∀ k ∈ K, (x : H) * k = k * (x : H) := fun k hk =>
-      (congrArg Subtype.val (hx ⟨k, hKL hk⟩ (mem_subgroupOf.2 hk))).symm
-    rcases hC (x : H) x.2 h1 with h | h
-    · rw [show x = 1 from Subtype.ext h]
-      exact one_mem _
-    · rw [show x = u' from Subtype.ext h]
-      exact mem_zpowers u'
-  calc Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L))
-      ≤ Nat.card ↥(zpowers u') := Subgroup.card_le_of_le fun x hx =>
-        hxk x fun k hk => (mem_centralizer_iff.1 hx k hk)
-    _ = 2 := by rw [Nat.card_zpowers, hz2]
-
 theorem card_centralizer_le_two_of_idx2Cover {L K : Subgroup H} {u : H} (huL : u ∈ L)
     (hu2 : orderOf u = 2) (hKL : K ≤ L)
     (hcov : IsIdx2Cover ↥(L ⊓ centralizer ({u} : Set H))
       (K.subgroupOf (L ⊓ centralizer ({u} : Set H)))) :
     Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) ≤ 2 :=
-  card_centralizer_le_two_of_central_eq huL hu2 hKL (central_eq_of_idx2Cover huL hu2 hcov).2
+  card_centralizer_subgroupOf_le_two huL hu2 hKL (central_eq_of_idx2Cover huL hu2 hcov).2
 
 theorem solomonLocalQ_of_normal_quasisimple {s : TauCeti.SporadicName} {L K : Subgroup H} {u : H}
     (hL : OddCover s L) (hout : OutTwo ↥L) (huL : u ∈ L) (hu2 : orderOf u = 2) (hKL : K ≤ L)
@@ -178,9 +162,9 @@ theorem solomonLocalQ_of_normal_quasisimple {s : TauCeti.SporadicName} {L K : Su
     · rw [show x = u' from Subtype.ext h]
       exact mem_zpowers u'
   have hq : CFSG.Open.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv'
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((Subgroup.subgroupOfEquivOfLe hKL).trans (Subgroup.subgroupOfEquivOfLe hKC).symm).symm hqE
-  have hcentC := card_centralizer_le_two_of_central_eq huL hu2 hKL hC
+  have hcentC := card_centralizer_subgroupOf_le_two huL hu2 hKL hC
   have hKz : K.subgroupOf L ≤ centralizer ({u'} : Set ↥L) := fun k hk =>
     mem_centralizer_singleton_iff.2 (Subtype.ext (hKu k (mem_subgroupOf.1 hk)))
   have hHn : ((K.subgroupOf L).subgroupOf (centralizer ({u'} : Set ↥L))).Normal := by

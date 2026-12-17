@@ -13,18 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem conjAct_apply' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
-theorem conjAct_eq_one_iff (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
-theorem mem_autOn_iff {V A : Subgroup G} {x : MulAut V} :
-    x ∈ autOn A V ↔ ∃ a : Subgroup.normalizer (V : Set G), (a : G) ∈ A ∧ conjAct V a = x :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff
-
 theorem autOn_eq_bot_of_le_centralizer {V A : Subgroup G}
     (h : A ≤ Subgroup.centralizer (V : Set G)) : autOn A V = ⊥ :=
   CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer h
@@ -36,7 +24,7 @@ variable {V A : Subgroup G}
 theorem wt_autOn (hV : IsElemAbelian 2 V) (hA : A ≤ Subgroup.normalizer (V : Set G)) :
     @wt V (commGroupOfElemAbelian hV) (autOn A V) = wtG V A := by
   unfold wt wtG
-  rw [card_autOn_eq_relIndex hA, card_fixV_autOn_eq hV hA]
+  rw [AutOn.card_autOn_eq_relIndex hA, card_fixV_autOn_eq hV hA]
 
 theorem exists_autOn_eq {B : Subgroup (MulAut V)} (hB : B ≤ autOn A V) :
     ∃ A' : Subgroup G, A' ≤ A ∧ autOn A' V = B := by
@@ -60,20 +48,20 @@ theorem conjAct_comm_eq_one_iff (V : Subgroup G) (a b : Subgroup.normalizer (V :
     conjAct V a * conjAct V b = conjAct V b * conjAct V a ↔
       ⁅(a : G), (b : G)⁆ ∈ Subgroup.centralizer (V : Set G) := by
   have h1 : ((⁅a, b⁆ : Subgroup.normalizer (V : Set G)) : G) = ⁅(a : G), (b : G)⁆ := rfl
-  rw [← h1, ← conjAct_eq_one_iff, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
+  rw [← h1, ← Quasithin.conjAct_eq_one_iff''', map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
 
 theorem isOffG_iff_isOff_autOn (hV : IsElemAbelian 2 V) (hA : A ≤ Subgroup.normalizer (V : Set G)) :
     IsOffG V A ↔ @IsOff V (commGroupOfElemAbelian hV) (autOn A V) := by
   constructor
   · rintro ⟨-, hne, hcomm, hsq, hw⟩
-    refine ⟨le_top, autOn_ne_bot_of_not_le_centralizer hA hne, ⟨?_, ?_⟩, ?_⟩
+    refine ⟨le_top, AutOn.autOn_ne_bot_of_not_le_centralizer hA hne, ⟨?_, ?_⟩, ?_⟩
     · intro x hx y hy
       obtain ⟨a, ha, rfl⟩ := mem_autOn_iff.mp hx
       obtain ⟨b, hb, rfl⟩ := mem_autOn_iff.mp hy
       exact (conjAct_comm_eq_one_iff V a b).mpr (hcomm a ha b hb)
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := mem_autOn_iff.mp hx
-      rw [← map_pow, conjAct_eq_one_iff]
+      rw [← map_pow, Quasithin.conjAct_eq_one_iff''']
       exact hsq a ha
     · intro B hB
       obtain ⟨A', hA'A, rfl⟩ := exists_autOn_eq hB
@@ -91,7 +79,7 @@ theorem isOffG_iff_isOff_autOn (hV : IsElemAbelian 2 V) (hA : A ≤ Subgroup.nor
       exact (conjAct_comm_eq_one_iff V ⟨a, hA ha⟩ ⟨b, hA hb⟩).mp (hel.1 _ hx _ hy)
     · have hx : conjAct V ⟨a, hA ha⟩ ∈ autOn A V := mem_autOn_iff.mpr ⟨⟨a, hA ha⟩, ha, rfl⟩
       have h1 := hel.2 _ hx
-      rw [← map_pow, conjAct_eq_one_iff] at h1
+      rw [← map_pow, Quasithin.conjAct_eq_one_iff'''] at h1
       exact h1
     · have h1 := hwt (autOn B V) (autOn_le_autOn V hBA)
       have h2 := wt_autOn hV (hBA.trans hA)

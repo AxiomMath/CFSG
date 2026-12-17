@@ -98,7 +98,7 @@ theorem no_E9_of_noTrialityAt {S : Type} [Group S] [Finite S] {P D : Subgroup (M
       ← Subgroup.map_inf D (Inn S) (MulAut.congr e).toMonoidHom (MulAut.congr e).injective, hDI,
       Subgroup.map_bot]
   have hXA : IsElemAbelian 3 (D.map (MulAut.congr e).toMonoidHom) :=
-    isElemAbelian_map_equiv (MulAut.congr e) hD
+    T123CB.isElemAbelian_map (MulAut.congr e) hD
   have hXc : Nat.card (D.map (MulAut.congr e).toMonoidHom) = 3 ^ 2 := by
     rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, hc]
   have eS : S ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=

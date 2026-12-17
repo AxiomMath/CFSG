@@ -21,29 +21,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem str86_conjSub_eq_of_forall_commute {x : G} {Z : Subgroup G}
-    (h : ∀ z ∈ Z, x * z = z * x) : conjSub x Z = Z := by
-  ext z
-  rw [mem_conjSub]
-  constructor
-  · intro hz
-    have h' : x * (x⁻¹ * z * x) = (x⁻¹ * z * x) * x := h _ hz
-    have e : z = x⁻¹ * z * x := by
-      calc z = x * (x⁻¹ * z * x) * x⁻¹ := by group
-        _ = (x⁻¹ * z * x) * x * x⁻¹ := by rw [h']
-        _ = x⁻¹ * z * x := by group
-    rw [e]
-    exact hz
-  · intro hz
-    have h' : x * z = z * x := h z hz
-    have e : x⁻¹ * z * x = z := by
-      calc x⁻¹ * z * x = x⁻¹ * (z * x) := by group
-        _ = x⁻¹ * (x * z) := by rw [h']
-        _ = z := by group
-    rw [e]
-    exact hz
-
 private theorem str86_V2_le_pCoreOf_lam_sub_three
     {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
     (hI : Str86AbHyp L1 L2 S k m F)

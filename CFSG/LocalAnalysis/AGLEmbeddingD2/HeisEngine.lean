@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ParabRankEngine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareGeneric
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -230,7 +232,7 @@ theorem RealOver.of_involutions {p : ℕ} (hp : Odd p) {π : K →* Y} {Λ : Sub
     (h : (x * y) ^ p = 1) (hc : x * y ∉ Subgroup.center K) (hJ : π (x * y) ∈ J) :
     RealOver p π Λ J := by
   obtain ⟨k, rfl⟩ := hp
-  refine ⟨x * y, ?_, hJ, h, hc, x, hx, ParabRealThree.conj_mul_eq_inv_of_sq hx2 hy2⟩
+  refine ⟨x * y, ?_, hJ, h, hc, x, hx, conj_mul_eq_inv_of_sq hx2 hy2⟩
   rw [mul_eq_commutatorElement_pow hx2 hy2 h]
   exact pow_mem (Subgroup.commutator_mem_commutator hx hy) _
 
@@ -244,7 +246,7 @@ theorem RealOver.of_involutions' {p : ℕ} (hp : Odd p) {π : K →* Y} {Λ : Su
     {J : Subgroup Y} {x y : K} (hx : x ∈ Λ) (hy : y ∈ Λ) (hx2 : x ^ 2 = 1) (hy2 : y ^ 2 = 1)
     (h : (x * y) ^ p = 1) (h1 : x * y ≠ 1) (hJ : π (x * y) ∈ J) : RealOver p π Λ J :=
   RealOver.of_involutions hp hx hy hx2 hy2 h
-    (not_mem_center_of_conj_eq_inv hp h (ParabRealThree.conj_mul_eq_inv_of_sq hx2 hy2) h1) hJ
+    (not_mem_center_of_conj_eq_inv hp h (conj_mul_eq_inv_of_sq hx2 hy2) h1) hJ
 
 theorem RealOver.mono {p : ℕ} {π : K →* Y} {Λ Λ' : Subgroup K} {J : Subgroup Y}
     (h : RealOver p π Λ J) (hle : Λ ≤ Λ') : RealOver p π Λ' J := by
@@ -322,16 +324,6 @@ section Coprime
 
 variable {X Y : Type*} [Group X] [Group Y] {ρ : X →* Y}
 
-omit [Group Y] in
-theorem eq_one_of_mem_of_coprime {p : ℕ} {V : Subgroup X} (hV : Nat.Coprime p (Nat.card V))
-    {x : X} (hx : x ∈ V) {e : ℕ} (he : x ^ p ^ e = 1) : x = 1 :=
-  orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left e hV)
-    (orderOf_dvd_of_pow_eq_one he) (Subgroup.orderOf_dvd_natCard V hx))
-
-omit [Group Y] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup X} (h : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup h
-
 theorem exists_isPGroup_map_eq [Finite X] {p : ℕ} [Fact p.Prime] (hρ : Function.Surjective ρ)
     {U₁ : Subgroup Y} (hU₁ : IsPGroup p U₁) :
     ∃ U : Subgroup X, U ≤ U₁.comap ρ ∧ IsPGroup p U ∧ U.map ρ = U₁ := by
@@ -360,11 +352,11 @@ theorem pRank_le_pRank_comap_of_coprime [Finite X] [Finite Y] {p : ℕ} [hp : Fa
     (hρ : Function.Surjective ρ) (hker : Nat.Coprime p (Nat.card ρ.ker)) (J : Subgroup Y) :
     CFSG.Open.pRank p J ≤ CFSG.Open.pRank p (J.comap ρ) := by
   obtain ⟨E, hEJ, hE, hcard⟩ := exists_pRank hp.out.one_lt J
-  obtain ⟨U, hUE, hU, hUm⟩ := exists_isPGroup_map_eq hρ (isPGroup_of_isElemAbelian hE)
+  obtain ⟨U, hUE, hU, hUm⟩ := exists_isPGroup_map_eq hρ (IsElemAbelian.isPGroup hE)
   have hUJ : U ≤ J.comap ρ := hUE.trans (Subgroup.comap_mono hEJ)
   have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 => by
     obtain ⟨e, he⟩ := hU ⟨x, hx⟩
-    exact eq_one_of_mem_of_coprime hker (show x ∈ ρ.ker from h1)
+    exact eq_one_of_pow_of_coprime hker (show x ∈ ρ.ker from h1)
       (by simpa using congrArg Subtype.val he)
   have hU1 : IsElemAbelian p (U.map ρ) := hUm ▸ hE
   have hUe : IsElemAbelian p U := by
@@ -405,7 +397,7 @@ theorem three_le_pRank_of_torus {p : ℕ} [Fact p.Prime] (hext : SteinbergExtras
   have cxz := hext.torus_commute a c x hxH z hzH
   have cyz := hext.torus_commute b c y hyH z hzH
   have hk : ∀ w : K, w ^ p = 1 → π w = 1 → w = 1 := fun w hw h1 =>
-    eq_one_of_mem_of_coprime hπp (show w ∈ π.ker from h1) (e := 1) (by simpa using hw)
+    eq_one_of_pow_of_coprime hπp (show w ∈ π.ker from h1) (a := 1) (by simpa using hw)
   have hind := hext.torus_iSupIndep
   have hdisj : ∀ {k : Fin D.rank} {S : Set (Fin D.rank)}, k ∉ S →
       Disjoint (H k) (⨆ j ∈ S, H j) := fun {k S} hkS =>

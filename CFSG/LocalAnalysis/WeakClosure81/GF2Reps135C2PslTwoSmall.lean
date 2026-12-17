@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusLine
 import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2Fac
 public import CFSG.LinearAlgebra.LinearGroups.PSL2NineCoverKernelAction
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2Reps135C2FinLinearModel
 
 public section
 
@@ -18,27 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.QuasithinUnique.Setup.Layer
 
-private theorem c2sltwo_center_specialLinear_eq_bot {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  have hmem : A ∈ ({1, -1} : Set (SpecialLinearGroup (Fin 2) K)) := by
-    rw [← CFSG.LinearGroups.center_specialLinearGroup_two]
-    exact hA
-  rcases hmem with h1 | hneg
-  · exact h1
-  · rw [hneg]
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-    ext i j
-    rw [Matrix.neg_apply, CharTwo.neg_eq]
-
-private theorem c2sltwo_binPsi_eq_mulAutLinear {W : Type} [CommGroup W]
-    [Module (ZMod 2) (Additive W)] (a : MulAut W) (w : Additive W) :
-    binPsi ((MulEquiv.multiplicativeAdditive W).symm) a w = mulAutLinear a w := by
-  rw [binPsi_apply, mulAutLinear_apply]
-  simp
-
 theorem w135c2_psl_two_small {W : Type} [CommGroup W] [Finite W] [Module (ZMod 2) (Additive W)]
     {L : Subgroup (MulAut W)} {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Fintype K] [CharP K 2]
     (hK : Fintype.card K = 2 ^ f) (φ : SpecialLinearGroup (Fin 2) K →* ↥L)
@@ -48,7 +28,7 @@ theorem w135c2_psl_two_small {W : Type} [CommGroup W] [Finite W] [Module (ZMod 2
     Chev2Natural W L ∨ ∃ l, f = 3 * l ∧ Nat.card W = 2 ^ (8 * l) := by
   classical
   have hkerbot : φ.ker = ⊥ :=
-    le_bot_iff.mp (hker.trans (le_of_eq c2sltwo_center_specialLinear_eq_bot))
+    le_bot_iff.mp (hker.trans (le_of_eq center_SL2_eq_bot'))
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hkerbot
   let ψ : ↥L ≃* SpecialLinearGroup (Fin 2) K :=
     (MulEquiv.ofBijective φ ⟨hinj, hφ⟩).symm

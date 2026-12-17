@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -74,16 +76,6 @@ theorem Data.dZero_inf_sSup
 
 end Frame
 
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {x : G} (h : ∀ y ∈ P, x * y * x⁻¹ ∈ P) :
-    x ∈ Subgroup.normalizer (P : Set G) := by
-  have hle : P.map (MulAut.conj x).toMonoidHom ≤ P := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : P.map (MulAut.conj x).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-
 section S3
 
 variable {h : Counterexample p A θ} {E : Subgroup G} {f : G}
@@ -139,8 +131,8 @@ theorem Data.sThree_inf_le
       ((θ f).inv_mem hy2)
   have hmem : x ∈ θ f ⊓ sectionCentralizer (sOne p A θ ⊓ θ f)
       (dZero p A θ ⊔ (sOne p A θ ⊓ θ f)) := by
-    refine ⟨hxH, mem_sectionCentralizer_iff.mpr ⟨mem_normalizer_of_conj_mem hΦ, ?_, hcomm⟩⟩
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine ⟨hxH, mem_sectionCentralizer_iff.mpr ⟨mem_normalizer_of_forall hΦ, ?_, hcomm⟩⟩
+    refine mem_normalizer_of_forall fun y hy => ?_
     have : x * y * x⁻¹ = ⁅x, y⁆ * y := by
       simp only [commutatorElement_def]
       group
@@ -189,7 +181,7 @@ theorem Data.dsub_le_normalizer_dZero
 theorem Data.dsub_le_normalizer_dOne
     (d : Data h E f) :
     dsub A θ ≤ Subgroup.normalizer (dOne p A θ : Set G) := fun _ hx =>
-  mem_normalizer_of_conj_mem fun _ hy =>
+  mem_normalizer_of_forall fun _ hy =>
     Thm210.fittingSubgroupOf_conj_mem_of_mem_normalizer (d.dsub_le_normalizer_dZero hx) hy
 
 theorem Data.dsub_le_normalizer_sOne
@@ -267,7 +259,7 @@ theorem Data.cenIn_norIn_eq
     refine ⟨hxL, ?_⟩
     rw [hnor, centralizer_sup]
     refine ⟨hθ.isFunctor.thetaOf_le_centralizer hEA hxE, ?_⟩
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact hθ.isFunctor.le_centralizer f d.mem d.ne_one (hLθ hxL)
 
 
@@ -421,7 +413,7 @@ theorem Data.inf_sThree_eq
         exact hy.1
       have hyD : y ∈ dsub A θ := Sec6S33.dZero_le_dsub hy
       refine ⟨d.dsub_le_normalizer_sOne hyD, ?_⟩
-      obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute (hD.commute_sSup_diff hL)).mp
+      obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hD.commute_sSup_diff hL)).mp
         ((hD.isDirectPair hL).sup_eq ▸ hyK)
       have hjC : j ∈ cenIn L (norIn A L) := by
         rw [← d.projIn_dZero hL]
@@ -446,7 +438,7 @@ theorem Data.inf_sThree_eq
       exact (sOne p A θ).mul_mem ((Subgroup.mem_normalizer_iff.mp hxN s).mp hs)
         ((sOne p A θ).inv_mem hs)
     have hle : dZero p A θ ⊔ sOne p A θ ≤ Y₀ := _root_.sup_le hdZ hsO
-    refine mem_sectionCentralizer_iff.mpr ⟨hxN, mem_normalizer_of_conj_mem ?_,
+    refine mem_sectionCentralizer_iff.mpr ⟨hxN, mem_normalizer_of_forall ?_,
       fun y hy => (hle hy).2⟩
     intro y hy
     have e : x * y * x⁻¹ = ⁅x, y⁆ * y := by
@@ -710,7 +702,7 @@ theorem DistE.directProduct
   have hθ := h.hyp.nearFunctor
   have hcB : Nat.card B = p ^ 2 := hB.2
   have hcE : Nat.card E = p := by rw [hE.mem.2, pow_one]
-  have h1 := card_sup_of_commute hdp.commute hdp.inf_eq_bot
+  have h1 := RankThree.S4Free.Stell.card_sup_of_commute_of_inf_eq_bot hdp.commute hdp.inf_eq_bot
   rw [hdp.sup_eq, hcB, hcE, sq] at h1
   have hcF : Nat.card F = p := (Nat.eq_of_mul_eq_mul_left hθ.prime.pos h1).symm
   have hFne : F ≠ ⊥ := by

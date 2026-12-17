@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414
 import CFSG.RankThree.PartTwo.KFacts.KS18M12Proof
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,28 +22,8 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 theorem finite_subgroup [Finite G] : Finite (Subgroup G) :=
   Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
-
-theorem conj_injective (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h := congrArg (fun σ : MulAut G => σ x) hab
-    simp only [MulAut.conj_apply] at h
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [← h]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 theorem map_normalizer_zpowers (f : MulAut G) (a : G) :
     (Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G)).map f.toMonoidHom =
@@ -123,10 +107,10 @@ theorem eq_inSubgroup_pCore {y : S} {V : Subgroup S}
   have hO2 : IsPGroup 2 O := (CFSG.pCore_isPGroup (p := 2) (G := C)).map C.subtype
   have hOC : O ≤ C := Subgroup.map_subtype_le _
   have hCN : C ≤ Nz := fun s hs =>
-    Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hs
+    mem_normalizer_zpowers_uc6b hs
   have hNO : Nz ≤ Subgroup.normalizer (O : Set S) := fun g hg =>
     Step462UAlphaProof.mem_normalizer_inSubgroup_pCore
-      (Step462UAlphaProof.mem_normalizer_centralizer_singleton hg)
+      (mem_normalizer_centralizer_of_mem_normalizer_zpowers hg)
   have hO'n : (O.subgroupOf Nz).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hOC.trans hCN)).mpr hNO
   have hO''n : ((O.subgroupOf Nz).map e.toMonoidHom).Normal :=
@@ -152,8 +136,8 @@ theorem k462UAlphaAt_of_item4_14
     Finite.of_injective (fun f : MulAut S => (f : S → S)) DFunLike.coe_injective
   have : Finite (Subgroup (MulAut S)) := finite_subgroup
   obtain ⟨-, hZ, -, -⟩ := KFacts.ks18M12 S ⟨φ⟩
-  have hinj := conj_injective hZ
-  obtain ⟨P, hDP⟩ := (Sec5.isPGroup_of_isElemAbelian hDe).exists_le_sylow
+  have hinj := conj_injective_of_center_bot hZ
+  obtain ⟨P, hDP⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hDe).exists_le_sylow
   obtain ⟨-, -, E, F, A, t, -, htZ, hΔ, hE, hF, hA, hNa⟩ := h414.1 S ⟨φ⟩ P
   have hmemΔ : ∀ B : Subgroup S, B ∈ ({E, F, A, conjugate A t} : Set (Subgroup S)) ↔
       B ≤ P ∧ Nat.card B = 9 := fun B => by rw [← hΔ]; rfl
@@ -218,8 +202,8 @@ theorem k462UAlphaAt_of_item4_14
       invariantPiSubgroups ⊤ (D.map (MulAut.conj : S →* MulAut S)) (piOf 2) := by
     refine ⟨le_top, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hM0p, ?_⟩
     rintro _ ⟨d, hd, rfl⟩
-    refine mem_normalizer_sup (hRN d ?_) ?_
-    · exact Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (hDy hd)
+    refine mem_normalizer_sup' (hRN d ?_) ?_
+    · exact mem_normalizer_zpowers_uc6b (hDy hd)
     · exact Subgroup.le_normalizer_map _ (Subgroup.mem_map_of_mem _ (hDV hd))
   obtain ⟨M, hM0M, hMmax⟩ := (Set.toFinite _).exists_le_maximal hM0inv
   have hMmem : M ∈ maxInvariantPiSubgroups ⊤ (D.map (MulAut.conj : S →* MulAut S)) (piOf 2) :=

@@ -16,6 +16,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.E6BadTwMain
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.Wire
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThNo93
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.NoOrderSixtyFiveM
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -28,9 +29,9 @@ theorem sec6Out_of_open
   sec6Out_of_remaining
     (up34SporLeaf_of_rest
       ⟨sporL34Free_of_down (CFSG.HardMathSupport.Solomon.Coordinator.YS08.sporL3DownInner_Fi24
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group),
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group),
         sporL34Free_of_down (BM.sporL3DownInner_B_of_leaf
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group (BM.b3BLeaf_of_rep
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group (BM.b3BLeaf_of_rep
               CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free)),
         sporL34Free_of_down BM2.sporL3DownInner_M_holds⟩)
     up34Chev2Leaf_holds h09 I1431.noOrder65_M

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153NBcSqtk
 public import CFSG.Quasithin.Background.FFC4Three
 public import CFSG.Quasithin.Background.S1567Z4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem commutator_YE_centralizer_mem_K167 (h113 : StageLemma14113) (k : Ctx67 G
     rw [e]
     exact (YE153 Mc M E).mul_mem hy h1
   · have h1 : y * c * y⁻¹ ∈ Subgroup.centralizer (E : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (S1567.normalizer_le_normalizer_CE E hyE) c).mp hc
+      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE E hyE) c).mp hc
     exact (Subgroup.centralizer (E : Set G)).mul_mem h1 ((Subgroup.centralizer _).inv_mem hc)
 
 end Rank

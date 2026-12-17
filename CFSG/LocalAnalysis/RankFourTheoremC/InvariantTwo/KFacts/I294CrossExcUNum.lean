@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcUCat
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,7 +63,7 @@ theorem unitaryAbelianAt_of_odd (h : UnitaryFieldData ℓ f K) {p : ℕ} (hp : p
   have hGL : IsMulCommutative (P.map (unitarySU ℓ f K n).subtype) :=
     isMulCommutative_of_isPGroup_GL_matrix (hp.odd_of_ne_two (by omega)) hpK
       (unitaryOrder_pos hp hpℓ) (crossExcU_card_pow_iff_of_odd h hodd) hne (hP.map _)
-  exact crossExcCl_isMulCommutative_of_map_injective _ (Subgroup.subtype_injective _) hGL
+  exact isMulCommutative_of_map _ (Subgroup.subtype_injective _) hGL
 
 end Odd
 

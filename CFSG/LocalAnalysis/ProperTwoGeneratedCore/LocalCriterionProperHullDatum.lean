@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureDatum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -72,20 +74,16 @@ theorem proper_subgroup_local_datum [Finite G] {H Y : Subgroup G} {z : G}
     involution_point_subgroup_inheritance h.local_datum Y hzY hescape
   exact ⟨hlocal, hcentral h.central_sylow⟩
 
-theorem proper_subgroup_card_lt [Finite G] {Y : Subgroup G} (hY : Y < ⊤) :
-    Nat.card Y < Nat.card G := by
-  simpa only [Subgroup.card_top] using Subgroup.card_lt_of_lt hY
-
 theorem properHull_card_lt [Finite G] {Y : Subgroup G} {z : G}
     (hY : Y < ⊤) (hzY : z ∈ Y) : Nat.card (properHull Y z) < Nat.card G :=
-  (Subgroup.card_le_of_le (properHull_le Y hzY)).trans_lt (proper_subgroup_card_lt hY)
+  (Subgroup.card_le_of_le (properHull_le Y hzY)).trans_lt (GorensteinWalter.natCard_lt_of_lt_top hY)
 
 theorem properHull_strong_embedding [Finite G] {H Y : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z) (hY : Y < ⊤)
     (hzY : z ∈ Y) (hescape : ¬ Y ≤ H) :
     fusionStronglyEmbedded (H.subgroupOf (properHull Y z)) := by
   obtain ⟨hlocal, hcentral⟩ := proper_subgroup_local_datum h hzY hescape
-  have hstrong := h.smaller Y (proper_subgroup_card_lt hY)
+  have hstrong := h.smaller Y (GorensteinWalter.natCard_lt_of_lt_top hY)
     (H.subgroupOf Y) (⟨z, hzY⟩ : Y) hlocal hcentral
   have hmap := hstrong.map_mulEquiv (properHullEquiv Y hzY)
   rwa [properHullEquiv_point_map] at hmap

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Tools
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec20
 open Subgroup Matrix CFSG.GorensteinWalter
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-private theorem center_eq_bot_of_mulEquiv_L2Odd {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  have hg' : e g ∈ Subgroup.center H := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hg x]
-  rw [h, Subgroup.mem_bot] at hg'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hg'.trans (map_one e).symm)
 
 private theorem asc82Item1411_L2_sq (X : Type) [Group X] [Finite X] (L S : Subgroup X)
     (h : Hyp1411 X L S) {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
@@ -43,7 +33,7 @@ private theorem asc82Item1411_L2_sq (X : Type) [Group X] [Finite X] (L S : Subgr
     have := CFSG.PGLModel.isSimpleGroup_projSL_of_two_le (GaloisField p 2) le_rfl
       (Or.inr (by rw [hcard]; nlinarith)) (Or.inr (by rw [hcard]; nlinarith))
     exact e.isSimpleGroup
-  have hZ := center_eq_bot_of_mulEquiv_L2Odd ε (psl2_center_eq_bot (GaloisField p 2))
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv ε (psl2_center_eq_bot (GaloisField p 2))
   refine asc82Item1411_of_forall_word1411 h hS hsimp hZ hq hq2 hk h8 fun α hα => ?_
   have hα' : orderOf (MulAut.congr ε α) = 2 := by rw [MulEquiv.orderOf_eq]; exact hα
   obtain ⟨y₁, y₂, y₃, hy⟩ := hW _ hα'

@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofL3Aut
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census4ProofCore
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofL3Type
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,12 +31,6 @@ namespace Item228Census4Proof
 
 variable {F : Type} [Field F]
 
-theorem toGL_slConjugation (x : GL (Fin 3) F) (g : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.toGL (slConjugation 3 F x g) = x * SpecialLinearGroup.toGL g * x⁻¹ := by
-  apply Units.ext
-  rw [SpecialLinearGroup.coe_GL_coe_matrix, coe_slConjugation]
-  rfl
-
 theorem toGL_mem_centMod_of_conjAut_fix {x : GL (Fin 3) F} {g : SpecialLinearGroup (Fin 3) F}
     (q : ℕ) (hfix : conjAut 3 F x (proj 3 F g) = proj 3 F g) :
     SpecialLinearGroup.toGL g ∈ Sec4.centMod (Sec4.slPi true 3 q F) x := by
@@ -45,7 +43,7 @@ theorem toGL_mem_centMod_of_conjAut_fix {x : GL (Fin 3) F} {g : SpecialLinearGro
   have h2 : SpecialLinearGroup.toGL ((slConjugation 3 F x g)⁻¹ * g) = s := by
     apply Units.ext
     rw [SpecialLinearGroup.coe_GL_coe_matrix, hc, hs, GeneralLinearGroup.coe_scalar]
-  rw [map_mul, map_inv, toGL_slConjugation] at h2
+  rw [map_mul, map_inv, GH74.KGroups.L3Eps.slConj_toGL] at h2
   have hcen : ∀ h : GL (Fin 3) F, h * s = s * h := fun h =>
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar c h).eq
   refine ⟨s, ⟨c, rfl⟩, ?_⟩
@@ -56,7 +54,7 @@ theorem toGL_mul_comm_of_slConjugation_fix {x : GL (Fin 3) F} {g : SpecialLinear
     (h : slConjugation 3 F x g = g) :
     SpecialLinearGroup.toGL g * x = x * SpecialLinearGroup.toGL g := by
   have h1 := congrArg SpecialLinearGroup.toGL h
-  rw [toGL_slConjugation] at h1
+  rw [GH74.KGroups.L3Eps.slConj_toGL] at h1
   calc SpecialLinearGroup.toGL g * x = x * SpecialLinearGroup.toGL g * x⁻¹ * x := by rw [h1]
     _ = x * SpecialLinearGroup.toGL g := by group
 
@@ -64,14 +62,14 @@ theorem slConjugation_fix_of_toGL_mul_comm {x : GL (Fin 3) F} {g : SpecialLinear
     (h : SpecialLinearGroup.toGL g * x = x * SpecialLinearGroup.toGL g) :
     slConjugation 3 F x g = g := by
   apply SpecialLinearGroup.toGL_injective
-  rw [toGL_slConjugation, ← h, mul_inv_cancel_right]
+  rw [GH74.KGroups.L3Eps.slConj_toGL, ← h, mul_inv_cancel_right]
 
 theorem exists_data_true [Finite F] (h3 : 3 ∣ Nat.card F - 1) {x : GL (Fin 3) F}
     (hxZ : x ∉ StatedScalars (Fin 3) F) (hx3 : x ^ 3 ∈ StatedScalars (Fin 3) F) :
     ∃ (p f : ℕ) (_ : Sec4.PiField true p f F) (_ : Sec4.ModThree true (p ^ f)) (τ : F),
       τ ^ 3 = 1 ∧ τ ≠ 1 ∧ x ∈ Sec4.glPi true 3 (p ^ f) F ∧
       x ∉ Sec4.zPi true 3 (p ^ f) F ∧ x ^ 3 ∈ Sec4.zPi true 3 (p ^ f) F := by
-  obtain ⟨p, f, hK⟩ := exists_piField_true F
+  obtain ⟨p, f, hK⟩ := HardMathSupport.Solomon.Coordinator.exists_piField_true F
   have hqK : Nat.card F = p ^ f := hK.card
   have hq : Sec4.ModThree true (p ^ f) := by
     change p ^ f % 3 = 1
@@ -94,7 +92,7 @@ theorem false_of_fix_projectiveSL [Finite F] (h3 : 3 ∣ Nat.card F - 1) (hodd :
     (eQ : Qs ≃* projSL 2 (GaloisField 2 m)) (hm : 2 ≤ m)
     (hfix : ∀ q ∈ Qs, conjAut 3 F x q = q) : False := by
   obtain ⟨p, f, hK, hq, τ, hτ, hτ1, hxH, hxZ', hx3'⟩ := exists_data_true h3 hxZ hx3
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   set M₀ : Subgroup (SpecialLinearGroup (Fin 3) F) := Qs.comap (proj 3 F) with hM₀
   set M : Subgroup (GL (Fin 3) F) := M₀.map SpecialLinearGroup.toGL with hMdef
   let ι : M₀ ≃* M := M₀.equivMapOfInjective _ SpecialLinearGroup.toGL_injective
@@ -136,7 +134,7 @@ theorem false_of_fix_SL [Finite F] (h3 : 3 ∣ Nat.card F - 1) (hodd : Odd (Nat.
     {m : ℕ} (eQ : Qs ≃* projSL 2 (GaloisField 2 m)) (hm : 2 ≤ m)
     (hfix : ∀ k ∈ Qs, conjAut 3 F x (proj 3 F k) = proj 3 F k) : False := by
   obtain ⟨p, f, hK, hq, τ, hτ, hτ1, hxH, hxZ', hx3'⟩ := exists_data_true h3 hxZ hx3
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   set M : Subgroup (GL (Fin 3) F) := Qs.map SpecialLinearGroup.toGL with hMdef
   let ι : Qs ≃* M := Qs.equivMapOfInjective _ SpecialLinearGroup.toGL_injective
   let ψ : M →* Qs := ι.symm.toMonoidHom
@@ -160,11 +158,11 @@ theorem card_eq_of_config_SL_even [Finite F] (h3 : 3 ∣ Nat.card F - 1)
     (hcfg : Config228Aut (SpecialLinearGroup (Fin 3) F) β N Kb m) : Nat.card F = 2 ^ m := by
   have : CharP F 2 := charP_two_of_even_card hev
   have hβx : β = slConjugation 3 F x :=
-    Sec4.descendAut_three_injective (hx.symm.trans rfl)
+    Quasithin.F6.G22M12Ident.descendAut_injective_three (hx.symm.trans rfl)
   have hxZ : x ∉ StatedScalars (Fin 3) F := by
     rintro ⟨c, hc⟩
     apply hβ1
-    apply Sec4.descendAut_three_injective
+    apply Quasithin.F6.G22M12Ident.descendAut_injective_three
     rw [← hx, map_one]
     exact (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff le_rfl x).mpr ⟨c, hc⟩
   have hx3 : x ^ 3 ∈ StatedScalars (Fin 3) F := by
@@ -208,7 +206,7 @@ theorem card_eq_of_config_SL_even [Finite F] (h3 : 3 ∣ Nat.card F - 1)
     · exact Or.inl (by rw [hKb', hN', h])
     · right
       rw [← Nat.card_congr (N.equivMapOfInjective _ SpecialLinearGroup.toGL_injective).toEquiv]
-      exact Item22Res4Proof.card_of_statedU34 h
+      exact Open.StatedAPI.card_of_statedClassicalModel_psu_three_four h
   exact card_eq_two_pow_of_le_centralizer_even hK hq hτ hτ1 hxZ hx3 hNC hnorm hKbN hnc hcard
     hcfg.pos hcfg.even hU
 
@@ -229,7 +227,7 @@ theorem census228L3TypeLinOdd_holds : Census228L3TypeLinOdd := by
   have hb3 : b ^ 3 = 1 := hAmax.prop.2 b hbA
   have hm2 := two_le_of_even hm0 hme
   obtain ⟨eK⟩ := hcfg.equiv
-  have hβ3 := thetaQuotMulAut_pow_three hbN hb3
+  have hβ3 := Sec11.KS11LieProof.thetaQuotMulAut_pow_three hbN hb3
   rcases hiso with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   ·
     have hlin : inducedAutHom X e ⟨b, hbN⟩ ∈ linearAutGroup 3 F := by
@@ -270,7 +268,7 @@ theorem census228L3TypeLinOdd_holds : Census228L3TypeLinOdd := by
       have h1 := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff le_rfl x).mpr ⟨c, hc⟩
       rw [hx, ← map_one (descendAut 3 F)] at h1
       exact (MulAut.congr e).injective
-        ((Sec4.descendAut_three_injective h1).trans (map_one _).symm)
+        ((Quasithin.F6.G22M12Ident.descendAut_injective_three h1).trans (map_one _).symm)
     have hx3 : x ^ 3 ∈ StatedScalars (Fin 3) F := by
       obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff le_rfl (x ^ 3)).mp
         (by rw [map_pow, hx, ← map_pow, ← map_pow, hβ3, map_one, map_one])
@@ -289,7 +287,7 @@ theorem census228L3TypeSLEven_holds : Census228L3TypeSLEven := by
   obtain ⟨b, hbA, hbN, hβ1, N, Kb, hcfg⟩ := Item228Census2Proof.config228Aut_of hAmax hA27 hAN
     hAC hρ hρr hKK hK0X hK0C hnorm hU hKm hm0 hme
   have hb3 : b ^ 3 = 1 := hAmax.prop.2 b hbA
-  have hβ3 := thetaQuotMulAut_pow_three hbN hb3
+  have hβ3 := Sec11.KS11LieProof.thetaQuotMulAut_pow_three hbN hb3
   have hlin : descendAut 3 F (inducedAutHom X e ⟨b, hbN⟩) ∈ linearAutGroup 3 F := by
     by_cases ho : Sec4.InducesOuterTheta b X
     · exact (outer223Cross_holds G X b hL hb3 (hdiag b hbA ho)).2.1 F h3 e hbN

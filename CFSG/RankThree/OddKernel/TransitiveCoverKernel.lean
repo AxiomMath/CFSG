@@ -5,6 +5,9 @@ public import CFSG.RankThree.Coprime.HighTwoRankOddKernel
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PerfectCover.MinimalCover
 public import CFSG.CharacterTheory.Wreathed.ConfinedOddCoreFrobenius
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -115,7 +118,7 @@ theorem exists_elementary_sixteen_of_components {S : Type*} [Group S] [Finite S]
       Nat.card V = 16 := by
   obtain ⟨hZ₁, W₁, hW₁L, hW₁c, hW₁2, hW₁4⟩ := exists_four_group_of_isComponent hES hZS h₁
   obtain ⟨-, W₂, hW₂L, hW₂c, hW₂2, hW₂4⟩ := exists_four_group_of_isComponent hES hZS h₂
-  have h12 := le_centralizer_of_components h₁ h₂ hne
+  have h12 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' h₁ h₂ hne
   refine exists_elementary_sixteen hW₁c hW₂c hW₁2 hW₂2 hW₁4 hW₂4
     (fun x hx y hy => (mem_centralizer_iff.mp (h12 (hW₁L hx)) y (hW₂L hy)).symm) ?_
   rw [eq_bot_iff]
@@ -124,7 +127,7 @@ theorem exists_elementary_sixteen_of_components {S : Type*} [Group S] [Finite S]
     rw [mem_center_iff]
     intro g
     exact Subtype.ext (mem_centralizer_iff.mp (h12 g.2) x (hW₂L hx₂)).symm
-  have h1 := CFSG.Wreathed.ConfinedOddCore.eq_one_of_sq_eq_one hZ₁ hxZ (Subtype.ext (hW₁2 x hx₁))
+  have h1 := secTwo_eq_one_of_sq hZ₁ hxZ (Subtype.ext (hW₁2 x hx₁))
   rw [mem_bot]
   exact congrArg Subtype.val h1
 
@@ -200,7 +203,7 @@ theorem le_centralizer_of_le_centralizer_fixing {Γ : Type*} [Group Γ] [Finite 
   rw [mem_centralizer_iff]
   intro r hr
   have h1 := congrArg (fun φ : MulAut R => ((φ ⟨r, hr⟩ : R) : Γ))
-    (CFSG.RankThree.Coprime.eq_one_of_isSolvable_range g hgs ⟨x, hx⟩)
+    (eq_one_of_isSolvable_range g hgs ⟨x, hx⟩)
   simp only [g, MonoidHom.comp_apply, MulAut.conjNormal_apply, MulAut.one_apply] at h1
   change x * r * x⁻¹ = r at h1
   calc r * x = x * r * x⁻¹ * x := by rw [h1]
@@ -286,7 +289,7 @@ theorem perfectResidual_le_centralizer_of_normal_pGroup (ρ : Γ →* T)
       exact (commutator_mono le_rfl le_top).trans (hDcomm.trans inf_le_right)
     have hfix : ∀ t : Γ, orderOf t = 2 →
         pRank q (D.map R.subtype ⊓ centralizer {t} : Subgroup Γ) ≤ 2 := fun t ht =>
-      ((pRank_le_of_injective hq.out.one_lt (Subgroup.inclusion inf_le_right)
+      ((ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.out.one_lt (Subgroup.inclusion inf_le_right)
         (Subgroup.inclusion_injective _)).trans
           (pRank_centralizer_le_localRank hq.out.one_lt ht)).trans hloc
     refine false_of_elementary_sixteen hq2 hR hexp hclass hfix _ hVc hV2 hV16
@@ -314,7 +317,7 @@ theorem perfectResidual_le_centralizer_of_normal_pGroup (ρ : Γ →* T)
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       rw [← hza, CFSG.RankThree.PerfectCover.eq_one_of_mem_of_isPGroup_of_not_dvd hZS h3 hz
         (mem_zpowers z), map_one]
-    exact CFSG.Wreathed.ConfinedOddCore.eq_one_of_sq_eq_one hCodd (show a ∈ ρ.ker from hρa1) ha2
+    exact secTwo_eq_one_of_sq hCodd (show a ∈ ρ.ker from hρa1) ha2
 
 theorem commutator_perfectResidual_ker_eq_bot (ρ : Γ →* T) (hρ : Function.Surjective ρ)
     (hCnil : Group.IsNilpotent ρ.ker) (hCodd : Odd (Nat.card ρ.ker))
@@ -354,21 +357,6 @@ end Centralization
 section CentralCover
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem not_le_center_of_isQuasisimple {J : Subgroup X} (hJ : IsQuasisimple J) :
-    ¬ J ≤ center X := by
-  intro hJZ
-  obtain ⟨-, -, a, b, hab⟩ := hJ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have h : a * b = b * a := Subtype.ext (mem_center_iff.mp (hJZ a.2) b).symm
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem isComponent_map_of_ker_le_center (π : X →* Y) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ center X) {J : Subgroup X} (hJ : IsComponent J) : IsComponent (J.map π) :=
-  ⟨isQuasisimple_map hJ.1 π fun h => not_le_center_of_isQuasisimple hJ.1 (h.trans hker),
-    hJ.2.map hπ⟩
 
 theorem eq_of_map_eq_of_isComponent [Finite X] (π : X →* Y) (hπ : Function.Surjective π)
     (hker : π.ker ≤ center X) {J J' : Subgroup X} (hJ : IsComponent J) (hJ' : IsComponent J')
@@ -484,13 +472,13 @@ theorem not_dvd_card_center_of_three_components {q : ℕ} (hq : q.Prime) (hq3 : 
   have hq2 : q ≠ 2 := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := J₃) 2
-    (even_iff_two_dvd.mp (even_card_of_isQuasisimple h₃.1))
+    (even_iff_two_dvd.mp (GH74.GLS.Prop27.even_card_of_quasisimple h₃.1))
   have hu' : orderOf (u : X) = 2 := (Subgroup.orderOf_coe u).trans hu
   have hJc : ∀ J : Subgroup X, IsComponent J → J ≠ J₃ → J ≤ centralizer {(u : X)} :=
-    fun J hJ hne => (le_centralizer_of_components hJ h₃ hne).trans
+    fun J hJ hne => (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hJ h₃ hne).trans
       (centralizer_le (Set.singleton_subset_iff.mpr u.2))
   have hrankJ : ∀ J : Subgroup X, J ≤ centralizer {(u : X)} → pRank q J ≤ 2 := fun J hJ =>
-    (pRank_le_of_injective hq.one_lt (Subgroup.inclusion hJ)
+    (ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.one_lt (Subgroup.inclusion hJ)
       (Subgroup.inclusion_injective hJ)).trans (hrank u hu')
   have : Group.IsPerfect J₂ := h₂.1.1
   have : Group.IsPerfect J₁ := h₁.1.1
@@ -503,7 +491,7 @@ theorem not_dvd_card_center_of_three_components {q : ℕ} (hq : q.Prime) (hq3 : 
   have hBcard : Nat.card (B₀.map J₁.subtype) = q ^ 2 := by
     rw [card_map_of_injective J₁.subtype_injective, hB₀card]
   have hBJ₁ : B₀.map J₁.subtype ≤ J₁ := map_subtype_le _
-  have hJ₁J₂ := le_centralizer_of_components h₁ h₂ h12
+  have hJ₁J₂ := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' h₁ h₂ h12
   have hbc : ∀ e ∈ B₀.map J₁.subtype, Commute e (x : X) := fun e he =>
     (mem_centralizer_iff.mp (hJ₁J₂ (hBJ₁ he)) x x.2).symm
   have hbq : (x : X) ^ q = 1 := by
@@ -696,7 +684,7 @@ theorem central_cover_component_product (hX : Group.IsPerfect X) (π : X →* Y)
       apply hne
       apply Subtype.ext
       rw [← (hcomp L).2, ← (hcomp L').2, h]
-    have hc := le_centralizer_of_components (hcomp L).1 (hcomp L').1 hne'
+    have hc := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' (hcomp L).1 (hcomp L').1 hne'
     exact (mem_centralizer_iff.mp (hc hx) y hy).symm
   let μ : (∀ L : ComponentIndex Y, ↥⁅H L, H L⁆) →* X := Subgroup.noncommPiCoprod hcomm
   refine ⟨hcomp, hsup, μ, fun L k => ?_, fun x l hl hall => ?_, ?_, fun x => ?_⟩
@@ -803,7 +791,7 @@ theorem odd_three_complement_transitive_semisimple_minimal_cover_trivial_kernel 
     have hf : Function.Injective f := fun a b h => by
       have h' : ((f a : Γ)) = (f b : Γ) := congrArg Subtype.val h
       exact Subtype.ext (Subtype.ext h')
-    exact ((pRank_le_of_injective hq.one_lt f hf).trans
+    exact ((ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.one_lt f hf).trans
       (pRank_centralizer_le_localRank hq.one_lt hu')).trans (hloc q hq hq3)
   have hφψ : ∀ (a : A) (k : K),
       π (MulAut.conjNormal (a : Γ) k) = MulAut.conjNormal (ρ a) (π k) := by

@@ -172,7 +172,7 @@ omit [Finite G] in
 theorem le_normalizer_uline (hc : Ctx M Q Z B) {Y : Subgroup G} (hYM : Y ≤ M) :
     Y ≤ Subgroup.normalizer (Uline Z B Y : Set G) := by
   intro y hy
-  exact conjSubgroup_eq_self_iff.mp (conj_Uline hc hYM hy)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conj_Uline hc hYM hy)
 
 end Ctx
 
@@ -618,11 +618,11 @@ theorem eq_ulineY_of_inv (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hRY : Rt M (LB M Q B) t ≤ Subgroup.normalizer (Y : Set G) := by
     calc Rt M (LB M Q B) t = X ⊔ Y := hXY.symm
       _ ≤ _ := sup_le hXY' Subgroup.le_normalizer
-  have hYk : conjSubgroup k Y = Y := conjSubgroup_eq_self_iff.mpr (hRY hk)
+  have hYk : conjSubgroup k Y = Y := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRY hk)
   have hMk : k ∈ M := Rt_le_M hc.LB_le_M t hk
   have hZk : conjSubgroup k Z = Z := hc.conj_Z_eq hMk
   have hVk : conjSubgroup k (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hk)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hk)
   have hUk : conjSubgroup k (Uline Z B Y) = Uline Z (conjSubgroup k B) Y :=
     uline_conj hZk hYk
   set D' : Subgroup G := conjSubgroup k⁻¹ D with hD'def
@@ -664,7 +664,7 @@ theorem eq_ulineY_of_inv (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
       rw [hD'def, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
     rwa [hVk, h2] at h1
   have hD'eq : D' = Uline Z B Y :=
-    eq_uline_of_inv_coord hψ hnorm hYR sec39_Z_le_Vt (hc.B_le_Vt hs.mem) hBiff hH
+    eq_uline_of_inv_coord hψ hnorm hYR aux_Z_le_Vt (hc.B_le_Vt hs.mem) hBiff hH
       hA hw₀ hu hHF hdet hhi' hD' hlo' hne'
   have hDk : D = conjSubgroup k D' := by
     rw [hD'def, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]

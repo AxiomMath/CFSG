@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710YBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,33 +14,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_sup_of_le {B A C : Subgroup G}
-    (hA : B ≤ Subgroup.normalizer (A : Set G)) (hC : B ≤ Subgroup.normalizer (C : Set G)) :
-    B ≤ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  have key : ∀ b ∈ B, ∀ x ∈ A ⊔ C, b * x * b⁻¹ ∈ A ⊔ C := by
-    intro b hb x hx
-    have hbA := (Subgroup.mem_normalizer_iff.1 (hA hb))
-    have hbC := (Subgroup.mem_normalizer_iff.1 (hC hb))
-    have : A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj b).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun c hc => ?_)
-      · exact Subgroup.mem_sup_left ((hbA a).1 ha)
-      · exact Subgroup.mem_sup_right ((hbC c).1 hc)
-    exact this hx
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key b hb x, fun hx => ?_⟩
-  have := key b⁻¹ (inv_mem hb) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {T P : Subgroup G} (h : T ≤ Subgroup.normalizer (P : Set G)) :
-    Nat.card ↥(T ⊔ P) * Nat.card ↥(T ⊓ P) = Nat.card ↥T * Nat.card ↥P := by
-  have h1 := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf T P
-  rw [← Subgroup.coe_mul_of_left_le_normalizer_right T P h] at h1
-  exact h1
-
 theorem sylow_s {B T I : Subgroup G} (h : Setup710 B T I) :
     IsPGroup 2 ↥(sOf B T I) ∧ ¬ 2 ∣ (sOf B T I).relIndex (pOf B T I) := by
   have hTN : T ≤ Subgroup.normalizer (pOf B T I : Set G) :=
@@ -48,7 +23,7 @@ theorem sylow_s {B T I : Subgroup G} (h : Setup710 B T I) :
   refine ⟨h.tTwo.of_injective (Subgroup.inclusion (inf_le_left : sOf B T I ≤ T))
       (Subgroup.inclusion_injective _), ?_⟩
   set P := pOf B T I with hP
-  have hcard := card_sup_mul_card_inf hTN
+  have hcard := nfCard_sup_mul_card_inf hTN
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 h.tTwo)
   have h3 : ¬ 3 ∣ Nat.card ↥(T ⊔ P) := by
     intro hd
@@ -63,7 +38,7 @@ theorem sylow_s {B T I : Subgroup G} (h : Setup710 B T I) :
     refine IsPGroup.of_card (n := 4) ?_
     simpa using h.card_b
   have hBW : B ≤ Subgroup.normalizer ((T ⊔ P : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le h.bnT hBN
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 h.bnT hBN
   obtain ⟨Q, hTQ, hQW, hQ2, hBQ, hQrel⟩ :=
     CFSG.GroupTheory.FT63ChII.exists_sylow_ge_normalized (p := 3) (q := 2) (W := T ⊔ P) (A := B)
       (Q₁ := T) hB3 hBW h3 le_sup_left h.tTwo h.bnT

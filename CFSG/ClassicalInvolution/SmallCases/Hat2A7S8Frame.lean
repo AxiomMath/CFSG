@@ -50,7 +50,7 @@ theorem comm_mem_oddCore_of_mem_omegaNbr (hΩ : HypOmegaGen Ω) {K M : Subgroup 
     (hw : A7Witness K) (hM : M ∈ omegaNbr Ω K) (hu : IsUniqueInvolution M u) :
     u ∈ Subgroup.normalizer (K : Set G) ∧ ∀ k ∈ K, u * k * u⁻¹ * k⁻¹ ∈ oddCoreOf K := by
   obtain ⟨-, -, RM, hRM, hRMM, hRMN⟩ := hM
-  have hRM2 : IsPGroup 2 RM := Sec7.isPGroup_of_mem_RSet hRM
+  have hRM2 : IsPGroup 2 RM := AschTight.isPGroup_of_mem_rSet hRM
   have h8M := Sec6Gen.eight_le_of_mem_RSet hΩ hRM
   have huRM : u ∈ RM := T3.mem_of_isPGroup hu hRMM hRM2 (by omega)
   have hgt : u ∈ Subgroup.normalizer (K : Set G) := hRMN huRM
@@ -119,7 +119,7 @@ theorem Tri.mem_B (_ : Tri Ω M x) (i : Fin 3) :
 
 theorem Tri.B_isElemAbelian (hΩ : HypOmegaGen Ω) (hT : Tri Ω M x) :
     IsElemAbelian 2 (Subgroup.closure ({x 0, x 1, x 2} : Set G)) :=
-  T8T.isElemAbelian_closure_three (hT.sq 0) (hT.sq 1) (hT.sq 2) (hT.comm hΩ 0 1)
+  ConnectedA2.isElemAbelian_closure_triple (hT.sq 0) (hT.sq 1) (hT.sq 2) (hT.comm hΩ 0 1)
     (hT.comm hΩ 0 2) (hT.comm hΩ 1 2)
 
 theorem Tri.card_B (hΩ : HypOmegaGen Ω) (hnt : ∀ K ∈ Ω, ∀ K' ∈ twinSet Ω K, K' = K)
@@ -232,7 +232,7 @@ theorem Tri.hyp51 (hs : Hat2A7S.Pre2A7 Ω K₀) (hnt : ∀ K ∈ Ω, ∀ K' ∈ 
   obtain ⟨hbY, hZ⟩ := hT.zStar hs hnt hind hcB hc1 i
   refine ⟨x i, hT.mem_B i, ?_, T8.layerJoin Ω c, hbY, ?_, ?_, hZ⟩
   · intro h
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hcord h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hcord h with h1 | h1
     · exact hT.ne_one i h1
     · exact hi h1
   · rw [← T8.cenZ_eq_centralizer]

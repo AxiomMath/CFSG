@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KEg
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KN8
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

@@ -12,21 +12,13 @@ open CFSG.UnitaryThreeRecognition.Model CFSG.UnitaryThreeRecognition.WeylAlg
 
 variable {K : Type*} [Field K] {J : HermitianForm 3 K}
 
-theorem torus_inv_apply (k : Kˣ) (c : Coord J) :
-    hermitianTorusAction J k⁻¹ (hermitianTorusAction J k c) = c := by
-  rw [← torus_mul_apply, inv_mul_cancel, torus_one_apply]
-
-theorem torus_apply_inv (k : Kˣ) (c : Coord J) :
-    hermitianTorusAction J k (hermitianTorusAction J k⁻¹ c) = c := by
-  rw [← torus_mul_apply, mul_inv_cancel, torus_one_apply]
-
 variable (J) in
 @[expose] noncomputable def tPerm : Kˣ →* Equiv.Perm (Coord J) where
   toFun k :=
     { toFun := hermitianTorusAction J k
       invFun := hermitianTorusAction J k⁻¹
-      left_inv := torus_inv_apply k
-      right_inv := torus_apply_inv k }
+      left_inv := DThree.torus_inv_torus k
+      right_inv := DThree.torus_torus_inv k }
   map_one' := Equiv.ext torus_one_apply
   map_mul' k k' := Equiv.ext (torus_mul_apply k k')
 

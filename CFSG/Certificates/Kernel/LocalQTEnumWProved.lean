@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTBaseWProved
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Omega.Constraint
 
 public section
 
@@ -8,18 +11,7 @@ namespace CFSG.KC.LQT.BW.Cl
 
 open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.QuasithinUnique.K1.SporadicPerm CFSG.KC.LQT.BW.Pf
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem pos_uniq {t i j j0 gg : Nat} (hj : j < gg) (hj0 : j0 < gg)
-    (h : t * gg + j = i * gg + j0) : t = i ∧ j = j0 := by
-  rcases Nat.lt_trichotomy t i with hti | rfl | hti
-  · have := Nat.mul_le_mul_right gg (Nat.succ_le_of_lt hti)
-    rw [Nat.succ_mul] at this
-    omega
-  · omega
-  · have := Nat.mul_le_mul_right gg (Nat.succ_le_of_lt hti)
-    rw [Nat.succ_mul] at this
-    omega
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem pos_gap {t i j g gg : Nat} (hj : j < g) (hg : g ≤ gg) (h1 : i * gg + g ≤ t * gg + j)
     (h2 : t * gg + j < (i + 1) * gg) : False := by
@@ -72,7 +64,7 @@ theorem step_cl {es : ES} (hc : ClI w nb gg Gc es) {i j0 : Nat} {T : List Nat} (
   have hpos : ∀ t j, j < Gc.length → t * gg + j = es.cl.length → t = i ∧ j = j0 := by
     intro t j hj e
     rw [hl] at e
-    exact pos_uniq (Nat.lt_of_lt_of_le hj hg) (Nat.lt_of_lt_of_le hj0 hg) e
+    exact Co2R3.Snd.slot_eq (Nat.lt_of_lt_of_le hj hg) (Nat.lt_of_lt_of_le hj0 hg) e
   by_cases hf : memTT es.kt (keyW w nb c) = true
   · rw [ite_eq_left hf]
     refine ⟨⟨ho, fun t j hj ht => ?_⟩, by simp [foundE], [], by simp [foundE]⟩
@@ -259,13 +251,13 @@ theorem enumW_bfs {n w : Nat} (hw : n ≤ 2 ^ w) {B : List Nat} {T : Array (Arra
     (∀ t < X.1.size, ∀ j < qp.length, X.2.2[t * (qp.length + qp.length) + j]! =
       E.1.cl.reverse.getD (t * (qp.length + qp.length) + j) 0) := by
   subst hX hEd
-  rw [qpW, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq, allL_eq,
+  rw [qpW, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true, allA_eq, allA_eq, allL_eq,
     List.all_eq_true, List.all_eq_true, List.all_eq_true] at hqp
   obtain ⟨hq1, hq2, hB⟩ := hqp
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hq1 p hp
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
     exact this
   have hB' : ∀ b ∈ B, b < n := fun b hb => by simpa using hB b hb
   set G := qp.map fun p => T[p.1]! with hGdef

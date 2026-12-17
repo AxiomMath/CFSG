@@ -93,7 +93,7 @@ theorem two_pow_le_index_fixV_of_avoiding {W : Type} [CommGroup W] [Finite W]
     obtain ⟨hvD, hvK'⟩ := Subgroup.mem_inf.1 hv
     obtain ⟨hvs, hvK⟩ := Subgroup.mem_inf.1 hvK'
     have hvA : v ∈ fixV A := by
-      rw [← hsup, CFSG.QuasithinUnique.Setup.X1.fixV_sup]
+      rw [← hsup, RankThreeUC.fixV_sup_RT]
       exact Subgroup.mem_inf.2 ⟨hvD, hvs⟩
     have : v ∈ fixV A ⊓ K := Subgroup.mem_inf.2 ⟨hvA, hvK⟩
     rwa [hfix] at this

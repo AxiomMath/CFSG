@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Defs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainStart
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_n3_sq [Finite G] {Q₃ P₃ : Subgroup G}
   have hnt : n * t * n⁻¹ = t * a := by
     have : n * t * n⁻¹ = cm t n * t := by simp only [cm]; group
     rw [this, hcm, hat]
-  refine ⟨n, mem_normalizer_of_conj_mem fun x hx => ?_, hnt,
+  refine ⟨n, mem_normalizer_of_forall fun x hx => ?_, hnt,
     hR₃.Q_le_U (hW₃.mul_self_mem_Q hS₃ hn), fun y hy => ?_⟩
   · have hU : ∀ x ∈ U, n * x * n⁻¹ ∈ U := by
       intro x hx
@@ -80,10 +82,10 @@ theorem exists_n3_sq [Finite G] {Q₃ P₃ : Subgroup G}
       exact mul_mem (inv_mem (hR₃.Q_le_U h3)) hx
     obtain ⟨z, hz, hxz | hxz⟩ := (hS₃.shape.mem_sup_iff hR₃.U_le_L).1 hx
     · rw [hxz]
-      exact mem_sup_left (hU z hz)
+      exact Subgroup.mem_sup_left (hU z hz)
     · rw [hxz, show n * (z * t) * n⁻¹ = (n * z * n⁻¹) * (n * t * n⁻¹) by group, hnt]
-      exact mul_mem (mem_sup_left (hU z hz))
-        (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hR₃.Q_le_U haQ)))
+      exact mul_mem (Subgroup.mem_sup_left (hU z hz))
+        (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hR₃.Q_le_U haQ)))
   · have hyQ : y ∈ Q₃ := (closure_le Q₃).2 hSQ hy
     exact hW₃.comm n hn y (hW₃.Q_le hyQ)
 
@@ -189,7 +191,7 @@ theorem mem_TH_of_mem_K [Finite G] (hK : Stage0.StepK t L) (hUL : U ≤ L)
       have := mul_mem (inv_mem (hUL hy)) hzL
       rwa [inv_mul_cancel_left] at this
   have htN : t ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) :=
-    le_normalizer (mem_sup_right (mem_zpowers t))
+    le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨l, hl, hxl⟩ := hK.mem_sup_iff.1 hxK
   have hlN : l ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) := by
     rcases hxl with rfl | rfl
@@ -197,12 +199,12 @@ theorem mem_TH_of_mem_K [Finite G] (hK : Stage0.StepK t L) (hUL : U ≤ L)
     · have := mul_mem hxN (inv_mem htN)
       rwa [mul_inv_cancel_right] at this
   have hlU : l ∈ normalizer (U : Set G) :=
-    mem_normalizer_of_conj_mem fun y hy =>
-      hsup _ ((mem_normalizer_iff.1 hlN y).1 (mem_sup_left hy))
+    mem_normalizer_of_forall fun y hy =>
+      hsup _ ((mem_normalizer_iff.1 hlN y).1 (Subgroup.mem_sup_left hy))
         (mul_mem (mul_mem hl (hUL hy)) (inv_mem hl))
   have hlU' := hNL l hl hlU
   rcases hxl with rfl | rfl
-  · exact mem_sup_left hlU'
-  · exact mul_mem (mem_sup_left hlU') (mem_sup_right (mem_zpowers t))
+  · exact Subgroup.mem_sup_left hlU'
+  · exact mul_mem (Subgroup.mem_sup_left hlU') (Subgroup.mem_sup_right (mem_zpowers t))
 
 end CFSG.EvenSmallLie.OmegaEight.Chain

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911G2
 import CFSG.GH74.Generic.BProg.B2.PumpupOutOrders
 public import CFSG.GH74.Generic.BProg.B2.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 open CFSG.Open (ordG2)
 
 open CFSG.GH74.Generic.BProg.B2.PumpupOutOrders (not_qShape1_of_simple sixteen_dvd_ordG2
-  not_sixteen_dvd_ordRee not_sixteen_dvd_J1 g2_not_shape3)
+  not_sixteen_dvd_J1 g2_not_shape3)
 
 
 section Orders
@@ -33,7 +34,7 @@ theorem not_qShapeNS_of_G2_big {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (
     exact g2_not_shape3 hp hp2 hq5 (r := s ^ g) (by omega) (Or.inr (hcard.symm.trans hc))
   · obtain ⟨k, -, hk⟩ := CFSG.GH74.card_of_lieModel_twistedG2 hf
     rw [hk] at h16
-    exact not_sixteen_dvd_ordRee k h16
+    exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k h16
   · rw [ShapeOrders.qShape5_facts h5] at h16
     exact not_sixteen_dvd_J1 h16
 
@@ -45,7 +46,7 @@ theorem not_qShapeNS_of_G2_three_one {X : Type} [Group X] (hX : LieModel X .G2 0
   exact PumpupTableThree.not_dvd_of_qShapeNS_three hQ (m := 4245696)
     (PumpupTableThree.smallOrder3_of_dvd (m := 4245696) (by decide) (by decide) (by decide)
       (by decide)) (by decide)
-    (PumpupTableThree.notJ1Order_of_not_dvd (m := 4245696) (by decide)) (by rw [hc'])
+    (PumpupTableEven.notJ1Order_of_not_dvd (m := 4245696) (by decide)) (by rw [hc'])
 
 theorem not_qShapeNS_of_G2_three {X : Type} [Group X] {e : ℕ} (he : 1 ≤ e)
     (hX : LieModel X .G2 0 3 e) (hs : IsSimpleGroup X) : ¬ QShapeNS X := by
@@ -66,7 +67,7 @@ theorem card_fixSubfield_quad {F : Type} [Field F] [Finite F] {p e : ℕ} (hp : 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
       (by omega) hK'
   have hδφ : δ = φ ^ e :=
-    RingEquiv.ext fun c => by rw [hδ, ringAut_pow_apply_of_frobenius hφ]
+    RingEquiv.ext fun c => by rw [hδ, pow_apply_eq_pow_of_frobenius hφ]
   have hsq : δ ^ 2 = 1 := by
     rw [hδφ, ← pow_mul, show e * 2 = 2 * e by ring, ← hord, pow_orderOf_eq_one]
   have hne : δ ≠ 1 := by

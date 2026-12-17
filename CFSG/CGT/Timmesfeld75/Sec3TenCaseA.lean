@@ -24,7 +24,7 @@ theorem normIn_eq_of_normal (h214 : Lemma214) (hInv : InvolutionClassInput) (hT 
     rwa [h] at h1
   have hLle : L ≤ normIn T (conjSubgroup g T) := by
     by_contra hLn
-    obtain ⟨ℓ, hℓL, hℓ'⟩ := IsConcreteLE.not_le_iff_exists.1 hLn
+    obtain ⟨ℓ, hℓL, hℓ'⟩ := not_le_iff_exists_mem_notMem.1 hLn
     have hℓM : ℓ ∉ cfgM T (conjSubgroup g T) := fun hM => hℓ' (by
       rw [← hS'.cfg.inf_cfgM]; exact ⟨hLT hℓL, hM⟩)
     have hout : ∀ t ∈ T, t ∉ normIn T (conjSubgroup g T) → t ∈ L := by
@@ -38,7 +38,7 @@ theorem normIn_eq_of_normal (h214 : Lemma214) (hInv : InvolutionClassInput) (hT 
         rw [this]
         exact hℓL
       rwa [hAn z hzN] at h1
-    obtain ⟨t₀, ht₀T, ht₀n⟩ := IsConcreteLE.not_le_iff_exists.1 (not_le_of_gt hlt)
+    obtain ⟨t₀, ht₀T, ht₀n⟩ := not_le_iff_exists_mem_notMem.1 (not_le_of_gt hlt)
     have hTL : T ≤ L := by
       intro τ hτ
       by_cases hτn : τ ∈ normIn T (conjSubgroup g T)
@@ -183,7 +183,7 @@ theorem false_of_normal [IsSimpleGroup G] (hTO : CFSG.Timmesfeld.Bridge.Asc72.Th
   have hA1 : ∀ g : G, conjSubgroup g T ≠ T → normIn T (conjSubgroup g T) ≠ ⊥ →
       normIn T (conjSubgroup g T) = normIn T T₁ := fun g hne hL' =>
     normIn_eq_of_normal h214 hInv hT (normIn_le T T₁) hcard hAn hne hL'
-  obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+  obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
   have ht₀L : t₀ ∉ normIn T T₁ := fun h => ht₀M (Cfg.normIn_le_cfgM_left T T₁ h)
   have ht₀1 : t₀ ≠ 1 := fun h => ht₀L (h ▸ (normIn T T₁).one_mem)
   have hE : eqE T (normIn T T₁) = {x | IsConj t₀ x} := by

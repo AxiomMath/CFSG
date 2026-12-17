@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma5
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -28,13 +32,13 @@ theorem le_oddCoreIn_sup_of_le_sup_C (hσ : σ.IsValid) {H U P : Subgroup G} (hT
     infer_instance
   have hcop : Nat.Coprime (Nat.card σ.T) (Nat.card (U ⊓ A : Subgroup G)) :=
     coprime_card_of_two_of_odd (isPGroup_T hσ)
-      (Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hUAp)
+      (odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two hUAp)
   intro u hu
   obtain ⟨n, hn, hun⟩ := exists_mul_mem_centralizer_of_coprime hTUA hUAsolv hcop (g := u)
     (fun t ht => by
       refine ⟨U.mul_mem (U.inv_mem hu) ((Subgroup.mem_normalizer_iff.mp (hTU ht) u).mp hu), ?_⟩
       have hHC : H ⊓ σ.C ≤ Subgroup.normalizer (A : Set G) := inf_le_left.trans hHA
-      obtain ⟨a, ha, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer' hHC).mp (hUH hu)
+      obtain ⟨a, ha, c, hc, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hHC).mp (hUH hu)
       have htc : t * c * t⁻¹ = c := by
         rw [(Subgroup.mem_centralizer_iff.mp hc.2) t ht]; group
       have hta : a⁻¹ * (t * a * t⁻¹) ∈ A :=
@@ -70,7 +74,7 @@ theorem exists_signalizer_hull (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ 
   have hDA : σ.D ≤ Subgroup.normalizer (A : Set G) := hDH.trans hHA
   have hWodd := odd_card_W hσ hJ hW
   have hUodd : ∀ U ∈ signalizers H σ.D σ.p, Odd (Nat.card U) := fun U hU =>
-    Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hU.2.1
+    odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two hU.2.1
   have hcaseO : (∀ Z : Subgroup G, Z ≤ H → Odd (Nat.card Z) →
       σ.D ≤ Subgroup.normalizer (Z : Set G) → Z ≤ A) →
       ∃ Y : Subgroup G, Y ≤ H ∧ A ≤ Y ∧ Odd (Nat.card Y) ∧
@@ -92,11 +96,11 @@ theorem exists_signalizer_hull (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ 
     have hU := hQS H hQ hDH hcov
     have hWP : (W : Set G) * P = P * W := (mul_comm_W_of_isSylowOf hσ hJ hW hP).symm
     have hWPodd : Odd (Nat.card (W ⊔ P : Subgroup G)) :=
-      (hWodd.mul (Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hP.isPGroup)).of_dvd_nat
+      (hWodd.mul (odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two hP.isPGroup)).of_dvd_nat
         (card_sup_dvd_of_mul_comm hWP)
     refine ⟨A ⊔ (W ⊔ P), sup_le (oddCoreIn_le H) (sup_le hWH hPH), le_sup_left, ?_, ?_,
       le_sup_left.trans le_sup_right, fun U hUs hPU => ?_⟩
-    · exact odd_card_sup_of_le_normalizer_of_odd ((sup_le hWH hPH).trans hHA)
+    · exact ZStar.TransferReduction.odd_card_sup_of_le_normalizer ((sup_le hWH hPH).trans hHA)
         (odd_card_oddCoreIn H) hWPodd
     · exact (le_inf hDA ((le_inf hW.2.1 hDP).trans
         (normalizer_inf_normalizer_le_normalizer_sup _ _))).trans
@@ -112,7 +116,7 @@ theorem exists_signalizer_hull (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ 
       have hDHN : σ.D ≤ H ⊓ σ.N := le_inf hDH (σ.D_le_N hσ)
       refine ⟨Y, sup_le (oddCoreIn_le H) ((oddCoreIn_le _).trans inf_le_left), le_sup_left, ?_,
         ?_, hZ W hWH hWodd hW.2.1, fun U hUs _ => hZ U hUs.1 (hUodd U hUs) hUs.2.2.1⟩
-      · exact odd_card_sup_of_le_normalizer_of_odd
+      · exact ZStar.TransferReduction.odd_card_sup_of_le_normalizer
           (((oddCoreIn_le _).trans inf_le_left).trans hHA) (odd_card_oddCoreIn H)
           (odd_card_oddCoreIn _)
       · exact (le_inf hDA (hDHN.trans (le_normalizer_oddCoreIn _))).trans
@@ -136,7 +140,7 @@ theorem mul_comm_of_eq_sup_inf_normalizer {X O U W : Subgroup G} (hUX : U ≤ X)
   have key : (U : Set G) * W ⊆ W * U := by
     rintro _ ⟨u, hu, w, hw, rfl⟩
     have huX : u ∈ O ⊔ (X ⊓ Subgroup.normalizer (W : Set G)) := hX ▸ hUX hu
-    obtain ⟨o, ho, n, hn, rfl⟩ := (mem_sup_iff_of_le_normalizer' hNO).mp huX
+    obtain ⟨o, ho, n, hn, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hNO).mp huX
     have hnU : n ∈ U := by
       have : n = o⁻¹ * (o * n) := by group
       rw [this]
@@ -167,7 +171,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
   obtain ⟨Y, hYH, hOY, hYodd, hDY, hWY, hYmax⟩ :=
     exists_signalizer_hull hσ hII hJ h31 hQS hDS hDH hOH hP hDP hPH hW hWH
   have hVY : V ≤ Y := hYmax V hV.1 hPV
-  have hD2 : IsPGroup 2 σ.D := isPGroup_D
+  have hD2 : IsPGroup 2 σ.D := DataConstruction.isPGroup_D
   have hWodd := odd_card_W hσ hJ hW
   have hWp := h31.coprime W hW
   have hsig : ∀ U : Subgroup G, U ≤ H → IsPGroup σ.p U → σ.D ≤ Subgroup.normalizer (U : Set G) →
@@ -175,7 +179,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     refine ⟨hUH, hUp, hDU, ?_⟩
     rw [inf_comm]
     exact Omnibus.inf_eq_bot_of_two_odd hD2
-      (Omnibus.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hUp)
+      (odd_card_of_pgroup_ne_two hσ.p_prime hσ.p_ne_two hUp)
   set π : Set Nat.Primes := {d | (d : ℕ) = σ.p ∨ (d : ℕ) ∣ Nat.card W} with hπ
   have hVW : (V : Set G) * W = W * V := hV.2
   have hVWπ : ∀ d : Nat.Primes, (d : ℕ) ∣ Nat.card (V ⊔ W : Subgroup G) → d ∈ π := by
@@ -203,7 +207,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     (hWX.trans Subgroup.le_normalizer) (fun ℓ hℓ hℓX => hXπ ⟨ℓ, hℓ⟩ hℓX)
   have hUW : (U : Set G) * W = W * U :=
     mul_comm_of_eq_sup_inf_normalizer hU.le hWX (Omnibus.pCoreIn_le_of_isSylowOf hU)
-      (DataConstruction.le_normalizer_pCoreIn σ.p X) hXW
+      (Conjugacy.le_normalizer_pCoreIn σ.p X) hXW
   have hUsig : U ∈ signalizers H σ.D σ.p :=
     hsig U (hU.le.trans (hXY.trans hYH)) hU.isPGroup hDU
   have hUmax : U ∈ maximals (signalizers H σ.D σ.p) :=
@@ -226,7 +230,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     (le_inf (hWC.trans Subgroup.le_normalizer) (hWY.trans Subgroup.le_normalizer)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   set P₀ : Subgroup G := K₀ ⊓ Op with hP₀
-  have hP₀p : IsPGroup σ.p P₀ := (DataConstruction.isPGroup_pCoreIn σ.p σ.N).to_le inf_le_right
+  have hP₀p : IsPGroup σ.p P₀ := (Conjugacy.isPGroup_pCoreIn σ.p σ.N).to_le inf_le_right
   have hWP₀ : W ≤ Subgroup.normalizer (P₀ : Set G) :=
     (le_inf hWK₀n hWOp).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hP₀W : P₀ ⊔ W = (W ⊔ Op) ⊓ K₀ := by
@@ -234,7 +238,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     · exact sup_le (le_inf (inf_le_right.trans le_sup_right) inf_le_left)
         (le_inf le_sup_left hWK₀)
     · intro u hu
-      obtain ⟨w, hw, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer hWOp).mp hu.1
+      obtain ⟨w, hw, v, hv, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hWOp).mp hu.1
       have hvK : v ∈ K₀ := by
         have : v = w⁻¹ * (w * v) := by group
         rw [this]
@@ -264,8 +268,8 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     ((le_inf hDK₀ hDOp).trans Subgroup.inf_normalizer_le_normalizer_inf) hDNW hK₀eq
   have hCOp : σ.C ⊓ Op ≤ P := by
     refine le_trans ?_ (Omnibus.pCoreIn_le_of_isSylowOf hP)
-    refine DataConstruction.le_pCoreIn inf_le_left ?_
-      ((DataConstruction.isPGroup_pCoreIn _ _).to_le inf_le_right)
+    refine Conjugacy.le_pCoreIn inf_le_left ?_
+      ((Conjugacy.isPGroup_pCoreIn _ _).to_le inf_le_right)
     exact (le_inf Subgroup.le_normalizer (σ.C_le_N.trans N_le_normalizer_pCore)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have key : ∀ U' ∈ signalizersPerm H σ.D W σ.p, U' ∈ maximals (signalizers H σ.D σ.p) →
@@ -292,7 +296,7 @@ theorem propV41 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer
     have hc' : c = b⁻¹ * u⁻¹ := by rw [← mul_inv_rev, hub', inv_inv]
     rw [← hcU, hc']
     show conjSub b⁻¹ U' = conjSub (b⁻¹ * u⁻¹) U'
-    rw [← DataConstruction.conjSub_conjSub, DataConstruction.conjSub_eq_self_of_mem
+    rw [← DataConstruction.conjSub_conjSub, Omnibus.conjSub_eq_self
       (Subgroup.le_normalizer huU')]
   intro U₁ hU₁ U₂ hU₂ hU₁m hU₂m hVU₁ hVU₂
   obtain ⟨b₁, hb₁, h₁⟩ := key U₁ hU₁ hU₁m hVU₁

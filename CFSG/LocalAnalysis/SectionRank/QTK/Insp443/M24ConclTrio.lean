@@ -305,7 +305,7 @@ theorem conclK_m24_trio
       isSumOfNaturalModules_et
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_et : Set G₀))
       (eSub basis_et)) :=
-    isFFModule_of_le (autOn_mono' Lq_le_eNorm_et) hFFL
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left Lq_le_eNorm_et) hFFL
   have hnat : IsNaturalSumUnder 3 Lq (eSub basis_et) := isNaturalSumUnder_et
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
   ·

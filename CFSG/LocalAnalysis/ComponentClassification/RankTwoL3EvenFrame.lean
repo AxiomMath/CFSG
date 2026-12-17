@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -53,7 +57,7 @@ theorem mem_centerA {γ s : MulAut (projectiveSL 3 F)} :
 
 theorem conj_mem_innerP (γ : MulAut (projectiveSL 3 F)) (p : projectiveSL 3 F) :
     γ * MulAut.conj p * γ⁻¹ ∈ innerP F :=
-  ⟨γ p, conj_map_eq γ p⟩
+  ⟨γ p, conj_apply_eq γ p⟩
 
 theorem leviA_le_innerP (γ : MulAut (projectiveSL 3 F)) : leviA γ ≤ innerP F := by
   intro s hs
@@ -118,7 +122,7 @@ theorem center_leviA [IsSimpleGroup (SL2 F)] (hnab : ∃ a b : SL2 F, a * b ≠ 
 theorem conjAut_torusGL_commute_conj (b : Fˣ) (B : SL2 F) :
     conjAut 3 F (torusGL b) * MulAut.conj (projLevi F B) =
       MulAut.conj (projLevi F B) * conjAut 3 F (torusGL b) := by
-  have h := conj_map_eq (conjAut 3 F (torusGL b)) (projLevi F B)
+  have h := conj_apply_eq (conjAut 3 F (torusGL b)) (projLevi F B)
   rw [conjAut_torusGL_projLevi] at h
   rw [← mul_inv_eq_iff_eq_mul, ← h]
 
@@ -131,11 +135,6 @@ theorem commute_torus_leviA (b : Fˣ) (γ : MulAut (projectiveSL 3 F)) {s : MulA
     _ = γ * (MulAut.conj (projLevi F B) * conjAut 3 F (torusGL b)) * γ⁻¹ := by
         rw [conjAut_torusGL_commute_conj]
     _ = γ * MulAut.conj (projLevi F B) * γ⁻¹ * (γ * conjAut 3 F (torusGL b) * γ⁻¹) := by group
-
-theorem conj_inv_pow {M : Type*} [Group M] (γ σ : M) (n : ℕ) :
-    (γ⁻¹ * σ * γ) ^ n = γ⁻¹ * σ ^ n * γ := by
-  have h := conj_pow (a := γ⁻¹) (b := σ) (i := n)
-  rwa [inv_inv] at h
 
 theorem commute_conj_iff {M : Type*} [Group M] (γ σ x : M) :
     σ * (γ * x * γ⁻¹) = γ * x * γ⁻¹ * σ ↔ γ⁻¹ * σ * γ * x = x * (γ⁻¹ * σ * γ) := by
@@ -155,11 +154,11 @@ theorem eq_one_of_commute_leviA [Finite F] [CharP F 2] {b : Fˣ} (hb : b ≠ 1)
     (hL : ∀ s ∈ leviA γ, σ * s = s * σ) : σ = 1 := by
   have h1 : γ⁻¹ * σ * γ = 1 := by
     refine eq_one_of_commute_of_fix_projLevi hb (k := k) ?_ ((commute_conj_iff γ σ _).1 hc) ?_
-    · rw [conj_inv_pow, hk, mul_one, inv_mul_cancel]
+    · rw [Wreathed.BrauerWong.inv_conj_pow, hk, mul_one, inv_mul_cancel]
     · intro B
       have h2 := (commute_conj_iff γ σ _).1 (hL _ (mem_leviA.2 ⟨B, rfl⟩))
       have h3 : MulAut.conj ((γ⁻¹ * σ * γ) (projLevi F B)) = MulAut.conj (projLevi F B) := by
-        rw [conj_map_eq, h2, mul_inv_cancel_right]
+        rw [conj_apply_eq, h2, mul_inv_cancel_right]
       exact conj_injective_projectiveSL h3
   calc σ = γ * (γ⁻¹ * σ * γ) * γ⁻¹ := by group
     _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
@@ -176,7 +175,7 @@ theorem mem_normalizer_leviA [Group.IsPerfect (SL2 F)] {b : Fˣ} (hb : b ≠ 1)
     have h1 := (commute_conj_iff γ τ _).1 hτ
     obtain ⟨B', hB'⟩ := map_projLevi_mem_of_commute hb h1 B
     refine mem_leviA.2 ⟨B', ?_⟩
-    rw [hB', conj_map_eq]
+    rw [hB', conj_apply_eq]
     group
   have hc' : σ⁻¹ * (γ * conjAut 3 F (torusGL b) * γ⁻¹) =
       γ * conjAut 3 F (torusGL b) * γ⁻¹ * σ⁻¹ := by

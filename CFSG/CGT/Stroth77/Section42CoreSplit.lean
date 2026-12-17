@@ -10,23 +10,10 @@ open Matrix
 
 namespace Type100
 
-theorem uvM_mulVec (x : Fin 3 → ℤ) :
-    uvM *ᵥ x = ![-3 * x 0 + 2 * x 1 + 2 * x 2, -2 * x 0 + x 1 + 2 * x 2, -2 * x 0 + 2 * x 1 + x 2] := by
-  funext i
-  fin_cases i <;> simp [uvM, uvA, tM, ρM] <;> ring
-
 theorem tM_mulVec (x : Fin 3 → ℤ) :
     tM *ᵥ x = ![x 0 - 2 * x 2, 2 * x 0 - x 1 - 2 * x 2, -x 2] := by
   funext i
   fin_cases i <;> simp [uvA, tM, ρM] <;> ring
-
-theorem uM_mulVec (x : Fin 3 → ℤ) : uM *ᵥ x = ![x 0, x 2, x 1] := by
-  funext i
-  fin_cases i <;> simp [uM, uMat]
-
-theorem ρM_mulVec (x : Fin 3 → ℤ) : ρM *ᵥ x = ![x 0 - 2 * x 2, -x 2, x 1 - x 2] := by
-  funext i
-  fin_cases i <;> simp [ρM] <;> ring
 
 end Type100
 
@@ -39,7 +26,7 @@ theorem t100_φuv (x : Fin 3 → ℤ) :
       ![-3 * x 0 + 2 * x 1 + 2 * x 2, -2 * x 0 + x 1 + 2 * x 2, -2 * x 0 + 2 * x 1 + x 2] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t100 m).k) Type100.uvM
     (StrothTypeIndex.t100 m).action.compat_uv x
-  rw [Type100.uvM_mulVec] at h
+  rw [type100_uvM_mulVec] at h
   exact h
 
 theorem t100_φt (x : Fin 3 → ℤ) :
@@ -54,7 +41,7 @@ theorem t100_φu (x : Fin 3 → ℤ) :
     (StrothTypeIndex.t100 m).action.φu (Torus.ofInt _ x) = Torus.ofInt _ ![x 0, x 2, x 1] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t100 m).k) Type100.uM
     (StrothTypeIndex.t100 m).action.compat_u x
-  rw [Type100.uM_mulVec] at h
+  rw [uM_mulVec] at h
   exact h
 
 theorem t100_φρ (x : Fin 3 → ℤ) :
@@ -62,7 +49,7 @@ theorem t100_φρ (x : Fin 3 → ℤ) :
       Torus.ofInt _ ![x 0 - 2 * x 2, -x 2, x 1 - x 2] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t100 m).k) Type100.ρM
     (StrothTypeIndex.t100 m).action.compat_ρ x
-  rw [Type100.ρM_mulVec] at h
+  rw [rhoM_mulVec] at h
   exact h
 
 theorem t100_ofInt_eq_iff (x y : Fin 3 → ℤ) :
@@ -956,3 +943,18 @@ theorem t100_h9 (hm : 2 ≤ m) :
 end StrothWeakTypeData
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77.Stroth43Fus
+open Stroth42Core
+variable {m : ℕ}
+
+public theorem om100_add (ε ε' : Fin 3 → ℤ) : om100 m ε + om100 m ε' = om100 m (ε + ε') := by
+  rw [om100, om100, om100, ← Torus.ofInt_add]
+  congr 1
+  funext i
+  simp only [Pi.add_apply]
+  ring
+
+end CFSG.CGT.Stroth77.Stroth43Fus

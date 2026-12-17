@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallL2
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSL3
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp4
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
+import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 
 public section
 
@@ -13,16 +14,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 Subgroup
 open CFSG.Blueprint (LieModel)
 
-theorem isSL3_of_isL3 {A : Type} [Group A] {e : ℕ} (hq : CFSG.Open.IsQuasisimple A)
-    (h : IsL3 A e) : IsSL3 A e := by
-  have := uc22p22r_lieModel_isSimple_classical (Or.inl rfl) h
-  have hZ := center_eq_bot_of_isQuasisimple hq
-  exact ⟨hq, LieModel.of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm h⟩
-
 theorem k14_5SmallFor_l3 :
     K14_5SmallFor fun L _ e => IsL3 L e :=
-  K14_5SmallFor.mono (fun _ _ _ hq h => isSL3_of_isL3 hq h) k14_5SmallFor_sl3
+  K14_5SmallFor.mono (fun _ _ _ hq h => isSL3_of_isL3_of_isQuasisimple hq h) k14_5SmallFor_sl3
 
 structure K14_5SmallOpen : Prop where
   u4 : K14_5SmallFor fun L _ e => IsU4 L e

@@ -12,18 +12,6 @@ open scoped Matrix
 
 variable {n : ℕ}
 
-theorem scalars_zmod_two_eq_bot : scalars n (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, -, hc⟩ := hA
-  have hc1 : (c : ZMod 2) = 1 := by
-    have : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by decide
-    exact this c
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hc, hc1]
-  simp
-
 theorem proj_zmod_two_injective : Function.Injective (proj n (ZMod 2)) := by
   rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_zmod_two_eq_bot]
 

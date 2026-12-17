@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16Inputs
 public import CFSG.LocalAnalysis.WeakClosure81.W16Three
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,48 +15,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_centralizer {V : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (V : Set G)) : x ∈ normalizer (centralizer (V : Set G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer] at hx ⊢
-  rw [E3.conjSubgroup_centralizer, hx]
-
-private theorem le_of_isSylowIn_of_le {H S T : Subgroup G} (hS : IsSylowIn 2 S H) (hST : S ≤ T)
-    (hTH : T ≤ H) (hT : IsPGroup 2 T) : T ≤ S := by
-  have h1 : S.relIndex T * T.relIndex H = S.relIndex H :=
-    Subgroup.relIndex_mul_relIndex S T H hST hTH
-  have hodd : ¬ 2 ∣ S.relIndex T := fun hd =>
-    hS.not_dvd_relIndex (h1 ▸ Dvd.dvd.mul_right hd _)
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hT
-  have hdvd : S.relIndex T ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_card (H := S) (K := T)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact hodd (hk ▸ dvd_pow_self 2 hk0)
-  exact Subgroup.relIndex_eq_one.1 (by rw [hk, hk0, pow_zero])
-
-private theorem exists_mem_normalizer_of_lt {S P : Subgroup G} (hP : IsPGroup 2 P) (hSP : S < P) :
-    ∃ x ∈ P, x ∉ S ∧ x ∈ normalizer (S : Set G) := by
-  classical
-  have hIP : S.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => ?_
-    exact absurd hSP (not_lt_of_ge (Subgroup.subgroupOf_eq_top.mp htop))
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  obtain ⟨x, hxN, hxS⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hIP)
-  refine ⟨x, x.2, fun hx => hxS (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (S : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hSP.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
-omit [Finite G] in
-private theorem isSylowIn_restrict {p : ℕ} {P A B : Subgroup G} (hP : IsSylowIn p P B)
-    (hPA : P ≤ A) (hAB : A ≤ B) : IsSylowIn p P A := by
-  refine ⟨hPA, hP.isPGroup, fun hdvd => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P A B hPA hAB]
-  exact hdvd.mul_right _
 
 namespace Cex16
 
@@ -77,7 +37,7 @@ theorem uniqueMax_normalizer_wClos (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V
     intro x hx
     have hxV : x ∈ normalizer (V : Set G) := by rw [hH.h6.normalizer_eq]; exact hx.1
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx.1, mem_normalizer_centralizer hxV⟩
+      ⟨Subgroup.le_normalizer hx.1, CFSG.mem_normalizer_centralizer_of_mem_normalizer hxV⟩
   have hSyl : IsSylowIn 2 Q (M ⊓ centralizer (V : Set G)) := h.sylow.inf_normal hNH hnormal
   have hWQ : E3.wClos V 0 S ≤ Q :=
     le_inf (E3.wClos_le 0 S) (le_inf ((E3.wClos_le 0 S).trans h.S_le_M)

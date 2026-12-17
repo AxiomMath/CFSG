@@ -82,8 +82,8 @@ theorem twinProductCentral_psp2 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hR'P : R' ∈ planeGroupSet (GaloisField p f) 2 := e ▸ hR'
   obtain ⟨P₀, hP₀, rfl⟩ := hRP
   obtain ⟨P₁, hP₁, rfl⟩ := hR'P
-  obtain ⟨i₀, hi₀, hm₀⟩ := exists_inv_planeGroup h2 hP₀
-  obtain ⟨i₁, hi₁, hm₁⟩ := exists_inv_planeGroup h2 hP₁
+  obtain ⟨i₀, hi₀, hm₀⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP₀
+  obtain ⟨i₁, hi₁, hm₁⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP₁
   have hri : r = i₀ := hi₀.eq_of_orderOf_eq_two h2 hrR ord
   have hr'i' : r' = i₁ := hi₁.eq_of_orderOf_eq_two h2 hr'R ord'
   have hne' : P₀ ≠ P₁ := fun h => hne (by rw [h])

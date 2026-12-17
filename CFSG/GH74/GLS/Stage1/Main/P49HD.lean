@@ -21,7 +21,7 @@ theorem pPrimeCore_centralizer_eq_bot {Kb : Subgroup Y} (hKn : Kb.Normal) (hO : 
   set D := centralizer (Kb : Set Y) with hD
   have : D.Normal := inferInstance
   have hnorm : ((pPrimeCore 2 ↥D).map D.subtype).Normal :=
-    map_normal_of_characteristic D.subtype D.subtype_injective
+    CFSG.LocalAnalysis.SteinbergBK.map_normal_of_characteristic D.subtype D.subtype_injective
       (by rw [Subgroup.range_subtype]; infer_instance)
   have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 ↥D).map D.subtype)) := by
     rw [Subgroup.card_map_of_injective D.subtype_injective]

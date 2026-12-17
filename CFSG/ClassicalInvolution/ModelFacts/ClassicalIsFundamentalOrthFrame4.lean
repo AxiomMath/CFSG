@@ -158,15 +158,15 @@ theorem eq_La_range_or_eq_swap [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ 
     rintro _ ⟨A', rfl⟩ _ ⟨B', rfl⟩
     exact F.La_comm_La_swap A' B'
   have hq₁ : CFSG.IsQuasisimple F.La.range := native_isQuasisimple
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective F.La_injective).symm (isQuasisimple_specialLinearGroup_two h4))
   have hq₂ : CFSG.IsQuasisimple F.swap.La.range := native_isQuasisimple
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective F.swap.La_injective).symm (isQuasisimple_specialLinearGroup_two h4))
   obtain ⟨B₁, B₂, hB₁, hB₂, hB₁p, hB₂p, hAB⟩ :=
     exists_perfect_mul_of_isSubnormal_perfect hR₁ hR₂ hcomm hA hsub hdec
-  have hs₁ := isSubnormal_inf hsub hR₁
-  have hs₂ := isSubnormal_inf hsub hR₂
+  have hs₁ := IsSubnormal.inf_of_le hsub hR₁
+  have hs₂ := IsSubnormal.inf_of_le hsub hR₂
   have hR₁f : IsFundamental Q F.La.range (F.La (-1)) := IsFundamental.of_frame F
   have hR₂f : IsFundamental Q F.swap.La.range (F.La (-1)) := IsFundamental.of_frame_swap F
   have hinf : F.La.range ⊓ F.swap.La.range = Subgroup.zpowers (F.La (-1)) :=

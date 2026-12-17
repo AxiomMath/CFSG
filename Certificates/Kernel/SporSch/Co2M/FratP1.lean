@@ -50,9 +50,9 @@ theorem prof1_r7 : rowK (hA (FYZ.getD 15 0) (Nat.mod (FYZ.getD 32 0) (Nat.pow 2 
 
 theorem prof1 : profAll (FYZ.getD 32 0) (fun w => FYZ.getD w 0) FT0 FT1 profTable 8 8 = true := by
   unfold profAll
-  rw [CFSG.KS.Co2P.strictB_eq]
+  rw [CFSG.KS.Raw.strictB_eq]
   refine CFSG.KS.Raw.allN_of_forall fun i hi => ?_
-  rw [CFSG.KS.Co2P.strictB_eq]
+  rw [CFSG.KS.Raw.strictB_eq]
   interval_cases i
   exacts [prof1_r0, prof1_r1, prof1_r2, prof1_r3, prof1_r4, prof1_r5, prof1_r6, prof1_r7]
 

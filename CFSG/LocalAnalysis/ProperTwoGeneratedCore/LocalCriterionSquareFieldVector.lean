@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldProjection
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public noncomputable section
 
@@ -48,18 +49,10 @@ instance intersectionSElementary (A : Subgroup (Gamma F))
     [CFSG.IsElementaryAbelian 2 A] : CFSG.IsElementaryAbelian 2 (intersectionS A) :=
   elementary_comap_injective 2 A _ SemidirectProduct.inl_injective
 
-theorem elementary_card_eq_pow_finrank {G : Type u} [Group G] [Finite G]
-    [CFSG.IsElementaryAbelian 2 G] :
-    Nat.card G = 2 ^ Module.finrank (ZMod 2) (Additive G) := by
-  calc
-    Nat.card G = Nat.card (Additive G) := Nat.card_congr Additive.ofMul
-    _ = 2 ^ Module.finrank (ZMod 2) (Additive G) :=
-      (FiniteField.pow_finrank_eq_natCard 2 (Additive G)).symm
-
 theorem elementary_finrank_le_of_card_le {G : Type u} [Group G] [Finite G]
     [CFSG.IsElementaryAbelian 2 G] {r : ℕ} (hcard : Nat.card G ≤ 2 ^ r) :
     Module.finrank (ZMod 2) (Additive G) ≤ r := by
-  rw [elementary_card_eq_pow_finrank] at hcard
+  rw [LocalAnalysis.GorensteinLyons.SteinbergBK.natCard_eq_two_pow_finrank] at hcard
   exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hcard
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField

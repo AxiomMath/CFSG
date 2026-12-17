@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE7G
 public import CFSG.Quasithin.Background.A3Structure320
 public import CFSG.Quasithin.Vol2.Ch11SecOE7A
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -40,17 +42,6 @@ theorem relIndex_solvRad_map_of_injective (ψ : X →* Y) (hψ : Function.Inject
   rw [solvRad_map_of_injective ψ hψ, ← Subgroup.map_inf _ _ _ hψ,
     Subgroup.relIndex_map_map_of_injective _ _ hψ]
 
-omit [Finite X] [Finite Y] in
-theorem isSolvable_map_iff (ψ : X →* Y) (hψ : Function.Injective ψ) (R : Subgroup X) :
-    Group.IsSolvable ↥(R.map ψ) ↔ Group.IsSolvable ↥R := by
-  constructor
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := (R.equivMapOfInjective ψ hψ).toMonoidHom) (MulEquiv.injective _)
-  · intro h
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := (R.equivMapOfInjective ψ hψ).symm.toMonoidHom) (MulEquiv.injective _)
-
 end Transport
 
 @[expose] def OvergroupProp {P : Type*} [Group P] (q : ℕ) (W : Subgroup P) : Prop :=
@@ -82,7 +73,7 @@ theorem OvergroupProp.map {P : Type*} [Group P] [Finite P] {q : ℕ} {W : Subgro
   · right
     refine ⟨fun hs' => hs ?_, ?_⟩
     · rw [hRR] at hs'
-      exact (isSolvable_map_iff α.toMonoidHom α.injective R').mp hs'
+      exact (CFSG.isSolvable_map_iff α.toMonoidHom α.injective R').mp hs'
     · rw [hRR, relIndex_solvRad_map_of_injective α.toMonoidHom α.injective]
       exact hc
 
@@ -131,7 +122,7 @@ theorem not_isE_of_overgroupProp {P : Type*} [Group P] [Finite P] {L T : Subgrou
       rw [← hRR]
       rintro _ ⟨y, hy, rfl⟩
       exact map_mem_normalizer ψ (hN hy)
-    have hA2 := isPGroup_of_isElemAbelian hA
+    have hA2 := IsElemAbelian.isPGroup hA
     have h1 : A ≤ pCoreOf 2 R := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hAR hRN hA2
     have h2 : pCoreOf 2 R ≤ pCoreOf 2 K :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -147,14 +138,14 @@ theorem not_isE_of_overgroupProp {P : Type*} [Group P] [Finite P] {L T : Subgrou
       exact hAO
     have hbR : barRad ↥K (A.subgroupOf K) = ⊥ := by
       rw [barRad, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-      exact hAO.trans E3.pCore_two_le_solvableRadical
+      exact hAO.trans Timmesfeld.Bridge.pCore_le_solvableRadical
     rcases hE with ⟨⟨-, -, -, -, -, -, hcard⟩, -⟩ | ⟨hE2, -⟩
     · rw [hb2, Subgroup.card_bot] at hcard
       exact absurd hcard (by norm_num)
     · exact RootLift.not_eTwo_of_barRad_eq_bot hbR hE2
   ·
     have hRs : ¬ Group.IsSolvable ↥R := fun hR =>
-      hs ((isSolvable_map_iff ψ hψ R').mp (hRR ▸ hR))
+      hs ((CFSG.isSolvable_map_iff ψ hψ R').mp (hRR ▸ hR))
     have hKs : ¬ Group.IsSolvable ↥K := fun hK => hRs
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_left))
     rcases hE with ⟨hE1, -⟩ | ⟨-, hcard⟩
@@ -162,7 +153,7 @@ theorem not_isE_of_overgroupProp {P : Type*} [Group P] [Finite P] {L T : Subgrou
     · set O : Subgroup G := (CFSG.solvableRadical ↥K).map K.subtype with hOdef
       have hOs : Group.IsSolvable ↥O := by
         have : Group.IsSolvable ↥(CFSG.solvableRadical ↥K) := A3.solvableRadical_isSolvable
-        exact (isSolvable_map_iff K.subtype K.subtype_injective _).mpr this
+        exact (CFSG.isSolvable_map_iff K.subtype K.subtype_injective _).mpr this
       have hON : O.comap ψ ⊓ R' ≤ solvRad R' := by
         refine le_solvRad inf_le_right ⟨fun x hx g => ?_⟩ ?_
         · rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -178,7 +169,7 @@ theorem not_isE_of_overgroupProp {P : Type*} [Group P] [Finite P] {L T : Subgrou
         · have h1 : (O.comap ψ ⊓ R').map ψ ≤ O := fun y ⟨x, hx, hxy⟩ => hxy ▸ hx.1
           have h2 : Group.IsSolvable ↥((O.comap ψ ⊓ R').map ψ) :=
             Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h1)
-          exact (isSolvable_map_iff ψ hψ _).mp h2
+          exact (CFSG.isSolvable_map_iff ψ hψ _).mp h2
       have hWle : O.comap ψ ⊓ W ≤ W ⊓ solvRad R' := fun x hx =>
         ⟨hx.2, hON ⟨hx.1, hWR hx.2⟩⟩
       have h3 := Subgroup.relIndex_le_of_le_left (L := W) hWle Subgroup.index_ne_zero_of_finite
@@ -222,8 +213,8 @@ theorem le_nParam_of_overgroupProp {L T : Subgroup G} (h : AlmostSimple L)
     rw [hψdef, MonoidHom.range_comp, MonoidHom.range_eq_top.mpr e.symm.surjective,
       ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   set A₀ := W.map ψ with hA₀
-  have hA₀e : IsElemAbelian 2 A₀ := isElemAbelian_map' ψ hW
-  obtain ⟨g₀, hg₀⟩ := exists_conjSub_le_of_isSylowIn hT (isPGroup_of_isElemAbelian hA₀e)
+  have hA₀e : IsElemAbelian 2 A₀ := SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ hW
+  obtain ⟨g₀, hg₀⟩ := exists_conjSub_le_of_isSylowIn hT (IsElemAbelian.isPGroup hA₀e)
   set A := A1b.conjSub g₀ A₀ with hAdef
   have hAe : IsElemAbelian 2 A := SecU1.isElemAbelian_conjSub hA₀e g₀
   have hA1 : A ≠ ⊥ := by
@@ -240,7 +231,7 @@ theorem le_nParam_of_overgroupProp {L T : Subgroup G} (h : AlmostSimple L)
   rw [A1b.conjSub_mul] at hc
   rw [hAdef, hc] at hgT hK
   exact not_isE_of_overgroupProp hT ψ hψ hψL (by omega) (hWp.map _) hgT
-    (isElemAbelian_map' ψ (isElemAbelian_map' _ hW)) K hK
+    (SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hW)) K hK
 
 end Lower
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JWr
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JG
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Open
 
 private theorem sec12W_inv_eq_self (a : Multiplicative (ZMod 2)) : a⁻¹ = a := by
-  rcases sec12W_two_pts a with rfl | rfl
+  rcases zmodTwo_cases a with rfl | rfl
   · exact inv_one
   · exact inv_eq_of_mul_eq_one_right (by decide)
 
@@ -33,14 +35,6 @@ private theorem sec12W_comm_left_one {D : Type} [Group D] {x w : WrZ2 D} (hw : w
   calc w.left (Multiplicative.ofAdd 1)
       = (x.left 1)⁻¹ * (w.left 1 * x.left 1) := h2.symm
     _ = (x.left 1)⁻¹ * w.left 1 * x.left 1 := (mul_assoc _ _ _).symm
-
-private theorem sec12W_card_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (K ⊓ H : Subgroup G) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.1.2, x.2⟩
-      invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 private theorem sec12W_two_pow_eq_sixteen {n : ℕ} (h1 : 8 < 2 ^ n) (h2 : 2 ^ n ≤ 16) :
     2 ^ n = 16 := by
@@ -101,8 +95,8 @@ theorem sec12W_elemAb {D : Type} [Group D] [Finite D] (B : Subgroup D) (hB : Nat
     rcases le_or_gt (Nat.card X) 128 with hle128 | hlt128
     · exact Or.inl hle128
     · right
-      obtain ⟨n1, hn1⟩ := sec12J_card_two_pow hP1
-      obtain ⟨ns, hns⟩ := sec12J_card_two_pow hPs
+      obtain ⟨n1, hn1⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hP1
+      obtain ⟨ns, hns⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hPs
       have hprod_gt : 128 < Nat.card P1 * Nat.card Ps := lt_of_lt_of_le hlt128 hle_prod
       have hP1gt : 8 < Nat.card P1 := by
         by_contra h
@@ -124,7 +118,7 @@ theorem sec12W_elemAb {D : Type} [Group D] [Finite D] (B : Subgroup D) (hB : Nat
         intro w hw
         rw [mem_sec12W_base]
         refine ⟨MonoidHom.mem_ker.mp (hXK hw), fun x => ?_⟩
-        rcases sec12W_two_pts x with rfl | rfl
+        rcases zmodTwo_cases x with rfl | rfl
         · have hmem : sec12W_proj (1 : Multiplicative (ZMod 2))
               (⟨w, hXK hw⟩ : ↥K) ∈ P1 :=
             Subgroup.mem_map_of_mem _ (show (⟨w, hXK hw⟩ : ↥K) ∈ X.subgroupOf K from hw)
@@ -140,18 +134,18 @@ theorem sec12W_elemAb {D : Type} [Group D] [Finite D] (B : Subgroup D) (hB : Nat
         rw [hB] at h
         omega
       have hXge : 256 ≤ Nat.card X := by
-        obtain ⟨n, hn⟩ := sec12J_card_two_pow hX
+        obtain ⟨n, hn⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hX
         rw [hn] at hlt128 ⊢
         exact sec12W_two_pow_ge_256 hlt128
       exact Subgroup.eq_of_le_of_card_ge hXbase (hbasecard.trans hXge)
   ·
-    rw [IsConcreteLE.not_le_iff_exists] at hXK
+    rw [not_le_iff_exists_mem_notMem] at hXK
     obtain ⟨x0, hx0X, hx0K⟩ := hXK
     have hx0right : x0.right ≠ 1 := by
       intro h
       exact hx0K (show x0 ∈ K from MonoidHom.mem_ker.mpr h)
     have hx0s : x0.right = Multiplicative.ofAdd 1 := by
-      rcases sec12W_two_pts x0.right with h | h
+      rcases zmodTwo_cases x0.right with h | h
       · exact absurd h hx0right
       · exact h
     let P1 : Subgroup D := (X.subgroupOf K).map (sec12W_proj (1 : Multiplicative (ZMod 2)))

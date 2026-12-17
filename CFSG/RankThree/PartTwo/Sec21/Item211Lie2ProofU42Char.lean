@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofCore
 import CFSG.RankThree.PartTwo.Sec21.Item21Early2ProofModels
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,31 +29,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut map_bar_
 open CFSG.RankThree.PartOne.KFU (torusSU torusVec diagU diagU_val mem_torusSU_iff diagU_apply_same)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped Matrix
-
-theorem le_inSubgroup_pCore_of_normal' {G : Type*} [Group G] {p : ℕ} {Y T : Subgroup G}
-    (hTY : T ≤ Y) (hTn : (T.subgroupOf Y).Normal) (hT : IsPGroup p T) :
-    T ≤ CFSG.inSubgroup (CFSG.pCore p) Y := by
-  have hle : T.subgroupOf Y ≤ CFSG.pCore p Y :=
-    le_sSup ⟨hTn, hT.comap_of_injective Y.subtype Y.subtype_injective⟩
-  have h := Subgroup.map_mono (f := Y.subtype) hle
-  rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hTY] at h
-
-theorem conj_injective' {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot, ← Subgroup.mem_bot, ← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h1 := congrArg (fun φ : MulAut X => φ y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
-theorem mul_conj_mul_inv' {X : Type*} [Group X] (τ : MulAut X) (x : X) :
-    τ * MulAut.conj x * τ⁻¹ = MulAut.conj (τ x) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 section Matrix
 
@@ -134,7 +113,7 @@ theorem ks211U42CharThree_holds : KS211U42CharThree := by
   intro X _ _ ⟨e⟩ D hDinn hDe hD9 τ ⟨k, hk⟩ hτD hτR
   classical
   set K := GaloisField 2 (2 * 1) with hKdef
-  have hU : UnitaryFieldData 2 1 K := Item223KFactsProof.unitaryFieldData_galoisField le_rfl
+  have hU : UnitaryFieldData 2 1 K := GH74.Uniqueness.Bender.unitaryFieldData_gf le_rfl
   have hfin : Finite K := hU.finite
   have : Fintype K := Fintype.ofFinite K
   have hcardK : Fintype.card K = 4 := by
@@ -153,12 +132,12 @@ theorem ks211U42CharThree_holds : KS211U42CharThree := by
   have : Finite (projSU 4 2 1) := Subtype.finite
   have hZY : Subgroup.center (projSU 4 2 1) = ⊥ :=
     Item21Early2Proof.center_projSU_four_eq_bot le_rfl
-  have hZX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hZY
-  have hinjX := conj_injective' hZX
+  have hZX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZY
+  have hinjX := conj_injective_of_center_bot hZX
   set S := unitarySU 2 1 K 4 with hSdef
   set D₀ := D.comap (MulAut.conj : X →* MulAut X) with hD₀
   have hD₀e : IsElemAbelian 3 D₀ :=
-    Item211LieProof.isElemAbelian_comap_of_injective hinjX hDe
+    AGLEmbedding.isElemAbelian_comap_of_injective hinjX hDe
   have hD₀9 : Nat.card D₀ = 9 := by
     rw [Item211LieProof.card_comap_conj hZX hDinn, hD9]
   set E := D₀.map e.toMonoidHom with hE
@@ -177,8 +156,8 @@ theorem ks211U42CharThree_holds : KS211U42CharThree := by
     intro g hg
     refine hψ g ⟨θ g, hg, ?_⟩
     simp [hθ]
-  have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_mulEquiv θ hZX
-  have hinjS := conj_injective' hZS
+  have hZS : Subgroup.center S = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv θ hZX
+  have hinjS := conj_injective_of_center_bot hZS
   have hmemU : ∀ g : S, ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 ∧
       (((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map hU.bar)ᵀ *
         ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = 1 :=
@@ -297,7 +276,7 @@ theorem ks211U42CharThree_holds : KS211U42CharThree := by
     have h1 := Subgroup.mem_centralizer_iff.mp hτR _ (hPR ⟨g, hg, rfl⟩)
     simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply] at h1
     apply hinjX
-    rw [← mul_conj_mul_inv', ← h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
   set τS : MulAut S := MulAut.congr θ.symm τ with hτS
   have hτSfix : ∀ g ∈ Tor, τS g = g := by
     intro g hg

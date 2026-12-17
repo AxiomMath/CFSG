@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12YJ
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZB
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZC
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZH
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem catalog_of_component {G : Type} [Group G] [Finite G] (hsimp : IsSimpleGr
     Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective J) _
   have key := @hK J ((Subgroup.center ↥J).map J.subtype) hJtop (Subgroup.map_subtype_le _)
   rw [hsub] at key
-  exact key hJ.2.2.2.2 (cfsgQuasisimple_of_gw hJ.2.2).2.2
+  exact key hJ.2.2.2.2 (H13.isQuasisimple_of_gw hJ.2.2).2.2
 
 end CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS.S12
 
@@ -134,7 +135,7 @@ theorem obl11_1_2StarSL3AbCore_of (h4213 : TmpL6_4_2_13) (hNot4213 : SecB.FactNo
     (Subgroup.normal_subgroupOf_iff_le_normalizer hX₁K₀).mpr hK₀.1
   have hcard : Nat.card ↥(X₁.subgroupOf K₀) = 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX₁K₀).toEquiv, hX₁3]
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi
     (X₁.subgroupOf K₀) with hcent | htop
   · apply hZ
     rw [← hcard]

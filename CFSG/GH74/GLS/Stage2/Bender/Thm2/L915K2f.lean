@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2b
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2d
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -53,13 +56,10 @@ theorem coe_betaSL (A : GL (Fin 2) F) :
 
 @[expose] def t3 : SpecialLinearGroup (Fin 3) F := betaSL (-1)
 
-theorem det_neg_one_two' : ((-1 : Matrix (Fin 2) (Fin 2) F)).det = 1 := by
-  rw [Matrix.det_neg, Matrix.det_one]; simp
-
 theorem coe_t3 : ((t3 : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
     !![-1, 0, 0; 0, -1, 0; 0, 0, 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [t3, coe_betaSL, blockM, det_neg_one_two']
+  fin_cases i <;> fin_cases j <;> simp [t3, coe_betaSL, blockM, det_neg_one_two]
 
 @[expose] def t1 : SpecialLinearGroup (Fin 3) F :=
   ⟨!![1, 0, 0; 0, -1, 0; 0, 0, -1], by simp [Matrix.det_fin_three]⟩
@@ -158,18 +158,6 @@ section Assembly
 
 variable {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F]
 
-theorem two_ne_zero_of_odd_card' (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := by
-    intro h
-    have he := FiniteField.even_card_of_char_two h
-    have ho : Fintype.card F % 2 = 1 := by
-      simpa only [← Nat.card_eq_fintype_card] using Nat.odd_iff.mp hF
-    omega
-  intro hzero
-  exact hchar (CharP.ringChar_of_prime_eq_zero Nat.prime_two hzero)
-
 theorem l3_mem_derived2 (hZ : Odd (Nat.card ↥(center X))) (hF : Odd (Nat.card F))
     (ι : (X ⧸ center X) ≃* LinearFlag.projectiveSL 3 F) {x : X} (hx : x * x = 1)
     (g : X ⧸ center X)
@@ -217,7 +205,7 @@ theorem l3_facts (hZ : Odd (Nat.card ↥(center X))) (hF : Odd (Nat.card F))
           QuotientGroup.mk x₂ * QuotientGroup.mk x₁ := hy12.trans hy21.symm
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1]
       group
-    have := involution_lift_unique hZ hconj hx₂ hmk
+    have := eq_of_mk_eq_of_sq hZ hconj hx₂ hmk
     calc x₁ * x₂ = (x₁ * x₂ * x₁⁻¹) * x₁ := by group
       _ = x₂ * x₁ := by rw [this]
   have hne : x₁ ≠ x₂ := by

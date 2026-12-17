@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofJ3
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res4ProofApply
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofTools
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -46,7 +49,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
     exists_outer_involution_of_perm6 e6 (perfectResidual C) hPmap
   set H := centralizer ({a} : Set G) with hHdef
   set J := sec8J X a with hJdef
-  have hJXC : J ≤ X ⊓ H := Item87Proof.residual_le _
+  have hJXC : J ≤ X ⊓ H := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hJX : J ≤ X := hJXC.trans inf_le_left
   have hJH : J ≤ H := hJXC.trans inf_le_right
   have hJperf : Group.IsPerfect J := Item87Proof.isPerfect_residual _
@@ -119,7 +122,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
       hY₀.2.2
   have hZŶ : center ((Y ⧸ aschbacherSolvableCore 3 Y) ⧸
       center (Y ⧸ aschbacherSolvableCore 3 Y)) = ⊥ :=
-    CFSG.AGLEmbeddingD2.Wilson.Coordinator.K423Cover.center_quot_eq_bot hYq.2.1 hYq.2.2
+    center_quot_eq_bot hYq.2.1 hYq.2.2
   have hOutŶ : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       ((Y ⧸ aschbacherSolvableCore 3 Y) ⧸ center (Y ⧸ aschbacherSolvableCore 3 Y))) ≤ 2 :=
     CFSG.Sporadic.Schreier.outer_card_le_of_equiv Sec4.card_outer_J3 eJ
@@ -137,7 +140,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
         ext x
         simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
       rw [h2, hyβ, hτβ, mul_inv_cancel_right]
-    exact Sec4.Res423Two.conj_injective_of_center hZŶ h1
+    exact conj_inj_of_center_bot hZŶ h1
   have hf₂b : ∀ j : J, β (f₂ j) = f₂ j := by
     intro j
     change actHat Y ⟨b, hbN⟩ (((Subgroup.inclusion hJY j : Y) :
@@ -146,7 +149,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
     rw [actHat_mk]
     congr 2
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     change b * (j : G) * b⁻¹ = j
     rw [hbJ _ j.2, mul_inv_cancel_right]
   have hKy : f₂.range ≤ centralizer ({y} : Set _) := by
@@ -181,7 +184,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
     have hβ1 : β = 1 := by rw [← hyβ, hy1, map_one]
     set σb := thetaQuotMulAut Y (compAction Y ⟨b, hbN⟩) with hσb
     have hσb1 : σb = 1 := by
-      refine CFSG.AGLEmbeddingD2.Wilson.Proving.eq_one_of_isPerfect_of_mul_inv_mem_center hYq.1 σb
+      refine eq_one_of_mod_center hYq.1 σb
         fun k => ?_
       have h1 : β (k : (Y ⧸ aschbacherSolvableCore 3 Y) ⧸
           center (Y ⧸ aschbacherSolvableCore 3 Y)) = k := by rw [hβ1]; rfl
@@ -212,7 +215,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
         have h4 := (aschbacherSolvableCore 3 Y).inv_mem h2
         rw [mul_inv_rev, inv_inv] at h4
         have hn : (aschbacherSolvableCore 3 Y).Normal := by
-          have := Sec4.aschbacherSolvableCore_characteristic Y
+          have := Sec14.Ronan148B.PS.theta_characteristic Y
           infer_instance
         have h5 := hn.conj_mem _ h4 w
         rwa [show w * (w⁻¹ * Y.normalizerMonoidHom ⟨b, hbN⟩ w) * w⁻¹ =
@@ -223,7 +226,7 @@ theorem kF89NotJ3_of (h84 : Pair84A) (hcent : KF89JCentA) : KF89NotJ3 := by
         have hvG' : (v : G) = b * (z : G) * b⁻¹ * (z : G)⁻¹ := by
           rw [show (v : G) = H.subtype v from rfl, hvG]
           simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
-          rw [Sec4.normalizerMonoidHom_apply_coe]
+          rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
         rw [hvG']
         simp
       rw [hveq]

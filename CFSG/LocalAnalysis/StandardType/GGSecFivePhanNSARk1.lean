@@ -19,12 +19,11 @@ import CFSG.LocalAnalysis.StandardType.GGRankOneRootMatch
 import CFSG.LocalAnalysis.StandardType.GGRankOneTags
 import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRank
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-import CFSG.ClassicalInvolution.Models.LinearPairs
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
+import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -36,11 +35,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
 open CFSG.ClassicalInvolution.Models CFSG.LieType.Steinberg
 
 open scoped MatrixGroups
-
-private lemma ggPhanNSARk1Aux_le_three_A (m : ℕ) (i j : Fin m) (_hij : i ≠ j) :
-    (CoxeterMatrix.A m).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
 
 theorem ggPhanNSARk1Aux_blockEmb_range (K : Type) [Field K] [Finite K]
     (p f : ℕ) [Fact p.Prime] [CharP K p] {n : ℕ} (hn : 2 ≤ n) :
@@ -104,7 +98,7 @@ private theorem ggPhanNSARk1Aux_exists_sl2_range_rankOne {K : Type*} [Group K]
     have hM' : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -115,23 +109,23 @@ private theorem ggPhanNSARk1Aux_exists_sl2_range_rankOne {K : Type*} [Group K]
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hM'
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
 
 theorem ggLabel_n_eq_of_twA (hRig : GGLabelRigidInput) {R : Type} [Group R] {b f : ℕ} (hb : 3 ≤ b)
@@ -169,7 +163,7 @@ theorem ggSecFiveRk1PhanA_of_nonSplit
     obtain ⟨m, σ, -, hM⟩ := htypeA
     intro i j hij
     rw [hM, CoxeterMatrix.reindex_apply]
-    exact ggPhanNSARk1Aux_le_three_A m (σ.symm i) (σ.symm j)
+    exact ggCoxeterMatrixA_M_le_three m (σ.symm i) (σ.symm j)
       (fun h => hij (σ.symm.injective h))
   have : Finite ι := ggIsWeylMatrix_finite hpres.1
   have hconn : GGSimplyLacedConnected M := ggSimplyLacedConnected_of_weyl hpres.1 hle3
@@ -258,7 +252,7 @@ theorem ggSecFiveRk1PhanAInput_of_nsKGPos
     obtain ⟨m, σ, -, hM⟩ := htypeA
     intro i j hij
     rw [hM, CoxeterMatrix.reindex_apply]
-    exact ggPhanNSARk1Aux_le_three_A m (σ.symm i) (σ.symm j)
+    exact ggCoxeterMatrixA_M_le_three m (σ.symm i) (σ.symm j)
       (fun h => hij (σ.symm.injective h))
   intro hbig X hX r hrA hrC
   have : Finite ι := ggIsWeylMatrix_finite hpres.1

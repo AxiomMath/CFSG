@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResH3
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoDih
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,14 +17,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S T Tstar : Subgroup G} {p : ℕ}
   {H P : Subgroup G} {g : G} {X Y : Subgroup G} {t : G} {q : ℕ} {I Q₁ : Subgroup G}
-
-theorem isConj_map' {A B : Type*} [Group A] [Group B] (f : A →* B) {a b : A} (h : IsConj a b) :
-    IsConj (f a) (f b) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact isConj_iff.mpr ⟨f c, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
-
-theorem sq_eq_one_of_orderOf {A : Type*} [Group A] {a : A} (ha : orderOf a = 2) : a ^ 2 = 1 := by
-  rw [← ha, pow_orderOf_eq_one]
 
 theorem eq_of_mul_eq_one_of_orderOf {A : Type*} [Group A] {a b : A} (hb : orderOf b = 2)
     (h : a * b = 1) : a = b :=
@@ -52,9 +46,9 @@ theorem false_of_mem_J_a7 (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H
   set j₀ : ↥J := ⟨ν w₀, hwJ⟩ with hj₀
   have hj₀2 : orderOf j₀ = 2 := by
     rw [← Subgroup.orderOf_coe]
-    exact orderOf_mk_eq_two hO hw₀2
+    exact ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hO hw₀2
   set yb₀ : ↥J ⧸ center ↥J := QuotientGroup.mk' (center ↥J) j₀ with hyb₀
-  have hy₀ : orderOf yb₀ = 2 := orderOf_mk_eq_two hZJ hj₀2
+  have hy₀ : orderOf yb₀ = 2 := ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hZJ hj₀2
   obtain ⟨y₁, c, h11, h01, hne, hc0, hc1⟩ := ResA7.klein_of_involution e7 hy₀
   have hy₁2 : orderOf y₁ = 2 := by
     refine orderOf_eq_prime (by rw [sq]; exact h11) (fun h1 => ?_)
@@ -82,7 +76,7 @@ theorem false_of_mem_J_a7 (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H
     exact this
   obtain ⟨y, hy2, hyc, hyν⟩ := exists_commuting_involution_lift hO hw₀2 hx₁2 hx₁c
   have hyw : IsConj y w₀ := isConj_of_isConj_mk hO hy2 hw₀2
-    (by rw [hyν]; exact isConj_map' J.subtype hconj₁)
+    (by rw [hyν]; exact isConj_hom J.subtype hconj₁)
   have hyw₀ : y ≠ w₀ := by
     intro h1
     apply hj₁j₀
@@ -94,16 +88,16 @@ theorem false_of_mem_J_a7 (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H
       (by rw [hyc.mul_pow, sq_eq_one_of_orderOf hy2, sq_eq_one_of_orderOf hw₀2, one_mul])
       (fun h1 => hyw₀ (eq_of_mul_eq_one_of_orderOf hw₀2 h1))
   have hyw' : IsConj (y * w₀) w₀ := isConj_of_isConj_mk hO hyw2 hw₀2
-    (by rw [map_mul, hyν]; exact isConj_map' J.subtype hconj₁₀)
+    (by rw [map_mul, hyν]; exact isConj_hom J.subtype hconj₁₀)
   have hzw : IsConj z w := by
     rcases hw with rfl | rfl
     · exact IsConj.refl _
     · exact hd.u.udata.conj_zt
-  have hzy : IsConj z (y : G) := hzw.trans (isConj_map' H.subtype hyw).symm
-  have hzyw : IsConj z ((y : G) * w) := hzw.trans (isConj_map' H.subtype hyw').symm
+  have hzy : IsConj z (y : G) := hzw.trans (isConj_hom H.subtype hyw).symm
+  have hzyw : IsConj z ((y : G) * w) := hzw.trans (isConj_hom H.subtype hyw').symm
   refine hDW hw y.2 (by rw [Subgroup.orderOf_coe]; exact hy2) hzy
     (congrArg Subtype.val hyc.eq) (fun h1 => hyw₀ (Subtype.ext h1)) ?_ hzyw
-  rw [L52Two.barIn_zpowers_eq H y.2, zpowers_le, Subgroup.mem_centralizer_iff]
+  rw [P34.barIn_zpowers H y.2, zpowers_le, Subgroup.mem_centralizer_iff]
   intro i hi
   have hyJ : P34.mkH H ⟨(y : G), y.2⟩ ∈ J := by
     show ν y ∈ J

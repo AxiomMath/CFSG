@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Local.PiCoreQuotientPiCore
 import CFSG.FeitThompson.Local.NilpotentDerivedQuotientSylowEnvelope
 import CFSG.FeitThompson.Local.PCoreSelfCentralizingNoNormalComplement
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 namespace CFSG.FeitThompson
 
@@ -40,7 +42,7 @@ theorem maximal_isElementaryAbelian_map {Y : Type*} [Group Y] (e : X ≃* Y) {A 
 theorem index_inf_subgroupOf_commutator (N : Subgroup X) [N.Normal] :
     ((N ⊓ commutator X).subgroupOf (commutator X)).index = Nat.card ↥(commutator (X ⧸ N)) := by
   have h := Subgroup.relIndex_ker (commutator X) (QuotientGroup.mk' N)
-  rw [QuotientGroup.ker_mk', map_mk'_commutator] at h
+  rw [QuotientGroup.ker_mk', map_commutator_mk] at h
   rw [Subgroup.inf_subgroupOf_right]
   exact h
 

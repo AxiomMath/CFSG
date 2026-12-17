@@ -1,32 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Bg.TwoGroups
 
 open Subgroup
-
-theorem card_comap_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (S : Subgroup B) :
-    Nat.card (S.comap f) = Nat.card S * Nat.card f.ker := by
-  have : Finite B := Finite.of_surjective f hf
-  have e1 : Nat.card (S.comap f) * (S.comap f).index = Nat.card A := Subgroup.card_mul_index _
-  have e2 : Nat.card S * S.index = Nat.card B := Subgroup.card_mul_index S
-  have e3 : Nat.card A = Nat.card (A ⧸ f.ker) * Nat.card f.ker :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have e5 : Nat.card (A ⧸ f.ker) = Nat.card B :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have e4 : (S.comap f).index = S.index := Subgroup.index_comap_of_surjective S hf
-  have hpos : 0 < S.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  rw [e4] at e1
-  have : Nat.card (S.comap f) * S.index = (Nat.card S * Nat.card f.ker) * S.index := by
-    calc Nat.card (S.comap f) * S.index = Nat.card A := e1
-      _ = Nat.card B * Nat.card f.ker := by rw [e3, e5]
-      _ = (Nat.card S * S.index) * Nat.card f.ker := by rw [e2]
-      _ = (Nat.card S * Nat.card f.ker) * S.index := by ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
 
 theorem ig_9_16 : IG_9_16 := by
   intro X _ _ N _ x
@@ -70,7 +51,7 @@ theorem ig_9_16 : IG_9_16 := by
     have := (hmemD g).mp hg
     exact (QuotientGroup.eq_one_iff _).mp this
   have h1 : Nat.card D = Nat.card Cb * Nat.card N := by
-    have := card_comap_of_surjective π (QuotientGroup.mk'_surjective N) Cb
+    have := ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective N) Cb
     rw [hπ, QuotientGroup.ker_mk'] at this
     exact this
   have h2 : Nat.card D ≤ Nat.card C * Nat.card N := by

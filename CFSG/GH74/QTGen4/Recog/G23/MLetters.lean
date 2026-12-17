@@ -25,17 +25,11 @@ theorem G23Two.conj_mem_fitting {M : Subgroup G} (hM : G23Two M) {g : G} (hg : g
   have h3 := Subgroup.mem_subgroupOf.mp hnorm
   simpa using h3
 
-theorem G23Two.fitting_comm {M : Subgroup G} (hM : G23Two M) {x y : G}
-    (hx : x ∈ quasithinGenFitting M) (hy : y ∈ quasithinGenFitting M) : x * y = y * x := by
-  have hI : IsMulCommutative ↥(quasithinGenFitting M) := hM.elem.1
-  have hc : Std.Commutative (fun a b : ↥(quasithinGenFitting M) => a * b) := inferInstance
-  exact congrArg Subtype.val (hc.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem G23Two.inf_centralizer_fitting [Finite G] {M : Subgroup G} (hM : G23Two M) :
     M ⊓ Subgroup.centralizer (quasithinGenFitting M : Set G) = quasithinGenFitting M := by
   apply le_antisymm (CFSG.Quasithin.centralizer_quasithinGenFitting_le M)
   intro x hx
   refine ⟨CFSG.Quasithin.quasithinGenFitting_le M hx, ?_⟩
-  exact Subgroup.mem_centralizer_iff.mpr fun h hh => G23Two.fitting_comm hM hh hx
+  exact Subgroup.mem_centralizer_iff.mpr fun h hh => G23Two.comm_fitting hM hh hx
 
 end CFSG.GH74.QTGen4.Recog.G23

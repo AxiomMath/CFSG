@@ -11,6 +11,7 @@ public import CFSG.Timmesfeld.ARS.LinearMain
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.ARS.Sec5Ten
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -109,26 +110,13 @@ theorem linIndepPair_of_ht_neg (hdiv : D.divisible = ∅) {γ δ : Fin D.rank �
   (Φ).linIndepPair_of_mem_neg ⟨hγ, hγ0⟩ (isIndiv_of_divisible_eq_empty hdiv hγ) ⟨hδ, hδ0⟩
     (isIndiv_of_divisible_eq_empty hdiv hδ) hne
 
-theorem linIndepPair_neg_right {α β : Fin D.rank → ℤ} (h : LinIndepPair α β) :
-    LinIndepPair α (-β) := fun a b hab => by
-  have := h a (-b) (by rw [neg_smul, ← smul_neg]; exact hab)
-  exact ⟨this.1, neg_eq_zero.1 this.2⟩
-
 variable (hct : IsCTGroupDatum (cs) ρ D.roots D.rootGroup n H)
-
-include hct in
-theorem nrep_conj_mem_posUnipotent {w₀ : W} (hw₀ : ∀ i, (cs).IsRightDescent w₀ i) {u : K}
-    (hu : u ∈ negUnipotent D) : nrep hct w₀ * u * (nrep hct w₀)⁻¹ ∈ posUnipotent D :=
-  conj_mem_of_forall_mem (P := {γ | γ ∈ D.roots ∧ ht γ < 0}) (X := D.rootGroup)
-    (fun _ hγ _ hy => rootGroup_le_posUnipotent
-      (weylAction_mem_roots _ w₀ hγ.1) (ht_weylAction_pos_of_neg hw₀ hγ.1 hγ.2)
-      ((actsAs_nrep hct w₀).conj_mem hγ.1 hy)) hu
 
 include hct in
 theorem eq_one_of_mem_negUnipotent_of_mem_center (hext : SteinbergExtras D n H) {z : K}
     (hz : z ∈ negUnipotent D) (hzc : z ∈ Subgroup.center K) : z = 1 := by
   obtain ⟨w₀, hw₀⟩ := exists_forall_isRightDescent (D := D)
-  have h1 := nrep_conj_mem_posUnipotent hct hw₀ hz
+  have h1 := StandardType.SteinbergAut.nrep_conj_mem_posUnipotent_of_forall_isRightDescent hct hw₀ hz
   rw [Subgroup.mem_center_iff.1 hzc (nrep hct w₀), mul_inv_cancel_right] at h1
   have h2 : z ∈ posUnipotent D ⊓ negUnipotent D := ⟨h1, hz⟩
   rw [posUnipotent_inf_negUnipotent hext] at h2
@@ -138,7 +126,7 @@ include hct in
 theorem eq_of_rootGroup_eq (hext : SteinbergExtras D n H) (hdiv : D.divisible = ∅)
     {γ δ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (hδ : δ ∈ D.roots)
     (h : D.rootGroup γ = D.rootGroup δ) : γ = δ := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single hdiv hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction hdiv hγ
   have hα : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots := (Φ).single_mem i
   have hδ'R : ρ w⁻¹ δ ∈ D.roots := weylAction_mem_roots _ _ hδ
   have key : D.rootGroup (Pi.single i 1) = D.rootGroup (ρ w⁻¹ δ) := by

@@ -13,6 +13,9 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -86,7 +89,7 @@ theorem hasNormalPComplement_centralizer_of_inf (hS : Setting G) (hU0 : FullCore
   have hBJ : B ≤ (CFSG.elemThompson ↥Px 3).map Px.subtype := by
     have hmemfam : B.subgroupOf Px ∈ CFSG.elemThompsonFamily ↥Px 3 := by
       refine ⟨?_, ?_⟩
-      · rw [CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff]
+      · rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall]
         refine ⟨fun a ha b hb => Subtype.ext ?_, fun a ha => Subtype.ext ?_⟩
         · show (a : G) * b = b * a
           exact congrArg Subtype.val (hpl.isElemAbelian.1.is_comm.comm ⟨(a : G), ha⟩ ⟨(b : G), hb⟩)
@@ -99,7 +102,7 @@ theorem hasNormalPComplement_centralizer_of_inf (hS : Setting G) (hU0 : FullCore
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hBPx] at this
   have hBZ : B ≤ (center ↥Px).map Px.subtype := by
     intro b hb
-    rw [CFSG.RankThree.Coprime.mem_map_center_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     exact ⟨hBPx hb, fun l hl => (mem_centralizer_iff.mp (hPxCB hl) b hb).symm⟩
   have hMC' : ∀ Y : Subgroup G, Y ≤ normalizer (B : Set G) →
       CFSG.HasNormalPComplement 3 ↥(C ⊓ Y) := by

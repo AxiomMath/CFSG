@@ -29,7 +29,7 @@ theorem centralizer_J₀_inf_centralizer_eq (h : Setup G L f t) (d : TrialityD4D
       rw [← hc, mul_inv_cancel_right]
     obtain ⟨g, hg, hgα⟩ := d.exists_conj_of_centralizes_J₀ rfl hα
     obtain ⟨c, hc, rfl⟩ := h.exists_mul_zpowers_of_act_eq_conj d hxC hgα
-    exact mul_mem (mem_sup_left ⟨g, hg, rfl⟩) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left ⟨g, hg, rfl⟩) (Subgroup.mem_sup_right hc)
   · refine sup_le ?_ ((zpowers_le).2 (Subgroup.mem_inf.2 ⟨?_, h.t_mem_centralizer⟩))
     · rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_inf.2 ⟨?_, h.L_le_centralizer g.2⟩

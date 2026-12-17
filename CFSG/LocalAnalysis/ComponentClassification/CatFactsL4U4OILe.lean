@@ -61,14 +61,16 @@ theorem trace_rowOHom (δ : kˣ) (h2 : (2 : k) ≠ 0)
       e.conj (Matrix.toLin' U) := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearEquiv.conj_apply_apply,
+      Matrix.mulVecLin_apply]
     have hev : e.symm v = (hermitianCoordinates (δ : k) h2).symm (ψ v) := rfl
     rw [hev, ← hU, LinearEquiv.apply_symm_apply]
     change _ = ψ.symm ((hermitianCoordinates (δ : k) h2)
       ((hermitianCoordinates (δ : k) h2).symm (rowOAction δ g (ψ v))))
     rw [LinearEquiv.apply_symm_apply]
     exact linearConjGL_mulVec ψ _ v
-  rw [← Matrix.trace_toLin'_eq, h1, LinearMap.trace_conj', Matrix.trace_toLin'_eq]
+  rw [← Matrix.trace_mulVecLin_eq, ← Matrix.toLin'_apply', h1, LinearMap.trace_conj', Matrix.toLin'_apply',
+    Matrix.trace_mulVecLin_eq]
 
 section GT
 

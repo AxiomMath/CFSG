@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.PairJ3FaithfulCheck
 public import CFSG.Sporadic.J3
 public import CFSG.Certificates.InvariantQuadraticCentralizerAction
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -232,7 +233,7 @@ theorem ker_j3CommMap :
     · exact ⟨0, zero_smul _ _⟩
     · exact ⟨1, one_smul _ _⟩
   · rintro ⟨c, rfl⟩
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · left; exact zero_smul _ _
     · right; exact one_smul _ _
 
@@ -328,11 +329,11 @@ theorem j3_centralizer :
     rcases j3_commutant (LinearMap.toMatrix' M) fun r hr => by
       have := congrArg LinearMap.toMatrix' (h (j3Form r) ⟨r, hr, rfl⟩)
       rwa [LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul, j3TLin,
-        LinearMap.toMatrix'_toLin'] at this with h0 | h1
+        Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at this with h0 | h1
     · left
-      rw [← Matrix.toLin'_toMatrix' M, h0, map_zero]
+      rw [← LinearMap.mulVecLin_toMatrix' M, h0, Matrix.mulVecLin_zero]
     · right
-      rw [← Matrix.toLin'_toMatrix' M, h1, Matrix.toLin'_one]
+      rw [← LinearMap.mulVecLin_toMatrix' M, h1, Matrix.mulVecLin_one]
       rfl
   · rintro (rfl | rfl) q _
     · rw [zero_mul, mul_zero]

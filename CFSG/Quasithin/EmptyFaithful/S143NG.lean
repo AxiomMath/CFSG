@@ -35,11 +35,11 @@ theorem mem_stabAlt {p : Fin 6} {σ : ↥(alternatingGroup (Fin 6))} :
   constructor
   · intro h
     by_contra hne
-    have : p ∈ (σ : Equiv.Perm (Fin 6)).support := Equiv.Perm.mem_support.mpr hne
+    have : p ∈ (σ : Equiv.Perm (Fin 6)).supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hne
     have := h this
     simp at this
   · intro h x hx
-    have hx' : (σ : Equiv.Perm (Fin 6)) x ≠ x := Equiv.Perm.mem_support.mp hx
+    have hx' : (σ : Equiv.Perm (Fin 6)) x ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hx
     have : x ≠ p := fun hxp => hx' (by rw [hxp]; exact h)
     simp [this]
 
@@ -270,12 +270,12 @@ theorem kd_cComp {S : Subgroup G}
     have hy1 : y₅ = 1 := Subgroup.mem_bot.mp h1
     rw [hy1, orderOf_one] at hy₅o
     omega
-  · refine A4.subnormal_of_normal le_sup_left ?_
+  · refine A3.subnormal_of_normal le_sup_left ?_
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
     exact sup_le Subgroup.le_normalizer hSN
   · intro K' hlt hne hperf' hsub'
     have hsub'' : IsSubnormal K' (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ) :=
-      A4.subnormal_of_le_of_le hsub' hlt.le le_sup_left
+      A3.subnormal_of_le_of_le hsub' hlt.le le_sup_left
     have hsub3 := A4.subnormal_subgroupOf (kdOf (kOf T M (c.Ac hrW hrV hr2)) δ) hsub''
     rw [Subgroup.subgroupOf_self] at hsub3
     rcases hB.subnormal_cases hsub3 rfl with hle | htop

@@ -10,12 +10,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem odd_card_oddCore_l34g (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem l34g_card_le_two_of_central_two [Finite G] {I : Subgroup G} (hI : InFStar I)
     {N : Subgroup G} (hNI : N ≤ I) (hNc : ∀ n ∈ N, ∀ a ∈ I, a * n = n * a)
     (hN2 : IsPGroup 2 ↥N) : Nat.card ↥N ≤ 2 := by
@@ -49,7 +43,7 @@ theorem l34g_card_le_two_of_central_two [Finite G] {I : Subgroup G} (hI : InFSta
       have hodd : Odd (orderOf n) := by
         have hdiv : orderOf n ∣ Nat.card (oddCore ↥I) :=
           hodeq ▸ Subgroup.orderOf_dvd_natCard (oddCore ↥I) hy
-        exact (odd_card_oddCore_l34g ↥I).of_dvd_nat hdiv
+        exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥I).of_dvd_nat hdiv
       obtain ⟨m, hm⟩ := hN2 n
       have h2dvd : orderOf n ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
       obtain ⟨i, -, hix⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2dvd

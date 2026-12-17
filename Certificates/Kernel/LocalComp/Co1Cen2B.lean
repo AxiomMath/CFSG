@@ -165,9 +165,9 @@ theorem not_sift :
   | false => rfl
   | true =>
     exfalso
-    rw [← twoB_baseArr] at h
+    rw [← CertificateChecks.KernelCo1B.Tri2045.base_eq'] at h
     have hmem := (CFSG.Sporadic.Schreier.Tits.siftA_iff_mem_ofArrays (hn := by norm_num)
-      (hk := twoBStrong_two_le) (hb := twoB_nodup) twoB_allPerms (by norm_num : 0 < 4)
+      (hk := twoBStrong_two_le) (hb := twoB_nodup) CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4)
       twoB_chainOK hG).1 h
     rw [CFSG.Sporadic.Schreier.Tits.originalSubgroup_ofArrays] at hmem
     have hle : Subgroup.closure (Set.range fun i : Fin 2 => permOfArr 1365 twoBStrong[(i : ℕ)]!) ≤
@@ -188,7 +188,7 @@ theorem tri_ok :
       twoBChainBase.toArray = true := by
   unfold co1Cen2BTriOK
   rw [okA.1, okA.2, okE.1, okE.2, okZ.1, okZ.2, okC.1, okC.2, compEqK_sound kPZ2,
-    neIdK_sound kNZ2, not_sift, Tri2045.idA_eq, Tri2045.eqA_refl]
+    neIdK_sound kNZ2, not_sift, Tri2045.idA_eq, CFSG.KC.B0SuzK.eqA_self]
   rfl
 
 theorem moved_ok : co1Cen2BMovedOK twoBHSteps = true := by

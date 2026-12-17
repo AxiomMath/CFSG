@@ -20,9 +20,9 @@ theorem twice_order_dvd
     rw [hg, orderOf_one] at horder
     norm_num at horder
   let σ := (toPerm g : Perm X)
-  have hs : σ.support = Finset.univ := by
+  have hs : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact fun h => hg (hfree g x h)
   have hct := FreeTwoGroupOddCyclic.cycle_type hfree g
   have hcard : σ.cycleType.card * orderOf g = Nat.card X := by

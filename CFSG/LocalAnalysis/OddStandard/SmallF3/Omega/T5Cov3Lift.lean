@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverAct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,15 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private lemma t5c_involution_pow_odd {B : Type*} [Group B] {w : B} (hww : w * w = 1)
-    {N : ℕ} (hN : Odd N) : w ^ N = w := by
-  obtain ⟨k, hk⟩ := hN
-  rw [hk, pow_add, pow_mul, pow_two, hww, one_pow, one_mul, pow_one]
-
-private lemma twoRes_le {G : Type} [Group G] (H : Subgroup G) : twoRes H ≤ H := by
-  rw [twoRes]
-  exact (Subgroup.closure_le _).mpr (fun g hg => hg.1)
 
 theorem t5c_odd_orderOf_of_odd_ker {A B : Type*} [Group A] [Group B] (f : A →* B)
     (hk : Odd (Nat.card f.ker)) {a : A} (ha : Odd (orderOf (f a))) : Odd (orderOf a) := by
@@ -46,7 +39,7 @@ theorem t5c_involution_pow_lift {A B : Type*} [Group A] [Group B] (f : A →* B)
     exact hN
   have hfN : f (a ^ Nat.card f.ker) = w := by
     rw [map_pow, ha]
-    exact t5c_involution_pow_odd hww hk
+    exact pow_odd_of_mul_self_eq_one hww hk
   have hne : a ^ Nat.card f.ker ≠ 1 := by
     intro h1
     apply hw1
@@ -106,7 +99,7 @@ theorem t5c_lift_twoRes (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ} (h : IsC
     (hw : w ∈ twoRes (omegaGroup hQ ⊓ fixSub (simAct Q x))) (hww : w * w = 1) (hw1 : w ≠ 1) :
     ∃ (u : G) (hu : u ∈ L), u ∈ twoRes (L ⊓ centralizer ({s} : Set G)) ∧ orderOf u = 2 ∧
       s * u = u * s ∧ ((φ ⟨u, hu⟩ : omegaGroup hQ) : OGroup Q) = w := by
-  have hwΩ : w ∈ omegaGroup hQ := (twoRes_le (omegaGroup hQ ⊓ fixSub (simAct Q x)) hw).1
+  have hwΩ : w ∈ omegaGroup hQ := (s888_twoRes_le (omegaGroup hQ ⊓ fixSub (simAct Q x)) hw).1
   let W : omegaGroup hQ := ⟨w, hwΩ⟩
   have hWW : W * W = 1 := Subtype.ext hww
   have hW1 : W ≠ 1 := fun h1 => hw1 (Subtype.ext_iff.mp h1)

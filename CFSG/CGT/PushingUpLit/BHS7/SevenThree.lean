@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS7.TwoThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem seven_three {G T : Subgroup Γ} (h : MinCex G T) {T' L S : Subgroup Γ}
     have h2 : conjSub l (cStarIn L S₁) = conjSub l L := by
       rw [← h1, heq, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hl)]
     exact (B6.conjSub l).injective h2
-  exact ⟨hcharL, hne, h.ih L S (Nine.card_lt_of_lt hLG) hcharL (hS : IsSylowOf 2 S L) hne⟩
+  exact ⟨hcharL, hne, h.ih L S (r889_card_lt_of_lt hLG) hcharL (hS : IsSylowOf 2 S L) hne⟩
 
 end Finite
 

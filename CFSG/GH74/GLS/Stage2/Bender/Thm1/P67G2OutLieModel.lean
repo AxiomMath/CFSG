@@ -65,7 +65,7 @@ theorem g2_outer_involution_fixed_simple {p f : ℕ} (hp : p.Prime) (hp2 : p ≠
     (Subgroup.equivMapOfInjective (fixSub α) ψ'.toMonoidHom ψ'.injective).trans
       (MulEquiv.subgroupCongr hmap)
   have hck : Subgroup.center ↥(adjointGroup Tag.G2 k) = ⊥ := center_adjointGroup_eq_bot
-  have h5 := five_le_of_ne_three hp hp2 hp3
+  have h5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have h3 : 3 ≤ p ^ e := by
     calc 3 ≤ p := by omega
       _ ≤ p ^ e := Nat.le_self_pow (by omega) p

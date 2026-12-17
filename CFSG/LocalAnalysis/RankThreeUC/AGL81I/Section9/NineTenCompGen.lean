@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenComp
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenThreeGen
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81COutRankOneBranch
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CZBridge
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -132,7 +133,7 @@ theorem normalizer_starImg_le (h : NineSettingGen G M p Q H E k) {S : Subgroup G
     intro z hz
     rw [Subgroup.mem_subgroupOf]
     have hzR : (z : G) ∈ relPPrimeCore p H := by
-      rw [nineTenGen_relPPrimeCore_eq_map h.prime H]
+      rw [relPPrimeCore_eq_map_self h.prime H]
       exact ⟨z, hz, rfl⟩
     exact h.relPPrimeCore_le hzR
   have hzM : o⁻¹ * x ∈ M.subgroupOf H := by
@@ -183,7 +184,7 @@ theorem isPClosedMod_component_of_three_le (h713 : SevenOneThree)
   have hres := h713 ↥N hKN p h.prime h.ne_two (C.subgroupOf N) hcomp hnorm hrank
   have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
       (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-    rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+    rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
     rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
       (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
   rw [heq] at hres
@@ -211,7 +212,7 @@ theorem isPClosedMod_component_of_mp_le_two (h713 : SevenOneThree)
   have hres := h713 ↥N hKN p h.prime h.ne_two (C.subgroupOf N) hcomp hnorm hrank
   have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
       (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-    rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+    rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
     rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
       (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
   rw [heq] at hres
@@ -248,7 +249,7 @@ theorem isPClosedMod_component_of_normalizer_pRank3_le_three (h713 : SevenOneThr
   have hres := h713 ↥N hKN p h.prime h.ne_two (C.subgroupOf N) hcomp hnorm hrank
   have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
       (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-    rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+    rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
     rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
       (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
   rw [heq] at hres

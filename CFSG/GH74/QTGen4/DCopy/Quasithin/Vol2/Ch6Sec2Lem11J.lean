@@ -79,7 +79,7 @@ theorem stage_e_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
       exact (mem_quotSub_iff hZZS x₀').mpr hx₀ZS
     · have h1 := card_quotSub (U := U) hZZS hZSU
       rw [← hX₀def, hZ2, hZS4] at h1
-      rw [card_zpowers_of_sq (hsq _) hx₀1]
+      rw [FFC.card_zpowers_of_sq (hsq _) hx₀1]
       omega
   have hmemX₀ : ∀ u : ↥U, mk u ∈ X₀ ↔ (u : G) ∈ ZS := fun u => mem_quotSub_iff hZZS u
 
@@ -95,7 +95,7 @@ theorem stage_e_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
         exact this
     rw [hX₀eq] at hmem
-    exact (mem_zpowers_iff_of_sq (hsq _)).mp hmem
+    exact (Subgroup.mem_zpowers_iff_of_sq_eq_one (hsq _)).mp hmem
 
   obtain ⟨v₀, hv₀V, hv₀C⟩ : ∃ v ∈ V, v ∉ C := by
     by_contra hcon
@@ -205,7 +205,7 @@ theorem stage_e_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
       rw [Subgroup.mem_centralizer_iff.mp huV v hv, mul_inv_cancel_right]
     · intro x hx
       exact ⟨hZSU hx, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-        B2F.isElemAbelian_comm hV hv hx.1⟩
+        LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hx.1⟩
   refine ⟨hUsq, hUcomm, hU16, hCUV, ?_, ?_⟩
   ·
 

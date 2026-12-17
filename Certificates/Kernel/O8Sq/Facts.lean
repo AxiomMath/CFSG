@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.O8SqSound
 public import CFSG.Certificates.Kernel.SporSch.ClsAllSound
 public import CFSG.Certificates.Kernel.SporSch.J1CentSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -20,16 +22,6 @@ open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.
   CFSG.KC.PCent CFSG.KC.Misc.ArrEnum CertificateChecks.KernelO8 CertificateChecks.KernelO8.E4C
   CFSG.KC.O8Sq CFSG.ClassicalInvolution.O8Data CFSG.Sporadic.Schreier
 open CFSG.KC.BfsPin (PP)
-
-theorem ne_of_bIf {a b : Nat} (h : bIf(Nat.beq a b, false, true) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
-theorem ne_of_not_beq {a b : Nat} (h : (!Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
 
 theorem ap_pm {k : Nat} (hk : k < 10) : pm (AP.S k) = true := by
   by_cases h8 : k < 8
@@ -71,8 +63,6 @@ theorem pi9_eq {a : Nat} (ha : PP 360 9 a) : toPerm 360 9 (pi9 a) = (toPerm 360 
 theorem pc9_pp {a b : Nat} (ha : PP 360 9 a) (hb : PP 360 9 b) : PP 360 9 (pc9 a b) := ha.mul hb
 
 theorem pi9_pp {a : Nat} (ha : PP 360 9 a) : PP 360 9 (pi9 a) := ha.inv
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 @[expose] noncomputable def sQ : Subgroup (Equiv.Perm (Fin 360)) :=
   Subgroup.closure (gens 360 9 sGK 4)
@@ -120,17 +110,17 @@ theorem repW_facts {j : Nat} (hj : j < 57) :
   have hl := ch272020lt
   simp only [bAnd_iff] at hl
   obtain ⟨hp, hm⟩ : PP 360 9 (repW j) ∧ toPerm 360 9 (repW j) ∈ sQ :=
-    wordK_sound ch550106sz (fun k hk => sG_pp hk) _ (e4c_lets hl.1 j)
+    wordK_sound CFSG.KD.D42.hn360 (fun k hk => sG_pp hk) _ (e4c_lets hl.1 j)
   refine ⟨hp, hm, ?_⟩
   have ho := allN_spec ch272020o j hj
-  rw [strictB_eq'] at ho
+  rw [CFSG.KS.PF.strictB_eqP] at ho
   simp only [bAnd_iff] at ho
   have e1 := congrArg (toPerm 360 9) (Nat.eq_of_beq_eq_true ho.1)
   have hrr := pc9_pp hp hp
   rw [pc9_eq hrr hrr, pc9_eq hp hp, e4c_pid] at e1
   have hne : toPerm 360 9 (repW j) ^ 2 ≠ 1 := by
     intro e
-    refine ne_of_bIf ho.2 (toPerm_injective hrr (CFSG.KC.BfsPin.PP.id ch550106sz) ?_)
+    refine CFSG.ne_of_bIf ho.2 (toPerm_injective hrr (CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360) ?_)
     rw [pc9_eq hp hp, e4c_pid, ← pow_two, e]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h4 := orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using hne)
@@ -178,16 +168,16 @@ theorem wit_rep {j : Nat} (hj : j < 57) :
   set h := wordK 360 9 AP.S (HW.getD j []).reverse with hhdef
   have hlet : ∀ c ∈ (HW.getD j []).reverse, c < 10 := fun c hc =>
     e4c_lets hl.2.1 j c (List.mem_reverse.1 hc)
-  obtain ⟨hph, hhm⟩ := wordK_sound ch550106sz (fun k hk => ap_pp hk) _ hlet
+  obtain ⟨hph, hhm⟩ := wordK_sound CFSG.KD.D42.hn360 (fun k hk => ap_pp hk) _ hlet
   have hhA : toPerm 360 9 h ∈ autT := closure_ap_le_autT hhm
   have hpv' : PP 360 9 (wO (wdJ j)) := e4c_pp hpv
   have hv : toPerm 360 9 (wO (wdJ j)) ∈ omegaT := e4c_word_mem hk ho hpv
   unfold witJ at hw
-  rw [strictB_eq', strictB_eq', Bool.and_eq_true] at hw
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at hw
   have hwo := hw.2
   change witOneK (repW j) h (wO (wdJ j)) = true at hwo
   unfold witOneK at hwo
-  rw [strictB_eq', strictB_eq', strictB_eq'] at hwo
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hwo
   simp only [Bool.and_eq_true] at hwo
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hwo
   set r := repW j
@@ -204,19 +194,19 @@ theorem wit_rep {j : Nat} (hj : j < 57) :
     rw [pc9_eq hpr (pc9_pp hpg (pc9_pp hpr (pi9_pp hpg))), pc9_eq hpg (pc9_pp hpr (pi9_pp hpg)),
       pc9_eq hpr (pi9_pp hpg), pi9_eq hpg, mul_assoc (toPerm 360 9 g)]
   have ez : toPerm 360 9 (pc9 r r) = toPerm 360 9 r * toPerm 360 9 r := pc9_eq hpr hpr
-  have hid : PP 360 9 (pidn 360 9) := CFSG.KC.BfsPin.PP.id ch550106sz
+  have hid : PP 360 9 (pidn 360 9) := CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360
   refine ⟨toPerm 360 9 g, ?_, ?_, ?_, ?_, ?_⟩
   · rw [eg]
     exact (conj_mem_omegaT hhA).1 hv
   · have e := congrArg (toPerm 360 9) (Nat.eq_of_beq_eq_true h1)
     rwa [pc9_eq hpg hpz, pc9_eq hpz hpg, ez] at e
   · have e := congrArg (toPerm 360 9) (Nat.eq_of_beq_eq_true h2)
-    rwa [pc9_eq hpy hpy, ey, toPerm_pidn ch550106sz] at e
+    rwa [pc9_eq hpy hpy, ey, toPerm_pidn CFSG.KD.D42.hn360] at e
   · intro e
-    refine ne_of_not_beq h3 (toPerm_injective hpy hid ?_)
-    rw [ey, e, toPerm_pidn ch550106sz]
+    refine CFSG.ne_of_not_beq h3 (toPerm_injective hpy hid ?_)
+    rw [ey, e, toPerm_pidn CFSG.KD.D42.hn360]
   · intro e
-    refine ne_of_not_beq h4 (toPerm_injective hpy hpz ?_)
+    refine CFSG.ne_of_not_beq h4 (toPerm_injective hpy hpz ?_)
     rw [ey, e, ez]
 
 theorem o8sq_wit :
@@ -395,7 +385,7 @@ theorem le_card_cent {t : Nat} (ht : t < 3) {G : List Nat}
   simp only [Bool.and_eq_true] at hg
   obtain ⟨⟨-, hgw⟩, hgc⟩ := hg
   have hpp : ∀ k < 6, PP 360 9 (G.getD k 0) := fun k hk => e4c_pp (allN_spec hp k hk)
-  refine (prod_le_card_of_stabLowK ch550106sz hpp hl).trans (Subgroup.card_le_of_le ?_)
+  refine (prod_le_card_of_stabLowK CFSG.KD.D42.hn360 hpp hl).trans (Subgroup.card_le_of_le ?_)
   refine e4c_closure_le fun k hk => Subgroup.mem_inf.2 ⟨?_, e4c_mem_cent ?_⟩
   · have h3 : ∀ j < 3, toPerm 360 9 (G.getD j 0) ∈ omegaT := by
       intro j hj

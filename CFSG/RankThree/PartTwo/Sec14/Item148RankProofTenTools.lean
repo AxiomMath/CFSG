@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -148,7 +149,7 @@ theorem mem_img148_centralizer_of_commute148 (hAY : A ≤ Subgroup.normalizer (Y
   obtain ⟨j, hjM, hjU, rfl⟩ := mem_img148_iff.mp hx
   set N := pPrimeCoreOf 3 Y with hNdef
   have hB3 : IsPGroup 3 (Subgroup.zpowers e) := by
-    refine isPGroup_three_of_pow148 fun b hb => ?_
+    refine isPGroup_three_of_pow_three fun b hb => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he3, one_zpow]
   have hBN : Subgroup.zpowers e ≤ Subgroup.normalizer (N : Set G) :=
@@ -545,7 +546,7 @@ theorem isIrreducibleOn_wStar148 (hA : Late.IsE27 A)
           (Subgroup.mem_subgroupOf.mpr hy)
         exact Subgroup.mem_subgroupOf.mp h1
     have hT : IsPGroup 3 ↥(A.subgroupOf (Y ⊔ A)) := by
-      refine isPGroup_three_of_pow148 fun b hb => ?_
+      refine isPGroup_three_of_pow_three fun b hb => ?_
       exact Subtype.ext (by simpa using hA3 _ (Subgroup.mem_subgroupOf.mp hb))
     have : Fact (IsPGroup 3 ↥(A.subgroupOf (Y ⊔ A))) := ⟨hT⟩
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

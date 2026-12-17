@@ -3,6 +3,8 @@ module
 public import TauCeti.LinearAlgebra.BilinearForm.Isometry
 public import Mathlib.LinearAlgebra.Transvection.Basic
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -119,17 +121,14 @@ private def tv (hb : b.IsAlt) (w : V) : V ≃ₗ[ZMod 2] V :=
 
 private theorem tv_apply (hb : b.IsAlt) (w x : V) : tv hb w x = x + b x w • w := rfl
 
-private theorem symm_of_isAlt (hb : b.IsAlt) (x y : V) : b x y = b y x := by
-  rw [← hb.neg_eq x y, ZMod.neg_eq_self_mod_two]
-
 private theorem tv_mem (hb : b.IsAlt) (w : V) :
-    tv hb w ∈ LinearMap.BilinForm.isometryGroup b := by
+    tv hb w ∈ LinearMap.isometryGroup b := by
   refine LinearMap.BilinForm.mem_isometryGroup.2 (TauCeti.BilinForm.isIsometry_iff.2 fun x y => ?_)
   show b (tv hb w x) (tv hb w y) = b x y
   rw [tv_apply, tv_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     hb.self_eq_zero, mul_zero, add_zero]
-  rw [symm_of_isAlt hb w y]
+  rw [alt_comm hb w y]
   have h : ∀ c d : ZMod 2, d * c + c * d = 0 := by decide
   rw [add_assoc, h, add_zero]
 
@@ -139,7 +138,7 @@ private theorem chain_gram (hb : b.IsAlt) {e f : Fin 3 → V} (hee : ∀ i j, b 
     (hff : ∀ i j, b (f i) (f j) = 0) (hef : ∀ i j, b (e i) (f j) = if i = j then 1 else 0) :
     ∀ i j, b (chain e f i) (chain e f j) = gramSix i j := by
   have hfe : ∀ i j, b (f i) (e j) = if i = j then 1 else 0 := fun i j => by
-    rw [symm_of_isAlt hb, hef j i]
+    rw [alt_comm hb, hef j i]
     exact if_congr eq_comm rfl rfl
   intro i j
   fin_cases i <;> fin_cases j <;>
@@ -182,7 +181,7 @@ private theorem tT_ne_one (hb : b.IsAlt) {v : Fin 6 → V}
 theorem exists_isometry_orderOf_seven (hb : b.IsAlt) (e f : Fin 3 → V)
     (hee : ∀ i j, b (e i) (e j) = 0) (hff : ∀ i j, b (f i) (f j) = 0)
     (hef : ∀ i j, b (e i) (f j) = if i = j then 1 else 0) :
-    ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.BilinForm.isometryGroup b ∧ orderOf T = 7 ∧
+    ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.isometryGroup b ∧ orderOf T = 7 ∧
       ∀ g : V →ₗ[ZMod 2] V, (∀ x y, b (g x) (g y) = b x y) → (∀ i, g (e i) = e i) →
         (∀ i, g (f i) = f i) → ∀ x, T (g x) = g (T x) := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalNested
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,14 +11,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_bot_of_commutator_eq_of_isSolvable {K : Subgroup G} (hK : ⁅K, K⁆ = K)
-    (hs : Group.IsSolvable ↥K) : K = ⊥ := by
-  by_contra hne
-  have : Nontrivial ↥K := (nontrivial_iff_ne_bot K).mpr hne
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
-  exact Group.IsPerfect.not_isSolvable ↥K hs
 
 omit [Finite G] in
 theorem normalClosure_eq_top_of_quasisimple {Q : Type*} [Group Q] {A T : Subgroup Q}
@@ -95,7 +88,7 @@ theorem isPGroup_two_of_abelian_normal {X : Type*} [Group X] [Finite X]
   have hOZ : pPrimeCore 2 ↥Z = ⊥ := by
     have hmapn : ((pPrimeCore 2 ↥Z).map Z.subtype).Normal := by
       rw [← normalizer_eq_top_iff, eq_top_iff]
-      have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Z (pPrimeCore 2 ↥Z)
+      have h1 := normalizer_le_normalizer_map_characteristic Z (pPrimeCore 2 ↥Z)
       rw [normalizer_eq_top_iff.mpr hZn] at h1
       exact h1
     have hcop : Nat.Coprime 2 (Nat.card ((pPrimeCore 2 ↥Z).map Z.subtype)) := by

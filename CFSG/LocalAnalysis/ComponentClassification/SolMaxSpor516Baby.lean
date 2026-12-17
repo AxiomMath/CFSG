@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSpor516J
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseOddCoreB
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 

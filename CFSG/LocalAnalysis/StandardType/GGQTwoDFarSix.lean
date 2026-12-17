@@ -26,6 +26,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDFrameStd
 import CFSG.LocalAnalysis.StandardType.GGQTwoDFarSixChart
 import CFSG.LocalAnalysis.StandardType.GGQTwoDSixPlaneGen
 import CFSG.LocalAnalysis.StandardType.GGQTwoDSelBases
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -296,15 +297,6 @@ private theorem qtwoRefl_mul_ne {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} 
   have h3 : orderOf (M.simple (e' i) * M.simple (e' k)) ∣ 2 := orderOf_dvd_of_pow_eq_one h2
   rw [hord, hMik] at h3
   omega
-
-private theorem qtwoFarSix_exists_perm_pair {x y a b : Fin 6} (hxy : x ≠ y) (hab : a ≠ b) :
-    ∃ π : Equiv.Perm (Fin 6), π x = a ∧ π y = b := by
-  refine ⟨Equiv.swap (Equiv.swap x a y) b * Equiv.swap x a, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne (fun h => hxy ?_) hab
-    have h' := congrArg (Equiv.swap x a) h
-    rwa [Equiv.swap_apply_self, Equiv.swap_apply_right] at h'
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
 
 private theorem qtwoFarSix_exists_refl {L Bs : Subgroup G} {𝒦 : Finset (Subgroup G)} {ι : Type}
     {M : CoxeterMatrix ι} {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)} (e' : Fin 6 ≃ ι)

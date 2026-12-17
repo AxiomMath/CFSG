@@ -18,9 +18,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 import CFSG.GH74.GLS.Stage2.Local.P34Main
@@ -46,7 +43,7 @@ theorem center_eq_bot_of_fsEndMarking
   obtain ⟨R, _, I, F, -, -, θ, hPl, hm⟩ := largeEvenRawDatum_exists hraw
   have hmod := CFSG.LocalAnalysis.GLTheoremA.I161aNames.lieModel_models_of_blueprint hm
   obtain ⟨-, ⟨e⟩⟩ :=
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement R _ _ _ _ hmod
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement R _ _ _ _ hmod
   have hlab := hP lab hPl
   have hcard : Nat.card (CFSG.Open.griessHopfMultiplier R) = 1 := by
     rw [Nat.card_congr e.toEquiv]

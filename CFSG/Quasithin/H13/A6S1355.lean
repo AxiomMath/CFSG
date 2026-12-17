@@ -212,7 +212,7 @@ theorem irred_V3 (W : Subgroup G) (h1 : fsuV1 T V ≤ W) (h3 : W ≤ S.V3)
   · exact Or.inl (le_antisymm hW h1)
   right
   refine le_antisymm h3 fun x hx => ?_
-  obtain ⟨w, hwW, hwV1⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+  obtain ⟨w, hwW, hwV1⟩ := not_le_iff_exists_mem_notMem.1 hW
   have hwV : w ∈ V := S.V3_le_V (h3 hwW)
   have hxV : x ∈ V := S.V3_le_V hx
   obtain ⟨_, hy3⟩ := S.mem_pre.1 (h3 hwW)

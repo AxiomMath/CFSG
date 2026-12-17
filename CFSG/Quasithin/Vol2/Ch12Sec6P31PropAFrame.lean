@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L32LocBase
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -95,7 +96,7 @@ theorem isSolvable_L1 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T
             Nat.card ↥(S126.Li L F.V1 ⊓ Subgroup.centralizer (V : Set G)) := hcard
       _ = (2 ^ b * 3 ^ c) * 2 ^ a := by rw [hfac', ha]
       _ = 2 ^ (b + a) * 3 ^ c := by rw [pow_add]; ring
-  exact CFSG.GH74.GLS.C3.Layer1.Thm1L32.Loc.isSolvable_of_card_two_pow_mul_three_pow hcard'
+  exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hcard'
 
 
 theorem tau_mem_Q8 : (swap (0 : Fin 8) 1 * swap 4 5) ∈ S126L1c.Q8 := by

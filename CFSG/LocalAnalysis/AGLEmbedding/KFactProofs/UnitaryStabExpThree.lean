@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryStabDerived
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -148,7 +151,7 @@ private theorem isCyclic_rootStabilizer_quotient_rootBorelAut
       exact hxsup
     rw [hc1, one_mul]
     rfl
-  have hcycK : IsCyclic (K ≃+* K) := CFSG.GH74.GLS.IVK.ringAut_isCyclic K
+  have hcycK : IsCyclic (K ≃+* K) := CFSG.isCyclic_ringEquiv K
   exact isCyclic_of_surjective f hf
 
 private theorem isCyclic_rootBorelAut_quotient_rootInnerAut

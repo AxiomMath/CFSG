@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatEvenOuter
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterPSL
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -79,7 +81,7 @@ theorem no_omega_component_statedSp {m : ℕ} (hdet : OmegaEvenTypeDetAt m) {s :
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   have hDs : IsSimpleGroup D := eD.isSimpleGroup
   obtain ⟨htt, -, -⟩ := omegaTypeDet_of_simple hdet hD.1 hDs hs hDm hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX)
+    (LieModel.of_mulEquiv eD.symm hmX)
   rcases ht with rfl | rfl <;> rcases hs with rfl | rfl <;> exact absurd htt (by decide)
 
 theorem false_of_spFixedOrNoPComponent_omega {m : ℕ} (hdet : OmegaEvenTypeDetAt m)
@@ -88,17 +90,17 @@ theorem false_of_spFixedOrNoPComponent_omega {m : ℕ} (hdet : OmegaEvenTypeDetA
     {f : ℕ} (hDm : LieModel (D ⧸ center D) s m 2 f) : False := by
   rcases h with ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · exact no_omega_component_statedSp hdet hs hk hr Φ hD hDm
-  · exact h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+  · exact h D (GH74.E2.isPComponent_two_of_component hD)
 
 theorem catOmegaEvenOuterFamilyAt_PSL {m : ℕ} (hdet : OmegaEvenTypeDetAt m) :
     CatOmegaEvenOuterFamilyAt .PSL m := by
   intro S _ _ _ _ n e hadm hmS σ hσ hout t f D ht hD hDm _
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases UnitaryPilot.psl_outer_fixed_even hadm hmS σ hσ hout with
     h | ⟨-, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, -⟩ := h D hDp
     obtain ⟨htt, -, -⟩ := omegaTypeDet_of_simple hdet hD.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) ht hDm hadm' hmD
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) ht hDm hadm' hmD
     rcases ht with rfl | rfl <;> exact absurd htt (by decide)
   · obtain ⟨hadm', hmD⟩ := h D hDp
     obtain ⟨htt, -, -⟩ := omegaTypeDet_of_simple hdet hD.1
@@ -122,7 +124,7 @@ theorem catOmegaEvenOuterFamilyAt_PSp {m : ℕ}
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     have hDs : IsSimpleGroup D := eD.isSimpleGroup
     obtain ⟨htt, -, -⟩ := omegaTypeDet_of_simple hdet hD.1 hDs ht hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)
+      (LieModel.of_mulEquiv eD.symm hLie)
     rcases ht with rfl | rfl <;> exact absurd htt (by decide)
 
 end CFSG.SeitzReduction.OmegaPilot

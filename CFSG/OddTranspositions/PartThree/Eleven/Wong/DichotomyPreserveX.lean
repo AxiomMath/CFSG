@@ -41,8 +41,8 @@ theorem WongHyp.not_isConj_x_of_trivial [Finite G] (h : WongHyp t i₁.range i�
     intro a ha
     exact Subgroup.mem_centralizer_singleton_iff.mp (sup_le h₁ h₂ ha)
   have hnx : Commute n x := by
-    have h1 : Commute n (i₁ hM) := (hcommK (i₁ hM) (mem_sup_left ⟨hM, rfl⟩)).symm
-    have h2 : Commute n (i₂ hM) := (hcommK (i₂ hM) (mem_sup_right ⟨hM, rfl⟩)).symm
+    have h1 : Commute n (i₁ hM) := (hcommK (i₁ hM) (Subgroup.mem_sup_left ⟨hM, rfl⟩)).symm
+    have h2 : Commute n (i₂ hM) := (hcommK (i₂ hM) (Subgroup.mem_sup_right ⟨hM, rfl⟩)).symm
     exact h1.mul_right h2
   have hxy : Commute y x := by
     have hcomm : ∀ a b : SL5, Commute (i₁ a) (i₂ b) :=
@@ -134,14 +134,14 @@ theorem WongHyp.not_isConj_x_of_trivial [Finite G] (h : WongHyp t i₁.range i�
         rw [hpkp, hqkq, hred_b kp hkpK kq hkqK]
         exact h.commutator_eq_of_commute_x hi₁ hi₂ hkpK hkqK hkpx hkqx
   have hhm : i₁ hM ∈ U := by
-    refine ⟨h.sup_le_centralizer (mem_sup_left ⟨hM, rfl⟩), ?_⟩
+    refine ⟨h.sup_le_centralizer (Subgroup.mem_sup_left ⟨hM, rfl⟩), ?_⟩
     show i₁ hM ∈ Subgroup.centralizer ({x} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     show i₁ hM * (i₁ hM * i₂ hM) = (i₁ hM * i₂ hM) * i₁ hM
     rw [mul_assoc, (h.commute (i₁ hM) ⟨hM, rfl⟩ (i₂ hM) ⟨hM, rfl⟩).eq.symm]
   have hyU : y ∈ U := by
-    refine ⟨C.mul_mem (h.sup_le_centralizer (mem_sup_left ⟨cM, rfl⟩))
-      (h.sup_le_centralizer (mem_sup_right ⟨cM, rfl⟩)), ?_⟩
+    refine ⟨C.mul_mem (h.sup_le_centralizer (Subgroup.mem_sup_left ⟨cM, rfl⟩))
+      (h.sup_le_centralizer (Subgroup.mem_sup_right ⟨cM, rfl⟩)), ?_⟩
     show y ∈ Subgroup.centralizer ({x} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hxy.eq

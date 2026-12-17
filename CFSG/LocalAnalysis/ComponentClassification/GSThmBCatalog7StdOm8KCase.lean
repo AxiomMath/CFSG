@@ -51,7 +51,7 @@ theorem k_caseA {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (he : 1 ≤ e)
         (isPComponent_bot_prod hL')
       have h1 := corr_inj D ψ M' M hM' hM (huniq _ hM'C hM'c)
       rw [hM'ε, hML] at h1
-      apply ne_bot_of_pComponent hL
+      apply Catalog82A10.ne_bot_of_isPComp hL
       rw [eq_bot_iff]
       intro x hx
       have hx' : ((x, 1) : TauCeti.QuadraticMap.orthogonalGroup (Q.comp U.subtype) ×
@@ -72,12 +72,12 @@ theorem k_caseA {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (he : 1 ≤ e)
       have h25 := twentyfive_le h5
       by_cases hS : ∃ S : Submodule K U, finrank K S = 2 ∧ ∀ x ∈ S, (Q.comp U.subtype) x = 0
       · have h1 := pow_eq_of_lieModel_psl_two hp hp2 hr hr2 hKZ
-          (LieType.CurtisTits.lieModel_of_mulEquiv eK.symm
+          (Blueprint.LieModel.of_mulEquiv eK.symm
             (pComponent_split_four hr hr2 he hK hndU hU4 hS hL))
         rw [← hK, h3] at h1
         omega
       · have h1 := pow_eq_of_lieModel_psl_two hp hp2 hr hr2 hKZ
-          (LieType.CurtisTits.lieModel_of_mulEquiv eK.symm
+          (Blueprint.LieModel.of_mulEquiv eK.symm
             (pComponent_nonsplit_four hr hr2 he hK hndU hU4 hS hL).2)
         rw [show r ^ (2 * e) = (r ^ e) ^ 2 by ring, ← hK, h3] at h1
         norm_num at h1
@@ -99,7 +99,7 @@ theorem k_caseB {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (he : 1 ≤ e)
   obtain ⟨hq, hLM⟩ := hT _ hMε
   obtain ⟨hqK, ⟨eK⟩⟩ := centerQuotient_equiv D ι M hq
   have h3 := pow_eq_of_lieModel_psl_two hp hp2 hr hr2 (lieModel_center_of_pPrimeCore hqK hKm)
-    (LieType.CurtisTits.lieModel_of_mulEquiv eK.symm hLM)
+    (Blueprint.LieModel.of_mulEquiv eK.symm hLM)
   have h4 : (p ^ f) ^ 2 = ((r ^ e) ^ 2) ^ 2 := by
     calc (p ^ f) ^ 2 = p ^ (2 * f) := by ring
       _ = r ^ (2 * (2 * e)) := h3

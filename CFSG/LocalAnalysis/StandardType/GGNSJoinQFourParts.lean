@@ -16,17 +16,6 @@ open CFSG CFSG.Assembly
 namespace NSJoin
 
 
-private theorem nsq4_two_le_n_of_ggLabelIso {p : ℕ} {lab labJ labK : LargeEvenLabel}
-    (hrow : GGTablePRow p labJ labK) (hiso : GGLabelIso lab labJ) (h2 : 2 ≤ lab.n) :
-    2 ≤ labJ.n := by
-  rcases hiso with rfl | ⟨-, -, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-  · exact h2
-  · omega
-  all_goals first
-    | (rw [h]; exact h2)
-    | (rw [h]; dsimp only; omega)
-    | (exfalso; rw [h] at hrow; simp [GGTablePRow] at hrow)
-
 theorem nsNbr_fieldRow_narrow (hRig : GGLabelRigidInput) (hTCJ : GGTCJKnown)
     (hTP : GGNbrTablePNbrInputOn GGRegimeFieldTwo) {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
@@ -56,7 +45,7 @@ theorem nsNbr_fieldRow_narrow (hRig : GGLabelRigidInput) (hTCJ : GGTCJKnown)
   obtain ⟨jlab, klab, hjΛ, hkΛ, hrow, hhasJ1, hhasK1⟩ :=
     hTP G p B Bs x L D J y K hcfg hInn.1 (hInn.2 y K hnb) hnb labJ labK hJΛ hKΛ hreg hhasJ hhasK
   have hj2 : 2 ≤ jlab.n :=
-    nsq4_two_le_n_of_ggLabelIso hrow (hRig labJ jlab _ hJΛ hjΛ hhasJ hhasJ1) hJ2
+    two_le_n_of_ggLabelIso hrow (hRig labJ jlab _ hJΛ hjΛ hhasJ hhasJ1) hJ2
   have hnok : ¬ GGLabNbrOk p klab := fun hok => hK (largeEvenMarking_mono
     (fun _ _ _ _ _ _ ⟨he, hP⟩ => ⟨he ▸ hok, hP⟩)
     (ggInnerDiagOn_relabel hRig (hInn.2 y K hnb) hkΛ hhasK1))

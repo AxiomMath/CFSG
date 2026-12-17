@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,28 +22,6 @@ section Fifteen
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem shape_conj {M L K : Subgroup G} (hK : K ∈ conjSetOf M L) {n : ℕ}
-    (hshape : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n) :
-    IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n := by
-  obtain ⟨g, -, rfl⟩ := hK
-  obtain ⟨e⟩ := uc22p20d_bar2_conj g L
-  exact hshape.imp (fun h => CFSG.Blueprint.LieModel.of_mulEquiv e h)
-    (fun h => CFSG.Blueprint.LieModel.of_mulEquiv e h)
-
-omit [Finite G] in
-theorem conjClosure_eq_self_of_ncard_eq_one {M L : Subgroup G}
-    (h : (conjSetOf M L).ncard = 1) : conjClosure M L = L := by
-  obtain ⟨K, hK⟩ := Set.ncard_eq_one.mp h
-  have hLmem : L ∈ conjSetOf M L := ⟨1, M.one_mem, by ext x; simp⟩
-  have hKL : K = L := by
-    have : L ∈ ({K} : Set (Subgroup G)) := hK ▸ hLmem
-    have hLK : L = K := by simpa using this
-    exact hLK.symm
-  unfold conjClosure
-  rw [hK, hKL]
-  simp
-
 theorem five_lt_of_dvd_two_pow_sub_one {s r : ℕ} (hs : Odd s) (hr : r.Prime)
     (hrdvd : r ∣ 2 ^ s - 1) : 5 < r := by
   have hr3 : r ≠ 3 := by
@@ -51,7 +32,7 @@ theorem five_lt_of_dvd_two_pow_sub_one {s r : ℕ} (hs : Odd s) (hr : r.Prime)
     intro h5
     subst h5
     obtain ⟨m, rfl⟩ := hs
-    exact CFSG.SignalizerFunctorTheorem.McBride.SzModel.not_five_dvd_two_pow_sub_one m hrdvd
+    exact CFSG.not_five_dvd_two_pow_sub_one m hrdvd
   have hr2 : r ≠ 2 := by
     have hs0 : 0 < s := by
       obtain ⟨k, hk⟩ := hs

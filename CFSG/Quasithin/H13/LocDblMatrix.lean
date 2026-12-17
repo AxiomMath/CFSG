@@ -6,6 +6,9 @@ public import CFSG.Quasithin.SteinbergBQDegreeThreeAutomizer
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -19,15 +22,11 @@ section Fitting
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_subtype_top (L : Subgroup G) : (⊤ : Subgroup ↥L).map L.subtype = L := by
-  rw [Subgroup.map_top, Subgroup.range_subtype]
-
-omit [Finite G] in
 theorem subnormal_map_subtype {X L : Subgroup G} (hL : IsSubnormal L X) {T : Subgroup ↥L}
     (hT : T.IsSubnormal) : IsSubnormal (T.map L.subtype) X := by
-  have h2 := A3.subnormal_map L.subtype (A3.subnormal_top_iff.mpr hT)
-  rw [map_subtype_top] at h2
-  exact A3.subnormal_trans h2 hL
+  have h2 := A3.subnormal_map L.subtype (IsSubnormal.top_iff.mpr hT)
+  rw [FeitThompson.map_top_subtype] at h2
+  exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' h2 hL
 
 omit [Finite G] in
 theorem layer_eq_bot_of_mem_cComp {X L : Subgroup G} (hL : L ∈ cComp X)
@@ -48,7 +47,7 @@ theorem layer_eq_bot_of_mem_cComp {X L : Subgroup G} (hL : L ∈ cComp X)
     by_contra hne
     exact not_subnormal_of_mem_cComp hL (lt_of_le_of_ne hT'le hne) hT'ne hT'perf hT'sub
   have hTtop : T = ⊤ :=
-    Subgroup.map_injective L.subtype_injective (by rw [← hT', hT'eq, map_subtype_top])
+    Subgroup.map_injective L.subtype_injective (by rw [← hT', hT'eq, FeitThompson.map_top_subtype])
   apply hq
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((MulEquiv.subgroupCongr hTtop).trans Subgroup.topEquiv) hTq
@@ -70,7 +69,7 @@ theorem nonquasisimple_Fitting_of_mem_cComp {X L : Subgroup G} (hL : L ∈ cComp
       (Set.singleton_subset_iff.mpr (Subgroup.one_mem _))] at hcent
     apply ne_bot_of_mem_cComp hL
     have htop : (⊤ : Subgroup ↥L) = ⊥ := le_bot_iff.mp hcent
-    rw [← map_subtype_top L, htop, Subgroup.map_bot]
+    rw [← FeitThompson.map_top_subtype L, htop, Subgroup.map_bot]
   · intro hcomm
     have hle : (⊤ : Subgroup ↥L) ≤ CFSG.fittingSubgroup ↥L :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm).trans hcent
@@ -326,10 +325,6 @@ theorem pCore_eq_bot_of_finrank_two {p : ℕ} [Fact p.Prime] [CharP k p] (hV : f
       (fun _ _ _ _ => Submodule.mem_top) hBW hg Submodule.mem_top
   exact hBne (eq_bot_of_flag hBperf htriv2 htriv1)
 
-theorem finite_GL : Finite (LinearMap.GeneralLinearGroup k V) := by
-  have : Finite (V →ₗ[k] V) := Module.finite_of_finite k
-  exact instFiniteUnits
-
 theorem commutator_pCore_eq_bot_of_finrank_three {p ℓ : ℕ} [Fact p.Prime] [CharP k p]
     [Fact ℓ.Prime] (hV : finrank k V = 3) (hℓp : ℓ ≠ p)
     {B : Subgroup (LinearMap.GeneralLinearGroup k V)} (hBperf : ⁅B, B⁆ = B) :
@@ -370,10 +365,10 @@ theorem commutator_eq_bot_of_quasisimple {Γ : Type*} [Group Γ] [Finite Γ] {H 
   have hCH := le_of_mem_cComp hC
   have hB' : CFSG.IsComponent (B.subgroupOf H) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBH).symm hqB,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hB))⟩
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hB))⟩
   have hC' : CFSG.IsComponent (C.subgroupOf H) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hCH).symm hqC,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hC))⟩
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hC))⟩
   rcases CFSG.LocalCores.distinct_components_commute hB' hC' with h | h
   · exfalso
     apply hBC
@@ -439,7 +434,7 @@ theorem normalizer_le_normalizer_map_pCore {Γ : Type*} [Group Γ] (B : Subgroup
   rw [← map_conj_eq_iff] at hm ⊢
   set e : ↥B ≃* ↥B := (MulEquiv.subgroupMap (MulAut.conj m) B).trans (MulEquiv.subgroupCongr hm)
   have he : (CFSG.pCore p ↥B).map e.toMonoidHom = CFSG.pCore p ↥B :=
-    CFSG.LieType.SteinbergBR.pCore_map_equiv p e
+    pCore_map_iso p e
   conv_rhs => rw [← he]
   rw [Subgroup.map_map, Subgroup.map_map]
   rfl
@@ -465,7 +460,7 @@ theorem eq_of_two_dim_image {Q : Type*} [AddCommGroup Q] [Module k Q] [FiniteDim
   have hB' := subgroupOf_mem_cComp hBM
   have hC' := subgroupOf_mem_cComp hCM
   have h := (cComp_quasisimple_and_subsingleton_of_finrank_two hQ _).2
-    (map_mem_cComp_of_ker ρ hker hB') (map_mem_cComp_of_ker ρ hker hC')
+    (NQTerm.map_mem_cComp_of_isSolvable_ker ρ hker hB') (NQTerm.map_mem_cComp_of_isSolvable_ker ρ hker hC')
   have h' := map_injOn_cComp ρ hker ⊤ hB' hC' h
   have := congrArg (Subgroup.map M.subtype) h'
   rwa [Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hBM),
@@ -613,8 +608,8 @@ theorem cComp_subsingleton_GL (hn : n = 2 ∨ n = 3) (Y : Subgroup (GL (Fin n) K
   have : Finite (LinearMap.GeneralLinearGroup K (Fin n → K)) := finite_GL
   intro L₁ h₁ L₂ h₂
   exact map_injOn_cComp e.toMonoidHom (isSolvable_ker_of_injective _ e.injective) Y h₁ h₂
-    (hsub (map_mem_cComp_of_ker _ (isSolvable_ker_of_injective _ e.injective) h₁)
-      (map_mem_cComp_of_ker _ (isSolvable_ker_of_injective _ e.injective) h₂))
+    (hsub (NQTerm.map_mem_cComp_of_isSolvable_ker _ (isSolvable_ker_of_injective _ e.injective) h₁)
+      (NQTerm.map_mem_cComp_of_isSolvable_ker _ (isSolvable_ker_of_injective _ e.injective) h₂))
 
 theorem cComp_subsingleton_statedProj (hn : n = 2 ∨ n = 3) (H : Subgroup (GL (Fin n) K))
     (Y : Subgroup (CFSG.Assembly.LowTwoRank.StatedProj H)) : (cComp Y).Subsingleton := by
@@ -632,8 +627,8 @@ theorem cComp_subsingleton_statedProj (hn : n = 2 ∨ n = 3) (H : Subgroup (GL (
   have hsub : (cComp (Y.comap π)).Subsingleton := by
     intro L₁ h₁ L₂ h₂
     have h := cComp_subsingleton_GL hn ((Y.comap π).map H.subtype)
-      (map_mem_cComp_of_ker H.subtype (isSolvable_ker_of_injective _ H.subtype_injective) h₁)
-      (map_mem_cComp_of_ker H.subtype (isSolvable_ker_of_injective _ H.subtype_injective) h₂)
+      (NQTerm.map_mem_cComp_of_isSolvable_ker H.subtype (isSolvable_ker_of_injective _ H.subtype_injective) h₁)
+      (NQTerm.map_mem_cComp_of_isSolvable_ker H.subtype (isSolvable_ker_of_injective _ H.subtype_injective) h₂)
     exact map_injOn_cComp H.subtype (isSolvable_ker_of_injective _ H.subtype_injective) _ h₁ h₂ h
   intro L₁ h₁ L₂ h₂
   rw [← hY] at h₁ h₂

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.N1322.CaseInner
 public import CFSG.RankThree.PartOne.N1322.CoreHyp
 public import CFSG.RankThree.PartOne.N1322.Mono
 public import Mathlib.Algebra.Algebra.Subalgebra.Rank
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 

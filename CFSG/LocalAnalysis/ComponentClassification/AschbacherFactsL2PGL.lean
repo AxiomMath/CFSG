@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2TorusCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -41,29 +44,6 @@ theorem pslRange_normal {K : Type u} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) : (pslRange K).Normal := by
   rw [pslRange, ← pgl2_commutator_eq_psl2_range_of_card_gt_three K hK hcard]
   infer_instance
-
-theorem odd_card_of_isOddPrimePower {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) : Odd (Nat.card K) := by
-  obtain ⟨p, n, _, hp, _, hn⟩ := hK
-  rw [hn]
-  exact hp.pow
-
-theorem centralizer_conj {G : Type*} [Group G] (h s : G) :
-    Subgroup.centralizer ({h * s * h⁻¹} : Set G) =
-      (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj h).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · intro hx
-    refine ⟨h⁻¹ * x * h, ?_, by group⟩
-    calc h⁻¹ * x * h * s = h⁻¹ * (x * (h * s * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * s * h⁻¹) * x) * h := by rw [hx]
-      _ = s * (h⁻¹ * x * h) := by group
-  · rintro ⟨y, hy, rfl⟩
-    calc h * y * h⁻¹ * (h * s * h⁻¹) = h * (y * s) * h⁻¹ := by group
-      _ = h * (s * y) * h⁻¹ := by rw [hy]
-      _ = h * s * h⁻¹ * (h * y * h⁻¹) := by group
 
 theorem zpowers_le_normalizer_of_inverting {G : Type*} [Group G] {U : Subgroup G} {w : G}
     (hww : w * w = 1) (hwinv : ∀ x ∈ U, w * x * w⁻¹ = x⁻¹) :
@@ -168,7 +148,7 @@ theorem outer_involution_centralizer {K : Type u} [Field K] [Finite K]
     calc c * w * c⁻¹ * (c * y * c⁻¹) * (c * w * c⁻¹)⁻¹ = c * (w * y * w⁻¹) * c⁻¹ := by group
       _ = c * y⁻¹ * c⁻¹ := by rw [hwinv y hy]
       _ = (c * y * c⁻¹)⁻¹ := by group
-  · rw [← hc, centralizer_conj, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
+  · rw [← hc, Assembly.Dichotomy.centralizer_conj_eq, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
 
 theorem card_outer_involution_centralizer {K : Type u} [Field K] [Finite K]
@@ -306,3 +286,21 @@ theorem pgl2_not_quaternion_pair {K : Type u} [Field K] [Finite K]
   exact not_quaternion_pair_of_dihedral S e hc hd hdc
 
 end CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
+
+end
+
+namespace CFSG.ComponentClassification.Asc75T4KG
+open CFSG.GorensteinWalter
+open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F]
+
+public theorem _root_.CFSG.Quasithin.F7Two.ringChar_ne_two_of_isOddPrimePower (hF : IsOddPrimePower (Nat.card F)) : ringChar F ≠ 2 := by
+  have : Fintype F := Fintype.ofFinite F
+  intro h
+  have h1 := (FiniteField.even_card_iff_char_two (F := F)).mp h
+  have h2 := odd_card_of_isOddPrimePower hF
+  rw [Nat.card_eq_fintype_card] at h2
+  exact Nat.not_even_iff_odd.mpr h2 (Nat.even_iff.mpr h1)
+
+end CFSG.ComponentClassification.Asc75T4KG

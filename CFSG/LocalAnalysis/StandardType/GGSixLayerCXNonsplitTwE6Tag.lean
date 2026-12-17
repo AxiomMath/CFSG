@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -25,7 +26,7 @@ theorem center_card_dvd_three (f : ℕ) (hf : 1 ≤ f) :
     Nat.card (Subgroup.center (twistedE6Group 2 f)) ∣ 3 := by
   obtain ⟨hcard, -⟩ := CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.card_center_fixedGroup
     (k := GaloisField 2 (2 * f)) (θ := frobQ 2 f) (q := 2 ^ f)
-    (TwE6Toral.card_galoisField_two_mul f hf) (frobQ_apply 2 f)
+    (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ_apply 2 f)
   rw [hcard]
   exact Nat.gcd_dvd_left 3 _
 
@@ -77,9 +78,9 @@ theorem twistedE6RootGroup_bridge (f : ℕ) (hf : 1 ≤ f) :
         graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f) := by
   have hring : (iterateFrobeniusEquiv (GaloisField 2 (2 * f)) 2 f).toRingHom = frobQ 2 f := by
     ext c
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, iterateFrobeniusEquiv_def,
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, iterateFrobeniusEquiv_def,
       frobQ_apply]
-  refine ⟨TwE6Toral.card_galoisField_two_mul f hf, fun c => iterateFrobeniusEquiv_def _ 2 f c,
+  refine ⟨LieKnownR2.ExcPos.excU7Cover_card_field f hf, fun c => iterateFrobeniusEquiv_def _ 2 f c,
     hring, ?_⟩
   rw [twistedE6RootGroup, hring]
 
@@ -94,7 +95,7 @@ theorem nonempty_quotient_center_equiv_derivedCentralQuotient_ad (f : ℕ) (hf :
       DerivedCentralQuotient (twistedFixedGroup TwistTag.E6 (GaloisField 2 (2 * f))
         (frobQ 2 f))) := by
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hperf := (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hf
     (GaloisField 2 (2 * f)) hK (frobQ 2 f) (frobQ_apply 2 f)).2.2.1
   have hZ := center_graphFixedRootGroup_eq_bot (t := TwistTag.E6)
@@ -110,7 +111,7 @@ theorem nonempty_quotient_center_equiv_derivedCentralQuotient_sc (f : ℕ) (hf :
         (frobQ 2 f))) := by
   obtain ⟨π, hπ, hker, -, -⟩ := LayerSixE.exists_model_twistedE6 hf
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hperf := (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hf
     (GaloisField 2 (2 * f)) hK (frobQ 2 f) (frobQ_apply 2 f)).2.2.1
   have hZ := center_graphFixedRootGroup_eq_bot (t := TwistTag.E6)
@@ -243,7 +244,7 @@ theorem exists_component_twistedE6_of {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime) 
       · exact h3'
     have hkZ : ψ.ker = π.ker := Subgroup.eq_of_le_of_card_ge hle (by rw [hcπ, h3])
     obtain ⟨ψb, hval⟩ :=
-      CFSG.ClassicalInvolution.ModelFacts.ChevAut.exists_factor π hπ ψ (le_of_eq hkZ.symm)
+      exists_factor π hπ ψ (le_of_eq hkZ.symm)
     have hinj : Function.Injective ψb := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       intro c hc

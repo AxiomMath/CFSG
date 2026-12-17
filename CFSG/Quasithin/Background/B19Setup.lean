@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.B19Block
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.Quasithin.Background.B1Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,19 +21,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_conj {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  ext y
-  rw [mem_map_conj]
-  have := Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) y
-  rw [inv_inv] at this
-  exact this.symm
 
 theorem mem_normalizer_of_map_conj_le {X M : Subgroup G}
     (h : ∀ g ∈ X, M.map (MulAut.conj g).toMonoidHom ≤ M) :
@@ -40,20 +34,6 @@ theorem mem_normalizer_of_map_conj_le {X M : Subgroup G}
   · intro hm
     have := h g⁻¹ (X.inv_mem hg) ⟨g * m * g⁻¹, hm, rfl⟩
     simpa [MulAut.conj_apply, mul_assoc] using this
-
-theorem commute_sup {A B C D : Subgroup G} (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hAD : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) (hBC : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b)
-    (hBD : ∀ b ∈ B, ∀ d ∈ D, b * d = d * b) : ∀ g ∈ A ⊔ B, ∀ h ∈ C ⊔ D, g * h = h * g := by
-  have hle : ∀ {E : Subgroup G}, (∀ e ∈ E, ∀ c ∈ C, e * c = c * e) →
-      (∀ e ∈ E, ∀ d ∈ D, e * d = d * e) →
-        E ≤ Subgroup.centralizer ((C ⊔ D : Subgroup G) : Set G) := by
-    intro E hEC hED
-    rw [Subgroup.le_centralizer_iff]
-    exact sup_le (fun c hc => Subgroup.mem_centralizer_iff.2 fun e he => hEC e he c hc)
-      (fun d hd => Subgroup.mem_centralizer_iff.2 fun e he => hED e he d hd)
-  intro g hg h hh
-  have := sup_le (hle hAC hAD) (hle hBC hBD) hg
-  exact (Subgroup.mem_centralizer_iff.1 this h hh).symm
 
 @[expose] def commTo (Φ M : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (M : Set G) ∧ ∀ f ∈ Φ, ⁅f, g⁆ ∈ M}
@@ -161,7 +141,7 @@ theorem Setting.map_conj_eq {X Φ : Subgroup (MulAut V)} (hS : Setting X Φ) {g 
   · rintro _ ⟨f, hf, rfl⟩
     exact hS.normal g hg f hf
   · intro f hf
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     have := hS.normal g⁻¹ (X.inv_mem hg) f hf
     simpa using this
 
@@ -237,7 +217,7 @@ theorem le_normalizer (h : TvBlock Φ t x w) (hV : ∀ v : V, v ^ 2 = 1) :
     exact Subgroup.inv_mem _ hy
 
 theorem card_zpowers (h : TvBlock Φ t x w) : Nat.card (Subgroup.zpowers x) = 3 :=
-  card_zpowers_eq_three h.x3 h.x1
+  card_zpowers_of_cube_one h.x3 h.x1
 
 theorem card_commSub (h : TvBlock Φ t x w) :
     Nat.card (commSub (⊤ : Subgroup V) (Subgroup.zpowers x)) = 4 := by
@@ -253,7 +233,7 @@ theorem commV_zpowers_t_le (h : TvBlock Φ t x w) (hV : ∀ v : V, v ^ 2 = 1) :
     commV (Subgroup.zpowers t) ≤ commV (Subgroup.zpowers x) := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨s, hs, v, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers (h.sq hV) hs with rfl | rfl
+  rcases mem_zpowers_involution (h.sq hV) hs with rfl | rfl
   · simp only [MulAut.one_apply, mul_inv_cancel]
     exact Subgroup.one_mem _
   · rcases h.tw.2 v with h1 | h1
@@ -286,7 +266,7 @@ theorem oddCore_eq (h : TvBlock Φ t x w) (hV : ∀ v : V, v ^ 2 = 1) :
       refine sSup_le fun N hN => ?_
       intro n hn
       rw [Subgroup.mem_subgroupOf]
-      rcases mem_or_mul_mem_of_mem_sup hsq (fun f hf => by
+      rcases g119_mem_or_mul_mem_of_sup_zpowers hsq (fun f hf => by
           rw [h.inv_zpowers hf]; exact Subgroup.inv_mem _ hf) n.2 with h1 | h1
       · exact h1
       · have hn2 : n * n = 1 := by
@@ -297,7 +277,7 @@ theorem oddCore_eq (h : TvBlock Φ t x w) (hV : ∀ v : V, v ^ 2 = 1) :
                 rw [← e]
             _ = ((n : MulAut V) * t) * (t * ((n : MulAut V) * t) * t⁻¹) := by rw [htinv]; group
             _ = 1 := by rw [h.inv_zpowers h1, mul_inv_cancel]
-        rw [eq_one_of_sq_of_odd hN.2 hn hn2]
+        rw [QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hN.2 hn hn2]
         exact Subgroup.one_mem _
     calc (CFSG.oddCore ↥G).map G.subtype ≤ ((Subgroup.zpowers x).subgroupOf G).map G.subtype :=
           Subgroup.map_mono hle
@@ -452,9 +432,6 @@ theorem le_ffJP {P : Set (Subgroup (MulAut V))} {H A : Subgroup (MulAut V)} (hA 
   le_iSup₂_of_le (f := fun (B : Subgroup (MulAut V)) (_ : B ∈ P) => ⨆ (_ : B ≤ H), B) A hA
     (le_iSup_of_le hAH le_rfl)
 
-theorem le_ffJ {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) : A ≤ ffJ X :=
-  le_iSup₂_of_le (f := fun (B : Subgroup (MulAut V)) (_ : IsFFStarOffender X B) => B) A hA le_rfl
-
 theorem mem_GOf {t : MulAut V} : t ∈ GOf Φ t :=
   le_sup_right (a := FOf Φ t) (Subgroup.mem_zpowers t)
 
@@ -584,7 +561,7 @@ theorem exists_tv_of_isSylowTwoOf {t : MulAut V} (ht : t ∈ tvSet X Φ)
   · rw [hAg, MonoidHom.map_zpowers]
     rfl
   · rw [← hS.FOf_conj hgX t]
-    exact map_conj_eq_of_mem_normalizer (hS.GOf_le_normalizer hV ht hg)
+    exact map_conj_eq_of_mem_normalizer' (hS.GOf_le_normalizer hV ht hg)
 
 theorem GOf_le_of_forall {t : MulAut V} (ht : t ∈ tvSet X Φ) {J : Subgroup (MulAut V)}
     (hJ : ∀ s ∈ tvSet X Φ, s ∈ J) : GOf Φ t ≤ J := by
@@ -734,7 +711,7 @@ theorem pair_tF {t t' : MulAut V} (ht : t ∈ tvSet X Φ) (ht' : t' ∈ tvSet X 
     rw [← h.FOf_eq, ← hmap]
     exact ⟨x, by rw [h.FOf_eq]; exact Subgroup.mem_zpowers x, rfl⟩
   have hcomm : t' * x = x * t' := by
-    rcases eq_of_mem_zpowers_three h.x3 hx with h3 | h3 | h3
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers h.x3 hx with h3 | h3 | h3
     · exfalso
       apply h.x1
       have := congrArg (fun z => t'⁻¹ * z * t') h3
@@ -757,7 +734,7 @@ theorem pair_comm {t t' : MulAut V} (ht : t ∈ tvSet X Φ) (ht' : t' ∈ tvSet 
   have htt' := hS.pair_tt hV ht ht' hne
   have ht'F := hS.pair_tF hV ht ht' hne
   have htF' := hS.pair_tF hV ht' ht (Ne.symm hne)
-  refine commute_sup (fun a ha c hc => ?_) (fun a ha d hd => ?_) (fun b hb c hc => ?_)
+  refine sup_commute_sup (fun a ha c hc => ?_) (fun a ha d hd => ?_) (fun b hb c hc => ?_)
     (fun b hb d hd => ?_)
   · exact (hS.FOf_central hV ht a ha c (hS.FOf_le hV ht' hc)).symm
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd

@@ -50,11 +50,11 @@ theorem case3 (hV : ∀ v : V, v ^ 2 = 1) (h₂ : B56FactorList ↥G₂ ∧ B56P
     show (a : MulAut V) (y * z) ∈ commV G₁ ⊔ fixV G
     rw [map_mul]
     refine Subgroup.mul_mem_sup ?_ ?_
-    · exact commV_invariant (fun x hx => h.conj_mem_G₁ _ a.2 x hx) hy
+    · exact CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => h.conj_mem_G₁ _ a.2 x hx) hy
     · rw [hz a a.2]; exact hz
   · intro a l hl
     show (a : MulAut V) l ∈ fixV G₁
-    refine fixV_invariant (fun x hx => ?_) hl
+    refine Setup.X1.Tight.fixV_stable (fun x hx => ?_) hl
     have := h.conj_mem_G₁ (a : MulAut V)⁻¹ (G.inv_mem a.2) x hx
     simpa using this
   · rw [sup_assoc, sup_eq_right.2 hfixle]

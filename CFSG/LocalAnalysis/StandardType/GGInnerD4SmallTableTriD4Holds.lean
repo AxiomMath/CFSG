@@ -11,6 +11,11 @@ public import CFSG.LocalAnalysis.StandardType.GGTCJLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.Assembly.ComponentFreeOddCores
 public import CFSG.GH74.Uniqueness.Section15HeringEnd2
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,17 +49,6 @@ private theorem ltrsm7_ggHasLabel_A2 {X : Type} [Group X] {m : ℕ}
   unfold GGHasLabel
   change LargeEvenRecipeLinear 3 (2 ^ m) (fun R' _ _ _ => Nonempty (X ≃* R'))
   exact ⟨E, inferInstance, inferInstance, hE, ⟨e⟩⟩
-
-private theorem ltrsm7_three_dvd_two_pow_sub_one {n : ℕ} (he : Even n) :
-    3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := he
-  have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-  have hk : 4 ^ k ≡ 1 [MOD 3] := by simpa using h4.pow k
-  have hd : 3 ∣ 4 ^ k - 1 :=
-    (Nat.modEq_iff_dvd'
-      (Nat.succ_le_of_lt (pow_pos (by norm_num : (0 : ℕ) < 4) k))).mp hk.symm
-  have hpow : 2 ^ (k + k) = 4 ^ k := by rw [pow_add, ← mul_pow]; norm_num
-  rwa [hpow]
 
 private theorem ltrsm7_center_top_eq_bot {R : Type*} [Group R]
     (hZ : Subgroup.center R = ⊥) : Subgroup.center ↥(⊤ : Subgroup R) = ⊥ := by
@@ -111,9 +105,9 @@ private theorem ltrsm7_labelOf_triD4_recipe (n : ℕ) (K : Type) [Field K] [Fini
     (hna : ∃ a b : GGTriD4R n K, a * b ≠ b * a) :
     LabelOf (⊤ : Subgroup (GGTriD4R n K)) (⟨.triD4, 0, n⟩ : LargeEvenLabel) := by
   have hZ : Subgroup.center (GGTriD4R n K) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hcomm : commutator (GGTriD4R n K) = ⊤ :=
-    CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hna
+    commutator_eq_top_of_nonabelian hna
   have hmark : CFSG.Assembly.LargeEvenMarking (GGTriD4R n K)
       (fun lab' _ _ _ _ _ => lab' = (⟨.triD4, 0, n⟩ : LargeEvenLabel)) := by
     refine ⟨hcomm, ⟨.triD4, 0, n⟩, ⟨hn, rfl⟩, ?_⟩
@@ -135,9 +129,9 @@ private theorem ltrsm7_innerComp_even
   obtain ⟨s, hs⟩ := chevIDImage_subset_inn_triD4 hn K hKcard hτ
   have hfix : ggAutFixedSubgroup τ =
       Subgroup.centralizer ({s} : Set (GGTriD4R n K)) := by
-    rw [← hs, ggAutFixedSubgroup_conj_eq_centralizer]
+    rw [← hs, D4Inner.four_ggAutFixed_conj]
   have hZ : Subgroup.center (GGTriD4R n K) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hs3 : s ^ 3 = 1 := ltrsm7_conj_pow_three_eq_one hZ hs hτ3
   have hs1 : s ≠ 1 := ltrsm7_conj_ne_one hs hτ1
   have hL' : IsComponentOf L (Subgroup.centralizer ({s} : Set (GGTriD4R n K))) := by
@@ -185,9 +179,9 @@ private theorem ltrsm7_innerComp_odd
   obtain ⟨s, hs⟩ := chevIDImage_subset_inn_triD4 hn K hKcard hτ
   have hfix : ggAutFixedSubgroup τ =
       Subgroup.centralizer ({s} : Set (GGTriD4R n K)) := by
-    rw [← hs, ggAutFixedSubgroup_conj_eq_centralizer]
+    rw [← hs, D4Inner.four_ggAutFixed_conj]
   have hZ : Subgroup.center (GGTriD4R n K) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hs3 : s ^ 3 = 1 := ltrsm7_conj_pow_three_eq_one hZ hs hτ3
   have hs1 : s ≠ 1 := ltrsm7_conj_ne_one hs hτ1
   have hL' : IsComponentOf L (Subgroup.centralizer ({s} : Set (GGTriD4R n K))) := by
@@ -261,7 +255,7 @@ theorem smallTableTriD4_holds :
       exact ltrsm7_innerComp_even hIC hn (Or.inl hn1)
   · have heven : Even n := Nat.not_odd_iff_even.mp hodd
     exact ltrsm7_innerComp_even hIC hn
-      (Or.inr (ltrsm7_three_dvd_two_pow_sub_one heven))
+      (Or.inr (three_dvd_two_pow_sub_one_of_even heven))
 
 end CFSG.StandardType.GGInnerD4SmallParts
 

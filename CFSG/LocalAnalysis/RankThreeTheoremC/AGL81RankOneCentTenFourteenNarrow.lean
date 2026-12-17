@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneSylow
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 import CFSG.RankThree.PartOne.K159.AutSzIso
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -41,20 +42,6 @@ end Gamma
     Subgroup.center K = ⊥ → Open.pRank p (T : Subgroup K) ≤ 2 → narrowGamma p (T : Subgroup K) ≠ ⊤ →
     TenFourteenOneGroup p K
 
-theorem isElemAbelian_map {p : ℕ} {X Z : Type*} [Group X] [Group Z] (f : X →* Z)
-    {E : Subgroup X} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hpow⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    change (a : Z) * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hc.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-  · obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-    rw [← map_pow, hpow y' hy', map_one]
-
 theorem isElemAbelian_zpowers {p : ℕ} (hp : p.Prime) {X : Type} [Group X] [Finite X] {x : X}
     (hx : orderOf x = p) :
     IsElemAbelian p (Subgroup.zpowers x) ∧ Nat.card (Subgroup.zpowers x) = p := by
@@ -70,7 +57,7 @@ theorem isElemAbelian_zpowers {p : ℕ} (hp : p.Prime) {X : Type} [Group X] [Fin
 theorem exists_mem_sylow_inf_orderOf {p : ℕ} [hp : Fact p.Prime] {K : Type} [Group K]
     [Finite K] (T : Sylow p K) (N : Subgroup K) [N.Normal] {g : K} (hg : g ∈ N)
     (hgo : orderOf g = p) : ∃ x ∈ (T : Subgroup K) ⊓ N, orderOf x = p := by
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal T N
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal T N
   have hdvd : p ∣ Nat.card N := by
     rw [← hgo, ← Subgroup.orderOf_mk g hg]
     exact orderOf_dvd_natCard _
@@ -194,14 +181,14 @@ theorem kFactTenFourteenNarrow_of_gamma
       (Subgroup.mem_zpowers c)
   have hcp : c ^ p = 1 := hco ▸ pow_orderOf_eq_one c
   have hcc : ∀ y : Y, y * c = c * y := fun y => (Subgroup.mem_center_iff.mp hc y)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTR : ∀ B : Subgroup K, B ≤ T → B.map K.subtype ≤ R := fun B hB =>
     (Subgroup.map_mono hB).trans (hT ▸ inf_le_left)
   have hadj : ∀ {E : Subgroup K} {k : ℕ}, IsElemAbelian p E → Nat.card E = p ^ k →
       IsElemAbelian p (E.map K.subtype ⊔ Subgroup.zpowers c) ∧
         Nat.card ↥(E.map K.subtype ⊔ Subgroup.zpowers c) = p ^ (k + 1) := by
     intro E k hE hEc
-    obtain ⟨h1, h2⟩ := OtherCfg.isElemAbelian_sup_zpowers_gen hp (isElemAbelian_map K.subtype hE)
+    obtain ⟨h1, h2⟩ := OtherCfg.isElemAbelian_sup_zpowers_gen hp (StandardType.ggIE_isElemAbelian_map K.subtype hE)
       hcp (fun h => hcK (Subgroup.map_subtype_le E h)) (fun e _ => hcc e)
     refine ⟨h1, ?_⟩
     rw [h2, Subgroup.card_map_of_injective K.subtype_injective, hEc, pow_succ]
@@ -223,12 +210,12 @@ theorem kFactTenFourteenNarrow_of_gamma
       obtain ⟨hF, hFc⟩ := hadj hA hAc
       have hAhcomm : Ah ≤ Subgroup.centralizer (Ah : Set Y) := fun a ha =>
         Subgroup.mem_centralizer_iff.mpr fun b hb =>
-          congrArg Subtype.val ((isElemAbelian_map K.subtype hA).1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
+          congrArg Subtype.val ((StandardType.ggIE_isElemAbelian_map K.subtype hA).1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
       have h3 : 3 ≤ Open.pRank p ((R : Subgroup Y) ⊓ Subgroup.centralizer (Ah : Set Y)) :=
         CFSG.SectionRank.le_pRank hp.one_lt
           (sup_le (le_inf (hTR A hAT) hAhcomm) (Subgroup.zpowers_le.mpr
             ⟨hcR, Subgroup.center_le_centralizer _ hc⟩)) hF hFc
-      have hNY := hN Ah (hTR A hAT) (isElemAbelian_map K.subtype hA) hAhc h3
+      have hNY := hN Ah (hTR A hAT) (StandardType.ggIE_isElemAbelian_map K.subtype hA) hAhc h3
       intro k hk
       exact hNY (Subgroup.le_normalizer_map K.subtype ⟨k, hk, rfl⟩)
     · set xh : Y := (x : Y)

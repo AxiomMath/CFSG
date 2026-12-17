@@ -18,10 +18,10 @@ theorem mem_normalizer_of_conjugate_eq {Q : Subgroup G} {x s : G}
   rw [Subgroup.mem_normalizer_iff]
   intro q
   have e1 : s⁻¹ * q * s ∈ CFSG.conjugate Q s ↔ q ∈ Q := by
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have : s * (s⁻¹ * q * s) * s⁻¹ = q := by group
     rw [this]
-  have e2 : s⁻¹ * q * s ∈ CFSG.conjugate Q x ↔ x * (s⁻¹ * q * s) * x⁻¹ ∈ Q := mem_conjugate_iff
+  have e2 : s⁻¹ * q * s ∈ CFSG.conjugate Q x ↔ x * (s⁻¹ * q * s) * x⁻¹ ∈ Q := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv
   rw [← e1, ← h, e2]
   have : x * (s⁻¹ * q * s) * x⁻¹ = x * s⁻¹ * q * (x * s⁻¹)⁻¹ := by group
   rw [this]

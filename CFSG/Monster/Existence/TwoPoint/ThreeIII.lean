@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Existence.TwoPoint.Fi23Sp8Glue
 public import CFSG.Monster.Existence.TwoPoint.GriessGraph
 public import CFSG.Monster.Existence.TwoPoint.ThreeV
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -25,20 +27,17 @@ variable {G : Type} [Group G]
     (∀ γ ∈ gammaSet a c α β, ∀ γ' ∈ gammaSet a c α β, ∃ g ∈ cent2 α β, g * γ * g⁻¹ = γ') ∧
     ∀ γ ∈ gammaSet a c α β, CFSG.Blueprint.LieModel ↥(cent2 α β ⊓ cent γ) .PSp 4 2 1
 
-theorem isConj_conj_right {x y : G} (g : G) (h : IsConj x y) : IsConj x (g * y * g⁻¹) :=
-  h.trans (isConj_iff.2 ⟨g, rfl⟩)
-
 theorem isConj_of_conj_right {x y : G} (g : G) (h : IsConj x (g * y * g⁻¹)) : IsConj x y :=
   h.trans (isConj_iff.2 ⟨g⁻¹, by group⟩)
 
 theorem mem_gammaSet_conj {a c α β γ : G} (g : G) (h : γ ∈ gammaSet a c α β) :
     g * γ * g⁻¹ ∈ gammaSet a c (g * α * g⁻¹) (g * β * g⁻¹) := by
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨isConj_conj_right g h1, ?_, ?_⟩
+  refine ⟨isConj_conj_conj g h1, ?_, ?_⟩
   · rw [show g * α * g⁻¹ * (g * γ * g⁻¹) = g * (α * γ) * g⁻¹ by group]
     exact (isConj_iff.2 ⟨g⁻¹, by group⟩).trans h2
   · rw [show g * β * g⁻¹ * (g * γ * g⁻¹) = g * (β * γ) * g⁻¹ by group]
-    exact isConj_conj_right g h3
+    exact isConj_conj_conj g h3
 
 theorem mem_gammaSet_of_conj {a c α β γ : G} (g : G)
     (h : g * γ * g⁻¹ ∈ gammaSet a c (g * α * g⁻¹) (g * β * g⁻¹)) : γ ∈ gammaSet a c α β := by
@@ -90,7 +89,7 @@ theorem ThreeIIIData.conj {a c α β : G} (g : G) (h : ThreeIIIData a c α β) :
       group
   · intro γ hγ
     obtain ⟨δ, rfl⟩ : ∃ δ, γ = g * δ * g⁻¹ := ⟨g⁻¹ * γ * g, by group⟩
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (cent2InfCentConjEquiv g α β δ)
+    exact Blueprint.LieModel.of_mulEquiv (cent2InfCentConjEquiv g α β δ)
       (hL δ (mem_gammaSet_of_conj g hγ))
 
 end General
@@ -141,7 +140,7 @@ theorem fiK_eq_cent2_MGriess
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, hs3, -, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hfr : IsConj (fiAlpha * fiBeta) (tGriess * y 0) :=
     isConj_fiAlpha_mul_fiBeta.trans h3A.symm
@@ -160,7 +159,7 @@ theorem isConj_fiAlpha_mul_gammaZero
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, -, hs4, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hKeq := fiK_eq_cent2_MGriess I hex hcard hA hTh
   have hmem : gammaZero ∈ oddNbr tGriess xGriess fiAlpha :=
@@ -178,7 +177,7 @@ theorem isConj_fiAlpha_mul_gammaZero
     rw [hg1, hg2] at hs
     obtain ⟨e⟩ := hs
     have hTh' : Nat.card ↥(cent2 fiAlpha gammaZero) = CFSG.Open.monsterThOrder := by
-      rw [Nat.card_congr e.toEquiv, CFSG.Monster.Existence.Compat.card_nativeTh]
+      rw [Nat.card_congr e.toEquiv, natCard_Th_eq_monsterThOrder]
     have hle : cent2 fiAlpha fiBeta ⊓ cent gammaZero ≤ cent2 fiAlpha gammaZero :=
       fun z hz => ⟨hz.1.1, hz.2⟩
     have h17 : 17 ∣ Nat.card ↥(cent2 fiAlpha gammaZero) := by
@@ -224,7 +223,7 @@ theorem threeIIIData_frame
     rw [Subgroup.mem_centralizer_singleton_iff.1 hg.2, mul_inv_cancel_right]
   have e := cent2InfCentConjEquiv g fiAlpha fiBeta gammaZero
   rw [hga, hgb] at e
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e
+  exact Blueprint.LieModel.of_mulEquiv e
     (lieModel_cent2_inf_cent_gammaZero hKeq)
 
 theorem threeIIIData_MGriess
@@ -241,7 +240,7 @@ theorem threeIIIData_MGriess
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, -, -, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hy0 : IsConj tGriess (y 0) := (hy 0).1.1
   have hfr : IsConj (fiAlpha * fiBeta) (tGriess * y 0) :=

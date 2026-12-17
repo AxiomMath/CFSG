@@ -21,6 +21,7 @@ import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagUnitary
 import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoOneLinear
 import CFSG.LocalAnalysis.StandardType.TableC.POmegaBlockDeg
 import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -30,66 +31,6 @@ open CFSG.Blueprint (LieModel)
 
 open CFSG.StandardType.ClassicalPosition CFSG.Assembly
 open scoped commutatorElement
-
-private lemma k328dpl2_blockKAction_blockK_pos
-    (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (K : Type) [Field K]  [Algebra (GaloisField 2 f) K]
-    [Module K (LinearMap.range (Matrix.mulVecLin e))]
-    [IsScalarTower (GaloisField 2 f) K (LinearMap.range (Matrix.mulVecLin e))]
-    (actK : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e →*
-      Module.End K (LinearMap.range (Matrix.mulVecLin e)))
-    (_hact : ∀ (u : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e)
-      (w : LinearMap.range (Matrix.mulVecLin e)),
-      (actK u w : Fin (m + 1) → GaloisField 2 f) =
-        Matrix.mulVec ((u : Matrix.SpecialLinearGroup (Fin (m + 1))
-          (GaloisField 2 f)) : Matrix (Fin (m + 1)) (Fin (m + 1))
-          (GaloisField 2 f)) w)
-    (_hinj : Function.Injective actK) :
-    1 ≤ Module.finrank K (LinearMap.range (Matrix.mulVecLin e)) := by
-  have hne : LinearMap.range (Matrix.mulVecLin e) ≠ ⊥ := by
-    intro hbot
-    have hf : Matrix.mulVecLin e = 0 := LinearMap.range_eq_bot.mp hbot
-    have h2 : e = 0 := by
-      ext i j
-      have h := congrFun (congrArg (fun g : (Fin (m + 1) → GaloisField 2 f) →ₗ[GaloisField 2 f]
-          (Fin (m + 1) → GaloisField 2 f) => g (Pi.single j (1 : GaloisField 2 f))) hf) i
-      simpa [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply] using h
-    exact he.2.2.1 h2
-  have : Module.Finite K (LinearMap.range (Matrix.mulVecLin e)) :=
-    Module.Finite.of_restrictScalars_finite (GaloisField 2 f) K
-      (LinearMap.range (Matrix.mulVecLin e))
-  have : Nontrivial (LinearMap.range (Matrix.mulVecLin e)) :=
-    Submodule.nontrivial_iff_ne_bot.mpr hne
-  exact (Module.finrank_pos_iff_of_free (R := K)
-    (M := LinearMap.range (Matrix.mulVecLin e))).mpr inferInstance
-
-private lemma k328dpl2_blockKAction_det_one_range
-    (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (K : Type) [Field K] [Finite K] [Algebra (GaloisField 2 f) K]
-    [Module K (LinearMap.range (Matrix.mulVecLin e))]
-    [IsScalarTower (GaloisField 2 f) K (LinearMap.range (Matrix.mulVecLin e))]
-    (π : Algebra.adjoin (GaloisField 2 f) (Units.val '' S) →ₐ[GaloisField 2 f] K)
-    (hcomp : ∀ (a : Algebra.adjoin (GaloisField 2 f) (Units.val '' S))
-      (w : LinearMap.range (Matrix.mulVecLin e)),
-      ((π a • w : LinearMap.range (Matrix.mulVecLin e)) : Fin (m + 1) → GaloisField 2 f) =
-        Matrix.mulVec (a : Matrix (Fin (m + 1)) (Fin (m + 1))
-          (GaloisField 2 f)) (w : Fin (m + 1) → GaloisField 2 f))
-    (actK : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e →*
-      Module.End K (LinearMap.range (Matrix.mulVecLin e)))
-    (hact : ∀ (u : glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e)
-      (w : LinearMap.range (Matrix.mulVecLin e)),
-      (actK u w : Fin (m + 1) → GaloisField 2 f) =
-        Matrix.mulVec ((u : Matrix.SpecialLinearGroup (Fin (m + 1))
-          (GaloisField 2 f)) : Matrix (Fin (m + 1)) (Fin (m + 1))
-          (GaloisField 2 f)) w) :
-    ∀ g : LinearMap.range (Matrix.mulVecLin e) →ₗ[K] LinearMap.range (Matrix.mulVecLin e),
-      LinearMap.det g = 1 → g ∈ Set.range actK := by
-  exact fePSL_blockKAction_det_one_mem m f S hS he K π hcomp actK hact
 
 private lemma k328dpl2_blockKAction_commutator_iso_group
     (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
@@ -131,7 +72,7 @@ private lemma k328dpl2_blockKAction_commutator_iso_group
   let SLsub : Subgroup (Module.End K W)ˣ :=
     (LinearMap.det.comp (Units.coeHom (Module.End K W))).ker
   have hpos : 1 ≤ d :=
-    k328dpl2_blockKAction_blockK_pos m f S he K actK hact hinj
+    StandardType.ClassicalPosition.fePSL_blockKAction_blockK_pos m f S he K actK hact hinj
   have hperfSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin d) K) := by
     by_cases hd : 2 ≤ d
     · rcases hK with hK4 | hd3
@@ -178,7 +119,7 @@ private lemma k328dpl2_blockKAction_commutator_iso_group
       simpa only [SLsub, MonoidHom.mem_ker,
         MonoidHom.comp_apply, Units.coeHom_apply] using hu
     obtain ⟨v, hv⟩ :=
-      k328dpl2_blockKAction_det_one_range m f S hS he K π hcomp actK hact
+      StandardType.ClassicalPosition.fePSL_blockKAction_det_one_mem m f S hS he K π hcomp actK hact
         (u : Module.End K W) hdet
     refine MonoidHom.mem_range.mpr ⟨v, ?_⟩
     apply Units.ext
@@ -251,7 +192,7 @@ private lemma k328dpl2_blockKAction_commutator_iso_basis
         Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) ≃*
       Matrix.SpecialLinearGroup
         (Fin (Module.finrank K (LinearMap.range (Matrix.mulVecLin e)))) K) := by
-  exact ⟨k328dpl2_blockKAction_blockK_pos m f S he K actK hact hinj,
+  exact ⟨StandardType.ClassicalPosition.fePSL_blockKAction_blockK_pos m f S he K actK hact hinj,
     k328dpl2_blockKAction_commutator_iso_group m f S hS he K π hcomp hK actK hact hinj⟩
 
 private lemma k328dpl2_blockKAction_commutator_iso
@@ -286,36 +227,6 @@ private lemma k328dpl2_blockKAction_commutator_iso
   obtain ⟨h1, iso⟩ :=
     k328dpl2_blockKAction_commutator_iso_basis m f S hS he K π hcomp hK actK hact hinj
   exact ⟨Module.finrank K (LinearMap.range (Matrix.mulVecLin e)), rfl, h1, iso⟩
-
-private lemma k328dpl2_blockGroup_rank_two
-    (m f : ℕ) {S : Set (GL (Fin (m + 1)) (GaloisField 2 f))}
-    {e : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)}
-    {J' : Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))}
-    {K : Type} [Field K] {m' : ℕ}
-    (hJe : IsComponentOf J' ⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-      glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆)
-    (hiso : Nonempty ((⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-      glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆ :
-      Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f))) ≃*
-      Matrix.SpecialLinearGroup (Fin m') K)) :
-    2 ≤ m' := by
-  by_contra h
-  have hm' : m' ≤ 1 := by omega
-  have : Subsingleton (Fin m') :=
-    ⟨fun i j => Fin.ext (by have := i.isLt; have := j.isLt; omega)⟩
-  have : Subsingleton (Matrix.SpecialLinearGroup (Fin m') K) := inferInstance
-  let H := ⁅glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e,
-    glBlockCentralizer Matrix.SpecialLinearGroup.toGL S e⁆
-  obtain ⟨φ⟩ := hiso
-  have : Subsingleton H := ⟨fun a b => φ.injective (Subsingleton.elim (φ a) (φ b))⟩
-  have : Nontrivial (J' ⧸ Subgroup.center J') := hJe.2.2.2.toNontrivial
-  have : Nontrivial J' := (QuotientGroup.mk'_surjective (Subgroup.center J')).nontrivial
-  obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial J')
-  exact hxy (Subtype.ext (congrArg (fun z : H => (z :
-      Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f)))
-    (Subsingleton.elim (⟨(x : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f)),
-      hJe.1 x.2⟩ : H) ⟨(y : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f)),
-      hJe.1 y.2⟩)))
 
 private lemma k328dpl2_blockGroup_iso
     (m f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
@@ -399,7 +310,7 @@ private lemma k328dpl2_blockGroup_iso
       omega
   obtain ⟨m', hm'eq, hm'1, hiso⟩ :=
     k328dpl2_blockKAction_commutator_iso m f S hS he K π hcomp hK actK hact hinj
-  have hm'2 : 2 ≤ m' := k328dpl2_blockGroup_rank_two m f hJe hiso
+  have hm'2 : 2 ≤ m' := StandardType.ClassicalPosition.fePSL_blockGroup_rank_two m f hJe hiso
   have hdisj : 4 ≤ Nat.card K ∨ 3 ≤ m' := by
     rcases hK with h4 | h3
     · exact Or.inl h4
@@ -424,10 +335,6 @@ private def k328dpl2_slOrd (m q : ℕ) : ℕ :=
 
 private def k328dpl2_pslOrd (m q : ℕ) : ℕ :=
   k328dpl2_slOrd m q / Nat.gcd m (q - 1)
-
-private lemma k328dpl2_odd_two_pow_sub_one (k : ℕ) (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : Even (2 ^ k) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  exact Nat.Even.sub_odd (Nat.one_le_pow k 2 (by norm_num)) h2 odd_one
 
 private lemma k328dpl2_two_pow_dvd_pslOrd (m f d : ℕ) (hm : 2 ≤ m) (hf : 1 ≤ f)
     (hd : 1 ≤ d) :
@@ -566,15 +473,15 @@ private lemma k328dpl2_lift {S : Type} [Group S] [Finite S] (m : ℕ) {K : Type}
       (Subgroup.centralizer ((Z.map ePGL.toMonoidHom : Subgroup _) : Set _)) := by
     have hXC' : X.map ePGL.toMonoidHom ≤
         Subgroup.centralizer ((Z.map ePGL.toMonoidHom : Subgroup _) : Set _) := by
-      rw [← map_centralizer_eq ePGL Z]
+      rw [← map_centralizer_subgroup ePGL Z]
       exact Subgroup.map_mono hXC
     have hsub' : ((X.map ePGL.toMonoidHom).subgroupOf
         (Subgroup.centralizer ((Z.map ePGL.toMonoidHom : Subgroup _) : Set _))).IsSubnormal := by
       have h := isSubnormal_subgroupOf_map' ePGL hXC hsub
-      rwa [map_centralizer_eq ePGL Z] at h
+      rwa [map_centralizer_subgroup ePGL Z] at h
     refine ⟨hXC', ?_, ?_⟩
     · exact isSubnormal_iff_open.2 ((CFSG.Open.IsSubnormal.iff_subgroupOf hXC').2 hsub')
-    · exact isQuasisimple_of_mulEquiv'
+    · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
         (X.equivMapOfInjective ePGL.toMonoidHom ePGL.injective) hqs
   have hX'ne : X.map ePGL.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -685,7 +592,7 @@ private lemma k328dpl2_lift {S : Type} [Group S] [Finite S] (m : ℕ) {K : Type}
         rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num : 3 ≠ 0) hl]
         decide +kernel)
   have hXq : CFSG.Open.IsQuasisimple ↥(X.map ePGL.toMonoidHom) :=
-    isQuasisimple_of_mulEquiv'
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (X.equivMapOfInjective ePGL.toMonoidHom ePGL.injective) hqs
   exact ⟨Sset, J', X.map ePGL.toMonoidHom, hS, hodd, hJ', hJ'map, hXq, hX'ne, hXge, hpsl⟩
 
@@ -1162,13 +1069,13 @@ private theorem k328dpu2_reduce {n f : ℕ} {K : Type} [Field K] [Finite K]
     have ex : cj x = (cj x * x⁻¹) * x := by group
     have ey : cj y = (cj y * y⁻¹) * y := by group
     rw [map_commutatorElement, ex, ey]
-    exact CFSG.LocalAnalysis.GLTheoremA.HSubT.commutatorElement_central_mul hz1 hz2
+    exact commutatorElement_center_mul hz1 hz2
   let Xpre : Subgroup ↥M := (Subgroup.centralizer ({z} : Set (StatedProj M))).comap π
   let Lh : Subgroup ↥M := X.comap π
   let P : Subgroup ↥M := ⁅Lh, Lh⁆
   let Csub : Subgroup ↥M := Subgroup.centralizer ({zhat} : Set ↥M)
   have hLh_sub : CFSG.Open.IsSubnormal Lh Xpre :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.isSubnormal_comap_open π hX.2.1
+    RankThreeUC.S15.isSubnormal_comap_aux π hX.2.1
   have hPsub_X : CFSG.Open.IsSubnormal P Xpre :=
     CFSG.LocalAnalysis.GLTheoremA.HSubT.isSubnormal_commutator_open hLh_sub
   have hP_le_C : P ≤ Csub := by
@@ -1208,14 +1115,14 @@ private theorem k328dpu2_reduce {n f : ℕ} {K : Type} [Field K] [Finite K]
     rw [MonoidHom.mem_ker, map_mul, map_inv, hpx, mul_inv_cancel]
   have hPperf : ⁅P, P⁆ = P := by
     apply le_antisymm
-    · exact CFSG.LocalAnalysis.GLTheoremA.HSubT.commutator_self_le P
+    · exact sd_commutator_self_le P
     · show ⁅Lh, Lh⁆ ≤ ⁅P, P⁆
       refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
       obtain ⟨w₁, hw₁, p, hp, rfl⟩ := hPdecomp x hx
       obtain ⟨w₂, hw₂, q, hq, rfl⟩ := hPdecomp y hy
-      rw [CFSG.LocalAnalysis.GLTheoremA.HSubT.commutatorElement_central_mul hw₁ hw₂]
+      rw [commutatorElement_center_mul hw₁ hw₂]
       exact Subgroup.commutator_mem_commutator hp hq
-  have hPLh : P ≤ Lh := CFSG.LocalAnalysis.GLTheoremA.HSubT.commutator_self_le Lh
+  have hPLh : P ≤ Lh := sd_commutator_self_le Lh
   let πP : ↥P →* ↥X := MonoidHom.codRestrict (π.comp P.subtype) X (fun p => hPLh p.2)
   have hπsurjP : Function.Surjective πP := by
     intro l
@@ -1231,7 +1138,7 @@ private theorem k328dpu2_reduce {n f : ℕ} {K : Type} [Field K] [Finite K]
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hz g
   have hpf : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hPperf
-  obtain ⟨eQ⟩ := CFSG.LieType.SemisimpleCentralizers.OrderThree.nonempty_quotientCenter_mulEquiv_of_surjective
+  obtain ⟨eQ⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv
     hpf πP hπsurjP hπkerP
   have : IsSimpleGroup (↥X ⧸ Subgroup.center ↥X) := hX.2.2.2
   have hPQ : CFSG.Open.IsQuasisimple ↥P := ⟨hpf.commutator_eq_top, MulEquiv.isSimpleGroup eQ⟩
@@ -1261,7 +1168,7 @@ private theorem k328dpu2_reduce {n f : ℕ} {K : Type} [Field K] [Finite K]
   have hJcomp : CFSG.Open.IsComponentOf (P.map ι)
       (Subgroup.centralizer ({(zhat : GL (Fin n) K)} : Set (GL (Fin n) K)) ⊓ M) := by
     rw [← hCmap]
-    exact CFSG.LocalAnalysis.GLTheoremA.HSubT.isComponentOf_map_of_injective ι hι hPcomp
+    exact GLTheoremA.S172B.Cent.comp_cases_orthDerived_aux1 ι hι hPcomp
   have hJSU : CFSG.Open.IsComponentOf (P.map ι)
       (Subgroup.centralizer ({(zhat : GL (Fin n) K)} : Set (GL (Fin n) K)) ⊓ CFSG.LieType.SemisimpleCentralizers.Held.heldSU n K τ hτ) := by
     rw [hSU]
@@ -1283,7 +1190,7 @@ private theorem k328dpu2_reduce {n f : ℕ} {K : Type} [Field K] [Finite K]
     rw [QuotientGroup.ker_mk'] at h3mem
     let N := (StatedScalars (Fin n) K).subgroupOf M
     have hoddN : Odd (Nat.card N) :=
-      CFSG.LieType.SemisimpleCentralizers.HeldLang.odd_card_subgroupOf_scalars (K := K) (q := 2 ^ f)
+      RankThree.GF2n.Smith81.odd_card_subgroupOf_scalars_aux (K := K) (q := 2 ^ f)
         (d := n) hK (Even.pow_of_ne_zero (by norm_num) (by omega)) (pow_ne_zero _ two_ne_zero) M
     have hpow : zhat ^ (3 * Nat.card N) = 1 := by
       have hh : ((zhat ^ 3 : ↥M) ^ Nat.card N) = 1 := by
@@ -1443,31 +1350,10 @@ open CFSG.Open (StatedSp StatedSL StatedSU StatedScalars StatedProj StatedClassi
 open CFSG.ClassicalGroups.Symplectic
 open CFSG.StandardType.ClassicalBlocks (GUFull)
 
-private theorem k328dps2_charP {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by simpa [Nat.card_eq_fintype_card] using h)
-
-private theorem k328dps2_scalars_bot {n : ℕ} {K : Type} [Field K] [CharP K 2] (hn : 1 ≤ n) :
-    (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥ := by
-  have h := center_statedSp_eq_bot_of_charP_two (m := n) (F := K) hn
-  rwa [show Subgroup.center (StatedSp n K) =
-      (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) from by
-    rw [show StatedSp n K = TauCeti.GLSymplectic (Fin n) K from
-      statedSp_eq_GLSymplectic (n := n) (K := K)]
-    exact center_GLSymplectic_eq (n := n) (K := K)] at h
-
 private noncomputable def k328dps2_projEquiv {n : ℕ} {K : Type} [Field K] [CharP K 2]
     (hn : 1 ≤ n) : StatedProj (StatedSp n K) ≃* StatedSp n K :=
-  (QuotientGroup.quotientMulEquivOfEq (k328dps2_scalars_bot (n := n) (K := K) hn)).trans
+  (QuotientGroup.quotientMulEquivOfEq (GLTheoremB.MovingAround.Inputs273d.statedScalars_subgroupOf_sp (n := n) (F := K) hn)).trans
     (QuotientGroup.quotientBot (G := StatedSp n K))
-
-private theorem k328dps2_comp_map {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) {L K : Subgroup G} (h : CFSG.Assembly.IsComponentOf L K) :
-    CFSG.Assembly.IsComponentOf (L.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Assembly.IsSubnormal.map f h.2.1,
-    (CFSG.Assembly.IsQuasisimple.congr (L.equivMapOfInjective f hf)).1 h.2.2⟩
 
 private theorem k328dps2_bound_sl {f c : ℕ}
     (h : (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1)) = c) (hc : c < 2 ^ 24) :
@@ -1671,7 +1557,7 @@ private theorem k328dps2_block {K : Type} [Field K] [Fintype K] [CharP K 2] {n :
           rw [show Nat.card (Subgroup.center ↥G) =
               Nat.card (Subgroup.center ↥(StatedSp n₁ K)) from
             Nat.card_congr (Subgroup.centerCongr φ).toEquiv,
-            CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n₁) (F := K)
+            Timmesfeld.Transvection.center_statedSp_eq_bot (n := n₁) (K := K)
               hn₁1, Subgroup.card_bot]
         have hcenX : Nat.card (Subgroup.center ↥X) = 1 := by rw [hXtop]; exact hcenG
         omega
@@ -1719,7 +1605,7 @@ private theorem k328dps2_block {K : Type} [Field K] [Fintype K] [CharP K 2] {n :
             ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
               hcompG.2.2))
       have hm2 : 2 ≤ m :=
-        CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hqsE
+        StandardType.l02qu4_two_le_of_isQuasisimple_statedSU hqsE
       have hQpow : Q = 2 ^ ((fk : ℕ) * d) := by
         dsimp only [Q]
         rw [hKcard2, ← pow_mul]
@@ -1753,7 +1639,7 @@ private theorem k328dps2_block {K : Type} [Field K] [Fintype K] [CharP K 2] {n :
         exact hm3 ▸ hQnat ▸ hXiso
   ·
     obtain ⟨d, m, E, hEfield, hEfin, hd1, hEcard, hrank, hdeg, ⟨iso⟩⟩ :=
-      CFSG.StandardType.ClassicalBlocks.blockGroup_iso_Sp_linear b hb hodd hε he he' hne' hεe
+      StandardType.ClassicalBlocks.ggJS1_linear_strong b hb hodd hε he he' hne' hεe
     let : Field E := hEfield
     let : Fintype E := hEfin
     have hdm : d * m ≤ n := hdm_of_rank hrank
@@ -1776,7 +1662,7 @@ private theorem k328dps2_block {K : Type} [Field K] [Fintype K] [CharP K 2] {n :
           ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
             hcompG.2.2))
     have hm2 : 2 ≤ m :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSL hqsE
+      StandardType.l02qu4_two_le_of_isQuasisimple_statedSL hqsE
     obtain ⟨fk, -, hKcard2⟩ := FiniteField.card K 2
     have hEchar2 : CharP E 2 := by
       refine charP_of_card_eq_prime_pow (p := 2) (f := (fk : ℕ) * d) ?_
@@ -1811,7 +1697,7 @@ theorem k328det_famPSpTwo :
   let : Field K := hKfield
   let : Finite K := hKfin
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := k328dps2_charP hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hnpos : 1 ≤ n := by rcases hn with h | h <;> omega
   let eProj : StatedProj (StatedSp n K) ≃* StatedSp n K := k328dps2_projEquiv hnpos
   let eAll : S ≃* StatedSp n K := eS.trans eProj
@@ -1904,7 +1790,7 @@ theorem k328det_famPSpTwo :
     have hEcard' : Nat.card E = (Nat.card K) ^ 2 := by rw [hEcard, pow_one]
     have hcardSU : Nat.card (StatedSU 3 (Nat.card K) E) =
         (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of' (K := E)
+      rw [SectionRank.OddCover.card_statedSU_three_of_card_eq_sq (K := E)
         (q := Nat.card K) hEcard', hKcard]
       ring
     have hf3 : f = 3 := by
@@ -1919,18 +1805,6 @@ theorem k328det_famPSpTwo :
     exact LieModel.of_mulEquiv eAll.symm (Or.inl ⟨by decide, hmodel⟩)
 
 open CFSG.Open (StatedOmega StatedQuadMinus)
-
-private lemma k328dom2_omegaPolarGram_isometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
-    Matrix.transpose ((b : Matrix ι ι K).map (RingHom.id K)) *
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) * (b : Matrix ι ι K) =
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
-  have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
-    fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-      (f := ⇑Φ) hb v
-  have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
-  simpa [Matrix.map_id,
-    CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
 
 private theorem k328dom2_bound_six {f c : ℕ}
     (h : (2 ^ f) ^ 6 ≤ c) (hc : c < 2 ^ 24) : f ≤ 3 := by
@@ -2051,8 +1925,8 @@ private theorem k328dom2_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
     rw [h8] at hle
     nlinarith
   let Gm : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit Gm.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose Gm = Gm := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit Gm.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose Gm = Gm := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s ∈ ({b} : Set (GL ι K)), ∀ s' ∈ ({b} : Set (GL ι K)), Commute s s' := by
     intro s hs s' hs'
     rw [Set.mem_singleton_iff] at hs hs'
@@ -2062,14 +1936,14 @@ private theorem k328dom2_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
     intro s hs
     rw [Set.mem_singleton_iff] at hs
     subst hs
-    simpa [Gm, Matrix.map_id] using k328dom2_omegaPolarGram_isometry Φ hb
+    simpa [Gm, Matrix.map_id] using StandardType.omegaPolarGram_isometry Φ hb
   have hSUmap : ∀ s ∈ ({b} : Set (GL ι K)),
       Matrix.transpose ((s : Matrix ι ι K).map (RingHom.id K)) * Gm *
         (s : Matrix ι ι K) = Gm := by
     intro s hs
     rw [Set.mem_singleton_iff] at hs
     subst hs
-    simpa [Gm] using k328dom2_omegaPolarGram_isometry Φ hb
+    simpa [Gm] using StandardType.omegaPolarGram_isometry Φ hb
   obtain ⟨e, he, heε, -⟩ :=
     CFSG.StandardType.ClassicalPosition.exists_isPrimIdemIn_of_isPrimAdjIdemIn (RingHom.id K)
       (fun _ => rfl) (G := Gm) hG (by simpa [Matrix.map_id] using hGt) hS hSUmap hε
@@ -2140,7 +2014,7 @@ private theorem k328dom2_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
             ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
               hcompG.2.2))
       have hm2 : 2 ≤ m :=
-        CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hqsE
+        StandardType.l02qu4_two_le_of_isQuasisimple_statedSU hqsE
       have hQpow : Q = 2 ^ ((fk : ℕ) * d) := by
         dsimp only [Q]
         rw [hKcard2, ← pow_mul]
@@ -2180,7 +2054,7 @@ private theorem k328dom2_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
           rw [hEsu2, hd_eq1, mul_one]
         have hdat : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2
             (fk : ℕ) E :=
-          CFSG.ComponentClassification.RankTwoClassical.unitaryFieldData_of_card hEcard4
+          SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hEcard4
             (Nat.one_le_iff_ne_zero.mpr (ne_of_gt fk.pos))
         have hQ4 : Q = 2 ^ (fk : ℕ) := by rw [hQpow, hd_eq1, mul_one]
         have hX4 : ↥X ≃* ↥(StatedSU 4 (2 ^ (fk : ℕ)) E) := hm4 ▸ (hQ4 ▸ eX)
@@ -2222,7 +2096,7 @@ private theorem k328dom2_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
           ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
             hcompG.2.2))
     have hm2 : 2 ≤ m :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSL hqsE
+      StandardType.l02qu4_two_le_of_isQuasisimple_statedSL hqsE
     obtain ⟨fk, -, hKcard2⟩ := FiniteField.card K 2
     have hEchar2 : CharP E 2 := by
       refine charP_of_card_eq_prime_pow (p := 2) (f := (fk : ℕ) * d) ?_
@@ -2280,7 +2154,7 @@ theorem k328det_famPOmegaMinusTwo :
   let : Field K := hKfield
   let : Finite K := hKfin
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := k328dps2_charP hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Φ : QuadraticForm K (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K) :=
     CFSG.LieType.Universal.Spin.quadMinus 4 K b₀ c₀
   have hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate :=
@@ -2377,7 +2251,7 @@ theorem k328det_famPOmegaMinusTwo :
       exact hXcard
     have hcardSU : Nat.card (StatedSU 3 (Nat.card K) E) =
         (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of'
+      rw [SectionRank.OddCover.card_statedSU_three_of_card_eq_sq
         (K := E) (q := Nat.card K) hEcard', hKcard]
       ring
     have hf3 : f = 3 := by

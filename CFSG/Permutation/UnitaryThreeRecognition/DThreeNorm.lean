@@ -17,14 +17,6 @@ theorem torus_of_one (m : Kˣ) : hermitianTorusAction J m 1 = 1 := by
   · rw [torus_fst]; change (0 : K) * _ * _ = 0; ring
   · rw [torus_snd]; change (0 : K) * _ * _ = 0; ring
 
-theorem torus_inv_torus (m : Kˣ) (x : Coord J) :
-    hermitianTorusAction J m⁻¹ (hermitianTorusAction J m x) = x := by
-  rw [← torus_mul_apply, inv_mul_cancel, torus_one_apply]
-
-theorem torus_torus_inv (m : Kˣ) (x : Coord J) :
-    hermitianTorusAction J m (hermitianTorusAction J m⁻¹ x) = x := by
-  rw [← torus_mul_apply, mul_inv_cancel, torus_one_apply]
-
 theorem torus_ne_one {m : Kˣ} {x : Coord J} (hx : x ≠ 1) : hermitianTorusAction J m x ≠ 1 := by
   intro e
   apply hx

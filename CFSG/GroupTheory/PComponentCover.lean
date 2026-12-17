@@ -159,11 +159,11 @@ theorem exists_mem_inf_centralizer_sup {q₁ q₂ : ℕ} (hq₁ : q₁.Prime) (h
         (Subgroup.normal_subgroupOf_centralizer_normalizer (B₁ : Set X)))
   have hB₂D : B₂ ≤ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer (B₁ : Set X) : Subgroup X) : Set X) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_inf_of_le hB₂K (hB₂C₁.trans hC_NC)
+    Quasithin.H13.QRC.le_normalizer_inf hB₂K (hB₂C₁.trans hC_NC)
   have hDN' : K ⊓ Subgroup.centralizer (B₁ : Set X) ≤
       Subgroup.normalizer
         ((N ⊓ Subgroup.centralizer (B₁ : Set X) : Subgroup X) : Set X) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_inf_of_le
+    Quasithin.H13.QRC.le_normalizer_inf
       (inf_le_left.trans hKN) (inf_le_right.trans hC_NC)
   have hN'D : N ⊓ Subgroup.centralizer (B₁ : Set X) ≤
       K ⊓ Subgroup.centralizer (B₁ : Set X) :=

@@ -391,12 +391,12 @@ theorem t158CompUni_of (hUM : T171Sh.UniMarking) (hMI : T158MISetup)
   have hind : LargeEvenInduces θ (conjRel d) φ := M.ind ⟨d, hw.d_mem⟩
   have hcongr : MulAut.congr e φ =
       primeFormConjHom hUF (idGram K N) ⟨A₀, hA₀⟩ :=
-    congr_statedProjEquivPrimeFormOne_projConj (a := N) (n := m) hUF (by omega)
+    T171Sh.congr_statedProj_projConj (a := N) (n := m) hUF (by omega)
       (M.mat ⟨d, hw.d_mem⟩) (hS (M.mem ⟨d, hw.d_mem⟩)) c₀ hA₀
   have hfix : fixSubgroup (primeFormConjHom hUF (idGram K N) ⟨A₀, hA₀⟩) =
       (fixSubgroup φ).map e.toMonoidHom := by
     rw [← hcongr]
-    exact fixSubgroup_congr e φ
+    exact MovingAround.Inputs256k.fixSubgroup_congr_k e φ
   have hJbar : GLAPComponent p (fixSubgroup φ)
       ((J.subgroupOf L).map (piCenterQuot θ)) :=
     glaPComponent_fixSubgroup_map_piCenterQuot hpre.prime (hpre.norm hpre.d_mem) hpre.pcomp θ hind

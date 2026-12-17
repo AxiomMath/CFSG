@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -44,7 +46,7 @@ theorem swap_case_type {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf t 
       have hsub : K ≤ K.comap (MulAut.conj t).toMonoidHom := by
         rw [← hK]
         refine sup_le (fun m hm => ?_) (fun m hm => ?_)
-        · apply mem_sup_right
+        · apply Subgroup.mem_sup_right
           rw [hconjM]
           change t * (t * m * t⁻¹) * t⁻¹ ∈ M
           have h1 : t * (t * m * t⁻¹) * t⁻¹ = m := by
@@ -52,7 +54,7 @@ theorem swap_case_type {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf t 
               _ = m := by rw [htt]; group
           rw [h1]
           exact hm
-        · apply mem_sup_left
+        · apply Subgroup.mem_sup_left
           exact (hconjM m).mp hm
       exact hsub hx
     intro x
@@ -114,13 +116,13 @@ theorem swap_case_type {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf t 
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       exact hsub hx
     · intro x hx
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       refine ⟨tb * x * tb⁻¹, hsub hx, ?_⟩
       change tb * (tb * x * tb⁻¹) * tb⁻¹ = x
       calc tb * (tb * x * tb⁻¹) * tb⁻¹ = (tb * tb) * x * (tb * tb)⁻¹ := by group
@@ -149,7 +151,7 @@ theorem swap_case_type {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf t 
     · intro hk
       have hkB : (k : H ⧸ N) ∈ B := hk
       have hk' : tb * (k : H ⧸ N) * tb⁻¹ ∈ A := (hAB_conj _).mp hkB
-      refine ⟨⟨_, mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
+      refine ⟨⟨_, Subgroup.mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
       change tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = k
       calc tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = (tb * tb) * k * (tb * tb)⁻¹ := by group
         _ = k := by rw [htb]; group
@@ -212,7 +214,7 @@ theorem swap_case_type {H : Type*} [Group H] [Finite H] {t : H} (ht : orderOf t 
       Subtype.ext (Subtype.ext (congrArg (fun z : N => (z : H)) h))
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp
       (hNcop.coprime_dvd_right (Subgroup.card_dvd_of_injective ι hι))
-  have hzp : ∀ c ∈ zpowers t, c = 1 ∨ c = t := fun c hc => eq_one_or_eq_of_mem_zpowers htt hc
+  have hzp : ∀ c ∈ zpowers t, c = 1 ∨ c = t := fun c hc => mem_zpowers_involution htt hc
   have htN : zpowers t ≤ normalizer (K : Set H) := by
     rw [zpowers_le, mem_normalizer_iff]
     exact htK

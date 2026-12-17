@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.BranchC3
 public import CFSG.CGT.PushingUpLit.SolKNA.Lemma14
 import CFSG.RankThree.GF2n.Tim78Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,8 +13,7 @@ namespace CFSG.CGT.PushingUpLit.SolKNA
 set_option linter.unusedSectionVars false
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.CGT.PushingUpLit.SolKAb
-open CFSG.RankThree.GF2n (inf_conjSubgroup_eq_bot_of_isTI conjSubgroup_eq_self_iff
-  isTI_conjSubgroup conjSubgroup_eq_of_isTI exists_mul_of_mem_sup)
+open CFSG.RankThree.GF2n (inf_conjSubgroup_eq_bot_of_isTI isTI_conjSubgroup conjSubgroup_eq_of_isTI)
 open CFSG.RankThree.GF2n.Tim77 (mem_normalizer_of_commute_of_isTI)
 open CFSG.ComponentClassification.AschbacherTightEmbedding (rightConjugate rightConjugate_card
   mem_rightConjugate_iff rightConjugate_mul rightConjugate_eq_self_iff)
@@ -21,31 +22,13 @@ open CFSG.Open (IsElemAbelian)
 
 variable {G : Type} [Group G]
 
-theorem commute_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {c t : G}
-    (hc : c ∈ A ⊓ Subgroup.normalizer (B : Set G))
-    (ht : t ∈ B ⊓ Subgroup.normalizer (A : Set G)) : c * t = t * c := by
-  obtain ⟨hcA, hcB⟩ := hc
-  obtain ⟨htB, htA⟩ := ht
-  have h1 : c * t * c⁻¹ * t⁻¹ ∈ B :=
-    B.mul_mem ((Subgroup.mem_normalizer_iff.mp hcB t).mp htB) (B.inv_mem htB)
-  have h2 : c * t * c⁻¹ * t⁻¹ ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp htA c⁻¹).mp (A.inv_mem hcA)
-    have e : c * t * c⁻¹ * t⁻¹ = c * (t * c⁻¹ * t⁻¹) := by group
-    rw [e]
-    exact A.mul_mem hcA this
-  have h3 : c * t * c⁻¹ * t⁻¹ ∈ A ⊓ B := ⟨h2, h1⟩
-  rw [hAB, Subgroup.mem_bot] at h3
-  have h4 : c * t * c⁻¹ = t := mul_inv_eq_one.mp h3
-  calc c * t = c * t * c⁻¹ * c := by group
-    _ = t * c := by rw [h4]
-
 theorem sup_inf_normalizer_eq {A B : Subgroup G}
     (hBA : B ≤ Subgroup.normalizer (A : Set G)) :
     (A ⊔ B) ⊓ Subgroup.normalizer (B : Set G) = (A ⊓ Subgroup.normalizer (B : Set G)) ⊔ B := by
   apply le_antisymm
   · intro x hx
     obtain ⟨hxS, hxN⟩ := hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hBA hxS
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup hBA hxS
     have ha' : a ∈ Subgroup.normalizer (B : Set G) := by
       have e : a = (a * b) * b⁻¹ := by group
       rw [e]
@@ -62,7 +45,7 @@ theorem inf_rightConjugate_eq_bot {R : Subgroup G} {g : G} (hTI : IsTI R)
   have h : rightConjugate R g = conjSubgroup g⁻¹ R := rfl
   rw [h]
   refine inf_conjSubgroup_eq_bot_of_isTI hTI fun heq => hg ?_
-  have := (Subgroup.normalizer (R : Set G)).inv_mem (conjSubgroup_eq_self_iff.mp heq)
+  have := (Subgroup.normalizer (R : Set G)).inv_mem (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq)
   simpa using this
 
 theorem inf_normalizer_rightConjugate_eq {R T : Subgroup G} {g : G} (hTI : IsTI R)
@@ -80,7 +63,7 @@ theorem inf_normalizer_rightConjugate_eq {R T : Subgroup G} {g : G} (hTI : IsTI 
     have ht' : t ∈ rightConjugate R g ⊓ Subgroup.normalizer (R : Set G) := by
       rw [← hT]
       exact ht
-    exact (commute_of_inf_eq_bot hinf hc ht').symm
+    exact (perpP_comm_of_inf_bot hinf hc ht').symm
   · intro hc
     refine ⟨hc.1, ?_⟩
     obtain ⟨⟨t₀, ht₀⟩, ht₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hT0
@@ -149,7 +132,7 @@ theorem inf_normalizer_L_eq {R T L : Subgroup G} {g : G} (hTI : IsTI R)
     have hl' : l ∈ R ⊓ Subgroup.normalizer (rightConjugate R g : Set G) := by
       rw [← hL]
       exact hl
-    exact commute_of_inf_eq_bot hinf hl' hx
+    exact perpP_comm_of_inf_bot hinf hl' hx
 
 theorem isTI_L {R T L : Subgroup G} {g : G} (hTI : IsTI R)
     (hg : g ∉ Subgroup.normalizer (R : Set G))
@@ -159,7 +142,7 @@ theorem isTI_L {R T L : Subgroup G} {g : G} (hTI : IsTI R)
   intro x hx hne
   have hLR : L ≤ R := by rw [hL]; exact inf_le_left
   have hLN : L ≤ Subgroup.normalizer (rightConjugate R g : Set G) := by rw [hL]; exact inf_le_right
-  obtain ⟨r', hr', l, hl, rfl⟩ := exists_mul_of_mem_sup hLN hx
+  obtain ⟨r', hr', l, hl, rfl⟩ := exists_mul_of_sup hLN hx
   have hne' : R ⊓ rightConjugate R (r' * l) ≠ ⊥ := by
     intro hbot
     apply hne

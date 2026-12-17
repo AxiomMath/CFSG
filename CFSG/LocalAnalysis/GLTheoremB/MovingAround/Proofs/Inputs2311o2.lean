@@ -8,6 +8,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Levi
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8TwLayer
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -52,9 +54,9 @@ theorem exists_le_closure_hyperRSet_of_layer {G H : Type*} [Group G] [Group H] [
   have hcommAB : ∀ a ∈ A, ∀ f ∈ B.map P.subtype, a * f = f * a :=
     fun a ha f hf => (hcomm f (hB'P hf) a ha).symm
   have hdAB : Disjoint A (B.map P.subtype) := Disjoint.mono_right hB'P hdisj
-  refine ⟨A ⊔ B.map P.subtype, ExcHigh.isElemAbelian_sup_of_commute hAel hB'el hcommAB, ?_,
+  refine ⟨A ⊔ B.map P.subtype, IsElemAbelian.sup_of_commute hAel hB'el hcommAB, ?_,
     le_closure_hyperRSet_of_layer hp hAc hB'c hdAB hcommAB hcomm hP8⟩
-  rw [ExcHigh.card_sup_eq_mul_of_commute_disjoint hcommAB hdAB, hAc, hB'c]
+  rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcommAB hdAB, hAc, hB'c]
   ring
 
 section Cubes
@@ -162,16 +164,16 @@ theorem exists_top_le_closure_hyperRSet_E8 (q : TauCeti.PrimePower)
     · exact ExcHigh.sylowTorus_cat_E8_three hv hp hp7 hpq he
     · exact ExcHigh.sylowTorus_cat_E8_six hv hp hp7 hpq he
   have hWc : Nat.card ↥(V₁ ⊔ V₂) = p ^ 4 := by
-    rw [ExcHigh.card_sup_eq_mul_of_commute_disjoint hcomm hd, hV₁c, hV₂c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hd, hV₁c, hV₂c]
     ring
   obtain ⟨x, hx⟩ := ExcHigh.exists_conj_of_sylowTorus_cube hp (hS.of_mulEquiv e8)
     (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hVel e8.toMonoidHom)
     (by rw [Subgroup.card_map_of_injective e8.injective, hVc])
-    (ExcHigh.isElemAbelian_sup_of_commute hV₁ hV₂ hcomm) hWc
+    (IsElemAbelian.sup_of_commute hV₁ hV₂ hcomm) hWc
   have hP' := map_le_closure_hyperRSet (MulAut.conj x) (map_le_closure_hyperRSet e8 hPV)
   rw [← hx] at hP'
   have hQ' : CFSG.Open.IsQuasisimple ↥((P.map e8.toMonoidHom).map (MulAut.conj x).toMonoidHom) :=
-    ExcHigh.quasisimple_of_mulEquiv_levi ((P.equivMapOfInjective e8.toMonoidHom e8.injective).trans
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv ((P.equivMapOfInjective e8.toMonoidHom e8.injective).trans
       ((P.map e8.toMonoidHom).equivMapOfInjective (MulAut.conj x).toMonoidHom
         (MulEquiv.injective (MulAut.conj x)))) hQ
   have hPc' : ordTrialityD4 q.card ^ 2 <
@@ -216,7 +218,7 @@ theorem uniSeitzPlanes_E8ThreeSix_inner_even :
   rintro d p hp hp2 hpd hex E hE hc ⟨-, hp5, -, hin, -, q, hq, hord⟩
   refine uniSeitzPlanes_E8ThreeSix_inner d p hp hp2 hpd hex E hE hc ⟨hin, ?_, q, hq, hord⟩
   rcases hord with h | h
-  · exact ExcHigh.seven_le_of_orderOf_three hp hp5 h
+  · exact seven_le_of_orderOf_three hp hp5 h
   · exact ExcHigh.seven_le_of_orderOf_six hp h
 
 end E8ThreeSix

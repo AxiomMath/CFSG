@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Complement
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisTools
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_pow_of_conj_extremal (hn : 3 ≤ n) {ι : L4Model n →* G}
   obtain ⟨x, hx, hxr⟩ := (hmemM _).1 (Subgroup.mem_comap.1 hrA')
   refine ⟨x, hx, hι ?_⟩
   have h1 : k⁻¹ * ι a * k = k⁻¹ * ι x ^ 2 ^ (n - 1) * k := by
-    rw [hka, hbr, map_pow, ← hxr, GHarris.conj_pow_inv]
+    rw [hka, hbr, map_pow, ← hxr, conj_pow_inv]
   rw [map_pow]
   simpa using h1
 

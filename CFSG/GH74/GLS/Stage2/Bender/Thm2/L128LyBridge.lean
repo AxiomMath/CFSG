@@ -9,32 +9,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.L128
 
 open Subgroup CFSG CFSG.Blueprint
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := ⟨h.1⟩
-  refine ⟨hperf, h.2, ?_⟩
-  by_contra hab
-  have hcomm : ∀ x y : Q ⧸ center Q, x * y = y * x := by
-    intro x y
-    by_contra hne
-    exact hab ⟨x, y, hne⟩
-  have hsimple : IsSimpleGroup (Q ⧸ center Q) := h.2
-  have hperf' : Group.IsPerfect (Q ⧸ center Q) :=
-    Group.IsPerfect.ofSurjective (G := Q) (G' := Q ⧸ center Q) (f := QuotientGroup.mk' (center Q))
-      (QuotientGroup.mk'_surjective _)
-  have hbot : _root_.commutator (Q ⧸ center Q) = ⊥ := by
-    rw [_root_.commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcomm y x
-  have htop : (⊤ : Subgroup (Q ⧸ center Q)) = ⊥ :=
-    (Group.IsPerfect.commutator_eq_top (G := Q ⧸ center Q)).symm.trans hbot
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ center Q)
-  have hxbot : x ∈ (⊥ : Subgroup (Q ⧸ center Q)) := htop ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp hxbot)
-
 section LyJ
 
 open Certificates.certificate3085 (lySeed)

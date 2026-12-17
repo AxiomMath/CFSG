@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAType
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeACover
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -33,7 +34,7 @@ theorem centThreeA_MGriess_of_zeta {ζ : MGriess} (hζ3 : orderOf ζ = 3)
   have hOT : OddTypeOrdersCF tGriess xGriess :=
     oddTypeOrdersCF_MGriess I hex monster_clauses_MGriess.1
       (natCard_cent_tGriess_of monster_clauses_MGriess.2.2)
-      CFSG.Sporadic.Presentation.Th.finite_card_le CFSG.Monster.Existence.Compat.card_nativeTh
+      Certificates.certificate9131 Monster.Existence.natCard_Th_eq_monsterThOrder
       exists_hn_two_point'
   have hcls : IsConj tGriess α := by
     rcases (CFSG.YGroups.Y443.monster_clauses_MGriess).2.1 α hα2 with h | h

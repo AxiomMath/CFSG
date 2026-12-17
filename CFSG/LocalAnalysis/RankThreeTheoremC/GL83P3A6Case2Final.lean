@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Odd
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Struct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 @[expose] public section
 
@@ -50,12 +51,12 @@ theorem edge_of_inV {G : Type} [Group G] [Finite G] {M O : Subgroup G} {x e₂ e
   · exact h
   · by_cases hu1 : u = 1
     · rw [hu1]; exact one_mem _
-    have hzp : zpowers u = zpowers e₂ := zpowers_eq_of_mem hf.e₂_pow hf.e₂_ne h hu1
+    have hzp : zpowers u = zpowers e₂ := uc611_zpowers_eq_of_mem hf.e₂_pow hf.e₂_ne h hu1
     have he₂U : e₂ ∈ U := (zpowers_le.mpr hu) (by rw [hzp]; exact mem_zpowers e₂)
     exact (key e₂ t hf.e₂_pow hf.e₂_ne he₂J he₂U hf.t_x).elim
   · by_cases hu1 : u = 1
     · rw [hu1]; exact one_mem _
-    have hzp : zpowers u = zpowers e₃ := zpowers_eq_of_mem hf.e₃_pow hf.e₃_ne h hu1
+    have hzp : zpowers u = zpowers e₃ := uc611_zpowers_eq_of_mem hf.e₃_pow hf.e₃_ne h hu1
     have he₃U : e₃ ∈ U := (zpowers_le.mpr hu) (by rw [hzp]; exact mem_zpowers e₃)
     exact (key e₃ (t * t) hf.e₃_pow hf.e₃_ne he₃J he₃U hf.e₃_eq.symm).elim
 
@@ -131,16 +132,16 @@ theorem a6VICase2_of_layer (h2811 : KFact2811) (hLe8 : KFactPSp43ElemLe8)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
       rw [hg] at h
       exact (zpowers_le.mp h)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have he₂x : e₂ ∉ zpowers x := fun h => hf.e₂_ne (by
     have : e₂ ∈ (zpowers e₂ ⊔ zpowers e₃) ⊓ zpowers x :=
-      ⟨mem_sup_left (mem_zpowers e₂), h⟩
+      ⟨Subgroup.mem_sup_left (mem_zpowers e₂), h⟩
     rw [hf.ind_x] at this
     exact mem_bot.mp this)
   have he₃x : e₃ ∉ zpowers x := fun h => hf.e₃_ne (by
     have : e₃ ∈ (zpowers e₂ ⊔ zpowers e₃) ⊓ zpowers x :=
-      ⟨mem_sup_right (mem_zpowers e₃), h⟩
+      ⟨Subgroup.mem_sup_right (mem_zpowers e₃), h⟩
     rw [hf.ind_x] at this
     exact mem_bot.mp this)
   have he₂J : e₂ ∈ J := hxe e₂ t hf.t_x he₂x h2Q

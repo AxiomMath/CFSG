@@ -20,7 +20,7 @@ theorem i167COrth_catalogIs_plus {S : Type} [Group S] {n f : ℕ}
     Or.inl (show n = n ∧ q.card = 2 ^ f from ⟨rfl, ?_⟩), ⟨e⟩⟩
   rw [TauCeti.PrimePower.card_def, hqp, hqf]
 
-private theorem i167COrth_catalogIs_minus_aux1 {S : Type} [Group S] {n f : ℕ}
+public theorem i167COrth_catalogIs_minus_aux1 {S : Type} [Group S] {n f : ℕ}
     (h : StatedClassicalModel S .POmegaMinus n 2 f) : catalogIs S (isOmMA n (2 ^ f)) := by
   obtain ⟨hadm, K, hfield, hfinite, hK, b, c, hirr, ⟨θ⟩⟩ := h
   let _ := hfield
@@ -39,7 +39,7 @@ private theorem i167COrth_catalogIs_minus_aux1 {S : Type} [Group S] {n f : ℕ}
       simp [TauCeti.ValidLieTypeIndex.fieldOrder, q, hK])
   have _ : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField
       ⟨TauCeti.LieTypeIndex.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := CFSG.Adapters.RankTwoModelTransports.statedProjCongr
@@ -51,10 +51,6 @@ private theorem i167COrth_catalogIs_minus_aux1 {S : Type} [Group S] {n f : ℕ}
   exact ⟨TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedD n q, hv⟩,
     Or.inl (show n = n ∧ q.card = 2 ^ f from ⟨rfl, by rw [TauCeti.PrimePower.card_def]⟩),
     ⟨((θ.trans e1).trans e2).trans eT.symm⟩⟩
-
-theorem i167COrth_catalogIs_minus {S : Type} [Group S] {n f : ℕ}
-    (h : StatedClassicalModel S .POmegaMinus n 2 f) : catalogIs S (isOmMA n (2 ^ f)) := by
-  exact i167COrth_catalogIs_minus_aux1 h
 
 theorem i167COrth_admissible_plus {G : Type} [Group G] {n f : ℕ}
     (h : StatedClassicalModel G .POmegaPlus n 2 f) : 1 ≤ f ∧ 4 ≤ n := by
@@ -75,7 +71,7 @@ theorem i167COrth_catalog_of_innDiag {S : Type} [Group S] [Finite S] {labK : GLA
   · obtain ⟨hf, hn⟩ := i167COrth_admissible_plus hmod
     exact ⟨hn, hf, Or.inl (i167COrth_catalogIs_plus hmod)⟩
   · obtain ⟨hf, hn⟩ := i167COrth_admissible_minus hmod
-    exact ⟨hn, hf, Or.inr (i167COrth_catalogIs_minus hmod)⟩
+    exact ⟨hn, hf, Or.inr (i167COrth_catalogIs_minus_aux1 hmod)⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.I167
 

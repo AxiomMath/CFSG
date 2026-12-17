@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OddProjectivePairExclusion
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -15,11 +16,6 @@ namespace S3T4
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem exists_fin_ne {r : ℕ} (hr : 2 ≤ r) (i : Fin r) : ∃ j : Fin r, j ≠ i := by
-  by_cases hi : (i : ℕ) = 0
-  · exact ⟨⟨1, by omega⟩, fun h => by rw [← h] at hi; simp at hi⟩
-  · exact ⟨⟨0, by omega⟩, fun h => hi (by rw [← h])⟩
-
 theorem le_of_forall_sub_mem (htwo : (2 : K) ≠ 0) {A W A' : Submodule K (Fin n → K)}
     (hAW : IsCompl A W) (hA2 : 2 ≤ Module.finrank K A)
     (h : ∀ g ∈ summandSpecialLinear A W, ∀ x : Fin n → K,
@@ -27,7 +23,7 @@ theorem le_of_forall_sub_mem (htwo : (2 : K) ≠ 0) {A W A' : Submodule K (Fin n
   set b := Module.finBasis K A
   have hbi : ∀ i, (b i : Fin n → K) ∈ A' := by
     intro i
-    obtain ⟨j, hj⟩ := exists_fin_ne hA2 i
+    obtain ⟨j, hj⟩ := exists_ne_of_two_le hA2 i
     have hg := summandDiagonal_mem hAW b (signs i j) (signs_mul_self i j) (prod_signs i j)
     have h1 := h _ hg (b i)
     rw [summandDiagonal_mulVec_basis, signs_left hj.symm] at h1
@@ -51,7 +47,7 @@ theorem eq_zero_of_forall_fix (htwo : (2 : K) ≠ 0) {A W : Submodule K (Fin n �
   set b := Module.finBasis K A
   have hc : ∀ i, b.repr ⟨a, ha⟩ i = 0 := by
     intro i
-    obtain ⟨j, hj⟩ := exists_fin_ne hA2 i
+    obtain ⟨j, hj⟩ := exists_ne_of_two_le hA2 i
     have hg := summandDiagonal_mem hAW b (signs i j) (signs_mul_self i j) (prod_signs i j)
     have h1 := h _ hg
     rw [summandDiagonal_mulVec, summandDiagonalMap_left hAW b _ ⟨a, ha⟩] at h1
@@ -63,7 +59,7 @@ theorem eq_zero_of_forall_fix (htwo : (2 : K) ≠ 0) {A W : Submodule K (Fin n �
     have h4 : (2 : K) * b.repr ⟨a, ha⟩ i = 0 := by linear_combination -h3
     exact (mul_eq_zero.1 h4).resolve_left htwo
   have h0 : (⟨a, ha⟩ : A) = 0 :=
-    b.ext_elem fun i => by rw [hc i, map_zero, Finsupp.zero_apply]
+    b.ext_elem fun i => by rw [hc i, map_zero, zero_apply]
   exact congrArg Subtype.val h0
 
 theorem le_of_summandSL_eq (htwo : (2 : K) ≠ 0) {A₁ W₁ A₂ W₂ : Submodule K (Fin n → K)}

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineStruct
 public import CFSG.Quasithin.Background.RonanD33
 public import CFSG.Goldschmidt.Steps.G37Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,7 +26,7 @@ theorem nineFrattini_le (X : Subgroup G) : nineFrattini X ≤ X :=
 omit [Finite G] in
 theorem normalizer_le_normalizer_nineFrattini (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (nineFrattini X : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (K := frattini ↥X)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (K := frattini ↥X)
 
 theorem eq_of_sup_nineFrattini_eq {Z X : Subgroup G} (hZX : Z ≤ X)
     (h : Z ⊔ nineFrattini X = X) : Z = X := by
@@ -49,7 +51,7 @@ theorem inf_sup_le_frattiniR {N X K : Subgroup G} (hXK : X ≤ K)
   have hXR : X ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     hXK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
   obtain ⟨x, hx, r, hr, hxr⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hXR (by rwa [sup_comm] at hcRX)
+    gmh_exists_mul_of_mem_sup hXR (by rwa [sup_comm] at hcRX)
   have hxZ : x ∈ X ⊓ (N ⊔ pCoreOf 2 K) := by
     refine ⟨hx, ?_⟩
     have hx' : x = c * r⁻¹ := by rw [← hxr]; group
@@ -86,12 +88,12 @@ theorem normal_le_frattiniR_or (h : TwoPTwoIrred K S X p) {N : Subgroup G} (hNK 
       intro z
       constructor
       · intro hz
-        exact RonanD33.conj_mem_sup
+        exact conj_mem_sup_of_forall
           (fun n hn => (Subgroup.mem_normalizer_iff.mp (hKN hsK) n).mp hn)
           (fun r hr => (Subgroup.mem_normalizer_iff.mp (hKR hsK) r).mp hr) hz
       · intro hz
         have hsK' : s⁻¹ ∈ K := K.inv_mem hsK
-        have h2 := RonanD33.conj_mem_sup
+        have h2 := conj_mem_sup_of_forall
           (fun n hn => (Subgroup.mem_normalizer_iff.mp (hKN hsK') n).mp hn)
           (fun r hr => (Subgroup.mem_normalizer_iff.mp (hKR hsK') r).mp hr) hz
         have heq : s⁻¹ * (s * z * s⁻¹) * (s⁻¹)⁻¹ = z := by group
@@ -116,7 +118,7 @@ theorem normal_le_frattiniR_or (h : TwoPTwoIrred K S X p) {N : Subgroup G} (hNK 
       intro z
       constructor
       · intro hz
-        exact RonanD33.conj_mem_sup
+        exact conj_mem_sup_of_forall
           (fun a ha => (Subgroup.mem_normalizer_iff.mp hsZ a).mp ha)
           (fun a ha => (Subgroup.mem_normalizer_iff.mp hsΦ a).mp ha) hz
       · intro hz
@@ -124,7 +126,7 @@ theorem normal_le_frattiniR_or (h : TwoPTwoIrred K S X p) {N : Subgroup G} (hNK 
             ((X ⊓ (N ⊔ pCoreOf 2 K) : Subgroup G) : Set G) := Subgroup.inv_mem _ hsZ
         have hsΦ' : s⁻¹ ∈ Subgroup.normalizer (nineFrattini X : Set G) :=
           Subgroup.inv_mem _ hsΦ
-        have h2 := RonanD33.conj_mem_sup
+        have h2 := conj_mem_sup_of_forall
           (fun a ha => (Subgroup.mem_normalizer_iff.mp hsZ' a).mp ha)
           (fun a ha => (Subgroup.mem_normalizer_iff.mp hsΦ' a).mp ha) hz
         have heq : s⁻¹ * (s * z * s⁻¹) * (s⁻¹)⁻¹ = z := by group
@@ -166,7 +168,7 @@ theorem normal_le_frattiniR_or (h : TwoPTwoIrred K S X p) {N : Subgroup G} (hNK 
         · simp
         · exact (Nat.coprime_pow_right_iff (Nat.succ_pos j) m 2).mpr
             (Nat.coprime_two_right.mpr hm_odd)
-      refine RonanD33.mem_of_pow_mem_of_coprime hcop ?_ ?_
+      refine mem_of_pow_mem_of_pow_mem hcop ?_ ?_
       · refine Subgroup.mem_sup_left (hb (n ^ m) (N.pow_mem hn m) k ?_)
         rw [← pow_mul]
         have hm : m * 2 ^ k = orderOf n := by rw [horder, mul_comm]

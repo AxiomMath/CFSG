@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -28,14 +29,6 @@ theorem ExcParabolicPlaneOn.of_cover {S S₁ S₂ : TauCeti.LieTypeIndex → ℕ
     rcases hcov d.1 p hp hp2 hS with h | h
     · exact h₁ d p hp hp2 hpd hex h hr
     · exact h₂ d p hp hp2 hpd hex h hr
-
-theorem eq_three_or_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have h2 := hp.two_le
-  rcases (by omega : p = 3 ∨ p = 4 ∨ 5 ≤ p) with h | h | h
-  · exact Or.inl h
-  · subst h
-    exact absurd hp (by norm_num)
-  · exact Or.inr h
 
 @[expose] def ExcPlaneSuzuki : Prop := ExcParabolicPlaneOn fun d _ => IsSuzukiIndex d
 
@@ -94,14 +87,14 @@ theorem excParabolicPlane_of_parts (hF : ExcParabolicPlaneFree) (hR : ExcParabol
   intro d p hp hp2 hpd hex hnc hr
   rcases (not_isClassicalIndex_iff d.1).mp hnc with
     ((hd | hd | hd | hd | hd) | (hd | hd)) | (hd | hd | hd | hd)
-  · rcases eq_three_or_five_le hp hp2 with h3 | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with h3 | h5
     · exact hR.g2Three d p hp hp2 hpd hex ⟨hd, h3⟩ hr
     · exact hF.g2Five d p hp hp2 hpd hex ⟨hd, h5⟩ hr
   · exact hR.f4 d p hp hp2 hpd hex hd hr
   · exact hR.e6 d p hp hp2 hpd hex hd hr
   · exact hR.e7 d p hp hp2 hpd hex hd hr
   · exact hR.e8 d p hp hp2 hpd hex hd hr
-  · rcases eq_three_or_five_le hp hp2 with h3 | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with h3 | h5
     · exact hR.trialityThree d p hp hp2 hpd hex ⟨hd, h3⟩ hr
     · by_cases hc : d.1.characteristic = 2
       · exact hF.trialityEvenFive d p hp hp2 hpd hex ⟨hd, h5, hc⟩ hr
@@ -109,7 +102,7 @@ theorem excParabolicPlane_of_parts (hF : ExcParabolicPlaneFree) (hR : ExcParabol
   · exact hR.twistedE6 d p hp hp2 hpd hex hd hr
   · exact hF.suzuki d p hp hp2 hpd hex hd hr
   · exact hF.reeG2 d p hp hp2 hpd hex hd hr
-  · rcases eq_three_or_five_le hp hp2 with h3 | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with h3 | h5
     · exact hR.reeF4Three d p hp hp2 hpd hex ⟨hd, h3⟩ hr
     · exact hF.reeF4Five d p hp hp2 hpd hex ⟨hd, h5⟩ hr
   · exact hF.tits d p hp hp2 hpd hex hd hr

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixtee
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Stab
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -46,7 +48,7 @@ theorem k_K_Omega4Plus_nonsingPoint_holds : K_Omega4Plus_nonsingPoint := by
       _ ≤ 2 ^ n := Nat.pow_le_pow_of_le (by norm_num) hn2
   have hpq : p ∣ Nat.card F + 1 := by
     rw [hF]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   let S : OmegaModel W := omegaModelOfCoords h4 ψ
   have hSH : S.omega ≤ H := omegaModelOfCoords_omega_le h4 ε ψ hψ
   have hQ : S.Q v ≠ 0 := by
@@ -57,7 +59,7 @@ theorem k_K_Omega4Plus_nonsingPoint_holds : K_Omega4Plus_nonsingPoint := by
     exact hSH (S.omega0_le_omega he.1)
   · rw [S.card_ptCent_omega0 hQ]
     exact dvd_mul_of_dvd_right
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_sq_sub_one hpq) (Nat.card S.K)
+      (dvd_sq_sub_one_of_dvd_add_one hpq) (Nat.card S.K)
   · intro e he
     have h2 : e • v = v := MulAction.mem_stabilizer_iff.mp he.2
     simpa [MulAut.smul_def] using h2

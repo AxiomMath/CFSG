@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartTwoThreeCent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,31 +45,7 @@ theorem qtwoDB3_range_normal (h : UnitaryFieldData 2 1 F0) (hm : 5 ≤ m)
   rw [qtwoDB3_m2b_mem_range_iff_uFactor_eq_one h hm3 hq, map_commutatorElement, hβ',
     commutatorElement_one_right]
 
-private theorem qtwoDB3_m2b_diag_conjTr_mul (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) :
-    CFSG.LieType.Universal.Unitary.conjTr
-        (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1)
-        ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *
-      ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = 1 := by
-  classical
-  have : Fintype F0 := Fintype.ofFinite F0
-  have hcard : Fintype.card F0 = 4 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hF0
-  have h3 : ∀ i : Fin m, (c i : F0) ^ 3 = 1 := by
-    intro i
-    have h := FiniteField.pow_card_sub_one_eq_one (c i : F0) (c i).ne_zero
-    rw [hcard] at h
-    simpa using h
-  have hval : ((qTwoChartTwoThree_diag c : GL (Fin m) F0) :
-      Matrix (Fin m) (Fin m) F0) = Matrix.diagonal (fun i => (c i : F0)) := rfl
-  rw [hval, CFSG.LieType.Steinberg.conjTr_diagonal,
-    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  rw [CFSG.LieType.BorelTits.unitaryInvolution_apply, show (2 : ℕ) ^ 1 = 2 from rfl]
-  rw [show (c i : F0) ^ 2 * (c i : F0) = (c i : F0) ^ 3 by ring, h3 i]
-
-private theorem qtwoDB3_m2b_diag_mem_uU (h : UnitaryFieldData 2 1 F0)
+public theorem qtwoDB3_m2b_diag_mem_uU (h : UnitaryFieldData 2 1 F0)
     (hF0 : Nat.card F0 = 4) (c : Fin m → F0ˣ) : qTwoChartTwoThree_diag c ∈ uU h m := by
   rw [mem_uU]
   have hbar : (h.bar : F0 → F0) =
@@ -76,34 +53,7 @@ private theorem qtwoDB3_m2b_diag_mem_uU (h : UnitaryFieldData 2 1 F0)
     funext x
     rw [UnitaryFieldData.bar_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
   rw [hbar]
-  simpa [CFSG.LieType.Universal.Unitary.conjTr] using qtwoDB3_m2b_diag_conjTr_mul hF0 c
-
-private theorem qtwoDB3_m2b_card_comap {G H : Type*} [Group G] [Group H] [Finite G]
-    (f : G →* H) (S : Subgroup H) (hS : S ≤ f.range) :
-    Nat.card (S.comap f) = Nat.card f.ker * Nat.card S := by
-  classical
-  let f' : ↥(S.comap f) →* S :=
-    { toFun := fun x => ⟨f (x : G), x.2⟩
-      map_one' := Subtype.ext (map_one f)
-      map_mul' := fun a b => Subtype.ext (map_mul f (a : G) (b : G)) }
-  have hsurj : Function.Surjective f' := by
-    intro y
-    obtain ⟨x, hx⟩ := MonoidHom.mem_range.1 (hS y.2)
-    exact ⟨⟨x, by show f x ∈ S; rw [hx]; exact y.2⟩, Subtype.ext hx⟩
-  have hker_le : f.ker ≤ S.comap f := by
-    intro x hx
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.1 hx]
-    exact S.one_mem
-  have hker : f'.ker = (f.ker).subgroupOf (S.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    exact Subtype.ext_iff
-  have hker_card : Nat.card f'.ker = Nat.card f.ker := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker_le).toEquiv
-  have h := Subgroup.card_ker_mul_card_of_surjective hsurj (f := f')
-  rw [hker_card] at h
-  exact h.symm
+  simpa [CFSG.LieType.Universal.Unitary.conjTr] using qTwoChartTwoThree_diag_conjTr_mul hF0 c
 
 omit [Finite F0] [CharP F0 2] in
 private theorem qtwoDB3_m2b_ker_le_center (h : UnitaryFieldData 2 1 F0) (hm : 3 ≤ m) :
@@ -217,7 +167,7 @@ theorem qtwoDB3_exists_U (h : UnitaryFieldData 2 1 F0) (hF0 : Nat.card F0 = 4) (
     rw [MonoidHom.mem_ker.1 hz]
     exact Kb.one_mem
   have hcardC : Nat.card C = Nat.card Z * Nat.card Kb := by
-    simpa [C, Z] using qtwoDB3_m2b_card_comap ι Kb hKI
+    simpa [C, Z] using r5d_card_comap ι Kb hKI
   have hZcenter : Z ≤ Subgroup.center ↥(uU h m) := by
     simpa [Z, ι] using qtwoDB3_m2b_ker_le_center h hm3
   have hZ_dvd : Nat.card Z ∣ 3 := by

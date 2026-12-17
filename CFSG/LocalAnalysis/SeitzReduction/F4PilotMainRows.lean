@@ -56,20 +56,16 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjugate_inv_eq_map (M : Subgroup G) (g : G) :
-    conjugate M g⁻¹ = M.map (MulAut.conj g).toMonoidHom := by
-  simp only [conjugate, inv_inv]
-
 theorem mem_normalizer_conjugate_inv {M : Subgroup G} {g t : G}
     (h : g⁻¹ * t * g ∈ normalizer (M : Set G)) : t ∈ normalizer (conjugate M g⁻¹ : Set G) := by
-  rw [conjugate_inv_eq_map, ← map_equiv_normalizer_eq]
+  rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj, ← map_equiv_normalizer_eq]
   refine ⟨g⁻¹ * t * g, h, ?_⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group
 
 theorem mem_normalizer_of_conjugate_inv_eq {M : Subgroup G} {g : G}
     (h : conjugate M g⁻¹ = M) : g ∈ normalizer (M : Set G) := by
-  rw [conjugate_inv_eq_map] at h
+  rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at h
   exact mem_normalizer_iff_map_conj_eq.2 h
 
 end Conj
@@ -187,5 +183,70 @@ theorem false_of_two (hcat : Sp6CatalogueClauses) (h2 : TwoRowsInput) {G : Type}
   exact h2 G L K e t hw X₀ hXJ₀ hcyc hX₀3 htX κ hκ
 
 end Two
+
+end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] {L : Subgroup G}
+
+public theorem subgroupToG_sup_q2p {K : Type} [Field K] (e : L ≃* adjointGroup .F4 K)
+    (A B : Subgroup (adjointGroup .F4 K)) :
+    subgroupToG e (A ⊔ B) = subgroupToG e A ⊔ subgroupToG e B := by
+  unfold subgroupToG
+  rw [Subgroup.map_sup, Subgroup.map_sup]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
+
+public theorem subgroupToG_trans_symm (e : L ≃* adjointGroup .F4 K) (ψ : MulAut (adjointGroup .F4 K))
+    (W : Subgroup (adjointGroup .F4 K)) :
+    subgroupToG (e.trans ψ.symm) W = subgroupToG e (W.map ψ.toMonoidHom) := by
+  unfold subgroupToG
+  congr 1
+  rw [Subgroup.map_map]
+  rfl
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
+
+public theorem subgroupToG_map_conj (e : L ≃* adjointGroup .F4 K) (W : Subgroup (adjointGroup .F4 K))
+    (m : adjointGroup .F4 K) :
+    subgroupToG e (W.map (MulAut.conj m).toMonoidHom) =
+      (subgroupToG e W).map (MulAut.conj ((e.symm m : L) : G)).toMonoidHom := by
+  unfold subgroupToG
+  rw [Subgroup.map_map, Subgroup.map_map, Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [MulAut.conj_apply]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
+
+public theorem card_centralizerPerfectCore_subgroupToG_map_conj [Finite G] (e : L ≃* adjointGroup .F4 K)
+    (W : Subgroup (adjointGroup .F4 K)) (m : adjointGroup .F4 K) :
+    Nat.card (centralizerPerfectCore (subgroupToG e (W.map (MulAut.conj m).toMonoidHom))) =
+      Nat.card (centralizerPerfectCore (subgroupToG e W)) := by
+  rw [subgroupToG_map_conj, ← map_centralizerPerfectCore]
+  exact Subgroup.card_map_of_injective (MulAut.conj ((e.symm m : L) : G)).injective
 
 end CFSG.SeitzReduction.F4Pilot

@@ -206,7 +206,7 @@ theorem le_sSup_of_a7
     rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
   have hnL3 : ¬ IsLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
     rintro ⟨p, e, hp, -, hiso⟩
-    exact not_isoLThreePi_of_card_eq_2520 hcard p e hiso
+    exact Item148Rank.not_isoLThreePi_of_card_2520 hcard p e hiso
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 KFacts.KS14.sporadicModels131 hD hZ hnL3
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set π := QuotientGroup.mk' θ with hπ
@@ -256,7 +256,7 @@ theorem eq_delta_of_gen' {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G
   refine le_antisymm (hgen.trans (sSup_le fun Q hQ => ?_)) (delta_le L)
   obtain ⟨hQL, hQ3, hAQ⟩ := hQ
   exact le_delta (mem_scriptQ_of_concl142 h142 h.zpowers_mem_omegaA
-    ⟨hQL.trans (h.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)), hQ3,
+    ⟨hQL.trans (h.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)), hQ3,
       hAQ⟩) hQL
 
 theorem mem_scriptY4_of_a7
@@ -267,7 +267,7 @@ theorem mem_scriptY4_of_a7
   have hD := h.toSec13Data
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   exact ⟨⟨hLtop, hD.le_normalizer⟩, eq_oPrimeResidualOf_of_sec15R h,
     eq_delta_of_gen' h h142 (le_sSup_of_a7 h131 h φ), h135 G A c L hD h.hypS_or_hypT⟩
 

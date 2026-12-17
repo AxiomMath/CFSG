@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59BNs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59BPar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzRTr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemFus
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

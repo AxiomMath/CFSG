@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTdict1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,34 +11,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
-
-private theorem eq_of_orderOf_eq_two {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype C := Fintype.ofFinite C
-  by_contra hxy
-  have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hy2 : y ^ 2 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  have hx1 : x ≠ 1 := by rintro rfl; rw [orderOf_one] at hx; norm_num at hx
-  have hy1 : y ≠ 1 := by rintro rfl; rw [orderOf_one] at hy; norm_num at hy
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hx2
-    · exact hy2
-  have hcard : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hx1, Ne.symm hy1⟩), Finset.card_pair hxy]
-  have := Finset.card_le_card hsub
-  change _ ≤ (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card at this
-  have h2 : (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card ≤ 2 := by
-    convert hle using 2
-  omega
 
 theorem cyc_of_isPGroup_cent (hS : HRSetting G L) {P : Subgroup G} (hP : IsPGroup 2 P)
     (hPC : P ≤ centralizer (L : Set G)) : IsCyclic ↥P := by
@@ -78,7 +51,7 @@ theorem s3_invol_cenH (hS : HRSetting G L) {c : G} (hc : c ∈ centIn s.H L)
   have : IsCyclic ↥K := cyc_of_isPGroup_cent hS hK2 hKC
   have hordc : orderOf (⟨c, hcK⟩ : ↥K) = 2 := (Subgroup.orderOf_mk c hcK).trans hc2
   have hordt : orderOf (⟨s.t, htK⟩ : ↥K) = 2 := (Subgroup.orderOf_mk s.t htK).trans s.t_order
-  simpa using Subtype.ext_iff.mp (eq_of_orderOf_eq_two hordc hordt)
+  simpa using Subtype.ext_iff.mp (eq_of_orderOf_two_of_isCyclic hordc hordt)
 
 theorem s3_Q_cyclic (hS : HRSetting G L) : IsCyclic ↥(s.T ⊓ centralizer (L : Set G)) :=
   cyc_of_isPGroup_cent hS s.sylow_T.2.1.to_inf_left inf_le_right
@@ -94,7 +67,7 @@ theorem s3_Q_invol (hS : HRSetting G L) {u : G} (hu : u ∈ s.T ⊓ centralizer 
     (Subgroup.orderOf_mk u hu).trans hu2
   have htord : orderOf (⟨s.t, htQ⟩ : ↥(s.T ⊓ centralizer (L : Set G))) = 2 :=
     (Subgroup.orderOf_mk s.t htQ).trans s.t_order
-  simpa using Subtype.ext_iff.mp (eq_of_orderOf_eq_two huord htord)
+  simpa using Subtype.ext_iff.mp (eq_of_orderOf_two_of_isCyclic huord htord)
 
 theorem s3_Q_sq_root (hS : HRSetting G L) {q₀ : G} (hq₀ : q₀ ∈ s.T ⊓ centralizer (L : Set G))
     (hq₀t : q₀ ∉ zpowers s.t) : ∃ q ∈ s.T ⊓ centralizer (L : Set G), q ^ 2 = s.t := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.S1567Y
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -13,14 +15,10 @@ namespace S1567
 
 section Abstract
 
-theorem card_mulAut_kleinFour (X : Type*) [Group X] [IsKleinFour X] : Nat.card (MulAut X) = 6 := by
-  rw [Nat.card_congr (CFSG.kleinFourAutomorphismEquivSymmetricThree X).toEquiv, Nat.card_perm]
-  simp [Nat.factorial]
-
 theorem mulAut_eq_one_of_commute_two_pow {X : Type*} [Group X] [IsKleinFour X] (ε γ : MulAut X)
     (hε1 : ε ≠ 1) (hε3 : ε ^ 3 = 1) (hc : ε * γ = γ * ε) (n : ℕ) (hγ : γ ^ 2 ^ n = 1) : γ = 1 := by
   by_contra hγ1
-  have hcard := card_mulAut_kleinFour X
+  have hcard := kleinFourAut_card X
   have hd1 : orderOf γ ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hγ
   have hd2 : orderOf γ ∣ 6 := hcard ▸ orderOf_dvd_natCard γ
   have hcop : Nat.Coprime (orderOf γ) 3 :=
@@ -28,24 +26,12 @@ theorem mulAut_eq_one_of_commute_two_pow {X : Type*} [Group X] [IsKleinFour X] (
   have hd : orderOf γ ∣ 2 := hcop.dvd_of_dvd_mul_right (by simpa using hd2)
   exact mulAut_noncomm ε γ hε1 hε3 hγ1 (orderOf_dvd_iff_pow_eq_one.mp hd) hc
 
-theorem eq_of_card_le_two {N : Type*} [Group N] [Finite N] (h : Nat.card N ≤ 2) {a b : N}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Fintype N := Fintype.ofFinite N
-  have h3 : ({1, a, b} : Finset N).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp [ha.symm, hb.symm]
-  have := Finset.card_le_univ ({1, a, b} : Finset N)
-  rw [h3, ← Nat.card_eq_fintype_card] at this
-  omega
-
 theorem eq_one_of_normal_two_group {X : Type*} [Group X] [IsKleinFour X] {H : Type*} [Group H]
     (φ : H →* MulAut X) {D : Subgroup H} (hD2 : ∀ d ∈ D, ∃ n : ℕ, φ d ^ 2 ^ n = 1) {h : H}
     (hhD : ∀ d ∈ D, h * d * h⁻¹ ∈ D) (hh1 : φ h ≠ 1) (hh3 : φ h ^ 3 = 1) (d : H) (hd : d ∈ D) :
     φ d = 1 := by
   classical
-  have hcard := card_mulAut_kleinFour X
+  have hcard := kleinFourAut_card X
   have : Finite (MulAut X) := Nat.finite_of_card_ne_zero (by omega)
   set N : Subgroup (MulAut X) := D.map φ with hN
   have hp : IsPGroup 2 ↥N := by
@@ -74,7 +60,7 @@ theorem eq_one_of_normal_two_group {X : Type*} [Group X] [IsKleinFour X] {H : Ty
     apply hne
     have := congrArg (fun z => (φ h)⁻¹ * z * φ h) h1
     simpa [mul_assoc] using this
-  have heq := eq_of_card_le_two hle (a := (⟨φ d, hγ⟩ : ↥N)) (b := ⟨_, hγ'⟩)
+  have heq := eq_of_ne_one_of_card_le_two hle (a := (⟨φ d, hγ⟩ : ↥N)) (b := ⟨_, hγ'⟩)
     (fun h0 => hne (congrArg Subtype.val h0)) (fun h0 => hγ'1 (congrArg Subtype.val h0))
   have hc : φ h * φ d = φ d * φ h := by
     have := congrArg Subtype.val heq

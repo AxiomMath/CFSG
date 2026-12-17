@@ -39,7 +39,7 @@ theorem sylow_hat_on {X Y : Type} [Group X] [Finite X] [Group Y]
   have hcardP : Nat.card (P : Subgroup X) = 3 ^ 5 := by
     rw [Sylow.card_eq_multiplicity, hcardX,
       show (460815505920 * 3 : ℕ) = 3 ^ 5 * 5689080320 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   obtain ⟨D, hn, hF, hN, hidx⟩ := hD
@@ -113,7 +113,7 @@ theorem inputONSylow_holds :
       (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
   have hD : AbelianSylowDatum (NativeSporadic.Carrier .ONan) 3 := abelianSylowDatum_ON_three
   have hcard : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   obtain ⟨π, hπ, hker⟩ := exists_surj_ker_center b' e
   exact sylow_hat_on hD hcard hperf hZ π hπ hker P
 

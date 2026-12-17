@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertD7Full
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08TestCertK
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -263,25 +264,23 @@ private lemma checkB2 : ∀ m : Fin 14, d7c0s m ⬝ᵥ c2 ≠ 0 →
   unfold FixesLine
   decide +kernel
 
-private lemma sgnSum01_ne : (0 : Fin 7) ≠ 1 := by decide
-
 private lemma checkN_z1 : ∀ (ν l : ZMod 3) (h : ((l * ν) • z1) ⬝ᵥ (ν • z1) = 2),
-    (refl (ν • z1) ((l * ν) • z1) h * sgnSum 0 1 sgnSum01_ne * refl (ν • z1) ((l * ν) • z1) h)
+    (refl (ν • z1) ((l * ν) • z1) h * sgnSum 0 1 l72_ne01 * refl (ν • z1) ((l * ν) • z1) h)
       (Pi.single 2 1) ∉ List.ofFn d7e1s := by
   decide +kernel
 
 private lemma checkN_z2 : ∀ (ν l : ZMod 3) (h : ((l * ν) • z2) ⬝ᵥ (ν • z2) = 2),
-    (refl (ν • z2) ((l * ν) • z2) h * sgnSum 0 1 sgnSum01_ne * refl (ν • z2) ((l * ν) • z2) h)
+    (refl (ν • z2) ((l * ν) • z2) h * sgnSum 0 1 l72_ne01 * refl (ν • z2) ((l * ν) • z2) h)
       (Pi.single 2 1) ∉ List.ofFn d7e1s := by
   decide +kernel
 
 private lemma checkN_x1 : ∀ (μ l : ZMod 3) (h : (l • xLast 7) ⬝ᵥ (μ • xLast 7) = 2),
-    ((t1 * refl (μ • xLast 7) (l • xLast 7) h * t1) * sgnSum 0 1 sgnSum01_ne *
+    ((t1 * refl (μ • xLast 7) (l • xLast 7) h * t1) * sgnSum 0 1 l72_ne01 *
       (t1 * refl (μ • xLast 7) (l • xLast 7) h * t1)) (Pi.single 2 1) ∉ List.ofFn d7e1s := by
   decide +kernel
 
 private lemma checkN_x2 : ∀ (μ l : ZMod 3) (h : (l • xLast 7) ⬝ᵥ (μ • xLast 7) = 2),
-    ((t2 * refl (μ • xLast 7) (l • xLast 7) h * t2) * sgnSum 0 1 sgnSum01_ne *
+    ((t2 * refl (μ • xLast 7) (l • xLast 7) h * t2) * sgnSum 0 1 l72_ne01 *
       (t2 * refl (μ • xLast 7) (l • xLast 7) h * t2)) (Pi.single 2 1) ∉ List.ofFn d7e1s := by
   decide +kernel
 
@@ -312,63 +311,6 @@ theorem d7f_sgnSum_mem : ∀ (i j : Fin 7) (h : i ≠ j),
   exact fun i j h =>
     sgnSum_eq_letLin i j h ▸ mem_of_reflCertB d7f_alphOK d7f_hgW d7f_refl (hF i j h).2
 
-private lemma d7_dot_zero_or_center {n : ℕ} {v c a : Vn n}
-    (hv : v ≠ 0) (hac : a ⬝ᵥ c = 2)
-    (hfix : FixesLine v (refl c a hac)) :
-    a ⬝ᵥ v = 0 ∨ ∃ μ : ZMod 3, c = μ • v := by
-  have hc0 : c ≠ 0 := by
-    intro h0
-    rw [h0, dotProduct_zero] at hac
-    exact (by decide : (2 : ZMod 3) ≠ 0) hac.symm
-  have hmul : ∀ x y : ZMod 3, x * y = 0 → x = 0 ∨ y = 0 := by decide +kernel
-  rcases hfix with h | h
-  · left
-    have h' : (a ⬝ᵥ v) • c = 0 := by
-      funext i
-      have hi := congrFun h i
-      simp only [refl_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi ⊢
-      rw [sub_eq_self] at hi
-      exact hi
-    by_contra hs
-    apply hc0
-    funext i
-    have hi := congrFun h' i
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi
-    rcases hmul _ _ hi with h0 | h0
-    · exact absurd h0 hs
-    · exact h0
-  · right
-    have h2 : (a ⬝ᵥ v) • c = (2 : ZMod 3) • v := by
-      funext i
-      have hi := congrFun h i
-      simp only [refl_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.neg_apply] at hi ⊢
-      have h1 : v i = -v i + a ⬝ᵥ v * c i := by
-        rw [← hi]
-        ring
-      have h2i : a ⬝ᵥ v * c i = v i + v i := by
-        have h := congrArg (fun t => t + v i) h1
-        have h' : (-v i + a ⬝ᵥ v * c i) + v i = a ⬝ᵥ v * c i := by ring
-        rw [h'] at h
-        exact h.symm
-      rw [h2i]
-      ring
-    rcases (by decide : ∀ t : ZMod 3, t = 0 ∨ t = 1 ∨ t = 2) (a ⬝ᵥ v)
-      with hs | hs | hs
-    · rw [hs, zero_smul] at h2
-      exfalso
-      apply hv
-      funext i
-      have hi := congrFun h2 i
-      simp only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul] at hi
-      exact (by decide : ∀ x : ZMod 3, (2 : ZMod 3) * x = 0 → x = 0) (v i) hi.symm
-    · refine ⟨2, ?_⟩
-      rw [hs, one_smul] at h2
-      exact h2
-    · refine ⟨1, ?_⟩
-      rw [hs] at h2
-      have := congrArg (fun w => (2 : ZMod 3) • w) h2
-      simpa [smul_smul, show (2 : ZMod 3) * 2 = 1 by decide +kernel] using this
-
 private lemma d7f_D2 {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
     (hT : TestHyp (Subgroup.closure (Set.range fun k : Fin 7 => dFullS 7 k)) (xLast 7) A Mg)
     {t : Vn 8 ≃ₗ[ZMod 3] Vn 8} {c_t z : Vn 8} (ht2 : c_t ⬝ᵥ c_t = 2)
@@ -376,10 +318,10 @@ private lemma d7f_D2 {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
     (htx : t (xLast 7) = z) (hz7 : z (Fin.last 7) = 0) (hz0 : z ≠ 0)
     (hxt : c_t ⬝ᵥ xLast 7 ≠ 0)
     (hN1 : ∀ (ν l : ZMod 3) (h : ((l * ν) • z) ⬝ᵥ (ν • z) = 2),
-      (refl (ν • z) ((l * ν) • z) h * sgnSum 0 1 sgnSum01_ne * refl (ν • z) ((l * ν) • z) h)
+      (refl (ν • z) ((l * ν) • z) h * sgnSum 0 1 l72_ne01 * refl (ν • z) ((l * ν) • z) h)
         (Pi.single 2 1) ∉ List.ofFn d7e1s)
     (hN2 : ∀ (μ l : ZMod 3) (h : (l • xLast 7) ⬝ᵥ (μ • xLast 7) = 2),
-      ((t * refl (μ • xLast 7) (l • xLast 7) h * t) * sgnSum 0 1 sgnSum01_ne *
+      ((t * refl (μ • xLast 7) (l • xLast 7) h * t) * sgnSum 0 1 l72_ne01 *
         (t * refl (μ • xLast 7) (l • xLast 7) h * t)) (Pi.single 2 1) ∉ List.ofFn d7e1s) :
     ∀ u ∈ A, IsRefl u → FixesLine (xLast 7) u → FixesLine z u → u c_t = c_t := by
   intro u huA huR hfx hfz
@@ -396,12 +338,12 @@ private lemma d7f_D2 {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
       (hWA _ (d7f_sgnSum_mem i j h))
   obtain ⟨l, hl⟩ := sym_frame_D (by norm_num) hD hS
   have hx0 : (xLast 7 : Vn 8) ≠ 0 := by decide +kernel
-  have hsumW := d7f_sgnSum_mem 0 1 sgnSum01_ne
+  have hsumW := d7f_sgnSum_mem 0 1 l72_ne01
   have he2 : (Pi.single 2 1 : Vn 8) ∈ List.ofFn d7e1s := List.mem_ofFn.mpr ⟨4, by decide +kernel⟩
   have hinv : ∀ (c' a' : Vn 8) (h' : a' ⬝ᵥ c' = 2), (refl c' a' h')⁻¹ = refl c' a' h' :=
     fun c' a' h' => inv_eq_of_mul_eq_one_right (refl_mul_self c' a' h')
-  rcases d7_dot_zero_or_center hx0 hac hfx with h1 | ⟨μ, hμ⟩
-  · rcases d7_dot_zero_or_center hz0 hac hfz with h2 | ⟨ν, hν⟩
+  rcases dot_zero_or_center_of_fixesLine hx0 hac hfx with h1 | ⟨μ, hμ⟩
+  · rcases dot_zero_or_center_of_fixesLine hz0 hac hfz with h2 | ⟨ν, hν⟩
     ·
       have hz : z = xLast 7 - (c_t ⬝ᵥ xLast 7) • c_t := by rw [← htx, ht_eq, refl_apply]
       rw [hz, dotProduct_sub, h1, dotProduct_smul, smul_eq_mul, zero_sub, neg_eq_zero] at h2
@@ -423,7 +365,7 @@ private lemma d7f_D2 {A Mg : Subgroup (Vn 8 ≃ₗ[ZMod 3] Vn 8)}
       have hmem := hT.normW _ huA hfixx _ hsumW
       rw [hinv] at hmem
       exact hN1 ν l hac (d7f_inv_e1 _ hmem _ he2)
-  · rcases d7_dot_zero_or_center hz0 hac hfz with h2 | ⟨ν, hν⟩
+  · rcases dot_zero_or_center_of_fixesLine hz0 hac hfz with h2 | ⟨ν, hν⟩
     ·
       exfalso
       have ha : a = (a (Fin.last 7)) • xLast 7 := by

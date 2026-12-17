@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTG2Pair
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Struct
 public import CFSG.ClassicalInvolution.ModelFacts.CF3A
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,17 +24,11 @@ section Torus
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem units_mul_self_eq_one_of_card_three (h3 : Nat.card F = 3) (u : Fˣ) : u * u = 1 := by
-  have h2 : Nat.card Fˣ = 2 := by rw [Nat.card_units, h3]
-  have := pow_card_eq_one' (G := Fˣ) (x := u)
-  rw [h2] at this
-  simpa [sq] using this
-
 theorem torus_sq_eq_one (h3 : Nat.card F = 3) {t : ModGL Tag.G2 F}
     (ht : t ∈ torusGroup Tag.G2 F) : t * t = 1 := by
   obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   rw [← rootDiagUnit_mul]
-  have : l * l = 1 := funext fun j => units_mul_self_eq_one_of_card_three h3 (l j)
+  have : l * l = 1 := funext fun j => unit_mul_self h3 (l j)
   rw [this, rootDiagUnit_one]
 
 end Torus
@@ -109,8 +105,8 @@ theorem symm_neg_one_of_equiv (hodd : Odd (Nat.card F)) (ε : SL(2, F) ≃* SL(2
     ε.symm (-1) = -1 := by
   have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
   have hsq : ε.symm (-1) * ε.symm (-1) = 1 := by
-    rw [← map_mul, sl23_neg_one_mul_self, map_one]
-  rcases sl2_sq_eq_one h2 hsq with h | h
+    rw [← map_mul, neg_one_mul_self, map_one]
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hsq with h | h
   · exact absurd (ε.symm.injective (h.trans (map_one ε.symm).symm)) sl23_neg_one_ne_one
   · exact h
 

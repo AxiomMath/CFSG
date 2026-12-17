@@ -2,16 +2,14 @@ module
 
 public import Certificates.Data.Kernel.AlphaAltSp
 import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin
 
 public section
 
 namespace CFSG.AGLEmbedding.R3
 
-private theorem fsum_eq_sum (N : Nat) (f : Fin N → Int) : fsum N f = ∑ i, f i :=
-  (Fin.sum_univ_def f).symm
-
 private theorem fsum_zero (N : Nat) : fsum N (fun _ => (0 : Int)) = 0 := by
-  rw [fsum_eq_sum, Finset.sum_const_zero]
+  rw [fsum_eq, Finset.sum_const_zero]
 
 private theorem fsum_indicator {J n : Nat} {S : List (Nat × Nat × Nat)} (hS : S.Nodup)
     (hr : ∀ q ∈ S, q.1 < J ∧ q.2.1 < n ∧ q.2.2 < n) (F : Nat → Nat → Nat → Int) :
@@ -25,7 +23,7 @@ private theorem fsum_indicator {J n : Nat} {S : List (Nat × Nat × Nat)} (hS : 
   have hL : fsum J (fun j => fsum n fun r => fsum n fun s =>
       (if ((j : Nat), (r : Nat), (s : Nat)) ∈ S then (1 : Int) else 0) * F j r s) =
       ∑ t : Fin J × Fin n × Fin n, if ι t ∈ S then F (ι t).1 (ι t).2.1 (ι t).2.2 else 0 := by
-    simp only [fsum_eq_sum, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul]
+    simp only [fsum_eq, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul]
     rfl
   have hmap : (Finset.univ.filter fun t => ι t ∈ S).map ι = S.toFinset := by
     ext x

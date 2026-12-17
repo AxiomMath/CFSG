@@ -6,6 +6,8 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 import CFSG.RankThree.GroupTheory.SteinbergCEAlternatingPlaneCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_4
 
 public section
 
@@ -223,20 +225,9 @@ theorem a7r_pow_twelve_mem_centralizer {R : Subgroup G} (hR : IsElemAbelian 2 R)
     (fun β hβ => (mem_centralizer_singleton_iff.mp (h6 hβ)).symm)
 
 omit [Finite G] in
-theorem a7r_isElemAbelian_of_le {A B : Subgroup G} (hB : IsElemAbelian 2 B) (hAB : A ≤ B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono hB hAB
-
-omit [Finite G] in
 theorem a7r_a7W_le_centralizer (H : Subgroup G) :
     a7W H ≤ centralizer (pCoreOf 2 H : Set G) :=
   (Subgroup.closure_le _).2 fun _ hx => hx.1.2
-
-omit [Finite G] in
-theorem a7r_mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
 
 theorem a7r_card_centralizer_le {R : Subgroup G} {g : G} (hg : g ∈ normalizer (R : Set G))
     (a : G) : Nat.card (R ⊓ centralizer ({a} : Set G) : Subgroup G) ≤
@@ -254,31 +245,6 @@ theorem a7r_card_centralizer_le {R : Subgroup G} {g : G} (hg : g ∈ normalizer 
       = Nat.card ((R ⊓ centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom) :=
         (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
     _ ≤ _ := Subgroup.card_le_of_le hle
-
-omit [Finite G] in
-theorem a7r_map_eq_one_iff {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
-    (hF : A7Frame D H V ι) (h : ↥H) : ι h = 1 ↔ (h : G) ∈ a7K H := by
-  rw [← MonoidHom.mem_ker, hF.ker_eq]
-  exact (Subgroup.mem_map_iff_mem H.subtype_injective).symm
-
-theorem a7r_isSolvable_a7K {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
-    (hF : A7Frame D H V ι) : Group.IsSolvable (a7K H) := by
-  have hSK : pCoreOf 2 H ≤ a7K H := hF.sylow.le
-  set T : Subgroup (a7K H) := (pCoreOf 2 H).subgroupOf (a7K H)
-  have hTn : T.Normal := (normal_subgroupOf_iff_le_normalizer hSK).mpr fun k hk => by
-    rw [hF.H_norm]
-    exact a7K_le H hk
-  have hodd : Odd (Nat.card (a7K H ⧸ T)) := by
-    rw [← Subgroup.index_eq_card]
-    exact Nat.odd_iff.mpr
-      (Nat.two_dvd_ne_zero.mp (CFSG.ABGLocalTools.isSylowOf_iff.mp hF.sylow).2.2)
-  have hq : Group.IsSolvable (a7K H ⧸ T) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have hTs : Group.IsSolvable T := by
-    have h2 : IsPGroup 2 T := hF.sylow.isPGroup.comap_subtype
-    have := h2.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_ker_le_range T.subtype (QuotientGroup.mk' T)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 theorem a7r_isSimpleGroup_a7Five : IsSimpleGroup a7Five := by
   have he : a7Five =
@@ -337,7 +303,7 @@ theorem a7r_map_eq_one_of_mem_centralizer {D H V : Subgroup G} {ι : ↥H →* P
   set R : Subgroup G := ⁅pCoreOf 2 H, Y₁⁆
   have hY₁H : Y₁ ≤ H := hY₁I.trans (a7I_le H ι)
   have hYR : ∀ z ∈ Y₁, z ∈ normalizer (R : Set G) := fun z hz =>
-    a7r_mem_normalizer_commutator (by rw [hF.H_norm]; exact hY₁H hz) (hY₁n (hY₁I hz))
+    mem_normalizer_commutator_of_mem (by rw [hF.H_norm]; exact hY₁H hz) (hY₁n (hY₁I hz))
   set C : Subgroup G := centralizer (R : Set G) ⊓ Y₁
   have hCn : ∀ z ∈ Y₁, ∀ c ∈ C, z * c * z⁻¹ ∈ C := by
     intro z hz c hc
@@ -369,7 +335,7 @@ theorem a7r_map_eq_one_of_mem_centralizer {D H V : Subgroup G} {ι : ↥H →* P
   suffices hY : Y₁ ≤ centralizer (R : Set G) by
     rw [← hRY]
     exact commutator_eq_bot_iff_le_centralizer.mpr (le_centralizer_iff.mp hY)
-  have hK := a7r_isSolvable_a7K hF
+  have hK := a7s_isSolvable_K hF
   set N : Subgroup Y₁ := C.subgroupOf Y₁
   have hNn : N.Normal := (normal_subgroupOf_iff inf_le_right).mpr fun c z hc hz => hCn z hz c hc
   set L : Subgroup Y₁ := (a7K H).subgroupOf Y₁
@@ -428,9 +394,9 @@ theorem A7Frame.rank_ge_four {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
       rfl⟩
   have hNI : Y₁ ⊔ pCoreOf 2 H ≤ a7I H ι := sup_le hY₁I (hF.sylow.le.trans hKI)
   have hIR : ∀ g ∈ a7I H ι, g ∈ normalizer ((⁅pCoreOf 2 H, Y₁⁆ : Subgroup G) : Set G) :=
-    fun g hg => a7r_mem_normalizer_commutator (hHS g (a7I_le H ι hg)) (hY₁n hg)
+    fun g hg => mem_normalizer_commutator_of_mem (hHS g (a7I_le H ι hg)) (hY₁n hg)
   have hRe : IsElemAbelian 2 ⁅pCoreOf 2 H, Y₁⁆ :=
-    a7r_isElemAbelian_of_le (CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf _) hRW
+    a7r_isElemAbelian_of_le (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _) hRW
   have hSR : ∀ s ∈ pCoreOf 2 H, s ∈ centralizer ((⁅pCoreOf 2 H, Y₁⁆ : Subgroup G) : Set G) :=
     fun s hs => mem_centralizer_iff.mpr fun r hr =>
       (mem_centralizer_iff.mp (a7r_a7W_le_centralizer H (hRW hr)) s hs).symm
@@ -459,7 +425,7 @@ theorem A7Frame.rank_ge_four {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
     lt_of_lt_of_le hlt (Nat.mul_le_mul_left 4 (a7r_card_centralizer_le (hIR _ (hY₁I hhY')) a))
   have hx := a7r_pow_twelve_mem_centralizer hRe (hIR a haI) (hIR _ ha₂I) hlt hca₂
   have hxN : (a * ((h : G) * a * (h : G)⁻¹)) ^ 12 ∈ Y₁ ⊔ pCoreOf 2 H := by
-    have hhN : (h : G) ∈ Y₁ ⊔ pCoreOf 2 H := mem_sup_left hhY'
+    have hhN : (h : G) ∈ Y₁ ⊔ pCoreOf 2 H := Subgroup.mem_sup_left hhY'
     have haN := hVY haV
     exact pow_mem (mul_mem haN (mul_mem (mul_mem hhN haN) (inv_mem hhN))) 12
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right Y₁ (pCoreOf 2 H)

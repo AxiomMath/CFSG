@@ -77,7 +77,7 @@ theorem excres_rankOne_explicit {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have : Fact r.Prime := ⟨hr⟩
   have hσ' : ∀ c, σ c = c ^ (r ^ e) := fun c => by rw [hσ, hq, pow_one]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e) he σ hσ'
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e) he σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
     have hc0 : c ≠ 0 := fun h => hc (by simp [h])
@@ -91,7 +91,7 @@ theorem excres_rankOne_explicit {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom a) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom a) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -111,7 +111,7 @@ theorem excres_rankOne_explicit {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple hQS
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS
       inferInstance
   obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' he hQ4
   have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)

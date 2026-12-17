@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutUBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -97,7 +99,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem eq_one_or_eq_of_forall_fix {σ : K ≃+* K} (hσ : orderOf σ = 2) {ρ : K ≃+* K}
     (hρ : ∀ c, σ c = c → ρ c = c) : ρ = 1 ∨ ρ = σ := by
-  obtain ⟨e, he, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨e, he, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨-, -, -, -, -, hsub⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two he hK
   set A := Subgroup.closure ({ρ, σ} : Set (K ≃+* K)) with hA

@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Fi23.Rigid
 public import CFSG.Fischer.Polar.Facts
 public import CFSG.Sporadic.Fi22.LH.Facts
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -12,28 +15,6 @@ namespace CFSG.Sporadic.FischerOddCore
 open CFSG.Sporadic.Fi23 CFSG.ComponentClassification.OuterAutomorphisms CFSG.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem mulAut_eq_conj_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∀ φ : MulAut H, ∃ g : H, φ = MulAut.conj g) (φ : MulAut G) :
-    ∃ g : G, φ = MulAut.conj g := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e φ)
-  refine ⟨e.symm g, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun ψ : MulAut H => ψ (e x)) hg
-  apply e.injective
-  simpa [MulAut.congr_apply] using h1
-
-theorem inner_eq_top_of {G : Type*} [Group G] (h : ∀ φ : MulAut G, ∃ g : G, φ = MulAut.conj g) :
-    inner G = ⊤ := by
-  rw [eq_top_iff]
-  intro φ _
-  obtain ⟨g, rfl⟩ := h φ
-  exact ⟨g, rfl⟩
-
-theorem card_outer_of {G : Type*} [Group G] (h : ∀ φ : MulAut G, ∃ g : G, φ = MulAut.conj g) :
-    Nat.card (Outer G) = 1 := by
-  change (inner G).index = 1
-  rw [Subgroup.index_eq_one]
-  exact inner_eq_top_of h
 
 theorem isSolvable_outer_of {G : Type*} [Group G] (h : Nat.card (Outer G) = 1) :
     Group.IsSolvable (Outer G) := by
@@ -65,7 +46,7 @@ theorem mem_class_iff_of_inner {G : Type*} [Group G]
 theorem fi23_mulAut_eq_conj
     (φ : MulAut Blueprint.NativeSporadic.Fi23) :
     ∃ g : Blueprint.NativeSporadic.Fi23, φ = MulAut.conj g :=
-  @mulAut_eq_conj_of_mulEquiv Blueprint.NativeSporadic.Fi23 J Units.instGroup J.toGroup
+  @allInner_of_mulEquiv Blueprint.NativeSporadic.Fi23 J Units.instGroup J.toGroup
     fi23EquivJ (fi23_complete polarFacts hyperovalFacts
       (Sporadic.Fi22.fi22Facts polarFacts hyperovalFacts)) φ
 
@@ -75,11 +56,11 @@ theorem inner_fi23_eq_top :
 
 theorem card_outer_fi23 :
     Nat.card (Outer Blueprint.NativeSporadic.Fi23) = 1 :=
-  @card_outer_of Blueprint.NativeSporadic.Fi23 Units.instGroup fi23_mulAut_eq_conj
+  @LargeExtraspecial.S12Insp4.card_outer_eq_one Blueprint.NativeSporadic.Fi23 Units.instGroup fi23_mulAut_eq_conj
 
 theorem center_fi23 :
     Subgroup.center Blueprint.NativeSporadic.Fi23 = ⊥ :=
-  @center_eq_bot_of_mulEquiv Blueprint.NativeSporadic.Fi23 J Units.instGroup J.toGroup
+  @GorensteinWalter.center_eq_bot_of_mulEquiv Blueprint.NativeSporadic.Fi23 J Units.instGroup J.toGroup
     fi23EquivJ center_J
 
 @[expose] def fi23Class :
@@ -110,7 +91,7 @@ theorem all_automorphisms_inner_of {G : Type} [Group G] (d : G)
       (autSetPerm {x | IsConj d x} hE).range = (Pair.conjPerm hP).range ∧
       Function.Injective (Pair.conjPerm hP) := by
   have hinj := Pair.conjPerm_injective hP hZ
-  refine ⟨inner_eq_top_of h, card_outer_of h, ?_, ?_, hinj⟩
+  refine ⟨inner_eq_top_of h, LargeExtraspecial.S12Insp4.card_outer_eq_one h, ?_, ?_, hinj⟩
   · intro φ ψ hφψ
     obtain ⟨g, rfl⟩ := h φ
     obtain ⟨k, rfl⟩ := h ψ

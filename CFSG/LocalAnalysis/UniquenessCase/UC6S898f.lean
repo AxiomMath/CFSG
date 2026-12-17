@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898c
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -31,7 +33,7 @@ theorem eq_seven_of_residual {n s r : ℕ} (hr : r.Prime) (hs : Odd s) (hsn : s 
       exact absurd (Nat.dvd_one.1 (by simpa using hrs)) hr.ne_one
     · rw [ha1, hbr, one_mul] at hab
       rw [← hab] at hrs
-      exact absurd hrs (not_dvd_two_pow_sub_one_self hr)
+      exact absurd hrs (not_dvd_two_pow_sub_one hr)
     · rw [ha3, hb1, mul_one] at hab
       rw [← hab] at hrs
       simpa using hrs
@@ -113,9 +115,9 @@ theorem mem_normalizer_of_centralizes {M L : Subgroup G} (hL : L ∈ calC M) {a 
   classical
   by_contra hna
   let f : MulAut G := MulAut.conj a
-  have hM : M.map f.toMonoidHom = M := mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer ha)
+  have hM : M.map f.toMonoidHom = M := sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer ha)
   have hL' : L.map f.toMonoidHom ∈ calC M := calC_map M f hM hL
-  have hne : L ≠ L.map f.toMonoidHom := fun h => hna (mem_normalizer_iff_map_conj.2 h.symm)
+  have hne : L ≠ L.map f.toMonoidHom := fun h => hna (sz32b_mem_normalizer_iff_map.2 h.symm)
   obtain ⟨hsn, hp, hqs, hcen⟩ := calC_subgroupOf hL
   obtain ⟨hsn', hp', hqs', hcen'⟩ := calC_subgroupOf hL'
   have hLM : L ≤ M := hL.1.le
@@ -162,8 +164,8 @@ theorem exists_lift_fixed {L B : Subgroup G} {ℓ q : ℕ} (hℓ : ℓ.Prime) (h
     have hmem : π a' ∈ Eb := by rw [← hQmap]; exact ⟨a', ha'Q, rfl⟩
     exact (rhoL_fix_iff L ⟨b, hBN hb⟩ a').1 (hfix b hb _ hmem)
   have hQN : QG ≤ normalizer (pCoreOf 2 L : Set G) :=
-    hQL.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf L))
-  have hBO : B ≤ normalizer (pCoreOf 2 L : Set G) := hBN.trans (normalizer_le_normalizer_pCoreOf L)
+    hQL.trans (Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
+  have hBO : B ≤ normalizer (pCoreOf 2 L : Set G) := hBN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   obtain ⟨A', hA'c, hA'le, ⟨eqv⟩⟩ := exists_centralizing_copy hℓ hℓ2 hq hq2 (pCoreOf 2 L) QG B
     (isPGroup_pCoreOf L) hQN hBO hQq hB hcomm
   have hA'L : A' ≤ L := hA'le.trans (sup_le hQL hOL)
@@ -187,7 +189,7 @@ theorem exists_lift_fixed {L B : Subgroup G} {ℓ q : ℕ} (hℓ : ℓ.Prime) (h
     rw [← this]
     exact hx'
   · rw [Nat.card_congr eqv.toEquiv, Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π Q hQdisj, hQmap]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap]
   · intro hEel
     have h1 : IsElemAbelian q Q := isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEel)
     exact isElemAbelian_of_mulEquiv eqv (h1.map _)
@@ -229,14 +231,14 @@ theorem exists_pgroup_containing {L : Subgroup G} {q : ℕ} (hq : q.Prime) (hq2 
     have h1 : T₂.map π ≤ Eb := by
       rintro _ ⟨x, hx, rfl⟩
       exact hT₂H hx
-    calc Nat.card T₂ = Nat.card (T₂.map π) := (card_map_of_disjoint_ker π T₂ hT₂disj).symm
+    calc Nat.card T₂ = Nat.card (T₂.map π) := (RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π T₂ hT₂disj).symm
       _ ≤ Nat.card Eb := Subgroup.card_le_of_le h1
   have hle2 : Nat.card Eb ≤ Nat.card S₁ := by
     have h1 : Nat.card Q ≤ Nat.card S₁ := by
       calc Nat.card Q = Nat.card (Q.subgroupOf H) :=
             Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQH).toEquiv.symm
         _ ≤ Nat.card S₁ := Subgroup.card_le_of_le hS₁
-    rw [← hQmap, card_map_of_disjoint_ker π Q hQdisj]
+    rw [← hQmap, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj]
     exact h1
   have hcard : Nat.card T₂ = Nat.card Eb := by
     apply le_antisymm hle1
@@ -258,6 +260,6 @@ theorem exists_pgroup_containing {L : Subgroup G} {q : ℕ} (hq : q.Prime) (hq2 
 theorem normalizer_le_gamma {E A : Subgroup G} (hAE : A ≤ E) {p : ℕ} (hp : p.Prime)
     (hA : IsElemAbelian p A) (hcard : Nat.card A = p) : normalizer (A : Set G) ≤ rankThreeGamma 1 p E := by
   unfold rankThreeGamma GLBCore
-  exact le_sSup ⟨A, hAE, le_pRank' hp (le_refl A) hA (by rw [pow_one]; exact hcard), rfl⟩
+  exact le_sSup ⟨A, hAE, GLTheoremA.S11.y10xE_le_pRank hp (le_refl A) hA (by rw [pow_one]; exact hcard), rfl⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6S898

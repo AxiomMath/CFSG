@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBAutCard
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenCore
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -55,7 +58,7 @@ theorem permAut_swap_mem_reflSet [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
       ⟨(Equiv.swap i j)⁻¹, rfl⟩
   · obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot (K := K) hp hpK
     have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
-    have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+    have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
     set t₁ : Fin d → K := ggPairVec i j ζ with ht₁
     have ht₁0 : ∀ k, t₁ k ≠ 0 := by
       intro k
@@ -70,7 +73,7 @@ theorem permAut_swap_mem_reflSet [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     let D₁ : SpecialLinearGroup (Fin d) K :=
       ⟨diagonal t₁, by rw [Matrix.det_diagonal]; exact hprod₁⟩
     have hD₁mat : (D₁ : Matrix (Fin d) (Fin d) K) = diagonal t₁ := rfl
-    have hD₁p : D₁ ^ p = 1 := pow_eq_one_of_diagonal hD₁mat ht₁p
+    have hD₁p : D₁ ^ p = 1 := pow_eq_one_of_pow_diagonal hD₁mat ht₁p
     have hD₁p' : (φ' D₁) ^ p = 1 := by
       rw [← map_pow, hD₁p, map_one]
     have hD₁mem : MulAut.conj (φ' D₁) ∈ A := by
@@ -153,7 +156,7 @@ theorem permAut_swap_mem_reflSet [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
         simpa using congrArg Subtype.val hcontra
       have hdiag1 : ActsDiag φ' (1 : MulAut L') (ggPairVec i j (ζ * ζ)) :=
         hcontra' ▸ hprod₁'
-      obtain ⟨m, hmi, hmj⟩ := exists_ne_of_two hd i j
+      obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hd i j
       have hratio := hdiag1.ratio hφker actsDiag_one (k := i) (l := m) hmi.symm
       have hvi : ggPairVec i j (ζ * ζ) i = ζ * ζ := by
         rw [ggPairVec_apply, ite_eq_left rfl, ite_eq_right hij, mul_one]

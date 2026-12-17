@@ -26,6 +26,6 @@ theorem two_le_twoRank_of_sec3 {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G
     rw [show (2 : ℕ) ^ 4 = 16 by norm_num, ← h16]
     exact Nat.card_congr (subgroupOfEquivOfLe ((inf_le_right.trans hS.le).trans hAH)).toEquiv
   exact (by norm_num : 2 ≤ 4).trans
-    (CFSG.SectionRank.le_pRank one_lt_two le_top (isElemAbelian_subgroupOf hEA H) hk')
+    (CFSG.SectionRank.le_pRank one_lt_two le_top (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hEA H) hk')
 
 end CFSG.ComponentClassification.AS81

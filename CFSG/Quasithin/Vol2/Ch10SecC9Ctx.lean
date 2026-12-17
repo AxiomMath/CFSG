@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecC9Out
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -59,7 +62,7 @@ theorem Tw_le_T1 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have key : w ∈ ⁅fsuVM T L I, CFSG.conjugate L s⁆ := by
       rw [h]
       exact c.claim.1
-    rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L hs), SecA.mem_conjugate_iff,
+    rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L hs), ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       hsw'] at key
     exact c.claim.2.1 key
 

@@ -22,12 +22,6 @@ theorem uc22s21rn_not_le_of_uniqueMax (D : Data G) {H E : Subgroup G}
   rw [hE] at hmem
   exact hH.2.1 ((Set.mem_singleton_iff.1 hmem) ▸ hHN)
 
-omit [Finite G] in
-theorem uc22s21rn_exists_sylow_ge {q : ℕ} [Fact q.Prime] {K E : Subgroup G} (hEK : E ≤ K)
-    (hE : IsPGroup q E) : ∃ Q : Subgroup G, IsSylowOf q Q K ∧ E ≤ Q := by
-  obtain ⟨S, hS⟩ := (hE.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun x hx => ⟨⟨x, hEK hx⟩, hS hx, rfl⟩⟩
-
 theorem uc22s21rn_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) {X : Subgroup (Bar2 D.M)}
     (hΓ : q ∈ D.sig ∨ ∀ Q : Subgroup G, IsSylowOf q Q (barPreimage D.M X) →
@@ -39,7 +33,7 @@ theorem uc22s21rn_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) {
   refine uc22p22u_uniqueMax_of_noncyclic D h61 h63 hq hq2 hEM hEp hnc ?_
   rcases hΓ with hsig | hΓ
   · exact Or.inr hsig
-  · obtain ⟨Q, hQ, hEQ⟩ := uc22s21rn_exists_sylow_ge hE hEp
+  · obtain ⟨Q, hQ, hEQ⟩ := PartTwo.sylowOf_ge hE hEp
     exact Or.inl ((uc22p22u_gamma_mono hEQ).trans (hΓ Q hQ))
 
 theorem uc22s21rn_cyclic_of_le (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) {q : ℕ}

@@ -121,7 +121,7 @@ private theorem mQuot_bounds
       rkIdx (fixV (Subgroup.zpowers ψ)) := by
     have hcard_image : Nat.card ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers t) ⊔ fixV H) =
         Nat.card ↥(commSub (⊤ : Subgroup Q) (Subgroup.zpowers ψ)) * Nat.card ↥(fixV H) := by
-      have h1 := B1More.card_map_mul_card_inf_ker
+      have h1 := S143.card_map_mul_card_inf_ker_of_hom
         (commSub (⊤ : Subgroup W) (Subgroup.zpowers t) ⊔ fixV H) q0
       rw [hK_image] at h1
       have h2 : (commSub (⊤ : Subgroup W) (Subgroup.zpowers t) ⊔ fixV H) ⊓ q0.ker = fixV H := by

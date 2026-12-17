@@ -77,9 +77,9 @@ theorem prime_residual_subnormal_core_center_action [Finite E] {p : ℕ} [hp : F
   obtain ⟨hRX, hXRQ⟩ :=
     CFSG.QuasithinUnique.Setup.Campbell.prime_residual_subnormal_p_signalizer_action hX hno hR
       le_normalizer_of_normal
-  rw [CFSG.QuasithinUnique.Setup.Campbell.pCoreOf_eq] at hXRQ
+  rw [A7.pCoreOf_eq_map_cfsgPCore] at hXRQ
   have hNQ : normalizer (X : Set E) ≤ normalizer (Q : Set E) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore p X)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore p X)
   have hXNW : X ≤ normalizer (W : Set E) := fun x hx =>
     mem_normalizer_iff.mpr fun w =>
       ⟨fun hw => conj_mem_omegaOneCenterOf (hNQ (le_normalizer hx)) hw,

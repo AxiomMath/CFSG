@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CPLoc26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -279,7 +280,7 @@ theorem claimNotNormalizesGen (h62 : L6_2Gen)
       omega
     · obtain ⟨R, -, J', -, -, -, hcyc, -, -⟩ := exists_data_of_mem_USet hΩ h.1
       obtain ⟨x, hx, y, hy, hxy⟩ := hAq.exists_not_commute
-      exact hxy (commute_of_isCyclic hcyc hx hy)
+      exact hxy (mul_comm_of_isCyclic hcyc hx hy)
     · exact hnc (commutes_of_commutator_le_oddCoreOf hBJ.1 h.2 hAB)
   ·
     push Not at hall
@@ -313,7 +314,7 @@ theorem claimNotNormalizesGen (h62 : L6_2Gen)
       omega
     · obtain ⟨R, -, J', -, -, -, hcyc, -, -⟩ := exists_data_of_mem_USet hΩ h.1
       obtain ⟨x, hx, y, hy, hxy⟩ := hBq.exists_not_commute
-      exact hxy (commute_of_isCyclic hcyc hx hy)
+      exact hxy (mul_comm_of_isCyclic hcyc hx hy)
     · exact hnc (commutes_of_commutator_le_oddCoreOf hAK.1 h.2 (sup_comm B A ▸ hAB)).symm
 
 theorem orbitCommutesGen (hΩ : HypOmegaGen Ω) {n : ℕ}
@@ -468,3 +469,21 @@ theorem l67Gen : L67Gen := by
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs h1) (Subgroup.inv_mem _ hs)
 
 end CFSG.ClassicalInvolution.Q3.Q3CP
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem pc_commutes_of_two_group (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
+    {T : Subgroup G} (hT : IsPGroup 2 ↥T) {R R' : Subgroup G} (hR : R ∈ Ω) (hR' : R' ∈ Ω)
+    (hRT : R ≤ T) (hR'T : R' ≤ T) (hne : R ≠ R') : Commutes R R' := by
+  obtain ⟨S, hS⟩ := hT.exists_le_sylow
+  exact Q3CP.l67Gen G Ω hΩ S R (pc_mem_RSet h2 hR) R' (pc_mem_RSet h2 hR')
+    (hRT.trans hS) (hR'T.trans hS) hne
+
+end CFSG.ClassicalInvolution.Q3.Sec13

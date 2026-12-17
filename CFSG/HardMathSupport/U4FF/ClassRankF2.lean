@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.U4FF.ClassDescent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCount
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 
 public section
 
@@ -24,65 +25,12 @@ theorem natCard_fixed_matrix {E : Type} [Field E] [Finite E] {κ : Type} [Fintyp
   have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (M - 1))
   rw [Nat.card_congr hker, Module.natCard_eq_pow_finrank (K := E)]
   congr 1
-  unfold Matrix.rank
+  rw [← Matrix.finrank_range_mulVecLin (M - 1)]
   simp only [Module.finrank_fintype_fun_eq_card] at hrn ⊢
   omega
 
 variable {G : Type} [Group G] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
   {ρ : Representation (ZMod 2) G W} [Fact ρ.IsIrreducible]
-
-theorem natCard_fix_pow_base {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type}
-    [Field E] [Finite E] (ιD : EndRing ρ →+* E) {κ : Type} [Fintype κ] [DecidableEq κ]
-    (R : G →* Matrix κ κ E) (Φ : (matRep R).Equiv (matRepE b ιD)) (z : G) :
-    Nat.card {w : W // ρ z w = w} ^ (letI := ιD.toAlgebra; Module.finrank (EndRing ρ) E) =
-      Nat.card {y : κ → E // (R z).mulVec y = y} := by
-  have hcoord : ∀ (g : G) (w : W),
-      (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).mulVec (b.equivFun w) =
-        b.equivFun (ρ g w) := fun g w =>
-    LinearMap.toMatrix_mulVec_repr b b (repD ρ g) w
-  have h1 : {w : W // ρ z w = w} ≃
-      {x : Fin m → EndRing ρ //
-        ∀ _ : Unit, (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).mulVec x = 0} :=
-    Equiv.subtypeEquiv b.equivFun.toEquiv (fun w => by
-      change ρ z w = w ↔
-        ∀ _ : Unit, (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).mulVec
-          (b.equivFun w) = 0
-      constructor
-      · intro h _
-        rw [Matrix.sub_mulVec, Matrix.one_mulVec, hcoord, h, sub_self]
-      · intro h
-        have := h ()
-        rw [Matrix.sub_mulVec, Matrix.one_mulVec, hcoord, sub_eq_zero] at this
-        exact b.equivFun.injective this)
-  have h2 := natCard_common_ker_map ιD
-    (fun _ : Unit => CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1)
-  have h3 : {x : Fin m → E // ∀ _ : Unit,
-      ((CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).map ιD).mulVec x = 0} ≃
-      {y : κ → E // (R z).mulVec y = y} :=
-    Equiv.subtypeEquiv Φ.symm.toLinearEquiv.toEquiv (fun x => by
-      have hsub : ((CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).map ιD).mulVec x =
-          matRepE b ιD z x - x := by
-        rw [matRepE_apply, Matrix.map_sub _ ιD.map_sub,
-          Matrix.map_one ιD (map_zero ιD) (map_one ιD), Matrix.sub_mulVec, Matrix.one_mulVec]
-      have hint : Φ.symm (matRepE b ιD z x) = (R z).mulVec (Φ.symm x) :=
-        CFSG.QuasithinUnique.Setup.SL2Modules.equiv_apply Φ.symm z x
-      change (∀ _ : Unit, _ = 0) ↔ (R z).mulVec (Φ.symm x) = Φ.symm x
-      rw [← hint, hsub]
-      constructor
-      · intro h
-        rw [sub_eq_zero.mp (h ())]
-      · intro h _
-        rw [sub_eq_zero]
-        exact Φ.symm.toLinearEquiv.injective h)
-  rw [Nat.card_congr h1]
-  rw [Nat.card_congr h3] at h2
-  exact h2.symm
-
-omit [Fact ρ.IsIrreducible] in
-theorem natCard_eq_two_pow_finrank_base (U : Type) [AddCommGroup U] [Module (ZMod 2) U]
-    [Finite U] : Nat.card U = 2 ^ Module.finrank (ZMod 2) U := by
-  have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem finrank_range_eq_base {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m : ℕ}
     (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type} [Field E] [Finite E]
@@ -101,7 +49,7 @@ theorem finrank_range_eq_base {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d)
     simpa [hr] using h
   have hfixR : Nat.card {y : κ → E // (R z).mulVec y = y} =
       Nat.card E ^ (Fintype.card κ - r) := natCard_fixed_matrix (R z)
-  have hcount := natCard_fix_pow_base b ιD R Φ z
+  have hcount := Quasithin.B45Sz.natCard_fix_pow_gen b ιD R Φ z
   rw [hfixR, natCard_E_eq ιD, hDcard, ← pow_mul, ← pow_mul, ← he] at hcount
   have hfixW : Nat.card {w : W // ρ z w = w} = 2 ^ (d * (Fintype.card κ - r)) := by
     have h1 : Nat.card {w : W // ρ z w = w} ^ e = (2 ^ (d * (Fintype.card κ - r))) ^ e := by

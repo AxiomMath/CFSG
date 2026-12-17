@@ -3,6 +3,12 @@ module
 public import CFSG.StandardComponent.AschbacherSeitz.SpClassical
 public import CFSG.StandardComponent.AschbacherSeitz.Cfg76NF
 public import CFSG.Adapters.Certificate43Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -48,13 +54,13 @@ theorem j2A4_apply (hJ : J2A4Facts) {M R : Subgroup Q} (hH : RankTwoHypNF Q M)
   have hMO := inf_oddCore_eq_bot hH hZM
   have hMX : M.map π ≤ X := le_normalClosure
   have hRX := map_le_rankTwoX hH hX hR hRM hZM hwM hw5
-  have hR2 := isPGroup_of_isElemAbelian hR
+  have hR2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR
   have hcardV : Nat.card ((R.map π).subgroupOf X) = Nat.card R := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hRX).toEquiv, card_map_mk'_of_two hR2]
   have hcardΛ : Nat.card ((M.map π).subgroupOf X) = 60 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hMX).toEquiv, card_map_mk'_of_inf hMO, hM60]
   have hΛp : ⁅(M.map π).subgroupOf X, (M.map π).subgroupOf X⁆ = (M.map π).subgroupOf X := by
-    refine commutator_subgroupOf_eq hMX ?_
+    refine perfect_subgroupOf hMX ?_
     rw [← Subgroup.map_commutator, hMp]
   have hVΛ : (R.map π).subgroupOf X ≤ centralizer (((M.map π).subgroupOf X : Subgroup ↥X) :
       Set ↥X) := by
@@ -101,7 +107,7 @@ theorem exists_three_of_j2A4 (hJ : J2A4Facts) {M R : Subgroup Q} (hH : RankTwoHy
       exact mem_subgroupOf.mp h
   obtain ⟨f₀, hf₀⟩ := QuotientGroup.mk'_surjective O (fb : Q ⧸ O)
   rw [← hf₀] at hf1R
-  obtain ⟨o, ho, hof⟩ := exists_mul_mem_normalizer_of_mk' (isPGroup_of_isElemAbelian hR) hf1R
+  obtain ⟨o, ho, hof⟩ := exists_mul_mem_normalizer_of_mk' (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR) hf1R
   have hπf₂ : π (o * f₀) = (fb : Q ⧸ O) := by rw [map_mul, mk'_eq_one_of_mem ho, one_mul, hf₀]
   have hf₂M : o * f₀ ∈ centralizer (M : Set Q) := by
     refine mem_centralizer_of_disp_mem (oddCore_le_of_rankTwoHypNF hH)
@@ -329,7 +335,7 @@ theorem sp44EndgameNF_of
     obtain ⟨f, hfM, hfN, ⟨k, hk⟩, hfR⟩ := NF.exists_three_of_j2A4 hJ hHy
       (hc.isSporadic_j2 h5) hRe hR4 hRM hZ hp h60 hxM (by rw [Subgroup.orderOf_mk, hx5])
     have hfL : (f : G) ∈ centralizer (L : Set G) := by
-      rw [Lemma37.centralizer_subgroupOf hLCy, mem_subgroupOf] at hfM
+      rw [StandardSubgroupAPI.centralizer_subgroupOf hLCy, mem_subgroupOf] at hfM
       exact hfM
     have hfRN : (f : G) ∈ normalizer (R : Set G) := by
       rw [← subgroupOf_normalizer_eq hc.R_le_centralizer_Y] at hfN
@@ -392,7 +398,7 @@ theorem sp44EndgameNF_of
     set N := S ⊓ Ox.comap (centralizer (zpowers y₃ : Set G)).subtype with hN
     have hSN : S ≤ normalizer (N : Set ↥(centralizer (zpowers y₃ : Set G))) := by
       intro c hc'
-      refine mem_normalizer_inf (le_normalizer hc') ?_
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hc') ?_
       rw [mem_normalizer_iff]
       intro z
       simp only [mem_comap, Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -408,7 +414,7 @@ theorem sp44EndgameNF_of
       have h1 := Subgroup.card_dvd_of_le hle
       rw [card_map_of_injective (centralizer (zpowers y₃ : Set G)).subtype_injective,
         hOx, card_map_of_injective Cx.subtype_injective] at h1
-      exact (odd_card_standardComponentOddCore (G := ↥Cx)).of_dvd_nat h1
+      exact (GMS78.odd_card_standardComponentOddCore' (H := ↥Cx)).of_dvd_nat h1
     obtain ⟨h, hhS, ⟨j, hj⟩, hhN⟩ := hS N inf_le_left hSN hNodd
     have hhOx : (h : G) ∉ Ox := fun hmem => hhN (mem_inf.mpr ⟨hhS, mem_comap.mpr hmem⟩)
     have hWCx : W ≤ Cx := hcx.L_le_centralizer
@@ -435,7 +441,7 @@ theorem sp44EndgameNF_of
             Set ↥(centralizer (zpowers y₃ : Set G))) := by
       rw [← subgroupOf_normalizer_eq hRC₃]
       exact hfRN
-    have hc' := mem_centralizer_of_mem_oddCore (isPGroup_of_isElemAbelian hRe₃) ht hfN₃
+    have hc' := mem_centralizer_of_mem_oddCore (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hRe₃) ht hfN₃
     rw [mem_centralizer_iff]
     intro r hr
     exact congrArg Subtype.val (mem_centralizer_iff.mp hc' ⟨r, hRC₃ hr⟩ (mem_subgroupOf.mpr hr))

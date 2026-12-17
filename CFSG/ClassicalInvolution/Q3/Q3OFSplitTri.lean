@@ -28,14 +28,14 @@ theorem exactTriple_of_edge (he : IsEdge3 Ω K₁ K₂ z₁ z₂) (hm : IsClassi
   mem₂ := he.cls₂.mem
   mem₃ := hm.mem
   central₁ := fun _ hk =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le he.cls₁.subnormal hk)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le he.cls₁.subnormal hk)
   central₂ := fun _ hk =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le he.cls₂.subnormal hk)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le he.cls₂.subnormal hk)
   central₃ := fun _ hk =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hm.subnormal hk)
-  sq₁ := Q3NT.mul_self_eq_one_of_orderOf_eq_two he.cls₁.orderOf_eq_two
-  sq₂ := Q3NT.mul_self_eq_one_of_orderOf_eq_two he.cls₂.orderOf_eq_two
-  sq₃ := Q3NT.mul_self_eq_one_of_orderOf_eq_two hm.orderOf_eq_two
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hm.subnormal hk)
+  sq₁ := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf he.cls₁.orderOf_eq_two
+  sq₂ := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf he.cls₂.orderOf_eq_two
+  sq₃ := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hm.orderOf_eq_two
   ne_one₁ := he.cls₁.ne_one
   ne_one₂ := he.cls₂.ne_one
   ne_one₃ := hm.ne_one

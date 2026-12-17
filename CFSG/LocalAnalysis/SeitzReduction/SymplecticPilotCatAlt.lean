@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,7 +19,7 @@ open scoped Nat
 
 theorem card_of_lieModel_PSp_two_pow {X : Type} [Group X] {m f : ℕ}
     (h : LieModel X .PSp m 2 f) : Nat.card X = Open.ordBC m (2 ^ f) :=
-  (Timmesfeld.card_statedClassicalModel_two (F4Pilot.statedClassicalModel_of_lieModel_psp h)).2.2.1
+  (Timmesfeld.card_statedClassicalModel_two (GH74.Generic.stated_of_lieModel_PSp h)).2.2.1
     rfl
 
 theorem ordBC_two_pow_bounds {m f : ℕ} (hf : 1 ≤ f) :
@@ -74,7 +78,7 @@ theorem ordBC_two_pow_ne_factorial_div_two {m f k : ℕ} (hm : 2 ≤ m) (hf : 1 
     omega
   have hM12 : M ≤ 12 := by
     by_contra h
-    have := LinearPilot.two_pow_lt_factorial_of_thirteen_le (show 13 ≤ M by omega)
+    have := ggTwo_pow_lt_factorial (show 13 ≤ M by omega)
     omega
   have hmm : 4 ≤ m * m := Nat.mul_le_mul hm hm
   have hTM : m * m ≤ M := Nat.le_mul_of_pos_left _ hf
@@ -115,7 +119,7 @@ theorem two_pow_four_dvd_ordBC {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f) :
 
 theorem catSp2mAlternating : CatSp2mAlternating := by
   intro S _ _ _ _ ⟨n, hn, ⟨e⟩⟩ σ hσ m f D hD hDm
-  have hcl := F4Pilot.statedClassicalModel_of_lieModel_psp hDm
+  have hcl := GH74.Generic.stated_of_lieModel_PSp hDm
   have hf : 1 ≤ f := hcl.1.2.1
   have hm : 2 ≤ m := hcl.1.2.2.1
   have hcardD := card_of_lieModel_PSp_two_pow hDm
@@ -135,7 +139,7 @@ theorem catSp2mAlternating : CatSp2mAlternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card D ∣ Nat.card S := hcardP ▸ card_subgroup_dvd_card P
@@ -149,10 +153,10 @@ theorem catSp2mAlternating : CatSp2mAlternating := by
   ·
     set L := P.subgroupOf (fixedSubgroup σ) with hLdef
     let eLD : L ≃* D := MulEquiv.subgroupCongr hPsub
-    have hsD : IsSimpleGroup D := F4Pilot.isSimpleGroup_of_lieModel_PSp hDm
+    have hsD : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm
     have hsL : IsSimpleGroup L := eLD.isSimpleGroup
     have hqL : IsQuasisimple L := (LocalAnalysis.ComponentInitial.isQuasisimple_congr eLD).2 hD.1
-    have hZL : center L = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hqL hsL
+    have hZL : center L = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hqL hsL
     obtain ⟨-, ⟨eZ⟩⟩ := hPC.fusionZStar_equiv_of_quasisimple hqL
     let eP : P ⧸ Open.fusionZStar P ≃* D :=
       (eZ.trans ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot)).trans

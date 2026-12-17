@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CoverAbelianSylow
 import CFSG.LocalAnalysis.AGLEmbedding.CoverRankLift
 import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
 public import CFSG.LocalAnalysis.AGLEmbedding.KFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,7 +14,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.CoverThree
 open scoped commutatorElement
 
 open CFSG.AGLEmbedding
-open CFSG.SectionRank.OddCover (commutatorElement_mul_left_of_mem_center)
 
 theorem card_zpowers_sup_center_le {G : Type*} [Group G] [Finite G] {x : G} (hx : x ^ 3 = 1)
     (hZ : Nat.card (Subgroup.center G) = 3) :

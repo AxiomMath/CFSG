@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Spin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +23,7 @@ theorem alphaOf_spinOdd_frame_eq_bot (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.c
     alphaOf (Subgroup.closure ({toInducedAutOn ψ.range ⟨ψ s₁, mem_normalizer_range ψ s₁⟩,
       toInducedAutOn ψ.range ⟨ψ s₂, mem_normalizer_range ψ s₂⟩} :
         Set ↥(inducedAutOn ψ.range))) = ⊥ := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have : Group.IsPerfect (spinGroup (quadOdd n K)) := isPerfect_spinGroup_quadOdd h2 hn
   refine alphaOf_spin_frame_eq_bot hodd h5 (nondegenerate_polarBilin_quadOdd n K h2)
     (range_spinAction_quadOdd h2 hn) fr hA hA' ?_ hs₁ hs₂ ψ hψ

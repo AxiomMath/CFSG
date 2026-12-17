@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1GamTwo
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -90,11 +91,6 @@ theorem card_patSub_I₁ : Nat.card (patSub h sI₁ isPattern_sI₁) = (2 ^ f) ^
     refine ⟨mat (u : hypSU h 2 1) ιe₁ ιe₂, Subtype.ext ?_⟩
     exact (eq_uSU_of_mem u.2).symm
   rw [← Nat.card_eq_of_bijective φ hbij, h.card_eq_sq]
-
-theorem det_diag_units (α : Kˣ) :
-    (!![(α : K), 0; 0, ((α⁻¹ : Kˣ) : K)] : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  rw [det_fin_two_of]
-  simp
 
 variable (h) in
 @[expose] def dHom : Kˣ →* hypSU h 2 1 where
@@ -186,5 +182,21 @@ theorem exists_eq_uSU_mul_dHom {n : hypSU h 2 1} (hn : n ∈ N₁sub h)
   exact lev_congr hmat _ _
 
 end Model
+
+end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+open scoped commutatorElement
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem patSub_I₁_le_N₁sub : patSub h sI₁ isPattern_sI₁ ≤ N₁sub h := fun u hu => by
+  rw [eq_uSU_of_mem hu]
+  exact uSU_mem_N₁sub _
 
 end CFSG.LocalAnalysis.EvenBN.U5

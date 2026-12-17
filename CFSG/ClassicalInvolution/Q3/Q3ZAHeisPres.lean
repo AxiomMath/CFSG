@@ -37,7 +37,7 @@ theorem pw_neg_one (g : G) : pw g (-1) = g⁻¹ := by
   simp [pw, h.symm]
 
 theorem pw_mem (g : G) (x : F3) : pw g x = 1 ∨ pw g x = g ∨ pw g x = g⁻¹ := by
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
   · exact Or.inl (pw_zero g)
   · exact Or.inr (Or.inl (pw_one g))
   · exact Or.inr (Or.inr (pw_neg_one g))
@@ -48,8 +48,8 @@ theorem pw_add {g : G} (hg : g ^ 3 = 1) (x y : F3) : pw g (x + y) = pw g x * pw 
   have e2 : (-1 : F3) + -1 = 1 := by linear_combination (-1 : F3) * h3
   have hg' : g * g * g = 1 := by rw [← pow_three']; exact hg
   have hg2 : g * g = g⁻¹ := (inv_eq_of_mul_eq_one_right (by rw [← mul_assoc]; exact hg')).symm
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl <;>
-    rcases eq_zero_or_one_or_neg_one_f3 y with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl <;>
+    rcases Q3ZB.f3_eq_zero_or_one_or_neg_one y with rfl | rfl | rfl
   · simp [pw_zero]
   · simp [pw_zero]
   · simp [pw_zero]
@@ -71,20 +71,20 @@ theorem commute_pw {g h : G} (hgh : Commute g h) (x y : F3) : Commute (pw g x) (
     | exact hgh.inv_inv
 
 theorem pw_inv' (g : G) (x : F3) : pw g⁻¹ x = pw g (-x) := by
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
   · rw [neg_zero, pw_zero, pw_zero]
   · rw [pw_one, pw_neg_one]
   · rw [neg_neg, pw_neg_one, pw_one, inv_inv]
 
 theorem pw_map {H : Type} [Group H] (c : G →* H) (g : G) (x : F3) : c (pw g x) = pw (c g) x := by
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
   · rw [pw_zero, pw_zero, map_one]
   · rw [pw_one, pw_one]
   · rw [pw_neg_one, pw_neg_one, map_inv]
 
 theorem pw_mul_of_commute {g h : G} (hgh : Commute g h) (x : F3) :
     pw (g * h) x = pw g x * pw h x := by
-  rcases eq_zero_or_one_or_neg_one_f3 x with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one x with rfl | rfl | rfl
   · rw [pw_zero, pw_zero, pw_zero, mul_one]
   · rw [pw_one, pw_one, pw_one]
   · rw [pw_neg_one, pw_neg_one, pw_neg_one, mul_inv_rev, hgh.inv_inv.eq]
@@ -106,7 +106,7 @@ theorem pw_comm_pair {e f z : G} (hze : Commute z e) (hzf : Commute z f) (hef : 
       _ = f⁻¹ * (z * (f * e * f⁻¹)) * f := by rw [hconj]
       _ = (f⁻¹ * z * f) * e := by group
       _ = z * e := by rw [hzf']
-  rcases eq_zero_or_one_or_neg_one_f3 u with rfl | rfl | rfl
+  rcases Q3ZB.f3_eq_zero_or_one_or_neg_one u with rfl | rfl | rfl
   · rw [pw_zero, zero_mul, neg_zero, pw_zero, one_mul, mul_one, one_mul]
   · have key : f * pw e x = (f * pw e x * f⁻¹) * f := by group
     have hc : f * pw e x * f⁻¹ = pw (f * e * f⁻¹) x := by

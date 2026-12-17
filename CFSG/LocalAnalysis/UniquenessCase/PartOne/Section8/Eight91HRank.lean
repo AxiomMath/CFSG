@@ -24,20 +24,6 @@ private theorem k891hrank_A_le_H {G : Type} [Group G] [Finite G]
   have hr : a ∈ (S ⊓ L : Subgroup G) := hst.ctx.xShape.rSylow (hst.ctx.aLeR ha)
   exact (Subgroup.mem_centralizer_iff.mp hzC a hr).symm
 
-private theorem k891hrank_le_of_mem_uniqueSet_of_isPGroup {G : Type} [Group G] [Finite G]
-    {M E P : Subgroup G} {p : ℕ} [Fact p.Prime]
-    (hM : rankThreeIsMaxTwoLocal M) (hE : E ∈ uniqueSet M) (hEP : E ≤ P)
-    (hP : IsPGroup p ↥P) : P ≤ M := by
-  by_contra hnot
-  have hlt : P ⊓ M < P := lt_of_le_of_ne inf_le_left (fun hEq => hnot (hEq ▸ inf_le_right))
-  have hgrow : P ⊓ M < P ⊓ Subgroup.normalizer ((P ⊓ M : Subgroup G) : Set G) :=
-    CFSG.ABGTheoremB.TotallyInverted.Conjugacy.lt_inf_normalizer hP hlt
-  have hYU : P ⊓ M ∈ uniqueSet M :=
-    CFSG.LocalAnalysis.RankThreeUC.mem_uniqueSet_of_le hE (le_inf hEP hE.1) inf_le_right
-  have hNY : Subgroup.normalizer ((P ⊓ M : Subgroup G) : Set G) ≤ M :=
-    CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet hM hYU
-  exact (not_lt_of_ge (le_inf inf_le_left (inf_le_right.trans hNY))) hgrow
-
 private theorem k891hrank_pRank_le_of_mem_uniqueSet {G : Type} [Group G] [Finite G]
     {M E H : Subgroup G} {p : ℕ} (hp : p.Prime) (hM : rankThreeIsMaxTwoLocal M)
     (hE : E ∈ uniqueSet M) (hEp : IsPGroup p ↥E) (hEH : E ≤ H) :

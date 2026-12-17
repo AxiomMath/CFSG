@@ -63,7 +63,7 @@ theorem map_centralizer_qplusConjTransport
     (g : ModGL .F4 K₂) (c x : adjointGroup .F4 K) :
     (Subgroup.centralizer ({x} : Set (adjointGroup .F4 K))).map (qplusConjTransport K₂ g c) =
       conjEntrywiseImage K g ⊓ Subgroup.centralizer {qplusConjTransport K₂ g c x} := by
-  have h := map_inf_centralizer_of_injective (qplusConjTransport_injective g c) ⊤
+  have h := tbkls5b_map_inf_centralizer (qplusConjTransport_injective g c) ⊤
     ({x} : Set (adjointGroup .F4 K))
   rwa [top_inf_eq, map_top_qplusConjTransport, Set.image_singleton] at h
 

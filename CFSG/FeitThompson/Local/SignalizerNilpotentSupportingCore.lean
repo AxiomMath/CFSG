@@ -7,6 +7,9 @@ import CFSG.FeitThompson.Local.HallCoreInSigmaCore
 import CFSG.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Local.SigmaCoreNontrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -21,9 +24,6 @@ open CFSG.FeitThompson
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem prep09_hallCoreIn_eq (M : Subgroup G) : Prep09.hallCoreIn M = hallCoreIn M := by
-  rw [Prep09.hallCoreIn_def, hallCoreIn_eq]
 
 theorem natCard_hallCoreIn_eq [Finite G] (T : Subgroup G) :
     Nat.card ↥(hallCoreIn T) = Nat.card (hallCore ↥T) := by
@@ -48,14 +48,6 @@ theorem isGreatest_isNilpotentNormalHall_hallCoreIn [Finite G] (T : Subgroup G) 
     have h := le_hallCore_of_normal_of_isNilpotent_of_coprime hNnormal hnil hcop
     have hmap := Subgroup.map_mono (f := T.subtype) h
     rwa [Subgroup.map_subgroupOf_eq_of_le hNT, ← hallCoreIn_eq] at hmap
-
-theorem exists_isPlaneAt_of_elementaryAbelianPRank_eq_two [Finite G] {p : ℕ} (hp : p.Prime)
-    {X : Subgroup G} (h : elementaryAbelianPRank p ↥X = 2) :
-    ∃ A ≤ X, Prep08.IsPlaneAt p A := by
-  obtain ⟨A, hAX, hA⟩ :=
-    exists_le_nonempty_mulEquiv_of_le_elementaryAbelianPRank (d := 2) hp h.ge
-  exact ⟨A, hAX, isElementaryAbelian_of_nonempty_mulEquiv_multiplicative_pi hA,
-    natCard_of_nonempty_mulEquiv_multiplicative_pi hA⟩
 
 theorem FTS_signalizer_nilpotent_supporting_core
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})

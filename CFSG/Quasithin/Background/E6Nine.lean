@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E6Gamma
 public import CFSG.Quasithin.Background.E3Odd
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -13,40 +15,10 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M V U : Subgroup G}
 
-theorem charTwo_of_hypE61 (h : HypE61 T M V) : CharTwo M := by
-  obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo h.sylow
-  exact h.qtke.2.1 M h.inM.1.1 ⟨S, hS ▸ h.inM.2⟩
-
 theorem e6_6_one (h : HypE61 T M V) (hUV : U ≤ V) :
     CharTwo (M ⊓ Subgroup.centralizer (U : Set G)) :=
-  CT.CharTwo.inf_centralizer (charTwo_of_hypE61 h) (hUV.trans (h.le.trans h.inM.2))
+  CharTwo.inf_centralizer (HypE61.charTwo_M h) (hUV.trans (h.le.trans h.inM.2))
     (h.isPGroup_V.to_le hUV)
-
-omit [Finite G] in
-theorem le_oddCoreIn_of_odd {X K : Subgroup G} (hKX : K ≤ X)
-    (hnorm : X ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn X := by
-  have hnormal : (K.subgroupOf X).Normal := by
-    constructor
-    intro a ha x
-    exact (Subgroup.mem_normalizer_iff.mp (hnorm x.property) a).mp ha
-  have hodd' : Odd (Nat.card (K.subgroupOf X)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv]
-  have hle : K.subgroupOf X ≤ fusionOddCore X := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKX hk⟩, hle hk, rfl⟩
-
-theorem eq_bot_of_isPGroup_of_le_odd {P Z : Subgroup G} (hP : IsPGroup 2 P) (hPZ : P ≤ Z)
-    (hZ : Odd (Nat.card Z)) : P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hP
-  have hdvd : Nat.card P ∣ Nat.card Z := Subgroup.card_dvd_of_le hPZ
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hne).trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.card_eq_one.mp hk
 
 theorem oddCoreIn_eq_bot_of_charTwo' {X : Subgroup G} (hX : CharTwo X) : oddCoreIn X = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -56,7 +28,7 @@ theorem oddCoreIn_eq_bot_of_charTwo' {X : Subgroup G} (hX : CharTwo X) : oddCore
   have hPX : P ≤ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X
   have hP2 : IsPGroup 2 P := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
   have hOodd : Odd (Nat.card O) := E3.odd_card_oddCoreIn' X
-  have hOP : O ⊓ P = ⊥ := eq_bot_of_isPGroup_of_le_odd (hP2.to_le inf_le_right) inf_le_left hOodd
+  have hOP : O ⊓ P = ⊥ := eq_bot_of_isPGroup_of_le_of_odd (hP2.to_le inf_le_right) inf_le_left hOodd
   have hc1 : ⁅O, P⁆ ≤ O :=
     Subgroup.le_normalizer_iff_commutator_le_left.1 (hPX.trans (E3.le_normalizer_oddCoreIn X))
   have hc2 : ⁅O, P⁆ ≤ P := by
@@ -74,7 +46,7 @@ theorem e6_9_one (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) :
     oddCoreIn (Subgroup.centralizer (U : Set G)) ⊓ M = ⊥ := by
   set H := Subgroup.centralizer (U : Set G) with hHdef
   have hle : oddCoreIn H ⊓ M ≤ oddCoreIn (M ⊓ H) := by
-    refine le_oddCoreIn_of_odd (le_inf inf_le_right (inf_le_left.trans (E3.oddCoreIn_le H)))
+    refine Out21.le_oddCoreIn' (le_inf inf_le_right (inf_le_left.trans (E3.oddCoreIn_le H)))
       ?_ (Odd.of_dvd_nat (E3.odd_card_oddCoreIn' H) (Subgroup.card_dvd_of_le inf_le_left))
     intro x hx
     rw [Subgroup.mem_normalizer_iff]

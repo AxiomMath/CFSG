@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421L16
 public import CFSG.Quasithin.EmptyFaithful.S1421STC2
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,55 +16,13 @@ namespace S1421QA18
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_of_commute {Z : Subgroup G} {m : G} (hm : ∀ w ∈ Z, w * m = m * w) :
-    m ∈ Subgroup.normalizer (Z : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have h1 : ∀ w ∈ Z, m * w * m⁻¹ = w := fun w hw => by rw [← hm w hw]; group
-  have h2 : ∀ w ∈ Z, m⁻¹ * w * m = w := fun w hw => by
-    calc m⁻¹ * w * m = m⁻¹ * (w * m) := by group
-      _ = m⁻¹ * (m * w) := by rw [hm w hw]
-      _ = w := by group
-  constructor
-  · intro hg
-    rw [h1 g hg]
-    exact hg
-  · intro hg
-    have h3 := h2 _ hg
-    have e : m⁻¹ * (m * g * m⁻¹) * m = g := by group
-    rw [e] at h3
-    rw [h3]
-    exact hg
-
-theorem charTwo_mcOf (h : Hyp1421 G T M) : CharTwo (mcOf T) := by
-  obtain ⟨S, hS⟩ := h.toQTFE14.exists_sylow
-  have hSM : (S : Subgroup G) ≤ mcOf T := hS ▸ h.toQTFE14.t_le_mc
-  exact h.toQTFE14.qtke.2.1 (mcOf T) h.mc_max.1 ⟨S, hSM⟩
-
 theorem omegaOneCenter_le_pCoreOf_mcOf (h : Hyp1421 G T M) :
     quasithinOmegaOneCenter T ≤ pCoreOf 2 (mcOf T) := by
   have hZT : quasithinOmegaOneCenter T ≤ T := fun g hg =>
-    (quasithinOmegaOneCenter_le_center T hg).1
+    (SzF53B2.B2Base.zb_le_S T hg).1
   refine le_pCoreOf_of_le_normalizer 2 (hZT.trans h.toQTFE14.t_le_mc) ?_ (h.sylow.1.to_le hZT)
   intro m hm
-  exact mem_normalizer_of_commute fun w hw => Subgroup.mem_centralizer_iff.mp hm w hw
-
-theorem eq_one_or_eq_of_card_two {Γ : Type} [Group Γ] (h : Nat.card Γ = 2) {a : Γ} (ha : a ≠ 1)
-    (b : Γ) : b = 1 ∨ b = a := by
-  obtain ⟨x, y, hxy, hxyu⟩ := Nat.card_eq_two_iff.mp h
-  have hmem : ∀ g : Γ, g = x ∨ g = y := fun g => by
-    have : g ∈ ({x, y} : Set Γ) := by rw [hxyu]; trivial
-    simpa using this
-  rcases hmem 1 with h1 | h1 <;> rcases hmem a with ha' | ha' <;> rcases hmem b with hb | hb
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact Or.inl (hb.trans h1.symm)
-  · exact Or.inr (hb.trans ha'.symm)
-  · exact Or.inr (hb.trans ha'.symm)
-  · exact Or.inl (hb.trans h1.symm)
-  · exact absurd (ha'.trans h1.symm) ha
-  · exact absurd (ha'.trans h1.symm) ha
+  exact sixH_mem_normalizer_of_comm fun w hw => Subgroup.mem_centralizer_iff.mp hm w hw
 
 theorem eq_one_of_centralizes (st : Setting1427 T M H K1)
     (hQ : pCoreOf 2 (mcOf T) = pCoreOf 2 K1) (hsp : IsSpecialPow 2 2 4 ↥(pCoreOf 2 K1))
@@ -100,14 +60,14 @@ theorem eq_one_of_centralizes (st : Setting1427 T M H K1)
     intro h
     exact hz1 (congrArg (fun c : ↥(Subgroup.center ↥(pCoreOf 2 K1)) => ((c : ↥(pCoreOf 2 K1)) : G))
       h)
-  rcases eq_one_or_eq_of_card_two hsp.2.2 hne ⟨⟨x, hxQ⟩, hxc⟩ with h | h
+  rcases eq_one_or_eq_of_natCard_eq_two hsp.2.2 hne ⟨⟨x, hxQ⟩, hxc⟩ with h | h
   · exact congrArg (fun c : ↥(Subgroup.center ↥(pCoreOf 2 K1)) => ((c : ↥(pCoreOf 2 K1)) : G)) h
   · exfalso
     have hxz : x = z := congrArg (fun c : ↥(Subgroup.center ↥(pCoreOf 2 K1)) =>
       ((c : ↥(pCoreOf 2 K1)) : G)) h
     subst hxz
     refine S1421.not_l2_le_normalizer_Z (H := H) hyp st.facts (fun l hl => ?_)
-    refine mem_normalizer_of_commute fun w hw => ?_
+    refine sixH_mem_normalizer_of_comm fun w hw => ?_
     rcases hZ w hw with rfl | rfl
     · simp
     · have := hxL l hl
@@ -138,7 +98,7 @@ theorem l2_inf_mcOf_le_s2 (h : Hyp1421 G T M) (F : Facts1422 T M) :
   · exfalso
     have hle : yOfL22 T M ≤ yOfL22 T M ⊓ mcOf T := Subgroup.relIndex_eq_one.mp h1
     refine S1421.not_y_le_normalizer_Z h F (fun g hg => ?_)
-    exact mem_normalizer_of_commute fun w hw =>
+    exact sixH_mem_normalizer_of_comm fun w hw =>
       (Subgroup.mem_centralizer_iff.mp (hle hg).2 w hw)
   · rw [h3] at htower
     have h1 : (pCoreOf 2 (yOfL22 T M)).relIndex (yOfL22 T M ⊓ mcOf T) = 1 := by omega
@@ -176,7 +136,7 @@ theorem le_normalizer_l2 (hK : oTwoUpper H = K1) {X : Subgroup G} (hXM : X ≤ M
   have hXTK : X ≤ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) := by
     rw [hK]
     exact fun g hg => Subgroup.inf_normalizer_le_normalizer_inf ⟨hXT hg, hXK hg⟩
-  exact F1.le_normalizer_sup hXY (F1.le_normalizer_sup hXO hXTK)
+  exact A1a.le_normalizer_sup hXY (A1a.le_normalizer_sup hXO hXTK)
 
 omit [Finite G] in
 theorem le_normalizer_l2_sup (hK : oTwoUpper H = K1) {X : Subgroup G} (hXM : X ≤ M)
@@ -187,7 +147,7 @@ theorem le_normalizer_l2_sup (hK : oTwoUpper H = K1) {X : Subgroup G} (hXM : X �
   have hXB : X ≤ Subgroup.normalizer ((K1 ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) :
       Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hXK hg, F1.mem_normalizer_normalizer (hXT hg)⟩
-  exact F1.le_normalizer_sup (le_normalizer_l2 hK hXM hXT hXK) hXB
+  exact A1a.le_normalizer_sup (le_normalizer_l2 hK hXM hXT hXK) hXB
 
 theorem l2_le_M (h : Hyp1421 G T M) : S1421.l2Of T H (yOfL22 T M) ≤ M :=
   sup_le (yOfL22_le T M) ((S1421.s2_le_T h).trans (S1421.T_le_M h))

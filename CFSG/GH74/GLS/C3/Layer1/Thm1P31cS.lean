@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P41Lift
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cTw
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cY
 public import CFSG.GH74.GLS.TwoThin.G.C2Vertical
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_hasL2Model_odd {J : Type} [Group J] (h : HasL2Model J Odd) :
   obtain ⟨k, hk⟩ := hodd'
   refine ⟨k, by omega, ?_⟩
   rw [card_of_lieModel_psl2' hL, hk]
-  exact PumpClass.ordA_one_odd k
+  exact ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd k
 
 theorem sixty_le_card_of_hasL2Model_odd {J : Type} [Group J] (h : HasL2Model J Odd) :
     60 ≤ Nat.card J := by
@@ -82,7 +83,7 @@ theorem PumpHyp.bar_ne_bot (H : PumpHyp x w z b p K Λ) : bar w Λ ≠ ⊥ :=
 theorem PumpHyp.bar_subnormal (H : PumpHyp x w z b p K Λ) :
     ((bar w Λ).subgroupOf (centralizer ({sbar x H.hxY} : Set _))).IsSubnormal := by
   have hmap2 := isTwoComponent_map_barMk H.hsO H.hΛC H.hΛ2
-  exact Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+  exact Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
 
 omit [Finite G] in
 theorem PumpHyp.bar_fixed (H : PumpHyp x w z b p K Λ) :
@@ -287,7 +288,7 @@ theorem StableData.false_of_2M12
   have hBM : w * x ∈ centralizer ({w} : Set G) :=
     (wY w * (⟨x, H.hxY⟩ : ↥(centralizer ({w} : Set G)))).2
   have hmod : ((g₀ : G) * x * (g₀ : G)⁻¹)⁻¹ * (w * x) ∈ pPrimeCoreOf 2 (centralizer ({w} : Set G)) := by
-    refine Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hAM) hBM, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hAM) hBM, ?_⟩
     have h1 := QuotientGroup.eq.1 hab
     exact h1
   obtain ⟨o, ho, hoA⟩ := PumpLift.exists_conj_of_involutions_mod_odd

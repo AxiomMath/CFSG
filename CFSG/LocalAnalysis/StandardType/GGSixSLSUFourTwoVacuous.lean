@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.Phan.CenterScalars
 public import CFSG.Open.StatedAPI
 public import CFSG.GroupTheory.ElemAbelianRank
 public import CFSG.LieType.SteinbergBRSemidirectSL2
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,22 +21,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section Inputs
 
 namespace SLSU4Vac
-
-private theorem det_eq_one_gfTwo (A : GL (Fin 4) (GaloisField 2 1)) :
-    (A : Matrix (Fin 4) (Fin 4) (GaloisField 2 1)).det = 1 := by
-  have hcard : Nat.card (Units (GaloisField 2 1)) = 1 := by
-    rw [Nat.card_units, GaloisField.card 2 1 (by norm_num)]
-    norm_num
-  have : Subsingleton (Units (GaloisField 2 1)) := (Nat.card_eq_one_iff_unique.mp hcard).1
-  have hdet : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  rw [← Matrix.GeneralLinearGroup.val_det_apply, hdet]
-  rfl
-
-private theorem card_specialLinearGroup_four_two :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 4) (GaloisField 2 1)) = 20160 := by
-  rw [← CFSG.Open.StatedAPI.card_statedSL 4 (GaloisField 2 1)]
-  exact CFSG.Open.StatedAPI.card_statedSL_four_of_card_eq_two
-    (by rw [GaloisField.card 2 1 (by norm_num)]; norm_num)
 
 private theorem center_unitarySU_four :
     Subgroup.center ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1
@@ -85,7 +70,7 @@ theorem ggSix_false_of_slFourTwo {G : Type} [Group G] [Finite G] {B Bs : Subgrou
       (hctx.2.2.2.2.2.2.1.2 b hb)
     set s : Matrix.SpecialLinearGroup (Fin (3 + 1)) F :=
       ⟨(A : Matrix (Fin (3 + 1)) (Fin (3 + 1)) F),
-        SLSU4Vac.det_eq_one_gfTwo A⟩ with hs
+        det_eq_one_gfTwo A⟩ with hs
     have hconj : ∀ u : Matrix.SpecialLinearGroup (Fin (3 + 1)) F,
         ψ' (InnerDiagA.conjSL A u) = ψ' s * ψ' u * (ψ' s)⁻¹ := by
       intro u
@@ -127,7 +112,7 @@ theorem ggSix_false_of_slFourTwo {G : Type} [Group G] [Finite G] {B Bs : Subgrou
     hUeq ▸ (hpow.trans hBdvd)
   rw [show Nat.card (Matrix.SpecialLinearGroup (Fin (3 + 1)) F) = 20160 by
     dsimp [F]
-    exact SLSU4Vac.card_specialLinearGroup_four_two] at hdvd
+    exact card_specialLinearGroup_four_two] at hdvd
   norm_num at hdvd
 
 theorem ggSix_false_of_suFourTwo {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}

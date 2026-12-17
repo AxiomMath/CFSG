@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -45,10 +46,6 @@ private theorem swap01_mem : swap (0 : Fin 6) 1 ∈ d8 := by
 private theorem swap02_mem : swap (0 : Fin 6) 2 * swap 1 3 ∈ d8 := by
   show swap (0 : Fin 6) 2 * swap 1 3 ∈ d8List
   decide +kernel
-
-private theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin]
-  rfl
 
 private theorem le_four_of_pow_dvd (m : ℕ) (hm : 2 ^ m ∣ 720) : m ≤ 4 := by
   by_contra hm5

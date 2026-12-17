@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.SporSch.PairHe.Check2223
 
 public section
 
@@ -40,7 +41,7 @@ theorem wordEq_of {wd : List Int} {r : Nat} (hl : lettersK 3 wd = true) (he : wL
   have he' : wordK 8330 14 (mask 14) idP L1 L1I wd = r := he
   unfold wordEqK
   rw [bAnd_iff, bAnd_iff, he']
-  exact ⟨kSz, hl, Nat.beq_refl r⟩
+  exact ⟨KernelHeLoc.Seven.dihSz, hl, Nat.beq_refl r⟩
 
 theorem cK_cP {p q : Nat} (hp : cK p = true) (hq : cK q = true) : cK (cP p q) = true :=
   canonK_pcomp hp hq
@@ -100,7 +101,7 @@ theorem lettersK_cons' {z : Int} {wd : List Int} (h : lettersK 3 (z :: wd) = tru
       lettersK 3 wd = true := by
   have e : lettersK 3 (z :: wd) = bAnd(Nat.blt (nat_lit 0) (CFSG.KS.Mathieu.icode z),
       bAnd(Nat.ble (Nat.shiftRight (CFSG.KS.Mathieu.icode z) (nat_lit 1)) 3, lettersK 3 wd)) :=
-    CFSG.KC.BfsPin.strictB_app (CFSG.KS.Mathieu.icode z) (fun c => bAnd(Nat.blt (nat_lit 0) c,
+    CFSG.KS.Raw.strictB_eq (CFSG.KS.Mathieu.icode z) (fun c => bAnd(Nat.blt (nat_lit 0) c,
       bAnd(Nat.ble (Nat.shiftRight c (nat_lit 1)) 3, lettersK 3 wd)))
   rw [e] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.ble_eq] at h
@@ -141,7 +142,7 @@ theorem wL_rep {v : List Int} {P : Nat} (hl : lettersK 3 v = true) (hP : wL idP 
     obtain ⟨ih1, ih2⟩ := wL_rep hl hP hc k
     have e : ppow 8330 14 (mask 14) idP P (k + 1) = cP P (ppow 8330 14 (mask 14) idP P k) := by
       change strictN (ppow 8330 14 (mask 14) idP P k) (fun q => pcomp 8330 14 (mask 14) P q) = _
-      exact strictN_app' _ _
+      exact QMdlK.strictN_q _ _
     have e2 : repW v (k + 1) = v ++ repW v k := rfl
     rw [e, e2, wL_append, ih1, (wL_mul ih2 v hl).1, hP]
     exact ⟨rfl, cK_cP hc ih2⟩
@@ -231,7 +232,7 @@ theorem mem_unpack {x : Nat} {L : List Nat} (h : L.any (Nat.beq x) = true) :
 
 theorem range_unpack {p x : Nat} (hp : cK p = true) (hx : x < 8330) :
     (unpack 8330 14 p)[x]! < 8330 := by
-  rw [unpack_get' hx]
+  rw [SporSch.unpack_getT hx]
   exact Nat.blt_eq.mp (allN_spec (range_of_canonK hp) x hx)
 
 theorem orb_get_lt {j : Nat} (hj : j < 8) :
@@ -257,16 +258,11 @@ theorem b1_lt : ∀ i < 2, ∀ j ∈ hfB1Words.getD i [], j < 5 := by decide
 
 theorem fxId : idTab 8330 = unpack 8330 14 idP := (idK_sound kA.1).symm
 
-theorem fxGen : ∀ k < 2, heGen k = unpack 8330 14 (HeC.S k) := by
-  intro k hk
-  have e := He2112.gen_eq k hk
-  rwa [heGenArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn] at e
-
 theorem fxAB : heABArrs.size = 2 ∧ ∀ j < 2, heABArrs[j]! = unpack 8330 14 (HeC.S j) := by
   refine ⟨rfl, fun j hj => ?_⟩
   interval_cases j
-  · simpa [heABArrs] using fxGen 0 (by decide)
-  · simpa [heABArrs] using fxGen 1 (by decide)
+  · simpa [heABArrs] using KernelSporSch.PHeCheck.gen_eq 0 (by decide)
+  · simpa [heABArrs] using KernelSporSch.PHeCheck.gen_eq 1 (by decide)
 
 theorem fxT1 : heT1Arr = unpack 8330 14 T1P := by
   obtain ⟨-, -, kP2, -⟩ := kA
@@ -283,9 +279,9 @@ theorem fxL : heInnerLetters1.size = 3 ∧ ∀ k < 3, heInnerLetters1[k]! = unpa
   refine ⟨rfl, fun k hk => ?_⟩
   interval_cases k
   · rw [l0]
-    simpa [heInnerLetters1] using fxGen 0 (by decide)
+    simpa [heInnerLetters1] using KernelSporSch.PHeCheck.gen_eq 0 (by decide)
   · rw [l1]
-    simpa [heInnerLetters1] using fxGen 1 (by decide)
+    simpa [heInnerLetters1] using KernelSporSch.PHeCheck.gen_eq 1 (by decide)
   · rw [l2]
     simpa [heInnerLetters1] using fxT1
 
@@ -390,7 +386,7 @@ theorem fxKinv : isInvA 8330 hfKTab (invCand 8330 hfKTab) = true := by
 
 theorem fxK0 : hfKTab[0]! = 7750 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, k0, -⟩ := kA
-  rw [fxKw.2, unpack_get' (by decide)]
+  rw [fxKw.2, SporSch.unpack_getT (by decide)]
   exact Nat.eq_of_beq_eq_true k0
 
 theorem fxE2w : ∀ j ∈ hfE2Word, j < 5 := by decide
@@ -421,7 +417,7 @@ theorem fxSinv : ∀ j < 9, isInvA 8330 (heStrong j) (invCand 8330 (heStrong j))
 theorem fxS0 : ∀ j < 9, (heStrong j)[0]! = 0 → j ∈ heStabIdx := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, ks1, -⟩ := kA
   intro j hj h0
-  rw [fxStr j hj, unpack_get' (by decide)] at h0
+  rw [fxStr j hj, SporSch.unpack_getT (by decide)] at h0
   interval_cases j
   all_goals first
     | decide

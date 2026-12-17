@@ -10,14 +10,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaEnd
 open Subgroup CFSG.ABGLocalTools CFSG.Blueprint CFSG.ClassicalInvolution.WeakCT
 open scoped MatrixGroups
 
-theorem sY_mem_msigma (F : Type) [Field F] [Finite F] [CharP F 2] :
-    sY F 0 * sY F 2 ∈ msigma F ∧ sY F 1 ∈ msigma F := by
-  refine ⟨?_, ?_⟩
-  · change sigmaSL F (sY F 0 * sY F 2) = sY F 0 * sY F 2
-    rw [map_mul, sigmaSL_sY_zero, sigmaSL_sY_two]
-    exact (blockSL2_comm 3 0 2 (by decide) _ _).symm
-  · exact sigmaSL_sY_one F
-
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Finite F] [CharP F 2]
   {d : YamadaData G}
 

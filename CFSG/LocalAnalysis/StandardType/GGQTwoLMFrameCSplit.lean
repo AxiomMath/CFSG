@@ -95,9 +95,9 @@ theorem qTwoLMFrameC_normalizer_of_centralizer {B : Subgroup G} (F : QTwoFrame m
     (hG : GGThmIHyp 3 B x L) (hm : 3 ≤ m) (hVT : IsAugModel m VT F.permVT) :
     ∀ g ∈ Subgroup.centralizer ({x} : Set G), g ∈ Subgroup.normalizer (L : Set G) := by
   have hS := hG.2.2.2.2.2.2.1
-  have hE : IsElemAbelian 3 (Bs ⊓ L) := TableB.isElemAbelian_mono F.elemAb inf_le_left
+  have hE : IsElemAbelian 3 (Bs ⊓ L) := RankThree.PartTwo.Sec5.isElemAbelian_of_le F.elemAb inf_le_left
   have hnc : ∃ S : Subgroup G, S ≤ L ∧ IsPGroup 3 S ∧ ¬ IsCyclic S := by
-    refine ⟨Bs ⊓ L, inf_le_right, TableB.isPGroup_of_isElemAbelian hE, ?_⟩
+    refine ⟨Bs ⊓ L, inf_le_right, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE, ?_⟩
     refine TableB.not_isCyclic_of_card (p := 3) (by norm_num) ?_ ?_
     · intro y hy
       exact F.elemAb.2 y (Subgroup.mem_inf.mp hy).1

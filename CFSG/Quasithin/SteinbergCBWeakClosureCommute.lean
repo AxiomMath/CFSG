@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.SteinbergCBIrreducibleTI
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,15 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutator_eq_bot_iff_forall_commute {H₁ H₂ : Subgroup G} :
-    ⁅H₁, H₂⁆ = ⊥ ↔ ∀ x ∈ H₁, ∀ y ∈ H₂, x * y = y * x := by
-  rw [commutator_eq_bot_iff_le_centralizer]
-  constructor
-  · intro h x hx y hy
-    exact (mem_centralizer_iff.1 (h hx) y hy).symm
-  · intro h x hx
-    exact mem_centralizer_iff.2 fun y hy => (h x hx y hy).symm
 
 theorem linear_weak_closure_normalizing_conjugates_centralize [Finite G] {p : ℕ} [Fact p.Prime]
     (T : Sylow p G) {V : Subgroup G} (hVT : V ≤ T) (hTN : (T : Subgroup G) ≤ normalizer (V : Set G))
@@ -49,21 +43,21 @@ theorem linear_weak_closure_normalizing_conjugates_centralize [Finite G] {p : �
       exact h1
     have hle : MulAut.conj (c * (k : G)⁻¹)⁻¹ • V ≤ T := by
       intro y hy
-      rw [mem_conj_inv_smul_iff] at hy
+      rw [H13.A7.mem_conj_smul_iff] at hy
       have hyB : (k : G)⁻¹ * y * k ∈ Bc := by
-        rw [hBc, mem_conj_inv_smul_iff]
+        rw [hBc, H13.A7.mem_conj_smul_iff]
         have : c * ((k : G)⁻¹ * y * k) * c⁻¹ = c * (k : G)⁻¹ * y * (c * (k : G)⁻¹)⁻¹ := by group
         rw [this]
         exact hy
       have := hkT _ hyB
       have heq : (k : G) * ((k : G)⁻¹ * y * k) * (k : G)⁻¹ = y := by group
       rwa [heq] at this
-    have h1 := commutator_eq_bot_iff_forall_commute.1 (hcomm _ hle)
+    have h1 := commutator_eq_bot_iff_commute.1 (hcomm _ hle)
     intro v hv x hx
     have hv' : (k : G) * v * (k : G)⁻¹ ∈ V := (mem_normalizer_iff.1 k.2 v).1 hv
     have hx' : (k : G) * x * (k : G)⁻¹ ∈ MulAut.conj (c * (k : G)⁻¹)⁻¹ • V := by
-      rw [mem_conj_inv_smul_iff]
-      rw [hBc, mem_conj_inv_smul_iff] at hx
+      rw [H13.A7.mem_conj_smul_iff]
+      rw [hBc, H13.A7.mem_conj_smul_iff] at hx
       have : c * (k : G)⁻¹ * ((k : G) * x * (k : G)⁻¹) * (c * (k : G)⁻¹)⁻¹ = c * x * c⁻¹ := by
         group
       rw [this]
@@ -79,9 +73,9 @@ theorem linear_weak_closure_normalizing_conjugates_centralize [Finite G] {p : �
   obtain ⟨b, rfl⟩ := hB
   have hB' : MulAut.conj (b * a⁻¹)⁻¹ • V ≤ normalizer (V : Set G) := by
     intro x hx
-    rw [mem_conj_inv_smul_iff] at hx
+    rw [H13.A7.mem_conj_smul_iff] at hx
     have hy : a⁻¹ * x * a ∈ MulAut.conj b⁻¹ • V := by
-      rw [mem_conj_inv_smul_iff]
+      rw [H13.A7.mem_conj_smul_iff]
       have : b * (a⁻¹ * x * a) * b⁻¹ = b * a⁻¹ * x * (b * a⁻¹)⁻¹ := by group
       rw [this]
       exact hx
@@ -91,19 +85,19 @@ theorem linear_weak_closure_normalizing_conjugates_centralize [Finite G] {p : �
     have e1 : x * v * x⁻¹ = a * ((a⁻¹ * x * a) * (a⁻¹ * v * a) * (a⁻¹ * x * a)⁻¹) * a⁻¹ := by
       group
     have e2 : ∀ u : G, u ∈ V ↔ a⁻¹ * u * a ∈ MulAut.conj a⁻¹ • V := fun u => by
-      rw [mem_conj_inv_smul_iff]
+      rw [H13.A7.mem_conj_smul_iff]
       have : a * (a⁻¹ * u * a) * a⁻¹ = u := by group
       rw [this]
     rw [e2 v, hyN, e1, e2]
     have : a⁻¹ * (a * ((a⁻¹ * x * a) * (a⁻¹ * v * a) * (a⁻¹ * x * a)⁻¹) * a⁻¹) * a =
         (a⁻¹ * x * a) * (a⁻¹ * v * a) * (a⁻¹ * x * a)⁻¹ := by group
     rw [this]
-  rw [commutator_eq_bot_iff_forall_commute]
+  rw [commutator_eq_bot_iff_commute]
   intro u hu y hy
-  have hu' : a * u * a⁻¹ ∈ V := mem_conj_inv_smul_iff.1 hu
+  have hu' : a * u * a⁻¹ ∈ V := H13.A7.mem_conj_smul_iff.1 hu
   have hy' : a * y * a⁻¹ ∈ MulAut.conj (b * a⁻¹)⁻¹ • V := by
-    rw [mem_conj_inv_smul_iff]
-    rw [mem_conj_inv_smul_iff] at hy
+    rw [H13.A7.mem_conj_smul_iff]
+    rw [H13.A7.mem_conj_smul_iff] at hy
     have : b * a⁻¹ * (a * y * a⁻¹) * (b * a⁻¹)⁻¹ = b * y * b⁻¹ := by group
     rw [this]
     exact hy

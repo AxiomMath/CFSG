@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HeGlueKGlue
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.KLie.CT (anyN andB orB notB)
 theorem bindArrsK_eq {gs : List (Array Nat)} {n w g : Nat} {G : Nat → Nat}
     (h : bindArrsK gs n w g G = true) : gs = (List.range g).map fun k => unpack n w (G k) := by
   unfold bindArrsK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   exact gens_eq (Nat.eq_of_beq_eq_true h.1)
     fun k hk => unpack_eq_of_bindArrK (allN_spec h.2 k hk)
 
@@ -27,7 +30,7 @@ theorem pinB_of {n w : Nat} {ps : List Nat} {gs : List (Array Nat)} {g N : Nat}
     (hk : bfsK n w g G N T E S = true) (hK : keysSK n w ps N T SK = true) :
     PinB n w ps gs g G N T E S SK := by
   unfold bindArrsK at hb
-  rw [andB_eq, Bool.and_eq_true] at hb
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hb
   exact ⟨Nat.eq_of_beq_eq_true hb.1, fun k hk => unpack_eq_of_bindArrK (allN_spec hb.2 k hk),
     allN_spec hp, hk, hK⟩
 
@@ -235,17 +238,6 @@ theorem invOK_facts {n w a b : Nat} (hsz : szOK n w = true) (h : invOK n w a b =
 theorem vA {n w p : Nat} (hp : PP n w p) : validA n (unpack n w p) = true :=
   validA_unpack (CFSG.KS.PinvS.permOK_pinvS hp.1 hp.2)
 
-theorem eqA_of_beq {n w a b : Nat} (h : Nat.beq a b = true) :
-    eqA n (unpack n w a) (unpack n w b) = true := by
-  rw [Nat.eq_of_beq_eq_true h]
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
-theorem arr_getD {α : Type} (A : Array α) (i : Nat) (d : α) : A.getD i d = A.toList.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD, Array.getElem?_toList]
-
 theorem lgetD_unpack {l : List (Array Nat)} {n w g : Nat} {G : Nat → Nat}
     (hl : l = (List.range g).map fun k => unpack n w (G k)) {i : Nat} (hi : i < g) :
     l.getD i #[] = unpack n w (G i) := by
@@ -254,7 +246,7 @@ theorem lgetD_unpack {l : List (Array Nat)} {n w g : Nat} {G : Nat → Nat}
 theorem getD_unpack {A : Array (Array Nat)} {n w g : Nat} {G : Nat → Nat}
     (hA : A.toList = (List.range g).map fun k => unpack n w (G k)) {i : Nat} (hi : i < g) :
     A.getD i #[] = unpack n w (G i) := by
-  rw [arr_getD, lgetD_unpack hA hi]
+  rw [getD_toList', lgetD_unpack hA hi]
 
 theorem inLN_of {n w N x : Nat} {L : List (Array Nat)} {T : Nat → Nat}
     (hl : L = (List.range N).map fun i => unpack n w (T i)) (hT : ∀ i < N, PP n w (T i))
@@ -301,8 +293,8 @@ theorem Wt8 {h : HG} {d : GK}
 theorem conjP_spec {d : GK} (sP : ∀ i < d.NP, PP 64 7 (d.TP i)) {p x y : Nat}
     (h : conjP d p x y = true) : p < d.NP ∧ conj 64 7 (d.TP p) x = y := by
   unfold conjP at h
-  rw [strictB_eq', strictB_eq'] at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h1, -, h3, h4⟩ := h
   have hp := Nat.blt_eq.mp h1
   rw [inv_of_invOK (sP _ hp) h3, conjW_eq] at h4
@@ -311,8 +303,8 @@ theorem conjP_spec {d : GK} (sP : ∀ i < d.NP, PP 64 7 (d.TP i)) {p x y : Nat}
 theorem conj23_spec {d : GK} (s23 : ∀ i < d.N23, PP 64 7 (d.T23 i)) {q x y : Nat}
     (h : conj23 d q x y = true) : q < d.N23 ∧ conj 64 7 (d.T23 q) x = y := by
   unfold conj23 at h
-  rw [strictB_eq', strictB_eq'] at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h1, -, h3, h4⟩ := h
   have hq := Nat.blt_eq.mp h1
   rw [inv_of_invOK (s23 _ hq) h3, conjW_eq] at h4
@@ -326,7 +318,7 @@ theorem rec2_all {f g : List Nat → Bool} (ws : List (List Nat)) :
   | cons w ws ih =>
     change CFSG.KLie.CT.andB (f w) (CFSG.KLie.CT.andB (g w) (List.rec (motive := fun _ => Bool) true
       (fun w _ ih => CFSG.KLie.CT.andB (f w) (CFSG.KLie.CT.andB (g w) ih)) ws)) = _
-    rw [ih, andB_eq, andB_eq, List.all_cons, Bool.and_assoc]
+    rw [ih, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, List.all_cons, Bool.and_assoc]
 
 theorem conjG_eq {h : HG} {N : Nat} {T : Nat → Nat}
     (hl : lP23 h = (List.range N).map fun i => unpack 64 7 (T i)) (hT : ∀ i < N, PP 64 7 (T i))
@@ -335,7 +327,7 @@ theorem conjG_eq {h : HG} {N : Nat} {T : Nat → Nat}
       (List.range N).any fun q => Nat.beq (conj 64 7 (T q) a) b := by
   unfold conjG
   rw [hl, List.any_map]
-  refine any_congr_mem fun q hq => ?_
+  refine KTabPack.any_congr_mem fun q hq => ?_
   have pq := hT q (List.mem_range.1 hq)
   simp only [Function.comp_apply]
   rw [conjA_PP pq ha, eqA_PP (pq.conjK ha) hb]
@@ -434,7 +426,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
   have et0 := unpack_eq_of_bindArrK bt0
   have etc := unpack_eq_of_bindArrK btc
   unfold invsK at hinv
-  simp only [andB_eq, Bool.and_eq_true] at hinv
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hinv
   obtain ⟨i8, i4, i2, i23, it0, iyT⟩ := hinv
   have I8 : ∀ k < 8, invOK 64 7 (d.RE k) (d.REI k) = true ∧ invOK 64 7 (d.RF k) (d.RFI k) = true ∧
       invOK 64 7 (d.PE k) (d.PEI k) = true ∧ invOK 64 7 (d.PF k) (d.PFI k) = true ∧
@@ -528,7 +520,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
     · exact vA (ft0.1.conjK (fPF 7 (by omega)).1)
     all_goals rfl
   · unfold srcK at hsrc
-    simp only [andB_eq, Bool.and_eq_true] at hsrc
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hsrc
     obtain ⟨r1, r2, o1, o2, c1, c2, m1, m2⟩ := hsrc
     unfold srcG
     simp only [Bool.and_eq_true]
@@ -549,7 +541,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
     refine all_map_intro fun j hj => ?_
     have c := hcB j hj
     unfold classBAt at c
-    rw [strictB_eq', strictB_eq', orB_eq, Bool.or_eq_true, notB_eq] at c
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, HeAutK.oB_eq, Bool.or_eq_true, O8.PA.ctNotB_eq] at c
     rw [ord12_eq (sP j hj), Bool.or_eq_true]
     cases ho : ord12K 64 7 (d.TP j)
     · exact Or.inl rfl
@@ -564,7 +556,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
             d.TP j := e
         refine List.any_eq_true.2 ⟨Nat.land (WB j) 3, List.mem_range.2 hl3, any_map_intro hp ?_⟩
         rw [rE _ hl3 1 (by omega), conjA_PP (sP _ hp) pr, e']
-        exact eqA_of_beq (Nat.beq_refl _)
+        exact ExactGen.eqA_of_beq (Nat.beq_refl _)
   · unfold classCG
     rw [List.all_eq_true]
     intro i hi
@@ -573,7 +565,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
     refine all_map_intro fun j hj => ?_
     have c := hcC i hi4 j hj
     unfold classCAt at c
-    simp only [strictB_eq', andB_eq, orB_eq, notB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
+    simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
     obtain ⟨-, c2, c3⟩ := c
     have vj := inv_of_invOK (sP j hj) c2
     have pr := fRE (2 * i + 1) (by omega)
@@ -596,13 +588,13 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       refine List.any_eq_true.2 ⟨_, List.mem_range.2 hl3, any_map_intro hp ?_⟩
       rw [rE _ hl3 0 (by omega), rE _ hl3 1 (by omega), rE i hi4 1 (by omega),
         conjA_PP (sP _ hp) p0', conjA_PP (sP _ hp) p1', Bool.and_eq_true]
-      exact ⟨eqA_of_beq (by rw [Nat.beq_eq]; exact e1), eqA_of_beq (by rw [Nat.beq_eq]; exact e2)⟩
+      exact ⟨ExactGen.eqA_of_beq (by rw [Nat.beq_eq]; exact e1), ExactGen.eqA_of_beq (by rw [Nat.beq_eq]; exact e2)⟩
   · unfold repFG
     rw [List.all_eq_true]
     intro j hj
     have hj4 := List.mem_range.1 hj
     have r := allN_spec hrepF j hj4
-    simp only [strictB_eq', andB_eq, Bool.and_eq_true] at r
+    simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at r
     obtain ⟨r1, r2, r3⟩ := r
     have fc := fCF j hj4
     rw [fc.2, conjW_eq] at r2 r3
@@ -613,7 +605,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       rF j hj4 0 (by omega), rF j hj4 1 (by omega), conjA_PP fc.1 (fRE (2 * j + 0) (by omega)).1,
       conjA_PP fc.1 (fRE (2 * j + 1) (by omega)).1]
     simp only [Bool.and_eq_true]
-    exact ⟨⟨⟨decide_eq_true hj4, inLN_of eP sP fc.1 r1⟩, eqA_of_beq r2⟩, eqA_of_beq r3⟩
+    exact ⟨⟨⟨decide_eq_true hj4, inLN_of eP sP fc.1 r1⟩, ExactGen.eqA_of_beq r2⟩, ExactGen.eqA_of_beq r3⟩
   · unfold normBG
     simp only [Bool.and_eq_true]
     refine ⟨?_, ?_⟩
@@ -621,10 +613,10 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
         intro j hj
         have c := hcC 0 (by omega) j (by omega)
         unfold classCAt at c
-        simp only [strictB_eq', andB_eq, Bool.and_eq_true] at c
+        simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at c
         obtain ⟨c1, c2, -⟩ := c
         unfold normAt normsK
-        simp only [strictB_eq', andB_eq]
+        simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and]
         rw [c1, c2, Bool.true_and, Bool.true_and, inv_of_invOK (sP j (by omega)) c2]
         simp only [inB, conjW_eq, memS_eq hdB]
       have e := hnorm
@@ -659,7 +651,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
     have hi : (k + 1) / 4 < 4 := by omega
     have hj : (k + 1) % 4 < 4 := Nat.mod_lt _ (by omega)
     unfold fusK at hf
-    simp only [strictB_eq', andB_eq, Bool.and_eq_true] at hf
+    simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hf
     obtain ⟨f1, f2, f3, f4, f5⟩ := hf
     have eW : ∀ u v, eqA 32 (evalW 32 h.p12c u) (evalW 32 h.p13c v) =
         Nat.beq (evalK 32 6 2 d.G12 d.G12I u) (evalK 32 6 2 d.G13 d.G13I v) := fun u v => by
@@ -690,7 +682,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       refine ⟨List.any_eq_true.2 ⟨_, List.mem_range.2 hq, by rw [Nat.beq_eq]; exact eq⟩, ?_⟩
       exact not_any_of fun q hq e => cls f5.2 q (List.mem_range.1 hq) (Nat.eq_of_beq_eq_true e)
   · unfold piK at hpi
-    simp only [andB_eq, Bool.and_eq_true] at hpi
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hpi
     obtain ⟨p1', p2', p3'⟩ := hpi
     have hgBC : d.gBC = 4 := Nat.eq_of_beq_eq_true p2'
     unfold piG
@@ -700,7 +692,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       intro k hk
       have hk5 := List.mem_range.1 hk
       have c := allN_spec p1' k hk5
-      simp only [strictB_eq', Bool.and_eq_true] at c
+      simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at c
       rw [← piIdx_eq 4 k, ← piIdx_eq 5 k] at c
       obtain ⟨c1, c2, c3, c4, c5, c6⟩ := c
       have i4 := piIdx_lt (by omega : 4 < 8) hk5
@@ -710,8 +702,8 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
         getD_unpack lPE i4, getD_unpack lPF i5, getD_unpack lPC0 i4, getD_unpack lPC0 i5,
         getD_unpack lPC1 i4, getD_unpack lPC1 i5]
       simp only [Bool.and_eq_true]
-      exact ⟨⟨⟨⟨⟨eqA_of_beq c1, eqA_of_beq c2⟩, eqA_of_beq c3⟩, eqA_of_beq c4⟩, eqA_of_beq c5⟩,
-        eqA_of_beq c6⟩
+      exact ⟨⟨⟨⟨⟨ExactGen.eqA_of_beq c1, ExactGen.eqA_of_beq c2⟩, ExactGen.eqA_of_beq c3⟩, ExactGen.eqA_of_beq c4⟩, ExactGen.eqA_of_beq c5⟩,
+        ExactGen.eqA_of_beq c6⟩
     · rw [List.all_eq_true]
       intro k hk
       have hk4 := List.mem_range.1 hk
@@ -719,7 +711,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       simp only [Bool.and_eq_true] at c
       rw [(evalW_eq W12 _).1, (evalW_eq W13 _).1, lgetD_unpack pBC.gens (by omega),
         Bool.and_eq_true]
-      exact ⟨eqA_of_beq c.1, eqA_of_beq c.2⟩
+      exact ⟨ExactGen.eqA_of_beq c.1, ExactGen.eqA_of_beq c.2⟩
   · unfold kerG
     dsimp only
     rw [getD_unpack lPF (by omega : 6 < 8), getD_unpack lPF (by omega : 7 < 8), et0,
@@ -733,7 +725,7 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       refine all_map_intro fun j hj => ?_
       have c := hkerY j hj
       unfold kerYAt at c
-      simp only [strictB_eq', andB_eq, orB_eq, notB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
+      simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
       obtain ⟨-, c2, c3⟩ := c
       have vj := inv_of_invOK (s23 j hj) c2
       have Wy := Wt8 lPF fPF (PP.id h64) (s23 j hj) (pinvS_pidn h64).symm vj
@@ -741,13 +733,13 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       rcases c3 with c3 | c3 | c3
       · rw [relsW_eq] at c3
         exact Or.inl (Or.inl c3)
-      · exact Or.inl (Or.inr (eqA_of_beq c3))
-      · exact Or.inr (eqA_of_beq c3)
+      · exact Or.inl (Or.inr (ExactGen.eqA_of_beq c3))
+      · exact Or.inr (ExactGen.eqA_of_beq c3)
     · rw [e23]
       refine all_map_intro fun j hj => ?_
       have c := hkerX j hj
       unfold kerXAt at c
-      simp only [strictB_eq', andB_eq, orB_eq, notB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
+      simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true] at c
       obtain ⟨-, c2, c3⟩ := c
       have vj := inv_of_invOK (s23 j hj) c2
       have px := s23 j hj
@@ -763,13 +755,13 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
         · rcases c3 with c3 | c3
           · rw [relsW_eq] at c3
             exact Or.inl c3
-          · exact Or.inr (eqA_of_beq c3)
+          · exact Or.inr (ExactGen.eqA_of_beq c3)
         · rcases c4 with c4 | c4
           · rw [relsW_eq] at c4
             exact Or.inl c4
-          · exact Or.inr (eqA_of_beq c4)
+          · exact Or.inr (ExactGen.eqA_of_beq c4)
   · unfold memK at hmem
-    simp only [andB_eq, Bool.and_eq_true] at hmem
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hmem
     obtain ⟨m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, -, -⟩ := hmem
     unfold memG
     simp only [Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true]
@@ -806,13 +798,13 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
     · rw [getD_unpack lPF (by omega)]
       exact inLN_of e23 s23 (fPF 7 (by omega)).1 m10
   · unfold memK at hmem
-    simp only [andB_eq, Bool.and_eq_true] at hmem
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hmem
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, z1, z2⟩ := hmem
     unfold zG
     rw [(evalW_eq WPC0 _).1, (evalW_eq WPC1 _).1, etc, Bool.and_eq_true]
-    exact ⟨eqA_of_beq z1, eqA_of_beq z2⟩
+    exact ⟨ExactGen.eqA_of_beq z1, ExactGen.eqA_of_beq z2⟩
   · unfold genK wordsEqK at hgen
-    simp only [andB_eq, Bool.and_eq_true] at hgen
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hgen
     obtain ⟨⟨l0, a0⟩, ⟨l1, a1⟩, ⟨lT', aT⟩, ⟨lM', aM⟩, ⟨lR', aR⟩⟩ := hgen
     unfold genG
     rw [lC, lT, lM, lR]
@@ -826,22 +818,22 @@ theorem heGlueK_sound {h : HG} {d : GK} {WB WR WC WF WM KY FX FX1 FX2 : Nat → 
       have hk' := List.mem_range.1 hk
       rw [getD_map_range, ite_eq_left hk', (evalW_eq WPC0 _).1, (evalW_eq WPC1 _).1,
         Bool.and_eq_true]
-      exact ⟨eqA_of_beq (allN_spec a0 k hk'), eqA_of_beq (allN_spec a1 k hk')⟩
+      exact ⟨ExactGen.eqA_of_beq (allN_spec a0 k hk'), ExactGen.eqA_of_beq (allN_spec a1 k hk')⟩
     · rw [List.all_eq_true]
       intro k hk
       have hk' := List.mem_range.1 hk
       rw [getD_map_range, ite_eq_left hk', (evalW_eq WPE _).1]
-      exact eqA_of_beq (allN_spec aT k hk')
+      exact ExactGen.eqA_of_beq (allN_spec aT k hk')
     · rw [List.all_eq_true]
       intro k hk
       have hk' := List.mem_range.1 hk
       rw [getD_map_range, ite_eq_left hk', (evalW_eq WPE _).1]
-      exact eqA_of_beq (allN_spec aM k hk')
+      exact ExactGen.eqA_of_beq (allN_spec aM k hk')
     · rw [List.all_eq_true]
       intro k hk
       have hk' := List.mem_range.1 hk
       rw [getD_map_range, ite_eq_left hk', (evalW_eq WPE _).1]
-      exact eqA_of_beq (allN_spec aR k hk')
+      exact ExactGen.eqA_of_beq (allN_spec aR k hk')
 
 end CFSG.KC.HeGlueK
 

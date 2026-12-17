@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GT1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888PH0
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,30 +11,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] [Finite G] {z : G} {K : Fin 4 → Subgroup G}
-
-private lemma s888_mem_conjugate_iff {X : Type*} [Group X] {H : Subgroup X} {g x : X} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma s888_conjugate_subgroupOf {X : Type*} [Group X] (Hc : Subgroup X) (x : Hc)
-    (A : Subgroup X) :
-    CFSG.conjugate (A.subgroupOf Hc) x = (CFSG.conjugate A (x : X)).subgroupOf Hc := by
-  ext u
-  rw [Subgroup.mem_subgroupOf, s888_mem_conjugate_iff, s888_mem_conjugate_iff,
-    Subgroup.mem_subgroupOf]
-  simp
-
-private lemma s888_coe_mem_zpowers {X : Type*} [Group X] (H : Subgroup X) {h c : H}
-    (hc : c ∈ Subgroup.zpowers h) : (c : X) ∈ Subgroup.zpowers (h : X) := by
-  have hm : (Subgroup.zpowers h).map H.subtype = Subgroup.zpowers (h : X) :=
-    MonoidHom.map_zpowers H.subtype h
-  rw [← hm, Subgroup.mem_map]
-  exact ⟨c, hc, rfl⟩
 
 theorem pocketHyp_of_G (hq : Sec5B517Quad K z) {T : Subgroup G}
     (hNz : normalizer (Sec5B517Q8 hq : Set G) ≤ centralizer ({z} : Set G))
@@ -103,7 +80,7 @@ theorem pocketHyp_of_G (hq : Sec5B517Quad K z) {T : Subgroup G}
         rw [hQ8]
         exact hqQ
       have h := hcomm (⟨q, hqH⟩ : Hc) hmem
-      have h' := s888_coe_mem_zpowers Hc h
+      have h' := b6_coe_mem_zpowers Hc h
       simpa using h'
     have hsQ : (s : G) ∈ Sec5B517Q8 hq := hcentS (s : G) hsT hcommG
     rw [hQ8, Subgroup.mem_subgroupOf]

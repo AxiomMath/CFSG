@@ -40,7 +40,7 @@ theorem gapInputs_of_pair
       CFSG.ABGLocalTools.IsSylowOf 2 T' ⊤ → CompFactorAutInF (S17.nOf L) ⊤ T') := by
   have hL2base : IsL2 (Bar2 L) 2 := by
     obtain ⟨e⟩ := c.alt
-    exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+    exact OddStandard.Seitz77.lieModel_of_alt e
   have hL2 : IsL2 (Bar2 L) (S17.nOf L) ∨ IsSz (Bar2 L) (S17.nOf L) := by
     rw [S17.nOf_eq_of_isL2 hL2base]
     exact Or.inl hL2base
@@ -203,7 +203,7 @@ theorem r18_4At
     have hbsup : barSub (⊥ : Subgroup G) V C.elemAbelian (L ⊔ K) =
         barSub (⊥ : Subgroup G) V C.elemAbelian L ⊔
           barSub (⊥ : Subgroup G) V C.elemAbelian K :=
-      s16c7_barSub_sup (⊥ : Subgroup G) V C.elemAbelian
+      s16h_uelem_barSub_sup (⊥ : Subgroup G) V C.elemAbelian
         (P.mem_calC_L.1.le.trans hMS) (P.mem_calC.1.le.trans hMS)
     rw [← hbsup]
     exact barSub_subgroupOf_mbar_normal C.elemAbelian hLKM

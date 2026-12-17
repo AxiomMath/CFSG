@@ -5,7 +5,7 @@ public import Certificates.Kernel.OmegaEight.E9KGlue
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -17,7 +17,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.Misc.ArrEnum CFSG.K
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.RankThree.Native CFSG.Monster.B.Fischer
 open CFSG.HardMathSupport.Curtis.Coordinator
 open CFSG.EvenSmallLie.OmegaEight (genArrs)
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord getElem!_map')
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord)
 open CertificateChecks.KernelO8 CertificateChecks.KernelO8.E9K
 
 theorem nums' : T3R.ng = 4 ∧ T3R.N = 729 ∧ ∀ k < 3, T3R.G k = E9Q.G k := by
@@ -35,11 +35,11 @@ theorem genA : ∀ j < 10, genArrs[j]! = unpack 360 9 (AP.S j) := genAP.2
 theorem qgen {k : ℕ} (hk : k < 3) :
     (triQGens triData)[k]! = unpack 360 9 (E9Q.G k) ∧ permB 360 9 (E9Q.G k) = true := by
   have hk' : k < triData.qW.size := by rw [sizes.1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 genA permA
-    (fun l hl => (letters_of_toList lettersQ k hk' l hl).trans (by norm_num))
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 genA permA
+    (fun l hl => (CFSG.letters_of_toList lettersQ k hk' l hl).trans (by norm_num))
   rw [(map_get wordsQ).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [triQGens, getElem!_map' _ _ hk']
+  rw [triQGens, CFSG.getElem!_map_arr _ _ hk']
   exact e
 
 theorem qsize : (triQGens triData).size = 3 := by rw [triQGens, Array.size_map, sizes.1]
@@ -48,7 +48,7 @@ theorem xgen : posWord 360 genArrs triData.xW = unpack 360 9 (T3R.G 3) ∧
     permB 360 9 (T3R.G 3) = true := by
   have hl : ∀ l ∈ triData.xW, l < 10 := fun l hl => by
     simpa using List.all_eq_true.1 lettersX l hl
-  obtain ⟨e, p⟩ := posWord_unpack hw9 genA permA hl
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 genA permA hl
   rw [wordX] at e p
   exact ⟨e, p⟩
 
@@ -75,10 +75,10 @@ theorem rgen {k : ℕ} (hk : k < 4) :
 theorem hgen {k : ℕ} (hk : k < 32) :
     (triHArrs triData)[k]! = unpack 360 9 (T3H k) ∧ permB 360 9 (T3H k) = true := by
   have hk' : k < triData.hW.size := by rw [sizes.2.1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 genA permA (letters_of_toList lettersH k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 genA permA (CFSG.letters_of_toList lettersH k hk')
   rw [(map_get wordsH).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [triHArrs, getElem!_map' _ _ hk']
+  rw [triHArrs, CFSG.getElem!_map_arr _ _ hk']
   exact e
 
 theorem hsize : (triHArrs triData).size = 32 := by rw [triHArrs, Array.size_map, sizes.2.1]
@@ -86,21 +86,21 @@ theorem hsize : (triHArrs triData).size = 32 := by rw [triHArrs, Array.size_map,
 theorem ygen {k : ℕ} (hk : k < 32) :
     (triYArrs triData)[k]! = unpack 360 9 (T3Y k) ∧ permB 360 9 (T3Y k) = true := by
   have hk' : k < triData.yW.size := by rw [sizes.2.2.1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
-    (letters_of_toList lettersY k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
+    (CFSG.letters_of_toList lettersY k hk')
   rw [(map_get wordsY).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [triYArrs, getElem!_map' _ _ hk']
+  rw [triYArrs, CFSG.getElem!_map_arr _ _ hk']
   exact e
 
 theorem zgen {k : ℕ} (hk : k < 32) :
     (triZArrs triData)[k]! = unpack 360 9 (T3Z k) ∧ permB 360 9 (T3Z k) = true := by
   have hk' : k < triData.zW.size := by rw [sizes.2.2.2]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
-    (letters_of_toList lettersZ k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
+    (CFSG.letters_of_toList lettersZ k hk')
   rw [(map_get wordsZ).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [triZArrs, getElem!_map' _ _ hk']
+  rw [triZArrs, CFSG.getElem!_map_arr _ _ hk']
   exact e
 
 theorem q_gens : (triQGens triData).size = E9Q.ng ∧
@@ -169,15 +169,15 @@ theorem entry_eq {e : ℕ} (he : e < 32) {r : ℕ} (pr : permB 360 9 r = true)
   obtain ⟨ey, py⟩ := ygen he
   obtain ⟨ez, pz⟩ := zgen he
   have pi : permB 360 9 (pinvS 360 9 (mask 9) (T3H e)) = true :=
-    permB_of_pp (pp_of_permB hw9 ph).inv
-  have pc := permB_pcomp hw9 ph (permB_pcomp hw9 pr pi)
+    permB_of_pp (pp_of_permB CFSG.KD.D42.hn360 ph).inv
+  have pc := CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 ph (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pr pi)
   unfold entK at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   unfold triEntryOK
-  rw [eh, ey, ez, conj_unpack' hw9 ph pr, comp_unpack' hw9 pc py, comp_unpack' hw9 py pc,
-    comp_unpack' hw9 pc pz, comp_unpack' hw9 pz pc,
-    eqA_unpack' hw9 (permB_pcomp hw9 pc py) (permB_pcomp hw9 py pc),
-    eqA_unpack' hw9 (permB_pcomp hw9 pc pz) (permB_pcomp hw9 pz pc)]
+  rw [eh, ey, ez, conj_unpack' CFSG.KD.D42.hn360 ph pr, comp_unpack' CFSG.KD.D42.hn360 pc py, comp_unpack' CFSG.KD.D42.hn360 py pc,
+    comp_unpack' CFSG.KD.D42.hn360 pc pz, comp_unpack' CFSG.KD.D42.hn360 pz pc,
+    eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pc py) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 py pc),
+    eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pc pz) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pz pc)]
   exact h
 
 theorem point_eq {i : ℕ} (hi : i < 729) :
@@ -185,13 +185,13 @@ theorem point_eq {i : ℕ} (hi : i < 729) :
       (triRCert triData).pts[i]! = true := by
   have h := allN_spec pts i hi
   have pr := permR hi
-  have p2 := permB_pcomp hw9 pr pr
-  have p3 := permB_pcomp hw9 pr p2
+  have p2 := CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pr pr
+  have p3 := CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pr p2
   unfold triK at h
   unfold triPointOK
-  rw [r_get i hi, comp_unpack' hw9 pr pr, comp_unpack' hw9 pr p2, idA_eq hw9,
-    eqA_unpack' hw9 p3 permId,
-    any_eqA_unpack' hw9 q_size q_get (fun j hj => permQ hj) pr]
+  rw [r_get i hi, comp_unpack' CFSG.KD.D42.hn360 pr pr, comp_unpack' CFSG.KD.D42.hn360 pr p2, idA_eq CFSG.KD.D42.hn360,
+    eqA_unpack' CFSG.KD.D42.hn360 p3 permId,
+    any_eqA_unpack' CFSG.KD.D42.hn360 q_size q_get (fun j hj => permQ hj) pr]
   simp only [Bool.or_eq_true, Bool.and_eq_true] at h ⊢
   rcases h with (h | h) | ⟨hb, hent⟩
   · exact Or.inl (Or.inl h)
@@ -233,8 +233,8 @@ theorem triCheck_true : triCheck triData = true := by
     intro k hk
     obtain ⟨ey, py⟩ := ygen hk
     obtain ⟨ez, pz⟩ := zgen hk
-    rw [ey, ez, comp_unpack' hw9 py pz, comp_unpack' hw9 pz py,
-      eqA_unpack' hw9 (permB_pcomp hw9 py pz) (permB_pcomp hw9 pz py)]
+    rw [ey, ez, comp_unpack' CFSG.KD.D42.hn360 py pz, comp_unpack' CFSG.KD.D42.hn360 pz py,
+      eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 py pz) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pz py)]
     exact allN_spec ncomm k hk
   · rw [allLt_iff, r_size]
     intro i hi

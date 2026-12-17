@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiOppositeRootCenter
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiRootA
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairStatements
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.ProperTwoGeneratedCore.HighRankPair
 
 open CFSG.Blueprint CFSG.LieType.Ree CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem le_inner_of_isPGroup_two {H : Type*} [Group H] (hodd : Odd (Nat.card (Outer H)))
-    (P : Subgroup (MulAut H)) (hP : IsPGroup 2 P) : P ≤ inner H := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    simpa using congrArg Subtype.val hk
-  have h1 : orderOf (x : Outer H) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one])
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (Outer H)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  have h3 : orderOf (x : Outer H) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h1 (orderOf_dvd_natCard _)
-  rw [orderOf_eq_one_iff] at h3
-  exact (QuotientGroup.eq_one_iff x).1 h3
 
 variable {a : ℕ} {K : Type} [Field K]
 

@@ -6,6 +6,11 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenFourteen
 import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,25 +72,25 @@ theorem ggAKFT_centralizer_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {M E₀ K
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp y'.2.2 (y : G) h1).symm
   have hYnil : Group.IsNilpotent ↥Y := Subgroup.isNilpotent_of_ker_le_center φ hφ
   have hYN : E₀ ≤ Subgroup.normalizer (Y : Set G) := fun e he =>
-    ggMem_normalizer_inf (Subgroup.le_normalizer (le_sup_left (a := E₀) he))
-      (ggMem_normalizer_centralizer (hEK he))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (le_sup_left (a := E₀) he))
+      (mem_normalizer_centralizer_of_mem_normalizer (hEK he))
   have hO : (CFSG.pPrimeCore p ↥Y).map Y.subtype ≤ M := by
     refine hfus.le_of_coprime hp.out hE hEcard ?_ ?_
     · rw [Subgroup.card_map_of_injective Y.subtype_injective]
       exact (hp.out.coprime_iff_not_dvd).mp CFSG.pPrimeCore_coprime_card
-    · exact hYN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    · exact hYN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hP : (CFSG.pCore p ↥Y).map Y.subtype ≤ M := by
     obtain ⟨e, he, he1⟩ := ggExists_ne_one_of_card hp.out hEcard
     have hEpg : IsPGroup p E₀ := fun g => ⟨1, Subtype.ext (by simpa using hEp g g.2)⟩
     have hPp : IsPGroup p ((CFSG.pCore p ↥Y).map Y.subtype) := CFSG.pCore_isPGroup.map _
     have hEN : E₀ ≤ Subgroup.normalizer
         (((CFSG.pCore p ↥Y).map Y.subtype : Subgroup G) : Set G) :=
-      hYN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      hYN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     have hR : IsPGroup p ↥(E₀ ⊔ (CFSG.pCore p ↥Y).map Y.subtype) :=
       IsPGroup.to_sup_of_normal_right' hEpg hPp hEN
     exact le_sup_right.trans (hfus.le_of_isPGroup he he1 hR (le_sup_left (a := E₀) he))
   intro y hy
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (p := p) hYnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (p := p) hYnil
     (Subgroup.mem_top (⟨y, hy⟩ : ↥Y))
   have hmap := Subgroup.mem_map_of_mem Y.subtype htop
   rw [Subgroup.map_sup] at hmap
@@ -133,7 +138,7 @@ theorem ggAutKCanonIIInput_holds : GGAutKCanonIIInput := by
   have hEK : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
-      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hb1))
+      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hb1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hYV : ggAutKW D K m ⊓ Subgroup.centralizer (K : Set G) ≤
       ggAutKV D K (ggM p B x L D J) m := by
@@ -223,7 +228,7 @@ theorem ggAutKCanonIIInput_holds : GGAutKCanonIIInput := by
   have hF : CFSG.generalizedFitting (↥W₀ ⧸ V.subgroupOf W₀) = Kbar :=
     ggAKFT_generalizedFitting_eq hKbarC hCbar
   have hKtop : K ≠ ⊤ := fun h =>
-    ggStepTwo_centralizer_ne_top hctx.1.2.1 hb1 (top_le_iff.mp (h ▸ hK.1))
+    centralizer_ne_top hctx.1.2.1 hb1 (top_le_iff.mp (h ▸ hK.1))
   have hcat : InCatalog (↥K ⧸ Subgroup.center ↥K) := by
     set Z : Subgroup G := (Subgroup.center ↥K).map K.subtype with hZ
     have hZK : Z ≤ K := Subgroup.map_subtype_le _
@@ -241,7 +246,7 @@ theorem ggAutKCanonIIInput_holds : GGAutKCanonIIInput := by
     obtain ⟨a, c, hac⟩ := hKnat.2.2
     have hnZ : ∃ a c : ↥K ⧸ Z.subgroupOf K, a * c ≠ c * a :=
       ⟨eZ.symm a, eZ.symm c, fun h => hac (eZ.symm.injective (by rw [map_mul, map_mul, h]))⟩
-    exact inCatalog_of_mulEquiv eZ.symm (hctx.1.2.2.1 K Z hKtop hZK hsZ hnZ)
+    exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv eZ.symm (hctx.1.2.2.1 K Z hKtop hZK hsZ hnZ)
   unfold GGHypRestII
   rw [hF]
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hKnat.2.1
@@ -249,7 +254,7 @@ theorem ggAutKCanonIIInput_holds : GGAutKCanonIIInput := by
   obtain ⟨a, c, hac⟩ := hKnat.2.2
   exact ⟨IsSimpleGroup.isSimpleGroup_of_surjective eK.symm.toMonoidHom eK.symm.surjective,
     ⟨eK.symm a, eK.symm c, fun h => hac (eK.symm.injective (by rw [map_mul, map_mul, h]))⟩,
-    inCatalog_of_mulEquiv eK hcat⟩
+    ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv eK hcat⟩
 
 end Canon
 

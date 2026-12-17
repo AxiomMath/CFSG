@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.ProperSubgroupForms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -136,17 +141,6 @@ theorem image_odd_reflection_sq (hn3 : 3 ≤ n) (f : SemidihedralGroup n ≃* S)
     f (element n hn3 i 1) ^ 2 = f (element n hn3 (half n : ZMod (modulus n)) 0) := by
   rw [← map_pow, element_reflection_sq, (half_mul_eq_half_iff n hn3 i).mpr hi]
 
-theorem center_map_subtype_eq (Q : Subgroup S) :
-    (Subgroup.center Q).map Q.subtype = Q ⊓ Subgroup.centralizer (Q : Set S) := by
-  ext y
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    refine ⟨q.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hq ⟨h, hh⟩)
-  · rintro ⟨hyQ, hyC⟩
-    refine ⟨⟨y, hyQ⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hyC g g.2
-
 end Coordinates
 
 section QuaternionEight
@@ -258,7 +252,7 @@ include hn hv hx hQ in
 theorem center_quaternionEight :
     (Subgroup.center Q).map Q.subtype = Subgroup.zpowers (f (r n) ^ (2 ^ (n - 1) / 2)) := by
   have hvQ : v ∈ Q := hQ ▸ Subgroup.subset_closure (Set.mem_insert _ _)
-  rw [center_map_subtype_eq, centralizer_quaternionEight hn hn3 f hv hx hQ]
+  rw [center_map_subtype_eq_inf_centralizer, centralizer_quaternionEight hn hn3 f hv hx hQ]
   apply inf_eq_right.mpr
   rw [Subgroup.zpowers_le, image_z_eq hn3 f, half_eq_two_mul_quarter_residue hn3,
     ← Nat.cast_ofNat (R := ZMod (modulus n)) (n := 2), ← image_rotation_pow, ← hv]
@@ -321,7 +315,7 @@ theorem normalizer_quaternionEight :
   apply le_antisymm
   · intro g hg
     obtain ⟨k, e, rfl⟩ := exists_coordinates hn3 f g
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact hrotmem k ((hrot k).mp hg)
     · rw [image_reflection_eq_mul hn3 f i k, ← hx] at hg ⊢
       have hk : f (element n hn3 (k - i) 0) ∈ Subgroup.normalizer (Q : Set S) := by
@@ -351,7 +345,7 @@ theorem closure_eighth_eq_top (h4 : n = 4) :
     have h := Subgroup.pow_mem _ hwmem k.val
     rwa [image_rotation_pow, mul_one, ZMod.natCast_zmod_val] at h
   obtain ⟨k, e, rfl⟩ := exists_coordinates hn3 f g
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact hrotmem k
   · rw [image_reflection_eq_mul hn3 f i k, ← hx]
     exact Subgroup.mul_mem _ (hrotmem _) hxmem
@@ -407,14 +401,6 @@ theorem quaternionEight_conj {j : ZMod (modulus n)} (hi : i.val % 2 = 1) (hj : j
   rw [hgv, hgx]
 
 end QuaternionEight
-
-theorem quaternionGroup_two_sq_eq_one :
-    ∀ g : QuaternionGroup 2, g ^ 2 = 1 → g = 1 ∨ g = a 2 := by
-  decide
-
-theorem quaternionGroup_two_not_comm :
-    (a 1 : QuaternionGroup 2) * xa 0 ≠ xa 0 * a 1 := by
-  decide
 
 theorem dihedral_ne_quaternionGroup_two {h : ℕ} (hh : h ≠ 1)
     (φ : DihedralGroup h ≃* QuaternionGroup 2) : False := by

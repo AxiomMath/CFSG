@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,17 +17,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K] {n d p : ℕ} {L' : Type} [Group L']
   {φ : ↥(unitarySU 2 n K d) →* L'}
-
-theorem mem_center_of_scalar {x : ↥(unitarySU 2 n K d)} {c : K}
-    (hc : ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal fun _ => c) :
-    x ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hc]
-  ext i j
-  simp [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_comm]
 
 theorem exists_pair [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (2 ^ n) ^ 2)
     (hd : 4 ≤ d) (_hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) {R : Type} [Group R] {ψ : L' →* R}
@@ -44,7 +35,7 @@ theorem exists_pair [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (2
       have := congrArg (fun f : MulAut L' => f (φ y)) h1
       simpa [MulAut.conj_apply, map_mul, map_inv] using this
     obtain ⟨c, hc⟩ := scalar_of_map_conj_eq hM hK (by omega) h
-    exact mem_center_of_scalar hc
+    exact ggQTUf_scalar_mem_center hc
   set Y : Subgroup L' := U.comap ψ with hY
   set V : Subgroup (MulAut L') := Y.map (MulAut.conj : L' →* MulAut L') with hV
   have hcentral : ∀ l : L', MulAut.conj l = 1 → l ∈ Subgroup.center L' := by
@@ -97,7 +88,7 @@ theorem exists_pair [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (2
     obtain ⟨y, hy, rfl⟩ := hv
     refine ⟨a y, ?_, ?_⟩
     · exact hAU a ha y hy
-    · exact (TableBUR.mul_conj_mul_inv_eq a y).symm
+    · exact (Fischer.mul_conj_mul_inv a y).symm
   have hBV : A ≤ Subgroup.normalizer (V : Set (MulAut L')) := by
     intro a ha
     rw [Subgroup.mem_normalizer_iff]
@@ -128,7 +119,7 @@ theorem exists_pair [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (2
     · obtain ⟨hD, hact⟩ := hτact
       have hx'e : x' = conjN (diagHom d τ) hD x := Subtype.ext (by rw [hx', coe_conjN])
       show a * MulAut.conj (φ x) * a⁻¹ = MulAut.conj (φ x')
-      rw [TableBUR.mul_conj_mul_inv_eq, hact x, hx'e]
+      rw [Fischer.mul_conj_mul_inv, hact x, hx'e]
   have h1 := ActsU.ratio_eq' hM (by omega) hσ hτact s t
   rw [hτeq, mul_inv_cancel] at h1
   exact mul_inv_eq_one.mp h1

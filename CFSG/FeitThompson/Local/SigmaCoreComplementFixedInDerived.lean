@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -77,7 +78,7 @@ theorem inf_centralizer_sigmaCore_le_commutator [IsSimpleGroup G] (hna : ¬ IsMu
     ⟨hxS, Subgroup.mem_centralizer_iff.2 fun k hk =>
       Subtype.ext ((Subgroup.mem_centralizer_iff.1 hxC) (k : G) hk)⟩
   have h3 := inf_centralizer_le_commutator_self_of_eq_commutator hcop hHK hmem
-  rw [hH, commutator_subgroupOf hSM hSM] at h3
+  rw [hH, rcs_commutator_subgroupOf hSM hSM] at h3
   exact h3
 
 theorem FTS_complement_fixed_core_contained_derived :

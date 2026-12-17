@@ -6,9 +6,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporZTwo
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CalL0
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.Sporadic.Schreier.PairMcLOut
-public import Certificates.Certificate75341
 import CFSG.LocalAnalysis.WeakClosure81.W18ASNineCF
 import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
+import Certificates.Kernel.Asch54.McLGlue
+public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporMcLZ2
 
 public section
 
@@ -26,14 +27,6 @@ open scoped Pointwise commutatorElement
 
 section Model
 
-theorem pa_mem_S : pa ∈ S := Certificates.certificate75341.1
-
-theorem pa_ne_one : pa ≠ 1 := by
-  intro h
-  have := orderOf_pa
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
-
 theorem S_le_P : S ≤ P := S_le_K.trans K_le_P
 
 noncomputable abbrev T0 : Subgroup P := S.subgroupOf P
@@ -42,12 +35,12 @@ theorem mem_T0 {x : P} : x ∈ T0 ↔ (x : Equiv.Perm (Fin 275)) ∈ S := mem_su
 
 noncomputable abbrev zC : P := ⟨pa, pa_mem⟩
 
-theorem zC_ne_one : zC ≠ 1 := fun h => pa_ne_one (congrArg Subtype.val h)
+theorem zC_ne_one : zC ≠ 1 := fun h => CFSG.ClassicalInvolution.McLProof.pa_ne_one (congrArg Subtype.val h)
 
 theorem comm_pa_of_mem_S {s : Equiv.Perm (Fin 275)} (hs : s ∈ S) : s * pa = pa * s :=
   (mem_centralizerIn.1 (K_le_cent (S_le_K hs))).2
 
-theorem zC_mem_T0 : zC ∈ T0 := mem_T0.2 pa_mem_S
+theorem zC_mem_T0 : zC ∈ T0 := mem_T0.2 CertificateChecks.KernelSpor.McLAsch.pa_mem_S
 
 theorem zC_comm : ∀ p ∈ T0, zC * p = p * zC := fun _ hp =>
   Subtype.ext (comm_pa_of_mem_S (mem_T0.1 hp)).symm
@@ -59,7 +52,7 @@ theorem zC_mul_self : zC * zC = 1 := by
 
 theorem center_T0 : ∀ x ∈ T0, (∀ p ∈ T0, x * p = p * x) → x = 1 ∨ x = zC := by
   intro x hx hxt
-  have h := Certificates.certificate75341.2.1 x (mem_T0.1 hx) fun t ht =>
+  have h := CertificateChecks.KernelSpor.McLAsch.mcl_facts.2.1 x (mem_T0.1 hx) fun t ht =>
     congrArg Subtype.val (hxt ⟨t, S_le_P ht⟩ (mem_T0.2 ht))
   rcases h with h | h
   · exact Or.inl (Subtype.ext h)
@@ -127,7 +120,7 @@ theorem B0_eq : B0 = NP.subgroupOf P := by
 
 theorem card_B0 : Nat.card B0 = 1152 := by
   rw [B0_eq, Nat.card_congr (subgroupOfEquivOfLe (inf_le_left : NP ≤ P)).toEquiv]
-  exact Certificates.certificate75341.2.2.1
+  exact CertificateChecks.KernelSpor.McLAsch.mcl_facts.2.2.1
 
 end Normalizer
 
@@ -136,7 +129,7 @@ section Centralizer
 noncomputable abbrev A0 : Subgroup P := centralizer ({zC} : Set P)
 
 theorem A0_eq : A0 = K.subgroupOf P := by
-  rw [A0, centralizer_mk_eq pa_mem, ← centralizerIn_P card_P]
+  rw [A0, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf pa_mem, ← centralizerIn_P card_P]
   ext x
   rw [mem_subgroupOf, mem_subgroupOf, mem_centralizerIn, mem_centralizer_singleton_iff]
   exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
@@ -184,7 +177,7 @@ theorem A0_sup_B0 : A0 ⊔ B0 = ⊤ := by
   rw [A0_eq, B0_eq, ← subgroupOf_sup K_le_P (inf_le_left : NP ≤ P), eq_top_iff]
   intro x _
   rw [mem_subgroupOf]
-  exact Certificates.certificate75341.2.2.2 x.2
+  exact CertificateChecks.KernelSpor.McLAsch.mcl_facts.2.2.2 x.2
 
 theorem isSylowIn_T0 : IsSylowIn 2 T0 ⊤ := by
   have hcard : Nat.card T0 = 128 := by

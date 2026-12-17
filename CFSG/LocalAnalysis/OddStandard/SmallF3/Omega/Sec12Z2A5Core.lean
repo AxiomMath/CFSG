@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5L35
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5U35
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Der
 public import CFSG.Quasithin.EmptyFaithful.S152He9W
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem z2a5_coreK
     IsO4Plus4 Y ∨ BenderL34Socle Y := by
   obtain ⟨e⟩ := h.2.1
   have hZ := z2a5_zstar h hO
-  rcases dichotomy (setting_of_equiv sec128_A5_noncomm h.1 hZ e) with
+  rcases dichotomy (setting_of_equiv RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian h.1 hZ e) with
     ⟨S, hS⟩ | ⟨S₁, S₂, hs⟩
   · exact Or.inr (z2a5_fixedK hSel hK h hS)
   · exact Or.inl (z2a5_swap h hZ e hs)

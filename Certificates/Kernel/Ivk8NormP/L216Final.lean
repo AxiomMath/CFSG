@@ -71,7 +71,7 @@ theorem l216_noP {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have hcardA : Nat.card QA.originalSubgroup = 16320 := by
     rw [← QA.orderCertificate_eq_card QA_ok, QA_valid.2]
   have hcardP : Nat.card QP.originalSubgroup = 4080 := by
-    rw [← QP.orderCertificate_eq_card QP_ok, QP_valid.2]
+    rw [← QP.orderCertificate_eq_card KC.L216Syl.QP_ok', QP_valid.2]
   have hS₀G : QP.originalSubgroup ≤ QA.originalSubgroup := by
     rw [QP_closure, QA_eq]
     refine closure_mono ?_

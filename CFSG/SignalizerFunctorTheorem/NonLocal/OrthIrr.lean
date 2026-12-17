@@ -43,43 +43,22 @@ section Compat
 variable {K : Type} [Field K] (k : Subfield K) {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)}
 
-theorem polar_vecIncl' (hext : IsExtension k Q₀ Q) (v w : Fin d → k) :
-    polar Q (vecIncl k v) (vecIncl k w) = ((polar Q₀ v w : k) : K) := by
-  unfold QuadraticMap.polar
-  rw [← vecIncl_add, hext, hext, hext]
-  push_cast
-  rfl
-
-theorem vecIncl_smul' (c : k) (v : Fin d → k) :
-    vecIncl k (c • v) = (c : K) • vecIncl k v := by
-  funext i
-  simp [vecIncl]
-
 theorem vecIncl_sub' (v w : Fin d → k) : vecIncl k (v - w) = vecIncl k v - vecIncl k w := by
   funext i
   simp [vecIncl]
-
-theorem linearEquiv_ext_vecIncl' {f g : (Fin d → K) ≃ₗ[K] (Fin d → K)}
-    (h : ∀ w : Fin d → k, f (vecIncl k w) = g (vecIncl k w)) : f = g := by
-  apply LinearEquiv.toLinearMap_injective
-  apply (Pi.basisFun K (Fin d)).ext
-  intro i
-  have := h (Pi.single i 1)
-  rw [vecIncl_single] at this
-  simpa using this
 
 theorem eichler_vecIncl' (hext : IsExtension k Q₀ Q) {u w : Fin d → k} (hu : Q₀ u = 0)
     (huw : polar Q₀ u w = 0) (v : Fin d → k) :
     eichler Q (vecIncl k u) (vecIncl k w) (vecIncl k v) = vecIncl k (eichler Q₀ u w v) := by
   have hu' : Q (vecIncl k u) = 0 := by rw [hext, hu]; rfl
   have huw' : polar Q (vecIncl k u) (vecIncl k w) = 0 := by
-    rw [polar_vecIncl' k hext, huw]
+    rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, huw]
     rfl
   have hQw : Q (vecIncl k w) = ((Q₀ w : k) : K) := hext w
   have h1 : polar Q (vecIncl k v) (vecIncl k u) = ((polar Q₀ v u : k) : K) :=
-    polar_vecIncl' k hext v u
+    RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext v u
   have h2 : polar Q (vecIncl k v) (vecIncl k w) = ((polar Q₀ v w : k) : K) :=
-    polar_vecIncl' k hext v w
+    RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext v w
   rw [eichler_apply hu' huw', eichler_apply hu huw, hQw, h1, h2]
   funext i
   simp [vecIncl]
@@ -93,44 +72,35 @@ theorem matrixLinearEquiv_glIncl_eichler' (hext : IsExtension k Q₀ Q) {u w : F
   rw [matrixLinearEquiv_apply, mulVec_vecIncl, eichler_vecIncl' k hext hu huw]
   congr 1
   have := congrArg (fun F => F v) hx
-  simpa [CFSG.RankThree.PartOne.KCOrthogonalAut.matrixLinearIso_apply] using this
+  simpa [CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply] using this
 
 @[expose] def hypIncl (hext : IsExtension k Q₀ Q) (P : HypPair Q₀) : HypPair Q where
   e := vecIncl k P.e
   f := vecIncl k P.f
   Q_e := by rw [hext, P.Q_e]; rfl
   Q_f := by rw [hext, P.Q_f]; rfl
-  polar_ef := by rw [polar_vecIncl' k hext, P.polar_ef]; rfl
+  polar_ef := by rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, P.polar_ef]; rfl
 
 theorem hypIncl_orth (hext : IsExtension k Q₀ Q) {P P' : HypPair Q₀} (h : P.Orth P') :
     (hypIncl k hext P).Orth (hypIncl k hext P') where
   ee := by
     show polar Q (vecIncl k P.e) (vecIncl k P'.e) = 0
-    rw [polar_vecIncl' k hext, h.ee]; rfl
+    rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h.ee]; rfl
   ef := by
     show polar Q (vecIncl k P.e) (vecIncl k P'.f) = 0
-    rw [polar_vecIncl' k hext, h.ef]; rfl
+    rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h.ef]; rfl
   fe := by
     show polar Q (vecIncl k P.f) (vecIncl k P'.e) = 0
-    rw [polar_vecIncl' k hext, h.fe]; rfl
+    rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h.fe]; rfl
   ff := by
     show polar Q (vecIncl k P.f) (vecIncl k P'.f) = 0
-    rw [polar_vecIncl' k hext, h.ff]; rfl
+    rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h.ff]; rfl
 
 end Compat
 
 section Triple
 
 variable {k : Type} [Field k] {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)}
-
-theorem exists_hyp_triple' (hnd₀ : (polarBilin Q₀).Nondegenerate)
-    (hT₀ : ∃ U : Submodule k (Fin d → k), Module.finrank k U = 3 ∧ ∀ u ∈ U, Q₀ u = 0) :
-    ∃ P : Fin 3 → HypPair Q₀, ∀ i j, i ≠ j → (P i).Orth (P j) := by
-  obtain ⟨U, hU3, hUQ⟩ := hT₀
-  obtain ⟨P₁, P₂, P₃, h12, h13, h23⟩ := exists_three_hypPairs hnd₀ (T := U) hU3.ge hUQ
-  refine ⟨![P₁, P₂, P₃], fun i j hij => ?_⟩
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | simp [h12, h13, h23, h12.symm,
-    h13.symm, h23.symm]
 
 theorem exists_matrixDerived_eichler [Finite k] (hnd₀ : (polarBilin Q₀).Nondegenerate)
     (hT₀ : ∃ U : Submodule k (Fin d → k), Module.finrank k U = 3 ∧ ∀ u ∈ U, Q₀ u = 0)
@@ -158,7 +128,7 @@ theorem exists_singular_mem (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin 
     ∃ u : Fin d → k, u ≠ 0 ∧ Q₀ u = 0 ∧ vecIncl k u ∈ W := by
   classical
   obtain ⟨x, hxW, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-  obtain ⟨P, hP⟩ := exists_hyp_triple' hnd₀ hT₀
+  obtain ⟨P, hP⟩ := RankThree.PartOne.KCOrthogonalSubfield.exists_hyp_triple hnd₀ hT₀
   have hE : ∀ u w : Fin d → k, Q₀ u = 0 → polar Q₀ u w = 0 → ∀ y ∈ W,
       eichler Q (vecIncl k u) (vecIncl k w) y ∈ W := by
     intro u w hu huw y hy
@@ -205,9 +175,9 @@ theorem exists_singular_mem (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin 
     obtain ⟨h1, h2⟩ := HypPair.mem_perp.mp hperp
     constructor
     · show polar Q (vecIncl k (P 0).e) (vecIncl k ((P 0).proj v)) = 0
-      rw [polar_vecIncl' k hext, h1]; rfl
+      rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h1]; rfl
     · show polar Q (vecIncl k (P 0).f) (vecIncl k ((P 0).proj v)) = 0
-      rw [polar_vecIncl' k hext, h2]; rfl
+      rw [RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext, h2]; rfl
   have hxw : polar Q x (vecIncl k ((P 0).proj v)) ≠ 0 := by
     rw [hproj, polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
       hA 0, hB 0, hvK]
@@ -228,7 +198,7 @@ theorem orth_irreducible (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin Q�
   · exact Or.inl hbot
   right
   obtain ⟨u₀, hu₀0, hu₀Q, hu₀W⟩ := exists_singular_mem k hext hnd₀ hnd hT₀ W hW hbot
-  obtain ⟨P, hP⟩ := exists_hyp_triple' hnd₀ hT₀
+  obtain ⟨P, hP⟩ := RankThree.PartOne.KCOrthogonalSubfield.exists_hyp_triple hnd₀ hT₀
   have hzero : vecIncl k (0 : Fin d → k) = 0 := by
     funext i
     simp [vecIncl]

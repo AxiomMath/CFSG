@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1RigOrd
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpH1
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
 
 public section
 
@@ -20,7 +21,7 @@ theorem step_back_of_mem {x t : G} {K K' : Subgroup G} (hlt : PumpUpLT 2 x K t K
   have hpair : IsIL2Pair x K := ⟨hlt.1.1, hlt.1.2.2⟩
   have hK' := hlt.2.2.2.2
   rw [← hxt, pumpUp_self hpair.2] at hK'
-  exact ⟨hxt, eq_of_isPCompIn_self (isPCompIn_of_le hpair.2 le_rfl hpair.2.1) hK'⟩
+  exact ⟨hxt, eq_of_isPCompIn_self (Iv251.isPCompIn_of_le hpair.2 le_rfl hpair.2.1) hK'⟩
 
 theorem step_back_rigid (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
     (hlt : PumpUpLT 2 x K t K') (hs : IsSimpleGroup (kBar K')) (hle : hatCard K' ≤ hatCard K)
@@ -29,7 +30,7 @@ theorem step_back_rigid (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
   obtain ⟨Λ, hΛ, hK'c, -, -, hcent, hcases⟩ := rigid_step hlt hxY hle
   have hpair' : IsIL2Pair t K' := ⟨hlt.2.1.1, hK'c⟩
   have hq : CFSG.IsQuasisimple (kBar K') := isQuasisimple_hat hK'c
-  have hcen : center (kBar K') = ⊥ := center_eq_bot_of_isSimple hs hq
+  have hcen : center (kBar K') = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hxN : x ∈ normalizer (K' : Set G) :=
     PumpGen.mem_normalizer_of_centerless hr4 hpair' hq hcen hxY
   have hvert : bar t Λ = bar t K' := (hcases.resolve_right (fun h => h.1 hxN)).2
@@ -39,15 +40,6 @@ theorem step_back_rigid (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
     exact hcent x hxY hpair.x_mem_CxK w hw)
   exact step_back_of_mem hlt hxC h1
 
-theorem card_le_factorial_index {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (C : Subgroup S)
-    (hC : C ≠ ⊤) : Nat.card S ≤ Nat.factorial C.index := by
-  have hcore : C.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal C.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ C.normalCore_le)) hC
-  have := Subgroup.index_normalCore_le_factorial_index C
-  rwa [hcore, Subgroup.index_bot] at this
-
 theorem step_back_num (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
     (hlt : PumpUpLT 2 x K t K') (hs : IsSimpleGroup (kBar K')) {j B : ℕ} (hj : j ≤ hatCard K)
     (hB : hatCard K' ≤ B) (hBj : B < 7 * j) (h720 : 720 < j)
@@ -56,7 +48,7 @@ theorem step_back_num (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
   obtain ⟨Λ, hΛ, hK'c, -, hKI, hIK', -⟩ := PumpRigid.step_core hlt hxY
   have hpair' : IsIL2Pair t K' := ⟨hlt.2.1.1, hK'c⟩
   have hq : CFSG.IsQuasisimple (kBar K') := isQuasisimple_hat hK'c
-  have hcen : center (kBar K') = ⊥ := center_eq_bot_of_isSimple hs hq
+  have hcen : center (kBar K') = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hxN : x ∈ normalizer (K' : Set G) :=
     PumpGen.mem_normalizer_of_centerless hr4 hpair' hq hcen hxY
   have hpair : IsIL2Pair x K := ⟨hlt.1.1, hlt.1.2.2⟩
@@ -86,7 +78,7 @@ theorem step_back_num (hr4 : pRank 2 G = 4) {x t : G} {K K' : Subgroup G}
       apply hne
       calc s * w₀ * s⁻¹ = w₀ * s * s⁻¹ := by rw [h4]
         _ = w₀ := by group
-    have hfact := card_le_factorial_index C' hproper
+    have hfact := LocalAnalysis.GLTheoremA.y5x_card_le_index_factorial C' hproper
     rw [hMcard] at hfact
     have hΛCb : bar t Λ ≤ Cb := by
       intro w hw

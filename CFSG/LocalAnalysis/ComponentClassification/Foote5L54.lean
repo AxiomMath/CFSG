@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -49,9 +52,9 @@ theorem exists_center_conj (hgood : ∀ w ∈ Q, orderOf w = 2 → Good53 S L Q 
     (hq : q ∈ Q) (hq2 : orderOf q = 2) :
     ∃ q' ∈ Q, (∀ s ∈ S, s * q' = q' * s) ∧ IsConj q q' ∧ IsConj (q * t) (q' * t) := by
   obtain ⟨g, hgR, hgQ, hgZ⟩ := hgood q hq hq2
-  have htR : g⁻¹ * t * g ∈ S ⊓ L := conj_mem_of_mem_normalizer hgR h.tR
+  have htR : g⁻¹ * t * g ∈ S ⊓ L := conj_inv_mem_of_mem_normalizer hgR h.tR
   have ht2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj', h.t2]
+    rw [show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.t2]
   have h1 : IsConj (q * t) (g⁻¹ * q * g * (g⁻¹ * t * g)) := isConj_iff.mpr ⟨g⁻¹, by
     rw [inv_inv]; group⟩
   exact ⟨g⁻¹ * q * g, hgQ, hgZ, isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩,

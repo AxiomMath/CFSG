@@ -9,12 +9,9 @@ public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheckBase
-public meta import CFSG.Sporadic.Co2Schreier.CoreCheckBase
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
+import CFSG.Mathlib.Data.List.Basic
 
 @[expose] public noncomputable section
 
@@ -29,8 +26,8 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 def locU : Equiv.Perm (Fin 2300) := sTuple.getD 8 1 * sTuple.getD 0 1
 
 theorem locU_mem_S : locU ∈ locS :=
-  locS.mul_mem (Subgroup.subset_closure (getD_mem (by rw [sTuple_length]; norm_num)))
-    (Subgroup.subset_closure (getD_mem (by rw [sTuple_length]; norm_num)))
+  locS.mul_mem (Subgroup.subset_closure (getD_mem_listT (by rw [sTuple_length]; norm_num)))
+    (Subgroup.subset_closure (getD_mem_listT (by rw [sTuple_length]; norm_num)))
 
 theorem locU_mem : locU ∈ co2P := locS_le_P locU_mem_S
 

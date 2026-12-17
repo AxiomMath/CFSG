@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK6F
 public import CFSG.Quasithin.Vol2.Ch11SecBK7H
 public import CFSG.Quasithin.Vol2.Ch11SecE41R
 public import CFSG.Quasithin.Vol2.Ch11SecBK6B
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_conjV_of_mem_rOf_two (hN : SecA.NatFacts) (h331 : Stmt3_3_1)
       exact (mem_pre_plane_iff hf g w).mp this
     have hu : ∀ y : Fin 3 → K, y 2 = 0 → uMat 0 b c *ᵥ y = y := fun y hy => by
       rw [uMat_mulVec]
-      exact vec3_eq (by simp [hy]) (by simp [hy]) (by simp)
+      exact vec3_ext (by simp [hy]) (by simp [hy]) (by simp)
     rw [hbc]
     apply hinj
     rw [hf.act3, gconj_mulVec, coe_uSL, hu _ hw', g_ginv_mulVec]
@@ -99,7 +100,7 @@ theorem rOf_two_le (hN : SecA.NatFacts) (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2)
   have hRT : r ∈ T := SecD.ROf_le_T h V₂ hr
   obtain ⟨l, hl, hlV, hlr⟩ := SecA.mem_autOn_iff.mp hmem
   have hC : l⁻¹ * r ∈ Subgroup.centralizer (fsuV T I : Set G) := by
-    refine SecD.mem_centralizer_of_conjV_eq_one (Subgroup.mul_mem _ (Subgroup.inv_mem _ hlV) hrV)
+    refine SecF.O3CX.mem_centralizer_of_conjV_eq_one (Subgroup.mul_mem _ (Subgroup.inv_mem _ hlV) hrV)
       ?_
     rw [SecA.conjV_mul _ (Subgroup.inv_mem _ hlV) hrV, SecA.conjV_inv _ hlV, hlr, inv_mul_cancel]
   have hlrLT : l⁻¹ * r ∈ L ⊔ T :=

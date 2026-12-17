@@ -5,6 +5,9 @@ public import CFSG.FeitThompson.Local.CentralProductPlaneCentralizer
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.PrimeCubeNonabelianCommutatorCentre
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -25,7 +28,7 @@ theorem omega1Subgroup_top_eq_omega1 (p : ℕ) (R : Type*) [Group R] :
 theorem inf_centralizer_omega1_eq_map_center (p : ℕ) (R : Type*) [Group R] :
     omega1 p R ⊓ centralizer (omega1 p R : Set R)
       = (center ↥(omega1 p R)).map (omega1 p R).subtype :=
-  (map_center_subtype _).symm
+  (center_map_subtype_eq_inf_centralizer _).symm
 
 theorem card_map_center_omega1 (hp : p.Prime) (hB : Nat.card ↥(omega1 p R) = p ^ 3)
     (hnab : ¬ IsMulCommutative ↥(omega1 p R)) :
@@ -89,7 +92,7 @@ theorem isCyclic_centralizer_omega1 [Finite R] (hp : p.Prime) (hodd : Odd p) (hR
   have hdvd : p ^ 2 ∣ p := by
     have h := Subgroup.card_dvd_of_le hle
     rwa [← Nat.card_congr (equivMapOfInjective E C.subtype C.subtype_injective).toEquiv,
-      Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod,
+      Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame,
       card_map_center_omega1 hp hB hnab] at h
   have hle2 : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hdvd
   have h2 := hp.two_le

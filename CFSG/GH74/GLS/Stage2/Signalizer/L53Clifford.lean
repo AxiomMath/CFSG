@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Chief
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +47,7 @@ theorem exists_normalizing_of_lt [Finite M] {p : ℕ} [Fact p.Prime] {N C R : Su
     refine le_antisymm hRN (fun n hn => ?_)
     have : π ⟨n, hn⟩ ∈ R' := by rw [htop]; exact Subgroup.mem_top _
     exact hmem ⟨n, hn⟩ this
-  obtain ⟨q, hq, hqR'⟩ := IsConcreteLE.exists_of_lt (hnc R' htop)
+  obtain ⟨q, hq, hqR'⟩ := exists_mem_notMem_of_lt (hnc R' htop)
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
   have hx' : π x ∈ normalizer (R' : Set (N ⧸ C.subgroupOf N)) := hq
   have key : ∀ y : N, π y ∈ normalizer (R' : Set (N ⧸ C.subgroupOf N)) →
@@ -92,7 +95,7 @@ theorem cj_one (V : Subgroup M) : cj 1 V = V := by
 theorem cj_cj_inv (r : M) (V : Subgroup M) : cj r (cj r⁻¹ V) = V := by
   ext x
   simp only [mem_cj, inv_inv]
-  rw [conj_inv_conj]
+  rw [mul_conj_inv_cancel]
 
 theorem cj_normal {r : M} {Y : Subgroup M} (hY : Y.Normal) : cj r Y = Y := by
   ext x
@@ -105,7 +108,7 @@ theorem cj_mem_normalizer {R V : Subgroup M} (hV : R ≤ normalizer (V : Set M))
   rw [Subgroup.mem_normalizer_iff]
   intro h
   have hs₀ : r⁻¹ * s * r ∈ R := by
-    rw [hr, conj_inv_conj]; exact hs
+    rw [hr, mul_conj_inv_cancel]; exact hs
   have h1 := Subgroup.mem_normalizer_iff.mp (hV hs₀) (r⁻¹ * h * r)
   show r⁻¹ * h * r ∈ V ↔ r⁻¹ * (s * h * s⁻¹) * r ∈ V
   have e : r⁻¹ * (s * h * s⁻¹) * r = (r⁻¹ * s * r) * (r⁻¹ * h * r) * (r⁻¹ * s * r)⁻¹ := by group
@@ -134,21 +137,21 @@ theorem rmin_cj {R Y X V : Subgroup M} (hY : Y.Normal) (hX : X.Normal) {r : M}
   obtain ⟨hYV, hVX, hRV, hmin⟩ := hV
   have hr' : ∀ x, x ∈ R ↔ r⁻¹ * x * r⁻¹⁻¹ ∈ R := by
     intro x
-    rw [inv_inv, hr (r⁻¹ * x * r), conj_inv_conj]
+    rw [inv_inv, hr (r⁻¹ * x * r), mul_conj_inv_cancel]
   refine ⟨?_, ?_, cj_mem_normalizer hRV hr, ?_⟩
   · refine lt_of_le_of_ne (fun y hy => ?_) ?_
     · rw [mem_cj]
       exact hYV.le (nconj_inv hY hy r)
     · intro heq
-      obtain ⟨v, hv, hvY⟩ := IsConcreteLE.exists_of_lt hYV
+      obtain ⟨v, hv, hvY⟩ := exists_mem_notMem_of_lt hYV
       apply hvY
-      have h1 : r * v * r⁻¹ ∈ cj r V := by rw [mem_cj, inv_conj_conj]; exact hv
+      have h1 : r * v * r⁻¹ ∈ cj r V := by rw [mem_cj, conj_id_one]; exact hv
       rw [← heq] at h1
       exact (nconj_iff hY r).mp h1
   · intro x hx
     rw [mem_cj] at hx
     have := nconj hX (hVX hx) r
-    rwa [conj_inv_conj] at this
+    rwa [mul_conj_inv_cancel] at this
   · intro V' hYV' hV'V hRV'
     have hY1 : Y ≤ cj r⁻¹ V' := fun y hy => by
       rw [mem_cj]
@@ -156,7 +159,7 @@ theorem rmin_cj {R Y X V : Subgroup M} (hY : Y.Normal) (hX : X.Normal) {r : M}
     have hV1 : cj r⁻¹ V' ≤ V := fun x hx => by
       rw [mem_cj, inv_inv] at hx
       have := hV'V hx
-      rw [mem_cj, inv_conj_conj] at this
+      rw [mem_cj, conj_id_one] at this
       exact this
     have hR1 : R ≤ normalizer (cj r⁻¹ V' : Set M) := cj_mem_normalizer hRV' hr'
     rcases hmin _ hY1 hV1 hR1 with h | h
@@ -177,7 +180,7 @@ theorem exists_orbit_sum [Finite M] {R R' Y X U : Subgroup M} (hRR : R ≤ R') (
     rw [mem_cj] at hx
     have h1 := hV₀U hx
     have h2 := (Subgroup.mem_normalizer_iff.mp (hR'U hr) _).mp h1
-    rwa [conj_inv_conj] at h2
+    rwa [mul_conj_inv_cancel] at h2
   have hVσ : V₀ ≤ σ := by
     rw [hσ]
     exact le_iSup₂_of_le (1 : M) R'.one_mem (by rw [cj_one])
@@ -205,7 +208,7 @@ theorem exists_orbit_sum [Finite M] {R R' Y X U : Subgroup M} (hRR : R ≤ R') (
     · intro hx
       have := hσinv s⁻¹ (R'.inv_mem hs) hx
       rw [mem_cj, inv_inv, inv_inv] at this
-      rwa [inv_conj_conj] at this
+      rwa [conj_id_one] at this
   rcases hmin σ (hV₀.1.le.trans hVσ) hσU hσnorm with h | h
   · exfalso
     exact hV₀.1.not_ge (hVσ.trans h.le)
@@ -236,12 +239,6 @@ theorem le_phiSub {Y : Subgroup M} (hY : Y.Normal) (g : M) : Y ≤ phiSub Y hY g
   have e : ⁅y, g⁆ = y * (g * y⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group
   rw [e]
   exact Y.mul_mem hy (nconj hY (Y.inv_mem hy) g)
-
-theorem comm_mem_normal {X : Subgroup M} (hX : X.Normal) {x : M} (hx : x ∈ X) (g : M) :
-    ⁅x, g⁆ ∈ X := by
-  have e : ⁅x, g⁆ = x * (g * x⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact X.mul_mem hx (nconj hX (X.inv_mem hx) g)
 
 @[expose] def quadSub (X Y : Subgroup M) (hX : X.Normal) (hY : Y.Normal) (hXY : ⁅X, X⁆ ≤ Y)
     (g : M) : Subgroup M where
@@ -322,11 +319,6 @@ theorem exists_pow_mem_centralizer [Finite M] {p : ℕ} [Fact p.Prime] {Z : Subg
   intro h hh
   exact (mul_inv_eq_iff_eq_mul.mp (h1 h hh)).symm
 
-theorem normalizer_top_of_normal {H : Subgroup M} (hH : H.Normal) :
-    (⊤ : Subgroup M) ≤ normalizer (H : Set M) := by
-  have : normalizer (H : Set M) = ⊤ := Subgroup.normalizer_eq_top_iff.mpr hH
-  rw [this]
-
 theorem quad_of_chief [Finite M] {p : ℕ} [Fact p.Prime] {T Z X Y : Subgroup M} {g : M}
     (hTn : T.Normal) (hT : IsPGroup p ↥T) (hZn : Z.Normal) (hZT : Z ≤ T) (hXT : X ≤ T)
     (hc : IsChiefPair X Y) (hgZ : g ∈ stabAll Z)
@@ -348,8 +340,8 @@ theorem quad_of_chief [Finite M] {p : ℕ} [Fact p.Prime] {T Z X Y : Subgroup M}
   have hp := fun d (hd : d ∈ stabAll Z) => exists_pow_mem_centralizer hZn hZp hd
   have h1 := quad_chain hCn hYn hXn hXY hp le_sup_left hLN hQ
   have h2 := quad_step (R := stabAll Z) (R' := ⊤) hYn hXn hXY le_top
-    (normalizer_top_of_normal inferInstance) h1
-  refine h2 X ⟨hc.2.2.1, le_rfl, normalizer_top_of_normal hXn, ?_⟩
+    (gmi_top_le_normalizer inferInstance) h1
+  refine h2 X ⟨hc.2.2.1, le_rfl, gmi_top_le_normalizer hXn, ?_⟩
   intro V hYV hVX hV
   have hVn : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hV)
   exact hc.2.2.2 V hVn hYV hVX

@@ -7,6 +7,9 @@ import CFSG.RankThree.PartOne.N143.CaseB1Theta
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.RankThree.PartTwo.Sec16.Item163ResProofU35
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_10
 
 public section
 
@@ -29,19 +32,6 @@ variable {X : Type*} [Group X]
 theorem coe_restrictAut (σ : MulAut X) (M : Subgroup X) (hM : M.map σ.toMonoidHom = M) (x : M) :
     ((restrictAut σ M hM x : M) : X) = σ x :=
   rfl
-
-theorem apply_three (σ : MulAut X) (hσ : σ ^ 3 = 1) (x : X) : σ (σ (σ x)) = x := by
-  have h := congrArg (fun τ : MulAut X => τ x) hσ
-  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] at h
-  exact h
-
-theorem map_map_map (σ : MulAut X) (hσ : σ ^ 3 = 1) (M : Subgroup X) :
-    ((M.map σ.toMonoidHom).map σ.toMonoidHom).map σ.toMonoidHom = M := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  have h : (σ.toMonoidHom.comp σ.toMonoidHom).comp σ.toMonoidHom = MonoidHom.id X := by
-    ext x
-    exact apply_three σ hσ x
-  rw [h, Subgroup.map_id]
 
 theorem commutator_mem_inf {N N' : Subgroup X} [N.Normal] [N'.Normal] {a b : X} (ha : a ∈ N)
     (hb : b ∈ N') : a * b * a⁻¹ * b⁻¹ ∈ N ⊓ N' := by
@@ -87,14 +77,14 @@ theorem isSolvable_of_aut : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
   · obtain ⟨M, hMn, hMσ, hM1, hMt⟩ := hM
     have hM3 : ¬ 3 ∣ Nat.card M := fun h => h3 (h.trans (Subgroup.card_subgroup_dvd_card M))
     have hMsol : Group.IsSolvable M := by
-      refine ih (Nat.card M) ?_ M rfl (CFSG.RankThree.PartOne.N143.isKGroup_subgroup hK M) hM3
+      refine ih (Nat.card M) ?_ M rfl (IsKGroup.subgroup hK M) hM3
         (restrictAut σ M hMσ) ?_ ?_
       · rw [← hn, ← Subgroup.card_top (G := X)]
         exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hMt)
       · refine MulEquiv.ext fun x => Subtype.ext ?_
         simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply,
           coe_restrictAut]
-        exact apply_three σ hσ x
+        exact alpha_three_apply σ hσ x
       · intro x hx hx2
         apply Subtype.ext
         refine hfix x (congrArg Subtype.val hx) ?_
@@ -104,7 +94,7 @@ theorem isSolvable_of_aut : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
       set σ' : MulAut (X ⧸ M) := QuotientGroup.congr M M σ hMσ with hσ'
       have hσ'mk : ∀ y : X, σ' (y : X ⧸ M) = ((σ y : X) : X ⧸ M) := fun y => rfl
       refine ih (Nat.card (X ⧸ M)) ?_ (X ⧸ M) rfl
-        (CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hK M)
+        (IsKGroup.quotient hK M)
         (fun h => h3 (h.trans (Subgroup.card_quotient_dvd_card M))) σ' ?_ ?_
       · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup M
         have h2 : Nat.card M ≠ 1 := fun h => hM1 (Subgroup.card_eq_one.mp h)
@@ -117,7 +107,7 @@ theorem isSolvable_of_aut : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
         induction q using QuotientGroup.induction_on with
         | H y =>
           simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply, hσ'mk]
-          rw [apply_three σ hσ y]
+          rw [alpha_three_apply σ hσ y]
       · intro q hq hq2
         obtain ⟨y, hy, rfl⟩ := CFSG.RankThree.PartOne.S15K.exists_fixed_lift Nat.prime_three
           (QuotientGroup.mk' M) (QuotientGroup.mk'_surjective M)
@@ -297,7 +287,7 @@ theorem isSolvable_of_aut : ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.c
         (N₁.inv_mem hssy₁)) h.2 h.1
     set x := y * σ y * σ (σ y) with hx
     have hσx : σ x = x := by
-      rw [hx, map_mul, map_mul, apply_three σ hσ y]
+      rw [hx, map_mul, map_mul, alpha_three_apply σ hσ y]
       calc σ y * σ (σ y) * y = σ y * (y * σ (σ y)) := by rw [mul_assoc, c13]
         _ = y * σ y * σ (σ y) := by rw [← mul_assoc, ← c12]
     have hx2 : x ^ 2 = 1 := by
@@ -350,7 +340,7 @@ theorem ks1616SzOdd : KS1616SzOdd := by
       rw [hj] at this
       exact (dvd_pow_self 2 hj0).trans this
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  exact isSolvable_of_aut (Nat.card X) X rfl (CFSG.RankThree.PartOne.N143.isKGroup_subgroup hK X)
+  exact isSolvable_of_aut (Nat.card X) X rfl (IsKGroup.subgroup hK X)
     h3 σ hσ3 hfix
 
 end KP

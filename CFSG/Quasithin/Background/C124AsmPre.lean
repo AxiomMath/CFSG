@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.C124AsmFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -12,12 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG
 open scoped Pointwise MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perfectCore_subgroupOf' {K L : Subgroup G} (hK : K ≤ L) :
-    perfectCore (K.subgroupOf L) = (perfectCore K).subgroupOf L := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [map_perfectCore L.subtype (K.subgroupOf L), Subgroup.map_subgroupOf_eq_of_le hK,
-    Subgroup.map_subgroupOf_eq_of_le ((perfectCore_le K).trans hK)]
 
 theorem autI_perfectCore {V L K : Subgroup G} {hV : IsElemAbelian 2 V}
     (hL : L ≤ Subgroup.normalizer (V : Set G)) (hK : K ≤ L) :
@@ -44,9 +41,9 @@ theorem sl2_four_facts {H : Type*} [Group H] [Finite H] {F : Type} [Field F] [Fi
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by norm_num) hF4
   have h4 : 4 ≤ Nat.card F := by omega
-  have hsimple : IsSimpleGroup SL(2, F) := C126.Nat.isSimpleGroup_sl2 h4
+  have hsimple : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   have hsH : IsSimpleGroup H := e.isSimpleGroup
-  have h60 : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, L2.card_sl2_four hF]
+  have h60 : Nat.card H = 60 := by rw [Nat.card_congr e.toEquiv, card_sl2_four hF]
   have hnc : ∃ a b : H, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
@@ -98,7 +95,7 @@ theorem mem_normalizer_preI {Ys : Subgroup (MulAut (IntMod V hV))} {x : G} (hx :
       rfl
     rw [h1]
     exact (Subgroup.mem_normalizer_iff.1 hyn _).1 hzB
-  apply mem_normalizer_of_conj (key x hx hxn)
+  apply mem_normalizer_of_conj' (key x hx hxn)
   have hxinv : convI hV ⟨x⁻¹, E.hXN (X.inv_mem hx)⟩ ∈
       Subgroup.normalizer (Ys : Set (MulAut (IntMod V hV))) := by
     have e : convI hV ⟨x⁻¹, E.hXN (X.inv_mem hx)⟩ = (convI hV ⟨x, E.hXN hx⟩)⁻¹ := by
@@ -135,7 +132,7 @@ theorem autI_baum_le_autI_inf_preI {Ys : Subgroup (MulAut (IntMod V hV))} (hYs :
     calc l₂ * l = (l₂ * q) * l * (l⁻¹ * q * l)⁻¹ := by group
       _ = s * (l⁻¹ * q * l)⁻¹ := by rw [← this]
   have hq'C : l⁻¹ * q * l ∈ Subgroup.centralizer (V : Set G) :=
-    (pCoreOf_le_centralizer E.red) hq'Q
+    (H13.U3.pCoreOf_le_centralizer_of_reduced E.red) hq'Q
   have hlamL : l₂ * l ∈ L := L.mul_mem hl₂ hlL
   have hlamR : l₂ * l ∈ R := by
     rw [hlam]
@@ -227,7 +224,7 @@ theorem mem_omegaOneCenter_baum {v : G} (hv : v ∈ V)
   have h2 : omegaOneCenterOf (thompsonJ R) ≤ quasithinOmegaOneCenter (baum R) := by
     refine (Subgroup.closure_le _).2 fun g hg => ?_
     have hgΩ : g ∈ omegaOneCenterOf (thompsonJ R) := Subgroup.subset_closure hg
-    refine Subgroup.subset_closure ⟨⟨B6.thompsonJ_le_baum R hg.1.1,
+    refine Subgroup.subset_closure ⟨⟨C5.thompsonJ_le_baum' R hg.1.1,
       Subgroup.mem_centralizer_iff.2 fun s hs => ?_⟩, hg.2⟩
     exact (Subgroup.mem_centralizer_iff.1 hs.2 g hgΩ).symm
   exact h2 h1

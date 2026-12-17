@@ -17,7 +17,7 @@ theorem pComponent_quasisimple_of_equiv {X Y : Type*} [Group X] [Group Y]
     (L : Subgroup X) (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   have hmap := CatalogueBAlternating.pComponent_map_equiv p e L hL
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective e.toMonoidHom e.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp (hY _ hmap)))
 

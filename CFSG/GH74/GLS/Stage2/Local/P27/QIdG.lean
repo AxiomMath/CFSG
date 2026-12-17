@@ -174,7 +174,7 @@ theorem qdich_of_datum {x z : G} (hzx : z ∈ centralizer ({x} : Set G)) (hzz : 
       intro h hh
       rcases hh with hhx | hhz
       · rw [hhx]
-        exact Subgroup.mem_centralizer_iff.1 (Jx_le_centralizer x g'.2) x (Set.mem_singleton x)
+        exact Subgroup.mem_centralizer_iff.1 (Prop28.Jx_le_cen x g'.2) x (Set.mem_singleton x)
       · have hhz' : h = z := hhz
         rw [hhz']
         have h1 : ((cAut x z hzx g' : ↥(Jx x)) : G) = g' := congrArg Subtype.val hg'fix

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.PairClasses
 public import Certificates.Data.Kernel.SporSch.PairJ3Cnt
 public import CFSG.Certificates.Kernel.Spor.RawOrbSound
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem land_65535 (a : Nat) : Nat.land a (nat_lit 65535) = a % 65536 := by
   exact Nat.and_two_pow_sub_one_eq_mod a 16
 
 theorem fld16 (F o : Nat) : Nat.land (Nat.shiftRight F o) (nat_lit 65535) = F / 2 ^ o % 65536 := by
-  rw [land_65535, shr_eq]
+  rw [land_65535, sh_div]
 
 theorem rcnt_lt (R : Nat) : rcnt R < 65536 := by
   unfold rcnt
@@ -39,22 +40,22 @@ theorem rcnt_lt (R : Nat) : rcnt R < 65536 := by
 
 theorem entry_lo {a b : Nat} (ha : a < 65536) :
     Nat.land (Nat.add a (Nat.shiftLeft b (nat_lit 16))) (nat_lit 65535) = a := by
-  rw [land_65535, shl_eq', Nat.add_eq, show (2 : Nat) ^ 16 = 65536 by norm_num]
+  rw [land_65535, k7_shl, Nat.add_eq, show (2 : Nat) ^ 16 = 65536 by norm_num]
   omega
 
 theorem entry_hi {a b : Nat} (ha : a < 65536) :
     Nat.shiftRight (Nat.add a (Nat.shiftLeft b (nat_lit 16))) (nat_lit 16) = b := by
-  rw [shr_eq, shl_eq', Nat.add_eq, show (2 : Nat) ^ 16 = 65536 by norm_num]
+  rw [sh_div, k7_shl, Nat.add_eq, show (2 : Nat) ^ 16 = 65536 by norm_num]
   omega
 
 theorem letterK_invL {PS PSI : Nat → Nat} {kS l : Nat} (hl : l < kS + kS) :
     letterK PS PSI kS (invL kS l) = invLetterK PS PSI kS l ∧ invL kS l < kS + kS := by
   refine ⟨?_, ?_⟩
   · unfold letterK invL invLetterK
-    simp only [nIf_eq, blt_dec, decide_eq_true_eq, Nat.add_eq, Nat.sub_eq]
+    simp only [KC.SlpM.chk_nIf, blt_dec, decide_eq_true_eq, Nat.add_eq, Nat.sub_eq]
     split_ifs <;> first | omega | (congr 1; omega)
   · unfold invL
-    simp only [nIf_eq, blt_dec, decide_eq_true_eq, Nat.add_eq, Nat.sub_eq]
+    simp only [KC.SlpM.chk_nIf, blt_dec, decide_eq_true_eq, Nat.add_eq, Nat.sub_eq]
     split_ifs <;> omega
 
 theorem blk_of {NB B : Nat} {f : Nat → Bool} (h : ∀ s < NB, allBlk (Nat.mul s B) f B = true)
@@ -63,11 +64,6 @@ theorem blk_of {NB B : Nat} {f : Nat → Bool} (h : ∀ s < NB, allBlk (Nat.mul 
   have h1 := allBlk_spec (h (k / B) hs) (k % B) (Nat.mod_lt _ hB)
   have e' : Nat.add (Nat.mul (k / B) B) (k % B) = k := e
   rwa [e'] at h1
-
-theorem bIf_true {c t e : Bool} (hc : c = true) (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    t = true := by
-  subst hc
-  exact h
 
 section Levels
 
@@ -149,7 +145,7 @@ theorem steps_tab (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT NQ 
       nlinarith
     have h1 := blk_of ht.2.2.2.2.2.1 ht.2.2.1 hj'
     unfold ltOKT at h1
-    have h2 := bIf_true (Nat.blt_eq.mpr hj') h1
+    have h2 := Raw.bIf_of_true (Nat.blt_eq.mpr hj') h1
     have hd : Nat.div (l' * n + x) n = l' := by
       change (l' * n + x) / n = l'
       rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt x.2, Nat.zero_add]
@@ -171,14 +167,14 @@ theorem pt_entry (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT NQ B
   have h1 := blk_of (ht.2.2.2.2.2.2.1 i hi) ht.2.2.2.1 (lt_of_lt_of_le hk R.c_le)
   unfold ptOKT at h1
   rw [Orb.strictB_eq] at h1
-  exact Nat.eq_of_beq_eq_true (bIf_true (Nat.blt_eq.mpr hk) h1)
+  exact Nat.eq_of_beq_eq_true (Raw.bIf_of_true (Nat.blt_eq.mpr hk) h1)
 
 omit hb hp ho hN in
 theorem lvT_QT (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT NQ BQ) {i z : Nat}
     (hi : i < nb) (hz : z < n) : lvT NL w QT i z = rpos w (mask w) (n * w) (LR i) z := by
   have h1 := blk_of (ht.2.2.2.2.2.2.2 i hi) ht.2.2.2.1 hz
   unfold qtOKT at h1
-  exact Nat.eq_of_beq_eq_true (bIf_true (Nat.blt_eq.mpr hz) h1)
+  exact Nat.eq_of_beq_eq_true (Raw.bIf_of_true (Nat.blt_eq.mpr hz) h1)
 
 @[expose] noncomputable def trR (w NR NL : Nat) (LT PT : Nat → Nat) (i : Nat) : Nat → Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ x => x)
@@ -228,7 +224,7 @@ theorem trPtT_eq (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT NQ B
     · obtain ⟨hpk, hlk⟩ := hpl k hk hk0
       have hpar : rpar w (mask w) (n * w) (LR i) k < 65536 :=
         lt_trans hpk (lt_trans hk (rcnt_lt _))
-      rw [trR_pos hk0, strictN_eq, pt_entry ho hN ht hi hk, strictN_eq, entry_lo hpar,
+      rw [trR_pos hk0, QMdlK.strictN_q, pt_entry ho hN ht hi hk, QMdlK.strictN_q, entry_lo hpar,
         entry_hi hpar, ih _ (by omega) (by omega) x]
       rw [(steps_tab hb hp ho hN ht hi hlk _).1]
       simp only [treeF, show k ≠ 0 by omega, ↓reduceIte, Equiv.Perm.mul_apply]
@@ -252,7 +248,7 @@ theorem trInvPtT_eq (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT N
     · obtain ⟨hpk, hlk⟩ := hpl k hk hk0
       have hpar : rpar w (mask w) (n * w) (LR i) k < 65536 :=
         lt_trans hpk (lt_trans hk (rcnt_lt _))
-      rw [trIR_pos hk0, strictN_eq, pt_entry ho hN ht hi hk, strictN_eq, entry_lo hpar,
+      rw [trIR_pos hk0, QMdlK.strictN_q, pt_entry ho hN ht hi hk, QMdlK.strictN_q, entry_lo hpar,
         entry_hi hpar, (steps_tab hb hp ho hN ht hi hlk x).2]
       rw [ih _ (by omega) (by omega)]
       simp only [treeF, show k ≠ 0 by omega, ↓reduceIte, mul_inv_rev, Equiv.Perm.mul_apply]
@@ -317,7 +313,7 @@ theorem nfPtT_spec (ht : TabsT n w kS nb BP NR NL PS PSI LR Ts LT PT QT NT BT NQ
       change strictN (trPtT w NR NL LT PT m (Nat.land (Nat.shiftRight F (Nat.mul (nat_lit 16) m))
         (nat_lit 65535)) x) (fun y => nfPtT w NR NL LT PT m F y) = _
       have hkm := hv m (by omega)
-      rw [strictN_eq, fld16, Nat.mul_eq, trPtT_eq hb hp ho hN ht (by omega) hkm,
+      rw [QMdlK.strictN_q, fld16, Nat.mul_eq, trPtT_eq hb hp ho hN ht (by omega) hkm,
         ih (by omega), List.range_succ, List.map_append, List.prod_append, List.map_singleton,
         List.prod_singleton, Equiv.Perm.mul_apply, nfA_get (by omega : m < nb),
         trT_eq_levT hb hp ho hN (by omega) hkm]

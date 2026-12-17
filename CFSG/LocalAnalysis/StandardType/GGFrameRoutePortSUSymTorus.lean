@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortRankSym
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,27 +13,6 @@ open CFSG.Assembly
 
 variable {K : Type} [Field K]
 
-private lemma card_units (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
-
-lemma unit_cube (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have hu := pow_card_eq_one' (G := Kˣ) (x := u)
-  rwa [card_units hK] at hu
-
-lemma exists_unit_ne_one (hK : Nat.card K = 4) : ∃ u : Kˣ, u ≠ 1 := by
-  by_contra h
-  push Not at h
-  have h1 : Nat.card Kˣ = 1 :=
-    Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b => by rw [h a, h b]⟩, ⟨1⟩⟩
-  rw [card_units hK] at h1
-  norm_num at h1
-
-private lemma neg_one (hK : Nat.card K = 4) : (-1 : K) = 1 := by
-  have hchar : CharP K 2 :=
-    (show CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K from
-      ⟨Nat.prime_two, le_rfl, by simpa using hK⟩).charP
-  exact @CharTwo.neg_eq K _ hchar 1
-
 @[expose] def monomial (u : Fin 3 → Kˣ) : Fin 6 → Kˣ :=
   ![u 2, u 2, u 0 * (u 2) ^ 2, (u 0) ^ 2 * (u 2) ^ 2, u 1, (u 1) ^ 2]
 
@@ -39,9 +20,9 @@ lemma monomial_prod (hK : Nat.card K = 4) (u : Fin 3 → Kˣ) :
     ∏ i, monomial u i = 1 := by
   rw [Fin.prod_univ_six]
   simp only [monomial]
-  have h0 := unit_cube hK (u 0)
-  have h1 := unit_cube hK (u 1)
-  have h2 := unit_cube hK (u 2)
+  have h0 := unit_pow_three hK (u 0)
+  have h1 := unit_pow_three hK (u 1)
+  have h2 := unit_pow_three hK (u 2)
   have h2' : u 2 * u 2 * u 2 ^ 2 * u 2 ^ 2 = 1 := by
     have h : u 2 * u 2 * u 2 ^ 2 * u 2 ^ 2 = u 2 ^ 6 := by group
     rw [h, show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, h2, one_pow]
@@ -56,24 +37,24 @@ lemma monomial_prod (hK : Nat.card K = 4) (u : Fin 3 → Kˣ) :
 @[expose] noncomputable def diagSU (hK : Nat.card K = 4)
     (d : Fin 6 → Kˣ) (hd : ∏ i, d i = 1) :
     ↥(LargeEvenSUGroup (Fin 6) K 2) :=
-  ⟨TauCeti.diagGL d, by
+  ⟨Matrix.GeneralLinearGroup.diagonal d, by
     apply Subgroup.subset_closure
     refine ⟨?_, ?_⟩
-    · rw [TauCeti.diagGL_coe, Matrix.det_diagonal]
+    · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal]
       have h := congrArg (fun x : Kˣ => (x : K)) hd
       simpa using h
-    · rw [TauCeti.diagGL_coe, Matrix.diagonal_map (by norm_num),
+    · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_map (by norm_num),
         Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, Matrix.diagonal_eq_one]
       funext i
       have h3 : (d i : K) ^ 3 = 1 := by
-        rw [← Units.val_pow_eq_pow_val, unit_cube hK (d i), Units.val_one]
+        rw [← Units.val_pow_eq_pow_val, unit_pow_three hK (d i), Units.val_one]
       rw [show (d i : K) ^ 2 * (d i : K) = (d i : K) ^ 3 by ring, h3]
       rfl⟩
 
 lemma diagSU_coe (hK : Nat.card K = 4) (d : Fin 6 → Kˣ)
     (hd : ∏ i, d i = 1) :
     ((diagSU hK d hd : ↥(LargeEvenSUGroup (Fin 6) K 2)) :
-      GL (Fin 6) K) = TauCeti.diagGL d := rfl
+      GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d := rfl
 
 @[expose] noncomputable def E (hK : Nat.card K = 4) :
     (Fin 3 → Kˣ) →* ↥(LargeEvenSUGroup (Fin 6) K 2) where
@@ -81,16 +62,16 @@ lemma diagSU_coe (hK : Nat.card K = 4) (d : Fin 6 → Kˣ)
     (monomial_prod hK u)
   map_one' := by
     apply Subtype.ext
-    change TauCeti.diagGL (monomial 1) = 1
+    change Matrix.GeneralLinearGroup.diagonal (monomial 1) = 1
     rw [show monomial 1 = 1 by
       funext i
       fin_cases i <;> simp [monomial]]
     exact map_one _
   map_mul' u v := by
     apply Subtype.ext
-    change TauCeti.diagGL (monomial (u * v)) =
-      TauCeti.diagGL (monomial u) *
-        TauCeti.diagGL (monomial v)
+    change Matrix.GeneralLinearGroup.diagonal (monomial (u * v)) =
+      Matrix.GeneralLinearGroup.diagonal (monomial u) *
+        Matrix.GeneralLinearGroup.diagonal (monomial v)
     rw [← map_mul]
     congr 1
     funext i
@@ -99,7 +80,7 @@ lemma diagSU_coe (hK : Nat.card K = 4) (d : Fin 6 → Kˣ)
 
 lemma E_apply (hK : Nat.card K = 4) (u : Fin 3 → Kˣ) :
     ((E hK u : ↥(LargeEvenSUGroup (Fin 6) K 2)) : GL (Fin 6) K) =
-      TauCeti.diagGL (monomial u) := rfl
+      Matrix.GeneralLinearGroup.diagonal (monomial u) := rfl
 
 private lemma E_injective (hK : Nat.card K = 4) :
     Function.Injective (E hK) := by
@@ -107,8 +88,8 @@ private lemma E_injective (hK : Nat.card K = 4) :
   have hmat := congrArg
     (fun x : ↥(LargeEvenSUGroup (Fin 6) K 2) =>
       ((x : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) huv
-  rw [E_apply, E_apply, TauCeti.diagGL_coe,
-    TauCeti.diagGL_coe] at hmat
+  rw [E_apply, E_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
+    Matrix.GeneralLinearGroup.coe_diagonal_apply] at hmat
   have hd := Matrix.diagonal_injective hmat
   have h2 : u 2 = v 2 := Units.ext (by simpa [monomial] using congrFun hd 0)
   have h1 : u 1 = v 1 := Units.ext (by simpa [monomial] using congrFun hd 4)
@@ -132,7 +113,7 @@ private lemma E_scalar (hK : Nat.card K = 4) {u : Fin 3 → Kˣ}
     simpa only [largeEvenScalars_def] using h)
   have hmat := congrArg
     (fun x : GL (Fin 6) K => ((x : Matrix (Fin 6) (Fin 6) K))) hc
-  rw [E_apply, TauCeti.diagGL_coe,
+  rw [E_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.GeneralLinearGroup.coe_scalar] at hmat
   have h0 := congrFun (congrFun hmat 0) 0
   have h2 := congrFun (congrFun hmat 2) 2
@@ -167,7 +148,7 @@ lemma E_pow_three (hK : Nat.card K = 4) (u : Fin 3 → Kˣ)
 private lemma exists_pow_eq [Finite K] (hK : Nat.card K = 4) {ω : Kˣ}
     (hω : orderOf ω = 3) (u : Kˣ) : ∃ n : ℕ, ω ^ n = u := by
   have hcard : Nat.card (Subgroup.zpowers ω) = Nat.card Kˣ := by
-    rw [Nat.card_zpowers, hω, card_units hK]
+    rw [Nat.card_zpowers, hω, card_units_four hK]
   have htop : Subgroup.zpowers ω = ⊤ := Subgroup.eq_top_of_card_eq _ hcard
   have hu : u ∈ Subgroup.zpowers ω := by rw [htop]; exact Subgroup.mem_top u
   exact (Submonoid.mem_powers_iff u ω).mp ((mem_powers_iff_mem_zpowers).mpr hu)
@@ -198,7 +179,7 @@ private lemma E_card (hK : Nat.card K = 4) :
     Nat.card (E hK).range = 27 := by
   change Nat.card (Set.range (E hK)) = 27
   rw [(Nat.card_congr (Equiv.ofInjective _ (E_injective hK))).symm,
-    Nat.card_fun, Nat.card_fin, card_units hK]
+    Nat.card_fun, Nat.card_fin, card_units_four hK]
   norm_num
 
 private lemma E_map_injective (hK : Nat.card K = 4) :
@@ -262,11 +243,6 @@ lemma closure_card [Finite K] (hK : Nat.card K = 4) {ω : Kˣ}
   rw [← MonoidHom.map_closure, ← range_E hK hω]
   exact E_map_card hK
 
-private lemma permMatrix_apply (σ : Equiv.Perm (Fin 6)) (i j : Fin 6) :
-    σ.permMatrix K i j = if σ i = j then (1 : K) else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply]
-  simp [Pi.single_apply, eq_comm]
-
 lemma permutationGL_mem (hK : Nat.card K = 4) (σ : Equiv.Perm (Fin 6)) :
     TauCeti.permutationGL (k := K) σ ∈ LargeEvenSUGroup (Fin 6) K 2 := by
   apply Subgroup.subset_closure
@@ -278,7 +254,7 @@ lemma permutationGL_mem (hK : Nat.card K = 4) (σ : Equiv.Perm (Fin 6)) :
   · rw [TauCeti.permutationGL_coe,
       show ((σ⁻¹).permMatrix K).map (· ^ 2) = (σ⁻¹).permMatrix K by
         ext i j
-        rw [Matrix.map_apply, permMatrix_apply]
+        rw [Matrix.map_apply, LocalAnalysis.GLTheoremA.S267.BadExc.TwE6Vtw.permMatrix_apply]
         by_cases h : σ⁻¹ i = j <;> simp [h],
       Matrix.transpose_permMatrix, inv_inv,
       ← Matrix.permMatrix_mul (σ := σ⁻¹) (τ := σ), inv_mul_cancel, Matrix.permMatrix_one]

@@ -13,13 +13,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y6b_F_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) {f m : G} (hf : f ∈ c.s.fr.F)
+public lemma y6b_F_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) {f m : G} (hf : f ∈ c.s.fr.F)
     (hm : m ∈ M3 c.s) : f * m = m * f := by
   have := y6e_M3_comm c hF
   exact setLike_mul_comm (s := M3 c.s)
     ((le_sup_right : c.s.fr.F ≤ M3 c.s) hf) hm
 
-private lemma y6b_g_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) {m : G}
+public lemma y6b_g_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) {m : G}
     (hm : m ∈ M3 c.s) : c.g * m = m * c.g := by
   have hg := hF.2.2.2.1 hRT m hm
   have hgsq : c.g * c.g = 1 := y6b_g_sq c hRT
@@ -29,7 +29,7 @@ private lemma y6b_g_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.
         rw [mul_assoc (c.g * m) c.g c.g, hgsq, mul_one]
     _ = m * c.g := by rw [hg]
 
-private lemma y6b_E16_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) {e m : G}
+public lemma y6b_E16_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) {e m : G}
     (he : e ∈ y6bE16 c) (hm : m ∈ M3 c.s) : e * m = m * e := by
   have hFc : c.s.fr.F ≤ Subgroup.centralizer (M3 c.s : Set G) := by
     intro f hf

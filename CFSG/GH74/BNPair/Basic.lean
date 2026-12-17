@@ -238,9 +238,6 @@ theorem BNCore.mul_self (hJ : BNCore B N J) {s : WeylGroup B N} (hs : s ∈ J) :
     dc B N s * dc B N s = (B : Set X) ∪ dc B N s :=
   (hJ.mul_self_subset hs).antisymm (hJ.subset_mul_self hs)
 
-theorem dc_subset_mul (a b : WeylGroup B N) : dc B N (a * b) ⊆ dc B N a * dc B N b :=
-  dc_mul_subset_of a b
-
 end Core
 
 end DoubleCosets

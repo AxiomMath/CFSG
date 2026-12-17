@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S37Nat
 public import CFSG.Quasithin.MS93.S38PU
 public import CFSG.Quasithin.MS93.M15Lift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem conj_pow_eq_mul_pow {x y d : G} (h1 : x * y * x⁻¹ = y * d) (h2 : x * d * x⁻¹ = d)
-    (m : ℕ) : x ^ m * y * (x ^ m)⁻¹ = y * d ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hd : x * d ^ m * x⁻¹ = d ^ m := by rw [← conj_pow, h2]
-    calc x ^ (m + 1) * y * (x ^ (m + 1))⁻¹ = x * (x ^ m * y * (x ^ m)⁻¹) * x⁻¹ := by group
-      _ = x * (y * d ^ m) * x⁻¹ := by rw [ih]
-      _ = (x * y * x⁻¹) * (x * d ^ m * x⁻¹) := by group
-      _ = y * d * d ^ m := by rw [h1, hd]
-      _ = y * d ^ (m + 1) := by rw [mul_assoc, ← pow_succ']
 
 theorem eq_one_of_pow_two_pow_of_pow_odd {g : G} {e m : ℕ} (hm : Odd m) (h1 : g ^ 2 ^ e = 1)
     (h2 : g ^ m = 1) : g = 1 := by

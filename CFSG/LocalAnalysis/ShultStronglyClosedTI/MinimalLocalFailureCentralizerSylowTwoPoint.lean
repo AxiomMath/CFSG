@@ -82,7 +82,7 @@ theorem two_point_centralizer_sylow_promotion
     have hSGQ : SG ≤ QG := by
       by_contra hnot
       have hlt : QG < SG := lt_of_le_not_ge hQSG hnot
-      obtain ⟨n, hn, hnnot⟩ := IsConcreteLE.exists_of_lt
+      obtain ⟨n, hn, hnnot⟩ := exists_mem_notMem_of_lt
         (pSubgroup_lt_normalizer_intersection p hp QG SG hSGp hlt)
       have hnD := hSGD hn.1
       have hnbeta := normalizer_fixes_second_point H QG F Delta hstable beta hbeta

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRowsTransport
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDetOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -45,20 +49,20 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 theorem card_eq_kindOrder {S : Type} [Group S] {m f : ℕ} {κ : Sp2mKind}
     (h : Sp2mKindType S m f κ) : KindAdmissible m f κ ∧ Nat.card S = kindOrder m f κ := by
   cases κ
-  · obtain ⟨-, hf, hm, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm, -⟩ := LieModel.admissible h
     exact ⟨⟨hm, by omega⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
   · exact h.elim
-  · obtain ⟨-, hf, hm, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm, -⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
-  · obtain ⟨-, hf, hm, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm, -⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
-  · obtain ⟨-, hf, hm, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm, -⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
-  · obtain ⟨-, hf, hm, -⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm, -⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
-  · obtain ⟨-, hf, hm⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
-  · obtain ⟨-, hf, hm⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  · obtain ⟨-, hf, hm⟩ := LieModel.admissible h
     exact ⟨⟨by omega, hf⟩, F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) h⟩
 
 theorem tri_two_mul_sub_one {m : ℕ} (hm : 1 ≤ m) :
@@ -67,9 +71,6 @@ theorem tri_two_mul_sub_one {m : ℕ} (hm : 1 ≤ m) :
   have h : 2 * (j + 1) - 1 = 2 * j + 1 := by omega
   rw [h]
   exact Nat.div_eq_of_eq_mul_left (by norm_num) (by ring)
-
-theorem tri_two_mul (m : ℕ) : 2 * m * (2 * m + 1) / 2 = m * (2 * m + 1) :=
-  Nat.div_eq_of_eq_mul_left (by norm_num) (by ring)
 
 theorem exists_profile_kindOrder {m f : ℕ} {κ : Sp2mKind} (hadm : KindAdmissible m f κ) :
     ∃ Z : ℕ → Prop, Profile (kindOrder m f κ) (f * (m * kindTwoLin m κ)) Z := by
@@ -90,11 +91,11 @@ theorem exists_profile_kindOrder {m f : ℕ} {κ : Sp2mKind} (hadm : KindAdmissi
     exact ⟨_, h⟩
   · obtain ⟨hm, hf⟩ := hadm
     have h := profile_ordA (n := 2 * m) (by omega) hf
-    rw [tri_two_mul m] at h
+    rw [Orders.tri_even m] at h
     exact ⟨_, h⟩
   · obtain ⟨hm, hf⟩ := hadm
     have h := profile_ordTwistedA (n := 2 * m) (by omega) hf
-    rw [tri_two_mul m] at h
+    rw [Orders.tri_even m] at h
     exact ⟨_, h⟩
   · obtain ⟨hm, hf⟩ := hadm
     have h := profile_ordD (n := m + 1) (by omega) hf
@@ -112,7 +113,7 @@ theorem kindOrder_injective {m f : ℕ} {κ κ' : Sp2mKind} (hκ : KindAdmissibl
   rw [h] at hZ
   obtain ⟨r, hr, hr'⟩ := hZ.two
   obtain ⟨r', hr2, hr2'⟩ := hZ'.two
-  have hN := eq_of_two_pow_mul_odd hr hr2 (hr'.symm.trans hr2')
+  have hN := eq_of_pow_mul_odd hr hr2 (hr'.symm.trans hr2')
   have hfm : 1 ≤ m ∧ 1 ≤ f := by
     cases κ <;> simp only [KindAdmissible] at hκ <;> omega
   have hlin : kindTwoLin m κ = kindTwoLin m κ' :=
@@ -137,18 +138,6 @@ theorem eq_of_sp2mKindType {S : Type} [Group S] {m f : ℕ} {κ κ' : Sp2mKind}
 section Components
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem map_conj_map_conj_of_sq_eq_one {s : Y} (hs : s ^ 2 = 1) (A : Subgroup Y) :
-    (A.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s).toMonoidHom = A := by
-  have hs' : s * s = 1 := by rw [← sq]; exact hs
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs'
-  have h : (MulAut.conj s).toMonoidHom.comp (MulAut.conj s).toMonoidHom = MonoidHom.id Y := by
-    ext x
-    simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-      MulAut.conj_apply, MonoidHom.id_apply, hsi]
-    rw [show s * (s * x * s) * s = (s * s) * x * (s * s) by group, hs', one_mul, mul_one]
-  rw [Subgroup.map_map, h, Subgroup.map_id]
 
 theorem eq_or_eq_map_conj_of_le_sup {s : Y} (hs : s ^ 2 = 1) {D : Subgroup Y}
     (hDperf : ⁅D, D⁆ = D) (hD1 : D ≠ ⊥) {Kc Kc' : Subgroup Y} (hK : IsComponent Kc)
@@ -218,22 +207,13 @@ end Components
 
 section Root
 
-theorem commutator_eq_self_of_isQuasisimple {Y : Type*} [Group Y] {D : Subgroup Y}
-    (h : CFSG.Open.IsQuasisimple D) : ⁅D, D⁆ = D := by
-  have h1 : commutator D = ⊤ := h.1
-  have hD : (⊤ : Subgroup D).map D.subtype = D := by
-    rw [← MonoidHom.range_eq_map, range_subtype]
-  calc ⁅D, D⁆ = ⁅(⊤ : Subgroup D).map D.subtype, (⊤ : Subgroup D).map D.subtype⁆ := by rw [hD]
-    _ = (commutator D).map D.subtype := by rw [commutator_def, map_commutator]
-    _ = D := by rw [h1, hD]
-
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K]
 
 theorem eq_of_rootKindSp {n f : ℕ} (hset : SeitzSetting G L) (hKc : Nat.card K = 2 ^ f)
     (hf : 2 ≤ f) (hn : 3 ≤ n) (e : L ≃* StatedSp n K) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) {k l : Fin n} {κ κ' : Sp2mKind}
     (h : RootKindSp e t f k κ) (h' : RootKindSp e t f l κ') : κ = κ' := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   rw [rootKindSp_iff e htC f l k] at h'
@@ -248,7 +228,7 @@ theorem eq_of_rootKindSp {n f : ℕ} (hset : SeitzSetting G L) (hKc : Nat.card K
   have hs : (QuotientGroup.mk' (oddCore (centralizer (modelToG e (rootTorusSp K k) : Set G)))
       ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, h2, map_one]
-  exact NeighbourOvergroupSp2mKind.unique hs (commutator_eq_self_of_isQuasisimple hcomp.2.2)
+  exact NeighbourOvergroupSp2mKind.unique hs (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2)
     (ne_bot_of_isQuasisimple hcomp.2.2) hK hK'
 
 theorem existsUnique_rootKindSp {n f : ℕ} (hcat : Sp2mCatalogueClausesAt (n - 1))

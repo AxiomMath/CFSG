@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreBasic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
 open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B K : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_two_three {w : G} {k : ℕ} (h2 : w ^ 2 ^ k = 1) (h3 : w ^ 3 = 1) : w = 1 := by
-  have hd1 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hd2 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have : orderOf w ∣ 1 := hcop ▸ Nat.dvd_gcd hd1 hd2
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
 
 theorem closure_pair_le (h : FF84Sec4 b L B K b₁ b₂) : Subgroup.closure ({b, b₁} : Set G) ≤ B :=
   (Subgroup.closure_le _).2 (by
@@ -45,7 +38,7 @@ theorem S45_E_cen_2sub (h : FF84Sec4 b L B K b₁ b₂)
       simpa [mul_assoc] using this
     obtain ⟨k, hk⟩ := hV ⟨_, hV'⟩
     have hw3 := pow3_of_mem h (closure_pair_le h hE)
-    have h1' : x * b * x⁻¹ * b⁻¹ = 1 := eq_one_of_two_three (congrArg Subtype.val hk) hw3
+    have h1' : x * b * x⁻¹ * b⁻¹ = 1 := cube_two_pow_eq_one (congrArg Subtype.val hk) hw3
     calc x * b = (x * b * x⁻¹ * b⁻¹) * (b * x) := by group
       _ = b * x := by rw [h1', one_mul]
   intro x hx

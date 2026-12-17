@@ -89,8 +89,8 @@ theorem frame_at_alpha (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) (hK
   have hz₄ : IsUniqueInvolution K₄ z := isUniqueInvolution_of_mem_twinSet hz hK₄
   obtain ⟨a, a', ha, ha', ha4, ha'4, haa', R, R', b, b', y, hR, hR', hRR', hRc, hR'c, hbR, hb'R',
     hb4, hb'4, hbz, hb'z, hy, hyz, htz, hzt, hyα⟩ := fuseFrame_alpha hs hK₄ h41 h42 h43 hμ
-  have haz : a * a = z := sq_eq_involution_of_orderOf_four hz ha ha4
-  have ha'z : a' * a' = z := sq_eq_involution_of_orderOf_four hz' ha' ha'4
+  have haz : a * a = z := Uniform.U4.mul_self_eq_of_orderOf_four hz ha ha4
+  have ha'z : a' * a' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' ha' ha'4
   have haa2 : (a * a') * (a * a') = 1 := by
     calc (a * a') * (a * a') = (a * a) * (a' * a') := by
           rw [mul_assoc, ← mul_assoc a' a a', ← haa']; group
@@ -129,7 +129,7 @@ theorem frame_at_alpha (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) (hK
   refine ⟨conjSub c R, conjSub c R', c * b * c⁻¹, c * b' * c⁻¹, c * y * c⁻¹, hF', ?_⟩
   have hα : alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) =
       conjSub c (alphaOf (Subgroup.closure ({a * a', z} : Set G))) := by
-    have e := T7A.conjSub_closure_pair c (a * a') z
+    have e := conjSub_closure_pair c (a * a') z
     rw [hcz, hconj] at e
     rw [← e, alphaOf_conjSub]
   rw [hα, mem_normalizer_iff_conjSub_eq]

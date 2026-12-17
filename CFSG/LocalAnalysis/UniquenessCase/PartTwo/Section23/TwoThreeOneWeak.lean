@@ -50,7 +50,7 @@ theorem wClos_le_pCoreOf (c : Ctx23L D Ch) {V : Subgroup G} (hV : IsElemAbelian 
       CFSG.Open.pCoreOf 2 (c.L0 ⊔ D.T) :=
     S231.inf_centralizer_le_pCoreOf (L := c.L0)
       (X := conjClosure c.L0 (V ⊓ D.Z)) c.hL0.1 (S231.sup_le_normalizer_W c V)
-      (S231.centralizer_le_M c hVeq hVne (uc22p22v_le_conjClosure c.L0 (V ⊓ D.Z)))
+      (S231.centralizer_le_M c hVeq hVne (InS3.Campbell340.le_conjClosure_self c.L0 (V ⊓ D.Z)))
   exact (le_inf (E3.wClos_le i D.T) hcomm).trans hinf
 
 theorem sup_le_normalizer_wClos (c : Ctx23L D Ch) {V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -77,7 +77,7 @@ theorem sup_le_normalizer_center_wClos (c : Ctx23L D Ch) {V : Subgroup G}
     c.L0 ⊔ D.T ≤ normalizer ((E3.wClos V i D.T ⊓ centralizer (E3.wClos V i D.T : Set G) :
       Subgroup G) : Set G) := by
   intro x hx
-  exact uc22p22ta_mem_normalizer_center
+  exact mem_normalizer_center
     (S231.sup_le_normalizer_wClos c hV hVeq hVne hW hi hx)
 
 theorem normalizer_wClos_zero_mem_hSet (c : Ctx23L D Ch) {V : Subgroup G}
@@ -88,7 +88,7 @@ theorem normalizer_wClos_zero_mem_hSet (c : Ctx23L D Ch) {V : Subgroup G}
   have hrk0 : 0 < rk ↥V := by
     rw [Nat.pos_iff_ne_zero]
     intro h0
-    exact hVne ((rk_eq_zero_iff_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)).mp h0)
+    exact hVne ((rk_eq_zero_iff_of_isPGroup (G92.isPGroup_two_of_elem hV)).mp h0)
   have hVW : V ≤ E3.wClos V 0 D.T :=
     E3.le_wClos_of_mQuot_le_self hV (S231.V_le_T c hVle) le_rfl
       (E3.mQuot_self V).le hrk0
@@ -143,7 +143,7 @@ theorem normalizer_center_wClos_one_mem_hSet (c : Ctx23L D Ch) {V : Subgroup G}
       (S231.sup_le_normalizer_center_wClos c hV hVeq hVne hW (i := 1) hi)
   refine ⟨?_, fun h => Ctx23L.L0_not_le_M c (hL0ZW.trans h), ?_⟩
   · intro t ht
-    exact uc22p22ta_mem_normalizer_center
+    exact mem_normalizer_center
       (E3.normalizer_le_normalizer_wClos (V := V) (i := 1) D.T (Subgroup.le_normalizer ht))
   · exact D.standing.charTwo _ ⟨ZW, hZWne, hW2.to_le inf_le_left, rfl⟩
 

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4ThreeD4One
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4NonToral
 public import CFSG.LieType.HighestRoot.CentTrialityFixed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem td4ThreeOddCoreOne_proved : TD4ThreeOddCoreOne := by
   have hF3 := CFSG.LieType.HighestRoot.card_fixedField_eq_three hchar hσ3
   set σ := iterateFrobenius (GaloisField p (3 * e)) p e with hσdef
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' := twistedIncl_slLong_neg_one hσ

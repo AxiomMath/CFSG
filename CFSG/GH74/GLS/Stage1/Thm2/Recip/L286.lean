@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen4
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L285
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,8 +25,8 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
     (hu1 : orderOf (a * (y⁻¹ * a * y)) = 2) (huI : a * (y⁻¹ * a * y) ∈ IDiag y L) :
     ∃ g : G, g⁻¹ * (a * (y⁻¹ * a * y)) * g = x ∧ g⁻¹ * x * g = a * (y⁻¹ * a * y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two cfg.hx
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two cfg.hy
+  have hx1 := mul_self_of_orderOf_eq_two cfg.hx
+  have hy1 := mul_self_of_orderOf_eq_two cfg.hy
   have hxy : x * y = y * x := cfg.comm
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy1
   obtain ⟨hIcomp, -, -, -⟩ := h327 G cfg.simple x y cfg.hx cfg.hy cfg.comm L cfg.hL hyL
@@ -40,7 +44,7 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
   have hbN : b ∈ normalizer (L : Set G) := hbc.1
   have haN : a ∈ normalizer (L : Set G) := le_normalizer haL
   have huN : a * b ∈ normalizer (L : Set G) := mul_mem haN hbN
-  have huu : (a * b) * (a * b) = 1 := mul_self_eq_one_of_orderOf_eq_two hu1
+  have huu : (a * b) * (a * b) = 1 := mul_self_of_orderOf_eq_two hu1
   have ha2L : a * a ∈ L := mul_mem haL haL
   have hbb : b * b = y⁻¹ * (a * a) * y := by simp only [hb]; group
   have ha2L' : a * a ∈ conjugate L y := by
@@ -68,7 +72,7 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
       by_cases ha1 : a = 1
       · apply hu_ne
         simp [hb, ha1]
-      · have ha2 : orderOf a = 2 := orderOf_eq_two_of_mul_self_eq_one h ha1
+      · have ha2 : orderOf a = 2 := orderOf_eq_two' h ha1
         have hax : a = x := cfg.hL.eq_of_involution cfg.hx haL ha2
         apply hu_ne
         have : b = x := by rw [hb, hax]; exact hxbx
@@ -77,7 +81,7 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
   have ha4 : orderOf a = 4 := by
     have h1 : ¬ a ^ (2 ^ 1) = 1 := by
       rw [pow_one, pow_two, haax]
-      exact ne_one_of_orderOf_eq_two cfg.hx
+      exact fendel_ne_one cfg.hx
     have h2 : a ^ (2 ^ (1 + 1)) = 1 := by
       have e : a ^ (2 ^ (1 + 1)) = (a * a) * (a * a) := by
         rw [show 2 ^ (1 + 1) = 2 * 2 from rfl, pow_mul, pow_two a, pow_two (a * a)]
@@ -120,7 +124,7 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
   have huC : a * b * x = x * (a * b) := mem_centralizer_singleton_iff.mp huxy.1
   have hucJ : a * b ∈ cSec J := I_le_cSec h327 cfg hxJ hyL huI
   have hxu_pg : IsPGroup 2 ↥(closure ({x, a * b} : Set G)) :=
-    isPGroup_closure_pair hx1 huu huC.symm
+    isPGroup_two_closure_pair hx1 huu huC.symm
   have hA_le : closure ({x, a * b} : Set G) ≤ normalizer (J : Set G) := by
     rw [closure_le]
     rintro g (rfl | hg)
@@ -142,7 +146,7 @@ theorem lemma_28_6_core (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut)
     calc c₁⁻¹ * (a * b) * c₁ = c₁⁻¹ * ((a * b) * c₁) := by group
       _ = c₁⁻¹ * (c₁ * (a * b)) := by rw [hc₁u]
       _ = a * b := by group
-  obtain ⟨S', hS', hS'n⟩ := exists_invariant_sylow (isPGroup_zpowers_of_mul_self_eq_one huu)
+  obtain ⟨S', hS', hS'n⟩ := exists_invariant_sylow (isPGroup_two_zpowers_of_mul_self huu)
     (zpowers_le.mpr huN)
   have hS'u : ∀ r ∈ S', (a * b) * r * (a * b)⁻¹ ∈ S' := fun r hr =>
     (mem_normalizer_iff.mp (hS'n (mem_zpowers _)) r).mp hr
@@ -196,9 +200,9 @@ theorem lemma_28_6 (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h32
       ¬ InducesFAut x J → ¬ InducesFAut y L →
         ∀ u ∈ IDiag y L, orderOf u = 2 → ∃ g : G, g⁻¹ * u * g = x ∧ g⁻¹ * x * g = u := by
   intro G _ _ x y L J cfg hxJ hyL hfx _ u hu hu2
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two cfg.hx
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two cfg.hy
-  obtain ⟨T, hT, hTn⟩ := exists_invariant_sylow (isPGroup_zpowers_of_mul_self_eq_one hy1)
+  have hx1 := mul_self_of_orderOf_eq_two cfg.hx
+  have hy1 := mul_self_of_orderOf_eq_two cfg.hy
+  obtain ⟨T, hT, hTn⟩ := exists_invariant_sylow (isPGroup_two_zpowers_of_mul_self hy1)
     (zpowers_le.mpr (mem_normalizer_sup_conjugate hy1 L))
   have hyT : y ∈ normalizer (T : Set G) := hTn (mem_zpowers y)
   obtain ⟨hIcomp, -, -, h4⟩ := h327 G cfg.simple x y cfg.hx cfg.hy cfg.comm L cfg.hL hyL
@@ -215,7 +219,7 @@ theorem lemma_28_6 (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h32
   have hae' : a * (y⁻¹ * a * y) = i⁻¹ * u * i := hae
   have hu1' : orderOf (a * (y⁻¹ * a * y)) = 2 := by
     rw [hae']
-    have := orderOf_conj_eq i⁻¹ u
+    have := Monster.GMS.orderOf_conj_aux i⁻¹ u
     rw [inv_inv] at this
     rw [this, hu2]
   have huI' : a * (y⁻¹ * a * y) ∈ IDiag y L := by

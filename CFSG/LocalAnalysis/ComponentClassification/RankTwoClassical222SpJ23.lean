@@ -179,11 +179,11 @@ theorem rank_splitBC {N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K} (hN : N 
     have h1 := Submodule.finrank_mono hle
     have h2 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
     have h3 := LinearMap.finrank_range_add_finrank_ker (N + polMat (quadPlus n K) z z).mulVecLin
-    rw [Matrix.rank, Matrix.rank]
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin]
     omega
   ·
     have h1 : N = (N + polMat (quadPlus n K) z z) + polMat (quadPlus n K) z z := by
-      rw [add_assoc, matrix_add_self, add_zero]
+      rw [add_assoc, matrix_add_self_wedge, add_zero]
     have h2 : LinearMap.range N.mulVecLin ≤
         LinearMap.range (N + polMat (quadPlus n K) z z).mulVecLin ⊔
           LinearMap.range (polMat (quadPlus n K) z z).mulVecLin := by
@@ -199,8 +199,7 @@ theorem rank_splitBC {N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K} (hN : N 
       · rw [hz0, (polMat_zero_left_right (Q := quadPlus n K) 0).1, Matrix.rank_zero]
         omega
       · rw [rank_polMat_self (nondegenerate_polarBilin_quadPlus n K) hz0]
-    rw [Matrix.rank] at h5 ⊢
-    rw [Matrix.rank]
+    simp only [← Matrix.finrank_range_mulVecLin] at h5 ⊢
     omega
 
 theorem sep_splitBC_sp {N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K}
@@ -523,7 +522,7 @@ theorem symplecticJ23_of_family (G : Type) [Group G] [Finite G] (A : Subgroup G)
       AutDiagonal A (D.alpha a ⊔ D.alpha b) (D.alpha a) (D.alpha b) (D.q - 1) := by
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hQ := nondegenerate_polarBilin_quadPlus n K
     have hBs : ∀ a b, (quadPlus n K).polarBilin a b = (quadPlus n K).polarBilin b a :=
       polarBilin_comm (quadPlus n K)
@@ -588,7 +587,7 @@ theorem symplecticJ23_of_family (G : Type) [Group G] [Finite G] (A : Subgroup G)
       exact zero_ne_one hrkP
     have hind := indep_splitBC hQ halt₁ hz0 hE₁0
     have hME : (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = 1 + E₁ + P := by
-      rw [hMN, hE₁, add_assoc, add_assoc, matrix_add_self, add_zero]
+      rw [hMN, hE₁, add_assoc, add_assoc, matrix_add_self_wedge, add_zero]
     obtain ⟨a, ha2, haM, φ₁, hinj₁, hrange₁, hφ₁⟩ := exists_lift_splitBC_sp hZ h11 hE₁0 hadj₁
     obtain ⟨b, hb2, hbM, φ₂, hinj₂, hrange₂, hφ₂⟩ :=
       exists_lift_splitBC_sp hZ h22 hP0 (polMat_adj z)

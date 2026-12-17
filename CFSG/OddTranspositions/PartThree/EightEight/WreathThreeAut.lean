@@ -7,6 +7,7 @@ import CFSG.OddTranspositions.WreathBaseMinimal
 import CFSG.Timmesfeld.Bridge.Asc72WreathConn
 import CFSG.Quasithin.Background.G118S3
 import CFSG.Quasithin.H13.GoldschmidtM22EndS3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,7 +88,7 @@ theorem rightAut_apply_right_of_fixed {f n : ℕ} (hf : 2 ≤ f) (hn : 2 ≤ n) 
 theorem conj_swap_ne_one {τ : Equiv.Perm (Fin 3)} (hτ : τ.IsSwap) :
     MulAut.conj τ ≠ 1 := by
   obtain ⟨ρ, hρ⟩ := CFSG.Quasithin.H13.GM22.perm3_exists_noncomm τ
-    (Equiv.Perm.card_support_eq_two.mpr hτ)
+    (Equiv.Perm.card_supportFinset_eq_two.mpr hτ)
   intro h
   apply hρ
   have h1 : τ * ρ * τ⁻¹ = ρ := by
@@ -99,14 +100,14 @@ theorem conj_swap_ne_one {τ : Equiv.Perm (Fin 3)} (hτ : τ.IsSwap) :
 theorem perm3_aut_eq_one_or_conj_of_fixed {τ : Equiv.Perm (Fin 3)} (hτ : τ.IsSwap)
     {φ : MulAut (Equiv.Perm (Fin 3))} (hφ : φ τ = τ) :
     φ = 1 ∨ φ = MulAut.conj τ := by
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.G11.G118.g118_perm_three_aut_inner φ
+  obtain ⟨g, hg⟩ := perm_three_aut_inner φ
   have hgτ : g * τ * g⁻¹ = τ := by
     rw [← hg τ, hφ]
   have hcomm : g * τ = τ * g := by
     have h := congrArg (fun x : Equiv.Perm (Fin 3) => x * g) hgτ
     simpa [mul_assoc] using h
   have hgcase := CFSG.Quasithin.H13.GM22.perm3_centralizer_swap τ g
-    (Equiv.Perm.card_support_eq_two.mpr hτ) hcomm
+    (Equiv.Perm.card_supportFinset_eq_two.mpr hτ) hcomm
   rcases hgcase with rfl | rfl
   · left
     apply MulEquiv.ext

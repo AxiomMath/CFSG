@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.WordPtsGroup
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -18,13 +19,6 @@ theorem bz_inj {a b : Bool} (h : bz a = bz b) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
 
 theorem bz_false : bz false = 0 := rfl
-
-theorem bit_eq_testBit (X i : ℕ) : bit X i = X.testBit i := by
-  apply Bool.eq_iff_iff.mpr
-  rw [bit_eq_true_iff, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem testBit_orN (f : ℕ → ℕ) (j : ℕ) :
     ∀ n, (orN n f).testBit j = true ↔ ∃ i < n, (f i).testBit j = true
@@ -113,7 +107,7 @@ theorem testBit_mulF {d A B r c : ℕ} (hr : r < d) (hc : c < d) :
   apply Bool.eq_iff_iff.mpr
   change (CFSG.KC.Loop.strictN A fun A => CFSG.KC.Loop.strictN B fun B =>
     orN d fun i => (vmF d B (rowF d A i)) <<< (d * i)).testBit (d * r + c) = true ↔ _
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [testBit_orN]
   constructor
   · rintro ⟨i, hi, h⟩
@@ -328,12 +322,6 @@ theorem card_closure_of_recK (hv : EBasis v) (a : Fin m → Γ) (ha : ∀ j, a j
       exact eMat_eq_one_of_mem hv hy
   rw [card_eq_card_ker_mul ψ, ← Subgroup.card_map_of_injective (Subgroup.subtype_injective H),
     hker, card_eSub hv, hrange]
-
-omit [Finite Γ] in
-theorem closure_preimage_eq_top {H : Subgroup Γ} {S : Set Γ} (hH : H = Subgroup.closure S) :
-    Subgroup.closure ((↑) ⁻¹' S : Set H) = ⊤ := by
-  subst hH
-  exact Subgroup.closure_closure_coe_preimage
 
 end CFSG.KC.F2Mat
 

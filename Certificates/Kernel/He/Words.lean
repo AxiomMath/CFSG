@@ -11,16 +11,12 @@ namespace CertificateChecks.KernelHe
 
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE TauCeti
 
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 2 ^ (8 * i) % 256 := by
-  change W >>> (8 * i) &&& (2 ^ 8 - 1) = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
-
 theorem wLet_div (W i : ℕ) : wLet W (i + 1) = wLet (W / 256) i := by
-  rw [wLet_eq, wLet_eq, Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ (8 * i)),
+  rw [KernelCo2.wLet_eq, KernelCo2.wLet_eq, Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ (8 * i)),
     ← Nat.div_div_eq_div_mul]
 
 theorem wLet_zero {c W : ℕ} (hc : c < 256) : wLet (c + 256 * W) 0 = c := by
-  rw [wLet_eq]
+  rw [KernelCo2.wLet_eq]
   omega
 
 theorem bval_succ {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
@@ -31,11 +27,9 @@ theorem bval_succ {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
   intro i _
   exact congrArg (letV gen) (wLet_div W i)
 
-theorem bval_zero {G : Type*} [Group G] (gen : ℕ → G) (W : ℕ) : bval gen W 0 = 1 := rfl
-
 theorem bval_const {G : Type*} [Group G] (gen : ℕ → G) (c : ℕ) :
     ∀ (n W : ℕ), (∀ i < n, wLet W i = c) → bval gen W n = letV gen c ^ n
-  | 0, _, _ => by rw [bval_zero, pow_zero]
+  | 0, _, _ => by rw [HO.bval_zero, pow_zero]
   | n + 1, W, h => by
     rw [bval_succ, h 0 (Nat.succ_pos n), bval_const gen c n (W / 256) (fun i hi => by
       rw [← wLet_div]
@@ -119,3 +113,17 @@ theorem rel_ok (r : ℕ) :
 end CertificateChecks.KernelHe
 
 end
+
+namespace CertificateChecks.KernelHe
+open CFSG.KC
+open CFSG.Certificates
+open CFSG.Certificates.LCE
+
+public theorem bval_one {G : Type*} [Group G] (gen : ℕ → G) (c : ℕ) (hc : c < 256) :
+    bval gen c 1 = letV gen c := by
+  rw [bval_succ, HO.bval_zero, mul_one]
+  congr 1
+  have h := wLet_zero (W := 0) hc
+  rwa [Nat.mul_zero, Nat.add_zero] at h
+
+end CertificateChecks.KernelHe

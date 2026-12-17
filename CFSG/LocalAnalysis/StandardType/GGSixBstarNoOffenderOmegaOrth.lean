@@ -21,14 +21,12 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import Certificates.Certificate14953
-public import Certificates.Certificate2246
 public import Certificates.Certificate5133
-public import Certificates.Certificate7233Base
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
 
 public section
 
@@ -47,10 +45,6 @@ section Fix
 
 variable {K : Type} [Field K] {d : ℕ}
 
-theorem coe_glFieldAut_apply (θ : K ≃+* K) (X : GL (Fin d) K) :
-    ((glFieldAut (Fin d) K θ X : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
-      (X : Matrix (Fin d) (Fin d) K).map θ := rfl
-
 theorem glin_eq_self_iff_of_conjField {X X' A' : GL (Fin d) K} {θ : K ≃+* K}
     (hX' : X' = A' * glFieldAut (Fin d) K θ X * A'⁻¹) (v : Fin d → K) :
     glin X' v = v ↔
@@ -68,7 +62,7 @@ theorem glin_eq_self_iff_of_conjField {X X' A' : GL (Fin d) K} {θ : K ≃+* K}
     rw [hθw, Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
   have hlin : glin X' v = ((A' : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ
       (fun i => θ (((X : Matrix (Fin d) (Fin d) K) *ᵥ w) i)) := by
-    rw [glin_apply, hX', Units.val_mul, Units.val_mul, coe_glFieldAut_apply,
+    rw [glin_apply, hX', Units.val_mul, Units.val_mul, ComponentClassification.Burgoyne.O.coe_glFieldAut,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hθw]
     congr 1
     funext i
@@ -115,11 +109,6 @@ theorem polB_apply (x y : Fin d → K) : polB Q x y = QuadraticMap.polar Q x y :
 omit [Finite K] [CharP K 2] in
 theorem polB_isSymm : (polB Q).IsSymm :=
   ⟨fun x y => by rw [RingHom.id_apply, polB_apply, polB_apply, QuadraticMap.polar_comm]⟩
-
-omit [Finite K] [CharP K 2] in
-theorem quad_add (x y : Fin d → K) : Q (x + y) = Q x + Q y + QuadraticMap.polar Q x y := by
-  rw [QuadraticMap.polar]
-  ring
 
 omit [Finite K] [CharP K 2] in
 theorem polB_glin_of_mem_isometries {X : GL (Fin d) K} (hX : X ∈ matrixIsometries Q)
@@ -295,3 +284,19 @@ end Model
 end NoOffOm
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.WitOmBlk
+open Matrix
+open Module
+open NoOffOm
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem matrixLinearIso_apply (X : GL (Fin d) K) (v : Fin d → K) :
+    matrixLinearIso X v = glin X v := by
+  rw [glin_apply]
+  rfl
+
+end CFSG.StandardType.WitOmBlk

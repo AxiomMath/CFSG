@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +136,7 @@ theorem config_of_abelCent [Finite A] [Finite G₀] {S M₀ R M V : Subgroup A} 
   have hNU : Subgroup.normalizer ((U.map ι : Subgroup A) : Set A) ≤
       Subgroup.normalizer (M₀ : Set A) := by
     rw [hRV] at hNRM
-    exact (normalizer_le_normalizer_centralizer _).trans hNRM
+    exact (normalizer_le_normalizer_CE _).trans hNRM
   have hNmap : N.map ι = S ⊓ Subgroup.normalizer ((U.map ι : Subgroup A) : Set A) := by
     rw [← hN, ← hιS]; exact map_normalizer_eq ι hι U
   have hM₀r : M₀ ≤ ι.range := hιS ▸ hM₀S
@@ -181,7 +182,7 @@ theorem config_of_abelCent [Finite A] [Finite G₀] {S M₀ R M V : Subgroup A} 
     obtain ⟨n, hn, rfl⟩ := hm
     have hnQ : n ∈ Subgroup.normalizer (Q : Set G₀) := by
       rw [← hQ]
-      exact normalizer_le_normalizer_centralizer U (hN ▸ hn)
+      exact normalizer_le_normalizer_CE U (hN ▸ hn)
     rw [Subgroup.mem_normalizer_iff]
     intro a
     constructor

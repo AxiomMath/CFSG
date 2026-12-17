@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcToral
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,31 +15,6 @@ section Normal
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutator_sup_le_of_le_normalizer {N Y : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (N : Set G)) : ⁅N ⊔ Y, N ⊔ Y⁆ ≤ N ⊔ ⁅Y, Y⁆ := by
-  have hdec : ∀ g ∈ N ⊔ Y, ∃ n ∈ N, ∃ y ∈ Y, g = n * y := by
-    intro g hg
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N Y hY] at hg
-    obtain ⟨n, hn, y, hy, rfl⟩ := hg
-    exact ⟨n, hn, y, hy, rfl⟩
-  have hconj : ∀ y ∈ Y, ∀ n ∈ N, y * n * y⁻¹ ∈ N := fun y hy n hn =>
-    (Subgroup.mem_normalizer_iff.1 (hY hy) n).1 hn
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  obtain ⟨n₁, hn₁, y₁, hy₁, rfl⟩ := hdec g₁ h₁
-  obtain ⟨n₂, hn₂, y₂, hy₂, rfl⟩ := hdec g₂ h₂
-  have hc : ⁅y₁, y₂⁆ ∈ ⁅Y, Y⁆ := Subgroup.commutator_mem_commutator hy₁ hy₂
-  have hcY : ⁅y₁, y₂⁆ ∈ Y := Subgroup.commutator_le_self Y hc
-  have hm₁ : n₁ * (y₁ * n₂ * y₁⁻¹) ∈ N := mul_mem hn₁ (hconj y₁ hy₁ n₂ hn₂)
-  have hm₂ : n₂ * (y₂ * n₁ * y₂⁻¹) ∈ N := mul_mem hn₂ (hconj y₂ hy₂ n₁ hn₁)
-  have e : ⁅n₁ * y₁, n₂ * y₂⁆ = n₁ * (y₁ * n₂ * y₁⁻¹) *
-      (⁅y₁, y₂⁆ * (n₂ * (y₂ * n₁ * y₂⁻¹))⁻¹ * ⁅y₁, y₂⁆⁻¹) * ⁅y₁, y₂⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (Subgroup.mem_sup_left (mul_mem hm₁ (hconj _ hcY _ (inv_mem hm₂))))
-    (Subgroup.mem_sup_right hc)
 
 theorem ggDer_le_self (Y : Subgroup G) (k : ℕ) : LayerFacts.ggDer Y k ≤ Y := by
   induction k with
@@ -55,14 +31,14 @@ theorem ggDer_sup_le_of_le_normalizer {N Y : Subgroup G}
   | succ k ih =>
     rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_succ]
     exact (Subgroup.commutator_mono ih ih).trans
-      (commutator_sup_le_of_le_normalizer ((ggDer_le_self Y k).trans hY))
+      (commutator_sup_le_sup_commutator_of_le_normalizer ((ggDer_le_self Y k).trans hY))
 
 theorem isSubCoreFamily_of_le_of_normal {H₀ H : Subgroup G} {β : Type} {S : β → Subgroup G}
     (h : LayerCores.IsSubCoreFamily H₀ S) (hle : H₀ ≤ H)
     (hn : ∀ u ∈ H, ∀ s ∈ H₀, u * s * u⁻¹ ∈ H₀) (hk : ∃ k, LayerFacts.ggDer H k ≤ ⨆ c, S c) :
     LayerCores.IsSubCoreFamily H S := by
   obtain ⟨hS, hsn, hq, -, hz⟩ := h
-  exact ⟨fun c => (hS c).trans hle, fun c => LayerCores.ggSubnormal_trans (hsn c)
+  exact ⟨fun c => (hS c).trans hle, fun c => Assembly.IsSubnormal.trans (hsn c)
     (LayerCores.ggSubnormal_of_normal hle hn), hq, hk, hz⟩
 
 end Normal
@@ -176,7 +152,7 @@ theorem torus_sup_rootSpan_le_map_centralizer (A : Subgroup ↥(adjointGroup τ 
       (Subgroup.centralizer (A : Set ↥(adjointGroup τ K))).map (adjointGroup τ K).subtype := by
   intro x hx
   have hxL : x ∈ adjointGroup τ K :=
-    (sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+    (sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootSpan_le_adjointGroup K _)) hx
   refine ⟨⟨x, hxL⟩, ?_, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]

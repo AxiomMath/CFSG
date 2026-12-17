@@ -32,7 +32,9 @@ noncomputable abbrev d0 : ByteArray := sigTable bs0.keys tS0 basisIdx 26
 noncomputable abbrev letters0 : Array Th.Native.Table :=
   chainLetters 15180 (strongTables 15180 (tx0.map (posTable O0)) chainWords)
 
-noncomputable irreducible_def trees0 : Array Tree := chainTrees 15180 letters0 chainBase
+@[irreducible] noncomputable def trees0 : Array Tree := chainTrees 15180 letters0 chainBase
+
+alias trees0_def := trees0.eq_def
 
 noncomputable abbrev O5 : VOrb := vorbit tx0 (rdV2 bs0.keys stripBase) stripOrbit 23
 
@@ -42,18 +44,25 @@ noncomputable abbrev lev0 : Level := ⟨NatMap.ofKeys o5idx 23, O5.par, O5.lab, 
 
 noncomputable abbrev ts50 : Array (Array V2) := (stabMats ()).map frTable
 
-noncomputable irreducible_def tg0 : Array (Array ℕ) × Array ℕ × Array ℕ × Std.HashMap (Array ℕ) ℕ :=
+@[irreducible] noncomputable def tg0 :
+    Array (Array ℕ) × Array ℕ × Array ℕ × Std.HashMap (Array ℕ) ℕ :=
   tupleGroup bs0.keys bs0.slots ts50 q00 stabOrder
 
-noncomputable irreducible_def t20 : ByteArray × ByteArray := tree2 nPts bs0.alpha bs0.beta tbi0
+alias tg0_def := tg0.eq_def
+
+@[irreducible] noncomputable def t20 : ByteArray × ByteArray := tree2 nPts bs0.alpha bs0.beta tbi0
+
+alias t20_def := t20.eq_def
 
 noncomputable abbrev cpts0 : Array ℕ := pointsOfDepth nPts t20.2 cacheDepth
 
 noncomputable abbrev pairs0 : Array ByteArray := mkPairs nPts bs0.alpha bs0.beta tbi0 3
 
-noncomputable irreducible_def GD0 : GData :=
+@[irreducible] noncomputable def GD0 : GData :=
   ⟨nPts, bs0.alpha, bs0.beta, tbi0, t20.1, t20.2, q00, lev0, qLen, tg0.1, tg0.2.2.2, cacheDepth,
     NatMap.ofKeys cpts0 21, mkCache t20.1 bs0.alpha bs0.beta tbi0 q00 cpts0, pairs0⟩
+
+alias GD0_def := GD0.eq_def
 
 noncomputable abbrev L0 : Labels :=
   labelPar nPts (zT 0) (zT 1) (zT 2) subReps subSizes.toArray labelGroups

@@ -202,10 +202,10 @@ theorem range_sub1_conj (g s : E ≃ₗ[ZMod 2] E) :
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨sub1 s (g⁻¹ v), ⟨_, rfl⟩, ?_⟩
-    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg, mul_apply_eq_comp]
+    simp only [sub1_apply, LinearEquiv.coe_toLinearMap, map_sub, hg, mul_apply_eq_comp]
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
     refine ⟨g w, ?_⟩
-    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg', mul_apply_eq_comp]
+    simp only [sub1_apply, LinearEquiv.coe_toLinearMap, map_sub, hg', mul_apply_eq_comp]
 
 omit [Module.Finite (ZMod 2) E] in
 theorem finrank_range_sub1_conj (g s : E ≃ₗ[ZMod 2] E) :

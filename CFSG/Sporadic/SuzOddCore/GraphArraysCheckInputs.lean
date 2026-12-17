@@ -1,11 +1,11 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.GraphArrays
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import CFSG.Sporadic.SuzOddCore.GraphArrays
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Refine
+public import Certificates.Certificate2289
+public meta import Certificates.Certificate2289
 
 public section
 

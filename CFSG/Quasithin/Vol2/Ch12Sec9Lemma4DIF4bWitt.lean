@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_sing_of_B_eq_one (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMo
     simp [hq, hqv, hqw, hvw]
   refine ⟨trEquiv q B hq (v + w), trEquiv_mem q B hq hu, ?_⟩
   rw [trEquiv_apply, map_add, B_self q B hq v, hvw, zero_add, one_smul, ← add_assoc,
-    add_self_eq_zero', zero_add]
+    add_self_V, zero_add]
 
 theorem exists_hyp_partner (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
     (hq : ∀ v w, q (v + w) = q v + q w + B v w)
@@ -76,12 +78,12 @@ theorem exists_common_perp (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) 
       rw [hr]
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hBvv, hv'v, mul_zero, mul_one, add_zero]
-      exact zmod2_add_self _
+      exact two_add_self _
     have hrv' : B r v' = 0 := by
       rw [hr]
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hvv', mul_zero, mul_one, B_self q B hq v', add_zero]
-      exact zmod2_add_self _
+      exact two_add_self _
     have hwr : B w r = 1 := by
       rw [hr]
       simp only [map_add, map_smul, smul_eq_mul,
@@ -98,7 +100,7 @@ theorem exists_common_perp (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) 
     · simp only [map_add, map_smul, smul_eq_mul,
         hBwv, hwv', hwr, mul_zero, zero_add, add_zero]
     · rw [q_hyp_add q B hq hqv hqv' hvv' hrv_symm hrv'_symm (q r)]
-      exact zmod2_add_self _
+      exact two_add_self _
   ·
     have ha1' : B w v' = 1 := by
       rw [← ha]

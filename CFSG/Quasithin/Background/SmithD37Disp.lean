@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD37ClsL2
 public import CFSG.Quasithin.Background.SmithD37ClsSz
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_7
 
 public section
 
@@ -70,7 +71,7 @@ theorem cls2F_dispatch
         omega
       · have hq2 : q = 2 := hend.symm.trans h1
         refine Or.inr (Or.inl ⟨hinj (show q ^ d = q ^ 4 by rw [← hcard, h2, hq2]),
-          ?_, 2, le_rfl, isPSL_two_two_two_of_five hpL⟩)
+          ?_, 2, le_rfl, Background.Harris.CaseClassificationAndDescent.TwoComp.isPSL_two_two_two_of_isPSL_two_five hpL⟩)
         rw [hq2]
         exact h3
     · obtain ⟨rfl, h1, h2⟩ := cls2F_psl2_prime h hp hp7 hpL

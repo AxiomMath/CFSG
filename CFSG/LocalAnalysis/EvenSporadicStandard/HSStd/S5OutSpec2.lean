@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutSpec
-public import Certificates.Certificate26962
+import Certificates.Kernel.Misc.Perm.HS100.OGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutData2
 
 public section
 
@@ -18,7 +19,7 @@ theorem s5o_spec2
       ((fun i => s5ox i * s5ox (i + 1)) '' Set.Iio 6 ∪
         (fun i => s5os * (s5ox i * s5ox (i + 1)) * s5os⁻¹) '' Set.Iio 6) := by
   classical
-  have h : s5fOK = true := Certificates.certificate26962
+  have h : s5fOK = true := CertificateChecks.KernelMisc.HS100.O.s5fOK_true
   simp only [s5fOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨henum, hrep⟩, hfive⟩, hconj⟩, hvx⟩, hvs⟩, hlet⟩, hwa⟩, hwb⟩, hevA⟩, hevB⟩ := h
   have hps : ∀ p ∈ s5Keys, p < 100 := by

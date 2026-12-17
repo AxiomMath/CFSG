@@ -17,6 +17,7 @@ import CFSG.Dihedral.Glauberman.DicksonMaxDown
 import CFSG.LocalAnalysis.SectionRank.CyclicQuotientRank
 import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 import CFSG.Quasithin.EmptyFaithful.S146zYOutComm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -102,7 +103,7 @@ theorem commutator_le_inf_of_mulEquiv_psl2GF (hO : CFSG.pPrimeCore p X = ⊥) {N
   have hcomm : ∀ a b : X ⧸ K, a * b = b * a := fun a b =>
     hφ (by rw [map_mul, map_mul]; exact hOut _ _)
   have hderK : commutator X ≤ K := by
-    have h := CFSG.RankThree.PartOne.KE.commutator_le_ker_of_mul_comm (QuotientGroup.mk' K) hcomm
+    have h := excres_commutator_le_ker (QuotientGroup.mk' K) hcomm
     rwa [QuotientGroup.ker_mk'] at h
   have hNN : ⁅N, N⁆ ≤ N := Subgroup.commutator_le_self N
   have hNX : ⁅N, N⁆ ≤ commutator X := by

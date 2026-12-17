@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ClassicalParts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Quadratic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearInner
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S2019
 open Polynomial CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.CALinearPrimary
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
-
-theorem one_add_pow_of_mul_self_eq_zero {M : Type*} [Ring M] {N : M} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : M) * N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, Nat.cast_succ, mul_add, add_mul, add_mul, one_mul, one_mul, mul_one,
-      mul_assoc, hN, mul_zero, add_zero, add_mul, one_mul]
-    abel
 
 theorem pow_char_eq_one_of_sq_sub_one_eq_zero {F M : Type*} [Field F] [Ring M] [Algebra F M]
     {q : ℕ} [CharP F q] {x : M} (hx : (x - 1) ^ 2 = 0) : x ^ q = 1 := by
@@ -153,8 +145,8 @@ theorem exists_quadratic_linearSpecialBlock (hsq : Squarefree (minpoly k (x : Mo
       exact e1
     have e3 := congrArg (fun w => b.repr w i0) e2
     have e4 := congrArg (fun w => b.repr w i1) e2
-    simp only [map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right h01, ite_eq_right h01.symm, zero_add, add_zero, smul_eq_mul, mul_one, ↓reduceIte] at e3 e4
+    simp only [map_add, map_smul, Module.Basis.repr_self, add_apply,
+      smul_apply, Finsupp.single_apply, ite_eq_right h01, ite_eq_right h01.symm, zero_add, add_zero, smul_eq_mul, mul_one, ↓reduceIte] at e3 e4
     have : (1 : AdjoinRoot h) = 0 := by linear_combination e3 - e4
     exact one_ne_zero this
 

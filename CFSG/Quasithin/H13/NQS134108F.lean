@@ -55,7 +55,7 @@ theorem hasWtIn_zV (hC137 : U3.C137StatementFiveZ)
     · exact hK6
   have hL1Z := U3.s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S D.exists_inH
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData6 D.Wirr.2.2.1 hc
   obtain ⟨F⟩ := exists_frame5 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))
@@ -108,7 +108,7 @@ theorem hasWtIn_zV (hC137 : U3.C137StatementFiveZ)
     rw [← hfixiff]
     congr 2
     apply Subtype.ext
-    rw [A5.conjAct_val]
+    rw [M22F.conjAct_apply_m22f]
     show (t : G) * S.zV * (t : G)⁻¹ = S.zV
     rw [mem_centralizer_iff.mp hzVT (t : G) htT, mul_inv_cancel_right]
   have hconjw : ∀ g : ↥(normalizer (W : Set G)), (g : G) * S.zV * (g : G)⁻¹ ∈ W := fun g =>
@@ -118,7 +118,7 @@ theorem hasWtIn_zV (hC137 : U3.C137StatementFiveZ)
         G6.permAct 6 (F.ρ g) (F.ψ w₀) := fun g => by
     rw [← hfixiff]
     congr 2
-  obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := da_props
+  obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := CFSG.Quasithin.H13.A6.gens_DA
   have hcases := fixDA_cases _ (hfix _ h1D h1A) (hfix _ h2D h2A) (hfix _ h3D h3A)
   have hpsi : (F.ψ w₀ : G6.PermMod 6) = e0123 := by
     rcases hcases with h | h | h | h

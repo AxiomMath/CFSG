@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInte
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,34 +24,6 @@ theorem card_eq_core_mul {J : Subgroup K} {F : Type} [Field F]
     Nat.card ↥J = Nat.card ↥(pPrimeCore 2 ↥J) * Nat.card SL(2, F) := by
   rw [← Nat.card_congr e.toEquiv, mul_comm]
   exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
-
-omit [Finite K] in
-theorem card_sup_mul_card_inf {J₁ J₂ : Subgroup K} (hN : J₂ ≤ normalizer (J₁ : Set K)) :
-    Nat.card ↥(J₁ ⊔ J₂) * Nat.card ↥(J₁ ⊓ J₂) = Nat.card ↥J₁ * Nat.card ↥J₂ := by
-  set H : Subgroup K := J₁ ⊔ J₂ with hH
-  have h₁ : J₁ ≤ H := le_sup_left
-  have h₂ : J₂ ≤ H := le_sup_right
-  set A : Subgroup ↥H := J₁.subgroupOf H with hA
-  set B : Subgroup ↥H := J₂.subgroupOf H with hB
-  have hAn : A.Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h₁).2 (sup_le Subgroup.le_normalizer hN)
-  have hsup : B ⊔ A = ⊤ := by
-    rw [hA, hB, ← Subgroup.subgroupOf_sup h₂ h₁, sup_comm, ← hH, Subgroup.subgroupOf_self]
-  have e1 : A.relIndex (B ⊔ A) = A.relIndex B := Subgroup.relIndex_sup_right B A
-  rw [hsup] at e1
-  have e2 := Subgroup.relIndex_mul_card A (⊤ : Subgroup ↥H)
-  have e3 := Subgroup.relIndex_mul_card A B
-  rw [inf_top_eq, Subgroup.card_top, e1] at e2
-  have cA : Nat.card ↥A = Nat.card ↥J₁ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₁).toEquiv
-  have cB : Nat.card ↥B = Nat.card ↥J₂ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₂).toEquiv
-  have cI : Nat.card ↥(A ⊓ B) = Nat.card ↥(J₁ ⊓ J₂) := by
-    have hinf : (J₁ ⊓ J₂).subgroupOf H = J₁.subgroupOf H ⊓ J₂.subgroupOf H := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [hA, hB, ← hinf]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans h₁)).toEquiv
-  rw [← cA, ← cB, ← cI, ← e2, ← e3]
-  ring
 
 theorem card_inf_dvd {J₁ J₂ : Subgroup K} (h₁ : IsPComponent 2 J₁) (h₂ : IsPComponent 2 J₂)
     (hne : J₁ ≠ J₂) {F : Type} [Field F] [Fintype F] (hodd : Odd (Fintype.card F))
@@ -94,7 +68,7 @@ theorem card_inf_dvd {J₁ J₂ : Subgroup K} (h₁ : IsPComponent 2 J₁) (h₂
   have hqs : IsQuasisimple SL(2, F) := CFSG.RankThree.Classical.isQuasisimple_SL2 h4
   have hImN : (I.map φ).Normal := hIn.map φ hφs
   have hIZ : I.map φ ≤ center SL(2, F) := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hqs hImN with htop | hle
+    rcases LocalCores.quasisimple_normal_subgroups hqs hImN with htop | hle
     · exfalso
       obtain ⟨-, -, a, b, hab⟩ := hqs
       obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
@@ -146,7 +120,7 @@ theorem sq_card_sl2_dvd {J₁ J₂ : Subgroup K} (h₁ : IsPComponent 2 J₁) (h
     CFSG.ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation 2
       Nat.prime_two J₁ J₂ h₁ h₂
   obtain ⟨hN, -, -, -⟩ := hdist hne
-  have hp := card_sup_mul_card_inf hN
+  have hp := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   obtain ⟨k, hk⟩ := card_inf_dvd h₁ h₂ hne hodd h5 e₁
   rw [card_eq_core_mul e₁, card_eq_core_mul e₂] at hp
   have hO : 0 < Nat.card ↥(pPrimeCore 2 ↥J₁) := Nat.card_pos

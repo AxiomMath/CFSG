@@ -42,7 +42,7 @@ theorem autHom_of_mem {L : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer 
 theorem commutator_mem_theta_of_autHom_eq_one {L : Subgroup G} {q : G}
     (hqN : q ∈ Subgroup.normalizer (L : Set G)) (hq : autHom L ⟨q, hqN⟩ = 1) {l : G}
     (hl : l ∈ L) : q * l * q⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   have h1 := congrArg (fun φ : MulAut (L ⧸ aschbacherSolvableCore 3 L) =>
     φ ((⟨l, hl⟩ : L) : L ⧸ aschbacherSolvableCore 3 L)) hq
   change Sec4.thetaQuotMulAut L (Sec4.compAction L ⟨q, hqN⟩)
@@ -59,12 +59,6 @@ theorem commutator_mem_theta_of_autHom_eq_one {L : Subgroup G} {q : G}
     rwa [mul_inv_rev, inv_inv] at h4
   refine ⟨_, h2, ?_⟩
   simp [hxv]
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_le_normalizer ((Subgroup.zpowers c : Subgroup G) : Set G)
 
 theorem autHom_eq_one_of_component {L : Subgroup G} {m : ℕ} (hm : 2 ≤ m)
     (e : L ⧸ aschbacherSolvableCore 3 L ≃* projSL 2 (GaloisField 2 (3 * m)))
@@ -183,7 +177,7 @@ theorem le_theta_of_commutator_mem {C L Q : Subgroup G} (hLC : L ≤ C)
   have hQbO : Qb ≤ CFSG.pCore 2 (C ⧸ θ) := by
     have h1 : Qb ≤ inSubgroup (CFSG.pCore 2) W :=
       SteinbergBY.le_inSubgroup_pCore hQb2 hQbW hWN
-    refine h1.trans (le_sSup ⟨⟨fun n hn g => ?_⟩, SteinbergBY.isPGroup_inSubgroup_pCore 2 W⟩)
+    refine h1.trans (le_sSup ⟨⟨fun n hn g => ?_⟩, LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 W⟩)
     have hWn : W.Normal := by
       have := hLbn
       exact Subgroup.normal_centralizer

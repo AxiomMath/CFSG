@@ -41,7 +41,7 @@ theorem pCoreOf_Pst1 [CharP K 2] :
   apply Subgroup.map_injective
     (f := (graphFixedRootGroup TwistTag.D4 K σ.toRingHom).subtype)
     (graphFixedRootGroup TwistTag.D4 K σ.toRingHom).subtype_injective
-  rw [CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.pCoreOf_subgroupOf_map'
+  rw [H13.L14331.map_pCoreOf_subgroupOf'
     (graphFixedParabolic_le (t := TwistTag.D4) (K := K) (σ := σ.toRingHom)
       {(⟨1, by decide⟩ : Fin TwistTag.D4.foldedTag.rank)})]
   rw [Subgroup.map_subgroupOf_eq_of_le

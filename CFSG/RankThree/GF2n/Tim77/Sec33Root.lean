@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec33Pair
 public import CFSG.RankThree.GF2n.Tim77.Sec33Quot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,8 +36,8 @@ theorem sec33_root_types [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   obtain ⟨hNY, hYN, hNab⟩ := tim77Sec32a_holds G A Abar S₀ B s hC hs
   have hNc : ∀ x ∈ Section3.N A Abar s, ∀ w ∈ Section3.N A Abar s, x * w = w * x :=
     fun x hx w hw => congrArg Subtype.val (hNab.1.is_comm.comm ⟨x, hx⟩ ⟨w, hw⟩)
-  have hAY : A ≤ Section3.Y A Abar s := sec32d_A_le_Y
-  have hAbY : Abar ≤ Section3.Y A Abar s := sec32d_Abar_le_Y
+  have hAY : A ≤ Section3.Y A Abar s := sa_A_le_Y
+  have hAbY : Abar ≤ Section3.Y A Abar s := sa_Abar_le_Y
   have hq' : 2 < (Section3.A0 A Abar).relIndex A := by
     have h1 := hC.setup.relIndex_Lb
     unfold Section3.q at hq
@@ -99,7 +102,7 @@ theorem sec33_root_types [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
       intro x hx
       obtain ⟨a, ha, rfl⟩ := (mem_img hAyY).mp hx
       exact hπsq a (hAyY ha) (hsqconj y a ha)
-    obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
+    obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
     have hψA : ∃ (a₀ : G) (h : a₀ ∈ A), π ⟨a₀, hAY h⟩ ≠ 1 :=
       ⟨a₀, ha₀A, hnotc a₀ ha₀A ha₀L⟩
     have hTne : T ≠ ⊥ := by
@@ -130,7 +133,7 @@ theorem sec33_root_types [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
       exact Subgroup.mem_bot.mp this
     have hMN : Section3.M A Abar ≤ N := by
       rw [hC.m_eq]
-      exact sup_le sec33_A0_le_N sec33_Abar0_le_N
+      exact sup_le sa_A0_le_N sa_Abar0_le_N
     have hψM : ∀ (m : G) (hm : m ∈ Section3.M A Abar),
         π ⟨m, (hC.setup.M_le_X.trans (sup_le hAY hAbY)) hm⟩ = 1 :=
       fun m hm => hπN m _ (hMN hm)
@@ -146,8 +149,8 @@ theorem sec33_root_types [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
       obtain ⟨a, haT, ha1, hax, hapow⟩ := h4 x hx hx1
       refine ⟨a, haT, x, hx, fun hcomm => hax ?_⟩
       have hsq : (a * x) * (a * x) = 1 :=
-        sec33_mul_sq_of_comm_invol (hTsq a haT) (hTbarsq x hx) hcomm
-      have h1 := sec33_eq_one_of_sq_of_pow hsq (odd_two_mul_add_one i) hapow
+        mul_self_of_commute (hTsq a haT) (hTbarsq x hx) hcomm
+      have h1 := eq_one_of_sq_of_odd_pow hsq (odd_two_mul_add_one i) hapow
       have : a = x⁻¹ := eq_inv_of_mul_eq_one_left h1
       rw [this]
       exact inv_eq_of_mul_eq_one_right (hTbarsq x hx)
@@ -181,7 +184,7 @@ theorem sec33_root_types [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
       have hconjN : ∀ g ∈ Y, conjSubgroup g (Section3.A0 A Abar) ≤ N := by
         intro g hg w hw
         obtain ⟨a, ha, rfl⟩ := (mem_conjSubgroup_exists_t77 g _ w).1 hw
-        exact (Subgroup.mem_normalizer_iff.mp (hYN g hg) a).mp (sec33_A0_le_N ha)
+        exact (Subgroup.mem_normalizer_iff.mp (hYN g hg) a).mp (sa_A0_le_N ha)
       have hψM₂ : ∀ (m : G) (hm : m ∈ conjSubgroup y (Section3.A0 A Abar) ⊔
           conjSubgroup x₁ (Section3.A0 A Abar)),
           π ⟨m, (S₂.symm.M_le_X.trans (sup_le hAx₁Y hAyY)) hm⟩ = 1 := fun m hm =>
@@ -224,9 +227,9 @@ theorem sec33_type3_false [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     False := by
   classical
   obtain ⟨hNY, hYN, hNab⟩ := tim77Sec32a_holds G A Abar S₀ B s hC hs
-  have hAY : A ≤ Section3.Y A Abar s := sec32d_A_le_Y
-  have hAbY : Abar ≤ Section3.Y A Abar s := sec32d_Abar_le_Y
-  have hconjsY : conjSubgroup s Abar ≤ Section3.Y A Abar s := sec32d_conj_le_Y
+  have hAY : A ≤ Section3.Y A Abar s := sa_A_le_Y
+  have hAbY : Abar ≤ Section3.Y A Abar s := sa_Abar_le_Y
+  have hconjsY : conjSubgroup s Abar ≤ Section3.Y A Abar s := sa_conj_Abar_le_Y
   set Y := Section3.Y A Abar s with hYdef
   set N := Section3.N A Abar s with hNdef
   set Q := ↥Y ⧸ N.subgroupOf Y with hQdef
@@ -260,7 +263,7 @@ theorem sec33_type3_false [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     intro x hx
     obtain ⟨a, ha, rfl⟩ := (mem_img hAbY).mp hx
     exact hπsq a (hAbY ha) (hC.setup.sq_Ab ha)
-  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
+  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
   have hTne : T ≠ ⊥ := by
     intro hbot
     apply hnotc a₀ ha₀A ha₀L
@@ -302,7 +305,7 @@ theorem sec33_type3_false [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     simp only [map_mul, map_inv] at h4
     exact h4
   obtain ⟨S, hTS, hgS⟩ := sec33_exists_sylow_centralizes hK hTsq hTne hgg hgcomm
-  obtain ⟨S', hTbS'⟩ := (isPGroup_two_of_sq_eq_one hTbarsq).exists_le_sylow
+  obtain ⟨S', hTbS'⟩ := (isPGroup_of_mul_self hTbarsq).exists_le_sylow
   obtain ⟨tS', hcS'⟩ := hK.exists_benderCore S'
   have hTbR : Tbar ≤ rootCenter (S' : Subgroup (Q ⧸ Subgroup.center Q)) := fun t ht =>
     hcS'.mem_rootCenter_of_mul_self (hTbS' ht) (hTbarsq t ht)

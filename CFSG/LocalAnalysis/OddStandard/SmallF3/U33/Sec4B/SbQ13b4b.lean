@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,7 +14,7 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-private theorem q13b_F_cent_V_aux_zconj (h : Q13Om t L S x₁ x₂ lam rho tau om) {x n : G}
+public theorem q13b_F_cent_V_aux_zconj (h : Q13Om t L S x₁ x₂ lam rho tau om) {x n : G}
     (hx : x ∈ zpowers ((x₁ * x₂) ^ 2)) (hn : n ∈ ctxU t tau x₁ x₂ lam) :
     n * x * n⁻¹ = x := by
   have hz : (x₁ * x₂) ^ 2 ∈ centralizer ({n} : Set G) := by
@@ -53,7 +54,7 @@ private theorem q13b_F_cent_V_aux_cases (h : Q13Om t L S x₁ x₂ lam rho tau o
     rw [hx']
     exact hx
   have hmem := q13b_comm_mem_of_index_two hle hcard hgF hgF₀ hgF₀' f hfF
-  rcases q13b_mem_zpowers_sq hz2 hmem with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h1 | h1
   · left
     calc n * f * n⁻¹ = n * f * n⁻¹ * f⁻¹ * f := by group
       _ = 1 * f := by rw [h1]

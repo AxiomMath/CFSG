@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8V
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8TC
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,11 +15,6 @@ namespace Sec8
 open Sec7
 
 variable {X : Type} [Group X] [Finite X] {S : A7Base X} {F : S.Frame} {T₁ : Subgroup X}
-
-omit [Finite X] in
-theorem inv_conj_of_inv {w a b : X} (hw : w⁻¹ = w) (h : w * a * w⁻¹ = b) : w⁻¹ * a * w = b := by
-  rw [hw] at h ⊢
-  exact h
 
 structure CPair (S : A7Base X) (F : S.Frame) (T₁ : Subgroup X) where
   V : VSide S F T₁
@@ -276,7 +272,7 @@ theorem rho_not_mem_xB : F.xF⁻¹ * (P.V.vN⁻¹ * P.W.D.w₁) ∉ S.B := by
     have : P.V.ki = S.z := by
       calc P.V.ki = S.z * (S.z * P.V.ki) := by rw [← mul_assoc, z_mul_z, one_mul]
         _ = S.z := by rw [hsq, mul_one]
-    rw [this]; exact mem_sup_left (mem_zpowers _)
+    rw [this]; exact Subgroup.mem_sup_left (mem_zpowers _)
   · rw [mul_assoc b, P.V.ki_comm hbT, ← mul_assoc b, hbb, one_mul, mul_assoc, P.V.ki_sq,
       mul_one] at hsq
     exact S.z_ne_one hsq
@@ -428,7 +424,7 @@ theorem w₁_comm_vN : P.V.D.w₁ * P.V.vN * P.V.D.w₁⁻¹ * P.V.vN⁻¹ = S.z
   · rw [mul_inv_cancel, mul_one] at hmn
     rcases hmn with h1 | h1
     · exact S.z_ne_one h1
-    · exact P.V.hki.not_mem (h1 ▸ mem_sup_left (mem_zpowers _))
+    · exact P.V.hki.not_mem (h1 ▸ Subgroup.mem_sup_left (mem_zpowers _))
   · have e : b * P.V.ki * b⁻¹ = P.V.ki := by rw [← P.V.ki_comm hbT, mul_inv_cancel_right]
     rw [e] at hmn
     rcases hmn with h1 | h1
@@ -436,7 +432,7 @@ theorem w₁_comm_vN : P.V.D.w₁ * P.V.vN * P.V.D.w₁⁻¹ * P.V.vN⁻¹ = S.z
       have : P.V.ki = S.z := by
         calc P.V.ki = S.z * (S.z * P.V.ki) := by rw [← mul_assoc, z_mul_z, one_mul]
           _ = S.z := by rw [h1, mul_one]
-      rw [this]; exact mem_sup_left (mem_zpowers _)
+      rw [this]; exact Subgroup.mem_sup_left (mem_zpowers _)
     · exact S.z_ne_one (mul_eq_right.mp h1)
 
 theorem w₁_conj_vN : P.V.D.w₁ * P.V.vN * P.V.D.w₁⁻¹ = P.V.vN * (S.z * P.V.ki) := by

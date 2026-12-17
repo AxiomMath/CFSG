@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.RawOrbSize
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -175,8 +177,6 @@ theorem beq_zero_false {k : Nat} (hk : 0 < k) : Nat.beq k (nat_lit 0) = false :=
   | zero => omega
   | succ k => rfl
 
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.blt_eq.mpr h
-
 theorem pt_spec {n w m nw R k : Nat}
     (h : strictB (rpt w m R k) (fun p => bAnd(Nat.blt p n, Nat.beq (rpos w m nw R p) k)) = true) :
     rpt w m R k < n ∧ rpos w m nw R (rpt w m R k) = k := by
@@ -188,7 +188,7 @@ theorem pos_spec {w m nw R c z : Nat} (h : lvPosK w m nw R c z = true)
     (hq : rpos w m nw R z < c) : rpt w m R (rpos w m nw R z) = z := by
   unfold lvPosK at h
   simp only [strictB_eq] at h
-  exact Nat.eq_of_beq_eq_true (bIf_of_true (blt_true hq) h)
+  exact Nat.eq_of_beq_eq_true (bIf_of_true (blt_t hq) h)
 
 theorem edge_spec {n w m nw kS r R T k : Nat} {S SI : Nat → Nat}
     (h : bIf(Nat.beq k (nat_lit 0), true,
@@ -217,7 +217,7 @@ theorem mono_spec {w m nw n c R k : Nat}
   change bIf(Nat.blt (Nat.succ k) c,
       lexLtK (rpar w m nw R k) (rlab n nw R k) (rpar w m nw R (Nat.succ k))
         (rlab n nw R (Nat.succ k)), true) = true at h
-  exact lexLtK_iff.1 (bIf_of_true (blt_true hk1) h)
+  exact lexLtK_iff.1 (bIf_of_true (blt_t hk1) h)
 
 theorem closed_spec {n w m nw kS c r R T h : Nat} {S SI : Nat → Nat}
     (hc : strictB (rpt w m R h) (fun p => allN r (fun j =>
@@ -325,9 +325,9 @@ theorem treeK_facts {n w kS root T R : Nat} {S SI : Nat → Nat}
   have hcn : rcnt R ≤ n := Nat.le_of_ble_eq_true h4
   have kk : ∀ k < rcnt R,
       lvKKT n w (mask w) (n * w) S SI kS T R (rcnt R) (stCnt T) k = true := fun k hk =>
-    bIf_of_true (blt_true hk) ((bAnd_iff _ _).1 (hp k (by omega))).2
+    bIf_of_true (blt_t hk) ((bAnd_iff _ _).1 (hp k (by omega))).2
   have kp : ∀ z < n, lvPosK w (mask w) (n * w) R (rcnt R) z = true := fun z hz =>
-    bIf_of_true (blt_true hz) ((bAnd_iff _ _).1 (hp z hz)).1
+    bIf_of_true (blt_t hz) ((bAnd_iff _ _).1 (hp z hz)).1
   have kB := fun k hk => ((bAnd_iff _ _).1 (kk k hk)).1
   have kD := fun k hk => ((bAnd_iff _ _).1 ((bAnd_iff _ _).1 (kk k hk)).2).1
   have kE := fun k hk =>
@@ -336,10 +336,6 @@ theorem treeK_facts {n w kS root T R : Nat} {S SI : Nat → Nat}
     ((bAnd_iff _ _).1 ((bAnd_iff _ _).1 ((bAnd_iff _ _).1 (kk k hk)).2).2).2
   exact ⟨h1, Nat.blt_eq.mp h2, recOK_of_parts (Nat.blt_eq.mp h3) (Nat.eq_of_beq_eq_true h6)
     kB kp kD kE kF⟩
-
-theorem prep_unique {n w P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (hh : PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem rep_pa {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (h : Rep n t g) :
     Rep n t (permOfArr n t) :=
@@ -352,16 +348,16 @@ theorem prep_invLetter {n w kS nb BP : Nat} {PS PSI : Nat → Nat} {S : Array (A
     PRep n w (invLetterK PS PSI kS l) g⁻¹ := by
   unfold letterK at h
   unfold invLetterK
-  rw [nIf_eq, blt_dec] at h ⊢
+  rw [KC.SlpM.chk_nIf, blt_dec] at h ⊢
   by_cases hk : l < kS
   · simp only [hk, decide_true, ↓reduceIte] at h ⊢
     obtain ⟨h1, h2⟩ := prep_PS hb hp hk
-    rw [prep_unique h h1]
+    rw [Suz27216.suzPrep_eq h h1]
     exact h2
   · simp only [hk, decide_false, Bool.false_eq_true, ↓reduceIte] at h ⊢
     have hk' : l - kS < kS := by omega
     obtain ⟨h1, h2⟩ := prep_PS hb hp hk'
-    rw [prep_unique h h2, inv_inv]
+    rw [Suz27216.suzPrep_eq h h2, inv_inv]
     exact h1
 
 @[expose] noncomputable def stp (n : Nat) (S : Array (Array Nat)) (base : Array Nat) (i j : Nat) :
@@ -482,7 +478,7 @@ theorem agree_levelK (hbl : ∀ t < nb, base[t]! < n) {TR TRI R : Nat → Nat} {
   have hn24 : n < 16777216 := hsz.1
   have hw : n + 1 < 2 ^ w := by
     have := hsz.2
-    rwa [shl_eq', Nat.one_mul] at this
+    rwa [k7_shl, Nat.one_mul] at this
   obtain ⟨hcnt, hpr, hlet, _⟩ := kernel_steps hb hp hk hbl hi.le
   have hroot := hbl i hi
   have hbi : base[i]! = pg w (mask w) BP i := hb.2.2.2.2.2.2 i hi
@@ -501,7 +497,7 @@ theorem agree_levelK (hbl : ∀ t < nb, base[t]! < n) {TR TRI R : Nat → Nat} {
   have hT0 : TK 0 = 1 := by
     have e := (hTK 0 hR.c_pos).1
     rw [Nat.add_zero, h0] at e
-    exact prep_unique e (prep_pidn hn24 hw)
+    exact Suz27216.suzPrep_eq e (prep_pidn hn24 hw)
   have hT : ∀ k < rcnt (R i), 0 < k →
       TK k = stp n S base i (rlab n (n * w) (R i) k) * TK (rpar w (mask w) (n * w) (R i) k) := by
     intro k hk hk0

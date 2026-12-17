@@ -25,7 +25,7 @@ theorem zeroStar_quotient_list (hS : SchreierFor InCatalog) (hTwo : TwoActionInp
     ((sectionTenZeroStar_subset p A).2.2.1 hK.2)
   have hKC : K ≤ centralizer ({c} : Set G) := (mem_thetaComponentsAt_iff.mp hKc).1
   have hne : centralizer ({c} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hc1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hc1
   have hCK : CFSG.IsKGroup ↥(centralizer ({c} : Set G)) := hKP _ hne
   have hCe : evenRank ↥(centralizer ({c} : Set G)) ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans he3

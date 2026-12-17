@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Slim
 public import CFSG.Monster.GMS.Facts.BabyTables
 public import CFSG.Monster.GMS.Graph
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem centerInvAt_babyInv_zero (hT3 : BabyTableIII) (hT4 : BabyTableIV) {a : B
   by_contra hne
   rw [not_or] at hne
   obtain ⟨hz1, hza⟩ := hne
-  have hz2 : orderOf z = 2 := orderOf_eq_two_of_mul_self_eq_one hzz hz1
+  have hz2 : orderOf z = 2 := OddStandard.Solomon75.sca_orderOf_two hzz hz1
   obtain ⟨k, hk⟩ := hT3.1 z hz2
   have hle : centralizer ({a} : Set B) ≤ centralizer ({z} : Set B) := fun y hy =>
     mem_centralizer_singleton_iff.2 (hzc y (mem_centralizer_singleton_iff.1 hy)).symm
@@ -100,7 +102,7 @@ theorem conjCommutes_baby_one (hT3 : BabyTableIII) (hS : BabySylowCenter) {u a :
     (hu : BabyInv 1 u) (ha : orderOf a = 2) : ConjCommutes u a := by
   obtain ⟨T, Z, hZ1, hZc, -⟩ := hS
   obtain ⟨h, hh⟩ := exists_conj_commute_of_mem_sylow T hZc
-    (mul_self_eq_one_of_orderOf_eq_two' ha)
+    (mul_self_eq_one_of_orderOf_eq_two ha)
   exact ConjCommutes.congr_left (hT3.2 1 u Z hu hZ1) ⟨h, hh⟩
 
 theorem involutionsCommute_baby (hT3 : BabyTableIII) (hF1 : BabyW1Commute)

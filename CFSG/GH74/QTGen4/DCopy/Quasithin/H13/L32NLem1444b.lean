@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems144
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.GoldschmidtL128Four3
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -73,7 +74,7 @@ theorem lemma1444Four_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_
     (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) : Lemma1444Four_F4 := by
   intro G _ _ T L V h _ h32 _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, hV₂⟩ := h.exists_plane_F4 hV
   obtain ⟨_, S⟩ := L14332.exists_setting_F4 h1332 h1334 h1222 h hV₂
@@ -132,7 +133,7 @@ theorem lemma1444Four_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_
     rw [hW]
     exact le_antisymm ((inf_le_inf_left _ hSgLT).trans hUO.le) (le_inf hVU hVSg)
   have hSgV : Sg = V := by
-    rw [hSj, hWV, rconj_eq_self (hLV hg), rconj_eq_self (hLV hh), sup_idem, sup_idem]
+    rw [hSj, hWV, rconj_eq_of_mem_normalizer (hLV hg), rconj_eq_of_mem_normalizer (hLV hh), sup_idem, sup_idem]
 
   have hO₂L : pCoreOf 2 L ≤ Sg := by
     rw [hSg]

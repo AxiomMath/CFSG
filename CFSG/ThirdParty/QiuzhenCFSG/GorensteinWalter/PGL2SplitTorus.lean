@@ -161,3 +161,23 @@ public theorem pgl2_split_torus_reflection_data
       using hsq
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocL2Small
+open CFSG
+open Subgroup
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+
+public theorem mem_psl2Range_of_odd {F : Type} [Field F] (t : PGL2 F) (ht : Odd (orderOf t)) :
+    t ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
+  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (Nat.coprime_two_left.mpr ht)
+  rw [← hm]
+  apply Subgroup.pow_mem
+  obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective t
+  rw [← map_pow, pgl2_mk_mem_psl2_range_iff_det_isSquare, Matrix.GeneralLinearGroup.val_det_apply,
+    Units.val_pow_eq_pow_val, Matrix.det_pow]
+  exact ⟨_, sq _⟩
+
+end CFSG.GH74.Generic.BProg.B2.GenLocL2Small

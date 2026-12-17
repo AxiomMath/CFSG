@@ -7,7 +7,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
@@ -60,6 +59,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -359,15 +359,8 @@ private theorem bHom_injective : Function.Injective bHom := by
       simpa [bMat, fromBlocks_apply₂₂, fromBlocks_apply₁₁] using this
   exact Multiplicative.toAdd.injective (funext hk)
 
-private theorem pow_three_multiplicative_pi (u : Multiplicative (Fin 4 → ZMod 3)) : u ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext k
-  show (3 : ℕ) • u.toAdd k = 0
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 private theorem isElemAbelian_B : IsElemAbelian 3 B :=
-  isElemAbelian_range (p := 3) pow_three_multiplicative_pi bHom
+  AGLEmbedding.P1Lie.isElemAbelian_range (p := 3) pdw_domain_pow_three bHom
 
 def xElt : Matrix.SpecialLinearGroup Ix 𝔽₂ :=
   bHom (Multiplicative.ofAdd (Pi.single (0 : Fin 4) (1 : ZMod 3)))
@@ -397,8 +390,6 @@ abbrev W3 := Fin 2 ⊕ Fin 1
 @[expose] def jHom5 : Matrix.SpecialLinearGroup W5 𝔽₂ →* Matrix.SpecialLinearGroup W7 𝔽₂ :=
   jBlockHom (Q := W5)
 
-private theorem zmod3_val_one : ((1 : ZMod 3)).val = 1 := by decide
-
 @[expose] def jHom3 : Matrix.SpecialLinearGroup W3 𝔽₂ →* Matrix.SpecialLinearGroup W5 𝔽₂ :=
   jBlockHom (Q := W3)
 
@@ -412,7 +403,7 @@ private theorem xElt_eq_xBlock : xElt = xBlock (Q := W7) := by
   apply Subtype.ext
   change bMat (Pi.single (0 : Fin 4) (1 : ZMod 3)) = xBlockMat (Q := W7)
   simp [bMat, xBlockMat, Pi.single_eq_same, fromBlocks_one]
-  rw [zmod3_val_one, pow_one]
+  rw [val_one3, pow_one]
 
 @[expose] def bMatW (a : Fin 3 → ZMod 3) : Matrix W7 W7 𝔽₂ :=
   fromBlocks (cMat ^ (a 0).val) 0 0

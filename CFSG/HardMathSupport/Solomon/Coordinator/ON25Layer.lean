@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.LBLayerConj
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,36 +15,13 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
-theorem on25_normal_le_center_or_top {K : Type*} [Group K] (hq : CFSG.Open.IsQuasisimple K)
-    (M : Subgroup K) [M.Normal] : M ≤ Subgroup.center K ∨ M = ⊤ := by
-  obtain ⟨hperf, hs⟩ := hq
-  have hnorm : (M.map (QuotientGroup.mk' (Subgroup.center K))).Normal :=
-    Subgroup.Normal.map ‹M.Normal› (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have := hnorm
-  rcases hs.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center K))) with h | h
-  · left
-    intro m hm
-    have h1 : QuotientGroup.mk' (Subgroup.center K) m ∈
-        M.map (QuotientGroup.mk' (Subgroup.center K)) := Subgroup.mem_map_of_mem _ hm
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff m).mp h1
-  · right
-    have hsup : M ⊔ Subgroup.center K = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center K)) M
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator K ≤ M :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [hperf] at hle
-    exact top_le_iff.mp hle
-
 theorem on25_primeCore_eq_bot {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimple K)
     (hZ : IsPGroup 3 (Subgroup.center K)) (h3 : 3 ∣ Nat.card K) : GLAPPrimeCore 3 K = ⊥ := by
   have hp : Nat.Prime 3 := Nat.prime_three
   refine le_bot_iff.1 (sSup_le fun N hN => ?_)
   obtain ⟨hNn, hcop⟩ := hN
   have := hNn
-  rcases on25_normal_le_center_or_top hq N with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq N with hle | htop
   · obtain ⟨k, hk⟩ := hZ.exists_card_eq
     have hd : Nat.card N ∣ 3 ^ k := hk ▸ Subgroup.card_dvd_of_le hle
     have h1 : Nat.card N = 1 :=
@@ -58,7 +37,7 @@ theorem on25_glaPComponent_self {G : Type} [Group G] [Finite G] {K : Subgroup G}
   have hO := on25_primeCore_eq_bot hq hZ h3
   have hc : IsComponentOf (⊤ : Subgroup ↥K) ⊤ :=
     ⟨le_top, IsSubnormal.refl _,
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         Subgroup.topEquiv.symm hq⟩
   have h1 := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_glaPComponent_of_isComponentOf hO hc
   have h2 := glaPComponent_map Nat.prime_three K.subtype (by
@@ -75,45 +54,6 @@ theorem on25_le_layer {G : Type} [Group G] [Finite G] {C N K : Subgroup G}
   have h3' := Proving.glaPComponent_of_normal_overgroup Nat.prime_three hNC hNn h2
   exact le_sSup h3'
 
-theorem on25_map_centralizer_normal {G₁ G₂ : Type*} [Group G₁] [Group G₂] (q : G₁ →* G₂)
-    (hq : Function.Surjective q) (hker : q.ker ≤ Subgroup.center G₁) (a : G₁) :
-    (((Subgroup.centralizer ({a} : Set G₁)).map q).subgroupOf
-      (Subgroup.centralizer ({q a} : Set G₂))).Normal := by
-  have hle : (Subgroup.centralizer ({a} : Set G₁)).map q ≤
-      Subgroup.centralizer ({q a} : Set G₂) := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.2
-      (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hc) q)
-  rw [Subgroup.normal_subgroupOf_iff hle]
-  rintro _ k ⟨c, hc, rfl⟩ hk
-  obtain ⟨g, rfl⟩ := hq k
-  refine ⟨g * c * g⁻¹, ?_, by simp⟩
-  have hk' := Subgroup.mem_centralizer_singleton_iff.1 hk
-  have hw : g⁻¹ * a * g * a⁻¹ ∈ Subgroup.center G₁ := by
-    apply hker
-    rw [MonoidHom.mem_ker]
-    have h1 : (q g)⁻¹ * q a * q g = q a := by
-      calc (q g)⁻¹ * q a * q g = (q g)⁻¹ * (q a * q g) := by group
-        _ = (q g)⁻¹ * (q g * q a) := by rw [← hk']
-        _ = q a := by group
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv, h1, mul_inv_cancel]
-  have hc' := Subgroup.mem_centralizer_singleton_iff.1 (show c ∈ Subgroup.centralizer
-    ({a} : Set G₁) from hc)
-  show g * c * g⁻¹ ∈ Subgroup.centralizer ({a} : Set G₁)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  set w := g⁻¹ * a * g * a⁻¹ with hwdef
-  have e : g⁻¹ * a * g = w * a := by rw [hwdef]; group
-  have hcw : c * (g⁻¹ * a * g) = (g⁻¹ * a * g) * c := by
-    rw [e]
-    calc c * (w * a) = (c * w) * a := by group
-      _ = (w * c) * a := by rw [Subgroup.mem_center_iff.1 hw c]
-      _ = w * (c * a) := by group
-      _ = w * (a * c) := by rw [hc']
-      _ = (w * a) * c := by group
-  calc (g * c * g⁻¹) * a = g * (c * (g⁻¹ * a * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * a * g) * c) * g⁻¹ := by rw [hcw]
-    _ = a * (g * c * g⁻¹) := by group
-
 theorem on25_layer_image {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₂] (q : G₁ →* G₂)
     (hq : Function.Surjective q) (hker : q.ker ≤ Subgroup.center G₁) {a : G₁} {K : Subgroup G₁}
     (hC : Subgroup.centralizer ({a} : Set G₁) = Subgroup.zpowers a ⊔ K)
@@ -125,7 +65,7 @@ theorem on25_layer_image {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
   have hKnorm : ∀ c ∈ Subgroup.centralizer ({a} : Set G₁), ∀ k ∈ K, c * k * c⁻¹ ∈ K := by
     intro c hc k hk
     rw [hC] at hc
-    obtain ⟨x, hx, y, hy, rfl⟩ := i224_mem_sup_of_comm (P := Subgroup.zpowers a) (Q := K)
+    obtain ⟨x, hx, y, hy, rfl⟩ := i224_mem_sup_of_comm (V := Subgroup.zpowers a) (R := K)
       (fun x hx y hy => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
         exact (Commute.zpow_left (show Commute a y from hKa y hy) m).eq) hc
@@ -149,7 +89,7 @@ theorem on25_layer_image {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
     rintro _ _ ⟨k, hk, rfl⟩ ⟨c, hc, rfl⟩
     refine ⟨c * k * c⁻¹, hKnorm c hc k hk, ?_⟩
     simp
-  exact on25_le_layer hKN hNC hKn (on25_map_centralizer_normal q hq hker a) hqs hZ h3
+  exact on25_le_layer hKN hNC hKn (normal_map_centralizer q hq hker a) hqs hZ h3
 
 theorem on25_normalizer_layer {G : Type} [Group G] [Finite G] (p : ℕ) {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :

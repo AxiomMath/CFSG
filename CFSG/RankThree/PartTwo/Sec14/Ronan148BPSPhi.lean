@@ -10,7 +10,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.GH
   CFSG.RankThree.PartTwo.Sec14
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig (thL
   mk_eq_one_iff card_thL_coprime normalizer_le_normalizer_thL exists_fixed_coset
-  not_dvd_card_of_no_order_three eq_one_of_pow_three_of_not_dvd le_normalizer_of_conj_mem)
+  not_dvd_card_of_no_order_three)
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]

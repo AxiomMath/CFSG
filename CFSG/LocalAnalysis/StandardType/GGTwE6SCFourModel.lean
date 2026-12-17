@@ -71,20 +71,6 @@ theorem mem_range_rgrpRecipeAut
   · rintro ⟨r, hr⟩
     exact ⟨r, by rw [rgrpRecipeAut_def, hr, MulEquiv.apply_symm_apply]⟩
 
-theorem baseChange_rgrpConjAut (r : ↥(TwistedDiag.Rgrp Ω Fr))
-    (c : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
-    baseChangeGL (τ := Tag.E6) (algebraMap K Ω) (rgrpConjAut hn hK σ hσ Fr hFr r c).1 =
-      r.1 * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c.1 * r.1⁻¹ := by
-  have key : ∀ a b : ModGL TwistTag.E6.tag K,
-      baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) (a * b * a⁻¹) =
-        baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a *
-          baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) b *
-            (baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a)⁻¹ := fun a b => by
-    rw [map_mul, map_mul, map_inv]
-  obtain ⟨w, rfl⟩ := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).surjective r
-  rw [rgrpConjAut_apply_baseChange, RecipeExcLang.coe_twConj]
-  exact key w.1 c.1
-
 @[expose] noncomputable def rgrpModel (A : Subgroup (MulAut (TwE6Delta.RecipeR K n))) :
     Subgroup (ModGL Tag.E6 Ω) :=
   (A.comap (rgrpRecipeAut hn hK σ hσ Fr hFr ε)).map (TwistedDiag.Rgrp Ω Fr).subtype
@@ -172,7 +158,7 @@ theorem exists_equiv_rgrpModel_of_cover
       apply ε.injective
       rw [hact, MulEquiv.apply_symm_apply]
     change r.1 * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) (ε.symm (ψ l)).1 * r.1⁻¹ = _
-    rw [← baseChange_rgrpConjAut hn hK σ hσ Fr hFr, hact']
+    rw [← E6ThreeModel.baseChange_rgrpConjAut hn hK σ hσ Fr hFr, hact']
   · intro x hx a
     let c := ε.symm (ψ x)
     let r : ↥(TwistedDiag.Rgrp Ω Fr) := twInndiagEquivRgrp hn hK σ hσ Fr hFr
@@ -244,3 +230,71 @@ end Model
 end CFSG.StandardType.SCFourCover
 
 end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.StandardType.NoOffTwE6Three
+open CFSG.StandardType.SCFourCover
+
+public theorem rgrpRecipeAut_apply_eq
+    {n : ℕ} (hn : 1 ≤ n) {K : Type}
+    [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K)
+    (hσ : ∀ c, σ c = c ^ 2 ^ n) {Ω : Type} [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω]
+    (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ 2 ^ n)
+    (ε : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) ≃* TwE6Delta.RecipeR K n)
+    (r : ↥(TwistedDiag.Rgrp Ω Fr)) {c c' : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)}
+    (h : (r : ModGL Tag.E6 Ω) * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c.1 *
+      (r : ModGL Tag.E6 Ω)⁻¹ = baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c'.1) :
+    rgrpRecipeAut hn hK σ hσ Fr hFr ε r (ε c) = ε c' := by
+  rw [rgrpRecipeAut_apply]
+  congr 1
+  refine Subtype.ext (baseChangeGL_injective (τ := Tag.E6) (algebraMap K Ω) ?_)
+  rw [← h]
+  have key : ∀ a b : ModGL TwistTag.E6.tag K,
+      baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) (a * b * a⁻¹) =
+        baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a *
+          baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) b *
+            (baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K Ω) a)⁻¹ := fun a b => by
+    rw [map_mul, map_mul, map_inv]
+  obtain ⟨w, rfl⟩ := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).surjective r
+  rw [rgrpConjAut_apply_baseChange, RecipeExcLang.coe_twConj]
+  exact key w.1 c.1
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.StandardType.NoOffTwE6Three
+
+public theorem rgrpModel_le_baseChange {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n)
+    (Fr : AlgebraicClosure K →+* AlgebraicClosure K) (hFr : ∀ c, Fr c = c ^ 2 ^ n)
+    (ε : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) ≃* TwE6Delta.RecipeR K n)
+    (A : Subgroup (MulAut (TwE6Delta.RecipeR K n))) :
+    rgrpModel hn hK σ hσ Fr hFr ε A ≤
+      (((A.map (MulAut.congr ε).symm.toMonoidHom).comap (twistedE6InndiagConj K σ)).map
+        (twistedE6InndiagGL K σ).subtype).map
+          (baseChangeGL (τ := Tag.E6) (algebraMap K (AlgebraicClosure K))) := by
+  intro x hx
+  obtain ⟨hxR, hxA⟩ := (mem_rgrpModel hn hK σ hσ Fr hFr ε).1 hx
+  obtain ⟨w, hw⟩ := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).surjective ⟨x, hxR⟩
+  have h1 : rgrpRecipeAut hn hK σ hσ Fr hFr ε ⟨x, hxR⟩ =
+      MulAut.congr ε (RecipeExcLang.twConj K σ w) := by
+    rw [← hw]
+    exact congrArg (MulAut.congr ε) (rgrpConjAut_apply_baseChange hn hK σ hσ Fr hFr w)
+  refine ⟨w.1, ⟨⟨w.1, twInndiagGroup_le_twistedE6InndiagGL σ w.2⟩, ?_, rfl⟩,
+    congrArg Subtype.val hw⟩
+  refine ⟨MulAut.congr ε (RecipeExcLang.twConj K σ w), by rw [← h1]; exact hxA, ?_⟩
+  rw [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+  exact MulEquiv.ext fun _ => Subtype.ext rfl
+
+end CFSG.StandardType.SCFourCover

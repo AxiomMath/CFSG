@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSL25
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -141,10 +143,6 @@ theorem not_le_normalizer_of_ge {X S B K : Subgroup G} (hQ : quasithinIsQTKECat 
   have hN := h128 G hQ hs hnab S B K hB hKl hBK ⟨ht, hXN (hS.1 ht)⟩
   exact hne (B6.conjSub_eq_self hN)
 
-omit [Finite G] in
-theorem coe_mem_pCoreOf_iff_mem_pCore' {H : Subgroup G} (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := CFSG.mem_openPCoreOf_iff x
-
 theorem false_of_a38Types_of_inf_le (hR : A5.C25.RankOneLocalSolvable) {Kp B : Subgroup G}
     (hBK : B ≤ Kp) (hBs : IsShort2 B) (hB5 : IsAltType B 5)
     (hA : A38Types (↥Kp ⧸ CFSG.pCore 2 ↥Kp)) (hW : blockU B ⊓ pCoreOf 2 Kp ≤ blockZ B) : False := by
@@ -155,7 +153,7 @@ theorem false_of_a38Types_of_inf_le (hR : A5.C25.RankOneLocalSolvable) {Kp B : S
     hBs.2.2.2.1.resolve_right (L238.card_ne_three_of_isAltType le_rfl hB5)
   have hBperf : ⁅B, B⁆ = B := C1GN.isShort2_perfect_of_perfect_quotient hBs hBq.1.commutator_eq_top
   have hBne : B ≠ ⊥ := C1GN.isShort2_ne_bot hBs
-  have hUB : blockU B ≤ B := (C1.blockU_le_blockQ hBs).trans (C1.blockQ_le B)
+  have hUB : blockU B ≤ B := (H13.Ch4.G2Ru.blockU_le_blockQ hBs).trans (Setup.Campbell.blockQ_le_self B)
   have hUK : blockU B ≤ Kp := hUB.trans hBK
   have hUel : IsElemAbelian 2 (blockU B) := AppC.isElemAbelian_blockU hBs
   let θ : ↥(blockU B) →* ↥Kp ⧸ N := π.comp (Subgroup.inclusion hUK)
@@ -164,7 +162,7 @@ theorem false_of_a38Types_of_inf_le (hR : A5.C25.RankOneLocalSolvable) {Kp B : S
     have huN : (Subgroup.inclusion hUK u : ↥Kp) ∈ N := by
       have h1 : θ u = 1 := hu
       exact (QuotientGroup.eq_one_iff _).mp h1
-    exact Subgroup.mem_subgroupOf.mpr (hW ⟨u.2, (coe_mem_pCoreOf_iff_mem_pCore' _).mpr huN⟩)
+    exact Subgroup.mem_subgroupOf.mpr (hW ⟨u.2, (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr huN⟩)
   obtain ⟨α, hα, hαk, β, hβ, hβk, hβc⟩ := hB5
   have hβcard : Nat.card β.ker * 16 = Nat.card ↥(blockU B) := by
     have h1 : Nat.card β.ker * Nat.card β.range = Nat.card ↥(blockU B) := by
@@ -270,39 +268,6 @@ theorem generalizedFitting_le_closure_odd {Q : Type*} [Group Q] [Finite Q] (h2 :
     refine (eq_oTwoUpper_of_perfect hper).le.trans ?_
     exact Subgroup.closure_mono fun x hx => ⟨hCle hx.1, hx.2⟩
 
-theorem exists_odd_orderOf_pow_two_pow' {K : Type*} [Group K] [Finite K] (y : K) :
-    ∃ k : ℕ, Odd (orderOf (y ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨k, ?_⟩
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  rw [orderOf_pow' _ h2k, hkm, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
-
-theorem pCore_two_quotient_eq_bot' {H : Type*} [Group H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set N : Subgroup H := CFSG.pCore 2 H with hN
-  set M : Subgroup H := (CFSG.pCore 2 (H ⧸ N)).comap (QuotientGroup.mk' N) with hM
-  have hMp : IsPGroup 2 M := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hMn : M.Normal := Subgroup.Normal.comap CFSG.pCore_normal _
-  have hMN : M ≤ N := le_sSup ⟨hMn, hMp⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective N y
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hMN hy
-
 theorem oTwoFstarIn_le_oTwoUpper_sup (H : Subgroup G) :
     oTwoFstarIn H ≤ oTwoUpper (oTwoFstarIn H) ⊔ pCoreOf 2 H := by
   classical
@@ -317,7 +282,7 @@ theorem oTwoFstarIn_le_oTwoUpper_sup (H : Subgroup G) :
   have hodd : ∀ y ∈ F, Odd (orderOf y) → y ∈ T.map π := by
     intro y hyF hyo
     obtain ⟨k₀, rfl⟩ := QuotientGroup.mk'_surjective N y
-    obtain ⟨e, he⟩ := exists_odd_orderOf_pow_two_pow' k₀
+    obtain ⟨e, he⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd k₀
     have hk₁F : π (k₀ ^ 2 ^ e) ∈ F := by
       rw [map_pow]
       exact F.pow_mem hyF _
@@ -347,7 +312,7 @@ theorem oTwoFstarIn_le_oTwoUpper_sup (H : Subgroup G) :
     rw [e]
     exact T.mul_mem htT ((le_sup_right : N ≤ T) hkt)
   have h1 : (k : G) ∈ T.map H.subtype := Subgroup.mem_map_of_mem _ hkT
-  have hYH : Y ≤ H := (oTwoUpper_le _).trans (oTwoFstarIn_le H)
+  have hYH : Y ≤ H := (oTwoUpper_le _).trans (C2ThirteenStep.oTwoFstarIn_le H)
   have hNe : N.map H.subtype = pCoreOf 2 H := by
     rw [hN]
     rfl
@@ -369,7 +334,7 @@ theorem oTwoFstarIn_mcOf_le_iD (c : Ctx1469A5 T M H u I K₁ K₂ ρ)
 theorem pCoreOf_iD_inf_mcOf (c : Ctx1469A5 T M H u I K₁ K₂ ρ) (f : Facts1469A5 T M u I K₁ K₂) :
     pCoreOf 2 (iD T I K₁ K₂ ⊓ mcOf T) = pCoreOf 2 (mcOf T) := by
   have hX : oTwoFstarIn (mcOf T) ≤ mcOf T ⊓ iD T I K₁ K₂ :=
-    le_inf (oTwoFstarIn_le _) (oTwoFstarIn_mcOf_le_iD c f)
+    le_inf (C2ThirteenStep.oTwoFstarIn_le _) (oTwoFstarIn_mcOf_le_iD c f)
   have h := a4_4_1 (pCoreOf_le_oTwoFstarIn (mcOf T)) hX (a44Hyp_oTwoFstarIn (mcOf T))
   rwa [inf_comm] at h
 
@@ -377,7 +342,7 @@ theorem pCoreOf_iD_le (c : Ctx1469A5 T M H u I K₁ K₂ ρ) (f : Facts1469A5 T 
     (hD : dOf1469 T I K₁ K₂ ≠ ⊥) : pCoreOf 2 (iD T I K₁ K₂) ≤ pCoreOf 2 (mcOf T) := by
   obtain ⟨-, -, hsyl⟩ := obs_a_iD c hD
   have hIID : I ≤ iD T I K₁ K₂ := le_iD_of_blockProduct c.blocks
-  have hTG : T ⊓ I ≤ mcOf T := inf_le_left.trans (le_centralizer_quasithinOmegaOneCenter T)
+  have hTG : T ⊓ I ≤ mcOf T := inf_le_left.trans (H13.A5.T_le_centralizer_omegaOneCenter T)
   have hTz : T ⊓ I ≤ iD T I K₁ K₂ ⊓ mcOf T := le_inf (inf_le_right.trans hIID) hTG
   have h := pCoreOf_le_pCoreOf_of_sylow (p := 2) (inf_le_left : iD T I K₁ K₂ ⊓ mcOf T ≤ iD T I K₁ K₂)
     hsyl.2.1 hTz hsyl.2.2
@@ -407,7 +372,7 @@ theorem false_of_pCoreOf_le (hJ : Input1469A5J) (c : Ctx1469A5 T M H u I K₁ K�
     rw [hJeq]
     exact (B6.thompsonJ_le _).trans hle
   have hJQ' : thompsonJ (pCoreOf 2 (mcOf T)) = thompsonJ (pCoreOf 2 (I ⊓ mcOf T)) :=
-    B6.thompsonJ_eq_of_le hJQ f.c
+    GammaExtra.thompsonJ_eq_of_le hJQ f.c
   have hIJ : I ≤ Subgroup.normalizer (thompsonJ (pCoreOf 2 (mcOf T)) : Set G) := by
     rw [hJQ', hJeq]
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I).trans
@@ -415,7 +380,7 @@ theorem false_of_pCoreOf_le (hJ : Input1469A5J) (c : Ctx1469A5 T M H u I K₁ K�
   have hmax : quasithinIsMaxTwoLocal (mcOf T) := (S.isUniqueM_mcOf S.isHTM_mcOf).1.1
   have hQ1 : pCoreOf 2 (mcOf T) ≠ ⊥ := S.isHTM_mcOf.1.2
   have hne : thompsonJ (pCoreOf 2 (mcOf T)) ≠ ⊥ :=
-    S1414.thompsonJ_ne_bot (pCoreOf_isPGroup 2 _) hQ1
+    H13.thompsonJ_ne_bot' (pCoreOf_isPGroup 2 _) hQ1
   have hN := normalizer_eq_of_char_pCoreOf hmax hne (B6.thompsonJ_le _)
     (S1414.characteristic_thompsonJ _)
   rw [hN] at hIJ
@@ -425,7 +390,7 @@ theorem blockU_le_pCoreOf_of_a38Types (hR : A5.C25.RankOneLocalSolvable) {Kp B :
     (hBK : B ≤ Kp) (hBs : IsShort2 B) (hB5 : IsAltType B 5)
     (hA : A38Types (↥Kp ⧸ CFSG.pCore 2 ↥Kp)) : blockU B ≤ pCoreOf 2 Kp := by
   classical
-  have hUB : blockU B ≤ B := (C1.blockU_le_blockQ hBs).trans (C1.blockQ_le B)
+  have hUB : blockU B ≤ B := (H13.Ch4.G2Ru.blockU_le_blockQ hBs).trans (Setup.Campbell.blockQ_le_self B)
   have hUel : IsElemAbelian 2 (blockU B) := AppC.isElemAbelian_blockU hBs
   have hcomm : ∀ x ∈ blockU B, ∀ y ∈ blockU B, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hUel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -463,9 +428,9 @@ theorem blockU_le_pCoreOf_of_a38Types (hR : A5.C25.RankOneLocalSolvable) {Kp B :
     have hsup : blockZ B ⊔ W = blockU B := by
       refine (hirr (blockZ B ⊔ W) le_sup_left (sup_le inf_le_left inf_le_left) ?_).resolve_left ?_
       · intro b hb
-        have e1 := A38.map_conj_eq_iff.mpr (hZn b hb)
-        have e2 := A38.map_conj_eq_iff.mpr (hWn b hb)
-        refine A38.map_conj_eq_iff.mp ?_
+        have e1 := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hZn b hb)
+        have e2 := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hWn b hb)
+        refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
         rw [Subgroup.map_sup, e1, e2]
       · intro h
         exact hWZ (h ▸ (le_sup_right : W ≤ blockZ B ⊔ W))
@@ -685,16 +650,16 @@ theorem pCoreOf_le_of_blockU_le
     intro b hb
     have h1 : (Subgroup.inclusion hBK (b : ↥B) : ↥Kp) ∈ N :=
       (QuotientGroup.eq_one_iff _).mp (MonoidHom.mem_ker.mp hb)
-    have h2 : (b : G) ∈ pCoreOf 2 Kp := (coe_mem_pCoreOf_iff_mem_pCore' _).mpr h1
+    have h2 : (b : G) ∈ pCoreOf 2 Kp := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
     rw [hαk]
-    exact (coe_mem_pCoreOf_iff_mem_pCore' b).mp (hBP ⟨b.2, h2⟩)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 b).mp (hBP ⟨b.2, h2⟩)
   have hcent : ∀ q ∈ α.ker, ∀ g : ↥B, ψ q * ψ g = ψ g * ψ q := by
     intro q hq g
     rw [hαk] at hq
-    have hq' : (q : G) ∈ pCoreOf 2 B := (coe_mem_pCoreOf_iff_mem_pCore' q).mpr hq
+    have hq' : (q : G) ∈ pCoreOf 2 B := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 q).mpr hq
     have hcb : ⁅(q : G), (g : G)⁆ ∈ blockU B := Subgroup.commutator_mem_commutator hq' g.2
     have h1 : (Subgroup.inclusion hBK ⁅q, g⁆ : ↥Kp) ∈ N :=
-      (coe_mem_pCoreOf_iff_mem_pCore' _).mp (hU hcb)
+      (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp (hU hcb)
     have h2 : ψ ⁅q, g⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr h1
     have h3 : ⁅ψ q, ψ g⁆ = 1 := by
       simp only [commutatorElement_def, map_mul, map_inv] at h2 ⊢
@@ -704,9 +669,9 @@ theorem pCoreOf_le_of_blockU_le
   have hcB : c ∈ B := pCoreOf_le 2 B hc
   have hcα : (⟨c, hcB⟩ : ↥B) ∈ α.ker := by
     rw [hαk]
-    exact (coe_mem_pCoreOf_iff_mem_pCore' (⟨c, hcB⟩ : ↥B)).mp hc
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨c, hcB⟩ : ↥B)).mp hc
   have h1 := noSL25_a38Types hA hper hns ψ α hα hψα hα2 hcent ⟨c, hcB⟩ hcα
-  exact (coe_mem_pCoreOf_iff_mem_pCore' (⟨c, hBK hcB⟩ : ↥Kp)).mpr
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨c, hBK hcB⟩ : ↥Kp)).mpr
     ((QuotientGroup.eq_one_iff _).mp h1)
 
 theorem exists_move_blocks (c : Ctx1469A5 T M H u I K₁ K₂ ρ) :
@@ -799,7 +764,7 @@ theorem mem_pCoreOf_of_mul_mem_pCoreOf_sup {K₁ K₂ : Subgroup G} (hA5 : IsAlt
       exact K₁.mul_mem h2 (K₁.inv_mem hk)
   obtain ⟨α, hα, hαk, -⟩ := hA5
   have hker : ∀ x : ↥K₁, α x = 1 ↔ (x : G) ∈ pCoreOf 2 K₁ := fun x => by
-    rw [coe_mem_pCoreOf_iff_mem_pCore', ← hαk, MonoidHom.mem_ker]
+    rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← hαk, MonoidHom.mem_ker]
   have hcen : α ⟨a, ha⟩ ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
     rw [Subgroup.mem_center_iff]
     intro z

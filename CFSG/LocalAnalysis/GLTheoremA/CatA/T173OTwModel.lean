@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreArith
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACorePerm
 public import CFSG.Quasithin.Background.F918D5
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 
@@ -70,7 +71,7 @@ private theorem markedModel_twE6_of_marking
       B ≤ Subgroup.normalizer (S : Set Ω) ∧
       ∀ b ∈ B, ∃ φ ∈ I, GLAInduces θ (fun l l' => (l' : Ω) = b⁻¹ * l * b) φ) :=
     rk2_marking_mono (fun lab' R _ I F θ h => ⟨h.1, h.2.2⟩) hmark
-  have hBin := mem_sup_centralizer_of_innerDiag_of_not_dvd_diagIndex hcfg.prime hcfg.odd
+  have hBin := mem_sup_centralizer_of_innerDiag_marking hcfg.prime hcfg.odd
     hcfg.elem hlab hpd hmark'
   have hRk : Rk2IsLabel S lab := rk2_marking_mono (fun lab' R _ I F θ h => h.1) hmark
   obtain ⟨-, -, hM⟩ := rk2_model_of_isLabel hRk
@@ -93,7 +94,7 @@ private theorem exists_twistedE6Model_of_markedModel
   obtain ⟨t, r, n⟩ := lab
   subst htag
   have hM' : CFSG.Blueprint.LieModel (S ⧸ Subgroup.center S) .twistedE6 0 2 n :=
-    u6_model_twE6 (lab := ⟨.twE6, r, n⟩) rfl hM
+    lieModel_of_markedModel_twE6 (lab := ⟨.twE6, r, n⟩) rfl hM
   have hpq : p ∣ 2 ^ n + 1 :=
     CFSG.LocalAnalysis.GLTheoremA.Y10F.dvd_two_pow_add_one_of_split16_of_twA_or_twE6
       hsplit (Or.inr rfl)

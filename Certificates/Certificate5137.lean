@@ -49,7 +49,7 @@ theorem certificate5137 : (CFSG.GH74.Uniqueness.SU.K.R4.L216M.QP.check = true �
     ?_, ?_, ?_, ?_, ?_⟩
   · rw [← ev_cOf pa, ← ev_cOf pb, orderIs_C, orderIs_C, pairInvB_C]
     exact K5137.kOrd
-  · rw [← map_cOf_ev QA.original.toList, ← ev_cOf pa, ← ev_cOf pb, norm_C]
+  · rw [← Gs03.map_ev_cOf QA.original.toList, ← ev_cOf pa, ← ev_cOf pb, norm_C]
     exact K5137.kNorm
   · rw [elemsT_eq_elemsC, ← ev_cOf pa, ← ev_cOf pb, centTriv_C]
     exact K5137.kCent
@@ -59,3 +59,15 @@ theorem certificate5137 : (CFSG.GH74.Uniqueness.SU.K.R4.L216M.QP.check = true �
     exact K5137.kCount
 
 end Certificates
+
+end
+
+namespace CFSG.KC.L216Syl
+open CFSG.Certificates
+open CFSG.Sporadic.Schreier
+open CFSG.GH74.KGroups
+open CFSG.GH74.Uniqueness.SU.K.R4.L216M
+
+public theorem QP_ok' : ValidSchreier QP := Certificates.certificate5137.1.1
+
+end CFSG.KC.L216Syl

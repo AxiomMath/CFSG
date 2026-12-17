@@ -6,6 +6,7 @@ import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 import CFSG.Adapters.TauCetiExceptional.TwistedD4Push
 import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter
 
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private theorem perfectInLayer_of_fixSubgroup_eq {S : Type*} [Group S] {β γ : MulAut S}
-    (h : fixSubgroup β = fixSubgroup γ) (hβ : PerfectInLayer β) : PerfectInLayer γ := by
-  intro P hP hPP
-  rw [← h]
-  exact hβ P (by rw [h]; exact hP) hPP
 
 section Core
 
@@ -55,7 +50,7 @@ private theorem perfectInLayer_graphFixed_outer {p f : ℕ} (hp : p.Prime) (hp5 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ p ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -100,7 +95,7 @@ private theorem perfectInLayer_graphFixed_outer {p f : ℕ} (hp : p.Prime) (hp5 
   have hPfix : PerfectInLayer (fieldActor (t := TwistTag.D4) σ δc) :=
     LieSemisimple.perfectInLayer_of_isSimpleGroup _ hsimE hncE
   have hPΘ : PerfectInLayer (fieldActor (t := TwistTag.D4) σ (Θ β)) :=
-    perfectInLayer_of_fixSubgroup_eq hfix_eq.symm hPfix
+    LieSemisimple.perfectInLayer_of_fix_eq hfix_eq.symm hPfix
   have h := LieSemisimple.perfectInLayer_conj (MulAut.conj h₀)⁻¹ _ hPΘ
   rw [← hh₀'] at h
   rwa [show (MulAut.conj h₀)⁻¹ * (MulAut.conj h₀ * β * (MulAut.conj h₀)⁻¹) *

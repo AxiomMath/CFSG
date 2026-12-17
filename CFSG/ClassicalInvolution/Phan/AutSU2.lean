@@ -345,14 +345,10 @@ section FieldAut
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem map_unitaryInvolution (φ : K ≃+* K) (c : K) :
-    φ (unitaryInvolution K p f c) = unitaryInvolution K p f (φ c) := by
-  rw [unitaryInvolution_apply, unitaryInvolution_apply, map_pow]
-
 theorem conjTr_map (φ : K ≃+* K) {d : ℕ} (A : Matrix (Fin d) (Fin d) K) :
     conjTr (unitaryInvolution K p f) (A.map φ) = (conjTr (unitaryInvolution K p f) A).map φ := by
   ext i j
-  simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply, map_unitaryInvolution]
+  simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply, HardMathSupport.Solomon.Coordinator.sigma_comm_bar]
 
 theorem map_mem_SUid (φ : K ≃+* K) {d : ℕ} {A : GL (Fin d) K}
     (hA : A ∈ SUid (unitaryInvolution K p f) d) :
@@ -463,7 +459,7 @@ theorem exists_ringEquiv_extend (ψ : fixedSubfield K p f ≃+* fixedSubfield K 
   have : Fintype (fixedSubfield K p f) := Fintype.ofFinite _
   let : Algebra (ZMod p) (fixedSubfield K p f) := ZMod.algebra _ p
   let ψAlg : fixedSubfield K p f ≃ₐ[ZMod p] fixedSubfield K p f :=
-    AlgEquiv.ofRingEquiv (f := ψ) (by
+    AlgEquiv.ofCommutes (e := ψ) (by
       intro x
       have h : (ψ.toRingHom.comp (algebraMap (ZMod p) (fixedSubfield K p f)) : ZMod p →+* _) =
           algebraMap (ZMod p) (fixedSubfield K p f) := RingHom.ext_zmod _ _

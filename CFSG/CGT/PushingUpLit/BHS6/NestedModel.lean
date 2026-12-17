@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NatBridge
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbits
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,21 +12,9 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.G6 CFSG.Quasithi
   CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
 
-theorem congr_apply_apply {V V' : Type*} [Group V] [Group V'] (e : V ≃* V') (x : MulAut V) (v : V) :
-    (MulAut.congr e x) (e v) = e (x v) := by
-  simp [MulAut.congr_apply]
-
 section Transport
 
 variable {V V' : Type*} [CommGroup V] [CommGroup V'] (e : V ≃* V')
-
-theorem fixV_map_congr (A : Subgroup (MulAut V)) :
-    fixV (A.map (MulAut.congr e).toMonoidHom) = (fixV A).map e.toMonoidHom :=
-  CFSG.Quasithin.fixV_map_congr_equiv e A
-
-theorem commV_map_congr (A : Subgroup (MulAut V)) :
-    commV (A.map (MulAut.congr e).toMonoidHom) = (commV A).map e.toMonoidHom :=
-  CFSG.Quasithin.commV_map_congr_equiv e A
 
 theorem isIrrSection_map_congr {A : Subgroup (MulAut V)} {P Z : Subgroup V}
     (h : IsIrrSection A P Z) :
@@ -47,7 +36,7 @@ theorem isIrrSection_map_congr {A : Subgroup (MulAut V)} {P Z : Subgroup V}
     have hUinv : ∀ x ∈ A, ∀ u ∈ U, x u ∈ U := by
       intro x hx u hu
       have := hinv (MulAut.congr e x) ⟨x, hx, rfl⟩ (e u) hu
-      rw [congr_apply_apply] at this
+      rw [mulAut_congr_apply_apply] at this
       exact this
     have hmap : U.map e.toMonoidHom = U' :=
       Subgroup.map_comap_eq_self_of_surjective e.surjective U'
@@ -60,7 +49,7 @@ theorem isIrrSection_map_congr {A : Subgroup (MulAut V)} {P Z : Subgroup V}
 theorem commV_eq_map_congr {A : Subgroup (MulAut V)} {A' : Subgroup (MulAut V')}
     (hA : A' = A.map (MulAut.congr e).toMonoidHom) : commV A' = (commV A).map e.toMonoidHom := by
   subst hA
-  exact commV_map_congr e A
+  exact Quasithin.commV_map_congr_equiv e A
 
 theorem mem_commV_eq_map_congr {A : Subgroup (MulAut V)} {A' : Subgroup (MulAut V')}
     (hA : A' = A.map (MulAut.congr e).toMonoidHom) (v : V) : e v ∈ commV A' ↔ v ∈ commV A := by
@@ -83,7 +72,7 @@ theorem isIrrSection_eq_map_congr {A : Subgroup (MulAut V)} {A' : Subgroup (MulA
     (h : IsIrrSection A (commV A ⊔ fixV A) (fixV A)) :
     IsIrrSection A' (commV A' ⊔ fixV A') (fixV A') := by
   subst hA
-  rw [commV_map_congr, fixV_map_congr, ← Subgroup.map_sup]
+  rw [Quasithin.commV_map_congr_equiv, Quasithin.fixV_map_congr_equiv, ← Subgroup.map_sup]
   exact isIrrSection_map_congr e h
 
 theorem isNatSectionBy_map_congr {S M : Type*} [Group S] [Group M] {act : S → M → M}
@@ -102,7 +91,7 @@ theorem isNatSectionBy_map_congr {S M : Type*} [Group S] [Group M] {act : S → 
   refine ⟨?_, jX.symm.trans θ, β.comp jP.symm.toMonoidHom, hβs.comp jP.symm.surjective, ?_, ?_⟩
   · rintro _ ⟨x₀, hx₀, rfl⟩ _ ⟨p₀, hp₀, rfl⟩
     refine ⟨x₀ p₀, hinv x₀ hx₀ p₀ hp₀, ?_⟩
-    exact (congr_apply_apply e x₀ p₀).symm
+    exact (mulAut_congr_apply_apply e x₀ p₀).symm
   · ext p
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_map_equiv]
     have h1 : β (jP.symm p) = 1 ↔ jP.symm p ∈ β.ker := (MonoidHom.mem_ker).symm
@@ -125,7 +114,7 @@ theorem isNatSectionBy_map_congr {S M : Type*} [Group S] [Group M] {act : S → 
         ((jP p₀ : ↥(P.map e.toMonoidHom)) : V') =
         ((jP ⟨(x₀ : MulAut V) (p₀ : V), hq⟩ : ↥(P.map e.toMonoidHom)) : V')
       rw [hcx, hcp, Subgroup.coe_equivMapOfInjective_apply P e.toMonoidHom e.injective]
-      exact congr_apply_apply e (x₀ : MulAut V) (p₀ : V)
+      exact mulAut_congr_apply_apply e (x₀ : MulAut V) (p₀ : V)
     show β (jP.symm _) = act ((jX.symm.trans θ) (jX x₀)) (β (jP.symm (jP p₀)))
     rw [e1, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
     exact hβe x₀ p₀ hq
@@ -138,8 +127,8 @@ theorem isSLNatSection_eq_map_congr {k : ℕ} {A : Subgroup (MulAut V)} {A' : Su
   have h1 := isNatSectionBy_map_congr e (isSLNatSection_iff.mp h)
   have h2 : (commV A ⊓ fixV A).map e.toMonoidHom =
       fixV (A.map (MulAut.congr e).toMonoidHom) ⊓ commV (A.map (MulAut.congr e).toMonoidHom) := by
-    rw [Subgroup.map_inf _ _ _ e.injective, commV_map_congr, fixV_map_congr, inf_comm]
-  rw [h2, ← commV_map_congr] at h1
+    rw [Subgroup.map_inf _ _ _ e.injective, Quasithin.commV_map_congr_equiv, Quasithin.fixV_map_congr_equiv, inf_comm]
+  rw [h2, ← Quasithin.commV_map_congr_equiv] at h1
   exact isSLNatSection_iff.mpr h1
 
 end Transport

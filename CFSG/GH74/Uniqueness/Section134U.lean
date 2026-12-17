@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryOuterRoot
 public import CFSG.GH74.Uniqueness.Section13A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,10 +80,10 @@ theorem A6.exists_U
         obtain ⟨v, hv, rfl⟩ := hxV
         have hv' : (v : X) ∈ V := hv
         exact ⟨v, (hmemU v).mpr ⟨hv', v.2, hx⟩, rfl⟩
-    have h1 := A6.card_map_of_ker π (U.subgroupOf LA) (fun x hx hx1 => by
+    have h1 := card_map_of_forall_eq_one π (U.subgroupOf LA) (fun x hx hx1 => by
       have hx' : (x : X) ∈ V := hUV hx
       exact Subtype.ext (hDA.eq_of_mk_eq hx' V.one_mem (by rw [hx1]; exact (map_one _).symm)))
-    rw [hmap, hUcard, A6.card_subgroupOf (hUV.trans hDA.le)] at h1
+    rw [hmap, hUcard, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hUV.trans hDA.le)] at h1
     exact h1.symm
   ·
     intro m hm

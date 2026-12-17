@@ -8,18 +8,15 @@ public import CFSG.Alternating.Multipliers.Main
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBIsoAt
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.Blueprint
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.CatLeafProof.X10CNE
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.GSThmB
-
-theorem odd_two_pow_sub_one {f : ℕ} (hf : f ≠ 0) : Odd (2 ^ f - 1) := by
-  have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 hf
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
 
 theorem odd_orders_psl_two_two {f : ℕ} (hf0 : f ≠ 0) (hf2 : f ≠ 2) :
     Odd (Multiplier.genericOrders .PSL 2 2 f).1 ∧ Odd (Multiplier.genericOrders .PSL 2 2 f).2 ∧
@@ -30,7 +27,7 @@ theorem odd_orders_psl_two_two {f : ℕ} (hf0 : f ≠ 0) (hf2 : f ≠ 2) :
     split <;> simp_all
   refine ⟨?_, odd_one, by rw [hexc]; exact odd_one, by rw [hexc]; exact odd_one⟩
   change Odd (Nat.gcd 2 (2 ^ f - 1))
-  exact Odd.of_dvd_nat (odd_two_pow_sub_one hf0) (Nat.gcd_dvd_right 2 _)
+  exact Odd.of_dvd_nat (osg_odd_two_pow_sub_one hf0) (Nat.gcd_dvd_right 2 _)
 
 theorem odd_orders_psu_three_two_two :
     Odd (Multiplier.genericOrders .PSU 3 2 2).1 ∧ Odd (Multiplier.genericOrders .PSU 3 2 2).2 ∧
@@ -73,7 +70,7 @@ theorem cfTwoNilpSL2_conclusion_of_exc
       ¬ 3 ∣ Nat.card M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨z, hzZ, hz2⟩ := hz
-  have hZ : IsPGroup 2 (center M) := TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot hO
+  have hZ : IsPGroup 2 (center M) := Sol78.center_isPGroup_two hO
   have hZ1 : center M ≠ ⊥ := by
     intro h
     rw [h, mem_bot] at hzZ
@@ -85,7 +82,7 @@ theorem cfTwoNilpSL2_conclusion_of_exc
       Odd (Multiplier.exceptionalOrders t n p f).2 → False := by
     intro t n p f hn hm h1 h2 h3 h4
     have hN := GH74.Generic.noTwoCover_of_griess hGA
-      (GH74.Generic.models_of_blueprint_of_ne_zero hn hm) h1 h2 h3 h4
+      (Models.LieModel.of_blueprint_of_ne_zero hn hm) h1 h2 h3 h4
     exact hZ1 (hN M hq hZ ⟨MulEquiv.refl _⟩)
   have hsl : ∀ {p f : ℕ}, p.Prime → p ≠ 2 → LieModel (M ⧸ center M) .PSL 2 p f →
       ∃ (K' : Type) (_ : Field K') (_ : Finite K') (r m : ℕ), r.Prime ∧ r ≠ 2 ∧ 1 ≤ m ∧

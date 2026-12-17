@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact12617L52Leaf.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -8,16 +9,6 @@ namespace CFSG.Quasithin.H13.KG12617L52
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
   CFSG.LieType.BorelTits Module
-
-private theorem eq_one_of_ne_zero_of_card_two {F : Type} [Field F] [Finite F]
-    (hF : Nat.card F = 2) {a : F} (ha : a ≠ 0) : a = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card a
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  have h2 : a * (a - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact absurd h3 ha
-  · exact sub_eq_zero.mp h3
 
 section Card
 

@@ -59,12 +59,6 @@ theorem image_isOddTransp_quotient [Finite X] {Θ : Set X} (N : Subgroup X) [N.N
     · right
       exact Odd.of_dvd_nat h hdvd
 
-theorem image_closure_eq_top_quotient {Θ : Set X} (N : Subgroup X) [N.Normal]
-    (hgen : Subgroup.closure Θ = ⊤) :
-    Subgroup.closure ((QuotientGroup.mk' N) '' Θ) = ⊤ := by
-  rw [← MonoidHom.map_closure (QuotientGroup.mk' N) Θ, hgen, Subgroup.map_top,
-    MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)]
-
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 @[expose] def DeltaK (D : Set G) (z : G) : Set (thirdK D z) :=

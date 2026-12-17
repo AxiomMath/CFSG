@@ -88,7 +88,7 @@ theorem V_le_ls_ch617 : V ≤ lsCh617 T L V := by
       congrArg Subtype.val hww
     have hx : (w' : G)⁻¹ * w ∈ V := V.mul_mem (V.inv_mem w'.2) w.2
     have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-      B2F.isElemAbelian_comm hV ha hb
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
     have hfixw : d * ((w' : G)⁻¹ * w) * d⁻¹ = (w' : G)⁻¹ * w := by
       have hdw : d * (w : G)⁻¹ * d⁻¹ ∈ V :=
         (Subgroup.mem_normalizer_iff.mp hdN _).mp (V.inv_mem w.2)
@@ -180,7 +180,7 @@ theorem nine_ch617 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     h.wA_eq_ch617 h331 h432 h512 h614 h615, hU] at hP
   have hVP : V ≤ pCoreOf 2 (lsCh617 T L V ⊔ uCh611 T L V) := by
     refine le_pCoreOf_of_le_normalizer 2 (h.V_le_ls_ch617.trans le_sup_left) (sup_le ?_ ?_)
-      (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian)
+      (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian)
     · exact fun x hx => h.toHyp611.L_le_normalizer (ls_le_ch617 hx).1
     · exact fun x hx => h.toHyp611.T_le_normalizer (h.uCh611_le_T h331 h432 h512 h614 h615 hx)
   rw [hP] at hVP

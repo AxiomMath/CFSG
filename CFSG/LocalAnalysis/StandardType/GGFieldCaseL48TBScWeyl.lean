@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBBridge
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerClassicalModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -185,18 +186,6 @@ theorem ggIrredModTableB_of_scWeylIrred {p : ℕ} {R : Type} [Group R] {I : Set 
     (TableBBridge.ggTorusSelfCent_range hP)
   exact TableBBridge.irred_of_witness hP hW1 hW2 S hDS hSE hSinv
 
-private theorem center_eq_bot_of_mulEquiv' {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (h : Subgroup.center R' = ⊥) : Subgroup.center R = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center R' := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx y]
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.mpr (e.injective (hx'.trans (map_one e).symm))
-
 private theorem ggIrredModTableB_linearNs {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hp : p.Prime) (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1) (hd : 5 ≤ d) :
     GGIrredModTableB p (LargeEvenProj (LargeEvenSLGroup (Fin d) K))
@@ -206,7 +195,7 @@ private theorem ggIrredModTableB_linearNs {d p : ℕ} {K : Type} [Field K] [Fini
       ((CharP.cast_eq_zero_iff K 2 p).mp h)).symm)
   set e := TypeA.recipeEquiv d K with he
   refine ggIrredModTableB_of_scWeylIrred hp
-    (center_eq_bot_of_mulEquiv' e (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
+    (center_bot_of_mulEquiv e (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot'
       (by omega)))
     (fun φ hφ hφp => NbrInnerMore.ggOutdiagPrime_linear hp hpK (by omega) φ hφ hφp)
     (ggCenterPrime_of_mulEquiv e (ggCenterPrime_projectiveSL hp hpK hd))
@@ -222,7 +211,7 @@ private theorem largeEvenLabelAll_irredModTableB_linearNs' {p : ℕ} (hp : p.Pri
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ',
     ggIrredModTableB_linearNs (d := l + 1) hp hp2 (by rwa [hK]) (by omega)⟩
 

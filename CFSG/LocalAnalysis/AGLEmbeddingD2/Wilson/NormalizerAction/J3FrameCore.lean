@@ -36,7 +36,7 @@ theorem frame_core_eq_F1 {X : Type} [Group X] [Finite X]
   set π : X →* X ⧸ center X := QuotientGroup.mk' (center X) with hπ
   have hker : π.ker = center X := QuotientGroup.ker_mk' _
   have hπker : ∀ w : X, π w = 1 ↔ w ∈ center X := fun w => QuotientGroup.eq_one_iff w
-  have hEA := isElementaryAbelian_iff.1 hF
+  have hEA := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hF
   have hF3 : ∀ w ∈ F, w ^ 3 ∈ center X := fun w hw => by
     rw [← hπker, map_pow]; exact hEA.2 _ ⟨w, hw, rfl⟩
   have ha : a ∉ center X := fun h => haF₁ (hZF₁ h)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Perfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2Position
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem exists_conj_of_isAutConjIn_nsTorusSp (hK : Nat.card K = 2) {m : ℕ}
   have hYJ : Y ≤ (longRootSp2 K m k).map (MulAut.conj s).toMonoidHom := by
     rw [← hs, hYdef]
     exact map_mono (map_mono fun x hx => mem_subgroupOf.2 (hXJ (mem_subgroupOf.1 hx)))
-  obtain ⟨Y', hY'J, hY'⟩ := F4Pilot.exists_le_map_eq_of_le_map (MulAut.conj s) hYJ
+  obtain ⟨Y', hY'J, hY'⟩ := exists_le_map_eq_of_le_map (MulAut.conj s) hYJ
   have hY3 : Nat.card Y = 3 := by
     rw [hYdef, card_map_subgroupOf_of_mulEquiv hXM, card_nsTorusSp]
   have hY'3 : Nat.card Y' = 3 := by

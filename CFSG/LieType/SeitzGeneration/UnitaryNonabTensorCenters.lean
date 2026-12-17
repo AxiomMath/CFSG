@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.UnitaryNonabTensorOps
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabFrame
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisTensorCenters
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabTensorWH
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -13,27 +14,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
   CFSG.LieType.SeitzGeneration.Centers
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n m : ℕ} {p : ℕ} [NeZero p]
-
-theorem herm_pair_two {N : ℕ} {i j : Fin N} (hij : i ≠ j) (x y x' y' : K) :
-    herm σ (Pi.single i x + Pi.single j y : Fin N → K) (Pi.single i x' + Pi.single j y') =
-      σ x * x' + σ y * y' := by
-  simp only [herm_add_right, herm_single_right, Pi.add_apply,
-    Pi.single_eq_same, Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hij.symm]
-  ring
-
-omit [NeZero p] in
-theorem castAdd_ne_natAdd_fin (k l : Fin p) :
-    (Fin.castAdd p k : Fin (p + p)) ≠ Fin.natAdd p l := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at h'
-  have := k.isLt
-  omega
-
-omit [NeZero p] in
-theorem natAdd_ne_castAdd_fin (k l : Fin p) :
-    (Fin.natAdd p k : Fin (p + p)) ≠ Fin.castAdd p l :=
-  fun h => castAdd_ne_natAdd_fin l k h.symm
 
 omit [NeZero p] in
 theorem castAdd_ne_of_le (k : Fin p) (i : Fin (p + p)) (hi : p ≤ (i : ℕ)) :
@@ -124,7 +104,7 @@ theorem blk_on {a b : Fin m} (hab : a ≠ b) (i j : Fin (p + p)) :
     induction j using Fin.addCases with
     | left l => simp [F.blk_castAdd, F.on]
     | right l =>
-      rw [F.blk_castAdd, F.blk_natAdd, F.on, ite_eq_right (castAdd_ne_natAdd_fin k l),
+      rw [F.blk_castAdd, F.blk_natAdd, F.on, ite_eq_right (castAdd_ne_natAdd k l),
         ite_eq_right (show ¬(k = l ∧ a = b) from fun h => hab h.2)]
   | right k =>
     induction j using Fin.addCases with
@@ -227,13 +207,13 @@ theorem isCenter_pair_of_dec (hσ : IsUnitaryInvolution σ) (hp : p.Prime)
     funext i
     by_cases h : i = b <;> simp [Pi.single_apply, h]
   have hiu : herm σ u u = 0 := by
-    rw [hu, hsm, herm_pair_two hab]
+    rw [hu, hsm, HeisTensor.HeisFrame.herm_pair hab]
     simp [hμ]
   have hiu' : herm σ u' u' = 0 := by
-    rw [hu', hsm, herm_pair_two hab]
+    rw [hu', hsm, HeisTensor.HeisFrame.herm_pair hab]
     simp [hμ']
   have hiuu' : herm σ u u' ≠ 0 := by
-    rw [hu, hu', hsm, hsm, herm_pair_two hab]
+    rw [hu, hu', hsm, hsm, HeisTensor.HeisFrame.herm_pair hab]
     simp only [map_one, mul_one]
     intro h
     have h1 : σ μ * μ' = σ μ * μ := by linear_combination h - hμ
@@ -300,7 +280,7 @@ theorem exists_move (hσ : IsUnitaryInvolution σ) (hp : p.Prime) {H : Subgroup 
     set e : Fin (p + p) → K := Pi.single (Fin.castAdd p ⟨0, by omega⟩) 1 +
       Pi.single (Fin.castAdd p ⟨1, h1⟩) μ with he
     have hc' : herm σ e e = 0 := by
-      rw [he, herm_pair_two hi01]
+      rw [he, HeisTensor.HeisFrame.herm_pair hi01]
       simp [hμ]
     have hne : e ≠ 0 := by
       intro h

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Mat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,22 +17,6 @@ open scoped Matrix
 namespace Sec1211Ns
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : G}
-    (hg : g ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hN : X ≤ Subgroup.normalizer (Y : Set G) := fun x hx => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [hXY x hx y hy, mul_inv_cancel_right]
-      exact hy
-    · intro hy
-      have h2 : x * y * x⁻¹ = y := mul_left_cancel (a := x) (by rw [hXY x hx _ hy]; group)
-      exact h2 ▸ hy
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right X Y hN] at hg
-  obtain ⟨x, hx, y, hy, rfl⟩ := hg
-  exact ⟨x, hx, y, hy, rfl⟩
 
 namespace Setting
 
@@ -59,7 +47,7 @@ theorem psi_eq_one_iff {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) (a 
     exact Subgroup.mem_centralizer_iff.mpr fun w hw =>
       Subgroup.mem_centralizer_singleton_iff.mp (hle hw)
   · intro h
-    refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+    refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
     rw [Matrix.SpecialLinearGroup.coe_one, one_mulVec]
     have hx : S.C₁.inv ((F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ PairStab.emb F.h ξ) ∈ S.W₁ :=
       ⟨S.C₁.inv_mem _, by
@@ -72,7 +60,7 @@ theorem psi_eq_one_iff {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) (a 
     rw [S.C₁.E_inv, frameMat_mulVec_emb] at h2
     have h3 := congrArg (fun z => ((F.s⁻¹ : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :
       Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ z) h2
-    simp only [VecStab.inv_mulVec_mulVec] at h3
+    simp only [sl_mulVec_inv_self] at h3
     exact PairStab.emb_injective F.h h3
 
 theorem relIndex_eq {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) :
@@ -98,7 +86,7 @@ theorem card_W_inf {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) :
     obtain ⟨h2, h3⟩ := S.decomp_unique x.2.1.1 x'.2.1.1 y.2.1.1 y'.2.1.1 h1
     exact Prod.ext (Subtype.ext h2) (Subtype.ext h3)
   · rintro ⟨w, hwW, hwC⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun x (hx : x ∈ S.W₁) y (hy : y ∈ S.W₂) => S.comm (S.le₁ hx.1) (S.le₂ hy.1)) hwW
     have hfix : ∀ a ∈ Y, a * x * a⁻¹ = x ∧ a * y * a⁻¹ = y := by
       intro a ha
@@ -130,7 +118,7 @@ theorem card_fixS_bot : Nat.card (FF3.fixS (⊥ : Subgroup (Matrix.SpecialLinear
     rw [eq_top_iff]
     intro ξ _ g hg
     rw [Subgroup.mem_bot.mp hg, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-  rw [this, AddSubgroup.card_top, FF3.card_vec3]
+  rw [this, AddSubgroup.card_top, natCard_vecThree]
 
 theorem card_fixT_bot : Nat.card (FF3.fixT (⊥ : Subgroup (Matrix.SpecialLinearGroup (Fin 3)
     (ZMod 2)))) = 8 := by
@@ -138,24 +126,24 @@ theorem card_fixT_bot : Nat.card (FF3.fixT (⊥ : Subgroup (Matrix.SpecialLinear
     rw [eq_top_iff]
     intro ξ _ g hg
     rw [Subgroup.mem_bot.mp hg, Matrix.SpecialLinearGroup.coe_one, transpose_one, one_mulVec]
-  rw [this, AddSubgroup.card_top, FF3.card_vec3]
+  rw [this, AddSubgroup.card_top, natCard_vecThree]
 
 theorem card_W₁ (F : Frame S 3) : Nat.card S.W₁ = 8 := by
   have h := card_W₁_inf F (bot_le : (⊥ : Subgroup G) ≤ Xv L V₁ (a₀ * c₀))
-  rw [psi_bot_range, card_fixS_bot, Subgroup.coe_bot, Subgroup.centralizer_singleton_one,
+  rw [psi_bot_range, card_fixS_bot, Subgroup.coe_bot, centralizer_one_eq_top,
     inf_top_eq] at h
   exact h
 
 theorem card_W₂ (F : Frame S 3) : Nat.card S.W₂ = 8 := by
   have h := card_W₂_inf F (bot_le : (⊥ : Subgroup G) ≤ Xv L V₁ (a₀ * c₀))
     (fun a ha => by rw [Subgroup.mem_bot.mp ha, one_mul])
-  rw [psi_bot_range, card_fixT_bot, Subgroup.coe_bot, Subgroup.centralizer_singleton_one,
+  rw [psi_bot_range, card_fixT_bot, Subgroup.coe_bot, centralizer_one_eq_top,
     inf_top_eq] at h
   exact h
 
 theorem card_W (F : Frame S 3) : Nat.card ↥(S.W₁ ⊔ S.W₂) = 64 := by
   have h := card_W_inf (S := S) (bot_le : (⊥ : Subgroup G) ≤ Xv L V₁ (a₀ * c₀))
-  rw [Subgroup.coe_bot, Subgroup.centralizer_singleton_one, inf_top_eq, inf_top_eq,
+  rw [Subgroup.coe_bot, centralizer_one_eq_top, inf_top_eq, inf_top_eq,
     inf_top_eq, card_W₁ F, card_W₂ F] at h
   exact h
 
@@ -232,7 +220,7 @@ theorem card_mul_card_le_of_swap (F : Frame S 3) {A : Subgroup G}
   have hproj : ∀ w ∈ (S.W₁ ⊔ S.W₂) ⊓ Subgroup.centralizer (A : Set G),
       ∃ x ∈ S.W₁ ⊓ Subgroup.centralizer (A₀ : Set G), w = x * (t * x * t⁻¹) := by
     rintro w ⟨hwW, hwC⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun x (hx : x ∈ S.W₁) y (hy : y ∈ S.W₂) => S.comm (S.le₁ hx.1) (S.le₂ hy.1)) hwW
     have hty : t * y * t⁻¹ = x ∧ t * x * t⁻¹ = y := by
       have e : t * y * t⁻¹ * (t * x * t⁻¹) = x * y := by
@@ -264,7 +252,7 @@ theorem card_mul_card_le_of_swap (F : Frame S 3) {A : Subgroup G}
       (Subgroup.card_le_of_le inf_le_left).trans (card_W₁ F).le
     omega
   ·
-    have hA₀e : IsElemAbelian 2 A₀ := Sec1216Gen.isElemAbelian_of_le hAe inf_le_left
+    have hA₀e : IsElemAbelian 2 A₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAe inf_le_left
     have hA2 : ∀ a ∈ A₀, a * a = 1 := fun a ha => by rw [← pow_two]; exact hA₀e.2 a ha
     have hcomm : ∀ a ∈ A₀, ∀ b ∈ A₀, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (hA₀e.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩)

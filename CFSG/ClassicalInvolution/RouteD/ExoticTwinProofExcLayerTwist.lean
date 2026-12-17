@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerOrbit
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerTwistShape
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Chain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -44,11 +46,11 @@ theorem exists_mask2_datum (hp : p ≠ 2)
   have hD : (adjointGroup t.tag k).map (MulAut.conj (diagramMap t k)).toMonoidHom =
       adjointGroup t.tag k := map_conj_diagramMap t k (Or.inl rfl)
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hχE : χ = signMaskChar Tag.E6 2 := hχ.trans rfl
   have hne : (kernelRoots χ).Nonempty := ⟨e6Theta, hχE ▸ layerShape_E6_mask2.mem_e⟩
   have hA := t.cartan_perm
-  have hB := symmetrizedCartan_perm_E6
+  have hB := StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm
   obtain ⟨D, h, hhT, hDχ, hDe, hDθ, hDF, hX⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.exists_pinned_datum p hp hk he (τ := t.tag)
       (Or.inr (Or.inl rfl)) (ρ := t.perm) hA hB (h6.theta _ hr [] hr0) (Q₀ :=
@@ -108,12 +110,6 @@ theorem height_e6Theta : height e6Theta = 11 := by decide
 theorem height_e6a3 : height e6a3 = 1 := by decide
 
 theorem height_e6a4 : height e6a4 = 1 := by decide
-
-theorem height_add' {τ : Tag} (u v : Fin τ.rank → ℤ) : height (u + v) = height u + height v := by
-  simp [height, Finset.sum_add_distrib]
-
-theorem height_neg' {τ : Tag} (u : Fin τ.rank → ℤ) : height (-u) = - height u := by
-  simp [height]
 
 end Orbits
 
@@ -186,7 +182,7 @@ theorem classOrbit_cls₂ : D.classOrbit (cls₂ D hDχ) = {cls₂ D hDχ} := by
     have hfix' : (permLattice TwistTag.E6.perm)^[m] (-e6Theta) = -e6Theta :=
       Function.iterate_fixed (by rw [permLattice_neg, perm_e6Theta]) m
     have hinj : Function.Injective ((permLattice TwistTag.E6.perm)^[m]) :=
-      (CFSG.LieType.Chevalley.permLattice_injective TwistTag.E6.perm).iterate m
+      (ToralSign.permLattice_injective TwistTag.E6.perm).iterate m
     have hβ' : (permLattice TwistTag.E6.perm)^[m] α = β :=
       toReal_injective (h1.symm.trans hm)
     have hβne1 : β ≠ e6Theta := fun h => hαne1 (hinj (hβ'.trans (h.trans hfix.symm)))
@@ -249,7 +245,7 @@ theorem mem_simpleRoots_cls₁ {β : Fin TwistTag.E6.tag.rank → ℤ} :
     · rintro ⟨h1, h2⟩
       rcases (hmem γ).1 h1 with h | h
       · exact h
-      · rw [h, height_neg', height_e6Theta] at h2
+      · rw [h, LieType.Chevalley.height_neg, height_e6Theta] at h2
         omega
     · rintro rfl
       exact ⟨(hmem _).2 (Or.inl rfl), by rw [height_e6Theta]; omega⟩
@@ -271,7 +267,7 @@ theorem mem_simpleRoots_cls₂_a4 : e6a4 ∈ simpleRoots (componentRoots D.χ (c
   have h1 := hγ.2
   have h2 := hδ.2
   have := congrArg height h
-  rw [height_add', height_e6a4] at this
+  rw [CFSG.LieType.Chevalley.height_add, height_e6a4] at this
   omega
 
 include hDχ in
@@ -283,7 +279,7 @@ theorem mem_simpleRoots_cls₂_a3 : e6a3 ∈ simpleRoots (componentRoots D.χ (c
   have h1 := hγ.2
   have h2 := hδ.2
   have := congrArg height h
-  rw [height_add', height_e6a3] at this
+  rw [CFSG.LieType.Chevalley.height_add, height_e6a3] at this
   omega
 
 end Simple
@@ -474,13 +470,6 @@ variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [IsAlgClosed k] [CharP k 
   {J₁ J₂ : Set.range D.classOrbit} (h1 : (J₁ : Set (KernelComponent D.χ)) = {cls₁ D hDχ})
   (h2 : (J₂ : Set (KernelComponent D.χ)) = {cls₂ D hDχ})
 
-theorem conj_conj_inv {M : Type*} [Group M] (u : M) :
-    (MulAut.conj u).toMonoidHom.comp (MulAut.conj u⁻¹).toMonoidHom = MonoidHom.id M := by
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
-    MonoidHom.id_apply]
-  group
-
 include hDχ hDθ h1 in
 theorem orbitGroup_J₁_eq {e : ℕ} (he : 1 ≤ e)
     {s : Fin TwistTag.E6.tag.rank → kˣ} (hDe : D.e = e)
@@ -532,7 +521,7 @@ theorem orbitGroup_J₁_eq {e : ℕ} (he : 1 ≤ e)
         ∃ A : SL(2, D₁.orbitField {e6Theta}), y = rootSL2 TwistTag.E6.tag k e6Theta
           (Matrix.SpecialLinearGroup.map (D₁.orbitField {e6Theta}).subtype A) := by
     intro y
-    rw [Subgroup.map_map, conj_conj_inv, Subgroup.map_id, ← SetLike.mem_coe,
+    rw [Subgroup.map_map, ggLieY5_conj_inv_comp, Subgroup.map_id, ← SetLike.mem_coe,
       ← D₁.range_orbitMap_eq_of_orbits_eq hO]
     constructor
     · rintro ⟨A, rfl⟩
@@ -542,7 +531,7 @@ theorem orbitGroup_J₁_eq {e : ℕ} (he : 1 ≤ e)
   have hfix : permLattice TwistTag.E6.perm e6Theta = e6Theta := perm_e6Theta
   have heq := CFSG.ClassicalInvolution.ModelFacts.eq_fixed_rootSubgroup_sup_of_conj p
     TwistTag.E6 he isRoot_e6Theta hfix s hJF hFq hJ
-  rw [rankOneFix, ← heq, Subgroup.map_map, conj_conj_inv, Subgroup.map_id]
+  rw [rankOneFix, ← heq, Subgroup.map_map, ggLieY5_conj_inv_comp, Subgroup.map_id]
 
 end Identify2
 
@@ -823,7 +812,7 @@ theorem exists_twisted_layer (hp : p ≠ 2)
   obtain ⟨J₁, J₂, hne, hJ, h1, h2⟩ := exists_two_orbits D hDχ hDθ
   have hC₁ := orbitGroup_J₁_eq D hDχ hDθ h1 he hDe hconj
   have hx := involX_mem_rankOneFix D hDχ hDθ h1 he hDe hconj
-  have hqs₂ := CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+  have hqs₂ := LocalAnalysis.GLTheoremA.T263.DX.open_of_native
     (isQuasisimple_orbitGroup_J₂ D hDχ hDθ h2)
   have hcard := card_orbitGroup_ne D hDχ hDθ h1 h2 hq hDe
   set u := rootDiagUnit TwistTag.E6.tag s with hu
@@ -831,7 +820,7 @@ theorem exists_twisted_layer (hp : p ≠ 2)
     rootSpan TwistTag.E6.tag k (kernelRoots (signMaskChar TwistTag.E6.tag 2)) with hMk
   set Fk := frobTwistGL TwistTag.E6.tag k p e (diagramMap TwistTag.E6 k) with hFk
   have hMG : Mk ≤ adjointGroup TwistTag.E6.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   set C₂ := (D.withOrbit J₂).orbitGroup with hC₂
   set L := C₂.map (MulAut.conj u⁻¹).toMonoidHom with hL
   have hLM : L ≤ fixedPointsIn Mk Fk := by
@@ -846,7 +835,7 @@ theorem exists_twisted_layer (hp : p ≠ 2)
     exact hm
   have hLR : L ≤ twistedR p k e := hLM.trans (inf_le_inf_right _ hMG)
   have hqL : CFSG.Open.IsQuasisimple ↥L :=
-    (open_isQuasisimple_congr (Subgroup.equivMapOfInjective C₂ (MulAut.conj u⁻¹).toMonoidHom
+    (Open.IsQuasisimple.congr (Subgroup.equivMapOfInjective C₂ (MulAut.conj u⁻¹).toMonoidHom
       (MulAut.conj u⁻¹).injective)).1 hqs₂
   have hLperf : L ≤ ⁅L, L⁆ := by
     have : Group.IsPerfect ↥L := ⟨hqL.1⟩

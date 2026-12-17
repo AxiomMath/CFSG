@@ -21,7 +21,7 @@ open Equiv Equiv.Perm Subgroup
 open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 theorem mem_zpowers_of_support_eq {x y : Perm (Fin 10)} (hx : x ∈ atilde) (hy : y ∈ atilde)
-    (hxs : x.support.card = 3) (hxy : y.support = x.support) : y ∈ Subgroup.zpowers x := by
+    (hxs : x.supportFinset.card = 3) (hxy : y.supportFinset = x.supportFinset) : y ∈ Subgroup.zpowers x := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
   obtain ⟨i', j', k', rfl⟩ := mem_atilde_iff.mp hy
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
@@ -138,7 +138,7 @@ private theorem isSylowOf_atilde_centralizer_phiA (F : A10Frame c) {a : G} (haA 
   have hφa_at : F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde := by
     rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr haA)
-  have hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3 := by
+  have hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq (F.P_le_L (F.A_le haA)), ha3]
   exact A10Perm.isSylowOf_atilde hφa_at (Or.inl hsuppa)
 
@@ -355,11 +355,11 @@ theorem two_le_pRank_inf_of_noncyclic_five (F : A10Frame c) {H : Subgroup G}
 private theorem phiA_conj_data (F : A10Frame c) {a b n : G}
     (haA : a ∈ F.A) (hbA : b ∈ F.A) (hnM : n ∈ D.M)
     (hna : n * a * n⁻¹ = b) (ha3 : F.deg (Subgroup.zpowers a) = 3) :
-    (F.phiA ⟨b, F.A_le_M hbA⟩).support =
+    (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset =
         Finset.map (Equiv.toEmbedding (F.phiA ⟨n, hnM⟩))
-          (F.phiA ⟨a, F.A_le_M haA⟩).support ∧
-      (F.phiA ⟨b, F.A_le_M hbA⟩).support.card = 3 ∧
-      (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3 ∧
+          (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ∧
+      (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset.card = 3 ∧
+      (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3 ∧
       F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde ∧
       F.phiA ⟨b, F.A_le_M hbA⟩ ∈ A10Perm.atilde := by
   have haM := F.A_le_M haA
@@ -371,12 +371,12 @@ private theorem phiA_conj_data (F : A10Frame c) {a b n : G}
       apply Subtype.ext
       exact hna.symm
     rw [hsub, map_mul, map_mul, map_inv]
-  have hsuppa : (F.phiA ⟨a, haM⟩).support.card = 3 := by
+  have hsuppa : (F.phiA ⟨a, haM⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq haL, ha3]
-  have hsuppb : (F.phiA ⟨b, F.A_le_M hbA⟩).support.card = 3 := by
-    rw [hφb_eq, Equiv.Perm.card_support_conj, ← F.deg_zpowers_eq haL, ha3]
+  have hsuppb : (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset.card = 3 := by
+    rw [hφb_eq, Equiv.Perm.card_supportFinset_conj, ← F.deg_zpowers_eq haL, ha3]
   refine ⟨?_, hsuppb, hsuppa, ?_, ?_⟩
-  · rw [hφb_eq, Equiv.Perm.support_conj]
+  · rw [hφb_eq, Equiv.Perm.supportFinset_conj]
   · rw [← F.map_A_phiA]
     exact Subgroup.mem_map_of_mem F.phiA (Subgroup.mem_subgroupOf.mpr haA)
   · rw [← F.map_A_phiA]
@@ -387,11 +387,11 @@ private theorem phiA_support_ne (F : A10Frame c) {a b n : G}
     (hnM : n ∈ D.M) (_hna : n * a * n⁻¹ = b)
     (hφa_at : F.phiA ⟨a, F.A_le_M haA⟩ ∈ A10Perm.atilde)
     (hφb_at : F.phiA ⟨b, F.A_le_M hbA⟩ ∈ A10Perm.atilde)
-    (hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).support.card = 3)
-    (_hsuppb_eq : (F.phiA ⟨b, F.A_le_M hbA⟩).support =
+    (hsuppa : (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset.card = 3)
+    (_hsuppb_eq : (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset =
       Finset.map (Equiv.toEmbedding (F.phiA ⟨n, hnM⟩))
-        (F.phiA ⟨a, F.A_le_M haA⟩).support) :
-    (F.phiA ⟨b, F.A_le_M hbA⟩).support ≠ (F.phiA ⟨a, F.A_le_M haA⟩).support := by
+        (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset) :
+    (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset ≠ (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset := by
   intro heq
   have hmem : F.phiA ⟨b, F.A_le_M hbA⟩ ∈
       Subgroup.zpowers (F.phiA ⟨a, F.A_le_M haA⟩) :=
@@ -400,12 +400,12 @@ private theorem phiA_support_ne (F : A10Frame c) {a b n : G}
 
 private theorem altOff_support_conj_le (F : A10Frame c) {H : Subgroup G} {a b n : G}
     (haA : a ∈ F.A) (hbA : b ∈ F.A) (hnH : n ∈ H) (hnM : n ∈ D.M)
-    (haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+    (haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
       ((H ⊓ D.M).subgroupOf D.M).map F.phiA)
-    (hsuppb_eq : (F.phiA ⟨b, F.A_le_M hbA⟩).support =
+    (hsuppb_eq : (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset =
       Finset.map (Equiv.toEmbedding (F.phiA ⟨n, hnM⟩))
-        (F.phiA ⟨a, F.A_le_M haA⟩).support) :
-    A10Perm.altOff (F.phiA ⟨b, F.A_le_M hbA⟩).support ≤
+        (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset) :
+    A10Perm.altOff (F.phiA ⟨b, F.A_le_M hbA⟩).supportFinset ≤
       ((H ⊓ D.M).subgroupOf D.M).map F.phiA := by
   let K₀ : Subgroup ↥D.M := (H ⊓ D.M).subgroupOf D.M
   have hK₀conj : K₀.map (MulAut.conj (⟨n, hnM⟩ : ↥D.M)).toMonoidHom = K₀ := by
@@ -446,7 +446,7 @@ private theorem altOff_support_conj_le (F : A10Frame c) {H : Subgroup G} {a b n 
 theorem le_M_of_not_weaklyClosed (F : A10Frame c) (hF : A10Facts F) {H : Subgroup G}
     (hH : CFSG.Open.IsTwoLocal H) (hAH : F.A ≤ H) {a : G} (haA : a ∈ F.A)
     (ha3 : F.deg (Subgroup.zpowers a) = 3)
-    (halt : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+    (halt : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
       ((H ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf D.M).map F.phiA)
     {h : G} (hh : h ∈ H) (hhA : h * a * h⁻¹ ∈ F.A) (hha : h * a * h⁻¹ ∉ Subgroup.zpowers a) :
     H ≤ D.M := by
@@ -465,7 +465,7 @@ theorem le_M_of_not_weaklyClosed (F : A10Frame c) (hF : A10Facts F) {H : Subgrou
   obtain ⟨hsuppb_eq, hsuppb, hsuppa, hφa_at, hφb_at⟩ :=
     phiA_conj_data F haA hbA hnM hna ha3
   have hsuppne := phiA_support_ne F haA hbA hha hnM hna hφa_at hφb_at hsuppa hsuppb_eq
-  have haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).support ≤
+  have haltA : A10Perm.altOff (F.phiA ⟨a, F.A_le_M haA⟩).supportFinset ≤
       ((H ⊓ D.M).subgroupOf D.M).map F.phiA :=
     halt.trans (Subgroup.map_mono (Subgroup.subgroupOf_mono D.M
       (inf_le_inf_left H (F.centralizer_le_M_of_deg_three hF haA ha3))))

@@ -7,7 +7,6 @@ public import CFSG.RankThree.PartOne.KE.CTTorus
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcRoots
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
@@ -21,13 +20,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -41,10 +38,12 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -93,7 +92,7 @@ private theorem langSeven_zpow_vec_mem_fixedCharTuples {τ : Tag} {L : Type} [Fi
     (fun k => ζ ^ x k) ∈ fixedCharTuples M Fr := by
   rw [mem_fixedCharTuples_iff]
   intro u
-  rw [rootChar_zpow, rootChar_zpow]
+  rw [LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct, LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct]
   have h1 : Units.map Fr.toMonoidHom (ζ ^ (x ⬝ᵥ u)) = ζ ^ (2 * (x ⬝ᵥ u)) := by
     rw [map_zpow]
     have : Units.map Fr.toMonoidHom ζ = ζ ^ 2 := Units.ext (by simp [hFr])
@@ -128,7 +127,7 @@ theorem langSeven_fc_E7 {L : Type} [Field L] (ζ : Lˣ)
     exact Int.dvd_of_emod_eq_zero h
   · intro j
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζ7, one_zpow]
-  · rw [rootChar_zpow, Ne, ← orderOf_dvd_iff_zpow_eq_one, hζ, ← langSeven_dotL_eq]
+  · rw [LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct, Ne, ← orderOf_dvd_iff_zpow_eq_one, hζ, ← langSeven_dotL_eq]
     intro h
     exact hne (Int.emod_eq_zero_of_dvd (by exact_mod_cast h))
 
@@ -148,7 +147,7 @@ theorem langSeven_fc_E8 {L : Type} [Field L] (ζ : Lˣ)
     exact Int.dvd_of_emod_eq_zero h
   · intro j
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζ7, one_zpow]
-  · rw [rootChar_zpow, Ne, ← orderOf_dvd_iff_zpow_eq_one, hζ, ← langSeven_dotL_eq]
+  · rw [LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct, Ne, ← orderOf_dvd_iff_zpow_eq_one, hζ, ← langSeven_dotL_eq]
     intro h
     exact hne (Int.emod_eq_zero_of_dvd (by exact_mod_cast h))
 

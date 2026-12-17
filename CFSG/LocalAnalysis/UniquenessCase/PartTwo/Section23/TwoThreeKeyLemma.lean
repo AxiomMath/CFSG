@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveRoot
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatCentMove.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KBorelSolv20_7.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatBorelIrr.Holds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,25 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Ctx23L
 
 variable {D : Data G} {Ch : Choice2011 G}
-
-private theorem map_normalizer_eq_inf {X : Type} [Group X] {H : Subgroup X} (K : Subgroup H) :
-    (Subgroup.normalizer K).map H.subtype =
-      H ⊓ Subgroup.normalizer ((K.map H.subtype : Subgroup X) : Set X) := by
-  have hK : K.map H.subtype ≤ H := Subgroup.map_subtype_le K
-  have hsub : (K.map H.subtype).subgroupOf H = K := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-    constructor
-    · rintro ⟨y, hy, hyx⟩
-      have hxy : y = x := H.subtype_injective hyx
-      rwa [hxy] at hy
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-  calc (Subgroup.normalizer K).map H.subtype
-      = ((Subgroup.normalizer (K.map H.subtype)).subgroupOf H).map H.subtype := by
-        rw [Subgroup.subgroupOf_normalizer_eq hK, hsub]
-    _ = Subgroup.normalizer (K.map H.subtype) ⊓ H := Subgroup.subgroupOf_map_subtype _ _
-    _ = H ⊓ Subgroup.normalizer (K.map H.subtype) := inf_comm _ _
 
 theorem barSub_eq_map_phiL (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) {X : Subgroup G}
     (hX : X ≤ c.L) :
@@ -59,7 +41,7 @@ theorem barSub_eq_map_phiL (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) {X : Sub
         (Subgroup.mem_subgroupOf (H := X) (K := c.L)).mp hx, rfl⟩
 
 theorem ne_bot_V (c : Ctx23L D Ch) : c.V ≠ ⊥ := fun h =>
-  uc22main1_Z_ne_bot D (le_bot_iff.mp (h ▸ uc22p22v_le_conjClosure c.N D.Z))
+  uc22main1_Z_ne_bot D (le_bot_iff.mp (h ▸ InS3.Campbell340.le_conjClosure_self c.N D.Z))
 
 noncomputable abbrev sylowStarImage (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     Subgroup (MulAut (c.W hV)) :=
@@ -115,7 +97,7 @@ theorem barSub_normalizer_eq (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     rw [← normalizer_map_sylow_eq (c.phiL hV) (c.phiL_surjective hV) SL, hSmap]
   rw [c.barSub_eq_map_phiL hV inf_le_left, hsub, hmapN]
   simpa [Ctx23L.sylowStarImage] using
-    map_normalizer_eq_inf (H := c.H hV) (c.sylowStar hV : Subgroup ↥(c.H hV))
+    cr23_map_normalizer (H := c.H hV) (c.sylowStar hV : Subgroup ↥(c.H hV))
 
 theorem imgTil_inf_centralizer_eq_fixV (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     imgTil (⊥ : Subgroup G) c.V hV
@@ -205,7 +187,7 @@ noncomputable abbrev infCentralizer (c : Ctx23L D Ch) : Subgroup G :=
   c.V ⊓ Subgroup.centralizer (((D.T ⊓ c.L : Subgroup G) : Set G))
 
 theorem Z_le_infCentralizer (c : Ctx23L D Ch) : D.Z ≤ c.infCentralizer :=
-  le_inf (uc22p22v_le_conjClosure c.N D.Z)
+  le_inf (InS3.Campbell340.le_conjClosure_self c.N D.Z)
     (((omegaOneCenterIn_le_inf_centralizer D.T).trans inf_le_right).trans
       (Subgroup.centralizer_le (inf_le_left : D.T ⊓ c.L ≤ D.T)))
 
@@ -403,7 +385,7 @@ theorem le_U0_of_natural (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
   have hBN : c.L ⊓ Subgroup.normalizer (((D.T ⊓ c.L : Subgroup G) : Set G)) ≤ c.N :=
     inf_le_left.trans (Ctx23L.L_le_N c)
   refine (c.le_of_inf_invariant hV hB (X := c.U0 ⊓ c.infCentralizer) inf_le_right
-    (le_inf (uc22p22v_le_conjClosure (c.N ⊓ D.M) D.Z) (c.Z_le_infCentralizer)) ?_).trans
+    (le_inf (InS3.Campbell340.le_conjClosure_self (c.N ⊓ D.M) D.Z) (c.Z_le_infCentralizer)) ?_).trans
     inf_le_left
   exact (le_inf ((le_inf hBN hBM).trans
     (uc22p22v_le_normalizer_conjClosure (c.N ⊓ D.M) D.Z))

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -125,14 +127,6 @@ theorem exists_two_index_notMem {S : Finset (Fin n)} (hS : S.card + 2 ≤ n) :
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 hc
   exact ⟨a, b, hab, Finset.mem_compl.1 ha, Finset.mem_compl.1 hb⟩
 
-theorem exists_index_notMem_of_card_lt {S : Finset (Fin n)} (hS : S.card < n) :
-    ∃ a : Fin n, a ∉ S := by
-  have hc : 0 < Sᶜ.card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    omega
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 hc
-  exact ⟨a, Finset.mem_compl.1 ha⟩
-
 theorem fieldNeighbourCover_rootTorus
     (hparam : ∀ (a b : Fin n) (hab : a ≠ b),
       Nonempty (FieldNeighbourParam e t ι σ (modelToG e (rootTorus (K := K) hab))
@@ -150,7 +144,7 @@ theorem fieldNeighbourCover_levTorus
       Nonempty (FieldNeighbourParam e t ι σ (modelToG e (levTorus (K := K) a)) ({a}ᶜ)))
     {s : ℕ} (hs : s + 1 ≤ n) : FieldNeighbourCover e t ι σ s := by
   intro S hS
-  obtain ⟨a, ha⟩ := exists_index_notMem_of_card_lt (S := S) (by omega)
+  obtain ⟨a, ha⟩ := exists_not_mem (s := S) (by omega)
   refine ⟨modelToG e (levTorus (K := K) a), {a}ᶜ, fun x hx => ?_, ⟨a, by simp⟩,
     modelToG_levTorus_le e ha, hparam a⟩
   simp only [Finset.mem_compl, Finset.mem_singleton]

@@ -12,21 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 
 variable {S : Type} [Group S] [Finite S]
 
-omit [Finite S] in
-theorem not_isCyclic_of_elemAbelian_four {Z : Subgroup S} (hZ : IsElemAbelian 2 Z)
-    (hZc : Nat.card Z = 4) : ¬ IsCyclic ↥Z := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have h1 : orderOf g = 4 := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, hZc]
-  have h2 : g ^ 2 = 1 := Subtype.ext (by simpa using hZ.2 g g.2)
-  have h3 := orderOf_dvd_of_pow_eq_one h2
-  rw [h1] at h3
-  omega
-
-omit [Finite S] in
-theorem isElemAbelian_two_mono {A B : Subgroup S} (hAB : A ≤ B) (hB : IsElemAbelian 2 B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono hB hAB
-
 theorem exists_four_le_center {P E : Subgroup S} (hEP : E ≤ P) (hE : IsElemAbelian 2 E)
     (hEcard : Nat.card E = 16) (hPN : P ≤ Subgroup.normalizer (E : Set S))
     (hidx : (P ⊓ Subgroup.centralizer (E : Set S)).relIndex P ≤ 2) :
@@ -149,7 +134,7 @@ theorem exists_four_le_center {P E : Subgroup S} (hEP : E ≤ P) (hE : IsElemAbe
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 2 h4
   refine ⟨K.map C.subtype, (Subgroup.map_subtype_le K).trans inf_le_left,
     ((Subgroup.map_subtype_le K).trans (le_inf (inf_le_left.trans hEP) inf_le_right)),
-    isElemAbelian_two_mono ((Subgroup.map_subtype_le K).trans inf_le_left) hE, ?_⟩
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le ((Subgroup.map_subtype_le K).trans inf_le_left) hE, ?_⟩
   rw [Subgroup.card_map_of_injective C.subtype_injective, hK]
   norm_num
 
@@ -179,7 +164,7 @@ theorem not_forall_isCyclic_center {P Z : Subgroup S} (hP : IsSylowTwoOf P ⊤)
     Subgroup.subgroupOfEquivOfLe hle
   have e2 : ↥(Z.subgroupOf P) ≃* ↥Z := Subgroup.subgroupOfEquivOfLe hZP
   have hcZ : IsCyclic ↥Z := isCyclic_of_surjective (e1.trans e2).toMonoidHom (e1.trans e2).surjective
-  exact not_isCyclic_of_elemAbelian_four hZe hZcard hcZ
+  exact ComponentClassification.HSFLit.Config.not_isCyclic_of_elemAbelian_four hZe hZcard hcZ
 
 theorem a23NoncyclicCenterFact_of (hcyc : A23CyclicCenterFact) (hsmall : A23SmallTwoRankFact) :
     A23NoncyclicCenterFact := by

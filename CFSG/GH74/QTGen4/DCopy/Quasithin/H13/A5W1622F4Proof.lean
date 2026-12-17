@@ -24,7 +24,7 @@ theorem c134Case4F_of_lemma45_F4 (h45 : C134Case4Lemma45Corr_F4) : C134Case4F_F4
     have := Fintype.one_lt_card (α := F)
     omega
   have h2 : (2 : F) = 0 := by
-    have h1 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h1 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h1
     exact pow_eq_zero_iff hn |>.mp h1
 

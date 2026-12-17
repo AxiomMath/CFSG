@@ -37,7 +37,7 @@ theorem K3_holds' :
   have hcardON : Nat.card (Y ⧸ Subgroup.center Y) = 460815505920 := by
     rw [Nat.card_congr e.toEquiv]
     change Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have hD : CFSG.AGLEmbedding.AbelianSylowDatum (Y ⧸ Subgroup.center Y) 3 :=
     CFSG.AGLEmbedding.AbelianSylowDatum.of_mulEquiv e.symm
       CFSG.AGLEmbedding.abelianSylowDatum_ON_three

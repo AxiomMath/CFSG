@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,17 +35,6 @@ theorem le_twoLocalPrimeRank {G : Type*} [Group G]
   rintro j ⟨H, -, rfl⟩
   exact pRank_le_card p H hp
 
-theorem inf_eq_bot_of_two_odd {G : Type*} [Group G]
-    [Finite G] {T N : Subgroup G} (hT : IsPGroup 2 T)
-    (hN : Odd (Nat.card N)) : T ⊓ N = ⊥ := by
-  obtain ⟨n, hn⟩ := (hT.to_le (inf_le_left : T ⊓ N ≤ T)).exists_card_eq
-  have hodd : Odd (Nat.card (T ⊓ N : Subgroup G)) :=
-    Odd.of_dvd_nat hN (card_dvd_of_le inf_le_right)
-  rw [hn] at hodd
-  rcases n with _ | n
-  · rw [pow_zero] at hn; exact card_eq_one.1 hn
-  · exact absurd hodd (by simp [Nat.odd_iff, pow_succ, Nat.mul_mod_left])
-
 theorem commute_of_comm_mem_odd {G : Type*} [Group G]
     [Finite G] {T E N : Subgroup G} (hT : IsPGroup 2 T)
     (hN : Odd (Nat.card N)) (hET : E ≤ normalizer (T : Set G))
@@ -54,7 +45,7 @@ theorem commute_of_comm_mem_odd {G : Type*} [Group G]
   have hcT : t * e * t⁻¹ * e⁻¹ ∈ T := by
     simpa [mul_assoc] using mul_mem ht h1
   have hc : t * e * t⁻¹ * e⁻¹ ∈ T ⊓ N := ⟨hcT, hcomm t ht e he⟩
-  rw [inf_eq_bot_of_two_odd hT hN, mem_bot] at hc
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd hT hN, mem_bot] at hc
   calc t * e = (t * e * t⁻¹ * e⁻¹) * (e * t) := by group
     _ = e * t := by rw [hc, one_mul]
 

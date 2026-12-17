@@ -9,6 +9,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeA
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKyNormal
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -78,7 +79,7 @@ theorem Ky_inf_Oz_le (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
   have hKyX : t.Ky ≤ t.Xz := t.Ky_le_Xz hK32 hGA hSp
   have hKyNormOz : t.Ky ≤ Subgroup.normalizer (t.Oz : Set G) :=
     hKyX.trans
-      (CFSG.ABGLocalTools.le_normalizer_map_subtype t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
+      (le_normalizer_map_subtype' t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
   have hN : t.Ky ≤ Subgroup.normalizer ((t.Ky ⊓ t.Oz : Subgroup G) : Set G) := by
     intro k hk
     exact Subgroup.inf_normalizer_le_normalizer_inf (H := t.Ky) (K := t.Oz)

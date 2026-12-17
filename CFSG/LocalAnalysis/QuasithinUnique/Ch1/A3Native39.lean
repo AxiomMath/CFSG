@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
 public import CFSG.Quasithin.Background.A3Structure39
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -101,7 +102,7 @@ theorem list_of_component_quotient
     have := congrArg e h
     simpa using this
   have hlist := CFSG.Milestones.cl_lit_sqtk_simple_list_section G hG.isSQTKCat H φ.ker hnonab
-  exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e.symm hlist
+  exact Quasithin.F6.sqtkSimpleList_of_mulEquiv e.symm hlist
 
 theorem a39_part1_of_schreier
     (hS : SchreierFactListCat) {G : Type} [Group G] (hG : SQTKHypCat G)

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporLatDcLin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import CFSG.Certificates.Kernel.SporLatDcLists
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -16,12 +17,6 @@ theorem sumN_eq_sum (l : List ℕ) : sumN l = l.sum := by
   induction l with
   | nil => rfl
   | cons a l ih => simp [sumN, ih]
-
-theorem sum_map_range (f : ℕ → ℕ) (m : ℕ) :
-    ((List.range m).map f).sum = ∑ j ∈ Finset.range m, f j := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
 
 theorem pairwise_of_ascN : ∀ {l : List ℕ}, ascN l = true → l.Pairwise (· < ·)
   | [], _ => List.Pairwise.nil

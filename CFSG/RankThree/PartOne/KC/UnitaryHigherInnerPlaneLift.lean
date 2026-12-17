@@ -12,30 +12,6 @@ open CFSG CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitia
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
   CFSG.RankThree.PartOne.KCUnitaryPlane
 
-theorem KCUnitaryPlane.exists_primitiveRoot_of_dvd {ℓ f p : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1) :
-    ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have := h.finite
-  have : Fintype K := Fintype.ofFinite K
-  classical
-  have hcard : Fintype.card Kˣ = ℓ ^ (2 * f) - 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h.card]
-  have hdvd : p ∣ Fintype.card Kˣ := by
-    rw [hcard]
-    have h1 : ℓ ^ (2 * f) - 1 = (ℓ ^ f - 1) * (ℓ ^ f + 1) := by
-      have hpos : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ h.prime.pos
-      obtain ⟨k, hk⟩ : ∃ k, ℓ ^ f = k + 1 := ⟨ℓ ^ f - 1, by omega⟩
-      rw [pow_mul', pow_two, hk]
-      simp only [Nat.add_sub_cancel]
-      rw [show (k + 1) * (k + 1) - 1 = k * (k + 2) by ring_nf; omega]
-    rw [h1]
-    exact Dvd.dvd.mul_left hpq _
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_eq_fintype_card])
-  refine ⟨(z : K), ?_⟩
-  rw [IsPrimitiveRoot.coe_units_iff, ← hz]
-  exact IsPrimitiveRoot.orderOf z
-
 theorem higher_unitary_inner_plane_commuting_lift_and_kernel_decomposition
     {ℓ f n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K) (hp : p.Prime)
     (hpℓ : p ≠ ℓ) (hn : 3 ≤ n) (hnp : n < p) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
@@ -84,7 +60,7 @@ theorem higher_unitary_inner_plane_commuting_lift_and_kernel_decomposition
     refine ⟨hpq, ?_, ?_⟩
     · have h1 := Nat.le_of_dvd (by omega) hpq
       omega
-    · obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+    · obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h hp hpq
       have : NeZero p := ⟨hp.ne_zero⟩
       have := h.finite
       have : Finite ↥Ahat := inferInstance

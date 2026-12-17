@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -294,9 +296,6 @@ theorem scalar_eq_of_smul_eq [Nonempty ι] {c d : K} (h : ∀ u : ι → K, c �
   have := congrFun (h (fun _ => 1)) i₀
   simpa using this
 
-theorem conj_eq_comm_mul (h y : G) : h * y * h⁻¹ = ⁅h, y⁆ * y := by
-  simp only [commutatorElement_def]; group
-
 omit [DecidableEq ι] in
 theorem comm_mem_Z_of_rho_one [Nonempty ι] (hΦ : IsChart Q Z X Φ a) (C : Subgroup G)
     (ρ : C →* Matrix (Fin 2) (Fin 2) K)
@@ -308,7 +307,7 @@ theorem comm_mem_Z_of_rho_one [Nonempty ι] (hΦ : IsChart Q Z X Φ a) (C : Subg
     have := Q.mul_mem (hCQ h h.2 y hy) (Q.inv_mem hy)
     simpa [commutatorElement_def, mul_assoc] using this
   have h2 := hρ h y hy
-  rw [h1, actM_one, conj_eq_comm_mul, hΦ.add _ hq y hy] at h2
+  rw [h1, actM_one, OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul, hΦ.add _ hq y hy] at h2
   exact (hΦ.zero_iff _ hq).mp (by simpa using h2)
 
 theorem rho_eq_one_of_mem_Q [Nonempty ι] (hΦ : IsChart Q Z X Φ a) (C : Subgroup G)
@@ -329,7 +328,7 @@ theorem rho_upper [Nonempty ι] (hΦ : IsChart Q Z X Φ a) {V : Subgroup G} (hVQ
     ρ h 0 0 = 1 ∧ ρ h 1 0 = 0 ∧ ρ h 1 1 = 1 := by
   have key : ∀ y ∈ Q, Φ ((h : G) * y * (h : G)⁻¹) = Φ ⁅(h : G), y⁆ + Φ y := by
     intro y hy
-    rw [conj_eq_comm_mul, hΦ.add _ (hVQ (hQV y hy)) y hy]
+    rw [OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul, hΦ.add _ (hVQ (hQV y hy)) y hy]
   have h2 : ∀ y ∈ Q, (Φ ⁅(h : G), y⁆).2 = 0 := fun y hy => (hsnd0 _ (hVQ (hQV y hy))).mpr (hQV y hy)
   have hrow : ∀ u w : ι → K, ρ h 1 0 • u + ρ h 1 1 • w = w := by
     intro u w
@@ -364,7 +363,7 @@ theorem rho_lower [Nonempty ι] (hΦ : IsChart Q Z X Φ a) {V' : Subgroup G} (hV
     ρ h 0 0 = 1 ∧ ρ h 0 1 = 0 ∧ ρ h 1 1 = 1 := by
   have key : ∀ y ∈ Q, Φ ((h : G) * y * (h : G)⁻¹) = Φ ⁅(h : G), y⁆ + Φ y := by
     intro y hy
-    rw [conj_eq_comm_mul, hΦ.add _ (hVQ (hQV y hy)) y hy]
+    rw [OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul, hΦ.add _ (hVQ (hQV y hy)) y hy]
   have h2 : ∀ y ∈ Q, (Φ ⁅(h : G), y⁆).1 = 0 := fun y hy => (hfst0 _ (hVQ (hQV y hy))).mpr (hQV y hy)
   have hrow : ∀ u w : ι → K, ρ h 0 0 • u + ρ h 0 1 • w = u := by
     intro u w

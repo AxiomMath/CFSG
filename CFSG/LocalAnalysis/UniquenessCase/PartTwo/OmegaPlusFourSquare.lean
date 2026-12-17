@@ -22,12 +22,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
@@ -35,13 +33,14 @@ public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -70,14 +69,6 @@ noncomputable def statedProjStatedOmegaFourEquiv (K : Type) [Field K] [CharP K 2
       (Q := CFSG.LieType.Universal.Spin.quadPlus 2 K) (Q₀ := StatedQuadPlus 2 K)
       (CFSG.LieType.Universal.Spin.coe_quadPlus 2 K) hv)).trans
     QuotientGroup.quotientBot
-
-theorem nonempty_statedOmegaFour_mulEquiv_prod {K : Type} [Field K] [Finite K] [CharP K 2]
-    (h4 : 4 ≤ Nat.card K) :
-    Nonempty (↥(StatedOmega (StatedQuadPlus 2 K)) ≃*
-      ↥(StatedSL 2 K) × ↥(StatedSL 2 K)) := by
-  obtain ⟨e⟩ := CFSG.Quasithin.G11.P3Ortho.Om4.iso_of_card K h4
-  exact ⟨e.trans (MulEquiv.prodCongr (specialLinearGroupEquivStatedSL 2 K)
-    (specialLinearGroupEquivStatedSL 2 K))⟩
 
 theorem isL2Square_of_isOmegaPlus {X : Type} [Group X] {a : ℕ} (ha : 2 ≤ a)
     (h : IsOmegaPlus X 4 a) : UC22.IsL2Square X a := by

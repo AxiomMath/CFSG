@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20v
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_prime_seven_le_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) (h3 : 3
   have hne5 : r ≠ 5 := by
     intro h
     subst h
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20v_not_five_dvd_sub_one hn
+    exact five_not_dvd_two_pow_sub_one hn
       hrdvd
   have hr7 : 7 ≤ r := by
     have hr2 : 2 ≤ r := hr.two_le

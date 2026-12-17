@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.StronglyEmbedded.Catalog.Suzuki
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,22 +23,9 @@ theorem suzukiTitsAut_apply (m : ℕ) (x : GaloisField 2 (2 * m + 1)) :
     suzukiTitsAut m x = x ^ 2 ^ (m + 1) :=
   rfl
 
-theorem card_suzukiMatrixGroup {m : ℕ} (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) :=
-  (CFSG.BenderSuzuki.External.huppert_blackburn_XI_3_3 m hm (suzukiTitsAut m)
-    (suzukiTitsAut_apply m)).2.2.2.2.2.2.1
-
-theorem two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  induction m with
-  | zero => rfl
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
-
 theorem not_three_dvd_card_suzukiMatrixGroup {m : ℕ} (hm : 0 < m) :
     ¬ 3 ∣ Nat.card (SuzukiMatrixGroup m) := by
-  rw [card_suzukiMatrixGroup hm]
+  rw [Quasithin.opq4d_card_suzukiMatrixGroup hm]
   set q := 2 ^ (2 * m + 1) with hq
   have h3 : q % 3 = 2 := two_pow_odd_mod_three m
   have h1 : 1 ≤ q := Nat.one_le_two_pow

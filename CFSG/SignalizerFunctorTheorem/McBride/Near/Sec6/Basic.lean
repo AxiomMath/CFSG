@@ -73,20 +73,6 @@ theorem exists_conj_eq_of_mem_lcal_thetaOf
     ∃ g ∈ dsub A θ ⊔ A, J' = J.map (MulAut.conj g).toMonoidHom :=
   h.exists_conj_eq_of_mem_lcal_kOf (h.thetaOf_mem_cset_bot hBA hB hns) hJ hJ'
 
-theorem lemma64
-    (h : Counterexample p A θ) {B : Subgroup G} (hB : B ∈ rSetN p A θ 2) :
-    (⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), kOf (θ b)) = wsub p A θ :=
-  h.iSup_kOf_apply_eq_wsub hB
-
-theorem lemma65
-    (h : Counterexample p A θ) {F : Subgroup G} (hF : F ∈ rSetN p A θ 1) :
-    ∃ B ∈ rSetN p A θ 2, F ≤ B :=
-  h.exists_rSetN_two_ge_of_one hF
-
-theorem rSetN_two_nonempty
-    (h : Counterexample p A θ) : (rSetN p A θ 2).Nonempty :=
-  h.rSetN_two_nonempty_aux
-
 theorem lemma66
     (h : Counterexample p A θ) {B B' : Subgroup G} (hB : B ∈ rSet p A θ)
     (hB' : B' ∈ rSet p A θ) :

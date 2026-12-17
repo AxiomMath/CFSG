@@ -46,7 +46,7 @@ theorem key_component (hud : UnitaryFieldData p f K) (r ε : ℕ) {X : Subgroup 
       apply hypIota_injective hud r ε
       rw [he, hyz]
       exact hzψ
-  have h1 := CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective (hypIota hud r ε)
+  have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective (hypIota hud r ε)
     (hypIota_injective hud r ε) hX
   rw [hmap] at h1
   refine isComponentOf_of_normal_le h1 inf_le_right ?_
@@ -324,19 +324,6 @@ theorem su4_rep (hp : p ≠ 2) (α : MulAut (hypPSU hud 2 0)) (hα : orderOf α 
     exact Or.inl ⟨A, hA, hx, hΦ, hid rfl⟩
   · obtain ⟨c, hc0, hAc⟩ := hbar hσ
     exact Or.inr ⟨A, σ, hσ, hA, hx, c, hc0, hΦ, hAc⟩
-
-theorem orderOf_mul_of_commute {G : Type*} [Group G] {a b : G} (ha : orderOf a = 2)
-    (hb : orderOf b = 2) (hcomm : a * b = b * a) (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ha2 : a ^ 2 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hb2 : b ^ 2 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-  refine orderOf_eq_prime ?_ ?_
-  · rw [(show Commute a b from hcomm).mul_pow, ha2, hb2, one_mul]
-  · intro h1
-    apply hne
-    have h3 : b = a⁻¹ := eq_inv_of_mul_eq_one_right h1
-    rw [h3]
-    exact eq_inv_iff_mul_eq_one.mpr (by rw [← pow_two]; exact ha2)
 
 end Triple
 

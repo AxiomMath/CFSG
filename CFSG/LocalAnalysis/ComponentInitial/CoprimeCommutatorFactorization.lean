@@ -107,3 +107,41 @@ theorem coprime_pgroup_commutator_factorization {p : ℕ} (hp : p.Prime) [Finite
     exact gen_mem_actionCommutator hdc a
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.RankThree.GroupTheory.SteinbergBM
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {A : Type*} [Group A]
+
+public theorem smul_mem_actionCommutator_of_invariant {X : Type*} [Group X] [MulDistribMulAction A X]
+    {K : Subgroup X} (hK : ∀ a : A, ∀ x ∈ K, a • x ∈ K) (a : A) {x : X}
+    (hx : x ∈ actionCommutator A K) : a • x ∈ actionCommutator A K := by
+  have hle : actionCommutator A K ≤
+      (actionCommutator A K).comap (MulDistribMulAction.toMonoidHom X a) := by
+    refine (closure_le _).2 ?_
+    rintro _ ⟨h, hh, b, rfl⟩
+    change a • (h⁻¹ * (b • h)) ∈ actionCommutator A K
+    have e : a • (h⁻¹ * (b • h)) = (a • h)⁻¹ * ((a * b * a⁻¹) • (a • h)) := by
+      rw [smul_mul', smul_inv', ← mul_smul, ← mul_smul, inv_mul_cancel_right]
+    rw [e]
+    exact gen_mem_actionCommutator (hK a h hh) _
+  exact hle hx
+
+end CFSG.RankThree.GroupTheory.SteinbergBM
+
+namespace CFSG.RankThree.GroupTheory.SteinbergBM
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {A : Type*} [Group A]
+
+public theorem actionCommutator_le_of_invariant {X : Type*} [Group X] [MulDistribMulAction A X]
+    {K : Subgroup X} (hK : ∀ a : A, ∀ x ∈ K, a • x ∈ K) : actionCommutator A K ≤ K := by
+  refine (closure_le _).2 ?_
+  rintro _ ⟨h, hh, a, rfl⟩
+  exact K.mul_mem (K.inv_mem hh) (hK a h hh)
+
+end CFSG.RankThree.GroupTheory.SteinbergBM

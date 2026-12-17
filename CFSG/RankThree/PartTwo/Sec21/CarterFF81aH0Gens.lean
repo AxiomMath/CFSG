@@ -41,7 +41,7 @@ theorem FF81Hyp.exists_H0_generators_of_actions (h : FF81Hyp b L)
       (h₁ : n * b₁ * n⁻¹ ∈ B) (h₂ : n * b₂ * n⁻¹ ∈ B) (h₃ : n * b₃ * n⁻¹ ∈ B) :
       n ∈ Nor B := by
     show n ∈ Nor (Subgroup.closure ({b, b₁, b₂, b₃} : Set G))
-    refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+    refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
     intro x hx
     rcases hx with rfl | rfl | rfl | rfl
     · rw [hnb]

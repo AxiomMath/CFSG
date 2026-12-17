@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Permutation_2
 
 public section
 
@@ -24,16 +25,11 @@ theorem diagU_gram (σ : K ≃+* K) {d : Fin n → Kˣ}
     simp [h i]
   · simp [hj]
 
-theorem antidiag_eq_permMatrix : (antidiag n : Matrix (Fin n) (Fin n) K) =
-    (Fin.revPerm : Equiv.Perm (Fin n)).permMatrix K := by
-  ext i j
-  simp [antidiag, PEquiv.toMatrix_apply, eq_comm]
-
 theorem permGL_gram (σ : K ≃+* K) (τ : Equiv.Perm (Fin n))
     (h : ∀ i, τ (Fin.rev i) = Fin.rev (τ i)) :
     conjTr σ ((permGL τ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * antidiag n *
       ((permGL τ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = antidiag n := by
-  rw [coe_permGL, antidiag_eq_permMatrix, conjTr]
+  rw [coe_permGL, ClassicalGroups.SUnThreeLocal.antidiag_eq_permMatrix, conjTr]
   have hm : ((τ⁻¹).permMatrix K).map σ = (τ⁻¹).permMatrix K := by
     ext i j
     simp only [Matrix.map_apply, PEquiv.toMatrix_apply]

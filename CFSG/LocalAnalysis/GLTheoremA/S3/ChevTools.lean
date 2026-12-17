@@ -14,7 +14,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator
   (fixSubgroup mem_fixSubgroup glaPComponent_map_fixSubgroup)
-open CFSG.ComponentClassification.OuterAutomorphisms (inner centerQuotient_conj)
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.PerfectAutomorphisms
   (centerQuotientHom centerQuotientHom_injective onCenterQuotient_apply_mk
     hom_eq_id_of_central_displacement)
@@ -57,21 +57,6 @@ theorem chevAut_chevQuotHom (p : ℕ) (K : Subgroup G) (γ : ↥(Subgroup.normal
     ((QuotientGroup.mk' (Subgroup.center (PQuot p K))) (pQuotHom p K k)) = _
   rw [onCenterQuotient_apply_mk, barAut_pQuotHom]
   rfl
-
-theorem chev_mem_glaPPrimeCoreOf_iff {p : ℕ} {L : Subgroup G} {x : G} (hx : x ∈ L) :
-    x ∈ GLAPPrimeCoreOf p L ↔ (⟨x, hx⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    exact this ▸ hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
-theorem chev_conj_mem_glaPPrimeCoreOf {p : ℕ} {L : Subgroup G} {l y : G} (hl : l ∈ L)
-    (hy : y ∈ GLAPPrimeCoreOf p L) : l * y * l⁻¹ ∈ GLAPPrimeCoreOf p L := by
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
-  exact Subgroup.mem_map.2 ⟨⟨l, hl⟩ * z * (⟨l, hl⟩ : ↥L)⁻¹,
-    (GLAPPrimeCore.normal p ↥L).conj_mem z hz ⟨l, hl⟩, rfl⟩
 
 theorem chev_coe_normalizerMonoidHom {L : Subgroup G} (γ : ↥(Subgroup.normalizer (L : Set G)))
     (x : ↥L) : ((L.normalizerMonoidHom γ x : ↥L) : G) = (γ : G) * (x : G) * (γ : G)⁻¹ := rfl
@@ -197,7 +182,7 @@ theorem chevAut_mem_inner_iff [Finite G] {p : ℕ} (hp : p.Prime) {X K : Subgrou
     exact mem_inner_of_centerQuotientHom_mem h
   · rintro ⟨k, hk⟩
     refine ⟨QuotientGroup.mk' (Subgroup.center (PQuot p K)) k, ?_⟩
-    rw [← centerQuotient_conj, hk]
+    rw [← ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, hk]
     rfl
 
 theorem chevAut_pow_eq_one (p : ℕ) (K : Subgroup G) {a : G}
@@ -222,7 +207,7 @@ theorem chevAut_pow_eq_one (p : ℕ) (K : Subgroup G) {a : G}
   inv_mem' := by
     rintro a ⟨ha, hLa⟩
     refine ⟨Subgroup.inv_mem _ ha, ?_⟩
-    rw [commutatorElement_inv_right]
+    rw [comm_inv_right_eq]
     have hinv := Subgroup.inv_mem _ ha
     have := (Subgroup.mem_normalizer_iff.1
       (normalizer_le_normalizer_glaPPrimeCoreOf p L hinv) ⁅l, a⁆⁻¹).1
@@ -559,12 +544,6 @@ section OneElement
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem chev_isChevSimple_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsChevSimple p T) : IsChevSimple p S := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
-
 theorem chev_pSimple_simple_nonabelian (hp : p.Prime) {X K : Subgroup G} (hK : GLAPComponent p X K) :
     IsSimpleGroup (PSimple p K) ∧ ∃ a b : PSimple p K, a * b ≠ b * a := by
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hK
@@ -578,7 +557,7 @@ theorem chev_one_element (hp : p.Prime) (hD : KDChevDown p) (hU : KDChevUnique p
     (∀ L L' : Subgroup G, GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set G)) L →
       GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set G)) L' → L = L') := by
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
-  have hap' : IsPGroup p (Subgroup.zpowers a) := isPGroup_zpowers_of_pow_eq_one hap
+  have hap' : IsPGroup p (Subgroup.zpowers a) := ggIsPGroup_zpowers hap
   have hα : chevAut p K ⟨a, ha⟩ ^ p = 1 := chevAut_pow_eq_one p K ha hap
   refine ⟨fun L hL => ?_, fun L L' hL hL' => ?_⟩
   · obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp ha hap' hL
@@ -595,7 +574,7 @@ theorem chev_one_element_inner (hp : p.Prime) (hI : KDChevInner p) {X K : Subgro
     ¬ GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set G)) L := by
   intro hL
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
-  have hap' : IsPGroup p (Subgroup.zpowers a) := isPGroup_zpowers_of_pow_eq_one hap
+  have hap' : IsPGroup p (Subgroup.zpowers a) := ggIsPGroup_zpowers hap
   have hα : chevAut p K ⟨a, ha⟩ ^ p = 1 := chevAut_pow_eq_one p K ha hap
   have hα1 : chevAut p K ⟨a, ha⟩ ≠ 1 := fun h => hnc ((chevAut_eq_one_iff hp hK ha).1 h)
   have hαin : chevAut p K ⟨a, ha⟩ ∈ inner (PSimple p K) := (chevAut_mem_inner_iff hp hK ha).2 hin
@@ -640,9 +619,9 @@ theorem glaPComponent_le_glaPLayer_centralizer_singleton (hp : p.Prime) (hB : LB
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) {a : G} (ha : a ∈ A) {J : Subgroup G}
     (hJ : GLAPComponent p (K ⊓ Subgroup.centralizer (A : Set G)) J) :
     J ≤ GLAPLayer p (K ⊓ Subgroup.centralizer ({a} : Set G)) := by
-  have hApg : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hApg : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   have hYK : K ⊔ A ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hAK
-  have hY : CFSG.Open.IsKGroup ↥(K ⊔ A) := chevTools_isKGroup_sup hp hK hAK hApg
+  have hY : CFSG.Open.IsKGroup ↥(K ⊔ A) := chevTools_isKGroup_sup_of_prime hp hK hAK hApg
   have hX' : CFSG.Open.IsKGroup ↥((K ⊔ A) ⊓ Subgroup.centralizer ({a} : Set G)) :=
     CFSG.Open.IsKGroup.of_le hY inf_le_left
   have hAX' : A ≤ (K ⊔ A) ⊓ Subgroup.centralizer ({a} : Set G) := by
@@ -672,7 +651,7 @@ theorem glaPComponent_le_glaPLayer_centralizer_singleton (hp : p.Prime) (hB : LB
   have hJY := glaPComponent_of_isSubnormal' hp hsub hJ
   have hJL : J ≤ GLAPLayer p ((K ⊔ A) ⊓ Subgroup.centralizer (A : Set G)) := le_sSup hJY
   refine hJL.trans (h1.trans (sSup_le fun L hL => ?_))
-  have hLK : L ≤ K := chevTools_perfect_le_of_sup hp hAK hApg (hL.1.trans inf_le_left)
+  have hLK : L ≤ K := chevTools_perfect_le_of_sup_of_prime hp hAK hApg (hL.1.trans inf_le_left)
     (glaPComponent_perfect hL)
   have hLK' : L ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := le_inf hLK (hL.1.trans inf_le_right)
   exact le_sSup (glaPComponent_of_le hp hL hLK' (inf_le_inf_right _ le_sup_left))
@@ -707,49 +686,11 @@ theorem chev_mem_inner_of_central_surjective {Q Q' : Type*} [Group Q] [Group Q']
   calc q₀ * q * q₀⁻¹ = q₀ * (q₀⁻¹ * θ q * q₀⁻¹⁻¹) * q₀⁻¹ := by rw [h2]
     _ = θ q := by group
 
-theorem chev_center_eq_bot_of_simple_nonabelian {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center T := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 end Inner
 
 section Chain
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-theorem inf_glaPPrimeCoreOf_le (hp : p.Prime) {H K : Subgroup G} (hHK : H ≤ K) :
-    H ⊓ GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p H := by
-  set O := GLAPPrimeCoreOf p K with hO
-  set N0 : Subgroup ↥H := O.subgroupOf H with hN0
-  have hnorm : N0.Normal := by
-    refine ⟨fun n hn h' => ?_⟩
-    show ((h' * n * h'⁻¹ : ↥H) : G) ∈ O
-    have := (Subgroup.mem_normalizer_iff.1
-      (le_normalizer_glaPPrimeCoreOf p K (hHK h'.2)) (n : G)).1 hn
-    simpa using this
-  have hdvd : Nat.card N0 ∣ Nat.card O := by
-    have h1 : N0.map H.subtype = H ⊓ O := by
-      rw [hN0, ← Subgroup.inf_subgroupOf_right O H]
-      rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_right : O ⊓ H ≤ H)]
-      exact inf_comm _ _
-    have h2 : Nat.card (N0.map H.subtype) = Nat.card N0 :=
-      Subgroup.card_map_of_injective H.subtype_injective
-    rw [← h2, h1]
-    exact Subgroup.card_dvd_of_le inf_le_right
-  have hcop : Nat.Coprime p (Nat.card N0) :=
-    (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd =>
-      CFSG.LocalAnalysis.GLTheoremB.not_dvd_card_glaPPrimeCoreOf hp K (hd.trans hdvd)
-  have : Fact p.Prime := ⟨hp⟩
-  have hle : N0 ≤ GLAPPrimeCore p ↥H := le_sSup ⟨hnorm, hcop⟩
-  intro x hx
-  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx.2), rfl⟩
 
 theorem centMod_of_le (hp : p.Prime) {K₁ K : Subgroup G} (hK₁K : K₁ ≤ K) {b : G}
     (hb : b ∈ Subgroup.normalizer (K₁ : Set G)) (hbK : CentMod p K b) : CentMod p K₁ b := by
@@ -758,12 +699,12 @@ theorem centMod_of_le (hp : p.Prime) {K₁ K : Subgroup G} (hK₁K : K₁ ≤ K)
   have h1 : ⁅l, b⁆ ∈ K₁ := by
     have := K₁.mul_mem hl ((Subgroup.mem_normalizer_iff.1 hb l⁻¹).1 (K₁.inv_mem hl))
     simpa [commutatorElement_def, mul_assoc] using this
-  exact inf_glaPPrimeCoreOf_le hp hK₁K ⟨h1, (centMod_iff.1 hbK).2 l (hK₁K hl)⟩
+  exact HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hK₁K ⟨h1, (centMod_iff.1 hbK).2 l (hK₁K hl)⟩
 
 omit [Finite G] in
 theorem centMod_of_le_centralizer {K₁ : Subgroup G} {a : G}
     (h : K₁ ≤ Subgroup.centralizer ({a} : Set G)) : CentMod p K₁ a :=
-  centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun _k hk =>
+  Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun _k hk =>
     Subgroup.mem_centralizer_singleton_iff.1 (h hk))
 
 theorem inf_centModSubgroup_le (hp : p.Prime) {K K₁ A : Subgroup G} {a : G}
@@ -776,3 +717,71 @@ theorem inf_centModSubgroup_le (hp : p.Prime) {K K₁ A : Subgroup G} {a : G}
 end Chain
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1415
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup glaPComponent_map_fixSubgroup)
+open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient_apply_mk)
+variable {K : Type} [Group K] [Finite K] {p : ℕ}
+
+public theorem center_transfer (hp : p.Prime) (x : MulAut K) {J : Subgroup K}
+    (hJ : GLAPComponent p (fixSubgroup x) J) :
+    GLAPComponent p (fixSubgroup (centerQuotientHom K x))
+        (J.map (QuotientGroup.mk' (Subgroup.center K))) ∧
+      Nonempty (PSimple p J ≃* PSimple p (J.map (QuotientGroup.mk' (Subgroup.center K)))) := by
+  have hπs : Function.Surjective (QuotientGroup.mk' (Subgroup.center K)) :=
+    QuotientGroup.mk'_surjective _
+  have hker : (QuotientGroup.mk' (Subgroup.center K)).ker ≤ Subgroup.center K :=
+    (QuotientGroup.ker_mk' _).le
+  have hαβ : ∀ k, QuotientGroup.mk' (Subgroup.center K) (x k) =
+      centerQuotientHom K x (QuotientGroup.mk' (Subgroup.center K) k) :=
+    fun k => (onCenterQuotient_apply_mk x k).symm
+  have hJ' := glaPComponent_map_fixSubgroup _ hker x _ hαβ hπs hp hJ
+  exact ⟨hJ', CFSG.LocalAnalysis.GLTheoremA.nonempty_pSimple_equiv_map hp _ hJ hJ'⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1415
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265F3
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S265F3.ker_chevQuotHom_le_center' {p : ℕ} {S : Subgroup Ω} (hcore : GLAPPrimeCore p ↥S = ⊥) :
+    (chevQuotHom p S).ker ≤ Subgroup.center ↥S := by
+  intro x hx
+  rw [Subgroup.mem_center_iff]
+  intro s
+  have hx' : pQuotHom p S x ∈ Subgroup.center (PQuot p S) := by
+    rw [MonoidHom.mem_ker] at hx
+    have h : (QuotientGroup.mk' (Subgroup.center (PQuot p S))) (pQuotHom p S x) = 1 := hx
+    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
+  have hc : pQuotHom p S (s * x * s⁻¹ * x⁻¹) = 1 := by
+    rw [map_mul, map_mul, map_mul, map_inv, map_inv,
+      Subgroup.mem_center_iff.1 hx' (pQuotHom p S s)]
+    group
+  have hk : s * x * s⁻¹ * x⁻¹ ∈ (pQuotHom p S).ker := hc
+  rw [ker_pQuotHom, hcore, Subgroup.mem_bot] at hk
+  calc s * x = s * x * s⁻¹ * x⁻¹ * x * s := by group
+    _ = x * s := by rw [hk]; group
+
+end CFSG.LocalAnalysis.GLTheoremA.S265F3
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265A
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem pQuotHom_injective {S : Subgroup Ω} (hcore : GLAPPrimeCore 3 ↥S = ⊥) :
+    Function.Injective (pQuotHom 3 S) := by
+  rw [← MonoidHom.ker_eq_bot_iff]
+  show (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)).ker = ⊥
+  rw [QuotientGroup.ker_mk', hcore]
+
+end CFSG.LocalAnalysis.GLTheoremA.S265A

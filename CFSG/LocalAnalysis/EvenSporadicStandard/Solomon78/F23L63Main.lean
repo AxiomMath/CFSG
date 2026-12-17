@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23L63Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23Setting
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem fi23Lemma63_proved : Fi23Lemma63 := by
     refine ⟨φ₀ d, hu, ?_, ?_⟩
     · rw [orderOf_injective φ₀ hφ₀ d]
       exact CFSG.Sporadic.Fi23.orderOf_d
-    · rw [@CFSG.EvenSporadicStandard.Induction.fi23_card_inf_centralizer_eq G J _ (inferInstance)
+    · rw [@fi23_card_inf_centralizer_eq G J _ (inferInstance)
         L ψ (φ₀ d) hu]
       have : ψ ⟨φ₀ d, hu⟩ = d := by
         have h : (⟨φ₀ d, hu⟩ : ↥L) = ψ.symm d := Subtype.ext (hφ₀ψ d)
@@ -53,7 +54,7 @@ theorem fi23Lemma63_proved : Fi23Lemma63 := by
     have h1 : orderOf (ψ ⟨u, huL⟩) = 2 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hu2]
     have h2 : Nat.card ↥(centralizer ({ψ ⟨u, huL⟩} : Set J)) = 129123503308800 := by
-      rw [← @CFSG.EvenSporadicStandard.Induction.fi23_card_inf_centralizer_eq G J _
+      rw [← @fi23_card_inf_centralizer_eq G J _
         (inferInstance) L ψ u huL]
       exact hcard
     obtain ⟨c, hc⟩ := isConj_iff.1

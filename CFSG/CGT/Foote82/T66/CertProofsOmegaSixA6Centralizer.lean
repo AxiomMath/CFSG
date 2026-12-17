@@ -6,6 +6,7 @@ public import Certificates.Certificate919004
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,21 +18,9 @@ open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.ClassicalInvolution.S
   CFSG.RankThree.PartTwo Equiv
 open scoped commutatorElement
 
-theorem reflCheck_holds : reflCheck () = true :=
-  Certificates.certificate919004.1
-
-theorem oEnumCheck_holds : oEnumCheck () = true :=
-  Certificates.certificate919004.2.1
-
-theorem classCheck_holds : classCheck () = true :=
-  Certificates.certificate919004.2.2.2.1
-
-theorem centCheck_holds : centCheck () = true :=
-  Certificates.certificate919004.2.2.2.2
-
 theorem reflCheck_spec :
     isomB rMat = true ∧ rMat * rMat = 1 ∧ rAMat * rAMat = 1 ∧ rBMat * rBMat = 1 := by
-  have h := reflCheck_holds
+  have h := CFSG.KD.OmegaSix.reflCheck_ok
   simp only [reflCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -53,7 +42,7 @@ theorem card_orthogonalMinus_two :
     Nat.card ↥(CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1) = 51840 := by
   have hQ := CFSG.LieType.Universal.Spin.coe_quadMinus 3 (ZMod 2) (1 : ZMod 2) 1
   have hO := (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus (K := ZMod 2) 2
-    Sec19.SimsTheoremC.irreducible_one_one).2
+    omHirrZ).2
   rw [Nat.card_zmod] at hO
   have h1 : CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 =
       (TauCeti.QuadraticMap.orthogonalGroup
@@ -105,7 +94,7 @@ theorem closure_genOGL_le :
 
 theorem oEnum_spec :
     enumOK (oEnum ()) (genO ()) = true ∧ (oEnum ()).elems.size = 51840 := by
-  have h := oEnumCheck_holds
+  have h := CFSG.KD.OmegaSix.oEnumCheck_ok
   simp only [oEnumCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -136,7 +125,7 @@ theorem exists_conj_rep
     {X : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)} (hX : X ∈ omegaMinusTwo 2) (hX2 : X * X = 1)
     (hX1 : X ≠ 1) :
     ∃ g ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1, g * rAGL * g⁻¹ = X ∨ g * rBGL * g⁻¹ = X := by
-  have h := classCheck_holds
+  have h := CFSG.KD.OmegaSix.classCheck_ok
   simp only [classCheck, Bool.and_eq_true, Array.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     beq_iff_eq, beq_eq_false_iff_ne] at h
   obtain ⟨⟨hA, hB⟩, hall⟩ := h
@@ -193,7 +182,7 @@ theorem rank_sub_one_of_rank1 {t : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
         exact Submodule.subset_span rfl
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact ⟨cvec k, by rw [mulVecLin_apply, sub_one_mulVec_cvec t hk, hkc]⟩
-  rw [Matrix.rank, hrange]
+  rw [← Matrix.finrank_range_mulVecLin, hrange]
   exact finrank_span_singleton (K := ZMod 2) (cvec_ne_zero hc hc0)
 
 theorem rank_conj_sub_one (g t : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) :
@@ -245,7 +234,7 @@ theorem rank_of_centCheck
     (htx : t * x = x * t) (hty : t * y = y * t) :
     ((t : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) - 1).rank = 1 := by
   apply rank_sub_one_of_rank1
-  have h := centCheck_holds
+  have h := CFSG.KD.OmegaSix.centCheck_ok
   unfold centCheck at h
   rw [List.all_eq_true] at h
   have hxm : glCode x ∈ [marr rAMat, marr rBMat] := by
@@ -325,7 +314,7 @@ theorem omegaMinusSixA6Centralizer_holds :
       split_ifs <;> rfl
     rw [hw', ← map_list_prod, a6Rels_hold w hw, map_one]
   have hY' : g⁻¹ * Y * g ∈ omegaMinusTwo 2 := by
-    have := conj_mem_omegaMinusTwo hginv hY
+    have := CaseII.conj_mem_omega hginv hY
     rwa [inv_inv] at this
   have ht' : g⁻¹ * t * g ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 :=
     mul_mem (mul_mem hginv ht) hg
@@ -351,5 +340,6 @@ theorem omegaMinusSixA6Centralizer_holds :
   have hrank := rank_of_centCheck hx hY' hrel ht' ht1' (hcomm X htX) (hcomm Y htY)
   have h := rank_conj_sub_one g (g⁻¹ * t * g)
   rw [show g * (g⁻¹ * t * g) * g⁻¹ = t by group, hrank] at h
+  rw [Matrix.finrank_range_mulVecLin]
   exact h
 end CFSG.CGT.Foote82

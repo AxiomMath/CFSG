@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.NativeFacts
 public import CFSG.Monster.B.GSide.HInnerFusionI3
 public import CFSG.Monster.B.GSide.EdgeHom
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4U62
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,11 +44,6 @@ theorem card_dvd_two_mul_card_map {G G' : Type*} [Group G] [Group G'] [Finite G]
   rw [← h1]
   exact Nat.mul_dvd_mul_right (hker.trans hπ) _
 
-theorem map_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map e.toMonoidHom = commutator H := by
-  rw [_root_.commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective, ← _root_.commutator_def]
-
 theorem pow_dvd_card_centralizer_of_double_cover {S A H : Type*} [Group S] [Group A] [Group H]
     [Finite A] {k : ℕ} (εE : commutator A ⧸ center (commutator A) ≃* S)
     (hE2 : Nat.card (center (commutator A)) = 2)
@@ -70,7 +67,7 @@ theorem pow_dvd_card_centralizer_of_double_cover {S A H : Type*} [Group S] [Grou
     rw [← hπker, MonoidHom.mem_ker, map_pow, pow_two, hx2])
   have ha1 : a ≠ 1 := fun h => hx1 (by rw [h, map_one])
   have huH : φ.symm (a : A) ∈ commutator H := by
-    rw [← map_commutator_mulEquiv φ.symm]
+    rw [← sk_map_commutator φ.symm]
     exact ⟨a, a.2, rfl⟩
   have ha2' : (a : A) * (a : A) = 1 := by
     have := congrArg Subtype.val ha2
@@ -83,9 +80,9 @@ theorem pow_dvd_card_centralizer_of_double_cover {S A H : Type*} [Group S] [Grou
     have h' : φ.symm (a : A) = φ.symm 1 := by rw [h, map_one]
     exact φ.symm.injective h'
   have hk := hcent _ huH hu2 hu1
-  rw [card_centralizer_mulEquiv φ, MulEquiv.apply_symm_apply] at hk
+  rw [card_centralizer_congr φ, MulEquiv.apply_symm_apply] at hk
   have hidx' : E'.index = 2 := by
-    rw [hE', ← hidx, ← map_commutator_mulEquiv φ, Subgroup.index_map_of_bijective φ.bijective]
+    rw [hE', ← hidx, ← sk_map_commutator φ, Subgroup.index_map_of_bijective φ.bijective]
   have hC := card_dvd_two_mul_card_inf hidx' (centralizer ({(a : A)} : Set A))
   have hCE : Nat.card (E'.subgroupOf (centralizer ({(a : A)} : Set A))) =
       Nat.card (centralizer ({a} : Set E')) := by
@@ -187,7 +184,7 @@ theorem centralFour_twistedE6
     rw [← QuotientGroup.eq_one_iff]
     exact e.injective (by rw [h, map_one])
   have h25 := pow_dvd_card_centralizer_stdGroup hxb2 hxb1
-  rw [← card_centralizer_mulEquiv e] at h25
+  rw [← card_centralizer_congr e] at h25
   have := (Nat.prime_two.pow_dvd_iff_le_factorization Nat.card_pos.ne').mp h25
   omega
 

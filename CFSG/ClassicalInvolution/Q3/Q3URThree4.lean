@@ -126,7 +126,7 @@ theorem chainRow3U_three (h3 : OddThreeFreeInput) : ChainRow3U 3 := by
       (blockEmb2 (GaloisField 3 2) 3 1 3 1).range.map θ = nd.j 0 ∧
       (blockEmb2 (GaloisField 3 2) 3 1 3 2).range.map θ = N :=
     c.triple_of_members_conj noCover_su4_three (by norm_num) hgH hβΩ (nd.mem 0 (by omega)).1
-      hNz.1 (Gaps.commutes_symm hHβ) (Gaps.commutes_symm hHj0) (Gaps.commutes_symm hHN) hβH hj0H
+      hNz.1 (Commutes.symm hHβ) (Commutes.symm hHj0) (Commutes.symm hHN) hβH hj0H
       hNH hwβ hwj0 hwN hβ0w hw0N hβwN hβj0 hj0N hβN' hβN hnβ0 hn03
   have hT2 : ∃ θ : Su (GaloisField 3 2) 3 1 4 →* G, θ.range = (nd.j 0 ⊔ N) ⊔ (N ⊔ nd.j 2) ∧
       θ.ker ≤ Subgroup.center (Su (GaloisField 3 2) 3 1 4) ∧

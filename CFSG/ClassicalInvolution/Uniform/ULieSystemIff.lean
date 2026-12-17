@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.ULieSystem
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -125,7 +126,7 @@ theorem lieSystemModU_iff_lieSystemU :
     LieSystemModU (.sl2 p f) Λ ↔
       LieSystemU p f (Y ⧸ classicalInvolutionOddCore Y) (oddQuotientFamily Λ) := by
   by_cases h3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := eq_three_one_of_pow_eq_three Fact.out h3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow Fact.out h3
     rw [lieSystemModU_sl2_of_eq_three h3]
     exact lieSystemU_three_iff.symm
   · rw [lieSystemModU_sl2_of_ne_three h3]

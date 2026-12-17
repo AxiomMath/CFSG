@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Eigenspace.Zero
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -15,12 +16,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 section Rank
 
 variable [FiniteDimensional K V]
-
-theorem finrank_map_add_finrank_inf_ker (f : V →ₗ[K] V) (W : Submodule K V) :
-    finrank K (W.map f) + finrank K (W ⊓ ker f : Submodule K V) = finrank K W := by
-  have h := LinearMap.finrank_range_add_finrank_ker (f.domRestrict W)
-  rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict] at h
-  rw [← h, ← Submodule.map_comap_subtype, Submodule.finrank_map_subtype_eq]
 
 theorem finrank_range_pow_eq (z : Module.End K V) (k : ℕ) :
     finrank K (range (z ^ k)) = finrank K (range (z ^ (k + 1))) +

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Class
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Module
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -70,7 +74,7 @@ theorem data {Y : Subgroup G} (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     refine ⟨1, Or.inl rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hD, Nat.card_zpowers, hf3, pow_one]
     · rw [hD]
-      exact isElemAbelian_zpowers (hp hf3)
+      exact isElemAbelian_zpowers_of_pow_eq_one (hp hf3)
     · rw [hD]
       exact conjAut_zpowers_of_fix B hL hf hf3 hfix
     · rw [hD, hUf, B.hb.card_comm L (B.sub hL), pow_one]
@@ -81,9 +85,9 @@ theorem data {Y : Subgroup G} (hY : IsYFamily T Y) (hYM : Y ≤ M) :
         ext u
         constructor
         · rintro ⟨hu, hfx⟩
-          exact ⟨mem_fixV_zpowers.mpr ((htfix u hu).mp hfx), hu⟩
+          exact ⟨mem_fixV_zpowers_iff_apply.mpr ((htfix u hu).mp hfx), hu⟩
         · rintro ⟨hfx, hu⟩
-          exact ⟨hu, (htfix u hu).mpr (mem_fixV_zpowers.mp hfx)⟩
+          exact ⟨hu, (htfix u hu).mpr (mem_fixV_zpowers_iff_apply.mp hfx)⟩
       rw [heq, card_fixV_zpowers_inf hW B.hb (B.sub hL) htL ht2, pow_one]
     · intro d hd hdc u hu
       rw [hD, hUf] at hu
@@ -108,7 +112,7 @@ theorem data {Y : Subgroup G} (hY : IsYFamily T Y) (hYM : Y ≤ M) :
       exact comm_of_mem_sup_zpowers B.hb s₁ s₂ h12 hf₁ hf₂ h3₁ h3₂
     · rw [hD]
       exact conjAut_sup_zpowers B hL₁ hL₂ h12 hI' hf₁ hf₂ h3₁ h3₂
-    · have h1 := card_sup_mul_card_inf_of_commute (hc (X₁ := commSub ⊤ L₁) (X₂ := commSub ⊤ L₂))
+    · have h1 := card_sup_mul_card_inf_of_comm (hc (X₁ := commSub ⊤ L₁) (X₂ := commSub ⊤ L₂))
       rw [hinf, Subgroup.card_bot, mul_one, B.hb.card_comm L₁ s₁, B.hb.card_comm L₂ s₂] at h1
       rw [hU, h1]
       norm_num
@@ -128,15 +132,15 @@ theorem data {Y : Subgroup G} (hY : IsYFamily T Y) (hYM : Y ≤ M) :
           have f₂' := hfx t₂ ht₂J
           rw [map_mul, e₁, mul_left_inj] at f₁'
           rw [map_mul, e₂, mul_right_inj] at f₂'
-          exact Subgroup.mul_mem_sup ⟨mem_fixV_zpowers.mpr f₁', hu₁⟩ ⟨mem_fixV_zpowers.mpr f₂', hu₂⟩
+          exact Subgroup.mul_mem_sup ⟨mem_fixV_zpowers_iff_apply.mpr f₁', hu₁⟩ ⟨mem_fixV_zpowers_iff_apply.mpr f₂', hu₂⟩
         · refine sup_le ?_ ?_
           · rintro x ⟨hfx, hx⟩
-            exact ⟨Subgroup.mem_sup_left hx, (ht₁fix x hx).mpr (mem_fixV_zpowers.mp hfx)⟩
+            exact ⟨Subgroup.mem_sup_left hx, (ht₁fix x hx).mpr (mem_fixV_zpowers_iff_apply.mp hfx)⟩
           · rintro x ⟨hfx, hx⟩
-            exact ⟨Subgroup.mem_sup_right hx, (ht₂fix x hx).mpr (mem_fixV_zpowers.mp hfx)⟩
+            exact ⟨Subgroup.mem_sup_right hx, (ht₂fix x hx).mpr (mem_fixV_zpowers_iff_apply.mp hfx)⟩
       have hXinf : X₁ ⊓ X₂ = ⊥ :=
         le_bot_iff.1 ((inf_le_inf inf_le_right inf_le_right).trans hinf.le)
-      have h1 := card_sup_mul_card_inf_of_commute (hc (X₁ := X₁) (X₂ := X₂))
+      have h1 := card_sup_mul_card_inf_of_comm (hc (X₁ := X₁) (X₂ := X₂))
       rw [hXinf, Subgroup.card_bot, mul_one, card_fixV_zpowers_inf hW B.hb s₁ ht₁L ht₁2,
         card_fixV_zpowers_inf hW B.hb s₂ ht₂L ht₂2] at h1
       rw [heq, h1]
@@ -149,9 +153,9 @@ theorem data {Y : Subgroup G} (hY : IsYFamily T Y) (hYM : Y ≤ M) :
         (hdc f₂ (hD ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers f₂)))
       have hle : commSub (⊤ : Subgroup (IntMod (VZ T M) h.elem)) L₁ ⊔ commSub ⊤ L₂ ≤
           fixV (Subgroup.zpowers d) :=
-        sup_le (fun x hx => mem_fixV_zpowers.mpr (hd₁ x hx))
-          (fun x hx => mem_fixV_zpowers.mpr (hd₂ x hx))
-      exact mem_fixV_zpowers.mp (hle hu)
+        sup_le (fun x hx => mem_fixV_zpowers_iff_apply.mpr (hd₁ x hx))
+          (fun x hx => mem_fixV_zpowers_iff_apply.mpr (hd₂ x hx))
+      exact mem_fixV_zpowers_iff_apply.mp (hle hu)
 
 
 variable {Y : Subgroup G}
@@ -202,7 +206,7 @@ theorem three (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     have e : ⁅VZ T M, Y⁆ ⊓ Subgroup.centralizer (thompsonJ T : Set G) =
         (commSub ⊤ (autI h.elem Y) ⊓ fixV (autI h.elem (thompsonJ T))).map (E2.valHom h.elem) := by
       rw [map_valHom_inf, E2.map_valHom_fixV hJN, ← h.commutator_eq hYM, ← inf_assoc,
-        inf_eq_left.2 (E2.commutator_le_self hYN)]
+        inf_eq_left.2 (comm_le_of_le_normalizer hYN)]
     rw [e, card_map_valHom, hUJ]
 
 theorem commutator_inf_centralizer (hY : IsYFamily T Y) (hYM : Y ≤ M) :
@@ -211,7 +215,7 @@ theorem commutator_inf_centralizer (hY : IsYFamily T Y) (hYM : Y ≤ M) :
   have hYN : Y ≤ Subgroup.normalizer (VZ T M : Set G) := hYM.trans h.le_normalizer
   have e : ⁅VZ T M, Y⁆ ⊓ Subgroup.centralizer (Y : Set G) =
       (fixV (autI h.elem Y) ⊓ commSub ⊤ (autI h.elem Y)).map (E2.valHom h.elem) := by
-    have hUV := E2.commutator_le_self (V := VZ T M) hYN
+    have hUV := comm_le_of_le_normalizer (H := VZ T M) hYN
     rw [map_valHom_inf, E2.map_valHom_fixV hYN, ← h.commutator_eq hYM]
     ext x
     simp only [Subgroup.mem_inf]

@@ -206,7 +206,7 @@ theorem burnsideF48_concl_D4tw (hF : F_4_5) (hcompat : ChF.NativeChartCompatibil
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .D4tw p f Gp M₁ M₂) (hq : 4 ≤ p ^ f) :
     ChF.F48Concl .D4tw p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .D4tw
   have hL : ChF.GLKind.D4tw.IsLie :=

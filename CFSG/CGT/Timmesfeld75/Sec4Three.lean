@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec4Two
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -182,8 +183,8 @@ theorem Sec4Hyp.sec4_three
     intro y hy
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
     have h1 : (y' : G) ∈ sec4N T T₁ T₂ :=
-      (mk_eq_one_iff_mem (Subgroup.inclusion hYZ y')).1 hy
-    exact (mk_eq_one_iff_mem y').2 h1
+      (StandardType.FrameRoute.FS81.quot_eq_one_iff (Subgroup.inclusion hYZ y')).1 hy
+    exact (StandardType.FrameRoute.FS81.quot_eq_one_iff y').2 h1
   have hcl : Subgroup.normalClosure (j.range : Set
       (↥(sec4Z T T₁ T₂) ⧸ (sec4N T T₁ T₂).subgroupOf (sec4Z T T₁ T₂))) = ⊤ := by
     have h1 := normalClosure_img_eq_top (K := sec4Z T T₁ T₂) (N := sec4N T T₁ T₂) (T := T)

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CatLeafProofQ81P2A7
 import CFSG.Certificates.Kernel.PermCent.FastDecide
 import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -77,9 +78,6 @@ private theorem a7_e9_reps_check :
     pairOK_of_sub (fun g hg hc => (cubes_sub g).2.1 hc (h3 g hg)) p2,
     pairOK_of_sub (fun g hg hc => (cubes_sub g).2.2 hc (h3 g hg)) p3⟩
 
-private theorem cycleType_swap' {a b : Fin 7} (h : a ≠ b) : (swap a b).cycleType = {2} := by
-  rw [(Perm.isCycle_swap h).cycleType, Perm.card_support_swap h]
-
 private theorem reps_cycleType :
     rep1.cycleType = Multiset.replicate 1 2 ∧ rep2.cycleType = Multiset.replicate 2 2 ∧
       rep3.cycleType = Multiset.replicate 3 2 := by
@@ -89,9 +87,9 @@ private theorem reps_cycleType :
   have d3 : Perm.Disjoint (swap (0 : Fin 7) 1 * swap 2 3) (swap 4 5) := by
     unfold Perm.Disjoint
     decide +kernel
-  have s01 := cycleType_swap' (a := (0 : Fin 7)) (b := 1) (by decide)
-  have s23 := cycleType_swap' (a := (2 : Fin 7)) (b := 3) (by decide)
-  have s45 := cycleType_swap' (a := (4 : Fin 7)) (b := 5) (by decide)
+  have s01 := CFSG.ct_swap (i := (0 : Fin 7)) (j := 1) (by decide)
+  have s23 := CFSG.ct_swap (i := (2 : Fin 7)) (j := 3) (by decide)
+  have s45 := CFSG.ct_swap (i := (4 : Fin 7)) (j := 5) (by decide)
   refine ⟨?_, ?_, ?_⟩
   · rw [rep1, s01]
     rfl
@@ -137,7 +135,7 @@ theorem exists_conj_rep (π : Perm (Fin 7)) (h1 : π * π = 1) (h2 : π ≠ 1) :
   · exact key rep2 (by simp) (c2.trans hn.symm)
   · exact key rep3 (by simp) (c3.trans hn.symm)
 
-private theorem a7_e9_check_0 : a7E9 := by
+public theorem a7_e9_check_0 : a7E9 := by
   intro π h1 h2
   obtain ⟨σ, r, hr, rfl⟩ := exists_conj_rep π h1 h2
   obtain ⟨c1, c2, c3⟩ := a7_e9_reps_check
@@ -152,9 +150,5 @@ end CertificateChecks.Batch23400
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.ComponentClassification.HarrisLit.L33.A7Data in
-theorem certificate23400 : a7E9 := by
-  exact CertificateChecks.Batch23400.a7_e9_check_0
 
 end Certificates

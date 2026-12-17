@@ -89,7 +89,7 @@ theorem s168e3_concl163F_of_nonthin_sum_one_of_s_eq_one
           (s16k_sumOfNat_one inf_le_left hsum)
   ·
     obtain ⟨hAn, hsum⟩ := hAlt
-    have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hcomp.2.2 hAn
+    have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hcomp.2.2 hAn
     by_cases hn12 : 12 ≤ n
     · exact (s168e3_false_of_alternating_component_ge_twelve c hcomp hn12 hAn).elim
     · have hn11 : n ≤ 11 := by omega

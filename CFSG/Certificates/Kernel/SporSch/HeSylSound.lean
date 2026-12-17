@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -89,18 +90,13 @@ theorem sylKeyB_lt {c NF : Nat} (h : sylKeyB P bs c NF = true) {i j : Nat} (hij 
     · exact (ih h1 (by omega)).trans hs
     · exact hs
 
-theorem sylBeq_false {i R : Nat} (h : i ≠ R) : Nat.beq i R = false := by
-  cases h' : Nat.beq i R
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true h') h
-
 theorem sylTreeB_spec{m MT PAR GEN DEP R : Nat} (h : sylTreeB m MT PAR GEN DEP R = true) :
     ∀ i < m, i ≠ R → sylF5 DEP (sylF5 PAR i) < sylF5 DEP i ∧
       sylF5 MT (m * sylF5 GEN i + sylF5 PAR i) = i := by
   intro i hi hR
   have h1 := allN_spec h i hi
   beta_reduce at h1
-  rw [sylBeq_false hR] at h1
+  rw [nbeqF hR] at h1
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 h1
   exact ⟨Nat.le_of_ble_eq_true a, Nat.eq_of_beq_eq_true b⟩
 
@@ -113,7 +109,7 @@ theorem sylConjB_spec {YA YB : Nat → Nat} {m NF CJ CL R : Nat}
   intro i hi hR
   have h1 := allN_spec h i hi
   beta_reduce at h1
-  rw [sylBeq_false hR] at h1
+  rw [nbeqF hR] at h1
   revert h1
   generalize Nat.beq (fld(CL, i, nat_lit 1)) (nat_lit 1) = c
   cases c
@@ -162,15 +158,6 @@ theorem exists_subgroup_of_tab {m r : ℕ} {T : ℕ → G} {g par gen dep : ℕ 
   change ∃ i < m, T i = x⁻¹
   rw [← e]
   exact hpow x hx _
-
-omit [Finite G] in
-theorem card_of_tab {m : ℕ} {T : ℕ → G} {S : Subgroup G} (hS : ∀ x, x ∈ S ↔ ∃ i < m, T i = x)
-    (hinj : ∀ i < m, ∀ j < m, T i = T j → i = j) : Nat.card S = m := by
-  have hb : Function.Bijective (fun i : Fin m => (⟨T i, (hS _).2 ⟨i, i.2, rfl⟩⟩ : S)) := by
-    refine ⟨fun i j e => Fin.ext (hinj i i.2 j j.2 (congrArg Subtype.val e)), fun x => ?_⟩
-    obtain ⟨i, hi, e⟩ := (hS x).1 x.2
-    exact ⟨⟨i, hi⟩, Subtype.ext e⟩
-  rw [← Nat.card_eq_of_bijective _ hb, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 end Group
 

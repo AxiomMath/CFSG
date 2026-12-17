@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 namespace S24B
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] [Fact p.Prime] in
-theorem eq_one_or_eq_sq_of_mem_zpowers {x y : G} (hx : orderOf x = 4)
-    (hy : y ∈ Subgroup.zpowers x) (h2 : y * y = 1) : y = 1 ∨ y = x ^ 2 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h : (4 : ℤ) ∣ m + m := by
-    have := orderOf_dvd_iff_zpow_eq_one.mpr (show x ^ (m + m) = 1 by rw [zpow_add]; exact h2)
-    rw [hx] at this
-    exact_mod_cast this
-  rcases (by omega : m % 4 = 0 ∨ m % 4 = 2) with h4 | h4
-  · left
-    exact orderOf_dvd_iff_zpow_eq_one.mp (by rw [hx]; push_cast; omega)
-  · right
-    have h5 : x ^ (m - 2) = 1 := orderOf_dvd_iff_zpow_eq_one.mp (by rw [hx]; push_cast; omega)
-    calc x ^ m = x ^ (m - 2) * x ^ (2 : ℤ) := by rw [← zpow_add, sub_add_cancel]
-      _ = x ^ 2 := by rw [h5, one_mul, zpow_two, sq]
 
 omit [Finite G] [Fact p.Prime] in
 theorem sq_and_gen_of_mem_zpowers {x y : G} (hx : orderOf x = 4) (hy : y ∈ Subgroup.zpowers x)
@@ -92,7 +77,7 @@ theorem Dg_involution [IsSimpleGroup G] (h3 : H3 p f) {d : G} (hd : d ∈ C.Dg)
     have hy : (μ e : G) * (μ e : G) = 1 := by
       have h := congrArg (fun q => (μ q : G)) he
       simpa only [map_mul, map_one, Subgroup.coe_mul, OneMemClass.coe_one] using h
-    rcases eq_one_or_eq_sq_of_mem_zpowers C.orderOf_x₃ (μ e).2 hy with h | h
+    rcases pt_eq_one_or_sq_of_mem_zpowers C.orderOf_x₃ (μ e).2 hy with h | h
     · left
       apply hμ
       rw [map_one]

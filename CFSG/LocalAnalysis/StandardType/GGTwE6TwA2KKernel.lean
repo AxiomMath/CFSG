@@ -35,7 +35,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -65,10 +64,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -126,17 +123,15 @@ public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate13660
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Kernel.J4Count.Prim
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalOpposite
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -260,40 +255,13 @@ theorem kernelRoots_eq_of_orbit_three
       Set.ncard_union_eq hdAB hfA hfB, h6i, hcardB, hcardC]
   exact ⟨hcard18, hker⟩
 
-private theorem rootChar_sum_aux {τ : Tag} {K : Type} [Field K] (x : Fin τ.rank → Kˣ)
-    {ι : Type*} (s : Finset ι) (f : ι → Fin τ.rank → ℤ) :
-    rootChar x (∑ i ∈ s, f i) = ∏ i ∈ s, rootChar x (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.prod_empty, rootChar_zero]
-  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, rootChar_add, ih]
-
-private theorem rootChar_zsmul_aux {τ : Tag} {K : Type} [Field K] (x : Fin τ.rank → Kˣ)
-    (n : ℤ) (v : Fin τ.rank → ℤ) : rootChar x (n • v) = rootChar x v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_mul, mul_comm]
-
 private theorem rootChar_pow_three_eq_one {τ : Tag} {K : Type} [Field K] (x : Fin τ.rank → Kˣ)
     (hx : ∀ j, x j ^ 3 = 1) (v : Fin τ.rank → ℤ) : rootChar x v ^ 3 = 1 := by
   rw [show rootChar x v ^ 3 = rootChar x v ^ ((3 : ℕ) : ℤ) by rw [zpow_natCast],
-    ← rootChar_zsmul_aux x ((3 : ℕ) : ℤ) v]
+    ← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul x ((3 : ℕ) : ℤ) v]
   rw [rootChar]
   refine Finset.prod_eq_one fun j _ => ?_
   rw [Pi.smul_apply, smul_eq_mul, zpow_mul, zpow_natCast, hx j, one_zpow]
-
-private theorem exists_pow_eq_of_cube {L : Type} [Field L] {ζ : Lˣ} (hζ3 : ζ ^ 3 = 1)
-    (hζ1 : ζ ≠ 1) {x : Lˣ} (hx3 : x ^ 3 = 1) : ∃ m : ℕ, m < 3 ∧ x = ζ ^ m := by
-  have hζprim : IsPrimitiveRoot ζ 3 := by
-    rw [IsPrimitiveRoot.iff_orderOf]
-    have hdvd : orderOf ζ ∣ 3 := orderOf_dvd_iff_pow_eq_one.2 hζ3
-    rcases (by norm_num : Nat.Prime 3).eq_one_or_self_of_dvd (orderOf ζ) hdvd with h | h
-    · rw [orderOf_eq_one_iff] at h
-      exact absurd h hζ1
-    · exact h
-  have hxmem : x ∈ rootsOfUnity 3 L := (mem_rootsOfUnity 3 x).mpr hx3
-  obtain ⟨m, hm, hmx⟩ := hζprim.eq_pow_of_mem_rootsOfUnity hxmem
-  exact ⟨m, hm, hmx.symm⟩
 
 theorem encard_trivialOn_kernelRoots_le_three
     {L : Type} [Field L] [IsAlgClosed L] (h3 : ((3 : ℕ) : L) ≠ 0)
@@ -310,7 +278,7 @@ theorem encard_trivialOn_kernelRoots_le_three
   have hexp : ∀ γ : Fin Tag.E6.rank → ℤ, γ = ∑ j, (w • γ) j • v j := by
     intro γ
     have h1 : w • γ = ∑ j, (w • γ) j • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) :=
-      CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.InnExcCong.eq_sum_single_smul (w • γ)
+      HardMathSupport.Timmesfeld.Tables.T1b.eq_sum_single (w • γ)
     calc γ = w⁻¹ • (w • γ) := (inv_smul_smul w γ).symm
       _ = w⁻¹ • (∑ j, (w • γ) j • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) := by
             conv_lhs => rw [h1]
@@ -353,9 +321,9 @@ theorem encard_trivialOn_kernelRoots_le_three
     conv_lhs => rw [hexp γ]
     rw [rootChar_sum_aux x Finset.univ (fun j => (w • γ) j • v j)]
     rw [Finset.prod_eq_single (3 : Fin Tag.E6.rank)
-      (fun j _ hj => by rw [rootChar_zsmul_aux, hx j hj, one_zpow])
+      (fun j _ hj => by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx j hj, one_zpow])
       (fun h => absurd (Finset.mem_univ 3) h)]
-    rw [rootChar_zsmul_aux]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   let f : Fin 3 → (Fin Tag.E6.rank → Lˣ) := fun k j => a j ^ (k : ℕ)
   have hTfin : ({f 0, f 1, f 2} : Set (Fin Tag.E6.rank → Lˣ)).Finite :=
     ((Set.finite_singleton (f 2)).insert (f 1)).insert (f 0)
@@ -385,7 +353,7 @@ theorem encard_trivialOn_kernelRoots_le_three
     have hc2 : ∀ γ ∈ kernelRoots (rootCharHom a), rootChar c γ = 1 := hc.2
     have hkill_c : ∀ j, j ≠ 3 → rootChar c (v j) = 1 := fun j hj => hc2 (v j) (hv_mem j hj)
     have hkill_a : ∀ j, j ≠ 3 → rootChar a (v j) = 1 := fun j hj => (hv_mem' j hj).2
-    obtain ⟨m, hm3, hm⟩ := exists_pow_eq_of_cube (rootChar_pow_three_eq_one a hap (v 3))
+    obtain ⟨m, hm3, hm⟩ := e6Line_exists_pow_eq_of_pow_three_eq_one (rootChar_pow_three_eq_one a hap (v 3))
       hzeta_ne (rootChar_pow_three_eq_one c hc1 (v 3))
     have hm' : (rootChar a (v 3)) ^ (m : ℤ) = rootChar c (v 3) := by
       rw [zpow_natCast]

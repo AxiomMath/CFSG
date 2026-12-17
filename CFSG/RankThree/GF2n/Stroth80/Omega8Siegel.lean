@@ -156,8 +156,8 @@ private theorem siegel_hBvNv {u w : Fin 4 ⊕ Fin 4 → K} (hu : quadPlus 4 K u 
   have hiso : quadPlus 4 K (((g : GL (Fin 4 ⊕ Fin 4) K) :
       Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ v) = quadPlus 4 K v := by
     simpa [coe_quadPlus] using
-      CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := StatedQuadPlus 4 K) g.2 v
+      LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := StatedQuadPlus 4 K) g.2 v
   rw [QuadraticMap.polar, ← hgv, hiso, hQN, sub_self, sub_zero]
 
 omit [Finite K] in
@@ -306,8 +306,8 @@ private theorem map_eichlerC_singular (A : StatedOmega (StatedQuadPlus 4 K)) (c 
       Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ z) = quadPlus 4 K z := by
     intro z
     simpa [coe_quadPlus] using
-      CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := StatedQuadPlus 4 K) A.2 z
+      LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := StatedQuadPlus 4 K) A.2 z
   have hpol : ∀ p q, polar (quadPlus 4 K) (((A : GL (Fin 4 ⊕ Fin 4) K) :
       Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ p)
       (((A : GL (Fin 4 ⊕ Fin 4) K) :

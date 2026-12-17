@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Defs
 public import CFSG.CGT.PushingUpLit.SolK.Block
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -45,9 +46,6 @@ theorem sq {w : G} (hw : w ∈ D.W) : w ^ 2 = 1 := by
 
 end ModData
 
-theorem mem_map_subtype_iff {K : Subgroup ↥X} {x : ↥X} : (x : G) ∈ K.map X.subtype ↔ x ∈ K :=
-  Subgroup.mem_map_iff_mem X.subtype_injective
-
 variable [Finite G]
 
 theorem exists_modData (hL : IsShortGroup ↥X) (hn : 2 ≤ n) (hnat : IsNaturalAltModule ↥X n) :
@@ -81,9 +79,9 @@ theorem exists_modData (hL : IsShortGroup ↥X) (hn : 2 ≤ n) (hnat : IsNatural
     rw [MulEquiv.symm_apply_apply]
     exact B.equivar x u hxu
   · intro x
-    rw [pCoreOf_eq_map, mem_map_subtype_iff, ← B.ker_ρ, MonoidHom.mem_ker]
+    rw [openPCoreOf_eq_map_pCore, mem_map_subtype_iff, ← B.ker_ρ, MonoidHom.mem_ker]
   · show U.map X.subtype = ⁅pCoreOf 2 X, X⁆
-    rw [pCoreOf_eq_map]
+    rw [openPCoreOf_eq_map_pCore]
     have h1 : (shortU ↥X).map X.subtype =
         ⁅(CFSG.pCore 2 ↥X).map X.subtype, (⊤ : Subgroup ↥X).map X.subtype⁆ := by
       unfold shortU
@@ -92,7 +90,7 @@ theorem exists_modData (hL : IsShortGroup ↥X) (hn : 2 ≤ n) (hnat : IsNatural
     exact h1
   · intro w hw y hy
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hw
-    rw [pCoreOf_eq_map] at hy
+    rw [openPCoreOf_eq_map_pCore] at hy
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.1 hy
     have := shortU_comm_pCore hL hu hv
     exact congrArg Subtype.val this

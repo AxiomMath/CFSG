@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFLevi
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFHyp
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiag
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -84,7 +85,7 @@ theorem oddCoreIn_fixed_conjES_of_sim_involution_n (hF : Nat.card F = 3) (hn : 2
     oddCoreIn (fixedSubgroup (autToCentralQuotient ↥(elementaryGroup (quadPlus n F))
       (Q3MFOD.conjES (quadPlus n F) hE (neg_ne_zero.mpr one_ne_zero) hg))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hμ : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hg₀ : ∀ v, quadPlus n F (Levi.a₀ F n v) = (-1 : F) * quadPlus n F v := fun v => by
     rw [Levi.quadPlus_a₀, neg_one_mul]

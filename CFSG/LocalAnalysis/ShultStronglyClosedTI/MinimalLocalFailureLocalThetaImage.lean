@@ -3,6 +3,7 @@ module
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotientLifting
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 

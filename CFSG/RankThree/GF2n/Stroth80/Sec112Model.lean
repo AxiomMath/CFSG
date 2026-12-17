@@ -99,7 +99,7 @@ theorem mem_A2Set_iff_isOrthA2 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
     have heb : QuotientGroup.mk' (Q.subgroupOf M) e ∈ bar M Q (H0 M Z) := by
       rw [QuotientGroup.mk'_apply, he]
       exact hτ
-    have heH : (e : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH e).mp heb
+    have heH : (e : G) ∈ H0 M Z := (mk_mem_bar_iff hQH e).mp heb
     have h1 : mkH M Q Z ⟨e, heH⟩ = mkH M Q Z g := he
     rw [← phi_eq_of_mkH_eq hφker h1]
     exact (isA2_iff_isOrthA2 hc.hyp h hφπ hφker hφiso ⟨e, heH⟩).mp hA
@@ -135,7 +135,7 @@ theorem isRootInvolutionSet_A2Set_inter [(Q.subgroupOf M).Normal] [CharP K 2]
     (hφiso : ∀ (g : ↥(H0 M Z)) (e : M₀.E), M₀.Qf (φ g e) = M₀.Qf e) :
     IsRootInvolutionSet (A2Set M Q Z ∩ (bar M Q (H0 M Z) : Set (Mbar M Q))) := by
   have hD0 := Smith81.isRootInvolutionSet_isOrthA2
-    (polarBilin_toQuadraticForm_nondegenerate M₀) (⊤ : Subgroup (M₀.E ≃ₗ[K] M₀.E))
+    (nondegenerate_polarBilin_of_model M₀) (⊤ : Subgroup (M₀.E ≃ₗ[K] M₀.E))
   have hD1 := Smith81.isRootInvolutionSet_preimage (barH0Act φ hφker)
     (barH0Act_injective hφker) hD0
   have hD2 := CFSG.Timmesfeld.isRootInvolutionSet_image_ne_one (bar M Q (H0 M Z)).subtype hD1

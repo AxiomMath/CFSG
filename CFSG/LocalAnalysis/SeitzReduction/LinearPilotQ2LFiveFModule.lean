@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFSplit
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -67,20 +68,6 @@ theorem mem_ker_tMulConjHom_iff (hW : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v)
     rw [h1]
     exact hW2 s (hSW s.2)
 
-theorem le_normalizer_inf_of_le_normalizer {A B C : Subgroup G} (hB : A ≤ normalizer (B : Set G))
-    (hC : A ≤ normalizer (C : Set G)) : A ≤ normalizer ((B ⊓ C : Subgroup G) : Set G) := by
-  apply le_normalizer_of_mul_mul_inv_mem
-  intro a ha g hg
-  obtain ⟨hgB, hgC⟩ := mem_inf.1 hg
-  exact mem_inf.2 ⟨(mem_normalizer_iff.1 (hB ha) g).1 hgB, (mem_normalizer_iff.1 (hC ha) g).1 hgC⟩
-
-theorem le_normalizer_centralizer_self' {A : Subgroup G} :
-    A ≤ normalizer ((centralizer (A : Set G) : Subgroup G) : Set G) := by
-  apply le_normalizer_of_mul_mul_inv_mem
-  intro a ha g hg
-  rw [mem_centralizer_iff.1 hg a ha, mul_inv_cancel_right]
-  exact hg
-
 theorem le_normalizer_inf_centralizer_singleton (hDt : D ≤ centralizer ({t} : Set G))
     (hDW : D ≤ normalizer (W : Set G)) :
     D ≤ normalizer ((W ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
@@ -120,7 +107,7 @@ theorem card_eq_of_le_normalizer_of_irreducible [Finite G]
   have hkc : Nat.card (tMulConjHom hW htW hSW).ker = Nat.card (S ⊓ V : Subgroup G) := by
     rw [← hker, Subgroup.card_map_of_injective S.subtype_injective]
   have hDV : D ≤ normalizer (V : Set G) := le_normalizer_inf_centralizer_singleton hDt hDW
-  have h1 := hirr (S ⊓ V) inf_le_right (le_normalizer_inf_of_le_normalizer hDS hDV)
+  have h1 := hirr (S ⊓ V) inf_le_right (le_normalizer_inf_of_le hDS hDV)
   have hRV : (tMulConjHom hW htW hSW).range ≤ V := by
     rintro _ ⟨s, rfl⟩
     exact tMulConjHom_mem hW ht htW hSW s
@@ -159,7 +146,7 @@ theorem inf_centralizer_eq_bot_of_irreducible
   have hDV : D ≤ normalizer (V : Set G) := le_normalizer_inf_centralizer_singleton hDt hDW
   have hCV : V ⊓ centralizer (D : Set G) = ⊥ := by
     rcases hirr (V ⊓ centralizer (D : Set G)) inf_le_left
-      (le_normalizer_inf_of_le_normalizer hDV le_normalizer_centralizer_self') with h | h
+      (le_normalizer_inf_of_le hDV le_normalizer_centralizer_self') with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right) hnt
   rw [eq_bot_iff, ← hCV]

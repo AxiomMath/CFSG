@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylModel
 import all CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylModel
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -39,8 +40,6 @@ theorem mk_mul_11 (i j i' j' : ZMod (2 ^ n)) (e' f' : ZMod 2) :
   ext <;> simp [shapeAct, cycHom_ofAdd_one, swapAut_apply, invAut_apply, sub_eq_add_neg]
 
 theorem zmod2_cases (e : ZMod 2) : e = 0 ∨ e = 1 := by revert e; decide
-
-theorem zmod2_add_self (e : ZMod 2) : e + e = 0 := by revert e; decide
 
 theorem mk_inj {i j i' j' : ZMod (2 ^ n)} {e f e' f' : ZMod 2}
     (h : mk i j e f = mk i' j' e' f') : i = i' ∧ j = j' ∧ e = e' ∧ f = f' := by

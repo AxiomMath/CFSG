@@ -9,6 +9,9 @@ public meta import CFSG.GH74.KGroups.Checks
 public import CFSG.GH74.KGroups.L33Inputs
 public meta import CFSG.GH74.KGroups.L33Inputs
 public import Certificates.Certificate5120
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.PermCent.KG5120A
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -67,9 +70,6 @@ theorem cent_ok :
 theorem e9_ok : e9free (elemsT QA) = true :=
   Certificates.certificate5120.2.2.2.2.2.2.1
 
-theorem e27_ok : e27free (elemsT QA) = true :=
-  Certificates.certificate5120.2.2.2.2.2.2.2.1
-
 theorem inner3_ok :
     inner3check (elemsT QA) QP = true :=
   Certificates.certificate5120.2.2.2.2.2.2.2.2.1
@@ -113,39 +113,13 @@ theorem actB : ∀ i : Fin 13, ∃ c : ZMod 3, c • ((mB : Matrix (Fin 3) (Fin 
     vec (pb i) := by
   decide +kernel
 
-theorem card_F : Nat.card (ZMod 3) = 3 ^ 1 := by
-  rw [Nat.card_zmod, pow_one]
-
-theorem cube_one : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-
-theorem center_bot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := cube_one r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
-theorem card_psl : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [PSLN.card_psl_of_center_bot center_bot, Matrix.card_SL_field 3]
-  norm_num [ZMod.card, Fin.prod_univ_three]
-
 theorem equiv_psl_P13 :
     Nonempty (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) ≃* QP13.originalSubgroup) := by
   refine PSLN.psl_equiv_closure (PSLN.ptEquivOf vec vec_ne vec_inj vec_surj) mA mB pa pb
     (PSLN.pointwise_of_exists vec vec_ne vec_inj vec_surj mA pa actA)
     (PSLN.pointwise_of_exists vec vec_ne vec_inj vec_surj mB pb actB) QP13.originalSubgroup
     QP13_closure ?_
-  rw [card_group QP13 QP13_ok, QP13_valid.2, card_psl]
-
-theorem blk :
-    blockHom 13 13 (pa, pa') = PA ∧ blockHom 13 13 (pb, pb') = PB :=
-  Certificates.certificate5120.2.2.2.2.2.2.2.2.2.2.2.1
+  rw [card_group QP13 QP13_ok, QP13_valid.2, ClassicalInvolution.Q3.TL4.Z2W.card_psl3_three]
 
 theorem equiv_P13_P :
     Nonempty (QP13.originalSubgroup ≃* QP.originalSubgroup) := by
@@ -153,7 +127,7 @@ theorem equiv_P13_P :
     rw [QP13_closure]; exact Subgroup.subset_closure (Set.mem_insert _ _)
   have hpb : pb ∈ QP13.originalSubgroup := by
     rw [QP13_closure]; exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  obtain ⟨φ, -⟩ := blockIso pa pb pa' pb' PA PB blk.1 blk.2 QP13.originalSubgroup QP.originalSubgroup
+  obtain ⟨φ, -⟩ := blockIso pa pb pa' pb' PA PB Kernel.PkCV.KGrp.K5120.kBlk.1 Kernel.PkCV.KGrp.K5120.kBlk.2 QP13.originalSubgroup QP.originalSubgroup
     QP13_closure QP_closure hpa hpb (by rw [card_group QP QP_ok, card_group QP13 QP13_ok,
       QP_valid.2, QP13_valid.2])
   exact ⟨φ⟩
@@ -162,7 +136,7 @@ theorem equiv_of_lieModel
     {K : Type} [Group K] (h : LieModel K .PSL 3 3 1) :
     Nonempty (K ≃* QP.originalSubgroup) := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨e1⟩ := PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num) card_F h
+  obtain ⟨e1⟩ := PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num) card_zmod3_eq_three_pow_one h
   obtain ⟨e2⟩ := equiv_psl_P13
   obtain ⟨e3⟩ := equiv_P13_P
   exact ⟨e1.trans (e2.trans e3)⟩
@@ -209,7 +183,7 @@ theorem autCentralizer
 theorem autRank3_le_two
     (R : Subgroup (MulAut K)) (hR : ElemAb 3 R) : Nat.card R ≤ 9 := by
   obtain ⟨M, hP, hA⟩ := autModel e
-  have he := e27free_sound QA QA_ok e27_ok
+  have he := e27free_sound QA QA_ok Certificates.e27_5120
   rw [← hA] at he
   exact M.autRank3_le_two he R hR
 

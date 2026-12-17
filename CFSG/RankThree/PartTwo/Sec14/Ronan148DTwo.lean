@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec13.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ theorem member_cases (h134 : Item134) {A L : Subgroup G} {c a : G} (h : Sec14Std
     solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hKd : K ∈ thetaComponentsAt 3 d := by
-    rwa [← thetaComponentsAt_congr (p := 3) (centralizer_singleton_eq_of_zpowers_eq had)]
+    rwa [← thetaComponentsAt_congr (p := 3) (centralizer_eq_of_zpowers_eq had)]
   rw [hres] at hDK ⊢
   rcases h134 G A b Lb hdata hJ d hdA hd1 ⟨_, hS⟩ K hKd hDK with
     ⟨hKeq, htc, hΩ1⟩ | ⟨hKeq, htc, -, -, -, -, hΩ⟩ | ⟨htc, -, -, hΩ12⟩
@@ -111,7 +112,7 @@ theorem false_of_commutator_mem {A L : Subgroup G} {c a : G} (h : Sec14Std G A c
     rw [commutatorElement_def]
     exact J.mul_mem (J.mul_mem (J.mul_mem hj heJ) (J.inv_mem hj)) (J.inv_mem heJ)
   exact hjθ (Desc143X.residual_inf_le_theta h hD hc (hJC.trans (Sec6.le_normalizer_theta C))
-    (Sec6.theta_solvable_and_not_dvd C).2 ⟨h5, h1⟩)
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C).2 ⟨h5, h1⟩)
 
 theorem commutator_mem_theta_of_ne_sup {a : G} {Y K₁ K₂ : Subgroup G}
     (hY : Y ∈ thetaComponentsAt 3 a) (hK₁ : K₁ ∈ thetaComponentsAt 3 a)

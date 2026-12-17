@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,7 +21,7 @@ theorem u₁_cube : u₁ * u₁ * u₁ = 1 := by
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_u₁, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  linear_combination three_eq_zero_gf3
+  linear_combination three_eq_zero_three
 
 theorem u₁_ne_one : u₁ ≠ 1 := by
   intro h

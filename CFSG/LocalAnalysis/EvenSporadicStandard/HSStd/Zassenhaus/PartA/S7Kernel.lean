@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,26 +15,12 @@ section Kernel
 
 variable {T : Type} [Group T] [Finite T]
 
-omit [Finite T] in
-theorem eq_one_of_pGroup_two_odd {V : Subgroup T} (hV : IsPGroup 2 V) {v : T} (hv : v ∈ V)
-    (hodd : Odd (orderOf v)) : v = 1 := by
-  obtain ⟨k, hk⟩ := hV ⟨v, hv⟩
-  have hk' : v ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hd : orderOf v ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rw [hi] at hodd
-  have : i = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hodd) (by rw [Nat.even_pow]; exact ⟨even_two, hne⟩)
-  rw [this, pow_zero] at hi
-  exact orderOf_eq_one_iff.1 hi
-
 theorem oddCore_disjoint_of_pGroup (F : Subgroup T) [F.Normal] (hF2 : IsPGroup 2 F) :
     ∀ f ∈ F, f ∈ Open.fusionOddCore T → f = 1 := by
   intro f hf ho
   have h1 : Odd (orderOf f) :=
-    Odd.of_dvd_nat (natCard_fusionOddCore_odd' T) (Subgroup.orderOf_dvd_natCard _ ho)
-  exact eq_one_of_pGroup_two_odd hF2 hf h1
+    Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore T) (Subgroup.orderOf_dvd_natCard _ ho)
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem hF2 hf h1
 
 theorem oddCore_comm_of_pGroup (F : Subgroup T) [F.Normal] (hF2 : IsPGroup 2 F) :
     ∀ f ∈ F, ∀ a ∈ Open.fusionOddCore T, f * a = a * f := by
@@ -61,9 +50,9 @@ theorem ker_xhatMap_le_sup (F : Subgroup T) [F.Normal] (hF2 : IsPGroup 2 F)
     rw [hK, mem_ker_xhatMap]
     rfl
   have hcardK : Nat.card K = Nat.card F * Nat.card (Open.fusionOddCore (T ⧸ F)) := by
-    rw [hKeq, natCard_comap_of_surjective' (QuotientGroup.mk' F) (QuotientGroup.mk'_surjective F),
+    rw [hKeq, natCard_comap_eq_card_ker_mul (QuotientGroup.mk' F) (QuotientGroup.mk'_surjective F),
       QuotientGroup.ker_mk']
-  have hOodd : Odd (Nat.card (Open.fusionOddCore (T ⧸ F))) := natCard_fusionOddCore_odd' _
+  have hOodd : Odd (Nat.card (Open.fusionOddCore (T ⧸ F))) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hNcard : Nat.card (F.subgroupOf K) = Nat.card F :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFK).toEquiv
   have hFpos : 0 < Nat.card F := Nat.card_pos
@@ -107,10 +96,10 @@ theorem ker_xhatMap_le_sup (F : Subgroup T) [F.Normal] (hF2 : IsPGroup 2 F)
       rw [h1]
       exact H.inv_mem (H.pow_mem hh _)
     have h3 : f ^ orderOf (f * h) = 1 :=
-      eq_one_of_pGroup_two_odd hF2 (F.pow_mem hf _) (hHodd _ h2)
+      Quasithin.F53Push.eq_one_of_odd_of_mem hF2 (F.pow_mem hf _) (hHodd _ h2)
     have h4 : Odd (orderOf f) :=
       Odd.of_dvd_nat hxo (orderOf_dvd_of_pow_eq_one h3)
-    have h5 : f = 1 := eq_one_of_pGroup_two_odd hF2 hf h4
+    have h5 : f = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hF2 hf h4
     rw [h5, one_mul]
     exact hh
   have hHn : H.Normal :=
@@ -122,7 +111,7 @@ theorem ker_xhatMap_le_sup (F : Subgroup T) [F.Normal] (hF2 : IsPGroup 2 F)
           rwa [MulAut.conj_apply] at this
         rw [this]
         exact hHodd h hh⟩
-  have hle : H ≤ Open.fusionOddCore T := le_fusionOddCore_of_odd' hHcard
+  have hle : H ≤ Open.fusionOddCore T := M23Std.le_fusionOddCore_of_odd hHcard
   intro x hx
   obtain ⟨f, hf, h, hh, rfl⟩ := hdec x hx
   exact Subgroup.mul_mem_sup hf (hle hh)

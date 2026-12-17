@@ -49,9 +49,6 @@ theorem pw_unpack {p : ℕ} (hp : PP 100 7 p) :
   | k + 1 => by
     rw [hsPwArr.eq_2, pw_unpack hp k, mul_unpack hp (pp_kgPw hp k), kgPw_succ]
 
-theorem eq_unpack {p q : ℕ} (hp : PP 100 7 p) (hq : PP 100 7 q) :
-    eqA 100 (unpack 100 7 p) (unpack 100 7 q) = Nat.beq p q := eqA_PP hp hq
-
 theorem id_unpack : idA 100 = unpack 100 7 (pidn 100 7) := idA_eq kg_hw
 
 theorem kgC3_sound {A B G : Array ℕ} {a b g : ℕ} (hA : A = unpack 100 7 a)
@@ -66,11 +63,11 @@ theorem kgC3_sound {A B G : Array ℕ} {a b g : ℕ} (hA : A = unpack 100 7 a)
   rw [kgC3.eq_1] at h
   simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
-  rw [pw_unpack pa, pw_unpack pb, id_unpack, eq_unpack (pp_kgPw pa 3) pi,
-    eq_unpack (pp_kgPw pb 3) pi, eq_unpack pa pi, mul_unpack pa pb, mul_unpack pb pa,
+  rw [pw_unpack pa, pw_unpack pb, id_unpack, eqO (pp_kgPw pa 3) pi,
+    eqO (pp_kgPw pb 3) pi, eqO pa pi, mul_unpack pa pb, mul_unpack pb pa,
     mul_unpack pg pa, mul_unpack pb pg, mul_unpack pg pb, mul_unpack (pp_kgMul pa pb) pg,
-    eq_unpack (pp_kgMul pa pb) (pp_kgMul pb pa), eq_unpack (pp_kgMul pg pa) (pp_kgMul pb pg),
-    eq_unpack (pp_kgMul pg pb) (pp_kgMul (pp_kgMul pa pb) pg)]
+    eqO (pp_kgMul pa pb) (pp_kgMul pb pa), eqO (pp_kgMul pg pa) (pp_kgMul pb pg),
+    eqO (pp_kgMul pg pb) (pp_kgMul (pp_kgMul pa pb) pg)]
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
 theorem kgC5_sound {X Y G Z : Array ℕ} {x y g : ℕ} (hX : X = unpack 100 7 x)
@@ -93,11 +90,11 @@ theorem kgC5_sound {X Y G Z : Array ℕ} {x y g : ℕ} (hX : X = unpack 100 7 x)
   rw [kgC5.eq_1] at h
   simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  rw [pw_unpack pz, pw_unpack pz, id_unpack, eq_unpack (pp_kgPw pz 5) pi, eq_unpack pz pi,
+  rw [pw_unpack pz, pw_unpack pz, id_unpack, eqO (pp_kgPw pz 5) pi, eqO pz pi,
     mul_unpack px pz, mul_unpack pz px, mul_unpack py pz, mul_unpack pz py, mul_unpack pg pz,
-    mul_unpack (pp_kgPw pz 2) pg, eq_unpack (pp_kgMul px pz) (pp_kgMul pz px),
-    eq_unpack (pp_kgMul py pz) (pp_kgMul pz py),
-    eq_unpack (pp_kgMul pg pz) (pp_kgMul (pp_kgPw pz 2) pg)]
+    mul_unpack (pp_kgPw pz 2) pg, eqO (pp_kgMul px pz) (pp_kgMul pz px),
+    eqO (pp_kgMul py pz) (pp_kgMul pz py),
+    eqO (pp_kgMul pg pz) (pp_kgMul (pp_kgPw pz 2) pg)]
   exact ⟨h1, h2, h3, h4, h5⟩
 
 theorem kgC11_sound {U H : Array ℕ} {u h : ℕ} (hU : U = unpack 100 7 u)
@@ -109,9 +106,9 @@ theorem kgC11_sound {U H : Array ℕ} {u h : ℕ} (hU : U = unpack 100 7 u)
   rw [kgC11.eq_1] at hc
   simp only [Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true] at hc
   obtain ⟨⟨h1, h2⟩, h3⟩ := hc
-  rw [pw_unpack pu, pw_unpack pu, id_unpack, eq_unpack (pp_kgPw pu 11) pi, eq_unpack pu pi,
+  rw [pw_unpack pu, pw_unpack pu, id_unpack, eqO (pp_kgPw pu 11) pi, eqO pu pi,
     mul_unpack ph pu, mul_unpack (pp_kgPw pu 3) ph,
-    eq_unpack (pp_kgMul ph pu) (pp_kgMul (pp_kgPw pu 3) ph)]
+    eqO (pp_kgMul ph pu) (pp_kgMul (pp_kgPw pu 3) ph)]
   exact ⟨h1, h2, h3⟩
 
 theorem kg_binds : hsA3Arr = unpack 100 7 (KG 0) ∧ hsB3Arr = unpack 100 7 (KG 1) ∧

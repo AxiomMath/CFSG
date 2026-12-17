@@ -33,7 +33,7 @@ theorem odd_fixed_core_normalizes_two_components {t : H} (ht : orderOf t = 2) {D
   have hDbZ : ⁅D.map (QuotientGroup.mk' (pPrimeCore 2 H)),
       (center (layer (H ⧸ pPrimeCore 2 H))).map (layer (H ⧸ pPrimeCore 2 H)).subtype⁆ = ⊥ :=
     le_bot_iff.mp (hDbP ▸ commutator_mono le_rfl
-      (center_layer_le_fittingSubgroup.trans (fittingSubgroup_le_pCore_two hObar)))
+      (WholeGroup.center_layer_le_fittingSubgroup.trans (fittingSubgroup_le_pCore_two hObar)))
   have heven : ∀ K : Subgroup (H ⧸ pPrimeCore 2 H), IsComponent K →
       Even (Nat.card (K ⧸ center K)) := by
     intro K hK

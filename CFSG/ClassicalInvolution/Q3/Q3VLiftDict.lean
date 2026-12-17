@@ -92,7 +92,7 @@ theorem nonempty_cdictR {m : ℕ} (hm : 2 ≤ m) {G : Type} [Group G] {Ω : Set 
       · exact Or.inr (h2.trans h1.symm)
   obtain ⟨ψ₁, hker₁, hrange₁, hfund₁⟩ := exists_psp_homR hm D i₁ hk₁
   have hk0 : D.kind i₀ = CompData.sl23 := hrest i₀ hne
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hΦ : ConjInvariant (locFamily Ω z) :=
     conjInvariant_oddQuotientFamily (inClass3_local hΩ {z} ⟨K, hKz⟩).conjInvariant
   refine ⟨{

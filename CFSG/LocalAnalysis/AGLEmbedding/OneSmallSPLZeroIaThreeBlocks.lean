@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeDiag
 import CFSG.LocalAnalysis.AGLEmbedding.TwoLocalPairBlockRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,7 +51,7 @@ theorem false_of_four_conj_components {p : ℕ} {P : Sylow p G} {M H R : Subgrou
     (h3 : ¬ Nat.Coprime 3 (Nat.card Lb)) (g : Fin 4 → ↥M ⧸ CFSG.pCore 2 ↥M)
     (hinj : Function.Injective fun i => Lb.map (MulAut.conj (g i)).toMonoidHom) : False := by
   have hcomp : ∀ i, IsComponentOf (Lb.map (MulAut.conj (g i)).toMonoidHom) ⊤ := fun i =>
-    isComponentOf_map_conj hLb (g i)
+    LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hLb (g i)
   have hcard : ∀ i, Nat.card (Lb.map (MulAut.conj (g i)).toMonoidHom) = Nat.card Lb := fun i =>
     Subgroup.card_map_of_injective (MulAut.conj (g i)).injective
   have hw : ∀ i, ∃ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L ∧
@@ -92,7 +95,7 @@ theorem mem_normalizer_of_coprime_six {p : ℕ} {P : Sylow p G} {M H R : Subgrou
     apply hpow (j - i) (by omega) (by omega)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have e : t ^ j = t ^ i * t ^ (j - i) := by rw [← pow_add]; congr 1; omega
-    rw [e, map_conj_mul] at heq
+    rw [e, conj_map_mul] at heq
     exact (Subgroup.map_injective (MulAut.conj (t ^ i)).injective heq).symm
   refine false_of_four_conj_components h hB3 hrank hperf hLb h3 (fun i => t ^ (i : ℕ)) ?_
   intro i j hij
@@ -136,7 +139,7 @@ theorem le_normalizer_of_irreducible {p : ℕ} {P : Sylow p G} {M H R : Subgroup
         Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M))
       have heq : Lb.map (MulAut.conj (((e i : A) : ↥M ⧸ CFSG.pCore 2 ↥M)⁻¹ *
           ((e j : A) : ↥M ⧸ CFSG.pCore 2 ↥M))).toMonoidHom = Lb := by
-        rw [map_conj_mul, ← hij, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+        rw [conj_map_mul, ← hij, ← conj_map_mul, inv_mul_cancel, conj_map_one]
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
     rw [hbot, Subgroup.mem_bot, inv_mul_eq_one] at hmem
     exact he (Subtype.ext hmem)

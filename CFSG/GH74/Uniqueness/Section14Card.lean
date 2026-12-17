@@ -16,20 +16,6 @@ section General
 variable {X : Type*} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem inf_centralizer_eq_bot_of_center (L : Subgroup X) (hc : center ↥L = ⊥) :
-    L ⊓ centralizer (L : Set X) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxL, hxC⟩ := mem_inf.mp hx
-  have h1 : (⟨x, hxL⟩ : ↥L) ∈ center ↥L := by
-    rw [mem_center_iff]
-    intro g
-    exact Subtype.ext ((mem_centralizer_iff.mp hxC) g g.2)
-  rw [hc, mem_bot] at h1
-  rw [mem_bot]
-  exact congrArg Subtype.val h1
-
-omit [Finite X] in
 theorem card_range_conj_of_center (L : Subgroup X) (hc : center ↥L = ⊥) :
     Nat.card (MulAut.conj : ↥L →* MulAut ↥L).range = Nat.card L := by
   have hinj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
@@ -53,7 +39,7 @@ theorem card_normalizer_eq_mul (L : Subgroup X) (hc : center ↥L = ⊥) :
       d ∣ (MulAut.conj : ↥L →* MulAut ↥L).range.index := by
   set N := normalizer (L : Set X) with hN
   set I := (MulAut.conj : ↥L →* MulAut ↥L).range with hI
-  have : I.Normal := Bender.normal_range_conj ↥L
+  have : I.Normal := normal_range_conj ↥L
   have h1 := card_eq_card_inf_centralizer_mul L N le_rfl
   have hJN : centralizer (L : Set X) ⊓ N = centralizer (L : Set X) :=
     inf_eq_left.mpr (centralizer_le_normalizer _)
@@ -77,7 +63,7 @@ theorem card_eq_mul_of_le_normalizer (L D : Subgroup X) (hc : center ↥L = ⊥)
       d ∣ (MulAut.conj : ↥L →* MulAut ↥L).range.index := by
   set N := normalizer (L : Set X) with hN
   set I := (MulAut.conj : ↥L →* MulAut ↥L).range with hI
-  have : I.Normal := Bender.normal_range_conj ↥L
+  have : I.Normal := normal_range_conj ↥L
   have hDLN : D ⊓ L ≤ N := inf_le_left.trans hDN
   have h1 := card_eq_card_inf_centralizer_mul L D hDN
   have h2 := card_eq_card_inf_centralizer_mul L (D ⊓ L) hDLN
@@ -153,7 +139,7 @@ theorem ZDSetup.card_M_eq
       have hmM : conjugate M (m : X)⁻¹⁻¹ = M :=
         (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (by simp)
       calc conjugate M t = conjugate (conjugate (conjugate M t) (m : X)⁻¹) (m : X)⁻¹⁻¹ := by
-            rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+            rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
         _ = conjugate M (m : X)⁻¹⁻¹ := by rw [h]
         _ = M := hmM
     · intro hγ

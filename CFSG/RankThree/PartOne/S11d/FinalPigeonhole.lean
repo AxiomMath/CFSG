@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.Transvection
 public import CFSG.RankThree.PartOne.S11d.FinalAlgebra
 public import CFSG.RankThree.PartOne.S11d.FinalLemmas
 public import CFSG.RankThree.PGroups.PrimaryFactorization
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -121,7 +122,7 @@ theorem false_of_transvection_types [Finite G] {p : ℕ} (hp : p.Prime) (hp5 : 5
     have hle : T ⊔ zpowers ζ ≤ GZ := sup_le hTGZ (zpowers_le.mpr hζGZ)
     have heq : T ⊔ zpowers ζ = T := hT.eq_of_le le_sup_left hle hpg
     rw [← heq]
-    exact mem_sup_right (mem_zpowers ζ)
+    exact Subgroup.mem_sup_right (mem_zpowers ζ)
   set Q : Subgroup G := T ⊓ centralizer (A : Set G) with hQdef
   have hQT : Q ≤ T := inf_le_left
   have hζQ : ζ ∈ Q := ⟨hζT', mem_centralizer_iff.mpr hAζ⟩
@@ -199,7 +200,7 @@ theorem false_of_transvection_types [Finite G] {p : ℕ} (hp : p.Prime) (hp5 : 5
     obtain ⟨h, hh, hhg⟩ := exists_conj_mem_of_isSylowOf hT hgGZ hgo
     have hhT : IsTransv A d h := (mem_transvCent.mp hh).1
     refine ⟨h * g * h⁻¹, hhg, (hhT.mul hg).mul hhT.inv, fun e he => lam_conj hg hhT he, ?_, ?_⟩
-    · have := CFSG.RankThree.PGroups.orderOf_inv_mul_mul h⁻¹ g
+    · have := orderOf_conj_inv h⁻¹ g
       simpa using this
     · obtain ⟨e, he⟩ := mem_zpowers_iff.mp hgp
       rw [conj_pow, ← he]

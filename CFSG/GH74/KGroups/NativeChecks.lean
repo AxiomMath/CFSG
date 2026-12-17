@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.KGroups.Checks2
 public import CFSG.Monster.B.Co2.PermArr
 public import Certificates.Data.CFSGNative.KGroups.Perm
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -13,26 +15,10 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.KGroups.Native CFSG.Certi
 
 variable {n : ℕ}
 
-theorem all_congr' {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a (by simp), ih (fun x hx => h x (by simp [hx]))]
-
 @[expose] def toA (σ : Equiv.Perm (Fin n)) : Array ℕ := Array.ofFn fun i : Fin n => (σ i : ℕ)
 
 theorem rep_toA (σ : Equiv.Perm (Fin n)) : Rep n (toA σ) σ := fun x => by
   rw [toA, getElem!_ofFn_nat _ x.2]
-
-theorem rep_powA {a : Array ℕ} {σ : Equiv.Perm (Fin n)} (h : Rep n a σ) (k : ℕ) :
-    Rep n (powA n a k) (σ ^ k) := by
-  induction k with
-  | zero => simpa [powA] using (rep_idA (n := n))
-  | succ k ih =>
-    rw [pow_succ']
-    exact rep_compA h ih
 
 theorem rep_evalWA {a b : Array ℕ} {σ τ : Equiv.Perm (Fin n)} (ha : Rep n a σ) (hb : Rep n b τ)
     (w : List Bool) : Rep n (evalWA n a b w) (evalW σ τ w) := by
@@ -42,10 +28,6 @@ theorem rep_evalWA {a b : Array ℕ} {σ τ : Equiv.Perm (Fin n)} (ha : Rep n a 
     cases c
     · exact rep_compA ha ih
     · exact rep_compA hb ih
-
-theorem eqA_eq_decide {s t : Array ℕ} {g h : Equiv.Perm (Fin n)} (hs : Rep n s g)
-    (ht : Rep n t h) : eqA n s t = decide (g = h) :=
-  Bool.eq_iff_iff.2 (by simpa using eqA_iff hs ht)
 
 theorem orderIsA_rep {a : Array ℕ} {σ : Equiv.Perm (Fin n)} (h : Rep n a σ) (m : ℕ) :
     orderIsA n a m = orderIs σ m := by
@@ -65,7 +47,7 @@ theorem centTrivCheck_eq (L : List (Equiv.Perm (Fin n))) (a b : Equiv.Perm (Fin 
     centTrivCheck L a b = centTrivA n (L.map toA) (toA a) (toA b) := by
   unfold centTrivCheck centTrivA
   rw [List.all_map]
-  refine all_congr' fun σ _ => ?_
+  refine all_congr_memF fun σ _ => ?_
   simp only [Function.comp,
     eqA_eq_decide (rep_compA (rep_toA σ) (rep_toA a)) (rep_compA (rep_toA a) (rep_toA σ)),
     eqA_eq_decide (rep_compA (rep_toA σ) (rep_toA b)) (rep_compA (rep_toA b) (rep_toA σ)),
@@ -74,7 +56,7 @@ theorem centTrivCheck_eq (L : List (Equiv.Perm (Fin n))) (a b : Equiv.Perm (Fin 
 theorem pairInvB_eq (ws : List (List Bool × ℕ)) (x y : Equiv.Perm (Fin n)) :
     pairInvB ws x y = pairInvA n ws (toA x) (toA y) := by
   unfold pairInvB pairInvA
-  refine all_congr' fun wk _ => ?_
+  refine all_congr_memF fun wk _ => ?_
   exact (orderIsA_rep (rep_evalWA (rep_toA x) (rep_toA y) wk.1) wk.2).symm
 
 theorem length_filter_product {α β : Type*} (p : α × β → Bool) (L1 : List α) (L2 : List β) :
@@ -129,7 +111,7 @@ theorem solvCheck_eq (LA LP : List (Equiv.Perm (Fin n))) :
     solvCheck LA LP = solvN n (LA.map toA) (LP.map toA) := by
   unfold solvCheck solvN
   rw [List.all_map]
-  refine all_congr' fun τ _ => ?_
+  refine all_congr_memF fun τ _ => ?_
   simp only [Function.comp, isInvolA_rep (rep_toA τ), centLenA, List.filter_map, List.length_map]
   have hq : (fun g : Equiv.Perm (Fin n) => decide (g * τ = τ * g)) =
       ((fun g => eqA n (compA n g (toA τ)) (compA n (toA τ) g)) ∘ toA) := by
@@ -144,7 +126,7 @@ theorem solvCheck_eq (LA LP : List (Equiv.Perm (Fin n))) :
 theorem powInPCheck_eq (LA : List (Equiv.Perm (Fin n))) (QP : RawSchreierDatum n) (k : ℕ) :
     powInPCheck LA QP k = powInPN QP k LA := by
   unfold powInPCheck powInPN
-  refine all_congr' fun g _ => ?_
+  refine all_congr_memF fun g _ => ?_
   rw [eqA_eq_decide (rep_powA (rep_toA g) k) (rep_idA (n := n))]
 
 @[expose] def centInCheck (LA LS : List (Equiv.Perm (Fin n))) : Bool :=
@@ -154,11 +136,11 @@ theorem centInCheck_eq (LA LS : List (Equiv.Perm (Fin n))) :
     centInCheck LA LS = centInA n (LA.map toA) (LS.map toA) := by
   unfold centInCheck centInA
   rw [List.all_map]
-  refine all_congr' fun σ _ => ?_
+  refine all_congr_memF fun σ _ => ?_
   have h1 : (LS.map toA).all (fun q => eqA n (compA n (toA σ) q) (compA n q (toA σ))) =
       LS.all fun q => decide (σ * q = q * σ) := by
     rw [List.all_map]
-    refine all_congr' fun q _ => ?_
+    refine all_congr_memF fun q _ => ?_
     exact eqA_eq_decide (rep_compA (rep_toA σ) (rep_toA q)) (rep_compA (rep_toA q) (rep_toA σ))
   have h2 : (LS.map toA).any (fun q => eqA n (toA σ) q) = decide (σ ∈ LS) := by
     rw [List.any_map]

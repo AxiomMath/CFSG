@@ -38,22 +38,6 @@ section Generic
   right_inv p := Subtype.ext (by simp [mul_assoc])
   map_mul' p q := Subtype.ext (by simp [mul_assoc])
 
-theorem mem_normalizer_of_conj_le {R : Subgroup G} {s : G} (hs : ∀ r ∈ R, s * r * s⁻¹ ∈ R) :
-    s ∈ normalizer (R : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨hs g, fun hg => ?_⟩
-  let f : ↥R → ↥R := fun r => ⟨s * r * s⁻¹, hs r r.2⟩
-  have hinj : Function.Injective f := by
-    intro r r' hrr
-    have h2 : s * (r : G) * s⁻¹ = s * (r' : G) * s⁻¹ := congrArg Subtype.val hrr
-    exact Subtype.ext (by simpa using h2)
-  obtain ⟨r, hr⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨s * g * s⁻¹, hg⟩
-  have h2 : s * (r : G) * s⁻¹ = s * g * s⁻¹ := congrArg Subtype.val hr
-  have : (r : G) = g := by simpa using h2
-  rw [← this]
-  exact r.2
-
 theorem mem_of_sylow_normalizes {P N B : Subgroup G} (hP : IsSylow2In P N) (hB : IsPGroup 2 ↥B)
     (hPB : P ≤ B) {s : G} (hsB : s ∈ B) (hsN : s ∈ N) : s ∈ P := by
   have hle : P ⊔ zpowers s ≤ B := sup_le hPB (zpowers_le.2 hsB)
@@ -68,43 +52,20 @@ end Generic
 namespace Glue
 
 theorem S0subP1_le_Sh1 : S0subP1 ≤ Sh1 := fun p hp => by
-  have h := S0subP1_le_Sh1_chk
+  have h := CertificateChecks.Batch5051.S0subP1_le_Sh1_chk_49
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h p hp
 
 theorem R1subP_le_Sh0 : R1subP ≤ Sh0 := fun p hp => by
-  have h := R1subP_le_Sh0_chk
+  have h := CertificateChecks.Batch5051.R1subP_le_Sh0_chk_50
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h p hp
 
-theorem tr1_inj_chk :
-    (List.finRange 16).all (fun i => (List.finRange 16).all fun j =>
-    imp (decide (tr1 i = tr1 j)) (decide (i = j))) = true :=
-  Certificates.certificate5055.2.1
-
 theorem tr1_injective : Function.Injective tr1 := fun i j hij => by
-  have h := tr1_inj_chk
+  have h := CertificateChecks.Batch5055.tr1_inj_chk_1
   simp only [List.all_eq_true, imp_eq_true, decide_eq_true_eq, List.mem_finRange, true_implies]
     at h
   exact h i j hij
-
-theorem R1L_comm_chk :
-    R1L.all (fun a => R1L.all fun b => decide (a * b = b * a)) = true :=
-  Certificates.certificate5055.2.2.1
-
-theorem R1L_ne_one_chk :
-    R1L.any (fun r => decide (r ≠ 1)) = true :=
-  Certificates.certificate5055.2.2.2.1
-
-theorem R1L_sq_chk :
-    R1L.all (fun r => decide (r * r = 1)) = true :=
-  Certificates.certificate5055.2.2.2.2
-
-theorem emb48_el16
-    (Tr : Fin 16 → Perm (Fin 16)) (yy : Perm (Fin 16)) (i : Fin 16) :
-    emb48 Tr yy (el16 i) = Tr i := by
-  have h1 : el16 i ∈ Rml := mem_Rm.1 (el16_mem i)
-  simp [emb48, h1, idx16_el16]
 
 theorem rhoF_eq {Tr : Fin 16 → Perm (Fin 16)} (hTr : Function.Injective Tr)
     {s : Perm (Fin 16)} {i j : Fin 16} (h : s * Tr i * s⁻¹ = Tr j) : rhoF Tr s i = j := by
@@ -159,7 +120,7 @@ theorem Coord5.ModelIso.liftEl
     Subtype.ext (c.iotaT_elT i)
   rw [h2] at h1
   rw [h1]
-  exact Glue.emb48_el16 Tr yy i
+  exact CertificateChecks.Batch5051.c51_emb_E Tr yy i
 
 theorem Coord5.ModelIso.conj
     (Ψ : c.ModelIso hS M Tr yy) {s : G} (hs : s ∈ S₁) (i : Fin 16) :

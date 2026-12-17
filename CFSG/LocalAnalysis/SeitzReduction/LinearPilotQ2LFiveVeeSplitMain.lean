@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveQuaMain
 import all CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeMain
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

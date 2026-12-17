@@ -134,7 +134,7 @@ theorem uniq_ok : fi23UniqOK orbLit = true := by
   have hs : orbSl G wX exU (wr 0) gU 39 39 0 31671 = true := uscan_ok
   unfold fi23UniqOK
   dsimp only
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro k _ hk
   by_cases h0 : k = 0
   · subst h0
@@ -168,7 +168,7 @@ theorem trip_ok : fi23TripOK orbLit = true := by
   have hs1 : orbSl G wXC exT (wr 1) gT 53 53 21940 9731 = true := tscan1_ok
   unfold fi23TripOK
   dsimp only
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro k _ hk
   by_cases h0 : k = 0
   · subst h0

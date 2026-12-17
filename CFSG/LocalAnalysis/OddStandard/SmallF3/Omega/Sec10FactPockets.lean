@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10PkFrame
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem asc82FactPockets5_of_cert :
       rw [← PspFrame.pre_img (F := F) hKL, h]
   · have h := F.img_commutator hK1L hK2L
     rw [h1, h2, Pk.commutator_KAB, ← F.img_bot] at h
-    exact (PspFrame.img_inj (Pk.commutator_le_of_le hK1L hK2L) bot_le).1 h
+    exact (PspFrame.img_inj (commutator_le_M hK1L hK2L) bot_le).1 h
   · have h : F.img (oTwoRes (L ⊓ centralizer ({z} : Set G))) =
         F.img (F.pre Pk.KA ⊔ F.pre Pk.KB) := by
       rw [F.img_oTwoRes hXL, hC, Pk.oTwoRes_Cs, hsup]
@@ -66,6 +67,6 @@ theorem asc82FactPockets5_of_cert :
       exact fun h => hgn (PspFrame.psi_mem_img.1 h)
     have h4 := F.img_conjugate_psi (X := F.pre Pk.KA) ⟨g, hgL⟩
     rw [h1, Pk.conjugate_KA_eq hmem hnot, ← h2] at h4
-    exact (PspFrame.img_inj (Pk.conjugate_le_of_le hK1L hgL) hK2L).1 h4
+    exact (PspFrame.img_inj (ComponentClassification.GrSLit.L34Tw.conjugate_le_uu hK1L hgL) hK2L).1 h4
 
 end CFSG.OddStandard.SmallF3.Omega

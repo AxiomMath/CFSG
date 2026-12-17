@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FB
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FE
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,7 +56,7 @@ theorem le_or_le_of_isIndec_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = 
     (hc₁₂ : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) (hsup : G₁ ≤ N₁ ⊔ N₂) :
     N₁ ≤ G₂ ∨ N₂ ≤ G₂ := by
   have hdec : ∀ n ∈ G₁ ⊔ G₂, ∃ a ∈ G₁, ∃ b ∈ G₂, a * b = n := fun n hn =>
-    (mem_sup_iff_of_commute_ch615 hc).mp hn
+    (mem_sup_iff_of_comm hc).mp hn
   have hnorm : ∀ N : Subgroup Γ, (∀ g ∈ G₁, ∀ n ∈ N, g * n * g⁻¹ ∈ N) →
       ∀ g ∈ G₁, ∀ a ∈ projL_ch615 hc N, g * a * g⁻¹ ∈ projL_ch615 hc N := by
     rintro N hn g hg a ⟨ha, b, hb, hab⟩
@@ -74,18 +80,18 @@ theorem le_or_le_of_isIndec_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = 
         _ = a' * (a * b') * b := by rw [hc a ha b' hb']
         _ = a' * a * (b' * b) := by group
     rw [e1, e2] at h1
-    exact (Lin2.unique_decomp hinf (G₁.mul_mem ha ha') (G₁.mul_mem ha' ha) (G₂.mul_mem hb hb')
+    exact (eq_of_mul_eq_mul hinf (G₁.mul_mem ha ha') (G₁.mul_mem ha' ha) (G₂.mul_mem hb hb')
       (G₂.mul_mem hb' hb) h1).1
   have hGAB : G₁ ≤ projL_ch615 hc N₁ ⊔ projL_ch615 hc N₂ := by
     intro g hg
-    obtain ⟨n₁, hn₁', n₂, hn₂', rfl⟩ := (mem_sup_iff_of_commute_ch615 hc₁₂).mp (hsup hg)
+    obtain ⟨n₁, hn₁', n₂, hn₂', rfl⟩ := (mem_sup_iff_of_comm hc₁₂).mp (hsup hg)
     obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hdec n₁ (hN₁ hn₁')
     obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hdec n₂ (hN₂ hn₂')
     have e : a₁ * b₁ * (a₂ * b₂) = a₁ * a₂ * (b₁ * b₂) := by
       calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
         _ = a₁ * (a₂ * b₁) * b₂ := by rw [hc a₂ ha₂ b₁ hb₁]
         _ = a₁ * a₂ * (b₁ * b₂) := by group
-    have hu := Lin2.unique_decomp hinf (G₁.mul_mem ha₁ ha₂) hg (G₂.mul_mem hb₁ hb₂) G₂.one_mem
+    have hu := eq_of_mul_eq_mul hinf (G₁.mul_mem ha₁ ha₂) hg (G₂.mul_mem hb₁ hb₂) G₂.one_mem
       (e.symm.trans (mul_one _).symm)
     rw [← hu.1]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨ha₁, b₁, hb₁, hn₁'⟩)
@@ -95,7 +101,7 @@ theorem le_or_le_of_isIndec_ch615 (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = 
     rintro a ⟨haA, haB⟩
     rw [Subgroup.mem_bot]
     refine hZ a haA.1 fun x hx => ?_
-    obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_of_commute_ch615 hAB).mp (hGAB hx)
+    obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_of_comm hAB).mp (hGAB hx)
     have h1 := hAB y hy a haB
     have h2 := hAB a haA z hz
     calc a * (y * z) = a * y * z := by group
@@ -149,8 +155,8 @@ theorem map_conj_eq_or_swap_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b ∈ G�
   have hN₂G : N₂ ≤ G₁ ⊔ G₂ := hle G₂ le_sup_right
   have hG₂n : G₁ ⊔ G₂ ≤ Subgroup.normalizer (G₂ : Set Γ) := by
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
-  have hn₁ := hnorm G₁ (sup_le_normalizer_ch615 hc)
+    exact sup_le_normalizer_of_commute hc'
+  have hn₁ := hnorm G₁ (sup_le_normalizer_of_commute hc)
   have hn₂ := hnorm G₂ hG₂n
   have hc₁₂ : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -163,7 +169,7 @@ theorem map_conj_eq_or_swap_ch615 [Finite Γ] (hc : ∀ a ∈ G₁, ∀ b ∈ G�
     intro g hg
     have hg' : x⁻¹ * g * x⁻¹⁻¹ ∈ G₁ ⊔ G₂ := (Subgroup.mem_normalizer_iff.mp hxi g).mp hg
     rw [inv_inv] at hg'
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute_ch615 hc).mp hg'
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hc).mp hg'
     have e : g = (x * a * x⁻¹) * (x * b * x⁻¹) := by
       calc g = x * (x⁻¹ * g * x) * x⁻¹ := by group
         _ = x * (a * b) * x⁻¹ := by rw [hab]
@@ -271,20 +277,6 @@ theorem isIndec_of_card_six_ch615 [Finite Γ] (h6 : Nat.card G₁ = 6)
   · exact eq_bot_of_card_two_ch615 hZ hA hnA hca
   · exact eq_bot_of_card_two_ch615 hZ hB hnB hcb
 
-theorem mem_zpowers_of_pow_prime_ch615 {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] {p : ℕ}
-    (hp : p.Prime) {w z : Q} (hwp : w ^ p = 1) (hw1 : w ≠ 1) (hzp : z ^ p = 1) :
-    z ∈ Subgroup.zpowers w := by
-  have : Fact p.Prime := ⟨hp⟩
-  by_cases hz1 : z = 1
-  · rw [hz1]
-    exact Subgroup.one_mem _
-  have hw := orderOf_eq_prime hwp hw1
-  have hz := orderOf_eq_prime hzp hz1
-  have : Subgroup.zpowers z = Subgroup.zpowers w :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hw, hz])
-  rw [← this]
-  exact Subgroup.mem_zpowers z
-
 theorem exists_mem_of_not_le_centralizer_ch615 [Finite Γ] {F Y B D S : Subgroup Γ}
     (hout : ∀ α : MulAut ↥F, Odd (orderOf α) → ∃ g : ↥F, α = MulAut.conj g)
     (hZ : ∀ g ∈ F, (∀ x ∈ F, g * x = x * g) → g = 1)
@@ -328,7 +320,7 @@ theorem exists_mem_of_not_le_centralizer_ch615 [Finite Γ] {F Y B D S : Subgroup
   have hR : ∀ d ∈ D, ∀ g ∈ F, (∀ x ∈ F, d * x * d⁻¹ = g * x * g⁻¹) → Odd (orderOf g) →
       g ≠ 1 → g ∈ Y := by
     intro d hd g hg hdg hgodd hg1
-    have hgS : g ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem_l32_ch615 hS2 hgS hgodd)
+    have hgS : g ∉ S := fun hgS => hg1 (eq_one_of_odd_of_mem hS2 hgS hgodd)
     have hex : ∃ s ∈ S, g * s * g⁻¹ ∉ S := by
       by_contra hall
       simp only [not_exists, not_and, not_not] at hall
@@ -517,7 +509,7 @@ theorem mem_zpowers_of_autI_borelL_prime_ch615 (c : Cx615C G T M L V H n)
   have hmx3 : mk x' ^ p = 1 := by rw [← map_pow, hx'3, map_one]
   have hmy3 : mk y' ^ p = 1 := by rw [← map_pow, hy'3, map_one]
   obtain ⟨k, hk⟩ :=
-    Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_pow_prime_ch615 hp hmx3 hmx1 hmy3)
+    Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_pow_eq_one_of_prime hp hmx3 hmx1 hmy3)
   have hcomm : x' * y' = y' * x' := Subtype.ext hxy
   have hyx3 : (y' * (x' ^ k)⁻¹) ^ p = 1 := by
     have hc : Commute y' (x' ^ k)⁻¹ := (Commute.zpow_right (hcomm.symm : Commute y' x') k).inv_right

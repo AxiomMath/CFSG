@@ -6,25 +6,13 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Fixed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeKVocab
 public import CFSG.Quasithin.Background.B5Part3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
-
-theorem d321r_eq_of_conj_eq {G : Type*} [Group G] {L : Subgroup G}
-    (hcen : Subgroup.center ↥L = ⊥) {x y : G} (hx : x ∈ L) (hy : y ∈ L)
-    (h : ∀ l ∈ L, x * l * x⁻¹ = y * l * y⁻¹) : x = y := by
-  have hz : (⟨x⁻¹ * y, L.mul_mem (L.inv_mem hx) hy⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro l
-    apply Subtype.ext
-    calc (l : G) * (x⁻¹ * y) = x⁻¹ * (x * l * x⁻¹) * y := by group
-      _ = x⁻¹ * (y * l * y⁻¹) * y := by rw [h l l.2]
-      _ = x⁻¹ * y * l := by group
-  rw [hcen, Subgroup.mem_bot] at hz
-  exact inv_mul_eq_one.1 (congrArg Subtype.val hz)
 
 theorem d321r_card_elemAbelian {X : Type} [Group X] (hX : IsPSL 3 2 1 X) (B : Subgroup X)
     (hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hsq : ∀ a ∈ B, a ^ 2 = 1) :
@@ -64,7 +52,7 @@ theorem d321x_rank_cent {W : Type} [CommGroup W] [Finite W] {L A : Subgroup (Mul
   choose! b hbL hb using hinn
   have hmul : ∀ a₁ ∈ A, ∀ a₂ ∈ A, b (a₁ * a₂) = b a₁ * b a₂ := by
     intro a₁ ha₁ a₂ ha₂
-    refine d321r_eq_of_conj_eq hcen (hbL _ (A.mul_mem ha₁ ha₂))
+    refine eq_of_conj_eq_of_center_eq_bot hcen (hbL _ (A.mul_mem ha₁ ha₂))
       (L.mul_mem (hbL _ ha₁) (hbL _ ha₂)) fun l hl => ?_
     have hl' : a₂ * l * a₂⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hAN ha₂) l).1 hl
     calc b (a₁ * a₂) * l * (b (a₁ * a₂))⁻¹ = a₁ * a₂ * l * (a₁ * a₂)⁻¹ :=
@@ -90,7 +78,7 @@ theorem d321x_rank_cent {W : Type} [CommGroup W] [Finite W] {L A : Subgroup (Mul
     · rintro ⟨-, h1⟩
       apply Subtype.ext
       change b x = 1
-      refine d321r_eq_of_conj_eq hcen (hbL x hx) L.one_mem fun l hl => ?_
+      refine eq_of_conj_eq_of_center_eq_bot hcen (hbL x hx) L.one_mem fun l hl => ?_
       rw [← hb x hx l hl]
       calc x * l * x⁻¹ = l * x * x⁻¹ := by rw [h1 l hl]
         _ = 1 * l * (1 : MulAut W)⁻¹ := by group

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.S5Facts
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim1Core
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim5Aux
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim2
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,29 +20,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem mem_sup_exists_mul_of_normalizes {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have key : ∀ a ∈ A, ∀ b ∈ B, a⁻¹ * b * a ∈ B := fun a ha b hb => by
-    have := (Subgroup.mem_normalizer_iff.mp (hA (A.inv_mem ha)) b).mp hb
-    simpa using this
-  let S : Subgroup G :=
-    { carrier := {y | ∃ a ∈ A, ∃ b ∈ B, y = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * b * a') * b', B.mul_mem (key a' ha' b hb) hb', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, ?_⟩
-        · have := key a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-          simpa using this
-        · group }
-  have : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact this hy
 
 namespace Ctx
 
@@ -84,7 +63,7 @@ theorem exists_theta_alt {δ δ' : Geo H M} (hδ : vtype δ = false)
   obtain ⟨hN, θ, βm, hθs, hθk, hsd⟩ := C.exists_secData hδ
   obtain ⟨-, hAK, -, hq0⟩ := hss114_d C.hA C.hb3 hd
   have hVδs : Vn δ ≤ stab δ :=
-    (C.Vn_le_Qv_self hδ).trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self δ)
+    (C.Vn_le_Qv_self hδ).trans (S29.S29Step5.Qv_le_stab_self δ)
   have hLX : F53B3.Cv δ ≤ Vn δ := inf_le_left
   have hstabN := CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv (H := H) (M := M) δ
   have hXN : ⁅Vn δ, Vn δ'⁆ ≤ Subgroup.normalizer (F53B3.Cv δ : Set G) :=
@@ -140,7 +119,7 @@ theorem relIndex_eq_two_of_Zv_le (hZ : Zv α' ≤ Vn β) : (Qv α').relIndex (Vn
   have ha2 : a * a = 1 := by simpa [pow_two] using hAab.2 a haA
   have hb2 : b * b = 1 := by simpa [pow_two] using hAab.2 b hbA
   have hcab : a * b = b * a := by
-    have := CFSG.Quasithin.F53B3.N37.elemAbelian_comm (E := A) hAab haA hbA
+    have := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (E := A) hAab haA hbA
     exact this
   have hsa : Equiv.Perm.sign a = 1 := Equiv.Perm.mem_alternatingGroup.mp (hAalt haA)
   have hsb : Equiv.Perm.sign b = 1 := Equiv.Perm.mem_alternatingGroup.mp (hAalt hbA)
@@ -212,11 +191,11 @@ theorem exists_x_not_comm (hZ : Zv α' ≤ Vn β) :
 
 theorem relIndex_Wn_inf_le_two (hZ : Zv α' ≤ Vn β) {μ : Geo H M} (hμ : μ ∈ nbrs β) :
     (Wn μ ⊓ (Vn β ⊔ Qv α')).relIndex (Wn μ) ≤ 2 := by
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ C.vtype_beta
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ C.vtype_beta
   have hWst : Wn μ ≤ stab α' := (Wn_le_Wnn hμ).trans (C.Wnn_le_stab_alpha'_of_Zv_le hZ)
   have hWab := C.isElemAbelian_Wn hvμ
   have h4 := C.relIndex_Qv_le_four_of_elemAbelian hWab hWst
-  have hVW : Vn β ≤ Wn μ := Vn_le_Wn (mem_nbrs_comm hμ)
+  have hVW : Vn β ≤ Wn μ := Vn_le_Wn (S42B1.nbrs_symm hμ)
   set X := Wn μ ⊓ Qv α' with hX
   set W0 := Wn μ ⊓ (Vn β ⊔ Qv α') with hW0
   have hXW0 : X ≤ W0 := inf_le_inf_left _ le_sup_right
@@ -234,7 +213,7 @@ theorem relIndex_Wn_inf_le_two (hZ : Zv α' ≤ Vn β) {μ : Geo H M} (hμ : μ 
     simp only [Subgroup.mem_subgroupOf, hX, Subgroup.mem_inf]
     exact ⟨fun h => h.2, fun h => ⟨hVW v.2, h⟩⟩
   have h5 : X.relIndex (Vn β) ≤ X.relIndex W0 :=
-    Subgroup.relIndex_le_of_le_right hVW0 (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right hVW0 (Stroth.s1_relIndex_ne_zero _ _)
   have : 2 * W0.relIndex (Wn μ) ≤ 4 := by
     calc 2 * W0.relIndex (Wn μ) ≤ X.relIndex W0 * W0.relIndex (Wn μ) :=
           Nat.mul_le_mul_right _ (h3 ▸ h5)
@@ -244,9 +223,9 @@ theorem relIndex_Wn_inf_le_two (hZ : Zv α' ≤ Vn β) {μ : Geo H M} (hμ : μ 
 
 theorem comm_mem_Zv_sup (hZ : Zv α' ≤ Vn β) {μ : Geo H M} (hμ : μ ∈ nbrs β) {x w : G}
     (hx : x ∈ Vn α' ⊓ Qv β) (hw : w ∈ Wn μ ⊓ (Vn β ⊔ Qv α')) : ⁅w, x⁆ ∈ Zv μ ⊔ Zv α' := by
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ C.vtype_beta
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ C.vtype_beta
   have hWab := C.isElemAbelian_Wn hvμ
-  have hVW : Vn β ≤ Wn μ := Vn_le_Wn (mem_nbrs_comm hμ)
+  have hVW : Vn β ≤ Wn μ := Vn_le_Wn (S42B1.nbrs_symm hμ)
   have hN : Vn β ≤ Subgroup.normalizer (Qv α' : Set G) :=
     C.Vn_beta_le_stab.trans (le_normalizer_pCoreOf 2 (stab α'))
   obtain ⟨v, hv, q, hq, rfl⟩ := mem_sup_exists_mul_of_normalizes hN hw.2
@@ -259,25 +238,25 @@ theorem comm_mem_Zv_sup (hZ : Zv α' ≤ Vn β) {μ : Geo H M} (hμ : μ ∈ nbr
   have h1 : ⁅v * q, x⁆ = v * ⁅q, x⁆ * v⁻¹ * ⁅v, x⁆ := by
     simp only [commutatorElement_def]; group
   have h2 : v * ⁅q, x⁆ = ⁅q, x⁆ * v :=
-    elemAbelian_comm hWab (hVW hv) (hVW (hZ hqx))
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hWab (hVW hv) (hVW (hZ hqx))
   rw [h1, h2]
   have h3 : ⁅q, x⁆ * v * v⁻¹ * ⁅v, x⁆ = ⁅q, x⁆ * ⁅v, x⁆ := by group
   rw [h3]
   exact mul_mem (Subgroup.mem_sup_right hqx)
-    (Subgroup.mem_sup_left (C.Zv_le_Zv_of_mem_nbrs (vtype_true_of_mem_nbrs_false hμ C.vtype_beta)
-      (mem_nbrs_comm hμ) hvx))
+    (Subgroup.mem_sup_left (C.Zv_le_Zv_of_mem_nbrs (Stellmacher.tabE_vtype_of_adj_false hμ C.vtype_beta)
+      (S42B1.nbrs_symm hμ) hvx))
 
 theorem exists_arc_index_le_four (hZ : Zv α' ≤ Vn β) :
     ∃ μ ∈ nbrs β, ∃ μ1 ∈ nbrs μ, μ1 ≠ β ∧ (Iv μ).relIndex (Vn μ1) ≤ 4 := by
   obtain ⟨μ, hμ, x, hx, z, hz, hxz⟩ := C.exists_x_not_comm hZ
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ C.vtype_beta
-  have hμβ : β ∈ nbrs μ := mem_nbrs_comm hμ
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ C.vtype_beta
+  have hμβ : β ∈ nbrs μ := S42B1.nbrs_symm hμ
   have hxst : x ∈ stab μ := Qv_le_stab_of_mem_nbrs C.hA hμ hx.2
   have hxQμ : x ∉ Qv μ := by
     intro h
     rw [← centralizer_Zv_eq_Qv_of_bAt C.hA (C.bAt_eq_of_true hvμ)] at h
     exact hxz (Subgroup.mem_centralizer_iff.mp h.2 z hz).symm
-  obtain ⟨μ1, hμ1, hμ1β⟩ := exists_mem_nbrs_ne C.hA μ hμβ
+  obtain ⟨μ1, hμ1, hμ1β⟩ := Stellmacher.exists_nbr_ne C.hA μ hμβ
   obtain ⟨μ2, hμ2, hμ2β, hμ2μ1⟩ := exists_third_mem_nbrs C.hA hvμ (Ne.symm hμ1β)
   refine ⟨μ, hμ, μ1, hμ1, hμ1β, ?_⟩
   set g : ↥(H ⊔ M) := ⟨x, stab_le μ hxst⟩ with hg
@@ -293,7 +272,7 @@ theorem exists_arc_index_le_four (hZ : Zv α' ≤ Vn β) :
   have hKI : K ≤ Iv μ := by
     intro v hv
     obtain ⟨hvV, hvx⟩ := (hK v).mp hv
-    have hZV : Zv μ ≤ Vn μ1 := Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hμ1)
+    have hZV : Zv μ ≤ Vn μ1 := Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hμ1)
     have hu1 : x * v * x⁻¹ ∈ Vn μ1 := by
       have h1 : x * v⁻¹ * x⁻¹ = v⁻¹ * ⁅v, x⁆ := by
         simp only [commutatorElement_def]; group
@@ -309,7 +288,7 @@ theorem exists_arc_index_le_four (hZ : Zv α' ≤ Vn β) :
       exact ⟨hu1, hu2⟩
     have := (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Iv μ (inv_mem hxst)) _).mp hu
     simpa [mul_assoc] using this
-  exact (Subgroup.relIndex_le_of_le_left hKI (relIndex_ne_zero' _ _)).trans hKi
+  exact (Subgroup.relIndex_le_of_le_left hKI (Stroth.s1_relIndex_ne_zero _ _)).trans hKi
 
 end Ctx
 

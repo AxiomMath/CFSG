@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.LieType.SeitzGeneration.OrthEvenSingular
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,17 +23,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [Finite K] [CharP K 2] in
-theorem finrank_le_finrank_inf_ker_add_one (W : Submodule K V) (φ : V →ₗ[K] K) :
-    finrank K W ≤ finrank K ↥(W ⊓ LinearMap.ker φ) + 1 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq W (LinearMap.ker φ)
-  have h2 := LinearMap.finrank_range_add_finrank_ker φ
-  have h3 : finrank K (LinearMap.range φ) ≤ 1 := by
-    have := Submodule.finrank_le (LinearMap.range φ)
-    rwa [Module.finrank_self] at this
-  have h4 := Submodule.finrank_le (W ⊔ LinearMap.ker φ)
-  omega
 
 theorem exists_singular_pair (hQ : (polarBilin Q).Nondegenerate) {W : Submodule K V}
     (h5 : 5 ≤ finrank K W) :
@@ -168,7 +160,7 @@ theorem exists_component_fixPart (hQ : (polarBilin Q).Nondegenerate) {U : Type} 
   have hap : a ^ p = 1 := by rw [ha, ← map_pow, hy, map_one]
   have hA : (Fintype.card (Subgroup.zpowers a) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hap))
   have hAO : Subgroup.zpowers a ≤ O := Subgroup.zpowers_le.mpr (hσO y)
   have hfixW : ∀ v, σ y v = v → v ∈ fixSp (Subgroup.zpowers a) := fun v hv =>
@@ -188,16 +180,16 @@ theorem exists_component_fixPart (hQ : (polarBilin Q).Nondegenerate) {U : Type} 
     (fun h => by omega)
   set L := (⁅O₀, O₀⁆).map (extFix hA) with hL
   have hLC : L ≤ Subgroup.centralizer (Subgroup.zpowers a : Set (V ≃ₗ[K] V)) ⊓ O :=
-    (Subgroup.map_mono (ggCommutator_self_le O₀)).trans (fixPart_le hA hAO)
+    (Subgroup.map_mono (Subgroup.commutator_le_self O₀)).trans (fixPart_le hA hAO)
   have hLq : CFSG.IsQuasisimple L := CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((⁅O₀, O₀⁆).equivMapOfInjective _ (extFix_injective hA)) hq₀
   have hLO : L ≤ ⁅O, O⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hLq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
     exact Subgroup.commutator_mono (hLC.trans inf_le_right) (hLC.trans inf_le_right)
   have hLr : L ≤ σ.range := hrange ▸ hLO
   have hLn : ∀ c ∈ Subgroup.centralizer (Subgroup.zpowers a : Set (V ≃ₗ[K] V)) ⊓ O,
       ∀ g ∈ L, c * g * c⁻¹ ∈ L := fun c hc g hg =>
-    conj_mem_map_extFix hA hAO (fun _ hu _ hs => LayerPDiv.conj_mem_commutator_self O₀ hu hs) hc hg
+    conj_mem_map_extFix hA hAO (fun _ hu _ hs => layer_conj_mem O₀ hu hs) hc hg
   have hcen : ∀ u : U, u * y = y * u →
       σ u ∈ Subgroup.centralizer (Subgroup.zpowers a : Set (V ≃ₗ[K] V)) ⊓ O := by
     intro u hu

@@ -10,20 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 open CFSG.Open Subgroup CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial (SignalizerTrivialOn)
 
-theorem exists_sylow_inf_normal {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (K : Subgroup X) [K.Normal] (R : Sylow p X) :
-    ∃ P : Sylow p K, (P : Subgroup K).map K.subtype = (R : Subgroup X) ⊓ K := by
-  have hRX : IsSylowOf p (R : Subgroup X) (⊤ : Subgroup X) := by
-    rw [isSylowOf_iff]
-    refine ⟨le_top, R.isPGroup, ?_⟩
-    rw [Subgroup.relIndex_top_right]
-    exact R.not_dvd_index
-  have hRK := hRX.inf_of_le_normalizer (N := K) le_top (by
-    intro x _
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact Subgroup.mem_top x)
-  exact hRK
-
 theorem signalizerTrivialX_of_on {T : ℕ → ∀ (Q : Type) [Group Q], Prop} {p : ℕ} (hp : p.Prime)
     (hon : ∀ (K : Type) [Group K] [Finite K], T p K → SignalizerTrivialOn p K) :
     SignalizerTrivialX T p := by

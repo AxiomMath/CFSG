@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUnitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem largeEvenLabelAll_endNodeIOne_unitaryDvd (hR : GGIOneUnitaryDvdRootInput
   dsimp only at htag hl3 hpq hpd
   subst htag
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hd5 : 5 ≤ l + 1 := by
     by_contra hcon
     have hl : l = 3 := by omega

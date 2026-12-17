@@ -24,15 +24,6 @@ theorem nat_alt_irred (Y : Subgroup nat.W)
       rw [← hσy]
       exact hY σ hσ x hxY
 
-private theorem orth_wt_two_or_four : ∀ y : orth.W, y ≠ 1 → wtO y = 2 ∨ wtO y = 4 := by
-  decide +kernel
-
-private theorem orth_gen_four : ∀ y : orth.W, wtO y = 4 →
-    ∃ y₁ y₂ : orth.W, wtO y₁ = 2 ∧ wtO y₂ = 2 ∧ y = y₁ * y₂ := by decide +kernel
-
-private theorem orth_gen_two : ∀ y : orth.W, wtO y = 2 →
-    ∃ y₁ y₂ : orth.W, wtO y₁ = 4 ∧ wtO y₂ = 4 ∧ y = y₁ * y₂ := by decide +kernel
-
 theorem orth_alt_irred (Y : Subgroup orth.W)
     (hY : ∀ σ ∈ alternatingGroup (Fin 5), ∀ y ∈ Y, orth.act σ y ∈ Y) : Y = ⊥ ∨ Y = ⊤ := by
   by_cases hbot : ∀ u ∈ Y, u = 1
@@ -48,13 +39,13 @@ theorem orth_alt_irred (Y : Subgroup orth.W)
     intro y _
     by_cases hy1 : y = 1
     · rw [hy1]; exact Y.one_mem
-    rcases orth_wt_two_or_four x hx1 with hx | hx <;> rcases orth_wt_two_or_four y hy1 with hy | hy
+    rcases F53.Stellmacher.S43.wtO_two_or_four x hx1 with hx | hx <;> rcases F53.Stellmacher.S43.wtO_two_or_four y hy1 with hy | hy
     · exact horb y hy1 (hy.trans hx.symm)
-    · obtain ⟨y₁, y₂, h₁, h₂, rfl⟩ := orth_gen_four y hy
+    · obtain ⟨y₁, y₂, h₁, h₂, rfl⟩ := F53.Stellmacher.S43.wtO_gen_four y hy
       have h1 : y₁ ≠ 1 := fun h => by simp [h] at h₁; revert h₁; decide +kernel
       have h2 : y₂ ≠ 1 := fun h => by simp [h] at h₂; revert h₂; decide +kernel
       exact Y.mul_mem (horb y₁ h1 (h₁.trans hx.symm)) (horb y₂ h2 (h₂.trans hx.symm))
-    · obtain ⟨y₁, y₂, h₁, h₂, rfl⟩ := orth_gen_two y hy
+    · obtain ⟨y₁, y₂, h₁, h₂, rfl⟩ := F53.Stellmacher.S43.wtO_gen_two y hy
       have h1 : y₁ ≠ 1 := fun h => by simp [h] at h₁; revert h₁; decide +kernel
       have h2 : y₂ ≠ 1 := fun h => by simp [h] at h₂; revert h₂; decide +kernel
       exact Y.mul_mem (horb y₁ h1 (h₁.trans hx.symm)) (horb y₂ h2 (h₂.trans hx.symm))

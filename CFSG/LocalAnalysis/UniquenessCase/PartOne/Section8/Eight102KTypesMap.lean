@@ -57,18 +57,18 @@ private theorem isU3_or_isL2_bar2_derInf8_mapL_iff {A : Subgroup G} (hA : A ≤ 
   obtain ⟨φ⟩ := nonempty_bar2_derInf8_mapL E hA
   constructor
   · rintro (h | h)
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ.symm h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ.symm h)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv φ.symm h)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv φ.symm h)
   · rintro (h | h)
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ h)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv φ h)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv φ h)
 
 private theorem isL2_bar2_derInf8_mapL_iff {B : Subgroup G} (hB : B ≤ L) {n : ℕ} :
     IsL2 (Bar2 (F08.DerInf8 (L' ⊓ centralizer (mapL E B : Set G')))) n ↔
       IsL2 (Bar2 (F08.DerInf8 (L ⊓ centralizer (B : Set G)))) n := by
   obtain ⟨φ⟩ := nonempty_bar2_derInf8_mapL E hB
-  exact ⟨fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ.symm h,
-    fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv φ h⟩
+  exact ⟨fun h => Blueprint.LieModel.of_mulEquiv φ.symm h,
+    fun h => Blueprint.LieModel.of_mulEquiv φ h⟩
 
 theorem notationA8103_mapL_iff {P A : Subgroup G} (hA : A ≤ L) {p n : ℕ} :
     F08.NotationA8103 L' (mapL E P) p n (mapL E A) ↔ F08.NotationA8103 L P p n A := by

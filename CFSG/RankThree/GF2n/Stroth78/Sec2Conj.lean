@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Defs
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.Literature.GL52Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,7 +19,7 @@ theorem centralizer_map_conj (a : G) (g : G) :
     Subgroup.centralizer ({g * a * g⁻¹} : Set G) =
       (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom := by
   rw [← MulAut.conj_apply g a]
-  exact (CFSG.Literature.GL52.map_centralizer_singleton (MulAut.conj g) a).symm
+  exact (Wreathed.ReducedInvolution.centralizer_map_mulEquiv (MulAut.conj g) a).symm
 
 omit [Finite G] in
 theorem fStar_map_conj (M : Subgroup G) (g : G) :
@@ -64,7 +65,7 @@ theorem centerIn_QaOf_eq_map (S : Setting z E F) {a : G} (h : IsConj z a) :
   have hg' : QaOf a = (Q z).map φ.toMonoidHom := hg
   have hC : Subgroup.centralizer ((Q z).map φ.toMonoidHom : Set G) =
       (Subgroup.centralizer (Q z : Set G)).map φ.toMonoidHom :=
-    (CFSG.Literature.GL52.map_centralizer_subgroup φ (Q z)).symm
+    (map_centralizer_mulAut φ (Q z)).symm
   calc
     centerIn (QaOf a) = QaOf a ⊓ Subgroup.centralizer (QaOf a : Set G) := rfl
     _ = (Q z).map φ.toMonoidHom ⊓
@@ -81,5 +82,24 @@ theorem card_centerIn_QaOf (S : Setting z E F) {a : G} (h : IsConj z a) :
   obtain ⟨g, hg⟩ := centerIn_QaOf_eq_map S h
   rw [hg, Subgroup.card_map_of_injective (K := ZQ z)
     (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective, ZQ_card S, Nat.mul_comm]
+
+end CFSG.RankThree.GF2n.Stroth78
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth78
+open CFSG
+open CFSG.LargeExtraspecial.Timmesfeld
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G} {E : Subgroup G} {F : Subgroup G}
+
+omit [Finite G] in
+public theorem QaOf_eq_map_conj (_S : Setting z E F) {a g : G}
+    (hg : g * z * g⁻¹ = a) :
+    QaOf a = (Q z).map (MulAut.conj g).toMonoidHom := by
+  have ha : a = g * z * g⁻¹ := hg.symm
+  show fStar (Subgroup.centralizer ({a} : Set G)) =
+    (fStar (Subgroup.centralizer ({z} : Set G))).map (MulAut.conj g).toMonoidHom
+  rw [ha, centralizer_map_conj z g, fStar_map_conj]
 
 end CFSG.RankThree.GF2n.Stroth78

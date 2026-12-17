@@ -47,7 +47,7 @@ variable {Q : Type} [Group Q] [Finite Q]
 
 theorem aschbacherSolvableCore_eq_center (hQ : CFSG.IsQuasisimple Q) (h3 : ¬ 3 ∣ Nat.card Q) :
     aschbacherSolvableCore 3 Q = Subgroup.center Q := by
-  refine le_antisymm (Sec4.aschbacherSolvableCore_le_center hQ) ?_
+  refine le_antisymm (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hQ) ?_
   obtain ⟨-, -, -, hmax, -⟩ := solvable_prime_complement_core_characterization (H := Q)
     Nat.prime_three
   exact hmax _ inferInstance inferInstance fun hd =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45T
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45R25Aux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -12,20 +14,6 @@ open scoped commutatorElement
 open scoped IsMulCommutative
 
 variable {p : ℕ} {G : Type} [Group G] [Finite G] {D : Subgroup G}
-
-theorem quaternion_two_a_comm :
-    ∀ b : QuaternionGroup 2, (QuaternionGroup.a 2 : QuaternionGroup 2) * b =
-      b * (QuaternionGroup.a 2 : QuaternionGroup 2) := by decide
-
-theorem quaternion_two_a_sq :
-    (QuaternionGroup.a 2 : QuaternionGroup 2) * (QuaternionGroup.a 2 : QuaternionGroup 2) = 1 := by
-  decide
-
-theorem quaternion_two_a_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
-theorem quaternion_two_sq_eq_one_or_a :
-    ∀ q : QuaternionGroup 2, q * q = 1 ∨ q * q = (QuaternionGroup.a 2 : QuaternionGroup 2) := by
-  decide
 
 private noncomputable abbrev zof (e : ↥(Tof G D) ≃* QuaternionGroup 2) : G :=
   (e.symm (QuaternionGroup.a 2) : G)
@@ -42,7 +30,7 @@ private abbrev Vof (e : ↥(Tof G D) ≃* QuaternionGroup 2) : Type :=
 omit [Finite G] in
 private theorem Tof_sq_eq_one_or_z (e : ↥(Tof G D) ≃* QuaternionGroup 2) {t : G}
     (ht : t ∈ Tof G D) : t * t = 1 ∨ t * t = zof e := by
-  rcases quaternion_two_sq_eq_one_or_a (e ⟨t, ht⟩) with h | h
+  rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq (e ⟨t, ht⟩) with h | h
   · left
     have h1 : (⟨t, ht⟩ : ↥(Tof G D)) * ⟨t, ht⟩ = 1 :=
       e.injective (by rw [map_mul, h, map_one])
@@ -80,13 +68,13 @@ private theorem zof_ne_one (e : ↥(Tof G D) ≃* QuaternionGroup 2) : zof e ≠
   have h' : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext (by simpa [zof] using h)
   have : (QuaternionGroup.a 2 : QuaternionGroup 2) = 1 := by
     rw [← MulEquiv.apply_symm_apply e (QuaternionGroup.a 2), h', map_one]
-  exact quaternion_two_a_ne_one this
+  exact q8_ne this
 
 omit [Finite G] in
 private theorem zof_sq (e : ↥(Tof G D) ≃* QuaternionGroup 2) : zof e * zof e = 1 := by
   have h : e.symm (QuaternionGroup.a 2) * e.symm (QuaternionGroup.a 2) = 1 := by
     apply e.injective
-    rw [map_mul, MulEquiv.apply_symm_apply, quaternion_two_a_sq, map_one]
+    rw [map_mul, MulEquiv.apply_symm_apply, q8_a2_sq, map_one]
   simpa [zof] using congrArg (Subtype.val) h
 
 private theorem eq_one_or_zof_of_mem_ZX_sq_one (c : Ctx45 p G D)

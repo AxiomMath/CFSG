@@ -50,7 +50,7 @@ theorem pCoreOf_y0_mem_scriptQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀) :
   by_cases hCB : Subgroup.centralizer (B : Set G) ≤ M
   ·
     refine (le_pPrimeCoreOf_of_two inf_le_right ?_ hV2).trans (le_sup_left.trans le_sup_left)
-    exact Late.le_normalizer_inf (hCB.trans hMO) Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCB.trans hMO) Subgroup.le_normalizer
   ·
     have hcB : c ∉ B := fun hcB => hCB ((Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr hcB)).trans (HeadProof.centralizer_c_le_M h))
@@ -70,7 +70,7 @@ theorem pCoreOf_y0_mem_scriptQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀) :
     have hcCB : c ∈ Subgroup.centralizer (B : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun x hx => h.commute_of_mem (hB.1 hx) h.c_mem
     have hcV : Subgroup.zpowers c ≤ Subgroup.normalizer (V : Set G) :=
-      Late.le_normalizer_inf (Subgroup.zpowers_le.mpr (hMO hcM))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (hMO hcM))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hcCB))
     have hV3 : ¬ 3 ∣ Nat.card V := fun h3 => hO3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     refine HeadProof.le_of_commutator_le Nat.prime_three hc3 hV3 hcV ?_ ?_
@@ -97,7 +97,7 @@ theorem pCoreOf_y0_mem_scriptQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀) :
           (Subgroup.mem_centralizer_singleton_iff.mp (hsub (hA hy)))
       refine hCA.trans ((le_pPrimeCoreOf_of_two inf_le_right ?_ (hO2.to_le inf_le_left)).trans
         (le_sup_right.trans le_sup_left))
-      exact Late.le_normalizer_inf ((HeadProof.centralizer_le_M h).trans hMO)
+      exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((HeadProof.centralizer_le_M h).trans hMO)
         Subgroup.le_normalizer
 
 end Proof1721
@@ -128,7 +128,7 @@ theorem claim17O2Y0_of (hQ : Step171CommQ) (h146 : Item146S14) (h166 : Item166S1
   have hΔ : S ⊔ O = delta A (lB A) (S ⊔ O) :=
     le_antisymm (sup_le (le_delta hSQ le_sup_left) (le_delta hOQ le_sup_right)) (delta_le _)
   have hAN : A ≤ Subgroup.normalizer ((S ⊔ O : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hSQ.1.2.2 hOQ.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hSQ.1.2.2 hOQ.1.2.2
   have hmem : S ⊔ O ∈ scriptQPi A (lB A) ⊤ (piOf 2) :=
     ⟨⟨Proof165.mem_scriptQ_of_three hs.isE27 (h146 G A c L hs.toSec14Std) hΔ hAN hSO3, le_top⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hSO2⟩

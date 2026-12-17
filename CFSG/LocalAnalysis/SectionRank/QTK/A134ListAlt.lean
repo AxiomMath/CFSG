@@ -3,18 +3,14 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.A134List0
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
 import CFSG.Quasithin.Background.A3FactsClassical
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.SectionRank.QTK
 
 open Subgroup Equiv
-
-theorem isPGroup_sup_zpowers_of_sq_comm {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (hab : Commute a b) :
-    IsPGroup 2 (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) :=
-  IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_sq ha) (isPGroup_zpowers_of_sq hb)
-    (Subgroup.zpowers_le.2 (mem_normalizer_zpowers hab.symm))
 
 theorem one_le_localRank_alternating_6 :
     1 ≤ CFSG.Assembly.RankThreeEven.localRank 3 (alternatingGroup (Fin 6)) := by
@@ -36,8 +32,8 @@ theorem one_le_localRank_alternating_6 :
   have hx3 : x ^ 3 = 1 := Subtype.ext (by decide)
   have hx1 : x ≠ 1 := fun h => absurd (congrArg (fun y : alternatingGroup (Fin 6) =>
     (y : Perm (Fin 6)) 0) h) (by decide)
-  have hP1 : a ∈ zpowers a ⊔ zpowers b := mem_sup_left (mem_zpowers a)
-  have hP2 : b ∈ zpowers a ⊔ zpowers b := mem_sup_right (mem_zpowers b)
+  have hP1 : a ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_left (mem_zpowers a)
+  have hP2 : b ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_right (mem_zpowers b)
   have hxN : x ∈ normalizer ((zpowers a ⊔ zpowers b : Subgroup _) : Set _) := by
     refine mem_normalizer_sup_zpowers ?_ ?_ ?_ ?_
     · rw [show x * a * x⁻¹ = a * b from Subtype.ext (by decide)]
@@ -75,8 +71,8 @@ theorem one_le_localRank_alternating_7 :
   have hx3 : x ^ 3 = 1 := Subtype.ext (by decide)
   have hx1 : x ≠ 1 := fun h => absurd (congrArg (fun y : alternatingGroup (Fin 7) =>
     (y : Perm (Fin 7)) 0) h) (by decide)
-  have hP1 : a ∈ zpowers a ⊔ zpowers b := mem_sup_left (mem_zpowers a)
-  have hP2 : b ∈ zpowers a ⊔ zpowers b := mem_sup_right (mem_zpowers b)
+  have hP1 : a ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_left (mem_zpowers a)
+  have hP2 : b ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_right (mem_zpowers b)
   have hxN : x ∈ normalizer ((zpowers a ⊔ zpowers b : Subgroup _) : Set _) := by
     refine mem_normalizer_sup_zpowers ?_ ?_ ?_ ?_
     · rw [show x * a * x⁻¹ = a * b from Subtype.ext (by decide)]
@@ -114,8 +110,8 @@ theorem one_le_localRank_alternating_8 :
   have hx3 : x ^ 3 = 1 := Subtype.ext (by decide)
   have hx1 : x ≠ 1 := fun h => absurd (congrArg (fun y : alternatingGroup (Fin 8) =>
     (y : Perm (Fin 8)) 0) h) (by decide)
-  have hP1 : a ∈ zpowers a ⊔ zpowers b := mem_sup_left (mem_zpowers a)
-  have hP2 : b ∈ zpowers a ⊔ zpowers b := mem_sup_right (mem_zpowers b)
+  have hP1 : a ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_left (mem_zpowers a)
+  have hP2 : b ∈ zpowers a ⊔ zpowers b := Subgroup.mem_sup_right (mem_zpowers b)
   have hxN : x ∈ normalizer ((zpowers a ⊔ zpowers b : Subgroup _) : Set _) := by
     refine mem_normalizer_sup_zpowers ?_ ?_ ?_ ?_
     · rw [show x * a * x⁻¹ = a * b from Subtype.ext (by decide)]

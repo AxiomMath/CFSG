@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalL2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalL2Lie
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -72,7 +73,7 @@ theorem stmt5_2_L2Two_of_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOneListe
       le_antisymm (perfectCore_le_of_sup_solvable le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hP₁N) rfl hBks)
         (le_perfectCore_of_perfect le_sup_left hK₁.2.1)
-    have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := A312.isSylowTwoOf_inf_of_subnormal hK₁.2.2.1 hTH
+    have hTK₁ : IsSylowTwoOf (T ⊓ K₁) K₁ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₁.2.2.1 hTH
     have hOK₁ : pCoreOf 2 K₁ ≤ T ⊓ K₁ := F7.isSylowTwoOf_pCoreOf_le hTK₁
     have hTK₁Bk : T ⊓ K₁ ≤ Bk :=
       le_inf (inf_le_right.trans hK₁K) ((inf_le_inf_left T hK₁K).trans Subgroup.le_normalizer)
@@ -111,12 +112,12 @@ theorem stmt5_2_L2Two_of_F4 (h38 : Vol2Native.A38ForSQTKCat) (hRL : RankOneListe
 theorem stmt5_2_L2Lie_of_inputs_F4
     (hU3 : FactU3Cover) (hF : FactL2LieParabolic) (hRL : RankOneListedFacts.{0})
     (h515 : Stmt5_1_5_F4) (h510 : Stmt5_1_10_F4) : Stmt5_2_L2Lie_F4 :=
-  stmt5_2_L2Lie_of_F4 hU3 hF (stmt5_2_L2Two_of_F4 a38ForSQTKCat_holds hRL hU3 h515 h510) h510
+  stmt5_2_L2Lie_of_F4 hU3 hF (stmt5_2_L2Two_of_F4 A7.a38ForSQTKCat_holds hRL hU3 h515 h510) h510
 
 theorem stmt5_2_1_par_of_inputs_F4
     (hU3 : FactU3Cover) (hF : FactL2LieParabolic) (hRL : RankOneListedFacts.{0})
     (h515 : Stmt5_1_5_F4) (h510 : Stmt5_1_10_F4) : Stmt5_2_1_par_F4 :=
-  stmt5_2_1_par_of_F4 hF (stmt5_2_L2Two_of_F4 a38ForSQTKCat_holds hRL hU3 h515 h510) h510
+  stmt5_2_1_par_of_F4 hF (stmt5_2_L2Two_of_F4 A7.a38ForSQTKCat_holds hRL hU3 h515 h510) h510
 
 theorem ch5L2ChoiceExists_of_inputs_F4 (h510 : Stmt5_1_10_F4) (hF : FactL2LieParabolic) :
     Ch5L2ChoiceExists_F4 :=

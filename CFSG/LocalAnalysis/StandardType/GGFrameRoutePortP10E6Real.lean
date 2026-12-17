@@ -58,16 +58,6 @@ theorem p10real_transfer {K C : Type} [Group K] [Group C] (D : MulAut K →* Mul
   rfl
 
 
-theorem p10real_isElemAbelian_map {A B : Type} [Group A] [Group B] (f : A →* B) {E : Subgroup A}
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := by
-  refine ⟨⟨⟨?_⟩⟩, ?_⟩
-  · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    apply Subtype.ext
-    show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, TableB.IsElemAbelian.comm hE ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
 theorem p10real_descent {G : Type} [Group G] {Bs K : Subgroup G} {C : Type} [Group C]
     (hN : Bs ≤ Subgroup.normalizer (K : Set G)) (hperf : commutator ↥K = ⊤)
     (θ' : ↥K ⧸ Subgroup.center ↥K ≃* C) :
@@ -96,15 +86,6 @@ theorem p10real_descent {G : Type} [Group G] {Bs K : Subgroup G} {C : Type} [Gro
   exact (ggLAut_apply K θ' ⟨b, hN b.2⟩ l).symm
 
 
-theorem p10real_legacy_to_canonical {lab : LargeEvenLabel} (htag : lab.tag = .twE6)
-    {Q : LargeEvenRawCont} (h : CFSG.Assembly.LargeEvenRawDatumLegacy lab Q) :
-    CFSG.Assembly.LargeEvenRawDatum lab Q := by
-  obtain ⟨t, l, n⟩ := lab
-  dsimp only at htag
-  subst htag
-  dsimp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRawDatumLegacy] at h ⊢
-  exact h
-
 theorem p10real_unpack
     {G : Type} [Group G] [Finite G] {Bs K : Subgroup G}
     (hN : Bs ≤ Subgroup.normalizer (K : Set G))
@@ -126,7 +107,7 @@ theorem p10real_unpack
   have hn1 : labM.n = 1 := by rw [hlabEq]
   have hnM : 1 ≤ labM.n := by omega
   have hrawCanon : CFSG.Assembly.LargeEvenRawDatum labM Qmark :=
-    p10real_legacy_to_canonical htagM hrawM
+    CFSG.StandardType.QTwoE6.rawDatum_legacy_to_canonical_twE6 htagM hrawM
   obtain ⟨F, instF, instFin, σ, hFcard, hσpow, hQ0⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.K155X.excTwE6_raw_of_label (lab := labM) (Q := Qmark) htagM hnM
       hrawCanon
@@ -182,7 +163,7 @@ theorem p10real_langCube
       (hβI ⟨b, rfl⟩)
     exact ⟨w, hw.symm⟩
   have hSEA : IsElemAbelian 3 ((ggGamma K hN).range.map D) :=
-    p10real_isElemAbelian_map D (p8dAct_isElemAbelian_range_ggGamma hBs hN)
+    RankThree.PartTwo.KFacts.KS21.isElemAbelian_map D (p8dAct_isElemAbelian_range_ggGamma hBs hN)
   have hScard : Nat.card ((ggGamma K hN).range.map D) = 3 ^ 6 := by
     rw [Subgroup.card_map_of_injective hDinj]
     exact hA6

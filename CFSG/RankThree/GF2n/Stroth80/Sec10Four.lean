@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310SLTransv
 public import CFSG.RankThree.GF2n.Stroth80.Sec57
 public import CFSG.RankThree.GF2n.Stroth80.Sec83Count
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Cases
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -107,7 +108,7 @@ theorem Ctx.card_le_card_inf_centralizer_mul {C : Subgroup G} (hC : Ctx M Q Z C)
       Subgroup.mem_inf.mpr ⟨hC.Z_le_Q hcommZ, (Subgroup.mem_inf.mp (hZD hcommZ)).2⟩
     rw [show x * d * x⁻¹ = ⁅x, d⁆ * d by rw [commutatorElement_def]; group]
     exact D.mul_mem hcommD hd
-  have hcard := card_sup_mul_card_inf_of_normalizer (A := D) (C := A) (hAQ.trans hQD)
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := D) (B := A) (hAQ.trans hQD)
   have hmain : Nat.card A * Nat.card ↥D =
       Nat.card ↥(A ⊔ D) * Nat.card ↥(A ⊓ D) := by
     rw [sup_comm, inf_comm, mul_comm (Nat.card A)]
@@ -158,7 +159,7 @@ private theorem card_QB_inf_QB_eq_pow (hspread : StrothNoA2SpreadStatement)
     rw [QB_conj, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
   have h1 : QB X ⊓ QB Y = conjSubgroup k (Q ⊓ QB (conjSubgroup k⁻¹ Y)) := by
     rw [hQBX, ← hQBkY', conjSubgroup_inf]
-  rw [h1, card_conjSubgroup]
+  rw [h1, natCard_conjSubgroup]
   exact (hcY'.card_of_3_3 H.width hn hnoY' (stroth_3_3 hcY' H.width hn)).2
 
 theorem Sec10Hyp.pow_le_card_QB_inf_QB_inf (hspread : StrothNoA2SpreadStatement)
@@ -192,7 +193,7 @@ theorem Sec10Hyp.pow_le_card_QB_inf_QB_inf (hspread : StrothNoA2SpreadStatement)
     exact inf_le_left
   have hstep4 := Ctx.card_le_card_inf_centralizer_mul
     (C := conjSubgroup k (conjSubgroup k⁻¹ Z)) (A := QB X ⊓ QB Y) (hcZ'.conjBy k) hA
-  rw [hZ'k, card_conjSubgroup] at hstep4
+  rw [hZ'k, natCard_conjSubgroup] at hstep4
   have hCG : Subgroup.centralizer (Z : Set G) ≤ M := by
     intro x hx
     rw [← hc.hyp.normalizer_Z.1]
@@ -221,7 +222,7 @@ theorem card_Vt_of_sectionAct {m : ℕ} {K : Type} [Field K] [Finite K] {t : G}
     rw [Nat.card_congr ψ.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
       Nat.card_eq_fintype_card (α := Fin m), Fintype.card_fin]
   have hcardZ : Nat.card (Z.subgroupOf (Vt M (LB M Q B) B Z t)) = Nat.card Z :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec39_Z_le_Vt).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe aux_Z_le_Vt).toEquiv
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Z.subgroupOf (Vt M (LB M Q B) B Z t))
   rw [hcardQ, hcardZ, hK] at h3
@@ -251,7 +252,7 @@ theorem Good103.card_inf_QB_eq_pow (_hc : Ctx M Q Z B) {m : ℕ} {t : G}
   have hZY : Z ⊓ QB Y = ⊥ := Z_inf_QB_eq_bot hs (smith_1_12 hs)
   have hnorm : Q ⊓ QB Y ≤ Subgroup.normalizer (Z : Set G) :=
     fun x hx => hs.hyp.Z_normal.2 (hs.hyp.Q_normal.1 hx.1)
-  have hcard := card_sup_mul_card_inf_of_normalizer (A := Z) (C := Q ⊓ QB Y) hnorm
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Z) (B := Q ⊓ QB Y) hnorm
   have hinf : Z ⊓ (Q ⊓ QB Y) = ⊥ := by
     rw [← inf_assoc, inf_eq_left.mpr hs.hyp.Z_normal.1, hZY]
   rw [hinf, Subgroup.card_bot, mul_one] at hcard
@@ -271,8 +272,8 @@ private theorem card_conj_LB_inf_CN {t r : G} {hc : Ctx M Q Z B} (ht : t ∈ LB 
     Subgroup.mem_normalizer_fintype fun x hx => hc.CN_conj_mem ht hr hx
   have h1 : conjSubgroup r (LB M Q B) ⊓ hc.CN t =
       conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
-    rw [conjSubgroup_inf, conjSubgroup_eq_self_iff.mpr hrN]
-  rw [h1, card_conjSubgroup]
+    rw [conjSubgroup_inf, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hrN]
+  rw [h1, natCard_conjSubgroup]
 
 private theorem card_inf_le_card_sup {L N Q QY P : Subgroup G} {n m : ℕ} (hn : 1 ≤ n)
     (hm : 1 ≤ m) (hLcard : Nat.card ↥L = Nat.card Q * Nat.card Z ^ (n - 1))
@@ -281,7 +282,7 @@ private theorem card_inf_le_card_sup {L N Q QY P : Subgroup G} {n m : ℕ} (hn :
     (hPN : P ≤ Subgroup.normalizer (Q : Set G)) (hQP : Q ⊓ P ≤ QY) :
     Nat.card ↥(L ⊓ N) ≤ Nat.card ↥(Q ⊔ P) := by
   have hsupCard : Nat.card ↥(Q ⊔ P) * Nat.card ↥(Q ⊓ P) = Nat.card Q * Nat.card ↥P :=
-    card_sup_mul_card_inf_of_normalizer (A := Q) (C := P) hPN
+    GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := P) hPN
   have hQPle : Nat.card ↥(Q ⊓ P) ≤ Nat.card ↥QY :=
     Nat.card_le_card_of_injective (Subgroup.inclusion hQP) (Subgroup.inclusion_injective _)
   have hstep : Nat.card ↥(L ⊓ N) * Nat.card Z ^ m ≤
@@ -314,7 +315,7 @@ theorem Sec10Hyp.conj_LB_inf_CN_eq (h34 : Stroth34Statement)
     rw [← hc.LB_conj hrM]
     exact Ctx.LB_conj_le_Rt_of_mem hc ht.1.mem_LB hr
   have htX : t ∈ conjSubgroup r (LB M Q B) := hc.mem_conjSubgroup_LB_of_mem_Rt ht.1.mem_LB hr
-  have hXQ : X ≤ Q := (sec39_conjB_le_Vt hrM htX).trans (hc.Vt_le_Q t)
+  have hXQ : X ≤ Q := (aux_le_Vt hrM htX).trans (hc.Vt_le_Q t)
   have hXY : X ≠ Y := by
     intro h
     exact ht.1.2.2.1 (hXQ (h.symm ▸ hs.mem))
@@ -355,7 +356,7 @@ theorem Sec10Hyp.CN_le_sup (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
   have hhM : h ∈ M := hc.Rt_le_M t hh
   have htLh : t ∈ conjSubgroup h (LB M Q B) := hc.mem_conjSubgroup_LB_of_mem_Rt ht.1.mem_LB hh
   have hle : conjSubgroup h B ≤ (Q ⊓ QB Y) ⊔ Z :=
-    (sec39_conjB_le_Vt hhM htLh).trans (le_of_eq (Good103.Vt_eq ht hs))
+    (aux_le_Vt hhM htLh).trans (le_of_eq (Good103.Vt_eq ht hs))
   obtain ⟨w, hwQ, a, haX, ha1, haP⟩ :=
     Ctx.exists_conj_mem_of_le_sup (hc := hc) (m := h) (P := Q ⊓ QB Y) hhM inf_le_left hle
   have hr : w * h ∈ Rt M (LB M Q B) t :=
@@ -365,7 +366,7 @@ theorem Sec10Hyp.CN_le_sup (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
   have htQBX : t ∈ QB (conjSubgroup (w * h) B) :=
     hX.mem_QB_of_inf_QB_zpowers hs haX ha1 (QB_le_QB_zpowers hs haP.2)
   have hXQ : conjSubgroup (w * h) B ≤ Q :=
-    (sec39_conjB_le_Vt hrM (hc.mem_conjSubgroup_LB_of_mem_Rt ht.1.mem_LB hr)).trans
+    (aux_le_Vt hrM (hc.mem_conjSubgroup_LB_of_mem_Rt ht.1.mem_LB hr)).trans
       (hc.Vt_le_Q t)
   have hXY : conjSubgroup (w * h) B ≠ Y := by
     intro heq
@@ -377,7 +378,7 @@ theorem Sec10Hyp.CN_le_sup (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
     have h1 : w ∈ conjSubgroup h Q := by rw [hc.conj_Q_eq hhM]; exact hwQ
     exact Subgroup.map_mono sec39_Q_le_LB h1
   have hLhL : conjSubgroup (w * h) (LB M Q B) = conjSubgroup h (LB M Q B) := by
-    rw [conjSubgroup_mul, conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwL)]
+    rw [conjSubgroup_mul, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwL)]
   have hx' : x ∈ conjSubgroup (w * h) (LB M Q B) ⊓ hc.CN t := by
     rw [hLhL]
     exact ⟨hxL, hxN⟩

@@ -25,13 +25,6 @@ order-three subgroup inverted by `t` has nontrivial image in the `S₄` quotient
 The latter is impossible by `no_involution_inverts_of_quotient_linear_three_pgl2`.
 -/
 
-private theorem card_conjugate_local
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (g : G) :
-    Nat.card (conjugateSubgroup H g) = Nat.card H := by
-  unfold conjugateSubgroup
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 public theorem firstCase_klein_J3_A0_impossible
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -52,12 +45,12 @@ public theorem firstCase_klein_J3_A0_impossible
     firstCase_klein_U_card_three_pre_b3 hmin c hfirst hklein
   have hVne : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
-    have hfour := (firstCase_klein_V_klein c hklein).card_four
+    have hfour := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   obtain ⟨g, hgy⟩ := fact_2_preamble_involutions_conjugate_proved
     hmin y c.t hy c.t_involution
   let A0 : Subgroup G := Subgroup.centralizer (X : Set G) ⊓
@@ -89,7 +82,7 @@ public theorem firstCase_klein_J3_A0_impossible
       Subgroup.card_dvd_of_le hA0leA
     exact hAodd.of_dvd_right hdvd
   have hA0godd : Nat.Coprime 2 (Nat.card A0g) := by
-    rw [card_conjugate_local]
+    rw [natCard_conjugateSubgroup]
     exact hA0odd
   have hA0gne : A0g ≠ ⊥ := by
     intro hbot
@@ -144,11 +137,11 @@ public theorem firstCase_klein_J3_A0_impossible
     rw [hNormU] at hzN
     exact hzN
   have hXgcard : Nat.card Xg = 3 := by
-    rw [card_conjugate_local]
+    rw [natCard_conjugateSubgroup]
     exact hXcard
   let P : Subgroup H := Xg.subgroupOf H
   have hPcard : Nat.card P = 3 := by
-    rw [natCard_subgroupOf_eq Xg H hXgHhat]
+    rw [rankThree_card_subgroupOf_eq Xg H hXgHhat]
     exact hXgcard
   have hPp : IsPGroup 3 P := by
     apply IsPGroup.of_card (G := P) (n := 1)
@@ -217,7 +210,7 @@ public theorem firstCase_klein_J3_A0_impossible
   let eK : K ≃+* ZMod 3 := ULift.ringEquiv
   have hpgl : Nonempty (L ≃* PGL2 K) := by
     let eQ : Q ≃* Equiv.Perm (Fin 4) :=
-      (firstCase_hhat_quotient_U_s4_of_U_card_three hmin c hfirst hklein hU3).some
+      (firstCase_hhat_quotient_U_s4_of_U3 hmin c hfirst hklein hU3).some
     exact ⟨(Subgroup.topEquiv (G := Q)).trans
       ((eQ.trans pgl2_three_equiv_perm.symm).trans (pgl2RingEquiv eK).symm)⟩
   have htHhat : c.t ∈ c.Hhat := by

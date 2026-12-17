@@ -61,7 +61,7 @@ private lemma s16c1G43_card_conj_inf {K W : Subgroup G} {l : G}
     have h₁ : conjSubgroup W l ⊓ K = conjSubgroup W l ⊓ conjSubgroup K l :=
       congrArg (fun T => conjSubgroup W l ⊓ T) hKl.symm
     rw [h₁, ← conjSubgroup_inf]
-  rw [h, card_conjSubgroup]
+  rw [h, S153E.card_conjSubgroup153]
 
 omit [Finite G] in
 private lemma s16c1G43_conjSubgroup_le {L W : Subgroup G} {l : G} (hl : l ∈ L)
@@ -143,7 +143,7 @@ private lemma s16c1G43FamData_conj {L K N W : Subgroup G} {l : G}
   le_L := s16c1G43_conjSubgroup_le hl h.le_L
   ab := s16c1G43_conjSubgroup_ab h.ab
   sq := s16c1G43_conjSubgroup_sq h.sq
-  card := (card_conjSubgroup W l).trans h.card
+  card := (S153E.card_conjSubgroup153 W l).trans h.card
   cardK := by
     rw [s16c1G43_card_conj_inf (s16c1G43_conjSubgroup_eq_of_mem hKnorm hl)]
     exact h.cardK
@@ -241,7 +241,7 @@ private lemma s16c1G43_fam_hD {V : Subgroup G} {p p' : G}
       = conjSubgroup V p ⊓ conjSubgroup V p' := by
     rw [conjSubgroup_inf, conjSubgroup_conjSubgroup]
     rw [show (p' * p⁻¹) * p = p' from by group]
-  rw [← h, card_conjSubgroup]
+  rw [← h, S153E.card_conjSubgroup153]
   exact hTI (p' * p⁻¹) hne'
 
 private lemma s16c1G43_fam_aux {L K N X X' : Subgroup G}
@@ -293,7 +293,7 @@ theorem s16c1G43_fam {V : Subgroup G} {g : G} {L K N : Subgroup G}
   have hVgsq : ∀ x ∈ conjSubgroup V g, x * x = 1 :=
     s16c1G43_conjSubgroup_sq (W := V) (l := g) hVsq
   have hVgdata : S16C1G43FamData L K N (conjSubgroup V g) :=
-    ⟨hWL, hVgab, hVgsq, (card_conjSubgroup V g).trans hV64, hWK, hBW⟩
+    ⟨hWL, hVgab, hVgsq, (S153E.card_conjSubgroup153 V g).trans hV64, hWK, hBW⟩
   have hXI : S16C1G43FamData L K N (conjSubgroup V (ε * l)) :=
     s16c1G43FamData_eps hKnorm hNcent hε hl hVdata hVgdata
   have hX'I : S16C1G43FamData L K N (conjSubgroup V (ε' * l')) :=

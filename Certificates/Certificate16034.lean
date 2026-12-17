@@ -24,10 +24,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG CFSG.Monster CFSG.Monster.Existence CFSG.Monster.AxisCount CFSG.Monster.Griess in
-open CFSG.Sporadic.Bridge (wordProd) in
-open CFSG.Sporadic.Bridge.Fi23GPL.Native (rels) in
-theorem certificate16034 : ∀ i < 10, [(i, true), (i, true)] ∈ rels := by
-  exact CertificateChecks.Batch16034.gx_square_mem_rels_0
-
 end Certificates

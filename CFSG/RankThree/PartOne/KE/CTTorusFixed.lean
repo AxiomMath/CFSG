@@ -18,17 +18,6 @@ section RootChar
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootChar_single (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  simpa using rootChar_nsmul_single a i 1
-
-theorem rootChar_mul (a b : Fin τ.rank → Kˣ) (u : Fin τ.rank → ℤ) :
-    rootChar (a * b) u = rootChar a u * rootChar b u := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one (u : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Kˣ) u = 1 := by
-  simp [rootChar]
-
 theorem rootChar_pow_eq_one {a : Fin τ.rank → Kˣ} {p : ℕ} (ha : ∀ i, a i ^ p = 1)
     (u : Fin τ.rank → ℤ) : rootChar a u ^ p = 1 := by
   rw [rootChar, ← Finset.prod_pow]
@@ -46,11 +35,7 @@ theorem rootChar_eq_one_of_mem_span {a : Fin τ.rank → Kˣ} {S : Set (Fin τ.r
   | mem x hx => exact hS x hx
   | zero => exact rootChar_zero a
   | add x y _ _ hx hy => rw [rootChar_add, hx, hy, mul_one]
-  | smul n x _ hx => rw [rootChar_zsmul, hx, one_zpow]
-
-theorem map_units_eq_pow {Fr : K →+* K} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (x : Kˣ) :
-    Units.map Fr.toMonoidHom x = x ^ q :=
-  Units.ext (by simp [hFr])
+  | smul n x _ hx => rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx, one_zpow]
 
 end RootChar
 
@@ -141,11 +126,11 @@ variable {τ : Tag} {L : Type} [Field L]
     Subgroup (Fin τ.rank → Lˣ) where
   carrier := {a | ∀ u, rootChar a (M *ᵥ u) = Units.map Fr.toMonoidHom (rootChar a u)}
   mul_mem' {a b} ha hb := fun u => by
-    rw [CTTorus.rootChar_mul, CTTorus.rootChar_mul, ha u, hb u, map_mul]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha u, hb u, map_mul]
   one_mem' := fun u => by
     rw [CTTorus.rootChar_one, CTTorus.rootChar_one, map_one]
   inv_mem' {a} ha := fun u => by
-    rw [rootChar_inv_apply, rootChar_inv_apply, ha u, map_inv]
+    rw [HardMathSupport.C14Torus.rootChar_inv_left, HardMathSupport.C14Torus.rootChar_inv_left, ha u, map_inv]
 
 theorem mem_fixedCharTuples_iff {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} {Fr : L →+* L}
     {a : Fin τ.rank → Lˣ} :
@@ -177,7 +162,7 @@ theorem rootChar_aeval_mulVec_of_mem_fixedCharTuples (hFr : ∀ c, Fr c = c ^ q)
     rw [map_add, Matrix.add_mulVec, rootChar_add, hp, hs, Polynomial.eval_add, zpow_add]
   | monomial n c =>
     rw [Polynomial.aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
-      Matrix.smul_mulVec, rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr ha,
+      Matrix.smul_mulVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr ha,
       Polynomial.eval_monomial, ← zpow_natCast, ← zpow_mul]
     push_cast
     rw [mul_comm]
@@ -192,7 +177,7 @@ variable {τ : Tag} {L : Type} [Field L]
     (v : Fin τ.rank → ℤ) : fixedCharTuples M Fr →* Lˣ where
   toFun a := rootChar (a : Fin τ.rank → Lˣ) v
   map_one' := CTTorus.rootChar_one v
-  map_mul' a b := CTTorus.rootChar_mul (a : Fin τ.rank → Lˣ) (b : Fin τ.rank → Lˣ) v
+  map_mul' a b := ClassicalInvolution.ModelFacts.Levi.rootChar_mul (a : Fin τ.rank → Lˣ) (b : Fin τ.rank → Lˣ) v
 
 theorem fixedCharEval_injective {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} {Fr : L →+* L} {q : ℕ}
     (hFr : ∀ c, Fr c = c ^ q) (v : Fin τ.rank → ℤ)
@@ -304,3 +289,18 @@ theorem rootChar_ne_one_of_mem_fixedCharTuples {τ : Tag} {L : Type} [Field L]
     _ = 1 := by rw [e1, e2, one_zpow, one_zpow, mul_one]
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.StandardType.GGFinModel.G5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+end CFSG.StandardType.GGFinModel.G5
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+end CFSG.StandardType

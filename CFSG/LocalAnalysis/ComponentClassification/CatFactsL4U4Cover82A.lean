@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Inner82A
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -10,38 +13,19 @@ namespace Cover82
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB
 
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have : 3 ≤ p := by have := hp.two_le; omega
-  calc 3 ≤ p := this
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
-
 theorem le_sq_mul {q : ℕ} (hq : 3 ≤ q) : 720 ≤ q ^ 2 * (q ^ 4 - 1) := by
   have h2 : 9 ≤ q ^ 2 := by nlinarith
   have h4 : 81 ≤ q ^ 4 := by nlinarith
   calc 720 = 9 * 80 := by norm_num
     _ ≤ q ^ 2 * (q ^ 4 - 1) := Nat.mul_le_mul h2 (by omega)
 
-theorem isSec8JType_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
-    (h : IsSec8JType X p f) : IsSec8JType X' p f := by
-  rcases h with hL | ⟨h1, h2, ⟨eA⟩⟩
-  · exact Or.inl (lieModel_of_mulEquiv_ne_zero e (by norm_num) hL)
-  · exact Or.inr ⟨h1, h2, ⟨e.symm.trans eA⟩⟩
-
 theorem isSimpleGroup_of_isSec8JType {X : Type} [Group X] {p f : ℕ} (hX : IsSec8JType X p f) :
     IsSimpleGroup X := by
   rcases hX with hL | ⟨-, -, ⟨eA⟩⟩
-  · exact GSThmB.isSimpleGroup_of_lieModel_psl_two hL
+  · exact Blueprint.LieModel.isSimpleGroup_psl_two hL
   · have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by norm_num [Nat.card_eq_fintype_card])
     exact eA.isSimpleGroup
-
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with hZ | hZ
-  · exact hZ
-  · obtain ⟨a, b, hab⟩ := h
-    exact absurd (mem_center_iff.mp (by rw [hZ]; exact mem_top b) a) hab
 
 theorem center_eq_bot_of_isSec8JType {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hX : IsSec8JType X p f) : center X = ⊥ := by
@@ -66,7 +50,7 @@ theorem center_eq_bot_of_isSec8JType {X : Type} [Group X] [Finite X] {p f : ℕ}
     norm_num at hy
   · have hc : Nat.card X = 5 := by rw [← hy, ← Nat.card_zpowers, h1, card_top]
     have h2 := AZ.two_mul_card_of_isSec8JType hp hp2 hX
-    have h3 := le_sq_mul (three_le_pow hp hp2 hf)
+    have h3 := le_sq_mul (three_le_prime_pow hp hp2 hf)
     omega
 
 theorem eq_one_of_mem_pPrimeCore {X : Type*} [Group X] [Finite X] {x : X}
@@ -149,13 +133,13 @@ theorem false_of_central {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Pri
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mem_center_iff.mp hz w]
     rwa [hZJ, mem_bot, QuotientGroup.eq_one_iff] at hmem
   have h2 : pPrimeCore 2 Y ≤ center Y := by
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hY (pPrimeCore 2 Y) with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hY (pPrimeCore 2 Y) with h | h
     · exact h
     · exfalso
       have hc : Nat.card (Y ⧸ pPrimeCore 2 Y) = 1 := by
         rw [h, ← Subgroup.index_eq_card, Subgroup.index_top]
       have h3 := AZ.two_mul_card_of_isSec8JType hp hp2 hJ
-      have h4 := le_sq_mul (three_le_pow hp hp2 hf)
+      have h4 := le_sq_mul (three_le_prime_pow hp hp2 hf)
       omega
   exact Inner82.false_of_isSec8JType hp hp2 hf htype hJ
     (QuotientGroup.quotientMulEquivOfEq (le_antisymm h2 h1))

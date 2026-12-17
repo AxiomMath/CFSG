@@ -43,6 +43,4 @@ theorem asc76ShapeHolds_of_bigZ : Asc76ShapeHolds := by
         _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk3
     exact h G z hS D hD hmax hk8
 
-theorem asc76ShapeHolds : Asc76ShapeHolds := asc76ShapeHolds_of_bigZ
-
 end CFSG.GF2Type.Aschbacher1976Full

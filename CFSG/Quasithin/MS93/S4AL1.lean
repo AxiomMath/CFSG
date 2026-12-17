@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46Ker
 public import CFSG.Quasithin.MS93.ML3AutBridge
 public import CFSG.Quasithin.MS93.S4A431C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,10 +31,10 @@ theorem exists_dual_of_isC1 (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAm
       (⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α) ψ dual 1 := by
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   obtain ⟨F', _, _, ψ', hcard', hsurj, hnat, -, -, -, -⟩ := isC1_normal h hfull hb hα hc
   have hF'n : Nat.card F' = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard', hn]
-  have : CharP F' 2 := FFC.charP_two_of_card_pow hF'n
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'n
   refine isSumOfNaturalModulesVia_of_surj hψs hsurj ?_ hnat
   intro x hx
   rw [MonoidHom.mem_ker] at hx ⊢
@@ -45,7 +46,7 @@ theorem exists_dual_of_isC1 (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAm
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hVn) (zm_le_vv h hα)

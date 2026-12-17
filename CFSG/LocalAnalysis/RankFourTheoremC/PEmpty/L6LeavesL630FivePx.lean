@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Apply
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Frattini
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaCyc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,63 +13,9 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630
 
 open CFSG.Open Subgroup
 open scoped commutatorElement
-open CFSG.LocalAnalysis.RankThreeTheoremC
-  (smallRankR smallRankS smallRankIsQ8D8 SmallRankSylowTwo
-    centralizer_singleton_le_normalizer_zpowers)
+open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankR smallRankS smallRankIsQ8D8 SmallRankSylowTwo)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizerMonoidHom_eq_one_iff {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) :
-    Subgroup.normalizerMonoidHom H ⟨g, hg⟩ = 1 ↔ g ∈ centralizer (H : Set G) := by
-  constructor
-  · intro h
-    rw [mem_centralizer_iff]
-    intro r hr
-    have h1 : g * r * g⁻¹ = r := by
-      have := congrArg (fun φ : MulAut H => ((φ ⟨r, hr⟩ : H) : G)) h
-      simpa using this
-    calc (r : G) * g = (g * r * g⁻¹) * g := by rw [h1]
-      _ = g * r := by group
-  · intro hg'
-    ext r
-    have hc' : g * (r : G) = (r : G) * g := ((mem_centralizer_iff.mp hg') r r.2).symm
-    show g * (r : G) * g⁻¹ = ((1 : MulAut H) r : G)
-    rw [MulAut.one_apply, hc', mul_assoc, mul_inv_cancel, mul_one]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator' {H K : Subgroup G} {y : G}
-    (hH : y ∈ normalizer (H : Set G)) (hK : y ∈ normalizer (K : Set G)) :
-    y ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ w : G, w ∈ normalizer (H : Set G) → w ∈ normalizer (K : Set G) →
-      ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj w).toMonoidHom := by
-    intro w hwH hwK
-    rw [Subgroup.commutator_le]
-    intro h hh k hk
-    show w * ⁅h, k⁆ * w⁻¹ ∈ ⁅H, K⁆
-    have hwh : w * h * w⁻¹ ∈ H := (mem_normalizer_iff.mp hwH h).mp hh
-    have hwk : w * k * w⁻¹ ∈ K := (mem_normalizer_iff.mp hwK k).mp hk
-    have heq : w * ⁅h, k⁆ * w⁻¹ = ⁅w * h * w⁻¹, w * k * w⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [heq]
-    exact commutator_mem_commutator hwh hwk
-  have h1 := key y hH hK
-  have h2 := key y⁻¹ ((normalizer (H : Set G)).inv_mem hH)
-    ((normalizer (K : Set G)).inv_mem hK)
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact h1 hh
-  · intro hh
-    have h3 : MulAut.conj y⁻¹ (y * h * y⁻¹) ∈ ⁅H, K⁆ := h2 hh
-    have e : MulAut.conj y⁻¹ (y * h * y⁻¹) = h := by
-      rw [MulAut.conj_apply]
-      group
-    rw [e] at h3
-    exact h3
 
 omit [Finite G] in
 theorem centralizes_of_normalizes_zpowers {g x : G} (hx : orderOf x = 5) {k : ℕ}
@@ -140,8 +89,8 @@ theorem px_eq_plane {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
   have hxPx : x ∈ Px := ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩
   have hzPx : z ∈ Px := ⟨hzP, mem_centralizer_singleton_iff.mpr hxz.symm⟩
   set B : Subgroup G := zpowers x ⊔ zpowers z with hBdef
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB' : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB' : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hBPx : B ≤ Px := sup_le (zpowers_le.mpr hxPx) (zpowers_le.mpr hzPx)
   have hBcent : ∀ y ∈ Px, B ≤ centralizer ({y} : Set G) := by
     intro y hy
@@ -191,12 +140,12 @@ theorem px_eq_plane {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
     have hyT : y ∈ normalizer (T : Set G) := hT.normalized hy.1
     have hyC : y ∈ normalizer ((centralizer ({x} : Set G) : Subgroup G) : Set G) :=
       mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp hy.2)
-    have hyS : y ∈ normalizer (S : Set G) := mem_normalizer_inf_of hyT hyC
+    have hyS : y ∈ normalizer (S : Set G) := WeakClosure81.seven_twelve_root_mem_normalizer_inf hyT hyC
     have hyZ : y ∈ normalizer ((zpowers z : Subgroup G) : Set G) :=
-      centralizer_singleton_le_normalizer_zpowers z
+      ggCentralizer_le_normalizer_zpowers z
         (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hz.centralizes y hy.1))
     rw [← hRcomm]
-    exact mem_normalizer_commutator' hyS hyZ
+    exact mem_normalizer_commutator_of_mem hyS hyZ
   set φ : Px →* MulAut R := (Subgroup.normalizerMonoidHom R).comp (Subgroup.inclusion hPxR)
     with hφdef
   have hφ_apply : ∀ g : Px, φ g = Subgroup.normalizerMonoidHom R ⟨(g : G), hPxR g.2⟩ :=
@@ -207,10 +156,10 @@ theorem px_eq_plane {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
     constructor
     · intro hg
       refine ⟨⟨g, hg.1⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, normalizerMonoidHom_eq_one_iff]
+      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff]
       exact hg.2
     · rintro ⟨h, hh, rfl⟩
-      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, normalizerMonoidHom_eq_one_iff] at hh
+      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff] at hh
       exact ⟨h.2, hh⟩
   have hKcard : Nat.card φ.ker = Nat.card K0G := by
     rw [hK0_ker, Subgroup.card_map_of_injective Px.subtype_injective]

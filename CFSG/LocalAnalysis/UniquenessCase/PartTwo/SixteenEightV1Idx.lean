@@ -72,7 +72,7 @@ theorem s16e_relIndex_cent_v1_dvd (D : Data G) {V₀ V L : Subgroup G} (hV : IsE
       simpa only [Subgroup.coe_inclusion] using h2
     refine Subgroup.mem_subgroupOf.2 ⟨g.2, ?_⟩
     exact Subgroup.mem_centralizer_iff.2 fun u hu => by
-      have huV : u ∈ V := s15_Infra_v1Sub_le h hV hu
+      have huV : u ∈ V := s15_LP_v1Sub_le h hV hu
       have h3 := h1 u huV
       rw [h0, Subgroup.mem_bot] at h3
       have h4 : (g : G) * u * (g : G)⁻¹ = u := by
@@ -146,7 +146,7 @@ theorem s16e_exists_noncyclic_cent_of_case168_2Star (D : Data G) (hSg : UC6S846.
   have hN : D.M ≤ normalizer ((D.M ⊓ centralizer (v1Sub D.M V₀ V hV L : Set G) : Subgroup G) :
       Set G) := fun x hx =>
     CFSG.GroupTheory.mem_normalizer_inf_centralizer
-      (s15_Infra_le_normalizer_v1Sub hS.hyp125 hV hx) (Subgroup.le_normalizer hx)
+      (s15_LP_le_normalizer_v1Sub hS.hyp125 hV hx) (Subgroup.le_normalizer hx)
   obtain ⟨hp3, hnc⟩ := s16e_exists_noncyclic_inf_of_relIndex_dvd Nat.prime_three
     inf_le_left hN hEM hEel hEcard hdvd (by norm_num)
   refine ⟨E ⊓ (D.M ⊓ centralizer (v1Sub D.M V₀ V hV L : Set G)), ?_, hp3, hnc, ?_⟩

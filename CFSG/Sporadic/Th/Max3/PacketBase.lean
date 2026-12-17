@@ -83,14 +83,6 @@ end Packet
 
 namespace Packet
 
-private theorem forall₂_ofFn {α β : Type*} (R : α → β → Prop) :
-    ∀ {n : ℕ} (f : Fin n → α) (g : Fin n → β), (∀ i, R (f i) (g i)) →
-      List.Forall₂ R (List.ofFn f) (List.ofFn g)
-  | 0, _, _, _ => by simp
-  | n + 1, f, g, h => by
-    rw [List.ofFn_succ, List.ofFn_succ]
-    exact List.Forall₂.cons (h 0) (forall₂_ofFn R _ _ fun i => h i.succ)
-
 theorem B1_mul_B1 : B1 * B1 = 1 := by decide
 
 end Packet

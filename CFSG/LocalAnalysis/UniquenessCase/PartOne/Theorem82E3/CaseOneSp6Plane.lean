@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneLieCo
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.KInputsLie
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -348,7 +349,7 @@ theorem good_of_mem_plane (hN7 : K7Sp6Planes) {f p : ℕ}
   have h1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers (s.pt v)) :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (le_refl _) hXab
       (by rw [Nat.card_zpowers, s.orderOf_pt hv0]; norm_num)
-  have hcore := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  have hcore := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (p := 3) (k := 1) (P := s.planeG) (Q := Subgroup.zpowers (s.pt v)) hXE h1
   have hle : Subgroup.normalizer (Subgroup.zpowers (s.pt v) : Set G) ≤
       CFSG.Open.rankThreeGamma 1 3 s.planeG := by
@@ -372,3 +373,16 @@ end SignedLift
 end Case811Sylow
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Case811Sylow.SignedLift
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+open CFSG.LocalAnalysis.UniquenessCase.PartOne
+variable {G : Type} [Group G] [Finite G] {D : Data G} {c : Ctx82E3 D} {h : Case811Sylow c} (s : SignedLift h)
+
+public theorem pt_injective : Function.Injective s.pt := fun u v huv => by
+  have h1 : s.ptHom (Multiplicative.ofAdd u) = s.ptHom (Multiplicative.ofAdd v) := huv
+  exact Multiplicative.ofAdd.injective (s.ptHom_injective h1)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Case811Sylow.SignedLift

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.YGroups.Y443.Native.CoverFactsCx
-public import Certificates.Certificate17594
-public import Certificates.Certificate17595
+import Certificates.Kernel.KDenseP.DenseAlign
+import Certificates.Kernel.KDenseP.HeSeven
+public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeADenseInputs
 
 public section
 
@@ -92,17 +93,6 @@ theorem fM_Tl_mul_Tl
     (EdgeNoncomm.agS (y443GenOfLetter a))⁻¹ * EdgeNoncomm.agS (y443GenOfLetter b)
   rw [EdgeNoncomm.y443T_mul_eq, map_mul, map_inv, EdgeNoncomm.fM_axS, EdgeNoncomm.fM_axS]
 
-theorem fM_C_comm_Tl
-    {i : ℕ} (hi : i < 12) (hi4 : i ≠ 4) :
-    fM y443C * fM (y443Tl i) = fM (y443Tl i) * fM y443C := by
-  have h := y443C_comm_T (s := y443GenOfLetter i) (by
-    intro hs
-    have h4 := y443LetterOfGen_eq_four_iff.2 hs
-    rw [y443LetterOfGen_genOfLetter i hi] at h4
-    exact hi4 h4)
-  rw [← map_mul, ← map_mul]
-  exact congrArg fM h.symm
-
 theorem BA_eq_pairsProd :
     fM (y443Tl 0) * fM (y443Tl 5) * fM (y443Tl 6) * fM (y443Tl 7) * fM (y443Tl 8) *
       fM (y443Tl 0) * fM (y443Tl 9) * fM (y443Tl 10) *
@@ -121,7 +111,7 @@ theorem gmatOp_pairsProd
 theorem denseAlign_wordLin :
     wordLin omegaWord * wordLin (EdgeNoncomm.pairsWord densePairs) =
       wordLin coverPHat * wordLin denseZWord * wordLin omegaWord := by
-  obtain ⟨ha, hb, hw⟩ := Certificates.certificate17594
+  obtain ⟨ha, hb, hw⟩ := CertificateChecks.KernelKDenseP.DenseAlign.denseAlign_abw
   have h := eq_of_eqWords ha hb hw
   simp only [wordLin_append] at h
   rw [h, mul_assoc]
@@ -175,7 +165,7 @@ theorem fM_C_mul_denseV_pow_ne :
   have key := commute_pow_V hcc h44 (hcT (i := 0) (by norm_num) (by norm_num))
     (hcT (i := 1) (by norm_num) (by norm_num)) (hcT (i := 2) (by norm_num) (by norm_num))
     (hcT (i := 3) (by norm_num) (by norm_num)) omega_conj hP hBA hι
-  obtain ⟨hv, hmv⟩ := denseMove_sound (v := wV ()) Certificates.certificate17595
+  obtain ⟨hv, hmv⟩ := denseMove_sound (v := wV ()) CertificateChecks.KernelKDenseP.HeSeven.denseMoveCheck_wV
   rw [wordLin_tWord] at hv hmv
   exact no_comm_aux hv hmv key
 

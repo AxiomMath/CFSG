@@ -5,6 +5,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.GH74.QTGen4.Finite4
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2Step28
 public import Certificates.Certificate431004
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 namespace CFSG.Quasithin.H13
@@ -68,14 +72,14 @@ theorem step3_3_28G2_of_F4
   have hPSL : ¬ IsPSL 3 2 1 ↥(autOn L (vPlus L T)) := by
     intro hP
     have h1 := G2Blk.card_autOn h38 h39 h hTL hG2
-    rw [Vol2.Ch11.SecA.card_of_isPSL (by norm_num) hP] at h1
+    rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hP] at h1
     revert h1
     decide
   obtain ⟨hDX, hDR, -⟩ := (h25 G T M L D h).2.1 hTC hPSL
   have hdR : d ∈ Subgroup.normalizer (rCZ L T : Set G) := hDR hdD
   have hdP : d ∈ Subgroup.normalizer ((oTwoUpper (L ⊓ Subgroup.centralizer
       (quasithinOmegaOneCenter T : Set G)) ⊔ T : Subgroup G) : Set G) :=
-    C1.mem_normalizer_sup (hDX hdD) (h.DN hdD)
+    mem_normalizer_sup' (hDX hdD) (h.DN hdD)
   have hPLT : oTwoUpper (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ⊔ T ≤
       L ⊔ T := sup_le_sup_right ((oTwoUpper_le _).trans inf_le_left) T
   obtain ⟨ℓb, hℓbL, hℓb⟩ := hρL' b₀ b₀_b₁_mem.1.1
@@ -99,7 +103,7 @@ theorem step3_3_28G2_of_F4
     simpa [commutatorElement_def] using h2
   obtain ⟨-, hΦC, -⟩ := h27 G T M L D h d hdD hdM hVd hTC
   have hCe : IsElemAbelian 2 (tC L T) :=
-    isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hΦC
+    ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hΦC
   have hQe : IsElemAbelian 2 (qL L T) :=
     isElemAbelian_of ρ β hβs hβk hβe hρL hρL' hLTN hK hR hRT hQR hPLT (hPLT.trans hLTV)
       ⟨ℓb, hℓbP, hℓb⟩ hVQ hQV hUV hQT hCQ hred.2.1 hQLU hQQ hCe hG2.1.1 hdR hdP hVd

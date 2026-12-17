@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Vol2.KGFactInspBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.Quasithin.Vol2.KGFactL3EvenBorel
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,21 +18,6 @@ namespace CFSG.Quasithin.H13.KGL3Even
 
 open Matrix CFSG.Quasithin.H13.Ch4.KGSL3 CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
-
-theorem card_eq_card_map_mul {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
-    (H : Subgroup G) : Nat.card H = Nat.card (H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  set φ : ↥H →* G' := f.comp H.subtype with hφ
-  have h1 := Subgroup.card_mul_index φ.ker
-  rw [Subgroup.index_ker] at h1
-  have hrange : φ.range = H.map f := by
-    rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card φ.ker = Nat.card ↥(H ⊓ f.ker) := by
-    have : φ.ker = f.ker.subgroupOf H := by
-      ext x
-      simp [hφ, Subgroup.mem_subgroupOf]
-    rw [this, ← Subgroup.inf_subgroupOf_left]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [← h1, hrange, hker, mul_comm]
 
 variable {F : Type} [Field F]
 
@@ -66,7 +56,7 @@ theorem card_inf_centralizer [Finite F] [CharP F 2] {K : Subgroup (SpecialLinear
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := Subgroup.centralizer ((uSub : Subgroup (SpecialLinearGroup (Fin 3) F)) :
     Set (SpecialLinearGroup (Fin 3) F))
-  have h := card_eq_card_map_mul (proj 3 F) (K ⊓ C)
+  have h := card_eq_card_map_mul_card_inf (proj 3 F) (K ⊓ C)
   have hker : (K ⊓ C) ⊓ (proj 3 F).ker = scalars 3 F := by
     rw [ker_proj]
     refine le_antisymm inf_le_right (le_inf (le_inf hZ ?_) le_rfl)
@@ -113,26 +103,6 @@ theorem map_theta_scalars : (scalars 3 F).map (theta (F := F)).toMonoidHom = sca
   refine le_antisymm ?_ scalars_le_map_theta
   rintro _ ⟨z, hz, rfl⟩
   exact theta_mem_scalars hz
-
-theorem eq_of_two_pow_mul {a b u v : ℕ} (hu : Odd u) (hv : Odd v) (h : 2 ^ a * u = 2 ^ b * v) :
-    u = v := by
-  rcases le_total a b with hab | hab
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
-    rw [pow_add, mul_assoc] at h
-    have h' := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      have : 2 ∣ u := h' ▸ (dvd_pow_self 2 hd.ne').mul_right v
-      exact (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr this)
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
-    rw [pow_add, mul_assoc] at h
-    have h' := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      have : 2 ∣ v := h' ▸ (dvd_pow_self 2 hd.ne').mul_right u
-      exact (Nat.not_even_iff_odd.mpr hv) (even_iff_two_dvd.mpr this)
 
 end CFSG.Quasithin.H13.KGL3Even
 
@@ -204,11 +174,11 @@ theorem eq_of_psl3_two (h : Cfg4316 S R K n x) (hRS : R ≤ S) {e : ℕ} (he : 2
     have h1 : R₀.map (proj 3 F) = ⊥ := by rw [hb, Subgroup.map_bot]
     rw [hmapR] at h1
     have h2 : (R.subgroupOf S).map φ.toMonoidHom = ⊥ := by
-      rw [← map_map_symm (MulAut.conj g) ((R.subgroupOf S).map φ.toMonoidHom)]
+      rw [← map_symm_map_mulEquiv (MulAut.conj g) ((R.subgroupOf S).map φ.toMonoidHom)]
       change R₂.map _ = ⊥
       rw [h1, Subgroup.map_bot]
     have h3 : R.subgroupOf S = ⊥ := by
-      rw [← map_map_symm φ (R.subgroupOf S), h2, Subgroup.map_bot]
+      rw [← map_symm_map_mulEquiv φ (R.subgroupOf S), h2, Subgroup.map_bot]
     rw [← Subgroup.map_subgroupOf_eq_of_le hRS, h3, Subgroup.map_bot]
   have hK₀C : ¬ Comm2 K₀ := by
     intro hC
@@ -234,7 +204,7 @@ theorem eq_of_psl3_two (h : Cfg4316 S R K n x) (hRS : R ≤ S) {e : ℕ} (he : 2
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hz)
   have hK₀card : Nat.card K₀ = Nat.card K * Nat.card (scalars 3 F) := by
-    rw [card_eq_card_map_mul (proj 3 F) K₀, hmapK, hK₂card, ker_proj,
+    rw [card_eq_card_map_mul_card_inf (proj 3 F) K₀, hmapK, hK₂card, ker_proj,
       inf_eq_right.mpr hZK₀]
   obtain ⟨K₃, hc₃, hK₃C, hZK₃, hK₃Z, hK₃card⟩ :
       ∃ K₃ : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F),
@@ -278,7 +248,7 @@ theorem eq_of_psl3_two (h : Cfg4316 S R K n x) (hRS : R ≤ S) {e : ℕ} (he : 2
       exact (Subgroup.commutator_mono hK1 hK1).trans hK1
     exact centralizer_comm (hC (hKK ha)) (hC (hKK hb))
   have himg := rho_image_eq h4 hKP hPK hK₃Z hKC
-  have hρ := card_eq_card_map_mul rho (K₃.subgroupOf planeStab)
+  have hρ := card_eq_card_map_mul_card_inf rho (K₃.subgroupOf planeStab)
   rw [himg, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKP).toEquiv] at hρ
   have hslcard : Nat.card ↥(slKer : Subgroup (GL (Fin 2) F)) = 2 ^ e * (4 ^ e - 1) := by
     rw [← Nat.card_congr (slEquiv (F := F)).toEquiv,
@@ -371,7 +341,7 @@ theorem exists_prime_dvd_two_pow_sub_one {e : ℕ} (he : 3 ≤ e) :
     obtain ⟨j, hj | hj⟩ := Nat.even_or_odd' k
     ·
       have hmod : (2 ^ k) % 3 = 1 := by
-        rw [hj]; exact CFSG.QuasithinUnique.Vol2Native.EvenWit.two_pow_even_mod j
+        rw [hj]; exact two_pow_two_mul_mod_three j
       have h4 : 4 ≤ 2 ^ k := by
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
@@ -386,10 +356,10 @@ theorem exists_prime_dvd_two_pow_sub_one {e : ℕ} (he : 3 ≤ e) :
         omega
     ·
       have hmod : (2 ^ k) % 3 = 2 := by
-        rw [hj]; exact CFSG.QuasithinUnique.Vol2Native.EvenWit.two_pow_odd_mod j
+        rw [hj]; exact two_pow_odd_mod_three j
       obtain ⟨r, hr, hr2, hr3, hrd⟩ := key k (by omega) hmod
       exact ⟨r, hr, hr2, hr3, hdvd r (Or.inl hrd)⟩
-  · exact key e he (by rw [hk]; exact CFSG.QuasithinUnique.Vol2Native.EvenWit.two_pow_odd_mod k)
+  · exact key e he (by rw [hk]; exact two_pow_odd_mod_three k)
 
 theorem two_le_pRank_of_psl3_two {A : Type} [Group A] [Finite A] {e r : ℕ}
     (hm : StatedClassicalModel A .PSL 3 2 e) (hr : r.Prime) (hr3 : r ≠ 3) (hrd : r ∣ 2 ^ e - 1) :

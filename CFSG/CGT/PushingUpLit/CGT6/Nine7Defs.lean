@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentTransport
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,48 +16,14 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_centralizer_single {a x : G} :
-    x ∈ Subgroup.centralizer ({a} : Set G) ↔ a * x = x * a := by
-  rw [Subgroup.mem_centralizer_iff]
-  simp
-
-theorem mem_conjugate {X : Subgroup G} {g x : G} : x ∈ conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem conjugate_one (X : Subgroup G) : conjugate X 1 = X := by
-  ext x
-  simp [mem_conjugate]
-
-theorem conjugate_conjugate_inv (X : Subgroup G) (g : G) : conjugate (conjugate X g) g⁻¹ = X := by
-  rw [CFSG.GroupTheory.conjugate_conjugate, mul_inv_cancel, conjugate_one]
-
 theorem conjugate_inv_conjugate (X : Subgroup G) (g : G) : conjugate (conjugate X g⁻¹) g = X := by
-  rw [CFSG.GroupTheory.conjugate_conjugate, inv_mul_cancel, conjugate_one]
-
-theorem conjugate_commutator (X Y : Subgroup G) (g : G) :
-    ⁅conjugate X g, conjugate Y g⁆ = conjugate ⁅X, Y⁆ g :=
-  (Subgroup.map_commutator _ _ _).symm
-
-theorem conjugate_bot (g : G) : conjugate (⊥ : Subgroup G) g = ⊥ := by
-  ext x
-  simp [mem_conjugate, Subgroup.mem_bot]
-
-theorem conjugate_iSup {ι : Sort*} (X : ι → Subgroup G) (g : G) :
-    conjugate (⨆ i, X i) g = ⨆ i, conjugate (X i) g :=
-  Subgroup.map_iSup _ _
-
-theorem card_conjugate (X : Subgroup G) (g : G) : Nat.card (conjugate X g) = Nat.card X :=
-  Nat.card_congr (X.equivMapOfInjective _ (MulAut.conj g⁻¹).injective).symm.toEquiv
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
 
 theorem conjugate_centralizer_singleton (a g : G) :
     conjugate (Subgroup.centralizer ({a} : Set G)) g =
       Subgroup.centralizer ({g⁻¹ * a * g} : Set G) := by
   ext x
-  rw [mem_conjugate, mem_centralizer_single, mem_centralizer_single]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, sixK_mem_cent_iff, sixK_mem_cent_iff]
   constructor
   · intro h
     calc g⁻¹ * a * g * x = g⁻¹ * (a * (g * x * g⁻¹)) * g := by group
@@ -66,60 +34,10 @@ theorem conjugate_centralizer_singleton (a g : G) :
       _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
       _ = g * x * g⁻¹ * a := by group
 
-theorem conjugate_centralizer (X : Subgroup G) (g : G) :
-    conjugate (Subgroup.centralizer (X : Set G)) g =
-      Subgroup.centralizer (conjugate X g : Set G) := by
-  ext x
-  rw [mem_conjugate, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    have hy' : g * y * g⁻¹ ∈ X := mem_conjugate.1 hy
-    have h1 := h _ hy'
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
-      _ = x * y := by group
-  · intro h y hy
-    have hy' : g⁻¹ * y * g ∈ conjugate X g :=
-      mem_conjugate.2 (by simpa [mul_assoc] using hy)
-    have h1 := h _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * y := by group
-
-theorem conjugate_normalizer (X : Subgroup G) (g : G) :
-    conjugate (Subgroup.normalizer (X : Set G)) g =
-      Subgroup.normalizer (conjugate X g : Set G) := by
-  ext x
-  rw [mem_conjugate, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := h (g * y * g⁻¹)
-    rw [mem_conjugate, mem_conjugate]
-    constructor
-    · intro hy
-      have : g * (x * y * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
-      rw [this]
-      exact h1.1 hy
-    · intro hy
-      have : g * (x * y * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
-      rw [this] at hy
-      exact h1.2 hy
-  · intro h y
-    have h1 := h (g⁻¹ * y * g)
-    rw [mem_conjugate, mem_conjugate] at h1
-    have e1 : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-    have e2 : g * (x * (g⁻¹ * y * g) * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * y * (g * x * g⁻¹)⁻¹ := by group
-    rw [e1, e2] at h1
-    exact h1
-
-theorem orderOf_conjugate_elt (a g : G) : orderOf (g⁻¹ * a * g) = orderOf a := by
-  have := (MulAut.conj g⁻¹).orderOf_eq a
-  simpa [MulAut.conj_apply] using this
-
 abbrev QS (L : Subgroup G) : Prop := CFSG.Open.IsQuasisimple ↥L
 
 theorem qs_conjugate {L : Subgroup G} (hL : QS L) (g : G) : QS (conjugate L g) :=
-  Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (L.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective).symm hL
 
 @[expose] def IsCompIn (L X : Subgroup G) : Prop :=
@@ -133,7 +51,7 @@ theorem IsCompIn.of_le {L X Y : Subgroup G} (h : IsCompIn L X) (hLY : L ≤ Y) (
 
 theorem IsCompIn.trans {L Y X : Subgroup G} (h : IsCompIn L Y) (hYX : (Y.subgroupOf X).IsSubnormal)
     (hle : Y ≤ X) : IsCompIn L X :=
-  ⟨h.1.trans hle, CFSG.GroupTheory.isSubnormal_subgroupOf_trans h.1 hle h.2.1 hYX, h.2.2⟩
+  ⟨h.1.trans hle, fj_isSubnormal_subgroupOf_trans h.1 hle h.2.1 hYX, h.2.2⟩
 
 theorem isCompIn_of_normal {L X : Subgroup G} (hLX : L ≤ X) (hn : (L.subgroupOf X).Normal)
     (hq : QS L) : IsCompIn L X :=
@@ -191,15 +109,15 @@ theorem exists_involution_of_qs [Finite G] {L : Subgroup G} (hL : QS L) :
 theorem star_conjugate {A : Subgroup G} (h : Star A) (g : G) : Star (conjugate A g) := by
   intro a ha hAa
   have h0 : orderOf (g * a * g⁻¹) = 2 := by
-    have := orderOf_conjugate_elt a g⁻¹
+    have := GF2Type.CenterFour.orderOf_conj_eq' a g⁻¹
     simpa [inv_inv] using this.trans ha
   have hA : A ≤ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
     intro x hx
-    rw [mem_centralizer_single]
+    rw [sixK_mem_cent_iff]
     have hx' : g⁻¹ * x * g ∈ conjugate A g := by
-      rw [mem_conjugate]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hx
-    have := mem_centralizer_single.1 (hAa hx')
+    have := sixK_mem_cent_iff.1 (hAa hx')
     calc g * a * g⁻¹ * x = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * x * g) * a) * g⁻¹ := by rw [this]
       _ = x * (g * a * g⁻¹) := by group
@@ -211,12 +129,12 @@ theorem star_conjugate {A : Subgroup G} (h : Star A) (g : G) : Star (conjugate A
     group
   rwa [e] at hsub
 
-theorem mem_ConjCl_self (A : Subgroup G) : A ∈ ConjCl A := ⟨1, (conjugate_one A).symm⟩
+theorem mem_ConjCl_self (A : Subgroup G) : A ∈ ConjCl A := ⟨1, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one A).symm⟩
 
 theorem ConjCl.cj {A B : Subgroup G} (hB : B ∈ ConjCl A) (g : G) :
     conjugate B g ∈ ConjCl A := by
   obtain ⟨x, rfl⟩ := hB
-  exact ⟨x * g, CFSG.GroupTheory.conjugate_conjugate A x g⟩
+  exact ⟨x * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul A x g⟩
 
 theorem ConjCl.star {A B : Subgroup G} (hA : Star A) (hB : B ∈ ConjCl A) : Star B := by
   obtain ⟨x, rfl⟩ := hB
@@ -238,6 +156,6 @@ theorem Rel.cj {B B' : Subgroup G} (h : Rel B B') (g : G) :
   rcases h with rfl | h
   · exact Or.inl rfl
   · refine Or.inr ?_
-    rw [conjugate_commutator, h, conjugate_bot]
+    rw [conjugate_commutator, h, FooteLit.conjugate_bot]
 
 end CFSG.CGT.PushingUpLit.CGT6.Nine7

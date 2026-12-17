@@ -38,18 +38,11 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
-public import Certificates.Certificate3068
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
 public import Certificates.Certificate1953
@@ -373,7 +366,7 @@ theorem gL_coordEquiv
   have key : (gL (ρ g)).comp (H.coordEquiv hΦ Ψ).toLinearMap =
       (H.coordEquiv hΦ Ψ).toLinearMap.comp (Matrix.mulVecLin M) := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
-    simp only [LinearMap.comp_apply, LinearMap.coe_single, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.coe_single, LinearEquiv.coe_toLinearMap,
       Matrix.mulVecLin_apply]
     have hmem : act (g : S) (gramPt Y Φ i) ∈ Y := H.slice.mapsTo _ g.2 _ (gramPt Y Φ i).2
     rw [H.coordEquiv_single_eq hΦ hΨ, ← H.slice.adjVec_act hroot g _ hmem,
@@ -438,7 +431,7 @@ theorem bracketL_coordEquiv
     refine LinearMap.ext_basis (Pi.basisFun (ZMod 2) (Fin 78)) (Pi.basisFun (ZMod 2) (Fin 78))
       fun i j => ?_
     simp only [LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, Pi.basisFun_apply,
-      LinearEquiv.coe_coe, bracketBil_apply, tableBil_apply]
+      LinearEquiv.coe_toLinearMap, bracketBil_apply, tableBil_apply]
     rw [H.coordEquiv_single_eq hΦ hΨ, H.coordEquiv_single_eq hΦ hΨ,
       H.bracketL_adjVec_gramPt hΦ hρ hroot hΨ, Cert.tableBracket_single]
   exact LinearMap.congr_fun₂ key c d
@@ -451,7 +444,7 @@ theorem formL_coordEquiv
       gramBil := by
     refine LinearMap.ext_basis (Pi.basisFun (ZMod 2) (Fin 78)) (Pi.basisFun (ZMod 2) (Fin 78))
       fun i j => ?_
-    simp only [LinearMap.compl₁₂_apply, Pi.basisFun_apply, LinearEquiv.coe_coe, gramBil_apply]
+    simp only [LinearMap.compl₁₂_apply, Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, gramBil_apply]
     rw [H.coordEquiv_single_eq hΦ hΨ, H.coordEquiv_single_eq hΦ hΨ,
       H.slice.formL_adjVec hρ hroot, H.ncommInd_gramPt_gramPt hΦ, gramForm_single]
   exact LinearMap.congr_fun₂ key c d
@@ -464,9 +457,9 @@ theorem finrank_range_adL_coordEquiv
   have key : (adL (H.coordEquiv hΦ Ψ c)).comp (H.coordEquiv hΦ Ψ).toLinearMap =
       (H.coordEquiv hΦ Ψ).toLinearMap.comp (Cert.adMat c).mulVecLin := by
     refine LinearMap.ext fun d => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.mulVecLin_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply]
     exact H.bracketL_coordEquiv hΦ hρ hroot hΨ c d
-  rw [Matrix.rank, ← LinearEquiv.finrank_map_eq (H.coordEquiv hΦ Ψ), ← LinearMap.range_comp,
+  rw [← Matrix.finrank_range_mulVecLin, ← LinearEquiv.finrank_map_eq (H.coordEquiv hΦ Ψ), ← LinearMap.range_comp,
     ← key, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _)]
 
 include hroot hΨ in

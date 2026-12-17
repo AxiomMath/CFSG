@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.LocalQT.CoreS
 public import CFSG.Certificates.Kernel.LocalQTTab2KSound
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EltDef
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.KC.LQT.Syl.CoreSnd
 open Equiv CFSG.KC.LQT
 
 variable {n : ℕ}
-
-theorem testBit_sum_pow (S : Finset ℕ) (j : ℕ) :
-    (∑ u ∈ S, 2 ^ u).testBit j = decide (j ∈ S) := by
-  have key : j ∈ (∑ u ∈ S, 2 ^ u).bitIndices ↔ j ∈ S := by
-    rw [← List.mem_toFinset, Finset.toFinset_bitIndices_sum_two_pow]
-  rw [Nat.mem_bitIndices] at key
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  exact key
 
 private theorem kpw_getK_codes (L : List (Perm (Fin n))) (j : ℕ) :
     Syl.getK (L.map P.code) j (P.one n) = P.code (L.getD j 1) := by
@@ -62,14 +56,14 @@ private theorem kpw_eltK_loop (hn : n ≤ 32) (B : List (Perm (Fin n))) (m : ℕ
     by_cases hb : m.testBit j
     · have h1 : Nat.beq (Nat.mod (m / 2 ^ j) 2) 1 = true := by
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at hb
-        exact P.beq_iff.2 hb
+        exact beq_eq_true.2 hb
       have hm : ∀ σ τ : Perm (Fin n), P.mul n (P.code σ) (P.code τ) = P.code (σ * τ) :=
         P.code_mul hn
       rw [ite_eq_left hb, h1, kpw_getK_codes, hm]
       exact ih (acc * B.getD j 1) (j + 1)
     · have h1 : Nat.beq (Nat.mod (m / 2 ^ j) 2) 1 = false := by
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at hb
-        exact Bool.eq_false_iff.2 fun h => hb (P.beq_iff.1 h)
+        exact Bool.eq_false_iff.2 fun h => hb (beq_eq_true.1 h)
       rw [ite_eq_right hb, h1]
       exact ih acc (j + 1)
 
@@ -93,7 +87,7 @@ private theorem kpw_eK_conj {l : List ℕ} (h : Syl.eK n l = true) :
       P.allL l (fun x => Nat.beq (P.mul n x x) (P.one n)) = true ∧
       P.allL l (fun x => P.allL l (fun y => P.comm n x y)) = true := by
   unfold Syl.eK at h
-  simp only [S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨h1, h2, -, h4, h5, h6, -⟩ := h
   exact ⟨h1, h2, h4, h5, h6⟩
 
@@ -105,8 +99,8 @@ theorem eK_facts (B : List (Perm (Fin n))) (h : Syl.eK n (B.map P.code) = true) 
   obtain ⟨h1, h2, h4, h5, h6⟩ := kpw_eK_conj h
   have hn : n ≤ 32 := Nat.le_of_ble_eq_true h1
   refine ⟨hn, ?_, ?_, ?_, ?_⟩
-  · have h2' : S.lenL (B.map P.code) = 4 := P.beq_iff.1 h2
-    rw [S.lenL_eq, List.length_map] at h2'
+  · have h2' : S.lenL (B.map P.code) = 4 := beq_eq_true.1 h2
+    rw [Misc.M12Hyp.lenL_eq, List.length_map] at h2'
     exact h2'
   · have h4' := T2.nodup_of_distinctS h4
     rw [lstK_code hn] at h4'
@@ -114,7 +108,7 @@ theorem eK_facts (B : List (Perm (Fin n))) (h : Syl.eK n (B.map P.code) = true) 
   · intro b hb
     have h7 : Nat.beq (P.mul n (P.code b) (P.code b)) (P.one n) = true :=
       (P.allL_map B _).1 h5 b hb
-    rw [P.code_mul hn, P.code_one, P.beq_iff, P.code_eq_iff hn] at h7
+    rw [P.code_mul hn, P.code_one, beq_eq_true, P.code_eq_iff hn] at h7
     exact h7
   · intro b hb b' hb'
     have h7 : P.allL (B.map P.code) (fun y => P.comm n (P.code b) y) = true :=
@@ -138,7 +132,7 @@ theorem normK_sound (hn : n ≤ 32) (B NP : List (Perm (Fin n)))
   obtain ⟨e', he', h3⟩ := h2
   have h4 : Nat.beq (P.mul n (P.code g) (P.code e)) (P.mul n (P.code e') (P.code g)) = true :=
     h3
-  rw [P.code_mul hn, P.code_mul hn, P.beq_iff, P.code_eq_iff hn] at h4
+  rw [P.code_mul hn, P.code_mul hn, beq_eq_true, P.code_eq_iff hn] at h4
   exact ⟨e', he', h4⟩
 
 end CFSG.KC.LQT.Syl.CoreSnd

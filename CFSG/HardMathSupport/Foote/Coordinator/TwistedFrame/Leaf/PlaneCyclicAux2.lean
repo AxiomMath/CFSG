@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCycl
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityTwelveTorus
 public import CFSG.RankThree.PartOne.KD4L.TrialityEquiv
 public import CFSG.RankThree.PartOne.KE.SigmaTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 
 public noncomputable section
@@ -21,23 +22,6 @@ section E8Twelve
 
 open Matrix CFSG.RankThree.Lattice CFSG.RankThree.PartOne.KE CFSG.LieType.Steinberg.Adjoint
   CFSG.RankThree.PartOne.KD4L CFSG.RankThree.PartOne.KD4T CFSG.RankThree.Chevalley
-
-theorem isCyclic_centralizer_of_injective_hom' {G H : Type*} [Group G] [Group H] (Λ : G →* H)
-    (hΛ : Function.Injective Λ) {p : ℕ}
-    (hH : ∀ x : H, orderOf x = p → IsCyclic ↥(Subgroup.centralizer ({x} : Set H))) {g : G}
-    (hg : orderOf g = p) : IsCyclic ↥(Subgroup.centralizer ({g} : Set G)) := by
-  have hc := hH (Λ g) (by rw [orderOf_injective Λ hΛ g, hg])
-  let φ : ↥(Subgroup.centralizer ({g} : Set G)) →*
-      ↥(Subgroup.centralizer ({Λ g} : Set H)) :=
-    (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
-      rintro ⟨x, hx⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      exact hx.map Λ)
-  refine isCyclic_of_injective φ ?_
-  rintro ⟨x, hx⟩ ⟨y, hy⟩ h
-  apply Subtype.ext
-  exact hΛ (congrArg Subtype.val h)
 
 theorem dvd_phi12_of_orderOf {p q : ℕ} (hp : p.Prime)
     (h : orderOf ((q : ℕ) : ZMod p) = 12) : p ∣ q ^ 4 - q ^ 2 + 1 := by
@@ -330,7 +314,7 @@ theorem cyclic_of_d4 {K : Type} [Field K] [Finite K] {w : WeylGroup Tag.E8}
   obtain ⟨T, -, -, hT⟩ := triality_cyclotomic_twelve_torus_and_prime_centralizers hℓp f.pos K' hK'
     σ hσ
   have hd' : p ∣ (ℓ ^ (f : ℕ)) ^ 4 - (ℓ ^ (f : ℕ)) ^ 2 + 1 := by rwa [hKcard] at hd
-  refine isCyclic_centralizer_of_injective_hom' (e.toMonoidHom.comp ι) (e.injective.comp hι)
+  refine isCyclic_centralizer_of_injective_hom_gen (e.toMonoidHom.comp ι) (e.injective.comp hι)
     (fun x hx => ?_) hg
   obtain ⟨-, -, hc⟩ := hT p hp (by omega) hd'
   obtain ⟨-, -, -, hcyc, -⟩ := hc x hx

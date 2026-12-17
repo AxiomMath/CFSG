@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.SuzRecog.LocalRModel
 public import CFSG.Sporadic.SuzRecog.C1ModelCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EL
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EV
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -33,7 +38,7 @@ theorem isJ_of_mem_T0 {t : Tab} {g : Equiv.Perm (Fin 1782)} (ht : TabRep t g) (h
 theorem conjEq_iff {c u y : Tab} {C U Y : Equiv.Perm (Fin 1782)} (hc : TabRep c C)
     (hu : TabRep u U) (hy : TabRep y Y) : conjEq c u y = true ↔ C * U = Y * C := by
   rw [conjEq, Bool.and_eq_true, (hc.comp hu).beq_iff (hy.comp hc)]
-  refine ⟨fun h => h.2, fun h => ⟨allBelow_eq_true.mpr fun i hi => ?_, h⟩⟩
+  refine ⟨fun h => h.2, fun h => ⟨KS.BfsReplay.allBelow_iff.mpr fun i hi => ?_, h⟩⟩
   have e := (hc.comp hu).tab_eq (h ▸ hy.comp hc)
   have h1 := TabRep.comp_getElem! (n := 1782) c u ⟨i, by omega⟩
   have h2 := TabRep.comp_getElem! (n := 1782) y c ⟨i, by omega⟩
@@ -42,7 +47,7 @@ theorem conjEq_iff {c u y : Tab} {C U Y : Equiv.Perm (Fin 1782)} (hc : TabRep c 
 theorem tabRep_kTab {i : ℕ} (hi : i < 8) : TabRep (kTab i) (kPerm i) :=
   tabRep_cWord (by interval_cases i <;> decide)
 
-theorem kTabs_get {i : ℕ} (hi : i < 8) : kTabs[i]! = kTab i := getElem!_ofFn' _ hi
+theorem kTabs_get {i : ℕ} (hi : i < 8) : kTabs[i]! = kTab i := GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
 theorem kPerm_mem {i : ℕ} (hi : i < 8) : kPerm i ∈ invE 1 :=
   wPerm_mem (by interval_cases i <;> decide)
@@ -63,9 +68,9 @@ theorem loc_parts :
             (conjTab 1782 v0Enum.tabs[k]! (invTab 1782 v0Enum.tabs[k]!) t0Invols[j]!) ≠
           comp 1782 (conjTab 1782 v0Enum.tabs[k]! (invTab 1782 v0Enum.tabs[k]!) t0Invols[j]!)
             t0Invols[j]!) := by
-  have h := c1Loc_check
+  have h := CertificateChecks.KernelSpor.SuzC1EL.locCheck_true
   unfold locCheck at h
-  simp only [Bool.and_eq_true, Bool.or_eq_true, allBelow_eq_true, anyBelow_eq_true, beq_iff_eq,
+  simp only [Bool.and_eq_true, Bool.or_eq_true, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff, beq_iff_eq,
     Bool.not_eq_true', beq_eq_false_iff_ne] at h
   exact ⟨h.1, fun k hk => (h.2 k hk).imp id fun h' => ⟨h'.1.1.1, h'.1.1.2, h'.1.2, h'.2⟩⟩
 
@@ -73,7 +78,7 @@ theorem mem_tcTabs {t : Tab} (ht : t ∈ tcTabs.toList) :
     ∃ m < 1024, t = comp 1782 t0Enum.tabs[m / 16]! c0Tabs[m % 16]! := by
   obtain ⟨m, hm, rfl⟩ := exists_getElem!_of_mem ht
   have hm' : m < 1024 := by simpa [tcTabs] using hm
-  exact ⟨m, hm', getElem!_ofFn' _ hm'⟩
+  exact ⟨m, hm', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm'⟩
 
 theorem outside_spec {x : Equiv.Perm (Fin 1782)} (hx : x ∈ V0)
     (hout : ¬ ∃ t ∈ T0, ∃ c ∈ C0, x = t * c) :
@@ -85,12 +90,12 @@ theorem outside_spec {x : Equiv.Perm (Fin 1782)} (hx : x ∈ V0)
   · exfalso
     obtain ⟨m, hm, he⟩ := mem_tcTabs (mem_of_found h)
     have hT : m / 16 < t0Enum.tabs.size := by rw [t0_parts.2.1]; omega
-    have hC : m % 16 < c0Tabs.size := by rw [cent_c0Tabs]; omega
+    have hC : m % 16 < c0Tabs.size := by rw [CertificateChecks.KernelSpor.SuzC1EV.c0_size]; omega
     obtain ⟨t, ht, htr⟩ := enumerates_T0.exists_elt hT
     obtain ⟨c, hc, hcr⟩ := enumerates_C0.exists_elt hC
     exact hout ⟨t, ht, c, hc, hrep.perm_eq (he ▸ htr.comp hcr)⟩
   · have hxi : TabRep (invTab 1782 v0Enum.tabs[k]!) x⁻¹ := hrep.inv h1 h2
-    have hi' : i < c0Tabs.size := by rw [cent_c0Tabs]; exact hi
+    have hi' : i < c0Tabs.size := by rw [CertificateChecks.KernelSpor.SuzC1EV.c0_size]; exact hi
     obtain ⟨c, hc, hcr⟩ := enumerates_C0.exists_elt hi'
     have hci := tabRep_c0Invs hcr (loc_parts.1 i hi)
     refine ⟨⟨c, hc, fun hmem => ?_⟩, ?_⟩
@@ -113,16 +118,16 @@ theorem rho_parts {i : ℕ} (hi : i < 16) (hc : rhoCond (indexOf t0Enum.tabs) c0
         comp 1782 (if s = 0 then c0Tabs[i]! else comp 1782 w0T c0Tabs[i]!) kTabs[j]! ∧
       ∀ m < 512,
         rhoCand (comp 1782 kTabs[j]! v0Enum.tabs[m]!) c0Tabs[i]! (comp 1782 w0T c0Tabs[i]!) = true := by
-  have h := c1Rho_check
+  have h := CertificateChecks.KernelSpor.SuzC1EL.rhoCheck_true
   unfold rhoCheck at h
   dsimp only at h
-  have h' := allBelow_eq_true.mp h i hi
+  have h' := KS.BfsReplay.allBelow_iff.mp h i hi
   rw [Bool.or_eq_true, Bool.not_eq_true'] at h'
   rcases h' with h' | h'
   · rw [hc] at h'
     exact Bool.noConfusion h'
-  · obtain ⟨j, hj, hjj⟩ := anyBelow_eq_true.mp (allBelow_eq_true.mp h' s hs)
-    rw [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hjj
+  · obtain ⟨j, hj, hjj⟩ := KS.MaxD2.anyBelow_iff.mp (KS.BfsReplay.allBelow_iff.mp h' s hs)
+    rw [Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hjj
     exact ⟨j, hj, hjj.1, hjj.2⟩
 
 theorem rhoCond_eq_true {u : Tab} (h1 : comp 1782 u u = idTab 1782) (h2 : u ≠ idTab 1782)
@@ -191,7 +196,7 @@ theorem rho_spec {u : Equiv.Perm (Fin 1782)} (hu : u ∈ C0) (hu2 : u * u = 1) (
     (h2 : c * u * c⁻¹ = Model.w0 ∨ c * u * c⁻¹ = u ∨ c * u * c⁻¹ = Model.w0 * u) :
     c ∈ centralizer (T0 : Set (Equiv.Perm (Fin 1782))) := by
   obtain ⟨i, hi, hur⟩ := enumerates_C0.exists_pos hu
-  rw [cent_c0Tabs] at hi
+  rw [CertificateChecks.KernelSpor.SuzC1EV.c0_size] at hi
   have hlur : TabRep (comp 1782 w0T c0Tabs[i]!) (Model.w0 * u) := tabRep_w0.comp hur
   have hnf : ∀ {t : Tab} {g : Equiv.Perm (Fin 1782)}, TabRep t g → g ∉ T0 →
       found (indexOf t0Enum.tabs) t0Enum.tabs t = false := fun {t g} ht hg => by
@@ -305,11 +310,11 @@ theorem mem_sup_of_mul {t c : Equiv.Perm (Fin 1782)} (ht : t ∈ T0) (hc : c ∈
   have hcE : c ∈ invE 1 := CT0_le_invE (mem_inf.mp hc).2
   have e : x = ⟨t, T0_le_invE ht⟩ * ⟨c, hcE⟩ := Subtype.ext hx
   rw [e]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.mpr ht)) (mem_sup_right (mem_locC.mpr hc))
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mpr ht)) (Subgroup.mem_sup_right (mem_locC.mpr hc))
 
 theorem locModel_w0 : LocalR.LocModel w0E (T0.subgroupOf (invE 1)) where
   card_V := by
-    rw [LocalR.card_centralizer_coe (invE 1) w0E, inf_comm]
+    rw [CFSG.card_centralizer_subgroup (invE 1) w0E, inf_comm]
     exact card_V0
   T_le := fun x hx => mem_centralizer_w0E.mpr (T0_le_V0 (mem_subgroupOf.mp hx))
   card_T := by

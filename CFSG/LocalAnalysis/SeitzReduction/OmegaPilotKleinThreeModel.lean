@@ -87,21 +87,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable (K : Type*) [Field K] [CharP K 2]
 
-theorem scalars_four_eq_bot_of_charTwo : LinearFlag.scalars 4 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc1 : (c : K) = 1 := by
-    have h4 : (c : K) ^ 4 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-    have h : ((c : K) + 1) ^ 4 = 0 := by
-      have e : ((c : K) + 1) ^ 4 = ((c : K) ^ 4 + 1) + 2 * (2 * (c : K) ^ 3 +
-          3 * (c : K) ^ 2 + 2 * (c : K)) := by ring
-      rw [e, h4, CharTwo.two_eq_zero, zero_mul, add_zero, CharTwo.add_self_eq_zero]
-    exact CharTwo.add_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.mp h)
-  apply Subtype.ext
-  change (A : Matrix (Fin 4) (Fin 4) K) = 1
-  rw [hA, hc1, map_one]
-
 @[expose] noncomputable def pslFourEquivSL :
     LinearFlag.projectiveSL 4 K ≃* SpecialLinearGroup (Fin 4) K :=
   (QuotientGroup.quotientMulEquivOfEq (scalars_four_eq_bot_of_charTwo K)).trans

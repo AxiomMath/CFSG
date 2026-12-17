@@ -19,6 +19,7 @@ public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36BStar
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem cmat_tK {i j : Fin 3} (hij : i ≠ j) :
   have hadj : ((Matrix.transvection i j (1 : ZMod 2)).map (phi2 K)).adjugate =
       (adjugate (Matrix.transvection i j (1 : ZMod 2))).map (phi2 K) :=
     (RingHom.map_adjugate (phi2 K) _).symm
-  rw [h1, map_transvection_two, hadj, ← Matrix.transpose_map, adj_transvection_two hij]
+  rw [h1, map_transvection_two, hadj, ← Matrix.transpose_map, certificate8953 hij]
 
 @[expose] noncomputable def gens8K : Fin 8 → ↥(cayleyGroup K) :=
   ![g2X ![1, 0, 0], g2Y ![0, 1, 0], tK 0 1 (by decide), tK 0 2 (by decide), tK 1 0 (by decide),
@@ -115,17 +116,11 @@ theorem cmat_wordEval_K (w : List (Fin 8)) :
 
 @[expose] noncomputable def yK : ↥(cayleyGroup K) := wordEval ![aK, bK] wordE9
 
-theorem wordA_eq : wordEvalM mats8 [6, 1, 5, 1, 6, 5] = matA2 := by decide +kernel
-
-theorem wordB_eq : wordEvalM mats8 [7, 5, 3, 7, 3, 5] = matB2 := by decide +kernel
-
-theorem mats8_sq : ∀ i : Fin 8, mats8 i * mats8 i = 1 := by decide +kernel
-
 theorem cmat_aK : cmat (aK (K := K)) = bcM matA2 := by
-  rw [aK, cmat_wordEval_K, wordA_eq]
+  rw [aK, cmat_wordEval_K, CertificateChecks.Batch8952.cmat_g2a_0]
 
 theorem cmat_bK : cmat (bK (K := K)) = bcM matB2 := by
-  rw [bK, cmat_wordEval_K, wordB_eq]
+  rw [bK, cmat_wordEval_K, CertificateChecks.Batch8952.cmat_g2b_0]
 
 theorem cmat_yK
     : cmat (yK (K := K)) = bcM (wordEvalM ![matA2, matB2] wordE9) := by
@@ -185,7 +180,7 @@ theorem yK_ne_aK2
   exact this))
 
 theorem gens8K_inv (i : Fin 8) : (gens8K (K := K) i)⁻¹ = gens8K i :=
-  inv_eq_of_cmat (cmat_gens8K i) (by rw [← map_mul, mats8_sq, map_one])
+  inv_eq_of_cmat (cmat_gens8K i) (by rw [← map_mul, CertificateChecks.Batch8952.gens8_inv_0, map_one])
 
 theorem aK_eq
     : aK (K := K) = ⁅gens8K (K := K) 6 * gens8K 1, gens8K 5⁆ := by
@@ -261,7 +256,7 @@ theorem threeRank2_derived (K : Type) [Field K] [CharP K 2] :
 theorem threeRank2_g2
     (K : Type) [Field K] [CharP K 2] : ThreeRank2 ↥(quasithinG2 K) := by
   rw [CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup]
-  exact (threeRank2_derived K).of_le (commutator_le_self_aux _)
+  exact (threeRank2_derived K).of_le (Subgroup.commutator_le_self _)
 
 theorem threeRank2_g2_derived (K : Type) [Field K] [CharP K 2] :
     ThreeRank2 ↥⁅quasithinG2 K, quasithinG2 K⁆ := by
@@ -273,7 +268,7 @@ theorem b58Inputs : B58Inputs where
     have := hc
     exact threeRank2_g2 K
   g2d := fun K _ _ hK => by
-    have := charP_two_of_card_pow (n := 1) (by simpa using hK)
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
     exact threeRank2_g2_derived K
   ext := fun d hd => extSq_faithful hd
 

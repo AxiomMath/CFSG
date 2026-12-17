@@ -25,6 +25,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +104,7 @@ theorem step1419OneL3R_of_c
     Or.inr (Or.inl hL3)
   have hcL : c ∉ L := not_mem_of_type hD (type_four_of_three htype)
   obtain ⟨h9, hAa⟩ := facts_of_type h131 hD hcL hnPGL
-  have h3 : 3 ∣ Nat.card L := three_dvd_card_of_card_inf h9
+  have h3 : 3 ∣ Nat.card L := three_dvd_card_L h9
   have hR0 : R ≠ ⊥ := ne_bot_of_mem_scriptQPiStarC h1413 h142 hbot hR hfail hcΓ hL h3 hAa hR'
   have hQ : Nonempty (Sec4.autIn L A ≃* QuaternionGroup 2) ∨
       Nonempty (Sec4.autIn L A ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) := by
@@ -134,7 +135,7 @@ theorem step1419OneL3R_of_c
   have hE9 : Nat.card Ebar = 9 := by rw [hEbar, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L
         hD.isElemAbelian)
   have hpt : ∀ z ∈ Ebar, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
@@ -170,7 +171,7 @@ theorem step1419OneL3R_of_c
     intro x hxL hxR hx1
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx1
     have h1 : (⟨x, hxL⟩ : ↥L) = 1 :=
-      eq_one_of_mem_of_odd (P := R.subgroupOf L) hR2.comap_subtype hθodd
+      eq_one_of_mem_pgroup_odd (P := R.subgroupOf L) hR2.comap_subtype hθodd
         (Subgroup.mem_subgroupOf.mpr hxR) hx1
     exact congrArg Subtype.val h1
   set Rbar := (R.subgroupOf L).map π with hRbar

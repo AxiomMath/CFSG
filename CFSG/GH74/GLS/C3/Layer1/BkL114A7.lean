@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkL114Cent
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Wr
 public import CFSG.GH74.GLS.C3.Layer1.BkA7Cent
 public import CFSG.GH74.GLS.Bg.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,29 +16,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem commDisj_inf_CxK [Finite G] {x : G} {K T : Subgroup G} (hT2 : IsPGroup 2 ↥T)
-    (hcen : CenterlessBar K) : CommDisj (T ⊓ K) (T ⊓ CxK x K) := by
-  have hbot := Setup91.inf_pPrimeCoreOf_eq_bot K hT2
-  refine ⟨fun p hp q hq => ?_, ?_⟩
-  · have h1 : ⁅p, q⁆ ∈ pPrimeCoreOf 2 K := hq.2.2.2.2 p hp.2
-    have h2 : ⁅p, q⁆ ∈ T := by
-      rw [commutatorElement_def]
-      exact T.mul_mem (T.mul_mem (T.mul_mem hp.1 hq.1) (T.inv_mem hp.1)) (T.inv_mem hq.1)
-    have h3 : ⁅p, q⁆ ∈ T ⊓ pPrimeCoreOf 2 K := ⟨h2, h1⟩
-    rw [hbot, Subgroup.mem_bot] at h3
-    exact commutatorElement_eq_one_iff_mul_comm.1 h3
-  · refine eq_bot_iff.2 fun p hp => ?_
-    have hpO : p ∈ pPrimeCoreOf 2 K :=
-      mem_pPrimeCoreOf_of_commutators hcen hp.1.2 (fun k hk => hp.2.2.2.2.2 k hk)
-    have h3 : p ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hp.1.1, hpO⟩
-    rw [hbot] at h3
-    exact h3
-
 theorem aconfigW_inf_sylow [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
     (h : IsAConfigW n x K T Q S a) : IsSylowOf 2 (T ⊓ K) K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCnorm : centralizer ({x} : Set G) ≤ normalizer (K : Set G) := fun c hc =>
-    mem_normalizer_of_two_sided (fun w hw => h.normalInC c hc w hw) (fun w hw => by
+    mem_normalizer_of_conj' (fun w hw => h.normalInC c hc w hw) (fun w hw => by
       simpa using h.normalInC c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
   exact h.sylowT.inf_of_le_normalizer h.K_le_C hCnorm
 
@@ -64,11 +47,11 @@ theorem sec4Core_of_aconfigW_seven [Finite G] (hr : pRank 2 G ≤ 4) {x : G} {K 
   have hKN := h.normalInC
   have hQ := h.hQ
   have hCnorm : centralizer ({x} : Set G) ≤ normalizer (K : Set G) := fun c hc =>
-    mem_normalizer_of_two_sided (fun w hw => hKN c hc w hw) (fun w hw => by
+    mem_normalizer_of_conj' (fun w hw => hKN c hc w hw) (fun w hw => by
       simpa using hKN c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
   have hP : IsSylowOf 2 (T ⊓ K) K := aconfigW_inf_sylow h
   have hPD8 : IsD8 (T ⊓ K) := isD8_of_inf_alt7 hT2 hP e7
-  have hCD := commDisj_inf_CxK (x := x) hT2 (centerlessBar_of_A7 ⟨e7⟩)
+  have hCD := L627.commDisj_inf (t := x) hT2 (centerlessBar_of_A7 ⟨e7⟩)
   rw [← hQ] at hCD
   have hPn : ∀ t ∈ T, ∀ p ∈ T ⊓ K, t * p * t⁻¹ ∈ T ⊓ K := fun t ht p hp =>
     ⟨T.mul_mem (T.mul_mem ht hp.1) (T.inv_mem ht), hKN t (hTC ht) p hp.2⟩
@@ -219,7 +202,7 @@ theorem aconfigW_seven_odd [Finite G] (hr : pRank 2 G ≤ 4) {x : G} {K T Q S : 
     have hφle : (ψ.comp (Subgroup.inclusion hTC)).range ≤ X' := by
       rintro _ ⟨t, rfl⟩
       have ht : (t : G) ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := hTeq ▸ t.2
-      obtain ⟨p, hp, f, hf, hpf⟩ := mem_sup_of_commute hcore.comm_P_conj ht
+      obtain ⟨p, hp, f, hf, hpf⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcore.comm_P_conj ht
       have hfC : f ∈ centralizer ({x} : Set G) := hTC (hPaT hf)
       have hpC : p ∈ centralizer ({x} : Set G) := hTC hp.1
       have e1 : (⟨(t : G), hTC t.2⟩ : ↥(centralizer ({x} : Set G))) = ⟨p, hpC⟩ * ⟨f, hfC⟩ :=

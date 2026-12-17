@@ -42,7 +42,7 @@ theorem isSubnormal_of_conj_le {X M K : Subgroup G} (hsub : (X.subgroupOf M).IsS
     (hXK : X ≤ K) (hconj : ∀ k ∈ K, ∀ x ∈ X, k⁻¹ * x * k ∈ M) :
     (X.subgroupOf K).IsSubnormal := by
   have hXI : X ≤ relConjCore M K := fun x hx => ⟨hXK hx, fun k hk => hconj k hk x hx⟩
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXI (relConjCore_le_right M K)
+  exact fj_isSubnormal_subgroupOf_trans hXI (relConjCore_le_right M K)
     (CFSG.GroupTheory.isSubnormal_subgroupOf_of_le (relConjCore_le_left M K) hsub)
     (relConjCore_normal M K).isSubnormal
 

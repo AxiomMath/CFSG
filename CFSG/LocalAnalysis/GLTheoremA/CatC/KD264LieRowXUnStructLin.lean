@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.NumberTheory.Multiplicity
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -29,10 +30,6 @@ theorem mem_scalars_iff {g : V ≃ₗ[K] V} :
 theorem card_units_eq_three [Finite K] (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
   rw [Nat.card_units, hK]
 
-theorem units_pow_three [Finite K] (hK : Nat.card K = 4) (c : Kˣ) : c ^ 3 = 1 := by
-  have := pow_card_eq_one' (G := Kˣ) (x := c)
-  rwa [card_units_eq_three hK] at this
-
 theorem scalarLike_scalars [Finite K] (hK : Nat.card K = 4) : ScalarLike (scalars K V) where
   central := by
     intro s hs
@@ -44,7 +41,7 @@ theorem scalarLike_scalars [Finite K] (hK : Nat.card K = 4) : ScalarLike (scalar
     rw [hc, hc, map_smul]
   cube := by
     rintro _ ⟨c, rfl⟩
-    rw [← map_pow, units_pow_three hK, map_one]
+    rw [← map_pow, Quasithin.H13.Ch4.L4316.units_pow_three hK, map_one]
   card_le := by
     have h := Nat.card_le_card_of_surjective
       ((DistribMulAction.toModuleAut K V : Kˣ →* (V ≃ₗ[K] V)).rangeRestrict)

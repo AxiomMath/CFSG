@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r4EData
 public import CFSG.GH74.Uniqueness.SU.KI1r4ECount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,13 +12,6 @@ open Subgroup CFSG CFSG.LocalCores CFSG.GH74.Uniqueness.SU CFSG.GH74.Uniqueness.
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
-
-theorem commute_of_components {K L : Subgroup H} (hK : IsComponent K) (hL : IsComponent L)
-    (hne : K ≠ L) (s : H) (hs : s ∈ K) (t : H) (ht : t ∈ L) : s * t = t * s := by
-  rcases distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hs
-    exact (Subgroup.mem_centralizer_iff.mp this t ht).symm
 
 theorem L85Data.false_of_three {T : Sylow 2 H} {x y : H} {A R : Subgroup H}
     (d : L85Data T x y A R) {K₁ K₂ K₃ : Subgroup H} (h₁ : IsComponent K₁) (h₂ : IsComponent K₂)
@@ -34,18 +28,18 @@ theorem L85Data.false_of_three {T : Sylow 2 H} {x y : H} {A R : Subgroup H}
     intro K L M hK hL hM hKL hKM s hs t ht u hu hA
     have hsc : ∀ k ∈ K, s * k = k * s := by
       intro k hk
-      have hka : Commute k (s * t * u) := ((d.hAE _ hA).2 k (component_le_layer hK hk)).symm
-      have hkt : Commute k t := commute_of_components hK hL hKL k hk t ht
-      have hku : Commute k u := commute_of_components hK hM hKM k hk u hu
+      have hka : Commute k (s * t * u) := ((d.hAE _ hA).2 k (OddStandard.AltStdSec.le_layer_of_isComponent hK hk)).symm
+      have hkt : Commute k t := RankThree.GF2n.Stroth80.comm_of_ne_component hK hL hKL k hk t ht
+      have hku : Commute k u := RankThree.GF2n.Stroth80.comm_of_ne_component hK hM hKM k hk u hu
       have h1 : Commute k ((s * t * u) * u⁻¹ * t⁻¹) :=
         (hka.mul_right hku.inv_right).mul_right hkt.inv_right
       have e : (s * t * u) * u⁻¹ * t⁻¹ = s := by group
       rw [e] at h1
       exact h1.symm.eq
-    exact d.hZEA s (component_le_layer hK hs) (center_of_component_central hK hs hsc)
-  have c12 := commute_of_components h₁ h₂ h12
-  have c13 := commute_of_components h₁ h₃ h13
-  have c23 := commute_of_components h₂ h₃ h23
+    exact d.hZEA s (OddStandard.AltStdSec.le_layer_of_isComponent hK hs) (center_of_component_central hK hs hsc)
+  have c12 := RankThree.GF2n.Stroth80.comm_of_ne_component h₁ h₂ h12
+  have c13 := RankThree.GF2n.Stroth80.comm_of_ne_component h₁ h₃ h13
+  have c23 := RankThree.GF2n.Stroth80.comm_of_ne_component h₂ h₃ h23
   have hRK : ∀ K : Subgroup H, R ⊓ K ≤ K := fun K => inf_le_right
   have hcard := card_ge_of_three_commuting R A (R ⊓ K₁) (R ⊓ K₂) (R ⊓ K₃) inf_le_left inf_le_left
     inf_le_left (d.rdata.A_le) d.hAc
@@ -98,7 +92,7 @@ theorem L85Data.false_of_moved {T : Sylow 2 H} {x y : H} {A R : Subgroup H}
       have e : y ^ 2 * k * (y ^ 2)⁻¹ = y * (y * k * y⁻¹) * y⁻¹ := by rw [pow_two]; group
       rwa [e]
     have hy2N : y ^ 2 ∈ normalizer (K₁ : Set H) :=
-      CFSG.GH74.Uniqueness.SU.K.R3.Pow.mem_normalizer_of_forall_mem K₁ hy2
+      mem_normalizer_of_forall_mem K₁ hy2
     obtain ⟨n, hn⟩ := hy3 ⟨y, Subgroup.mem_zpowers y⟩
     have hyn : y ^ 3 ^ n = 1 := congrArg Subtype.val hn
     obtain ⟨m, hm⟩ : Odd (3 ^ n) := Odd.pow (by decide)

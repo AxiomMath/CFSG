@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Two
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.LocalAnalysis.ZStar.BrauerSuzukiShortcut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -114,7 +115,7 @@ theorem single_class_of_perfect (hperf : commutator X = ⊤) {P M : Subgroup X} 
       · exact hvv'.trans (isConj_iff.mpr ⟨g'⁻¹, by group⟩)
   obtain ⟨ma, hma, hma2, hma1, hca⟩ := key a ha2 ha1
   obtain ⟨mb, hmb, hmb2, hmb1, hcb⟩ := key b hb2 hb1
-  have : ma = mb := eq_of_sq_eq_one_of_mem_zpowers (hMz ma hma) (hMz mb hmb) hma2 hmb2 hma1 hmb1
+  have : ma = mb := eq_of_mem_zpowers_of_mul_self_eq_one (hMz ma hma) (hMz mb hmb) hma2 hmb2 hma1 hmb1
   rw [this] at hca
   exact hca.trans hcb.symm
 

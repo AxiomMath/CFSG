@@ -2,29 +2,13 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma17c
 public import CFSG.Sporadic.Recognition.JankoWongLemma17b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.Sporadic.Recognition.JankoWong
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS CFSG.Open
-
-theorem card_sup_mul_card_inf_ge {G : Type*} [Group G] [Finite G] (A B : Subgroup G) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by
-  have e1 : A.relIndex B * Nat.card ↥(A ⊓ B) = Nat.card B := by
-    rw [Subgroup.relIndex_mul_card]
-  have e2 : A.relIndex (A ⊔ B) * Nat.card A = Nat.card ↥(A ⊔ B) := by
-    have := Subgroup.relIndex_mul_card A (A ⊔ B)
-    rwa [inf_eq_left.mpr le_sup_left] at this
-  have hne0 : A.relIndex (A ⊔ B) ≠ 0 := by
-    intro h
-    rw [h] at e2
-    have : 0 < Nat.card ↥(A ⊔ B) := Nat.card_pos
-    omega
-  have hle : A.relIndex B ≤ A.relIndex (A ⊔ B) := Subgroup.relIndex_le_of_le_right le_sup_right hne0
-  calc Nat.card A * Nat.card B = Nat.card A * (A.relIndex B * Nat.card ↥(A ⊓ B)) := by rw [e1]
-    _ ≤ Nat.card A * (A.relIndex (A ⊔ B) * Nat.card ↥(A ⊓ B)) := by gcongr
-    _ = Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by rw [← e2]; ring
 
 namespace Setup
 
@@ -77,7 +61,7 @@ variable {c}
 theorem IsW.MG_sup_OG
     {W : Subgroup G} (hW : c.IsW W) : c.MG ⊔ c.OG = W := by
   have hle : c.MG ⊔ c.OG ≤ W := sup_le (c.MG_le_W hW) hW.OG_le
-  have h := card_sup_mul_card_inf_ge c.MG c.OG
+  have h := card_mul_card_le_sup c.MG c.OG
   rw [c.card_MG, (c.isPGroup_three_oddCore hW).2, c.card_OG_eq_81, c.card_MG_inf_OG_eq] at h
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [hW.card]

@@ -7,6 +7,7 @@ public import CFSG.GH74.Uniqueness.Section14Tools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 public import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 

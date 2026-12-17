@@ -73,7 +73,7 @@ theorem commutator_oddCoreIn_normalClosureIn_le_of_le {H L P : Subgroup G} {Y : 
     (h : ⁅oddCoreIn P, P⁆ ≤ Y) :
     ⁅oddCoreIn (normalClosureIn H L), normalClosureIn H L⁆ ≤ Y := by
   have hsub : IsSubnormal (normalClosureIn H L) P := by
-    refine isSubnormal_of_normal_subgroupOf hLP ?_
+    refine Quasithin.A3.subnormal_of_normal hLP ?_
     rw [Subgroup.normal_subgroupOf_iff hLP]
     intro x p hx hp
     exact conj_mem_normalClosureIn (hPH hp) hx
@@ -125,7 +125,7 @@ theorem isQuasisimple_of_isTwoComponent_of_deltaTrivial {C K E₀ L₀ : Subgrou
     exact Group.IsPerfect.commutator_eq_top
   have hKq : CFSG.Open.IsQuasisimple (K ⧸ componentClassificationOddCore K) := by
     have h := OddCore.equiv_invariant e
-    exact Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore (K.subgroupOf C))
         (componentClassificationOddCore K) e h).symm (TwoComponents.quasisimple_quotient hK)
   exact isQuasisimple_of_deltaTrivial hKsub hKperf hKq hE₀K hE₀ hE₀card hL₀K hL₀E hL₀ hL₀ne hΔ hB

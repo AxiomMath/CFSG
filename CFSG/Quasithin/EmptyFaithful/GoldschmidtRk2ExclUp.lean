@@ -55,16 +55,6 @@ section PCore
 
 variable {Γ G : Type} [Group Γ] [Group G]
 
-theorem pCoreOf_map_of_injective (f : Γ →* G) (hf : Function.Injective f) (X : Subgroup Γ) :
-    pCoreOf 2 (X.map f) = (pCoreOf 2 X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-  have h2 : (X.map f).subtype.comp e.toMonoidHom = f.comp X.subtype := by
-    ext x
-    rfl
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, h2, ← Subgroup.map_map]
-
 end PCore
 
 section Irred
@@ -75,7 +65,7 @@ theorem BlockIrred.of_map (f : Γ →* G) (hf : Function.Injective f) {X : Subgr
     (h : BlockIrred (X.map f)) : BlockIrred X := by
   have hU : blockU (X.map f) = (blockU X).map f := by
     unfold blockU blockQ
-    rw [pCoreOf_map_of_injective f hf, Subgroup.map_commutator]
+    rw [ASVolI.burnsideF4j_pCoreOf_map f hf, Subgroup.map_commutator]
   have hZ : blockZ (X.map f) = (blockZ X).map f := by
     unfold blockZ
     rw [hU]

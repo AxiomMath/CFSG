@@ -139,27 +139,6 @@ theorem dvd_of_pow_three_modEq {n i : ℕ} (h : (3 ^ n - 1) / 2 ∣ 3 ^ i - 1) :
     omega
   exact absurd (Nat.le_of_dvd hpos hdvd) (by omega)
 
-theorem odd_mem_of_card_eq_two_mul {G : Type*} [Group G] [Finite G] {H M : Subgroup G}
-    (hHM : H ≤ M) (hcard : Nat.card M = 2 * Nat.card H) {x : G} (hx : x ∈ M)
-    (hodd : Odd (orderOf x)) : x ∈ H := by
-  set H' := H.subgroupOf M with hH'
-  have hcH' : Nat.card H' = Nat.card H := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHM).toEquiv
-  have hidx : H'.index = 2 := by
-    have h1 := Subgroup.card_mul_index H'
-    rw [hcH', hcard] at h1
-    have hpos : 0 < Nat.card H := Nat.card_pos
-    nlinarith
-  have hsq := Subgroup.sq_mem_of_index_two hidx ⟨x, hx⟩
-  have hsq' : x ^ 2 ∈ H := by
-    rw [hH', Subgroup.mem_subgroupOf] at hsq
-    simpa using hsq
-  obtain ⟨t, ht⟩ := hodd
-  have hx1 : x = (x ^ 2) ^ (t + 1) := by
-    rw [← pow_mul, show 2 * (t + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hx1]
-  exact Subgroup.pow_mem _ hsq' _
-
 @[expose, instance_reducible] def conjAct {G : Type*} [Group G] (A : Subgroup G) (X : Finset G)
     (hX : ∀ a ∈ A, ∀ x ∈ X, a * x * a⁻¹ ∈ X) : MulAction A X where
   smul a x := ⟨(a : G) * x.1 * (a : G)⁻¹, hX a a.2 x.1 x.2⟩
@@ -331,7 +310,7 @@ theorem exists_normal_sylow_of_burnside {G : Type*} [Group G] [Finite G] (N : Su
     have hQc : Nat.card ((Q : Subgroup N).map N.subtype) = p ^ a := by
       rw [Subgroup.card_map_of_injective N.subtype_injective, Q.card_eq_multiplicity, hcard,
         Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) (by
-          rintro rfl; exact hpm (dvd_zero p)), Finsupp.add_apply,
+          rintro rfl; exact hpm (dvd_zero p)), add_apply,
         Nat.factorization_eq_zero_of_not_dvd hpm, add_zero,
         Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same]
     have h1 : p ^ a ≤ Nat.card P := hQc ▸ Subgroup.card_le_of_le hQ

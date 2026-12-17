@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeTwDatum
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcAdjoint
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -60,7 +63,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross (hp2 : p ≠ 2
   obtain ⟨rp, hrp, l, hl, -, hQfin, g₁, hg₁G, hconj, hcoc, hcomp⟩ :=
     isFiniteToralTwistReduction_of_reps_exact r hr2 (e := e) he (map_conj_one_adjointGroup _ k)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign r e hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit r e hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -80,7 +83,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross (hp2 : p ≠ 2
     have hgc' : g₁ = baseChangeGL ι (rootDiagUnit .E7 c) * baseChangeGL ι g' := hgc
     have hcomm : baseChangeGL ι (rootDiagUnit .E7 c) * rootDiagUnit .E7 a =
         rootDiagUnit .E7 a * baseChangeGL ι (rootDiagUnit .E7 c) := by
-      rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ = rootDiagUnit .E7 a := by
       have h1 : g₁ * x * g₁⁻¹ = baseChangeGL ι (rootDiagUnit .E7 c) *
           (baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹) *
@@ -113,7 +116,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross (hp2 : p ≠ 2
     refine ⟨⟨g', hg'⟩, b, hb, ?_⟩
     change g' * (z : ModGL .E7 K) * g'⁻¹ = rootDiagUnit .E7 b
     apply hinj
-    rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit, hab]
+    rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
     exact hux
   ·
     exfalso
@@ -144,7 +147,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross (hp2 : p ≠ 2
         simp only [Subgroup.coe_mul, map_mul]
         exact hcx
     have hLC : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 K)) :=
-      isSubnormal_le h.subnormal
+      IsSubnormal.le h.subnormal
     have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
     have hP := isPComponent_two_of_isClassicalMember h4 h
     let eC : ↥(Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 K))) ≃* ↥Y :=
@@ -177,7 +180,7 @@ theorem e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross (hp2 : p ≠ 2
       · rw [hm]
         exact e7_kernelRoots_nonempty_three
     obtain ⟨Dd, hDχ, hDe, ⟨eqv⟩⟩ := exists_datum_mulEquiv_exact r hr2
-      (isAlgebraic_zmod_of_isAlgClosure r K k) he (Or.inr (Or.inr rfl)) (ρ := 1)
+      (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' r K k) he (Or.inr (Or.inr rfl)) (ρ := 1)
       (fun _ _ => rfl) (fun _ _ => rfl) (h7.theta rp hrp l hl)
       (fun γ hγ => wordWeylMatrix_mul_one_conj_pinnedX l hγ)
       (mul_mem (wordWeylMatrix_mem_normalizer l) (one_mem _))
@@ -222,16 +225,16 @@ theorem card_eq_of_isClassicalMember_e7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hr2 
   have hθ := e7Isogeny_surjective (GaloisField r e)
   have hker : (e7Isogeny (GaloisField r e)).ker ≤ Subgroup.center _ :=
     ker_le_center_of_isQuasisimple hqs (exists_e7Isogeny_ne_one (GaloisField r e))
-  have h2 : (2 : GaloisField r e) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_card hoddK)
+  have h2 : (2 : GaloisField r e) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hoddK)
   have hz : e7Isogeny (GaloisField r e) z ≠ 1 := by
     intro h1
     have hzc : z ∈ Subgroup.center _ := hker (MonoidHom.mem_ker.2 h1)
     obtain ⟨y₁, y₂, hy₁, hy₂, hne⟩ := exists_two_involutions_minGroup e7Data_valid
       (GaloisField r e) h2 (i := ⟨0, by decide⟩) (j := ⟨1, by decide⟩) (by simp)
     by_cases h' : y₁ = z
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd h hzc hy₂
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd h hzc hy₂
         (fun h'' => hne (h'.trans h''.symm))
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd h hzc hy₁ h'
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd h hzc hy₁ h'
   have hL' := isClassicalMember_map_central (e7Isogeny (GaloisField r e)) hθ hker hodd h hz
   obtain ⟨g, b, hb, hgz⟩ :=
     e7_exists_conj_eq_rootDiagUnit_of_isClassicalMember_cross hp2 hq hr2 he hL'

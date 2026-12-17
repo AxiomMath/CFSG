@@ -62,7 +62,7 @@ theorem mem_of_mem_Lbar_cenU (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ 
   have h3 : S.cl (g * S.z * g⁻¹) = 0 := by
     have := congrArg (· - S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)) h1
     simpa using this
-  exact cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne h3
+  exact Setting.cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne h3
 
 theorem mem_of_mem_Lbar_mul_cenU (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar g)
     (hℓ : ∀ l ∈ S.Lbar g, l ∉ O → ℓ⁻¹ * l ∈ O) {ℓ' : S.O} (hℓ'L : ℓ' ∈ S.Lbar ((k : G) * g))
@@ -70,8 +70,8 @@ theorem mem_of_mem_Lbar_mul_cenU (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : 
       S.cl (g * S.z * g⁻¹) + S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹)) {l' : S.O}
     (hl' : l' ∈ S.Lbar ((k : G) * g)) (hlc : l' ∈ cenU S g k) : l' ∈ O := by
   have hconj := X.exists_conj hLO hℓL hℓ hℓ'L hℓ'a
-  have hxX : ℓ * ℓ' ∈ S.Lbar g ⊔ S.Lbar ((k : G) * g) := mul_mem (mem_sup_left hℓL)
-    (mem_sup_right hℓ'L)
+  have hxX : ℓ * ℓ' ∈ S.Lbar g ⊔ S.Lbar ((k : G) * g) := mul_mem (Subgroup.mem_sup_left hℓL)
+    (Subgroup.mem_sup_right hℓ'L)
   rw [hconj] at hl'
   obtain ⟨l, hl, rfl⟩ := hl'
   have hlc' := conj_mem_cenU (inv_mem hxX) hlc
@@ -97,7 +97,7 @@ theorem commutator_mem (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.
     mem_normalizer_of_fix H.conj_mem H.conj_ne hcM (hcu _ hbU)
   have hgen : ∀ l, (l ∈ S.Lbar g ∨ l ∈ S.Lbar ((k : G) * g)) → c * l * c⁻¹ * l⁻¹ ∈ O := by
     intro l hl
-    have hlX : l ∈ S.Lbar g ⊔ S.Lbar ((k : G) * g) := hl.elim mem_sup_left mem_sup_right
+    have hlX : l ∈ S.Lbar g ⊔ S.Lbar ((k : G) * g) := hl.elim Subgroup.mem_sup_left Subgroup.mem_sup_right
     have hcc : c * l * c⁻¹ * l⁻¹ ∈ cenU S g k := by
       have := mul_mem hc (conj_mem_cenU hlX (inv_mem hc))
       rwa [show c * (l * c⁻¹ * l⁻¹) = c * l * c⁻¹ * l⁻¹ by group] at this
@@ -122,8 +122,8 @@ theorem commutator_mem (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.
         refine ⟨inv_mem h₁, ?_⟩
         have := X.normal _ (inv_mem h₁) _ (inv_mem h₁')
         rwa [show y⁻¹ * (c * y * c⁻¹ * y⁻¹)⁻¹ * y⁻¹⁻¹ = c * y⁻¹ * c⁻¹ * y⁻¹⁻¹ by group] at this }
-  have hLT : S.Lbar g ≤ T := fun l hl => ⟨mem_sup_left hl, hgen l (Or.inl hl)⟩
-  have hLbT : S.Lbar ((k : G) * g) ≤ T := fun l hl => ⟨mem_sup_right hl, hgen l (Or.inr hl)⟩
+  have hLT : S.Lbar g ≤ T := fun l hl => ⟨Subgroup.mem_sup_left hl, hgen l (Or.inl hl)⟩
+  have hLbT : S.Lbar ((k : G) * g) ≤ T := fun l hl => ⟨Subgroup.mem_sup_right hl, hgen l (Or.inr hl)⟩
   exact ((sup_le hLT hLbT) hy).2
 
 end Hyp97

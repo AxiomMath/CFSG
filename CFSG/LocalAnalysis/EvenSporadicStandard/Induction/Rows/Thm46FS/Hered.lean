@@ -30,7 +30,7 @@ theorem oddCore_bot_of_noncat_of_uhered (hU : Balance.UHered G)
   by_contra hne
   rcases hU G (CFSG.SignalizerFunctorTheorem.IsSectionOf.refl G) hna hkp z hz hne with
     hodd | ⟨n, h7, -, ⟨e⟩⟩
-  · exact hnc (catalog_of_oddLieType hodd)
+  · exact hnc (ComponentClassification.HarrisLit.catalog_of_oddLieType hodd)
   · exact hnc (catalog_of_alt (by omega) e)
 
 theorem catalog_of_childL34WHered (hL34 : ChildL34WHered) (hU : Balance.UHered G)
@@ -38,14 +38,14 @@ theorem catalog_of_childL34WHered (hL34 : ChildL34WHered) (hU : Balance.UHered G
     {L : Subgroup G} (hL : CFSG.Open.standardComponentIsStandard L)
     (h : LieModel (↥L ⧸ center ↥L) .PSL 3 2 2) : CFSG.Blueprint.Catalog G := by
   rcases hL34 G hU L ⟨inferInstance, hna, hkp, hL⟩ h with hodd | hsp | hsp | hsp
-  · exact catalog_of_oddLieType hodd
+  · exact ComponentClassification.HarrisLit.catalog_of_oddLieType hodd
   all_goals exact catalog_of_isSporadic hsp
 
 theorem catalog_of_childHeWHered (hHe : ChildHeWHered) (hU : Balance.UHered G)
     (hna : ∃ a b : G, a * b ≠ b * a) (hkp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
     {L : Subgroup G} (hL : CFSG.Open.standardComponentIsStandard L)
     (h : IsSporadic (↥L ⧸ center ↥L) .He) : CFSG.Blueprint.Catalog G := by
-  exact catalog_of_oddLieType (hHe G hU L ⟨inferInstance, hna, hkp, hL⟩ h)
+  exact ComponentClassification.HarrisLit.catalog_of_oddLieType (hHe G hU L ⟨inferInstance, hna, hkp, hL⟩ h)
 
 end NoncatHered
 

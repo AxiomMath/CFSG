@@ -136,13 +136,13 @@ omit [CharP K 2] [Finite K] in
 private theorem omT1_commute_omV2 (b c : K) :
     omT1 b c * CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV2 K) =
       CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV2 K) * omT1 b c :=
-  CFSG.StandardType.RootCentOmega.reflect_mul_reflect_comm (polar_omA_omV2 b c)
+  GH74.Filter.reflect_comm (polar_omA_omV2 b c)
 
 omit [CharP K 2] [Finite K] in
 private theorem omT1_commute_omV3 (b c : K) :
     omT1 b c * CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV3 K) =
       CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV3 K) * omT1 b c :=
-  CFSG.StandardType.RootCentOmega.reflect_mul_reflect_comm (polar_omA_omV3 b c)
+  GH74.Filter.reflect_comm (polar_omA_omV3 b c)
 
 omit [CharP K 2] [Finite K] in
 private theorem omV2_commute_omV3 (b c : K) :
@@ -150,7 +150,7 @@ private theorem omV2_commute_omV3 (b c : K) :
         CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV3 K) =
       CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV3 K) *
         CFSG.ClassicalGroups.Orthogonal.reflect (quadMinus 4 K b c) (omV2 K) :=
-  CFSG.StandardType.RootCentOmega.reflect_mul_reflect_comm polar_omV2_omV3
+  GH74.Filter.reflect_comm polar_omV2_omV3
 
 omit [Finite K] in
 private theorem omW_apply (b c : K) (y : Vm 4 K) :

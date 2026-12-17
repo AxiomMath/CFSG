@@ -35,7 +35,7 @@ theorem mono {m n : ℤ} {A : Module.End R (RootModule τ R)} (h : Raises φ m A
 
 theorem add {m : ℤ} {A B : Module.End R (RootModule τ R)} (hA : Raises φ m A)
     (hB : Raises φ m B) : Raises φ m (A + B) := fun a b hab => by
-  rw [LinearMap.add_apply, Finsupp.add_apply] at hab
+  rw [LinearMap.add_apply, add_apply] at hab
   by_cases h : A (Finsupp.single b 1) a = 0
   · rw [h, zero_add] at hab
     exact hB a b hab
@@ -51,7 +51,7 @@ theorem sub {m : ℤ} {A B : Module.End R (RootModule τ R)} (hA : Raises φ m A
 
 theorem smul {m : ℤ} {A : Module.End R (RootModule τ R)} (hA : Raises φ m A) (r : R) :
     Raises φ m (r • A) := fun a b hab => by
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at hab
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul] at hab
   exact hA a b (right_ne_zero_of_mul hab)
 
 theorem sum {ι : Type*} (s : Finset ι) {m : ℤ} {A : ι → Module.End R (RootModule τ R)}
@@ -66,9 +66,9 @@ theorem sum {ι : Type*} (s : Finset ι) {m : ℤ} {A : ι → Module.End R (Roo
 theorem mul {m n : ℤ} {A B : Module.End R (RootModule τ R)} (hA : Raises φ m A)
     (hB : Raises φ n B) : Raises φ (m + n) (A * B) := fun a b hab => by
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
-    map_sum, Finsupp.finsetSum_apply] at hab
+    map_sum, sum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   have h1 := hA a c (right_ne_zero_of_mul hc')
   have h2 := hB c b (Finsupp.mem_support_iff.mp hc)
   omega
@@ -136,11 +136,11 @@ theorem D_apply_eq_zero_of_shift (α : Root τ) {k : ℕ} (hk : k ≠ 1) {a b : 
 theorem elt_apply_of_shift (α : Root τ) (c : R) {a b : Label τ}
     (hab : labelWt τ a = labelWt τ b + α.1) :
     F.elt R α c (Finsupp.single b 1) a = c * F.D R α 1 (Finsupp.single b 1) a := by
-  rw [RootOperatorFamily.elt, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+  rw [RootOperatorFamily.elt, LinearMap.sum_apply, sum_apply,
     Finset.sum_eq_single 1]
-  · rw [pow_one, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+  · rw [pow_one, LinearMap.smul_apply, smul_apply, smul_eq_mul]
   · intro k _ hk
-    rw [LinearMap.smul_apply, Finsupp.smul_apply, D_apply_eq_zero_of_shift F α hk hab,
+    rw [LinearMap.smul_apply, smul_apply, D_apply_eq_zero_of_shift F α hk hab,
       smul_zero]
   · intro h
     exact absurd (Finset.mem_range.2 (by norm_num)) h
@@ -177,7 +177,7 @@ theorem prod_sub_one_apply_eq_zero {γ₀ : Fin τ.rank → ℤ} (h₀ : IsRoot 
   | γ :: L, hL => by
     have hφab : φ (labelWt τ a) = φ (labelWt τ b) + φ γ₀ := by rw [hab, map_add]
     rw [List.map_cons, List.prod_cons, mul_sub_one, LinearMap.add_apply, LinearMap.add_apply,
-      Finsupp.add_apply, Finsupp.add_apply,
+      add_apply, add_apply,
       prod_sub_one_apply_eq_zero h₀ h₀φ c hab L fun δ hδ => hL δ (List.mem_cons_of_mem _ hδ),
       add_zero]
     obtain ⟨hγne, hγφ⟩ := hL γ List.mem_cons_self
@@ -186,10 +186,10 @@ theorem prod_sub_one_apply_eq_zero {γ₀ : Fin τ.rank → ℤ} (h₀ : IsRoot 
     have h1 := (eltOr_sub_one_raises F (by omega : 0 ≤ φ γ) (c γ)).mono hγφ
     rw [Raises.apply_eq_zero (h1.mul h2) (by omega), add_zero]
     by_cases hγ : IsRoot τ γ
-    · rw [eltOr_of_isRoot F R hγ, elt_sub_one, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+    · rw [eltOr_of_isRoot F R hγ, elt_sub_one, LinearMap.sum_apply, sum_apply]
       refine Finset.sum_eq_zero fun k hk => ?_
       obtain ⟨hk1, hk4⟩ := Finset.mem_Ico.1 hk
-      rw [LinearMap.smul_apply, Finsupp.smul_apply]
+      rw [LinearMap.smul_apply, smul_apply]
       by_contra hne
       have hD := F.mapsLabelWt_D (R := R) ⟨γ, hγ⟩ hk1 a b (right_ne_zero_of_smul hne)
       rw [hab] at hD
@@ -201,7 +201,7 @@ theorem prod_sub_one_apply_eq_zero {γ₀ : Fin τ.rank → ℤ} (h₀ : IsRoot 
         omega
       subst hk1'
       exact hγne (by rw [hv, one_nsmul])
-    · rw [eltOr_of_not_isRoot F R hγ, sub_self, LinearMap.zero_apply, Finsupp.zero_apply]
+    · rw [eltOr_of_not_isRoot F R hγ, sub_self, LinearMap.zero_apply, zero_apply]
 
 theorem prod_apply_of_shift {γ₀ : Fin τ.rank → ℤ} (h₀ : IsRoot τ γ₀) (h₀φ : 1 ≤ φ γ₀)
     (c : (Fin τ.rank → ℤ) → R) {a b : Label τ} (hab : labelWt τ a = labelWt τ b + γ₀)
@@ -216,7 +216,7 @@ theorem prod_apply_of_shift {γ₀ : Fin τ.rank → ℤ} (h₀ : IsRoot τ γ�
   have hφab : φ (labelWt τ a) = φ (labelWt τ b) + φ γ₀ := by rw [hab, map_add]
   have h2 := prod_sub_one_raises F (by omega : (0 : ℤ) ≤ φ γ₀) c L fun δ hδ => (hL δ hδ).2
   have h1 := eltOr_sub_one_raises F (by omega : 0 ≤ φ γ₀) (c γ₀)
-  rw [hXP, LinearMap.add_apply, LinearMap.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+  rw [hXP, LinearMap.add_apply, LinearMap.add_apply, add_apply, add_apply,
     prod_sub_one_apply_eq_zero F h₀ h₀φ c hab L hL,
     Raises.apply_eq_zero (h1.mul h2) (by omega), add_zero, add_zero,
     eltOr_of_isRoot F R h₀, elt_apply_of_shift F ⟨γ₀, h₀⟩ (c γ₀) hab]
@@ -350,7 +350,7 @@ theorem IsDiag.mul {A B : Module.End K (RootModule τ K)} (hA : IsDiag A) (hB : 
 theorem IsDiag.raises {A : Module.End K (RootModule τ K)} (hA : IsDiag A) : Raises φ 0 A :=
   fun a b hab => by
     obtain ⟨μ, hμ⟩ := hA b
-    rw [hμ, Finsupp.smul_apply, Finsupp.single_apply] at hab
+    rw [hμ, smul_apply, Finsupp.single_apply] at hab
     split_ifs at hab with h
     · subst h
       omega
@@ -424,7 +424,7 @@ theorem tri_inf_unip_neg : tri (K := K) φ ⊓ unip (-φ) = ⊥ := by
   refine Subgroup.mem_bot.2 (endHom_eq_one ?_)
   refine sub_eq_zero.1 (Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_))
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_apply,
-    Finsupp.zero_apply]
+    zero_apply]
   by_contra hne
   have h3 := h2 a b hne
   simp only [AddMonoidHom.neg_apply] at h3
@@ -432,7 +432,7 @@ theorem tri_inf_unip_neg : tri (K := K) φ ⊓ unip (-φ) = ⊥ := by
   · subst hab
     omega
   · have hne' : endHom K g (Finsupp.single b 1) a ≠ 0 := by
-      rwa [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero] at hne
     have := h1 a b hne'
     omega
@@ -452,7 +452,7 @@ theorem diag_inf_unip : diag K ⊓ unip φ = ⊥ := by
   · rw [hμ1, one_smul]
   · exfalso
     have h3 := h2 b b (by
-      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, Finsupp.sub_apply, Finsupp.smul_apply,
+      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, sub_apply, smul_apply,
         Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact sub_ne_zero.2 hμ1)
     omega
@@ -460,3 +460,25 @@ theorem diag_inf_unip : diag K ⊓ unip φ = ⊥ := by
 end Groups
 
 end CFSG.LieType.Steinberg.Adjoint
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem burnsideF4h_g2_torus_eq_bot (hK : Nat.card K = 2) (i : Fin 2) :
+    torus (τ := Tag.G2) K i = ⊥ := by
+  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
+  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.1 h1).1
+  unfold torus
+  rw [eq_bot_iff]
+  rintro _ ⟨t, rfl⟩
+  rw [Subsingleton.elim t 1, map_one]
+  exact Subgroup.one_mem _
+
+end CFSG.ASVolI

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcLoc
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3Semi
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -92,7 +94,7 @@ theorem mul_mem_S_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4) (hyp : Hyp5_2_4
   · show τt (τx (c • p)) = c • τt (τx p)
     have hc4 : (c ^ 2) ^ 2 = c := by
       rw [← pow_mul]
-      exact pow_four_of_card_four hF c
+      exact pow_four_eq_self hF c
     rw [hσx, hσt, ex, et, hc4]
 
 end Linear
@@ -132,7 +134,7 @@ theorem exc_inf_centralizer_eq_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
     le_antisymm (le_inf h5a inf_le_right) (inf_le_inf_right _ inf_le_left)
   rw [hX1] at hO
   have hzS : z ∈ sec53S T L := (inf_le_left : centerOf (sec53S T L) ≤ sec53S T L) hz
-  have hTN := le_normalizer_sec53S (L := L) hyp
+  have hTN := Sec53F.T_le_normalizer_S (L := L) hyp
 
   have hTX : T ≤ X := by
     intro t ht
@@ -173,7 +175,7 @@ theorem exc_inf_centralizer_eq_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4)
   have hZ : (τ (0, 1)).1 = 0 := by
     have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
       rw [hτ]
-      exact conj_mem_centerOf (hTN hxT) ((C.center _).mpr ⟨1, rfl⟩)
+      exact F112R.St84.u4q_conj_mem_centerOf (hTN hxT) ((C.center _).mpr ⟨1, rfl⟩)
     obtain ⟨c, hc⟩ := (C.center _).mp h1
     rw [C.inj hc]
 

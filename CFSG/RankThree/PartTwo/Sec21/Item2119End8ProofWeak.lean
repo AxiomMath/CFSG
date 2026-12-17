@@ -2,6 +2,11 @@ module
 
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +61,7 @@ theorem facts_H {A L Le Fb Q : Subgroup G} {c d b : G} (hF : IsFOf2127 A Le Fb)
     obtain ⟨m, hmN, hmL, rfl⟩ := Sec4.mem_autIn_iff.mp hφ
     refine ⟨m, ⟨hmL, hmN⟩, ?_⟩
     have h := congrArg Subtype.val hφv
-    rwa [Sec4.normalizerMonoidHom_apply_coe] at h
+    rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
 
 theorem quadratic_of_normal {D H Y : Subgroup G} {b : G} (hDe : IsElemAbelian 3 D)
     (hD81 : Nat.card D = 81) (hb3 : b ^ 3 = 1) (hbY : b ∈ Y)
@@ -86,8 +91,8 @@ theorem quadratic_of_normal {D H Y : Subgroup G} {b : G} (hDe : IsElemAbelian 3 
       IsPGroup.to_sup_of_normal_right' hb3' hC3
         (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
           (Subgroup.mem_centralizer_iff.mpr fun y hy => (hbc y hy).symm)))
-    have hZc := comm_sup (comm_zpowers_self b) hCc (comm_zpowers hbc)
-    have hZC := le_centralizer_of_mem hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
+    have hZc := comm_sup_of_comm (zjr_comm_zpowers b) hCc (commute_zpowers_left hbc)
+    have hZC := le_centralizer_of_forall_comm hZc (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
     have h27 := hrank _ hZ3 hZc hZC
     have hlt : C < Subgroup.zpowers b ⊔ C := by
       refine lt_of_le_of_ne le_sup_right fun h => hbD ?_
@@ -168,7 +173,7 @@ theorem quadratic_of_normal {D H Y : Subgroup G} {b : G} (hDe : IsElemAbelian 3 
     · intro h
       refine ⟨⟨⟨h, hHD h.2⟩, (hker _).mpr h.2⟩, rfl⟩
   have hrange : Nat.card τ.range = 9 := by
-    have h := Item2119End6Proof.card_eq_card_ker_mul_card_range τ
+    have h := card_eq_ker_mul_range τ
     rw [hD81, hkercard] at h
     omega
   have hττ : ∀ x : D, τ (τ x) = 1 := by

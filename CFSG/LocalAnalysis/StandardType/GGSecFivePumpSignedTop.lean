@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -30,7 +31,7 @@ private theorem ggDReflect_move {k : ℕ} {ε : Fin k → ℤ} (hε : ∀ a, ε 
       Pi.single x (ε x) + Pi.single z (ε z) := by
   have h1 : ggDDot (Pi.single x (ε x) + Pi.single y (ε y))
       (Pi.single y (ε y) + Pi.single z (-ε z)) = 1 := by
-    rw [ggDDot_single_add_single, ggDPair_apply_of_ne hxy hxz, ggDPair_apply_left hyz, mul_zero,
+    rw [ggDDot_single_add_single, single_add_single_apply_of_ne hxy hxz, single_add_single_apply_left hyz, mul_zero,
       zero_add]
     rcases hε y with h | h <;> rw [h] <;> norm_num
   rw [ggDReflect, h1, one_smul, Pi.single_neg]

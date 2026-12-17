@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146zWC0
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.EmptyFaithful.S146zWB
 public import CFSG.Quasithin.EmptyFaithful.SBc16GAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.Background.A4Four_2
 
 public section
 
@@ -27,10 +30,6 @@ theorem eq_of_commute_of_odd {A : Type*} [Group A] {a b : A} (hab : Commute a b)
   exact (inv_mul_eq_one.mp h3)
 
 omit [Finite G] in
-theorem conj_pow_W (ρ x : G) (n : ℕ) : (ρ * x * ρ⁻¹) ^ n = ρ * x ^ n * ρ⁻¹ := by
-  simp
-
-omit [Finite G] in
 theorem Y_le_normalizer_V {J J' R : Subgroup G} :
     (J ⊔ J') ⊔ R ≤
       Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 ((J ⊔ J') ⊔ R)) : Set G) :=
@@ -42,7 +41,7 @@ theorem pCoreOf_Y_le_centralizer_V {J J' R : Subgroup G} :
       Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 ((J ⊔ J') ⊔ R)) : Set G) := by
   rw [Subgroup.le_centralizer_iff]
   intro v hv
-  exact (A4.omegaOneCenterOf_le_centerOf _ hv).2
+  exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hv).2
 
 omit [Finite G] in
 theorem conj_mem_centralizer_V {J J' R : Subgroup G} {y c : G}
@@ -71,20 +70,9 @@ theorem normal_image_C {J J' R : Subgroup G} :
       Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 ((J ⊔ J') ⊔ R)) : Set G))).Normal := by
   refine Subgroup.Normal.map ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr ?_)
     (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  refine le_normalizer_of_forall_conj_mem fun y hy c hc => ?_
+  refine le_normalizer_of_forall_conj fun y hy c hc => ?_
   exact ⟨((J ⊔ J') ⊔ R).mul_mem (((J ⊔ J') ⊔ R).mul_mem hy hc.1) (((J ⊔ J') ⊔ R).inv_mem hy),
     conj_mem_centralizer_V (Y_le_normalizer_V hy) hc.2⟩
-
-theorem eq_of_imageOTwoQuot_eq {M L L' : Subgroup G} (hL : L ∈ cComp M) (hL' : L' ∈ cComp M)
-    (h : imageOTwoQuot M L = imageOTwoQuot M L') : L = L' := by
-  have hinj := map_injOn_cComp_top (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥M))
-    (by rw [QuotientGroup.ker_mk']; exact isSolvable_pCore_two M)
-  have h2 : L.subgroupOf M = L'.subgroupOf M :=
-    hinj (subgroupOf_mem_cComp hL) (subgroupOf_mem_cComp hL') h
-  calc L = (L.subgroupOf M).map M.subtype :=
-        (Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hL)).symm
-    _ = (L'.subgroupOf M).map M.subtype := by rw [h2]
-    _ = L' := Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hL')
 
 namespace WreathData
 
@@ -97,13 +85,13 @@ theorem mem_cComp_Y {L : Subgroup G} (hL : L ∈ cComp H) (hLX : L ≤ J ⊔ J')
   have hXH : J ⊔ J' ≤ H := sup_le d.J_le_H d.J'_le_H
   have hXn : ((J ⊔ J').subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr d.normalizer_sup
-  have hXsub : IsSubnormal (J ⊔ J') H := A4.subnormal_of_normal hXH hXn
+  have hXsub : IsSubnormal (J ⊔ J') H := A3.subnormal_of_normal hXH hXn
   refine ⟨hL.1, hL.2.1, ?_, ?_⟩
-  · exact A4.subnormal_of_le_of_le (subnormal_of_mem_cComp hL) (hLX.trans le_sup_left) d.sup_le_H
+  · exact A3.subnormal_of_le_of_le (subnormal_of_mem_cComp hL) (hLX.trans le_sup_left) d.sup_le_H
   · intro K hKL hK0 hKp hKs
     have hKX : K ≤ J ⊔ J' := hKL.le.trans hLX
-    have h1 : IsSubnormal K (J ⊔ J') := A4.subnormal_of_le_of_le hKs hKX le_sup_left
-    exact not_subnormal_of_mem_cComp hL hKL hK0 hKp (A4.subnormal_trans h1 hXsub)
+    have h1 : IsSubnormal K (J ⊔ J') := A3.subnormal_of_le_of_le hKs hKX le_sup_left
+    exact not_subnormal_of_mem_cComp hL hKL hK0 hKp (IsSubnormal.trans h1 hXsub)
 
 theorem odd_mem_pCoreOf_of_le_normalizer (hJN : J ≤ Subgroup.normalizer (R : Set G)) {x : G}
     (hxJ : x ∈ J) (hx : Odd (orderOf x)) : x ∈ pCoreOf 2 H := by
@@ -153,7 +141,7 @@ theorem odd_mem_pCoreOf_of_le_normalizer (hJN : J ≤ Subgroup.normalizer (R : S
   have hq : x⁻¹ * x'' ∈ pCoreOf 2 H := by
     have h1 : QuotientGroup.mk (⟨x, hxH⟩ : ↥H) = (QuotientGroup.mk ⟨x'', hx''H⟩ : OTwoQuot H) := hab
     have h2 := (QuotientGroup.eq.mp h1)
-    exact (SBc16.mem_pCore_iff_coe H _).mp h2
+    exact (ASVolI.burnsideJ7_mem_pCore_iff H _).mp h2
   have hx''Q : x'' ∈ pCoreOf 2 H := by
     have hJQ : x'' ∈ J ⊔ pCoreOf 2 H := by
       have : x'' = x * (x⁻¹ * x'') := by group
@@ -219,7 +207,7 @@ theorem mem_normalizer_of_centralizes {y : G} (hy : y ∈ (J ⊔ J') ⊔ R)
   have hZne : omegaOneCenterOf R ≠ ⊥ :=
     CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hRp d.cfg.radical.2.1
   have h1 : H ⊓ Subgroup.normalizer (omegaOneCenterOf R : Set G) ≤ cgsIn H R :=
-    inf_normalizer_le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZne
+    L246.C123.le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZne
       (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R)
   have h2 := d.cfg.cpu (h1 ⟨d.sup_le_H hy, Subgroup.centralizer_le_normalizer _ hc⟩)
   exact h2.2

@@ -154,9 +154,9 @@ theorem d6_core [CharP K 2] {g g' : W K ≃ₗ[K] W K} (hg : g ∈ EAut0 K) (hg'
   · have hb' : opp (a0 : Fin e7Data.d) = (b : Fin e7Data.d) := opp_eq hopp
     rw [← hb']
     exact h1
-  · have hgr : IsRoot .E7 (rt k) := isRoot_rt k
+  · have hgr : IsRoot .E7 (rt k) := aux_clq_isRoot_rt k
     have hgP : rt k ∈ Perp := ⟨hgr, hk0⟩
-    have hdP : rt k' ∈ Perp := ⟨isRoot_rt k', hk0'⟩
+    have hdP : rt k' ∈ Perp := ⟨aux_clq_isRoot_rt k', hk0'⟩
     have hk1a : pr (a0 : Fin e7Data.d) (rt k) = -1 := hk1
     have hk2a : e7Data.wt (b : Fin e7Data.d) =
         -(e7Data.wt (a0 : Fin e7Data.d) + MinData.toWeight (rt k)) := hk2

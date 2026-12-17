@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticLift
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoFrame
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -21,29 +22,12 @@ open CFSG.RankThree.PartOne.KCUnitary
 open CFSG.RankThree.PartOne.KCOrthogonal
 open CFSG.StandardType.TableBSymp
 
-private theorem ggK1CCe_charP_two {K : Type} [Field K] [Finite K] {nf : ℕ}
-    (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := nf) (by rw [Fintype.card_eq_nat_card, hK])
-
 private theorem ggK1CCe_proj_injective {K : Type} [Field K] [Finite K] (r : ℕ)
     [NeZero r] (hchar : CharP K 2) :
     Function.Injective (proj r K) := by
   have : CharP K 2 := hchar
   exact (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
     (r := r)).1
-
-private theorem ggK1CCe_fixSub_conj {R : Type} [Group R] (a : R) :
-    ggFixSub (MulAut.conj a) = Subgroup.centralizer ({a} : Set R) := by
-  ext g
-  rw [mem_ggFixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * a = (a * g * a⁻¹) * a := by rw [h]
-      _ = a * g := by group
-  · intro h
-    calc a * g * a⁻¹ = (g * a) * a⁻¹ := by rw [h.symm]
-      _ = g := by group
 
 private noncomputable def ggK1CCe_scalarUnit (E M : Type) [Field E] [AddCommGroup M]
     [Module E M] (c : Eˣ) : (Module.End E M)ˣ where
@@ -362,50 +346,6 @@ private theorem ggK1CCe_block_elemAbelian {p nf r : ℕ} {K : Type} [Field K] [F
   · intro z hz g hg
     exact hE0cent z hz g hg
 
-private theorem ggK1CCe_eq_zero_of_sum_eq_zero {l : List ℕ} (h : l.sum = 0) :
-    ∀ a ∈ l, a = 0 := by
-  induction l with
-  | nil => intro a ha; simp at ha
-  | cons b t ih =>
-      intro a ha
-      simp only [List.sum_cons] at h
-      simp only [List.mem_cons] at ha
-      rcases ha with rfl | ha
-      · omega
-      · exact ih (by omega) a ha
-
-private theorem ggK1CCe_range_succ_cons (n : ℕ) :
-    List.range (n + 1) = 0 :: (List.range n).map Nat.succ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      conv_lhs => rw [List.range_succ, ih]
-      rw [List.cons_append]
-      simp [List.range_succ, List.map_append]
-
-private theorem ggK1CCe_filter_range_getD_length (l : List ℕ) :
-    ((List.range l.length).filter (fun k => decide (0 < l.getD k 0))).length =
-      (l.filter (fun a => decide (a ≠ 0))).length := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-      rw [List.length_cons, ggK1CCe_range_succ_cons t.length, List.filter_cons]
-      have hmap : ((List.range t.length).map Nat.succ).filter
-            (fun k => decide (0 < (a :: t).getD k 0))
-          = ((List.range t.length).filter (fun j => decide (0 < t.getD j 0))).map Nat.succ := by
-        rw [List.filter_map]
-        apply congrArg (List.map Nat.succ)
-        apply List.filter_congr
-        intro j _
-        simp [Function.comp_apply]
-      by_cases hp : 0 < a
-      · have ha' : a ≠ 0 := Nat.pos_iff_ne_zero.mp hp
-        rw [ite_eq_left (by simpa using hp), List.length_cons, hmap, List.length_map, ih,
-          List.filter_cons, ite_eq_left (by simp [ha']), List.length_cons]
-      · have ha : a = 0 := by omega
-        rw [ite_eq_right (by simpa using hp), hmap, List.length_map, ih,
-          List.filter_cons, ite_eq_right (by simp [ha])]
-
 private theorem ggK1CCe_rZ_eq_tail (_p : ℕ) (m : List ℕ) (H : ℕ)
     (hlen : m.length = H + 1) :
     ((List.range (H + 1)).filter
@@ -419,12 +359,12 @@ private theorem ggK1CCe_rZ_eq_tail (_p : ℕ) (m : List ℕ) (H : ℕ)
       have h1 : (List.range (t.length + 1)).filter
             (fun j => decide (1 ≤ j ∧ 0 < (a :: t).getD j 0))
           = ((List.range t.length).filter (fun k => decide (0 < t.getD k 0))).map Nat.succ := by
-        rw [ggK1CCe_range_succ_cons t.length]
+        rw [ggK1Dn_range_succ_cons t.length]
         rw [List.filter_cons]
         rw [ite_eq_right (by simp)]
         rw [List.filter_map]
         congr 1
-      rw [h1, List.length_map, ggK1CCe_filter_range_getD_length t]
+      rw [h1, List.length_map, ggK1Dn_filter_range_getD_length t]
 
 private theorem ggK1CCe_reciprocal_eq_self {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     {x : ↥(StatedSp r K)} {h : K[X]} (hsq : Squarefree (minpoly K (spEnd x)))
@@ -473,21 +413,6 @@ private theorem ggK1CCe_reciprocal_eq_self {p nf r : ℕ} {K : Type} [Field K] [
     exact hrec
   exact eq_of_monic_of_associated hrec_monic hmon (hirr.associated_of_dvd hrec_irr hdvd).symm
 
-private theorem ggK1CCe_conj_eq_one_iff {G : Type} [Group G] (u : G) :
-    MulAut.conj u = 1 ↔ u ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := congrArg (fun f : MulAut G => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-    calc g * u = (u * g * u⁻¹) * u := by rw [hg]
-      _ = u * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, ← Subgroup.mem_center_iff.mp h g, mul_assoc, mul_inv_cancel, mul_one]
-    rfl
-
 private theorem ggK1CCe_lift_commute {r : ℕ} {K : Type} [Field K]
     (hprojinj : Function.Injective (proj r K))
     (hcenterR : Subgroup.center (StatedProj (StatedSp r K)) = ⊥)
@@ -509,7 +434,7 @@ private theorem ggK1CCe_lift_commute {r : ℕ} {K : Type} [Field K]
   have hu1 : MulAut.conj u = 1 := by
     rw [show u = (a * b) * (b * a)⁻¹ from rfl, hconj_mul, hconj_inv, heq, mul_inv_cancel]
   have huZ : u ∈ Subgroup.center (StatedProj (StatedSp r K)) :=
-    (ggK1CCe_conj_eq_one_iff u).mp hu1
+    (mulAut_conj_eq_one_iff u).mp hu1
   have hu : u = 1 := by
     rw [hcenterR] at huZ
     exact Subgroup.mem_bot.mp huZ
@@ -564,11 +489,11 @@ private theorem ggK1CCe_finish {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
   · rw [Subgroup.card_map_of_injective hprojinj, hE0card, hrZ]
   · intro z hz
     obtain ⟨z0, hz0, hz⟩ := hz
-    rw [← hz, ggK1CCe_fixSub_conj, H.centralizer_eq]
+    rw [← hz, ggK1Dn_fixSub_conj, H.centralizer_eq]
     exact Subgroup.mem_map_of_mem (proj r K) (hE0C hz0)
   · intro z hz g hg
     obtain ⟨z0, hz0, hz⟩ := hz
-    rw [ggK1CCe_fixSub_conj, H.centralizer_eq] at hg
+    rw [ggK1Dn_fixSub_conj, H.centralizer_eq] at hg
     obtain ⟨g0, hg0, hg⟩ := hg
     rw [← hz, ← hg, ← map_mul, ← map_mul]
     exact congrArg (proj r K) (hE0cent z0 hz0 g0 hg0)
@@ -596,7 +521,7 @@ theorem ggK1C_core_center {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
       (MulAut.conj (proj r K x)) := by
   classical
   intro h2
-  have hchar : CharP K 2 := ggK1CCe_charP_two hnf hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two hnf hK
   have : CharP K 2 := hchar
   have hpK : (p : K) ≠ 0 := by
     intro h0
@@ -634,7 +559,7 @@ theorem ggK1C_core_center {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
         have htail : t.filter (fun j => decide (j ≠ 0)) = [] := by
           apply List.filter_eq_nil_iff.mpr
           intro b hb
-          have hb0 := ggK1CCe_eq_zero_of_sum_eq_zero htsum b hb
+          have hb0 := ggK1Dn_eq_zero_of_sum_eq_zero htsum b hb
           simp [hb0]
         have hzero : ((a :: t).tail.filter (fun j => decide (j ≠ 0))).length = 0 := by
           rw [List.tail_cons]

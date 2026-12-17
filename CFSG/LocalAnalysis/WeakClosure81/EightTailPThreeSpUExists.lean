@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUCard
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFiveAbs
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitAct
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPShape
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,72 +16,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {G : Type} [Group G] [Finite G] {V H T : Subgroup G}
   {X : Type} [Group X] {φ : ↥(kGenIn V H) →* X}
-
-private theorem wc85ex_center_eq_bot_of_mulEquiv {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (hB : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center B := by
-    rw [← Subgroup.map_center_eq e]
-    exact ⟨x, hx, rfl⟩
-  rw [hB, Subgroup.mem_bot] at hx'
-  exact e.injective (by simpa using hx')
-
-private theorem wc85ex_center_eq_bot_of_isSpGp {L : Type} [Group L] {m n : ℕ}
-    (hL : IsSpGp L m n) : Subgroup.center L = ⊥ := by
-  obtain ⟨k, -, F, hFld, hFin, hFcard, ⟨e⟩⟩ := hL
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := n) (by
-    rw [← Nat.card_eq_fintype_card]; exact hFcard)
-  have hcenter : Subgroup.center (↥(StatedSp k F)) = ⊥ := by
-    rw [CFSG.LieType.Universal.Symplectic.center_eq,
-      CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
-  exact wc85ex_center_eq_bot_of_mulEquiv e hcenter
-
-private theorem wc85ex_center_eq_bot_of_isPSUGp {L : Type} [Group L] {m n : ℕ} (hm : 4 ≤ m)
-    (hL : IsPSUGp L m n) : Subgroup.center L = ⊥ := by
-  have hadm := CFSG.Blueprint.LieModel.admissible hL
-  obtain ⟨-, hn1, hm3, hne⟩ := hadm
-  obtain ⟨⟨-, -, -, -⟩, K, hKf, hKfin, hKcard, ⟨e⟩⟩ :=
-    CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by omega) hL
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hm3' : 3 ≤ m := by omega
-  have hsimple : IsSimpleGroup (StatedProj (StatedSU m (2 ^ n) K)) :=
-    CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 n hKcard m hm3' hne
-  have hntriv : Nontrivial (StatedProj (StatedSU m (2 ^ n) K)) :=
-    (CFSG.ClassicalGroups.Unitary.fam_unitary_projective_simple K 2 n hKcard m hm3' hne).2.1
-  have hperfSU : Group.IsPerfect (StatedSU m (2 ^ n) K) :=
-    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := n) hKcard (n := m) hm3' hne
-  have hperf : Group.IsPerfect (StatedProj (StatedSU m (2 ^ n) K)) := by
-    have := hperfSU
-    exact Group.IsPerfect.ofSurjective
-      (f := QuotientGroup.mk' ((StatedScalars (Fin m) K).subgroupOf (StatedSU m (2 ^ n) K)))
-      (QuotientGroup.mk'_surjective _)
-  have := hntriv
-  have := hperf
-  have hcenterP : Subgroup.center (StatedProj (StatedSU m (2 ^ n) K)) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.center (StatedProj (StatedSU m (2 ^ n) K))) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.mp h) (Group.IsPerfect.not_isMulCommutative _)
-  exact wc85ex_center_eq_bot_of_mulEquiv e hcenterP
-
-private theorem wc85ex_inf_center_eq_bot_of_isPGroup {X : Type} [Group X] [Finite X]
-    {W : Subgroup X} (hW : IsPGroup 2 W) (hodd : Odd (Nat.card (Subgroup.center X))) :
-    W ⊓ Subgroup.center X = ⊥ := by
-  have h2 : IsPGroup 2 (W ⊓ Subgroup.center X : Subgroup X) := hW.to_le inf_le_left
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
-  have hdvd : Nat.card ↥(W ⊓ Subgroup.center X) ∣ Nat.card (Subgroup.center X) :=
-    Subgroup.card_dvd_of_le inf_le_right
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hkne
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hkne
-    have h2dvd : 2 ∣ 2 ^ (j + 1) := ⟨2 ^ j, by rw [pow_succ]; ring⟩
-    exact hodd.not_two_dvd_nat (dvd_trans h2dvd hdvd)
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq (H := W ⊓ Subgroup.center X) hk
 
 private theorem wc85ex_exists_action_H {G : Type} [Group G] [Finite G] {V H T : Subgroup G}
     (h : Hyp83 V H T) (hKT : H = kGenIn V H ⊔ T) {X : Type} [Group X]
@@ -122,9 +57,9 @@ private theorem wc85ex_isSymplecticRootGroup_quot_center {X : Type} [Group X] [F
   have hSp : IsSpGp (X ⧸ Subgroup.center X) m n :=
     ⟨k, hm, F, hFld, hFin, hFcard, ⟨e⟩⟩
   have hcenter : Subgroup.center (X ⧸ Subgroup.center X) = ⊥ :=
-    wc85ex_center_eq_bot_of_isSpGp hSp
+    center_eq_bot_of_isSpGp hSp
   have hdisj : W ⊓ Subgroup.center X = ⊥ :=
-    wc85ex_inf_center_eq_bot_of_isPGroup (IsPGroup.of_card (n := n) hcard) hodd
+    inf_center_eq_bot_of_isPGroup_two_of_oddCenter (IsPGroup.of_card (n := n) hcard) hodd
   have hinj : Set.InjOn (QuotientGroup.mk' (Subgroup.center X)) (W : Set X) := by
     intro a ha b hb hab
     have h1 : (QuotientGroup.mk' (Subgroup.center X)) (a⁻¹ * b) = 1 := by
@@ -174,7 +109,7 @@ private theorem wc85ex_isUnitaryRootGroup_quot_center {X : Type} [Group X] [Fini
   have hcenter : Subgroup.center (X ⧸ Subgroup.center X) = ⊥ :=
     wc85ex_center_eq_bot_of_isPSUGp hm hPSU
   have hdisj : W ⊓ Subgroup.center X = ⊥ :=
-    wc85ex_inf_center_eq_bot_of_isPGroup (IsPGroup.of_card (n := n) hcard) hodd
+    inf_center_eq_bot_of_isPGroup_two_of_oddCenter (IsPGroup.of_card (n := n) hcard) hodd
   have hinj : Set.InjOn (QuotientGroup.mk' (Subgroup.center X)) (W : Set X) := by
     intro a ha b hb hab
     have h1 : (QuotientGroup.mk' (Subgroup.center X)) (a⁻¹ * b) = 1 := by

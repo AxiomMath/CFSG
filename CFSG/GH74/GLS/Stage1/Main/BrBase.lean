@@ -25,7 +25,7 @@ theorem baseBridge7_thm
   have hXC : K₁ ⊔ K₂ ⊔ S ≤ centralizer ({z} : Set G) :=
     sup_le (sup_le hM.K₁_le hM.K₂_le) hs.sylow.le
   have hcomps := comps_of_std4 hII h41 hs
-  have hLB := LBar_eq_imgBar hII h41 hs
+  have hLB := LBar_eq_pair_of_std4 hII h41 hs
   have hSp : IsPGroup 2 ↥S := hs.sylow.isPGroup
   have hSOz : ∀ s ∈ S, s ∈ Oz z → s = 1 := fun s hs' hz =>
     eq_one_of_mem_pgroup_oddCore hSp hs' hz

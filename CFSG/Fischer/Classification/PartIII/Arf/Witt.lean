@@ -2,6 +2,11 @@ module
 
 public import CFSG.Fischer.Classification.PartIII.Symp.Transvection
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -21,13 +26,6 @@ variable {V V' : Type*} [AddCommGroup V] [Module (ZMod 2) V] [AddCommGroup V']
 section Basic
 
 variable (Q : QuadraticForm (ZMod 2) V)
-
-theorem polar_self_zmod2 (x : V) : polar Q x x = 0 := by
-  rw [polar_self, two_nsmul, zmod2_add_self]
-
-theorem map_smul_zmod2 (c : ZMod 2) (x : V) : Q (c • x) = c * Q x := by
-  rw [QuadraticMap.map_smul, smul_eq_mul]
-  rcases zmod_two_cases c with rfl | rfl <;> simp
 
 end Basic
 
@@ -49,9 +47,9 @@ theorem sub_mem_splitSub (hs : s ∈ U) (hs' : s' ∈ U) (hss' : polar Q s s' = 
     (hu : u ∈ U) : u - polar Q u s' • s - polar Q u s • s' ∈ splitSub Q U s s' := by
   rw [mem_splitSub]
   refine ⟨U.sub_mem (U.sub_mem hu (U.smul_mem _ hs)) (U.smul_mem _ hs'), ?_, ?_⟩
-  · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, polar_self_zmod2,
+  · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, polar_self_zmod,
       polar_comm Q s' s, hss', smul_eq_mul, smul_eq_mul, mul_zero, mul_one, sub_zero, sub_self]
-  · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, polar_self_zmod2 Q s',
+  · rw [polar_sub_left, polar_sub_left, polar_smul_left, polar_smul_left, polar_self_zmod Q s',
       hss', smul_eq_mul, smul_eq_mul, mul_zero, mul_one, sub_zero, sub_self]
 
 theorem eq_smul_add_smul_add_sub (u : V) (a b : ZMod 2) :
@@ -67,7 +65,7 @@ theorem polar_eq_zero_of_mem_splitSub {w : V} (hw : w ∈ splitSub Q U s s') (a 
 theorem map_add_splitSub (hss' : polar Q s s' = 1) {w : V} (hw : w ∈ splitSub Q U s s')
     (a b : ZMod 2) : Q (a • s + b • s' + w) = a * Q s + b * Q s' + a * b + Q w := by
   rw [QuadraticMap.map_add Q, polar_eq_zero_of_mem_splitSub hw, QuadraticMap.map_add Q,
-    map_smul_zmod2, map_smul_zmod2, polar_smul_left, polar_smul_right, hss', smul_eq_mul,
+    LargeExtraspecial.OrthoF2.map_smul_zmod2, LargeExtraspecial.OrthoF2.map_smul_zmod2, polar_smul_left, polar_smul_right, hss', smul_eq_mul,
     smul_eq_mul, mul_one, add_zero]
 
 theorem polarNondegOn_splitSub (hU : PolarNondegOn Q U) (hs : s ∈ U) (hs' : s' ∈ U)
@@ -90,8 +88,8 @@ theorem ncard_split (hs : s ∈ U) (hs' : s' ∈ U) (hss' : polar Q s s' = 1) (R
       {w | w ∈ splitSub Q U s s' ∧ R (s' + w)}.ncard +
       {w | w ∈ splitSub Q U s s' ∧ R (s + s' + w)}.ncard := by
   have h := ncard_eq_add_add_add (polarBilin Q) (s := s) (s' := s')
-    (by rw [polarBilin_apply_apply, polar_self_zmod2])
-    (by rw [polarBilin_apply_apply, polar_self_zmod2])
+    (by rw [polarBilin_apply_apply, polar_self_zmod])
+    (by rw [polarBilin_apply_apply, polar_self_zmod])
     (by rw [polarBilin_apply_apply, hss']) (by rw [polarBilin_apply_apply, polar_comm, hss'])
     (fun x => x ∈ U ∧ R x)
   have key : ∀ p ∈ U, {w | (p + w ∈ U ∧ R (p + w)) ∧ polarBilin Q w s = 0 ∧
@@ -172,9 +170,9 @@ theorem exists_hyp_partner (hU : PolarNondegOn Q U) {e : V} (he : e ∈ U) (he0 
   obtain ⟨h, hhU, heh⟩ := hU.exists_polar_ne_zero he he0
   have heh1 := zmod_two_eq_one_of_ne_zero heh
   refine ⟨h + Q h • e, U.add_mem hhU (U.smul_mem _ he), ?_, ?_⟩
-  · rw [QuadraticMap.map_add Q, map_smul_zmod2, hQe, polar_smul_right, polar_comm, heh1,
-      mul_zero, add_zero, smul_eq_mul, mul_one, zmod2_add_self]
-  · rw [polar_add_right, polar_smul_right, polar_self_zmod2, heh1, smul_zero, add_zero]
+  · rw [QuadraticMap.map_add Q, LargeExtraspecial.OrthoF2.map_smul_zmod2, hQe, polar_smul_right, polar_comm, heh1,
+      mul_zero, add_zero, smul_eq_mul, mul_one, two_add_self]
+  · rw [polar_add_right, polar_smul_right, polar_self_zmod, heh1, smul_zero, add_zero]
 
 theorem eq_bot_of_ncard_eq_one (h : (U : Set V).ncard = 1) : U = ⊥ := by
   obtain ⟨a, ha⟩ := Set.ncard_eq_one.1 h
@@ -207,7 +205,7 @@ theorem exists_aniso_plane (hU : PolarNondegOn Q U) (hne : U ≠ ⊥)
   have hsum : a + w = 0 := han _ (U.add_mem haU hwU) (by
     rw [QuadraticMap.map_add Q, hQa, hQw, polar_comm, hwa, add_zero]
     rfl)
-  rw [← zmod_two_eq_of_add_eq_zero hsum, hab1] at hwb
+  rw [← eq_of_add_eq_zero_V hsum, hab1] at hwb
   exact one_ne_zero hwb
 
 theorem ncard_of_aniso [Finite V] (hU : PolarNondegOn Q U) (hne : U ≠ ⊥)

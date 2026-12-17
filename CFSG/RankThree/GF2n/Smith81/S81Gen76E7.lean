@@ -19,7 +19,7 @@ theorem wt_topIdx : e7Data.wt topIdx = Pi.single node7 1 := by decide +kernel
 theorem pr_sRefl_reflect (i : Fin (Tag.rank .E7)) (a : Fin e7Data.d)
     (γ : Fin (Tag.rank .E7) → ℤ) : pr (e7Data_valid.sRefl i a) (reflect .E7 i γ) = pr a γ := by
   unfold pr
-  rw [e7Data_valid.wt_sRefl, MinData.Valid.reflectWeight_dotProduct cartan_symm_E7,
+  rw [e7Data_valid.wt_sRefl, MinData.Valid.reflectWeight_dotProduct StandardType.TableBExc.Three.cartan_symm_E7,
     reflect_reflect]
 
 theorem sRefl_shift {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {a : Fin e7Data.d}

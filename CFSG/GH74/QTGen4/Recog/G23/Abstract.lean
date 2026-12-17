@@ -6,6 +6,7 @@ public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKBender
 public import CFSG.Assembly.RankThreeEvenDefs
 public import Certificates.Data.G23RecogWordsInputs
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -71,7 +72,7 @@ theorem eq_top_of_one_class {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {X
   by_contra hne
   have hSE := isStronglyEmbeddedOrder_of_one_class hz hzX hne hC hconj
   have hB := CFSG.Open.fusionIsBenderGroup_of_isBenderGroup (CFSG.BenderSuzuki.bender_suzuki X hSE)
-  obtain ⟨q, k, hq⟩ := CFSG.QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup hB
+  obtain ⟨q, k, hq⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel hB
   exact CFSG.QuasithinUnique.Lin2.false_of_benderBorel hq hU hU2 hY hYns
 
 end StronglyEmbedded

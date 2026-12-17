@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.StarB
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.StarS4
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.StarPerfect
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -15,13 +18,9 @@ open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
 
-private theorem perm5_even_order : ∀ y : Perm (Fin 5), Perm.sign y = 1 →
-    y ^ 2 = 1 ∨ y ^ 3 = 1 ∨ y ^ 5 = 1 := by
-  decide +kernel
-
 theorem perm5_sq_of_even_two_pow {y : Perm (Fin 5)} (hs : Perm.sign y = 1) {m : ℕ}
     (hm : y ^ 2 ^ m = 1) : y * y = 1 := by
-  rcases perm5_even_order y hs with h | h | h
+  rcases gl24_ord_alt5 y hs with h | h | h
   · rw [← pow_two]; exact h
   · have h1 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h
     have h2 : orderOf y ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
@@ -76,7 +75,7 @@ theorem comm_Vn_zpowers_le_centralizer {δ : Geo H M} {a : G} (ha : a ∈ stab �
     (hV : IsElemAbelian 2 (Vn δ)) (hsq : ∀ v ∈ Vn δ, (a * a) * v = v * (a * a)) :
     ⁅Vn δ, Subgroup.zpowers a⁆ ≤ Subgroup.centralizer ({a} : Set G) := by
   have hVc := fun {x y : G} (hx : x ∈ Vn δ) (hy : y ∈ Vn δ) =>
-    (CFSG.Quasithin.isMulCommutative_subgroup_iff.mp hV.1) x hx y hy
+    (wsup_isMulCommutative_iff.mp hV.1) x hx y hy
   have hV2 : ∀ x ∈ Vn δ, x * x = 1 := fun x hx => by
     have := hV.2 x hx
     rwa [pow_two] at this
@@ -135,8 +134,8 @@ theorem comm_Vn_zpowers_le_centralizer {δ : Geo H M} {a : G} (ha : a ∈ stab �
 theorem star_of_inter {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ)
     (hS4 : oTwoRes (stab δ) ⊓ Qv δ ≤ Qv l) (hQL : ⁅Qv δ, oTwoRes (stab δ)⁆ ≤ Qv l) : False := by
   have hb2 : 2 ≤ bMin H M := C.hb1
-  have hvl := vtype_true_of_mem_nbrs_false hl hδ
-  have hδl : δ ∈ nbrs l := mem_nbrs_comm hl
+  have hvl := Stellmacher.tabE_vtype_of_adj_false hl hδ
+  have hδl : δ ∈ nbrs l := S42B1.nbrs_symm hl
   have hLs : oTwoRes (stab δ) ≤ stab δ := oTwoRes_le _
   have hQδs : Qv δ ≤ stab δ ⊓ stab l := Qv_le_inf C.hA hl
   have hQls : Qv l ≤ stab l ⊓ stab δ := Qv_le_inf C.hA hδl
@@ -174,8 +173,8 @@ theorem star_of_inter {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs
     exact Subgroup.mul_mem _ hx' hy'
   have hU : oTwoRes (stab δ) ⊔ Qv l = stab δ :=
     C.eq_stab_of_cover hδ hl (sup_le hLs hQl_stδ) le_sup_right hcov
-  obtain ⟨a, haL, s, hsQ, hq₀as⟩ := mem_sup_of_le_normalizer (N := oTwoRes (stab δ))
-    (K := Qv l) (fun x hx => hLn (hQl_stδ hx)) (hU ▸ ((hQδs hq₀Q).1))
+  obtain ⟨a, haL, s, hsQ, hq₀as⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := oTwoRes (stab δ))
+    (B := Qv l) (fun x hx => hLn (hQl_stδ hx)) (hU ▸ ((hQδs hq₀Q).1))
   have hs_st : s ∈ stab l ⊓ stab δ := hQls hsQ
   have ha_eq : a = q₀ * s⁻¹ := by rw [hq₀as]; group
   have ha_st : a ∈ stab δ := hLs haL
@@ -201,9 +200,9 @@ theorem star_of_inter {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs
     apply hq₀N
     simpa [mul_assoc] using this
   have hn1 : q₀⁻¹ * (s⁻¹ * q₀ * s) ∈ Qv δ ⊓ Qv l :=
-    inv_mul_mem_of_relIndex_two hN2 hq₀Q hq₀' hq₀N hq₀'N
+    index_two_inv_mul_mem hN2 hq₀Q hq₀' hq₀N hq₀'N
   have hn2 : q₀ * q₀ ∈ Qv δ ⊓ Qv l := by
-    have := inv_mul_mem_of_relIndex_two hN2 ((Qv δ).inv_mem hq₀Q) hq₀Q
+    have := index_two_inv_mul_mem hN2 ((Qv δ).inv_mem hq₀Q) hq₀Q
       (fun h => hq₀N (by simpa using (Qv δ ⊓ Qv l).inv_mem h)) hq₀N
     simpa using this
   have haaN : a * a ∈ Qv l := by
@@ -238,7 +237,7 @@ theorem star_of_inter {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs
         calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
           _ = g * z * g⁻¹ := h2
       rw [h3]; exact hc
-    have hmul := inv_mul_mem_of_relIndex_two hrelZ hzZ hgzl hzZδ hgzn
+    have hmul := index_two_inv_mul_mem hrelZ hzZ hgzl hzZδ hgzn
     have h4 := hZc _ hmul z hz_st
     have e : g * z * g⁻¹ * z⁻¹ = z * (z⁻¹ * (g * z * g⁻¹)) * z⁻¹ := by group
     have hfin : z * (z⁻¹ * (g * z * g⁻¹)) * z⁻¹ = z⁻¹ * (g * z * g⁻¹) := by
@@ -267,7 +266,7 @@ theorem star_of_inter {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs
         F53B3.Cv δ ⊔ ⁅Vn δ, Subgroup.zpowers a⁆ := by
       unfold commSec; exact sup_comm _ _
     rwa [this] at hzfix
-  obtain ⟨c, hcC, w, hwK, hcw⟩ := mem_sup_of_le_normalizer hVAN hzfix'
+  obtain ⟨c, hcC, w, hwK, hcw⟩ := ABGTheoremB.exists_mul_of_mem_sup hVAN hzfix'
   have hac : a * c = c * a := Subgroup.mem_centralizer_iff.mp hcC.2 a haL
   have hsqV : ∀ v ∈ Vn δ, (a * a) * v = v * (a * a) :=
     C.star_centralizes hδ hl hQL (a * a) ⟨haa, haaN⟩

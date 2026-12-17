@@ -9,12 +9,6 @@ namespace CFSG.OddStandard.HigherRank
 
 open CFSG.ComponentClassification.HarrisLit
 
-private theorem card_of_isSLTwoOver {q : ℕ} {A : Type} [Group A] (h : IsSLTwoOver q A) :
-    Nat.card A = q * (q ^ 2 - 1) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-    Nat.card_eq_fintype_card, hF]
-
 private theorem two_le_of_isSLTwoOver {q : ℕ} {A : Type} [Group A] (h : IsSLTwoOver q A) :
     2 ≤ q := by
   obtain ⟨F, _, _, hF, _⟩ := h
@@ -44,7 +38,7 @@ theorem isSLTwoOver_unique {Y : Type} [Group Y] {q q' : ℕ} (h : IsSLTwoOver q 
   have hq := two_le_of_isSLTwoOver h
   have hq' := two_le_of_isSLTwoOver h'
   have hcard : q * (q ^ 2 - 1) = q' * (q' ^ 2 - 1) := by
-    rw [← card_of_isSLTwoOver h, ← card_of_isSLTwoOver h']
+    rw [← SmallF3.HypA2.card_of_isSLTwoOver' h, ← SmallF3.HypA2.card_of_isSLTwoOver' h']
   rcases lt_trichotomy q q' with hlt | heq | hgt
   · exact absurd hcard (ne_of_lt (mul_sq_sub_one_lt hq hlt))
   · exact heq

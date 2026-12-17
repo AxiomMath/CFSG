@@ -2,21 +2,11 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Sporadic.Recognition.JankoWong
-
-theorem conj_sq_eq_conj_conj {G : Type*} [Group G] (g x : G) :
-    g ^ 2 * x * (g ^ 2)⁻¹ = g * (g * x * g⁻¹) * g⁻¹ := by
-  simp only [pow_two, mul_inv_rev, mul_assoc]
-
-theorem eq_one_of_pow_three_of_eq_inv {G : Type*} [Group G] {x : G} (h3 : x ^ 3 = 1)
-    (hx : x = x⁻¹) : x = 1 := by
-  have h2 : x * x = 1 := mul_eq_one_iff_eq_inv.mpr hx
-  calc x = x * (x * x) := by rw [h2, mul_one]
-    _ = x ^ 3 := (pow_three x).symm
-    _ = 1 := h3
 
 theorem closure_pair_eq_of_card_eq_nine {G : Type*} [Group G] {Z : Subgroup G}
     (hZ : Nat.card Z = 9) {u v : G} (hu : u ∈ Z) (hv : v ∈ Z) (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1)
@@ -108,7 +98,7 @@ theorem false_of_four_acting_on_nine {G : Type*} [Group G] (Z : Subgroup G)
   obtain ⟨y, hyZ, hy⟩ := hq
   obtain ⟨y', hy'⟩ : ∃ y' : G, y' = g ^ 2 * y * (g ^ 2)⁻¹ := ⟨_, rfl⟩
   have hy'Z : y' ∈ Z := by
-    have : y' = g * (g * y * g⁻¹) * g⁻¹ := hy'.trans (conj_sq_eq_conj_conj g y)
+    have : y' = g * (g * y * g⁻¹) * g⁻¹ := hy'.trans (sq_conj_eq g y)
     exact this ▸ hgZ _ (hgZ _ hyZ)
   have hy'y : g ^ 2 * y' * (g ^ 2)⁻¹ = y := by
     calc g ^ 2 * y' * (g ^ 2)⁻¹ = g ^ 4 * y * (g ^ 4)⁻¹ := by rw [hy']; group
@@ -132,7 +122,7 @@ theorem false_of_four_acting_on_nine {G : Type*} [Group G] (Z : Subgroup G)
       _ = g * u⁻¹ * g⁻¹ := by rw [hqu]
       _ = (g * u * g⁻¹)⁻¹ := by group
   have hqa : g ^ 2 * a * (g ^ 2)⁻¹ = a := by
-    rw [conj_sq_eq_conj_conj, hga, hga]
+    rw [sq_conj_eq, hga, hga]
   have hmem : g * u * g⁻¹ ∈ Subgroup.zpowers u := by
     by_contra hnot
     have hcl := closure_pair_eq_of_card_eq_nine hZ huZ hu'Z hu3 hu1 hnot
@@ -141,12 +131,12 @@ theorem false_of_four_acting_on_nine {G : Type*} [Group G] (Z : Subgroup G)
       exact haZ
     have hinv := conj_eq_inv_of_mem_closure_pair_of_abelian hab huZ hu'Z hqu hqu' haK
     rw [hqa] at hinv
-    exact ha1 (eq_one_of_pow_three_of_eq_inv (hexp a haZ) hinv)
+    exact ha1 (eq_one_of_eq_inv_of_pow_three (hexp a haZ) hinv)
   have hsq := conj_sq_eq_of_conj_mem_zpowers hu3 hu1 hmem
   apply hu1
-  apply eq_one_of_pow_three_of_eq_inv hu3
+  apply eq_one_of_eq_inv_of_pow_three hu3
   calc u = g * (g * u * g⁻¹) * g⁻¹ := hsq.symm
-    _ = g ^ 2 * u * (g ^ 2)⁻¹ := (conj_sq_eq_conj_conj g u).symm
+    _ = g ^ 2 * u * (g ^ 2)⁻¹ := (sq_conj_eq g u).symm
     _ = u⁻¹ := hqu
 
 end CFSG.Sporadic.Recognition.JankoWong

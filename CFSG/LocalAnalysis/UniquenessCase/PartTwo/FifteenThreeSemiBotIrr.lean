@@ -233,7 +233,7 @@ theorem s15_semiBot_sSup_irr_star_of_irrSet (h : Hyp151 D V₀ V L)
       IsIrrOn (lStar D.M V₀ V h.isElemAbelian L) I ⊥} = ⊤ := by
   have hV := h.isElemAbelian
   have h01 := s15_Infra_le_v1Sub D.M V₀ V hV L
-  have hM0 : D.M ≤ stabTil V₀ V := s15_Three_M_le_stabTil h
+  have hM0 : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hM1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V := s15_Three_M_le_stabTil_star h
   refine s15_semiBot_sSup_irr_of_irrSet (s15T7Kappa V₀ (v1Sub D.M V₀ V hV L) V hV h01)
     (s15_T7_kappa_surjective V₀ (v1Sub D.M V₀ V hV L) V hV h01)

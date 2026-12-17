@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -19,26 +23,6 @@ theorem padicValNat_mul' [Fact p.Prime] {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0
     padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
   simp only [Nat.padicValNat_def]
   exact Nat.multiplicity_mul ha hb
-
-/-- `padicValNat p (a ^ n)`, in terms of `padicValNat`. -/
-theorem padicValNat_pow' [Fact p.Prime] (a n : ℕ) :
-    padicValNat p (a ^ n) = n * padicValNat p a := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_pow a n
-
-/-- `padicValNat p (p ^ n) = n`. -/
-theorem padicValNat_prime_pow' [Fact p.Prime] (n : ℕ) : padicValNat p (p ^ n) = n := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_prime_pow n
-
-/-- `padicValNat p n = 0` if `p` does not divide `n`. -/
-theorem padicValNat_eq_zero_of_not_dvd' {p n : ℕ} (h : ¬ p ∣ n) : padicValNat p n = 0 := by
-  rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h]
-
-/-- `p ^ padicValNat p n` divides `n`. -/
-theorem pow_padicValNat_dvd_aux {p n : ℕ} : p ^ padicValNat p n ∣ n := by
-  rw [Nat.padicValNat_def]
-  exact pow_multiplicity_dvd p n
 
 theorem not_dvd_sub_one [hp : Fact p.Prime] {m : ℕ} (hm : p ∣ m) (h1 : 1 ≤ m) :
     ¬ p ∣ m - 1 := by
@@ -74,8 +58,8 @@ theorem padicValNat_core [hp : Fact p.Prime] {q e t : ℕ} (hqv : padicValNat p 
   have e2 : padicValNat p (q ^ 3 * (q ^ 2 - 1))
       = padicValNat p (q ^ 3) + padicValNat p (q ^ 2 - 1) :=
     padicValNat_mul' hq3 h2ne
-  have e3 : padicValNat p (q ^ 2 - 1) = 0 := padicValNat_eq_zero_of_not_dvd' hn2
-  have e4 : padicValNat p t = 0 := padicValNat_eq_zero_of_not_dvd' htp
+  have e3 : padicValNat p (q ^ 2 - 1) = 0 := padicValNat_eq_zero_of_not_dvd hn2
+  have e4 : padicValNat p t = 0 := padicValNat_eq_zero_of_not_dvd htp
   omega
 
 theorem padicValNat_eq_of_mul_eq [hp : Fact p.Prime] {N c M : ℕ} (hc : ¬ p ∣ c)
@@ -83,7 +67,7 @@ theorem padicValNat_eq_of_mul_eq [hp : Fact p.Prime] {N c M : ℕ} (hc : ¬ p �
   have hN0 : N ≠ 0 := by
     rintro rfl
     exact hM (by rw [← hN, zero_mul])
-  rw [← hN, padicValNat_mul' (p := p) hN0 hc0, padicValNat_eq_zero_of_not_dvd' hc, add_zero]
+  rw [← hN, padicValNat_mul' (p := p) hN0 hc0, padicValNat_eq_zero_of_not_dvd hc, add_zero]
 
 theorem not_dvd_of_c [hp : Fact p.Prime] (h5 : 5 ≤ p) {c : ℕ} (hc : c = 1 ∨ c = 3) :
     ¬ p ∣ c ∧ c ≠ 0 := by
@@ -146,29 +130,29 @@ theorem pow_padic_le_of_split {l u v w B : ℕ} [hl : Fact l.Prime]
   by_cases h1 : l ∣ u
   · have h2 : ¬ l ∣ v := fun h => huv ⟨h1, h⟩
     have h3 : ¬ l ∣ w := fun h => huw ⟨h1, h⟩
-    rw [padicValNat_eq_zero_of_not_dvd' h2, padicValNat_eq_zero_of_not_dvd' h3]
-    have hd : l ^ padicValNat l u ≤ u := Nat.le_of_dvd hu pow_padicValNat_dvd_aux
+    rw [padicValNat_eq_zero_of_not_dvd h2, padicValNat_eq_zero_of_not_dvd h3]
+    have hd : l ^ padicValNat l u ≤ u := Nat.le_of_dvd hu pow_dvd
     have hsq : l ^ (2 * padicValNat l u + 0 + 0) = (l ^ padicValNat l u) ^ 2 := by
       rw [add_zero, add_zero, ← pow_mul, mul_comm]
     rw [hsq]
     exact le_trans (Nat.pow_le_pow_left hd 2) hu2
   · by_cases h2 : l ∣ v
     · have h3 : ¬ l ∣ w := fun h => hvw ⟨h2, h⟩
-      rw [padicValNat_eq_zero_of_not_dvd' h1, padicValNat_eq_zero_of_not_dvd' h3]
-      have hd : l ^ padicValNat l v ≤ v := Nat.le_of_dvd hv pow_padicValNat_dvd_aux
+      rw [padicValNat_eq_zero_of_not_dvd h1, padicValNat_eq_zero_of_not_dvd h3]
+      have hd : l ^ padicValNat l v ≤ v := Nat.le_of_dvd hv pow_dvd
       have hsq : l ^ (2 * 0 + padicValNat l v + 0) = l ^ padicValNat l v := by
         rw [mul_zero, zero_add, add_zero]
       rw [hsq]
       exact le_trans hd hv'
     · by_cases h3 : l ∣ w
-      · rw [padicValNat_eq_zero_of_not_dvd' h1, padicValNat_eq_zero_of_not_dvd' h2]
-        have hd : l ^ padicValNat l w ≤ w := Nat.le_of_dvd hw pow_padicValNat_dvd_aux
+      · rw [padicValNat_eq_zero_of_not_dvd h1, padicValNat_eq_zero_of_not_dvd h2]
+        have hd : l ^ padicValNat l w ≤ w := Nat.le_of_dvd hw pow_dvd
         have hsq : l ^ (2 * 0 + 0 + padicValNat l w) = l ^ padicValNat l w := by
           rw [mul_zero, zero_add, zero_add]
         rw [hsq]
         exact le_trans hd hw'
-      · rw [padicValNat_eq_zero_of_not_dvd' h1, padicValNat_eq_zero_of_not_dvd' h2,
-          padicValNat_eq_zero_of_not_dvd' h3]
+      · rw [padicValNat_eq_zero_of_not_dvd h1, padicValNat_eq_zero_of_not_dvd h2,
+          padicValNat_eq_zero_of_not_dvd h3]
         simpa using hB
 
 theorem ordSL_succ (r : ℕ) :
@@ -225,19 +209,6 @@ theorem poly_bound_SU {r : ℕ} (hr : 4 ≤ r) :
   · push Not at h14
     interval_cases r <;> norm_num
 
-theorem dvd_two_of_SL {l r : ℕ} (hl : l ∣ r) (hv : l ∣ r + 2) : l ∣ 2 :=
-  (Nat.dvd_add_right hl).mp hv
-
-theorem dvd_three_of_SL_uw {l r : ℕ} (hl : l ∣ r) (hw : l ∣ r ^ 2 + 3 * r + 3) : l ∣ 3 := by
-  have h : r ^ 2 + 3 * r + 3 = r * (r + 3) + 3 := by ring
-  rw [h] at hw
-  exact (Nat.dvd_add_right (dvd_mul_of_dvd_left hl (r + 3))).mp hw
-
-theorem dvd_one_of_SL_vw {l r : ℕ} (hv : l ∣ r + 2) (hw : l ∣ r ^ 2 + 3 * r + 3) : l ∣ 1 := by
-  have h : r ^ 2 + 3 * r + 3 = (r + 2) * (r + 1) + 1 := by ring
-  rw [h] at hw
-  exact (Nat.dvd_add_right (dvd_mul_of_dvd_left hv (r + 1))).mp hw
-
 theorem dvd_three_of_SU_uw {l r : ℕ} (hr : 1 ≤ r) (hu : l ∣ r + 2) (hw : l ∣ r ^ 2 + r + 1) :
     l ∣ 3 := by
   have h2 : r ^ 2 + r + 1 = (r + 2) * (r - 1) + 3 := by
@@ -267,7 +238,7 @@ theorem pow_cube_val_le {l N c A u v w B : ℕ} [hl : Fact l.Prime]
   have hM0 : A * (u ^ 2 * v * w) ≠ 0 := mul_ne_zero hA hpos
   have hvN : padicValNat l N = padicValNat l (u ^ 2 * v * w) := by
     rw [padicValNat_eq_of_mul_eq hlc hc0 hM0 hM, padicValNat_mul' (p := l) hA hpos,
-      padicValNat_eq_zero_of_not_dvd' hlA, zero_add]
+      padicValNat_eq_zero_of_not_dvd hlA, zero_add]
   have hle : l ^ padicValNat l N ≤ B := by
     rw [hvN]
     exact pow_padic_le_of_split hu hv hw huv huw hvw hu2 hv' hw' hB
@@ -296,7 +267,7 @@ theorem cube_val_le_SL {l N c r : ℕ} [hl : Fact l.Prime] (h5 : 5 ≤ l) (hr : 
       have := Nat.le_of_dvd (by norm_num) (dvd_two_of_SL h.1 h.2)
       omega
   · exact fun h => by
-      have := Nat.le_of_dvd (by norm_num) (dvd_three_of_SL_uw h.1 h.2)
+      have := Nat.le_of_dvd (by norm_num) (dvd_Z_t h.1 h.2)
       omega
   · exact fun h => hl.out.not_dvd_one (dvd_one_of_SL_vw h.1 h.2)
   · exact Nat.pow_le_pow_left (by omega) 2
@@ -305,9 +276,6 @@ theorem cube_val_le_SL {l N c r : ℕ} [hl : Fact l.Prime] (h5 : 5 ≤ l) (hr : 
   · nlinarith
   · rw [show ((r + 2) ^ 2) ^ 3 = (r + 2) ^ 6 by ring]
     exact poly_bound_SL hr
-
-theorem dvd_two_of_SU {l r : ℕ} (hv : l ∣ r) (hu : l ∣ r + 2) : l ∣ 2 :=
-  (Nat.dvd_add_right hv).mp hu
 
 theorem cube_val_le_SU {l N c r : ℕ} [hl : Fact l.Prime] (h5 : 5 ≤ l) (hr : 4 ≤ r)
     (hc : c = 1 ∨ c = 3) (hlq : ¬ l ∣ r + 1) (hM : N * c = ordSU (r + 1)) :
@@ -324,7 +292,7 @@ theorem cube_val_le_SU {l N c r : ℕ} [hl : Fact l.Prime] (h5 : 5 ≤ l) (hr : 
   refine pow_cube_val_le (B := (r + 2) ^ 2) hc hlc hlA (pow_ne_zero 3 (by omega)) hM
     (by omega) (by omega) (by positivity) ?_ ?_ ?_ le_rfl ?_ ?_ ?_ ?_
   · exact fun h => by
-      have := Nat.le_of_dvd (by norm_num) (dvd_two_of_SU h.2 h.1)
+      have := Nat.le_of_dvd (by norm_num) (dvd_two_of_SL h.2 h.1)
       omega
   · exact fun h => by
       have := Nat.le_of_dvd (by norm_num) (dvd_three_of_SU_uw (by omega) h.1 h.2)
@@ -353,17 +321,17 @@ theorem pow_padic_le_of_not_sq {l a : ℕ} [hl : Fact l.Prime] (h : ¬ l ^ 2 ∣
   have hv : padicValNat l a < 2 := by
     by_contra hc
     push Not at hc
-    exact h (dvd_trans (pow_dvd_pow l hc) pow_padicValNat_dvd_aux)
+    exact h (dvd_trans (pow_dvd_pow l hc) pow_dvd)
   calc l ^ padicValNat l a ≤ l ^ 1 := Nat.pow_le_pow_right hl.out.pos (by omega)
     _ = l := pow_one l
 
 theorem pow_padic_le_self {l a : ℕ} [_hl : Fact l.Prime] (ha : a ≠ 0) :
     l ^ padicValNat l a ≤ a :=
-  Nat.le_of_dvd (Nat.pos_of_ne_zero ha) pow_padicValNat_dvd_aux
+  Nat.le_of_dvd (Nat.pos_of_ne_zero ha) pow_dvd
 
 theorem pow_padic_le_one {l a : ℕ} [_hl : Fact l.Prime] (h : ¬ l ∣ a) :
     l ^ padicValNat l a ≤ 1 := by
-  simp [padicValNat_eq_zero_of_not_dvd' h]
+  simp [padicValNat_eq_zero_of_not_dvd h]
 
 theorem cube_val_le_of_bound {l N c B : ℕ} (hc : c = 1 ∨ c = 3)
     (hle : l ^ padicValNat l N ≤ B) (hbig : 3 * B ^ 3 ≤ N * c) :

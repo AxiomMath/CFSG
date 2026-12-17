@@ -29,10 +29,6 @@ omit [Finite G] in
 theorem le_fsuL0 (T L : Subgroup G) : L ≤ fsuL0 T L := fun x hx =>
   Subgroup.subset_closure ⟨1, T.one_mem, x, hx, by group⟩
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian_two {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    IsPGroup 2 V := CFSG.Open.IsElemAbelian.isPGroup hV
-
 theorem isSylowIn_top_of_fsu (hfsu : FSU G T L I) : IsSylowIn 2 T ⊤ :=
   ⟨le_top, hfsu.sylow.1, by rw [Subgroup.relIndex_top_right]; exact hfsu.sylow.2⟩
 
@@ -41,7 +37,7 @@ theorem fsuV_le_T (hfsu : FSU G T L I) (hV : IsElemAbelian 2 (fsuV T I))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTN : T ≤ Subgroup.normalizer (fsuV T I : Set G) := le_sup_right.trans hN
   have hp : IsPGroup 2 ↥(fsuV T I ⊔ T) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_of_isElemAbelian_two hV) hfsu.sylow.1 hTN
+    IsPGroup.to_sup_of_normal_left' (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV) hfsu.sylow.1 hTN
   let S : Sylow 2 G := hfsu.sylow.1.toSylow hfsu.sylow.2
   have hS : (S : Subgroup G) = T := rfl
   have h2 : (S : Subgroup G) ≤ fsuV T I ⊔ T := by
@@ -63,7 +59,7 @@ theorem normalizer_fsuV_le_fsuM (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39
     intro h
     have : fsuV T I ≤ pCoreOf 2 (Subgroup.normalizer (fsuV T I : Set G)) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-        (isPGroup_of_isElemAbelian_two hV)
+        (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
     exact fsuV_ne_bot hfsu (le_bot_iff.mp (h ▸ this))
   obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hO2
   have hLT : L ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G) :=
@@ -145,7 +141,7 @@ theorem exists_isWOffenderAt (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V)
   · intro h
     apply hAnc
     refine hAg.trans ?_
-    exact Subgroup.le_centralizer_iff.mp (E3.commutator_eq_bot_iff_le_centralizer'.mp h)
+    exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
   · rw [hwj]
     set B := conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) with hB
     have hAB : A ≤ B := le_inf hAg (hAT.trans hT.normal)
@@ -154,7 +150,7 @@ theorem exists_isWOffenderAt (hV : IsElemAbelian 2 V) (hT : E3.HypE322 T V)
       by_contra hlt
       push Not at hlt
       have hBp : IsPGroup 2 B :=
-        (((isPGroup_of_isElemAbelian_two hV).map (MulAut.conj g⁻¹).toMonoidHom :
+        (((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).map (MulAut.conj g⁻¹).toMonoidHom :
           IsPGroup 2 (conjSubgroup V g))).to_le inf_le_left
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       let S : Sylow 2 G := hT.sylow.isPGroup.toSylow (by
@@ -226,7 +222,7 @@ theorem hypBang_autI (hfsu : FSU G T L I) (hV : IsElemAbelian 2 (fsuV T I)) :
     intro h
     have : fsuV T I ≤ pCoreOf 2 (Subgroup.normalizer (fsuV T I : Set G)) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-        (isPGroup_of_isElemAbelian_two hV)
+        (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
     exact fsuV_ne_bot hfsu (le_bot_iff.mp (h ▸ this))
   have hsq := sqtkGroup_of_pCoreOf_ne_bot hfsu.qtke hfsu.simple hfsu.nonabelian hO2
   refine ⟨↥(Subgroup.normalizer (fsuV T I : Set G)), inferInstance, inferInstance, hsq,

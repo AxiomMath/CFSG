@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.GroupTheory.WeirSylow.Defs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,44 +13,13 @@ open CFSG
 
 abbrev Homo (p a m : ℕ) : Type := Fin m → Multiplicative (ZMod (p ^ a))
 
-theorem isElementaryAbelian_of_le {p : ℕ} {G : Type*} [Group G] {A B : Subgroup G}
-    (hA : IsElementaryAbelian p A) (h : B ≤ A) : IsElementaryAbelian p B :=
-  CFSG.IsElementaryAbelian.of_le hA h
-
-theorem card_pow_eq_one_cyclic {p a : ℕ} [Fact p.Prime] (ha : 1 ≤ a) :
-    Nat.card {z : Multiplicative (ZMod (p ^ a)) // z ^ p = 1} = p := by
-  classical
-  have hp := (Fact.out : p.Prime)
-  have : NeZero (p ^ a) := ⟨pow_ne_zero a hp.ne_zero⟩
-  have hpa : Nat.card (Multiplicative (ZMod (p ^ a))) = p ^ a := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-  have hle : Nat.card {z : Multiplicative (ZMod (p ^ a)) // z ^ p = 1} ≤ p := by
-    have h := IsCyclic.card_pow_eq_one_le (α := Multiplicative (ZMod (p ^ a))) (n := p) hp.pos
-    rwa [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' p (by rw [hpa]; exact dvd_pow_self p (by omega))
-  have hgp : g ^ p = 1 := by
-    have h1 := pow_orderOf_eq_one g
-    rw [hg] at h1
-    exact h1
-  have hge : p ≤ Nat.card {z : Multiplicative (ZMod (p ^ a)) // z ^ p = 1} := by
-    have hinj : Function.Injective
-        (fun i : Fin p => (⟨g ^ (i : ℕ), by rw [← pow_mul, mul_comm, pow_mul, hgp, one_pow]⟩ :
-          {z : Multiplicative (ZMod (p ^ a)) // z ^ p = 1})) := by
-      intro i j hij
-      have h1 : g ^ (i : ℕ) = g ^ (j : ℕ) := congrArg Subtype.val hij
-      have := pow_injOn_Iio_orderOf (x := g) (by rw [hg]; exact i.2) (by rw [hg]; exact j.2) h1
-      exact Fin.ext this
-    have := Nat.card_le_card_of_injective _ hinj
-    simpa using this
-  omega
-
 theorem card_torsion_homo {p a : ℕ} [Fact p.Prime] (ha : 1 ≤ a) (m : ℕ) :
     Nat.card {x : Homo p a m // x ^ p = 1} = p ^ m := by
   have e : {x : Homo p a m // x ^ p = 1} ≃
       (Fin m → {z : Multiplicative (ZMod (p ^ a)) // z ^ p = 1}) :=
     (Equiv.subtypeEquivRight (fun x => by simp [funext_iff])).trans Equiv.subtypePiEquivPi
   rw [Nat.card_congr e, Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    card_pow_eq_one_cyclic ha]
+    card_torsion_zmod ha]
 
 theorem nonempty_sigmaModel_mulEquiv_homo {p : ℕ} [Fact p.Prime] {e a N : ℕ} (hlt : N / e < p) :
     Nonempty (CFSG.GroupTheory.WeirSylow.sigmaModel p e a N ≃* Homo p a (N / e)) := by

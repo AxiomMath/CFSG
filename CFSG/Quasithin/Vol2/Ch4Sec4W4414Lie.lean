@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4W4414F
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -52,7 +55,7 @@ theorem stmt4_4_14Lie_of (h443 : Stmt4_4_3Orbit')
   set V := ⁅V₀, Mp⁆ with hVdef
   have hMN : M ≤ Subgroup.normalizer (Mp : Set G) := h421.le_normalizer_conjClosure h37 h38 h39
   have hMpM : Mp ≤ M := h421.conjClosure_le
-  have hperf : ⁅Mp, Mp⁆ = Mp := conjClosure_perfect h421.perfect
+  have hperf : ⁅Mp, Mp⁆ = Mp := L827X.LBCaseBGlue2.conjClosure_commutator_glue2 h421.perfect
   have hMO : M ≤ Subgroup.normalizer (pCoreOf 2 Mp : Set G) :=
     hMN.trans (normalizer_le_normalizer_pCoreOf 2 Mp)
   have hTH : T ≤ H := hH.1.1
@@ -141,13 +144,13 @@ theorem stmt4_4_14Lie_of (h443 : Stmt4_4_3Orbit')
   have hO2T : pCoreOf 2 Mp ≤ T := by
     have hTsyl : IsSylowTwoOf T (Mp ⊔ T) := isSylowTwoOf_of_isSylowTwo hT le_sup_right
     refine (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Mp).trans le_sup_left) ?_
-      (pCoreOf_isPGroup 2 Mp)).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+      (pCoreOf_isPGroup 2 Mp)).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
     exact (_root_.sup_le Subgroup.le_normalizer hTMp).trans (normalizer_le_normalizer_pCoreOf 2 Mp)
   have hV₀D : V₀ ≤ Subgroup.centralizer (D : Set G) := by
     rw [hV₀gen]
     refine conjClosure_le fun m hm x hx => ?_
     have hxO := mem_quasithinOmegaOneCenter_iff.mp (hV₀Z hx.1)
-    have hxT : x ∈ T := (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hT
+    have hxT : x ∈ T := (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hT
       le_sup_right)) hxO.1
     have hx2 : x ^ 2 = 1 := hxO.2.2
     have hxZ : x ∈ quasithinOmegaOneCenter T := Subgroup.subset_closure ⟨⟨hxT, hx.2⟩, hx2⟩
@@ -188,18 +191,18 @@ theorem stmt4_4_14Lie_of (h443 : Stmt4_4_3Orbit')
   have hAT : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G) := by
     have hDN : D ≤ Subgroup.normalizer ((pCoreOf 2 (T ⊔ D) : Subgroup G) : Set G) :=
       le_sup_right.trans (le_normalizer_pCoreOf 2 (T ⊔ D))
-    refine coe_mul_comm_of_eq_sup h444 (fun a ha => mem_normalizer_commutator
+    refine coe_mul_comm_of_eq_sup h444 (fun a ha => mem_normalizer_commutator'
         (hDN (hAD ha)) (Subgroup.le_normalizer (hAD ha)))
       (fun x hx => le_normalizer_omegaOnePOf p D hx.2)
-      (fun x hx => mem_normalizer_commutator
+      (fun x hx => mem_normalizer_commutator'
         (le_sup_left.trans (le_normalizer_pCoreOf 2 (T ⊔ D)) hx.1) hx.2)
   have hAM : A ≤ M := hAD.trans hDM
   have hAcomm : ⁅Mp, A⁆ ≤ pCoreOf 2 Mp := (Subgroup.commutator_mono le_rfl hAD).trans hDcomm
   have hVle : V ≤ quasithinOmegaOneCenter (pCoreOf 2 (Mp ⊔ T)) := hVV₀.trans hV₀Z
   have hVn : Mp ⊔ T ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
-    mem_normalizer_commutator (hV₀n hx) ((_root_.sup_le Subgroup.le_normalizer hTMp) hx)
+    mem_normalizer_commutator' (hV₀n hx) ((_root_.sup_le Subgroup.le_normalizer hTMp) hx)
   have hVeq : V = ⁅V, Mp⁆ :=
-    commutator_eq_commutator_commutator_of_perfect' hperf
+    CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf
       (hV₀.trans (_root_.sup_le Subgroup.le_normalizer hTMp))
   have hVA : ⁅V, A⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]

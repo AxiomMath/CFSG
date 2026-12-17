@@ -106,19 +106,9 @@ theorem height_sub_ne_zero (hK : K.Facts) {γ : Fin τ.rank → ℤ} (hγ : IsRo
   · nlinarith
 
 omit K in
-theorem smul_eq_sum_single (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ k, v k • (w • (Pi.single k 1 : Fin τ.rank → ℤ)) := by
-  have hv : v = ∑ k, v k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [Finset.smul_sum]
-  simp only [smul_comm w]
-
-omit K in
 theorem height_smul_eq (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
     height (w • v) = v ⬝ᵥ fun k => height (w • (Pi.single k 1 : Fin τ.rank → ℤ)) := by
-  rw [smul_eq_sum_single]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [height, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, dotProduct, Finset.mul_sum]
   exact Finset.sum_comm
 
@@ -126,7 +116,7 @@ omit K in
 theorem smul_dot_eq {p : ℕ} {μ ν : Fin τ.rank → ℤ} {w : WeylGroup τ}
     (hν : ∀ k, (w • (Pi.single k 1 : Fin τ.rank → ℤ)) ⬝ᵥ μ = μ k + p * ν k)
     (v : Fin τ.rank → ℤ) : (w • v) ⬝ᵥ μ = v ⬝ᵥ μ + p * (v ⬝ᵥ ν) := by
-  rw [smul_eq_sum_single, sum_dotProduct]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single, sum_dotProduct]
   simp only [smul_dotProduct, smul_eq_mul, hν]
   simp only [dotProduct, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
   congr 1

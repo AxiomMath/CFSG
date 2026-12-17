@@ -105,7 +105,7 @@ theorem det_eq_of_minpoly_three {y : GL (Fin 3) F} (c : Fˣ)
       (by rw [hnd, natDegree_X_pow_sub_C])
   have hdet := LinearMap.det_eq_sign_charpoly_coeff (linEnd y)
   have hdy : LinearMap.det (linEnd y) = (y : Matrix (Fin 3) (Fin 3) F).det :=
-    LinearMap.det_toLin' _
+    Matrix.det_mulVecLin _
   rw [hdy, hch, Module.finrank_fin_fun] at hdet
   rw [hdet]
   simp [coeff_X_pow, coeff_C]
@@ -116,7 +116,7 @@ theorem conjAut_inner_of_det_cube {A : GL (Fin 3) F} (b : F) (hb : b ≠ 0)
     ∃ k : projectiveSL 3 F, conjAut 3 F A = MulAut.conj k := by
   let S : GL (Fin 3) F := GeneralLinearGroup.scalar (Fin 3) (Units.mk0 b⁻¹ (inv_ne_zero hb))
   have hS1 : conjAut 3 F S = 1 :=
-    (ProjectivePlane.conjAut_eq_one_iff (by norm_num) S).2 ⟨_, rfl⟩
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) S).2 ⟨_, rfl⟩
   have hA'm : ((S * A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       b⁻¹ • ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
     rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0]
@@ -130,7 +130,7 @@ theorem conjAut_inner_of_det_cube {A : GL (Fin 3) F} (b : F) (hb : b ≠ 0)
 theorem linearDiagSlice_holds : LinearDiagSlice := by
   intro F _ _ ζ hζ3 hlin hout hfixD hQ hT _
   obtain ⟨A, rfl⟩ := mem_linearAutGroup_iff.mp hlin
-  obtain ⟨c, hc⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) (A ^ 3)).mp
+  obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) (A ^ 3)).mp
     (by rw [map_pow]; exact hζ3)
   obtain ⟨h3, hK⟩ := three_ne_zero_card_ge_four (by norm_num) A c hc hout
   rcases block_or_minpoly_three h3 hK c hc with ⟨a, ha, hE⟩ | hmin

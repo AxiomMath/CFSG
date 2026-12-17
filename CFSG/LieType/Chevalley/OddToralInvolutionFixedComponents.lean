@@ -36,7 +36,7 @@ theorem pComponent_quasisimple_of_quasisimple {G : Type*} [Group G] (hG : CFSG.I
     {p : ℕ} {L : Subgroup G} (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   have := pComponent_nontrivial hL
   have := pComponent_perfect hL
-  rcases quasisimple_subnormal_subgroups hG hL.choose_spec.2.1 with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hG hL.choose_spec.2.1 with h | h
   · subst h
     exact (isQuasisimple_congr Subgroup.topEquiv).2 hG
   · exfalso

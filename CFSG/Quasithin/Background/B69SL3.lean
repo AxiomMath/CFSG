@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B69Lift
 public import CFSG.Quasithin.Background.B69SL3Bridge
 public import CFSG.Quasithin.Background.B69SL3Twist
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open B6
 
 namespace B69
-
-theorem mem_center_map_iff {G : Type*} [Group G] (ψ : MulAut G) (l : G) :
-    ψ l ∈ Subgroup.center G ↔ l ∈ Subgroup.center G := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply ψ.injective
-    simpa using h (ψ g)
-  · intro h g
-    obtain ⟨g', rfl⟩ := ψ.surjective g
-    rw [← map_mul, ← map_mul, h g']
 
 theorem noStrongSL3 : AsB69NoStrongSL3 := by
   intro V _ _ hV X S M A L hdata hcase
@@ -49,13 +40,13 @@ theorem noStrongSL3 : AsB69NoStrongSL3 := by
     (proj_surjective 3 K).comp ((slEquiv K).symm.surjective.comp hr)
   have : Nontrivial (projectiveSL 3 K) := nontrivial_projectiveSL_three h2K
   have hker₀ : π₀.ker = Subgroup.center ↥L :=
-    ker_eq_center_of_surj hLq center_projectiveSL_three π₀ hπ₀
+    ker_eq_center_of_surj hLq QuasithinUnique.Setup.X7Sec.center_projectiveSL_eq_bot π₀ hπ₀
   have hLhat : CFSG.Open.IsComponentOf (L.subgroupOf X) ⊤ := isComponentOf_subgroupOf hL
   let e0 : ↥(L.subgroupOf X) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLX
   let πh : ↥(L.subgroupOf X) →* projectiveSL 3 K := π₀.comp e0.toMonoidHom
   have hπh : Function.Surjective πh := hπ₀.comp e0.surjective
   have hkerh : πh.ker = Subgroup.center ↥(L.subgroupOf X) :=
-    ker_eq_center_of_surj hLhat.2.2 center_projectiveSL_three πh hπh
+    ker_eq_center_of_surj hLhat.2.2 QuasithinUnique.Setup.X7Sec.center_projectiveSL_eq_bot πh hπh
   obtain ⟨t, -, htN, hall⟩ := exists_swap swapGeo_sl3 (even_card_projectiveSL_three h2K) hmp
     hLhat πh hπh hkerh
   have ht : ∀ x ∈ L, (t : MulAut V) * x * (t : MulAut V)⁻¹ ∈ L := by
@@ -69,11 +60,11 @@ theorem noStrongSL3 : AsB69NoStrongSL3 := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem htN) ⟨x, hLX hx⟩).mp hx'
     exact this
   have htV : (t : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
-    mem_normalizer_of_forall_mem ht ht'
-  obtain ⟨thb, hthb⟩ := exists_aut_of_ker_eq π₀ hπ₀ (indAut L (t : MulAut V)) (by
+    r5e_mem_normalizer_of_conj ht ht'
+  obtain ⟨thb, hthb⟩ := exists_induced_aut π₀ hπ₀ (indAut L (t : MulAut V)) (by
     intro l
     rw [← MonoidHom.mem_ker, ← MonoidHom.mem_ker, hker₀]
-    exact mem_center_map_iff _ l)
+    exact mulAut_mem_center_iff _ l)
   have hind : ∀ l l' : ↥L, (l' : MulAut V) = (t : MulAut V) * l * (t : MulAut V)⁻¹ →
       indAut L (t : MulAut V) l = l' := by
     intro l l' hl'

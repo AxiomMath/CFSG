@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec717OrbitOdd
 public import CFSG.RankThree.GF2n.Stroth80.Sec717LNaturalOrbit
 public import CFSG.RankThree.GF2n.Stroth80.Sec717InvProof
 public import CFSG.ClassicalGroups.SpecialLinear.VectorStabilizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,7 +90,7 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
   have hQn : ∀ g ∈ M, ∀ x ∈ Q, g * x * g⁻¹ ∈ Q := fun g hg x hx =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) x).mp hx
   have hRL : ∀ r ∈ Rt M (LB M Q B) t, ∀ a ∈ L, r * a * r⁻¹ ∈ L := fun r hr a ha =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp (hL.2.2.2.1 r hr)) a).mp ha
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hL.2.2.2.1 r hr)) a).mp ha
   have hRZ0 : ∀ r ∈ Rt M (LB M Q B) t, ∀ z ∈ Z0, r * z * r⁻¹ ∈ Z0 := fun r hr z hz =>
     (Subgroup.mem_normalizer_iff.mp
       (hZ0.mem_normalizer (fun ρ hρ x hx => hQn ρ (hRM hρ) x hx) hr) z).mp hz
@@ -130,7 +131,7 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
   set ρ := sec717SecAct (Rt M (LB M Q B) t) L Z0 hRL hRZ0 with hρ
   obtain ⟨K, hKf, hKfin, hKZ, φ₀, hφr, hker, -⟩ := hp3
   obtain ⟨n0, -, hZn0, -⟩ := hc.hyp.cp
-  have : CharP K 2 := sec717_charP_two (n := n0) (by rw [hKZ, hZn0])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n0) (by rw [hKZ, hZn0])
   have hmemN : ∀ h : ↥(Rt M (LB M Q B) t), φ₀ h = 1 ↔ (h : G) ∈ hc.CN t := by
     intro h
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
@@ -163,12 +164,12 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
     have h1 : QuotientGroup.mk' (Q.subgroupOf M) y₀ ∈ bar M Q L := by
       rw [hy₀]
       exact Subgroup.mem_subgroupOf.mp hy
-    exact (mk_mem_bar_iff_sec4 hQL y₀).mp h1
+    exact (mk_mem_bar_iff hQL y₀).mp h1
   have hy₀Z : (y₀ : G) ∉ Z0 := by
     intro h
     apply hyV
     rw [Subgroup.mem_subgroupOf, ← hy₀]
-    exact (mk_mem_bar_iff_sec4 hQZ0 y₀).mpr h
+    exact (mk_mem_bar_iff hQZ0 y₀).mpr h
   set x : ↥L ⧸ Z0.subgroupOf L := QuotientGroup.mk (⟨y₀, hy₀L⟩ : ↥L) with hxdef
   have hx : x ≠ 1 := by
     intro h
@@ -183,11 +184,11 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
     rfl
   have hπmem : ∀ r : ↥(Rt M (LB M Q B) t),
       QuotientGroup.mk' (Q.subgroupOf M) (⟨r, hRM r.2⟩ : ↥M) ∈ bar M Q (H0 M Z) := fun r =>
-    (mk_mem_bar_iff_sec4 hQH _).mpr (hRH r.2)
+    (mk_mem_bar_iff hQH _).mpr (hRH r.2)
   let π : ↥(Rt M (LB M Q B) t) →*
       ↥((bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z))) :=
     { toFun := fun r => ⟨⟨_, hπmem r⟩, Subgroup.mem_subgroupOf.mpr
-        ((mk_mem_bar_iff_sec4 hQR _).mpr r.2)⟩
+        ((mk_mem_bar_iff hQR _).mpr r.2)⟩
       map_one' := Subtype.ext (Subtype.ext (map_one _))
       map_mul' := fun r s => Subtype.ext (Subtype.ext (map_mul (QuotientGroup.mk' (Q.subgroupOf M))
         (⟨r, hRM r.2⟩ : ↥M) ⟨s, hRM s.2⟩)) }
@@ -210,7 +211,7 @@ theorem sec717OrbitOdd_of_typing (hCN : Sec7CommNStatement) (hTyp : Sec717LTypin
     ext r
     rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
       Subgroup.mem_subgroupOf, hπval]
-    exact mk_mem_bar_iff_sec4 hQCN _
+    exact mk_mem_bar_iff hQCN _
   have hy₀R : (y₀ : G) ∈ Rt M (LB M Q B) t := hLR hy₀L
   have hmemSx' : ∀ r : ↥(Rt M (LB M Q B) t),
       r ∈ Sx ↔ (r : G) * y₀ * (r : G)⁻¹ * (y₀ : G)⁻¹ ∈ Z0 := by

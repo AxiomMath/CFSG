@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaMinus
 public import CFSG.LocalAnalysis.StandardType.MarkingClassical
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQOmegaMinus
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,15 +15,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.GLTheoremA
 
 namespace FieldFixTwOmega
-
-private theorem center_eq_bot {R : Type} [Group R] [IsSimpleGroup R]
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -75,7 +67,7 @@ theorem exists_fixGeom {l n p : ℕ} (hl : 4 ≤ l) (hn : 1 ≤ n) (hp : p.Prime
   let e' : LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (l - 1) b' c')) ≃* ↥(ggFixSub f) :=
     e₀.trans (e.symm.trans (MulEquiv.subgroupCongr hfix.symm))
   refine ⟨k, hkF, hkfin, by rw [hdiv]; exact hkcard, b', c', hirr', hS₀, hna₀, ?_⟩
-  exact ggFixGeom_of_inn hna₀ (center_eq_bot hna) (fun _ h => h) (fun _ h => h) e'
+  exact ggFixGeom_of_inn hna₀ (center_eq_bot_of_nonabelian hna) (fun _ h => h) (fun _ h => h) e'
 
 end FieldFixTwOmega
 

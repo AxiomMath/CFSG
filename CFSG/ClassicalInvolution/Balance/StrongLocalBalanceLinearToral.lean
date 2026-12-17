@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,12 +51,6 @@ section Toral
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem isPerfect_specialLinear {n : ℕ} {k : Type} [Field k] [Finite k] (hn : 2 ≤ n)
-    (h4 : 4 ≤ Nat.card k) : Group.IsPerfect SL(n, k) :=
-  ⟨((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-    (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple n k hn
-      (Or.inr (by omega)) (Or.inr (by omega)))).1⟩
-
 theorem strongConclusion_gf_toral {p e n : ℕ} [Fact p.Prime] (hn : 3 ≤ n) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ e) (hsq : ScalarsSquare (GaloisField p e) n)
     (ψ : SL(n, GaloisField p e) →* X) (hker : ψ.ker ≤ Subgroup.center SL(n, GaloisField p e))
@@ -68,7 +63,7 @@ theorem strongConclusion_gf_toral {p e n : ℕ} [Fact p.Prime] (hn : 3 ≤ n) (h
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega
-  have hperf := isPerfect_specialLinear (n := n) (k := GaloisField p e) (by omega) h4
+  have hperf := StandardType.psuC2dD_SL_isPerfect (k := n) (F := GaloisField p e) (by omega) h4
   refine strongConclusion_gf_split hn hp2 h5 ψ hker hnorm hcard hF2 P hP fun f hf => ?_
   obtain ⟨x, hxP, hxa⟩ := hact f hf
   refine ⟨x, hxP, hxa, ?_⟩
@@ -146,7 +141,7 @@ theorem false_of_toral_two {k : Type} [Field k] [Finite k] (h2 : (2 : k) ≠ 0)
     False := by
   obtain ⟨P, hP, hact⟩ := htoral
   obtain ⟨a, haF, b, hbF, ha1, hb1, hab1⟩ := exists_pair_of_card_four hcard hF2
-  have hperf := isPerfect_specialLinear (n := 2) (k := k) le_rfl h4
+  have hperf := StandardType.psuC2dD_SL_isPerfect (k := 2) (F := k) le_rfl h4
   obtain ⟨xa, hxaP, hxa⟩ := hact a haF
   obtain ⟨xb, hxbP, hxb⟩ := hact b hbF
   have hnc : ∀ (f : X) (x : SL(2, k)), f ∈ F → f ≠ 1 →
@@ -155,7 +150,7 @@ theorem false_of_toral_two {k : Type} [Field k] [Finite k] (h2 : (2 : k) ≠ 0)
     refine hfaith f hf hf1 ?_
     rintro _ ⟨y, rfl⟩
     have := hfa y
-    rw [conj_eq_of_mem_center hcen y] at this
+    rw [central_conj_eq hcen y] at this
     exact mul_inv_eq_iff_eq_mul.mp this
   have hxa2 := coe_sq_eq_neg_one_of_sq_central (hnc a xa haF ha1 hxa)
     (mul_self_mem_center_of_lift hperf ψ hker (hF2 a haF) hxa)
@@ -183,7 +178,7 @@ theorem false_of_toral_two {k : Type} [Field k] [Finite k] (h2 : (2 : k) ≠ 0)
     calc (a * b) * ψ y * (a * b)⁻¹ = a * (b * ψ y * b⁻¹) * a⁻¹ := by group
       _ = ψ (xa * (xb * y * xb⁻¹) * xa⁻¹) := by rw [hxb, hxa]
       _ = ψ ((xa * xb) * y * (xa * xb)⁻¹) := by congr 1; group
-  rw [conj_eq_of_mem_center hcen y] at hab
+  rw [central_conj_eq hcen y] at hab
   exact mul_inv_eq_iff_eq_mul.mp hab
 
 end RankOne

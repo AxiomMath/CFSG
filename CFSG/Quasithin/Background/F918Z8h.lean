@@ -14,11 +14,6 @@ section Aux
 
 variable {W : Type} [CommGroup W]
 
-theorem d321h_stab_commSub {X : Subgroup (MulAut W)} {Y : Subgroup W} {g : MulAut W}
-    (hgY : g ∈ stabSub Y) (hgX : g ∈ Subgroup.normalizer (X : Set (MulAut W))) :
-    g ∈ stabSub (commSub Y X) :=
-  CFSG.Quasithin.StabLat.mem_stabSub_commSub hgY hgX
-
 theorem d321h_commSub_sup_le {L : Subgroup (MulAut W)} {A B : Subgroup W} (hB : B ≤ fixV L) :
     commSub (A ⊔ B) L ≤ commSub A L := by
   rw [commSub, Subgroup.closure_le]
@@ -96,7 +91,7 @@ theorem d321_orbSup_eq (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
   refine le_antisymm (orbSup_le fun s hs => ?_) (sup_le (le_orbSup T V) (map_le_orbSup htT))
   rcases hsT s hs with h | h
   · have hsV : s ∈ stabSub V := hS ⟨hs, d321a_mem_normalizer_iff.mpr h⟩
-    rw [mem_stabSub_iff_map_eq.mp hsV]
+    rw [StabLat.mem_stabSub_iff_map.mp hsV]
     exact le_sup_left
   · have h1 : conjAutSub (t⁻¹ * s) L = L := by
       rw [d321a_conjAutSub_mul, h, conjAutSub_inv_conjAutSub]
@@ -104,7 +99,7 @@ theorem d321_orbSup_eq (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
       hS ⟨T.mul_mem (T.inv_mem htT) hs, d321a_mem_normalizer_iff.mpr h1⟩
     have e : V.map s.toMonoidHom = V.map t.toMonoidHom := by
       have e' : s = t * (t⁻¹ * s) := by group
-      conv_lhs => rw [e', map_mul_aut', mem_stabSub_iff_map_eq.mp hts]
+      conv_lhs => rw [e', map_mul_aut', StabLat.mem_stabSub_iff_map.mp hts]
     rw [e]
     exact le_sup_right
 
@@ -114,26 +109,13 @@ theorem d321h_le_commV (hstd : D3Std M Mp T L V) (hMp : Mp = L ⊔ conjAutSub t 
     _ ≤ commSub ⊤ L := commSub_mono le_top le_rfl
     _ = commV L := (commV_eq_commSub L).symm
 
-theorem d321h_perm (hL38 : D3L38) (hstd : D3Std M Mp T L V)
-    (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
-    (hMp : Mp = L ⊔ conjAutSub t L) :
-    ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L := by
-  obtain ⟨hA38, hcomm, -, -⟩ := hL38 W M Mp T L V hstd t htT htL hMp
-  have hLs : IsSimpleGroup ↥L := Vol2Native.L122A.isSimpleGroup_of_a38Types hA38
-  have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hstd.hyp.quasi.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-  exact fun g hg => d321a_perm hLs hnab hcomm hMp hstd.hyp.Mp_normal hg
-
 theorem d321h_iSup_le_commV (hstd : D3Std M Mp T L V) (hMp : Mp = L ⊔ conjAutSub t L)
     (htriv : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v) :
     (⨆ m ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)), V.map m.toMonoidHom) ≤ commV L := by
   have hVU := d321h_le_commV hstd hMp htriv
   refine iSup₂_le fun m hm => ?_
   rintro _ ⟨v, hv, rfl⟩
-  exact d321a_commV_stable (Subgroup.mem_inf.mp hm).2 (hVU hv)
+  exact LRed4.commV_invariant_of_normalizer (Subgroup.mem_inf.mp hm).2 (hVU hv)
 
 omit [Finite W] in
 theorem d321h_mem_iSup {m : MulAut W} (hm : m ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)))
@@ -147,7 +129,7 @@ theorem d321h_top_eq_iSup (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     (⨆ m ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)), V.map m.toMonoidHom) ⊔
       (⨆ m ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)), V.map m.toMonoidHom).map
         t.toMonoidHom = ⊤ := by
-  have hperm := d321h_perm hL38 hstd htT htL hMp
+  have hperm := d321d_perm hL38 hstd htT htL hMp
   have htM : t ∈ M := hstd.hyp.sylow.1 htT
   refine eq_top_iff.mpr (hstd.hyp.gen.symm.le.trans (iSup₂_le fun g hg => ?_))
   rintro _ ⟨v, hv, rfl⟩
@@ -238,8 +220,8 @@ theorem d321_fix_tilde (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     exact le_sup_left
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hstd.hyp.quasi.1
   have hLU : ∀ l ∈ L, ∀ u ∈ commV L, l u ∈ commV L := fun l hl u hu =>
-    d321a_commV_stable (Subgroup.le_normalizer hl) hu
-  have hLstab : L ≤ stabSub (commV L) := d321a_le_stabSub_of_inv hLU
+    LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hl) hu
+  have hLstab : L ≤ stabSub (commV L) := RonanD34.leStab_of_inv hLU
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective x
@@ -259,7 +241,7 @@ theorem d321_fix_tilde (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hZfix : commV L ⊓ fixV Mp ≤ fixV L := fun z hz l hl => hz.2 l (hLMp hl)
   have hfixL : (u : W) ∈ fixV L := d321h_fix_of_perfect hperf hZfix hu
   have hfixMp : (u : W) ∈ fixV Mp := by
-    rw [hMp, d321a_fixV_sup]
+    rw [hMp, LocalAnalysis.RankThreeUC.fixV_sup_RT]
     exact ⟨hfixL, hUt u.2⟩
   rw [Subgroup.mem_bot]
   exact (QuotientGroup.eq_one_iff u).mpr (Subgroup.mem_subgroupOf.mpr ⟨u.2, hfixMp⟩)

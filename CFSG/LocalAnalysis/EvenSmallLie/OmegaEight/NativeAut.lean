@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridge
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 public import CFSG.Sporadic.Schreier.Outer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -79,7 +81,7 @@ theorem card_F2 : Nat.card F2 = 2 := by
   change Nat.card (ZMod 2) = 2
   simp
 
-instance : CharP F2 2 := charP_two_of_card_eq_two card_F2
+instance : CharP F2 2 := charP_two_of_card_two card_F2
 
 @[expose] def omegaElementaryEquiv
     : omegaT ≃* orthElementaryGroup (quadPlus 4 F2) :=
@@ -115,17 +117,6 @@ theorem autEquiv_apply (a : autT) (g : omegaT) :
 theorem card_mulAut_omegaT
     : Nat.card (MulAut omegaT) = 1045094400 := by
   rw [← Nat.card_congr autEquiv.toEquiv, card_autT]
-
-theorem center_omegaT : Subgroup.center omegaT = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hc : (z : Equiv.Perm (Fin 360)) ∈
-      Subgroup.centralizer (omegaT : Set (Equiv.Perm (Fin 360))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨h, hh⟩)
-  rw [centralizer_omegaT, Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.2 (Subtype.ext hc)
 
 theorem card_outer_omegaT : Nat.card (Outer omegaT) = 6 := by
   have h := (CFSG.ComponentClassification.OuterAutomorphisms.inner

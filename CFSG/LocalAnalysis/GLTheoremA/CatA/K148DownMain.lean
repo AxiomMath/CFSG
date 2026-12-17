@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148DownCoset
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148DownFacts
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs104
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I148XMain
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
 
 public section
 
@@ -133,10 +134,10 @@ theorem k148_outer (hG2 : K148G2SimpleFact) (hTwo : K148TwoG2Fact) {X J I : Subg
         ↥(CFSG.RankThree.PartTwo.Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ))) := by
       rcases hβ with h | h
       · rw [h]
-        exact td4g2_autFix_conj β (fieldActor (t := TwistTag.D4) σ σ)
+        exact K148FTwoH.k2h_autFix_conj β (fieldActor (t := TwistTag.D4) σ σ)
       · rw [h]
-        have h' := td4g2_autFix_conj β (fieldActor (t := TwistTag.D4) σ σ)⁻¹
-        rw [td4g2_autFix_inv] at h'
+        have h' := K148FTwoH.k2h_autFix_conj β (fieldActor (t := TwistTag.D4) σ σ)⁻¹
+        rw [autFix_inv'] at h'
         exact h'
     obtain ⟨eA⟩ := eA
     let eFix : ↥(lemma102_fixSub 3 hdN) ≃*
@@ -245,7 +246,7 @@ theorem i148d_of_facts (G : Type) [Group G] [Finite G] (hInn : K148InnerCentFact
   have hcardI : Nat.card (PQuot 3 I) ∣ Nat.card ↥(lemma102_fixSub 3 hdN) :=
     (Subgroup.card_dvd_of_surjective hφ).trans (Subgroup.card_subgroup_dvd_card _)
   have hbound : card2 3 I ≤ twoPart (Nat.card ↥(lemma102_fixSub 3 hdN)) :=
-    lemma102_twoPart_le_of_dvd (Nat.card_pos).ne' hcardI
+    I2018.twoPart_le_of_dvd (Nat.card_pos).ne' hcardI
   have hsqrt : Nat.sqrt (card2 3 J) = 2 ^ (6 * q.exponent) := by
     rw [hcard2, show 2 ^ (12 * q.exponent) = (2 ^ (6 * q.exponent)) ^ 2 by rw [← pow_mul]; ring_nf]
     exact Nat.sqrt_eq' _

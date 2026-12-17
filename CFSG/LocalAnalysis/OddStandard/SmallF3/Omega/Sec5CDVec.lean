@@ -70,18 +70,6 @@ theorem sec5c_supp_perm (σ : Equiv.Perm (Fin 6)) (v : Fin 6 → ZMod 2) :
     rw [h]
     exact (sec5c_mem_supp v k).mp hk
 
-theorem sec5c_permVec_add (σ : Equiv.Perm (Fin 6)) (v w : Fin 6 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := rfl
-
-theorem sec5c_permVec_single (σ : Equiv.Perm (Fin 6)) (j : Fin 6) :
-    permVec σ (Pi.single j 1) = Pi.single (σ j) 1 := by
-  funext k
-  by_cases hk : k = σ j
-  · subst hk
-    simp [permVec]
-  · have : σ.symm k ≠ j := fun h => hk (by rw [← h]; simp)
-    simp [permVec, hk, this]
-
 theorem sec5c_sum_eq_card (v : Fin 6 → ZMod 2) :
     ∑ j, v j = ((sec5c_supp v).card : ZMod 2) := by
   have h : ∀ j, v j = if j ∈ sec5c_supp v then 1 else 0 := by
@@ -101,9 +89,6 @@ theorem sec5c_isEvenVec_iff (v : Fin 6 → ZMod 2) :
     IsEvenVec v ↔ Even (sec5c_supp v).card := by
   unfold IsEvenVec
   rw [sec5c_sum_eq_card, ZMod.natCast_eq_zero_iff_even]
-
-theorem sec5c_sum_add (v w : Fin 6 → ZMod 2) : ∑ j, (v + w) j = ∑ j, v j + ∑ j, w j := by
-  simp [Finset.sum_add_distrib]
 
 theorem sec5c_sum_perm (σ : Equiv.Perm (Fin 6)) (v : Fin 6 → ZMod 2) :
     ∑ j, permVec σ v j = ∑ j, v j := by

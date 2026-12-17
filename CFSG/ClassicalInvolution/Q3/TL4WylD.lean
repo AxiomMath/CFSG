@@ -3,7 +3,11 @@ module
 import CFSG.ClassicalInvolution.Asc77.AscT8YC4Eng
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Lift
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Tri
-public import CFSG.ClassicalInvolution.Q3.TL4WylB2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
+import CFSG.ClassicalInvolution.Q3.Q3T8E4A
+public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
 
 public section
 
@@ -83,9 +87,9 @@ theorem vGrp_eq_of_members {W' K' J' : Subgroup G} {z' t' : G} (c : Q3CL.Thompso
 theorem isElemAbelian2_vGrp (c : Q3CL.Thompson.Ctx Ω W) (F : FrameData Ω W K J z t) :
     IsElemAbelian2 (vGrp F) 2 := by
   have hVa : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 1) = 1 :=
-    T8.mul_self_of_commute (F.hz 0).sq (F.hz 1).sq (zz_comm c F 0 1)
+    mul_self_of_commute (F.hz 0).sq (F.hz 1).sq (zz_comm c F 0 1)
   have hVb : (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 2) = 1 :=
-    T8.mul_self_of_commute (F.hz 0).sq (F.hz 2).sq (zz_comm c F 0 2)
+    mul_self_of_commute (F.hz 0).sq (F.hz 2).sq (zz_comm c F 0 2)
   have hVcomm : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 2) =
       (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 1) := by
     have h1 : Commute (F.zz 0 * F.zz 1) (F.zz 0) :=
@@ -94,15 +98,15 @@ theorem isElemAbelian2_vGrp (c : Q3CL.Thompson.Ctx Ω W) (F : FrameData Ω W K J
       Commute.mul_left (zz_comm c F 0 2) (zz_comm c F 1 2)
     exact (Commute.mul_right h1 h2).eq
   unfold vGrp
-  exact T7A.isElemAbelian2_closure_pair hVa hVb (frame_mul_ne_one F 0 1 (by decide))
-    (frame_mul_ne_one F 0 2 (by decide)) (fun h => F.hinj 1 2 (by decide) (mul_left_cancel h))
+  exact T7A.isElemAbelian2_closure_pair hVa hVb (Q3CL.Wyl.frame_mul_ne_one F 0 1 (by decide))
+    (Q3CL.Wyl.frame_mul_ne_one F 0 2 (by decide)) (fun h => F.hinj 1 2 (by decide) (mul_left_cancel h))
     hVcomm
 
 theorem frame_rep_le_centralizer (c : Q3CL.Thompson.Ctx Ω W) (F : FrameData Ω W K J z t)
     (i : Fin 4) : (F.ρ i).R ≤ Subgroup.centralizer ({z * t} : Set G) := by
   intro x hx
   rw [Subgroup.mem_centralizer_singleton_iff, zt_eq F]
-  exact commute_frame_prod_of_mem_DSet c F.ρ F.hadj F.hclos F.hz (F.ρ i).hR hx 0 1
+  exact Q3CL.Wyl.commute_frame_prod_of_mem_DSet c F.ρ F.hadj F.hclos F.hz (F.ρ i).hR hx 0 1
 
 theorem frame_xMem (hs : Std8Core Ω K J S R T W z t) (F : FrameData Ω W K J z t) (i : Fin 4) :
     T8.XMem Ω (z * t) (F.ρ i).K := by
@@ -138,7 +142,7 @@ theorem frame_secImg_nbr (h : TypeRFam r Ω) (hs : Std8Core Ω K J S R T W z t)
   have c := Q3CL.T8.ctxOf (partIHyp_of_std8 hs) hs.hW.1
   have hPN : (F.ρ j).R ≤ Subgroup.normalizer ((F.ρ i).K : Set G) := fun y hy =>
     T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant (F.ρ i).hK (hnt _ (F.ρ i).hK)
-      (F.hz i) (rep_le_centralizer_gen c (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij)))
+      (F.hz i) (Q3T8.Asc77.T8.rep_le_centralizer c (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij)))
         (F.hz i) hy)
   exact secImg_mem_omegaNbr (frame_xMem hs F i) (frame_xMem hs F j) (F.ρ j).hRK
     (frame_rep_le_centralizer c F j) hPN (frame_secImg_ne h hs F hij)

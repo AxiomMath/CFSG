@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C41PfG
 public import CFSG.Quasithin.Background.C48PfFourModPfGrp
 public import CFSG.Quasithin.Background.SmithA36
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,8 +49,8 @@ theorem exists_isPSL_of_parabolic {K P P₀ : Subgroup G} {n : ℕ} (hn4 : 4 ≤
       exact hS.2.2 (h2.trans (Subgroup.index_map_dvd _ hψs))
   obtain ⟨Pu, hPu⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) (by omega)
   have hUsyl : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ :=
-    hPu ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Pu
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hUsyl hS'syl
+    hPu ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Pu
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hUsyl hS'syl
   set θ₀ : ↥K →* SpecialLinearGroup (Fin n) (ZMod 2) :=
     (MulAut.conj g⁻¹).toMonoidHom.comp ψ with hθ₀def
   have hθ₀ : ∀ k, θ₀ k = g⁻¹ * ψ k * g := fun k => by
@@ -283,7 +284,7 @@ theorem c41InspH_of (hK0 : C41KZero G) (hA3 : A3Orbits G) : C41InspH G := by
   set W := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hW
   have h := hP.hyp
   have hKH : K ≤ H := le_of_mem_cComp hP.comp
-  have hKN : K ≤ Subgroup.normalizer (W : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (W : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   obtain ⟨he45, hpar, -⟩ := hc
   obtain ⟨n, hn4, hn5, hn, ⟨e⟩⟩ : ∃ n : ℕ, 4 ≤ n ∧ n ≤ 5 ∧ (n = 4 ∨ n = 5) ∧
       Nonempty (↥(autOn K W) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2))) := by

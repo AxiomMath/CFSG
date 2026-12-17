@@ -37,7 +37,7 @@ theorem l34g_orb_of_component {u x : G} {K I : Subgroup G}
     exact hIF.conjugate t
   · rintro J ⟨t, ht, rfl⟩ s hs
     refine ⟨t * s, (K ⊔ zpowers x).mul_mem ht hs, ?_⟩
-    exact l34g_conjugate_conjugate I t s
+    exact GF2Type.CenterFour.cj_conj_conj I t s
 
 variable {u x : G} {K : Subgroup G} {𝒪 : Set (Subgroup G)}
 

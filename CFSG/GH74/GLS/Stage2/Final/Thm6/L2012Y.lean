@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2YKey
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -159,7 +160,7 @@ theorem ykey_big' (f₁ : Factor Sb Rb L₁ L₂ r₁ r₂) (f₂ : Factor Sb Rb
     have h1 : Odd (orderOf (k₁ * k₂)⁻¹) := by
       rw [orderOf_inv]; exact odd_orderOf_mul_of_commute hk12c hk₁o hk₂o
     exact odd_orderOf_mul_of_commute (Commute.inv_left (show Commute (k₁ * k₂) w from hw12.symm)) h1 hwodd
-  have hu_one : u = 1 := eq_one_of_mul_self_of_odd hu2sq huo
+  have hu_one : u = 1 := eq_one_of_mul_self_of_odd_orderOf hu2sq huo
   have hwk : w = k₁ * k₂ := (inv_mul_eq_one.1 hu_one).symm
   have hew : e * w = w * e := hBe w (hWB hwW)
   have hww : w * w = 1 := by
@@ -174,7 +175,7 @@ theorem ykey_big' (f₁ : Factor Sb Rb L₁ L₂ r₁ r₂) (f₂ : Factor Sb Rb
       _ = k₁ * (k₂ * k₁⁻¹) * k₂⁻¹ := by group
       _ = k₁ * (k₁⁻¹ * k₂) * k₂⁻¹ := by rw [hk12c.inv_left.eq.symm]
       _ = 1 := by group
-  exact hw1 (eq_one_of_mul_self_of_odd hww hwodd)
+  exact hw1 (eq_one_of_mul_self_of_odd_orderOf hww hwodd)
 
 end Big
 
@@ -227,16 +228,6 @@ theorem inducedPGL2_subgroupOf {N L T : Subgroup X} {r : ℕ} (hL : L ≤ N) (hT
   have := hn'
   have := hn
   exact ⟨hn', F, iF, fF, hF, ⟨(QuotientGroup.congr c' c φ hcc).trans ψ⟩⟩
-
-omit [Group X] in
-theorem isSylowOf_subgroupOf [Group X] [Finite X] {N Sb : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf 2 Sb N) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (Sb.subgroupOf N) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hSN, hSp, hidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 h
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, hSp.of_equiv (Subgroup.subgroupOfEquivOfLe hSN).symm, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact hidx
 
 end Sub
 

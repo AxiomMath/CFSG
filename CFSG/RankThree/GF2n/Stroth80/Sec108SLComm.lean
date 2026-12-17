@@ -198,13 +198,13 @@ private theorem conj_mem_commutator (D : Sec108Data hc t Y) {r c : G}
     (hr : r ∈ Rt M (LB M Q B) t) (hcm : c ∈ ⁅hc.CN t, Rt M (LB M Q B) t⁆) :
     r * c * r⁻¹ ∈ ⁅hc.CN t, Rt M (LB M Q B) t⁆ := by
   have hN : conjSubgroup r (hc.CN t) = hc.CN t :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff''.mpr fun h =>
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_iff''.mpr fun h =>
       ⟨fun hh => by simpa only [inv_inv] using D.conj_mem_CN ((Rt M (LB M Q B) t).inv_mem hr) hh,
         fun hh => by
           have h1 := D.conj_mem_CN hr hh
           rwa [show r * (r⁻¹ * h * r) * r⁻¹ = h by group] at h1⟩)
   have hR : conjSubgroup r (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr)
   have hmap : conjSubgroup r ⁅hc.CN t, Rt M (LB M Q B) t⁆ =
       ⁅hc.CN t, Rt M (LB M Q B) t⁆ := by
     rw [show conjSubgroup r ⁅hc.CN t, Rt M (LB M Q B) t⁆ =
@@ -313,14 +313,14 @@ private theorem dot_stdSecond_stdFirst {K : Type} [Field K] : stdSecond K ⬝ᵥ
 
 private theorem det_one_add_vecMulVec_std {K : Type} [Field K] :
     (1 + Matrix.vecMulVec (stdFirst K) (stdSecond K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-  CFSG.CGT.Timmesfeld75.det_one_add_vecMulVec_of_dot (dot_stdSecond_stdFirst (K := K))
+  det_transv (dot_stdSecond_stdFirst (K := K))
 
 private theorem crossMatrix_transpose {K : Type} [Field K] (a : Fin 3 → K) :
     (CFSG.LinearAlgebra.crossMatrix a)ᵀ = -CFSG.LinearAlgebra.crossMatrix a := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [CFSG.LinearAlgebra.crossMatrix]
 
-private theorem crossMatrix_diag {K : Type} [Field K] (a : Fin 3 → K) :
+public theorem crossMatrix_diag {K : Type} [Field K] (a : Fin 3 → K) :
     ∀ i, CFSG.LinearAlgebra.crossMatrix a i i = 0 := by
   intro i
   fin_cases i <;> simp [CFSG.LinearAlgebra.crossMatrix]

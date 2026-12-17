@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Lem43
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +31,7 @@ theorem sq_of_inter (h : M4 O FA SD z S K₁ K₂) {x : G} (hxS : x ∈ S) (hx�
   have hsec : x ∈ secCent K₁ (O K₁) := h.cs₁ hx₂
   have : x ∈ S ⊓ ZsM O K₁ := ⟨hxS, hx₁, hsec⟩
   rw [(h.S_inf_Zs_comp (Or.inl rfl)).2] at this
-  rcases (mem_zpowers_of_sq h.z_sq).1 this with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 this with h1 | h1
   · rw [h1]; simp
   · rw [h1]; exact h.z_sq
 
@@ -54,7 +56,7 @@ theorem sd_data (h : M44 O FA SD z S K₁ K₂) {K : Subgroup G} (hK : K = K₁ 
     have h2 := mem_cj.1 this
     simpa [htinv] using h2
   refine h.fsd (Pm S K₁ K₂ ⊓ K) t h.P_pgroup.to_inf_left ⟨h.z_mem_P, h.z_mem_comp hK⟩
-    (fun x hx => centralizer_comm (h.K_le_C (h.comp_le hK hx.2)))
+    (fun x hx => commute_t_of_mem_C (h.K_le_C (h.comp_le hK hx.2)))
     (fun x hx hx2 => h.inv_comp hK hx.2 hx2) ht2 ?_ ?_ hsd
   · intro htP
     rcases h.inv_comp hK htP.2 ht2 with h1 | h1
@@ -76,7 +78,7 @@ theorem lemma44 (h : M44 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂)
   by_contra hno
   push Not at hno
   obtain ⟨g0, hg0S, hg0ne⟩ := hZ S h.S_top z h.z_mem_S h.z_sq h.z_ne
-    (fun s hs => (centralizer_comm (h.S_syl.1 hs)).symm)
+    (fun s hs => (commute_t_of_mem_C (h.S_syl.1 hs)).symm)
   obtain ⟨t₀, ht₀⟩ : ∃ t₀, t₀ = g0⁻¹ * z * g0 := ⟨_, rfl⟩
   rw [← ht₀] at hg0S hg0ne
   have ht₀conj : IsConj z t₀ := isConj_iff.2 ⟨g0⁻¹, by rw [ht₀]; simp⟩
@@ -210,7 +212,7 @@ theorem lemma44 (h : M44 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂)
     have : w ∈ P'' := hwP'' (Subgroup.mem_zpowers w)
     rw [hcP'', mem_cj] at this
     rw [hw']; exact this
-  have hcz : c' * z = z * c' := centralizer_comm hc'C
+  have hcz : c' * z = z * c' := commute_t_of_mem_C hc'C
   have hcz' : c'⁻¹ * z = z * c'⁻¹ := by
     calc c'⁻¹ * z = c'⁻¹ * z * (c' * c'⁻¹) := by group
       _ = c'⁻¹ * (z * c') * c'⁻¹ := by group

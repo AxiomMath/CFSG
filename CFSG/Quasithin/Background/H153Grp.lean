@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.H153Sext
 public import CFSG.Quasithin.Background.H153Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -279,10 +280,6 @@ theorem piM_surjective :
     Function.Surjective piM :=
   MonoidHom.range_eq_top.1 range_piM
 
-theorem card_perm_six : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_ker_piM :
     Nat.card piM.ker = 192 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup piM.ker
@@ -303,7 +300,7 @@ theorem conj_ksP_odd (c : Fin 64) :
     rw [mul_assoc]
     exact hasArr_mul hasArr_oddP (hasArr_mul (hasArr_ksP c) hasArr_oddP_inv)
   rw [ksConj_odd c c.2] at h
-  exact perm_eq_of_hasArr h (hasArr_ksP _)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_ksP _)
 
 theorem oddP_conj_KSp {k : S24} (hk : k ∈ KSp) : oddP * k * oddP⁻¹ ∈ KSp := by
   obtain ⟨c, rfl⟩ := mem_KSp_iff.1 hk
@@ -504,7 +501,7 @@ theorem tP_pow_three : tP ^ 3 = 1 := by
     hasArr_mul hasArr_tP (hasArr_mul hasArr_tP hasArr_tP)
   rw [tArr_cube] at h
   rw [show tP ^ 3 = tP * (tP * tP) by rw [pow_succ, pow_two, mul_assoc]]
-  exact perm_eq_of_hasArr h hasArr_one
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h hasArr_one
 
 theorem tP_ne_one : tP ≠ 1 := by
   intro h

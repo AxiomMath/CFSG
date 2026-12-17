@@ -279,3 +279,71 @@ theorem ModuleSpec.exists_pow_eq_pow_of_noFun (hp : p.Prime) (hp2 : p ≠ 2)
   exact hhker _ (D.pow_mem_center π hker hx) h0
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1420.WitFi24
+open CFSG.AGLEmbedding
+open CFSG.AGLEmbedding.CoverCore
+open scoped commutatorElement
+variable {K : Type} {X : Type} [Group K] [Group X] {p : ℕ} (D : ModuleSpec X p) (π : K →* X)
+
+public theorem exists_commForm_of_log (hp : p.Prime) (hπ : Function.Surjective π)
+    (hker : π.ker = Subgroup.center K) (f : K → ZMod p)
+    (hfmul : ∀ z w, z ∈ Subgroup.center K → z ^ p = 1 → w ∈ Subgroup.center K →
+      w ^ p = 1 → f (z * w) = f z + f w) :
+    ∃ B : Matrix (Fin D.n) (Fin D.n) (ZMod p),
+      B.transpose = -B ∧ (∀ j, (D.M j).transpose * B * D.M j = B) ∧
+      ∀ x ∈ D.span.comap π, ∀ y ∈ D.span.comap π, ∀ c d, π x = D.elt c → π y = D.elt d →
+        f ⁅x, y⁆ = ∑ i, c i * ∑ k, d k * B i k := by
+  have := Fact.mk hp
+  have hf1 : f 1 = 0 := by
+    have h0 := hfmul 1 1 (one_mem _) (one_pow p) (one_mem _) (one_pow p)
+    rwa [mul_one, left_eq_add] at h0
+  have hfinv : ∀ {u v : X}, u ∈ D.span → v ∈ D.span →
+      f (coverComm π hπ u v)⁻¹ = -f (coverComm π hπ u v) := by
+    intro u v hu hv
+    have h1 := D.coverComm_mem_center π hπ hker hu hv
+    have h2 := D.coverComm_pow π hπ hker hu hv
+    have h := hfmul _ _ (inv_mem h1) (by rw [inv_pow, h2, inv_one]) h1 h2
+    rw [inv_mul_cancel, hf1] at h
+    exact eq_neg_of_add_eq_zero_left h.symm
+  let b : (Fin D.n → ZMod p) → (Fin D.n → ZMod p) → ZMod p :=
+    fun c d => f (coverComm π hπ (D.elt c) (D.elt d))
+  have hb1 : ∀ c c' d, b (c + c') d = b c d + b c' d := fun c c' d => by
+    simp only [b, D.elt_add, D.coverComm_mul_left π hπ hker (D.elt_mem c') (D.elt_mem d)]
+    exact hfmul _ _ (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d))
+      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d))
+      (D.coverComm_mem_center π hπ hker (D.elt_mem c') (D.elt_mem d))
+      (D.coverComm_pow π hπ hker (D.elt_mem c') (D.elt_mem d))
+  have hb2 : ∀ c d d', b c (d + d') = b c d + b c d' := fun c d d' => by
+    simp only [b, D.elt_add, D.coverComm_mul_right π hπ hker (D.elt_mem c) (D.elt_mem d)
+      (D.elt_mem d')]
+    exact hfmul _ _ (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d))
+      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d))
+      (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d'))
+      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d'))
+  let B : Matrix (Fin D.n) (Fin D.n) (ZMod p) :=
+    Matrix.of fun i k => b (Pi.single i 1) (Pi.single k 1)
+  have hexp : ∀ c d, b c d = ∑ i, c i * ∑ k, d k * B i k := fun c d => by
+    rw [eq_sum_of_map_add (F := fun c => b c d) (fun c c' => hb1 c c' d) c]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [eq_sum_of_map_add (F := b (Pi.single i 1)) (hb2 (Pi.single i 1)) d]
+    rfl
+  refine ⟨B, ?_, fun j => ?_, ?_⟩
+  · ext i k
+    simp only [B, b, Matrix.transpose_apply, Matrix.neg_apply, Matrix.of_apply]
+    rw [coverComm_swap π hπ, hfinv (D.elt_mem _) (D.elt_mem _)]
+  · ext i k
+    have h1 : B i k = b (fun l => D.M j l i) (fun l => D.M j l k) := by
+      simp only [B, b, Matrix.of_apply, D.elt_col, D.elt_single,
+        D.coverComm_conj π hπ hker _ (D.a_mem_span i) (D.a_mem_span k)]
+    rw [h1, hexp]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  · intro x _ y _ c d hxc hyd
+    rw [commutatorElement_eq_coverComm π hπ hker, hxc, hyd]
+    exact hexp c d
+
+end CFSG.LocalAnalysis.GLTheoremA.H1420.WitFi24

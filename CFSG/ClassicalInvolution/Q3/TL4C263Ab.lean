@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Dat
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -142,7 +143,7 @@ theorem exists_nonabelian_three_of_lieModel_psl33 {H : Type} [Group H]
     (h : LieModel H .PSL 3 3 1) :
     ∃ P : Subgroup H, IsPGroup 3 ↥P ∧ ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 3 := charP_of_card_eq_prime_pow (p := 3) (f := 1)
     (by rw [← Nat.card_eq_fintype_card, hK])

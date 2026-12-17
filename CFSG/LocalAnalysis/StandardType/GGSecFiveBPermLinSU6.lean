@@ -25,9 +25,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Open CFSG.LieType.Universal
   Matrix Multiplicative
 open scoped MatrixGroups
 
-private theorem congr_apply_s6a {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (f : MulAut X) (y : Y) : (MulAut.congr e f) y = e (f (e.symm y)) := rfl
-
 private theorem fix_of_mem_ggAutomizer_s6a {G : Type} [Group G] {L Bs : Subgroup G} {x : G}
     (hxBs : x ∈ Bs) (hxL : L ≤ Subgroup.centralizer ({x} : Set G)) :
     ∀ φ ∈ ggAutomizer L Bs, φ ⟨x, hxBs⟩ = ⟨x, hxBs⟩ := by
@@ -56,7 +53,7 @@ private theorem exists_const_eta_of_mem_ggAutomizer_s6a {G : Type} [Group G] {p 
     rw [← hLA] at hu
     obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hu
     change (MulAut.congr eta) φ (eta ⟨x, hxBs⟩) = eta ⟨x, hxBs⟩
-    rw [congr_apply_s6a, MulEquiv.symm_apply_apply, hxfix φ hφ]
+    rw [congr_apply', MulEquiv.symm_apply_apply, hxfix φ hφ]
   have hconst : ∀ i j : Fin 4, eta ⟨x, hxBs⟩ i = eta ⟨x, hxBs⟩ j :=
     (forall_aPermutationFull_fix_iff (eta ⟨x, hxBs⟩)).mp hfix
   refine ⟨toAdd (eta ⟨x, hxBs⟩ 0), ?_, ?_⟩
@@ -121,7 +118,7 @@ private theorem perfect_and_card_J_s6a {G : Type} [Group G] {F : Type} [Field F]
     (hσJr : σJ.range = J) :
     ⁅J, J⁆ = J ∧ Nat.card ↥J = Nat.card SL(3, F) := by
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3)
       (by norm_num)
   have h1 : ⁅(⊤ : Subgroup SL(3, F)), (⊤ : Subgroup SL(3, F))⁆ = ⊤ :=
     hperf.commutator_eq_top

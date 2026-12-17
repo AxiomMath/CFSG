@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGPSLGraphAlgebra
 public import CFSG.LocalAnalysis.StandardType.GGPSLGraphPure
 public import CFSG.LocalAnalysis.StandardType.GGBlockEmbed
 public import CFSG.LocalAnalysis.StandardType.GGLocalFamilyCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.Ideal.Span
+import CFSG.Shared.Mathlib.RingTheory.Ideal.Span
 
 public section
 
@@ -33,7 +36,7 @@ private lemma pslB3b_exists_transversal {α : Type} [DecidableEq α] (P : Finset
         refine ⟨∅, Finset.empty_subset _, ?_⟩
         intro e he
         exact absurd he (Finset.notMem_empty e)
-      · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hP
+      · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hP
         by_cases hfa : f a = a
         ·
           have hfP' : ∀ e ∈ P.erase a, f e ∈ P.erase a := by
@@ -256,14 +259,14 @@ private lemma pslB3b_range_add_toLin' {n : ℕ} {K : Type} [Field K]
   refine le_antisymm (LinearMap.range_add_le _ _) (sup_le ?_ ?_)
   · rintro z ⟨x, rfl⟩
     refine LinearMap.mem_range.mpr ⟨p.mulVec x, ?_⟩
-    rw [LinearMap.add_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      Matrix.mulVec_mulVec, hp.eq, hqp, Matrix.zero_mulVec, add_zero]
-    exact (Matrix.toLin'_apply p x).symm
+    rw [LinearMap.add_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hp.eq, hqp, Matrix.zero_mulVec, add_zero]
   · rintro z ⟨x, rfl⟩
     refine LinearMap.mem_range.mpr ⟨q.mulVec x, ?_⟩
-    rw [LinearMap.add_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-      Matrix.mulVec_mulVec, hq.eq, hpq, Matrix.zero_mulVec, zero_add]
-    exact (Matrix.toLin'_apply q x).symm
+    rw [LinearMap.add_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hq.eq, hpq, Matrix.zero_mulVec, zero_add]
 
 private lemma pslB3b_rank_add_orth {n : ℕ} {K : Type} [Field K]
     {p q : Matrix (Fin n) (Fin n) K} (hp : IsIdempotentElem p) (hq : IsIdempotentElem q)
@@ -279,12 +282,12 @@ private lemma pslB3b_rank_add_orth {n : ℕ} {K : Type} [Field K]
     have hpq0 : Matrix.toLin' p z = 0 := by
       rw [← hy]
       change ((Matrix.toLin' p) ∘ₗ (Matrix.toLin' q)) y = 0
-      rw [← Matrix.toLin'_mul, hpq, map_zero]
-      rfl
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hpq, Matrix.mulVecLin_zero,
+        LinearMap.zero_apply]
     have hpz : Matrix.toLin' p z = z := by
       rw [← hx]
       change ((Matrix.toLin' p) ∘ₗ (Matrix.toLin' p)) x = Matrix.toLin' p x
-      rw [← Matrix.toLin'_mul, hp.eq]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hp.eq]
     rw [← hpz, hpq0]
   have hfin := Submodule.finrank_sup_add_finrank_inf_eq
     (LinearMap.range (Matrix.toLin' p)) (LinearMap.range (Matrix.toLin' q))
@@ -369,21 +372,6 @@ private lemma pslB3b_formAdj_formAdj {n : ℕ} {K : Type} [Field K] [Finite K] [
   have hGh : Matrix.transpose (G.map (RingHom.id K)) = G := by rw [hmapid, S.symm]
   exact Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) S.det_isUnit hGh a
 
-open scoped IsMulCommutative in
-private lemma pslB3b_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ pslAlg B, ∀ b ∈ pslAlg B, a * b = b * a := by
-  have hcommP : (Units.val '' ({B} : Set (GL (Fin n) K)) :
-      Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by
-    rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs ht
-    rw [hs, ht]
-  let : CommSemiring (pslAlg B) :=
-    haveI := Algebra.isMulCommutative_adjoin K hcommP
-    inferInstance
-  intro a ha b hb
-  have h := mul_comm (⟨a, ha⟩ : pslAlg B) (⟨b, hb⟩ : pslAlg B)
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
 private noncomputable def pslB3b_formAdjEquiv {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B) :
     Matrix (Fin n) (Fin n) K ≃ₗ[K] Matrix (Fin n) (Fin n) K where
@@ -399,7 +387,7 @@ private lemma pslB3b_blockDegree_star_mem {n : ℕ} {K : Type} [Field K] [Finite
     (e : Matrix (Fin n) (Fin n) K) (he : e ∈ pslAlg B) :
     blockDegree (pslAlg B) (formAdj (RingHom.id K) G e) = blockDegree (pslAlg B) e := by
   have hmemE : formAdj (RingHom.id K) G e ∈ pslAlg B := pslGraph_star_mem S e he
-  have hcomm := pslB3b_comm B
+  have hcomm := pslBPF_pslAlg_comm B
   have hS : (Subalgebra.toSubmodule (pslAlg B)).map
         (LinearMap.mulRight K (formAdj (RingHom.id K) G e)) =
       ((Subalgebra.toSubmodule (pslAlg B)).map (LinearMap.mulRight K e)).map
@@ -490,7 +478,7 @@ private noncomputable def pslB3b_thetaRingHom {n : ℕ} {K : Type} [Field K] [Fi
         formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K) *
           formAdj (RingHom.id K) G (b : Matrix (Fin n) (Fin n) K) := by
       rw [Geo.formAdj_mul (RingHom.id K) S.det_isUnit]
-      exact pslB3b_comm B (formAdj (RingHom.id K) G (b : Matrix (Fin n) (Fin n) K))
+      exact pslBPF_pslAlg_comm B (formAdj (RingHom.id K) G (b : Matrix (Fin n) (Fin n) K))
         (pslGraph_star_mem S b b.2) (formAdj (RingHom.id K) G (a : Matrix (Fin n) (Fin n) K))
         (pslGraph_star_mem S a a.2)
     exact h
@@ -513,7 +501,8 @@ private noncomputable def pslB3b_thetaRingHom {n : ℕ} {K : Type} [Field K] [Fi
 private noncomputable def pslB3b_thetaAlgHom {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} (S : PSLGraphSetting n K G B) :
     pslAlg B →ₐ[K] pslAlg B :=
-  AlgHom.mk (pslB3b_thetaRingHom S) (fun c => Subtype.ext (pslB3b_formAdj_algebraMap S c))
+  { pslB3b_thetaRingHom S with
+    commutes' := fun c => Subtype.ext (pslB3b_formAdj_algebraMap S c) }
 
 open scoped IsMulCommutative in
 private lemma pslB3b_typeII_even {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -585,7 +574,7 @@ private lemma pslB3b_typeII_even {n : ℕ} {K : Type} [Field K] [Finite K] [Char
             congrArg (fun x => formAdj (RingHom.id K) G a * x)
               (show e = formAdj (RingHom.id K) G e from hII.1.symm)
         _ = formAdj (RingHom.id K) G e * formAdj (RingHom.id K) G a :=
-            pslB3b_comm B (formAdj (RingHom.id K) G a) (pslGraph_star_mem S a ha)
+            pslBPF_pslAlg_comm B (formAdj (RingHom.id K) G a) (pslGraph_star_mem S a ha)
               (formAdj (RingHom.id K) G e) (pslGraph_star_mem S e heA)
         _ = formAdj (RingHom.id K) G (a * e) :=
             (Geo.formAdj_mul (RingHom.id K) S.det_isUnit a e).symm
@@ -800,58 +789,6 @@ private lemma pslB3b_units_card {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
       Ideal.span ({1 - ee i} : Set (pslAlg B)))ˣ => Units.mapEquiv E.toMulEquiv u)
     (Units.mapEquiv E.toMulEquiv).bijective, Nat.card_units F, hcard]
 
-private lemma pslB3bg2_mem_span_one_sub {R : Type*} [CommRing R] {ε : R}
-    (hε : IsIdempotentElem ε) (a : R) :
-    a * ε = 0 ↔ a ∈ Ideal.span ({1 - ε} : Set R) := by
-  constructor
-  · intro h
-    have ha : a = a * (1 - ε) := by rw [mul_sub, mul_one, h, sub_zero]
-    rw [ha]
-    exact Ideal.mul_mem_left _ a (Ideal.subset_span (Set.mem_singleton _))
-  · intro ha
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp ha
-    rw [hc, mul_assoc, mul_comm c, ← mul_assoc, IsIdempotentElem.one_sub_mul_self hε,
-      zero_mul]
-
-private lemma pslB3bg2_quot_equiv {R F : Type*} [CommRing R] [Field F]
-    (ε : R) (hε : IsIdempotentElem ε) (π : R →+* F) (hsurj : Function.Surjective π)
-    (hker : ∀ a, π a = 0 ↔ a * ε = 0) :
-    ∃ q : R ⧸ Ideal.span ({1 - ε} : Set R) ≃+* F,
-      ∀ a, q (Ideal.Quotient.mk _ a) = π a := by
-  classical
-  let I : Ideal R := Ideal.span ({1 - ε} : Set R)
-  have hzero : ∀ a ∈ I, π a = 0 := by
-    intro a ha
-    rw [hker a]
-    exact (pslB3bg2_mem_span_one_sub hε a).mpr ha
-  let f : R ⧸ I →+* F := Ideal.Quotient.lift I π hzero
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · intro x y hxy
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-      obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
-      rw [Ideal.Quotient.lift_mk, Ideal.Quotient.lift_mk] at hxy
-      rw [Ideal.Quotient.eq]
-      have h1 : π (a - b) = 0 := by rw [map_sub, hxy, sub_self]
-      rw [hker] at h1
-      exact (pslB3bg2_mem_span_one_sub hε (a - b)).mp h1
-    · intro y
-      obtain ⟨a, ha⟩ := hsurj y
-      exact ⟨Ideal.Quotient.mk I a, by rw [Ideal.Quotient.lift_mk, ha]⟩
-  refine ⟨RingEquiv.ofBijective f hf, ?_⟩
-  intro a
-  show f (Ideal.Quotient.mk I a) = π a
-  rw [Ideal.Quotient.lift_mk]
-
-private lemma pslB3bg2_pairwise_commute {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    (Units.val '' ({B} : Set (GL (Fin n) K)) : Set (Matrix (Fin n) (Fin n) K)).Pairwise
-      Commute := by
-  rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-  rw [Set.mem_singleton_iff] at hs ht
-  subst hs
-  subst ht
-  exact Commute.refl _
-
 open scoped IsMulCommutative in
 @[instance_reducible]
 private noncomputable def pslB3bg2_commRing {n : ℕ} {K : Type} [Field K]
@@ -888,13 +825,13 @@ private lemma pslB3bg2_dag_mul_eq_zero {n : ℕ} {K : Type} [Field K] [Finite K]
     have h1 : formAdj (RingHom.id K) G (formAdj (RingHom.id K) G a * e) = 0 := by
       rw [hz, hzero]
     rw [Geo.formAdj_mul (RingHom.id K) S.det_isUnit, pslB3b_formAdj_formAdj S a] at h1
-    rw [pslB3b_comm B (formAdj (RingHom.id K) G e) (pslGraph_star_mem S e he) a ha] at h1
+    rw [pslBPF_pslAlg_comm B (formAdj (RingHom.id K) G e) (pslGraph_star_mem S e he) a ha] at h1
     exact h1
   · intro hz
     have h1 : formAdj (RingHom.id K) G (a * formAdj (RingHom.id K) G e) = 0 := by
       rw [hz, hzero]
     rw [Geo.formAdj_mul (RingHom.id K) S.det_isUnit, pslB3b_formAdj_formAdj S e] at h1
-    rw [pslB3b_comm B e he (formAdj (RingHom.id K) G a) (pslGraph_star_mem S a ha)] at h1
+    rw [pslBPF_pslAlg_comm B e he (formAdj (RingHom.id K) G a) (pslGraph_star_mem S a ha)] at h1
     exact h1
 
 private lemma pslB3b_block_prod {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -1239,7 +1176,7 @@ private noncomputable def pslB3bkga_unitsEquivAlg {n : ℕ} {K : Type} [Field K]
           ((pslB3b_thetaRingHom S a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K) =
           ((pslB3b_thetaRingHom S a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K) *
             ((a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K) :=
-        pslB3b_comm B ((a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K) a.1.2
+        pslBPF_pslAlg_comm B ((a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K) a.1.2
           ((pslB3b_thetaRingHom S a.1 : pslAlg B) : Matrix (Fin n) (Fin n) K)
           (pslB3b_thetaRingHom S a.1).2
       apply Subtype.ext
@@ -1324,7 +1261,7 @@ private lemma pslB3bg1b_formAdj_mul_fixed {n : ℕ} {K : Type} [Field K] [Finite
         Geo.formAdj_mul (RingHom.id K) S.det_isUnit a.1 e.1
     _ = e.1 * formAdj (RingHom.id K) G a.1 := by rw [he]
     _ = formAdj (RingHom.id K) G a.1 * e.1 :=
-        (pslB3b_comm B (formAdj (RingHom.id K) G a.1)
+        (pslBPF_pslAlg_comm B (formAdj (RingHom.id K) G a.1)
           (pslGraph_star_mem S a.1 a.2) e.1 heA).symm
 
 private lemma pslB3bg1b_tau_involution {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -1403,7 +1340,7 @@ private lemma pslB3bg1b_tau_ne_one {n : ℕ} {K : Type} [Field K] [Finite K] [Ch
           Geo.formAdj_mul (RingHom.id K) S.det_isUnit a e.1
       _ = e.1 * formAdj (RingHom.id K) G a := by rw [hII.1]
       _ = formAdj (RingHom.id K) G a * e.1 :=
-          (pslB3b_comm B (formAdj (RingHom.id K) G a)
+          (pslBPF_pslAlg_comm B (formAdj (RingHom.id K) G a)
             (pslGraph_star_mem S a ha) e.1 heA).symm
       _ = a * e.1 := hmul
   exact hne hform

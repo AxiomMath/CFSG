@@ -62,7 +62,7 @@ theorem normalizer_le_of_strongThree (hS : Standing4 G) (hK3 : StronglyEmbeddedT
     (fun h => absurd h (by norm_num)) hr hAM hAr hY fun H htop hHM hrank => Or.inl ?_
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper hS.kProper htop
-  exact (hK3 _ (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore 3 ↥H))
+  exact (hK3 _ (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore 3 ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three)
     (two_le_pRank_quotient_pPrimeCore Nat.prime_three hrank) _
     (isStronglyPEmbedded_map_quotient_pPrimeCore Nat.prime_three hM hHM hrank)).2.2.2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Polar.Basic
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,12 +31,10 @@ theorem lineC_eq (x y : Fin 693) : lineC x.val y.val = #[x.val, y.val, ptIdx (uV
   simp only [uPts_get]
   rw [h2, h3, ← codeOf_add, ← codeOf_add, ← codeOf_add, uPos_normC, uPos_normC, uPos_normC]
 
-private theorem add_self_F4 : ∀ a : F4, a + a = 0 := by decide
-
 private theorem F4_cases : ∀ c : F4, c = 0 ∨ c = 1 ∨ c = F4.ω ∨ c = F4.ω ^ 2 := by decide
 
 theorem smul_add_smul_self (c : F4) (v : Fin 6 → F4) : c • v + c • v = 0 := by
-  rw [← add_smul, add_self_F4, zero_smul]
+  rw [← add_smul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_smul]
 
 theorem uVec_add_smul_ne_zero {x y : Fin 693} (hxy : x ≠ y) (c : F4) :
     uVec x + c • uVec y ≠ 0 := by
@@ -111,17 +110,6 @@ theorem mem_lineThru_iff {x y : Fin 693} (hxy : x ≠ y) (h : perp x y) (z : Fin
     · exact key F4.ω hz
     · exact key (F4.ω ^ 2) hz
 
-theorem normTab_get {c : ℕ} (hc : c < 4096) : (normTab ())[c]! = normC c := by
-  unfold normTab
-  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
-
-theorem scaleTab_get (a : ℕ) {c : ℕ} (hc : c < 4096) : (scaleTab a)[c]! = scaleC a c := by
-  unfold scaleTab
-  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
-
-theorem xor_lt_4096 {a b : ℕ} (ha : a < 4096) (hb : b < 4096) : a ^^^ b < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) ha hb
-
 theorem lineF_eq (x y : Fin 693) :
     lineF (normTab ()) (scaleTab 2) (scaleTab 3) x.val y.val = lineC x.val y.val := by
   have hx := codeOf_lt (uVec x)
@@ -136,8 +124,8 @@ theorem lineF_eq (x y : Fin 693) :
     exact codeOf_lt _
   unfold lineF lineC
   simp only [uPts_get]
-  rw [scaleTab_get 2 hy, scaleTab_get 3 hy, normTab_get (xor_lt_4096 hx hy),
-    normTab_get (xor_lt_4096 hx h2), normTab_get (xor_lt_4096 hx h3)]
+  rw [KC.Misc.Lines.scaleTab_get 2 hy, KC.Misc.Lines.scaleTab_get 3 hy, KC.Misc.Lines.normTab_get (xor_lt_4096 hx hy),
+    KC.Misc.Lines.normTab_get (xor_lt_4096 hx h2), KC.Misc.Lines.normTab_get (xor_lt_4096 hx h3)]
 
 theorem lineTab_get {x y : Fin 693} (h : perp x y) :
     (lineTab (perpTab ()))[x.val * 693 + y.val]! = lineC x.val y.val := by

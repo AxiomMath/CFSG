@@ -10,18 +10,9 @@ open scoped MatrixGroups
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
-private lemma eight_dvd_sq_sub_one_of_odd {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨r, hr⟩ := hq
-  have h : q ^ 2 - 1 = 4 * (r * (r + 1)) := by
-    have hsq : q ^ 2 = 4 * (r * (r + 1)) + 1 := by rw [hr]; ring
-    omega
-  obtain ⟨s, hs⟩ := Nat.even_mul_succ_self r
-  rw [h, hs]
-  exact ⟨s, by ring⟩
-
 private lemma even_mul_sq_sub_one_div_two {q : ℕ} (hq : Odd q) :
     Even (q * (q ^ 2 - 1) / 2) := by
-  have h8 : 8 ∣ q ^ 2 - 1 := eight_dvd_sq_sub_one_of_odd hq
+  have h8 : 8 ∣ q ^ 2 - 1 := Nat.eight_dvd_sq_sub_one_of_odd hq
   obtain ⟨t, ht⟩ := h8
   have h4 : 2 * 2 ∣ q * (q ^ 2 - 1) := ⟨2 * q * t, by rw [ht]; ring⟩
   rw [even_iff_two_dvd]
@@ -160,7 +151,7 @@ theorem sl2_quotient_of_double_cover {P L : Type} [Group P] [Finite P] [Group L]
       rw [hbot] at hmem
       exact Subgroup.mem_bot.mp hmem
     · exfalso
-      have hNodd : Odd (Nat.card (CFSG.oddCore P)) := CFSG.ABGLocalTools.odd_card_oddCore
+      have hNodd : Odd (Nat.card (CFSG.oddCore P)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
       have hdiv : Nat.card L ∣ Nat.card (CFSG.oddCore P) := by
         have h := Subgroup.card_map_dvd (CFSG.oddCore P) φ
         rw [htop] at h
@@ -169,7 +160,7 @@ theorem sl2_quotient_of_double_cover {P L : Type} [Group P] [Finite P] [Group L]
       have h2N : ¬ 2 ∣ Nat.card (CFSG.oddCore P) := hNodd.not_two_dvd_nat
       exact h2N (h2L.trans hdiv)
   have hcore : CFSG.oddCore P = O := by
-    have hOle' : O ≤ CFSG.oddCore P := CFSG.ABGLocalTools.le_oddCore_of_normal hOnorm hOodd
+    have hOle' : O ≤ CFSG.oddCore P := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hOnorm hOodd
     have hNm : Nat.card (CFSG.oddCore P) = m := by
       have hdvd1 : m ∣ Nat.card (CFSG.oddCore P) := by
         rw [← hOcard]
@@ -177,7 +168,7 @@ theorem sl2_quotient_of_double_cover {P L : Type} [Group P] [Finite P] [Group L]
       have hdvd2 : Nat.card (CFSG.oddCore P) ∣ 2 * m := by
         rw [← hcard]
         exact Subgroup.card_dvd_of_le hNle
-      exact eq_of_dvd_two_mul_of_odd hdvd1 hdvd2 CFSG.ABGLocalTools.odd_card_oddCore hm
+      exact eq_of_dvd_two_mul_of_odd hdvd1 hdvd2 GH74.GLS.SP.Local.zstar_odd_card_oddCore hm
     exact (Subgroup.eq_of_le_of_card_ge hOle' (by rw [hNm, hOcard])).symm
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hcore).trans eSL⟩
 

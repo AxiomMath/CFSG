@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S11b.Sec109SixFiveArith
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Rot
 import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -375,31 +377,9 @@ section TwoElementField
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem units_eq_one_of_card_eq_two (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : Nat.card Kˣ = 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact Subsingleton.elim u 1
-
-theorem two_eq_zero_of_card_eq_two (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : CharP K 2 := charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-  exact CharP.cast_eq_zero K 2
-
-theorem scalars_eq_bot_of_card_eq_two (hK : Nat.card K = 2) (n : ℕ) : scalars n K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, -, hA⟩
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hA, units_eq_one_of_card_eq_two hK c, Units.val_one, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem proj_injective_of_card_eq_two (hK : Nat.card K = 2) (n : ℕ) :
     Function.Injective (proj n K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_bot_of_card_eq_two hK]
+  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, EvenSporadicStandard.M22Std.P21L52.scalars_eq_bot hK]
 
 end TwoElementField
 
@@ -407,7 +387,7 @@ theorem four_le_localRank_three_SL {K : Type} [Field K] [Finite K] (hK : Nat.car
     {n : ℕ} (hn : 8 ≤ n) : 4 ≤ localRank 3 (Matrix.SpecialLinearGroup (Fin n) K) := by
   obtain ⟨X, hXN, hXc, hXe, hXcard⟩ := exists_elemAbelian_normalizer_radical (K := K) hn
   exact Sec9Excl.le_localRank_of_normalizes (by norm_num : 1 < 3)
-    (twoPlaneRadical_ne_bot (by omega)) (twoPlaneRadical_isPGroup (two_eq_zero_of_card_eq_two hK))
+    (twoPlaneRadical_ne_bot (by omega)) (twoPlaneRadical_isPGroup (HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK))
     hXc hXe hXcard hXN
 
 theorem lnTwoEvenRankFour : LnTwoEvenRankFour := by

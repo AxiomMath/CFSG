@@ -100,7 +100,7 @@ theorem exists_shortNode_of_linear3 {Ω : Set (Subgroup G)} {z : G} {K : Subgrou
   have hKY : K ≤ Yl := le_centralizingLayer c.hKz
   have hK₂Y : K₂ ≤ Yl := le_centralizingLayer hK₂
   refine ⟨Us, hUsperf, ?_, ?_, ?_⟩
-  · exact RouteD.Gaps.commutes_symm
+  · exact Commutes.symm
       (commutes_of_commutes_locImg_perfect c.hP1 hUsY hKY hUsperf fun x hx y hy => by
         rw [hUsimg] at hx
         obtain ⟨s, -, rfl⟩ := hx

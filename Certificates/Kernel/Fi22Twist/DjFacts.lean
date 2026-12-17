@@ -29,7 +29,7 @@ theorem dSub_card {j : ℕ} (hj : j < 5) : Nat.card (dSub j) = 27 :=
     (df_mem hj) (dj431009All j hj)
 
 theorem q2_card : Nat.card (Subgroup.closure (permsA 3510 (qGens 2))) = 729 := by
-  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) szA
+  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) szTX
     rowsT
   have hPP : ∀ k < 5, PP 3510 12 (key (GI k)) := fun k hk => (hget k hk).2
   obtain ⟨g0, -, g2, g3, -⟩ := GI_vals

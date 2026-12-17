@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S46Struct
 public import CFSG.Quasithin.MS93.S4AFAbs
 public import CFSG.Quasithin.MS93.S4AFSec
 public import CFSG.Quasithin.MS93.ML3Rec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,11 +36,6 @@ theorem dualMat_rootElt_mulVec_e0 {i j : Fin 3} (hij : i ≠ j) (hi : i ≠ 0) (
     all_goals rfl
   rw [this, mul_zero, Pi.single_zero, add_zero]
 
-theorem rootElt_mulVec_eq_add_single {i j : Fin 3} (hij : i ≠ j) (c : F) (u : Fin 3 → F) :
-    ((rootElt i j c : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u = u + Pi.single i (c * u j) := by
-  rw [coe_rootElt hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
-
 theorem dualMat_conj_mulVec {g₀ s : SL3 F} {c : Fin 3 → F} (hg₀ : dualMat g₀ *ᵥ ![1, 0, 0] = c)
     (hs : dualMat s *ᵥ ![1, 0, 0] = ![1, 0, 0]) : dualMat (g₀ * s * g₀⁻¹) *ᵥ c = c := by
   rw [dualMat_mul, dualMat_mul, ← hg₀, Matrix.mulVec_mulVec, Matrix.mul_assoc,
@@ -61,7 +58,7 @@ theorem eq_zero_of_forall_dualStab {c u : Fin 3 → F} (hc : c ≠ 0)
   have hj : ∀ i j : Fin 3, i ≠ j → i ≠ 0 → u' j = 0 := by
     intro i j hij hi
     have h := hfix (rootElt i j 1) (dualMat_rootElt_mulVec_e0 hij hi 1)
-    rw [rootElt_mulVec_eq_add_single hij, add_eq_left, one_mul] at h
+    rw [rootElt_mulVec hij, add_eq_left, one_mul] at h
     have := congrFun h i
     simpa using this
   have hu0 : u' = 0 := by
@@ -112,41 +109,11 @@ section Grp
 
 variable {𝔾 : Type} [Group 𝔾]
 
-theorem exists_mul_eq_of_mem_sup_of_conj {A B : Subgroup 𝔾}
-    (hBA : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A)
-    {x : 𝔾} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    refine ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ (hBA b₁ hb₁ a₂ ha₂), b₁ * b₂,
-      B.mul_mem hb₁ hb₂, by group⟩
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨b⁻¹ * a⁻¹ * b⁻¹⁻¹, hBA _ (B.inv_mem hb) _ (A.inv_mem ha), b⁻¹, B.inv_mem hb,
-      by group⟩
-
-theorem commutatorElement_mul_left_conj (g g' w : 𝔾) :
-    ⁅g * g', w⁆ = g * ⁅g', w⁆ * g⁻¹ * ⁅g, w⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right_conj (q l l' : 𝔾) :
-    ⁅q, l * l'⁆ = ⁅q, l⁆ * (l * ⁅q, l'⁆ * l⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 def commInSub (K W N : Subgroup 𝔾) (hKN : K ≤ Subgroup.normalizer (N : Set 𝔾)) : Subgroup 𝔾 where
   carrier := {g | g ∈ K ∧ ∀ w ∈ W, ⁅g, w⁆ ∈ N}
   one_mem' := ⟨K.one_mem, fun w _ => by rw [commutatorElement_one_left]; exact N.one_mem⟩
   mul_mem' := fun {g g'} hg hg' => ⟨K.mul_mem hg.1 hg'.1, fun w hw => by
-    rw [commutatorElement_mul_left_conj]
+    rw [commutatorElement_mul_left']
     exact N.mul_mem ((Subgroup.mem_normalizer_iff.mp (hKN hg.1) _).mp (hg'.2 w hw)) (hg.2 w hw)⟩
   inv_mem' := fun {g} hg => ⟨K.inv_mem hg.1, fun w hw => by
     have h := (Subgroup.mem_normalizer_iff.mp (hKN (K.inv_mem hg.1)) _).mp
@@ -175,7 +142,7 @@ theorem comm_mem_of_perfect {Lt A B : Subgroup 𝔾} (hperf : ⁅Lt, Lt⁆ = Lt)
     { carrier := {l | l ∈ Lt ∧ ⁅x, l⁆ ∈ A}
       one_mem' := ⟨Lt.one_mem, by rw [commutatorElement_one_right]; exact A.one_mem⟩
       mul_mem' := fun {l l'} hl hl' => ⟨Lt.mul_mem hl.1 hl'.1, by
-        rw [commutatorElement_mul_right_conj]
+        rw [cmE_mul_right]
         exact A.mul_mem hl.2 (hAn l hl.1 _ hl'.2)⟩
       inv_mem' := fun {l} hl => ⟨Lt.inv_mem hl.1, by
         have e : ⁅x, l⁻¹⁆ = l⁻¹ * ⁅x, l⁆⁻¹ * l⁻¹⁻¹ := by
@@ -565,7 +532,7 @@ theorem commutator_le_u : ⁅W, W'⁆ ≤ U := by
         h.comm_z_q hz (hW'.wQ h hkw)
       have hzv : z * v = v * z := h.comm_z_q hz (hW.wQ h hv)
       have e1 : ⁅v, (k : 𝔾) * w * (k : 𝔾)⁻¹⁆ = (k : 𝔾) * ⁅v, w⁆ * (k : 𝔾)⁻¹ := by
-        rw [ML3.conj_commutatorElement, hkve]
+        rw [conj_comm_eq, hkve]
         simp only [commutatorElement_def]
         calc v * ((k : 𝔾) * w * (k : 𝔾)⁻¹) * v⁻¹ * ((k : 𝔾) * w * (k : 𝔾)⁻¹)⁻¹
             = v * (z * ((k : 𝔾) * w * (k : 𝔾)⁻¹)) * z⁻¹ * v⁻¹ *
@@ -645,7 +612,7 @@ theorem commutator_q_le_u (hVW : ⁅V, W⁆ ≤ U) : ⁅W, Q⁆ ≤ U := by
       group
     have e1 : (l : 𝔾) * ⁅w, q⁆ * (l : 𝔾)⁻¹ = ⁅(l : 𝔾) * w * (l : 𝔾)⁻¹, q⁆ *
         ⁅(l : 𝔾) * w * (l : 𝔾)⁻¹, y⁆ := by
-      rw [ML3.conj_commutatorElement, hlq,
+      rw [conj_comm_eq, hlq,
         ML3.comm_mul_right hZQ hWQ hlw hq (h.vq hyV)]
     have hc : ⁅(l : 𝔾) * w * (l : 𝔾)⁻¹, y⁆ ∈ U :=
       hWV (Subgroup.commutator_mem_commutator hlw hyV)
@@ -703,7 +670,7 @@ theorem commutator_lt_le : ⁅W, Lt⁆ ≤ W := by
 omit [CharP F 2] in
 theorem conj_mem_commutator_lt {x : 𝔾} (hx : x ∈ ⁅W, Lt⁆) {k : 𝔾} (hk : k ∈ K) :
     k * x * k⁻¹ ∈ ⁅W, Lt⁆ :=
-  ML3.conj_mem_commutator (fun a ha => (Subgroup.mem_normalizer_iff.mp (hW.dual.1 hk) a).mp ha)
+  conj_mem_commutator_VL (fun a ha => (Subgroup.mem_normalizer_iff.mp (hW.dual.1 hk) a).mp ha)
     (fun b hb => (Subgroup.mem_normalizer_iff.mp (h.ltN hk) b).mp hb) hx
 
 omit [CharP F 2] in
@@ -820,7 +787,7 @@ theorem inf_z_le_u (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F)) {n 
       funext j
       obtain ⟨i, hij⟩ : ∃ i : Fin 3, i ≠ j := ⟨j + 1, by fin_cases j <;> decide⟩
       have := congrFun (hfix (rootElt i j 1)) i
-      rw [rootElt_mulVec_eq_add_single hij] at this
+      rw [rootElt_mulVec hij] at this
       simpa using this
     have h1 : β p = 1 := by
       rw [← ofAdd_toAdd (β p), h0, ofAdd_zero]
@@ -881,11 +848,11 @@ theorem u_le_commutator : U ≤ ⁅W, Lt⁆ := by
       group
     have h0'' : NU.coord (u * ((l : 𝔾) * u⁻¹ * (l : 𝔾)⁻¹)) = 0 := by rw [← e, h1, NU.coord_one]
     rw [NU.coord_mul hu hlu, NU.coord_conj l (U.inv_mem hu), NU.coord_inv hu, natAct_false,
-      hlg, huc, Matrix.mulVec_neg, rootElt_mulVec_eq_add_single (by decide)] at h0''
+      hlg, huc, Matrix.mulVec_neg, rootElt_mulVec (by decide)] at h0''
     have := congrFun h0'' 1
     simp [Matrix.vecHead, Matrix.vecTail] at this
   have hle := NU.le_of_invariant h.surj (H := ⁅U, Lt⁆)
-    (fun l y hy => ML3.conj_mem_commutator (fun a ha => h.conj_mem_u ha l.2)
+    (fun l y hy => conj_mem_commutator_VL (fun a ha => h.conj_mem_u ha l.2)
       (fun b hb => (Subgroup.mem_normalizer_iff.mp (h.ltN l.2) b).mp hb) hy)
     (Subgroup.commutator_mem_commutator hu hl) hcU hc1
   exact hle.trans (Subgroup.commutator_mono (h.uZ.trans hW.zW) le_rfl)
@@ -1037,7 +1004,7 @@ theorem last_struct (h : LastHyp K Q Lt U Z0 Z V ψ) {V₀ V₁ : Subgroup 𝔾}
       obtain ⟨w₁, hw₁, hz₁⟩ := h₁.exists_commutator_inv_mul_mem h hv₁
       have e₀ : v₀ = w₀ * (w₀⁻¹ * v₀) := by group
       have e₁ : v₁ = w₁ * (w₁⁻¹ * v₁) := by group
-      have hww : w₀ * w₁ = w₁ * w₀ := ML3.commute_of_commutator_eq_bot hbot hw₀ hw₁
+      have hww : w₀ * w₁ = w₁ * w₀ := comm_of_commutator_eq_bot hbot hw₀ hw₁
       have hc1 := h.comm_z_q hz₀ (h.vq (hW₁V hw₁))
       have hc2 := h.comm_z_q hz₀ (h.vq (h.zv hz₁))
       have hc3 := h.comm_z_q hz₁ (h.vq (hW₀V hw₀))
@@ -1105,10 +1072,10 @@ theorem last_struct (h : LastHyp K Q Lt U Z0 Z V ψ) {V₀ V₁ : Subgroup 𝔾}
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_conj
         (fun b hb a ha => hW₀n b (hW₁K hb) a ha) hxP
       have hc0 : ∀ y ∈ W₀, ∀ y' ∈ W₀, y * y' = y' * y := fun y hy y' hy' =>
-        ML3.commute_of_commutator_eq_bot hab₀ (h₀.commutator_lt_le h hy)
+        comm_of_commutator_eq_bot hab₀ (h₀.commutator_lt_le h hy)
           (h₀.commutator_lt_le h hy')
       have hc1 : ∀ y ∈ W₁, ∀ y' ∈ W₁, y * y' = y' * y := fun y hy y' hy' =>
-        ML3.commute_of_commutator_eq_bot hab₁ (h₁.commutator_lt_le h hy)
+        comm_of_commutator_eq_bot hab₁ (h₁.commutator_lt_le h hy)
           (h₁.commutator_lt_le h hy')
       have hbW : b ∈ Subgroup.centralizer (W₀ : Set 𝔾) := by
         rw [Subgroup.mem_centralizer_iff]

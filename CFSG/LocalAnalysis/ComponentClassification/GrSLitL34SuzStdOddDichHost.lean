@@ -12,6 +12,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2IV26Abs
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CenterData
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddZeroSuzStd
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,7 +67,7 @@ theorem isQuasisimple_map_pPrimeCore_and_odd_card_center_and_isL34Type {C : Type
     rw [hθ, MonoidHom.range_comp, Subgroup.range_subtype]
   have hker : θ.ker ≤ center ↥K := by
     rw [hθ]
-    exact CFSG.GH74.Generic.BProg.B2.Prop31.normal_le_center_of_odd hq inferInstance
+    exact Quasithin.Gold14610.normal_le_center_of_odd hq inferInstance
       (odd_card_ker_comp_subtype_pPrimeCore K)
   have hq' : IsQuasisimple ↥θ.range := by
     rw [hrange]
@@ -79,7 +83,7 @@ theorem isQuasisimple_map_pPrimeCore_and_odd_card_center_and_isL34Type {C : Type
       hq' θ.rangeRestrict θ.rangeRestrict_surjective (⊥ : Subgroup ↥K)
       (by rw [Subgroup.map_bot, Subgroup.card_bot]; exact ⟨0, by norm_num⟩)
       QuotientGroup.quotientBot hq
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm htype
+    exact Blueprint.LieModel.of_mulEquiv e.symm htype
   refine ⟨?_, ?_, ?_⟩
   · rwa [← hrange]
   · rwa [hrange] at hodd'
@@ -176,7 +180,7 @@ theorem false_of_isPComponent_field_of_l34Base
     Sol76.maximalTwoComponentSimple_at_of_solomonMaximal hCI hGA hsF hnF hoF h13 hK hJw
       (by omega) (not_psp4_of_suzONanFieldType hJtype) hJsol ht hJt
   have hZ : ∀ g : G, g ≠ 1 → g ∉ center G := fun g hg hgZ =>
-    hg (by rwa [CatLeaf.center_eq_bot_of_simple hna, mem_bot] at hgZ)
+    hg (by rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, mem_bot] at hgZ)
   obtain ⟨hst, hO⟩ := GrS5.isStandardSubgroup_of_cor211 hSch hK hZ hc hJc hJcp
     (fun t ht hJt => (hT9 t ht hJt).1) ((hT9 c hc hJc).2 hJrank)
     (hCField G hG J hJmm ⟨m, hm, hmev, hJL⟩)
@@ -243,7 +247,7 @@ theorem false_of_host_of_l34SuzOdd
       EvenSporadicStandard.Induction.three_le_pRank_of_cover_L3 (n := 2) le_rfl hKbtype
         (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
     have h3L : 3 ≤ pRank 2 ↥L :=
-      le_trans h3K (CFSG.GH74.GLS.Bg.pRank_subgroup_mono one_lt_two hKL)
+      le_trans h3K (RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two hKL)
     have h3M : 3 ≤ pRank 2 ↥M := by
       have h1 : pRank 2 ↥((M.subgroupOf (centralizer ({u} : Set G))).map
           (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({u} : Set G))))) =
@@ -262,7 +266,7 @@ theorem false_of_host_of_l34SuzOdd
   ·
     exact false_of_isPComponent_field_of_l34Base hSch hC5 hCI hGA h13 hCField hSField hG hu2 hMu hM
       (n := 4) le_rfl ⟨2, by norm_num⟩
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hF)
+      (Blueprint.LieModel.of_mulEquiv e.symm hF)
 
 end Host
 

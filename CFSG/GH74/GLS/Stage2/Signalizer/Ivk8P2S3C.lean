@@ -83,27 +83,6 @@ section L34
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_odd (hMin : MinIndexL34) (hInv : InvSec) {z : G}
-    {k : Kind} {S : Subgroup G} (hctx : Stage2Ctx G z k S) {J : Subgroup G}
-    (hq : IsQuasisimple ↥J) (hL : IsL34Quotient ↥J) : Odd (Nat.card ↥(center ↥J)) := by
-  by_contra hodd
-  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have heven : 2 ∣ Nat.card ↥(center ↥J) := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  obtain ⟨d, hd⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥J)) 2 heven
-  have hd2 : orderOf (((d : ↥J) : G)) = 2 := by
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hd]
-  have hle : J ≤ centralizer ({((d : ↥J) : G)} : Set G) := by
-    intro j hj
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp d.2 ⟨j, hj⟩)
-  obtain ⟨hs, hns⟩ := Gen.quasisimple_quot hq
-  have hsec : IsSection (↥J ⧸ center ↥J) ↥(centralizer ({((d : ↥J) : G)} : Set G)) :=
-    ⟨J.subgroupOf (centralizer ({((d : ↥J) : G)} : Set G)),
-      (QuotientGroup.mk' (center ↥J)).comp (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom,
-      (QuotientGroup.mk'_surjective _).comp (Subgroup.subgroupOfEquivOfLe hle).surjective⟩
-  have := hs
-  exact not_kindFactorAll_l34 hMin k hL (hInv G z k S hctx _ hd2 _ hns hsec)
-
 theorem exists_elementaryAbelian_card {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] [Finite Y]
     {k : ℕ} (hk : k ≤ pRank p Y) :
     ∃ E : Subgroup Y, IsElementaryAbelian p ↥E ∧ Nat.card ↥E = p ^ k := by
@@ -123,16 +102,8 @@ theorem exists_elementaryAbelian_card {p : ℕ} (hp : p.Prime) {Y : Type} [Group
   obtain ⟨A, hA, hAc⟩ := hmem
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) p
     (show p ^ k ∣ Nat.card ↥A by rw [hAc]; exact pow_dvd_pow p hk)
-  refine ⟨K.map A.subtype, isElementaryAbelian_of_le hA (Subgroup.map_subtype_le K), ?_⟩
+  refine ⟨K.map A.subtype, RankThree.PartOne.AlphaTheory.isElementaryAbelian_of_le_alpha hA (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective A.subtype_injective, hK]
-
-theorem le_pRank_of_card {p : ℕ} (hp : 1 < p) {H : Type} [Group H] [Finite H] (E : Subgroup H)
-    (hE : IsElementaryAbelian p ↥E) {k : ℕ} (hk : Nat.card ↥E = p ^ k) : k ≤ pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
 
 theorem isElementaryAbelian_of_injective {p : ℕ} {A Y : Type} [Group A] [Group Y]
     {E : Subgroup Y} (hE : IsElementaryAbelian p ↥E) (f : A →* Y) (hf : Function.Injective f)
@@ -221,26 +192,12 @@ theorem Em_eq_of_comps {H J : Subgroup G} (hJ : IsCompIn H J)
     have hKJ : K.map H.subtype = J :=
       h _ ⟨Subgroup.map_subtype_le K, by rw [hsub]; exact hK⟩
     rw [← hsub, hKJ]
-  rw [Em_def, hlayer, Subgroup.subgroupOf_map_subtype, inf_of_le_left hJ.1]
-
-theorem pPrimeCore_eq_center {J : Subgroup G} (hq : IsQuasisimple ↥J)
-    (hZ : Odd (Nat.card ↥(center ↥J))) : pPrimeCore 2 ↥J = center ↥J := by
-  refine le_antisymm ?_ (le_sSup ⟨inferInstance, ?_⟩)
-  · rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (pPrimeCore_normal (p := 2) (G := ↥J))
-      with htop | hle
-    · exfalso
-      have hcop : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 ↥J)) := pPrimeCore_coprime_card
-      rw [htop] at hcop
-      have hodd : Odd (Nat.card ↥(⊤ : Subgroup ↥J)) := Nat.coprime_two_left.mp hcop
-      rw [Subgroup.card_top] at hodd
-      exact quasisimple_not_odd hq hodd
-    · exact hle
-  · exact Nat.coprime_two_left.mpr hZ
+  rw [Final.Thm4.Em_eq, hlayer, Subgroup.subgroupOf_map_subtype, inf_of_le_left hJ.1]
 
 theorem lieModel_pPrimeCore {J : Subgroup G} (hq : IsQuasisimple ↥J)
     (hZ : Odd (Nat.card ↥(center ↥J))) (hL : IsL34Quotient ↥J) :
     LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 3 2 2 :=
-  CFSG.GH74.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq (pPrimeCore_eq_center hq hZ).symm) hL
 
 end L34

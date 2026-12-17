@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
 
 public section
 
@@ -15,62 +16,9 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
   ∀ (Y : Type) [Group Y] [Finite Y], CFSG.Open.IsQuasisimple Y →
     IsLThreeFour (Y ⧸ CFSG.pCore 3 Y) → IsLThreeFour Y ∨ IsSLThreeFour Y
 
-theorem isQuasisimple_of_mulEquiv' {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (h : CFSG.Open.IsQuasisimple H) : CFSG.Open.IsQuasisimple K := by
-  obtain ⟨hc, hs⟩ := h
-  refine ⟨?_, ?_⟩
-  · have : (commutator H).map e.toMonoidHom = commutator K := by
-      rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ e.surjective]
-    rw [← this, hc, Subgroup.map_top_of_surjective _ e.surjective]
-  · exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center H) (Subgroup.center K) e
-        (Subgroup.map_center_eq e))).mp hs
-
 section Quasisimple
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem isQuasisimple_quotient_of_glaPComponent {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
-    (hK : GLAPComponent p X K) :
-    CFSG.Open.IsQuasisimple (↥K ⧸ GLAPPrimeCore p ↥K) := by
-  set φ : ↥K →* ↥X ⧸ GLAPPrimeCore p ↥X :=
-    (QuotientGroup.mk' (GLAPPrimeCore p ↥X)).comp (Subgroup.inclusion hK.1) with hφ
-  have hinf := glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hK.2.1
-  have hker : φ.ker = GLAPPrimeCore p ↥K := by
-    ext k
-    have h1 : k ∈ GLAPPrimeCore p ↥K ↔ (k : G) ∈ GLAPPrimeCoreOf p K := by
-      unfold GLAPPrimeCoreOf
-      constructor
-      · intro h
-        exact Subgroup.mem_map.2 ⟨k, h, rfl⟩
-      · intro h
-        obtain ⟨k', hk', hkk⟩ := Subgroup.mem_map.1 h
-        have : k' = k := Subtype.ext hkk
-        exact this ▸ hk'
-    have h2 : (k : G) ∈ GLAPPrimeCoreOf p K ↔ (k : G) ∈ GLAPPrimeCoreOf p X := by
-      rw [← hinf]
-      exact ⟨fun h => ((Subgroup.mem_inf.1 h).2), fun h => Subgroup.mem_inf.2 ⟨k.2, h⟩⟩
-    have h3 : (k : G) ∈ GLAPPrimeCoreOf p X ↔ Subgroup.inclusion hK.1 k ∈ GLAPPrimeCore p ↥X := by
-      unfold GLAPPrimeCoreOf
-      constructor
-      · intro h
-        obtain ⟨x, hx, hxk⟩ := Subgroup.mem_map.1 h
-        have : x = Subgroup.inclusion hK.1 k := Subtype.ext hxk
-        exact this ▸ hx
-      · intro h
-        exact Subgroup.mem_map.2 ⟨_, h, rfl⟩
-    rw [h1, h2, h3, MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff]
-  have hrange : φ.range = (K.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
-    rw [hφ, MonoidHom.range_comp, Subgroup.inclusion_range]
-  have hq : CFSG.Open.IsQuasisimple ↥φ.range := by
-    have := hK.2.2.1.2.2
-    rw [← hrange] at this
-    exact this
-  have e : (↥K ⧸ GLAPPrimeCore p ↥K) ≃* ↥φ.range :=
-    (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivRange φ)
-  exact isQuasisimple_of_mulEquiv' e.symm hq
 
 end Quasisimple
 
@@ -112,7 +60,7 @@ theorem prop67_of_lemma31 (h31 : Lemma31) (hL34 : InputL34Cover) (_hON : InputON
   intro x hxB hx1 K hK hnslob hKM
   have hsc : IsSCp 3 ⊤ B := lemma23_proved G 4 3 hS B hB
   refine ⟨⟨x, hxB, hx1, hK⟩, ?_, hKM⟩
-  have hq := isQuasisimple_quotient_of_glaPComponent Nat.prime_three hK
+  have hq := LocalBalance.isQuasisimple_quot_of_component Nat.prime_three hK
   rcases h31 G 4 3 hS B hB.1 hsc x hxB hx1 K hK with h | h | h | h | h
   · exact absurd h hnslob
   · exact absurd (le_glbCore_of_isInGOne h) hKM

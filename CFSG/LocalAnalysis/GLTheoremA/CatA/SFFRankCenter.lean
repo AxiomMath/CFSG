@@ -1,11 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H2017LFacts
-public import CFSG.Open.GriessSchurMultipliers
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.GH74.Generic.BProg.B2.L2Cover
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.LieType.Steinberg.CentralExt.PSLAlternating
 
 public section
 
@@ -17,7 +17,7 @@ theorem I2017LieRankCenter_holds :
     I2017LieRankCenter := by
   intro Q _ _ hQ hcat z hz _
   have hqs : CFSG.IsQuasisimple Q :=
-    CFSG.GH74.GLS.Stage2.Local.isQuasisimple_of_perfect_simple' hQ.1 hQ.2
+    QuasithinUnique.Ch1.isQuasisimple_of_perfect_simple hQ.1 hQ.2
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   have fin : ∀ (X : Type) [Group X], Subsingleton (CFSG.Open.griessHopfMultiplier X) →
       (Q ⧸ Subgroup.center Q ≃* X) → z = 1 := by
@@ -52,7 +52,7 @@ theorem I2017LieRankCenter_holds :
           ((CFSG.PGLModel.projSLEquivStatedProj (M + 1) (GaloisField 2 1)).trans
             (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj (M + 1)
               (GaloisField 2 1)).symm)
-      obtain ⟨-, ⟨hm⟩⟩ := CFSG.Open.Thm.griess_schur_multipliers_psl 2 1 (M + 1) (by norm_num)
+      obtain ⟨-, ⟨hm⟩⟩ := LieType.Steinberg.CentralExt.SLClosed.griess_psl 2 1 (M + 1) (by norm_num)
         (by omega) (fun h => by omega)
       have hgcd : Nat.gcd (M + 1) (2 ^ 1 - 1) = 1 := by norm_num
       have hexc : CFSG.Open.griessPSLExceptional (M + 1) (2 ^ 1) = (1, 1) := by

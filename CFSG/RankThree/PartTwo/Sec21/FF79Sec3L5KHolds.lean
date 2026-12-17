@@ -2,21 +2,20 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34Aut
-public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5KSpec
 import CFSG.Adapters.StatedClassicalSmallOrders
+import Certificates.Kernel.LocalComp.L34KLFinal
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 open CFSG.ComponentClassification.PSL3Four CFSG.RankThree.PartTwo.Sec21.FF79.KL34
-  CFSG.RankThree.PartTwo.Sec21.FF79.KL35
 
 theorem ff79KL35a_holds :
     FF79KL35a := by
   intro E _ _ hE β hβ3 P hP hβP ⟨K, hK, hKβ⟩
   obtain ⟨ε₀⟩ := nonempty_equiv_of_stated E hE
-  obtain ⟨A₀, hA₀S, hA₀9, hinv, -⟩ := l35KLSpec
+  obtain ⟨A₀, hA₀S, hA₀9, hinv, -⟩ := CertificateChecks.KernelLC.L34KL.facts799526
   obtain ⟨ε, hεP, hεA⟩ := exists_equiv_map_eq ε₀ hP hA₀S hA₀9
   obtain ⟨r, hrR, hr, hpow⟩ := exists_aut_rep ε β
   have hr3 : r ^ 3 = 1 := (hpow 3).1 hβ3
@@ -68,7 +67,7 @@ theorem ff79KL35b_holds :
     FF79KL35b := by
   intro E _ _ hE β hβ3 hβn K hK hKβ g hg
   obtain ⟨ε⟩ := nonempty_equiv_of_stated E hE
-  obtain ⟨-, -, -, -, hout⟩ := l35KLSpec
+  obtain ⟨-, -, -, -, hout⟩ := CertificateChecks.KernelLC.L34KL.facts799526
   obtain ⟨r, hrR, hr, hpow⟩ := exists_aut_rep ε β
   have hr3 : r ^ 3 = 1 := (hpow 3).1 hβ3
   have hrS : r ∉ S := by

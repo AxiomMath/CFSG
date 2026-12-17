@@ -12,6 +12,10 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoGeneralLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_3
 
 public section
 
@@ -21,16 +25,6 @@ open CFSG CFSG.Open CFSG.StandardType CFSG.StandardType.ClassicalPosition Matrix
 open CFSG.ComponentClassification.CatalogueBLinearTwoFixed
 open CFSG.Open.StatedAPI
 
-private lemma ggJSt3_sigma_sq_one {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ2 : ∀ x, σ (σ x) = x) : σ ^ 2 = 1 := by
-  ext x
-  rw [pow_two]
-  exact hσ2 x
-
-private lemma ggJSt3_orderOf_sigma {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ : σ ≠ RingEquiv.refl K) (hσ2 : ∀ x, σ (σ x) = x) : orderOf σ = 2 :=
-  orderOf_eq_prime (ggJSt3_sigma_sq_one σ hσ2) hσ
-
 private lemma ggJSt3_coe_map {K : Type} [Field K] {N : ℕ} (σ : K ≃+* K) (a : GL (Fin N) K) :
     ((a.map σ.toRingHom : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)
       = (a : Matrix (Fin N) (Fin N) K).map σ := rfl
@@ -39,7 +33,7 @@ theorem exists_matrix_hilbert90 {K : Type} [Field K] [Finite K] {N : ℕ} (σ : 
     (hσ : σ ≠ RingEquiv.refl K) (hσ2 : ∀ x, σ (σ x) = x) (A : GL (Fin N) K)
     (hA : A * A.map σ.toRingHom = 1) :
     ∃ P : GL (Fin N) K, A = P⁻¹ * P.map σ.toRingHom := by
-  have hord : orderOf σ = 2 := ggJSt3_orderOf_sigma σ hσ hσ2
+  have hord : orderOf σ = 2 := ggOmW3_orderOf_sigma σ hσ hσ2
   have hAmat : (A : Matrix (Fin N) (Fin N) K) * ((A : Matrix (Fin N) (Fin N) K).map σ) = 1 := by
     have h := congrArg (fun x : GL (Fin N) K => (x : Matrix (Fin N) (Fin N) K)) hA
     simpa [ggJSt3_coe_map] using h
@@ -66,7 +60,7 @@ private lemma ggJSt3_hilbert90 {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
     (σ : K ≃+* K) (hσ : σ ≠ RingEquiv.refl K) (hσ2 : ∀ x, σ (σ x) = x) (A : GL ι K)
     (hA : A * A.map σ.toRingHom = 1) :
     ∃ P : GL ι K, A = P⁻¹ * P.map σ.toRingHom := by
-  have hord : orderOf σ = 2 := ggJSt3_orderOf_sigma σ hσ hσ2
+  have hord : orderOf σ = 2 := ggOmW3_orderOf_sigma σ hσ hσ2
   have hAmat : (A : Matrix ι ι K) * ((A : Matrix ι ι K).map σ) = 1 := by
     have h := congrArg (fun x : GL ι K => (x : Matrix ι ι K)) hA
     simpa [ggJSt3_coe_map] using h
@@ -88,36 +82,16 @@ private lemma ggJSt3_hilbert90 {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
   rw [map_inv, hmap, _root_.mul_inv_rev, inv_inv]
   group
 
-private lemma ggJSt3_map_pow {ι K L : Type} [Fintype ι] [DecidableEq ι] [Semiring K]
-    [Semiring L] (φ : K →+* L) (M : Matrix ι ι K) (n : ℕ) :
-    (M ^ n).map φ = (M.map φ) ^ n := by
-  have h := map_pow (RingHom.mapMatrix φ) M n
-  simpa only [RingHom.mapMatrix_apply] using h
-
-private lemma ggJSt3_isSemisimple {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0) (hM : M ^ n = 1) :
-    Module.End.IsSemisimple (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) := by
-  have hfpow : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) ^ n = 1 := by
-    have h1 : (M ^ n).map (algebraMap K (AlgebraicClosure K)) = 1 := by
-      rw [hM]
-      exact map_one (RingHom.mapMatrix (algebraMap K (AlgebraicClosure K)))
-    rw [← Matrix.toLin'_pow, ← ggJSt3_map_pow, h1]
-    exact map_one (Matrix.toLinAlgEquiv' (R := AlgebraicClosure K) (n := ι))
-  refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-    (p := (Polynomial.X : Polynomial (AlgebraicClosure K)) ^ n - 1) ?_ ?_
-  · exact (Polynomial.X_pow_sub_one_separable_iff.mpr hn).squarefree
-  · simp [Polynomial.aeval_X, hfpow]
-
 private lemma ggJSt3_eigDim_eq_rootMultiplicity {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (M : Matrix ι ι K) (n : ℕ) (hn : (n : AlgebraicClosure K) ≠ 0)
     (hM : M ^ n = 1) (l : AlgebraicClosure K) :
     eigDim M l = ((M.charpoly).map (algebraMap K (AlgebraicClosure K))).rootMultiplicity l := by
   have hf : Module.End.IsSemisimple
       (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))) :=
-    ggJSt3_isSemisimple M n hn hM
+    ggOmW3_isSemisimple M n hn hM
   have hchar : (Matrix.toLin' (M.map (algebraMap K (AlgebraicClosure K)))).charpoly =
       (M.charpoly).map (algebraMap K (AlgebraicClosure K)) := by
-    rw [Matrix.charpoly_toLin', Matrix.charpoly_map]
+    rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, Matrix.charpoly_map]
   unfold eigDim
   rw [← hchar, ← LinearMap.finrank_maxGenEigenspace_eq,
     Module.End.IsFinitelySemisimple.maxGenEigenspace_eq_eigenspace
@@ -192,7 +166,7 @@ private lemma ggJSt3_blockExp_map {ι F K : Type} [Fintype ι] [DecidableEq ι] 
     exact hnK ((algebraMap K (AlgebraicClosure K)).injective
       (by rw [map_natCast, h, map_zero]))
   have hMK : (M.map (algebraMap F K)) ^ n = 1 := by
-    rw [← ggJSt3_map_pow, hM]
+    rw [← ggJSt1_map_pow, hM]
     exact map_one (RingHom.mapMatrix (algebraMap F K))
   have hpoly : ((M.map (algebraMap F K)).charpoly).map (algebraMap K (AlgebraicClosure K)) =
       (M.charpoly).map (algebraMap F (AlgebraicClosure K)) := by
@@ -278,16 +252,6 @@ private lemma ggJSt3_descendGL_map {ι K : Type} [Fintype ι] [DecidableEq ι] [
   rw [Matrix.GeneralLinearGroup.val_map_apply,
     Matrix.GeneralLinearGroup.val_mkOfDetNeZero, ggJSt3_descendMatrix_map]
 
-private lemma ggJSt3_map_subtype_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (σ : K ≃+* K) (Y : GL ι ↥(fixedField K σ)) :
-    (Y.map (algebraMap ↥(fixedField K σ) K)).map σ.toRingHom =
-      Y.map (algebraMap ↥(fixedField K σ) K) := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.val_map_apply]
-  ext i j
-  simp only [Matrix.map_apply]
-  exact fixedField_coe K σ (Y i j)
-
 private lemma ggJSt3_descendMatrix_mul {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (σ : K ≃+* K) (M N : Matrix ι ι K)
     (hM : ∀ i j, σ (M i j) = M i j) (hN : ∀ i j, σ (N i j) = N i j) :
@@ -302,14 +266,14 @@ private lemma ggJSt3_descendMatrix_mul {ι K : Type} [Fintype ι] [DecidableEq �
 private noncomputable def ggJSt3_fixedGL_equiv {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (σ : K ≃+* K) : ↥(ggJSt3_fixedSubgroup (ι := ι) σ) ≃* GL ι ↥(fixedField K σ) where
   toFun X := ggJSt3_descendGL σ X.val X.property
-  invFun Y := ⟨Y.map (algebraMap ↥(fixedField K σ) K), ggJSt3_map_subtype_fixed σ Y⟩
+  invFun Y := ⟨Y.map (algebraMap ↥(fixedField K σ) K), ggOmW3_map_subtype_fixed σ Y⟩
   left_inv X := by
     apply Subtype.ext
     exact ggJSt3_descendGL_map σ X.val X.property
   right_inv Y := by
     apply Units.ext
     show (ggJSt3_descendGL σ (Y.map (algebraMap ↥(fixedField K σ) K))
-      (ggJSt3_map_subtype_fixed σ Y) : Matrix ι ι ↥(fixedField K σ)) =
+      (ggOmW3_map_subtype_fixed σ Y) : Matrix ι ι ↥(fixedField K σ)) =
         (Y : Matrix ι ι ↥(fixedField K σ))
     unfold ggJSt3_descendGL
     rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
@@ -401,7 +365,7 @@ private lemma ggJSt3_form_fixed {n : ℕ} {K : Type} [Field K] (σ : K ≃+* K)
       noncomm_ring
     rw [hassoc, hQσmul, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
   have hgoal : (Qᵀ * J * Q).map σ = Qᵀ * J * Q := by
-    simpa only [RingEquiv.coe_toRingHom, RingEquiv.toRingHom_eq_coe] using
+    simpa only [RingHom.coe_coe, RingEquiv.toRingHom_eq_coe] using
       ggJSt3_cancel_conj Pm ((Qᵀ * J * Q).map σ.toRingHom) (Qᵀ * J * Q) hdetPm
         (heq2.trans heq1.symm)
   simpa [hQ, hJ] using hgoal
@@ -428,7 +392,7 @@ private lemma ggJSt3_matrix_of_basis {n : ℕ} {F : Type} [Field F] [CharP F 2]
   rw [← hcol x, ← hcol y] at h1
   have h2 := congrArg (fun B => B (Pi.single x 1) (Pi.single y 1))
     (Matrix.toBilin'_comp J₀ P P)
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.toLin'_apply] at h2
+  simp only [LinearMap.BilinForm.comp_apply, Matrix.toBilin'_single, Matrix.mulVecLin_apply] at h2
   rw [← h2]
   exact h1
 
@@ -656,14 +620,6 @@ private lemma ggJSt3_statedSp_eq_gramIsometry {n : ℕ} {K : Type} [Field K] :
   rw [StatedSp]
   exact Subgroup.closure_eq (gramIsometry _)
 
-private lemma ggJSt3_cast_orderOf_ne_zero {K : Type} [Field K] [CharP K 2] {n : ℕ}
-    (h : Odd n) : (n : AlgebraicClosure K) ≠ 0 := by
-  have : CharP (AlgebraicClosure K) 2 :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  intro h0
-  have h2 : (2 : ℕ) ∣ n := (CharP.cast_eq_zero_iff (AlgebraicClosure K) 2 n).mp h0
-  exact (Nat.not_even_iff_odd.mpr h) (even_iff_two_dvd.mpr h2)
-
 private lemma ggJSt3_map_gram {n : ℕ} {F K : Type} [Field F] [Field K] [Algebra F K]
     (J₀ : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
     (J' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)
@@ -858,7 +814,7 @@ theorem descent_centralizer_Sp {K : Type} [Field K] [Fintype K] [CharP K 2] {n :
     ggJSt3_conj_gram_C C b' J₀ hC hb'J
   have hb₀mem : b₀ ∈ StatedSp n ↥K₀ := (mem_statedSp_iff).mpr hb₀J
   have hcard : Fintype.card K = Fintype.card ↥K₀ ^ 2 := by
-    have h := card_eq_fixedField_card_sq K σ (ggJSt3_orderOf_sigma σ hσ hσ2)
+    have h := card_eq_fixedField_card_sq K σ (ggOmW3_orderOf_sigma σ hσ hσ2)
     rwa [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at h
   have horder_b'' : orderOf b'' = orderOf b := by
     apply Nat.dvd_antisymm

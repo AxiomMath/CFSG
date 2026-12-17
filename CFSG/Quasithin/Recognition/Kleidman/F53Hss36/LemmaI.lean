@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaIBase
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaIAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,8 +30,8 @@ include C
 omit C in
 theorem stab_le_normalizer_Cv' (δ : Geo H M) :
     stab δ ≤ Subgroup.normalizer (F53B3.Cv δ : Set G) := fun _ hg =>
-  mem_normalizer_inf' (stab_le_normalizer_Vn δ hg)
-    (mem_normalizer_centralizer' (le_normalizer_oTwoRes (stab δ) hg))
+  mem_normalizer_inf_of_mem (stab_le_normalizer_Vn δ hg)
+    (mem_normalizer_centralizer_of_mem (le_normalizer_oTwoRes (stab δ) hg))
 
 theorem Iv_inf_Cv_le_Qv {ν δ : Geo H M} (hδ : δ ∈ nbrs ν) (hvδ : vtype δ = false) :
     Iv ν ⊓ F53B3.Cv δ ≤ Qv δ :=
@@ -35,22 +40,22 @@ theorem Iv_inf_Cv_le_Qv {ν δ : Geo H M} (hδ : δ ∈ nbrs ν) (hvδ : vtype �
 theorem Iv_inf_Cv_inf_centralizer_eq_bot {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν)
     {d : ↥(H ⊔ M)} (hdst : (d : G) ∈ stab ν) (hd3 : (d : G) ^ 3 = 1) (hdQ : (d : G) ∉ Qv ν) :
     Iv ν ⊓ F53B3.Cv δ ⊓ Subgroup.centralizer ({(d : G)} : Set G) = ⊥ := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
-  have hνδ : ν ∈ nbrs δ := mem_nbrs_comm hδ
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
+  have hνδ : ν ∈ nbrs δ := S42B1.nbrs_symm hδ
   refine eq_bot_of_normalizer_transitive_vertex C.hA hνδ (U := Iv ν ⊓ F53B3.Cv δ ⊓
     Subgroup.centralizer ({(d : G)} : Set G)) ?_ ?_ ?_
   · intro x hx
     exact Qv_le_inf C.hA hνδ (C.Iv_inf_Cv_le_Qv hδ hvδ hx.1)
   · intro ε hε ε' hε'
     obtain ⟨x, hxL, hxε⟩ := C.exists_oTwoRes_smul hε hε'
-    refine ⟨x, mem_normalizer_of_commute fun z hz => ?_, smul_eq_of_mem_stab (oTwoRes_le _ hxL),
+    refine ⟨x, sec8t84g3b_norm_of_cent fun z hz => ?_, smul_eq_of_mem_stab (oTwoRes_le _ hxL),
       hxε⟩
     exact (Subgroup.mem_centralizer_iff.mp hz.1.2.2) x hxL
   · intro ε hε ε' hε'
     obtain ⟨i, hi⟩ := C.cube_exists_pow_smul hν hε hε' hdst hd3 hdQ
     have hxe : ((d ^ i : ↥(H ⊔ M)) : G) = (d : G) ^ i := rfl
     have hxst : ((d ^ i : ↥(H ⊔ M)) : G) ∈ stab ν := by rw [hxe]; exact pow_mem hdst i
-    refine ⟨d ^ i, mem_normalizer_of_commute fun z hz => ?_, smul_eq_of_mem_stab hxst, hi⟩
+    refine ⟨d ^ i, sec8t84g3b_norm_of_cent fun z hz => ?_, smul_eq_of_mem_stab hxst, hi⟩
     have hc : Commute z (d : G) := Subgroup.mem_centralizer_singleton_iff.mp hz.2
     rw [hxe]
     exact ((hc.pow_right i).symm).eq
@@ -80,11 +85,11 @@ theorem card_Iv_inf_Cv_le {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ �
 
 theorem Iv_inf_Cv_inf_Zv {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν) :
     Iv ν ⊓ F53B3.Cv δ ⊓ Zv ν = Zv δ := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   apply le_antisymm
   · intro x hx
     have : x ∈ Zv ν ⊓ F53B3.Cv δ := ⟨hx.2, hx.1.2⟩
-    rwa [C.Zv_inf_Cv_eq hvδ (mem_nbrs_comm hδ)] at this
+    rwa [C.Zv_inf_Cv_eq hvδ (S42B1.nbrs_symm hδ)] at this
   · exact le_inf (le_inf ((C.Zv_le_Zv_of_mem_nbrs hν hδ).trans C.Zv_le_Iv) (C.Zv_le_Cv hvδ))
       (C.Zv_le_Zv_of_mem_nbrs hν hδ)
 
@@ -99,11 +104,11 @@ theorem Qv_centralizes_Zv {ν : Geo H M} (hν : vtype ν = true) {q z : G} (hq :
 theorem comm_Qv_mem_Zv {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν)
     (hrel : (Zv δ).relIndex (Iv ν ⊓ F53B3.Cv δ) = 2) {y q : G}
     (hy : y ∈ Iv ν ⊓ F53B3.Cv δ) (hq : q ∈ Qv ν) : y⁻¹ * q * y * q⁻¹ ∈ Zv δ := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   have hqs : q ∈ stab ν ⊓ stab δ := Qv_le_inf C.hA hδ hq
   have hqz := fun z hz => C.Qv_centralizes_Zv hν hq (z := z) hz
   have hqy : q * y * q⁻¹ ∈ Iv ν ⊓ F53B3.Cv δ := by
-    have hN := mem_normalizer_inf' (stab_le_normalizer_Iv ν hqs.1)
+    have hN := mem_normalizer_inf_of_mem (stab_le_normalizer_Iv ν hqs.1)
       (stab_le_normalizer_Cv' δ hqs.2)
     exact (Subgroup.mem_normalizer_iff.mp hN y).mp hy
   by_cases hyZ : y ∈ Zv ν
@@ -122,7 +127,7 @@ theorem comm_Qv_mem_Zv {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ n
           _ = q⁻¹ * (q * (q * y * q⁻¹) * q⁻¹) * q := by rw [h1]
           _ = q * y * q⁻¹ := by group
       exact hyZδ (h2 ▸ h)
-    have := inv_mul_mem_of_relIndex_two hrel hy hqy hyZδ hwZδ
+    have := index_two_inv_mul_mem hrel hy hqy hyZδ hwZδ
     have e : y⁻¹ * q * y * q⁻¹ = y⁻¹ * (q * y * q⁻¹) := by group
     rw [e]
     exact this
@@ -132,7 +137,7 @@ theorem comm_stab_mem_Zv {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈
     (hy : y ∈ Iv ν ⊓ F53B3.Cv δ) (hg : g ∈ stab ν) : y⁻¹ * g * y * g⁻¹ ∈ Zv ν := by
   have hQN : Qv ν ≤ Subgroup.normalizer (Kd ν : Set G) :=
     (pCoreOf_le 2 (stab ν)).trans (C.stab_le_normalizer_Kd ν)
-  obtain ⟨k, hk, q, hq, rfl⟩ := mem_sup_of_le_normalizer hQN (C.stab_le_Kd_sup hν hδ hg)
+  obtain ⟨k, hk, q, hq, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hQN (C.stab_le_Kd_sup hν hδ hg)
   have hz₁ := C.comm_Qv_mem_Zv hν hδ hrel hy hq
   have hz₂ : y⁻¹ * k * y * k⁻¹ ∈ Zv ν := by
     have := hk.2.2 y⁻¹ (Subgroup.inv_mem _ hy.1)
@@ -148,7 +153,7 @@ theorem comm_stab_mem_Zv {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈
 theorem Qv_centralizes_J {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν)
     (hrel : (Zv δ).relIndex (Iv ν ⊓ F53B3.Cv δ) = 2) {y q : G}
     (hy : y ∈ Iv ν ⊓ F53B3.Cv δ) (hq : q ∈ Qv ν) : y⁻¹ * q * y * q⁻¹ = 1 := by
-  obtain ⟨μ, hμ, hδμ⟩ := exists_mem_nbrs_ne C.hA ν hδ
+  obtain ⟨μ, hμ, hδμ⟩ := Stellmacher.exists_nbr_ne C.hA ν hδ
   obtain ⟨g, hgst, hgδ⟩ := stab_transitive_on_nbrs hδ hμ
   have hcZ : y⁻¹ * q * y * q⁻¹ ∈ Zv δ := C.comm_Qv_mem_Zv hν hδ hrel hy hq
   have hgq : (g : G) * q * (g : G)⁻¹ ∈ Qv ν :=
@@ -158,7 +163,7 @@ theorem Qv_centralizes_J {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈
     have := C.comm_stab_mem_Zv hν hδ hrel hy (Subgroup.inv_mem _ hgst)
     simpa [mul_assoc] using this
   have hcomm : ∀ a ∈ Zv ν, ∀ b ∈ Zv ν, a * b = b * a :=
-    isMulCommutative_subgroup_iff.mp (isElemAbelian_Zv C.hA ν).1
+    wsup_isMulCommutative_iff.mp (isElemAbelian_Zv C.hA ν).1
   have hcν : y⁻¹ * q * y * q⁻¹ ∈ Zv ν := C.Zv_le_Zv_of_mem_nbrs hν hδ hcZ
   obtain ⟨z, hzdef⟩ : ∃ z, z = y⁻¹ * ((g : G)⁻¹ * y * (g : G)) := ⟨_, rfl⟩
   rw [← hzdef] at hz
@@ -200,14 +205,14 @@ theorem Qv_comm_J {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs �
 theorem stab_le_normalizer_K {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν)
     (hrel : (Zv δ).relIndex (Iv ν ⊓ F53B3.Cv δ) = 2) :
     stab ν ≤ Subgroup.normalizer ((Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ) : Subgroup G) : Set G) := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   have hJN : Iv ν ⊓ F53B3.Cv δ ≤ Subgroup.normalizer (Zv ν : Set G) := fun x hx =>
     stab_le_normalizer_Zv C.hA ν
-      ((Qv_le_inf C.hA (mem_nbrs_comm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
+      ((Qv_le_inf C.hA (S42B1.nbrs_symm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
   have key : ∀ g ∈ stab ν, ∀ x ∈ Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ),
       g * x * g⁻¹ ∈ Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ) := by
     intro g hg x hx
-    obtain ⟨n, hn, j, hj, rfl⟩ := mem_sup_of_le_normalizer hJN hx
+    obtain ⟨n, hn, j, hj, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hJN hx
     have h1 : g * n * g⁻¹ ∈ Zv ν :=
       (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Zv C.hA ν hg) n).mp hn
     have h2 := C.comm_stab_mem_Zv hν hδ hrel hj hg
@@ -225,10 +230,10 @@ theorem stab_le_normalizer_K {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ
 theorem card_K {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν)
     (hrel : (Zv δ).relIndex (Iv ν ⊓ F53B3.Cv δ) = 2) :
     Nat.card ↥(Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ)) = 8 := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   have hJN : Iv ν ⊓ F53B3.Cv δ ≤ Subgroup.normalizer (Zv ν : Set G) := fun x hx =>
     stab_le_normalizer_Zv C.hA ν
-      ((Qv_le_inf C.hA (mem_nbrs_comm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
+      ((Qv_le_inf C.hA (S42B1.nbrs_symm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
   have h1 := relIndex_sup_eq_relIndex_inf_right hJN
   have hZ : Zv ν ⊓ (Iv ν ⊓ F53B3.Cv δ) = Zv δ := by
     rw [inf_comm, C.Iv_inf_Cv_inf_Zv hν hδ]
@@ -304,7 +309,7 @@ theorem false_of_Qv_centralizes {ν : Geo H M} (hν : vtype ν = true) {K : Subg
 
 theorem Iv_inf_Cv_eq {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbrs ν) :
     Iv ν ⊓ F53B3.Cv δ = Zv δ := by
-  have hvδ := vtype_false_of_mem_nbrs_true hδ hν
+  have hvδ := F53B3.vtype_nbr_of_true hδ hν
   have hZJ : Zv δ ≤ Iv ν ⊓ F53B3.Cv δ :=
     le_inf ((C.Zv_le_Zv_of_mem_nbrs hν hδ).trans C.Zv_le_Iv) (C.Zv_le_Cv hvδ)
   by_contra hne
@@ -326,18 +331,18 @@ theorem Iv_inf_Cv_eq {ν δ : Geo H M} (hν : vtype ν = true) (hδ : δ ∈ nbr
     omega
   have hJN : Iv ν ⊓ F53B3.Cv δ ≤ Subgroup.normalizer (Zv ν : Set G) := fun x hx =>
     stab_le_normalizer_Zv C.hA ν
-      ((Qv_le_inf C.hA (mem_nbrs_comm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
+      ((Qv_le_inf C.hA (S42B1.nbrs_symm hδ) (C.Iv_inf_Cv_le_Qv hδ hvδ hx)).2)
   have hKI : Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ) ≤ Iv ν := sup_le C.Zv_le_Iv inf_le_left
   have hKel : IsElemAbelian 2 (Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ)) :=
-    isElemAbelian_mono' hKI (C.isElemAbelian_Iv hδ)
+    RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hKI (C.isElemAbelian_Iv hδ)
   have hK8 := C.card_K hν hδ hrel
   have hKN := C.stab_le_normalizer_K hν hδ hrel
   have hKst : Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ) ≤ stab ν := fun x hx =>
-    (Qv_le_inf C.hA (mem_nbrs_comm hδ)
+    (Qv_le_inf C.hA (S42B1.nbrs_symm hδ)
       (C.Vn_le_Qv_self hvδ (Iv_le_Vn hδ (hKI hx)))).2
   have hQK : ∀ q ∈ Qv ν, ∀ x ∈ Zv ν ⊔ (Iv ν ⊓ F53B3.Cv δ), q * x * q⁻¹ = x := by
     intro q hq x hx
-    obtain ⟨n, hn, j, hj, rfl⟩ := mem_sup_of_le_normalizer hJN hx
+    obtain ⟨n, hn, j, hj, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hJN hx
     calc q * (n * j) * q⁻¹ = (q * n * q⁻¹) * (q * j * q⁻¹) := by group
       _ = n * j := by rw [C.Qv_centralizes_Zv hν hq hn, C.Qv_comm_J hν hδ hrel hj hq]
   exact C.false_of_Qv_centralizes hν hKel hK8 le_sup_left hKst hKN hQK

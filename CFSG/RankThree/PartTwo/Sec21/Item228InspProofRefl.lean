@@ -17,14 +17,6 @@ theorem apply_comm_of_commute {φ ψ : MulAut P} (hc : ψ * φ = φ * ψ) (a : P
   have h := congrArg (fun χ : MulAut P => χ a) hc
   simpa [MulAut.mul_apply] using h.symm
 
-theorem eq_one_of_eq_inv (hP3 : ∀ a : P, a ^ 3 = 1) {u : P} (h : u = u⁻¹) : u = 1 := by
-  have h3 := hP3 u
-  have h2 : u * u = 1 := by
-    calc u * u = u * u⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel u
-  calc u = u ^ 3 * (u * u)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, one_mul]
-
 theorem commOf_ne_of_commute [Finite P] (hP : ∀ a b : P, a * b = b * a)
     (hP3 : ∀ a : P, a ^ 3 = 1) {φ ψ : MulAut P} (hφ : IsReflectionOn φ) (hψ : IsReflectionOn ψ)
     (hc : ψ * φ = φ * ψ) (hne : φ ≠ ψ) : commOf φ ≠ commOf ψ := by
@@ -39,7 +31,7 @@ theorem commOf_ne_of_commute [Finite P] (hP : ∀ a b : P, a * b = b * a)
       rw [map_mul, map_inv, hb, ← apply_comm_of_commute hc, hb]
     have hinv := inv_of_mem_commOf hP hψψ hu
     rw [hψu] at hinv
-    have h1 := eq_one_of_eq_inv hP3 hinv
+    have h1 := Item222Proof.eq_one_of_eq_inv hP3 hinv
     rw [inv_mul_eq_one] at h1
     exact h1.symm
   have heq : fixedSubgroupOf φ = fixedSubgroupOf ψ := by

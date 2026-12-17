@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.LargeReeSimplePairGeneration
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,39 +17,10 @@ section CharTwo
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
 
-theorem neg_one_units_charTwo : (-1 : Kˣ) = 1 :=
-  Units.ext (CharTwo.neg_eq (1 : K))
-
-theorem weylElt_mul_canonicalRep_charTwo
-    (i : Fin τ.rank) (w : WeylGroup τ) :
-    weylElt τ K i 1 * canonicalRep (coxeterSystem τ) K w =
-      canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).simple i * w) := by
-  rw [weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [neg_one_units_charTwo, torusElt_one, one_mul]
-
-theorem canonicalRep_wordProd_mul_charTwo
-    (ω : List (Fin τ.rank)) (v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω * v) =
-      (ω.map fun i => weylElt τ K i 1).prod * canonicalRep (coxeterSystem τ) K v := by
-  induction ω with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_mul, List.map_nil, List.prod_nil, one_mul]
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← weylElt_mul_canonicalRep_charTwo, ih,
-      List.map_cons, List.prod_cons, mul_assoc]
-
-theorem canonicalRep_mul_charTwo
-    (w v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K (w * v) =
-      canonicalRep (coxeterSystem τ) K w * canonicalRep (coxeterSystem τ) K v := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd_mul_charTwo, canonicalRep_wordProd hω]
-
 theorem canonicalRep_mul_self_charTwo
     {w : WeylGroup τ} (hw : w * w = 1) :
     canonicalRep (coxeterSystem τ) K w * canonicalRep (coxeterSystem τ) K w = 1 := by
-  rw [← canonicalRep_mul_charTwo, hw, canonicalRep_one]
+  rw [← StandardType.KG87B.canonicalRep_mul_two, hw, canonicalRep_one]
 
 end CharTwo
 

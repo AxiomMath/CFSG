@@ -9,18 +9,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.RankThree.PartTwo.Sec4 CFSG.Assembly.LowTwoRank Matrix
 
-theorem l3b_exists_piField_true {K : Type} [Field K] [Finite K] (h : Nat.card K % 3 = 1) :
-    ∃ p f : ℕ, PiField true p f K ∧ ModThree true (p ^ f) := by
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpp, hn0⟩ := FiniteField.card K p
-  have hn : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn0
-  refine ⟨p, n, ⟨hpp, n.pos, ?_⟩, ?_⟩
-  · rw [piCard, Bool.cond_true, hn]
-  · rw [ModThree, Bool.cond_true]
-    rw [hn] at h
-    exact h
-
 theorem l3b_exists_piField_false {K : Type} [Field K] [Finite K] {q : ℕ}
     (hcard : Nat.card K = q ^ 2) (hq : q % 3 = 2) :
     ∃ p f : ℕ, q = p ^ f ∧ PiField false p f K ∧ ModThree false (p ^ f) := by

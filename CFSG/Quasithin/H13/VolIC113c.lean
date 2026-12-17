@@ -28,7 +28,7 @@ theorem asC113c_holds :
   intro G _ _ L T hT hTN hL m hm hA
   rcases hm with rfl | rfl
   ·
-    have hZ := blockZ_eq_bot_of_alt3 hL hA
+    have hZ := L246C127.Deg.blockZ_eq_bot_of_alt3 hL hA
     refine ⟨pCoreOf_eq_sup_of_alt3 hL hT hTN hA, ?_, alternatingNatural_of_isAltType
       (by decide) hL hA hZ, fun _ => nonempty_mulEquiv_alt4 hL hA, fun h => absurd h (by decide),
       fun q hq => ?_⟩

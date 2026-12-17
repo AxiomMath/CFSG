@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKRTa
 public import CFSG.Quasithin.Vol2.Ch10SecD211B
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -32,17 +33,11 @@ theorem H_le_of (cfg : B0KConfig G T L I H K M₁ J n m) {H₀ : Subgroup G} (hT
   rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow (sylow_of_le cfg cfg.hH.1.1), cfg.hHK]
   exact sup_le hK hT
 
-omit [Finite G] in
-theorem T_le_centralizer_Z (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
-  rw [Subgroup.le_centralizer_iff]
-  exact (Subgroup.closure_le _).mpr fun _ hz => hz.1.2
-
 theorem not_K_le_centralizer_Z (cfg : B0KConfig G T L I H K M₁ J n m) :
     ¬ K ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
   intro hK
   apply cfg.hZH
-  have hTZ := T_le_centralizer_Z T
+  have hTZ := A5.T_le_centralizer_omegaOneCenter T
   have hKT : conjClosure K T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     refine conjClosure_le fun t ht k hk => ?_
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTZ ht) (hK hk)) (Subgroup.inv_mem _ (hTZ ht))
@@ -57,7 +52,7 @@ theorem ffSet (h1022 : Stmt10_2_2) (cfg : B0KConfig G T L I H K M₁ J n m) {H�
     FFSet T K M₁ H₀ (conjClosure (quasithinOmegaOneCenter T) H₀) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsyl := sylow_of_le cfg hTH₀
-  have hQT : pCoreOf 2 M₁ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf (sylow cfg)
+  have hQT : pCoreOf 2 M₁ ≤ T := pCoreOf_le_of_isSylowTwoOf (sylow cfg)
   have ho2 : pCoreOf 2 M₁ ≤ pCoreOf 2 H₀ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hQT.trans hTH₀)
       (hH₀.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M₁))

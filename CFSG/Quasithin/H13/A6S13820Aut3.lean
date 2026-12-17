@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13820Aut2
 public import CFSG.Quasithin.H13.A6S13820AutBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,15 +17,12 @@ variable {G : Type} [Group G]
 noncomputable abbrev mk20 (K : Subgroup G) : ↥K →* ModO2 K :=
   QuotientGroup.mk' (CFSG.pCore 2 ↥K)
 
-theorem subgroupOf_le20 {A B K : Subgroup G} (h : A ≤ B) : A.subgroupOf K ≤ B.subgroupOf K :=
-  fun _ hx => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
-
 theorem mem_map_mk20 {K Y : Subgroup G} (hY : pCoreOf 2 K ≤ Y) (k : ↥K) :
     mk20 K k ∈ (Y.subgroupOf K).map (mk20 K) ↔ (k : G) ∈ Y := by
   constructor
   · rintro ⟨y, hy, hyk⟩
     have h := (QuotientGroup.eq (s := CFSG.pCore 2 ↥K)).1 hyk
-    rw [← Setting4.pCoreOf_subgroupOf_eq K] at h
+    rw [← subgroupOf_pCoreOf_eq K] at h
     have h' : (y : G)⁻¹ * k ∈ pCoreOf 2 K := Subgroup.mem_subgroupOf.mp h
     have e : (k : G) = y * ((y : G)⁻¹ * k) := by group
     rw [e]
@@ -142,15 +140,15 @@ theorem borelAut20 (h1334 : Stmt13_3_4) {H : Subgroup G}
       exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
   have hker : f.ker = CFSG.pCore 2 ↥K := QuotientGroup.ker_mk' _
   have hkerC : f.ker ≤ (Aut20.borelC20 T K V).subgroupOf K := by
-    rw [hker, ← Setting4.pCoreOf_subgroupOf_eq K]
-    exact Aut20.subgroupOf_le20 hOC
-  have hkerB : f.ker ≤ (Aut20.borel20 T K).subgroupOf K := hkerC.trans (Aut20.subgroupOf_le20 hCB)
+    rw [hker, ← subgroupOf_pCoreOf_eq K]
+    exact subgroupOf_le20 hOC
+  have hkerB : f.ker ≤ (Aut20.borel20 T K).subgroupOf K := hkerC.trans (subgroupOf_le20 hCB)
   have hCbNb : Cb ≤ Nb := by
     rw [hNbeq]
-    exact Subgroup.map_mono (Aut20.subgroupOf_le20 hCB)
+    exact Subgroup.map_mono (subgroupOf_le20 hCB)
   obtain ⟨kt, hkt⟩ :=
-    (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow le_top).2.1 ⟨t, ht.1⟩
-  refine ⟨?_, Subgroup.map_mono (Aut20.subgroupOf_le20 hTKC), hCbNb, ?_, ?_, ⟨kt, ?_⟩, ?_, ?_⟩
+    (isSylowTwoOf_of_isSylowTwo S.h13.sylow le_top).2.1 ⟨t, ht.1⟩
+  refine ⟨?_, Subgroup.map_mono (subgroupOf_le20 hTKC), hCbNb, ?_, ?_, ⟨kt, ?_⟩, ?_, ?_⟩
   ·
     refine A6S20.isSylowTwoOf_map_top (QuotientGroup.mk'_surjective _) ⟨le_top, ?_, ?_⟩
     · exact hsyl.2.1.comap_of_injective K.subtype Subtype.val_injective

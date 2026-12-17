@@ -14,15 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_minimal_not_le {S Y M : Subgroup G} (hSY : S ≤ Y) (hY : ¬ Y ≤ M) :
-    ∃ P : Subgroup G, S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M ∧
-      ∀ P' : Subgroup G, S ≤ P' → P' < P → P' ≤ M := by
-  obtain ⟨P, hP⟩ := (Set.toFinite {P : Subgroup G | S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M}).exists_minimal
-    ⟨Y, hSY, le_rfl, hY⟩
-  refine ⟨P, hP.prop.1, hP.prop.2.1, hP.prop.2.2, fun P' hSP' hlt => ?_⟩
-  by_contra hP'M
-  exact absurd (hP.2 ⟨hSP', hlt.le.trans hP.prop.2.1, hP'M⟩ hlt.le) (not_le_of_gt hlt)
-
 omit [Finite G] in
 theorem minParabolic_of_minimal {S P M : Subgroup G} (hsyl : IsSylowTwoOf S P) (hSM : S ≤ M)
     (hPM : ¬ P ≤ M) (hmin : ∀ P' : Subgroup G, S ≤ P' → P' < P → P' ≤ M)
@@ -74,26 +65,10 @@ theorem isSolvable_of_perfectCore_le {U T M V : Subgroup G} (h : MinParabolic U 
   rw [isSolvable_iff_perfectCore_eq_bot]
   exact le_bot_iff.1 (hle.trans h0.le)
 
-theorem omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ (T : Subgroup G) :
-    omegaOneCenterOf T ≤ omegaOneCenterOf (thompsonJ T) := by
-  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian T
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨⟨hxT, hxC⟩, hx2⟩
-  have hxA : x ∈ A₀ := by
-    have hxCA : x ∈ T ⊓ Subgroup.centralizer (A₀ : Set G) :=
-      ⟨hxT, Subgroup.centralizer_le hA₀.1 hxC⟩
-    have : x ∈ omegaOneOf (T ⊓ Subgroup.centralizer (A₀ : Set G)) :=
-      Subgroup.subset_closure ⟨hxCA, hx2⟩
-    rwa [← eq_omegaOneOf_centralizer hA₀] at this
-  have hxJ : x ∈ thompsonJ T := le_thompsonJ hA₀ hxA
-  refine Subgroup.subset_closure ⟨⟨hxJ, ?_⟩, hx2⟩
-  refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  exact Subgroup.mem_centralizer_iff.1 hxC y (thompsonJ_le T hy)
-
 theorem omegaOneCenterOf_baum (T : Subgroup G) :
     omegaOneCenterOf (baum T) = omegaOneCenterOf (thompsonJ T) := by
   have hJS : thompsonJ (baum T) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum T) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' T) inf_le_left
   apply le_antisymm
   · have h1 : omegaOneCenterOf (baum T) ≤
         omegaOneOf (baum T ⊓ Subgroup.centralizer (thompsonJ (baum T) : Set G)) := by
@@ -105,7 +80,7 @@ theorem omegaOneCenterOf_baum (T : Subgroup G) :
   · refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨⟨hxJ, hxC⟩, hx2⟩
     have hxE : x ∈ omegaOneCenterOf (thompsonJ T) := Subgroup.subset_closure ⟨⟨hxJ, hxC⟩, hx2⟩
-    refine Subgroup.subset_closure ⟨⟨(B6.thompsonJ_le_baum T) hxJ, ?_⟩, hx2⟩
+    refine Subgroup.subset_closure ⟨⟨(C5.thompsonJ_le_baum' T) hxJ, ?_⟩, hx2⟩
     refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
     exact (Subgroup.mem_centralizer_iff.1 hy.2 x hxE).symm
 

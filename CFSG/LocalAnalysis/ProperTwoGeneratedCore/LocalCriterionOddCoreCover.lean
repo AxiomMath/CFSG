@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeometryZS
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.Adapters.Involutions
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -15,23 +16,6 @@ open CFSG.SignalizerFunctor.Helpers CFSG.LargeEvenClassification.Helpers
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem involution_zpowers_elements {z a : G} (hz : orderOf z = 2)
-    (ha : a ∈ Subgroup.zpowers z) : a = 1 ∨ a = z := by
-  have hzneq : z ≠ 1 := by
-    intro heq
-    simp [heq] at hz
-  have hcard : Nat.card (Subgroup.zpowers z) = 2 :=
-    (Nat.card_zpowers z).trans hz
-  obtain ⟨other, _, hunique⟩ :=
-    (Nat.card_eq_two_iff' (1 : Subgroup.zpowers z)).mp hcard
-  have hzinternal : (⟨z, Subgroup.mem_zpowers z⟩ : Subgroup.zpowers z) ≠ 1 :=
-    fun heq => hzneq (congrArg Subtype.val heq)
-  by_cases hone : (⟨a, ha⟩ : Subgroup.zpowers z) = 1
-  · exact Or.inl (congrArg Subtype.val hone)
-  · exact Or.inr (congrArg Subtype.val
-      ((hunique _ hone).trans (hunique _ hzinternal).symm))
 
 theorem commuting_distinct_involutions_four_group {z w : G}
     (hz : orderOf z = 2) (hw : orderOf w = 2)

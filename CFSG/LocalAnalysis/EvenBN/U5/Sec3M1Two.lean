@@ -84,7 +84,7 @@ theorem Hyp.isSylowOf_U₁_N₁ (hd : d.Hyp) : IsSylowOf 2 d.U₁ d.N₁ := by
     exact Nat.not_even_iff_odd.2 (Nat.Even.sub_odd h1 h2 odd_one) ∘ (even_iff_two_dvd.2)
   have hne : (2 ^ f) ^ 4 - 1 ≠ 0 := fun e => hodd (e ▸ dvd_zero 2)
   rw [d.card_U₁, d.card_N₁, Nat.factorization_mul (by positivity) hne,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, ← pow_mul,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, pow_mul]
 
 omit [Finite G] in
@@ -164,7 +164,7 @@ theorem U₁_sup_D₁ (d : Data G h) :
   have e := d.η_injOn_N₁ (patSub_I₁_le_N₁sub hw) hgN hwe
   obtain ⟨c, α, rfl⟩ := exists_eq_uSU_mul_dHom hg (e ▸ hw)
   rw [map_mul]
-  exact mul_mem (mem_sup_left (d.η_uSU_mem c)) (mem_sup_right (d.η_dHom_mem α))
+  exact mul_mem (Subgroup.mem_sup_left (d.η_uSU_mem c)) (Subgroup.mem_sup_right (d.η_dHom_mem α))
 
 omit [Finite G] in
 theorem D₁_regular_U₁ (d : Data G h) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngReach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.TypeMax
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -30,13 +32,13 @@ theorem maximal_isTypeL (thm22 : Sol78Thm22At H) (hUH : Balance.UHered H) (hUp :
       · exact ⟨s', hS, hMq, hodd, hsc⟩
       · have hstd : StdBare M :=
           stdBare_of_maximal thm22 hkp hN hidx hmax (rc.rank _ hMq hRM fun h => absurd h hodd)
-        have hsol : SolStd M := solStd_of_inL_of_stdBare hmax.1 hstd
+        have hsol : SolStd M := InL.solStd hmax.1 hstd
         obtain ⟨s'', hs'', hsN⟩ := rc.evenOut s' hS H hUH N hN hidx hkp M hsol hMq hsc hodd
         exact (hnotN (rc.up_reach s'' hs'' _ hsN)).elim
     · exact (hUp.nu M hmax.1 s' hU hsc).elim
   · have hstd : StdBare M :=
       stdBare_of_maximal thm22 hkp hN hidx hmax (rc.rank _ hMq hRM fun _ => hsp)
-    have hsol : SolStd M := solStd_of_inL_of_stdBare hmax.1 hstd
+    have hsol : SolStd M := InL.solStd hmax.1 hstd
     exact (hnotN (rc.closure H hUH N hN hidx hkp M hsol hMq hRM hsp hLo hev)).elim
 
 theorem chain_link5b_isK (ih : BelowSec (Sol78PredS (S ++ Up ++ Lo)) H)

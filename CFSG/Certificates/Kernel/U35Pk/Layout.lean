@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.U35Pk
 public import CFSG.Certificates.Kernel.U35Pk.Prod
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem allL_get (f : ℕ → Bool) : ∀ (L : List ℕ), U35Pk.allL L f = true 
   | [], _, i, hi => absurd hi (Nat.not_lt_zero i)
   | x :: L, h, i, hi => by
     change bAnd(f x, U35Pk.allL L f) = true at h
-    rw [U35Pk.bAnd_eq, Bool.and_eq_true] at h
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h
     rcases i with _ | i
     · exact h.1
     · exact allL_get f L h.2 i (by rw [lenK_cons] at hi; omega)
@@ -131,7 +132,7 @@ theorem lo_window {lo : ℕ} (hi : ℕ) (hlo : lo < 2 ^ 1024) {p : ℕ} (h : p +
     (lo + 2 ^ 1024 * hi) / 2 ^ p % 2 ^ 8 = lo / 2 ^ p % 2 ^ 8 := by
   apply Nat.eq_of_testBit_eq
   intro b
-  rw [testBit_div_mod, testBit_div_mod, testBit_split _ hlo]
+  rw [testBit_ent, testBit_ent, testBit_split _ hlo]
   by_cases hb : b < 8
   · have : b + p < 1024 := by omega
     simp [hb, this]

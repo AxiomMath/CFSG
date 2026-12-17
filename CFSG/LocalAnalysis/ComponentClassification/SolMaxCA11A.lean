@@ -42,11 +42,11 @@ theorem exists_fixed_layer_seven {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 : e₀
     le_inf (hL₀J'.trans S.pair.1.2.1) (hL₀J.trans inf_le_right)
   obtain ⟨F, DF, hFJ, hF4, hFsq, hDF, hdisj, hFs, hFE⟩ :=
     exists_commuting_four_subgroup S.nine_le e S.le S.isPGroup S.card S.supp
-  have hsuppD : (coreImage e he₀J).support ⊆ D := by
+  have hsuppD : (coreImage e he₀J).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
-  have hDFc : DF ⊆ (coreImage e he₀J).supportᶜ := by
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
+  have hDFc : DF ⊆ (coreImage e he₀J).supportFinsetᶜ := by
     intro ω hω
     rw [Finset.mem_compl]
     intro h
@@ -59,14 +59,14 @@ theorem exists_fixed_layer_seven {e₀ : X} (he₀E : e₀ ∈ E) (he₀1 : e₀
     · intro ω hω
       refine hDFc ?_
       by_contra hωF
-      exact (Perm.mem_support.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
-  have hβ : Fintype.card ↥((coreImage e he₀J).supportᶜ : Finset (Fin 11)) = 7 := by
+      exact (Perm.mem_supportFinset_iff.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
+  have hβ : Fintype.card ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin 11)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
   set π := Fintype.equivFinOfCardEq hβ with hπdef
   set χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 7) := χ₀.trans π.altCongrHom
     with hχdef
   obtain ⟨κ, hκdef⟩ : ∃ κ : Fin 7 → Fin 11, ∀ i, κ i =
-      ((π.symm i : ↥((coreImage e he₀J).supportᶜ : Finset (Fin 11))) : Fin 11) :=
+      ((π.symm i : ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin 11))) : Fin 11) :=
     ⟨_, fun _ => rfl⟩
   have hκ : Function.Injective κ := by
     intro i j hij

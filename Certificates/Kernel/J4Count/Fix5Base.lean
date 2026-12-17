@@ -5,6 +5,7 @@ public import Certificates.Kernel.J4Q.D4K
 public import CFSG.Certificates.Kernel.J4FiveSound
 public import Certificates.Kernel.J4Count.ChecksFive
 public import Certificates.Kernel.J4Count.SuborbBase
+import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 
 @[expose] public section
 
@@ -19,8 +20,6 @@ open CertificateChecks.KernelJ4Q CFSG.QuasithinUnique.A5
 open scoped Classical
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem hM5 : MatFacts := CertificateChecks.KernelJ4Q.matFacts
 
 theorem conj_sq_of_coe {G : Type*} [Group G] {K : Subgroup G} {a b : K}
     (h : (a : G) * b * (a : G)⁻¹ = (b : G) ^ 2) : a * b * a⁻¹ = b ^ 2 :=
@@ -80,14 +79,14 @@ theorem mem_pts_iff {p : Row} : p ∈ x0PtSet ↔ ∃ i < 14, p = ptsV i := by
 
 theorem toVec_eq_toVecD (p : V2) : p.toVec = toVecD 112 (v2N p) := by
   funext j
-  rw [V2.toVec_apply, toVecD_apply, testBit_v2N p (by omega)]
+  rw [V2.toVec_apply, toVecD_apply, CFSG.KC.J4Q.testBit_V2 p (by omega)]
 
 theorem ptsV_eq {i : ℕ} (hi : i < 14) : ptsV i = toRow (toVecD 112 (getN 0 XPTS i)) := by
   unfold ptsV
   rw [toVec_eq_toVecD, v2N_pV hi]
 
 theorem ptsV_zero : ptsV 0 = v := by
-  have h : pV 0 = rootV := v2N_inj (by rw [v2N_pV (by norm_num)]; exact Nat.eq_of_beq_eq_true pts_root)
+  have h : pV 0 = rootV := CFSG.KC.J4Q.v2N_inj (by rw [v2N_pV (by norm_num)]; exact Nat.eq_of_beq_eq_true pts_root)
   unfold ptsV
   rw [h, v_eq_root]
 
@@ -99,8 +98,8 @@ theorem inv_smul_ptsV {l i j : ℕ} (hl : l < 16) (hi : i < 14) (hj : j < 14)
   have he := x0All_enc hl
   have hv : v2N (frApply (frTable (x0AllRows[l]!)) (pV i)) = v2N (pV j) := by
     rw [v2N_frApply hK he.1 (pV_wf hi), he.2, v2N_pV hi, v2N_pV hj, h]
-  have e := v2N_inj hv
-  rw [← ofRow_inj, inv_smul_row, ← QT.Mx_apply, Mx_x0Gen hM5 hl]
+  have e := CFSG.KC.J4Q.v2N_inj hv
+  rw [← ofRow_inj, inv_smul_row, ← QT.Mx_apply, Mx_x0Gen CertificateChecks.KernelJ4Q.matFacts hl]
   change Matrix.vecMul (pV i).toVec (CFSG.Sporadic.J4.rowsMatrix (x0AllRows[l]!)) = (pV j).toVec
   rw [← e, frApply_toVec_eq_vecMul]
 
@@ -188,9 +187,9 @@ theorem nVec_spec {p : V2} (hp : p.wf = true) :
 
 theorem nElt_fix_of {p : V2} (hp : p.wf = true) (h : nVec (v2N p) = v2N p) :
     nElt • toRow p.toVec = toRow p.toVec := by
-  have e := v2N_inj ((nVec_spec hp).trans h)
+  have e := CFSG.KC.J4Q.v2N_inj ((nVec_spec hp).trans h)
   have e2 : nElt⁻¹ • toRow p.toVec = toRow p.toVec := by
-    rw [← ofRow_inj, inv_smul_row, ← QT.Mx_apply, Mx_nElt hM5]
+    rw [← ofRow_inj, inv_smul_row, ← QT.Mx_apply, Mx_nElt CertificateChecks.KernelJ4Q.matFacts]
     change Matrix.vecMul p.toVec (CFSG.Sporadic.J4.rowsMatrix nRows) = p.toVec
     rw [← frApply_toVec_eq_vecMul, e]
   rw [← e2, smul_inv_smul, e2]
@@ -212,7 +211,7 @@ theorem nElt_fix_q1 : nElt • q1Row = q1Row := by
 
 theorem nElt_conj' :
     nElt * fiveElt * nElt⁻¹ = fiveElt ^ 2 := by
-  rw [mul_inv_eq_iff_eq_mul, nElt_conj hM5]
+  rw [mul_inv_eq_iff_eq_mul, nElt_conj CertificateChecks.KernelJ4Q.matFacts]
 
 theorem qA_eq : qA = toRow (toVecD 112 QAN) := by
   rw [qA, ptsV_eq (by norm_num), Nat.eq_of_beq_eq_true qan_eq]
@@ -220,7 +219,7 @@ theorem qA_eq : qA = toRow (toVecD 112 QAN) := by
 section Orbits
 
 theorem qA_mem : qA ∈ orbit J v := by
-  obtain ⟨g, -, hg⟩ := exists_of_mem_pts hM5 qA_mem_pts
+  obtain ⟨g, -, hg⟩ := exists_of_mem_pts CertificateChecks.KernelJ4Q.matFacts qA_mem_pts
   refine ⟨g, ?_⟩
   change g • v = _
   rw [v_eq_root]
@@ -233,7 +232,7 @@ noncomputable abbrev S0 : Subgroup J := X0Sub ⊓ stabilizer J v
 noncomputable abbrev S1 : Subgroup J := S0 ⊓ stabilizer J q1Row
 
 theorem card_S0 : Nat.card S0 = 480 := by
-  have h := card_X0Sub_stabilizer hM5
+  have h := card_X0Sub_stabilizer CertificateChecks.KernelJ4Q.matFacts
   have hsub : S0.subgroupOf X0Sub = stabilizer X0Sub w₀ := by
     ext ⟨g, hg⟩
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_stabilizer_iff]

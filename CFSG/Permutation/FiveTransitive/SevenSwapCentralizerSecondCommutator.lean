@@ -15,7 +15,7 @@ private theorem of_fixed_embedding
     (t : Equiv.Perm F) (e : Fin 4 ↪ Function.fixedPoints t) :
     ∃ d : commutator (Subgroup.centralizer ({t} : Set (Equiv.Perm F))),
       d ∈ commutator (commutator (Subgroup.centralizer ({t} : Set (Equiv.Perm F)))) ∧
-      orderOf (d.val : Equiv.Perm F) = 2 ∧ (d.val : Equiv.Perm F).support.card = 4 ∧
+      orderOf (d.val : Equiv.Perm F) = 2 ∧ (d.val : Equiv.Perm F).supportFinset.card = 4 ∧
       Nat.card (Function.fixedPoints (d.val : Equiv.Perm F)) = Nat.card F - 4 := by
   let C := Subgroup.centralizer ({t} : Set (Equiv.Perm F))
   let e' : Fin 4 ↪ F := e.trans (Function.Embedding.subtype _)
@@ -54,9 +54,9 @@ theorem exists_double_swap
       d ∈ commutator (commutator (Subgroup.centralizer ({t} : Set (Equiv.Perm F)))) ∧
       orderOf (d.val : Equiv.Perm F) = 2 ∧
       Nat.card (Function.fixedPoints (d.val : Equiv.Perm F)) = 3 ∧
-      (d.val : Equiv.Perm F).support.card = 4 := by
+      (d.val : Equiv.Perm F).supportFinset.card = 4 := by
   have hfix : Fintype.card (Function.fixedPoints t) = 5 := by
-    rw [t.card_fixedPoints, t.sum_cycleType, Equiv.Perm.card_support_eq_two.mpr ht,
+    rw [t.card_fixedPoints, t.sum_cycleType, Equiv.Perm.card_supportFinset_eq_two.mpr ht,
       ← Nat.card_eq_fintype_card, hseven]
   obtain ⟨e⟩ : Nonempty (Fin 4 ↪ Function.fixedPoints t) :=
     Function.Embedding.nonempty_of_card_le (by simp [hfix])

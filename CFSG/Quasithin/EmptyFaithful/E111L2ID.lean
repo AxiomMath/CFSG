@@ -36,10 +36,6 @@ theorem le_normalizer_conjFam [Finite G] (R Z : Subgroup G) :
     R ≤ Subgroup.normalizer ((sSup (conjFam R Z) : Subgroup G) : Set G) :=
   le_normalizer_sSup fun _ hr _ hZ' => conj_conjFam hr hZ'
 
-theorem conjSub_inv_conjSub (g : G) (Z : Subgroup G) :
-    A1b.conjSub g⁻¹ (A1b.conjSub g Z) = Z := by
-  rw [← A1b.conjSub_mul, inv_mul_cancel, A1b.conjSub_one]
-
 theorem conjSub_normalizer (g : G) (Z : Subgroup G) :
     A1b.conjSub g (Subgroup.normalizer (Z : Set G)) =
       Subgroup.normalizer ((A1b.conjSub g Z : Subgroup G) : Set G) := by

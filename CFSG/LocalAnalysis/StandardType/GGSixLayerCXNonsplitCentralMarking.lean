@@ -37,15 +37,6 @@ section Transport
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem subgroupMap_ker_le_center (π : G →* G') (hker : π.ker ≤ Subgroup.center G)
-    (K : Subgroup G) : (π.subgroupMap K).ker ≤ Subgroup.center ↥K := by
-  intro j hj
-  rw [Subgroup.ker_subgroupMap] at hj
-  rw [Subgroup.mem_center_iff]
-  intro k
-  apply Subtype.ext
-  exact Subgroup.mem_center_iff.mp (hker hj) (k : G)
-
 end Transport
 
 theorem ggNbrClauseFiveMarking_map_of_central {G G' : Type} [Group G] [Group G'] (π : G →* G')
@@ -54,7 +45,7 @@ theorem ggNbrClauseFiveMarking_map_of_central {G G' : Type} [Group G] [Group G']
     GGNbrClauseFiveMarking p (π x) (K.map π) := by
   obtain ⟨hcomm, lab, hlab, hraw⟩ := h
   have hφ : Function.Surjective (π.subgroupMap K) := MonoidHom.subgroupMap_surjective π K
-  have hkerφ : (π.subgroupMap K).ker ≤ Subgroup.center ↥K := subgroupMap_ker_le_center π hker K
+  have hkerφ : (π.subgroupMap K).ker ≤ Subgroup.center ↥K := sec63PT_subgroupMap_ker_le_center π hker K
   have : Group.IsPerfect ↥K := ⟨hcomm⟩
   let e : ↥K ⧸ Subgroup.center ↥K ≃* ↥(K.map π) ⧸ Subgroup.center ↥(K.map π) :=
     CFSG.SeitzReduction.F4Pilot.centerQuotientEquivOfSurjective (π.subgroupMap K) hφ hkerφ

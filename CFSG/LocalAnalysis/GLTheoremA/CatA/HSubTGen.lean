@@ -11,11 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.HSubT
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
 
-theorem catalogIs_of_mulEquiv {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop}
-    (e : S ≃* S') (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem comp_of_inner {H : Type} [Group H] {J : Subgroup H} {d : H} {Q : TauCeti.CFSGIndex → Prop}
     {T : Type} [Group T] [Nontrivial T]
     (hJq : IsQuasisimple ↥J) (hdN : d ∈ Subgroup.normalizer (J : Set H)) (hd3 : d ^ 3 = 1)
@@ -144,7 +139,7 @@ theorem comp_of_inner {H : Type} [Group H] {J : Subgroup H} {d : H} {Q : TauCeti
   rw [hJC] at hK
   have hKJ : K ≤ J := hK.1.trans inf_le_left
   have hK1 : CFSG.Open.IsComponentOf (K.subgroupOf J) (Subgroup.centralizer ({j} : Set ↥J)) := by
-    have h := isComponentOf_subgroupOf hKJ hK
+    have h := StandardType.pjb_isComponentOf_subgroupOf hKJ hK
     have hX : (J ⊓ Subgroup.centralizer ({(j : H)} : Set H)).subgroupOf J =
         Subgroup.centralizer ({j} : Set ↥J) := by
       ext y
@@ -200,13 +195,13 @@ theorem comp_of_inner {H : Type} [Group H] {J : Subgroup H} {d : H} {Q : TauCeti
   obtain ⟨eQ⟩ := quotCenter_mulEquiv_of_surj hK1.2.2 ψK hψs hψk
   have hcat1 : catalogIs (↥(K.subgroupOf J) ⧸ Subgroup.center ↥(K.subgroupOf J))
       Q :=
-    catalogIs_of_mulEquiv eQ.symm hcomp2
+    I2018.catalogIs_congr' eQ.symm hcomp2
   have hKeq : ↥(K.subgroupOf J) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKJ
   let hQK : (↥(K.subgroupOf J) ⧸ Subgroup.center ↥(K.subgroupOf J)) ≃*
       (↥K ⧸ Subgroup.center ↥K) :=
     QuotientGroup.congr (Subgroup.center ↥(K.subgroupOf J)) (Subgroup.center ↥K) hKeq
       (Subgroup.map_center_eq hKeq)
-  exact catalogIs_of_mulEquiv hQK hcat1
+  exact I2018.catalogIs_congr' hQK hcat1
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

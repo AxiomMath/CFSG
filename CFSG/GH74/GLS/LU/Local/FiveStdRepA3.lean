@@ -66,7 +66,7 @@ theorem rep_A (hb : baseCheck = true) {tE uE : E} (hp : pairCond tE uE = true)
         have := hN b (by simp)
         rw [← hS] at this
         exact this
-      apply repCj_eq_of_le
+      apply cjL_eq_of_conj_mem
       intro x hx
       have hx' : x ∈ S st.ι (ppE a b 4 4) := by rw [← hS]; exact hx
       rw [st.model.S_ppE hva hvb] at hx'

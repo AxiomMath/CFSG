@@ -101,9 +101,9 @@ theorem exists_alphaSetup {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {x y : 
       have h2' : e7 (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := Subtype.ext h
       have h2 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
         e7.injective (h2'.trans (map_one e7).symm)
-      exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
     · intro h
-      obtain ⟨hk', h2⟩ := Setup91.mem_pPrimeCoreOf_iff.1 h
+      obtain ⟨hk', h2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 h
       have h3 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := (QuotientGroup.eq_one_iff _).2 h2
       rw [h3, map_one]
       rfl
@@ -154,7 +154,7 @@ theorem exists_alphaSetup {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {x y : 
     rw [hp']
     group
   have hYodd : ∀ y ∈ pPrimeCoreOf 2 K, Odd (orderOf y) := fun y hy =>
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ hy)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ hy)
   have hPsiD : PsiData (centralizer ({x} : Set G)) K psi :=
     { K_le := hs.K_le_C
       K_norm := hKN
@@ -249,7 +249,7 @@ theorem exists_alphaSetup {G : Type} [Group G] [Finite G] (hG : C3Hyp G) {x y : 
     intro t ht
     have ht' : t ∈ (T' ⊓ K) ⊔ (T' ⊓ K).map (MulAut.conj a).toMonoidHom := by
       rw [← hTeq]; exact ht
-    obtain ⟨u, hu, u', hu', rfl⟩ := mem_sup_of_commute hcomm ht'
+    obtain ⟨u, hu, u', hu', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ht'
     have h1 : u * z = z * u := hzc u hu
     have h2 : z * u' = u' * z := hcomm z hzP u' hu'
     calc z * (u * u') = (z * u) * u' := by group

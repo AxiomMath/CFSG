@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_10a
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transport
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem EV_isSylow (h : HBase G x S T P Q Rd F) (h127 : After127 G x z S T P Q R
   have hxc : ∀ v ∈ V, x * v = v * x := fun v hv => h.x_central v (h.P_le_T (hVP hv))
   have hE8 := card_E h hVP hV
   have hEab := isElemAb2_sup_zpowers hV h.x_sq hxc
-  have hxE : x ∈ V ⊔ Subgroup.zpowers x := Ctx.x_mem_E
+  have hxE : x ∈ V ⊔ Subgroup.zpowers x := x_mem_E
   have hED : V ⊔ Subgroup.zpowers x ≤
       Subgroup.centralizer ((V ⊔ Subgroup.zpowers x : Subgroup G) : Set G) :=
     fun e he => Subgroup.mem_centralizer_iff.2 (fun e' he' => ((hEab e' he').2 e he))

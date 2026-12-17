@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Aut
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Z
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -37,11 +39,6 @@ theorem hasNormalPComplement_map' {A B : Type*} [Group A] [Group B] [Finite A] (
     exact ⟨QuotientGroup.mk x, rfl⟩
   exact hNp.of_surjective φ hφ
 
-theorem zpow_apply_eq_of_apply_eq {Y : Type*} [Group Y] {φ : MulAut Y} {x : Y} (hx : φ x = x)
-    (k : ℤ) : (φ ^ k) x = x := by
-  have hmem : φ ∈ MulAction.stabilizer (MulAut Y) x := hx
-  exact zpow_mem hmem k
-
 theorem exists_lift_of_fixed {G : Type*} [Group G] [Finite G] {L : Subgroup G}
     (g : normalizer (L : Set G)) (hg : IsPGroup 2 (zpowers g)) {x : L ⧸ pPrimeCore 2 L}
     (hx : oddBarAction L g x = x) :
@@ -58,7 +55,7 @@ theorem exists_lift_of_fixed {G : Type*} [Group G] [Finite G] {L : Subgroup G}
       show oddBarAction L (g ^ k) = _
       rw [map_zpow]
     rw [h1]
-    exact zpow_apply_eq_of_apply_eq hx k
+    exact zpow_apply_eq_self hx k
   obtain ⟨c, hc, hcfix⟩ := (CFSG.Semidihedral.Principal.coprime_invariant_coset_fixed 2 hg α
     (pPrimeCore 2 L) hcop l₀).2 (fun a y hy => by
       have hy' : ((y : L) : L ⧸ pPrimeCore 2 L) = (l₀ : L ⧸ pPrimeCore 2 L) :=
@@ -143,10 +140,10 @@ theorem not_conj_b_bz (hNN : CF81NoNilp)
   set X : Subgroup H := centralizer ({t} : Set H) ⊓ h.K with hX
   have hXY : conjugate X c ≤ centralizer ({h.a} : Set H) ⊓ centralizer ({d.b * d.z} : Set H) := by
     intro w hw
-    rw [mem_conjugate_iff] at hw
+    rw [SolAltLit.mem_conjugate_iff_conj] at hw
     obtain ⟨hw1, hw2⟩ := mem_inf.mp hw
     have hw1' := mem_centralizer_singleton_iff.mp hw1
-    have hwb : c * w * c⁻¹ * d.b = d.b * (c * w * c⁻¹) := d.comm_b_of_mem_M3 (mem_sup_left hw2)
+    have hwb : c * w * c⁻¹ * d.b = d.b * (c * w * c⁻¹) := d.comm_b_of_mem_M3 (Subgroup.mem_sup_left hw2)
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, mem_centralizer_singleton_iff.mpr ?_⟩
     · have h1 : c * (w * h.a) * c⁻¹ = c * (h.a * w) * c⁻¹ := by
         calc c * (w * h.a) * c⁻¹ = c * w * c⁻¹ * t := by rw [ht]; group

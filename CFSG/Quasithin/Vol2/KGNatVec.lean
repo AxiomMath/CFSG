@@ -104,7 +104,7 @@ theorem exists_sp4_lin_eq (x y : Fin 2 ⊕ Fin 2 → K) (hx : x ≠ 0) (hy : y �
       exact hiso u v
     have := congrArg LinearMap.BilinForm.toMatrix' hcomp
     rwa [LinearMap.BilinForm.toMatrix'_comp, LinearMap.BilinForm.toMatrix'_toBilin',
-      ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin'] at this
+      Matrix.toMatrix'_mulVecLin] at this
   refine ⟨⟨A, Subgroup.subset_closure hAsp⟩, ?_⟩
   rw [linModelNat_lin, ← hgx, hgA]
   rfl

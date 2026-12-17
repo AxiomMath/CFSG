@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Geometry.OrthResidue
 public import CFSG.Monster.B.Geometry.GlobalExtension
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -54,13 +56,13 @@ theorem orth_realize (Ψ : C → C)
   have hcd := orth_standard_opposite hδ hpl hlπ hpπ hι hMpl hMlπ hMpπ hf hc₀ hd₀
   have hRq := fun y => mem_residue_lπ_oC0 hpl hlπ hpπ hf hc₀ (y := y)
   have hqm := isModelResidue_oQuadModel hpl hlπ hpπ hf hc₀
-  have hiso_q := hΨ.isTypeIso_residue hδ hΨc (encard_pair_le_two l π)
+  have hiso_q := hΨ.isTypeIso_residue hδ hΨc (pair_encard_le_two l π)
   obtain ⟨G, hG, hG1, hG2⟩ := hqm.exists_perm (fun _ => rfl) (fun _ => rfl) hiso_q
   have hGmem : G ∈ qflagTypeAut := fun u v => ⟨hG2 u v, hG1 u v⟩
   have hp₀ := orth_oppChamber_quad hδ hpl hlπ hpπ hι hMpl hMlπ hMpπ hf hc₀ hd₀
   have hp₀R : oppChamber cs δ c₀ d₀ (longest cs {l, π}) ∈ residue cs δ {l, π} c₀ :=
     (hRq _).mpr (by rw [hp₀]; rfl)
-  have hΨp := hΨ.fix_oppChamber hδ hcd hΨc hΨd (encard_pair_le_two l π)
+  have hΨp := hΨ.fix_oppChamber hδ hcd hΨc hΨd (pair_encard_le_two l π)
     (isLongest_of_finite (cs := cs) {l, π}).1
   have hGc : G (oQuadModel f c₀) = oQuadModel f c₀ := by
     rw [hG c₀ (self_mem_residue _ c₀), hΨc]
@@ -109,11 +111,11 @@ theorem orth_realize (Ψ : C → C)
     have hpR : oppChamber cs δ c₀ d₀ (longest cs {p, l}) ∈ residue cs δ {p, l} c₀ :=
       (mem_residue_iff_mem_parabolic hδ).mpr (by rw [hpp.1]; exact (isLongest_of_finite _).1)
     exact (isPlaneFlagResidue_oC0 hpl hlπ hpπ hf hc₀).fix_of_card_two hδ hk hpl hMpl hpR hpp.1
-      (hϑ.isTypeIso_residue hδ hϑc (encard_pair_le_two p l)) hϑc
-      (hϑ.fix_oppChamber hδ hcd hϑc hϑd (encard_pair_le_two p l)
+      (hϑ.isTypeIso_residue hδ hϑc (pair_encard_le_two p l)) hϑc
+      (hϑ.fix_oppChamber hδ hcd hϑc hϑd (pair_encard_le_two p l)
         (isLongest_of_finite (cs := cs) _).1)
   have hϑR : ∀ y ∈ residue cs δ {p, π} c₀, g⁻¹ (Ψ y) = y :=
-    fix_residue_of_commute hδ hpπ hMpπ (hϑ.isTypeIso_residue hδ hϑc (encard_pair_le_two p π))
+    fix_residue_of_commute hδ hpπ hMpπ (hϑ.isTypeIso_residue hδ hϑc (pair_encard_le_two p π))
       (by
         rintro y (hy | hy)
         · exact hϑP y (residue_mono (Set.singleton_subset_iff.mpr (by simp)) c₀ hy)
@@ -190,7 +192,7 @@ theorem orth_stabilizer :
     have hRq := fun y => mem_residue_lπ_oC0 hpl hlπ hpπ hf hc₀ (y := y)
     have hqm := isModelResidue_oQuadModel hpl hlπ hpπ hf hc₀
     have hR : residue cs δ {l, π} c₀ ⊆ foundation cs δ 2 c₀ :=
-      residue_subset_foundation (encard_pair_le_two l π) c₀
+      residue_subset_foundation (pair_encard_le_two l π) c₀
     have hflag : ∀ F : QFlag,
         C2E6Overlap.inducedPerm (C2E6Overlap.tailIso A) F.pt =
           C2E6Overlap.inducedPerm (C2E6Overlap.tailIso B) F.pt ∧
@@ -209,7 +211,7 @@ theorem orth_stabilizer :
     · obtain ⟨F, rfl⟩ := exists_qflag_line hv
       exact (hflag F).2
   refine ⟨hfix, hreal, hinj, ?_⟩
-  rw [← C2E6Overlap.card_GL_two_zmod_two]
+  rw [← natCard_GL_two]
   refine (Nat.card_congr (Equiv.ofBijective
     (fun A : GL (Fin 2) (ZMod 2) => (⟨fun x => hf.perm (oTailPerm A) x.1,
       hf.perm (oTailPerm A), (hfix A).1, (hfix A).2.1, (hfix A).2.2, fun _ => rfl⟩ :

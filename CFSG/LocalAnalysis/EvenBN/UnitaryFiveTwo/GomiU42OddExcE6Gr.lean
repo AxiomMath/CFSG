@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6GraphMain
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcDiv
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem gomi_E6_graph_false
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   obtain ⟨x, hxR, hx2, ⟨Φ⟩⟩ := exists_mulEquiv_E6_graph_coset_fixed hK hKodd hαg hα
   have hΦL := CFSG.LocalCores.isComponent_map_mulEquiv Φ hL
   have h5 := gomi_pow_dvd_of_isComponent_graphCosetFixed p hp2 hf (AlgebraicClosure K) hk 0

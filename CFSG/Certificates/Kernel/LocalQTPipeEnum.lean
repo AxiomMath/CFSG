@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocalQTPipeBasic
 public import CFSG.Certificates.Kernel.LocalQTX1HProved
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
+import CFSG.Init.Prelude
 
 public section
 
@@ -77,13 +78,6 @@ private theorem cd_ext {n w : Nat} {a b : PCd n w} (h : a.val = b.val) : a = b :
 private theorem cd_inj {n w : Nat} : Function.Injective (PCd.val : PCd n w → Nat) := fun _ _ h =>
   cd_ext h
 
-private theorem recMap {α β : Type} (f : α → β) : ∀ l : List α,
-    List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = l.map f
-  | [] => rfl
-  | x :: l => by
-    change f x :: List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = _
-    rw [recMap f l, List.map_cons]
-
 private theorem cd_assoc {n w : Nat} {gens : List (PCd n w)} :
     ∀ a b : PCd n w, ∀ c ∈ gens, (∀ i < n, imgW w c.val i < n) → a * b * c = a * (b * c) := by
   intro a b c _ hc
@@ -138,15 +132,15 @@ private theorem enum_aux {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
         fuel).1.size = 2 ^ k := by
   classical
   unfold enumK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpW_rep hw hta htb hso
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
   generalize slpW n w (codeK w ta) (codeK w tb) prog = R at hlen hrep hR
   unfold enumR at hR
-  simp only [andB_eq, Bool.and_eq_true] at hR
+  simp only [Misc.E6Std.andB_eq', Bool.and_eq_true] at hR
   obtain ⟨hqp, hqi, hQ⟩ := hR
-  rw [recMap] at hQ
+  rw [listRec_map] at hQ
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hQ
   obtain ⟨hcl, hsz, hfu, -⟩ := hQ
   rw [allA_eq, List.all_eq_true] at hqp hqi

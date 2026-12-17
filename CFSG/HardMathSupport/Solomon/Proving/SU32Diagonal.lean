@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Proving.SU32Carrier
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 

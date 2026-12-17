@@ -17,12 +17,6 @@ theorem wedgeRep_apply_apply (a b : G5) (w : Fin 10 → ZMod 2) :
     wedgeRep a (wedgeRep b w) = wedgeRep (a * b) w := by
   rw [map_mul, mul_apply_eq_comp]
 
-theorem wedgeRep_inv_apply (g : G5) (w : Fin 10 → ZMod 2) : wedgeRep g⁻¹ (wedgeRep g w) = w := by
-  rw [wedgeRep_apply_apply, inv_mul_cancel, map_one, one_apply_eq_self]
-
-theorem wedgeRep_apply_inv (g : G5) (w : Fin 10 → ZMod 2) : wedgeRep g (wedgeRep g⁻¹ w) = w := by
-  rw [wedgeRep_apply_apply, mul_inv_cancel, map_one, one_apply_eq_self]
-
 theorem l52TenSylowFixedLine
     : L52TenSylowFixedLine := by
   intro G _ _ L V S hLV h2 hab hcard hirr ⟨ψ⟩ hS
@@ -125,7 +119,7 @@ theorem l52TenSylowFixedLine
             rw [show g * ((g⁻¹ * u * g) * g⁻¹) = u by group]
         _ = wedgeRep g (wedgeRep (g⁻¹ * u * g) (wedgeRep g⁻¹ w)) := by
             rw [wedgeRep_apply_apply, wedgeRep_apply_apply, mul_assoc g (g⁻¹ * u * g) g⁻¹]
-        _ = w := by rw [hq, wedgeRep_apply_inv]
+        _ = w := by rw [hq, Lem1227Lt.Ten.wedgeRep_apply_inv]
     · intro hw q hq
       have hu : g * q * g⁻¹ ∈ Ugrp := by
         rw [hgU]
@@ -138,7 +132,7 @@ theorem l52TenSylowFixedLine
   have hΦ : Function.Injective Φ := by
     intro w w' h
     have h1 := e.symm.injective (Subtype.ext h)
-    rw [← wedgeRep_apply_inv g w, h1, wedgeRep_apply_inv]
+    rw [← Lem1227Lt.Ten.wedgeRep_apply_inv g w, h1, Lem1227Lt.Ten.wedgeRep_apply_inv]
   have himage : ((V ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) =
       Φ '' ({0, e01} : Set (Fin 10 → ZMod 2)) := by
     ext x
@@ -151,13 +145,13 @@ theorem l52TenSylowFixedLine
       · have hmemU : wedgeRep g (e v) ∈ fixU wedgeRep := by
           rw [← hfixU]
           intro q hq
-          rw [wedgeRep_inv_apply]
+          rw [Lem1227Lt.Ten.wedgeRep_inv_apply]
           exact (hfixQ v).1 hv q hq
         rcases wedge_fix hmemU with h | h
         · exact Or.inl h
         · exact Or.inr h
       · change ((e.symm (wedgeRep g⁻¹ (wedgeRep g (e v))) : ↥V) : G) = x
-        rw [wedgeRep_inv_apply, Equiv.symm_apply_apply]
+        rw [Lem1227Lt.Ten.wedgeRep_inv_apply, Equiv.symm_apply_apply]
     · rintro ⟨w, hw, rfl⟩
       have hwU : w ∈ fixU wedgeRep := by
         rcases hw with rfl | rfl

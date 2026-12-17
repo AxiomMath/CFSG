@@ -7,6 +7,9 @@ public import Certificates.Kernel.Sporadic.Fi22.E2065
 public import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.Sporadic.Fi22.F1Model
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -24,8 +27,6 @@ theorem up1 : UP 1 = Fi22ExtT.L 22 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem up2 : UP 2 = Fi22ExtT.L 24 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem up3 : UP 3 = Fi22ExtT.L 25 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem up4 : UP 4 = Fi22ExtT.L 26 := Nat.eq_of_beq_eq_true (by quickRfl)
-
-theorem cent_eq {L : Nat} : fi22CentArr L = unpack 3510 12 (Fi22CentT.L L) := Fi22E2065.cent_eq
 
 theorem cell_of {c s : Nat} (hc : c < 4) (hs : s < (fi22CentRefPoints.getD c []).length) :
     cellK 3510 S (UP (c + 1)) (fi22CentRefPoints.getD c []) 4 s
@@ -66,11 +67,6 @@ theorem rel_ok {c : Nat}
     (by interval_cases c <;> rfl) (by interval_cases c <;> decide) (fun s hs => cell_of hc hs)
     (inj_of hc)
 
-theorem not_true {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem facts2070 :
     ((allLt 3510 fun x =>
         fi22Nbr[fi22GraphOuterArr[x]!]! == imgSorted fi22GraphOuterArr fi22Nbr[x]!) = true ∧
@@ -81,7 +77,7 @@ theorem facts2070 :
       (∀ c < 4, ∀ x ∈ fi22CentRefPoints.getD c [], x < 3510)) ∧
     fi22RelBoundOK 1 = true ∧ fi22RelBoundOK 2 = true ∧ fi22RelBoundOK 3 = true ∧
       fi22RelBoundOK 4 = true := by
-  have eC := cent_eq (L := 79)
+  have eC := CertificateChecks.KernelSpor.Fi22E2065.cent_eq (L := 79)
   have eT := Fi22E2067.ext_eq (L := 22) (by norm_num)
   refine ⟨⟨?_, ?_, ?_, ?_, by decide⟩, rel_ok (c := 0) (by norm_num), rel_ok (c := 1) (by norm_num),
     rel_ok (c := 2) (by norm_num), rel_ok (c := 3) (by norm_num)⟩
@@ -89,7 +85,7 @@ theorem facts2070 :
     exact img_sound (P := UP 0) (by norm_num) N3153.rows (by rw [up0]; exact go_eq)
       (N3153.of_blocks ImgU.all)
   · rw [fi22InP, eC, siftK_eq bindsP permP Fi22PC.hl rfl (hi_of cnC) (range_of_canonK cnC)]
-    exact not_true sC
+    exact MaxD2.bnot_e sC
   · rw [fi22InP, go_eq, eC, comp_eq cnG cnC, siftK_eq bindsP permP Fi22PC.hl rfl
       (hi_of (cn_c cnG cnC)) (range_of_canonK (cn_c cnG cnC))]
     exact sUC

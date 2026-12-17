@@ -3,8 +3,10 @@ module
 
 public import CFSG.Sporadic.Schreier.LyData
 public import CFSG.Sporadic.Schreier.LyChain11
-public import CFSG.Sporadic.Schreier.LyCoverCertificate
 public import CFSG.Sporadic.Th.TableSpec
+import Certificates.Kernel.SporSch.Ly.Cover2184
+public meta import CFSG.Sporadic.Schreier.LyCheckCover
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -13,7 +15,6 @@ namespace CFSG.Sporadic.LySchreier
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.SchreierLemmas
-open CFSG.Sporadic.Th (allIn_eq_true)
 
 @[expose] def RepM (hseed : LySeed) (X : Mat) (g : J hseed) : Prop :=
   toMat 5 111 X = mat hseed g
@@ -60,12 +61,6 @@ theorem b_inv' (hseed : LySeed) : (b hseed)⁻¹ = (b hseed) ^ 4 := by
   show (mat hseed (b hseed)) ^ 5 = 1
   rw [mat_b hseed, mB_pow hseed]
 
-theorem mat_pow' (hseed : LySeed) (g : J hseed) (n : ℕ) :
-    mat hseed (g ^ n) = (mat hseed g) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one hseed]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul hseed, ih]
-
 theorem repM_b4 (hseed : LySeed) : RepM hseed (powM 5 111 matB 4) (b hseed)⁻¹ := by
   unfold RepM
   rw [toMat_powM, toMat_matB, b_inv' hseed, mat_pow' hseed, mat_b hseed]
@@ -106,11 +101,6 @@ theorem repM_seedM (hseed : LySeed) (k : ℕ) : RepM hseed (seedM k) (seedFam hs
   · simp only [seedM, seedFam, hk, ↓reduceIte]
     exact repM_matB hseed
 
-theorem a_inv' (hseed : LySeed) : (a hseed)⁻¹ = a hseed := by
-  rw [inv_eq_iff_mul_eq_one]
-  apply mat_injective hseed
-  rw [mat_mul hseed, mat_one hseed, mat_a hseed, mA_sq hseed]
-
 theorem repM_seedMInv (hseed : LySeed)
     (k : ℕ) : RepM hseed (seedMInv (powM 5 111 matB 4) k) (seedFam hseed k)⁻¹ := by
   by_cases hk : k = 0
@@ -132,10 +122,6 @@ theorem pairAt_push_size (acc : Array (Mat × Mat)) (p : Mat × Mat) :
     pairAt (acc.push p) acc.size = p := by
   simp [pairAt, Array.getD_eq_getD_getElem?]
 
-theorem getD_append_length {α : Type*} (l : List α) (x d : α) :
-    (l ++ [x]).getD l.length d = x := by
-  simp [List.getD_eq_getElem?_getD]
-
 theorem extendM_prefix (ws : List (List ℤ)) (acc : Array (Mat × Mat)) {j : ℕ}
     (hj : j < acc.size) : pairAt (extendM acc ws) j = pairAt acc j := by
   induction ws generalizing acc with
@@ -147,20 +133,6 @@ theorem extendM_prefix (ws : List (List ℤ)) (acc : Array (Mat × Mat)) {j : �
           ws := by
       simp only [extendM, List.foldl_cons]
     rw [e, ih _ (by simp; omega), pairAt_push_lt hj]
-
-theorem extendM_size (ws : List (List ℤ)) (acc : Array (Mat × Mat)) :
-    (extendM acc ws).size = acc.size + ws.length := by
-  induction ws generalizing acc with
-  | nil => rfl
-  | cons w ws ih =>
-    have e : extendM acc (w :: ws) = extendM (acc.push
-        (evalWordM (fun i => (pairAt acc i).1) (fun i => (pairAt acc i).2) w,
-          invM 5 111 (evalWordM (fun i => (pairAt acc i).1) (fun i => (pairAt acc i).2) w)))
-          ws := by
-      simp only [extendM, List.foldl_cons]
-    rw [e, ih]
-    simp
-    omega
 
 theorem pairAt_of_ge {acc : Array (Mat × Mat)} {j : ℕ} (hj : acc.size ≤ j) :
     pairAt acc j = (idM 111, idM 111) := by
@@ -208,7 +180,7 @@ theorem repM_extendM (hseed : LySeed)
         · have h1 := hrep k hk
           refine ⟨h1, RepM.inv_of_check hseed h1 ?_⟩
           have hk' : k < (extendM (acc.push (X, invM 5 111 X)) ws).size := by
-            rw [extendM_size]; simp; omega
+            rw [CertificateChecks.KernelSporSch.LyCvF.extend_size]; simp; omega
           have := invPairsOK_spec hinv hk'
           rwa [extendM_prefix _ _ (by simp; omega), pairAt_push_lt hk] at this
         · push Not at hk
@@ -229,7 +201,7 @@ theorem repM_extendM (hseed : LySeed)
         exact hX
   intro j
   have hlen : (extendByWords l ws).length = (extendM acc ws).size := by
-    rw [extendByWords_length, extendM_size, hsize]
+    rw [extendByWords_length, CertificateChecks.KernelSporSch.LyCvF.extend_size, hsize]
   by_cases hj : j < (extendM acc ws).size
   · have h1 := first ws acc l hsize hrep hinv j hj
     exact ⟨h1, RepM.inv_of_check hseed h1 (invPairsOK_spec hinv hj)⟩
@@ -246,7 +218,7 @@ theorem cover_parts : csArr.size = 12 ∧ invPairsOK csArr = true ∧
     mulM 5 111 matA (pairAt csArr 1).1 = mulM 5 111 (pairAt csArr 1).1 matA ∧
     diffMod5 (pairAt csArr 0).1 (idM 111) = true ∧ diffMod5 (pairAt csArr 0).1 matA = true ∧
     carPresOK csArr = true := by
-  have h := ly_cover_certificate
+  have h := CertificateChecks.KernelSporSch.LyCvF.facts
   unfold coverCertificate at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← csArr_def] at h

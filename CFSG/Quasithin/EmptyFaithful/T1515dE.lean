@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem commutator_thompsonJ_eq1527d {S L Y M : Subgroup G} (hY : Y = L ⊔ S)
     (hNJ : Subgroup.normalizer (thompsonJ S : Set G) ≤ M) (hLM : ¬ L ≤ M) :
     ⁅L, thompsonJ S⁆ = L := by
   have hLY : L ≤ Y := hY ▸ le_sup_left
-  have hJS : thompsonJ S ≤ S := thompsonJ_le_self151 S
+  have hJS : thompsonJ S ≤ S := S152Fin.thompsonJ_le_left S
   have hJN : thompsonJ S ≤ Subgroup.normalizer (L : Set G) := hJS.trans hSN
   have hNL : ⁅L, thompsonJ S⁆ ≤ L := Subgroup.le_normalizer_iff_commutator_le_left.mp hJN
   have hPN : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
@@ -87,7 +88,7 @@ theorem commutator_thompsonJ_eq1527d {S L Y M : Subgroup G} (hY : Y = L ⊔ S)
     have hQR : pCoreOf 2 L ⊔ thompsonJ S ≤ pCoreOf 2 Y :=
       le_pCoreOf_of_le_normalizer 2 (hQS.trans hS.1) hYQ hQ2
     have hJR : thompsonJ S ≤ pCoreOf 2 Y := le_sup_right.trans hQR
-    have hJeq : thompsonJ (pCoreOf 2 Y) = thompsonJ S := B6.thompsonJ_eq_of_le hJR hRS
+    have hJeq : thompsonJ (pCoreOf 2 Y) = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJR hRS
     have hYR : Y ≤ Subgroup.normalizer (pCoreOf 2 Y : Set G) := le_normalizer_pCoreOf 2 Y
     have hYJ : Y ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
       rw [← hJeq]

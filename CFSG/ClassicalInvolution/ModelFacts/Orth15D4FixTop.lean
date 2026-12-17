@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4FixMain
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Triality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,11 +24,6 @@ theorem VpC_ek (k : Fin 4) : VpC (ek F k) := fun μ hμ => by
 
 theorem elim_idx (i : Fin 4) (s : Bool) : Sum.elim id id (idx i s) = i := by
   cases s <;> simp [idx]
-
-theorem commutator_mem_of_mem {G : Type*} [Group G] {M : Subgroup G} {x y : G} (hx : x ∈ M)
-    (hy : y ∈ M) : ⁅x, y⁆ ∈ M := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
 
 section Alpha
 
@@ -74,7 +71,7 @@ theorem longRoot_small_mem (hd : FixData p α) {i j : Fin 4} (hij : i ≠ j) (hi
     intro u μ
     have h := spinAction_longRoot_apply hij s t c u μ
     rw [← hx] at h
-    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply]
+    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply]
     rw [h]
     ring
   have hN1 : ∀ u, N (Pp u) = 0 := by
@@ -173,8 +170,8 @@ theorem longRoot_ne12_mem (hd : FixData p α) (c : F) :
   yy_mem hd 1 c
 
 theorem longRoot_ne21_mem (hd : FixData p α) (c : F) :
-    (fr F).longRoot ne21 true false (.ofAdd c) ∈ Msub hd := by
-  have e : (fr F).longRoot ne21 true false (.ofAdd c) = yb F 0 (-c) := by
+    (fr F).longRoot zsna_two_ne_one true false (.ofAdd c) ∈ Msub hd := by
+  have e : (fr F).longRoot zsna_two_ne_one true false (.ofAdd c) = yb F 0 (-c) := by
     have h := (fr F).longRoot_swap ne12 false true (-c)
     rw [neg_neg] at h
     exact h.symm
@@ -186,7 +183,7 @@ theorem longRoot_ne23_TF_mem (hd : FixData p α) (c : F) :
   have h := comm_yy_yb (F := F) (k := 0) (l := 3) (by decide) 1 (-c)
   have e : -((1 : F) * -c) = c := by ring
   rw [e] at h
-  have hm := commutator_mem_of_mem (yy_mem hd 0 1) (yb_mem hd 3 (-c))
+  have hm := commutatorElement_mem (yy_mem hd 0 1) (yb_mem hd 3 (-c))
   rw [h] at hm
   exact hm
 
@@ -198,7 +195,7 @@ theorem longRoot_ne32_TF_mem (hd : FixData p α) (c : F) :
     rw [(fr F).longRoot_swap ne23 false true (-c), neg_neg]
   have e : -((1 : F) * c) = -c := by ring
   rw [e] at h
-  have hm := commutator_mem_of_mem (yy_mem hd 1 1) (yb_mem hd 2 c)
+  have hm := commutatorElement_mem (yy_mem hd 1 1) (yb_mem hd 2 c)
   rw [h] at hm
   rw [hs]
   exact hm
@@ -208,7 +205,7 @@ theorem longRoot_ne23_TT_mem (hd : FixData p α) (c : F) :
   have h := comm_yy_yb (F := F) (k := 0) (l := 2) (by decide) 1 (-c)
   have e : -((1 : F) * -c) = c := by ring
   rw [e] at h
-  have hm := commutator_mem_of_mem (yy_mem hd 0 1) (yb_mem hd 2 (-c))
+  have hm := commutatorElement_mem (yy_mem hd 0 1) (yb_mem hd 2 (-c))
   rw [h] at hm
   exact hm
 
@@ -220,7 +217,7 @@ theorem longRoot_ne32_FF_mem (hd : FixData p α) (c : F) :
     rw [(fr F).longRoot_swap ne23 false false (-c), neg_neg]
   have e : -((1 : F) * c) = -c := by ring
   rw [e] at h
-  have hm := commutator_mem_of_mem (yy_mem hd 1 1) (yb_mem hd 3 c)
+  have hm := commutatorElement_mem (yy_mem hd 1 1) (yb_mem hd 3 c)
   rw [h] at hm
   rw [hs]
   exact hm

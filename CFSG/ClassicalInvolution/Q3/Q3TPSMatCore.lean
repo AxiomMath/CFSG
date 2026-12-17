@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Module.Basic
+import CFSG.Mathlib.Tactic.Matrix.Swaps
+import CFSG.Shared.LieType.Steinberg.PartBRankOne
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -17,13 +21,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ClassicalInvolution.WeakCT (diagConj2)
 
 variable {F : Type} [Field F]
-
-private theorem mulVec_apply4 (M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) (v : Fin 2 ⊕ Fin 2 → F)
-    (a : Fin 2 ⊕ Fin 2) :
-    (M *ᵥ v) a = M a (Sum.inl 0) * v (Sum.inl 0) + M a (Sum.inl 1) * v (Sum.inl 1) +
-      M a (Sum.inr 0) * v (Sum.inr 0) + M a (Sum.inr 1) * v (Sum.inr 1) := by
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
 
 private def planeVec (k : Fin 2) (x : Fin 2 → F) : Fin 2 ⊕ Fin 2 → F := fun a =>
   if a = Sum.inl k then x 0 else if a = Sum.inr k then x 1 else 0
@@ -152,7 +149,7 @@ private theorem isPlaneVec_zero_of_fix (σ : F ≃+* F) {u : Fin 2 ⊕ Fin 2 →
   have h2 := congrFun hlo (Sum.inr 1)
   rw [mulVec_blockMat_inl] at h1
   rw [mulVec_blockMat_inr] at h2
-  simp [CFSG.LieType.Steinberg.coe_sl2Upper, CFSG.LieType.Steinberg.coe_sl2Lower] at h1 h2
+  simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at h1 h2
   exact ⟨h2, h1⟩
 
 
@@ -185,14 +182,14 @@ private theorem conj_fix {A B X Y : Mat4 F} (hBA : B * A = 1) (hXY : A * X * B =
 private theorem sl2Upper_one_map (σ : F ≃+* F) :
     ((sl2Upper (1 : F) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).map σ = !![1, 1; 0, 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Steinberg.coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 private theorem sl2Lower_one_map (σ : F ≃+* F) :
     ((sl2Lower (1 : F) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).map σ = !![1, 0; 1, 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Steinberg.coe_sl2Lower]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
-private theorem sl2Upper_one_coe :
+public theorem sl2Upper_one_coe :
     ((sl2Upper (1 : F) : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 0, 1] := rfl
 
 private theorem sl2Lower_one_coe :
@@ -318,11 +315,6 @@ private theorem mulVec_planeVec_of_preserves {M : Mat4 F} (k : Fin 2)
     rw [mulVec_planeVec_inr]
     simp [stdBlock, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private theorem mat2_eq_of_mulVec_eq {M N : Matrix (Fin 2) (Fin 2) F}
-    (h : ∀ y : Fin 2 → F, M *ᵥ y = N *ᵥ y) : M = N := by
-  have : Matrix.toLin' M = Matrix.toLin' N := LinearMap.ext h
-  exact Matrix.toLin'.injective this
-
 private theorem mat4_eq_of_mulVec_eq {M N : Mat4 F} (h : ∀ y : Fin 2 ⊕ Fin 2 → F, M *ᵥ y = N *ᵥ y) :
     M = N := by
   have : Matrix.toLin' M = Matrix.toLin' N := LinearMap.ext h
@@ -333,7 +325,7 @@ private theorem block_mul_inv {A B : Mat4 F} (hAB : A * B = 1) (k : Fin 2)
     (hA : ∀ v, IsPlaneVec k v → IsPlaneVec k (A *ᵥ v))
     (hB : ∀ v, IsPlaneVec k v → IsPlaneVec k (B *ᵥ v)) :
     stdBlock k A * stdBlock k B = 1 := by
-  refine mat2_eq_of_mulVec_eq fun y => ?_
+  refine mat_ext_of_mulVec fun y => ?_
   apply planeVec_injective k
   rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, ← mulVec_planeVec_of_preserves k hA,
     ← mulVec_planeVec_of_preserves k hB, Matrix.mulVec_mulVec, hAB, Matrix.one_mulVec]
@@ -343,7 +335,7 @@ private theorem block_conj_relation {A B : Mat4 F}
     (hB : ∀ v, IsPlaneVec 1 v → IsPlaneVec 1 (B *ᵥ v)) {S S' : Matrix (Fin 2) (Fin 2) F}
     (h : A * blockMat (Sum.inl 1) (Sum.inr 1) S * B = blockMat (Sum.inl 1) (Sum.inr 1) S') :
     stdBlock 1 A * S * stdBlock 1 B = S' := by
-  refine mat2_eq_of_mulVec_eq fun y => ?_
+  refine mat_ext_of_mulVec fun y => ?_
   apply planeVec_injective 1
   calc planeVec 1 ((stdBlock 1 A * S * stdBlock 1 B) *ᵥ y)
       = planeVec 1 (stdBlock 1 A *ᵥ (S *ᵥ (stdBlock 1 B *ᵥ y))) := by
@@ -358,58 +350,6 @@ private theorem block_conj_relation {A B : Mat4 F}
         simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
     _ = planeVec 1 (S' *ᵥ y) := by rw [h, mulVec_blockMat_planeVec]
 
-private theorem map_fin_two (σ : F ≃+* F) (a b c d : F) :
-    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) F).map σ = !![σ a, σ b; σ c, σ d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem scalar_of_twisted {C : Matrix (Fin 2) (Fin 2) F} (hC : IsUnit C.det) (σ : F ≃+* F)
-    (h : ∀ t : SL(2, F), C * (t : Matrix (Fin 2) (Fin 2) F).map σ =
-      (t : Matrix (Fin 2) (Fin 2) F) * C) :
-    (∀ x, σ x = x) ∧ ∃ a : F, a ≠ 0 ∧ C = a • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  obtain ⟨c00, c01, c10, c11, rfl⟩ : ∃ c00 c01 c10 c11 : F, C = !![c00, c01; c10, c11] :=
-    ⟨C 0 0, C 0 1, C 1 0, C 1 1, Matrix.eta_fin_two C⟩
-  have hup : ∀ x : F, c10 * x = 0 ∧ c00 * σ x = x * c11 := fun x => by
-    have := h (sl2Upper x)
-    rw [CFSG.LieType.Steinberg.coe_sl2Upper, map_fin_two] at this
-    simp only [map_one, map_zero, Matrix.mul_fin_two] at this
-    have e1 := congrFun (congrFun this 0) 0
-    have e2 := congrFun (congrFun this 0) 1
-    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one] at e1 e2
-    refine ⟨by linear_combination -e1, by linear_combination e2⟩
-  have hlo : ∀ x : F, c01 * σ x = 0 := fun x => by
-    have := h (sl2Lower x)
-    rw [CFSG.LieType.Steinberg.coe_sl2Lower, map_fin_two] at this
-    simp only [map_one, map_zero, Matrix.mul_fin_two] at this
-    have e1 := congrFun (congrFun this 0) 0
-    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.empty_val',
-      Matrix.cons_val_fin_one] at e1
-    linear_combination e1
-  have h10 : c10 = 0 := by simpa using (hup 1).1
-  have h01 : c01 = 0 := by simpa using hlo 1
-  have h00 : c00 = c11 := by simpa using (hup 1).2
-  have hdet : c00 * c11 ≠ 0 := by
-    have := hC
-    rw [Matrix.det_fin_two_of, h10, h01] at this
-    simpa using this.ne_zero
-  have hc0 : c00 ≠ 0 := left_ne_zero_of_mul hdet
-  refine ⟨fun x => ?_, c00, hc0, ?_⟩
-  · have := (hup x).2
-    rw [← h00] at this
-    have := mul_left_cancel₀ hc0 (this.trans (mul_comm x c00))
-    exact this
-  · rw [h10, h01, ← h00]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-
-
-private theorem diagConj2_coe_neg_one (s : SL(2, F)) :
-    ((diagConj2 (-1) 1 s : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.diagonal ![(-1 : F), 1] * (s : Matrix (Fin 2) (Fin 2) F) *
-        Matrix.diagonal ![(-1 : F), 1] := by
-  rw [CFSG.ClassicalInvolution.WeakCT.coe_diagConj2]
-  simp
 
 private theorem blockA2_shape [Finite F] {A₂ B₂ : Matrix (Fin 2) (Fin 2) F} (hAB : A₂ * B₂ = 1)
     (hBA : B₂ * A₂ = 1) (σ : F ≃+* F) (γ : SL(2, F) ≃* SL(2, F))
@@ -469,7 +409,7 @@ private theorem blockA2_shape [Finite F] {A₂ B₂ : Matrix (Fin 2) (Fin 2) F} 
     intro t
     obtain ⟨s, hs⟩ := hsurj t
     have e := h s
-    rw [hcoe s, hcoe (diagConj2 (-1) 1 s), diagConj2_coe_neg_one, hmapσ, hmapσ, hs] at e
+    rw [hcoe s, hcoe (diagConj2 (-1) 1 s), RouteD.SpAdapt.diagConj2_coe_neg_one, hmapσ, hmapσ, hs] at e
     rw [hmapκ, hmapκ, hDκ, hs] at e
     rw [hNm, hN', hP, hP']
     calc A₂ * Gm.map σ * (t : Matrix (Fin 2) (Fin 2) F).map σ * (Gi.map σ * B₂)
@@ -494,7 +434,7 @@ private theorem blockA2_shape [Finite F] {A₂ B₂ : Matrix (Fin 2) (Fin 2) F} 
               = (P' * P) * (t : Matrix (Fin 2) (Fin 2) F) * (P' * Nm) := by
                 simp only [Matrix.mul_assoc]
             _ = _ := by rw [hPP', Matrix.one_mul]
-  obtain ⟨hσ, a, ha, hCa⟩ := scalar_of_twisted hC σ hcomm
+  obtain ⟨hσ, a, ha, hCa⟩ := RouteD.SpAdapt.scalar_of_twisted hC σ hcomm
   refine ⟨hσ, a, ha, ?_⟩
   have hmapid : ∀ M : Matrix (Fin 2) (Fin 2) F, M.map σ = M := fun M => by
     ext i j
@@ -631,29 +571,6 @@ private theorem frame_commutes {Am : Mat4 F} {a : F} {u₁ w₁ u₂ w₂ : Fin 
     module
 
 
-private theorem exists_smul_of_det_eq_zero {p r : Fin 2 → F} (hp : p ≠ 0)
-    (h : p 0 * r 1 - p 1 * r 0 = 0) : ∃ l : F, r = l • p := by
-  by_cases h0 : p 0 = 0
-  · have h1 : p 1 ≠ 0 := fun h1 => hp (by
-      funext i
-      fin_cases i <;> simp [h0, h1])
-    have hr0 : r 0 = 0 := by
-      rw [h0] at h
-      have : p 1 * r 0 = 0 := by linear_combination -h
-      exact (mul_eq_zero.1 this).resolve_left h1
-    refine ⟨r 1 / p 1, ?_⟩
-    funext i
-    fin_cases i
-    · simp [hr0, h0]
-    · simp [h1]
-  · refine ⟨r 0 / p 0, ?_⟩
-    funext i
-    fin_cases i
-    · simp [h0]
-    · simp only [Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      linear_combination h
-
 private theorem exists_eigenpair {B : Matrix (Fin 2) (Fin 2) F} {a : F} (h2 : (2 : F) ≠ 0)
     (ha : a ≠ 0)
     (hsq : B * B = a ^ 2 • (1 : Matrix (Fin 2) (Fin 2) F)) (hdet : B.det = -a ^ 2) :
@@ -693,11 +610,11 @@ private theorem exists_eigenpair {B : Matrix (Fin 2) (Fin 2) F} {a : F} (h2 : (2
   obtain ⟨z, hz⟩ : ∃ z : Fin 2 → F, Pp *ᵥ z ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    exact hPp0 (mat2_eq_of_mulVec_eq fun y => by rw [hcon y, Matrix.zero_mulVec])
+    exact hPp0 (mat_ext_of_mulVec fun y => by rw [hcon y, Matrix.zero_mulVec])
   obtain ⟨z', hz'⟩ : ∃ z : Fin 2 → F, Pm *ᵥ z ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    exact hPm0 (mat2_eq_of_mulVec_eq fun y => by rw [hcon y, Matrix.zero_mulVec])
+    exact hPm0 (mat_ext_of_mulVec fun y => by rw [hcon y, Matrix.zero_mulVec])
   have hr : B *ᵥ (Pp *ᵥ z) = a • (Pp *ᵥ z) := by
     have : Pm *ᵥ (Pp *ᵥ z) = 0 := by rw [Matrix.mulVec_mulVec, hmp, Matrix.zero_mulVec]
     rw [hPm, Matrix.sub_mulVec, sub_eq_zero, Matrix.smul_mulVec, Matrix.one_mulVec] at this
@@ -954,7 +871,7 @@ private theorem stdBlock_zero_sq {Am : Mat4 F} {a : F}
     (hA0 : ∀ v, IsPlaneVec 0 v → IsPlaneVec 0 (Am *ᵥ v))
     (hAsq : Am * Am = a ^ 2 • (1 : Mat4 F)) :
     stdBlock 0 Am * stdBlock 0 Am = a ^ 2 • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  refine mat2_eq_of_mulVec_eq fun y => ?_
+  refine mat_ext_of_mulVec fun y => ?_
   apply planeVec_injective 0
   rw [← Matrix.mulVec_mulVec, ← mulVec_planeVec_of_preserves 0 hA0,
     ← mulVec_planeVec_of_preserves 0 hA0, Matrix.mulVec_mulVec, hAsq, Matrix.smul_mulVec,

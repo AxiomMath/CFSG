@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3FourGenLift
 public import CFSG.GroupTheory.CentralExtensionPGroup
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -58,7 +59,7 @@ private theorem commutator_mem_pCoreOf {H K N : Subgroup G} (hB : BenderVertex H
     obtain ⟨q, hq, m, hm, hqm⟩ := hyK
     rw [Subgroup.mem_subgroupOf] at hm
     have hqQ : (q : G) ∈ pCoreOf 2 K :=
-      (CFSG.mem_openPCoreOf_iff_open q).mpr hq
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff q).mpr hq
     have hqN : (q : G) ∈ N := hQN (BenderVertex.pCoreOf_le_pCoreOf hB hqQ)
     have hmN : (m : G) ∈ N := hm.2
     have hyval : (q : G) * (m : G) = y := by
@@ -120,7 +121,7 @@ private theorem commutator_mem_pCoreOf {H K N : Subgroup G} (hB : BenderVertex H
     change πK (yK * (φ yK)⁻¹) = 1
     rw [map_mul, map_inv, hfix, mul_inv_cancel]
   have hmemG : ((yK * (φ yK)⁻¹ : ↥K) : G) ∈ pCoreOf 2 K :=
-    (CFSG.mem_openPCoreOf_iff_open (yK * (φ yK)⁻¹)).mpr hmem
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (yK * (φ yK)⁻¹)).mpr hmem
   have hcoe : ((yK * (φ yK)⁻¹ : ↥K) : G) = y * x * y⁻¹ * x⁻¹ := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hφ yK]
     have hyKval : ((yK : ↥K) : G) = y := rfl
@@ -155,7 +156,7 @@ theorem BenderVertex.mem_pCoreOf {H K N : Subgroup G} (hB : BenderVertex H K)
     intro z hz
     obtain ⟨y, hyKY, rfl⟩ := Subgroup.mem_map.mp hz
     have hmemQ : y * xY * y⁻¹ * xY⁻¹ ∈ QY := by
-      rw [← CFSG.mem_openPCoreOf_iff_open]
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
       have hyK : (y : G) ∈ K := (Subgroup.mem_subgroupOf.mp hyKY)
       have hcoe : ((y * xY * y⁻¹ * xY⁻¹ : Y) : G) =
           (y : G) * x * (y : G)⁻¹ * x⁻¹ := by
@@ -265,7 +266,7 @@ theorem BenderVertex.mem_pCoreOf {H K N : Subgroup G} (hB : BenderVertex H K)
   have hxYP : xY ∈ P :=
     Subgroup.mem_comap.mpr (Subgroup.mem_map_of_mem Dbar.subtype hxbarP)
   have hxYQ : xY ∈ QY := by rw [← hP_eq]; exact hxYP
-  have hxQ : ((xY : G)) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff_open xY).mpr hxYQ
+  have hxQ : ((xY : G)) ∈ pCoreOf 2 H := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff xY).mpr hxYQ
   simpa using hxQ
 
 theorem BenderVertex.mem_pCoreOf_of_mem {H K N : Subgroup G} (hB : BenderVertex H K)
@@ -320,7 +321,7 @@ theorem BenderVertex.mem_pCoreOf_of_centralizer {H K V : Subgroup G} (hB : Bende
     (hxK : ∀ y ∈ K, y * x * y⁻¹ * x⁻¹ ∈ Subgroup.centralizer (V : Set G)) :
     x ∈ pCoreOf 2 H := by
   refine BenderVertex.mem_pCoreOf hB inf_le_left ?_ (le_inf (pCoreOf_le 2 H) hQV) ?_ hxH hx ?_
-  · exact CFSG.Quasithin.F7.le_normalizer_inf Subgroup.le_normalizer
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hHV.trans (CFSG.Quasithin.F7.normalizer_le_normalizer_centralizer V))
   · rintro h
     exact hKV (fun x hx => (h hx).2)
@@ -340,7 +341,7 @@ theorem BenderVertex.inf_centralizer_eq {H K V T : Subgroup G} (hB : BenderVerte
     rw [← inf_assoc, inf_eq_left.mpr hT.1]
   rw [h1]
   exact BenderVertex.inf_eq_pCoreOf hB inf_le_left
-    (CFSG.Quasithin.F7.le_normalizer_inf Subgroup.le_normalizer
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hHV.trans (CFSG.Quasithin.F7.normalizer_le_normalizer_centralizer V)))
     (le_inf (pCoreOf_le 2 H) hQV)
     (by rintro h; exact hKV (fun x hx => (h hx).2)) hT

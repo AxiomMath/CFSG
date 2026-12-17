@@ -61,7 +61,7 @@ theorem isSylowOf_top_of_isSylowOf_of_omega {G : Type} [Group G] [Finite G] {q :
       hne (le_antisymm hST (Subgroup.subgroupOf_eq_top.mp htop)).symm
     have hlt : S.subgroupOf (T : Subgroup G) < ⊤ := lt_top_iff_ne_top.mpr hsub_ne_top
     have : Group.IsNilpotent ↥(T : Subgroup G) := T.isPGroup.isNilpotent
-    obtain ⟨y, hyNorm, hyNot⟩ := _root_.IsConcreteLE.exists_of_lt
+    obtain ⟨y, hyNorm, hyNot⟩ := _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (S.subgroupOf (T : Subgroup G)) hlt)
     have hyN : (y : G) ∈ Subgroup.normalizer (S : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]

@@ -82,7 +82,7 @@ theorem a5_exists_unique_max (B : Subgroup A5) (hB : Nat.card B = 4) :
     exact hgp (by simpa using this)
   · intro T hBT hT
     by_contra hnle
-    rw [IsConcreteLE.not_le_iff_exists] at hnle
+    rw [not_le_iff_exists_mem_notMem] at hnle
     obtain ⟨t, htT, hts⟩ := hnle
     have htp : t • p ≠ p := fun h => hts (by simpa using h)
     have hBp : ∀ b : B, (b : A5) • p = p := fun b => hp b b.2

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -59,10 +60,6 @@ theorem sign_pb : Perm.sign pb = 1 := by decide +kernel
 
 @[expose] def bA : alternatingGroup (Fin 5) := ⟨pb, Perm.mem_alternatingGroup.mpr sign_pb⟩
 
-theorem card_alt5' : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem isPGroup_kleinA5 : IsPGroup 2 kleinA5 := fun x => ⟨1, by
   apply Subtype.ext
   apply Subtype.ext
@@ -96,7 +93,7 @@ theorem closure_a5Gens : Subgroup.closure ({aA, bA} : Set (alternatingGroup (Fin
   have h5 : 5 ∣ Nat.card H := by
     have := orderOf_dvd_natCard (⟨aA * bA, H.mul_mem haH hbH⟩ : H)
     rwa [Subgroup.orderOf_mk, hoab] at this
-  have h60 : Nat.card H ∣ 60 := card_alt5' ▸ Subgroup.card_subgroup_dvd_card H
+  have h60 : Nat.card H ∣ 60 := card_alternatingGroup_fin_five ▸ Subgroup.card_subgroup_dvd_card H
   have hle : Nat.card H ≤ 60 := Nat.le_of_dvd (by norm_num) h60
   have hcases : Nat.card H = 30 ∨ Nat.card H = 60 := by
     obtain ⟨k, hk⟩ := h60
@@ -106,7 +103,7 @@ theorem closure_a5Gens : Subgroup.closure ({aA, bA} : Set (alternatingGroup (Fin
   · exfalso
     have hidx : H.index = 2 := by
       have := Subgroup.card_mul_index H
-      rw [h, card_alt5'] at this
+      rw [h, card_alternatingGroup_fin_five] at this
       omega
     have : H.Normal := by
       refine ⟨fun n hn g => ?_⟩
@@ -115,9 +112,9 @@ theorem closure_a5Gens : Subgroup.closure ({aA, bA} : Set (alternatingGroup (Fin
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with hb | ht
     · rw [hb, Subgroup.card_bot] at h
       omega
-    · rw [ht, Subgroup.card_top, card_alt5'] at h
+    · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at h
       omega
-  · exact Subgroup.eq_top_of_card_eq H (h.trans card_alt5'.symm)
+  · exact Subgroup.eq_top_of_card_eq H (h.trans card_alternatingGroup_fin_five.symm)
 
 theorem aut_kleinA5 (ψ : MulAut (alternatingGroup (Fin 5))) (hψ : ∀ k ∈ kleinA5, ψ k = k) :
     ∃ w ∈ kleinA5, ∀ y, ψ y = w * y * w⁻¹ := by
@@ -165,7 +162,7 @@ theorem aut_alt5_fix_four {B : Type} [Group B] (f : B ≃* alternatingGroup (Fin
   have hW'p : IsPGroup 2 W' := IsPGroup.of_card (n := 2) (by rw [hW'4]; norm_num)
   have hW'i : ¬ 2 ∣ W'.index := by
     have := Subgroup.card_mul_index W'
-    rw [hW'4, card_alt5'] at this
+    rw [hW'4, card_alternatingGroup_fin_five] at this
     omega
   obtain ⟨P, hP⟩ := isPGroup_kleinA5.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 5)) (hW'p.toSylow hW'i) P

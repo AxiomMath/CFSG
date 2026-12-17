@@ -54,7 +54,7 @@ theorem pr_ppow {p : Nat} {g : Equiv.Perm (Fin 820)} (hp : PR p g) (e : Nat) :
   Raw.Orb.prep_of_rep (rep_ppow (Raw.Orb.rep_unpack hp) e)
 
 theorem cK_ppow {p : Nat} (hp : cK p = true) : ∀ e, cK (KernelCU43Aut.ppow p e) = true
-  | 0 => cK_pidn
+  | 0 => KernelU43Cube.Glue.cK_pidn
   | e + 1 => cK_pc hp (cK_ppow hp e)
 
 theorem sq_iff {y : Nat} {γ : Equiv.Perm (Fin 820)} (hc : cK y = true) (hy : PR y γ) :
@@ -65,12 +65,7 @@ theorem sq_iff {y : Nat} {γ : Equiv.Perm (Fin 820)} (hc : cK y = true) (hy : PR
   · intro h
     have p := pr_pc hy hy
     rw [h] at p
-    rw [canon_eq (cK_pc hc hc) cK_pidn p pr_pidn, Nat.beq_refl]
-
-theorem rep_of_bind {p : Nat} {t : Array Nat} {g : Equiv.Perm (Fin 820)}
-    (hb : bindListK 820 10 p t.toList = true) (hp : PR p g) : Rep 820 t g := by
-  rw [arr_of_bind hb]
-  exact Raw.Orb.rep_unpack hp
+    rw [canon_eq (cK_pc hc hc) KernelU43Cube.Glue.cK_pidn p pr_pidn, Nat.beq_refl]
 
 theorem comm_of_commK {a b : Nat} {α β : Equiv.Perm (Fin 820)} (ha : PR a α) (hb : PR b β)
     (h : commK a b = true) : α * β = β * α :=
@@ -611,15 +606,6 @@ theorem orbit_X7 {i : Nat} (hi : i < 3) (x : Equiv.Perm (Fin 820)) :
     · calc x = x * (cG (OQ r) * ω) * (cG (OQ r) * ω)⁻¹ := by group
         _ = cG (OQ r) * ω * xG i * (cG (OQ r) * ω)⁻¹ := by rw [← e]
 
-theorem invRelW_iff' {k : ℕ} {v vi : Array ℕ} {V W : Equiv.Perm (Fin 820)} (hv : Rep 820 v V)
-    (hvi : Rep 820 vi W) {w : List (Array ℕ)} {g : Equiv.Perm (Fin 820)} (hw : RepW 820 w g) :
-    invRelW (tArr k) v vi w = true ↔
-      (g * tP k) * (g * tP k) = 1 ∧ (g * tP k) * V = W * (g * tP k) := by
-  have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
-  unfold invRelW
-  rw [Bool.and_eq_true]
-  exact and_congr (allLt_sq_iff hH) (allLt_twist_iff hH hv hvi)
-
 theorem count_X7 {i : Nat} (hi : i < 3) :
     countW (invRelW (tArr 7) ks8Reps[5 + i]! (invCand 820 ks8Reps[5 + i]!)) blocks [] =
       pairNum[i]! := by
@@ -629,7 +615,7 @@ theorem count_X7 {i : Nat} (hi : i < 3) :
     rep_inv_of_isInvA hv (isInvA_of_rep hv (rep_invCand hv))
   rw [← card_eq_countW_P (f := invRelW (tArr 7) ks8Reps[5 + i]! (invCand 820 ks8Reps[5 + i]!))
     (Pr := fun g => (g * tP 7) * (g * tP 7) = 1 ∧ (g * tP 7) * rK (5 + i) = (rK (5 + i))⁻¹ * (g * tP 7))
-    (fun w g hw _ => invRelW_iff' hv hvi hw)]
+    (fun w g hw _ => CFSG.EvenSporadicStandard.Fin76b.U16.invRelW_iff hv hvi hw)]
   have e : pairNum[i]! = xE i - xS i := by
     rcases vals hi with ⟨rfl, -, -, s, e⟩ | ⟨rfl, -, -, s, e⟩ | ⟨rfl, -, -, s, e⟩ <;> rw [s, e] <;> rfl
   rw [e, ← card_X7 hi]
@@ -674,7 +660,7 @@ theorem centKs2_eq {v ξ : Array ℕ} {V X : Equiv.Perm (Fin 820)} (hv : Rep 820
     rw [card_eq_countW_P (f := commW (tArr k) [v, ξ])
       (Pr := fun g => g * tP k * V = V * (g * tP k) ∧ g * tP k * X = X * (g * tP k))]
     intro w g hw _
-    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (KernelCU43Aut.rep_tA k) hw
     simp only [commW, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     exact and_congr (allLt_comm_iff hH hv) (allLt_comm_iff hH hξ)
   rw [h 0 (by norm_num), h 2 (by norm_num), h 5 (by norm_num), h 7 (by norm_num), centKs2,

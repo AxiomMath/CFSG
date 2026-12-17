@@ -195,3 +195,25 @@ theorem minusTorus_of_not_lt {k : Fin (n - 1)} (hk : ¬k.val + 1 < n - 1) :
   rw [minusTorus, dite_eq_right hk]
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.StandardType.RCKC1
+open CFSG.LieType.Universal
+open CFSG.StandardType
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open CFSG.LieType.Steinberg
+open CliffordAlgebra
+
+public theorem rckSOmMG_ht_two {K : Type} [Field K] {b c : K}
+    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
+    {γ : Fin (minusDatum 2 hirr).rank → ℤ} {i : Fin (2 - 1)} {s : Bool}
+    (h : toStdB (2 - 1) γ = Pi.single i (boolSign s)) : ht γ = boolSign s := by
+  have h1 := ht_of_toStdB_eq_single (n := 2 - 1) h
+  have hi : (i : ℕ) = 0 := by have := i.isLt; omega
+  refine h1.trans ?_
+  rw [hi]
+  simp
+
+end CFSG.StandardType.RCKC1

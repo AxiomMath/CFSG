@@ -7,6 +7,8 @@ import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathNoLayerCheck
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -120,13 +122,13 @@ theorem chainK_noLayer' {E : List (List Nat)} {EP : List Nat} (hb : bindLs n w E
       (∃ T ∈ L, ∃ h, Rep n T h ∧ h = g) → memT n x L = true := by
     rintro L x g hx ⟨T, hT, h, hTh, rfl⟩
     simp only [memT, List.any_eq_true]
-    exact ⟨T, hT, (CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hx hTh).2 rfl⟩
+    exact ⟨T, hT, (Tbl.tblEq_iff_eq hx hTh).2 rfl⟩
   have hinE : ∀ (x : Table) (g : Equiv.Perm (Fin n)), Rep n x g →
       (∃ e ∈ EP, pe e = g) → memT n x ET = true := by
     rintro x g hx ⟨e, he, rfl⟩
     exact hmemT ET x _ hx ⟨_, hEP e he, _, rep_toTable h32 _, rfl⟩
   have hcodeP : ∀ (X : Nat) (g : Equiv.Perm (Fin n)), PRep n w X g → X ∈ EP → ∃ e ∈ EP, pe e = g :=
-    fun X g hX hm => ⟨X, hm, prep_unique (hpe X hm) hX⟩
+    fun X g hX hm => ⟨X, hm, Suz27216.suzPrep_eq (hpe X hm) hX⟩
   have hinQ : ∀ e ∈ EP, pe e ∈ Q.originalSubgroup := by
     intro e he
     have hs := chainK_sift hn hbs hQ (imageList_of_prep (hpe e he)) (hcode e he).1
@@ -136,14 +138,14 @@ theorem chainK_noLayer' {E : List (List Nat)} {EP : List Nat} (hb : bindLs n w E
     have : q ∈ (enumeration Q).reverse := by
       rw [List.mem_reverse]
       exact (mem_enumeration_iff Q hV q).2 hq
-    exact exists_mem_of_forall₂_left hA q this
+    exact forall₂_mem_right hA q this
   have hTK : ∀ T ∈ allTables Q, ∃ q ∈ Q.originalSubgroup, Rep n T q := fun T hT => by
-    obtain ⟨q, hq, hTq⟩ := exists_mem_of_forall₂_right hA T hT
+    obtain ⟨q, hq, hTq⟩ := forall₂_mem_left hA T hT
     exact ⟨q, (mem_enumeration_iff Q hV q).1 (List.mem_reverse.1 hq), hTq⟩
   set F : Set (Equiv.Perm (Fin n)) := {g | ∃ e ∈ EP, pe e = g}
   have hFconj : ∀ q ∈ Q.originalSubgroup, ∀ z ∈ F, q * z * q⁻¹ ∈ F := by
     rw [originalSubgroup_certificate hn hbs]
-    refine CFSG.KS.SporSch.ClsSpec.conj_closed fun g hg z hz => ?_
+    refine conj_closed fun g hg z hz => ?_
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem (Set.mem_ofPred_eq ▸ hg)
     obtain ⟨e, he, rfl⟩ := hz
     obtain ⟨pS, pSI⟩ := prep_gens hQ hj
@@ -218,11 +220,11 @@ theorem chainK_noLayer' {E : List (List Nat)} {EP : List Nat} (hb : bindLs n w E
     intro T hT
     obtain ⟨e, he, rfl⟩ := hET T hT
     have hR := Rep.powT h32 (rep_toTable h32 (pe e)) 4
-    rw [CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hR (Rep.idT h32)]
+    rw [Tbl.tblEq_iff_eq hR (Rep.idT h32)]
     have h2 := prep_pcomp h32 (hpe e he) (hpe e he)
     have h4 := prep_pcomp h32 h2 h2
     rw [(hcode e he).2.2.2.2.1] at h4
-    have := prep_unique h4 pid
+    have := Suz27216.suzPrep_eq h4 pid
     rw [← this, pow_succ, pow_succ, pow_succ, pow_one, mul_assoc (pe e * pe e)]
 
 end Chain

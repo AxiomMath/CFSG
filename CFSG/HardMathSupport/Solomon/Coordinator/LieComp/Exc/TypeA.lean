@@ -58,11 +58,11 @@ theorem rationalLieType_of_split_frame (hT : rootDiagUnit τ ta ∈ S.D.torus)
   have : Fact r.Prime := ⟨hr⟩
   have : CharP L r := hchar
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
-  obtain ⟨hfinK, -⟩ := finite_card_fixSubfield (L := L) (r := r)
+  obtain ⟨hfinK, -⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
     (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom ta) i))
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
@@ -113,7 +113,7 @@ theorem rationalLieType_of_unitary_frame (hT : rootDiagUnit τ ta ∈ S.D.torus)
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact not_isSolvable_of_isQuasisimple hQS inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS inferInstance
   · have hCperf : Group.IsPerfect ↥(suFix (ν := ν) σQ) := (hqsC h32).1
     have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
       le_antisymm (hf2 hCperf) hf1
@@ -141,7 +141,7 @@ theorem rationalLieType_of_unitary_frame (hT : rootDiagUnit τ ta ∈ S.D.torus)
       rw [MonoidHom.mem_ker] at hc ⊢
       exact congrArg Subtype.val hc
     have hg'ker : g'.ker ≤ Subgroup.center ↥(StatedSU ν (r ^ (e * s)) F) :=
-      ker_comp_mulEquiv_le_center eC g hgker
+      central_kernel_comp eC g hgker
     have hring : ringChar ↥F = ringChar L := ringChar_subfield' _
     have hres := rationalLieType_of_suCover hFcard' hν h32 (rationalComponent S.ρ S.Γ
       (rootCharHom ta) i) g' hg'surj hg'ker
@@ -161,7 +161,7 @@ theorem rationalLieType_of_typeA (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : �
   by_cases hr1 : compRank (componentRoots (rootCharHom a) i) = 1
   · exact rationalLieType_of_rankOne S hT i hr1 (by rw [hA.2, hr1]) hℓ3 hQS
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     have h3L : ((3 : ℕ) : L) ≠ 0 := by
       intro h
       have hd : ringChar L ∣ 3 := (ringChar.spec L 3).1 (by exact_mod_cast h)

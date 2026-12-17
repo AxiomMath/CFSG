@@ -72,8 +72,8 @@ theorem twE6_layer_family [IsAlgClosed L] [CharP L 2] {p f₀ : ℕ} (hp : p.Pri
       rootSL2 TwistTag.E6.tag L e6HighestRoot (SpecialLinearGroup.map Φ₀ B) :=
     e6_twist_rootSL2 Φ₀
   have hnρ := e6_rootSL2_conj (L := L)
-  have hJ : SpecialLinearGroup.map Φ₀ (WSL : SL(2, L)) = WSL := map_WSL Φ₀
-  have hJ2 : (WSL : SL(2, L)) * WSL = 1 := WSL_mul_self_of_charTwo
+  have hJ : SpecialLinearGroup.map Φ₀ (WSL : SL(2, L)) = WSL := LieType.Chevalley.map_WSL Φ₀
+  have hJ2 : (WSL : SL(2, L)) * WSL = 1 := StandardType.ggKGTj_WSL_sq_one
   have hJp : (WSL : SL(2, L)) ^ p = WSL := by
     rw [hm, pow_succ, pow_mul, pow_two, hJ2, one_pow, one_mul]
   have hNρ : ∀ B, N * diagramMap TwistTag.E6 L * rootSL2 TwistTag.E6.tag L e6HighestRoot B *

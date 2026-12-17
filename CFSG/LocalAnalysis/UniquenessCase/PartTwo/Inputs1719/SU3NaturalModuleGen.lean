@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SU3NaturalModuleAltTwoHolds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -61,14 +63,14 @@ theorem altTwo_su3_of_mParam_autSub_lt
   have hG1norm : G1 ≤ Subgroup.normalizer (Lstar : Set (MulAut ↥Istar)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLG1).mp hLnorm
   have hG1C : G1 ≤ stabSub C :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant (fun g hg w hw =>
+    Quasithin.le_stabSub_of_forall (fun g hg w hw =>
       CFSG.Quasithin.RonanF918.apply_mem_fixV_of_mem_normalizer (hG1norm hg) hw)
   have hcommW : commSub Istar (autQuot K Z) = Istar := by
     have h1 := map_commSub_eq_commSub_autQuot (K := K) (Z := Z) (I := I) hKZ
     rw [hI.1] at h1
     exact h1.symm
   have hcommIstar : commSub (⊤ : Subgroup ↥Istar) Lstar = ⊤ :=
-    commSub_top_autSub_eq_top (X := autQuot K Z) (U := Istar)
+    s15_T7_commSub_autSub_top (L := autQuot K Z) (V := Istar)
       (autQuot_le_stabSub_map hI.2.2.1) hcommW
   have hCneTop : C ≠ ⊤ := by
     intro htop
@@ -151,7 +153,7 @@ theorem altTwo_su3_of_mParam_autSub_lt
   have hG1qnorm : G1q ≤ Subgroup.normalizer (X : Set (MulAut Wq)) :=
     CFSG.Quasithin.d3q_autQuot_le_normalizer hLG1 hG1C hG1norm
   have hevenL : Even (Nat.card ↥Lstar) :=
-    CFSG.ComponentClassification.Burgoyne.even_card_of_isQuasisimple hLstarqC
+    GH74.GLS.Prop27.even_card_of_quasisimple hLstarqC
   have hevenG1 : Even (Nat.card ↥G1) := by
     have h2 : 2 ∣ Nat.card ↥G1 :=
       (even_iff_two_dvd.mp hevenL).trans (Subgroup.card_dvd_of_le hLG1)
@@ -189,7 +191,7 @@ theorem altTwo_su3_of_mParam_autSub_lt
   have hmY' : E3.mParam Y' ≤ rkIdx (fixV (Subgroup.zpowers s0q)) :=
     CFSG.Quasithin.Asc81c.Pf.mParam_le_of_orderOf_two hs0qY hs0qord
   have hrk : rkIdx (fixV (Subgroup.zpowers s0q)) ≤ rkIdx (fixV (Subgroup.zpowers s₀)) :=
-    CFSG.Quasithin.f918v6f_rkIdx_le hs₀C
+    Thm13_10.rkIdx_fixV_zpowers_quotHom_le hs₀C
   have hchain : E3.mParam Y' ≤ E3.mParam G1 := by
     calc E3.mParam Y' ≤ rkIdx (fixV (Subgroup.zpowers s0q)) := hmY'
       _ ≤ rkIdx (fixV (Subgroup.zpowers s₀)) := hrk

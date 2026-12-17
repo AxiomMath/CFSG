@@ -132,3 +132,105 @@ open CFSG.KC.Enum
 end CFSG.KS
 
 end
+
+namespace CFSG.KS.PK
+
+public theorem _root_.CFSG.KS.Raw.Orb.mask_eq' (w : Nat) : mask w = 2 ^ w - 1 := by
+  show (1 <<< w) - 1 = 2 ^ w - 1
+  rw [Nat.one_shiftLeft]
+
+end CFSG.KS.PK
+
+namespace CertificateChecks.KernelO8.Q125
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem q125_mask9 : mask 9 = 511 := rfl
+
+end CertificateChecks.KernelO8.Q125
+
+namespace CFSG.KS.PK
+
+public theorem hasBit_eq (M l : Nat) : hasBit M l = M.testBit l := by
+  have e1 : Nat.shiftLeft 1 l = 2 ^ l := Nat.one_shiftLeft l
+  show Nat.blt 0 (Nat.land M (Nat.shiftLeft 1 l)) = M.testBit l
+  rw [e1]
+  cases hM : M.testBit l with
+  | false =>
+    have h0 : Nat.land M (2 ^ l) = 0 := by
+      apply Nat.eq_of_testBit_eq
+      intro i
+      show (M &&& 2 ^ l).testBit i = (0 : Nat).testBit i
+      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
+      by_cases hli : l = i
+      · subst hli
+        simp [hM]
+      · simp [hli]
+    rw [h0] <;> rfl
+  | true =>
+    have h1 : Nat.land M (2 ^ l) = 2 ^ l := by
+      apply Nat.eq_of_testBit_eq
+      intro i
+      show (M &&& 2 ^ l).testBit i = (2 ^ l).testBit i
+      rw [Nat.testBit_and, Nat.testBit_two_pow]
+      by_cases hli : l = i
+      · subst hli
+        simp [hM]
+      · simp [hli]
+    rw [h1, Nat.blt_eq]
+    exact Nat.two_pow_pos l
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.SporSch
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem pg_hi {n w p x : Nat} (hp : p >>> (n * w) = 0) (hx : n ≤ x) :
+    pg w (mask w) p x = 0 := by
+  have e : pg w (mask w) p x = (p >>> (w * x)) &&& mask w := rfl
+  have h0 : p >>> (w * x) = 0 := by
+    have hm := Nat.mul_le_mul_left w hx
+    have h1 : w * x = n * w + (w * x - n * w) := by rw [Nat.mul_comm n w]; omega
+    rw [h1, Nat.shiftRight_add, hp, Nat.zero_shiftRight]
+  rw [e, h0, Nat.zero_and]
+
+end CFSG.KS.SporSch
+
+namespace CFSG.KS.PK
+
+public theorem _root_.CFSG.KC.E3.lget_eq3 (Ls : List Nat) (i : Nat) : lget Ls i = Ls.getD i 0 := by
+  induction Ls generalizing i with
+  | nil => simp [lget]
+  | cons S Ls ih =>
+    cases i with
+    | zero => rfl
+    | succ j => exact (ih j).trans List.getD_cons_succ.symm
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.PF
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem testBit_pgM (w p j k : Nat) :
+    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) := by
+  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← Orb.mask_eq']; rfl
+  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
+
+end CFSG.KS.PF
+
+namespace CFSG.KS.PK
+
+public theorem land_mask (x w : Nat) : Nat.land x (mask w) = x % 2 ^ w := by
+  rw [Raw.Orb.mask_eq']
+  exact Nat.and_two_pow_sub_one_eq_mod x w
+
+end CFSG.KS.PK
+
+namespace CFSG.KC.Co2R3.Snd
+
+public theorem mask12 : CFSG.KS.mask 12 = 4095 := by decide
+
+end CFSG.KC.Co2R3.Snd

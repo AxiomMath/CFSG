@@ -14,14 +14,6 @@ section SL2Facts
 
 variable {F : Type*} [Field F]
 
-private theorem uSL_mul_uSL_eq (a b : F) : (uSL a : SL2 F) * uSL b = uSL (a + b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-private theorem uSL_zero_eq_one : (uSL (0 : F) : SL2 F) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-
 private theorem WSL_mul_WSL_eq_one_of_charTwo [CharP F 2] : (WSL : SL2 F) * WSL = 1 := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
     simp [coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
@@ -69,12 +61,12 @@ private theorem sum_uSL_WSL_ne_zero (π : Representation k (SL2 F) V) {z : V}
   intro hN
   set w : V := π WSL z
   set e : F → V := fun c => π (uSL c) w
-  have h0 : e 0 = w := by simp [e, uSL_zero_eq_one]
+  have h0 : e 0 = w := by simp [e, LieType.Chevalley.uSL_zero_eq_one]
   have h1 : π WSL (∑ c : F, e c) =
       z + ∑ c : {c : F // c ≠ 0}, e c.1⁻¹ := by
     rw [map_sum, Fintype.sum_eq_add_sum_subtype_ne (fun c : F => π WSL (e c)) 0]
     congr 1
-    · simpa [e, w, uSL_zero_eq_one] using map_WSL_WSL π z
+    · simpa [e, w, LieType.Chevalley.uSL_zero_eq_one] using map_WSL_WSL π z
     · apply Finset.sum_congr rfl
       intro c _
       simpa [e, w] using map_WSL_uSL_WSL π hu hh c.2

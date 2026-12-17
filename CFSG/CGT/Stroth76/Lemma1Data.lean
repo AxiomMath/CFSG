@@ -42,8 +42,6 @@ theorem fρ_surjective : Function.Surjective fρ := by
   revert v
   decide +kernel
 
-theorem fρ_cube : ∀ v : Co, fρ (fρ (fρ v)) = v := by decide +kernel
-
 theorem fuv_surjective : Function.Surjective fuv := fun v => ⟨fuv v, by revert v; decide +kernel⟩
 theorem ft_surjective : Function.Surjective ft := fun v => ⟨ft v, by revert v; decide +kernel⟩
 theorem fu_surjective : Function.Surjective fu := fun v => ⟨fu v, by revert v; decide +kernel⟩
@@ -89,7 +87,7 @@ theorem rho_cube_mem_centralizer :
   have h : (K.ρ * K.ρ * K.ρ)⁻¹ * K.ev v * (K.ρ * K.ρ * K.ρ) = K.ev v := by
     calc (K.ρ * K.ρ * K.ρ)⁻¹ * K.ev v * (K.ρ * K.ρ * K.ρ)
         = K.ρ⁻¹ * (K.ρ⁻¹ * (K.ρ⁻¹ * K.ev v * K.ρ) * K.ρ) * K.ρ := by group
-      _ = K.ev v := by rw [K.conj_ρ_ev, K.conj_ρ_ev, K.conj_ρ_ev, fρ_cube]
+      _ = K.ev v := by rw [K.conj_ρ_ev, K.conj_ρ_ev, K.conj_ρ_ev, Arch76.fρ_fρ_fρ]
   calc K.ev v * (K.ρ * K.ρ * K.ρ)
       = (K.ρ * K.ρ * K.ρ) * ((K.ρ * K.ρ * K.ρ)⁻¹ * K.ev v * (K.ρ * K.ρ * K.ρ)) := by group
     _ = (K.ρ * K.ρ * K.ρ) * K.ev v := by rw [h]

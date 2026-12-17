@@ -8,13 +8,11 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Lang.AnisoF4
-
-theorem not_dvd_of_zmod_ne_zero {P n : ℕ} (h : ((n : ℕ) : ZMod P) ≠ 0) : ¬ P ∣ n :=
-  fun hd => h ((ZMod.natCast_eq_zero_iff n P).2 hd)
 
 theorem notDvd_facts {P q : ℕ} (hP : P.Prime) (hP5 : 5 ≤ P) (hq : 1 ≤ q)
     (hd : P ∣ q ^ 2 + 1) :
@@ -39,15 +37,15 @@ theorem notDvd_facts {P q : ℕ} (hP : P.Prime) (hP5 : 5 ≤ P) (hq : 1 ≤ q)
     rw [h] at hsq
     norm_num at hsq
   have hqpos : ∀ k : ℕ, 1 ≤ q ^ k := fun k => Nat.one_le_pow _ _ (by omega)
-  refine ⟨fun k => not_dvd_of_zmod_ne_zero (by push_cast; exact pow_ne_zero _ hq0), ?_, ?_, ?_⟩
-  · refine not_dvd_of_zmod_ne_zero (by
+  refine ⟨fun k => not_dvd_of_cast_ne_zero (by push_cast; exact pow_ne_zero _ hq0), ?_, ?_, ?_⟩
+  · refine not_dvd_of_cast_ne_zero (by
       rw [Nat.cast_sub (hqpos 2)]
       push_cast
       rw [hsq]
       intro h
       apply hz2
       linear_combination -h)
-  · refine not_dvd_of_zmod_ne_zero (by
+  · refine not_dvd_of_cast_ne_zero (by
       rw [Nat.cast_sub (hqpos 6)]
       push_cast
       have : (q : ZMod P) ^ 6 = -1 := by
@@ -57,7 +55,7 @@ theorem notDvd_facts {P q : ℕ} (hP : P.Prime) (hP5 : 5 ≤ P) (hq : 1 ≤ q)
       intro h
       apply hz2
       linear_combination -h)
-  · refine not_dvd_of_zmod_ne_zero (by
+  · refine not_dvd_of_cast_ne_zero (by
       push_cast
       have h4 : (q : ZMod P) ^ 4 = 1 := by
         calc (q : ZMod P) ^ 4 = ((q : ZMod P) ^ 2) ^ 2 := by ring

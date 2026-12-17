@@ -136,7 +136,7 @@ section Z2Omega
 
 variable (p : ℕ)
 
-lemma CFSG.pow_mul_swap_of_relation
+public lemma CFSG.pow_mul_swap_of_relation
     {M : Type*} [Group M] (x y c : M)
     (hrel : y * x = c * x * y)
     (hc_y : Commute c y) :
@@ -162,7 +162,7 @@ lemma CFSG.pow_mul_swap_of_relation
         _ = c ^ (n + 1) * x * y ^ (n + 1) := by
               simp [pow_succ, mul_assoc]
 
-lemma CFSG.pow_mul_eq_cpow_mul_pow_mul_pow
+public lemma CFSG.pow_mul_eq_cpow_mul_pow_mul_pow
     {M : Type*} [Group M] (x y c : M)
     (hrel : y * x = c * x * y)
     (hc_x : Commute c x)
@@ -301,3 +301,13 @@ public theorem CFSG.z2OmegaCandidate_exponent_dvd_p_of_odd [Fact p.Prime] (hpodd
 end Z2Omega
 
 end CriticalSubgroupLemmas
+
+section
+
+public theorem _root_.CFSG.proposition_3_9_prime_dvd_choose_two {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
+    p ∣ Nat.choose p 2 := by
+  have hpprime : Nat.Prime p := Fact.out
+  have hlt : 2 < p := lt_of_le_of_ne hpprime.two_le (Ne.symm hpodd)
+  exact Nat.Prime.dvd_choose_self hpprime (k := 2) (by decide) hlt
+
+end

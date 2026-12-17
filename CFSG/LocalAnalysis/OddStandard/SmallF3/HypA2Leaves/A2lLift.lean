@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lDatum
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lLiftSL
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.TypUDiag
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Lift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 open Subgroup CFSG.ComponentClassification
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.OddStandard.SmallF3.HypA2 (NoncentralDatum diagonalTransfer_typU)
-
-theorem a2l_conj_involutive {G : Type*} [Group G] {t : G} (h : t * t = 1) (x : G) :
-    MulAut.conj t (MulAut.conj t x) = x := by
-  have h1 : t⁻¹ * t⁻¹ = 1 := by rw [← mul_inv_rev, h, inv_one]
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t⁻¹ * t⁻¹) := by group
-    _ = x := by rw [h, h1, one_mul, mul_one]
 
 theorem a2l_isSLTwoOver_quotient {A : Type} [Group A] {q₀ : ℕ} (hodd : Odd q₀) (h5 : 5 ≤ q₀)
     (h : HarrisLit.IsSLTwoOver q₀ A) :
@@ -73,17 +68,17 @@ theorem a2l_noncentralDatum_of_quotient (hGA : TBLit.GriessMultipliersOdd)
     rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, hzπ]
   obtain ⟨-, -, -, hlift, -⟩ :=
     LocalAnalysis.ComponentInitial.full_central_kernel_involution_fixed_component_correspondence
-      hπ hker (a2l_conj_involutive hzsq) (a2l_conj_involutive hz'sq) hcomm
+      hπ hker (conj_conj_self hzsq) (conj_conj_self hz'sq) hcomm
   have hTc' : CFSG.Assembly.IsComponentOf T' (fixedSubgroup (MulAut.conj z')) := by
-    rw [CFSG.Sporadic.HeldB.fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hTc
   obtain ⟨-, hQc, hQmap, hQfix, -, -, ⟨eQ⟩⟩ := hlift T' hTc'
   set T : Subgroup K := ⁅T'.comap π, T'.comap π⁆ with hT
   have hTle : T ≤ centralizer ({z} : Set K) := fun x hx => by
-    rw [← CFSG.Sporadic.HeldB.fixedSubgroup_conj]
+    rw [← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hQfix x hx
   have hTcomp : CFSG.Assembly.IsComponentOf T (centralizer ({z} : Set K)) := by
-    rw [← CFSG.Sporadic.HeldB.fixedSubgroup_conj]
+    rw [← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hQc
   have hN₁T : N₁ ≤ T := by
     have h1 : N₁ ≤ T'.comap π := fun x hx => by
@@ -93,7 +88,7 @@ theorem a2l_noncentralDatum_of_quotient (hGA : TBLit.GriessMultipliersOdd)
     calc N₁ = ⁅N₁, N₁⁆ := hN₁comm.symm
       _ ≤ ⁅T'.comap π, T'.comap π⁆ := Subgroup.commutator_mono h1 h1
   have hzT : z ∈ T := hN₁T hzN₁
-  have hPC := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+  have hPC := GH74.E2.isPComponent_two_of_component
     ((LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hTle).mp hTcomp)
   refine ⟨q₀, T, N₁, z, hodd, h5, hz2, hznc, hzN₁, hN₁T, hTle, hPC, hN₁, ?_⟩
   have hqT' : CFSG.IsQuasisimple ↥T' :=
@@ -117,7 +112,7 @@ theorem a2l_noncentralDatum_of_quotient (hGA : TBLit.GriessMultipliersOdd)
     apply Subgroup.map_injective T.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hN₁T, hN₁comm]
   have hNSL : HarrisLit.IsSLTwoOver q₀ ↥(N₁.subgroupOf T) :=
-    HypA2.isSLTwoOver_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hN₁T).symm hN₁
+    HypA2.isSLTwoOver_of_iso (Subgroup.subgroupOfEquivOfLe hN₁T).symm hN₁
   exact diagonalTransfer_typU hGA hSchur q₀ ↥T' ↥T hT2' hT2 hTU
     ⟨(QuotientGroup.quotientMulEquivOfEq hZ').trans
       (eQ.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm))⟩

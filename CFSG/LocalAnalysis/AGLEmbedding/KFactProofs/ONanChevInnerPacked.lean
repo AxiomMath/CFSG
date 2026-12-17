@@ -32,8 +32,6 @@ open CFSG.Fischer CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary Ma
 @[expose] def colsOf {n : ℕ} (A : Matrix (Fin n) (Fin n) F4) : List ℕ :=
   (List.range n).map fun j => if h : j < n then codeOf (fun i => A i ⟨j, h⟩) else 0
 
-theorem code_val_lt (x : F4) : x.code.val < 4 := x.code.2
-
 theorem codeOf_succ {n : ℕ} (v : Fin (n + 1) → F4) :
     codeOf v = (v 0).code.val + 4 * codeOf (Fin.tail v) := rfl
 
@@ -61,10 +59,6 @@ theorem mulD_eq (x y : F4) : mulD x.code.val y.code.val = (x * y).code.val := rf
 
 theorem xor_val_eq : ∀ a b : Fin 4, (a ^^^ b).val = a.val ^^^ b.val := by decide +kernel
 
-theorem add_code_val (x y : F4) : (x + y).code.val = x.code.val ^^^ y.code.val := by
-  have := xor_val_eq x.code y.code
-  exact this
-
 theorem codeOf_smul : ∀ {n : ℕ} (s : F4) (v : Fin n → F4),
     codeOf (s • v) = smulN n s.code.val (codeOf v)
   | 0, _, _ => rfl
@@ -81,7 +75,7 @@ theorem codeOf_add : ∀ {n : ℕ} (v w : Fin n → F4),
     rw [codeOf_succ, addN, codeOf_mod, codeOf_mod, codeOf_div, codeOf_div]
     have h1 : (v + w) 0 = v 0 + w 0 := rfl
     have h2 : Fin.tail (v + w) = Fin.tail v + Fin.tail w := rfl
-    rw [h1, h2, codeOf_add (Fin.tail v) (Fin.tail w), add_code_val]
+    rw [h1, h2, codeOf_add (Fin.tail v) (Fin.tail w), Quasithin.H13.Ch9.L34Q.code_val_add]
 
 theorem digit_codeOf : ∀ {n : ℕ} (v : Fin n → F4) (j : Fin n),
     (codeOf v / 4 ^ j.val) % 4 = (v j).code.val
@@ -128,18 +122,6 @@ theorem codeOf_mulVec {n : ℕ} (A : Matrix (Fin n) (Fin n) F4) (v : Fin n → F
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [colTerm, j.2]
-
-theorem code_val_eq_zero_iff (x : F4) : x.code.val = 0 ↔ x = 0 := by
-  rcases x with ⟨c⟩
-  constructor
-  · intro h
-    have : c = 0 := Fin.ext h
-    subst this
-    rfl
-  · intro h
-    have : c = 0 := congrArg F4.code h
-    subst this
-    rfl
 
 theorem norm_eq_ite (x : F4) : x ^ 2 * x = if x = 0 then 0 else 1 := by
   split_ifs with h

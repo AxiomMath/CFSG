@@ -4,6 +4,10 @@ public import CFSG.Monster.B.Recog.GenericIndexTwo
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Amalgam
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.OneClass
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,60 +17,11 @@ open Subgroup
 
 variable {A : Type*} [Group A]
 
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {t x : A} (ht : orderOf t = 3)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t ∨ x = t⁻¹ := by
-  classical
-  have hfin : IsOfFinOrder t := orderOf_pos_iff.mp (by rw [ht]; norm_num)
-  obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp (hfin.mem_zpowers_iff_mem_range_orderOf.mp hx)
-  rw [ht, Finset.mem_range] at hn
-  interval_cases n
-  · exact Or.inl (pow_zero t)
-  · exact Or.inr (Or.inl (pow_one t))
-  · refine Or.inr (Or.inr ?_)
-    have h3 : t ^ 3 = 1 := ht ▸ pow_orderOf_eq_one t
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ]
-    exact h3
-
-theorem ne_inv_of_orderOf_eq_three {t : A} (ht : orderOf t = 3) : t ≠ t⁻¹ := by
-  intro h
-  have h2 : t ^ 2 = 1 := by rw [pow_two]; nth_rw 2 [h]; exact mul_inv_cancel t
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [ht] at this
-  norm_num at this
-
-theorem mem_normalizer_zpowers_iff {t y : A} (ht : orderOf t = 3) :
-    y ∈ normalizer (zpowers t : Set A) ↔ y * t * y⁻¹ = t ∨ y * t * y⁻¹ = t⁻¹ := by
-  constructor
-  · intro hy
-    have hmem : y * t * y⁻¹ ∈ zpowers t :=
-      (Subgroup.mem_normalizer_iff.mp hy t).mp (mem_zpowers t)
-    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers ht hmem with h1 | h1 | h1
-    · exfalso
-      have : t = 1 := by
-        rw [mul_inv_eq_one, mul_eq_left] at h1
-        exact h1
-      rw [this, orderOf_one] at ht
-      norm_num at ht
-    · exact Or.inl h1
-    · exact Or.inr h1
-  · intro h
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-    show zpowers (y * t * y⁻¹) = zpowers t
-    rcases h with h | h
-    · rw [h]
-    · rw [h, Subgroup.zpowers_inv]
-
-theorem centralizer_le_normalizer_zpowers (t : A) :
-    centralizer ({t} : Set A) ≤ normalizer (zpowers t : Set A) := by
-  intro x hx
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure] at hx
-  exact Subgroup.centralizer_le_normalizer _ hx
-
 theorem relIndex_centralizer_normalizer {t u : A} (ht : orderOf t = 3)
     (hu : u * t * u⁻¹ = t⁻¹) :
     (centralizer ({t} : Set A)).relIndex (normalizer (zpowers t : Set A)) = 2 := by
   have htt := ne_inv_of_orderOf_eq_three ht
-  have huN : u ∈ normalizer (zpowers t : Set A) := (mem_normalizer_zpowers_iff ht).2 (Or.inr hu)
+  have huN : u ∈ normalizer (zpowers t : Set A) := (mem_normalizer_zpowers_iff_of_order_three ht).2 (Or.inr hu)
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff_exists_notMem_and]
   refine ⟨⟨u, huN⟩, ?_, fun b => ?_⟩
   · rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
@@ -77,7 +32,7 @@ theorem relIndex_centralizer_normalizer {t u : A} (ht : orderOf t = 3)
     rw [h, mul_inv_cancel_right]
   · rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
       Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_mul]
-    rcases (mem_normalizer_zpowers_iff ht).1 b.2 with hb | hb
+    rcases (mem_normalizer_zpowers_iff_of_order_three ht).1 b.2 with hb | hb
     · right
       calc (b : A) * t = (b * t * (b : A)⁻¹) * b := by group
         _ = t * b := by rw [hb]
@@ -146,7 +101,7 @@ theorem mem_normalizer_centralizer {t u : A} (ht : orderOf t = 3)
   intro h
   simp only [Subgroup.mem_centralizer_singleton_iff]
   have key : Commute h t ↔ Commute (u * h * u⁻¹) (u * t * u⁻¹) := (Commute.conj_iff u).symm
-  rcases (mem_normalizer_zpowers_iff ht).1 hu with hut | hut
+  rcases (mem_normalizer_zpowers_iff_of_order_three ht).1 hu with hut | hut
   · rw [hut] at key
     exact key
   · rw [hut, Commute.inv_right_iff] at key
@@ -159,10 +114,6 @@ theorem mem_normalizer_commutator_centralizer {t u : A} (ht : orderOf t = 3)
   have hC := mem_normalizer_centralizer ht hu
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hC ⊢
   rw [Subgroup.map_commutator, hC]
-
-theorem conj_zpow_of_conj_eq_inv {t u : A} (hu : u * t * u⁻¹ = t⁻¹) (i : ℤ) :
-    u * t ^ i * u⁻¹ = t ^ (-i) := by
-  rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, hu, inv_zpow']
 
 theorem eight_dvd_card_of_inner [Finite A] {t u z : A} {K : Subgroup A} (ht : orderOf t = 3)
     (hu : u * t * u⁻¹ = t⁻¹) (hinf : K ⊓ zpowers t = ⊥)
@@ -210,7 +161,7 @@ theorem eight_dvd_card_of_inner [Finite A] {t u z : A} {K : Subgroup A} (ht : or
     have hc1 : c = 1 := hZ c hc hcK
     rw [hc1, one_mul] at hci
     have h1 : w * (w * w) * w⁻¹ = w * w := by group
-    rw [hci, conj_zpow_of_conj_eq_inv hwt] at h1
+    rw [hci, conj_zpow_of_rel hwt] at h1
     have h2 : (t ^ i) ^ 2 = 1 := by
       rw [pow_two]
       nth_rw 1 [← h1]
@@ -260,11 +211,11 @@ theorem eight_dvd_card_of_inner [Finite A] {t u z : A} {K : Subgroup A} (ht : or
   set H : Subgroup A := centralizer ({z} : Set A) ⊓ normalizer (zpowers t : Set A) with hH
   have htC : t ∈ centralizer ({z} : Set A) := Subgroup.mem_centralizer_singleton_iff.mpr hzt.symm
   have hwC : w ∈ centralizer ({z} : Set A) := Subgroup.mem_centralizer_singleton_iff.mpr hwz
-  have hwN : w ∈ normalizer (zpowers t : Set A) := (mem_normalizer_zpowers_iff ht).2 (Or.inr hwt)
+  have hwN : w ∈ normalizer (zpowers t : Set A) := (mem_normalizer_zpowers_iff_of_order_three ht).2 (Or.inr hwt)
   have htN : t ∈ normalizer (zpowers t : Set A) :=
-    centralizer_le_normalizer_zpowers t (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
+    ggSix_centralizer_le_normalizer_zpowers t (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hLH : ∀ x ∈ L, x ∈ H := fun x hx =>
-    ⟨hx.2, centralizer_le_normalizer_zpowers t (hK hx.1)⟩
+    ⟨hx.2, ggSix_centralizer_le_normalizer_zpowers t (hK hx.1)⟩
   have hmemH : ∀ x ∈ L, ∀ a : ℕ, x * t ^ a * w ∈ H := by
     intro x hx a
     exact H.mul_mem (H.mul_mem (hLH x hx) (H.pow_mem ⟨htC, htN⟩ a)) ⟨hwC, hwN⟩
@@ -310,7 +261,7 @@ theorem eight_dvd_card_of_inner [Finite A] {t u z : A} {K : Subgroup A} (ht : or
           (by rw [pow_two]; exact hy2') (by norm_num)
         exact ⟨(⟨⟨y, hyK, hyC⟩, Subtype.ext hy2'⟩, none), rfl⟩
       · have hyinv : y * t * y⁻¹ = t⁻¹ := by
-          rcases (mem_normalizer_zpowers_iff ht).1 hyN with h | h
+          rcases (mem_normalizer_zpowers_iff_of_order_three ht).1 hyN with h | h
           · exfalso
             apply hyt
             rw [Subgroup.mem_centralizer_singleton_iff]
@@ -327,7 +278,7 @@ theorem eight_dvd_card_of_inner [Finite A] {t u z : A} {K : Subgroup A} (ht : or
             _ = t * (y * w) := by rw [this]
         obtain ⟨c, hc, i, hci⟩ := exists_mul_zpow_of_mem_centralizer hsup hywC
         have hpow : ∃ a : Fin 3, t ^ i = t ^ (a : ℕ) := by
-          rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers ht (zpow_mem_zpowers t i) with h | h | h
+          rcases eq_of_mem_zpowers_three ht (zpow_mem_zpowers t i) with h | h | h
           · exact ⟨0, by rw [h]; simp⟩
           · exact ⟨1, by rw [h]; simp⟩
           · refine ⟨2, ?_⟩
@@ -373,15 +324,15 @@ theorem map_normalizer_zpowers_of_injective {B : Type*} [Group B] {f : B →* A}
   constructor
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
-    rw [mem_normalizer_zpowers_iff hm] at hy
-    rw [mem_normalizer_zpowers_iff hfm, ← map_inv, ← map_mul, ← map_mul, ← map_inv]
+    rw [mem_normalizer_zpowers_iff_of_order_three hm] at hy
+    rw [mem_normalizer_zpowers_iff_of_order_three hfm, ← map_inv, ← map_mul, ← map_mul, ← map_inv]
     rcases hy with h | h
     · exact Or.inl (by rw [h])
     · exact Or.inr (by rw [h])
   · rintro ⟨⟨y, rfl⟩, hx⟩
     refine ⟨y, ?_, rfl⟩
-    rw [mem_normalizer_zpowers_iff hfm, ← map_inv, ← map_mul, ← map_mul, ← map_inv] at hx
-    rw [mem_normalizer_zpowers_iff hm]
+    rw [mem_normalizer_zpowers_iff_of_order_three hfm, ← map_inv, ← map_mul, ← map_mul, ← map_inv] at hx
+    rw [mem_normalizer_zpowers_iff_of_order_three hm]
     rcases hx with h | h
     · exact Or.inl (hf h)
     · exact Or.inr (hf h)
@@ -392,7 +343,7 @@ theorem card_normalizer_zpowers_eq_two_mul [Finite A] {t u : A} (ht : orderOf t 
   have h := Subgroup.relIndex_mul_card (H := centralizer ({t} : Set A))
     (K := normalizer (zpowers t : Set A))
   rw [relIndex_centralizer_normalizer ht hu,
-    inf_of_le_left (centralizer_le_normalizer_zpowers t)] at h
+    inf_of_le_left (ggSix_centralizer_le_normalizer_zpowers t)] at h
   exact h.symm
 
 theorem not_inner_of_not_dvd [Finite A] {B : Type*} [Group B] {f : B →* A}
@@ -542,18 +493,18 @@ theorem exists_normalizer_mulEquiv {t₁ u₁ : G₁} {t₂ u₂ : G₂} {K₁ :
   have hK₂ : K₂ ≤ centralizer ({t₂} : Set G₂) := hsup₂ ▸ le_sup_left
   obtain ⟨Φ, hΦ⟩ := exists_centralizer_mulEquiv ht₁ ht₂ hinf₁ hsup₁ hinf₂ hsup₂ κ
   have hu₁N : u₁ ∈ normalizer (zpowers t₁ : Set G₁) :=
-    (mem_normalizer_zpowers_iff ht₁).2 (Or.inr hu₁)
+    (mem_normalizer_zpowers_iff_of_order_three ht₁).2 (Or.inr hu₁)
   have hu₂N : u₂ ∈ normalizer (zpowers t₂ : Set G₂) :=
-    (mem_normalizer_zpowers_iff ht₂).2 (Or.inr hu₂)
+    (mem_normalizer_zpowers_iff_of_order_three ht₂).2 (Or.inr hu₂)
   have hσC : ∀ a : ↥(centralizer ({t₁} : Set G₁)),
       u₁ * a * u₁⁻¹ ∈ centralizer ({t₁} : Set G₁) := fun a =>
     (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer ht₁ hu₁N) a).mp a.2
   have hsq₁ : u₁ * u₁ ∈ K₁ := mul_self_mem_of_inv ht₁ hu₁ hinf₁ hsup₁ hn₁
   have hsq₂ : u₂ * u₂ ∈ K₂ := mul_self_mem_of_inv ht₂ hu₂ hinf₂ hsup₂ hn₂
   let ι₁ : ↥(centralizer ({t₁} : Set G₁)) →* ↥(normalizer (zpowers t₁ : Set G₁)) :=
-    Subgroup.inclusion (centralizer_le_normalizer_zpowers t₁)
+    Subgroup.inclusion (ggSix_centralizer_le_normalizer_zpowers t₁)
   let ι₂ : ↥(centralizer ({t₁} : Set G₁)) →* ↥(normalizer (zpowers t₂ : Set G₂)) :=
-    (Subgroup.inclusion (centralizer_le_normalizer_zpowers t₂)).comp Φ.toMonoidHom
+    (Subgroup.inclusion (ggSix_centralizer_le_normalizer_zpowers t₂)).comp Φ.toMonoidHom
   have hι₁ : ∀ a, (ι₁ a : G₁) = a := fun a => rfl
   have hι₂ : ∀ a, (ι₂ a : G₂) = Φ a := fun a => rfl
   have hr₁ : ι₁.range = (centralizer ({t₁} : Set G₁)).subgroupOf
@@ -593,7 +544,7 @@ theorem exists_normalizer_mulEquiv {t₁ u₁ : G₁} {t₂ u₂ : G₂} {K₁ :
     exact relIndex_centralizer_normalizer ht₂ hu₂
   have hinj₁ : Function.Injective ι₁ := Subgroup.inclusion_injective _
   have hinj₂ : Function.Injective ι₂ :=
-    (Subgroup.inclusion_injective (centralizer_le_normalizer_zpowers t₂)).comp Φ.injective
+    (Subgroup.inclusion_injective (ggSix_centralizer_le_normalizer_zpowers t₂)).comp Φ.injective
   let σ : ↥(centralizer ({t₁} : Set G₁)) → ↥(centralizer ({t₁} : Set G₁)) :=
     fun a => ⟨u₁ * a * u₁⁻¹, hσC a⟩
   let τ : ↥(centralizer ({t₁} : Set G₁)) := ⟨u₁ * u₁, hK₁ hsq₁⟩
@@ -611,10 +562,10 @@ theorem exists_normalizer_mulEquiv {t₁ u₁ : G₁} {t₂ u₂ : G₂} {K₁ :
     have hσa : ((σ a : ↥(centralizer ({t₁} : Set G₁))) : G₁) =
         (u₁ * x * u₁⁻¹) * t₁ ^ (-i) := by
       show u₁ * a * u₁⁻¹ = _
-      rw [hxi, ← conj_zpow_of_conj_eq_inv hu₁ i]
+      rw [hxi, ← conj_zpow_of_rel hu₁ i]
       group
     rw [hΦ ⟨u₁ * x * u₁⁻¹, hx'⟩ (-i) (σ a) hσa, hκ ⟨x, hx⟩ ⟨u₁ * x * u₁⁻¹, hx'⟩ rfl,
-      ← conj_zpow_of_conj_eq_inv hu₂ i]
+      ← conj_zpow_of_rel hu₂ i]
     group
   have hτ₁ : (⟨u₁, hu₁N⟩ : ↥(normalizer (zpowers t₁ : Set G₁))) * ⟨u₁, hu₁N⟩ = ι₁ τ :=
     Subtype.ext rfl
@@ -699,7 +650,7 @@ theorem mem_centralizer_iff_of_mulEquiv {t₁ : G₁} {t₂ : G₂}
     (y : ↥(normalizer (zpowers t₁ : Set G₁))) :
     (y : G₁) ∈ centralizer ({t₁} : Set G₁) ↔ (φ y : G₂) ∈ centralizer ({t₂} : Set G₂) := by
   let T₁ : ↥(normalizer (zpowers t₁ : Set G₁)) :=
-    ⟨t₁, centralizer_le_normalizer_zpowers t₁ (Subgroup.mem_centralizer_singleton_iff.mpr rfl)⟩
+    ⟨t₁, ggSix_centralizer_le_normalizer_zpowers t₁ (Subgroup.mem_centralizer_singleton_iff.mpr rfl)⟩
   have hT : (φ T₁ : G₂) = t₂ := hφ T₁ rfl
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -734,11 +685,11 @@ theorem mem_commutator_iff_of_mulEquiv {t₁ : G₁} {t₂ : G₂}
   have hcomm₁ : ⁅C₁, C₁⁆.map (normalizer (zpowers t₁ : Set G₁)).subtype =
       ⁅centralizer ({t₁} : Set G₁), centralizer ({t₁} : Set G₁)⁆ := by
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype,
-      inf_of_le_left (centralizer_le_normalizer_zpowers t₁)]
+      inf_of_le_left (ggSix_centralizer_le_normalizer_zpowers t₁)]
   have hcomm₂ : ⁅C₂, C₂⁆.map (normalizer (zpowers t₂ : Set G₂)).subtype =
       ⁅centralizer ({t₂} : Set G₂), centralizer ({t₂} : Set G₂)⁆ := by
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype,
-      inf_of_le_left (centralizer_le_normalizer_zpowers t₂)]
+      inf_of_le_left (ggSix_centralizer_le_normalizer_zpowers t₂)]
   have hmap2 : ⁅C₁, C₁⁆.map φ.toMonoidHom = ⁅C₂, C₂⁆ := by
     rw [Subgroup.map_commutator, hmapC]
   constructor

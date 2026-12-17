@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Steps
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecSyl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -24,11 +26,11 @@ theorem layerIn_centralizer_le_of_le {B₀ E : Subgroup X} (hE : IsPGroup 2 E) (
   have hCY : C ≤ Y := le_sup_left
   have hEY : E ≤ Y := le_sup_right
   have hCE : centralizer (E : Set X) ≤ C := centralizer_le (SetLike.coe_subset_coe.mpr hBE)
-  have hEnC : E ≤ normalizer (C : Set X) := fun e he => B5a.mem_normalizer_centralizer (hEN he)
+  have hEnC : E ≤ normalizer (C : Set X) := fun e he => mem_normalizer_centralizer_of_mem (hEN he)
   have hA : IsPGroup 2 (E.subgroupOf Y) := hE.comap_subtype
   have h1 := ClassicalInvolution.l2PrimeBalance ↥Y (E.subgroupOf Y) hA
   have h2 : layerIn ((centralizer (E : Set X)).subgroupOf Y) ≤ pLayer ↥Y 2 := by
-    rw [← B5a.centralizer_subgroupOf hEY]
+    rw [← StandardSubgroupAPI.centralizer_subgroupOf hEY]
     exact h1
   rw [B5a.layerIn_subgroupOf (hCE.trans hCY)] at h2
   have h3 : layerIn (centralizer (E : Set X)) ≤ layerIn Y := by
@@ -43,7 +45,7 @@ theorem layerIn_centralizer_le_of_le {B₀ E : Subgroup X} (hE : IsPGroup 2 E) (
   have h4 : CFSG.Open.lBalancePLayer 2 Y ≤ CFSG.Open.lBalancePLayer 2 C :=
     LBalance.Asm.pLayer_le_of_pComponents_le 2 C Y hCY fun L hL => by
       have : Group.IsPerfect L := LBalance.pComponent_perfect 2 _ L hL
-      exact B5a.perfect_le_of_le_sup hEnC hEs (LBalance.subnormal_le hL.1)
+      exact B5a.perfect_le_of_le_sup hEnC hEs (Open.IsSubnormal.le hL.1)
   rw [LBalance.Asm.lBalancePLayer_eq_map, LBalance.Asm.lBalancePLayer_eq_map] at h4
   exact h3.trans h4
 
@@ -226,3 +228,19 @@ theorem SecCond.isPComponent_subL (hc : h.SecCond y) {L : Subgroup X}
 end Hyp52
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Hyp52
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
+
+public theorem fixedLayer_subJ (hc : h.SecCond y) :
+    GSLit.fixedLayer (h.subJ y) (h.subB y) =
+      (h.secImage y (GSLit.fixedLayer h.J h.B)).subgroupOf (h.secSubImg y) := by
+  rw [← secFixedLayer_B hc]
+  exact B5a.fixedLayer_subgroupOf (h.secImage_secJ0_le y) (h.secImage_B_le y)
+
+end CFSG.ComponentClassification.GSThmB.Hyp52

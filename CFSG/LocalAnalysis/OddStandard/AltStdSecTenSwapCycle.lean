@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,41 +13,12 @@ section Pair
 
 variable {α : Type*} [DecidableEq α]
 
-theorem commute_swap_preserves_pair {w : Perm α} {x y : α} (hxy : x ≠ y)
-    (hw : w * swap x y = swap x y * w) :
-    (w x = x ∧ w y = y) ∨ (w x = y ∧ w y = x) := by
-  have h1 : swap (w x) (w y) = swap x y := by
-    rw [swap_apply_apply, hw, mul_inv_cancel_right]
-  have hwxy : w x ≠ w y := fun h => hxy (w.injective h)
-  have hx : w x = x ∨ w x = y := by
-    by_contra hne
-    push Not at hne
-    have h2 := congrArg (fun f : Perm α => f (w x)) h1
-    simp only [swap_apply_left] at h2
-    rw [swap_apply_of_ne_of_ne hne.1 hne.2] at h2
-    exact hwxy h2.symm
-  have hy : w y = x ∨ w y = y := by
-    by_contra hne
-    push Not at hne
-    have h2 := congrArg (fun f : Perm α => f (w y)) h1
-    simp only [swap_apply_right] at h2
-    rw [swap_apply_of_ne_of_ne hne.1 hne.2] at h2
-    exact hwxy h2
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · exact absurd (hx.trans hy.symm) hwxy
-  · exact Or.inl ⟨hx, hy⟩
-  · exact Or.inr ⟨hx, hy⟩
-  · exact absurd (hx.trans hy.symm) hwxy
-
 end Pair
 
 theorem apply_eight_mem_pair_of_mem_centralizer {σ : Perm (Fin 10)}
     (hσ : σ ∈ centralizer ({τ₀} : Set (Perm (Fin 10)))) :
     (σ 8 = 8 ∧ σ 9 = 9) ∨ (σ 8 = 9 ∧ σ 9 = 8) :=
   commute_swap_preserves_pair (by decide) (mem_centralizer_singleton_iff.1 hσ)
-
-theorem tau0_mul_self : τ₀ * τ₀ = 1 := by
-  rw [τ₀]; exact swap_mul_self 8 9
 
 def restrFix (σ : ↥(centralizer ({τ₀} : Set (Perm (Fin 10))))) : Perm (Fin 10) :=
   if (σ : Perm (Fin 10)) 8 = 8 then (σ : Perm (Fin 10)) else τ₀ * (σ : Perm (Fin 10))
@@ -90,7 +62,7 @@ theorem restrFix_mul (σ σ' : ↥(centralizer ({τ₀} : Set (Perm (Fin 10)))))
     rcases hpairσ' with ⟨hσ'8, hσ'9⟩ | ⟨hσ'8, hσ'9⟩ <;>
     simp [restrFix, hσ8, hσ9, hσ'8, mul_assoc]
   · exact tau_mul_mul hcommσ
-  · exact (tau_mul_tau_mul hcommσ hcommσ' tau0_mul_self).symm
+  · exact (tau_mul_tau_mul hcommσ hcommσ' τ₀_mul_self).symm
 
 noncomputable def restr (σ : ↥(centralizer ({τ₀} : Set (Perm (Fin 10))))) : Perm (Fin 8) :=
   Classical.choose (mem_stab2_iff_exists_liftS8.1 (restrFix_mem σ))
@@ -122,7 +94,7 @@ theorem exists_restr :
   split_ifs at hlift with h8
   · exact Or.inl ⟨hlift.symm, h8⟩
   · refine Or.inr ⟨?_, ?_⟩
-    · rw [restrHom_apply, hlift, ← mul_assoc, tau0_mul_self, one_mul]
+    · rw [restrHom_apply, hlift, ← mul_assoc, τ₀_mul_self, one_mul]
     · rcases apply_eight_mem_pair_of_mem_centralizer σ.2 with ⟨h88, -⟩ | ⟨h89, -⟩
       · exact absurd h88 h8
       · exact h89
@@ -144,7 +116,7 @@ theorem card_cycleType_τ₀_mul_liftS8 (ρ : Perm (Fin 8)) :
 theorem card_cycleType_le_four {ρ : Perm (Fin 8)} (hρ : ρ * ρ = 1) :
     Multiset.card ρ.cycleType ≤ 4 := by
   have h1 := card_support_eq_two_mul_card_cycleType hρ
-  have h2 : ρ.support.card ≤ Fintype.card (Fin 8) := Finset.card_le_univ _
+  have h2 : ρ.supportFinset.card ≤ Fintype.card (Fin 8) := Finset.card_le_univ _
   rw [Fintype.card_fin] at h2
   omega
 
@@ -233,7 +205,7 @@ theorem card_cycleType_of_commute_swap (β : Perm (Fin 8) →* Perm (Fin 10))
     constructor
     · rw [card_cycleType_τ₀_mul_liftS8, hendo]
       simp [Perm.mul_apply, τ₀, liftS8_apply_eight]
-    · rw [← mul_assoc, tau0_mul_self, one_mul, cycleType_liftS8, hendo]
+    · rw [← mul_assoc, τ₀_mul_self, one_mul, cycleType_liftS8, hendo]
       simp [Perm.mul_apply, τ₀, liftS8_apply_eight]
 
 theorem exists_swapIndicator (β : Perm (Fin 8) →* Perm (Fin 10))

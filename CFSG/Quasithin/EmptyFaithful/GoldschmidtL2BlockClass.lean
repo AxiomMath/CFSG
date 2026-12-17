@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockDataSec
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockG2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSecC
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -55,8 +56,8 @@ theorem exp_eq {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ 
       pow_mul]
     norm_num
   rw [C.card_eq] at h1
-  exact (GoldL2.two_pow_mul_odd_eq (GoldL2.odd_four_pow_sub_one (by have := C.three_le; omega))
-    (GoldL2.odd_four_pow_sub_one hm) h1).1.symm
+  exact (two_pow_mul_odd_eq (CFSG.odd_four_pow_sub_one (by have := C.three_le; omega))
+    (CFSG.odd_four_pow_sub_one hm) h1).1.symm
 
 end Ctx
 
@@ -124,7 +125,7 @@ theorem isLin2Type {KP : ∀ (Y : Type) [Group Y], Prop} (hn : 3 ≤ n) (hK : Br
     have e₃ := Subgroup.subgroupOfEquivOfLe (Bridge.L2Block.SecHypS.le_autSec (A := autI D.elem A)
       (L := autI D.elem L) (U := intSub D.elem (blockU L)) (Z := intSub D.elem (blockZ L)))
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt (e₃.trans (e₁.symm.trans e₂)),
-      CFSG.SectionRank.pRank_quotient_two_group (CFSG.pCore 2 ↥L) CFSG.pCore_isPGroup hp hp2]
+      H13.Ch4.CentK.pRank_quotient_two_top (CFSG.pCore 2 ↥L) CFSG.pCore_isPGroup hp hp2]
     exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (Subgroup.inclusion D.LX)
       (Subgroup.inclusion_injective D.LX)).trans (hrank p hp hp2)
   obtain ⟨hHyp, A₂, hA₂⟩ := Hs.b4Hyp hK hV2 hFF hKG hLA hSQ
@@ -132,7 +133,7 @@ theorem isLin2Type {KP : ∀ (Y : Type) [Group Y], Prop} (hn : 3 ≤ n) (hK : Br
       (intSub D.elem (blockZ L))) (autSec (autI D.elem L) (intSub D.elem (blockU L))
       (intSub D.elem (blockZ L))) n :=
     ⟨hn, hpsl, (Hs.genFitting_eq hA2 hV2).symm, hsq⟩
-  obtain ⟨m, hm⟩ := C.natural h42 (Bridge.sec_sq_eq_one hV2 _ _) hHyp hA₂
+  obtain ⟨m, hm⟩ := C.natural h42 (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV2 _ _) hHyp hA₂
   obtain ⟨K, hKf, hKfin, hKcard, π, hπ⟩ := hm
   have hπinj : Function.Injective π := hπ.injective_of_faithful (FFModel.nat_faithful _)
   have hmn : m = n := C.exp_eq hKcard (MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩)

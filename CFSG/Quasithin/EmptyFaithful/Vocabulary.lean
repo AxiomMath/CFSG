@@ -55,3 +55,18 @@ end Quadratic
     Nonempty (G ≃* PSU3 3 1) ∨ Nonempty (G ≃* quasithinM12)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SBd3
+variable {V : Type} [CommGroup V]
+
+public theorem polar_self' {q : V → ZMod 2} (hq : IsQuadraticFormOn q) (hsq : ∀ v : V, v * v = 1)
+    (x : V) : quadPolar q x x = 0 := by
+  unfold quadPolar
+  rw [hsq x, hq.1]
+  generalize q x = a
+  revert a
+  decide
+
+end CFSG.Quasithin.SBd3

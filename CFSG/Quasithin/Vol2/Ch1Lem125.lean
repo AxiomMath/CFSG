@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Proj
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.Quasithin.Vol2.Ch1Local
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -55,13 +57,6 @@ theorem TwoCosets.subgroupOf' {A B : Subgroup G} (h : TwoCosets A B) (C : Subgro
   · exact Or.inl h1
   · exact Or.inr (Or.inl h1)
   · exact Or.inr (Or.inr h1)
-
-theorem commutator_subgroupOf {A B E : Subgroup G} (hA : A ≤ E) (hB : B ≤ E) :
-    ⁅A.subgroupOf E, B.subgroupOf E⁆ = (⁅A, B⁆).subgroupOf E := by
-  have h1 : ⁅A, B⁆ ≤ E := (Subgroup.commutator_mono hA hB).trans (A3.commutator_self_le E)
-  apply Subgroup.map_injective E.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le h1]
 
 end Generic
 
@@ -140,7 +135,7 @@ theorem lemma_1_2_5_exists_of_a3_sq {H S R L : Subgroup G} (hS : IsSylowTwoOf S 
     rw [cComp_self_eq_singleton hLc]; exact Set.mem_singleton L
   have hTwo : TwoCosets R S := twoCosets_of_relIndex_le_two hidx
   have hD : IsSylowTwoOf (R ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hLc) hRsyl
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hRsyl
   have hS₁ : IsSylowTwoOf ((S ⊓ cCompSpan H).subgroupOf (cCompSpan H)) ⊤ :=
     isSylowTwoOf_top_subgroupOf (A4.isSylowTwoOf_inf_normal hS hEH hEnorm)
   have hΛ : L.subgroupOf (cCompSpan H) ∈ cComp (L.subgroupOf (cCompSpan H)) :=
@@ -176,7 +171,7 @@ theorem lemma_1_2_5_exists_of_a3_sq {H S R L : Subgroup G} (hS : IsSylowTwoOf S 
     have hconj : (L.subgroupOf (cCompSpan H)).map (MulAut.conj r).toMonoidHom =
         (L.map (MulAut.conj (r : G)).toMonoidHom).subgroupOf (cCompSpan H) := by
       ext y
-      rw [A38.mem_map_conj, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, A38.mem_map_conj]
+      rw [burnsideJ27_mem_map_conj, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, burnsideJ27_mem_map_conj]
       rfl
     have hLrE : L.map (MulAut.conj (r : G)).toMonoidHom ≤ cCompSpan H := by
       rintro _ ⟨x, hx, rfl⟩
@@ -186,7 +181,7 @@ theorem lemma_1_2_5_exists_of_a3_sq {H S R L : Subgroup G} (hS : IsSylowTwoOf S 
     · left
       rw [hconj, hne]
     · right
-      rw [hconj, commutator_subgroupOf hLE hLrE]
+      rw [hconj, subgroupOf_commutator_eq hLE hLrE]
       have h1 := commutator_le_pCoreOf_of_ne h37M hLc hLr (Ne.symm hne)
       intro x hx
       exact ⟨h1 hx, x.2⟩

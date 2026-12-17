@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBResidualSph
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBResidualLin
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBResidualAsmData
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBInterfaces
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -17,33 +18,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
   CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6
 
 section Pure
-
-theorem exists_omega_of_card_four {F : Type} [Field F] [Finite F] (h4 : Nat.card F = 4) :
-    ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card]; exact h4
-  obtain ⟨ω, hω0, hω1⟩ : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := by
-      intro ω _
-      by_cases h0 : ω = 0
-      · simp [h0]
-      · simp [hcon ω h0]
-    have hle : Fintype.card F ≤ 2 := by
-      calc Fintype.card F = (Finset.univ : Finset F).card := Finset.card_univ.symm
-        _ ≤ ({0, 1} : Finset F).card := Finset.card_le_card hsub
-        _ ≤ 2 := Finset.card_le_two
-    omega
-  refine ⟨ω, ?_⟩
-  have h3 : ω ^ 3 = 1 := by
-    have := FiniteField.pow_card_sub_one_eq_one ω hω0
-    rwa [hcard] at this
-  have hprod : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.1 hprod with h | h
-  · exact absurd (sub_eq_zero.1 h) hω1
-  · exact h
 
 theorem sum_ite_eq_countP {α : Type} {k : Type} [Field k] (l : List α) (p : α → Bool) :
     (l.map fun a => if p a = true then (1 : k) else 0).sum = (l.countP p : k) := by
@@ -162,7 +136,7 @@ theorem twF1Residual_holds : TwF1Residual hf K hK σ hσ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK4 : Nat.card K = 4 := by rw [hK, hf1]; norm_num
   have hσ2 : ∀ c, σ c = c ^ 2 := fun c => by rw [hσ c, hf1]; norm_num
-  obtain ⟨ω, hω⟩ := exists_omega_of_card_four hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   have hmem : ∀ c : K, c ∈ orbitField TwistTag.E6 K σ twN0 := fun c => by
     rw [mem_orbitField, orbit_card_twN0, pow_two]
     exact sigma_sigma_eq hK σ hσ c

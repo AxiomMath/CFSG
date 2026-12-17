@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Props
 public import CFSG.CGT.PushingUpLit.BHS.AltCore
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem blockU_le_commutator {X : Subgroup G} (hperf : ⁅X, X⁆ = X) :
   have h2 : ⁅⁅pCore 2 ↥X, (⊤ : Subgroup ↥X)⁆, (⊤ : Subgroup ↥X)⁆ ≤
       ⁅(⊤ : Subgroup ↥X), shortU ↥X⁆ := by
     rw [e1, e3]
-  have h3 := CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma_normal h1 h2
+  have h3 := three_subgroups_mod_normal h1 h2
   rw [← commutator_def, hperfX, e2] at h3
   have h4 := Subgroup.map_mono (f := X.subtype) h3
   rw [Subgroup.map_commutator, map_shortU_subtype, Subgroup.map_top, Subgroup.range_subtype] at h4
@@ -136,7 +137,7 @@ theorem inf_centralizer_blockU_eq {a : ℕ}
     have hxp : x' ∈ pCore 2 ↥X := (QuotientGroup.eq_one_iff x').mp hq
     exact ⟨x', hxp, rfl⟩
   · intro r hr
-    refine Subgroup.mem_inf.mpr ⟨oTwoIn_le X hr, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨SixThree.oTwoIn_le X hr, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     exact blockU_comm_of_short hX u hu r hr

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowAut
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieG2
 public import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsLieTools
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,13 +40,6 @@ theorem CfgSEps.exists_order_three {S : Type} [Group S] [Finite S] {A : Subgroup
     rw [hk] at this
     exact congrArg Subtype.val this
 
-theorem two_pow_mod_three' (n : ℕ) : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by
-  induction n with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 theorem rowSEpsOf_seven_SU3_of (hU3 : U3OddInnerEps) :
     ∀ n : ℕ, 1 ≤ n → RowSEpsOf (projSU 3 2 n) := by
   intro n hn S _ _ hs hna ⟨eS⟩
@@ -54,7 +50,7 @@ theorem rowSEpsOf_seven_SU3_of (hU3 : U3OddInnerEps) :
   obtain ⟨φ₀⟩ := nonempty_unitaryPSU_mulEquiv_projSU h
   set τ : S ≃* unitaryPSU h 3 := eS.trans φ₀.symm with hτ
   have : Finite (unitaryPSU h 3) := Finite.of_equiv _ τ.toEquiv
-  rcases two_pow_mod_three' n with hmod | hmod
+  rcases two_pow_mod_three n with hmod | hmod
   ·
     have hq2 : 2 < 2 ^ n := by
       have : n ≠ 1 := fun h1 => by rw [h1] at hmod; norm_num at hmod
@@ -135,7 +131,7 @@ theorem rowSEpsOf_seven_SU3_of (hU3 : U3OddInnerEps) :
       · exfalso
         obtain ⟨k, hkK, hk1, hk3⟩ := h3
         have hkN : (⟨k, hkK⟩ : K) ∈ CFSG.pCore 2 K := h' ▸ Subgroup.mem_top _
-        exact hk1 (congrArg Subtype.val (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup
+        exact hk1 (congrArg Subtype.val (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup
           hkN (Subtype.ext (by simpa using hk3))))
     have e1 : K ⧸ CFSG.pCore 2 K ≃* K :=
       (QuotientGroup.quotientMulEquivOfEq hO2K).trans QuotientGroup.quotientBot

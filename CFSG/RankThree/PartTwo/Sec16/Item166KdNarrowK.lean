@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item166KdSupp
 import CFSG.RankThree.PartTwo.Sec16.Item166ThetaTripleA6
 import CFSG.RankThree.PartTwo.Sec16.Item166CtrLB
 import CFSG.GroupTheory.PerfectSectionStability
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -67,18 +68,6 @@ private theorem commutator_le_of_le_centMod {Q J V : Subgroup G} (hV : V ≤ cen
   intro v hv j hj
   exact (hV hv).2 j hj
 
-omit [Finite G] in
-private theorem commutator_le_of_le_normalizer {Q J : Subgroup G}
-    (hJ : J ≤ Subgroup.normalizer (Q : Set G)) : ⁅Q, J⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq j hj
-  have h1 : j * q⁻¹ * j⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hJ hj) q⁻¹).mp (Q.inv_mem hq)
-  have h2 : ⁅q, j⁆ = q * (j * q⁻¹ * j⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [h2]
-  exact Q.mul_mem hq h1
-
 theorem commutator_theta_sSup_le_pCoreOf {d : G}
     {𝒳 : Set (Subgroup G)} (h𝒳 : 𝒳 ⊆ thetaComponentsAt 3 d)
     (htypes : Sec4.IsTripleCover (↥(sSup 𝒳) ⧸ aschbacherSolvableCore 3 ↥(sSup 𝒳))
@@ -112,7 +101,7 @@ theorem commutator_theta_sSup_le_pCoreOf {d : G}
   have hXNθK : X ≤ Subgroup.normalizer (θK : Set G) :=
     hXNK.trans (Sec6.normalizer_le_normalizer_theta K)
   have hXNP : X ≤ Subgroup.normalizer (P : Set G) :=
-    hXNθK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hXNθK.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥θK))
   have hPθK : P ≤ θK := Subgroup.map_subtype_le _
   have hθKθX : θK ≤ θX := theta_le_theta_sSup h𝒳 htypes hK𝒳
@@ -126,7 +115,7 @@ theorem commutator_theta_sSup_le_pCoreOf {d : G}
         Subgroup.comap_map_eq_self_of_injective θK.subtype_injective]
     rw [hPsub]
     infer_instance
-  have hθKs : Group.IsSolvable ↥θK := (Sec6.theta_solvable_and_not_dvd K).1
+  have hθKs : Group.IsSolvable ↥θK := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
   have hDH : ∀ x ∈ θK, ∀ h ∈ J, ⁅x, h⁆ ∈ P := fun x hx h hh =>
     hθK (Subgroup.commutator_mem_commutator hx hh)
   have hcross : ∀ V : Subgroup G, ⁅V, J⁆ ≤ θK → ⁅V, J⁆ ≤ P := fun V hV =>
@@ -157,7 +146,7 @@ theorem commutator_theta_sSup_le_pCoreOf {d : G}
   have hKθ : K ⊓ θX ≤ θK :=
     inf_le_theta_of_types (X := K) (N := θX) (Or.inr (Or.inl hKA6))
       (hKX.trans (Sec6.le_normalizer_theta X))
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec6.theta_solvable_and_not_dvd X).2)
+      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X).2)
   have hθXJ : ∀ x ∈ θX, ∀ l ∈ J, ⁅x, l⁆ ∈ P := by
     intro x hx l hl
     have hxmul : x ∈ (K : Set G) * (X₁ : Set G) := by
@@ -234,7 +223,7 @@ theorem commutator_theta_le_pCoreOf_of_split {K J : Subgroup G}
       unfold inSubgroup
       rw [heq]
       exact (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-    exact (commutator_le_of_le_normalizer (hJK.trans (Sec6.le_normalizer_theta K))).trans
+    exact (commutator_le_left_of_le_normalizer (hJK.trans (Sec6.le_normalizer_theta K))).trans
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_rfl Subgroup.le_normalizer hθ2)
 
 omit [Finite G] in
@@ -273,18 +262,12 @@ private theorem mem_normalizer_of_mem_thetaComponentsAt {d g : G} {J K : Subgrou
     have hJJ : ⁅J, J⁆ = J := Subgroup.commutator_eq_self
     rw [← hJJ]
     exact (Subgroup.commutator_mono hJK hJK').trans hc
-  have := (Sec6.theta_solvable_and_not_dvd K).1
+  have := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
   have hsol : Group.IsSolvable ↥J :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJθ)
       (Subgroup.inclusion_injective _)
   have : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).mpr hJ1
   exact Group.IsPerfect.not_isSolvable ↥J hsol
-
-omit [Finite G] in
-private theorem mem_normalizer_inSubgroup_perfectResidual {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer (inSubgroup perfectResidual K : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (perfectResidual ↥K) hg
 
 private theorem normalizer_facts_lB
     {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
@@ -296,11 +279,11 @@ private theorem normalizer_facts_lB
     g ∈ Subgroup.normalizer (lB A (Subgroup.closure {c, d}) : Set G) := by
   have hgC : g ∈ Subgroup.normalizer (Subgroup.centralizer ({d} : Set G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    have h1 := map_centralizer_singleton (MulAut.conj g) d
+    have h1 := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj g) d
     rw [MulAut.conj_apply, centralizer_conj_eq hg] at h1
     exact h1
   rw [Ctr166.lB_closure_eq_residual h hJ hdA hd1 hdc]
-  exact mem_normalizer_inSubgroup_perfectResidual
+  exact mem_normalizer_inSubgroup_perfectResidual'
     (Subgroup.inf_normalizer_le_normalizer_inf ⟨hgL, hgC⟩)
 
 theorem step166ThetaDComm_of_thetaDCommK
@@ -349,7 +332,7 @@ theorem step166ThetaDComm_of_thetaDCommK
     intro htop
     have hKC : Kd ≤ Subgroup.centralizer ({d} : Set G) :=
       Sec14.le_centralizer_of_mem_thetaComponentsAt hKd
-    exact Sec14.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian hd1
+    exact AGLEmbedding.centralizer_singleton_ne_top hD13.isSimpleGroup hD13.nonabelian hd1
       (top_le_iff.mp (htop ▸ hKC))
   have hS4 : SectionFourHyp ↥Kd := hD13.toTheoremFourHyp.sectionFourHyp hKtop
   have : Group.IsPerfect ↥Kd := Sec6.isPerfect_of_mem_thetaComponentsAt hKd

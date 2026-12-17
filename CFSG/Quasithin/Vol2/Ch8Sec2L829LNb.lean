@@ -10,35 +10,6 @@ namespace CFSG.Quasithin.H13.L829N
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13
 open scoped commutatorElement
 
-private theorem le_normalizer_commutator_L829N {G : Type} [Group G] {Λ A B : Subgroup G}
-    (hA : Λ ≤ Subgroup.normalizer (A : Set G)) (hB : Λ ≤ Subgroup.normalizer (B : Set G)) :
-    Λ ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  have key : ∀ y ∈ Λ, ∀ g ∈ (⁅A, B⁆ : Subgroup G), y * g * y⁻¹ ∈ (⁅A, B⁆ : Subgroup G) := by
-    intro y hy
-    have hle : (⁅A, B⁆ : Subgroup G) ≤
-        (⁅A, B⁆ : Subgroup G).comap (MulAut.conj y).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      rw [Subgroup.mem_comap]
-      show y * ⁅a, b⁆ * y⁻¹ ∈ (⁅A, B⁆ : Subgroup G)
-      have e : y * ⁅a, b⁆ * y⁻¹ = ⁅y * a * y⁻¹, y * b * y⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp (hA hy) a).mp ha)
-        ((Subgroup.mem_normalizer_iff.mp (hB hy) b).mp hb)
-    exact fun g hg => hle hg
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact fun hg => key y hy g hg
-  · intro hg
-    have e : y⁻¹ * (y * g * y⁻¹) * y⁻¹⁻¹ = g := by group
-    have := key y⁻¹ (Λ.inv_mem hy) _ hg
-    rwa [e] at this
-
 private theorem le_of_le_sup_commutator_nilpotent_L829N {Γ : Type} [Group Γ]
     [Group.IsNilpotent Γ] {N M : Subgroup Γ} [M.Normal] (h : N ≤ M ⊔ ⁅N, ⊤⁆) : N ≤ M := by
   have key : ∀ k : ℕ, N ≤ M ⊔ (⊤ : Subgroup Γ).lowerCentralSeries k := by
@@ -168,7 +139,7 @@ theorem chief_section_elemAb {G : Type} [Group G] [Finite G] {Λ W₀ W₁ : Sub
     (∀ x ∈ W₁, ∀ y ∈ W₁, x * y * x⁻¹ * y⁻¹ ∈ W₀) ∧ (∀ x ∈ W₁, x * x ∈ W₀) := by
   classical
   have hΦΛ : Λ ≤ Subgroup.normalizer (((frattini ↥W₁).map W₁.subtype : Subgroup G) : Set G) :=
-    h1.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    h1.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (frattini ↥W₁))
   have hCΛ : Λ ≤ Subgroup.normalizer
       ((((frattini ↥W₁).map W₁.subtype) ⊔ W₀ : Subgroup G) : Set G) :=
@@ -239,7 +210,7 @@ theorem chief_normal_two_trivial {G : Type} [Group G] [Finite G] {Λ W₀ W₁ Q
       have := hQn y⁻¹ (Λ.inv_mem hy) _ hg
       rwa [e] at this
   have hVΛ : Λ ≤ Subgroup.normalizer (⁅W₁, Q⁆ : Subgroup G) :=
-    le_normalizer_commutator_L829N h1 hΛQ
+    le_normalizer_commutator_of h1 hΛQ
   have hVW₁ : ⁅W₁, Q⁆ ≤ W₁ := Subgroup.le_normalizer_iff_commutator_le_left.mp hQW₁
   have hCΛ : Λ ≤ Subgroup.normalizer ((⁅W₁, Q⁆ ⊔ W₀ : Subgroup G) : Set G) :=
     (le_inf hVΛ h0).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)

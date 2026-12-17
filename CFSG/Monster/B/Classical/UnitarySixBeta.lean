@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Classical.UnitarySixClass
 public import Mathlib.GroupTheory.SemidirectProduct
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,10 +125,8 @@ theorem betaL_mul_self : betaL * betaL = 1 := by
 
 @[expose] noncomputable def betaPow (ε : ZMod 2) : MulAut ProjSU := if ε = 0 then 1 else betaL
 
-theorem zmod2_cases' : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-
 theorem betaPow_add (x y : ZMod 2) : betaPow (x + y) = betaPow x * betaPow y := by
-  rcases zmod2_cases' x with rfl | rfl <;> rcases zmod2_cases' y with rfl | rfl
+  rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl
   · simp [betaPow]
   · simp [betaPow]
   · simp [betaPow]
@@ -192,7 +191,7 @@ theorem betaPerm_mul_self : betaPerm * betaPerm = 1 := Equiv.ext betaPt_betaPt
     have key : ∀ x y : ZMod 2, (if x + y = 0 then (1 : Equiv.Perm IsoPt) else betaPerm) =
         (if x = 0 then 1 else betaPerm) * (if y = 0 then 1 else betaPerm) := by
       intro x y
-      rcases zmod2_cases' x with rfl | rfl <;> rcases zmod2_cases' y with rfl | rfl
+      rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl
       · simp
       · simp
       · simp
@@ -203,7 +202,7 @@ theorem betaPerm_mul_self : betaPerm * betaPerm = 1 := Equiv.ext betaPt_betaPt
 theorem projAct_betaPow (ε : ZMod 2) (x : ProjSU) :
     projAct (betaPow ε x) = betaPermHom (Multiplicative.ofAdd ε) * projAct x *
       (betaPermHom (Multiplicative.ofAdd ε))⁻¹ := by
-  rcases zmod2_cases' ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · simp [betaPow, betaPermHom]
   · induction x using QuotientGroup.induction_on with
     | H g =>
@@ -267,7 +266,7 @@ theorem extAct_injective : Function.Injective extAct := by
   rw [injective_iff_map_eq_one]
   intro y hy
   rw [← SemidirectProduct.inl_left_mul_inr_right y, map_mul, extAct_inl, extAct_inr] at hy
-  rcases zmod2_cases' (Multiplicative.toAdd y.right) with h0 | h1
+  rcases zmod2_cases (Multiplicative.toAdd y.right) with h0 | h1
   · have hr : y.right = 1 := by
       rw [← ofAdd_toAdd y.right, h0]
       rfl

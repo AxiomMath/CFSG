@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Spor.BytesFSound
 public import Certificates.Kernel.ONOut.Checks2
 import Certificates.Kernel.Sporadic.BrChain
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import CFSG.Init.Prelude
 
 public section
 
@@ -68,28 +69,12 @@ theorem toMat_ofFn' (f : ℕ → ℕ) (i j : Fin 154) : toMat 154 (Array.ofFn (n
   rw [toMat_apply, getElem!_pos _ i.val (by simp), Array.getElem_ofFn, V.val_ofFn,
     ite_eq_left j.isLt]
 
-theorem rowsOf_canon (s : String) : canonM 154 (CFSG.F3.Native.rowsOf 154 s) = true := by
-  refine canonM_of (by unfold CFSG.F3.Native.rowsOf; simp) fun i hi => ?_
-  unfold CFSG.F3.Native.rowsOf
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  exact rowC_ofFn _ _
-
-theorem seed3_sound1 {d f N LO RM CI ONE UP lb len M St : Nat} {F : Nat → Nat}
-    {cs : List Char} {Cs : List Nat}
-    (hr : Nat.beq (decRun3 F lb len d N RM M Cs (nat_lit 1)) St = true)
-    (hd : seedDone d (valid3 N LO) M St = true)
-    (hc : consts3OK d f N LO RM CI ONE UP = true)
-    (hb : CFSG.KS.Bytes.bytesEqK cs F lb len = true)
-    (hCs : Cs = List.range ((len + lb - 1) / lb)) :
-    CFSG.Blueprint.NativeSporadic.decode 3 d 1 (String.ofList cs) = mat3 d N M :=
-  CFSG.KS.Dec3.seed3_sound hc hb hCs hr hd
-
 theorem mA : toMat 154 (rowsA ()) = Mt (MT 0) := by
   have hr := CertificateChecks.KernelSpor.BrChain.run_chain_to
       (run := decRun3 P1 256 24045 154 23716 RM (MT 0)) (fun _ => rfl)
       (fun l₁ l₂ s => CFSG.KS.Dec3.decRun3_append _ _ _ _ _ _ _ l₁ l₂ s) dL (fun k => DA1.getD k 0) 3
       (nat_lit 1) (nat_lit 94867) rfl rfl D1.all
-  have h := seed3_sound1 hr d1_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) r1)
+  have h := KernelFi23M.seed3_sound1 hr d1_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) r1)
     (by decide +kernel)
   unfold rowsA
   rw [toMat_rowsOf, ONSA.eq, h]
@@ -99,7 +84,7 @@ theorem mB : toMat 154 (rowsB ()) = Mt (MT 1) := by
       (run := decRun3 P2 256 24045 154 23716 RM (MT 1)) (fun _ => rfl)
       (fun l₁ l₂ s => CFSG.KS.Dec3.decRun3_append _ _ _ _ _ _ _ l₁ l₂ s) dL (fun k => DA2.getD k 0) 3
       (nat_lit 1) (nat_lit 94867) rfl rfl D2.all
-  have h := seed3_sound1 hr d2_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) r2)
+  have h := KernelFi23M.seed3_sound1 hr d2_end consts (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) r2)
     (by decide +kernel)
   unfold rowsB
   rw [toMat_rowsOf, ONSB.eq, h]
@@ -121,7 +106,7 @@ theorem mN : toMat 154 n0Rows = Mt (MT 2) := by
   unfold n0Rows
   rw [toMat_ofFn']
   exact congrArg (fun x : ℕ => (x : ZMod 3))
-    (trit_of ONN0.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt))
+    (trit_of ONN0.eq ha hl (hN ▸ CFSG.lt_mul_of_lt i.isLt j.isLt))
 
 theorem cN : canonM 154 n0Rows = true := canonM_ofFn' _
 
@@ -132,7 +117,7 @@ theorem mR : toMat 154 rRows = Mt (MT 3) := by
   unfold rRows
   rw [toMat_ofFn']
   exact congrArg (fun x : ℕ => (x : ZMod 3))
-    (trit_of ONR.eq ha hl (hN ▸ idx_lt3 i.isLt j.isLt))
+    (trit_of ONR.eq ha hl (hN ▸ CFSG.lt_mul_of_lt i.isLt j.isLt))
 
 theorem cR : canonM 154 rRows = true := canonM_ofFn' _
 
@@ -380,8 +365,6 @@ theorem mS : toMat 154 spinRows = (Mt (MT 6)).transpose := by
 
 theorem comm_of {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 3)} (h : A * B = 1) : B * A = 1 :=
   mul_eq_one_comm.1 h
-
-theorem beq_self (a : V) : a.beq a = true := by simp [V.beq]
 
 theorem spin_check : (spinRows.size == 154 && spinRows[0]!.beq vVec &&
     (List.range 153).all (fun t => decide (spinPar[t + 1]! < t + 1) &&

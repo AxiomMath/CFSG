@@ -105,7 +105,7 @@ theorem lit_facts {n g : ℕ} {MH EH RH LH : String} {csP csE csR csL : List Cha
     rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
     have h := hexTable_sound hPa i hi
     rw [Nat.one_mul, ← hPs] at h
-    rw [h, CFSG.KC.Misc.PairCount.unpack_get (by norm_num), ← mask484]
+    rw [h, SporSch.unpack_getT (by norm_num), ← mask484]
     rfl
   · have he : (Array.ofFn fun i : Fin n => hexTable3 g (g * i.val) EH)[i]! =
         unpack g 12 (FE i) := by
@@ -113,11 +113,11 @@ theorem lit_facts {n g : ℕ} {MH EH RH LH : String} {csP csE csR csL : List Cha
       exact hexTable3_sound hEa i hi
     change (Array.ofFn fun i : Fin n => hexTable3 g (g * i.val) EH)[i]!.size = g ∧ _
     rw [he]
-    exact ⟨by simp [unpack], fun k hk => (CFSG.KC.Misc.PairCount.unpack_get hk).trans rfl⟩
+    exact ⟨by simp [unpack], fun k hk => (SporSch.unpack_getT hk).trans rfl⟩
   · change (hexTable3 n 0 RH)[i]! = _ ∧ (hexTable3 n 0 LH)[i]! = _
     rw [hr, hl]
-    exact ⟨(CFSG.KC.Misc.PairCount.unpack_get hi).trans rfl,
-      (CFSG.KC.Misc.PairCount.unpack_get hi).trans rfl⟩
+    exact ⟨(SporSch.unpack_getT hi).trans rfl,
+      (SporSch.unpack_getT hi).trans rfl⟩
 
 theorem litQ : co2FiveQLit.pts.size = 125 ∧
     (∀ i < 125, co2FiveQLit.pts[i]! = permOfMat 22 co2FiveV (PQ i)) ∧

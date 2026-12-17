@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.MonsterB.QForm
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -48,7 +52,7 @@ theorem nIf_bit_xor (a b t m : ℕ) :
     Bool.rec (motive := fun _ => ℕ) 0 m (bit (a ^^^ b) t) =
       Bool.rec (motive := fun _ => ℕ) 0 m (bit a t) ^^^
         Bool.rec (motive := fun _ => ℕ) 0 m (bit b t) := by
-  rw [bit_eq, bit_eq, bit_eq, Nat.testBit_xor]
+  rw [F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit, Nat.testBit_xor]
   cases a.testBit t <;> cases b.testBit t <;> simp
 
 theorem actK_xor (M a b : ℕ) : actK M (a ^^^ b) = actK M a ^^^ actK M b := by
@@ -60,25 +64,17 @@ theorem actK_two_pow (M : ℕ) {a : ℕ} (ha : a < 22) : actK M (2 ^ a) = fget M
   unfold actK
   rw [xorK_single (a := a) ha]
   · change Bool.rec (motive := fun _ => ℕ) 0 _ (bit (2 ^ a) a) = _
-    rw [bit_eq, Nat.testBit_two_pow, decide_eq_true rfl]
+    rw [F2Mat.bit_eq_testBit, Nat.testBit_two_pow, decide_eq_true rfl]
   · intro t _ hta
     change Bool.rec (motive := fun _ => ℕ) 0 _ (bit (2 ^ a) t) = 0
-    rw [bit_eq, Nat.testBit_two_pow, decide_eq_false (Ne.symm hta)]
-
-theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
-  rw [fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
+    rw [F2Mat.bit_eq_testBit, Nat.testBit_two_pow, decide_eq_false (Ne.symm hta)]
 
 theorem actK_lt (M v : ℕ) : actK M v < 2 ^ 22 := by
   unfold actK
   refine xorK_lt fun t _ => ?_
   cases bit v t
   · exact Nat.two_pow_pos 22
-  · exact fget_lt _ _ _
-
-theorem xor_le_one {a b : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) : a ^^^ b ≤ 1 := by
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 ha with rfl | rfl <;>
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hb with rfl | rfl <;> decide
+  · exact Orb14.fget_lt _ _ _
 
 theorem xorK_le_one {n : ℕ} {f : ℕ → ℕ} (h : ∀ t < n, f t ≤ 1) : xorK n f ≤ 1 := by
   induction n with
@@ -131,26 +127,6 @@ theorem bK_le (U x y : ℕ) : bK U x y ≤ 1 := xor_le_one (parK_le _) (parK_le 
 
 theorem qK_le (U x : ℕ) : qK U x ≤ 1 := parK_le _
 
-theorem eq_of_xor_eq_zero {a b : ℕ} (h : a ^^^ b = 0) : a = b := by
-  calc a = a ^^^ (b ^^^ b) := by rw [Nat.xor_self, Nat.xor_zero]
-    _ = b := by rw [← Nat.xor_assoc, h, Nat.zero_xor]
-
-theorem xor_two_pow_of_lt {y m : ℕ} (hy : y < 2 ^ m) : y ^^^ 2 ^ m = 2 ^ m + y := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
-  rcases lt_trichotomy i m with h | rfl | h
-  · rw [Nat.testBit_two_pow_add_gt h, decide_eq_false (by omega), Bool.xor_false]
-  · rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hy, decide_eq_true rfl]
-    rfl
-  · have h1 : y < 2 ^ i := lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) h.le)
-    have h2 : 2 ^ m + y < 2 ^ i := by
-      have : 2 ^ (m + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) h
-      rw [Nat.pow_succ] at this
-      omega
-    rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2, decide_eq_false (by omega)]
-    rfl
-
 theorem zero_of_xor_hom {F : ℕ → ℕ} {n : ℕ}
     (hF : ∀ a < 2 ^ n, ∀ b < 2 ^ n, F (a ^^^ b) = F a ^^^ F b) (h1 : ∀ i < n, F (2 ^ i) = 0) :
     ∀ x < 2 ^ n, F x = 0 := by
@@ -171,7 +147,7 @@ theorem zero_of_xor_hom {F : ℕ → ℕ} {n : ℕ}
     · exact ih (by omega) x hxm
     · have hp : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [Nat.pow_succ, Nat.mul_comm]
       have hlt : x - 2 ^ m < 2 ^ m := by omega
-      have e : x = (x - 2 ^ m) ^^^ 2 ^ m := by rw [xor_two_pow_of_lt hlt]; omega
+      have e : x = (x - 2 ^ m) ^^^ 2 ^ m := by rw [xor_powC hlt]; omega
       have hmn : 2 ^ m ≤ 2 ^ n := Nat.pow_le_pow_right (by decide) (by omega)
       have hmn' : 2 ^ m < 2 ^ n := Nat.pow_lt_pow_right (by decide) (by omega)
       have h2 : F ((x - 2 ^ m) ^^^ 2 ^ m) = 0 := by
@@ -185,12 +161,12 @@ theorem invK_sound {U M : ℕ} (h : invK U M = true) :
       ∀ x < 2 ^ 22, qK U (actK M x) = qK U x := by
   rw [invK, allN_iff] at h
   have hq : ∀ a < 22, qK U (actK M (2 ^ a)) = qK U (2 ^ a) := fun a ha => by
-    have := (andB_eq_true.1 (h a ha)).1
+    have := (SortTree.andB_true_iff.1 (h a ha)).1
     rw [actK_two_pow M ha, ← pw2_eq]
     exact Nat.eq_of_beq_eq_true this
   have hb : ∀ a < 22, ∀ b < 22,
       bK U (actK M (2 ^ a)) (actK M (2 ^ b)) = bK U (2 ^ a) (2 ^ b) := fun a ha b hb => by
-    have := (andB_eq_true.1 (h a ha)).2
+    have := (SortTree.andB_true_iff.1 (h a ha)).2
     rw [allN_iff] at this
     rw [actK_two_pow M ha, actK_two_pow M hb, ← pw2_eq, ← pw2_eq]
     exact Nat.eq_of_beq_eq_true (this b hb)
@@ -211,8 +187,8 @@ theorem invK_sound {U M : ℕ} (h : invK U M = true) :
     rw [actK_xor, bK_xor_right, bK_xor_right]
     ac_rfl
   have hB : ∀ x < 2 ^ 22, ∀ y < 2 ^ 22, bK U (actK M x) (actK M y) = bK U x y :=
-    fun x hx y hy => eq_of_xor_eq_zero (hE x hx y hy)
-  refine ⟨hB, fun x hx => eq_of_xor_eq_zero ?_⟩
+    fun x hx y hy => Nat.eq_of_xor_eq_zero (hE x hx y hy)
+  refine ⟨hB, fun x hx => Nat.eq_of_xor_eq_zero ?_⟩
   refine zero_of_xor_hom (F := fun x => qK U (actK M x) ^^^ qK U x) (fun a ha c hc => ?_)
     (fun a ha => by rw [hq a ha, Nat.xor_self]) x hx
   rw [actK_xor, qK_xor, qK_xor, hB a ha c hc]
@@ -224,27 +200,12 @@ theorem invK_sound {U M : ℕ} (h : invK U M = true) :
   calc p' ^^^ r' ^^^ t ^^^ (p ^^^ r ^^^ t) = p' ^^^ r' ^^^ (p ^^^ r) ^^^ (t ^^^ t) := by ac_rfl
     _ = _ := by rw [Nat.xor_self, Nat.xor_zero]; ac_rfl
 
-theorem split_bytes (v : ℕ) :
-    v = (v &&& 255) ^^^ ((((v >>> 8) &&& 255) <<< 8) ^^^ ((v >>> 16) <<< 16)) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  have e255 : (255 : ℕ) = 2 ^ 8 - 1 := rfl
-  simp only [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, e255,
-    Nat.testBit_two_pow_sub_one]
-  by_cases h8 : i < 8
-  · simp [h8, show ¬ i ≥ 8 by omega, show ¬ i ≥ 16 by omega]
-  · by_cases h16 : i < 16
-    · have e : 8 + (i - 8) = i := by omega
-      simp [h8, show i ≥ 8 by omega, show ¬ i ≥ 16 by omega, e, show i - 8 < 8 by omega]
-    · have e : 16 + (i - 16) = i := by omega
-      simp [h8, show i ≥ 8 by omega, show i ≥ 16 by omega, e, show ¬ i - 8 < 8 by omega]
-
 theorem actB_eq {T M : ℕ → ℕ} {ng : ℕ} (h : tabOK T M ng = true) {k : ℕ} (hk : k < ng)
     {v : ℕ} (hv : v < 2 ^ 22) : actB T k v = actK (M k) v := by
   rw [tabOK, allN_iff] at h
   obtain ⟨h0, h1, h2⟩ : _ ∧ _ ∧ _ := by
     have := h k hk
-    rw [andB_eq_true, andB_eq_true] at this
+    rw [SortTree.andB_true_iff, SortTree.andB_true_iff] at this
     exact this
   rw [allN_iff] at h0 h1 h2
   have b0 : v &&& 255 < 256 := Nat.lt_succ_of_le Nat.and_le_right

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11c.HNProps
 public import CFSG.RankThree.PartOne.S11c.HSPairCentralize
 public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.Sporadic.HNSchreier.FullAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -182,8 +183,8 @@ theorem hnPrescribedBlockNormalizedTwo_of_transport
     norm_num
   obtain ⟨w, hwβ⟩ := CFSG.RankThree.PartOne.exists_inner_of_pow_eq_one_of_not_dvd_card_outer
     Nat.prime_five hOut β (by rw [← hβ]; exact pow_orderOf_eq_one β)
-  have hcen : Subgroup.center T = ⊥ := CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab
-  have hinj := CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hcen
+  have hcen : Subgroup.center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcen
   have hw5 : orderOf w = 5 := by
     have h1 := orderOf_injective _ hinj w
     rw [hwβ] at h1
@@ -275,9 +276,9 @@ theorem hnPrescribedBlockNormalizedTwo_of_transport
     have h1 := hUβ n hn
     rwa [← hwβ, MulAut.conj_apply] at h1
   have hwN : w ∈ Subgroup.normalizer (U : Set T) :=
-    mem_normalizer_of_conj_mem hw1 (inv_conj_mem_of_pow_five hw5' hw1)
+    mem_normalizer_of_both hw1 (inv_conj_mem_of_pow_five hw5' hw1)
   have htN : t ∈ Subgroup.normalizer (U : Set T) :=
-    mem_normalizer_of_conj_mem (hUY t htY) fun n hn => by
+    mem_normalizer_of_both (hUY t htY) fun n hn => by
       have h1 := hUY t⁻¹ (Y.inv_mem htY) n hn
       simpa using h1
   let A : Subgroup T := Subgroup.zpowers w

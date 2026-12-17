@@ -1,8 +1,8 @@
 
 module
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public meta import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
 
-public import CFSG.Sporadic.Schreier.Co3OrbitZCheckBase
-public meta import CFSG.Sporadic.Schreier.Co3OrbitZCheckBase
 
 public section
 

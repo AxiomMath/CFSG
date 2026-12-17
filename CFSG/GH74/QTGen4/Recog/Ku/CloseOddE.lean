@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseCentC
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseAlt
 public import CFSG.Quasithin.Recognition.HSType129e
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -65,25 +66,6 @@ theorem nonempty_mulEquiv_dihedral_two {K : Type*} [Group K] (hcard : Nat.card K
     · exact h
   have : IsKleinFour K := ⟨hcard, hexp⟩
   exact IsKleinFour.nonempty_mulEquiv
-
-theorem card_centralizer_conj {H : Type*} [Group H] (a b : H) :
-    Nat.card ↥(Subgroup.centralizer ({a * b * a⁻¹} : Set H)) =
-      Nat.card ↥(Subgroup.centralizer ({b} : Set H)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨a⁻¹ * y * a, ?_⟩
-      invFun := fun y => ⟨a * y * a⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp only; group)
-      right_inv := fun y => Subtype.ext (by simp only; group) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    calc a⁻¹ * (y : H) * a * b = a⁻¹ * ((y : H) * (a * b * a⁻¹)) * a := by group
-      _ = a⁻¹ * ((a * b * a⁻¹) * (y : H)) * a := by rw [h]
-      _ = b * (a⁻¹ * (y : H) * a) := by group
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    calc a * (y : H) * a⁻¹ * (a * b * a⁻¹) = a * ((y : H) * b) * a⁻¹ := by group
-      _ = a * (b * (y : H)) * a⁻¹ := by rw [h]
-      _ = (a * b * a⁻¹) * (a * (y : H) * a⁻¹) := by group
 
 end Quot
 
@@ -288,7 +270,7 @@ theorem card_centralizer_cenQuot (hHN : Subgroup.centralizer ({z} : Set G) ≤ N
   have h := Ψ.card_centralizer_mk_delta hHN hxH hx hi hi1
   rw [← hgc, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h
   rw [← h]
-  exact (card_centralizer_conj _ _).symm
+  exact (natCard_centralizer_conj _ _).symm
 
 theorem cenQuot_alt
     (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x w : G}

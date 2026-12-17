@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeUnitary
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofTorus
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,13 +17,9 @@ open CFSG.Assembly.LowTwoRank (StatedScalars)
 
 variable {K : Type} [Field K]
 
-theorem sq_add_self_add_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : τ ^ 2 + τ + 1 = 0 := by
-  have h1 : (τ - 1) * (τ ^ 2 + τ + 1) = 0 := by linear_combination hτ
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hτ1)
-
 theorem exists_pow_eq_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {ε : K}
     (hε : ε ^ 3 = 1) : ∃ i : ℕ, ε = τ ^ i := by
-  have hω := sq_add_self_add_one hτ hτ1
+  have hω := kds_quad hτ hτ1
   have h : (ε - 1) * (ε - τ) * (ε - τ ^ 2) = 0 := by
     linear_combination hε + (ε - ε ^ 2) * hω + (ε - 1) * hτ
   rcases mul_eq_zero.mp h with h | h
@@ -43,16 +42,6 @@ theorem mul_pow_eq_smul {g L : Matrix (Fin 3) (Fin 3) K} {c : K} (h : g * L = c 
       _ = c ^ (n + 1) • (L ^ (n + 1) * g) := by
           rw [h, Matrix.mul_smul, smul_smul, ← pow_succ, ← Matrix.mul_assoc, ← pow_succ]
 
-theorem pow_mul_eq_smul {g L : Matrix (Fin 3) (Fin 3) K} {c : K} (h : g * L = c • (L * g))
-    (n : ℕ) : g ^ n * L = c ^ n • (L * g ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc g ^ (n + 1) * L = g * (g ^ n * L) := by rw [pow_succ', Matrix.mul_assoc]
-      _ = c ^ n • ((g * L) * g ^ n) := by rw [ih, Matrix.mul_smul, Matrix.mul_assoc]
-      _ = c ^ (n + 1) • (L * g ^ (n + 1)) := by
-          rw [h, Matrix.smul_mul, smul_smul, ← pow_succ, Matrix.mul_assoc, ← pow_succ']
-
 theorem pow_three_eq_one_of_mul_eq {g L : Matrix (Fin 3) (Fin 3) K} {c β : K} (hg : g ≠ 0)
     (hβ : β ≠ 0) (hL3 : L ^ 3 = β • 1) (h : g * L = c • (L * g)) : c ^ 3 = 1 := by
   have h3 := mul_pow_eq_smul h 3
@@ -64,12 +53,6 @@ theorem pow_three_eq_one_of_mul_eq {g L : Matrix (Fin 3) (Fin 3) K} {c β : K} (
     · linear_combination -h1
     · exact absurd h1 hβ
   · exact absurd h0 hg
-
-theorem coe_ne_zero (g : GL (Fin 3) K) : (g : Matrix (Fin 3) (Fin 3) K) ≠ 0 := by
-  intro h
-  have := congrArg Matrix.det h
-  rw [Matrix.det_zero] at this
-  exact (g.isUnit.map (Matrix.detMonoidHom : Matrix (Fin 3) (Fin 3) K →* K)).ne_zero this
 
 variable {p f : ℕ}
 
@@ -87,7 +70,7 @@ theorem projOf_mem_of_fix_line {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
       N ⊔ Subgroup.zpowers (projOf (slPi false 3 (p ^ f) K) ⟨diagTau hτ, hd⟩) := by
   set ρ := projOf (slPi false 3 (p ^ f) K) with hρ
   set D : slPi false 3 (p ^ f) K := ⟨diagTau hτ, hd⟩ with hD
-  have hc3 := pow_three_eq_one_of_mul_eq (coe_ne_zero _) hβ hL3 hg
+  have hc3 := pow_three_eq_one_of_mul_eq (gl_ne_zero _) hβ hL3 hg
   obtain ⟨i, rfl⟩ := exists_pow_eq_of_cube hτ hτ1 hc3
   set t : slPi false 3 (p ^ f) K := D ^ (2 * i) * g with ht
   have htL : ((t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * L =
@@ -181,7 +164,7 @@ theorem projOf_mem_of_fix_d (hK : PiField false p f K) (hq : ModThree false (p ^
       funext k
       fin_cases k <;> simp [hτ, h2]
     rw [this, Units.val_one]
-  have hc3 := pow_three_eq_one_of_mul_eq (coe_ne_zero _) one_ne_zero hd3 hg
+  have hc3 := pow_three_eq_one_of_mul_eq (gl_ne_zero _) one_ne_zero hd3 hg
   obtain ⟨i, rfl⟩ := exists_pow_eq_of_cube hτ hτ1 hc3
   set t : slPi false 3 (p ^ f) K := s ^ i * g with ht
   have hSn := pow_mul_eq_smul (hS_mul_diagTau hτ) i

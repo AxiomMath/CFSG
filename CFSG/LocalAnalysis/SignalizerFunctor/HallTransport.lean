@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.CompatibleConjugation
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallExistence
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -78,13 +79,6 @@ theorem sup_normal_eq_of_quotient_map_eq
       second.map (QuotientGroup.mk' normal)) : first ⊔ normal = second ⊔ normal := by
   have equal := congrArg (Subgroup.comap (QuotientGroup.mk' normal)) mapped_equal
   simpa only [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] using equal
-
-theorem sup_normal_eq_top_of_quotient_map_eq_top
-    {GroupType : Type groupUniverse} [Group GroupType]
-    (normal subgroup : Subgroup GroupType) [normal.Normal]
-    (mapped_top : subgroup.map (QuotientGroup.mk' normal) = ⊤) : subgroup ⊔ normal = ⊤ := by
-  have equal := congrArg (Subgroup.comap (QuotientGroup.mk' normal)) mapped_top
-  simpa only [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] using equal
 
 theorem complement_of_normal_sup_disjoint
     {GroupType : Type groupUniverse} [Group GroupType]

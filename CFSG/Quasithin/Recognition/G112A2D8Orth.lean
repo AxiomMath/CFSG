@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.G112A2D8S7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -90,17 +93,6 @@ section Linear
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem mem_commSpanOf {L : Subgroup (V ≃ₗ[ZMod 2] V)} {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ L) (v : V) :
-    γ v - v ∈ commSpanOf L :=
-  Submodule.subset_span ⟨γ, hγ, v, rfl⟩
-
-omit [Finite V] in
-theorem map_mem_commSpanOf_self {L : Subgroup (V ≃ₗ[ZMod 2] V)} {γ : V ≃ₗ[ZMod 2] V}
-    (hγ : γ ∈ L) {v : V} (hv : v ∈ commSpanOf L) : γ v ∈ commSpanOf L := by
-  have := (commSpanOf L).add_mem hv (mem_commSpanOf hγ v)
-  rwa [add_sub_cancel] at this
-
-omit [Finite V] in
 theorem map_mem_commSpanOf_of_commute {L' : Subgroup (V ≃ₗ[ZMod 2] V)} {γ : V ≃ₗ[ZMod 2] V}
     (hγ : ∀ δ ∈ L', γ * δ = δ * γ) {v : V} (hv : v ∈ commSpanOf L') : γ v ∈ commSpanOf L' := by
   induction hv using Submodule.span_induction with
@@ -144,25 +136,6 @@ end Linear
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a)
-    {g : G} (hg : g ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, g = a * b := by
-  let P : Subgroup G :=
-    { carrier := {g | ∃ a ∈ H, ∃ b ∈ K, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, by
-          rw [mul_inv_rev]; exact (hc _ (H.inv_mem ha) _ (K.inv_mem hb)).symm⟩ }
-  have hle : H ⊔ K ≤ P :=
-    sup_le (fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩) (fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩)
-  exact hle hg
 
 theorem mem_or_mul_mem {X F : Subgroup G} {x : G} (hxX : x ∈ X)
     (hcomm : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) (hsq : ∀ a ∈ X, a * a = 1)
@@ -226,7 +199,7 @@ theorem finrank_ne_two_of_concl12 {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hmemR : ∀ v, t v - v ∈ R := fun v => LinearMap.mem_range.mpr ⟨v, rfl⟩
   rcases mem_or_mul_mem hxX hcomm hsq hXeq ht with htF | htF
   ·
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcL htF
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcL htF
     obtain ⟨a', ha', hba⟩ := hb
     have hb' : b = x * a' * x⁻¹ := by rw [← hba]; rfl
     have hc : x * a * x⁻¹ ∈ L' := ⟨a, ha, rfl⟩
@@ -334,7 +307,7 @@ theorem finrank_ne_two_of_concl12 {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
       have : x zi ∈ commSpanOf L := hmem.2
       exact hxz0 (hdisj _ this hxzV)
   ·
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hcL htF
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcL htF
     have hbL' : b ∈ L' := hb
     have htv : ∀ v ∈ commSpanOf L, t v ∈ commSpanOf L' := fun v hv => by
       have et : t = x * (a * b) := by
@@ -357,7 +330,7 @@ theorem finrank_ne_two_of_concl12 {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
       exact Subtype.ext (sub_eq_zero.mp h0)
     have hle := LinearMap.finrank_le_finrank_of_injective hf
     rw [hr] at hle
-    have hc := natCard_eq_two_pow (commSpanOf L)
+    have hc := H.SL3Rep.natCard_eq_two_pow (commSpanOf L)
     rw [Nat.card_congr ψ.toEquiv] at hc
     have h5 := five_le_card_permCore
     rw [hc] at h5

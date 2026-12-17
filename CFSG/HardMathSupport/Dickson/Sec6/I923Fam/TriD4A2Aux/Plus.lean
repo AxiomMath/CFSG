@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.Fold
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.Final
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4A2Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -136,7 +137,7 @@ theorem a2_root_one_le_range :
     have h2 := slShort_injective (a2sl_sigma_three h) h1
     have h3 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
       (M : Matrix (Fin 2) (Fin 2) K) 0 1) h2
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper] at h3
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h3
     exact h3
   have hle : E ⊓ F1 ≤ F1 := inf_le_right
   have hcard : Nat.card F1 ≤ Nat.card ↥(E ⊓ F1) := by
@@ -159,18 +160,6 @@ theorem cofactor_plus_le {q : ℕ} (hq : 1 ≤ q) :
   simp only [Nat.add_sub_cancel]
   nlinarith [Nat.zero_le m, pow_nonneg (Nat.zero_le m) 2, pow_nonneg (Nat.zero_le m) 3,
     pow_nonneg (Nat.zero_le m) 4, pow_nonneg (Nat.zero_le m) 5]
-
-theorem exists_noncomm_of_perfect {G : Type*} [Group G] (S : Subgroup G) (hS : S ≠ ⊥)
-    (hperf : ⁅S, S⁆ = S) : ∃ a b : ↥S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  apply hS
-  rw [← hperf, eq_bot_iff]
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  have := hcon ⟨a, ha⟩ ⟨b, hb⟩
-  have h1 : a * b = b * a := congrArg Subtype.val this
-  rw [Subgroup.mem_bot]
-  exact commutatorElement_eq_one_iff_mul_comm.2 h1
 
 set_option maxHeartbeats 400000 in
 theorem noL2Layer_a2_plus {p f : ℕ} (hp : p.Prime) (h : A2Std σ d (p ^ f)) (hq5 : 5 ≤ p ^ f)
@@ -204,7 +193,7 @@ theorem noL2Layer_a2_plus {p f : ℕ} (hp : p.Prime) (h : A2Std σ d (p ^ f)) (h
   have hSne : S ≠ ⊥ := by
     have := hsimple
     exact (Subgroup.nontrivial_iff_ne_bot S).1 IsSimpleGroup.toNontrivial
-  have hnab := exists_noncomm_of_perfect S hSne hperf
+  have hnab := exists_noncomm_of_perfect_sub S hSne hperf
   obtain ⟨r₁', r₂', -, -, -, -, R'⟩ := hFD.exists_rgd2
   have hcardU := a2_card_U_fix h φ hφ R'
   have hxS : (p ^ f) ^ 3 ∣ Nat.card ↥S := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Leech.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +125,7 @@ theorem vec_inv {q : H} (hq : S.φ q = 1) : S.vec q⁻¹ = S.vec q := by
   exact add_left_cancel (h.symm.trans h2.symm)
 
 theorem comm_cases {p q : H} (hp : S.φ p = 1) (hq : S.φ q = 1) : ⁅p, q⁆ = 1 ∨ ⁅p, q⁆ = S.z := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases
+  rcases zmod2_cases
       (CFSG.Sporadic.Co1.Module.bil₀ (S.vec p) (S.vec q)) with h | h
   · exact Or.inl ((S.comm_eq_one_iff p q hp hq).2 h)
   · exact Or.inr ((S.comm_eq_z_iff p q hp hq).2 h)

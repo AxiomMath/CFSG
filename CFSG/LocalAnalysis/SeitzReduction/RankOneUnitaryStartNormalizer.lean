@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStart
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -161,17 +162,6 @@ namespace U3Start
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {T : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {A : Subgroup G} {n y : G}
-    (hn : n ∈ normalizer (A : Set G)) (hy : y ∈ centralizer (A : Set G)) :
-    n * y * n⁻¹ ∈ centralizer (A : Set G) := by
-  refine mem_centralizer_iff.mpr fun a ha => ?_
-  have ha' : n⁻¹ * a * n ∈ A := (mem_normalizer_iff''.mp hn a).mp ha
-  have e := mem_centralizer_iff.mp hy _ ha'
-  calc a * (n * y * n⁻¹) = n * ((n⁻¹ * a * n) * y) * n⁻¹ := by group
-    _ = n * (y * (n⁻¹ * a * n)) * n⁻¹ := by rw [e]
-    _ = n * y * n⁻¹ * a := by group
-
 theorem normalizer_szA_le_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) :
     normalizer (szA L T t : Set G) ≤ normalizer (szT₁ L T : Set G) := by
@@ -204,7 +194,7 @@ theorem normalizer_szA_le_of_card_sylow (h : U3Start G L f t T)
     have haL : a ∈ L := szT₁_le_right L T (szA₁_le _ ha)
     have hdC : d ∈ centralizer (rootCenter (Q : Subgroup L) : Set L) := by
       rw [hc.centralizer_rootCenter_eq]
-      exact mem_sup_right hd
+      exact Subgroup.mem_sup_right hd
     exact (congrArg Subtype.val
       (mem_centralizer_iff.mp hdC ⟨a, haL⟩ ((hmemZ ⟨a, haL⟩).mpr ha))).symm
   have hT₁A : szT₁ L T ≤ centralizer (szA L T t : Set G) := le_centralizer_iff.mp hAT₁
@@ -233,7 +223,7 @@ theorem normalizer_szA_le_of_card_sylow (h : U3Start G L f t T)
         _ = (g : G)⁻¹ * c * y := by group
     have e1 : (c : G) = g * ((g : G)⁻¹ * c) := by group
     rw [e1]
-    exact mul_mem (mem_sup_left g.2) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left g.2) (Subgroup.mem_sup_right hk)
   have key : ∀ n ∈ normalizer (szA L T t : Set G), ∀ x ∈ szT₁ L T,
       n * x * n⁻¹ ∈ szT₁ L T := by
     intro n hn
@@ -241,10 +231,10 @@ theorem normalizer_szA_le_of_card_sylow (h : U3Start G L f t T)
     set K' := K₀.map (MulAut.conj n).toMonoidHom with hK'
     have hPA : P ≤ centralizer (szA L T t : Set G) := by
       rintro _ ⟨y, hy, rfl⟩
-      exact conj_mem_centralizer_of_mem_normalizer hn (hT₁A hy)
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn (hT₁A hy)
     have hK'A : K' ≤ centralizer (szA L T t : Set G) := by
       rintro _ ⟨y, hy, rfl⟩
-      exact conj_mem_centralizer_of_mem_normalizer hn (hK₀A hy)
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn (hK₀A hy)
     have hPC : P ≤ C := hPA.trans hCAt
     have hK'C : K' ≤ C := hK'A.trans hCAt
     have hPeq : ⁅P, K'⁆ = P := by rw [hP, hK', ← map_commutator, hT₁eq]

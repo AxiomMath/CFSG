@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,16 +50,6 @@ theorem polar_eq_zero_of_isTypeA {α : V ≃ₗ[ZMod 2] V} {l : ℕ} (hα : IsTy
   rw [polar, hα.2.2.2.2 _ ((commSpace α).add_mem hx hy), hα.2.2.2.2 x hx, hα.2.2.2.2 y hy,
     sub_zero, sub_zero]
 
-theorem span_pair_eq {U : Submodule (ZMod 2) V} (hU : finrank (ZMod 2) U = 2) {x y : V}
-    (hx : x ∈ U) (hy : y ∈ U) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hxy : x ≠ y) :
-    Submodule.span (ZMod 2) {x, y} = U := by
-  have hli := linearIndependent_pair_iff.mpr ⟨hx0, hy0, hxy⟩
-  refine Submodule.eq_of_le_of_finrank_eq ?_ (by rw [finrank_span_pair hli, hU])
-  rw [Submodule.span_le]
-  rintro z (rfl | rfl)
-  · exact hx
-  · exact hy
-
 omit [FiniteDimensional (ZMod 2) V] in
 theorem polar_eq_zero_of_mem_span_pair {v x y z : V} (hx : polar q v x = 0)
     (hy : polar q v y = 0) (hz : z ∈ Submodule.span (ZMod 2) {x, y}) : polar q v z = 0 := by
@@ -83,7 +75,7 @@ theorem exists_polar_ne_zero (hq : q.polarBilin.Nondegenerate) {U₁ U₂ : Subm
       LinearMap.BilinForm.orthogonal q.polarBilin U₂ := fun hle => by
     have := Submodule.finrank_mono hle
     omega
-  obtain ⟨v, hv1, hv2⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨v, hv1, hv2⟩ := not_le_iff_exists_mem_notMem.mp hnot
   refine ⟨v, fun x hx => ?_, ?_⟩
   · have := (LinearMap.BilinForm.mem_orthogonal_iff.mp hv1) x hx
     rwa [polarBilin_apply_apply, polar_comm] at this
@@ -155,8 +147,8 @@ include hq h4 h5 hd h45 ha₄ hc₄ ha₅ hc₅ ha₄0 hc₄0 ha₅0 hc₅0 hac�
 
 theorem exists_sub_eq_add :
     ∃ v : V, polar q v (a₄ + a₅) = 0 ∧ α₄ (α₅ v) - v = c₄ + c₅ := by
-  have hspan4 := span_pair_eq h4.2.2.2.1 hc₄ ha₄ hc₄0 ha₄0 (Ne.symm hac₄)
-  have hspan5 := span_pair_eq h5.2.2.2.1 hc₅ ha₅ hc₅0 ha₅0 (Ne.symm hac₅)
+  have hspan4 := s12_span_pair_eq h4.2.2.2.1 hc₄ ha₄ hc₄0 ha₄0 (Ne.symm hac₄)
+  have hspan5 := s12_span_pair_eq h5.2.2.2.1 hc₅ ha₅ hc₅0 ha₅0 (Ne.symm hac₅)
   have hU : finrank (ZMod 2) ((ZMod 2 ∙ c₄) ⊔ (ZMod 2 ∙ c₅) ⊔ (ZMod 2 ∙ (a₄ + a₅)) :
       Submodule (ZMod 2) V) < finrank (ZMod 2) (commSpace α₄ ⊔ commSpace α₅ :
         Submodule (ZMod 2) V) := by
@@ -177,7 +169,7 @@ theorem exists_sub_eq_add :
     hv1 _ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self _))
   have hva₄ : polar q v a₄ = 1 := by
     by_contra h
-    have h0 : polar q v a₄ = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right h
+    have h0 : polar q v a₄ = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right h
     have h0' : polar q v a₅ = 0 := by
       rw [polar_add_right, h0, zero_add] at hva
       exact hva
@@ -201,7 +193,7 @@ theorem exists_sub_eq_add :
 
 omit h45 hc₅ ha₅0 hc₅0 hac₅ in
 theorem exists_sub_eq_left : ∃ v : V, polar q v (a₄ + a₅) = 0 ∧ α₄ (α₅ v) - v = a₄ := by
-  have hspan4 := span_pair_eq h4.2.2.2.1 hc₄ ha₄ hc₄0 ha₄0 (Ne.symm hac₄)
+  have hspan4 := s12_span_pair_eq h4.2.2.2.1 hc₄ ha₄ hc₄0 ha₄0 (Ne.symm hac₄)
   have hU : finrank (ZMod 2) ((ZMod 2 ∙ a₄) ⊔ commSpace α₅ : Submodule (ZMod 2) V) <
       finrank (ZMod 2) (commSpace α₄ ⊔ commSpace α₅ : Submodule (ZMod 2) V) := by
     rw [finrank_sup_of_disjoint h4.2.2.2.1 h5.2.2.2.1 hd]
@@ -216,7 +208,7 @@ theorem exists_sub_eq_left : ∃ v : V, polar q v (a₄ + a₅) = 0 ∧ α₄ (�
     hv1 x (Submodule.mem_sup_right hx)
   have hvc₄ : polar q v c₄ = 1 := by
     by_contra h
-    have h0 : polar q v c₄ = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right h
+    have h0 : polar q v c₄ = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right h
     apply hvu
     refine polar_eq_zero_of_mem_sup (fun x hx => ?_) hv5 hu
     rw [← hspan4] at hx

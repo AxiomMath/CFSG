@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcThreeSplit
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem crossCharFamAt_twistedE6_open_of_inner
     CrossCharFamAt .twistedE6 fun idx p =>
       ¬ regimeExcVac TauCeti.LieTypeIndex.twistedE6 degCountTw idx p := by
   refine crossCharFamAt_twistedE6_open_of_ge_three fun idx hk p hp hp2 hc ⟨q, hq, hcnt⟩ => ?_
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact h3 idx hk 3 hp hp2 hc rfl
   · exact crossCharFamAt_twistedE6_ge_three_of_inner h5 idx hk p hp hp2 hc ⟨q, hq, hcnt, hp5⟩
 

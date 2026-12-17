@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D2Def
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,35 +12,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {E X1 X2 E1 E2 : Subgroup G}
 
-omit [Finite G] in
-private theorem sec8d3_mem_sup_of_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [hAB a₂ ha₂ b₁ hb₁]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, hAB a ha b hb]
-        rw [mul_inv_rev, hc] }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by rw [mul_one]⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by rw [one_mul]⟩)
-  exact hle hx
-
 theorem sec8t84d3_E_inf_O (h : Sec8T84DCtx G t E X1 X2) :
     E ⊓ oddCoreIn (normalizer (E : Set G)) = ⊥ := by
   have hcop : Nat.Coprime (Nat.card E) (Nat.card (oddCoreIn (normalizer (E : Set G)))) := by
     rw [h.elem.2]
-    exact Nat.Coprime.pow_left 8 (Nat.coprime_two_left.mpr (odd_card_oddCoreIn _))
+    exact Nat.Coprime.pow_left 8 (Nat.coprime_two_left.mpr (s888GT3_odd_card_oddCoreIn _))
   exact disjoint_iff.mp (disjoint_of_coprime_natCard hcop)
 
 theorem sec8t84d3_O_comm (h : Sec8T84DCtx G t E X1 X2) {o e : G}
@@ -50,13 +27,13 @@ theorem sec8t84d3_C_decomp (h : Sec8T84DCtx G t E X1 X2) {c : G}
     (hc : c ∈ centralizer (E : Set G)) :
     ∃ e ∈ E, ∃ o ∈ oddCoreIn (normalizer (E : Set G)), c = e * o := by
   have hc' : c ∈ E ⊔ oddCoreIn (normalizer (E : Set G)) := by rw [← h.hCE]; exact hc
-  exact sec8d3_mem_sup_of_commute
+  exact exists_mul_of_mem_sup_of_comm
     (fun e he o ho => sec8t84d3_O_comm h ho he) hc'
 
 theorem sec8t84d3_E_decomp (h : Sec8T84DCtx G t E X1 X2) (hd : Sec8T84DDec G t E X1 X2 E1 E2)
     {e : G} (he : e ∈ E) : ∃ e1 ∈ E1, ∃ e2 ∈ E2, e = e1 * e2 := by
   have he' : e ∈ E1 ⊔ E2 := by rw [hd.sup]; exact he
-  exact sec8d3_mem_sup_of_commute
+  exact exists_mul_of_mem_sup_of_comm
     (fun a ha b hb =>
       congrArg Subtype.val ((h.elem.1.1.is_comm).comm ⟨a, hd.le1 ha⟩ ⟨b, hd.le2 hb⟩)) he'
 

@@ -6,6 +6,11 @@ public import CFSG.Certificates.Kernel.B433Alt.CovSound
 public import CFSG.Certificates.Kernel.B433Alt.OmSound
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -30,11 +35,6 @@ structure Tables (ρ : YGroup 4 3 2 →* Equiv.Perm (Fin 31671)) (LP : ℕ → �
 
 variable {ρ : YGroup 4 3 2 →* Equiv.Perm (Fin 31671)} {LP : ℕ → ℕ}
 
-private theorem sN_eq' (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
-private theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 private theorem wAt_lt_of_wAllLt {w m : ℕ} (h : wAllLt w m = true) : ∀ i < wLen w, wAt w i < m := by
   have key : ∀ n, Nat.rec (motive := fun _ => Bool) true
       (fun i acc => andB acc (Nat.blt (wAt w i) m)) n = true → ∀ i < n, wAt w i < m := by
@@ -43,14 +43,11 @@ private theorem wAt_lt_of_wAllLt {w m : ℕ} (h : wAllLt w m = true) : ∀ i < w
     | zero => intro _ i hi; exact absurd hi (Nat.not_lt_zero i)
     | succ n ih =>
       intro hn i hi
-      obtain ⟨h1, h2⟩ := andB_true' hn
+      obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
       · exact ih h1 i hlt
       · simpa using h2
   exact key _ h
-
-theorem wAt_lt_ten {w : ℕ} (hw : wInH w = true) : ∀ i < wLen w, wAt w i < 10 :=
-  wAt_lt_of_wAllLt (andB_true' (show andB (wOK w) (wAllLt w 10) = true from hw)).2
 
 private noncomputable def preV {G : Type*} [Group G] (g : ℕ → G) (w k : ℕ) : G :=
   evalWord g ((List.range k).map (wAt w))
@@ -75,14 +72,14 @@ private theorem pairLoop_succ (w : ℕ) (app : ℕ → ℕ → ℕ) (P : ℕ →
     pairLoop w app P (m + 1) x =
       pairLoop w app P m (app (P (10 + (10 * wAt w (2 * m) + wAt w (2 * m + 1)))) x) := by
   show sN _ _ = _
-  rw [sN_eq']
+  rw [B4A.sN_eq]
   rfl
 
 private theorem ev1_eq (LP : ℕ → ℕ) (w x : ℕ) :
     ev1 LP w x = pairLoop w pget LP (wLen w / 2)
       (if wLen w % 2 = 1 then pget (LP (wAt w (wLen w - 1))) x else x) := by
   unfold ev1
-  rw [sN_eq', sN_eq']
+  rw [B4A.sN_eq, B4A.sN_eq]
   have h1 : Nat.shiftRight (wLen w) 1 = wLen w / 2 := by
     rw [show Nat.shiftRight (wLen w) 1 = wLen w >>> 1 from rfl, Nat.shiftRight_eq_div_pow, pow_one]
   have h2 : Nat.land (wLen w) 1 = wLen w % 2 := Nat.and_one_is_mod _
@@ -112,7 +109,7 @@ private theorem pairLoop_spec (hT : Tables ρ LP) {w : ℕ} (hl : ∀ i < wLen w
 
 theorem ev1_spec (hT : Tables ρ LP) {w x : ℕ} (hw : wInH w = true) (hx : x < 31671) :
     (ρ (wVal (yGen 4 3 2) w) ⟨x, hx⟩ : ℕ) = ev1 LP w x := by
-  have hl := wAt_lt_ten hw
+  have hl := stL_wAt_lt_of_wInH hw
   rw [ev1_eq, wVal_eq_preV]
   by_cases h : wLen w % 2 = 1
   · rw [ite_eq_left h, ← hT.letter _ (hl _ (by omega)) ⟨x, hx⟩, pairLoop_spec ρ hT hl _ (by omega)]
@@ -191,7 +188,7 @@ private theorem evW_eq (LP : ℕ → ℕ) (w c : ℕ) :
     evW LP w c = pairLoop w app5 LP (wLen w / 2)
       (if wLen w % 2 = 1 then app5 (LP (wAt w (wLen w - 1))) c else c) := by
   unfold evW
-  rw [sN_eq', sN_eq']
+  rw [B4A.sN_eq, B4A.sN_eq]
   have h1 : Nat.shiftRight (wLen w) 1 = wLen w / 2 := by
     rw [show Nat.shiftRight (wLen w) 1 = wLen w >>> 1 from rfl, Nat.shiftRight_eq_div_pow, pow_one]
   have h2 : Nat.land (wLen w) 1 = wLen w % 2 := Nat.and_one_is_mod _
@@ -233,20 +230,6 @@ theorem isOne_spec (hT : Tables ρ LP) {w : ℕ} (hw : wInH w = true) (h : isOne
   (0 < n → CS k₀ = S) ∧ ∀ i < n - 1, CS (k₀ + i + 1) = CT (k₀ + i)
 
 
-private theorem sB_eq' (v : ℕ) (k : ℕ → Bool) : B4A.sB v k = k v := by cases v <;> rfl
-
-private theorem andB_iff' {a b : Bool} : B4A.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-private theorem recAnd_spec {f : ℕ → Bool} : ∀ n, Nat.rec (motive := fun _ => Bool) true
-    (fun i acc => B4A.andB acc (f i)) n = true → ∀ i < n, f i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := andB_iff'.1 h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
-    · exact recAnd_spec n h1 i hlt
-    · exact h2
-
 private theorem genW_spec' {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ}
     (h : 0 < genW RD RW EL EW j l G nG k) : k < nG ∧
     (l = 0 → isStab (dKind (RD (fld G (20 * k) (ones 20)))) = true ∧
@@ -255,7 +238,7 @@ private theorem genW_spec' {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ}
       genWord RD RW EL EW j l G nG k = EW (fld G (20 * k) (ones 20))) := by
   unfold genWord
   unfold genW at h ⊢
-  simp only [sN_eq'] at h ⊢
+  simp only [B4A.sN_eq] at h ⊢
   cases h1 : Nat.blt k nG
   · simp only [h1] at h
     exact absurd h (lt_irrefl 0)
@@ -269,7 +252,7 @@ private theorem genW_spec' {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ}
           (Nat.beq (dN2 (RD (fld G (Nat.mul 20 k) (ones 20)))) j)
       · rw [h3] at h
         exact absurd h (lt_irrefl 0)
-      · rw [andB_iff'] at h3
+      · rw [stL_andB_eq_true] at h3
         refine ⟨fun _ => ⟨h3.1, ?_⟩, fun h => absurd rfl h⟩
         simp only
         rfl
@@ -282,7 +265,7 @@ private theorem genW_spec' {RD RW EL EW : ℕ → ℕ} {j l G nG k : ℕ}
           (Nat.beq (elL (EL (fld G (Nat.mul 20 k) (ones 20)))) l)
       · rw [h3] at h
         exact absurd h (lt_irrefl 0)
-      · rw [andB_iff'] at h3
+      · rw [stL_andB_eq_true] at h3
         refine ⟨fun h => absurd h hl, fun _ =>
           ⟨Nat.eq_of_beq_eq_true h3.1, Nat.eq_of_beq_eq_true h3.2, ?_⟩⟩
         simp only
@@ -292,10 +275,10 @@ private theorem elOK_facts {RD RW EL EW : ℕ → ℕ} {CB e : ℕ}
     (h : elOK LP RD RW EL EW CB e = true) : 1 ≤ elL (EL e) ∧ wInH (EW e) = true ∧
       ∀ i < elL (EL e), ev1 LP (EW e) (fld CB (15 * i) 32767) = fld CB (15 * i) 32767 := by
   unfold elOK at h
-  simp only [sB_eq'] at h
-  obtain ⟨h1, -, h3, -, h5⟩ := by simpa only [andB_iff'] using h
+  simp only [B4A.ar_sB] at h
+  obtain ⟨h1, -, h3, -, h5⟩ := by simpa only [stL_andB_eq_true] using h
   refine ⟨Nat.ble_eq.mp h1, h3, fun i hi => ?_⟩
-  exact Nat.eq_of_beq_eq_true (recAnd_spec _ h5 i hi)
+  exact Nat.eq_of_beq_eq_true (covS_recAll _ h5 i hi)
 
 private theorem cbOf'_succ (b : ℕ → ℕ) (k : ℕ) :
     cbOf' b (k + 1) = cbOf' b k ||| (b k <<< (15 * k)) :=
@@ -331,26 +314,6 @@ private theorem cbOf'_spec {b : ℕ → ℕ} : ∀ k, (∀ m < k, b m < 32768) �
           Nat.div_eq_of_lt hlt, zero_add, Nat.mod_eq_of_lt hbk]
 
 
-private theorem nland' (a b : ℕ) : Nat.land a b = a &&& b := rfl
-private theorem nlor' (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-private theorem nshr' (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
-private theorem nadd' (a b : ℕ) : Nat.add a b = a + b := rfl
-private theorem nsub' (a b : ℕ) : Nat.sub a b = a - b := rfl
-private theorem shl1' (n : ℕ) : Nat.shiftLeft 1 n = 2 ^ n := Nat.one_shiftLeft n
-
-private theorem brec_eq_ite (a b : ℕ) (c : Bool) :
-    Bool.rec (motive := fun _ => ℕ) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
-private theorem land_two_pow' (a n : ℕ) : a &&& 2 ^ n = if a.testBit n then 2 ^ n else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  by_cases hj : n = j
-  · subst hj
-    by_cases h : a.testBit n <;> simp [h, Nat.testBit_two_pow_self]
-  · by_cases h : a.testBit n <;> simp [h, hj, Nat.testBit_two_pow_of_ne hj]
-
 private def OrbInv (O : Set (Fin 31671)) (S : ℕ) : Prop :=
   S = 0 ∨ ∃ V : Finset (Fin 31671), (∀ p ∈ V, p ∈ O) ∧ S % 2 ^ 32 = V.card ∧
     ∀ q, (S / 2 ^ 32).testBit q = true ↔ ∃ p ∈ V, (p : ℕ) = q
@@ -360,11 +323,11 @@ private theorem orbInv_init {O : Set (Fin 31671)} {b : ℕ} (hb : b < 31671) (hb
   right
   refine ⟨{⟨b, hb⟩}, by simpa using hbO, ?_, fun q => ?_⟩
   · show (Nat.lor 1 (Nat.shiftLeft 1 (Nat.add b 32))) % 2 ^ 32 = _
-    rw [nlor', shl1', nadd', Nat.or_two_pow_eq_add_of_lt (Nat.one_lt_two_pow (by omega)),
+    rw [raw_lor, shl_one, r_add, Nat.or_two_pow_eq_add_of_lt (Nat.one_lt_two_pow (by omega)),
       pow_add, mul_comm, Nat.add_mul_mod_self_left]
     rfl
   · show (Nat.lor 1 (Nat.shiftLeft 1 (Nat.add b 32)) / 2 ^ 32).testBit q = true ↔ _
-    rw [nlor', shl1', nadd', Nat.or_two_pow_eq_add_of_lt (Nat.one_lt_two_pow (by omega)),
+    rw [raw_lor, shl_one, r_add, Nat.or_two_pow_eq_add_of_lt (Nat.one_lt_two_pow (by omega)),
       pow_add, mul_comm, Nat.add_mul_div_left _ _ (Nat.two_pow_pos 32)]
     rw [show (1 : ℕ) / 2 ^ 32 = 0 by norm_num, zero_add, Nat.testBit_two_pow]
     simp [eq_comm]
@@ -375,7 +338,7 @@ private theorem orbInv_step {O : Set (Fin 31671)} {S o q : ℕ} (hS : OrbInv O S
     OrbInv O ((S ||| 2 ^ (o + 32)) + 1) := by
   rcases hS with h0 | ⟨V, hVO, hc, hbits⟩
   · omega
-  rw [land_two_pow'] at hq hno
+  rw [land_two_pow] at hq hno
   have hqb : S.testBit (q + 32) = true := by
     by_contra h; simp [h] at hq
   have hob : S.testBit (o + 32) = false := by
@@ -454,9 +417,9 @@ private theorem orbRun_inv (hT : Tables ρ LP) {RD RW EL EW : ℕ → ℕ} {j l 
   | succ n ih =>
     intro Rs S h
     rw [orbRun_succ]
-    simp only [sN_eq', brec_eq_ite, nland', nlor', nadd', nsub', nshr', shl1']
+    simp only [B4A.sN_eq, nrec_eq, CFSG.raw_land, CFSG.raw_lor, CFSG.r_add, CFSG.r_sub, Nat.shiftRight_eq, shl_one]
     split_ifs with hc
-    · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := by simpa only [andB_iff'] using hc
+    · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := by simpa only [stL_andB_eq_true] using hc
       have hS0 : 0 < S := Nat.blt_eq.mp h1
       have hgw := Nat.blt_eq.mp h2
       have ho := Nat.blt_eq.mp h3
@@ -543,7 +506,7 @@ theorem level_sound (hT : Tables ρ LP) {RD RW EL EW : ℕ → ℕ} {j l G nG : 
       rwa [show k₀ + (n - 1) = k₀ + n - 1 by omega] at this
   have hcnt : ∀ S, orbCount S = S % 2 ^ 32 := fun S => by
     show Nat.land S 4294967295 = _
-    rw [nland', show (4294967295 : ℕ) = 2 ^ 32 - 1 by norm_num, Nat.and_two_pow_sub_one_eq_mod]
+    rw [raw_land, show (4294967295 : ℕ) = 2 ^ 32 - 1 by norm_num, Nat.and_two_pow_sub_one_eq_mod]
   rw [hcnt] at hcount
   rcases hfinal with h0 | ⟨V, hVO, hc, -⟩
   · rw [h0] at hcount
@@ -560,7 +523,7 @@ private theorem facW_spec {RD RW EL EW : ℕ → ℕ} {j l f : ℕ} (h : 0 < fac
       (facW RD RW EL EW j l f - 1 = EW (f >>> 1) ∨
         facW RD RW EL EW j l f - 1 = wRev (EW (f >>> 1)))) := by
   unfold facW at h ⊢
-  simp only [sN_eq'] at h ⊢
+  simp only [B4A.sN_eq] at h ⊢
   cases h1 : Nat.beq l 1
   · have hl : l ≠ 1 := fun e => by rw [e] at h1; exact absurd h1 (by decide)
     simp only [h1] at h
@@ -569,7 +532,7 @@ private theorem facW_spec {RD RW EL EW : ℕ → ℕ} {j l f : ℕ} (h : 0 < fac
     cases h2 : B4A.andB (Nat.beq (elJ (EL (f >>> 1))) j) (Nat.beq (elL (EL (f >>> 1))) (l - 1))
     · exact fun h => absurd h (lt_irrefl 0)
     · intro _
-      obtain ⟨e1, e2⟩ := andB_iff'.1 h2
+      obtain ⟨e1, e2⟩ := stL_andB_eq_true.1 h2
       refine ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, ?_⟩
       cases Nat.beq (Nat.land f 1) 1
       · exact Or.inl rfl
@@ -581,7 +544,7 @@ private theorem facW_spec {RD RW EL EW : ℕ → ℕ} {j l f : ℕ} (h : 0 < fac
     cases h2 : B4A.andB (isStab (dKind (RD (f >>> 1)))) (Nat.beq (dN2 (RD (f >>> 1))) j)
     · exact fun h => absurd h (lt_irrefl 0)
     · intro _
-      obtain ⟨e1, e2⟩ := andB_iff'.1 h2
+      obtain ⟨e1, e2⟩ := stL_andB_eq_true.1 h2
       refine ⟨e1, Nat.eq_of_beq_eq_true e2, ?_⟩
       cases Nat.beq (Nat.land f 1) 1
       · exact Or.inl rfl
@@ -605,7 +568,7 @@ private theorem elFold_succ (RD RW EL EW : ℕ → ℕ) (j l k L acc : ℕ) :
       (fun fw => Bool.rec (motive := fun _ => ℕ) 0 (sN (wCat (acc - 1) (fw - 1))
         (fun a => elFold RD RW EL EW j l k (L >>> 21) (a + 1)))
         (B4A.andB (Nat.blt 0 acc) (Nat.blt 0 fw))) from rfl]
-  simp only [sN_eq']
+  simp only [B4A.sN_eq]
   by_cases ha : 0 < acc
   · by_cases hf : 0 < facW RD RW EL EW j l (L &&& ones 21)
     · rw [Nat.blt_eq.mpr ha, Nat.blt_eq.mpr hf, ite_eq_left ⟨ha, hf⟩]
@@ -668,8 +631,8 @@ private theorem elOK_prod {RD RW EL EW : ℕ → ℕ} {CB e : ℕ}
       isOne LP (wCat (wRev (EW e)) (elFold RD RW EL EW (elJ (EL e)) (elL (EL e)) (elM (EL e))
         (EL e >>> 28) 1 - 1)) = true := by
   unfold elOK at h
-  simp only [sB_eq'] at h
-  obtain ⟨-, h2, -, h4, -⟩ := by simpa only [andB_iff'] using h
+  simp only [B4A.ar_sB] at h
+  obtain ⟨-, h2, -, h4, -⟩ := by simpa only [stL_andB_eq_true] using h
   exact ⟨Nat.blt_eq.mp h2, h4⟩
 
 theorem member_sound_bdd {RD RW EL EW : ℕ → ℕ} {bs : ℕ → ℕ → ℕ}

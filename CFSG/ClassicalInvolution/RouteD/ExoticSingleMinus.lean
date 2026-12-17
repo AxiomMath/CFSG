@@ -52,6 +52,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -81,7 +83,7 @@ theorem quadMinus_four_same_involution (hodd : Odd (Nat.card F)) {b c₀ : F}
   obtain ⟨F₀, rfl, rfl⟩ := h₀
   obtain ⟨F₁, rfl, rfl⟩ := h₁
   exact false_of_orth_quadMinus_four (IsFundamental.two_ne_zero_of_odd hodd) hirr h4 F₀ F₁
-    (span_le_perp_of_negSpace hodd horth)
+    (Gaps.span_le_perp_of_orth hodd horth)
 
 theorem fundSet_hubUnique_of_same {V : Type} [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
     (hodd : Odd (Nat.card F))
@@ -249,7 +251,7 @@ theorem rowSingleMinusSmall : RowPiece p f ShapeSingleMinusSmall := by
   let c : ETCtx p f .POmegaMinus 4 (conjClass K) K z :=
     { hp2 := S.odd, hq := S.five, hΩ := S.inClass, hex := S.exact, hK := mem_conjClass_self K,
       hz := S.cls, hP1 := S.p1, d := hd,
-      hF := CFSG.ClassicalInvolution.RouteD.oddCoverSL3_of_five_le S.five, hY := hY }
+      hF := NonClassical.oddCoverSL3 S.five, hY := hY }
   have hL : FundTwinFixed (modelFund p f .POmegaMinus 4) := by
     intro X _ ψ hψker σ hσ2 hσr R hR R' hR' htw hfixR
     exact minusTwinFixed_spin S.odd S.five hadm ψ hψker σ hσ2 hσr hR hR' htw hfixR

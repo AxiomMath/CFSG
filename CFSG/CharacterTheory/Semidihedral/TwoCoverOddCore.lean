@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.LocalCoverFactorization
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -187,19 +188,6 @@ theorem original_two_involution_quotient_center_obstruction [Finite H]
   rw [hcard, every_original_semidihedral_sylow_center_card n hn S0 f0 S] at hle
   omega
 
-theorem quotient_centrality_of_original_centralizer_factorization
-    {H : Type*} [Group H] (R : Subgroup H) [R.Normal] (t : H)
-    (hfactor : R ⊔ Subgroup.centralizer {t} = ⊤) :
-    QuotientGroup.mk' R t ∈ Subgroup.center (H ⧸ R) := by
-  apply Subgroup.mem_center_iff.mpr
-  intro y
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective R y
-  have hx : x ∈ R ⊔ Subgroup.centralizer {t} := by rw [hfactor]; trivial
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-  have haq : QuotientGroup.mk' R a = 1 := (QuotientGroup.eq_one_iff a).mpr ha
-  simp only [map_mul, haq, one_mul]
-  exact congrArg (QuotientGroup.mk' R) (Subgroup.mem_centralizer_singleton_iff.mp hc)
-
 theorem intrinsic_factorization_of_literal_ambient_factorization
     {G : Type*} [Group G] (H : Subgroup G) (R : Subgroup H) (t : H)
     (hfactor : R.map H.subtype ⊔ (H ⊓ Subgroup.centralizer {(t : G)}) = H) :
@@ -272,15 +260,15 @@ theorem two_commuting_involution_local_layer_covers_force_trivial_subgroup_odd_c
   obtain ⟨-, -, -, -, -, -, -, hsFactor, -⟩ := hsdata
   have htFactor' : (CFSG.pPrimeCore 2 H).map H.subtype ⊔
       (H ⊓ Subgroup.centralizer {(tH : G)}) = H := by
-    simpa only [ambientOddCore, oddCore_eq_twoPrimeCore] using htFactor
+    simpa only [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using htFactor
   have hsFactor' : (CFSG.pPrimeCore 2 H).map H.subtype ⊔
       (H ⊓ Subgroup.centralizer {(sH : G)}) = H := by
-    simpa only [ambientOddCore, oddCore_eq_twoPrimeCore] using hsFactor
-  have htquot := quotient_centrality_of_original_centralizer_factorization
+    simpa only [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using hsFactor
+  have htquot := quotient_involution_central_of_factorization
     (CFSG.pPrimeCore 2 H) tH
       (intrinsic_factorization_of_literal_ambient_factorization
         H (CFSG.pPrimeCore 2 H) tH htFactor')
-  have hsquot := quotient_centrality_of_original_centralizer_factorization
+  have hsquot := quotient_involution_central_of_factorization
     (CFSG.pPrimeCore 2 H) sH
       (intrinsic_factorization_of_literal_ambient_factorization
         H (CFSG.pPrimeCore 2 H) sH hsFactor')

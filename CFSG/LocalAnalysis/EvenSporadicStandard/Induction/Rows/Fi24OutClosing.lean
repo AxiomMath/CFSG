@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,15 +44,6 @@ theorem fi24out_conj_commute {ν : MulAut Y} (hνν : ν * ν = 1) {y : Y}
     ext z
     simp [MulAut.mul_apply, MulAut.conj_apply, hν2]
   rw [e1, e2, hw]
-
-theorem fi24out_center_bot {L : Type} [Group L] (hq : CFSG.IsQuasisimple L) :
-    center (L ⧸ center L) = ⊥ := by
-  have : IsSimpleGroup (L ⧸ center L) := hq.2.1
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (L ⧸ center L)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
 
 end Algebra
 
@@ -125,7 +119,7 @@ theorem fi24out_exists_comm_conj {huN : u ∈ normalizer (L : Set H)}
     rw [h1, hρ, fi24out_conj_eq] at h2
     have h3 : MulAut.conj ((h : ↥L ⧸ center ↥L) * (ν (h : ↥L ⧸ center ↥L))⁻¹) = 1 :=
       mul_eq_right.1 h2
-    have h4 := eq_one_of_conj_eq_one hZ h3
+    have h4 := eq_one_of_conj_eq_one' hZ h3
     apply hm1
     have : ν (h : ↥L ⧸ center ↥L) * (h : ↥L ⧸ center ↥L)⁻¹ =
         ((h : ↥L ⧸ center ↥L) * (ν (h : ↥L ⧸ center ↥L))⁻¹)⁻¹ := by
@@ -166,7 +160,7 @@ theorem fi24out_fusedSet_eq (S : Fi24OutSetup H N L t u) (hf : Sol78Fusion u t)
           _ = t * (w * t) := mul_assoc t w t
     rcases hf _ hmem with h3 | h3
     · have h4 : w = 1 := mul_eq_right.1 h3
-      apply ne_one_of_orderOf_eq_two S.u_order
+      apply OddStandard.Solomon75.sca_ne_one S.u_order
       have h5 : u = g⁻¹ * w * g := by rw [hw]; group
       rw [h5, h4]
       group

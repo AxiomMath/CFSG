@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem dvd_card_map_of_perfect {L G : Type*} [Group L] [Finite L] [Group G] (ψ
   by_contra hnd
   obtain ⟨P⟩ : Nonempty (Sylow p S) := inferInstance
   have hperf : commutator S = ⊤ :=
-    Group.isPerfect_def.mp (LayerFacts.ggIsPerfect_of_commutator_eq hS)
+    Group.isPerfect_def.mp (isPerfect_of_comm_eq hS)
   have hPc : (P : Subgroup S) ≤ Subgroup.center S := by
     intro g hg
     obtain ⟨k, hk⟩ := P.isPGroup ⟨g, hg⟩
@@ -70,7 +71,7 @@ theorem exists_eq_map_of_isComponentOf {L : Type*} [Group L] [Finite L] {G : Typ
     have hKq : CFSG.Assembly.IsQuasisimple ((S b).map ψ) := by
       refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_map (hSq b) ψ fun hle => ?_)
-      obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hSq b)
+      obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hSq b)
       exact haa (Subtype.ext (Subgroup.mem_center_iff.mp (hker (hle a.2)) a').symm)
     have hnormal : (((S b).map ψ).subgroupOf (C₀.map ψ)).Normal := by
       constructor
@@ -88,7 +89,7 @@ theorem exists_eq_map_of_isComponentOf {L : Type*} [Group L] [Finite L] {G : Typ
     hK.2.2
   have hKle : K ≤ (⨆ b, S b).map ψ :=
     calc K = LayerFacts.ggDer K (k + 1) :=
-          (LayerFacts.ggDer_of_perfect (LayerFacts.ggCommutator_eq_of_isQuasisimple hKq) _).symm
+          (LayerFacts.ggDer_of_perfect (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKq) _).symm
       _ ≤ LayerFacts.ggDer H (k + 1) := LayerFacts.ggDer_mono hK.1 _
       _ = LayerFacts.ggDer ⁅H, H⁆ k := LayerFacts.ggDer_succ' H k
       _ ≤ LayerFacts.ggDer (C₀.map ψ) k := LayerFacts.ggDer_mono hcomm k
@@ -105,7 +106,7 @@ theorem exists_eq_map_of_isComponentOf {L : Type*} [Group L] [Finite L] {G : Typ
     refine hKle.trans ?_
     rw [Subgroup.map_iSup]
     exact iSup_le hc
-  obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hKq
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
   exact hab (Subtype.ext (Subgroup.mem_centralizer_iff.mp (hKc b.2) a a.2))
 
 theorem sq_sub_one_dvd_card_SL {D : Type*} [Field D] [Finite D] {d : ℕ} (hd : 2 ≤ d) :
@@ -119,13 +120,6 @@ theorem sq_sub_one_dvd_of_algebra {F D : Type*} [Field F] [Field D] [Algebra F D
   have : Module.Finite F D := inferInstance
   rw [Module.natCard_eq_pow_finrank (K := F) (V := D), ← pow_mul, mul_comm, pow_mul]
   simpa using Nat.sub_dvd_pow_sub_pow (Nat.card F ^ 2) 1 (Module.finrank F D)
-
-theorem dvd_sq_sub_one {p q : ℕ} (h : p ∣ q - 1 ∨ p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  have e : q ^ 2 - 1 = (q + 1) * (q - 1) := by simpa using Nat.sq_sub_sq q 1
-  rw [e]
-  rcases h with h | h
-  · exact h.mul_left _
-  · exact h.mul_right _
 
 end LayerPDiv
 

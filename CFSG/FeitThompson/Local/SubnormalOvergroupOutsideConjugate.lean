@@ -37,7 +37,7 @@ private theorem step_le {K L M N : Subgroup G} (hK : K ≠ ⊥)
   rw [inv_inv, inf_eq_left.2 hKconj] at h
   exact hK h
 
-private theorem normal_subgroupOf_map_subtype {B : Subgroup G} {H₁ H₂ : Subgroup B}
+public theorem normal_subgroupOf_map_subtype {B : Subgroup G} {H₁ H₂ : Subgroup B}
     (hle : H₁ ≤ H₂) (h : (H₁.subgroupOf H₂).Normal) :
     ((H₁.map B.subtype).subgroupOf (H₂.map B.subtype)).Normal := by
   rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hle)]

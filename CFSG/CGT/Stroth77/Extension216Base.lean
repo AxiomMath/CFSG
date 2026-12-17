@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.TorusNormalForm
 public import CFSG.CGT.Stroth77.Extension24Square
+import CFSG.Shared.CGT.Stroth77.TorusMat
 
 public section
 
@@ -217,7 +218,7 @@ theorem t330_dbl_t130_uvM {m : ℕ} {i F G N i' F' G' N' K' J' : ℤ}
     MatEq (Type130.k m) (Type130.uvM i' F' G' N' * Matrix.diagonal ![1, 2, 2])
       (Matrix.diagonal ![1, 2, 2] * Type330.uvM i F G N) := by
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hG, h0, h1⟩ := dbl_data_t130 h h'
-  refine MatEq.of_three_pow_witness (k := Type130.k m) 3
+  refine MatEq.of_three_pow_mul_witness (k := Type130.k m) 3
     (W := !![
       -216*J',
       23040*J'^3 - 144*J',
@@ -251,7 +252,7 @@ theorem t330_dbl_t130_tM {m : ℕ} {i F G N i' F' G' N' K' J' : ℤ}
     MatEq (Type130.k m) (Type130.tM i' F' G' N' * Matrix.diagonal ![1, 2, 2])
       (Matrix.diagonal ![1, 2, 2] * Type330.tM i F G N) := by
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hG, h0, h1⟩ := dbl_data_t130 h h'
-  refine MatEq.of_three_pow_witness (k := Type130.k m) 2
+  refine MatEq.of_three_pow_mul_witness (k := Type130.k m) 2
     (W := !![
       -72*J',
       3840*J'^3 - 1320*J',
@@ -282,7 +283,7 @@ theorem t330_dbl_t130_uM {m : ℕ} {i F G N i' F' G' N' K' J' : ℤ}
     MatEq (Type130.k m) (Type130.uM F' K' * Matrix.diagonal ![1, 2, 2])
       (Matrix.diagonal ![1, 2, 2] * Type330.uM F N) := by
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hG, h0, h1⟩ := dbl_data_t130 h h'
-  refine MatEq.of_three_pow_witness (k := Type130.k m) 1
+  refine MatEq.of_three_pow_mul_witness (k := Type130.k m) 1
     (W := !![0, -96*J', 192*J'^2 - 96*J'; 0, 0, 0; 0, 0, 0]) ?_
   intro r c
   fin_cases r <;> fin_cases c <;>
@@ -301,7 +302,7 @@ theorem t330_dbl_t130_ρM {m : ℕ} {i F G N i' F' G' N' K' J' : ℤ}
     MatEq (Type130.k m) (Type130.ρM * Matrix.diagonal ![1, 2, 2])
       (Matrix.diagonal ![1, 2, 2] * Type330.ρM) := by
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hG, h0, h1⟩ := dbl_data_t130 h h'
-  refine MatEq.of_three_pow_witness (k := Type130.k m) 0
+  refine MatEq.of_three_pow_mul_witness (k := Type130.k m) 0
     (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro r c
   fin_cases r <;> fin_cases c <;>

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestUnitaryCenter
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open scoped Matrix
-
-private theorem ggL45NtRecUni_bar_map {n d : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 n K) (M : Matrix (Fin d) (Fin d) K) :
-    M.map (· ^ 2 ^ n) = M.map h.bar := by
-  ext i j
-  rw [Matrix.map_apply, Matrix.map_apply, UnitaryFieldData.bar_apply]
 
 private theorem ggL45NtRecUni_gu_one {n d : ℕ} {K : Type} [Field K] :
     (1 : GL (Fin d) K) ∈ LargeEvenGUSet (Fin d) K (2 ^ n) :=
@@ -30,9 +25,9 @@ private theorem ggL45NtRecUni_gu_mul {n d : ℕ} {K : Type} [Field K]
     A * B ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
   obtain ⟨μ, hμ0, hμq, hAμ⟩ := hA
   obtain ⟨ν, hν0, hνq, hBν⟩ := hB
-  rw [ggL45NtRecUni_bar_map h] at hAμ hBν
+  rw [TableBUD.map_pow_eq_map_bar h] at hAμ hBν
   refine ⟨μ * ν, mul_ne_zero hμ0 hν0, by rw [mul_pow, hμq, hνq], ?_⟩
-  rw [ggL45NtRecUni_bar_map h, Units.val_mul, Matrix.map_mul, Matrix.transpose_mul,
+  rw [TableBUD.map_pow_eq_map_bar h, Units.val_mul, Matrix.map_mul, Matrix.transpose_mul,
     Matrix.mul_assoc]
   rw [← Matrix.mul_assoc ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ
     (A : Matrix (Fin d) (Fin d) K) (B : Matrix (Fin d) (Fin d) K)]
@@ -43,9 +38,9 @@ private theorem ggL45NtRecUni_gu_inv {n d : ℕ} {K : Type} [Field K]
     (hA : A ∈ LargeEvenGUSet (Fin d) K (2 ^ n)) :
     A⁻¹ ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
   obtain ⟨μ, hμ0, hμq, hAμ⟩ := hA
-  rw [ggL45NtRecUni_bar_map h] at hAμ
+  rw [TableBUD.map_pow_eq_map_bar h] at hAμ
   refine ⟨μ⁻¹, inv_ne_zero hμ0, by rw [inv_pow, hμq], ?_⟩
-  rw [ggL45NtRecUni_bar_map h]
+  rw [TableBUD.map_pow_eq_map_bar h]
   have hAA : (A : Matrix (Fin d) (Fin d) K) * ((A⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
       1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   have h1 : ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ =
@@ -63,7 +58,7 @@ private theorem ggL45NtRecUni_gu_inv {n d : ℕ} {K : Type} [Field K]
   rw [Matrix.mul_smul] at h2
   rw [← h2, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
 
-private theorem ggL45NtRecUni_su_subset_gu {n d : ℕ} {K : Type} [Field K]
+public theorem ggL45NtRecUni_su_subset_gu {n d : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 n K) :
     (LargeEvenSUGroup (Fin d) K (2 ^ n) : Set (GL (Fin d) K)) ⊆
       LargeEvenGUSet (Fin d) K (2 ^ n) := by
@@ -89,7 +84,7 @@ private theorem ggL45NtRecUni_pow_d_mem {K : Type} [Field K] [Finite K] {n d : �
   have hAmem : A ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := ⟨μ, hμ0, hμq, hAμ⟩
   have hAμσ : ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (A : Matrix (Fin d) (Fin d) K) =
       μ • 1 := by
-    rw [← ggL45NtRecUni_bar_map h]
+    rw [← TableBUD.map_pow_eq_map_bar h]
     exact hAμ
   set x : Kˣ := Matrix.GeneralLinearGroup.det A with hx
   have hxval : (x : K) = (A : Matrix (Fin d) (Fin d) K).det :=
@@ -138,7 +133,7 @@ private theorem ggL45NtRecUni_pow_d_mem {K : Type} [Field K] [Finite K] {n d : �
     rw [hAμσ]
     exact hAM.symm
   have hBuniσ : ((B : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (B : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hcoeb, TableB.transpose_map_smul, Matrix.map_pow, Matrix.transpose_pow, Matrix.smul_mul,
+    rw [hcoeb, adj_smul, Matrix.map_pow, Matrix.transpose_pow, Matrix.smul_mul,
       Matrix.mul_smul, smul_smul]
     have hpow : (((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ) ^ d *
         (A : Matrix (Fin d) (Fin d) K) ^ d = μ ^ d • 1 := by
@@ -155,7 +150,7 @@ private theorem ggL45NtRecUni_pow_d_mem {K : Type} [Field K] [Finite K] {n d : �
   have hBmem : B ∈ LargeEvenSUGroup (Fin d) K (2 ^ n) := by
     unfold LargeEvenSUGroup
     refine Subgroup.subset_closure ⟨hBdet, ?_⟩
-    rw [ggL45NtRecUni_bar_map h]
+    rw [TableBUD.map_pow_eq_map_bar h]
     exact hBuniσ
   have hAeq : (⟨A, hN hAmem⟩ : Subgroup.normalizer
         (LargeEvenSUGroup (Fin d) K (2 ^ n) : Set (GL (Fin d) K))) ^ d =

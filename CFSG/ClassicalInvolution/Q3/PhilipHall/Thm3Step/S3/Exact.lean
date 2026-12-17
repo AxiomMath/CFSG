@@ -20,7 +20,7 @@ variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)} {K : Subgroup Y
 theorem isSubnormal_inf_centralizer (hΦ : HypOmegaGen Φ) {M : Subgroup Y} (hM : M ∈ Φ)
     {P : Subgroup Y} (hMP : M ≤ P) {z : Y} (hz : IsUniqueInvolution M z) :
     IsSubnormal M (P ⊓ Subgroup.centralizer ({z} : Set Y)) := by
-  have h := (QuaternionBridge.CentQ.isSubnormal_centralizer_gen hΦ hM hz).inf P
+  have h := (Frame.isSubnormal_of_hypOmegaGen hΦ hM hz).inf P
   rwa [inf_eq_left.mpr hMP, inf_comm] at h
 
 theorem oddCoreOf_eq_bot_of_centralizer (hΦ : HypOmegaGen Φ) {M : Subgroup Y} (hM : M ∈ Φ)
@@ -36,7 +36,7 @@ theorem oddCoreOf_conjSub_eq_bot {M : Subgroup Y} (hM : oddCoreOf M = ⊥) (g : 
     oddCoreOf (conjSub g M) = ⊥ := by
   let e : ↥M ≃* ↥(conjSub g M) :=
     Subgroup.equivMapOfInjective M (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
-  exact oddCoreIn_eq_bot (oddCore_eq_bot_of_mulEquiv e.symm (oddCore_eq_bot_of_oddCoreIn hM))
+  exact oddCoreIn_eq_bot (oddCore_eq_bot_of_equiv e.symm (oddCore_eq_bot_of_oddCoreIn hM))
 
 omit [Finite Y] in
 theorem mem_aStar_of_mem_twinSet {J : Subgroup Y} (hJ : J ∈ twinSet Φ K) : J ∈ aStar Φ K := by

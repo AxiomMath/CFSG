@@ -9,6 +9,7 @@ import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import CFSG.GroupTheory.SupCommute
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.ZMod.ValMinAbs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -76,16 +77,16 @@ theorem toMatrix_reflection_basis {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [LinearMap.toMatrix_apply]
   change f.repr (Module.reflection hφ (f c)) r = _
   rw [Module.reflection_apply, map_sub, map_smul, Module.Basis.repr_self, Module.Basis.repr_self,
-    Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_apply, Finsupp.single_apply,
+    sub_apply, smul_apply, Finsupp.single_apply, Finsupp.single_apply,
     Matrix.one_apply, smul_eq_mul]
   by_cases hri : r = i
   · subst hri
     by_cases hrc : r = c
     · subst hrc; simp
-    · simp [hrc, Ne.symm hrc]
+    · simp [hrc]
   · by_cases hrc : r = c
-    · subst hrc; simp [hri, Ne.symm hri]
-    · simp [hri, hrc, Ne.symm hri, Ne.symm hrc]
+    · subst hrc; simp [hri]
+    · simp [hri, hrc]
 
 theorem exists_basis_roots_fixed [Module.Finite (ZMod p) U] (hU : Module.finrank (ZMod p) U = 4)
     {u : Fin 3 → U} {φ : Fin 3 → Module.Dual (ZMod p) U}
@@ -285,11 +286,6 @@ theorem card_le_336 [Module.Finite (ZMod p) U] (f : Module.Basis (Fin 4) (ZMod p
     rw [coe_mul', coe_mul', LinearMap.toMatrix_mul, LinearMap.toMatrix_mul, hg s, hM, hM, hM]
     exact map_table t ht s ⟨k, hk⟩
 
-private theorem neg_one_ne_one (hp : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  intro h
-  have h2 : (2 : ZMod p) = 0 := by linear_combination -h
-  exact ZMod.prime_ne_zero p 2 hp h2
-
 theorem toMatrix_word_pow (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
     (ht : t * t = t - 2) {g : Fin 3 → U ≃ₗ[ZMod p] U}
     (hg : ∀ i, LinearMap.toMatrix f f (g i : U →ₗ[ZMod p] U) = (gen i).map (ev t ht))
@@ -336,7 +332,7 @@ theorem orderOf_gen (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
     (hg : ∀ i, LinearMap.toMatrix f f (g i : U →ₗ[ZMod p] U) = (gen i).map (ev t ht))
     (hp : p ≠ 2) : orderOf (g 0) = 2 ∧ orderOf (g 1) = 2 := by
   obtain ⟨hG0, hG1, -, -⟩ := entry_facts
-  have hne1 := neg_one_ne_one hp
+  have hne1 := Glauberman.zmod_neg_one_ne_one hp
   have hord2 : ∀ i : Fin 3, ∀ j : Fin 4, ev t ht (gen i j j) ≠ 1 → orderOf (g i) = 2 := by
     intro i j hij
     refine orderOf_eq_prime (by rw [pow_two]; exact gen_mul_self f ht hg i) ?_
@@ -350,7 +346,7 @@ theorem orderOf_gen_mul (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
     (hg : ∀ i, LinearMap.toMatrix f f (g i : U →ₗ[ZMod p] U) = (gen i).map (ev t ht))
     (hp : p ≠ 2) : orderOf (g 0 * g 1) = 4 := by
   obtain ⟨-, -, hab4, hab2, -, -, -⟩ := pow_facts
-  have hne1 := neg_one_ne_one hp
+  have hne1 := Glauberman.zmod_neg_one_ne_one hp
   have hx : g 0 * g 1 = word g [0, 1] := by simp [word]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := g 0 * g 1)
@@ -385,7 +381,7 @@ theorem zElt_facts (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
       ∀ i, word g [2, 1, 0] ^ 7 * g i = g i * word g [2, 1, 0] ^ 7 := by
   obtain ⟨hz7, hz14, -, -, -, -, -⟩ := pow_facts
   obtain ⟨-, -, hZ0, -⟩ := entry_facts
-  have hne1 := neg_one_ne_one hp
+  have hne1 := Glauberman.zmod_neg_one_ne_one hp
   have hz1 : word g [2, 1, 0] ^ 7 ≠ 1 :=
     word_pow_ne_one f ht hg (w := [2, 1, 0]) (n := 7) (i := 0) (j := 0) (by
       rw [hz7, hZ0, map_neg, map_one, Matrix.one_apply_eq]; exact hne1)
@@ -433,7 +429,7 @@ theorem exists_fixVec (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
     apply f.repr.injective
     ext j
     rw [repr_fixVec f ht (toMatrix_word_pow f ht hg [2, 1, 0] 7) hru j, hz7, hu0z, map_neg,
-      Finsupp.neg_apply, hru, Pi.neg_apply, map_neg]
+      neg_apply, hru, Pi.neg_apply, map_neg]
   have hu0 : u ≠ 0 := by
     intro h0
     have h4 : (4 : ZMod p) = 0 := by

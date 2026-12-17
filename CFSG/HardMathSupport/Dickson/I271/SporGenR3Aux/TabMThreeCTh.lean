@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeCFacts
 public import CFSG.Sporadic.Th.Max3.AllConjFinal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -56,7 +58,7 @@ theorem involutionFacts_J :
   have hconj : ∀ u : ↥J, orderOf u = 2 → IsConj a u := all_involutions_conjugate
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [sq]; exact z_mul_self) z_ne_one
   refine ⟨fun u hu => ?_, fun t u ht hu => ?_, ⟨z, q 0, hz2, ?_, z_mul_q 0, ?_⟩, a, ?_, ?_⟩
-  · rw [← TabMSeven.card_centralizer_eq_of_isConj (hconj u hu),
+  · rw [← natCard_centralizer_eq_of_isConj (hconj u hu),
       Kernel.centralizer_a_eq_M th_kernel_facts, card_M]
   · exact isConj_iff.1 ((hconj u hu).symm.trans (hconj t ht))
   · exact orderOf_eq_prime (by rw [sq]; exact q_mul_self 0) q_zero_facts.1

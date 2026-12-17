@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13PerpA3
 import CFSG.ClassicalInvolution.Q3.TL3T26
 public import CFSG.ClassicalInvolution.Q3.Sec13PerpD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,23 +22,11 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 omit [Finite G] in
 private theorem perpA_self_mem (K : Subgroup G) : K ∈ KPerp Ω K := Set.mem_insert _ _
 
-omit [Finite G] in
-private theorem perpA_isSylow_self (h : EndHyp Ω) {K : Subgroup G} (hK : K ∈ Ω) :
-    IsSylow2In K K :=
-  ⟨le_rfl, h.thmD.two K hK, fun _ hV' _ hKV' => le_antisymm hV' hKV'⟩
-
-private theorem perpA_involution_mem (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
-    {K : Subgroup G} (hK : K ∈ DSet Ω W) {z : G} (hz : IsUniqueInvolution K z) : z ∈ W := by
-  have hKΩ : K ∈ Ω := (h.mem_dSet_iff.mp hK).1
-  obtain ⟨-, -, -, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D h.thmD.hyp hW hK hKΩ
-    (perpA_isSylow_self h hKΩ)
-  exact (hz.mem_of_le inf_le_left ((h.thmD.two K hKΩ).to_le inf_le_left) (by omega)).2
-
 private theorem perpA_card_inf (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
     {T : Subgroup G} (hT : T ∈ DSet Ω W) : Nat.card ↥(T ⊓ W) = 4 := by
   have hTΩ : T ∈ Ω := (h.mem_dSet_iff.mp hT).1
   obtain ⟨-, -, -, -, hTW⟩ := Q3CL.Thompson.inf_W_of_mem_D h.thmD.hyp hW hT hTΩ
-    (perpA_isSylow_self h hTΩ)
+    (perpW_isSylow2In_self h hTΩ)
   have hT8 : Nat.card T = 8 := h.card_eq_eight hTΩ
   omega
 
@@ -101,16 +90,16 @@ private theorem perpA_comm_of_notW (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ 
   have hTn' : T ∉ omegaNbr Ω R' := fun hc => hTR' (Set.mem_insert_of_mem _ hc)
   have hTst : T ∈ omegaStarNbr Ω R :=
     (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W hΩ hW hRΩ hTΩ hRT hR hT
-      (perpA_isSylow_self h hRΩ) (perpA_isSylow_self h hTΩ)).1
+      (perpW_isSylow2In_self h hRΩ) (perpW_isSylow2In_self h hTΩ)).1
   have hTst' : T ∈ omegaStarNbr Ω R' :=
     (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W hΩ hW hR'Ω hTΩ hR'T hR' hT
-      (perpA_isSylow_self h hR'Ω) (perpA_isSylow_self h hTΩ)).1
+      (perpW_isSylow2In_self h hR'Ω) (perpW_isSylow2In_self h hTΩ)).1
   have hHN : T ⊓ W ≤ Subgroup.normalizer (R : Set G) :=
     (Q3CL.Thompson.inf_W_le_normalizer_of_ne hΩ hW hRΩ hTΩ hRT hR hT
-      (perpA_isSylow_self h hRΩ) (perpA_isSylow_self h hTΩ)).2
+      (perpW_isSylow2In_self h hRΩ) (perpW_isSylow2In_self h hTΩ)).2
   have hHN' : T ⊓ W ≤ Subgroup.normalizer (R' : Set G) :=
     (Q3CL.Thompson.inf_W_le_normalizer_of_ne hΩ hW hR'Ω hTΩ hR'T hR' hT
-      (perpA_isSylow_self h hR'Ω) (perpA_isSylow_self h hTΩ)).2
+      (perpW_isSylow2In_self h hR'Ω) (perpW_isSylow2In_self h hTΩ)).2
   have hHc : Nat.card ↥(T ⊓ W) = 4 := perpA_card_inf h hW hT
   obtain ⟨-, -, -, hTN, -, -⟩ := pair_structure h hRΩ hTst hTn
   obtain ⟨-, -, -, hTN', -, -⟩ := pair_structure h hR'Ω hTst' hTn'
@@ -129,9 +118,9 @@ private theorem perpA_comm_of_notW (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ 
   obtain ⟨v, hv⟩ := Sec6Gen.exists_uniqueInvolution hΩ hTΩ
   have hc1 := conj_involution_eq_mul h hRΩ hTst hTn hu hv ht htN
   have hc2 := conj_involution_eq_mul h hR'Ω hTst' hTn' hu' hv ht htN'
-  have hu'W : u' ∈ W := perpA_involution_mem h hW hR' hu'
-  have huW : u ∈ W := perpA_involution_mem h hW hR hu
-  have hvW : v ∈ W := perpA_involution_mem h hW hT hv
+  have hu'W : u' ∈ W := dict_involution_mem h hW hR' hu'
+  have huW : u ∈ W := dict_involution_mem h hW hR hu
+  have hvW : v ∈ W := dict_involution_mem h hW hT hv
   have hvu : v * u' = u' * v := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW v hvW u' hu'W
   have hv2 : v * v = 1 := hv.sq
   have hc1' : t * u = u * v * t := mul_inv_eq_iff_eq_mul.mp hc1
@@ -154,8 +143,8 @@ private theorem perpA_comm_of_not_mem_kperp (h : EndHyp Ω) {W : Subgroup G} (hW
     ∀ t ∈ T, u * u' * t = t * (u * u') := by
   have hΩ := h.thmD.hyp
   have hTΩ : T ∈ Ω := (h.mem_dSet_iff.mp hT).1
-  have huW : u ∈ W := perpA_involution_mem h hW hR hu
-  have hu'W : u' ∈ W := perpA_involution_mem h hW hR' hu'
+  have huW : u ∈ W := dict_involution_mem h hW hR hu
+  have hu'W : u' ∈ W := dict_involution_mem h hW hR' hu'
   have hHc : Nat.card ↥(T ⊓ W) = 4 := perpA_card_inf h hW hT
   have hT8 : Nat.card T = 8 := h.card_eq_eight hTΩ
   set C : Subgroup G := Subgroup.centralizer ({u * u'} : Set G) with hC
@@ -332,17 +321,6 @@ private theorem perpA_cube_conj {Q : Type*} [Group Q] (a b : Q) :
     (b * a) ^ 3 = b * (a * b) ^ 3 * b⁻¹ := by
   simp only [pow_succ, pow_zero, one_mul, mul_assoc, mul_inv_cancel, mul_one]
 
-private theorem perpA_conj_ab {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
-    (hc : (a * b) ^ 3 = 1) : a * b * a * (a * b)⁻¹ = b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h5 : a * b * a * b * a = b := by
-    calc a * b * a * b * a = a * b * a * b * a * (b * b) := by rw [hb, mul_one]
-      _ = (a * b) ^ 3 * b := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = b := by rw [hc, one_mul]
-  rw [mul_inv_rev, ha', hb']
-  simpa only [mul_assoc] using h5
-
 private theorem perpA_conjSub_le (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
     {A B : Subgroup G} (hA : A ∈ DSet Ω W) (hB : B ∈ DSet Ω W)
     {r₀ l₀ : G} (hr₀ : r₀ ∈ A) (hr₀W : r₀ ∉ W) (hl₀ : l₀ ∈ B) (_hl₀W : l₀ ∉ W)
@@ -382,7 +360,7 @@ private theorem perpA_conjSub_le (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WS
       rw [hx1, mul_one, mul_inv_cancel]
     · right
       rw [hxa]
-      exact perpA_conj_ab hr2 hl2 hcube
+      exact conj_eq_of_cube hr2 hl2 hcube
   intro y hy
   rw [mem_conjSub_iff] at hy
   have hyv : r₀ * l₀ * (((r₀ * l₀)⁻¹ * y * (r₀ * l₀))) * (r₀ * l₀)⁻¹ = y := by group
@@ -419,7 +397,7 @@ private theorem perpA_exists_conj (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ W
   have c := Q3CL.T8.ctxOf hP hW
   have hcube : (Asc77.Thompson.piG W r * Asc77.Thompson.piG W l) ^ 3 = 1 :=
     Q3CL.Thompson.piG_cube_of_key Sec6Gen.l6_2Gen c.hΩ c.hW c.hkey (c.hA R₁ hR₁Ω) hR₁Ω hR₂Ω
-      hne hR₁ hR₂ (perpA_isSylow_self h hR₁Ω) (perpA_isSylow_self h hR₂Ω) hnot hr hl hrW hlW
+      hne hR₁ hR₂ (perpW_isSylow2In_self h hR₁Ω) (perpW_isSylow2In_self h hR₂Ω) hnot hr hl hrW hlW
   have hr2 : Asc77.Thompson.piG W r * Asc77.Thompson.piG W r = 1 :=
     Q3CL.Thompson.piG_mul_self_of_mem_D hΩ hW hR₁ hr
   have hl2 : Asc77.Thompson.piG W l * Asc77.Thompson.piG W l = 1 :=
@@ -444,7 +422,7 @@ private theorem perpA_exists_conj (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ W
   have hOn : conjSub (r * l) (OCW W) = OCW W :=
     mem_normalizer_iff_conjSub_eq.mp (Asc77.Thompson.normalizer_le_normalizer_OCW W hnN)
   have hsupn : conjSub (r * l) (R₁ ⊔ W ⊔ OCW W) ≤ conjSub (r * l) R₁ ⊔ W ⊔ OCW W := by
-    rw [conjSub_sup, conjSub_sup, hWn, hOn]
+    rw [Sec7.conjSub_sup_eq, Sec7.conjSub_sup_eq, hWn, hOn]
   have hjoin : conjSub (r * l) R₁ ⊔ W ⊔ OCW W = R₂ ⊔ W ⊔ OCW W := by
     apply le_antisymm
     · exact sup_le (sup_le h12 (le_sup_right.trans le_sup_left)) le_sup_right

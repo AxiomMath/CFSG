@@ -9,6 +9,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38l
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC38o
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -74,7 +77,7 @@ theorem false_of_two_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 :
   have hKeq : conjClosure (Subgroup.zpowers (C.ψ ⟨b, C.bH⟩))
       (autI C.hUe (tildeOf (fsuV1 T V) H)) = ((H1 H b).subgroupOf H).map C.ψ := C.map_H1.symm
   have hK01 : Ks 0 ⊔ Ks 1 = conjClosure (Subgroup.zpowers (C.ψ ⟨b, C.bH⟩))
-      (autI C.hUe (tildeOf (fsuV1 T V) H)) := by rw [← iSup_fin_two' Ks, hsup]
+      (autI C.hUe (tildeOf (fsuV1 T V) H)) := by rw [← iSup_fin_two Ks, hsup]
   have hK₀ : Ks 0 ≤ ((H1 H b).subgroupOf H).map C.ψ := hKeq ▸ hK01 ▸ le_sup_left
   have hK₁ : Ks 1 ≤ ((H1 H b).subgroupOf H).map C.ψ := hKeq ▸ hK01 ▸ le_sup_right
   have hdisj : Ks 0 ⊓ Ks 1 = ⊥ := (hind.pairwiseDisjoint (by decide : (0 : Fin 2) ≠ 1)).eq_bot
@@ -123,7 +126,7 @@ theorem false_of_two_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 :
   set w₀ : IntMod C.Wt C.hUe :=
     IntMod.mk C.hUe ⟨_, C.tilde_mem_Wt hW (le_conjClosure V H (hV2.2.1 ha))⟩ with hw₀
   have hw₀s : w₀ ∈ commV (Ks 0) ⊔ commV (Ks 1) := by
-    rw [← iSup_fin_two' (fun i => commV (Ks i)), hcommV]
+    rw [← iSup_fin_two (fun i => commV (Ks i)), hcommV]
     exact Subgroup.mem_top _
   obtain ⟨u₀, hu₀, u₁, hu₁, hu⟩ := Subgroup.mem_sup.mp hw₀s
   obtain ⟨e₀, he₀, h30, h10, hf₀⟩ := hf0 u₀ hu₀

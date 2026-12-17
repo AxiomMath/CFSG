@@ -17,36 +17,6 @@ section Psl
 
 variable {F : Type} [Field F] [Fintype F]
 
-omit [Fintype F] in
-theorem card_centralizer_conj {G : Type*} [Group G] (c z : G) :
-    Nat.card (Subgroup.centralizer ({c * z * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({z} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨c⁻¹ * y * c, ?_⟩
-      invFun := fun y => ⟨c * y * c⁻¹, ?_⟩
-      left_inv := fun y => ?_
-      right_inv := fun y => ?_ }
-  · have := Subgroup.mem_centralizer_iff.1 y.2 (c * z * c⁻¹) rfl
-    refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc z * (c⁻¹ * y * c) = c⁻¹ * ((c * z * c⁻¹) * y) * c := by group
-      _ = c⁻¹ * (y * (c * z * c⁻¹)) * c := by rw [this]
-      _ = c⁻¹ * y * c * z := by group
-  · have := Subgroup.mem_centralizer_iff.1 y.2 z rfl
-    refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc c * z * c⁻¹ * (c * y * c⁻¹) = c * (z * y) * c⁻¹ := by group
-      _ = c * (y * z) * c⁻¹ := by rw [this]
-      _ = c * y * c⁻¹ * (c * z * c⁻¹) := by group
-  · apply Subtype.ext
-    show c * (c⁻¹ * (y : G) * c) * c⁻¹ = y
-    group
-  · apply Subtype.ext
-    show c⁻¹ * (c * (y : G) * c⁻¹) * c = y
-    group
-
 theorem psl7_basic (hF7 : Fintype.card F = 7) :
     ringChar F ≠ 2 ∧ Nat.card PSL(2, F) = 168 := by
   have hF2 : ringChar F ≠ 2 := by

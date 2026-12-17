@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ConjTransport
 public import CFSG.Quasithin.Background.D2Offenders
 public import CFSG.Quasithin.Background.FixVLattice
 public import Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,20 +35,6 @@ private theorem u_fixes_mul_inv {U₀ : Subgroup (MulAut V)} {u : MulAut V}
   calc u (x v * v⁻¹) = u (x v) * (u v)⁻¹ := by rw [map_mul, map_inv]
     _ = (x v * v⁻¹ * u v) * (u v)⁻¹ := by rw [h1]
     _ = x v * v⁻¹ := by group
-
-private theorem eq_or_eq_of_relIndex_eq_prime {G : Type*} [Group G] {D E U : Subgroup G} {p : ℕ}
-    (hp : p.Prime) (hDE : D ≤ E) (hEU : E ≤ U) (hDU : D.relIndex U = p) :
-    E = D ∨ E = U := by
-  have hmul := Subgroup.relIndex_mul_relIndex D E U hDE hEU
-  have hdvd : D.relIndex E ∣ p := ⟨E.relIndex U, (hmul.trans hDU).symm⟩
-  rcases hp.eq_one_or_self_of_dvd (D.relIndex E) hdvd with h1 | h1
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hDE)
-  · refine Or.inr (le_antisymm hEU ?_)
-    have h2 : E.relIndex U = 1 := by
-      have h3 : p * E.relIndex U = p := by rw [← h1, hmul, hDU, h1]
-      have h4 : p * E.relIndex U = p * 1 := by rw [h3, mul_one]
-      exact Nat.eq_of_mul_eq_mul_left hp.pos h4
-    exact Subgroup.relIndex_eq_one.mp h2
 
 private theorem fixV_eq_fixV_of_hyperplane [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {U U₀ : Subgroup (MulAut V)} {u : MulAut V}

@@ -16,25 +16,6 @@ open scoped commutatorElement
 
 variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
 
-theorem un5w_exists_omega (hf : 2 ≤ f) : ∃ ω : K, hK.bar ω = ω ∧ ω ≠ 0 ∧ ω ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (hK.fixedField : Set K) ⊆ {0, 1} := by
-    intro c hc
-    have h1 := hcon c (hK.mem_fixedField.1 hc)
-    by_cases h0 : c = 0
-    · simp [h0]
-    · simp [h1 h0]
-  have hfin : Finite K := hK.finite
-  have h2 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h3 : (({0, 1} : Set K)).ncard = 2 := Set.ncard_pair zero_ne_one
-  have h4 : (hK.fixedField : Set K).ncard = 2 ^ f := by
-    rw [← Nat.card_coe_set_eq]
-    exact hK.card_fixedField
-  rw [h3, h4] at h2
-  have h5 : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
-
 theorem un5w_mem_spTf {T : Subgroup (MulAut (hypPSU hK 2 1))} (hU : Uh hK ≤ T)
     {g : hypSU hK 2 1} (hg : g ∈ hypUnitriangular hK 2 1)
     (hfix : fieldAut hK (bar5 hK) g = g) : innM hK g ∈ spTf T (fieldP hK (bar5 hK)) := by
@@ -75,8 +56,8 @@ theorem un5w_mem_spTf_vSU {T : Subgroup (MulAut (hypPSU hK 2 1))} (hU : Uh hK �
 theorem un5w_z_mem_comm (hf : 2 ≤ f) {T : Subgroup (MulAut (hypPSU hK 2 1))} (hU : Uh hK ≤ T) :
     innM hK (z₁SU hK) ∈
       ⁅spTf T (fieldP hK (bar5 hK)), spTf T (fieldP hK (bar5 hK))⁆ := by
-  obtain ⟨ω, hω, hω0, hω1⟩ := un5w_exists_omega hK hf
-  have h2 := un5w_two hK
+  obtain ⟨ω, hω, hω0, hω1⟩ := F112R.St84.exists_fixed_ne_zero_ne_one_tor hK hf
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h hK
   have hne : ω ^ 2 + ω ≠ 0 := by
     intro h
     have : ω * (ω + 1) = 0 := by linear_combination h

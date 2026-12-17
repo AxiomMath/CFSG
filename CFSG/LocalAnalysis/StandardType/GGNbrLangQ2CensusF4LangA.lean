@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.KGLangS1ALinTypeDet
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniLabelPSU
 import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2CensusF4Frame
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -62,9 +63,9 @@ theorem q2cF4_langA_not_psl5
   ·
     have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
     have hpL : ((5 : ℕ) : L) ≠ 0 :=
-      natCast_ne_zero_of_ringChar_ne (by norm_num)
+      famComp_natCast_ne_zero_of_ringChar_ne (by norm_num)
         (ringChar_ne_of_pow_eq_one (by norm_num) hap h1)
-    have hTp : rootDiagUnit Tag.F4 a ^ 5 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    have hTp : rootDiagUnit Tag.F4 a ^ 5 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
       exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S (by norm_num) hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i

@@ -376,7 +376,7 @@ theorem exists_slMap_eq {W W' : Submodule K (Fin 3 → K)} (hW : Module.finrank 
   set ker := LinearMap.ker (Matrix.toLin' (Matrix.of fun (_ : Fin 1) j => φ j)) with hker
   have hmemker : ∀ x, x ∈ ker ↔ φ ⬝ᵥ x = 0 := by
     intro x
-    rw [hker, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [hker, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     constructor
     · intro h0
       have := congrFun h0 0

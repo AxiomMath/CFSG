@@ -8,6 +8,7 @@ public import CFSG.Milestones.CL_LIT_classical_involution_theorem
 public import CFSG.Milestones.CL_LIT_GH74_sectional_two_rank_four
 public import CFSG.Milestones.CTU_KProper_simple_unbalanced_recognition
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

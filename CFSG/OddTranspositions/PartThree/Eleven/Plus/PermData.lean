@@ -196,3 +196,12 @@ open CFSG.Monster.B.Fischer CFSG.RankThree.Native
 @[expose] def plusEnum (_ : Unit := ()) : ArrCert := enumBfs 60 plusTable plusBase 7200
 
 end CFSG.OddTranspositions.PartThree
+
+end
+
+namespace CertificateChecks.KernelPlusF
+open CFSG.OddTranspositions.PartThree
+
+public theorem keysOK : ∀ p ∈ plusBase, p < 60 := by decide
+
+end CertificateChecks.KernelPlusF

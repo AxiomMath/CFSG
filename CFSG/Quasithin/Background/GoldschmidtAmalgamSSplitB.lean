@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSGlobB
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSTypeB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -147,7 +149,7 @@ theorem Glob.exists_V₁ {a b : E} (haN : a ∈ N₁) (hbQ : b ∈ pCoreOf 2 A�
     · show V₀ ⟨a, _⟩ * s ⟨a, _⟩ = 1
       rw [G.v₁.N_kill V₀ a haN, hs1 a (G.v₁.N_le haN), mul_one]
     · show V₀ ⟨b, _⟩ * s ⟨b, _⟩ = 1
-      have h1 : V₀ ⟨b, hbA⟩ = Multiplicative.ofAdd 1 := (ProdStr.zmod_cases _).resolve_left hVb
+      have h1 : V₀ ⟨b, hbA⟩ = Multiplicative.ofAdd 1 := (zmodTwo_cases _).resolve_left hVb
       rw [h1, hs2 b hbA hbb hb1]
       decide
 

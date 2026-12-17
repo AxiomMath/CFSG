@@ -107,7 +107,7 @@ theorem sec125_R_cent_E (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L)
     rw [Subgroup.normal_subgroupOf_iff hRM]
     intro r m hr hm
     exact sec12E_R_normal F hm hr
-  have hcomm := commute_of_normal_two_odd hEM hRM hEn hRn hE.2.1 (odd_card_oddCoreIn _)
+  have hcomm := commute_of_normal_two_odd hEM hRM hEn hRn hE.2.1 (s888GT3_odd_card_oddCoreIn _)
   rw [Subgroup.mem_centralizer_iff]
   intro e he
   exact hcomm e he r hr

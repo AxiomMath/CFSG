@@ -43,19 +43,4 @@ namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G]
 
-theorem three_subgroups_lemma {X Y Z : Subgroup G} (h1 : ⁅⁅X, Y⁆, Z⁆ = ⊥) (h2 : ⁅⁅Y, Z⁆, X⁆ = ⊥) :
-    ⁅⁅Z, X⁆, Y⁆ = ⊥ :=
-  Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-theorem three_subgroups_lemma_normal {X Y Z N : Subgroup G} [N.Normal] (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N)
-    (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) : ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  have key : ∀ A B C : Subgroup G, ⁅⁅A, B⁆, C⁆ ≤ N ↔
-      ⁅⁅A.map (QuotientGroup.mk' N), B.map (QuotientGroup.mk' N)⁆,
-        C.map (QuotientGroup.mk' N)⁆ = ⊥ := by
-    intro A B C
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk']
-  rw [key] at h1 h2 ⊢
-  exact three_subgroups_lemma h1 h2
-
 end CFSG.SignalizerFunctorTheorem.McBride

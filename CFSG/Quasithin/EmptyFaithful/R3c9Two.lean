@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c9Ctx
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -57,9 +58,9 @@ theorem input15340TwoNoU34_holds (h113 : StageLemma14113)
   have hfam' : (∃ n : ℕ, Even n ∧ IsPSL 2 2 n ↥L) ∨ (∃ n : ℕ, Even n ∧ n ≠ 2 ∧ IsPSU 3 2 n ↥L) ∨
       IsPSL 3 2 1 ↥L := by
     rcases hfam with ⟨n, hn, h⟩ | ⟨n, hn, hn2, h⟩ | h
-    · exact Or.inl ⟨n, hn, R3c3.isPSL_of_mulEquiv eC.symm h⟩
+    · exact Or.inl ⟨n, hn, SmithD37.isPSL_transfer eC.symm h⟩
     · exact Or.inr (Or.inl ⟨n, hn, hn2, R3c3.isPSU_of_mulEquiv eC.symm h⟩)
-    · exact Or.inr (Or.inr (R3c3.isPSL_of_mulEquiv eC.symm h))
+    · exact Or.inr (Or.inr (SmithD37.isPSL_transfer eC.symm h))
   exact noU34_core c hL0 hLs hY h3L h3C hE9 h113 hnine hfam'
 
 end Main

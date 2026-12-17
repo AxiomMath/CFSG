@@ -57,7 +57,7 @@ theorem e6Longest_eq_of_check {L ω : List (Fin Tag.E6.rank)} (hω : ∀ i ∈ �
   rw [← (coxeterSystem Tag.E6).isRightDescent_inv_iff, ← CoxeterSystem.wordProd_reverse]
   have hr := IsRoot.smul (isRoot_single Tag.E6 i) ((coxeterSystem Tag.E6).wordProd ω.reverse)
   refine (smul_single_mem_negRoots_iff _ i).1 ⟨hr, ?_⟩
-  rw [IsRoot.height_neg_iff hr, wordProd_smul]
+  rw [IsRoot.height_neg_iff hr, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact hd i hi
 
 theorem e6Longest_qp (m : Fin 15) :
@@ -97,14 +97,14 @@ theorem toMat_e6QpDeltaList (m : Fin 15) :
 
 theorem e6Delta_qp (m : Fin 15) (x : Fin Tag.E6.rank → ℤ) :
     e6Delta (e6QpSupport m) x = toMat Tag.E6.rank (e6QpDeltaList m) *ᵥ x := by
-  rw [toMat_e6QpDeltaList, e6Delta, e6Longest_qp, wordProd_smul, ← wordMat_mulVec_eq_foldr,
+  rw [toMat_e6QpDeltaList, e6Delta, e6Longest_qp, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← wordMat_mulVec_eq_foldr,
     permLattice_eq_mulVec, Matrix.neg_mulVec, Matrix.mulVec_mulVec]
 
 theorem e6W0_smul (v : Fin Tag.E6.rank → ℤ) : e6W0 • v = -permLattice e6Rho v := by
   have h : wordMat Tag.E6 e6W0Word = -rhoMatrix := by
     rw [wordMat_eq_toMat Tag.E6 e6W0Word rfl]
     decide +kernel
-  rw [e6W0_eq_wordProd, wordProd_smul, ← wordMat_mulVec_eq_foldr, h, permLattice_eq_mulVec,
+  rw [e6W0_eq_wordProd, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← wordMat_mulVec_eq_foldr, h, permLattice_eq_mulVec,
     Matrix.neg_mulVec]
 
 @[expose] def e6QpPerm : Fin 15 → Equiv.Perm (Fin Tag.E6.rank) :=

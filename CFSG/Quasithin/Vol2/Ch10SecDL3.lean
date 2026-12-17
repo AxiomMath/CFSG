@@ -110,3 +110,13 @@ theorem card_fix_of_card_eq_eight {P : Subgroup Γ} (hP : Nat.card P = 8) :
   exact (Nat.card_congr e).trans card_fix_P0
 
 end CFSG.Quasithin.Vol2.Ch10.SecD.L3
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD.L3
+
+public theorem P0_not_comm : ∃ x ∈ P0, ∃ y ∈ P0, x * y ≠ y * x :=
+  ⟨⟨!![1, 1, 0; 0, 1, 0; 0, 0, 1], by decide⟩, ⟨by decide, by decide, by decide⟩,
+    ⟨!![1, 0, 0; 0, 1, 1; 0, 0, 1], by decide⟩, ⟨by decide, by decide, by decide⟩, by decide⟩
+
+end CFSG.Quasithin.Vol2.Ch10.SecD.L3

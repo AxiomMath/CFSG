@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModLiftNative
 public import Certificates.Kernel.J4Q.MaskRep
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.J4Q.QTBase
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -38,8 +39,8 @@ open CFSG.EvenSporadicStandard.J4Std in
 open CFSG.Sporadic.J4.Native CFSG.EvenSporadicStandard.J4Std in
 theorem c25120 : chkSq (locMats ()) (locInvs ()) = true := by
   unfold chkSq chkSqRoot
-  rw [mkEq (mkMul (word_enc _) (word_enc _)) (etaU_enc _),
-    mkEq (mkMul (word_enc _) (word_enc _)) (etaU_enc _), sqB_chk, sqA_chk]
+  rw [CFSG.KC.J4Q.eqRows_of (mkMul (word_enc _) (word_enc _)) (etaU_enc _),
+    CFSG.KC.J4Q.eqRows_of (mkMul (word_enc _) (word_enc _)) (etaU_enc _), sqB_chk, sqA_chk]
   rfl
 
 open CFSG.EvenSporadicStandard.J4Std.Data11 in
@@ -58,7 +59,7 @@ theorem c25130 : chkPQ (locMats ()) (locInvs ()) = true := by
   unfold chkPQ
   simp only []
   have hQ := mkMul (etaU_enc qMask) (word_enc qWord)
-  rw [mkEq (mkPow (word_enc _) 11) mkId, mkEq (mkMul hQ (word_enc _))
+  rw [CFSG.KC.J4Q.eqRows_of (mkPow (word_enc _) 11) mkId, CFSG.KC.J4Q.eqRows_of (mkMul hQ (word_enc _))
     (mkMul (mkMul (word_enc _) (word_enc _)) hQ), p11_chk]
   exact qp_chk
 
@@ -81,8 +82,8 @@ theorem c25142 : chkLift (locMats ()) (locInvs ()) = true := by
   simp only []
   have hS := mkMul (word_enc liftWordS) (etaU_enc liftMaskS)
   have hT := mkMul (word_enc liftWordT) (etaU_enc liftMaskT)
-  rw [mkEq (mkMul hS hS) mkId, mkEq (mkMul hT hT) mkId,
-    mkEq (mkMul (mkMul hS hT) (mkMul hS hT)) mkId]
+  rw [CFSG.KC.J4Q.eqRows_of (mkMul hS hS) mkId, CFSG.KC.J4Q.eqRows_of (mkMul hT hT) mkId,
+    CFSG.KC.J4Q.eqRows_of (mkMul (mkMul hS hT) (mkMul hS hT)) mkId]
   exact Bool.and_eq_true_iff.2 ⟨Bool.and_eq_true_iff.2 ⟨s2_chk, t2_chk⟩, st2_chk⟩
 
 end CertificateChecks.KernelJ4F2

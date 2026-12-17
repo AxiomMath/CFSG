@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Section4XData
 public import CFSG.GH74.Uniqueness.Section4Simple
 public import CFSG.GH74.Uniqueness.Section4Bender
 public import CFSG.GH74.Uniqueness.Section4Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,18 +42,6 @@ theorem XData.exists_conj_involutions
   refine ⟨g, g.2, ?_⟩
   exact congrArg Subtype.val hg
 
-omit [Finite X] in
-theorem mem_zpowers_involution_cases {t x : X} (ht : t * t = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  have hk : k = k % 2 + 2 * (k / 2) := (Int.emod_add_mul_ediv k 2).symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
 theorem XData.mem_normalizer_O (hD : XData Z M L D O u) {g : X} (hg : g ∈ L) :
     g ∈ normalizer (O : Set X) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -71,7 +63,7 @@ theorem XData.comm_L (hD : XData Z M L D O u) {a : X} (ha : a ∈ L) : a * u * a
   have hnorm : ∀ x ∈ D, u * x * u⁻¹ ∈ D := fun x hx =>
     hD.D_norm u (Subgroup.le_normalizer hD.mem) x hx
   rw [hD.sup] at ha
-  rcases mem_sup_zpowers_of_involution hD.sq hnorm ha with h | h
+  rcases mem_sup_cases hD.sq hnorm ha with h | h
   · exact hD.comm_D h
   · have h' := hD.comm_D h
     have e : a * u * a⁻¹ * u⁻¹ = (a * u) * u * (a * u)⁻¹ * u⁻¹ := by group
@@ -100,7 +92,7 @@ theorem XData.of_mem_coset (hD : XData Z M L D O u) {u₀ : X} (hu₀L : u₀ �
     intro x hx
     obtain ⟨hxD, hxz⟩ := Subgroup.mem_inf.mp hx
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_involution_cases hu₀2 hxz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu₀2 hxz with h | h
     · exact h
     · have hu₀D : o * u ∈ D := h ▸ hxD
       have huD : u ∈ D := by
@@ -252,7 +244,7 @@ theorem XData.mem_of_involution
   have hdzO : dz ∉ O := fun h => hz₀O dz h hz₀d
   have hodz := key dz hdzD hzz hdzO
   have hody := key dy hdyD hyy hdyO
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_involutions_of_isBenderGroup hB hodz hody)
+  obtain ⟨c, hc⟩ := isConj_iff.mp (Asc75.isConj_of_involutions_bender hB hodz hody)
   obtain ⟨⟨e, heD⟩, rfl⟩ := hsurj c
   have heL : e ∈ L := hD.D_le heD
   have hedz : e * dz * e⁻¹ ∈ D := D.mul_mem (D.mul_mem heD hdzD) (D.inv_mem heD)
@@ -343,7 +335,7 @@ theorem XData.exists_commuting_involutions (hD : XData Z M L D O u) :
     have haD : b⁻¹ * a₀ * b ∈ D :=
       D.mul_mem (D.mul_mem (D.inv_mem (hD.O_le hbO)) ha₀D) (hD.O_le hbO)
     refine ⟨b⁻¹ * a₀ * b, haD, ?_, hb, ?_⟩
-    · have := orderOf_conj_eq ha₀2 b⁻¹
+    · have := orderOf_conj_two ha₀2 b⁻¹
       rwa [inv_inv] at this
     · rw [← ha₀k]
       refine (map_eq_map_iff_of_ker hker haD ha₀D).mpr ?_
@@ -358,10 +350,10 @@ theorem XData.exists_commuting_involutions (hD : XData Z M L D O u) :
   have hN : Odd (Nat.card ↥(O ⊓ centralizer ({u} : Set X))) :=
     Odd.of_dvd_nat hD.O_odd (Subgroup.card_dvd_of_le inf_le_left)
   have hxN : a ∈ normalizer ((O ⊓ centralizer ({u} : Set X) : Subgroup X) : Set X) :=
-    mem_normalizer_inf (hD.mem_normalizer_O (hD.D_le haD))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hD.mem_normalizer_O (hD.D_le haD))
       (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hua.symm))
   have hyN : b₁ ∈ normalizer ((O ⊓ centralizer ({u} : Set X) : Subgroup X) : Set X) :=
-    mem_normalizer_inf (hD.mem_normalizer_O (hD.D_le hb₁D))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hD.mem_normalizer_O (hD.D_le hb₁D))
       (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hub₁.symm))
   have hcommD : a * b₁ * a⁻¹ * b₁⁻¹ ∈ D :=
     D.mul_mem (D.mul_mem (D.mul_mem haD hb₁D) (D.inv_mem haD)) (D.inv_mem hb₁D)
@@ -384,7 +376,7 @@ theorem XData.exists_commuting_involutions (hD : XData Z M L D O u) :
   have hbD : n⁻¹ * b₁ * n ∈ D :=
     D.mul_mem (D.mul_mem (D.inv_mem (hD.O_le hnO)) hb₁D) (hD.O_le hnO)
   refine ⟨a, haD, n⁻¹ * b₁ * n, hbD, ha2, ?_, ?_, hnab, hua, ?_⟩
-  · have := orderOf_conj_eq hb₁2 n⁻¹
+  · have := orderOf_conj_two hb₁2 n⁻¹
     rwa [inv_inv] at this
   · intro hab
     have hφb : φ ⟨n⁻¹ * b₁ * n, hbD⟩ = kb := by
@@ -426,7 +418,7 @@ theorem XData.of_central
   have hnorm : ∀ x ∈ D, u * x * u⁻¹ ∈ D := fun x hx =>
     hD.D_norm u (Subgroup.le_normalizer hD.mem) x hx
   have hu₀sup : u₀ ∈ D ⊔ zpowers u := hD.sup ▸ hu₀L
-  rcases mem_sup_zpowers_of_involution hD.sq hnorm hu₀sup with hu₀D | hu₀uD
+  rcases mem_sup_cases hD.sq hnorm hu₀sup with hu₀D | hu₀uD
   · exfalso
     have hO : u₀ ∈ O := by
       refine hcen u₀ hu₀D fun e he => ?_

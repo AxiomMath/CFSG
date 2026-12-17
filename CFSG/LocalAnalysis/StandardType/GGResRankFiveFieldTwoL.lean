@@ -7,6 +7,7 @@ import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestOutdiag
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdPair
 import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -114,7 +115,7 @@ theorem GGResHyp.not_exactThree_K_of_rankFive_fieldTwo_L
       (h1.trans (Nat.gcd_dvd_left 3 _)))
   have hker : δ.ker ≤ Subgroup.center (unitarySU 2 n F 3) := fun z hz => by
     obtain ⟨c, hc⟩ := hM.ker z (MonoidHom.mem_ker.mp hz)
-    exact SmallU.mem_center_of_scalar hc
+    exact ggQTUf_scalar_mem_center hc
   have hℓL := ggPrime_dvd_card_center_quot_of_cover hperf hJL δ hM.surj hker hℓp hg hgZ
   obtain ⟨K₂, _, _, hK₂, hdvd⟩ := ggCard_center_quot_dvd_card_GL_of_fieldTwo hL
   exact OrdPRest.not_dvd_card_GL' (f := 1) (n := 6 * n) (by simpa using hℓ) le_rfl

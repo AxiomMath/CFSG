@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassI
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage1.Main.BrPairStd4
 public import CFSG.GH74.GLS.Stage1.Main.BrRankE16
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,9 +34,9 @@ theorem inf_Oz_eq {K : Subgroup G} (hK : IsPCompIn 2 (Cz z) K) {w : G} (hw2 : w 
       rw [← hmul]
       exact hgB
     obtain ⟨k, hk, a, ha, rfl⟩ := Set.mem_mul.1 hg'
-    obtain ⟨c, hc⟩ := odd_orderOf_of_mem_odd (X := G) (N := Oz z) card_Oz_odd hgO
+    obtain ⟨c, hc⟩ := ABGTheoremB.odd_orderOf_of_mem (G := G) (X := Oz z) card_Oz_odd hgO
     have hgK : k * a ∈ K := by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hw2 ha with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 ha with h | h
       · rw [h, mul_one]
         exact hk
       · rw [h] at hc ⊢
@@ -240,7 +244,7 @@ theorem pglOver_of_pglQuot (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂) {K
         exact ((Commute.zpow_right (show Commute a z from
           (mem_centralizer_singleton_iff.1 haC)) k).eq)
       obtain ⟨a, ha, c, hc, hab⟩ :=
-        CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hb
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
       have haO : a ∈ Oz z := pPrimeCoreOf_le_Oz hKpc ha
       have haC : a ∈ Cz z := hKC (Subgroup.map_subtype_le _ ha)

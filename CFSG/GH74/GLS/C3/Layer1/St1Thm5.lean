@@ -23,7 +23,7 @@ theorem IsIL2Pair.x_mem_CxK {x : G} {K : Subgroup G} (h : IsIL2Pair x K) : x ∈
   have hnK : x ∈ normalizer (K : Set G) := Subgroup.centralizer_le_normalizer _ hcK
   refine ⟨hnK, ?_, fun k hk => ?_⟩
   · have hcM : x ∈ centralizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
-      Subgroup.mem_centralizer_iff.2 fun m hm => (hc m (pPrimeCoreOf_le_self K hm)).symm
+      Subgroup.mem_centralizer_iff.2 fun m hm => (hc m (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hm)).symm
     exact Subgroup.centralizer_le_normalizer _ hcM
   · have : ⁅k, x⁆ = 1 := by
       rw [commutatorElement_def]

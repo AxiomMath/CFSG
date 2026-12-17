@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF163LUM
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3Frame
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem sig_dual_blkP (μ : Kˣ) (A : GL (Fin 2) K) :
   rw [coe_slConjugation, SpecialLinearGroup.coe_transpose, coe_blkP_one, coe_blkP_one,
     coe_sigMat, coe_sigMat_inv, blkMat_transpose, Lemma41aL3.blkMat_mul, Lemma41aL3.blkMat_mul,
     jMat_inv_transpose]
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := Lemma41aL3.det_ne_zero_gl A
+  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 := det_ne_zero_gl A
   congr 1
   · rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Units.val_inv_eq_inv_val,
       GeneralLinearGroup.val_det_apply, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]

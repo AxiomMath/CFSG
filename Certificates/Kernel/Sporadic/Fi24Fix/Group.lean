@@ -137,14 +137,11 @@ theorem H1_inf_E {h : Fi24AutomorphismGroup} (hh : h ∈ H1) (hE : h ∈ E) : h 
     rw [this]
     exact E.mul_mem (H0_le_E h1) (E.inv_mem hE)
 
-theorem gcount : fi24PrimePresentation.generatorCount = 11 := by
-  simp
-
 theorem iso_presGen {k : ℕ} (hk : k < 11) :
     (fi24PrimeGroupMulEquivCommutator (presGen fi24PrimePresentation k) : Fi24AutomorphismGroup) =
       g0 0 * g0 (k + 1) := by
   have hg : k < fi24PrimePresentation.generatorCount := by
-    rw [gcount]
+    rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]
     exact hk
   rw [presGen, dite_eq_left hg, g0_of (by norm_num), g0_of (by omega)]
   exact coe_fi24PrimeGroupMulEquivCommutator_of ⟨k, hk⟩

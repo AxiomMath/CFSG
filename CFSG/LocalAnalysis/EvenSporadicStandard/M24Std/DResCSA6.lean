@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ProdAut
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -17,43 +19,10 @@ theorem card_ker_dvd_six_alt6 {P : Type} [Group P]
     (hopfLift π hπs hπk)
   rwa [map_hopfMultiplier_hopfLift π hπs hπk, hopfMultiplier_alternatingGroup_six.2] at h
 
-theorem alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6_commutator : commutator (alternatingGroup (Fin 6)) = ⊤ :=
-  commutator_alternatingGroup_eq_top (by simp)
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem alt6_hsimple (N : Subgroup (alternatingGroup (Fin 6))) (hN : N.Normal) :
     N = ⊥ ∨ N = ⊤ := by
   have := hN
-  exact alt6_simple.eq_bot_or_eq_top_of_normal N
-
-theorem alt6_central {a : alternatingGroup (Fin 6)} (h : ∀ c, a * c = c * a) : a = 1 := by
-  have hc : a ∈ center (alternatingGroup (Fin 6)) :=
-    Subgroup.mem_center_iff.2 fun c => (h c).symm
-  rcases alt6_hsimple (center (alternatingGroup (Fin 6))) inferInstance with h0 | h1
-  · rwa [h0, mem_bot] at hc
-  · exfalso
-    have hcomm : ∀ x y : alternatingGroup (Fin 6), x * y = y * x := fun x y => by
-      have hx : x ∈ center (alternatingGroup (Fin 6)) := by rw [h1]; trivial
-      exact (Subgroup.mem_center_iff.1 hx y).symm
-    have hbot : commutator (alternatingGroup (Fin 6)) = ⊥ := by
-      rw [eq_bot_iff]
-      refine commutator_le.2 fun x _ y _ => ?_
-      rw [mem_bot, commutatorElement_def]
-      have := hcomm x y
-      calc x * y * x⁻¹ * y⁻¹ = y * x * x⁻¹ * y⁻¹ := by rw [this]
-        _ = 1 := by group
-    rw [alt6_commutator] at hbot
-    have h5 : (⟨1, one_mem _⟩ : alternatingGroup (Fin 6)) = (1 : alternatingGroup (Fin 6)) := rfl
-    have hcard : Nat.card (alternatingGroup (Fin 6)) = 1 := by
-      rw [← Subgroup.card_top (G := alternatingGroup (Fin 6)), hbot, Subgroup.card_bot]
-    rw [card_alt6] at hcard
-    exact absurd hcard (by norm_num)
+  exact isSimpleGroup_alt6.eq_bot_or_eq_top_of_normal N
 
 theorem prod_normal_eq_top_of_simple {S : Type} [Group S]
     (hS : ∀ N : Subgroup S, N.Normal → N = ⊥ ∨ N = ⊤)

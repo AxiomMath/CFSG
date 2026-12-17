@@ -9,50 +9,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
-private lemma fiberLe_centerOf_eq_map_center {C : Type*} [Group C] (Q : Subgroup C) :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxc) y y.2)
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-
-private lemma fiberLe_conj_mem_centerOf {C : Type*} [Group C] {Q : Subgroup C} [Q.Normal]
-    {x : C} (hx : x ∈ centerOf Q) (t : C) : t * x * t⁻¹ ∈ centerOf Q := by
-  obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨Subgroup.Normal.conj_mem x hxQ t, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hxc ⊢
-  intro h hh
-  have hh' : t⁻¹ * h * t ∈ Q := by
-    have := Subgroup.Normal.conj_mem h hh t⁻¹
-    simpa using this
-  have h1 := hxc _ hh'
-  calc h * (t * x * t⁻¹) = t * ((t⁻¹ * h * t) * x) * t⁻¹ := by group
-    _ = t * (x * (t⁻¹ * h * t)) * t⁻¹ := by rw [h1]
-    _ = (t * x * t⁻¹) * h := by group
-
-private lemma fiberLe_sq_mem_centerOf {C : Type*} [Group C] {Q : Subgroup C}
-    (hQ : IsPlusExtraspecial 4 Q) {q : C} (hq : q ∈ Q) : q ^ 2 ∈ centerOf Q := by
-  have hExt : CFSG.IsExtraspecial 2 ↥Q := hQ.1
-  have : CFSG.IsElementaryAbelian 2 (↥Q ⧸ Subgroup.center ↥Q) :=
-    hExt.quotient_elementary_abelian
-  have hexp : ∀ g : (↥Q ⧸ Subgroup.center ↥Q), g ^ 2 = 1 :=
-    Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-      (CFSG.IsElementaryAbelian.exponent_dvd_p 2 (↥Q ⧸ Subgroup.center ↥Q))
-  have hq2 : (⟨q, hq⟩ : ↥Q) ^ 2 ∈ Subgroup.center ↥Q := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
-    exact hexp (⟨q, hq⟩ : ↥Q)
-  rw [fiberLe_centerOf_eq_map_center]
-  exact Subgroup.mem_map.mpr ⟨(⟨q, hq⟩ : ↥Q) ^ 2, hq2, by simp⟩
-
 private lemma fiberLe_fiber_mem {C : Type*} [Group C] (Q : Subgroup C) [Q.Normal]
     (hQ : IsPlusExtraspecial 4 Q) {c s : C} (hc2 : c ^ 2 = 1)
     (hs : ∃ k : C, k * c * k⁻¹ = s) (hcos : (s : C ⧸ Q) = (c : C ⧸ Q)) :

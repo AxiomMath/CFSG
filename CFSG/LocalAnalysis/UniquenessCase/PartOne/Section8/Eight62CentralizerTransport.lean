@@ -69,7 +69,7 @@ theorem inU_of_card_three_of_centralizer_le
   have hAgp : IsPGroup 3 (CFSG.Open.uniqueFourConj g A) :=
     IsPGroup.of_card (n := 1) (by rw [hAgc]; norm_num)
   obtain ⟨k, hkM, hkconj⟩ :=
-    CFSG.GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hP hAgM hAgp
+    EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hAgM hAgp
   have hYc : Nat.card (CFSG.Open.uniqueFourConj (g * k) A) = 3 := by
     unfold CFSG.Open.uniqueFourConj
     rw [Subgroup.card_map_of_injective (MulAut.conj ((g * k)⁻¹)).injective, hAc]
@@ -116,8 +116,8 @@ theorem inU_of_card_three_le_Q
     norm_num at hAc
   have hCA : Subgroup.centralizer (A : Set G) ≤ D.M :=
     (Subgroup.centralizer_le_normalizer (A : Set G)).trans
-      ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1) hAQ
-        (one_le_pRank_of_ne_bot Nat.prime_three hA3 hAne)).trans hΓ)
+      ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1) hAQ
+        (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot Nat.prime_three hA3 hAne)).trans hΓ)
   exact inU_of_card_three_of_centralizer_le h63 hLM hQ hΓ hP
     (fun Y hYP hYc => exists_isElemAbelian_card_nine_le_centralizer hQ hLrank h61 hYP hYc)
     hAM hAc hCA

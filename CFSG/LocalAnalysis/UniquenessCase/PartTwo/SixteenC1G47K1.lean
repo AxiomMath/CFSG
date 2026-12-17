@@ -111,7 +111,7 @@ theorem s16c1_perp_le_imgTil_uOne (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D
       (inf_le_left : uOne V x.val ≤ V) hcard.le
     rwa [hW64] at h
   refine s16c1_perp_le_of_stable hQ.1
-    (fun w => by rw [← pow_two]; exact s15_Infra_vtil_sq_eq_one V₀ V hV w) hW64
+    (fun w => by rw [← pow_two]; exact s15_LP_vtil_sq_eq_one V₀ V hV w) hW64
     (C := ptCent (lBar V₀ V hV L) (mkTil V₀ V hV x)) (fun h hh w => hQi h hh.1 w) hz1 ?_
     hIrr hstab hUcard
   intro φ hφ
@@ -146,7 +146,7 @@ theorem s16c1_cTilde_of_cent_uOne (D : Data G) (hkit : OmegaKit) (hkitB : OmegaK
     exact hm u.val hu
   have hone : actTil V₀ V hV ⟨m, hms⟩ = 1 :=
     s16c1_no_singular_transvection hQ.1
-      (fun w => by rw [← pow_two]; exact s15_Infra_vtil_sq_eq_one V₀ V hV w) _ hσQ hz1 hQz hfix
+      (fun w => by rw [← pow_two]; exact s15_LP_vtil_sq_eq_one V₀ V hV w) _ hσQ hz1 hQz hfix
   have htriv : ∀ v ∈ V, m * v * m⁻¹ * v⁻¹ ∈ V₀ :=
     (actTil_eq_one_iff V₀ V hV ⟨m, hms⟩).1 hone
   exact (CFSG.LocalAnalysis.WeakClosure81.mem_cTilde_iff_centralizes hV hP.le_normalizer

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4One
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -18,7 +19,7 @@ theorem Rbar_eq_of_Vt_le (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
   refine le_antisymm (sSup_le fun X ⟨h, hX, hth⟩ => ?_) (Lbar_le_Rbar ht)
   subst hX
   have hmem := hle (cl_mem_Vt hth)
-  rcases mem_span_cl_iff.mp hmem with h0 | h1
+  rcases mem_span_singleton_iff.mp hmem with h0 | h1
   · exact absurd h0 (cl_conj_ne_zero H h)
   · exact (Lbar_eq_of_cl_eq S H.conj_mem H.conj_ne (conj_mem_QG' S h.2 H.conj_mem) h1).le
 
@@ -51,7 +52,7 @@ theorem q_eq_zero_of_mem_Vt (H : Hyp4 S g) {t : S.O} (ht1 : t ≠ 1) {v : S.Qt}
   induction hv using Submodule.span_induction with
   | mem v hv =>
     obtain ⟨h, -, rfl⟩ := hv
-    exact q_cl_conj_z S (conj_mem_QG' S h.2 H.conj_mem)
+    exact Setting.q_cl_conj_z S (conj_mem_QG' S h.2 H.conj_mem)
   | zero => exact map_zero _
   | add u w hu hw ihu ihw =>
     rw [map_add_eq, ihu hu, ihw hw, polar_eq_zero_of_mem_Vt H ht1 hu hw, add_zero,

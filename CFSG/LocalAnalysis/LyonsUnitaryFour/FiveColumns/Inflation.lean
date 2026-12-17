@@ -31,13 +31,13 @@ theorem normalSubgroupCharacterSupport_degree_sq_sum {C : Type*} [Group C] [Fint
   rw [characterSubsetIdempotent_coeff] at hcoeff
   have hleft : (normalSubgroupAverage K complexUnit).coeff 1 = ((Nat.card K : ℂ))⁻¹ := by
     simp only [normalSubgroupAverage, Units.smul_def, MonoidAlgebra.coeff_smul,
-      MonoidAlgebra.coeff_sum, Finsupp.smul_apply, Finsupp.finsetSum_apply,
+      MonoidAlgebra.coeff_sum, smul_apply, sum_apply,
       MonoidAlgebra.coeff_single, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single (1 : K)]
     · simp [complexUnit]
     · intro k _ hk
       have hk' : (k : C) ≠ 1 := fun h => hk (Subtype.ext h)
-      rw [ite_eq_right hk']
+      rw [ite_eq_right hk'.symm]
     · intro h
       exact absurd (Finset.mem_univ _) h
   rw [hleft] at hcoeff

@@ -33,7 +33,7 @@ theorem exists_ctx_F4 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   obtain ⟨π, β, hR⟩ := (CFSG.Quasithin.H.Mathieu.realizes_iff _ _ _ _).1 hR
   have hKH : K ≤ H := le_of_mem_cComp hK
   have := S.nontrivial_tilde_of_L1_le hH hKH hL1K
-  have hπ := A6L76L.injective_of_simple π hR.1
+  have hπ := SQTK.injective_of_isSimpleGroup_of_surjective π hR.1
   have hrad := A6L76A.rad_eq_bot_of_surjective hD π hR.1
   have hHK := S.le_normalizer_of_L1_le hH h37 h38 hK hL1K hrad
   have hUK := S.commutator_UH_eq_of_L1_le hKH hHK hL1K

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec15.SimsBaumannTransvection
 public import CFSG.RankThree.PartTwo.Sec15.SimsBaumannL2Torus
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,100 +18,6 @@ open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem sbl2triv_pCore_quotient {Y : Type*} [Group Y] :
-    CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
-  set N : Subgroup Y := CFSG.pCore 2 Y with hN
-  set K : Subgroup Y := (CFSG.pCore 2 (Y ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := Y ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := Y) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
-private theorem sbl2triv_exists_pow_mem {Y : Type*} [Group Y] [Finite Y] (y : Y) :
-    ∃ a : ℕ, y ^ 2 ^ a ∈ oResidual 2 Y := by
-  obtain ⟨a, m, hm, hmn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨a, Subgroup.subset_closure ?_⟩
-  have hdvd : orderOf (y ^ 2 ^ a) ∣ m :=
-    orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hmn, pow_orderOf_eq_one])
-  exact Nat.Coprime.coprime_dvd_left hdvd (Nat.coprime_two_right.mpr hm)
-
-private theorem sbl2triv_eq_one_of_centralizes {Y : Type} [Group Y] [Finite Y]
-    (hQ : CFSG.pCore 2 Y = ⊥) (hZ : Subgroup.center ↥(oResidual 2 Y) = ⊥) {c : Y}
-    (hc : ∀ l ∈ oResidual 2 Y, l * c = c * l) : c = 1 := by
-  have : (oResidual 2 Y).Normal := Stage1.Thm6.Prod.oResidual_normal 2 Y
-  have hCn : (Subgroup.centralizer (oResidual 2 Y : Set Y)).Normal := inferInstance
-  have hCp : IsPGroup 2 ↥(Subgroup.centralizer (oResidual 2 Y : Set Y)) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨a, ha⟩ := sbl2triv_exists_pow_mem g
-    refine ⟨a, Subtype.ext ?_⟩
-    have hz : (⟨g ^ 2 ^ a, ha⟩ : ↥(oResidual 2 Y)) ∈ Subgroup.center ↥(oResidual 2 Y) := by
-      rw [Subgroup.mem_center_iff]
-      intro l
-      apply Subtype.ext
-      exact (Commute.pow_right (Subgroup.mem_centralizer_iff.1 hg (l : Y) l.2) (2 ^ a)).eq
-    rw [hZ, Subgroup.mem_bot] at hz
-    have hz1 : g ^ 2 ^ a = 1 := congrArg Subtype.val hz
-    exact hz1
-  have hle : Subgroup.centralizer (oResidual 2 Y : Set Y) ≤ CFSG.pCore 2 Y :=
-    le_sSup ⟨hCn, hCp⟩
-  have hmem := hle (Subgroup.mem_centralizer_iff.2 hc)
-  rwa [hQ, Subgroup.mem_bot] at hmem
-
-private theorem sbl2triv_center_sl2 (K : Type) [Field K] [CharP K 2] :
-    Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have hr1 : r = 1 := by
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 this
-    linear_combination this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
-private theorem sbl2triv_exists_ne_zero_sq_ne_one {F : Type} [Field F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  have : Finite F := (Nat.card_pos_iff.1 (by omega)).2
-  obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-  grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-  omega
-
-private theorem sbl2triv_isQuasisimple_sl2 {F : Type} [Field F] [Finite F]
-    (h4 : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
-  obtain ⟨a, ha, hasq⟩ := sbl2triv_exists_ne_zero_sq_ne_one h4
-  have hperf : Group.IsPerfect SL(2, F) := ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
-  have hs : IsSimpleGroup (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  refine ⟨hperf, hs, ?_⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative (SL(2, F) ⧸ Subgroup.center SL(2, F)) := ⟨⟨h⟩⟩
-  have : Group.IsPerfect (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isMulCommutative _ ‹_›
-
 private theorem sbl2triv_isQuasisimple {n : ℕ} (hn : 2 ≤ n) {G : Type} [Group G]
     (ψ : G ≃* SL(2, GaloisField 2 n)) : CFSG.IsQuasisimple G := by
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
@@ -117,7 +25,7 @@ private theorem sbl2triv_isQuasisimple {n : ℕ} (hn : 2 ≤ n) {G : Type} [Grou
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm (sbl2triv_isQuasisimple_sl2 h4)
+  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
 
 private theorem sbl2triv_center_bot {n : ℕ} {G : Type} [Group G]
     (ψ : G ≃* SL(2, GaloisField 2 n)) : Subgroup.center G = ⊥ := by
@@ -127,7 +35,7 @@ private theorem sbl2triv_center_bot {n : ℕ} {G : Type} [Group G]
     intro g
     obtain ⟨g', rfl⟩ := ψ.surjective g
     rw [← map_mul, ← map_mul, hz g']
-  rw [sbl2triv_center_sl2, Subgroup.mem_bot] at hz'
+  rw [center_specialLinear_two_eq_bot, Subgroup.mem_bot] at hz'
   exact Subgroup.mem_bot.2 (ψ.injective (by rw [hz', map_one]))
 
 private theorem sbl2triv_three_dvd_card {n : ℕ} (hn : 1 ≤ n) {G : Type} [Group G]
@@ -148,63 +56,12 @@ private theorem sbl2triv_nonempty_equiv_sl2 {n : ℕ} (hn : 1 ≤ n) {G : Type} 
   obtain ⟨σ⟩ := KFacts.nonempty_sl2_mulEquiv_projSL (F := GaloisField 2 n) hcard
   exact ⟨e.trans σ.symm⟩
 
-private theorem sbl2triv_omega_le_center {Y : Type*} [Group Y] (R : Subgroup Y) :
-    CFSG.Quasithin.omegaOneCenterOf R ≤ CFSG.Quasithin.centerOf R :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
-private theorem sbl2triv_omega_le {Y : Type*} [Group Y] (R : Subgroup Y) :
-    CFSG.Quasithin.omegaOneCenterOf R ≤ R :=
-  (Subgroup.closure_le R).mpr fun _ hx => hx.1.1
-
-private theorem sbl2triv_omega_normal {Y : Type*} [Group Y] (R : Subgroup Y) [hR : R.Normal] :
-    (CFSG.Quasithin.omegaOneCenterOf R).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    have hc : g * y * g⁻¹ ∈ Subgroup.centralizer (R : Set Y) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro r hr
-      have hr' : g⁻¹ * r * g ∈ R := by simpa using hR.conj_mem r hr g⁻¹
-      have key := Subgroup.mem_centralizer_iff.mp hy.1.2 _ hr'
-      calc r * (g * y * g⁻¹) = g * ((g⁻¹ * r * g) * y) * g⁻¹ := by group
-        _ = g * (y * (g⁻¹ * r * g)) * g⁻¹ := by rw [key]
-        _ = g * y * g⁻¹ * r := by group
-    have hsq : (g * y * g⁻¹) ^ 2 = 1 := by
-      calc (g * y * g⁻¹) ^ 2 = g * y ^ 2 * g⁻¹ := conj_pow
-        _ = 1 := by rw [hy.2]; group
-    exact Subgroup.subset_closure ⟨⟨hR.conj_mem y hy.1.1 g, hc⟩, hsq⟩
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
-
-private theorem sbl2triv_isElemAbelian_omega {Y : Type*} [Group Y] (R : Subgroup Y) :
-    CFSG.Open.IsElemAbelian 2 (CFSG.Quasithin.omegaOneCenterOf R) := by
-  have hle := sbl2triv_omega_le_center R
-  have hcomm : ∀ x ∈ CFSG.Quasithin.omegaOneCenterOf R, ∀ y ∈ CFSG.Quasithin.omegaOneCenterOf R,
-      x * y = y * x := fun x hx y hy =>
-    Subgroup.mem_centralizer_iff.mp (hle hy).2 x (hle hx).1
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (hcomm x hx y hy) 2, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-omit [Finite X] in
-private theorem sbl2triv_pCore_le_centralizer :
-    CFSG.pCore 2 X ≤ Subgroup.centralizer (W315 X : Set X) := by
-  intro q hq'
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  exact ((Subgroup.mem_centralizer_iff.mp (sbl2triv_omega_le_center _ hw).2) q hq').symm
-
 private theorem sbl2triv_centralizer_le_pCore
     (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)))
     (hZ : Subgroup.center ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) = ⊥)
     (hWL : ⁅W315 X, oResidual 2 X⁆ ≠ ⊥) :
     Subgroup.centralizer (W315 X : Set X) ≤ CFSG.pCore 2 X := by
-  have hWn : (W315 X).Normal := sbl2triv_omega_normal (CFSG.pCore 2 X)
+  have hWn : (W315 X).Normal := sbred_omegaOneCenterOf_normal (CFSG.pCore 2 X)
   have hCn : (Subgroup.centralizer (W315 X : Set X)).Normal := inferInstance
   have hQC := sbl2triv_pCore_le_centralizer (X := X)
   have hLC : ¬ oResidual 2 X ≤ Subgroup.centralizer (W315 X : Set X) := by
@@ -232,7 +89,7 @@ private theorem sbl2triv_centralizer_le_pCore
   · intro c hc
     rw [Subgroup.commutator_comm] at h
     have hDc := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have h1 := sbl2triv_eq_one_of_centralizes (sbl2triv_pCore_quotient (Y := X)) hZ
+    have h1 := sbl2cyc_eq_one_of_centralizes (sbl2cyc_pCore_quotient (Y := X)) hZ
       (Subgroup.mem_centralizer_iff.mp
         (hDc (Subgroup.mem_map_of_mem (QuotientGroup.mk' (CFSG.pCore 2 X)) hc)))
     exact (QuotientGroup.eq_one_iff c).mp h1
@@ -320,20 +177,20 @@ private theorem sbl2triv_exists_t {n : ℕ} (hn : 2 ≤ n)
     (hJ : ¬ CFSG.Quasithin.thompsonJ S ≤ CFSG.pCore 2 X) :
     ∃ t : X, t ∈ S ∧ t ∉ oResidual 2 X ⊔ CFSG.pCore 2 X ∧ t ^ 2 = 1 ∧
       (W315 X ⊓ Subgroup.centralizer ({t} : Set X)).relIndex (W315 X) ≤ 2 := by
-  have hWn : (W315 X).Normal := sbl2triv_omega_normal (CFSG.pCore 2 X)
+  have hWn : (W315 X).Normal := sbred_omegaOneCenterOf_normal (CFSG.pCore 2 X)
   obtain ⟨E, hEmax, hEQ⟩ : ∃ E : Subgroup X, CFSG.Quasithin.IsMaxElemAbelian S E ∧
       ¬ E ≤ CFSG.pCore 2 X := by
     by_contra h
     push Not at h
     exact hJ (iSup₂_le h)
-  obtain ⟨t, htE, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hEQ
+  obtain ⟨t, htE, htQ⟩ := not_le_iff_exists_mem_notMem.mp hEQ
   have htS : t ∈ S := hEmax.1 htE
   have hEL : E ⊓ (oResidual 2 X ⊔ CFSG.pCore 2 X) ≤ CFSG.pCore 2 X := fun x hx => by
     have hx' : x ∈ S ⊓ (oResidual 2 X ⊔ CFSG.pCore 2 X) := ⟨hEmax.1 hx.1, hx.2⟩
     rwa [htriv] at hx'
   have hind := relIndex_le_two_of_typeL2 hn e hEmax.2.1 hEL
   have hW := sbl2triv_relIndex_inf_le_two (W := W315 X) (Q := CFSG.pCore 2 X) (S := S) (E := E)
-    (sbl2triv_isElemAbelian_omega _) (sbl2triv_omega_le _) hQS sbl2triv_pCore_le_centralizer
+    (sbred_isElemAbelian _) (sbl2triv_omega_le _) hQS sbl2triv_pCore_le_centralizer
     hEmax hind
   refine ⟨t, htS, fun htM => htQ ?_, hEmax.2.1.2 t htE, ?_⟩
   · have : t ∈ S ⊓ (oResidual 2 X ⊔ CFSG.pCore 2 X) := ⟨htS, htM⟩
@@ -371,7 +228,7 @@ private theorem sbl2triv_exists_order_three_mem {A : Subgroup X}
   have hB : A ≤ Subgroup.zpowers g := by
     rw [hA1]
     exact bot_le
-  have hgA := hAmax _ (CFSG.Open.isElemAbelian_zpowers hg3) hB
+  have hgA := hAmax _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg3) hB
   have hg1 : g ∈ A := by
     rw [← hgA]
     exact Subgroup.mem_zpowers g
@@ -425,7 +282,7 @@ private theorem sbl2triv_main
   obtain ⟨t, htS, htM, ht2, htW⟩ := sbl2triv_exists_t hn2 e hQS htriv hJ
   obtain ⟨a, haA, ha3⟩ := sbl2triv_exists_order_three_mem hA hAmax h3X
   have hCQ := sbl2triv_centralizer_le_pCore hq hZ hWL
-  have hWn : (W315 X).Normal := sbl2triv_omega_normal (CFSG.pCore 2 X)
+  have hWn : (W315 X).Normal := sbred_omegaOneCenterOf_normal (CFSG.pCore 2 X)
   have hWnorm : ∀ g : X, g ∈ Subgroup.normalizer (W315 X : Set X) := fun g => by
     rw [Subgroup.normalizer_eq_top (W315 X)]
     exact Subgroup.mem_top g
@@ -490,13 +347,13 @@ private theorem sbl2triv_main
     rw [eq_bot_iff]
     intro c hc
     rw [Subgroup.mem_bot]
-    exact sbl2triv_eq_one_of_centralizes (sbl2triv_pCore_quotient (Y := X)) hZ
+    exact sbl2cyc_eq_one_of_centralizes (sbl2cyc_pCore_quotient (Y := X)) hZ
       (Subgroup.mem_centralizer_iff.mp hc)
   refine hfalse (Lb := oResidual 2 (X ⧸ CFSG.pCore 2 X)) hn hev e hC hbar_aL hbar_a3 hbar_tL
     hbar_t2 hbar_at ?_
   intro k _ _
   obtain ⟨k0, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 X) k
-  have h1 := pow_twelve_mem_centralizer (sbl2triv_isElemAbelian_omega (CFSG.pCore 2 X))
+  have h1 := pow_twelve_mem_centralizer (sbred_isElemAbelian (CFSG.pCore 2 X))
     (hWnorm t) (hWnorm (k0 * t * k0⁻¹)) htW
     (by rw [sbl2triv_relIndex_conj]; exact htW)
   have h2 := hCQ h1

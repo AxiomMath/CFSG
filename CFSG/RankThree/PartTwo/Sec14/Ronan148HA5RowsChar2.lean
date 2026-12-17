@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HA5Rows
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusChar2b
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -79,7 +80,7 @@ theorem a5Row_six_U3 (n : ℕ) (hn : 1 ≤ n) :
   have hn3' : n ≤ 3 := by omega
   interval_cases n
   · have hs : Group.IsSolvable (projSU 3 2 1) := Sec13.isSolvable_projSU_two
-    exact Sec4.false_of_isQuasisimple_of_isSolvable hd.qs
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hd.qs
       (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
   · norm_num at hc
     have hc' : Nat.card (projSU 3 2 2) = 62400 := by omega
@@ -201,7 +202,7 @@ theorem a5Row_six_SL3 (n : ℕ) (hn : 1 ≤ n) :
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 3)
           Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [← Nat.card_eq_fintype_card, h216]; norm_num)
-      exact Sec4.false_of_isQuasisimple_of_isSolvable hd.qs
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hd.qs
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
     · have h62400 : Nat.card (StatedSU 3 (2 ^ 2) K) = 62400 := by
         norm_num at hc; exact_mod_cast hc

@@ -1,9 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporDc2
-public import Certificates.Certificate10503
 public import CFSG.Sporadic.Co2Inv
 public import CFSG.Sporadic.Schreier.PairChain
+import Certificates.Kernel.Co2Dc2.Final
+public import Certificates.Data.Kernel.Co2Dc2.Defs
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.KD.Co2Dc2 CFSG.Sporadic.Co2Cert CFSG.Sporadic.Co2Inv CFSG.Monster.B.Co
 
 theorem perm_facts {p : ℕ} (hp : p < 2300) :
     P p < 2300 ∧ Q p < 2300 ∧ P (Q p) = p ∧ Q (P p) = p := by
-  have h0 := (Certificates.certificate10503).2.1
+  have h0 := (KD.Co2Dc2.facts).2.1
   unfold permOK at h0
   have h := List.all_eq_true.1 h0 p (List.mem_range.2 hp)
   simp only [Bool.and_eq_true] at h
@@ -55,14 +56,14 @@ theorem act_gen
   by_cases h : l < 5
   · have e : (gen l).1 = permOfArr 2300 (genPerm l) := by rw [gen, dite_eq_left h]
     rw [e, ← rep_genPerm h ⟨Q p, (perm_facts hp).2.1⟩]
-    exact ((Certificates.certificate10503).2.2.1 l h p hp).symm
+    exact ((KD.Co2Dc2.facts).2.2.1 l h p hp).symm
   · obtain rfl | rfl : l = 6 ∨ l = 7 := by omega
     · have e : (gen 6).1 = co2Gen 0 := by simp [gen]
       rw [e, ← rep_co2Gen (k := 0) (by norm_num) ⟨Q p, (perm_facts hp).2.1⟩]
-      exact ((Certificates.certificate10503).2.2.2.1 0 (by norm_num) p hp).symm
+      exact ((KD.Co2Dc2.facts).2.2.2.1 0 (by norm_num) p hp).symm
     · have e : (gen 7).1 = co2Gen 1 := by simp [gen]
       rw [e, ← rep_co2Gen (k := 1) (by norm_num) ⟨Q p, (perm_facts hp).2.1⟩]
-      exact ((Certificates.certificate10503).2.2.2.1 1 (by norm_num) p hp).symm
+      exact ((KD.Co2Dc2.facts).2.2.2.1 1 (by norm_num) p hp).symm
 
 theorem act_word :
     ∀ w : List ℕ, (∀ l ∈ w, l < 8 ∧ l ≠ 5) → ∀ {p : ℕ}, p < 2300 →
@@ -91,7 +92,7 @@ theorem good_els :
     · exact act_gen (l := 4) (by norm_num) (by norm_num) hp
     · have e : els.getD 5 1 = (hw.map gen).prod := rfl
       have hw5 : ∀ x ∈ hw, x < 8 ∧ x ≠ 5 := by decide
-      have h0 := (Certificates.certificate10503).2.2.2.2.1
+      have h0 := (KD.Co2Dc2.facts).2.2.2.2.1
       unfold hwOK at h0
       rw [e, act_word hw hw5 hp]
       exact (Nat.eq_of_beq_eq_true (List.all_eq_true.1 h0 p (List.mem_range.2 hp))).symm
@@ -163,7 +164,7 @@ theorem sep_ok :
   apply Subtype.ext
   refine hB g.1 g.2 fun x hx => Fin.ext ?_
   have hxP : P x.val ∈ D.sep := by
-    rw [(Certificates.certificate10503).2.2.2.2.2]
+    rw [(KD.Co2Dc2.facts).2.2.2.2.2]
     exact List.mem_map_of_mem hx
   have h1 := hg _ hxP
   rw [act_conj g (perm_facts x.2).1] at h1
@@ -187,6 +188,6 @@ theorem k105SporAt_Co2 :
     show ¬ 2 ∣ 46575 * 3465
     norm_num
   exact @k105SporAt_of_dc2 .Co2 co2P _ _ 2300 act2 C rfl D els rfl good_els card_S hN hodd
-    sep_ok (Certificates.certificate10503).1 e
+    sep_ok (KD.Co2Dc2.facts).1 e
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F10

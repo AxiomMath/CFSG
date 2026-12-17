@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S14C13B2Weak
 public import CFSG.LargeExtraspecial.S3bThirteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -10,24 +15,6 @@ namespace CFSG.LargeExtraspecial.S14
 open Subgroup
 
 variable {O : Type*} [Group O] [Finite O]
-
-theorem exists_mem_normalizer_not_mem_of_lt_two {P S₀ : Subgroup O} (hP : IsPGroup 2 P)
-    (hlt : S₀ < P) : ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set O) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set O)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
 
 namespace WeakSetting
 
@@ -54,18 +41,6 @@ theorem mem_normalizer {h : O} (hX : h ∈ X) (ht : h * t = t * h) :
     have := W.N_norm h⁻¹ (inv_mem hX) ht' _ hn
     simpa [mul_assoc] using this
 
-omit W [Finite O] in
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup O} {g : O}
-    (hg : g ∈ normalizer (H : Set O)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_conj_iff]
-  constructor
-  · intro h
-    have := (mem_normalizer_iff.mp hg _).mp h
-    simpa [mul_assoc] using this
-  · intro h
-    exact (mem_normalizer_iff.mp hg _).mpr (by simpa [mul_assoc] using h)
-
 omit [Finite O] in
 theorem map_conj_eq_of_conj_eq {a b : O} (ha : a ∈ X) (hb : b ∈ X)
     (hab : a * t * a⁻¹ = b * t * b⁻¹) :
@@ -76,7 +51,7 @@ theorem map_conj_eq_of_conj_eq {a b : O} (ha : a ∈ X) (hb : b ∈ X)
       _ = t * (b⁻¹ * a) := by group
   have hn := W.mem_normalizer (mul_mem (inv_mem hb) ha) hc
   ext y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   have e : a⁻¹ * y * a = (b⁻¹ * a)⁻¹ * (b⁻¹ * y * b) * (b⁻¹ * a) := by group
   rw [e]
   constructor
@@ -157,13 +132,13 @@ theorem mem_map_conj_of_conj_mem {k : O} (hk : k ∈ X) (hxN : k * t * k⁻¹ �
     have hlt : S₀ < S₀ ⊔ N := by
       refine lt_of_le_of_ne le_sup_left fun h => ?_
       have hcomm : ∀ y ∈ N, x * y = y * x := fun y hy => by
-        have hy' : y ∈ S₀ ⊔ N := mem_sup_right hy
+        have hy' : y ∈ S₀ ⊔ N := Subgroup.mem_sup_right hy
         rw [← h] at hy'
         exact hxc y hy'
       rcases W.center x hxN hcomm with h' | h'
       · exact hx1 h'
       · exact hne h'
-    obtain ⟨v, hvP, hvS, hvN⟩ := exists_mem_normalizer_not_mem_of_lt_two hP hlt
+    obtain ⟨v, hvP, hvS, hvN⟩ := exists_mem_normalizer_not_mem_of_lt hP hlt
     have hle : S₀ ⊔ N ≤ X ⊓ centralizer ({t} : Set O) := sup_le (fun s hs => (hS₀C hs).1)
       fun n hn => ⟨W.N_le hn, mem_centralizer_singleton_iff.mpr (W.N_comm n hn)⟩
     have hvX : v ∈ X := (hle hvP).1
@@ -196,10 +171,10 @@ theorem mem_map_conj_of_conj_mem {k : O} (hk : k ∈ X) (hxN : k * t * k⁻¹ �
     have hlt : S₀ < S₀ ⊔ Nx := by
       refine lt_of_le_of_ne le_sup_left fun h => htNx ?_
       refine T.mem_of_commute W.t_mem fun y hy => ?_
-      have hy' : y ∈ S₀ ⊔ Nx := mem_sup_right hy
+      have hy' : y ∈ S₀ ⊔ Nx := Subgroup.mem_sup_right hy
       rw [← h] at hy'
       exact htc y hy'
-    obtain ⟨u, huP, huS, huN⟩ := exists_mem_normalizer_not_mem_of_lt_two hP hlt
+    obtain ⟨u, huP, huS, huN⟩ := exists_mem_normalizer_not_mem_of_lt hP hlt
     have hle : S₀ ⊔ Nx ≤ X ⊓ centralizer ({x} : Set O) := sup_le
       (fun s hs => ⟨(hS₀C hs).1.1, (hS₀C hs).2⟩)
       fun n hn => ⟨T.N_le hn, mem_centralizer_singleton_iff.mpr (T.N_comm n hn)⟩
@@ -236,7 +211,7 @@ theorem mem_map_conj_of_conj_mem {k : O} (hk : k ∈ X) (hxN : k * t * k⁻¹ �
   have hinj : Function.Injective (MulAut.conj (v * u)).toMonoidHom :=
     (MulAut.conj (v * u)).injective
   have hidx : (Nx ⊓ S₀).relIndex Nx = 2 := by
-    rw [hNx', ← map_conj_eq_of_mem_normalizer hg'N, ← map_inf_eq _ _ _ hinj,
+    rw [hNx', ← CFSG.map_conj_eq_of_mem_normalizer' hg'N, ← map_inf_eq _ _ _ hinj,
       relIndex_map_map_of_injective _ _ hinj, hQS]
     exact hFi
   exact htNx (T.mem_of_sq_eq_one_of_commute inf_le_left hidx W.t_mem W.tt
@@ -299,7 +274,7 @@ theorem maximal_of_not_conj {y : O} (hyN : y ∈ N) (hy1 : y ≠ 1) (hyt : y ≠
   intro P hS₀P hPC hP
   by_contra hne
   obtain ⟨n, hnP, hnS₀, hnN⟩ :=
-    exists_mem_normalizer_not_mem_of_lt_two hP (lt_of_le_of_ne hS₀P (Ne.symm hne))
+    exists_mem_normalizer_not_mem_of_lt hP (lt_of_le_of_ne hS₀P (Ne.symm hne))
   have hnX : n ∈ X := (hPC hnP).1
   have hny : n * y = y * n := mem_centralizer_singleton_iff.mp (hPC hnP).2
   have hw : ∀ s ∈ S₀, n * t * n⁻¹ * s = s * (n * t * n⁻¹) := by
@@ -348,12 +323,12 @@ theorem janko {y k : O} (hyN : y ∈ N) (hy1 : y ≠ 1) (hyt : y ≠ t)
     (hyc : ∀ h ∈ X, h * t * h⁻¹ ≠ y) (hk : k ∈ X) (hky : k * y * k⁻¹ ∈ N) :
     ∃ m ∈ X, m * t = t * m ∧ m * y * m⁻¹ = k * y * k⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases eq_one_or_eq_of_mem_zpowers W.tt (W.sq y hyN) with hy2 | hy2
+  rcases mem_zpowers_involution W.tt (W.sq y hyN) with hy2 | hy2
   swap
   ·
     refine ⟨k, hk, ?_, rfl⟩
     have h1 : (k * y * k⁻¹) * (k * y * k⁻¹) = k * t * k⁻¹ := by rw [← hy2]; group
-    rcases eq_one_or_eq_of_mem_zpowers W.tt (W.sq _ hky) with h | h
+    rcases mem_zpowers_involution W.tt (W.sq _ hky) with h | h
     · exfalso
       rw [h] at h1
       apply W.t1

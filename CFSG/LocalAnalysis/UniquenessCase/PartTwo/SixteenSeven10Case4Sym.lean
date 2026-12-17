@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10CardLem
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.WeakClosure81.SixThirteen
 public import CFSG.Sporadic.Schreier.RuElemAut
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -203,11 +204,6 @@ theorem s16c1610_rk_of_symSumOfConj {W : Type} [CommGroup W] [Finite W]
   rw [hsum, Finset.sum_congr rfl (fun Y _ => hrkY Y), Finset.sum_const, Finset.card_univ,
     smul_eq_mul, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, hXcard]
 
-private theorem s16c1610_card_gl_two_three' :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [s16c1610_card_GL_two]
-  decide
-
 private theorem s16c1610_card_gl_four_three :
     Nat.card (Matrix.GeneralLinearGroup (Fin 3) (GaloisField 2 2)) = 181440 := by
   have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
@@ -233,7 +229,7 @@ theorem s16c1610_not_concl614_of_five_seven {W : Type} [CommGroup W] [Finite W]
       omega
     subst hm
     apply h7
-    rw [hc.1, s16c1610_card_gl_two_three']
+    rw [hc.1, card_GL_three_two]
     decide
   · have hc := s16c1610_card_of_isNatGL4 h
     have hm : m = 3 := by

@@ -22,7 +22,7 @@ theorem inner_of_normalizes_maxParabolic {Γ : Type} [Group Γ] [Finite Γ] {Ks 
     ∃ k ∈ Ks, ∀ x ∈ Ks, d * x * d⁻¹ = k * x * k⁻¹ := by
   obtain ⟨e⟩ := isPSL_three_two_iff.mp hKs
   have hPK : IsMaxParabolic2 (⊤ : Subgroup ↥Ks) (P.subgroupOf Ks) :=
-    CFSG.Quasithin.SzN2.isMaxParabolic2_top_of_map hP
+    H13.L3312.isMaxParabolic2_subgroupOf hP
   have hPm : IsMaxParabolic2 (⊤ : Subgroup SL3F2) ((P.subgroupOf Ks).map e.toMonoidHom) := by
     have := (SBd3T.isMaxParabolic2_map_iff e.toMonoidHom e.injective ⊤ (P.subgroupOf Ks)).mpr hPK
     rwa [Subgroup.map_top_of_surjective _ e.surjective] at this
@@ -66,7 +66,7 @@ theorem l3TwoParabolicAut_proof : L3TwoParabolicAut := by
   obtain ⟨e⟩ := isPSL_three_two_iff.mp hKs
   have hcard : Nat.card ↥Ks = 168 := by
     rw [Nat.card_congr (e.trans (slEquivGL 3)).toEquiv]
-    exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+    exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
   have hZ : Subgroup.center ↥Ks = ⊥ := center_eq_bot_of_shape (Or.inr (Or.inl hKs))
   have hT2 : IsPGroup 2 ↥(Ts ⊓ Subgroup.normalizer (Ks : Set Γ)) := hTs.to_le inf_le_left
   have h8 := CFSG.Quasithin.H13.Lem1227Eq.autCard_le_eight_of_inner hT2 inf_le_right hZ hcard

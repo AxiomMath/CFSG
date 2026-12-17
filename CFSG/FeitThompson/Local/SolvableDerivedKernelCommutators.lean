@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Solvable
 import CFSG.FeitThompson.Foundations.SolvablePerfectTrivial
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
 import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -16,11 +18,6 @@ open Subgroup Pointwise
 open scoped commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem commutator_normal_of_sup_eq_top {H K : Subgroup X} (h : H ⊔ K = ⊤) :
-    (⁅H, K⁆ : Subgroup X).Normal := by
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← h, sup_le_iff]
-  exact ⟨Subgroup.normalizer_commutator_ge_left H K, Subgroup.normalizer_commutator_ge_right H K⟩
 
 theorem sup_eq_top_iff_mul_eq_univ (H K : Subgroup X) [H.Normal] :
     H ⊔ K = ⊤ ↔ (H : Set X) * (K : Set X) = Set.univ := by
@@ -115,7 +112,7 @@ theorem eq_commutator_of_isSolvable_of_le_commutator
       _ = _root_.commutator (X ⧸ R) := by
           rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective f hfsurj,
             ← _root_.commutator_def]
-  have : Group.IsSolvable A := isSolvable_map f H
+  have : Group.IsSolvable A := LieType.SteinbergBR.isSolvable_map f H
   have hAbot : A = ⊥ :=
     eq_bot_of_isSolvable_of_le_commutator_self A
       (le_commutator_self_of_le_commutator hsup' hinf' hc hAle)

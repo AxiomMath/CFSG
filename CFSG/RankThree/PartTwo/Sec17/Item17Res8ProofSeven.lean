@@ -99,29 +99,6 @@ theorem le_normalizer_n177 {A L : Subgroup G} {c : G}
   exact hgen hn
 
 omit [Finite G] in
-theorem commutator_commutator_le_of_rotate {N H₁ H₂ H₃ : Subgroup G}
-    (h₁ : H₁ ≤ Subgroup.normalizer (N : Set G)) (h₂ : H₂ ≤ Subgroup.normalizer (N : Set G))
-    (h₃ : H₃ ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  set K := Subgroup.normalizer (N : Set G) with hK
-  set f : ↥K →* ↥K ⧸ N.subgroupOf K := QuotientGroup.mk' (N.subgroupOf K) with hf
-  have hmap : ∀ {H : Subgroup G}, H ≤ K → (H.subgroupOf K).map K.subtype = H := fun hH => by
-    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hH]
-  have key : ∀ X : Subgroup ↥K, X.map K.subtype ≤ N ↔ X.map f = ⊥ := by
-    intro X
-    rw [Subgroup.map_eq_bot_iff, hf, QuotientGroup.ker_mk', Subgroup.map_le_iff_le_comap]
-    rfl
-  have e : ∀ {H H' H'' : Subgroup G}, H ≤ K → H' ≤ K → H'' ≤ K →
-      ⁅⁅H, H'⁆, H''⁆ =
-        (⁅⁅H.subgroupOf K, H'.subgroupOf K⁆, H''.subgroupOf K⁆).map K.subtype := by
-    intro H H' H'' hH hH' hH''
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, hmap hH, hmap hH', hmap hH'']
-  rw [e h₂ h₃ h₁, key, Subgroup.map_commutator, Subgroup.map_commutator] at h1
-  rw [e h₃ h₁ h₂, key, Subgroup.map_commutator, Subgroup.map_commutator] at h2
-  rw [e h₁ h₂ h₃, key, Subgroup.map_commutator, Subgroup.map_commutator]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-omit [Finite G] in
 theorem le_normalizer_normalClosureIn' (M : Subgroup G) (c : G) :
     M ≤ Subgroup.normalizer (normalClosureIn M c : Set G) := by
   have key : ∀ m ∈ M, normalClosureIn M c ≤
@@ -163,7 +140,7 @@ theorem commutator_le_pCoreOf_two {B Q C : Subgroup G} {c : G} (hBC : B ≤ C) (
   have hQcC : Qc ≤ C := inf_le_left.trans hQC
   have hBX : ⁅B, X⁆ ≤ O3 := by rw [Subgroup.commutator_comm]; exact hXB
   have hstep1 : ⁅⁅Qc, B⁆, X⁆ ≤ O3 := by
-    refine commutator_commutator_le_of_rotate ((hQcC.trans hCX).trans hN3)
+    refine covtwoc_three_subgroups_le ((hQcC.trans hCX).trans hN3)
       ((hBC.trans hCX).trans hN3) (hXX.trans hN3) ?_ ?_
     · exact (Subgroup.commutator_mono hBX le_rfl).trans
         (Subgroup.le_normalizer_iff_commutator_le_left.mp ((hQcC.trans hCX).trans hN3))
@@ -173,7 +150,7 @@ theorem commutator_le_pCoreOf_two {B Q C : Subgroup G} {c : G} (hBC : B ≤ C) (
     rw [Subgroup.commutator_comm, hQ]
     exact hstep1
   have hstep2 : ⁅⁅X, X⁆, Q⁆ ≤ O2 := by
-    refine commutator_commutator_le_of_rotate (hXX.trans hN2) (hXX.trans hN2)
+    refine covtwoc_three_subgroups_le (hXX.trans hN2) (hXX.trans hN2)
       ((hQC.trans hCX).trans hN2) ?_ ?_
     · exact (Subgroup.commutator_mono hXQ3 le_rfl).trans hcen
     · rw [Subgroup.commutator_comm Q X]

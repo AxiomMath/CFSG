@@ -1,44 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Small
-
-private theorem s1667_fix_card_fix_modEq {T : Type} [Group T] [Finite T] (p : ℕ) [Fact p.Prime]
-    (α : MulAut T) (m : ℕ) (hα : α ^ (p ^ m) = 1) (V : Subgroup T)
-    (hV : ∀ v ∈ V, α v ∈ V) :
-    Nat.card V ≡ Nat.card {v : V // α v = v} [MOD p] := by
-  classical
-  have : Fintype V := Fintype.ofFinite V
-  let f : Function.End V := fun d => ⟨α d, hV d d.2⟩
-  have hf : ∀ k : ℕ, ∀ d : V, ((f ^ k) d : T) = (α ^ k) d := by
-    intro k
-    induction k with
-    | zero => intro d; rfl
-    | succ k ih =>
-      intro d
-      rw [pow_succ, pow_succ]
-      show ((f ^ k) (f d) : T) = (α ^ k) (α d)
-      rw [ih]
-  have hfp : f ^ p ^ m = 1 := by
-    funext d
-    apply Subtype.ext
-    rw [hf, hα]
-    rfl
-  have := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := p) (n := m) hfp
-  rw [Nat.card_eq_fintype_card]
-  have h2 : Nat.card {d : V // α d = d} = Fintype.card f.fixedPoints := by
-    rw [Nat.card_eq_fintype_card]
-    apply Fintype.card_congr
-    exact Equiv.subtypeEquivRight (fun d => by
-      show α d = d ↔ f d = d
-      constructor
-      · intro h; exact Subtype.ext h
-      · intro h; exact congrArg Subtype.val h)
-  rw [h2]
-  exact this
 
 theorem mulAut_eq_one_of_commutator_small {W : Type} [Group W] [Finite W]
     (hcomm : ∀ x y : W, x * y = y * x) (h2 : ∀ x : W, x ^ 2 = 1) (φ : MulAut W)
@@ -79,7 +46,7 @@ theorem mulAut_eq_one_of_commutator_small {W : Type} [Group W] [Finite W]
   have hFcard : Nat.card {b : B // φ (b : W) = (b : W)} = Nat.card F :=
     Nat.card_congr (Equiv.subtypeEquivRight (fun _ => Iff.rfl))
   have hmod : Nat.card B ≡ Nat.card {b : B // φ (b : W) = (b : W)} [MOD 13] :=
-    s1667_fix_card_fix_modEq 13 φ n hφn B hBφ
+    card_fix_modEq 13 φ n hφn B hBφ
   have hdvd : Nat.card F ∣ 2 ^ k := by
     rw [← hk]
     exact Subgroup.card_subgroup_dvd_card F

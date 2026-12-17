@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Tits83.Section3D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -135,7 +137,7 @@ theorem le_normalizer_Y313 (hT : T.Normalized) :
     T.U 10 ≤ Subgroup.normalizer (T.Y313 : Set G) := by
   have hT2 : (T.shift 2).Normalized :=
     Normalized.shift (T := T) hT (s := 2) (by norm_num)
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [CFSG.LieType.Steinberg.map_conj_le_iff]
   intro x hx
   have hx' : x ∈ (T.Uprime 6 : Set G) * (T.U 7 : Set G) * (T.Uprime 8 : Set G) := by
@@ -885,7 +887,7 @@ private theorem lemma316_iii_zero (hT : T.Normalized) {x : G} (hx : x ∈ T.U 0)
       lemma316_ii (T := T) hT (show Even (0 : ℤ) from ⟨0, by norm_num⟩) hx2
     rcases hx2case with hx2a | ⟨v', hv', hv'1, hx2v'⟩
     · exact hxx (by rw [hx2a]; exact ha')
-    · obtain ⟨u3, hu3, hu3'⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot 3)
+    · obtain ⟨u3, hu3, hu3'⟩ := exists_ne_one_of_ne_bot (T.ne_bot 3)
       have hca : a * u3⁻¹ = u3⁻¹ * a :=
         T.Uprime_comm (j := 0) (k := 3) (by norm_num) (by norm_num) ha ((T.U 3).inv_mem hu3)
       have hca' : a' * u3⁻¹ = u3⁻¹ * a' :=

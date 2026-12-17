@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Semisimple
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.RankThree.PartOne.OddIso
 open Polynomial Module
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
-
-theorem natCast_odd_eq_one [CharP K 2] {p : ℕ} (hp : Odd p) : (p : K) = 1 := by
-  obtain ⟨m, rfl⟩ := hp
-  push_cast
-  rw [show (2 : K) = 0 from CharP.cast_eq_zero K 2]
-  ring
 
 @[expose] def avg (A : Module.End K V) (p : ℕ) : Module.End K V :=
   ∑ i ∈ Finset.range p, A ^ i
@@ -54,7 +49,7 @@ theorem avg_mul_self [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => pow_mul_avg hA i
   rw [h1, Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K,
-    natCast_odd_eq_one hp, one_smul]
+    cast_odd_eq_one hp, one_smul]
 
 theorem sub_one_mul_avg (hA : A ^ p = 1) : (A - 1) * avg A p = 0 := by
   rw [sub_mul, mul_avg hA, one_mul, sub_self]
@@ -67,7 +62,7 @@ theorem avg_sub_one_eq [CharP K 2] (hp : Odd p) :
   rw [Finset.sum_congr rfl h1, Finset.sum_sub_distrib]
   unfold avg
   congr 1
-  rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K, natCast_odd_eq_one hp,
+  rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K, cast_odd_eq_one hp,
     one_smul]
 
 theorem range_avg [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
@@ -89,7 +84,7 @@ theorem range_avg [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
     unfold avg
     rw [LinearMap.sum_apply]
     simp_rw [hpow]
-    rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K, natCast_odd_eq_one hp,
+    rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K, cast_odd_eq_one hp,
       one_smul]
 
 theorem ker_avg [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
@@ -114,7 +109,7 @@ theorem isCompl_ker_range [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
   exact LinearMap.IsIdempotentElem.isCompl h
 
 theorem isSemisimple [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) : A.IsSemisimple := by
-  have hpK : (p : K) ≠ 0 := by rw [natCast_odd_eq_one hp]; exact one_ne_zero
+  have hpK : (p : K) ≠ 0 := by rw [cast_odd_eq_one hp]; exact one_ne_zero
   have hsq : Squarefree (X ^ p - 1 : K[X]) := by
     have := Polynomial.separable_X_pow_sub_C (1 : K) hpK one_ne_zero
     rw [map_one] at this

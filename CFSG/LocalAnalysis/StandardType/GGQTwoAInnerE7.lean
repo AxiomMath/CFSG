@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -170,31 +173,6 @@ private lemma ggQ2xE7_isT_iff (v : GGBCV 8) :
         (Finset.univ.filter fun i => v i = -1).card = 4)) ↔ v ∈ ggQ2xE7_T :=
   Iff.rfl
 
-private lemma ggQ2xE7_Wt_eq_two {n : ℕ} {v : GGBCV n} (h : ggBCWt v = 2) :
-    ∃ a b : Fin n, a ≠ b ∧ ∃ c d : ZMod 3, c ≠ 0 ∧ d ≠ 0 ∧
-      v = c • Pi.single a 1 + d • Pi.single b 1 := by
-  unfold ggBCWt at h
-  obtain ⟨a, b, hab, ha⟩ : ∃ a b : Fin n, a ≠ b ∧
-      Finset.univ.filter (fun i => v i ≠ 0) = {a, b} := Finset.card_eq_two.mp h
-  have hma : a ∈ Finset.univ.filter (fun i => v i ≠ 0) := by rw [ha]; simp
-  have hmb : b ∈ Finset.univ.filter (fun i => v i ≠ 0) := by rw [ha]; simp
-  have hva : v a ≠ 0 := by simpa using hma
-  have hvb : v b ≠ 0 := by simpa using hmb
-  refine ⟨a, b, hab, v a, v b, hva, hvb, ?_⟩
-  funext i
-  by_cases hia : i = a
-  · subst hia
-    simp [hab]
-  · by_cases hib : i = b
-    · subst hib
-      simp [hab]
-    · have hm : i ∉ Finset.univ.filter (fun i => v i ≠ 0) := by rw [ha]; simp [hia, hib]
-      have hvi : v i = 0 := by simpa using hm
-      simp [Pi.single_eq_of_ne hia, Pi.single_eq_of_ne hib, hvi]
-
-private lemma ggQ2xE7_eq_one_or_neg_one : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by
-  decide
-
 private lemma ggQ2xE7_sum_smul_single {n : ℕ} (i : Fin n) (x : ZMod 3) :
     ∑ k, (x • (Pi.single i (1 : ZMod 3) : GGBCV n)) k = x := by
   rw [Finset.sum_eq_single i]
@@ -235,7 +213,7 @@ private lemma ggQ2xE7_T_subset_wordList : ggQ2xE7_T ⊆ ↑ggQ2xE7_wordList.toFi
   rcases hv with hvA | hv4
   · rw [ggARoots, Set.mem_ofPred_eq] at hvA
     obtain ⟨hwt, hsum⟩ := hvA
-    obtain ⟨a, b, hab, c, d, hc, hd, rfl⟩ := ggQ2xE7_Wt_eq_two hwt
+    obtain ⟨a, b, hab, c, d, hc, hd, rfl⟩ := ggQ2x_Wt_eq_two hwt
     have hsum' : c + d = 0 := by
       have h := hsum
       simp only [Pi.add_apply] at h
@@ -250,7 +228,7 @@ private lemma ggQ2xE7_T_subset_wordList : ggQ2xE7_T ⊆ ↑ggQ2xE7_wordList.toFi
       simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       exact ggQ2xE7_sc1 c _ _
     rw [hfac]
-    rcases ggQ2xE7_eq_one_or_neg_one c hc with hc1 | hc1
+    rcases omm_sign_eq c hc with hc1 | hc1
     · rw [hc1, one_smul]
       exact ggQ2xE7_sub_mem a b hab
     · rw [hc1]
@@ -267,7 +245,7 @@ private lemma ggQ2xE7_T_subset_wordList : ggQ2xE7_T ⊆ ↑ggQ2xE7_wordList.toFi
       funext i
       by_cases hi : v i = 1
       · simp [hi]
-      · rcases ggQ2xE7_eq_one_or_neg_one (v i) (hnz i) with h | h
+      · rcases omm_sign_eq (v i) (hnz i) with h | h
         · exact absurd h hi
         · simp [h]
     have hvS : (fun i => if v i = 1 then (1 : ZMod 3) else -1) =
@@ -435,7 +413,7 @@ private lemma ggQ2xE7_det_ne_zero :
   exact one_ne_zero hdet.symm
 
 private lemma ggQ2xE7_D_coroot_li : LinearIndependent (ZMod 3) ggQ2xE7_D.coroot := by
-  refine linearIndependent_of_det_ne_zero ggQ2xE7_D.coroot ggQ2xE7_D.root ?_
+  refine alg_linearIndependent_of_det_ne_zero ggQ2xE7_D.coroot ggQ2xE7_D.root ?_
   have h : (Matrix.of fun i j => ggQ2xE7_D.root i (ggQ2xE7_D.coroot j)) =
       (Matrix.of fun i j => (CartanMatrix.E 7 i j : ZMod 3)) := by
     ext i j; exact ggQ2xE7_D.pairing i j
@@ -522,7 +500,7 @@ private lemma ggQ2xE7_resHom_injective : Function.Injective ggQ2xE7_resHom := by
         rw [map_add, map_smul]
     _ = h.1 v := by rw [ggQ2xE7_proj_spec]
 
-private lemma ggQ2xE7_ggBCRefl_apply (c : GGBCV 8) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV 8) :
+public lemma ggQ2xE7_ggBCRefl_apply (c : GGBCV 8) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV 8) :
     ggBCRefl c hc v = v - (2 / (c ⬝ᵥ c) * (c ⬝ᵥ v)) • c := by
   erw [ggBCRefl, Module.reflection_apply]
   erw [LinearMap.smul_apply, ggQ2xE7_ggBCDot_apply, smul_eq_mul]
@@ -590,22 +568,16 @@ private lemma ggQ2xE7_resHom_refl (k : Fin 7) (hc : ggQ2xE7_z k ⬝ᵥ ggQ2xE7_z
   rw [hkk]
   rw [show (2 : ZMod 3) / 2 = 1 by decide +kernel, one_mul]
 
-private lemma ggQ2xE7_two_div_eq_neg (x : ZMod 3) (hx : x ≠ 0) : (2 : ZMod 3) / x = -x := by
-  revert hx; revert x; decide +kernel
-
 private lemma ggQ2xE7_scalar_refl (vi ci A B : ZMod 3) :
     vi - (-A * B) * ci = vi + (A * B) * ci := by
   revert vi ci A B; decide +kernel
 
 private lemma ggQ2xE7_refl_apply (c : GGBCV 8) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV 8) :
     ggBCRefl c hc v = v + ((c ⬝ᵥ c) * (c ⬝ᵥ v)) • c := by
-  rw [ggQ2xE7_ggBCRefl_apply, ggQ2xE7_two_div_eq_neg (c ⬝ᵥ c) hc]
+  rw [ggQ2xE7_ggBCRefl_apply, ggQ2_DW_two_div (c ⬝ᵥ c) hc]
   ext i
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact ggQ2xE7_scalar_refl (v i) (c i) (c ⬝ᵥ c) (c ⬝ᵥ v)
-
-private lemma ggQ2xE7_iso_scalar : ∀ r d p q : ZMod 3, d * d = 1 →
-    r + d * p * q + d * q * (p + d * p * d) = r := by decide
 
 private lemma ggQ2xE7_refl_isometry (c : GGBCV 8) (hc : c ⬝ᵥ c ≠ 0) (x y : GGBCV 8) :
     (ggBCRefl c hc x) ⬝ᵥ (ggBCRefl c hc y) = x ⬝ᵥ y := by
@@ -614,7 +586,7 @@ private lemma ggQ2xE7_refl_isometry (c : GGBCV 8) (hc : c ⬝ᵥ c ≠ 0) (x y :
   rw [ggQ2xE7_refl_apply, ggQ2xE7_refl_apply]
   simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   rw [dotProduct_comm (c : GGBCV 8) x, dotProduct_comm (c : GGBCV 8) y]
-  rw [ggQ2xE7_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
+  rw [ggQ2x_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
 
 private lemma ggQ2xE7_conj_refl (b : GGBCV 8 ≃ₗ[ZMod 3] GGBCV 8)
     (hb : ∀ x y, (b x) ⬝ᵥ (b y) = x ⬝ᵥ y)
@@ -680,7 +652,7 @@ private lemma ggQ2xE7_wordProd_mem_weyl (js : List (Fin 7)) :
   induction js with
   | nil => exact Subgroup.one_mem _
   | cons j js ih =>
-    exact Subgroup.mul_mem _ ih (ggQ2xQ_simpleRefl_mem_weyl ggQ2xE7_D (ggQ2xE7_idx j))
+    exact Subgroup.mul_mem _ ih (ggQ2x_simpleRefl_mem_weyl ggQ2xE7_D (ggQ2xE7_idx j))
 
 private lemma ggQ2xE7_foldl_eq_wordProd (js : List (Fin 7)) (v : ggQ2xE7_D.V) :
     js.foldl (fun v j => ggQ2xE7_D.simpleRefl (ggQ2xE7_idx j) v) v =
@@ -849,7 +821,7 @@ private lemma ggQ2xE7_resHomD_apply (g : ggQ2xE7_K) (x : ggQ2xE7_H) :
     ggQ2xE7_resHomD g (ggQ2xE7_vec x) = ggQ2xE7_vec (ggQ2xE7_resHom g x) := by
   change ggLinConj ggQ2xE7_tauD (ggQ2xE7_resHom g) (ggQ2xE7_vec x) =
     ggQ2xE7_vec (ggQ2xE7_resHom g x)
-  rw [ggLinConj_apply, show ggQ2xE7_vec x = ggQ2xE7_tauD x from rfl,
+  rw [ggQ2xT_apply, show ggQ2xE7_vec x = ggQ2xE7_tauD x from rfl,
     LinearEquiv.symm_apply_apply]
   rfl
 
@@ -925,10 +897,6 @@ private lemma ggQ2xE7_root_eq (k : ggQ2xE7_D.ι) (y : ggQ2xE7_D.V) :
     ggQ2xE7_D.root k y = ggQ2xE7_z (ggQ2xE7_idx_inv k) ⬝ᵥ ggQ2xE7_val y := by
   show ggBCDot (ggQ2xE7_z (ggQ2xE7_idx_inv k)) (ggQ2xE7_val y) = _
   rw [ggQ2xE7_ggBCDot_apply]
-
-private lemma ggQ2xE7_val_refl_apply (v : GGBCV 8) (hc : v ⬝ᵥ v ≠ 0) (y : GGBCV 8) :
-    ggBCRefl v hc y = y - (2 / (v ⬝ᵥ v) * (v ⬝ᵥ y)) • v :=
-  ggQ2xE7_ggBCRefl_apply v hc y
 
 private lemma ggQ2xE7_resHomD_refl_apply (v : GGBCV 8) (hv : v ∈ ggQ2xE7_T)
     (hc : v ⬝ᵥ v ≠ 0) (x : ggQ2xE7_D.V) :
@@ -1105,14 +1073,6 @@ private lemma ggQ2xE7_reflGp_mem_T :
 
 
 
-private lemma ggQ2xE7_conj_simpleRefl_D_inv (k : ggQ2xE7_D.ι)
-    {w : ggQ2xE7_D.V ≃ₗ[ZMod 3] ggQ2xE7_D.V} (hw : w ∈ ggQ2xE7_D.weyl)
-    (hc : ggQ2xE7_val (w (ggQ2xE7_D.coroot k)) ⬝ᵥ ggQ2xE7_val (w (ggQ2xE7_D.coroot k)) ≠ 0) :
-    w * ggQ2xE7_D.simpleRefl k * w⁻¹ =
-      ggQ2xE7_resHomD ⟨ggBCRefl (ggQ2xE7_val (w (ggQ2xE7_D.coroot k))) hc,
-        ggQ2xE7_refl_mem_K _ (ggQ2xE7_orbit_mem_T w hw k) hc⟩ :=
-  ggQ2xE7_conj_simpleRefl_D_symm k hw hc
-
 private lemma ggQ2xE7_resHomD_TK :
     ggQ2xE7_resHomD '' ggQ2xE7_TK = ggQ2xQ_isConjRefl ggQ2xE7_D := by
   refine le_antisymm ?_ ?_
@@ -1141,7 +1101,7 @@ private lemma ggQ2xE7_resHomD_TK :
       subst hcv
       exact (ggQ2xE7_ggBCRefl_hc _ hc' hc).symm
     rw [hEq]
-    exact (ggQ2xE7_conj_simpleRefl_D_inv k hw hc').symm
+    exact (ggQ2xE7_conj_simpleRefl_D k hw hc').symm
   · rintro t ⟨k, w, hw, rfl⟩
     obtain ⟨W, hW, hWres⟩ := ggQ2xE7_resHomD_weyl_subset hw
     refine ⟨W * ⟨ggBCRefl (ggQ2xE7_z (ggQ2xE7_idx_inv k)) (ggQ2xE7_z_hc _),

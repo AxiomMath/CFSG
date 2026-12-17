@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TD
 public import CFSG.Sporadic.Schreier.TitsAutD
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ExcTitsGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -12,46 +16,15 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Certificates CFSG.Certificates.Native CFSG
   CFSG.Monster.B.Co2.Native CFSG.Certificates.ChainArrays
 open scoped commutatorElement
 
-theorem mem_titsS_of_mem_normalizer614
-    {d : Equiv.Perm (Fin 1755)} (hd : d ∈ titsD)
-    (hn : d ∈ Subgroup.normalizer (titsS : Set (Equiv.Perm (Fin 1755)))) : d ∈ titsS := by
-  have hzc : d * titsZ * d⁻¹ ∈
-      ((Subgroup.center titsS).map titsS.subtype : Set (Equiv.Perm (Fin 1755))) := by
-    have hmem : d * titsZ * d⁻¹ ∈ titsS := (Subgroup.mem_normalizer_iff.mp hn _).mp titsZ_mem_titsS
-    refine ⟨⟨_, hmem⟩, Subgroup.mem_center_iff.mpr fun s => Subtype.ext ?_, rfl⟩
-    have hs' : d⁻¹ * s * d ∈ titsS := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) s).mp s.2
-      simpa using this
-    have hzs := Subgroup.mem_centralizer_iff.mp titsZ_mem_centralizer_S _ hs'
-    show (s : Equiv.Perm (Fin 1755)) * (d * titsZ * d⁻¹) = d * titsZ * d⁻¹ * s
-    calc (s : Equiv.Perm (Fin 1755)) * (d * titsZ * d⁻¹)
-        = d * ((d⁻¹ * s * d) * titsZ) * d⁻¹ := by group
-      _ = d * (titsZ * (d⁻¹ * s * d)) * d⁻¹ := by rw [hzs]
-      _ = d * titsZ * d⁻¹ * s := by group
-  rw [titsS_center] at hzc
-  have hz : d * titsZ * d⁻¹ = titsZ := by
-    rcases hzc with h | h
-    · exfalso
-      apply titsZ_ne_one
-      have := congrArg (fun x => d⁻¹ * x * d) h
-      simpa [mul_assoc] using this
-    · exact h
-  have hdH : d ∈ titsH := by
-    rw [← titsD_centralizer_z]
-    refine ⟨hd, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    calc d * titsZ = d * titsZ * d⁻¹ * d := by group
-      _ = titsZ * d := by rw [hz]
-  exact mem_titsS_of_normalizes614 hdH fun s hs => (Subgroup.mem_normalizer_iff.mp hn s).mp hs
-
 theorem pCoreOf_titsH_le614 :
     CFSG.Open.pCoreOf 2 titsH ≤ titsJ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSH := titsS_le_titsH
   have hS2 : IsPGroup 2 (titsS.subgroupOf titsH) := IsPGroup.of_card (n := 11) (by
-    rw [card_subgroupOf_eq hSH, titsQS_facts.2.2.2]; norm_num)
+    rw [natCard_subgroupOf hSH, titsQS_facts.2.2.2]; norm_num)
   have hidx : (titsS.subgroupOf titsH).index = 5 := by
     have := (titsS.subgroupOf titsH).card_mul_index
-    rw [card_subgroupOf_eq hSH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at this
+    rw [natCard_subgroupOf hSH, titsQS_facts.2.2.2, titsQH_facts.2.2.2] at this
     omega
   let P : Sylow 2 titsH := hS2.toSylow (by rw [hidx]; decide)
   have : (CFSG.Open.pCore 2 titsH).Normal := CFSG.LieType.BorelTits.pCore_normal 2
@@ -74,7 +47,7 @@ theorem eq_titsH_of_relIndex_five614
   classical
   set S' := titsS.subgroupOf P with hS'
   have hS'2 : IsPGroup 2 S' := IsPGroup.of_card (n := 11) (by
-    rw [card_subgroupOf_eq hSP, titsQS_facts.2.2.2]; norm_num)
+    rw [natCard_subgroupOf hSP, titsQS_facts.2.2.2]; norm_num)
   have hcore := commutator_le_normalCore_of_index_five614 hS'2 h5
   set C₀ := S'.normalCore.map P.subtype with hC₀
   have hRC₀ : titsR ≤ C₀ := by
@@ -139,18 +112,18 @@ theorem eq_titsH_of_relIndex_five614
   apply Subgroup.eq_of_le_of_card_ge hPH
   have hcardP : Nat.card P = 10240 := by
     have := S'.card_mul_index
-    rw [card_subgroupOf_eq hSP, titsQS_facts.2.2.2, show S'.index = 5 from h5] at this
+    rw [natCard_subgroupOf hSP, titsQS_facts.2.2.2, show S'.index = 5 from h5] at this
     omega
   rw [hcardP, titsQH_facts.2.2.2]
 
 theorem titsGen1_not_mem_titsD614
     : titsGen 1 ∉ titsD := fun h =>
-  titsGen1_not_mem (mem_titsS_of_mem_normalizer614 h titsGen1_mem_normalizer)
+  titsGen1_not_mem (Sporadic.Schreier.Tits.mem_titsS_of_normalizes_D h titsGen1_mem_normalizer)
 
 theorem mem_normalizer_of_closure614 {X : Set (Equiv.Perm (Fin 1755))}
     {g : Equiv.Perm (Fin 1755)} (h : ∀ x ∈ X, g * x * g⁻¹ ∈ Subgroup.closure X) :
     g ∈ Subgroup.normalizer ((Subgroup.closure X : Subgroup _) : Set (Equiv.Perm (Fin 1755))) := by
-  apply mem_normalizer_of_conj
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   have hle : Subgroup.closure X ≤ (Subgroup.closure X).comap (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.closure_le]
     intro x hx
@@ -222,7 +195,7 @@ theorem titsJ_le_of_wc614
       have huT : u ∈ Tst := hUT huU
       have huA : u ∈ titsA := hTA huT
       have huS : u ∈ Subgroup.normalizer (titsS : Set (Equiv.Perm (Fin 1755))) := by
-        apply mem_normalizer_of_conj
+        apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
         intro s hs
         rw [← hTD]
         exact ⟨Tst.mul_mem (Tst.mul_mem huT (hST hs)) (Tst.inv_mem huT),
@@ -235,7 +208,7 @@ theorem titsJ_le_of_wc614
         have ha' : (⟨titsGen 1, ha₁A⟩ : titsA)⁻¹ ∉ titsD.subgroupOf titsA := fun h =>
           titsGen1_not_mem_titsD614 (Subgroup.mem_subgroupOf.mp (by simpa using inv_mem h))
         exact h2.mpr (iff_of_false hu' ha')
-      have hs₀S : u * (titsGen 1)⁻¹ ∈ titsS := mem_titsS_of_mem_normalizer614 hs₀D
+      have hs₀S : u * (titsGen 1)⁻¹ ∈ titsS := Sporadic.Schreier.Tits.mem_titsS_of_normalizes_D hs₀D
         (mul_mem huS (inv_mem titsGen1_mem_normalizer))
       set s₀ := u * (titsGen 1)⁻¹ with hs₀
       have hus : u = s₀ * titsGen 1 := by rw [hs₀]; group

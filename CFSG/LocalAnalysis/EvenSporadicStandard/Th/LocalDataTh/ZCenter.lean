@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.ZCenterB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.FinalAa
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalG3
 public import Certificates.Certificate24215
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -91,9 +92,9 @@ theorem center_quotient_J :
     have hst : ⁅s, t⁆ ∈ AaJ := mem_comm_of_mem (hsc t htS)
     have hcS : nf 0 vZ ∈ S := nf_mem_S 0 vZ
     have hconj : ∀ x ∈ AaJ, nf 0 vZ * x * (nf 0 vZ)⁻¹ ∈ AaJ := fun x hx =>
-      W2.conj_mem_of_conj_B (W.conj_mem_B_of_normalizes_S (mem_iff_conj_of_mem hcS)) x hx
+      W2.conj_mem_of_conj_B (W.conj_mem_B_of_normalizes_S (lf_conj_mem_iff hcS)) x hx
     have e : ⁅s, t⁆ = nf 0 vZ * ⁅(nf 0 vZ)⁻¹ * s, t⁆ * (nf 0 vZ)⁻¹ * ⁅nf 0 vZ, t⁆ := by
-      have h := comm_mul_left_eq (nf 0 vZ) ((nf 0 vZ)⁻¹ * s) t
+      have h := commutatorElement_mul_left_eq_conj_mul (nf 0 vZ) ((nf 0 vZ)⁻¹ * s) t
       rwa [mul_inv_cancel_left] at h
     apply hnot
     have h3 : nf 0 vZ * ⁅(nf 0 vZ)⁻¹ * s, t⁆ * (nf 0 vZ)⁻¹ ∈ AaJ := hconj _ hβ

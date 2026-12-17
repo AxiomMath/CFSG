@@ -69,10 +69,6 @@ theorem exists_mat_conjT {T : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 → 
         rfl }
   exact ⟨LinearMap.toMatrix' L, fun v => LinearMap.toMatrix'_mulVec L v⟩
 
-theorem mat_conj_mulVec (g X : StatedSp 2 K) (x : Fin 2 ⊕ Fin 2 → K) :
-    mat 2 K (g * X * g⁻¹) *ᵥ x = mat 2 K g *ᵥ (mat 2 K X *ᵥ (mat 2 K g⁻¹ *ᵥ x)) := by
-  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-
 theorem mulVec_e0_apply (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (a : Fin 2 ⊕ Fin 2) :
     (X *ᵥ Pi.single (.inl 0) 1) a = X a (.inl 0) := by
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
@@ -125,7 +121,7 @@ theorem conj_mem_gammaW {τ : MulAut W} (hτH : ∀ h ∈ H, τ * h * τ⁻¹ �
     rintro _ ⟨h, hh, rfl⟩
     exact conj_mem_inf_stabW hτH hU hh
   have h1 := perfectCore_mono hle
-  rw [CFSG.Quasithin.Vol2.KGNat.perfectCore_map _ (MulAut.conj τ).injective] at h1
+  rw [H13.F431.perfectCore_map_of_injective _ (MulAut.conj τ).injective] at h1
   exact h1 ⟨x, hx, rfl⟩
 
 end C11P9B

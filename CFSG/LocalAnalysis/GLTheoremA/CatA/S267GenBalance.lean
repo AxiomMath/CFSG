@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267RankAut
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S4.PGroupCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -21,41 +24,12 @@ open scoped commutatorElement
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
 omit [Finite Ω] in
-private theorem map_conj_one (K : Subgroup Ω) : K.map (MulAut.conj (1 : Ω)).toMonoidHom = K := by
-  ext x
-  simp
-
-omit [Finite Ω] in
-private theorem map_conj_map_conj (K : Subgroup Ω) (a b : Ω) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite Ω] in
-private theorem map_conj_eq_of_mem_normalizer {K : Subgroup Ω} {a : Ω}
-    (ha : a ∈ Subgroup.normalizer (K : Set Ω)) : K.map (MulAut.conj a).toMonoidHom = K := by
-  have h := CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_iff_gLBConj_eq.1 (Subgroup.inv_mem _ ha)
-  simpa only [GLBConj, inv_inv] using h
-
-omit [Finite Ω] in
 private theorem glaPComponent_map_conj {p : ℕ} {X K : Subgroup Ω} (hK : GLAPComponent p X K)
     {g : Ω} (hg : g ∈ Subgroup.normalizer (X : Set Ω)) :
     GLAPComponent p X (K.map (MulAut.conj g).toMonoidHom) := by
   have h := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hK g⁻¹
   rw [CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_iff_gLBConj_eq.1 (Subgroup.inv_mem _ hg)] at h
   simpa only [GLBConj, inv_inv] using h
-
-omit [Finite Ω] in
-private theorem conj_mem_closureIn {I H : Subgroup Ω} {g u : Ω} (hg : g ∈ H)
-    (hu : u ∈ closureIn I H) : g * u * g⁻¹ ∈ closureIn I H := by
-  have hle : closureIn I H ≤ (closureIn I H).comap (MulAut.conj g).toMonoidHom := by
-    refine iSup₂_le fun a ha => ?_
-    rw [← Subgroup.map_le_iff_le_comap, map_conj_map_conj]
-    exact le_iSup₂_of_le (g * a) (H.mul_mem hg ha) le_rfl
-  exact hle hu
 
 omit [Finite Ω] in
 private theorem not_le_centralizer_self {K : Subgroup Ω} (hK : CFSG.Open.IsQuasisimple ↥K) :
@@ -66,7 +40,7 @@ private theorem not_le_centralizer_self {K : Subgroup Ω} (hK : CFSG.Open.IsQuas
     calc K = ⁅K, K⁆ := hperf.symm
       _ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 h
   exact (Subgroup.nontrivial_iff_ne_bot K).1
-    (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hK) hbot
+    (ComponentClassification.Quasisimple.nontrivial hK) hbot
 
 private theorem commutator_eq_bot_of_isComponentOf {X K₁ K₂ : Subgroup Ω}
     (h₁ : CFSG.Open.IsComponentOf K₁ X) (h₂ : CFSG.Open.IsComponentOf K₂ X) (hne : K₁ ≠ K₂) :
@@ -80,23 +54,12 @@ private theorem commutator_eq_bot_of_isComponentOf {X K₁ K₂ : Subgroup Ω}
         (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 h))
   · exact h
 
-private theorem glaPPrimeCore_ne_top {p : ℕ} (hp : p.Prime) {X L : Subgroup Ω}
-    (hL : GLAPComponent p X L) : GLAPPrimeCore p ↥L ≠ ⊤ := by
-  intro htop
-  have := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial
-    (isQuasisimple_pQuot_of_glaPComponent hp hL)
-  have hsub : Subsingleton (PQuot p L) := by
-    show Subsingleton (↥L ⧸ GLAPPrimeCore p ↥L)
-    rw [htop]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton _ hsub
-
 private theorem mem_centralizer_of_centMod {p : ℕ} (hp : p.Prime) {X L : Subgroup Ω}
     (hL : GLAPComponent p X L) (hq : CFSG.Open.IsQuasisimple ↥L) {g : Ω} (hc : CentMod p L g) :
     g ∈ Subgroup.centralizer (L : Set Ω) := by
   have : Group.IsPerfect ↥L := ⟨hq.1⟩
   have hOZ : GLAPPrimeCore p ↥L ≤ Subgroup.center ↥L :=
-    le_center_of_normal_of_isQuasisimple hq inferInstance (glaPPrimeCore_ne_top hp hL)
+    le_center_of_normal_of_isQuasisimple hq inferInstance (Y10F.glaPPrimeCore_ne_top hp hL)
   let σ : ↥L →* ↥L := ((Subgroup.normalizerMonoidHom (H := L)) ⟨g, hc.1⟩).toMonoidHom
   have hσ : ∀ y : ↥L, ((σ y : ↥L) : Ω) = g * (y : Ω) * g⁻¹ := fun y => rfl
   have hdisp : ∀ y : ↥L, y⁻¹ * σ y ∈ Subgroup.center ↥L := by
@@ -128,7 +91,7 @@ private theorem isComponentOf_of_glaPComponent {Q : TauCeti.LieTypeIndex → Pro
     CFSG.Open.IsComponentOf K (S ⊓ Subgroup.centralizer ({x} : Set Ω)) := by
   have hp := H.pPrime
   obtain ⟨d, hdq, hQd, ⟨e⟩⟩ := H.lie
-  have hperf : Group.IsPerfect ↥S := ⟨S267.perfect_of_commutator_self_eq H.perfect⟩
+  have hperf : Group.IsPerfect ↥S := ⟨commutator_top_of_perfect H.perfect⟩
   have hBN : (⊤ : Subgroup Ω) ≤ Subgroup.normalizer (S : Set Ω) :=
     (Subgroup.normalizer_eq_top_iff.2 H.normal).ge
   set b : ↥(⊤ : Subgroup Ω) := ⟨x, Subgroup.mem_top x⟩ with hb
@@ -146,7 +109,7 @@ private theorem isComponentOf_of_glaPComponent {Q : TauCeti.LieTypeIndex → Pro
   have hβ1 : β ≠ 1 := by
     intro h1
     rw [hβ, CFSG.normalizerToCenterQuotientAut_eq_one_iff hperf hBN b] at h1
-    exact hxS (centMod_iff.1 (centMod_of_mem_centralizer h1.2))
+    exact hxS (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer h1.2))
   have hfix : (fixSubgroup α).map S.subtype = S ⊓ Subgroup.centralizer ({x} : Set Ω) :=
     CFSG.map_eqLocus_normalizerMonoidHom S (hBN b.2)
   obtain ⟨K₀, hK₀, rfl⟩ := exists_glaPComponent_map_central hp S.subtype (X := fixSubgroup α)
@@ -200,8 +163,8 @@ private theorem commutator_mem_sup_inf {U V : Subgroup Ω} {d : Ω}
     · calc d * v * d⁻¹ = (d * u * d⁻¹)⁻¹ * ((d * u * d⁻¹) * (d * v * d⁻¹)) := by group
         _ = (d * u * d⁻¹)⁻¹ * (u * v) := by rw [hprod]
         _ = (u⁻¹ * (d * u * d⁻¹))⁻¹ * v := by group
-  obtain ⟨u₁, hu₁, v₁, hv₁, rfl⟩ := CFSG.QuasithinUnique.mem_sup_of_commute hUV hx.1
-  obtain ⟨u₂, hu₂, v₂, hv₂, rfl⟩ := CFSG.QuasithinUnique.mem_sup_of_commute hUV hy.1
+  obtain ⟨u₁, hu₁, v₁, hv₁, rfl⟩ := mem_sup_of_comm hUV hx.1
+  obtain ⟨u₂, hu₂, v₂, hv₂, rfl⟩ := mem_sup_of_comm hUV hy.1
   obtain ⟨z, hz, hzu, hzv⟩ := key hu₁ hv₁ hx.2
   obtain ⟨w, hw, hwu, hwv⟩ := key hu₂ hv₂ hy.2
   have hsplit : ⁅u₁ * v₁, u₂ * v₂⁆ = ⁅u₁, u₂⁆ * ⁅v₁, v₂⁆ := by
@@ -249,7 +212,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
   have hB'el := hFB.1
   have hdp : d ^ p = 1 := hB'el.2 d hdB'
   have hd₁p : d₁ ^ p = 1 := hB'el.2 d₁ hd₁
-  have hdd₁ : d * d₁ = d₁ * d := isElemAbelian_commute hB'el hdB' hd₁
+  have hdd₁ : d * d₁ = d₁ * d := RankThreeUC.S15.tiPair_comm hB'el hdB' hd₁
   have hBB' : Nat.card B ≤ Nat.card B' := by
     rcases hFB.2.2 with h | ⟨h, -⟩
     · rw [h]
@@ -268,7 +231,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
     · exact Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.2 hdd₁)
   set P : Subgroup Ω := Subgroup.zpowers d
   have hPX : P ≤ Subgroup.normalizer (X : Set Ω) := Subgroup.zpowers_le.2 hdX
-  have hPp : IsPGroup p P := (isPGroup_of_isElemAbelian hB'el).to_le (Subgroup.zpowers_le.2 hdB')
+  have hPp : IsPGroup p P := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB'el).to_le (Subgroup.zpowers_le.2 hdB')
   have hbal := glaPLayer_inf_centralizer_le hp (hLB Ω p hp) (H.kGroup.subgroup (X ⊔ P)) hPp hPX
   have hJX : J ≤ X := le_inf (hJ.1.trans inf_le_left) fun j hj =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hd₁C j hj)
@@ -295,7 +258,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
     fun a ha => glaPComponent_map_conj hK (hPX ha)
   have hUE : U ≤ GLAPLayer p X := iSup₂_le fun a ha => le_sSup (hconjK a ha)
   have hVE : V ≤ GLAPLayer p X := sSup_le fun K' hK' => le_sSup hK'.1
-  have hKU : K ≤ U := le_iSup₂_of_le (1 : Ω) P.one_mem (map_conj_one K).ge
+  have hKU : K ≤ U := le_iSup₂_of_le (1 : Ω) P.one_mem (conj_map_one K).ge
   have hUV : U ≤ Subgroup.centralizer (V : Set Ω) := by
     refine iSup₂_le fun a ha => ?_
     rw [Subgroup.le_centralizer_iff]
@@ -311,7 +274,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
       exact le_sup_of_le_left (le_iSup₂_of_le a ha le_rfl)
     · exact le_sup_of_le_right (le_sSup ⟨hK', fun a ha he => h ⟨a, ha, he⟩⟩)
   have hdU : ∀ u ∈ U, d * u * d⁻¹ ∈ U := fun u hu =>
-    conj_mem_closureIn (Subgroup.mem_zpowers d) hu
+    CFSG.LocalAnalysis.GLTheoremA.y5x_kSub_conj_mem (Subgroup.mem_zpowers d) hu
   have hdV : ∀ v ∈ V, d * v * d⁻¹ ∈ V := by
     have hle : V ≤ V.comap (MulAut.conj d).toMonoidHom := by
       refine sSup_le fun K' hK' => ?_
@@ -319,7 +282,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
       refine le_sSup ⟨glaPComponent_map_conj hK'.1 hdX, fun a ha he => hK'.2 (d⁻¹ * a)
         (P.mul_mem (P.inv_mem (Subgroup.mem_zpowers d)) ha) ?_⟩
       have h := congrArg (Subgroup.map (MulAut.conj d⁻¹).toMonoidHom) he
-      rwa [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+      rwa [UniquenessCase.UC22.uc22p22d_map_conj_map_conj, UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one] at h
     exact fun v hv => hle hv
   set W : Subgroup Ω := (U ⊔ V) ⊓ C
   have hWS : W ≤ S ⊓ C := inf_le_inf_right _ ((sup_le hUE hVE).trans (hEX.trans inf_le_left))
@@ -361,7 +324,7 @@ theorem genStep4On_of_leaves {Q : TauCeti.LieTypeIndex → Prop}
   by_cases hdK : d ∈ Subgroup.normalizer (K : Set Ω)
   ·
     have hUK : U ≤ K := iSup₂_le fun a ha =>
-      (map_conj_eq_of_mem_normalizer (Subgroup.zpowers_le.2 hdK ha)).le
+      (map_conj_eq_self (Subgroup.zpowers_le.2 hdK ha)).le
     rw [Subgroup.eq_of_le_of_card_ge (hJU.trans hUK) hKJ]
     exact hK
   ·

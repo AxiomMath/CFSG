@@ -151,20 +151,6 @@ theorem mul_self_eq_one_of_mem_last (hσ : ∀ c, σ (σ c) = c) {k : Fin (n / 2
     fin_cases i <;> fin_cases j <;>
       simp [toBlock, Matrix.mul_apply, Fin.sum_univ_two, h1, h2, h3, CharTwo.add_self_eq_zero]
 
-omit [CharP F 2] in
-theorem isBlk_commute_diagonal {blk : Fin n → ℕ} {M : Matrix (Fin n) (Fin n) F}
-    (hM : IsBlk blk M) {d : Fin n → F} (hd : ∀ a b, blk a = blk b → blk a ≠ 0 → d a = d b) :
-    M * Matrix.diagonal d = Matrix.diagonal d * M := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  by_cases h : blk a = blk b ∧ blk a ≠ 0
-  · rw [hd a b h.1 h.2, mul_comm]
-  · rw [hM a b h]
-    by_cases hab : a = b
-    · subst hab
-      exact mul_comm _ _
-    · rw [Matrix.one_apply_ne hab, zero_mul, mul_zero]
-
 theorem centralizer_map_conj {G : Type*} [Group G] (g : G) (H : Subgroup G) :
     Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
       (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom := by
@@ -358,8 +344,8 @@ theorem ggRootLevi_weylAction (hν : GGWeylLift (Unitary.rootDatum hF 6) ν)
       (ggRootLevi (Unitary.rootDatum hF 6) (Pi.single i 1)).map
         (MulAut.conj (ν w)).toMonoidHom := by
   have hact := ggStdPos_actsAs_weylLift hν w
-  rw [ggRootLevi, ggRootLevi, Subgroup.map_sup, hact _ (single_mem_roots i),
-    hact _ (neg_single_mem_roots i), map_neg]
+  rw [ggRootLevi, ggRootLevi, Subgroup.map_sup, hact _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i),
+    hact _ (SeitzReduction.F4Pilot.neg_single_mem_roots i), map_neg]
 
 theorem ggOTwoPrime_centralizer_diagFix (hν : GGWeylLift (Unitary.rootDatum hF 6) ν)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ f - 1)

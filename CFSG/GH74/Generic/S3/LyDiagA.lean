@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S3.LyRank3
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.Generic.S45.PumpC1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,12 +17,6 @@ open scoped commutatorElement
 section
 
 variable {H : Type} [Group H]
-
-theorem mul_comm_of_commutator_eq_bot' {A B : Subgroup H} (h : ⁅A, B⁆ = ⊥) {a b : H} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
 
 variable [Finite H]
 
@@ -35,9 +31,9 @@ theorem eq_or_eq_conj_of_gen4 (hH : Gen4 H) {L : Subgroup H} (hL : CFSG.IsCompon
   have hJL' : ⁅J, conjSub t⁻¹ L⁆ = ⊥ :=
     (CFSG.LocalCores.distinct_components_commute hJ hL').resolve_left hcon.2
   exact not_gen4_of_three_commuting_quasisimple (A := L) (B := conjSub t⁻¹ L) (J := J) hL.1 hL'.1 hJ.1
-    (fun a ha b hb => mul_comm_of_commutator_eq_bot' hAB ha hb)
-    (fun a ha j hj => (mul_comm_of_commutator_eq_bot' hJL hj ha).symm)
-    (fun b hb j hj => (mul_comm_of_commutator_eq_bot' hJL' hj hb).symm) hH
+    (fun a ha b hb => comm_of_commutator_eq_bot hAB ha hb)
+    (fun a ha j hj => (comm_of_commutator_eq_bot hJL hj ha).symm)
+    (fun b hb j hj => (comm_of_commutator_eq_bot hJL' hj hb).symm) hH
 
 omit [Finite H] in
 theorem eq_range_swapDiag_of_subnormal {t : H} (ht : orderOf t = 2) {L : Subgroup H}
@@ -55,12 +51,12 @@ theorem eq_range_swapDiag_of_subnormal {t : H} (ht : orderOf t = 2) {L : Subgrou
       (isQuasisimple_range_swapDiag hAB
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hL))
   have hsubΔ : (I.subgroupOf Δ).IsSubnormal :=
-    CFSG.GH74.GLS.TwoThin.isSubnormal_inf_subgroupOf hIsub hΔC
-  rcases quasisimple_subnormal_subgroups hΔq hsubΔ with htop | hcen
+    isSubnormal_inf_subgroupOf hIsub hΔC
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hΔq hsubΔ with htop | hcen
   · rw [Subgroup.subgroupOf_eq_top] at htop
     exact le_antisymm hIle htop
   · exfalso
-    obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hI
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hI
     apply hab
     have ha : (⟨a.1, hIle a.2⟩ : ↥Δ) ∈ center ↥Δ := hcen (show _ ∈ I.subgroupOf Δ from a.2)
     have := Subgroup.mem_center_iff.1 ha ⟨b.1, hIle b.2⟩

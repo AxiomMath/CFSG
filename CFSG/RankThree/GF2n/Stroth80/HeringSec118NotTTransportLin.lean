@@ -28,7 +28,7 @@ theorem finrank_range_spEquiv_sub_one (g : StatedSp m K) :
       Matrix.sub_mulVec, Matrix.one_mulVec]
     exact congrArg (· - v) h1
   rw [h]
-  rfl
+  exact Matrix.finrank_range_mulVecLin _
 
 theorem spForm_spEquiv_sub_one_apply (g : StatedSp m K) (v : Fin m ⊕ Fin m → K) :
     spForm m K v ((((spEquiv g : LinearMap.GeneralLinearGroup K (Fin m ⊕ Fin m → K)) :

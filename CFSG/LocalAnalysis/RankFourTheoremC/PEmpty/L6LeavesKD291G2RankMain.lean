@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291G2RankCnt
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291DefCharMain
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47f
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ theorem inG2Prime_holds : InG2Prime := by
   have : Fact p.Prime := ⟨hp⟩
   let P : Sylow p G := default
   obtain ⟨F, hF, hFfin, hFcard, ⟨e⟩⟩ := exists_mulEquiv_sylow_G2 hp hG.2 P
-  have : CharP F p := charP_of_natCard_eq_pow hp hFcard
+  have : CharP F p := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hFcard
   have h2 : (2 : F) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h

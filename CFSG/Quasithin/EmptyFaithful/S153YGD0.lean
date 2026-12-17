@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153YGMate
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,7 +22,7 @@ theorem hL : IsShort2 L := C56.isShort C.hcs
 theorem U_le_K : C.U ≤ conjJoin S L := by
   rw [C.hUdef]
   refine iSup_mono fun s => Subgroup.map_mono ?_
-  exact (C1.blockU_le_blockQ C.hL).trans (C1.blockQ_le L)
+  exact (H13.Ch4.G2Ru.blockU_le_blockQ C.hL).trans (Setup.Campbell.blockQ_le_self L)
 
 omit [Finite G] C in
 theorem conj_mem_blockD {s d : G} (hs : s ∈ S) (hd : d ∈ blockD S L) :
@@ -56,7 +58,7 @@ theorem U_comm_D {u d : G} (hu : u ∈ C.U) (hd : d ∈ blockD S L) : u * d = d 
 
 theorem exists_UD {q : G} (hq : q ∈ pCoreOf 2 H) : ∃ u ∈ C.U, ∃ d ∈ blockD S L, q = u * d := by
   rw [C.hQeq] at hq
-  obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute (fun u hu d hd => C.U_comm_D hu hd) hq
+  obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => C.U_comm_D hu hd) hq
   exact ⟨u, hu, d, hd, rfl⟩
 
 theorem U_inf_D : C.U ⊓ blockD S L = ⊥ := C.hUD
@@ -151,7 +153,7 @@ theorem sqSub_D : C5.sqSub (blockD S L) = ⊥ := by
 
 theorem D_elem : IsElemAbelian 2 (blockD S L) := by
   have h := C5.sqSub_eq_bot_iff.1 (m.sqSub_D C)
-  exact C5.isElemAbelian_two_iff.mpr ⟨C5.comm_of_sq_eq_one h, h⟩
+  exact C5.isElemAbelian_two_iff.mpr ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two h, h⟩
 
 theorem Q_elem : IsElemAbelian 2 (pCoreOf 2 H) := by
   rw [C.Q_eq]
@@ -160,7 +162,7 @@ theorem Q_elem : IsElemAbelian 2 (pCoreOf 2 H) := by
 theorem D_le_B : blockD S L ≤ baum S := by
   intro d hd
   refine ⟨hd.1, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
-  exact B2F.isElemAbelian_comm (m.Q_elem C) (C.omegaOneCenter_le_pCoreOf hz) (C.D_le_Q hd)
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm (m.Q_elem C) (C.omegaOneCenter_le_pCoreOf hz) (C.D_le_Q hd)
 
 theorem Q_le_B : pCoreOf 2 H ≤ baum S := by
   rw [C.Q_eq]

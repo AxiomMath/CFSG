@@ -86,7 +86,7 @@ theorem gilman_solomon_theorem_B_iso_of_inputs
       Assembly.LowTwoRank.StatedClassicalModel (J ⧸ Open.fusionZStar J) .PSL 3 2 2 := by
     rcases htype with h7 | ⟨p, f, hp, hp2, hf, -, hm⟩ | h34
     · exact Or.inr (Or.inr (Or.inl h7))
-    · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, GSLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
+    · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, FooteLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
     · exact Or.inr (Or.inr (Or.inr (GSLit.statedClassicalModel_of_lieModel_psl_three h34)))
   rcases original_maximal_triple_critical_standard_dichotomy_of_inputs hS hU hheld hCTI
       hnonab hK ha hJa hJpc hSX hSsyl rfl

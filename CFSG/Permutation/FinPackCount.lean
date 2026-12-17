@@ -243,7 +243,7 @@ theorem exists_of_walkK {P : ℕ → Bool} (h : walkK n (fun c => !P c) n 0 0 0 
   have h0 : cntK n (fun c => !!P c) n 0 0 0 ≠ 0 := fun e =>
     Bool.false_ne_true (h ▸ (walkK_iff_cntK (fun c => !P c) n 0 0 0).2 e)
   rw [← card_filter_eq_cntK, Ne, Finset.card_eq_zero] at h0
-  obtain ⟨σ, hσ⟩ := Finset.nonempty_iff_ne_empty.2 h0
+  obtain ⟨σ, hσ⟩ := Finset.ne_empty_iff_nonempty.1 h0
   rw [Finset.mem_filter, Bool.not_not] at hσ
   replace hσ := hσ.2
   exact ⟨σ, hσ⟩

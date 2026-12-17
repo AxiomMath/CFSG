@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Sma
 public import CFSG.Quasithin.Background.F918Z8j
 public import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -34,7 +37,7 @@ theorem k146ModG2_holds :
   have : Fintype K := Fintype.ofFinite K
   have hKf : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hKcard]
   have hZ : Subgroup.center ↥S = ⊥ := by
-    obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K)
+    obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_three_le (K := K)
       (by rw [hKcard]; exact CFSG.Quasithin.B42G2Id.three_le_two_pow hn2)
     have hZc : Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup K) = ⊥ :=
       CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1
@@ -55,7 +58,7 @@ theorem k146ModG2_holds :
     have htN2 : orderOf tN = 2 := by rw [Subgroup.orderOf_mk]; exact htord
     obtain ⟨l, c, hlS, -, hcS, -, hc2, -, ht_eq⟩ :=
       CFSG.Quasithin.involution_decomp_of_inner N S hSN hNnorm hZ hinnerS htN2
-    have hc1 : c = 1 := CFSG.Quasithin.d391nf_cent hU hirrV hc2 hcS
+    have hc1 : c = 1 := eq_one_of_commute_of_irr hU hirrV hc2 hcS
     have ht_eq' : t = l * c := ht_eq
     rw [ht_eq', hc1, mul_one]
     exact hlS
@@ -96,7 +99,7 @@ theorem k146ModG2_holds :
     have h := hV (e ⟨l, hl⟩) u hu
     rwa [hπ, MulEquiv.symm_apply_apply] at h
   have hntW : Nontrivial (Additive U) := by
-    obtain ⟨x, -, hx1⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx1⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨Additive.ofMul x, 0, fun h => hx1 (by simpa using congrArg Additive.toMul h)⟩
   have hπinj : Function.Injective πL := by
     intro g g' h
@@ -118,7 +121,7 @@ theorem k146ModG2_holds :
     show (πL g) w = w
     exact h1
   have hFact : Fact (Representation.IsIrreducible π) :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff π).mpr ⟨hntW, hirrW⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff π).mpr ⟨hntW, hirrW⟩⟩
   let := hFact
   rcases CFSG.Quasithin.B42G2F.natural_or_large_displacement (ρ := π) hKf (by omega) hntπ with
     ⟨φ, hφ⟩ | hdisp

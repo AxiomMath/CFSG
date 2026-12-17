@@ -154,7 +154,7 @@ theorem false_of_E81 (hK : KS125TypeCInvol) (hFE : partTwoF G = partTwoE G) {c :
     rw [thetaBarAct_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hcomm _ hfF _ hyF, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcomm _ hfF _ hyF, mul_inv_cancel_right]
   have hy3' : π y ^ 3 = 1 := by
     rw [← map_pow]
     have h3 : y ^ 3 = 1 := Subtype.ext (by simpa using hy3)

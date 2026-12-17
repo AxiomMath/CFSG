@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGNatCoord
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Quasithin.Vol2.Ch11 CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem conjAct_coe (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G))) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = (g : G) * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V _ v
 
 theorem exists_coord_autOn {L V : Subgroup G} [IsMulCommutative ↥V]
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) {D : FFModel} {K M : Type} [Field K]
@@ -35,17 +32,12 @@ theorem exists_coord_autOn {L V : Subgroup G} [IsMulCommutative ↥V]
     rw [hγ]
     apply Subtype.ext
     rw [hw]
-    exact (conjAct_coe V ⟨l, hLV hl⟩ v).symm
+    exact (M22F.conjAct_apply_m22f V ⟨l, hLV hl⟩ v).symm
   rw [hw', hact γ v trivial]
 
 section Scalar
 
 variable {V : Subgroup G} {K M : Type} [Field K] [AddCommGroup M] [Module K M] {f : ↥V → M}
-
-theorem map_one_of_add (hmul : ∀ u u' : ↥V, f (u * u') = f u + f u') : f 1 = 0 := by
-  have h := hmul 1 1
-  rw [mul_one] at h
-  exact (add_eq_left.mp h.symm)
 
 @[expose] noncomputable def scalarHom (hmul : ∀ u u' : ↥V, f (u * u') = f u + f u')
     (hbij : Function.Bijective f) (c : K) : ↥V →* ↥V where

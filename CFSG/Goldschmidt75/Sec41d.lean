@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt75.Sec41c
 public import CFSG.CharacterTheory.Semidihedral.OddCoreQuotient
 public import CFSG.Goldschmidt75.Sec41a
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +45,7 @@ theorem MinCE.exists_central (h : MinCE G T S₁ S₂) {n : G} (hnc : n ∈ cent
       exact orderOf_eq_prime (by rw [pow_two]; exact h2) ha1
     have hcl : fusionStronglyClosed ((zpowers a : Subgroup G) : Set G) T := by
       intro x hx g hg
-      rcases eq_one_or_eq_of_mem_zpowers ha2 hx with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_two ha2 hx with rfl | rfl
       · simp
       · have hy₂ : g⁻¹ * x * g ∈ S₂ := h.sc₂ x ha g hg
         have e : g⁻¹ * (x * n) * g = (g⁻¹ * x * g) * n := by
@@ -59,8 +62,8 @@ theorem MinCE.exists_central (h : MinCE G T S₁ S₂) {n : G} (hnc : n ∈ cent
     have hac := mem_center_of_stronglyClosed_zpowers T ha2 hcl hO
     have hNn : (zpowers n).Normal := normal_of_le_center (zpowers_le.mpr hnc)
     refine ⟨zpowers n ⊔ zpowers a, sup_le (zpowers_le.mpr hnc) (zpowers_le.mpr hac),
-      (isPGroup_zpowers hn2).to_sup_of_normal_left (isPGroup_zpowers ha2),
-      mem_sup_left (mem_zpowers n), fun s₁ hs₁ s₂ hs₂ hmem => ?_⟩
+      (isPGroup_zpowers_of_two hn2).to_sup_of_normal_left (isPGroup_zpowers_of_two ha2),
+      Subgroup.mem_sup_left (mem_zpowers n), fun s₁ hs₁ s₂ hs₂ hmem => ?_⟩
     obtain ⟨u, hu, w, hw, huw⟩ := mem_sup_of_normal_left.mp hmem
     have hwS : s₂ * w ∈ S₂ := mul_mem hs₂ ((zpowers_le.mpr ha) hw)
     have hcw : u * w = w * u := (mem_center_iff.mp (zpowers_le.mpr hnc hu) w).symm
@@ -68,17 +71,17 @@ theorem MinCE.exists_central (h : MinCE G T S₁ S₂) {n : G} (hnc : n ∈ cent
       calc s₁ = s₂ * (u * w) := by rw [huw]; group
         _ = s₂ * (w * u) := by rw [hcw]
         _ = s₂ * w * u := by group
-    rcases eq_one_or_eq_of_mem_zpowers hn2 hu with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hn2 hu with rfl | rfl
     · rw [mul_one] at hs
       rw [hs, hdisj _ (hs ▸ hs₁) hwS]
       exact one_mem _
     · rw [hs] at hs₁ ⊢
       rw [huniq _ hwS hs₁]
-      exact mul_mem (mem_sup_right (mem_zpowers a)) (mem_sup_left (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers a)) (Subgroup.mem_sup_left (mem_zpowers _))
   · push Not at hcase
-    refine ⟨zpowers n, zpowers_le.mpr hnc, isPGroup_zpowers hn2, mem_zpowers n,
+    refine ⟨zpowers n, zpowers_le.mpr hnc, isPGroup_zpowers_of_two hn2, mem_zpowers n,
       fun s₁ hs₁ s₂ hs₂ hmem => ?_⟩
-    rcases eq_one_or_eq_of_mem_zpowers hn2 hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hn2 hmem with h1 | h1
     · have e : s₂ = s₁ := inv_mul_eq_one.mp h1
       rw [hdisj _ hs₁ (e ▸ hs₂)]
       exact one_mem _
@@ -110,15 +113,15 @@ theorem MinCE.not_le_centralizer (h : MinCE G T S₁ S₂) {N : Subgroup G} (hNn
   have hcomm := thmA_quotient (h.ihG _ (card_quotient_lt hZ1)) T h.le₁ h.le₂ h.sc₁ h.sc₂
     h.comm hZd
   have hOZ : goldschmidtOddCore (G ⧸ Z) = ⊥ := by
-    rw [goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact CFSG.Semidihedral.OddCoreQuotient.pPrimeCore_quotient_eq_bot_of_central 2 Z hZc hZp
-      (by rwa [← goldschmidtOddCore_eq_pPrimeCore])
+      (by rwa [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local])
   rw [hOZ, MonoidHom.comap_bot, QuotientGroup.ker_mk'] at hcomm
   set H₁ := normalClosure (S₁ : Set G)
   set H₂ := normalClosure (S₂ : Set G)
   have hD : IsPGroup 2 (H₁ ⊓ H₂ : Subgroup G) := by
     refine CFSG.isPGroup_of_nilpotent_normal _ (Subgroup.normal_inf_normal _ _)
-      (isNilpotent_of_commutator_le_center ?_) (by rwa [← goldschmidtOddCore_eq_pPrimeCore])
+      (isNilpotent_of_commutator_le_center ?_) (by rwa [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local])
     exact (commutator_mono inf_le_left inf_le_right).trans (hcomm.trans hZc)
   have hG2 : ∀ g : G, ∃ k : ℕ, g ^ (2 ^ k) = 1 := by
     intro g

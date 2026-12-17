@@ -12,8 +12,6 @@ open CFSG Subgroup SCert CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem SCert.SE.gen0_central : ∀ c : SE, c⁻¹ * SE.gen 0 * c = SE.gen 0 := by decide +kernel
-
 namespace GHSylow
 
 variable (D : GHSylow G)

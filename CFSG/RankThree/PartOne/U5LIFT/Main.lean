@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.U5LIFT.Single
 public import CFSG.RankThree.PartOne.S12.KFTransfer
 public import CFSG.RankThree.PartOne.KF.U4Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,19 +19,6 @@ theorem comm_swap_five : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
     Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b →
       Equiv.swap a b ≠ Equiv.swap c d → a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by decide +kernel
 
-theorem inf_eq_bot_of_centralizes' {G : Type} [Group G] {K₁ K₂ : Subgroup G}
-    (hc : K₁ ≤ Subgroup.centralizer (K₂ : Set G)) (hcen : Subgroup.center ↥K₁ = ⊥) :
-    K₁ ⊓ K₂ = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hmem : (⟨x, hx.1⟩ : ↥K₁) ∈ Subgroup.center ↥K₁ := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.mp (hc y.2) x hx.2).symm
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val hmem)
-
 namespace U5Ctx
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L E : Subgroup G} {f : ℕ}
@@ -38,9 +28,9 @@ theorem refl_kfAt (R : C.Refl) : KFAt 5 E f R.t := by
   obtain ⟨hqs, hz, hmod⟩ := blk_model C.hU C.hf2 R.hab
   have hK := R.kZero_eq_blkG hqs hz
   have hmodG : StatedClassicalModel ↥(C.blkG R.hab) .PSL 2 2 f :=
-    Equivariance.statedClassicalModel_of_mulEquiv (C.blkGEquiv R.hab).symm hmod
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv (C.blkGEquiv R.hab).symm hmod
   have hzG : Subgroup.center ↥(C.blkG R.hab) = ⊥ :=
-    center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hz
+    GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hz
   refine ⟨?_, ?_, R.inf_centralizer_eq hK, ?_, ?_⟩
   · rintro ⟨f', -, -, hf'⟩
     rw [hK] at hf'
@@ -97,7 +87,7 @@ theorem pair_comm (Rs Rt : C.Refl) (hne : Rs.t ≠ Rt.t) (hcomm : Rs.t * Rt.t = 
     exact Subtype.ext hcm
   refine ⟨hc, inf_eq_bot_of_centralizes' hc ?_⟩
   rw [hKs]
-  exact center_eq_bot_of_mulEquiv (C.blkGEquiv Rs.hab) hz
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv Rs.hab) hz
 
 end U5Ctx
 

@@ -67,7 +67,7 @@ private theorem spFix_mem_iff_form (A : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin 
       Matrix.toLinearMap₂' K (Aᵀ * Matrix.J (Fin d) K * A) x y := by
     intro x y
     rw [← Matrix.toLinearMap₂'_comp]
-    simp [spFix_form, Matrix.toLin'_apply]
+    simp [spFix_form]
   rw [SymplecticGroup.mem_iff']
   constructor
   · intro h x y

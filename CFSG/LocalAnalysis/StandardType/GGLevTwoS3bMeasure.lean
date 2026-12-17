@@ -62,3 +62,15 @@ open CFSG.Blueprint.Chevalley
     (fun acc i => if levTwoS3b_inPat m (levTwoS3b_roots.getD i []) then acc ||| (1 <<< i) else acc) 0
 
 end CFSG.StandardType.LevTwo
+
+end
+
+namespace CFSG.StandardType.LevTwo
+open CFSG.Blueprint.Chevalley
+open scoped Matrix
+
+public theorem levTwoS3b_e8_hnodup :
+    levTwoS3b_roots.Nodup := by
+  simpa only [levTwoS3b_roots] using nodup_artifactRoots (τ := Tag.E8)
+
+end CFSG.StandardType.LevTwo

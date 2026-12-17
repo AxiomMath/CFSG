@@ -114,7 +114,7 @@ public theorem IsStronglyEmbedded.three_le_fixedPoints_of_le_lemma83V
     have htAlpha : t • alpha = alpha := by simpa [h] using htGamma
     have htStab : t ∈ MulAction.stabilizer X alpha :=
       MulAction.mem_stabilizer_iff.mpr htAlpha
-    simpa [alpha, baseCoset_stabilizer M] using htStab
+    simpa [alpha, MulAction.stabilizer_quotient M] using htStab
   have htBetaAlpha : t • beta = alpha := by
     have htt : t * t = 1 := by simpa [pow_two] using ht.sq_eq_one
     simp [beta, alpha, MulAction.Quotient.smul_mk, htt]
@@ -255,30 +255,6 @@ private theorem odd_card_quotient_of_eq_mul_odd
     rw [hkq, one_mul]
   exact hRodd.of_dvd_nat (Subgroup.card_dvd_of_surjective hsurj)
 
-/-- In a finite group with a strongly embedded subgroup, every normal
-subgroup containing one involution contains the full involution core. -/
-private theorem involutionCore_le_normal_of_stronglyEmbedded_of_mem
-    {G : Type u} [Group G] [Finite G]
-    {M K : Subgroup G} (hM : IsStronglyEmbedded M) [K.Normal]
-    {t : G} (ht : IsInvolution t) (htK : t ∈ K) :
-    involutionCore G ≤ K := by
-  rw [involutionCore_eq_closure, Subgroup.closure_le]
-  intro x hx
-  have hxInv : IsInvolution x := hx
-  obtain ⟨g, hg⟩ := hM.involutions_conjugate ht hxInv
-  rw [← hg]
-  simpa [rightConjugateElem, mul_assoc] using
-    (inferInstance : K.Normal).conj_mem t htK g⁻¹
-
-/-- Every normal subgroup containing an involution contains the involution
-core when a strongly embedded subgroup makes all involutions conjugate. -/
-public theorem IsStronglyEmbedded.involutionCore_le_normal_of_mem
-    {G : Type u} [Group G] [Finite G]
-    {M K : Subgroup G} (hM : IsStronglyEmbedded M) [K.Normal]
-    {t : G} (ht : IsInvolution t) (htK : t ∈ K) :
-    involutionCore G ≤ K :=
-  involutionCore_le_normal_of_stronglyEmbedded_of_mem hM ht htK
-
 /-- In the Proposition 8.4 base case, Corollary 7.13's factorization and the
 oddness of the two-point stabilizer identify the normalizer involution core
 with `O^{2'}(C_X(Y))`. -/
@@ -329,14 +305,14 @@ public theorem IsStronglyEmbedded.involutionCoreIn_normalizer_eq_centralizerTwoP
     (zpowers_le_centralizerTwoPrimeResidual_of_isInvolution Y ht htC)
       (Subgroup.mem_zpowers t)
   have hF_le_N : F ≤ N :=
-    (centralizerTwoPrimeResidual_le_ambientCentralizer Y).trans hC_le_N
+    (centralizerTwoPrimeResidual_le_centralizer Y).trans hC_le_N
   let : (F.subgroupOf N).Normal := by
     simpa [F, N] using centralizerTwoPrimeResidual_normal_in_normalizer Y
   let tN : N := ⟨t, htN⟩
   have htNInv : IsInvolution tN := IsInvolution.subtype ht htN
   have htFsub : tN ∈ F.subgroupOf N := htF
   have hcoreN_le_Fsub : involutionCore N ≤ F.subgroupOf N :=
-    involutionCore_le_normal_of_stronglyEmbedded_of_mem
+    IsStronglyEmbedded.involutionCore_le_normal_of_mem
       hNstrongAlpha htNInv htFsub
   have hF1_le_F : F1 ≤ F := by
     intro x hx
@@ -407,7 +383,7 @@ public theorem IsStronglyEmbedded.involutionCoreIn_normalizer_eq_centralizerTwoP
     · intro _hn
       exact Set.mem_univ n
   have hRodd : Odd (Nat.card R) := by
-    apply odd_of_card_dvd (hM.inf_rightConjugate_card_odd htM)
+    apply Odd.of_dvd_nat (hM.inf_rightConjugate_card_odd htM)
     exact Subgroup.card_dvd_of_le inf_le_left
   have hRsubOdd : Odd (Nat.card (R.subgroupOf N)) := by
     have hcard : Nat.card (R.subgroupOf N) = Nat.card R :=
@@ -520,7 +496,7 @@ public theorem proposition84_base_normalSylow_regular_of_borel
     change (f : X) ∈ MulAction.stabilizer X
         (QuotientGroup.mk 1 : conjugateCosetSpace M) ↔
       ((f : X) ∈ F ∧ (f : X) ∈ M)
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     simp
   have hregOrbit : IsRegularOn (SF.map F.subtype)
       {omega : conjugateCosetSpace M |
@@ -752,15 +728,15 @@ public theorem IsStronglyEmbedded.proposition_8_4_base_full_of_corollary713
       intro omega
       constructor
       · rintro ⟨f, rfl⟩
-        exact smul_mem_fixedPointsOfSubgroup_of_mem_normalizer
+        exact fixedPoints_smul_of_mem_normalizer
           (centralizer_le_normalizer Y
-            (centralizerTwoPrimeResidual_le_ambientCentralizer Y f.property))
+            (centralizerTwoPrimeResidual_le_centralizer Y f.property))
           halpha
       · exact hFtrans halpha
     obtain ⟨S, hSnormal, hSsylow, hSregular⟩ :=
       proposition84_base_normalSylow_regular_of_borel M Y F
         (by simpa [F] using
-          centralizerTwoPrimeResidual_le_ambientCentralizer Y)
+          centralizerTwoPrimeResidual_le_centralizer Y)
         (by simpa [F] using
           centralizerTwoPrimeResidual_normal_in_normalizer Y)
         hcoreF hcoreM hBorelF hbenderFplain
@@ -771,7 +747,7 @@ public theorem IsStronglyEmbedded.proposition_8_4_base_full_of_corollary713
       intro x hx
       rcases Subgroup.mem_map.mp hx with ⟨p, _hp, rfl⟩
       exact ⟨p.property.2, centralizer_le_normalizer Y
-        (centralizerTwoPrimeResidual_le_ambientCentralizer Y p.property.1)⟩
+        (centralizerTwoPrimeResidual_le_centralizer Y p.property.1)⟩
     have hSfactor := normalizerIn_eq_mul_normalizerIn_of_regularOn
       M Y S ht htM (hYV.trans inf_le_left) hSle hSregular
     obtain ⟨n, hn, hmodel⟩ := hbenderFplain.exists_exponent

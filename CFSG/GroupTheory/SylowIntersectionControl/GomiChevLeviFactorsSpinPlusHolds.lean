@@ -114,23 +114,13 @@ private theorem exists_goodBlock_eq {n : ℕ} {F : Type} [Field F] (hn : 3 ≤ n
     | tail _ hbc ih => exact key _ ih _ hbc
   exact this j (hC.2 i0 hi0 j hj)
 
-private theorem finite_spinGroup_quadPlus' {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] :
-    Finite (spinGroup (quadPlus n F)) := by
-  have hfin : Finite ((Fin n ⊕ Fin n → F) ≃ₗ[F] (Fin n ⊕ Fin n → F)) :=
-    Finite.of_injective
-      (fun e : (Fin n ⊕ Fin n → F) ≃ₗ[F] (Fin n ⊕ Fin n → F) =>
-        (e : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F)))
-      fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  exact Finite.of_injective _
-    (CFSG.StandardType.RootCentOmega.spinAction_quadPlus_injective (K := F))
-
 private theorem isGomiChevTwo_of_center_eq_bot {X : Type} [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple X) (hZ : Subgroup.center X = ⊥)
     (hC : CFSG.AGLEmbedding.IsClassicalTwoOrG2 (X ⧸ Subgroup.center X)) : IsGomiChevTwo X := by
   refine ⟨hq, ?_,
     CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.isChevTwo_of_classicalTwoOrG2 hC⟩
   have hqO : CFSG.Open.IsQuasisimple X := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqO
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqO
       (CFSG.pCore 2 X) with hle | htop
   · rw [hZ] at hle
     exact le_bot_iff.mp hle
@@ -174,7 +164,7 @@ private theorem gomiLeviFactor_of_blkNodes {n a k : ℕ} {F : Type} [Field F] [F
       CFSG.AGLEmbedding.IsClassicalTwoOrG2 (spinGroup (quadPlus k F) ⧸
         Subgroup.center (spinGroup (quadPlus k F)))) :
     GomiLeviFactor ↥(leviM (plusDatum n F hn) (blkNodes n a)) := by
-  have : Finite (spinGroup (quadPlus k F)) := finite_spinGroup_quadPlus'
+  have : Finite (spinGroup (quadPlus k F)) := StandardType.GGOppRadOmega.finite_spinGroup_quadPlus
   refine gomiLeviFactor_of_trivialCenter (blkEquiv (F := F) h hn hk) hcert.1 ?_ hcert.2
   exact CFSG.StandardType.RootCentOmega.center_spinGroup_quadPlus_eq_bot_charTwo (n := k) (K := F)
     (by omega)

@@ -252,7 +252,7 @@ theorem localRank_le_quotient_of_odd {V : Type*} [Group V] [Finite V] (hp : p.Pr
 theorem twoLocalOddRank_subgroup_le {G : Type*} [Group G] [Finite G] (X : Subgroup G) :
     CFSG.twoLocalOddRank X ≤ CFSG.twoLocalOddRank G := by
   rw [← evenRank_eq_twoLocalOddRank, ← evenRank_eq_twoLocalOddRank]
-  exact CFSG.RankThree.PartTwo.evenRank_subgroup_le X
+  exact PartOne.Sec9A.evenRank_subgroup_le X
 
 theorem stationary_source_four_one_odd_prime_kernel_failure_reduction {G : Type} [Group G]
     [Finite G] (hK : IsKGroupCat G) (he : CFSG.twoLocalOddRank G ≤ 3)

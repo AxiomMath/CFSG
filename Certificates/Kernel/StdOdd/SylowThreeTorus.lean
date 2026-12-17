@@ -9,6 +9,7 @@ public import CFSG.Monster.B.Classical.E6AdjointTable
 public import Certificates.Data.CFSGNative.Chevalley.C2E6CertSylowThree
 import CFSG.Fischer.F4
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.StdOdd.ThreeBlow
 
 public section
 
@@ -20,22 +21,19 @@ open CFSG.KC.Misc CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.E6Std
 
 set_option maxRecDepth 100000
 
-theorem codes : codesOK bracketCodes = true := by quickRfl
-theorem gam : allN 72 (fun j => Nat.blt (nthV gamTable j) 72) = true := by quickRfl
-theorem eLt : allN 5 (fun j => ltW (eWord j)) = true := by quickRfl
 theorem hLt : allN 5 (fun j => ltW (hWord j)) = true := by quickRfl
 theorem fixedE : allN 5 (fun j => Nat.beq (wordTB bracketCodes formBits gamTable (eWord j))
     (wordLB bracketCodes formBits (eWord j))) = true := by quickRfl
 theorem torus : allN 5 (fun j => Nat.beq (wordLB bracketCodes formBits (hWord j))
     (diagB (nthLL torusExps j))) = true := by quickRfl
 
-theorem eWord_lt : ∀ j < 5, ∀ l ∈ eWord j, l.1 < 72 := fun j hj => ltW_true (allN_true eLt j hj)
+theorem eWord_lt : ∀ j < 5, ∀ l ∈ eWord j, l.1 < 72 := fun j hj => ltW_true (allN_true SylowThree.eLt j hj)
 
 theorem hWord_lt : ∀ j < 5, ∀ l ∈ hWord j, l.1 < 72 := fun j hj => ltW_true (allN_true hLt j hj)
 
 theorem fixed_e_ok :
     CertNative.fixedOK bracketCodes formBits gamTable ((List.range 5).map eWord) = true := by
-  refine fixedOK_of codes formBits gam (fun w hw => ?_) fun w hw => ?_
+  refine fixedOK_of CFSG.KD.Misc.E6Std.codes formBits SylowThree.gam (fun w hw => ?_) fun w hw => ?_
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hw
     exact eWord_lt j (List.mem_range.1 hj)
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hw
@@ -43,7 +41,7 @@ theorem fixed_e_ok :
 
 theorem torus_ok :
     CertNative.torusOK bracketCodes formBits ((List.range 5).map hWord) torusExps = true := by
-  refine torusOK_of codes formBits (fun w hw => ?_) fun j hj => ?_
+  refine torusOK_of CFSG.KD.Misc.E6Std.codes formBits (fun w hw => ?_) fun j hj => ?_
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hw
     exact hWord_lt j (List.mem_range.1 hj)
   · simp only [List.length_map, List.length_range] at hj

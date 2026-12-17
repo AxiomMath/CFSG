@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13821L32HatCaseII
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 

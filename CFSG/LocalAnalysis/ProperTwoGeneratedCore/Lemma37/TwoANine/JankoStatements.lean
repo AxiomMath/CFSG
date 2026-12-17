@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSt
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Statements
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Isolated
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,24 +30,10 @@ section Setting
 variable {G : Type} [Group G] [Finite G] {z : G}
 
 omit [Finite G] in
-theorem ne_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  exact absurd hx (by norm_num)
-
-omit [Finite G] in
-theorem card_centralizer_inf_conj (k a b : G) :
-    Nat.card (centralizer ({k * a * k⁻¹} : Set G) ⊓ centralizer ({k * b * k⁻¹} : Set G) :
-      Subgroup G) = Nat.card (centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G) :
-      Subgroup G) := by
-  rw [centralizer_conj, centralizer_conj, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj k).injective]
-  exact Subgroup.card_map_of_injective (MulAut.conj k).injective
-
-omit [Finite G] in
 theorem zbar_centralizer_eq (hz : orderOf z = 2) (hH : IsTwoANine (centralizer ({z} : Set G))) :
     (zbar (centralizer ({z} : Set G)) : G) = z := by
   refine congrArg Subtype.val (hH.eq_zbar_of_mem_center (z := ⟨z, mem_centralizer_singleton_iff.mpr
-    rfl⟩) ?_ fun h => ne_one_of_orderOf_eq_two hz (congrArg Subtype.val h)).symm
+    rfl⟩) ?_ fun h => OddStandard.Solomon75.sca_ne_one hz (congrArg Subtype.val h)).symm
   exact Subgroup.mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
 
 omit [Finite G] in
@@ -76,7 +65,7 @@ theorem mem_centralizer_of_mem_normalizer (hz : orderOf z = 2)
   · exfalso
     have h1 : x * z * x⁻¹ = 1 := by rw [← hw', h]; rfl
     rw [mul_inv_eq_one, mul_eq_left] at h1
-    exact ne_one_of_orderOf_eq_two hz h1
+    exact OddStandard.Solomon75.sca_ne_one hz h1
   · have h1 : x * z * x⁻¹ = z := by rw [← hw', h, zbar_centralizer_eq hz hH]
     rw [mem_centralizer_singleton_iff]
     calc x * z = x * z * x⁻¹ * x := by group
@@ -92,7 +81,7 @@ theorem exists_sylow_le_centralizer (hz : orderOf z = 2)
   refine ⟨Q, ?_⟩
   suffices h : T' = Q by rw [← h]; exact Subgroup.map_subtype_le _
   by_contra hne
-  have hlt := lt_inf_normalizer_of_lt Q.isPGroup (lt_of_le_of_ne hQ hne)
+  have hlt := GroupTheory.FT63ChII.lt_inf_normalizer_of_lt Q.isPGroup (lt_of_le_of_ne hQ hne)
   have hle : (Q : Subgroup G) ⊓ normalizer (T' : Set G) ≤ C := fun x hx =>
     mem_centralizer_of_mem_normalizer hz hH T hx.2
   have hR : IsPGroup 2 (((Q : Subgroup G) ⊓ normalizer (T' : Set G)).subgroupOf C) :=
@@ -112,7 +101,7 @@ theorem jankoLocal_of_forall_jankoSetting
   have hzbar := zbar_centralizer_eq hz hH
   obtain ⟨Q, hQC⟩ := exists_sylow_le_centralizer hz hH
   have hwC : g * z * g⁻¹ ∈ C := mem_centralizer_singleton_iff.mpr hgz
-  have hw2 : orderOf (g * z * g⁻¹) = 2 := by rw [orderOf_conj_eq, hz]
+  have hw2 : orderOf (g * z * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hz]
   have hconj : ∀ u : G, orderOf u = 2 → IsConj u z := by
     intro u hu
     obtain ⟨x, hx⟩ := exists_conj_mem_sylow Q hu
@@ -120,7 +109,7 @@ theorem jankoLocal_of_forall_jankoSetting
     by_cases hxz : x * u * x⁻¹ = z
     · rwa [hxz] at hux
     have hC := hH.isConj_of_orderOf_eq_two (x := ⟨x * u * x⁻¹, hQC hx⟩) (y := ⟨_, hwC⟩)
-      (by rw [Subgroup.orderOf_mk, orderOf_conj_eq, hu]) (by rw [Subgroup.orderOf_mk, hw2])
+      (by rw [Subgroup.orderOf_mk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hu]) (by rw [Subgroup.orderOf_mk, hw2])
       (fun h => hxz ((congrArg Subtype.val h).trans hzbar))
       (fun h => hgne ((congrArg Subtype.val h).trans hzbar))
     exact (hux.trans (C.subtype.map_isConj hC)).trans (isConj_iff.mpr ⟨g, rfl⟩).symm

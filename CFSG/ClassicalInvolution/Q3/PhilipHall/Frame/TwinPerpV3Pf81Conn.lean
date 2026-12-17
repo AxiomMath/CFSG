@@ -164,7 +164,7 @@ theorem mem_zStarOf_of_allMembers (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subg
     (⟨⟨t, htC⟩, htH⟩ : ↥(coreHull Ω c)) with htb
   have hA := secImg_mem_secFam hK₃
   have hmap := TwinExitPf10.secAut_map_secFam hΩ hc2 g hA
-  have h1 := isUniqueInvolution_map_mulEquiv (TwinExitPf6.secAut Ω c hΩ hc2 g) (hall _ hA)
+  have h1 := Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv (TwinExitPf6.secAut Ω c hΩ hc2 g) (hall _ hA)
   have h3 : TwinExitPf6.secAut Ω c hΩ hc2 g tb = tb := h1.eq (hall _ hmap)
   have h5 := TwinExitPf6.secMap_secAut hΩ hc2 g tb
   rw [h3] at h5

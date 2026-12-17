@@ -15,22 +15,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 variable {G : Type} [Group G]
 
-theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X] (hp : Group.IsPerfect X)
-    (hs : Group.IsSolvable X) : Subsingleton X := by
-  obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ k : ℕ, Subgroup.derivedSeries X k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact Subgroup.derivedSeries_zero X
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hp.commutator_eq_top]
-  rw [htop n] at hn
-  exact ⟨fun a b => by
-    have ha : a ∈ (⊤ : Subgroup X) := Subgroup.mem_top a
-    have hb : b ∈ (⊤ : Subgroup X) := Subgroup.mem_top b
-    rw [hn, Subgroup.mem_bot] at ha hb
-    rw [ha, hb]⟩
-
 theorem inSubgroup_theta_eq_bot_of_isSimpleGroup [Finite G] {L : Subgroup G}
     (hperf : Group.IsPerfect L) [IsSimpleGroup L] :
     inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
@@ -44,7 +28,7 @@ theorem inSubgroup_theta_eq_bot_of_isSimpleGroup [Finite G] {L : Subgroup G}
     have hsL : Group.IsSolvable L :=
       Group.isSolvable_of_surjective
         (f := (Subgroup.topEquiv : (⊤ : Subgroup L) ≃* L).toMonoidHom) (MulEquiv.surjective _)
-    have := subsingleton_of_isPerfect_of_isSolvable hperf hsL
+    have := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hperf hsL
     exact not_subsingleton L this
 
 noncomputable def mulEquiv_lBar_of_theta_eq_bot {L : Subgroup G}

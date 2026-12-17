@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Main
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpAbs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpTrans
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -66,15 +67,9 @@ theorem T_le_normalizer_spQ (L : F431SpLie T N1 N2 I) (j : Fin 2) :
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  exact ⟨fun hx => pCoreOf_conj_mem (T_le_spN L j ht) hx, fun hx => by
-    have := pCoreOf_conj_mem ((spN N1 N2 j).inv_mem (T_le_spN L j ht)) hx
+  exact ⟨fun hx => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (T_le_spN L j ht) hx, fun hx => by
+    have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj ((spN N1 N2 j).inv_mem (T_le_spN L j ht)) hx
     rwa [show t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x by group] at this⟩
-
-theorem centerOf_eq_of_abelian {X : Subgroup Mb} (h : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) :
-    centerOf X = X := by
-  ext x
-  rw [mem_centerOf_iff]
-  exact ⟨fun hx => hx.1, fun hx => ⟨hx, fun t ht => h t ht x hx⟩⟩
 
 end LieSide
 
@@ -165,7 +160,7 @@ theorem centerOf_pCore₁ (L : F431SpLie T N1 N2 I) :
   obtain rfl := S.range1
   have hab : ∀ x ∈ pCoreOf 2 N1, ∀ y ∈ pCoreOf 2 N1, x * y = y * x := L.Q_abel 0
   rw [← subImg_self b1, subImg_pCoreOf S.comp.inj₁ le_rfl,
-    subImg_centerOf S.comp.inj₁ (LieType.BorelTits.pCoreOf_le 2 N1), centerOf_eq_of_abelian hab]
+    subImg_centerOf S.comp.inj₁ (LieType.BorelTits.pCoreOf_le 2 N1), Un.centerOf_eq_of_ab hab]
 
 theorem centerOf_pCore₂ [Finite Mb] (L : F431SpLie T N1 N2 I) :
     centerOf (pCoreOf 2 M2) = subImg b1 (pCoreOf 2 N2) := by
@@ -173,7 +168,7 @@ theorem centerOf_pCore₂ [Finite Mb] (L : F431SpLie T N1 N2 I) :
   have h2 : centerOf (pCoreOf 2 M2) = subImg b2 (pCoreOf 2 N2) := by
     obtain rfl := S.range2
     rw [← subImg_self b2, subImg_pCoreOf S.comp.inj₂ le_rfl,
-      subImg_centerOf S.comp.inj₂ (LieType.BorelTits.pCoreOf_le 2 N2), centerOf_eq_of_abelian hab]
+      subImg_centerOf S.comp.inj₂ (LieType.BorelTits.pCoreOf_le 2 N2), Un.centerOf_eq_of_ab hab]
   rw [h2]
   exact (subImg_eq_of_agree S.comp.agree ((spQ_le L 1).trans L.W.T_le₁)
     (LieType.BorelTits.pCoreOf_le 2 N2)).symm
@@ -275,7 +270,7 @@ theorem mem_of_normalizes_Z [Finite Mb] [Finite G] (L : F431SpLie T N1 N2 I) (j 
     g ∈ ![M1, M2] j := by
   obtain ⟨x, hxZ, hx1⟩ := L.Z_ne j
   have hxT : x ∈ centerOf T := L.Z_le j hxZ
-  have hxTT : x ∈ T := (mem_centerOf_iff.mp hxT).1
+  have hxTT : x ∈ T := (A1c.mem_centerOf_iff.mp hxT).1
   have hxN1 : x ∈ N1 := L.W.T_le₁ hxTT
   have hxN2 : x ∈ N2 := L.W.T_le₂ hxTT
   have hx2 : orderOf x = 2 := orderOf_eq_prime (L.Z_sq x hxT) hx1
@@ -285,7 +280,7 @@ theorem mem_of_normalizes_Z [Finite Mb] [Finite G] (L : F431SpLie T N1 N2 I) (j 
   have hgz := hZ _ hz
   rw [subImg_centerOf S.comp.inj₁ L.W.T_le₁] at hgz
   obtain ⟨y, hyN1, hyT, hy⟩ := mem_subImg.mp hgz
-  have hyTT : y ∈ T := (mem_centerOf_iff.mp hyT).1
+  have hyTT : y ∈ T := (A1c.mem_centerOf_iff.mp hyT).1
   have hy1 : y ≠ 1 := by
     rintro rfl
     have h1 : g * b1 ⟨x, hxN1⟩ * g⁻¹ = 1 := by

@@ -3,6 +3,8 @@ module
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,14 +17,9 @@ variable {G : Type*} [Group G]
 def centMod (X Y : Subgroup G) (g : G) : Subgroup G :=
   Subgroup.closure {x | x ∈ X ∧ g * x * g⁻¹ * x⁻¹ ∈ Y}
 
-private lemma le_normalizer_of_commutator_le {X Y : Subgroup G} (hYX : Y ≤ X)
-    (hXX : ⁅X, X⁆ ≤ Y) : X ≤ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.le_normalizer_iff_commutator_le_right]
-  exact (Subgroup.commutator_mono le_rfl hYX).trans hXX
-
 theorem mem_centMod_iff {X Y : Subgroup G} (hYX : Y ≤ X) (hXX : ⁅X, X⁆ ≤ Y) {g : G}
     {x : G} : x ∈ centMod X Y g ↔ x ∈ X ∧ g * x * g⁻¹ * x⁻¹ ∈ Y := by
-  have hXN : X ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_commutator_le hYX hXX
+  have hXN : X ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_commutator_self hYX hXX
   have hconjY : ∀ a ∈ X, ∀ b ∈ Y, a * b * a⁻¹ ∈ Y := by
     intro a ha b hb
     exact (Subgroup.mem_normalizer_iff.mp (hXN ha) b).mp hb
@@ -420,7 +417,7 @@ theorem commutator_mem_of_odd_pow {X Y W : Subgroup G} (hWX : W ≤ X) (hYX : Y 
   have hgK : g ∈ K := Subgroup.subset_closure (Set.mem_union_left _ (Set.mem_singleton g))
   have hXK : X ≤ K := fun y hy => Subgroup.subset_closure (Set.mem_union_right _ hy)
   have hYK : Y ≤ K := hYX.trans hXK
-  have hXNY : X ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_commutator_le hYX hXX
+  have hXNY : X ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_commutator_self hYX hXX
   have hKNY : K ≤ Subgroup.normalizer (Y : Set G) := by
     refine (Subgroup.closure_le (Subgroup.normalizer (Y : Set G))).mpr ?_
     intro y hy
@@ -491,15 +488,6 @@ private lemma exists_conj_perm {X W : Subgroup G} [hWN : (W.subgroupOf X).Normal
   | succ k ih =>
     intro u
     rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, ih, hπ, MulAut.mul_apply]
-
-private lemma normalizerMonoidHom_pow_apply_coe {X : Subgroup G} {g : G}
-    (hgX : g ∈ Subgroup.normalizer (X : Set G)) (k : ℕ) (u : X) :
-    (((X.normalizerMonoidHom ⟨g, hgX⟩) ^ k) u : G) = g ^ k * (u : G) * (g ^ k)⁻¹ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', pow_succ', MulAut.mul_apply, Subgroup.normalizerMonoidHom_apply_apply_coe, ih]
-    group
 
 theorem pow_twentyFour_mem_of_relIndex_le_four [Finite G] {X W : Subgroup G} (hWX : W ≤ X)
     (hXXW : ⁅X, X⁆ ≤ W) {g : G} (hgX : g ∈ Subgroup.normalizer (X : Set G))

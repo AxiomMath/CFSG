@@ -7,6 +7,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
@@ -56,8 +57,6 @@ theorem rec_append {k : Nat → Nat → Nat → Nat → Nat → Bool}
     change s ch (A ++ B) (List.rec (motive := fun _ => Nat → Nat → Nat → Nat → Nat → Bool) k s
       (A ++ B)) = s ch A _
     rw [rec_append hs A B, hs ch (A ++ B) A]
-
-theorem false_ne {P : Prop} (h : false = true) : P := absurd h (by decide)
 
 section Steps
 

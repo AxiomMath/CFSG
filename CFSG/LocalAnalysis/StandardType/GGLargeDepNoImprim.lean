@@ -194,7 +194,7 @@ theorem ggLargeDep_noImprim {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
   have hcoord : ∀ (i : Fin (N - 1)) (u : ↥Tsub),
       (((Afun i : ↥Q) : ↥Tsub ≃ₗ[ZMod p] ↥Tsub) u : V) = r i (u : V) := by
     intro i u
-    have h1 := l04fD4_restrict_apply Tsub
+    have h1 := l6f2_restrict_apply Tsub
       (Subgroup.inclusion hA (Subgroup.inclusion hPA (giP i))) u
     simpa [Afun, η, ggLargeRho, MonoidHom.comp_apply, giP, Subgroup.inclusion] using h1
   have hrk : ∀ i, Module.finrank (ZMod p) (ggLinMove

@@ -174,3 +174,34 @@ end Basis3
   S ≤ Y ∧ IsPGroup 2 S ∧ ∀ T : Subgroup G, T ≤ Y → IsPGroup 2 T → S ≤ T → T = S
 
 end CFSG.StandardType.FrameRoute.FS81
+
+end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem _root_.CFSG.StandardType.FrameRoute.FS81.isSign_ne_zero {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) : s i ≠ 0 := by
+  rcases hs i with h | h <;> rw [h] <;> decide
+
+end CFSG.StandardType.FrameRoute.FS81
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem wt_single (k : Fin 8) : wt (Pi.single k (1 : ZMod 3)) = 1 := by
+  unfold wt
+  rw [Finset.card_eq_one]
+  refine ⟨k, ?_⟩
+  ext i
+  by_cases hi : i = k
+  · subst hi
+    simp
+  · simp [hi]
+
+end CFSG.StandardType.FrameRoute.FS81
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem IsSign.mul_self {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) :
+    s i * s i = 1 := by
+  rcases hs i with h | h <;> rw [h] <;> decide
+
+end CFSG.StandardType.FrameRoute.FS81

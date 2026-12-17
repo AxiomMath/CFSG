@@ -1,36 +1,13 @@
 module
 
 public import CFSG.Quasithin.H13.L32ACSkPfB
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.QuasithinUnique (IsSylowTwoOf)
-
-theorem map_subgroupOf_inf_normalizerMonoidHom_eq_of_mem {G : Type} [Group G] {S Ls : Subgroup G}
-    (hSL : S ≤ Subgroup.normalizer (Ls : Set G)) {s : G} (hs : s ∈ S) :
-    ((S ⊓ Ls).subgroupOf Ls).map (Ls.normalizerMonoidHom ⟨s, hSL hs⟩).toMonoidHom =
-      (S ⊓ Ls).subgroupOf Ls := by
-  have hsN : s ∈ Subgroup.normalizer ((S ⊓ Ls : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs, hSL hs⟩
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have h := (Subgroup.mem_normalizer_iff.mp hsN (y : G)).1 (Subgroup.mem_subgroupOf.mp hy)
-    exact Subgroup.mem_subgroupOf.mpr (by
-      simpa only [MulEquiv.coe_toMonoidHom,
-        Subgroup.normalizerMonoidHom_apply_apply_coe] using h)
-  · intro hx
-    have hsinvN := Subgroup.inv_mem _ hsN
-    have hsinvL := Subgroup.inv_mem _ (hSL hs)
-    have hmem := (Subgroup.mem_normalizer_iff.mp hsinvN (x : G)).1 hx
-    have hmemL := (Subgroup.mem_normalizer_iff.mp hsinvL (x : G)).1 x.2
-    refine ⟨⟨s⁻¹ * (x : G) * (s⁻¹)⁻¹, hmemL⟩, Subgroup.mem_subgroupOf.mpr hmem, ?_⟩
-    apply Subtype.ext
-    simpa only [MulEquiv.coe_toMonoidHom,
-      Subgroup.normalizerMonoidHom_apply_apply_coe] using
-      (show s * (s⁻¹ * (x : G) * (s⁻¹)⁻¹) * s⁻¹ = (x : G) by group)
 
 theorem exists_pow_conj_mul_inv_mem_of_pow_action_equiv {G Y : Type} [Group G] [Group Y]
     {S Ls : Subgroup G} (hSL : S ≤ Subgroup.normalizer (Ls : Set G)) (e : ↥Ls ≃* Y) {s : G}
@@ -52,7 +29,7 @@ theorem exists_pow_conj_mul_inv_mem_of_pow_action_equiv {G Y : Type} [Group G] [
     exact Subgroup.mem_comap.mpr hx.2
   have hb' : e ⟨x, hx.1⟩ ∈ Subgroup.normalizer
       ((((S ⊓ Ls).subgroupOf Ls).map e.toMonoidHom : Subgroup Y) : Set Y) := by
-    rw [CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map]
+    rw [WeakClosure81.w183finSp44Pair_normalizer_map]
     exact ⟨⟨x, hx.1⟩, hb, rfl⟩
   have hmem := hk (e ⟨x, hx.1⟩) hb'
   have hmem' : e ((Ls.normalizerMonoidHom ⟨s, hSL hs⟩) ⟨x, hx.1⟩ *
@@ -68,7 +45,9 @@ theorem exists_pow_conj_mul_inv_mem_of_pow_action_equiv {G Y : Type} [Group G] [
   have hmem''' : (((Ls.normalizerMonoidHom ⟨s, hSL hs⟩) ⟨x, hx.1⟩ *
       ((⟨x, hx.1⟩ : ↥Ls) ^ k)⁻¹ : ↥Ls) : G) ∈ S ⊓ Ls :=
     Subgroup.mem_subgroupOf.mp hmem''
-  simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using hmem'''
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow,
+    Subgroup.normalizerMonoidHom_apply_apply_coe] at hmem'''
+  exact hmem'''
 
 theorem exists_pow_action_of_isSylowTwoOf {Y : Type} [Group Y] [Finite Y]
     (C : MulAut Y → Prop) (hC : ∀ α, C α → ∀ g : Y, C (MulAut.conj g⁻¹ * α * MulAut.conj g))
@@ -87,7 +66,7 @@ theorem exists_pow_action_of_isSylowTwoOf {Y : Type} [Group Y] [Finite Y]
         (by rw [hg, hαU])
     have hcongr : (MulAut.congr (MulAut.conj g)).symm α = α' := by
       ext x
-      rw [CFSG.Quasithin.H13.L32A.C.SkPf.congr_symm_apply]
+      rw [kg_symm_apply]
       have hsymm : (MulAut.conj g).symm = MulAut.conj g⁻¹ := by
         ext y
         rw [MulEquiv.symm_apply_eq]
@@ -99,7 +78,7 @@ theorem exists_pow_action_of_isSylowTwoOf {Y : Type} [Group Y] [Finite Y]
   refine ⟨k, fun b hb => ?_⟩
   have hb₀ : g⁻¹ * b * g ∈ Subgroup.normalizer (U₀ : Set Y) := by
     have hb' : b ∈ (Subgroup.normalizer (U₀ : Set Y)).map (MulAut.conj g).toMonoidHom := by
-      rw [← CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map, hg]
+      rw [← WeakClosure81.w183finSp44Pair_normalizer_map, hg]
       exact hb
     rw [Subgroup.mem_map] at hb'
     obtain ⟨c, hc, hcb⟩ := hb'

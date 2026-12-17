@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellOffender
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -19,55 +21,6 @@ theorem sl2QuarterTurn_mulVec (v : Fin 2 → k) :
     ((sl2QuarterTurn : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k).mulVec v =
       ![v 1, -v 0] := by
   ext i; fin_cases i <;> simp [sl2QuarterTurn, mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem unipotent_mulVec (t : k) (v : Fin 2 → k) :
-    ((unipotent t : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k).mulVec v =
-      ![v 0 + t * v 1, v 1] :=
-  smul_unipotent_vec t v
-
-omit [Field k] in
-theorem planeVec_ext {v w : Fin 2 → k} (h0 : v 0 = w 0) (h1 : v 1 = w 1) : v = w := by
-  ext i; fin_cases i <;> assumption
-
-theorem exists_scalar_of_commutes_sl2 (c : (Fin 2 → k) →+ (Fin 2 → k))
-    (hc : ∀ (g : SpecialLinearGroup (Fin 2) k) (v : Fin 2 → k),
-      c ((g : Matrix (Fin 2) (Fin 2) k).mulVec v) = (g : Matrix (Fin 2) (Fin 2) k).mulVec (c v)) :
-    ∃ a : k, ∀ v, c v = a • v := by
-  set x := c ![1, 0] with hx
-  have h1 : c ![1, 0] = ![x 0, 0] := by
-    have h := congrFun (hc (unipotent 1) ![1, 0]) 0
-    rw [unipotent_mulVec, unipotent_mulVec] at h
-    exact planeVec_ext rfl (by simpa [← hx] using h)
-  have h2 : c ![0, 1] = ![0, x 0] := by
-    have h := hc sl2QuarterTurn ![1, 0]
-    rw [sl2QuarterTurn_mulVec, sl2QuarterTurn_mulVec, h1] at h
-    have h' : c (-![![1, 0] 1, -![1, 0] 0]) = -![![x 0, 0] 1, -![x 0, 0] 0] := by
-      rw [map_neg, h]
-    have e : (-![![1, 0] 1, -![1, 0] 0] : Fin 2 → k) = ![0, 1] :=
-      planeVec_ext (by simp) (by simp)
-    rw [e] at h'
-    rw [h']
-    exact planeVec_ext (by simp) (by simp)
-  have h3 : ∀ t : k, c ![t, 0] = ![x 0 * t, 0] := by
-    intro t
-    have h := hc (unipotent t) ![0, 1]
-    rw [unipotent_mulVec, unipotent_mulVec, h2] at h
-    have e : (![t, 0] : Fin 2 → k) =
-        ![![0, 1] 0 + t * ![0, 1] 1, ![0, 1] 1] - ![0, 1] := planeVec_ext (by simp) (by simp)
-    rw [e, map_sub, h, h2]
-    exact planeVec_ext (by simp [mul_comm]) (by simp)
-  have h4 : ∀ t : k, c ![0, t] = ![0, x 0 * t] := by
-    intro t
-    have h := hc sl2QuarterTurn ![-t, 0]
-    rw [sl2QuarterTurn_mulVec, sl2QuarterTurn_mulVec, h3] at h
-    have e : (![0, t] : Fin 2 → k) = ![![-t, 0] 1, -![-t, 0] 0] :=
-      planeVec_ext (by simp) (by simp)
-    rw [e, h]
-    exact planeVec_ext (by simp) (by simp)
-  refine ⟨x 0, fun v => ?_⟩
-  have hv : v = ![v 0, 0] + ![0, v 1] := planeVec_ext (by simp) (by simp)
-  rw [hv, map_add, h3, h4]
-  exact planeVec_ext (by simp) (by simp)
 
 theorem exists_isSemilinearWith_of_normalizes [Finite k] (b : Equiv.Perm (Fin 2 → k))
     (hadd : ∀ w w' : Fin 2 → k, b (w + w') = b w + b w')
@@ -94,7 +47,7 @@ theorem exists_isSemilinearWith_of_normalizes [Finite k] (b : Equiv.Perm (Fin 2 
       simp only [← e1, Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
     show b (l • b⁻¹ _) = _ *ᵥ b (l • b⁻¹ v)
     rw [e2, ← mulVec_smul, e3]
-  choose μ hμ using fun l => exists_scalar_of_commutes_sl2 (cl l) (hcl l)
+  choose μ hμ using fun l => Quasithin.C41Pf.SL3N.exists_scalar_of_commute (cl l) (hcl l)
   have key : ∀ l (v : Fin 2 → k), b (l • v) = μ l • b v := fun l v => by
     have := hμ l (b v)
     simpa [cl] using this

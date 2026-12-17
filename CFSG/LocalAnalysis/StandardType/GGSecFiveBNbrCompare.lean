@@ -80,8 +80,8 @@ theorem GGFixLineComp.eq_of_map_congr [Finite G] {Bs P Q : Subgroup G} {u v : G}
   have hfix' : ∀ b : ↥Bs, (∀ φ ∈ ggAutomizer P Bs, φ b = b) ↔
       ∀ φ ∈ ggAutomizer Q Bs, φ b = b := by
     intro b
-    rw [← CFSG.StandardType.forall_map_congr_fix_iff eta (ggAutomizer P Bs) b,
-      ← CFSG.StandardType.forall_map_congr_fix_iff eta (ggAutomizer Q Bs) b]
+    rw [← fixed_map_congr_iff eta (ggAutomizer P Bs) b,
+      ← fixed_map_congr_iff eta (ggAutomizer Q Bs) b]
     exact hfix (eta b)
   exact GGFixLineComp.eq_of_fix_iff hP hQ hBs hBP hfix' hrP hrQ hr2 hr1
 
@@ -115,30 +115,6 @@ theorem GGNbr.mem_closure_pair [Finite G] {p : ℕ} {B : Subgroup G} {x : G} {D 
     Subgroup.subset_closure (by simp)
   rw [← hn.2.1, hn₀.2.1] at hy
   exact hy
-
-theorem GGConfig.not_mem_zpowers_of_ggNbr [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} (hc : GGConfig p B Bs x L D J)
-    (hn : GGNbr p B x D J y K) : y ∉ Subgroup.zpowers x := by
-  intro hy
-  have hcardD : Nat.card D = p ^ 2 := hc.2.2.1.2.2.1
-  have hcl : Subgroup.closure ({x, y} : Set G) = Subgroup.zpowers x := by
-    apply le_antisymm
-    · rw [Subgroup.closure_le]
-      intro z hz
-      rcases hz with hzx | hzy
-      · rw [hzx]
-        exact Subgroup.mem_zpowers x
-      · rw [hzy]
-        exact hy
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.subset_closure (Set.mem_insert x {y})
-  have hD : D = Subgroup.zpowers x := by
-    rw [hn.2.1, hcl]
-  have hcard : p ^ 2 = p := by
-    rw [← hcardD, hD, Nat.card_zpowers, hc.orderOf_x]
-  have hp2 : 2 ≤ p := hc.tableB_facts.1.two_le
-  have hpp : p * p = p := by simpa [pow_two] using hcard
-  nlinarith
 
 theorem mem_closure_pair_map {Bs : Subgroup G} {V : Type*} [Group V] (eta : ↥Bs ≃* V)
     {x y y₀ : ↥Bs} (h : (y : G) ∈ Subgroup.closure ({(x : G), (y₀ : G)} : Set G)) :

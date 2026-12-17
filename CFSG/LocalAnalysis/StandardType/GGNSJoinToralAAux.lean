@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux9
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,10 +19,6 @@ theorem nsTor_commute_of_scalar {n : ℕ} {K : Type} [Field K] {u : GL (Fin n) K
   refine Units.ext ?_
   rw [Units.val_mul, Units.val_mul, hu]
   exact Matrix.scalar_commute c (fun _ => Commute.all _ _) (t : Matrix (Fin n) (Fin n) K)
-
-theorem nsTor_card_ne {n : ℕ} (a : Fin n) : Nat.card {i : Fin n // i ≠ a} = n - 1 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_ne',
-    Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, Fintype.card_fin]
 
 noncomputable def nsTor_ratioPi {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
@@ -95,7 +92,7 @@ theorem nsTor_ratioPi_range_card_le {G : Type} [Group G] [Finite G] {p : ℕ} {B
         Nat.card_le_card_of_injective Φ hΦinj
     _ = (Nat.card (rootsOfUnity p K)) ^ (Nat.card {i : Fin n // i ≠ a}) := Nat.card_fun
     _ = (Nat.card (rootsOfUnity p K)) ^ (n - 1) := by rw [nsTor_card_ne]
-    _ ≤ p ^ (n - 1) := pow_le_pow_left' (card_rootsOfUnity K p) (n - 1)
+    _ ≤ p ^ (n - 1) := pow_le_pow_left (card_rootsOfUnity K p) (n - 1)
 
 end CFSG.StandardType
 

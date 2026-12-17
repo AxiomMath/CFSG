@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S510R1
 public import CFSG.Quasithin.MS93.S510LX
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -19,47 +22,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
 section Vertex
 
-theorem uSub_inf_le_stabCenter (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
-    {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
-    S5.uSub h.le L ρ ⊓ Subgroup.centralizer (puTrans h.le L ρ : Set (puAmalgam h.le).Universal) ≤
-      stabCenter _ ρ := by
-  have hLn : (L.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hUM := (sp4Lift_holds G M T L h k F _ _ a hd).2.1
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hρ
-  rw [S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, PU.centralizer_map_mulEquiv,
-    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, stabCenter_smul,
-    map_conj_le_map_conj_iff, S5B.uSub_baseA h, S5B.puTrans_L_baseA h,
-    ← imM_inf_centralizer h.le _ h.L_le, hUM, S5B.stabCenter_baseA]
-  exact imM_mono h.le (inf_le_inf_right _ (Uq_le h.L_le))
-
-theorem lift_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
-    {m u : (puAmalgam h.le).Universal} (hm : m ∈ stab _ (baseA (puAmalgam h.le)))
-    (hu : u ∈ S5.uSub h.le L (baseA (puAmalgam h.le)))
-    (hc : m * u * m⁻¹ * u⁻¹ ∈ Subgroup.centralizer
-      (puTrans h.le L (baseA (puAmalgam h.le)) : Set (puAmalgam h.le).Universal)) :
-    m * u * m⁻¹ = u := by
-  have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
-  rw [puAmalgam.stab_baseA] at hm
-  rw [S5B.uSub_baseA h] at hu
-  rw [S5B.puTrans_L_baseA h] at hc
-  obtain ⟨m₀, -, rfl⟩ := hm
-  obtain ⟨u₀, hu₀, rfl⟩ := hu
-  have hu₀' : (u₀ : G) ∈ Uq M T L := Subgroup.mem_subgroupOf.1 hu₀
-  have hcL : (m₀ : G) * u₀ * (m₀ : G)⁻¹ * (u₀ : G)⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have hlA : (puAmalgam h.le).ofA ⟨l, h.L_le hl⟩ ∈ imM h.le L :=
-      ⟨⟨l, h.L_le hl⟩, Subgroup.mem_subgroupOf.2 hl, rfl⟩
-    have h1 := Subgroup.mem_centralizer_iff.1 hc _ hlA
-    rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_mul] at h1
-    have h2 := congrArg Subtype.val ((puAmalgam h.le).ofA_injective h1)
-    simpa using h2
-  have h3 := hlift m₀ m₀.2 u₀ hu₀' hcL
-  rw [← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (by simpa using h3)
-
 theorem lift_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) {m u : (puAmalgam h.le).Universal}
     (hm : m ∈ stab _ ρ) (hu : u ∈ S5.uSub h.le L ρ)
@@ -70,8 +32,8 @@ theorem lift_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hρ
   rw [mem_stab_smul] at hm
-  rw [S5B.uSub_smul h.le hLn, mem_map_conj] at hu
-  rw [puTrans_smul h.le hLn, PU.centralizer_map_mulEquiv, mem_map_conj] at hc
+  rw [S5B.uSub_smul h.le hLn, mem_map_conj_iff'] at hu
+  rw [puTrans_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom, mem_map_conj_iff'] at hc
   have e : g⁻¹ * (m * u * m⁻¹ * u⁻¹) * g =
       (g⁻¹ * m * g) * (g⁻¹ * u * g) * (g⁻¹ * m * g)⁻¹ * (g⁻¹ * u * g)⁻¹ := by group
   rw [e] at hc
@@ -150,7 +112,7 @@ theorem critR_le_uSub (h : PUHyp M T L) {γ γ' : Vtx (puAmalgam h.le)} (hc : Is
       (by rw [tdist_comm, dist_geo_right _ (by omega), hd]; omega)
   have hN := stab_le_normalizer_uSub h γ
   rw [critR, S5B.zm_eq_zh_sup_uSub h hc.1 hadj]
-  refine S5B.commutator_sup_le_of_le ((zh_le_zm _ hadj).trans
+  refine CFSG.commutator_sup_le_of ((zh_le_zm _ hadj).trans
     ((zm_le_qv_self _ hc.1 hb0).trans ((qv_le_stab _ _).trans hN))) Subgroup.le_normalizer ?_ ?_
   · rw [Subgroup.commutator_eq_bot_iff_le_centralizer.2
       ((zh_le_centralizer _ _).trans (Subgroup.centralizer_le hZQ))]

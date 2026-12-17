@@ -1,8 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSplitCheck
-public import Certificates.Certificate289002
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
+import Certificates.Kernel.OmegaEight.Quat125Cert
+public import Certificates.Kernel.OmegaEight.E4O8MembersGlue
 
 public section
 
@@ -25,10 +26,10 @@ theorem split_fin
   have hn : norms L0P u0 v0 (wsP.getD k 1) = false := by
     rw [Bool.eq_false_iff]
     intro hn
-    exact hne (conjSub_eq_of_norms mem_K0_iff hn)
+    exact hne (conjSub_eq_of_norms CertificateChecks.KernelO8.Q125.q125c_K0_iff hn)
   have hchk : (wordsOK (splitW ()) &&
       splitCheckA 360 (L0A ()) (xA 0) (u0A ()) (v0A ()) (wsA ()) (splitA ())) = true :=
-    Certificates.certificate289002
+    CertificateChecks.KernelO8.scheck_k
   rw [Bool.and_eq_true] at hchk
   obtain ⟨hwords, hchk⟩ := hchk
   obtain ⟨hcs, hcsmem⟩ := words_spec hwords
@@ -37,7 +38,7 @@ theorem split_fin
   rw [splitCheckA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_main (by norm_num)) forall₂_ws hcs',
     ← hsc2] at hchk
   obtain ⟨c, hc, hw⟩ := exists_split_of_check hchk hk hr hn
-  obtain ⟨h3, hN, hC, hk⟩ := splitWit_spec mem_K0_iff hw
+  obtain ⟨h3, hN, hC, hk⟩ := splitWit_spec CertificateChecks.KernelO8.Q125.q125c_K0_iff hw
   refine ⟨c, hcsmem' c hc, h3, hN, ?_, hk⟩
   rw [hkJ]
   exact hC

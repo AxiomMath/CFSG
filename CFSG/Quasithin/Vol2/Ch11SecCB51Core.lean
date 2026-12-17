@@ -14,47 +14,6 @@ open scoped IsMulCommutative commutatorElement
 
 namespace B51
 
-theorem commutator_eq_or_eq_bot {Ω : Type*} [Group Ω] {K A : Subgroup Ω}
-    (hK : CFSG.IsQuasisimple ↥K) (hA : A ≤ Subgroup.normalizer (K : Set Ω)) :
-    ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ := by
-  have hle : ⁅K, A⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hA
-  have hN : ((⁅K, A⁆ : Subgroup Ω).subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
-      (Subgroup.normalizer_commutator_ge_left K A)
-  have hKo := B1Red.isQuasisimple_to_open hK
-  have hKK : ⁅K, K⁆ = K := by
-    have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ K.subtype
-    rw [← commutator_def, hKo.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-    exact h2.symm
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKo
-      ((⁅K, A⁆ : Subgroup Ω).subgroupOf K) with h | h
-  · right
-    have hc : ⁅⁅K, A⁆, K⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      have hx' : (⟨x, hle hx⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := hx
-      have := Subgroup.mem_center_iff.mp (h hx') ⟨k, hk⟩
-      exact congrArg Subtype.val this
-    have hc' : ⁅⁅A, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm A K]; exact hc
-    have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate hc hc'
-    rwa [hKK] at h3
-  · left
-    refine le_antisymm hle fun k hk => ?_
-    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := by rw [h]; trivial
-    exact this
-
-theorem pCoreOf_ne_bot_of_faithful {G : Type} [Group G] {T L : Subgroup G}
-    (h : quasithinIsFaithfulLocal T L) : pCoreOf 2 L ≠ ⊥ := by
-  intro h2
-  apply h.2.2.2
-  rw [quasithinV2, h2]
-  have hb : Subgroup.closure {z : G | z ∈ (⊥ : Subgroup G) ⊓
-      Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ∧ z ^ 2 = 1} = ⊥ :=
-    le_bot_iff.mp ((Subgroup.closure_le _).mpr fun _ hz => hz.1.1)
-  rw [hb, Subgroup.commutator_bot_left]
-
 variable {G : Type} [Group G] [Finite G]
 
 structure BridgeHyp (T L I : Subgroup G) (n : ℕ) (Y W : Subgroup G) : Prop where
@@ -113,14 +72,14 @@ theorem inf_centralizer_eq (h1102 : Stmt11_0_2) :
   apply le_antisymm
   · exact inf_le_inf_left _ (Subgroup.centralizer_le h.fsuV_le)
   · rw [SecA.centralizer_eq_pCoreOf h1102 h.hyp]
-    exact le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 L)
+    exact le_inf (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L)
       h.pCoreOf_le_centralizer
 
 theorem sqtkGroup (h1102 : Stmt11_0_2) : SQTKGroup ↥(autOn L W) := by
   have := h.hyp.fsu.simple
   have hloc : LocalSQTK G := (qtkeCore_of_cat h.hyp.fsu.nonabelian h.hyp.fsu.qtke).1
   have hS : SQTKGroup ↥L := sqtkGroup_of_localSQTK hloc
-    (pCoreOf_ne_bot_of_faithful h.hyp.fsu.faithful)
+    (SecE.pCoreOf_ne_bot_of_faithful h.hyp.fsu.faithful)
   refine sqtkGroup_autOn h.le_normW hS ?_
   rw [h.inf_centralizer_eq h1102, SecA.centralizer_eq_pCoreOf h1102 h.hyp]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -170,7 +129,7 @@ theorem exists_offender [IsMulCommutative ↥W] (hJ : L = ⁅L, thompsonJ T⁆) 
       intro hAC
       have h0 : autOn A W = ⊥ := autI_eq_bot_of_le_centralizer hWe hAC
       rw [h0, Subgroup.commutator_bot_right] at hLA
-      refine not_commute_of_isQuasisimple hq fun a ha b hb => ?_
+      refine not_commute_of_isQuasisimple1527d hq fun a ha b hb => ?_
       rw [← hLA, Subgroup.mem_bot] at ha hb
       rw [ha, hb]
     have hoff : IsFFOffender Y W A := ⟨isMaxElemAbelian_of_isSylowTwoOf hTsyl hA, hAC⟩
@@ -180,7 +139,7 @@ theorem exists_offender [IsMulCommutative ↥W] (hJ : L = ⁅L, thompsonJ T⁆) 
     have hbot : ∀ A : Subgroup G, IsMaxElemAbelian T A →
         autOn A W ≤ Subgroup.centralizer (autOn L W : Set (MulAut ↥W)) := by
       intro A hA
-      rcases commutator_eq_or_eq_bot hq (hnorm A hA.1) with h1 | h1
+      rcases commutator_eq_or_eq_bot1527d hq (hnorm A hA.1) with h1 | h1
       · exact absurd h1 (hex A hA)
       · rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
         intro x hx
@@ -194,7 +153,7 @@ theorem exists_offender [IsMulCommutative ↥W] (hJ : L = ⁅L, thompsonJ T⁆) 
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     apply h.not_le_centralizer
     rw [hJ, Subgroup.commutator_le]
     intro l hl j hj

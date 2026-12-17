@@ -8,6 +8,8 @@ public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
 public import CFSG.GroupTheory.TwoCentralInvolutionConj
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreGW
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -109,7 +111,7 @@ theorem exists_mem_inf_center_of_card_center_sylow {J : Subgroup G}
       Subgroup.inf_normalizer_le_normalizer_inf
   have hSleNA : S ≤ Subgroup.normalizer ((center ↥T).map T.subtype : Set G) :=
     hSleNT.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (center ↥T))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (center ↥T))
   have hS2 : IsPGroup 2 S := CFSG.ComponentClassification.GrSLit.GrS5.IsSylowTwoIn.isPGroup hS
   obtain ⟨z, hzA, hz2, hzc⟩ :=
     CFSG.GroupTheory.exists_involution_commute_of_isPGroup_le_normalizer (A := (center ↥T).map T.subtype)
@@ -267,7 +269,7 @@ theorem eq_or_eq_or_eq_of_mem_center_of_sylow_fix {J : Subgroup G}
       rw [← map_mul, hwN2, map_one]
     have hker : f * f ∈ (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)).ker :=
       MonoidHom.mem_ker.mpr hconj
-    rw [CFSG.GroupTheory.ker_conj_eq_center] at hker
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj] at hker
     rw [hcen] at hker
     exact Subgroup.mem_bot.mp hker
   have hfP : f ∈ (Tbar : Subgroup (↥J ⧸ center ↥J)) := by
@@ -311,7 +313,7 @@ theorem eq_or_eq_or_eq_of_mem_center_of_sylow_fix {J : Subgroup G}
     have htord : orderOf (⟨t, htR⟩ : ↥R) = 2 := by
       rw [← Subgroup.orderOf_coe (⟨t, htR⟩ : ↥R), ht]
     have heq : (⟨w, hwR⟩ : ↥R) = ⟨t, htR⟩ :=
-      CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic hword htord
+      Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hword htord
     exact Or.inr (Or.inl (congrArg Subtype.val heq))
   ·
     have hfz : f = zbar :=
@@ -364,7 +366,7 @@ theorem eq_or_eq_or_eq_of_mem_center_of_sylow_fix {J : Subgroup G}
       have htordR : orderOf (⟨t, htR⟩ : ↥R) = 2 := by
         rw [← Subgroup.orderOf_coe (⟨t, htR⟩ : ↥R), ht]
       have heq : (⟨w * z, hwzR⟩ : ↥R) = ⟨t, htR⟩ :=
-        CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic hwzordR htordR
+        Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hwzordR htordR
       have hwzt : w * z = t := congrArg Subtype.val heq
       right; right
       calc w = (w * z) * z := by
@@ -409,7 +411,7 @@ private theorem inf_eq_bot_of_isCyclic_card_four_of_involution_notMem
     exact hbord
   let : IsCyclic ↥B := hBcyc
   have heq : yB = bB :=
-    CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic hyBord hbBord
+    Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hyBord hbBord
   have hyb : (y : X) = b := congrArg Subtype.val heq
   exact hbA (hyb ▸ (y.2).1)
 
@@ -500,11 +502,11 @@ theorem false_of_shear_of_card_four {J : Subgroup G} (hst : IsStandardSubgroup J
     intro c
     constructor
     · intro hc
-      exact CFSG.ComponentClassification.GrSLit.GrS5.conj_mem_centralizer
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
         (hTC (hS.1 hs)) hc
     · intro hc
       have hs'inv : s⁻¹ ∈ normalizer (J : Set G) := inv_mem (hTC (hS.1 hs))
-      have h := CFSG.ComponentClassification.GrSLit.GrS5.conj_mem_centralizer hs'inv hc
+      have h := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hs'inv hc
       simpa [mul_assoc] using h
   have hRn : S ≤ Subgroup.normalizer (R : Set G) := by
     have hSK : S ≤ Subgroup.normalizer ((centralizer (J : Set G)) ⊓ C) :=
@@ -639,7 +641,7 @@ theorem false_of_shear_of_card_four {J : Subgroup G} (hst : IsStandardSubgroup J
   have hztR₁ord : orderOf (⟨z * t, hztR1⟩ : ↥R₁) = 2 := by
     rw [← Subgroup.orderOf_coe (⟨z * t, hztR1⟩ : ↥R₁), hzt_ord]
   have hr₁sq_eq : r₁ ^ 2 = ⟨z * t, hztR1⟩ :=
-    CFSG.ABGLocalTools.eq_of_orderOf_eq_two_of_isCyclic hr₁sqOrd hztR₁ord
+    Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hr₁sqOrd hztR₁ord
   have hr₁sq : ((r₁ : ↥R₁) : G) ^ 2 = z * t := by
     have h := congrArg (fun y : ↥R₁ => (y : G)) hr₁sq_eq
     simpa [Subgroup.coe_pow] using h
@@ -682,7 +684,7 @@ theorem false_of_shear_of_card_four {J : Subgroup G} (hst : IsStandardSubgroup J
         (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)).ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hconj_ff]
       group
-    rw [CFSG.GroupTheory.ker_conj_eq_center, hcen] at hker
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hcen] at hker
     have h1 : f * f * zbar⁻¹ = 1 := Subgroup.mem_bot.mp hker
     rwa [mul_inv_eq_one] at h1
   have hr₁N4 : r₁N ^ 4 = 1 := by
@@ -695,7 +697,7 @@ theorem false_of_shear_of_card_four {J : Subgroup G} (hst : IsStandardSubgroup J
     have hker : f ^ 4 ∈
         (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)).ker := by
       rw [MonoidHom.mem_ker, map_pow, hconj4]
-    rw [CFSG.GroupTheory.ker_conj_eq_center, hcen] at hker
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hcen] at hker
     exact Subgroup.mem_bot.mp hker
   have hfP : f ∈ (Tbar : Subgroup (↥J ⧸ center ↥J)) := by
     have hfp : IsPGroup 2 (Subgroup.zpowers f) := by

@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Holds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.StrongThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsSolvableOf
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -32,12 +33,12 @@ theorem l62ExcludedSetup_of_certificates : L62ExcludedSetup :=
     UCK.k332ThreeAb_holds
     (Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4)
     Section7.SEFive.stronglyEmbeddedFive_holds
     (Section7.StronglyEmbeddedThree_of_KIB
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (Section7.StronglyEmbeddedThreeKIB_of_small
         RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
         Section7.KIB3Small_holds))

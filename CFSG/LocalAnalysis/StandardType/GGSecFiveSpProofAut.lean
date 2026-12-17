@@ -49,12 +49,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -100,19 +99,6 @@ end Aut
 section Field
 
 variable {n : ℕ} {F : Type} [Field F]
-
-theorem spFieldSp_elt (σ : F ≃+* F) (r : RootSubgroupIndex n) (c : F) :
-    fieldSp n F σ (elt r c) = elt r (σ c) := by
-  apply mat_injective
-  have hE : (E F r).map σ = E F r := by
-    cases r <;> simp [E, Matrix.map_sub, Matrix.map_add]
-  have h : mat n F (fieldSp n F σ (elt r c)) = (mat n F (elt r c)).map σ := rfl
-  rw [h, mat_elt, mat_elt]
-  conv_rhs => rw [← hE]
-  ext i j
-  rcases eq_or_ne i j with rfl | hij
-  · simp [Matrix.map_apply]
-  · simp [Matrix.map_apply, Matrix.one_apply_ne hij]
 
 theorem spFieldSp_weylRep (σ : F ≃+* F) (k : Fin n) :
     fieldSp n F σ (weylRep n F k) = weylRep n F k := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res5ProofLinear
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -197,7 +198,7 @@ theorem false_of_twoLocal (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W ≤ 3) {
         · rw [hμ]; exact bot_le
         · obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hμ
           have hzv : τ z v = μ • v := Module.End.mem_eigenspace_iff.mp hv
-          have h2v := pow_apply_of_apply_eq_smul hzv 2
+          have h2v := pow_apply_of_eq_smul hzv 2
           rw [← map_pow, hz2, map_one, one_apply_eq_self] at h2v
           have hμ2 : (μ - 1) * (μ + 1) = 0 := by
             have h3 : (μ ^ 2 - 1) • v = 0 := by rw [sub_smul, ← h2v, one_smul, sub_self]

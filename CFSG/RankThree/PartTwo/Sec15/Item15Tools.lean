@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item1411Chain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,7 +19,7 @@ theorem map_conj_mem_scriptQPi (hnat : IsNaturalFamily A LB) {H : Subgroup G} {w
     Q.map (MulAut.conj w).toMonoidHom ∈ scriptQPi A LB H π := by
   have h := map_conj_mem_scriptQPi_top hnat hwA (Q := Q) (π := π) ⟨⟨hQ.1.1, le_top⟩, hQ.2⟩
   refine ⟨⟨h.1.1, ?_⟩, h.2⟩
-  rw [← Late.map_conj_eq_of_mem_normalizer hwH]
+  rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwH]
   exact Subgroup.map_mono hQ.1.2
 
 theorem inf_mem_scriptQPiStar_of_transOn (hnat : IsNaturalFamily A LB) {H : Subgroup G}
@@ -42,19 +43,19 @@ theorem inf_mem_scriptQPiStar_of_transOn (hnat : IsNaturalFamily A LB) {H : Subg
   have hw'H : w⁻¹ ∈ Subgroup.normalizer (H : Set G) := inv_mem hwH
   have hSH : S ⊓ H ∈ scriptQPi A LB H (piOf 2) :=
     ⟨⟨mem_scriptQ_of_le hS.prop.1.1 inf_le_left
-        (le_normalizer_inf hS.prop.1.1.1.2.2 (hAH.trans Subgroup.le_normalizer)), inf_le_right⟩,
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS.prop.1.1.1.2.2 (hAH.trans Subgroup.le_normalizer)), inf_le_right⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
         ((isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop).to_le inf_le_left)⟩
   have hconj : (S ⊓ H).map (MulAut.conj w).toMonoidHom = T' ⊓ H := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective, ← hwT',
-      Late.map_conj_eq_of_mem_normalizer hwH]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwH]
   have hTle : T ≤ (S ⊓ H).map (MulAut.conj w).toMonoidHom := by
     rw [hconj]
     exact le_inf hTT' hT.prop.1.2
   have hTeq : T = (S ⊓ H).map (MulAut.conj w).toMonoidHom :=
     hT.eq_of_le (map_conj_mem_scriptQPi hnat hwA hwH hSH) hTle
   have hSHT : S ⊓ H = T.map (MulAut.conj w⁻¹).toMonoidHom := by
-    rw [hTeq, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hTeq, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   rw [hSHT]
   exact maximal_map_conj (W := Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (H : Set G))
     (fun Q hQ v hv => map_conj_mem_scriptQPi hnat (Subgroup.mem_inf.mp hv).1

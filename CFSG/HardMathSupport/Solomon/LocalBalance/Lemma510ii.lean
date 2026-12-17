@@ -4,6 +4,12 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma513
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -13,31 +19,6 @@ namespace Lemma510iiNs
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
 open Lemma513Ns
-
-theorem mulAut_eq_one_of_central {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
-    (α : MulAut Y) (h : ∀ x : Y, x⁻¹ * α x ∈ Subgroup.center Y) : α = 1 := by
-  let c : Y →* Y :=
-    { toFun := fun x => x⁻¹ * α x
-      map_one' := by simp
-      map_mul' := fun x y => by
-        have hx := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by simp [mul_assoc]
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hx]
-          _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by simp [mul_assoc] }
-  have hc : ∀ x, c x = x⁻¹ * α x := fun x => rfl
-  have hker : commutator Y ≤ c.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, hc, hc, commutatorElement_eq_one_iff_commute]
-    exact (Subgroup.mem_center_iff.1 (h a) _).symm
-  have hall : ∀ x, c x = 1 := fun x => by
-    have : x ∈ c.ker := hker (hperf ▸ Subgroup.mem_top x)
-    exact this
-  ext x
-  have := hall x
-  rw [hc] at this
-  show α x = x
-  exact (inv_mul_eq_one.1 this).symm
 
 theorem isPGroup_center_of_core_bot {Y : Type*} [Group Y] [Finite Y]
     (h : GLAPPrimeCore 3 Y = ⊥) : IsPGroup 3 (Subgroup.center Y) := by
@@ -78,7 +59,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem pCore_barOf_eq_center {X L : Subgroup G} (hL : GLAPComponent 3 X L) :
     CFSG.pCore 3 (barOf 3 L) = Subgroup.center (barOf 3 L) := by
   have hq := isQuasisimple_quotient_of_glaPComponent hL
-  apply le_antisymm (Lemma510Ns.pCore_le_center Nat.prime_three hq)
+  apply le_antisymm (GL83.I243.pCore_le_center Nat.prime_three hq)
   have hZ := isPGroup_center_of_core_bot
     (glaPPrimeCore_quotient_eq_bot (p := 3) Nat.prime_three (Z := ↥L))
   exact le_sSup ⟨inferInstance, hZ⟩
@@ -100,8 +81,8 @@ theorem isLThreeFour_barOf_center {X L : Subgroup G} (hL : GLAPComponent 3 X L)
   let e : (↥L ⧸ oPrimeP 3 ↥L) ≃* (barOf 3 L ⧸ N) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
-  have h1 := UniquenessMaximal.IsLThreeFour.of_mulEquiv e h
-  exact UniquenessMaximal.IsLThreeFour.of_mulEquiv
+  have h1 := I28_8.isLThreeFour_of_equiv e h
+  exact I28_8.isLThreeFour_of_equiv
     (QuotientGroup.quotientMulEquivOfEq (pCore_barOf_eq_center hL)) h1
 
 end Bar
@@ -114,7 +95,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem barAut_eq_one_of_mem_centralizerQuot {X L : Subgroup G} (hL : GLAPComponent 3 X L)
     {g : G} (hg : g ∈ centralizerQuot L (oPrimePOf 3 L)) : barAut 3 L ⟨g, hg.1⟩ = 1 := by
   have hq := isQuasisimple_quotient_of_glaPComponent hL
-  refine mulAut_eq_one_of_central hq.1 _ fun z => ?_
+  refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hq.1 _ fun z => ?_
   induction z using QuotientGroup.induction_on with | H x => ?_
   have h1 := hg.2.2 (x : G)⁻¹ (L.inv_mem x.2)
   obtain ⟨w, hw, hwe⟩ := h1
@@ -128,23 +109,14 @@ theorem barAut_eq_one_of_mem_centralizerQuot {X L : Subgroup G} (hL : GLAPCompon
   rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← e]
   exact hw
 
-omit [Finite G] in
-theorem GLAPPrimeCoreOf_le_oPrimePOf (L : Subgroup G) : GLAPPrimeCoreOf 3 L ≤ oPrimePOf 3 L := by
-  rintro _ ⟨y, hy, rfl⟩
-  refine ⟨y, ?_, rfl⟩
-  show QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y ∈ CFSG.pCore 3 _
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) y = 1 := (QuotientGroup.eq_one_iff y).2 hy
-  rw [h1]
-  exact one_mem _
-
 theorem mem_centralizerQuot_oPrimeP_iff {X L : Subgroup G} (hL : GLAPComponent 3 X L) {g : G}
     (hgN : g ∈ Subgroup.normalizer (L : Set G)) :
     g ∈ centralizerQuot L (oPrimePOf 3 L) ↔ g ∈ centralizerQuot L (GLAPPrimeCoreOf 3 L) := by
   constructor
   · intro hg
-    exact (mem_centralizerQuot_iff_barAut' 3 ⟨g, hgN⟩).2 (barAut_eq_one_of_mem_centralizerQuot hL hg)
+    exact (mem_centralizerQuot_iff_barAut 3 ⟨g, hgN⟩).2 (barAut_eq_one_of_mem_centralizerQuot hL hg)
   · intro hg
-    have hb1 := (mem_centralizerQuot_iff_barAut' 3 ⟨g, hgN⟩).1 hg
+    have hb1 := (mem_centralizerQuot_iff_barAut 3 ⟨g, hgN⟩).1 hg
     have key : ∀ (g' : G) (hg' : g' ∈ Subgroup.normalizer (L : Set G)),
         barAut 3 L ⟨g', hg'⟩ = 1 → ∀ y ∈ oPrimePOf 3 L, g' * y * g'⁻¹ ∈ oPrimePOf 3 L := by
       intro g' hg' h1 y hy
@@ -183,7 +155,7 @@ theorem card_autBar_eq_of_relIndex {X L : Subgroup G} (hL : GLAPComponent 3 X L)
     · intro h1
       have h2 : barAut 3 L ⟨g.1, hKN g.2⟩ = 1 := h1
       exact (mem_centralizerQuot_oPrimeP_iff hL (hKN g.2)).2
-        ((mem_centralizerQuot_iff_barAut' 3 ⟨g.1, hKN g.2⟩).2 h2)
+        ((mem_centralizerQuot_iff_barAut 3 ⟨g.1, hKN g.2⟩).2 h2)
     · intro h1
       exact barAut_eq_one_of_mem_centralizerQuot hL h1
   rw [hrange, ← Subgroup.index_ker, hker]
@@ -232,14 +204,14 @@ theorem card_comap_conj {Y : Type*} [Group Y] [Finite Y] (Bt : Subgroup (MulAut 
       exact ⟨⟨y, by rw [hP0, Subgroup.mem_comap, hy]; exact hβ⟩, hy⟩
   have hk : Nat.card f.ker = Nat.card (Subgroup.center Y) := by
     refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, (conj_eq_one_iff_mem_center x.1.1).1
+      { toFun := fun x => ⟨x.1.1, (Dickson.ElementCaseBp.conj_eq_one_iff_mem_center x.1.1).1
           (MonoidHom.mem_ker.1 x.2 : MulAut.conj (x.1.1 : Y) = 1)⟩
         invFun := fun z => ⟨⟨z.1, by
-          have hz : (MulAut.conj (z.1 : Y) : MulAut Y) = 1 := (conj_eq_one_iff_mem_center _).2 z.2
+          have hz : (MulAut.conj (z.1 : Y) : MulAut Y) = 1 := (Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).2 z.2
           show MulAut.conj z.1 ∈ Bt
           rw [hz]
           exact one_mem _⟩, by
-          have hz : (MulAut.conj (z.1 : Y) : MulAut Y) = 1 := (conj_eq_one_iff_mem_center _).2 z.2
+          have hz : (MulAut.conj (z.1 : Y) : MulAut Y) = 1 := (Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).2 z.2
           exact MonoidHom.mem_ker.2 hz⟩
         left_inv := fun x => rfl
         right_inv := fun z => rfl }
@@ -263,8 +235,8 @@ theorem clauses_of_lemma31iii (hSyl : InputSL34Sylow) {X L B : Subgroup G}
   have hBtInn : Bt ≤ innerAut (barOf 3 L) := autBar_le_innerAut hL hinn
   have hBt9 : Nat.card Bt = 9 := card_autBar_eq_of_relIndex hL hrel
   have hBel' : IsElemAbelian 3 (B ⊓ Subgroup.normalizer (L : Set G)) :=
-    Lemma54Ns.isElemAbelian_of_le' hBel inf_le_left
-  have hBtEl : IsElemAbelian 3 Bt := isElemAbelian_map (isElemAbelian_subgroupOf hBel') _
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel inf_le_left
+  have hBtEl : IsElemAbelian 3 Bt := SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hBel') _
   have hinf : Bt ⊓ innerDiag (barOf 3 L) = Bt :=
     inf_eq_left.2 (hBtInn.trans (innerAut_le_innerDiag _))
   rw [hinf]
@@ -281,7 +253,7 @@ theorem clauses_of_lemma31iii (hSyl : InputSL34Sylow) {X L B : Subgroup G}
       exact IsPGroup.of_card (n := k + 2) (by rw [hcard, hk]; ring)
     · intro z hz
       show MulAut.conj z ∈ Bt
-      rw [(conj_eq_one_iff_mem_center z).2 hz]
+      rw [(Dickson.ElementCaseBp.conj_eq_one_iff_mem_center z).2 hz]
       exact one_mem _
     · rw [hcard, mul_comm]
   refine ⟨hBt9, ?_, ?_⟩
@@ -289,7 +261,7 @@ theorem clauses_of_lemma31iii (hSyl : InputSL34Sylow) {X L B : Subgroup G}
     by_cases hZ : Subgroup.center (barOf 3 L) = ⊥
     · have h1 : (MulAut.conj x : MulAut (barOf 3 L)) ^ 3 = 1 := hBtEl.2 _ hx
       have h2 : x ^ 3 ∈ Subgroup.center (barOf 3 L) := by
-        rw [← conj_eq_one_iff_mem_center, map_pow]
+        rw [← Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, map_pow]
         exact h1
       rw [hZ] at h2
       exact Subgroup.mem_bot.1 h2
@@ -305,7 +277,7 @@ theorem clauses_of_lemma31iii (hSyl : InputSL34Sylow) {X L B : Subgroup G}
           obtain ⟨l, rfl⟩ := hcov.inner x (by rw [hx]; exact one_mem _)
           have h1 : (MulAut.conj l : MulAut (barOf 3 L)) = 1 := by
             rw [← hcov.conj l]; exact hx
-          have h2 := (conj_eq_one_iff_mem_center l).1 h1
+          have h2 := (Dickson.ElementCaseBp.conj_eq_one_iff_mem_center l).1 h1
           rw [hZ] at h2
           rw [Subgroup.mem_bot.1 h2, map_one]
         · rintro rfl
@@ -428,7 +400,7 @@ theorem clauses_of_branch_b (hSeitz : Input19_7_Seitz) (h191 : Lemma54Ns.Input19
   have hbD : b ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact elemAbelian_comm hBel (hDB hd) hb
+    exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
   obtain ⟨hnorm, hmain⟩ :=
     h191 G hS.nonabelian hS.kProper 3 Nat.prime_three D hDel hDne b hbD hb1 (hBel.2 b hb)
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hnorm L hcomp
@@ -453,7 +425,7 @@ theorem clauses_of_branch_b (hSeitz : Input19_7_Seitz) (h191 : Lemma54Ns.Input19
     rw [hDt, Lemma54Ns.card_map_barAut_of_kerB_eq_bot hDN hker, hDcard]
     norm_num
   have hDtE : IsEkIn 3 2 ⊤ Dt :=
-    ⟨le_top, isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
+    ⟨le_top, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
   have hinn : innerAut (barOf 3 L) ≤ Ht :=
     Lemma54Ns.innerAut_le_map (p := 3) (le_sup_right : L ≤ X ⊔ L)
   have hconjT : ∀ d ∈ D, ∀ t ∈ X ⊔ L, d * t * d⁻¹ ∈ X ⊔ L := by
@@ -497,7 +469,7 @@ theorem clauses_of_branch_b (hSeitz : Input19_7_Seitz) (h191 : Lemma54Ns.Input19
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact elemAbelian_comm hBel (Subgroup.mem_subgroupOf.1 hx).1 (Subgroup.mem_subgroupOf.1 hy).1
+    exact StandardType.a8nr_comm_of_mem hBel (Subgroup.mem_subgroupOf.1 hx).1 (Subgroup.mem_subgroupOf.1 hy).1
   have heq : Bt ⊓ innerDiag (barOf 3 L) = Dt := by
     apply le_antisymm
     · rintro β ⟨hβB, hβW⟩
@@ -512,7 +484,7 @@ theorem clauses_of_branch_b (hSeitz : Input19_7_Seitz) (h191 : Lemma54Ns.Input19
     rw [heq] at this
     by_cases h1 : (MulAut.conj x : MulAut (barOf 3 L)) = 1
     · exact pow_three_eq_one_of_mem_center hq (isPGroup_center_barOf L) hty
-        ((conj_eq_one_iff_mem_center x).1 h1)
+        ((Dickson.ElementCaseBp.conj_eq_one_iff_mem_center x).1 h1)
     · exact hf x h1 this
   · intro Ŵ _ π ι hcov hπW hrange
     set S : Subgroup (MulAut (barOf 3 L)) := Dt ⊔ innerAut (barOf 3 L) with hSdef

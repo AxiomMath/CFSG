@@ -21,6 +21,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -62,7 +64,7 @@ theorem dvd_natCard_sigmaCore_of_isHallPiSubgroup_subgroupOf [Finite G] {L : Sub
   have hpL : p ∣ Nat.card ↥L := dvd_natCard_of_mem_sigmaPrimes hpσ
   rw [← hmul] at hpL
   have h := (hp.dvd_mul.1 hpL).resolve_right hidx
-  rwa [natCard_subgroupOf_of_le (sigmaCore_le L)] at h
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (sigmaCore_le L)] at h
 
 theorem mem_betaPrimes_of_commutator_ne_bot [Finite G]
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})
@@ -118,14 +120,14 @@ theorem mem_betaPrimes_of_commutator_ne_bot [Finite G]
   have hLL : (⁅L, L⁆ : Subgroup G) ≤ L := Subgroup.commutator_le_self L
   have hYLle : Y ≤ L := hYL'.trans hLL
   have := betaCore_normal_subgroupOf L
-  have := normal_subgroupOf_commutator_self L
+  have := normal_commutator_subgroupOf L
   have hnormBB := normal_subgroupOf_subgroupOf (M := L) hLL hNnil
   have := hnormBB
   have hnil2 := isNilpotent_quotient_subgroupOf_subgroupOf (M := L) (A := betaCore L)
     (B := (⁅L, L⁆ : Subgroup G)) hLL hnil
   have hYcard2 : Nat.card ↥(Y.subgroupOf L)
       = q ^ (Nat.card ↥((⁅L, L⁆ : Subgroup G).subgroupOf L)).factorization q := by
-    rw [natCard_subgroupOf_of_le hYLle, natCard_subgroupOf_of_le hLL, hYcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hYLle, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hLL, hYcard]
   have hkey := sup_normalizer_eq_top_of_isNilpotent_quotient (X := ↥L)
     (B := (betaCore L).subgroupOf L) (Y := Y.subgroupOf L)
     (L := (⁅L, L⁆ : Subgroup G).subgroupOf L) hq (Subgroup.comap_mono hBL') hnil2

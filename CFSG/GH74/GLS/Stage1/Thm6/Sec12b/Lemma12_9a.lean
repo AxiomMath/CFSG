@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_10a
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transport
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,7 +60,7 @@ theorem T_normal_S : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ T := by
 
 theorem coset_eq {s s' : G} (hs : s ∈ S) (hs' : s' ∈ S) (hsT : s ∉ T) (hsT' : s' ∉ T) :
     s⁻¹ * s' ∈ T := by
-  rcases pigeon_of_relIndex_two H.S2 hs hs' with h | h | h
+  rcases relIndex_two_pigeon H.S2 hs hs' with h | h | h
   · exact absurd h hsT
   · exact absurd h hsT'
   · exact h
@@ -210,7 +213,7 @@ theorem EV_conj (H : Hyp129 G x z S T P Q Rd F) {a : G} (A : Ph0 G x z S T P a) 
   apply le_antisymm
   · refine sup_le le_sup_left (fun y hy => ?_)
     rw [mem_Hconj] at hy
-    rcases zpowers_sq_cases H.base.x_sq hy with e | e
+    rcases mem_zpowers_involution H.base.x_sq hy with e | e
     · have : y = 1 := by
         have h1 : a * y * a⁻¹ = 1 := e
         have h2 : y = a⁻¹ * (a * y * a⁻¹) * a := by group

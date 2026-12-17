@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L114
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -35,7 +36,7 @@ theorem sec11_perm_normalized [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgro
     · exact ⟨_, Or.inl rfl, φ0, h⟩
     · exact ⟨_, Or.inr rfl, φ0, h⟩
   have hm0 := Sec11Perm.of_isPermModuleMod hφ0
-  have htA : t ∈ secA t S L := mem_sup_right (mem_zpowers t)
+  have htA : t ∈ secA t S L := Subgroup.mem_sup_right (mem_zpowers t)
   obtain ⟨a, ha⟩ := sec11_cls_of_card hm0 hAlt htA ht1 hcard6
   obtain ⟨-, hcl, -, -⟩ := asc82Step111T_of hp G t L S z K1 K2 T hctx.toSec10Ctx hctx.hyp
     hctx.sylowT hctx.S_le
@@ -60,10 +61,10 @@ theorem sec11_perm_normalized [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgro
     · infer_instance
   refine ⟨Alt, fun v => φ0 (permVec π v), hAlt, hm0.relabel π, ?_, ?_⟩
   · show t = φ0 (permVec π (Pi.single 0 1))
-    rw [sec11_permVec_single, hπ0]
+    rw [sec5c_permVec_single, hπ0]
     exact ha
   · show t * z = φ0 (permVec π (Pi.single 1 1))
-    rw [sec11_permVec_single, hπ1]
+    rw [sec5c_permVec_single, hπ1]
     exact htz
 
 theorem sec11_mem_B [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
@@ -80,14 +81,14 @@ theorem sec11_mem_B [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z :
   have hzm : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
   have hw : ∀ a : Fin 6, φ (Pi.single 0 1 + Pi.single a 1) ∈ secB S L := by
     intro a
-    obtain ⟨σ, hσ1, hσa⟩ := sec11_trans 0 a
+    obtain ⟨σ, hσ1, hσa⟩ := exists_alt_perm_map 0 a
     have hσ : σ ∈ Alt := by
       rcases hAlt with rfl | rfl
       · exact Equiv.Perm.mem_alternatingGroup.mpr hσ1
       · exact Subgroup.mem_top _
     obtain ⟨m, hmM, hact⟩ := hm.act_surj σ hσ
     have h1 : m * t * m⁻¹ = φ (Pi.single a 1) := by
-      rw [ht, hact, sec11_permVec_single, hσa]
+      rw [ht, hact, sec5c_permVec_single, hσa]
     have hA : (m⁻¹)⁻¹ * t * m⁻¹ ∈ secA t S L := by
       rw [inv_inv, h1]
       exact hm.mem _

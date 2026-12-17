@@ -1,25 +1,11 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Coordinates
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.Wreathed
-
-theorem two_factorization_eq_one_of_mod_four (a : ℕ) (ha : a % 4 = 2) :
-    a.factorization 2 = 1 := by
-  have ha0 : a ≠ 0 := by omega
-  have h2 : 2 ^ 1 ∣ a := Nat.dvd_iff_mod_eq_zero.mpr (by omega)
-  have h4 : ¬2 ^ 2 ∣ a := by
-    intro h
-    have hzero := Nat.dvd_iff_mod_eq_zero.mp h
-    norm_num at hzero
-    omega
-  have hlo := (Nat.prime_two.pow_dvd_iff_le_factorization ha0).mp h2
-  have hhi : ¬2 ≤ a.factorization 2 := by
-    intro h
-    exact h4 ((Nat.prime_two.pow_dvd_iff_le_factorization ha0).mpr h)
-  omega
 
 theorem mod_twice_power_of_two_factorization (a n : ℕ) (ha : a ≠ 0)
     (hf : a.factorization 2 = n) : a % (2 * 2 ^ n) = 2 ^ n := by
@@ -58,7 +44,7 @@ theorem two_part_square_sub_one_split (q n : ℕ) (hq : 3 ≤ q)
   have hfac : (q ^ 2 - 1).factorization 2 = (q - 1).factorization 2 + 1 := by
     rw [show q ^ 2 - 1 = (q + 1) * (q - 1) by simpa using Nat.sq_sub_sq q 1,
       Nat.factorization_mul hqp hqm]
-    simp only [Finsupp.add_apply, hlow]
+    simp only [add_apply, hlow]
     omega
   have hexp : (q ^ 2 - 1).factorization 2 = n + 1 := by
     apply Nat.pow_right_injective (by decide : 2 ≤ (2 : ℕ))
@@ -75,7 +61,7 @@ theorem two_part_square_sub_one_nonsplit (q n : ℕ) (hq : 3 ≤ q)
   have hfac : (q ^ 2 - 1).factorization 2 = (q + 1).factorization 2 + 1 := by
     rw [show q ^ 2 - 1 = (q + 1) * (q - 1) by simpa using Nat.sq_sub_sq q 1,
       Nat.factorization_mul hqp hqm]
-    simp only [Finsupp.add_apply, hlow]
+    simp only [add_apply, hlow]
   have hexp : (q ^ 2 - 1).factorization 2 = n + 1 := by
     apply Nat.pow_right_injective (by decide : 2 ≤ (2 : ℕ))
     simpa only [pow_succ, Nat.mul_comm] using hpart

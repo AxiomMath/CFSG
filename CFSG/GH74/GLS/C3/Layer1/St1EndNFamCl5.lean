@@ -33,7 +33,7 @@ theorem pPrimeCore_eq_center (h : Lem711Cfg X L K x y) : pPrimeCore 2 ↥K = cen
   have hnt : Nontrivial (↥K ⧸ pPrimeCore 2 ↥K) :=
     Finite.one_lt_card_iff_nontrivial.1 (by rw [h.card_K_bar]; norm_num)
   have hle : pPrimeCore 2 ↥K ≤ center ↥K := by
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.K_quasi (pPrimeCore 2 ↥K) with
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.K_quasi (pPrimeCore 2 ↥K) with
       hle | htop
     · exact hle
     · exfalso
@@ -45,7 +45,7 @@ theorem pPrimeCore_eq_center (h : Lem711Cfg X L K x y) : pPrimeCore 2 ↥K = cen
 
 theorem odd_card_center (h : Lem711Cfg X L K x y) : Odd (Nat.card (center ↥K)) := by
   rw [← h.pPrimeCore_eq_center]
-  exact TwoThin.odd_card_pPrimeCore _
+  exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
 
 theorem isComponentOf_centralizer (h : Lem711Cfg X L K x y) :
     CFSG.Assembly.IsComponentOf K (centralizer ({x} : Set X)) :=
@@ -67,7 +67,7 @@ theorem exists_hsrc (h : Lem711Cfg X L K x y) :
   obtain ⟨p, f, hp, hf, hq, hmodel⟩ := h.l2
   let e : (↥K ⧸ pPrimeCore 2 ↥K) ≃* (↥K ⧸ center ↥K) :=
     QuotientGroup.quotientMulEquivOfEq h.pPrimeCore_eq_center
-  refine ⟨p, f, hp, ?_, hf, by omega, LieType.CurtisTits.lieModel_of_mulEquiv e hmodel⟩
+  refine ⟨p, f, hp, ?_, hf, by omega, LieModel.of_mulEquiv e hmodel⟩
   rintro rfl
   have h2 : Even (2 ^ f) := Nat.even_pow.2 ⟨even_two, by omega⟩
   rw [hq] at h2
@@ -90,12 +90,12 @@ theorem lem711_l5 (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) (hmod : p ^ f % 4 = 
     omega
   have := h.normal
   obtain ⟨p', f', hp', hp2', hf', hq', hmodel'⟩ := h.exists_hsrc
-  obtain ⟨⟨hr, hf'', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.S45.LQ.stated_of_lieModel_PSL hm
+  obtain ⟨⟨hr, hf'', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let φ : ↥L ≃* projectiveSL 5 F :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))
   exact Generic.S45.linear_selector_five_false (W := L) h.centralizer_eq_bot h.hx h.K_le
-    h.isComponentOf_centralizer hp2' (Generic.S45.LQ.stated_of_lieModel_PSL hmodel')
+    h.isComponentOf_centralizer hp2' (Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel')
     h.odd_card_center (le_refl 5) hr hp2 hf'' hF φ
 
 theorem lem711_u5 (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) (hmod : p ^ f % 4 = 1) :

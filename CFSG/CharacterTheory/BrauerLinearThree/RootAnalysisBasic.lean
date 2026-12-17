@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalFacts
 public import CFSG.CharacterTheory.BrauerLinearThree.LocalSetting
 public import CFSG.CharacterTheory.BrauerLinearThree.SylowTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,9 +79,6 @@ theorem Inverts.sup {t : G} {H K : Subgroup G} (hH : Inverts t H) (hK : Inverts 
   intro x hx
   exact (hle hx).2
 
-theorem isPGroup_of_forall_pow {p : ℕ} {H : Subgroup G} (h : ∀ x ∈ H, x ^ p = 1) :
-    IsPGroup p H := fun x => ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using h x x.2)⟩
-
 end Joins
 
 variable {G : Type} [Group G] {F : Type} [Field F] [Finite F] {Z : Subgroup (GL (Fin 2) F)}
@@ -125,7 +126,7 @@ theorem invJ₂_mul_self : invJ₂ φ * invJ₂ φ = 1 := by
   calc J * invJ₁ φ * (J * invJ₁ φ) = (J * J) * (invJ₁ φ * invJ₁ φ) := by
         rw [mul_assoc J (invJ₁ φ), ← mul_assoc (invJ₁ φ) J, ← J_commute_invJ₁ φ]
         group
-    _ = 1 := by rw [J_mul_self hJ, invJ₁_mul_self, one_mul]
+    _ = 1 := by rw [mul_self_of_orderOf_eq_two hJ, invJ₁_mul_self, one_mul]
 
 include hZ hZodd h2 hJ in
 theorem card_eq_mul_of_isPGroup [Finite G] (M : Subgroup G) (hMp : IsPGroup (ringChar F) M)
@@ -176,7 +177,7 @@ theorem card_centralizer_eq_rootUp_one {z : G} (hzJ : J * z = z * J) (hz1 : z �
     (rootUp_one_ne_one φ hZ)
   rw [conjHom_apply] at ht
   rw [← ht, show t * (h * z * h⁻¹) * t⁻¹ = (t * h) * z * (t * h)⁻¹ by group,
-    card_centralizer_conj]
+    nat_card_centralizer_conj]
 
 omit [Finite F] in
 include hZ in
@@ -238,7 +239,7 @@ theorem conj_mem_pcore {t : G}
   apply hNall _ _ k (by rw [conj_pow, hk', mul_one, mul_inv_cancel])
   have hxQ := Subgroup.mem_centralizer_singleton_iff.mp (hN hx)
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := commute_conj t hxQ
+  have h1 := conj_mul_conj_comm t hxQ
   rcases ht with ht | ht
   · rwa [ht] at h1
   · rw [ht] at h1
@@ -298,7 +299,7 @@ include hZ hZodd h2 hJ hY₁ hY₂ hN hNp hNall in
 theorem pcore_inf_invJ₁_le [Finite G] :
     (N ⊓ Subgroup.centralizer {invJ₁ φ} : Subgroup G) ≤ rootSub φ Y 1 2 ∨
       (N ⊓ Subgroup.centralizer {invJ₁ φ} : Subgroup G) ≤ rootSub φ Y 2 1 := by
-  apply le_or_le_of_forall_mem_or
+  apply le_or_le_of_forall
   have hJ₂J₁ : invJ₂ φ * invJ₁ φ = invJ₁ φ * invJ₂ φ := by
     rw [invJ₂_eq φ hZ hZodd h2 hJ, ← mul_assoc (invJ₁ φ) J, ← J_commute_invJ₁ φ]
   have hnorm : ∀ h ∈ (N ⊓ Subgroup.centralizer {invJ₁ φ} : Subgroup G),
@@ -307,7 +308,7 @@ theorem pcore_inf_invJ₁_le [Finite G] :
     obtain ⟨hhN, hhJ₁⟩ := Subgroup.mem_inf.mp hh
     refine Subgroup.mem_inf.mpr ⟨conj_invJ₂_mem_pcore φ hZ hZodd h2 hJ N hN hNp hNall hhN, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hhJ₁ ⊢
-    have h1 := commute_conj (invJ₂ φ) hhJ₁
+    have h1 := conj_mul_conj_comm (invJ₂ φ) hhJ₁
     rwa [show invJ₂ φ * invJ₁ φ * (invJ₂ φ)⁻¹ = invJ₁ φ by
       rw [hJ₂J₁, mul_inv_cancel_right]] at h1
   have hfree : ∀ h ∈ (N ⊓ Subgroup.centralizer {invJ₁ φ} : Subgroup G),
@@ -331,7 +332,7 @@ theorem pcore_inf_invJ₁_le [Finite G] :
   have hYJ₁ : Y * invJ₁ φ * Y⁻¹ = J := conj_eq_of_inv_conj_eq hY₁
   have hYJ₂ : Y * invJ₂ φ * Y⁻¹ = invJ₁ φ := conj_eq_of_inv_conj_eq hY₂
   have hyJ : J * (Y * x * Y⁻¹) = (Y * x * Y⁻¹) * J := by
-    have h1 := commute_conj Y hxJ₁'
+    have h1 := conj_mul_conj_comm Y hxJ₁'
     rw [hYJ₁] at h1
     exact h1.symm
   obtain ⟨k, hk⟩ := hNp ⟨x, hxN⟩
@@ -360,7 +361,7 @@ include hZ hZodd h2 hJ hY₁ hY₂ hN hNp hNall in
 theorem pcore_inf_invJ₂_le [Finite G] :
     (N ⊓ Subgroup.centralizer {invJ₂ φ} : Subgroup G) ≤ rootSub φ Y 2 0 ∨
       (N ⊓ Subgroup.centralizer {invJ₂ φ} : Subgroup G) ≤ rootSub φ Y 0 2 := by
-  apply le_or_le_of_forall_mem_or
+  apply le_or_le_of_forall
   have hJJ₂ : J * invJ₂ φ = invJ₂ φ * J := by
     rw [invJ₂_eq φ hZ hZodd h2 hJ, mul_assoc J (invJ₁ φ) J, ← J_commute_invJ₁ φ]
   have hnorm : ∀ h ∈ (N ⊓ Subgroup.centralizer {invJ₂ φ} : Subgroup G),
@@ -369,7 +370,7 @@ theorem pcore_inf_invJ₂_le [Finite G] :
     obtain ⟨hhN, hhJ₂⟩ := Subgroup.mem_inf.mp hh
     refine Subgroup.mem_inf.mpr ⟨conj_J_mem_pcore φ N hN hNp hNall hhN, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hhJ₂ ⊢
-    have h1 := commute_conj J hhJ₂
+    have h1 := conj_mul_conj_comm J hhJ₂
     rwa [show J * invJ₂ φ * J⁻¹ = invJ₂ φ by rw [hJJ₂, mul_inv_cancel_right]] at h1
   have hfree : ∀ h ∈ (N ⊓ Subgroup.centralizer {invJ₂ φ} : Subgroup G),
       J * h * J⁻¹ = h → h = 1 := by
@@ -385,7 +386,7 @@ theorem pcore_inf_invJ₂_le [Finite G] :
     obtain ⟨k, hk⟩ := hNp ⟨h, hhN⟩
     exact eq_one_of_isTorus_of_pow_eq_one φ hZ hZodd h2 ⟨hJh, hJ₁h⟩ (k := k)
       (by simpa using congrArg Subtype.val hk)
-  have hinv := inv_eq_of_fixedPointFree_involution (J_mul_self hJ) hnorm hfree
+  have hinv := inv_eq_of_fixedPointFree_involution (mul_self_of_orderOf_eq_two hJ) hnorm hfree
   intro x hx
   obtain ⟨hxN, hxJ₂⟩ := Subgroup.mem_inf.mp hx
   have hxJ₂' : x * invJ₂ φ = invJ₂ φ * x := Subgroup.mem_centralizer_singleton_iff.mp hxJ₂
@@ -401,7 +402,7 @@ theorem pcore_inf_invJ₂_le [Finite G] :
     rw [show Y ^ 2 * J * (Y ^ 2)⁻¹ = Y * (Y * J * Y⁻¹) * Y⁻¹ by
       simp only [pow_succ, pow_zero, one_mul, _root_.mul_inv_rev, mul_assoc], h1, h3]
   have hyJ : J * (Y ^ 2 * x * (Y ^ 2)⁻¹) = (Y ^ 2 * x * (Y ^ 2)⁻¹) * J := by
-    have h1 := commute_conj (Y ^ 2) hxJ₂'
+    have h1 := conj_mul_conj_comm (Y ^ 2) hxJ₂'
     rw [hYJ₂] at h1
     exact h1.symm
   obtain ⟨k, hk⟩ := hNp ⟨x, hxN⟩

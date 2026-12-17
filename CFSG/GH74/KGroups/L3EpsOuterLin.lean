@@ -166,7 +166,7 @@ theorem exists_isometrySL_rep (hA : (A : Matrix (Fin 3) (Fin 3) F)ᵀ = A) {g : 
     ∃ g' : SL(3, F), g' ∈ isometrySL 3 A⁻¹ ∧ proj 3 F g' = proj 3 F g := by
   have hz : g⁻¹ * graphLift A g ∈ scalars 3 F := proj_eq_proj_iff.1 h.symm
   set z := g⁻¹ * graphLift A g with hzdef
-  have hz3 : z ^ 3 = 1 := scalars_pow_three hz
+  have hz3 : z ^ 3 = 1 := GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz
   have h1 : graphLift A g = g * z := by rw [hzdef]; group
   have hφz : graphLift A z = z⁻¹ := by
     calc graphLift A z = (graphLift A g)⁻¹ * graphLift A (graphLift A g) := by
@@ -196,7 +196,7 @@ theorem lin_graph_centralizer [Finite F] (hF : ringChar F ≠ 2) (h3 : Nat.card 
   set I := CatalogueBGraphForm.isometryGroup 3 F R with hI
   set Ω := ⁅I, I⁆ with hΩ
   have hq : CFSG.IsQuasisimple Ω := by
-    have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hF
+    have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
     have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hF R hRsymm
     have hdim : Module.finrank F (Fin 3 → F) = 3 := Module.finrank_fin_fun F
     obtain ⟨d, ψ, e, -, -, -, hq0, -⟩ := orthogonal_three_derived hodd h3

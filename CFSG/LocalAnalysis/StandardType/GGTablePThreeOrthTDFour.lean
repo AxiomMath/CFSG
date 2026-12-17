@@ -23,6 +23,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -34,24 +36,6 @@ section OrthTDFourAux
 
 open Polynomial Module CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
   CFSG.RankThree.PartOne.K159 CFSG.GroupTheory.WeirSylow CFSG.ClassicalGroups.Orthogonal
-
-private theorem orthTDFour_center_eq_bot
-    {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Subgroup.center (ProjOrthDerived Q) = ⊥ :=
-  CFSG.RankThree.PartOne.KCOrthogonalModel.center_projOrthDerived_eq_bot hQ hT
-
-private theorem orthTDFour_conj_injective
-    {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Function.Injective
-      (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-  CFSG.RankThree.PartOne.KCOrthogonalD4.conj_injective_of_trivial_center
-    (orthTDFour_center_eq_bot hQ hT)
 
 private theorem orthTDFour_conj_lift
     {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
@@ -65,7 +49,7 @@ private theorem orthTDFour_conj_lift
   obtain ⟨a, ha⟩ : ∃ a : ProjOrthDerived Q, MulAut.conj a = δ' :=
     hĀI δ' hR.mem
   have hδ3 : δ' ^ 3 = 1 := hR.elem.2 δ' hR.mem
-  have hinj := orthTDFour_conj_injective hQ hT
+  have hinj := RankThree.PartOne.AUTSL.Four.projOrth_conj_injective hQ hT
   refine ⟨a, ha, ?_, ?_⟩
   · apply hinj
     rw [map_pow, ha, hδ3, map_one]
@@ -98,31 +82,11 @@ private theorem orthTDFour_lift_x
       (Subgroup.centralizer ({a} : Set (ProjOrthDerived Q))) := by
     refine CFSG.Assembly.isComponentOf_iff_open.mp ?_
     have h := hR.comp
-    rw [← ha, CFSG.StandardType.D4Inner.ggAutFixedSubgroup_conj_eq_centralizer] at h
+    rw [← ha, D4Inner.four_ggAutFixed_conj] at h
     exact h
   exact CFSG.LocalAnalysis.GLTheoremA.K1419.orth_component_named Nat.prime_three (by decide)
     hQ hT (by rw [ringChar.eq K 2]; decide) a ha3 J' hcomp
 
-
-private theorem orthTDFour_labelIso_D4 {n : ℕ} {lab : LargeEvenLabel}
-    (hiso : GGLabelIso (⟨.D, 4, n⟩ : LargeEvenLabel) lab) : lab = ⟨.D, 4, n⟩ := by
-  unfold GGLabelIso at hiso
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h.symm
-  · obtain ⟨h1, -⟩ := h
-    rcases h1 with h1 | h1 <;> exact absurd h1 (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.rank h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨-, h1⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
 
 private theorem orthTDFour_quasi_two_le
     {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -163,7 +127,7 @@ private theorem orthTDFour_block_eq_fixed
   have hconj : MulAut.conj (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)) x₀) =
       MulAut.conj (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)) x) := by
     rw [hx₀δ, hxδ]
-  have hmk := orthTDFour_conj_injective hQ hT hconj
+  have hmk := RankThree.PartOne.AUTSL.Four.projOrth_conj_injective hQ hT hconj
   have : Nontrivial V := by
     obtain ⟨U, hU3, -⟩ := hT
     exact Module.nontrivial_of_finrank_pos (R := K) (by have := Submodule.finrank_le U; omega)
@@ -193,12 +157,12 @@ private theorem orthTDFour_block_contra
     (hq : CFSG.IsQuasisimple ↥(specialBlock Q (x : V ≃ₗ[K] V) (X ^ 2 + X + 1))) : False := by
   have h1 : componentImage Q (x : V ≃ₗ[K] V) (X ^ 2 + X + 1) = J' :=
     orthTDFour_block_eq_fixed hQ hT hR hĀI hx hxδ hmem
-      (CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne) hq
+      (phi_ne) hq
   have h2 : (F.subgroupOf (orthDerived Q)).map
       (QuotientGroup.mk' ((CFSG.ClassicalGroups.Orthogonal.scalars K V).subgroupOf (orthDerived Q))) ≠
       componentImage Q (x : V ≃ₗ[K] V) (X ^ 2 + X + 1) :=
     orthT_fixed_ne_block hQ hx hmem
-      (CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne) hq hFq hFle
+      (phi_ne) hq hFq hFle
   rw [hJeq] at h1
   exact h2 h1.symm
 

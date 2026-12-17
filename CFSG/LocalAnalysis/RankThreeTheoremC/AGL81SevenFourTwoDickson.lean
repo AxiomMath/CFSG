@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Tools
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenRankTwoSL
 import CFSG.RankThree.PartOne.S12.LA126
 import CFSG.RankThree.PartOne.S13K.Pair134Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -100,7 +102,7 @@ theorem normalizer_le_of_isPGroup_map_closure [Fact p.Prime] (P : Sylow p X) {Y 
         rw [Subgroup.orderOf_mk]
         exact orderOf_eq_prime (hF.2 x hx) h1
     exact h3.trans (le_csSup (pRank_bddAbove p hp _) ⟨F, hFI, hF, hFc⟩)
-  exact le_of_frattini P hPD (Subgroup.map_subtype_le _) (le_normalizer_map_subtype hIn) hIY
+  exact le_of_frattini P hPD (Subgroup.map_subtype_le _) (le_normalizer_map_subtype_of_normal hIn) hIY
     ((normalizer_le_weakCore p inf_le_left (by omega)
       (hPI.trans (pRank_mono p hp le_sup_left))).trans hW)
 
@@ -212,7 +214,7 @@ theorem normalizer_le_of_map_closure_eq_statedSL (hSch : KFactCatalogSchreier)
       simpa using this)
     apply CFSG.LocalAnalysis.RankThreeUC.AGL81C.mem_statedSL_of_pow_eq_one (k := k)
     rw [← map_pow, hxk, map_one]
-  refine le_of_frattini P hPD (Subgroup.map_subtype_le _) (le_normalizer_map_subtype hSn) hSY ?_
+  refine le_of_frattini P hPD (Subgroup.map_subtype_le _) (le_normalizer_map_subtype_of_normal hSn) hSY ?_
   rw [inf_eq_left.mpr hPS]
   exact (normalizer_le_weakCore_of_rank p hp (P : Subgroup X) h3).trans hW
 

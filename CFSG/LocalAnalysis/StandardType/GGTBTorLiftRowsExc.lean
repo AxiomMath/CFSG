@@ -14,17 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggTorEnnExc_eq_zero_of_dvd_pred {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (lab : LargeEvenLabel) (h : p ∣ 2 ^ lab.n - 1) : ggTorEnn p lab = 0 := by
-  have h1 : 1 ≤ 2 ^ lab.n := Nat.one_le_two_pow
-  unfold ggTorEnn
-  rw [ite_eq_right]
-  intro h2
-  have h3 : p ∣ (2 ^ lab.n + 1) - (2 ^ lab.n - 1) := Nat.dvd_sub h2 h
-  have h4 : (2 ^ lab.n + 1) - (2 ^ lab.n - 1) = 2 := by omega
-  rw [h4] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h3)
-
 theorem ggTBTorLift_e6Three
     {lab : LargeEvenLabel} (htag : lab.tag = .E6) (h3 : 3 ∣ ggTorM lab) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 5 R := by
@@ -38,7 +27,7 @@ theorem ggTBTorLift_e6Ind
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p (6 - ggTorEnn p lab) R := by
   rcases htag with htag | htag
   · have hpM' : p ∣ 2 ^ lab.n - 1 := by simpa [ggTorM, htag] using hpM
-    have hEnn : ggTorEnn p lab = 0 := ggTorEnnExc_eq_zero_of_dvd_pred hp hp2 lab hpM'
+    have hEnn : ggTorEnn p lab = 0 := ggTorEnn_eq_zero_of_dvd_pred hp hp2 lab hpM'
     have hE : 6 - ggTorEnn p lab = 6 := by rw [hEnn]
     rw [hE]
     obtain ⟨t, l, n⟩ := lab
@@ -63,7 +52,7 @@ theorem ggTBTorLift_e7
     (htag : lab.tag = .E7) (hpq : p ∣ (2 ^ lab.n - 1) * (2 ^ lab.n + 1)) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p (7 - ggTorEnn p lab) R := by
   rcases (Nat.Prime.dvd_mul hp).mp hpq with hpqMinus | hpqPlus
-  · have hEnn : ggTorEnn p lab = 0 := ggTorEnnExc_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
+  · have hEnn : ggTorEnn p lab = 0 := ggTorEnn_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
     have hE : 7 - ggTorEnn p lab = 7 := by rw [hEnn]
     rw [hE]
     obtain ⟨t, l, n⟩ := lab
@@ -87,7 +76,7 @@ theorem ggTBTorLift_e8
     (htag : lab.tag = .E8) (hpq : p ∣ (2 ^ lab.n - 1) * (2 ^ lab.n + 1)) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p (8 - ggTorEnn p lab) R := by
   rcases (Nat.Prime.dvd_mul hp).mp hpq with hpqMinus | hpqPlus
-  · have hEnn : ggTorEnn p lab = 0 := ggTorEnnExc_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
+  · have hEnn : ggTorEnn p lab = 0 := ggTorEnn_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
     have hE : 8 - ggTorEnn p lab = 8 := by rw [hEnn]
     rw [hE]
     obtain ⟨t, l, n⟩ := lab
@@ -111,7 +100,7 @@ theorem ggTBTorLift_f4
     (htag : lab.tag = .F4) (hpq : p ∣ (2 ^ lab.n - 1) * (2 ^ lab.n + 1)) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p (4 - ggTorEnn p lab) R := by
   rcases (Nat.Prime.dvd_mul hp).mp hpq with hpqMinus | hpqPlus
-  · have hEnn : ggTorEnn p lab = 0 := ggTorEnnExc_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
+  · have hEnn : ggTorEnn p lab = 0 := ggTorEnn_eq_zero_of_dvd_pred hp hp2 lab hpqMinus
     have hE : 4 - ggTorEnn p lab = 4 := by rw [hEnn]
     rw [hE]
     obtain ⟨t, l, n⟩ := lab

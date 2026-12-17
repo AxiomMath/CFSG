@@ -11,73 +11,17 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-private theorem exists_gens_of_card_four_aux {K : Type*} [CommGroup K] [Finite K]
-    (hK : ∀ v : K, v ^ 2 = 1) {W : Subgroup K} (hW : Nat.card W = 4) :
-    ∃ w₁ ∈ W, ∃ w₂ ∈ W, ∀ w ∈ W, w = 1 ∨ w = w₁ ∨ w = w₂ ∨ w = w₁ * w₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hpow : ∀ {g y : K}, g ^ 2 = 1 → y ∈ Subgroup.zpowers g → y = 1 ∨ y = g := by
-    intro g y hg hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [zpow_eq_zpow_emod' k hg]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      simp [h]
-    · right
-      simp [h]
-  have hW1 : W ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hW
-    omega
-  obtain ⟨⟨w₁, hw₁⟩, hw₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW1
-  have hw₁1' : w₁ ≠ 1 := fun e => hw₁1 (Subtype.ext e)
-  have hS₁ : Nat.card (Subgroup.zpowers w₁) = 2 := by
-    rw [Nat.card_zpowers]
-    exact orderOf_eq_prime (hK w₁) hw₁1'
-  have hS₁W : Subgroup.zpowers w₁ ≤ W := (Subgroup.zpowers_le).mpr hw₁
-  obtain ⟨w₂, hw₂, hw₂S⟩ : ∃ w₂ ∈ W, w₂ ∉ Subgroup.zpowers w₁ := by
-    by_contra hcon
-    push Not at hcon
-    have := Subgroup.card_le_of_le (fun w hw => hcon w hw)
-    omega
-  have hBW : Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ ≤ W :=
-    sup_le hS₁W ((Subgroup.zpowers_le).mpr hw₂)
-  have hB1 : 2 ∣ Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) := by
-    rw [← hS₁]
-    exact Subgroup.card_dvd_of_le le_sup_left
-  have hB2 : Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) ≤ 4 :=
-    hW ▸ Subgroup.card_le_of_le hBW
-  have hB3 : 2 < Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) := by
-    by_contra hcon
-    have hEq : Subgroup.zpowers w₁ = Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ :=
-      Subgroup.eq_of_le_of_card_ge le_sup_left (by omega)
-    exact hw₂S (hEq ▸ (le_sup_right : Subgroup.zpowers w₂ ≤ _) (Subgroup.mem_zpowers w₂))
-  have hBeq : Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ = W :=
-    Subgroup.eq_of_le_of_card_ge hBW (by omega)
-  refine ⟨w₁, hw₁, w₂, hw₂, fun w hw => ?_⟩
-  rw [← hBeq] at hw
-  obtain ⟨y, hy, y', hy', rfl⟩ := Subgroup.mem_sup.mp hw
-  rcases hpow (hK w₁) hy with rfl | rfl <;> rcases hpow (hK w₂) hy' with rfl | rfl <;> simp
-
 section ClassMap
 
 variable {Q U Z Hs : Subgroup G} {z : G} {P : PairCtx Q U Z Hs z}
   {K : Type*} [CommGroup K] {β : ↥Hs →* MulAut K} {cls : G → K}
 
-private theorem cls_one_aux (D : ClsData P β cls) : cls 1 = 1 :=
-  (D.eq_one 1 U.one_mem).mpr Z.one_mem
-
-private theorem cls_inv_aux (D : ClsData P β cls) {u : G} (hu : u ∈ U) :
-    cls u⁻¹ = (cls u)⁻¹ := by
-  have h := D.mul u hu u⁻¹ (U.inv_mem hu)
-  rw [mul_inv_cancel, cls_one_aux D] at h
-  exact eq_inv_of_mul_eq_one_right h.symm
-
 private def clsPre (D : ClsData P β cls) (W : Subgroup K) : Subgroup G where
   carrier := {u | u ∈ U ∧ cls u ∈ W}
-  one_mem' := ⟨U.one_mem, by rw [cls_one_aux D]; exact W.one_mem⟩
+  one_mem' := ⟨U.one_mem, by rw [ClsData.cls_one D]; exact W.one_mem⟩
   mul_mem' := fun hu hu' => ⟨U.mul_mem hu.1 hu'.1, by
     rw [D.mul _ hu.1 _ hu'.1]; exact W.mul_mem hu.2 hu'.2⟩
-  inv_mem' := fun hu => ⟨U.inv_mem hu.1, by rw [cls_inv_aux D hu.1]; exact W.inv_mem hu.2⟩
+  inv_mem' := fun hu => ⟨U.inv_mem hu.1, by rw [ClsData.cls_inv D hu.1]; exact W.inv_mem hu.2⟩
 
 private theorem mem_clsPre_aux (D : ClsData P β cls) {W : Subgroup K} {u : G} :
     u ∈ clsPre D W ↔ u ∈ U ∧ cls u ∈ W := Iff.rfl
@@ -86,7 +30,7 @@ private theorem exists_eq_mul_aux (D : ClsData P β cls) {u v : G} (hu : u ∈ U
     (h : cls u = cls v) : ∃ c ∈ Z, u = v * c := by
   have hvu : v⁻¹ * u ∈ U := U.mul_mem (U.inv_mem hv) hu
   refine ⟨v⁻¹ * u, (D.eq_one _ hvu).mp ?_, (mul_inv_cancel_left v u).symm⟩
-  rw [D.mul _ (U.inv_mem hv) _ hu, cls_inv_aux D hv, h, inv_mul_cancel]
+  rw [D.mul _ (U.inv_mem hv) _ hu, ClsData.cls_inv D hv, h, inv_mul_cancel]
 
 private theorem clsPre_decomp_aux (D : ClsData P β cls) {W₁ W₂ : Subgroup K}
     (h : W₁ ⊔ W₂ = ⊤) :
@@ -109,7 +53,7 @@ private theorem comm_mem_Z_aux (D : ClsData P β cls) {W : Subgroup K} {y : ↥H
   have h1 : (y : G) * u * (y : G)⁻¹ ∈ U := P.normU _ y.2 u huU
   rw [commutatorElement_def]
   refine (D.eq_one _ (U.mul_mem h1 (U.inv_mem huU))).mp ?_
-  rw [D.mul _ h1 _ (U.inv_mem huU), D.conj y u huU, cls_inv_aux D huU, hy _ huW, mul_inv_cancel]
+  rw [D.mul _ h1 _ (U.inv_mem huU), D.conj y u huU, ClsData.cls_inv D huU, hy _ huW, mul_inv_cancel]
 
 private theorem conj_mem_clsPre_aux (D : ClsData P β cls) {W : Subgroup K} {y : ↥Hs}
     (hy : ∀ c ∈ W, β y c ∈ W) {u : G} (hu : u ∈ clsPre D W) :
@@ -155,7 +99,7 @@ private theorem gen_clsPre_aux [Finite K] (D : ClsData P β cls) (hK : ∀ v : K
     {W : Subgroup K} (hW : Nat.card W = 4) :
     ∃ w₁ ∈ clsPre D W, ∃ w₂ ∈ clsPre D W, ∀ u ∈ clsPre D W,
       ∃ c ∈ Z, u = c ∨ u = w₁ * c ∨ u = w₂ * c ∨ u = w₁ * w₂ * c := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := exists_gens_of_card_four_aux hK hW
+  obtain ⟨k₁, hk₁, k₂, hk₂, hk⟩ := NoE9Z4GenGrp.exists_gens_of_card_four_aux hK hW
   obtain ⟨w₁, hw₁, rfl⟩ := D.surj k₁
   obtain ⟨w₂, hw₂, rfl⟩ := D.surj k₂
   refine ⟨w₁, ⟨hw₁, hk₁⟩, w₂, ⟨hw₂, hk₂⟩, fun u hu => ?_⟩
@@ -171,21 +115,6 @@ private theorem gen_clsPre_aux [Finite K] (D : ClsData P β cls) (hK : ∀ v : K
     exact ⟨c, hc, Or.inr (Or.inr (Or.inr e))⟩
 
 end ClassMap
-
-private theorem plane_aux {K : Type*} [CommGroup K] [Finite K] (hK : ∀ v : K, v ^ 2 = 1)
-    {P₁ : Subgroup (MulAut K)} {α : MulAut K} (hz : Subgroup.zpowers α = P₁)
-    (ho : orderOf α = 3) (hcard : Nat.card P₁ = 3) :
-    (∀ c : K, α (α (α c)) = c) ∧ (∀ c ∈ commV P₁, α c = c → c = 1) ∧
-      ∀ g ∈ P₁, ∀ c ∈ commV P₁, g c ∈ commV P₁ := by
-  refine ⟨fun c => ?_, fun c hc hαc => ?_, fun g hg c hc => ?_⟩
-  · have h3 : α ^ 3 = 1 := by rw [← ho]; exact pow_orderOf_eq_one α
-    calc α (α (α c)) = (α ^ 3) c := by rw [pow_three]; rfl
-      _ = c := by rw [h3]; rfl
-  · have hfix : c ∈ fixV P₁ := by rw [← hz]; exact mem_fixV_zpowers_iff.mpr hαc
-    have h : c ∈ commV P₁ ⊓ fixV P₁ := ⟨hc, hfix⟩
-    rw [(commV_card_three hK hcard).2.1, Subgroup.mem_bot] at h
-    exact h
-  · exact commV_smul_mem (fun p hp => P₁.mul_mem (P₁.mul_mem hg hp) (P₁.inv_mem hg)) hc
 
 theorem exists_wtCtx {Q U Z Hs : Subgroup G} {z : G} (P : PairCtx Q U Z Hs z)
     {K : Type} [CommGroup K] [Finite K] {β : ↥Hs →* MulAut K} {cls : G → K}
@@ -209,8 +138,8 @@ theorem exists_wtCtx {Q U Z Hs : Subgroup G} {z : G} (P : PairCtx Q U Z Hs z)
   have hcard₂ : Nat.card (commV P₂) = 4 := by
     rw [card_eq_two_pow hES.sq, show rk (commV P₂) = 2 by omega]
     norm_num
-  obtain ⟨hord₁, hfree₁, hinv₁⟩ := plane_aux hES.sq hz₁ ho₁ hc₁
-  obtain ⟨hord₂, hfree₂, hinv₂⟩ := plane_aux hES.sq hz₂ ho₂ hc₂
+  obtain ⟨hord₁, hfree₁, hinv₁⟩ := NoE9Z4GenGrp.plane_aux hES.sq hz₁ ho₁ hc₁
+  obtain ⟨hord₂, hfree₂, hinv₂⟩ := NoE9Z4GenGrp.plane_aux hES.sq hz₂ ho₂ hc₂
   have hinvx₁ : ∀ c ∈ commV P₁, β x₁⁻¹ c ∈ commV P₁ := fun c hc =>
     hinv₁ _ (by rw [map_inv]; exact P₁.inv_mem hα₁) c hc
   have hinvx₂ : ∀ c ∈ commV P₂, β x₂⁻¹ c ∈ commV P₂ := fun c hc =>

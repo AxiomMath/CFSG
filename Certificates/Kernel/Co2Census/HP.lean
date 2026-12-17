@@ -10,6 +10,7 @@ public import Certificates.Kernel.Co2Census.HPKE
 public import CFSG.Sporadic.Co2Smith.ClassCount
 public import Certificates.Kernel.Co2Census.S0Cent
 public import Certificates.Kernel.Co2Census.S0Inv
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -322,10 +323,6 @@ theorem fibOK_spec {F : ℕ → ℕ} {er nr j : ℕ} (her : er < 512) (h : fibOK
   · exact Or.inl ⟨h0, h1⟩
   · exact Or.inr ⟨h0, h1⟩
 
-theorem strict_inj {F : ℕ → ℕ} {nf : ℕ} (h : ∀ j < nf, j = 0 ∨ fld21 (F (j - 1)) 0 < fld21 (F j) 0) :
-    ∀ j < nf, ∀ j' < nf, fld21 (F j) 0 = fld21 (F j') 0 → j = j' :=
-  roots_strict h
-
 theorem hp_cls_le {F : ℕ → ℕ} {er nr nf slot : ℕ} (her : er < 512) (hnr : nr < 1451520)
     (hslot : slot < 5) (hrep : s0Rep slot = sElt nr) (hF : ∀ j < nf, fibOK QKt F er nr j = true) :
     s0Sizes.getD slot 0 * nf ≤ (conjSet (hpElt er nr)).ncard := by
@@ -370,7 +367,7 @@ theorem hp_cls_le {F : ℕ → ℕ} {er nr nf slot : ℕ} (her : er < 512) (hnr 
     have e2 : hpElt (fld21 (F j) 0) nr = hpElt (fld21 (F j') 0) nr :=
       mul_left_cancel (mul_right_cancel e)
     have e3 := (hpElt_injOn (hfs j hj).1 (hfs j' hj').1 hnr hnr e2).1
-    rw [strict_inj (fun j hj => (hfs j hj).2.1) j hj j' hj' e3]
+    rw [roots_strict (fun j hj => (hfs j hj).2.1) j hj j' hj' e3]
   have := Set.ncard_le_ncard_of_injOn Φ hmaps hinj (Set.toFinite _)
   rw [Set.ncard_prod, hcard, hFS] at this
   exact this
@@ -419,7 +416,7 @@ theorem hp_E_comm (e e' : ℕ) :
     intro a b c
     change (fpElt a 0).1.2 * (fpElt b 0).1.2 = (fpElt c 0).1.2 * ((fpElt b 0).1.2 * (fpElt a 0).1.2)
     rw [fpElt_snd_zero, fpElt_snd_zero, fpElt_snd_zero, one_mul, one_mul]
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases
+  rcases CFSG.LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one
       (CFSG.Certificates.ExtraspecialNF.bil hypMat (bitVec (e % 256)) (bitVec (e' % 256))) with
     h0 | h1
   · left

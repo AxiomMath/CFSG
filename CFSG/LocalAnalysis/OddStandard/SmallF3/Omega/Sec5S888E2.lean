@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888YPl
 import Mathlib.Tactic.FinCases
 public import Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,17 +51,6 @@ theorem PlaneSys.eq_of_prod_eq (hS : PlaneSys V W) {w w' : Fin 4 → X} (hw : �
     exact h
   funext i
   exact congrArg (fun f : ∀ i, ↥(W i) => (f i : X)) hfun
-
-private theorem s888_conj_inv (y w : X) :
-    (y : X)⁻¹ * (y * w * y⁻¹) * y = w := by
-  calc y⁻¹ * (y * w * y⁻¹) * y
-      = y⁻¹ * ((y * w * y⁻¹) * y) := mul_assoc _ _ _
-    _ = y⁻¹ * ((y * w) * (y⁻¹ * y)) := by rw [mul_assoc (y * w) y⁻¹ y]
-    _ = y⁻¹ * ((y * w) * 1) := by rw [inv_mul_cancel]
-    _ = y⁻¹ * (y * w) := by rw [mul_one]
-    _ = (y⁻¹ * y) * w := (mul_assoc y⁻¹ y w).symm
-    _ = 1 * w := by rw [inv_mul_cancel]
-    _ = w := one_mul w
 
 theorem PlaneSys.inf_eq_bot (hS : PlaneSys V W) {i j : Fin 4} (h : i ≠ j) : W i ⊓ W j = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
@@ -180,7 +170,7 @@ theorem mem_plane_conj_iff (hS : PlaneSys V W) (y : normalizer (V : Set X)) {i :
     have hmem := planeHom_spec hS y⁻¹ i ((y : X) * w * (y : X)⁻¹) hw
     have hmem' : (y : X)⁻¹ * ((y : X) * w * (y : X)⁻¹) * ((y : X)⁻¹)⁻¹ ∈ W i := by
       simpa [h1] using hmem
-    simpa [s888_conj_inv] using hmem'
+    simpa [conj_cancel_left] using hmem'
   · intro hw
     have := planeHom_spec hS y i w hw
     rwa [hi] at this

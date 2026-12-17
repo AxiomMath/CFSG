@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V5Tools
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_permutes_lift (f : H →* Q) (hf : Function.Surjective f) {S : Su
       rw [MonoidHom.mem_ker.mp hx]
       exact Wbar.one_mem)
   have hWbar_card : Nat.card Wbar = Nat.card Ebar * Nat.card (S.map f) :=
-    CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisjS'
+    AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisjS'
   have hWcard : Nat.card W = Nat.card Ebar * Nat.card S := by
     have h1 : Nat.card W = Nat.card (W.map f) * Nat.card ↥(f.ker ⊓ W) := by
       rw [← Subgroup.relIndex_mul_card (H := f.ker) (K := W), Subgroup.relIndex_ker]

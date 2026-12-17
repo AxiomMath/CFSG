@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKEW
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKCLev
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKCSyl
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -40,18 +41,9 @@ theorem s16c1c_e16Check :
     ∀ H ∈ s16c1cLev 4, (∀ c ∈ H, c ∈ s16c1cEven) → ∃ z < 64, s16c1cE16Prop H z := by
   decide +kernel
 
-private theorem s16c1cE_vec_inj {n m : ℕ} (hn : n < 64) (hm : m < 64) (h : vec n = vec m) :
-    n = m := by
-  have hall : ∀ a b : Fin 64, vec (a : ℕ) = vec (b : ℕ) → a = b := by decide +kernel
-  have := hall ⟨n, hn⟩ ⟨m, hm⟩ h
-  simpa using congrArg Fin.val this
-
-private theorem s16c1cE_vec_zero : vec 0 = (0 : V₀) := by
-  decide +kernel
-
 theorem s16c1c_polar_vec (a b : ℕ) :
     polar (qModel true) (vec a) (vec b) = if s16c1cBil a b then 1 else 0 := by
-  rw [QuadraticMap.polar, ← s16c1G_vec_xor, qModel_vec, qModel_vec, qModel_vec]
+  rw [QuadraticMap.polar, ← GF2Type.Smith1979W3.Cert690.vec_xor, qModel_vec, qModel_vec, qModel_vec]
   unfold s16c1cBil
   cases qB true (a ^^^ b) <;> cases qB true a <;> cases qB true b <;> decide
 
@@ -76,7 +68,7 @@ private theorem s16c1cE_foldl_sound (C : AddSubgroup V₀) :
       · exact hS s hs
       · rw [List.mem_map] at hs
         obtain ⟨t, ht, rfl⟩ := hs
-        rw [s16c1G_vec_xor]
+        rw [GF2Type.Smith1979W3.Cert690.vec_xor]
         exact add_mem (hS t ht) (hF f List.mem_cons_self)
 
 theorem s16c1c_spanL_sound (F : List ℕ) :
@@ -87,7 +79,7 @@ theorem s16c1c_spanL_sound (F : List ℕ) :
   · intro s hs
     rw [List.mem_singleton] at hs
     subst hs
-    rw [s16c1cE_vec_zero]
+    rw [s16c1_vec_zero]
     exact zero_mem _
   · intro f hf
     exact AddSubgroup.subset_closure ⟨f, hf, rfl⟩
@@ -99,10 +91,10 @@ theorem s16c1c_e16Lin_of_codes {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {H : Li
   obtain ⟨hz0, hzfix, hE1, hE2, hE3, hE4, hE5⟩ := hP
   have hzv : vec z ≠ (0 : V₀) := by
     intro h
-    exact hz0 (s16c1cE_vec_inj hz (by norm_num) (h.trans s16c1cE_vec_zero.symm))
+    exact hz0 (s16c1cE_vec_inj hz (by norm_num) (h.trans s16c1_vec_zero.symm))
   let ℓ : V₀ →ₗ[ZMod 2] ZMod 2 := (QuadraticMap.polarBilin (qModel true)).flip (vec z)
   have hℓ : ∀ u, ℓ u = polar (qModel true) u (vec z) := fun u => by
-    simp [ℓ, QuadraticMap.polarBilin_apply_apply]
+    simp [ℓ, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm _ (vec z) u]
   have hℓ0 : ∀ n : ℕ, ℓ (vec n) = 0 ↔ s16c1cBil n z = false := by
     intro n
     rw [hℓ, s16c1c_polar_vec]
@@ -110,7 +102,7 @@ theorem s16c1c_e16Lin_of_codes {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {H : Li
   have hℓne : ℓ ≠ 0 := by
     intro h0
     apply hzv
-    refine forall_polar_of_nondegenerate (qModel_nondegenerate true) _ (fun y => ?_)
+    refine polar_eq_zero_imp (qModel_nondegenerate true) _ (fun y => ?_)
     rw [polar_comm, ← hℓ, h0]
     rfl
   have hfix_iff : ∀ {e c}, Coded e c → ∀ n < 64, (e (vec n) = vec n ↔ act c n = n) := by
@@ -127,7 +119,7 @@ theorem s16c1c_e16Lin_of_codes {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {H : Li
   have hz_iff : ∀ {e c}, Coded e c → ∀ n < 64,
       (e (vec n) = vec n + vec z ↔ act c n = n ^^^ z) := by
     intro e c he n hn
-    rw [s16c1c_coded_apply he n, ← s16c1G_vec_xor]
+    rw [s16c1c_coded_apply he n, ← GF2Type.Smith1979W3.Cert690.vec_xor]
     constructor
     · intro h
       exact s16c1cE_vec_inj (act_lt c n) (hxor_lt n hn) h
@@ -145,7 +137,7 @@ theorem s16c1c_e16Lin_of_codes {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {H : Li
         exact (hfix_iff hyc n hn).1 (h y hy)
       rcases hE1 n hn h' with h0 | h0
       · left
-        rw [h0, s16c1cE_vec_zero]
+        rw [h0, s16c1_vec_zero]
       · right
         rw [h0]
     · rintro (h | h)

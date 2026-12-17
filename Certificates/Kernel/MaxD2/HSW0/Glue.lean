@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -123,11 +124,9 @@ theorem k_all : wordEqK 100 7 (mask 7) (pidn 100 7) HSOver.GP HSOver.GPI 3 hsOve
   simp only [Bool.and_eq_true] at h
   exact h
 
-theorem hn : szOK 100 7 = true := HSP.k_sz
+theorem cw : Cn 100 7 (PW 0) ∧ Cn 100 7 (PW 1) := perm_canon k_all.2.1 CertificateChecks.KernelMaxD2.HSP.k_sz
 
-theorem cw : Cn 100 7 (PW 0) ∧ Cn 100 7 (PW 1) := perm_canon k_all.2.1 hn
-
-theorem cgb : Cn 100 7 (PW 3) ∧ Cn 100 7 (PW 4) := perm_canon k_all.2.2.2.2.2.1 hn
+theorem cgb : Cn 100 7 (PW 3) ∧ Cn 100 7 (PW 4) := perm_canon k_all.2.2.2.2.2.1 CertificateChecks.KernelMaxD2.HSP.k_sz
 
 theorem cga : Cn 100 7 (PW 2) := k_all.2.2.2.1
 
@@ -157,13 +156,13 @@ theorem hrE : hrEnum hsFiveDataP = penumRec 100 7 HSU.RE.cnt HSU.RE.T HSU.RE.PL 
     enumOK 100 (rGens hsFiveDataP) (penumRec 100 7 HSU.RE.cnt HSU.RE.T HSU.RE.PL) = true := by
   unfold hrEnum
   rw [hD]
-  exact penumK_left_sound hn r_gens HSU.k_rh
+  exact penumK_left_sound CertificateChecks.KernelMaxD2.HSP.k_sz r_gens HSU.k_rh
     (fun i hi => penumSl_spec HSU.k_rsl i (Nat.zero_le _) (by exact hi) hi)
 
 theorem checkHR_P : checkHR hsFiveDataP = true := by
   obtain ⟨e, hok⟩ := hrE
   unfold checkHR
-  rw [e, hD, hok, rec_size]
+  rw [e, hD, hok, CFSG.KD.LQT.TL.penumRec_size]
   rfl
 
 theorem nE : nEnum hsFiveDataP = penumRec 100 7 HSP.NE.cnt HSP.NE.T HSP.NE.PL := by
@@ -186,8 +185,8 @@ theorem nt_canon {i : Nat} (hi : i < HSP.NE.cnt) : Cn 100 7 (HSP.NE.T i) :=
 theorem found_rec {cnt : Nat} {T PL : Nat → Nat} {X h : Nat} (hh : h < cnt) (e : T h = X) :
     found (indexOf (penumRec 100 7 cnt T PL).tabs) (penumRec 100 7 cnt T PL).tabs
       (unpack 100 7 X) = true := by
-  rw [found_iff]
-  exact ⟨h, by rw [rec_size]; exact hh, by rw [rec_get hh, e]⟩
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
+  exact ⟨h, by rw [CFSG.KD.LQT.TL.penumRec_size]; exact hh, by rw [CFSG.KD.LQT.TL.penumRec_get hh, e]⟩
 
 theorem conjIn_spec {cnt : Nat} {T : Nat → Nat} {g gi x h : Nat}
     (hk : conjInK 100 7 cnt T g gi x h = true) :
@@ -219,31 +218,31 @@ theorem hs_w0 : Certificates.OverD2Perm.checkW0 hsFiveDataP hsFiveDataR hsOverW0
     exact checkInv_of HSOver.hypsM
   · rw [checkN_congr pn pg pnw pno]
     exact c_checkN_of HSP.hypsC
-  · rw [inv_comp k_all.2.1, id_u hn]
+  · rw [inv_comp k_all.2.1, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact beq_self_eq_true _
-  · rw [inv_comp k_all.2.2.2.2.2.1, id_u hn]
+  · rw [inv_comp k_all.2.2.2.2.2.1, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.HSP.k_sz]
     exact beq_self_eq_true _
   · have hr : (rGens hsFiveDataP).size = 2 := r_gens.1
-    rw [hr, allBelow_iff']
+    rw [hr, BfsReplay.allBelow_iff]
     intro j hj
     rw [(r_gens.2 j hj).1]
     exact conj_found c0 c1 (r_gens.2 j hj).2 ((PK.allN_iff.1 hR) j hj)
-  · rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, found_iff]
+  · rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, CFSG.KS.PEnum.found_indexOf_iff]
     rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [CFSG.KD.LQT.TL.penumRec_size] at hi
+    rw [CFSG.KD.LQT.TL.penumRec_get hi] at e
     have h := (PK.allN_iff.1 hW) i hi
     beta_reduce at h
     rw [u_inj (nt_canon hi) c0 e, Nat.beq_refl] at h
     exact absurd h (by decide)
-  · rw [ng_size, allBelow_iff']
+  · rw [ng_size, BfsReplay.allBelow_iff]
     intro j hj
     rw [ng_get hj]
     exact conj_found c0 c1 (ng_canon hj) ((PK.allN_iff.1 hN) j hj)
   · rw [anyBelow_iff]
     have hl' : r32 HW 6 < HSP.NE.cnt := Nat.blt_eq.mp hl
-    refine ⟨r32 HW 6, by rw [rec_size]; exact hl', ?_⟩
-    rw [rec_get hl']
+    refine ⟨r32 HW 6, by rw [CFSG.KD.LQT.TL.penumRec_size]; exact hl', ?_⟩
+    rw [CFSG.KD.LQT.TL.penumRec_get hl']
     have e : conjTab 100 (unpack 100 7 (PW 0)) (unpack 100 7 (PW 1)) (unpack 100 7 (PW 2)) =
         unpack 100 7 xK := by
       unfold conjTab xK

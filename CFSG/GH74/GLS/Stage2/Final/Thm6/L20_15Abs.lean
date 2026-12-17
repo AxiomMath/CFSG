@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Gw
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Pair
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,15 +13,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.LocalCores CFSG.GH74.GLS CFSG.GH74.GL
 section Abs
 
 variable {G : Type} [Group G]
-
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {K W : Subgroup G} (hWK : W ≤ K) (hW : IsPGroup p W) :
-    ∃ P : Subgroup G, IsSylowOf p P K ∧ W ≤ P := by
-  have hW' : IsPGroup p (W.subgroupOf K) := hW.comap_subtype
-  obtain ⟨Q, hQ⟩ := hW'.exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro x hx
-  have : (⟨x, hWK hx⟩ : K) ∈ W.subgroupOf K := hx
-  exact ⟨_, hQ this, rfl⟩
 
 theorem isPGroup_Q4 {z y : G} (hz2 : z * z = 1) (hy2 : y * y = 1) (hzy : z * y = y * z) :
     IsPGroup 2 (Q4 z y hz2 hy2 hzy) := by
@@ -62,7 +54,7 @@ theorem Abs15.exists_sylow (a : Abs15 H z y) :
     · exact a.hzH
     · exact a.hyH
     · exact H.mul_mem a.hyH a.hzH
-  obtain ⟨V, hV, hQV⟩ := exists_isSylowOf_ge hQH (isPGroup_Q4 a.hz2 a.hy2 a.hzy)
+  obtain ⟨V, hV, hQV⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hQH (isPGroup_Q4 a.hz2 a.hy2 a.hzy)
   have hzV : z ∈ V := hQV (Or.inr (Or.inl rfl))
   have hyV : y ∈ V := hQV (Or.inr (Or.inr (Or.inl rfl)))
   refine ⟨V, hV, hzV, hyV, ?_⟩
@@ -107,8 +99,6 @@ theorem Abs15.big_case [Finite G] (a : Abs15 H z y) {V : Subgroup G} (hV : IsSyl
   apply a.hO N hNH hN hNp
   rw [← hwu]; exact hwN
 
-theorem Em_le (H : Subgroup G) : Em H ≤ H := Subgroup.map_subtype_le _
-
 theorem Em_conj_mem [Finite G] {h : G} (hh : h ∈ H) {j : G} (hj : j ∈ Em H) : h * j * h⁻¹ ∈ Em H := by
   obtain ⟨j', hj', rfl⟩ := hj
   have hc : (layer ↥H).Characteristic := layer_characteristic
@@ -122,12 +112,6 @@ theorem Em_perfect (H : Subgroup G) : ⁅Em H, Em H⁆ = Em H := by
 theorem Em_comm_pPrimeCore [Finite G] (H : Subgroup G) : ∀ a ∈ pPrimeCoreOf 2 H, ∀ l ∈ Em H, a * l = l * a := by
   rintro _ ⟨a', ha', rfl⟩ _ ⟨l', hl', rfl⟩
   exact congrArg Subtype.val (layer_comm_pPrimeCore a' ha' l' hl')
-
-theorem Op_le_Op_Fm [Finite G] (H : Subgroup G) (p : ℕ) [Fact p.Prime] : Op p H ≤ Op p (Fm H) := by
-  have hWB : Op p H ≤ Fm H := Subgroup.map_mono (pCore_le_fitting _ p)
-  refine le_Op_of_normalized p hWB (fun b hb w hw => ?_) (isPGroup_Op p H)
-  have hbH : b ∈ H := (Subgroup.map_subtype_le _) hb
-  exact Op_conj_mem (C := H) p (fun c hc b hb => H.mul_mem (H.mul_mem hc hb) (H.inv_mem hc)) hbH hw
 
 theorem Abs15.em_ne_bot [Finite G] (a : Abs15 H z y)
     (hN2 : ∀ w ∈ Op 2 H, (y * z) * w = w * (y * z)) : Em H ≠ ⊥ := by
@@ -159,7 +143,7 @@ theorem Abs15.em_ne_bot [Finite G] (a : Abs15 H z y)
         exact Subtype.ext (hN2 _ hxOp).symm
       · have hxF : (x : G) ∈ Fpi {r : ℕ | r.Prime ∧ r ≠ 2} H :=
           (le_iSup₂ (f := fun p (_ : p ∈ {r : ℕ | r.Prime ∧ r ≠ 2}) => Op p (Fm H)) p.1.1 ⟨hpp, hp2⟩)
-            (Op_le_Op_Fm H p.1.1 hxOp)
+            (Thm4.L193.Op_le_Op_Fm' H p.1.1 hxOp)
         exact Subtype.ext (a.hF _ hxF).symm
     intro f hf
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hf))
@@ -177,7 +161,7 @@ theorem Abs15.em_ne_bot [Finite G] (a : Abs15 H z y)
     rwa [this] at h2
   have huF : y * z ∈ Fm H := ⟨u', hmem, rfl⟩
   have hord : orderOf (y * z) = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
-  have huOp : y * z ∈ Op 2 (Fm H) := mem_Op_of_orderOf_prime (Fm_isNilpotent H) huF hord
+  have huOp : y * z ∈ Op 2 (Fm H) := mem_Op_of_orderOf_prime (Bender.Thm1.Fm_nilpotent H) huF hord
   have hNH : Op 2 (Fm H) ≤ H := (Subgroup.map_subtype_le _).trans (Subgroup.map_subtype_le _)
   exact a.hO (Op 2 (Fm H)) hNH (fun h hh n hn => Op_conj_mem 2 (fun c hc b hb => Fm_conj_mem H hc hb) hh hn)
     (isPGroup_Op 2 (Fm H)) huOp
@@ -195,15 +179,7 @@ theorem Em_normalizer [Finite G] (H : Subgroup G) : H ≤ normalizer (Em H : Set
 
 theorem sylow_inf_Em [Finite G] {V : Subgroup G} (hV : IsSylowOf 2 V H) : IsSylowOf 2 (V ⊓ Em H) (Em H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact hV.inf_of_le_normalizer (Em_le H) (Em_normalizer H)
-
-theorem even_card_of_perfect [Finite G] {J : Subgroup G} (hJp : ⁅J, J⁆ = J) (hJ1 : J ≠ ⊥) : 2 ∣ Nat.card J := by
-  by_contra h2
-  have hodd : Odd (Nat.card J) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have hperf : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.mpr hJp
-  have : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).mpr hJ1
-  exact Group.IsPerfect.not_isSolvable ↥J hsolv
+  exact hV.inf_of_le_normalizer (Bender.Thm1.Em_le H) (Em_normalizer H)
 
 theorem ne_bot_of_isSylowOf_even [Finite G] {P J : Subgroup G} (hP : IsSylowOf 2 P J) (h2 : 2 ∣ Nat.card J) :
     P ≠ ⊥ := by
@@ -304,7 +280,7 @@ theorem Abs15.main
     have hJ1 : Em H ≠ ⊥ := a.em_ne_bot hN2
     have hPJ := sylow_inf_Em hV
     have huJ : y * z ∈ Em H := by
-      have hP1 : V ⊓ Em H ≠ ⊥ := ne_bot_of_isSylowOf_even hPJ (even_card_of_perfect hJp hJ1)
+      have hP1 : V ⊓ Em H ≠ ⊥ := ne_bot_of_isSylowOf_even hPJ (LocalAnalysis.RankThreeTheoremC.k631m_two_dvd_card_of_perfect hJp hJ1)
       obtain ⟨w, hwP, hwc, hw2, hw1⟩ := exists_central_involution_of_normal hVp (inf_le_left : V ⊓ Em H ≤ V)
         (fun v hv n hn => ⟨V.mul_mem (V.mul_mem hv hn.1) (V.inv_mem hv), Em_conj_mem (hV.le hv) hn.2⟩) hP1
       have := huniq w hwP.1 hwc hw2 hw1
@@ -313,8 +289,8 @@ theorem Abs15.main
     refine ⟨huJ, ?_⟩
     have hJn' : ∀ j ∈ Em H, z * j * z⁻¹ ∈ Em H := fun j hj => Em_conj_mem a.hzH hj
     have hcases : ∀ b ∈ Em H ⊔ zpowers z, b ∈ Em H ∨ b * z ∈ Em H := fun b hb =>
-      mem_sup_zpowers_cases a.hz2 hJn' hb
-    have hG₁H : Em H ⊔ zpowers z ≤ H := sup_le (Em_le H) ((Subgroup.zpowers_le).mpr a.hzH)
+      mem_sup_cases a.hz2 hJn' hb
+    have hG₁H : Em H ⊔ zpowers z ≤ H := sup_le (Bender.Thm1.Em_le H) ((Subgroup.zpowers_le).mpr a.hzH)
     have hzG₁ : z ∈ Em H ⊔ zpowers z := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
     have huG₁ : y * z ∈ Em H ⊔ zpowers z := Subgroup.mem_sup_left huJ
     have hyG₁ : y ∈ Em H ⊔ zpowers z := by
@@ -327,7 +303,7 @@ theorem Abs15.main
       · exact hzG₁
       · exact hyG₁
       · exact huG₁
-    obtain ⟨Q₀, hQ₀, hQ4⟩ := exists_isSylowOf_ge hQ4G₁ (isPGroup_Q4 a.hz2 a.hy2 a.hzy)
+    obtain ⟨Q₀, hQ₀, hQ4⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hQ4G₁ (isPGroup_Q4 a.hz2 a.hy2 a.hzy)
     have hzQ : z ∈ Q₀ := hQ4 (Or.inr (Or.inl rfl))
     have hyQ : y ∈ Q₀ := hQ4 (Or.inr (Or.inr (Or.inl rfl)))
     have hQ₀G₁ : Q₀ ≤ Em H ⊔ zpowers z := hQ₀.le
@@ -341,7 +317,7 @@ theorem Abs15.main
     have hRsyl : IsSylowOf 2 (Q₀ ⊓ Em H) (Em H) :=
       hQ₀.inf_of_le_normalizer le_sup_left (hG₁H.trans (Em_normalizer H))
     have hno : (∀ s ∈ Q₀ ⊓ Em H, s ≠ 1 → s * s = 1 → s = y * z) → False := fun huniqR =>
-      no_unique_involution (H := H) (J := Em H) (Em_le H) (fun h hh j hj => Em_conj_mem hh hj) hJp
+      no_unique_involution (H := H) (J := Em H) (Bender.Thm1.Em_le H) (fun h hh j hj => Em_conj_mem hh hj) hJp
         (Em_comm_pPrimeCore H) huJ hu2 hu1 a.hO (P := Q₀ ⊓ Em H) inf_le_right
         ⟨Q₀.mul_mem hyQ hzQ, huJ⟩ hQ₀.isPGroup.to_inf_left (isSylowOf_iff.mp hRsyl).2.2 huniqR
     obtain ⟨m, hm, ⟨e⟩⟩ := dihedral_sylow hQ₀.isPGroup hzQ hyQ a.hz2 a.hy2 a.hzy a.hne a.hz1 a.hy1 hC₀ a.hu
@@ -377,7 +353,7 @@ theorem Abs15.main
       (hucomm w (normal_le_sylow hV hOpH hOpN (isPGroup_Op 2 H) hw)).symm
     have hJ1 : Em H ≠ ⊥ := a.em_ne_bot hN2
     have hPJ := sylow_inf_Em hV
-    have heven := even_card_of_perfect hJp hJ1
+    have heven := LocalAnalysis.RankThreeTheoremC.k631m_two_dvd_card_of_perfect hJp hJ1
     have hP1 : V ⊓ Em H ≠ ⊥ := ne_bot_of_isSylowOf_even hPJ heven
     by_cases hVJ : V ≤ Em H
     · have hzJ : z ∈ Em H := hVJ hzV

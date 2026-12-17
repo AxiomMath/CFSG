@@ -110,7 +110,7 @@ theorem G23Two.exists_conj_eq [Finite G] {M : Subgroup G} (hM : G23Two M) {z z' 
         apply Additive.toMul.injective
         apply Subtype.ext
         show (g : G) * x.toMul * (g : G)⁻¹ = x.toMul
-        rw [G23Two.fitting_comm hM hg x.toMul.2, mul_inv_cancel_right]
+        rw [G23Two.comm_fitting hM hg x.toMul.2, mul_inv_cancel_right]
       apply Units.ext
       show (LinearMap.toMatrixAlgEquiv b) (T g) = 1
       rw [hT, map_one]
@@ -146,10 +146,10 @@ theorem G23Two.exists_conj_eq [Finite G] {M : Subgroup G} (hM : G23Two M) {z z' 
     simpa [zE'] using this
   have hx : (⇑(b.repr zE) : Fin 3 → ZMod 2) ≠ 0 := by
     intro h
-    exact hzE (b.repr.map_eq_zero_iff.mp (Finsupp.coe_eq_zero.mp h))
+    exact hzE (b.repr.map_eq_zero_iff.mp (FunLike.coe_zero_iff.mp h))
   have hx' : (⇑(b.repr zE') : Fin 3 → ZMod 2) ≠ 0 := by
     intro h
-    exact hzE' (b.repr.map_eq_zero_iff.mp (Finsupp.coe_eq_zero.mp h))
+    exact hzE' (b.repr.map_eq_zero_iff.mp (FunLike.coe_zero_iff.mp h))
   obtain ⟨B, hBdet, hB⟩ := GL3_two_transitive _ _ hx hx'
   have hBR : Matrix.of B ∈ R := by
     rw [hRS]

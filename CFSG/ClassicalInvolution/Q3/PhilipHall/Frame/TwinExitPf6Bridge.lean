@@ -19,12 +19,6 @@ section Bridge
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-theorem normal_coreHull (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c)) :
-    (coreHull Ω c).Normal :=
-  ⟨fun n hn g => by
-    have := conj_mem_conjSub (n := g) hn
-    rwa [conjSub_coreHull hΩ hc2] at this⟩
-
 theorem mem_oddCore_of_mem_oddCore_coreHull (hΩ : HypOmegaGen Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {n : ↥(coreHull Ω c)}
     (hn : n ∈ classicalInvolutionOddCore ↥(coreHull Ω c)) :

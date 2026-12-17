@@ -118,7 +118,7 @@ theorem inFSq_one_of_not_expFour (h410 : W4Lem4_10) (h43c : W3Lem45_2Chief)
     (hshape : Nonempty (BarO2Z17 L ≃* alternatingGroup (Fin 6)))
     (hexp : ¬ ExpFourAut17 D L) : InFSq 1 (L ⊔ D.T) := by
   have hO2 : pCoreOf 2 (⊤ : Subgroup (Bar2 (L ⊔ D.T))) = ⊥ := by
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot]
+    rw [ASVolI.burnsideB2d_pCoreOf_top, s13_pCore_bar_eq_bot]
   refine inFSq_of_components h43c (m := 1) (by norm_num)
     (barImage_component_of_calC hL) (barImage_T_sylow_of_calC hL)
     (orbitClosure_sup_of_calC hL) ?_

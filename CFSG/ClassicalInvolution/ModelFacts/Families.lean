@@ -5,6 +5,7 @@ public import CFSG.LieType.Universal.Spin.Roots.TypeB
 public import CFSG.LieType.Universal.Spin.Roots.TypeD
 public import CFSG.Blueprint.Chevalley
 public import CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -132,17 +133,6 @@ theorem cartanD_symm (n : ℕ) (i j : Fin n) : cartanD n i j = cartanD n j i := 
     rfl
   · simp only [cartanD, Matrix.of_apply, hij, Ne.symm hij, ite_false]
     split_ifs <;> omega
-
-theorem cartanA_symm (n : ℕ) (i j : Fin n) : CartanMatrix.A n i j = CartanMatrix.A n j i := by
-  by_cases hij : i = j
-  · subst hij
-    rfl
-  · simp only [CartanMatrix.A, Matrix.of_apply, hij, Ne.symm hij, ite_false]
-    split_ifs <;> omega
-
-theorem cartanE6_symm : ∀ i j : Fin 6, (Tag.cartan .E6) i j = (Tag.cartan .E6) j i := by
-  intro i j
-  fin_cases i <;> fin_cases j <;> decide
 
 theorem cartanE7_symm : ∀ i j : Fin 7, (Tag.cartan .E7) i j = (Tag.cartan .E7) j i := by
   intro i j
@@ -289,7 +279,7 @@ theorem isLongest_single_E6 {M : Matrix (Fin 6) (Fin 6) ℤ} (hM : M = Tag.carta
     (hA : TauCeti.IsFiniteType M) (k : Fin 6) : IsLongest hA ∅ (Pi.single k 1) := by
   subst hM
   exact isLongest_single_of_table hA isIrreducible_E6 (d := fun _ => 1) (fun _ => one_pos)
-    (fun i j => by simp [cartanE6_symm i j]) (fun _ => le_rfl)
+    (fun i j => by simp [StandardType.cartan_E6_symm i j]) (fun _ => le_rfl)
 
 theorem isLongest_single_E7 {M : Matrix (Fin 7) (Fin 7) ℤ} (hM : M = Tag.cartan .E7)
     (hA : TauCeti.IsFiniteType M) (k : Fin 7) : IsLongest hA ∅ (Pi.single k 1) := by
@@ -308,7 +298,7 @@ theorem exists_partner_E6 {M : Matrix (Fin 6) (Fin 6) ℤ} (hM : M = Tag.cartan 
     ∃ γ₀ δ₀ : Fin 6 → ℤ, IsLongest hA ∅ γ₀ ∧ IsLongest hA ∅ δ₀ ∧ IsPartner hA γ₀ δ₀ := by
   subst hM
   exact exists_longest_partner_of_adjacent hA isIrreducible_E6 (d := fun _ => 1)
-    (fun _ => one_pos) (fun i j => by simp [cartanE6_symm i j]) (i := 0) (j := 2) (by decide)
+    (fun _ => one_pos) (fun i j => by simp [StandardType.cartan_E6_symm i j]) (i := 0) (j := 2) (by decide)
     (by decide) (fun _ => le_rfl)
 
 theorem exists_partner_E7 {M : Matrix (Fin 7) (Fin 7) ℤ} (hM : M = Tag.cartan .E7)
@@ -404,3 +394,34 @@ theorem symmetrizer_lt_four_mul_BC {m : ℕ} (hm : 0 < m) {M : Matrix (Fin m) (F
 end Family
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.ClassicalInvolution.Phan.PhanE
+open scoped commutatorElement
+variable {K : Type} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {i : Fin D.rank} {j : Fin D.rank}
+
+public theorem hmbSP_commutes_rootGroup_of_cartan_eq_zero (hext : SteinbergExtras D n H)
+    {i j : Fin D.rank} (hij : i ≠ j) (hA : D.cartan i j = 0) {σ τ : ℤ}
+    (hσ : σ = 1 ∨ σ = -1) (hτ : τ = 1 ∨ τ = -1) :
+    ∀ x ∈ D.rootGroup (σ • Pi.single i 1), ∀ y ∈ D.rootGroup (τ • Pi.single j 1),
+      x * y = y * x := by
+  have hroot : ∀ (k : Fin D.rank) (s : ℤ), (s = 1 ∨ s = -1) →
+      s • (Pi.single k 1 : Fin D.rank → ℤ) ∈ D.roots := by
+    intro k s hs
+    have h1 : (Pi.single k 1 : Fin D.rank → ℤ) ∈ D.roots :=
+      (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem k
+    rcases hs with rfl | rfl
+    · simpa using h1
+    · simpa using (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ h1
+  intro x hx y hy
+  have h := hext.commutator_mem _ (hroot i σ hσ) _ (hroot j τ hτ)
+    (hmbSP_linIndepPair_single hij hσ hτ) x hx y hy
+  rw [hmbSP_openCone_eq_empty_of_cartan_eq_zero hij hA hσ hτ] at h
+  simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at h
+  exact commutatorElement_eq_one_iff_mul_comm.1 h
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

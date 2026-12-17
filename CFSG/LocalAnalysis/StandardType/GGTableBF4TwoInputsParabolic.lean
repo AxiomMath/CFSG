@@ -6,8 +6,7 @@ public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6B3
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.T75N.PpdCyclic
 public import CFSG.GH74.Bender.Suzuki
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -14,27 +16,10 @@ section L2
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem center_sl2_eq_bot : Subgroup.center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-    have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hsq)
-    subst hr1
-    ext i j
-    have := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M i j) hA
-    simp at this
-    simpa using this.symm
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 
 noncomputable def pslEquivSL :
     ProjectiveSpecialLinearGroup (Fin 2) F ≃* SpecialLinearGroup (Fin 2) F :=
-  (QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot (F := F))).trans
+  (QuotientGroup.quotientMulEquivOfEq (center_SL2_eq_bot' (F := F))).trans
     QuotientGroup.quotientBot
 
 @[expose] def diag2 (x : Fˣ) : SpecialLinearGroup (Fin 2) F :=
@@ -222,7 +207,7 @@ theorem isCyclic_of_isPGroup_sz {a : ℕ} (ha : 1 ≤ a) {p : ℕ}
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hX : Nat.card (SzModel a) = q ^ 2 * (q ^ 2 + 1) * (q - 1) :=
-    (Nat.card_congr (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a)).toEquiv).trans
+    (Nat.card_congr (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a)).toEquiv).trans
       (CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz a)
   have hpX : p ∣ q ^ 2 * (q ^ 2 + 1) * (q - 1) :=
     hX ▸ hpP.trans (Subgroup.card_subgroup_dvd_card P)

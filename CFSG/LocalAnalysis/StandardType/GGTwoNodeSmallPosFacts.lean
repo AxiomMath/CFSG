@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.CFSGNative.TwoNodeSmall.VerifyPos
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallModel
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.LocalAnalysis.StandardType.GGTwoNodeSmallSem
 
 public section
 
@@ -23,23 +25,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
           P.dot (P.vec (P.gens.getD j' ⟨[], []⟩).f) ht * αt (P.vec (P.gens.getD j ⟨[], []⟩).h) ≠
         P.dot (P.vec (P.gens.getD j' ⟨[], []⟩).f) (P.vec (P.gens.getD j ⟨[], []⟩).h) *
           αt (P.vec (P.gens.getD j' ⟨[], []⟩).h) * P.dot (P.vec (P.gens.getD j ⟨[], []⟩).f) ht
-
-private lemma pff_foldl_range_map (p D : ℕ) (F : ℕ → ℕ) :
-    ((((List.range D).map F).foldl (· + ·) 0 : ℕ) : ZMod p)
-      = ∑ i : Fin D, (F i.val : ZMod p) := by
-  induction D with
-  | zero => simp
-  | succ D ih =>
-      rw [List.range_succ, List.map_append, List.foldl_append]
-      simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
-      rw [Nat.cast_add, ih, Fin.sum_univ_castSucc]
-      simp
-
-private lemma pff_dotv_cast (P : Pt) (f v : Vec) :
-    ((P.dotv f v : ℕ) : ZMod P.p) = P.dot (P.vec f) (P.vec v) := by
-  simp only [Pt.dotv]
-  rw [ZMod.natCast_mod, pff_foldl_range_map]
-  simp only [Pt.dot, Pt.vec, Nat.cast_mul]
 
 theorem verifyF_sound {P : Pt} (h : verifyF P = true) : P.AlphaFixed := by
   unfold Pt.AlphaFixed

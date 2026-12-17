@@ -7,6 +7,16 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22sm
 import CFSG.Milestones.ASVolI.C61.HypBase
 import CFSG.RankThree.PartTwo.KFacts.KS116ProofTools
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Assembly
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -51,13 +61,13 @@ theorem KLift.le_normalizer_preN (hK : KLift D Y K) : K ≤ normalizer (preN D Y
 theorem KLift.le_normalizer_proofIi (hK : KLift D Y K) : K ≤ normalizer (proofIi D (preN D Y) : Set G) := by
   intro k hk
   have hkM := hK.le_M hk
-  exact mem_normalizer_commutator (mem_normalizer_commutator (uc22p22xf_hV D hkM)
+  exact mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem (uc22p22xf_hV D hkM)
     (uc22p22t_M_le_normalizer_jOf D hkM)) (hK.le_normalizer_preN hk)
 
 theorem KLift.proofIi_le (hK : KLift D Y K) : proofIi D (preN D Y) ≤ K := by
   have hV := uc22p22xf_hV D
   have hNM : proofN D ≤ D.M := uc22p22e_jOf_le_self D.M
-  have hIU : ⁅D.U, proofN D⁆ ≤ D.U := commutator_le_of_normalizer le_rfl (hNM.trans hV)
+  have hIU : ⁅D.U, proofN D⁆ ≤ D.U := commutator_le_of_le_of_normalizer le_rfl (hNM.trans hV)
   rw [proofIi, Subgroup.commutator_le]
   intro x hx n hn
   obtain ⟨-, hnM, hnY⟩ := (mem_preN D).1 hn
@@ -84,7 +94,7 @@ theorem KLift.proofIi_le (hK : KLift D Y K) : proofIi D (preN D Y) ≤ K := by
       _ = ⁅x, k⁆ := by rw [commutatorElement_def]
   rw [e]
   have hxC : x ∈ D.M ⊓ centralizer (D.U : Set G) :=
-    ⟨D.sylowM.le (uc22p22xf_UleT D hxU), Subgroup.mem_centralizer_iff.2 fun u hu =>
+    ⟨D.sylowM.le (Data.u_le_T D hxU), Subgroup.mem_centralizer_iff.2 fun u hu =>
       (uc22p22xf_hel D).comm hu hxU⟩
   exact K.mul_mem ((Subgroup.mem_normalizer_iff.1 (hK.le_normalizer_C hxC) k).1 hk) (K.inv_mem hk)
 
@@ -97,7 +107,7 @@ theorem KLift.isSylowOf_sup (hK : KLift D Y K) :
   have hST : S ≤ D.T := inf_le_left
   have hSK : S ≤ normalizer (K : Set G) := hK.le_normalizer_S
   have hSP : S ≤ normalizer (P : Set G) := fun s hs =>
-    mem_normalizer_inf (Subgroup.le_normalizer (hST hs)) (hSK hs)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hST hs)) (hSK hs)
   have hPS2 : IsPGroup 2 (P ⊔ S : Subgroup G) := D.sylowM.isPGroup.to_le (sup_le inf_le_left hST)
   rw [CFSG.ABGLocalTools.isSylowOf_iff]
   refine ⟨sup_le_sup_right inf_le_right _, hPS2, ?_⟩
@@ -105,8 +115,8 @@ theorem KLift.isSylowOf_sup (hK : KLift D Y K) :
   rw [inf_eq_left.2 (sup_le_sup_right (inf_le_right : P ≤ K) S)] at h1
   have h2' := Subgroup.relIndex_mul_card P K
   rw [inf_eq_left.2 (inf_le_right : P ≤ K)] at h2'
-  have hc1 := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hSK
-  have hc2 := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hSP
+  have hc1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hSK
+  have hc2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hSP
   rw [sup_comm] at hc1 hc2
   have hinf : S ⊓ P = S ⊓ K := by
     rw [hPdef, ← inf_assoc, inf_eq_left.2 hST]
@@ -124,7 +134,7 @@ theorem KLift.isSylowOf_sup (hK : KLift D Y K) :
   exact (CFSG.ABGLocalTools.isSylowOf_iff.1 hP).2.2
 
 theorem KLift.pCoreOf_le_T (hK : KLift D Y K) : pCoreOf 2 (K ⊔ proofS D) ≤ D.T :=
-  (P22so.pCoreOf_le_of_isSylowOf hK.isSylowOf_sup).trans (sup_le inf_le_left inf_le_left)
+  (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hK.isSylowOf_sup).trans (sup_le inf_le_left inf_le_left)
 
 theorem KLift.sup_le_preMbar_normalizer (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3 : S22_3_3 D Ch)
     (h51 : S22_5_1 D Ch) (hH : H1930 D) (c : Ctx22c D Ch) {m : ℕ} {Nb : Fin m → Subgroup (MBar D.M D.U)}
@@ -148,8 +158,8 @@ theorem KLift.kerN_le_pCoreOf (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
   have hHK : H ≤ normalizer (Kh : Set G) := by
     intro h hh
     obtain ⟨hM, hn⟩ := (mem_preMbar D).1 (hHP hh)
-    exact mem_normalizer_inf (Subgroup.le_normalizer hh)
-      (mem_normalizer_preMbar D hM (P22so.mem_normalizer_centralizer_of hn))
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hh)
+      (mem_normalizer_preMbar D hM (mem_normalizer_centralizer_of_mem_normalizer hn))
   have hK2 : IsPGroup 2 Kh := by
     rintro ⟨x, hxH, hxC⟩
     obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup (D.sylowM.isPGroup.to_le inf_le_left)
@@ -177,7 +187,7 @@ theorem KLift.kerN_le_pCoreOf (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hHK hK2
 
 theorem KLift.charTwo (hK : KLift D Y K) : CFSG.QuasithinUnique.CharTwo (K ⊔ proofS D) :=
-  CFSG.Quasithin.A4.charTwo_sup (charTwo_of_isSubnormal' (D.standing.charTwo D.M D.maxLocal.1)
+  CFSG.Quasithin.A4.charTwo_sup (Quasithin.charTwo_of_isSubnormal_of_charTwo (D.standing.charTwo D.M D.maxLocal.1)
     ((CFSG.Open.IsSubnormal.iff_subgroupOf hK.le_M).2 hK.subnormal)) hK.le_normalizer_S
     (D.sylowM.isPGroup.to_le inf_le_left)
 
@@ -195,7 +205,7 @@ theorem KLift.exists_quotient (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
   obtain ⟨n, hL2, -⟩ := h51 hH c m Nb hNb i
   have hn : 1 ≤ n := by
     obtain ⟨F, _, _, hF, -⟩ := hL2
-    exact P22y.one_le_of_card hF
+    exact one_le_of_card_field hF
   set Nbi : Subgroup (MBar D.M D.U) := Nb i with hNbi
   set NB : Subgroup (MBar D.M D.U) := normalizer (Nbi : Set (MBar D.M D.U)) with hNB
   set π : ↥H →* MBar D.M D.U :=
@@ -237,7 +247,7 @@ theorem KLift.exists_quotient (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
       rw [hφapp, hyq', MulAut.conj_apply]
       rfl
   have hZ := P22y.center_eq_bot_of_isL2Ev hL2
-  have hinj := P22y.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨eL⟩ := exists_mulEquiv_projSL hL2 hn
   refine ⟨n, ↥φ.range, inferInstance, φ.rangeRestrict, hn, φ.rangeRestrict_surjective,
     ⟨(MulEquiv.subgroupCongr hrange).trans ((MonoidHom.ofInjective hinj).symm.trans eL)⟩, ?_⟩
@@ -332,7 +342,7 @@ theorem KLift.pCoreOf_le_centralizer (D : Data G) (Ch : Choice2011 G) (h2 : S22_
   have hrM : r ∈ D.M := sup_le hK.le_M (proofS_le_M D) hrH
   obtain ⟨hrM', hrc⟩ := (mem_preMbar D).1 (KLift.pCoreOf_le_preMbar D Ch h2 h3 h51 hH c hNb hK hr)
   rw [P22sp.mem_centralizer_iff_fix D e ρ hc (d.le i) hrM]
-  obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_mem_sup hK.le_normalizer_S hrH
+  obtain ⟨n, hn, s, hs, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hK.le_normalizer_S hrH
   have hnM : n ∈ D.M := hK.le_M hn
   have hsM : s ∈ D.M := proofS_le_M D hs
   obtain ⟨-, f, -, hfI, hfN⟩ := P22x.core25 D Ch h2 h3 h51 hH c e ρ hc d i hs hsM
@@ -497,7 +507,7 @@ theorem KLift.exists_minParabolic (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2
     CFSG.ASVolI.burnsideC56_umax_of_mulEquiv eS fun S hS hSi =>
       CFSG.ASVolI.burnsideC5h_p1_umax_sl2 (F := F) (n := n) hn hF hS hSi
   have hY2 : 2 ∣ Nat.card X := by
-    rw [Nat.card_congr eS.toEquiv, CFSG.ASVolI.burnsideC5h_p1_sl2_card F, hF]
+    rw [Nat.card_congr eS.toEquiv, card_sl_two_of_fintype F, hF]
     exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
   obtain ⟨Mx, hMx⟩ := CFSG.ASVolI.burnsideC56_uniqueMax_of_quot hT le_rfl Subgroup.le_normalizer
     (sup_eq_left.mpr hT.1) φ hφ hker' hY

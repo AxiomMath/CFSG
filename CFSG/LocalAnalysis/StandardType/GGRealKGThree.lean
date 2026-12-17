@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRealKG
 public import CFSG.LocalAnalysis.StandardType.GGRealQFourThree
 public import CFSG.LocalAnalysis.StandardType.GGKGForkRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem ggReflRealizedIn_three_of_rootSL2On {S : ℕ → LargeEvenLabel → Prop
   have hM : GGInnerDiagOnLabel (fun p lab => GGRealRootLabel p lab ∧ S p lab) p Bs X := by
     subst hp3
     exact largeEvenMarking_mono (fun lab _ _ _ _ _ ⟨⟨h2, hs⟩, hN, hI⟩ =>
-      ⟨⟨⟨hp2, h2, ggRealRootLabel_three_dvd _⟩, hs⟩, hN, hI⟩) hq
+      ⟨⟨⟨hp2, h2, three_dvd_four_pow_sub_one _⟩, hs⟩, hN, hI⟩) hq
   obtain ⟨hXc, lab, hlab, hraw'⟩ := largeEvenMarking_and_labelAll
     (S := fun lab => GGRealRootLabel p lab ∧ S p lab)
     (fun lab hlab hs => hKG p lab hp hlab hs.1 ⟨hp3, hs.2⟩) (fun _ _ _ _ _ _ hP => hP.1) hM

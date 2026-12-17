@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Sp4Cart
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ConclAt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

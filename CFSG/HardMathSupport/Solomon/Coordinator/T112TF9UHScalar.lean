@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
 public import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -30,16 +31,9 @@ theorem coe_restrictSub_pow (σ : F ≃+* F) (S : Subfield F) (h : ∀ x, x ∈ 
     rw [pow_succ, pow_succ, RingAut.mul_apply, RingAut.mul_apply, ih]
     rfl
 
-theorem iter_three (σ : F ≃+* F) (x : F) : (σ ^ 3) x = σ (σ (σ x)) := by
-  simp [pow_succ, RingAut.mul_apply]
-
 end Restrict
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
-
-theorem sigma_comm_bar (σ : F ≃+* F) (x : F) :
-    σ (unitaryInvolution F p f x) = unitaryInvolution F p f (σ x) := by
-  rw [unitaryInvolution_apply, unitaryInvolution_apply, map_pow]
 
 theorem exists_bar_fixed_not_sigma_fixed (hF : Nat.card F = (p ^ f) ^ 2) {σ : F ≃+* F}
     (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) :

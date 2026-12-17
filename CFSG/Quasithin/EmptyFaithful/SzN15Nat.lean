@@ -214,3 +214,19 @@ theorem covBy_top_Qt_conj (T : Subgroup ↥Γ) (g : ↥Γ) (h : Qt Γ T ⋖ ⊤)
 end Conj
 
 end CFSG.Quasithin.SzN15
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise Matrix
+
+public theorem stable_of_binaryNaturalSL {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
+    {U Z : Subgroup W} {n a : ℕ} (h : BinaryNaturalSL H U Z n a) :
+    ∀ x : ↥H, ∀ u ∈ U, (x : MulAut W) u ∈ U := by
+  obtain ⟨K, hK, hKf, hK2, π, hπ⟩ := h
+  exact (CFSG.Quasithin.SzN15.NatReal.of_realizesVia hπ).U_inv
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

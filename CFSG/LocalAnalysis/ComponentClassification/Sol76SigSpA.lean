@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassSurviv
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGood3
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigExt
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,7 +89,7 @@ theorem exists_involution_mem_coset {O : Subgroup G} (hO : Odd (Nat.card O)) {x�
   set Y := zpowers x₀ ⊔ O with hY
   have hYcoe : (Y : Set G) = (zpowers x₀ : Set G) * (O : Set G) :=
     coe_mul_of_left_le_normalizer_right _ _ (zpowers_le.mpr hx₀)
-  have hx₀Y : x₀ ∈ Y := mem_sup_left (mem_zpowers x₀)
+  have hx₀Y : x₀ ∈ Y := Subgroup.mem_sup_left (mem_zpowers x₀)
   have hconj : ∀ p ∈ P, ∀ y ∈ Y, p * y * p⁻¹ ∈ Y := by
     intro p hp y hy
     obtain ⟨hpO, -⟩ := (mem_commModSubgroup_iff.mp (hPx hp))
@@ -98,7 +101,7 @@ theorem exists_involution_mem_coset {O : Subgroup G} (hO : Odd (Nat.card O)) {x�
         exact inv_mem hpx'
       have e : p * x₀ * p⁻¹ = x₀ * (x₀⁻¹ * (p * x₀ * p⁻¹)) := by group
       rw [e]
-      exact mul_mem hx₀Y (mem_sup_right h1)
+      exact mul_mem hx₀Y (Subgroup.mem_sup_right h1)
     have hmap : Y.map (MulAut.conj p).toMonoidHom ≤ Y := by
       rw [hY, Subgroup.map_sup, MonoidHom.map_zpowers]
       refine sup_le (zpowers_le.mpr ?_) ?_
@@ -159,9 +162,9 @@ theorem exists_not_mem_sup_of_card_eight (hK : K ∈ kStarComponents N)
     Nat.coprime_two_left.mp (coprime_card_oddCoreIn N)
   have hAKO : A ≤ K ⊔ oddCoreIn N := fun a ha => h a ha
   obtain ⟨m, -, hm⟩ := exists_conj_le_of_sup_odd le_sup_left hKO hOodd rfl hAKO
-    (isPGroup_of_sq_eq_one hA2)
+    (OddStandard.Solomon75.isPGroup_two_of_sq hA2)
   have hE : CFSG.Open.IsElemAbelian 2 (A.map (MulAut.conj m).toMonoidHom) :=
-    SectionRank.isElemAbelian_map ⟨FooteLit.isMulCommutative_of_sq_eq_one hA2, hA2⟩ _
+    SectionRank.isElemAbelian_map ⟨isMulCommutative_of_sq_eq_one hA2, hA2⟩ _
   have hcard : Nat.card (A.map (MulAut.conj m).toMonoidHom) = 2 ^ 3 := by
     rw [card_map_of_injective (MulAut.conj m).injective, hA8]
     norm_num
@@ -190,7 +193,7 @@ theorem oddTwoCoreIn_sup_twoLayerIn_le_of_components_and_centralizer
     exact Subgroup.map_subtype_le _
   have hND : N ≤ normalizer (D : Set G) := by
     rw [hD]
-    exact Sol76.le_normalizer_map_subtype'
+    exact LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype
       ((pCore 2 (↥N ⧸ pPrimeCore 2 ↥N)).comap (QuotientGroup.mk' (pPrimeCore 2 ↥N)))
   have hOD : oddCoreIn N ≤ D := by
     have hker : pPrimeCore 2 ↥N ≤
@@ -216,13 +219,13 @@ theorem oddTwoCoreIn_sup_twoLayerIn_le_of_components_and_centralizer
     have h1 : ⁅J, D⁆ ≤ oddCoreIn J :=
       Sol76.Sig.commutator_le_oddCoreIn_of_le_coreActionKernel
         (oddTwoCoreIn_le_coreActionKernel hJ)
-    exact h1.trans ((oddCoreIn_le_of_isTwoComponentIn hJ).trans hOND)
+    exact h1.trans ((FooteLit.oddCoreIn_le_of_isTwoComponentIn hJ).trans hOND)
   have hKD : K ≤ coreActionKernel D := by
     refine kernel_of_comm (hK.1.trans hND) ?_
     have h1 : ⁅K, D⁆ ≤ oddCoreIn K :=
       Sol76.Sig.commutator_le_oddCoreIn_of_le_coreActionKernel
         (oddTwoCoreIn_le_coreActionKernel hK)
-    exact h1.trans ((oddCoreIn_le_of_isTwoComponentIn hK).trans hOND)
+    exact h1.trans ((FooteLit.oddCoreIn_le_of_isTwoComponentIn hK).trans hOND)
   have hSD : S ≤ coreActionKernel D := hSJK.trans (sup_le hJD hKD)
   have hDH : D ≤ H := absorb D hDN hODN hSD
   have hLayer : twoLayerIn N ≤ H := by
@@ -236,7 +239,7 @@ theorem oddTwoCoreIn_sup_twoLayerIn_le_of_components_and_centralizer
         GSThmB.B5a.le_coreActionKernel_of_ne hM.1 hJ.1 hM.2 hJ.2 hMJ
       have hKM : K ≤ coreActionKernel M :=
         GSThmB.B5a.le_coreActionKernel_of_ne hM.1 hK.1 hM.2 hK.2 hMK
-      exact absorb M hM.1 (oddCoreIn_le_of_isTwoComponentIn hM)
+      exact absorb M hM.1 (FooteLit.oddCoreIn_le_of_isTwoComponentIn hM)
         (hSJK.trans (sup_le hJM hKM))
   simpa only [hD] using sup_le hDH hLayer
 

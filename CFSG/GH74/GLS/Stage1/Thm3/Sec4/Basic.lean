@@ -1,6 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -129,21 +137,6 @@ theorem exists_syl2In_ge [Finite G] {A H : Subgroup G} (hA : IsPGroup 2 ↥A) (h
     have : (⟨a, hAH ha⟩ : ↥H) ∈ A.subgroupOf H := ha
     exact ⟨_, hSy this, rfl⟩
 
-theorem two_pow_mul_odd_inj {a b M M' : ℕ} (h : 2 ^ a * M = 2 ^ b * M') (hM : Odd M)
-    (hM' : Odd M') : a = b := by
-  have hc : ∀ c : ℕ, Odd c → Nat.Coprime (2 ^ a) c ∧ Nat.Coprime (2 ^ b) c := fun c hc =>
-    ⟨Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hc), Nat.Coprime.pow_left _
-      (Nat.coprime_two_left.2 hc)⟩
-  have h1 : 2 ^ a ∣ 2 ^ b := by
-    have : 2 ^ a ∣ 2 ^ b * M' := ⟨M, h.symm⟩
-    exact (Nat.Coprime.dvd_of_dvd_mul_right (hc M' hM').1 this)
-  have h2 : 2 ^ b ∣ 2 ^ a := by
-    have : 2 ^ b ∣ 2 ^ a * M := ⟨M', h⟩
-    exact (Nat.Coprime.dvd_of_dvd_mul_right (hc M hM).2 this)
-  have := Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2) |>.1 h1
-  have := Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2) |>.1 h2
-  omega
-
 theorem Syl2In.card_eq_pow_mul [Finite G] {P H : Subgroup G} (h : Syl2In P H) :
     ∃ a m : ℕ, Nat.card P = 2 ^ a ∧ Odd m ∧ Nat.card H = 2 ^ a * m := by
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 h.2.1
@@ -179,82 +172,9 @@ theorem Syl2In.inf_normal [Finite G] {P H N : Subgroup G} (h : Syl2In P H) (hNH 
     exact hcard1
   rw [heq]; exact hQ'
 
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hnorm : A ≤ Subgroup.normalizer (B : Set G))
-    {y : G} (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G}
-    (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hc a ha b hb]; group
-      rwa [this]
-    · intro hb
-      have h1 := hc a ha _ hb
-      have : a * b * a⁻¹ = b := by
-        calc a * b * a⁻¹ = a⁻¹ * (a * (a * b * a⁻¹)) := by group
-          _ = a⁻¹ * ((a * b * a⁻¹) * a) := by rw [h1]
-          _ = b := by group
-      rwa [this] at hb
-  exact mem_sup_of_le_normalizer hnorm hy
-
-theorem le_normalizer_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h : b * x * b⁻¹ = x := by rw [← hc x hx b hb]; group
-    rwa [h]
-  · intro hx
-    have hcomm := hc _ hx b hb
-    have : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [hcomm]
-        _ = b * x * b⁻¹ := by group
-    rwa [this]
-
-theorem card_sup_mul_card_inf {A B : Subgroup G} (h : B ≤ normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  set M := B ⊔ A with hM
-  have hBM : B ≤ M := le_sup_left
-  have hAM : A ≤ M := le_sup_right
-  have : (A.subgroupOf M).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have hsup : B.subgroupOf M ⊔ A.subgroupOf M = ⊤ :=
-    codisjoint_iff.1 (Subgroup.codisjoint_subgroupOf_sup B A)
-  have h1 := Subgroup.relIndex_sup_right (H := B.subgroupOf M) (K := A.subgroupOf M)
-  rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hBM] at h1
-  have h2 := Subgroup.card_mul_index (A.subgroupOf M)
-  have h3 : Nat.card ↥(A.subgroupOf M) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv
-  rw [h1, h3] at h2
-  have h4 := Subgroup.relIndex_mul_card A B
-  rw [sup_comm] at hM
-  rw [← hM, ← h2, mul_assoc, h4]
-
-theorem conj_mem_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) {n : G} (hn : n ∈ A) : x * n * x⁻¹ ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc hx
-  have hbn : b * n = n * b := (hc n hn b hb).symm
-  have : a * b * n * (a * b)⁻¹ = a * n * a⁻¹ := by
-    calc a * b * n * (a * b)⁻¹ = a * (b * n) * b⁻¹ * a⁻¹ := by group
-      _ = a * (n * b) * b⁻¹ * a⁻¹ := by rw [hbn]
-      _ = a * n * a⁻¹ := by group
-  rw [this]
-  exact A.mul_mem (A.mul_mem ha hn) (A.inv_mem ha)
-
 theorem conj_mem_of_commute' {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     {x : G} (hx : x ∈ A ⊔ B) {n : G} (hn : n ∈ B) : x * n * x⁻¹ ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hm : b * n * b⁻¹ ∈ B := B.mul_mem (B.mul_mem hb hn) (B.inv_mem hb)
   have h3 : a * (b * n * b⁻¹) = (b * n * b⁻¹) * a := hc a ha _ hm
   have : a * b * n * (a * b)⁻¹ = b * n * b⁻¹ := by
@@ -280,7 +200,7 @@ theorem Syl2In.eq_sup_of_normalizing [Finite G] {A B P : Subgroup G}
   obtain ⟨a₂, m₂, hP₂a, hm₂, hBm⟩ := hB.card_eq_pow_mul
   obtain ⟨d, m₃, hP₁₂a, hm₃, hABm⟩ := hAB.card_eq_pow_mul
   have c1 := card_sup_mul_card_inf hBA
-  have c2 := card_sup_mul_card_inf (le_normalizer_of_commute hcP)
+  have c2 := card_sup_mul_card_inf (le_normalizer_of_elementwise_commute hcP)
   rw [e12] at c2
   rw [hHm, hABm, hAm, hBm] at c1
   rw [hP₁₂a, hP₁a, hP₂a] at c2
@@ -290,7 +210,7 @@ theorem Syl2In.eq_sup_of_normalizing [Finite G] {A B P : Subgroup G}
       calc 2 ^ a * 2 ^ d * (m * m₃) = (2 ^ a * m) * (2 ^ d * m₃) := by ring
         _ = (2 ^ a₁ * m₁) * (2 ^ a₂ * m₂) := c1
         _ = _ := by ring
-    exact two_pow_mul_odd_inj this (hm.mul hm₃) (hm₁.mul hm₂)
+    exact two_pow_eq_of_mul_odd this (hm.mul hm₃) (hm₁.mul hm₂)
   have hcard : Nat.card ↥P ≤ Nat.card ↥((P ⊓ A) ⊔ (P ⊓ B)) := by
     have h2d : 0 < 2 ^ d := by positivity
     have : Nat.card ↥((P ⊓ A) ⊔ (P ⊓ B)) * 2 ^ d = 2 ^ a * 2 ^ d := by
@@ -303,8 +223,8 @@ theorem Syl2In.eq_sup_of_normalizing [Finite G] {A B P : Subgroup G}
 theorem Syl2In.eq_sup_of_commute [Finite G] {A B P : Subgroup G}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (h : Syl2In P (A ⊔ B)) :
     P = (P ⊓ A) ⊔ (P ⊓ B) :=
-  Syl2In.eq_sup_of_normalizing (le_normalizer_of_commute hc)
-    (fun _ hx _ hn => conj_mem_of_commute hc hx hn) (fun _ hx _ hn => conj_mem_of_commute' hc hx hn)
+  Syl2In.eq_sup_of_normalizing (le_normalizer_of_elementwise_commute hc)
+    (fun _ hx _ hn => StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hc hx hn) (fun _ hx _ hn => conj_mem_of_commute' hc hx hn)
     h (fun _ ha _ hb => hc _ ha.2 _ hb.2)
 
 open scoped commutatorElement
@@ -367,13 +287,6 @@ theorem IsOddCore.conj_mem {X N : Subgroup G} (h : IsOddCore X N) {c : G}
     · rw [cj_card]; exact h.odd
   have : c * n * c⁻¹ ∈ cj N c⁻¹ := by simpa [mem_cj, mul_assoc] using hn
   exact hM this
-
-theorem inf_eq_bot_of_pgroup_odd [Finite G] {A N : Subgroup G} (hA : IsPGroup 2 ↥A)
-    (hN : Odd (Nat.card ↥N)) : A ⊓ N = ⊥ := by
-  apply disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard ?_)
-  obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hA
-  rw [ha]
-  exact Nat.Coprime.pow_left a (Nat.coprime_two_left.2 hN)
 
 theorem exists_sq_eq_of_unique_inv {Y : Subgroup G} {z : G} (hY : IsPGroup 2 ↥Y)
     (huniq : ∀ x ∈ Y, x * x = 1 → x = 1 ∨ x = z) {y : G} (hy : y ∈ Y)
@@ -457,37 +370,15 @@ theorem exists_mem_comm_mod {D M N : Subgroup G} (hD : IsPGroup 2 ↥D) [Finite 
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
     exact h2
 
-theorem card_zpowers_of_sq {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = 2 := by
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime hx2 hx1
-
 theorem isPGroup_zpowers_of_sq {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
     IsPGroup 2 ↥(Subgroup.zpowers x) :=
   IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_sq hx hx1]; norm_num)
-
-theorem mem_zpowers_of_sq {x y : G} (hx : x * x = 1) :
-    y ∈ Subgroup.zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [hk, h0, add_zero, zpow_mul, hx2, one_zpow]
-    · right
-      rw [hk, h1, zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem cj_zpowers_of_comm {z c : G} (hz : z * z = 1) (hc : c * z = z * c) :
     cj (Subgroup.zpowers z) c = Subgroup.zpowers z := by
   have h1 : c * z * c⁻¹ = z := by rw [hc]; group
   ext x
-  rw [mem_cj, mem_zpowers_of_sq hz, mem_zpowers_of_sq hz]
+  rw [mem_cj, mem_zpowers_iff_of_mul_self hz, mem_zpowers_iff_of_mul_self hz]
   constructor
   · rintro (h | h)
     · left
@@ -503,19 +394,6 @@ theorem cj_zpowers_of_comm {z c : G} (hz : z * z = 1) (hc : c * z = z * c) :
   · rintro (h | h)
     · left; rw [h]; group
     · right; rw [h, h1]
-
-theorem mem_normalizer_of_both {X : Subgroup G} {g : G} (h1 : ∀ x ∈ X, g * x * g⁻¹ ∈ X)
-    (h2 : ∀ x ∈ X, g⁻¹ * x * g ∈ X) : g ∈ normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h1 x
-  · intro hx
-    have := h2 _ hx
-    simpa [mul_assoc] using this
-
-theorem orderOf_two_iff {t : G} : orderOf t = 2 ↔ t * t = 1 ∧ t ≠ 1 := by
-  rw [orderOf_eq_prime_iff, pow_two]
 
 theorem secCent_of_central {X M : Subgroup G} (hM : M ≤ X) {c : G} (hc : ∀ k ∈ X, c * k = k * c) :
     c ∈ secCent X M := by

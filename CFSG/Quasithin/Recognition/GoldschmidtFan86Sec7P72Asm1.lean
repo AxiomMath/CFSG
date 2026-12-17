@@ -41,13 +41,9 @@ theorem zGroup_comm (h : Fan71c F L) (α : V) : IsMulCommutative (L.zGroup 2 α)
   rintro _ ⟨a, da, ha, rfl⟩ _ ⟨b, db, hb, rfl⟩ -
   exact z_comm_two h ha hb da db
 
-theorem z_mem_zGroup {α δ : V} (hd : Γ.dist α δ ≤ 2) (hδ : valence Γ δ = 5) :
-    L.z δ ∈ L.zGroup 2 α :=
-  Subgroup.subset_closure (L.z_mem_zSet hd hδ)
-
 theorem br_z_mem (F : FanTree Γ G) {α ν l : V} (hα : valence Γ α = 5) (b : Br Γ α ν l) :
     L.z l ∈ L.zGroup 2 α :=
-  z_mem_zGroup (by rw [SimpleGraph.dist_comm, b.dist_alpha F.isTree]) (b.valence F hα).2
+  F87.z_mem_zGroup (by rw [SimpleGraph.dist_comm, b.dist_alpha F.isTree]) (b.valence F hα).2
 
 theorem exists_pairs (F : FanTree Γ G) (h : Fan71c F L) {α x1 x2 x3 x4 : V}
     (hα : valence Γ α = 5) (A : Arc4 Γ α x1 x2 x3 x4) :

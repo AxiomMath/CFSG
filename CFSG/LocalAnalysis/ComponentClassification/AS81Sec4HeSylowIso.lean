@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowAll
 public import CFSG.RankThree.PartOne.KS.HeKit
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.LocalComp.HeFix2329.Grp
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -70,7 +73,7 @@ theorem rep_heSylGen
   · rw [heSylLettersP_length] at hj
     have hinv := rep_inv_of_validA (hv j hj)
     rw [heSylLetters_get hj, permOfArr_eq_of_rep (rep_heInnerC1 hj)] at hinv
-    rwa [heSylLettersP_getD hj, getElem!_map_eq _ _ (by simpa [heSylLetters] using hj),
+    rwa [heSylLettersP_getD hj, getElem!_map_of_lt _ _ (by simpa [heSylLetters] using hj),
       heSylLetters_get hj]
 
 theorem heSylGen_mem
@@ -134,29 +137,29 @@ theorem restrictHom_mk_eq {δ : Fin 16 → Fin 8330} (hδ : Function.Injective �
 
 @[expose] noncomputable def heSylRestr :
     ↥heSylP0 →* Equiv.Perm (Fin 16) :=
-  restrictHom (heSylDelta_injective (sylCheckRestrict_of he_sylowCheck)) heSylP0
-    (heSylP0_le_stabilizer he_sylowCheck)
+  restrictHom (heSylDelta_injective (sylCheckRestrict_of Certificates.certificate15041)) heSylP0
+    (heSylP0_le_stabilizer Certificates.certificate15041)
 
 theorem heSylRestr_gen
     {i : ℕ} (hi5 : i < 5)
     (hm : permOfArr 8330 (heSylGen i) ∈ heSylP0) :
     heSylRestr ⟨_, hm⟩ = permOfArr 16 (heSyl16.getD i #[]) :=
-  restrictHom_mk_eq (heSylDelta_injective (sylCheckRestrict_of he_sylowCheck))
-    (heSylP0_le_stabilizer he_sylowCheck) (permOfArr 8330 (heSylGen i)) hm
-    (permOfArr 16 (heSyl16.getD i #[])) (heSylGen_agree he_sylowCheck hi5)
+  restrictHom_mk_eq (heSylDelta_injective (sylCheckRestrict_of Certificates.certificate15041))
+    (heSylP0_le_stabilizer Certificates.certificate15041) (permOfArr 8330 (heSylGen i)) hm
+    (permOfArr 16 (heSyl16.getD i #[])) (heSylGen_agree Certificates.certificate15041 hi5)
 
 theorem X16_le_range :
     X16 ≤ heSylRestr.range := by
   refine grpN_le fun a ha => ?_
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-  have hi5 := lt_five_of_lt_length he_sylowCheck hi
+  have hi5 := lt_five_of_lt_length Certificates.certificate15041 hi
   refine ⟨⟨_, heSylGen_mem_heSylP0 hi5⟩, ?_⟩
   rw [heSylRestr_gen hi5, List.getD_eq_getElem _ _ hi]
 
 theorem range_le_X16 :
     heSylRestr.range ≤ X16 := by
   rintro _ ⟨⟨g, hg⟩, rfl⟩
-  have hl := (sylCheckRestrict_parts (sylCheckRestrict_of he_sylowCheck)).1
+  have hl := (sylCheckRestrict_parts (sylCheckRestrict_of Certificates.certificate15041)).1
   have hgen : ∀ k < 5, ∀ (y : Equiv.Perm (Fin 8330)) (hy : y ∈ heSylP0),
       y = permOfArr 8330 (heSylGen k) → heSylRestr ⟨y, hy⟩ ∈ X16 := by
     rintro k hk5 y hy rfl
@@ -196,7 +199,7 @@ theorem exists_sylow_equiv_X16 :
     ∃ S : Subgroup (Equiv.Perm (Fin 8330)), S ≤ heP ∧ Nat.card S = 1024 ∧
       Nonempty (↥S ≃* ↥X16) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := he_sylowCheck
+  have h := Certificates.certificate15041
   have hle := heSylP0_le_heP (sylCheck8330_of h)
   have hcK : Nat.card heSylRestr.range = 1024 := by rw [range_heSylRestr, card_X16_of h]
   have hK : IsPGroup 2 heSylRestr.range :=
@@ -258,7 +261,7 @@ theorem nonempty_sylow_he_equiv
 
 theorem range_hfPhi_eq :
     hfPhi.range = Y32 := by
-  have htab := tabRep_resGen hfDelta32_points hfT0_preserves fun j hj => (tabRep_hfT0Tabs j hj).2
+  have htab := tabRep_resGen hfDelta32_points hfT0_preserves fun j hj => (CertificateChecks.KernelLC.HeFix2329.tabRep_T0 j hj).2
   refine (range_restrHom_eq hfDelta32_points hfT0_preserves).trans ?_
   show Subgroup.closure _ = Subgroup.closure (permsA 32 hfT0Tabs32.toList.toArray)
   rw [Array.toArray_toList]

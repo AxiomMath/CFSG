@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfWeylSignedConj
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinOrbitBound
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockCentral
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -20,10 +21,6 @@ namespace GGHalfWeylCtx
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J K : Subgroup G} {m : ℕ} {y : G}
   (h : GGHalfWeylCtx p B Bs x L D J m y K)
-
-private lemma inv_ne_self_of_ne_one (g : Multiplicative (ZMod 3)) (hg : g ≠ 1) : g⁻¹ ≠ g := by
-  revert g
-  decide
 
 include h
 
@@ -270,7 +267,7 @@ theorem weylRank_eq {ψL ψK : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2 →* 
           have hc := congrFun heq j
           change SpJoin.coordInv ((m + 1 + 1 + 1) / 2) 3 j a j = a j at hc
           rwa [SpJoin.coordInv_apply, Function.update_self] at hc
-        exact (inv_ne_self_of_ne_one (a j) haj) hval
+        exact (inv_ne_self_three (a j) haj) hval
       exact h5 h4
     have hfixAK : ∀ ψ ∈ AK, ((ψ ⟨x, hxBs⟩ : ↥Bs) : G) = x :=
       fun ψ hψ => hfixAL ψ (hAKleAL hψ)

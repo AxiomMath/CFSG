@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofNarrow
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofA9
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -51,7 +54,7 @@ theorem apply_eq_self_or_of_commute {σ κ : Perm (Fin 9)} (hσ : σ ^ 3 = 1) (h
       rw [← pow_add, show 3 + 3 = 5 + 1 by rfl, pow_add, hκ, one_mul, pow_one]
     rw [hκ6, Perm.mul_apply, hx, hx]
 
-theorem five_le_card_support {κ : Perm (Fin 9)} (hκ : orderOf κ = 5) : 5 ≤ κ.support.card := by
+theorem five_le_card_support {κ : Perm (Fin 9)} (hκ : orderOf κ = 5) : 5 ≤ κ.supportFinset.card := by
   have hne : κ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hκ
@@ -66,7 +69,7 @@ theorem five_le_card_support {κ : Perm (Fin 9)} (hκ : orderOf κ = 5) : 5 ≤ 
   exact hn5' ▸ Multiset.le_sum_of_mem hn
 
 theorem card_support_eq_three {σ : Perm (Fin 9)} (hσ : orderOf σ = 3)
-    (h4 : σ.support.card ≤ 4) : σ.support.card = 3 := by
+    (h4 : σ.supportFinset.card ≤ 4) : σ.supportFinset.card = 3 := by
   have hne : σ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hσ
@@ -85,24 +88,24 @@ theorem card_support_eq_three {σ : Perm (Fin 9)} (hσ : orderOf σ = 3)
   omega
 
 theorem card_support_eq_three_of_commute {σ κ : Perm (Fin 9)} (hσ : orderOf σ = 3)
-    (hκ : orderOf κ = 5) (hc : Commute σ κ) : σ.support.card = 3 := by
-  have hdisj : Disjoint σ.support κ.support := by
+    (hκ : orderOf κ = 5) (hc : Commute σ κ) : σ.supportFinset.card = 3 := by
+  have hdisj : Disjoint σ.supportFinset κ.supportFinset := by
     rw [Finset.disjoint_left]
     intro x hxσ hxκ
-    rw [Perm.mem_support] at hxσ hxκ
+    rw [Perm.mem_supportFinset_iff] at hxσ hxκ
     rcases apply_eq_self_or_of_commute (hσ ▸ pow_orderOf_eq_one σ) (hκ ▸ pow_orderOf_eq_one κ)
       hc x with h | h
     · exact hxσ h
     · exact hxκ h
-  have hcard : σ.support.card + κ.support.card ≤ 9 := by
+  have hcard : σ.supportFinset.card + κ.supportFinset.card ≤ 9 := by
     rw [← Finset.card_union_of_disjoint hdisj]
     exact (Finset.card_le_univ _).trans (by simp)
   have := five_le_card_support hκ
   exact card_support_eq_three hσ (by omega)
 
 theorem apply_mem_support_iff_of_commute {σ τ : Perm (Fin 9)} (hc : Commute σ τ) (x : Fin 9) :
-    τ x ∈ σ.support ↔ x ∈ σ.support := by
-  rw [Perm.mem_support, Perm.mem_support, ← Perm.mul_apply, hc.eq, Perm.mul_apply, Ne, Ne,
+    τ x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := by
+  rw [Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff, ← Perm.mul_apply, hc.eq, Perm.mul_apply, Ne, Ne,
     τ.injective.eq_iff]
 
 theorem card_projSL_two_ne_360 {m : ℕ} (hm : 0 < m) :
@@ -134,7 +137,7 @@ theorem isSimpleGroup_and_card_ne_360 {S : Type} [Group S] {N Kb : Subgroup S} {
     have : IsSimpleGroup (projSL 2 (GaloisField 2 m)) := isSimpleGroup_projSL_two hm2
     exact ⟨eK.isSimpleGroup, by rw [Nat.card_congr eK.toEquiv]; exact card_projSL_two_ne_360 hm⟩
   · refine ⟨(CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ _ _ _ hU).2, ?_⟩
-    rw [Item22Res4Proof.card_of_statedU34 hU]
+    rw [Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hU]
     norm_num
 
 @[expose] noncomputable def altEmbed (T : Finset (Fin 9)) :
@@ -159,8 +162,8 @@ theorem noL2Normal228_alternatingGroup_nine : NoL2Normal228 (alternatingGroup (F
   have : IsSimpleGroup (alternatingGroup (Fin 9)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
   have hZ : Subgroup.center (alternatingGroup (Fin 9)) = ⊥ :=
-    Item223CensusProof.center_eq_bot_of_isSimpleGroup
-      (by rw [Item223CensusProof.card_alternatingGroup_nine]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
+      (by rw [card_alt9]; norm_num)
   rw [hZ, Subgroup.mem_bot] at hyZ hy3
   have hyo : orderOf y = 3 := orderOf_eq_prime hy3 hyZ
   obtain ⟨hNs, hN360⟩ := isSimpleGroup_and_card_ne_360 eK hm he hU
@@ -182,7 +185,7 @@ theorem noL2Normal228_alternatingGroup_nine : NoL2Normal228 (alternatingGroup (F
   have hcN : ∀ n ∈ N, Commute σ ((n : alternatingGroup (Fin 9)) : Perm (Fin 9)) :=
     fun n hn => hcommP n (hcomm n hn).symm
   have hσκ : Commute σ κ := hcN _ (hKbN k.2)
-  set S : Finset (Fin 9) := σ.support with hSdef
+  set S : Finset (Fin 9) := σ.supportFinset with hSdef
   have hS3 : S.card = 3 := card_support_eq_three_of_commute hσo hκo hσκ
   have hfixS : ∀ n ∈ N, ∀ x ∈ S, ((n : alternatingGroup (Fin 9)) : Perm (Fin 9)) x = x := by
     let M : Subgroup N :=
@@ -207,7 +210,7 @@ theorem noL2Normal228_alternatingGroup_nine : NoL2Normal228 (alternatingGroup (F
       intro x hx
       rcases apply_eq_self_or_of_commute (hσo ▸ pow_orderOf_eq_one σ)
         (hκo ▸ pow_orderOf_eq_one κ) hσκ x with h | h
-      · exact absurd h (Perm.mem_support.mp hx)
+      · exact absurd h (Perm.mem_supportFinset_iff.mp hx)
       · exact h
     have hMtop : M = ⊤ := by
       rcases hMn.eq_bot_or_eq_top with hb | ht
@@ -227,12 +230,12 @@ theorem noL2Normal228_alternatingGroup_nine : NoL2Normal228 (alternatingGroup (F
     rfl
   have hNle : N ≤ (altEmbed T).range := by
     intro n hn
-    have hsupp : ((n : Perm (Fin 9)).support : Set (Fin 9)) ⊆ Set.ofPred (· ∈ T) := by
+    have hsupp : ((n : Perm (Fin 9)).supportFinset : Set (Fin 9)) ⊆ Set.ofPred (· ∈ T) := by
       intro x hx
       change x ∈ T
       rw [hTdef, Finset.mem_compl]
       intro hxS
-      exact (Perm.mem_support.mp hx) (hfixS n hn x hxS)
+      exact (Perm.mem_supportFinset_iff.mp hx) (hfixS n hn x hxS)
     obtain ⟨g, hg⟩ := Perm.mem_range_ofSubtype_iff.mpr hsupp
     have hgA : g ∈ alternatingGroup T := by
       rw [Perm.mem_alternatingGroup, ← Perm.sign_ofSubtype, hg]
@@ -244,7 +247,7 @@ theorem noL2Normal228_alternatingGroup_nine : NoL2Normal228 (alternatingGroup (F
       intro x
       by_cases hx : x ∈ T
       · right
-        rw [hTdef, Finset.mem_compl, hSdef, Perm.mem_support, not_not] at hx
+        rw [hTdef, Finset.mem_compl, hSdef, Perm.mem_supportFinset_iff, not_not] at hx
         exact hx
       · left
         exact Perm.ofSubtype_apply_of_not_mem _ hx

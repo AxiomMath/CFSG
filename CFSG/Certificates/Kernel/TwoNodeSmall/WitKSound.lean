@@ -65,13 +65,6 @@ theorem chkPt_closed {P : Pt}
   obtain ⟨w, hw⟩ := chkPt_verify P r h
   exact verify_closed hw
 
-theorem dropK_eq {α : Type} (k : Nat) (l : List α) : dropK k l = l.drop k := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change (dropK k l).tail = _
-    rw [ih, List.tail_drop]
-
 theorem all2_spec {α β : Type} (f : α → β → Bool) : ∀ (l1 : List α) (l2 : List β),
     all2 f l1 l2 = true → l1.length = l2.length ∧
       ∀ k (h1 : k < l1.length) (h2 : k < l2.length), f l1[k] l2[k] = true
@@ -107,7 +100,7 @@ theorem chunk_mem {B S : Nat} (hS : 0 < S) {pts : List Pt} {ws : List Rec}
     · exact hB
   have hs : i / B < S := (Nat.div_lt_iff_lt_mul hB).2 (by rw [Nat.mul_comm]; omega)
   have hc := h (i / B) hs
-  simp only [chunkK, dropK_eq, Bool.and_eq_true, Nat.mul_eq] at hc
+  simp only [chunkK, CFSG.TwoNodeSmall.PosBK.OKS.dropK_eq', Bool.and_eq_true, Nat.mul_eq] at hc
   obtain ⟨-, hk⟩ := all2_spec chkPt _ _ hc.2
   have e := Nat.div_add_mod' i B
   have hm := Nat.mod_lt i hB

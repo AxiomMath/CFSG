@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2129Res2ProofCore
 import CFSG.RankThree.PartTwo.Sec21.Item2129Res2ProofNormal
 import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofWeak
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -70,7 +72,7 @@ theorem exists_inv_of {A L Le Fb Q : Subgroup G} {c d b : G} (hF : IsFOf2127 A L
     (v := ⟨h, hh.1⟩) (Subgroup.mem_subgroupOf.mpr hh.2)
   rw [← htz] at h1
   have h2 := congrArg Subtype.val h1
-  rwa [Sec4.normalizerMonoidHom_apply_coe] at h2
+  rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
 
 theorem loc2129_of {A E U L U₀ X : Subgroup G} {c d a : G}
     (hE : Config2119End G A E U c L d U₀ a X) {Lf F : G → Subgroup G}
@@ -104,7 +106,7 @@ theorem loc2129_of {A E U L U₀ X : Subgroup G} {c d a : G}
   have hec : ∀ q ∈ q2127Of A d F, e⁻¹ * (q * e * q⁻¹) ∈ Subgroup.zpowers d := by
     intro q hq
     have h := (mem_trivOnQuot_iff.mp (hstar q hq).1) ⟨e, he⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
     exact h
   obtain ⟨hFe, hF27, -, -, -⟩ := hF e he hed
   have hFc : ∀ x ∈ F e, ∀ y ∈ F e, x * y = y * x := fun x hx y hy =>
@@ -118,7 +120,7 @@ theorem loc2129_of {A E U L U₀ X : Subgroup G} {c d a : G}
     obtain ⟨eLe⟩ := (hLf e he hed).2.2.2.1
     obtain ⟨eL⟩ := h26
     have hZ : Subgroup.center (lBar (Lf e)) = ⊥ :=
-      Item2119End3Proof.center_eq_bot_of_mulEquiv' (eLe.trans eL)
+      GorensteinWalter.center_eq_bot_of_mulEquiv (eLe.trans eL)
         (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
     have he1 : e ≠ 1 := fun h => hed (h ▸ Subgroup.one_mem _)
     exact Item2119End3Proof.not_mem_of_mem_thetaComponentsAt hLe hZ (hAe.2 e he) he1
@@ -150,7 +152,7 @@ theorem loc2129_of {A E U L U₀ X : Subgroup G} {c d a : G}
             Sec4.autIn (y2128Of (Lf e) (F e) (q2127Of A d F)) (F e) :=
           Sec4.mem_autIn_iff.mpr ⟨y, hYN hy, hy, rfl⟩
         have h1 := (mem_trivOnQuot_iff.mp (hYtriv hσ)) ⟨x, hx⟩
-        rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h1
+        rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
         have h2 : x⁻¹ * (y * x * y⁻¹) ∈ F e :=
           (F e).mul_mem ((F e).inv_mem hx) ((Subgroup.mem_normalizer_iff.mp (hYN hy) x).mp hx)
         exact ⟨h2, h1⟩

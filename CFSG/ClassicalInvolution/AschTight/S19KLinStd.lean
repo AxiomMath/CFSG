@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19KTrace
 public import CFSG.ClassicalInvolution.AschTight.S19KMat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem trace_inv_transpose {x : SL(3, F)} (hx : x ∈ Models.rootSL2 F (n := 3)
     (((x⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)).transpose.trace =
       ((x : SL(3, F)) : Matrix (Fin 3) (Fin 3) F).trace := by
   obtain ⟨A, rfl⟩ := hx
-  rw [Matrix.trace_transpose, ← map_inv, trace_blockSL3, trace_blockSL3, trace_inv]
+  rw [Matrix.trace_transpose, ← map_inv, trace_blockSL3, trace_blockSL3, trace_inv_sl2]
 
 theorem eq_one_of_mem_center_rootSL2 {x : SL(3, F)}
     (hx : x ∈ Models.rootSL2 F (n := 3) (by norm_num)) (hc : x ∈ Subgroup.center SL(3, F)) :

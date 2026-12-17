@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,11 +58,6 @@ theorem isConj_of_mem_of_not_mem_of_centralizer_le [Finite G] {G₀ : Subgroup G
       _ = c ^ (2 * k) * x := by rw [hxck, two_mul, pow_add]
       _ = y := by rw [h2k, hcinv, mul_assoc, hx2, mul_one]
 
-private theorem orderOf_conj_eq (c a : G) : orderOf (c * a * c⁻¹) = orderOf a :=
-  (SemiconjBy.orderOf_eq c (by
-    change c * a = c * a * c⁻¹ * c
-    group)).symm
-
 theorem eq_top_of_centralizer_le [Finite G] {G₀ : Subgroup G}
     (hC : ∀ x ∈ G₀, orderOf x = 2 → Subgroup.centralizer ({x} : Set G) ≤ G₀)
     (hgen : Subgroup.closure {x | x ∈ G₀ ∧ orderOf x = 2} = G₀)
@@ -84,7 +81,7 @@ theorem eq_top_of_centralizer_le [Finite G] {G₀ : Subgroup G}
       (fun a _ ha => ?_) hn
     · exact Subgroup.subset_closure (by
         show orderOf (g * a * g⁻¹) = 2
-        rw [orderOf_conj_eq]; exact ha)
+        rw [Monster.GMS.orderOf_conj_aux]; exact ha)
     · simp
     · have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
       rw [this]; exact mul_mem ha hb

@@ -19,7 +19,7 @@ theorem m22_or_hat_of_sporadic_F4 (h30 : Lemma14_7_30_F4) (h32 : Lemma14_7_32_F4
   obtain ⟨-, hTK, S₀, hF⟩ := reduce_KL1T_F4 h30 h32 S hK
   have hSQ := sqtkGroup_of_setting S₀
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF
-  have h4 := (F918_4_fine' hF hSQ (conjClosure_T_eq_self hTK) hV₁I hIU W hW hirrU
+  have h4 := (F918_4_fine' hF hSQ (L1295B.conjClosure_eq hTK) hV₁I hIU W hW hirrU
     hD310 hD391 hI4 hFine).1
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF
   have hfine := fourListFine_of_mulEquiv ((cStarEquiv K).trans eA) h4

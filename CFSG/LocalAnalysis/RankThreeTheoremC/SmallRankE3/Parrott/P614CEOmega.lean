@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Fail614Stage
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +67,7 @@ theorem omegaLe_of_kfact64iii (h64 : KFact64iii) {P : Sylow 3 G} {M : Subgroup G
     (centralizer_plane_le hS hsit' hsit.point hsit.central) hQp hBQ
   have hN2 : CFSG.Open.pRank 3 N = 2 := by
     refine le_antisymm ?_
-      (le_pRank_of_isElemAbelian Nat.prime_three hloc.le hpl.isElemAbelian hpl.card_eq)
+      (GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hloc.le hpl.isElemAbelian hpl.card_eq)
     by_contra hbig
     have hQr := pRank_eq_of_sylow Nat.prime_three hQN hQp hQidx
     have h3 : 3 ≤ CFSG.Open.pRank 3 (N ⊓ M) :=
@@ -80,12 +81,12 @@ theorem omegaLe_of_kfact64iii (h64 : KFact64iii) {P : Sylow 3 G} {M : Subgroup G
     intro g _ hgU
     have hxU : g * x * g⁻¹ ∈ U := by
       rw [← hgU]
-      exact ⟨x, mem_sup_left (mem_zpowers x), rfl⟩
+      exact ⟨x, Subgroup.mem_sup_left (mem_zpowers x), rfl⟩
     have hx1 : g * x * g⁻¹ ≠ 1 := fun h => hsit.point.ne_one (conj_eq_one_iff.mp h)
     have h3 := hUr _ hxU hx1
     have h2 : CFSG.Open.pRank 3 (M ⊓ centralizer ({g * x * g⁻¹} : Set G)) ≤ 2 := by
       refine (pRank_mono 3 Nat.prime_three.one_lt inf_le_right).trans ?_
-      rw [centralizer_conj_singleton, pRank_map_automorphism 3 Nat.prime_three.one_lt]
+      rw [centralizer_conj_eq, pRank_map_automorphism 3 Nat.prime_three.one_lt]
       exact sit_pRank_centralizer_point_le_two hsit
     omega
   have hwc : ∀ w ∈ Q, orderOf w = 3 → (∀ q ∈ Q, q * w = w * q) →
@@ -126,7 +127,7 @@ theorem omegaLe_of_kfact64iii (h64 : KFact64iii) {P : Sylow 3 G} {M : Subgroup G
     · subst hRU'
       exact normalizer_le_of_le_of_two_le_pRank hS hsit.u0 hsit'.mem_sigmaA
         hsit'.isCoreMaxLocal (elementary_isPGroup 3 R hUe) (hUQ.trans hQM)
-        (le_pRank_of_isElemAbelian Nat.prime_three le_rfl hUe hUc) hg.1
+        (GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_rfl hUe hUc) hg.1
     ·
       have hRc : Nat.card R = 3 := by
         obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
@@ -171,7 +172,7 @@ theorem omegaLe_of_kfact64iii (h64 : KFact64iii) {P : Sylow 3 G} {M : Subgroup G
   have hKN : CFSG.Open.IsKGroup ↥N :=
     CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup.mp
       (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper N
-        (twoLocal_ne_top hS.nonab N hloc.twoLocal))
+        (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab N hloc.twoLocal))
   obtain ⟨Z₀, hZ₀T, hZ₀1, hZ₀c, hNle⟩ := h64 G N Q B U (N ⊓ M) T hKN hN2 hQsyl
     (isCyclic_center_of_pRank_le_two hN2.le hQN hQp hBQ hpl.isElemAbelian hpl.card_eq hqQ hq3
       hqB)

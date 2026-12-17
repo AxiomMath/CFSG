@@ -40,7 +40,7 @@ theorem Red.A_normal (h : Red G L A) : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ 
   fun a ha l hl => h.normal a (h.A_le_G ha) l hl
 
 theorem Red.A_normalizer (h : Red G L A) : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-  le_normalizer_of_conj h.A_normal
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem h.A_normal
 
 theorem Red.perfect (h : Red G L A) : Group.IsPerfect ↥L := ⟨h.quasi.1⟩
 
@@ -61,7 +61,7 @@ theorem Red.sq_mem (h : Red G L A) : ∀ y ∈ L ⊔ A, y ^ 2 ∈ L :=
 
 theorem Red.sup_normal (h : Red G L A) : ∀ y ∈ L ⊔ A, ∀ l ∈ L, y * l * y⁻¹ ∈ L := by
   intro y hy l hl
-  obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer h.A_normalizer).1 hy
+  obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.A_normalizer).1 hy
   have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
   rw [e]
   exact L.mul_mem (L.mul_mem hl' (h.A_normal a ha l hl)) (L.inv_mem hl')
@@ -96,7 +96,7 @@ theorem Red.A_offender_sup (h : Red G L A) : IsFFStarOffender (L ⊔ A) A :=
 
 theorem Red.ffJ_sup (h : Red G L A) : L ⊔ A = ffJ (L ⊔ A) := by
   set Y := L ⊔ A with hY
-  have hA : A ≤ ffJ Y := B6.le_ffJ h.A_offender_sup
+  have hA : A ≤ ffJ Y := B19.le_ffJ h.A_offender_sup
   have hJn : ∀ y ∈ Y, ∀ j ∈ ffJ Y, y * j * y⁻¹ ∈ ffJ Y := fun y hy j hj =>
     (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ Y hy) j).1 hj
   have hL : L ≤ ffJ Y := by
@@ -170,7 +170,7 @@ theorem Red.A_stab_irr (hV : ∀ v : V, v ^ 2 = 1) (h : Red G L A) {I : Subgroup
   intro b hb w hw
   have hE : oTwoUpper L = L := B1Red.oTwoUpper_eq_of_perfect h.perfect
   have hCF : AllTwoChiefFactorsCentral L := B1Red.allTwoChiefFactorsCentral_of_quasisimple h.quasi
-  have h1 := B1_5_3 hV h.min hE h.comm hCF b hb I hI
+  have h1 := B7_2_2 hV h.min hE h.comm hCF b hb I hI
   have h2 : b w ∈ I.map b.toMonoidHom := Subgroup.mem_map_of_mem _ hw
   rwa [h1] at h2
 
@@ -182,9 +182,9 @@ theorem Red.secCtx (hV : ∀ v : V, v ^ 2 = 1) (h : Red G L A) {I : Subgroup V}
   have hAU : ∀ b ∈ A, ∀ w ∈ I ⊓ fixV L, b w ∈ I ⊓ fixV L :=
     isInv_inf hAI (B1Red.fixV_inv_of_normalizes h.A_normal)
   refine ⟨le_sup_right, h.A_el, h.A_ne, inf_le_left, ?_, ?_, ?_⟩
-  · exact sup_le (B1.le_stabSub_of_invariant hLinv) (B1.le_stabSub_of_invariant hAI)
-  · exact sup_le (B1.le_stabSub_of_invariant (isInv_inf hLinv (isInv_fixV L)))
-      (B1.le_stabSub_of_invariant hAU)
+  · exact sup_le (le_stabSub_of_forall hLinv) (le_stabSub_of_forall hAI)
+  · exact sup_le (le_stabSub_of_forall (isInv_inf hLinv (isInv_fixV L)))
+      (le_stabSub_of_forall hAU)
   · rw [hcomm]
     exact not_le_of_gt hlt
 

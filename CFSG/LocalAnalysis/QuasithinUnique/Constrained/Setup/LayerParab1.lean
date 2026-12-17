@@ -42,7 +42,7 @@ theorem IsMinOffender.conj {H A : Subgroup (V ≃ₗ[k] V)} (h : IsMinOffender H
     apply (conjSub x).injective
     rw [hA]
     exact (conjSub x).map_bot.symm
-  · exact isElementaryAbelian_of_mulEquiv
+  · exact H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (show ↥(conjSub x A) ≃* ↥A from
         (A.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective).symm)
       h.2.2.1
@@ -84,20 +84,20 @@ theorem exists_minOffender [CharP k 2] [Finite V] {H E : Subgroup (V ≃ₗ[k] V
   let ρ : ↥E →* (V ≃ₗ[k] V) := (MonoidHom.id (V ≃ₗ[k] V)).comp E.subtype
   have hρ : Nat.card V ≤ weight ρ ⊤ := by
     have := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) E ⊤
-    rw [map_subtype_top] at this
+    rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
     rw [this]
     exact hEoff
   obtain ⟨B, hBbot, hwB, -, hstrict, hel⟩ := exists_maxWeight_minimalSubgroup ρ hρ
   refine ⟨B.map E.subtype, (Subgroup.map_subtype_le B).trans hEH, ?_, ?_, ?_, ?_⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective B E.subtype_injective]
     exact hBbot
-  · exact isElementaryAbelian_of_mulEquiv
+  · exact H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (show ↥(B.map E.subtype) ≃* ↥B from
         (B.equivMapOfInjective E.subtype E.subtype_injective).symm)
       (hel 2 hEel)
   · have e1 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) E B
     have e2 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) E ⊤
-    rw [map_subtype_top] at e2
+    rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at e2
     have h1 : Nat.card V ≤ weight ρ B := hρ.trans hwB
     rw [← e1]
     exact h1

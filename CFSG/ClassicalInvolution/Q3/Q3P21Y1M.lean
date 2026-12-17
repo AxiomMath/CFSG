@@ -22,7 +22,7 @@ theorem su2_commutant_scalar (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
     (hC : ∀ b : Su K p f 2, C * suMat b = suMat b * C) : ∃ c : K, C = c • 1 := by
   obtain ⟨ι, hι, hσι⟩ := exists_sqrt_neg_one_three hK hq3
   set σ := unitaryInvolution K p f with hσ
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hι0 : ι ≠ 0 := by
     rintro rfl
     simp at hι
@@ -99,7 +99,7 @@ theorem commutant_blockZero (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq3
     {M : Matrix (Fin 4) (Fin 4) K}
     (hM : ∀ b : Su K p f 2, M * blockMat 4 0 (suMat b) = blockMat 4 0 (suMat b) * M) :
     ∃ (c : K) (D : Matrix (Fin 2) (Fin 2) K), M = BD (c • 1) D := by
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hn := hM (negOneSU K p f)
   rw [suMat_negOneSU, blockMat_zero_eq_BD] at hn
   obtain ⟨P, Q, rfl⟩ := eq_BD_of_comm_negBlock h2 hn
@@ -177,7 +177,7 @@ theorem twisted_commutant (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq3 :
     (h2 : ∀ b : Su K p f 2,
       B * (BD 1 (suMat b)).map (unitaryInvolution K p f) = BD 1 (suMat b) * B) :
     ∃ l m : K, B = BD (l • !![0, -1; 1, 0]) (m • !![0, -1; 1, 0]) := by
-  have hh2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have hh2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hm1 : (-1 : Matrix (Fin 2) (Fin 2) K).map (unitaryInvolution K p f) = -1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp

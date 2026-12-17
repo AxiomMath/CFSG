@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM16
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
 
 public section
 
@@ -14,26 +15,7 @@ open scoped Matrix MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem natCard_sl2 (K : Type) [Field K] [Finite K] :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card K with hq
-  have hq1 : 1 < q := by rw [hq, Nat.card_eq_fintype_card]; exact Fintype.one_lt_card
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by omega : 0 < q - 1)]
-
 variable (μ : F)
-
-theorem card_quadAlg : Nat.card (QuadraticAlgebra F μ 0) = Nat.card F * Nat.card F := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd μ 0), Nat.card_prod]
-
-theorem finite_quadAlg [Finite F] : Finite (QuadraticAlgebra F μ 0) :=
-  Finite.of_equiv _ (QuadraticAlgebra.equivProd μ 0).symm
 
 variable [Fact (¬ IsSquare μ)]
 

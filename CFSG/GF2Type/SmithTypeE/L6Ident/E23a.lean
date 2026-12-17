@@ -4,6 +4,8 @@ public import CFSG.GF2Type.SmithTypeE.L6Ident.E23aStd
 public import CFSG.GF2Type.SmithTypeE.L6Ident.Lift
 public import CFSG.GF2Type.SmithTypeE.L6Ident.Ident
 public import CFSG.GF2Type.SmithTypeE.LMod.AutMbar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,21 +28,6 @@ variable {G : Type} [Group G] [Finite G]
   (∀ c ∈ cent2 t u, c ∈ S.M → (∀ q ∈ S.QG ⊓ cent2 t u, c * q = q * c) → c ∈ S.QG) ∧
   (∀ P : Subgroup G, P ≤ cent2 t u ⊓ S.M →
     (∀ c ∈ cent2 t u ⊓ S.M, ∀ p ∈ P, c * p * c⁻¹ ∈ P) → IsPGroup 2 P → P ≤ S.QG)
-
-omit [Finite G] in
-theorem commute_conj_iff_L6 (g a b : G) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) ↔ Commute a b := by
-  constructor
-  · intro h
-    simp only [Commute, SemiconjBy] at h ⊢
-    calc a * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [h]
-      _ = b * a := by group
-  · intro h
-    simp only [Commute, SemiconjBy] at h ⊢
-    calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-      _ = g * (b * a) * g⁻¹ := by rw [h]
-      _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
 
 omit [Finite G] in
 theorem conj_mem_cent2_iff_L6 (g : G) {t u x : G} :
@@ -85,7 +72,7 @@ theorem E23aConcl.of_conj (S : Setting G) {t u g : G} (hg : g ∈ S.M)
       exact mem_inf.mpr ⟨(conj_mem_QG_iff_L6 S hg).mp hxQ', (conj_mem_cent2_iff_L6 g).mp hxH'⟩
   let e : ↥(S.QG ⊓ cent2 t u) ≃* ↥(S.QG ⊓ cent2 (g * t * g⁻¹) (g * u * g⁻¹)) :=
     (Subgroup.equivMapOfInjective _ f.toMonoidHom f.injective).trans (MulEquiv.subgroupCongr hE)
-  refine ⟨CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e.symm h1, (Nat.card_congr e.toEquiv).trans h2,
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm h1, (Nat.card_congr e.toEquiv).trans h2,
     fun q hq => ?_, fun c hcH hcM hcq => ?_, fun P hPH hPn hP2 => ?_⟩
   ·
     have hq' : g * q * g⁻¹ ∈ S.QG ⊓ cent2 (g * t * g⁻¹) (g * u * g⁻¹) := by
@@ -155,16 +142,6 @@ section Mbar
 
 attribute [local irreducible] tvP T6 CFSG.SmithL6.tvList CFSG.SmithL6.tvCols CFSG.SmithL6.wt
 
-theorem inv_mul_mem_QG_of_ρ_eq_L6 (S : Setting G) {a b : S.M} (h : S.ρ a = S.ρ b) :
-    (a : G)⁻¹ * b ∈ S.QG := by
-  have h1 : S.ρ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  exact (S.ρ_eq_one_iff (a⁻¹ * b)).mp h1
-
-theorem ρ_eq_of_inv_mul_mem_QG_L6 (S : Setting G) {a b : S.M} (h : (a : G)⁻¹ * b ∈ S.QG) :
-    S.ρ a = S.ρ b := by
-  have h1 := (S.ρ_eq_one_iff (a⁻¹ * b)).mpr h
-  rwa [map_mul, map_inv, inv_mul_eq_one] at h1
-
 theorem ρ_eq_of_ψ_eq {S : Setting G} (ψ : Mbar0 S ≃* ↥T6) {c d : G} (hc : c ∈ S.M) (hd : d ∈ S.M)
     {h0c : (⟨S.ρ ⟨c, hc⟩, ⟨⟨c, hc⟩, rfl⟩⟩ : S.Mbar) ∈ Mbar0 S}
     {h0d : (⟨S.ρ ⟨d, hd⟩, ⟨⟨d, hd⟩, rfl⟩⟩ : S.Mbar) ∈ Mbar0 S}
@@ -207,23 +184,13 @@ theorem mul_inv_mul_mem_QG_of_commute_tvP {S : Setting G} (ψ : Mbar0 S ≃* ↥
   have h2 : S.ρ ⟨c, hc⟩ * S.ρ ⟨d, hd⟩ = S.ρ ⟨d, hd⟩ * S.ρ ⟨c, hc⟩ :=
     congrArg (fun w : Mbar0 S => ((w : S.Mbar) : S.O)) (ψ.injective h1)
   rw [← map_mul, ← map_mul] at h2
-  exact inv_mul_mem_QG_of_ρ_eq_L6 S h2
+  exact inv_mul_mem_QG_of_ρ_eq S h2
 
 theorem coe_ψ_symm_eq {S : Setting G} (ψ : Mbar0 S ≃* ↥T6) {x : G} (hx : x ∈ S.M)
     {h0 : (⟨S.ρ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ : S.Mbar) ∈ Mbar0 S} {k : Fin 1953}
     (hψ : ψ ⟨⟨S.ρ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩, h0⟩ = ⟨tvP k, tvP_mem k⟩) :
     ((ψ.symm ⟨tvP k, tvP_mem k⟩ : Mbar0 S) : S.Mbar) = ⟨S.ρ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ := by
   rw [← hψ, MulEquiv.symm_apply_apply]
-
-theorem mbar_conj (S : Setting G) {c x : G} (hc : c ∈ S.M) (hx : x ∈ S.M) :
-    (⟨S.ρ ⟨c, hc⟩, ⟨⟨c, hc⟩, rfl⟩⟩ : S.Mbar) * ⟨S.ρ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ *
-        (⟨S.ρ ⟨c, hc⟩, ⟨⟨c, hc⟩, rfl⟩⟩ : S.Mbar)⁻¹ =
-      ⟨S.ρ ⟨c * x * c⁻¹, S.M.mul_mem (S.M.mul_mem hc hx) (S.M.inv_mem hc)⟩,
-        ⟨⟨c * x * c⁻¹, S.M.mul_mem (S.M.mul_mem hc hx) (S.M.inv_mem hc)⟩, rfl⟩⟩ := by
-  apply Subtype.ext
-  show S.ρ ⟨c, hc⟩ * S.ρ ⟨x, hx⟩ * (S.ρ ⟨c, hc⟩)⁻¹ = _
-  rw [← map_inv, ← map_mul, ← map_mul]
-  rfl
 
 theorem eq_one_of_centralizes {S : Setting G}
     (ψ : Mbar0 S ≃* ↥T6) (m : S.Mbar)
@@ -295,7 +262,7 @@ theorem exists_lift_tv (h34a : SmithL6E34a) (h34b : SmithL6E34b) (hLoc : SmithL6
     have := S.QG.mul_mem hyQ (S.QG.inv_mem hxy)
     rwa [show y * (x⁻¹ * y)⁻¹ = x by group] at this)
   have hρy : S.ρ ⟨y, hyM⟩ = S.ρ ⟨x, hxM⟩ :=
-    (ρ_eq_of_inv_mul_mem_QG_L6 S (a := ⟨x, hxM⟩) (b := ⟨y, hyM⟩) hxy).symm
+    (ρ_eq_of_inv_mul_mem_QG S (a := ⟨x, hxM⟩) (b := ⟨y, hyM⟩) hxy).symm
   have h0y : (⟨S.ρ ⟨y, hyM⟩, ⟨⟨y, hyM⟩, rfl⟩⟩ : S.Mbar) ∈ Mbar0 S := by
     have : (⟨S.ρ ⟨y, hyM⟩, ⟨⟨y, hyM⟩, rfl⟩⟩ : S.Mbar) = ⟨S.ρ ⟨x, hxM⟩, ⟨⟨x, hxM⟩, rfl⟩⟩ :=
       Subtype.ext hρy
@@ -347,7 +314,7 @@ theorem mem_QG_of_fix_lifts (h34a : SmithL6E34a) (h34b : SmithL6E34b)
       · obtain ⟨y, hyM, hyD, hyQ, hyt, hyu, h0y, hψy⟩ :=
           exists_lift_tv h34a h34b hLoc hw hU h3' ht hu htM huM htQ htu hψt hψu k hk0 hk31
         exact ⟨y, hyM, h0y, hψy, hfix y hyM hyD hyQ hyt hyu⟩
-    rw [coe_ψ_symm_eq ψ hxM hψx, mbar_conj S hcM hxM]
+    rw [coe_ψ_symm_eq ψ hxM hψx, E7.mbar_conj S hcM hxM]
     exact Subtype.ext hρ
   exact (S.ρ_eq_one_iff ⟨c, hcM⟩).mp (congrArg Subtype.val hm)
 
@@ -415,10 +382,6 @@ theorem Lstd_le_T6 : Lstd ≤ T6 :=
 
 noncomputable abbrev mbarImage (S : Setting G) (P : Subgroup G) : Subgroup S.Mbar :=
   (P.comap S.M.subtype).map (SMH.toMbarM S)
-
-theorem toMbarM_eq (S : Setting G) {y : G} (hyM : y ∈ S.M) :
-    SMH.toMbarM S ⟨y, hyM⟩ = ⟨S.ρ ⟨y, hyM⟩, ⟨⟨y, hyM⟩, rfl⟩⟩ :=
-  Subtype.ext rfl
 
 theorem conj_mem_mbarImage_std (h34a : SmithL6E34a) (h34b : SmithL6E34b)
     (hLoc : SmithL62LocalInput) [IsSimpleGroup G] {S : Setting G} (hw : S.width = 10)
@@ -558,7 +521,7 @@ theorem mem_mbarImage_conj {S : Setting G} {ψ : Mbar0 S ≃* ↥T6} {P : Subgro
   rw [e1, coe_ψ_symm_eq ψ hwM hψw, coe_ψ_symm_eq ψ hyM hψy]
   have e2 : (⟨S.ρ ⟨x * y * x⁻¹, hwM⟩, ⟨⟨x * y * x⁻¹, hwM⟩, rfl⟩⟩ : S.Mbar) *
       ⟨S.ρ ⟨y, hyM⟩, ⟨⟨y, hyM⟩, rfl⟩⟩ = SMH.toMbarM S ⟨x * (y * x⁻¹ * y⁻¹), hPM hxyP⟩ := by
-    rw [toMbarM_eq S (hPM hxyP)]
+    rw [E7.toMbarM_eq S (hPM hxyP)]
     apply Subtype.ext
     show S.ρ ⟨x * y * x⁻¹, hwM⟩ * S.ρ ⟨y, hyM⟩ = S.ρ ⟨x * (y * x⁻¹ * y⁻¹), hPM hxyP⟩
     rw [← map_mul]
@@ -664,7 +627,7 @@ theorem exists_conj_tvP {S : Setting G} (ψ : Mbar0 S ≃* ↥T6) {m t : G} (hmM
   have e : (⟨S.ρ ⟨m * t * m⁻¹, S.M.mul_mem (S.M.mul_mem hmM htM) (S.M.inv_mem hmM)⟩,
       ⟨⟨m * t * m⁻¹, S.M.mul_mem (S.M.mul_mem hmM htM) (S.M.inv_mem hmM)⟩, rfl⟩⟩ : S.Mbar) =
         ((ψ.symm g * ⟨⟨S.ρ ⟨t, htM⟩, ⟨⟨t, htM⟩, rfl⟩⟩, h0t⟩ * (ψ.symm g)⁻¹ : Mbar0 S) : S.Mbar) :=
-    (mbar_conj S hmM htM).symm.trans
+    (E7.mbar_conj S hmM htM).symm.trans
       (congrArg (fun w : S.Mbar => w * (⟨S.ρ ⟨t, htM⟩, ⟨⟨t, htM⟩, rfl⟩⟩ : S.Mbar) * w⁻¹) hm)
   have h0 : (⟨S.ρ ⟨m * t * m⁻¹, S.M.mul_mem (S.M.mul_mem hmM htM) (S.M.inv_mem hmM)⟩,
       ⟨⟨m * t * m⁻¹, S.M.mul_mem (S.M.mul_mem hmM htM) (S.M.inv_mem hmM)⟩, rfl⟩⟩ : S.Mbar) ∈

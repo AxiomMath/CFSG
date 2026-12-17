@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XFusion
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Count
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Qz
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 
 public section
 
@@ -107,7 +108,7 @@ theorem gzNo_centralize {G : Type} [Group G] [Finite G] {a z : G} (h : IsF5Type 
     by_contra hlt
     push Not at hlt
     have hc3 : c ≤ 3 := by omega
-    have hle : c ^ 2 ≤ 3 ^ 2 := pow_le_pow_left' hc3 2
+    have hle : c ^ 2 ≤ 3 ^ 2 := pow_le_pow_left hc3 2
     norm_num at h16 hle
     linarith
   have hmemE : ∀ d : G, d ∈ S → d * y = y * d → d ∈ E := by

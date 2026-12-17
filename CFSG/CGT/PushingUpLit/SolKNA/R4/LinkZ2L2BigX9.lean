@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX5
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX8
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b4R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,9 +43,9 @@ theorem Z2SetR.false_of_type22 (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
     obtain ⟨V', hV', hwV'⟩ := IsSylow2In.exists_ge hw2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr
         ⟨hRy.1 hw, Subgroup.mem_centralizer_singleton_iff.mpr hwz⟩))
-    obtain ⟨x, -, hxV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hV hV'
+    obtain ⟨x, -, hxV⟩ := Thompson.exists_conj_of_isSylow2In hV hV'
     have hcard : Nat.card ↥V' = 2 := by
-      rw [← hxV, natCard_conjSub', hVy, Nat.card_zpowers,
+      rw [← hxV, NDB.NDBG.card_conjSub, hVy, Nat.card_zpowers,
         orderOf_eq_prime (by rw [sq]; exact hyL.sq) hyL.ne_one]
     have h1 : orderOf w ∣ 2 := by
       rw [← hcard, ← Nat.card_zpowers]
@@ -69,7 +70,7 @@ theorem Z2SetR.false_of_type22 (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
   have hyE := hs.mem_E_of_two_lt_card hr h1 hL hyL hyA.1.1 hw2
     (Subgroup.zpowers_le.mpr (hRy.1 hw))
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hwa)) hw4
-  rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm hyE with h | h | h | h
+  rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm hyE with h | h | h | h
   · exact hyL.ne_one h
   · exact hyt h
   · exact hyu h

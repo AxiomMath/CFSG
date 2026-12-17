@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.corollary_11_4
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -16,21 +18,6 @@ This file contains the Section 11 Theorem 11.5 statement and proof.
 section Section11
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_not_isCyclic_of_rank_two
-    {A : Type*} [Group A] [Finite A] {p : ℕ} [Fact p.Prime]
-    [IsElementaryAbelian p A] (hcard : Nat.card A = p ^ 2) :
-    ¬ IsCyclic A := by
-  intro hcyc
-  have hdiv : p ^ 2 ∣ p ^ 1 := by
-    simpa [hcard] using (show Nat.card A ∣ p from by
-      rw [← hcyc.exponent_eq_card]
-      exact IsElementaryAbelian.exponent_dvd_p p A)
-  have hp_one_lt : 1 < p := (Fact.out : Nat.Prime p).one_lt
-  have : 2 ≤ 1 :=
-    (Nat.pow_le_pow_iff_right hp_one_lt).mp (Nat.le_of_dvd (by positivity) hdiv)
-  omega
 
 omit [IsMinCE G] in
 private theorem CFSG.section11_exists_nontrivial_zpowers_fixedPoint_nonbot
@@ -57,7 +44,7 @@ private theorem CFSG.section11_exists_nontrivial_zpowers_fixedPoint_nonbot
   exact top_ne_bot (hSup.symm.trans hbot)
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn
+public theorem CFSG.section11_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn
     {Q : Subgroup G} (a : G) :
     subgroupCentralizerIn Q (Subgroup.zpowers a) = elementCentralizerIn Q a := by
   ext x
@@ -126,8 +113,8 @@ private theorem CFSG.section11_exists_prime_order_subgroup_centralizer_ne_bot
   have hsup :
       (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) Q) =
         ⊤ :=
-    proposition_1_16_a (G := Q) (A := A) p.val hcop_p_Q
-      (section11_not_isCyclic_of_rank_two (p := p.val) hAcard)
+    CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := Q) (A := A) p.val hcop_p_Q
+      (IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq (p := p.val) hAcard)
   obtain ⟨a, ha_ne, hfix_ne_bot⟩ :=
     section11_exists_nontrivial_zpowers_fixedPoint_nonbot (A := A) (H := Q) hsup
   have hfix_eq :
@@ -149,28 +136,6 @@ private theorem CFSG.section11_exists_prime_order_subgroup_centralizer_ne_bot
     exact hcent_sub_ne_bot hsub_bot
   simpa [section11_subgroupCentralizerIn_zpowers_eq_elementCentralizerIn]
     using hcent_ne_bot
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_normalizer_le_normalizer_map_subtype_of_characteristic
-    (H : Subgroup G) (K : Subgroup H) [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (((K : Subgroup H).map H.subtype : Subgroup G) : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem ((K : Subgroup H).map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, by simp⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  have hxImage : (Subgroup.normalizerMonoidHom H gH) xH ∈ K := hxComap
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxImage, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
 
 omit [IsMinCE G] in
 public theorem CFSG.section11_isMulCommutative_sylow_of_sylow
@@ -264,7 +229,7 @@ public theorem CFSG.section11_subgroupCentralizerIn_conjBy_eq_self_of_mem_normal
     (hgR : g ∈ Subgroup.normalizer (R : Set G)) :
     subgroupCentralizerIn R (X.conjBy g) =
       (subgroupCentralizerIn R X).conjBy g := by
-  have hR : R.conjBy g = R := section11_conjBy_eq_of_mem_normalizer hgR
+  have hR : R.conjBy g = R := CFSG.conjBy_eq_of_mem_normalizer_local hgR
   simpa [hR] using section11_subgroupCentralizerIn_conjBy R X g
 
 omit [Finite G] [IsMinCE G] in
@@ -295,7 +260,7 @@ public theorem CFSG.section11_normalizer_le_normalizer_omegaOneCenter
       Subgroup.normalizer (section10OmegaOneCenter p P : Set G) := by
   let : (Ω₁Z p.val P).Characteristic := section11_omega1Z_characteristic p P
   simpa [section10OmegaOneCenter] using
-    section11_normalizer_le_normalizer_map_subtype_of_characteristic
+    CFSG.normalizer_le_normalizer_map_characteristic
       (G := G) P (Ω₁Z p.val P)
 
 omit [Finite G] [IsMinCE G] in
@@ -307,7 +272,7 @@ public theorem CFSG.section11_normalizer_le_normalizer_omegaOne
   let : Ω.Characteristic := by
     simpa [Ω] using omega₁_characteristic (G := P) (p := p.val)
   simpa [section11OmegaOne, Ω] using
-    section11_normalizer_le_normalizer_map_subtype_of_characteristic
+    CFSG.normalizer_le_normalizer_map_characteristic
       (G := G) P Ω
 
 
@@ -357,54 +322,6 @@ public theorem CFSG.section11_isMulCommutative_ambient_of_sylow
   let : IsMulCommutative (P : Subgroup M) := hcomm
   change IsMulCommutative ((P : Subgroup M).map M.subtype)
   exact Subgroup.map_isMulCommutative (f := M.subtype) (H := (P : Subgroup M))
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_omega1_isElementaryAbelian_of_commutative
-    {p : ℕ} [Fact p.Prime]
-    (H : Type*) [Group H] [IsMulCommutative H] :
-    IsElementaryAbelian p (omega₁ (G := H) (p := p)) := by
-  let : CommGroup H := IsMulCommutative.instCommGroup
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  exact
-    Subgroup.closure_induction (k := {y : H | y ^ (p ^ 1) = 1})
-      (p := fun z _hz => z ^ p = 1) (x := x) (by
-        intro y hy
-        simpa [pow_one] using hy) (by simp) (by
-        intro y z _ _ hy hz
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by
-            simpa using mul_pow y z p
-          _ = 1 := by simp [hy, hz]) (by
-        intro y _ hy
-        simp [hy]) x.property
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_isElementaryAbelian_map
-    {p : ℕ} [Fact p.Prime] {A : Subgroup G} [IsElementaryAbelian p A]
-    {G' : Type*} [Group G'] (f : G →* G') :
-    IsElementaryAbelian p (A.map f) := by
-  refine
-    { toIsMulCommutative := by
-        simpa using (Subgroup.map_isMulCommutative (f := f) (H := A))
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  rcases Subgroup.mem_map.mp x.2 with ⟨y, hyA, hyx⟩
-  let yA : A := ⟨y, hyA⟩
-  have hypow : yA ^ p = 1 := by
-    exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-      (IsElementaryAbelian.exponent_dvd_p p A) yA
-  have hx_eq : (x : G') = f y := by simpa using hyx.symm
-  calc
-    (x : G') ^ p = (f y) ^ p := by simp [hx_eq]
-    _ = f (y ^ p) := by simp
-    _ = 1 := by simpa using congrArg f (congrArg Subtype.val hypow)
 
 /-- Theorem 11.5. -/
 public theorem CFSG.theorem_11_5
@@ -459,12 +376,12 @@ public theorem CFSG.theorem_11_5
     have hAQ1 : A ≤ Subgroup.normalizer (R1 : Set G) := by
       exact hA_norm_K.trans (by
         simpa [R1, section10AmbientSylowSubgroup] using
-          section11_normalizer_le_normalizer_map_subtype_of_characteristic
+          CFSG.normalizer_le_normalizer_map_characteristic
             (G := G) K (Q1 : Subgroup K))
     have hPamb_norm_R1 : Pamb ≤ Subgroup.normalizer (R1 : Set G) := by
       exact (hPamb_le_M.trans hM_norm_K).trans (by
         simpa [R1, section10AmbientSylowSubgroup] using
-          section11_normalizer_le_normalizer_map_subtype_of_characteristic
+          CFSG.normalizer_le_normalizer_map_characteristic
             (G := G) K (Q1 : Subgroup K))
     let Kg : Subgroup G := K.conjBy g
     obtain ⟨Q2, hQ2_eq⟩ :
@@ -491,7 +408,7 @@ public theorem CFSG.theorem_11_5
     have hAQ2 : A ≤ Subgroup.normalizer (R2 : Set G) := by
       exact hA_norm_Kg.trans (by
         simpa [R2, section10AmbientSylowSubgroup] using
-          section11_normalizer_le_normalizer_map_subtype_of_characteristic
+          CFSG.normalizer_le_normalizer_map_characteristic
             (G := G) Kg (Q2 : Subgroup Kg))
     have hKσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) K := by
       have hHallK : IsHallSubgroup (section10SigmaPrimes M) K := by
@@ -556,9 +473,9 @@ public theorem CFSG.theorem_11_5
     have hgΩ : g ∈ Subgroup.normalizer (Ω : Set G) := by
       exact section11_normalizer_le_normalizer_omegaOneCenter p Pamb hgN'
     have hΩ_conj : Ω.conjBy g = Ω :=
-      section11_conjBy_eq_of_mem_normalizer hgΩ
+      CFSG.conjBy_eq_of_mem_normalizer_local hgΩ
     have hΩ_conj_inv : Ω.conjBy g⁻¹ = Ω :=
-      section11_conjBy_eq_of_mem_normalizer
+      CFSG.conjBy_eq_of_mem_normalizer_local
         (Subgroup.inv_mem (Subgroup.normalizer (Ω : Set G)) hgΩ)
     rcases hX1_or_X2_Ω with hX1Ω | hX2Ω
     · have hΩmem : Ω ∈ section10PrimeOrderSubgroupsIn p A := by

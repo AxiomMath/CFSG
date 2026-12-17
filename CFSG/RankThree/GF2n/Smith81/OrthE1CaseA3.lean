@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 public import CFSG.RankThree.GF2n.Smith81.ERecursion
 public import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 public import CFSG.Walter.Statement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -75,23 +77,6 @@ theorem prod_normal_factor {A B : Type} [Group A] [Group B] [IsSimpleGroup A] [I
     have haNA : a ∈ NA := by rw [hA1]; exact Subgroup.mem_top a
     exact haNA
 
-theorem omega_normal_two_charP_of_dvd (K : Type) [Field K] [Finite K] (h : 2 ∣ Nat.card K) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have h2 : 2 ∣ ringChar K := by
-    rw [Nat.card_eq_fintype_card, hn] at h
-    exact Nat.prime_two.dvd_of_dvd_pow h
-  have h2' : ringChar K = 2 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2).symm
-  exact ringChar.eq_iff.mp h2'
-
-theorem omega_normal_two_card_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem omega_normal_two_isPGroup_of_mulEquiv {p : ℕ} {G H : Type} [Group G] [Group H]
     (f : G ≃* H) (hG : IsPGroup p G) : IsPGroup p H := by
   intro h
@@ -128,7 +113,7 @@ theorem omega_normal_two_sylow_sl2 (F : Type) [Field F] [Finite F] [CharP F 2]
     (h4 : 4 ≤ Nat.card F) :
     ∃ H : Subgroup ↥(StatedSL 2 F), IsPGroup 2 H ∧ Nat.card H = Nat.card F := by
   have := omega_normal_two_finite_sl2 F h4
-  obtain ⟨f, hf⟩ := omega_normal_two_card_two_pow F
+  obtain ⟨f, hf⟩ := Stroth80.endgK_card_eq_two_pow F
   obtain ⟨H, hH⟩ : ∃ H : Subgroup ↥(StatedSL 2 F), Nat.card H = 2 ^ f := by
     refine Sylow.exists_subgroup_card_pow_prime 2 ?_
     rw [CFSG.Open.StatedAPI.card_statedSL_two, hf]
@@ -238,17 +223,17 @@ theorem omega_normal_two {q : ℕ} (hq : 4 ≤ q) (hq2 : 2 ∣ q) {W : Type} [Gr
       (N ≠ ⊥ → ∃ U : Subgroup W, U ≤ N ∧ IsPGroup 2 U ∧ q ≤ Nat.card U) := by
   rcases hW with ⟨K, hK, hKfin, hKq, ⟨e⟩⟩ | ⟨K, hK, hKfin, hKq, b, c, hirr, ⟨e⟩⟩
   · subst hKq
-    have : CharP K 2 := omega_normal_two_charP_of_dvd K hq2
+    have : CharP K 2 := charP_two_of_two_dvd_card K hq2
     obtain ⟨eΓ⟩ := statedOmega_plus_four_nonempty_equiv K hq
     exact omega_normal_two_transfer (e.trans eΓ)
       (fun N' hN' => omega_normal_two_gamma_plus K hq N') N
   · subst hKq
-    have : CharP K 2 := omega_normal_two_charP_of_dvd K hq2
+    have : CharP K 2 := charP_two_of_two_dvd_card K hq2
     obtain ⟨F, hF, hFfin, hFcard, ⟨eF⟩⟩ := exists_statedOmega_quadMinus_two_mulEquiv hirr
     have h2F : 2 ∣ Nat.card F := by
       rw [hFcard]
       exact dvd_pow hq2 two_ne_zero
-    have : CharP F 2 := omega_normal_two_charP_of_dvd F h2F
+    have : CharP F 2 := charP_two_of_two_dvd_card F h2F
     have hqF : Nat.card K ≤ Nat.card F := by
       rw [hFcard]
       nlinarith
@@ -433,14 +418,6 @@ theorem omega_big {G : Type} [Group G] [Finite G] {X Q F : Subgroup G} {q : ℕ}
   rw [← hcard]
   exact Nat.mul_le_mul (hUbq.trans hle) le_rfl
 
-theorem card_le_sylow {G : Type} [Group G] [Finite G] (P : Sylow 2 G) {W : Subgroup G}
-    (hW : IsPGroup 2 W) : Nat.card W ≤ Nat.card P := by
-  obtain ⟨P', hP'⟩ := hW.exists_le_sylow
-  have h1 : Nat.card W ≤ Nat.card (P' : Subgroup G) := Subgroup.card_le_of_le hP'
-  have h2 : Nat.card P' = Nat.card P :=
-    (Sylow.card_eq_multiplicity P').trans (Sylow.card_eq_multiplicity P).symm
-  exact le_trans h1 (le_of_eq h2)
-
 theorem sylow_bar {G : Type} [Group G] [Finite G] {D Q S : Subgroup G}
     [(Q.subgroupOf D).Normal] (hQS : Q ≤ S) (_hSD : S ≤ D)
     (h2 : ∀ s ∈ S, ∃ k : ℕ, s ^ (2 ^ k) ∈ Q) (hodd : ¬ 2 ∣ S.relIndex D) :
@@ -469,7 +446,7 @@ theorem sylow_bar {G : Type} [Group G] [Finite G] {D Q S : Subgroup G}
     have key : ∀ c s : ℕ, ¬ 2 ∣ s → (2 ^ c * s).factorization 2 = c := by
       intro c s hs
       have hs0 : s ≠ 0 := fun h0 => hs (h0 ▸ dvd_zero 2)
-      rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hs0, Finsupp.add_apply,
+      rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hs0, add_apply,
         Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hs,
         add_zero]
     intro a b r m hr hm h
@@ -696,19 +673,6 @@ end CaseA3
 
 open CaseA3
 
-theorem caseA3_conj_conj {G : Type} [Group G] (s g : G) (N : Subgroup G) :
-    conjSubgroup (s * g) N = conjSubgroup s (conjSubgroup g N) := by
-  ext x
-  simp [mem_conjSubgroup, mul_assoc]
-
-theorem caseA3_conj_one {G : Type} [Group G] (N : Subgroup G) : conjSubgroup 1 N = N := by
-  ext x
-  simp [mem_conjSubgroup]
-
-theorem caseA3_conj_mono {G : Type} [Group G] (s : G) {T U : Subgroup G} (h : T ≤ U) :
-    conjSubgroup s T ≤ conjSubgroup s U :=
-  Subgroup.map_mono h
-
 theorem caseA3_D_le {G : Type} [Group G] (M Q B : Subgroup G) (t s : G)
     (hs : s ∈ Lgen M (LB M Q B)) :
     conjSubgroup s (E1Dpre M Q B t) ≤ E1Dpre M Q B t := by
@@ -718,22 +682,22 @@ theorem caseA3_D_le {G : Type} [Group G] (M Q B : Subgroup G) (t s : G)
   rw [Subgroup.map_iSup]
   refine iSup_le fun hg => ?_
   refine le_iSup₂_of_le (s * g) (mul_mem hs hg) (le_of_eq ?_)
-  rw [caseA3_conj_conj]
+  rw [Stroth80.endgC_conj_mul]
   rfl
 
 theorem caseA3_D_eq {G : Type} [Group G] (M Q B : Subgroup G) (t s : G)
     (hs : s ∈ Lgen M (LB M Q B)) :
     conjSubgroup s (E1Dpre M Q B t) = E1Dpre M Q B t := by
   apply le_antisymm (caseA3_D_le M Q B t s hs)
-  have h1 := caseA3_conj_mono s (caseA3_D_le M Q B t s⁻¹ (inv_mem hs))
-  rw [← caseA3_conj_conj, mul_inv_cancel, caseA3_conj_one] at h1
+  have h1 := Tim79a.tiPair_conj_mono s (caseA3_D_le M Q B t s⁻¹ (inv_mem hs))
+  rw [← Stroth80.endgC_conj_mul, mul_inv_cancel, Stroth80.endgC_conj_one] at h1
   exact h1
 
 theorem caseA3_N_le_D {G : Type} [Group G] (M Q B : Subgroup G) (t : G) :
     Nt M (LB M Q B) t ≤ E1Dpre M Q B t := by
   unfold E1Dpre
   refine le_iSup₂_of_le (1 : G) (one_mem (Lgen M (LB M Q B))) (le_of_eq ?_)
-  exact (caseA3_conj_one (Nt M (LB M Q B) t)).symm
+  exact (Stroth80.endgC_conj_one (Nt M (LB M Q B) t)).symm
 
 
 theorem caseA3_pointwise {G : Type} [Group G] {S Q : Subgroup G}
@@ -856,7 +820,7 @@ theorem caseA3_of
   have hXLg : E1Xpre M Q B t ≤ Lgen M (LB M Q B) := E1Xpre_le_Lgen hc htL
   have : (Q.subgroupOf M).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hQnM hx
-  have hLgM : Lgen M (LB M Q B) ≤ M := Lgen_le_M hc
+  have hLgM : Lgen M (LB M Q B) ≤ M := Ctx.Lgen_le_M hc
   have hLgH0 : Lgen M (LB M Q B) ≤ H0 M Z := Lgen_le_H0 hc
   have hQX : Q ≤ E1Xpre M Q B t := le_sup_right
   have hXR : E1Xpre M Q B t ≤ Rt M (LB M Q B) t :=
@@ -878,7 +842,7 @@ theorem caseA3_of
     intro y hy
     have h1 : g⁻¹ * y * g ∈ Nt M (LB M Q B) t := mem_conjSubgroup.mp hy
     have h2 : g⁻¹ * y * g ∈ Lgen M (LB M Q B) :=
-      (orthE1_Nt_le_Rt M (LB M Q B) t).trans ((Rt_le_Lgen _ _ _).trans le_rfl) h1
+      (SubCfg.Nt_le_Rt M (LB M Q B) t).trans ((Rt_le_Lgen _ _ _).trans le_rfl) h1
     have h3 := (Subgroup.mem_normalizer_iff.mp (Lgen_normalizes M (LB M Q B) (hLgM hg)) _).mp h2
     simpa [mul_assoc] using h3
   have hXD : ∀ x ∈ E1Xpre M Q B t, ∀ d ∈ E1Dpre M Q B t,

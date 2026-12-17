@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma37
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma25
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -12,21 +15,6 @@ open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.Asc76
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isElemAbelian_of_frattini_eq_bot {T : Subgroup G} (hT : IsPGroup 2 T)
-    (h : frattini T = ⊥) : IsElemAbelian 2 T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 T) := ⟨hT⟩
-  have hF := CFSG.frattini_eq_closure_commutator_union_powers (R := T) (p := 2)
-  rw [h] at hF
-  have hsq : ∀ y : T, y ^ 2 = 1 := fun y => by
-    have : y ^ 2 ∈ (⊥ : Subgroup T) := hF ▸ subset_closure (Or.inr ⟨y, rfl⟩)
-    rwa [mem_bot] at this
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => by simpa using congrArg Subtype.val (hsq ⟨x, hx⟩)⟩
-  have hc : ⁅a, b⁆ ∈ (⊥ : Subgroup T) :=
-    hF ▸ subset_closure (Or.inl (commutator_mem_commutator (mem_top a) (mem_top b)))
-  rw [mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
 
 theorem eq_of_isSylowOf_le {T P J : Subgroup G} (hT : IsSylowOf 2 T J) (hP : IsPGroup 2 P)
     (hPJ : P ≤ J) (hTP : T ≤ P) : P = T := by
@@ -40,14 +28,6 @@ theorem eq_of_isSylowOf_le {T P J : Subgroup G} (hT : IsSylowOf 2 T J) (hP : IsP
   have h := card_dvd_of_le hPJ
   rw [hk] at h
   exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp h
-
-theorem isSylowOf_rightConjugate {T J : Subgroup G} (hT : IsSylowOf 2 T J) (g : G) :
-    IsSylowOf 2 (rightConjugate T g) (rightConjugate J g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff_card] at hT ⊢
-  refine ⟨fun x hx => ?_, by rw [rightConjugate_card, rightConjugate_card, hT.2]⟩
-  rw [mem_rightConjugate_iff] at hx ⊢
-  exact hT.1 hx
 
 omit [Finite G] in
 theorem bar_self (X : Subgroup G) : bar X X = ⊤ := by
@@ -82,7 +62,7 @@ theorem commute_of_sylow (hΩ : Sec3Setting Ω) {S T₁ T₂ J₁ J₂ : Subgrou
   refine lemma25 (Δ := Δ) hS (fun T hT => hT.1) ?_ ?_ ?_ ?_ T₁ ⟨hT₁S, J₁, hJ₁, hT₁⟩ T₂
     ⟨hT₂S, J₂, hJ₂, hT₂⟩ hne
   · rintro T ⟨hTS, J, hJ, hT⟩ s hs
-    refine ⟨fun x hx => ?_, rightConjugate J s, hΩ.conj_mem J hJ s, isSylowOf_rightConjugate hT s⟩
+    refine ⟨fun x hx => ?_, rightConjugate J s, hΩ.conj_mem J hJ s, RankTwoSporadic.J2End.isSylowOf_conj hT s⟩
     rw [mem_rightConjugate_iff] at hx
     have h1 := hTS hx
     have : x = s⁻¹ * (s * x * s⁻¹) * s := by group
@@ -102,7 +82,7 @@ theorem commute_of_sylow (hΩ : Sec3Setting Ω) {S T₁ T₂ J₁ J₂ : Subgrou
       have h2 := eq_of_isSylowOf_le hT' hP inf_le_right
         (le_inf hT'S (isSylowOf_iff_card.mp hT').1)
       exact hTT' (h1.symm.trans h2)
-    · exact two_subgroup_of_odd_eq_bot _ _ (hT2.to_le inf_le_left)
+    · exact two_in_odd_eq_bot _ _ (hT2.to_le inf_le_left)
         (hΩ.twoPart J hJ J' hJ' hJJ').2
         (inf_le_inf (isSylowOf_iff_card.mp hT).1 (isSylowOf_iff_card.mp hT').1)
 
@@ -124,9 +104,9 @@ theorem exists_sylow_good (hM : MinCounter Ω) {K R : Subgroup G} (hK : K ∈ Ω
   have hR' := isSylowOf_iff_card.mp hR
   have hR2 : IsPGroup 2 R := IsPGroup.of_card hR'.2
   have hRX : R ≤ X := hR'.1.trans (le_sSup (hM.setting.mem_perp_self hK))
-  obtain ⟨SX, hSX, hRSX⟩ := exists_isSylowOf_le hRX hR2
+  obtain ⟨SX, hSX, hRSX⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hRX hR2
   have hSX' := isSylowOf_iff_card.mp hSX
-  obtain ⟨S, hS, hSXS⟩ := exists_isSylowOf_le (le_top : SX ≤ ⊤) (IsPGroup.of_card hSX'.2)
+  obtain ⟨S, hS, hSXS⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (le_top : SX ≤ ⊤) (IsPGroup.of_card hSX'.2)
   have hS2 : IsPGroup 2 S := IsPGroup.of_card (isSylowOf_iff_card.mp hS).2
   have heq := eq_of_isSylowOf_le hSX (hS2.to_le inf_le_left) inf_le_right (le_inf hSXS hSX'.1)
   exact ⟨S, hS, hRSX.trans hSXS, heq ▸ hSX⟩
@@ -158,7 +138,7 @@ theorem isSylowOf_inf_of_conc4 (hΩ : Sec3Setting Ω) (hB : BenderFacts) {α : S
     · refine ⟨bar X SX ⊓ bar X J, ?_, inf_le_left⟩
       exact isSylowOf_inf (bar_mono hJX) (by rw [normalizer_eq_top_iff.mpr hn]; exact le_top)
         hSXbar
-    · obtain ⟨R', hR', hSJR'⟩ := exists_isSylowOf_le (inf_le_right : S ⊓ J ≤ J) hSJ2
+    · obtain ⟨R', hR', hSJR'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (inf_le_right : S ⊓ J ≤ J) hSJ2
       have hR'bar := isSylowOf_bar hJX hR'
       have hR'M := hsyl _ hR'bar
       set Mb := normalClosure ((bar X J : Subgroup (BarGroup X)) : Set (BarGroup X))
@@ -237,7 +217,7 @@ theorem lemma310 (hM : MinCounter Ω) (h22 : Lemma22Four) (hB : BenderFacts)
   have hU1 : U ≠ ⊥ := fun h => by rw [h, card_bot] at hU4; norm_num at hU4
   have hcomm : ∀ g ∈ S, rightConjugate R g ≠ R → ⁅R, rightConjugate R g⁆ = ⊥ := by
     intro g hg hne
-    refine hΩ.commute_of_sylow hS2 hK (hΩ.conj_mem K hK g) hR (isSylowOf_rightConjugate hR g)
+    refine hΩ.commute_of_sylow hS2 hK (hΩ.conj_mem K hK g) hR (RankTwoSporadic.J2End.isSylowOf_conj hR g)
       hRS (fun x hx => ?_) (Ne.symm hne)
     rw [mem_rightConjugate_iff] at hx
     have h1 := hRS hx

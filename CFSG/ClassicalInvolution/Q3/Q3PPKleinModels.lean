@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPKleinAt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -68,20 +69,6 @@ theorem KleinData.of_conjClass {c : CompData} {R₀ : Subgroup c.G} {ρ ρ₁ ρ
 end Abstract
 
 section SL3
-
-theorem center_sl_three_eq_bot : Subgroup.center SL(3, GaloisField 3 1) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have h3 : (r - 1) ^ 3 = 0 := by
-    rw [sub_pow_char (p := 3), hr3, one_pow, sub_self]
-  have h1 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h3)
-  subst h1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA]
-  simp
 
 theorem kleinData_psl_three : KleinData (CompData.model .PSL 3) := by
   have hn : 2 ≤ 3 := by norm_num

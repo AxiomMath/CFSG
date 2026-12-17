@@ -24,7 +24,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSy
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -52,9 +52,9 @@ theorem ivk95_hyp_false (hud : UnitaryFieldData p f K) (hp : p ≠ 2) {r ε : �
     rw [orderOf_injective (hypIota hud r ε) hinj, MulEquiv.orderOf_eq]
     exact hcfg.ord
   obtain ⟨T, hT⟩ := QuotientGroup.mk_surjective (hypIota hud r ε (θ z))
-  have hKP : Ez (θ z) ≤ centralizer ({θ z} : Set (hypPSU hud r ε)) := Ez_le_centralizer (θ z)
+  have hKP : Ez (θ z) ≤ centralizer ({θ z} : Set (hypPSU hud r ε)) := Lifted.Ez_le_centralizer (θ z)
   have hX : CFSG.Assembly.IsComponentOf (Ez (θ z)) (CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj (θ z))) := by
-    rw [fixedSubgroup_conj]
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact (isComponentOf_iff_isComponent_subgroupOf hKP).2 hcP.isComponent
   have hKc := key_component hud r ε (MulAut.conj (θ z)) (MulAut.conj (hypIota hud r ε (θ z)))
     (fun y => by simp [MulAut.conj_apply]) hX

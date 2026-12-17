@@ -38,7 +38,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.ClassicalInvolution.WeakCT.StandardPair
-import CFSG.Foundations
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LieType.CurtisTits.SpecialLinear
 import CFSG.LieType.SeitzGeneration.HyperLinear
@@ -67,12 +66,9 @@ import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 

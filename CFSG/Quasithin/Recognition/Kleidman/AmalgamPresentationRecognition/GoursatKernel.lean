@@ -1,10 +1,16 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.Goursat
-public import CFSG.Quasithin.Recognition.Kleidman.OrdinaryProofs.NonabelianOrder
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.Tactic.NormNum.Abs
+public import Mathlib.Tactic.NormNum.DivMod
+public import Mathlib.Tactic.NormNum.OfScientific
 
 public section
 
@@ -52,7 +58,7 @@ theorem eq_top_of_index_le_two [Finite M] [IsSimpleGroup M] (hM : ∃ a b : M, a
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal X with h | h
     · exfalso
       rw [h, Subgroup.index_bot] at hi
-      have := CFSG.Quasithin.Recognition.Kleidman.OrdinaryProofs.three_lt_natCard_of_noncomm hM
+      have := three_lt_natCard_of_noncomm hM
       omega
     · exact h
 
@@ -61,7 +67,7 @@ theorem ker_le_center_of_card_le_three [Finite K] [Finite M] [IsSimpleGroup M]
     (hN : Nat.card ρ.ker ≤ 3) : ρ.ker ≤ Subgroup.center K := by
   set N := ρ.ker with hNdef
   have hcomm : ∀ a b : N, a * b = b * a :=
-    CFSG.Quasithin.Recognition.Kleidman.OrdinaryProofs.commute_of_natCard_le_three hN
+    mul_comm_of_card_le_three hN
   intro n hn
   by_cases hn1 : n = 1
   · rw [hn1]; exact Subgroup.one_mem _

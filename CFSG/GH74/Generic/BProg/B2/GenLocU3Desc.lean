@@ -87,13 +87,6 @@ theorem transpose_eq_of_unitary (h : UnitaryFieldData p f F) (A : Matrix (Fin 3)
     _ = ((A.map h.bar)ᵀ).map h.bar := by rw [Matrix.transpose_map]
     _ = A := by rw [h1, h2]
 
-theorem two_ne_zero' (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  have := h.charP
-  intro h0
-  have h1 : ((2 : ℕ) : F) = 0 := by exact_mod_cast h0
-  rw [CharP.cast_eq_zero_iff F p] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 h1)
-
 theorem map_bar_bar (h : UnitaryFieldData p f F) (A : Matrix (Fin 3) (Fin 3) F) :
     (A.map h.bar).map h.bar = A := by
   ext i j; simp [h.bar_bar]
@@ -117,7 +110,7 @@ theorem exists_unitary_frame (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq : 
         (A : Matrix (Fin 3) (Fin 3) F) * (C : Matrix (Fin 3) (Fin 3) F).map h.bar = C * D := by
   classical
   have : Finite F := h.finite
-  have h2 : (2 : F) ≠ 0 := two_ne_zero' h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set Am : Matrix (Fin 3) (Fin 3) F := (A : Matrix (Fin 3) (Fin 3) F) with hAm
   obtain ⟨H₀, hH₀⟩ := exists_mul_map_eq_self h hq Am hAA
   set Hm : Matrix (Fin 3) (Fin 3) F := (H₀ : Matrix (Fin 3) (Fin 3) F) with hHm

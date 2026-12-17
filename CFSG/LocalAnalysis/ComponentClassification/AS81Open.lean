@@ -32,8 +32,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step44Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step45
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step46
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXAct
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaCert
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStabCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81NXKernel
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step47
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48Proof
@@ -102,7 +100,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.Literature.GL52
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverMult
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
@@ -122,25 +119,23 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
 public import Certificates.Certificate3007
 public import Certificates.Certificate3063
 public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8171
+import Certificates.Kernel.LocalComp.HexaCheck
+import Certificates.Kernel.LocalComp.HexaStabCheck
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import Certificates.Certificate10017
 
 public section
 
@@ -157,7 +152,7 @@ theorem rankTwoL3EvenStandard_of_open
   have h32 := RankTwoFoundation.lemma32
   have h4 := RankTwoFoundation.asc75Theorem4
   have h34 := AS76b.asc08Lemma34
-  have hE16 := RankTwoL3Four.HypII.l34_checkE16
+  have hE16 := Certificates.certificate15014
   have h11 := step11_of h32 RankTwoFoundation.lemma33Three
   have hHe := HeTri.sec4HeCase_of hE16 h11
   have h310 : RankTwoClassical.Asc08Lemma310NF :=
@@ -181,7 +176,7 @@ theorem rankTwoL3EvenStandard_of_open
   have hT := tim77Lemma24
   have h215 := step215_of h4 h34 hE16 h21 h211 h211N h212 (step23_of h11 hE16 h22iv) h26
   have h216 := step216_of h21 h24 h26 h211N h212 h215
-  have hNX := sec4NXModel_of_check hE16 h11 Hexa.hexa_check Hexa.hexaStab_check
+  have hNX := sec4NXModel_of_check hE16 h11 CertificateChecks.KernelLC.HexaCheck.hexaCheck_true CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true
       (sec4NXKernel_of h4 h34 hE16 h11)
   have h44 := step44ii_of hE16 h11
   have h18 := step18_of' h4 hE16
@@ -207,7 +202,7 @@ theorem l34GeneralNF :
   have h32 := RankTwoFoundation.lemma32
   have h4 := RankTwoFoundation.asc75Theorem4
   have h34 := AS76b.asc08Lemma34
-  have hE16 := RankTwoL3Four.HypII.l34_checkE16
+  have hE16 := Certificates.certificate15014
   have h11 := step11_of h32 RankTwoFoundation.lemma33Three
   have hHe := HeTri.sec4HeCase_of hE16 h11
   have h310 : RankTwoClassical.Asc08Lemma310NF :=
@@ -231,7 +226,7 @@ theorem l34GeneralNF :
   have hT := tim77Lemma24
   have h215 := step215_of h4 h34 hE16 h21 h211 h211N h212 (step23_of h11 hE16 h22iv) h26
   have h216 := step216_of h21 h24 h26 h211N h212 h215
-  have hNX := sec4NXModel_of_check hE16 h11 Hexa.hexa_check Hexa.hexaStab_check
+  have hNX := sec4NXModel_of_check hE16 h11 CertificateChecks.KernelLC.HexaCheck.hexaCheck_true CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true
       (sec4NXKernel_of h4 h34 hE16 h11)
   have h44 := step44ii_of hE16 h11
   have h18 := step18_of' h4 hE16
@@ -256,7 +251,7 @@ theorem stepAS81_of_open
     RankTwoExceptional.StepAS81TwoB := by
   have h32 := RankTwoFoundation.lemma32
   have h4 := RankTwoFoundation.asc75Theorem4
-  have hE16 := RankTwoL3Four.HypII.l34_checkE16
+  have hE16 := Certificates.certificate15014
   have h11 := step11_of h32 RankTwoFoundation.lemma33Three
   have h310 : RankTwoClassical.Asc08Lemma310NF :=
     RankTwoClassical.asc08Lemma310NF_of_local

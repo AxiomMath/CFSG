@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelMon
 public import CFSG.Sporadic.J4.QT2LocHGen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem sylow_monSub {G : Type} [Group G] [Finite G] (T : Sylow 5 G)
   have hv5 : (Nat.card G).factorization 5 = 5 := by omega
   have hTc : Nat.card (T : Subgroup G) = 5 ^ 5 := by rw [hTcard, hv5]
   have hQc : Nat.card Q = 5 ^ 5 := hQcard
-  obtain ⟨g, hg⟩ := CFSG.Sporadic.J4.QT2.exists_conj_le_of_card Q (T : Subgroup G)
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow_of_card Q (T : Subgroup G)
     (by rw [hQc, hv5]) T.isPGroup
   have hC5 : ∀ c : C, c ^ 5 = 1 := fun c => by
     have := pow_card_eq_one' (x := c)

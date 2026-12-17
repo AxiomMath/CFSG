@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModCfgSL
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -52,11 +53,6 @@ section SL4
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Q : QuadraticForm (ZMod 2) V} {ρ : SpecialLinearGroup (Fin 4) (ZMod 2) →* (V ≃ₗ[ZMod 2] V)}
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem polar_self_YU (x : V) : polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul]
-  exact CharTwo.add_self_eq_zero _
 
 omit [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] in
 theorem add_ne_zero_of_ne_YU {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {x y : W}

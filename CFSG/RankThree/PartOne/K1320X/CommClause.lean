@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 public import CFSG.RankThree.PartOne.K1320.Chain
 public import CFSG.RankThree.PartOne.K1320.Members
 public import CFSG.RankThree.PartOne.S13K.Comm134
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_kZero_of_isKt {p : ℕ} {E : Subgroup G} {t : MulAut E} {K : Subgroup G}
-    (h : IsKt p E t K) : K ≤ kZero p E t := by
-  by_cases hex : ∃ f : ℕ, kExceptional p (kZero p E t) f
-  · obtain ⟨f, hf⟩ := hex
-    exact (h.1 f hf).1
-  · exact (h.2 hex).le
 
 theorem comm_clauseX (hS : SchreierFor InCatalog) (h133 : KF133Two) (hDistX : KFCommDistinctX)
     {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
@@ -43,7 +36,7 @@ theorem comm_clauseX (hS : SchreierFor InCatalog) (h133 : KF133Two) (hDistX : KF
   have hLt' := hLt
   have hqt := hLt.1
   obtain ⟨-, -, -, -, ks, hks, hksK, hks_eq⟩ := id hKs
-  have hKsK0 : Ks ≤ kZero p E s := le_kZero_of_isKt hKs.1
+  have hKsK0 : Ks ≤ kZero p E s := IsKt.le_kZero hKs.1
   have hKsperf : Group.IsPerfect ↥Ks := hKs.2.1.1
   obtain ⟨-, -, -, -, kt, hkt, hktK, hkt_eq⟩ := id hLt
   have hE : IsElementaryAbelian p ↥E := h.E_elem
@@ -53,10 +46,10 @@ theorem comm_clauseX (hS : SchreierFor InCatalog) (h133 : KF133Two) (hDistX : KF
   have hetE : e ∈ autFixedInG E t := (Subgroup.mem_inf.mp hee).2
   have heE : e ∈ E := Subgroup.map_subtype_le _ hesE
   obtain ⟨I₁, hI₁, hK0I₁⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hesE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hesE
     (kZero_le_centralizer_fixed p E s) (kZero_mem_thetaComponents hp hq0)
   obtain ⟨I₂, hI₂, hKI₂⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hetE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hetE
     (kZero_le_centralizer_fixed p E t) (kZero_mem_thetaComponents hp hqt)
   have hKsI₁ : Ks ≤ I₁ := hKsK0.trans hK0I₁
   by_cases hI : I₁ = I₂
@@ -85,7 +78,7 @@ theorem comm_clauseX (hS : SchreierFor InCatalog) (h133 : KF133Two) (hDistX : KF
         hKs.2.2.2.1, ks, hks, hksK, hks_eq⟩ (ktLift_of_liftAt hLt')
         (Or.inr (Or.inr (hasTwoSub_of_kfAt h hF13 ht hKt hsp))) hcomm e
         (Subgroup.mem_inf.mpr ⟨hesE, hetE⟩) he1 I₁ hI₁ I₂ hI₂ hI hKsI₁ hKI₂
-    exact ⟨hc, inf_eq_bot_of_centralizes hc hKs.2.2.1⟩
+    exact ⟨hc, inf_eq_bot_of_centralizes' hc hKs.2.2.1⟩
 
 theorem chain_comm_clauseX (hS : SchreierFor InCatalog)
     (h133 : KF133Two) (hDistX : KFCommDistinctX) {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
@@ -138,7 +131,7 @@ theorem chain_comm_clauseX (hS : SchreierFor InCatalog)
   obtain ⟨h1, h2⟩ := comm_clauseX hS h133 hDistX h hF hF13 hT hEA hn8 hz hs₁ hs₁L hs₃ hK₁ hq0
     hKs₃ hsp hne hcomm hnc
   rw [kZero_conj p t₃ hw, Equivariance.centralizer_conjBy] at h1
-  rw [kZero_conj p t₃ hw, ← conjBy_inf] at h2
+  rw [kZero_conj p t₃ hw, ← HESS.inf_conjBy] at h2
   refine ⟨(conjBy_le_conjBy_iff w).1 h1, le_antisymm ?_ bot_le⟩
   refine (conjBy_le_conjBy_iff w).1 ?_
   rw [h2, conjBy_bot]

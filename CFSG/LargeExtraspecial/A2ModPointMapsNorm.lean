@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModCfgSL
 public import CFSG.ClassicalGroups.SpecialLinear.TvModGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -171,7 +173,7 @@ theorem IsPointMaps.exists_mul_commute_of_apply_eq (hP : IsPointMaps (ρ.comp Ψ
       apply hFinj
       rwa [← LinearMap.toMatrix'_mulVec, ← LinearMap.toMatrix'_mulVec]
     have hu := (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp hinj)
-    exact zmodTwo_eq_one_of_ne_zero hu.ne_zero
+    exact zmod_two_eq_one hu.ne_zero
   let g₁ : SpecialLinearGroup (Fin n) (ZMod 2) := ⟨LinearMap.toMatrix' F, hdet⟩
   have hg₁ : ∀ x, P ((g₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = ρ ℓ (P x) := by
     intro x

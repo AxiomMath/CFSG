@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.IVK.Lifted.InvSylow
 public import CFSG.GH74.GLS.IVK.Lifted.Std6Glue
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Glue
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QuasisimpleNotTwoGroupQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -136,7 +140,7 @@ theorem sylow_exists_noncomm
     rw [← map_mul, ← map_mul] at h1
     have h2 := ε.injective h1
     rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at h2
-    have h3 := QuatAut.xa_inj h2
+    have h3 := QuaternionGroup.xa.inj h2
     have h4 : (2 : ZMod (2 * 2 ^ e)) = 0 := by linear_combination (-1 : ZMod (2 * 2 ^ e)) * h3
     have h5 : (((2 : ℕ)) : ZMod (2 * 2 ^ e)) = 0 := by exact_mod_cast h4
     rw [ZMod.natCast_eq_zero_iff] at h5
@@ -331,14 +335,14 @@ theorem std6r1_inv_zStarK (h : Std6r1 G z S K) {w : G} (hw : w ∈ zStar K) (hw2
     have := hcl.2.1
     rwa [std6r1_rigidProduct_eq h] at this
   have hb' : M.Syl2In (zpowers z) (zStar K) := syl2In_of_isSylowOf hb
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two (std6r1_orderOf_z h)
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two (std6r1_orderOf_z h)
   obtain ⟨W, hW, hwW⟩ := M.exists_syl2In_ge (M.isPGroup_zpowers_of_sq hw2 hw1)
     (zpowers_le.2 hw : zpowers w ≤ zStar K)
   obtain ⟨c, hc, hcW⟩ := hb'.exists_conj hW
   have hcC : c ∈ centralizer ({z} : Set G) := (std6r1_comp_isPCompIn h).1 hc.1
   have hwW' : w ∈ W := hwW (mem_zpowers w)
-  rw [hcW, M.cj_zpowers_of_comm hz2 (M.centralizer_comm hcC)] at hwW'
-  rcases (M.mem_zpowers_of_sq hz2).1 hwW' with h1 | h1
+  rw [hcW, M.cj_zpowers_of_comm hz2 (commute_t_of_mem_C hcC)] at hwW'
+  rcases (mem_zpowers_iff_of_mul_self hz2).1 hwW' with h1 | h1
   · exact absurd h1 hw1
   · exact h1
 

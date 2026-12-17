@@ -5,6 +5,10 @@ public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.GH74.QTGen4.Recog.G23.HK2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,10 +22,6 @@ open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 variable {G : Type} [Group G]
 
 namespace PbarMixedAux
-
-theorem orderOf_conj_aux' (n x : G) : orderOf (n * x * n⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj n).toMonoidHom (MulAut.conj n).injective x
-  simpa [MulAut.conj_apply] using h
 
 theorem odd_mem_of_sq_mem {Y K : Subgroup G} (hsq : ∀ x ∈ Y, x ^ 2 ∈ K) {x : G} (hx : x ∈ Y)
     (hodd : Odd (orderOf x)) : x ∈ K := by
@@ -39,17 +39,6 @@ theorem odd_orderOf_of_mem {K : Subgroup G} [Finite G] (hK : Odd (Nat.card K)) {
   have h := orderOf_dvd_natCard (⟨k, hk⟩ : K)
   rw [Subgroup.orderOf_mk] at h
   exact Odd.of_dvd_nat hK h
-
-theorem eq_one_or_eq_of_mem_zpowers {Γ : Type*} [Group Γ] {g w : Γ} (hg : orderOf g = 2)
-    (hw : w ∈ Subgroup.zpowers g) : w = 1 ∨ w = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h := zpow_mod_orderOf g k
-  rw [hg] at h
-  simp only [Nat.cast_ofNat] at h
-  have hmod : k % 2 = 0 ∨ k % 2 = 1 := Int.emod_two_eq_zero_or_one k
-  rcases hmod with h0 | h1
-  · left; rw [← h, h0, zpow_zero]
-  · right; rw [← h, h1, zpow_one]
 
 theorem not_two_dvd_index_zpowers [Finite G] {Y : Subgroup G} {z : G} (hzY : z ∈ Y)
     (hz2 : orderOf z = 2) (hY2 : ∀ R : Subgroup G, IsPGroup 2 R → R ≤ Y → Nat.card R ≤ 2) :
@@ -70,9 +59,6 @@ theorem not_two_dvd_index_zpowers [Finite G] {Y : Subgroup G} {z : G} (hzY : z �
   norm_num at hle
 
 
-theorem orderOf_sq_eq_one_of_orderOf_two {g : G} (hg : orderOf g = 2) : g ^ 2 = 1 := by
-  rw [← hg]; exact pow_orderOf_eq_one g
-
 theorem exists_normal_two_complement [Finite G] {Y : Subgroup G} {z : G} (hzY : z ∈ Y)
     (hz2 : orderOf z = 2) (hY2 : ∀ R : Subgroup G, IsPGroup 2 R → R ≤ Y → Nat.card R ≤ 2) :
     ∃ K : Subgroup G, K ≤ Y ∧ (∀ c ∈ Y, ∀ k ∈ K, c * k * c⁻¹ ∈ K) ∧ Odd (Nat.card K) ∧
@@ -86,7 +72,7 @@ theorem exists_normal_two_complement [Finite G] {Y : Subgroup G} {z : G} (hzY : 
   have hS0 : (S0 : Subgroup ↥Y) = Subgroup.zpowers (⟨z, hzY⟩ : ↥Y) :=
     IsPGroup.toSylow_coe hP hidx
   have hS0card : Nat.card (S0 : Subgroup ↥Y) = 2 := by rw [hS0, Nat.card_zpowers, hzY2]
-  have hz_sq : z ^ 2 = 1 := orderOf_sq_eq_one_of_orderOf_two hz2
+  have hz_sq : z ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2
   have hzz : z * z = 1 := by rw [← pow_two]; exact hz_sq
   have hN : Subgroup.normalizer ((S0 : Subgroup ↥Y) : Set ↥Y) ≤
       Subgroup.centralizer ((S0 : Subgroup ↥Y) : Set ↥Y) := by
@@ -103,7 +89,7 @@ theorem exists_normal_two_complement [Finite G] {Y : Subgroup G} {z : G} (hzY : 
       rw [hzY2] at h3
       exact absurd h3 (by norm_num)
     have heq : g * (⟨z, hzY⟩ : ↥Y) * g⁻¹ = ⟨z, hzY⟩ :=
-      (eq_one_or_eq_of_mem_zpowers hzY2 hgz).resolve_left hne
+      (ProperTwoGeneratedCore.involution_zpowers_elements hzY2 hgz).resolve_left hne
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
@@ -134,7 +120,7 @@ theorem exists_normal_two_complement [Finite G] {Y : Subgroup G} {z : G} (hzY : 
       rw [hsup]; exact Subgroup.mem_top _
     obtain ⟨y, hy, w, hw, hyw⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
     rw [hS0] at hw
-    rcases eq_one_or_eq_of_mem_zpowers hzY2 hw with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hzY2 hw with rfl | rfl
     · left
       exact Subgroup.mem_map.mpr ⟨y, hy, by simpa using congrArg Subtype.val hyw⟩
     · right
@@ -190,7 +176,7 @@ theorem exists_conj_of_involution [Finite G] {Y : Subgroup G} {z : G} (hzY : z �
     have h' : (⟨u, huY⟩ : ↥Y) = g * 1 * g⁻¹ := by
       rw [← h]; group
     rw [h']; group
-  have heq := (eq_one_or_eq_of_mem_zpowers hzY2 h1).resolve_left hcu
+  have heq := (ProperTwoGeneratedCore.involution_zpowers_elements hzY2 h1).resolve_left hcu
   refine ⟨(g⁻¹ : ↥Y), (g⁻¹ : ↥Y).2, ?_⟩
   have := congrArg Subtype.val heq
   simpa using this
@@ -201,7 +187,7 @@ theorem le_sup_of_frattini [Finite G] {Y K T Nn : Subgroup G} {z : G} (hzY : z �
     (hC : ∀ n ∈ Nn, n * z = z * n → n ∈ K ⊔ T) : Nn ≤ K ⊔ T := by
   intro n hn
   have huY : n * z * n⁻¹ ∈ Y := hNY n hn z hzY
-  have hu2 : orderOf (n * z * n⁻¹) = 2 := by rw [orderOf_conj_aux', hz2]
+  have hu2 : orderOf (n * z * n⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hz2]
   obtain ⟨c, hcY, hc⟩ := exists_conj_of_involution hzY hz2 hY2 huY hu2
   have hcn : (c * n) * z = z * (c * n) := by
     have h1 : c * n * z * (c * n)⁻¹ = z := by
@@ -239,65 +225,20 @@ theorem centralizer_le_normalizer' {S : Set G} :
     rw [h2]
     exact hs
 
-theorem conj_mem_centralizer_of_normalizer {S : Set G} {n x : G}
-    (hn : n ∈ Subgroup.normalizer S) (hx : x ∈ Subgroup.centralizer S) :
-    n * x * n⁻¹ ∈ Subgroup.centralizer S := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have hn' : n⁻¹ ∈ Subgroup.normalizer S := (Subgroup.normalizer S).inv_mem hn
-  have hs' : n⁻¹ * s * n⁻¹⁻¹ ∈ S := (Subgroup.mem_set_normalizer_iff.mp hn' s).mp hs
-  have hc := Subgroup.mem_centralizer_iff.mp hx _ hs'
-  calc s * (n * x * n⁻¹) = n * ((n⁻¹ * s * n⁻¹⁻¹) * x) * n⁻¹ := by group
-    _ = n * (x * (n⁻¹ * s * n⁻¹⁻¹)) * n⁻¹ := by rw [hc]
-    _ = (n * x * n⁻¹) * s := by group
-
-theorem mem_centralizer_zpowers_of {x y : G} (hx : x ∈ Subgroup.centralizer {y}) :
-    x ∈ Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  have hc : Commute x y := Subgroup.mem_centralizer_singleton_iff.mp hx
-  exact ((hc.zpow_right k).eq).symm
-
 theorem centralizer_singleton_of_zpowers {w y : G}
     (hw : w ∈ Subgroup.centralizer (Subgroup.zpowers y : Set G)) :
     w ∈ Subgroup.centralizer {y} := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact ((Subgroup.mem_centralizer_iff.mp hw) y (Subgroup.mem_zpowers y)).symm
 
-theorem mem_sup_zpowers_of_comm {P : Subgroup G} {z : G} (hz : ∀ p ∈ P, p * z = z * p) {x : G}
-    (hx : x ∈ P ⊔ Subgroup.zpowers z) : ∃ p ∈ P, ∃ i : ℤ, x = p * z ^ i := by
-  have hcomm : ∀ p ∈ P, ∀ i : ℤ, p * z ^ i = z ^ i * p := fun p hp i =>
-    (Commute.zpow_right (show Commute p z from hz p hp) i).eq
-  let S : Subgroup G :=
-    { carrier := {x | ∃ p ∈ P, ∃ i : ℤ, x = p * z ^ i}
-      one_mem' := ⟨1, P.one_mem, 0, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, i, rfl⟩ ⟨q, hq, j, rfl⟩
-        refine ⟨p * q, P.mul_mem hp hq, i + j, ?_⟩
-        calc p * z ^ i * (q * z ^ j) = p * (z ^ i * q) * z ^ j := by group
-          _ = p * (q * z ^ i) * z ^ j := by rw [← hcomm q hq i]
-          _ = p * q * z ^ (i + j) := by rw [zpow_add]; group
-      inv_mem' := by
-        rintro _ ⟨p, hp, i, rfl⟩
-        refine ⟨p⁻¹, P.inv_mem hp, -i, ?_⟩
-        calc (p * z ^ i)⁻¹ = z ^ (-i) * p⁻¹ := by group
-          _ = p⁻¹ * z ^ (-i) := (hcomm p⁻¹ (P.inv_mem hp) (-i)).symm }
-  have hle : P ⊔ Subgroup.zpowers z ≤ S := by
-    refine sup_le (fun p hp => ⟨p, hp, 0, by simp⟩) ?_
-    rw [Subgroup.zpowers_le]
-    exact ⟨1, P.one_mem, 1, by simp⟩
-  have hxS : x ∈ S := hle hx
-  exact hxS
-
 theorem card_two_le_of_le_sup [Finite G] {P : Subgroup G} {z : G}
     (hz : ∀ p ∈ P, p * z = z * p) (hz2 : orderOf z = 2) (h3 : ∀ p ∈ P, p ^ 3 = 1)
     {R : Subgroup G} (hR : IsPGroup 2 R) (hRX : R ≤ P ⊔ Subgroup.zpowers z) :
     Nat.card R ≤ 2 := by
-  have hz_sq : z ^ 2 = 1 := orderOf_sq_eq_one_of_orderOf_two hz2
+  have hz_sq : z ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2
   have hRz : R ≤ Subgroup.zpowers z := by
     intro x hxR
-    obtain ⟨p, hp, i, rfl⟩ := mem_sup_zpowers_of_comm hz (hRX hxR)
+    obtain ⟨p, hp, i, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hz (hRX hxR)
     obtain ⟨k, hk⟩ := hR ⟨_, hxR⟩
     have hk' : (p * z ^ i) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
     rcases Nat.eq_zero_or_pos k with rfl | hkpos
@@ -332,7 +273,7 @@ theorem inf_centralizer_eq_of_decomp {Y K P : Subgroup G} {z : G} (hPK : P ≤ K
   constructor
   · rintro ⟨hxK, hxC⟩
     have hxz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxC
-    obtain ⟨p, hp, i, rfl⟩ := mem_sup_zpowers_of_comm hPz (hYX _ (hKY hxK) hxz)
+    obtain ⟨p, hp, i, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hPz (hYX _ (hKY hxK) hxz)
     have hzi : z ^ i ∈ K ⊓ Subgroup.zpowers z := by
       constructor
       · have hz' : z ^ i = p⁻¹ * (p * z ^ i) := by group
@@ -431,14 +372,14 @@ theorem core_of_normalizer [Finite G] {Y Nn E P : Subgroup G} {z t : G} [IsKlein
     rw [h, orderOf_one] at hz2
     norm_num at hz2
   have hz_mul : z * z = 1 := by
-    rw [← pow_two]; exact orderOf_sq_eq_one_of_orderOf_two hz2
+    rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2
   obtain ⟨K, hKY, hKc, hKodd, hKsq, hKcos, hKz⟩ := exists_normal_two_complement hzY hz2 hY2
   have hPK : P ≤ K := fun p hp =>
     odd_mem_of_sq_mem hKsq (hPY hp)
       (Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one (hP3 p hp)))
   have hconj : ∀ n ∈ Nn, ∀ k ∈ K, n * k * n⁻¹ ∈ K := fun n hn k hk =>
     odd_mem_of_sq_mem hKsq (hNY n hn k (hKY hk))
-      (by rw [orderOf_conj_aux']; exact odd_orderOf_of_mem hKodd hk)
+      (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact odd_orderOf_of_mem hKodd hk)
   have hKK : K ⊓ Subgroup.centralizer {z} = P :=
     inf_centralizer_eq_of_decomp hPK hKY hPz hKz hYX
   have hKZ : K ⊔ Subgroup.zpowers z = Y := by

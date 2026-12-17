@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightM
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -20,7 +21,7 @@ theorem Lbar_apply_eq_or (haQ : g * S.z * g⁻¹ ∈ S.QG) {v : S.Qt}
     (hv : v ∈ S.clSub (S.QG ⊓ S.Qa g)) {s : S.O} (hs : s ∈ S.Lbar g) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v ∨
       (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v + S.cl (g * S.z * g⁻¹) := by
-  rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' haQ hv hs) with h | h
+  rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hs) with h | h
   · exact Or.inl (sub_eq_zero.mp h)
   · exact Or.inr (sub_eq_iff_eq_add'.mp h)
 

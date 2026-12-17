@@ -13,7 +13,7 @@ theorem d4Order_holds :
     D4Order := by
   intro D _ h
   have hch : ChevalleyExceptionalModel D .trialityD4 2 1 :=
-    CFSG.Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
   have hc := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hch
   rw [hc]
   unfold ordTrialityD4

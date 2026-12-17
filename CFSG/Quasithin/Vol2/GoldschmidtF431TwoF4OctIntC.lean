@@ -12,19 +12,13 @@ open CFSG.GH74.BNPair (chainProd intList)
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.Blueprint.Chevalley
 
-theorem nodup_intList_oct (i j : ℤ) : (intList i j).Nodup := by
-  unfold intList
-  refine List.Nodup.map (fun a b h => ?_) List.nodup_range
-  have : (a : ℤ) = b := by simpa using h
-  exact_mod_cast this
-
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
   {S : ℤ → ℤ → Set (Fin F4.tag.rank → ℤ)}
 
 theorem octCarrier_of (C : OctIntFacts S) : OctCarrier K a := by
   have h := chainProd_octRoot_eq (K := K) (a := a) C (i := 1) (j := 8) le_rfl (by norm_num)
-    le_rfl (nodup_intList_oct 1 8) (fun k => CFSG.GH74.BNPair.mem_intList_iff)
+    le_rfl (GH74.BNPair.intList_nodup 1 8) (fun k => CFSG.GH74.BNPair.mem_intList_iff)
   unfold OctCarrier
   rw [h, C.one_eight]
   rfl
@@ -32,14 +26,14 @@ theorem octCarrier_of (C : OctIntFacts S) : OctCarrier K a := by
 theorem octUnique_of (C : OctIntFacts S) : OctUnique K a := by
   intro f g hf hg h
   exact eq_of_prod_eq_octRoot (K := K) (a := a) C (i := 1) (j := 8) le_rfl (by norm_num) le_rfl
-    (nodup_intList_oct 1 8) (fun k => CFSG.GH74.BNPair.mem_intList_iff) hf hg h
+    (GH74.BNPair.intList_nodup 1 8) (fun k => CFSG.GH74.BNPair.mem_intList_iff) hf hg h
 
 theorem octRev_of (C : OctIntFacts S) : OctRev K a := by
   intro i j hi hij hj
-  rw [chainProd_octRoot_eq (K := K) (a := a) C hi hij hj (nodup_intList_oct i j)
+  rw [chainProd_octRoot_eq (K := K) (a := a) C hi hij hj (GH74.BNPair.intList_nodup i j)
       (fun k => CFSG.GH74.BNPair.mem_intList_iff),
     chainProd_octRoot_eq (K := K) (a := a) C hi hij hj
-      (List.nodup_reverse.2 (nodup_intList_oct i j))
+      (List.nodup_reverse.2 (GH74.BNPair.intList_nodup i j))
       (fun k => by rw [List.mem_reverse]; exact CFSG.GH74.BNPair.mem_intList_iff)]
 
 theorem conj_mem_inf_of_ideal {J S' B : Set (Fin F4.tag.rank → ℤ)} (hJS : J ⊆ S')
@@ -72,7 +66,7 @@ theorem octSub_of (C : OctIntFacts S) : OctSub K a := by
     exact (C.mem_S i' j' α).2 ⟨k, by omega, by omega, hk⟩
   refine ⟨(rootSpan F4.tag K (S i j) ⊓ F4.reeGamma K a).subgroupOf (F4.reeGamma K a), ?_, ?_,
     ?_, ?_⟩
-  · exact (chainProd_octRoot_eq (K := K) (a := a) C hi hij hj (nodup_intList_oct i j)
+  · exact (chainProd_octRoot_eq (K := K) (a := a) C hi hij hj (GH74.BNPair.intList_nodup i j)
       (fun k => CFSG.GH74.BNPair.mem_intList_iff)).symm
   · intro x hx
     obtain ⟨hR, hΓ⟩ := Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hx)

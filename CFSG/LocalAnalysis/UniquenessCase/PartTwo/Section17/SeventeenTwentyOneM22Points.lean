@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwent
 public import CFSG.Quasithin.H13.U3S1348J
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.M22CoverPoints
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyOneProof
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_order_three_fix_of_M22
       ∃ g ∈ barSub V₀ V hV.isElemAbelian L, orderOf g = 3 ∧ g w = w := by
   intro w hw
   have hsq : ∀ x : Vtil V₀ V hV.isElemAbelian, x * x = 1 := fun x => by
-    simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian x
+    simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian x
   have hirr' : ∀ U : Subgroup (Vtil V₀ V hV.isElemAbelian),
       (∀ g ∈ barSub V₀ V hV.isElemAbelian L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
@@ -174,7 +175,7 @@ theorem one_lt_pRank_cElt_of_M22
   have hx1Q : x₁ ∈ Q := Subgroup.mem_sup_left (Subgroup.mem_zpowers x₁)
   have hyQ : y ∈ Q := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have hyCE : y ∈ F11.CElt D.M V₀ x.val := by
-    obtain ⟨-, hyN₀, hycomm⟩ := uc22p22q_mem_ctilde.1 hyC
+    obtain ⟨-, hyN₀, hycomm⟩ := c23ne_mem_cTilde_iff.1 hyC
     exact ⟨hyM, hyN₀, hycomm x.val x.val_mem⟩
   have hQCE : Q ≤ F11.CElt D.M V₀ x.val :=
     sup_le (Subgroup.zpowers_le.mpr hx1CE) (Subgroup.zpowers_le.mpr hyCE)
@@ -343,7 +344,7 @@ theorem one_lt_pRank_cElt_of_M22
     exact (hcommπ.zpow_left k).eq
   obtain ⟨hE9, hE9card⟩ := CFSG.Quasithin.H13.U3.elemAbelian_sup_zpowers
     (p := 3) (A := Subgroup.zpowers (π x1q)) (y := π yq)
-    (CFSG.Open.isElemAbelian_zpowers hx1q3) hy_not_mem_A hyq3 hcommA
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx1q3) hy_not_mem_A hyq3 hcommA
   have h2Rtop : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup R) := by
     refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top hE9 ?_
     rw [hE9card, Nat.card_zpowers, hx1q_ord]

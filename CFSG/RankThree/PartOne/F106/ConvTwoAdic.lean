@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.N143.Weyl613Small
 public import CFSG.RankThree.PartOne.S12K.OrdRigid
 public import CFSG.RankThree.PartOne.F106.ConvOrdBound
 public import CFSG.RankThree.PartOne.N143.Statements
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

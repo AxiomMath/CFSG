@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZNorm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Inputs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,57 +37,6 @@ theorem sec10KS_card_sup [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKY).toEquiv
   rw [h2] at h1
   omega
-
-private theorem sec10KS_card_sup_mul_card_inf [Finite G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K := by
-  let f : ↥H × ↥K →* ↥(H ⊔ K) :=
-    { toFun := fun p => ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-      map_one' := by ext; simp
-      map_mul' := by
-        intro p q
-        apply Subtype.ext
-        calc ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G))
-            = (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by group
-          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by
-                rw [hc q.1 q.1.2 p.2 p.2.2]
-          _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by group }
-  have hker : Nat.card f.ker = Nat.card ↥(H ⊓ K) := by
-    let e : ↥f.ker ≃ ↥(H ⊓ K) :=
-      { toFun := fun x =>
-          ⟨(x.1.1 : G), x.1.1.2, by
-            have hx : (x.1.1 : G) * (x.1.2 : G) = 1 := by
-              have := congrArg (fun y : ↥(H ⊔ K) => (y : G)) x.2
-              simpa [f] using this
-            exact (eq_inv_of_mul_eq_one_left hx) ▸ K.inv_mem x.1.2.2⟩
-        invFun := fun a =>
-          ⟨(⟨a.1, a.2.1⟩, ⟨a.1⁻¹, K.inv_mem a.2.2⟩), by
-            apply Subtype.ext
-            simp [f]⟩
-        left_inv := fun x => by
-          apply Subtype.ext
-          apply Prod.ext
-          · rfl
-          · apply Subtype.ext
-            have hx : (x.1.1 : G) * (x.1.2 : G) = 1 := by
-              have := congrArg (fun y : ↥(H ⊔ K) => (y : G)) x.2
-              simpa [f] using this
-            exact (eq_inv_of_mul_eq_one_right hx).symm
-        right_inv := fun a => by
-          apply Subtype.ext
-          rfl }
-    exact Nat.card_congr e
-  have hrange : f.range = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    obtain ⟨h, hh, k, hk, hkx⟩ := exists_mul_of_mem_sup_of_commute hc x.2
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hkx.symm⟩
-  have hquot : Nat.card ((↥H × ↥K) ⧸ f.ker) = Nat.card ↥(H ⊔ K) :=
-    (Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv).trans
-      (by rw [hrange, Subgroup.card_top])
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  rw [Nat.card_prod, hquot, hker] at hcard
-  exact hcard.symm
 
 private theorem sec10KS_bound [Finite G] (hP5 : Asc82FactPockets5) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L)
@@ -159,7 +109,7 @@ private theorem sec10KS_oddCore_card [Finite G] (hP5 : Asc82FactPockets5)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K2), hquot2,
       Nat.mul_comm]
   have hprod : Nat.card ↥(K1 ⊔ K2) * Nat.card ↥(K1 ⊓ K2) = Nat.card ↥K1 * Nat.card ↥K2 :=
-    sec10KS_card_sup_mul_card_inf (sec10Z_comm hP5 hpsp hctx)
+    card_sup_mul_inf_of_comm (sec10Z_comm hP5 hpsp hctx)
   rw [sec10KS_card_sup hP5 hC5 hpsp hctx, hcardK1, hcardK2] at hprod
   have hd_eq : Nat.card ↥(K1 ⊓ K2) =
       2 * Nat.card (CFSG.oddCore ↥K1) * Nat.card (CFSG.oddCore ↥K2) := by

@@ -64,7 +64,7 @@ theorem exists_twLangData_fixSubfield (h5 : SubfieldLangDatumFive) (h3 : Subfiel
     · exact h3 K₀ σ₀ (2 ^ m) hK₀ hσ₀ h2 hpq A₀ hAI hA h35
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have : Finite A₀ := Nat.finite_of_card_ne_zero (lt_of_lt_of_le (by norm_num) hr).ne'
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hA)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
     rw [hk] at hr h35
     have hk4 : k = 4 := by
       have h1 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 hr

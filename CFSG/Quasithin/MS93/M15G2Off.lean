@@ -15,10 +15,6 @@ section Basic
 
 variable {F : Type} [Field F]
 
-theorem zmk_R (c : F) : zmk c 0 0 0 0 0 0 c = ((c, 0, 0, c) : quasithinZorn F) :=
-  Prod.ext rfl (Prod.ext (funext fun i => by fin_cases i <;> rfl)
-    (Prod.ext (funext fun i => by fin_cases i <;> rfl) rfl))
-
 theorem cgE_R (g : ↥(cayleyGroup F)) (c : F) :
     cgE g (zmk c 0 0 0 0 0 0 c) = zmk c 0 0 0 0 0 0 c := by
   have h : zmk c 0 0 0 0 0 0 c = c • cayleyOne F := by

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 import CFSG.RankThree.PartTwo.Sec13.OmegaNonempty
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,24 +113,6 @@ theorem exists_commute_of_commutator_mem {u : G} (hu : u ^ 3 = 1) {M K : Subgrou
   · have h := Subgroup.mem_centralizer_iff.mp hc₁ u₁ (Subgroup.mem_zpowers u₁)
     exact (congrArg Subtype.val h).symm
 
-theorem sup_zpowers_eq_of_isHyperplane {A B : Subgroup G} (hB : IsHyperplane A B) {u : G}
-    (huA : u ∈ A) (huB : u ∉ B) : B ⊔ Subgroup.zpowers u = A := by
-  have hle : B ⊔ Subgroup.zpowers u ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr huA)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u)
-  have h2 := Subgroup.card_dvd_of_le hle
-  rw [hk, hB.2, mul_comm 3] at h2
-  have hpos : 0 < Nat.card B := Nat.card_pos
-  have hk3 : k ∣ 3 := Nat.dvd_of_mul_dvd_mul_left hpos h2
-  rcases (Nat.dvd_prime Nat.prime_three).mp hk3 with rfl | rfl
-  · exfalso
-    rw [mul_one] at hk
-    have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u) hk.le
-    have hu : u ∈ B ⊔ Subgroup.zpowers u := Subgroup.mem_sup_right (Subgroup.mem_zpowers u)
-    rw [← heq] at hu
-    exact huB hu
-  · refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [hk, hB.2, mul_comm]
-
 omit [Finite G] in
 theorem le_of_eq_commutator_of_sup {A B N J Q : Subgroup G} {u : G}
     (hAB : B ⊔ Subgroup.zpowers u = A) (hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
@@ -152,7 +137,7 @@ theorem le_of_eq_commutator_of_sup {A B N J Q : Subgroup G} {u : G}
   have hZN : Subgroup.zpowers u ≤ Subgroup.normalizer (N : Set G) :=
     Subgroup.zpowers_le.mpr (hAN huA)
   have hJZ : J ≤ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers148]
+    rw [centralizer_zpowers']
     exact hJu
   have hc := commutator_sup_le148 hZN hJN hJZ
   rw [hQA, Subgroup.commutator_le]
@@ -215,7 +200,7 @@ theorem le_pPrimeCoreOf_of_coprime {Y Cb N J R Q : Subgroup G} {u : G} (hu3 : u 
   set M := YC ⊓ (N ⊔ J) with hM
   set K₀ := M ⊓ N with hK₀
   have hYCM : YC ≤ Subgroup.normalizer (M : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hCbNJ)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hCbNJ)
   have huYC : u ∈ Subgroup.normalizer (YC : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨huY, Subgroup.le_normalizer huCb⟩
   have huM : u ∈ Subgroup.normalizer (M : Set G) :=
@@ -224,14 +209,14 @@ theorem le_pPrimeCoreOf_of_coprime {Y Cb N J R Q : Subgroup G} {u : G} (hu3 : u 
     Subgroup.inf_normalizer_le_normalizer_inf ⟨huM, hCbN huCb⟩
   have hMCb : M ≤ Cb := inf_le_left.trans inf_le_right
   have hMK : M ≤ Subgroup.normalizer (K₀ : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer (hMCb.trans hCbN)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hMCb.trans hCbN)
   have hK3 : ¬ 3 ∣ Nat.card K₀ := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN3
       (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hZN : Subgroup.zpowers u ≤ Subgroup.normalizer (N : Set G) :=
     Subgroup.zpowers_le.mpr (hCbN huCb)
   have hJZ : J ≤ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers148]
+    rw [centralizer_zpowers']
     exact hJu
   have hc := commutator_sup_le148 hZN (hJCb.trans hCbN) hJZ
   have hMu : ∀ m ∈ M, ⁅m, u⁆ ∈ K₀ := by
@@ -292,7 +277,7 @@ theorem le_pPrimeCoreOf_of_coprime {Y Cb N J R Q : Subgroup G} {u : G} (hu3 : u 
       (hYCM.trans (normalizer_le_normalizer_pPrimeCoreOf 3 M)) (coprime_card_pPrimeCoreOf 3 M)
   have hQM : Q ≤ M := le_inf hQ hQNJ
   exact ((le_inf hQM ((le_inf hQR hQM).trans le_sup_left)).trans
-    (le_pPrimeCoreOf inf_le_left (Late.le_normalizer_inf Subgroup.le_normalizer hMnorm)
+    (le_pPrimeCoreOf inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hMnorm)
       hW3)).trans hOM
 
 end General
@@ -357,7 +342,7 @@ theorem false_of_hjCase_i {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {Y :
     (Set.singleton_subset_iff.mpr (Subgroup.subset_closure (Set.mem_insert_of_mem b rfl))))
   have hθX : inSubgroup (aschbacherSolvableCore 3) X ≤ N := by
     rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn hX]
-    exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+    exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
   have hJX : J ≤ X := by
     rw [hXeq]
     exact le_sup_left

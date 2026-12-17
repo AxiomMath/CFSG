@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSp
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeRoots
 import CFSG.ClassicalGroups.Symplectic.Model
 import all CFSG.LieType.Universal.SymplecticExtras.RankOne
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -556,26 +557,6 @@ section Facts
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem statedScalars_subgroupOf_statedSp_eq_bot [CharP F 2] (hn : 1 ≤ n) :
-    (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  obtain ⟨c, hc⟩ := hx
-  have hmem : (c : F) ^ 2 = 1 := by
-    have h := x.2
-    rw [← hc, CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic,
-      TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup, Matrix.GeneralLinearGroup.coe_scalar,
-      CFSG.ClassicalGroups.Symplectic.scalar_mem_symplecticGroup_iff hn] at h
-    exact h
-  have hc1 : (c : F) = 1 := by
-    have h := sub_pow_char (p := 2) (c : F) 1
-    rw [hmem, one_pow, sub_self] at h
-    exact sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [OneMemClass.coe_one, ← hc, show c = 1 from Units.ext hc1, map_one]
-
 theorem ker_comp_mk'_eq_bot [CharP F 2] (hn : 1 ≤ n) {Y : Type*} [Group Y]
     (e : Y ≃* StatedProj (StatedSp n F)) :
     (e.symm.toMonoidHom.comp (QuotientGroup.mk'
@@ -585,7 +566,7 @@ theorem ker_comp_mk'_eq_bot [CharP F 2] (hn : 1 ≤ n) {Y : Type*} [Group Y]
   have hx' : x ∈ (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) := by
     simpa [MonoidHom.mem_ker, map_eq_one_iff _ e.symm.injective, QuotientGroup.eq_one_iff]
       using hx
-  rw [statedScalars_subgroupOf_statedSp_eq_bot hn] at hx'
+  rw [LocalAnalysis.GLTheoremB.MovingAround.Inputs273d.statedScalars_subgroupOf_sp hn] at hx'
   exact hx'
 
 theorem torus_elt_mem (k : Fin n) (c : Fˣ) :
@@ -663,7 +644,7 @@ theorem three_le_pRank_sp [Finite F] [CharP F 2] {Y : Type} [Group Y] [Finite Y]
     have hq4 : 4 ≤ Nat.card F := by
       rw [hq]
       exact le_self_pow₀ (by norm_num) (by omega)
-    obtain ⟨ω, hω⟩ := SquareLinear.exists_orderOf_eq_three hq3
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hq3
     by_cases hn3 : 3 ≤ n
     ·
       have hπ3 : Nat.Coprime 3 (Nat.card π'.ker) := by

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HS3850.S9OrbitK
 public import Certificates.Kernel.HS3850.FusFacts
 public import CFSG.Certificates.Kernel.EvenSporDS81.FCSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -24,23 +25,20 @@ private theorem let_ok (i : Nat) (hi : i < 2) :
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-private theorem tab2_get0 (a b : Table) : (#[a, b] : Array Table)[0]! = a := rfl
-private theorem tab2_get1 (a b : Table) : (#[a, b] : Array Table)[1]! = b := rfl
-private theorem map_tabT (a : Array Nat) : a.map UInt32.ofNat = tabT a := rfl
 private theorem tabm2_get0 (a b : Table) :
     ((#[a, b] : Array Table).map (invT 3850))[0]! = invT 3850 a := by
-  rw [List.map_toArray, List.map_cons, List.map_cons, List.map_nil, tab2_get0]
+  rw [List.map_toArray, List.map_cons, List.map_cons, List.map_nil, TwoHS.lit_get0]
 private theorem tabm2_get1 (a b : Table) :
     ((#[a, b] : Array Table).map (invT 3850))[1]! = invT 3850 b := by
-  rw [List.map_toArray, List.map_cons, List.map_cons, List.map_nil, tab2_get1]
+  rw [List.map_toArray, List.map_cons, List.map_cons, List.map_nil, TwoHS.lit_get1]
 
 private theorem harA_tab (i : Fin 2) : harA i = tabT (unpack 3850 12 (PHSC.S i.val)) := by
   have e : harA i = tabT (CFSG.Sporadic.Schreier.hsStrongArrs[i.val]!) := by
     unfold harA
     rw [hsPGTbls.eq_1]
     fin_cases i
-    · rw [show ((⟨0, by decide⟩ : Fin 2) : Nat) = 0 from rfl, tab2_get0, map_tabT]
-    · rw [show ((⟨1, by decide⟩ : Fin 2) : Nat) = 1 from rfl, tab2_get1, map_tabT]
+    · rw [show ((⟨0, by decide⟩ : Fin 2) : Nat) = 0 from rfl, TwoHS.lit_get0, TwoHS.tabT_map]
+    · rw [show ((⟨1, by decide⟩ : Fin 2) : Nat) = 1 from rfl, TwoHS.lit_get1, TwoHS.tabT_map]
   rw [e, PHSCheck.arr_eq i.val (by omega)]
 
 private theorem harAI_tab (i : Fin 2) : harAI i = tabT (unpack 3850 12 (PHSC.SI i.val)) := by
@@ -48,8 +46,8 @@ private theorem harAI_tab (i : Fin 2) : harAI i = tabT (unpack 3850 12 (PHSC.SI 
     unfold harAI harA
     rw [hsPGInvTbls.eq_1, hsPGTbls.eq_1]
     fin_cases i
-    · rw [show ((⟨0, by decide⟩ : Fin 2) : Nat) = 0 from rfl, tabm2_get0, tab2_get0]
-    · rw [show ((⟨1, by decide⟩ : Fin 2) : Nat) = 1 from rfl, tabm2_get1, tab2_get1]
+    · rw [show ((⟨0, by decide⟩ : Fin 2) : Nat) = 0 from rfl, tabm2_get0, TwoHS.lit_get0]
+    · rw [show ((⟨1, by decide⟩ : Fin 2) : Nat) = 1 from rfl, tabm2_get1, TwoHS.lit_get1]
   rw [e, harA_tab, invT_unpack (by norm_num) (let_ok i.val i.2).2.2]
 
 private theorem foldl_tab {α : Type} (f : α → Table) (S : α → Nat) :
@@ -103,8 +101,8 @@ private theorem ap_tab (X p : Nat) : ap (tabT (unpack 3850 12 X)) p = imgK X p :
   unfold imgK
   by_cases hp : p < 3850
   · rw [ite_eq_left hp, ap_tabT _ (by
-      rw [CFSG.KS.Raw.Orb.unpack_get hp]
-      exact (CFSG.KS.PF.pg_lt 12 X p).trans (by norm_num)), CFSG.KS.Raw.Orb.unpack_get hp]
+      rw [SporSch.unpack_getT hp]
+      exact (CFSG.KS.PF.pg_lt 12 X p).trans (by norm_num)), SporSch.unpack_getT hp]
     rfl
   · rw [ite_eq_right hp]
     unfold ap
@@ -312,10 +310,6 @@ private theorem mergePairsK_perm : ∀ L : List (List Nat), (mergePairsK L).flat
     exact (mergeK_perm 8192 a b).append (mergePairsK_perm L)
   | [] => by simp [mergePairsK]
   | [a] => by simp [mergePairsK]
-
-private theorem flatten_singletons : ∀ l : List Nat, (l.map fun x => [x]).flatten = l
-  | [] => rfl
-  | x :: l => by rw [List.map_cons, List.flatten_cons, flatten_singletons l, List.singleton_append]
 
 private theorem msortK_perm (l : List Nat) : (msortK l).Perm l := by
   have key : ∀ n, (Nat.rec (motive := fun _ => List (List Nat)) (l.map fun x => [x])

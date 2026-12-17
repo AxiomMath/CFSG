@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -110,13 +114,6 @@ section Normalizer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_forall_mem {F : Subgroup G} {n : G} (h : ∀ f ∈ F, n * f * n⁻¹ ∈ F) :
-    n ∈ Subgroup.normalizer (F : Set G) := by
-  have hle : F ≤ CFSG.conjugate F n := fun f hf => (BenderBranch.mem_conjugate_iff).mpr (h f hf)
-  have heq : F = CFSG.conjugate F n :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [BenderBranch.card_conjugate])
-  exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp heq.symm
-
 end Normalizer
 
 section OrbitA2
@@ -136,7 +133,7 @@ theorem Lv2520.caseA2_orbit_le {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t
     (h.SC_commutes ha e (hEK he)).symm
   have htF : t ∈ E ⊔ N.SC := Subgroup.mem_sup_right hf.t_mem
   have h1 : n * t * n⁻¹ ∈ E ⊔ N.SC := (Subgroup.mem_normalizer_iff.mp hn t).mp htF
-  obtain ⟨w, hw, a, ha, hwa⟩ := mem_sup_of_commute hcommES h1
+  obtain ⟨w, hw, a, ha, hwa⟩ := mem_sup_of_comm hcommES h1
   rcases mem_zpowers_involution hf.t_mul_t (hp.SC_eq ▸ ha) with h2 | h2
   · exfalso
     rw [h2, mul_one] at hwa
@@ -214,16 +211,16 @@ theorem Lv2520.caseA2_orbit_ge {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t
   have hEg := h.caseA2_E_le_conj hp hone hfam hin hd heE hg
   have hmemE' : ∀ y : G, y ∈ CFSG.conjugate E g⁻¹ ↔ g⁻¹ * y * g ∈ E := by
     intro y
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     simp
   have hE'K : CFSG.conjugate E g⁻¹ ≤ N.K := by
     intro y hy
     have h1 := hEg ((hmemE' y).mp hy)
-    rw [BenderBranch.mem_conjugate_iff] at h1
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at h1
     have e1 : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
     rwa [e1] at h1
   have hE'4 : IsFourSubgroup (CFSG.conjugate E g⁻¹) :=
-    ⟨isElemAbelian_conjugate hd.four.1 g⁻¹, by rw [BenderBranch.card_conjugate]; exact hd.four.2⟩
+    ⟨isElemAbelian_conjugate hd.four.1 g⁻¹, by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hd.four.2⟩
   have hx₀ : g * e * g⁻¹ ∈ CFSG.conjugate E g⁻¹ := by
     rw [hmemE']
     have e1 : g⁻¹ * (g * e * g⁻¹) * g = e := by group
@@ -289,9 +286,9 @@ theorem Lv2520.caseA2_orbit_ge {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t
                                      _ = (e * zK) * zK := by group
       _ = zK := by rw [← hw₁, h1, one_mul]
   have hFmem : ∀ f ∈ E ⊔ N.SC, ∃ e'' ∈ E, ∃ a ∈ N.SC, e'' * a = f := fun f hf' =>
-    mem_sup_of_commute hcommES hf'
+    mem_sup_of_comm hcommES hf'
   have hn₂F : n₂ ∈ Subgroup.normalizer ((E ⊔ N.SC : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_forall_mem fun f hf' => ?_
+    refine mem_normalizer_of_forall_conj_mem fun f hf' => ?_
     obtain ⟨e'', he'', a, ha, rfl⟩ := hFmem f hf'
     have e1 : n₂ * (e'' * a) * n₂⁻¹ = (n₂ * e'' * n₂⁻¹) * (n₂ * a * n₂⁻¹) := by group
     rw [e1]

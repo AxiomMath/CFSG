@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cert13
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -104,7 +105,7 @@ theorem r8100_sp_of_lift_prime {D : Data G}
   obtain ⟨A, hAM, hAel, hAc, hAcomm⟩ := hlift K₁ h1S K₂ h2S hne a₁ a₂
     (Subgroup.mem_inf.1 ha₁).2 (Subgroup.mem_inf.1 ha₂).2 ha₁o ha₂o
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hpp hp2
     (pCoreOf 2 D.M) A E (UC6S846.isPGroup_pCoreOf D.M) (hAM.trans hMO)
     (hEM.trans hMO) hAel.isPGroup hEel.isPGroup hAcomm
@@ -112,8 +113,8 @@ theorem r8100_sp_of_lift_prime {D : Data G}
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76p r hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact hnot (h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E hEZ hEel hEc hΓ)
@@ -132,7 +133,7 @@ theorem r8100_eq_of_not_sp {D : Data G}
   have hcong := uc22ine229_cong_of_ncard_two hSg h77 h614 hL hc2 hLS hr hr2 hrn hnot hp
   have hn2 : 2 ≤ n := by
     rcases hLS with hX | hX
-    · exact uc22p20g_two_le_of_isL2 hX
+    · exact two_le_of_isL2 hX
     · have := (PartTwo.s13_odd_three_le_of_isSz hX).2
       omega
   have hpn : p ∣ n := by

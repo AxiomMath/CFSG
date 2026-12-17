@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LModE
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -125,7 +127,7 @@ theorem E25Data.mem_K₁ (D : E25Data J x K₁ K₂ V₁ V₂) {g : V ≃ₗ[ZMo
     exact h2.symm.trans h3
   have hb2 : ∀ v ∈ V₂, b v = v := fun v hv => (D.fix₂ v).mp hv b hb
   have hb0 : b = 1 := by
-    apply E25_eq_one_of_fix
+    apply eq_one_of_forall_apply_eq
     intro v
     have hv : v ∈ V₁ ⊔ V₂ := by rw [D.compl.sup_eq_top]; trivial
     obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := Submodule.mem_sup.mp hv
@@ -188,11 +190,6 @@ theorem caseES_mulAut_units_five {K : Type*} [Group K] (hK : Nat.card K = 5) :
   exact ⟨(MulAut.congr e).trans ((MulAutMultiplicative (ZMod 5)).trans
     (ZMod.AddAutEquivUnits 5).toMultiplicative)⟩
 
-theorem caseES_normalizerMonoidHom_eq_one_iff {G : Type*} [Group G] (K : Subgroup G)
-    (m : ↥(normalizer (K : Set G))) :
-    K.normalizerMonoidHom m = 1 ↔ (m : G) ∈ centralizer (K : Set G) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
-
 theorem E25Data.mem_centralizer_J (D : E25Data J x K₁ K₂ V₁ V₂) {n : V ≃ₗ[ZMod 2] V}
     (h₁ : n ∈ centralizer (K₁ : Set (V ≃ₗ[ZMod 2] V)))
     (h₂ : n ∈ centralizer (K₂ : Set (V ≃ₗ[ZMod 2] V))) :
@@ -221,9 +218,9 @@ theorem E25Data.exists_phi (D : E25Data J x K₁ K₂ V₁ V₂) :
   let Φ₂ := K₂.normalizerMonoidHom.comp (Subgroup.inclusion hN₂)
   refine ⟨(MulEquiv.prodCongr e₁ e₂).toMonoidHom.comp (Φ₁.prod Φ₂), fun n => ?_⟩
   have h1 : Φ₁ n = 1 ↔ (n : V ≃ₗ[ZMod 2] V) ∈ centralizer (K₁ : Set (V ≃ₗ[ZMod 2] V)) :=
-    caseES_normalizerMonoidHom_eq_one_iff K₁ (Subgroup.inclusion hN₁ n)
+    normalizerMonoidHom_eq_one_iff_mem_centralizer K₁ (Subgroup.inclusion hN₁ n)
   have h2 : Φ₂ n = 1 ↔ (n : V ≃ₗ[ZMod 2] V) ∈ centralizer (K₂ : Set (V ≃ₗ[ZMod 2] V)) :=
-    caseES_normalizerMonoidHom_eq_one_iff K₂ (Subgroup.inclusion hN₂ n)
+    normalizerMonoidHom_eq_one_iff_mem_centralizer K₂ (Subgroup.inclusion hN₂ n)
   have h3 : (MulEquiv.prodCongr e₁ e₂).toMonoidHom (Φ₁ n, Φ₂ n) = 1 ↔ (Φ₁ n, Φ₂ n) = 1 :=
     (MulEquiv.prodCongr e₁ e₂).map_eq_one_iff
   show (MulEquiv.prodCongr e₁ e₂).toMonoidHom (Φ₁ n, Φ₂ n) = 1 ↔ _
@@ -337,7 +334,7 @@ theorem E25Data.card_centralizer_dvd (D : E25Data J x K₁ K₂ V₁ V₂) :
       caseES_fixes_subspace D.pow_x hxa D.dim₂ (D.stab x D.mem_x).2
         (fun u _ hu => D.fix_x u hu) hb.2.1 hb.2.2 hw
     apply Subtype.ext
-    apply E25_eq_one_of_fix
+    apply eq_one_of_forall_apply_eq
     intro v
     have hv : v ∈ V₁ ⊔ V₂ := by rw [D.compl.sup_eq_top]; trivial
     obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := Submodule.mem_sup.mp hv

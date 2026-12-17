@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3OFSplitTwKlein
 public import CFSG.ClassicalInvolution.Q3.Q3PPEdgeThird
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -83,9 +84,9 @@ theorem layer_of_N [Finite ι] (hR : RouteD3Setup K z) (hnab : ∃ a b : G, a * 
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, Open.IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
-  obtain ⟨i₁, hi₁⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
+  obtain ⟨i₁, hi₁⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hu₂' : z₂ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₂ h.cls₂.mem
   have hz1cen := ubar_mem_center_at_self (Ω := conjClass3 K) hu₁'
@@ -182,7 +183,7 @@ theorem exists_involution_of_corr {Ω : Set (Subgroup G)} {x : G}
     exact hcl.mem
   obtain ⟨r, hrR, hr⟩ := hmem
   have hu2 : (⟨u, hu'⟩ : ↥(locLayer Ω x)) * ⟨u, hu'⟩ = 1 :=
-    Subtype.ext (Q3NT.mul_self_eq_one_of_orderOf_eq_two hu.orderOf_eq_two)
+    Subtype.ext (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hu.orderOf_eq_two)
   refine ⟨r, hrR, hinj _ (R.mul_mem hrR hrR) _ R.one_mem (by
     rw [map_mul, hr, ← map_mul, hu2, map_one, map_one]), ?_, hr⟩
   intro h1
@@ -210,7 +211,7 @@ theorem image_involution_of_corr {Ω : Set (Subgroup G)} {x : G}
     exact hcl.mem
   obtain ⟨r, hrR, hr⟩ := hmem
   have hu2 : (⟨u, hu'⟩ : ↥(locLayer Ω x)) * ⟨u, hu'⟩ = 1 :=
-    Subtype.ext (Q3NT.mul_self_eq_one_of_orderOf_eq_two hu.orderOf_eq_two)
+    Subtype.ext (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hu.orderOf_eq_two)
   have hr2 : r * r = 1 := hinj _ (R.mul_mem hrR hrR) _ R.one_mem (by
     rw [map_mul, hr, ← map_mul, hu2, map_one, map_one])
   have hr1 : r ≠ 1 := by
@@ -246,7 +247,7 @@ theorem eq_z₂_of_commutes_third [Finite ι] (hR : RouteD3Setup K z)
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, Open.IsSubnormal.le h.cls₁.subnormal⟩
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hc₁ : Commutes K₁ L := commutes_of_ne_comp3 hΩ hex hP1 hO3 D hne ⟨hK₁, hi₁⟩ hL
   rcases involution_cases_of_third h hN hXN hL.1.1 hc₁ hcomm hm with hmz | hmz
@@ -330,12 +331,12 @@ theorem false_of_connected_third [Finite ι] (hR : RouteD3Setup K z)
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, Open.IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hu₂' : z₂ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₂ h.cls₂.mem
   have hz1cen := ubar_mem_center_at_self (Ω := conjClass3 K) hu₁'
-  have hsc := singleClass_of_eq_model hk hfund hadm hG2 hD4
+  have hsc := EX.singleClass_of_kind hk hfund hadm hG2 hD4
   have hconn' := commFamilyConnected_of_eq_model hk hconn
   have hconjc : FundConjClosed3 (D.kind i) := hk ▸ fundConjClosed3_model t n
   have hF : KindFund3 (D.kind i) := hk ▸ kindFund3_model hfund hadm hG2 hD4
@@ -345,7 +346,7 @@ theorem false_of_connected_third [Finite ι] (hR : RouteD3Setup K z)
         ⟨z₁, hu₁'⟩ = QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer (conjClass3 K) z₁))
         ⟨z₁, hu₁'⟩ * D.hom i y := fun y => Subgroup.mem_center_iff.mp hz1cen (D.hom i y)
   obtain ⟨R, hRf, S, hSf, hRS, key⟩ := exists_pair_indep_images hk hfund hadm hG2 hD4
-    (not_psl_two_of_admissible hadm) hconn' hR₀f (D.hom i) (D.ker_le_center i) hzb
+    (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) hconn' hR₀f (D.hom i) (D.ker_le_center i) hzb
   obtain ⟨g, hg⟩ := hsc R hRf R₀ hR₀f
   have hS'f : conjSub g S ∈ (D.kind i).fund := hconjc S hSf g
   have hRS' : Commutes R₀ (conjSub g S) := by

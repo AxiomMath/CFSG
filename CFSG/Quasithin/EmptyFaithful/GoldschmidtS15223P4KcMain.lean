@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4KcAct
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223W21
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,21 +14,6 @@ open scoped commutatorElement
 namespace S15223P4.Kc
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_self_le (K : Subgroup G) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
-omit [Finite G] in
-theorem perfect_sup {A B : Subgroup G} (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) :
-    ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B :=
-  le_antisymm (commutator_self_le _) (sup_le
-    (calc A = ⁅A, A⁆ := hA.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left)
-    (calc B = ⁅B, B⁆ := hB.symm
-      _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right))
 
 omit [Finite G] in
 theorem perfect_conjSub {A : Subgroup G} (hA : ⁅A, A⁆ = A) (g : G) :

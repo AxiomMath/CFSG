@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesGen
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Six
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Rank
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521W1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

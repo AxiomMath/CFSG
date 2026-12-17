@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovL4U4O8
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovL4U4Lin
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthFamily
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -51,9 +54,9 @@ theorem orth_socle_minus8 {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, hinn, hX, hLX, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
-  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (OddClassSelector.conj_injective hZ)
+  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective_of_center_bot hZ)
     hstd hLX
   have hαα : ρ a * ρ a = 1 := by
     rw [← map_mul, ← pow_two, ← ha, pow_orderOf_eq_one, map_one]
@@ -79,7 +82,7 @@ theorem orth_minus8_family {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hW : StatedClassicalModel W .POmegaMinus 4 p f) :
     LieModel (↥L ⧸ center ↥L) .PSL 2 p (4 * f) := by
   classical
-  have hLCW := LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1)
+  have hLCW := Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1)
     inf_le_right
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := id hW
   obtain ⟨-, hnd, -⟩ := coordinate_model_witness_minus hW K hK b c hirr e
@@ -146,7 +149,7 @@ theorem cf23L4U4O8Comp_minus8 {N : Type} [Group N] [Finite N] {p e : ℕ} (hp : 
     (ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus N 4 p e hM).2
   have hL : CFSG.Assembly.IsComponentOf J (centralizer ({α} : Set G)) :=
     (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJc).2 hJ
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup (nonabelian_of_inn_component hJN hL)
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_inn_component hJN hL)
   obtain ⟨hWs, hWnab⟩ := innIn_simple_nonabelian G hZ hInn
   have hCW := centralizer_innIn G hZ hInn
   obtain ⟨hadm, K, _, _, hK, b, c, hirr, ⟨eN⟩⟩ := id hM

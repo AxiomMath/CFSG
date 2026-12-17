@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.HypK
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2ThreeKit
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -11,34 +12,15 @@ namespace CFSG.KS.PSearch
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Certificates CFSG.Certificates.Native CFSG.Certificates.ChainArrays
 
-theorem strictN_eqS (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eqS (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_eqS (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem foldr_range_addS (f : Nat → Nat) :
-    ∀ m a, (List.range m).foldr (fun k s => Nat.add s (f k)) a = a + ∑ k ∈ Finset.range m, f k
-  | 0, a => by simp
-  | m + 1, a => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_range_addS f m,
-      Finset.sum_range_succ]
-    change a + f m + _ = _
-    omega
-
 theorem sumN_eqS (m : Nat) (f : Nat → Nat) : sumN m f = ∑ k ∈ Finset.range m, f k := by
   unfold sumN
-  rw [foldN_eq, foldr_range_addS, Nat.zero_add]
+  rw [foldN_eq, foldr_sum, Nat.zero_add]
 
 theorem apL_cons (w m T : Nat) (ts : List Nat) (p : Nat) :
-    apL w m (T :: ts) p = apL w m ts (pg w m T p) := strictN_eqS _ _
+    apL w m (T :: ts) p = apL w m ts (pg w m T p) := CFSG.KS.PF.strictN_eqP _ _
 
 theorem apI_cons (w m T : Nat) (tis : List Nat) (p : Nat) :
-    apI w m (T :: tis) p = pg w m T (apI w m tis p) := strictN_eqS _ _
+    apI w m (T :: tis) p = pg w m T (apI w m tis p) := CFSG.KS.PF.strictN_eqP _ _
 
 def LRep (n w : Nat) (ts : List Nat) (A : Equiv.Perm (Fin n)) : Prop :=
   ∀ x : Fin n, apL w (mask w) ts x = A x
@@ -63,10 +45,6 @@ theorem apply_eq_of_inv_mul_fix {n : Nat} {A c : Equiv.Perm (Fin n)} {x : Fin n}
   rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq] at h
   exact h
 
-theorem testBit_pgS (w p j k : Nat) :
-    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) :=
-  PF.testBit_pgM w p j k
-
 theorem im_lt {w i IM q : Nat} (hIM : IM < 2 ^ (w * i)) (hq : q < 2 ^ w) :
     Nat.lor IM (Nat.shiftLeft q (Nat.mul w i)) < 2 ^ (w * (i + 1)) := by
   change IM ||| q <<< (w * i) < _
@@ -81,7 +59,7 @@ theorem pg_im_old {w i IM q l : Nat} (hl : l < i) :
     pg w (mask w) (Nat.lor IM (Nat.shiftLeft q (Nat.mul w i))) l = pg w (mask w) IM l := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [testBit_pgS, testBit_pgS]
+  rw [CFSG.KS.PF.testBit_pgM, CFSG.KS.PF.testBit_pgM]
   by_cases hk : k < w
   · have e : ¬ w * i ≤ w * l + k := by
       have hl1 : l + 1 ≤ i := by omega
@@ -97,7 +75,7 @@ theorem pg_im_new {w i IM q : Nat} (hIM : IM < 2 ^ (w * i)) (hq : q < 2 ^ w) :
     pg w (mask w) (Nat.lor IM (Nat.shiftLeft q (Nat.mul w i))) i = q := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [testBit_pgS]
+  rw [CFSG.KS.PF.testBit_pgM]
   by_cases hk : k < w
   · change (decide (k < w) && (IM ||| q <<< (w * i)).testBit (w * i + k)) = _
     rw [Nat.testBit_or, Nat.testBit_shiftLeft,
@@ -131,7 +109,7 @@ theorem pnode_succ (n w m nw : Nat) (LR TR TRI : Nat → Nat) (BP nb : Nat) (src
               (Nat.lor IM (Nat.shiftLeft (apL w m ts (rpt w m (LR i) k)) (Nat.mul w i))),
             0))) := by
   unfold pnode
-  simp only [strictN_eqS, child]
+  simp only [CFSG.KS.PF.strictN_eqP, child]
   rfl
 
 theorem leafOK_of {n w nb BP IM : Nat} {ts : List Nat} {A : Equiv.Perm (Fin n)}
@@ -142,7 +120,7 @@ theorem leafOK_of {n w nb BP IM : Nat} {ts : List Nat} {A : Equiv.Perm (Fin n)}
   | [], _ => rfl
   | P :: pr, hpr => by
     change bAnd(allN nb _, leafOK w (mask w) nb BP IM ts pr) = true
-    rw [bAnd_eqS, Bool.and_eq_true]
+    rw [Orb.bAnd_eq, Bool.and_eq_true]
     refine ⟨allN_iff.2 fun l hl => ?_, leafOK_of hts hbase hIM pr fun P' hP' => hpr P' (by simp [hP'])⟩
     obtain ⟨g, hg, hc⟩ := hpr P (by simp)
     set x : Fin n := ⟨pg w (mask w) BP l, hbase l hl⟩
@@ -185,7 +163,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
   have hsrc : ∀ l < nb, nthN src l ≤ l ∧
       pg w (mask w) (nthN Ys l) (pg w (mask w) BP (nthN src l)) = pg w (mask w) BP l := fun l h => by
     have := allN_iff.1 hs l h
-    rw [bAnd_eqS, Bool.and_eq_true, Nat.ble_eq] at this
+    rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq] at this
     exact ⟨this.1, Nat.eq_of_beq_eq_true this.2⟩
   intro fuel
   induction fuel with
@@ -193,7 +171,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
     intro i hi ts tis IM A hts _ _ hIM X hX
     rw [Nat.add_zero] at hi
     subst hi
-    rw [pnode_zero, nIf_eqS]
+    rw [pnode_zero, KC.SlpM.chk_nIf]
     have hXA : ∀ c ∈ X, c = A := fun c hc => by
       have h := (hX c hc).2.2
       rw [← hQc, Q.levelSubgroup_terminal_eq_bot hQ, Subgroup.mem_bot, inv_mul_eq_one] at h
@@ -201,7 +179,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
     by_cases hne : X = ∅
     · rw [hne, Finset.card_empty]
       exact Nat.zero_le _
-    obtain ⟨c, hc⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    obtain ⟨c, hc⟩ := Finset.ne_empty_iff_nonempty.1 hne
     have hok : leafOK w (mask w) i BP IM ts pr = true := by
       have hcA := hXA c hc
       subst hcA
@@ -239,7 +217,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
       by_cases hne : Xk = ∅
       · rw [hne, Finset.card_empty]
         exact Nat.zero_le _
-      obtain ⟨c0, hc0⟩ := Finset.nonempty_iff_ne_empty.2 hne
+      obtain ⟨c0, hc0⟩ := Finset.ne_empty_iff_nonempty.1 hne
       obtain ⟨hc0X, hc0H, hc0q⟩ := hXk c0 hc0
       have hq : q < 2 ^ w := hc0q ▸ Nat.lt_trans (c0 bi).2 hw
       refine ih (i + 1) (by omega) _ _ _ (A * TK k) (lrep_cons hts (hTK k hk).1)
@@ -259,7 +237,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
           rw [pg_im_new hIMlt hq, ← hc0q]
       · obtain ⟨hcX, hcH, -⟩ := hXk c hc
         exact ⟨(hX c hcX).1, (hX c hcX).2.1, hcH⟩
-    rw [pnode_succ, nIf_eqS]
+    rw [pnode_succ, KC.SlpM.chk_nIf]
     have hsi := hsrc i hib
     have hYi := hY i hib
     by_cases hlt : nthN src i < i
@@ -268,7 +246,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
       by_cases hne : X = ∅
       · rw [hne, Finset.card_empty]
         exact Nat.zero_le _
-      obtain ⟨c0, hc0⟩ := Finset.nonempty_iff_ne_empty.2 hne
+      obtain ⟨c0, hc0⟩ := Finset.ne_empty_iff_nonempty.1 hne
       set s := nthN src i with hsdef
       have hsQ : s < Q.baseCount := by omega
       set bs : Fin n := ⟨pg w (mask w) BP s, hbn s (by omega)⟩ with hbsdef
@@ -292,7 +270,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
         rw [hAp]
         exact Ag.posE _ (Fin.is_lt _) hk0
       have hkR : L.pos[(((A⁻¹ * c0) bi : Fin n) : Nat)]! < rcnt R := Ag.cnt ▸ hk0
-      rw [hpos, nIf_eqS, ite_eq_left (Nat.blt_eq.mpr hkR)]
+      rw [hpos, KC.SlpM.chk_nIf, ite_eq_left (Nat.blt_eq.mpr hkR)]
       refine hchild _ hkR p X fun c hc => ⟨hc, ?_, ?_⟩
       · have e : (A⁻¹ * c) bi = (A⁻¹ * c0) bi := by
           rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hci c hc, hci c0 hc0]
@@ -315,7 +293,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
       by_cases hne : X.filter (fun c => kOf c = k) = ∅
       · rw [hne, Finset.card_empty]
         exact Nat.zero_le _
-      obtain ⟨c0, hc0⟩ := Finset.nonempty_iff_ne_empty.2 hne
+      obtain ⟨c0, hc0⟩ := Finset.ne_empty_iff_nonempty.1 hne
       obtain ⟨hc0X, hc0k⟩ := Finset.mem_filter.1 hc0
       have hqc : ∀ c ∈ X, kOf c = k → q = ((c bi : Fin n) : Nat) := fun c hc hck => by
         have hpk := (hkc c hc).1
@@ -330,7 +308,7 @@ theorem card_le_pnode {src Ys pr : List Nat} (hs : srcOK w (mask w) BP nb src Ys
         have e := congrArg (fun σ : Equiv.Perm (Fin n) => σ bi) ((hX c0 hc0X).1 i hib)
         simp only [Equiv.Perm.mul_apply, hYbi] at e
         rw [← e]
-      rw [nIf_eqS, ite_eq_left hfl]
+      rw [KC.SlpM.chk_nIf, ite_eq_left hfl]
       refine hchild k hk' q _ fun c hc => ?_
       obtain ⟨hcX, hck⟩ := Finset.mem_filter.1 hc
       refine ⟨hcX, ?_, (hqc c hcX hck).symm⟩
@@ -389,7 +367,7 @@ theorem card_le_of_searchOK {n w kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     (hKp : ∀ P ∈ Yp, ∃ g : Equiv.Perm (Fin n), PRep n w P g ∧ ∀ c ∈ K, c * g = g * c) :
     Nat.card K ≤ 243 := by
   unfold searchOK at h
-  rw [bAnd_eqS, Bool.and_eq_true, Nat.ble_eq] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq] at h
   exact (natCard_le_pcnt hA hF hQ hb hp hl h.1 hY hK hKY hKp).trans h.2
 
 end CFSG.KS.HypK

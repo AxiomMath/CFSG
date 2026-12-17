@@ -6,6 +6,7 @@ public import CFSG.CGT.T75D.CardL
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGLayer
 public import CFSG.CGT.Timmesfeld75.BenderInputs5
 public import CFSG.CGT.Timmesfeld75.BenderInputs6
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -81,7 +82,7 @@ theorem normal_of_le_kerK (h : Sec4Hyp T T₁ a T₂) (hA : sec4A T T₁ T₂ �
   have hT := h.pair.wc.1
   have hLsec : normIn T T₁ ≤ secA T T₁ := by
     intro u hu
-    obtain ⟨x, hxT, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 h.sec3.not_le_cfgM
+    obtain ⟨x, hxT, hxM⟩ := not_le_iff_exists_mem_notMem.1 h.sec3.not_le_cfgM
     obtain ⟨l, hl, hlx⟩ := h.sec3.exists_mem_normIn₁_conj_eq hxT hxM hu
     have hlN := (mem_normIn.1 hl).2
     have hlR : l ∈ sec4R T T₁ T₂ := sec4N_le_sec4R (normIn_le_sec4N_mid hl)
@@ -119,7 +120,7 @@ theorem false_of_not_le_kerK
   have hHkn : Hk.Normal := Subgroup.normalClosure_normal
   have hAab : IsElemAbelian 2 A := h.isElemAbelian_sec4A
   have hAH : A ≤ Hk := Subgroup.le_normalClosure
-  obtain ⟨S, hAS⟩ := (isPGroup_two_of_isElemAbelian hAab).exists_le_sylow
+  obtain ⟨S, hAS⟩ := (Quasithin.G92.isPGroup_two_of_elem hAab).exists_le_sylow
   have hcl : ∀ x ∈ A, ∀ k : NQuot T, k⁻¹ * x * k ∈ (S : Subgroup (NQuot T)) →
       k⁻¹ * x * k ∈ A :=
     fun x hx k hk => h.sec4A_stronglyClosed hP S.isPGroup hAS hx k hk
@@ -177,14 +178,14 @@ theorem false_of_not_le_kerK
   let ρ : ↥Hk →* MulAut ↥T := (actT hTcomm).comp Hk.subtype
   have hρ : ρ.ker ≤ (kerK T T₁).subgroupOf Hk := fun x hx =>
     Subgroup.mem_subgroupOf.2 (ker_actT_le hTcomm (MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 hx)))
-  obtain ⟨d, hd⟩ := (isPGroup_two_of_isElemAbelian hTab).exists_card_eq
+  obtain ⟨d, hd⟩ := (Quasithin.G92.isPGroup_two_of_elem hTab).exists_card_eq
   have hA₁ : ¬ A.subgroupOf Hk ≤ (kerK T T₁).subgroupOf Hk := by
     intro hle
     apply hA
     intro y hy
     exact Subgroup.mem_subgroupOf.1 (hle (Subgroup.mem_subgroupOf.2 hy : (⟨y, hAH hy⟩ : ↥Hk) ∈
       A.subgroupOf Hk))
-  have hres := layer_bound hcentral ha hc (isElemAbelian_subgroupOf hAab) hP₁A hP₂A hAP
+  have hres := layer_bound hcentral ha hc (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hAab) hP₁A hP₂A hAP
     (h36 h.sec3.cfg) (h36 h.cfg₂) hH₁ hd ρ hρ hA₁
   obtain ⟨hlt, h16⟩ := card_lt_sq_card_normIn hAsc h hq
   have hLT : Nat.card T = 2 ^ d := hd

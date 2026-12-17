@@ -28,7 +28,7 @@ theorem exists_conj_mulAut {M : Subgroup H} {x : H} (hx : orderOf x = 2)
       _ = y := by rw [hxx]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({x} : Set H)).subgroupOf M := by
     ext y
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.U4FF.ClassDatumNorm
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -215,7 +216,7 @@ theorem n0_conjY0 (hK : Nat.card K = (2 ^ n) ^ 2) {y : G4 K n} (hy : y ∈ Jconj
   ext i j
   rw [gm_conj_s0, gm_entry_via_J, hc]
   fin_cases i <;> fin_cases j <;>
-    simp [x0Mat, pA_zero, pA_one, pA_two, pA_three, rev1, rev2, rev3, pow_pow_of_card hK]
+    simp [x0Mat, pA_zero, pA_one, pA_two, pA_three, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, pow_pow_of_card hK]
 
 theorem n1_conjY1 {y : G4 K n} (hy : y ∈ Jconj K n (X1 K n)) :
     nHom K n s1 * y * (nHom K n s1)⁻¹ ∈ X1 K n := by
@@ -224,7 +225,7 @@ theorem n1_conjY1 {y : G4 K n} (hy : y ∈ Jconj K n (X1 K n)) :
   ext i j
   rw [gm_conj_s1, gm_entry_via_J, hc]
   fin_cases i <;> fin_cases j <;>
-    simp [x1Mat, pB_zero, pB_one, pB_two, pB_three, rev1, rev2, rev3]
+    simp [x1Mat, pB_zero, pB_one, pB_two, pB_three, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
 
 end ConjY
 

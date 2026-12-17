@@ -223,7 +223,7 @@ theorem exists_coherent_native_twistedE6_cover_of_original_E7_three_join_of_mark
     have hdiv := (CharP.cast_eq_zero_iff (AlgebraicClosure (GaloisField 2 q)) 2 3).mp h
     norm_num at hdiv
   have hTp :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, hPsi⟩ := RCKRP.rckTw_levi_E78 (Or.inl rfl) S Nat.prime_three hpF hTp c h6 h72
   have hParent : ∀ A : SL2 (AlgebraicClosure (GaloisField 2 q)),
       S.D.g0⁻¹ * rootSL2 .E7 (AlgebraicClosure (GaloisField 2 q)) (Pi.single j 1) A *
@@ -375,7 +375,7 @@ theorem exists_coherent_native_twistedE6_cover_of_original_E7_join_of_marking
       have hdiv := (CharP.cast_eq_zero_iff (AlgebraicClosure (GaloisField 2 q)) 2 p).mp h
       exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp hdiv).symm
     have hTp :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+      HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     obtain ⟨v, hPsi⟩ := RCKRP.rckTw_levi_E78 (Or.inl rfl) S hp hpF hTp c h6 h72
     have hParent : ∀ A : SL2 (AlgebraicClosure (GaloisField 2 q)),
         S.D.g0⁻¹ * rootSL2 .E7 (AlgebraicClosure (GaloisField 2 q)) (Pi.single j 1) A *

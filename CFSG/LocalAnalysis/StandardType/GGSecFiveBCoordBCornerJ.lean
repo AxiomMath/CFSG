@@ -237,12 +237,12 @@ private theorem corner_cent_card_Dsub {B Bs : Subgroup G} {x : G} {L D J : Subgr
       (D ⊓ L).subgroupOf L =
           ((B ⊓ Subgroup.centralizer (J : Set G)) ⊓ L).subgroupOf L := by rw [hDCJ]
       _ = (B ⊓ Subgroup.centralizer (J : Set G)).subgroupOf L := by
-        rw [CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_inf',
+        rw [burnsideF4d_inf_subgroupOf,
           Subgroup.subgroupOf_self, inf_top_eq]
       _ = B.subgroupOf L ⊓ (Subgroup.centralizer (J : Set G)).subgroupOf L := by
-        rw [CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_inf']
+        rw [burnsideF4d_inf_subgroupOf]
       _ = B.subgroupOf L ⊓ Subgroup.centralizer (J.subgroupOf L : Set ↥L) := by
-        rw [CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_centralizer hleJ]
+        rw [centralizer_subgroupOf' hleJ]
       _ = Subgroup.centralizer (R.component c : Set ↥L) ⊓ B.subgroupOf L := by
         rw [hJsub, inf_comm]
   exact hDsub
@@ -531,7 +531,7 @@ private theorem corner_W_card {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {
     rw [inf_eq_right.mpr hle] at h
     rw [h]
     have hBeq : (B ⊓ L).subgroupOf L = B.subgroupOf L := by
-      rw [CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_inf',
+      rw [burnsideF4d_inf_subgroupOf,
         Subgroup.subgroupOf_self, inf_top_eq]
     rw [← hBeq]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv

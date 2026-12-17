@@ -3,6 +3,12 @@ module
 public import CFSG.Monster.Existence.StdOdd.Seven
 public import CFSG.Monster.Existence.StdOdd.Cert.SylowThree
 public import CFSG.Monster.Existence.StdOdd.Cert.ThreeLocalLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,15 +21,6 @@ open CFSG.LieType.Chevalley.C2E6Std (card_stdGroup)
 open CFSG.Monster.Existence.StdOdd.P5 (E5 GL5 rk rkFibre Pbar IsExt card_of_equiv
   fixed_card_ge_of_pow_eleven)
 
-private theorem finite_rgrp :
-    Finite Rgrp :=
-  Nat.finite_of_card_ne_zero (by rw [card_stdGroup]; norm_num)
-
-private theorem card_Rgrp :
-    Nat.card Rgrp = 2 ^ 36 * 3 ^ 9 * 5 ^ 2 * 7 ^ 2 * 11 * 13 * 17 * 19 := by
-  rw [card_stdGroup]
-  norm_num
-
 section Std
 
 variable {P : Sylow 3 Rgrp} {E : Subgroup P} {ι : E ≃* Multiplicative E5} {ρ : P →* GL5}
@@ -32,20 +29,20 @@ theorem exists_conj_normalizer_sylow
     (hext : IsExt Pbar E ι ρ) (T : Subgroup Rgrp)
     (hT : Nat.card T = 3 ^ 9) {g : Rgrp} (hg : g ∈ normalizer (T : Set Rgrp)) :
     ∃ g' : Rgrp, g' ∈ normalizer ((P : Subgroup Rgrp) : Set Rgrp) ∧ orderOf g' = orderOf g := by
-  have := finite_rgrp
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow P (IsPGroup.of_card hT)
+  have := rgrp_finite
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow P (IsPGroup.of_card hT)
   have hTP : T.map (MulAut.conj c).toMonoidHom = (P : Subgroup Rgrp) :=
     Subgroup.eq_of_le_of_card_ge hc (by
-      rw [card_map_conjHom, hT]
+      rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hT]
       exact (hext.pbar_card : Nat.card P = 3 ^ 9).le)
-  refine ⟨c * g * c⁻¹, ?_, orderOf_mul_mul_inv c g⟩
+  refine ⟨c * g * c⁻¹, ?_, GMS.orderOf_conj_aux c g⟩
   have := mem_normalizer_map_conj c hg
   rwa [hTP] at this
 
 theorem rank3_std
     (hext : IsExt Pbar E ι ρ) (A : Subgroup Rgrp) (h3 : ∀ a ∈ A, a ^ 3 = 1)
     (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : Nat.card A ≤ 3 ^ 5 := by
-  have := finite_rgrp
+  have := rgrp_finite
   obtain ⟨c, B, hB, hB3, hBc, -⟩ := exists_conj_elemAbelian_sylow P A h3 hc
   rw [← hB]
   exact (hext.pbar_elemAbelian B hB3 hBc).1
@@ -53,7 +50,7 @@ theorem rank3_std
 theorem syl5_sylow
     (hext : IsExt Pbar E ι ρ) (hC : CentralizerFacts Rgrp) {g : Rgrp}
     (hg : g ∈ normalizer ((P : Subgroup Rgrp) : Set Rgrp)) (h5 : orderOf g = 5) : False := by
-  have := finite_rgrp
+  have := rgrp_finite
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hrank : Group.rank (P : Subgroup Rgrp) ≤ 3 := hext.pbar_groupRank_top
   have hle := le_centralizer_of_frattini (p := 3) (q := 5) (r := 3) (by norm_num)
@@ -74,7 +71,7 @@ theorem syl5_std
 theorem syl13_sylow
     (hext : IsExt Pbar E ι ρ) (hC : CentralizerFacts Rgrp) {g : Rgrp}
     (hg : g ∈ normalizer ((P : Subgroup Rgrp) : Set Rgrp)) (h13 : orderOf g = 13) : False := by
-  have := finite_rgrp
+  have := rgrp_finite
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   let a : ↥(normalizer ((P : Subgroup Rgrp) : Set Rgrp)) := ⟨g, hg⟩
   let α : MulAut (P : Subgroup Rgrp) := (P : Subgroup Rgrp).normalizerMonoidHom a
@@ -116,11 +113,11 @@ theorem sub7_std
     (hext : IsExt Pbar E ι ρ) (hC : CentralizerFacts Rgrp) (F : Subgroup Rgrp)
     (hF : Nat.card F = 3 ^ 8) {g : Rgrp} (hg : g ∈ normalizer (F : Set Rgrp)) :
     orderOf g ≠ 7 := fun h7 => by
-  have := finite_rgrp
+  have := rgrp_finite
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow P (IsPGroup.of_card hF)
+  obtain ⟨c, hc⟩ := exists_map_conj_le_sylow P (IsPGroup.of_card hF)
   let F' : Subgroup Rgrp := F.map (MulAut.conj c).toMonoidHom
-  have hF' : Nat.card F' = 3 ^ 8 := (card_map_conjHom c F).trans hF
+  have hF' : Nat.card F' = 3 ^ 8 := (LocalAnalysis.GLTheoremA.H1017.card_map_conj c F).trans hF
   let B : Subgroup P := F'.subgroupOf P
   have hB : Nat.card B = 3 ^ 8 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hc).toEquiv).trans hF'
@@ -128,11 +125,11 @@ theorem sub7_std
     rw [← Group.rank_congr (Subgroup.subgroupOfEquivOfLe hc)]
     exact hext.pbar_groupRank_eight B hB
   have hle := le_centralizer_of_frattini (p := 3) (q := 7) (r := 4) (by norm_num)
-    (IsPGroup.of_card hF') hrank (by decide) ((orderOf_mul_mul_inv c g).trans h7)
+    (IsPGroup.of_card hF') hrank (by decide) ((GMS.orderOf_conj_aux c g).trans h7)
     (mem_normalizer_map_conj c hg)
   have h1 := Subgroup.card_dvd_of_le hle
   rw [hF'] at h1
-  have := h1.trans (hC.c7 _ ((orderOf_mul_mul_inv c g).trans h7))
+  have := h1.trans (hC.c7 _ ((GMS.orderOf_conj_aux c g).trans h7))
   revert this
   norm_num
 
@@ -160,7 +157,7 @@ theorem elem11_std
     (hC : CentralizerFacts Rgrp) (X : Subgroup Rgrp) (h3 : ∀ a ∈ X, a ^ 3 = 1)
     (hc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) (hX : Nat.card X = 3 ^ 5) {g : Rgrp}
     (hg : g ∈ normalizer (X : Set Rgrp)) : orderOf g ≠ 11 := fun h11 => by
-  have := finite_rgrp
+  have := rgrp_finite
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   obtain ⟨c, B, hBX, hB3, hBc, hBmap⟩ := exists_conj_elemAbelian_sylow P X h3 hc
   have hBE : B = E := (hext.pbar_elemAbelian B hB3 hBc).2 (by rw [hBX, hX]; norm_num)
@@ -171,7 +168,7 @@ theorem elem11_std
   have hg' : g' ∈ normalizer (EG : Set Rgrp) := by
     have := mem_normalizer_map_conj c hg
     rwa [hXE] at this
-  have ho : orderOf g' = 11 := (orderOf_mul_mul_inv c g).trans h11
+  have ho : orderOf g' = 11 := (GMS.orderOf_conj_aux c g).trans h11
   let φ : E ≃* EG :=
     E.equivMapOfInjective (P : Subgroup Rgrp).subtype (P : Subgroup Rgrp).subtype_injective
   let ιG : EG ≃* Multiplicative E5 := φ.symm.trans ι
@@ -192,7 +189,7 @@ theorem elem11_std
       exact this
     omega
   have h7 := seven_le_card_fixed σ hσ0 hσ11 hrk
-  have hEc : Nat.card EG = 3 ^ 5 := by rw [← hXE, card_map_conjHom, hX]
+  have hEc : Nat.card EG = 3 ^ 5 := by rw [← hXE, LocalAnalysis.GLTheoremA.H1017.card_map_conj, hX]
   have h1 : Nat.card ↥(EG ⊓ centralizer ({g'} : Set Rgrp)) ∣ 2 * 3 * 11 :=
     (Subgroup.card_dvd_of_le inf_le_right).trans (hC.c11 g' ho)
   have h2 : Nat.card ↥(EG ⊓ centralizer ({g'} : Set Rgrp)) ∣ 3 ^ 5 := by
@@ -219,7 +216,7 @@ theorem stdOddBounds3_std
       Nat.card M ≤ 9477) ∧
     (∀ M : Subgroup Rgrp, Odd (Nat.card M) → Nat.card M ∣ 3 ^ 7 * 5 ^ 2 * 7 * 11 * 19 →
       Nat.card M ≤ 15309) := by
-  have := finite_rgrp
-  exact stdOddBounds3_of_facts card_Rgrp hC (threeLocalFacts_std hC)
+  have := rgrp_finite
+  exact stdOddBounds3_of_facts card_rgrp hC (threeLocalFacts_std hC)
 
 end CFSG.Monster.Existence.StdOdd.Cert

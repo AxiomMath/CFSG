@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Delta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Descend
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -12,33 +14,12 @@ open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {L A T : Subgroup G} {z t : G}
 
-private theorem e3_zpows_le_centralizer_A (h : Hyp G L A T z t) :
-    zpowers z ≤ centralizer (A : Set G) := by
-  rw [zpowers_le, mem_centralizer_iff]
-  intro a ha
-  exact h.commute_of_mem (h.jc.le ha)
-
 private theorem e3_z_not_mem_A (h : Hyp G L A T z t) : z ∉ A := by
   intro hz
   exact h.not_conj z (h.jc.le hz) (IsConj.refl z)
 
-private theorem e3_elemAb_B (h : Hyp G L A T z t) : IsElementaryAbelian 2 ↥(B A z) := by
-  let : IsElementaryAbelian 2 ↥A := h.jc.module.elemAb
-  let : IsElementaryAbelian 2 ↥(zpowers z) :=
-    IsElementaryAbelian.zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact h.set.z_sq)
-  exact IsElementaryAbelian.sup_of_le_centralizer (e3_zpows_le_centralizer_A h)
-
-private theorem e3_card_B (h : Hyp G L A T z t) : Nat.card (B A z) = 2 ^ 11 := by
-  have hd : Disjoint A (zpowers z) := h.set.disjoint.mono_left h.jc.le
-  have hcard := Nat.card_congr (mulEquivProdSup (e3_zpows_le_centralizer_A h) hd).toEquiv
-  rw [Nat.card_prod, h.jc.module.card, Nat.card_zpowers,
-    orderOf_eq_prime (by rw [pow_two]; exact h.set.z_sq) h.set.z_ne] at hcard
-  change Nat.card ↥(A ⊔ zpowers z) = 2 ^ 11
-  rw [← hcard]
-  norm_num
-
 private theorem e3_z_mem_B (_h : Hyp G L A T z t) : z ∈ B A z :=
-  mem_sup_right (mem_zpowers z)
+  Subgroup.mem_sup_right (mem_zpowers z)
 
 private theorem e3_z_mem_R₀ (h : Hyp G L A T z t) : z ∈ R₀ A z :=
   h.B_le_R₀ (e3_z_mem_B h)
@@ -46,8 +27,8 @@ private theorem e3_z_mem_R₀ (h : Hyp G L A T z t) : z ∈ R₀ A z :=
 private theorem e3_mem_B_eq (h : Hyp G L A T z t) {b : G} (hb : b ∈ B A z) :
     b ∈ A ∨ ∃ a ∈ A, b = a * z := by
   obtain ⟨a, ha, c, hc, hbc⟩ :=
-    exists_mul_of_mem_sup_of_le_centralizer (e3_zpows_le_centralizer_A h) hb
-  rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hc with hc1 | hcz
+    exists_mul_of_mem_sup_of_le_centralizer (Hyp.zpowers_le_centralizer_A h) hb
+  rcases zpowers_cases h.set.z_sq hc with hc1 | hcz
   · left
     rw [hbc, hc1, mul_one]
     exact ha
@@ -186,16 +167,16 @@ private theorem e3_conj_R₀_B_mem_B (h : Hyp G L A T z t) (h2 : E2Facts L A z) 
     e3_commutator_mem_A_of_mem_R₀_B h h2 hr hb
   have heq : r * b * r⁻¹ = (r * b * r⁻¹ * b⁻¹) * b := by group
   rw [heq]
-  exact mul_mem (mem_sup_left hmemA) hb
+  exact mul_mem (Subgroup.mem_sup_left hmemA) hb
 
 private theorem e3tauG_conj_R₀ (h : Hyp G L A T z t) (h2 : E2Facts L A z) {r b : G}
     (hr : r ∈ R₀ A z) (hb : b ∈ B A z) : e3tauG h (r * b * r⁻¹) = e3tauG h b := by
   have hmemA : r * b * r⁻¹ * b⁻¹ ∈ A :=
     e3_commutator_mem_A_of_mem_R₀_B h h2 hr hb
   have heq : r * b * r⁻¹ = (r * b * r⁻¹ * b⁻¹) * b := by group
-  rw [heq, e3tauG_mul h (mem_sup_left hmemA) hb]
+  rw [heq, e3tauG_mul h (Subgroup.mem_sup_left hmemA) hb]
   rw [show e3tauG h (r * b * r⁻¹ * b⁻¹) = 1 from
-    (e3tauG_eq_one_iff h (mem_sup_left hmemA)).mpr hmemA, one_mul]
+    (e3tauG_eq_one_iff h (Subgroup.mem_sup_left hmemA)).mpr hmemA, one_mul]
 
 private theorem e3_conj_N_B_mem_A (h : Hyp G L A T z t) (h2 : E2Facts L A z) {x b : G}
     (hx : x ∈ L ⊓ normalizer (A : Set G)) (hb : b ∈ B A z) :
@@ -263,7 +244,7 @@ private theorem e3tauG_commutator_eq_left (h : Hyp G L A T z t) (h2 : E2Facts L 
     group
   have hcommA : ⁅b₁, s⁆ ∈ A := h.commutator_mem_A_of_mem_B_R₀ h2 hb₁B hs
   have hcommB : ⁅r, s⁆ ∈ B A z := h.commutator_mem_B h2 hr hs
-  have hcommB₁ : ⁅b₁, s⁆ ∈ B A z := mem_sup_left hcommA
+  have hcommB₁ : ⁅b₁, s⁆ ∈ B A z := Subgroup.mem_sup_left hcommA
   have hexp : ⁅r', s⁆ = b₁ * ⁅r, s⁆ * b₁⁻¹ * ⁅b₁, s⁆ := by
     rw [hr'eq, commutatorElement_mul_left_eq_conj_mul]
   have hconj : e3tauG h (b₁ * ⁅r, s⁆ * b₁⁻¹) = e3tauG h ⁅r, s⁆ :=
@@ -292,9 +273,9 @@ private theorem e3tauG_commutator_eq_right (h : Hyp G L A T z t) (h2 : E2Facts L
     simp only [mul_assoc]
   have hconj : e3tauG h (b₂ * ⁅r, s⁆ * b₂⁻¹) = e3tauG h ⁅r, s⁆ :=
     e3tauG_conj_R₀ h h2 hb₂R hcommB
-  rw [hexp, e3tauG_mul h (mem_sup_left hcommA) (e3_conj_R₀_B_mem_B h h2 hb₂R hcommB),
+  rw [hexp, e3tauG_mul h (Subgroup.mem_sup_left hcommA) (e3_conj_R₀_B_mem_B h h2 hb₂R hcommB),
     show e3tauG h ⁅r, b₂⁆ = 1 from
-      (e3tauG_eq_one_iff h (mem_sup_left hcommA)).mpr hcommA, one_mul, hconj]
+      (e3tauG_eq_one_iff h (Subgroup.mem_sup_left hcommA)).mpr hcommA, one_mul, hconj]
 
 private theorem e3betaG_eq (h : Hyp G L A T z t) (h2 : E2Facts L A z) {a b : ↥A} {r s : G}
     (hr : r ∈ R₀ A z) (hs : s ∈ R₀ A z)
@@ -414,9 +395,9 @@ private theorem e3tauG_conj_N (h : Hyp G L A T z t) (h2 : E2Facts L A z) {x b : 
     e3tauG h (x * b * x⁻¹) = e3tauG h b := by
   have hmemA : x * b * x⁻¹ * b⁻¹ ∈ A := e3_conj_N_B_mem_A h h2 hx hb
   have heq : x * b * x⁻¹ = (x * b * x⁻¹ * b⁻¹) * b := by group
-  rw [heq, e3tauG_mul h (mem_sup_left hmemA) hb]
+  rw [heq, e3tauG_mul h (Subgroup.mem_sup_left hmemA) hb]
   rw [show e3tauG h (x * b * x⁻¹ * b⁻¹) = 1 from
-    (e3tauG_eq_one_iff h (mem_sup_left hmemA)).mpr hmemA, one_mul]
+    (e3tauG_eq_one_iff h (Subgroup.mem_sup_left hmemA)).mpr hmemA, one_mul]
 
 private theorem e3betaG_invariant (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     (g : ↥(autImage L A)) (a b : ↥A) :
@@ -471,7 +452,7 @@ theorem Hyp.commutator_mem_A_of_mem_R₀ (h : Hyp G L A T z t) (h2 : E2Facts L A
 
 private theorem e3_mul_self_mem_A_of_mem_B (h : Hyp G L A T z t) {b : G}
     (hb : b ∈ B A z) : b * b ∈ A := by
-  let : IsElementaryAbelian 2 ↥(B A z) := e3_elemAb_B h
+  let : IsElementaryAbelian 2 ↥(B A z) := Hyp.elemAb_B h
   have h1 : b ^ 2 = 1 := elemPow_eq_one_of_isElementaryAbelian (p := 2) b hb
   rw [pow_two] at h1
   rw [h1]
@@ -594,9 +575,9 @@ private theorem e3q_mul (h : Hyp G L A T z t) (h2 : E2Facts L A z) (a b : ↥A) 
   have htauEq : e3tauG h ((r * s) * (r * s)) = e3tauG h (r * r * (s * s)) := by
     have hx : (r * s) * (r * s) =
         ((r * s) * (r * s) * (r * r * (s * s))⁻¹) * (r * r * (s * s)) := by group
-    rw [hx, e3tauG_mul h (mem_sup_left hcong) hcongB]
+    rw [hx, e3tauG_mul h (Subgroup.mem_sup_left hcong) hcongB]
     rw [show e3tauG h ((r * s) * (r * s) * (r * r * (s * s))⁻¹) = 1 from
-      (e3tauG_eq_one_iff h (mem_sup_left hcong)).mpr hcong, one_mul]
+      (e3tauG_eq_one_iff h (Subgroup.mem_sup_left hcong)).mpr hcong, one_mul]
   rw [htauEq, e3tauG_mul h hrB hsB]
 
 private noncomputable def e3qHom (h : Hyp G L A T z t) (h2 : E2Facts L A z) :
@@ -686,7 +667,7 @@ theorem Hyp.mul_self_mem_A_of_mem_R₀ (h : Hyp G L A T z t) (h2 : E2Facts L A z
     exact (e3tauG_eq_one_iff h (e3_sq_mem_B h h2 hr)).mp hq
 
 private theorem e3_A_le_R₀ (h : Hyp G L A T z t) : A ≤ R₀ A z :=
-  fun _ ha => h.B_le_R₀ (mem_sup_left ha)
+  fun _ ha => h.B_le_R₀ (Subgroup.mem_sup_left ha)
 
 private theorem e3_A_subgroupOf_le_center (_h : Hyp G L A T z t) :
     A.subgroupOf (R₀ A z) ≤ Subgroup.center (R₀ A z) := by
@@ -920,7 +901,7 @@ private theorem e3gammaAt_eq_of_delta (h : Hyp G L A T z t) (h2 : E2Facts L A z)
   have hxbB : xb ∈ B A z := by
     have heq : xb = (xb * b⁻¹) * b := by group
     rw [heq]
-    exact mul_mem (mem_sup_left hxbA) hbB
+    exact mul_mem (Subgroup.mem_sup_left hxbA) hbB
   have hxbR : xb ∈ R₀ A z := h.B_le_R₀ hxbB
   unfold e3gammaAt
   have h1 : e3psiConj h φ x r' = e3psi φ ⟨xb, hxbR⟩ + e3psiConj h φ x r := by
@@ -938,14 +919,14 @@ private theorem e3gammaAt_eq_of_delta (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     exact hr'eq
   have h3 : e3psi φ ⟨xb, hxbR⟩ = e3psi φ ⟨b, hbR⟩ := by
     have heq : xb = (xb * b⁻¹) * b := by group
-    have hmemB : (xb * b⁻¹) * b ∈ B A z := mul_mem (mem_sup_left hxbA) hbB
+    have hmemB : (xb * b⁻¹) * b ∈ B A z := mul_mem (Subgroup.mem_sup_left hxbA) hbB
     calc e3psi φ ⟨xb, hxbR⟩
         = e3psi φ ⟨(xb * b⁻¹) * b, h.B_le_R₀ hmemB⟩ := by
             congr 1
             apply Subtype.ext
             exact heq
-      _ = e3psi φ (⟨xb * b⁻¹, h.B_le_R₀ (mem_sup_left hxbA)⟩ * ⟨b, hbR⟩) := rfl
-      _ = e3psi φ ⟨xb * b⁻¹, h.B_le_R₀ (mem_sup_left hxbA)⟩ + e3psi φ ⟨b, hbR⟩ :=
+      _ = e3psi φ (⟨xb * b⁻¹, h.B_le_R₀ (Subgroup.mem_sup_left hxbA)⟩ * ⟨b, hbR⟩) := rfl
+      _ = e3psi φ ⟨xb * b⁻¹, h.B_le_R₀ (Subgroup.mem_sup_left hxbA)⟩ + e3psi φ ⟨b, hbR⟩ :=
             e3psi_mul φ _ _
       _ = 0 + e3psi φ ⟨b, hbR⟩ := by rw [e3psi_A h φ hφA hxbA]
       _ = e3psi φ ⟨b, hbR⟩ := zero_add _
@@ -1133,7 +1114,7 @@ private theorem e3phi'_A (h : Hyp G L A T z t) (h2 : E2Facts L A z)
   unfold e3phi'
   have hψ : e3psi φ ⟨a, e3_A_le_R₀ h ha⟩ = 0 := e3psi_A h φ hφA ha
   have hδ : delta z a = 1 :=
-    (h.delta_eq_one_iff h2 (e3_A_le_R₀ h ha)).mpr (mem_sup_left ha)
+    (h.delta_eq_one_iff h2 (e3_A_le_R₀ h ha)).mpr (Subgroup.mem_sup_left ha)
   have hδ' : (⟨delta z a, h2.delta_mem (e3_A_le_R₀ h ha)⟩ : ↥A) = 1 := by
     apply Subtype.ext
     show delta z a = ((1 : ↥A) : G)

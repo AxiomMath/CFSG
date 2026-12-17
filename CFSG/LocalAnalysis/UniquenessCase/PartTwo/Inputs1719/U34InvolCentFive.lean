@@ -22,7 +22,7 @@ theorem k_U34InvolCentFive_holds :
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hSC : CFSG.Open.StatedClassicalModel X .PSU 3 2 2 :=
     CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX
-  obtain ⟨eU⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel le_rfl hSC
+  obtain ⟨eU⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated le_rfl hSC
   have hB0 : CFSG.Open.fusionBenderBorel (CFSG.Open.PSU3 2 2) (2 ^ 2) 3 :=
     CFSG.Open.bender_psu3_borel_full 2 (by norm_num)
   have hB : CFSG.Open.fusionBenderBorel X (2 ^ 2) 3 := hB0.map_mulEquiv eU.symm

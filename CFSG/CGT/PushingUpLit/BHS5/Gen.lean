@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourTwoA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,26 +30,6 @@ theorem conjSub_of_mem {G : Type*} [Group G] {t : G} {M : Subgroup G} (ht : t �
 section Gen
 
 variable [Finite V] {P T M : Subgroup (MulAut V)} {D : Set (Subgroup (MulAut V))}
-
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, g = h * k}
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * (k * h' * k⁻¹), H.mul_mem hh ?_, k * k', K.mul_mem hk hk', by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hK hk) h').1 hh'
-        exact this
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨k⁻¹ * h⁻¹ * k, ?_, k⁻¹, K.inv_mem hk, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hK (K.inv_mem hk)) h⁻¹).1 (H.inv_mem hh)
-        simpa using this }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-  exact hle hg
 
 omit [Finite V] in
 theorem iSup_normalized (h : Hyp41 P D) :
@@ -104,7 +85,7 @@ theorem hyp43_gen (h : Hyp43 P D T M) (hPT : P = (⨆ A ∈ D, A) ⊔ T) :
     refine Set.Subset.antisymm (fun A hA => ?_) (fun A hA => hA.1)
     refine ⟨hA, fun g hg => ?_⟩
     have hTN : T ≤ Subgroup.normalizer (P' : Set (MulAut V)) := h.syl.1.trans hnorm
-    obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_mem_sup hTN (hPT ▸ hg)
+    obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_sup hTN (hPT ▸ hg)
     have hcore : A ∈ dCore P' D (P' ⊓ M) := hD ▸ hA
     have h1 : A ≤ conjSub a (P' ⊓ M) := hcore.2 a ha
     rw [conjSub_mul, conjSub_of_mem (h.le_M ht)]

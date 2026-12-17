@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.UnitaryNode
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 

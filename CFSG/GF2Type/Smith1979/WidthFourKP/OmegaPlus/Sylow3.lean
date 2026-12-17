@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Orbit
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Commutant
 public import CFSG.LargeExtraspecial.S14NQNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -164,7 +165,7 @@ theorem eq_of_le_Rbar_card_nine (hCE : CentralExtInput.{0}) (hw : S.width = 4) (
     apply (resV_eq_one_iff (t := t) H.conj_mem (y⁻¹ * ⟨x', hx'R⟩)).mp
     rw [map_mul, map_inv, hyφ, inv_mul_cancel]
   rw [hN] at hker
-  rcases eq_one_or_eq_of_mem_zpowers (mul_self_of_mem_Lbar S H.conj_mem ht) hker with hw | hw
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_of_mem_Lbar S H.conj_mem ht) hker with hw | hw
   · have hw' : (y : S.O)⁻¹ * x' = 1 := by simpa using hw
     have hx'y : x' = (y : S.O) := (inv_mul_eq_one.mp hw').symm
     rw [hx'y]

@@ -77,15 +77,16 @@ theorem ringKrullDim_le_of_finite_fiber [IsAlgClosed k] {R S : Type v} [CommRing
   have : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing k R
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
   have halg : ∀ r : R, algebraMap R S r = φ r := fun _ => rfl
-  let P : Ideal S := RingHom.ker s
-  let p : Ideal R := RingHom.ker (s.comp φ)
+  let P : Ideal S := RingHom.ker s.toRingHom
+  let p : Ideal R := RingHom.ker (s.comp φ).toRingHom
   have hsurj : Function.Surjective s := fun c => ⟨algebraMap k S c, s.commutes c⟩
   have hsurj' : Function.Surjective (s.comp φ) := fun c => ⟨algebraMap k R c, (s.comp φ).commutes c⟩
   have hPmax : P.IsMaximal := RingHom.ker_isMaximal_of_surjective _ hsurj
   have hpmax : p.IsMaximal := RingHom.ker_isMaximal_of_surjective _ hsurj'
   have : P.LiesOver p := ⟨by
     ext r
-    simp only [Ideal.mem_comap, RingHom.mem_ker, P, p, AlgHom.comp_apply, halg]⟩
+    simp only [Ideal.mem_comap, RingHom.mem_ker, P, p, AlgHom.toRingHom_eq_coe,
+      AlgHom.coe_toRingHom, AlgHom.comp_apply, halg]⟩
   have h1 := Ideal.height_le_height_add_of_liesOver p P
   set I : Ideal S := p.map (algebraMap R S) with hI
   have hIP : I ≤ P := Ideal.map_le_iff_le_comap.mpr (Ideal.LiesOver.over (P := P) (p := p)).le
@@ -95,7 +96,8 @@ theorem ringKrullDim_le_of_finite_fiber [IsAlgClosed k] {R S : Type v} [CommRing
       (fun z => ⟨z.comp (Ideal.Quotient.mkₐ k I), ?_⟩) ?_
     · refine AlgHom.ext fun r => ?_
       have hr : r - algebraMap k R ((s.comp φ) r) ∈ p := by
-        rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self,
+        rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+          AlgHom.commutes, Algebra.algebraMap_self,
           RingHom.id_apply, sub_self]
       have hmemI : φ (r - algebraMap k R ((s.comp φ) r)) ∈ I :=
         Ideal.mem_map_of_mem (algebraMap R S) hr

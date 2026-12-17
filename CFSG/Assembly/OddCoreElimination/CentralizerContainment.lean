@@ -4,6 +4,10 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentPreferred
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,26 +19,6 @@ namespace CentralizerContainment
 
 variable {G : Type*} [Group G]
 
-private theorem not_isCyclic_of_elemAbelian_two {B : Subgroup G} (hB : IsElemAbelian 2 B)
-    (hcard : 4 ≤ Nat.card B) : ¬ IsCyclic B := by
-  intro hcyc
-  let : IsCyclic B := hcyc
-  obtain ⟨b, hb⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := B)
-  have hbpow : b ^ 2 = 1 := Subtype.ext (hB.2 b.val b.property)
-  have hdvd : Nat.card B ∣ 2 := hb ▸ orderOf_dvd_of_pow_eq_one hbpow
-  have hle := Nat.le_of_dvd (by decide : 0 < 2) hdvd
-  omega
-
-private theorem isPGroup_of_elemAbelian_two {B : Subgroup G} (hB : IsElemAbelian 2 B) :
-    IsPGroup 2 B := CFSG.Open.IsElemAbelian.isPGroup hB
-
-private theorem conj_mem_involutionOddCore {u a h : G}
-    (ha : a ∈ Subgroup.centralizer ({u} : Set G)) (hh : h ∈ involutionOddCore u) :
-    a * h * a⁻¹ ∈ involutionOddCore u := by
-  obtain ⟨h₀, hh₀, rfl⟩ := hh
-  exact ⟨⟨a, ha⟩ * h₀ * ⟨a, ha⟩⁻¹,
-    (CFSG.Assembly.oddCore_normal _).conj_mem h₀ hh₀ ⟨a, ha⟩, rfl⟩
-
 variable [Finite G]
 
 private theorem le_of_inf_centralizer_le {U Y W : Subgroup G} (hU : IsElemAbelian 2 U)
@@ -44,7 +28,7 @@ private theorem le_of_inf_centralizer_le {U Y W : Subgroup G} (hU : IsElemAbelia
     Y ≤ W := by
   let : IsMulCommutative U := hU.1
   let : CommGroup U := IsMulCommutative.instCommGroup
-  let : Fact (IsPGroup 2 U) := ⟨isPGroup_of_elemAbelian_two hU⟩
+  let : Fact (IsPGroup 2 U) := ⟨Quasithin.G92.isPGroup_two_of_elem hU⟩
   let : MulDistribMulAction U Y := MulDistribMulAction.compHom Y (Subgroup.inclusion hUY)
   have hgen := CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action
     (G := Y) (A := U) 2 (by simpa only [Nat.coprime_two_left] using hY)
@@ -89,7 +73,7 @@ private theorem mem_of_mem_inf_centralizer {U Y W : Subgroup G} (hU2 : IsPGroup 
     have haY := hUY a.2
     have h1 : (a : G) * (x * y⁻¹) * (a : G)⁻¹ ∈ H :=
       Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp haY _).mp hxY,
-        conj_mem_involutionOddCore (hUu a.2) hxO⟩
+        ClassicalInvolution.Balance.conj_mem_involutionOddCore (hUu a.2) hxO⟩
     have h2 : (a : G) * y * (a : G)⁻¹ * y⁻¹ ∈ H := by
       refine Subgroup.mem_inf.mpr ⟨Y.mul_mem ((Subgroup.mem_normalizer_iff.mp haY y).mp hy)
         (Y.inv_mem hy), ?_⟩
@@ -124,12 +108,6 @@ private theorem twoCore_le_map_sylow_inf {X : Type*} [Group X] [Finite X] (SX : 
   obtain ⟨s, hs, rfl⟩ := h hq
   exact ⟨s, Subgroup.mem_inf.mpr ⟨hs, hq⟩, rfl⟩
 
-private theorem normalizer_sylow_inf_sup_eq_top {X : Type*} [Group X] [Finite X]
-    (SX : Sylow 2 X) (F : Subgroup X) [F.Normal] :
-    Subgroup.normalizer (((SX : Subgroup X) ⊓ F : Subgroup X) : Set X) ⊔ F = ⊤ := by
-  have h := Sylow.normalizer_sup_eq_top (CFSG.QuasiDihedralFusion.sylowInfNormal SX F)
-  rwa [CFSG.QuasiDihedralFusion.sylowInfNormal_coe, Subgroup.subgroupOf_map_subtype] at h
-
 end CentralizerContainment
 
 open CentralizerContainment
@@ -157,7 +135,7 @@ theorem centralInvolutionCentralizer : CentralInvolutionCentralizerStatement := 
     rwa [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at h
   have hQR : pCore 2 (C ⧸ oddCore C) ≤ R.map π := twoCore_le_map_sylow_inf SC
   have hfrattini : Subgroup.normalizer (R : Set C) ⊔ F = ⊤ :=
-    normalizer_sylow_inf_sup_eq_top SC F
+    CentralizerContainment.normalizer_sylow_inf_sup_eq_top SC F
   have hOW : involutionOddCore z ≤ W := hcore z hzU hz1
   have hWN : W ≤ Subgroup.normalizer (W : Set G) := Subgroup.le_normalizer
   have hU2 : IsPGroup 2 U := fun b =>
@@ -235,16 +213,16 @@ theorem centralInvolutionCentralizer : CentralInvolutionCentralizerStatement := 
           rw [map_commutatorElement, commutatorElement_def]
           exact mul_mem ((pCore_normal_assembly 2 _).conj_mem _ hrQ _) (inv_mem hrQ)
         have hodd : Odd (orderOf (π ⁅y₀, r⁆)) := by
-          refine Odd.of_dvd_nat (odd_orderOf_of_mem hYodd hyr) ((orderOf_map_dvd π _).trans ?_)
+          refine Odd.of_dvd_nat (ABGTheoremB.odd_orderOf_of_mem hYodd hyr) ((orderOf_map_dvd π _).trans ?_)
           exact dvd_of_eq (Subgroup.orderOf_coe ⁅y₀, r⁆).symm
-        have h1 := eq_one_of_mem_of_odd_orderOf (pCore_isPGroup_assembly 2 _) hπ hodd
+        have h1 := eq_one_of_odd_of_mem (pCore_isPGroup_assembly 2 _) hπ hodd
         rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
         exact h1.symm
       have hQ : π y₀ ∈ pCore 2 (C ⧸ oddCore C) := hchar hcent
       have hodd : Odd (orderOf (π y₀)) := by
-        refine Odd.of_dvd_nat (odd_orderOf_of_mem hYodd hy) ((orderOf_map_dvd π _).trans ?_)
+        refine Odd.of_dvd_nat (ABGTheoremB.odd_orderOf_of_mem hYodd hy) ((orderOf_map_dvd π _).trans ?_)
         exact dvd_of_eq (Subgroup.orderOf_coe y₀).symm
-      have h1 := eq_one_of_mem_of_odd_orderOf (pCore_isPGroup_assembly 2 _) hQ hodd
+      have h1 := eq_one_of_odd_of_mem (pCore_isPGroup_assembly 2 _) hQ hodd
       exact hOW ⟨y₀, (QuotientGroup.eq_one_iff _).mp h1, rfl⟩
     have hYu : ∀ u ∈ U, u ≠ 1 → ∀ y ∈ Y, y ∈ Subgroup.centralizer ({u} : Set G) → y ∈ W := by
       intro u hu hu1 y hy hyu

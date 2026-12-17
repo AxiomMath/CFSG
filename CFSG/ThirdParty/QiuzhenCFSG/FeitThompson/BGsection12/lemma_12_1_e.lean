@@ -17,38 +17,14 @@ section Section12
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_normal_of_derivedSubgroup_le
-    {R : Type*} [Group R] (N : Subgroup R) (hder : derivedSubgroup R ≤ N) :
-    N.Normal := by
-  refine Subgroup.Normal.mk ?_
-  intro n hn g
-  have hcomm : ⁅g, n⁆ ∈ derivedSubgroup R := by
-    change ⁅g, n⁆ ∈ Subgroup.derivedSeries R 1
-    rw [Subgroup.derivedSeries_one]
-    exact Subgroup.commutator_mem_commutator
-      (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R)) (by simp) (by simp)
-  have hconj_eq : g * n * g⁻¹ = ⁅g, n⁆ * n := by
-    rw [commutatorElement_def]
-    group
-  rw [hconj_eq]
-  exact N.mul_mem (hder hcomm) hn
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_normalIn_of_ambientDerivedSubgroup_le
     {H K : Subgroup G} (hKH : K ≤ H) (hder : ambientDerivedSubgroup H ≤ K) :
     section10NormalIn K H := by
   refine ⟨hKH, ?_⟩
-  apply section12_normal_of_derivedSubgroup_le
+  apply CFSG.normal_of_derivedSubgroup_le
   intro x hx
   change (x : G) ∈ K
   exact hder (Subgroup.mem_map_of_mem H.subtype hx)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_isPiSubgroup_of_hall
-    {R : Type*} [Group R] {π : Set Nat.Primes} {H : Subgroup R}
-    (hH : IsHallSubgroup π H) :
-    IsPiSubgroup (G := R) π H :=
-  hH.p_in_pi_of_p_dvd_card
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_isPiSubgroup_map
@@ -107,7 +83,7 @@ public theorem CFSG.section12_normal_piSubgroup_le_hall
     K ≤ L := by
   classical
   let KL : Subgroup R := L ⊔ K
-  have hLπ : IsPiSubgroup (G := R) π L := section12_isPiSubgroup_of_hall hLHall
+  have hLπ : IsPiSubgroup (G := R) π L := IsHallSubgroup.isPiSubgroup hLHall
   have hKLπ : IsPiSubgroup (G := R) π KL := by
     simpa [KL] using section12_isPiSubgroup_sup_of_normal_right hLπ hKπ
   have hKLHall : IsHallSubgroup π KL := by
@@ -130,7 +106,7 @@ private theorem CFSG.section12_nilpotent_ambientDerivedSubgroup_of_le
       ambientDerivedSubgroup H :=
     Subgroup.subgroupOfEquivOfLe
       (H := ambientDerivedSubgroup H) (K := ambientDerivedSubgroup K)
-      (section12_ambientDerivedSubgroup_mono hHK)
+      (CFSG.section10_ambientDerivedSubgroup_le_of_le hHK)
   have : Group.IsNilpotent (ambientDerivedSubgroup K) := hnilK
   have hsubnil :
       Group.IsNilpotent ((ambientDerivedSubgroup H).subgroupOf (ambientDerivedSubgroup K)) :=
@@ -153,9 +129,9 @@ public theorem CFSG.section12_E1_hall_in_E
   refine isHallSubgroup_of (G := E) (section12Tau1Primes M) (E₁.subgroupOf E) ?_ ?_
   · intro p hp
     have hcardE : Nat.card (E₁.subgroupOf E) = Nat.card E₁ :=
-      natCard_subgroupOf_eq _ _ (hE1E12.trans hE12E)
+      CFSG.rankThree_card_subgroupOf_eq _ _ (hE1E12.trans hE12E)
     have hcardE12 : Nat.card (E₁.subgroupOf E₁₂) = Nat.card E₁ :=
-      natCard_subgroupOf_eq _ _ hE1E12
+      CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12
     exact hHallE1.p_in_pi_of_p_dvd_card p (by simpa [hcardE, hcardE12] using hp)
   · intro p hpτ1 hpidx
     change p.val ∣ E₁.relIndex E at hpidx
@@ -184,9 +160,9 @@ public theorem CFSG.section12_E2_hall_in_E
   refine isHallSubgroup_of (G := E) (section12Tau2Primes M) (E₂.subgroupOf E) ?_ ?_
   · intro p hp
     have hcardE : Nat.card (E₂.subgroupOf E) = Nat.card E₂ :=
-      natCard_subgroupOf_eq _ _ (hE2E12.trans hE12E)
+      CFSG.rankThree_card_subgroupOf_eq _ _ (hE2E12.trans hE12E)
     have hcardE12 : Nat.card (E₂.subgroupOf E₁₂) = Nat.card E₂ :=
-      natCard_subgroupOf_eq _ _ hE2E12
+      CFSG.rankThree_card_subgroupOf_eq _ _ hE2E12
     exact hHallE2.p_in_pi_of_p_dvd_card p (by simpa [hcardE, hcardE12] using hp)
   · intro p hpτ2 hpidx
     change p.val ∣ E₂.relIndex E at hpidx
@@ -253,55 +229,12 @@ private theorem CFSG.section12_no_tau1_prime_dvd_derivedSubgroup
     have hxDerH : (x : G) ∈ ambientDerivedSubgroup H :=
       Subgroup.mem_map_of_mem H.subtype hxD
     have hxDerM : (x : G) ∈ ambientDerivedSubgroup M :=
-      section12_ambientDerivedSubgroup_mono hHM hxDerH
+      CFSG.section10_ambientDerivedSubgroup_le_of_le hHM hxDerH
     have hxInf : (x : G) ∈ E₁ ⊓ ambientDerivedSubgroup M := ⟨hxE1, hxDerM⟩
     have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by
       simpa [hInfBot] using hxInf
     exact Subtype.ext (by simpa using hxbot)
   exact hPmap_ne_bot (le_bot_iff.mp hPmap_le_bot)
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
-    {R : Type*} [Group R] [Finite R] {π : Set Nat.Primes}
-    {H N : Subgroup R} [N.Normal] {p : ℕ} [Fact p.Prime]
-    (hNp : IsPGroup p N) (hHall : IsHallSubgroup π H)
-    (hp_mem : (⟨p, Fact.out⟩ : Nat.Primes) ∈ π) :
-    N ≤ H := by
-  classical
-  let PH : Sylow p H := Classical.choice (Sylow.nonempty (p := p) (G := H))
-  let Psub : Subgroup R := (PH : Subgroup H).map H.subtype
-  have hPsub_p : IsPGroup p Psub := by
-    simpa [Psub] using
-      (IsPGroup.map (p := p) (H := (PH : Subgroup H)) PH.isPGroup H.subtype)
-  have hp_not_dvd_Hindex : ¬ p ∣ H.index := by
-    intro hp_dvd
-    exact (hHall.p_in_pi_of_p_dvd_index ⟨p, Fact.out⟩ hp_dvd) hp_mem
-  have hp_not_dvd_PHindex : ¬ p ∣ (PH : Subgroup H).index := PH.not_dvd_index
-  have hp_not_dvd_Psubindex : ¬ p ∣ Psub.index := by
-    have hidx : Psub.index = (PH : Subgroup H).index * H.index := by
-      simpa [Psub] using (Subgroup.index_map_subtype (K := (PH : Subgroup H)))
-    rw [hidx]
-    exact Nat.Prime.not_dvd_mul Fact.out hp_not_dvd_PHindex hp_not_dvd_Hindex
-  let S : Sylow p R := IsPGroup.toSylow (p := p) hPsub_p hp_not_dvd_Psubindex
-  have hS_le_H : (S : Subgroup R) ≤ H := by
-    intro x hx
-    change x ∈ Psub at hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact y.2
-  obtain ⟨Q, hNQ⟩ := IsPGroup.exists_le_sylow (p := p) hNp
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq R Q S
-  have hN_le_gQ : N ≤ ((g • Q : Sylow p R) : Subgroup R) := by
-    intro n hn
-    rw [Sylow.coe_subgroup_smul]
-    refine (Subgroup.mem_pointwise_smul_iff_inv_smul_mem (a := MulAut.conj g)
-      (S := (Q : Subgroup R)) (x := n)).2 ?_
-    have hconj : g⁻¹ * n * g ∈ N := by
-      simpa using ((inferInstance : N.Normal).conj_mem n hn g⁻¹)
-    have hQ : g⁻¹ * n * g ∈ (Q : Subgroup R) := hNQ hconj
-    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hQ
-  have hN_le_S : N ≤ (S : Subgroup R) := by
-    simpa [hg] using hN_le_gQ
-  exact le_trans hN_le_S hS_le_H
 
 omit [IsMinCE G] in
 private theorem CFSG.section12_ambientDerivedSubgroup_E12_le_E2
@@ -323,7 +256,7 @@ private theorem CFSG.section12_ambientDerivedSubgroup_E12_le_E2
     have hpE12 : p.val ∣ Nat.card E₁₂ :=
       hpD.trans (Subgroup.card_subgroup_dvd_card (derivedSubgroup E₁₂))
     have hpE12sub : p.val ∣ Nat.card (E₁₂.subgroupOf E) := by
-      simpa [natCard_subgroupOf_eq _ _ hE12E] using hpE12
+      simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE12E] using hpE12
     have hpτ12 : p ∈ section12Tau1Primes M ∪ section12Tau2Primes M :=
       hHallE12.p_in_pi_of_p_dvd_card p hpE12sub
     rcases hpτ12 with hpτ1 | hpτ2
@@ -338,11 +271,11 @@ private theorem CFSG.section12_ambientDerivedSubgroup_E12_le_E2
     section12_normal_piSubgroup_le_hall (K := derivedSubgroup E₁₂)
       (L := E₂.subgroupOf E₁₂) hD12π2 hHallE2
   intro x hx
-  have hxE12 : x ∈ E₁₂ := section12_ambientDerivedSubgroup_le hx
+  have hxE12 : x ∈ E₁₂ := CFSG.section15_ambientDerived_le hx
   let x12 : E₁₂ := ⟨x, hxE12⟩
   have hxD12 : x12 ∈ derivedSubgroup E₁₂ := by
     have hxsub : x12 ∈ (ambientDerivedSubgroup E₁₂).subgroupOf E₁₂ := hx
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hxsub
+    simpa [CFSG.section15_ambientDerived_subgroupOf_eq] using hxsub
   exact hD12_le_E2sub hxD12
 
 omit [Finite G] [IsMinCE G] in
@@ -384,7 +317,7 @@ private theorem CFSG.section12_E12_eq_E1_sup_E2
         Subgroup.index_mul_card (H := K12)
       exact hmul ▸ dvd_mul_of_dvd_left hpidx _
     have hpE12sub : p.val ∣ Nat.card (E₁₂.subgroupOf E) := by
-      simpa [natCard_subgroupOf_eq _ _ hE12E] using hpE12
+      simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE12E] using hpE12
     have hpτ12 : p ∈ section12Tau1Primes M ∪ section12Tau2Primes M :=
       hHallE12.p_in_pi_of_p_dvd_card p hpE12sub
     rcases hpτ12 with hpτ1 | hpτ2
@@ -552,11 +485,11 @@ private theorem CFSG.section12_ambientDerivedSubgroup_E_le_E2_sup_E3
     section12_normal_piSubgroup_le_hall (K := derivedSubgroup E)
       (L := (E₂ ⊔ E₃).subgroupOf E) hDπ23 hHallK23
   intro x hx
-  have hxE : x ∈ E := section12_ambientDerivedSubgroup_le hx
+  have hxE : x ∈ E := CFSG.section15_ambientDerived_le hx
   let xE : E := ⟨x, hxE⟩
   have hxD : xE ∈ derivedSubgroup E := by
     have hxsub : xE ∈ (ambientDerivedSubgroup E).subgroupOf E := hx
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hxsub
+    simpa [CFSG.section15_ambientDerived_subgroupOf_eq] using hxsub
   exact hD_le_K23sub hxD
 
 omit [Finite G] [IsMinCE G] in
@@ -668,7 +601,7 @@ public theorem CFSG.section12_sylow_inf_center_eq_bot_of_le_commutator
   have hcopKPloc : Nat.Coprime (Nat.card K) (Nat.card Ploc) := by
     simpa [hKcomp.index_eq_card] using hcopPloc.symm
   have hcompl : IsCompl (fixedPointSubgroup K Ploc) (commutatorAction (A := K) (G := Ploc)) :=
-    proposition_1_6_d (G := Ploc) (A := K) hPloc_solv hcopKPloc hPloc_comm
+    CFSG.isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative (G := Ploc) (A := K) hPloc_solv hcopKPloc hPloc_comm
   have hfixed_bot : fixedPointSubgroup K Ploc = ⊥ := by
     apply eq_bot_iff.2
     intro x hx

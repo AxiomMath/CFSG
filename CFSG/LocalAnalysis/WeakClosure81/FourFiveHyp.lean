@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,34 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise
-
-private theorem fourFive_map_centralizer_eq {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (L : Subgroup Q) :
-    (Subgroup.centralizer (L : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ((L.map e.toMonoidHom : Subgroup Q') : Set Q') := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change ∀ l ∈ L, l * y = y * l at hy
-    change ∀ l ∈ L.map e.toMonoidHom, l * e y = e y * l
-    intro l hl
-    obtain ⟨k, hk, rfl⟩ := hl
-    change e.toMonoidHom k * e.toMonoidHom y = e.toMonoidHom y * e.toMonoidHom k
-    rw [← map_mul, ← map_mul, hy k hk]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    change ∀ l ∈ L.map e.toMonoidHom, l * x = x * l at hx
-    change ∀ k ∈ L, k * e.symm x = e.symm x * k
-    intro k hk
-    apply e.injective
-    rw [map_mul, map_mul]
-    simpa using hx (e k) ⟨k, hk, rfl⟩
-
-private theorem fourFive_isComponentOf_map {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    {L K : Subgroup Q} (h : IsComponentOf L K) :
-    IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map e.toMonoidHom,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupMap e L).symm h.2.2⟩
 
 theorem fourFive_fas_mulEquiv {j : ℕ} {R R' : Type} [Group R] [Finite R] [Group R'] [Finite R']
     (e : R ≃* R') (h : fourFiveFAS j R) : fourFiveFAS j R' := by
@@ -64,7 +38,7 @@ theorem fourFive_fas_mulEquiv {j : ℕ} {R R' : Type} [Group R] [Finite R] [Grou
         e.symm.injective).mp hbotA)
   have hTmap : T.map e.toMonoidHom = T' := by
     rw [hTdef]
-    simpa [MulEquiv.symm_symm] using E1.Eleven.map_map_symm e.symm T'
+    simpa [MulEquiv.symm_symm] using map_symm_map_mulEquiv e.symm T'
   have hΩmap : Subgroup.map e.toMonoidHom '' Ω = Ω' := by
     rw [hΩdef]
     simpa [MulEquiv.symm_symm] using E1.Eleven.image_map_symm e.symm Ω'
@@ -125,7 +99,7 @@ theorem fourFive_autC_map {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
       (F12.autC S L).map e.toMonoidHom := by
   simp only [F12.autC]
   rw [Subgroup.map_inf _ _ _ e.injective, fourFive_autNL_map e S L,
-    fourFive_map_centralizer_eq e L]
+    map_centralizer_subgroup e L]
 
 theorem fourFive_autQuot_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
     (S L : Subgroup Q) :
@@ -179,10 +153,10 @@ theorem fourFive_compFAS_mulEquiv {j : ℕ} {Q Q' : Type} [Group Q] [Finite Q] [
   set L := L'.map e.symm.toMonoidHom with hLdef
   have hXmap : X.map e.toMonoidHom = X' := by
     rw [hXdef]
-    simpa [MulEquiv.symm_symm] using E1.Eleven.map_map_symm e.symm X'
+    simpa [MulEquiv.symm_symm] using map_symm_map_mulEquiv e.symm X'
   have hLmap : L.map e.toMonoidHom = L' := by
     rw [hLdef]
-    simpa [MulEquiv.symm_symm] using E1.Eleven.map_map_symm e.symm L'
+    simpa [MulEquiv.symm_symm] using map_symm_map_mulEquiv e.symm L'
   have hXnorm : X.Normal :=
     (MulEquiv.normal_map_iff (f := e.symm) (H := X')).mpr hXn
   have hXbot : X ≠ ⊥ := by

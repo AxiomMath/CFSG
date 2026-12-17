@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Co13ThreeB
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporCo15
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Three
 public import Certificates.Certificate10146
+import Certificates.Kernel.Co1ThreeK.GlueNodes
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -21,7 +23,7 @@ section EQ
 
 theorem card_T : Nat.card eSplit.T = 729 := by
   rw [SplitData.T, MonoidHom.range_eq_map, Subgroup.card_map_of_injective eSplit.φ_injective,
-    Subgroup.card_top, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.card_vec, aGA_length]
+    Subgroup.card_top, ggKGTr_card_multiplicative, aGA_length]
   norm_num
 
 theorem le_T {A : Subgroup ↥GA}
@@ -42,7 +44,7 @@ theorem comps_threeB (xA : ↥GA) (hx : MRep (CFSG.HardMathSupport.Dickson.I271.
       Nat.card ↥(Subgroup.closure ({(xA : GL24), (zA : GL24)} : Set GL24)) = 9 ∧
       ∃ K : Subgroup ↥GA, GLAPComponent 3 (Subgroup.centralizer ({xA} : Set ↥GA)) K ∧
         GLAPComponent 3 (Subgroup.centralizer ({xA, zA} : Set ↥GA)) K := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
+  have := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨-, hzG, hcard, J, hJGA, hJ1, hJ2, hJn, hq, h3⟩ := threeB_data_center hx
   refine ⟨⟨_, hzG⟩, rfl, hcard, J.subgroupOf GA, ?_, ?_⟩
   · refine Co15.glaPComponent_subgroupOf GA Nat.prime_three {xA} hJGA ?_ ?_ hq h3
@@ -75,7 +77,7 @@ theorem plane_data :
       ∃ K : Subgroup ↥GA, GLAPComponent 3 (Subgroup.centralizer ({root 1} : Set ↥GA)) K ∧
         GLAPComponent 3 (Subgroup.centralizer ({root 1, zA} : Set ↥GA)) K := by
   have hx : MRep (CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeB.rootRows3B ())
-      ((root 1 : ↥GA) : GL24) := wordL_rep _
+      ((root 1 : ↥GA) : GL24) := CertificateChecks.KernelCo1ThreeK.wordL_repK _
   obtain ⟨zA, hzA, hcard, K, hK1, hK2⟩ := comps_threeB (root 1) hx
   obtain ⟨n, hn1, hnz⟩ := Certificates.certificate10146.2
   have hz : zA = ⟨kG CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeB.ext 91, kG_mem _ 91⟩ :=
@@ -84,13 +86,8 @@ theorem plane_data :
   rw [← eSplit.T_eq_closure] at hn1
   exact ⟨n, zA, hn1, hnz, hcard, K, hK1, hK2⟩
 
-theorem card_Qg_full : Nat.card Qg = 3 ^ (Nat.card ↥GA).factorization 3 := by
-  have h := factorization_card_GA
-  rw [Subgroup.card_top] at h
-  rw [card_Qg, h]
-
 theorem kd264RowData_Co1_three : KD264RowData 3 ↥GA := by
-  have := CFSG.Sporadic.Co1Schreier.finite_GA
+  have := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨n, zA, hyT, hzT, hcard, K, hK1, hK2⟩ := plane_data
   rw [← Co15.card_closure_pair_subtype] at hcard
   exact Co15.kd264RowData_three_of_plane card_Qg_full eSplit.T_elemAbelian
@@ -105,14 +102,14 @@ set_option maxRecDepth 100000 in
 theorem kd264SporAt_Co1_three
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     KD264SporAt 3 .Co1 := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have e : CFSG.Blueprint.NativeSporadic.Co1 ≃* ↥GA := CFSG.Sporadic.Co1Block.co1MatEquiv
   have : IsSimpleGroup ↥GA :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co1.isSimpleGroup_Co1 e.symm
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv
-  have hp : ¬ (Nat.card ↥GA).Prime := by rw [card_GA_eq]; norm_num
+  have hp : ¬ (Nat.card ↥GA).Prime := by rw [Sporadic.Co1Schreier.card_GA]; norm_num
   have hnc : ∃ x y : ↥GA, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥GA) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥GA) hp
   have hb : ↥GA ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group := e.symm.trans b
   have hrd : KD264RowData 3 ↥GA := kd264RowData_Co1_three
   refine kd264SporAt_of_model (p := 3) (s := .Co1) (Q := ↥GA) hOut Nat.prime_three (by decide) ?_

@@ -3,6 +3,7 @@ module
 public import CFSG.Open.LocalVocabulary
 import CFSG.Walter.Cited.HuppertBasic
 import CFSG.GroupTheory.CoprimeActionSupport.CoprimeAutomorphismFixedQuotientLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -538,7 +539,7 @@ theorem centralizes_of_a4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 
   exact h'.symm
 
 omit [Finite G] in
-private lemma isElemAbelian_comm {W : Subgroup G} (hW : CFSG.Open.IsElemAbelian 2 W) :
+public lemma isElemAbelian_comm {W : Subgroup G} (hW : CFSG.Open.IsElemAbelian 2 W) :
     ∀ x y : ↥W, x * y = y * x :=
   hW.1.is_comm.comm
 
@@ -589,16 +590,6 @@ private lemma normHom_apply {W : Subgroup G} {e : G} (heW : e ∈ Subgroup.norma
     normHom W e heW hcomm x = x * ((Subgroup.normalizerMonoidHom W) ⟨e, heW⟩ x) *
       (((Subgroup.normalizerMonoidHom W) ⟨e, heW⟩) ^ 2) x :=
   rfl
-
-omit [Finite G] in
-private lemma normalizerConj_pow_three {W : Subgroup G} {e : G}
-    (heW : e ∈ Subgroup.normalizer (W : Set G)) (he : e ^ 3 = 1) :
-    ((Subgroup.normalizerMonoidHom W) ⟨e, heW⟩) ^ 3 = 1 := by
-  have h : (⟨e, heW⟩ : ↥(Subgroup.normalizer (W : Set G))) ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, he]
-    rfl
-  rw [← map_pow, h, map_one]
 
 omit [Finite G] in
 private lemma normalizerConj_pow_two_apply {W : Subgroup G} {e : G}

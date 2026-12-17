@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422LocAutM12
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +42,7 @@ theorem commutes_of_step_of_odd {A B : Subgroup G} {g : G} (hodd : Odd (orderOf 
   have h3 : a' ^ orderOf g = 1 := by
     have : a' ^ orderOf g * b = 1 * b := by simpa using h2.symm
     exact mul_right_cancel this
-  have h4 : a' = 1 := eq_one_of_pow_odd hA2 h1 hodd h3
+  have h4 : a' = 1 := eq_one_of_pgroup_of_pow hA2 h1 hodd h3
   rw [h4] at hc
   calc g * b = (g * b * g⁻¹) * g := by group
     _ = b * g := by rw [hc]; simp
@@ -114,7 +117,7 @@ theorem centralizes_of_trivial_on_quotient {P E F Z : Subgroup G} (hP2 : IsPGrou
     commutes_of_step_of_odd hodd hZ2 hgZ hstepA
   have hstepB : ∀ f ∈ F, g * f * g⁻¹ * f⁻¹ ∈ E := by
     intro f hf
-    have h := card_eq_card_mul_relIndex hEF
+    have h := QuasithinUnique.C5.card_eq_card_mul_relIndex hEF
     have hEpos : 0 < Nat.card E := Nat.card_pos
     have hr1 : E.relIndex F ≠ 0 := by
       intro h0
@@ -129,7 +132,7 @@ theorem centralizes_of_trivial_on_quotient {P E F Z : Subgroup G} (hP2 : IsPGrou
     rcases hr with hr | hr
     · have hFE' : F ≤ E := Subgroup.relIndex_eq_one.mp hr
       exact hFE' (F.mul_mem ((Subgroup.mem_normalizer_iff.mp hgF f).mp hf) (F.inv_mem hf))
-    · exact conj_comm_mem_of_relIndex_two hr hgE hgF hf
+    · exact comm_mem_of_relIndex_two hr hgE hgF hf
   have hcF : ∀ f ∈ F, g * f = f * g :=
     commutes_of_step_of_odd hodd (hP2.to_le hEP) hcE hstepB
   exact commutes_of_step_of_odd hodd (hP2.to_le hFP) hcF hgtriv

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7J
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +42,7 @@ theorem inf_centralizer_le_torus
   intro z ⟨hzF, hzx⟩
   have hzx' := Subgroup.mem_centralizer_singleton_iff.mp hzx
   have hzN : z ∈ h.F ⊓ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    ⟨hzF, mem_normalizer_zpowers_of_commute hzx'⟩
+    ⟨hzF, normalizer_zpowers_of_commute hzx'⟩
   have hR : Subgroup.zpowers x ≤ c.C := (Subgroup.zpowers_le).mpr hxC
   have hR1 : Subgroup.zpowers x ≠ ⊥ := by
     rw [Ne, Subgroup.zpowers_eq_bot]
@@ -112,7 +114,7 @@ theorem not_four_dvd_card_centralizer
     omega
   have hcard : Nat.card (Subgroup.centralizer ({x'} : Set G)) =
       Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-    have := centralizer_singleton_map (MulAut.conj g) x
+    have := map_centralizer_singleton_eq (MulAut.conj g) x
     rw [MulAut.conj_apply] at this
     rw [hx'def, ← this, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   rw [← hcard]

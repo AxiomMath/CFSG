@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDiagCommonAux2
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosLiftE
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCaseLLift
 import CFSG.RankThree.PartOne.CTP.SeitzDiag
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {K : Type
 private theorem ggNSPosPE_pow_class_trivial (hC : GGSecFiveNSCornerInput) (h : GGNSLocalHyp p B Bs K f n ψ)
     {b : G} (hb : b ∈ Bs) {g : GL (Fin n) K} (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) :
     ∃ c : Kˣ, g ^ p = GeneralLinearGroup.scalar (Fin n) (c ^ p) := by
-  obtain ⟨u, hu⟩ := ggNSPosPE_lift_pow_scalar_aux h hb hg
+  obtain ⟨u, hu⟩ := ggNSPosLE_lift_pow_scalar h hb hg
   by_cases hc : ∃ c : Kˣ, u = c ^ p
   · obtain ⟨c, rfl⟩ := hc
     exact ⟨c, hu⟩
@@ -76,7 +77,7 @@ private theorem ggNSPosPE_normalized_lift_exists (hC : GGSecFiveNSCornerInput)
   obtain ⟨g, hg⟩ := h.acts b hb
   obtain ⟨c, hc⟩ := ggNSPosPE_pow_class_trivial hC h hb hg
   exact ggNSPosPE_normalize_lift (Nat.lt_of_lt_of_le (by norm_num : 0 < 4) h.four_le)
-    (ggNSPosPE_unitaryFieldData_aux h.card (ggNSPosPE_one_le_f_aux h.prime h.odd h.dvd))
+    (SeitzReduction.SymplecticPilot.ctua_unitaryFieldData h.card (ggNSPosPE_one_le_f h.prime h.odd h.dvd))
     h.dvd hg hc rfl
 
 theorem ggNSPosPE_normalized_family (hC : GGSecFiveNSCornerInput) (h : GGNSLocalHyp p B Bs K f n ψ) :

@@ -15,10 +15,6 @@ theorem le_piCore_of_normal {π : Set Nat.Primes} {N : Subgroup G} (hN : N.Norma
     (hNπ : IsPiSubgroup π N) : N ≤ piCore π G :=
   le_sSup ⟨hN, hNπ⟩
 
-theorem isPiSubgroup_map {G' : Type*} [Group G'] {π : Set Nat.Primes} {K : Subgroup G}
-    (hK : IsPiSubgroup π K) (f : G →* G') : IsPiSubgroup π (K.map f) := fun q hq =>
-  hK q (hq.trans (K.card_map_dvd f))
-
 theorem piCore_map_mulEquiv {G' : Type*} [Group G'] (π : Set Nat.Primes) (f : G ≃* G') :
     (piCore π G).map f.toMonoidHom = piCore π G' := by
   let S : Set (Subgroup G) := {K | K.Normal ∧ IsPiSubgroup π K}
@@ -157,3 +153,9 @@ theorem distinct_prime_cores_commute {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (
   exact ⟨hinf, le_bot_iff.mp (hinf ▸ Subgroup.commutator_le_inf _ _)⟩
 
 end CFSG.LocalCores
+
+end
+
+namespace CFSG.Quasithin.JonesParshall.Curtis
+
+end CFSG.Quasithin.JonesParshall.Curtis

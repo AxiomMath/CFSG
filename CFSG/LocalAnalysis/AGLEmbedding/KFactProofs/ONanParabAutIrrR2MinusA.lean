@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrR2Minus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrR2MinusATns
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrR2Pow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTorus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,19 +78,6 @@ end Tau
 
 section Main
 
-theorem mn_mem_iff_of_aut_mem {Y : Type*} [Group Y] [Finite Y] {S : Subgroup Y} {φ : MulAut Y}
-    (hφ : ∀ w ∈ S, φ w ∈ S) (w : Y) : w ∈ S ↔ φ w ∈ S := by
-  refine ⟨hφ w, fun hw => ?_⟩
-  have hle : S.map φ.toMonoidHom ≤ S := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hφ z hz
-  have heq : S.map φ.toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective φ.injective])
-  rw [← heq] at hw
-  obtain ⟨z, hz, hzw⟩ := hw
-  have : z = w := φ.injective hzw
-  rwa [← this]
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [CharP K 2] in
@@ -114,7 +104,7 @@ theorem autScalarTorus_minusE (n : ℕ) (hn4 : 4 ≤ n) (b c : K)
       (minusTailForm K b c)))) ↔ mnTauE n hn4 b c hirr w ∈ (S : Subgroup (orthElementaryGroup
         (quadTail (n - 1) (minusTailForm K b c)))) := by
     rw [hS]
-    refine mn_mem_iff_of_aut_mem (fun w hw => ?_)
+    refine mem_iff_of_aut_mem (fun w hw => ?_)
     exact mnTauE_mem_tailUnipotent n hn4 b c hirr w hw
   obtain ⟨k₁, hk₁⟩ := tail_power_map n hn b c hb hirr hr fun g hg =>
     ⟨(mnTauE n hn4 b c hirr ⟨g, tailBorel_le hg⟩).val,
@@ -168,13 +158,13 @@ theorem autScalarTorus_minusE (n : ℕ) (hn4 : 4 ≤ n) (b c : K)
       have h1 : α = MulAut.congr (mnPhi n hn4 b c hirr)
           (MulAut.congr (mnPhi n hn4 b c hirr).symm α) :=
         DFunLike.ext _ _ fun x => by simp [MulAut.congr_apply]
-      rw [h1, hαΓ, map_mul, map_pow, congr_conj]
+      rw [h1, hαΓ, map_mul, map_pow, congr_conj_eq]
       rfl
     obtain ⟨hS', hpow'⟩ := aut_pow_power_map hSτ hpow k
     refine ⟨(mnTauE n hn4 b c hirr ^ k) (mnPhi n hn4 b c hirr y), mnTauE n hn4 b c hirr ^ k,
       k₁ ^ k, ?_, hS', hpow'⟩
     rw [hα]
-    have := aut_mul_conj_mul_inv (mnTauE n hn4 b c hirr ^ k) (mnPhi n hn4 b c hirr y)
+    have := Fischer.mul_conj_mul_inv (mnTauE n hn4 b c hirr ^ k) (mnPhi n hn4 b c hirr y)
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this
 

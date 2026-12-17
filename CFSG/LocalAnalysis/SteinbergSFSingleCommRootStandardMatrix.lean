@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterTorusComplementBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -125,16 +128,6 @@ theorem axisTorus_comm_rootSL (k : Axis) {δ : antiSp K} (hδ : δ ∈ axisTorus
   · obtain ⟨s, -, hs⟩ := hδ
     rw [hs, diagMat_mul_rootMat_two]
 
-theorem eq_one_of_sq_eq_one {r : K} (h : r ^ 2 = 1) : r = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h5 : (r - 1) ^ 2 = 0 := by linear_combination h + (1 - r) * h2
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h5)
-
-omit [CharP K 2] in
-theorem eq_zero_of_mul_eq {x u v : K} (h : x * u = v * x) (huv : u ≠ v) : x = 0 := by
-  have h1 : x * (u - v) = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h1).resolve_right (sub_ne_zero.mpr huv)
-
 theorem exists_eq_two_of_comm {g : antiSp K} {s₀ : K} (hs₀ : s₀ ≠ 0) (hs₁ : s₀ ≠ 1)
     (hc : glMat (g : GL (Fin 4) K) * diagMat 1 s₀ = diagMat 1 s₀ * glMat (g : GL (Fin 4) K)) :
     ∃ δ ∈ axisTorus K .two, ∃ A : SL₂ K, g = δ * rootSLHom K .two A := by
@@ -151,16 +144,16 @@ theorem exists_eq_two_of_comm {g : antiSp K} {s₀ : K} (hs₀ : s₀ ≠ 0) (hs
     refine hs₁ (eq_one_of_sq_eq_one ?_)
     calc s₀ ^ 2 = s₀⁻¹ * s₀ := by rw [h, sq]
       _ = 1 := inv_mul_cancel₀ hs₀
-  have z01 : X 0 1 = 0 := eq_zero_of_mul_eq (by simpa using hent 0 1) hi1
-  have z02 : X 0 2 = 0 := eq_zero_of_mul_eq (by simpa using hent 0 2) hs₁
-  have z10 : X 1 0 = 0 := eq_zero_of_mul_eq (by simpa using hent 1 0) hi1.symm
-  have z12 : X 1 2 = 0 := eq_zero_of_mul_eq (by simpa using hent 1 2) hii.symm
-  have z13 : X 1 3 = 0 := eq_zero_of_mul_eq (by simpa using hent 1 3) hi1.symm
-  have z20 : X 2 0 = 0 := eq_zero_of_mul_eq (by simpa using hent 2 0) hs₁.symm
-  have z21 : X 2 1 = 0 := eq_zero_of_mul_eq (by simpa using hent 2 1) hii
-  have z23 : X 2 3 = 0 := eq_zero_of_mul_eq (by simpa using hent 2 3) hs₁.symm
-  have z31 : X 3 1 = 0 := eq_zero_of_mul_eq (by simpa using hent 3 1) hi1
-  have z32 : X 3 2 = 0 := eq_zero_of_mul_eq (by simpa using hent 3 2) hs₁
+  have z01 : X 0 1 = 0 := k328r3p_zero_of (by simpa using hent 0 1) hi1
+  have z02 : X 0 2 = 0 := k328r3p_zero_of (by simpa using hent 0 2) hs₁
+  have z10 : X 1 0 = 0 := k328r3p_zero_of (by simpa using hent 1 0) hi1.symm
+  have z12 : X 1 2 = 0 := k328r3p_zero_of (by simpa using hent 1 2) hii.symm
+  have z13 : X 1 3 = 0 := k328r3p_zero_of (by simpa using hent 1 3) hi1.symm
+  have z20 : X 2 0 = 0 := k328r3p_zero_of (by simpa using hent 2 0) hs₁.symm
+  have z21 : X 2 1 = 0 := k328r3p_zero_of (by simpa using hent 2 1) hii
+  have z23 : X 2 3 = 0 := k328r3p_zero_of (by simpa using hent 2 3) hs₁.symm
+  have z31 : X 3 1 = 0 := k328r3p_zero_of (by simpa using hent 3 1) hi1
+  have z32 : X 3 2 = 0 := k328r3p_zero_of (by simpa using hent 3 2) hs₁
   have hf : Xᵀ * minorJ K * X = minorJ K := g.2
   have f03 := congrFun (congrFun hf 0) 3
   have f12 := congrFun (congrFun hf 1) 2
@@ -198,14 +191,14 @@ theorem exists_eq_one_of_comm [Finite K] {g : antiSp K} {r₀ : K} (hr₀ : r₀
     refine hr₁ (eq_one_of_sq_eq_one ?_)
     calc r₀ ^ 2 = r₀⁻¹ * r₀ := by rw [h, sq]
       _ = 1 := inv_mul_cancel₀ hr₀
-  have z01 : X 0 1 = 0 := eq_zero_of_mul_eq (by simpa using hent 0 1) hii.symm
-  have z03 : X 0 3 = 0 := eq_zero_of_mul_eq (by simpa using hent 0 3) hii.symm
-  have z10 : X 1 0 = 0 := eq_zero_of_mul_eq (by simpa using hent 1 0) hii
-  have z12 : X 1 2 = 0 := eq_zero_of_mul_eq (by simpa using hent 1 2) hii
-  have z21 : X 2 1 = 0 := eq_zero_of_mul_eq (by simpa using hent 2 1) hii.symm
-  have z23 : X 2 3 = 0 := eq_zero_of_mul_eq (by simpa using hent 2 3) hii.symm
-  have z30 : X 3 0 = 0 := eq_zero_of_mul_eq (by simpa using hent 3 0) hii
-  have z32 : X 3 2 = 0 := eq_zero_of_mul_eq (by simpa using hent 3 2) hii
+  have z01 : X 0 1 = 0 := k328r3p_zero_of (by simpa using hent 0 1) hii.symm
+  have z03 : X 0 3 = 0 := k328r3p_zero_of (by simpa using hent 0 3) hii.symm
+  have z10 : X 1 0 = 0 := k328r3p_zero_of (by simpa using hent 1 0) hii
+  have z12 : X 1 2 = 0 := k328r3p_zero_of (by simpa using hent 1 2) hii
+  have z21 : X 2 1 = 0 := k328r3p_zero_of (by simpa using hent 2 1) hii.symm
+  have z23 : X 2 3 = 0 := k328r3p_zero_of (by simpa using hent 2 3) hii.symm
+  have z30 : X 3 0 = 0 := k328r3p_zero_of (by simpa using hent 3 0) hii
+  have z32 : X 3 2 = 0 := k328r3p_zero_of (by simpa using hent 3 2) hii
   have hf : Xᵀ * minorJ K * X = minorJ K := g.2
   have f03 := congrFun (congrFun hf 0) 3
   have f01 := congrFun (congrFun hf 0) 1
@@ -227,7 +220,7 @@ theorem exists_eq_one_of_comm [Finite K] {g : antiSp K} {r₀ : K} (hr₀ : r₀
     rw [h0, zero_mul] at e11 e13 e31 e33
     rw [← e11, ← e31] at f03
     simp at f03
-  obtain ⟨ρ, hρ⟩ := exists_sq_eq Δ
+  obtain ⟨ρ, hρ⟩ := exists_sq_K Δ
   have hρ0 : ρ ≠ 0 := by
     rintro rfl
     exact hΔ0 (by rw [← hρ]; ring)
@@ -312,14 +305,7 @@ theorem centralizer_axisTorus_eq [Finite K] (hK : 2 < Nat.card K) (k : Axis) :
     centralizer (axisTorus K k : Set (antiSp K)) = axisTorus K k ⊔ (rootSLHom K k).range := by
   refine le_antisymm (fun g hg => ?_) (sup_le (axisTorus_le_centralizer k) (range_le_centralizer k))
   obtain ⟨δ, hδ, A, rfl⟩ := (mem_centralizer_axisTorus_iff hK k).mp hg
-  exact mul_mem (mem_sup_left hδ) (mem_sup_right ⟨A, rfl⟩)
-
-theorem commutatorElement_mul_left_of_comm {Y : Type*} [Group Y] {C : Subgroup Y} {z a b : Y}
-    (hz : ∀ c ∈ C, z * c = c * z) (ha : a ∈ C) (hb : b ∈ C) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have h1 := hz _ (mul_mem (mul_mem ha hb) (inv_mem ha))
-  rw [commutatorElement_def, commutatorElement_def,
-    show z * a * b * (z * a)⁻¹ * b⁻¹ = (z * (a * b * a⁻¹)) * z⁻¹ * b⁻¹ by group, h1]
-  group
+  exact mul_mem (Subgroup.mem_sup_left hδ) (Subgroup.mem_sup_right ⟨A, rfl⟩)
 
 theorem commutatorElement_mul_right_of_comm {Y : Type*} [Group Y] {C : Subgroup Y} {z a b : Y}
     (hz : ∀ c ∈ C, z * c = c * z) (ha : a ∈ C) (hb : b ∈ C) : ⁅a, z * b⁆ = ⁅a, b⁆ := by
@@ -340,7 +326,7 @@ theorem commutator_centralizer_axisTorus [Finite K] (hK : 4 ≤ Nat.card K) (k :
     obtain ⟨δ', hδ', B, rfl⟩ := (mem_centralizer_axisTorus_iff (by omega) k).mp hy
     have hc : ∀ δ₀ ∈ axisTorus K k, ∀ c ∈ centralizer (axisTorus K k : Set (antiSp K)),
         δ₀ * c = c * δ₀ := fun δ₀ hδ₀ c hc => (mem_centralizer_iff.mp hc δ₀ hδ₀)
-    rw [commutatorElement_mul_left_of_comm (hc δ hδ) (range_le_centralizer k ⟨A, rfl⟩) hy,
+    rw [n3_commutator_central (hc δ hδ) (range_le_centralizer k ⟨A, rfl⟩) hy,
       commutatorElement_mul_right_of_comm (hc δ' hδ') (range_le_centralizer k ⟨A, rfl⟩)
         (range_le_centralizer k ⟨B, rfl⟩)]
     exact ⟨⁅A, B⁆, map_commutatorElement _ _ _⟩

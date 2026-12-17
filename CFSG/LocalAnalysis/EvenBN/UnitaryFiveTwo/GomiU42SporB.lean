@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Spor
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +44,7 @@ theorem mcl_u42Free :
     (isoInvariant_card_quotient_center _) hUi
     (u42_fails_card_quotient_center_mem (N := {7920}) (by norm_num))
     (fun G _ _ ⟨e⟩ t ht => mcl_inner_comps e t ht)
-    (fun G _ _ _ ⟨e⟩ β hβ2 hβ => mcl_outer_comps e β (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ)
+    (fun G _ _ _ ⟨e⟩ β hβ2 hβ => mcl_outer_comps e β (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ)
 
 theorem hs_u42Free :
     SporadicU42Free .HS := by

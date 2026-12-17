@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixROver
 public import CFSG.Quasithin.EmptyFaithful.SBc17FixG2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixRKer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,14 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7 CFS
 
 variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H₁ H₂ : Subgroup G}
   {t : G}
-
-theorem exists_mul_of_sup_eq_top {V : Type*} [Group V] (hc : ∀ a b : V, a * b = b * a)
-    {A B : Subgroup V} (hsup : A ⊔ B = ⊤) (v : V) : ∃ a ∈ A, ∃ b ∈ B, a * b = v := by
-  let _ : CommGroup V := { ‹Group V› with mul_comm := hc }
-  have hv : v ∈ A ⊔ B := by
-    rw [hsup]
-    exact Subgroup.mem_top v
-  exact Subgroup.mem_sup.mp hv
 
 theorem comm_mem_pCoreOf_K (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
     (hred : IsRedCE T M H PQ p) (hdec : IsDecP T M H p H₀ H₁ H₂ t) :
@@ -33,7 +28,7 @@ theorem relIndex_pCoreOf_K (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5
     (pCoreOf 2 (oTwoUpper H)).relIndex (oTwoUpper H) = 25 := by
   have h := SBc16.card_OTwoQuot_K S hp5 hred hdec
   rw [Subgroup.relIndex, show (pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H) =
-    CFSG.Open.pCore 2 ↥(oTwoUpper H) from map_subtype_subgroupOf' _, Subgroup.index_eq_card]
+    CFSG.Open.pCore 2 ↥(oTwoUpper H) from map_subtype_subgroupOf_eq _, Subgroup.index_eq_card]
   exact h
 
 theorem pow_five_mem_pCoreOf_K (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
@@ -74,8 +69,8 @@ theorem noFive_range (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p = 5)
   have hHT := hred.isHTM
   have hTH : T ≤ H := hHT.1.1
   have hHΓ : H ≤ mcOf T := S.le_mcOf hHT
-  have hTH' : IsSylowTwoOf T H := isSylowTwoOf_of_le151 S.hyp.sylow hTH
-  have hTΓ : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_le151 S.hyp.sylow (hTH.trans hHΓ)
+  have hTH' : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.sylow hTH
+  have hTΓ : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_isSylowTwo S.hyp.sylow (hTH.trans hHΓ)
   obtain ⟨c, hcC, hcn⟩ := exists_mul_mem_normalizer hTH' hTΓ hHΓ hKG hab hg
   have hcΓ : c ∈ mcOf T := hcC.1
   have hnΓ : c⁻¹ * g ∈ mcOf T := (mcOf T).mul_mem ((mcOf T).inv_mem hcΓ) hg

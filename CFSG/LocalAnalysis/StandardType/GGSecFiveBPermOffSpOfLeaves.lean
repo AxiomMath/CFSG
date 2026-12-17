@@ -34,7 +34,7 @@ theorem ggSecFiveBPermOffSpInput_of_leaves (hTBF : GGTBFixInput) (hdRoX : GGResX
     ggSecFiveBPermQTwoRecFourInput_holds ggSecFiveBPermSURecInput_holds
     (ggSecFiveBPermUniNbrInput_of_inputs hdRoX hTCJ ggLabelRigidInput_holds hTPn hA8N hraw hisoI
       hFC hdRo6bT hdRo6bLift hsub hLB hP hRk)
-    (ggSecFiveBPermUniOmInput_of_mp ggInnerDiagMpInput_holds)
+    (CFSG.StandardType.ggSecFiveBPermUniOmInput_of_recognition ggInnerDiagMpInput_holds)
     (ggSecFiveBPermUniQTwoNbrInput_of_inputs hdRoX hTCJ ggLabelRigidInput_holds hTPn hA8N hraw
       hisoI hFC hdRo6bT hdRo6bLift hsub hLB hP hRk)
     (ggSecFiveBPermUniQTwoSpInput_of_mp ggInnerDiagMpInput_holds)

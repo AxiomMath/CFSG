@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUGenB
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -139,7 +140,7 @@ theorem su_comp_mem_of_diag (hSU : SuPairGen) (hΩ : ConjInvariant Ω) {B : Subg
     have := D.admissible j
     rw [htag] at this
     exact this.2.2.1
-  have hK := CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq h5
+  have hK := card_K h5
   set ψ' := (secComponentHom hs.normalizes D j).comp ε.symm.toMonoidHom with hψ'
   have hBC : B ≤ Subgroup.centralizer ({c} : Set G) := Lemma52Proof.le_centralizer_of_mem hB hcB
   obtain ⟨e₁, he₁B, e₂, he₂B, he₁1, he₁c, he₂1, he₂c, he₁₂1, he₁₂c⟩ := exists_two_gens (c := c) hB8

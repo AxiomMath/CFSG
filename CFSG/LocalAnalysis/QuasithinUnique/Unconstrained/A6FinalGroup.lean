@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,55 +20,15 @@ variable {G : Type*} [Group G]
 theorem ElemAb.conjugate {B : Subgroup G} (hB : ElemAb B) (g : G) :
     ElemAb (CFSG.conjugate B g) := by
   refine ⟨fun a ha => ?_, fun a ha a' ha' => ?_⟩
-  · rw [BenderBranch.mem_conjugate_iff] at ha
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha
     have h1 := hB.1 _ ha
     calc a * a = g⁻¹ * ((g * a * g⁻¹) * (g * a * g⁻¹)) * g := by group
       _ = 1 := by rw [h1]; group
-  · rw [BenderBranch.mem_conjugate_iff] at ha ha'
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha ha'
     have h2 := hB.2 _ ha _ ha'
     calc a * a' = g⁻¹ * ((g * a * g⁻¹) * (g * a' * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * a' * g⁻¹) * (g * a * g⁻¹)) * g := by rw [h2]
       _ = a' * a := by group
-
-theorem exists_mul_of_mem_sup_of_commute {X Y : Subgroup G}
-    (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) {g : G} (hg : g ∈ X ⊔ Y) :
-    ∃ a ∈ X, ∃ b ∈ Y, g = a * b := by
-  let P : Subgroup G :=
-    { carrier := {g | ∃ a ∈ X, ∃ b ∈ Y, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', X.mul_mem ha ha', b * b', Y.mul_mem hb hb', ?_⟩
-        have h1 : b * a' = a' * b := (hc a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h1]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, X.one_mem, 1, Y.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, X.inv_mem ha, b⁻¹, Y.inv_mem hb, ?_⟩
-        have h1 : a * b = b * a := hc a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h1]
-          _ = a⁻¹ * b⁻¹ := mul_inv_rev b a }
-  have hXP : X ≤ P := fun a ha => ⟨a, ha, 1, Y.one_mem, by simp⟩
-  have hYP : Y ≤ P := fun b hb => ⟨1, X.one_mem, b, hb, by simp⟩
-  exact sup_le hXP hYP hg
-
-theorem eq_of_mul_eq_of_inf_eq_bot {X Y : Subgroup G} (hd : X ⊓ Y = ⊥) {a a' b b' : G} (ha : a ∈ X)
-    (ha' : a' ∈ X) (hb : b ∈ Y) (hb' : b' ∈ Y) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ X ⊓ Y :=
-    ⟨X.mul_mem (X.inv_mem ha') ha, h1 ▸ Y.mul_mem hb' (Y.inv_mem hb)⟩
-  rw [hd, Subgroup.mem_bot] at h2
-  have h3 : a = a' := by
-    have := h2
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [this, mul_one]
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
 
 @[expose] def projL (X Y B : Subgroup G) (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) : Subgroup G where
   carrier := {a | a ∈ X ∧ ∃ b ∈ Y, a * b ∈ B}
@@ -95,7 +59,7 @@ theorem projL_le {X Y B : Subgroup G} {hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b 
 theorem exists_projL_projL {X Y B : Subgroup G} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a)
     (hB : B ≤ X ⊔ Y) {g : G} (hg : g ∈ B) :
     ∃ a ∈ projL X Y B hc, ∃ b ∈ projL Y X B (fun b hb a ha => (hc a ha b hb).symm), g = a * b := by
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hc (hB hg)
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hB hg)
   refine ⟨a, ⟨ha, b, hb, by rw [← hab]; exact hg⟩, b, ⟨hb, a, ha, ?_⟩, hab⟩
   rw [← hc a ha b hb, ← hab]
   exact hg
@@ -148,7 +112,7 @@ theorem projL_elemAb {X Y B : Subgroup G} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b 
         _ = a' * (b' * a) * b := by group
         _ = a' * (a * b') * b := by rw [e2]
         _ = (a' * a) * (b' * b) := by group
-    exact (eq_of_mul_eq_of_inf_eq_bot hd (X.mul_mem ha ha') (X.mul_mem ha' ha)
+    exact (eq_of_mul_eq_mul hd (X.mul_mem ha ha') (X.mul_mem ha' ha)
       (Y.mul_mem hb hb') (Y.mul_mem hb' hb) h2).1
 
 theorem elemAb_eq_sup [Finite G] {X Y B : Subgroup G} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a)
@@ -197,7 +161,7 @@ theorem elemAb_eq_sup [Finite G] {X Y B : Subgroup G} (hc : ∀ a ∈ X, ∀ b �
     rw [hd] at this
     exact this
   have hcardsup : Nat.card ↥(P₁ ⊔ P₂) = Nat.card P₁ * Nat.card P₂ :=
-    BenderBranch.card_sup_of_commute_of_inf_eq_bot hcP hdP
+    reduce_card_sup hcP hdP
   have hcardB : Nat.card ↥(P₁ ⊔ P₂) ≤ Nat.card B := by rw [hcardsup, e1, e2, hcard]
   exact Subgroup.eq_of_le_of_card_ge hle hcardB
 
@@ -218,9 +182,9 @@ theorem card_le_mul_card_inf_normalizer [Finite G] {W A : Subgroup G} (𝒮 : Se
     have h1 : CFSG.conjugate A (rep (f w) : G) = CFSG.conjugate A w :=
       congrArg Subtype.val (hrep w)
     have hN : (w : G) * (rep (f w) : G)⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
-      rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, ← BenderBranch.conjugate_conjugate, ← h1,
-        BenderBranch.conjugate_conjugate]
-      simp [BenderBranch.conjugate_one]
+      rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← h1,
+        Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+      simp [ComponentClassification.LiteratureLocal.conjugate_one']
     exact ⟨W.mul_mem w.2 (W.inv_mem (rep (f w)).2), hN⟩
   let g : W → 𝒮 × ↥(W ⊓ Subgroup.normalizer (A : Set G)) := fun w => (f w, ⟨_, hmem w⟩)
   have hinj : Function.Injective g := by
@@ -255,31 +219,13 @@ theorem exists_mem_normalizer_of_lt {p : ℕ} [Fact p.Prime] [Finite G] {T U : S
   have : Group.IsNilpotent T := hT.isNilpotent
   have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
   have hlt' : UT < Subgroup.normalizer (UT : Set T) := hnc UT hlt
-  obtain ⟨w, hwN, hwnot⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨w, hwN, hwnot⟩ := exists_mem_notMem_of_lt hlt'
   have hwNorm : (w : G) ∈ Subgroup.normalizer (U : Set G) := by
     have hwsub : w ∈ (Subgroup.normalizer (U : Set G)).subgroupOf T := by
       rw [Subgroup.subgroupOf_normalizer_eq hUT]
       exact hwN
     exact Subgroup.mem_subgroupOf.mp hwsub
   exact ⟨w, w.2, hwNorm, fun hw => hwnot (Subgroup.mem_subgroupOf.mpr hw)⟩
-
-theorem A6Final.two_mul_card_le_of_lt [Finite G] {Q S : Subgroup G} (hQS : Q ≤ S) (hne : Q ≠ S) :
-    2 * Nat.card Q ≤ Nat.card S := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hQS
-  have hQpos : 0 < Nat.card Q := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    intro h1
-    apply hne
-    apply Subgroup.eq_of_le_of_card_ge hQS
-    rw [hk, h1, mul_one]
-  have hk0 : k ≠ 0 := by
-    intro h0
-    have hSpos : 0 < Nat.card S := Nat.card_pos
-    rw [hk, h0, mul_zero] at hSpos
-    exact lt_irrefl _ hSpos
-  have hk2 : 2 ≤ k := by omega
-  rw [hk]
-  nlinarith
 
 theorem A6Final.card_le_two_mul_of_cosets [Finite G] {B B' : Subgroup G} {b : G}
     (h : ∀ g ∈ B, g ∈ B' ∨ g * b⁻¹ ∈ B') : Nat.card B ≤ 2 * Nat.card B' := by
@@ -300,34 +246,6 @@ theorem A6Final.card_le_two_mul_of_cosets [Finite G] {B B' : Subgroup G} {b : G}
   have := Nat.card_le_card_of_injective f hinj
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
   omega
-
-theorem mul_inv_mem_of_card_eq_two_mul [Finite G] {S T₀ : Subgroup G} (hST : S ≤ T₀)
-    (hcard : Nat.card T₀ = 2 * Nat.card S) {g x : G} (hg : g ∈ T₀) (hx : x ∈ T₀) (hgS : g ∉ S)
-    (hxS : x ∉ S) : g * x⁻¹ ∈ S := by
-  let S₀ : Subgroup T₀ := S.subgroupOf T₀
-  have hS₀card : Nat.card S₀ = Nat.card S := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hST).toEquiv
-  have hidx : S₀.index = 2 := by
-    have h1 := Subgroup.card_mul_index S₀
-    rw [hS₀card, hcard] at h1
-    have hpos : 0 < Nat.card S := Nat.card_pos
-    nlinarith
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp hidx
-  have hg' : (⟨g, hg⟩ : T₀) ∉ S₀ := fun h => hgS h
-  have hx' : (⟨x, hx⟩ : T₀) ∉ S₀ := fun h => hxS h
-  have h1 : (⟨g, hg⟩ : T₀) * a ∈ S₀ := by
-    rcases ha ⟨g, hg⟩ with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hg'
-  have h2 : (⟨x, hx⟩ : T₀) * a ∈ S₀ := by
-    rcases ha ⟨x, hx⟩ with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hx'
-  have h3 : ((⟨g, hg⟩ : T₀) * a) * ((⟨x, hx⟩ : T₀) * a)⁻¹ ∈ S₀ := S₀.mul_mem h1 (S₀.inv_mem h2)
-  have e : ((⟨g, hg⟩ : T₀) * a) * ((⟨x, hx⟩ : T₀) * a)⁻¹ = ⟨g * x⁻¹, T₀.mul_mem hg (T₀.inv_mem hx)⟩ := by
-    apply Subtype.ext
-    simp [mul_assoc]
-  rw [e] at h3
-  exact h3
 
 end Normalizer
 

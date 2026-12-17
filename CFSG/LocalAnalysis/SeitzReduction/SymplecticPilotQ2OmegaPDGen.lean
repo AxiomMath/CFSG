@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPCExt
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaModel
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -43,7 +44,7 @@ theorem pdEven_rank_of_mem_statedOmega [CharP K 2] (Q : QuadraticForm K (ι → 
       exact commutator_mono (map_le_iff_le_comap.mpr hC) (map_le_iff_le_comap.mpr hC)
     exact hmap ⟨A, hA, rfl⟩
   have hev := (CFSG.RankThree.PartOne.FieldFix.orthDerived_le_omegaGroup hQ hmem).2
-  rw [Matrix.rank, ← pd_commSpace_eq]
+  rw [← Matrix.finrank_range_mulVecLin, ← pd_commSpace_eq]
   exact hev
 
 theorem pdMem_statedOmega_of_even [Finite K] [CharP K 2] (Q : QuadraticForm K (ι → K))
@@ -54,7 +55,7 @@ theorem pdMem_statedOmega_of_even [Finite K] [CharP K 2] (Q : QuadraticForm K (�
   have hO : pdLinEquiv A ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => by rw [pdLinEquiv_apply]; exact hA v
   have hΩ : pdLinEquiv A ∈ omegaGroup Q hQ := mem_omegaGroup.mpr ⟨hO, by
-    rw [pd_commSpace_eq]
+    rw [pd_commSpace_eq, Matrix.finrank_range_mulVecLin]
     exact hev⟩
   have hD := CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT hΩ
   have hC : TauCeti.QuadraticMap.orthogonalGroup Q ≤
@@ -81,30 +82,8 @@ theorem pdMul_self_mem_statedOmega [Finite K] [CharP K 2] (Q : QuadraticForm K (
   have hO : pdLinEquiv B ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => by rw [pdLinEquiv_apply]; exact hB v
   have h := CFSG.RankThree.OrthogonalInvolutions.natCast_finrank_commSpace_mul hQ hO hO
-  rw [← map_mul, pd_commSpace_eq, ← Matrix.rank] at h
+  rw [← map_mul, pd_commSpace_eq, Matrix.finrank_range_mulVecLin] at h
   rw [← ZMod.natCast_eq_zero_iff_even, h, CharTwo.add_self_eq_zero]
-
-theorem pd_exists_totallySingular_of (Q : QuadraticForm K (ι → K)) (f : Fin 3 → ι)
-    (hf : Function.Injective f) (h0 : ∀ v : ι → K, (∀ i, i ∉ Set.range f → v i = 0) → Q v = 0) :
-    ∃ T : Submodule K (ι → K), finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0 := by
-  let g : Fin 3 → ι → K := fun k => Pi.single (f k) 1
-  have hg : LinearIndependent K g := by
-    convert (Pi.basisFun K ι).linearIndependent.comp f hf using 1
-    funext k
-    simp [g]
-  let S : Submodule K (ι → K) :=
-    { carrier := {v | ∀ i, i ∉ Set.range f → v i = 0}
-      add_mem' := fun ha hb i hi => by simp [ha i hi, hb i hi]
-      zero_mem' := fun i _ => rfl
-      smul_mem' := fun c v hv i hi => by simp [hv i hi] }
-  refine ⟨Submodule.span K (Set.range g), ?_, fun x hx => h0 x ?_⟩
-  · rw [finrank_span_eq_card hg, Fintype.card_fin]
-  · have hle : Submodule.span K (Set.range g) ≤ S := by
-      rw [Submodule.span_le]
-      rintro _ ⟨k, rfl⟩ i hi
-      have hne : i ≠ f k := fun h => hi ⟨k, h.symm⟩
-      simp [g, hne]
-    exact hle hx
 
 end Dickson
 
@@ -150,10 +129,10 @@ theorem pd_reindexMatrixEquiv_pdSym [CharP K 2] {d : ℕ} (eI : ι ≃ Fin d)
     reindexMatrixEquiv eI (pdSym Q v) =
       symmetryGL (reindexQuadraticForm eI Q) (reindexVectorEquiv eI v) := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨y, rfl⟩ := (reindexVectorEquiv (K := K) eI).surjective x
   have hv' : reindexQuadraticForm eI Q (reindexVectorEquiv eI v) = 1 := by
     rw [reindexQuadraticForm_map, hv]
@@ -226,27 +205,6 @@ theorem pcExtMat_conj_eq {S : Matrix κ κ K} {s : Matrix ι ι K} (hSM : S * M 
           simp only [Matrix.mul_assoc]
   simp only [pcExtMat, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hS, e1, e2]
 
-omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
-theorem pd_commutator_le_self {X : Type*} [Group X] (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem pd_isometry_of_mem_statedOmega {Q0 : (κ → K) → K} {A : GL κ K}
-    (hA : A ∈ StatedOmega Q0) (x : κ → K) : Q0 ((A : Matrix κ κ K) *ᵥ x) = Q0 x := by
-  let S : Subgroup (GL κ K) :=
-    { carrier := {B | ∀ v, Q0 ((B : Matrix κ κ K) *ᵥ v) = Q0 v}
-      mul_mem' := fun {a b} ha hb v => by rw [Units.val_mul, ← Matrix.mulVec_mulVec, ha, hb]
-      one_mem' := fun v => by rw [Units.val_one, Matrix.one_mulVec]
-      inv_mem' := fun {a} ha v => by
-        have h1 := ha (((a⁻¹ : GL κ K) : Matrix κ κ K) *ᵥ v)
-        rwa [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Matrix.one_mulVec, eq_comm] at h1 }
-  have hle : closure {B : GL κ K | ∀ v, Q0 ((B : Matrix κ κ K) *ᵥ v) = Q0 v} ≤ S :=
-    (closure_le S).2 fun _ hB => hB
-  exact hle (pd_commutator_le_self _ hA) x
-
 omit [DecidableEq κ] in
 theorem pd_rank_conj (hRM : R * M = 1) (X : Matrix ι ι K) : (M * X * R).rank = X.rank := by
   refine le_antisymm ((Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)) ?_
@@ -255,11 +213,6 @@ theorem pd_rank_conj (hRM : R * M = 1) (X : Matrix ι ι K) : (M * X * R).rank =
       _ = R * (M * X * R) * M := by simp only [Matrix.mul_assoc]
   calc X.rank = (R * (M * X * R) * M).rank := by rw [← h]
     _ ≤ (M * X * R).rank := (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
-
-theorem pd_matrix_ext_mulVec {A B : Matrix κ κ K} (h : ∀ x, A *ᵥ x = B *ᵥ x) : A = B := by
-  ext i j
-  have h1 := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using h1
 
 theorem pcExtMat_eq_of_fix (hRM : R * M = 1) {Qg : QuadraticForm K (κ → K)}
     {Qm : QuadraticForm K (ι → K)}
@@ -281,7 +234,7 @@ theorem pcExtMat_eq_of_fix (hRM : R * M = 1) {Qg : QuadraticForm K (κ → K)}
     have h0 := hker _ hz fun x hx => by
       rw [QuadraticMap.polar_sub_left, hM0 x _ hx, sub_zero, hw, ← hfix x hx, hpol, hM0 x _ hx]
     exact sub_eq_zero.1 h0
-  refine ⟨hAM, pd_matrix_ext_mulVec fun x => ?_⟩
+  refine ⟨hAM, gl_ext fun x => ?_⟩
   have hx : x = (x - M *ᵥ (R *ᵥ x)) + M *ᵥ (R *ᵥ x) := (sub_add_cancel _ _).symm
   have hk : R *ᵥ (x - M *ᵥ (R *ᵥ x)) = 0 := by
     rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, hRM, Matrix.one_mulVec, sub_self]
@@ -299,14 +252,14 @@ theorem exists_pcExtMat_eq_of_fix [Finite K] [CharP K 2] (hRM : R * M = 1)
     {A : GL κ K} (hA : A ∈ StatedOmega ⇑Qg)
     (hfix : ∀ x, R *ᵥ x = 0 → (A : Matrix κ κ K) *ᵥ x = x) :
     ∃ h : GL ι K, h ∈ StatedOmega ⇑Qm ∧ pcExtMat M R (h : Matrix ι ι K) = A := by
-  have hAiso := pd_isometry_of_mem_statedOmega hA
+  have hAiso := LieType.Steinberg.preserves_of_mem_statedOmega hA
   have hAinv : A⁻¹ ∈ StatedOmega ⇑Qg := inv_mem hA
   have hfixinv : ∀ x, R *ᵥ x = 0 → ((A⁻¹ : GL κ K) : Matrix κ κ K) *ᵥ x = x := by
     intro x hx
     conv_lhs => rw [← hfix x hx]
     rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
   obtain ⟨hAM, hA1⟩ := pcExtMat_eq_of_fix hRM hQ hker hAiso hfix
-  obtain ⟨-, hA2⟩ := pcExtMat_eq_of_fix hRM hQ hker (pd_isometry_of_mem_statedOmega hAinv)
+  obtain ⟨-, hA2⟩ := pcExtMat_eq_of_fix hRM hQ hker (LieType.Steinberg.preserves_of_mem_statedOmega hAinv)
     hfixinv
   set H := R * (A : Matrix κ κ K) * M with hH
   set H' := R * ((A⁻¹ : GL κ K) : Matrix κ κ K) * M with hH'

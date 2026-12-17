@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22se
 import CFSG.Quasithin.Background.A312SporAlt5
 import CFSG.RankThree.PartOne.KFCL.L4Block
 public import CFSG.Milestones.ASVolI.B1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -92,15 +98,6 @@ theorem conj_eq_dirProj (h : CFSG.ASVolI.ChB.IsIntDirProd J Hs) (q : ↥J) {i : 
         rw [hq]; group
     _ = (u i : X) * x * (u i : X)⁻¹ := by rw [hw]
 
-theorem le_normalizer_of_conj {K A : Subgroup X} (h : ∀ y ∈ K, ∀ x ∈ A, y * x * y⁻¹ ∈ A) :
-    K ≤ normalizer (A : Set X) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h y hy x, fun hx => ?_⟩
-  have := h y⁻¹ (K.inv_mem hy) _ hx
-  simpa [mul_assoc] using this
-
 theorem le_normalizer_of_dirProd (h : CFSG.ASVolI.ChB.IsIntDirProd J Hs) (i : Fin s) :
     J ≤ normalizer (Hs i : Set X) := by
   refine le_normalizer_of_conj fun q hq x hx => ?_
@@ -134,37 +131,11 @@ theorem eq_bot_of_perfect_of_card_dvd_six {P : Subgroup X} (hP : ⁅P, P⁆ = P)
     decide
   exact (Finset.card_le_card hsub).trans h62.le
 
-theorem card_sl2_galoisField_one : Nat.card SL(2, GaloisField 2 1) = 6 := by
-  let : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    simpa using GaloisField.card 2 1 (by norm_num)
-  rw [Matrix.card_SL_field 2, hq, Fin.prod_univ_two]
-  norm_num
-
 theorem isSimpleGroup_sl2_galoisField {e : ℕ} (he : 2 ≤ e) : IsSimpleGroup SL(2, GaloisField 2 e) := by
   refine CFSG.RankThree.PartOne.KFCL.L4.sl2_isSimpleGroup ?_
   rw [GaloisField.card 2 e (by omega)]
   calc 4 = 2 ^ 2 := by norm_num
     _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
-
-omit [Finite X] in
-theorem map_conj_eq {A : Subgroup X} {n : X} (hn : n ∈ normalizer (A : Set X)) :
-    A.map (MulAut.conj n).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (mem_normalizer_iff.1 hn a).1 ha
-  · intro hz
-    refine ⟨n⁻¹ * z * n, ?_, by simp [mul_assoc]⟩
-    exact (mem_normalizer_iff.1 hn (n⁻¹ * z * n)).2 (by simpa [mul_assoc] using hz)
-
-theorem le_alternatingGroup_of_perfect {m : ℕ} {P : Subgroup (Equiv.Perm (Fin m))} (hP : ⁅P, P⁆ = P) :
-    P ≤ alternatingGroup (Fin m) := by
-  rw [← hP]
-  refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-  rw [Equiv.Perm.mem_alternatingGroup, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-  exact mul_comm _ _
 
 omit [Finite X] in
 theorem eq_bot_or_eq_of_isSimpleGroup {D N : Subgroup X} (hD : IsSimpleGroup ↥D) (hND : N ≤ D)
@@ -260,7 +231,7 @@ theorem uc22p22sf_le_J (hHJ : Hst ≤ normalizer (J : Set X)) (hprod : (J : Set 
     obtain ⟨j, hj, t, ht, hjt⟩ := Set.mem_mul.mp hx'
     rw [← hjt]
     exact (J ⊔ T).mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right ht)
-  exact le_of_commutator_eq_self hT2 (hTH.trans hHJ) (hQH.trans hHJT) hQp
+  exact le_of_le_sup hT2 (hTH.trans hHJ) (hQH.trans hHJT) hQp
 
 omit [Finite X] in
 theorem uc22p22sf_commutator_ne_bot (hTH : T ≤ Hst) (hHQ : Hst ≤ normalizer (Q : Set X)) (hQJ : Q ≤ J)
@@ -273,7 +244,7 @@ theorem uc22p22sf_commutator_ne_bot (hTH : T ≤ Hst) (hHQ : Hst ≤ normalizer 
     intro j
     obtain ⟨t, ht, htj⟩ := htrans i j
     have hQt : Q.map (MulAut.conj t).toMonoidHom = Q :=
-      map_conj_eq (hHQ (hTH ht))
+      map_conj_eq_self (hHQ (hTH ht))
     rw [Subgroup.commutator_comm, ← htj, ← hQt, ← Subgroup.map_commutator, h0, Subgroup.map_bot]
   have hJC : J ≤ centralizer (Q : Set X) := by
     rw [← hdir.2.2]
@@ -321,11 +292,11 @@ theorem uc22p22sf_factor (hdir : CFSG.ASVolI.ChB.IsIntDirProd J Hs) (hQJ : Q ≤
   refine ⟨fun e he1 ⟨ψ⟩ => ?_, fun k ⟨ψ⟩ => ?_⟩
   · rcases Nat.lt_or_ge e 2 with he | he
     · obtain rfl : e = 1 := by omega
-      exact (hD2 (card_sl2_galoisField_one ▸ dvd_rfl) ⟨ψ⟩).elim
+      exact (hD2 (card_specialLinear_two_galoisField_one ▸ dvd_rfl) ⟨ψ⟩).elim
     · have : IsSimpleGroup ↥(Hs i) := (ψ.isSimpleGroup_congr).2 (isSimpleGroup_sl2_galoisField he)
       have hDH : D = Hs i := by
         rcases eq_bot_or_eq_of_isSimpleGroup (D := Hs i) inferInstance inf_le_right
-          (fun x hx => mem_normalizer_inf' (hHQ hx) (Subgroup.le_normalizer hx)) with h | h
+          (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHQ hx) (Subgroup.le_normalizer hx)) with h | h
         · exact absurd h hDne
         · exact h
       refine ⟨he, hDH, ?_⟩
@@ -431,7 +402,7 @@ theorem uc22p22sf_eq_factor (hdir : CFSG.ASVolI.ChB.IsIntDirProd J Hs) (hQJ : Q 
     (hLqs : ∀ N : Subgroup X, N ≤ L → L ≤ normalizer (N : Set X) → N = L ∨ L ≤ centralizer (N : Set X))
     (hLp : ⁅L, L⁆ = L) (hL : L ≠ ⊥) : ∃ i, L = Q ⊓ Hs i := by
   have hQD : ∀ i, Q ≤ normalizer ((Q ⊓ Hs i : Subgroup X) : Set X) := fun i x hx =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hx) (le_normalizer_of_dirProd hdir i (hQJ hx))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (le_normalizer_of_dirProd hdir i (hQJ hx))
   by_cases hex : ∃ i, Q ⊓ Hs i ≤ L
   · obtain ⟨i, hi⟩ := hex
     rcases hLqs _ hi (hLQ.trans (hQD i)) with h | h
@@ -448,7 +419,7 @@ theorem uc22p22sf_eq_factor (hdir : CFSG.ASVolI.ChB.IsIntDirProd J Hs) (hQJ : Q 
       have hDQ : Q ⊓ Hs i ≤ Q := inf_le_left
       have hmeet : L ⊓ (Q ⊓ Hs i) = ⊥ := by
         rcases eq_bot_or_eq_of_isSimpleGroup (hD i).2.2 inf_le_right
-          (fun x hx => mem_normalizer_inf' (hQL (hDQ hx)) (Subgroup.le_normalizer hx)) with h | h
+          (fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQL (hDQ hx)) (Subgroup.le_normalizer hx)) with h | h
         · exact h
         · exact absurd (h ▸ inf_le_left) (hex i)
       refine le_bot_iff.1 (hmeet ▸ le_inf ?_ ?_)

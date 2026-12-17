@@ -11,7 +11,7 @@ namespace FiveTransitive.DoubleSwapFourSupport
 theorem exists_even_involution
     (X : Type*) [Fintype X] [DecidableEq X] (hcard : 4 ≤ Fintype.card X) :
     ∃ g : Equiv.Perm X, g ∈ alternatingGroup X ∧ orderOf g = 2 ∧
-      g.support.card = 4 ∧
+      g.supportFinset.card = 4 ∧
       Fintype.card (Function.fixedPoints g) = Fintype.card X - 4 := by
   obtain ⟨e⟩ : Nonempty (Fin 4 ↪ X) := Function.Embedding.nonempty_of_card_le (by simpa using hcard)
   have hd : ([0, 1, 2, 3] : List (Fin 4)).Nodup := by decide

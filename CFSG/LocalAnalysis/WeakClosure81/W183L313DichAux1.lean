@@ -77,16 +77,6 @@ theorem w183l313_odd_conj_eq {S D : Subgroup Γ} (hDodd : Odd (Nat.card D)) {d s
   rw [← hct]; group
 
 
-omit [Finite Γ] in
-lemma w183l313_conj_commutator_self {f s : Γ} (hf : f * f = 1) :
-    f * (f * s * f⁻¹ * s⁻¹) * f⁻¹ = (f * s * f⁻¹ * s⁻¹)⁻¹ := by
-  have hfi : f⁻¹ = f := inv_eq_of_mul_eq_one_right hf
-  rw [show f * (f * s * f⁻¹ * s⁻¹) * f⁻¹ = s * f * s⁻¹ * f by
-        rw [hfi]
-        rw [show f * (f * s * f * s⁻¹) * f = (f * f) * s * f * s⁻¹ * f by group, hf, one_mul]]
-  rw [show (f * s * f⁻¹ * s⁻¹)⁻¹ = s * f * s⁻¹ * f by
-        rw [show (f * s * f⁻¹ * s⁻¹)⁻¹ = s * f * s⁻¹ * f⁻¹ by group, hfi]]
-
 end CFSG.LocalAnalysis.WeakClosure81
 
 end

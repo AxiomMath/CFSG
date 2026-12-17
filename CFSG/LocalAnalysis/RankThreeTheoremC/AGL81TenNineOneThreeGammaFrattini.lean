@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCGammaTools
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 namespace TenNineOneThree
 
 open Subgroup
-
-theorem exists_conj_le_of_card_full {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Q E : Subgroup G} (hQ : Nat.card Q = p ^ (Nat.card G).factorization p)
-    (hE : IsPGroup p E) : ∃ g : G, ∀ e ∈ E, g⁻¹ * e * g ∈ Q := by
-  let S0 : Sylow p G := Sylow.ofCard Q hQ
-  obtain ⟨S, hS⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S0 S
-  refine ⟨g, fun e he => ?_⟩
-  have hmem : e ∈ ((g • S0 : Sylow p G) : Subgroup G) := by
-    rw [hg]
-    exact hS he
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
-  exact hmem
 
 variable {H B : Type*} [Group H] [Finite H] [Group B] {p : ℕ} [Fact p.Prime]
 
@@ -50,7 +38,7 @@ theorem card_inf_comap_of_sylow (π : H →* B) {Q : Subgroup H}
       exact hx
     have : x = q * (q⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ⟨hq, hqRs⟩) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hq, hqRs⟩) (Subgroup.mem_sup_right hk)
   have hinf : N ⊓ R₂ = N ⊓ Q := by
     rw [hR₂, inf_left_comm, inf_eq_left.mpr hNRs, inf_comm]
   have hNQ := CFSG.Quasithin.card_inf_normal_of_sylow Q N hQ
@@ -65,7 +53,7 @@ theorem card_inf_comap_of_sylow (π : H →* B) {Q : Subgroup H}
   obtain ⟨j, -, hrj⟩ := (Nat.dvd_prime_pow hp).1 hrd
   have hNpos : Nat.card N ≠ 0 := Nat.card_pos.ne'
   have hRsfac : (Nat.card Rs).factorization p = j + (Nat.card N).factorization p := by
-    rw [← hr3, hrj, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hNpos, Finsupp.add_apply,
+    rw [← hr3, hrj, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hNpos, add_apply,
       hp.factorization_pow, Finsupp.single_eq_same]
   rw [← hr1, hrj, ← pow_add, hRsfac]
 
@@ -91,9 +79,9 @@ theorem exists_mul_of_map_mem_normalizer (π : H →* B) {Q : Subgroup H}
   have hEp : IsPGroup p E := by
     have hR₂p : IsPGroup p R₂ := (IsPGroup.of_card hQ).to_le inf_le_left
     exact (hR₂p.map _).comap_of_injective Rs.subtype Rs.subtype_injective
-  obtain ⟨g, hg⟩ := exists_conj_le_of_card_full hS₁c hEp
+  obtain ⟨g, hg⟩ := exists_conj_le_of_card hS₁c hEp
   refine ⟨(g : H), g.2, (g : H)⁻¹ * h, ?_, by group⟩
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hxRs : h * x * h⁻¹ ∈ Rs := hhRs x (hR₂Rs hx)
   have hmem : (⟨h * x * h⁻¹, hxRs⟩ : Rs) ∈ E :=
     Subgroup.mem_subgroupOf.mpr ⟨x, hx, by simp⟩

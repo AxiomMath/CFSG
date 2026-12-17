@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714SporM12J2
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcL
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcLOuter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

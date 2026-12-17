@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K71InnerSU3
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VSL2
 import CFSG.RankThree.PartTwo.Sec4.Item417ResProofTwo
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_diag_of_homology_unitary (hf : Odd f) (h : UnitaryFieldData 2 f K
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hf1 : 1 ≤ f := h.one_le
   have hK : PiField false 2 f K := ⟨Nat.prime_two, hf1, h.card_eq_sq⟩
-  have hq : ModThree false (2 ^ f) := two_pow_mod_three_of_odd hf
+  have hq : ModThree false (2 ^ f) := two_pow_mod_three_odd hf
   obtain ⟨τ, hτ3, hτ1⟩ := exists_tau hK hq
   have hZH : (Z : GL (Fin 3) K) ∈ glPi false 3 (2 ^ f) K :=
     (mem_glPi_false h).mpr ((mem_unitarySU_iff h).mp Z.2).2
@@ -190,7 +191,7 @@ theorem exists_su2_conj (h : UnitaryFieldData 2 f K) {t : unitarySU 2 f K 3} {l 
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨h02, h12, h20, h21⟩ := entries_eq_zero_of_mem_suCentralizer hlm ht hx
   have ha0 := corner_ne_zero hlm ht hx
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2
   have hu := ((mem_unitarySU_iff h).mp x.2).2
   set X : Matrix (Fin 3) (Fin 3) K := ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hXdef
   set a := X 2 2 with hadef
@@ -322,7 +323,7 @@ theorem exists_su2_conj (h : UnitaryFieldData 2 f K) {t : unitarySU 2 f K 3} {l 
     have hs3 : (s₀ ^ 3 : GL (Fin 2) K) = GeneralLinearGroup.scalar (Fin 2) (c * ζu⁻¹ ^ 3) := by
       have hc' : Commute B (GeneralLinearGroup.scalar (Fin 2) ζu⁻¹) := commute_scalar _ _
       rw [hs₀, hc'.mul_pow, hB3, ← map_pow, ← map_mul]
-    have hdet3 := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU (s ^ 3).2
+    have hdet3 := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (s ^ 3).2
     change ((s₀ ^ 3 : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 at hdet3
     rw [hs3, GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Fin.prod_univ_two] at hdet3
     have hlam : ((c * ζu⁻¹ ^ 3 : Kˣ) : K) = 1 := by

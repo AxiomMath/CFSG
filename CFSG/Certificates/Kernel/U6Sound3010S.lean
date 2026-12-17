@@ -9,6 +9,13 @@ import all CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Certificates.Kernel.U6Gen
+import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.LocalVocabulary_8
 
 namespace CFSG.KC.U6.Pk
 
@@ -20,11 +27,6 @@ set_option exponentiation.threshold 70000
 
 def Rep (P : ℕ) (g : Equiv.Perm (Fin 693)) : Prop :=
   P >>> 6930 = 0 ∧ ∀ p : Fin 693, ap10 P p = (g p : ℕ)
-
-theorem fget_pg (X i w : ℕ) : fget X i w = pg w (mask w) X i := by
-  rw [fget_eq]
-  change _ = (X >>> (w * i)) &&& mask w
-  rw [CFSG.KS.PF.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.mul_comm]
 
 theorem shr_of_lt {P : ℕ} (h : P < 2 ^ 6930) : P >>> 6930 = 0 := by
   rw [Nat.shiftRight_eq_div_pow]
@@ -38,11 +40,11 @@ theorem lt_of_shr {P : ℕ} (h : P >>> 6930 = 0) : P < 2 ^ 6930 := by
 
 theorem pc_eq (P Q : ℕ) : pc P Q = pcomp 693 10 (mask 10) P Q := by
   unfold pc
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   rfl
 
 theorem ap10_pc (P Q : ℕ) {p : ℕ} (hp : p < 693) : ap10 (pc P Q) p = ap10 P (ap10 Q p) := by
-  simp only [ap10, fget_pg, pc_eq]
+  simp only [ap10, O8.LeviPf.fget_pg, pc_eq]
   exact CFSG.KS.PF.pg_pcomp (by norm_num) hp
 
 theorem rep_pc {P Q : ℕ} {g h : Equiv.Perm (Fin 693)} (hP : Rep P g) (hQ : Rep Q h) :
@@ -64,7 +66,7 @@ theorem rep_ext {P Q : ℕ} {g h : Equiv.Perm (Fin 693)} (hP : Rep P g) (hQ : Re
   · rintro rfl
     apply CFSG.KS.PF.eq_of_fields (n := 693) (w := 10) (by norm_num) hP.1 hQ.1
     intro i hi
-    rw [← fget_pg, ← fget_pg]
+    rw [← O8.LeviPf.fget_pg, ← O8.LeviPf.fget_pg]
     exact (hP.2 ⟨i, hi⟩).trans (hQ.2 ⟨i, hi⟩).symm
 
 theorem sumBelow_693 (f : ℕ → ℕ) : sumBelow 693 11 f = ∑ i ∈ Finset.range 693, f i := by
@@ -100,7 +102,7 @@ theorem sumBelow_693 (f : ℕ → ℕ) : sumBelow 693 11 f = ∑ i ∈ Finset.ra
         change h <<< 6 + l = 64 * h + l
         rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
         omega
-      simp only [e, sel, blt_iff]
+      simp only [e, sel, blt_eq_true]
   rw [hgen 11, show 64 * 11 = 693 + 11 from rfl, Finset.sum_range_add]
   rw [Finset.sum_eq_zero (s := Finset.range 11) (fun i _ => ite_eq_right (by omega)), Nat.add_zero]
   exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
@@ -151,7 +153,7 @@ theorem rep_sum (σ : Equiv.Perm (Fin 693)) (s : ℕ → ℕ) (hs : ∀ i : Fin 
   rw [e1, e2]
   refine ⟨CFSG.KS.PF.shr_zero_of_fld (n := 693) (by norm_num) hF fun i hi => ite_eq_right (by omega),
     fun p => ?_⟩
-  rw [ap10, fget_pg, CFSG.KS.PF.pg_of_fld hF (by rw [ite_eq_left p.isLt]; exact hc p), ite_eq_left p.isLt]
+  rw [ap10, O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld hF (by rw [ite_eq_left p.isLt]; exact hc p), ite_eq_left p.isLt]
   simp only [c, p.isLt, dite_eq_left, Equiv.Perm.inv_def]
 
 theorem rep_ID : Rep ID693 1 := by
@@ -161,7 +163,7 @@ theorem rep_ID : Rep ID693 1 := by
 
 theorem rep_invP {P : ℕ} {g : Equiv.Perm (Fin 693)} (hP : Rep P g) : Rep (invP P) g⁻¹ := by
   have e : invP P = sumBelow 693 11 fun i => Nat.shiftLeft i (Nat.mul 10 (ap10 P i)) :=
-    strictN_eq _ _
+    KS.Ord.strictN_eqO _ _
   rw [e]
   exact rep_sum g (fun i => ap10 P i) fun i => hP.2 i
 
@@ -237,7 +239,7 @@ theorem fld_evList (S : ℕ) (ws : List (List ℕ)) (hlt : ∀ w ∈ ws, evW S w
     have ih' := ih (fun v hv => hlt v (List.mem_cons_of_mem _ hv)) (i + 1)
     change CFSG.KS.PF.Fld 6930 (strictN (evW S w) fun P =>
       Nat.lor (Nat.shiftLeft P (Nat.mul 6930 i)) _) _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     refine CFSG.KS.PF.fld_congr (CFSG.KS.PF.fld_or (CFSG.KS.PF.fld_shl i
       (CFSG.KS.PF.fld_one hw)) ih') fun j => ?_
     rcases Nat.lt_trichotomy j i with hj | hj | hj
@@ -263,7 +265,7 @@ theorem elt_evList (S : ℕ) (ws : List (List ℕ)) (hlt : ∀ w ∈ ws, evW S w
     | some x =>
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 (List.mem_of_getElem? h)
       exact hlt w hw
-  rw [elt, fget_pg]
+  rw [elt, O8.LeviPf.fget_pg]
   have := CFSG.KS.PF.pg_of_fld (i := j) hF
     (by rw [ite_eq_left (Nat.zero_le j), Nat.sub_zero]; exact hb)
   rw [ite_eq_left (Nat.zero_le j), Nat.sub_zero] at this
@@ -276,7 +278,7 @@ theorem wordsK_spec {S P : ℕ} : ∀ (W : List (List ℕ)) (i : ℕ),
   | [], _, _, j, hj => absurd hj (Nat.not_lt_zero j)
   | w :: W, i, h, j, hj => by
     change CFSG.KLie.CT.andB (Nat.beq (elt P i) (evW S w)) _ = true at h
-    rw [andB_iff, beq_iff] at h
+    rw [SortTree.andB_true_iff, GL62.beq_gl] at h
     rcases j with _ | j
     · exact h.1
     · have := wordsK_spec W (i + 1) h.2 j (by simpa using hj)
@@ -297,7 +299,7 @@ theorem subP_mem {A m : ℕ} {G : Subgroup (Equiv.Perm (Fin 693))} {as : ℕ →
       obtain ⟨g, hg, hr⟩ := ih (by omega)
       change ∃ g ∈ G, Rep (strictN _ fun acc => Bool.rec (motive := fun _ => ℕ) acc
         (pc (elt A n) acc) (Nat.beq (fget m n 1) 1)) g
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       cases Nat.beq (fget m n 1) 1
       · exact ⟨g, hg, hr⟩
       · exact ⟨as n * g, G.mul_mem (hG n (by omega)) hg, rep_pc (hA n (by omega)) hr⟩
@@ -333,12 +335,9 @@ theorem rep_unique {P : ℕ} {g h : Equiv.Perm (Fin 693)} (hg : Rep P g) (hh : R
 theorem ap10_eq {P x : ℕ} {g : Equiv.Perm (Fin 693)} (h : Rep P g) (hx : x < 693) :
     ap10 P x = (g ⟨x, hx⟩ : ℕ) := h.2 ⟨x, hx⟩
 
-theorem orB_iff {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.orB]
-
 theorem rep_co2 {P : ℕ} {g : Equiv.Perm (Fin 693)} (h : Rep P g) :
     CFSG.Monster.B.Co2.Rep 693 (CFSG.KS.Raw.unpack 693 10 P) g := fun x => by
-  rw [CFSG.KS.Raw.Orb.unpack_get x.2, ← fget_pg, ← h.2 x]
+  rw [KS.SporSch.unpack_getT x.2, ← O8.LeviPf.fget_pg, ← h.2 x]
   rfl
 
 theorem fld_self (w X : ℕ) : CFSG.KS.PF.Fld w X (fun i => pg w (mask w) X i) := fun i k hk => by
@@ -362,7 +361,7 @@ theorem elt_cat {A K : ℕ} (hA : A < 2 ^ 62370) (j : ℕ) :
     split
     · exact CFSG.KS.PF.pg_lt _ _ _
     · exact Nat.two_pow_pos _
-  simp only [elt, fget_pg]
+  simp only [elt, O8.LeviPf.fget_pg]
   rw [e, CFSG.KS.PF.pg_of_fld hF hb]
   by_cases hj : j < 9
   · rw [ite_eq_right (by omega), ite_eq_left hj, Nat.or_zero]
@@ -457,10 +456,10 @@ theorem bindA_spec {P w : ℕ} : ∀ (l : List ℕ) (k : ℕ) {n : ℕ},
     List.rec (motive := fun _ => Nat → Bool) (fun k => Nat.beq k n)
       (fun x _ ih k => CFSG.KLie.CT.andB (Nat.blt x (pw2 w)) (CFSG.KLie.CT.andB (Nat.beq x (fget P k w)) (ih (Nat.succ k))))
       l k = true → k + l.length = n ∧ ∀ i (hi : i < l.length), l[i] = fget P (k + i) w
-  | [], k, n, h => ⟨by simpa using (beq_iff.1 h), fun i hi => absurd hi (by simp)⟩
+  | [], k, n, h => ⟨by simpa using (GL62.beq_gl.1 h), fun i hi => absurd hi (by simp)⟩
   | x :: l, k, n, h => by
     change CFSG.KLie.CT.andB _ (CFSG.KLie.CT.andB _ _) = true at h
-    rw [andB_iff, andB_iff, beq_iff] at h
+    rw [SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl] at h
     obtain ⟨e, hl⟩ := bindA_spec l (k + 1) h.2.2
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
     rcases i with _ | i
@@ -482,9 +481,6 @@ theorem list3 {α : Type} (d : α) :
   | [_, _, _], _ => rfl
 
 def bits (m : ℕ) : Set (Fin 693) := {p | m.testBit p}
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (beq_iff.1 e)
 
 theorem fget_one (m p : ℕ) : fget m p 1 = if m.testBit p then 1 else 0 := by
   rw [fget_eq, Nat.mul_one, Nat.pow_one, Nat.shiftRight_eq_div_pow,
@@ -545,14 +541,14 @@ theorem imgSet_rec (P m : ℕ) : ∀ k q, (Nat.rec (motive := fun _ => Nat) (nat
   | k + 1, q => by
     change (strictN _ fun acc => nIf(Nat.beq (fget m k 1) 1, Nat.lor acc (pw2 (ap10 P k)),
       acc)).testBit q = true ↔ _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     have ih := imgSet_rec P m k q
     cases hb : Nat.beq (fget m k 1) 1
     · have hk : m.testBit k = false := by
         rw [← fget_one_eq_zero]
         have := Nat.ne_of_beq_eq_false hb
         have := CFSG.KS.PF.pg_lt 1 m k
-        rw [← fget_pg] at this
+        rw [← O8.LeviPf.fget_pg] at this
         omega
       change (Nat.rec (motive := fun _ => Nat) _ _ k).testBit q = true ↔ _
       rw [ih]
@@ -565,7 +561,7 @@ theorem imgSet_rec (P m : ℕ) : ∀ k q, (Nat.rec (motive := fun _ => Nat) (nat
         · exact hp
         · rw [hk] at h1
           exact absurd h1 (by simp)
-    · have hk : m.testBit k = true := fget_one_eq_one.1 (beq_iff.1 hb)
+    · have hk : m.testBit k = true := fget_one_eq_one.1 (GL62.beq_gl.1 hb)
       change ((Nat.rec (motive := fun _ => Nat) _ _ k) ||| (pw2 (ap10 P k))).testBit q = true ↔ _
       rw [Nat.testBit_or, Bool.or_eq_true, ih, pw2_eq, Nat.testBit_two_pow, decide_eq_true_iff]
       constructor
@@ -623,11 +619,11 @@ theorem recSets_spec {LT FA RP n : ℕ} {L : List (Equiv.Perm (Fin 693))} (hL : 
       rcases Nat.eq_zero_or_pos k with rfl | hk0
       · exact ⟨hFA, 1, Subgroup.one_mem _, by rw [one_smul]; rfl⟩
       · obtain ⟨hp, hl⟩ := (hpar k (by omega)).resolve_left (by omega)
-        have hb : Nat.beq k 0 = false := beq_false (by omega)
+        have hb : Nat.beq k 0 = false := nbeqF (by omega)
         have e : V = imgSet (letK LT (recLet RP k)) (F (recPar RP k)) := by
           rw [hV, hb]
           change imgSet _ (fget _ _ 693) = _
-          rw [fget_pg, CFSG.KS.PF.pg_of_fld hF (hs _ hp).1]
+          rw [O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld hF (hs _ hp).1]
         obtain ⟨-, g, hg, hbits⟩ := hs _ hp
         have hr : Rep (letK LT (recLet RP k)) (L.getD (recLet RP k) 1) := rep_letter hL hl
         obtain ⟨h1, h2⟩ := imgSet_spec (m := F (recPar RP k)) hr
@@ -637,7 +633,7 @@ theorem recSets_spec {LT FA RP n : ℕ} {L : List (Equiv.Perm (Fin 693))} (hL : 
     refine ⟨fun i => F i ||| (if k ≤ i then (if i - k = 0 then V else 0) else 0), ?_, ?_, ?_⟩
     · change CFSG.KS.PF.Fld 693 (strictN _ fun acc => Nat.lor acc (Nat.shiftLeft _ (Nat.mul 693 k)))
         _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact CFSG.KS.PF.fld_or hF (CFSG.KS.PF.fld_shl k (CFSG.KS.PF.fld_one hVs.1))
     · intro i hi
       dsimp only
@@ -661,9 +657,6 @@ theorem beq_fget1 (m i : ℕ) : Nat.beq (fget m i 1) 1 = m.testBit i := by
 theorem beq_fget1' (m i : ℕ) : Nat.beq (fget m i (nat_lit 1)) (nat_lit 1) = m.testBit i :=
   beq_fget1 m i
 
-theorem rec_succN (z : ℕ) (F : ℕ → ℕ → ℕ) (j : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) z F (j + 1) = F j (Nat.rec (motive := fun _ => ℕ) z F j) := rfl
-
 theorem rep_subP {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, Rep (elt A i) (a i))
     (m : ℕ) : Rep (subP A m) (subG a m 9) := by
   have : ∀ n ≤ 9, Rep (Nat.rec (motive := fun _ => ℕ) ID693
@@ -676,7 +669,7 @@ theorem rep_subP {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, R
       intro hn
       change Rep (strictN _ fun acc => Bool.rec (motive := fun _ => ℕ) acc
         (pc (elt A n) acc) (Nat.beq (fget m n 1) 1)) _
-      rw [strictN_eq, beq_fget1, subG]
+      rw [KS.Ord.strictN_eqO, beq_fget1, subG]
       cases m.testBit n
       · exact ih (by omega)
       · exact rep_pc (hA n (by omega)) (ih (by omega))
@@ -694,7 +687,7 @@ theorem subImg_eq {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, 
       intro hn
       change strictN _ (fun y => Bool.rec (motive := fun _ => ℕ) y (ap10 (elt A n) y)
         (Nat.beq (fget m n 1) 1)) = _
-      rw [strictN_eq, beq_fget1, subG, ih (by omega)]
+      rw [KS.Ord.strictN_eqO, beq_fget1, subG, ih (by omega)]
       cases m.testBit n
       · rfl
       · change ap10 (elt A n) _ = _
@@ -749,7 +742,7 @@ theorem mapM_lt (M k v : ℕ) : mapM M k v < 512 := by
     | succ n ih =>
       change strictN _ (fun acc => Bool.rec (motive := fun _ => ℕ) acc
         (Nat.xor acc (fget M (Nat.add (Nat.mul 9 k) n) 9)) (Nat.beq (fget v n 1) 1)) < _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       cases Nat.beq (fget v n 1) 1
       · exact ih
       · exact Nat.xor_lt_two_pow ih (fget_lt _ _ _)
@@ -811,7 +804,7 @@ theorem mapM_conj {g : Equiv.Perm (Fin 693)} {M k : ℕ}
       intro hn
       change _ = subG a (strictN _ fun acc => Bool.rec (motive := fun _ => ℕ) acc
         (Nat.xor acc (fget M (Nat.add (Nat.mul 9 k) n) 9)) (Nat.beq (fget v n 1) 1)) 9
-      rw [strictN_eq, beq_fget1, subG, ih (by omega)]
+      rw [KS.Ord.strictN_eqO, beq_fget1, subG, ih (by omega)]
       cases v.testBit n
       · rfl
       · change subG a (fget M (9 * k + n) 9) 9 * _ = subG a (_ ^^^ fget M (9 * k + n) 9) 9
@@ -873,7 +866,7 @@ theorem stepS_spec {M n : ℕ} {P : ℕ → Prop} (hP : ∀ y, P y → ∀ k < n
     | succ j ih =>
       intro hj
       obtain ⟨h1, h2⟩ := ih (by omega)
-      rw [rec_succN, hF]
+      rw [lkg_rec, hF]
       refine ⟨fun y hy => ?_, fun y hy => ?_⟩
       · rw [testBit_lor_pw2, Bool.or_eq_true, decide_eq_true_iff] at hy
         rcases hy with hy | rfl
@@ -891,19 +884,19 @@ theorem stepS_spec {M n : ℕ} {P : ℕ → Prop} (hP : ∀ y, P y → ∀ k < n
     | zero => exact ⟨hS, fun y hy => hy⟩
     | succ i ih =>
       obtain ⟨h1, h2⟩ := ih
-      rw [rec_succN, hF]
+      rw [lkg_rec, hF]
       cases hb : S.testBit i
       · exact ⟨h1, h2⟩
       · obtain ⟨hx, hPx⟩ := hS i hb
         obtain ⟨h3, h4⟩ := inner i hx hPx _ h1
           (fun k acc' => strictN acc' fun acc' => Nat.lor acc' (pw2 (mapM M k i)))
-          (fun k b => strictN_eq _ _) n le_rfl
+          (fun k b => KS.Ord.strictN_eqO _ _) n le_rfl
         exact ⟨h3, fun y hy => h4 y (h2 y hy)⟩
   have := outer (fun x acc => strictN acc fun acc =>
       nIf(Nat.beq (fget S x (nat_lit 1)) (nat_lit 1),
         Nat.rec (motive := fun _ => Nat) acc
           (fun k acc' => strictN acc' fun acc' => Nat.lor acc' (pw2 (mapM M k x))) n,
-        acc)) (fun x b => by rw [strictN_eq, beq_fget1']) (nat_lit 512)
+        acc)) (fun x b => by rw [KS.Ord.strictN_eqO, beq_fget1']) (nat_lit 512)
   unfold stepS
   exact this
 
@@ -915,7 +908,7 @@ theorem closeS_spec {M n : ℕ} {P : ℕ → Prop} (hP : ∀ y, P y → ∀ k < 
   | r + 1 => by
     obtain ⟨h1, h2⟩ := closeS_spec hP hS r
     obtain ⟨h3, h4⟩ := stepS_spec hP h1
-    have e : closeS M n S (r + 1) = stepS M n (closeS M n S r) := strictN_eq _ _
+    have e : closeS M n S (r + 1) = stepS M n (closeS M n S r) := KS.Ord.strictN_eqO _ _
     rw [e]
     exact ⟨h3, fun y hy => h4 y (h2 y hy)⟩
 
@@ -923,55 +916,14 @@ theorem closedK_spec {M n S : ℕ} (h : closedK M n S = true) :
     ∀ x < 512, S.testBit x → ∀ k < n, S.testBit (mapM M k x) := by
   intro x hx hb k hk
   have := allBelow_spec h (by norm_num) x hx
-  rw [orB_iff, beq_iff, fget_one_eq_zero, allN_iff] at this
+  rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, fget_one_eq_zero, allN_iff] at this
   rcases this with h1 | h1
   · rw [h1] at hb
     exact absurd hb (by simp)
-  · exact fget_one_eq_one.1 (beq_iff.1 (h1 k hk))
-
-theorem sumBelow_eq (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have sel : ∀ (b : Bool) (x : ℕ), Bool.rec (motive := fun _ => ℕ) 0 x b =
-      if b = true then x else 0 := by
-    intro b x
-    cases b <;> rfl
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
-        omega
-      simp only [e, sel, blt_iff]
-  rw [hgen hi, show 64 * hi = m + (64 * hi - m) by omega, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
+  · exact fget_one_eq_one.1 (GL62.beq_gl.1 (h1 k hk))
 
 theorem popK_eq (S : ℕ) : popK S = ((Finset.range 512).filter fun x => S.testBit x).card := by
-  rw [popK, sumBelow_eq 512 8 _ (by norm_num), Finset.card_filter]
+  rw [popK, Co2HeavyK.sumBelow_eq_sum 512 8 _ (by norm_num), Finset.card_filter]
   exact Finset.sum_congr rfl fun x _ => fget_one S x
 
 theorem class_eq {a : ℕ → Equiv.Perm (Fin 693)} {ks : List (Equiv.Perm (Fin 693))} {M x0 : ℕ}
@@ -1048,13 +1000,13 @@ theorem fixK_eq {P : ℕ} {g : Equiv.Perm (Fin 693)} (h : Rep P g) :
   have e : {p : Fin 693 | g p = p} = ↑(Finset.univ.filter fun p : Fin 693 => g p = p) := by
     ext p
     simp
-  rw [e, Set.ncard_coe_finset, Finset.card_filter, fixK, strictN_eq, sumBelow_693,
+  rw [e, Set.ncard_coe_finset, Finset.card_filter, fixK, KS.Ord.strictN_eqO, sumBelow_693,
     ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [h.2 p]
   by_cases hp : g p = p
   · rw [ite_eq_left hp, hp, Nat.beq_refl]
-  · rw [ite_eq_right hp, beq_false fun e => hp (Fin.ext e)]
+  · rw [ite_eq_right hp, nbeqF fun e => hp (Fin.ext e)]
 
 theorem sumN_fld (w : ℕ) (f : ℕ → ℕ) : ∀ n, (∀ i < n, f i < 2 ^ w) →
     CFSG.KS.PF.Fld w (sumN n fun i => Nat.shiftLeft (f i) (Nat.mul w i))
@@ -1088,7 +1040,7 @@ theorem sumN_fld (w : ℕ) (f : ℕ → ℕ) : ∀ n, (∀ i < n, f i < 2 ^ w) �
 
 theorem sumN_get {w : ℕ} {f : ℕ → ℕ} {n i : ℕ} (hf : ∀ i < n, f i < 2 ^ w) (hi : i < n) :
     fget (sumN n fun i => Nat.shiftLeft (f i) (Nat.mul w i)) i w = f i := by
-  rw [fget_pg, CFSG.KS.PF.pg_of_fld (sumN_fld w f n hf).1 (by rw [ite_eq_left hi]; exact hf i hi),
+  rw [O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld (sumN_fld w f n hf).1 (by rw [ite_eq_left hi]; exact hf i hi),
     ite_eq_left hi]
 
 theorem sum_ofFnW_w (w : ℕ) (c : ℕ → ℕ) (hc : ∀ j, c j < 2 ^ w) : ∀ n,
@@ -1133,13 +1085,13 @@ theorem AK_get {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, Rep
     · exact keyA_lt hA j
     · exact Nat.two_pow_pos _
   have e : AK A = CFSG.KC.LQT.PW.ofFnW 512 30 c := by
-    rw [AK, sumBelow_eq 512 8 _ (by norm_num), ← (sum_ofFnW_w 30 c hc 512).1]
+    rw [AK, Co2HeavyK.sumBelow_eq_sum 512 8 _ (by norm_num), ← (sum_ofFnW_w 30 c hc 512).1]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' : j < 512 := Finset.mem_range.1 hj
     change keyA A j <<< (30 * j) = _
     rw [Nat.shiftLeft_eq]
     simp [c, hj']
-  rw [e, fget_pg, CFSG.KS.PF.pg_of_fld (CFSG.KS.PF.fld_ofFnW 30 c hc 512)
+  rw [e, O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld (CFSG.KS.PF.fld_ofFnW 30 c hc 512)
     (by rw [ite_eq_left hm]; exact hc m), ite_eq_left hm]
   simp [c, hm]
 
@@ -1157,14 +1109,14 @@ theorem maskOf_eq {AKs k m0 : ℕ} (hm0 : m0 < 512) (hk : fget AKs m0 30 = k)
       rfl
     | succ n ih =>
       intro hn
-      rw [rec_succN, hF, ih (by omega)]
+      rw [lkg_rec, hF, ih (by omega)]
       by_cases hb : fget AKs (511 - n) 30 = k
-      · rw [beq_iff.2 hb]
+      · rw [GL62.beq_gl.2 hb]
         have := hu _ (by omega) hb
         change 511 - n = _
         rw [ite_eq_left (by omega)]
         exact this
-      · rw [beq_false hb]
+      · rw [nbeqF hb]
         change (if 512 - n ≤ m0 then m0 else 512) = _
         by_cases h1 : 512 - n ≤ m0
         · rw [ite_eq_left h1, ite_eq_left (by omega)]
@@ -1181,11 +1133,6 @@ theorem maskOf_eq {AKs k m0 : ℕ} (hm0 : m0 < 512) (hk : fget AKs m0 30 = k)
 theorem shr_zero_of_lt' {X : ℕ} (h : X < 2 ^ 81) : X >>> (9 * 9) = 0 := by
   rw [Nat.shiftRight_eq_div_pow]
   exact Nat.div_eq_of_lt h
-
-theorem eq_of_xor_eq_zero {x y : ℕ} (h : x ^^^ y = 0) : x = y := by
-  calc x = x ^^^ (y ^^^ y) := by rw [Nat.xor_self, Nat.xor_zero]
-    _ = (x ^^^ y) ^^^ y := (Nat.xor_assoc _ _ _).symm
-    _ = y := by rw [h, Nat.zero_xor]
 
 def keyF (x1 x3 x45 : ℕ) : ℕ :=
   Nat.add (Nat.mul (Nat.add (Nat.mul x1 (nat_lit 1024)) x3) (nat_lit 1024)) x45
@@ -1253,7 +1200,7 @@ theorem mat_unique {X Y : ℕ} {g : Equiv.Perm (Fin 693)} (hX : MatRep a X g)
   apply CFSG.KS.PF.eq_of_fields (n := 9) (w := 9) (by norm_num)
     (shr_zero_of_lt' hX.1) (shr_zero_of_lt' hY.1)
   intro i hi
-  rw [← fget_pg, ← fget_pg]
+  rw [← O8.LeviPf.fget_pg, ← O8.LeviPf.fget_pg]
   exact subG_inj hI hC h0 (hX.2 i hi).1 (hY.2 i hi).1 ((hX.2 i hi).2.symm.trans (hY.2 i hi).2)
 
 include hI hC in
@@ -1314,7 +1261,7 @@ theorem matX_rep {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, R
     unfold matX
     congr 1
     funext i
-    exact strictN_eq _ _
+    exact KS.Ord.strictN_eqO _ _
   have hcol : ∀ i < 9, f i < 512 ∧ g * a i * g⁻¹ = subG a (f i) 9 := by
     intro i hi
     obtain ⟨y, hy, hgy⟩ := hN (2 ^ i)
@@ -1349,7 +1296,7 @@ theorem matX_rep {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, R
           rw [← subG_mul hI hC y m 9 le_rfl, Equiv.Perm.mul_apply, Fin.ext hp,
             ← Equiv.Perm.mul_apply, subG_sq hI hC]
           rfl
-        exact (eq_of_xor_eq_zero (hxy (hmul _ k1) (hmul _ k3) (hmul _ k45))).symm
+        exact (Nat.eq_of_xor_eq_zero (hxy (hmul _ k1) (hmul _ k3) (hmul _ k45))).symm
     rw [hfi]
     exact ⟨hy, hgy⟩
   rw [e]
@@ -1361,7 +1308,7 @@ theorem matX_rep {A : ℕ} {a : ℕ → Equiv.Perm (Fin 693)} (hA : ∀ i < 9, R
 theorem ap10_of_co2 {P : ℕ} {g : Equiv.Perm (Fin 693)}
     (h : CFSG.Monster.B.Co2.Rep 693 (CFSG.KS.Raw.unpack 693 10 P) g) (p : Fin 693) :
     ap10 P p = g p := by
-  rw [← h p, CFSG.KS.Raw.Orb.unpack_get p.2, ← fget_pg]
+  rw [← h p, KS.SporSch.unpack_getT p.2, ← O8.LeviPf.fget_pg]
   rfl
 
 def selF (c : ℕ → ℕ) (u : ℕ) : ℕ → ℕ
@@ -1371,16 +1318,13 @@ def selF (c : ℕ → ℕ) (u : ℕ) : ℕ → ℕ
 def Ech (B : ℕ) : Prop :=
   ∀ p < 9, fget B p 9 = 0 ∨ (fget B p 9 < 2 ^ (p + 1) ∧ (fget B p 9).testBit p)
 
-theorem xor_lc (a b c : ℕ) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
-
 theorem selF_add (c d : ℕ → ℕ) (u : ℕ) :
     ∀ n, selF (fun i => c i ^^^ d i) u n = selF c u n ^^^ selF d u n
   | 0 => (Nat.xor_self 0).symm
   | n + 1 => by
     simp only [selF, selF_add c d u n]
     split
-    · rw [Nat.xor_assoc, Nat.xor_assoc, xor_lc (d n)]
+    · rw [Nat.xor_assoc, Nat.xor_assoc, Nat.xor_left_comm (d n)]
     · rfl
 
 theorem selF_xor (c : ℕ → ℕ) (m m' : ℕ) :
@@ -1391,9 +1335,9 @@ theorem selF_xor (c : ℕ → ℕ) (m m' : ℕ) :
     cases m.testBit n <;> cases m'.testBit n <;>
       simp only [Bool.false_xor, Bool.xor_false, Bool.true_xor, Bool.not_true, Bool.false_eq_true,
         ite_false, ite_true]
-    · exact xor_lc _ _ _
+    · exact Nat.xor_left_comm _ _ _
     · exact (Nat.xor_assoc _ _ _).symm
-    · rw [Nat.xor_assoc, xor_lc (selF c m n), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
+    · rw [Nat.xor_assoc, Nat.xor_left_comm (selF c m n), ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
 
 theorem selF_two_pow (c : ℕ → ℕ) (p : ℕ) : ∀ n, selF c (2 ^ p) n = if p < n then c p else 0
   | 0 => by simp [selF]
@@ -1448,11 +1392,11 @@ theorem mapV_selF (X u : ℕ) : mapV X u = selF (fun i => fget X i 9) u 9 := by
     intro F hF n
     induction n with
     | zero => rfl
-    | succ n ih => rw [rec_succN, hF, selF, ih]
+    | succ n ih => rw [lkg_rec, hF, selF, ih]
   refine this (fun i acc => strictN acc fun acc => Bool.rec (motive := fun _ => ℕ) acc
     (Nat.xor acc (fget X i (nat_lit 9))) (Nat.beq (fget u i (nat_lit 1)) (nat_lit 1)))
     (fun i acc => ?_) (nat_lit 9)
-  rw [strictN_eq, beq_fget1']
+  rw [KS.Ord.strictN_eqO, beq_fget1']
   cases u.testBit i
   · rfl
   · exact Nat.xor_comm _ _
@@ -1526,7 +1470,7 @@ theorem red_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
     | succ j ih =>
       intro hj
       obtain ⟨hlt, ⟨m, hm⟩, hz⟩ := ih (by omega)
-      rw [rec_succN, hF]
+      rw [lkg_rec, hF]
       set y := Nat.rec (motive := fun _ => ℕ) x F j
       have hs := ech_lt hE (8 - j) (by omega)
       split
@@ -1556,7 +1500,7 @@ theorem red_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
       nIf(CFSG.KLie.CT.andB (Nat.beq (fget y p (nat_lit 1)) (nat_lit 1))
           (CFSG.KLie.CT.notB (Nat.beq (fget B p (nat_lit 9)) (nat_lit 0))),
         Nat.xor y (fget B p (nat_lit 9)), y)) (Nat.sub (nat_lit 8) i)) (fun i y => by
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       change Bool.rec (motive := fun _ => ℕ) y (y ^^^ fget B (8 - i) 9)
         (CFSG.KLie.CT.andB (Nat.beq (fget y (8 - i) 1) 1) (CFSG.KLie.CT.notB (Nat.beq (fget B (8 - i) 9) 0))) = _
       rw [beq_fget1]
@@ -1564,7 +1508,7 @@ theorem red_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
       · by_cases h2 : fget B (8 - i) 9 = 0
         · rw [h1, h2, ite_eq_right (by simp)]
           rfl
-        · rw [h1, beq_false h2, ite_eq_left ⟨rfl, h2⟩]
+        · rw [h1, nbeqF h2, ite_eq_left ⟨rfl, h2⟩]
           rfl
       · rw [Bool.not_eq_true] at h1
         rw [h1, ite_eq_right (by simp)]
@@ -1589,7 +1533,7 @@ theorem leadV_spec {x : ℕ} (h0 : x ≠ 0) (hx : x < 512) :
     | zero => rintro ⟨i, hi, -⟩; omega
     | succ n ih =>
       intro hex
-      rw [rec_succN, hF]
+      rw [lkg_rec, hF]
       cases hb : x.testBit n
       · rw [ite_eq_right (by simp)]
         obtain ⟨i, hi, hbi⟩ := hex
@@ -1635,7 +1579,7 @@ theorem ins_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
   have hxm : x = redV B x ^^^ selF (fun p => fget B p 9) m 9 := by
     rw [hm, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
   unfold insV
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   by_cases h0 : redV B x = 0
   · rw [h0]
     have e : (Bool.rec (motive := fun _ => ℕ) (Nat.lor B (Nat.shiftLeft 0 (Nat.mul 9 (leadV 0))))
@@ -1643,7 +1587,7 @@ theorem ins_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
     rw [e]
     refine ⟨hE, fun m => ⟨m, rfl⟩, m, ?_⟩
     rw [hxm, h0, Nat.zero_xor]
-  · rw [beq_false h0]
+  · rw [nbeqF h0]
     set r := redV B x with hr
     obtain ⟨hp9, hrp, hrlt⟩ := leadV_spec h0 hlt
     set p := leadV r
@@ -1666,7 +1610,7 @@ theorem ins_spec {B x : ℕ} (hE : Ech B) (hx : x < 512) :
           · exact hlt
           · exact Nat.two_pow_pos _
         · exact Nat.two_pow_pos _
-      rw [e, fget_pg, CFSG.KS.PF.pg_of_fld hF hb, ← fget_pg]
+      rw [e, O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld hF hb, ← O8.LeviPf.fget_pg]
       by_cases hq : q = p
       · subst hq
         rw [hBp, ite_eq_left le_rfl, ite_eq_left (Nat.sub_self _), ite_eq_left rfl, Nat.zero_or]
@@ -1743,12 +1687,12 @@ theorem inImg_complete {X u : ℕ} (hu : u < 512) : inImg X (u ^^^ mapV X u) = t
       intro _
       refine ⟨fun p _ => Or.inl ?_, fun i hi => absurd hi (by omega)⟩
       change fget 0 p 9 = 0
-      rw [fget_pg]
+      rw [O8.LeviPf.fget_pg]
       exact CFSG.KS.PF.pg_of_fld (CFSG.KS.PF.fld_zero 9) (Nat.two_pow_pos _)
     | succ j ih =>
       intro hj
       obtain ⟨hE, hs⟩ := ih (by omega)
-      rw [rec_succN, hF]
+      rw [lkg_rec, hF]
       obtain ⟨hE', hold, hnew⟩ := ins_spec hE (hc j (by omega))
       refine ⟨hE', fun i hi => ?_⟩
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
@@ -1757,7 +1701,7 @@ theorem inImg_complete {X u : ℕ} (hu : u < 512) : inImg X (u ^^^ mapV X u) = t
         exact ⟨m', hm.trans hm'⟩
       · exact hnew
   obtain ⟨hE, hs⟩ := key (fun i B => strictN B fun B => insV B (Nat.xor (fget X i 9) (pw2 i)))
-    (fun i B => strictN_eq _ _) 9 le_rfl
+    (fun i B => KS.Ord.strictN_eqO _ _) 9 le_rfl
   set B := Nat.rec (motive := fun _ => ℕ) 0
     (fun i B => strictN B fun B => insV B (Nat.xor (fget X i 9) (pw2 i))) 9
   have hspan : ∀ n ≤ 9, ∃ m, selF (fun i => fget X i 9 ^^^ pw2 i) u n =
@@ -1779,10 +1723,8 @@ theorem inImg_complete {X u : ℕ} (hu : u < 512) : inImg X (u ^^^ mapV X u) = t
   have hv : u ^^^ mapV X u = selF (fun i => fget X i 9 ^^^ pw2 i) u 9 := by
     rw [selF_add, mapV_selF, selF_pw2 hu, Nat.xor_comm]
   unfold inImg
-  rw [strictB_eq]
-  exact beq_iff.2 (red_zero hE (Nat.xor_lt_two_pow (n := 9) hu (mapV_lt _ _)) (hv.trans hm))
-
-theorem ble_iff {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := by rw [Nat.ble_eq]
+  rw [SurjK.Pf.strictB_m]
+  exact GL62.beq_gl.2 (red_zero hE (Nat.xor_lt_two_pow (n := 9) hu (mapV_lt _ _)) (hv.trans hm))
 
 theorem fget_fget81 (X k i : ℕ) (hi : i < 9) : fget (fget X k 81) i 9 = fget X (9 * k + i) 9 := by
   rw [fget_eq, fget_eq, fget_eq]
@@ -1806,13 +1748,13 @@ theorem sumBelow_get {m hi w : ℕ} {f : ℕ → ℕ} (hm : m ≤ 64 * hi) (hf :
     · exact Nat.two_pow_pos _
   have e : (sumBelow m hi fun k => Nat.shiftLeft (f k) (Nat.mul w k)) =
       CFSG.KC.LQT.PW.ofFnW m w c := by
-    rw [sumBelow_eq m hi _ hm, ← (sum_ofFnW_w w c hc m).1]
+    rw [Co2HeavyK.sumBelow_eq_sum m hi _ hm, ← (sum_ofFnW_w w c hc m).1]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' : j < m := Finset.mem_range.1 hj
     change f j <<< (w * j) = _
     rw [Nat.shiftLeft_eq]
     simp [c, hj']
-  rw [e, fget_pg, CFSG.KS.PF.pg_of_fld (CFSG.KS.PF.fld_ofFnW w c hc m)
+  rw [e, O8.LeviPf.fget_pg, CFSG.KS.PF.pg_of_fld (CFSG.KS.PF.fld_ofFnW w c hc m)
     (by rw [ite_eq_left hi']; exact hc i), ite_eq_left hi']
   simp [c, hi']
 
@@ -1846,14 +1788,14 @@ theorem idxK_eq {KY k j0 : ℕ} (hj0 : j0 < 64) (hk : fget KY j0 20 = k)
       rfl
     | succ n ih =>
       intro hn
-      rw [rec_succN, hF, ih (by omega)]
+      rw [lkg_rec, hF, ih (by omega)]
       by_cases hb : fget KY (63 - n) 20 = k
-      · rw [beq_iff.2 hb]
+      · rw [GL62.beq_gl.2 hb]
         have := hu _ (by omega) hb
         change 63 - n = _
         rw [ite_eq_left (by omega)]
         exact this
-      · rw [beq_false hb]
+      · rw [nbeqF hb]
         change (if 64 - n ≤ j0 then j0 else 64) = _
         by_cases h1 : 64 - n ≤ j0
         · rw [ite_eq_left h1, ite_eq_left (by omega)]
@@ -1883,7 +1825,7 @@ theorem fld_mtList (M : ℕ) (ws : List (List ℕ)) (hlt : ∀ w ∈ ws, matW M 
     have ih' := ih (fun v hv => hlt v (List.mem_cons_of_mem _ hv)) (i + 1)
     change CFSG.KS.PF.Fld 81 (strictN (matW M w) fun X =>
       Nat.lor (Nat.shiftLeft X (Nat.mul 81 i)) _) _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     refine CFSG.KS.PF.fld_congr (CFSG.KS.PF.fld_or (CFSG.KS.PF.fld_shl i
       (CFSG.KS.PF.fld_one hw)) ih') fun j => ?_
     rcases Nat.lt_trichotomy j i with hj | hj | hj
@@ -1905,22 +1847,20 @@ theorem mt_mtList (M : ℕ) (ws : List (List ℕ)) (hlt : ∀ w ∈ ws, matW M w
   have hb : (ws.map (matW M)).getD t 0 < 2 ^ 81 := by
     rw [List.getD_eq_getElem _ _ (by simpa using ht), List.getElem_map]
     exact hlt _ (List.getElem_mem ht)
-  rw [mt, fget_pg]
+  rw [mt, O8.LeviPf.fget_pg]
   have := CFSG.KS.PF.pg_of_fld (i := t) hF
     (by rw [ite_eq_left (Nat.zero_le t), Nat.sub_zero]; exact hb)
   rw [ite_eq_left (Nat.zero_le t), Nat.sub_zero, List.getD_eq_getElem _ _ (by simpa using ht),
     List.getElem_map] at this
   exact this
 
-theorem sumN_sum (f : ℕ → ℕ) : ∀ n, sumN n f = ∑ i ∈ Finset.range n, f i
+public theorem sumN_sum (f : ℕ → ℕ) : ∀ n, sumN n f = ∑ i ∈ Finset.range n, f i
   | 0 => by
     rw [Finset.sum_range_zero]
     rfl
   | n + 1 => by
     rw [Finset.sum_range_succ, ← sumN_sum f n]
     exact Nat.add_comm _ _
-
-theorem nIf_one (b : Bool) : nIf(b, 1, 0) = if b = true then 1 else 0 := by cases b <;> rfl
 
 theorem sumN_count (c : ℕ → Bool) (n : ℕ) :
     sumN n (fun x => nIf(c x, 1, 0)) = ((Finset.range n).filter fun x => c x = true).card := by
@@ -1930,7 +1870,7 @@ theorem sumN_count (c : ℕ → Bool) (n : ℕ) :
 theorem sumBelow_count (c : ℕ → Bool) {m hi : ℕ} (hm : m ≤ 64 * hi) :
     sumBelow m hi (fun x => nIf(c x, 1, 0)) =
       ((Finset.range m).filter fun x => c x = true).card := by
-  rw [sumBelow_eq m hi _ hm, Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum m hi _ hm, Finset.card_filter]
   exact Finset.sum_congr rfl fun x _ => nIf_one (c x)
 
 theorem card_le_enum {H : Subgroup (Equiv.Perm (Fin 693))} {P : Equiv.Perm (Fin 693) → Prop}
@@ -1975,18 +1915,6 @@ theorem card_le_sumBelow {H : Subgroup (Equiv.Perm (Fin 693))} {P : Equiv.Perm (
   rw [sumBelow_count Q hn]
   exact card_le_enum hf hQ
 
-theorem allBelow_of {m hi : ℕ} {f : ℕ → Bool} (h : ∀ i < m, f i = true) :
-    allBelow m hi f = true := by
-  refine (recAnd_iff (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-      CFSG.KLie.CT.andB ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
-        (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64) hi).2 fun h' _ => ?_
-  refine (recAnd_iff (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
-    (Nat.blt i m)) (Nat.add (Nat.shiftLeft h' 6) l)) 64).2 fun l _ => ?_
-  dsimp only
-  cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) m
-  · rfl
-  · exact h _ (blt_iff.1 hb)
-
 theorem matW_rep {a : ℕ → Equiv.Perm (Fin 693)} (hI : ∀ i < 9, a i * a i = 1)
     (hC : ∀ i < 9, ∀ j < 9, a i * a j = a j * a i) {M : ℕ} {gs : List (Equiv.Perm (Fin 693))}
     (hM : ∀ j < gs.length, MatRep a (fget M (Nat.add 3 j) 81) (gs.getD j 1)) :
@@ -1999,7 +1927,7 @@ theorem matW_rep {a : ℕ → Equiv.Perm (Fin 693)} (hI : ∀ i < 9, a i * a i =
     rw [List.map_cons, evalCodes, decZ_factor, ite_eq_left h0]
     change MatRep a (strictN (matW M w) fun ih =>
       mcomp (fget M (Nat.add 3 (Nat.shiftRight c 1)) 81) ih) _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     have hsh : Nat.shiftRight c 1 = c / 2 := by
       change c >>> 1 = c / 2
       rw [Nat.shiftRight_eq_div_pow, Nat.pow_one]
@@ -2158,7 +2086,7 @@ theorem testBit_union (G : ℕ → ℕ) {e : ℕ} : ∀ n,
     change (strictN (Nat.rec (motive := fun _ => ℕ) (nat_lit 0)
       (fun r acc => strictN acc fun acc => Nat.lor acc (G r)) n) fun acc =>
         Nat.lor acc (G n)).testBit e = true at h
-    rw [strictN_eq] at h
+    rw [KS.Ord.strictN_eqO] at h
     change (_ ||| G n).testBit e = true at h
     rw [Nat.testBit_or, Bool.or_eq_true] at h
     rcases h with h | h
@@ -2226,12 +2154,12 @@ theorem codesK_iff {m : Nat} {W : List (List Nat)} :
     | nil => simp
     | cons c w ih =>
       change CFSG.KLie.CT.andB (Nat.blt c m) _ = true ↔ _
-      rw [Snd.andB_iff, ih, Snd.blt_iff, List.forall_mem_cons]
+      rw [SortTree.andB_true_iff, ih, blt_eq_true, List.forall_mem_cons]
   induction W with
   | nil => simp [codesK]
   | cons w W ihW =>
     change CFSG.KLie.CT.andB _ (codesK m W) = true ↔ _
-    rw [Snd.andB_iff, List.forall_mem_cons]
+    rw [SortTree.andB_true_iff, List.forall_mem_cons]
     exact and_congr (inner w) ihW
 
 @[expose] noncomputable def check3010S (LT : Nat) (aW kW tW : List (List Nat)) (M : Nat)
@@ -2254,8 +2182,8 @@ theorem sound3010S {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
       ∀ g ∈ tGensG L tw, g ∈ Subgroup.closure {g | g ∈ kGensG L kw} := by
   open Pk Snd in
   unfold check3010S at hk
-  rw [strictB_eq, strictB_eq, andB_iff, andB_iff, andB_iff, andB_iff, beq_iff, beq_iff,
-    codesK_iff, codesK_iff, andB_iff, andB_iff] at hk
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl,
+    codesK_iff, codesK_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at hk
   obtain ⟨⟨⟨h9, hTW⟩, hc, hcT⟩, hab, hconj, hwords⟩ := hk
   have hLet : ∀ j < L.length, Rep (elt LT j) (L.getD j 1) :=
     fun j hj => rep_letter hL (hL.1 ▸ hj)
@@ -2291,7 +2219,7 @@ theorem sound3010S {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
   rw [← hKG] at hK
   rw [← hTG] at hT
   unfold abarK at hab
-  rw [andB_iff, andB_iff, allN_iff, allN_iff] at hab
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, allN_iff, allN_iff] at hab
   obtain ⟨hinv, hcomm, -⟩ := hab
   have hA9 : ∀ i < 9, Rep (elt (evList LT aW) i) ((aGensG L aw).getD i 1) :=
     fun i hi => hA i (h9 ▸ hi)
@@ -2299,13 +2227,13 @@ theorem sound3010S {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
   · obtain ⟨i, hi, rfl⟩ := mem_getD hx
     rw [hAlen] at hi
     have h1 := hinv i hi
-    rw [strictB_eq, andB_iff, notB_iff, beq_iff, Bool.eq_false_iff, Ne, beq_iff,
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, U45.notB45, GL62.beq_gl, Bool.eq_false_iff, Ne, GL62.beq_gl,
       rep_ext (rep_pc (hA9 i hi) (hA9 i hi)) rep_ID, rep_ext (hA9 i hi) rep_ID] at h1
     refine ⟨orderOf_eq_prime (by rw [pow_two]; exact h1.2) h1.1, fun y hy => ?_⟩
     obtain ⟨j, hj, rfl⟩ := mem_getD hy
     rw [hAlen] at hj
     have h2 := allN_iff.1 (hcomm i hi) j hj
-    rwa [beq_iff, rep_ext (rep_pc (hA9 i hi) (hA9 j hj)) (rep_pc (hA9 j hj) (hA9 i hi))] at h2
+    rwa [GL62.beq_gl, rep_ext (rep_pc (hA9 i hi) (hA9 j hj)) (rep_pc (hA9 j hj) (hA9 i hi))] at h2
   · obtain ⟨i, hi, rfl⟩ := mem_getD ha
     rw [hAlen] at hi
     obtain ⟨k', hk', rfl⟩ := mem_getD hk
@@ -2315,9 +2243,9 @@ theorem sound3010S {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
     unfold conjK at hconj
     rw [allN_iff] at hconj
     have h1 := hconj k' hk'
-    rw [strictB_eq, strictB_eq, allN_iff] at h1
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, allN_iff] at h1
     have h2 := h1 i hi
-    rw [beq_iff] at h2
+    rw [GL62.beq_gl] at h2
     obtain ⟨g, hgm, hgr⟩ := subP_mem (m := fget M (Nat.add (Nat.mul 9 k') i) 9) hA9
       (fun i _ => getD_mem_closure _ i)
     have hr := rep_pc (rep_pc (hKT k' hk') (hA9 i hi)) (rep_invP (hKT k' hk'))
@@ -2359,8 +2287,8 @@ private theorem facts3010S {LT M : ℕ} {L : List (Equiv.Perm (Fin 693))}
         (kGensG L kw ++ tGensG L tw).getD k 1 * aG L aw i *
           ((kGensG L kw ++ tGensG L tw).getD k 1)⁻¹ = subG (aG L aw) (fget M (9 * k + i) 9) 9 := by
   unfold check3010S at hs
-  rw [strictB_eq, strictB_eq, andB_iff, andB_iff, andB_iff, andB_iff, beq_iff, beq_iff,
-    codesK_iff, codesK_iff, andB_iff, andB_iff] at hs
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl,
+    codesK_iff, codesK_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at hs
   obtain ⟨⟨⟨h9, -⟩, hc, -⟩, hab, hconj, -⟩ := hs
   have hcA : ∀ w ∈ aW, ∀ c ∈ w, c < 92 := fun w hw =>
     hc w (List.mem_append_left _ (List.mem_append_left _ hw))
@@ -2376,17 +2304,17 @@ private theorem facts3010S {LT M : ℕ} {L : List (Equiv.Perm (Fin 693))}
     rw [kGensG, tGensG, hkw, htw, List.map_append, List.map_append]
   rw [hKTG] at hKT
   unfold abarK at hab
-  rw [andB_iff, andB_iff, allN_iff, allN_iff, allN_iff] at hab
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, allN_iff, allN_iff, allN_iff] at hab
   obtain ⟨hinv, hcomm, hdist⟩ := hab
   have hI : ∀ i < 9, aG L aw i * aG L aw i = 1 := by
     intro i hi
     have h1 := hinv i hi
-    rw [strictB_eq, andB_iff, beq_iff] at h1
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, GL62.beq_gl] at h1
     exact (rep_ext (rep_pc (hA i hi) (hA i hi)) rep_ID).1 h1.2
   have hC : ∀ i < 9, ∀ j < 9, aG L aw i * aG L aw j = aG L aw j * aG L aw i := by
     intro i hi j hj
     have h2 := allN_iff.1 (hcomm i hi) j hj
-    rw [beq_iff] at h2
+    rw [GL62.beq_gl] at h2
     exact (rep_ext (rep_pc (hA i hi) (hA j hj)) (rep_pc (hA j hj) (hA i hi))).1 h2
   have hkey : ∀ m < 512, (subG (aG L aw) m 9 ⟨1, by norm_num⟩ : ℕ) = 1 →
       (subG (aG L aw) m 9 ⟨3, by norm_num⟩ : ℕ) = 3 →
@@ -2404,9 +2332,9 @@ private theorem facts3010S {LT M : ℕ} {L : List (Equiv.Perm (Fin 693))}
     unfold conjK at hconj
     rw [allN_iff] at hconj
     have h1 := hconj k hk
-    rw [strictB_eq, strictB_eq, allN_iff] at h1
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, allN_iff] at h1
     have h2 := h1 i hi
-    rw [beq_iff] at h2
+    rw [GL62.beq_gl] at h2
     exact (rep_ext (rep_pc (rep_pc (hKT k hk) (hA i hi)) (rep_invP (hKT k hk)))
       (rep_subP hA _)).1 h2
   exact ⟨h9, hc, hA, hI, hC, fun m hm h1 => hkey m hm (by rw [h1]; rfl) (by rw [h1]; rfl)
@@ -2436,8 +2364,8 @@ theorem sound3010O {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
   open Pk Snd in
   obtain ⟨h9, hc, hA, hI, hC, hinj, hconjP, -⟩ := facts3010S hL haw hkw htw hs
   unfold check3010O at ho
-  rw [strictB_eq, andB_iff, andB_iff, andB_iff, andB_iff, beq_iff, beq_iff, beq_iff,
-    beq_iff] at ho
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, GL62.beq_gl, GL62.beq_gl,
+    GL62.beq_gl] at ho
   obtain ⟨⟨hk3', horb⟩, hf1, hf2, hf3⟩ := ho
   have hk3 : kW.length = 3 := hk3'
   have hcA : ∀ w ∈ aW, ∀ c ∈ w, c < 92 := fun w hw =>
@@ -2465,7 +2393,7 @@ theorem sound3010O {LT M : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw tw : Li
     exact rep_unique hj3 (rep_pc (hA 0 (by norm_num))
       (rep_pc (hA 1 (by norm_num)) (rep_pc (hA 4 (by norm_num)) rep_ID)))
   unfold orbK at horb
-  simp only [strictB_eq, andB_iff, beq_iff] at horb
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, GL62.beq_gl] at horb
   obtain ⟨⟨hcl1, hcl2, hcl3⟩, ⟨hp1, hp2, hp3⟩, hcov⟩ := horb
   have c1 := class_eq (x0 := 1) (by norm_num) hk (by rw [hklen]; exact hcl1)
   have c2 := class_eq (x0 := 18) (by norm_num) hk (by rw [hklen]; exact hcl2)
@@ -2544,11 +2472,11 @@ theorem sound3010F {LT RP SO n : Nat} {L : List (Equiv.Perm (Fin 693))} {aw : Li
         g • CFSG.Certificates.finSet 693 fa).ncard := by
   open Pk Snd in
   unfold check3010F at hk
-  rw [strictB_eq, andB_iff] at hk
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff] at hk
   obtain ⟨hfix, htr⟩ := hk
   obtain ⟨hlen9, hA, -, -, hj3⟩ := rep_A hL haw hlen hc
   unfold fixAK3 at hfix
-  rw [strictB_eq, andB_iff, allN_iff] at hfix
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, allN_iff] at hfix
   obtain ⟨hf3, hfA⟩ := hfix
   have hf3' := allBelow_spec hf3 (by norm_num)
   refine ⟨?_, ?_, ?_⟩
@@ -2558,48 +2486,48 @@ theorem sound3010F {LT RP SO n : Nat} {L : List (Equiv.Perm (Fin 693))} {aw : Li
     have h := hf3' p p.isLt
     rw [ap10_eq hj3 p.isLt] at h
     by_cases hp : j3G L aw p = p
-    · have hb : Nat.beq ((j3G L aw) ⟨p, p.isLt⟩ : ℕ) p = true := beq_iff.2 (by rw [hp])
+    · have hb : Nat.beq ((j3G L aw) ⟨p, p.isLt⟩ : ℕ) p = true := GL62.beq_gl.2 (by rw [hp])
       rw [hb] at h
-      exact ⟨fun _ => fget_one_eq_one.1 (beq_iff.1 h), fun _ => hp⟩
+      exact ⟨fun _ => fget_one_eq_one.1 (GL62.beq_gl.1 h), fun _ => hp⟩
     · have hb : Nat.beq ((j3G L aw) ⟨p, p.isLt⟩ : ℕ) p = false :=
-        beq_false fun e => hp (Fin.ext e)
+        nbeqF fun e => hp (Fin.ext e)
       rw [hb] at h
-      have := fget_one_eq_zero.1 (beq_iff.1 h)
+      have := fget_one_eq_zero.1 (GL62.beq_gl.1 h)
       simp only [hp, false_iff, this]
       simp
   · intro a ha p hp
     obtain ⟨i, hi, rfl⟩ := mem_getD ha
     rw [hlen9] at hi
     have h := hfA i hi
-    rw [strictB_eq] at h
+    rw [SurjK.Pf.strictB_m] at h
     have h' := allBelow_spec h (by norm_num) p p.isLt
-    rw [orB_iff, beq_iff, beq_iff, fget_one_eq_zero, ap10_eq (hA i hi) p.isLt] at h'
+    rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, GL62.beq_gl, fget_one_eq_zero, ap10_eq (hA i hi) p.isLt] at h'
     rw [← bits_maskL] at hp
     rcases h' with h' | h'
     · exact absurd hp (by simp [bits, h'])
     · exact Fin.ext h'
   · unfold transK at htr
-    rw [strictB_eq, andB_iff, andB_iff, allN_iff, allN_iff, allN_iff] at htr
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, allN_iff, allN_iff, allN_iff] at htr
     obtain ⟨hpar, hso, hinc⟩ := htr
     have hpar' : ∀ j < n, j = 0 ∨ (recPar RP j < j ∧ recLet RP j < 46) := by
       intro j hj
       have := hpar j hj
-      rw [orB_iff, beq_iff, andB_iff, blt_iff, blt_iff] at this
+      rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, SortTree.andB_true_iff, blt_eq_true, blt_eq_true] at this
       exact this
     obtain ⟨F, hF, hz, hs⟩ := recSets_spec hL (maskL_lt hfa) hpar' n le_rfl
     have hX : ∀ i, fget (recSets LT (maskL fa) RP n) i 693 = F i := by
       intro i
-      rw [fget_pg]
+      rw [O8.LeviPf.fget_pg]
       refine CFSG.KS.PF.pg_of_fld hF ?_
       by_cases hi : i < n
       · exact (hs i hi).1
       · rw [hz i (by omega)]
         exact Nat.two_pow_pos _
-    have hso' : ∀ i < n, fget SO i 10 < n := fun i hi => blt_iff.1 (hso i hi)
+    have hso' : ∀ i < n, fget SO i 10 < n := fun i hi => blt_eq_true.1 (hso i hi)
     have hinc' : ∀ i, i + 1 < n → F (fget SO i 10) < F (fget SO (i + 1) 10) := by
       intro i hi
       have := hinc i (by change i < n - 1; omega)
-      rw [blt_iff, hX, hX] at this
+      rw [blt_eq_true, hX, hX] at this
       exact this
     have hmono : ∀ i j, i < j → j < n → F (fget SO i 10) < F (fget SO j 10) := by
       intro i j hij hj
@@ -2652,7 +2580,7 @@ theorem withSbar_spec {LT M : Nat} {aW tW TEW sRW sCW : List (List Nat)}
         (evList (Nat.lor (evList LT aW) (Nat.shiftLeft (evList LT tW) 62370)) sRW)
         (evList LT sCW) = true := by
   unfold withSbar at h
-  simp only [Snd.strictB_eq] at h
+  simp only [SurjK.Pf.strictB_m] at h
   exact ⟨_, _, _, rfl, rfl, rfl, h⟩
 
 @[expose] noncomputable def check3010Y (LT : Nat) (aW tW TEW sRW sCW : List (List Nat))
@@ -2694,12 +2622,12 @@ theorem evenW_iff {W : List (List ℕ)} : evenW W = true ↔ ∀ w ∈ W, ∀ c 
     | cons c w ih =>
       change CFSG.KLie.CT.andB (Nat.beq (Nat.land c 1) 0) _ = true ↔ _
       have hand : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
-      rw [andB_iff, ih, beq_iff, List.forall_mem_cons, hand]
+      rw [SortTree.andB_true_iff, ih, GL62.beq_gl, List.forall_mem_cons, hand]
   induction W with
   | nil => simp [evenW]
   | cons w W ihW =>
     change CFSG.KLie.CT.andB _ (evenW W) = true ↔ _
-    rw [Snd.andB_iff, List.forall_mem_cons]
+    rw [SortTree.andB_true_iff, List.forall_mem_cons]
     exact and_congr (inner w) ihW
 
 open Pk Snd in
@@ -2755,7 +2683,7 @@ private theorem factsT0 {LT M FA MU MT TG : ℕ} {L : List (Equiv.Perm (Fin 693)
       obtain ⟨w, -, rfl⟩ := List.mem_map.1 (List.mem_of_getElem? h)
       exact evalCodes_mem _ _
   unfold check3010T at hT
-  simp only [strictB_eq, andB_iff, orB_iff, notB_iff, beq_iff, blt_iff, allN_iff,
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, Sporadic.Co1.Module.Odd.orB73, U45.notB45, GL62.beq_gl, blt_eq_true, allN_iff,
     Bool.eq_false_iff, Ne] at hT
   obtain ⟨h0, hdist, hcl, hinvT, hmove, hfix⟩ := hT
   set Tg := evList LT tW with hTgdef
@@ -2823,7 +2751,7 @@ private theorem factsT0 {LT M FA MU MT TG : ℕ} {L : List (Equiv.Perm (Fin 693)
       rw [ap10_pc (p := 1) _ _ (by norm_num), ap10_pc (p := 3) _ _ (by norm_num)]
     have hk' : mulK TE (keysK TE) i j = k := by
       unfold mulK
-      rw [strictN_eq, strictN_eq]
+      rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
       exact (congrArg (idxK (keysK TE)) hkey).symm.trans (hlook _ k hk ek)
     rw [hk']
     exact ⟨hk, e.symm⟩
@@ -2833,7 +2761,7 @@ private theorem factsT0 {LT M FA MU MT TG : ℕ} {L : List (Equiv.Perm (Fin 693)
       intro k _
       have : mulK TE (keysK TE) (Nat.shiftRight k 6) (Nat.land k 63) ≤ 64 := by
         unfold mulK
-        rw [strictN_eq, strictN_eq]
+        rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
         exact idxK_le _ _
       exact Nat.lt_of_le_of_lt this (by norm_num)
     have := sumBelow_get (m := 4096) (hi := 64) (w := 7)
@@ -2908,7 +2836,7 @@ private theorem factsT0 {LT M FA MU MT TG : ℕ} {L : List (Equiv.Perm (Fin 693)
     have ha : ∀ i < 9, aG L aw i p = p := by
       intro i hi
       have h := allBelow_spec (hfix i hi) (by norm_num) p p.isLt
-      rw [orB_iff, beq_iff, beq_iff, fget_one_eq_zero, ap10_eq (hA i hi) p.isLt] at h
+      rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, GL62.beq_gl, fget_one_eq_zero, ap10_eq (hA i hi) p.isLt] at h
       rcases h with h | h
       · rw [hp] at h
         exact absurd h (by simp)
@@ -2928,14 +2856,14 @@ private theorem factsT0 {LT M FA MU MT TG : ℕ} {L : List (Equiv.Perm (Fin 693)
     intro t ht ht0 v _ he
     obtain ⟨j, rfl⟩ : ∃ j, t = j + 1 := ⟨t - 1, by omega⟩
     apply hmove j (by omega)
-    refine allBelow_of fun p hp => ?_
-    rw [orB_iff, beq_iff, beq_iff]
+    refine BfsKW.allBelow_ofW fun p hp => ?_
+    rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, GL62.beq_gl]
     by_cases hb : fget FA p 1 = 0
     · exact Or.inl hb
     · right
       have hbit : FA.testBit p = true := by
         have := CFSG.KS.PF.pg_lt 1 FA p
-        rw [← fget_pg] at this
+        rw [← O8.LeviPf.fget_pg] at this
         exact fget_one_eq_one.1 (by omega)
       have := hfixA v ⟨p, hp⟩ hbit
       rw [he] at this
@@ -2970,13 +2898,13 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
     hc w (List.mem_append_left _ (List.mem_append_left _ hw))
   obtain ⟨hlenA, -, hj1, -, -⟩ := rep_A hL haw h9 hcA
   unfold check3010Y at hy
-  rw [andB_iff] at hy
+  rw [SortTree.andB_true_iff] at hy
   obtain ⟨hl, hw⟩ := hy
-  simp only [andB_iff, beq_iff] at hl
+  simp only [SortTree.andB_true_iff, GL62.beq_gl] at hl
   obtain ⟨-, h4, h64, -, hev, hc8, hc26, hc92⟩ := hl
   rw [codesK_iff] at hc26 hc92
   obtain ⟨MU, MT, TG, hMU, hMT, hTG, hw⟩ := withSbar_spec hw
-  rw [andB_iff, andB_iff, andB_iff, andB_iff] at hw
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at hw
   obtain ⟨hT, hrep, hcom, hsb, -⟩ := hw
   obtain ⟨htlen, -, hTE, hmemT, henum, hinjT, hte0, hmu, hmt, hTGf, hinvT, hcap⟩ :=
     factsT0 hL haw hkw htw hs hkl h4 h64 hev hc8 hT hMU hMT hTG
@@ -3029,7 +2957,7 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
       by_contra hne
       exact hcap u hu hne _ hxv (e1.trans eu)
     rw [hu0, hte0] at eu
-    have hvv := eq_of_xor_eq_zero (hinj _ hxv (e1.trans eu))
+    have hvv := Nat.eq_of_xor_eq_zero (hinj _ hxv (e1.trans eu))
     subst hvv
     exact ⟨rfl, hinjT t ht t' ht' (mul_left_cancel h)⟩
   have hcode : ∀ t < 64, ∀ w < 512, Nat.add (Nat.mul t 512) w < 32768 ∧
@@ -3086,19 +3014,19 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
   have himg9 : ∀ k < 9, ∀ e, imgE MU MT TG k e = Nat.add (Nat.mul (e / 512) 512)
       (Nat.xor (e % 512) (Nat.xor (pw2 k) (mapV (mt MT (e / 512)) (pw2 k)))) := by
     intro k hk e
-    have hb : Nat.blt k (nat_lit 9) = true := blt_iff.2 hk
+    have hb : Nat.blt k (nat_lit 9) = true := blt_eq_true.2 hk
     unfold imgE
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     rw [hsh, hland, hb]
   have himgT : ∀ k, 9 ≤ k → ∀ e, imgE MU MT TG k e = Nat.add (Nat.mul
       (mu MU (mu MU (fget TG (k - 9) (nat_lit 7)) (e / 512)) (fget TG (k - 9) (nat_lit 7))) 512)
       (mapV (mt MT (fget TG (k - 9) (nat_lit 7))) (e % 512)) := by
     intro k hk e
     have hb : Nat.blt k (nat_lit 9) = false := Bool.eq_false_iff.2 fun h => by
-      have : k < 9 := blt_iff.1 h
+      have : k < 9 := blt_eq_true.1 h
       omega
     unfold imgE
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     rw [hsh, hland, hb]
     rfl
   have hact : ∀ k < 13, ∀ e < 32768, imgE MU MT TG k e < 32768 ∧
@@ -3208,15 +3136,15 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
       rintro rfl
       exact h1 hel0
     unfold isInvE
-    simp only [strictB_eq, andB_iff, notB_iff, beq_iff]
+    simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, U45.notB45, GL62.beq_gl]
     rw [hsh, hland]
-    exact ⟨beq_false he0, hm0, (eq_of_xor_eq_zero hx0).symm⟩
+    exact ⟨nbeqF he0, hm0, (Nat.eq_of_xor_eq_zero hx0).symm⟩
   have hc26' : ∀ w ∈ sRW, ∀ c ∈ w, c < 2 * (aGensG L aw ++ tGensG L tw).length :=
     fun w hw c hc' => by
       rw [hgsl]
       exact hc26 w hw c hc'
   have hR := rep_list hS sRW hc26'
-  simp only [allN_iff, strictB_eq, andB_iff, notB_iff, beq_iff, Bool.eq_false_iff, Ne] at hrep
+  simp only [allN_iff, SurjK.Pf.strictB_m, SortTree.andB_true_iff, U45.notB45, GL62.beq_gl, Bool.eq_false_iff, Ne] at hrep
   have hrr : ∀ r < sRW.length,
       ((sRW.map (List.map decZ)).map (evalCodes (aGensG L aw ++ tGensG L tw))).getD r 1 =
         elG (aG L aw) (teG L tw TEW) (fget RD r (nat_lit 15)) := by
@@ -3246,7 +3174,7 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
         c⁻¹) (classE MU MT TG (fget RD r (nat_lit 15))) := fun r =>
     binv_classE (hstep _) (fget_lt _ _ _) ⟨1, Subgroup.one_mem _, by group⟩
   unfold sbarK at hsb
-  rw [strictB_eq, andB_iff, andB_iff, beq_iff, allN_iff] at hsb
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, allN_iff] at hsb
   obtain ⟨hIeq, hcnt, hcen⟩ := hsb
   refine ⟨fun u hu ho => ?_, fun r hr => ?_, fun p hp => ?_, fun g hg => ?_,
     fun x hx hcomm => ?_, fun r hr => ?_⟩
@@ -3304,13 +3232,13 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
     obtain ⟨k, hk, rfl⟩ := mem_getD hg
     rw [hgsl] at hk
     have h := allN_iff.1 hcom k hk
-    rw [strictB_eq, beq_iff] at h
+    rw [SurjK.Pf.strictB_m, GL62.beq_gl] at h
     exact (rep_ext (rep_pc hj1 (hS k (by rw [hgsl]; exact hk)))
       (rep_pc (hS k (by rw [hgsl]; exact hk)) hj1)).1 h
   ·
     obtain ⟨e, he, rfl⟩ := hdecomp x hx
     have h := allBelow_spec hcen (by norm_num) e he
-    rw [orB_iff, ble_iff, notB_iff] at h
+    rw [Sporadic.Co1.Module.Odd.orB73, ble_iff, U45.notB45] at h
     rcases h with h | h
     · rcases Nat.le_one_iff_eq_zero_or_eq_one.1 h with rfl | rfl
       · exact Or.inl hel0
@@ -3323,7 +3251,7 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
           hsub1]
         exact (rep_unique hj1 (hA 0 (by norm_num))).symm
     · rw [Bool.eq_false_iff] at h
-      refine (h (allN_iff.2 fun k hk => beq_iff.2 ?_)).elim
+      refine (h (allN_iff.2 fun k hk => GL62.beq_gl.2 ?_)).elim
       obtain ⟨hlt, hg⟩ := hact k hk e he
       refine helinj _ hlt _ he ?_
       rw [← hg, ← hcomm _ (hgin k hk), mul_inv_cancel_right]
@@ -3346,14 +3274,14 @@ theorem sound3010Y {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
         (Nat.shiftLeft (evList LT tW) 62370)) sRW) r)) hfx hi
     rw [fixK_eq (hR i hi)] at hFX
     have h := hcnt i hi
-    rw [strictB_eq, andB_iff, orB_iff, orB_iff, notB_iff, notB_iff, ble_iff, ble_iff] at h
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, Sporadic.Co1.Module.Odd.orB73, Sporadic.Co1.Module.Odd.orB73, U45.notB45, U45.notB45, ble_iff, ble_iff] at h
     obtain ⟨h53, h21⟩ := h
     refine ⟨fun e53 => ?_, fun e21 => ?_⟩
     · rcases h53 with h | h
-      · exact absurd (h.symm.trans (beq_iff.2 (hFX.trans e53))) Bool.false_ne_true
+      · exact absurd (h.symm.trans (GL62.beq_gl.2 (hFX.trans e53))) Bool.false_ne_true
       · exact h.trans hle
     · rcases h21 with h | h
-      · exact absurd (h.symm.trans (beq_iff.2 (hFX.trans e21))) Bool.false_ne_true
+      · exact absurd (h.symm.trans (GL62.beq_gl.2 (hFX.trans e21))) Bool.false_ne_true
       · exact h.trans hle
 
 theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
@@ -3383,17 +3311,17 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
     hc w (List.mem_append_left _ (List.mem_append_left _ hw))
   obtain ⟨hlenA, -⟩ := rep_A hL haw h9 hcA
   unfold check3010Y at hy
-  rw [andB_iff] at hy
+  rw [SortTree.andB_true_iff] at hy
   obtain ⟨hl, hw⟩ := hy
-  simp only [andB_iff, beq_iff] at hl
+  simp only [SortTree.andB_true_iff, GL62.beq_gl] at hl
   obtain ⟨-, h4, h64, -, hev, hc8, -, -⟩ := hl
   obtain ⟨MU, MT, TG, hMU, hMT, hTG, hw⟩ := withSbar_spec hw
-  rw [andB_iff, andB_iff, andB_iff, andB_iff] at hw
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff] at hw
   obtain ⟨hT, -, -, -, hth⟩ := hw
   obtain ⟨htlen, -, -, -, henum, hinjT, hte0, hmu, hmt, hTGf, -, -⟩ :=
     factsT0 hL haw hkw htw hs hkl h4 h64 hev hc8 hT hMU hMT hTG
   unfold thomK at hth
-  rw [andB_iff, andB_iff, andB_iff, andB_iff, allN_iff, ble_iff, allN_iff, allN_iff, allN_iff] at hth
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, allN_iff, ble_iff, allN_iff, allN_iff, allN_iff] at hth
   obtain ⟨p1, p2, p3, p4, p5⟩ := hth
   have hgm : ∀ g < 4, (tGensG L tw).getD g 1 ∈ tGensG L tw := fun g hg => by
     rw [List.getD_eq_getElem _ _ (by rw [htlen]; exact hg)]
@@ -3422,26 +3350,26 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
     fun b hb c hc' hbc hb1 hc1 hbb hcc hcomm => ?_⟩
   · obtain ⟨s, hs, rfl⟩ := henum x hx
     have h := p1 s hs
-    rw [orB_iff, ble_iff] at h
+    rw [Sporadic.Co1.Module.Odd.orB73, ble_iff] at h
     rcases h with h | h
     · left
       unfold commGens at h
       rw [allN_iff] at h
       refine hcommT s hs fun g hg => ?_
       have := h g hg
-      rw [strictB_eq, beq_iff] at this
+      rw [SurjK.Pf.strictB_m, GL62.beq_gl] at this
       exact this
     · right
       refine le_trans (card_le_sumN (P := fun g => g * teG L tw TEW s = teG L tw TEW s * g)
         (Q := fun y => Nat.beq (mu MU y s) (mu MU s y)) henum ?_) h
       intro y hy _ hP
-      exact beq_iff.2 (hcommI y hy s hs hP)
+      exact GL62.beq_gl.2 (hcommI y hy s hs hP)
   · refine le_trans (card_le_sumN (P := fun x => ∀ g ∈ tGensG L tw, x * g = g * x)
       (Q := fun x => commGens MU TG x) henum ?_) p2
     intro x hx _ hP
     unfold commGens
     refine allN_iff.2 fun g hg => ?_
-    rw [strictB_eq, beq_iff]
+    rw [SurjK.Pf.strictB_m, GL62.beq_gl]
     obtain ⟨hg64, hgte⟩ := hTGf g hg
     refine hcommI x hx _ hg64 ?_
     rw [hgte]
@@ -3451,7 +3379,7 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
       rintro rfl
       exact hx1 hte0
     have h := p3 s hs
-    rw [orB_iff, beq_iff, ble_iff] at h
+    rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, ble_iff] at h
     rcases h with h | h
     · exact absurd h hs0
     · unfold fixV at h
@@ -3459,11 +3387,11 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
         (P := fun a => a * teG L tw TEW s = teG L tw TEW s * a)
         (Q := fun v => Nat.beq (mapV (mt MT s) v) v) (by norm_num) hAenum ?_) h
       intro v hv _ hP
-      exact beq_iff.2 (hfixq s hs v hv hP)
+      exact GL62.beq_gl.2 (hfixq s hs v hv hP)
   · obtain ⟨s, hs, rfl⟩ := henum x hx
     have hs0 : mu MU s s ≠ 0 := fun h0 => hx2 (by rw [← (hmu s hs s hs).2, h0, hte0])
     have h := p4 s hs
-    rw [orB_iff, beq_iff, ble_iff] at h
+    rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, ble_iff] at h
     rcases h with h | h
     · exact absurd h hs0
     · unfold fixV at h
@@ -3471,11 +3399,11 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
         (P := fun a => a * teG L tw TEW s = teG L tw TEW s * a)
         (Q := fun v => Nat.beq (mapV (mt MT s) v) v) (by norm_num) hAenum ?_) h
       intro v hv _ hP
-      exact beq_iff.2 (hfixq s hs v hv hP)
+      exact GL62.beq_gl.2 (hfixq s hs v hv hP)
   · obtain ⟨sb, hsb, rfl⟩ := henum b hb
     obtain ⟨sc, hsc, rfl⟩ := henum c hc'
     have h := allN_iff.1 (p5 sb hsb) sc hsc
-    simp only [orB_iff, notB_iff, beq_iff, ble_iff, Bool.eq_false_iff, Ne] at h
+    simp only [Sporadic.Co1.Module.Odd.orB73, U45.notB45, GL62.beq_gl, ble_iff, Bool.eq_false_iff, Ne] at h
     rcases h with h | h | h | h | h | h | h
     · exact absurd (congrArg (teG L tw TEW) h) hbc
     · exact (hb1 (by rw [h, hte0])).elim
@@ -3490,7 +3418,7 @@ theorem sound3010H {LT M FA RD CM : Nat} {L : List (Equiv.Perm (Fin 693))}
         (Q := fun v => CFSG.KLie.CT.andB (Nat.beq (mapV (mt MT sb) v) v) (Nat.beq (mapV (mt MT sc) v) v))
         (by norm_num) hAenum ?_) h
       intro v hv _ hP
-      exact andB_iff.2 ⟨beq_iff.2 (hfixq sb hsb v hv hP.1), beq_iff.2 (hfixq sc hsc v hv hP.2)⟩
+      exact SortTree.andB_true_iff.2 ⟨GL62.beq_gl.2 (hfixq sb hsb v hv hP.1), GL62.beq_gl.2 (hfixq sc hsc v hv hP.2)⟩
 
 @[expose] noncomputable def check3010B (LT : Nat) (kW : List (List Nat)) (BT G1 G2 G3 : Nat) :
     Bool :=
@@ -3545,7 +3473,7 @@ theorem sound3010Q {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {aw kw : List (L
       evalCodes (aGensG L aw ++ kGensG L kw) yw ^ 2 = j2G L aw := by
   open Pk Snd in
   unfold check3010Q at hk
-  simp only [strictB_eq, andB_iff, beq_iff, codesK_iff, notB_iff, Bool.eq_false_iff, Ne] at hk
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, GL62.beq_gl, codesK_iff, U45.notB45, Bool.eq_false_iff, Ne] at hk
   obtain ⟨⟨⟨h9, hc, hcy⟩, ho1e, ho1n⟩, ⟨ho2e, ho2n⟩, ⟨hc1, hc2⟩, hp, hy2⟩ := hk
   have hcA : ∀ w ∈ aW, ∀ c ∈ w, c < 92 := fun w hw =>
     hc w (List.mem_append_left _ (List.mem_append_left _ hw))
@@ -3595,7 +3523,7 @@ theorem soundBinds {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {ws : List (List
   open Pk Snd in
   intro j hj
   unfold bindsK at hk
-  rw [strictB_eq, allN_iff] at hk
+  rw [SurjK.Pf.strictB_m, allN_iff] at hk
   have hLet : ∀ j < L.length, Rep (elt LT j) (L.getD j 1) :=
     fun j hj => rep_letter hL (hL.1 ▸ hj)
   have h92 : 2 * L.length = 92 := by rw [hL.1]
@@ -3604,7 +3532,7 @@ theorem soundBinds {LT : Nat} {L : List (Equiv.Perm (Fin 693))} {ws : List (List
   have e : ws.map (u62WG L) = (wN.map (List.map decZ)).map (evalCodes L) := by
     rw [hws]
     exact List.map_congr_left fun w _ => tab_eq _
-  rw [e, beq_iff.1 (hk j hjw)]
+  rw [e, GL62.beq_gl.1 (hk j hjw)]
   exact rep_co2 hr
 
 theorem trK_sound {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
@@ -3710,7 +3638,7 @@ theorem sound3010C {LT M o0 o1 o2 : Nat} {L : List (Equiv.Perm (Fin 693))}
   change ∀ x < 60, MatRep (aG L aw)
     (mt (matsT (evList LT aW) (AK (evList LT aW)) TR TRI o2 60) x) (X 2 x) at hA2
   unfold centK at hk
-  simp only [strictB_eq, andB_iff, orB_iff, notB_iff, beq_iff, allN_iff, Bool.eq_false_iff,
+  simp only [SurjK.Pf.strictB_m, SortTree.andB_true_iff, Sporadic.Co1.Module.Odd.orB73, U45.notB45, GL62.beq_gl, allN_iff, Bool.eq_false_iff,
     Ne] at hk
   have hM : ∀ x < 21, ∀ y < 16, ∀ z < 60, MatRep (aG L aw)
       (mcomp (mcomp (mt (matsT (evList LT aW) (AK (evList LT aW)) TR TRI o0 21) x)
@@ -3786,7 +3714,7 @@ theorem sound3010B {LT BT G1 G2 G3 : Nat} {L : List (Equiv.Perm (Fin 693))} {kw 
     betaCheckG L kw bt g1 g2 g3 = true := by
   open Pk Snd in
   unfold check3010B at hk
-  rw [strictB_eq, andB_iff, andB_iff, andB_iff, beq_iff, allN_iff, allN_iff, allN_iff] at hk
+  rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, SortTree.andB_true_iff, SortTree.andB_true_iff, GL62.beq_gl, allN_iff, allN_iff, allN_iff] at hk
   obtain ⟨⟨hl3, hlt⟩, hdist, hact⟩ := hk
   have hLet : ∀ j < L.length, Rep (elt LT j) (L.getD j 1) :=
     fun j hj => rep_letter hL (hL.1 ▸ hj)
@@ -3806,10 +3734,10 @@ theorem sound3010B {LT BT G1 G2 G3 : Nat} {L : List (Equiv.Perm (Fin 693))} {kw 
         true := by
     intro m hm G g hg hG
     obtain ⟨-, hgg⟩ := bindA_get hg
-    refine allIn_iff.2 fun i hi => ?_
+    refine KS.TW.allIn_iff.2 fun i hi => ?_
     obtain ⟨hGi, hap⟩ := hG i hi
     have hr := hK m (by rw [hl3]; exact hm)
-    have hx : fget BT i 10 < 693 := blt_iff.1 (hlt i hi)
+    have hx : fget BT i 10 < 693 := blt_eq_true.1 (hlt i hi)
     rw [beq_iff_eq, hbt i hi, hgg i hi, hbt _ hGi, ← hap, CFSG.Sporadic.Th.Native.ap, toTable,
       getElem!_pos _ _ (by simpa using hx), Array.getElem_ofFn,
       UInt32.toNat_ofNat', Nat.mod_eq_of_lt (Nat.lt_trans (Fin.isLt _) (by norm_num)),
@@ -3819,9 +3747,9 @@ theorem sound3010B {LT BT G1 G2 G3 : Nat} {L : List (Equiv.Perm (Fin 693))} {kw 
         fget BT (fget ([G1, G2, G3].getD m 0) i 6) 10 := by
     intro m hm i hi
     have h := hact m hm
-    rw [strictB_eq, strictB_eq, allN_iff] at h
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, allN_iff] at h
     have h' := h i hi
-    rw [strictB_eq, andB_iff, blt_iff, beq_iff] at h'
+    rw [SurjK.Pf.strictB_m, SortTree.andB_true_iff, blt_eq_true, GL62.beq_gl] at h'
     have e : nIf(Nat.beq m 0, G1, nIf(Nat.beq m 1, G2, G3)) = [G1, G2, G3].getD m 0 := by
       rcases m with _ | _ | _ | m
       · rfl
@@ -3832,16 +3760,16 @@ theorem sound3010B {LT BT G1 G2 G3 : Nat} {L : List (Equiv.Perm (Fin 693))} {kw 
     exact h'
   unfold betaCheckG
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-  refine ⟨⟨⟨hbs, allIn_iff.2 fun i hi => ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨hbs, KS.TW.allIn_iff.2 fun i hi => ?_⟩, ?_⟩, ?_⟩
   · rw [hbt i hi]
-    exact decide_eq_true (blt_iff.1 (hlt i hi))
+    exact decide_eq_true (blt_eq_true.1 (hlt i hi))
   · rw [List.nodup_iff_injective_get]
     rintro ⟨i, hi⟩ ⟨j, hj⟩ hij
     simp only [Array.length_toList, hbs] at hi hj
     simp only [List.get_eq_getElem, Array.getElem_toList] at hij
     rw [← getElem!_pos bt i (by omega), ← getElem!_pos bt j (by omega), hbt i hi, hbt j hj] at hij
     have := allN_iff.1 (hdist i hi) j hj
-    rw [orB_iff, beq_iff, notB_iff, Bool.eq_false_iff, Ne, beq_iff] at this
+    rw [Sporadic.Co1.Module.Odd.orB73, GL62.beq_gl, U45.notB45, Bool.eq_false_iff, Ne, GL62.beq_gl] at this
     rcases this with h | h
     · exact Fin.ext h
     · exact absurd hij h

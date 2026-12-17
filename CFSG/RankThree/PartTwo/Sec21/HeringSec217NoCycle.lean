@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MLayer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217SecondA
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217SecondB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -34,7 +38,7 @@ theorem Cover217.not_inf_normalizer_le_zpowers {A E U : Subgroup G} {c : G} {L :
     exact orderOf_eq_prime ha3 ha1
   have hinv : ∀ x ∈ L ⊓ Subgroup.normalizer (A : Set G),
       (Subgroup.zpowers a).map (MulAut.conj x).toMonoidHom = Subgroup.zpowers a :=
-    fun x hx => map_conj_eq_of_mem_normalizer (hN hx)
+    fun x hx => AGLEmbedding.ParabAutIrr.map_conj_eq_of_mem_normalizer (hN hx)
   rcases hcls _ (Subgroup.zpowers_le.2 haA) hinv with h0 | h0 | h0 | h0
   · rw [h0, Subgroup.card_bot] at hcard
     norm_num at hcard
@@ -298,26 +302,6 @@ theorem item2116At217Out_of (h212 : Item212) (hS : Sec217OutNoFix) : Item2116At2
 
 end Main
 
-theorem mem_normalizer_of_forall_conj_mem {Q : Type*} [Group Q] [Finite Q] {H : Subgroup Q}
-    {m : Q} (h : ∀ x ∈ H, m * x * m⁻¹ ∈ H) : m ∈ Subgroup.normalizer (H : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj m).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  exact (Subgroup.card_map_of_injective (f := ((MulAut.conj m : MulAut Q) : Q →* Q))
-    (MulAut.conj m).injective).ge
-
-theorem mem_normalizer_zpowers_of_conj_mem {Q : Type*} [Group Q] [Finite Q] {y m : Q}
-    (h : m * y * m⁻¹ ∈ Subgroup.zpowers y) :
-    m ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup Q) : Set Q) := by
-  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have : m * y ^ k * m⁻¹ = (m * y * m⁻¹) ^ k := by
-    simp [conj_zpow]
-  rw [this]
-  exact Subgroup.zpow_mem _ h k
-
 theorem not_nonCentral_of_normalizes_sylow {Q : Type*} [Group Q] [Finite Q]
     {M : Subgroup Q} {y : Q} (hy3 : y ^ 3 = 1)
     (hM : ∀ m ∈ M, m * y * m⁻¹ ∈ Subgroup.zpowers y)
@@ -344,7 +328,7 @@ theorem not_nonCentral_of_normalizes_sylow {Q : Type*} [Group Q] [Finite Q]
     obtain ⟨s', hs', rfl⟩ := hs
     have hsM : (s' : Q) ∈ M := s'.2
     have hnorm : (s' : Q) ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup Q) : Set Q) :=
-      mem_normalizer_zpowers_of_conj_mem (hM _ hsM)
+      mem_normalizer_zpowers_of_mem (hM _ hsM)
     obtain ⟨k, hk⟩ := P.isPGroup ⟨s', hs'⟩
     have hk1 : s' ^ 3 ^ k = 1 := by
       have := congrArg Subtype.val hk
@@ -359,7 +343,7 @@ theorem not_nonCentral_of_normalizes_sylow {Q : Type*} [Group Q] [Finite Q]
       (Subgroup.isCyclic_zpowers y) hnorm (by rw [hk']; exact Subgroup.one_mem _) hcop
     exact (Subgroup.mem_centralizer_iff.1 hcent y (Subgroup.mem_zpowers y)).symm
   have hyN : y ∈ Subgroup.normalizer ((SS : Subgroup Q) : Set Q) := by
-    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hx' : x ∈ S := hx
     have : y * x * y⁻¹ = x := by
       calc y * x * y⁻¹ = (x * y) * y⁻¹ := by rw [← hcomm x hx']
@@ -473,7 +457,7 @@ theorem not_inf_normalizer_le_zpowers_of_card {G : Type} [Group G] [Finite G] {A
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.J3.card_J3]
   have hfac : (Nat.card (L ⧸ Z)).factorization 3 = 5 := by
     rw [hJcard, show (50232960 : ℕ) = 3 ^ 5 * 206720 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   have hdvd : 3 ^ 5 ∣ Nat.card M := by
     have h1 : Nat.card Z * 3 ^ 5 ∣ Nat.card Z * Nat.card M := by
       rw [hmul, hNcard, mul_comm]

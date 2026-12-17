@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd3S8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.Quasithin.SBd3XS
 open CFSG.Quasithin.SBd3S8
 
 section Aux
-
-theorem mem_normalizer_of_conj_mem' {H₀ : Type} [Group H₀] [Finite H₀] {H : Subgroup H₀} {g : H₀}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set H₀) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := h1
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  rw [← this]
-  exact hy
 
 variable {G : Type} [Group G]
 
@@ -47,7 +31,7 @@ theorem map_le_normalizer {I : Subgroup G} (Φ : ↥I →* S8) {A B : Subgroup �
     (h : B ≤ Subgroup.normalizer (A : Set ↥I)) :
     B.map Φ ≤ Subgroup.normalizer ((A.map Φ : Subgroup S8) : Set S8) := by
   rintro _ ⟨b, hb, rfl⟩
-  refine mem_normalizer_of_conj_mem' fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨a, ha, rfl⟩ := hy
   exact ⟨b * a * b⁻¹, (Subgroup.mem_normalizer_iff.mp (h hb) a).1 ha, by simp⟩
 
@@ -57,13 +41,6 @@ theorem subgroupOf_le_normalizer {I A B : Subgroup G} (h : B ≤ Subgroup.normal
   rw [Subgroup.mem_normalizer_iff]
   intro a
   exact Subgroup.mem_normalizer_iff.mp (h (Subgroup.mem_subgroupOf.mp hb)) (a : G)
-
-theorem oPrimeResidualOf_subgroupOf [Finite G] {I K : Subgroup G} (hKI : K ≤ I) :
-    oPrimeResidualOf 3 (K.subgroupOf I) = (oPrimeResidualOf 3 K).subgroupOf I := by
-  have h := SBd3T.map_oPrimeResidualOf I.subtype 3 Nat.prime_three (K.subgroupOf I)
-  rw [Subgroup.map_subgroupOf_eq_of_le hKI] at h
-  rw [← h]
-  exact (Subgroup.comap_map_eq_self_of_injective I.subtype_injective _).symm
 
 theorem map_pCoreOf_le [Finite G] {I H : Subgroup G} (hHI : H ≤ I) (Φ : ↥I →* S8) :
     ((pCoreOf 2 H).subgroupOf I).map Φ ≤ pCoreOf 2 ((H.subgroupOf I).map Φ) := by
@@ -162,7 +139,7 @@ theorem xs_irreducible_abstract {V I L K S D : Subgroup G}
   have hSKΦ : SS.map Φ ≤ Subgroup.normalizer ((KK.map Φ : Subgroup S8) : Set S8) :=
     map_le_normalizer Φ (subgroupOf_le_normalizer hSK)
   have hX_eq : oPrimeResidualOf 3 (KK.map Φ) = (X.subgroupOf I).map Φ := by
-    rw [← SBd3T.map_oPrimeResidualOf Φ 3 Nat.prime_three KK, hKK,
+    rw [← A38c5.map_oPrimeResidualOf Φ 3 Nat.prime_three KK, hKK,
       oPrimeResidualOf_subgroupOf hKI]
   have hHeq : oPrimeResidualOf 3 (KK.map Φ) ⊔ SS.map Φ = HH.map Φ := by
     rw [hX_eq, ← Subgroup.map_sup, hHH, hH, Subgroup.subgroupOf_sup hXI hSI]

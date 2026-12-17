@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L5a
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -95,28 +96,16 @@ theorem nFix_eq (x : SL5) : nFix x = (Finset.univ.filter fun v : Fin 10 → ZMod
   ext v
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, S125ZV.wedgeRep_apply]
 
-theorem wedgeRep_mul_apply (a b : SL5) (v : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep (a * b) v = JonesParshall.wedgeRep a (JonesParshall.wedgeRep b v) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem wedgeRep_inv_apply (a : SL5) (v : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep a⁻¹ (JonesParshall.wedgeRep a v) = v := by
-  rw [← wedgeRep_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
-
-theorem wedgeRep_apply_inv (a : SL5) (v : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep a (JonesParshall.wedgeRep a⁻¹ v) = v := by
-  rw [← wedgeRep_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
-
 theorem nFix_conj (g x : SL5) : nFix (g⁻¹ * x * g) = nFix x := by
   unfold nFix
   refine Finset.card_nbij' (fun v => JonesParshall.wedgeRep g v)
     (fun v => JonesParshall.wedgeRep g⁻¹ v) (fun v hv => ?_) (fun v hv => ?_)
-    (fun v _ => wedgeRep_inv_apply g v) (fun v _ => wedgeRep_apply_inv g v)
+    (fun v _ => S125Aut.wedgeRep_inv_apply g v) (fun v _ => S125Aut.wedgeRep_apply_inv g v)
   · simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hv ⊢
     have := congrArg (JonesParshall.wedgeRep g) hv
-    rwa [wedgeRep_mul_apply, wedgeRep_mul_apply, wedgeRep_apply_inv] at this
+    rwa [L3319.wedgeRep_mul_apply, L3319.wedgeRep_mul_apply, S125Aut.wedgeRep_apply_inv] at this
   · simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hv ⊢
-    rw [wedgeRep_mul_apply, wedgeRep_mul_apply, wedgeRep_apply_inv, hv]
+    rw [L3319.wedgeRep_mul_apply, L3319.wedgeRep_mul_apply, S125Aut.wedgeRep_apply_inv, hv]
 
 @[expose] def stab (v : Fin 10 → ZMod 2) : Subgroup SL5 where
   carrier := {g | JonesParshall.wedgeRep g v = v}
@@ -125,12 +114,12 @@ theorem nFix_conj (g x : SL5) : nFix (g⁻¹ * x * g) = nFix x := by
     rw [map_one, one_apply_eq_self]
   mul_mem' := fun {a b} ha hb => by
     change JonesParshall.wedgeRep (a * b) v = v
-    rw [wedgeRep_mul_apply, show JonesParshall.wedgeRep b v = v from hb]
+    rw [L3319.wedgeRep_mul_apply, show JonesParshall.wedgeRep b v = v from hb]
     exact ha
   inv_mem' := fun {a} ha => by
     change JonesParshall.wedgeRep a⁻¹ v = v
     conv_lhs => rw [← show JonesParshall.wedgeRep a v = v from ha]
-    exact wedgeRep_inv_apply a v
+    exact S125Aut.wedgeRep_inv_apply a v
 
 theorem nFix_le_of_mem_zpowers {y z : SL5} (hz : (orderOf z).Prime)
     (hy : y ∈ Subgroup.zpowers z) (hy1 : y ≠ 1) : nFix y ≤ nFix z := by
@@ -227,7 +216,7 @@ theorem factorization_eq {p q n : ℕ} (hp : p.Prime) (hn : 9999360 = p ^ q * n)
     (Nat.card SL5).factorization p = q := by
   have hn0 : n ≠ 0 := fun h => by rw [h, mul_zero] at hn; exact absurd hn (by norm_num)
   rw [card_sl_five_zmod_two, hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hn0,
-    Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+    add_apply, hp.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hpn, add_zero]
 
 theorem odd_prime_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 9999360) :

@@ -176,7 +176,7 @@ theorem mem_twinOrbit_of_aGraphAdj [Finite Y] (hΦ : HypOmegaGen Φ) {M N : Subg
     (hM : M ∈ twinOrbit Φ K) (h : aGraphAdj Φ M N) : N ∈ twinOrbit Φ K := by
   obtain ⟨hN, ⟨zM, zN, hv⟩ | ⟨zN, zM, hv⟩ | ⟨htw, -⟩⟩ := h
   · exact mem_twinOrbit_of_aViol hΦ hM hv
-  · exact mem_twinOrbit_of_aViol hΦ hM (aviol_symm_of_hypOmegaGen hΦ hN hv)
+  · exact mem_twinOrbit_of_aViol hΦ hM (S5.aViol_symm hΦ hN hv)
   · exact twinSet_subset_twinOrbit hΦ.conjInvariant hM htw
 
 theorem aStar_subset_twinOrbit [Finite Y] (hΦ : HypOmegaGen Φ) {M : Subgroup Y}

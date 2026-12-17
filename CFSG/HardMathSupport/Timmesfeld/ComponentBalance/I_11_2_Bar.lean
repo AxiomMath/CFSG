@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_RedDefs
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_Glue
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,10 +37,6 @@ theorem i112b_twoLocalRank_le_of_injective {Z X : Type*} [Group Z] [Finite Z] [G
     le_csSup hbdd ⟨_, ⟨T.map ι, hTm, hT2.map _, rfl⟩, rfl⟩
   exact h1.trans_le (h2.trans h3)
 
-theorem i112b_center_eq_bot_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center A = ⊥) : Subgroup.center B = ⊥ := by
-  rw [← Subgroup.map_center_eq e, h, Subgroup.map_bot]
-
 theorem i112b_glaPComponent_of_isComponentOf {Q : Type*} [Group Q] [Finite Q] {p : ℕ}
     (hO : GLAPPrimeCore p Q = ⊥) {M : Subgroup Q} (hM : IsComponentOf M ⊤) :
     GLAPComponent p ⊤ M := by
@@ -58,7 +55,7 @@ theorem i112b_glaPComponent_of_isComponentOf {Q : Type*} [Group Q] [Finite Q] {p
     let e : ↥M ≃* ↥(barX p (⊤ : Subgroup Q) M) :=
       (Subgroup.subgroupOfEquivOfLe (le_top : M ≤ ⊤)).symm.trans
         (Subgroup.equivMapOfInjective _ _ hinj)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hM.2.2
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hM.2.2
   · intro J hJ _ heq
     have : J.subgroupOf (⊤ : Subgroup Q) = M.subgroupOf (⊤ : Subgroup Q) :=
       Subgroup.map_injective hinj heq
@@ -79,7 +76,7 @@ theorem i112_of_red (h : I112Red) : I112 := by
   set ι : ↥(⊤ : Subgroup X) →* X := (⊤ : Subgroup X).subtype with hιdef
   have hι : Function.Injective ι := Subtype.val_injective
   have hQK : CFSG.Open.IsKGroup (↥(⊤ : Subgroup X) ⧸ N) :=
-    isKGroup_quotient' (isKGroup_subgroup' hX _) N
+    Open.IsKGroup.quotient (Open.IsKGroup.subgroup hX _) N
   have hQcore : GLAPPrimeCore p (↥(⊤ : Subgroup X) ⧸ N) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hBel : IsElemAbelian p (barX p ⊤ B : Subgroup (↥(⊤ : Subgroup X) ⧸ N)) :=
     isElemAbelian_barX hB
@@ -105,7 +102,7 @@ theorem i112_of_red (h : I112Red) : I112 := by
   rcases hcen with hc | hc
   · left
     intro hbot
-    exact hc (i112b_center_eq_bot_of_equiv e hbot)
+    exact hc (center_eq_bot_congr e hbot)
   · right
     exact i113g_isL2_of_equiv e.symm hc
 

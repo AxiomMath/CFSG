@@ -51,7 +51,7 @@ theorem false_of_propA_setting (h1222 : Stmt12_2_2) {G : Type} [Group G] [Finite
   let N : Subgroup G := S126.Li L F.V1 ⊓ Subgroup.centralizer (V : Set G)
   have hN2 : IsPGroup 2 ↥N := P31A.isPGroup_L1_inf_centralizer h1222 F hH
   have hXN : S126.Li L F.V1 ≤ Subgroup.normalizer (N : Set G) := by
-    refine Subgroup.le_normalizer_inf ?_ ?_
+    refine section13_le_normalizer_inf ?_ ?_
     · exact Subgroup.le_normalizer
     · exact CFSG.GroupTheory.FT63ChII.le_normalizer_centralizer
         ((S126L19b.L1_le_L F).trans hH.hyp.irrPlus.2.2.1)

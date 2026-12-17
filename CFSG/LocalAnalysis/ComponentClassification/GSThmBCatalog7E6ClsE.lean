@@ -47,7 +47,7 @@ theorem cls_model [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 
     ∃ n ∈ Cat8.innA (StatedProj (StatedSp 2 K)) c.a, n⁻¹ * w * n = c.a ∨ n⁻¹ * w * n = c.z ∨
       n⁻¹ * w * n = c.a * c.z * c.tau ∨ n⁻¹ * w * n = c.z * c.tau := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨A, hA, d, hd0, hdsq, hAA, hμ⟩ := admissible_data hp hp2 hf hK c.adm
   obtain ⟨Y, Z, hY, hZ, hYY, hZZ, hYA, hZA, hZY⟩ := exists_YZ hp hp2 hf hK c hA hd0 hdsq hAA hμ
   rw [innA_eq_range hp hp2 hf hK c.adm] at hw ⊢

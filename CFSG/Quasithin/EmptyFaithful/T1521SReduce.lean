@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SCutDefs
 public import CFSG.Quasithin.EmptyFaithful.T1515dF
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.EmptyFaithful.T1521SDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,37 +26,6 @@ theorem card_ne_three_of_isQuasisimple1521 {Q : Type} [Group Q] (h : CFSG.IsQuas
   have : Group.IsPerfect Q := h.1
   let _ : CommGroup Q := IsCyclic.commGroup
   exact Group.IsPerfect.not_isSolvable Q inferInstance
-
-theorem s1516_le_mZ1516' {T Mc M Z₁ : Subgroup G} (h18 : Lemma15118Concl T Mc M Z₁) :
-    s1516 T Z₁ ≤ mZ1516 Mc Z₁ :=
-  le_inf (s1516_le_g1 T Z₁) ((s1516_le T Z₁).trans (le_sup_right.trans h18.seven.1.1.2))
-
-theorem oTwoUpper_eq_of_perfect1521 {K : Subgroup G} (hK : ⁅K, K⁆ = K) : oTwoUpper K = K := by
-  refine le_antisymm (oTwoUpper_le K) ?_
-  let N : Subgroup ↥K := (oTwoUpper K).subgroupOf K
-  have hN : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := CFSG.Quasithin.conj_mem_oTwoUpper (X := K) (g := (g : G))
-      (Subgroup.le_normalizer g.2) hn
-    simpa using this⟩
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hK
-  have hP : IsPGroup 2 (↥K ⧸ N) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := CFSG.Quasithin.exists_pow_mem_oTwoUpper K g.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  have : Finite (↥K ⧸ N) := inferInstance
-  have : Group.IsNilpotent (↥K ⧸ N) := hP.isNilpotent
-  have : Subsingleton (↥K ⧸ N) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent (↥K ⧸ N) ‹_›
-  intro g hg
-  have : (QuotientGroup.mk ⟨g, hg⟩ : ↥K ⧸ N) = 1 := Subsingleton.elim _ _
-  rw [QuotientGroup.eq_one_iff] at this
-  exact this
 
 theorem centralMoving1521_of_ctx {T Mc M Z₁ L : Subgroup G} (h18 : Lemma15118Concl T Mc M Z₁)
     (hLP : ⁅L, L⁆ = L) (hnot : ¬ L ≤ mZ1516 Mc Z₁) (hZ₁T : Z₁ ≤ T) :
@@ -85,7 +55,7 @@ theorem centralMoving1521_of_ctx {T Mc M Z₁ L : Subgroup G} (h18 : Lemma15118C
       rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
     | inv a _ ha =>
       rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ha, mul_assoc, mul_inv_cancel, mul_one]
-  calc L = oTwoUpper L := (oTwoUpper_eq_of_perfect1521 hLP).symm
+  calc L = oTwoUpper L := (H13.A5.oTwoUpper_eq_of_perfect' hLP).symm
     _ ≤ oTwoUpper (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) :=
         oTwoUpper_mono hC
     _ ≤ mZ1516 Mc Z₁ := h18.one.2
@@ -130,10 +100,10 @@ theorem struct15121_conclusion {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
   have hq := hC.qtfe
   have hMf := hC.mf
   have hSet := hC.setting
-  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516' h18
+  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516 h18
   rcases hd with ⟨B₀, hB₀J, hB₀N, hB₀O, hB₀v⟩ | hE
   · left
-    have hB₀M : B₀ ≤ mZ1516 Mc Z₁ := hB₀J.trans (conjJoin_le_of_le hBL hSM)
+    have hB₀M : B₀ ≤ mZ1516 Mc Z₁ := hB₀J.trans (L246Double.conjJoin_le_of_le hBL hSM)
     have hV2V : V₂ ≤ V154 T Mc M := hSet.v2_le
     have hV2T : V₂ ≤ T := hV2V.trans (hSet.V_le_T hq hMf)
     have hV2C : V₂ ≤ Subgroup.centralizer (Z₁ : Set G) := by
@@ -172,7 +142,7 @@ theorem struct15121_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hcutB : TypeCutBlo
   have hSQ : IsSQTKIn (g1_1516 Z₁) := h18.five.2.2.sqtk
   have hStd : Std1521 (g1_1516 Z₁) (s1516 T Z₁) L := ⟨hSQ, h18.four, hL.comp, h20.sylow, hLN⟩
   have horb := (a3Orbits_of_a37_a38 h37 h38 (g1_1516 Z₁) (s1516 T Z₁) L hSQ h18.four hL.comp).1
-  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516' h18
+  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516 h18
   have hMLS : s1516 T Z₁ ⊓ L ≤ mZ1516 Mc Z₁ ⊓ L := inf_le_inf_right L hSM
   have key : L ⊓ Subgroup.normalizer ((s1516 T Z₁ ⊓ L : Subgroup G) : Set G) ≤ mZ1516 Mc Z₁ ∧
       (Nrm1521 (s1516 T Z₁) L ∨ Exc1521 (g1_1516 Z₁) (s1516 T Z₁) L) := by

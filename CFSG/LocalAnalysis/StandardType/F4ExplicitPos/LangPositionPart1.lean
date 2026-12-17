@@ -48,20 +48,6 @@ theorem f4_exists_inv_mul_entrywise_frobenius
     simpa [frobTwistGL_apply] using hzy
   rw [h, inv_mul_cancel_left]
 
-theorem rootChar_pow_no117 {τ : Tag} {L : Type} [Field L] (b : Fin τ.rank → Lˣ) (n : ℕ)
-    (v : Fin τ.rank → ℤ) : rootChar (b ^ n) v = rootChar b v ^ n := by
-  simp only [rootChar, Pi.pow_apply, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-
-theorem rootChar_pow_eq_one_no117 {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    (b : Fin τ.rank → Lˣ) (hb : ∀ i, b i ^ p = 1) (v : Fin τ.rank → ℤ) :
-    rootChar b v ^ p = 1 := by
-  rw [← rootChar_pow_no117]
-  have : b ^ p = 1 := funext hb
-  rw [this]
-  simp [rootChar]
-
 theorem entrywiseFrobGL_rootDiagUnit_eq_pow_no117 {τ : Tag} {L : Type} [Field L] (ℓ : ℕ)
     [Fact ℓ.Prime] [CharP L ℓ] (e : ℕ) (b : Fin τ.rank → Lˣ) :
     entrywiseFrobGL τ L ℓ e (rootDiagUnit τ b) = rootDiagUnit τ (b ^ ℓ ^ e) := by
@@ -79,7 +65,7 @@ theorem rootDiagUnit_eq_conj_frob_no117 {τ : Tag} {L : Type} [Field L] (ℓ : �
       (canonicalRep (coxeterSystem τ) L w)⁻¹ := by
   rw [entrywiseFrobGL_rootDiagUnit_eq_pow_no117, rootDiagUnit_eq_conj_canonicalRep_iff]
   intro v
-  rw [hw, rootChar_pow_no117]
+  rw [hw, LieType.Chevalley.rootChar_pow]
 
 theorem image_familyKernel_of_pow_no117 {τ : Tag} {L : Type} [Field L] {ι : Type} {e p : ℕ}
     (hpq : Nat.Coprime p (e)) (a : ι → Fin τ.rank → Lˣ)
@@ -101,29 +87,6 @@ theorem image_familyKernel_of_pow_no117 {τ : Tag} {L : Type} [Field L] {ι : Ty
     rw [smul_inv_smul, hχ s] at h
     exact key _ (rootChar_pow_eq_one_no117 (a s) (hexp s) _) h.symm
 
-theorem entrywiseFrobGL_mem_familyGroup_no117 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    (ℓ : ℕ) [Fact ℓ.Prime] [CharP L ℓ]
-    {ι : Type} (a : ι → Fin τ.rank → Lˣ) (e : ℕ) {g : ModGL τ L}
-    (hg : g ∈ familyGroup (K := L) a) :
-    entrywiseFrobGL τ L ℓ e g ∈ familyGroup (K := L) a := by
-  have hmap : (familyGroup (K := L) a).map (entrywiseFrobGL τ L ℓ e) ≤ familyGroup a := by
-    rw [familyGroup, Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨h, hh, rfl⟩
-      obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-      rw [entrywiseFrobGL_rootDiagUnit_eq_map]
-      exact Subgroup.mem_sup_left (rootDiagUnit_mem_torusGroup _)
-    · rw [rootSpan, Subgroup.map_iSup]
-      refine iSup_le fun α => ?_
-      rw [Subgroup.map_iSup]
-      refine iSup_le fun hα => ?_
-      rw [rootSubgroup, MonoidHom.map_closure, Subgroup.closure_le]
-      rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-      exact Subgroup.mem_sup_right (le_iSup₂_of_le (f := fun β (_ : β ∈ familyKernel a) =>
-        rootSubgroup τ L β) α hα le_rfl (Subgroup.subset_closure
-          ⟨iterateFrobenius L ℓ e c, (entrywiseFrobGL_pinnedX_no117 ℓ e α c).symm⟩))
-  exact hmap ⟨g, hg, rfl⟩
-
 theorem f4_exists_lang_datum_of_plane
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2]
     {ι : Type} (f : ℕ) (hf : 1 ≤ f) {p : ℕ} (hpq : Nat.Coprime p (2 ^ f))
@@ -143,7 +106,7 @@ theorem f4_exists_lang_datum_of_plane
     intro s v
     have := (rootDiagUnit_eq_conj_canonicalRep_iff (K := Ω) (a s) (a s ^ 2 ^ f) w).1
       (hwconj s) v
-    rw [this, rootChar_pow_no117]
+    rw [this, LieType.Chevalley.rootChar_pow]
   set nw := canonicalRep (coxeterSystem Tag.F4) Ω w with hnwdef
   have hnwG : nw ∈ adjointGroup Tag.F4 Ω :=
     canonicalRep_mem_adjointGroup (coxeterSystem Tag.F4) Ω w
@@ -203,7 +166,7 @@ theorem f4_exists_lang_datum_of_plane
       rw [frobTwistGL_apply]
       exact (Subgroup.mem_normalizer_iff.1 hQ
         (entrywiseFrobGL Tag.F4 Ω 2 f y)).1
-        (entrywiseFrobGL_mem_familyGroup_no117 2 a f hy)
+        (HardMathSupport.Timmesfeld.Torality.entrywiseFrobGL_mem_familyGroup 2 a f hy)
     obtain ⟨z, hz, hzF⟩ := exists_frobTwist_eq_mul_torus_sup_rootSpan_no117
       (τ := Tag.F4) (k := Ω) (p := 2) (S := familyKernel a) f hf
       (canonicalRep (coxeterSystem Tag.F4) Ω (w₁ * w)) hQstab c hc'

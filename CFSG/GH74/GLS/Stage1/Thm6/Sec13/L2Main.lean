@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Act
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Fus
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Aut
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2CaseB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Surv27
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Surv78Model
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjDisp
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -23,20 +24,6 @@ theorem isSimpleRep_comp {G H : Type*} [Group G] [Group H] {k V : Type*} [Field 
   ⟨hρ.1, fun W hW => hρ.2 W fun g w hw => by
     obtain ⟨g', rfl⟩ := hπ g
     exact hW g' w hw⟩
-
-theorem heckeT_cover_comp {Ĝ G : Type*} [Group Ĝ] [Group G] {B : Type*} {M : CoxeterMatrix B}
-    {W : Type*} [Group W] {cs : CoxeterSystem M W} {p : ℕ} [Finite Ĝ] [Finite G] [Fact p.Prime]
-    {D : CurtisDatum G cs p} {π : Ĝ →* G} (C : CentralCoverData D π p) {k V : Type*} [Field k]
-    [AddCommGroup V] [Module k V] (ρ : Representation k G V) (s : B) (v : V) :
-    C.datum.heckeT (ρ.comp π) s v = D.heckeT ρ s v := by
-  have i0 : Fintype ↥(D.X s) := Fintype.ofFinite _
-  let i2 : Fintype ↥(C.lX s) := Fintype.ofFinite _
-  let i1 : Fintype ↥(C.datum.X s) := i2
-  rw [C.datum.heckeT_apply, D.heckeT_apply]
-  refine Fintype.sum_equiv (C.lXEquiv s) (fun x : ↥(C.lX s) => (ρ.comp π) ((x : Ĝ) * C.nhat s) v)
-    (fun y : ↥(D.X s) => ρ ((y : G) * D.n s) v) fun x => ?_
-  show ρ (π ((x : Ĝ) * C.nhat s)) v = ρ (π (x : Ĝ) * D.n s) v
-  rw [map_mul, C.hn]
 
 section Model
 
@@ -100,36 +87,13 @@ section Card
 
 open FFExc CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.CentralExt.FieldFour
 
-theorem card_le_of_conj_abelian' {τ : Tag} {D : MinData τ} (hV : D.Valid) {R : List (List ℤ)}
-    (hPD : PosData τ R) (hc0 : 0 < τ.cartan.det) {k : Type*} [Field k] [Finite k]
-    (U : Subgroup (hV.minGroup k)) (hU : U = posUnip hV k)
-    (hconj : ∀ A : Subgroup (hV.minGroup k), (∀ a ∈ A, a ^ 2 = 1) →
-      ∃ g : hV.minGroup k, A.map (MulAut.conj g).toMonoidHom ≤ U) (N : ℕ)
-    (hab : ∀ X : Finset (Fin τ.rank → ℤ), (∀ γ ∈ X, IsRoot τ γ ∧ 0 < ht γ) →
-      (∀ γ ∈ X, ∀ δ ∈ X, ¬ IsRoot τ (γ + δ)) → X.card ≤ N)
-    (A : Subgroup (hV.minGroup k)) (hel : ∀ a ∈ A, a ^ 2 = 1) :
-    Nat.card A ≤ Nat.card k ^ N := by
-  obtain ⟨g, hg⟩ := hconj A hel
-  have hel' : ∀ b ∈ A.map (MulAut.conj g).toMonoidHom, b ^ 2 = 1 := by
-    rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hel a ha, map_one]
-  have hAU : A.map (MulAut.conj g).toMonoidHom ≤ lvlU hV k (fWt τ.rank) 1 := by
-    rw [lvlU_one_eq hV hPD k, ← hU]; exact hg
-  obtain ⟨X, Y, hXr, hXX, -, hcard, -, -⟩ := exists_leading_data (hV := hV) (k := k) hc0
-    (fun γ δ hγ hδ h => hPD.inj γ δ hγ hδ h) hAU (comm_of_exp_two hel')
-  have hXP : ∀ γ ∈ X, IsRoot τ γ ∧ 0 < ht γ := fun γ hγ =>
-    ⟨(hXr γ hγ).1, (hPD.pos γ (hXr γ hγ).1).1 (hXr γ hγ).2⟩
-  have hq : 1 ≤ Nat.card k := Nat.card_pos
-  rw [← natCard_map_conj' hV k A g]
-  exact hcard.trans (Nat.pow_le_pow_right hq (hab X hXP hXX))
-
 theorem e6_abelian_card_bound' (K : Type) [Field K] [Finite K] [CharP K 2]
     (A : Subgroup (e6Data_valid.minGroup K)) (hel : ∀ a ∈ A, a ^ 2 = 1) :
     Nat.card A ≤ Nat.card K ^ 16 := by
   have := finite_minGroup6 K
   exact card_le_of_conj_abelian' e6Data_valid posData_E6
     (MinData.det_cartan_pos posDef_cartan_E6) (posU6 K) (posU6_eq K)
-    (fun B hB => e6_conj_into_posU6 K B (isPGroup_of_sq B hB)) 16
+    (fun B hB => e6_conj_into_posU6 K B (LocalAnalysis.GLTheoremA.kd_isPGroup_two B hB)) 16
     (fun X hXP hXX => e6_abelian_card_le X hXP hXX) A hel
 
 end Card
@@ -143,8 +107,8 @@ theorem adj78_fix_bound (A : Subgroup ↥(e6Data_valid.minGroup K)) (hA : ∀ a 
     22 + Module.finrank K ↥(fixSub (adj78 K) (A.map (Isogeny.e6IsogenyT K))) ≤ 78 := by
   obtain ⟨a, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
   have hπ1 : Isogeny.e6IsogenyT K (a : ↥(e6Data_valid.minGroup K)) ≠ 1 := fun h =>
-    ha1 (Subtype.ext (FFExc.two_group_inf_ker K A (FFExc.isPGroup_of_sq A hA) a.2 h))
-  have hp : IsPGroup 2 (A.map (Isogeny.e6IsogenyT K)) := FFExc.isPGroup_of_sq _ (by
+    ha1 (Subtype.ext (FFExc.two_group_inf_ker K A (LocalAnalysis.GLTheoremA.kd_isPGroup_two A hA) a.2 h))
+  have hp : IsPGroup 2 (A.map (Isogeny.e6IsogenyT K)) := LocalAnalysis.GLTheoremA.kd_isPGroup_two _ (by
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hA x hx, map_one])
   obtain ⟨g, hg⟩ : ∃ g : ↥(adjointGroup TwistTag.E6.tag K),

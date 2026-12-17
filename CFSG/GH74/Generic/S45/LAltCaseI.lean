@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S45.LAltDefs
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,9 +77,9 @@ theorem badCent_of_fixes (hσ : σ * σ = 1) (hσ1 : σ ≠ 1) {Lb : Subgroup (P
     exact List.Nodup.map ha_inj (by decide)
   let c4 : Perm (Fin n) := l.formPerm
   have hc4cyc : c4.IsCycle := List.isCycle_formPerm hnd (by simp [l])
-  have hsupp : c4.support = l.toFinset :=
-    List.support_formPerm_of_nodup l hnd (by intro x h; simp [l] at h)
-  have hcard : c4.support.card = 4 := by
+  have hsupp : c4.supportFinset = l.toFinset :=
+    List.supportFinset_formPerm_of_nodup l hnd (by intro x h; simp [l] at h)
+  have hcard : c4.supportFinset.card = 4 := by
     rw [hsupp, List.toFinset_card_of_nodup hnd]
     rfl
   have hc4ord : orderOf c4 = 4 := by rw [hc4cyc.orderOf, hcard]

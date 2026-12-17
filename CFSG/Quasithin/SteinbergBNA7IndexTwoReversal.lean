@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.SteinbergBNA7ReversalDiagonal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -204,7 +206,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     exact Nat.prime_two
   have hAexp : ∀ a ∈ A, a * a = 1 := by
     intro a ha
-    rw [hA, mem_conjugate_iff_conj] at ha
+    rw [hA, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at ha
     have h1 := hUexp _ ha
     have h2 : x * (a * a) * x⁻¹ = 1 := by
       calc x * (a * a) * x⁻¹ = x * a * x⁻¹ * (x * a * x⁻¹) := by group
@@ -213,7 +215,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
   have hAab : A ≤ centralizer (A : Set G) := by
     have h := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) hUab
     rwa [show (centralizer (U₁ : Set G)).map (MulAut.conj x⁻¹).toMonoidHom =
-      CFSG.conjugate (centralizer (U₁ : Set G)) x from rfl, conjugate_centralizer] at h
+      CFSG.conjugate (centralizer (U₁ : Set G)) x from rfl, ComponentClassification.GSLit.conjugate_centralizer] at h
   have hUA : U₁ ≤ normalizer (A : Set G) := hUS1.trans hSA
   set F : Subgroup G := (frattini D).map D.subtype with hF
   have hD2 : IsPGroup 2 D := hS2.to_le hDS
@@ -226,7 +228,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     rw [hFcl]
     exact subset_closure (Or.inl ⟨d, hd, e, he, rfl⟩)
   have hNF : normalizer (D : Set G) ≤ normalizer (F : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini D)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini D)
   have hUDmul : ((U₁ ⊔ D : Subgroup G) : Set G) = (U₁ : Set G) * (D : Set G) :=
     coe_mul_of_left_le_normalizer_right U₁ D
       ((le_centralizer_iff.mp hDU).trans (centralizer_le_normalizer _))
@@ -242,7 +244,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     rw [this, hUexp u hu, one_mul]
     exact hFsq d hd
   have hQx : CFSG.conjugate Q x = S ⊓ centralizer (A : Set G) := by
-    rw [hQ, conjugate_inf, conjugate_centralizer, conjugate_eq_self_of_mem_normalizer hxS]
+    rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, SteinbergBS.conjugate_of_mem_normalizer hxS]
   have hADle : A ⊔ D ≤ S ⊓ centralizer (A : Set G) :=
     sup_le (le_inf hAS hAab) (le_inf hDS hDA)
   have hkey : ∀ z ∈ S, z * z ∈ F → z ∈ Q ∨ z ∈ S ⊓ centralizer (A : Set G) := by
@@ -256,9 +258,9 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     intro g hg
     obtain ⟨hgM, hgF⟩ := mem_inf.1 hg
     have hgS := hSn hgM
-    rcases SteinbergBS.ReversalPair.le_or_le_of_forall_mem_or (H := CFSG.conjugate Q g)
-        (K₁ := Q) (K₂ := S ⊓ centralizer (A : Set G)) (fun z hz => by
-      rw [mem_conjugate_iff_conj] at hz
+    rcases LocalAnalysis.RankThreeTheoremC.L32Insp.le_or_le_of_forall_mem (S := CFSG.conjugate Q g)
+        (A := Q) (B := S ⊓ centralizer (A : Set G)) (fun z hz => by
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
       refine hkey z ?_ ?_
       · have := (mem_normalizer_iff.1 (inv_mem hgS) _).1 (hQS hz)
         rwa [show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at this
@@ -281,7 +283,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
   have hxM₁ : x ∈ M₁ := mem_inf.2 ⟨hxM, hxF⟩
   set C : Subgroup G := M₁ ⊓ normalizer (Q : Set G) with hC
   have hCM₁ : C ≤ M₁ := inf_le_left
-  have hxC : x ∉ C := fun h => hQxne (conjugate_eq_self_of_mem_normalizer (mem_inf.1 h).2)
+  have hxC : x ∉ C := fun h => hQxne (SteinbergBS.conjugate_of_mem_normalizer (mem_inf.1 h).2)
   have hconj_inj : ∀ (H H' : Subgroup G) (g : G), CFSG.conjugate H g = CFSG.conjugate H' g →
       H = H' := fun H H' g h => map_injective (MulAut.conj g⁻¹).injective h
   have hCidx : C.relIndex M₁ = 2 := by
@@ -302,7 +304,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
       rcases hdich (x * b) (mul_mem hxM₁ b.2) with h | h
       · exact h
       · exfalso
-        rw [← conjugate_conjugate', ← hbQ] at h
+        rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hbQ] at h
         exact hQxne (hbQ.symm.trans (hconj_inj _ _ _ h))
   have hNC : ∀ t ∈ M, t ∈ normalizer (K₁ : Set G) → t ∈ C := by
     intro t htM htK
@@ -312,9 +314,9 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
         rw [mem_normalizer_iff]
         intro y
         constructor
-        · exact fun hy => SteinbergBS.ReversalPair.conj_mem_centralizer htK hy
+        · exact fun hy => conj_mem_centralizer_of_mem_normalizer htK hy
         · intro hy
-          have := SteinbergBS.ReversalPair.conj_mem_centralizer (inv_mem htK) hy
+          have := conj_mem_centralizer_of_mem_normalizer (inv_mem htK) hy
           rwa [show t⁻¹ * (t * y * t⁻¹) * t⁻¹⁻¹ = y by group] at this
       exact (le_normalizer_inf (S := zpowers t) (zpowers_le.2 htS) (zpowers_le.2 h1))
         (mem_zpowers t)
@@ -324,9 +326,9 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
         rw [mem_normalizer_iff]
         intro y
         constructor
-        · exact fun hy => SteinbergBS.ReversalPair.conj_mem_centralizer htU hy
+        · exact fun hy => conj_mem_centralizer_of_mem_normalizer htU hy
         · intro hy
-          have := SteinbergBS.ReversalPair.conj_mem_centralizer (inv_mem htU) hy
+          have := conj_mem_centralizer_of_mem_normalizer (inv_mem htU) hy
           rwa [show t⁻¹ * (t * y * t⁻¹) * t⁻¹⁻¹ = y by group] at this
       exact (le_normalizer_inf (S := zpowers t) (zpowers_le.2 htS) (zpowers_le.2 h1))
         (mem_zpowers t)
@@ -404,7 +406,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
       rw [eq_bot_iff, ← hKK]
       refine le_inf hUK ?_
       have h1 : CFSG.conjugate U₁ t ≤ CFSG.conjugate K₁ t := Subgroup.map_mono hUK
-      rw [conjugate_eq_self_of_mem_normalizer htU, h] at h1
+      rw [SteinbergBS.conjugate_of_mem_normalizer htU, h] at h1
       exact h1
   have hT₁T : T₁ ≤ T := inf_le_left
   have hT₁idx : T₁.relIndex T = 2 := by
@@ -412,7 +414,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     have ht₀ : CFSG.conjugate K₁ t₀ = K₂ := ht₀'
     have ht₀T₁ : t₀ ∉ T₁ := fun h => hKne (by
       rw [← ht₀]
-      exact (conjugate_eq_self_of_mem_normalizer (mem_inf.1 h).2).symm)
+      exact (SteinbergBS.conjugate_of_mem_normalizer (mem_inf.1 h).2).symm)
     show (T₁.subgroupOf T).index = 2
     rw [Subgroup.index_eq_two_iff_exists_notMem_and']
     refine ⟨⟨t₀, ht₀T⟩, by rwa [mem_subgroupOf], fun b => ?_⟩
@@ -424,7 +426,7 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
       have htb : ((⟨t₀, ht₀T⟩ * b : T) : G) = t₀ * b := rfl
       rw [htb]
       refine mem_inf.2 ⟨mul_mem ht₀T b.2, mem_normalizer_of_conjugate_eq ?_⟩
-      rw [← conjugate_conjugate', ht₀]
+      rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, ht₀]
       rcases hT01 b b.2 ⟨1, by omega⟩ with h | h
       · exact h
       · exfalso
@@ -438,13 +440,13 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
       rw [← hout t ht htT₁]
       exact Subgroup.map_mono hUK
     have hU2S : CFSG.conjugate U₁ t ≤ S := by
-      rw [← conjugate_eq_self_of_mem_normalizer htS]
+      rw [← SteinbergBS.conjugate_of_mem_normalizer htS]
       exact Subgroup.map_mono hUS1
     have hU2D : CFSG.conjugate U₁ t ≤ D := le_inf hU2S (hU2K.trans hK2C)
     have hUAc : U₁ ⊔ A ≤ centralizer (CFSG.conjugate U₁ t : Set G) :=
       le_centralizer_iff.mp (hU2D.trans hDUA)
     have hQt : CFSG.conjugate Q t = S ⊓ centralizer (CFSG.conjugate U₁ t : Set G) := by
-      rw [hQ, conjugate_inf, conjugate_centralizer, conjugate_eq_self_of_mem_normalizer htS]
+      rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, SteinbergBS.conjugate_of_mem_normalizer htS]
     have hUAQt : U₁ ⊔ A ≤ CFSG.conjugate Q t := hQt ▸ le_inf (sup_le hUS1 hAS) hUAc
     rcases hdich t htM₁ with h | h
     · exact hcomm_ne (H := Q) ((le_sup_right.trans hUAQt).trans h.le) inf_le_right
@@ -498,13 +500,13 @@ theorem A3_small_family_index_two_normalizer_reversal {M T S : Subgroup G}
     intro h
     have hUx₀Q : CFSG.conjugate U₁ x₀ ≤ Q := by
       refine le_inf ?_ ?_
-      · rw [← conjugate_eq_self_of_mem_normalizer hx₀S]
+      · rw [← SteinbergBS.conjugate_of_mem_normalizer hx₀S]
         exact Subgroup.map_mono hUS1
       · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1
           ((Subgroup.commutator_comm _ _).trans h)
     have hDx₀Q : CFSG.conjugate D x₀ ≤ Q := by
       intro z hz
-      rw [mem_conjugate_iff_conj] at hz
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
       have hzS : z ∈ S := by
         have := (mem_normalizer_iff.1 (inv_mem hx₀S) _).1 (hDS hz)
         rwa [show x₀⁻¹ * (x₀ * z * x₀⁻¹) * x₀⁻¹⁻¹ = z by group] at this

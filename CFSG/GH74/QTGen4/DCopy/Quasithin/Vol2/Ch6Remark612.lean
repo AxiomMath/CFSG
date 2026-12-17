@@ -30,7 +30,7 @@ theorem stmt6_1_2_F4 (h512 : Stmt5_1_2_F4) (h513 : Stmt5_1_3_F4) : Stmt6_1_2_F4 
         isA5ModuleSum_of_s5 (Or.inl h5) hL hT hTL⟩ h.not_a5
   · rcases h512 G T M L V n h.toHyp5_0_1 h.module with
       ⟨hJ, hJN, -, hJU, -⟩ | ⟨-, h2⟩ | ⟨-, h3n, -, -, h3⟩
-    · exact Or.inr ⟨le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) (hJ.trans inf_le_right),
+    · exact Or.inr ⟨le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) (hJ.trans inf_le_right),
         h.centralizer_eq, hJN, hJU⟩
     · exact Or.inl h2.commutator
     · exact absurd ⟨h3n, isA5ModuleSum_of_s5 (Or.inl h3) hL hT hTL⟩ h.not_a5

@@ -21,8 +21,8 @@ theorem isQuasisimple_of_isAlt {X : Type} [Group X] {n : ℕ} (h5 : 5 ≤ n) (hX
     CFSG.IsQuasisimple X := by
   obtain ⟨e⟩ := hX
   have hAn : CFSG.Open.IsQuasisimple (alternatingGroup (Fin n)) :=
-    isQuasisimple_alternatingGroup h5
-  have hXopen : CFSG.Open.IsQuasisimple X := isQuasisimple_of_mulEquiv' e.symm hAn
+    LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5
+  have hXopen : CFSG.Open.IsQuasisimple X := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hAn
   exact (CFSG.Quasithin.A3.isQuasisimple_iff_open (Q := X)).mpr hXopen
 
 omit [Finite W] in
@@ -223,7 +223,7 @@ private theorem coreMod_nontrivial {n : ℕ} (h5 : 5 ≤ n) : Nontrivial (G6.cor
   exact ⟨⟨Multiplicative.ofAdd v, hw⟩, 1, fun h => hwne (Subtype.ext_iff.mp h)⟩
 
 omit [Finite W] in
-private theorem altDn_realizes_coreData {H : Subgroup (MulAut W)} {U C : Subgroup W} {n : ℕ}
+public theorem altDn_realizes_coreData {H : Subgroup (MulAut W)} {U C : Subgroup W} {n : ℕ}
     (hn : Odd n) (h5 : 5 ≤ n) (hH : H ≠ ⊥) (h : (FFModel.altDn n).Realizes H U C) :
     ∃ (θ : ↥H ≃* alternatingGroup (Fin n)) (β : ↥U →* G6.coreMod n),
       Function.Surjective β ∧ β.ker = C.subgroupOf U ∧
@@ -343,7 +343,7 @@ private theorem alt_realizes_dichotomy {H : Subgroup (MulAut W)} {U C : Subgroup
     exact Subgroup.mem_subgroupOf.mp hw'
 
 omit [Finite W] in
-private theorem ne_bot_of_isAlt {L : Subgroup (MulAut W)} {n : ℕ} (h3 : 3 ≤ n)
+public theorem ne_bot_of_isAlt {L : Subgroup (MulAut W)} {n : ℕ} (h3 : 3 ≤ n)
     (hL : IsAlt ↥L n) : L ≠ ⊥ := by
   obtain ⟨e⟩ := hL
   have : Nontrivial (alternatingGroup (Fin n)) :=
@@ -436,7 +436,7 @@ theorem not_inf_fixV_ffJ_le_of_altDn (hW : ∀ w : W, w ^ 2 = 1)
     ¬ commV L ⊓ fixV (ffJ S) ≤ gomiWXKer L := by
   have hH : L ≠ ⊥ := ne_bot_of_isAlt (by omega) hL
   obtain ⟨θ, β, hβs, hβk, hβe⟩ := altDn_realizes_coreData hn h5 hH hnat
-  have hAffJ : A ≤ ffJ S := CFSG.Quasithin.B6.le_ffJ hA
+  have hAffJ : A ≤ ffJ S := B19.le_ffJ hA
   have hAN : A ≤ Subgroup.normalizer (L : Set (MulAut W)) := hAffJ.trans hN
   have hAoff : IsOff A := (offender_iff.mp hA).2
   have hWker : gomiWXKer L = ⊥ :=

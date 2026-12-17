@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerCyclic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem cyclic_sylow_quotient_of_translation_complement [Finite G]
     rintro x ⟨hxV, hxP⟩
     have hx : x ∈ Q ⊓ A := ⟨hVQ hxV, hPA hxP⟩
     rw [hQA] at hx
-    rcases eq_one_or_eq_of_mem_zpowers hu2 hx with rfl | rfl
+    rcases mem_zpowers_involution hu2 hx with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hxV huV
   obtain ⟨hSset, hScard, hVn, ⟨eSV⟩⟩ := sup_of_le_normalizer_of_inf_eq_bot hPV hVP
@@ -63,7 +65,7 @@ theorem cyclic_sylow_quotient_of_translation_complement [Finite G]
     exact Sylow.card_eq_multiplicity P
   have hcard : Nat.card (V ⊔ P' : Subgroup G) = 2 ^ (Nat.card N).factorization 2 := by
     rw [hScard, hVcard, hNcard, hP'card, Nat.factorization_mul (by positivity) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       pow_add]
   obtain ⟨S', hS'⟩ := exists_sylow_of_le_of_card_eq hlift hSN hcard
   have hQP : Q ⊔ P' = V ⊔ P' := by

@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalQT.He4148.Chains
 public import Certificates.Kernel.Sporadic.OddCore.HLF
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.HLF
 
 public section
 
@@ -45,22 +46,12 @@ theorem dgen_facts {j : Nat} (hj : j < 5) : permChk 105 heDGens[j]! = true ∧
 theorem d_sift : ∀ j < 5, heDp.sift (permOrId 105 heDGens[j]!) 0 = true := fun j hj =>
   sift_D (KernelSpor.HeL.dg_facts hj).2.1 (dgen_facts hj).2 (allN_spec sDG j hj)
 
-theorem dgens_size : heDGens.size = 5 := by
-  simp [heDGens]
-
 theorem d_tabRep : ∀ j < heDGens.size, TabRep heDGens[j]! (permOrId 105 heDGens[j]!) := by
   intro j hj
   have hj5 : j < 5 := dgens_size ▸ hj
   refine ⟨?_, (permChk_spec (dgen_facts hj5).1).1⟩
   rw [KernelSpor.HeL.dgens_get hj5]
-  exact unpack_size' _ _ _
-
-theorem d_cert : ClassCert 105 heDGens heDInvs heDEnum 10 heDClassWords heDClassSizes
-    heDOrbits := by
-  obtain ⟨-, -, ⟨hD, -, -⟩, ⟨hO, -, horb, hnot, hw, h0⟩, hcov, -⟩ := KernelSpor.HeL.facts2275
-  refine ⟨hD, hw, h0, horb, hnot, fun k hk => ?_⟩
-  obtain ⟨l, hl, hf⟩ := cover_of_coverAllOK hcov k hk
-  exact ⟨l, hO ▸ hl, hf⟩
+  exact SporSch.RuOrbKS.unpack_sizeR _ _ _
 
 theorem d_card : heDEnum.tabs.size = 20160 := KernelSpor.HeL.facts2275.2.2.1.2.1
 

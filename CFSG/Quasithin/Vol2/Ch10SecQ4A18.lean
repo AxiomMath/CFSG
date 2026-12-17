@@ -37,7 +37,7 @@ theorem false_of_nonquasi_of_blockQ_le (h36' : A36ForSQTK) (hXs : CFSG.SectionRa
   obtain ⟨α, hα, hαk, -⟩ := h5
   have hmem : ∀ x : ↥K, α x = 1 ↔ (x : G) ∈ blockQ K := fun x => by
     rw [← MonoidHom.mem_ker, hαk]
-    exact ⟨mem_blockQ_of_mem_pCore, mem_pCore_of_mem_blockQ⟩
+    exact ⟨CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore, mem_pCore_of_mem_blockQ⟩
   have hf1 : ∀ x : ↥K, fK hKJ x = 1 ↔ α x = 1 := fun x =>
     ⟨fun h => (hmem x).mpr (fK_ker_le hKJ x h),
       fun h => (fK_eq_one_iff hKJ x).mpr (hQQ ((hmem x).mp h))⟩

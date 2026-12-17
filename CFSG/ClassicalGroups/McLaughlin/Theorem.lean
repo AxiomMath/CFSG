@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.McLaughlin.Centres
 public import CFSG.ClassicalGroups.McLaughlin.SympForm
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -176,7 +178,7 @@ private theorem toLinAlgEquiv_transvection {ι : Type*} [Fintype ι] [DecidableE
   simp [Matrix.transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply,
     add_smul, Finset.sum_add_distrib, ite_smul, Module.Basis.coord_apply,
     Module.Basis.repr_self, Finsupp.single_apply]
-  split_ifs <;> simp_all [eq_comm]
+  split_ifs <;> simp_all
 
 private theorem sl_le_of_full_transvections {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     (hall : ∀ (u : V) (φ : Dual K V), φ u = 0 → IsRootElt X u φ) (hn : 2 ≤ finrank K V)
@@ -196,7 +198,7 @@ private theorem sl_le_of_full_transvections {X : Subgroup (LinearMap.GeneralLine
     intro i j hij c
     rw [Subgroup.mem_comap]
     have h0 : (b.coord j) (b i) = 0 := by
-      rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hij]
+      rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right (Ne.symm hij)]
     obtain ⟨h, hh, hh'⟩ := (hall (b i) (b.coord j) h0).2 c
     convert hh using 1
     apply Units.ext
@@ -248,18 +250,6 @@ theorem eq_sl_of_axisSpace {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
   intro g
   exact ⟨fun hg => (MonoidHom.mem_ker.mp (hX hg)), fun hdet =>
     sl_le_of_full_transvections hroot hn g hdet⟩
-
-omit [FiniteDimensional K V] in
-private theorem gl_inv_val_apply (y : LinearMap.GeneralLinearGroup K V) (x : V) :
-    ((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((y : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
-omit [FiniteDimensional K V] in
-private theorem gl_val_inv_apply (y : LinearMap.GeneralLinearGroup K V) (x : V) :
-    (y : V →ₗ[K] V) (((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    one_apply_eq_self]
 
 theorem exists_alt_isometry_of_axisSpace_hyperplane
     {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
@@ -354,23 +344,23 @@ theorem exists_alt_isometry_of_axisSpace_hyperplane
       constructor
       · intro _
         exact ⟨((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x, by simp,
-          gl_val_inv_apply y x⟩
+          gl_apply_inv_apply' y x⟩
       · intro _
         simp
     · have hyv : (y : V →ₗ[K] V) v ≠ 0 := by
         intro h
         apply hv
-        have h' := gl_inv_val_apply y v
+        have h' := gl_inv_apply_apply y v
         rw [h, map_zero] at h'
         exact h'.symm
       constructor
       · intro h
         refine ⟨((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x, ?_,
-          gl_val_inv_apply y x⟩
+          gl_apply_inv_apply' y x⟩
         exact (hker v hv _).mp ((mem_axisSpace_smul_iff hy v x).mp ((hker _ hyv x).mpr h))
       · rintro ⟨z, hz, rfl⟩
         refine (hker _ hyv _).mp ((mem_axisSpace_smul_iff hy v _).mpr ?_)
-        rw [gl_inv_val_apply y z]
+        rw [gl_inv_apply_apply y z]
         exact (hker v hv z).mpr hz
   obtain ⟨β, hβnd, hβalt, hβ⟩ := exists_alt_form_of_sympData δ
     (fun v hv => (hδ v hv).2.1) hδv hsymm X hY hinv

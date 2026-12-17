@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018Facts
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419CoverL3U3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,8 +88,8 @@ private theorem card_griess_PSU_three :
       ((CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 2 3).1 *
         (CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 2 3).2) = 3 := by decide
   simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional]
-  rw [Nat.card_prod, CFSG.LocalAnalysis.GLTheoremA.H1419.card_prod_zmod,
-    CFSG.LocalAnalysis.GLTheoremA.H1419.card_prod_zmod]
+  rw [Nat.card_prod, card_multiplicative_zmod_prod,
+    card_multiplicative_zmod_prod]
   exact h3
 
 section Certificates
@@ -122,7 +123,7 @@ theorem i2018U38Cover_holds : I2018U38Cover := by
   have hcard3 : Nat.card (hopfMultiplier (X ⧸ Subgroup.center X)) ∣ 3 :=
     card_hopfMultiplier_PSU_three _ hm
   have hdvd : Nat.card (Subgroup.center X) ∣ 3 :=
-    (CFSG.RankThree.PerfectCover.card_center_dvd_hopf hperf).trans hcard3
+    (EvenBN.UnitaryFiveTwo.card_center_dvd_card_hopfMultiplier_of_perfect hperf).trans hcard3
   have hsl : SL3EpsOfChar 2 ↥(CFSG.Open.StatedSU 3 8 K) :=
     Or.inr ⟨K, hKfield, hKfin, 8, hchar, hK64, by norm_num, by norm_num,
       ⟨MulEquiv.refl _⟩⟩

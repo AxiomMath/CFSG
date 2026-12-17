@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieCore
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6NegDatumPlane
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6NegDatumCoroot
 public import CFSG.LieType.Chevalley.RootHyperplaneGenerationR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -119,8 +120,8 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
   have hSbar : (rootSpan TwistTag.E6.tag L {θ₀, -θ₀}).map
       (MulAut.conj (baseChangeGL ι u₃)).toMonoidHom =
       (rootSpan TwistTag.E6.tag L {β₁ + β₂, -(β₁ + β₂)}).map (MulAut.conj g0).toMonoidHom := by
-    rw [← hconj, hdec, map_conj_mul,
-      map_conj_eq_of_mem_normalizer (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan
+    rw [← hconj, hdec, map_conj_mul_eq,
+      map_conj_eq_of_mem_normalizer' (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan
         hrootsθ ht₃)]
   have hSchar : ∀ u : twistedE6RootGroup K σ,
       u ∈ twE6LongRootSL2 ((TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom)
@@ -128,7 +129,7 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
       baseChangeGL ι (u : ModGL TwistTag.E6.tag K) ∈
         (rootSpan TwistTag.E6.tag L {β₁ + β₂, -(β₁ + β₂)}).map (MulAut.conj g0).toMonoidHom := by
     intro u
-    rw [hSeq, mem_map_conj_iff, hSL2, ← hSbar, mem_map_conj_iff]
+    rw [hSeq, ffTorus_mem_map_conj_iff, hSL2, ← hSbar, ffTorus_mem_map_conj_iff]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, hU₃c]
     exact Iff.rfl
   refine ⟨(TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom,
@@ -238,7 +239,7 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
   have hxQ : xG ∈
       twE6LongRootRadical ((TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom) := by
     rw [TwE6LongRoot.twE6LongRootRadical_map (MulAut.conj U₃) (TwE6LongRoot.stdX σ),
-      mem_map_conj_iff]
+      ffTorus_mem_map_conj_iff]
     apply hRad
     rw [hconjι, hrad]
     have hy₀Q : y₀ ∈ rootSpan TwistTag.E6.tag L
@@ -279,7 +280,7 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
     have hmem : nw * κ * nw⁻¹ ∈ (torusGroup TwistTag.E6.tag L ⊔
         rootSpan TwistTag.E6.tag L {θ₀, -θ₀}).map (MulAut.conj nw).toMonoidHom :=
       Subgroup.mem_map.2 ⟨κ, hκ, by simp [MulAut.conj_apply]⟩
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hnwN, htransport _ hrootsθ,
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hnwN, htransport _ hrootsθ,
       himg1] at hmem
     exact hmem
   have hy₁ : nw * y₀ * nw⁻¹ ∈ rootSpan TwistTag.E6.tag L {β₁, β₂, β₁ + β₂} := by
@@ -313,7 +314,7 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
       (Subgroup.mem_centralizer_iff.1 ((torus_sup_rootSpan_le_centralizer_rootDiagUnit (L := L) a
         (S := {β₁ + β₂, -(β₁ + β₂)}) hSγ) hk)) _ rfl
     have hcy : Commute (rootDiagUnit TwistTag.E6.tag a) (nw * y₀ * nw⁻¹) :=
-      (Subgroup.mem_centralizer_iff.1 ((rootSpan_le_centralizer_rootDiagUnit (L := L) a
+      (Subgroup.mem_centralizer_iff.1 ((HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootSpan_le_centralizer (L := L) a
         (S := {β₁, β₂, β₁ + β₂}) hS3) hy₁)) _ rfl
     have := ((hck.mul_right hcy).mul_right hck.inv_right).eq
     calc rootDiagUnit TwistTag.E6.tag a * (nw * κ * y₀ * κ⁻¹ * nw⁻¹) =
@@ -347,7 +348,7 @@ theorem exists_radical_of_negDatum_r (q : ℕ) (K : Type) [Field K] [Finite K] (
           (g0 * rootDiagUnit TwistTag.E6.tag a * g0⁻¹) := by group
   have hxX : xG ∉ (TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom := by
     intro hxmem
-    rw [mem_map_conj_iff] at hxmem
+    rw [ffTorus_mem_map_conj_iff] at hxmem
     obtain ⟨c, hc⟩ := mem_rootSubgroup.1 (show ((U₃⁻¹ * xG * U₃ : twistedE6RootGroup K σ) :
       ModGL TwistTag.E6.tag K) ∈ rootSubgroup TwistTag.E6.tag K e6HighestRoot from hxmem)
     have h1 : baseChangeGL ι ((U₃⁻¹ * xG * U₃ : twistedE6RootGroup K σ) :

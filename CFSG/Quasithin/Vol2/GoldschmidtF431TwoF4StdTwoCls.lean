@@ -120,3 +120,22 @@ theorem aut_t_gm (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
 end Model
 
 end CFSG.Quasithin.H13.F431.TwoF4
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.Quasithin.H13.F431.TwoF4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem burnsideF4h_invree_not_conj_large (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    ¬ IsConj (zg hK) (tg hK) := by
+  intro h
+  obtain ⟨c, hc⟩ := isConj_iff.1 h
+  exact noconj_gm ha hK (MulAut.conj c) (by rw [MulAut.conj_apply]; exact hc)
+
+end CFSG.ASVolI

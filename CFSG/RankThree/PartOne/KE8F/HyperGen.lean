@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -38,30 +39,6 @@ theorem le_iSup_hyperplane_centralizers {G : Type} [Group G] [Finite G] {p : ℕ
   have hx' : (⟨x, hx⟩ : V) ∈ (⊤ : Subgroup V) := mem_top _
   rw [← hgen] at hx'
   exact hle hx'
-
-theorem centralizer_sup_eq {G : Type} [Group G] (X B : Subgroup G) :
-    centralizer ((X ⊔ B : Subgroup G) : Set G) =
-      centralizer (X : Set G) ⊓ centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (centralizer_le (by exact_mod_cast le_sup_left))
-      (centralizer_le (by exact_mod_cast le_sup_right))
-  · intro d hd
-    rw [Subgroup.mem_inf] at hd
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    have hle : (X ⊔ B : Subgroup G) ≤ centralizer ({d} : Set G) := by
-      refine sup_le (fun x hx => ?_) (fun b hb => ?_)
-      · rw [Subgroup.mem_centralizer_iff]
-        intro y hy
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact (Subgroup.mem_centralizer_iff.1 hd.1 x hx).symm
-      · rw [Subgroup.mem_centralizer_iff]
-        intro y hy
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact (Subgroup.mem_centralizer_iff.1 hd.2 b hb).symm
-    exact (Subgroup.mem_centralizer_iff.1 (hle hg) d rfl).symm
 
 theorem le_of_base_hyperplanes {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {A T : Subgroup G} [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 4)
@@ -107,7 +84,7 @@ theorem le_of_base_hyperplanes {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
     rw [← hB'card]
     exact Subgroup.card_le_of_le le_sup_right
   have hcY : centralizer (Y : Set G) = centralizer (X : Set G) ⊓ centralizer (B' : Set G) :=
-    centralizer_sup_eq X B'
+    LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf X B'
   refine hbase Y hYA hYcard (V ⊓ centralizer (B' : Set G)) ?_ ?_ ?_ ?_
   · rw [hcY]
     exact le_inf (inf_le_left.trans hVX) inf_le_right

@@ -13,9 +13,6 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.Ch3Sec3
 
 variable {V : Type} [CommGroup V]
 
-theorem fixV_anti {A B : Subgroup (MulAut V)} (h : A ≤ B) : fixV B ≤ fixV A :=
-  fun _ hv x hx => hv x (h hx)
-
 theorem commV_le_modComm {G : Subgroup (MulAut V)} {W W' C : Subgroup V} (hcG : commV G ≤ W)
     (hW'inv : ∀ g ∈ G, ∀ w ∈ W', g w ∈ W') (hWW : W ⊔ W' = ⊤) (hWiW : W ⊓ W' = C) :
     commV G ≤ modComm G W ⊔ C := by
@@ -43,15 +40,15 @@ theorem case3_core [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {J K₁ K₂ G G' : S
   set C := fixV J with hC
   have hWiW' : W' ⊓ W = C := by rw [inf_comm]; exact hWiW
   have hWW' : W' ⊔ W = ⊤ := by rw [sup_comm]; exact hWW
-  have hcomm := commV_le_modComm (commV_le_of_piece hp) (fun g hg => hinv' g (hGJ hg)) hWW hWiW
-  have hcomm' := commV_le_modComm (commV_le_of_piece hp') (fun g hg => hinv g (hG'J hg)) hWW'
+  have hcomm := commV_le_modComm (InternalSec.commV_le_of_b56Piece hp) (fun g hg => hinv' g (hGJ hg)) hWW hWiW
+  have hcomm' := commV_le_modComm (InternalSec.commV_le_of_b56Piece hp') (fun g hg => hinv g (hG'J hg)) hWW'
     hWiW'
   obtain ⟨hP1, hP2, hP3⟩ := piece_out h₁.1 h₁.2 hq₁ hV2 hA₁ hSL3 (fun g hg => hinv g (hGJ hg))
     hcomm hCW hp
   obtain ⟨hP1', hP2', -⟩ := piece_out h₂.1 h₂.2 hq₂ hV2 hA₂ hSL3 (fun g hg => hinv' g (hG'J hg))
     hcomm' hCW' hp'
   have hZ : fixV (K₁ ⊔ K₂) = C := by
-    refine le_antisymm (fun z hz => ?_) (fixV_anti hKJ)
+    refine le_antisymm (fun z hz => ?_) (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hKJ)
     have hv : z ∈ W ⊔ W' := hWW ▸ Subgroup.mem_top z
     obtain ⟨w, hw, w', hw', rfl⟩ := Subgroup.mem_sup.mp hv
     have key : ∀ k ∈ K₁ ⊔ K₂, k w * w⁻¹ ∈ C ∧ k w' * w'⁻¹ ∈ C := by
@@ -82,9 +79,5 @@ theorem commV_conjSub (y : MulAut V) (K : Subgroup (MulAut V)) :
 theorem fixV_conjSub (y : MulAut V) (K : Subgroup (MulAut V)) :
     fixV (conjSub y K) = (fixV K).map y.toMonoidHom :=
   CFSG.Quasithin.B6.fixV_conjSub y K
-
-theorem mem_fixV_sup {A B : Subgroup (MulAut V)} {v : V} (hA : v ∈ fixV A) (hB : v ∈ fixV B) :
-    v ∈ fixV (A ⊔ B) :=
-  CFSG.Quasithin.FixVLat.mem_fixV_sup hA hB
 
 end CFSG.Quasithin.H13.M338

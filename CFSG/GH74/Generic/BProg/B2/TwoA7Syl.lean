@@ -43,15 +43,6 @@ theorem isSylowOf_inf_of_isSubnormal_of_le {X : Type*} [Group X] [Finite X] {T C
   rwa [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
     inf_eq_left.2 (inf_le_right.trans hJC), inf_eq_left.2 hJC] at h2
 
-theorem eq_one_of_two_pow_of_mem_pPrimeCore {Y : Type} [Group Y] [Finite Y] {c : Y}
-    (hc : c ∈ pPrimeCore 2 Y) {n : ℕ} (hcn : c ^ (2 ^ n) = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf c ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hcn
-  have h2 : orderOf c ∣ Nat.card (pPrimeCore 2 Y) := Subgroup.orderOf_dvd_natCard _ hc
-  have h3 : orderOf c = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((CFSG.pPrimeCore_coprime_card (p := 2) (G := Y)).pow_left n) h1 h2
-  exact orderOf_eq_one_iff.1 h3
-
 theorem isSylowOf_barIn_inf {G : Type} [Group G] [Finite G] {M K Q : Subgroup G}
     (hQS : QbarSylow M K Q) {J : Subgroup (Mbar M)} (hJ : IsComponent J)
     (hJK : ∀ j ∈ J, ∀ k ∈ (barIn M K : Subgroup (Mbar M)), j * k = k * j) :
@@ -110,7 +101,7 @@ theorem exists_u {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x K A M 
     have hqn : qm ^ (2 ^ n) = 1 := Subtype.ext (by simpa using hn')
     have hpow : (qm * qm) ^ (2 ^ n) = 1 := by
       rw [← pow_two, ← pow_mul, mul_comm, pow_mul, hqn, one_pow]
-    exact congrArg Subtype.val (Syl.eq_one_of_two_pow_of_mem_pPrimeCore hmem hpow)
+    exact congrArg Subtype.val (T1KleM.eq_one_of_mem_pPrimeCore hmem hpow)
   have hord : orderOf (qm : G) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq) hu1
   refine ⟨qm, hqQ, hord, qm.2, ?_, ?_⟩
   · show (QuotientGroup.mk qm : Mbar M) ∈ J

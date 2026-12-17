@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Fourteen
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem odd_card_fittingOf {X : Subgroup (MulAut V)} (hO2 : pCoreOf 2 X = ⊥) :
   have hFnormal : F.Normal := CFSG.fittingSubgroup_normal
   have hnorm : Subgroup.normalizer (F : Set ↥X) ≤
       Subgroup.normalizer (((S : Subgroup ↥F).map F.subtype : Subgroup ↥X) : Set ↥X) :=
-    normalizer_le_normalizer_map_of_characteristic (S : Subgroup ↥F)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (S : Subgroup ↥F)
   have hnormX : ((S : Subgroup ↥F).map F.subtype).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hg : g ∈ Subgroup.normalizer (F : Set ↥X) := by
@@ -200,7 +201,7 @@ theorem D2_21 {X A : Subgroup (MulAut V)} {r : ℚ} (h : D217Hyp X r) (hA : A �
         rw [show a * e * a⁻¹ = e by rw [hEa e he]; group]
         exact Subgroup.mem_sup_right he
       exact (sup_le hPS hES) hy
-    have e2 : a ^ j = 1 ∨ a ^ j = a := zpow_involution ha2 j
+    have e2 : a ^ j = 1 ∨ a ^ j = a := zpow_sq_eq ha2 j
     rcases e2 with e | e
     · rw [e]; simpa using hy
     · rw [e]; exact hconj y hy

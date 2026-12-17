@@ -10,9 +10,8 @@ namespace CFSG.SeitzReduction.OmegaPilot
 open CFSG CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SeitzReduction.F4Pilot (idxD idx2D profile_idxD profile_idx2D)
-open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordG2' profile_ordF4' profile_ordE6'
-  profile_ordTwistedE6' profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki'
-  profile_ordTwistedF4')
+open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordF4' profile_ordE6' profile_ordTwistedE6'
+  profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki' profile_ordTwistedF4')
 
 theorem ordF4_lt_ordD_four {e : ℕ} (he : 1 ≤ e) : ordF4 (2 ^ e) < ordD 4 (2 ^ (2 * e)) := by
   set q := 2 ^ e with hq
@@ -55,7 +54,7 @@ theorem ordG2_ne_ordD {e m f : ℕ} (he : 2 ≤ e) (hm : 4 ≤ m) (hf : 1 ≤ f)
     ordG2 (2 ^ e) ≠ ordD m (2 ^ f) := by
   intro h
   obtain ⟨h1, -, -⟩ := vsD_rank (a := 6) (b := 6) (by omega) hf (by omega)
-    (profile_ordG2' (by omega)) (Or.inl dvd_rfl)
+    (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 (by omega)) (Or.inl dvd_rfl)
     (fun k hk => by
       rcases hk with h | h <;> exact (Nat.le_of_dvd (by omega) h).trans (by omega))
     (Or.inl (by omega)) h

@@ -2,14 +2,16 @@ module
 
 public import CFSG.RankThree.Transfer.FixedPoints
 import Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8
 
 open MulAction
-open CFSG.RankThree.Transfer (cosetValue cosetValue_coe smul_coe_eq_iff
-  transfer_eq_prod_fixed_of_orderOf_lt)
+open CFSG.RankThree.Transfer (cosetValue cosetValue_coe transfer_eq_prod_fixed_of_orderOf_lt)
 
 theorem prod_eq_one_of_isPGroup {D X A : Type*} [Group D] [MulAction D X] [Fintype X]
     [CommMonoid A] {p : ℕ} [Fact p.Prime] (hD : IsPGroup p D) (f : X → A)
@@ -109,7 +111,7 @@ theorem transfer_eq_pow_index_of_extremal {G : Type*} [Group G] [Finite G] {p : 
         · have ht := smul_coe_eq_iff.mp hX
           rw [cosetValue_coe ϕ ht, ← map_pow]
           have hpow : (t⁻¹ * x * t) ^ p = 1 := by
-            rw [← orderOf_dvd_iff_pow_eq_one, CFSG.RankThree.Transfer.orderOf_conj]
+            rw [← orderOf_dvd_iff_pow_eq_one, orderOf_conj_inv]
             exact orderOf_dvd_of_pow_eq_one hxp
           have : (⟨t⁻¹ * x * t, ht⟩ : (P : Subgroup G)) ^ p = 1 := Subtype.ext (by simp [hpow])
           rw [this, map_one]

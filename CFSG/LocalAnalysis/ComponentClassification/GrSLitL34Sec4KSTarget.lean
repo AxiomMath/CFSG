@@ -38,7 +38,7 @@ theorem exists_target (hMax : MaximalTwoComponentInput)
   have hR : GSWeakReach J L := Relation.ReflTransGen.single ⟨a, r, hW⟩
   have hmaxL : GSWeakMaximalComponent L := hmax.of_weakReach hR
   obtain ⟨e⟩ := hmax.2 L hR
-  have hL34L : IsL34Type (L ⧸ Open.fusionZStar L) := LieType.CurtisTits.lieModel_of_mulEquiv e hL34
+  have hL34L : IsL34Type (L ⧸ Open.fusionZStar L) := Blueprint.LieModel.of_mulEquiv e hL34
   have hgs : GSMaximalSetting X r L := ⟨hsimple, hnab, hK, hUo, hr, hLr, hLc, hmaxL,
     GrS5.three_le_pRank_of_l34 hL34L, Sol78.not_psp4_of_l34 hL34L, Or.inl ⟨hL34L, hbase⟩⟩
   have hCN : centralizer ({r} : Set X) ≤ normalizer (L : Set X) :=
@@ -46,16 +46,16 @@ theorem exists_target (hMax : MaximalTwoComponentInput)
   have hLa : conjugate L a = L := by
     have haN := hCN haCr
     ext y
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact ((mem_normalizer_iff.mp haN) y).symm
   have hTL : gsFixedLayer J r ≤ L := by
     have h := hTK
     rwa [hLa, sup_idem] at h
   obtain ⟨eT⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv φ
   have hL34T : IsL34Type (gsFixedLayer J r ⧸ Open.fusionZStar (gsFixedLayer J r)) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eT.symm hL34
+    Blueprint.LieModel.of_mulEquiv eT.symm hL34
   have hsup : gsFixedLayer J r ⊔ oddIn L = L := GrS5.sup_oddIn_eq_of_le_of_isL34Type hTL hL34T
-    hL34L (UnbalancedCorr.commutator_eq_of_isPComponent hLr hLc)
+    hL34L (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLr hLc)
   exact ⟨L, hLr, hLc, hCN, hL34L, hmaxL, hTL, hsup⟩
 
 end CFSG.ComponentClassification.GrSLit.KSw

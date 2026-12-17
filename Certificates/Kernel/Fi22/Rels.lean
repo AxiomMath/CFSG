@@ -80,10 +80,6 @@ theorem a_sq : tg 0 * tg 0 = 1 := by
   have h := swd_rel (w := [(0, true), (0, true)]) (by decide)
   simpa [swd] using h
 
-theorem swd_append {G : Type*} [Group G] (gen : ℕ → G) (a b : List (ℕ × Bool)) :
-    swd gen (a ++ b) = swd gen a * swd gen b := by
-  simp [swd, List.map_append, List.prod_append]
-
 theorem swd_rep {G : Type*} [Group G] (gen : ℕ → G) (w : List (ℕ × Bool)) (n : ℕ) :
     swd gen (List.replicate n w).flatten = swd gen w ^ n := by
   induction n with

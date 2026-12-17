@@ -23,7 +23,7 @@ theorem commutator_eq_bot_of_le_centralizer {H K : Subgroup G} (hKT : H = K ⊔ 
       Subgroup.mem_centralizer_iff.mp (hKW hk) z (hZW hz)
   have hH : H ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [hKT]
-    exact sup_le hKZ (L246C127.le_centralizer_omegaOneCenter T)
+    exact sup_le hKZ (A5.T_le_centralizer_omegaOneCenter T)
   rw [Subgroup.commutator_comm]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hH
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A7IrrPlus
 public import Certificates.Certificate17011
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 
 public section
@@ -13,27 +16,6 @@ namespace CFSG.Quasithin.H13.A7
 
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin.SteinbergCB
 
-theorem nat_card_SL_three_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
-theorem nat_card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_four]
-  norm_num
-
-theorem center_SL_zmod_two_eq_bot {n : ℕ} (hn : 1 ≤ n) :
-    center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rcases zmodTwo_eq_zero_or_one r with h0 | h1
-  · rw [h0, Fintype.card_fin, zero_pow (by omega)] at hr
-    exact absurd hr (by decide)
-  · rw [mem_bot]
-    apply Subtype.ext
-    rw [← hrA, h1, map_one]
-    rfl
-
 theorem not_mulEquiv_SL_of_alternating_seven {Q : Type*} [Group Q] [Finite Q]
     (hA7 : Nonempty (Q ⧸ center Q ≃* alternatingGroup (Fin 7))) {n : ℕ} (hn : n = 3 ∨ n = 4) :
     ¬ Nonempty (Q ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) := by
@@ -41,14 +23,14 @@ theorem not_mulEquiv_SL_of_alternating_seven {Q : Type*} [Group Q] [Finite Q]
   obtain ⟨f⟩ := hA7
   have hZ : Nat.card (center Q) = 1 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv,
-      center_SL_zmod_two_eq_bot (by omega), card_bot]
+      center_SL_eq_bot (by omega), card_bot]
   have hQ := card_eq_card_quotient_mul_card_subgroup (center Q)
-  rw [hZ, mul_one, Nat.card_congr f.toEquiv, coord_card_alternating_seven,
+  rw [hZ, mul_one, Nat.card_congr f.toEquiv, card_alt7,
     Nat.card_congr e.toEquiv] at hQ
   rcases hn with rfl | rfl
-  · rw [nat_card_SL_three_two] at hQ
+  · rw [E9P2.FinL3.card_sl3] at hQ
     omega
-  · rw [nat_card_SL_four_two] at hQ
+  · rw [card_SL_four_two] at hQ
     omega
 
 section Escape
@@ -108,12 +90,6 @@ theorem A7NatConfig.centralizer_not_le_of_weight_four (h : A7NatConfig T L V ψ)
   have h1 := heM hc'
   have h2 := mul_mem (mul_mem (inv_mem hlM) h1) hlM
   rwa [show l⁻¹ * (l * c * l⁻¹) * l = c by group] at h2
-
-theorem hammingNorm_vecFour : hammingNorm vecFour = 4 :=
-  Certificates.certificate17011.1
-
-theorem vecFour_mem : vecFour ∈ evenWeight 7 :=
-  Certificates.certificate17011.2
 
 end Escape
 

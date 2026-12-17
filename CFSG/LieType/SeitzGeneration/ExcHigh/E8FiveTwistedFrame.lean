@@ -23,7 +23,7 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
 
 set_option linter.unusedSectionVars false
 
-
+set_option maxHeartbeats 2000000 in
 theorem e8Ten_row (i : Fin TwClass.e8Ten.tag.rank) :
     ((TwClass.e8Ten.w)⁻¹ • (Pi.single i 1 : Fin TwClass.e8Ten.tag.rank → ℤ))
         ⟨4, by decide⟩ % 5 = if i = ⟨4, by decide⟩ then 4 else 0 := by
@@ -127,7 +127,7 @@ theorem e8TwistedFrame_of (K : Type) [Field K] [Finite K] (hK : 5 ∣ Nat.card K
   have hzF : Units.map (entrywiseHom D.Fr) (D.g * rootDiagUnit TwClass.e8Ten.tag a * D.g⁻¹) =
       D.g * rootDiagUnit TwClass.e8Ten.tag a * D.g⁻¹ := by
     have h1 := D.lang
-    have h2 := units_map_entrywiseHom_rootDiagUnit (τ := TwClass.e8Ten.tag) D.Fr a
+    have h2 := RankThree.PartOne.KE.qplus_map_rootDiagUnit (τ := TwClass.e8Ten.tag) D.Fr a
     have h4 : n * rootDiagUnit TwClass.e8Ten.tag (fun i => Units.map D.Fr.toMonoidHom (a i)) *
         n⁻¹ = rootDiagUnit TwClass.e8Ten.tag a := by
       rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.canonicalRep_conj_rootDiagUnit, hweyl]
@@ -215,7 +215,7 @@ theorem e8TwistedFrame_of (K : Type) [Field K] [Finite K] (hK : 5 ∣ Nat.card K
     have h3' : rootDiagUnit TwClass.e8Ten.tag a = 1 := by
       have := congrArg (fun x => D.g⁻¹ * x * D.g) h2
       simpa [mul_assoc] using this
-    have h4 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    have h4 := HardMathSupport.C14W1.rootDiagUnit_injective'
       (h3'.trans (rootDiagUnit_one (τ := TwClass.e8Ten.tag) (K := D.L)).symm)
     have h5' := congrFun h4 i₁
     have hai : a i₁ = ζ := by simp [ha]

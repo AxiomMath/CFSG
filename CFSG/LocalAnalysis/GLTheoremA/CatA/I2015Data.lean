@@ -126,21 +126,6 @@ theorem covering_subgroupOf {p : ℕ} {J I I₀ : Subgroup G} (hIJ : I ≤ J) (h
     Subgroup.map_subgroupOf_eq_of_le hIJ]
   exact hcov
 
-theorem normalizer_le_subgroupOf {J I₀ S : Subgroup G} (hN : I₀ ≤ Subgroup.normalizer (S : Set G)) :
-    I₀.subgroupOf J ≤ Subgroup.normalizer (((S.subgroupOf J : Subgroup ↥J)) : Set ↥J) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hxI : x.1 ∈ I₀ := Subgroup.mem_subgroupOf.1 hx
-  have hn := Subgroup.mem_normalizer_iff.1 (hN hxI) h.1
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul,
-    Subgroup.coe_inv]
-  exact hn
-
-theorem isPGroup_subgroupOf {S J : Subgroup G} (hS : IsPGroup 2 S) :
-    IsPGroup 2 (S.subgroupOf J) :=
-  hS.comap_subtype
-
 theorem le_primeCoreOf_of_subgroupOf {p : ℕ} {J S : Subgroup G} (hSJ : S ≤ J)
     (h : S.subgroupOf J ≤ GLAPPrimeCore p ↥J) : S ≤ GLAPPrimeCoreOf p J := by
   intro s hs

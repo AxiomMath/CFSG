@@ -12,6 +12,10 @@ public import Mathlib.Tactic.Ring
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.OddTranspositions.PartThree.Eleven.Wong.RootBasic
 
 public section
 
@@ -21,13 +25,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] (D : RootData G)
-
-private theorem D1_le_R : D.D1 ≤ D.R := by
-  rw [D.D1_eq_range]
-  rintro _ ⟨a, rfl⟩
-  change D.d (thetaM a.toAdd) ∈ D.P1 ⊔ D.P2
-  rw [D.d_apply]
-  exact mul_mem_sup ⟨a, rfl⟩ ⟨a, rfl⟩
 
 private theorem R_le_centralizer_R : D.R ≤ centralizer (D.R : Set G) := by
   have hP1 : D.P1 ≤ centralizer (D.P1 : Set G) := by
@@ -79,62 +76,12 @@ private theorem t_mem_centralizer_R : D.t ∈ centralizer (D.R : Set G) := by
     rwa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   exact mem_zpowers D.t |> fun h => Subgroup.le_centralizer_iff.mp hR' h
 
-private theorem u_mem_normalizer_R : D.u ∈ normalizer (D.R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change (D.P1 ⊔ D.P2).map (MulAut.conj D.u).toMonoidHom = D.P1 ⊔ D.P2
-  rw [Subgroup.map_sup]
-  have h1 : D.P1.map (MulAut.conj D.u).toMonoidHom = D.P2 := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨a, rfl⟩ := hy
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, D.u_inv]
-      have h := D.u_conj_q1 a
-      rw [D.u_inv] at h
-      rw [h]
-      exact ⟨a, rfl⟩
-    · intro hx
-      obtain ⟨a, rfl⟩ := hx
-      refine ⟨D.q1 a, ⟨a, rfl⟩, ?_⟩
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, D.u_inv]
-      have h := D.u_conj_q1 a
-      rw [D.u_inv] at h
-      exact h
-  have h2 : D.P2.map (MulAut.conj D.u).toMonoidHom = D.P1 := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨a, rfl⟩ := hy
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, D.u_inv]
-      have h := D.u_conj_q2 a
-      rw [D.u_inv] at h
-      rw [h]
-      exact ⟨a, rfl⟩
-    · intro hx
-      obtain ⟨a, rfl⟩ := hx
-      refine ⟨D.q2 a, ⟨a, rfl⟩, ?_⟩
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, D.u_inv]
-      have h := D.u_conj_q2 a
-      rw [D.u_inv] at h
-      exact h
-  rw [h1, h2, sup_comm]
-
 private theorem closure_t_u_le_normalizer_R :
     closure {D.t, D.u} ≤ normalizer (D.R : Set G) := by
   refine (Subgroup.closure_le _).mpr ?_
   rintro g (rfl | rfl)
   · exact Subgroup.centralizer_le_normalizer _ (t_mem_centralizer_R D)
   · exact u_mem_normalizer_R D
-
-private theorem card_R_eq [Finite G] : Nat.card D.R = 25 :=
-  (diagonal_unipotent_local_data D).2.2.2.2.1
-
-private theorem card_H_eq [Finite G] : Nat.card D.H = 8 :=
-  (diagonal_unipotent_local_data D).2.2.2.2.2.1
-
-private theorem NR_inf_centralizer_t_eq [Finite G] :
-    normalizer (D.R : Set G) ⊓ centralizer {D.t} = D.R ⊔ D.H ⊔ zpowers D.u :=
-  (diagonal_unipotent_local_data D).2.2.2.2.2.2.2.2.2.2.2
 
 private theorem Q_normal_in_centralizer {x c : G} (hx : x ∈ D.Q)
     (hc : c ∈ centralizer (D.D1 : Set G)) : c * x * c⁻¹ ∈ D.Q := by
@@ -147,24 +94,6 @@ private theorem Q_normal_in_centralizer {x c : G} (hx : x ∈ D.Q)
     (CFSG.oddCore_normal (centralizer (D.D1 : Set G))).conj_mem k hk ⟨c, hc⟩
   exact Subgroup.mem_map.mpr ⟨_, hconj, rfl⟩
 
-private theorem card_closure_t_u : Nat.card (closure {D.t, D.u}) = 4 :=
-  card_closure_pair D.orderOf_t D.orderOf_u D.t_commute_u D.u_ne_t
-
-private theorem closure_t_u_le_centralizer_D1 :
-    closure {D.t, D.u} ≤ centralizer (D.D1 : Set G) := by
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro g (rfl | rfl)
-  · refine (Subgroup.mem_centralizer_iff).mpr ?_
-    intro y hy
-    rw [D.D1_eq_range] at hy
-    obtain ⟨a, rfl⟩ := hy
-    exact (D.d_commute_t (thetaM a.toAdd)).eq
-  · refine (Subgroup.mem_centralizer_iff).mpr ?_
-    intro y hy
-    rw [D.D1_eq_range] at hy
-    obtain ⟨a, rfl⟩ := hy
-    exact (D.d_commute_u (thetaM a.toAdd)).eq
-
 private theorem mem_normalizer_Q_of_mem_centralizer_D1 {g : G}
     (hg : g ∈ centralizer (D.D1 : Set G)) : g ∈ normalizer (D.Q : Set G) := by
   refine (Subgroup.mem_normalizer_iff).mpr ?_
@@ -175,11 +104,6 @@ private theorem mem_normalizer_Q_of_mem_centralizer_D1 {g : G}
   · intro hx
     have h := Q_normal_in_centralizer D hx (inv_mem hg)
     rwa [show g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x by group] at h
-
-private theorem closure_t_u_le_normalizer_Q :
-    closure {D.t, D.u} ≤ normalizer (D.Q : Set G) :=
-  (closure_t_u_le_centralizer_D1 D).trans fun _ hg =>
-    mem_normalizer_Q_of_mem_centralizer_D1 D hg
 
 private theorem Q_inf_closure_t_u [Finite G] : D.Q ⊓ closure {D.t, D.u} = ⊥ := by
   refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
@@ -201,7 +125,7 @@ private theorem centralizer_D1_eq [Finite G] :
     sup_le (Q_le_centralizer D) (closure_t_u_le_centralizer_D1 D)
   have hcard : Nat.card ↥(D.Q ⊔ closure {D.t, D.u}) =
       Nat.card ↥(centralizer (D.D1 : Set G)) := by
-    rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot
+    rw [inv_card_sup
       (closure_t_u_le_normalizer_Q D) (Q_inf_closure_t_u D),
       show Nat.card D.Q = 125 from (odd_complement_of_diagonal_centralizer D).1,
       card_closure_t_u D]
@@ -221,31 +145,10 @@ private theorem D2_le_R : D.D2 ≤ D.R := by
   change D.q1 a * D.q2 a⁻¹ ∈ D.R
   exact mul_mem_sup ⟨a, rfl⟩ ⟨a⁻¹, rfl⟩
 
-private theorem map_R_y_le_Q [Finite G] :
-    D.R.map (MulAut.conj D.y⁻¹).toMonoidHom ≤ D.Q := by
-  have hset := (odd_complement_of_diagonal_centralizer D).2.2.1
-  intro x hx
-  change x ∈ (D.Q : Set G)
-  rw [hset, Set.mem_mul]
-  exact ⟨x, hx, 1, one_mem _, mul_one x⟩
-
-private theorem R_le_Q [Finite G] : D.R ≤ D.Q := by
-  have hset := (odd_complement_of_diagonal_centralizer D).2.2.1
-  intro x hx
-  change x ∈ (D.Q : Set G)
-  rw [hset, Set.mem_mul]
-  exact ⟨1, one_mem _, x, hx, one_mul x⟩
-
-private theorem P1_le_Q [Finite G] : D.P1 ≤ D.Q := (le_sup_left.trans (R_le_Q D))
-
-private theorem P2_le_Q [Finite G] : D.P2 ≤ D.Q := (le_sup_right.trans (R_le_Q D))
-
-private theorem P3_le_Q [Finite G] : D.P3 ≤ D.Q := by
-  rw [D.P3_eq_map_D2]
-  exact (Subgroup.map_mono (D2_le_R D)).trans (map_R_y_le_Q D)
+public theorem P2_le_Q [Finite G] : D.P2 ≤ D.Q := (le_sup_right.trans (R_le_Q D))
 
 private theorem isKleinFour_closure_t_u : IsKleinFour (closure {D.t, D.u}) :=
-  CFSG.OddStandard.isKleinFour_of_card_four_of_mul_self (card_closure_t_u D) (by
+  isKleinFour_of_card_four' (card_closure_t_u D) (by
     intro x
     apply Subtype.ext
     have h := sq_eq_one_of_mem_closure (G := G) (s := ({D.t, D.u} : Set G)) ?_ ?_ x.2
@@ -370,7 +273,7 @@ private theorem conj_closure_t_u_not_le_centralizer_R [Finite G] {q0 : G}
   have hcardmap : Nat.card (D.R.map (MulAut.conj q0⁻¹).toMonoidHom) = 25 := by
     rw [Subgroup.card_map_of_injective (K := D.R)
       (f := (MulAut.conj q0⁻¹).toMonoidHom) (MulAut.conj q0⁻¹).injective]
-    exact card_R_eq D
+    exact card_R D
   have := Subgroup.card_le_of_le hmapD1
   rw [hcardmap, D.card_D1] at this
   omega
@@ -490,7 +393,7 @@ private theorem centralizer_R_eq [Finite G] :
           centralizer (D.R : Set G) from
         Subgroup.mem_normalizer_iff_map_conj_eq.mp htNCR]
   have hcard : Nat.card ↥(K ⊔ zpowers D.t) = Nat.card ↥(centralizer (D.R : Set G)) := by
-    rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot htN hKt, Nat.card_zpowers, D.orderOf_t]
+    rw [inv_card_sup htN hKt, Nat.card_zpowers, D.orderOf_t]
     have h := Subgroup.relIndex_mul_card K (centralizer (D.R : Set G))
     rw [inf_eq_left.mpr hKle, relIndex_inf_centralizer_eq_two D] at h
     omega
@@ -548,10 +451,10 @@ private theorem commute_of_mem_Q [Finite G] (hQR : D.Q ≤ centralizer (D.R : Se
   obtain ⟨c, hc, d, hd, rfl⟩ := hy
   have hac : Commute a c := map_R_y_commute D ha hc
   have hbd : Commute b d := R_commute D hb hd
-  have hab : Commute a b := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_y_le_Q D ha)) b hb).symm
-  have had : Commute a d := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_y_le_Q D ha)) d hd).symm
-  have hcb : Commute c b := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_y_le_Q D hc)) b hb).symm
-  have hcd : Commute c d := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_y_le_Q D hc)) d hd).symm
+  have hab : Commute a b := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_le_Q D ha)) b hb).symm
+  have had : Commute a d := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_le_Q D ha)) d hd).symm
+  have hcb : Commute c b := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_le_Q D hc)) b hb).symm
+  have hcd : Commute c d := (Subgroup.mem_centralizer_iff.mp (hQR (map_R_le_Q D hc)) d hd).symm
   have h1 : Commute a (c * d) := hac.mul_right had
   have h2 : Commute b (c * d) := hcb.symm.mul_right hbd
   exact h1.mul_left h2
@@ -562,7 +465,7 @@ private theorem pow_five_of_mem_Q [Finite G] (hQR : D.Q ≤ centralizer (D.R : S
   change x ∈ (D.Q : Set G) at hx
   rw [hset, Set.mem_mul] at hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  rw [(commute_of_mem_Q D hQR (map_R_y_le_Q D ha) (R_le_Q D hb)).mul_pow,
+  rw [(commute_of_mem_Q D hQR (map_R_le_Q D ha) (R_le_Q D hb)).mul_pow,
     map_R_y_pow_five D ha, R_pow_five D hb, mul_one]
 
 private theorem t_conj_q3_of_mem {x : G} (hx : x ∈ D.P3) : D.t⁻¹ * x * D.t = x⁻¹ := by
@@ -573,30 +476,6 @@ private theorem t_conj_q3_of_mem {x : G} (hx : x ∈ D.P3) : D.t⁻¹ * x * D.t 
   rw [h]
   rw [← map_inv]
   congr 1
-
-private theorem P1_inf_P3 [Finite G] : D.P1 ⊓ D.P3 = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx => ?_
-  obtain ⟨hx1, hx3⟩ := mem_inf.mp hx
-  obtain ⟨a, rfl⟩ := hx1
-  obtain ⟨b, hb⟩ := hx3
-  have hfix : D.t⁻¹ * D.q1 a * D.t = D.q1 a := D.t_conj_q1 a
-  have hinv : D.t⁻¹ * D.q1 a * D.t = (D.q1 a)⁻¹ := by
-    rw [← hb]
-    exact t_conj_q3_of_mem D ⟨b, rfl⟩
-  have hxeq : D.q1 a = (D.q1 a)⁻¹ := hfix.symm.trans hinv
-  have hsq : (D.q1 a) ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 2 [hxeq]
-    exact mul_inv_cancel _
-  have hodd : Odd (orderOf (D.q1 a)) :=
-    Odd.of_dvd_nat (by norm_num : Odd 5) (by
-      have := Subgroup.orderOf_dvd_natCard D.P1 (show D.q1 a ∈ D.P1 from ⟨a, rfl⟩)
-      rwa [D.card_P1] at this)
-  have h2 : orderOf (D.q1 a) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-  rw [mem_bot]
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd hodd (h ▸ by norm_num)
 
 private theorem R_inf_P3 [Finite G] : D.R ⊓ D.P3 = ⊥ := by
   refine eq_bot_iff.mpr fun x hx => ?_
@@ -622,10 +501,6 @@ private theorem R_inf_P3 [Finite G] : D.R ⊓ D.P3 = ⊥ := by
   · exact orderOf_eq_one_iff.mp h
   · exact absurd hodd (h ▸ by norm_num)
 
-private theorem R_inf_map_R_y [Finite G] :
-    D.R ⊓ D.R.map (MulAut.conj D.y⁻¹).toMonoidHom = D.D1 :=
-  (diagonal_unipotent_local_data D).2.2.2.2.2.2.1
-
 private theorem normalizer_R_le_normalizer_Q_of_inf_eq [Finite G]
     (hKQ : D.Q ⊓ centralizer (D.R : Set G) = D.Q) :
     normalizer (D.R : Set G) ≤ normalizer (D.Q : Set G) := by
@@ -648,8 +523,8 @@ private theorem normalizer_R_le_normalizer_Q_of_inf_eq [Finite G]
         have := Subgroup.orderOf_dvd_natCard D.Q hx
         rwa [show Nat.card D.Q = 125 from
           (odd_complement_of_diagonal_centralizer D).1] at this)
-    exact mem_of_relIndex_eq_two_of_odd (K := D.Q)
-      (C := centralizer (D.R : Set G)) hidx hxC hodd
+    exact mem_of_relIndex_eq_two_of_odd (N := D.Q)
+      (M := centralizer (D.R : Set G)) hidx hxC hodd
   intro g hg
   refine (Subgroup.mem_normalizer_iff).mpr ?_
   intro x
@@ -665,7 +540,7 @@ private theorem t_notMem_centralizer_Q [Finite G] :
   intro ht
   have hRy_le : D.R.map (MulAut.conj D.y⁻¹).toMonoidHom ≤ D.R := by
     intro x hx
-    have hxQ : x ∈ D.Q := map_R_y_le_Q D hx
+    have hxQ : x ∈ D.Q := map_R_le_Q D hx
     have hxt : x ∈ centralizer {D.t} :=
       Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp ht) x hxQ)
@@ -676,11 +551,11 @@ private theorem t_notMem_centralizer_Q [Finite G] :
     have hxR : x ∈ D.R := hRy_le hx
     have hxinf : x ∈ D.R ⊓ D.R.map (MulAut.conj D.y⁻¹).toMonoidHom :=
       mem_inf.mpr ⟨hxR, hx⟩
-    rwa [R_inf_map_R_y D] at hxinf
+    rwa [R_inf_map_D1 D] at hxinf
   have hcard := Subgroup.card_le_of_le hRy_D1
   rw [Subgroup.card_map_of_injective (K := D.R)
     (f := (MulAut.conj D.y⁻¹).toMonoidHom) (MulAut.conj D.y⁻¹).injective,
-    card_R_eq D, D.card_D1] at hcard
+    card_R D, D.card_D1] at hcard
   omega
 
 private theorem Q_le_centralizer_Q [Finite G]
@@ -710,7 +585,7 @@ private theorem centralizer_Q_le_Q_of_inf_eq [Finite G]
   rw [Subgroup.coe_mul_of_right_le_normalizer_left D.Q (zpowers D.t)
     (Subgroup.zpowers_le.mpr htNQ)] at hxC
   obtain ⟨q, hq, s, hs, rfl⟩ := hxC
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
   · simpa using hq
   · exfalso
     apply t_notMem_centralizer_Q D
@@ -736,8 +611,8 @@ private theorem P3_le_normalizer_R_of_centralizes [Finite G]
 
 private theorem card_R_sup_P3_of_centralizes [Finite G]
     (hQR : D.Q ≤ centralizer (D.R : Set G)) : Nat.card ↥(D.R ⊔ D.P3) = 125 := by
-  rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot
-    (P3_le_normalizer_R_of_centralizes D hQR) (R_inf_P3 D), card_R_eq D, D.card_P3]
+  rw [inv_card_sup
+    (P3_le_normalizer_R_of_centralizes D hQR) (R_inf_P3 D), card_R D, D.card_P3]
 
 private theorem Q_eq_R_sup_P3_of_centralizes [Finite G]
     (hQR : D.Q ≤ centralizer (D.R : Set G)) : D.Q = D.R ⊔ D.P3 := by
@@ -758,7 +633,7 @@ private theorem Q_set_eq_P1P2P3_of_centralizes [Finite G]
 
 private theorem H_le_normalizer_R_inf_centralizer_t [Finite G] :
     D.H ≤ normalizer (D.R : Set G) ⊓ centralizer {D.t} := by
-  rw [NR_inf_centralizer_t_eq D]
+  rw [normalizer_R_inf_centralizer_t D]
   exact (le_sup_right : D.H ≤ D.R ⊔ D.H).trans
     (le_sup_left : D.R ⊔ D.H ≤ (D.R ⊔ D.H) ⊔ zpowers D.u)
 
@@ -798,7 +673,7 @@ private theorem mem_P3_of_t_inv [Finite G]
   have hodd : Odd (orderOf r) :=
     Odd.of_dvd_nat (by norm_num : Odd 25) (by
       have := Subgroup.orderOf_dvd_natCard D.R hr
-      rwa [card_R_eq D] at this)
+      rwa [card_R D] at this)
   have hr1 : r = 1 := by
     have hdvd : orderOf r ∣ 2 := orderOf_dvd_of_pow_eq_one hr2
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -834,7 +709,7 @@ private theorem H_conj_mem_P3_of_inf_eq [Finite G]
     _ = h⁻¹ * x⁻¹ * h := by rw [hxt]
     _ = (h⁻¹ * x * h)⁻¹ := by group
 
-private theorem q3_ofAdd_pow (a : ZMod 5) :
+public theorem q3_ofAdd_pow (a : ZMod 5) :
     D.q3 (.ofAdd a) = (D.q3 (.ofAdd 1)) ^ a.val := by
   rw [← map_pow, ← ofAdd_nsmul]
   congr 1
@@ -862,7 +737,7 @@ private theorem eq_t_of_mem_sup_R_t [Finite G] {x : G}
   have hr_one : r = 1 := by
     have hdvd2 : orderOf r ∣ 2 := by
       have hrr : r * r = 1 := by
-        rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
+        rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
         · simpa using hx2
         · have h2 : (r * D.t) * (r * D.t) = r * r := by
             calc (r * D.t) * (r * D.t) = r * (D.t * r) * D.t := by group
@@ -875,7 +750,7 @@ private theorem eq_t_of_mem_sup_R_t [Finite G] {x : G}
       orderOf_dvd_of_pow_eq_one (R_pow_five D hr)
     exact orderOf_eq_one_iff.mp
       (Nat.eq_one_of_dvd_coprimes (by norm_num : Nat.Coprime 2 5) hdvd2 hdvd5)
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hs with rfl | rfl
   · exact absurd (by simp [hr_one]) hx1
   · simp [hr_one]
 
@@ -914,7 +789,7 @@ private theorem normalizer_R_eq_of_inf_eq [Finite G]
     normalizer (D.R : Set G) = D.R ⊔ D.H ⊔ zpowers D.u := by
   calc normalizer (D.R : Set G) = normalizer (D.R : Set G) ⊓ centralizer {D.t} :=
         (inf_eq_left.mpr (normalizer_R_le_centralizer_t_of_inf_eq D hKR)).symm
-    _ = D.R ⊔ D.H ⊔ zpowers D.u := NR_inf_centralizer_t_eq D
+    _ = D.R ⊔ D.H ⊔ zpowers D.u := normalizer_R_inf_centralizer_t D
 
 private theorem exists_isPGroup_five_gt_R_le_normalizer_R [Finite G] :
     ∃ M : Subgroup G, IsPGroup 5 M ∧ D.R < M ∧ M ≤ normalizer (D.R : Set G) := by
@@ -924,7 +799,7 @@ private theorem exists_isPGroup_five_gt_R_le_normalizer_R [Finite G] :
     refine lt_of_le_of_ne (R_le_Q D) ?_
     intro heq
     have hcard : Nat.card D.R = Nat.card D.Q := by rw [heq]
-    rw [card_R_eq D, hQcard] at hcard
+    rw [card_R D, hQcard] at hcard
     omega
   have hQp : IsPGroup 5 D.Q :=
     IsPGroup.of_card (n := 3) (by rw [hQcard]; norm_num)
@@ -950,7 +825,7 @@ private theorem u_mem_normalizer_H [Finite G] :
 private theorem isPGroup_two_H_sup_zpowers_u [Finite G] :
     IsPGroup 2 (D.H ⊔ zpowers D.u : Subgroup G) :=
   IsPGroup.to_sup_of_normal_left' (H := D.H) (K := zpowers D.u)
-    (IsPGroup.of_card (n := 3) (by rw [card_H_eq D]; norm_num))
+    (IsPGroup.of_card (n := 3) (by rw [card_H D]; norm_num))
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, D.orderOf_u]; norm_num))
     (Subgroup.zpowers_le.mpr (u_mem_normalizer_H D))
 
@@ -961,7 +836,7 @@ private theorem R_inf_H_sup_zpowers_u [Finite G] :
   obtain ⟨m, hm⟩ :=
     (IsPGroup.iff_card (p := 2) (G := ↥(D.H ⊔ zpowers D.u))).mp
       (isPGroup_two_H_sup_zpowers_u D)
-  rw [card_R_eq D, hm]
+  rw [card_R D, hm]
   exact Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 25 2)
 
 private theorem card_normalizer_R_of_inf_eq [Finite G]
@@ -971,7 +846,7 @@ private theorem card_normalizer_R_of_inf_eq [Finite G]
     sup_le ((H_le_normalizer_R_inf_centralizer_t D).trans inf_le_left)
       (Subgroup.zpowers_le.mpr (u_mem_normalizer_R D))
   rw [normalizer_R_eq_of_inf_eq D hKR, sup_assoc,
-    CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hK2N (R_inf_H_sup_zpowers_u D), card_R_eq D]
+    inv_card_sup hK2N (R_inf_H_sup_zpowers_u D), card_R D]
 
 private theorem Q_inf_centralizer_R_ne_R [Finite G] :
     D.Q ⊓ centralizer (D.R : Set G) ≠ D.R := by
@@ -995,7 +870,7 @@ private theorem Q_inf_centralizer_R_ne_R [Finite G] :
   have hdvd25 : 5 ^ k ∣ 25 := hcop.dvd_of_dvd_mul_right hdvd
   have hlt : 25 < 5 ^ k := by
     have h := Subgroup.card_lt_of_lt hRltM
-    rwa [card_R_eq D, hk] at h
+    rwa [card_R D, hk] at h
   have hle : 5 ^ k ≤ 25 := Nat.le_of_dvd (by norm_num) hdvd25
   omega
 
@@ -1177,7 +1052,7 @@ theorem elementary_abelian_three_space [Finite G] :
   have hKcases : Nat.card K = 25 ∨ Nat.card K = 125 := by
     have h25 : 25 ∣ Nat.card K := by
       have h := Subgroup.card_dvd_of_le hRleK
-      rwa [card_R_eq D] at h
+      rwa [card_R D] at h
     have h125 : Nat.card K ∣ 125 := by
       have h := Subgroup.card_dvd_of_le hKleQ
       rwa [hQcard] at h
@@ -1196,7 +1071,7 @@ theorem elementary_abelian_three_space [Finite G] :
       rcases hKcases with h25 | h125
       · exfalso
         apply hKR
-        exact (Subgroup.eq_of_le_of_card_ge hRleK (by rw [h25, card_R_eq D])).symm
+        exact (Subgroup.eq_of_le_of_card_ge hRleK (by rw [h25, card_R D])).symm
       · exact Subgroup.eq_of_le_of_card_ge hKleQ (by rw [h125, hQcard])
     have hQR : D.Q ≤ centralizer (D.R : Set G) := by
       rw [← hKQ]

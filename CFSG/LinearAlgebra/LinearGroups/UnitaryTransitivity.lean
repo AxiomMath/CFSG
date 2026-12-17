@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryBasics
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrderSupport
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -410,7 +412,7 @@ theorem mem_closure_unitaryTransvections_of_finrank_two (h : UnitaryFieldData p 
     have hα0 : B b ((g : V →ₗ[K] V) a) ≠ 0 := by
       intro hα0
       have hga0 : (g : V →ₗ[K] V) a = 0 := by rw [hcoord ((g : V →ₗ[K] V) a), hα0, hγ]; simp
-      have := generalLinearGroup_apply_inv_apply g⁻¹ a
+      have := coe_apply_inv_apply g⁻¹ a
       rw [inv_inv, hga0, map_zero] at this
       exact ha0 this.symm
     have hg' : hermTransvectionGL B hb c * g ∈ Submonoid.closure (unitaryTransvections h B) := by

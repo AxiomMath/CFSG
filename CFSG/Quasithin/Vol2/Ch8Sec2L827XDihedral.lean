@@ -2,17 +2,13 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.L827X
 
 open Finset
-
-private theorem add_self_eq_zero_of_zmod2 {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (x : W) : x + x = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) x, h2, zero_smul]
 
 private theorem sub_eq_of_add_self_eq_zero {W : Type*} [AddCommGroup W]
     (h2 : ∀ x : W, x + x = 0) (a b d : W) (h : a + b + d = 0) : d - b = a := by
@@ -111,7 +107,7 @@ theorem dihedral_rank_count {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   have he : (∑ j ∈ range (2 * m + 1), y ^ j) * (y - 1) = 0 := by
     rw [geom_sum_mul, hy, sub_self]
   have hcomm := (commute_sum_pow_sub_one y m).eq
-  have h2 : ∀ x : W, x + x = 0 := add_self_eq_zero_of_zmod2
+  have h2 : ∀ x : W, x + x = 0 := f2_add_self
   have hsub : ∀ x : W, (t - 1) x = t x - x := fun x => rfl
   refine finrank_le_two_mul_finrank_range (t - 1) (LinearMap.range (y - 1)) ?_
   rintro w ⟨u, rfl⟩ hkw
@@ -138,3 +134,43 @@ theorem dihedral_rank_count {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   exact sub_eq_of_add_self_eq_zero h2 _ _ _ hS
 
 end CFSG.Quasithin.H13.L827X
+
+end
+
+namespace CFSG.Quasithin.H13.L827X.LBCaseA
+
+public theorem dihedral_general {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
+    [FiniteDimensional (ZMod 2) W] {n : ℕ} (hn : Odd n) (y t : Module.End (ZMod 2) W)
+    (hy : y ^ n = 1) (ht : t * t = 1) (hty : t * y * t = y ^ (n - 1)) :
+    Module.finrank (ZMod 2) (LinearMap.range (y - 1)) ≤
+      2 * Module.finrank (ZMod 2) (LinearMap.range (t - 1)) := by
+  obtain ⟨d, ⟨e⟩⟩ : ∃ d : ℕ, Nonempty (W ≃ₗ[ZMod 2] (Fin d → ZMod 2)) :=
+    ⟨_, ⟨(Module.finBasis (ZMod 2) W).equivFun⟩⟩
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : Module.End (ZMod 2) W ≃+* Module.End (ZMod 2) (Fin d → ZMod 2),
+      ∀ g, Φ g = e.conj g := ⟨e.conjRingEquiv, fun g => rfl⟩
+  have hrange : ∀ g : Module.End (ZMod 2) W,
+      Module.finrank (ZMod 2) (LinearMap.range (Φ g)) =
+        Module.finrank (ZMod 2) (LinearMap.range g) := by
+    intro g
+    have hmap : LinearMap.range (Φ g) =
+        Submodule.map (e : W →ₗ[ZMod 2] (Fin d → ZMod 2)) (LinearMap.range g) := by
+      ext x
+      constructor
+      · rintro ⟨v, rfl⟩
+        refine ⟨g (e.symm v), ⟨e.symm v, rfl⟩, ?_⟩
+        simp [hΦ]
+      · rintro ⟨u, ⟨w, rfl⟩, rfl⟩
+        refine ⟨e w, ?_⟩
+        simp [hΦ]
+    rw [hmap, LinearEquiv.finrank_map_eq]
+  have hy' : (Φ y) ^ n = 1 := by rw [← map_pow, hy, map_one]
+  have ht' : Φ t * Φ t = 1 := by rw [← map_mul, ht, map_one]
+  have hty' : Φ t * Φ y * Φ t = (Φ y) ^ (n - 1) := by
+    rw [← map_mul, ← map_mul, hty, map_pow]
+  have hdih := CFSG.Quasithin.H13.L827X.dihedral_rank_count hn (Φ y) (Φ t) hy' ht' hty'
+  have e1 : Φ y - 1 = Φ (y - 1) := by rw [map_sub, map_one]
+  have e2 : Φ t - 1 = Φ (t - 1) := by rw [map_sub, map_one]
+  rw [e1, e2, hrange, hrange] at hdih
+  exact hdih
+
+end CFSG.Quasithin.H13.L827X.LBCaseA

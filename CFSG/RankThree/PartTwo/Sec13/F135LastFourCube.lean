@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.F135LastDefs
 public import CFSG.RankThree.LocalRank.ElementaryTwoWeights
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -11,24 +13,6 @@ open CFSG Subgroup
 open CFSG.RankThree.LocalRank
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem l10b_even_of_sq_eq_neg_one {M : Type*} [AddCommGroup M] [Module (ZMod 3) M]
-    [FiniteDimensional (ZMod 3) M] (g : Module.End (ZMod 3) M) (hg : g * g = -1) :
-    Even (Module.finrank (ZMod 3) M) := by
-  have hsq : ∀ y : ZMod 3, y * y ≠ -1 := by decide
-  have hneg : (-1 : Module.End (ZMod 3) M) = (-1 : ZMod 3) • (1 : Module.End (ZMod 3) M) := by
-    simp
-  have hdet : LinearMap.det g * LinearMap.det g = (-1) ^ Module.finrank (ZMod 3) M := by
-    have h := congrArg LinearMap.det hg
-    rw [Module.End.mul_eq_comp, LinearMap.det_comp, hneg, LinearMap.det_smul,
-      Module.End.one_eq_id, LinearMap.det_id, mul_one] at h
-    exact h
-  rcases Nat.even_or_odd (Module.finrank (ZMod 3) M) with he | ho
-  · exact he
-  · exfalso
-    have hodd : (-1 : ZMod 3) ^ Module.finrank (ZMod 3) M = -1 := ho.neg_one_pow
-    rw [hodd] at hdet
-    exact hsq _ hdet
 
 theorem l10b_finrank_biSup {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {f : ι → Submodule K V} (hf : iSupIndep f) [DecidableEq ι]
@@ -178,10 +162,6 @@ theorem l10b_parity {A W : Type*} [CommGroup A] [AddCommGroup W] [Module (ZMod 3
   obtain ⟨k, hk⟩ := hev
   omega
 
-theorem l10b_fin_dual {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [Finite M] :
-    Finite (Module.Dual (ZMod 2) M) :=
-  Finite.of_injective (fun f : Module.Dual (ZMod 2) M => (f : M → ZMod 2)) DFunLike.coe_injective
-
 theorem l10b_shift {G W : Type*} [CommGroup G] [AddCommGroup W] [Module (ZMod 3) W]
     (T : Subgroup G) [Module (ZMod 2) (Additive T)] (ρA : Representation (ZMod 3) G W)
     (τT : T →* T) (X : Module.End (ZMod 3) W) (hX : ∀ t : T, ρA t * X = X * ρA (τT t))
@@ -239,7 +219,7 @@ theorem l10b_nonfixed {G W : Type*} [CommGroup G] [Finite G] [AddCommGroup W]
     ∃ ψ : Module.Dual (ZMod 2) (Additive T), signWeightSpace (ρA.comp T.subtype) ψ ≠ ⊥ ∧
       Module.Dual.transpose (l10bLin τT) ψ ≠ ψ := by
   have : Fintype T := Fintype.ofFinite T
-  have : Finite (Module.Dual (ZMod 2) (Additive T)) := l10b_fin_dual
+  have : Finite (Module.Dual (ZMod 2) (Additive T)) := instFiniteDualZModOfNatNat_cFSG
   have : Fintype (Module.Dual (ZMod 2) (Additive T)) := Fintype.ofFinite _
   have hK : (2 : ZMod 3) ≠ 0 := by decide
   have hspan := (injective_iff_span_signWeightSpace (ρA.comp T.subtype) hK).mp hinj
@@ -386,7 +366,7 @@ theorem L10b_lin {W : Type*} [AddCommGroup W] [Module (ZMod 3) W] [FiniteDimensi
     rw [ht]
   let : Module (ZMod 2) (Additive T) := AddCommGroup.zmodModule h2T
   have : Fintype T := Fintype.ofFinite T
-  have : Finite (Module.Dual (ZMod 2) (Additive T)) := l10b_fin_dual
+  have : Finite (Module.Dual (ZMod 2) (Additive T)) := instFiniteDualZModOfNatNat_cFSG
   have : Fintype (Module.Dual (ZMod 2) (Additive T)) := Fintype.ofFinite _
   have hDcard : Fintype.card (Module.Dual (ZMod 2) (Additive T)) = 8 := by
     rw [← Nat.card_eq_fintype_card]

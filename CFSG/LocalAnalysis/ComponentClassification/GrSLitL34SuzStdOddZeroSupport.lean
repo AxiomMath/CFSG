@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -170,7 +172,7 @@ private theorem l34Zero_type_transfer {H : Type} [Group H] [Finite H]
   have eZ : (↥Λ ⧸ center ↥Λ) ≃*
       (↥(Λ.map (QuotientGroup.mk' U)) ⧸ center ↥(Λ.map (QuotientGroup.mk' U))) :=
     LieType.CurtisTits.centerQuotientEquivOfSurjective f hf hker_le hZ
-  exact ⟨hZodd, hZD, LieType.CurtisTits.lieModel_of_mulEquiv eZ hΛL⟩
+  exact ⟨hZodd, hZD, Blueprint.LieModel.of_mulEquiv eZ hΛL⟩
 
 private theorem l34Zero_fixed_aut {Q : Type} [Group Q] {s : Q} (hs : s ^ 2 = 1)
     {K : Subgroup Q} (hfix : K.map (MulAut.conj s).toMonoidHom = K) :
@@ -190,7 +192,7 @@ private theorem l34Zero_fixed_aut {Q : Type} [Group Q] {s : Q} (hs : s ^ 2 = 1)
       _ = x := by rw [hss]; group
   have hfixC : fixedSubgroup c = (K ⊓ centralizer ({s} : Set Q)).subgroupOf K := by
     ext x
-    rw [CFSG.LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, Subgroup.mem_subgroupOf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, Subgroup.mem_subgroupOf,
       Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -223,7 +225,7 @@ private theorem l34Zero_fixed_pcomponent {Q : Type} [Group Q] [Finite Q] {s : Q}
     exact ⟨hDKle hx, hDmem hx⟩
   have hPcomp : IsPComponent 2
       (D.subgroupOf (K ⊓ centralizer ({s} : Set Q))) :=
-    CFSG.ComponentClassification.CatLeafProof.isPComponent_two_of_isComponent hDcompKC
+    GH74.E2.isPComponent_two_of_component hDcompKC
   have hPp : IsPComponent 2 ((D.subgroupOf K).subgroupOf (fixedSubgroup c)) := by
     rw [hfixC]
     exact (CFSG.ComponentClassification.UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
@@ -246,11 +248,11 @@ private theorem l34Zero_fixed_type_rank {Q : Type} [Group Q] [Finite Q]
     IsL34Type (↥(D.subgroupOf K) ⧸ Open.fusionZStar ↥(D.subgroupOf K)) ∧
       pRank 2 ↥(Open.fusionZStar ↥(D.subgroupOf K)) ≤ 1 := by
   have htypeD' : IsL34Type (↥D ⧸ Open.fusionZStar ↥D) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq hZD).symm htypeD
   have htypeP : IsL34Type
       (↥(D.subgroupOf K) ⧸ Open.fusionZStar ↥(D.subgroupOf K)) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (Sol78.fusionZStarQuotCongr (Subgroup.subgroupOfEquivOfLe hDKle)).symm htypeD'
   have hPrankEq : pRank 2 ↥(Open.fusionZStar ↥(D.subgroupOf K)) =
       pRank 2 ↥(Open.fusionZStar ↥D) :=
@@ -259,7 +261,7 @@ private theorem l34Zero_fixed_type_rank {Q : Type} [Group Q] [Finite Q]
     rw [hPrankEq, CFSG.pRank_congr_of_mulEquiv (MulEquiv.subgroupCongr hZD) 2]
     have h0 : pRank 2 ↥(center ↥D) = 0 := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-      exact CFSG.pRank_eq_zero_of_not_dvd_card Nat.prime_two hZodd.not_two_dvd_nat
+      exact LocalAnalysis.GLTheoremA.rk2_pRank_eq_zero_of_not_dvd Nat.prime_two hZodd.not_two_dvd_nat
     rw [h0]
     norm_num
   exact ⟨htypeP, hrankP⟩
@@ -347,7 +349,7 @@ private theorem l34Zero_support_cases {Q : Type} [Group Q] [Finite Q]
   · obtain ⟨-, -, hdiag, hequiv⟩ := hswap hfix
     obtain ⟨eK⟩ := hequiv
     exact Or.inr (Or.inr ⟨K, hKcomp, hfix,
-      LieType.CurtisTits.lieModel_of_mulEquiv eK htypeD, hdiag, hsupport⟩)
+      Blueprint.LieModel.of_mulEquiv eK htypeD, hdiag, hsupport⟩)
 
 theorem l34Zero_support (hcat : L34CyclicProperFixedCatalog) {H : Type} [Group H] [Finite H]
     (hK : SectionRank.IsKGroupCat H) {s : H} (hs : orderOf s = 2) {Λ : Subgroup H}

@@ -79,55 +79,35 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1005
-public import Certificates.Certificate1009
-public import Certificates.Certificate1012
-public import Certificates.Certificate1016
 public import Certificates.Certificate1020
 public import Certificates.Certificate1021
 public import Certificates.Certificate1022
-public import Certificates.Certificate2151
 public import Certificates.Certificate2152
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2158
-public import Certificates.Certificate2161
-public import Certificates.Certificate2162
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3024
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3029
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -138,61 +118,33 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3084
 public import Certificates.Certificate3085
-public import Certificates.Certificate3086
 public import Certificates.Certificate3088
-public import Certificates.Certificate3091
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3138
-public import Certificates.Certificate3139
 public import Certificates.Certificate3166
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
-public import Certificates.Certificate3170
-public import Certificates.Certificate3171
-public import Certificates.Certificate3172
-public import Certificates.Certificate3173
 public import Certificates.Certificate3175
 public import Certificates.Certificate3951
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate9130
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
 public import Certificates.Certificate10015
-public import Certificates.Certificate10016
 public import Certificates.Certificate10017
 public import Certificates.Certificate10018
 public import Certificates.Certificate10093
 public import Certificates.Certificate10098
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16001
 public import Certificates.Certificate16015
 public import Certificates.Certificate16016
@@ -286,7 +238,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuterAux
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
@@ -328,10 +279,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -410,7 +359,6 @@ import CFSG.RankThree.PartTwo.Census.Carrier.ReeF4Bridge
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item118
@@ -423,30 +371,26 @@ import CFSG.Sporadic.Schreier.Fi22Schreier
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import CFSG.Timmesfeld.Outcome
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
 import Certificates.Certificate2323
 import Certificates.Kernel.J4Count.Prim
+import CFSG.YGroups.Y443.Native.BrayWords
+meta import Certificates.Certificate2097
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
-
-private instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 section
 
@@ -465,7 +409,7 @@ private theorem rank_le_two_of_comm {G : Type} [Group G] [Finite G] {p : ℕ} [F
     refine ⟨⟨⟨fun x y => Subtype.ext (hc x y)⟩⟩, fun x hx => ?_⟩
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := p)
       (A := CFSG.omega₁ (G := G) (p := p)) x hx
-  have hle := CFSG.HardMathSupport.Solomon.Coordinator.le_pRank_of_elemAbelian
+  have hle := SectionRank.le_pRank
     (Fact.out : p.Prime).one_lt le_top hE hcard
   rw [← CFSG.generatorRank_eq_group_rank]
   omega
@@ -655,29 +599,6 @@ section
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt)
 
-private theorem card_A6' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have : (6 : ℕ).factorial = 720 := rfl
-  omega
-
-private theorem card_A7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 7), Fintype.card_fin] at h
-  have : (7 : ℕ).factorial = 5040 := rfl
-  omega
-
-private theorem card_A8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 8), Fintype.card_fin] at h
-  have : (8 : ℕ).factorial = 40320 := rfl
-  omega
-
-private theorem card_of_isAlt {X : Type} [Group X] {n : ℕ} (h : IsAlt X n) :
-    Nat.card X = Nat.card (alternatingGroup (Fin n)) := by
-  obtain ⟨e⟩ := h
-  exact Nat.card_congr e.toEquiv
-
 end
 
 section
@@ -706,7 +627,7 @@ private theorem list880SylowThreeTwoGenerated_of_g2
   have spor : ∀ s : TauCeti.SporadicName, s ≠ .M →
       ¬ 81 ∣ CFSG.AGLEmbeddingD2.d2SporadicOrder s → IsSpor X s → Group.rank ↥Q ≤ 2 :=
     fun s hs h81 hX => fix _ h81
-      (CFSG.GH74.card_eq_of_isSporadic (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder s hs) hX)
+      (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder s hs) hX)
   rcases hL with ((h | h | h | h | h) | h | h | h | h | h | h | h | h | h | h | h | h | ⟨n, h⟩ | ⟨n, h⟩ |
       ⟨m, hm, h⟩ | h)
   · exact spor .M11 (by decide) (by decide) h
@@ -719,15 +640,15 @@ private theorem list880SylowThreeTwoGenerated_of_g2
   · exact spor .Ru (by decide) (by decide) h
   · exact spor .J4 (by decide) (by decide) h
   · obtain ⟨-, hZ, hA⟩ := h
-    exact fix 1080 (by decide) (card_of_cover hZ ((card_of_isAlt hA).trans card_A6'))
+    exact fix 1080 (by decide) (card_of_cover hZ ((card_of_isAlt hA).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six))
   · obtain ⟨-, hZ, hA⟩ := h
-    exact fix 7560 (by decide) (card_of_cover hZ ((card_of_isAlt hA).trans card_A7))
+    exact fix 7560 (by decide) (card_of_cover hZ ((card_of_isAlt hA).trans card_alt7))
   · obtain ⟨-, hZ, hA⟩ := h
-    exact fix (3 * 443520) (by decide) (card_of_cover hZ (CFSG.GH74.card_eq_of_isSporadic
+    exact fix (3 * 443520) (by decide) (card_of_cover hZ (EvenSporadicStandard.Induction.Fi.card_of_isSporadic
       (CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .M22 (by decide)) hA))
-  · exact fix 360 (by decide) ((card_of_isAlt h).trans card_A6')
-  · exact fix 2520 (by decide) ((card_of_isAlt h).trans card_A7)
-  · exact fix 20160 (by decide) ((card_of_isAlt h).trans card_A8)
+  · exact fix 360 (by decide) ((card_of_isAlt h).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
+  · exact fix 2520 (by decide) ((card_of_isAlt h).trans card_alt7)
+  · exact fix 20160 (by decide) ((card_of_isAlt h).trans card_alt8)
   · exact fix 9999360 (by decide) ((h.card_eq_lieOrd (by norm_num)).trans (by decide))
   · exact fix 5616 (by decide) ((h.card_eq_lieOrd (by norm_num)).trans (by decide))
   · exact rank_sylow_three_le_two_of_isSp4 h hr2 hQ
@@ -832,53 +753,13 @@ private theorem orderOf_pm
     {K : Type} [Field K]
     : orderOf (pm : SL(3, K)) = 3 := orderOf_eq_prime pm_pow_three pm_ne_one
 
-private theorem card_sup_of_le_normalizer {G : Type*} [Group G] [Finite G] (A C : Subgroup G)
-    (hC : C ≤ normalizer (A : Set G)) (hAC : A ⊓ C = ⊥) :
-    Nat.card ↥(A ⊔ C) = Nat.card A * Nat.card C := by
-  classical
-  have hset : ((A ⊔ C : Subgroup G) : Set G) = (A : Set G) * (C : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A C hC
-  let f : A × C → ↥(A ⊔ C) := fun ac => ⟨ac.1 * ac.2, by
-    rw [← SetLike.mem_coe, hset]; exact Set.mul_mem_mul ac.1.2 ac.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, c⟩ ⟨a', c'⟩ h
-      have h' : (a : G) * c = a' * c' := congrArg Subtype.val h
-      have hx : (a' : G)⁻¹ * a = c' * (c : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * c) * (c : G)⁻¹ := by group
-          _ = c' * (c : G)⁻¹ := by rw [h']; group
-      have hmem : (a' : G)⁻¹ * a ∈ A ⊓ C :=
-        Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem a'.2) a.2, hx ▸ C.mul_mem c'.2 (C.inv_mem c.2)⟩
-      rw [hAC, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-      have hcc : (c : G) = c' := by
-        rw [hmem] at h'
-        exact mul_left_cancel h'
-      exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hcc)
-    · rintro ⟨x, hx⟩
-      rw [← SetLike.mem_coe, hset] at hx
-      obtain ⟨a, ha, c, hc, rfl⟩ := hx
-      exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
-private theorem exists_orderOf_eq {K : Type} [Field K] [Finite K] :
-    ∃ l : Kˣ, orderOf l = 3 ^ (Nat.card K - 1).factorization 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hog : orderOf g = Nat.card K - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]
-  refine ⟨g ^ (orderOf g / 3 ^ (Nat.card K - 1).factorization 3), ?_⟩
-  have hK : 1 < Nat.card K := Finite.one_lt_card
-  refine orderOf_pow_orderOf_div (by rw [hog]; omega) ?_
-  rw [hog]
-  exact Nat.ordProj_dvd _ _
-
 private theorem rank_sylow_SL3_le_two
     {K : Type} [Field K] [Finite K]
     (hq : Nat.card K % 3 = 1) (P : Sylow 3 SL(3, K)) :
     Group.rank ↥(P : Subgroup SL(3, K)) ≤ 2 := by
   classical
   set a := (Nat.card K - 1).factorization 3 with ha
-  obtain ⟨l, hl⟩ := exists_orderOf_eq (K := K)
+  obtain ⟨l, hl⟩ := exists_orderOf_eq_three_pow (K := K)
   set μ : Subgroup Kˣ := zpowers l with hμ
   set A : Subgroup SL(3, K) := (μ.prod μ).map dg with hA
   set C : Subgroup SL(3, K) := zpowers pm with hC
@@ -912,7 +793,7 @@ private theorem rank_sylow_SL3_le_two
       exact pm_not_mem_range (Subgroup.map_le_range dg _ hpmA)
   set H : Subgroup SL(3, K) := A ⊔ C with hH
   have hcH : Nat.card H = 3 ^ (2 * a + 1) := by
-    rw [hH, card_sup_of_le_normalizer A C hCN hAC, hcA, hcC]
+    rw [hH, natCard_sup_of_disjoint A C hCN hAC, hcA, hcC]
     ring
   have hS : Nat.card SL(3, K) = Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) := by
     rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
@@ -974,53 +855,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (exists_a2Hom_injective factorization_three_g2_eq_sl3)
 open CFSG.AGLEmbedding.KFactProofs.G2Q (baseChangeAdjoint baseChangeAdjoint_injective)
 
-private theorem exists_sylow_mulEquiv {A G : Type} [Group A] [Group G] [Finite A] [Finite G]
-    (ι : A →* G) (hι : Function.Injective ι)
-    (hcard : (Nat.card G).factorization 3 = (Nat.card A).factorization 3) (P : Sylow 3 A) :
-    ∃ Q : Sylow 3 G, Nonempty (↥(P : Subgroup A) ≃* ↥(Q : Subgroup G)) := by
-  have hc : Nat.card ↥((P : Subgroup A).map ι) = 3 ^ (Nat.card G).factorization 3 := by
-    rw [Subgroup.card_map_of_injective hι, Sylow.card_eq_multiplicity P, hcard]
-  exact ⟨Sylow.ofCard _ hc, ⟨(Subgroup.equivMapOfInjective (P : Subgroup A) ι hι).trans
-    (MulEquiv.subgroupCongr (Sylow.coe_ofCard _ hc).symm)⟩⟩
-
-private theorem factorization_three_g2_sq {q : ℕ} (hq : 2 ≤ q) (h1 : 3 ∣ q + 1) :
-    ((q ^ 2) ^ 6 * ((q ^ 2) ^ 6 - 1) * ((q ^ 2) ^ 2 - 1)).factorization 3 =
-      (q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1)).factorization 3 := by
-  have hnq : ¬ 3 ∣ q := by omega
-  have hq6 : q ^ 6 = (q ^ 2) ^ 3 := by rw [← pow_mul]
-  rw [hq6]
-  generalize hx : q ^ 2 = x
-  have hx4 : 4 ≤ x := by rw [← hx]; nlinarith
-  have hnx : ¬ 3 ∣ x := fun h => hnq (Nat.prime_three.dvd_of_dvd_pow (hx ▸ h))
-  have hx1 : 3 ∣ x - 1 := by
-    rw [← hx, show q ^ 2 - 1 = (q + 1) * (q - 1) by rw [← Nat.sq_sub_sq, one_pow]]
-    exact h1.mul_right _
-  have lte : ∀ m : ℕ, m ≠ 0 → multiplicity 3 (x ^ m - 1) =
-      multiplicity 3 (x - 1) + multiplicity 3 m := fun m hm => by
-    have := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) (by omega : 1 < x) hx1 hnx hm
-    rwa [one_pow] at this
-  have key : ∀ k : ℕ, k ≠ 0 → ∀ y : ℕ, y ≠ 0 →
-      (x ^ k * (x ^ k - 1) * y).factorization 3 = multiplicity 3 (x ^ k - 1) + multiplicity 3 y := by
-    intro k hk y hy
-    have hpos : x ^ k - 1 ≠ 0 := by
-      have : 1 < x ^ k := Nat.one_lt_pow hk (by omega)
-      omega
-    have hxk : x ^ k ≠ 0 := pow_ne_zero _ (by omega)
-    rw [Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_mul (mul_ne_zero hxk hpos) hy,
-      Nat.multiplicity_mul hxk hpos, multiplicity_eq_zero_of_not_dvd
-        (fun h => hnx (Nat.prime_three.dvd_of_dvd_pow h)), zero_add]
-  have hx2 : x ^ 2 - 1 ≠ 0 := by
-    have : 1 < x ^ 2 := Nat.one_lt_pow two_ne_zero (by omega)
-    omega
-  have hx0 : x - 1 ≠ 0 := by omega
-  have v2 : multiplicity 3 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-  have v3 : multiplicity 3 3 = 1 := Nat.Prime.multiplicity_self
-  have v6 : multiplicity 3 6 = 1 := by
-    rw [show (6 : ℕ) = 3 * 2 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num), v3, v2]
-  rw [key 6 (by norm_num) _ hx2, key 3 (by norm_num) _ hx0, lte 6 (by norm_num),
-    lte 3 (by norm_num), lte 2 (by norm_num), v6, v3, v2]
-  omega
-
 private theorem rank_sylow_G2_split
     (K : Type) [Field K] [Finite K] (hq : Nat.card K % 3 = 1)
     (S : Sylow 3 ↥(adjointGroup .G2 K)) : Group.rank ↥(S : Subgroup ↥(adjointGroup .G2 K)) ≤ 2 := by
@@ -1035,7 +869,7 @@ private theorem rank_sylow_G2_split
     rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num),
       show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   obtain ⟨P⟩ : Nonempty (Sylow 3 (Matrix.SpecialLinearGroup (Fin 3) K)) := inferInstance
-  obtain ⟨Q, ⟨e⟩⟩ := exists_sylow_mulEquiv ι hι (by
+  obtain ⟨Q, ⟨e⟩⟩ := UCK.K332Route.K332_exists_sylow_mulEquiv ι hι (by
     rw [hC, hS]
     exact factorization_three_g2_eq_sl3 (by omega) Finite.one_lt_card) P
   rw [Group.rank_congr ((Sylow.equiv S Q).trans e.symm)]
@@ -1057,8 +891,8 @@ private theorem rank_sylow_G2_nonsplit
   have : Finite ↥(adjointGroup .G2 K₂) := Subtype.finite
   obtain ⟨-, hN, -⟩ := exact_G2_finite_order K (q := Nat.card K) rfl
   obtain ⟨-, hN₂, -⟩ := exact_G2_finite_order K₂ hK₂
-  obtain ⟨Q, ⟨e⟩⟩ := exists_sylow_mulEquiv (baseChangeAdjoint (algebraMap K K₂))
-    (baseChangeAdjoint_injective _) (by rw [hN, hN₂]; exact factorization_three_g2_sq hq2 (by omega)) S
+  obtain ⟨Q, ⟨e⟩⟩ := UCK.K332Route.K332_exists_sylow_mulEquiv (baseChangeAdjoint (algebraMap K K₂))
+    (baseChangeAdjoint_injective _) (by rw [hN, hN₂]; exact K332_factorization_three_g2_sq hq2 (by omega)) S
   rw [Group.rank_congr e]
   exact rank_sylow_G2_split K₂ hq₂ Q
 

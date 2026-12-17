@@ -10,7 +10,6 @@ import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofMinusL4
 import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofMinusU4
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore

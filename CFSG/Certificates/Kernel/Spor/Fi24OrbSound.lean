@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.Fi24Orb
 public import CFSG.Certificates.Kernel.Spor.Fi24FixSound
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -31,16 +33,9 @@ private theorem orB_t {a b : Bool} :
     CFSG.KC.Fi24Orb.orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> simp [CFSG.KC.Fi24Orb.orB]
 
-private theorem letB_t (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
-private theorem brec_t {α : Sort*} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
 private theorem h0L_t {k : ℕ} : h0L k = true ↔ k < 10 ∧ k ≠ 8 := by
   unfold h0L
-  simp only [andB_t, Nat.blt_eq, brec_t, Nat.beq_eq]
+  simp only [andB_t, Nat.blt_eq, bool_rec_eq, Nat.beq_eq]
   by_cases h : k = 8 <;> simp [h]
 
 theorem forOK_spec {FD S : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {n s0 r1 lo : ℕ}
@@ -50,9 +45,9 @@ theorem forOK_spec {FD S : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {n s0 r1 lo :
   have h2 := Fi24FixS.allBelow_spec h (by decide) t ht
   have e : Nat.add lo t = lo + t := rfl
   unfold ForP
-  simp only [letB_t, e, brec_t, andB_t, Nat.ble_eq, Nat.blt_eq, ite_eq_left (And.intro h1 hn)] at h2
+  simp only [KS.Fi24Net.letB_eq', e, bool_rec_eq, andB_t, Nat.ble_eq, Nat.blt_eq, ite_eq_left (And.intro h1 hn)] at h2
   unfold forStep at h2
-  simp only [letB_t, andB_t, orB_t, brec_t, Nat.beq_eq, Nat.blt_eq] at h2
+  simp only [KS.Fi24Net.letB_eq', andB_t, orB_t, bool_rec_eq, Nat.beq_eq, Nat.blt_eq] at h2
   refine ⟨h2.1, ?_⟩
   by_cases hd : fDep (FD (lo + t)) = 0
   · rw [ite_eq_left hd] at h2
@@ -68,7 +63,7 @@ theorem inSOK_spec {FD S : ℕ → ℕ} {m lo : ℕ} (h : inSOK FD S m lo = true
   intro t ht hm
   have h2 := Fi24FixS.allBelow_spec h (by decide) t ht
   have e : Nat.add lo t = lo + t := rfl
-  simp only [letB_t, e, brec_t, Nat.blt_eq, ite_eq_left hm, Nat.beq_eq] at h2
+  simp only [KS.Fi24Net.letB_eq', e, bool_rec_eq, Nat.blt_eq, ite_eq_left hm, Nat.beq_eq] at h2
   exact h2
 
 theorem vtOK_spec {VT : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {VW : List ℕ} {n lo : ℕ}
@@ -76,7 +71,7 @@ theorem vtOK_spec {VT : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {VW : List ℕ} 
   intro t ht hm
   have h2 := Fi24FixS.allBelow_spec h (by decide) t ht
   have e : Nat.add lo t = lo + t := rfl
-  simp only [letB_t, e, brec_t, Nat.blt_eq, ite_eq_left hm, Nat.beq_eq] at h2
+  simp only [KS.Fi24Net.letB_eq', e, bool_rec_eq, Nat.blt_eq, ite_eq_left hm, Nat.beq_eq] at h2
   exact h2
 
 theorem bindOK_spec {OL NM NI VT : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {AW : List ℕ} {n lo : ℕ}
@@ -85,9 +80,9 @@ theorem bindOK_spec {OL NM NI VT : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {AW :
   intro t ht hm
   have h2 := Fi24FixS.allBelow_spec h (by decide) t ht
   have e : Nat.add lo t = lo + t := rfl
-  simp only [letB_t, e, brec_t, Nat.blt_eq, ite_eq_left hm] at h2
+  simp only [KS.Fi24Net.letB_eq', e, bool_rec_eq, Nat.blt_eq, ite_eq_left hm] at h2
   unfold bindStep treeStep at h2
-  simp only [letB_t, andB_t, orB_t, Nat.blt_eq, Nat.beq_eq] at h2
+  simp only [KS.Fi24Net.letB_eq', andB_t, orB_t, Nat.blt_eq, Nat.beq_eq] at h2
   unfold BindP
   obtain ⟨a1, a2, ⟨b1, b2, b3⟩, ⟨c1, c2, c3⟩, d⟩ := h2
   refine ⟨a1, a2, b1, b2, b3, c1, c2, c3, ?_⟩
@@ -133,19 +128,16 @@ theorem slpOK_spec {mul : ℕ → ℕ → ℕ} {vld : ℕ → Bool} {RS IJ : ℕ
   intro t ht hm
   have h2 := Fi24FixS.allBelow_spec h (by decide) t ht
   have e : Nat.add lo t = lo + t := rfl
-  simp only [letB_t, e, brec_t, Nat.blt_eq, ite_eq_left hm] at h2
+  simp only [KS.Fi24Net.letB_eq', e, bool_rec_eq, Nat.blt_eq, ite_eq_left hm] at h2
   unfold slpStep at h2
-  simp only [andB_t, orB_t, letB_t, Nat.blt_eq, Nat.beq_eq] at h2
+  simp only [andB_t, orB_t, KS.Fi24Net.letB_eq', Nat.blt_eq, Nat.beq_eq] at h2
   refine ⟨h2.1, fun h2le => ?_⟩
   rcases h2.2 with h3 | ⟨hi, hj, hm⟩
   · omega
   · exact ⟨_, hi, _, hj, hm⟩
 
-theorem strictN_eqO (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem vt7_eq (VT : ℕ → ℕ) (r : ℕ) : vt7 VT r = VT (VT (VT (VT (VT (VT (VT r)))))) := by
-  simp only [vt7, strictN_eqO]
+  simp only [vt7, KS.Ord.strictN_eqO]
 
 end CFSG.KC.Fi24OrbS
 

@@ -41,7 +41,7 @@ theorem two_le_pRank_five_centralizer_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : 
       (CFSG.RankThree.PartTwo.Sec21.U5Lines.statedClassicalModel_SU_three hK)
   obtain ⟨e⟩ := hnon
   have hlieD : IsU3 ↥D 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hlie
+    Blueprint.LieModel.of_mulEquiv e.symm hlie
   have hrank : 2 ≤ Open.pRank 5 (⊤ : Subgroup ↥D) :=
     CFSG.LocalAnalysis.WeakClosure81.w183fu_two_le_pRank_five hlieD
   rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 5) D] at hrank

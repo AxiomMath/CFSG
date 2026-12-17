@@ -27,15 +27,15 @@ theorem Emap_conj_eq_zero {m y : K} (hy : y ∈ T.Qa m) :
   have hfix := (L.layered y' hy').fix
   refine LinearMap.ext fun v => ?_
   set u := (((ι m)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v
-  have hv : v = (ι m : S.Qt ≃ₗ[ZMod 2] S.Qt) u := by rw [Config.apply_inv_apply]
+  have hv : v = (ι m : S.Qt ≃ₗ[ZMod 2] S.Qt) u := by rw [S4.apply_inv_apply_O]
   have h1 : dm (ι (m * T.z * m⁻¹)) v =
       (ι m : S.Qt ≃ₗ[ZMod 2] S.Qt) (dm (ι T.z) u) := by
     rw [hv, dm_apply, dm_apply, map_mul, map_mul, map_inv, Config.mul_apply, Config.mul_apply,
-      Config.inv_apply_apply, map_sub]
+      S4.inv_apply_apply_O, map_sub]
   rw [Emap_apply, h1, LinearMap.zero_apply, dm_apply]
   change ((ι ((MulAut.conj m).toMonoidHom y') : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ - _ = 0
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_mul, map_inv, Config.mul_apply,
-    Config.mul_apply, Config.inv_apply_apply, hfix _ (L.dm_mem u), sub_self]
+    Config.mul_apply, S4.inv_apply_apply_O, hfix _ (L.dm_mem u), sub_self]
 
 omit [Finite K] in
 theorem Emap_eq_zero_of_cl_left {α β : K} (hα : α ∈ T.QG) (hβ : β ∈ T.QG) (h0 : T.cl α = 0) :

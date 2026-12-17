@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Model
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Out
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpInputs
 public import CFSG.Sporadic.ONOddCore.LocalComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -8,27 +13,11 @@ namespace CFSG.HardMathSupport.Dickson.I271.TabMThreeA
 
 section Perfect
 
-theorem commutator_eq_top_of_commutator_eq {G : Type*} [Group G] {P : Subgroup G}
-    (h : ⁅P, P⁆ = P) : commutator ↥P = ⊤ :=
-  Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 h)
-
 end Perfect
 
 section Kernel
 
 variable {Y G J : Type*} [Group Y] [Group G] [Group J]
-
-theorem mul_comm_of_card_le_three {K : Type*} [Group K] [Finite K] (h : Nat.card K ≤ 3)
-    (a b : K) : a * b = b * a := by
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have key : Nat.card K = 1 ∨ Nat.card K = 2 ∨ Nat.card K = 3 := by omega
-  rcases key with h1 | h2 | h3
-  · have : Subsingleton K := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact Subsingleton.elim _ _
-  · have := isCyclic_of_prime_card (p := 2) h2
-    exact (IsCyclic.commGroup (α := K)).mul_comm a b
-  · have := isCyclic_of_prime_card (p := 3) h3
-    exact (IsCyclic.commGroup (α := K)).mul_comm a b
 
 theorem ker_le_ker_of_isSimpleGroup (hY : commutator Y = ⊤) (Φ : Y →* G) (ψ : Y →* J)
     (hψ : Function.Surjective ψ) [IsSimpleGroup J] [Finite ψ.ker] (hk : Nat.card ψ.ker ≤ 3)
@@ -171,18 +160,6 @@ end Three
 
 section Centralizer
 
-theorem mulAut_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (σ τ : MulAut C) :
-    σ * τ = τ * σ := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ.toMonoidHom
-  obtain ⟨n, hn⟩ := MonoidHom.map_cyclic τ.toMonoidHom
-  ext g
-  change σ (τ g) = τ (σ g)
-  have h1 : σ (τ g) = (τ g) ^ m := hm (τ g)
-  have h2 : τ (σ g) = (σ g) ^ n := hn (σ g)
-  have h3 : τ g = g ^ n := hn g
-  have h4 : σ g = g ^ m := hm g
-  rw [h1, h2, h3, h4, ← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem le_centralizer_of_commutator_eq {G : Type*} [Group G] {D : Subgroup G} (hD : ⁅D, D⁆ = D)
     {ζ : G} (_hζ : orderOf ζ = 3) (hn : ∀ d ∈ D, d * ζ * d⁻¹ ∈ Subgroup.zpowers ζ) :
     D ≤ Subgroup.centralizer ({ζ} : Set G) := by
@@ -201,7 +178,7 @@ theorem le_centralizer_of_commutator_eq {G : Type*} [Group G] {D : Subgroup G} (
     simpa [mul_assoc] using this
   let φ : ↥D →* MulAut ↥Z := Z.normalizerMonoidHom.comp (Subgroup.inclusion hnorm)
   have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← commutator_eq_top_of_commutator_eq hD, commutator_def]
+    rw [eq_top_iff, ← Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hD, commutator_def]
     refine Subgroup.commutator_le.2 fun x _ y _ => ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact mulAut_comm_of_isCyclic _ _

@@ -4,6 +4,8 @@ public import Certificates.Kernel.J2Cover.C4725P
 public import Certificates.Kernel.J2Cover.M22Fold
 public import Certificates.Kernel.Misc.Perm.J2C3A
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Control.Id
+import CFSG.Shared.Certificates.Kernel.Misc.Perm.J2C3A
 
 public section
 
@@ -67,13 +69,8 @@ theorem negKept : (!allN 4713 (condK (KT + 1))) = true := by quickRfl
       actT (keptCodes[n]! % 3 - 1) (t[keptCodes[n]! / 3]!).2.1,
       actT (keptCodes[n]! % 3 - 1) (t[keptCodes[n]! / 3]!).2.2)
 
-theorem ite_yield {β : Type} (p : Prop) [Decidable p] (a b : β) :
-    (if p then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if p then a else b)) := by
-  split <;> rfl
-
 theorem keptTri_foldl : keptTri () = (List.range' 0 4713).foldl stepT #[] := by
-  simp [keptTri, ite_yield]
+  simp [keptTri, CFSG.ite_pure_yield]
   rfl
 
 @[expose] noncomputable def pre (k : Nat) : Array (Nat × Nat × Nat) :=
@@ -100,7 +97,7 @@ theorem step_ok {k : Nat} (h : condK KT k = true) : stepT (pre k) k = pre (k + 1
     obtain ⟨⟨⟨hlt, h1⟩, h2⟩, h3⟩ := h
     have hp : (pre k)[pg 14 (mask 14) KC k / 3]! = D KT (pg 14 (mask 14) KC k / 3) := by
       unfold pre
-      exact getElem!_ofFn' hlt
+      exact ON.getElem!_ofFn' hlt
     rw [hp]
     congr 1
     rw [← h1, ← h2, ← h3]
@@ -125,7 +122,7 @@ theorem kt_get (i : Nat) : (keptTri ())[i]! = D KT i := by
   rw [kt_eq]
   by_cases hi : i < 4713
   · unfold pre
-    exact getElem!_ofFn' hi
+    exact ON.getElem!_ofFn' hi
   · rw [getElem!_neg _ i (by unfold pre; rw [Array.size_ofFn]; exact hi)]
     unfold D
     rw [pg_beyond kKT0 (by omega), pg_beyond kKT0 (by omega), pg_beyond kKT0 (by omega)]
@@ -133,7 +130,7 @@ theorem kt_get (i : Nat) : (keptTri ())[i]! = D KT i := by
 
 theorem psiC : psiCheck () = true := by
   unfold psiCheck
-  simp only [psi_pt, act_pt, allLt_eq_allN]
+  simp only [psi_pt, act_pt, KernelTitsW.allLt_allN]
   quickRfl
 
 theorem negPsi : (!allN 4725 fun i => allN 2 fun j =>
@@ -142,34 +139,32 @@ theorem negPsi : (!allN 4725 fun i => allN 2 fun j =>
 
 theorem orbitC : orbitCheck () = true := by
   unfold orbitCheck
-  simp only [psi_pt, xAct_eq, allLt_eq_allN]
+  simp only [psi_pt, xAct_eq, KernelTitsW.allLt_allN]
   quickRfl
 
 theorem basisC : basisCheck () = true := by
   unfold basisCheck basisCols
-  simp only [psi_pt, allLt_eq_allN]
+  simp only [psi_pt, KernelTitsW.allLt_allN]
   quickRfl
 
 theorem keptC : keptCheck () = true := by
   unfold keptCheck
-  simp only [kt_get, kt_size, kc_pt, xAct_eq, act_pt, allLt_eq_allN]
+  simp only [kt_get, kt_size, kc_pt, xAct_eq, act_pt, KernelTitsW.allLt_allN]
   quickRfl
 
 theorem targetC : targetCheck () = true := by
   unfold targetCheck maskList xorTri coeffXor
-  simp only [kt_get, tm_pt, act_pt, allLt_eq_allN]
+  simp only [kt_get, tm_pt, act_pt, KernelTitsW.allLt_allN]
   quickRfl
-
-theorem cZ : CnN 315 9 Z := by quickRfl
 
 theorem conjC : conjCheck () = true := by
   unfold conjCheck
   simp only [wordArr_eq, hz]
   rw [← hId,
-    compA_unpackN (wordP_canon gWord) cZ, compA_unpackN (wordP_canon x0Word) (wordP_canon gWord),
+    compA_unpackN (wordP_canon gWord) C16K.cZ, compA_unpackN (wordP_canon x0Word) (wordP_canon gWord),
     compA_unpackN (wordP_canon x0Word) (wordP_canon x0Word),
     compA_unpackN (wordP_canon x0Word) (canon_pcN (wordP_canon x0Word) (wordP_canon x0Word)),
-    eqA_unpackN (canon_pcN (wordP_canon gWord) cZ) (canon_pcN (wordP_canon x0Word) (wordP_canon gWord)),
+    eqA_unpackN (canon_pcN (wordP_canon gWord) C16K.cZ) (canon_pcN (wordP_canon x0Word) (wordP_canon gWord)),
     eqA_unpackN (canon_pcN (wordP_canon x0Word) (canon_pcN (wordP_canon x0Word)
       (wordP_canon x0Word))) cId]
   quickRfl

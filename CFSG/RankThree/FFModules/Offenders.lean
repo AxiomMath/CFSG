@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -74,18 +78,11 @@ theorem card_inf_mul_card_sup (C D : Submodule (ZMod 2) W) :
   congr 1
   omega
 
-theorem card_eq_two_pow_finrank (S : Submodule (ZMod 2) W) :
-    Nat.card S = 2 ^ Module.finrank (ZMod 2) S := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
-theorem card_eq_two_pow_finrank' : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
 theorem isOffender_iff_finrank {A : Subgroup G} {a : ℕ} (hA : Nat.card A = 2 ^ a) :
     IsOffender ρ A ↔
       Module.finrank (ZMod 2) W - Module.finrank (ZMod 2) (fixSub ρ A) ≤ a := by
   have hle := Submodule.finrank_le (fixSub ρ A)
-  rw [IsOffender, hA, card_eq_two_pow_finrank, card_eq_two_pow_finrank', ← pow_add,
+  rw [IsOffender, hA, Quasithin.H13.L14323.card_submodule, QuasithinUnique.ONan.natCard_space, ← pow_add,
     Nat.pow_le_pow_iff_right (by norm_num)]
   omega
 
@@ -185,10 +182,6 @@ theorem card_fixSub_conj (g : G) (A : Subgroup G) :
     change ρ (g * a * g⁻¹) (ρ g w) = ρ g w
     rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hρ, w.2 a ha]
 
-theorem card_map_conj (g : G) (A : Subgroup G) :
-    Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-  Nat.card_congr (A.equivMapOfInjective _ (MulAut.conj g).injective).toEquiv.symm
-
 theorem isBestOffender_conj {A : Subgroup G} (h : IsBestOffender ρ A) (g : G) :
     IsBestOffender ρ (A.map (MulAut.conj g).toMonoidHom) := by
   intro B hB
@@ -198,8 +191,33 @@ theorem isBestOffender_conj {A : Subgroup G} (h : IsBestOffender ρ A) (g : G) :
     obtain ⟨z, hz, rfl⟩ := hB hy
     simpa [MulAut.conj_apply, mul_assoc] using hz
   have h1 := h _ hB'
-  rw [card_map_conj, card_fixSub_conj] at h1
-  rw [card_map_conj, card_fixSub_conj]
+  rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, card_fixSub_conj] at h1
+  rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, card_fixSub_conj]
   exact h1
 
 end CFSG.RankThree.FFModules
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6
+open Subgroup
+open CFSG.RankThree.FFModules (fixSub)
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem mem_fixSub_zpowers_uc6 (ρ : Representation (ZMod 2) G V) (x : G) (v : V) :
+    v ∈ fixSub ρ (Subgroup.zpowers x) ↔ ρ x v = v := by
+  refine ⟨fun h => h x (Subgroup.mem_zpowers x), fun hx a ha => ?_⟩
+  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
+  clear ha
+  induction n using Int.induction_on with
+  | zero => simp
+  | succ i ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hx, ih]
+  | pred i ih =>
+    have hinv : ρ x⁻¹ v = v := by
+      have := congrArg (ρ x⁻¹) hx
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
+      simpa using this.symm
+    rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6

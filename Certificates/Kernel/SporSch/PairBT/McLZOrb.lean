@@ -40,11 +40,11 @@ theorem sem {gA gB : Equiv.Perm (Fin 275)}
   have hn : 275 < 2 ^ 32 := by norm_num
   have pA := prep_of_imageList hA
   have pB := prep_of_imageList hB
-  have pAi := prep_of_imageList (invK_rep hA (allN_spec PMcLCheck.perm 0 (by decide)))
-  have pBi := prep_of_imageList (invK_rep hB (allN_spec PMcLCheck.perm 1 (by decide)))
+  have pAi := prep_of_imageList (MOC.invK_rep' hA (allN_spec PMcLCheck.perm 0 (by decide)))
+  have pBi := prep_of_imageList (MOC.invK_rep' hB (allN_spec PMcLCheck.perm 1 (by decide)))
   obtain ⟨z, hz⟩ := exists_perm_of_permOK McLSylChk.pZ
   have pZ := prep_of_imageList hz
-  have pZi := prep_of_imageList (invK_rep hz McLSylChk.pZ)
+  have pZi := prep_of_imageList (MOC.invK_rep' hz McLSylChk.pZ)
   have hzK : z ∈ Subgroup.closure ({gA, gB} : Set (Equiv.Perm (Fin 275))) :=
     chainS_mem_proved McLCent.mclChainS hA hB McLCent.mcl_base_nodup hz McLSylChk.cZ McLSylChk.sZ
   have hO : ∀ k < McLZC.clsD.c,
@@ -70,3 +70,9 @@ theorem sem {gA gB : Equiv.Perm (Fin 275)}
 end CertificateChecks.KernelSporSch.McLZOrb
 
 end
+
+namespace CertificateChecks.KernelSporSch.McL2285
+
+public theorem dc0 : Nat.beq McLZC.clsD.c 22275 = true := by quickRfl
+
+end CertificateChecks.KernelSporSch.McL2285

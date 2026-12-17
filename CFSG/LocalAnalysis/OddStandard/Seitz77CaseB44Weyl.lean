@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Fin
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Lift
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionDefs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -184,14 +186,14 @@ theorem exists_weyl_lifts {G : Type} [Group G] [Finite G]
       refine ⟨⟨?_, ?_⟩, ?_⟩
       · intro u hu
         show φ u ∈ Subgroup.map q H₀
-        refine ⟨ι₀ ⟨u, hu⟩, mem_sup_left (mem_sup_left ⟨_, rfl⟩), ?_⟩
+        refine ⟨ι₀ ⟨u, hu⟩, Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨_, rfl⟩), ?_⟩
         rw [hg ⟨u, hu⟩, hφapp]
       · rw [Subgroup.zpowers_le]
         show φ weylS1 ∈ Subgroup.map q H₀
-        exact ⟨a₁, mem_sup_left (mem_sup_right (mem_zpowers _)), by rw [ha₁q, hφapp]⟩
+        exact ⟨a₁, Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)), by rw [ha₁q, hφapp]⟩
       · rw [Subgroup.zpowers_le]
         show φ weylS2 ∈ Subgroup.map q H₀
-        exact ⟨a₂, mem_sup_right (mem_zpowers _), by rw [ha₂q, hφapp]⟩
+        exact ⟨a₂, Subgroup.mem_sup_right (mem_zpowers _), by rw [ha₂q, hφapp]⟩
     have hφs : Function.Surjective φ :=
       (MulAut.conj (q g)).surjective.comp (LinearFlag.proj_surjective 3 F4)
     rw [eq_top_iff]
@@ -230,7 +232,7 @@ theorem exists_weyl_lifts {G : Type} [Group G] [Finite G]
       exact ⟨h.2.1, h.1⟩
   have hcent : ∀ z : ↥A, z ∈ center ↥A → (z : G) ∈ A ⊓ centralizer (A : Set G) := by
     intro z hz
-    rw [← map_center_subtype_eq_inf_centralizer]
+    rw [← center_map_subtype_eq_inf_centralizer]
     exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
   refine ⟨ι, (a₁ : G), (a₂ : G), hιinj, hιV, ha₁P, ha₂P, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine hcs _ _ _ ?_ ?_

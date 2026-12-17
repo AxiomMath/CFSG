@@ -16,37 +16,12 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16k_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  rw [hq.1] at h
-  exact lt_irrefl _ h
-
-private theorem s16k_statedSU_one_eq_bot (q : ℕ) (K : Type) [Field K] :
-    StatedSU 1 q K = ⊥ := by
-  unfold StatedSU
-  rw [eq_bot_iff, Subgroup.closure_le]
-  intro A hA
-  rw [SetLike.mem_coe, Subgroup.mem_bot]
-  apply Units.ext
-  have hmat : (A : Matrix (Fin 1) (Fin 1) K) = 1 := by
-    have hdet : (A : Matrix (Fin 1) (Fin 1) K) 0 0 = 1 := by
-      simpa [Matrix.det_fin_one] using hA.1
-    ext i j
-    rw [Fin.fin_one_eq_zero i, Fin.fin_one_eq_zero j]
-    simpa using hdet
-  exact hmat
-
 private theorem s16k_isSolvable_statedSU_of_le_three {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) {n : ℕ} (hn : n ≤ 3) :
     Group.IsSolvable (StatedSU n (2 ^ 1) K) := by
   interval_cases n
   · infer_instance
-  · rw [s16k_statedSU_one_eq_bot]
+  · rw [RankThree.GF2n.Stroth80.statedSU_one_eq_bot]
     infer_instance
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : CharP K 2 :=
@@ -80,7 +55,7 @@ theorem s16k_false_of_natSUn (h : S16gRowCtx D V₀ V L hV)
       s16k_isSolvable_statedSU_of_le_three hK'4 hn3
     have : Group.IsSolvable ↥(lBar V₀ V hV L) :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16k_not_isSolvable_of_isQuasisimple h.quasi) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable h.quasi) inferInstance
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   obtain ⟨K, hF, hFin, hK, hR⟩ := hN
   let := hF

@@ -38,8 +38,8 @@ theorem fixRel_inf_ker (a : MulAut V) (W K : Subgroup V) :
 theorem card_sup_mul_card_fixRel [Finite V] (a : MulAut V) (W K : Subgroup V) :
     Nat.card ↥(W.map (commHom a) ⊔ K) * Nat.card ↥(fixRel a W K) =
       Nat.card W * Nat.card K := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixRel a W K) (commHom a)
-  have h2 := B1More.card_map_mul_card_inf_ker W (commHom a)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixRel a W K) (commHom a)
+  have h2 := S143.card_map_mul_card_inf_ker_of_hom W (commHom a)
   have h3 := card_sup_mul_card_inf (W.map (commHom a)) K
   rw [map_fixRel, fixRel_inf_ker] at h1
   rw [← h1, ← h2]

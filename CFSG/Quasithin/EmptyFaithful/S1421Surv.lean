@@ -65,3 +65,22 @@ abbrev F112SurvivorVertex (K1 L2 S : Subgroup G) : Prop := F112Survivor K1 L2 S
 end Survivor
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.He9
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.L32A.oTwoUpper_sup_le_of_two {K P : Subgroup G} (hP : IsPGroup 2 P)
+    (hPK : P ≤ Subgroup.normalizer (K : Set G)) : oTwoUpper (K ⊔ P) ≤ K := by
+  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
+  obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPK).1 hx
+  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
+  have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
+  obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hPK hp) (2 ^ k)
+  exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
+
+end CFSG.Quasithin.He9

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GNLift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GNQuotient
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.GN
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -19,16 +21,6 @@ section Components
 
 variable {W : Type} [Group W] [Finite W]
 
-omit [Finite W] in
-theorem mem_center_map_iff {L : Subgroup W} {x : W} :
-    x ∈ (Subgroup.center ↥L).map L.subtype ↔ x ∈ L ∧ ∀ y ∈ L, x * y = y * x := by
-  constructor
-  · rintro ⟨⟨x, hx⟩, hz, rfl⟩
-    refine ⟨hx, fun y hy => ?_⟩
-    exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩)).symm
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2).symm, rfl⟩
-
 theorem commute_of_isComponentOf {L L' : Subgroup W} (hL : IsComponentOf L ⊤)
     (hL' : IsComponentOf L' ⊤) (hne : L ≠ L') {x y : W} (hx : x ∈ L) (hy : y ∈ L') :
     Commute x y := by
@@ -39,16 +31,10 @@ theorem commute_of_isComponentOf {L L' : Subgroup W} (hL : IsComponentOf L ⊤)
     rw [h, Subgroup.mem_bot] at hc
     exact commutatorElement_eq_one_iff_commute.mp hc
 
-omit [Finite W] in
-theorem isComponentOf_map_conj {L : Subgroup W} (hL : IsComponentOf L ⊤) (m : W) :
-    IsComponentOf (L.map (MulAut.conj m).toMonoidHom) ⊤ :=
-  (CFSG.isComponent_iff_open _).1
-    (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj m) ((CFSG.isComponent_iff_open L).2 hL))
-
 theorem mem_center_map_of_mem_of_ne {L L' : Subgroup W} (hL : IsComponentOf L ⊤)
     (hL' : IsComponentOf L' ⊤) (hne : L' ≠ L) {x : W} (hxL : x ∈ L) (hxL' : x ∈ L') :
     x ∈ (Subgroup.center ↥L).map L.subtype :=
-  mem_center_map_iff.2 ⟨hxL, fun _ hy => (commute_of_isComponentOf hL' hL hne hxL' hy).eq⟩
+  mem_map_center_iff_ch615.2 ⟨hxL, fun _ hy => (commute_of_isComponentOf hL' hL hne hxL' hy).eq⟩
 
 theorem mem_normalizer_of_le {L E : Subgroup W} (hL : IsComponentOf L ⊤) (hEL : E ≤ L)
     (hEZ : ¬ E ≤ (Subgroup.center ↥L).map L.subtype) {m : W}
@@ -63,22 +49,7 @@ theorem mem_normalizer_of_le {L E : Subgroup W} (hL : IsComponentOf L ⊤) (hEL 
     · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hm) e).mp he
       simpa using this
     · simp [mul_assoc]
-  exact mem_center_map_of_mem_of_ne hL (isComponentOf_map_conj hL m) hne (hEL he) he'
-
-omit [Finite W] in
-theorem conj_mem_center_map {L : Subgroup W} {m : W}
-    (hm : m ∈ Subgroup.normalizer (L : Set W)) {z : W}
-    (hz : z ∈ (Subgroup.center ↥L).map L.subtype) :
-    m * z * m⁻¹ ∈ (Subgroup.center ↥L).map L.subtype := by
-  rw [mem_center_map_iff] at hz ⊢
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hm z).mp hz.1, fun y hy => ?_⟩
-  have hy' : m⁻¹ * y * m ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hm) y).mp hy
-    simpa using this
-  have h := hz.2 _ hy'
-  calc m * z * m⁻¹ * y = m * (z * (m⁻¹ * y * m)) * m⁻¹ := by group
-    _ = m * ((m⁻¹ * y * m) * z) * m⁻¹ := by rw [h]
-    _ = y * (m * z * m⁻¹) := by group
+  exact mem_center_map_of_mem_of_ne hL (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL m) hne (hEL he) he'
 
 end Components
 
@@ -203,9 +174,9 @@ theorem eq_of_gn (hGN : GlaubermanNilesInput) (hX : GNSetting X T) (hloc : GNLoc
       hmL (Subgroup.mem_normalizer_iff_map_conj_eq.2 h)
     have hvvm : v * v' ∈ L.map (MulAut.conj m).toMonoidHom := ⟨v, hvL, hmv⟩
     apply hvZ
-    refine mem_center_map_iff.2 ⟨hvL, fun y hy => ?_⟩
+    refine mem_map_center_iff_ch615.2 ⟨hvL, fun y hy => ?_⟩
     have h1 : (v * v') * y = y * (v * v') :=
-      (commute_of_isComponentOf (isComponentOf_map_conj hL m) hL hne' hvvm hy).eq
+      (commute_of_isComponentOf (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL m) hL hne' hvvm hy).eq
     have h2 : v' * y = y * v' := (commute_of_isComponentOf hL' hL (Ne.symm hne) hv'L' hy).eq
     calc v * y = (v * v') * y * v'⁻¹ := by
           rw [mul_assoc v v' y, h2]; group
@@ -220,11 +191,7 @@ theorem mem_normalizer_of_gn (hGN : GlaubermanNilesInput) (hX : GNSetting X T)
     fun h => hns (OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
       (L.equivMapOfInjective _ (MulAut.conj g).injective).symm h)
   exact Subgroup.mem_normalizer_iff_map_conj_eq.2
-    (eq_of_gn hGN hX hloc (isComponentOf_map_conj hL g) hL hns' hns)
-
-omit [Finite X] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {E : Subgroup X} (hE : IsElemAbelian p E)
-    (H : Subgroup X) : IsElemAbelian p (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
+    (eq_of_gn hGN hX hloc (LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL g) hL hns' hns)
 
 theorem false_of_center_three (hloc : GNLocal T) {T₁ T₂ : Subgroup X} (hpair : IsGNPair T T₁ T₂)
     (hcen : GNCentre T T₁ T₂) {L : Subgroup (X ⧸ gnC T)} (hY : GNYComponent T T₁ T₂ L)
@@ -247,7 +214,7 @@ theorem false_of_center_three (hloc : GNLocal T) {T₁ T₂ : Subgroup X} (hpair
     have hZcard : Nat.card Z = 3 := by
       rw [hZdef, Subgroup.card_map_of_injective L.subtype_injective, h3]
     have hZE' : Z ≤ E := by
-      have hsub := hZE (E.subgroupOf L) (isElemAbelian_subgroupOf' hEel L)
+      have hsub := hZE (E.subgroupOf L) (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hEel L)
         (by rw [← hE9]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv)
       have := Subgroup.map_mono (f := L.subtype) hsub
       rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hEL] at this

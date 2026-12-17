@@ -7,6 +7,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Exponent
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.Representation.ElementaryAbelianAction
 
 public section
 
@@ -119,8 +121,8 @@ theorem tim78_2_5 {p : ℕ} [Fact p.Prime] (hPc : ∀ a b : P, a * b = b * a)
     { is_comm := ⟨hPc⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hPp }
   obtain ⟨P₁, hcompl, hP₁inv⟩ :=
-    CFSG.RankThree.Coprime.exists_isCompl_invariant_subgroup_of_coprime (p := p) (A := K)
-      (G := P) (by rwa [← Nat.card_eq_fintype_card]) P₀ (fun k x hx => hP₀inv _ k.2 _ hx)
+    LocalAnalysis.RankThreeTheoremC.exists_isCompl_invariant_subgroup (p := p) (A := K)
+      (V := P) (by rwa [← Nat.card_eq_fintype_card]) P₀ (fun k x hx => hP₀inv _ k.2 _ hx)
   have hP₁inv' : ∀ k ∈ K, ∀ x ∈ P₁, (k : MulAut P) x ∈ P₁ := fun k hk x hx =>
     hP₁inv ⟨k, hk⟩ x hx
   have hinf : P₀ ⊓ P₁ = ⊥ := hcompl.inf_eq_bot
@@ -130,7 +132,7 @@ theorem tim78_2_5 {p : ℕ} [Fact p.Prime] (hPc : ∀ a b : P, a * b = b * a)
   have hcardP01 : Nat.card P = Nat.card P₀ * Nat.card P₁ := by
     have hN : P₀ ≤ Subgroup.normalizer (P₁ : Set P) := fun a _ =>
       Subgroup.mem_normalizer_iff.mpr fun b => by rw [hPc a b, mul_inv_cancel_right]
-    have h := PartTwo.Sec6.card_sup_mul_card_inf hN
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
     rw [hsup, hinf, Subgroup.card_bot, mul_one, Subgroup.card_top] at h
     exact h
   have hlt₀ : Nat.card P₀ < Nat.card P := by
@@ -170,7 +172,7 @@ theorem tim78_2_5 {p : ℕ} [Fact p.Prime] (hPc : ∀ a b : P, a * b = b * a)
     have hx : x ∈ P₀ ⊔ P₁ := hsup ▸ Subgroup.mem_top x
     have hN : P₁ ≤ Subgroup.normalizer (P₀ : Set P) := fun a _ =>
       Subgroup.mem_normalizer_iff.mpr fun b => by rw [hPc a b, mul_inv_cancel_right]
-    obtain ⟨u, hu, v, hv, rfl⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hN hx
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_sup hN hx
     have h1 : ((k : K) : MulAut P) u = u := by
       have := congrArg (fun f : MulAut P₀ => ((f ⟨u, hu⟩ : P₀) : P)) hk₀
       simpa [hρ₀, restrictHom_apply] using this

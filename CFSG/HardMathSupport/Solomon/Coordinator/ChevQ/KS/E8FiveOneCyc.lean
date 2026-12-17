@@ -35,7 +35,7 @@ theorem exists_col_of_comm {ζ : K} (hζ : IsPrimitiveRoot ζ 5) {y : ModGL Tag.
     ∃ z : Fin Tag.E8.rank → ZMod 5, z ∈ fixSet w ∧
       t = rootDiagUnit Tag.E8 (fun i => griessU hζ ^ (z i).val) := by
   obtain ⟨b, rfl⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup htT
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup htT
   have hb5 : ∀ i, b i ^ 5 = 1 := by
     have h1 : rootDiagUnit Tag.E8 (b ^ 5) = 1 := by
       have hpow : rootDiagUnit Tag.E8 b ^ 5 = rootDiagUnit Tag.E8 (b ^ 5) :=
@@ -107,7 +107,7 @@ theorem cyclic_core (hζ : IsPrimitiveRoot ζ 5) {E : Subgroup (adjointGroup Tag
       have e : (⟨(griessY K)⁻¹ * ((y0 : adjointGroup Tag.E8 K) : ModGL Tag.E8 K), hm⟩ :
           monomialSubgroup Tag.E8 K) = ⟨griessY K, griessY_mono⟩⁻¹ * ⟨_, hy0M⟩ := rfl
       rw [e, map_mul, map_inv, weylQuotient_griessY, hy0w, inv_mul_cancel]
-    exact CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup
+    exact StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
       ((Four.weylQuotientHom_eq_one_iff hm).1 h1)
   have hy0eq : ((y0 : adjointGroup Tag.E8 K) : ModGL Tag.E8 K) = griessYT K a := by
     rw [griessYT, ha]

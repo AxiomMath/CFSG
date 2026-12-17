@@ -44,7 +44,7 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_two_involution_rank_normalizer
     3 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hV := h.hyp151.isElemAbelian
-  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   by_cases hτC : τ ∈ centSub (commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L))
   · exact s16h_e3_l3_three_ne_bot_dim_le_two_central_rank D S h hs2 ht ht2 ht1 htr hW hcomp
       hthin hZ hL3 hd2 hτ hτ2 hτ1 hτN hτC
@@ -62,7 +62,7 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_two_involution_rank_normalizer
       exact (mem_stabSub.mp ((Subgroup.zpowers_le.mpr hτstab) hx) w).mpr hw
     have hrank := rk_commSub_add_rk_inf_fixV (V := Vtil ⊥ V hV) (g := τ)
       (W := commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L)) hUinv
-    have hfix := s16h_e3_l3_three_ne_bot_dim_le_two_fix_rank (W := Vtil ⊥ V hV) hpow hL3
+    have hfix := s16h_e3_l3_bb2bababba_fix_rank (W := Vtil ⊥ V hV) hpow hL3
       hτ2 hτ1 hτN hτC
     have h3 : 3 ≤ rk ↥(commSub (commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L))
         (Subgroup.zpowers τ)) := by

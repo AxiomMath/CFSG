@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P56Wr
 public import CFSG.GH74.GLS.Stage4.T2P56Outer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -127,7 +130,7 @@ theorem cyc_invol (H₁ : Subgroup G) (hH : IsCyclic ↥H₁) (hdvd : 4 ∣ Nat.
     obtain ⟨s, hs⟩ := h3
     have h4 : c ^ r = (c ^ (2 * m)) ^ s := by
       rw [hs, zpow_mul, zpow_natCast]
-    rcases t2H_zpow_invol hww s with h5 | h5
+    rcases zpow_eq_one_or_eq hww s with h5 | h5
     · left; rw [h4, h5]
     · right; rw [h4, h5]
   have hzw : z = c ^ (2 * m) := (hA z hzH hz2).resolve_left hz1
@@ -153,7 +156,7 @@ theorem invol_mem_sup_aux {H H₁ H₂ K₁ K₂ : Subgroup G} {z c₁ c₂ : G}
     {x : G} (hx : x ∈ H₁ ⊔ H₂) (hx2 : x * x = 1) :
     x = 1 ∨ x = z ∨ x = c₁ * c₂ ∨ x = z * (c₁ * c₂) := by
   have hcomm12 : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a := fun a ha b hb => hHc a (h₁ ha) b (h₂ hb)
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := (mem_sup_iff_of_comm hcomm12 x).1 hx
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm12 x).1 hx
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have hc₁H : c₁ ∈ H := h₁ hc₁
   have hc₂H : c₂ ∈ H := h₂ hc₂
@@ -174,7 +177,7 @@ theorem invol_mem_sup_aux {H H₁ H₂ K₁ K₂ : Subgroup G} {z c₁ c₂ : G}
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hp₁sq
   have hcz₁ : c₁ * z = z * c₁ := hHc c₁ hc₁H z hzH
   have hcz₂ : c₂ * z = z * c₂ := hHc c₂ hc₂H z hzH
-  rcases t2H_zpow_invol hz2 n with h | h
+  rcases zpow_eq_one_or_eq hz2 n with h | h
   ·
     have h11 : p₁ * p₁ = 1 := by rw [← hn, h]
     have h22 : p₂ * p₂ = 1 := by rw [h11, one_mul] at hsq; exact hsq
@@ -298,7 +301,7 @@ theorem involution_mem_U
     intro x hxH hxK
     by_contra hxM
     have hidx' : (M.subgroupOf N.H).index = 2 := hLoc.H_idx
-    obtain ⟨h₀, hh₀H, hh₀K⟩ := IsConcreteLE.not_le_iff_exists.1 hLoc.H_not_le_K
+    obtain ⟨h₀, hh₀H, hh₀K⟩ := not_le_iff_exists_mem_notMem.1 hLoc.H_not_le_K
     have hh₀M : h₀ ∉ M := fun h => hh₀K (hMK h)
     have hmem : x * h₀ ∈ M := by
       have : (⟨x, hxH⟩ : ↥N.H) * ⟨h₀, hh₀H⟩ ∈ M.subgroupOf N.H := by

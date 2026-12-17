@@ -29,15 +29,11 @@ def ofSubgroupsSwapIso {P1 P2 : Subgroup X} {M1 M2 : Subgroup Y}
     have h := congrArg Subtype.val (e.comm1 (MulEquiv.subgroupCongr (inf_comm P2 P1) g))
     exact Subtype.ext h
 
-theorem isYAmalgamPair_swap {T M1 M2 : Subgroup Y} (h : IsYAmalgamPair T M1 M2) :
-    IsYAmalgamPair T M2 M1 :=
-  ⟨h.1, h.2.1.symm, fun M => (h.2.2 M).trans or_comm⟩
-
 theorem isAmalgamOfGroup_ofSubgroups_swap {P1 P2 : Subgroup X} {P : ∀ (Y : Type) [Group Y], Prop}
     (h : IsAmalgamOfGroup (RankTwoAmalgam.ofSubgroups P1 P2) P) :
     IsAmalgamOfGroup (RankTwoAmalgam.ofSubgroups P2 P1) P := by
   obtain ⟨Y, _, hP, T, M1, M2, hpair, ⟨e⟩⟩ := h
-  exact ⟨Y, _, hP, T, M2, M1, isYAmalgamPair_swap hpair, ⟨ofSubgroupsSwapIso e⟩⟩
+  exact ⟨Y, _, hP, T, M2, M1, H13.F431.yamPair_symm hpair, ⟨ofSubgroupsSwapIso e⟩⟩
 
 end Swap
 

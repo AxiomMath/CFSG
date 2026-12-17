@@ -2,23 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.OmegaCY.GensSound
 public import CFSG.Certificates.Kernel.OmegaCY.SearchSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.OmegaCY
-
-theorem cy_bIfD (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem shl1 (n : ℕ) : Nat.shiftLeft 1 n = 2 ^ n := by
-  have h := Nat.shiftLeft_eq 1 n
-  rw [one_mul] at h
-  exact h
-
-theorem lane_eq (c i : ℕ) : lane c i = c / 2 ^ (7 * i) % 128 := by
-  change (c >>> (7 * i)) &&& (2 ^ 7 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 @[expose] def packL (l : ℕ → ℕ) : ℕ :=
   l 0 + 128 * l 1 + 16384 * l 2 + 2097152 * l 3 + 268435456 * l 4 + 34359738368 * l 5 +
@@ -33,7 +23,7 @@ theorem lane_packL {l : ℕ → ℕ} (hl : ∀ i < 7, l i < 2 ^ 7) {i : ℕ} (hi
   have h4 := hl 4 (by norm_num)
   have h5 := hl 5 (by norm_num)
   have h6 := hl 6 (by norm_num)
-  rw [lane_eq]
+  rw [ss_lane]
   interval_cases i <;> simp only [packL, Nat.reduceMul, Nat.reducePow] at * <;> omega
 
 theorem packL_lt {l : ℕ → ℕ} (hl : ∀ i < 7, l i < 2 ^ 7) : packL l < 2 ^ 49 := by
@@ -49,7 +39,7 @@ theorem packL_lt {l : ℕ → ℕ} (hl : ∀ i < 7, l i < 2 ^ 7) : packL l < 2 ^
 
 theorem lane_mod_le {c m i : ℕ} (hm : m < 7) (hi : i ≤ m) :
     lane (c % 2 ^ (7 * (m + 1))) i = lane c i := by
-  rw [lane_eq, lane_eq]
+  rw [ss_lane, ss_lane]
   interval_cases m <;> interval_cases i <;> simp only [Nat.reduceMul, Nat.reducePow, Nat.reduceAdd] <;>
     omega
 
@@ -95,7 +85,7 @@ theorem betaP_congr {tab c c' k : ℕ} : ∀ {n : ℕ},
     (∀ i < n, k.testBit i = true → lane c i = lane c' i) → betaP tab c k n = betaP tab c' k n
   | 0, _ => rfl
   | n + 1, h => by
-    rw [betaP_succ, betaP_succ, cy_nIfD, cy_nIfD, bt_eq, betaP_congr fun i hi => h i (by omega)]
+    rw [betaP_succ, betaP_succ, nIf_eq, nIf_eq, bt_eq, betaP_congr fun i hi => h i (by omega)]
     split
     · rename_i hb
       rw [h n (by omega) hb]
@@ -104,7 +94,7 @@ theorem betaP_congr {tab c c' k : ℕ} : ∀ {n : ℕ},
 theorem cen_eq (c w : ℕ) : cen c w =
     ((if w.testBit 0 = true then lane c 0 else 0) ^^^ (if w.testBit 1 = true then lane c 1 else 0)) ^^^
       (if w.testBit 2 = true then lane c 2 else 0) := by
-  simp only [cen, cy_nIfD, bt_eq, cy_xorD]
+  simp only [cen, nIf_eq, bt_eq, CFSG.raw_xor]
 
 theorem stage2_true {tab m c : ℕ} (h1 : bf tab (lane c m) (lane c m) = 0)
     (h2 : ∀ i < m, bf tab (lane c m) (lane c i) ^^^ bf tab (lane c i) (lane c m) =
@@ -115,22 +105,22 @@ theorem stage2_true {tab m c : ℕ} (h1 : bf tab (lane c m) (lane c m) = 0)
       bAnd(allR m (fun i => relK tab c (lane c m) (lane c i) (cg tab m i)),
         allR (m + 1) (fun g => bIf(Nat.ble (Nat.shiftLeft (nat_lit 1) (m + 1)) (lane c g), true,
           Nat.beq (beta2 tab c (lane c g)) (Nat.shiftLeft (nat_lit 1) g))))) := rfl
-  rw [e, cy_bAndD, cy_bAndD, Bool.and_eq_true, Bool.and_eq_true, allR_iff, allR_iff]
+  rw [e, C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, allR_iff, allR_iff]
   refine ⟨?_, fun i hi => ?_, fun g hg => ?_⟩
   · rw [h1]
     rfl
   · unfold relK
-    rw [cy_xorD, h2 i hi]
+    rw [raw_xor, h2 i hi]
     simp
-  · rw [cy_bIfD]
+  · rw [KS.Raw.Orb.bIf_eq]
     split
     · rfl
     · rename_i hb
       have hlt : lane c g < 2 ^ (m + 1) := by
-        rw [← shl1]
+        rw [← shl_one]
         simp only [Nat.ble_eq, not_le] at hb
         exact hb
-      rw [h3 g hg hlt, shl1]
+      rw [h3 g hg hlt, shl_one]
       simp
 
 variable {M : Type*} [Group M]
@@ -312,7 +302,7 @@ theorem lemmaY_of_srch [Finite M] (hs : srch3 tab = true) (ht : tabOK tab = true
     | succ n ih =>
       intro hn
       obtain ⟨ih1, ih2⟩ := ih (by omega)
-      rw [betaP_succ, cy_nIfD, bt_eq, psiG_succ (g := fun i => psiG g (l i) 7) k n]
+      rw [betaP_succ, nIf_eq, bt_eq, psiG_succ (g := fun i => psiG g (l i) 7) k n]
       cases hb : k.testBit n
       · simpa using ⟨ih1, ih2⟩
       · simp only [ite_true]
@@ -419,7 +409,7 @@ theorem lemmaY_of_srch [Finite M] (hs : srch3 tab = true) (ht : tabOK tab = true
       rw [hlc m hm7]
       exact hlR2 m hm7 (by omega) (by omega)) hst
   obtain ⟨hb_lt, hb⟩ := hβ k
-  simp only [goalK2, goalU, cy_bAndD, Bool.and_eq_true] at hgoal
+  simp only [goalK2, goalU, C690.gcBA, Bool.and_eq_true] at hgoal
   set b := beta2 tab c k with hb_def
   set u := bm2 tab (bm2 tab k (bm2 tab k k)) b with hu_def
   obtain ⟨e1, e2, e3, e4⟩ := hgoal

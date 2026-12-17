@@ -27,3 +27,12 @@ namespace CFSG.KC.Co1B
 end CFSG.KC.Co1B
 
 end
+
+namespace CertificateChecks.KernelCo1B
+open CFSG.KC.Co1B
+set_option maxRecDepth 100000
+
+public theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
+  cases y <;> rfl
+
+end CertificateChecks.KernelCo1B

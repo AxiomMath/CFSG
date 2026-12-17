@@ -5,7 +5,6 @@ public import CFSG.Certificates.Kernel.Bounds.XGRuP12t.Route
 public import CFSG.Certificates.Kernel.Bounds.XGRuP12t.T1vC0
 public import CFSG.Certificates.Kernel.Bounds.XGRuP12t.T1vW0
 import Certificates.Kernel.Bounds.Assemble
-import CFSG.Certificates.Kernel.Bounds.XGRuP12t.All
 import CFSG.Certificates.Kernel.Bounds.XGRuP12t.T1vK000
 import CFSG.Certificates.Kernel.Bounds.XGRuP12t.T1vK001
 import CFSG.Certificates.Kernel.Bounds.XGRuP12t.T1vK002

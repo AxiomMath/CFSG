@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection3.PFsection3_5
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.Basic
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 namespace CFSG
 end CFSG
@@ -84,40 +85,6 @@ whose kernels do not contain `Q₁`. -/
       IsIrreducibleCharacterOnGroup chi ∧
         ¬ subgroupInKernel' chi d.Q1
 
-private theorem classFunction_eq_of_irreducible_scalarProduct_ne_zero_appendixIV
-    {L : Type u} [Group L] [Finite L]
-    {φ ψ : Section1.ClassFunction L}
-    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hinner : Section1.scalarProduct L φ ψ ≠ 0) :
-    φ = ψ := by
-  by_contra hne
-  have hzero :
-      Section1.scalarProduct L φ ψ = 0 :=
-    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hφ hψ hne
-  exact hinner hzero
-
-private theorem inducedCF_eq_of_irreducible_constituent_appendixIV
-    {L : Type u} [Group L] [Finite L]
-    (K : Subgroup L)
-    {χ : Section1.ClassFunction L} {ψ : Section1.ClassFunction K}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
-    (hIndψ : Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K ψ))
-    (hinner :
-      Section1.scalarProduct K ψ (Section1.subgroupRestriction K χ) ≠ 0) :
-    χ = Section1.inducedCF K ψ := by
-  have hχclass : Section1.IsClassFunction χ := by
-    rcases hχ with ⟨_n, ρ, _hρirr, hχeq⟩
-    intro x g
-    rw [hχeq]
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-  have hinnerInd :
-      Section1.scalarProduct L (Section1.inducedCF K ψ) χ ≠ 0 := by
-    rw [Section1.scalarProduct_inducedCF_left K ψ χ hχclass]
-    exact hinner
-  exact (classFunction_eq_of_irreducible_scalarProduct_ne_zero_appendixIV
-    hIndψ hχ hinnerInd).symm
-
 
 private theorem constituent_not_subgroupInKernel'_of_subgroupRestriction_not_kernel_appendixIV
     {L : Type u} [Group L] [Finite L]
@@ -144,7 +111,7 @@ private theorem constituent_not_subgroupInKernel'_of_subgroupRestriction_not_ker
   have hIndRepKer : Section1.subgroupInRepresentationKernel indρθ A :=
     (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
       indρθ A).mp (by
-        simpa [indρθ, Section1.inducedCF_eq_representation_character K ρθ]
+        simpa [indρθ, Section1.inducedCF_eq_representation_character_pf15 K ρθ]
           using hIndCharKer)
   have hχclass : Section1.IsClassFunction χ := by
     intro x g
@@ -157,7 +124,7 @@ private theorem constituent_not_subgroupInKernel'_of_subgroupRestriction_not_ker
   have hIndInnerRep :
       Section1.scalarProduct L indρθ.character ρχ.character ≠ 0 := by
     simpa [indρθ, hχeq, hθeq,
-      Section1.inducedCF_eq_representation_character K ρθ] using hIndInner
+      Section1.inducedCF_eq_representation_character_pf15 K ρθ] using hIndInner
   have hfinrank_ne :
       (Module.finrank ℂ (Representation.IntertwiningMap ρχ indρθ) : ℂ) ≠ 0 := by
     simpa [Section1.scalarProduct_representation_char_eq_finrank ρχ indρθ]
@@ -421,14 +388,6 @@ private noncomputable def subrepresentationOrderIso_compMulEquiv_appendixIV
     intro S T
     rfl
 
-private theorem irreducible_compMulEquiv_appendixIV
-    {A B V : Type*} [Group A] [Group B] [AddCommGroup V] [Module ℂ V]
-    (rho : Representation ℂ A V) (e : B ≃* A)
-    [Representation.IsIrreducible rho] :
-    Representation.IsIrreducible (rho.comp e.toMonoidHom) := by
-  exact (OrderIso.isSimpleOrder_iff
-    (subrepresentationOrderIso_compMulEquiv_appendixIV rho e)).mp inferInstance
-
 private theorem FeitSibleyData.Q_conjugates_Q1_rep_equiv
     {G V : Type*} [Group G] [Finite G] [AddCommGroup V] [Module ℂ V]
     (d : FeitSibleyData G) [(d.Q1.subgroupOf d.Q).Normal]
@@ -574,7 +533,7 @@ private theorem lemma_2_D_eq_one_of_mem_inertia
     W.toRepresentation.comp eQK.symm.toMonoidHom
   let : Representation.IsIrreducible W.toRepresentation := hW
   have hsigmaIrr : Representation.IsIrreducible sigma := by
-    exact irreducible_compMulEquiv_appendixIV W.toRepresentation eQK.symm
+    exact Section1.irreducible_compMulEquivDomain W.toRepresentation eQK.symm
   let : Representation.IsIrreducible sigma := hsigmaIrr
   let : FiniteDimensional ℂ W.toSubmodule :=
     FiniteDimensional.of_injective W.toSubmodule.subtype Subtype.val_injective
@@ -647,7 +606,7 @@ private theorem lemma_2_D_eq_one_of_mem_inertia
     exact hWchar.symm
   let : Representation.IsIrreducible
       (Theory.Representation.conjugateRep (G := K) (H := NK) sigma eK) :=
-    conjugateRep_irreducible (G := K) (H := NK) (ρ := sigma) eK
+    p22b_conjugateRep_irreducible (G := K) (H := NK) (ρ := sigma) eK
   have hsigmaEquiv : Nonempty (sigma ≃ₗ
       Theory.Representation.conjugateRep (G := K) (H := NK) sigma eK) := by
     exact Theory.Character.repEquiv_of_irreducible_char_eq
@@ -711,7 +670,7 @@ private theorem lemma_2_inertia_eq_Q_nontrivial_complement_core
     rw [MonoidHom.mem_ker] at ha
     simpa [rhoN] using ha
   obtain ⟨mW, hmWSimple, hmWNontrivial⟩ :=
-    @exists_simple_submodule_not_le_ker_of_semisimple
+    @exists_simple_submodule_nontrivial_of_not_le_ker
       (d.Q1.subgroupOf d.Q) inferInstance ℂ inferInstance (Fin n → ℂ)
       inferInstance inferInstance rhoN hcr
       (⊤ : Subgroup (d.Q1.subgroupOf d.Q)) htop
@@ -849,7 +808,7 @@ private theorem lemma_2_induced_irreducible_core
     simpa [hphieq] using hrhoker
 /-- Source core for Lemma 2(a): the exceptional characters are exactly the
 irreducible characters induced from `Q`. -/
-private theorem lemma_2_a_source_core
+public theorem lemma_2_a_source_core
     {G : Type u} [Group G] [Finite G]
     (d : FeitSibleyData G)
     (chars : Finset (ClassFunction d.H))
@@ -879,19 +838,6 @@ private theorem lemma_2_a_source_core
     exact ⟨phi, hphi, hphinotker, heq.symm⟩
   · rintro ⟨phi, hphi, hphinotker, rfl⟩
     exact lemma_2_induced_irreducible_core d hphi hphinotker
-/-- Peterfalvi Appendix IV, Lemma 2(a). -/
-public theorem lemma_2_a
-    {G : Type u} [Group G] [Finite G]
-    (d : FeitSibleyData G)
-    (chars : Finset (ClassFunction d.H))
-    (hchars : IsFeitSibleyExceptionalFamily d chars) :
-    ∀ chi : ClassFunction d.H,
-      chi ∈ chars ↔
-        ∃ phi : ClassFunction d.Q,
-          IsIrreducibleCharacterOnGroup phi ∧
-            ¬ subgroupInKernel' phi (d.Q1.subgroupOf d.Q) ∧
-            inducedCF d.Q phi = chi := by
-  exact lemma_2_a_source_core d chars hchars
 
 
 private theorem lemma_2_b_TI {G : Type u} [Group G] [Finite G]
@@ -956,7 +902,7 @@ private theorem lemma_2_b_normalizer_eq_H {G : Type u} [Group G] [Finite G]
     have hnotle : ¬ d.QInG ≤ (⊥ : Subgroup G) := by
       intro hle
       exact hQ_ne (le_bot_iff.mp hle)
-    rcases IsConcreteLE.not_le_iff_exists.mp hnotle with ⟨q, hqQ, hqBot⟩
+    rcases not_le_iff_exists_mem_notMem.mp hnotle with ⟨q, hqQ, hqBot⟩
     have hqNe : q ≠ 1 := by simpa using hqBot
     have hconjQ : g * q * g⁻¹ ∈ d.QInG :=
       (Subgroup.mem_normalizer_iff.mp hgNorm q).1 hqQ
@@ -1017,11 +963,11 @@ private theorem lemma_2_b_char_vanish_outside_Q
     {chi : ClassFunction d.H} (hchi : chi ∈ chars)
     {x : d.H} (hx : x ∉ d.Q) : chi x = 0 := by
   let : d.Q.Normal := d.Q_normal
-  rcases (lemma_2_a d chars hchars chi).mp hchi with
+  rcases (lemma_2_a_source_core d chars hchars chi).mp hchi with
     ⟨phi, _hphi, _hnotker, hind⟩
   rw [← hind]
   simpa [Section1.inducedCF] using
-    Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal d.Q phi hx
+    Section1.inducedClassFunction_eq_zero_of_not_mem d.Q phi hx
 
 private theorem lemma_2_b_vanish_outside_Q
     {G : Type u} [Group G] [Finite G]
@@ -1038,34 +984,6 @@ private theorem lemma_2_b_vanish_outside_Q
     intro chi
     exact lemma_2_b_char_vanish_outside_Q d chars hchars chi.property hx
   simp [hzero]
-
-private theorem lemma_2_b_virtualCharacter_zsmul
-    {X : Type u} [Group X]
-    (z : ℤ) {chi : ClassFunction X}
-    (hchi : Theory.Character.IsVirtualCharacter chi) :
-    Theory.Character.IsVirtualCharacter ((z : ℂ) • chi) := by
-  classical
-  rcases hchi with ⟨r, m, k, rho, rfl⟩
-  refine ⟨r, fun i => z * m i, k, rho, ?_⟩
-  ext x
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem lemma_2_b_virtualCharacter_finset_sum
-    {X : Type u} [Group X]
-    {iota : Type*} (s : Finset iota) (Phi : iota → ClassFunction X)
-    (hPhi : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Phi i)) :
-    Theory.Character.IsVirtualCharacter (s.sum Phi) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i),
-        (fun i => nomatch i), ?_⟩
-      ext x
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-  | @insert a s ha ih =>
-      have ha' := hPhi a (Finset.mem_insert_self a s)
-      have hs' := ih (fun i hi => hPhi i (Finset.mem_insert_of_mem hi))
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
 
 private theorem lemma_2_b_integerSpan_virtualCharacter
     {G : Type u} [Group G] [Finite G]
@@ -1309,7 +1227,7 @@ private theorem lemma_2_c_Q1_constituent_nonselfconjugate
     rw [MonoidHom.mem_ker] at ha
     simpa [rhoN] using ha
   obtain ⟨mW, hmWSimple, hmWNontrivial⟩ :=
-    @exists_simple_submodule_not_le_ker_of_semisimple
+    @exists_simple_submodule_nontrivial_of_not_le_ker
       NQ inferInstance ℂ inferInstance (Fin n → ℂ)
       inferInstance inferInstance rhoN hcr (⊤ : Subgroup NQ) htop
   let W : Subrepresentation rhoN := Subrepresentation.ofSubmodule' mW
@@ -1353,7 +1271,7 @@ private theorem lemma_2_c_Q1_constituent_nonselfconjugate
     apply hWnonprincipal
     have htrivialIrr : Representation.IsIrreducible
         (Representation.trivial ℂ NQ ℂ) :=
-      Theory.Character.trivial_complex_irreducible
+      trivial_complex_irreducible
     have htrivialChar :
         (Representation.trivial ℂ NQ ℂ).character = principalCharacter NQ := by
       ext x
@@ -1367,7 +1285,7 @@ private theorem lemma_2_c_Q1_constituent_nonselfconjugate
       (htrivialChar.trans hWchar.symm)
   have hNQodd : Odd (Nat.card NQ) := by
     have hcardNQ : Nat.card NQ = Nat.card d.Q1 := by
-      simpa [NQ] using natCard_subgroupOf_eq d.Q1 d.Q d.Q1_le_Q
+      simpa [NQ] using rankThree_card_subgroupOf_eq d.Q1 d.Q d.Q1_le_Q
     rw [hcardNQ]
     exact d.Q1_odd
   exact (proposition_1_1 hNQodd W.toRepresentation hWirr
@@ -1384,7 +1302,7 @@ public theorem lemma_2_c
     ∀ chi : ClassFunction d.H, chi ∈ chars →
       conjugateCharacter chi ≠ chi := by
   intro chi hchi hself
-  rcases (lemma_2_a d chars hchars chi).mp hchi with
+  rcases (lemma_2_a_source_core d chars hchars chi).mp hchi with
     ⟨phi, hphi, hnotker, hind⟩
   rcases hphi with ⟨n, rho, hrho, hphieq⟩
   have hnotker' :
@@ -1423,7 +1341,7 @@ public theorem lemma_2
     (Odd (Nat.card d.D) →
       ∀ chi : ClassFunction d.H, chi ∈ chars →
         conjugateCharacter chi ≠ chi) := by
-  exact ⟨lemma_2_a d chars hchars, lemma_2_b d chars hchars,
+  exact ⟨lemma_2_a_source_core d chars hchars, lemma_2_b d chars hchars,
     lemma_2_c d chars hchars⟩
 
 end PFAppendixIV

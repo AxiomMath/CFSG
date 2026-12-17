@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagRaw
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylRest13Known
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -71,7 +72,7 @@ private theorem ggTorusNoLineFieldComp_of_noLift {p r : ℕ} (hp : p.Prime) (hr 
       le_trans (Nat.pow_le_pow_right hp.pos (Nat.le_succ r)) hcard1
     obtain ⟨W, h1, h2⟩ := hin L' ψ hψ hker hperf A hAe hind hc1 hcard3 hsc
     exact ⟨W, h1, fun hN' a₀ ha₀ hne _ hcl => h2 hN' a₀ ha₀ hne hcl⟩
-  · obtain ⟨b, hbA, hbA₀⟩ := IsConcreteLE.not_le_iff_exists.mp hAA₀
+  · obtain ⟨b, hbA, hbA₀⟩ := not_le_iff_exists_mem_notMem.mp hAA₀
     set x : MulAut R := Ind ⟨b, hbA⟩ with hx
     have hxcl : x ∈ Subgroup.closure (I ∪ F) := hIndcl _
     have hxI : x ∉ I := fun h => hbA₀ ((hmem ⟨b, hbA⟩).mpr ((hIJ _).mp h))
@@ -189,7 +190,7 @@ theorem ggNbrKGFieldTwE6ThreeAdd_holds :
     have hd1 : 1 ≤ lab.n / 3 := by omega
     have h3d : 3 ∣ 2 ^ (lab.n / 3) + 1 := by
       rw [e]
-      exact KGLF.three_dvd_two_pow_add_one_of_mul (by rw [← hd]; exact h3)
+      exact three_dvd_two_pow_add_one_of_mul (by rw [← hd]; exact h3)
     exact TwE6Delta.labelAll (lab := ⟨lab.tag, lab.rank, lab.n / 3⟩) ht fun K _ _ hK =>
       ggTorusNoLine_of_noInvariantLineSCr Nat.prime_three
         (ggNoInvariantLineSCr_of_ggTableBModuleSCr (by norm_num)

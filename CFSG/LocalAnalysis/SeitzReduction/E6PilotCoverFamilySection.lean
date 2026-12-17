@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilyLevi
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -61,8 +63,8 @@ theorem eq_range_of_perfect_of_map_eq {p : E →* Q} (hp : p.ker ≤ center E) {
     obtain ⟨y, hy⟩ := hdec b hb
     have e1 : a = s x * ((s x)⁻¹ * a) := by group
     have e2 : b = s y * ((s y)⁻¹ * b) := by group
-    rw [e1, e2, CFSG.SeitzReduction.E6Pilot.commutatorElement_mul_left_of_mem_center hx,
-      CFSG.SeitzReduction.E6Pilot.commutatorElement_mul_right_of_mem_center hy,
+    rw [e1, e2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hx,
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right hy,
       ← map_commutatorElement]
     exact ⟨_, rfl⟩
   refine le_antisymm hle ?_

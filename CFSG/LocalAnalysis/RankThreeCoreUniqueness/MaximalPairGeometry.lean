@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem actorCentralizerConjugate_symm
     actorCentralizerConjugate actingGroup second first := by
   obtain ⟨conjugator, hcentral, hequal⟩ := hconjugate
   refine ⟨conjugator⁻¹, (Subgroup.centralizer (actingGroup : Set G)).inv_mem hcentral, ?_⟩
-  rw [← hequal, conjugate_map_mul]
+  rw [← hequal, szz_map_conj_mul]
   have hidentity : (MulAut.conj (conjugator⁻¹ * conjugator)).toMonoidHom = MonoidHom.id G := by
     ext element
     simp
@@ -45,29 +48,7 @@ theorem actorCentralizerConjugate_trans
   obtain ⟨secondConjugator, hsecondCentral, hsecondMap⟩ := hsecond
   refine ⟨secondConjugator * firstConjugator,
     (Subgroup.centralizer (actingGroup : Set G)).mul_mem hsecondCentral hfirstCentral, ?_⟩
-  rw [← conjugate_map_mul, hfirstMap, hsecondMap]
-
-theorem pGroup_proper_subgroup_lt_internal_normalizer
-    {G : Type*} [Group G] [Finite G] (prime : ℕ) (hprime : prime.Prime)
-    (primeGroup subgroup : Subgroup G) (hpGroup : IsPGroup prime primeGroup)
-    (hproper : subgroup < primeGroup) :
-    subgroup < primeGroup ⊓ Subgroup.normalizer (subgroup : Set G) := by
-  let : Fact prime.Prime := ⟨hprime⟩
-  let : Group.IsNilpotent primeGroup := hpGroup.isNilpotent
-  have hinternalProper : subgroup.subgroupOf primeGroup < ⊤ := by
-    exact lt_top_iff_ne_top.mpr (fun htop =>
-      hproper.not_ge (Subgroup.subgroupOf_eq_top.mp htop))
-  have hinternal := Group.normalizerCondition_of_isNilpotent
-    (subgroup.subgroupOf primeGroup) hinternalProper
-  have hmapped := Subgroup.map_subtype_lt_map_subtype.mpr hinternal
-  rw [Subgroup.map_subgroupOf_eq_of_le hproper.le,
-    ← Subgroup.subgroupOf_normalizer_eq hproper.le] at hmapped
-  have hnormalizerMap : Subgroup.map primeGroup.subtype
-      ((Subgroup.normalizer (subgroup : Set G)).subgroupOf primeGroup) =
-      primeGroup ⊓ Subgroup.normalizer (subgroup : Set G) := by
-    rw [← Subgroup.inf_subgroupOf_right, Subgroup.map_subgroupOf_eq_of_le inf_le_right,
-      inf_comm]
-  rwa [hnormalizerMap] at hmapped
+  rw [← szz_map_conj_mul, hfirstMap, hsecondMap]
 
 theorem invariant_normalizer_intersection
     {G : Type*} [Group G] (actingGroup first second : Subgroup G)
@@ -75,10 +56,10 @@ theorem invariant_normalizer_intersection
     (hsecond : actingGroup ≤ Subgroup.normalizer (second : Set G)) :
     actingGroup ≤ Subgroup.normalizer
       ((first ⊓ Subgroup.normalizer ((first ⊓ second : Subgroup G) : Set G) : Subgroup G) : Set G) := by
-  have hintersection := common_normalizer_le_normalizer_inf actingGroup first second hfirst hsecond
+  have hintersection := SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup first second hfirst hsecond
   have hnormalizer := hintersection.trans
     (Subgroup.le_normalizer (H := Subgroup.normalizer ((first ⊓ second : Subgroup G) : Set G)))
-  exact common_normalizer_le_normalizer_inf actingGroup _ _ hfirst hnormalizer
+  exact SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup _ _ hfirst hnormalizer
 
 theorem exists_maximal_nonconjugate_invariant_pair
     {G : Type*} [Group G] [Finite G] (actingGroup initialFirst initialSecond : Subgroup G)
@@ -115,7 +96,7 @@ theorem maximal_pair_intersection_normalizer_twoLocal
     IsTwoLocal (Subgroup.normalizer ((first ⊓ second : Subgroup G) : Set G)) ∧
       actingGroup ≤ Subgroup.normalizer ((first ⊓ second : Subgroup G) : Set G) :=
   ⟨⟨_, hnontrivial, hfirst.1.to_inf_left, rfl⟩,
-    common_normalizer_le_normalizer_inf actingGroup first second hfirst.2.1 hsecond.2.1⟩
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup first second hfirst.2.1 hsecond.2.1⟩
 
 theorem maximal_pair_intersection_normalizer_not_prime_constrained
     {G : Type*} [Group G] [Finite G]
@@ -139,14 +120,14 @@ theorem maximal_pair_intersection_normalizer_not_prime_constrained
   let intersection := first ⊓ second
   let localGroup := Subgroup.normalizer (intersection : Set G)
   have hacting : actingGroup ≤ localGroup :=
-    common_normalizer_le_normalizer_inf actingGroup first second hfirst.2.1 hsecond.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup first second hfirst.2.1 hsecond.2.1
   have hfirstProper : intersection < first := by
     refine lt_of_le_of_ne inf_le_left ?_
     intro hequal
     have hbound : first ≤ second := hequal.symm.le.trans inf_le_right
     have hequalGroups := hfirst.2.2 second hsecond.1 hsecond.2.1 hbound
     exact hnonconjugate (hequalGroups ▸ actorCentralizerConjugate_refl actingGroup first)
-  have hnormalizerGrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two
+  have hnormalizerGrow := pgroup_normalizer_strict_growth 2 Nat.prime_two
     first intersection hfirst.1 hfirstProper
   have hsecondProper : intersection < second := by
     refine lt_of_le_of_ne inf_le_right ?_
@@ -154,7 +135,7 @@ theorem maximal_pair_intersection_normalizer_not_prime_constrained
     have hbound : second ≤ first := hequal.symm.le.trans inf_le_left
     have hequalGroups := hsecond.2.2 first hfirst.1 hfirst.2.1 hbound
     exact hnonconjugate (hequalGroups ▸ actorCentralizerConjugate_refl actingGroup second)
-  have hsecondNormalizerGrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two
+  have hsecondNormalizerGrow := pgroup_normalizer_strict_growth 2 Nat.prime_two
     second intersection hsecond.1 hsecondProper
   have hfirstCardGrow : Nat.card intersection < Nat.card (first ⊓ localGroup : Subgroup G) := by
     apply lt_of_not_ge
@@ -228,3 +209,32 @@ theorem maximal_pair_intersection_normalizer_not_prime_constrained
       (actorCentralizerConjugate_trans hconjugatePair (actorCentralizerConjugate_symm hsecondConjugate))))
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem invariantTwoMaximalWithin_map {A K T : Subgroup G} (φ : MulAut G)
+    (h : invariantTwoMaximalWithin A K T) :
+    invariantTwoMaximalWithin (A.map φ.toMonoidHom) (K.map φ.toMonoidHom)
+      (T.map φ.toMonoidHom) := by
+  refine ⟨map_mono h.1, h.2.1.map φ.toMonoidHom, ?_, ?_⟩
+  · have himage := Subgroup.map_mono (f := φ.toMonoidHom) h.2.2.1
+    rwa [Subgroup.map_equiv_normalizer_eq] at himage
+  · intro L hLK hL hAL hTL
+    have hL' := hL.map φ.symm.toMonoidHom
+    have hAL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hAL
+    rw [map_automorphism_symm_map, Subgroup.map_equiv_normalizer_eq] at hAL'
+    have hLK' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hLK
+    rw [map_automorphism_symm_map] at hLK'
+    have hTL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hTL
+    rw [map_automorphism_symm_map] at hTL'
+    have heq := h.2.2.2 (L.map φ.symm.toMonoidHom) hLK' hL' hAL' hTL'
+    apply Subgroup.map_injective (f := φ.symm.toMonoidHom) φ.symm.injective
+    rwa [map_automorphism_symm_map]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

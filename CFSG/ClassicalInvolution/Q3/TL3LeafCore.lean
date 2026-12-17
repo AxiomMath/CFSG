@@ -44,7 +44,7 @@ theorem conjSub_tightCore (R : Subgroup G) (n : G) :
 omit [Finite G] in
 theorem conjSub_tightCore_of_mem_normalizer {R : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (R : Set G)) : conjSub n (tightCore R) = tightCore R := by
-  rw [conjSub_tightCore, tl3_conjSub_eq_of_mem_normalizer hn]
+  rw [conjSub_tightCore, RouteD.conjSub_eq_of_mem_normalizer hn]
 
 variable {R : Subgroup G} {S : Sylow 2 R} {t : G}
 
@@ -118,3 +118,34 @@ theorem TightDatum.aEmpty (h : TightDatum R S t) :
     (fun _ ⟨g, hg⟩ => ⟨g, hg⟩) h.aEmpty_core
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdge
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y}
+
+omit [Finite Y] in
+public theorem tightCore_idem (R : Subgroup Y) : tightCore (tightCore R) = tightCore R := by
+  refine le_antisymm (tightCore_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
+  exact Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdge
+
+namespace CFSG.ClassicalInvolution.Q3.TA3
+open CFSG
+open CFSG.ClassicalInvolution
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem tightCore_eq_of_pGroup {R : Subgroup Y} (hR : IsPGroup 2 R) : tightCore R = R := by
+  refine le_antisymm (tightCore_le R) fun x hx => Subgroup.subset_closure ⟨hx, ?_⟩
+  obtain ⟨n, hn⟩ := hR ⟨x, hx⟩
+  have hxn : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
+  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hxn)
+  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
+
+end CFSG.ClassicalInvolution.Q3.TA3

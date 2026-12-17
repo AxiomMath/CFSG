@@ -42,7 +42,7 @@ theorem qcentCount_zero (p : ℕ → Bool) (n : ℕ) :
 theorem pos_pts_of_treeOK {n r : Nat} {T : Tree} {letters : Array Table} {lv : Array Nat}
     (h : treeOK n r T letters lv = true) {j : Nat} (hj : j < T.pts.size) : ap T.pos (ap T.pts j) = j := by
   simp only [CFSG.Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  have hat := (allIn_eq_true.1 h.2) j (Nat.zero_le _) hj
+  have hat := (CFSG.KS.PK.mth_allIn_iff.1 h.2) j (Nat.zero_le _) hj
   simp only [treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
   exact hat.1.1.2
 
@@ -170,7 +170,7 @@ theorem qcentOKAt_true : qcentOKAt (objRun ()).1 (genTabs ()) = true := by
     rw [memTree_iff hTok, hTm 99705 (by decide), hx2] at h
     exact Bool.false_ne_true h
   ·
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro k _ hk
     have hx := hlt k hk
     rw [htauL _ hx]

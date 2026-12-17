@@ -6,6 +6,10 @@ import all CFSG.Certificates.Kernel.OpsF2KSound
 import all CFSG.Certificates.Kernel.OpsF2KSqSound
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import all CFSG.Certificates.Kernel.Co1F2Sound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
+import CFSG.Shared.Certificates.Kernel.LocalCompCubSound
 
 public section
 
@@ -35,7 +39,7 @@ private theorem co1PCK_sound {d : Nat} : ∀ gs : List Nat, co1PCK d gs = true �
     rw [List.map_cons, Ops.co1PC, Bool.and_eq_true, Bool.and_eq_true]
     refine ⟨⟨?_, ?_⟩, co1PCK_sound gs hpc⟩
     · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-      exact eq_of_beq h5
+      exact Ops2.eq_unpack h5
     · rw [co1SpanK_map, List.all_map]
       refine List.all_eq_true.2 fun k hk => ?_
       simp only [Function.comp_apply]
@@ -62,9 +66,9 @@ private theorem planeK_sound {d m : Nat} {Rl : List Nat} {Ra : Array (Array Nat)
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hu, hv, ?_, ?_, commOK_of_commK hUV, normalFormOK2_of_K ht hdist, ?_⟩
   · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-    exact eq_of_beq hU5
+    exact Ops2.eq_unpack hU5
   · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-    exact eq_of_beq hV5
+    exact Ops2.eq_unpack hV5
   · refine List.all_eq_true.2 fun N hN => ?_
     have hN' := List.all_eq_true.1 hnorms N hN
     simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hN'
@@ -73,7 +77,7 @@ private theorem planeK_sound {d m : Nat} {Rl : List Nat} {Ra : Array (Array Nat)
     simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
     refine ⟨hr, ho, ?_, ?_⟩
     · rw [← unpackR_powK (lt16 ho16), ← unpackR_idF_eq_one]
-      exact eq_of_beq hpow
+      exact Ops2.eq_unpack hpow
     · rw [show [unpackR d (getR d Rl Pl.u), unpackR d (getR d Rl Pl.v)] =
           [getR d Rl Pl.u, getR d Rl Pl.v].map (unpackR d) from rfl, List.all_map]
       refine List.all_eq_true.2 fun s hs => ?_
@@ -151,7 +155,7 @@ theorem co1GenCheck_of_K {d A B : Nat} {csA csB : List Char} {D : Co1Gen.Data}
       ((ops2 d).eq (unpackR d (getR d (runK d A B D.nregs D.prog) D.plane2.v))) = true := by
     rw [co1SpanK_map, List.any_map]
     refine any_mono (fun w _ hw => ?_) hv2
-    exact eq_of_beq hw
+    exact Ops2.eq_unpack hw
   simp only [List.map_cons, List.map_nil] at hv2O
   unfold Ops.co1GenCheck
   dsimp only
@@ -159,11 +163,11 @@ theorem co1GenCheck_of_K {d A B : Nat} {csA csB : List Char} {D : Co1Gen.Data}
     run2K_get hprog2 hexp2 hrB]
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨hn, hprog, ?_, ?_, hpcO, hv2O, planeK_sound hreg hP1, planeK_sound hreg hP2,
-    by rw [List.length_map]; exact hnsl, hprog2, hrA, hrB, eq_of_beq hRA, eq_of_beq hRB⟩
+    by rw [List.length_map]; exact hnsl, hprog2, hrA, hrB, Ops2.eq_unpack hRA, Ops2.eq_unpack hRB⟩
   · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-    exact eq_of_beq hA2
+    exact Ops2.eq_unpack hA2
   · rw [← unpackR_powK (by norm_num), ← unpackR_idF_eq_one]
-    exact eq_of_beq hB3
+    exact Ops2.eq_unpack hB3
 
 end CFSG.KC.OpsF2K
 

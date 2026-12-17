@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.ShapeGenS13
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4Inner
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29H
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -15,44 +17,19 @@ section Four
 
 variable {G : Type} [Group G]
 
-theorem mem_zpowers_invol {v h : G} (hv : v * v = 1) (hh : h ∈ zpowers v) : h = 1 ∨ h = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, hv2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-theorem comm_of_mem_zpowers {v₁ v₂ : G} (h₁ : v₁ * v₁ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁) :
-    ∀ h ∈ zpowers v₁, h * v₂ = v₂ * h := by
-  intro h hh
-  rcases mem_zpowers_invol h₁ hh with rfl | rfl
-  · simp
-  · exact h₁₂
-
-theorem mem_four {v₁ v₂ x : G} (h₁ : v₁ * v₁ = 1) (h₂ : v₂ * v₂ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁)
-    (hx : x ∈ zpowers v₁ ⊔ zpowers v₂) : x = 1 ∨ x = v₁ ∨ x = v₂ ∨ x = v₁ * v₂ := by
-  obtain ⟨h, hh, rfl | rfl⟩ :=
-    B3.S3Sec29H.mem_sup_zpowers h₂ (comm_of_mem_zpowers h₁ h₁₂) hx
-  · rcases mem_zpowers_invol h₁ hh with rfl | rfl
-    · left; rfl
-    · right; left; rfl
-  · rcases mem_zpowers_invol h₁ hh with rfl | rfl
-    · right; right; left; simp
-    · right; right; right; rfl
-
 theorem isElementaryAbelian_four {v₁ v₂ : G} (h₁ : v₁ * v₁ = 1) (h₂ : v₂ * v₂ = 1)
     (h₁₂ : v₁ * v₂ = v₂ * v₁) : CFSG.IsElementaryAbelian 2 ↥(zpowers v₁ ⊔ zpowers v₂) :=
-  B3.S3Sec29H.isElementaryAbelian_sup_zpowers (B3.S3Sec29H.isElementaryAbelian_zpowers h₁) h₂
-    (comm_of_mem_zpowers h₁ h₁₂)
+  B3.S3Sec29H.isElementaryAbelian_sup_zpowers (GLS.C3.Layer1.Thm1G33.elemAbelian_zpowers h₁) h₂
+    (StandardType.RCKK1II.rckp5_comm_of_mem_zpowers h₁ h₁₂)
 
 theorem card_four {v₁ v₂ : G} (h₁ : v₁ * v₁ = 1) (h₂ : v₂ * v₂ = 1) (h₁₂ : v₁ * v₂ = v₂ * v₁)
     (h₁1 : v₁ ≠ 1) (h₂1 : v₂ ≠ 1) (hne : v₁ ≠ v₂) : Nat.card ↥(zpowers v₁ ⊔ zpowers v₂) = 4 := by
   have hnot : v₂ ∉ zpowers v₁ := by
     intro h
-    rcases mem_zpowers_invol h₁ h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ h with h | h
     · exact h₂1 h
     · exact hne h.symm
-  rw [B3.S3Sec29H.card_sup_zpowers h₂ hnot (comm_of_mem_zpowers h₁ h₁₂), Nat.card_zpowers,
+  rw [B3.S3Sec29H.card_sup_zpowers h₂ hnot (StandardType.RCKK1II.rckp5_comm_of_mem_zpowers h₁ h₁₂), Nat.card_zpowers,
     orderOf_eq_prime (by rw [sq]; exact h₁) h₁1]
 
 variable [Finite G]
@@ -69,7 +46,7 @@ theorem sup_centralizer_eq_top_of_gammaAct {v₁ v₂ : G} (h₁ : v₁ * v₁ =
   have hne : v₁ ≠ v₂ := fun h => hc₁₂ (by rw [h, h₂]; exact Subgroup.one_mem _)
   have hEel := isElementaryAbelian_four h₁ h₂ h₁₂
   have hrank : pRank 2 ↥E = 2 := by
-    have h1 := WeakSigGen.card_eq_two_pow_pRank hEel
+    have h1 := GLS.C3.Layer1.Back.card_eq_two_pow_pRank hEel
     rw [card_four h₁ h₂ h₁₂ h₁1 h₂1 hne] at h1
     have h2 : 2 ^ pRank 2 ↥E = 2 ^ 2 := by rw [← h1]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
@@ -77,7 +54,7 @@ theorem sup_centralizer_eq_top_of_gammaAct {v₁ v₂ : G} (h₁ : v₁ * v₁ =
     intro E' hE'
     obtain ⟨b, hbE', hb1⟩ := ShapeGenS13.exists_ne_one_of_one_le_pRank (E := E') (by omega)
     refine ⟨b, hbE', ?_⟩
-    rcases mem_four h₁ h₂ h₁₂ b.2 with h | h | h | h
+    rcases GLS.Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ b.2 with h | h | h | h
     · exact absurd (Subtype.ext h) hb1
     · rw [h]; exact hc₁
     · rw [h]; exact hc₂
@@ -86,7 +63,7 @@ theorem sup_centralizer_eq_top_of_gammaAct {v₁ v₂ : G} (h₁ : v₁ * v₁ =
   refine eq_top_iff.2 (hsup.symm.le.trans ?_)
   refine iSup₂_le fun b hb => ?_
   obtain ⟨hbE, hbZ⟩ := hb
-  rcases mem_four h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
+  rcases GLS.Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
   · exact absurd (Subgroup.one_mem _) hbZ
   · exact le_sup_left.trans le_sup_left
   · exact le_sup_right.trans le_sup_left
@@ -108,7 +85,7 @@ theorem sup_centralizer_eq_top_sl4 {F : Type} [Field F] [Finite F] (hF : ringCha
   · intro a b
     rw [← map_mul, ← map_mul]
     congr 1
-    exact (WeakSigGen.forall_of_isElementaryAbelian hEel).1 _ a.2 _ b.2
+    exact (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hEel).1 _ a.2 _ b.2
   · intro a
     refine ⟨1, one_ne_zero, ?_⟩
     have ha : (a : SL(4, F)) * a = 1 :=
@@ -141,7 +118,7 @@ theorem sup_centralizer_eq_top_su4 {K : Type} [Field K] [Finite K] {p f : ℕ} (
     simp [CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_apply]
   · intro a b
     have hab : (a : ↥(StatedSU 4 (p ^ f) K)) * b = b * a :=
-      (WeakSigGen.forall_of_isElementaryAbelian hEel).1 _ a.2 _ b.2
+      (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hEel).1 _ a.2 _ b.2
     exact congrArg (fun z : ↥(StatedSU 4 (p ^ f) K) => (z : GL (Fin 4) K)) hab
   · intro a
     refine ⟨1, one_pow _, ?_⟩

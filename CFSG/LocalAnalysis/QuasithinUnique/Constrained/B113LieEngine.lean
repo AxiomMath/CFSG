@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -272,15 +274,6 @@ section Transport
 
 variable {X X' : Type*} [Group X] [Group X']
 
-theorem map_symm_map' (e : X ≃* X') (Y : Subgroup X') :
-    (Y.map e.symm.toMonoidHom).map e.toMonoidHom = Y := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa using hy
-  · intro hx
-    exact ⟨e.symm x, ⟨x, hx, rfl⟩, by simp⟩
-
 theorem map_ne_top (e : X ≃* X') {Y : Subgroup X} (hY : Y ≠ ⊤) : Y.map e.toMonoidHom ≠ ⊤ := by
   intro h
   apply hY
@@ -342,13 +335,6 @@ theorem SylowFacts.of_mulEquiv_isSylow {X X' : Type*} [Group X] [Group X'] [Fini
     (hU : IsSylowTwoOf U ⊤) : SylowFacts X U :=
   SylowFacts.of_isSylow (h.map e.symm) hU
 
-theorem isSylowTwoOf_top_of_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 2 X) :
-    IsSylowTwoOf (P : Subgroup X) ⊤ :=
-  ⟨le_top, P.isPGroup, by
-    rw [show ((P : Subgroup X).subgroupOf ⊤).index = (P : Subgroup X).index from
-      Subgroup.relIndex_top_right _]
-    exact P.not_dvd_index⟩
-
 theorem overgroups_of_forall_sylowFacts {X : Type*} [Group X]
     (h : ∀ T : Subgroup X, IsSylowTwoOf T ⊤ → SylowFacts X T) :
     ∀ T Y : Subgroup X, IsSylowTwoOf T ⊤ → T ≤ Y → Y ≠ ⊤ → CharTwo Y :=
@@ -358,16 +344,7 @@ theorem oddAut_of_forall_sylowFacts {X : Type*} [Group X] [Finite X]
     (h : ∀ T : Subgroup X, IsSylowTwoOf T ⊤ → SylowFacts X T) :
     ∀ (P : Sylow 2 X) (α : MulAut X), Odd (orderOf α) → (∀ t ∈ (P : Subgroup X), α t = t) →
       α = 1 :=
-  fun P α hodd hfix => (h P (isSylowTwoOf_top_of_sylow P)).2.2 α hfix hodd
-
-theorem map_one_aut {X : Type*} [Group X] (P : Subgroup X) :
-    P.map (1 : MulAut X).toMonoidHom = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
+  fun P α hodd hfix => (h P (HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P)).2.2 α hfix hodd
 
 theorem map_eq_self_of_odd_of_pair {X : Type*} [Group X] {α : MulAut X} (hodd : Odd (orderOf α))
     {P Q : Subgroup X} (hPQ : P ≠ Q)
@@ -393,7 +370,7 @@ theorem map_eq_self_of_odd_of_pair {X : Type*} [Group X] {α : MulAut X} (hodd :
   have hpow : ∀ k : ℕ, P.map (α ^ (2 * k)).toMonoidHom = P := by
     intro k
     induction k with
-    | zero => simpa using map_one_aut P
+    | zero => simpa using LieType.Chevalley.map_mulAut_one P
     | succ k ih =>
       have h1 : P.map (α ^ (2 * k + 1)).toMonoidHom = Q := by
         rw [hmapα, ih, hswap.1]
@@ -404,7 +381,7 @@ theorem map_eq_self_of_odd_of_pair {X : Type*} [Group X] {α : MulAut X} (hodd :
   obtain ⟨m, hm⟩ := hodd
   have h3 : P.map (α ^ orderOf α).toMonoidHom = P := by
     rw [pow_orderOf_eq_one]
-    exact map_one_aut P
+    exact LieType.Chevalley.map_mulAut_one P
   have h4 : P.map (α ^ orderOf α).toMonoidHom = Q := by
     rw [hm, hmapα, hpow, hswap.1]
   exact hPQ (h3.symm.trans h4)

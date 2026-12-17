@@ -106,13 +106,6 @@ theorem exists_prime_pow_dvd_not_dvd_factorial_D4 {ℓ d : ℕ} (hℓ : ℓ.Prim
     by_contra h'
     exact h31 ⟨h, by omega⟩
 
-theorem pow_pow_add_mul_eq {k : Type*} [Field k] [Finite k] {ℓ m : ℕ}
-    (hk : Nat.card k = ℓ ^ m) (a b : ℕ) (c : k) : c ^ ℓ ^ (m * a + b) = c ^ ℓ ^ b := by
-  have : Fintype k := Fintype.ofFinite k
-  have hq : Fintype.card k = ℓ ^ m := by rw [← Nat.card_eq_fintype_card, hk]
-  have he : ℓ ^ (m * a + b) = (ℓ ^ m) ^ a * ℓ ^ b := by rw [pow_add, pow_mul]
-  rw [he, pow_mul, ← hq, FiniteField.pow_card_pow]
-
 theorem exists_subgroup_card_not_dvd_factorial {G : Type*} [Group G] [Finite G] {N n s e : ℕ}
     (hN : Nat.card G = N) (hs : s.Prime) (hdvd : s ^ e ∣ N) (hn : ¬ s ^ e ∣ n.factorial) :
     ∃ R : Subgroup G, ¬ Nat.card R ∣ n.factorial := by

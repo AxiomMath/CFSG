@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Seven
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Conj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,11 +38,11 @@ theorem comap_le_of_gens {H : Subgroup (adjointGroup .G2 K)} {k : Subfield K}
     rw [hconj, Wg_xp2]
     exact hy
   · show (ordProd c * Wg K) * (xp 7 1 * xp 0 (c 0)) * (ordProd c * Wg K)⁻¹ ∈ H
-    rw [conj_mul_eq, hconj, hconj, Wg_x7, Wg_xp0, hcomm, conj_x3, mul_assoc, ← xp_add]
+    rw [aux_conj_mul, hconj, hconj, Wg_x7, Wg_xp0, hcomm, conj_x3, mul_assoc, ← xp_add]
     rw [mul_one, CharTwo.add_self_eq_zero, xp_zero, mul_one]
     exact hRH 3 (by norm_num) 1 k.one_mem
   · show (ordProd c * Wg K) * (xp 4 1 * xp 0 (c 4)) * (ordProd c * Wg K)⁻¹ ∈ H
-    rw [conj_mul_eq, hconj, hconj, Wg_x4, Wg_xp0, hcomm, conj_x8, hc1]
+    rw [aux_conj_mul, hconj, hconj, Wg_x4, Wg_xp0, hcomm, conj_x8, hc1]
     simp only [mul_zero, add_zero, mul_one, xp_zero, one_mul]
     rw [mul_assoc, ← xp_add, CharTwo.add_self_eq_zero, xp_zero, mul_one]
     exact hRH 8 (by norm_num) 1 k.one_mem
@@ -75,7 +76,7 @@ theorem caseA_full_three {k : Subfield K} (hk : Nat.card k = 2) {d : ℕ} (hd : 
     intro a
     have e1 := hL a
     have e2 := H.mul_mem (H.mul_mem h2 e1) (H.inv_mem h2)
-    rw [conj_mul_eq, x2_x3, x2_x7, one_mul] at e2
+    rw [aux_conj_mul, x2_x3, x2_x7, one_mul] at e2
     have e3 := H.mul_mem (H.inv_mem e1) e2
     rwa [show (xp 3 a * xp 7 (c 0 * a))⁻¹ * (xp 3 a * (xp 7 (c 0 * a) * xp 3 (c 0 * a))) =
       xp 3 (c 0 * a) by group] at e3

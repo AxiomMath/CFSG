@@ -21,29 +21,6 @@ theorem exists_unit_orderOf_eq_three_of_cube_root {L : Type} [Field L] (ω : L)
     linear_combination (ω - 1) * hω
   exact ⟨Units.mk0 ω h0, orderOf_eq_prime h3 fun h => hω1 (by simpa using congrArg Units.val h)⟩
 
-theorem G2_eq_one_of_mem_rootCharStabilizer_three
-    {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 3)
-    {w : WeylGroup .G2} (hw : ∀ i, w ∈ rootCharStabilizer (Pi.mulSingle i ζ)) : w = 1 := by
-  have key : ∀ (v : Fin Tag.G2.rank → ℤ) (i : Fin Tag.G2.rank), (w • v) i ≡ v i [ZMOD 3] := by
-    intro v i
-    have h0 : rootChar (Pi.mulSingle i ζ) (w • v) = rootChar (Pi.mulSingle i ζ) v := hw i v
-    rw [rootChar_mulSingle_eq_zpow, rootChar_mulSingle_eq_zpow, zpow_eq_zpow_iff_modEq,
-      hζ] at h0
-    exact_mod_cast h0
-  have a0 := key g2a g2ia
-  have a1 := key g2a g2ir
-  have r0 := key g2r g2ia
-  have r1 := key g2r g2ir
-  rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
-    ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact eq_one_of_smul h1 h2
-  all_goals
-    exfalso
-    rw [h1] at a0 a1
-    rw [h2] at r0 r1
-    revert a0 a1 r0 r1
-    decide
-
 theorem G2_eq_g2r_of_mem_rootCharKernel_three {L : Type} [Field L]
     {ζ : Lˣ} (hζ : orderOf ζ = 3) {α : Fin Tag.G2.rank → ℤ}
     (hα : α ∈ rootCharKernel (Pi.mulSingle g2ia ζ) ∩ {β | IsRoot .G2 β ∧ 0 < height β}) :
@@ -90,7 +67,7 @@ theorem centralizer_torusTorsion_three_le {L : Type} [Field L]
     fun α hα => G2_eq_g2r_of_mem_rootCharKernel_three hζ hα
   have hur : u ∈ rootSubgroup .G2 L g2r := by
     have := rootSpan_mono hS hu
-    rwa [rootSpan_singleton] at this
+    rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at this
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hur
   rw [canonicalRep_one, mul_one, mul_one] at hz1
   have hfix := (mem_toralCentralizer.1 (hX g2ir)).2

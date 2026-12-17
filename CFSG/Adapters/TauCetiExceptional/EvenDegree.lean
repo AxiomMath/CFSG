@@ -32,15 +32,15 @@ theorem false_of_pow_eq_linear (E : Subfield L) [Finite E] {n : ℕ} (hn : 3 ≤
   have hc := congrArg (fun Q : L[X] => Q.coeff n) h0
   have hn1 : n ≠ 1 := by omega
   have hn2 : n ≠ 2 := by omega
-  simp [hP, coeff_X_pow, coeff_C_mul, coeff_X, hn1.symm, hn2] at hc
+  simp [hP, coeff_X_pow, coeff_C_mul, coeff_X, hn1, hn2] at hc
 
 theorem xOp_entry_neg_inl
     (i : Fin τ.rank) (d : L) :
     xOp τ L i d (Finsupp.single (Sum.inr ⟨-Pi.single i 1, isRoot_neg_single τ i⟩) 1)
       (Sum.inl i) = d := by
-  rw [← BigCell.rootVec_eq_single (isRoot_neg_single τ i), BigCell.xOp_rootVec_neg_single',
-    BigCell.rootVec_eq_single (isRoot_neg_single τ i),
-    BigCell.rootVec_eq_single (isRoot_single τ i), hVec]
+  rw [← LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i), LieType.Chevalley.xOp_rootVec_neg_single',
+    LieType.Chevalley.rootVec_eq_single (isRoot_neg_single τ i),
+    LieType.Chevalley.rootVec_eq_single (isRoot_single τ i), hVec]
   simp
 
 theorem false_of_conj_xUnit_pow
@@ -67,7 +67,7 @@ theorem false_of_conj_xUnit_pow
         T (xCoeff τ L i 1) v b * c + T (xCoeff τ L i 2) v b * (c : L) ^ 2 := by
     intro c b h1
     rw [← hTx c, hTq]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Finsupp.add_apply, Finsupp.smul_apply,
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, add_apply, smul_apply,
       smul_eq_mul, h1, zero_add]
     ring
   rcases hm3 with hm3 | hm2

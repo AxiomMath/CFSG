@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,30 +30,6 @@ theorem mem_l34gImg {E X : Subgroup G} {a : MulAut ↥E} :
       rw [Subgroup.mem_map]
       exact ⟨⟨g, hg⟩, by rwa [Subgroup.mem_subgroupOf], rfl⟩
     exact this
-
-theorem l34gAct_apply {E : Subgroup G} {g : G} (hg : g ∈ normalizer (E : Set G)) (e : ↥E) :
-    ((E.normalizerMonoidHom ⟨g, hg⟩ e : ↥E) : G) = g * e * g⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe E ⟨g, hg⟩ e
-
-theorem l34gAct_eq_one_iff {E : Subgroup G} {g : G} (hg : g ∈ normalizer (E : Set G)) :
-    E.normalizerMonoidHom ⟨g, hg⟩ = 1 ↔ ∀ e ∈ E, g * e = e * g := by
-  constructor
-  · intro h e he
-    have h2 : E.normalizerMonoidHom ⟨g, hg⟩ ⟨e, he⟩ = ⟨e, he⟩ := by
-      rw [h]
-      rfl
-    have h3 : g * e * g⁻¹ = e := by
-      have h4 := congrArg Subtype.val h2
-      rw [l34gAct_apply hg] at h4
-      exact h4
-    calc g * e = (g * e * g⁻¹) * g := by group
-      _ = e * g := by rw [h3]
-  · intro h
-    ext e
-    rw [l34gAct_apply hg]
-    change g * (e : G) * g⁻¹ = (e : G)
-    rw [h e e.2]
-    group
 
 theorem l34gImg_mono {E X Y : Subgroup G} (h : X ≤ Y) : l34gImg E X ≤ l34gImg E Y := by
   exact Subgroup.map_mono (Subgroup.subgroupOf_mono (normalizer (E : Set G)) h)
@@ -122,13 +99,13 @@ theorem l34gImg_conjugate {E X : Subgroup G} {g : G} (hg : g ∈ normalizer (E :
       l34gImg E (CFSG.conjugate X g) := by
   apply le_antisymm
   · intro b hb
-    rw [sec63P_mem_conjugate_iff] at hb
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb
     obtain ⟨x, hxN, hxX, hxa⟩ := (mem_l34gImg (E := E) (X := X)).mp hb
     have hgm : g⁻¹ * x * g ∈ normalizer (E : Set G) :=
       (normalizer (E : Set G)).mul_mem
         ((normalizer (E : Set G)).mul_mem ((normalizer (E : Set G)).inv_mem hg) hxN) hg
     have hmem : g⁻¹ * x * g ∈ CFSG.conjugate X g := by
-      rw [sec63P_mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have hx : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
       rw [hx]
       exact hxX
@@ -147,9 +124,9 @@ theorem l34gImg_conjugate {E X : Subgroup G} {g : G} (hg : g ∈ normalizer (E :
   · intro b hb
     obtain ⟨y, hyN, hyX, hyb⟩ :=
       (mem_l34gImg (E := E) (X := CFSG.conjugate X g)).mp hb
-    rw [sec63P_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rw [← hyb]
-    have hzX : g * y * g⁻¹ ∈ X := sec63P_mem_conjugate_iff.mp hyX
+    have hzX : g * y * g⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hyX
     have hzN : g * y * g⁻¹ ∈ normalizer (E : Set G) :=
       (normalizer (E : Set G)).mul_mem
         ((normalizer (E : Set G)).mul_mem hg hyN) ((normalizer (E : Set G)).inv_mem hg)
@@ -170,7 +147,7 @@ theorem l34gImg_self (E : Subgroup G) :
       E.normalizerMonoidHom ⟨(e : G), he⟩ = MulAut.conj e := by
     intro e he
     ext x
-    rw [l34gAct_apply he]
+    rw [coe_normalizerMonoidHom_apply he]
     rfl
   apply le_antisymm
   · intro a ha

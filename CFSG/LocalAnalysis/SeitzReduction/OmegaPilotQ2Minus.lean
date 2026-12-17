@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Main
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Tori
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandardAniso
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,7 +142,7 @@ theorem omegaMinusTwoInput_of_inputs (hpos : OmegaMinusTwoPositionInput)
     (hfield : OmegaMinusTwoRowInput .field) (hswap : OmegaMinusTwoRowInput .swap) :
     OmegaMinusTwoInput := by
   intro G _ _ L hset n hn K _ _ _ b c hirr hK2 e t ht hKt
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hnn := hpos G L hset n hn K b c hirr hK2 e t htC ht
   rcases (show n = 5 ∨ 6 ≤ n by omega) with rfl | h6
   · exact h10 G L hset K b c hirr hK2 e t ht hKt hnn

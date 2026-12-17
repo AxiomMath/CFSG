@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D51
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,40 +20,12 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  have h : B6.conjSub g (A ⊔ B) = A ⊔ B := by
-    rw [OrderIso.map_sup, B6.conjSub_eq_self hA, B6.conjSub_eq_self hB]
-  exact h
-
-theorem mem_normalizer_blockU {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer (blockU L : Set G) := by
-  have hQ : g ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) := normalizer_le_normalizer_pCoreOf 2 L hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg hQ ⊢
-  show Subgroup.map (MulAut.conj g).toMonoidHom ⁅pCoreOf 2 L, L⁆ = ⁅pCoreOf 2 L, L⁆
-  rw [Subgroup.map_commutator]
-  exact congrArg₂ (fun A B => ⁅A, B⁆) hQ hg
-
 theorem blockU_le {L : Subgroup G} : blockU L ≤ L := by
   rw [blockU, Subgroup.commutator_le]
   intro g₁ hg₁ g₂ hg₂
   have hg₁L : g₁ ∈ L := pCoreOf_le 2 L hg₁
   rw [commutatorElement_def]
   exact L.mul_mem (L.mul_mem (L.mul_mem hg₁L hg₂) (inv_mem hg₁L)) (inv_mem hg₂)
-
-theorem blockU_le_pCoreOf {L : Subgroup G} : blockU L ≤ pCoreOf 2 L := by
-  rw [blockU, Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  have hg₁' : g₁ ∈ pCoreOf 2 L := hg₁
-  have h1 : g₂ * g₁⁻¹ * g₂⁻¹ ∈ pCoreOf 2 L :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 L hg₂) _).mp (inv_mem hg₁')
-  have h2 := mul_mem hg₁' h1
-  have e : ⁅g₁, g₂⁆ = g₁ * (g₂ * g₁⁻¹ * g₂⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  exact h2
 
 theorem mem_normalizer_of_le_centralizer {P C : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.centralizer (C : Set G)) (hP : P ≤ C) :
@@ -138,7 +113,7 @@ theorem exists_closing_subgroup {L S T YL YC : Subgroup G} {t₁ : G}
       simpa using h
   have hSW : S ≤ Subgroup.normalizer ((U ⊔ U' : Subgroup G) : Set G) := by
     intro x hx
-    refine mem_normalizer_sup (hNU (hS hx)) ?_
+    refine mem_normalizer_sup_of_mem (hNU (hS hx)) ?_
     apply mem_normalizer_conjSub_of_conj
     have h1 : t₁⁻¹ * x * t₁ ∈ S := by
       have := (Subgroup.mem_normalizer_iff.mp (inv_mem (hTS ht₁)) x).mp hx
@@ -161,9 +136,9 @@ theorem exists_closing_subgroup {L S T YL YC : Subgroup G} {t₁ : G}
       have e : t₁ * (t₁⁻¹ * x) = x := by group
       rwa [e] at h2
   refine ⟨U ⊔ U', fun h => hU0 (le_bot_iff.mp (h ▸ le_sup_left)),
-    (pCoreOf_isPGroup 2 (YL ⊔ YC)).to_le hWle, fun g hg => mem_normalizer_sup (hLU hg) (hLU' hg),
-    hTW, sup_le (fun g hg => mem_normalizer_sup (hLU (hYLL hg)) (hYLU' hg)) fun g hg =>
-      mem_normalizer_sup (hYCU hg) (hYCU' hg)⟩
+    (pCoreOf_isPGroup 2 (YL ⊔ YC)).to_le hWle, fun g hg => mem_normalizer_sup_of_mem (hLU hg) (hLU' hg),
+    hTW, sup_le (fun g hg => mem_normalizer_sup_of_mem (hLU (hYLL hg)) (hYLU' hg)) fun g hg =>
+      mem_normalizer_sup_of_mem (hYCU hg) (hYCU' hg)⟩
 
 omit [Finite G] in
 theorem mem_or_mem_of_relIndex_eq_two {S T : Subgroup G} (hidx : S.relIndex T = 2) {t x : G}

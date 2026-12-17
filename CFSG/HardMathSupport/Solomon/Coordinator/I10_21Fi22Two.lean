@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21D4
 public import Certificates.Certificate13501
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -16,7 +18,7 @@ theorem i1021_transport_elemAbelian {G F : Type*} [Group G] [Group F] {p : ℕ} 
     (hEJ : E ≤ J) (hE : IsElemAbelian p E) (f : F ≃* J) :
     ∃ V : Subgroup F, IsElemAbelian p V ∧ Nat.card V = Nat.card E := by
   refine ⟨(E.subgroupOf J).map f.symm.toMonoidHom, ?_, ?_⟩
-  · exact CFSG.SectionRank.isElemAbelian_map (i1021_isElemAbelian_subgroupOf hE J) _
+  · exact CFSG.SectionRank.isElemAbelian_map (Open.IsElemAbelian.subgroupOf hE J) _
   · rw [Subgroup.card_map_of_injective f.symm.injective,
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEJ).toEquiv)]
 
@@ -83,7 +85,7 @@ theorem i1021_J_two_rank_five :
   · rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact i1021_fi22_u_mem i
-  · refine i1020_isElemAbelian_closure ?_ ?_
+  · refine Open.IsElemAbelian.closure_of_commute ?_ ?_
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact hcomm i j
     · rintro _ ⟨i, rfl⟩

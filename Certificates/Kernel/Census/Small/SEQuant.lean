@@ -26,7 +26,7 @@ theorem enc_dec (c : Nat) : (SE.dec c).enc = c % 512 := by
   simp only [SE.enc, SE.dec, Fin.val_ofNat, ZMod.val_natCast]
   omega
 
-theorem se_eq_iff (a b : SE) : a = b ↔ a.enc = b.enc := ⟨fun h => h ▸ rfl, enc_inj⟩
+theorem se_eq_iff (a b : SE) : a = b ↔ a.enc = b.enc := ⟨fun h => h ▸ rfl, Good.enc_inj⟩
 
 theorem enc_mulS (a b : SE) : (a * b).enc = mulS a.enc b.enc := (mulS_enc a b).symm
 

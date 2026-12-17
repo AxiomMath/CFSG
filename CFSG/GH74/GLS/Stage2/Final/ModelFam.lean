@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelType
 public import CFSG.GH74.GLS.Stage2.Final.ModelH2Facts
 public import CFSG.GH74.GLS.Stage2.Final.ModelCenter
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,7 +36,7 @@ theorem goodModel_lin {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (h5 :
   quat := by
     obtain ⟨a, b, hab⟩ :=
       (CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices
-        (ringChar_ne_two_of_two_ne_zero h2)).1
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)).1
     exact ⟨a, b, hab, rhoQ_mem_H2_lin hab⟩
   qs := ModelH2.h2_quasisimple_lin F h5
   center2 := ModelH2.h2_center_two_lin F
@@ -45,11 +47,11 @@ theorem goodModel_uni {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
     GoodModel (ModelData.uni hF) where
   two_ne_zero := by
     have hF' : Nat.card F = p ^ (2 * f) := by rw [hF, ← pow_mul, mul_comm]
-    exact CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow (Fact.out : p.Prime) hp2 hF'
+    exact two_ne_zero_of_card_eq (Fact.out : p.Prime) hp2 hF'
   odd_index := by
     have hF' : Nat.card F = p ^ (2 * f) := by rw [hF, ← pow_mul, mul_comm]
     have h2 : (2 : F) ≠ 0 :=
-      CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow (Fact.out : p.Prime) hp2 hF'
+      two_ne_zero_of_card_eq (Fact.out : p.Prime) hp2 hF'
     exact odd_index_Nsub _ h2 (ModelOrd.odd_index_uni hF hp2)
   quat := exists_rhoQ_uni hF hp2
   qs := ModelH2.h2_quasisimple_uni hF h5
@@ -68,16 +70,6 @@ theorem exists_uni_params {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.ca
   obtain ⟨f, -, hqf⟩ := (Nat.dvd_prime_pow hpp).1 hdvd
   exact ⟨p, f, hfp, hp, hqf⟩
 
-theorem two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro hc
-  have := FiniteField.even_card_iff_char_two.1 hc
-  rw [← Nat.card_eq_fintype_card] at this
-  obtain ⟨k, hk⟩ := h
-  omega
-
 theorem cases_IsSp4L4U4 {K : Type} [Group K] {q : ℕ} (hq : Odd q) (h5 : 5 ≤ q)
     (hK : IVK.IsSp4L4U4 K q) :
     (∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧
@@ -91,10 +83,10 @@ theorem cases_IsSp4L4U4 {K : Type} [Group K] {q : ℕ} (hq : Odd q) (h5 : 5 ≤ 
         Nonempty (K ≃* PG (ModelData.uni hF))) := by
   rcases hK with ⟨F, iF, fF, hF, ⟨e⟩⟩ | ⟨h4, ⟨h1, F, iF, fF, hF, ⟨e⟩⟩ | ⟨h1, -⟩⟩ |
       ⟨h4, ⟨h1, -⟩ | ⟨-, F, iF, fF, hF, ⟨e⟩⟩⟩
-  · have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact hq)
+  · have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hF]; exact hq)
     exact Or.inl ⟨F, iF, fF, hF, goodModel_sp h2 (by rw [hF]; exact h5), zsTwo_sp,
       ⟨e.trans (ModelSp.spEquiv F)⟩⟩
-  · have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact hq)
+  · have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hF]; exact hq)
     have hF4 : Nat.card F % 4 = 3 := by rw [hF]; exact h4
     exact Or.inr (Or.inl ⟨F, iF, fF, hF, h4, goodModel_lin h2 (by rw [hF]; exact h5),
       zsTwo_lin hF4, ⟨show K ≃* PG (ModelData.lin F) from e⟩⟩)

@@ -5,7 +5,9 @@ public import Certificates.Data.Kernel.Spor.WordsTxt
 public import Certificates.Data.CFSGNative.Perm.Chain
 import Aesop.BuiltinRules
 import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.RelClasses
 import Mathlib.Tactic.Attr.Core
@@ -37,9 +39,6 @@ theorem decW_eq (W : Nat) : ∀ L, decW W L = decFrom W 0 L
   | 0 => rfl
   | L + 1 => by rw [decW, decW_eq W L, decFrom, Nat.zero_add]
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem step_eq (TT UU : Nat → Nat → Nat) (c v : Nat) :
     nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0), TT (Nat.shiftRight c (nat_lit 1)) v,
       UU (Nat.shiftRight c (nat_lit 1)) v) = GZ TT UU (letterOfCode c) v := by
@@ -68,7 +67,7 @@ theorem trace_gen (TT UU : Nat → Nat → Nat) (W : Nat) : ∀ (L k v : Nat),
   | 0, k, v => rfl
   | L + 1, k, v => by
     simp only []
-    rw [strictN_eq', strictN_eq', trace_gen TT UU W L (k + 1), decFrom_succ, List.foldr_append,
+    rw [QMdlK.strictN_q, QMdlK.strictN_q, trace_gen TT UU W L (k + 1), decFrom_succ, List.foldr_append,
       List.foldr_cons, List.foldr_nil, step_eq]
     congr 3
     have h15 : (15 : Nat) = 2 ^ 4 - 1 := rfl
@@ -240,3 +239,49 @@ theorem tupleEq_iff {a b : Array Nat} :
 end CFSG.KS.TW
 
 end
+
+namespace CFSG.KS.Fi22L
+open CFSG.KS
+open CFSG.KS.TW
+open CFSG.Sporadic.Th.Native
+
+public theorem TR_ext {n : Nat} {t u : Table} {f : Nat → Nat} (ht : TR n t f) (hu : TR n u f) : t = u := by
+  apply Array.ext (by rw [ht.1, hu.1])
+  intro i hi1 hi2
+  have hi : i < n := by rw [← ht.1]; exact hi1
+  have e1 := (ht.2 i hi).1
+  have e2 := (hu.2 i hi).1
+  unfold ap at e1 e2
+  rw [getElem!_pos _ i hi1] at e1
+  rw [getElem!_pos _ i hi2] at e2
+  exact UInt32.toNat_inj.mp (e1.trans e2.symm)
+
+end CFSG.KS.Fi22L
+
+namespace CFSG.KC.Co2Eleven.Snd
+open CFSG.KS
+open CFSG.KS.TW
+open CFSG.Sporadic.Th.Native
+
+public theorem tr_congr {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f)
+    (e : ∀ x < n, f x = g x) : TR n t g :=
+  ⟨h.1, fun i hi => by rw [← e i hi]; exact h.2 i hi⟩
+
+end CFSG.KC.Co2Eleven.Snd
+
+namespace CFSG.KS.RelTR
+open CFSG.KS.TW
+open CFSG.Sporadic.Th.Native
+
+public theorem compT_TR {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g) :
+    TR n (compT n P Q) fun x => f (g x) := by
+  refine ⟨by simp [compT], fun i hi => ?_⟩
+  obtain ⟨hg, hgl⟩ := hQ.2 i hi
+  obtain ⟨hf, hfl⟩ := hP.2 (g i) hgl
+  refine ⟨?_, hfl⟩
+  unfold ap compT
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
+  unfold ap at hg hf
+  rw [hg, hf]
+
+end CFSG.KS.RelTR

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3PGLAbs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3PGLElement
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CoverConsumers
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3Involution
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_pgl_u {X : Type} [Group X] [Finite X]
   have hv0 : v 0 ≠ 0 := fun h0 => haF₁ (hF₁eq ▸ hk.phi_mem_F1 h0)
   have ha_ne : hk.phi v ∉ center X := fun hmem => haF₁ (hF₁eq ▸ hZF₁ hmem)
   have ha3 : hk.phi v ^ 3 ∈ center X := by
-    have h3 := (isElementaryAbelian_iff.1 hk.isElementaryAbelian_F0).2 _ haF
+    have h3 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hk.isElementaryAbelian_F0).2 _ haF
     rw [h3]; exact Subgroup.one_mem _
   obtain ⟨u, huk, hu8, huD, hune⟩ := hk.exists_u hcard v hv0
   obtain ⟨I, hIC, hIperf, heI, hImax, hC3240, hD9, hDI, hDcomm, hCeq⟩ :=
@@ -265,7 +266,7 @@ theorem exists_pgl29_u {X : Type} [Group X] [Finite X]
       IsPGL29 (I ⊔ zpowers u) I := by
   have ha_ne : a ∉ center X := fun hmem => haF₁ (hZF₁ hmem)
   have ha3 : a ^ 3 ∈ center X := by
-    have h3 := (isElementaryAbelian_iff.1 hF).2 _ ⟨a, haF, rfl⟩
+    have h3 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hF).2 _ ⟨a, haF, rfl⟩
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
     exact h3
   obtain ⟨u, I, h1, h2, h3, h4, h5', h6, h7, h8, h9⟩ :=

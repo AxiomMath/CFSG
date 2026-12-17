@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119Loc
 import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Models.PGL
+import CFSG.Shared.LieType.Steinberg.CentralExt.GriessClassical
 
 public section
 
@@ -92,7 +95,7 @@ theorem conj_embK (Ψ : K ≃* projectiveSL 3 F) {g : G} (hg : g ∈ Subgroup.no
   rw [h1]
   simp only [embK, MonoidHom.comp_apply, Subgroup.coe_subtype, MulEquiv.coe_toMonoidHom,
     MulEquiv.symm_apply_apply]
-  exact (Sec4.normalizerMonoidHom_apply_coe hg (Ψ.symm z)).symm
+  exact (StandardType.GGRootNorm.coe_normalizerMonoidHom hg (Ψ.symm z)).symm
 
 @[expose] noncomputable def torusIn (Ψ : K ≃* projectiveSL 3 F) (p : ℕ) : Subgroup G :=
   (torSub p F).map (embK Ψ)
@@ -152,7 +155,7 @@ variable {G : Type} [Group G] [Finite G] {A K : Subgroup G} {F : Type} [Field F]
 
 omit [Finite G] in
 theorem torusIn_isElemAbelian (hp : p.Prime) : IsElemAbelian p (torusIn Ψ p) :=
-  Item2119End5Proof.isElemAbelian_map
+  LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map
     ⟨⟨⟨fun a b => Subtype.ext (torSub_comm _ a.2 _ b.2)⟩⟩, torSub_pow_eq_one hp⟩ (embK Ψ)
 
 omit [Finite G] in
@@ -205,7 +208,7 @@ theorem eq_torusIn [Finite F] (hp : p.Prime) (hp3 : p ≠ 3) (hpF : p ∣ Nat.ca
     congr 1
     apply Subtype.ext
     have hya : a * (y : G) = (y : G) * a := Subgroup.mem_centralizer_iff.mp (hP'C hy) a haA
-    rw [Sec4.normalizerMonoidHom_apply_coe haN]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom haN]
     calc a * (y : G) * a⁻¹ = (y : G) * a * a⁻¹ := by rw [hya]
       _ = (y : G) := by group
   have hPb : Pbar = torSub p F :=
@@ -225,16 +228,6 @@ theorem eq_torusIn [Finite F] (hp : p.Prime) (hp3 : p ≠ 3) (hpF : p ∣ Nat.ca
     have hy' : (y : G) ∈ P' := Subgroup.mem_subgroupOf.mp hy
     simpa [embK] using hy'
 
-
-theorem mem_normalizer_of_conj_mem {U : Subgroup G} {x : G} (h : ∀ u ∈ U, x * u * x⁻¹ ∈ U) :
-    x ∈ Subgroup.normalizer (U : Set G) := by
-  have hle : U.map (MulAut.conj x).toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have heq : U.map (MulAut.conj x).toMonoidHom = U :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
 
 @[expose] def mulOfCommute (P Q : Subgroup G) (h : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) :
     Subgroup G where
@@ -370,7 +363,7 @@ theorem le_of_centralizes [Finite F] [CharP F 2] (hp : p.Prime) (hp3 : 3 < p)
     rw [← map_pow, h1, map_one]
   have hxU : ∀ x ∈ P, x ∈ Subgroup.normalizer (U : Set G) := by
     intro x hx
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro u hu
     obtain ⟨r, hr, rfl⟩ := mem_rootIn.mp hu
     rw [conj_embK Ψ (hCK (hPC hx)) r]
@@ -379,7 +372,7 @@ theorem le_of_centralizes [Finite F] [CharP F 2] (hp : p.Prime) (hp3 : 3 < p)
     intro y hy
     obtain ⟨z, hz, rfl⟩ := mem_torusIn.mp hy
     obtain ⟨a, b, c, h, ha, hb, hc, rfl⟩ := (mem_torSub_iff hp).mp hz
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro u hu
     obtain ⟨r, hr, rfl⟩ := mem_rootIn.mp hu
     refine mem_rootIn.mpr ⟨_, proj_diagSL_conj_mem_rootSub a b c h hr, ?_⟩
@@ -462,11 +455,6 @@ section Theta
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exceptionalOrders_PSL_three {n : ℕ} (hn : 3 ≤ n) :
-    Blueprint.Multiplier.exceptionalOrders .PSL 3 2 n = (1, 1) := by
-  unfold Blueprint.Multiplier.exceptionalOrders
-  split <;> first | rfl | (simp_all)
-
 theorem theta_eq_bot_of_lthree
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {K : Subgroup G} (hq : CFSG.IsQuasisimple K) {n : ℕ} (hn : 3 ≤ n)
@@ -483,10 +471,10 @@ theorem theta_eq_bot_of_lthree
     refine ⟨Nat.prime_two, by omega, ?_⟩
     change 2 ≤ 3 ∧ (3, 2 ^ n) ≠ (2, 2) ∧ (3, 2 ^ n) ≠ (2, 3)
     exact ⟨by norm_num, by simp, by simp⟩
-  have hm := KFacts.KS21Mult.lieModel_projSL hadm
+  have hm := PGLModel.lieModel_projSL hadm
   have hdvd := Item221Proof.card_center_dvd_table hGA hq.1 eZ hm
   have hex : Blueprint.Multiplier.exceptionalOrders .PSL 3 2 n = (1, 1) :=
-    exceptionalOrders_PSL_three hn
+    Sec15.ThmC.thmcm2_exceptional_psl hn
   have hgen : Blueprint.Multiplier.genericOrders .PSL 3 2 n = (Nat.gcd 3 (2 ^ n - 1), 1) := rfl
   rw [hex, hgen] at hdvd
   have h3 : Nat.card (Subgroup.center K) ∣ 3 := by

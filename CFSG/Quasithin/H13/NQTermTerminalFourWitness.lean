@@ -38,7 +38,7 @@ theorem card_le_four_mul_card_inf_pCore {G : Type*} [Group G] [Finite G] {H E : 
       apply Subtype.ext
       rw [Subgroup.coe_pow, Subgroup.coe_one, ← hx, ← map_pow, hE2, map_one]⟩
   obtain ⟨k, hk⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 φ.range).exists_card_eq
-  have hk2 : k ≤ 2 := (CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two φ.range hR hk).trans hm2
+  have hk2 : k ≤ 2 := (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two φ.range hR hk).trans hm2
   have h2 : Nat.card φ.range ≤ 4 := by
     rw [hk]
     calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
@@ -119,7 +119,7 @@ theorem nq_terminal_irreducible_four_witness {T L M : Subgroup G} (h : QTNQ T L 
     rw [hcard] at h1
     omega
   have hconjH : ∀ x ∈ H, CFSG.conjugate U x ≤ H := fun x hx =>
-    CFSG.GroupTheory.conjugate_le_of_mem (hUT.trans hTH) hx
+    ASVolI.burnsideJ4_conjugate_le (hUT.trans hTH) hx
   obtain ⟨g, hgT, hgQ⟩ : ∃ g : G, CFSG.conjugate U g ≤ T ∧ ¬ CFSG.conjugate U g ≤ Q := by
     by_contra hall
     push Not at hall
@@ -157,10 +157,10 @@ theorem nq_terminal_irreducible_four_witness {T L M : Subgroup G} (h : QTNQ T L 
     have hA₀p : IsPGroup 2 (CFSG.conjugate U g) := hUp.map _
     obtain ⟨y, hyY, hyM⟩ := (SteinbergCC.perfect_two_extension_conjugate_escape hYH hYn hYp hHY
       hsimple hnab hA₀H hA₀p hgQ).2 hYM
-    rw [CFSG.GroupTheory.conjugate_conjugate] at hyM
+    rw [A7.conjugate_conjugate_eq_conjugate_mul] at hyM
     have hA₁H : CFSG.conjugate U (g * y) ≤ H := by
-      rw [← CFSG.GroupTheory.conjugate_conjugate]
-      exact CFSG.GroupTheory.conjugate_le_of_mem hA₀H (hYH hyY)
+      rw [← A7.conjugate_conjugate_eq_conjugate_mul]
+      exact ASVolI.burnsideJ4_conjugate_le hA₀H (hYH hyY)
     have hA₁p : IsPGroup 2 (CFSG.conjugate U (g * y)) := hUp.map _
     have hne : CFSG.conjugate U (g * y) ≠ U := fun he => hyM (by rw [he]; exact hUM)
     have hpg : IsPGroup 2 (U ⊔ CFSG.conjugate U (g * y) : Subgroup G) :=

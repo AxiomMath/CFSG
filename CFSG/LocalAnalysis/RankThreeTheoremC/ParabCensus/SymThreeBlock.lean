@@ -73,7 +73,7 @@ theorem exists_inv_noncomm_of_su {X : Type} [Group X] [Finite X]
   have hQfac : Nat.card Q = 2 ^ (Nat.card X).factorization 2 := by
     rw [hQcard, hXcard]
     have h216 : (216 : ℕ) = 2 ^ 3 * 27 := by norm_num
-    rw [h216, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h216, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 27)]
     norm_num

@@ -14,7 +14,7 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 @[expose] def blkF (k : ℕ) (b : Array ℕ) (p : Fin 1408) : Option (Fin k) :=
   if h : b[p.val]! < k then some ⟨b[p.val]!, h⟩ else none
 
-private theorem ap_eq_val {T : Table} {g : Equiv.Perm (Fin 1408)} (hT : Rep 1408 T g)
+public theorem ap_eq_val {T : Table} {g : Equiv.Perm (Fin 1408)} (hT : Rep 1408 T g)
     (p : Fin 1408) : ap T p.val = (g p).val := by
   rw [hT p.val p.2, idx_of_lt g p.2, Equiv.Perm.smul_def]
 
@@ -22,7 +22,7 @@ theorem blkMapOK_spec {k : ℕ} {b : Array ℕ} {T L : Table} {g : Equiv.Perm (F
     {π : Equiv.Perm (Fin k)} (hT : Rep 1408 T g) (hL : Rep k L π)
     (h : blkMapOK k b T L = true) (p : Fin 1408) :
     blkF k b (g p) = (blkF k b p).map π := by
-  have hp := allIn_eq_true.1 h p.val (Nat.zero_le _) p.2
+  have hp := KS.PK.mth_allIn_iff.1 h p.val (Nat.zero_le _) p.2
   rw [ap_eq_val hT p] at hp
   by_cases hbp : b[p.val]! < k
   · rw [ite_eq_left hbp, beq_iff_eq] at hp
@@ -41,7 +41,7 @@ theorem blkMapOK_spec {k : ℕ} {b : Array ℕ} {T L : Table} {g : Equiv.Perm (F
 theorem blkTrivOK_spec {k : ℕ} {b : Array ℕ} {T : Table} {g : Equiv.Perm (Fin 1408)}
     (hT : Rep 1408 T g) (h : blkTrivOK b T = true) (p : Fin 1408) :
     blkF k b (g p) = blkF k b p := by
-  have hp := allIn_eq_true.1 h p.val (Nat.zero_le _) p.2
+  have hp := KS.PK.mth_allIn_iff.1 h p.val (Nat.zero_le _) p.2
   rw [ap_eq_val hT p, beq_iff_eq] at hp
   simp only [blkF, hp]
 
@@ -59,7 +59,7 @@ private theorem b_eq_of_blkF_eq {k : ℕ} {b : Array ℕ} (hbk : ∀ p : Fin 140
 theorem blkTrivOK_of_fix {k : ℕ} {b : Array ℕ} (hbk : ∀ p : Fin 1408, b[p.val]! ≤ k) {T : Table}
     {g : Equiv.Perm (Fin 1408)} (hT : Rep 1408 T g) (h : ∀ p, blkF k b (g p) = blkF k b p) :
     blkTrivOK b T = true := by
-  rw [blkTrivOK, allIn_eq_true]
+  rw [blkTrivOK, KS.PK.mth_allIn_iff]
   intro p _ hp
   have h1 := ap_eq_val hT ⟨p, hp⟩
   have h2 := b_eq_of_blkF_eq hbk (h ⟨p, hp⟩)
@@ -184,7 +184,7 @@ theorem trivInjOK_iff {k : ℕ} {b : Array ℕ} (hbk : ∀ p : Fin 1408, b[p.val
   refine hL.forall_iff _ (fun g => (∀ p : Fin 1408, blkF k b (g p) = blkF k b p) → g = 1) ?_
   intro x g hx
   have hid : tblEq 1408 x (idT 1408) = true ↔ g = 1 :=
-    tblEq_iff_eq hx (Rep.idT (by norm_num))
+    KS.Tbl.tblEq_iff_eq hx (Rep.idT (by norm_num))
   constructor
   · intro h hfix
     have htriv := blkTrivOK_of_fix hbk hx hfix
@@ -203,7 +203,7 @@ theorem sqOneOK_iff {L : Array Table} {S : Set (Equiv.Perm (Fin 1408))} (hL : Is
     sqOneOK (idT 1408) L = true ↔ ∀ g ∈ S, g * g = 1 := by
   refine hL.forall_iff _ (fun g => g * g = 1) ?_
   intro x g hx
-  exact tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num))
+  exact KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num))
 
 theorem sqInOK_iff {L V : Array Table} {S T : Set (Equiv.Perm (Fin 1408))} (hL : IsEnumSet 1408 L S)
     (hV : IsEnumSet 1408 V T) : sqInOK L V = true ↔ ∀ g ∈ S, g * g ∈ T := by

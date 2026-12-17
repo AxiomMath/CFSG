@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +45,7 @@ theorem sol78UMoves_of_cond {G : Type} [Group G] {L : Subgroup G} {u : G}
   obtain ⟨x, hx⟩ := h ⟨u, huL⟩ hu' _ hαα
   refine ⟨x, x.2, ?_⟩
   have e1 := congrArg Subtype.val hx
-  rw [normalizerMonoidHom_coe] at e1
+  rw [coe_normalizerMonoidHom_apply] at e1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e1
   calc (x * u * (x : G)⁻¹ : G) * s = (s * ((x : G) * u * (x : G)⁻¹) * s⁻¹) * s := by rw [e1]
     _ = s * ((x : G) * u * (x : G)⁻¹) := by group
@@ -60,7 +62,7 @@ theorem outer2_row_not_standard (s : TauCeti.SporadicName) (hchain : Sol78Chain 
   obtain ⟨L', K, t, u, hStd', hL', h⟩ := hchain G L hStd hL
   obtain ⟨e⟩ := hL'
   have := h.simpleL
-  have hZ : center L' = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L' = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have hq : IsSporadic (L' ⧸ center L') s :=
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
   have hS : ∀ S : Sylow 2 (centralizer (L' : Set G)), Nat.card S = 2 := fun S =>

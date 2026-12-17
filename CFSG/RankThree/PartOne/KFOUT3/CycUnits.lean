@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -69,12 +70,6 @@ noncomputable def qCRT [CharP K 2] : Qring K ≃+* K × Lring K := by
     ((Ideal.quotientMulEquivQuotientProd _ _ hcop).trans (RingEquiv.prodCongr e1 (RingEquiv.refl _)))
 
 theorem natDegree_quad : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-
-theorem quad_ne_zero' : (X ^ 2 + X + 1 : K[X]) ≠ 0 := by
-  intro h
-  have := natDegree_quad (K := K)
-  rw [h, natDegree_zero] at this
-  exact absurd this (by norm_num)
 
 theorem finite_Lring [Finite K] : Finite (Lring K) := by
   have : Module.Finite K (Lring K) := Module.Finite.of_basis (AdjoinRoot.powerBasis quad_ne_zero').basis
@@ -167,7 +162,7 @@ theorem exists_threeElts_cyclic [CharP K 2] [Finite K] (h3 : ¬ 3 ∣ Nat.card K
       have : (x : (Qring K)ˣ) = 1 := qUnitsEquiv.injective (by rw [hx', map_one]; rfl)
       exact Subtype.ext this
     exact isCyclic_of_injective φ hφ
-  · rw [hcard, card_Qunits h3, Nat.factorization_mul hK1.ne' hK2.ne', Finsupp.add_apply,
+  · rw [hcard, card_Qunits h3, Nat.factorization_mul hK1.ne' hK2.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3, zero_add]
 
 end CFSG.RankThree.PartOne.KFOUT3

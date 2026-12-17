@@ -29,7 +29,7 @@ theorem ggOmegaPlus_recipe_frameW {m n p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ 
         ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
           GGTorusTBGroup p r R I L' ψ A → Nat.card ↥A = p ^ m := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
-  have : CharP K 2 := LayerCC.charP_two_of_natCard hK
+  have : CharP K 2 := charP_two_of_card hK
   have hpq' : p ∣ Nat.card K + 1 := by rw [hK]; exact hpq
   have hp2 : p ≠ 2 := SpNS.ne_two_of_dvd_card_add_one hpq'
   obtain ⟨hZ, hcp⟩ := OrthNs.center_data_omegaPlus (K := K) hp hp2 (by omega : 3 ≤ m)
@@ -57,7 +57,7 @@ theorem ggOmegaMinus_recipe_frameW {m n p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^
         ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
           GGTorusTBGroup p r R I L' ψ A → Nat.card ↥A = p ^ (m + 1) := by
   obtain ⟨K, _, _, hK, b, c, hirr, hQ⟩ := hQ
-  have : CharP K 2 := LayerCC.charP_two_of_natCard hK
+  have : CharP K 2 := charP_two_of_card hK
   have hpq' : p ∣ Nat.card K + 1 := by rw [hK]; exact hpq
   have hp2 : p ≠ 2 := SpNS.ne_two_of_dvd_card_add_one hpq'
   obtain ⟨hZ, hcp⟩ := OrthExc.center_data_omegaMinus (K := K) hp hp2 (by omega : 3 ≤ m) hirr
@@ -127,10 +127,15 @@ theorem ggQ2TableBI1FailOn_omega : GGQ2TableBI1FailOn GGQ2TBOmegaLabel := by
           ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
             GGTorusTBGroup 3 r R I L' ψ A → Nat.card ↥A = 3 ^ Fintype.card (Fin l) :=
       ggQ2_omegaPlusLabelAll hl4 hle
-    exact ⟨Fin l, inferInstance, inferInstance, ggCoxeterMatrixD l, CartanMatrix.D l, hW,
+    exact ⟨Fin l, inferInstance, inferInstance, ggCoxeterMatrixD l,
+      (CartanMatrix.D l).submatrix Fin.rev Fin.rev, hW,
       CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_D l hl4, ggIntCartan_D l,
       SecFiveRootRefl.entries_D l, SecFiveRootRefl.cartanTree_D l hl4,
-      by rw [CartanMatrix.D_det (n := l) (by omega)]; decide,
+      by
+        rw [show (CartanMatrix.D l).submatrix Fin.rev Fin.rev =
+            (CartanMatrix.D l).submatrix Fin.revPerm Fin.revPerm from rfl,
+          Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (n := l) (by omega)]
+        decide,
       hAll.mono fun _ _ _ _ ⟨hcp, r, hl, hf, hc⟩ => ⟨hcp, r, r, Nat.le_succ r, hl, hf, hc⟩⟩
   · dsimp only at ht hlo hl4
     obtain ⟨k, hk⟩ := hlo
@@ -147,10 +152,15 @@ theorem ggQ2TableBI1FailOn_omega : GGQ2TableBI1FailOn GGQ2TBOmegaLabel := by
             GGTorusTBGroup 3 r R I L' ψ A → Nat.card ↥A = 3 ^ Fintype.card (Fin (m + 1)) :=
       ggQ2_omegaMinusLabelAll hm4 hme
     exact ⟨Fin (m + 1), inferInstance, inferInstance, ggCoxeterMatrixD (m + 1),
-      CartanMatrix.D (m + 1), hW, CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_D (m + 1) (by omega),
+      (CartanMatrix.D (m + 1)).submatrix Fin.rev Fin.rev, hW,
+      CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_D (m + 1) (by omega),
       ggIntCartan_D (m + 1), SecFiveRootRefl.entries_D (m + 1),
       SecFiveRootRefl.cartanTree_D (m + 1) (by omega),
-      by rw [CartanMatrix.D_det (n := m + 1) (by omega)]; decide,
+      by
+        rw [show (CartanMatrix.D (m + 1)).submatrix Fin.rev Fin.rev =
+            (CartanMatrix.D (m + 1)).submatrix Fin.revPerm Fin.revPerm from rfl,
+          Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (n := m + 1) (by omega)]
+        decide,
       hAll.mono fun _ _ _ _ ⟨hcp, r, hl, hf, hc⟩ => ⟨hcp, r, r, Nat.le_succ r, hl, hf, hc⟩⟩
 
 end CFSG.StandardType

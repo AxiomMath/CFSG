@@ -135,10 +135,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_subgroupOf_of {A B : Subgroup G} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 end General
 
 section Layer
@@ -255,10 +251,10 @@ theorem layer_ggFix_eq [Finite K] (h4 : 4 ≤ Nat.card K) (hS : 2 ≤ ({i₀}ᶜ
     have hKJ : K' ≤ J := hKperf ▸ (Subgroup.commutator_mono hKF hKF).trans hcomm
     have hK'c : CFSG.IsComponent (K'.subgroupOf F) :=
       ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKF).symm hKq',
-        isSubnormal_subgroupOf_of hKs⟩
+        IsSubnormal.subgroupOf hKs⟩
     have hJ'c : CFSG.IsComponent (J.subgroupOf F) :=
       ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJF).symm hJq,
-        isSubnormal_subgroupOf_of hJcomp.2.1⟩
+        IsSubnormal.subgroupOf hJcomp.2.1⟩
     rcases CFSG.LocalCores.distinct_components_commute hK'c hJ'c with h | h
     · have h1 := Subgroup.subgroupOf_inj.mp h
       rwa [inf_eq_left.mpr hKF, inf_eq_left.mpr hJF] at h1

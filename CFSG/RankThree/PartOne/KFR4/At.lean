@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.K1214.SylowSL2
 public import CFSG.RankThree.PartOne.K133.KillL2
 public import CFSG.RankThree.PartOne.KF.ClsPSLSmall
 public import CFSG.RankThree.PartOne.S12.Sec15Lemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem pRank_le_one_of_equiv_sl2 {X F : Type} [Group X] [Finite X] [Field F] [F
 theorem localRank_le_one_of_equiv_sl2 {X F : Type} [Group X] [Finite X] [Field F] [Finite F]
     [CharP F 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) F) : localRank p X ≤ 1 :=
-  (KFU.localRank_le_open_pRank hp).trans
+  (PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top hp).trans
     (by rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]; exact pRank_le_one_of_equiv_sl2 hp hp2 e)
 
 theorem card_center_eq_one_of_equiv {X Y : Type} [Group X] [Group Y] (hY : Subgroup.center Y = ⊥)
@@ -92,7 +94,7 @@ theorem kfAtRow_four
       have h2 := localRank_le_one_of_equiv_sl2 hp hp2 e
       omega
     · have h1 := hsu5.center_card
-      have h2 := card_center_eq_one_of_equiv (K1214.center_SL2_eq_bot (K := F)) e
+      have h2 := card_center_eq_one_of_equiv (center_SL2_eq_bot' (F := F)) e
       omega
   · have := Fintype.ofFinite K
     obtain ⟨n, -, hn⟩ := FiniteField.card K 2

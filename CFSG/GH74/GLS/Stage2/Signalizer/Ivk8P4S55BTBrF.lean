@@ -57,11 +57,13 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Remaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.WalterRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -145,6 +147,6 @@ theorem frameB_of_data {G : Type} [Group G] [Finite G] {k : Kind} {p : ℕ} {H P
     · rw [hsub, hDlK, Subgroup.subgroupOf_map_subtype]
       exact (inf_of_le_left hKN').symm
     · intro h hh
-      exact mem_normalizer_map_br H.subtype (hDln h hh)
+      exact map_mem_normalizer H.subtype (hDln h hh)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT

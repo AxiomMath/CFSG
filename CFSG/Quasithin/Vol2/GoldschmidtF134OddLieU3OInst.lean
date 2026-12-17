@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieU3OLineB
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieU3OLines
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 section
 
@@ -62,7 +63,7 @@ theorem mem_pstd_dd_one_zero : proj H (h.ddH hζM 1 0) ∈ pstd p H M :=
 theorem notCentralizing_lineB_one : NotCentralizing (pstd p H M) (h.lineB hζM 1) := by
   have hx : proj H h.s01H * h.xB hζM 1 = h.xB hζM 1 * proj H h.s01H :=
     (h.proj_s01H_comm_iff hζM hζ hp5 1 1).2 rfl
-  refine ⟨proj H h.s01H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s01H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s01H_comm_iff hζM hζ hp5 1 0).1 (hall _ (h.mem_pstd_dd_one_zero hζM hζ))
   simp at this
 
@@ -70,7 +71,7 @@ theorem notCentralizing_lineB_two (hc₂ : (1 : ZMod p) + 2 * c₂ = 0) :
     NotCentralizing (pstd p H M) (h.lineB hζM c₂) := by
   have hx : proj H h.s12H * h.xB hζM c₂ = h.xB hζM c₂ * proj H h.s12H :=
     (h.proj_s12H_comm_iff hζM hζ hp5 1 c₂).2 (by push_cast; linear_combination hc₂)
-  refine ⟨proj H h.s12H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s12H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s12H_comm_iff hζM hζ hp5 1 0).1 (hall _ (h.mem_pstd_dd_one_zero hζM hζ))
   simp at this
 
@@ -78,9 +79,9 @@ theorem notCentralizing_lineB_three (hc₃ : (2 : ZMod p) + c₃ = 0) :
     NotCentralizing (pstd p H M) (h.lineB hζM c₃) := by
   have hx : proj H h.s02H * h.xB hζM c₃ = h.xB hζM c₃ * proj H h.s02H :=
     (h.proj_s02H_comm_iff hζM hζ hp5 1 c₃).2 (by push_cast; linear_combination hc₃)
-  refine ⟨proj H h.s02H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s02H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s02H_comm_iff hζM hζ hp5 1 0).1 (hall _ (h.mem_pstd_dd_one_zero hζM hζ))
-  apply two_ne_zero_zmod (p := p) (by omega)
+  apply two_ne_zero_of_ne_two (p := p) (by omega)
   simpa using this
 
 theorem lineB_one_ne_two (hc₂ : (1 : ZMod p) + 2 * c₂ = 0) :
@@ -91,7 +92,7 @@ theorem lineB_one_ne_two (hc₂ : (1 : ZMod p) + 2 * c₂ = 0) :
   have hmem : h.xB hζM c₂ ∈ h.lineB hζM 1 := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s01H_comm_iff hζM hζ hp5 1 c₂).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s01H_comm_iff hζM hζ hp5 1 c₂).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   apply three_ne_zero_zmod (p := p) (by omega)
   push_cast at this
   linear_combination hc₂ - 2 * this
@@ -104,7 +105,7 @@ theorem lineB_one_ne_three (hc₃ : (2 : ZMod p) + c₃ = 0) :
   have hmem : h.xB hζM c₃ ∈ h.lineB hζM 1 := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s01H_comm_iff hζM hζ hp5 1 c₃).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s01H_comm_iff hζM hζ hp5 1 c₃).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   apply three_ne_zero_zmod (p := p) (by omega)
   push_cast at this
   linear_combination hc₃ - this
@@ -117,7 +118,7 @@ theorem lineB_two_ne_three (hc₂ : (1 : ZMod p) + 2 * c₂ = 0) (hc₃ : (2 : Z
   have hmem : h.xB hζM c₃ ∈ h.lineB hζM c₂ := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s12H_comm_iff hζM hζ hp5 1 c₃).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s12H_comm_iff hζM hζ hp5 1 c₃).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   apply three_ne_zero_zmod (p := p) (by omega)
   push_cast at this
   linear_combination 2 * hc₃ - this
@@ -228,7 +229,7 @@ variable {K : Type} [Field K]
 
 theorem factorization_sq_mul {e R p : ℕ} (he : e ≠ 0) (hR : R ≠ 0) (hp : ¬ p ∣ R) :
     (e ^ 2 * R).factorization p = (e ^ 2).factorization p := by
-  rw [Nat.factorization_mul (pow_ne_zero 2 he) hR, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero 2 he) hR, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hp, add_zero]
 
 theorem not_dvd_cofactor {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpk : p ∣ k + 3) :

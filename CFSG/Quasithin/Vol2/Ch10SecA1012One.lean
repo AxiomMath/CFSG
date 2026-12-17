@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA1011OneMain
 public import CFSG.Quasithin.Vol2.Ch10SecA1012FiveMain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem isFFModule_autOn_yOne
   have htV : t ∈ Subgroup.normalizer (fsuVM T L I : Set G) := le_normalizer_fsuVM T L I ht
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hYU : yOne T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
+    A5.le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
   have hcomp := isComponentOf_autOn h37 h38 h322 hyp
   have key : ∀ B : Subgroup (MulAut ↥(fsuVM T L I)),
       IsFFStarOffender (autOn (fsuL0 T L ⊔ T) (fsuVM T L I)) B →
@@ -50,7 +51,7 @@ theorem isFFModule_autOn_yOne
       mem_autOn_iff'.mpr ⟨⟨t, htV⟩, Subgroup.mem_sup_right ht, rfl⟩
     refine key (B1.conjAut tbar A) (B1.isFFStarOffender_conjAut hA htX) fun h => hA.2.1 ?_
     have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-      have h' := conjugate_mono hUV t
+      have h' := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
       rwa [conjugate_fsuVM (le_fsuM T L ht)] at h'
     have hVsup := fsuVM_le_sup_of_eq h37 h38 hyp hVV ht htn
     have htop' : (fsuUL T L I).subgroupOf (fsuVM T L I) ⊔

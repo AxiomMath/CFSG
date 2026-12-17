@@ -44,7 +44,7 @@ theorem c134Two_of_sl3W (hMS : C134L32CorrM) (hF : CharTwo H) {K : Subgroup G}
   · exfalso
     obtain ⟨hV1, hV2, hV3⟩ := C.vm_facts hF hK hQN hL₀K hTpK hH
     have hKX : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 168 :=
-      (Nat.card_congr eX.toEquiv).trans card_statedSL_three_two
+      (Nat.card_congr eX.toEquiv).trans StatedAPI.card_statedSL_three_zmod_two
     exact false_of_c134CaseW card_vm hV1 hV2 hV3 hKX hi hi2
 
 

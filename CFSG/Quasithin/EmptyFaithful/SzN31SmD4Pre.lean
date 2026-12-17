@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntGrpB
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinA
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,33 +15,6 @@ namespace CFSG.Quasithin.SzN31
 open CFSG.Quasithin.G11 CFSG.Open
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem card_linearEquiv_four (hV : Module.finrank (ZMod 2) V = 4) :
-    Nat.card (V ≃ₗ[ZMod 2] V) = 20160 := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  let bV := Module.finBasisOfFinrankEq (ZMod 2) V hV
-  have h1 : Nat.card (V ≃ₗ[ZMod 2] V) =
-      Nat.card (Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :=
-    (Nat.card_congr ((Matrix.GeneralLinearGroup.toLin' bV).toEquiv.trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toEquiv)).symm
-  rw [h1, Matrix.card_GL_field, ZMod.card]
-  decide
-
-theorem card_eq_sixteen (hV : Module.finrank (ZMod 2) V = 4) : Nat.card V = 16 := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hV]
-  norm_num
-
-theorem card_linearEquiv_two (hV : Module.finrank (ZMod 2) V = 2) :
-    Nat.card (V ≃ₗ[ZMod 2] V) = 6 := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  let bV := Module.finBasisOfFinrankEq (ZMod 2) V hV
-  have h1 : Nat.card (V ≃ₗ[ZMod 2] V) =
-      Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2)) :=
-    (Nat.card_congr ((Matrix.GeneralLinearGroup.toLin' bV).toEquiv.trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toEquiv)).symm
-  rw [h1, Matrix.card_GL_field, ZMod.card]
-  decide
 
 omit [Finite V] in
 theorem mem_fixedSpace_zpowers_iff {h : V ≃ₗ[ZMod 2] V} {v : V} :
@@ -80,19 +55,12 @@ theorem fixed_modEq {q : ℕ} (hq : q.Prime) (P : Subgroup (V ≃ₗ[ZMod 2] V))
   rw [hfix, hcard, hcard'] at hmod
   exact hmod
 
-theorem two_pow_mod_three (n : ℕ) : 2 ^ n % 3 = if n % 2 = 0 then 1 else 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, Nat.mul_mod, ih]
-    split_ifs <;> omega
-
 theorem three_group_finrank_mod_two (P : Subgroup (V ≃ₗ[ZMod 2] V)) (hP : IsPGroup 3 P)
     (T : Submodule (ZMod 2) V) (hT : ∀ g ∈ P, ∀ v ∈ T, g v ∈ T) :
     Module.finrank (ZMod 2) T % 2 = Module.finrank (ZMod 2) ↥(T ⊓ fixedSpace P) % 2 := by
   have h := fixed_modEq Nat.prime_three P hP T hT
   unfold Nat.ModEq at h
-  rw [two_pow_mod_three, two_pow_mod_three] at h
+  rw [tc_two_pow_mod_three, tc_two_pow_mod_three] at h
   split_ifs at h <;> omega
 
 theorem card_dvd_of_free (H : Subgroup (V ≃ₗ[ZMod 2] V))
@@ -139,7 +107,7 @@ theorem card_dvd_nine_of_isPGroup_three (hV : Module.finrank (ZMod 2) V = 4)
     {Q : Subgroup (V ≃ₗ[ZMod 2] V)} (hQ : IsPGroup 3 Q) : Nat.card Q ∣ 9 := by
   obtain ⟨k, hk⟩ := hQ.exists_card_eq
   have hdvd : Nat.card Q ∣ 20160 :=
-    (card_linearEquiv_four hV) ▸ Subgroup.card_subgroup_dvd_card Q
+    (natCard_GL_four hV) ▸ Subgroup.card_subgroup_dvd_card Q
   rw [hk] at hdvd ⊢
   by_cases hk2 : k ≤ 2
   · exact (pow_dvd_pow 3 hk2).trans (by norm_num)
@@ -151,7 +119,7 @@ theorem card_dvd_five_of_isPGroup_five (hV : Module.finrank (ZMod 2) V = 4)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨k, hk⟩ := hQ.exists_card_eq
   have hdvd : Nat.card Q ∣ 20160 :=
-    (card_linearEquiv_four hV) ▸ Subgroup.card_subgroup_dvd_card Q
+    (natCard_GL_four hV) ▸ Subgroup.card_subgroup_dvd_card Q
   rw [hk] at hdvd ⊢
   by_cases hk1 : k ≤ 1
   · exact (pow_dvd_pow 5 hk1).trans (by norm_num)

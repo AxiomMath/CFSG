@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EF3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,10 +24,6 @@ variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgro
 omit [Finite D] in
 theorem zpw_even {x : D} (hx : x * x = 1) (k : ℕ) : x ^ (2 * k) = 1 := by
   rw [pow_mul, pow_two, hx, one_pow]
-
-omit [Finite D] in
-theorem zpw_odd {x : D} (hx : x * x = 1) (k : ℕ) : x ^ (2 * k + 1) = x := by
-  rw [pow_succ, pow_mul, pow_two, hx, one_pow, one_mul]
 
 namespace Gen
 
@@ -89,11 +87,11 @@ theorem A_eqs {q : D} (hq : q ∈ pCoreOf 2 A) :
       c.comm_W_M hx' hm, mul_one]
   refine ⟨?_, ?_, ?_⟩
   · rw [← key _ g.u₀_mem_W, ← g.a_conj_u₂]
-    exact conj_comm g.a g.u₂ q
+    exact conj_commutatorElement_eq g.a g.u₂ q
   · rw [← key _ g.u₁_mem_W, ← g.a_conj_u₀]
-    exact conj_comm g.a g.u₀ q
+    exact conj_commutatorElement_eq g.a g.u₀ q
   · rw [← key _ g.u₂_mem_W, ← g.a_conj_u₁]
-    exact conj_comm g.a g.u₁ q
+    exact conj_commutatorElement_eq g.a g.u₁ q
 
 include g in
 theorem theta2_eq_one {q : D} (hq : q ∈ pCoreOf 2 A) (h0 : ⁅g.u₀, q⁆ = 1)
@@ -119,11 +117,11 @@ theorem inf_conjSub_le_M : Ksub A B ⊓ conjSub g.a (Ksub A B) ≤ Msub A B V :=
   have hqK'' : g.a⁻¹ * q * g.a ∈ Ksub A B := mem_conjSub.mp hqK'
   have hqQ : q ∈ pCoreOf 2 A := c.K_le_Q hqK
   have h0 : ⁅g.u₀, q⁆ = 1 :=
-    comm_eq_one_iff.mpr (c.hyp.comm_of_mem_coreIn hqK g.u₀ g.u₀_mem)
+    commutatorElement_eq_one_iff_mul_comm.mpr (c.hyp.comm_of_mem_coreIn hqK g.u₀ g.u₀_mem)
   have h0' : ⁅g.u₀, g.a⁻¹ * q * g.a⁆ = 1 :=
-    comm_eq_one_iff.mpr (c.hyp.comm_of_mem_coreIn hqK'' g.u₀ g.u₀_mem)
+    commutatorElement_eq_one_iff_mul_comm.mpr (c.hyp.comm_of_mem_coreIn hqK'' g.u₀ g.u₀_mem)
   have h1 : ⁅g.u₁, q⁆ = 1 := by
-    have e := conj_comm g.a g.u₀ (g.a⁻¹ * q * g.a)
+    have e := conj_commutatorElement_eq g.a g.u₀ (g.a⁻¹ * q * g.a)
     rw [h0', g.a_conj_u₀] at e
     have e2 : g.a * (g.a⁻¹ * q * g.a) * g.a⁻¹ = q := by group
     rw [e2] at e

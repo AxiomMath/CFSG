@@ -87,7 +87,7 @@ theorem ffOffenderInvertsOddD4_of_natural_classification
       obtain ⟨l, hl⟩ := hψ ⟨x, hx⟩
       exact ⟨l, congrArg Subtype.val hl⟩
   obtain ⟨-, ⟨eQ⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hLq
+    QuasithinUnique.Setup.Family.quasisimple_range_centerQuotientEquiv hLq
       (Lb.subtype.comp ψ) (by rw [hRange]; exact hLbne)
   have hmodel' : ∃ f : ℕ,
       StatedClassicalModel ((Lb.subtype.comp ψ).range ⧸

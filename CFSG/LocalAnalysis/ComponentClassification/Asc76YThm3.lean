@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Defs
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,22 +15,10 @@ open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTheorem3 CFSG.Ope
 
 variable {G : Type} [Group G]
 
-theorem mem_oUpperTwoPrime {K : Subgroup G} {x : G} (hx : x ∈ K) {k : ℕ} (hk : x ^ (2 ^ k) = 1) :
-    x ∈ oUpperTwoPrime K :=
-  subset_closure ⟨hx, k, hk⟩
-
-theorem oUpperTwoPrime_le (K : Subgroup G) : oUpperTwoPrime K ≤ K :=
-  (closure_le _).2 fun _ hx => hx.1
-
-theorem oUpperTwoPrime_oUpperTwoPrime (K : Subgroup G) :
-    oUpperTwoPrime (oUpperTwoPrime K) = oUpperTwoPrime K :=
-  le_antisymm (oUpperTwoPrime_le _)
-    ((closure_le _).2 fun _ ⟨hx, k, hk⟩ => subset_closure ⟨mem_oUpperTwoPrime hx hk, k, hk⟩)
-
 theorem le_oUpperTwoPrime {K P : Subgroup G} (hP : IsPGroup 2 P) (hPK : P ≤ K) :
     P ≤ oUpperTwoPrime K := fun x hx => by
   obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  exact mem_oUpperTwoPrime (hPK hx) (k := k) (by simpa using congrArg Subtype.val hk)
+  exact AS76b.mem_oUpperTwoPrime (hPK hx) (n := k) (by simpa using congrArg Subtype.val hk)
 
 theorem rightConjugate_oUpperTwoPrime (K : Subgroup G) (g : G) :
     rightConjugate (oUpperTwoPrime K) g = oUpperTwoPrime (rightConjugate K g) := by
@@ -47,34 +37,9 @@ theorem rightConjugate_oUpperTwoPrime (K : Subgroup G) (g : G) :
     refine ⟨g * y * g⁻¹, ⟨hy, k, ?_⟩, by simp only [MulAut.conj_apply]; group⟩
     rw [conj_pow, hk, mul_one, mul_inv_cancel]
 
-theorem rightConjugate_le_rightConjugate {A B : Subgroup G} (h : A ≤ B) (g : G) :
-    rightConjugate A g ≤ rightConjugate B g :=
-  Subgroup.map_mono h
-
-theorem rightConjugate_inf (A B : Subgroup G) (g : G) :
-    rightConjugate (A ⊓ B) g = rightConjugate A g ⊓ rightConjugate B g :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective
-
-theorem rightConjugate_rightConjugate_inv (A : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate A g) g⁻¹ = A := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
 theorem isPGroup_rightConjugate {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) (g : G) :
     IsPGroup p (rightConjugate P g) :=
   hP.map _
-
-theorem isSylowOf_rightConjugate [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (h : IsSylowOf p P K) (g : G) :
-    IsSylowOf p (rightConjugate P g) (rightConjugate K g) := by
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨rightConjugate_le_rightConjugate hle g, isPGroup_rightConjugate hP g, ?_⟩
-  unfold rightConjugate
-  rw [Subgroup.relIndex_map_map]
-  have hker : (MulAut.conj g⁻¹).toMonoidHom.ker = ⊥ :=
-    (MonoidHom.ker_eq_bot_iff _).2 (MulAut.conj g⁻¹).injective
-  rw [hker, sup_bot_eq, sup_bot_eq]
-  exact hdvd
 
 theorem IsSylowOf.nonempty_mulEquiv {p : ℕ} [Fact p.Prime] {P Q K : Subgroup G}
     (hP : IsSylowOf p P K) (hQ : IsSylowOf p Q K) [Finite K] : Nonempty (P ≃* Q) := by
@@ -120,7 +85,7 @@ theorem even_card_oUpperTwoPrime {K : Subgroup G} (hK : Even (Nat.card K)) :
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 (even_iff_two_dvd.1 hK)
   have hx2 : x ^ 2 = 1 := hx ▸ pow_orderOf_eq_one x
   have hx1 : (x : G) ∈ oUpperTwoPrime K :=
-    mem_oUpperTwoPrime x.2 (k := 1) (by simpa using congrArg Subtype.val hx2)
+    AS76b.mem_oUpperTwoPrime x.2 (n := 1) (by simpa using congrArg Subtype.val hx2)
   rw [even_iff_two_dvd, ← hx, ← Subgroup.orderOf_coe, ← Subgroup.orderOf_mk (x : G) hx1]
   exact orderOf_dvd_natCard _
 
@@ -131,10 +96,10 @@ theorem normalizer_oUpperTwoPrime {K : Subgroup G} (hK : TightlyEmbedded K) :
   · intro hg
     by_contra hgK
     have hle : oUpperTwoPrime K ≤ K ⊓ rightConjugate K g := by
-      refine le_inf (oUpperTwoPrime_le K) ?_
+      refine le_inf (AS81.oUpper_le' K) ?_
       have h1 := (rightConjugate_eq_self_iff _ g).2 hg
       rw [← h1, rightConjugate_oUpperTwoPrime]
-      exact oUpperTwoPrime_le _
+      exact AS81.oUpper_le' _
     exact (Nat.not_even_iff_odd.2 ((hK.2 g hgK).of_dvd_nat (Subgroup.card_dvd_of_le hle)))
       (even_card_oUpperTwoPrime hK.1)
   · intro hg
@@ -163,19 +128,19 @@ theorem odd_card_inf_thm3Members {K M N : Subgroup G} (hK : TightlyEmbedded K)
   have hodd := hK.2 _ hab
   have hconj : rightConjugate (K ⊓ rightConjugate K (a * b⁻¹)) b =
       rightConjugate K b ⊓ rightConjugate K a := by
-    rw [rightConjugate_inf, rightConjugate_mul, inv_mul_cancel_right]
+    rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul, inv_mul_cancel_right]
   have hodd' : Odd (Nat.card (rightConjugate K b ⊓ rightConjugate K a : Subgroup G)) := by
     rw [← hconj, rightConjugate_card]
     exact hodd
   refine hodd'.of_dvd_nat (Subgroup.card_dvd_of_le ?_)
-  exact le_inf (inf_le_right.trans (rightConjugate_le_rightConjugate (oUpperTwoPrime_le K) b))
-    (inf_le_left.trans (rightConjugate_le_rightConjugate (oUpperTwoPrime_le K) a))
+  exact le_inf (inf_le_right.trans (AschbacherTheorem3.rightConjugate_le_rightConjugate (AS81.oUpper_le' K) b))
+    (inf_le_left.trans (AschbacherTheorem3.rightConjugate_le_rightConjugate (AS81.oUpper_le' K) a))
 
 omit [Finite G] in
 theorem oUpperTwoPrime_thm3Members {K M : Subgroup G} (hM : M ∈ thm3Members K) :
     oUpperTwoPrime M = M := by
   obtain ⟨a, rfl⟩ := hM
-  rw [rightConjugate_oUpperTwoPrime, oUpperTwoPrime_oUpperTwoPrime]
+  rw [rightConjugate_oUpperTwoPrime, ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.oUpperTwoPrime_idem]
 
 theorem nonempty_mulEquiv_of_isSylowOf_thm3Members {K M P R : Subgroup G}
     (hM : M ∈ thm3Members K) (hR : IsSylowOf 2 R K) (hP : IsSylowOf 2 P M) :
@@ -183,9 +148,9 @@ theorem nonempty_mulEquiv_of_isSylowOf_thm3Members {K M P R : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, rfl⟩ := hM
   have hR0 : IsSylowOf 2 R (oUpperTwoPrime K) :=
-    hR.of_le (le_oUpperTwoPrime hR.isPGroup hR.le) (oUpperTwoPrime_le K)
-  have hP0 := isSylowOf_rightConjugate hP a⁻¹
-  rw [rightConjugate_rightConjugate_inv] at hP0
+    hR.of_le (le_oUpperTwoPrime hR.isPGroup hR.le) (AS81.oUpper_le' K)
+  have hP0 := FourEight.isSylowOf_rightConjugate' hP a⁻¹
+  rw [L26.rightConjugate_inv] at hP0
   obtain ⟨e⟩ := IsSylowOf.nonempty_mulEquiv (P := rightConjugate P a⁻¹) hP0 hR0
   exact ⟨(Subgroup.equivMapOfInjective P _ (MulAut.conj a⁻¹⁻¹).injective).trans e⟩
 
@@ -196,16 +161,10 @@ theorem rightConjugate_subgroupOf (H L : Subgroup G) (g : L) :
   simp only [mem_subgroupOf, mem_rightConjugate_iff, Subgroup.coe_mul, Subgroup.coe_inv]
 
 omit [Finite G] in
-theorem inf_subgroupOf' (H₁ H₂ L : Subgroup G) :
-    (H₁ ⊓ H₂).subgroupOf L = H₁.subgroupOf L ⊓ H₂.subgroupOf L := by
-  ext x
-  simp only [mem_subgroupOf, Subgroup.mem_inf]
-
-omit [Finite G] in
 theorem oUpperTwoPrime_subgroupOf {M L : Subgroup G} (hML : M ≤ L) :
     oUpperTwoPrime (M.subgroupOf L) = (oUpperTwoPrime M).subgroupOf L := by
   apply Subgroup.map_injective L.subtype_injective
-  rw [map_subgroupOf_eq_of_le ((oUpperTwoPrime_le M).trans hML), oUpperTwoPrime, oUpperTwoPrime,
+  rw [map_subgroupOf_eq_of_le ((AS81.oUpper_le' M).trans hML), oUpperTwoPrime, oUpperTwoPrime,
     MonoidHom.map_closure]
   congr 1
   ext x
@@ -297,7 +256,7 @@ theorem normalizer_rightConjugate (H : Subgroup G) (g : G) :
     calc rightConjugate H (g * x * g⁻¹)
         = rightConjugate (rightConjugate (rightConjugate H g) x) g⁻¹ := by
           rw [rightConjugate_mul, rightConjugate_mul, mul_assoc]
-      _ = H := by rw [h, rightConjugate_rightConjugate_inv]
+      _ = H := by rw [h, L26.rightConjugate_inv]
   · intro h
     calc rightConjugate (rightConjugate H g) x
         = rightConjugate (rightConjugate H (g * x * g⁻¹)) g := by
@@ -328,11 +287,6 @@ theorem commute_of_inf_eq_bot {A B : Subgroup G} (hAB : A ≤ normalizer (B : Se
     _ = b * a := by rw [h3, one_mul]
 
 omit [Finite G] in
-theorem pow_two_pow_mul_eq_one {a b : G} (hab : Commute a b) {i j : ℕ} (ha : a ^ (2 ^ i) = 1)
-    (hb : b ^ (2 ^ j) = 1) : (a * b) ^ (2 ^ (i + j)) = 1 := by
-  rw [hab.mul_pow, pow_add, pow_mul, ha, one_pow, one_mul, mul_comm, pow_mul, hb, one_pow]
-
-omit [Finite G] in
 theorem inf_le_normalizer_inf {A B : Subgroup G} :
     normalizer (A : Set G) ⊓ normalizer (B : Set G) ≤
       normalizer ((A ⊓ B : Subgroup G) : Set G) := by
@@ -343,11 +297,6 @@ theorem inf_le_normalizer_inf {A B : Subgroup G} :
   intro h
   simp only [mem_inf] at hA hB ⊢
   rw [hA h, hB h]
-
-omit [Finite G] in
-theorem eq_bot_of_subgroupOf_eq_bot {H L : Subgroup G} (hHL : H ≤ L) (h : H.subgroupOf L = ⊥) :
-    H = ⊥ := by
-  rw [← map_subgroupOf_eq_of_le hHL, h, Subgroup.map_bot]
 
 theorem commute_of_thm3Members {K M N : Subgroup G} (hK : TightlyEmbedded K)
     (hO : standardComponentOddCore G = ⊥)
@@ -378,7 +327,7 @@ theorem normal_of_thm3Member_normal {K R M : Subgroup G} (hK : TightlyEmbedded K
   have hGN : ∀ N ∈ thm3Members K, thm3Gen K ≤ normalizer (N : Set G) := by
     obtain ⟨a, rfl⟩ := hM
     rintro _ ⟨b, rfl⟩
-    have := rightConjugate_le_rightConjugate hGM (a⁻¹ * b)
+    have := AschbacherTheorem3.rightConjugate_le_rightConjugate hGM (a⁻¹ * b)
     rwa [rightConjugate_eq_of_normal (thm3Gen_normal K), ← normalizer_rightConjugate,
       rightConjugate_mul, ← mul_assoc, mul_inv_cancel, one_mul] at this
   have hK0 : oUpperTwoPrime K ∈ thm3Members K := ⟨1, rightConjugate_one _⟩
@@ -405,7 +354,7 @@ theorem normal_of_thm3Member_normal {K R M : Subgroup G} (hK : TightlyEmbedded K
     have hNyK0 : rightConjugate N y ≠ oUpperTwoPrime K := by
       intro h
       apply hNK0
-      rw [← rightConjugate_rightConjugate_inv N y, h]
+      rw [← L26.rightConjugate_inv N y, h]
       rw [rightConjugate_eq_self_iff, normalizer_oUpperTwoPrime hK]
       exact le_normalizer (inv_mem hy)
     have hcent : ∀ m ∈ N, (∃ k : ℕ, m ^ (2 ^ k) = 1) → ∀ n ∈ N, m * n = n * m := by
@@ -417,7 +366,7 @@ theorem normal_of_thm3Member_normal {K R M : Subgroup G} (hK : TightlyEmbedded K
       have hc1 : Commute m⁻¹ (y⁻¹ * m * y) :=
         commute_of_thm3Members hK hO hGN hN hNy' (Ne.symm hNy) (inv_mem hm) hmy
       have hpow : (m⁻¹ * (y⁻¹ * m * y)) ^ (2 ^ (k + k)) = 1 := by
-        refine pow_two_pow_mul_eq_one hc1 (by rw [inv_pow, hk, inv_one]) ?_
+        refine two_pow_of_commute hc1 (by rw [inv_pow, hk, inv_one]) ?_
         rw [show y⁻¹ * m * y = y⁻¹ * m * y⁻¹⁻¹ by rw [inv_inv], conj_pow, hk]
         group
       have hxK : m⁻¹ * (y⁻¹ * m * y) ∈ K := by
@@ -425,7 +374,7 @@ theorem normal_of_thm3Member_normal {K R M : Subgroup G} (hK : TightlyEmbedded K
           (mem_normalizer_iff.1 (inv_mem (hNK N hN hNK0 hm)) y⁻¹).1 (inv_mem hy)
         rw [show m⁻¹ * (y⁻¹ * m * y) = m⁻¹ * y⁻¹ * m⁻¹⁻¹ * y by group]
         exact mul_mem h1 hy
-      have hx0 : m⁻¹ * (y⁻¹ * m * y) ∈ oUpperTwoPrime K := mem_oUpperTwoPrime hxK hpow
+      have hx0 : m⁻¹ * (y⁻¹ * m * y) ∈ oUpperTwoPrime K := AS76b.mem_oUpperTwoPrime hxK hpow
       have h2 := commute_of_thm3Members hK hO hGN hK0 hN (Ne.symm hNK0) hx0 hn
       have h3 := commute_of_thm3Members hK hO hGN hNy' hN hNy hmy hn
       have h4 : m⁻¹ * n = n * m⁻¹ := by
@@ -461,7 +410,7 @@ theorem normal_of_thm3Member_normal {K R M : Subgroup G} (hK : TightlyEmbedded K
     calc rightConjugate (oUpperTwoPrime K) (c * k * c⁻¹)
         = rightConjugate (rightConjugate (rightConjugate (oUpperTwoPrime K) c) k) c⁻¹ := by
           rw [rightConjugate_mul, rightConjugate_mul, mul_assoc]
-      _ = oUpperTwoPrime K := by rw [this, rightConjugate_rightConjugate_inv]
+      _ = oUpperTwoPrime K := by rw [this, L26.rightConjugate_inv]
   rw [hgen, top_le_iff, normalizer_oUpperTwoPrime hK, normalizer_eq_top_iff] at hle
   exact hle
 
@@ -598,7 +547,7 @@ theorem isMulCommutative_normalClosure_of_case_two {K R : Subgroup G} (hR : IsSy
   set u : G := ((e.symm (DihedralGroup.r 1) : R) : G) with hudef
   set U := zpowers u with hUdef
   have hR0 : IsSylowOf 2 R (oUpperTwoPrime K) :=
-    hR.of_le (le_oUpperTwoPrime hR.isPGroup hR.le) (oUpperTwoPrime_le K)
+    hR.of_le (le_oUpperTwoPrime hR.isPGroup hR.le) (AS81.oUpper_le' K)
   have huR : u ∈ R := (e.symm (DihedralGroup.r 1)).2
   have hUR : U ≤ R := (zpowers_le).2 huR
   have hRcard : Nat.card R = 2 * m := by rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
@@ -620,7 +569,7 @@ theorem isMulCommutative_normalClosure_of_case_two {K R : Subgroup G} (hR : IsSy
   have hUW : ∀ g : G, rightConjugate U g ≤ W := by
     intro g
     have hPG : rightConjugate U g ≤ thm3Gen K :=
-      (rightConjugate_le_rightConjugate (hUR.trans hR0.le) g).trans (le_thm3Gen ⟨g, rfl⟩)
+      (AschbacherTheorem3.rightConjugate_le_rightConjugate (hUR.trans hR0.le) g).trans (le_thm3Gen ⟨g, rfl⟩)
     have hP2 : IsPGroup 2 (rightConjugate U g) :=
       isPGroup_rightConjugate (hR.isPGroup.to_le hUR) g
     obtain ⟨x, hx, hxS⟩ := exists_rightConjugate_le_sylow Q₀ hPG hP2
@@ -629,16 +578,16 @@ theorem isMulCommutative_normalClosure_of_case_two {K R : Subgroup G} (hR : IsSy
       infer_instance
     have hle := le_map_sec4W (Q₀ : Subgroup (thm3Gen K)) (P := rightConjugate U (g * x))
       (M := rightConjugate (oUpperTwoPrime K) (g * x)) (R₁ := rightConjugate R (g * x))
-      (by rwa [← rightConjugate_mul]) ⟨g * x, rfl⟩ (isSylowOf_rightConjugate hR0 _)
-      (rightConjugate_le_rightConjugate hUR _) hcyc (by rw [relIndex_rightConjugate, hUidx])
+      (by rwa [← rightConjugate_mul]) ⟨g * x, rfl⟩ (FourEight.isSylowOf_rightConjugate' hR0 _)
+      (AschbacherTheorem3.rightConjugate_le_rightConjugate hUR _) hcyc (by rw [relIndex_rightConjugate, hUidx])
     calc rightConjugate U g = rightConjugate (rightConjugate U (g * x)) x⁻¹ := by
           rw [rightConjugate_mul, mul_inv_cancel_right]
-      _ ≤ rightConjugate W x⁻¹ := rightConjugate_le_rightConjugate hle _
+      _ ≤ rightConjugate W x⁻¹ := AschbacherTheorem3.rightConjugate_le_rightConjugate hle _
       _ = W := hWconj _ (inv_mem hx)
   have hUC : ∀ g : G, rightConjugate U g ≤ centralizer (W : Set G) := by
     intro g
     have hRgK : rightConjugate R g ≤ rightConjugate (oUpperTwoPrime K) g :=
-      rightConjugate_le_rightConjugate hR0.le g
+      AschbacherTheorem3.rightConjugate_le_rightConjugate hR0.le g
     have hidx' := hidxG _ ⟨g, rfl⟩
     have h1 : (centralizer (W : Set G)).relIndex (rightConjugate R g) ≤ 2 := by
       rw [← hidx']
@@ -682,13 +631,6 @@ theorem isMulCommutative_normalClosure_of_case_two {K R : Subgroup G} (hR : IsSy
     exact ⟨hUW _ hmem, hUC _ hmem⟩
   exact ⟨⟨fun a b => Subtype.ext (mem_centralizer_iff.1 (hle b.2).2 a (hle a.2).1)⟩⟩
 
-omit [Finite G] in
-theorem isSylowOf_top_of_sylow {L : Type*} [Group L] [Finite L] (Q : Sylow 2 L) :
-    IsSylowOf 2 (Q : Subgroup L) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff, Subgroup.relIndex_top_right]
-  exact ⟨le_top, Q.isPGroup, Q.not_dvd_index⟩
-
 theorem asc76Theorem3Large_of_theorem5 (h5 : Asc76Theorem5) : Asc76Theorem3Large := by
   intro G _ _ K hK hgen hO R hR hRd hR4
   obtain ⟨n, hn, ⟨e⟩⟩ := hRd
@@ -700,7 +642,7 @@ theorem asc76Theorem3Large_of_theorem5 (h5 : Asc76Theorem5) : Asc76Theorem3Large
       (isMulCommutative_of_mulEquiv e.symm)
   obtain ⟨Q₀⟩ := (inferInstance : Nonempty (Sylow 2 (thm3Gen K)))
   rcases h5 (thm3Gen K) (thm3MembersIn K)
-      (assumption41_thm3MembersIn hK hO hR ⟨n, hn, ⟨e⟩⟩ hRc) _ (isSylowOf_top_of_sylow Q₀) with
+      (assumption41_thm3MembersIn hK hO hR ⟨n, hn, ⟨e⟩⟩ hRc) _ (GH74.AS16.E2.isSylowOf_top Q₀) with
     ⟨_, ⟨M, hM, rfl⟩, hMn⟩ | ⟨hWn, hidx, -⟩
   · exact Or.inl (normal_of_thm3Member_normal hK hgen hO hR hRc hM hMn)
   · refine Or.inr (Or.inr ⟨zpowers ((e.symm (DihedralGroup.r 1) : R) : G),

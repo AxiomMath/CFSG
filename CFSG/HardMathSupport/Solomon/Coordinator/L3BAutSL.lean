@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutCommon
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,7 +16,7 @@ open Matrix.GeneralLinearGroup (scalar coe_scalar)
 
 @[expose] noncomputable def ringAutEquivAlgEquiv' (K : Type) [Field K] (p : ℕ)
     [Algebra (ZMod p) K] : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) where
-  toFun σ := AlgEquiv.ofRingEquiv (f := σ) (by
+  toFun σ := AlgEquiv.ofCommutes (e := σ) (by
     intro x
     have h : (σ.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
         algebraMap (ZMod p) K := RingHom.ext_zmod _ _
@@ -72,22 +73,6 @@ theorem mem_of_pow_coprime {G : Type*} [Group G] (N : Subgroup G) [N.Normal] {α
   have h5 : QuotientGroup.mk' N α = 1 := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
   exact (QuotientGroup.eq_one_iff α).1 h5
 
-theorem exists_primitive_cube_root (K : Type) [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hd : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_units]
-    exact h
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 hd
-  refine ⟨g, ?_, ?_⟩
-  · have := pow_orderOf_eq_one g
-    rw [hg] at this
-    simpa using congrArg Units.val this
-  · intro h1
-    have : g = 1 := Units.ext h1
-    rw [this, orderOf_one] at hg
-    norm_num at hg
-
 theorem not_three_dvd_of_mod_nine {p f c : ℕ} (hc : c = p ^ f)
     (h : c % 9 = 2 ∨ c % 9 = 4 ∨ c % 9 = 5 ∨ c % 9 = 7) : ¬ 3 ∣ f := by
   rintro ⟨g, rfl⟩
@@ -125,7 +110,7 @@ theorem descend_mem_of_pow_three {K : Type} [Field K] [Finite K]
 
 theorem sylowCentreInn_statedSL (K : Type) [Field K] [Finite K]
     (hK : Nat.card K % 9 = 4 ∨ Nat.card K % 9 = 7) : SylowCentreInn ↥(StatedSL 3 K) := by
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root K (by omega)
+  obtain ⟨ω, hω3, hω1⟩ := exists_orderThree_ne_one K (by omega)
   set H : Subgroup (GL (Fin 3) K) := StatedSL 3 K with hH
   let e : Matrix.SpecialLinearGroup (Fin 3) K ≃* ↥H := specialLinearGroupEquivStatedSL 3 K
   have hmemH : ∀ s : Matrix.SpecialLinearGroup (Fin 3) K, Matrix.SpecialLinearGroup.toGL s ∈ H :=
@@ -138,7 +123,7 @@ theorem sylowCentreInn_statedSL (K : Type) [Field K] [Finite K]
     (descendAut 3 K).comp (MulAut.congr e.symm).toMonoidHom
   let D : Subgroup (MulAut ↥H) := (linearAutGroup 3 K).comap ι
   have hperfSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hperfH : Group.IsPerfect ↥H :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
   refine sylowCentreInn_of_family hω3 hω1 H (hmemH _) (hmemH _) D ?_ ?_ ?_ ?_

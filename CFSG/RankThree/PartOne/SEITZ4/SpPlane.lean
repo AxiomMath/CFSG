@@ -38,7 +38,7 @@ theorem spForm_wv (hvw : spForm r K v w = 1) : spForm r K w v = 1 := by
 theorem planeMat_one : planeMat v w 1 = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, planeMat_mulVec, Matrix.one_apply_eq, Matrix.one_apply_ne,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, planeMat_mulVec, Matrix.one_apply_eq, Matrix.one_apply_ne,
     ne_eq, Fin.zero_eq_one_iff, OfNat.ofNat_ne_one, not_false_eq_true, Matrix.one_mulVec]
   have h : (1 : K) + 1 = 0 := by simpa [one_add_one_eq_two] using h2
   simp [h]
@@ -50,7 +50,7 @@ theorem planeMat_mul (hvw : spForm r K v w = 1) (M N : Matrix (Fin 2) (Fin 2) K)
   have hvv : spForm r K v v = 0 := spForm_self v
   have hww : spForm r K w w = 0 := spForm_self w
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, planeMat_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, planeMat_mulVec]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hvv, hww,
     hvw, hwv, Matrix.mul_apply, Fin.sum_univ_two]
   match_scalars
@@ -126,13 +126,13 @@ theorem planeMat_upper (c : K) : planeMat v w !![1, c; 0, 1] = spTransMat v c :=
   have h : (1 : K) + 1 = 0 := by
     simpa [one_add_one_eq_two] using (CharTwo.two_eq_zero : (2 : K) = 0)
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp [Matrix.toLin'_apply, planeMat_mulVec, spTransMat_mulVec, h]
+  simp [Matrix.toLin'_apply', planeMat_mulVec, spTransMat_mulVec, h]
 
 theorem planeMat_lower (c : K) : planeMat v w !![1, 0; c, 1] = spTransMat w c := by
   have h : (1 : K) + 1 = 0 := by
     simpa [one_add_one_eq_two] using (CharTwo.two_eq_zero : (2 : K) = 0)
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp [Matrix.toLin'_apply, planeMat_mulVec, spTransMat_mulVec, h]
+  simp [Matrix.toLin'_apply', planeMat_mulVec, spTransMat_mulVec, h]
 
 theorem planeHom_upper (hvw : spForm r K v w = 1) (M : Matrix.SpecialLinearGroup (Fin 2) K) (c : K)
     (hM : (M : Matrix (Fin 2) (Fin 2) K) = !![1, c; 0, 1]) :

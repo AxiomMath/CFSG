@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage1.Thm4.L96Norm
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Sylow
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Perm2
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Chain
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,10 +20,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement
 
 open Equiv Equiv.Perm
-
-theorem ncard_pair_le' {α : Type*} (a b : α) : ({a, b} : Set α).ncard ≤ 2 := by
-  calc ({a, b} : Set α).ncard ≤ ({b} : Set α).ncard + 1 := Set.ncard_insert_le a {b}
-    _ = 2 := by rw [Set.ncard_singleton]
 
 section C2
 
@@ -41,9 +40,9 @@ theorem exists_decomp_z (hn : 8 ≤ n) {σ : Perm (Fin n)} (htρ : A.ρ ⟨t, h.
   have hodd3 : Odd (orderOf γ₁) := by rw [h₁]; decide
   have hodd3' : Odd (orderOf γ₂) := by rw [h₂]; decide
   have hs₁ : γ₁ ∈ alternatingGroup (Fin n) :=
-    Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd3)
+    Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd3)
   have hs₂ : γ₂ ∈ alternatingGroup (Fin n) :=
-    Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd3')
+    Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd3')
   set G₁ : alternatingGroup (Fin n) := ⟨γ₁, hs₁⟩ with hG₁
   set G₂ : alternatingGroup (Fin n) := ⟨γ₂, hs₂⟩ with hG₂
   have hG₁o : orderOf G₁ = 3 := by rw [← Subgroup.orderOf_coe]; exact h₁
@@ -81,7 +80,7 @@ theorem exists_decomp_z (hn : 8 ≤ n) {σ : Perm (Fin n)} (htρ : A.ρ ⟨t, h.
         Nat.card (pPrimeCore 2 ↥K) := orderOf_dvd_natCard _
     have h2 : Odd (orderOf ((⟨z, h.z_mem⟩ : ↥K)⁻¹ * (x₁ * x₂) ^ 2)) := by
       rw [← Subgroup.orderOf_mk _ hoK]
-      exact Odd.of_dvd_nat odd_card_pPrimeCore h1
+      exact Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h1
     have h3 : (o : G) = (((⟨z, h.z_mem⟩ : ↥K)⁻¹ * (x₁ * x₂) ^ 2 : ↥K) : G) := by
       simp [o, yz, w, y₁, y₂]
     rw [h3, Subgroup.orderOf_coe]
@@ -111,7 +110,7 @@ theorem zeta_even_and_exists_three (hn : 8 ≤ n) {σ : Perm (Fin n)}
     have h1 : orderOf (Theta A hg o) ∣ orderOf o := orderOf_map_dvd _ _
     have h2 : Odd (orderOf o) := by rw [← Subgroup.orderOf_coe]; exact hodd_o
     exact Odd.of_dvd_nat h2 h1
-  have hso : Equiv.Perm.sign (Theta A hg o) = 1 := sign_eq_one_of_odd_orderOf hodd_Θo
+  have hso : Equiv.Perm.sign (Theta A hg o) = 1 := Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd_Θo
   refine ⟨?_, ?_⟩
   · rw [hyz]
     simp only [map_mul, map_pow, map_inv]
@@ -147,7 +146,7 @@ theorem zeta_cycleType (hn8 : 8 ≤ n) (hn11 : n ≤ 11)
   have hπk : ((A.π (QuotientGroup.mk k) : alternatingGroup (Fin n)) : Perm (Fin n)) =
       Theta A hg ⟨z, h.z_mem, z_mem_Cz_t h⟩ := by rw [← A.ρ_K k]; exact hρk
   have hord : orderOf (c : G) = 2 := by
-    rw [hcg, orderOf_conj_inv]; exact h.z_ord
+    rw [hcg, orderOf_kconj]; exact h.z_ord
   have hS : IsPGroup 2 ↥(zpowers (c : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
   have hSK : zpowers (c : G) ≤ K := (Subgroup.zpowers_le).2 hcK
@@ -370,7 +369,7 @@ theorem false_of_three_transpositions (hnp : n = 8 ∨ n = 9) {σ : Perm (Fin n)
       exact Subtype.ext (Subtype.ext (Subtype.ext this))
     calc Nat.card φ.ker ≤ Nat.card ↥({1, z} : Set G) := Nat.card_le_card_of_injective _ hinj
       _ = Set.ncard ({1, z} : Set G) := Nat.card_coe_set_eq _
-      _ ≤ 2 := ncard_pair_le' 1 z
+      _ ≤ 2 := ncard_pair_le 1 z
   have hcard : Nat.card E = Nat.card φ.range * Nat.card φ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
@@ -398,7 +397,7 @@ theorem false_of_three_transpositions (hnp : n = 8 ∨ n = 9) {σ : Perm (Fin n)
       · exact Or.inl h1
       · exact Or.inr (hcon a ha h1)
     have := Set.ncard_le_ncard this (Set.toFinite _)
-    have h2 : ({1, α} : Set (Perm (Fin n))).ncard ≤ 2 := ncard_pair_le' 1 α
+    have h2 : ({1, α} : Set (Perm (Fin n))).ncard ≤ 2 := ncard_pair_le 1 α
     omega
   obtain ⟨y₁, hy₁⟩ := hαR
   obtain ⟨y₂, hy₂⟩ := hβR

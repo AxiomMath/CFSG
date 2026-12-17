@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Defs
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,16 +20,6 @@ private def zmodThreeProdHom {Γ : Type*} [Group Γ] {x z : Γ} (hx : x ^ 3 = 1)
     rw [toAdd_mul, Prod.fst_add, Prod.snd_add, ZMod.val_add, ZMod.val_add, ← pow_eq_pow_mod _ hx,
       ← pow_eq_pow_mod _ hz, pow_add, pow_add]
     exact hc.mul_mul_mul_comm _ _
-
-private theorem card_sup_le_mul {V : Type*} [CommGroup V] [Finite V] (H K : Subgroup V) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  let f : H × K → ↥(H ⊔ K) := fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨v, hv⟩
-    obtain ⟨h, hh, k, hk, rfl⟩ := Subgroup.mem_sup.1 hv
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_surjective f hf
 
 private theorem card_le_mul_fixedSubgroups_aux {Γ V : Type*} [Group Γ] [CommGroup V] [Finite V]
     (hV3 : ¬ 3 ∣ Nat.card V) (ρ : Γ →* MulAut V) {x z : Γ}
@@ -64,10 +55,10 @@ private theorem card_le_mul_fixedSubgroups_aux {Γ V : Type*} [Group Γ] [CommGr
   calc Nat.card V = Nat.card ↥(fixedSubgroup ρ x ⊔ fixedSubgroup ρ (x * z) ⊔
         fixedSubgroup ρ (x * z ^ 2)) := by rw [htop, Subgroup.card_top]
     _ ≤ Nat.card ↥(fixedSubgroup ρ x ⊔ fixedSubgroup ρ (x * z)) *
-        Nat.card (fixedSubgroup ρ (x * z ^ 2)) := card_sup_le_mul _ _
+        Nat.card (fixedSubgroup ρ (x * z ^ 2)) := card_sup_le _ _
     _ ≤ Nat.card (fixedSubgroup ρ x) * Nat.card (fixedSubgroup ρ (x * z)) *
         Nat.card (fixedSubgroup ρ (x * z ^ 2)) :=
-      Nat.mul_le_mul_right _ (card_sup_le_mul _ _)
+      Nat.mul_le_mul_right _ (card_sup_le _ _)
 
 theorem card_le_mul_fixedSubgroups {Γ V : Type*} [Group Γ] [Group V] [Finite V]
     (hV : ∀ a b : V, a * b = b * a) (hV3 : ¬ 3 ∣ Nat.card V) (ρ : Γ →* MulAut V) {x z : Γ}

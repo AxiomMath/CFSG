@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.Sporadic.Co2Smith.SmithCo2
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,23 +18,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA.LevelLieSp6
 open CFSG.RankThree.Classical
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
-
-theorem i269s_conj_eq_one_iff {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {g : G} :
-    MulAut.conj g = 1 ↔ g = 1 := by
-  constructor
-  · intro h
-    have hc := LevelLieSp6.mem_center_of_conj_eq_one h
-    rw [hZ, Subgroup.mem_bot] at hc
-    exact hc
-  · rintro rfl
-    ext z
-    simp
-
-theorem i269s_conj_injective {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {x y : G}
-    (h : MulAut.conj x = MulAut.conj y) : x = y := by
-  have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, h, inv_mul_cancel]
-  exact inv_mul_eq_one.1 ((i269s_conj_eq_one_iff hZ).1 h1)
 
 theorem i269s_E9_of_pairs {T : Type} [Group T] [Finite T]
     (hinner : ∀ α : MulAut T, ∃ t : T, α = MulAut.conj t) (hZ : Subgroup.center T = ⊥)
@@ -69,7 +56,7 @@ theorem i269s_E9_of_pairs {T : Type} [Group T] [Finite T]
   have hcomm : Commute t₁ t₂ := by
     have hc : α₁.1 * α₂ = α₂ * α₁.1 := congrArg Subtype.val
       (hE.1.is_comm.comm ⟨α₁.1, α₁.2⟩ ⟨α₂, hα₂E⟩)
-    apply i269s_conj_injective hZ
+    apply eq_of_conj_eq_conj hZ
     rw [map_mul, map_mul, ← ht₁, ← ht₂, hc]
   have hzp : t₂ ∉ Subgroup.zpowers t₁ := by
     intro hmem
@@ -96,12 +83,12 @@ theorem i269s_E9_of_pairs {T : Type} [Group T] [Finite T]
       exact mul_inv_eq_iff_eq_mul.1 h1
     · rw [Set.mem_singleton_iff.1 hh]
       exact mul_inv_eq_iff_eq_mul.1 h2
-  exact isSolvable_of_le_isSolvable hsub
+  exact uni_isSolvable_of_le hsub
 
 theorem i269s_isSolvable_map {G T : Type} [Group G] [Group T] (e : G ≃* T) (C : Subgroup G)
     (h : Group.IsSolvable ↥C) : Group.IsSolvable ↥(C.map e.toMonoidHom) := by
   have := h
-  exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective C e.toMonoidHom e.injective).symm
+  exact isSolvable_of_mulEquiv_lifted (Subgroup.equivMapOfInjective C e.toMonoidHom e.injective).symm
 
 theorem i269s_centralizer_map {G T : Type} [Group G] [Group T] (e : G ≃* T) (x y : G) :
     Subgroup.centralizer ({e x} : Set T) ⊓ Subgroup.centralizer ({e y} : Set T) =
@@ -153,7 +140,7 @@ theorem i269s_E9_proj_sp62 : E9Solv (StatedProj (StatedSp 3 (ZMod 2))) := by
     rw [← Nat.card_congr i269sSpProj.toEquiv, CFSG.Sporadic.Co2Smith.natCard_sp62]
   have hnc : ∃ a b : StatedProj (StatedSp 3 (ZMod 2)), a * b ≠ b * a :=
     exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num)
-  refine i269s_E9_of_pairs (inner_of_card_two hK2) (center_eq_bot_of_simple hnc) ?_
+  refine i269s_E9_of_pairs (inner_of_card_two hK2) (center_eq_bot_of_nonabelian hnc) ?_
   intro xb yb hxb3 hxb1 hyb3 hxyb hyxb
   have hsurj : Function.Surjective (proj 3 (ZMod 2)) := QuotientGroup.mk'_surjective _
   obtain ⟨x, rfl⟩ := hsurj xb

@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.C1
 public import CFSG.Quasithin.Vol2.KGFact4413Borel
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.NineThreeThreeFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -10,40 +14,11 @@ namespace CFSG.ASVolI
 
 open CFSG.Open
 
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-theorem burnsideC1h_card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have := CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin 3
-  simpa [Nat.factorial] using this
-
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-theorem burnsideC1h_five_le_of_dvd_factorial {k : ℕ} (h : 60 ∣ k.factorial) : 5 ≤ k := by
-  by_contra hk
-  have : k ≤ 4 := by omega
-  interval_cases k <;> simp [Nat.factorial] at h
-
-open CFSG.Quasithin.H13.U3.GC137.SQ CFSG.Blueprint CFSG.SectionRank in
-theorem burnsideC1h_isKGroupCat_alt5 : IsKGroupCat (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  refine isKGroupCat_of_simple (Or.inr (Or.inl ⟨5, le_rfl, ⟨MulEquiv.refl _⟩⟩))
-    fun H hH N _ hs hnab => ?_
-  exfalso
-  have hdvd := card_dvd_factorial_index hH
-  rw [burnsideC1h_card_alt_five] at hdvd
-  have h5 := burnsideC1h_five_le_of_dvd_factorial hdvd
-  have hmul := H.card_mul_index
-  rw [burnsideC1h_card_alt_five] at hmul
-  obtain ⟨h60, hle⟩ := sixty_le_card_section N hs hnab
-  have hH12 : Nat.card H ≤ 12 := by
-    by_contra h
-    have : 13 * 5 ≤ Nat.card H * H.index := Nat.mul_le_mul (by omega) h5
-    omega
-  omega
-
 open CFSG.Quasithin.H13.U3.GC137.SQ in
 theorem burnsideC1h_rankLeTwo_alt5 : RankLeTwo (alternatingGroup (Fin 5)) := by
   intro p hp hp2 E hE
   refine card_le_of_cube_free hp ?_ hE
-  rw [burnsideC1h_card_alt_five]
+  rw [card_alternatingGroup_fin_five]
   intro hd
   have h60 : p ^ 3 ≤ 60 := Nat.le_of_dvd (by norm_num) hd
   have hp4 : p < 4 := by
@@ -69,7 +44,7 @@ theorem burnsideC1h_sqtkGroup {G : Type} [Group G] [Finite G] {X T L : Subgroup 
   have hO : IsPGroup 2 (CFSG.pCore 2 ↥L) := CFSG.pCore_isPGroup
   obtain ⟨e⟩ := hA
   have hK : IsKGroupCat (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    IsKGroupCat.of_mulEquiv burnsideC1h_isKGroupCat_alt5 e
+    IsKGroupCat.of_mulEquiv burnsideC124_isKGroupCat_alt5 e
   have hR : RankLeTwo (↥L ⧸ CFSG.pCore 2 ↥L) := rankLeTwo_of_mulEquiv e burnsideC1h_rankLeTwo_alt5
   exact ⟨stronglyQuasithin_of_rankLeTwo (rankLeTwo_of_hom (Subgroup.inclusion hLX)
       (Subgroup.inclusion_injective hLX) hq (CFSG.pCore 2 ↥L) hO hR),
@@ -90,7 +65,7 @@ theorem burnsideC1h_unique_max {G : Type} [Group G] [Finite G] {X R L : Subgroup
   have hRL : IsSylowTwoOf (R ⊓ L) L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hR hLX
       (CFSG.Open.IsSubnormal.subgroupOf (subnormal_of_mem_cComp hL))
-  have hQR : pCoreOf 2 L ≤ R := (B6.pCoreOf_two_le_of_isSylowTwoOf hRL).trans inf_le_left
+  have hQR : pCoreOf 2 L ≤ R := (Quasithin.pCoreOf_le_of_isSylowTwoOf hRL).trans inf_le_left
   set Q : Subgroup ↥L := CFSG.pCore 2 ↥L with hQdef
   let φ : ↥L →* ↥L ⧸ Q := QuotientGroup.mk' Q
   have hφ : Function.Surjective φ := QuotientGroup.mk'_surjective Q
@@ -115,7 +90,7 @@ theorem burnsideC1h_unique_max {G : Type} [Group G] [Finite G] {X R L : Subgroup
     haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     e.isSimpleGroup
   have hcardA : Nat.card (↥L ⧸ Q) = 60 := by
-    rw [Nat.card_congr e.toEquiv, burnsideC1h_card_alt_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hD2 : IsPGroup 2 D := by
     have h1 : IsPGroup 2 S₀ := hRL.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hRL.1).symm
     exact h1.map φ
@@ -141,7 +116,7 @@ theorem burnsideC1h_unique_max {G : Type} [Group G] [Finite G] {X R L : Subgroup
       have h8 : 8 ∣ 60 := ⟨2 ^ n * D.index, by rw [← hmul]; ring⟩
       omega
   obtain ⟨κ⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2)
-    CFSG.Quasithin.A5Model.card_gf4 CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_galoisField_two_two card_sl2_gf4
   have hF : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
   let e' : (↥L ⧸ Q) ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2) := e.trans κ.symm
   have hdich : ∀ B : Subgroup (↥L ⧸ Q), D ≤ B →
@@ -169,7 +144,7 @@ theorem burnsideC1h_unique_max {G : Type} [Group G] [Finite G] {X R L : Subgroup
   have hnormL' : ∀ l : ↥L, φ l ∈ Subgroup.normalizer (D : Set (↥L ⧸ Q)) →
       (l : G) ∈ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) := by
     intro l hl
-    refine B6.mem_normalizer_of_forall_mem (hnormL l hl) fun z hz => ?_
+    refine r5e_mem_normalizer_of_conj (hnormL l hl) fun z hz => ?_
     have hl' : φ l⁻¹ ∈ Subgroup.normalizer (D : Set (↥L ⧸ Q)) := by
       rw [map_inv]
       exact Subgroup.inv_mem _ hl
@@ -178,7 +153,7 @@ theorem burnsideC1h_unique_max {G : Type} [Group G] [Finite G] {X R L : Subgroup
     ⟨R.mul_mem (R.mul_mem hg hx.1) (R.inv_mem hg),
       (Subgroup.mem_normalizer_iff.1 (hN (hRX hg)) x).1 hx.2⟩
   have hRnorm : ∀ r ∈ R, r ∈ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) := fun r hr =>
-    B6.mem_normalizer_of_forall_mem (hRnorm' r hr) fun x hx => by
+    r5e_mem_normalizer_of_conj (hRnorm' r hr) fun x hx => by
       simpa using hRnorm' r⁻¹ (R.inv_mem hr) x hx
   have hRM : R ≤ X ⊓ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) :=
     le_inf hRX fun r hr => hRnorm r hr
@@ -291,7 +266,7 @@ theorem burnsideC1h_block_eq {G : Type} [Group G] [Finite G] {X R L K : Subgroup
     haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     e.isSimpleGroup
   have hcardA : Nat.card (↥L ⧸ Q) = 60 := by
-    rw [Nat.card_congr e.toEquiv, burnsideC1h_card_alt_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hnsolv : ¬ Group.IsSolvable (↥L ⧸ Q) := by
     intro hs
     have hcomm : ∀ a b : ↥L ⧸ Q, a * b = b * a := IsSimpleGroup.comm_iff_isSolvable.2 hs
@@ -358,7 +333,7 @@ theorem burnsideC1h_ne_bot {G : Type} [Group G] [Finite G] {X R L : Subgroup G}
   rw [h, bot_inf_eq, Subgroup.bot_subgroupOf, Subgroup.index_bot] at hidx
   obtain ⟨e⟩ := hA
   have h60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-    rw [Nat.card_congr e.toEquiv, burnsideC1h_card_alt_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hmul := (CFSG.pCore 2 ↥L).card_mul_index
   have hidx60 : (CFSG.pCore 2 ↥L).index = 60 := h60
   rw [hidx60] at hmul
@@ -385,8 +360,8 @@ theorem as_C_1_23
     have hR0 : R ≠ ⊥ := burnsideC1h_ne_bot hSyl hL hA5
     have hR2 : IsPGroup 2 R := hSyl.2.1
     have hT0 : T ≠ ⊥ := fun h => hR0 (le_bot_iff.1 (h ▸ hRT))
-    have hJTR : thompsonJ T ≤ R := (B6.thompsonJ_le_baum T).trans hbaum
-    have hJeq : thompsonJ R = thompsonJ T := B6.thompsonJ_eq_of_le hJTR hRT
+    have hJTR : thompsonJ T ≤ R := (C5.thompsonJ_le_baum' T).trans hbaum
+    have hJeq : thompsonJ R = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJTR hRT
     have hbaumEq : baum R = baum T := by
       ext x
       unfold baum

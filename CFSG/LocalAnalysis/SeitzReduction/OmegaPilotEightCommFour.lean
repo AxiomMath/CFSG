@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrth
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoEight
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapEnd
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -323,7 +324,7 @@ theorem exists_conj_eq_mul_forall_le_centralizer_minusPlanes {G : Type} [Group G
           (minusIndexEquiv n (by omega) (.inr (.inl j)))) : Set G) := by
   have hn1 : 1 ≤ n := by omega
   obtain ⟨hQ, -⟩ := regular_coordinateQuadMinus n K β γ hn hirr
-  obtain ⟨k, hki, hkj⟩ := exists_ne_ne_fin (by omega : 3 ≤ n - 1) i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne (by omega : 3 ≤ n - 1) i j
   have hfr := isHypFrame_minus K hn1 β γ
   set ha := isHypCoord_coordinateQuadMinus hn1 β γ i with hadef
   set hb := (isHypCoord_coordinateQuadMinus hn1 β γ j).symm with hbdef

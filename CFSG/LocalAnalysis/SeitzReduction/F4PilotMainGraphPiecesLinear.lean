@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesBlocks
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTablesSp6
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotLeviFact
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -77,17 +78,9 @@ theorem IsDiagOf.filter_eq [DecidableEq F] {d : SpecialLinearGroup (Fin n) F} {v
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, h.diag]
   exact hv.eq_iff
 
-theorem val_ne_one_and_inv_of_sq_ne_one {c : Fˣ} (hc : c ^ 2 ≠ 1) :
-    (c : F) ≠ 1 ∧ (((c⁻¹ : Fˣ) : F)) ≠ 1 ∧ (c : F) ≠ ((c⁻¹ : Fˣ) : F) := by
-  refine ⟨fun h => hc ?_, fun h => hc ?_, fun h => hc ?_⟩
-  · rw [Units.val_eq_one.1 h, one_pow]
-  · rw [inv_eq_one.1 (Units.val_eq_one.1 h), one_pow]
-  · have h' : c = c⁻¹ := Units.val_injective h
-    rw [sq, ← mul_inv_cancel c, ← h']
-
 theorem injective_vecValues {a₀ : Fˣ} (hsq : a₀ ^ 2 ≠ 1) :
     Function.Injective (![(a₀ : F), ((a₀⁻¹ : Fˣ) : F), 1] : Fin 3 → F) := by
-  obtain ⟨h1, h2, h3⟩ := val_ne_one_and_inv_of_sq_ne_one (F := F) hsq
+  obtain ⟨h1, h2, h3⟩ := units_ne_of_sq_ne_one (F := F) hsq
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
@@ -149,10 +142,6 @@ variable {F} {n : ℕ}
 @[expose] noncomputable def linTorusM3 (τ : (Fin 3 → Fˣ) →* SpecialLinearGroup (Fin n) F)
     (A : Subgroup Fˣ) : Subgroup (SpecialLinearGroup (Fin n) F) :=
   (A.prod A).map (τ.comp (sp6ParamM3 F))
-
-theorem sp6ParamA_apply (a : Fˣ) : sp6ParamA F a = ![a, 1, 1] := by
-  funext i
-  fin_cases i <;> rfl
 
 theorem sp6ParamM2_apply (p : Fˣ × Fˣ) : sp6ParamM2 F p = ![p.1, p.2, 1] := by
   funext i

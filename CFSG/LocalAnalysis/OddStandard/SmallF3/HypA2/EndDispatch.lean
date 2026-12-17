@@ -47,7 +47,7 @@ theorem false_of_inSB (hL2 : CFSG.Yardstones.M0362f3a873a3.OddLieThm187bResidual
     · have h9 : 9 ≤ 3 ^ e := by
         have h2 : 2 ≤ e := by omega
         calc (9 : ℕ) = 3 ^ 2 := by norm_num
-          _ ≤ 3 ^ e := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 3) h2
+          _ ≤ 3 ^ e := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 3) h2
       have hdat : CentralDatum ↥Y :=
         centralDatum_of_psl_two hI.griess hY.isQuasisimple hY.isPGroup_center hZ
           Nat.prime_three (by norm_num) h9 he

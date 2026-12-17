@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpContSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -22,16 +24,6 @@ namespace SpNsCont
 open CoordSpNs
 
 section Generic
-
-theorem commute_spEnd {F : Type} [Field F] {n : ℕ} {Y x : StatedSp n F} (h : Y * x = x * Y) :
-    Commute (spEnd Y) (spEnd x) := by
-  have h2 : spEnd (Y * x) = spEnd (x * Y) := by rw [h]
-  change ((spLin n F (Y * x) : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
-      Module.End F (Fin n ⊕ Fin n → F)) =
-    ((spLin n F (x * Y) : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
-      Module.End F (Fin n ⊕ Fin n → F)) at h2
-  rw [map_mul, map_mul, Units.val_mul, Units.val_mul] at h2
-  exact h2
 
 theorem fix_of_forall_primary {F : Type} [Field F] {n f p : ℕ} {x Y : StatedSp n F}
     (blocks : SpPrimaryBlocks 2 f p x (proj n F x))
@@ -123,10 +115,10 @@ theorem torElt_sub_mem (hp2 : p ≠ 2) (hbt : NsBlockType g p D c)
       L := by
   classical
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have : Nontrivial D := nontrivial_of_blockType hbt
   have hβ : ∀ k ∈ S, β k ≠ 0 := fun k hk h0 => hc₀ (by rw [← hal k hk, h0, mul_zero])
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (F := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   have blocks := spPrimaryBlocks_torElt hc hdec hcω hp2 hbt hζ hprim (hβ i hi) hf hK
   have hxp := torElt_pow_p hc hdec hcω β
   have H := altPrimaryData_spLin hpF hxp
@@ -267,7 +259,7 @@ theorem ggSpNsClassContInput_holds : GGSpNsClassContInput := by
     hc₀ hηO hal hL₁ hLfix t ht hsum
   classical
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have hprim := NSFrame.root_isPrimitiveRoot (g := g) hpp hpF hgd
   have hζ : AdjoinRoot.root g ^ p = 1 := hprim.pow_eq_one
   by_cases hSe : ∃ i₀, i₀ ∈ S

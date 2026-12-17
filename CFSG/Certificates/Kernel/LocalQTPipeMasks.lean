@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTPipeCoset
+import CFSG.Init.Core
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem masks_core {N W : Nat} (hN : 0 < N) {Aa' Ab' par gen repR : Array Nat}
     {qp : List (Nat × Nat)} {tab : Nat → Array Nat} (xs : Array (List Nat))
@@ -128,7 +129,7 @@ theorem masks_sound {N W : Nat} (hW : N ≤ 2 ^ W) (hN : 0 < N)
     have := hXM l hl
     rw [allL_iff] at this
     have := this x hx
-    rw [orB_iff, beq_iff, any_beq_iff] at this
+    rw [orB_iff, beq_eq_true, any_beq_iff] at this
     exact this
   exact masks_core (tab := fun j => (slpTabsA (Array.flatten Aa) (Array.flatten Ab) prog)[j]!)
     hN xs TF MF ML REPS OML BM BWL PRK GNK RPK RIK QPK QGK DPK KM KR LR KB t0 t1 rP rG rR hpar hT

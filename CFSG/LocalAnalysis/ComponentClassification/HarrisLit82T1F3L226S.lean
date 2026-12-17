@@ -37,7 +37,7 @@ theorem lemma226_solvable {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) (hc : z₁ 
   have hL₂C : L₂ ≤ centralizer ({z₁} : Set G) := hL₂.1.trans inf_le_left
   have hL₂' : IsSolvableTwoComponentIn (L₂.subgroupOf (centralizer {z₁}))
       (centralizer {(⟨z₂, hz₂C⟩ : ↥(centralizer ({z₁} : Set G)))}) := by
-    rw [F3L226.centralizer_mk_eq hz₂C]
+    rw [OddStandard.HigherRank.F3.Ident.centralizer_mk_eq hz₂C]
     exact F3L226.isSolvableTwoComponentIn_subgroupOf hL₂.1 inf_le_left hL₂
   have hxL : (⟨z₂, hz₂C⟩ : ↥(centralizer ({z₁} : Set G))) ∈ L₂.subgroupOf (centralizer {z₁}) :=
     hz₂L

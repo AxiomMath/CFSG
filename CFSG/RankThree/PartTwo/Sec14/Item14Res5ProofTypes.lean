@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtRes2ProofLower
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,12 +61,12 @@ theorem k_le_normalizer : k142 A (lB A) c ≤ Subgroup.normalizer (L : Set G) :=
 
 theorem theta_le : inSubgroup (aschbacherSolvableCore 3) L ≤ pPrimeCoreOf 3 (k142 A (lB A) c) := by
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans d.l_le)
     (d.k_le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
   rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
 
@@ -204,18 +205,6 @@ variable {A L : Subgroup G} {c : G} [(ker142 A (lB A) c).Normal]
 theorem range_toKα (hL : L ≤ kA142 A (lB A) c) : (toKα hL).range = img142 A (lB A) c L := by
   rw [toKα, MonoidHom.range_comp, Subgroup.inclusion_range]
   rfl
-
-theorem centralizer_subgroupOf {X : Type*} [Group X] {M : Subgroup X} {x : X} (hx : x ∈ M) :
-    (Subgroup.centralizer ({x} : Set X)).subgroupOf M =
-      Subgroup.centralizer ({(⟨x, hx⟩ : M)} : Set M) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact Subtype.ext h
-  · intro h
-    exact congrArg Subtype.val h
 
 theorem img_sup_pCore {X : Subgroup G} (hX : X ≤ kA142 A (lB A) c) :
     img142 A (lB A) c (X ⊔ pPrimeCoreOf 3 (k142 A (lB A) c)) = img142 A (lB A) c X := by
@@ -529,7 +518,7 @@ theorem thetaC_bar (β : G) (hβ : β ∈ A ⊓ L) :
     exact Subtype.ext hxeq.symm
   set C' : Subgroup ↥Lα := Subgroup.centralizer ({(⟨x, hxL⟩ : ↥Lα)} : Set ↥Lα) with hC'
   have hW : Lα ⊓ Subgroup.centralizer ({x} : Set _) = C'.map Lα.subtype := by
-    rw [hC', ← centralizer_subgroupOf hxL, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [hC', ← subgroupOf_centralizer_singleton hxL, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hθ : thetaC142 A (lB A) c x = (inSubgroup (aschbacherSolvableCore 3) C').map Lα.subtype := by
     rw [thetaC142, d.img_k, ← hLα, hW,
       Sec6.map_inSubgroup_theta_of_injective Lα.subtype Lα.subtype_injective]
@@ -538,7 +527,7 @@ theorem thetaC_bar (β : G) (hβ : β ∈ A ⊓ L) :
     exact Subgroup.map_subtype_le _
   · rw [bar, hθ, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective
       Lα.subtype_injective, Sec6.map_inSubgroup_theta_of_injective ψ.symm.toMonoidHom
-      ψ.symm.injective, hC', CFSG.RankThree.PartTwo.map_centralizer_singleton, hψx]
+      ψ.symm.injective, hC', Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hψx]
 
 theorem bar_closure_pair {x y : ↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c}
     (hx : x ∈ img142 A (lB A) c L) (hy : y ∈ img142 A (lB A) c L) :

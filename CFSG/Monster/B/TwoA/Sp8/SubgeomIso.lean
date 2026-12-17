@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomVec
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -264,7 +265,7 @@ theorem nonempty_range_toPermHom_equiv :
 theorem pair_one_mem
     {a : Dfull} (ha : a ∈ A8) (ha1 : a ≠ 1) :
     (1, Subgroup.zpowers a) ∈ subgeomPairs := by
-  obtain ⟨h, hh, hha⟩ := Xgrp_transitive xhat_mem_A8_e0 ha TwoA.xhat_ne_one ha1
+  obtain ⟨h, hh, hha⟩ := Xgrp_transitive xhat_mem_A8 ha TwoA.xhat_ne_one ha1
   refine ⟨le_rfl, by norm_num, h, hh, ?_⟩
   show Subgroup.zpowers a = conjSub h (Subgroup.zpowers xhat)
   rw [conjSub, MonoidHom.map_zpowers, ← hha]

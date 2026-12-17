@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnMat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,11 +65,6 @@ theorem deltaS_coe (hn : n = 4 ∨ n = 5) (g : SpecialLinearGroup (Fin n) (ZMod 
     rw [h1, MulEquiv.symm_apply_apply]
   rw [h2, SpecialLinearGroup.coe_transpose]
 
-theorem congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (y : G) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem autForm (hn : n = 4 ∨ n = 5) (α : MulAut (SpecialLinearGroup (Fin n) (ZMod 2))) :
     ∃ s0 : SpecialLinearGroup (Fin n) (ZMod 2), ∃ ε : ℕ, ε ≤ 1 ∧
       α = MulAut.conj s0 * deltaS hn ^ ε := by
@@ -75,14 +73,14 @@ theorem autForm (hn : n = 4 ∨ n = 5) (α : MulAut (SpecialLinearGroup (Fin n) 
   obtain ⟨-, hgen⟩ := automorphism_generation (K := ZMod 2) hn3
   obtain ⟨A, σ, ε, hε, hβ⟩ := hgen (MulAut.congr (eTwo hn) α)
   have hσ1 : fieldAut n (ZMod 2) σ = 1 := by
-    rw [ringEquiv_eq_one_of_natCard_eq_two hK σ, map_one]
+    rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one]
   rw [hσ1, mul_one] at hβ
   obtain ⟨y, hy⟩ := conjAut_mem_range_conj_of_det_eq_pow (A := A) (μ := 1)
     (by rw [det_eq_one_of_natCard_eq_two hK A, one_pow])
   refine ⟨(eTwo hn).symm y, ε, hε, ?_⟩
   have hα : α = MulAut.congr (eTwo hn).symm (MulAut.congr (eTwo hn) α) := by
     ext x; simp [MulAut.congr_apply]
-  rw [hα, hβ, ← hy, map_mul, map_pow, congr_conj, deltaS]
+  rw [hα, hβ, ← hy, map_mul, map_pow, congr_conj_eq, deltaS]
 
 end AutForm
 
@@ -160,12 +158,12 @@ theorem TModel.of_data [Finite S] {a b r₁ r₂ w : S} (D : NormData a b r₁ r
     interval_cases ε
     · have hαx : ∀ x, α x = s₀ * x * s₀⁻¹ := fun x => by
         rw [hαe]; simp [MulAut.conj_apply]
-      refine ⟨s₀, mem_normalizer_of_forall_conj_mem fun x hx => ?_, fun x _ => hαx x⟩
+      refine ⟨s₀, mem_normalizer_of_forall fun x hx => ?_, fun x _ => hαx x⟩
       rw [← hαx]; exact hmem x hx
     · have hαx : ∀ x ∈ R a b, α x = s₀ * x⁻¹ * s₀⁻¹ := fun x hx => by
         rw [hαe]; simp [MulAut.conj_apply, hδ x hx]
       have hs₀ : s₀ ∈ Subgroup.normalizer (R a b : Set S) :=
-        mem_normalizer_of_forall_conj_mem fun x hx => by
+        mem_normalizer_of_forall fun x hx => by
           have := hmem x⁻¹ (hinvmem x hx)
           rwa [hαx x⁻¹ (hinvmem x hx), inv_inv] at this
       refine ⟨s₀ * τ, mul_mem hs₀ hτN, fun x hx => ?_⟩

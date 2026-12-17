@@ -34,9 +34,6 @@ theorem amalgamRoots_mono {I J : Finset (Fin (Tag.rank .E6))} (h : I ⊆ J) :
   rintro γ ⟨j, hj, hγ⟩
   exact ⟨j, h hj, hγ⟩
 
-theorem iform_neg_right_E6 (θ v : Fin (Tag.rank .E6) → ℤ) : iform θ (-v) = -iform θ v := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
 theorem amalgamRoots_subset_orthRoots_iff {J : Finset (Fin (Tag.rank .E6))}
     {θ : Fin (Tag.rank .E6) → ℤ} :
     amalgamRoots J ⊆ orthRoots θ ↔ ∀ j ∈ J, iform θ (Pi.single j 1) = 0 := by
@@ -46,7 +43,7 @@ theorem amalgamRoots_subset_orthRoots_iff {J : Finset (Fin (Tag.rank .E6))}
   · rintro h γ ⟨j, hj, rfl | rfl⟩
     · exact ⟨isRoot_single _ j, h j hj⟩
     · refine ⟨isRoot_neg_single _ j, ?_⟩
-      rw [iform_neg_right_E6, h j hj, neg_zero]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, h j hj, neg_zero]
 
 theorem a5LeviRoots_eq_orthRoots : a5LeviRoots = orthRoots (highRoot .E6) := by
   ext γ
@@ -195,11 +192,6 @@ section Placement
 
 variable {K : Type} [Field K]
 
-theorem rootSpan_mono_E6 {S T : Set (Fin (Tag.rank .E6) → ℤ)} (h : S ⊆ T) :
-    rootSpan .E6 K S ≤ rootSpan .E6 K T :=
-  iSup₂_le fun α hα => le_iSup₂_of_le (f := fun α (_ : α ∈ T) => rootSubgroup .E6 K α) α (h hα)
-    le_rfl
-
 
 variable (K) in
 noncomputable abbrev adjDatumE6 :
@@ -249,7 +241,7 @@ theorem levi_le_orthRoots {J : Finset (Fin (Tag.rank .E6))} {θ : Fin (Tag.rank 
     CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup J ≤
       (rootSpan .E6 K (orthRoots θ)).subgroupOf (adjointGroup .E6 K) := by
   rw [levi_adjDatumE6_eq]
-  exact Subgroup.subgroupOf_mono _ (rootSpan_mono_E6 (amalgamRoots_subset_orthRoots_iff.2 h))
+  exact Subgroup.subgroupOf_mono _ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono (amalgamRoots_subset_orthRoots_iff.2 h))
 
 theorem levi_le_neighbourLevi {J : Finset (Fin (Tag.rank .E6))} {N : E6Neighbour}
     (h : J ⊆ N.nodes) : CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup J ≤ N.levi K :=

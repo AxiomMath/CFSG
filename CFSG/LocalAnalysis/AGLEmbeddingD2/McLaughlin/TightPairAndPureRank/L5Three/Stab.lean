@@ -242,9 +242,4 @@ theorem card_le_of_invariant {n k a b : ℕ} {V : Type} [AddCommGroup V] [Module
   right_inv h := by ext; simp
   map_mul' g h := by ext; simp
 
-theorem add_self_vec {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (u : M) : u + u = 0 := by
-  rw [← two_smul (ZMod 2) u]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
 end CFSG.AGLEmbeddingD2.McLaughlin.L5Three

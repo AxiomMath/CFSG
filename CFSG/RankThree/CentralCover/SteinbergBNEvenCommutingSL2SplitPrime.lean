@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralCover.SteinbergBNSL2InversionBasis
 public import CFSG.RankThree.CentralCover.SteinbergBNSL2Elements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.RankThree.CentralCover
 
 open CFSG.Assembly CFSG.Assembly.RankThreeEven
 open scoped MatrixGroups
-
-theorem mem_normalizer_of_conj_mem {T : Type*} [Group T] {U : Subgroup T} {g : T}
-    (h1 : ∀ u ∈ U, g * u * g⁻¹ ∈ U) (h2 : ∀ u ∈ U, g⁻¹ * u * g ∈ U) :
-    g ∈ Subgroup.normalizer (U : Set T) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
 
 theorem even_commuting_SL2_actual_central_cover_split_prime_local_rank {G : Type*} [Group G]
     [Finite G] (Y : Subgroup G) {H : Type*} [Group H] {K : Type*} [Field K] [Fintype K]
@@ -69,7 +61,7 @@ theorem even_commuting_SL2_actual_central_cover_split_prime_local_rank {G : Type
         obtain ⟨c, rfl⟩ := hmemU x hx
         rw [← map_inv, ← map_mul, ← map_mul, sl2Diag_conj_upper]
         exact hUmem _
-      refine mem_normalizer_of_conj_mem (hconj ζ) fun x hx => ?_
+      refine mem_normalizer_of_both (hconj ζ) fun x hx => ?_
       have hinv : (ι i₀ (sl2Diag ζ))⁻¹ = ι i₀ (sl2Diag ζ⁻¹) := by
         rw [← sl2DiagHom_apply, ← sl2DiagHom_apply, map_inv, map_inv]
       have := hconj ζ⁻¹ x hx
@@ -78,7 +70,7 @@ theorem even_commuting_SL2_actual_central_cover_split_prime_local_rank {G : Type
         intro x hx
         obtain ⟨c, rfl⟩ := hmemU x hx
         rw [hcomm i i₀ hi, mul_inv_cancel_right]
-      refine mem_normalizer_of_conj_mem (fun x hx => by rw [hfix x hx]; exact hx)
+      refine mem_normalizer_of_both (fun x hx => by rw [hfix x hx]; exact hx)
         fun x hx => ?_
       have h1 := hfix x hx
       rw [mul_inv_eq_iff_eq_mul] at h1

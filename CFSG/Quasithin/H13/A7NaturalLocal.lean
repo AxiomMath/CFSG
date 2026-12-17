@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A7IrrPlus
 public import CFSG.Quasithin.H13.A7HyperplaneConfine
 public import CFSG.Quasithin.H13.A7SharedCentralCover
 public import CFSG.Quasithin.H13.U3Local1332
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,7 +24,7 @@ variable {G : Type*} [Group G]
 theorem conjugate_eq_conj_smul (V : Subgroup G) (g : G) :
     CFSG.conjugate V g = MulAut.conj g⁻¹ • V := by
   ext x
-  rw [mem_conjugate_iff_mem, mem_conj_smul_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_conj_smul_iff]
 
 theorem conjugateJoin_eq_conj_smul (V T : Subgroup G) :
     (⨆ (g : G) (_ : CFSG.conjugate V g ≤ T), CFSG.conjugate V g) =
@@ -391,7 +392,7 @@ theorem A7_natural_local_produces_normalizer_and_solvable_confinement (h331 : St
       (le_conjClosure L T)
   rw [hcl] at hMmax huniq
   have hNQ : normalizer (Q : Set G) ≤ M :=
-    U3.normalizer_le_of_uniqueMaxTwoLocal huniq hQ1 hQ2 hQX
+    L1444CTL.normalizer_le_of_unique huniq hQ1 hQ2 hQX
   have hUQ : U3.UniqueMaxTwoLocal (normalizer (Q : Set G)) M :=
     ⟨hMmax, hNQ, fun M' hM' hQM' => huniq M' hM' (hQX.trans hQM')⟩
   have hVgQ : ∀ g : G, CFSG.conjugate V g ≤ T → CFSG.conjugate V g ≤ Q := fun g hg =>

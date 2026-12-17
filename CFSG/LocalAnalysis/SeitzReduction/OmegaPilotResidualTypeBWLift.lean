@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualTypeBCWall
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualTypeBCCore
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualTypeAFixSpace
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Category.ModuleCat.Semi
 
 public section
 
@@ -252,7 +254,7 @@ theorem exists_core_restrict_eq (hQ : ∃ v, Q v ≠ 0)
     ∃ x ∈ perfectCore (autFixSubgroup (isometryConjugationHom Q s)),
       (∀ u : U, projLift hQ x u = h u) ∧ ∀ c ∈ C, projLift hQ x c = c := by
   classical
-  have := finite_linearEquiv_pi (K := K) (d := d)
+  have := finite_linearEquiv (K := K) (d := d)
   have hNN : ∀ v, sNil s.val (sNil s.val v) = 0 := sNil_sNil (congrArg Subtype.val hss)
   have hadj := polar_sNil_left s hss
   have hUK : U ≤ LinearMap.ker (sNil s.val) := hUW.trans (range_le_ker _ hNN)
@@ -299,7 +301,7 @@ theorem exists_core_restrict_eq (hQ : ∃ v, Q v ≠ 0)
   have hG₁G₀ : G₁ ≤ G₀ := CFSG.Quasithin.A3.commutator_self_le G₀
   let ρ₁ : ↥G₁ →* StatedSp r K := ρ₀.comp (Subgroup.inclusion hG₁G₀)
   have hperf : Group.IsPerfect (StatedSp r K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp r K (Or.inl (exists_finset_card_four hq4))
+    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp r K (Or.inl (exists_finset_four hq4))
   have hρ₁ : Function.Surjective ρ₁ := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hperf.commutator_eq_top, commutator_def,
       Subgroup.commutator_le]
@@ -369,7 +371,7 @@ theorem exists_core_torus (hQ : ∃ v, Q v ≠ 0)
       Matrix (Fin (r + 1) ⊕ Fin (r + 1)) (Fin (r + 1) ⊕ Fin (r + 1)) K) u₁)
       (Matrix.toLin c c ((A : GL (Fin (r + 1) ⊕ Fin (r + 1)) K) :
         Matrix (Fin (r + 1) ⊕ Fin (r + 1)) (Fin (r + 1) ⊕ Fin (r + 1)) K) u₂) = βU u₁ u₂ :=
-    toLin_isometry_of_mem hβ hc (statedSp_transpose_mul_J_mul A)
+    toLin_isometry_of_mem hβ hc (GH74.Generic.statedSp_gram A)
   obtain ⟨x, hx, hxU, hxC⟩ :=
     exists_core_restrict_eq hQ hB hq4 s hss hUW hQU hCK hdisj hsup hD βU hβU hβ hβn _ hf
   refine ⟨x, hx, ?_, hxC⟩

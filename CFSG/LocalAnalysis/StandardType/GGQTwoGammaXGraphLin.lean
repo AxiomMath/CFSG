@@ -15,10 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private lemma ggQ2gl_layer_le {G : Type} [Group G] (H : Subgroup G) : LargeEvenLayer H ≤ H := by
-  change sSup {K : Subgroup G | IsComponentOf K H} ≤ H
-  exact sSup_le fun K hK => hK.1
-
 private lemma ggQ2gl_kernel_eq_bot (D : GGQ2WDatum 3)
     (hdet : ((D.cartan.det : ℤ) : ZMod 3) ≠ 0) :
     ∀ v ∈ D.corootSpan, (∀ i, D.root i v = 0) → v = 0 := by
@@ -52,14 +48,18 @@ private lemma ggQ2gl_det_ne_zero {G : Type} [Group G] {Bs L : Subgroup G} {x : G
     have hC : GGIntCartan ((ggCoxeterMatrixD labL.rank).reindex e) M.cartan := by
       rw [← he]; exact M.isCartan
     have hC0 : GGIntCartan ((ggCoxeterMatrixD labL.rank).reindex e)
-        (Matrix.reindex e e (CartanMatrix.D labL.rank)) := (ggIntCartan_D labL.rank).reindex e
+        (Matrix.reindex e e ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev)) :=
+      (ggIntCartan_D labL.rank).reindex e
     have hone : GGAtMostOneMultipleEdge ((ggCoxeterMatrixD labL.rank).reindex e) :=
       (ggAtMostOneMultipleEdge_D labL.rank).reindex e
-    have hdet : M.cartan.det = (CartanMatrix.D labL.rank).det := by
+    have hdet : M.cartan.det = ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev).det := by
       rcases hC.eq_or_eq_transpose hC0 hone with h | h
-      · rw [h, Matrix.det_reindex_self e (CartanMatrix.D labL.rank)]
-      · rw [h, Matrix.det_transpose, Matrix.det_reindex_self e (CartanMatrix.D labL.rank)]
-    rw [hdet, CartanMatrix.D_det (show 2 ≤ labL.rank by omega)]
+      · rw [h, Matrix.det_reindex_self e ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev)]
+      · rw [h, Matrix.det_transpose,
+          Matrix.det_reindex_self e ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev)]
+    rw [hdet, show (CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D labL.rank).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (show 2 ≤ labL.rank by omega)]
     intro hz
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hz
     norm_num at hz
@@ -79,23 +79,6 @@ private lemma ggQ2gl_det_ne_zero {G : Type} [Group G] {Bs L : Subgroup G} {x : G
       · rw [h, Matrix.det_transpose, Matrix.det_reindex_self e CartanMatrix.F₄]
     rw [hdet, CartanMatrix.F₄_det]
     norm_num
-
-private lemma ggQ2gl_fix {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) :
-    ∀ v : M.V, (∀ g ∈ M.toWDatum.weyl, g v = v) ↔
-      v ∈ Submodule.span (ZMod 3) {M.xV} := by
-  intro v
-  have hfixed : v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) ↔
-      ∀ g ∈ M.toWDatum.weyl, g v = v := by
-    rw [M.weyl_eq_map, mem_ggFixedSubmodule_iff]
-    constructor
-    · rintro h g hg
-      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hg
-      exact h φ hφ
-    · intro h φ hφ
-      exact h (ggLin (p := 3) M.model φ) (Subgroup.mem_map_of_mem _ hφ)
-  rw [← hfixed, M.fixed_x]
-  rfl
 
 noncomputable def ggQ2gl_E {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (D : Subgroup G) : Submodule (ZMod 3) M.V where
@@ -205,7 +188,7 @@ theorem ggQ2_shapeFull_of_graph {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     have h2 : (⟨x, M.hx⟩ : ↥Bs) = 1 := Additive.ofMul.injective (by simpa using h1)
     exact hx1 (Subtype.ext_iff.mp h2)
   have hdet : ((M.toWDatum.cartan.det : ℤ) : ZMod 3) ≠ 0 := ggQ2gl_det_ne_zero M hLW hlab htag
-  exact ggQ2gl_shapeFull M hxV0 hdet (ggQ2gl_fix M)
+  exact ggQ2gl_shapeFull M hxV0 hdet (ggPmD_fix M)
     (GGQ2WDatum.coroot_linearIndependent_of_det M.toWDatum hdet) hshape
 
 theorem ggQ2_gammaXOffI1Graph_of_core (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
@@ -234,7 +217,7 @@ theorem ggQ2_gammaXOffI1Graph_of_core (hLB : GGLBalanceInput) (hP : GGStdSubPrim
     hStdSub.1.2.2.2.2.1
   have hJcentD : J ≤ Subgroup.centralizer (D : Set G) := by
     rw [hJeq]
-    exact (ggQ2gl_layer_le _).trans inf_le_right
+    exact (ggLayer_le _).trans inf_le_right
   have hAJ : ggAutomizer J Bs ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.card_bot] at hCav
@@ -242,7 +225,7 @@ theorem ggQ2_gammaXOffI1Graph_of_core (hLB : GGLBalanceInput) (hP : GGStdSubPrim
   have hweyl : D'.weyl = (ggAutomizer L Bs).map (ggLin (p := 3) M.model) :=
     GGQ2LDatum.weyl_eq_map M
   have hfix2 : ∀ v : D'.V, (∀ g ∈ D'.weyl, g v = v) ↔
-      v ∈ Submodule.span (ZMod 3) {M.xV} := ggQ2gl_fix M
+      v ∈ Submodule.span (ZMod 3) {M.xV} := ggPmD_fix M
   have hxV0 : M.xV ≠ 0 := by
     intro h0
     have h1 : Additive.ofMul (⟨x, M.hx⟩ : ↥Bs) = 0 :=

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSFuse
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,51 +22,12 @@ theorem q_apply (x : X) : q X x = (x : X ⧸ center X) := rfl
 
 theorem q_eq_one_iff {x : X} : q X x = 1 ↔ x ∈ center X := QuotientGroup.eq_one_iff x
 
-theorem center_mul_conj {z : X} (hz : z ∈ center X) (w : X) : z * w * z⁻¹ = w := by
-  rw [← Subgroup.mem_center_iff.1 hz w]
-  group
-
-theorem commutator_central_mul_left {z : X} (hz : z ∈ center X) (x y : X) :
-    ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def]
-  calc z * x * y * (z * x)⁻¹ * y⁻¹ = (z * (x * y * x⁻¹) * z⁻¹) * y⁻¹ := by group
-    _ = (x * y * x⁻¹) * y⁻¹ := by rw [center_mul_conj hz]
-    _ = x * y * x⁻¹ * y⁻¹ := rfl
-
-theorem commutator_central_mul_right {z : X} (hz : z ∈ center X) (x y : X) :
-    ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def]
-  have h : x * z = z * x := Subgroup.mem_center_iff.1 hz x
-  calc x * (z * y) * x⁻¹ * (z * y)⁻¹ = (x * z) * y * x⁻¹ * y⁻¹ * z⁻¹ := by group
-    _ = z * (x * y * x⁻¹ * y⁻¹) * z⁻¹ := by rw [h]; group
-    _ = x * y * x⁻¹ * y⁻¹ := center_mul_conj hz _
-
-theorem commutator_central_mul {z z' : X} (hz : z ∈ center X) (hz' : z' ∈ center X) (m m' : X) :
-    ⁅z * m, z' * m'⁆ = ⁅m, m'⁆ := by
-  rw [commutator_central_mul_left hz, commutator_central_mul_right hz']
-
-theorem commutator_self_le (M : Subgroup X) : ⁅M, M⁆ ≤ M :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    M.mul_mem (M.mul_mem (M.mul_mem ha hb) (M.inv_mem ha)) (M.inv_mem hb)
-
-theorem commutator_sup_center_le (M : Subgroup X) :
-    ⁅M ⊔ center X, M ⊔ center X⁆ ≤ ⁅M, M⁆ := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  have hc : M ≤ centralizer (center X : Set X) := fun m _ =>
-    mem_centralizer_iff.2 fun z hz => (Subgroup.mem_center_iff.1 hz m).symm
-  obtain ⟨z, hz, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
-    (A := center X) (B := M) hc (sup_comm M (center X) ▸ ha)
-  obtain ⟨z', hz', m', hm', rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
-    (A := center X) (B := M) hc (sup_comm M (center X) ▸ hb)
-  rw [commutator_central_mul hz hz']
-  exact Subgroup.commutator_mem_commutator hm hm'
-
 theorem le_of_perfect_of_le_sup_center {P M : Subgroup X} (hP : ⁅P, P⁆ = P)
     (h : P ≤ M ⊔ center X) : P ≤ M := by
   calc P = ⁅P, P⁆ := hP.symm
     _ ≤ ⁅M ⊔ center X, M ⊔ center X⁆ := Subgroup.commutator_mono h h
-    _ ≤ ⁅M, M⁆ := commutator_sup_center_le M
-    _ ≤ M := commutator_self_le M
+    _ ≤ ⁅M, M⁆ := ComponentClassification.HarrisLit.L35.commutator_sup_center_le M
+    _ ≤ M := sd_commutator_self_le M
 
 section Finite
 
@@ -179,7 +143,7 @@ theorem twoAdic_map_eq (S : Subgroup X) : twoAdic (S.map (q X)) = twoAdic S := b
   have hndvd : ¬ 2 ∣ Nat.card ((q X).ker.subgroupOf S) := fun h2 =>
     (Nat.not_even_iff_odd.2 hodd') (even_iff_two_dvd.2 h2)
   unfold twoAdic
-  rw [h1, Nat.factorization_mul hpos1 hpos2, Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul hpos1 hpos2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
 
 omit [Finite X] in

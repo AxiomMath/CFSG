@@ -11,6 +11,9 @@ public import CFSG.GroupTheory.PermutingProducts
 public import CFSG.Quasithin.Background.HTriPermute
 public import CFSG.Quasithin.SteinbergCFCentralSylowInnerOuterBound
 public import CFSG.Fischer.Aut.TwoPower
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,7 +130,7 @@ private lemma p3a_card_dvd_sylow {X : Type} [Group X] [Finite X]
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   obtain ⟨k, hk⟩ := hT2.exists_card_eq
   have hcop : Nat.Coprime (Nat.card B) (Nat.card T₁) := by
     rw [hk]
@@ -159,7 +162,7 @@ private lemma p3a_card_eq_sylow {X : Type} [Group X] [Finite X]
     (N ⊓ B).relIndex N = Nat.card ↥(S : Subgroup X) := by
   classical
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hS_dvd_N : Nat.card ↥(S : Subgroup X) ∣ Nat.card ↥N := by
     have hSdvdC : Nat.card ↥(S : Subgroup X) ∣
         Nat.card ↥((S : Subgroup X).map (MulAut.conj : X →* MulAut X)) := by
@@ -222,7 +225,7 @@ private lemma eq_setMul_of_card_eq_of_subset {H : Type} [Group H] [Finite H]
     (hsub : (C : Set H) * (D : Set H) ⊆ N)
     (hcard : Nat.card ↥N = Nat.card ↥C * Nat.card ↥D) :
     (N : Set H) = (C : Set H) * (D : Set H) := by
-  have hcardmul := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf C D
+  have hcardmul := card_setMul_mul_card_inf C D
   rw [hCD, Subgroup.card_bot] at hcardmul
   have hcard' : Nat.card ↥((C : Set H) * (D : Set H)) = Nat.card ↥N := by
     rw [hcard]
@@ -242,7 +245,7 @@ private lemma p3a_kbor_card {X : Type} [Group X] [Finite X]
     (hC : C = (S : Subgroup X).map (MulAut.conj : X →* MulAut X)) :
     Nat.card ↥N = Nat.card ↥C * Nat.card ↥(N ⊓ B) := by
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hCcard : Nat.card ↥C = Nat.card ↥(S : Subgroup X) := by
     rw [hC, Subgroup.card_map_of_injective hinj]
   have h := p3a_card S B T₁ hZ hBodd hT2 hperm hconjS
@@ -325,7 +328,7 @@ private lemma p3a_kbor_sup {X : Type} [Group X] [Finite X]
   let P : Subgroup X := N.comap (MulAut.conj : X →* MulAut X)
   change (S : Subgroup X) ⊔ A = P
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hCleN : C ≤ N := by
     change C ≤ (B ⊔ T₁) ⊓ (MulAut.conj : X →* MulAut X).range
     exact le_inf hconjS (by rintro x ⟨s, -, rfl⟩; exact ⟨s, rfl⟩)
@@ -348,7 +351,7 @@ private lemma p3a_kbor_A {X : Type} [Group X] [Finite X]
       Nat.card ↥A = Nat.card ↥(N ⊓ B) ∧ Odd (Nat.card ↥A) ∧ IsMulCommutative ↥A := by
   have : IsMulCommutative ↥B := hBcomm
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hAmap : A.map (MulAut.conj : X →* MulAut X) = N ⊓ B := by
     rw [hA]
     exact Subgroup.map_comap_eq_self (inf_le_left.trans hNleR)
@@ -376,7 +379,7 @@ private lemma p3a_kbor_cardSA {X : Type} [Group X] [Finite X]
     Nat.card ↥((S : Subgroup X) ⊔ A) =
       Nat.card ↥(S : Subgroup X) * Nat.card ↥A := by
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hCcard : Nat.card ↥C = Nat.card ↥(S : Subgroup X) := by
     rw [hC, Subgroup.card_map_of_injective hinj]
   have hNcard : Nat.card ↥N = Nat.card ↥C * Nat.card ↥(N ⊓ B) := by
@@ -442,7 +445,7 @@ private theorem p3a_kbor {X : Type} [Group X] [Finite X]
   let P : Subgroup X := N.comap (MulAut.conj : X →* MulAut X)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hNleR : N ≤ (MulAut.conj : X →* MulAut X).range := inf_le_right
   have hCleN : C ≤ N := by
     change C ≤ J ⊓ (MulAut.conj : X →* MulAut X).range
@@ -469,7 +472,7 @@ private lemma p3a_norm_index {X : Type} [Group X] [Finite X]
     (hC : C = (S : Subgroup X).map (MulAut.conj : X →* MulAut X))
     (hCleN : C ≤ N) : Odd ((C.subgroupOf N).index) := by
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hCcard : Nat.card ↥C = Nat.card ↥(S : Subgroup X) := by
     rw [hC, Subgroup.card_map_of_injective hinj]
   have hcardN : Nat.card ↥N = Nat.card ↥C * Nat.card ↥(N ⊓ B) := by
@@ -567,7 +570,7 @@ theorem mulAut_apply_mem_sylow_of_abelian_odd {X : Type} [Group X] [Finite X]
     (hconjS : ((S : Subgroup X).map (MulAut.conj : X →* MulAut X)) ≤ B ⊔ T₁)
     {β : MulAut X} (hβ : β ∈ B) {x : X} (hx : x ∈ S) :
     β x ∈ S := by
-  have hinj := CFSG.Quasithin.SteinbergCF.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hnorm := p3a_norm hKBor hshape S B T₁ hZ hBcomm hBodd hT2 hperm hconjS hβ
   have hcx : (MulAut.conj : X →* MulAut X) x ∈
       ((S : Subgroup X).map (MulAut.conj : X →* MulAut X)) :=
@@ -578,7 +581,7 @@ theorem mulAut_apply_mem_sylow_of_abelian_odd {X : Type} [Group X] [Finite X]
   obtain ⟨y, hy, hxy⟩ := Subgroup.mem_map.mp hb
   have h1 : (MulAut.conj : X →* MulAut X) y =
       (MulAut.conj : X →* MulAut X) (β x) := by
-    rw [hxy, CFSG.InnerNormalizedAutomorphisms.mul_conj_mul_inv_eq]
+    rw [hxy, mul_conj_mul_inv]
   rw [← hinj h1]
   exact hy
 
@@ -666,7 +669,7 @@ private lemma inducedQuotInfAut_pgroup_permutes {D : Data G} {Ch : Choice2011 G}
     simpa [T0] using CFSG.GroupTheory.permutes_inf_of_le hB0N
       (show (c.B0 : Set G) * (D.T : Set G) = (D.T : Set G) * (c.B0 : Set G) from hperm0)
   have hpermB1T1 : (B1 : Set N) * (T1 : Set N) = (T1 : Set N) * (B1 : Set N) :=
-    CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hB0N inf_le_right hpermB0T0
+    subgroupOf_mul_comm hB0N inf_le_right hpermB0T0
   have hpermBT : (B : Set (MulAut X)) * (T : Set (MulAut X)) =
       (T : Set (MulAut X)) * (B : Set (MulAut X)) := by
     simpa [B, T] using CFSG.GroupTheory.map_permutes_map φ hpermB1T1

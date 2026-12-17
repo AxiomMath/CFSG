@@ -22,7 +22,7 @@ private theorem sigmaPerm_commute_slLower2 {m : ℕ} (hm : 1 ≤ m)
   have hmem : slLower2Hom m s ∈
       slOn (m + 1 + 1 + 1)
         ((fun i : Fin (m + 1) => i.succ.succ) '' {j : Fin (m + 1) | 2 ≤ j.val}) := by
-    rw [← slLower2Hom_map_slOn]
+    rw [← GGHalf.slLower2Hom_map_slOn_aux]
     exact Subgroup.mem_map_of_mem (slLower2Hom m) hs
   refine commute_slPerm_slOn (N := m + 1 + 1 + 1) (π := sigmaPerm m) ?_ hmem
   rintro i ⟨j, hj, rfl⟩
@@ -56,7 +56,7 @@ private theorem tauPerm_commute_slUpper2 {m : ℕ} (hm : 1 ≤ m)
   have hmem : slUpper2Hom m s ∈
       slOn (m + 1 + 1 + 1)
         ((fun i : Fin (m + 1) => i.castSucc.castSucc) '' {j : Fin (m + 1) | 2 ≤ j.val}) := by
-    rw [← slUpper2Hom_map_slOn]
+    rw [← GGHalf.slUpper2Hom_map_slOn_aux]
     exact Subgroup.mem_map_of_mem (slUpper2Hom m) hs
   refine commute_slPerm_slOn (N := m + 1 + 1 + 1) (π := tauPerm m) ?_ hmem
   rintro i ⟨j, hj, rfl⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPresentationTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTWPat2Base
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2bAux
 public import Mathlib.GroupTheory.Perm.ClosureSwap
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -140,9 +141,9 @@ theorem levTwoS2a_symmetrizer_const (n : ℕ) (hn : 1 ≤ n) :
         rw [toRat_single, toRat_single, form_single_left, form_single_left] at hsym
         simp [Pi.single_apply] at hsym
         rw [show CartanMatrix.A n ⟨m, by omega⟩ ⟨m+1, hm⟩ = -1 by
-              rw [ggTWPat2_cartanA_apply]; simp [Fin.ext_iff],
+              rw [pks_cartanA_entry]; simp [Fin.ext_iff],
             show CartanMatrix.A n ⟨m+1, hm⟩ ⟨m, by omega⟩ = -1 by
-              rw [ggTWPat2_cartanA_apply]; simp [Fin.ext_iff]] at hsym
+              rw [pks_cartanA_entry]; simp [Fin.ext_iff]] at hsym
         push_cast at hsym
         linarith
       rw [hadj, ih (by omega)]
@@ -179,7 +180,7 @@ theorem levTwoS2a_dot_single (n : ℕ) (i j : Fin n) :
   simp only [Pi.sub_apply, Pi.single_apply]
   push_cast
   rw [levTwoS2a_dot_ind]
-  rw [ggTWPat2_cartanA_apply]
+  rw [pks_cartanA_entry]
   by_cases hij : i = j
   · subst hij
     simp [Fin.ext_iff]

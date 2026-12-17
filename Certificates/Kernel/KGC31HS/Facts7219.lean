@@ -10,6 +10,9 @@ public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Quasithin.Vol2.KGFactC31HSData
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -34,7 +37,7 @@ theorem inv_facts {j : Nat} (hj : j < RH.N) :
   have h := invOK_all j hj
   simp only [invOne, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
-  exact ⟨PP_of_permOK hsz h1, h2, h3, h4, h5, h6⟩
+  exact ⟨PP_of_permOK CertificateChecks.KernelHS100.hw h1, h2, h3, h4, h5, h6⟩
 
 theorem hi0 : 0 < RH.CS.length := by rw [kCS]; decide
 theorem hi1 : 1 < RH.CS.length := by rw [kCS]; decide
@@ -71,11 +74,11 @@ theorem commW {X : Nat} (hX : PP 100 7 X) (ws : List (List Int)) :
     (tabsOf ws).all (commT 100 (tabP 100 7 X)) =
       (ws.map pw).all (fun g => Nat.beq (pc 100 7 X g) (pc 100 7 g X)) := by
   rw [tabsOf, mapW]
-  exact all_map_congr fun g hg => commT_tabP hX (ppL ws g hg)
+  exact CFSG.all_mapL fun g hg => commT_tabP hX (ppL ws g hg)
 
 theorem kCommP : (caGenW.map pw).all (fun g => Nat.beq (pc 100 7 (HP.F 0) g) (pc 100 7 g (HP.F 0))) =
       true ∧ (crGenW.map pw).all (fun g => Nat.beq (pc 100 7 RB g) (pc 100 7 g RB)) = true :=
-  and_split kComm
+  CFSG.and_of kComm
 
 theorem commA : ((tabsOf caGenW).all fun g => commT 100 b0T g) = true := by
   have e : b0T = tabP 100 7 (HP.F 0) := aT_eq
@@ -98,7 +101,7 @@ theorem any_rec {X : Nat} (hX : PP 100 7 X) {i : Nat} (_hi : i < RH.CS.length)
     intro j h1 h2
     simp
   rw [e, List.any_map]
-  refine any_congr' fun k hk => ?_
+  refine CFSG.KTabPack.any_congr_mem fun k hk => ?_
   have hk' := List.mem_range.1 hk
   simp only [Function.comp_apply]
   exact tblEq_tabP hX (inv_facts (hE k hk')).1
@@ -107,7 +110,7 @@ theorem cov_eq {X : Nat} (hX : PP 100 7 X) : invCovered (tabP 100 7 X) = invCovK
   have hE : ∀ i (hi : i < RH.CS.length), ∀ k < lget RH.CS i, lget RH.OFF i + k < RH.N :=
     fun i hi k hk => (ci_eq kOff repK_all hi hk).1
   unfold invCovered invCovK invs
-  rw [compT_tabP' hX hX, idT_tabP hsz, tblEq_tabP (hX.pc hX) (PP.id hsz), tblEq_tabP hX (PP.id hsz),
+  rw [compT_tabP' hX hX, idT_tabP CertificateChecks.KernelHS100.hw, tblEq_tabP (hX.pc hX) (PP.id CertificateChecks.KernelHS100.hw), tblEq_tabP hX (PP.id CertificateChecks.KernelHS100.hw),
     List.any_append, clA_eq, clB_eq, any_rec hX hi0 (hE 0 hi0), any_rec hX hi1 (hE 1 hi1), lget_CS0,
     lget_CS1, lget_OFF0, lget_OFF1]
   simp only [Nat.zero_add, Bool.or_assoc]
@@ -116,8 +119,8 @@ theorem cover : countProducts 100 invCovered (levelTables t0Chain) (idT 100) = 5
   have hL : levelTables t0Chain = (trPL 100 7 CT0.LR CT0.TR 2).map (List.map (tabP 100 7)) :=
     levelTables_eq chainT0 (by decide) (by decide)
   have hc := countProducts_tabP (n := 100) (w := 7) (f := invCovered) (fk := invCovK)
-    (fun X hX => cov_eq hX) _ kTRP.2 _ (PP.id hsz)
-  rw [hL, idT_tabP hsz, hc, Nat.eq_of_beq_eq_true kCov]
+    (fun X hX => cov_eq hX) _ kTRP.2 _ (PP.id CertificateChecks.KernelHS100.hw)
+  rw [hL, idT_tabP CertificateChecks.KernelHS100.hw, hc, Nat.eq_of_beq_eq_true kCov]
 
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th.Native
   CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.HS CFSG.RankThree.Native in

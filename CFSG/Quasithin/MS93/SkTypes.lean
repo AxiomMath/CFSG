@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.SkItems
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -17,50 +19,6 @@ open scoped commutatorElement
 section Quasisimple
 
 variable {Q : Type*} [Group Q]
-
-theorem le_center_of_isQuasisimple (hQ : CFSG.IsQuasisimple Q) {K : Subgroup Q} [hK : K.Normal]
-    (hne : K ≠ ⊤) : K ≤ Subgroup.center Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have hmap : (K.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    hK.map _ (QuotientGroup.mk'_surjective _)
-  rcases hmap.eq_bot_or_eq_top with h | h
-  · intro x hx
-    have hx' := Subgroup.mem_map_of_mem (QuotientGroup.mk' (Subgroup.center Q)) hx
-    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
-    exact hx'
-  · exfalso
-    apply hne
-    have hdecomp : ∀ x : Q, ∃ z ∈ Subgroup.center Q,
-        (QuotientGroup.mk x : Q ⧸ K) = QuotientGroup.mk z := by
-      intro x
-      have hx : QuotientGroup.mk' (Subgroup.center Q) x ∈
-          K.map (QuotientGroup.mk' (Subgroup.center Q)) := by
-        rw [h]
-        exact Subgroup.mem_top _
-      obtain ⟨k, hk, hkx⟩ := hx
-      refine ⟨k⁻¹ * x, ?_, ?_⟩
-      · rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkx
-        exact hkx
-      · rw [QuotientGroup.eq]
-        have := hK.conj_mem k⁻¹ (inv_mem hk) x⁻¹
-        rwa [inv_inv, mul_assoc] at this
-    have hcomm : commutator Q ≤ K := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      rw [← QuotientGroup.eq_one_iff]
-      obtain ⟨z, hz, hxz⟩ := hdecomp x
-      obtain ⟨z', -, hyz⟩ := hdecomp y
-      have hc : ⁅z, z'⁆ = 1 :=
-        commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hz z').symm
-      have hmk : (QuotientGroup.mk ⁅x, y⁆ : Q ⧸ K) =
-          ⁅(QuotientGroup.mk x : Q ⧸ K), QuotientGroup.mk y⁆ :=
-        map_commutatorElement (QuotientGroup.mk' K) x y
-      have hmk' : (QuotientGroup.mk ⁅z, z'⁆ : Q ⧸ K) =
-          ⁅(QuotientGroup.mk z : Q ⧸ K), QuotientGroup.mk z'⁆ :=
-        map_commutatorElement (QuotientGroup.mk' K) z z'
-      rw [hmk, hxz, hyz, ← hmk', hc, QuotientGroup.mk_one]
-    rw [hperf.commutator_eq_top] at hcomm
-    exact top_le_iff.1 hcomm
 
 end Quasisimple
 
@@ -136,7 +94,7 @@ theorem commute_of_mem_pCore {L M : Subgroup G} (hLM : L ≤ M)
     (hN : M ≤ Subgroup.normalizer (L : Set G)) {y : ↥L} (hy : y ∈ CFSG.pCore 2 ↥L) {u : G}
     (hu : u ∈ Xq M) : (y : G) * u * (y : G)⁻¹ = u := by
   have hyQ : (y : G) ∈ pCoreOf 2 M := map_pCore_le_pCoreOf hLM hN ⟨y, hy, rfl⟩
-  have huZ := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hu
+  have huZ := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) hu
   have hc := Subgroup.mem_centralizer_iff.1 huZ.2 _ hyQ
   rw [hc, mul_inv_cancel_right]
 
@@ -146,39 +104,11 @@ section CenterSL3
 
 variable {F : Type} [Field F]
 
-theorem pow_three_eq_one_of_mem_center_statedSL {g : ↥(StatedSL 3 F)}
-    (hg : g ∈ Subgroup.center ↥(StatedSL 3 F)) : g ^ 3 = 1 := by
-  set e := specialLinearGroupEquivStatedSL 3 F
-  obtain ⟨A, rfl⟩ := e.surjective g
-  have hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F) := by
-    rw [Subgroup.mem_center_iff]
-    intro B
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_center_iff.1 hg (e B)
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have hA3 : A ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_pow, ← hrA, ← map_pow, hr3, map_one]
-    rfl
-  rw [← map_pow, hA3, map_one]
-
-theorem card_center_statedSL_three_le : Nat.card ↥(Subgroup.center ↥(StatedSL 3 F)) ≤ 3 := by
-  set e := specialLinearGroupEquivStatedSL 3 F
-  have h1 : Nat.card ↥(Subgroup.center ↥(StatedSL 3 F)) =
-      Nat.card ↥(Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) := by
-    rw [← Subgroup.map_center_eq e]
-    exact Subgroup.card_map_of_injective e.injective
-  have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := F) 0
-  rw [h1, Nat.card_congr e.toEquiv, Fintype.card_fin]
-  exact card_rootsOfUnity (R := F) (k := 3)
-
 theorem pCore_le_ker_of_surjective_statedSL {L : Type*} [Group L] [Finite F]
     {α : L →* ↥(StatedSL 3 F)} (hα : Function.Surjective α) : CFSG.pCore 2 L ≤ α.ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.IsQuasisimple ↥(StatedSL 3 F) :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl F
+    Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl F
   have hNn : ((CFSG.pCore 2 L).map α).Normal := (CFSG.pCore_normal (p := 2) (G := L)).map α hα
   have hNp : IsPGroup 2 ↥((CFSG.pCore 2 L).map α) := (CFSG.pCore_isPGroup (p := 2) (G := L)).map α
   have hne : (CFSG.pCore 2 L).map α ≠ ⊤ := by
@@ -195,7 +125,7 @@ theorem pCore_le_ker_of_surjective_statedSL {L : Type*} [Group L] [Finite F]
       obtain ⟨-, -, a, b, hab⟩ := hq
       exact hab (Subsingleton.elim _ _)
     exact Group.IsPerfect.not_isNilpotent _ h2.isNilpotent
-  have hc := le_center_of_isQuasisimple hq hne
+  have hc := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hq hne
   rw [← Subgroup.map_eq_bot_iff, eq_bot_iff]
   intro g hg
   obtain ⟨k, hk⟩ := hNp ⟨g, hg⟩
@@ -233,7 +163,7 @@ theorem card_statedSL_three_eq_mul {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.I
     have e3 : 8 ≤ Nat.card F ^ 3 := by nlinarith
     calc 1 < 8 * 3 * 7 := by norm_num
       _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul e3 (by omega)) (by omega)
-  have hK : α.ker ≤ Subgroup.center Q := le_center_of_isQuasisimple hQ hne
+  have hK : α.ker ≤ Subgroup.center Q := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
   set Z := Subgroup.center Q with hZdef
   set c := Nat.card ↥(Z.map α) with hcdef
   refine ⟨c, ?_, ?_⟩
@@ -272,32 +202,6 @@ theorem card_statedSL_three_eq_mul {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.I
       ring
     exact Nat.eq_of_mul_eq_mul_right hpos key
 
-private theorem two_pow_mul_odd_eq {x y u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ x * u = 2 ^ y * v) : x = y ∧ u = v := by
-  have key : ∀ {x y u v : ℕ}, Odd u → Odd v → 2 ^ x * u = 2 ^ y * v → x ≤ y → x = y ∧ u = v := by
-    intro x y u v hu _ h hxy
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hxy
-    rw [pow_add, mul_assoc] at h
-    have h' : u = 2 ^ d * v := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      rw [h'] at hu
-      have : Even (2 ^ d * v) := (Nat.even_pow.2 ⟨even_two, hd.ne'⟩).mul_right v
-      exact (Nat.not_even_iff_odd.2 hu) this
-  rcases le_total x y with hxy | hyx
-  · exact key hu hv h hxy
-  · obtain ⟨h1, h2⟩ := key hv hu h.symm hyx
-    exact ⟨h1.symm, h2.symm⟩
-
-private theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : 2 ≤ 2 ^ m := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have he : Even (2 ^ m) := Nat.even_pow.2 ⟨even_two, by omega⟩
-  obtain ⟨r, hr⟩ := he
-  exact ⟨r - 1, by omega⟩
-
 theorem card_sl3_ne_card_sp4 {n k c : ℕ} (hk : 2 ≤ k) (hc : c = 1 ∨ c = 3) :
     (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1) ≠
       c * ((2 ^ k) ^ 4 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 4 - 1))) := by
@@ -323,9 +227,9 @@ theorem card_sl3_ne_card_sp4 {n k c : ℕ} (hk : 2 ≤ k) (hc : c = 1 ∨ c = 3)
     omega
   · simp only [← pow_mul] at h
     have hu : Odd ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) :=
-      (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+      (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
     have hv : Odd (c * ((2 ^ (k * 2) - 1) * (2 ^ (k * 4) - 1))) :=
-      hcodd.mul ((odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega)))
+      hcodd.mul ((odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega)))
     have h' : 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) =
         2 ^ (k * 4) * (c * ((2 ^ (k * 2) - 1) * (2 ^ (k * 4) - 1))) :=
       calc _ = 2 ^ (n * 3) * (2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1) := by ring
@@ -412,11 +316,11 @@ theorem sl3_sp4U_false {M T L : Subgroup G} (h : PUHyp M T L) {n : ℕ} {F : Typ
       exact hp2 ▸ hp
     have hcen : Subgroup.center ↥(StatedSp 2 F') = ⊥ := by
       rw [CFSG.LieType.Universal.Symplectic.center_eq,
-        CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot]
+        SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot]
     have hcardSp := card_statedSp_two hcardK'
     have hkerZ : βbar.ker = Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := by
       apply le_antisymm
-      · refine le_center_of_isQuasisimple hQ (ker_ne_top_of_surjective hβbar ?_)
+      · refine RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ (ker_ne_top_of_surjective hβbar ?_)
         rw [hcardSp]
         exact one_lt_card_sp4 (by omega)
       · intro z hz
@@ -463,7 +367,7 @@ theorem sl3_sp4U_false {M T L : Subgroup G} (h : PUHyp M T L) {n : ℕ} {F : Typ
       have h3 : 3 ∣ 2 ^ m := hm ▸ (by norm_num : 3 ∣ 720)
       have := Nat.prime_three.dvd_of_dvd_pow h3
       norm_num at this
-    · have hKZ := le_center_of_isQuasisimple hQ hker
+    · have hKZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hker
       have hdvd1 : (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)).index ∣ βbar.ker.index :=
         Subgroup.index_dvd_of_le hKZ
       have hdvd2 : βbar.ker.index ∣ 720 := by

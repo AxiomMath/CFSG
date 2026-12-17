@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartOne.TCX.Generator
 public import CFSG.RankThree.PartOne.TCX.Interface
 public import CFSG.RankThree.PartOne.K128.F4Syl
 public import CFSG.RankThree.PartOne.S11c.Sec66PSUFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,7 +113,7 @@ theorem threeCompT_twistedF4 : ThreeCompT .twistedF4 := by
       SingleLayerData p α (Subgroup.centralizer ({x} : Set T)) := fun hlay => by
     have hlay' : SingleLayerData p α'
         ((Subgroup.centralizer ({x} : Set T)).map φ.toMonoidHom) := by
-      rw [map_centralizer_singleton_mulEquiv']
+      rw [lmap_centralizer]
       exact singleLayerData_of_zpowers_eq hp.pos hzpα hα₀p hlay
     exact singleLayerData_of_mulEquiv (p := p) φ hαφ hlay'
   unfold SectorConclusion at hcases

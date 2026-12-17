@@ -49,7 +49,7 @@ theorem fg_eq_zero_of_fixed_omega (hR : R.Nondegenerate)
       have h := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup g.2 x w
       rw [hgw] at h
       exact h
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, hMapp, hpol,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, hMapp, hpol,
       map_smul, hgw])
   obtain ⟨x, hx⟩ : ∃ x, R.polarBilin x w ≠ 0 := by
     by_contra h

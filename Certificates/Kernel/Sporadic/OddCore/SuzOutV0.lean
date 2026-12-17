@@ -100,10 +100,6 @@ theorem sv_eq : suzTabV0 = unpack 42 6 (SuzSV 0) := by
     CFSG.KC.PermTool.restrictArr_unpack (w' := 6) h1 hL (by rw [SuzD.fixL0_length]; decide),
     SuzD.fixL0_length, h3]
 
-theorem dGens_size : dGens.size = 5 := by
-  unfold dGens
-  simp
-
 theorem dp_get {j : Nat} (hj : j < 5) :
     dGens[j]! = unpack 42 6 (SuzDP j) ∧ canonK 42 6 (mask 6) (42 * 6) (SuzDP j) = true := by
   rw [Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 kD j hj)]

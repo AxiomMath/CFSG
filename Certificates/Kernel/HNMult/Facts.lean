@@ -19,7 +19,6 @@ import Certificates.Kernel.Sporadic.RawGen
 import Certificates.Kernel.LocalComp.SurjGen
 import CFSG.Certificates.Kernel.Spor.OrdSound
 import CFSG.Certificates.Kernel.Fam.HNSeed.Checks.K
-import CFSG.Certificates.Kernel.SurjKSound
 import CFSG.Certificates.Kernel.Common.Harness
 import all CFSG.Sporadic.Recognition.HNMultiplierInputs
 import all CFSG.LieType.Multipliers.CoverWords
@@ -33,6 +32,8 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
 public import CFSG.Sporadic.Recognition.CoverChainSub
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Certificates.Kernel.SurjKWordsProved
+import CFSG.Shared.Certificates.Kernel.HN3166.Seed
 
 set_option maxRecDepth 400000
 
@@ -55,13 +56,6 @@ local notation "OM" =>
 
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
-
-theorem decL_eq (w : List ℕ) : decL w = w.map letC := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    change List.cons (letC c) (decL w) = _
-    rw [ih, List.map_cons]
 
 noncomputable def lm (c : ℕ) : Matrix (Fin (Dt).d) (Fin (Dt).d) (ZMod 5) :=
   OM (letM RB 13 (letC c))
@@ -105,7 +99,7 @@ theorem relW_one {w : List ℕ} (h : relW RB mul 13 CFSG.KD.FamHNSeed.ONE w = tr
         omega
       subst h1
       exact Or.inl hr)).2 (decL w) List.mem_cons_self
-  rw [decL_eq, List.map_map] at hs
+  rw [KernelHN25550.decL_eq, List.map_map] at hs
   exact hs
 
 theorem range_spec {lo : ℕ} :
@@ -168,16 +162,12 @@ theorem word_one {k : ℕ} (hk : k < 86) : ((WD k).map lm).prod = 1 := by
   rw [Nat.zero_add] at h
   exact relW_one h
 
-theorem mul_comm_of_one {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 5)} (h : A * B = 1) :
-    B * A = 1 :=
-  mul_eq_one_comm.mp h
-
 theorem word_root {k g : ℕ} (hk : k < 86) (hg : g < 13) {u : List ℕ} (hu : WD k = u ++ [2 * g]) :
     (u.map lm).prod = Mr g := by
   have h := word_one hk
   rw [hu, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton,
     lm_eq, ite_eq_right (by omega : ¬ 2 * g % 2 = 1), Nat.mul_div_cancel_left g (by norm_num)] at h
-  have h2 : Mi g * Mr g = 1 := mul_comm_of_one (pair g hg)
+  have h2 : Mi g * Mr g = 1 := KernelHN25550.mul_comm_of_one (pair g hg)
   calc (u.map lm).prod = (u.map lm).prod * (Mi g * Mr g) := by rw [h2, mul_one]
     _ = Mr g := by rw [← mul_assoc, h, one_mul]
 
@@ -203,7 +193,7 @@ theorem words01 : (Dt).words[0]! = [1] ∧ (Dt).words[1]! = [2] := by
 theorem wordsK_img : CFSG.KC.SurjK.wordsK ImgT.chars ImgT.W = true := by quickRfl
 
 theorem imgWords_eq : hnSpec.imgWords = ImgT.W.toArray := by
-  have h := CFSG.KC.SurjK.wordsK_sound wordsK_img
+  have h := CFSG.KC.SurjK.wordsK_sound_proved wordsK_img
   rw [← ImgT.eq] at h
   exact h
 

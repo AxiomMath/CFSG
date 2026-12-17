@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section47ScInv
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

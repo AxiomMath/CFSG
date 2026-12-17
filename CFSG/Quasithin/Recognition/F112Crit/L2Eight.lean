@@ -41,7 +41,7 @@ theorem exists_crit_config (hc : CritAmalgam G₀ G₁ G₂ T Z) {p : ℕ} {X₀
   have hG := hc.amalgam.gen
   obtain ⟨α', hdist, hnZ⟩ := exists_dist_eq_critB hc
   have hα' : vtype α' = false := CosetGeom.vtype_eq_false_of_even hG (by rw [hdist]; exact hb)
-  obtain ⟨z, hzZ, hzn⟩ := IsConcreteLE.not_le_iff_exists.mp hnZ
+  obtain ⟨z, hzZ, hzn⟩ := not_le_iff_exists_mem_notMem.mp hnZ
   set b := critB G₀ G₁ G₂ Z with hbdef
   obtain ⟨β, hβ, hβd⟩ := CosetGeom.exists_adj_dist_eq hG (α := γ₀ G₀ G₁ G₂) (δ := α')
     (d := b - 1) (by rw [hdist]; omega)

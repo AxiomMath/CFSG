@@ -34,7 +34,7 @@ theorem rowSEpsOf_mcl :
 theorem rowSEpsOf_on :
     RowSEpsOf (Spor .ONan) :=
   rowSEpsOf_of_card (X := Spor .ONan) (Y := Blueprint.NativeSporadic.ON) (N := 460815505920)
-    (B := 4) CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv CFSG.Sporadic.ON.card_ON
+    (B := 4) CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv CFSG.Sporadic.ON.card_ON_eq
     (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel)
 
 theorem rowSEpsOf_hn :
@@ -47,7 +47,7 @@ theorem rowSEpsOf_th :
     RowSEpsOf (Spor .Th) :=
   rowSEpsOf_of_card (X := Spor .Th) (Y := Blueprint.NativeSporadic.Th) (N := 90745943887872000)
     (B := 6) CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
-    ((Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv).trans CFSG.Sporadic.Bridge.Th.card_J)
+    ((Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv).trans Sporadic.Th.Max3.natCard_J)
     (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel)
 
 theorem rowSEpsOf_co3 :
@@ -71,7 +71,7 @@ theorem rowSEpsOf_suz :
 theorem rowSEpsOf_ly :
     RowSEpsOf (Spor .Ly) :=
   rowSEpsOf_of_card (X := Spor .Ly) (Y := Blueprint.NativeSporadic.Ly) (N := 51765179004000000)
-    (B := 5) CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv CFSG.Sporadic.Ly.card_Ly
+    (B := 5) CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv CFSG.Sporadic.Ly.card_Ly'
     (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanEps

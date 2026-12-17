@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.SylowConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_normalizer_conj_of_fusion
     rw [mem_centralizer_iff]
     intro a ha
     exact (Commute.zpow_right (show Commute a t from mem_centralizer_iff.1 ht a (hAL ha)) k).eq
-  have hP := isPGroup_sup_of_le_centralizer hA hB hBA
+  have hP := ThStd.isPGroup_sup_of_commute hA hB hBA
   have hPM : A ⊔ zpowers t ≤ centralizer ({t} : Set G) :=
     sup_le (hAL.trans hLM) (zpowers_le.2 htM)
   have hPM' : IsPGroup 2 ((A ⊔ zpowers t).subgroupOf (centralizer ({t} : Set G))) :=
@@ -72,7 +73,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_normalizer_conj_of_fusion
       hS₀ (show (⟨x, hPM hx⟩ : centralizer ({t} : Set G)) ∈
         (A ⊔ zpowers t).subgroupOf (centralizer ({t} : Set G)) from hx)
     exact ⟨⟨x, hPM hx⟩, hxS₀, rfl⟩
-  have hAS : A ≤ S := fun a ha => hmemS a (mem_sup_left ha)
+  have hAS : A ≤ S := fun a ha => hmemS a (Subgroup.mem_sup_left ha)
   have hSL : S ⊓ L = A := by
     refine le_antisymm ?_ (le_inf hAS hAL)
     have hQ : IsPGroup 2 ((S ⊓ L).subgroupOf L) :=
@@ -97,7 +98,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_normalizer_conj_of_fusion
       intro x hx
       exact Subtype.ext (hw x ⟨x, hx, rfl⟩)
     rw [hCz] at this
-    exact mem_zpowers_cases_of_orderOf_two hz2 this
+    exact eq_one_or_eq_of_mem_zpowers_two hz2 this
   have hz2G : orderOf (z : G) = 2 := by rwa [Subgroup.orderOf_coe]
   have hzS : ∀ s ∈ S, s * (z : G) = (z : G) * s := by
     intro s hs
@@ -135,7 +136,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_normalizer_conj_of_fusion
       exact (Commute.zpow_right (show Commute s (z : G) from hzS s hs) k).eq
     have hzp : IsPGroup 2 (zpowers (z : G)) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2G, pow_one])
-    have hSz := isPGroup_sup_of_le_centralizer hS2 hzp hzZ
+    have hSz := ThStd.isPGroup_sup_of_commute hS2 hzp hzZ
     have hSzM : S ⊔ zpowers (z : G) ≤ centralizer ({t} : Set G) :=
       sup_le hSM (zpowers_le.2 (hLM z.2))
     have hQ : IsPGroup 2 ((S ⊔ zpowers (z : G)).subgroupOf (centralizer ({t} : Set G))) :=
@@ -143,14 +144,14 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_normalizer_conj_of_fusion
     have hS₀Q : (S₀ : Subgroup (centralizer ({t} : Set G))) ≤
         (S ⊔ zpowers (z : G)).subgroupOf (centralizer ({t} : Set G)) := by
       rintro ⟨x, hx⟩ hxS₀
-      exact mem_sup_left ⟨⟨x, hx⟩, hxS₀, rfl⟩
+      exact Subgroup.mem_sup_left ⟨⟨x, hx⟩, hxS₀, rfl⟩
     have hEq : (S ⊔ zpowers (z : G)).subgroupOf (centralizer ({t} : Set G)) =
         (S₀ : Subgroup (centralizer ({t} : Set G))) :=
       S₀.maximal_isPGroup.eq_of_ge hQ hS₀Q
-    have hzQ : (⟨(z : G), hSzM (mem_sup_right (mem_zpowers _))⟩ :
+    have hzQ : (⟨(z : G), hSzM (Subgroup.mem_sup_right (mem_zpowers _))⟩ :
         centralizer ({t} : Set G)) ∈
         (S ⊔ zpowers (z : G)).subgroupOf (centralizer ({t} : Set G)) :=
-      mem_sup_right (mem_zpowers _)
+      Subgroup.mem_sup_right (mem_zpowers _)
     rw [hEq] at hzQ
     exact ⟨_, hzQ, rfl⟩
   have hSt' : S ≤ centralizer ({(z : G) * t} : Set G) := by

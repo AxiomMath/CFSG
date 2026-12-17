@@ -40,7 +40,7 @@ theorem commutator_conjCl_le_of_le_dloc (hfull : IsSL3Full M T L)
   have hZV : ZM (puAmalgam h.le) α ≤ Vv _ lam := by
     rw [← zv_of_isMVtx _ hα]; exact zv_le_vv h hd.le
   have hWV : W ≤ Vv (puAmalgam h.le) lam :=
-    conjCl_le_of_le_normalizer hZV (stab_le_normalizer_vv h lam)
+    L441.conjCl_le_of_le_normalizer' hZV (stab_le_normalizer_vv h lam)
   have hQZ : Qv (puAmalgam h.le) lam ≤ Subgroup.normalizer (ZM (puAmalgam h.le) α : Set _) :=
     (qv_le_stab_of_dist_le_two _ h.hyp20 hlam hd.le).trans (stab_le_normalizer_zm _ α)
   have hNV : N ≤ Vv (puAmalgam h.le) lam :=
@@ -84,7 +84,7 @@ theorem commutator_conjCl_le_of_le_dloc (hfull : IsSL3Full M T L)
     rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at hg'
     obtain ⟨l, hl, k, hk, rfl⟩ := hg'
     have hkZ : (ZM (puAmalgam h.le) α).map (MulAut.conj k).toMonoidHom = ZM _ α :=
-      map_conj_eq_of_mem_normalizer (hQZ hk)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hQZ hk)
     rintro _ ⟨z, hz, rfl⟩
     have hzk : k * z * k⁻¹ ∈ ZM (puAmalgam h.le) α := by
       rw [← hkZ]; exact ⟨z, hz, rfl⟩

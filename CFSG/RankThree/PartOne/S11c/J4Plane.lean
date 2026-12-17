@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 public import CFSG.RankThree.PartOne.S11c.J4Rank
 public import CFSG.Sporadic.Schreier.J4SSylow11
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -42,7 +44,7 @@ theorem J4_eq_bot_of_normalized_by_plane (E : Subgroup CFSG.Sporadic.J4.J)
     · exact ⟨k, K_le_H hk, Or.inl e⟩
     · exact ⟨k, K_le_H hk, Or.inr e⟩
   have h11 : ¬ 11 ^ 4 ∣ Nat.card CFSG.Sporadic.J4.J := by
-    rw [card_J4J]
+    rw [CertificateChecks.KernelJ4Hub.card_J']
     norm_num
   exact eq_bot_of_normalized_by_plane rowRep (Module.finrank_fin_fun (ZMod 2))
     formB_nondegenerate (formB_invariant hM) Q11 isExtraspecial_Q11 exponent_Q11

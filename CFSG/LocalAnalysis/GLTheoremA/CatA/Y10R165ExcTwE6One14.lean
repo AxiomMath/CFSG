@@ -39,13 +39,13 @@ theorem exists_conj_eq_threeFrame_lift_of_maximal_rank {f : ℕ} (hf : 1 ≤ f)
       (g : ↥(fixedGroup (GaloisField 2 (2 * f)) (frobQ 2 f))),
       IsElemAbelian 3 (CFSG.Quasithin.A1b.conjSub g A) ∧
       (CFSG.Quasithin.A1b.conjSub g A).map
-        (twistedIsogenyC hf (TwE6Toral.card_galoisField_two_mul f hf) (frobQ 2 f)
+        (twistedIsogenyC hf (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ 2 f)
           (fun c => frobQ_apply 2 f c)) =
         (ExcFrames.twE6ThreeFrameHom hf h3 ζ hζ).range := by
   classical
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   obtain ⟨ζ, hζ, ι, hζo, hinj, happly, hmem, hlast⟩ := ExcFrames.exists_threeFrame hf h3
   have hFrameEl : IsElemAbelian 3 ι.range :=
     CFSG.HardMathSupport.Timmesfeld.FieldBonus.isElemAbelian_range_of_comm_pow

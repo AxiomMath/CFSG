@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenLift2
 import CFSG.Quasithin.Background.C126A5Comm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenModule
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -128,7 +129,7 @@ theorem comm_mem_V (q : G) (hq : q ∈ pCoreOf 2 H) :
         ⟨Subgroup.le_normalizer hy, le_normalizer_pCoreOf 2 H (s.Y_le hy)⟩
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left hn
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨hcY, hcQ⟩
-  · exact (MinParabolic.le_pCoreOf_of_isTwoReduced s.red)
+  · exact (A4.le_pCoreOf_of_isTwoReducedIn s.red)
 
 theorem x_mem_cq : x ∈ cqK s d := by
   refine ⟨hx.x_mem_A₁, fun q hq => ?_⟩
@@ -149,15 +150,6 @@ theorem Khat_le_cq : Khat s d x ≤ cqK s d := by
 end XData
 
 end SymLift
-
-omit [Finite G] in
-theorem eq_one_of_pow_three {c : G} (h3 : c ^ 3 = 1) {k : ℕ} (hk : c ^ 2 ^ k = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hg : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  have := Nat.dvd_gcd h1 h2
-  rw [hg] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
 
 namespace SymLift
 
@@ -265,7 +257,7 @@ theorem blockU_ne_bot : blockU (Khat s d x) ≠ ⊥ := by
     have h2 := hx.four_comm_V
     rw [Set.ncard_singleton] at h1
     omega
-  have hvQ : v ∈ pCoreOf 2 H := MinParabolic.le_pCoreOf_of_isTwoReduced s.red hv
+  have hvQ : v ∈ pCoreOf 2 H := A4.le_pCoreOf_of_isTwoReducedIn s.red hv
   have hvA : v ∈ A₁ s d := Q_le_A₁ hvQ
   have hxK : x ∈ Khat s d x := zpowers_le_Khat s d x (Subgroup.mem_zpowers x)
   have hcK : c ∈ Khat s d x := by
@@ -297,7 +289,7 @@ theorem blockU_ne_bot : blockU (Khat s d x) ≠ ⊥ := by
   rw [← hcv] at hnorm
   simp only [hcomm] at hnorm
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨c, hcQ⟩
-  exact hc1 (eq_one_of_pow_three (by simpa [pow_succ, mul_assoc] using hnorm)
+  exact hc1 (eq_one_of_pow_three_of_pow_two_pow (by simpa [pow_succ, mul_assoc] using hnorm)
     (congrArg Subtype.val hk))
 
 theorem blockU_eq_Vc : blockU (Khat s d x) = Vc d := by

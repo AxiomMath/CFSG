@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.U4McOff
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFAbs
 import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmMinus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -40,50 +41,6 @@ theorem natSU4_or_omega_of_abstract {n : ℕ} {L : Subgroup (MulAut S)}
       e.symm.trans (MulEquiv.ofBijective φ ⟨hker φ hk, hs⟩), fun l s => ?_⟩
     exact heq l (e.symm s) (e.symm ((l : MulAut S) s)) (by rw [he, he])
 
-theorem quad_mulVec_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] {Q : (ι → K) → K} {g : GL ι K} (hg : g ∈ StatedOmega Q) (v : ι → K) :
-    Q ((g : Matrix ι ι K) *ᵥ v) = Q v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v : ι → K, Q ((A : Matrix ι ι K) *ᵥ v) = Q v}
-      mul_mem' := fun {A B} hA hB v => by
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec, hA, hB]
-      one_mem' := fun v => by rw [Units.val_one, Matrix.one_mulVec]
-      inv_mem' := fun {A} hA v => by
-        rw [← hA ((A⁻¹ : GL ι K) *ᵥ v), Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel,
-          Units.val_one, Matrix.one_mulVec] }
-  have hcore : CFSG.MatrixModel.isometryCore Q ≤ I := (Subgroup.closure_le I).mpr fun A hA => hA
-  have hle : StatedOmega Q ≤ I :=
-    Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => I.mul_mem
-      (I.mul_mem (I.mul_mem (hcore h₁) (hcore h₂)) (I.inv_mem (hcore h₁))) (I.inv_mem (hcore h₂))
-  exact hle hg v
-
-theorem exists_cubeRoot_of_even {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
-    (hn : Even n) : ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, rfl⟩ := hn
-  have h3 : 3 ∣ Fintype.card Fˣ := by
-    have e : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hF, e]
-    have h : 1 ≡ 4 ^ m [MOD 3] := by
-      have := (show 1 ≡ 4 [MOD 3] by decide).pow m
-      rwa [one_pow] at this
-    exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 h3
-  have hu3 : (u : F) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  have hu1 : (u : F) ≠ 1 := by
-    intro h
-    have : u = 1 := Units.ext h
-    rw [this, orderOf_one] at hu
-    omega
-  refine ⟨u, ?_⟩
-  have h : ((u : F) - 1) * ((u : F) ^ 2 + u + 1) = 0 := by linear_combination hu3
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) hu1
-  · exact h
-
 theorem false_of_omegaMinus {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : Even n) {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     {g : GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F} (hg : g ∈ StatedOmega (StatedQuadMinus 3 F b c))
@@ -94,15 +51,15 @@ theorem false_of_omegaMinus {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ
     (hfix : ∀ v, (g : Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2)
       (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ v = v → v = 0) : False := by
   have h2F : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  obtain ⟨ω, hω⟩ := exists_cubeRoot_of_even hF hn
+  obtain ⟨ω, hω⟩ := exists_omega_of_card hF hn
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   have hsing : ∀ μ : F, μ ^ 2 ≠ 1 → ∀ w ∈ LinearMap.ker (Matrix.toLin'
       (g : Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) -
       μ • LinearMap.id), CFSG.LieType.Universal.Spin.quadMinus 3 F b c w = 0 := by
     intro μ hμ w hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.smul_apply,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply,
       LinearMap.id_apply, sub_eq_zero] at hw
-    have h1 := quad_mulVec_of_mem_statedOmega hg w
+    have h1 := LieType.Steinberg.preserves_of_mem_statedOmega hg w
     rw [hw, ← CFSG.LieType.Universal.Spin.coe_quadMinus, QuadraticMap.map_smul, smul_eq_mul] at h1
     have h2 : (μ ^ 2 - 1) * CFSG.LieType.Universal.Spin.quadMinus 3 F b c w = 0 := by
       linear_combination h1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,7 +17,7 @@ theorem inSubgroup_pCore_inf_centralizer_mono (p : ℕ) {C N : Subgroup G} (hCN 
     inSubgroup (pCore p) (C ⊓ Subgroup.centralizer ({b} : Set G)) ≤
       inSubgroup (pCore p) (N ⊓ Subgroup.centralizer ({b} : Set G)) :=
   inSubgroup_pCore_mono (inf_le_inf_right _ hCN)
-    fun _ hg => mem_normalizer_inf (hNC hg.1) (Subgroup.le_normalizer hg.2)
+    fun _ hg => mem_normalizer_inf_of_mem (hNC hg.1) (Subgroup.le_normalizer hg.2)
 
 theorem map_twoCoreX_subgroupOf_le {C N B : Subgroup G} (hCN : C ≤ N)
     (hNC : N ≤ Subgroup.normalizer (C : Set G)) (hBC : B ≤ C) :
@@ -71,11 +73,11 @@ theorem inSubgroup_pCore_two_le_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hZ : IsPGroup p (Subgroup.zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
   have hdis : Disjoint O (Subgroup.zpowers c) :=
-    IsPGroup.disjoint_of_ne 2 p (Ne.symm hp2) O _ (isPGroup_inSubgroup_pCore 2 N) hZ
+    IsPGroup.disjoint_of_ne 2 p (Ne.symm hp2) O _ (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N) hZ
   have hxN : x ∈ N := inSubgroup_pCore_le 2 N hx
   have h1 : x * c * x⁻¹ * c⁻¹ ∈ O := by
     have hcO : c * x⁻¹ * c⁻¹ ∈ O :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_inSubgroup_pCore 2 N hcN) x⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N hcN) x⁻¹).mp
         (inv_mem hx)
     have := mul_mem hx hcO
     simpa only [mul_assoc] using this

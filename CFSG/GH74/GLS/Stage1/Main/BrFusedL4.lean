@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPair
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -89,7 +92,7 @@ theorem fusedInd_aux {Gs : Type} [Group Gs] [Finite Gs] {z : Gs} {Ea Eb S : Subg
     have hkE : k ∈ Ea ⊔ Eb := hk.2
     have hkn : k ∈ normalizer (Ea : Set Gs) := hEN hkE
     obtain ⟨e₁, he₁, e₂, he₂, hk'⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hkE
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hkE
     have he₂C : e₂ ∈ centralizer (Ea : Set Gs) := by
       rw [Subgroup.mem_centralizer_iff]
       intro g hg
@@ -137,33 +140,6 @@ end Abstract
 
 section Norm
 
-theorem mem_normalizer_map_iff {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (H : Subgroup A) (a : A) :
-    f a ∈ normalizer ((H.map f : Subgroup B) : Set B) ↔ a ∈ normalizer (H : Set A) := by
-  have key : ∀ x : A, (f a * f x * (f a)⁻¹ ∈ H.map f ↔ a * x * a⁻¹ ∈ H) := by
-    intro x
-    rw [← map_inv, ← map_mul, ← map_mul, Subgroup.mem_map_iff_mem hf]
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    rw [← key x, ← Subgroup.mem_map_iff_mem hf (K := H)]
-    exact h (f x)
-  · intro h b
-    by_cases hb : b ∈ Set.range f
-    · obtain ⟨x, rfl⟩ := hb
-      rw [Subgroup.mem_map_iff_mem hf, key x]
-      exact h x
-    · constructor
-      · intro hbH
-        exact absurd (Subgroup.map_le_range f H hbH) hb
-      · intro hbH
-        exfalso
-        obtain ⟨w, hw⟩ := Subgroup.map_le_range f H hbH
-        apply hb
-        refine ⟨a⁻¹ * w * a, ?_⟩
-        rw [map_mul, map_mul, map_inv, hw]
-        group
-
 variable {G : Type} [Group G] {z : G} {S : Subgroup G} {ε : Bool} {Gs : Type} [Group Gs] [Finite Gs]
   {p f : ℕ} (C : FusedCtx z S ε Gs p f)
 
@@ -172,8 +148,8 @@ theorem FusedCtx.mem_normalizer_pull (K : Subgroup Gs) (hK : K ≤ C.X) (x : ↥
     C.emb x ∈ normalizer ((C.pull K : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) ↔
       (x : Gs) ∈ normalizer (K : Set Gs) := by
   unfold FusedCtx.pull
-  rw [mem_normalizer_map_iff C.emb C.emb_injective]
-  have := mem_normalizer_map_iff C.X.subtype C.X.subtype_injective (K.subgroupOf C.X) x
+  rw [map_mem_normalizer_iff C.emb C.emb_injective]
+  have := map_mem_normalizer_iff C.X.subtype C.X.subtype_injective (K.subgroupOf C.X) x
   rw [Subgroup.map_subgroupOf_eq_of_le hK] at this
   exact this.symm
 
@@ -342,7 +318,7 @@ theorem eq_of_hasSL2Model {A : Type} [Group A] {q q' : ℕ} (h : HasSL2Model A (
   obtain ⟨F, iF, fF, hq, ⟨e⟩⟩ := h
   obtain ⟨F', iF', fF', hq', ⟨e'⟩⟩ := h'
   have hc := Nat.card_congr (e.symm.trans e').toEquiv
-  rw [card_statedSL_two' F, card_statedSL_two' F', hq, hq'] at hc
+  rw [Open.StatedAPI.card_statedSL_two F, Open.StatedAPI.card_statedSL_two F', hq, hq'] at hc
   have hq2 : 2 ≤ q := by
     have : 1 < Nat.card F := Finite.one_lt_card
     omega

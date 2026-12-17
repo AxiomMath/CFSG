@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanPrimDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggSecFivePhanRankOne_of_card_six
     exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
   have hF2 : Nat.card F = 2 := by
     have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
-    rw [hcardSL, ggSL2_card F] at h6
+    rw [hcardSL, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F] at h6
     by_contra hne
     have h3 : 3 ≤ Nat.card F := by omega
     have h9 : 9 ≤ Nat.card F ^ 2 := by

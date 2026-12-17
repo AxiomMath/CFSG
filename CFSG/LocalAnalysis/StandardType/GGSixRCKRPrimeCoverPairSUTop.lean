@@ -11,30 +11,10 @@ open Matrix CFSG.LieType.Universal CFSG.LieType.Universal.Unitary
   CFSG.LieType.Universal.Unitary.SUExtras CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.BorelTits CFSG.StandardType
 
-private theorem exists_pos_of_mem_roots' {n : ℕ} {γ : Fin (n / 2) → ℤ}
-    (hγ : γ ∈ roots (isFiniteType_cartan n) (divisible n)) :
-    ∃ a b : Fin n, a ≠ b ∧ toStd n γ = weight n a - weight n b := by
-  rw [roots_eq] at hγ
-  rcases hγ with ⟨i, j, hij, -, -, -, h⟩ | ⟨i, hi, h⟩ | ⟨he, i, hi, h⟩
-  · exact ⟨i, j, hij, h⟩
-  · exact ⟨i, Fin.rev i, hi, by rw [h, weight_rev', sub_neg_eq_add, two_nsmul]⟩
-  · refine ⟨i, midIdx n he, fun h' => ?_, by rw [h, weight_eq_zero_of_rev_eq (rev_midIdx he),
-      sub_zero]⟩
-    rw [h'] at hi
-    exact hi (rev_midIdx he).symm
-
-private theorem toStd_neg' (n : ℕ) (v : Fin (n / 2) → ℤ) : toStd n (-v) = -toStd n v := by
-  have h : toStd n (-v) + toStd n v = 0 := by
-    rw [← toStd_add', neg_add_cancel, toStd_zero']
-  funext a
-  have h' := congrFun h a
-  simp only [Pi.add_apply, Pi.zero_apply, Pi.neg_apply] at h' ⊢
-  linarith
-
 private theorem toStd_neg_ggTopRoot {n : ℕ} (hn : 2 ≤ n) :
     toStd n (-ggTopRoot n) =
       weight n (Fin.rev ⟨0, by omega⟩) - weight n ⟨0, by omega⟩ := by
-  rw [toStd_neg', toStd_ggTopRoot hn, neg_sub]
+  rw [ClassicalPosition.gPSUr_toStd_neg, toStd_ggTopRoot hn, neg_sub]
 
 theorem rckSU_eq_ggTopRoot_of_maxHeight {n : ℕ} (hn : 2 ≤ n) {γ₀ : Fin (n / 2) → ℤ}
     (hγ₀ : γ₀ ∈ roots (isFiniteType_cartan n) (divisible n))
@@ -42,7 +22,7 @@ theorem rckSU_eq_ggTopRoot_of_maxHeight {n : ℕ} (hn : 2 ≤ n) {γ₀ : Fin (n
     γ₀ = ggTopRoot n := by
   have htop : ht (ggTopRoot n) ≤ ht γ₀ := hmax _ (ggTopRoot_mem_roots hn)
   rw [ht_ggTopRoot hn] at htop
-  obtain ⟨a, b, -, hγ⟩ := exists_pos_of_mem_roots' hγ₀
+  obtain ⟨a, b, -, hγ⟩ := Unitary.exists_pos_of_mem_roots hγ₀
   have hht : ht γ₀ = (b.val : ℤ) - a.val := ht_eq_of_weight_sub hγ.symm
   have ha' := a.isLt
   have hb' := b.isLt

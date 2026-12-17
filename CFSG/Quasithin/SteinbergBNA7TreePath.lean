@@ -169,8 +169,8 @@ theorem e6_embedding_of_adj (hG : G.IsAcyclic) {u v : I} {p : G.Walk u v} (hp : 
     · rw [ite_eq_right hx5, ite_eq_left hy5] at hxy
       exact absurd hxy.symm (hwne _)
     · rw [ite_eq_right hx5, ite_eq_right hy5] at hxy
-      have := hp.getVert_injOn (by simp only [Set.mem_ofPred_eq]; omega)
-        (by simp only [Set.mem_ofPred_eq]; omega) hxy
+      have := hp.getVert_injOn (by simp only [Set.mem_Iic]; omega)
+        (by simp only [Set.mem_Iic]; omega) hxy
       exact Fin.ext (by omega)
   exact ⟨⟨⟨f, hinj⟩, fun {x y} => hadj x y⟩⟩
 
@@ -318,8 +318,8 @@ theorem e6_free_tree_reduces_to_path [Finite I] [FiniteDimensional (ZMod 2) V] [
       exact ⟨k, hk.symm⟩
   refine ⟨p.length + 1, s, by omega, ?_, fun i _ => hs i, ?_, by rw [hrange, hspan], ?_⟩
   · intro k l hkl
-    exact Fin.ext (hp.getVert_injOn (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) hkl)
+    exact Fin.ext (hp.getVert_injOn (by simp only [Set.mem_Iic]; omega)
+      (by simp only [Set.mem_Iic]; omega) hkl)
   · ext k l
     rw [SimpleGraph.pathGraph_adj]
     exact adj_getVert_iff hG hp (by omega) (by omega)

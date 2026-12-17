@@ -35,11 +35,6 @@ private theorem l16f4_isSecond : ∀ a b : Fin 8, 4 ≤ (a : ℕ) → 4 ≤ (b :
   unfold IsSecondBlockVec IsEvenVec
   decide +kernel
 
-private theorem l16f4_permVec_single (σ : Equiv.Perm (Fin 8)) (a : Fin 8) :
-    permVec σ (Pi.single a (1 : ZMod 2)) = Pi.single (σ a) 1 := by
-  funext i
-  simp only [permVec, Function.comp_apply, Pi.single_apply, Equiv.symm_apply_eq]
-
 theorem heartPerm_eq_one_of_blocks (σ : Equiv.Perm (Fin 8))
     (h1 : ∀ w : Fin 8 → ZMod 2, IsFirstBlockVec w →
       permVec σ w + w = 0 ∨ permVec σ w + w = 1)

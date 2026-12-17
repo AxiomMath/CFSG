@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.PK.Enc
 public import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 public import CFSG.LieType.Multipliers.F42Data
 public import Certificates.Data.Kernel.Misc.F42
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem can52_mul {X Y : Array V} (hX : Can52 X) (hY : Can52 Y) : Can52 (mul 52 
   have hXw := RowsWF.of_canonM hX
   have hYw := RowsWF.of_canonM hY
   have hYc := (can52_iff.1 hY).2
-  refine can52_iff.2 ⟨by rw [mul_size, hXs], fun i hi => ?_⟩
+  refine can52_iff.2 ⟨by rw [ONOut.mul_size', hXs], fun i hi => ?_⟩
   rw [mul_getElem! (by omega)]
   refine canon52_of_val (V.wf_comb 52 Y _ hYw (hXw i)) fun k hk => ?_
   rw [V.val_comb 52 Y _ hYw (hXw i)]
@@ -197,16 +198,9 @@ private theorem testBit_eq_fd {w x i j : ℕ} (hj : j < w) :
   rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
   simp [hj, Nat.add_comm]
 
-private theorem testBit_enc {w len : ℕ} {f : ℕ → ℕ} (hf : ∀ i < len, f i < 2 ^ w) {i j : ℕ}
+public theorem testBit_enc {w len : ℕ} {f : ℕ → ℕ} (hf : ∀ i < len, f i < 2 ^ w) {i j : ℕ}
     (hi : i < len) (hj : j < w) : (enc w f len).testBit (w * i + j) = (f i).testBit j := by
   rw [testBit_eq_fd hj, fd_enc hf hi]
-
-private theorem add_mul_lt {a c m n : ℕ} (ha : a < 2 ^ m) (hc : c < 2 ^ n) :
-    a + 2 ^ m * c < 2 ^ (m + n) := by
-  calc a + 2 ^ m * c < 2 ^ m + 2 ^ m * c := Nat.add_lt_add_right ha _
-    _ = 2 ^ m * (c + 1) := by rw [Nat.mul_succ, Nat.add_comm]
-    _ ≤ 2 ^ m * 2 ^ n := Nat.mul_le_mul_left _ hc
-    _ = 2 ^ (m + n) := (Nat.pow_add 2 m n).symm
 
 private theorem div_lt_of_lt_pow_add {N m n : ℕ} (h : N < 2 ^ (m + n)) : N / 2 ^ m < 2 ^ n := by
   refine (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos m)).2 ?_
@@ -225,7 +219,7 @@ theorem pk52_div {X : Array V} (hX : Can52 X) : pk52 X / 2 ^ 2704 = enc 52 (fun 
 
 set_option exponentiation.threshold 5408 in
 theorem pk52_lt {X : Array V} (hX : Can52 X) : pk52 X < 2 ^ 5408 := by
-  have h := add_mul_lt (enc_p_lt hX) (enc_m_lt hX)
+  have h := add_two_pow_mul_lt (enc_p_lt hX) (enc_m_lt hX)
   exact h
 
 set_option exponentiation.threshold 2704 in
@@ -270,11 +264,8 @@ theorem pk52_inj {X Y : Array V} (hX : Can52 X) (hY : Can52 Y) (h : pk52 X = pk5
   simp only at e1 e2
   rw [e1, e2]
 
-private theorem land_two_pow_sub_one (x n : ℕ) : Nat.land x (2 ^ n - 1) = x % 2 ^ n :=
-  Nat.and_two_pow_sub_one_eq_mod x n
-
 private theorem land_planeMask (N : ℕ) : Nat.land N planeMask = N % 2 ^ 2704 := by
-  rw [planeMask_eq, land_two_pow_sub_one]
+  rw [planeMask_eq, ps_land]
 
 set_option exponentiation.threshold 5408 in
 private theorem wfS_iff {N : ℕ} :
@@ -351,11 +342,6 @@ private theorem enc_pow_eq (w n : ℕ) :
     have e : (w + 1) * n = n + w * n := by rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
     simp only [enc_succ, Nat.one_mul, ih, e, Nat.pow_add]
 
-private theorem enc_const_zero (w n : ℕ) : enc w (fun _ => 0) n = 0 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [enc_succ, ih, Nat.zero_mul, Nat.add_zero]
-
 set_option exponentiation.threshold 2704 in
 theorem rowR_eq : rowR = enc 52 (fun _ => 1) 52 := by
   have h := enc_one_mul 52 52
@@ -385,7 +371,7 @@ theorem idS_eq : idS = pk52 (idM 52) := by
         (fun i hi' => by simp only [hi i hi', Nat.one_shiftLeft]),
       enc_congr (f := fun i => (idM 52)[i]!.m) (g := fun _ => 0)
         (fun i hi' => by simp only [hi i hi']),
-      enc_pow_eq, enc_const_zero, Nat.mul_zero, Nat.add_zero]
+      enc_pow_eq, enc_zero_fun, Nat.mul_zero, Nat.add_zero]
   rw [e1, e2, e3]
 
 set_option exponentiation.threshold 2704 in

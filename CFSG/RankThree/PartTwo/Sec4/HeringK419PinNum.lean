@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
 public import CFSG.RankThree.PartTwo.KFacts.KSListsProofArith
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -73,16 +75,11 @@ theorem spOrd_lt {q : ℕ} (hq : 2 ≤ q) {r : ℕ} (hr : 1 ≤ r) :
           Nat.mul_lt_mul'' ih h1
       _ = q ^ (2 * (r + 1) ^ 2 + (r + 1)) := by rw [← pow_add, ← pow_add, e]
 
-theorem not_dvd_pow_pow_sub_one {p e j : ℕ} (hp : p.Prime) (he : 1 ≤ e) (hj : 1 ≤ j) :
-    ¬ p ∣ (p ^ e) ^ j - 1 :=
-  CFSG.RankThree.PartTwo.Sec11.KSListsProof.not_dvd_pow_sub_one hp (dvd_pow_self p (by omega))
-    (Nat.one_le_pow _ _ hp.pos) hj
-
 theorem not_dvd_prod_pow_sub_one {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) (J : Finset ℕ)
     (c : ℕ → ℕ) (hc : ∀ j ∈ J, 1 ≤ c j) : ¬ p ∣ ∏ j ∈ J, ((p ^ e) ^ c j - 1) := by
   intro h
   obtain ⟨j, hj, h⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp h
-  exact not_dvd_pow_pow_sub_one hp he (hc j hj) h
+  exact not_dvd_pow_sub_one hp he (hc j hj) h
 
 theorem exact_pow_of_mul_eq {p k M g Q : ℕ} (hp : p.Prime) (hg : ¬ p ∣ g) (hQ : ¬ p ∣ Q)
     (h : M * g = p ^ k * Q) : p ^ k ∣ M ∧ ¬ p ^ (k + 1) ∣ M := by
@@ -126,7 +123,7 @@ theorem xinfo_sl {M p e n g : ℕ} (hp : p.Prime) (he : 2 ≤ e) (hn : 4 ≤ n) 
   have hpg : ¬ p ∣ g := by
     intro hpg
     have h1 : p ∣ p ^ e - 1 := hpg.trans hg
-    have h2 := not_dvd_pow_pow_sub_one (p := p) (e := e) (j := 1) hp (by omega) le_rfl
+    have h2 := not_dvd_pow_sub_one (p := p) (a := e) (k := 1) hp (by omega) le_rfl
     rw [pow_one] at h2
     exact h2 h1
   have hg0 : 0 < g := Nat.pos_of_dvd_of_pos hg (by
@@ -164,7 +161,7 @@ theorem xinfo_sl {M p e n g : ℕ} (hp : p.Prime) (he : 2 ≤ e) (hn : 4 ≤ n) 
           (Nat.sub_one_dvd_pow_sub_one _ 3)).trans this
       · rw [(Nat.Prime.prime hp'.prime).dvd_finsetProd_iff]
         exact exists_congr fun i => and_congr_right fun _ =>
-          PrimDiv.dvd_pow_sub_one_iff hp' hk e i
+          SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp' hk e i
     · rintro k ⟨i, hi, hk⟩
       simp only [mem_Icc] at hi
       exact (Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) hk).trans
@@ -231,7 +228,7 @@ theorem xinfo_spEven {M e r : ℕ} (he : 2 ≤ e) (hr : 3 ≤ r)
       · rw [h, ← pow_mul, sq]
       · rw [(Nat.Prime.prime hp'.prime).dvd_finsetProd_iff]
         exact exists_congr fun i => and_congr_right fun _ =>
-          PrimDiv.dvd_pow_sub_one_iff hp' hk e _
+          SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp' hk e _
     · rintro k ⟨i, hi, hk⟩
       simp only [mem_Icc] at hi
       exact (Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) hk).trans

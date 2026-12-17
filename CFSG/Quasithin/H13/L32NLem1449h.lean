@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem1449g
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.Quasithin.H13.L32NLem1449d
 public import CFSG.Quasithin.H13.L32NLem1449e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem isDelta5_image (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G),
       · intro h
         exact Subtype.ext h
     rw [e1, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact CFSG.QuasithinUnique.A5.G3.mem_pCore_iff_mem_pCoreOf (Subgroup.inclusion hNX n)
+    exact szN4_mem_pCore_iff (Subgroup.inclusion hNX n)
   have hR2 : IsPGroup 2 ↥(pCoreOf 2 X) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
   have hker2 : IsPGroup 2 ↥φ.ker := by
     intro n
@@ -61,7 +62,7 @@ theorem isDelta5_image (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G),
   set U' := (fsuU T V).subgroupOf N with hU'
   have hUn : U'.Normal := ⟨fun u hu n => by
     rw [Subgroup.mem_subgroupOf] at hu ⊢
-    simpa using L128A.HatU.conj_mem (HN (hNH n.2)) hu⟩
+    simpa using conj_mem_of_mem_normalizer' (HN (hNH n.2)) hu⟩
   have hU2 : IsPGroup 2 ↥U' := by
     intro u
     obtain ⟨k, hk⟩ := C.U_two ⟨_, Subgroup.mem_subgroupOf.mp u.2⟩
@@ -105,7 +106,7 @@ theorem isDelta5_image (hout : ∃ w ∈ Subgroup.normalizer (dI T V i : Set G),
       map_one' := by
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
-        simp [L128A.HatU.π_one]
+        simp [HatModelU.π_one]
       map_mul' := fun u v => by
         apply Multiplicative.toAdd.injective
         apply Subtype.ext

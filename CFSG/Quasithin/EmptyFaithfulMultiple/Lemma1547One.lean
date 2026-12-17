@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Dihedral
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs2
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Action
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Mbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,23 +17,6 @@ namespace L1547
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits DihedralGroup
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_left {V X : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
-    ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv x hx
-  rw [commutatorElement_def]
-  have : v * x * v⁻¹ * x⁻¹ = v * (x * v⁻¹ * x⁻¹) := by group
-  rw [this]
-  exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hXV hx) v⁻¹).mp (V.inv_mem hv))
-
-theorem le_centralizer_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    V ≤ Subgroup.centralizer (V : Set G) := by
-  intro v hv
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  have := hV.1
-  exact setLike_mul_comm hw hv
 
 variable [Finite G]
 
@@ -43,7 +29,7 @@ theorem conjPerm_injective {M X Q : Subgroup G} (hX : IsA4 X Q) (hXM : X ≤ M)
   set K : Subgroup G := (conjPerm M (syl3 X) hΩ).ker.map M.subtype with hK
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨k, hk, rfl⟩
     refine ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, ?_, rfl⟩
     exact (conjPerm M (syl3 X) hΩ).normal_ker.conj_mem k hk _
@@ -77,11 +63,11 @@ theorem isLThreeTwoOrASix_of_card_four (hI41 : InputI41Two) {G : Type} [Group G]
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hVab : IsElemAbelian 2 V := hred.2.2.1
   have hVS : V ≤ (S : Subgroup G) :=
-    (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_two_le_sylow M S hSM)
   have hV2 : IsPGroup 2 V := S.isPGroup.to_le hVS
-  have hVC : V ≤ Subgroup.centralizer (V : Set G) := le_centralizer_of_isElemAbelian hVab
+  have hVC : V ≤ Subgroup.centralizer (V : Set G) := B2F.le_centralizer_self hVab
   have hcomm := commutator_eq_of_isSubnormal hX rfl hXM hXs hVM hMV hV2 hXV
-  have hQV : pCoreOf 2 X ≤ V := hcomm ▸ commutator_le_left (hXM.trans hMV)
+  have hQV : pCoreOf 2 X ≤ V := hcomm ▸ comm_le_of_le_normalizer (hXM.trans hMV)
   have hQeq : pCoreOf 2 X = V := Subgroup.eq_of_le_of_card_ge hQV (by rw [hV4, hX.card_Q])
   obtain ⟨z, hzZ, hz1, hz2, hZ⟩ := exists_eq_of_card_eq_two hZ2
   have hzV : z ∈ V := le_conjClosure Z M hzZ

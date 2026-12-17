@@ -27,10 +27,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord wordPerm wordPerm_mem r
 @[expose] def centCheck (X : E9Data) (gW : List ℕ) (b : ℕ) : Bool :=
   centCheck' X (qGens X) (dCert X) gW b
 
-private theorem isElemAbelian_mono {G : Type*} [Group G] {p : ℕ} {A B : Subgroup G}
-    (hA : IsElemAbelian p A) (hBA : B ≤ A) : IsElemAbelian p B :=
-  CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem centCheck_sound (X : E9Data) (h9 : e9Check X = true) (gW : List ℕ) (b : ℕ)
     (h : centCheck X gW b = true) (P : Subgroup (Equiv.Perm (Fin X.n)))
     (hP : ∀ l < X.pg.size, permOfArr X.n X.pg[l]! ∈ P) :
@@ -78,7 +74,7 @@ theorem centCheck_sound (X : E9Data) (h9 : e9Check X = true) (gW : List ℕ) (b 
     intro x hx
     obtain ⟨i, hi, hrep⟩ := enumOK_exists_rep hdk hDenum hx
     exact hD'mem _ x hrep (hmem i hi)
-  have hDe : IsElemAbelian 3 D := isElemAbelian_mono hD'e hDD'
+  have hDe : IsElemAbelian 3 D := Open.IsElemAbelian.mono hD'e hDD'
   have hDQ : D ≤ Q := hDD'.trans hD'Q
   have hD81' : 81 ≤ Nat.card D := by
     rw [(enumOK_spec hdk hDenum).2.1]

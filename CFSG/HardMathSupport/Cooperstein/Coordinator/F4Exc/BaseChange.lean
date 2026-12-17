@@ -26,11 +26,11 @@ variable {K : Type*} [Field K] {k : Type*} [Field k] [Algebra K k] {G : Type*} [
   toFun g := Matrix.toLin' (bcMat k ρ g)
   map_one' := by
     simp only [bcMat, map_one, LinearMap.toMatrix'_one]
-    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
     simp only [bcMat, map_mul, LinearMap.toMatrix'_mul]
-    rw [Matrix.map_mul, Matrix.toLin'_mul]
+    rw [Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 @[expose] def bcv (k : Type*) [Field k] [Algebra K k] (v : Idx → K) : Idx → k :=
@@ -38,7 +38,7 @@ variable {K : Type*} [Field K] {k : Type*} [Field k] [Algebra K k] {G : Type*} [
 
 theorem bcRep_apply (ρ : Representation K G (Idx → K)) (g : G) (v : Idx → k) :
     bcRep k ρ g v = (bcMat k ρ g).mulVec v := by
-  simp [bcRep, Matrix.toLin'_apply]
+  simp [bcRep, Matrix.toLin'_apply']
 
 theorem bcRep_bcv (ρ : Representation K G (Idx → K)) (g : G) (v : Idx → K) :
     bcRep k ρ g (bcv k v) = bcv k (ρ g v) := by

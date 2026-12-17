@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.Uniqueness.Section4Lemma46
 public import CFSG.GH74.Uniqueness.Section4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,24 +23,13 @@ section Helpers
 
 variable {X : Type} [Group X]
 
-theorem le_normalizer_of_normal {A : Subgroup X} (hA : A.Normal) (K : Subgroup X) :
-    K ≤ normalizer (A : Set X) := by
-  intro g _
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => hA.conj_mem x hx g
-  · intro hx
-    have := hA.conj_mem _ hx g⁻¹
-    simpa [mul_assoc] using this
-
 theorem normal_of_forall_mem_normalizer {H : Subgroup X}
     (h : ∀ g : X, g ∈ normalizer (H : Set X)) : H.Normal :=
   ⟨fun n hn g => ((Subgroup.mem_normalizer_iff.mp (h g)) n).mp hn⟩
 
 theorem mem_or_mul_mem_of_sup_zpowers_eq_top {A : Subgroup X} (hA : A.Normal) {z : X}
     (hz : z * z = 1) (hAz : A ⊔ zpowers z = ⊤) (m : X) : m ∈ A ∨ m * z ∈ A :=
-  mem_sup_zpowers_of_involution hz (fun x hx => hA.conj_mem x hx z) (by rw [hAz]; trivial)
+  mem_sup_cases hz (fun x hx => hA.conj_mem x hx z) (by rw [hAz]; trivial)
 
 theorem commutator_mem_of_sup_zpowers_eq_top {A : Subgroup X} (hA : A.Normal) {z : X}
     (hz : z * z = 1) (hAz : A ⊔ zpowers z = ⊤) (m : X) : m * z * m⁻¹ * z⁻¹ ∈ A := by
@@ -54,42 +49,11 @@ section Cauchy
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem exists_mem_orderOf_eq_two_of_even_card {K : Subgroup X} (hK : Even (Nat.card K)) :
-    ∃ y ∈ K, orderOf y = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 (even_iff_two_dvd.mp hK)
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
-
 theorem odd_card_of_forall_orderOf_ne_two {K : Subgroup X} (hK : ∀ y ∈ K, orderOf y ≠ 2) :
     Odd (Nat.card K) := by
   by_contra h
-  obtain ⟨y, hy, hy2⟩ := exists_mem_orderOf_eq_two_of_even_card (Nat.not_odd_iff_even.mp h)
+  obtain ⟨y, hy, hy2⟩ := exists_involution_of_even (Nat.not_odd_iff_even.mp h)
   exact hK y hy hy2
-
-omit [Finite X] in
-theorem even_card_of_mem_orderOf_eq_two {K : Subgroup X} {y : X} (hy : y ∈ K)
-    (h2 : orderOf y = 2) : Even (Nat.card K) :=
-  even_iff_two_dvd.mpr (h2 ▸ Subgroup.orderOf_dvd_natCard K hy)
-
-omit [Finite X] in
-theorem eq_one_of_mem_odd_of_mem_isPGroup {N P : Subgroup X} (hN : Odd (Nat.card N))
-    (hP : IsPGroup 2 P) {x : X} (hxN : x ∈ N) (hxP : x ∈ P) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hxP⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hodd : Odd (orderOf x) := Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard N hxN)
-  rw [hk] at hodd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
-
-theorem isSylowOf_top (T : Sylow 2 X) : IsSylowOf 2 (T : Subgroup X) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff]
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact T.not_dvd_index
 
 theorem exists_mem_inf_orderOf_eq_two {P K N : Subgroup X} (hP : IsSylowOf 2 P K) (hNK : N ≤ K)
     (hKN : K ≤ normalizer (N : Set X)) (hN : Even (Nat.card N)) :
@@ -100,7 +64,7 @@ theorem exists_mem_inf_orderOf_eq_two {P K N : Subgroup X} (hP : IsSylowOf 2 P K
   have h2 : 2 ∣ Nat.card N := even_iff_two_dvd.mp hN
   have hpos : 1 ≤ (Nat.card N).factorization 2 :=
     (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two Nat.card_pos.ne').mp h2
-  apply exists_mem_orderOf_eq_two_of_even_card
+  apply exists_involution_of_even
   rw [hcard]
   exact Nat.even_pow.mpr ⟨even_two, by omega⟩
 
@@ -178,29 +142,29 @@ theorem mem_normalizer_of_isCentralInvolution {A A₁ : Subgroup X} (hAn : A.Nor
     {w : X} (hw2 : w * w = 1) (hw : IsCentralInvolution w) : w ∈ normalizer (A₁ : Set X) := by
   obtain ⟨-, S', -, hcomm⟩ := hw
   have hSA : IsSylowOf 2 ((S' : Subgroup X) ⊓ A) A :=
-    (isSylowOf_top S').inf_of_le_normalizer le_top (le_normalizer_of_normal hAn ⊤)
+    (CGT.Higman76.isSylowOf_coe_sylow S').inf_of_le_normalizer le_top (sd_hBN hAn ⊤)
   obtain ⟨y, hy, hy2⟩ := exists_mem_inf_orderOf_eq_two hSA hA₁A hA₁n hA₁e
   obtain ⟨⟨hyS', -⟩, hyA₁⟩ := Subgroup.mem_inf.mp hy
   set B : Subgroup X := A₁ ⊓ conjugate A₁ w with hB
   have hBA₁ : B ≤ A₁ := inf_le_left
   have hAB : A ≤ normalizer (B : Set X) := by
     intro a ha
-    refine mem_normalizer_inf (hA₁n ha) ?_
-    rw [normalizer_conjugate, mem_conjugate_iff]
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hA₁n ha) ?_
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
     exact hA₁n (hAn.conj_mem a ha w)
   have hyB : y ∈ B := by
     refine Subgroup.mem_inf.mpr ⟨hyA₁, ?_⟩
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have : w * y * w⁻¹ = y := by
       have h := hcomm y hyS'
       calc w * y * w⁻¹ = (y * w) * w⁻¹ := by rw [h]
         _ = y := by group
     rw [this]
     exact hyA₁
-  have hBeq : B = A₁ := hmin B hBA₁ hAB (even_card_of_mem_orderOf_eq_two hyB hy2)
+  have hBeq : B = A₁ := hmin B hBA₁ hAB (even_card_of_orderOf_eq_two hyB hy2)
   have hfwd : ∀ x ∈ A₁, w * x * w⁻¹ ∈ A₁ := fun x hx => by
     have : x ∈ B := hBeq ▸ hx
-    exact mem_conjugate_iff.mp (Subgroup.mem_inf.mp this).2
+    exact Bender.mem_conjugate_iff_mul_inv.mp (Subgroup.mem_inf.mp this).2
   rw [Subgroup.mem_normalizer_iff]
   intro x
   refine ⟨fun hx => hfwd x hx, fun hx => ?_⟩
@@ -239,7 +203,7 @@ theorem eq_bot_of_normal_of_odd (h45 : ∀ N : Subgroup X, N.Normal → Group.Is
     (hBn : A ≤ normalizer (B : Set X)) (hBo : Odd (Nat.card B)) : B = ⊥ := by
   have h1 : B ≤ pPrimeCoreIn A := le_pPrimeCoreIn hBA hBn hBo
   have hP : (pPrimeCoreIn A).Normal := normal_of_forall_mem_normalizer fun g =>
-    mem_normalizer_pPrimeCoreIn (le_normalizer_of_normal hAn ⊤ (Subgroup.mem_top g))
+    mem_normalizer_pPrimeCoreIn (sd_hBN hAn ⊤ (Subgroup.mem_top g))
   have hsolv : Group.IsSolvable ↥(pPrimeCoreIn A) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_pPrimeCoreIn A)
   have h2 := h45 _ hP hsolv
@@ -358,11 +322,11 @@ theorem not_le_of_minimal (S : ZDSetup X Z M)
     have hnorm : normalizer (A : Set X) ≤ M :=
       hUniq.normalizer_le (Subgroup.zpowers_le.mpr huA) hAM
     exact S.prodDisc.ne_top (top_le_iff.mp fun g _ =>
-      hnorm (le_normalizer_of_normal hAn ⊤ (Subgroup.mem_top g)))
+      hnorm (sd_hBN hAn ⊤ (Subgroup.mem_top g)))
   have hiso : ∀ g ∈ A ⊔ zpowers z, (g * z * g⁻¹) * z = z * (g * z * g⁻¹) →
       g * z * g⁻¹ = z := by
     intro g hg hcomm
-    rcases mem_sup_zpowers_of_involution hz2 (fun x hx => hAn.conj_mem x hx z) hg with hgA | hgA
+    rcases mem_sup_cases hz2 (fun x hx => hAn.conj_mem x hx z) hg with hgA | hgA
     · exact hiso_A g hgA hcomm
     · have e : g * z * g⁻¹ = (g * z) * z * (g * z)⁻¹ := by group
       rw [e] at hcomm ⊢
@@ -374,10 +338,10 @@ theorem not_le_of_minimal (S : ZDSetup X Z M)
   have hNA : N ≤ A := by
     intro n hn
     have hnW : n ∈ A ⊔ zpowers z := hNW hn
-    have hnn : n * n ∈ A := mul_self_mem_of_mem_sup_zpowers hz2
-      (le_normalizer_of_normal hAn ⊤ (Subgroup.mem_top z)) hnW
+    have hnn : n * n ∈ A := ClassicalInvolution.Disconnected.AschTight.mul_self_mem_of_mem_sup_zpowers hz2
+      (sd_hBN hAn ⊤ (Subgroup.mem_top z)) hnW
     have hodd : Odd (orderOf n) := Odd.of_dvd_nat hNodd (Subgroup.orderOf_dvd_natCard N hn)
-    exact mem_of_mul_self_mem_of_odd_orderOf hodd hnn
+    exact mem_of_sq_mem_of_odd hodd hnn
   have hN0 : N = ⊥ := eq_bot_of_normal_of_odd h45 hAn hNA (le_sup_left.trans hWN) hNodd
   have hcent : ∀ a ∈ A, a * z = z * a := by
     intro a ha
@@ -429,7 +393,7 @@ theorem sup_eq_top_of_minimal (S : ZDSetup X Z M)
     have hbot : A ⊓ zHull Z (A ⊔ zpowers z) = ⊥ := by
       refine eq_bot_of_normal_of_odd h45 hAn inf_le_left ?_ hodd
       intro a ha
-      exact mem_normalizer_inf (le_normalizer_of_normal hAn ⊤ (Subgroup.mem_top a))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (sd_hBN hAn ⊤ (Subgroup.mem_top a))
         (hA'L (Subgroup.mem_sup_left ha))
     apply hAM
     intro a ha
@@ -441,7 +405,7 @@ theorem sup_eq_top_of_minimal (S : ZDSetup X Z M)
         ((A ⊔ zpowers z).inv_mem (Subgroup.mem_sup_left ha))
     have hz'L : a * z * a⁻¹ ∈ zHull Z (A ⊔ zpowers z) := Subgroup.subset_closure ⟨hz'Z, hz'A'⟩
     have hz'z : a * z * a⁻¹ = z := by
-      rcases mem_sup_zpowers_of_involution hz2 (fun x hx => hAn.conj_mem x hx z) hz'A' with h1 | h1
+      rcases mem_sup_cases hz2 (fun x hx => hAn.conj_mem x hx z) hz'A' with h1 | h1
       · exfalso
         have h2 : a * z * a⁻¹ ∈ A ⊓ zHull Z (A ⊔ zpowers z) := Subgroup.mem_inf.mpr ⟨h1, hz'L⟩
         rw [hbot, Subgroup.mem_bot] at h2
@@ -518,24 +482,11 @@ section Prop43Aux
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-theorem exists_mem_orderOf_eq_two_of_isPGroup {K : Subgroup X} (hK : IsPGroup 2 K) (hK1 : K ≠ ⊥) :
-    ∃ x ∈ K, orderOf x = 2 := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hK1 (Subgroup.card_eq_one.mp (by simpa using hn))
-  have h2 : 2 ∣ Nat.card K := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 h2
-  exact ⟨c, c.2, (Subgroup.orderOf_coe c).trans hc⟩
-
 theorem exists_involution_normal_inf_center {A : Subgroup X} (hAn : A.Normal)
     (hAe : Even (Nat.card A)) (T : Sylow 2 X) :
     ∃ c ∈ A, c ∈ (T : Subgroup X) ∧ orderOf c = 2 ∧ ∀ s ∈ (T : Subgroup X), s * c = c * s := by
-  obtain ⟨y, hy, hy2⟩ := exists_mem_inf_orderOf_eq_two (isSylowOf_top T) le_top
-    (le_normalizer_of_normal hAn ⊤) hAe
+  obtain ⟨y, hy, hy2⟩ := exists_mem_inf_orderOf_eq_two (CGT.Higman76.isSylowOf_coe_sylow T) le_top
+    (sd_hBN hAn ⊤) hAe
   obtain ⟨hyT, hyA⟩ := Subgroup.mem_inf.mp hy
   have hnil : Group.IsNilpotent ↥(T : Subgroup X) := T.isPGroup.isNilpotent
   have hN : (A.subgroupOf (T : Subgroup X)).Normal := hAn.subgroupOf _
@@ -550,7 +501,7 @@ theorem exists_involution_normal_inf_center {A : Subgroup X} (hAn : A.Normal)
   have h1 := Group.IsNilpotent.inf_center_ne_bot_of_normal hN0
   have hKp : IsPGroup 2 ↥(A.subgroupOf (T : Subgroup X) ⊓ center ↥(T : Subgroup X)) :=
     T.isPGroup.to_subgroup _
-  obtain ⟨κ, hκ, hκ2⟩ := exists_mem_orderOf_eq_two_of_isPGroup hKp h1
+  obtain ⟨κ, hκ, hκ2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hKp h1
   obtain ⟨hκA, hκC⟩ := Subgroup.mem_inf.mp hκ
   refine ⟨(κ : X), hκA, κ.2, (Subgroup.orderOf_coe κ).trans hκ2, fun s hs => ?_⟩
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hκC ⟨s, hs⟩)
@@ -624,7 +575,7 @@ theorem ZDSetup.lemma410 (S : ZDSetup X Z M)
   have hLH : zHull Z H ≤ H := (Subgroup.closure_le _).mpr Set.inter_subset_right
   have hHL : H ≤ normalizer (zHull Z H : Set X) := le_normalizer_zHull S.invariant H
   have hHN : H ≤ normalizer ((zHull Z H ⊓ A : Subgroup X) : Set X) := fun h hh =>
-    mem_normalizer_inf (hHL hh) (Simple.le_normalizer_of_normal hAn ⊤ (Subgroup.mem_top h))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHL hh) (sd_hBN hAn ⊤ (Subgroup.mem_top h))
   have hLAH : zHull Z H ⊓ A ≤ H := inf_le_left.trans hLH
   have hne : (Z ∩ ((H ⊓ M : Subgroup X) : Set X)).Nonempty :=
     ⟨z, hz, Subgroup.mem_inf.mpr ⟨hzH, hzM⟩⟩
@@ -671,7 +622,7 @@ theorem ZDSetup.lemma410 (S : ZDSetup X Z M)
       simpa [mul_assoc] using this
     have h4 : (g * z * g⁻¹) * (g * y * g⁻¹)⁻¹ ∈ (P : Subgroup X) :=
       (P : Subgroup X).mul_mem hgz ((P : Subgroup X).inv_mem hgy)
-    have h5 := Simple.eq_one_of_mem_odd_of_mem_isPGroup hodd P.isPGroup h3 h4
+    have h5 := eq_one_of_mem_of_odd_of_isPGroup hodd P.isPGroup h3 h4
     apply hyne
     have h6 : g * z * g⁻¹ = g * y * g⁻¹ := mul_inv_eq_one.mp h5
     have := mul_left_cancel (mul_right_cancel h6)
@@ -691,7 +642,7 @@ theorem ZDSetup.isSimpleGroup (S : ZDSetup X Z M)
     exact absurd this (by norm_num)
   have hnotSE : ¬ IsStronglyEmbedded M := by
     intro hSE
-    obtain ⟨y, hyA, hy2⟩ := Simple.exists_mem_orderOf_eq_two_of_even_card hAe
+    obtain ⟨y, hyA, hy2⟩ := exists_involution_of_even hAe
     obtain ⟨g, hg⟩ := Simple.exists_conj_of_isStronglyEmbedded hSE (S.invariant.1 z hz) hy2
     apply hzA
     have : z = g * y * g⁻¹ := by rw [← hg]; group
@@ -702,12 +653,12 @@ theorem ZDSetup.isSimpleGroup (S : ZDSetup X Z M)
     by_contra hno
     push Not at hno
     apply hnotSE
-    refine ⟨S.prodDisc.ne_top, Simple.even_card_of_mem_orderOf_eq_two hzM (S.invariant.1 z hz),
+    refine ⟨S.prodDisc.ne_top, even_card_of_orderOf_eq_two hzM (S.invariant.1 z hz),
       fun g hg => ?_⟩
     apply Simple.odd_card_of_forall_orderOf_ne_two
     intro t ht ht2
     obtain ⟨htM, htg⟩ := Subgroup.mem_inf.mp ht
-    rw [mem_conjugate_iff] at htg
+    rw [Bender.mem_conjugate_iff_mul_inv] at htg
     have ht2' : IsPGroup 2 (zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
     have hCt : centralizer ({t} : Set X) ≤ M := by

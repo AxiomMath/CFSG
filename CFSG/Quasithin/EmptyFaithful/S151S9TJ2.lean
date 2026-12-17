@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TKInputs
 public import CFSG.Quasithin.EmptyFaithful.S151S9TLat
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.Quasithin.Background.E2TwoProofSporJ2
+import Certificates.Kernel.LocalQT.Base.C4142
 
 public section
 
@@ -33,11 +34,11 @@ theorem j2_centre :
       (slpTabsA (tab 315 a).toArray (tab 315 b).toArray j2Prog) j2Qp
       143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
     rw [j2_ta', j2_tb']
-    exact j2_cert
+    exact KD.LQT.C4142.cert
   have hk : 0 < j2Ctx.k := by
     have : j2Ctx.k = 7 := rfl
     omega
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS j2Ctx hk a b j2Prog j2_valid j2Qp
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS j2Ctx hk a b j2Prog KD.LQT.C4142.valid j2Qp
     143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 hc rfl
   exact ⟨z₀, hz2, hZ, by rw [hzT, j2_ta', j2_tb']; rfl⟩
 
@@ -67,11 +68,11 @@ theorem j2F_centre (h : j2FactsK) :
       (slpTabsA (tab 315 a).toArray (tab 315 b).toArray j2Prog) j2Qp
       143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
     rw [j2_ta', j2_tb']
-    exact j2_cert
+    exact KD.LQT.C4142.cert
   have hk : 0 < (j2CtxF h).k := by
     have : (j2CtxF h).k = 7 := rfl
     omega
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS (j2CtxF h) hk a b j2Prog j2_valid j2Qp
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS (j2CtxF h) hk a b j2Prog KD.LQT.C4142.valid j2Qp
     143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 hc rfl
   exact ⟨z₀, hz2, hZ, by rw [hzT, j2_ta', j2_tb']; rfl⟩
 

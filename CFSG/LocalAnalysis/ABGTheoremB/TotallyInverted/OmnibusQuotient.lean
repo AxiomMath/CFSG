@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusSylow
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.Setting
 
 public section
 
@@ -129,7 +133,7 @@ theorem centralizing_conjugate_of_le_oddCoreIn (hσ : σ.IsValid) (Δ : Data σ 
     (h : ∀ Y : Subgroup G, Y ≤ H → Odd (Nat.card Y) → σ.T ≤ Subgroup.normalizer (Y : Set G) →
       Y ≤ oddCoreIn H) :
     Centralizing σ H ∧ Conjugate σ H r := by
-  refine ⟨fun Y hYH hY hTY => ⟨σ.x, σ.x_mem_T, x_ne_one hσ, fun y hy => ?_⟩, ?_⟩
+  refine ⟨fun Y hYH hY hTY => ⟨σ.x, σ.x_mem_T, DataConstruction.x_ne_one hσ, fun y hy => ?_⟩, ?_⟩
   · have hyO : y ∈ oddCoreIn H := h Y hYH hY hTY hy
     have hxH : σ.x ∈ H := hCH ((σ.T_le_C hσ) σ.x_mem_T)
     have : σ.x * y⁻¹ * σ.x⁻¹ ∈ oddCoreIn H :=
@@ -159,10 +163,10 @@ theorem conjSub_mem_liftedSignalizers (hm : m ∈ Subgroup.normalizer (σ.T : Se
     {H X : Subgroup G} (hX : X ∈ liftedSignalizers σ H r) :
     conjSub m X ∈ liftedSignalizers σ (conjSub m H) r := by
   obtain ⟨hOX, hXH, hXr, hTX, hXperm⟩ := hX
-  refine ⟨?_, conjSub_mono hXH, ?_, le_normalizer_conjSub hTX hm,
+  refine ⟨?_, Conjugacy.conjSub_mono hXH, ?_, le_normalizer_conjSub hTX hm,
     conjSub_mul_comm (normalizer_T_le_M hm) hXperm⟩
   · rw [oddCoreIn_conjSub]
-    exact conjSub_mono hOX
+    exact Conjugacy.conjSub_mono hOX
   · intro g hg
     rw [mem_conjSub] at hg
     obtain ⟨k, hk⟩ := hXr _ hg
@@ -181,7 +185,7 @@ theorem conjSub_mem_maximals_liftedSignalizers (hm : m ∈ Subgroup.normalizer (
   have hZ' := conjSub_mem_liftedSignalizers hm' hZ
   rw [conjSub_inv_conjSub] at hZ'
   have hXZ : X ≤ conjSub m⁻¹ Z := by
-    rw [← conjSub_le_conjSub_iff (g := m), conjSub_conjSub_inv]
+    rw [← Sec10.conjSub_le_conjSub_iff (g := m), conjSub_conjSub_inv]
     exact hle
   have := hX.2 _ hZ' hXZ
   rw [← this, conjSub_conjSub_inv]
@@ -189,8 +193,8 @@ theorem conjSub_mem_maximals_liftedSignalizers (hm : m ∈ Subgroup.normalizer (
 theorem centralizing_of_conjSub (hm : m ∈ Subgroup.normalizer (σ.T : Set G))
     {H : Subgroup G} (h : Centralizing σ (conjSub m H)) : Centralizing σ H := by
   intro Y hYH hY hTY
-  obtain ⟨t', ht', ht'1, hY'⟩ := h (conjSub m Y) (conjSub_mono hYH)
-    (by rw [card_conjSub]; exact hY) (le_normalizer_conjSub hTY hm)
+  obtain ⟨t', ht', ht'1, hY'⟩ := h (conjSub m Y) (Conjugacy.conjSub_mono hYH)
+    (by rw [Conjugacy.card_conjSub]; exact hY) (le_normalizer_conjSub hTY hm)
   have hm' : m⁻¹ ∈ Subgroup.normalizer (σ.T : Set G) := Subgroup.inv_mem _ hm
   refine ⟨m⁻¹ * t' * m, by simpa using (Subgroup.mem_normalizer_iff.mp hm' t').mp ht', ?_, ?_⟩
   · intro h1
@@ -230,7 +234,7 @@ theorem centralizing_of_isQGroup (hσ : σ.IsValid) (Δ : Data σ r) (hQ : ABG_I
   obtain ⟨z, hzS, hzZ, hz2⟩ : ∃ z ∈ S₁, z ∈ Subgroup.centralizer (S₁ : Set G) ∧
       orderOf z = 2 := by
     have hS₁p : IsPGroup 2 S₁ := hS₁.isPGroup
-    have : Nontrivial S₁ := ⟨⟨1, ⟨σ.x, hTS₁ σ.x_mem_T⟩, fun h => x_ne_one hσ
+    have : Nontrivial S₁ := ⟨⟨1, ⟨σ.x, hTS₁ σ.x_mem_T⟩, fun h => DataConstruction.x_ne_one hσ
       (congrArg Subtype.val h).symm⟩⟩
     have hZ := hS₁p.center_nontrivial
     have hZp : IsPGroup 2 (Subgroup.center S₁) := hS₁p.to_subgroup _
@@ -282,32 +286,11 @@ end QGroup
 section Ambient
 
 omit [Finite G] in
-theorem le_oddCoreIn_of_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H)
-    (h : Y.subgroupOf H ≤ CFSG.oddCore H) : Y ≤ oddCoreIn H :=
-  fun y hy => ⟨⟨y, hYH hy⟩, h hy, rfl⟩
-
-omit [Finite G] in
 theorem isKleinFour_subgroupOf {T H : Subgroup G} (hTH : T ≤ H) (hT : IsKleinFour T) :
     IsKleinFour (T.subgroupOf H) :=
   ⟨by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv]; exact hT.card_four,
     by rw [Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTH)]
        exact hT.exponent_two⟩
-
-omit [Finite G] in
-theorem subgroupOf_le_normalizer {H A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf H ≤ Subgroup.normalizer ((B.subgroupOf H : Subgroup H) : Set H) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (h ha) b
-
-omit [Finite G] in
-theorem odd_card_subgroupOf {H Y : Subgroup G} (hYH : Y ≤ H) (hY : Odd (Nat.card Y)) :
-    Odd (Nat.card (Y.subgroupOf H)) := by
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv]
 
 theorem oddCoreIn_top_eq_bot (hσ : σ.IsValid) : oddCoreIn (⊤ : Subgroup G) = ⊥ := by
   have hsimple := hσ.simple
@@ -315,26 +298,17 @@ theorem oddCoreIn_top_eq_bot (hσ : σ.IsValid) : oddCoreIn (⊤ : Subgroup G) =
     rcases hsimple.eq_bot_or_eq_top_of_normal (CFSG.oddCore G) with h | h
     · exact h
     · exfalso
-      have hodd := odd_card_oddCore G
+      have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G
       rw [h, Subgroup.card_top] at hodd
       have h2 : 2 ∣ Nat.card G := hσ.x_order ▸ orderOf_dvd_natCard σ.x
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  have h := oddCore_map_mulEquiv' (Subgroup.topEquiv (G := G))
+  have h := Setting.oddCore_map_mulEquiv_aux (Subgroup.topEquiv (G := G))
   rw [hG, Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.topEquiv (G := G)).injective] at h
   rw [oddCoreIn, h, Subgroup.map_bot]
 
 end Ambient
 
 section Wreathed
-
-theorem hasWreathedSylow_of_height (hσ : σ.IsValid) (hh : σ.height ≠ 1) :
-    HasWreathedSylow G σ.height := by
-  rcases hσ.sylow with ⟨h1, -⟩ | h
-  · exact absurd h1 hh
-  · exact h
-
-theorem D_eq_S (hσ : σ.IsValid) (hh : σ.height ≠ 1) : σ.D = σ.S :=
-  inf_eq_left.mpr (hσ.T_normal hh)
 
 omit [Finite G] in
 theorem F₀_le_S : σ.F₀ ≤ σ.S := inf_le_left.trans σ.D_le_S
@@ -392,7 +366,7 @@ theorem relIndex_F₀_S (hσ : σ.IsValid) (hh : σ.height ≠ 1) : σ.F₀.relI
     rcases conj_x₂_of_mem_S hσ hh hs₀S with h | h
     · exact absurd ((mem_C_iff_of_mem_S hσ hs₀S).mpr h) hs₀C
     · exact h
-  have hx₂ne : σ.x * σ.x₂ ≠ σ.x₂ := fun h => x_ne_one hσ (by simpa using h)
+  have hx₂ne : σ.x * σ.x₂ ≠ σ.x₂ := fun h => DataConstruction.x_ne_one hσ (by simpa using h)
   have key : ∀ g : (σ.S : Subgroup G),
       g ∈ σ.F₀.subgroupOf σ.S ↔ (g : G) * σ.x₂ * (g : G)⁻¹ = σ.x₂ := by
     intro g
@@ -418,31 +392,10 @@ theorem relIndex_F₀_S (hσ : σ.IsValid) (hh : σ.height ≠ 1) : σ.F₀.relI
   · rw [h, ← mul_assoc, hxx, one_mul]
     exact Or.inl ⟨rfl, hx₂ne⟩
 
-theorem card_S (hσ : σ.IsValid) (hh : σ.height ≠ 1) :
-    Nat.card (σ.S : Subgroup G) = 2 * 4 ^ σ.height := by
-  obtain ⟨e⟩ := (hasWreathedSylow_of_height hσ hh).2 σ.S
-  rw [Nat.card_congr e.toEquiv, CFSG.Wreathed.card_wreath, ← pow_mul, mul_comm σ.height 2,
-    pow_mul]
-  norm_num
-
 theorem card_F₀ (hσ : σ.IsValid) (hh : σ.height ≠ 1) : Nat.card σ.F₀ = 4 ^ σ.height := by
   have h := Subgroup.relIndex_mul_card σ.F₀ σ.S
   rw [relIndex_F₀_S hσ hh, inf_eq_left.mpr F₀_le_S, card_S hσ hh] at h
   omega
-
-theorem nonempty_baseSubgroup_mulEquiv (m : ℕ) :
-    Nonempty (CFSG.Wreathed.baseSubgroup m ≃*
-      Multiplicative (ZMod m) × Multiplicative (ZMod m)) := by
-  refine ⟨MulEquiv.mk' ((CFSG.Wreathed.baseCoordinateEquiv m).trans
-    (Multiplicative.ofAdd.prodCongr Multiplicative.ofAdd)) fun x y => ?_⟩
-  obtain ⟨⟨a, b⟩, rfl⟩ := (CFSG.Wreathed.baseCoordinateEquiv m).symm.surjective x
-  obtain ⟨⟨c, d⟩, rfl⟩ := (CFSG.Wreathed.baseCoordinateEquiv m).symm.surjective y
-  have hmul : (CFSG.Wreathed.baseCoordinateEquiv m).symm (a, b) *
-      (CFSG.Wreathed.baseCoordinateEquiv m).symm (c, d) =
-      (CFSG.Wreathed.baseCoordinateEquiv m).symm (a + c, b + d) :=
-    Subtype.ext (CFSG.Wreathed.element_base_mul m a b c d 0)
-  simp only [Equiv.trans_apply, hmul, Equiv.apply_symm_apply]
-  rfl
 
 theorem nonempty_F₀_mulEquiv (hσ : σ.IsValid) (Δ : Data σ r) (hh : σ.height ≠ 1) :
     Nonempty (σ.F₀ ≃* CFSG.RankTwoShapes.HomocyclicGroup σ.height) := by
@@ -468,7 +421,7 @@ theorem nonempty_F₀_mulEquiv (hσ : σ.IsValid) (Δ : Data σ r) (hh : σ.heig
   exact ⟨(Subgroup.subgroupOfEquivOfLe F₀_le_S).symm.trans
     (((σ.F₀.subgroupOf σ.S).equivMapOfInjective e.toMonoidHom e.injective).trans
       ((MulEquiv.subgroupCongr hbase).trans
-        (nonempty_baseSubgroup_mulEquiv (2 ^ σ.height)).some))⟩
+        (ABGDGroups.nonempty_base_mulEquiv (2 ^ σ.height)).some))⟩
 
 theorem not_hasDihedralSylowTwo_of_hasWreathedSylow {K : Type} [Group K] [Finite K] {n : ℕ}
     (hW : HasWreathedSylow K n) : ¬ CFSG.GorensteinWalter.HasDihedralSylowTwo K := by
@@ -523,8 +476,8 @@ theorem le_oddCoreIn_of_isDGroup (hσ : σ.IsValid) (hh : σ.height ≠ 1) {H : 
   · exact absurd hdih (not_hasDihedralSylowTwo_of_hasWreathedSylow hW)
   · exact le_oddCoreIn_of_subgroupOf hYH
       (CFSG.ABGDGroups.wreathed_dGroup_odd_four_invariant_le_oddCore hK hW
-        (isKleinFour_subgroupOf hTH (T_isKleinFour hσ)) (odd_card_subgroupOf hYH hY)
-        (subgroupOf_le_normalizer hTY))
+        (isKleinFour_subgroupOf hTH (T_isKleinFour hσ)) (ii34_odd_card_subgroupOf hYH hY)
+        (le_normalizer_subgroupOf hTY))
 
 theorem le_oddCoreIn_of_isSylowOf_F₀ (hσ : σ.IsValid) (Δ : Data σ r) (hh : σ.height ≠ 1)
     {H : Subgroup G} (hF : IsSylowOf 2 σ.F₀ H) {Y : Subgroup G} (hYH : Y ≤ H)
@@ -539,8 +492,8 @@ theorem le_oddCoreIn_of_isSylowOf_F₀ (hσ : σ.IsValid) (Δ : Data σ r) (hh :
   exact le_oddCoreIn_of_subgroupOf hYH
     (CFSG.ABGDGroups.homocyclic_sylow_odd_four_invariant_le_oddCore Q
       (hasWreathedSylow_of_height hσ hh).1 e
-      (isKleinFour_subgroupOf hTH (T_isKleinFour hσ)) (odd_card_subgroupOf hYH hY)
-      (subgroupOf_le_normalizer hTY))
+      (isKleinFour_subgroupOf hTH (T_isKleinFour hσ)) (ii34_odd_card_subgroupOf hYH hY)
+      (le_normalizer_subgroupOf hTY))
 
 theorem exists_conj_eq_S (hσ : σ.IsValid) (Δ : Data σ r) (hh : σ.height ≠ 1) {S₁ : Subgroup G}
     (hS₁ : IsPGroup 2 S₁) (hFS₁ : σ.F₀ ≤ S₁) (hne : S₁ ≠ σ.F₀) :
@@ -579,7 +532,7 @@ theorem exists_conj_eq_S (hσ : σ.IsValid) (Δ : Data σ r) (hh : σ.height ≠
     (Subgroup.normal_subgroupOf_iff_le_normalizer hFS₁).mp hnormal
   have hS₁T : S₁ ≤ Subgroup.normalizer (σ.T : Set G) := by
     intro s hs
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro t ht
     have h1 : s * t * s⁻¹ ∈ σ.F₀ :=
       (Subgroup.mem_normalizer_iff.mp (hS₁F hs) t).mp (T_le_F₀ hσ ht)
@@ -637,7 +590,7 @@ theorem centralizing_conjugate (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ :
   by_cases hDH : σ.D ≤ H ∨ σ.height = 1
   · exact centralizing_conjugate_of_fusion hσ hF Δ hI hCH hO hDH
   have hh : σ.height ≠ 1 := fun h => hDH (Or.inr h)
-  have hFH : σ.F₀ ≤ H := F₀_le_C.trans hCH
+  have hFH : σ.F₀ ≤ H := DataConstruction.F₀_le_C.trans hCH
   obtain ⟨Q, hFQ⟩ := ((Δ.F₀_sylow.isPGroup).comap_subtype (K := H)).exists_le_sylow
   set S₁ : Subgroup G := (Q : Subgroup H).map H.subtype with hS₁def
   have hS₁ : IsSylowOf 2 S₁ H := ⟨Q, rfl⟩
@@ -649,13 +602,13 @@ theorem centralizing_conjugate (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ :
   obtain ⟨m, hm, hmS⟩ := exists_conj_eq_S hσ Δ hh hS₁.isPGroup hFS₁ hS₁F
   have hCH' : σ.C ≤ conjSub m H := by
     rw [← conjSub_C hm]
-    exact conjSub_mono hCH
+    exact Conjugacy.conjSub_mono hCH
   have hO' : oddCoreIn (conjSub m H) ≠ ⊥ := by
     rw [oddCoreIn_conjSub, Ne, conjSub_eq_bot_iff]
     exact hO
   have hDH' : σ.D ≤ conjSub m H := by
     rw [D_eq_S hσ hh, ← hmS]
-    exact conjSub_mono hS₁.le
+    exact Conjugacy.conjSub_mono hS₁.le
   obtain ⟨h1, h2⟩ := centralizing_conjugate_of_fusion hσ hF Δ hI hCH' hO' (Or.inl hDH')
   exact ⟨centralizing_of_conjSub hm h1, conjugate_of_conjSub hm h2⟩
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B0ModFox
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,14 +55,6 @@ theorem bmat_codeOf (M : Mat4) : bmat (codeOf M) = M := by
       (xor (x.testBit (4 * (p / 4) + 2) && y.testBit (8 + p % 4))
            (x.testBit (4 * (p / 4) + 3) && y.testBit (12 + p % 4)))
 
-private theorem bool_dot (a0 a1 a2 a3 b0 b1 b2 b3 : Bool) :
-    (if xor (xor (a0 && b0) (a1 && b1)) (xor (a2 && b2) (a3 && b3)) then 1 else 0 : ZMod 2) =
-      (if a0 then 1 else 0) * (if b0 then 1 else 0) + (if a1 then 1 else 0) * (if b1 then 1 else 0)
-      + (if a2 then 1 else 0) * (if b2 then 1 else 0)
-      + (if a3 then 1 else 0) * (if b3 then 1 else 0) := by
-  revert a0 a1 a2 a3 b0 b1 b2 b3
-  decide +kernel
-
 theorem bmat_mulB (x y : ℕ) : bmat (mulB x y) = bmat x * bmat y := by
   ext i j
   have hp : 4 * (i : ℕ) + (j : ℕ) < 16 := by omega
@@ -79,7 +72,7 @@ theorem bmat_mulB (x y : ℕ) : bmat (mulB x y) = bmat x * bmat y := by
   have e3 : ((3 : Fin 4) : ℕ) = 3 := rfl
   simp only [bmat, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_four, key, e0, e1, e2, e3,
     Nat.reduceMul, add_zero, mul_zero, zero_add]
-  exact bool_dot _ _ _ _ _ _ _ _
+  exact bit_sum _ _ _ _ _ _ _ _
 
 theorem bmat_xor (x y : ℕ) : bmat (x ^^^ y) = bmat x + bmat y := by
   ext i j

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3WL65
 public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
 public import CFSG.ClassicalInvolution.RouteD.TypeARecognition
 public import CFSG.ClassicalInvolution.Q3.Q3WChain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -70,7 +72,7 @@ theorem exists_psi_of_chain3 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
       obtain ⟨W, hW⟩ := hpair i j hj
       exact ⟨W.subgroupOf Gs, WeakCT.LinearBlockStandardPair.of_ringEquiv e
         (linearBlockStandardPair_subgroupOf
-          ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW)⟩)
+          ((RouteD.linearBlockStandardPair_le_sup' hW).trans (sup_le (hUle i) (hUle j))) hW)⟩)
     (iSup_subgroupOf_self U)
   let ψ : SL(m + 1 + 2, K) →* G := Gs.subtype.comp (ψ'.comp (slEquiv e (m + 1 + 2)).toMonoidHom)
   refine ⟨ψ, ?_, ?_, ?_⟩

@@ -23,16 +23,6 @@ section TwoLocal
 
 variable {G : Type} [Group G]
 
-theorem isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal {M : Subgroup G} :
-    CFSG.IsMaximalTwoLocal M ↔ quasithinIsMaxTwoLocal M := by
-  constructor
-  · rintro ⟨hM, hmax⟩
-    refine ⟨hM, fun H hH hMH => ?_⟩
-    by_contra hne
-    exact hmax H (lt_of_le_of_ne hMH (Ne.symm hne)) hH
-  · rintro ⟨hM, hmax⟩
-    exact ⟨hM, fun H hMH hH => hMH.ne (hmax H hH hMH.le).symm⟩
-
 theorem maximalTwoLocalsContaining_eq_singleton {Y M : Subgroup G}
     (hM : quasithinIsMaxTwoLocal M) (hYM : Y ≤ M)
     (huniq : ∀ M' : Subgroup G, quasithinIsMaxTwoLocal M' → Y ≤ M' → M' = M) :
@@ -41,10 +31,10 @@ theorem maximalTwoLocalsContaining_eq_singleton {Y M : Subgroup G}
   simp only [CFSG.maximalTwoLocalsContaining, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hM', hsub⟩
-    exact huniq M' (isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal.mp hM')
+    exact huniq M' (NQBlock.isMaximalTwoLocal_iff_maxTwoLocal.mp hM')
       (SetLike.coe_subset_coe.mp hsub)
   · rintro rfl
-    exact ⟨isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal.mpr hM, SetLike.coe_subset_coe.mpr hYM⟩
+    exact ⟨NQBlock.isMaximalTwoLocal_iff_maxTwoLocal.mpr hM, SetLike.coe_subset_coe.mpr hYM⟩
 
 end TwoLocal
 
@@ -110,7 +100,7 @@ theorem factSimpleQuotientSQT_holds :
   obtain ⟨hsqt, hcat⟩ := CFSG.SectionRank.sqt_catalog_of_simple_section_of_sqtk hX ⊤
     (N.subgroupOf ⊤) hnab'
   refine ⟨fun r hr hr2 => ?_, (CFSG.SectionRank.catalog_congr e).mp hcat⟩
-  rw [← pRank_congr hr.one_lt e]
+  rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hr.one_lt e]
   exact hsqt r hr hr2
 
 @[expose] def FactQuadraticOffender : Prop :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.ParrottCert
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open Subgroup CFSG.Sporadic.Schreier.Tits CFSG.LocalAnalysis.EvenBN.Tits.Model
 section Abstract
 
 variable {P : Type*} [Group P]
-
-theorem conj_eq_of_mul_eq {a y y' : P} (h : a * y = y' * a) : a * y * a⁻¹ = y' := by
-  rw [h, mul_inv_cancel_right]
 
 theorem kap_sq {x2 x4 x6 x7 x8 x10 x11 x12 : P}
     (s2 : x2 * x2 = 1) (s4 : x4 * x4 = x8) (s6 : x6 * x6 = x11) (s11 : x11 * x11 = 1)

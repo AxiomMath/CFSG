@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompScalar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -32,7 +35,7 @@ theorem eq_of_isComponentOf_range {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple
   have hq := hL.2.2
   rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_homomorphic_images hQ f with h | h
   · exfalso
-    refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
     have hx1 : x = 1 := by
       have := hL.1 hx
       rwa [h, Subgroup.mem_bot] at this
@@ -42,10 +45,10 @@ theorem eq_of_isComponentOf_range {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple
     rw [hx1, hy1]
   · have hc :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL.1).mp hL
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups h hc.2 with h' | h'
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center h hc.2 with h' | h'
     · exact le_antisymm hL.1 (Subgroup.subgroupOf_eq_top.mp h')
     · exfalso
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       have hxc : (⟨x, hL.1 hx⟩ : f.range) ∈ Subgroup.center f.range :=
         h' (Subgroup.mem_subgroupOf.mpr hx)
       exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hxc ⟨y, hL.1 hy⟩)).symm
@@ -83,7 +86,7 @@ theorem quasisimple_of_le_map_coordBlockSL
   rw [hrange] at hL
   have h2 : 2 ≤ J.card := by
     by_contra h1
-    refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
     obtain ⟨X, rfl⟩ := hL hx
     obtain ⟨Y, rfl⟩ := hL hy
     rw [← map_mul, ← map_mul, specialLinear_comm_of_le_one (by omega) X Y]
@@ -104,7 +107,7 @@ theorem quasisimple_of_le_map_coordBlockSL
       Group.isSolvable_of_surjective (φ.comp (blockSLOn k J)).rangeRestrict_surjective
     exact LinSemisimple.false_of_isQuasisimple_of_le_isSolvable hq hL
   exact CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple J.card k h2
-    h22 (Or.inr LinSemisimple.natCard_ne_three)
+    h22 (Or.inr card_ne_three)
 
 end SmallSL
 
@@ -299,7 +302,7 @@ theorem diag_mem_classBlock [NeZero p] (hζ : AdjoinRoot.root g ^ p = 1) {c : ZM
 
 theorem four_le_natCard_adjoinRoot [Finite K] (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p)
     (hp3 : 3 ≤ p) : 4 ≤ Nat.card (AdjoinRoot g) := by
-  have : Finite (AdjoinRoot g) := finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   have hp0 : p ≠ 0 := by omega
   set u : (AdjoinRoot g)ˣ := (hprim.isUnit hp0).unit with hu
   have hu' : IsPrimitiveRoot u p := IsPrimitiveRoot.coe_units_iff.mp (by simpa [hu] using hprim)

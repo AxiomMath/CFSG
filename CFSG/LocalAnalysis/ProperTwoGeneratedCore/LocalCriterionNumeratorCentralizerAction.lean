@@ -17,19 +17,11 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem original_centralizer_preserves_full_fixedSet (H : Subgroup G) (u : G) :
-    ∀ y ∈ Subgroup.centralizer ({u} : Set G), ∀ a ∈ elementFixedSet H u,
-      pointRightCosetMul H a y ∈ elementFixedSet H u := by
-  intro y hy a ha
-  have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hy
-  change pointRightCosetMul H (pointRightCosetMul H a y) u = pointRightCosetMul H a y
-  rw [pointRightCosetMul_mul, hcomm, ← pointRightCosetMul_mul, ha]
-
 @[expose, instance_reducible] def originalCentralizerFixedSetAction
     (H : Subgroup G) (u : G) :
     MulAction (Subgroup.centralizer ({u} : Set G)) (elementFixedSet H u) :=
   pointInvariantSetInverseRightAction H (Subgroup.centralizer ({u} : Set G))
-    (elementFixedSet H u) (original_centralizer_preserves_full_fixedSet H u)
+    (elementFixedSet H u) (LocalCriterionDenominator.centralizer_preserves_elementFixedSet H u)
 
 theorem originalCentralizerFixedSetAction_hull_inclusion (H : Subgroup G) (z u : G) :
     letI := hullFixedSetAction H z u

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.ClassicalInvolution.RouteD.TypeCMain
 public import CFSG.ClassicalInvolution.RouteD.TypeDRecognition
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -14,18 +16,13 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.RouteD
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem oddCoverSL3_of_five_le (hq : 5 ≤ p ^ f) : OddCoverSL3 (GaloisField p f) := by
-  have hf : f ≠ 0 := by rintro rfl; simp at hq
-  exact CFSG.ClassicalInvolution.ModelFacts.OddCover.noCover_odd_sl3.{0} (GaloisField.card p f hf)
-    hq
-
 theorem pieceSL7 : PieceSL7 p f := by
   intro a t n hshape G _ _ _ hnab K z S hS
   obtain ⟨rfl, rfl, hn⟩ := hshape
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨D, -, -⟩ := routeD_typeA S.odd S.five (m := m) (by omega) S.inClass S.exact
     (mem_conjClass_self K) (single_class K) S.conn S.cls (localShapeA_of_T hS) S.p1
-    (oddCoverSL3_of_five_le S.five)
+    (NonClassical.oddCoverSL3 S.five)
   exact ⟨D⟩
 
 theorem pieceSLs_of_chain (h : ChainPieceSLs p f) : RowPiece p f ShapeSLs := by
@@ -45,7 +42,7 @@ theorem pieceSp4_of_pieces (h1 : PieceSp4P1 p f) (h2 : PieceSp4NoOther p f) :
   have hC : CSetupAll p f n (conjClass K) K z :=
     { odd := S.odd, five := S.five, three := by omega, inClass := S.inClass, exact := S.exact,
       mem := mem_conjClass_self K, cls := S.cls, single := single_class K,
-      centerTriv := center_eq_bot hnab, shape := localShapeC_of_T hS,
+      centerTriv := center_eq_bot_of_nonabelian hnab, shape := localShapeC_of_T hS,
       p1cl := fun _ _ y hy => h1 G hnab K z S n hn hS y hy.orderOf_eq_two, ih := S.ih,
       p1 := h1 G hnab K z S n hn hS, noOther := h2 G hnab K z S n hn hS }
   obtain ⟨D, -, -⟩ := routeD_typeC hC S.conn
@@ -57,7 +54,7 @@ theorem pieceSp4 : RowPiece p f ShapeSp4 := by
   have hC : CSetup p f n (conjClass K) K z :=
     { odd := S.odd, five := S.five, three := by omega, inClass := S.inClass, exact := S.exact,
       mem := mem_conjClass_self K, cls := S.cls, single := single_class K,
-      centerTriv := center_eq_bot hnab, shape := localShapeC_of_T hS,
+      centerTriv := center_eq_bot_of_nonabelian hnab, shape := localShapeC_of_T hS,
       p1cl := Balance.localOddCentral_of_classicalMember S.odd (pos_of_five_le S.five) S.inClass
         ⟨K, mem_conjClass_self K, single_class K⟩ (mem_conjClass_self K) S.cls S.p1,
       ih := S.ih }

@@ -16,16 +16,6 @@ abbrev RootN := Subgroup.normalizer
   (rootSL k E X : Set (SpecialLinearGroup k (DSpace E X)))
 
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
-lemma mem_flagW_iff (v : DSpace E X) :
-    v ∈ flagW k E X ↔ v.2.1 = 0 ∧ v.2.2 = 0 := by
-  simp [flagW, Prod.ext_iff]
-
-omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
-lemma mem_flagK_iff (v : DSpace E X) :
-    v ∈ flagK k E X ↔ v.2.2 = 0 := by
-  simp [flagK]
-
-omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 lemma rootEquiv_apply (t : E) (v : DSpace E X) :
     rootEquiv k X t v = (v.1 + t * v.2.2, v.2.1, v.2.2) := rfl
 
@@ -38,7 +28,7 @@ lemma rootEquiv_zero : rootEquiv k X (0 : E) = 1 := by
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 lemma rootEquiv_neg (t : E) :
     (rootEquiv k X t)⁻¹ = rootEquiv k X (-t) := by
-  have h := rootEquiv_add (k := k) (X := X) t (-t)
+  have h := rootEquiv_add_aux (k := k) (X := X) t (-t)
   rw [add_neg_cancel, rootEquiv_zero] at h
   exact (eq_inv_of_mul_eq_one_right h.symm).symm
 
@@ -46,13 +36,13 @@ omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 lemma rootEquiv_inv_apply_of_mem_flagK (t : E) {v : DSpace E X}
     (hv : v ∈ flagK k E X) : (rootEquiv k X t)⁻¹ v = v := by
   rw [rootEquiv_neg, rootEquiv_apply]
-  have hb : v.2.2 = 0 := (mem_flagK_iff v).mp hv
+  have hb : v.2.2 = 0 := (flagK_coord v).mp hv
   ext <;> simp [hb]
 
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 lemma rootEquiv_inv_sub_mem_flagW (t : E) (v : DSpace E X) :
     (rootEquiv k X t)⁻¹ v - v ∈ flagW k E X := by
-  rw [rootEquiv_neg, rootEquiv_apply, mem_flagW_iff]
+  rw [rootEquiv_neg, rootEquiv_apply, flagW_coord]
   simp
 
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
@@ -107,7 +97,7 @@ lemma exists_dualAnnK_of_mem_flagW
       α g (T f) = T (f ∘ₗ (SpecialLinearGroup.toLinearEquiv g⁻¹).toLinearMap))
     {w : DSpace E X} (hw : w ∈ flagW k E X) :
     ∃ f ∈ AnnK k E X, T f = w := by
-  obtain ⟨hw1, hw2⟩ := (mem_flagW_iff w).mp hw
+  obtain ⟨hw1, hw2⟩ := (flagW_coord w).mp hw
   let f0 : Module.Dual k (DSpace E X) := T.symm (0, 0, 1)
   have hTf0 : T f0 = (0, 0, 1) := T.apply_symm_apply _
   have hre : rootElt k X w.1 ∈ (rootSL k E X).map α.toMonoidHom := by
@@ -168,7 +158,7 @@ lemma T_mem_flagK_of_mem_dualAnnW
       α g (T f) = T (f ∘ₗ (SpecialLinearGroup.toLinearEquiv g⁻¹).toLinearMap))
     {f : Module.Dual k (DSpace E X)} (hf : f ∈ AnnW k E X) :
     T f ∈ flagK k E X := by
-  rw [mem_flagK_iff]
+  rw [flagK_coord]
   have hfix : ∀ t : E, rootElt k X t (T f) = T f := by
     intro t
     have hmem : rootElt k X t ∈ (rootSL k E X).map α.toMonoidHom := by
@@ -298,7 +288,7 @@ lemma action_flagW_and_second
     have hv' : h v ∈ flagK k E X := (mem_flagK_iff_of_mem_normalizer hh v).mpr hv
     have huw : u (h v) - h v ∈ flagW k E X := QK_sub_mem_flagW_of_mem_flagK hu hv'
     have hsec : (u (h v)).2.1 = (h v).2.1 := by
-      have h := (mem_flagW_iff (u (h v) - h v)).mp huw
+      have h := (flagW_coord (u (h v) - h v)).mp huw
       exact sub_eq_zero.mp h.1
     have hαv : α h v = (u * z) (h v) := by
       rw [huz]

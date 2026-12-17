@@ -191,15 +191,6 @@ theorem IsoGroup.resComm [FiniteDimensional K X] (hE : IsoGroup B p E) (hpK : (p
     IsoGroup (resForm B (commSpace x)) p (resHom E _ (hE.comm_inv hx)).range :=
   hE.res _ _ (sep_res_of_isCompl hE.sep (hE.isCompl hpK hx).symm (hE.orth' hx))
 
-theorem commSpace_ne_bot {x : X ≃ₗ[K] X} (hx : x ≠ 1) : commSpace x ≠ ⊥ := by
-  intro h
-  apply hx
-  apply LinearEquiv.ext
-  intro y
-  have hy : x y - y ∈ commSpace x := mem_commSpace.mpr ⟨y, rfl⟩
-  rw [h, Submodule.mem_bot, sub_eq_zero] at hy
-  exact hy
-
 theorem IsoGroup.card_le [FiniteDimensional K X] (hE : IsoGroup B p E) [Finite E] (hp : p.Prime)
     (hpK : (p : K) ≠ 0) :
     Nat.card E ≤ p ^ (finrank K X / 2) :=

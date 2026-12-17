@@ -54,7 +54,7 @@ theorem lThreeTwoCoreOdd_of_modFix (hS : CFSG.AGLEmbedding.CatalogOuterSolvable)
       exact (this.zpow_left k).eq
     exact ⟨x.2, hC ⟨x.2, hcomm⟩⟩
   have := core_odd hS (Y := ↥Y) (a := aY) hY haYord (hmod ↥Y aY hY haYord) (Nat.card ↥I) ↥I rfl
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hK I) h3 ρ J hJ hfix
+    (Open.IsKGroup.subgroup hK I) h3 ρ J hJ hfix
   exact this
 
 end CFSG.AGLEmbeddingD2.McLaughlin.OddIndex

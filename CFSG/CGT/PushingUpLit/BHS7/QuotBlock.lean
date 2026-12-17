@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.QuotOffender
 public import CFSG.CGT.PushingUpLit.BHS7.TwoSixteenDich
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -181,7 +183,7 @@ theorem commutator_eq_bot_of_mem_offQMin (hV : ∀ v : V, v ^ 2 = 1)
   have hsub' : IsSubnormal (qImg K E) (qImg K H) :=
     Quasithin.A3.subnormal_map (BHS5.quotHom K) (Quasithin.A3.subnormal_comap K.subtype hsub)
   have hres : ⁅qImg K E, qImg K B⁆ = ⊥ :=
-    commutator_eq_bot_of_minimal (BHS5.quot_sq_eq_one hV (fixOp K)) (qImg_mono hBH)
+    commutator_eq_bot_of_minimal (quot_sq_of hV (fixOp K)) (qImg_mono hBH)
       (qImg_mono hEH) hsub' htype' hB.1.2
       (fun C' hC'B hC' => eq_of_le_qImg hinj hSK hB hC'B hC')
   rw [eq_bot_iff, Subgroup.commutator_le]

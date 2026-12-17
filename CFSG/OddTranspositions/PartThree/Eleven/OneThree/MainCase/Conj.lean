@@ -82,7 +82,7 @@ private theorem mul_mem_Q_of_mem_KOrbit (hC : HypothesisC D) {vH : H hC}
   have htwo : QuotientGroup.mk' (Q hC) (s * w) * QuotientGroup.mk' (Q hC) (s * w) = 1 := by
     rw [← map_mul]; exact congrArg _ hsq
   have hodd : Odd (orderOf (QuotientGroup.mk' (Q hC) (s * w))) :=
-    Odd.of_dvd_nat (EightOne.odd_card_oddCore (X := H hC ⧸ Q hC))
+    Odd.of_dvd_nat (oddCore_odd_cfsg (X := H hC ⧸ Q hC))
       (Subgroup.orderOf_dvd_natCard _ hmemO)
   have h1 : QuotientGroup.mk' (Q hC) (s * w) = 1 := by
     have h2 : orderOf (QuotientGroup.mk' (Q hC) (s * w)) ∣ 2 :=

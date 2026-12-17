@@ -104,3 +104,103 @@ end LangLevi
   D.frame c.S₂
 
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.NormalizerAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ} (D : LangLevi τ K w)
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux.mem_frame_iff (S : Set (Fin τ.rank → ℤ)) (x : ModGL τ K) :
+    x ∈ D.frame S ↔ x ∈ adjointGroup τ K ∧
+      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan τ D.L S := by
+  unfold LangLevi.frame
+  rw [Subgroup.mem_inf, Subgroup.mem_comap]
+  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+    MulAut.conj_apply, inv_inv]
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.NormalizerAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem rootSubgroup_le_frame {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
+    (D : LangLevi τ K w) {S : Set (Fin τ.rank → ℤ)} {β : Fin τ.rank → ℤ} (hβS : β ∈ S)
+    (hg : D.g ∈ Subgroup.normalizer (rootSubgroup τ D.L β : Set (ModGL τ D.L))) :
+    rootSubgroup τ K β ≤ D.frame S := by
+  intro x hx
+  unfold LangLevi.frame
+  rw [Subgroup.mem_inf, Subgroup.mem_comap]
+  refine ⟨rootSubgroup_le_adjointGroup β hx, ?_⟩
+  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+    MulAut.conj_apply, inv_inv]
+  obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
+  rw [baseChangeGL_pinnedX]
+  have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) _).1
+    (mem_rootSubgroup.2 ⟨algebraMap K D.L c, rfl⟩ :
+      pinnedX τ D.L β (algebraMap K D.L c) ∈ rootSubgroup τ D.L β)
+  rw [inv_inv] at h1
+  exact Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβS h1)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCoordsAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+
+public theorem iθ_not_mem_J₂ (c : TwClass) : (iθ c.tag).val ∉ c.J₂ := by
+  cases c <;> decide
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwBasicAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+
+public theorem iform_highRoot_eq_zero (c : TwClass) {α : Fin c.tag.rank → ℤ} (hα : α ∈ c.S₂) :
+    CFSG.LieType.Steinberg.Adjoint.iform (highRoot c.tag) α = 0 := by
+  rw [iform_highRoot_apply, hα.2 _ (CoordsAux.iθ_not_mem_J₂ c), mul_zero]
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwBasicAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem mem_frame_iff' {K : Type} [Field K] [Finite K] {w : WeylGroup Tag.E8}
+    (D : LangLevi Tag.E8 K w) (S : Set (Fin Tag.E8.rank → ℤ)) (x : ModGL Tag.E8 K) :
+    x ∈ D.frame S ↔ x ∈ adjointGroup Tag.E8 K ∧
+      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan Tag.E8 D.L S := by
+  unfold LangLevi.frame
+  rw [Subgroup.mem_inf, Subgroup.mem_comap]
+  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+    MulAut.conj_apply, inv_inv]
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.SeitzReduction
+open CFSG.LieType.Steinberg.Adjoint
+set_option linter.unusedSectionVars false
+
+public theorem highRoot_mem_S₁ (c : TwClass) : highRoot c.tag ∈ c.S₁ :=
+  ⟨isRoot_highRoot _, fun _ hα => TwBasicAux.iform_highRoot_eq_zero c hα⟩
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux

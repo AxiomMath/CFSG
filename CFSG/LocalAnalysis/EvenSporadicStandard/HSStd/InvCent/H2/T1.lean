@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.NormalC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.Fix2
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

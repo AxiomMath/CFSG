@@ -8,6 +8,7 @@ import CFSG.FeitThompson.OddOrder.SigmaSylowInDerived
 import CFSG.FeitThompson.Local.AlphaPrimesInSigmaPrimes
 import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
 import CFSG.FeitThompson.Representations.DadeSignalizersCanonicalNormalHall
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -19,13 +20,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} {M : Subgroup G}
-
-omit [Finite G] in
-private theorem map_subtype_commutator (L : Subgroup G) :
-    (_root_.commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-  rw [commutator_eq_subgroupOf_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left]
-  exact Subgroup.commutator_le.2 fun x hx y hy =>
-    L.mul_mem (L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)) (L.inv_mem hy)
 
 theorem not_dvd_index_commutator_of_mem_sigmaPrimes [IsSimpleGroup G]
     (hna : ¬ IsMulCommutative G) (hodd : Odd (Nat.card G))
@@ -71,7 +65,7 @@ theorem le_commutator_of_isHallSubgroup_sigmaPrimes_subgroupOf [IsSimpleGroup G]
     T ≤ ⁅M, M⁆ := by
   have h := le_commutator_of_isHallSubgroup_sigmaPrimes hna hodd hsolv hM hT
   have h2 := Subgroup.map_mono (f := M.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hTM, map_subtype_commutator] at h2
+  rwa [Subgroup.map_subgroupOf_eq_of_le hTM, Subgroup.map_subtype_commutator] at h2
 
 theorem le_commutator_of_isHallSubgroup_alphaPrimes [IsSimpleGroup G]
     (hna : ¬ IsMulCommutative G) (hodd : Odd (Nat.card G))
@@ -87,7 +81,7 @@ theorem le_commutator_of_isHallSubgroup_alphaPrimes_subgroupOf [IsSimpleGroup G]
     J ≤ ⁅M, M⁆ := by
   have h := le_commutator_of_isHallSubgroup_alphaPrimes hna hodd hsolv hM hJ
   have h2 := Subgroup.map_mono (f := M.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hJM, map_subtype_commutator] at h2
+  rwa [Subgroup.map_subgroupOf_eq_of_le hJM, Subgroup.map_subtype_commutator] at h2
 
 end
 

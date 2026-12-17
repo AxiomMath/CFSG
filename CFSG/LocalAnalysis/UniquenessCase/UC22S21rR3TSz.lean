@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -192,15 +193,6 @@ theorem uc22r3t_theta_eq_one_of_mem_ne {M L K : Subgroup G} (hL : L ∈ calC M)
     rw [← MonoidHom.mem_ker, piBarInf_ker hL.2.2]
     exact CFSG.pCore_le_solvableRadical 2 ↥L hmem
   rw [h1, map_mul, hzero, one_mul]
-
-omit [Finite G] in
-theorem uc22r3t_theta_eq_conj {L : Subgroup G} {l : G} (hl : l ∈ L)
-    (hln : l ∈ normalizer (L : Set G)) :
-    inducedQuotInfAut L l hln = MulAut.conj (piBarInf L ⟨l, hl⟩) := by
-  refine MulEquiv.ext fun z => ?_
-  obtain ⟨w, rfl⟩ := piBarInf_surjective L z
-  rw [inducedQuotInfAut_piBarInf, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
 
 theorem uc22r3t_center_xbar_eq_bot {M L : Subgroup G} {q : ℕ} (hL : L ∈ calC M)
     (hSz : IsSz (Bar2 L) q) : center (BarInf L ⧸ center (BarInf L)) = ⊥ := by

@@ -30,7 +30,7 @@ theorem fa_ON {J : Type} [Group J] [Finite J] (hq : IsQuasisimple J)
   have hD : CFSG.AGLEmbedding.AbelianSylowDatum (CFSG.Blueprint.NativeSporadic.Carrier .ONan) 3 :=
     CFSG.AGLEmbedding.abelianSylowDatum_ON_three
   have hcardY : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   obtain ⟨hcard, hexp, -, hcen⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.sylow_hat_on hD hcardY hq.1.commutator_eq_top hcard3
       π hπ hker S

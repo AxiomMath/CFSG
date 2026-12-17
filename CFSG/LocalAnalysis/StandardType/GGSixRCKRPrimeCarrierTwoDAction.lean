@@ -79,7 +79,7 @@ theorem rckTwoD_torus_conj_inner
   change g ∈ rootSpan τ L (unionRoots (rootCharHom a) ({i} : Set (KernelComponent _))) at hgH
   rw [unionRoots_singleton] at hgH
   have hFg : F g = g := iterHom_step_fixed_of_center_eq_bot i hZ F
-    (iterHom_eq_self_of_fixed hbF s) hFmem hFsurj hgH hgconj
+    (HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hbF s) hFmem hFsurj hgH hgconj
   let u : ↥d.C := ⟨g, d.full g hgH hFg⟩
   let θ₀ : ↥d.C →* P.S 0 := θ.codRestrict (P.S 0) hθS0
   refine ⟨f u, hfrange ▸ MonoidHom.mem_range.mpr ⟨u, rfl⟩, ?_⟩

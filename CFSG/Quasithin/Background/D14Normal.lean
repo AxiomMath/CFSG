@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.D14Chief
 public import CFSG.Quasithin.Background.D14Dual
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -76,12 +80,12 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
   set Q := conjClosure C G₂ with hQdef
   have hTG₁ : T ≤ G₁ := h.sylow₁.1
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
-  have hRT : R ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₁
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
+  have hRT : R ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₁
   have hG₁V : G₁ ≤ Subgroup.normalizer (V : Set G) := h.reduced.2.1
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := hTG₁.trans hG₁V
   have hVR : V ≤ R :=
-    le_pCoreOf_of_le_normalizer 2 h.reduced.1 hG₁V (B6.isPGroup_of_isElemAbelian hV)
+    le_pCoreOf_of_le_normalizer 2 h.reduced.1 hG₁V (G92.isPGroup_two_of_elem hV)
   have hRC : R ≤ Subgroup.centralizer (V : Set G) := by
     rw [hRdef, h.centralizer]
     exact inf_le_right
@@ -116,7 +120,7 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
     (Subgroup.mem_normalizer_iff.mp (hG₂Q hg) v).mp (hCQ ⟨hVR hv, hVR₂ hv⟩)
   have hG₂P : G₂ ≤ Subgroup.normalizer (P : Set G) := le_normalizer_oTwoUpper G₂
   have hTP : T ⊔ P = G₂ := by
-    rw [hPdef, ← F6.twoResidual_eq_oTwoUpper]
+    rw [hPdef, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq h.sylow₂
   have hnorm : ∀ X : Subgroup G, T ≤ Subgroup.normalizer (X : Set G) →
       P ≤ Subgroup.normalizer (X : Set G) → G₂ ≤ Subgroup.normalizer (X : Set G) :=
@@ -128,9 +132,9 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
     Subgroup.mem_centralizer_iff.mp hd.2 p hp
   have hTD : T ≤ Subgroup.normalizer (D : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hTV ht, A4.mem_normalizer_centralizer ((hTG₂.trans hG₂P) ht)⟩
+      ⟨hTV ht, RankThree.GF2n.mem_normalizer_centralizer ((hTG₂.trans hG₂P) ht)⟩
   have hPDn : ∀ X : Subgroup G, X ≤ D → P ≤ Subgroup.normalizer (X : Set G) :=
-    fun X hXD p hp => B6.mem_normalizer_of_forall_mem
+    fun X hXD p hp => r5e_mem_normalizer_of_conj
       (fun x hx => by rw [hPD p hp x (hXD hx), mul_inv_cancel_right]; exact hx)
       (fun x hx => by rw [mul_assoc, ← hPD p hp x (hXD hx), inv_mul_cancel_left]; exact hx)
   have hG₂D : G₂ ≤ Subgroup.normalizer (D : Set G) := hnorm D hTD (hPDn D le_rfl)
@@ -138,7 +142,7 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
     have hle : Q ≤ Subgroup.centralizer (D : Set G) := conjClosure_le fun g hg c hc => by
       have hc' : c ∈ Subgroup.centralizer (D : Set G) :=
         Subgroup.centralizer_le (fun x hx => hDV hx) (hRC (hCR hc))
-      exact (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer (hG₂D hg)) c).mp hc'
+      exact (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer (hG₂D hg)) c).mp hc'
     intro q hq d hd
     exact (Subgroup.mem_centralizer_iff.mp (hle hq) d hd).symm
   have hVQ : ∀ q ∈ Q, ∀ v ∈ V, q * v * q⁻¹ * v⁻¹ ∈ V := fun q hq v hv =>
@@ -152,7 +156,7 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
     have hZU : ⁅U, Q⁆ ≤ U :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp (hQG₂.trans hG₂U)
     have hG₂Z : G₂ ≤ Subgroup.normalizer ((⁅U, Q⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator hG₂U hG₂Q
+      LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hG₂U hG₂Q
     have hZP : ⁅⁅U, Q⁆, P⁆ ≠ ⊥ := by
       intro hbot
       apply hnot
@@ -195,7 +199,7 @@ theorem inf_pCoreOf_normal {G₁ G₂ T V M₂ : Subgroup G} (h : D11Hyp G₁ G�
     exact (conj_commutator_eq (by group) (hQD _ hq' _ heD)
       (hDcomm _ heD _ (hfD _ hq'))).symm
   have hG₂Cq : G₂ ≤ Subgroup.normalizer (Cq : Set G) :=
-    hnorm Cq (fun t ht => B6.mem_normalizer_of_forall_mem (hTCq t ht)
+    hnorm Cq (fun t ht => r5e_mem_normalizer_of_conj (hTCq t ht)
       (fun x hx => by simpa using hTCq t⁻¹ (T.inv_mem ht) x hx)) (hPDn Cq hCqD)
   set Y := conjClosure (Subgroup.zpowers v₀) G₂ with hYdef
   have hZV : Subgroup.zpowers v₀ ≤ V := Subgroup.zpowers_le.mpr hv₀V

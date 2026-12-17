@@ -4,16 +4,13 @@ public import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.GH74.GLS.IVK.Statements.Sec1
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG.GH74.GLS.IVK CFSG.Glauberman.Dickson CFSG.GorensteinWalter
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    [hH : CFSG.IsElementaryAbelian p H] : CFSG.IsElementaryAbelian p G :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm inferInstance
 
 theorem ivk_1_2l : IVK_1_2l := by
   intro F _ _ hF K _ _ e X hXodd hXnil

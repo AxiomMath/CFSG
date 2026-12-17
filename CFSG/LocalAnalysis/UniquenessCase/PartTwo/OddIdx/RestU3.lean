@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Levi
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Iso
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddModel
 public import CFSG.StronglyEmbedded.BenderUnitaryBorel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,7 +27,7 @@ theorem oddIdxNone_su3_even {F : Type} [Field F] [Finite F] {f : ℕ} [CharP F 2
     OddIdxNone (SU (unitaryInvolution F 2 f) 3) := by
   intro N Y D hN hodd hD hDY hYN hnorm hY hNK
   have hf0 : f ≠ 0 := by
-    have := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.one_le_f hF
+    have := StandardType.ClassicalPosition.fePSU_f_pos hF
     omega
   obtain ⟨ω, g, hω, hNW⟩ := oddIdxRest_su3_conj hF hq3 hf0 hD hnorm
   let W : Subgroup (SU (unitaryInvolution F 2 f) 3) := N.map (MulAut.conj g).toMonoidHom

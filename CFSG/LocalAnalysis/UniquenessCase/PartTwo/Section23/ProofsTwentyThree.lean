@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zUF1Ker
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightBasic
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -32,7 +34,7 @@ private theorem pCore_le_ker_of_pCore_range_eq_bot {X Y : Type*} [Group X] [Grou
   intro x hx
   rw [MonoidHom.mem_ker]
   have hle : (CFSG.pCore p X).map f.rangeRestrict ≤ CFSG.pCore p f.range :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
       ((inferInstance : (CFSG.pCore p X).Normal).map _ f.rangeRestrict_surjective)
       ((CFSG.pCore_isPGroup (p := p) (G := X)).map _)
   rw [hf, le_bot_iff] at hle
@@ -112,7 +114,7 @@ theorem Ctx23L.lineSelectOmega (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch
     rw [hKcard, h0, pow_zero] at hKgt
     exact lt_irrefl 1 hKgt
   obtain ⟨hV, hnat, hcard⟩ := Ctx23L.exists_naturalModule D Ch c h2 h3 h4 hK h1930
-    (CFSG.Blueprint.LieModel.isSimpleGroup_psl_two (isL2_two_mul_of_isOmegaMinus_four hn1 hMinus))
+    (CFSG.Blueprint.LieModel.isSimpleGroup_psl_two (KOB.isL2_of_isOmegaMinus_four hn1 hMinus))
   exact ⟨hV, hK.2.2.2 hnat hMinus hcard⟩
 
 theorem false_of_omegaMinus (D : Data G) (Ch : Choice2011 G)

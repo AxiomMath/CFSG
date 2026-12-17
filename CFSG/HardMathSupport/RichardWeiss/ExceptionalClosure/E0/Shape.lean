@@ -5,15 +5,13 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Tactic.NormNum.Ineq
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0
 
 open Equiv Equiv.Perm
-
-theorem perm_apply_inv_self {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
 
 variable {N : ℕ}
 

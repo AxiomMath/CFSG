@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Fischer.GramDataFiles
 public import CFSG.Monster.B.Fischer.CanonicalGroup
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -76,7 +77,7 @@ theorem repY_jGen
 theorem repY_compA
     {t u : Array ℕ} {g h : Equiv.Perm Y} (ht : RepY t g) (hu : RepY u h) :
     RepY (compA 3510 t u) (g * h) := fun y => by
-  rw [compA_get (ι y).2, hu y, ht (h y), Equiv.Perm.mul_apply]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get (ι y).2, hu y, ht (h y), Equiv.Perm.mul_apply]
 
 theorem repY_idA :
     RepY (idA 3510) 1 := fun y => by

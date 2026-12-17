@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.ClassicalInvolution.QuaternionStructure.WitnessCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,18 +10,10 @@ namespace CFSG.ClassicalInvolution
 
 open scoped MatrixGroups
 
-private theorem sl2Three_mul_aux :
-    ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
-  decide +kernel
-
-private theorem sl2Three_conj_aux :
-    ∀ g a : SL(2, ZMod 3), a ^ 4 = 1 → (g * a * g⁻¹) ^ 4 = 1 := by
-  decide +kernel
-
 def sl2ThreeQ : Subgroup SL(2, ZMod 3) where
   carrier := {g | g ^ 4 = 1}
   one_mem' := one_pow 4
-  mul_mem' := fun {a b} ha hb => sl2Three_mul_aux a b ha hb
+  mul_mem' := fun {a b} ha hb => kl_q8_mul a b ha hb
   inv_mem' := fun {a} ha => by
     have h : a ^ 4 = 1 := ha
     show a⁻¹ ^ 4 = 1
@@ -29,7 +22,7 @@ def sl2ThreeQ : Subgroup SL(2, ZMod 3) where
 theorem mem_sl2ThreeQ_iff {g : SL(2, ZMod 3)} : g ∈ sl2ThreeQ ↔ g ^ 4 = 1 := Iff.rfl
 
 theorem sl2ThreeQ_normal : sl2ThreeQ.Normal :=
-  ⟨fun a ha g => sl2Three_conj_aux g a ha⟩
+  ⟨fun a ha g => q3_conj g a ha⟩
 
 theorem natCard_sl2Three : Nat.card SL(2, ZMod 3) = 24 := by
   rw [Nat.card_eq_fintype_card]
@@ -95,3 +88,90 @@ theorem nonempty_mulEquiv_sl2Three_of_isSolvable (hodd : Odd (Nat.card F))
 end Solvable
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open scoped MatrixGroups
+
+public theorem not_isPerfect_sl2_of_card_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
+    ¬ Group.IsPerfect SL(2, F) := by
+  intro hperf
+  obtain ⟨e⟩ := CFSG.ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF
+  have hperf3 : Group.IsPerfect SL(2, ZMod 3) :=
+    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
+  have hp : IsPGroup 2 CFSG.ClassicalInvolution.sl2ThreeQ :=
+    IsPGroup.of_card (n := 3) (by rw [CFSG.ClassicalInvolution.natCard_sl2ThreeQ]; norm_num)
+  have : Group.IsNilpotent CFSG.ClassicalInvolution.sl2ThreeQ := hp.isNilpotent
+  have := CFSG.ClassicalInvolution.sl2ThreeQ_normal
+  have hsolvQ : Group.IsSolvable (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) := by
+    have hc : Nat.card (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) = 3 := by
+      have := CFSG.ClassicalInvolution.sl2ThreeQ_index
+      rw [Subgroup.index] at this
+      exact this
+    have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+    have : IsCyclic (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) :=
+      isCyclic_of_prime_card hc
+    infer_instance
+  have hsolv : Group.IsSolvable SL(2, ZMod 3) :=
+    Group.isSolvable_of_subgroup_quotient CFSG.ClassicalInvolution.sl2ThreeQ
+  have : Nontrivial SL(2, ZMod 3) :=
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [CFSG.ClassicalInvolution.natCard_sl2Three]; norm_num)
+  exact Group.IsPerfect.not_isSolvable SL(2, ZMod 3) hsolv
+
+end CFSG.GH74.GLS.SP.Local
+
+namespace CFSG.OddStandard.HigherRank.F3
+open Subgroup
+open CFSG
+open scoped MatrixGroups
+
+public theorem not_isPerfect_sl2_zmod3 : ¬ Group.IsPerfect SL(2, ZMod 3) := by
+  intro hP
+  have : (CFSG.ClassicalInvolution.sl2ThreeQ).Normal := CFSG.ClassicalInvolution.sl2ThreeQ_normal
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : IsCyclic (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) :=
+    isCyclic_of_prime_card (p := 3)
+      (by rw [← Subgroup.index_eq_card]; exact CFSG.ClassicalInvolution.sl2ThreeQ_index)
+  have hle := (Subgroup.Normal.quotient_commutative_iff_commutator_le
+    (N := CFSG.ClassicalInvolution.sl2ThreeQ)).mp inferInstance
+  rw [hP.commutator_eq_top, top_le_iff] at hle
+  have h3 := CFSG.ClassicalInvolution.sl2ThreeQ_index
+  rw [hle, Subgroup.index_top] at h3
+  omega
+
+end CFSG.OddStandard.HigherRank.F3
+
+namespace CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution
+open scoped MatrixGroups
+
+public theorem isSolvable_sl2Three : Group.IsSolvable SL(2, ZMod 3) := by
+  have hp : IsPGroup 2 sl2ThreeQ :=
+    IsPGroup.of_card (n := 3) (by rw [natCard_sl2ThreeQ]; norm_num)
+  have : Group.IsNilpotent sl2ThreeQ := hp.isNilpotent
+  have := sl2ThreeQ_normal
+  have : Group.IsSolvable (SL(2, ZMod 3) ⧸ sl2ThreeQ) := by
+    have hc : Nat.card (SL(2, ZMod 3) ⧸ sl2ThreeQ) = 3 := by
+      have := sl2ThreeQ_index
+      rw [Subgroup.index] at this
+      exact this
+    have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+    have : IsCyclic (SL(2, ZMod 3) ⧸ sl2ThreeQ) := isCyclic_of_prime_card hc
+    infer_instance
+  exact Group.isSolvable_of_subgroup_quotient sl2ThreeQ
+
+end CFSG.ClassicalInvolution.Q3
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6
+open CFSG.ClassicalInvolution
+open scoped MatrixGroups commutatorElement
+variable {P : Type*} [Group P]
+
+public theorem isSolvable_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) : Group.IsSolvable P := by
+  have := isSolvable_sl2Three
+  exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
+
+end CFSG.ClassicalInvolution.Q3.Q3T6

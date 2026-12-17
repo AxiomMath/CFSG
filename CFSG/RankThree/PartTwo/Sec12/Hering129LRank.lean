@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec4.Census.Transfer
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofG2
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -76,27 +78,6 @@ end Unitriangular
 
 section TwoLocal
 
-theorem mem_normalizer_zpowers_of_comm {Z : Type} [Group Z] {w t : Z} (hw : w * t = t * w) :
-    w ∈ Subgroup.normalizer (Subgroup.zpowers t : Set Z) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have hw' : ∀ x ∈ Subgroup.zpowers t, w * x * w⁻¹ = x := by
-    intro x hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [(Commute.zpow_right (hw : Commute w t) n).eq, mul_inv_cancel_right]
-  constructor
-  · intro hg
-    rw [hw' g hg]
-    exact hg
-  · intro hg
-    have h1 := hw' _ hg
-    have h2 : g = w * g * w⁻¹ := by
-      have := congrArg (fun y => w⁻¹ * y * w) h1
-      simp only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] at this
-      simpa [mul_assoc] using this.symm
-    rw [h2]
-    exact hg
-
 theorem exists_isTwoLocal_pRank_ge {Z : Type} [Group Z] [Finite Z] {F₁ F₂ : Type} [Field F₁]
     [Field F₂] [Finite F₁] [Finite F₂] {p : ℕ} [hp : Fact p.Prime] [CharP F₁ p] [CharP F₂ p]
     (hp2 : p ≠ 2) {a b : ℕ} (hF₁ : Nat.card F₁ = p ^ a) (hF₂ : Nat.card F₂ = p ^ b)
@@ -151,7 +132,7 @@ theorem exists_isTwoLocal_pRank_ge {Z : Type} [Group Z] [Finite Z] {F₁ F₂ : 
   have hrange : f.range ≤ Subgroup.normalizer (Subgroup.zpowers t : Set Z) := by
     rintro _ ⟨⟨x, y⟩, rfl⟩
     rw [hf]
-    apply mem_normalizer_zpowers_of_comm
+    apply CGT.Hall82.Setting.normalizer_zpowers_of_commute
     have h1 : ι (upperHom F₁ x) * t = t * ι (upperHom F₁ x) := by
       rw [ht, ← map_mul, ← map_mul, negOne_comm]
     have h2' : η (upperHom F₂ y) * t = t * η (upperHom F₂ y) := (hcomm _ _).symm
@@ -180,16 +161,6 @@ end TwoLocal
 section Glue
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sectionFourHyp_quot_of_mem_thetaComponentsAt (h1 : Sec4.Item4_1LargePrime)
-    (hG : TheoremFourHyp G) {x : G} (hx1 : x ≠ 1) {Y : Subgroup G}
-    (hY : Y ∈ thetaComponentsAt 3 x) : SectionFourHyp (Y ⧸ aschbacherSolvableCore 3 Y) := by
-  obtain ⟨L', hL', rfl⟩ := hY
-  have hS4 : SectionFourHyp (Subgroup.centralizer ({x} : Set G)) :=
-    hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hx1)
-  exact Sec4.Census.sectionFourHyp_of_mulEquiv
-    (Sec13.thetaQuotEquivSub (Subgroup.centralizer ({x} : Set G)) L')
-    (Sec4.Item41Narrow.sectionFourHyp_thetaQuotient h1 hS4 hL')
 
 end Glue
 
@@ -289,7 +260,7 @@ theorem gap127D4Even_of (h1 : Sec4.Item4_1LargePrime) : Gap127D4Even := by
   have hG : IsG2D4 (K ⧸ CFSG.pCore 2 K) q 3 := Or.inr ⟨rfl, hq', ⟨f⟩⟩
   have hθ : aschbacherSolvableCore 3 K = CFSG.pCore 2 K :=
     Hering129KOut.aschbacherSolvableCore_eq_pCore_two hG
-  have hS4 := sectionFourHyp_quot_of_mem_thetaComponentsAt h1 cfg.std.toTheoremFourHyp hb1 cfg.hK
+  have hS4 := Hering129C.sectionFourHyp_quot h1 cfg.std.toTheoremFourHyp hb1 cfg.hK
   exact p_eq_two_of_sectionFourHyp_d4
     (Sec4.Census.sectionFourHyp_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ) hS4) hG
 

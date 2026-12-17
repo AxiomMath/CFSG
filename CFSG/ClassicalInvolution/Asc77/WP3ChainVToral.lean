@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChainMain
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -44,7 +45,7 @@ theorem chainFrameHyp51t_of_alpha (h : ChainFrameAlphaT p f) : ChainFrameHyp51t 
     ExactLayer.mem_tqMembers_iff.mpr ⟨hd.mem, hd.tq_B hp hq hΩ htB⟩
   refine ⟨FrameVertex.uniq_of_witness hp hq hΩ.conjInvariant hΩ.classical hs.below
     (ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.ht.sq)
-    (Balance.not_subset_center_of_ne_one hs.nonabelian hd.ht.ne_one)
+    (not_subset_center_of_ne_one hs.nonabelian hd.ht.ne_one)
     (hd.isElemAbelian hp hΩ) htB hd.ht.ne_one hzB hd.hz.ne_one (hd.t_ne_z hp hq hΩ).symm hKt
     (isClassicalMember_of_twin hΩ hd.mem hd.hz), ?_⟩
   intro L hL hmov
@@ -76,7 +77,7 @@ theorem chainFrameHyp51zt_of_alpha (h : ChainFrameAlphaZT p f) : ChainFrameHyp51
     hd.ht.ne_one (mul_left_cancel (a := z) (b := t) (c := 1) (by rw [mul_one]; exact h1.symm))
   refine ⟨FrameVertex.uniq_of_witness hp hq hΩ.conjInvariant hΩ.classical hs.below
     (ExactLayer.isPGroup_zpowers_of_sq_eq_one hsq)
-    (Balance.not_subset_center_of_ne_one hs.nonabelian hne1)
+    (not_subset_center_of_ne_one hs.nonabelian hne1)
     (hd.isElemAbelian hp hΩ) hztB hne1 hzB hd.hz.ne_one hzne hKzt
     (isClassicalMember_of_twin hΩ hd.mem hd.hz), ?_⟩
   intro L hL hmov

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBCaseAGBase
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XSL2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 
 public section
@@ -134,11 +135,11 @@ theorem N_conj_iff (X : Subgroup G) {g : G} (hg : g ∈ Subgroup.normalizer (X :
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjXEquiv_coe]
   constructor
   · intro h
-    have h' := conj_mem_pCoreOf_of_mem_normalizer (Subgroup.inv_mem _ hg) h
+    have h' := EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (Subgroup.inv_mem _ hg) h
     have e : g⁻¹ * (g * (x : G) * g⁻¹) * g⁻¹⁻¹ = (x : G) := by group
     rwa [e] at h'
   · intro h
-    exact conj_mem_pCoreOf_of_mem_normalizer hg h
+    exact EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj hg h
 
 
 theorem quot_eq_iff_mul_inv_mem {H : Type} [Group H] (N : Subgroup H) [N.Normal] {a b : H} :

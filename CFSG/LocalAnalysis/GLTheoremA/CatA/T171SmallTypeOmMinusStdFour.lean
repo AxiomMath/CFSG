@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om7
 public import CFSG.Assembly.OpenBridges
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,11 +99,11 @@ theorem not_smallOrd_layer_of_fixedSpace_eight (hQ : (polarBilin Q).Nondegenerat
   have hcenterW : Subgroup.center ↥(orthDerived (Q.comp W.subtype)) = ⊥ :=
     CFSG.RankThree.PartOne.center_orthDerived_eq_bot hndW hT
   have hcenterA : Subgroup.center ↥(supportedFixedDerived Q (y : V ≃ₗ[ZMod 2] V)) = ⊥ :=
-    CFSG.AGLEmbedding.center_eq_bot_of_mulEquiv (restrictDerivedEquiv hx) hcenterW
+    GorensteinWalter.center_eq_bot_of_mulEquiv (restrictDerivedEquiv hx) hcenterW
   have hcenterLayer :
       Subgroup.center ↥(GLALayer (Subgroup.centralizer ({y} : Set ↥(orthDerived Q)))) = ⊥ := by
     rw [hlayer]
-    exact CFSG.AGLEmbedding.center_eq_bot_of_mulEquiv
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hAΩ) hcenterA
   have h7 : 7 ∣ Nat.card ↥(orthDerived (Q.comp W.subtype)) := by
     by_cases hplus : CFSG.GroupTheory.WeirSylow.IsPlusType (Q.comp W.subtype)

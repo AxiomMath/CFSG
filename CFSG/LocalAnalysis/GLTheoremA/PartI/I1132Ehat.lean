@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1132Good
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Y
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,29 +36,6 @@ theorem ehat_central {c y w z : Q} (h1 : z * (c⁻¹ * y * c) = (c⁻¹ * y * c)
     · exact h3.symm
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle he)).symm
 
-omit [Finite Q] in
-private theorem inf_zpowers_eq_bot {P : Subgroup Q} {g : Q} (hg : orderOf g = 3) (hgP : g ∉ P) :
-    P ⊓ Subgroup.zpowers g = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hzP, hzg⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hzg
-  have h3 : g ^ 3 = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
-  have e := zpow_eq_zpow_emod' (x := g) k h3
-  have hr : k % (3 : ℕ) = 0 ∨ k % (3 : ℕ) = 1 ∨ k % (3 : ℕ) = 2 := by omega
-  rw [e] at hzP ⊢
-  rcases hr with h | h | h
-  · rw [h]; simp
-  · rw [h] at hzP
-    exact absurd (by simpa using hzP) hgP
-  · rw [h] at hzP
-    refine absurd ?_ hgP
-    have h4 : g = (g ^ (2 : ℤ)) ^ (2 : ℤ) := by
-      calc g = g ^ 3 * g := by rw [h3, one_mul]
-        _ = (g ^ (2 : ℤ)) ^ (2 : ℤ) := by group
-    rw [h4]
-    exact P.zpow_mem hzP 2
-
 section
 
 variable {B M : Subgroup Q} {c : Q}
@@ -66,7 +48,7 @@ theorem Triple3.ehat_spec (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (ho : or
   obtain ⟨hYel, hYcard, hYK, -⟩ := Tr.Y12_spec hy ho hnc
   have hw1 : w ≠ 1 := fun h => hwn (by rw [h]; exact Subgroup.one_mem _)
   have how : orderOf w = 3 := orderOf_eq_prime hw3 hw1
-  have how2 : orderOf (c⁻¹ * w * c) = 3 := by rw [t113_orderOf_conj, how]
+  have how2 : orderOf (c⁻¹ * w * c) = 3 := by rw [orderOf_conj_inv, how]
   obtain ⟨hWel, hWcard⟩ := t113_zpowers_elem how2
   have hw2M : c⁻¹ * w * c ∈ GLBConj c M := Tr.conj1_mem hw
   have hy3M : (c ^ 2)⁻¹ * y * c ^ 2 ∈ GLBConj (c ^ 2) M := Tr.conj2_mem hy
@@ -88,9 +70,9 @@ theorem Triple3.ehat_spec (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (ho : or
     exact (hpc.zpow_right k).eq
   have hw2nY : c⁻¹ * w * c ∉ t113Y12 c y := by
     intro hmem
-    have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [t113_orderOf_conj, ho]
-    obtain ⟨v, hv, u, hu, hvu⟩ := t113_mem_sup (P := Subgroup.zpowers (c⁻¹ * y * c))
-      (R := Subgroup.zpowers ((c ^ 2)⁻¹ * y * c ^ 2))
+    have o2 : orderOf ((c ^ 2)⁻¹ * y * c ^ 2) = 3 := by rw [orderOf_conj_inv, ho]
+    obtain ⟨v, hv, u, hu, hvu⟩ := mem_sup_of_comm (H := Subgroup.zpowers (c⁻¹ * y * c))
+      (K := Subgroup.zpowers ((c ^ 2)⁻¹ * y * c ^ 2))
       (fun p hp r hr => Tr.comm12 p (h1 hp) r (h2 hr)) hmem
     have huc : u ∈ GLBConj c M := by
       have e : u = v⁻¹ * (c⁻¹ * w * c) := by rw [← hvu]; group
@@ -106,7 +88,7 @@ theorem Triple3.ehat_spec (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (ho : or
     have e1 : y = c * (c⁻¹ * y * c) * c⁻¹ := by group
     rw [e1, conj_zpow, hk, hvu]
     group
-  have hi : t113Y12 c y ⊓ Subgroup.zpowers (c⁻¹ * w * c) = ⊥ := inf_zpowers_eq_bot how2 hw2nY
+  have hi : t113Y12 c y ⊓ Subgroup.zpowers (c⁻¹ * w * c) = ⊥ := inf_zpowers_eq_bot_of_not_mem how2 hw2nY
   obtain ⟨hel, hcard⟩ := t113_sup_elemAbelian hYel hWel hcomm hi
   have hE : ehat c y w = t113Y12 c y ⊔ Subgroup.zpowers (c⁻¹ * w * c) := rfl
   refine ⟨?_, hel, ?_, ?_⟩
@@ -137,7 +119,7 @@ theorem Triple3.B0_sup_zpowers (Tr : Triple3 B M c) {a : Q} (ha : a ∈ t113A B 
   obtain ⟨hAel, hAcard⟩ := t113_zpowers_elem hoa
   have hcomm : ∀ p ∈ t113B0 B M, ∀ r ∈ Subgroup.zpowers a, p * r = r * p :=
     fun p hp r hr => Tr.comm_B hp.1 (Subgroup.zpowers_le.2 haB hr)
-  obtain ⟨hel, hcard⟩ := t113_sup_elemAbelian Tr.B0_elem hAel hcomm (inf_zpowers_eq_bot hoa ha1)
+  obtain ⟨hel, hcard⟩ := t113_sup_elemAbelian Tr.B0_elem hAel hcomm (inf_zpowers_eq_bot_of_not_mem hoa ha1)
   refine ⟨hel, by rw [hcard, hAcard, mul_comm], sup_le inf_le_left (Subgroup.zpowers_le.2 haB),
     sup_le (fun b hb => (Tr.B0_mem_A hb).1) (Subgroup.zpowers_le.2 haN)⟩
 
@@ -168,7 +150,7 @@ theorem Triple3.goodData_of_ehat (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (
     rintro z ⟨hzD, hzY⟩
     refine Subgroup.mem_bot.2 (hYB0 z hzY ⟨hDB hzD, Subgroup.mem_centralizer_iff.2 ?_⟩)
     exact Tr.centralizes_K (hDB hzD) (fun l hl => (Tr.Y12_comm_M hy z hzY l hl).symm)
-  obtain ⟨-, hDYcard⟩ := t113_sup_elemAbelian (t113_elemAbelian_of_le Tr.elem hDB) hYel
+  obtain ⟨-, hDYcard⟩ := t113_sup_elemAbelian (IsElemAbelian.mono Tr.elem hDB) hYel
     (fun p hp r hr => hDE p hp r (Y12_le_ehat c y w hr)) hDYi
   refine
     { D_le := hDB
@@ -183,7 +165,7 @@ theorem Triple3.goodData_of_ehat (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (
       E2_le := bot_le
       E2_el := t113_bot_elem.1
       E2_cent := fun e he m _ => by rw [Subgroup.mem_bot.1 he, one_mul, mul_one]
-      DE1_norm := sup_le hDN fun e he => t113_mem_normalizer_of_commute fun j hj => hEM e he j hj
+      DE1_norm := sup_le hDN fun e he => mem_normalizer_of_commutes fun j hj => hEM e he j hj
       DE1_E2 := fun z _ e he => by rw [Subgroup.mem_bot.1 he, one_mul, mul_one]
       card_le := ?_ }
   rw [sup_bot_eq]
@@ -242,7 +224,7 @@ theorem Triple3.goodData_of_M4 (Tr : Triple3 B M c) {y w : Q} (hy : y ∈ M) (ho
       E2_le := Subgroup.zpowers_le.2 hy4
       E2_el := (t113_zpowers_elem ho4).1
       E2_cent := ?_
-      DE1_norm := fun z hz => t113_mem_normalizer_of_commute fun j hj => hSM4 z hz j hj
+      DE1_norm := fun z hz => mem_normalizer_of_commutes fun j hj => hSM4 z hz j hj
       DE1_E2 := hSE2
       card_le := ?_ }
   · intro e he m hm

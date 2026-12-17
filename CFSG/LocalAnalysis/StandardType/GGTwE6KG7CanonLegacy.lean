@@ -36,18 +36,15 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
 public import CFSG.Perm.ChainSpec
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -74,43 +71,6 @@ private theorem kg7canon_induces_pow_three {R : Type} [Group R] {Kc : Subgroup R
   rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.one_apply, hind l (f l) rfl,
     hind (f l) (f (f l)) rfl, hind (f (f l)) (f (f (f l))) rfl, hf3 l]
 
-private theorem kg7canon_rawDatum_legacy_of_canonical {lab : LargeEvenLabel}
-    {Q : LargeEvenRawCont}
-    (h : CFSG.Assembly.LargeEvenRawDatum lab Q)
-    (hG2 : ∀ {K : Type} [Field K] [Finite K], Nat.card K = 2 →
-      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevParentIDImage LargeEvenCartanG2 K (LargeEvenChevGroup LargeEvenCartanG2 K)
-          (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)) →
-      Q (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevIDImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true))
-        (LargeEvenChevFieldImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K true)))
-    (hTwF4 : ∀ {a : ℕ} {K : Type} [Field K] [Finite K], a = 0 →
-      Nat.card K = 2 ^ (2 * a + 1) →
-      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
-        (LargeEvenChevParentIDImage LargeEvenCartanF4 K (LargeEvenTwF4Parent a K)
-          (LargeEvenTwF4H a K))
-        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K)) →
-      Q (LargeEvenCenterQuot (LargeEvenTwF4H a K))
-        (LargeEvenChevIDImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))
-        (LargeEvenChevFieldImage LargeEvenCartanF4 K (LargeEvenTwF4H a K))) :
-    LargeEvenRawDatumLegacy lab Q := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag
-  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum, LargeEvenRawDatumLegacy] at h ⊢
-  all_goals first
-    | exact h
-    | (dsimp only [LargeEvenRecipeG2Derived, LargeEvenRecipeChevalley] at h ⊢
-       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
-       exact ⟨K, hf, hfin, hK, hG2 hK hQ⟩)
-    | (dsimp only [LargeEvenRecipeTwF4Inherited, LargeEvenRecipeTwF4] at h ⊢
-       obtain ⟨K, hf, hfin, hK, hQ⟩ := h
-       by_cases ha : (n - 1) / 2 = 0
-       · rw [ite_eq_left ha] at hQ
-         exact ⟨K, hf, hfin, hK, hTwF4 ha hK hQ⟩
-       · rw [ite_eq_right ha] at hQ
-         exact ⟨K, hf, hfin, hK, hQ⟩)
-
 theorem legacyMarking_of_canonical_induces
     {R : Type} [Group R] {Kc : Subgroup R}
     {φ : MulAut R} (hφ : ∀ x ∈ Kc, φ x ∈ Kc) (hφ3 : φ ^ 3 = 1)
@@ -120,7 +80,7 @@ theorem legacyMarking_of_canonical_induces
       ∃ ψ ∈ I, LargeEvenInduces θ (fun l l' : ↥Kc => (l' : R) = φ l) ψ := by
   obtain ⟨hc, lab, hlab, hraw⟩ := h
   refine ⟨hc, lab, hlab, ?_⟩
-  refine kg7canon_rawDatum_legacy_of_canonical hraw ?_ ?_
+  refine largeEvenRawDatum_legacy_of_canonical hraw ?_ ?_
   · intro K _ _ hK hQ
     obtain ⟨hs, hna, θ, ψ, _, hind⟩ := hQ
     refine ⟨hs, hna, θ, ψ, ?_, hind⟩

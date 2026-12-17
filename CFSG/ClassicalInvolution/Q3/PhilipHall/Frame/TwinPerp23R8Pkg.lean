@@ -66,7 +66,7 @@ theorem SecData.of_perp {n : ℕ} {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 theorem rLayer_map_conj_eq (R : Subgroup Y) (e : Y) :
     ∀ g ∈ Subgroup.centralizer ({e} : Set Y),
       (rLayer (Om R) e).map (MulAut.conj g).toMonoidHom = rLayer (Om R) e :=
-  fun _ hg => T8.rLayer_conjSub_eq (conjInvariant_conjClass (tightCore R)) hg
+  fun _ hg => T8.rLayer_conjSub_eq (Asc77.conjInvariant_conjClass (tightCore R)) hg
 
 theorem mem_rLayer_self {R : Subgroup Y} {t e : Y} {Z : Subgroup Y} (hI : I1In R t e Z) :
     e ∈ rLayer (Om R) e := by

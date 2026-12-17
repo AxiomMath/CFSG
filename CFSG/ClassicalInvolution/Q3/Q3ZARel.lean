@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ZACalc
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,16 +38,9 @@ theorem commute_conj_of_commute {h c p : G} (hc : c * h = h * c) (hpc : Commute 
   rw [← commutatorElement_eq_one_iff_commute, comm_conj_of_commute p hc,
     commutatorElement_eq_one_iff_commute.mpr hpc, mul_one, mul_inv_cancel]
 
-theorem conj_inv {H : Type} [Group H] (w q : H) : w * q⁻¹ * w⁻¹ = (w * q * w⁻¹)⁻¹ := by
-  rw [_root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, mul_assoc]
-
 theorem hom_conj_inv {H K : Type} [Group H] [Group K] (θ : H →* K) (w q : H) :
     θ w * (θ q)⁻¹ * (θ w)⁻¹ = θ (w * q⁻¹ * w⁻¹) := by
   simp only [map_mul, map_inv]
-
-theorem conj_commutator (g x y : G) : g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 structure HeisCtx (θA θB θX : StatedSp 2 F3 →* G) (φ : Heis →* G) : Prop where
   e0 : ph φ bE0 = θA (weyl₁ * sbU * weyl₁⁻¹)
@@ -57,10 +52,10 @@ structure HeisCtx (θA θB θX : StatedSp 2 F3 →* G) (φ : Heis →* G) : Prop
   cent : ∀ r, θX r * θA weyl₁ = θA weyl₁ * θX r
 
 theorem weyl₁_conj_conj_inv' : weyl₁ * (weyl₁ * sbU * weyl₁⁻¹)⁻¹ * weyl₁⁻¹ = sbU := by
-  rw [conj_inv, weyl₁_conj_conj, inv_inv]
+  rw [conj_inv', weyl₁_conj_conj, inv_inv]
 
 theorem weyl₀_conj_inv' : weyl₀ * (weyl₁ * sbU * weyl₁⁻¹)⁻¹ * weyl₀⁻¹ = sbL := by
-  rw [conj_inv, weyl₀_conj, inv_inv]
+  rw [conj_inv', weyl₀_conj, inv_inv]
 
 structure SwapCtx (θA θB θX : StatedSp 2 F3 →* G) (sg : G) (e : F3) : Prop where
   e_sq : e * e = 1
@@ -181,7 +176,7 @@ theorem comm_ab' (s t : F3) : Commute (rU θA s) (rL θB t) := by
 theorem rel₁ {sg : G} {e : F3} (S : SwapCtx θA θB θX sg e) (s t : F3) :
     ⁅rU θA s, rU θB t⁆ = rU θX (s * t) := by
   have h := congrArg (fun x => sg * x * sg⁻¹) (H.rel₂ s (e * t))
-  simp only [conj_commutator, S.aL, S.cU, S.bU] at h
+  simp only [conj_comm_eq, S.aL, S.cU, S.bU] at h
   have e1 : e * (e * t) = t := by rw [← mul_assoc, S.e_sq, one_mul]
   have e2 : e * (s * (e * t)) = s * t := by
     calc e * (s * (e * t)) = (e * e) * (s * t) := by ring
@@ -191,7 +186,7 @@ theorem rel₁ {sg : G} {e : F3} (S : SwapCtx θA θB θX sg e) (s t : F3) :
 theorem rel₄ {sg : G} {e : F3} (S : SwapCtx θA θB θX sg e) (s t : F3) :
     ⁅rL θA s, rL θB t⁆ = rL θX (-(s * t)) := by
   have h := congrArg (fun x => sg * x * sg⁻¹) (H.rel₃ s (e * t))
-  simp only [conj_commutator, S.aU, S.cL, S.bL] at h
+  simp only [conj_comm_eq, S.aU, S.cL, S.bL] at h
   have e1 : e * (e * t) = t := by rw [← mul_assoc, S.e_sq, one_mul]
   have e2 : e * (-(s * (e * t))) = -(s * t) := by
     calc e * (-(s * (e * t))) = -((e * e) * (s * t)) := by ring

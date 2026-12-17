@@ -32,7 +32,7 @@ theorem act_one_of_abelian {F : Frame S} {ui : X} (D : S.Sec6 T₁ F.yF F.kF ui)
     rw [hact] at h
     have hE : S.E0 F.yF F.kF ≤ S.Q0 F.yF F.kF D.w₁ D.w₂ := le_sup_left.trans le_sup_left
     have hy : F.yF ∈ S.Q0 F.yF F.kF D.w₁ D.w₂ := hE F.yF_mem_E0
-    have hw : D.w₁ ∈ S.Q0 F.yF F.kF D.w₁ D.w₂ := mem_sup_left (mem_sup_right (mem_zpowers _))
+    have hw : D.w₁ ∈ S.Q0 F.yF F.kF D.w₁ D.w₂ := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
     have hwy : D.w₁ * F.yF * D.w₁⁻¹ = F.yF := by rw [hcomm _ hw _ hy, mul_inv_cancel_right]
     rw [h.2.2.2.2.2.2.2.1] at hwy
     exact F.kF_ne_one (by simpa using hwy)

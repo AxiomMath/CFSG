@@ -20,115 +20,10 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
   {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
 
-private theorem lqKindE_orbit_image {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (Ψ : Set (Fin τ.rank → ℤ)) :
-    ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ Ψ]) '' Ψ = Ψ := by
-  by_cases h : ({s : ℕ | 0 < s ∧ (S.ρ : (Fin τ.rank → ℤ) → _)^[s] '' Ψ = Ψ}).Nonempty
-  · exact (Nat.sInf_mem h).2
-  · have h0 : componentOrbitLength S.ρ Ψ = 0 := by
-      unfold componentOrbitLength
-      rw [Set.not_nonempty_iff_eq_empty.mp h, Nat.sInf_empty]
-    rw [h0]
-    simp
-
-omit [CharP Omega 2] in
-private theorem lqKindE_frob_nodes_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    (i : Fin A.row.diagram.marks.length) :
-    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n])
-        (A.nodeMap (Pi.single i 1)) =
-      (A.epsilon ^ n) • A.nodeMap (Pi.single ((A.row.nodePerm^[n]) i) 1) := by
-  have hroot : ∀ m, IsRoot A.tau
-      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-        (A.nodeMap (Pi.single i 1))) := by
-    intro m
-    induction m with
-    | zero => simpa using A.node_isRoot i
-    | succ m ih =>
-        rw [Function.iterate_succ_apply']
-        exact (A.setup.frob.isRoot_iff _).mpr ih
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      rw [← A.frob_roots _ (hroot n), ih, map_smul, A.frob_nodes, smul_smul]
-      rw [pow_succ, Function.iterate_succ_apply']
-
-omit [CharP Omega 2] in
-private theorem lqKindE_rho_iterate_frobLinear (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    {γ : Fin A.tau.rank → ℤ} (hγ : IsRoot A.tau γ) :
-    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ =
-      ((A.frobLinear : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ := by
-  have hroot : ∀ m, IsRoot A.tau
-      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m]) γ) := by
-    intro m
-    induction m with
-    | zero => simpa using hγ
-    | succ m ih =>
-        rw [Function.iterate_succ_apply']
-        exact (A.setup.frob.isRoot_iff _).mpr ih
-  induction n generalizing γ with
-  | zero => rfl
-  | succ n ih =>
-      have hrootn : IsRoot A.tau
-          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) := hroot n
-      have hroot' : ∀ m, IsRoot A.tau
-          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ)) := by
-        intro m
-        have hmn : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
-            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) =
-            ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m + n]) γ := by
-          rw [Function.iterate_add_apply]
-        rw [hmn]
-        exact hroot (m + n)
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-        ← A.frob_roots _ hrootn, ih hγ hroot]
-
-private theorem lqKindE_twistInner_congr {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
-    {σ σ' : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} (h : ∀ γ ∈ Ψ, σ γ = σ' γ) :
-    twistInner Ψ σ ↔ twistInner Ψ σ' := by
-  unfold twistInner
-  constructor
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).symm.trans (hσ γ hγ)⟩
-  · rintro ⟨w, hw, hσ⟩
-    exact ⟨w, hw, fun γ hγ => (h γ hγ).trans (hσ γ hγ)⟩
-
-private theorem lqKindE_k0pMul_getD (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
-    (k0pMul a b).getD i 0 = a.getD (b.getD i 0) 0 := by
-  induction b generalizing i with
-  | nil => simp at hi
-  | cons x xs ih =>
-      cases i with
-      | zero => rfl
-      | succ i =>
-          have hi' : i < xs.length := by simpa using hi
-          show (xs.map (fun i => a.getD i 0)).getD i 0 = a.getD (xs.getD i 0) 0
-          exact ih hi'
-
-private theorem lqKindE_k0pPow_go (a : List ℕ) (f : ℕ) (acc : List ℕ) :
-    k0pPow.go a f acc = acc.map ((fun j => a.getD j 0)^[f]) := by
-  induction f generalizing acc with
-  | zero => simp only [k0pPow.go, Function.iterate_zero, List.map_id]
-  | succ f ih =>
-      rw [show k0pPow.go a (f+1) acc = k0pPow.go a f (k0pMul a acc) from rfl, ih]
-      unfold k0pMul
-      rw [List.map_map]
-      congr 1
-
 private theorem lqKindE_k0pPow_getD (a : List ℕ) (n : ℕ) {i : ℕ} (hi : i < a.length) :
     (k0pPow a n).getD i 0 = (fun j => a.getD j 0)^[n] i := by
   rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lqKindE_k0pPow_go,
     k0pId, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
-
-omit [CharP Omega 2] in
-private theorem lqKindE_rho_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
-    (i : Fin A.row.diagram.marks.length) :
-    (fun j => A.row.rho.getD j 0)^[n] i.val = (A.row.nodePerm^[n] i).val := by
-  induction n generalizing i with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, A.row.rho_apply, Function.iterate_succ_apply']
 
 omit [CharP Omega 2] in
 private theorem lqKindE_k0pPow_getD_nodePerm (A : K0LangMark Omega lab p R I phi) (n : ℕ)
@@ -235,28 +130,6 @@ private theorem lqKindE_li_z {τ : Tag} {ι : Type} [Fintype ι]
   have := h (fun i => ((g i : ℤ) : ℚ)) hcast i
   exact_mod_cast this
 
-private theorem lqKindE_iform_iterate {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (n : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform (((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) x)
-      (((S.ρ : (Fin τ.rank → ℤ) → _)^[n]) y) = iform x y := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', S.frob.iform_eq, ih]
-
-private theorem lqKindE_k0pPow_length (a : List ℕ) (n : ℕ) :
-    (k0pPow a n).length = a.length := by
-  rw [show k0pPow a n = k0pPow.go a n (k0pId a.length) from rfl, lqKindE_k0pPow_go]
-  simp [k0pId]
-
-private theorem lqKindE_symmetrizer_one {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    (k : Fin τ.rank) : τ.symmetrizer k k = 1 := by
-  rcases hτ with rfl | rfl | rfl <;> fin_cases k <;> decide
-
-private theorem lqKindE_mark_pos (T : GGKacType) (i : Fin (k0DiagOf T).marks.length) :
-    0 < (k0DiagOf T).marks.getD i.val 0 := by
-  cases T <;> fin_cases i <;> decide
-
 omit [CharP Omega 2] in
 private theorem lqKindE_marks_length (A : K0LangMark Omega lab p R I phi) :
     (k0DiagOf A.row.T).marks.length = A.tau.rank + 1 := by
@@ -267,23 +140,7 @@ omit [CharP Omega 2] in
 private theorem lqKindE_weighted_sum (A : K0LangMark Omega lab p R I phi) :
     (∑ i : Fin (k0DiagOf A.row.T).marks.length,
       (k0DiagOf A.row.T).marks.getD i.val 0 * A.row.s.getD i.val 0) = p :=
-  ggKacShVecs_sum _ _ _ A.row.s_mem
-
-omit [CharP Omega 2] in
-private theorem lqKindE_a_eq_zeta_kacMu (A : K0LangMark Omega lab p R I phi) :
-    A.a = fun j => A.zeta ^ A.kacMu j := by
-  funext j
-  have hi : j.val + 1 < A.row.diagram.marks.length := by
-    show j.val + 1 < (k0DiagOf A.row.T).marks.length
-    rw [lqKindE_marks_length A]
-    omega
-  let i : Fin A.row.diagram.marks.length := ⟨j.val + 1, hi⟩
-  have hstd : A.nodeMap (Pi.single i 1) = Pi.single j 1 := A.node_std i j rfl
-  calc A.a j = rootChar A.a (Pi.single j 1) := (rootChar_single A.a j).symm
-    _ = rootChar A.a (A.nodeMap (Pi.single i 1)) := by rw [hstd]
-    _ = A.zeta ^ (A.row.s.getD i.val 0) := A.node_eval i
-    _ = A.zeta ^ A.kacMu j := by
-      simp [K0LangMark.kacMu, i]
+  k0patVecs_sum _ _ _ A.row.s_mem
 
 omit [CharP Omega 2] in
 private theorem lqKindE_a_eq_one_of_nodes (A : K0LangMark Omega lab p R I phi)
@@ -291,7 +148,7 @@ private theorem lqKindE_a_eq_one_of_nodes (A : K0LangMark Omega lab p R I phi)
       A.row.s.getD (j.val + 1) 0 = 0 ∨ A.row.s.getD (j.val + 1) 0 = p) :
     A.a = 1 := by
   funext j
-  have hj := congrFun (lqKindE_a_eq_zeta_kacMu A) j
+  have hj := congrFun (GGK0MarkedKacIface1587.k0_a_eq_zeta_kacMu A) j
   simp only [K0LangMark.kacMu, zpow_natCast] at hj
   rw [hj]
   rcases h j with h0 | hp
@@ -317,7 +174,7 @@ private theorem lqKindE_s_zero_of_p_zero (A : K0LangMark Omega lab p R I phi) (h
   have hterm : (k0DiagOf A.row.T).marks.getD k.val 0 * A.row.s.getD k.val 0 = 0 :=
     Nat.eq_zero_of_le_zero hle
   rcases Nat.mul_eq_zero.1 hterm with h | h
-  · have := lqKindE_mark_pos A.row.T k; omega
+  · have := lk0xlqroots_marks_pos A.row.T k; omega
   · exact h
 
 omit [CharP Omega 2] in
@@ -345,7 +202,7 @@ private theorem lqKindE_s_le_p (A : K0LangMark Omega lab p R I phi)
       (k0DiagOf A.row.T).marks.getD k.val 0 * A.row.s.getD k.val 0)
     (fun _ _ => Nat.zero_le _) (Finset.mem_univ ⟨i, hi⟩)
   rw [hsum] at hle
-  have hmark := lqKindE_mark_pos A.row.T ⟨i, hi⟩
+  have hmark := lk0xlqroots_marks_pos A.row.T ⟨i, hi⟩
   calc A.row.s.getD i 0 = 1 * A.row.s.getD i 0 := (one_mul _).symm
     _ ≤ (k0DiagOf A.row.T).marks.getD i 0 * A.row.s.getD i 0 := Nat.mul_le_mul_right _ hmark
     _ ≤ p := hle
@@ -374,7 +231,7 @@ private theorem lqKindE_s_eq_p_others (A : K0LangMark Omega lab p R I phi)
     have hmul : (k0DiagOf A.row.T).marks.getD i 0 * p ≤ 1 * p := by
       rwa [one_mul]
     have hle1 := Nat.le_of_mul_le_mul_right hmul hp
-    have hmark : 0 < (k0DiagOf A.row.T).marks.getD i 0 := lqKindE_mark_pos A.row.T I
+    have hmark : 0 < (k0DiagOf A.row.T).marks.getD i 0 := lk0xlqroots_marks_pos A.row.T I
     omega
   have hterm : (k0DiagOf A.row.T).marks.getD i 0 * A.row.s.getD i 0 = p := by
     rw [hm1, hsp, one_mul]
@@ -394,7 +251,7 @@ private theorem lqKindE_s_eq_p_others (A : K0LangMark Omega lab p R I phi)
   have hfk : (k0DiagOf A.row.T).marks.getD k.val 0 * A.row.s.getD k.val 0 = 0 :=
     hk0 k (Finset.mem_erase.2 ⟨hne, Finset.mem_univ k⟩)
   rcases Nat.mul_eq_zero.1 hfk with h1 | h1
-  · exact absurd h1 (ne_of_gt (lqKindE_mark_pos A.row.T k))
+  · exact absurd h1 (ne_of_gt (lk0xlqroots_marks_pos A.row.T k))
   · exact h1
 
 omit [CharP Omega 2] in
@@ -432,50 +289,6 @@ private theorem lqKindE_s_lt (A : K0LangMark Omega lab p R I phi) (i : ℕ) :
     rw [h0]
     exact lqKindE_zero_lt A
 
-private theorem lqKindE_rootChar_zsmul_aux {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (k : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (k • v) = rootChar a v ^ k := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul]
-  exact Finset.prod_congr rfl fun i _ => by rw [mul_comm]
-
-private theorem lqKindE_p_odd (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) : Odd p := by
-  rcases Nat.even_or_odd p with heven | hodd
-  · exfalso
-    obtain ⟨m, hm⟩ := heven
-    have hm_pos : 0 < m := by
-      rcases Nat.eq_zero_or_pos m with rfl | h
-      · rw [hm] at hp; simp at hp
-      · exact h
-    let u : Omegaˣ := A.zeta ^ m
-    have hu2 : u ^ 2 = 1 := by
-      dsimp [u]
-      rw [← pow_mul, show m * 2 = p by omega]
-      have h : A.zeta ^ orderOf A.zeta = 1 := pow_orderOf_eq_one A.zeta
-      rwa [A.zeta_order] at h
-    have hu1 : u = 1 := by
-      apply Units.ext
-      have hu2' : ((u : Omega)) ^ 2 = 1 := by
-        have := congrArg (fun x : Omegaˣ => (x : Omega)) hu2
-        simpa [Units.val_pow_eq_pow_val] using this
-      have hsq : ((u : Omega) - 1) ^ 2 = 0 := by
-        have h := sub_pow_char (u : Omega) (1 : Omega) (p := 2)
-        rw [h, hu2']
-        norm_num
-      have h : (u : Omega) - 1 = 0 := sq_eq_zero_iff.mp hsq
-      exact sub_eq_zero.mp h
-    have hdvd : p ∣ m := by
-      dsimp [u] at hu1
-      rw [← A.zeta_order, orderOf_dvd_iff_pow_eq_one]
-      exact hu1
-    have : p ≤ m := Nat.le_of_dvd hm_pos hdvd
-    omega
-  · exact hodd
-
-private theorem lqKindE_hcop (A : K0LangMark Omega lab p R I phi) (hp : 0 < p) :
-    Nat.Coprime p A.setup.D.q := by
-  rw [A.q_eq]
-  exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr (lqKindE_p_odd A hp))
-
 private theorem lqKindE_s_nodePerm_eq_zero_iff (A : K0LangMark Omega lab p R I phi)
     (i : Fin A.row.diagram.marks.length) :
     A.row.s.getD (A.row.nodePerm i).val 0 = 0 ↔ A.row.s.getD i.val 0 = 0 := by
@@ -491,7 +304,7 @@ private theorem lqKindE_s_nodePerm_eq_zero_iff (A : K0LangMark Omega lab p R I p
     rw [← A.frob_roots γ_i hγ_i]
     exact A.frob_nodes i
   have hchar := A.setup.frob.rootChar_eq A.a A.a_torus γ_i hγ_i
-  rw [hρ, lqKindE_rootChar_zsmul_aux] at hchar
+  rw [hρ, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul] at hchar
   rw [A.node_eval i, A.node_eval (A.row.nodePerm i)] at hchar
   have hchar_int : A.zeta ^ ((s_pi : ℤ) * ε) = A.zeta ^ ((s_i : ℤ) * q) := by
     dsimp only [s_i, s_pi, q, ε]
@@ -505,7 +318,7 @@ private theorem lqKindE_s_nodePerm_eq_zero_iff (A : K0LangMark Omega lab p R I p
     rwa [h_eq] at hdvd_order
   have hcop : Nat.Coprime p q := by
     dsimp only [q]
-    exact lqKindE_hcop A (lqKindE_zero_lt A)
+    exact K0Normal.hcop_aux A (lqKindE_zero_lt A)
   have hs_i_lt : (s_i : ℤ) < p := by
     dsimp only [s_i]
     exact_mod_cast lqKindE_s_lt A i.val
@@ -791,7 +604,7 @@ private theorem lqKindE_iterate_mem (A : K0LangMark Omega lab p R I phi) (P : K0
       rcases Finset.mem_union.mp hi with h | h
       · exact (hb.2.2 i.val (List.mem_toFinset.mp h)).2
       · rw [Finset.mem_singleton.mp h]; exact hzzero
-    have hsum := ggKacShVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
+    have hsum := k0patVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
     have hsum0 : (∑ i : Fin (k0DiagOf A.row.T).marks.length,
         (k0DiagOf A.row.T).marks.getD i.val 0 * A.row.s.getD i.val 0) = 0 := by
       apply Finset.sum_eq_zero
@@ -1094,7 +907,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     simpa [α] using h
   have hqC : ∀ i j : Fin 6, lqKindE_C (q i) (q j) = lqKindE_C i j := by
     intro i j
-    have h := lqKindE_iform_iterate A.setup s (α i) (α j)
+    have h := HardMathSupport.Timmesfeld.LangTorus.iform_rho_iterate A.setup s (α i) (α j)
     rw [hσi i, hσi j] at h
     rw [iform_smul_left, iform_smul_right] at h
     have he2 : A.epsilon^s * A.epsilon^s = 1 := by
@@ -1165,7 +978,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
       · exact Or.inl (by rw [← A.tau_eq, h]; rfl)
       · exact Or.inr (Or.inl (by rw [← A.tau_eq, h]; rfl))
       · exact Or.inr (Or.inr (by rw [← A.tau_eq, h]; rfl))
-    rw [lqKindE_symmetrizer_one htau k]
+    rw [lqKindA_symm_one htau k]
     norm_num
   have hqnode : ∀ i : Fin 6, ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s])
       (α i) = A.epsilon^s • α (q i) := hσi
@@ -1317,7 +1130,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
           obtain ⟨k, hk⟩ := hlabNsurj i hi
           rw [← hk]
           have hkey : (k0pMul rk rk).getD (labN k) 0 = rk.getD (rk.getD (labN k) 0) 0 := by
-            rw [lqKindE_k0pMul_getD rk rk (by rw [hrklen]; exact hloblt k)]
+            rw [GGK0MarkedKacIface1587.k0pMul_getD rk rk (by rw [hrklen]; exact hloblt k)]
           rw [hkey, hrk_lab k, hrk_lab (q k), hqq k]
       rw [ho2]
       rw [lqKindE_bridge_arith hd12 A.epsilon_eq (Or.inr rfl)]
@@ -1328,7 +1141,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     ·
       have hslen : componentOrbitLength A.setup.ρ Ψ = s := by rw [hΨ, P.orbit_length j, hs]
       rw [hslen]
-      refine (lqKindE_twistInner_congr (σ := ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]))
+      refine (TableCRes.twistInner_congr (σ := ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]))
         (σ' := (φ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))) hφρ).mpr ?_
       refine ⟨1, Subgroup.one_mem _, ?_⟩
       have hφ1 : ∀ i : Fin 6, φ (α i) = α i := by
@@ -1411,7 +1224,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         · intro n y _ hy
           have h1 : w • (n • y) = n • (w • y) := (smul_comm (n:ℤ) w y).symm
           rw [h1, hy, map_zsmul]
-      refine (lqKindE_twistInner_congr (σ := ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]))
+      refine (TableCRes.twistInner_congr (σ := ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]))
         (σ' := (φ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))) hφρ).mpr ?_
       refine ⟨w, hclosure_sub hw, fun γ hγ => ?_⟩
       exact (hwfixspan γ (hspanα γ hγ)).symm
@@ -1425,7 +1238,7 @@ theorem lq_kind_E6 (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
         · exact Or.inr ⟨hqfl, he⟩
         · exact absurd (hbridge.mpr (Or.inr ⟨hqfl, he⟩)) htwne
     have hnot : ¬ twistInner Ψ ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[s]) := by
-      rw [lqKindE_twistInner_congr hφρ]
+      rw [TableCRes.twistInner_congr hφρ]
       rcases hqouter with ⟨hq1, he⟩ | ⟨hqfl, he⟩
       · have hval : iform μ (φ.toAddMonoidHom μ - μ) = -24 := by
           have hφμ : φ μ = -μ := by

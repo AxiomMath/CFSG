@@ -20,8 +20,8 @@ theorem eq_of_le_sup (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : EtaMeets 
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
     obtain ⟨η, hη, rfl⟩ := id hW
     exact habel η hη
-  have hT2 := isPGroup_of_mem_RSet hT.1
-  have hT'2 := isPGroup_of_mem_RSet hT'.1
+  have hT2 := isPGroup_of_mem_rSet hT.1
+  have hT'2 := isPGroup_of_mem_rSet hT'.1
   have hNX := normalizer_le_normalizer_OCW W
   have hB2 : IsPGroup 2 ↥(T' ⊔ W) := IsPGroup.to_sup_of_normal_right' hT'2 hW2 hT'.2
   have hBN : T' ⊔ W ≤ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=

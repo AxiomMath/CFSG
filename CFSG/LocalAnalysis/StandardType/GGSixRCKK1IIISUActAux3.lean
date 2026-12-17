@@ -231,9 +231,9 @@ theorem rckSUc_det_g_mul_sigma (hk : 4 ≤ k) (B : Matrix (Fin k) (Fin k) SUF)
   have hne := rckSUc_det_g_ne_zero hk B hB hBN
   have h3 : (rckSUc_g hk B).det ^ 3 = 1 := by
     have h := FiniteField.pow_card_sub_one_eq_one (rckSUc_g hk B).det hne
-    rw [← Nat.card_eq_fintype_card, rckSUc_card] at h
+    rw [← Nat.card_eq_fintype_card, su_card] at h
     simpa using h
-  rw [rckSUc_sigma_apply,
+  rw [su_sigma_apply,
     show (rckSUc_g hk B).det * (rckSUc_g hk B).det ^ 2 = (rckSUc_g hk B).det ^ 3 by ring]
   exact h3
 

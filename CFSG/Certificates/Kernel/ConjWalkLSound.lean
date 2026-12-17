@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.ConjWalkL
 public import CFSG.Certificates.Kernel.ConjWalkSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem walkLAux_sound (h0 : x0 ∈ H) (h1 : x1 ∈ H) (hX0 : Rp n X0 x0) (hX0I 
       · exact ⟨x0 * g, H.mul_mem h0 hg, conj x0 ▸ rp_cjP hX0 hX0I hpar⟩
     obtain ⟨g', hg', hC'⟩ := hnew (Nat.beq (Nat.land r 1) 0)
     rw [keyL_eq hps hC'] at hbit hw
-    have hk := testBit_of_land hbit
+    have hk := fld_one_eq_zero hbit
     have hnot : kapL n ps (g' * t * g'⁻¹) ∉ L.map fun g => kapL n ps (g * t * g⁻¹) := by
       intro hm
       rw [← hS] at hm
@@ -82,7 +83,7 @@ theorem walkLAux_sound (h0 : x0 ∈ H) (h1 : x1 ∈ H) (hX0 : Rp n X0 x0) (hX0I 
         · exact hg'
         · exact hL x hx)
       (by rw [List.map_cons]; exact List.nodup_cons.2 ⟨hnot, hnd⟩)
-      (fun k => by rw [testBit_lor_one, hS, List.map_cons, List.mem_cons]; exact or_comm)
+      (fun k => by rw [testBit_set, hS, List.map_cons, List.mem_cons]; exact or_comm)
     refine ⟨L', hL', hnd', ?_⟩
     rw [hlen, List.length_cons, List.length_cons]
     omega
@@ -102,7 +103,7 @@ theorem walkKL_sound {T : ℕ} {recs : List ℕ} (h0 : x0 ∈ H) (h1 : x1 ∈ H)
     (fun k => by
       rw [show Nat.shiftLeft 1 (kapL n ps ((1 : Γ) * t * (1 : Γ)⁻¹)) =
         Nat.lor 0 (Nat.shiftLeft 1 (kapL n ps ((1 : Γ) * t * (1 : Γ)⁻¹))) from
-        (Nat.zero_or _).symm, testBit_lor_one, Nat.zero_testBit]
+        (Nat.zero_or _).symm, testBit_set, Nat.zero_testBit]
       simp)
   refine ⟨L, hL, ?_, by rw [hlen, List.length_singleton, Nat.add_comm]⟩
   have e : (L.map fun g => kapL n ps (g * t * g⁻¹)) =

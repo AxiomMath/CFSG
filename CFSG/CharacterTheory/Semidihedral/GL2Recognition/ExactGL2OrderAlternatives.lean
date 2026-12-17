@@ -186,7 +186,7 @@ theorem exact_GL2_centralizer_order_alternatives_core {G : Type} [Group G] [Fint
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hu]
   have hφconj : ∀ j, ∀ x g : G23, φ j (x * g * x⁻¹) = φ j g := fun j =>
-    GL2OddKernel.blocksIrr_conj (hφirr j)
+    LyonsUnitaryFour.blocksIrr_conj (hφirr j)
   obtain ⟨β₀, hβ₀, hβ₀z⟩ := GL2ScaledOrders.exists_noncentral_involution π.toMonoidHom
     π.surjective hN
   have hr1 : Nat.card π.toMonoidHom.ker / Nat.card (π.toMonoidHom.ker ⊓
@@ -283,7 +283,7 @@ theorem exact_GL2_centralizer_order_alternatives_core {G : Type} [Group G] [Fint
   have hsign : ∀ e : ℤ, (e = 1 ∨ e = -1) → ((e : ℂ)) ^ 2 = 1 := by
     rintro e (rfl | rfl) <;> norm_num
   have hidx0 : (C.index : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Subgroup.index_ne_zero_of_finite)
-  have hS0 := involution_class_sum_square hinv ht (principal_mem_blocksIrr G)
+  have hS0 := involution_class_sum_square hinv ht (DirectProduct.one_mem_blocksIrr G)
   have hS1 := involution_class_sum_square hinv ht χ₁.2
   have hS2 := involution_class_sum_square hinv ht χ₂.2
   have hS5 := involution_class_sum_square hinv ht χ₅.2

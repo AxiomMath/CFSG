@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.HardMathSupport.Lang.D4Three.UnitLayers
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3FPair
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 
@@ -16,11 +17,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] [Finite K]
 
-
-theorem permLattice_add' {τ : Tag} (π : Equiv.Perm (Fin τ.rank)) (v w : Fin τ.rank → ℤ) :
-    permLattice π (v + w) = permLattice π v + permLattice π w := by
-  ext j
-  simp [permLattice]
 
 theorem coord_rel {α : MulAut ↥(adjointGroup Tag.D4 K)} (la : LayerAct Tag.D4 α (1 : K ≃+* K))
     {p : Equiv.Perm (D4Idx)}
@@ -247,12 +243,6 @@ theorem claim_three {A : Subgroup ↥(adjointGroup Tag.D4 K)} (hA0 : A ≤ unitN
   show rootCoord hpos (w : ModGL Tag.D4 K) = 0
   rw [← pc_of_pos hpos, hδ]
   exact hpc
-
-theorem two_ne_zero_of_char3 [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have : (1 : K) = 0 := by linear_combination h3 - h
-  exact one_ne_zero this
 
 theorem claim_two [CharP K 3] {α : MulAut ↥(adjointGroup Tag.D4 K)}
     (la : LayerAct Tag.D4 α (1 : K ≃+* K)) {p : Equiv.Perm D4Idx}

@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.QuasisimpleMulEquiv
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,26 +27,16 @@ variable {R R' : Type} [Group R] [Group R']
     (∃ U : Subgroup R, U ≠ ⊥ ∧ IsPGroup 2 U ∧ A ≤ Subgroup.normalizer (U : Set R)) →
     ∀ a ∈ A, a ≠ 1 → ∀ D : Subgroup R, EltHyp a D → EltConcl p A D
 
-theorem mem_centralizer_map_iff (φ : R ≃* R') {a : R} {c : R'} :
-    c ∈ Subgroup.centralizer ({φ a} : Set R') ↔
-      φ.symm c ∈ Subgroup.centralizer ({a} : Set R) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (commute_iff_eq _ _).2 (by simpa using congrArg φ.symm h)
-  · intro h
-    exact (commute_iff_eq _ _).2 (by simpa using congrArg φ h)
-
 theorem eltHyp_map (φ : R ≃* R') {a : R} {D : Subgroup R} (h : EltHyp a D) :
     EltHyp (φ a) (D.map φ.toMonoidHom) := by
   obtain ⟨hDC, hDn, hDq⟩ := h
   refine ⟨fun x hx => ?_, fun c hc x hx => ?_,
     (CFSG.IsQuasisimple.congr (D.equivMapOfInjective φ.toMonoidHom φ.injective)).1 hDq⟩
   · rw [Subgroup.mem_map_equiv] at hx
-    rw [mem_centralizer_map_iff]
+    rw [mem_centralizer_singleton_map_iff]
     exact hDC hx
   · rw [Subgroup.mem_map_equiv] at hx ⊢
-    rw [mem_centralizer_map_iff] at hc
+    rw [mem_centralizer_singleton_map_iff] at hc
     rw [map_mul, map_mul, map_inv]
     exact hDn _ hc _ hx
 

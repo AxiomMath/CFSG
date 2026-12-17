@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapCT
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +29,7 @@ theorem unitsRange_facts (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f) {σ : K →+*
       Odd (Nat.card (Units.map (algebraMap k K).toMonoidHom).range) ∧
       (∀ c ∈ (Units.map (algebraMap k K).toMonoidHom).range,
         Units.map σ.toMonoidHom c = c) ∧ ∀ c : k, σ (algebraMap k K c) = algebraMap k K c := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have hσι : ∀ c : k, σ (algebraMap k K c) = algebraMap k K c := fun c =>
     (sigma_eq_self_iff hk hσ _).2 ⟨c, rfl⟩
   have h4 : 4 ≤ Nat.card k := by
@@ -58,9 +61,9 @@ theorem false_of_swapRow_2E6 (hset : SeitzSetting G L) (hf2 : 2 ≤ f) (hk : Nat
         (neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .Y)) :
     False := by
   have : Finite K := finite_of_card hK
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow
     (show Nat.card K = 2 ^ (2 * f) by rw [hK, ← pow_mul, mul_comm])
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   set A := (Units.map (algebraMap k K).toMonoidHom).range with hAdef
   obtain ⟨hA3, hAo, hA, hσι⟩ := unitsRange_facts (K := K) hf2 hk hσ
   have h4 : 4 ≤ Nat.card k := by
@@ -71,7 +74,7 @@ theorem false_of_swapRow_2E6 (hset : SeitzSetting G L) (hf2 : 2 ≤ f) (hk : Nat
   have hL := SeitzQ2.isSimpleGroup_of_seitzSetting hset
   have hZ := hset.center_eq_bot
   have hOut := (outer_solvable_and_center_eq_bot_twistedE6 hK σ e).1
-  have htL := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htL := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨G₁, hqs, -, h₁₂, hδL, hsurj, hpieces⟩ :=
     exists_swapFactor_2E6 e A hL hZ hA3 hAo hA (algebraMap k K) hσι h4 htL htt hX hY

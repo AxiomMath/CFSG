@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwHSModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHS
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.QuasithinUnique.Id2519.SporHS
 open CFSG.QuasithinUnique.Id2519.HSAut
 open CFSG.Sporadic.SmallOddCore
 open CFSG.Sporadic.Schreier
-
-private theorem tw_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem twHSFusion_holds :
     TwHSFusion := by
@@ -44,7 +40,7 @@ theorem twHSFusion_holds :
       simpa [hτ1] using hg.symm
     have hconj' : MulAut.conj (θ b) = 1 := by
       have h := congrArg (MulAut.congr θ) hconj
-      rwa [tw_congr_conj θ b, map_one] at h
+      rwa [congr_conj_eq θ b, map_one] at h
     have hθb1 : (⟨θ b, hPR (θ b).2⟩ : hsR) = 1 :=
       eAut.injective (by rw [← heAut_conj, hconj', map_one])
     have hθb_eq : θ b = 1 := by
@@ -139,7 +135,7 @@ theorem twHSFusion_holds :
       set θg : MulAut hsP := MulAut.congr θ g with hθg
       have hg' : θg * α * θg⁻¹ = α * MulAut.conj (θ b) := by
         have h := congrArg (MulAut.congr θ) hg
-        simp only [map_mul, map_inv, tw_congr_conj] at h
+        simp only [map_mul, map_inv, congr_conj_eq] at h
         rwa [← hα, ← hθg] at h
       have heAutx : eAut x = α := by
         apply MulEquiv.ext

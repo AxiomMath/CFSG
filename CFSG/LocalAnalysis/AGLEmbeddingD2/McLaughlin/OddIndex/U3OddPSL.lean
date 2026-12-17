@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddCountSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -88,34 +93,6 @@ theorem pslMk_eq_one_iff {K : Type} [Field K] {x : SL(2, K)} :
     pslMk K x = 1 ↔ x ∈ Subgroup.center SL(2, K) :=
   QuotientGroup.eq_one_iff x
 
-theorem center_mul_self {K : Type} [Field K] {c : SL(2, K)} (hc : c ∈ Subgroup.center SL(2, K)) :
-    c * c = 1 := by
-  obtain ⟨r, hr, hrc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hc
-  rw [Fintype.card_fin, sq] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hrc, ← map_mul, hr, map_one]
-  rfl
-
-theorem mem_normalizer_zpowers_of_conj_mem {G : Type*} [Group G] {a x : G}
-    (h1 : x * a * x⁻¹ ∈ Subgroup.zpowers a) (h2 : x⁻¹ * a * x ∈ Subgroup.zpowers a) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 n
-  · intro hy
-    have : x⁻¹ * (x * y * x⁻¹) * x ∈ Subgroup.zpowers a := by
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hy
-      rw [← hn]
-      have h3 := conj_zpow (a := x⁻¹) (b := a) (i := n)
-      rw [inv_inv] at h3
-      rw [← h3]
-      exact Subgroup.zpow_mem _ h2 n
-    rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-
 theorem mem_normalizer_of_psl_normalizer {K : Type} [Field K] {d x : SL(2, K)} (hd : d ^ 3 = 1)
     (hx : pslMk K x ∈ Subgroup.normalizer ((Subgroup.zpowers (pslMk K d) : Subgroup _) : Set _)) :
     x ∈ Subgroup.normalizer ((Subgroup.zpowers d : Subgroup SL(2, K)) : Set SL(2, K)) := by
@@ -145,7 +122,7 @@ theorem mem_normalizer_of_psl_normalizer {K : Type} [Field K] {d x : SL(2, K)} (
         _ = 1 := h4
     rw [he, hc1, mul_one]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers d) n
-  refine mem_normalizer_zpowers_of_conj_mem (key x hx) ?_
+  refine mem_normalizer_zpowers_of_conj (key x hx) ?_
   have := key x⁻¹ (by rw [map_inv]; exact Subgroup.inv_mem _ hx)
   simpa using this
 
@@ -161,7 +138,7 @@ theorem map_mem_normalizer_zpowers {G H : Type*} [Group G] [Group H] (φ : G →
       (((Subgroup.mem_normalizer_iff.1 hy) a).1 (Subgroup.mem_zpowers a))
     rw [← map_inv, ← map_mul, ← map_mul, ← hn, map_zpow]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) n
-  refine mem_normalizer_zpowers_of_conj_mem (key x hx) ?_
+  refine mem_normalizer_zpowers_of_conj (key x hx) ?_
   have := key x⁻¹ (Subgroup.inv_mem _ hx)
   simpa using this
 
@@ -213,10 +190,6 @@ theorem center_eq_zpowers_negOne : Subgroup.center SL(2, K) = Subgroup.zpowers (
   · rw [Subgroup.zpowers_le]
     exact negOne_mem_center
 
-theorem card_center_sl2 (h2 : (2 : K) ≠ 0) : Nat.card (Subgroup.center SL(2, K)) = 2 := by
-  rw [center_eq_zpowers_negOne, Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two, negOne_mul_self]) (negOne_ne_one h2)
-
 theorem card_eq_two_mul_card_map_pslMk [Finite K] (h2 : (2 : K) ≠ 0) (W : Subgroup SL(2, K))
     (hneg : negOne K ∈ W) : Nat.card W = 2 * Nat.card (W.map (pslMk K)) := by
   set φ : W →* PSL2MatrixGroup K := (pslMk K).comp W.subtype with hφ
@@ -231,7 +204,7 @@ theorem card_eq_two_mul_card_map_pslMk [Finite K] (h2 : (2 : K) ≠ 0) (W : Subg
     rw [center_eq_zpowers_negOne, Subgroup.zpowers_le]
     exact hneg
   rw [hker, hrange, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-    card_center_sl2 h2] at h
+    natCard_center_sl2_eq_two h2] at h
   exact h.symm
 
 end Center
@@ -309,7 +282,7 @@ include hp2 in
 theorem two_ne_zero_fixedSubfield : (2 : fixedSubfield F p f) ≠ 0 := by
   intro h
   have := congrArg (fun x : fixedSubfield F p f => (x : F)) h
-  exact two_ne_zero_of_char_ne_two hp2 (by simpa using this)
+  exact RankThree.PartOne.Census3.two_ne_zero_of_charP hp2 (by simpa using this)
 
 include hF hp2 in
 theorem card_inf_range_embSU_eq (W : Subgroup (SU (unitaryInvolution F p f) 3))

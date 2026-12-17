@@ -28,7 +28,6 @@ public import CFSG.Sporadic.ThSchreier.GlobalIndexBase
 public import CFSG.Sporadic.ThSchreier.RowInputs
 public meta import Certificates.Data.CFSGNative.Th.Base
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerInputs
-public meta import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public meta import CFSG.Sporadic.Th.Max3.PacketBase
 public import CFSG.Sporadic.ThSchreier.UASpaceInputs
 public meta import CFSG.Sporadic.ThSchreier.CentralizerDataBase
@@ -49,12 +48,6 @@ public meta import CFSG.Sporadic.ThSchreier.Enc8
 namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem inner_eq_top_of_allInner {K : Type*} [Group K]
-    (h : ∀ α : MulAut K, ∃ x : K, α = MulAut.conj x) : inner K = ⊤ := by
-  refine eq_top_iff.2 fun α _ => ?_
-  obtain ⟨x, rfl⟩ := h α
-  exact ⟨x, rfl⟩
 
 theorem inner_eq_top_of_equiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
     (h : inner L = ⊤) : inner K = ⊤ := by

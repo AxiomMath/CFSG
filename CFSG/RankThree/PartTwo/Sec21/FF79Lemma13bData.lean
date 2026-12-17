@@ -67,7 +67,7 @@ theorem Data.of_hyp [Finite G] (hK : FF79KTypeLn) (hN : FF79KTypeLnNorm) {n : �
   have hB0syl : IsSylowOf 3 (B ⊓ J) J := by
     refine isSylowOf_inf_normal hB hJC fun g hg j hj => hnormJ g ?_ j hj
     left
-    have := mem_cen_iff'.mp hg
+    have := mem_cen_iff.mp hg
     calc g * b * g⁻¹ = b * g * g⁻¹ := by rw [this]
       _ = b := by group
   have : IsElementaryAbelian 3 ↥B := hE.1

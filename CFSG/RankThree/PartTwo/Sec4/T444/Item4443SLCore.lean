@@ -57,11 +57,9 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -77,23 +75,11 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3008
@@ -104,6 +90,21 @@ import Certificates.Certificate3083
 import Certificates.Certificate3951
 import Certificates.Certificate8033
 import Certificates.Certificate9130
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -127,43 +128,6 @@ structure CoreHyp (A I L : Subgroup X) : Prop where
   inner : ∀ a ∈ A, ∃ i ∈ I, ∀ x ∈ I, a * x * a⁻¹ = i * x * i⁻¹
   mem_of_mem_centralizer : ∀ y ∈ Subgroup.centralizer (A : Set X), y ^ 3 = 1 → y ∈ A
   shape : IsZ3L34OrHeisSL34 ↥(A ⊔ L)
-
-omit [Finite X] in
-theorem inf_centralizer_eq_map_center (I : Subgroup X) :
-    I ⊓ Subgroup.centralizer (I : Set X) = (Subgroup.center I).map I.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hx, hxc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun w => ?_, rfl⟩
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hxc (w : X) w.2
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have := Subgroup.mem_center_iff.mp hy ⟨w, hw⟩
-    exact congrArg Subtype.val this
-
-omit [Finite X] in
-theorem card_sup_mul_card_inf {H K : Subgroup X} (hHK : H ≤ Subgroup.normalizer (K : Set X)) :
-    Nat.card (H ⊔ K : Subgroup X) * Nat.card (H ⊓ K : Subgroup X) =
-      Nat.card H * Nat.card K := by
-  set N := Subgroup.normalizer (K : Set X)
-  have hKN : K ≤ N := Subgroup.le_normalizer
-  have : (K.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h1 := Subgroup.relIndex_mul_card (H := K.subgroupOf N) (K := H.subgroupOf N ⊔ K.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := K.subgroupOf N) (K := H.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right :
-    K.subgroupOf N ≤ H.subgroupOf N ⊔ K.subgroupOf N)] at h1
-  rw [inf_comm] at h2
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : H.subgroupOf N ⊔ K.subgroupOf N = (H ⊔ K).subgroupOf N :=
-    (Subgroup.subgroupOf_sup hHK hKN).symm
-  have hinf : H.subgroupOf N ⊓ K.subgroupOf N = (H ⊓ K).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hHK hKN), hc K hKN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hHK), hc H hHK] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem shape_sup {A L : Subgroup X} (hA : Late.IsE27 A)
     (hAL : A ≤ Subgroup.normalizer (L : Set X)) (hLp : Group.IsPerfect L)
@@ -245,7 +209,7 @@ theorem exists_two_generators {A Z : Subgroup X} (hZA : Z ≤ A) (hZ : Nat.card 
     (hA : Nat.card A = 27) :
     ∃ a₁ ∈ A, ∃ a₂ ∈ A, A ≤ Z ⊔ Subgroup.zpowers a₁ ⊔ Subgroup.zpowers a₂ := by
   have hZA' : Z < A := lt_of_le_of_ne hZA fun heq => by rw [heq, hA] at hZ; norm_num at hZ
-  obtain ⟨a₁, ha₁, ha₁Z⟩ := IsConcreteLE.exists_of_lt hZA'
+  obtain ⟨a₁, ha₁, ha₁Z⟩ := exists_mem_notMem_of_lt hZA'
   set A₁ := Z ⊔ Subgroup.zpowers a₁ with hA₁
   have hA₁A : A₁ ≤ A := sup_le hZA (Subgroup.zpowers_le.mpr ha₁)
   have hZA₁ : Z < A₁ := lt_of_le_of_ne le_sup_left fun heq =>
@@ -254,7 +218,7 @@ theorem exists_two_generators {A Z : Subgroup X} (hZA : Z ≤ A) (hZ : Nat.card 
     nine_le_card_of_lt hZ hZA₁ (hA ▸ Subgroup.card_dvd_of_le hA₁A)
   by_cases heq : A₁ = A
   · exact ⟨a₁, ha₁, a₁, ha₁, heq ▸ le_sup_left⟩
-  · obtain ⟨a₂, ha₂, ha₂A₁⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA₁A heq)
+  · obtain ⟨a₂, ha₂, ha₂A₁⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hA₁A heq)
     refine ⟨a₁, ha₁, a₂, ha₂, ?_⟩
     set A₂ := A₁ ⊔ Subgroup.zpowers a₂ with hA₂
     have hA₂A : A₂ ≤ A := sup_le hA₁A (Subgroup.zpowers_le.mpr ha₂)
@@ -272,39 +236,19 @@ theorem exists_two_generators {A Z : Subgroup X} (hZA : Z ≤ A) (hZ : Nat.card 
     exact (Subgroup.eq_of_le_of_card_ge hA₂A (by rw [hA, h27])).symm.le
 
 omit [Finite X] in
-theorem le_normalizer_centralizer (L : Subgroup X) :
-    L ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
-  fun l hl => Subgroup.mem_normalizer_iff.mpr fun c =>
-    ⟨fun hc => conj_mem_centralizer (Subgroup.le_normalizer hl) hc, fun hc => by
-      have := conj_mem_centralizer (Subgroup.inv_mem _ (Subgroup.le_normalizer hl)) hc
-      simpa [mul_assoc] using this⟩
-
-omit [Finite X] in
-theorem inner_of_mem_sup_centralizer {L : Subgroup X} {g : X}
-    (hg : g ∈ L ⊔ Subgroup.centralizer (L : Set X)) :
-    ∃ m ∈ L, ∀ y ∈ L, g * y * g⁻¹ = m * y * m⁻¹ := by
-  have hg' : g ∈ ((L ⊔ Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right L _ (le_normalizer_centralizer L)] at hg'
-  obtain ⟨m, hm, c, hc, rfl⟩ := hg'
-  refine ⟨m, hm, fun y hy => ?_⟩
-  have hcy : c * y = y * c := (Subgroup.mem_centralizer_iff.mp hc y hy).symm
-  calc m * c * y * (m * c)⁻¹ = m * (c * y) * c⁻¹ * m⁻¹ := by group
-    _ = m * y * m⁻¹ := by rw [hcy]; group
-
-omit [Finite X] in
 theorem card_of_shape {L : Subgroup X}
     (hL : Nonempty (L ≃* projSL 3 (GaloisField 2 2)) ∨
       Nonempty (L ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))) :
     Nat.card L = 20160 * Nat.card (L ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) ∧
       Nat.card (L ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) ∣ 3 := by
-  rw [inf_centralizer_eq_map_center, Subgroup.card_map_of_injective L.subtype_injective]
+  rw [r871shp_inf_centralizer_eq_center_map, Subgroup.card_map_of_injective L.subtype_injective]
   rcases hL with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · have hZ : Subgroup.center L = ⊥ := by
       rw [← Subgroup.map_center_eq e.symm, center_projSL_eq_bot, Subgroup.map_bot]
     rw [hZ, Subgroup.card_bot, Nat.card_congr e.toEquiv, KFacts.L34.card_projSL]
     exact ⟨rfl, one_dvd 3⟩
   · rw [KFacts.L34.card_center_of_mulEquiv e, Nat.card_congr e.toEquiv,
-      KFacts.KS14.card_SL_three_four]
+      RonanK429F.card_SL3_gf4]
     exact ⟨rfl, dvd_rfl⟩
 
 namespace CoreHyp
@@ -315,7 +259,7 @@ include h
 omit [Finite X] in
 theorem card_I : Nat.card I = 60480 := by
   obtain ⟨e⟩ := h.equivSL
-  rw [Nat.card_congr e.toEquiv, KFacts.KS14.card_SL_three_four]
+  rw [Nat.card_congr e.toEquiv, RonanK429F.card_SL3_gf4]
 
 omit [Finite X] in
 theorem isQuasisimple_I : CFSG.IsQuasisimple I := by
@@ -328,7 +272,7 @@ theorem isPerfect_I : Group.IsPerfect I := h.isQuasisimple_I.1
 omit [Finite X] in
 theorem card_center_I : Nat.card (I ⊓ Subgroup.centralizer (I : Set X) : Subgroup X) = 3 := by
   obtain ⟨e⟩ := h.equivSL
-  rw [inf_centralizer_eq_map_center, Subgroup.card_map_of_injective I.subtype_injective]
+  rw [r871shp_inf_centralizer_eq_center_map, Subgroup.card_map_of_injective I.subtype_injective]
   exact KFacts.L34.card_center_of_mulEquiv e
 
 omit [Finite X] in
@@ -342,7 +286,7 @@ theorem eq_or_le_center {K : Subgroup X} (hKI : K ≤ I)
     have : (⟨x, hx⟩ : I) ∈ K.subgroupOf I := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   · right
-    rw [inf_centralizer_eq_map_center]
+    rw [r871shp_inf_centralizer_eq_center_map]
     intro x hx
     exact ⟨⟨x, hKI hx⟩, hcen (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
@@ -354,7 +298,7 @@ theorem pow_three_of_le_I {P : Subgroup X} (hPI : P ≤ I) (hP : IsPGroup 3 P) {
   have hn' : (⟨x, hPI hx⟩ : I) ^ (3 ^ n) = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hn)
   have h3 := pow_three_eq_one_of_mulEquiv e (fun y hy => pow_three_eq_one_of_SL hy)
-    (isPGroup_zpowers_of_pow_eq_one hn')
+    (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hn')
   simpa using congrArg Subtype.val h3
 
 theorem card_le_nine_of_le_I {E : Subgroup X} (hEI : E ≤ I)
@@ -362,7 +306,7 @@ theorem card_le_nine_of_le_I {E : Subgroup X} (hEI : E ≤ I)
   obtain ⟨e⟩ := h.equivSL
   have hr : CFSG.pRank 3 I = 2 := by
     rw [CFSG.RankThree.Asc83Table.pRank_congr e]
-    exact KFacts.L34.pRank_three_specialLinearGroup KFacts.L34.card_galoisField_two_two
+    exact KFacts.L34.pRank_three_specialLinearGroup card_galoisField_two_two
   have := KFacts.KS18.card_inf_le_nine hE hr
   rwa [inf_eq_left.mpr hEI] at this
 
@@ -396,8 +340,8 @@ theorem card_L : Nat.card L = 20160 * Nat.card (L ⊓ Subgroup.centralizer (L : 
 theorem le_sup_centralizer_L : L ≤ I ⊔ Subgroup.centralizer (L : Set X) := by
   set C := Subgroup.centralizer (L : Set X) with hC
   have hIC : I ≤ Subgroup.normalizer (C : Set X) := fun i hi => Subgroup.mem_normalizer_iff.mpr
-    fun c => ⟨fun hc => conj_mem_centralizer (h.le_normalizer_L hi) hc, fun hc => by
-      have := conj_mem_centralizer (Subgroup.inv_mem _ (h.le_normalizer_L hi)) hc
+    fun c => ⟨fun hc => conj_mem_centralizer_of_mem_normalizer (h.le_normalizer_L hi) hc, fun hc => by
+      have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (h.le_normalizer_L hi)) hc
       simpa [mul_assoc] using this⟩
   have hIZ : I ⊓ C ≤ I ⊓ Subgroup.centralizer (I : Set X) := by
     rcases h.eq_or_le_center (K := I ⊓ C) inf_le_left
@@ -407,8 +351,8 @@ theorem le_sup_centralizer_L : L ≤ I ⊔ Subgroup.centralizer (L : Set X) := b
     · exact hle
   have hcIC : Nat.card (I ⊓ C : Subgroup X) ≤ 3 :=
     (Subgroup.card_le_of_le hIZ).trans h.card_center_I.le
-  have h1 := card_sup_mul_card_inf hIC
-  have h2 := card_sup_mul_card_inf (le_normalizer_centralizer L)
+  have h1 := nfCard_sup_mul_card_inf hIC
+  have h2 := nfCard_sup_mul_card_inf (le_normalizer_cent L)
   rw [h.card_I] at h1
   obtain ⟨hL, -⟩ := h.card_L
   rw [hL] at h2
@@ -479,8 +423,8 @@ omit [Finite X] in
 theorem le_normalizer_centralizer_I :
     A ≤ Subgroup.normalizer ((Subgroup.centralizer (I : Set X) : Subgroup X) : Set X) :=
   fun a ha => Subgroup.mem_normalizer_iff.mpr fun c =>
-    ⟨fun hc => conj_mem_centralizer (h.le_normalizer_I ha) hc, fun hc => by
-      have := conj_mem_centralizer (Subgroup.inv_mem _ (h.le_normalizer_I ha)) hc
+    ⟨fun hc => conj_mem_centralizer_of_mem_normalizer (h.le_normalizer_I ha) hc, fun hc => by
+      have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (h.le_normalizer_I ha)) hc
       simpa [mul_assoc] using this⟩
 
 omit [Finite X] in
@@ -581,9 +525,9 @@ theorem A_inf_I : A ⊓ I = I ⊓ Subgroup.centralizer (I : Set X) := by
   have hABsup : A ⊔ B ⊔ I = A ⊔ I :=
     le_antisymm (sup_le (sup_le le_sup_left inf_le_left) le_sup_right)
       (sup_le (le_sup_left.trans le_sup_left) le_sup_right)
-  have h1 := card_sup_mul_card_inf h.le_normalizer_B
-  have h2 := card_sup_mul_card_inf hABI
-  have h3 := card_sup_mul_card_inf hBI
+  have h1 := nfCard_sup_mul_card_inf h.le_normalizer_B
+  have h2 := nfCard_sup_mul_card_inf hABI
+  have h3 := nfCard_sup_mul_card_inf hBI
   rw [hAB, h.card_center_I, h.isE27.2] at h1
   rw [hABsup] at h2
   rw [hBsup, B_inf_I, h.card_center_I] at h3
@@ -680,8 +624,8 @@ theorem card_B : Nat.card ((A ⊔ I) ⊓ Subgroup.centralizer (I : Set X) : Subg
     refine le_antisymm (sup_le inf_le_left le_sup_right) (sup_le (fun a ha => ?_) le_sup_right)
     obtain ⟨b, hb, i, hi, rfl⟩ := h.exists_mul_eq a ha
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hi)
-  have h1 := card_sup_mul_card_inf h.le_normalizer_I
-  have h3 := card_sup_mul_card_inf hBI
+  have h1 := nfCard_sup_mul_card_inf h.le_normalizer_I
+  have h3 := nfCard_sup_mul_card_inf hBI
   rw [h.A_inf_I, h.card_center_I, h.isE27.2] at h1
   rw [hBsup, B_inf_I, h.card_center_I] at h3
   have hIpos : 0 < Nat.card I := Nat.card_pos
@@ -726,7 +670,7 @@ theorem pow_three_of_mem_B {b : X}
     exact this
   have hi3 : i ^ 3 = 1 := by
     have hzp : Subgroup.zpowers i ≤ I := Subgroup.zpowers_le.mpr hi
-    exact h.pow_three_of_le_I hzp (isPGroup_zpowers_of_pow_eq_one hi9) (Subgroup.mem_zpowers i)
+    exact h.pow_three_of_le_I hzp (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hi9) (Subgroup.mem_zpowers i)
   have hcomm : Commute a i := by
     have h1 := Subgroup.mem_centralizer_iff.mp hbC i hi
     have h2 : i * a = a * i := by
@@ -749,8 +693,8 @@ omit [Finite X] in
 theorem le_normalizer_centralizer_L :
     A ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
   fun a ha => Subgroup.mem_normalizer_iff.mpr fun c =>
-    ⟨fun hc => conj_mem_centralizer (h.le_normalizer_A ha) hc, fun hc => by
-      have := conj_mem_centralizer (Subgroup.inv_mem _ (h.le_normalizer_A ha)) hc
+    ⟨fun hc => conj_mem_centralizer_of_mem_normalizer (h.le_normalizer_A ha) hc, fun hc => by
+      have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (h.le_normalizer_A ha)) hc
       simpa [mul_assoc] using this⟩
 
 theorem exists_mem_PL (a : X) (ha : a ∈ A) :
@@ -775,7 +719,7 @@ theorem card_PL : Nat.card (L ⊓ (Subgroup.centralizer (L : Set X) ⊔ A) : Sub
     9 * Nat.card (L ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) := by
   set C := Subgroup.centralizer (L : Set X) with hC
   set P := L ⊓ (C ⊔ A) with hP
-  have hPC : P ≤ Subgroup.normalizer (C : Set X) := inf_le_left.trans (le_normalizer_centralizer L)
+  have hPC : P ≤ Subgroup.normalizer (C : Set X) := inf_le_left.trans (le_normalizer_cent L)
   have hsup : P ⊔ C = A ⊔ C := by
     apply le_antisymm
     · exact sup_le (inf_le_right.trans (sup_comm C A).le) le_sup_right
@@ -788,8 +732,8 @@ theorem card_PL : Nat.card (L ⊓ (Subgroup.centralizer (L : Set X) ⊔ A) : Sub
     apply le_antisymm
     · exact inf_le_inf_right C inf_le_left
     · exact le_inf (le_inf inf_le_left (inf_le_right.trans le_sup_left)) inf_le_right
-  have h1 := card_sup_mul_card_inf h.le_normalizer_centralizer_L
-  have h2 := card_sup_mul_card_inf hPC
+  have h1 := nfCard_sup_mul_card_inf h.le_normalizer_centralizer_L
+  have h2 := nfCard_sup_mul_card_inf hPC
   rw [h.inf_centralizer_L_eq, h.card_center_I, h.isE27.2] at h1
   rw [hsup, hinf] at h2
   have hCpos : 0 < Nat.card C := Nat.card_pos
@@ -874,7 +818,7 @@ theorem pow_three_of_mem_PL {p : X} (hp : p ∈ L ⊓ (Subgroup.centralizer (L :
   obtain ⟨n, hn⟩ := hP3 ⟨p, hp⟩
   have hn' : (⟨p, hp.1⟩ : L) ^ (3 ^ n) = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hn)
-  have hz := isPGroup_zpowers_of_pow_eq_one hn'
+  have hz := Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hn'
   have h3 : (⟨p, hp.1⟩ : L) ^ 3 = 1 := by
     rcases h.shape_L.1 with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · exact pow_three_eq_one_of_mulEquiv e (fun y hy => pow_three_eq_one_of_projSL hy) hz
@@ -902,7 +846,7 @@ theorem le_D : A ≤ (A ⊔ I) ⊓ Subgroup.centralizer (I : Set X) ⊔
     obtain ⟨b, hb, p, hp, hbp⟩ := hx'
     exact ⟨b, hb, p, hp, hbp.symm⟩
   have hcard : 243 ≤ Nat.card D := by
-    have h1 := card_sup_mul_card_inf hBP
+    have h1 := nfCard_sup_mul_card_inf hBP
     rw [h.card_B, h.card_PL] at h1
     have hle : B ⊓ P ≤ L ⊓ Subgroup.centralizer (L : Set X) :=
       fun x hx => ⟨hx.2.1, hBL hx.1⟩

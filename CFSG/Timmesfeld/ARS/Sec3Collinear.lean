@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec3Lines
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +22,7 @@ theorem not_opposite_of_isPGroup_sup [Finite G] (hR : IsRootClass R) {E D : Subg
   obtain ⟨e, he, he1⟩ := hR.exists_ne_one hE
   obtain ⟨d, hd, hd1⟩ := hR.exists_ne_one hD
   have hodd := hop.odd_orderOf_mul (hR.mul_self E hE) he he1 hd hd1
-  have h1 := eq_one_of_odd_orderOf_of_isPGroup h
+  have h1 := eq_one_of_odd_of_mem h
     (Subgroup.mul_mem _ (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hd)) hodd
   have hmem : e ∈ E ⊓ D := ⟨he, by rw [eq_inv_of_mul_eq_one_left h1]; exact D.inv_mem hd⟩
   rw [hop.inf_eq_bot, Subgroup.mem_bot] at hmem

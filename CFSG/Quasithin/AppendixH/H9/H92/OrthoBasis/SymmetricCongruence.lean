@@ -14,12 +14,12 @@ private theorem exists_fixedPoint_of_mul_self_eq_one {n : ℕ} (hn : Odd n)
     (σ : Equiv.Perm (Fin n)) (h : σ * σ = 1) : ∃ i, σ i = i := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : σ ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two]; exact h
-  have hmod := Equiv.Perm.card_compl_support_modEq h2
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq h2
   rw [Fintype.card_fin] at hmod
   by_contra hne
-  have hsupp : σ.supportᶜ = ∅ := by
+  have hsupp : σ.supportFinsetᶜ = ∅ := by
     ext i
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.notMem_empty, iff_false]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.notMem_empty, iff_false]
     exact fun hi => hne ⟨i, hi⟩
   rw [hsupp, Finset.card_empty] at hmod
   obtain ⟨m, rfl⟩ := hn

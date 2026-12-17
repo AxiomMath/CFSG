@@ -17,9 +17,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19CSwap
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98J
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
@@ -282,7 +280,7 @@ theorem fs_swap_ne (d : TwinCtx p f Ω K K' z) {a : G} (hzA : z ∈ Subgroup.cen
     map_conjSub_perfectCore c
   intro h
   obtain ⟨P, hP, hP1, -⟩ := exists_mem_RSet_ge hM₁
-    (isPGroup_two_bot' (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
+    (isPGroup_two_bot (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
   have h8 := hΩ₀.eight_le_of_mem_RSet d.hp2 hP
   have hP2 : IsPGroup 2 P := hP1.2.1
   have hA2 : IsPGroup 2 (P.map (Subgroup.centralizer ({a} : Set G)).subtype) := hP2.map _

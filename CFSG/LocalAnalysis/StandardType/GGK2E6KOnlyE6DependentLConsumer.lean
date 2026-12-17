@@ -146,13 +146,13 @@ theorem KOnlyE6_dependent_L_raw
   have hpairE : ∀ i j : Fin 6,
       α (Sum.inl (e i)) (h (Sum.inl (e j))) = (CartanMatrix.E 6 i j : ZMod 3) := by
     intro i j
-    rw [hpair (e i) (e j), ggIndep_cartan_of_reindexE6 e hCLL hML i j]
+    rw [hpair (e i) (e j), e6Cartan_reindex e hCLL hML i j]
   have hker : ∀ i : Fin 6, α (Sum.inl (e i)) v = 0 := by
     intro i
     have hmem : φ (Sum.inl (e i)) ∈ ggAutomizer K Bs := by
       rw [hclosL]
       exact Subgroup.subset_closure ⟨e i, rfl⟩
-    have hfix := ggResI_automizer_fix hyBs hyK (φ (Sum.inl (e i))) hmem
+    have hfix := ggResII_automizer_fix hyBs hyK (φ (Sum.inl (e i))) hmem
     have hfixlin : ggLin (p := 3) ι (φ (Sum.inl (e i))) v = v := by
       dsimp only [v]
       exact (ggLin_fix_iff (p := 3) ι (φ (Sum.inl (e i))) ⟨y, hyBs⟩).mp hfix

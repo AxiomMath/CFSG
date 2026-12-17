@@ -84,33 +84,12 @@ theorem fix_e0 (g : ↥(StatedSL 3 F)) (hg : g ∈ Uni F) (x : F) :
   ext i
   fin_cases i <;> simp [uniSL_coe, uniM, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
-theorem det_eq_one (g : ↥(StatedSL 3 F)) :
-    ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-  have hle : StatedSL 3 F ≤ (Matrix.GeneralLinearGroup.det : GL (Fin 3) F →* Fˣ).ker := by
-    refine (Subgroup.closure_le _).2 fun A hA => ?_
-    rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    exact Units.ext (by rw [Matrix.GeneralLinearGroup.val_det_apply]; exact hA)
-  have h := hle g.2
-  rw [MonoidHom.mem_ker] at h
-  have := congrArg Units.val h
-  rwa [Matrix.GeneralLinearGroup.val_det_apply] at this
-
 section Four
 
 variable [Fintype F]
 
-theorem two_eq_zero (hF : Fintype.card F = 4) : (2 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero F
-  rw [hF] at h
-  have h4 : (2 : F) * 2 = 0 := by norm_num at h ⊢; exact h
-  exact mul_self_eq_zero.1 h4
-
-theorem pow_four_eq (hF : Fintype.card F = 4) (x : F) : x ^ 4 = x := by
-  have := FiniteField.pow_card x
-  rwa [hF] at this
-
 theorem eq_one_of_pow_five (hF : Fintype.card F = 4) {x : F} (h : x ^ 5 = 1) : x = 1 := by
-  have h4 := pow_four_eq hF x
+  have h4 := Ch4.B414.pow_four_eq hF x
   have h52 : x ^ 5 = x ^ 2 := by
     rw [show x ^ 5 = x ^ 4 * x by ring, h4]
     ring
@@ -138,7 +117,7 @@ theorem exists_omega (hF : Fintype.card F = 4) : ∃ ω : F, ω ^ 2 + ω + 1 = 0
     have h2 := Finset.card_le_two (a := (0 : F)) (b := 1)
     omega
   refine ⟨ω, ?_⟩
-  have h4 := pow_four_eq hF ω
+  have h4 := Ch4.B414.pow_four_eq hF ω
   have h3 : ω ^ 3 = 1 := by
     have : ω * (ω ^ 3 - 1) = 0 := by rw [mul_sub, ← pow_succ', h4]; ring
     rcases mul_eq_zero.1 this with h | h
@@ -312,7 +291,7 @@ theorem eq_one_of_normalizes (hF : Fintype.card F = 4) {m : ↥(StatedSL 3 F)}
     simp at this
     exact eq_one_of_pow_five hF this.symm
   have h11 : mat m 1 1 = 1 := by
-    have hd := det_eq_one m
+    have hd := KGLie.det_stated3 m
     rw [Matrix.det_fin_three] at hd
     simp only [mat] at h0 h21 h00 h22
     rw [h0.1, h0.2, h21, h00, h22] at hd

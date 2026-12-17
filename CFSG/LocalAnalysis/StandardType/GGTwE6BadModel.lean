@@ -11,7 +11,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem tm_innerDiagOnLab {G : Type} [Group G] {p : ℕ} {Bs L : Subgroup G}
+public theorem tm_innerDiagOnLab {G : Type} [Group G] {p : ℕ} {Bs L : Subgroup G}
     (hM : GGInnerDiagOnLabel GGTwE6BadLabel p Bs L) :
     GGInnerDiagOnLab GGTableBTwE6ThreeLabel p Bs L := by
   refine largeEvenMarking_mono (fun lab R _ I F θ hP => ?_) hM
@@ -19,12 +19,6 @@ private theorem tm_innerDiagOnLab {G : Type} [Group G] {p : ℕ} {Bs L : Subgrou
   refine ⟨⟨ht, hp3, hpn⟩, Or.inr (Or.inl ⟨?_, ?_, by rw [hp3]; exact hpn⟩), hBN, hBI⟩
   · rw [ht]; exact fun h => h
   · rw [ht]; decide
-
-private theorem tm_labelAll_guard {lab : LargeEvenLabel} {P : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P) :
-    LargeEvenLabelAll lab (LargeEvenSimpleGuard P) :=
-  fun Q hQ => largeEvenRawDatum_mono
-    (fun _ _ _ _ hp => ⟨hp.1, fun _ _ => hp.2⟩) (h Q hQ)
 
 theorem ggTwE6Bad_model_of_rank
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

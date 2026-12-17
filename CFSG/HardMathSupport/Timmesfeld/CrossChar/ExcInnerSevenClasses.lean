@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerOne
 public import CFSG.LieType.SeitzGeneration.ExcTorusRankTw
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,26 +38,6 @@ theorem degCountTw_ge_three {e : ℕ} (h : 3 ≤ degCountTw e) : e = 1 ∨ e = 2
   have key : ∀ e ≤ 60, 3 ≤ degCountTw e → e = 1 ∨ e = 2 ∨ e = 6 := by decide
   exact key e h60 h
 
-theorem dvd_add_one_of_orderOf_eq_two {p q : ℕ} (hp : p.Prime)
-    (h : orderOf ((q : ℕ) : ZMod p) = 2) : p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : ((q : ℕ) : ZMod p) ^ 2 = 1 := by rw [← h]; exact pow_orderOf_eq_one _
-  have h1 : ((q : ℕ) : ZMod p) ≠ 1 := fun h1 => by
-    rw [h1, orderOf_one] at h
-    norm_num at h
-  have hm : (((q : ℕ) : ZMod p) - 1) * (((q : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h2
-  rcases mul_eq_zero.1 hm with h3 | h3
-  · exact absurd (sub_eq_zero.1 h3) h1
-  · rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_one]
-    exact h3
-
-theorem eleven_le_of_prime_seven_le_ne {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) (h : p ≠ 7) :
-    11 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
-
 section Conversion
 
 theorem isInnerLocallyBalanced_of_innerPlaneBalanceAtP {k : LieFamily} {e : ℕ} {R : ℕ → Prop}
@@ -82,7 +63,7 @@ theorem crossCharInnerAt_E6_seven_of_classes (h2 : InnerPlaneBalanceAt .E6 2)
     pow_ne_zero _ q.prime_p.ne_zero)
   rcases degCount_E6_ge_three hdeg with he | he | he
   · exact crossCharInnerAt_E6_dvd_sub_one _ ⟨q, rfl⟩ p hp hp2 hc
-      ⟨q, rfl, hp7, dvd_sub_one_of_orderOf_eq_one hq1 he⟩
+      ⟨q, rfl, hp7, dvd_sub_one_of_orderOf_eq_one' hq1 he⟩
   · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E6)
       (h2.atP fun _ => True) q hv hp hp7 trivial hpq he
   · exact isInnerLocallyBalanced_of_innerPlaneBalanceAtP (k := .E6)

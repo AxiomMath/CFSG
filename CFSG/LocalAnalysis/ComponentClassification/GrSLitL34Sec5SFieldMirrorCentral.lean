@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldMemb
 public import CFSG.GroupTheory.CoprimeCentralizerCover
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
 public import CFSG.Goldschmidt.Steps.G37Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -303,7 +304,7 @@ theorem false_of_field_host_central_normal (hcat : L3TwoPowProperFixedCatalog)
     have hπzK : π z ∈ K := Subgroup.mem_comap.mp (mem_inf.mp hzBm).2
     have hLK : (L ⊓ K : Subgroup X) = ⊥ := by
       change L ⊓ Subgroup.centralizer (L : Set X) = ⊥
-      rw [CFSG.GroupTheory.inf_centralizer_eq_map_center L, hZ, Subgroup.map_bot]
+      rw [inf_centralizer_self_eq L, hZ, Subgroup.map_bot]
     have hπzbot : π z ∈ (⊥ : Subgroup X) := by
       rw [← hLK]
       exact mem_inf.mpr ⟨hπzL, hπzK⟩
@@ -665,7 +666,7 @@ theorem false_of_field_host_central_moved (h13 : Sol76T13.SolomonThm13Simple)
     calc ((conjugate K t).subgroupOf M).map π =
           (conjugate (K.subgroupOf M) tM).map π := by rw [hsub]
       _ = conjugate ((K.subgroupOf M).map π) (π tM) :=
-        UnbalancedLayer.map_conjugate π (K.subgroupOf M) tM
+        Quasithin.H13.NQRigid.map_conjugate_hom π (K.subgroupOf M) tM
       _ = conjugate L u := by rw [hKmap]
       _ = L := huL
   have hKeqK : K.subgroupOf M = (conjugate K t).subgroupOf M :=
@@ -745,7 +746,7 @@ theorem false_of_field_host_central_moved (h13 : Sol76T13.SolomonThm13Simple)
   have hHM : H ≤ M := hH.symm ▸ (inf_le_left.trans hK.1)
   have hPH : P ≤ H := hH.symm ▸ le_inf hPK hPt
   have hPpcH : IsPComponent 2 (P.subgroupOf H) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hPH hHC hPp
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hPH hHC hPp
   let g : ↥H →* (↥M ⧸ pPrimeCore 2 ↥M) := π.comp (Subgroup.inclusion hHM)
   let f : ↥H →* ↥L := g.codRestrict L fun x => by
     have hxH : (x : G) ∈ K ⊓ centralizer ({t} : Set G) := by
@@ -797,7 +798,7 @@ theorem false_of_field_host_central_moved (h13 : Sol76T13.SolomonThm13Simple)
   have hKstar : K ∈ FooteLit.solomonKStar G := hKmem.2.2
   have hPrank : 3 ≤ CFSG.pRank 2 ↥P :=
     (mem_solomonKStar_of_field_mirror hbase0 ht ⟨hPt, hPp⟩ hmexp hPLie hmax).2
-  have hrank : 3 ≤ CFSG.pRank 2 ↥K := hPrank.trans (Sol78.pRank_le_of_le hPK)
+  have hrank : 3 ≤ CFSG.pRank 2 ↥K := hPrank.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hPK)
   have hxne : ∃ x : ↥M ⧸ pPrimeCore 2 ↥M, conjugate L x ≠ L := by
     by_contra h
     push Not at h
@@ -817,7 +818,7 @@ theorem false_of_field_host_central_moved (h13 : Sol76T13.SolomonThm13Simple)
     calc (K'.subgroupOf M).map π = (conjugate (K.subgroupOf M) m).map π := by
           rw [hK'sub]
       _ = conjugate ((K.subgroupOf M).map π) (π m) :=
-        UnbalancedLayer.map_conjugate π (K.subgroupOf M) m
+        Quasithin.H13.NQRigid.map_conjugate_hom π (K.subgroupOf M) m
       _ = conjugate L x := by rw [hKmap, hm]
   have hne : K' ≠ K := by
     intro hEq

@@ -191,22 +191,8 @@ theorem isLieQuot_mono {Y : Type*} [Group Y] {P Q : TauCeti.LieTypeIndex → Pro
   obtain ⟨d, hd, hφ⟩ := h
   exact ⟨d, hPQ d.1 hd, hφ⟩
 
-theorem isLieQuot_mulEquiv {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    {P : TauCeti.LieTypeIndex → Prop} (h : IsLieQuot Y P) : IsLieQuot Z P := by
-  obtain ⟨d, hd, ⟨φ⟩⟩ := h
-  exact ⟨d, hd, ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Z) e
-    (Subgroup.map_center_eq e)).symm.trans φ⟩⟩
-
 theorem isF4Two_bal (d : TauCeti.LieTypeIndex) (hd : IsF4TwoIndex d) : Bal207Index 3 d := by
   cases d <;> simp_all [IsF4TwoIndex, Bal207Index]
-
-theorem le_centralizer_of_elemAbelian {B : Subgroup X} {a : X} (hB : CFSG.Open.IsElemAbelian 3 B)
-    (ha : a ∈ B) : B ≤ Subgroup.centralizer ({a} : Set X) := by
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  rw [Set.mem_singleton_iff.1 hh]
-  exact commute_of_elemAbelian hB ha hb
 
 theorem isSCp_subgroupOf {B C : Subgroup X} (hBC : B ≤ C) (hB : IsSCp 3 ⊤ B) :
     IsSCp 3 ⊤ (B.subgroupOf C) := by
@@ -300,14 +286,6 @@ theorem mem_normalizer_inf_centralizer {K : Subgroup X} {x w : X}
     exact ⟨gK, Subgroup.mem_centralizer_iff.2 (fun h hh => by
       rw [Set.mem_singleton_iff.1 hh]; exact hgC')⟩
 
-theorem exists_ne_one_of_isQuasisimple {G : Type*} [Group G]
-    (h : CFSG.Open.IsQuasisimple G) : ∃ g : G, g ≠ 1 := by
-  obtain ⟨-, hs⟩ := h
-  have := hs
-  obtain ⟨q, hq⟩ := exists_ne (1 : G ⧸ Subgroup.center G)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  exact ⟨g, fun hg => hq (by rw [hg]; rfl)⟩
-
 theorem eq_of_glaPComponent {H J : Subgroup X} (hHs : IsSimpleGroup ↥H)
     (hJ : GLAPComponent 3 H J) : J = H := by
   obtain ⟨-, hsub, hIC, -⟩ := hJ
@@ -327,7 +305,7 @@ theorem sLOB_of_bal207 [Finite X] (h207 : CFSG.HardMathSupport.Dickson.Bal207.Ba
     (hHL : IsLieQuot ↥(K ⊓ Subgroup.centralizer ({a} : Set X)) IsF4TwoIndex) :
     IsStronglyLocallyOneBalanced 3 B a (K ⊓ Subgroup.centralizer ({a} : Set X)) := by
   have hBel : CFSG.Open.IsElemAbelian 3 B := hBSC.2.1
-  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := le_centralizer_of_elemAbelian hBel ha
+  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := RankThree.PartTwo.Sec21.Item211Res2Proof.le_centralizer_of_mem hBel ha
   have hBH : ∀ b ∈ B, b ∈ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer ({a} : Set X) : Subgroup X) : Set X) := fun b hb =>
     mem_normalizer_inf_centralizer (hBN hb) (hBN ha) (by
@@ -354,7 +332,7 @@ theorem sLOB_of_bal207 [Finite X] (h207 : CFSG.HardMathSupport.Dickson.Bal207.Ba
     intro k
     simpa [Subgroup.mem_subgroupOf] using hN (k : X)
   have hLie : IsLieQuot ↥(H.subgroupOf C) IsF4TwoIndex :=
-    isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hHC).symm hHL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hHC).symm hHL
   have hbal := CFSG.HardMathSupport.Dickson.Bal207.Bal207Corr.of_index h207 (hKG.subgroup C) Nat.prime_three (by decide) hcomp hSC'
     hBN' (fun d hd => ⟨isF4Two_bal d hd, by cases d <;> simp_all [IsF4TwoIndex, CFSG.HardMathSupport.Dickson.Bal207.IsG2EightIndex]⟩)
     hLie

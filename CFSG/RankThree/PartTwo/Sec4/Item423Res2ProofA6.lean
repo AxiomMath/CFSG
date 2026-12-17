@@ -13,10 +13,6 @@ namespace Res423Two
 
 open Item434AltPerm
 
-theorem factorization_card_alt6 : (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
-  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
-    show (360 : ℕ) = 3 ^ 2 * 40 by norm_num, factorization_three_pow_mul 2 (by norm_num)]
-
 theorem alphaVanishes_F06 : AlphaVanishes (alternatingGroup (Fin 6)) F06 := by
   refine alphaVanishes_of_noSignalizer (alternatingGroup.center_eq_bot (by simp)) ?_ ?_ ?_
   · intro a ha b hb
@@ -32,7 +28,7 @@ theorem alphaVanishes_alt6 {X : Type} [Group X] [Finite X] (e : X ≃* alternati
     {D : Subgroup X} (hD9 : Nat.card D = 9) : AlphaVanishes X D := by
   have hD9' : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
-  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine factorization_card_alt6 hD9' card_F06
+  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine Item434Alt.factorization_alternating_six hD9' card_F06
   refine alphaVanishes_of_mulEquiv e (alphaVanishes_of_mulEquiv (MulAut.conj g) ?_)
   rw [show (D.map e.toMonoidHom).map (MulAut.conj g : alternatingGroup (Fin 6) ≃*
     alternatingGroup (Fin 6)).toMonoidHom = F06 from hg]

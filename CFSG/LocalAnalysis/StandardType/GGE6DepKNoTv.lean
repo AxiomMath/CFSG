@@ -17,18 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G]
 
-theorem ggAutomizer_fix_of_centralizes {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs)
-    (hKy : K ≤ Subgroup.centralizer ({y} : Set G)) :
-    ∀ φ ∈ ggAutomizer K Bs, φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ := by
-  intro φ hφ
-  obtain ⟨g, hgK, _, hφg⟩ := mem_ggAutomizer_iff.mp hφ
-  apply Subtype.ext
-  rw [hφg]
-  have hyg : y * g = g * y :=
-    (Subgroup.mem_centralizer_iff.mp (hKy hgK)) y (Set.mem_singleton y)
-  rw [← hyg]
-  group
-
 private theorem exists_actsAs_evalWord {n : ℕ} {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Vec6}
     {A : Subgroup (MulAut ↥Bs)} (g : Fin n → Mat6)
     (h : ∀ i : Fin n, ∃ φ ∈ A, ActsAs ι φ (g i)) :

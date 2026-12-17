@@ -4,14 +4,12 @@ module
 public import CFSG.Sporadic.Co1Block.PermBase
 import all CFSG.Sporadic.Co1Block.PermBase
 
-public import CFSG.Sporadic.Co1Block.PermCheck
 public import CFSG.Sporadic.Schreier.Co1AutTrivial
 public import CFSG.Monster.B.Co2.PermArr
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -29,6 +27,7 @@ public meta import CFSG.Sporadic.Schreier.Co1FullOrbCheck
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public meta import Certificates.Data.CFSGNative.Th.Orbit
 public import Certificates.Data.CFSGNative.Co1.Data
+public import Certificates.Kernel.Co1B.C2043
 
 public section
 
@@ -54,7 +53,7 @@ theorem perm_facts :
         certVecs[(certAct 1)[i]!]!) ∧
     isInvA 98280 (certAct 0) (invCand 98280 (certAct 0)) = true ∧
     isInvA 98280 (certAct 1) (invCand 98280 (certAct 1)) = true := by
-  have h := perm_check
+  have h := CertificateChecks.KernelCo1B.perm_check_kernel
   simp only [permCheckOf, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     allLt_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, h0⟩, hb⟩, hall⟩, h1⟩, h2⟩ := h
@@ -70,11 +69,6 @@ theorem certVec_ne_zero
   intro h
   rw [certVec, ← toVecD_zero 24] at h
   exact (perm_facts.2.2.1 i hi).2.1 (toVecD_injective (certVecs_lt hi) (by norm_num) h)
-
-theorem certVec_injective {i j : ℕ} (hi : i < 98280) (hj : j < 98280)
-    (h : certVec i = certVec j) : i = j := by
-  have e := toVecD_injective (certVecs_lt hi) (certVecs_lt hj) h
-  rw [← (perm_facts.2.2.1 i hi).2.2.1, ← (perm_facts.2.2.1 j hj).2.2.1, e]
 
 theorem certVec_zero : certVec 0 = stabVecOf 0 := by
   rw [certVec, perm_facts.1]
@@ -119,7 +113,7 @@ theorem A₂_mulVec (i : Fin 98280) :
 
 theorem ncard_certX : certX.ncard = 98280 := by
   rw [certX_eq_range, ← Set.image_univ, Set.ncard_image_of_injective _ fun i j h =>
-    Fin.ext (certVec_injective i.2 j.2 h), Set.ncard_univ, Nat.card_eq_fintype_card,
+    Fin.ext (CertificateChecks.KernelCo1B.certVec_inj i.2 j.2 h), Set.ncard_univ, Nat.card_eq_fintype_card,
     Fintype.card_fin]
 
 theorem mulVec_mem_certX
@@ -155,7 +149,7 @@ attribute [local instance] xAct
 @[expose] noncomputable def certXEquiv :
     Fin 98280 ≃ co1X :=
   Equiv.ofBijective (fun i => ⟨certVec i, certVec_mem_co1X i⟩)
-    ⟨fun i j h => Fin.ext (certVec_injective i.2 j.2 (congrArg Subtype.val h)), by
+    ⟨fun i j h => Fin.ext (CertificateChecks.KernelCo1B.certVec_inj i.2 j.2 (congrArg Subtype.val h)), by
       rintro ⟨v, hv⟩
       rw [← certX_eq_co1X] at hv
       obtain ⟨i, hi, rfl⟩ := hv
@@ -192,7 +186,7 @@ theorem certRhoHom_seed
     {g : GA} {k : ℕ}
     (hg : ∀ i : Fin 98280, ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ certVec i =
       certVec (certGen k i)) : certRhoHom g = certGen k := by
-  refine Equiv.ext fun i => Fin.ext (certVec_injective (Fin.isLt _) (Fin.isLt _) ?_)
+  refine Equiv.ext fun i => Fin.ext (CertificateChecks.KernelCo1B.certVec_inj (Fin.isLt _) (Fin.isLt _) ?_)
   rw [certVec_rho, hg]
 
 theorem certRhoHom_A₁ :
@@ -249,7 +243,7 @@ theorem fam_co1_faithful_permutation_action :
       certCo1Equiv u = certRho (co1MatEquiv u) ∧
       ∀ i : Fin 98280,
         certVec ((certCo1Equiv u : Equiv.Perm (Fin 98280)) i) = u.val.val *ᵥ certVec i) := by
-  refine ⟨fun _ hi => certVec_ne_zero hi, fun _ hi _ hj h => certVec_injective hi hj h, rfl,
+  refine ⟨fun _ hi => certVec_ne_zero hi, fun _ hi _ hj h => CertificateChecks.KernelCo1B.certVec_inj hi hj h, rfl,
     certBasis_linearIndependent, certBasis_span, fun i => ?_, fun i => ?_, GA_eq, val_A₁_eq,
     val_A₂_eq, certVec_rho, certRhoHom_A₁, certRhoHom_A₂, fun u => ⟨co1MatEquiv_val u, rfl,
     fun i => ?_⟩⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre46c
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre44c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,28 +28,12 @@ theorem mem_cmap {g : G} {V : Subgroup G} {w : G} :
     exact ⟨y, hy, by simp⟩
 
 omit [Finite G] in
-theorem conj_pow'' (g y : G) (n : ℕ) : (g⁻¹ * y * g) ^ n = g⁻¹ * y ^ n * g := by
-  have := conj_pow (a := g⁻¹) (b := y) (i := n)
-  simpa using this
-
-omit [Finite G] in
 theorem cmap_elt {g : G} {V : Subgroup G} (hV : ∀ w ∈ V, ∃ k : ℕ, w ^ 2 ^ k = 1) :
     ∀ w ∈ cmap g V, ∃ k : ℕ, w ^ 2 ^ k = 1 := by
   intro w hw
   obtain ⟨y, hy, rfl⟩ := mem_cmap.1 hw
   obtain ⟨k, hk⟩ := hV y hy
-  exact ⟨k, by rw [conj_pow'', hk]; group⟩
-
-omit [Finite G] in
-theorem isP_of_elt {V : Subgroup G} (hV : ∀ w ∈ V, ∃ k : ℕ, w ^ 2 ^ k = 1) : IsPGroup 2 V := by
-  intro x
-  obtain ⟨k, hk⟩ := hV x.1 x.2
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-omit [Finite G] in
-theorem T_elt {σ : G} {w : G} (hw : w ∈ Op 2 (Cen σ)) : ∃ k : ℕ, w ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := (FF79.L41.Op_isPGroup (p := 2) (Cen σ)) ⟨w, hw⟩
-  exact ⟨k, congrArg Subtype.val hk⟩
+  exact ⟨k, by rw [conj_pow_inv, hk]; group⟩
 
 theorem claim_b (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = ⊥)
     (hX : Opp 3 (Cen b) = ⊥) (hθ : ThM L b₁ b₂ θ) {σ : G} (hσB : σ ∈ CenS B)
@@ -56,9 +42,9 @@ theorem claim_b (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = ⊥)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro v hv
   have := V_le h hZ hX hθ hσB hσ2 hσ1 (V := Op 2 (Cen σ) ⊓ Cen b)
-    (fun w hw => T_elt hw.1) inf_le_right (inf_le_left.trans (FF79.L41.Op_le (p := 2) (Cen σ)))
+    (fun w hw => FF79.z_op2_pow hw.1) inf_le_right (inf_le_left.trans (FF79.L41.Op_le (p := 2) (Cen σ)))
     (fun l hl w hw => Subgroup.mem_inf.2
-      ⟨FF79.L41.Op_conj_mem hl.2 hw.1,
+      ⟨FF79.Op_conj_mem hl.2 hw.1,
         mul_mem (mul_mem (h.hyp.hLC hl.1) hw.2) (inv_mem (h.hyp.hLC hl.1))⟩) v hv
   rcases this with he | he
   · rw [he]; exact one_mem _
@@ -90,7 +76,7 @@ theorem claim_b₁ (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = �
       _ = 1 := by rw [← hσ', he]; group
   set V₁ : Subgroup G := Op 2 (Cen σ) ⊓ Cen b₁ with hV₁
   have hVV : ∀ w ∈ cmap s V₁, w = 1 ∨ w = σ' := by
-    refine V_le h hZ hX hθ hσ'B hσ'2 hσ'1 (cmap_elt fun y hy => T_elt hy.1) ?_ ?_ ?_
+    refine V_le h hZ hX hθ hσ'B hσ'2 hσ'1 (cmap_elt fun y hy => FF79.z_op2_pow hy.1) ?_ ?_ ?_
     · intro w hw
       obtain ⟨y, hy, rfl⟩ := mem_cmap.1 hw
       have := conj_mem_cen (g := s⁻¹) hy.2
@@ -110,7 +96,7 @@ theorem claim_b₁ (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = �
         have := conj_mem_cen (g := s) hlb
         rwa [hsb] at this
       refine mem_cmap.2 ⟨(s * l * s⁻¹) * y * (s * l * s⁻¹)⁻¹, Subgroup.mem_inf.2
-        ⟨FF79.L41.Op_conj_mem hl'σ hy.1, mul_mem (mul_mem hl'b₁ hy.2) (inv_mem hl'b₁)⟩, ?_⟩
+        ⟨FF79.Op_conj_mem hl'σ hy.1, mul_mem (mul_mem hl'b₁ hy.2) (inv_mem hl'b₁)⟩, ?_⟩
       group
   intro x hx
   have hw : s⁻¹ * x * s ∈ cmap s V₁ := mem_cmap.2 ⟨x, hx, rfl⟩
@@ -133,8 +119,8 @@ theorem claim_bb₁ (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L = �
   have hbσ : b ∈ Cen σ := Subgroup.mem_centralizer_singleton_iff.2
     (Subgroup.mem_centralizer_iff.1 hσB b (mem_b h))
   have hbc : b ∈ Cen (b * b₁) := B_le_cen_bb₁ h (mem_b h)
-  have hbV : b ∈ Nor (Op 2 (Cen σ) ⊓ Cen (b * b₁)) := FF79.L41.mem_nor_of_forall fun y hy =>
-    Subgroup.mem_inf.2 ⟨FF79.L41.Op_conj_mem hbσ hy.1, mul_mem (mul_mem hbc hy.2) (inv_mem hbc)⟩
+  have hbV : b ∈ Nor (Op 2 (Cen σ) ⊓ Cen (b * b₁)) := StandardType.GGFF.mem_nor_of_conj_mem fun y hy =>
+    Subgroup.mem_inf.2 ⟨FF79.Op_conj_mem hbσ hy.1, mul_mem (mul_mem hbc hy.2) (inv_mem hbc)⟩
   have hVv := S45_E_cen_2sub h hD h.fus
     ((FF79.L41.Op_isPGroup (p := 2) (Cen σ)).to_le inf_le_left) inf_le_right hbV
   intro v hv
@@ -185,16 +171,16 @@ theorem claim_bb₁sq (h : FF84Sec4 b L B K b₁ b₂) (hZ : Subgroup.center L =
     have := conj_mem_cen (g := m⁻¹) hy.2
     rw [inv_inv] at this
     rwa [show m⁻¹ * (b * b₁ ^ 2) * m = b * b₁ by rw [← hmbb₁]; group] at this
-  have hbW : b ∈ Nor (cmap m V') := FF79.L41.mem_nor_of_forall fun w hw => by
+  have hbW : b ∈ Nor (cmap m V') := StandardType.GGFF.mem_nor_of_conj_mem fun w hw => by
     obtain ⟨y, hy, rfl⟩ := mem_cmap.1 hw
     refine mem_cmap.2 ⟨b * y * b⁻¹, Subgroup.mem_inf.2
-      ⟨FF79.L41.Op_conj_mem hbσ hy.1, mul_mem (mul_mem hbc hy.2) (inv_mem hbc)⟩, ?_⟩
+      ⟨FF79.Op_conj_mem hbσ hy.1, mul_mem (mul_mem hbc hy.2) (inv_mem hbc)⟩, ?_⟩
     have hm'b' : m⁻¹ * b⁻¹ * m = b⁻¹ := by
       rw [show m⁻¹ * b⁻¹ * m = (m⁻¹ * b * m)⁻¹ by group, hm'b]
     calc m⁻¹ * (b * y * b⁻¹) * m = (m⁻¹ * b * m) * (m⁻¹ * y * m) * (m⁻¹ * b⁻¹ * m) := by group
       _ = b * (m⁻¹ * y * m) * b⁻¹ := by rw [hm'b, hm'b']
   have hWv := S45_E_cen_2sub h hD h.fus
-    (isP_of_elt (cmap_elt (V := V') fun y hy => T_elt hy.1)) hWD hbW
+    (isPGroup_of_forall_pow (cmap_elt (V := V') fun y hy => FF79.z_op2_pow hy.1)) hWD hbW
   intro y hy
   have hyc : m⁻¹ * y * m ∈ Cen b := (hWv (mem_cmap.2 ⟨y, hy, rfl⟩)).1
   have hyb : y ∈ Cen b := by
@@ -221,13 +207,13 @@ theorem no_inv_cenB (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
   have hTS : T ≤ Subgroup.zpowers σ := by
     refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
     rcases E_four h ha ha1 with h1 | h1 | h1 | h1
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
         (claim_b h hZ hX hθ hσB hσ2 hσ1)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
         (claim_b₁ h hZ hX hθ hσB hσ2 hσ1)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
         (claim_bb₁ h hZ hX hθ hD hσB hσ2 hσ1)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
         (claim_bb₁sq h hZ hX hθ hD hσB hσ2 hσ1)
   have hσb : Commute σ b := Subgroup.mem_centralizer_singleton_iff.1 (cenB_cen_b h hσB)
   have hbT : b ∈ CenS T := by

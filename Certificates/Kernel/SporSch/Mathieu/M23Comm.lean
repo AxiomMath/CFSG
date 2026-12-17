@@ -27,23 +27,16 @@ theorem kWords : allN 4 (fun i => bAnd(lettersK 4 (cpWord (m23CentPerfWit.getD i
     Nat.beq (wordK 23 5 (mask 5) (pidn 23 5) M23C1.S M23C1.SI (cpWord (m23CentPerfWit.getD i [])))
       (M23C1.S i))) = true := by quickRfl
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem img_one : imageList (1 : Equiv.Perm (Fin 23)) = (unpack 23 5 (pidn 23 5)).toList := by
-  rw [idK_sound kId]
-  apply List.ext_getElem <;> simp [imageList, CFSG.Monster.B.Co2.Native.idA]
-
 theorem len_cg : m23Cg1.length = 4 := by
   simp [m23Cg1, m23CentWords1]
 
 theorem commProd : commProdOK m23Cg1 m23CentPerfWit = true := by
   have hg : ∀ j < m23Cg1.length, imageList (m23Cg1.getD j 1) = (unpack 23 5 (M23C1.S j)).toList :=
     chainC1.2.2.2.1
-  refine commProdOK_of_img szOK' hg (fun j hj => allN_spec kPerm j (len_cg ▸ hj)) img_one
+  refine commProdOK_of_img szOK' hg (fun j hj => allN_spec kPerm j (len_cg ▸ hj)) M23H1.one23
     (by rw [len_cg]; rfl) (by decide) fun i hi => ?_
   rw [len_cg] at hi ⊢
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec kWords i hi)
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec kWords i hi)
   exact ⟨h1, Nat.eq_of_beq_eq_true h2⟩
 
 end CertificateChecks.KernelSporSch.M23Comm

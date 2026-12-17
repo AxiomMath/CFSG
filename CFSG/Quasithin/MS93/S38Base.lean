@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.Sec2Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -174,8 +175,8 @@ theorem PUHyp.puTrans_L_le_closure (h : PUHyp M T L) {γ ρ : Vtx (puAmalgam h.l
     puTrans h.le L γ ≤ Subgroup.closure {y | ∃ k ∈ stab _ γ, k * x * k⁻¹ = y} := by
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _)
     (adj_baseA_baseB _) hγ hγρ
-  rw [qv_smul, mem_map_conj, puAmalgam.qv_baseB] at hx
-  rw [qv_smul, mem_map_conj, puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le] at hxQ
+  rw [qv_smul, mem_map_conj_iff', puAmalgam.qv_baseB] at hx
+  rw [qv_smul, mem_map_conj_iff', puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le] at hxQ
   obtain ⟨a, ha, he⟩ := hx
   have haT : (a : G) ∈ T := Subgroup.mem_subgroupOf.mp ha
   have haQ : (a : G) ∉ pCoreOf 2 M := fun hq =>

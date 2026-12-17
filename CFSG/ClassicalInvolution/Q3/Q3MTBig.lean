@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabNonab
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuCtx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +12,11 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.Thompson
   CFSG.ClassicalInvolution.Disconnected.AschTight CFSG.ClassicalInvolution.Q3.Q3T6.Mu
 open CFSG.ClassicalInvolution.Asc77.MuTab (muTabElt muTabElt_mem mem_omegaNbr_of_commutes
-  le_centralizer_of_commute commute_conjSub exists_sylow2In Indep3 not_indep3_z2 not_indep3_perm3
-  not_indep3_klein not_indep3_perm4 not_ten_involutions natCard_invols_z2 natCard_invols_perm3
-  natCard_invols_klein natCard_invols_perm4)
+  commute_conjSub Indep3 not_indep3_z2 not_indep3_perm3 not_indep3_klein not_indep3_perm4
+  not_ten_involutions natCard_invols_z2 natCard_invols_perm3 natCard_invols_klein
+  natCard_invols_perm4)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
-
-theorem exists_zpowers_eq_inf_W (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {R : Subgroup G}
-    (hR : R ∈ DSet Ω W) : ∃ u : G, Subgroup.zpowers u = R ⊓ W := by
-  obtain ⟨K, hK, hRK⟩ := exists_isSylow2In_of_mem_RSet hR.1
-  have hcyc := (Q3CL.Thompson.inf_W_of_mem_D hΩ hW hR hK hRK).2.2.1
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥(R ⊓ W))
-  refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun x hx => ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  exact ⟨k, congrArg Subtype.val hk⟩
 
 section Indep
 
@@ -35,7 +27,7 @@ include hP hW
 theorem muTabElt_ne_mul (ρ₁ ρ₂ ρ₃ : Rep Ω W) (h13 : ρ₃.K ∈ omegaNbr Ω ρ₁.K)
     (h23 : ρ₃.K ∈ omegaNbr Ω ρ₂.K) : muTabElt ρ₃ ≠ muTabElt ρ₁ * muTabElt ρ₂ := by
   intro heq
-  obtain ⟨u, hu⟩ := exists_zpowers_eq_inf_W hP.hyp hW ρ₃.hR
+  obtain ⟨u, hu⟩ := Q3T6D.exists_zpowers_eq_inf_WGen hP.hyp hW ρ₃.hR
   obtain ⟨hRK, -, -, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D hP.hyp hW ρ₃.hR ρ₃.hK ρ₃.hRK
   have huR : u ∈ ρ₃.R ⊓ W := hu ▸ Subgroup.mem_zpowers u
   have huKW : u ∈ ρ₃.K ⊓ W := hRK ▸ huR
@@ -93,9 +85,9 @@ include hP hW
 theorem exists_indep3 (K : Fin 3 → Subgroup G) (hK : ∀ i, K i ∈ Ω) (hinj : Function.Injective K)
     (hcomm : ∀ i j, i ≠ j → ∀ a ∈ K i, ∀ b ∈ K j, a * b = b * a) :
     ∃ a b c : ↥(muGroup Ω W), Indep3 a b c := by
-  choose R hR using fun i => exists_sylow2In (K i)
+  choose R hR using fun i => Sec7.exists_isSylow2In (K i)
   have hRle : ∀ i j, i ≠ j → R i ≤ Subgroup.centralizer (R j : Set G) := fun i j hij =>
-    le_centralizer_of_commute fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
+    le_centralizer_of_comm fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
   have hN : ∀ {A B : Subgroup G}, A ≤ Subgroup.centralizer (B : Set G) →
       A ≤ Subgroup.normalizer (B : Set G) := fun h => h.trans (Subgroup.centralizer_le_normalizer _)
   have h01 : IsPGroup 2 ↥(R 0 ⊔ R 1) :=
@@ -148,7 +140,7 @@ theorem exists_rep_of_member_U (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) (K 
     ∃ g : G, ∀ i, ∃ ρ : Rep Ω W, ρ.K = conjSub g (K i) := by
   obtain ⟨S₀, hS₀⟩ := hQ.exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   refine ⟨g, fun i => ?_⟩
   have hUi : conjSub g (U i) ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) ((hUQ i).trans hS₀)

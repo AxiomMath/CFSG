@@ -33,7 +33,7 @@ theorem isSimpleGroup_rootPerpLevi_single_zero :
 
 theorem lieModel_rootPerpLevi_single_zero {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     LieModel (EPilot.rootPerpLevi .E6 K (Pi.single (0 : Fin 6) 1)) .PSL 6 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (a5LeviEquivXLevi K) (lieModel_a5Levi hK)
+  LieModel.of_mulEquiv (a5LeviEquivXLevi K) (lieModel_a5Levi hK)
 
 theorem card_rootPerpLevi_single_zero {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     Nat.card (EPilot.rootPerpLevi .E6 K (Pi.single (0 : Fin 6) 1)) = CFSG.Open.ordA 5 (2 ^ f) :=
@@ -46,7 +46,7 @@ theorem card_yLevi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
 
 theorem card_rootPerpLevi_single_zero_ne_card_yLevi :
     Nat.card (EPilot.rootPerpLevi .E6 K (Pi.single (0 : Fin 6) 1)) ≠ Nat.card (yLevi K) := by
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   rw [card_rootPerpLevi_single_zero hK, card_yLevi hK]
   exact (F4Pilot.ordBC_ne_ordA_five (n := 3) (by norm_num) hf hf).symm
 

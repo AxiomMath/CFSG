@@ -11,9 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 
-theorem le_conjClosure_self {G : Type} [Group G] (Z H : Subgroup G) : Z ≤ conjClosure Z H :=
-  fun z hz => by simpa using mem_conjClosure (Subgroup.one_mem H) hz
-
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ V₂ V₃ : Subgroup G}
 
 theorem conjClosure_V₃_le_pCoreOf_sup (hF : Sp4Facts) (h1102 : Stmt11_0_2)
@@ -30,7 +27,7 @@ theorem conjClosure_V₃_le_pCoreOf_sup (hF : Sp4Facts) (h1102 : Stmt11_0_2)
   have hUC : conjClosure V₃ (Subgroup.normalizer (V₁ : Set G)) ≤
       Subgroup.centralizer (fsuV T I : Set G) :=
     (conjClosure_V₃_le_centralizer hF h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂ hV₃
-      hk).trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (le_conjClosure_self _ _)))
+      hk).trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (S1549C.le_conjClosure_self _ _)))
   exact (le_inf hUT hUC).trans (inf_centralizer_le_pCoreOf_sup h1102 h)
 
 theorem conjClosure_V₃_le_pCoreOf_L (hF : Sp4Facts) (h1102 : Stmt11_0_2)
@@ -64,7 +61,7 @@ theorem conjClosure_V₃_eq (hVL1 : FactSp4VL1) (h1102 : Stmt11_0_2)
   obtain ⟨-, -, -, h3⟩ := h1155 G T L I n V₁ V₃ (Subgroup.normalizer (V₁ : Set G)) h hV₁ hV₃
     (inH_normalizer_V₁ h hV₁) (normalizer_V₁_not_le h1154 h hV₁) le_rfl
   obtain ⟨s, W, F, _, _, -, hWU, -, hsup, hnat⟩ := h3 hK
-  refine le_antisymm ?_ (le_conjClosure_self _ _)
+  refine le_antisymm ?_ (S1549C.le_conjClosure_self _ _)
   rw [← hsup]
   refine sup_le hV₁₃ (iSup_le fun i => ?_)
   have hKN : KOf L V₁ V₁ ≤ Subgroup.normalizer (V₁ : Set G) := kOf_le_normalizer_V₁ L V₁

@@ -13,46 +13,6 @@ section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem exists_conj_le {K P Q : Subgroup G} (hP : IsSylowOf 2 P K) (hQK : Q ≤ K)
-    (hQ : IsPGroup 2 Q) : ∃ c ∈ K, ∀ q ∈ Q, c * q * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R P₀
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have h1 : MulAut.conj c • (⟨q, hQK hq⟩ : K) ∈ MulAut.conj c • (R : Subgroup K) :=
-    smul_mem_pointwise_smul _ (MulAut.conj c) (R : Subgroup K) (hR (mem_subgroupOf.mpr hq))
-  rw [← Sylow.coe_subgroup_smul, hc, hP₀, mem_subgroupOf] at h1
-  exact h1
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {K Q : Subgroup G} (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) :
-    ∃ T : Subgroup G, IsSylowOf 2 T K ∧ Q ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  refine ⟨(R : Subgroup K).map K.subtype, ⟨R, rfl⟩, fun q hq => ?_⟩
-  exact ⟨⟨q, hQK hq⟩, hR (mem_subgroupOf.mpr hq), rfl⟩
-
-theorem exists_conj_eq {K P P' : Subgroup G} (hP : IsSylowOf 2 P K) (hP' : IsSylowOf 2 P' K) :
-    ∃ c ∈ K, ∀ x : G, x ∈ P' ↔ c * x * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hcK, hc⟩ := exists_conj_le hP hP'.le hP'.isPGroup
-  have hle : P'.map (MulAut.conj c).toMonoidHom ≤ P := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hc q hq
-  have heq : P'.map (MulAut.conj c).toMonoidHom = P :=
-    eq_of_le_of_card_ge hle (by
-      rw [card_map_of_injective (MulAut.conj c).injective, hP.card_eq, hP'.card_eq])
-  refine ⟨c, hcK, fun x => ⟨fun hx => hc x hx, fun hx => ?_⟩⟩
-  rw [← heq] at hx
-  obtain ⟨q, hq, hqx⟩ := hx
-  have : q = x := by
-    have h := congrArg (fun y => c⁻¹ * y * c) hqx
-    simpa [mul_assoc] using h
-  rwa [← this]
-
 theorem exists_mul_mem_normalizer {L N P : Subgroup G} (hLN : L ≤ normalizer (N : Set G))
     (hP : IsSylowOf 2 P N) {u : G} (hu : u ∈ L) : ∃ c ∈ N, u * c ∈ normalizer (P : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -63,7 +23,7 @@ theorem exists_mul_mem_normalizer {L N P : Subgroup G} (hLN : L ≤ normalizer (
     exact (mem_normalizer_iff.mp hu' p).mp (hP.le hp)
   have hP'' : IsSylowOf 2 P'' N :=
     isSylowOf_of_card hP''N (by rw [card_map_of_injective (MulAut.conj u⁻¹).injective, hP.card_eq])
-  obtain ⟨c', hc'N, hc'⟩ := exists_conj_eq hP hP''
+  obtain ⟨c', hc'N, hc'⟩ := LocalAnalysis.EvenBN.Common.SwapUnique.exists_mem_conj_iff_of_isSylowOf hP hP''
   refine ⟨c'⁻¹, inv_mem hc'N, mem_normalizer_iff.mpr fun x => ?_⟩
   have key : ∀ y : G, y ∈ P'' ↔ u * y * u⁻¹ ∈ P := by
     intro y
@@ -137,8 +97,8 @@ theorem eq_of_sylow_image {N M : Type*} [Group N] [Finite N] [Group M] (ρ : N �
     obtain ⟨s, hs, hsy⟩ := Subgroup.mem_map.1 hmem
     refine ⟨s, hs, ?_⟩
     rw [hsy, MulAut.smul_def, MulAut.conj_inv_apply]
-  obtain ⟨s₁, hs₁, h₁⟩ := key a (mem_sup_left (mem_zpowers a))
-  obtain ⟨s₂, hs₂, h₂⟩ := key b (mem_sup_right (mem_zpowers b))
+  obtain ⟨s₁, hs₁, h₁⟩ := key a (Subgroup.mem_sup_left (mem_zpowers a))
+  obtain ⟨s₂, hs₂, h₂⟩ := key b (Subgroup.mem_sup_right (mem_zpowers b))
   have hval : ∀ s : N, (ρ.rangeRestrict s : M) = ρ s := fun s => rfl
   have hsq : ∀ (s : N) (c : ρ.range), ρ.rangeRestrict s = h⁻¹ * c * h → c ^ 2 = 1 →
       ρ s ^ 2 = 1 := by

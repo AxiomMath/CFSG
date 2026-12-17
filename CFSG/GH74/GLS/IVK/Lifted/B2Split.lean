@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.Closed
 public import CFSG.GH74.GLS.TwoThin.G.Section
 public import CFSG.GH74.GLS.IVK.Lifted.TwoCoverRank
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem statedSL_two_involution_unique {F : Type} [Field F] [Finite F] (hodd : O
     have hord : orderOf (e.symm t) = 2 := by
       rw [MulEquiv.orderOf_eq]
       exact ht
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
     · have := pow_orderOf_eq_one (e.symm t)
       rwa [hord] at this
     · intro h1

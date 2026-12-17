@@ -58,7 +58,7 @@ theorem Sec7E16Act.conj_mem_B (h : Sec7E16Act N B φ) {x : G} (hx : x ∈ N) {b 
   obtain ⟨σ, hσ⟩ := h.exists_act hx
   obtain ⟨v, hv, rfl⟩ := (h.mem_iff b).mp hb
   rw [hσ v hv]
-  exact h.phi_mem (sec7l77_even_permVec σ hv)
+  exact h.phi_mem (permVec_even σ hv)
 
 theorem Sec7E16Act.act_unique (h : Sec7E16Act N B φ) {x : G} {σ σ' : Equiv.Perm (Fin 5)}
     (hσ : ∀ v, IsEvenVec v → x * φ v * x⁻¹ = φ (permVec σ v))
@@ -66,9 +66,9 @@ theorem Sec7E16Act.act_unique (h : Sec7E16Act N B φ) {x : G} {σ σ' : Equiv.Pe
   have h1 : σ'⁻¹ * σ = 1 := by
     refine sec7l77_perm_triv _ fun v hv => ?_
     have h2 : permVec σ v = permVec σ' v :=
-      h.inj (sec7l77_even_permVec σ hv) (sec7l77_even_permVec σ' hv)
+      h.inj (permVec_even σ hv) (permVec_even σ' hv)
         ((hσ v hv).symm.trans (hσ' v hv))
-    rw [← sec7l77_permVec_mul, h2, sec7l77_permVec_mul, inv_mul_cancel, sec7l77_permVec_one]
+    rw [← sec7l77_permVec_mul, h2, sec7l77_permVec_mul, inv_mul_cancel, permVec_one]
   exact (inv_mul_eq_one.mp h1).symm
 
 theorem Sec7E16Act.cent_N (h : Sec7E16Act N B φ) {b : G} (hb : b ∈ B)
@@ -78,7 +78,7 @@ theorem Sec7E16Act.cent_N (h : Sec7E16Act N B φ) {b : G} (hb : b ∈ B)
     refine sec7l78_fix_all v hv fun σ => ?_
     obtain ⟨x, hx, hxσ⟩ := h.exists_elt σ
     have h1 : x * φ v * x⁻¹ = φ v := by rw [hc x hx]; group
-    exact (h.inj (sec7l77_even_permVec σ hv) hv ((hxσ v hv).symm.trans h1))
+    exact (h.inj (permVec_even σ hv) hv ((hxσ v hv).symm.trans h1))
   rw [hv0]
   exact h.phi_zero
 
@@ -87,13 +87,13 @@ noncomputable def Sec7E16Act.rho (h : Sec7E16Act N B φ) : ↥N →* Equiv.Perm 
   map_one' := by
     refine h.act_unique (x := ((1 : ↥N) : G)) (Classical.choose_spec (h.exists_act (1 : ↥N).2)) ?_
     intro v hv
-    simp [sec7l77_permVec_one]
+    simp [CFSG.OddStandard.SmallF3.Omega.permVec_one]
   map_mul' x y := by
     refine h.act_unique (x := ((x * y : ↥N) : G))
       (Classical.choose_spec (h.exists_act (x * y : ↥N).2)) ?_
     intro v hv
     have hy := Classical.choose_spec (h.exists_act y.2) v hv
-    have hy' := sec7l77_even_permVec (Classical.choose (h.exists_act y.2)) hv
+    have hy' := permVec_even (Classical.choose (h.exists_act y.2)) hv
     have hx := Classical.choose_spec (h.exists_act x.2) _ hy'
     calc ((x * y : ↥N) : G) * φ v * ((x * y : ↥N) : G)⁻¹
         = (x : G) * ((y : G) * φ v * (y : G)⁻¹) * (x : G)⁻¹ := by
@@ -119,7 +119,7 @@ theorem Sec7E16Act.mem_ker_rho (h : Sec7E16Act N B φ) (x : ↥N) :
     refine h.cent ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
     obtain ⟨v, hv, rfl⟩ := (h.mem_iff b).mp hb
     have h1 := h.rho_spec x hv
-    rw [hx1, sec7l77_permVec_one] at h1
+    rw [hx1, permVec_one] at h1
     calc φ v * (x : G) = ((x : G) * φ v * (x : G)⁻¹) * (x : G) := by rw [h1]
       _ = (x : G) * φ v := by group
   · intro hx
@@ -129,7 +129,7 @@ theorem Sec7E16Act.mem_ker_rho (h : Sec7E16Act N B φ) (x : ↥N) :
       have hc : (x : G) * φ v = φ v * (x : G) := by
         have := h.elem.1.1.is_comm.comm ⟨(x : G), hx⟩ ⟨φ v, h.phi_mem hv⟩
         exact congrArg Subtype.val this
-      rw [hc, sec7l77_permVec_one]
+      rw [hc, permVec_one]
       group
     exact this
 
@@ -137,10 +137,10 @@ theorem Sec7E16Act.pow_act (_h : Sec7E16Act N B φ) {x : G} {σ : Equiv.Perm (Fi
     (hσ : ∀ v, IsEvenVec v → x * φ v * x⁻¹ = φ (permVec σ v)) (k : ℕ) :
     ∀ v, IsEvenVec v → x ^ k * φ v * (x ^ k)⁻¹ = φ (permVec (σ ^ k) v) := by
   induction k with
-  | zero => intro v _; simp [sec7l77_permVec_one]
+  | zero => intro v _; simp [CFSG.OddStandard.SmallF3.Omega.permVec_one]
   | succ k ih =>
     intro v hv
-    have hk := sec7l77_even_permVec (σ ^ k) hv
+    have hk := permVec_even (σ ^ k) hv
     calc x ^ (k + 1) * φ v * (x ^ (k + 1))⁻¹
         = x * (x ^ k * φ v * (x ^ k)⁻¹) * x⁻¹ := by group
       _ = x * φ (permVec (σ ^ k) v) * x⁻¹ := by rw [ih v hv]
@@ -154,7 +154,7 @@ theorem Sec7E16Act.exists_lift3 (h : Sec7E16Act N B φ) {τ : Equiv.Perm (Fin 5)
     refine h.cent ⟨N.pow_mem hx 3, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
     obtain ⟨v, hv, rfl⟩ := (h.mem_iff b).mp hb
     have h1 := h.pow_act hxτ 3 v hv
-    rw [hτ, sec7l77_permVec_one] at h1
+    rw [hτ, permVec_one] at h1
     calc φ v * x ^ 3 = (x ^ 3 * φ v * (x ^ 3)⁻¹) * x ^ 3 := by rw [h1]
       _ = x ^ 3 * φ v := by group
   have hx6 : x ^ 6 = 1 := by

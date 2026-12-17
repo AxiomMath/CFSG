@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofSmallL44
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesSp64
 public import CFSG.RankThree.PartTwo.Sec21.Item228ResProofZRoot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -108,9 +109,6 @@ theorem isIdOutside_of_isolated {v₁ v₂ : Fin 3 → ZMod 3} {P : Subgroup Sp}
       · exact Or.inl (Ne.symm h)
       · exact Or.inr (Ne.symm h)
 
-theorem card_SL_two_F4 : Nat.card (SpecialLinearGroup (Fin 2) F4) = 60 :=
-  CFSG.RankThree.PartTwo.KFacts.KS21.L44.card_SL2
-
 theorem card_le_sixty_std (i : Fin 3) {P : Subgroup Sp} (hP : Group.IsPerfect P)
     (h₁ : P ≤ Subgroup.centralizer ({δ (Multiplicative.ofAdd (planeU₁ i))} : Set Sp))
     (h₂ : P ≤ Subgroup.centralizer ({δ (Multiplicative.ofAdd (planeU₂ i))} : Set Sp)) :
@@ -133,7 +131,7 @@ theorem card_le_sixty_std (i : Fin 3) {P : Subgroup Sp} (hP : Group.IsPerfect P)
     have hId : ∀ g ∈ P, IsIdOutside c01 (mat g) :=
       isIdOutside_of_isolated hP h₁ h₂ _ (by decide)
     have hd : ∀ g : P, d2 (Subgroup.inclusion hC1 g) = 1 :=
-      map_eq_one_of_isPerfect hP (d2.comp (Subgroup.inclusion hC1))
+      StandardType.GGHalf.perfect_hom_eq_one hP (d2.comp (Subgroup.inclusion hC1))
     have hle : P ≤ Levi2 := by
       intro g hg
       refine ⟨⟨⟨g, hC1 hg⟩, ?_, rfl⟩, hId g hg⟩
@@ -143,7 +141,7 @@ theorem card_le_sixty_std (i : Fin 3) {P : Subgroup Sp} (hP : Group.IsPerfect P)
       _ = Nat.card rho01.range := by rw [Levi2_eq]
       _ = Nat.card (SpecialLinearGroup (Fin 2) F4) :=
         (Nat.card_congr (MonoidHom.ofInjective rho01_injective).toEquiv).symm
-      _ = 60 := card_SL_two_F4
+      _ = 60 := CFSG.RankThree.PartTwo.KFacts.KS21.Sp64.card_SL2
   ·
     have hId : ∀ g ∈ P, IsIdOutside ∅ (mat g) :=
       isIdOutside_of_isolated hP h₁ h₂ _ (by decide)
@@ -195,7 +193,7 @@ theorem terminalRootSmallSp64 {G : Type} [Group G] [Finite G] {I A B P : Subgrou
     Nat.card P ≤ 60 := by
   set e' : I ≃* Sp := eI.trans equivSp
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA27]

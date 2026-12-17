@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -58,7 +59,7 @@ theorem not_ggOutsideInndiag_of_unitaryOn {R : Type} [Group R] {J : Subgroup R} 
   have hl' : α l = l' := Subtype.ext ((hα l).trans hll'.symm)
   rw [hψeq l, hl']
 
-private theorem fixSubgroup_conj_map_symm {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
+public theorem fixSubgroup_conj_map_symm {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
     (x : G') : (fixSubgroup (MulAut.conj x)).map e.symm.toMonoidHom =
       fixSubgroup (MulAut.conj (e.symm x)) := by
   ext g
@@ -109,13 +110,6 @@ theorem ggInnerOrUnitaryOnComps_of_mulEquiv {G G' : Type} [Group G] [Group G'] (
     · change MulAut.conj y ((ε (φ B) : ↥J) : G') = ((ε (φ _) : ↥J) : G')
       rw [hε, hε, ← hconj, hAt]
 
-private theorem center_eq_bot_of_isSimpleGroup {R : Type} [Group R] (hR : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  rcases hR.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a) hab
-
 theorem ggInndiagOnCompBody_of_comps {R : Type} [Group R] {I : Set (MulAut R)}
     (hI : I ⊆ LargeEvenInnSet R) (hR : IsSimpleGroup R) (hna : ∃ a b : R, a * b ≠ b * a)
     (hfin : Finite R) (h : GGInnerOrUnitaryOnComps R) (s t : MulAut R) (hs3 : s ^ 3 = 1)
@@ -123,8 +117,8 @@ theorem ggInndiagOnCompBody_of_comps {R : Type} [Group R] {I : Set (MulAut R)}
     (J₁ : Subgroup R) (hJ₁ : IsComponentOf J₁ (ggFix s)) {P : LargeEvenMarkProp ↥J₁}
     (hM : LargeEvenMarking ↥J₁ P) : ¬ GGOutsideInndiag J₁ t := by
   intro hout
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot
-    (center_eq_bot_of_isSimpleGroup hR hna)
+  have hinj := conj_injective_of_center_bot
+    (center_eq_bot_of_simple' hR hna)
   obtain ⟨x, rfl⟩ := hI hsI
   obtain ⟨y, rfl⟩ := hI htI
   have hfix : ggFix (MulAut.conj x) = fixSubgroup (MulAut.conj x) :=

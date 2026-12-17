@@ -6,6 +6,9 @@ import CFSG.Certificates.Kernel.Misc.PermClosOrbit
 import CFSG.Certificates.Kernel.Misc.PermClosProof
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Bitwise
 
 namespace CFSG.KC.HatHe
 
@@ -72,11 +75,6 @@ theorem enc5_fld (x : Fin 5 → Fin 8330) {b : ℕ} (hb : b < 5) :
     rw [e, l4]
     exact Nat.mod_eq_of_lt (by omega)
 
-theorem en_or {x y k : ℕ} (hx : x < 2 ^ k) (hy : 2 ^ k ∣ y) : x ||| y = x + y := by
-  obtain ⟨q, rfl⟩ := hy
-  rw [Nat.lor_comm, Nat.mul_comm, ← Nat.shiftLeft_eq, ← Nat.shiftLeft_add_eq_or_of_lt hx,
-    Nat.add_comm]
-
 theorem pack5 {a0 a1 a2 a3 a4 : ℕ} (h0 : a0 < 16384) (h1 : a1 < 16384) (h2 : a2 < 16384)
     (h3 : a3 < 16384) :
     Nat.lor a0 (Nat.lor (Nat.shiftLeft a1 14) (Nat.lor (Nat.shiftLeft a2 28)
@@ -86,20 +84,20 @@ theorem pack5 {a0 a1 a2 a3 a4 : ℕ} (h0 : a0 < 16384) (h1 : a1 < 16384) (h2 : a
   simp only [Nat.shiftLeft_eq, Nat.reducePow]
   have e3 : a3 * 4398046511104 ||| a4 * 72057594037927936 =
       a3 * 4398046511104 + a4 * 72057594037927936 :=
-    en_or (k := 56) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
+    or_add (k := 56) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
   rw [e3]
   have e2 : a2 * 268435456 ||| (a3 * 4398046511104 + a4 * 72057594037927936) =
       a2 * 268435456 + (a3 * 4398046511104 + a4 * 72057594037927936) :=
-    en_or (k := 42) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
+    or_add (k := 42) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
   rw [e2]
   have e1 : a1 * 16384 ||| (a2 * 268435456 + (a3 * 4398046511104 + a4 * 72057594037927936)) =
       a1 * 16384 + (a2 * 268435456 + (a3 * 4398046511104 + a4 * 72057594037927936)) :=
-    en_or (k := 28) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
+    or_add (k := 28) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
   rw [e1]
   have e0 : a0 ||| (a1 * 16384 + (a2 * 268435456 + (a3 * 4398046511104 +
       a4 * 72057594037927936))) = a0 + (a1 * 16384 + (a2 * 268435456 + (a3 * 4398046511104 +
       a4 * 72057594037927936))) :=
-    en_or (k := 14) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
+    or_add (k := 14) (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)
   rw [e0]
   ring
 
@@ -173,7 +171,7 @@ theorem tree_spec {gs : ℕ → Perm (Fin 8330)} {M : ℕ → ℕ → ℕ} {nG N
           CFSG.KC.LQT.P.letB (Nat.shiftRight r 24) fun l => CFSG.KC.Ord.andB (Nat.blt p (k + 1))
             (CFSG.KC.Ord.andB (Nat.blt l nG) (Nat.beq (E (k + 1)) (M (E p) ((fun j => j) l))))) =
           true := ht (k + 1) hk
-      rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at h
+      rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
       obtain ⟨hp, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
       obtain ⟨hl, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
       have hp' : par PA (k + 1) < k + 1 := Nat.blt_eq.mp hp
@@ -245,12 +243,6 @@ theorem memMask_bit {k : ℕ} : ∀ CL : List (List ℕ), (memMask CL).testBit k
     · exact ⟨c, List.mem_cons_self, h⟩
     · obtain ⟨cl, hcl, hk⟩ := memMask_bit CL h
       exact ⟨cl, List.mem_cons_of_mem _ hcl, hk⟩
-
-theorem bit_of {m k : ℕ} (h : Nat.beq (Nat.land (Nat.shiftRight m k) 1) 1 = true) :
-    m.testBit k = true := by
-  have h1 : (m >>> k) &&& 1 = 1 := Nat.eq_of_beq_eq_true h
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow] at h1
-  simp [Nat.testBit_eq_decide_div_mod_eq, h1]
 
 theorem ncRec {A B : ℕ → ℕ} : ∀ m, Nat.rec (motive := fun _ => Bool) false
     (fun b ih => bIf(Nat.beq (A b) (B b), ih, true)) m = true → ∃ b < m, A b ≠ B b
@@ -387,7 +379,7 @@ theorem grpK_sound {K : Subgroup (Equiv.Perm (Fin 8330))} (hK : BaseFaithful K [
   set Hp := Subgroup.closure {g | g ∈ (List.range nG).map gs} with hHp
   unfold grpK at h
   obtain ⟨hZ0, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [CFSG.KS.SporSch.strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hrec, hclsCL⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   have hrec' := CFSG.KS.allN_spec hrec
   have hR : ∀ k < N, treeAt (fun t j => actW G (W j) t) B0 (fun j => j) nG E PA k = true ∧
@@ -485,7 +477,7 @@ theorem grpK_sound {K : Subgroup (Equiv.Perm (Fin 8330))} (hK : BaseFaithful K [
       exact ⟨m, hm, hme.symm⟩
     have hm := (hR (ka a) hk).2.2.2.2.2
     unfold memAt at hm
-    simp only [CFSG.KS.SporSch.strictB_val] at hm
+    simp only [CFSG.KS.PF.strictB_eqP] at hm
     cases hodd : Nat.beq (Nat.land (MB (ka a)) 1) 1
     · rw [hodd] at hm
       obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 hm

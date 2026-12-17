@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L514CL2
 public import Certificates.Certificate42
 public import CFSG.Dihedral.Glauberman.DicksonMaxSubfield
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLSL2Witness
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -123,8 +125,6 @@ theorem no_small_orders {p : ℕ} [Fact p.Prime] [CharP E p] (k : Subfield E) {�
   apply hx
   have : x ∈ CFSG.Glauberman.Dickson.MaxSubfield.fixField E p 2 := by rw [htop]; trivial
   exact CFSG.Glauberman.Dickson.MaxSubfield.mem_fixField.1 this
-
-theorem alt4_orders : ∀ a : alternatingGroup (Fin 4), a ^ 2 = 1 ∨ a ^ 3 = 1 := by decide +kernel
 
 theorem perm4_orders : ∀ a : Equiv.Perm (Fin 4), a ^ 2 = 1 ∨ a ^ 3 = 1 ∨ a ^ 4 = 1 := by
   decide +kernel
@@ -299,7 +299,7 @@ theorem sl2_twoRootGroups_core
   · refine no_small_orders k hκ0 hmax hbig (fun m hm => ?_)
     have key : ∃ n : ℕ, (n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5) ∧
         (⟨QuotientGroup.mk (sl2x (1 : E) * sl2y (κ * m)), hgmem m hm⟩ : H) ^ n = 1 := by
-      rcases alt4_orders (e ⟨_, hgmem m hm⟩) with h | h
+      rcases alt4_pow (e ⟨_, hgmem m hm⟩) with h | h
       · exact ⟨2, Or.inl rfl, e.injective (by rw [map_pow, h, map_one])⟩
       · exact ⟨3, Or.inr (Or.inl rfl), e.injective (by rw [map_pow, h, map_one])⟩
     obtain ⟨n, hn, hn1⟩ := key

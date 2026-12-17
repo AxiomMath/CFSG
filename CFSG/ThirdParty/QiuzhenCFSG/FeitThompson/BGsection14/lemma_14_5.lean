@@ -123,79 +123,6 @@ public theorem CFSG.section14_primeSupport_subset_sigmaN_of_mem_R
         section8_subgroupPrimeSet_mono
           (Subgroup.zpowers_le.2 hrCx.1) hp
 
-omit [IsMinCE G] in
-public theorem CFSG.section14_sigma_mem_conjBy
-    {L : Subgroup G} {p : Nat.Primes}
-    (hpσ : p ∈ section10SigmaPrimes L) (a : G) :
-    p ∈ section10SigmaPrimes (L.conjBy a) := by
-  have : Fact p.val.Prime := ⟨p.property⟩
-  rcases hpσ with ⟨hpL, P, hN⟩
-  let PG : Subgroup G := section10AmbientSylowSubgroup L P
-  let PGa : Subgroup G := PG.conjBy a
-  have hPG_le_L : PG ≤ L := by
-    intro y hy
-    rcases Subgroup.mem_map.mp hy with ⟨z, _hz, rfl⟩
-    exact z.property
-  have hPGa_le_La : PGa ≤ L.conjBy a := by
-    intro y hy
-    change y ∈ PG.conjBy a at hy
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hy
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    rcases hy with ⟨z, hz, rfl⟩
-    exact ⟨z, hPG_le_L hz, rfl⟩
-  have hPG_card : Nat.card PG = Nat.card (P : Subgroup L) := by
-    simpa [PG, section10AmbientSylowSubgroup] using
-      (Subgroup.card_map_of_injective
-        (K := (P : Subgroup L)) (f := L.subtype) L.subtype_injective)
-  let Psub : Subgroup (L.conjBy a) := PGa.subgroupOf (L.conjBy a)
-  have hPsub_card :
-      Nat.card Psub = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
-    calc
-      Nat.card Psub = Nat.card PGa := by
-        simpa [Psub] using natCard_subgroupOf_eq PGa (L.conjBy a) hPGa_le_La
-      _ = Nat.card PG := by
-        simpa [PGa] using section14_card_conjBy (G := G) PG a
-      _ = Nat.card (P : Subgroup L) := by
-        exact hPG_card
-      _ = p.val ^ (Nat.card L).factorization p.val := Sylow.card_eq_multiplicity P
-      _ = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
-        rw [section14_card_conjBy (G := G) L a]
-  let P' : Sylow p.val (L.conjBy a) := Sylow.ofCard Psub hPsub_card
-  have hP'_ambient : section10AmbientSylowSubgroup (L.conjBy a) P' = PGa := by
-    calc
-      section10AmbientSylowSubgroup (L.conjBy a) P' =
-          (Psub.map (L.conjBy a).subtype : Subgroup G) := by
-            simp [section10AmbientSylowSubgroup, P']
-      _ = PGa ⊓ L.conjBy a := Subgroup.subgroupOf_map_subtype PGa (L.conjBy a)
-      _ = PGa := inf_eq_left.mpr hPGa_le_La
-  refine ⟨?_, P', ?_⟩
-  · change p.val ∣ Nat.card (L.conjBy a)
-    rw [section14_card_conjBy (G := G) L a]
-    exact hpL
-  · intro n hn
-    have hnPGa : n ∈ Subgroup.normalizer (PGa : Set G) := by
-      simpa [hP'_ambient] using hn
-    have hPG_fix : PG.conjBy (a⁻¹ * n * a) = PG := by
-      have hn_eq : PGa.conjBy n = PGa :=
-        section11_conjBy_eq_of_mem_normalizer (H := PGa) hnPGa
-      calc
-        PG.conjBy (a⁻¹ * n * a) =
-            (PG.conjBy (n * a)).conjBy a⁻¹ := by
-              simpa [mul_assoc] using
-                (section11_conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
-        _ = ((PG.conjBy a).conjBy n).conjBy a⁻¹ := by
-              rw [(section11_conjBy_conjBy (G := G) PG a n).symm]
-        _ = (PG.conjBy a).conjBy a⁻¹ := by
-              rw [show (PG.conjBy a).conjBy n = PG.conjBy a by
-                simpa [PGa] using hn_eq]
-        _ = PG := section11_conjBy_inv (G := G) PG a
-    have hconj :
-        a⁻¹ * n * a ∈ Subgroup.normalizer (PG : Set G) :=
-      section14_mem_normalizer_of_conjBy_eq (G := G) (H := PG) hPG_fix
-    have hnL : a⁻¹ * n * a ∈ L := hN hconj
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    exact ⟨a⁻¹ * n * a, hnL, by simp [mul_assoc]⟩
-
 public theorem CFSG.section14_sigmaSupport_eq_singleton_of_length_one
     {x : G} (hx : section14SigmaLength x = 1)
     {M : Subgroup G} (hM : M ∈ section14MsigmaElement x) :
@@ -204,7 +131,7 @@ public theorem CFSG.section14_sigmaSupport_eq_singleton_of_length_one
     section14_primeSupport_subset_sigma_of_msigmaMember hM
   have hne : x ≠ 1 := section14_sigmaLength_one_ne_one hx
   obtain ⟨q, z, hz_zpowx, _hz_Mσ, hz_ne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G)
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
       (B := section10Msigma M) (hM.2 (by simp)) hne
   have hqSupp : q ∈ section14ElementPrimeSupport x := by
     have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -247,14 +174,14 @@ public theorem CFSG.section14_sigmaSupport_eq_singleton_of_length_one
         Nat.card Psub = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
       calc
         Nat.card Psub = Nat.card PGa := by
-          simpa [Psub] using natCard_subgroupOf_eq PGa (L.conjBy a) hPGa_le_La
+          simpa [Psub] using CFSG.rankThree_card_subgroupOf_eq PGa (L.conjBy a) hPGa_le_La
         _ = Nat.card PG := by
-          simpa [PGa] using section14_card_conjBy (G := G) PG a
+          simpa [PGa] using CFSG.section10_conjBy_card (G := G) PG a
         _ = Nat.card (P : Subgroup L) := by
           exact hPG_card
         _ = p.val ^ (Nat.card L).factorization p.val := Sylow.card_eq_multiplicity P
         _ = p.val ^ (Nat.card (L.conjBy a)).factorization p.val := by
-          rw [section14_card_conjBy (G := G) L a]
+          rw [CFSG.section10_conjBy_card (G := G) L a]
     let P' : Sylow p.val (L.conjBy a) := Sylow.ofCard Psub hPsub_card
     have hP'_ambient : section10AmbientSylowSubgroup (L.conjBy a) P' = PGa := by
       calc
@@ -265,28 +192,28 @@ public theorem CFSG.section14_sigmaSupport_eq_singleton_of_length_one
         _ = PGa := inf_eq_left.mpr hPGa_le_La
     refine ⟨?_, P', ?_⟩
     · change p.val ∣ Nat.card (L.conjBy a)
-      rw [section14_card_conjBy (G := G) L a]
+      rw [CFSG.section10_conjBy_card (G := G) L a]
       exact hpL
     · intro n hn
       have hnPGa : n ∈ Subgroup.normalizer (PGa : Set G) := by
         simpa [hP'_ambient] using hn
       have hPG_fix : PG.conjBy (a⁻¹ * n * a) = PG := by
         have hn_eq : PGa.conjBy n = PGa :=
-          section11_conjBy_eq_of_mem_normalizer (H := PGa) hnPGa
+          CFSG.conjBy_eq_of_mem_normalizer_local (H := PGa) hnPGa
         calc
           PG.conjBy (a⁻¹ * n * a) =
               (PG.conjBy (n * a)).conjBy a⁻¹ := by
                 simpa [mul_assoc] using
-                  (section11_conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
+                  (Subgroup.conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
           _ = ((PG.conjBy a).conjBy n).conjBy a⁻¹ := by
-                rw [(section11_conjBy_conjBy (G := G) PG a n).symm]
+                rw [(Subgroup.conjBy_conjBy (G := G) PG a n).symm]
           _ = (PG.conjBy a).conjBy a⁻¹ := by
                 rw [show (PG.conjBy a).conjBy n = PG.conjBy a by
                   simpa [PGa] using hn_eq]
           _ = PG := section11_conjBy_inv (G := G) PG a
       have hconj :
           a⁻¹ * n * a ∈ Subgroup.normalizer (PG : Set G) :=
-        section14_mem_normalizer_of_conjBy_eq (G := G) (H := PG) hPG_fix
+        CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := PG) hPG_fix
       have hnL : a⁻¹ * n * a ∈ L := hN hconj
       rw [Subgroup.conjBy, Subgroup.mem_map]
       exact ⟨a⁻¹ * n * a, hnL, by simp [mul_assoc]⟩
@@ -351,30 +278,6 @@ public theorem CFSG.section14_coprime_order_of_support_split
   exact ha hla' (hb hlb')
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_mem_zpowers_mul_of_commute_of_coprime_order
-    {a b : G} (hab : Commute a b)
-    (hcop : Nat.Coprime (orderOf a) (orderOf b)) :
-    a ∈ Subgroup.zpowers (a * b) := by
-  have hbpow : b ^ orderOf b = 1 := pow_orderOf_eq_one b
-  have hpow : (a * b) ^ orderOf b = a ^ orderOf b := by
-    rw [hab.mul_pow, hbpow, mul_one]
-  have hamem : a ∈ Subgroup.zpowers (a ^ orderOf b) := by
-    rw [mem_zpowers_pow_iff]
-    simpa [Nat.gcd_comm] using hcop.gcd_eq_one
-  rcases hamem with ⟨n, hn⟩
-  refine ⟨(orderOf b : ℤ) * n, ?_⟩
-  calc
-    (a * b) ^ ((orderOf b : ℤ) * n) =
-        ((a * b) ^ (orderOf b : ℤ)) ^ n := by
-          rw [zpow_mul]
-    _ = ((a * b) ^ orderOf b) ^ n := by
-          rw [zpow_natCast]
-    _ = (a ^ orderOf b) ^ n := by
-          rw [hpow]
-    _ = a := by
-          simpa using hn
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section14_eq_one_of_support_subset_and_compl
     {a : G} {π : Set Nat.Primes}
     (haπ : section14ElementPrimeSupport a ⊆ π)
@@ -429,9 +332,9 @@ public theorem CFSG.section14_mem_zpowers_right_of_support_subset
     simpa [Nat.card_zpowers] using hcop
   have hdisjAB : Disjoint A B := by
     have hcardA : Nat.card A = Nat.card (Subgroup.zpowers a) := by
-      simpa [A] using natCard_subgroupOf_eq (Subgroup.zpowers a) C haC
+      simpa [A] using CFSG.rankThree_card_subgroupOf_eq (Subgroup.zpowers a) C haC
     have hcardB : Nat.card B = Nat.card (Subgroup.zpowers b) := by
-      simpa [B] using natCard_subgroupOf_eq (Subgroup.zpowers b) C hbC
+      simpa [B] using CFSG.rankThree_card_subgroupOf_eq (Subgroup.zpowers b) C hbC
     have hcopAB' : Nat.Coprime (Nat.card A) (Nat.card B) := by
       rw [hcardA, hcardB]
       exact hcopAB
@@ -518,14 +421,14 @@ public theorem CFSG.section14_sigma_eq_of_common_prime
     constructor
     · intro hs
       have hsForw : s ∈ section10SigmaPrimes (M.conjBy g) :=
-        section14_sigma_mem_conjBy hs g
+        CFSG.section10_sigma_conjBy hs g
       simpa [hHg] using hsForw
     · intro hs
       have hsHg : s ∈ section10SigmaPrimes (M.conjBy g) := by
         simpa [hHg] using hs
       have hsBack :
           s ∈ section10SigmaPrimes ((M.conjBy g).conjBy g⁻¹) :=
-        section14_sigma_mem_conjBy hsHg g⁻¹
+        CFSG.section10_sigma_conjBy hsHg g⁻¹
       simpa [section11_conjBy_inv] using hsBack
   · have hnot : section12NotConjugate H M := by
       intro g hHg
@@ -574,7 +477,7 @@ private theorem CFSG.section14_eq_or_mem_R_of_common_product
       section14ElementPrimeSupport a ⊆ π₁ ∨
         section14ElementPrimeSupport a ⊆ π₂ := by
     obtain ⟨q, z, hz_zpowa, _hzA, _hz_ne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in (G := G)
+      CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
         (B := Subgroup.zpowers a) (Subgroup.mem_zpowers a)
         (section14_sigmaLength_one_ne_one ha)
     have hqA : q ∈ section14ElementPrimeSupport a := by
@@ -922,7 +825,7 @@ public theorem CFSG.section14_sigmaLength_one_of_mem_msigma
       rw [Set.mem_singleton_iff] at hπ
       subst hπ
       obtain ⟨q, z, hz_zpowx, _hzMσ, _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := section10Msigma M) hxMσ hxne
       have hqSupp : q ∈ section14ElementPrimeSupport x := by
         have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -984,14 +887,6 @@ public theorem CFSG.lemma_14_5_b
         (x₂ * r₂) hgCoset
 
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_maximal_conjBy
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
-    M.conjBy g ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy g = Subgroup.map ((MulAut.conj g : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj g : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
-
 omit [IsMinCE G] in
 public theorem CFSG.section14_sigmaPrimes_conjBy
     (M : Subgroup G) (a : G) :
@@ -999,10 +894,10 @@ public theorem CFSG.section14_sigmaPrimes_conjBy
   ext p
   constructor
   · intro hp
-    have hpBack := section14_sigma_mem_conjBy (L := M.conjBy a) hp a⁻¹
+    have hpBack := CFSG.section10_sigma_conjBy (M := M.conjBy a) hp a⁻¹
     simpa [section11_conjBy_inv] using hpBack
   · intro hp
-    exact section14_sigma_mem_conjBy (L := M) hp a
+    exact CFSG.section10_sigma_conjBy (M := M) hp a
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section14_msigma_conjBy_subgroupOf
@@ -1048,7 +943,7 @@ public theorem CFSG.section14_mem_msigma_conjBy
     intro y hy
     change y ∈ (section10Msigma M).conjBy a at hy
     rcases Subgroup.mem_map.mp hy with ⟨z, hz, rfl⟩
-    have hzM : z ∈ M := section14_msigma_le M hz
+    have hzM : z ∈ M := CFSG.section11_msigma_le M hz
     exact Subgroup.mem_map.mpr ⟨z, hzM, by simp [MulAut.conj_apply]⟩
   have hKg_norm : (Kg.subgroupOf (M.conjBy a)).Normal := by
     let e : M ≃* M.conjBy a := (MulAut.conj a).subgroupMap M
@@ -1073,7 +968,7 @@ public theorem CFSG.section14_mem_msigma_conjBy
     exact hMsigma_pi p hpMσ
   have hKg_pi : IsPiSubgroup (G := G) (section10SigmaPrimes (M.conjBy a)) Kg := by
     intro p hpKg
-    exact section14_sigma_mem_conjBy (L := M) (hKg_pi_M p hpKg) a
+    exact CFSG.section10_sigma_conjBy (M := M) (hKg_pi_M p hpKg) a
   have hKg_le_sigma :
       Kg ≤ section10Msigma (M.conjBy a) :=
     section8_le_piCoreIn_of_normal_isPiSubgroup
@@ -1087,7 +982,7 @@ omit [IsMinCE G] in
 public theorem CFSG.section14_msigmaElement_conjBy
     {M : Subgroup G} {x a : G} (hM : M ∈ section14MsigmaElement x) :
     M.conjBy a ∈ section14MsigmaElement (a * x * a⁻¹) := by
-  refine ⟨section14_maximal_conjBy (G := G) hM.1 a, ?_⟩
+  refine ⟨CFSG.section10_maximal_conjBy (G := G) hM.1 a, ?_⟩
   intro y hy
   rcases Set.mem_singleton_iff.mp hy with rfl
   exact section14_mem_msigma_conjBy (G := G) (M := M) (x := x) (a := a) (hM.2 (by simp))
@@ -1125,7 +1020,7 @@ private noncomputable def CFSG.section14_msigmaElement_conjEquiv
     exact section11_conjBy_inv (G := G) M.1 a
   · intro L
     apply Subtype.ext
-    exact section11_conjBy_inv' (G := G) L.1 a
+    exact Subgroup.conjBy_inv' (G := G) L.1 a
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section14_elementCentralizerIn_conjBy
@@ -1190,7 +1085,7 @@ private theorem CFSG.section14_N_conjBy_of_nonsingleton
       (section14N x).conjBy a ∈
         section9MaximalSubgroupsContaining
           (Subgroup.centralizer ({a * x * a⁻¹} : Set G)) := by
-    refine ⟨section14_maximal_conjBy (G := G)
+    refine ⟨CFSG.section10_maximal_conjBy (G := G)
       (section14N_mem_of_nonsingleton (G := G) hx hσ hcard).1 a, ?_⟩
     intro y hy
     rw [Subgroup.conjBy, Subgroup.mem_map]
@@ -1280,7 +1175,7 @@ private theorem CFSG.section14_tilde_setConjBy
     exact section14_mem_tilde_conjBy (G := G) (M := M) (g := t) (a := a) ht
   · intro hg
     refine ⟨a * g * a⁻¹, ?_, by simp [mul_assoc]⟩
-    simpa [section11_conjBy_inv', mul_assoc] using
+    simpa [Subgroup.conjBy_inv', mul_assoc] using
       (section14_mem_tilde_conjBy (G := G) (M := M.conjBy a⁻¹) (g := g) (a := a⁻¹) hg)
 
 private theorem CFSG.section14_sigmaLength_one_of_mem_conjClosureMsigma
@@ -1296,7 +1191,7 @@ private theorem CFSG.section14_sigmaLength_one_of_mem_conjClosureMsigma
     simpa using
       (section14_mem_msigma_conjBy (G := G) (M := M) (x := y) (a := a⁻¹) hyMσ)
   have hMga : M.conjBy a⁻¹ ∈ section9MaximalSubgroups G :=
-    section14_maximal_conjBy (G := G) hM a⁻¹
+    CFSG.section10_maximal_conjBy (G := G) hM a⁻¹
   have hgne : a⁻¹ * y * a ≠ 1 := by
     intro h1
     apply hyne
@@ -1313,7 +1208,7 @@ private theorem CFSG.section14_conjugateSubgroups_trans
   rcases hAB with ⟨a, rfl⟩
   rcases hBC with ⟨b, rfl⟩
   exact ⟨a * b, by
-    simpa using (section11_conjBy_conjBy (G := G) C b a)⟩
+    simpa using (Subgroup.conjBy_conjBy (G := G) C b a)⟩
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section14_maximal_of_conjugate
@@ -1322,7 +1217,7 @@ private theorem CFSG.section14_maximal_of_conjugate
     L ∈ section9MaximalSubgroups G := by
   rcases hLM with ⟨a, hLa⟩
   rw [hLa]
-  exact section14_maximal_conjBy (G := G) hM a
+  exact CFSG.section10_maximal_conjBy (G := G) hM a
 
 public def CFSG.section14ConjClosureMsigmaNonid (M : Subgroup G) : Set G :=
   section14ConjugacyClosure {y | y ∈ section10Msigma M ∧ y ≠ 1}
@@ -1350,7 +1245,7 @@ private theorem CFSG.section14_msigmaElement_nonempty_of_mem_conjClosureMsigmaNo
     (section14MsigmaElement x).Nonempty := by
   rcases hx with ⟨y, ⟨hyMσ, hyne⟩, a, hxy⟩
   refine ⟨M.conjBy a⁻¹, ?_⟩
-  refine ⟨section14_maximal_conjBy (G := G) hM a⁻¹, ?_⟩
+  refine ⟨CFSG.section10_maximal_conjBy (G := G) hM a⁻¹, ?_⟩
   intro z hz
   rcases Set.mem_singleton_iff.mp hz with rfl
   simpa [hxy] using
@@ -1364,7 +1259,7 @@ private theorem CFSG.section14_conjugate_of_mem_msigmaElement_of_mem_conjClosure
   rcases hx with ⟨y, ⟨hyMσ, hyne⟩, a, hxy⟩
   let L₀ : Subgroup G := M.conjBy a⁻¹
   have hL₀max : L₀ ∈ section9MaximalSubgroups G :=
-    section14_maximal_conjBy (G := G) hM a⁻¹
+    CFSG.section10_maximal_conjBy (G := G) hM a⁻¹
   have hxL₀σ : x ∈ section10Msigma L₀ := by
     simpa [L₀, hxy] using
       (section14_mem_msigma_conjBy (G := G) (M := M) (x := y) (a := a⁻¹) hyMσ)
@@ -1397,7 +1292,7 @@ public theorem CFSG.section14_maximal_normalizer_eq_self_of_msigma_member
     {x : G} (hxMσ : x ∈ section10Msigma M) (hxne : x ≠ 1) :
     Subgroup.normalizer (M : Set G) = M := by
   obtain ⟨q, z, _hz_zpowx, _hzMσ, _hz_ne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G)
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
       (B := section10Msigma M) hxMσ hxne
   have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
     rw [subgroupPrimeSet]
@@ -1413,7 +1308,7 @@ public theorem CFSG.section14_maximal_normalizer_eq_self_of_msigma_member
       hqz
   have hqM : q ∈ subgroupPrimeSet M :=
     section8_subgroupPrimeSet_mono
-      (section14_msigma_le M) hqMσ
+      (CFSG.section11_msigma_le M) hqMσ
   apply le_antisymm
   · have hnorm_proper : Subgroup.normalizer (M : Set G) ≠ ⊤ := by
       intro hnorm_top
@@ -1540,7 +1435,7 @@ public theorem CFSG.section14_conjClosure_tilde_disjoint_of_not_conjugate
         M₂ = (M₂.conjBy a).conjBy a⁻¹ := (section11_conjBy_inv (G := G) M₂ a).symm
         _ = L.conjBy a⁻¹ := by rw [hLa]
         _ = (M₁.conjBy b).conjBy a⁻¹ := by rw [hLb]
-        _ = M₁.conjBy (a⁻¹ * b) := by rw [section11_conjBy_conjBy]
+        _ = M₁.conjBy (a⁻¹ * b) := by rw [Subgroup.conjBy_conjBy]
     exact hnotconj hM₂M₁
   · have hgCoset :
         g ∈ section14ElementCoset x₂ (section14R x₂) ∩
@@ -1550,16 +1445,6 @@ public theorem CFSG.section14_conjClosure_tilde_disjoint_of_not_conjugate
       (Set.eq_empty_iff_forall_notMem.mp
         (lemma_14_5_a (G := G) (x := x₂) (y := x₁) hx₂len hx₁len hxx))
         g hgCoset
-
-public theorem CFSG.section14_conjClosure_tilde_disjoint_of_not_conjugate_public
-    {M₁ M₂ : Subgroup G}
-    (hM₁ : M₁ ∈ section9MaximalSubgroups G)
-    (hM₂ : M₂ ∈ section9MaximalSubgroups G)
-    (hnotconj : ¬ section14ConjugateSubgroups M₂ M₁) :
-    section14ConjugacyClosure (section14Tilde M₂) ∩
-      section14ConjugacyClosure (section14Tilde M₁) = ∅ :=
-  section14_conjClosure_tilde_disjoint_of_not_conjugate
-    (G := G) hM₁ hM₂ hnotconj
 
 private noncomputable def CFSG.section14_R_equiv_msigmaElement_of_mem_conjClosureMsigmaNonid
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
@@ -1580,7 +1465,7 @@ private noncomputable def CFSG.section14_R_equiv_msigmaElement_of_mem_conjClosur
     Classical.choose ((theorem_14_4 (G := G) (x := x) hxne hσ).1)
   let f : section14R x → {L : Subgroup G // L ∈ section14MsigmaElement x} := fun r =>
     ⟨Mx.conjBy (r : G), by
-      refine ⟨section14_maximal_conjBy (G := G) hMx.1 (r : G), ?_⟩
+      refine ⟨CFSG.section10_maximal_conjBy (G := G) hMx.1 (r : G), ?_⟩
       have hxMxσ : x ∈ section10Msigma Mx := hMx.2 (by simp)
       have hxConj :
           (r : G) * x * (r : G)⁻¹ ∈ section10Msigma (Mx.conjBy (r : G)) :=
@@ -1759,14 +1644,14 @@ public theorem CFSG.lemma_14_5_c
                 M.conjBy ((Quotient.out q₁)⁻¹ * Quotient.out q₂) =
                     (M.conjBy (Quotient.out q₂)).conjBy (Quotient.out q₁)⁻¹ := by
                       simpa using
-                        (section11_conjBy_conjBy (G := G) M (Quotient.out q₂)
+                        (Subgroup.conjBy_conjBy (G := G) M (Quotient.out q₂)
                           (Quotient.out q₁)⁻¹).symm
                 _ = (M.conjBy (Quotient.out q₁)).conjBy (Quotient.out q₁)⁻¹ := by rw [hEq]
                 _ = M := section11_conjBy_inv (G := G) M (Quotient.out q₁)
             have hNorm :
                 ((Quotient.out q₁)⁻¹ * Quotient.out q₂) ∈
                   Subgroup.normalizer (M : Set G) :=
-              section14_mem_normalizer_of_conjBy_eq (G := G) hFix
+              CFSG.mem_normalizer_of_conjBy_eq_local (G := G) hFix
             have hMem :
                 ((Quotient.out q₁)⁻¹ * Quotient.out q₂) ∈ M := by
               simpa [hMnorm] using hNorm
@@ -1793,10 +1678,10 @@ public theorem CFSG.lemma_14_5_c
                   M.conjBy a =
                       (M.conjBy ((Quotient.out q)⁻¹ * a)).conjBy (Quotient.out q) := by
                         simpa [mul_assoc] using
-                          (section11_conjBy_conjBy (G := G) M
+                          (Subgroup.conjBy_conjBy (G := G) M
                             ((Quotient.out q)⁻¹ * a) (Quotient.out q)).symm
                   _ = M.conjBy (Quotient.out q) := by
-                    rw [section11_conjBy_eq_of_mem_normalizer (H := M) hqaNorm]
+                    rw [CFSG.conjBy_eq_of_mem_normalizer_local (H := M) hqaNorm]
               _ = C.1 := hCa.symm
         exact Equiv.ofBijective f hfBij
       calc

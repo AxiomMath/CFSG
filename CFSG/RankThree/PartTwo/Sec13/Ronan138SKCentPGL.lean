@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Ronan138S131
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofSolv
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +34,7 @@ theorem commute_of_type2 (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     calc s⁻¹ * y * s * GeneralLinearGroup.scalar (Fin 3) u =
         s⁻¹ * (y * s * GeneralLinearGroup.scalar (Fin 3) u) := by group
       _ = y := by rw [hu]; group
-  have htr := Sec4.trace_inv_conj s y
+  have htr := trace_inv_conj s y
   have htr' := Sec4.trace_mul_scalar (s⁻¹ * y * s) u
   rw [h1, htr] at htr'
   have h0 := Sec4.trace_ne_zero_of_type2 hK hq hy
@@ -225,7 +227,7 @@ theorem step138CentPGL_of (h131 : Item131) (hspor : SporadicModels131) : Step138
     exact hx₀E
   rw [hset] at hx₀'
   obtain ⟨a, ha, b, hb, hab⟩ := hx₀'
-  obtain ⟨n, rfl⟩ := exists_pow_eq_of_mem_zpowers ha
+  obtain ⟨n, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers ha
   obtain ⟨α, β, rfl⟩ := hfr.hZgen b hb
   have hx₀'' : ActsPGL ψ x₀ ((1 : GL (Fin 3) Fld) ^ n * (yc ^ α * s ^ β)) := by
     rw [← hab]

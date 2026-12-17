@@ -39,7 +39,7 @@ private lemma pow_ringChar_eq_one (U : Submodule K (ι → K)) (g : GL ι K)
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
     have := h1 _ (h2 v)
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, map_zero, LinearMap.zero_apply,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, map_zero, LinearMap.zero_apply,
       hN] at this ⊢
     rw [this, sub_self]
   have hp := CharP.char_is_prime K (ringChar K)

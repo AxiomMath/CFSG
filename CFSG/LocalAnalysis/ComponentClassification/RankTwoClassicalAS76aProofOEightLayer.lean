@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOFour
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -16,6 +19,7 @@ section Matrices
 variable {K : Type} [Field K] [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂]
   [Fintype ι] [DecidableEq ι] {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι}
 
+omit [DecidableEq ι] in
 theorem eq_oblk_rhoOneShape_of_commute {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {M : Matrix ι ι K}
     (h2 : ∀ A : SL(2, K), M * oblk oe 1 (rhoTwoMat A) = oblk oe 1 (rhoTwoMat A) * M) :
     ∃ (Y : Matrix ι₂ ι₂ K) (B : Matrix (Fin 2) (Fin 2) K), M = oblk oe Y (rhoOneShape B) := by

@@ -8,6 +8,9 @@ import CFSG.LargeExtraspecial.A2ModSLModel
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNotLarge23.Arith
 import CFSG.RankThree.PartOne.F106.ConvOrdBound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -69,7 +72,7 @@ theorem range_toGL_eq_bot_iff (m : ℕ) :
   · intro hm
     have hm2 : m < 2 := by omega
     have hsub : Subsingleton (Matrix.SpecialLinearGroup (Fin m) K) :=
-      CFSG.AGLEmbedding.LeviBlock.subsingleton_specialLinear_of_lt_two (K := K) hm2
+      subsingleton_specialLinear_of_lt_two (K := K) hm2
     have hsubS : Subsingleton ↥S := @Equiv.subsingleton _ _ e.symm.toEquiv hsub
     exact @Subgroup.eq_bot_of_subsingleton _ _ S hsubS
 
@@ -88,7 +91,7 @@ theorem range_toGL_eq_bot_or_isLeviBlock (m : ℕ) :
   · exact Or.inl hbot
   · right
     subst hm2
-    obtain ⟨f⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm (F := K) hK2
+    obtain ⟨f⟩ := RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK2
     exact Or.inl ⟨(CFSG.AGLEmbedding.LeviBlock.slEquivToGLRange (K := K) 2).symm.trans f⟩
   · right
     refine Or.inr (Or.inr ⟨hq, hodd, ?_⟩)
@@ -157,7 +160,7 @@ private theorem two_pow_mul_odd_eq_of_card_specialLinear {m n : ℕ} (hn : 1 ≤
       (2 ^ n) ^ 2 - 1 = ∏ j ∈ Finset.Icc 2 m, (2 ^ j - 1) := by
   have hPodd : Odd (∏ j ∈ Finset.Icc 2 m, (2 ^ j - 1)) :=
     Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun j hj =>
-      CFSG.GroupTheory.SuzukiTwoGroup.odd_two_pow_sub_one
+      odd_two_pow_sub_one'
         (by have := (Finset.mem_Icc.1 hj).1; omega)
   have hBodd : Odd ((2 ^ n) ^ 2 - 1) := by
     have heven : Even ((2 ^ n) ^ 2) := by
@@ -167,7 +170,7 @@ private theorem two_pow_mul_odd_eq_of_card_specialLinear {m n : ℕ} (hn : 1 ≤
       have := Nat.one_le_pow 2 (2 ^ n) (by positivity)
       simpa using this
     exact Nat.Even.sub_odd hpos heven odd_one
-  exact CFSG.LocalAnalysis.UniquenessCase.UC22.KNL23.knl_two_pow_mul_odd_inj
+  exact two_pow_mul_odd_eq
     hBodd hPodd heq
 
 private theorem prod_two_pow_sub_one_lt_sq_sub_one {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
@@ -185,7 +188,7 @@ private theorem prod_two_pow_sub_one_lt_sq_sub_one {m n : ℕ} (hm : 3 ≤ m) (h
     exact Nat.mul_div_cancel' heven.two_dvd
   have hP_le : ∏ j ∈ Finset.Icc 2 m, (2 ^ j - 1) ≤
       2 ^ (∑ j ∈ Finset.Icc 2 m, j) :=
-    CFSG.RankThree.PartOne.F106.prod_sub_one_le 2 (Finset.Icc 2 m) id
+    prod_sub_one_le 2 (Finset.Icc 2 m) id
   have hSle : (∑ j ∈ Finset.Icc 2 m, j) ≤ 2 * n - 1 := by
     have hmain : 2 * (∑ j ∈ Finset.Icc 2 m, j) ≤ 2 * (2 * n - 1) := by
       rw [hS_eq, hna, h2n]
@@ -246,7 +249,7 @@ theorem not_isL2_range_toGL (hK : Nat.card K = 2) (m : ℕ)
   rcases Nat.eq_zero_or_pos m with rfl | hmpos
   · have hSL0 : Nat.card (Matrix.SpecialLinearGroup (Fin 0) K) = 1 := by
       have hsub : Subsingleton (Matrix.SpecialLinearGroup (Fin 0) K) :=
-        CFSG.AGLEmbedding.LeviBlock.subsingleton_specialLinear_of_lt_two (K := K) (by omega)
+        subsingleton_specialLinear_of_lt_two (K := K) (by omega)
       exact Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨1⟩⟩
     rw [hTcard, hSL0] at hcardL2
     have hgt : 1 < 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
@@ -278,7 +281,7 @@ theorem three_dvd_card_quotient_center_range_toGL {m : ℕ} (hm : 2 ≤ m) :
   have e : Matrix.SpecialLinearGroup (Fin m) K ≃* ↥S :=
     CFSG.AGLEmbedding.LeviBlock.slEquivToGLRange (K := K) m
   rw [Nat.card_congr (QuotientGroup.congr _ _
-    e.symm (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv e.symm)).toEquiv]
+    e.symm (center_map_mulEquiv e.symm)).toEquiv]
   exact CFSG.Quasithin.Vol2.Ch11.SecB.three_dvd_card_psl (K := K) hm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily

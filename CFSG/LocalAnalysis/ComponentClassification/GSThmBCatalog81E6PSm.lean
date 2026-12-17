@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PT
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PS
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,26 +27,26 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem exists_equiv_projectiveSL {G : Type} [Group G] {p f : ℕ}
     (h : Blueprint.LieModel G .PSL 3 p f) :
     ∃ (k : Type) (_ : Field k) (_ : Finite k), Nonempty (G ≃* projectiveSL 3 k) := by
-  obtain ⟨-, k, _, _, -, ⟨e⟩⟩ := GH74.statedClassicalModel_of_lieModel (by norm_num) h
+  obtain ⟨-, k, _, _, -, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   exact ⟨k, inferInstance, inferInstance, ⟨e.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 k).symm.trans
       (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 3 k).symm))⟩⟩
 
 theorem not_ordA_dvd_aux {q N : ℕ} (hq : Odd q) (hq3 : 3 ≤ q)
     (hN : N = 504 ∨ N = 4080 ∨ N = 29120) (h : Open.ordA 1 (q ^ 2) ∣ N) : False := by
-  have hdvd := (sq_dvd_ordA' hq).trans h
+  have hdvd := (Catalog82A10.sq_dvd_ordA hq).trans h
   rcases hN with rfl | rfl | rfl
-  · have h1 : q ^ 2 ∣ 63 := sq_dvd_of_sq_dvd_two_pow_mul (a := 3) hq (by simpa using hdvd)
+  · have h1 : q ^ 2 ∣ 63 := nb_sq_dvd_of_dvd_two_pow_mul (a := 3) hq (by simpa using hdvd)
     have h2 : q ≤ 7 := by
       have := Nat.le_of_dvd (by norm_num) h1
       nlinarith
     interval_cases q <;> revert h h1 <;> decide
-  · have h1 : q ^ 2 ∣ 255 := sq_dvd_of_sq_dvd_two_pow_mul (a := 4) hq (by simpa using hdvd)
+  · have h1 : q ^ 2 ∣ 255 := nb_sq_dvd_of_dvd_two_pow_mul (a := 4) hq (by simpa using hdvd)
     have h2 : q ≤ 15 := by
       have := Nat.le_of_dvd (by norm_num) h1
       nlinarith
     interval_cases q <;> revert h1 <;> decide
-  · have h1 : q ^ 2 ∣ 455 := sq_dvd_of_sq_dvd_two_pow_mul (a := 6) hq (by simpa using hdvd)
+  · have h1 : q ^ 2 ∣ 455 := nb_sq_dvd_of_dvd_two_pow_mul (a := 6) hq (by simpa using hdvd)
     have h2 : q ≤ 21 := by
       have := Nat.le_of_dvd (by norm_num) h1
       nlinarith
@@ -72,7 +73,7 @@ theorem cf81E6P211Small : CF81E6P211Small := by
     exact not_ordA_dvd hp hp2 hf (Or.inr (Or.inl (by decide))) hdvd
   · obtain ⟨k, _, _, ⟨e⟩⟩ := exists_equiv_projectiveSL h
     have hKF := le_fstar_of_perfect hC e derivedSeries_three_le_projectiveSL
-      (commutator_eq_of_isPComp hKC hK)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
     refine hb1 (eq_one_of_card_le hC hKF hKC ?_)
     rw [GH74.card_of_lieModel_PSL (by norm_num) h]
     exact le_trans (by decide) (le_card_of_socle hp hp2 hf hKt)

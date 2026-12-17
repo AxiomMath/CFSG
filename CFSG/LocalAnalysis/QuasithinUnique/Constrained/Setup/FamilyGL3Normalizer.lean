@@ -83,16 +83,16 @@ theorem eq_zero_of_twist (M : Mat3)
 
 theorem single_mem_traceZero {i j : Fin 3} (hij : i ≠ j) :
     (Matrix.single i j (1 : ZMod 2) : Mat3) ∈ traceZero := by
-  rw [mem_traceZero_iff_trace]
+  rw [mem_traceZero_iff]
   revert i j
   decide
 
 theorem toMatrix_intertwine (f : Vec3 →ₗ[ZMod 2] Vec3) (A B : Mat3)
     (h : ∀ u, f (A *ᵥ u) = B *ᵥ f u) : LinearMap.toMatrix' f * A = B * LinearMap.toMatrix' f := by
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
   refine LinearMap.ext fun u => ?_
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply]
   exact h u
 
 theorem repA_injective : Function.Injective repA := by
@@ -131,14 +131,14 @@ theorem repPS_injective : Function.Injective repPS := by
 
 theorem toMatrix_one_apply (f : Vec3 →ₗ[ZMod 2] Vec3) (h : LinearMap.toMatrix' f = 1) (u : Vec3) :
     f u = u := by
-  have h1 := Matrix.toLin'_toMatrix' f
-  rw [h, Matrix.toLin'_one] at h1
+  have h1 := LinearMap.mulVecLin_toMatrix' f
+  rw [h, Matrix.mulVecLin_one] at h1
   exact (LinearMap.congr_fun h1 u).symm
 
 theorem toMatrix_zero_apply (f : Vec3 →ₗ[ZMod 2] Vec3) (h : LinearMap.toMatrix' f = 0) (u : Vec3) :
     f u = 0 := by
-  have h1 := Matrix.toLin'_toMatrix' f
-  rw [h, map_zero] at h1
+  have h1 := LinearMap.mulVecLin_toMatrix' f
+  rw [h, Matrix.mulVecLin_zero] at h1
   exact (LinearMap.congr_fun h1 u).symm
 
 theorem transvec_conj_comm (M : Mat3) (i j : Fin 3) (hij : i ≠ j)

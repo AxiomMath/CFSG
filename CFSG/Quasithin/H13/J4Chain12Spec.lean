@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.H13.J4Chain12
 public import CFSG.Sporadic.HS.SmallF2Spec
 public import CFSG.Sporadic.J4.Setup
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -211,16 +212,6 @@ theorem ptOf12_spec {sg : ℕ → GL (Fin 12) (ZMod 2)} {gens : Array Pr12} (h :
         Array.getElem?_eq_getElem hg, Option.getD_some]]
     rw [← rowsMatrix_mulVec, ih', (h g).1, List.map_cons, List.prod_cons, mul_smul]
     rfl
-
-theorem prod_map_toList12 {α : Type*} [Inhabited α] (L : Array α) (f : α → ℕ) :
-    (L.toList.map f).prod = ∏ j ∈ Finset.range L.size, f L[j]! := by
-  rw [Finset.prod_range fun j => f L[j]!, ← List.prod_ofFn]
-  congr 1
-  apply List.ext_getElem
-  · simp
-  · intro n h1 h2
-    simp only [List.getElem_map, Array.getElem_toList, List.getElem_ofFn]
-    rw [getElem!_pos L n (by simpa using h1)]
 
 theorem prod_le_card_of_witnessOK {gs : ℕ → GL (Fin 12) (ZMod 2)} {xs : Array Pr12}
     {bs : List ℕ} {ws : List (List (List ℤ))} (hxs : FamRep12 gs xs)

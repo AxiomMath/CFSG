@@ -24,18 +24,13 @@ private lemma g0t_mem_conjSub_U0 (h1 : NtOne t g U S U0 P0 g0) :
   (mem_conjSub_iff' t U0 _).mpr ⟨g0, g0_mem_U0 h1, rfl⟩
 
 omit [Finite G] in
-private lemma U_le_U0 (h1 : NtOne t g U S U0 P0 g0) : U ≤ U0 := by
-  rw [h1.U0_eq]
-  exact le_sup_left
-
-omit [Finite G] in
 private lemma U_le_P0 (h1 : NtOne t g U S U0 P0 g0) : U ≤ P0 :=
-  (U_le_U0 h1).trans (by rw [← h1.direct.1]; exact le_sup_left)
+  (y7n_c1_U_le h1).trans (by rw [← h1.direct.1]; exact le_sup_left)
 
 omit [Finite G] in
 private lemma conjSub_t_U_le_conjSub_U0 (h1 : NtOne t g U S U0 P0 g0) :
     conjSub t U ≤ conjSub t U0 :=
-  Subgroup.map_mono (U_le_U0 h1)
+  Subgroup.map_mono (y7n_c1_U_le h1)
 
 omit [Finite G] in
 private lemma conjSub_t_U_le_P0 (h1 : NtOne t g U S U0 P0 g0) : conjSub t U ≤ P0 :=
@@ -223,7 +218,7 @@ theorem y7n_c1_comm_D (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0)
     simpa only [mul_assoc] using h1.gg0
   have hg0_U : ∀ x ∈ U, ⁅g0, x⁆ ∈ M ⊔ zpowers g := by
     intro x hx
-    have hconj := y7n_c1_conj_g h h1 x (U_le_U0 h1 hx)
+    have hconj := y7n_c1_conj_g h h1 x (y7n_c1_U_le h1 hx)
     have hgx : ⁅g, x⁆ ∈ M := h.M_comm x (h.wr.le_left.1 hx)
     have heq : ⁅g0, x⁆ = ⁅g, x⁆ := by
       rw [commutatorElement_def, commutatorElement_def, ← hconj]

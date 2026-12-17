@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8Cover
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -85,8 +87,8 @@ theorem exists_elemAbelian_card_nine {L₁ L₂ : Subgroup G} (h₁ : Nat.card L
     rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc]
   have hZ₁ : Subgroup.zpowers c₁ ≤ L₁ := (Subgroup.zpowers_le).mpr hc₁
   have hZ₂ : Subgroup.zpowers c₂ ≤ L₂ := (Subgroup.zpowers_le).mpr hc₂
-  have c12 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
-    (Lie.le_normalizer_of_commute (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
+  have c12 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (le_normalizer_of_commute' (A := Subgroup.zpowers c₁) (B := Subgroup.zpowers c₂)
       fun a ha b hb => h12 a (hZ₁ ha) b (hZ₂ hb))
   have hi12 : Subgroup.zpowers c₁ ⊓ Subgroup.zpowers c₂ = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf hZ₁ hZ₂).trans (Lie.inf_eq_bot_of_commutes_of_card_six h₁ hnc₁ h12).le)

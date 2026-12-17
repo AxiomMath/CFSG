@@ -37,9 +37,6 @@ theorem Ctx.u0_mem_Gw (h : Ctx T M g A t d x) : u0Of d x ∈ Gw d x := by
 theorem Ctx.u0_mem_K0 (h : Ctx T M g A t d x) : u0Of d x ∈ K0 T d x :=
   ⟨h.u0_mem_oTwoUpper, h.u0_mem_Gw⟩
 
-theorem Ctx.z_mem_K0 (h : Ctx T M g A t d x) : d * d ∈ K0 T d x := by
-  rw [← h.u0_sq]; exact (K0 T d x).mul_mem h.u0_mem_K0 h.u0_mem_K0
-
 theorem Ctx.u0_comm_w (h : Ctx T M g A t d x) : u0Of d x * wOfX d x = wOfX d x * u0Of d x :=
   mem_Gw_iff.mp h.u0_mem_Gw
 
@@ -63,7 +60,7 @@ theorem Ctx.Tw_le_Cw (h : Ctx T M g A t d x) : Tw T d x ≤ Cw T d x := by
   rcases h.c.mem_Z_cases h.z_mem h.z_ne hv with hv1 | hv1
   · rw [hv1]; simp
   · rw [hv1]
-    exact (Subgroup.mem_centralizer_iff.mp ((quasithinOmegaOneCenter_le_center T h.z_mem).2)
+    exact (Subgroup.mem_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T h.z_mem).2)
       u hu.1).symm
 
 theorem Ctx.K0_le_Cw (_h : Ctx T M g A t d x) : K0 T d x ≤ Cw T d x := fun _ hk =>

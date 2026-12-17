@@ -149,7 +149,7 @@ theorem muIsoE4_of_dSet {S : Sylow 2 G} {η : Set (Subgroup G)} (hη : η ∈ et
       obtain ⟨x, hx, y, hy, c, hc, rfl⟩ := hdec m hm
       have hxN := hKD.2 hx
       have hyN := hK'D.2 hy
-      rw [piG_mul (Subgroup.mul_mem _ hxN hyN) (OCW_le_normalizer W hc), piG_mul hxN hyN,
+      rw [piG_mul (Subgroup.mul_mem _ hxN hyN) (Sec7.OCW_le_normalizer W hc), piG_mul hxN hyN,
         piG_of_mem_sup (Subgroup.mem_sup_right hc), mul_one]
       rcases himg hKD hk hkW hx with hx' | hx' <;> rcases himg hK'D hk' hk'W hy with hy' | hy' <;>
         simp [hx', hy']
@@ -187,5 +187,25 @@ theorem muIsoE4_of_dSet {S : Sylow 2 G} {η : Set (Subgroup G)} (hη : η ∈ et
   exact IsKleinFour.nonempty_mulEquiv
 
 end StarHyp
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem pc_omegaNbr_of_comm (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
+    {M X : Subgroup G} (hX : X ∈ Ω) (hne : X ≠ M) (hc : Commutes M X) :
+    X ∈ omegaNbr Ω M := by
+  refine (TC.mem_omegaNbr_iff hΩ h2).mpr ⟨hX, hne, ?_⟩
+  intro x hx
+  rw [mem_normalizer_iff_conjSub_eq]
+  exact Asc77.conjSub_eq_of_forall_commute (fun a ha => hc a ha x hx)
 
 end CFSG.ClassicalInvolution.Q3.Sec13

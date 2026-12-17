@@ -18,11 +18,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem ltrv4b_rootChar_zsmul {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (k : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (k • v) = rootChar a v ^ k := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul, mul_comm]
-
 private lemma ltrv4b_kernel_vanishes
     {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
     {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
@@ -42,7 +37,7 @@ private lemma ltrv4b_kernel_vanishes
         intro k w hw
         simp only [Set.mem_ofPred_eq] at hw
         show rootChar b (k • w) = 1
-        rw [ltrv4b_rootChar_zsmul, hw, one_zpow] }
+        rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hw, one_zpow] }
   have hle : kernelLattice ρ ≤ Kb := by
     change Submodule.span ℤ (kernelRoots (rootCharHom ρ.a)) ≤ Kb
     rw [Submodule.span_le]
@@ -59,7 +54,7 @@ private lemma ltrv4b_frob_vanishes
   intro v hv
   obtain ⟨w, rfl⟩ := hv
   change rootChar b (ρ.frobLinear w - ((2 ^ lab.n : ℕ) : ℤ) • w) = 1
-  rw [rootChar_sub, rootChar_frobLinear_of_mem_model ρ b hb w, ltrv4b_rootChar_zsmul]
+  rw [rootChar_sub, rootChar_frobLinear_of_mem_model ρ b hb w, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   simp only [zpow_natCast, mul_inv_cancel]
 
 theorem fullCentre_injects_chars

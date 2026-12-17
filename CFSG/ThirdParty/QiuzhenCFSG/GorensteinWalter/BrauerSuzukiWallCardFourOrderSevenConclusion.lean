@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallStruc
 
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallStructure
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -142,7 +143,7 @@ public theorem
           hdisj.le_bot ⟨z.property, hzCent⟩
         apply Subtype.ext
         simpa using hzbot
-      have hdvd := natCard_dvd_card_sub_one_of_fixedPointFree_action hfree
+      have hdvd := Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
       rw [hV.card_four, hP0coe, hQ0card] at hdvd
       norm_num at hdvd
     · exact height
@@ -180,9 +181,9 @@ public theorem
     let QN : Subgroup N := Q.subgroupOf N
     let DN : Subgroup N := D.subgroupOf N
     have hQNcard : Nat.card QN = 7 := by
-      rw [natCard_subgroupOf_eq Q N hQleN, hQcard]
+      rw [rankThree_card_subgroupOf_eq Q N hQleN, hQcard]
     have hDNcard : Nat.card DN = 3 := by
-      rw [natCard_subgroupOf_eq D N hDleN, hDcard]
+      rw [rankThree_card_subgroupOf_eq D N hDleN, hDcard]
     have hQNDN : Disjoint QN DN := by
       rw [Subgroup.disjoint_def]
       intro z hzQ hzD

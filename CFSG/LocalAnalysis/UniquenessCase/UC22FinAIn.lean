@@ -42,15 +42,6 @@ theorem exists_orderOf_eq_prime {p : ℕ} (hp : p.Prime) {X : Subgroup G} (h : O
       exact pow_ne_zero _ hp.ne_zero
     exact hcon' _ (X.pow_mem hxX _) (orderOf_pow_orderOf_div hne hdvd)
 
-omit [Finite G] in
-theorem ne_bot_of_mem_calC {M' Y : Subgroup G} (hY : Y ∈ calC M') : Y ≠ ⊥ := by
-  intro hbot
-  have : Nontrivial (Bar2 Y ⧸ center (Bar2 Y)) := hY.2.2.2.toNontrivial
-  have : Nontrivial (Bar2 Y) := (QuotientGroup.mk'_surjective (center (Bar2 Y))).nontrivial
-  have : Nontrivial ↥Y :=
-    (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y)).nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot Y).1 inferInstance hbot
-
 theorem L0_le_opp (D : Data G) (hB : ListBNonabelian) (h1930 : H1930 D) (h205 : S20_5 D)
     {Ch : Choice2011 G} (c : Ctx22b D Ch) {p : ℕ} (hp : p.Prime)
     (hsp : IsStronglyPEmbedded p D.M) {H : Subgroup G} (hH : H ∈ hSet D.T D.M)

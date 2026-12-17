@@ -10,7 +10,6 @@ public import CFSG.Monster.B.TwoA.Par3.Main
 public import CFSG.Monster.B.TwoA.Par3.MainBase
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
 
 public section

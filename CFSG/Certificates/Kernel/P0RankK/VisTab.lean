@@ -2,7 +2,9 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.P0RankLin
 public import Certificates.Data.Kernel.P0Vis
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.Tactic.Bound.Init
 import Mathlib.Data.Rat.Cast.Order

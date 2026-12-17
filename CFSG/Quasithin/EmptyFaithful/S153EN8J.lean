@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EN8I
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxS4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_order_three_Jgp (h24 : Nat.card (Jgp M V₂ d) = 24) :
     ∃ (x : G) (hx : x ∈ M), x ∈ Jgp M V₂ d ∧ x ^ 3 = 1 ∧ barM cx hx ≠ 1 := by
   obtain ⟨ℓ, hℓ, hℓ3, hℓ1⟩ := exists_orderThree B.hS.nat₁
   obtain ⟨x, hxM, hxJ, hxℓ⟩ := exists_lift_J c B hdM hd3 hd1 hbd hℓ
-  obtain ⟨k, hk⟩ := S153E55.exists_pow_two_pow_odd x
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd x
   have hx'M : x ^ 2 ^ k ∈ M := M.pow_mem hxM _
   have hx'J : x ^ 2 ^ k ∈ Jgp M V₂ d := Subgroup.pow_mem _ hxJ _
   have hbar : barM cx hx'M = ℓ ^ 2 ^ k := by
@@ -65,7 +67,7 @@ theorem fpf_V₁ {x : G} (hxM : x ∈ M) (hxJ : x ∈ Jgp M V₂ d) (hx3 : x ^ 3
     exact h1
   have hfixb : barM cx hxM u = u := IntMod.val_injective (by rw [barM_apply_val]; exact hfix)
   exact hxb (S1417.eq_one_of_odd_of_fixed B.hS.nat₁ (fun l hl u hu => commV_stable B.L₁ hl hu) hL
-    (odd_orderOf_of_cube (barM_cube hxM hx3)) hu hu1 hfixb)
+    (odd_orderOf_of_pow_three (barM_cube hxM hx3)) hu hu1 hfixb)
 
 include h113 c B hdM hd3 hd1 hbd in
 theorem mem_V₁_of_centralizes {h : G} (hhM : h ∈ M) (hhJ : h ∈ Jgp M V₂ d)
@@ -115,7 +117,7 @@ theorem nonempty_equiv_perm_four_Jgp : Nonempty (↥(Jgp M V₂ d) ≃* Equiv.Pe
     calc c₀ ^ k = (c₀ ^ k) ^ 3 * ((c₀ ^ k) ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; simp
   have hcardX : Nat.card ↥(V₁ ⊔ Subgroup.zpowers c₀) = 12 := by
-    have h1 := S153E59.card_sup_mul_card_inf_of_normalizes hnormz
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hnormz
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hord, cx.c.decomp.card₁, sup_comm] at h1
     omega
   have hVJ : V₁ ≤ Jgp M V₂ d := V₁_le_Jgp h113 c B hdM hd3 hd1 hbd
@@ -135,7 +137,7 @@ theorem nonempty_equiv_perm_four_Jgp : Nonempty (↥(Jgp M V₂ d) ≃* Equiv.Pe
     { le := le_sup_left
       card_W := cx.c.decomp.card₁
       sq_eq_one := fun w hw => hV.2 w (hV₁le hw)
-      comm := fun u hu v hv => B2F.isElemAbelian_comm hV (hV₁le hu) (hV₁le hv)
+      comm := fun u hu v hv => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hV₁le hu) (hV₁le hv)
       mem_X := Subgroup.mem_sup_right (Subgroup.mem_zpowers c₀)
       order_c := hord
       mem_normalizer := hnormc
@@ -169,7 +171,7 @@ theorem nonempty_equiv_perm_four_Jgp : Nonempty (↥(Jgp M V₂ d) ≃* Equiv.Pe
     have hwC : w ∈ Subgroup.centralizer (VZ T M : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
-      exact B2F.isElemAbelian_comm hV hv (hV₁le hw)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hV hv (hV₁le hw)
     have hbw : barM cx hwM = 1 := (barM_eq_one_iff hwM).2 hwC
     have hbh : barM cx hhM = barM cx (M.mul_mem hwM (M.zpow_mem hc₀M k)) := barM_congr _ _ hk
     rw [barM_mul hwM (M.zpow_mem hc₀M k), barM_zpow hc₀M, hbw, one_mul, hhb] at hbh

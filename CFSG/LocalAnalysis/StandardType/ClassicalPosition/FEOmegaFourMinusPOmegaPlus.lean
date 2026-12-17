@@ -14,6 +14,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Algebra.Subalgebra.Matrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -42,25 +45,6 @@ private lemma feomeg_one_le (F : Type) [Field F] {f : ℕ} (hc : Nat.card F = 2 
   have hf : f = 0 := by omega
   subst hf
   norm_num at h2
-
-private lemma feomeg_charP (F : Type) [Field F] [Finite F] {f : ℕ} (hc : Nat.card F = 2 ^ f) :
-    CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  have : CharP F (ringChar F) := ringChar.charP F
-  obtain ⟨n, hpprime, hcard⟩ := FiniteField.card F (ringChar F)
-  have hcard' : (ringChar F) ^ (n : ℕ) = 2 ^ f := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hc]
-  have hdvd : ringChar F ∣ 2 := by
-    have hpow : ringChar F ∣ (ringChar F) ^ (n : ℕ) := dvd_pow_self _ n.pos.ne'
-    rw [hcard'] at hpow
-    exact Nat.Prime.dvd_of_dvd_pow hpprime hpow
-  have hrceq : ringChar F = 2 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 2)).mp hdvd with h | h
-    · exact absurd h hpprime.ne_one
-    · exact h
-  have hchar := ringChar.charP F
-  rw [hrceq] at hchar
-  exact hchar
 
 private lemma feomeg_admissible (f : ℕ) (hf : 1 ≤ f) :
     CFSG.Open.StatedLieAdmissible .PSL 2 2 (2 * f) := by
@@ -113,16 +97,6 @@ private lemma feomeg_quotientCenter
   exact ⟨(e2.trans ((QuotientGroup.quotientMulEquivOfEq hcen).trans
     (QuotientGroup.quotientQuotientEquivQuotient _ _ hkerf))).symm⟩
 
-private lemma feomeg_mem_block {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (A : Subalgebra F (Matrix ι ι F)) (x e : Matrix ι ι F) :
-    x ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) ↔ ∃ a ∈ A, a * e = x := by
-  rw [Submodule.mem_map]
-  constructor
-  · rintro ⟨a, ha, hfa⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mp ha, by rwa [LinearMap.mulRight_apply] at hfa⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mpr ha, by rw [LinearMap.mulRight_apply]⟩
-
 private lemma feomeg_blockDegree_pos {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (A : Subalgebra F (Matrix ι ι F)) {e : Matrix ι ι F} (hne : e ≠ 0) :
     1 ≤ blockDegree A e := by
@@ -135,58 +109,6 @@ private lemma feomeg_blockDegree_pos {ι F : Type} [Fintype ι] [DecidableEq ι]
     Submodule.finrank_eq_zero.mp h0
   rw [hbot] at hmem
   exact hne (by simpa using hmem)
-
-private lemma feomeg_gram_isUnit {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det := by
-  have hEqB : Matrix.toLinearMap₂' F (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q))
-      = QuadraticMap.polarBilin Q := by
-    rw [show LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) from rfl]
-    exact Matrix.toLinearMap₂'_toMatrix' _
-  have hJnd : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).Nondegenerate := by
-    refine ⟨Matrix.separatingLeft_def.mpr fun v hv => ?_,
-      Matrix.separatingRight_def.mpr fun w hw => ?_⟩
-    · apply hnd.1 v
-      intro w
-      have h := hv w
-      rwa [← Matrix.toLinearMap₂'_apply' (M := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)),
-        hEqB] at h
-    · apply hnd.2 w
-      intro v
-      have h := hw v
-      rwa [← Matrix.toLinearMap₂'_apply' (M := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)),
-        hEqB] at h
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp hJnd)
-
-private lemma feomeg_gram_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) {s : GL ι F}
-    (hs : s ∈ (Spin.spinMatrix Q).range) :
-    Matrix.transpose ((s : Matrix ι ι F).map (RingHom.id F)) *
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * (s : Matrix ι ι F)
-      = LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  obtain ⟨x, rfl⟩ := hs
-  set G := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) with hGdef
-  have hEqB : Matrix.toBilin' G = QuadraticMap.polarBilin Q := by
-    rw [hGdef, show LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) from rfl]
-    exact Matrix.toBilin'_toMatrix' _
-  have hcomp := Matrix.toBilin'_comp G (Spin.spinMatrix Q x : Matrix ι ι F)
-    (Spin.spinMatrix Q x : Matrix ι ι F)
-  have hEq : Matrix.toBilin' (Matrix.transpose (Spin.spinMatrix Q x : Matrix ι ι F) * G *
-      (Spin.spinMatrix Q x : Matrix ι ι F)) = Matrix.toBilin' G := by
-    rw [← hcomp]
-    refine LinearMap.ext fun v => LinearMap.ext fun w => ?_
-    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, hEqB,
-      QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply]
-    simp only [Spin.spinMatrix_mulVec]
-    exact Spin.polar_spinAction Q x v w
-  have hmap : ((Spin.spinMatrix Q x : Matrix ι ι F)).map (⇑(RingHom.id F))
-      = (Spin.spinMatrix Q x : Matrix ι ι F) := by
-    rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
-  rw [hmap]
-  exact (Matrix.toBilin' (R₁ := F)).injective hEq
 
 private lemma feomeg_block_eq_smul_of_degree_le_one
     {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -246,13 +168,13 @@ private lemma feomeg_S_trivial_on_block
   let : CommRing (Algebra.adjoin F (Units.val '' S)) :=
     IsMulCommutative.instCommRing
   have hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadPlus n F))).det :=
-    feomeg_gram_isUnit (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
+    polarGram_isUnit_det (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
   have hSU' : ∀ s ∈ S, Matrix.transpose
       ((s : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map (RingHom.id F)) *
       LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadPlus n F)) *
       (s : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadPlus n F)) :=
-    fun s hs => feomeg_gram_isometry (Spin.quadPlus n F) (hSU s hs)
+    fun s hs => sA2_gram_isometry (Spin.quadPlus n F) (hSU s hs)
   have hbd : blockDegree (Algebra.adjoin F (Units.val '' S)) ε = 1 :=
     le_antisymm (by omega)
       (feomeg_blockDegree_pos (Algebra.adjoin F (Units.val '' S)) hε.2.2.1)
@@ -324,19 +246,6 @@ private lemma feomeg_S_trivial_on_block
     _ = Matrix.mulVec ε w := by rw [hsε]
     _ = w := hw
 
-private lemma feomeg_polar_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  let G := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
-  have h : QuadraticMap.polarBilin Q = Matrix.toBilin' G := by
-    apply (LinearMap.BilinForm.toMatrix' (R₁ := F)).injective
-    rw [LinearMap.BilinForm.toMatrix'_toBilin']
-    rfl
-  have hGG : (LinearMap.toMatrix₂' F) (Matrix.toBilin' G) = G :=
-    LinearMap.BilinForm.toMatrix'_toBilin' G
-  rw [← QuadraticMap.polarBilin_apply_apply, h, Matrix.toBilin'_apply', hGG]
-
 private lemma feomeg_dotProduct_mulVec_transpose {m n R : Type} [Fintype n] [Fintype m]
     [NonUnitalCommSemiring R] (A : Matrix m n R) (x : n → R) (z : m → R) :
     dotProduct (Matrix.mulVec A x) z = dotProduct x ((Matrix.transpose A).mulVec z) := by
@@ -357,7 +266,7 @@ private lemma feomeg_polar_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [
   have hGinv : G * (G⁻¹ * Matrix.transpose a * G) = Matrix.transpose a * G := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv G hG,
       Matrix.one_mul]
-  rw [feomeg_polar_eq Q, feomeg_polar_eq Q, hform]
+  rw [nbrpom_polar_eq_dot Q, nbrpom_polar_eq_dot Q, hform]
   calc
     dotProduct ((Matrix.mulVec a x)) (G.mulVec y)
         = dotProduct x ((Matrix.transpose a).mulVec (G.mulVec y)) :=
@@ -377,7 +286,7 @@ private lemma feomeg_block_nondegenerate
         QuadraticMap.polar (Spin.quadPlus n F) x y = 0) → x = 0 := by
   intro x hx hxperp
   have hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadPlus n F))).det :=
-    feomeg_gram_isUnit (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
+    polarGram_isUnit_det (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
   have hnd : (QuadraticMap.polarBilin (Spin.quadPlus n F)).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadPlus n F
   apply hnd.1 x
@@ -414,7 +323,7 @@ private lemma feomeg_block_isMinusFour
         (∀ u ∈ U, (Spin.quadPlus n F) (u : Fin n ⊕ Fin n → F) = 0) →
           Module.finrank F U ≤ 1) := by
   constructor
-  · exact hrank
+  · rw [Matrix.finrank_range_mulVecLin]; exact hrank
   · intro U hU
     by_contra h
     have : Module.Free F ↥U := Module.Free.of_divisionRing F ↥U
@@ -876,17 +785,6 @@ private lemma feomeg_blockCentralizer_commutatorAction_elementaryGroup_le_commut
     (feomeg_blockCentralizer_commutatorAction_commutator_eq_elementaryGroup_of_minusFour
       n F hbf).symm
 
-private lemma feomeg_blockCentralizer_commutatorAction_commutator_eq_elementaryGroup
-    (n : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
-    {ε : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F}
-    (hbf : feomeg_blockForm_minusFourHyp n F ε) :
-    ⁅TauCeti.QuadraticMap.orthogonalGroup (feomeg_blockForm n F ε),
-        TauCeti.QuadraticMap.orthogonalGroup (feomeg_blockForm n F ε)⁆ =
-      CFSG.ClassicalGroups.Orthogonal.elementaryGroup (feomeg_blockForm n F ε) :=
-  le_antisymm
-    (feomeg_blockCentralizer_commutatorAction_commutator_le_elementaryGroup n F hbf)
-    (feomeg_blockCentralizer_commutatorAction_elementaryGroup_le_commutator n F hbf)
-
 private def feomeg_blockCentralizerContext
     (n : ℕ) (F : Type) [Field F]
     (S : Set (GL (Fin n ⊕ Fin n) F))
@@ -926,7 +824,7 @@ private lemma feomeg_block_range_perp_ker
   obtain ⟨x', rfl⟩ := hx
   have hy' : Matrix.mulVec ε y = 0 := by simpa [Matrix.mulVecLin_apply] using hy
   have hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadPlus n F))).det :=
-    feomeg_gram_isUnit (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
+    polarGram_isUnit_det (Spin.quadPlus n F) (Spin.nondegenerate_polarBilin_quadPlus n F)
   change QuadraticMap.polar (Spin.quadPlus n F) (Matrix.mulVec ε x') y = 0
   rw [feomeg_polar_formAdj (Spin.quadPlus n F) hG ε x' y, hεadj, hy',
     QuadraticMap.polar_zero_right]
@@ -1305,7 +1203,7 @@ private lemma feomeg_blockCentralizer_commutatorAction_omega_le_range
     ⁅TauCeti.QuadraticMap.orthogonalGroup (feomeg_blockForm n F ε),
         TauCeti.QuadraticMap.orthogonalGroup (feomeg_blockForm n F ε)⁆ ≤
       (feomeg_blockCentralizer_commutatorAction n F S hεA).range := by
-  rw [feomeg_blockCentralizer_commutatorAction_commutator_eq_elementaryGroup n F hbf]
+  rw [feomeg_blockCentralizer_commutatorAction_commutator_eq_elementaryGroup_of_minusFour n F hbf]
   exact feomeg_blockCentralizer_commutatorAction_elementaryGroup_le_range n F S hεA hctx hbf
 
 private lemma feomeg_blockCentralizer_commutatorAction_range_eq_omega
@@ -1708,7 +1606,7 @@ theorem ggSixLSevenFieldExtCase_omegaFourMinus_POmegaPlus (n : ℕ) (F : Type) [
   classical
   have hf : 1 ≤ f := feomeg_one_le F hc
   have : Finite F := feomeg_finite F hc
-  have : CharP F 2 := feomeg_charP F hc
+  have : CharP F 2 := omegaComm_charP_two F hc
   obtain ⟨η⟩ := feomeg_component_iso n F hn f hc S hSU hS hodd hε hJε hdeg hrank hminus
   obtain ⟨ξ⟩ := feomeg_quotientCenter ψ hψ (J' := J') hJε.2.2.1
   refine ⟨.PSL, 2, 2 * f, ?_, ?_, ?_⟩

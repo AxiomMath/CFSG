@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
 public import CFSG.GH74.GLS.IVK.Lifted.Alt51Idx
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,19 +16,12 @@ open Equiv Equiv.Perm CFSG CFSG.ClassicalInvolution.QuaternionStructure
   CFSG.DisconnectedInvolutionGraph CFSG.DisconnectedInvolutionGraph.Helpers
 open scoped MatrixGroups
 
-theorem a4_pow_four : ∀ a : alternatingGroup (Fin 4), a ^ 4 = 1 → a ^ 2 = 1 := by
-  decide +kernel
-
 theorem a4_center :
     ∀ a : alternatingGroup (Fin 4), (∀ b : alternatingGroup (Fin 4), b * a = a * b) → a = 1 := by
   decide +kernel
 
 theorem a4_comm_two : ∀ a : alternatingGroup (Fin 4), a ≠ 1 →
     ∃ g : alternatingGroup (Fin 4), g * a * g⁻¹ * a⁻¹ ≠ 1 ∧ (g * a * g⁻¹ * a⁻¹) ^ 2 = 1 := by
-  decide +kernel
-
-theorem a4_card : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
   decide +kernel
 
 structure Data {S : Type} [Group S] (z : S) (φ : S →* alternatingGroup (Fin 4)) : Prop where
@@ -55,7 +49,7 @@ theorem ker_eq : φ.ker = Subgroup.zpowers z := by
 
 theorem natCard : Nat.card S = 24 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ h.surj).toEquiv, a4_card,
+  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ h.surj).toEquiv, card_alternatingGroup_four,
     h.ker_eq, Nat.card_zpowers, h.orderOf_z] at h1
   omega
 
@@ -148,7 +142,7 @@ theorem sylow_equiv (P : Sylow 2 S) :
       rw [orderOf_pow_of_dvd (by norm_num) (by rw [hg']; norm_num), hg']
     have h4z : (g : S) ^ 4 = z := h.eq_of_orderOf_eq_two h4
     have h1 : φ (g : S) ^ 2 = 1 := by
-      apply a4_pow_four
+      apply a4_no_four
       rw [← map_pow, h4z, h.φ_z]
     have h2 : φ ((g : S) ^ 2) = 1 := by rw [map_pow]; exact h1
     have h5 : (g : S) ^ 4 = 1 := by

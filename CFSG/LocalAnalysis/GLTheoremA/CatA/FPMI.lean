@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MICore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.LocalAnalysis.GLTheoremA.MI
 
 @[expose] def CMIiff : LargeEvenRawCont := fun R _ I _ =>
   ∀ lab', LargeEvenInLambda2 lab' → MIOutIff R I lab'
-
-theorem congr_symm_congr {R R' : Type*} [Group R] [Group R'] (σ : R ≃* R') (φ : MulAut R) :
-    MulAut.congr σ.symm (MulAut.congr σ φ) = φ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem canonMIiff_nonderived {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hd : ¬ DerivedLab lab) : CAll lab (LargeEvenSimpleGuard CMIiff) := by
@@ -112,17 +108,6 @@ theorem canonMIiff {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
   · exact canonMIiff_derived hlab hd
   · exact canonMIiff_nonderived hlab hd
 
-theorem canon_marking_and_labelAll_simple' {X : Type*} [Group X] {P : LargeEvenMarkProp X}
-    {P' : LargeEvenLabel → LargeEvenRawCont}
-    (hall : ∀ lab, LargeEvenInLambda2 lab → CAll lab (LargeEvenSimpleGuard (P' lab)))
-    (h : CFSG.Assembly.LargeEvenMarking X P) :
-    CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  have hraw' := hall lab hlab _ hraw
-  refine ⟨hX, lab, hlab, Canonical.largeEvenRawDatum_mono ?_ hraw'⟩
-  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
-  exact ⟨hs, hna, θ, hθ, hP' hs hna⟩
-
 theorem marking_pair {X : Type} [Group X] {P₁ P₂ : LargeEvenMarkProp X}
     {P' : LargeEvenLabel → LargeEvenRawCont}
     (hall : ∀ lab, LargeEvenInLambda2 lab → CAll lab (LargeEvenSimpleGuard (P' lab)))
@@ -134,10 +119,10 @@ theorem marking_pair {X : Type} [Group X] {P₁ P₂ : LargeEvenMarkProp X}
       (∃ a b : R₁, a * b ≠ b * a) ∧ IsSimpleGroup R₂ ∧ (∃ a b : R₂, a * b ≠ b * a) ∧
       P₁ lab₁ R₁ I₁ F₁ θ₁ ∧ P₂ lab₂ R₂ I₂ F₂ θ₂ ∧ P' lab₁ R₁ I₁ F₁ ∧ P' lab₂ R₂ I₂ F₂ ∧
       ∀ φ : MulAut R₁, φ ∈ I₁ ↔ MulAut.congr (θ₁.symm.trans θ₂) φ ∈ I₂ := by
-  have h₁' := canon_marking_and_labelAll_simple' (P' := fun lab R _ I F => P' lab R I F ∧ CMIiff R I F)
+  have h₁' := I2015.largeEvenMarking_and_all (P' := fun lab R _ I F => P' lab R I F ∧ CMIiff R I F)
     (fun lab hlab => ((hall lab hlab).and (canonMIiff hlab)).mono
       fun R _ I F ⟨h1, h2⟩ hs hna => ⟨h1 hs hna, h2 hs hna⟩) h₁
-  have h₂' := canon_marking_and_labelAll_simple' (P' := P') hall h₂
+  have h₂' := I2015.largeEvenMarking_and_all (P' := P') hall h₂
   obtain ⟨-, lab₁, hlab₁, hraw₁⟩ := h₁'
   obtain ⟨-, lab₂, hlab₂, hraw₂⟩ := h₂'
   obtain ⟨R₁, _, I₁, F₁, ⟨hs₁, hna₁, θ₁, ⟨hP₁, hP'₁, hCMI⟩⟩⟩ := Canonical.largeEvenRawDatum_exists hraw₁

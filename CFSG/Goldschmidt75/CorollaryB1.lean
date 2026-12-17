@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.B1Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,7 +88,7 @@ theorem normal_perfRes_centralizer_of_oddCore_eq_bot
   refine ⟨fun l hl g => ?_⟩
   obtain ⟨m, hm, hmeq⟩ := exists_conj_normalClosure T hST hS g
   have hn : g * m⁻¹ ∈ normalizer (S : Set G) := by
-    refine mem_normalizer_of_forall (fun x hx => ?_) (fun x hx => ?_)
+    refine normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · have h1 : m⁻¹ * x * m ∈ conjSub m S := by
         rw [mem_conjSub]
         simpa [mul_assoc] using hx

@@ -93,29 +93,11 @@ theorem core_quotient_embeds_frattini_aut {Ambient : Type groupUniverse} [Group 
   exact ⟨(QuotientGroup.kerLift action).comp equivalence.toMonoidHom,
     (QuotientGroup.kerLift_injective action).comp equivalence.injective⟩
 
-theorem charTwo_local_core_selfCentralizing {Ambient : Type groupUniverse} [Group Ambient]
-    (hchar : IsCharTwoType Ambient) (Local : Subgroup Ambient) (hlocal : IsTwoLocal Local) :
-    Subgroup.centralizer (pCore 2 Local : Set Local) ≤ pCore 2 Local := by
-  intro element helement
-  have hambient : (element : Ambient) ∈ Subgroup.centralizer (pCoreOf 2 Local : Set Ambient) := by
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro coreElement hcoreElement
-    obtain ⟨corePreimage, hcorePreimage, hpreimage⟩ := hcoreElement
-    rw [← hpreimage]
-    exact congrArg (fun localElement : Local => (localElement : Ambient))
-      (Subgroup.mem_centralizer_iff.mp helement corePreimage hcorePreimage)
-  have hcoreOf : (element : Ambient) ∈ pCoreOf 2 Local :=
-    hchar Local hlocal ⟨element.property, hambient⟩
-  have hcomap : element ∈ (pCoreOf 2 Local).subgroupOf Local := hcoreOf
-  have hidentity : (pCoreOf 2 Local).subgroupOf Local = pCore 2 Local :=
-    Subgroup.comap_map_eq_self_of_injective Local.subtype_injective _
-  exact hidentity ▸ hcomap
-
 theorem charTwo_local_coreFrattiniAction_ker {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] (hchar : IsCharTwoType Ambient) (Local : Subgroup Ambient)
     (hlocal : IsTwoLocal Local) : (coreFrattiniAction Local 2).ker = pCore 2 Local := by
   exact coreFrattiniAction_ker_eq_core Nat.prime_two
-    (charTwo_local_core_selfCentralizing hchar Local hlocal)
+    (RankThreeEvenClassification.Helpers.charTwoType_local_centralizer hchar Local hlocal)
 
 theorem charTwo_local_quotient_embeds_frattini_aut {Ambient : Type groupUniverse}
     [Group Ambient] [Finite Ambient] (hchar : IsCharTwoType Ambient)
@@ -125,6 +107,6 @@ theorem charTwo_local_quotient_embeds_frattini_aut {Ambient : Type groupUniverse
         MulAut ((pCore 2 Local) ⧸ frattini (pCore 2 Local)),
       Function.Injective embedding := by
   exact core_quotient_embeds_frattini_aut Nat.prime_two
-    (charTwo_local_core_selfCentralizing hchar Local hlocal)
+    (RankThreeEvenClassification.Helpers.charTwoType_local_centralizer hchar Local hlocal)
 
 end CFSG.LargeEvenClassification.Helpers

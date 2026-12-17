@@ -1,14 +1,10 @@
 module
 
-public import CFSG.Monster.Existence.TwoPoint.HNRels0
-public import CFSG.Monster.Existence.TwoPoint.HNRels1
-public import CFSG.Monster.Existence.TwoPoint.HNRels2
-public import CFSG.Monster.Existence.TwoPoint.HNRels3
-public import CFSG.Monster.Existence.TwoPoint.HNMisc
-public import CFSG.Monster.Existence.TwoPoint.HNConj
 public import CFSG.Monster.Existence.TwoA
 public import CFSG.Sporadic.Bridge.HNSurj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.KDenseP.TwoPoint.HN
+public import CFSG.Monster.Existence.TwoPoint.HNCheck
 
 public section
 
@@ -71,7 +67,7 @@ theorem hnMiscCheck_parts :
       (∀ i, i < 5 → wordLin hnWU[i]! * wordLin hnWAlpha = wordLin hnWAlpha * wordLin hnWU[i]!) ∧
       (∀ i, i < 5 → wordLin hnWU[i]! * wordLin hnWBeta = wordLin hnWBeta * wordLin hnWU[i]!) ∧
       wordLin hnWAB ≠ 1 ∧ wordLin hnWU[4]! ≠ 1 := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hnMiscCheck_ok
+  obtain ⟨h1, h2, h3, h4, h5⟩ := CertificateChecks.KernelKDenseP.TwoPoint.c6074
   refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi => ?_, h4, h5⟩
   · have h := h1 i (List.mem_range.2 hi)
     rwa [wordLin_append] at h
@@ -83,7 +79,7 @@ theorem hnMiscCheck_parts :
 theorem hnConjOrdCheck_parts :
     wordLin (hnRhoT ++ hnCAlpha) = wordLin (hnCAlpha ++ hnWAlpha) ∧
       wordLin (hnRhoT ++ hnCBeta) = wordLin (hnCBeta ++ hnWBeta) ∧ wordLin hnWAB ^ 5 = 1 := by
-  obtain ⟨h1, h2, h3⟩ := hnConjOrdCheck_ok
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.KernelKDenseP.TwoPoint.c6073
   refine ⟨h1, h2, ?_⟩
   rw [← h3]
   simp only [hnWAB5, wordLin_append]
@@ -159,10 +155,10 @@ theorem hnRelCheck_all :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     omega
   rcases hcases with h | h | h | h
-  · exact hnRelsCheck_ok_0 i h
-  · exact hnRelsCheck_ok_1 i h
-  · exact hnRelsCheck_ok_2 i h
-  · exact hnRelsCheck_ok_3 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6075 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6076 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6077 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6078 i h
 
 theorem hnE_rel
     (P : TauCeti.GroupPresentation) (hP : P.relatorLetters = hnRels) :

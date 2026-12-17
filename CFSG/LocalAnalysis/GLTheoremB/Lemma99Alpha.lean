@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Setup
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -67,16 +68,6 @@ section Acts
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ}
 
-theorem card_barX_of_isPGroup {p : ℕ} (hp : p.Prime) {C E : Subgroup G} (hE : IsPGroup p E)
-    (hEC : E ≤ C) : Nat.card (barX p C E) = Nat.card E := by
-  set f := (QuotientGroup.mk' (GLAPPrimeCore p ↥C)).comp (E.subgroupOf C).subtype with hf
-  have hfi := injective_barX_comp hp hE hEC
-  have hrange : f.range = barX p C E := by
-    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
-    rfl
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv.symm,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv]
-
 theorem lemma99Data_of_acts (i279 : Input27_9_3) (hSt : GLStanding G m p) {B M : Subgroup G}
     (hB : IsBOneMax p B) (hM : IsPreUniquenessTwoLocal p B M) {D : Subgroup G} (hDB : D ≤ B)
     (hD : IsPPlane p D) {L : Subgroup G} (hL : GLAPComponent p M L) (hΓM : gammaD D ≤ M)
@@ -96,7 +87,7 @@ theorem lemma99Data_of_acts (i279 : Input27_9_3) (hSt : GLStanding G m p) {B M :
   have hΓ2 : IsPGroup 2 Γ := isPGroup_gammaD D
   have hBD : B ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer (D : Set G) (Subgroup.mem_centralizer_iff.2 fun y hy =>
-      elemAbelian_comm hB.1.1 (hDB hy) hb)
+      StandardType.a8nr_comm_of_mem hB.1.1 (hDB hy) hb)
   have hBΓ : B ≤ Subgroup.normalizer (Γ : Set G) := fun b hb =>
     normalizer_le_normalizer_gammaD D (hBD hb)
   have hBel : IsElemAbelian p (barX p M B) := isElemAbelian_barX hB.1.1
@@ -110,7 +101,7 @@ theorem lemma99Data_of_acts (i279 : Input27_9_3) (hSt : GLStanding G m p) {B M :
   have hDB' : barX p M D ≤ barX p M B := barX_mono p hDB
   have hD' : IsPPlane p (barX p M D) := by
     refine ⟨isElemAbelian_barX hD.1, ?_⟩
-    rw [card_barX_of_isPGroup hp (isPGroup_of_isElemAbelian' hD.1) hDM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp (isPGroup_of_isElemAbelian' hD.1) hDM]
     exact hD.2
   have hN : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥M) :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
@@ -156,8 +147,8 @@ theorem lemma99Data_of_acts (i279 : Input27_9_3) (hSt : GLStanding G m p) {B M :
       have hbM : b ∈ M := hBM hb
       have hbA : b ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
           Set G) :=
-        mem_normalizer_inf (hBL hb) (Subgroup.le_normalizer
-          (le_centralizer_of_mem hB.1.1 hdB hb))
+        i183_mem_normalizer_inf (hBL hb) (Subgroup.le_normalizer
+          (GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hdB hb))
       refine mem_normalizer_iff_gLBConj_eq.2 (gLBConj_eq_of_barX_eq hp hAM hK1.1 hbM hbA ?_)
       rw [hbar]
       exact mem_normalizer_iff_gLBConj_eq.1

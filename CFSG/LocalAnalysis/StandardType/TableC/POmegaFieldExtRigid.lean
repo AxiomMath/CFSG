@@ -13,6 +13,9 @@ public import CFSG.RankThree.PartOne.TCP.AlModel
 public import CFSG.Goldschmidt.Steps.Sec82Tools
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoUnitary
 public import CFSG.RankThree.PartOne.TCP.AlSL2
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -24,15 +27,6 @@ open CFSG.LieType.Universal CFSG.RankThree.Classical2
 open CFSG.StandardType.ClassicalPosition
 open CFSG.StandardType.ClassicalBlocks
 
-private theorem j2l_commutator_le_self {U : Type} [Group U] (G : Subgroup U) :
-    ⁅G, G⁆ ≤ G := by
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _
-    (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂) (Subgroup.inv_mem _ h₁))
-    (Subgroup.inv_mem _ h₂)
-
 private theorem j2l_not_isSolvable_GL {U : Type} [Group U] {G J' : Subgroup U}
     (hJ' : IsComponentOf J' ⁅G, G⁆) {m : ℕ} {E : Type} [Field E] [Fintype E]
     (eG : ↥G ≃* GL (Fin m) E) : ¬ Group.IsSolvable (GL (Fin m) E) := by
@@ -41,7 +35,7 @@ private theorem j2l_not_isSolvable_GL {U : Type} [Group U] {G J' : Subgroup U}
   have hG : Group.IsSolvable ↥G :=
     Group.isSolvable_of_isSolvable_injective (f := eG.toMonoidHom) eG.injective
   have : Group.IsSolvable ↥G := hG
-  have hle : ⁅G, G⁆ ≤ G := j2l_commutator_le_self G
+  have hle : ⁅G, G⁆ ≤ G := sd_commutator_self_le G
   have hJ'sol : Group.IsSolvable ↥J' :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion (le_trans hJ'.1 hle))
       (Subgroup.inclusion_injective (le_trans hJ'.1 hle))
@@ -56,7 +50,7 @@ private theorem j2l_GL_solvable_of_small {E : Type} [Field E] [Fintype E] {m a :
     (hbad : ¬ (2 ≤ m ∧ (3 ≤ m ∨ 4 ≤ Fintype.card E))) :
     Group.IsSolvable (GL (Fin m) E) := by
   rcases Nat.lt_or_ge m 2 with hm | hm
-  · exact CFSG.LocalAnalysis.GLTheoremA.H1431c.lieSEightSp_isSolvable_gl_of_le_one
+  · exact lieSEightSp_isSolvable_gl_of_le_one
       (E := E) (by omega)
   · have hm2 : m = 2 := by
       by_contra hne
@@ -177,15 +171,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartOne.KCUnitaryModel
 open CFSG.ComponentClassification.Burgoyne.O
 
-private lemma j2u_one_le_of_card {E : Type} [Field E] [Fintype E] {a : ℕ}
-    (hE : Fintype.card E = (2 ^ a) ^ 2) : 1 ≤ a := by
-  by_contra h
-  have ha : a = 0 := by omega
-  subst ha
-  norm_num at hE
-  have := Fintype.one_lt_card (α := E)
-  omega
-
 private lemma j2u_GUFull_eq_primeFormUnitary {E : Type} [Field E] {m a : ℕ}
     (h : UnitaryFieldData 2 a E) :
     GUFull m (2 ^ a) E = primeFormUnitary h (idGram E m) := by
@@ -249,7 +234,7 @@ private theorem j2u_commutator_GU_of_qs {E : Type} [Field E] {m a : ℕ}
     ⁅GUFull m (2 ^ a) E, GUFull m (2 ^ a) E⁆ = unitarySU 2 a E m := by
   apply le_antisymm (j2u_comm_le_SU h)
   calc unitarySU 2 a E m = ⁅unitarySU 2 a E m, unitarySU 2 a E m⁆ :=
-        (CFSG.ComponentClassification.Burgoyne.PSL.commutator_eq_self_of_isQuasisimple hq).symm
+        (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq).symm
     _ ≤ ⁅GUFull m (2 ^ a) E, GUFull m (2 ^ a) E⁆ :=
         Subgroup.commutator_mono (j2u_unitarySU_le_GUFull h) (j2u_unitarySU_le_GUFull h)
 
@@ -280,26 +265,6 @@ private noncomputable def j2u_commIso {U E : Type} [Group U] [Field E] {m a : �
               (Subgroup.subtype_injective (GUFull m (2 ^ a) E))).trans
             (MulEquiv.subgroupCongr hCGU)))))
 
-private lemma j2u_map_center {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ g
-    obtain ⟨w, rfl⟩ := e.surjective g
-    calc e w * e y = e (w * y) := (map_mul e w y).symm
-      _ = e (y * w) := by rw [hy w]
-      _ = e y * e w := map_mul e y w
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    intro g
-    apply e.injective
-    calc e (g * e.symm x) = e g * e (e.symm x) := map_mul e g _
-      _ = e g * x := by rw [e.apply_symm_apply]
-      _ = x * e g := hx (e g)
-      _ = e (e.symm x) * e g := by rw [e.apply_symm_apply]
-      _ = e (e.symm x * g) := (map_mul e _ g).symm
-
 private noncomputable def j2u_commIsoSU {U E : Type} [Group U] [Field E] {m a : ℕ}
     (h : UnitaryFieldData 2 a E) {G : Subgroup U}
     (eG : ↥G ≃* ↥(GUFull m (2 ^ a) E))
@@ -315,12 +280,12 @@ private theorem j2u_component_eq {U E : Type} [Group U] [Field E] {m a : ℕ}
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq)
   have hX : CFSG.Open.IsQuasisimple ↥⁅G, G⁆ :=
-    CFSG.Goldschmidt.Sec82.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (j2u_commIsoSU h eG hq).symm hq'
   have hJq : CFSG.Open.IsQuasisimple ↥J' :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open ↥J').mp hJ'.2.2
   have hKq : CFSG.Open.IsQuasisimple ↥(J'.subgroupOf ⁅G, G⁆) :=
-    CFSG.Goldschmidt.Sec82.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hJ'.1).symm hJq
   have hKsub : CFSG.Open.IsSubnormal (J'.subgroupOf ⁅G, G⁆) ⊤ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).mp
@@ -344,7 +309,7 @@ private noncomputable def j2u_ePSU {U X E : Type} [Group U] [Group X] [Field E] 
   let e : ↥(J'.map ψ) ≃* ↥(unitarySU 2 a E m) :=
     (Subgroup.equivMapOfInjective J' ψ hψ).symm.trans hα
   have he : (Subgroup.center ↥(J'.map ψ)).map e.toMonoidHom = unitaryScalars h m := by
-    rw [j2u_map_center e]
+    rw [map_center_equiv e]
     exact CFSG.SeitzReduction.UnitaryPilot.center_unitarySU_eq_unitaryScalars h m
   exact QuotientGroup.congr (G' := Subgroup.center ↥(J'.map ψ)) (H' := unitaryScalars h m) e he
 
@@ -394,7 +359,7 @@ theorem fieldExt_unitary_lt
   have hJq : CFSG.Open.IsQuasisimple ↥J' :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open ↥J').mp hJ'.2.2
   have hnot : ¬ Group.IsSolvable ↥J' :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts6.not_isSolvable_of_isQuasisimple hJq
+    ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hJq
   rcases (by omega : m ≤ 1 ∨ m = 2 ∨ 3 ≤ m) with hm1 | hm2 | hm3
   · have : Group.IsSolvable ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 a E m) := by
       have : Group.IsSolvable (GL (Fin m) E) := by
@@ -424,7 +389,7 @@ theorem fieldExt_unitary_lt
       have hq : CFSG.IsQuasisimple ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 a E 2) :=
         (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
           ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr
-            (CFSG.Goldschmidt.Sec82.isQuasisimple_of_mulEquiv
+            (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
               (j2u_unitarySU_two_iso_SL2 h).symm hqSL'))
       obtain ⟨t', m', f', hff, hL', -⟩ := hFE
       have eSL : ↥(J'.map ψ) ≃* Matrix.SpecialLinearGroup (Fin 2) ↥h.fixedField :=
@@ -507,11 +472,6 @@ private noncomputable def j2o_statedOmega_equiv {ι K : Type} [Fintype ι] [Deci
     (j2o_ML (ι := ι) (K := K)).injective).trans
     (MulEquiv.subgroupCongr (j2o_map_statedOmega Q))
 
-private lemma j2o_commutator_le_self {U : Type} [Group U] (G : Subgroup U) : ⁅G, G⁆ ≤ G := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact G.mul_mem (G.mul_mem (G.mul_mem ha hb) (G.inv_mem ha)) (G.inv_mem hb)
-
 private lemma j2o_even_cases {r : ℕ} (h : Even r) :
     r = 0 ∨ r = 2 ∨ r = 4 ∨ r = 6 ∨ 8 ≤ r := by
   obtain ⟨k, rfl⟩ := h
@@ -541,7 +501,7 @@ private lemma j2o_small
   have hSolG : Group.IsSolvable ↥G := by
     have : Group.IsSolvable ↥(StatedOmega ⇑Φ₁) := hSolS
     exact Group.isSolvable_of_surjective (f := eG.symm.toMonoidHom) eG.symm.surjective
-  have hJG : J' ≤ G := hJ'.1.trans (j2o_commutator_le_self G)
+  have hJG : J' ≤ G := hJ'.1.trans (sd_commutator_self_le G)
   have hSolJ : Group.IsSolvable ↥J' := by
     have : Group.IsSolvable ↥G := hSolG
     have hSolJsub : Group.IsSolvable ↥(J'.subgroupOf G) := inferInstance
@@ -582,7 +542,7 @@ private lemma j2o_eq_top_of_isQuasisimple
       (fun _ _ h => Units.ext h)
   have : Finite ↥(StatedOmega ⇑Φ₁) := Subtype.finite
   have : Finite ↥G := Finite.of_injective eG.toMonoidHom eG.injective
-  have hJG : J' ≤ G := hJ'.1.trans (j2o_commutator_le_self G)
+  have hJG : J' ≤ G := hJ'.1.trans (sd_commutator_self_le G)
   have hsubM : (J'.subgroupOf G).IsSubnormal := hJ'G_sub.subgroupOf
   have hsubA : CFSG.Assembly.IsSubnormal (J'.subgroupOf G) ⊤ :=
     CFSG.Assembly.IsSubnormal.of_mathlib hsubM
@@ -642,7 +602,7 @@ private lemma j2o_six_plus
   have eOD : ↥G ≃* ↥(orthDerived Φ₁) := eG.trans (j2o_statedOmega_equiv Φ₁)
   have eSL : ↥(J'.map ψ) ≃* ↥(StatedSL 4 K) := by
     have hSL := Classical.choice
-      (CFSG.LocalAnalysis.GLTheoremA.K155XOr.orth_klein_commutator_six Φ₁ hΦ₁ hdim hts)
+      (HardMathSupport.Dickson.Sec6.OrthBlocks.klein_commutator_orthogonal_six_all Φ₁ hΦ₁ hdim hts)
     have eO : ↥(commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Φ₁)) ≃*
         ↥(orthDerived Φ₁) :=
       (Subgroup.equivMapOfInjective (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Φ₁))

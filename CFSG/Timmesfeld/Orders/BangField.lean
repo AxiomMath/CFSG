@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Orders.Bang
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.Algebra.CharP.CharAndCard
 
 public section
 

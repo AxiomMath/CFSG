@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import CFSG.Open.StatedCenterThree
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -22,19 +24,6 @@ theorem ne_zero_of_cube : e ≠ 0 := by
   rintro rfl
   simp at he3
 
-theorem one_add_add_sq_eq_zero : 1 + e + e ^ 2 = 0 := by
-  have h : (e - 1) * (1 + e + e ^ 2) = 0 := by linear_combination he3
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) he1
-  · exact h
-
-theorem sq_ne_one_of_cube : e ^ 2 ≠ 1 := by
-  intro h
-  apply he1
-  calc e = e * e ^ 2 := by rw [h, mul_one]
-    _ = e ^ 3 := by ring
-    _ = 1 := he3
-
 theorem ne_sq_of_cube : e ≠ e ^ 2 := by
   intro h
   apply he1
@@ -43,16 +32,6 @@ theorem ne_sq_of_cube : e ≠ e ^ 2 := by
     _ = e ^ 2 * e := by rw [← h]
     _ = e ^ 3 := by ring
     _ = 1 := he3
-
-theorem eq_one_or_of_cube {ζ : K} (hζ : ζ ^ 3 = 1) : ζ = 1 ∨ ζ = e ∨ ζ = e ^ 2 := by
-  have h0 := one_add_add_sq_eq_zero he3 he1
-  have h : (ζ - 1) * (ζ - e) * (ζ - e ^ 2) = 0 := by
-    linear_combination hζ - he3 + (-ζ ^ 2 + e * ζ) * h0
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
 
 theorem injective_cycleTau : Function.Injective ![e, e ^ 2, (1 : K)] := by
   have h2 := sq_ne_one_of_cube he3 he1
@@ -69,11 +48,6 @@ theorem injective_cycleTau : Function.Injective ![e, e ^ 2, (1 : K)] := by
     | exact absurd hij.symm h2
 
 end Roots
-
-theorem eq_diagonal_of_commute {d : Fin 3 → K} (hd : Function.Injective d)
-    {M : Matrix (Fin 3) (Fin 3) K} (hM : M * diagonal d = diagonal d * M) :
-    M = diagonal fun i => M i i :=
-  CFSG.Open.StatedCenterThree.eq_diagonal_of_commute hd hM
 
 theorem entry_eq_zero_of_mul_eq {d : Fin 3 → K} {ζ : K} {M : Matrix (Fin 3) (Fin 3) K}
     (hM : M * diagonal d = ζ • (diagonal d * M)) {i j : Fin 3} (hij : d j ≠ ζ * d i) :
@@ -211,15 +185,11 @@ theorem mul_eq_smul_of_smul {A D : Matrix (Fin 3) (Fin 3) K} {c ζ : K} (hc : c 
   calc A * D = c⁻¹ • (c • (A * D)) := (inv_smul_smul₀ hc _).symm
     _ = ζ • (D * A) := by rw [h, inv_smul_smul₀ hc]
 
-theorem eq_vec_three {α : Type*} (v : Fin 3 → α) : v = ![v 0, v 1, v 2] := by
-  funext i
-  fin_cases i <;> rfl
-
 theorem cycE_conj_diagonal {S S' : Matrix (Fin 3) (Fin 3) K} (hS : S' * S = 1)
     (hpat : S = !![0, S 0 1, 0; 0, 0, S 1 2; S 2 0, 0, 0]) (v : Fin 3 → K) :
     S' * diagonal v * S = diagonal ![v 2, v 0, v 1] := by
   have h1 : diagonal v * S = S * diagonal ![v 2, v 0, v 1] := by
-    rw [eq_vec_three v, hpat, diagonal_mul_cycE]
+    rw [eta_vec v, hpat, diagonal_mul_cycE]
     simp
   rw [Matrix.mul_assoc, h1, ← Matrix.mul_assoc, hS, Matrix.one_mul]
 
@@ -227,7 +197,7 @@ theorem cycE2_conj_diagonal {S S' : Matrix (Fin 3) (Fin 3) K} (hS : S' * S = 1)
     (hpat : S = !![0, 0, S 0 2; S 1 0, 0, 0; 0, S 2 1, 0]) (v : Fin 3 → K) :
     S' * diagonal v * S = diagonal ![v 1, v 2, v 0] := by
   have h1 : diagonal v * S = S * diagonal ![v 1, v 2, v 0] := by
-    rw [eq_vec_three v, hpat, diagonal_mul_cycE2]
+    rw [eta_vec v, hpat, diagonal_mul_cycE2]
     simp
   rw [Matrix.mul_assoc, h1, ← Matrix.mul_assoc, hS, Matrix.one_mul]
 

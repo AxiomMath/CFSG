@@ -44,9 +44,9 @@ theorem Sec4Hyp.conj_eq_of_fixed (h : Sec4Hyp T T₁ a T₂)
     ⟨a * (g * x), by rw [hx, conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup, mul_assoc]⟩
   have hWne : conjSubgroup g T₁ ⊓ cfgM T T₁ ≠ ⊥ := by
     have e1 : conjSubgroup g T₁ ⊓ cfgM T T₁ = conjSubgroup g (normIn T₁ T) := by
-      rw [← hc.inf_cfgM_right, conjSubgroup_inf, hMg]
+      rw [← hc.inf_cfgM_right, RankThree.GF2n.conjSubgroup_inf, hMg]
     rw [e1]
-    exact fun h0 => hc.ne₁ (conjSubgroup_eq_bot_iff.1 h0)
+    exact fun h0 => hc.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
   have hlt : normIn T T₁ < T := hc.normIn_lt h.pair.conj
   have hcardlt : Nat.card (normIn T T₁) < Nat.card T := by
     by_contra hge
@@ -65,13 +65,13 @@ theorem Sec4Hyp.conj_eq_of_fixed (h : Sec4Hyp T T₁ a T₂)
     have hle := h.pair.card_normIn_le hVc hUc (Ne.symm hne)
     have e : normIn (conjSubgroup a U) U = conjSubgroup a U := inf_eq_left.2 (hP.trans hUM)
     obtain ⟨k, hk⟩ := hVc
-    rw [e, hk, card_conjSubgroup] at hle
+    rw [e, hk, RankThree.GF2n.Stroth80.natCard_conjSubgroup] at hle
     exact absurd hle (not_le.2 hcardlt)
   have hW : conjSubgroup a (U ⊓ cfgM T T₁) = U ⊓ cfgM T T₁ := by
-    rw [conjSubgroup_inf, haU, hMa]
-  have hWab : IsElemAbelian 2 (U ⊓ cfgM T T₁) := isElemAbelian_of_le hMab inf_le_right
+    rw [RankThree.GF2n.conjSubgroup_inf, haU, hMa]
+  have hWab : IsElemAbelian 2 (U ⊓ cfgM T T₁) := Quasithin.S153D.isElemAbelian_mono_152 hMab inf_le_right
   obtain ⟨w, hwW, hw1, hwa⟩ := exists_fixed_ne_one_of_involution hWne
-    (isPGroup_two_of_isElemAbelian hWab) h.mul_self_eq_one fun w hw => by
+    (Quasithin.G92.isPGroup_two_of_elem hWab) h.mul_self_eq_one fun w hw => by
       rw [← hW]
       exact conj_mem_conjSubgroup a hw
   have hwL : w ∈ normIn T T₁ := by
@@ -178,7 +178,7 @@ theorem Sec4Hyp.false_of_inner (h : Sec4Hyp T T₁ a T₂)
       rw [hcdef]
       group
     have hbc : b * c * b⁻¹ = c := hbM c hcM
-    have hcc : c * c = 1 := elemAbelian_mul_self hMab hcM
+    have hcc : c * c = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hMab hcM
     calc x * z * x⁻¹ = (x * b * x⁻¹) * (x * b * x⁻¹) := by rw [hzdef]; group
       _ = c * (b * c * b⁻¹) * (b * b) := by rw [hxb]; group
       _ = (c * c) * (b * b) := by rw [hbc]

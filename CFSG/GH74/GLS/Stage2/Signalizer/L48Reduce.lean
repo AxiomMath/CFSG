@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L48Glue
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10One
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48StarStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,8 +49,8 @@ theorem lemma4_8w_of_star (h19 : B_signalizer_19_9) (hstar : Star48) : Lemma4_8w
   set U : Subgroup G := zpowers z ⊔ zpowers t with hU
   have hzU : z ∈ U := Subgroup.mem_sup_left (mem_zpowers z)
   have htU : t ∈ U := Subgroup.mem_sup_right (mem_zpowers t)
-  have ht2 : t * t = 1 := sq_eq_one_of_isFour hU4 htU
-  have hzt : z * t = t * z := mul_comm_of_isFour hU4 hzU htU
+  have ht2 : t * t = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU4 htU
+  have hzt : z * t = t * z := Odd87.comm_of_mem_four hU4 hzU htU
   have hcardU : Nat.card ↥U = 4 := hU4.2
   have hz2o : Nat.card ↥(zpowers z) = 2 := by rw [Nat.card_zpowers, ctx.orderOf_z]
   have ht1 : t ≠ 1 := by
@@ -71,7 +72,7 @@ theorem lemma4_8w_of_star (h19 : B_signalizer_19_9) (hstar : Star48) : Lemma4_8w
   set H' : Subgroup G := H.map φ.toMonoidHom with hH'
   set X' : Subgroup G := X.map φ.toMonoidHom with hX'
   have hmemH' : ∀ x, x ∈ H' ↔ n * x * n⁻¹ ∈ H := fun x => by
-    rw [hH', hφ, mem_map_conj_iff]
+    rw [hH', hφ, gamma_le_of_le_lift_aux_mem_map_conj]
     simp
   have hzstar : z ∈ zStar H' := by
     have := zStar_map_of_mem φ htZ
@@ -88,8 +89,8 @@ theorem lemma4_8w_of_star (h19 : B_signalizer_19_9) (hstar : Star48) : Lemma4_8w
       _ = t * (n * c * n⁻¹) := by rw [← hnz]; group
   set t₂ : G := n⁻¹ * z * n with ht₂def
   have ht₂U : t₂ ∈ U := hnU' z hzU
-  have ht₂2 : t₂ * t₂ = 1 := sq_eq_one_of_isFour hU4 ht₂U
-  have hzt₂ : z * t₂ = t₂ * z := mul_comm_of_isFour hU4 hzU ht₂U
+  have ht₂2 : t₂ * t₂ = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU4 ht₂U
+  have hzt₂ : z * t₂ = t₂ * z := Odd87.comm_of_mem_four hU4 hzU ht₂U
   have hnt₂ : n * t₂ * n⁻¹ = z := by rw [ht₂def]; group
   have ht₂1 : t₂ ≠ 1 := by
     intro h1
@@ -115,7 +116,7 @@ theorem lemma4_8w_of_star (h19 : B_signalizer_19_9) (hstar : Star48) : Lemma4_8w
         _ = n * (t₂ * c) * n⁻¹ := by rw [hct']
         _ = z * (n * c * n⁻¹) := by rw [← hnt₂]; group
     have h3 := hSig.A.inv _ h1 h2
-    have h4 := (mem_normalizer_map_iff φ X (n * c * n⁻¹)).mpr h3
+    have h4 := (OddStandard.Solomon75.mem_normalizer_map_iff_aux φ X (n * c * n⁻¹)).mpr h3
     have h5 : φ (n * c * n⁻¹) = c := by rw [hφx]; group
     rwa [h5] at h4
   have hcomm' : ⁅X', zpowers t₂⁆ = X' := by

@@ -17,7 +17,7 @@ theorem threeFilter_primeFormP_three {p f : ℕ} {K : Type} [Field K] (h : Unita
     h (isPrimeFormGram_one (n := 3) (K := K)) (le_refl 3) hq
   obtain ⟨-, -, hcard, -⟩ := unitary_full_diagonal_outer_order h (le_refl 3) hq
   refine ⟨primeFormD h _, ⊤, hDn, fun α hα => ?_, le_top, fun d hd => ⟨1, ?_⟩,
-    fun x _ y _ => OuterDerived.commutator_mem_primeFormD h (le_refl 3) hq x y,
+    fun x _ y _ => GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' h (le_refl 3) hq x y,
     fun a _ _ => Subgroup.mem_top a⟩
   · obtain ⟨s, rfl⟩ := (hinn α).1 hα
     exact ⟨_, rfl⟩

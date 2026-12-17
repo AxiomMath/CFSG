@@ -31,10 +31,6 @@ theorem sub_one_ne_zero {M : GL ι K} (hM : M ≠ 1) : (M : Matrix ι ι K) - 1 
   intro h
   exact hM (Units.ext (sub_eq_zero.mp h))
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem matrix_add_self [CharP K 2] (X : Matrix ι ι K) : X + X = 0 := by
-  rw [← two_smul K X, CharTwo.two_eq_zero, zero_smul]
-
 end Matrices
 
 section Alpha
@@ -139,46 +135,6 @@ theorem sympForm_self (v : Fin n ⊕ Fin n → K) : sympForm n K v v = 0 := by
   rw [← sub_eq_add_neg, sub_eq_zero]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
-theorem gram_of_mem_statedSp {N : GL (Fin n ⊕ Fin n) K} (hN : N ∈ StatedSp n K) :
-    (N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
-      (N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = Matrix.fromBlocks 0 1 (-1) 0 := by
-  set J : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K := Matrix.fromBlocks 0 1 (-1) 0
-  let S : Subgroup (GL (Fin n ⊕ Fin n) K) :=
-    { carrier := {X | (X : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * J *
-        (X : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = J}
-      mul_mem' := fun {a b} ha hb => by
-        simp only [Set.mem_ofPred_eq] at ha hb ⊢
-        rw [Units.val_mul, Matrix.transpose_mul]
-        calc (b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ *
-              (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * J *
-              ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) * b) =
-            (b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ *
-              ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * J *
-                (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) *
-              (b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by noncomm_ring
-          _ = J := by rw [ha, hb]
-      one_mem' := by simp
-      inv_mem' := fun {a} ha => by
-        simp only [Set.mem_ofPred_eq] at ha ⊢
-        have h1 : (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *
-            ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = 1 :=
-          Units.mul_inv a
-        calc ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * J *
-              ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) =
-            ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ *
-              ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * J *
-                (a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) *
-              ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
-              rw [ha]
-          _ = ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *
-                ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K))ᵀ * J *
-              ((a : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *
-                ((a⁻¹ : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) := by
-            rw [Matrix.transpose_mul]; noncomm_ring
-          _ = J := by rw [h1, Matrix.transpose_one, one_mul, mul_one] }
-  have hle : StatedSp n K ≤ S := (Subgroup.closure_le _).mpr fun X hX => hX
-  exact hle hN
-
 theorem unipGL_mem_statedSp [CharP K 2] {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈ StatedSp n K)
     (hM2 : M ^ 2 = 1)
     (hE : ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) - 1) *
@@ -198,13 +154,13 @@ theorem unipGL_mem_statedSp [CharP K 2] {M : GL (Fin n ⊕ Fin n) K} (hM : M ∈
     calc Nᵀ * J + J * N = (J * X - J) + (J * X - J) := by
           rw [hN, Matrix.transpose_sub, Matrix.transpose_one, sub_mul, one_mul, hXJ, mul_sub,
             mul_one]
-      _ = 0 := matrix_add_self _
+      _ = 0 := matrix_add_self_wedge _
   have h2 : Nᵀ * J * N = 0 := by
     calc Nᵀ * J * N = (J - J * X) + (J - J * X) := by
           rw [hN, Matrix.transpose_sub, Matrix.transpose_one, sub_mul, one_mul, hXJ, mul_sub,
             mul_one, sub_mul, mul_assoc, hXX, mul_one]
           abel
-      _ = 0 := matrix_add_self _
+      _ = 0 := matrix_add_self_wedge _
   apply Subgroup.subset_closure
   show ((1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) + a • N)ᵀ * J * (1 + a • N) = J
   have e : ((1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) + a • N)ᵀ * J * (1 + a • N) =
@@ -243,7 +199,7 @@ theorem suzukiType_of_mem_alpha (D : ClassicalModel A) (hfam : D.family = .sympl
   | orthPlus => simp [family] at hfam
   | orthMinus => simp [family] at hfam
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hxM, hM2, hrk, hlet⟩ := hx
     have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M
     have hE := sub_one_mul_self hMsq
@@ -286,7 +242,7 @@ theorem card_alpha_symplectic (D : ClassicalModel A) (hfam : D.family = .symplec
   | orthPlus => simp [family] at hfam
   | orthMinus => simp [family] at hfam
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M
     have hE := sub_one_mul_self hMsq

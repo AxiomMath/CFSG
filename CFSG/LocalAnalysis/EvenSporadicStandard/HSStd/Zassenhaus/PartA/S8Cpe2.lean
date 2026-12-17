@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Cpe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Fields2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,7 +84,7 @@ theorem sw_CPE_eq :
     · rw [hgub]
       cases hdc : a.dcase
       · obtain ⟨-, -, -, -, hF, -⟩ := a.d8_props hdc
-        rw [hF]; exact mem_sup_left (mem_zpowers _)
+        rw [hF]; exact Subgroup.mem_sup_left (mem_zpowers _)
       · obtain ⟨hF, -⟩ := a.F₀_e4 hdc
         rw [hF]; exact mem_zpowers _
     cases hdc : a.dcase
@@ -96,7 +97,7 @@ theorem sw_CPE_eq :
       have hsq : a.u₁ * a.u₁ = 1 := u1_sq a hdc
       have hu1E := sw_u1_cent_layer hb a hK horb hne hdc
       have htF : t * g * t⁻¹ ∈ Open.pCoreOf 2 (Cen a.ub) :=
-        pCoreOf_normal (Cen a.ub) (mem_Cen.2 htub) hgF
+        Quasithin.SimsF5.mono_pCoreOf_conj (Cen a.ub) (mem_Cen.2 htub) hgF
       have h4 := four_elements (Open.pCoreOf 2 (Cen a.ub)) hF4 hubF hgF hubne hub2 hg1 hgub htF
       have hu1ub : a.u₁ * a.ub = a.ub * a.u₁ := mem_Cen.1 hu1Cen
       rcases h4 with h | h | h | h
@@ -147,11 +148,11 @@ theorem sw_CPE_eq :
         rw [hF0]
         rcases hV with h' | h' | h' | h'
         · rw [h', one_mul] at hg_eq
-          rw [hg_eq]; exact mem_sup_right (mem_zpowers _)
+          rw [hg_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
         · exfalso; exact hnotE fun x hx => by have := hcE x hx; rw [h'] at this; exact this
         · rw [h'] at hg_eq
           rw [hg_eq]
-          exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+          exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
         · exfalso
           exact hnotE fun x hx => cent_of_tub (by have := hcE x hx; rw [h'] at this; exact this)
             (hEub x hx)

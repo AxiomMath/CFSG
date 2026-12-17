@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.CoverToCatalog
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137Facts
 public import CFSG.LocalAnalysis.GLTheoremA.ExcClubList
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +35,7 @@ theorem i137At_of_comp {G : Type} [Group G] [Finite G] {p : ℕ}
       · exact Or.inr (k2Cover_imp_catalogIs p h)
     have hK : CFSG.Open.IsKGroup (PSimple p J) :=
       ((CFSG.Open.IsKGroup.of_le hY hJ.1).quotient _).quotient _
-    have hxp : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx
+    have hxp : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers hx
     obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp hxN hxp hI
     exact hA p hp hp2 (PSimple p J) hsimple hnonab hK hlev (chevAut p J ⟨x, hxN⟩)
       (chevAut_pow_eq_one p J hxN hx) _ (glaPComponent_chevTransfer hp hxN hxp hI)
@@ -69,7 +71,7 @@ theorem i137At_of_comp {G : Type} [Group G] [Finite G] {p : ℕ}
       Subgroup.card_le_of_le hAP
     have h3 : Nat.card P < Nat.card (PSimple 5 J) := by
       have hlt : P < ⊤ := lt_top_iff_ne_top.2 hPtop
-      have := card_lt_of_lt' hlt
+      have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
       rwa [Subgroup.card_top] at this
     have h4 : Nat.card (PSimple 5 J) ≤ Nat.card (PSimple 5 I) :=
       hO5 (PQuot 5 J) hKq hcov hchev (PSimple 5 I) hcat
@@ -77,11 +79,6 @@ theorem i137At_of_comp {G : Type} [Group G] [Finite G] {p : ℕ}
   · exfalso
     obtain ⟨i, hi, _⟩ := hcat
     exact isList93_eq_false_of_ge_seven h7 i hi
-
-theorem i137_of_comp {G : Type} [Group G] [Finite G] {p : ℕ}
-    (hA : I137ChevClosureComp) (hBT : I137BorelTits) (hO5 : I137Order5) (hL3 : I137LieCore3) :
-    I137At G p :=
-  i137At_of_comp hA hBT hO5 hL3
 
 theorem i137_3_of_comp {G : Type} [Group G] [Finite G]
     (hA : I137ChevClosureComp) (hBT : I137BorelTits) (hO5 : I137Order5) (hL3 : I137LieCore3) :

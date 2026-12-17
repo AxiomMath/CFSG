@@ -40,7 +40,7 @@ theorem sesq_shear_rigidity (hB : B.SeparatingLeft) {W L : Submodule K V}
   have hWm : ∀ v, v ∈ W ↔ ∀ x ∈ L, B x v = 0 := fun v => by
     rw [hW]
     exact Submodule.mem_orthogonalBilin
-  obtain ⟨x₀, hx₀L, hx₀W⟩ := IsConcreteLE.not_le_iff_exists.mp hLW
+  obtain ⟨x₀, hx₀L, hx₀W⟩ := not_le_iff_exists_mem_notMem.mp hLW
   obtain ⟨u₀, hu₀L, hu₀⟩ : ∃ u₀ ∈ L, B u₀ x₀ ≠ 0 := by
     by_contra! h
     exact hx₀W ((hWm x₀).mpr h)

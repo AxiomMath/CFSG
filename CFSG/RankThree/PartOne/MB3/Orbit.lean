@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.MB3.Plane
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -19,17 +20,6 @@ structure Xdata (A : Subgroup G) (c : G) (L B : Subgroup G) (x : G) (lam : ℤ) 
   mem_normalizer_A : x ∈ Subgroup.normalizer (A : Set G)
   scalar : ∀ b ∈ B, x * b * x⁻¹ = b ^ lam
   not_dvd : ¬ (7 : ℤ) ∣ lam - 1
-
-omit [Finite G] in
-theorem closure_pair_eq_sup (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro y (rfl | rfl)
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  · exact sup_le (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
-      (Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)))
 
 theorem exists_xdata {p : ℕ} {A : Subgroup G} {c : G} {L B : Subgroup G} {n : ℕ}
     (h : Sec109.Config p A c L B n) : ∃ (x : G) (lam : ℤ), Xdata A c L B x lam := by
@@ -50,7 +40,7 @@ theorem exists_xdata {p : ℕ} {A : Subgroup G} {c : G} {L B : Subgroup G} {n : 
   have hx₁3 : x₁ ^ 3 = 1 := by rw [← ho₁]; exact pow_orderOf_eq_one x₁
   have hx₂3 : x₂ ^ 3 = 1 := by rw [← ho₂]; exact pow_orderOf_eq_one x₂
   have hcube : x ^ 3 = 1 := by
-    rw [closure_pair_eq_sup] at hxcl
+    rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hxcl
     obtain ⟨s, t, rfl⟩ := (S11d.mem_zpowers_sup_zpowers_iff (show Commute x₁ x₂ from hcom)).mp hxcl
     rw [(Commute.zpow_zpow (show Commute x₁ x₂ from hcom) s t).mul_pow]
     have e1 : (x₁ ^ s) ^ 3 = 1 := by
@@ -98,12 +88,6 @@ theorem conj_mem_thetaQuotientCentralizer {p : ℕ} (hp : p.Prime) {A K : Subgro
       group
     rw [e]
     exact (Subgroup.mem_normalizer_iff.mp hxθ _).mp (hdθ k₀ hk₀K)
-
-omit [Finite G] in
-theorem isQuasisimple_conjBy {K : Subgroup G} (hq : CFSG.IsQuasisimple K) (w : G) :
-    CFSG.IsQuasisimple (conjBy w K) :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (K.equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective) hq
 
 theorem commute_of_ne_thetaComponents {p : ℕ} {b : G} {K₁ K₂ : Subgroup G}
     (h₁ : K₁ ∈ thetaComponentsAt p b) (h₂ : K₂ ∈ thetaComponentsAt p b)

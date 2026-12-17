@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepBlockDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG CFSG.Assembly CFSG.ComponentClassification Subgroup
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem l5_centralizer_pair (v w : G) :
-    Subgroup.centralizer ({v, w} : Set G) =
-      Subgroup.centralizer ({v} : Set G) ⊓ Subgroup.centralizer ({w} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
 
 theorem ggNbr_of_blocks (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
@@ -43,12 +36,12 @@ theorem ggNbr_of_blocks (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p : �
   have hpJ : p ∣ Nat.card J := hP G p B x L D J hI hDJ
   have hJJ : ⁅J, J⁆ = J :=
     commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hinn
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hinn
   have hBsJ : Bs ≤ normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   obtain ⟨hvB, -, hv1, -⟩ := facts_of_closure_pair hI hDJ hD
   have hKGroup : CFSG.Open.lBalanceIsKGroup ↥(centralizer ({v} : Set G)) :=
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hv1)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hv1)
   obtain ⟨hKpc, hJK, -, hN | hV⟩ :=
     pumpup_of_stdSub (ggPumpupInput_of_lBalance hL) hI hDJ hpJ hD
   · exact hN

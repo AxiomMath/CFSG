@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLAgreeTwist
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLAgreeCT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,32 +17,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem permSp_mem_spBlock_of_fix {N : ℕ} {π : Equiv.Perm (Fin N)} {R : Finset (Fin N)}
-    (hπ : ∀ i, i ∉ R → π i = i) : permSp K π ∈ spBlock K R := by
-  rw [mem_spBlock]
-  intro a b hab
-  rw [mat_permSp, spIncl_apply, Matrix.one_apply]
-  have hp : ∀ c : Fin N ⊕ Fin N, planeOf (Sum.map π π c) = π (planeOf c) := fun c => by
-    rcases c with i | i <;> rfl
-  have hfix : ∀ c : Fin N ⊕ Fin N, c ∉ planeCoords R → Sum.map π π c = c := fun c hc => by
-    rw [mem_planeCoords] at hc
-    rcases c with i | i
-    · simp only [Sum.map_inl, hπ i hc]
-    · simp only [Sum.map_inr, hπ i hc]
-  by_cases hb : b ∈ planeCoords R
-  · have ha : a ∉ planeCoords R := fun ha => hab ⟨ha, hb⟩
-    have h1 : a ≠ Sum.map π π b := by
-      rintro rfl
-      apply ha
-      rw [mem_planeCoords] at hb ⊢
-      rw [hp]
-      by_contra hc
-      have h2 := hπ _ hc
-      exact hc (by rwa [π.injective h2])
-    have h2 : a ≠ b := fun h => ha (h ▸ hb)
-    rw [ite_eq_right h1, ite_eq_right h2]
-  · rw [hfix b hb]
 
 theorem commute_q2Embed_of_mem_spBlock {N ε : ℕ} (hK : Nat.card K = 2) {R : Finset (Fin N)}
     {y : StatedSp N K} (hy : y ∈ spBlock K R) {x : SpecialLinearGroup (Fin (2 * N + ε)) K}
@@ -240,7 +215,7 @@ section Inputs
 
 theorem spTwoLinearEvenEightAlignInput_holds : SpTwoLinearEvenEightAlignInput := by
   intro G _ _ L hset K _ _ _ hK e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨P₀⟩ := nonempty_nsLinParam (m := 3) hset hK zero_le_one le_rfl e htC ht 0
     (Or.inl ⟨rfl, rfl⟩) (hroot 0)
   exact exists_nsLinParamAgree_eight_even hset hK htC ht hroot P₀

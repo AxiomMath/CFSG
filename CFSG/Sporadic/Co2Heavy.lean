@@ -19,25 +19,6 @@ theorem card_le_card_finset {α : Type*} [Finite α] (T : Finset ℕ) (φ : α �
     (fun x y hxy => hφ (congrArg Subtype.val hxy))
   simpa using h
 
-theorem conj_mul_conj {G : Type*} [Group G] (h a b : G) :
-    (h * a * h⁻¹) * (h * b * h⁻¹) = h * (a * b) * h⁻¹ := by group
-
-theorem conj_conj {G : Type*} [Group G] (s g z : G) :
-    s * g * z * (s * g)⁻¹ = s * (g * z * g⁻¹) * s⁻¹ := by group
-
-theorem eq_conj_of_mul_eq {G : Type*} [Group G] {s a r : G} (h : s * a = r * s) :
-    r = s * a * s⁻¹ := by
-  rw [h, mul_inv_cancel_right]
-
-theorem mul_comm_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem mul_self_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) {a : G} (ha : a ∈ E) : a * a = 1 := by
-  have := hE.2 a ha
-  rwa [pow_two] at this
-
 section Rows
 
 set_option linter.unusedSectionVars false

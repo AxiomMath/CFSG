@@ -34,7 +34,7 @@ theorem exists_centralized_in_coset {A K N₀ : Subgroup G} (hA : IsPGroup 2 ↥
         show k⁻¹ * (((a : G) * b) * (k * n) * ((a : G) * b)⁻¹) =
           k⁻¹ * ((a : G) * (k * (k⁻¹ * ((b : G) * (k * n) * (b : G)⁻¹))) * (a : G)⁻¹)
         group }
-  obtain ⟨n, hn⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card ↥N₀ (not_two_dvd_of_odd hN₀)
+  obtain ⟨n, hn⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card ↥N₀ (Odd.not_two_dvd_nat hN₀)
   refine ⟨n, n.2, ?_⟩
   rw [mem_centralizer_iff]
   intro a ha

@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TA3FrameSplit
 public import CFSG.ClassicalInvolution.Q3.Q3T6YFinal
 public import CFSG.ClassicalInvolution.Q3.Q3T6XCore
 public import CFSG.ClassicalInvolution.Q3.TL3TopRestrict
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +37,7 @@ theorem mem_sup_oddCore_of_sl2Three (e : K ⧸ classicalInvolutionOddCore K ≃*
     have hqO : (q : K) ∈ O := (QuotientGroup.eq_one_iff _).mp hq
     obtain ⟨k, hk⟩ := hP q
     have hk' : (q : K) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Subtype.ext (eq_one_of_odd_of_pow_two hOodd hqO hk')
+    exact Subtype.ext (eq_one_of_mem_odd_of_pow hOodd hqO hk')
   have hcard : Nat.card (P.map φ) = 8 := by
     have h1 : (φ.comp P.subtype).range = P.map φ := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -104,7 +107,7 @@ theorem normal_sup_oddCoreIn_of_le_normalizer {z : Y} {L : Subgroup Y}
       (Subgroup.centralizer ({z} : Set Y))).Normal := by
   set C := Subgroup.centralizer ({z} : Set Y) with hCdef
   set Q' : Subgroup Y := (Q : Subgroup L).map L.subtype with hQ'def
-  have hLC : L ≤ C := isSubnormal_le hz.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hz.subnormal
   have hQ'L : Q' ≤ L := Subgroup.map_subtype_le _
   have hQ'C : Q' ≤ C := hQ'L.trans hLC
   have hQ'2 : IsPGroup 2 Q' := Q.isPGroup.map L.subtype
@@ -115,7 +118,7 @@ theorem normal_sup_oddCoreIn_of_le_normalizer {z : Y} {L : Subgroup Y}
   have hcq : (c : Y) * q * (c : Y)⁻¹ ∈ satU (.sl2 3 1) L z :=
     (Subgroup.mem_normalizer_iff.mp (hN c.2) q).mp hqK
   have hq2 : IsPGroup 2 (Subgroup.zpowers ((c : Y) * q * (c : Y)⁻¹)) :=
-    AscHypOmega.isPGroup_zpowers_conj (hQ'2.to_le (Subgroup.zpowers_le.mpr hq)) (c : Y)
+    isPGroup_zpowers_conj (hQ'2.to_le (Subgroup.zpowers_le.mpr hq)) (c : Y)
   have h1 := mem_sup_of_isPGroup_satU hz Q hcq hq2
   have h2 : (c : Y) * o * (c : Y)⁻¹ ∈ oddCoreIn C := conj_mem_oddCoreIn c.2 ho
   have he : ((c * n * c⁻¹ : C) : Y) = ((c : Y) * q * (c : Y)⁻¹) * ((c : Y) * o * (c : Y)⁻¹) := by

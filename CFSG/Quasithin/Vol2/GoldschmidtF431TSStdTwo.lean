@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStdBase
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSLocK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,13 +52,13 @@ theorem twoClassD_of_std {U P P' : Subgroup C} {z t : C} (S : StdTwo C U P P' z 
     (hU : A.TD.map ε.toMonoidHom = U) : TwoClassD A (ε.symm z) (ε.symm t) := by
   have hmemU : ∀ {w : C}, w ∈ U → ε.symm w ∈ A.TD := fun {w} hw =>
     (mem_symm_iff_of_map_eq ε hU).mpr hw
-  have hmemU' : ∀ {w : D}, w ∈ A.TD → ε w ∈ U := fun {w} hw => (mem_iff_of_map_eq ε hU).mpr hw
+  have hmemU' : ∀ {w : D}, w ∈ A.TD → ε w ∈ U := fun {w} hw => (fi24in_mem_iff_of_map_eq ε hU).mpr hw
   have hinf : ∀ {h : C}, h ∈ P ⊓ P' → ε.symm h ∈ A.P1 ⊓ A.P2 := fun {h} hh =>
     (inf_iff_of_orient A hQ _).mpr ⟨(mem_symm_iff_of_map_eq ε hQP).mpr hh.1,
       (mem_symm_iff_of_map_eq ε hQP').mpr hh.2⟩
   have hinf' : ∀ {x : D}, x ∈ A.P1 ⊓ A.P2 → ε x ∈ P ⊓ P' := fun {x} hx =>
-    ⟨(mem_iff_of_map_eq ε hQP).mpr ((inf_iff_of_orient A hQ x).mp hx).1,
-      (mem_iff_of_map_eq ε hQP').mpr ((inf_iff_of_orient A hQ x).mp hx).2⟩
+    ⟨(fi24in_mem_iff_of_map_eq ε hQP).mpr ((inf_iff_of_orient A hQ x).mp hx).1,
+      (fi24in_mem_iff_of_map_eq ε hQP').mpr ((inf_iff_of_orient A hQ x).mp hx).2⟩
   have hstab : ∀ {φ : MulAut D}, φ ∈ A.N1 ⊓ A.N2 →
       MulAut.congr ε φ ∈ autStab P ∧ MulAut.congr ε φ ∈ autStab P' := fun {φ} h =>
     ⟨congr_mem_autStab ε hQP (stab_of_orient A hQ h).1,
@@ -103,11 +106,11 @@ theorem twoClassD_of_std {U P P' : Subgroup C} {z t : C} (S : StdTwo C U P P' z 
         Subgroup.centralizer ({w} : Set C) ≤ R' → Subgroup.centralizer ({ε.symm w} : Set D) ≤ R :=
       fun w R R' hR hc d hd => by
         have h1 : ε d ∈ Subgroup.centralizer ({w} : Set C) := by
-          have := (map_centralizer_singleton ε (ε.symm w))
+          have := (lmap_centralizer ε (ε.symm w))
           rw [MulEquiv.apply_symm_apply] at this
           rw [← this]
           exact Subgroup.mem_map_of_mem _ hd
-        exact (mem_iff_of_map_eq ε hR).mp (hc h1)
+        exact (fi24in_mem_iff_of_map_eq ε hR).mp (hc h1)
     rcases S.cent_z with h | h
     · exact ⟨Q, hQ.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1), key z Q P hQP h⟩
     · exact ⟨Q', hQ.elim (fun h => Or.inr h.2) (fun h => Or.inl h.2), key z Q' P' hQP' h⟩
@@ -115,11 +118,11 @@ theorem twoClassD_of_std {U P P' : Subgroup C} {z t : C} (S : StdTwo C U P P' z 
         Subgroup.centralizer ({w} : Set C) ≤ R' → Subgroup.centralizer ({ε.symm w} : Set D) ≤ R :=
       fun w R R' hR hc d hd => by
         have h1 : ε d ∈ Subgroup.centralizer ({w} : Set C) := by
-          have := (map_centralizer_singleton ε (ε.symm w))
+          have := (lmap_centralizer ε (ε.symm w))
           rw [MulEquiv.apply_symm_apply] at this
           rw [← this]
           exact Subgroup.mem_map_of_mem _ hd
-        exact (mem_iff_of_map_eq ε hR).mp (hc h1)
+        exact (fi24in_mem_iff_of_map_eq ε hR).mp (hc h1)
     rcases S.cent_t with h | h
     · exact ⟨Q, hQ.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1), key t Q P hQP h⟩
     · exact ⟨Q', hQ.elim (fun h => Or.inr h.2) (fun h => Or.inl h.2), key t Q' P' hQP' h⟩
@@ -149,12 +152,12 @@ theorem locD_of_std {U : Subgroup C} {z t : C} {V L : Subgroup C} (S : StdLoc C 
     LocD A (ε.symm z) (ε.symm t) (V.map ε.symm.toMonoidHom) (L.map ε.symm.toMonoidHom) := by
   have hTD : A.TD = U.map ε.symm.toMonoidHom := (map_symm_eq_of_map_eq ε hU).symm
   have hcent : (Subgroup.centralizer ({t} : Set C)).map ε.symm.toMonoidHom =
-      Subgroup.centralizer ({ε.symm t} : Set D) := map_centralizer_singleton ε.symm t
+      Subgroup.centralizer ({ε.symm t} : Set D) := lmap_centralizer ε.symm t
   have hcongr : ∀ (φ : MulAut D) (x : C), (MulAut.congr ε φ) x = ε (φ (ε.symm x)) := fun φ x => by
     simp [MulAut.congr_apply]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← map_mul, ← map_mul, S.comm]
-  · have := isSylowTwoOf_map_inj ε.symm.toMonoidHom ε.symm.injective S.sylow_t
+  · have := HardMathSupport.Meierfrankenfeld.AGL81.I56.isSylowTwoOf_map ε.symm.toMonoidHom ε.symm.injective S.sylow_t
     rwa [Subgroup.map_inf _ _ _ ε.symm.injective, ← hTD, hcent] at this
   · rw [← hcent]
     exact Subgroup.map_mono S.V_le
@@ -185,7 +188,7 @@ theorem locD_of_std {U : Subgroup C} {z t : C} {V L : Subgroup C} (S : StdLoc C 
     · rw [MulEquiv.coe_toMonoidHom, hxv, map_mul, map_mul, map_inv]
   · rw [← hcent]
     exact Subgroup.map_mono S.L_le
-  · exact not_solvable_map_equiv ε.symm S.L_ns
+  · exact not_isSolvable_map ε.symm S.L_ns
   · rw [map_inf_centralizer_equiv ε.symm]
     exact solvable_map_equiv ε.symm S.L_V
 

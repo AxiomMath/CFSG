@@ -123,7 +123,7 @@ theorem step710Core_of_vanish (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
   obtain ⟨hy₂W, hy₂W'⟩ := h₂.conj_Wt hc
   refine hSch G M Q Z B hc n t hs Z0 hZ0 _ hwH
     (commutator_R_comm_of_comm hc hs hZ0 hwM hw3) ?_
-  exact commutator_comm_mem_Z hQn hS.conj sec39_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
+  exact commutator_comm_mem_Z hQn hS.conj aux_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
     hy₂W hy₂W' h₁.vanish h₂.vanish h₁.wv h₂.wv
 
 theorem step710E_of_vanish (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatement)
@@ -141,8 +141,8 @@ theorem step710E_of_vanish (h34 : Stroth34Statement) (h310chi : Stroth310ChiStat
       ν ∈ Subgroup.normalizer (Z0 : Set G) := by
     intro ν hν hνL
     have hsub : conjSubgroup ν Z0 ≤ LB M Q B :=
-      (Subgroup.map_mono hZL).trans (conjSubgroup_eq_self_iff.mpr hνL).le
-    exact conjSubgroup_eq_self_iff.mp (hH1 ν hν hsub)
+      (Subgroup.map_mono hZL).trans (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hνL).le
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hH1 ν hν hsub)
   have hZCN := Z0_le_CN_of_34 h34 hZc hc hs hZ0
   have hnom : ¬ OmegaMinusNat hc t 2 := not_omegaMinus_two_of_cases hty
   rcases h77 G M Q Z B hc n t hs with ha | hb | hc3 | hd

@@ -113,20 +113,6 @@ theorem oddCore_le_normalizer_alpha [Finite G] {B : Subgroup G} {u z : G} (hB : 
     ⟨hE.2, fun x hx => by rw [← pow_two]; exact hB.2 x (hE.1 hx)⟩
   exact centralizer_le_normalizer_alpha hE2 hE.1 h3
 
-theorem isSubnormal_centralizer (hΩ : HypOmegaMod p f Ω) {L : Subgroup G} (hL : L ∈ Ω) {z : G}
-    (hz : IsUniqueInvolution L z) : IsSubnormal L (Subgroup.centralizer ({z} : Set G)) := by
-  obtain ⟨z', hz'⟩ := hΩ.classical L hL
-  have hzsq : z' * z' = 1 := by
-    have := pow_orderOf_eq_one z'
-    rwa [hz'.orderOf_eq_two, pow_two] at this
-  have hzne : z' ≠ 1 := by
-    intro h
-    have := hz'.orderOf_eq_two
-    rw [h, orderOf_one] at this
-    omega
-  obtain rfl : z' = z := (hz.unique z' hz'.mem hzsq).resolve_left hzne
-  exact hz'.subnormal
-
 theorem commutator_twin_mem_oddCoreOf [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) {K K' J : Subgroup G} {z u t : G}
     (h : TwinFrameData Ω K K' z u J t) {L : Subgroup G} (hL : L ∈ twinSet Ω K) :
@@ -138,7 +124,7 @@ theorem commutator_twin_mem_oddCoreOf [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ 
   have hRsyl : IsSylow2In R J := hΩ.isSylow2In_of_mem_RSet_of_le hp hJΩ hR hRJ
   have h8 := hΩ.eight_le_of_mem_RSet hp hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
-  have hRC : R ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hzL hRN
+  have hRC : R ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hzL hRN
   have hJnot : J ∉ twinSet Ω L := by
     rintro ⟨-, z₀, hz₀L, hz₀J⟩
     exact h.t_ne_z ((h.ht.eq hz₀J).trans (hzL.eq hz₀L).symm)
@@ -168,7 +154,7 @@ theorem commutator_twin_mem_oddCoreOf [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ 
   · intro ℓ hℓ
     have h2 : ⁅t, ℓ⁆ ∈ ⁅R, L⁆ := Subgroup.commutator_mem_commutator htR hℓ
     exact CFSG.ClassicalInvolution.Balance.oddCoreIn_le_of_isSubnormal
-      (isSubnormal_centralizer hΩ hLΩ hzL) (h1.2 h2)
+      (AscE184Sect.isSubnormal_member hΩ hLΩ hzL) (h1.2 h2)
 
 end T7A
 

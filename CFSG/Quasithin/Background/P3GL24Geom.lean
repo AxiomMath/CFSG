@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -88,11 +89,6 @@ theorem gl24_pow_apply_of_forall (g : U ≃ₗ[F] U) (a : F) (ha : ∀ u, g u = 
   | succ n ih =>
     rw [pow_succ, mul_apply_eq_comp, ha, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
-theorem gl24_pow_three [Finite F] (hF : Nat.card F = 4) (a : F) (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [← Nat.card_eq_fintype_card, hF] at h
-
 theorem gl24_scalar_ne_zero [Nontrivial U] (g : U ≃ₗ[F] U) (a : F) (ha : ∀ u, g u = a • u) :
     a ≠ 0 := by
   rintro rfl
@@ -105,7 +101,7 @@ theorem gl24_ker_pow_three [Nontrivial U] [Finite F] (hF : Nat.card F = 4) (z : 
   obtain ⟨a, ha⟩ := (gl24Rho_eq_one_iff z).1 hz
   have ha0 : a ≠ 0 := gl24_scalar_ne_zero z a ha
   ext u
-  rw [gl24_pow_apply_of_forall z a ha, gl24_pow_three hF a ha0]
+  rw [gl24_pow_apply_of_forall z a ha, unit_pow_three_of_card_four hF a ha0]
   simp
 
 theorem gl24_ker_central (z : U ≃ₗ[F] U) (a : F) (ha : ∀ u, z u = a • u) (g : U ≃ₗ[F] U) :
@@ -117,7 +113,7 @@ theorem gl24_cube [Nontrivial U] [Finite F] [Module.Finite F U] (hF : Nat.card F
     (hU : Module.finrank F U = 2) (g : U ≃ₗ[F] U) (hg : gl24Rho (g ^ 3) = 1) : g ^ 3 = 1 := by
   obtain ⟨a, ha⟩ := (gl24Rho_eq_one_iff (g ^ 3)).1 hg
   have ha0 : a ≠ 0 := gl24_scalar_ne_zero _ a ha
-  have ha3 := gl24_pow_three hF a ha0
+  have ha3 := unit_pow_three_of_card_four hF a ha0
   have h1 : ((LinearEquiv.det (g ^ 3) : Fˣ) : F) = a ^ 2 := by
     rw [LinearEquiv.coe_det]
     have : ((g ^ 3 : U ≃ₗ[F] U) : U →ₗ[F] U) = a • LinearMap.id := by

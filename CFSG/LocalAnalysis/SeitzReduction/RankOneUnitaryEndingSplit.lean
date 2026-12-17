@@ -137,7 +137,7 @@ theorem exists_coords_of_split
     (mem_centralizer_iff.mp (hU.le_centralizer hx) r hr).symm
   have hA₁R : szA₁ (szT₁ L T) ≤ R₂ := hR.le
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have hkey : ∀ x : G, t * (t * x * t⁻¹) * t⁻¹ = x := by
     intro x
     calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
@@ -218,7 +218,7 @@ theorem exists_coords_of_split
     rw [hũeq (z * z') (mul_mem hz hz') _ (mul_mem (hyT z hz) (hyT z' hz')) _
       (mul_mem (hrT z hz) (hrT z' hz')) e, hc.mul_u _ (hyT z hz) _ (hyT z' hz')]
   have hũR : ∀ r ∈ R₂, u (yT r) = 0 := fun r hr => by
-    rw [hũeq r (mem_sup_right hr) 1 (one_mem _) r hr (one_mul r), hc.u_one]
+    rw [hũeq r (Subgroup.mem_sup_right hr) 1 (one_mem _) r hr (one_mul r), hc.u_one]
   have hũd : ∀ z ∈ szT₁ L T ⊔ R₂, u (yT (d * z * d⁻¹)) = μ * u (yT z) := by
     intro z hz
     have hy' : d * yT z * d⁻¹ ∈ szT₁ L T := (mem_normalizer_iff.mp hdT _).mp (hyT z hz)
@@ -226,7 +226,7 @@ theorem exists_coords_of_split
     have e : (d * yT z * d⁻¹) * (d * rT z * d⁻¹) = d * z * d⁻¹ := by
       calc (d * yT z * d⁻¹) * (d * rT z * d⁻¹) = d * (yT z * rT z) * d⁻¹ := by group
         _ = d * z * d⁻¹ := by rw [hyr z hz]
-    rw [hũeq _ (e ▸ mul_mem (mem_sup_left hy') (mem_sup_right hr')) _ hy' _ hr' e,
+    rw [hũeq _ (e ▸ mul_mem (Subgroup.mem_sup_left hy') (Subgroup.mem_sup_right hr')) _ hy' _ hr' e,
       hdu _ (hyT z hz)]
   have hψ : ∀ x ∈ U₁, x * (t * x * t⁻¹) ∈ szT₁ L T ⊔ R₂ := by
     intro x hx
@@ -258,7 +258,7 @@ theorem exists_coords_of_split
     intro x hx x' hx'
     obtain ⟨c, hcR, hce⟩ := hψmul x hx x' hx'
     simp only [ha_def]
-    rw [hce, hũmul _ (mul_mem (hψ x hx) (hψ x' hx')) c (mem_sup_right hcR), hũR c hcR, add_zero,
+    rw [hce, hũmul _ (mul_mem (hψ x hx) (hψ x' hx')) c (Subgroup.mem_sup_right hcR), hũR c hcR, add_zero,
       hũmul _ (hψ x hx) _ (hψ x' hx')]
   have ha1 : a 1 = 0 := by
     have := ha_add 1 (one_mem _) 1 (one_mem _)
@@ -316,7 +316,7 @@ theorem exists_coords_of_split
         rw [hbot] at hm
         exact (AddSubgroup.mem_bot).mp hm)
       obtain ⟨y, hy, hyu⟩ := hc.u_surj 1
-      have hyU : y ∈ U₁ := hU.le (mem_sup_left hy)
+      have hyU : y ∈ U₁ := hU.le (Subgroup.mem_sup_left hy)
       have hyJ₂ : y ∈ J₂ := by
         rw [← hJ] at hyU
         exact (sup_le (hJ₁R.trans hRJ₂) le_rfl) hyU

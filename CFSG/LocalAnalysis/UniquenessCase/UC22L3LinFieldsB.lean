@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinFieldsA
 import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinMat
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_smul_of_conjAut_comm [Finite F] {A B : GL (Fin 3) F}
   have h1 : conjAut 3 F (A * B * A⁻¹ * B⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, h]
     group
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 h1
   refine ⟨u, ?_⟩
   have h2 : A * B = GeneralLinearGroup.scalar (Fin 3) u * (B * A) := by
     rw [← hu]
@@ -35,7 +36,7 @@ theorem exists_smul_of_conjAut_inv [Finite F] {A B : GL (Fin 3) F}
       u • (((B⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * A) := by
   have h1 : conjAut 3 F (A * B * A⁻¹ * B) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, h, inv_mul_cancel]
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 h1
   refine ⟨u, ?_⟩
   have h2 : A * B = GeneralLinearGroup.scalar (Fin 3) u * (B⁻¹ * A) := by
     rw [← hu]
@@ -146,7 +147,7 @@ theorem not_inv_ZS [Finite F] (h2 : (2 : F) ≠ 0) {d : MulAut (projectiveSL 3 F
       have hne : eA F ^ 2 ≠ 1 := by
         rw [eA, ← map_pow, ← map_pow]
         intro h1
-        have := conj_injective_Y (h1.trans (map_one _).symm)
+        have := ComponentClassification.RankTwoL3Even.conj_injective_projectiveSL (h1.trans (map_one _).symm)
         rw [eSL_sq] at this
         exact tInv_ne_one h2 (by rw [tInv, this])
       rw [orderOf_eq_prime h4 hne] at hdo

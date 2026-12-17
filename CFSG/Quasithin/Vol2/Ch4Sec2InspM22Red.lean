@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,19 +15,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_perfect_central_hom [Group.IsPerfect G] (f : G →* G)
-    (hf : ∀ g, f g ∈ Subgroup.center G) (g : G) : f g = 1 := by
-  have hcomm : ∀ a b : G, f ⁅a, b⁆ = 1 := fun a b => by
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.1 (hf b) (f a)
-  have hc : (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ : Subgroup G) = ⊤ :=
-    Group.IsPerfect.commutator_eq_top
-  have htop : (⊤ : Subgroup G) ≤ f.ker := by
-    rw [← hc, Subgroup.commutator_le]
-    intro a _ b _
-    exact MonoidHom.mem_ker.2 (hcomm a b)
-  exact MonoidHom.mem_ker.1 (htop (Subgroup.mem_top g))
 
 theorem mem_center_of_comm_mem [Group.IsPerfect G] (c : G)
     (h : ∀ g : G, g⁻¹ * c⁻¹ * g * c ∈ Subgroup.center G) : c ∈ Subgroup.center G := by
@@ -39,7 +28,7 @@ theorem mem_center_of_comm_mem [Group.IsPerfect G] (c : G)
           _ = (a⁻¹ * c⁻¹ * a * c) * b⁻¹ * c⁻¹ * b * c := by
             rw [Subgroup.mem_center_iff.1 (h a) b⁻¹]
           _ = (a⁻¹ * c⁻¹ * a * c) * (b⁻¹ * c⁻¹ * b * c) := by group }
-  have hw : ∀ g, w g = 1 := fun g => eq_one_of_perfect_central_hom w h g
+  have hw : ∀ g, w g = 1 := fun g => glTwoSol_perfect_hom_central w h g
   rw [Subgroup.mem_center_iff]
   intro g
   have hg : g⁻¹ * c⁻¹ * g * c = 1 := hw g
@@ -49,54 +38,11 @@ theorem mem_center_of_comm_mem [Group.IsPerfect G] (c : G)
   calc g * c = c * (c⁻¹ * g * c) := by group
     _ = c * g := by rw [h1]
 
-theorem center_quotient_eq_map [Group.IsPerfect G] (N : Subgroup G) [N.Normal]
-    (hN : N ≤ Subgroup.center G) :
-    Subgroup.center (G ⧸ N) = (Subgroup.center G).map (QuotientGroup.mk' N) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective x
-    refine ⟨c, mem_center_of_comm_mem c (fun g => ?_), rfl⟩
-    have hcomm := (Subgroup.mem_center_iff.1 hx) (g : G ⧸ N)
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at hcomm
-    have hmem : ((g * c)⁻¹ * (c * g))⁻¹ ∈ N := N.inv_mem hcomm
-    have heq : ((g * c)⁻¹ * (c * g))⁻¹ = g⁻¹ * c⁻¹ * g * c := by group
-    rw [heq] at hmem
-    exact hN hmem
-  · rintro ⟨c, hc, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
-    change (g : G ⧸ N) * (c : G ⧸ N) = (c : G ⧸ N) * (g : G ⧸ N)
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 hc g]
-
 end Perfect
-
-theorem center_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨a', rfl⟩ := e.surjective y
-    have h := Subgroup.mem_center_iff.1 ha a'
-    show e a' * e a = e a * e a'
-    rw [← map_mul, ← map_mul, h]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff]
-    intro a
-    have h := Subgroup.mem_center_iff.1 hx (e a)
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
 
 noncomputable def quotCenterCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
-  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (center_map_equiv e)
+  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (center_map_mulEquiv e)
 
 section Quotient
 
@@ -105,7 +51,7 @@ variable {G : Type*} [Group G]
 noncomputable def quotCenterEquiv [Group.IsPerfect G] (N : Subgroup G) [N.Normal]
     (hN : N ≤ Subgroup.center G) :
     (G ⧸ N) ⧸ Subgroup.center (G ⧸ N) ≃* G ⧸ Subgroup.center G :=
-  (QuotientGroup.quotientMulEquivOfEq (center_quotient_eq_map N hN)).trans
+  (QuotientGroup.quotientMulEquivOfEq (center_quotient_eq_map_center N hN)).trans
     (QuotientGroup.quotientQuotientEquivQuotient N (Subgroup.center G) hN)
 
 theorem isQuasisimple_quotient (hQ : CFSG.IsQuasisimple G) (N : Subgroup G) [N.Normal]
@@ -237,7 +183,7 @@ theorem involQuot_ne_one (Y : Subgroup Yh) [Group.IsPerfect ↥Y] (hY : Y.Normal
   apply hnc
   intro y hy
   have hz : (⟨y, hy⟩ : ↥Y)⁻¹ * conjY Y hY r ⟨y, hy⟩ = 1 :=
-    eq_one_of_perfect_central_hom δ hcent ⟨y, hy⟩
+    glTwoSol_perfect_hom_central δ hcent ⟨y, hy⟩
   have hc : conjY Y hY r ⟨y, hy⟩ = ⟨y, hy⟩ := (inv_mul_eq_one.1 hz).symm
   have hc' : r * y * r⁻¹ = y := congrArg Subtype.val hc
   rw [Subgroup.mem_centralizer_iff]

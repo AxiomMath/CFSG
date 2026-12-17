@@ -43,18 +43,10 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 variable {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
 
-theorem restrictHom_injective_of_faithful (hI : Invariant H I) (hf : FaithfulOn H I) :
-    Function.Injective (restrictHom H I hI) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  rw [restrictHom_eq_one_iff] at ha
-  apply Subtype.ext
-  exact (faithfulOn_iff.1 hf) a a.2 ha
-
 @[expose] noncomputable def faithfulEquiv (hI : Invariant H I) (hf : FaithfulOn H I) :
     ↥H ≃* ↥(restrictRange H I hI) :=
   MulEquiv.ofBijective (restrictHom H I hI).rangeRestrict
-    ⟨MonoidHom.rangeRestrict_injective_iff.2 (restrictHom_injective_of_faithful hI hf),
+    ⟨MonoidHom.rangeRestrict_injective_iff.2 (SzG11S.Tensor.restrictHom_injective hI hf),
       MonoidHom.rangeRestrict_surjective _⟩
 
 @[simp] theorem coe_faithfulEquiv (hI : Invariant H I) (hf : FaithfulOn H I) (h : ↥H) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE8Levi
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -70,18 +72,6 @@ theorem pow_card_units_eq_one_of_mem_torusGroup
     rw [Pi.pow_apply, Pi.one_apply]
     exact pow_card_eq_one'
   rw [ha, rootDiagUnit_one]
-
-theorem odd_two_pow_sub_one_e8 {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  obtain ⟨i, rfl⟩ : ∃ i, m = i + 1 := ⟨m - 1, by omega⟩
-  refine ⟨2 ^ i - 1, ?_⟩
-  rw [pow_succ]
-  have : 1 ≤ 2 ^ i := Nat.one_le_two_pow
-  omega
-
-theorem odd_card_units_e8 {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
-    Odd (Nat.card Kˣ) := by
-  rw [Nat.card_units, hK]
-  exact odd_two_pow_sub_one_e8 hm
 
 theorem subsystemGroup_le_adjointGroup_e8
     (J : Set (Fin Tag.E8.rank)) :
@@ -169,7 +159,7 @@ theorem commutator_e8D
     [Finite K] (h4 : 4 ≤ Nat.card K) :
     ⁅e8D K, e8D K⁆ = e8D K := by
   have hP := CFSG.LinearGroups.special_linear_dimension_two_perfect
-    (CFSG.RankThree.Chevalley.exists_finset_card_four h4)
+    (exists_finset_card_four_of_le h4)
   rw [e8D, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
     hP.commutator_eq_top]
 

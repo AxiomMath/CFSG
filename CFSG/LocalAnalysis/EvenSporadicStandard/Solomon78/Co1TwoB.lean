@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1TwoBInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1Perfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOnePerfectMat
-public import Certificates.Certificate25170
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Closing
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneA
@@ -13,6 +12,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Co1Block.TwoBCent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import Certificates.Kernel.Co1B.C25170
 
 public section
 
@@ -90,7 +90,7 @@ theorem comm_pair_of_entries {DG : List GL24} (hDG : ∀ g ∈ DG, g ∈ GA) {a 
 
 theorem exists_comm_pair_twoB :
     ∃ x y : GA, x * a₁ = a₁ * x ∧ y * a₁ = a₁ * y ∧ x * y = a₁ * y * x := by
-  have h := Certificates.certificate25170
+  have h := CertificateChecks.KernelCo1B.Comm25170.c25170
   simp only [twoBCommCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hD1, hD2⟩, hOf⟩ := h
   have hrepB := rep_brayElts (bidx := twoBBray) rep_A₁ hD1

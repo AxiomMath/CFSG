@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34LocalB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -81,13 +83,13 @@ theorem side_iso [Finite G] {Y : Type} [Group Y] [Finite Y]
   obtain ⟨K1, hK1L, hK1Q, hQK1⟩ := split_of_sylow hS hS64 hQ1S hQ1e hQ1c hQ2S hQ2e hQ2c hE
   have hdecL : ∀ z ∈ L1, ∃ q ∈ pCoreOf 2 L1, ∃ k ∈ K1, q * k = z := fun z hz => by
     have hz' : z ∈ pCoreOf 2 L1 ⊔ K1 := by rw [hQK1]; exact hz
-    exact mem_sup_of_le_normalizer (fun k hk => le_normalizer_pCore L1 (hK1L hk)) hz'
+    exact linodd_mem_sup_decomp (fun k hk => AGLEmbeddingD2.le_normalizer_twoCore L1 (hK1L hk)) hz'
   have hE0 : Nat.card ↥(pCoreOf 2 M1 ⊓ pCoreOf 2 M2) = 4 :=
     card_inf_four hT64 hxM hx3 hM1e hM1c hM1nat hM1T hM2T hM2c hne
   obtain ⟨K1', hK1'M, hK1'R, hRK1'⟩ := split_of_sylow hT hT64 hM1T hM1e hM1c hM2T hM2e hM2c hE0
   have hdecM : ∀ y ∈ M1, ∃ r ∈ pCoreOf 2 M1, ∃ k ∈ K1', r * k = y := fun y hy => by
     have hy' : y ∈ pCoreOf 2 M1 ⊔ K1' := by rw [hRK1']; exact hy
-    exact mem_sup_of_le_normalizer (fun k hk => le_normalizer_pCore M1 (hK1'M hk)) hy'
+    exact linodd_mem_sup_decomp (fun k hk => AGLEmbeddingD2.le_normalizer_twoCore M1 (hK1'M hk)) hy'
   obtain ⟨AL⟩ := a5model_of_natSec hQ1e hQ1c hquot1 hnat1 hnt1
   obtain ⟨AM⟩ := a5model_of_natSec hM1e hM1c hquotM1 hM1nat
     (nontriv_of_natSec hM1nat hM1c hxM.1 hx3)
@@ -95,7 +97,7 @@ theorem side_iso [Finite G] {Y : Type} [Group Y] [Finite Y]
   have hVL : pCoreOf 2 L1 ≤ L1 := CFSG.LieType.BorelTits.pCoreOf_le 2 L1
   have hV'M : pCoreOf 2 M1 ≤ M1 := CFSG.LieType.BorelTits.pCoreOf_le 2 M1
   obtain ⟨ψ, hψβ, -⟩ := semidirect_mulEquiv hVL hK1L hV'M hK1'M
-    (fun h hh v hv => conj_mem_pCoreOf (Subgroup.le_normalizer hh) hv) hdecL hK1Q hdecM hK1'R β α hβα
+    (fun h hh v hv => LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer hh) hv) hdecL hK1Q hdecM hK1'R β α hβα
   have hQprop : ∀ z : ↥L1, (z : G) ∈ pCoreOf 2 L1 ↔ (ψ z : Y) ∈ pCoreOf 2 M1 := by
     intro z
     constructor
@@ -173,9 +175,9 @@ theorem side_iso [Finite G] {Y : Type} [Group Y] [Finite Y]
     rw [hQprop z, hψ'val]
     constructor
     · intro h
-      exact conj_mem_pCoreOf (Subgroup.le_normalizer hgM) h
+      exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer hgM) h
     · intro h
-      have h' := conj_mem_pCoreOf (Subgroup.le_normalizer (M1.inv_mem hgM)) h
+      have h' := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer (M1.inv_mem hgM)) h
       have e : g⁻¹ * (g * (ψ z : Y) * g⁻¹) * g⁻¹⁻¹ = (ψ z : Y) := by group
       rwa [e] at h'
   exact ⟨ψ', hψ'S, hψ'Q, fun z => normalizer_transport hSL1 hT.1 ψ' hψ'S z⟩

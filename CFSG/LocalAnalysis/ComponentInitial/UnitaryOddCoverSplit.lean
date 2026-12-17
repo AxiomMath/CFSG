@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverRadical
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverCore
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralLinearHermitianSplitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -36,7 +39,7 @@ theorem liftConj_mem_preV (A : GL (Fin r) K) {t : E} (ht : t ∈ preV θ) :
 include hθ hC in
 theorem exists_herm_complement [Finite E] (h2 : ∀ c, θ c = 1 → c ^ 2 = 1) (hr : 2 ≤ r) :
     ∃ Vt : Subgroup E, IsHermComplement θ Vt := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have hr1 : 1 ≤ r := by omega
   set T := preV θ with hT
   let : CommGroup T :=
@@ -186,7 +189,7 @@ theorem IsHermComplement.conj_mul_inv_mem {A : GL (Fin r) K} {g : E}
   have e : g * (c * v) * g⁻¹ * (c * v)⁻¹ = g * v * g⁻¹ * v⁻¹ :=
     calc g * (c * v) * g⁻¹ * (c * v)⁻¹ = (g * c * g⁻¹) * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by group
       _ = c * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by rw [conj_central hcc]
-      _ = g * v * g⁻¹ * v⁻¹ := conj_eq_of_mem_center hcc _
+      _ = g * v * g⁻¹ * v⁻¹ := center_conj_eq hcc _
   rw [e]
   exact mul_mem (hVt.conj A g hg v hv) (inv_mem hv)
 
@@ -198,7 +201,7 @@ theorem conj_preV_of_mem_preN (hr : 2 ≤ r) {τ m : E} (hτ : τ ∈ preV θ) (
 include hθ hC in
 theorem commutatorElement_mul_left_preN (hr : 2 ≤ r) {m₁ m₂ m' : E} (hm₁ : m₁ ∈ preN θ)
     (hm₂ : m₂ ∈ preN θ) (hm' : m' ∈ preN θ) : ⁅m₁ * m₂, m'⁆ = ⁅m₁, m'⁆ * ⁅m₂, m'⁆ := by
-  rw [commutatorElement_mul_left', conj_preV_of_mem_preN hθ hC hr
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_preV_of_mem_preN hθ hC hr
     (commutatorElement_mem_preV hm₂ hm') hm₁]
   exact mul_comm_of_mem_preV hθ hC (commutatorElement_mem_preV hm₂ hm')
     (commutatorElement_mem_preV hm₁ hm')
@@ -260,7 +263,7 @@ include hθ hC hVt in
 theorem commutatorElement_mem_of_ne (hr : 2 ≤ r) {i j : Fin r} (hij : i ≠ j) {a b : K}
     {m m' : E} (hm : IsN θ (Pi.single i a) m) (hm' : IsN θ (Pi.single j b) m') :
     ⁅m, m'⁆ ∈ Vt := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨w, hw1, -, -⟩ := exists_unit_ne_one hK
   set d : Fin r → Kˣ := Pi.mulSingle j w * Pi.mulSingle j 1 with hd
   obtain ⟨g, hg⟩ := hθ (hypProj h r 1 (lHom h r (hTorusGL d)))

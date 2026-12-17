@@ -1,16 +1,15 @@
 module
 
 public import Certificates.Certificate24848
-public import Certificates.Certificate24849
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.M24QdQ.Check
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.QuasithinUnique.Setup.X1
-
-theorem qd_xor_lt_64 {a b : ℕ} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
 
 theorem qdLin_eq {φ : ℕ → ℕ} (hhom : ∀ k < 64, ∀ j < 64, φ (k ^^^ j) = φ k ^^^ φ j)
     {y : List ℕ} (hy : ∀ i < 6, y.getD i 0 = φ (2 ^ i)) : ∀ k < 64, φ k = qdLin y k := by
@@ -30,7 +29,7 @@ theorem qdLin_eq {φ : ℕ → ℕ} (hhom : ∀ k < 64, ∀ j < 64, φ (k ^^^ j)
       have h2 : 2 ^ i < 64 := by
         calc 2 ^ i < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) hi
           _ = 64 := by norm_num
-      rw [ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _ (qd_xor_lt_64 hacc h2),
+      rw [ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _ (Certificates.Kernel.RouteCK.xor_lt64 hacc h2),
         hhom acc hacc _ h2, hy i hi]
   intro k hk
   have hdec : ∀ k < 64, k = ((List.range 6).filter fun i => k.testBit i).foldl
@@ -61,7 +60,7 @@ theorem omegaW_of_type
         (∀ a ∈ A, (n * w * n⁻¹) * a * (n * w * n⁻¹)⁻¹ = w⁻¹ * a * w)) ∧
       ∀ a ∈ A, w * a * w⁻¹ = a → a = 1 := by
   obtain ⟨hAL, e, he⟩ := h
-  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := Certificates.certificate24849
+  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := CertificateChecks.KernelM24QdQ.qdQData
   obtain ⟨hωN, hω3, hωfree, hψ, henum⟩ := Certificates.certificate24848
   refine ⟨qdIota e qdOmega, qdIota_mem_egNL e hAL he hωN.norm, ?_, ?_, ?_⟩
   · rw [← map_mul, ← map_mul, hω3, map_one]
@@ -80,8 +79,8 @@ theorem omegaW_of_type
       intro k hk j hj
       obtain ⟨hk1, hk2⟩ := hφ k hk
       obtain ⟨hj1, hj2⟩ := hφ j hj
-      obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (qd_xor_lt_64 hk hj)
-      refine hQ' _ hkj1 _ (qd_xor_lt_64 hk1 hj1) ?_
+      obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (Certificates.Kernel.RouteCK.xor_lt64 hk hj)
+      refine hQ' _ hkj1 _ (Certificates.Kernel.RouteCK.xor_lt64 hk1 hj1) ?_
       calc qdQ (φ (k ^^^ j)) = g * qdQ (k ^^^ j) * g⁻¹ := hkj2.symm
         _ = g * (qdQ k * qdQ j) * g⁻¹ := by
           rw [hQhom k (List.mem_range.2 hk) j (List.mem_range.2 hj)]

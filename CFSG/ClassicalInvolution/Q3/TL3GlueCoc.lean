@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIYOAGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,28 +17,7 @@ section Basic
 
 variable {Q : Type} [Group Q]
 
-theorem le_normalizer_of_forall_conj_mem {M S : Subgroup Q}
-    (h : ∀ m ∈ M, ∀ s ∈ S, m * s * m⁻¹ ∈ S) : M ≤ Subgroup.normalizer (S : Set Q) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h m hm s hs, fun hs => ?_⟩
-  have := h m⁻¹ (M.inv_mem hm) _ hs
-  simpa [mul_assoc] using this
-
 variable [Finite Q]
-
-theorem eq_one_of_mem_oddCoreIn_of_mul_self {H : Subgroup Q} {x : Q} (hx : x ∈ oddCoreIn H)
-    (h2 : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card (oddCoreIn H) := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : oddCoreIn H)
-    rwa [Subgroup.orderOf_mk] at this
-  have hodd : Odd (orderOf x) := (odd_card_oddCoreIn H).of_dvd_nat h1
-  have h3 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h3 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 omit [Finite Q] in
 theorem exists_pow_mul_mem_oddCoreIn {C : Subgroup Q} {e o : Q} (he : e ∈ C)
@@ -57,7 +40,7 @@ theorem apply_mem_oddCoreIn_of_map_eq (σ : MulAut Q) {H : Subgroup Q}
     rw [← hH]
     exact Subgroup.map_mono (oddCoreIn_le H)
   have hnorm : H ≤ Subgroup.normalizer (S : Set Q) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg s hs => ?_
+    refine le_normalizer_of_conj fun g hg s hs => ?_
     obtain ⟨o, ho, rfl⟩ := hs
     have hg' : g ∈ H.map σ.toMonoidHom := hH.symm ▸ hg
     obtain ⟨g', hg'H, rfl⟩ := hg'
@@ -153,7 +136,7 @@ theorem apply_central_eq_of_mod {ζ : Q} (hζ : ζ ∈ Subgroup.center Q)
   set o : Q := ζ⁻¹ * β ζ with ho
   have hoO : o ∈ oddCoreIn (Subgroup.centralizer ({z} : Set Q)) := hfix ζ (hζcomm z).symm
   have hoc : o ∈ Subgroup.center Q :=
-    Subgroup.mul_mem _ (Subgroup.inv_mem _ hζ) ((apply_mem_center_iff β ζ).mpr hζ)
+    Subgroup.mul_mem _ (Subgroup.inv_mem _ hζ) ((map_mem_center_iff β ζ).mpr hζ)
   have hocomm : ∀ g : Q, g * o = o * g := Subgroup.mem_center_iff.mp hoc
   have hβζ : β ζ = ζ * o := by rw [ho]; group
   have h2 : (z * ζ * o) * (z * ζ * o) = 1 := by
@@ -410,7 +393,7 @@ theorem cocycle_mem_oddCoreIn_of_mod (β : MulAut Q) {m : ℕ} (hm : Odd m) (hβ
       rw [this]
       exact B₁.inv_mem hx
   have hnorm : M ≤ Subgroup.normalizer (B : Set (Q ⧸ Subgroup.center Q)) := by
-    refine le_normalizer_of_forall_conj_mem fun d' hd' x hx => ?_
+    refine le_normalizer_of_conj fun d' hd' x hx => ?_
     obtain ⟨d, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) d'
     obtain ⟨b, hb, rfl⟩ := hx
     refine ⟨d * b * d⁻¹, hconjB₁ d hd' b hb, ?_⟩

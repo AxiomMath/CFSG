@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.ExtremalNotInM0
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -11,33 +14,6 @@ open Subgroup SylowEnd
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa D : Subgroup G}
   {z b : G}
-
-omit [Finite G] in
-private theorem map_conj_inv_le_and_normal {h : G} {S Y : Subgroup G}
-    (hYS : Y ≤ S.map (MulAut.conj h).toMonoidHom)
-    (hYn : ∀ s ∈ S.map (MulAut.conj h).toMonoidHom, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) :
-    (Y.map (MulAut.conj h⁻¹).toMonoidHom ≤ S) ∧
-      (∀ s ∈ S, ∀ y ∈ Y.map (MulAut.conj h⁻¹).toMonoidHom,
-        s * y * s⁻¹ ∈ Y.map (MulAut.conj h⁻¹).toMonoidHom) := by
-  constructor
-  · rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨s, hs, rfl⟩ := hYS hy
-    have hEq : (MulAut.conj h⁻¹).toMonoidHom ((MulAut.conj h).toMonoidHom s) = s := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rwa [hEq]
-  · intro s hs y hy
-    obtain ⟨y₀, hy₀, rfl⟩ := hy
-    have hs' : (MulAut.conj h).toMonoidHom s ∈ S.map (MulAut.conj h).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hs
-    have hc := hYn ((MulAut.conj h).toMonoidHom s) hs' y₀ hy₀
-    refine ⟨(MulAut.conj h).toMonoidHom s * y₀ * ((MulAut.conj h).toMonoidHom s)⁻¹, hc, ?_⟩
-    have hEq : (MulAut.conj h⁻¹).toMonoidHom
-        ((MulAut.conj h).toMonoidHom s * y₀ * ((MulAut.conj h).toMonoidHom s)⁻¹)
-        = s * (MulAut.conj h⁻¹).toMonoidHom y₀ * s⁻¹ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [hEq]
 
 theorem ThLocalIn.map_A_le_of_normal_map (W : ThLocalIn L S A B z) (h : G) {Y : Subgroup G}
     (hYS : Y ≤ S.map (MulAut.conj h).toMonoidHom)
@@ -67,7 +43,7 @@ private theorem mem_or_mul_mem_of_mem_sup_zpowers {X : Subgroup G} {u x : G} (hu
   obtain ⟨y, hy, r, hr, hxy⟩ :=
     CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm' hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
-  rcases zpow_eq_one_or_self hu2 k with h | h
+  rcases rankBound_zpow_cases hu2 k with h | h
   · left
     rw [h, mul_one] at hxy
     rwa [← hxy]

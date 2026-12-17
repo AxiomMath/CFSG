@@ -29,33 +29,6 @@ section Main
 variable {K : Type} [Field K] [Finite K]
 
 
-theorem layerAct_f_ne_zero {α : MulAut ↥(adjointGroup Tag.D4 K)} {σ : K ≃+* K}
-    (la : LayerAct Tag.D4 α σ) (k : ℕ) (δ : UnitRoots Tag.D4 k) : la.f k δ ≠ 0 := by
-  classical
-  have hmap : (unitN Tag.D4 K k).map α.toMonoidHom = unitN Tag.D4 K k := by
-    have hle : (unitN Tag.D4 K k).map α.toMonoidHom ≤ unitN Tag.D4 K k := by
-      rintro _ ⟨x, hx, rfl⟩
-      exact la.stable k x hx
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective α.injective]
-  have hpos := UnitRoots.pos Tag.D4 δ
-  set y : ↥(adjointGroup Tag.D4 K) := ⟨pinnedX Tag.D4 K δ.1 1, pinnedX_mem_adjointGroup δ.1 1⟩ with hy
-  have hyN : y ∈ unitN Tag.D4 K k := by
-    rw [mem_unitN]
-    have := pinnedX_mem_heightSeries_height (K := K) hpos 1
-    rw [δ.2.2] at this
-    exact this
-  rw [← hmap] at hyN
-  obtain ⟨x, hx, hαx⟩ := Subgroup.mem_map.1 hyN
-  have h := la.coord k δ x hx
-  have hαx' : ((α x : ↥(adjointGroup Tag.D4 K)) : ModGL Tag.D4 K) = pinnedX Tag.D4 K δ.1 1 := by
-    have : α x = y := hαx
-    rw [this]
-  rw [hαx', rootCoord_self hpos] at h
-  intro hf
-  rw [hf, zero_mul] at h
-  exact one_ne_zero h
-
 theorem sign_perm_invariant {α : MulAut ↥(adjointGroup Tag.D4 K)} {σ : K ≃+* K}
     (la : LayerAct Tag.D4 α σ) {g : ↥(adjointGroup Tag.D4 K)}
     (hs : BorelScalar (g : ModGL Tag.D4 K)) (hαg : α g = g) (k : ℕ) (δ : UnitRoots Tag.D4 k) :

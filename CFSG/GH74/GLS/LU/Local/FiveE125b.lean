@@ -2,18 +2,13 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveE125
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 open scoped MatrixGroups Matrix
 
 namespace CFSG.GH74.GLS.LU.Local.Five
-
-theorem card_sl3_five : Nat.card SL(3, ZMod 5) = 372000 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Matrix.card_SL_field 3, ZMod.card, Fin.prod_univ_three]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two]
-  norm_num
 
 theorem normalizer_quot_sl3_of_card {G : Type} [Group G] [Finite G] (E : Subgroup G) (x : Fin 3 → G)
     (hxE : Subgroup.closure (Set.range x) = E) (hcomm : ∀ i j, x i * x j = x j * x i)

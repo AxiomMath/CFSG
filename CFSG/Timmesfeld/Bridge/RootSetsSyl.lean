@@ -5,6 +5,9 @@ public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Timmesfeld.Bridge.StrongEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,13 +20,6 @@ section Bender
 
 variable {Y : Type*} [Group Y]
 
-theorem mul_comm_of_forall_mul_self {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1) {a b : Y}
-    (ha : a ∈ P) (hb : b ∈ P) : a * b = b * a := by
-  have h := inv_eq_of_mul_eq_one_right (hexp _ (P.mul_mem ha hb))
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hexp b hb),
-    inv_eq_of_mul_eq_one_right (hexp a ha)] at h
-  exact h.symm
-
 theorem not_isCyclic_of_mul_self {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1)
     (hq : 4 ≤ Nat.card P) : ¬ IsCyclic P := by
   intro hcyc
@@ -32,16 +28,6 @@ theorem not_isCyclic_of_mul_self {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1
   rw [IsCyclic.exponent_eq_card] at h
   have := Nat.le_of_dvd two_pos h
   omega
-
-theorem not_quaternion_of_mul_self {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1) {n : ℕ}
-    [NeZero n] (e : P ≃* QuaternionGroup n) : False := by
-  have h4 := QuaternionGroup.orderOf_xa (n := n) 0
-  rw [← e.symm.orderOf_eq] at h4
-  have h2 : orderOf (e.symm (QuaternionGroup.xa 0)) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-      simpa [pow_two] using hexp _ (e.symm (QuaternionGroup.xa 0)).2))
-  rw [h4] at h2
-  norm_num at h2
 
 theorem commute_of_le_normalizer {P M : Subgroup Y} [M.Normal]
     (hMP : M ≤ Subgroup.normalizer (P : Set Y)) (hPM : P ⊓ M = ⊥) {a m : Y} (ha : a ∈ P)
@@ -55,22 +41,6 @@ theorem commute_of_le_normalizer {P M : Subgroup Y} [M.Normal]
   rw [hPM, Subgroup.mem_bot] at h3
   calc m * a = m * a * m⁻¹ * a⁻¹ * (a * m) := by group
     _ = a * m := by rw [h3, one_mul]
-
-theorem false_of_fusionBenderBorel {K : Type*} [Group K] {q k : ℕ}
-    (hB : fusionBenderBorel K q k) (hq : 2 ≤ q) (hk : 2 ≤ k) (Q : Sylow 2 K)
-    (hQ : ∀ a ∈ (Q : Subgroup K), ∀ b ∈ (Q : Subgroup K), a * b = b * a) : False := by
-  obtain ⟨-, -, -, hZ, hcard⟩ := hB Q
-  have hcenter : Subgroup.center (Q : Subgroup K) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hQ _ y.2 _ x.2)
-  rw [hcenter, Subgroup.card_top, hcard] at hZ
-  have hlt : q < q ^ k :=
-    calc q = q ^ 1 := (pow_one q).symm
-      _ < q ^ k := Nat.pow_lt_pow_right (by omega) (by omega)
-  omega
 
 theorem card_SL_two_galoisField_two (f : ℕ) (hf : f ≠ 0) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) =
@@ -91,19 +61,6 @@ theorem card_psl_two_galoisField_two (f : ℕ) (hf : f ≠ 0) :
 
 variable [Finite Y]
 
-omit [Finite Y] in
-theorem mem_sylow_of_mem_normalizer (P : Sylow 2 Y) {x : Y}
-    (hx : x ∈ Subgroup.normalizer ((P : Subgroup Y) : Set Y)) (hx2 : x * x = 1) :
-    x ∈ (P : Subgroup Y) := by
-  have hdvd : orderOf x ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two, hx2])
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hp : IsPGroup 2 (Subgroup.zpowers x) := IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-  have hmax := P.maximal_isPGroup.eq_of_ge (IsPGroup.to_sup_of_normal_right' hp P.isPGroup
-    (Subgroup.zpowers_le.2 hx)) le_sup_right
-  have hmem : x ∈ Subgroup.zpowers x ⊔ (P : Subgroup Y) :=
-    Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-  rwa [hmax] at hmem
-
 theorem fusionStronglyEmbedded_normalizer_of_isTI (P : Sylow 2 Y)
     (hTI : fusionIsTI (P : Subgroup Y))
     (hne : Subgroup.normalizer ((P : Subgroup Y) : Set Y) ≠ ⊤)
@@ -122,13 +79,13 @@ theorem fusionStronglyEmbedded_normalizer_of_isTI (P : Sylow 2 Y)
     intro h
     rw [h, orderOf_one] at hxo
     omega
-  have hxP : (x : Y) ∈ (P : Subgroup Y) := mem_sylow_of_mem_normalizer P x.2.1 hx2
-  have hgx := mem_map_conj_inv_iff.1 x.2.2
+  have hxP : (x : Y) ∈ (P : Subgroup Y) := mem_sylow_of_mem_normalizer_of_mul_self P x.2.1 hx2
+  have hgx := mem_conjMap.1 x.2.2
   have hgx2 : g * x * g⁻¹ * (g * x * g⁻¹) = 1 := by
     rw [show g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ by group, hx2, mul_one,
       mul_inv_cancel]
   have hxP' : (x : Y) ∈ (P : Subgroup Y).map (MulAut.conj g⁻¹).toMonoidHom :=
-    mem_map_conj_inv_iff.2 (mem_sylow_of_mem_normalizer P hgx hgx2)
+    mem_conjMap.2 (mem_sylow_of_mem_normalizer_of_mul_self P hgx hgx2)
   have hfix : (P : Subgroup Y).map (MulAut.conj g⁻¹).toMonoidHom = P := by
     by_contra hne'
     have hmem : (x : Y) ∈ (P : Subgroup Y) ⊓ (P : Subgroup Y).map (MulAut.conj g⁻¹).toMonoidHom :=
@@ -141,7 +98,7 @@ theorem le_normalizer_of_isTI {P : Subgroup Y} (hexp : ∀ a ∈ P, a * a = 1)
     (hq : 4 ≤ Nat.card P) (hTI : fusionIsTI P) (M : Subgroup Y) [M.Normal]
     (hM : Odd (Nat.card M)) : M ≤ Subgroup.normalizer (P : Set Y) := by
   have : CFSG.IsElementaryAbelian 2 P :=
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (mul_comm_of_forall_mul_self hexp a.2 b.2)⟩⟩
+    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (comm_of_sq hexp a.2 b.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
         Subtype.ext (by simpa [pow_two] using hexp a a.2) }
   let : MulDistribMulAction P M :=
@@ -233,20 +190,20 @@ theorem card_sylow_two_le_of_isTI (P : Sylow 2 Y) (hexp : ∀ a ∈ (P : Subgrou
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_forall_mul_self hexp hx hy)
+    exact Subtype.ext (comm_of_sq hexp hx hy)
   obtain ⟨f, hf, hcardK⟩ : ∃ f : ℕ, 2 ≤ f ∧
       Nat.card (↥(⊤ : Subgroup Y) ⧸ M.subgroupOf ⊤) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
     rcases hB with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
     · exact ⟨f, hf, (Nat.card_congr e.toEquiv).trans (card_psl_two_galoisField_two f (by omega))⟩
     · exfalso
       have : Finite (PSU3 2 f) := Finite.of_surjective e e.surjective
-      refine false_of_fusionBenderBorel ((bender_psu3_borel_full f hf).map_mulEquiv e.symm)
+      refine CGT.PushingUpLit.T2KSW.false_of_fusionBenderBorel_of_abelian ((bender_psu3_borel_full f hf).map_mulEquiv e.symm)
         ?_ (by norm_num) (hQp.toSylow hQi) hQcomm
       calc 2 = 2 ^ 1 := rfl
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     · exfalso
       have : Finite (Sz a) := Finite.of_surjective e e.surjective
-      refine false_of_fusionBenderBorel ((bender_suzuki_borel_full a ha).map_mulEquiv e.symm)
+      refine CGT.PushingUpLit.T2KSW.false_of_fusionBenderBorel_of_abelian ((bender_suzuki_borel_full a ha).map_mulEquiv e.symm)
         ?_ le_rfl (hQp.toSylow hQi) hQcomm
       calc 2 = 2 ^ 1 := rfl
         _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -272,7 +229,7 @@ theorem card_sylow_two_le_of_isTI (P : Sylow 2 Y) (hexp : ∀ a ∈ (P : Subgrou
       n e * a * m * t * (n e * a * m)⁻¹ = ((e : (P : Subgroup Y)) : Y) := by
     intro e a m
     have h1 : (m : Y) * t = t * m := hcomm t ht m m.2
-    have h2 : (a : Y) * t = t * a := mul_comm_of_forall_mul_self hexp a.2 ht
+    have h2 : (a : Y) * t = t * a := comm_of_sq hexp a.2 ht
     calc n e * a * m * t * (n e * a * m)⁻¹ = n e * a * (m * t) * (m : Y)⁻¹ * (a : Y)⁻¹ *
           (n e)⁻¹ := by group
       _ = n e * (a * t) * (a : Y)⁻¹ * (n e)⁻¹ := by rw [h1]; group

@@ -5,6 +5,7 @@ public import CFSG.GH74.KGroups.L33
 public import CFSG.GH74.E2.Shapes
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,8 +23,8 @@ theorem nonempty_mulEquiv_sl33 {X : Type} [Group X] (h : IsPSL 3 3 1 X) :
     exact Or.inl ⟨by decide, h⟩
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨e⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num)
-    CFSG.GH74.KGroups.L33.card_F hL
-  exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq CFSG.GH74.KGroups.L33.center_bot).trans
+    card_zmod3_eq_three_pow_one hL
+  exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
     QuotientGroup.quotientBot)⟩
 
 theorem commutator_mul_central {X : Type*} [Group X] {s t y z : X} (hy : ∀ g : X, g * y = y * g)

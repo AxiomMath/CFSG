@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGNatSp4Semi
 public import CFSG.Quasithin.Vol2.KGNatSemi
 public import CFSG.Quasithin.Vol2.KGNatSp4Flag
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -124,18 +125,6 @@ theorem stab_line_iff_stab_hyp (g : StatedSp 2 K) (hT : ∀ (c : K) x, T (c • 
 
 end Geom
 
-theorem inv_conj_mem_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {τ : G}
-    (hτ : ∀ h ∈ H, τ * h * τ⁻¹ ∈ H) : ∀ h ∈ H, τ⁻¹ * h * τ ∈ H := by
-  let φ : ↥H → ↥H := fun h => ⟨τ * h * τ⁻¹, hτ h h.2⟩
-  have hφ : Function.Injective φ := fun a b hab => Subtype.ext (by
-    have h1 : τ * (a : G) * τ⁻¹ = τ * b * τ⁻¹ := congrArg Subtype.val hab
-    exact mul_left_cancel (mul_right_cancel h1))
-  intro h hh
-  obtain ⟨h', hh'⟩ := Finite.surjective_of_injective hφ ⟨h, hh⟩
-  have h1 : τ * (h' : G) * τ⁻¹ = h := congrArg Subtype.val hh'
-  rw [← h1, show τ⁻¹ * (τ * (h' : G) * τ⁻¹) * τ = h' by group]
-  exact h'.2
-
 theorem factN13Sp4_holds : Ch11.SecA.FactN13Sp4 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U₁ U₃ hU₁ hU₃ τ hτZ hτH
   have : CharP K 2 := charP_two_of_card (by omega) hK
@@ -150,7 +139,7 @@ theorem factN13Sp4_holds : Ch11.SecA.FactN13Sp4 := by
   have hτZ' : ∀ z ∈ Z, τ z ∈ Z := fun z hz => (Ch11.SecA.mem_stabW.mp hτZ z).mp hz
   have hτZ'' : ∀ z ∈ Z, τ⁻¹ z ∈ Z := fun z hz =>
     (Ch11.SecA.mem_stabW.mp (Subgroup.inv_mem _ hτZ) z).mp hz
-  have hτH' := inv_conj_mem_of_conj_mem hτH
+  have hτH' := conj_inv_mem_of_conj_mem hτH
   have hτiH : ∀ h ∈ H, τ⁻¹ * h * τ⁻¹⁻¹ ∈ H := by simpa using hτH'
   have hτiH' : ∀ h ∈ H, τ⁻¹⁻¹ * h * τ⁻¹ ∈ H := by simpa using hτH
   have he0 : (vec4 1 0 0 0 : Fin 2 ⊕ Fin 2 → K) ≠ 0 := fun h =>

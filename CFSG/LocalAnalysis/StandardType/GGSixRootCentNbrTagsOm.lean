@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNbr
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeNbrTags
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmPlus
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmMinus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -91,14 +97,14 @@ theorem ggRCSLayerNbr_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [hφr, ← hr]
       exact sThreeSetting_frame hK hQ hEΩ hOE h₁₂ h₁₃ h₂₃ hy₀ hy₀W hy₀3 hΩ hWq hWZ (h3 hK hp3)
         hσ hσE hx hxC ψ hψ u
-    · obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    · obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
       have eS : ↥AG ≃* Equiv.Perm (Fin 3) := eA.trans e3
       have hO2 : CFSG.Assembly.pCoreOf 2 (ggRCSX φ.range (φ x)) = QG :=
         pCoreOf_eq_of_three_summands hX₃ hQ2 h1Q h2Q bot_le h12 (le_centralizer_bot _)
           (le_centralizer_bot _) (ggRCSOmSummand_of_perm eS) hSB ggRCSOmSummand_bot
       have hpA : ¬ p ∣ Nat.card AG := by
         rw [Nat.card_congr eS.toEquiv, card_perm_three]
-        exact fun h => hp3 (eq_three_of_dvd_six hp hp2 h)
+        exact fun h => hp3 (l6ke_prime_eq_three hp hp2 h)
       exact Or.inl (ggRCSLayerQ_of_three_summands hp hp2 hG₀M hM hQ2 hO2
         (by rw [hX, sup_bot_eq]) h1Q h2Q bot_le h12 (le_centralizer_bot _)
         (le_centralizer_bot _) (fun h => absurd h hpA) (fun _ => ⟨hBq, hQB⟩)
@@ -108,7 +114,7 @@ theorem ggRCSLayerNbr_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le le_rfl (Or.inr hK))
     have hAZ : center AG = ⊥ := by
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eA.symm,
-        center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
     have hQA : QG ≤ ⁅QG ⊔ AG, QG ⊔ AG⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_leviFix h₁₂ h₁₃ h₂₃)
       rwa [Φ_commutator hσ φ (sup_le hRE hL₁E) (sup_le hRE hL₁E), Φ_sup hσ φ hRE hL₁E] at h
@@ -224,10 +230,10 @@ theorem ggRCSLayerQ_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   rcases card_eq_two_or_four_le K with hK | hK
   ·
     have hp3 := h23 hK
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
     have hpA : ¬ p ∣ Nat.card AG := by
       rw [Nat.card_congr (eA.trans e3).toEquiv, card_perm_three]
-      exact fun h => hp3 (eq_three_of_dvd_six hp hp2 h)
+      exact fun h => hp3 (l6ke_prime_eq_three hp hp2 h)
     have hpB : ¬ p ∣ Nat.card BG := by
       rw [Nat.card_congr (Φ_equiv hσ φ hφ hL₂E).toEquiv]
       intro hpd
@@ -271,7 +277,7 @@ theorem ggRCSLayerQ_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           leviFix (elementaryGroup Q) (framePair F k true) (flipPair (framePair F l true)) := by
       refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     have hLaE : leviFix (elementaryGroup Q) (framePair F k true) (framePair F l true) ≤
         σ.range := hσE ▸ fun g hg => (mem_leviFix.mp hg).1
     have hLbE : leviFix (elementaryGroup Q) (framePair F k true)
@@ -287,7 +293,7 @@ theorem ggRCSLayerQ_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have qz : ∀ L : Subgroup G, (↥L ≃* SL(2, K)) → CFSG.IsQuasisimple L ∧ center L = ⊥ :=
       fun L e => ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hSL, by
         rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-          center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]⟩
+          ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]⟩
     obtain ⟨hAq, hAZ⟩ := qz AG eA
     obtain ⟨hB1q, hB1Z⟩ := qz B1G ((Φ_equiv hσ φ hφ hLaE).trans (leviFixEquiv _ _ h₃₄ hE))
     obtain ⟨hB2q, hB2Z⟩ := qz B2G ((Φ_equiv hσ φ hφ hLbE).trans (leviFixEquiv _ _ h₃₄' hE))
@@ -307,15 +313,15 @@ theorem ggRCSLayerQ_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄ h₂₃ h₂₄ h₃₄ hspan₁
         (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (framePair F l true)) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hE t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hE t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hE t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hE t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLaE) (sup_le hRE hLaE), Φ_sup hσ φ hRE hLaE] at h
     have hQB2 : QG ≤ ⁅QG ⊔ B2G, QG ⊔ B2G⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄' h₂₃ h₂₄' h₃₄'
         hspan₂ (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (flipPair (framePair F l true))) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hE t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hE t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hE t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hE t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLbE) (sup_le hRE hLbE), Φ_sup hσ φ hRE hLbE] at h
     have hO2 : CFSG.Assembly.pCoreOf 2 (ggRCSX φ.range (φ x)) = QG :=
       pCoreOf_eq_of_three_summands (by rw [hX4]; ac_rfl) hQ2 h1Q hB1Q hB2Q hAB1 hAB2 hB12
@@ -451,7 +457,7 @@ theorem ggRCSLayerNbr_POmegaPlus {G : Type} [Group G] [Finite G] {p n f : ℕ}
   obtain ⟨-, hf1, hn4⟩ := hadm
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hr
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

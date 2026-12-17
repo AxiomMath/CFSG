@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3Z
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L33
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -20,7 +21,7 @@ theorem model163L3_proved :
   · exact absurd h0 (by norm_num)
   · exact absurd h0 (by norm_num)
   set N := genFittingFStar X with hNdef
-  have hNn : N.Normal := genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   let e₁ : FStarQuot X ≃* projectiveSL 3 K :=
     (e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K)

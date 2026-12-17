@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.HatChkK
 public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem memA_keysOf (n : ℕ) (ps : List ℕ) (c : ArrCert) (t : Array ℕ) :
     refine ⟨c.pts[j]!, ?_, ?_⟩
     · rw [getElem!_pos c.pts j hj, Array.mem_toList_iff]
       exact Array.getElem_mem hj
-    · rw [keysOf, map_getElem! _ _ hj] at hk
+    · rw [keysOf, arr_map_get! _ _ hj] at hk
       rw [hk, he]
       simp
   · rintro ⟨p, hp, h⟩
@@ -28,7 +30,7 @@ theorem memA_keysOf (n : ℕ) (ps : List ℕ) (c : ArrCert) (t : Array ℕ) :
     have hj' : j < c.pts.size := by simpa using hj
     rw [Bool.and_eq_true, beq_iff_eq] at h
     refine ⟨j, hj', ?_, ?_⟩
-    · rw [keysOf, map_getElem! _ _ hj', getElem!_pos c.pts j hj', ← h.1]
+    · rw [keysOf, arr_map_get! _ _ hj', getElem!_pos c.pts j hj', ← h.1]
       simp
     · rw [getElem!_pos c.pts j hj']
       simpa using h.2
@@ -81,7 +83,6 @@ open CFSG.KS (mask)
 open CFSG.KS.Raw (unpack szOK)
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB permB_of_pp comp_unpack' eqA_unpack')
 open CFSG.KC.BfsPin (PP eqA_unpack pts_toList)
-open CFSG.KC.B3S3K (any_range_congr)
 
 variable {n w : ℕ} (hw : szOK n w = true)
 
@@ -91,7 +92,7 @@ theorem fpfA_unpack (p : ℕ) : fpfA n (unpack n w p) = fpfK n w p := by
   rw [fpfA, allLt_iff, fpfK, List.all_eq_true]
   simp only [List.mem_range]
   refine forall₂_congr fun i hi => ?_
-  rw [CFSG.KS.Raw.Orb.unpack_get hi]
+  rw [KS.SporSch.unpack_getT hi]
   by_cases e : pg w (mask w) p i = i
   · simp [e]
   · have e2 : Nat.beq (pg w (mask w) p i) i = false :=
@@ -100,15 +101,11 @@ theorem fpfA_unpack (p : ℕ) : fpfA n (unpack n w p) = fpfK n w p := by
 
 include hw
 
-theorem permB_pcomp {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    permB n w (pcomp n w (mask w) p q) = true :=
-  permB_of_pp ((pp_of_permB hw hp).mul (pp_of_permB hw hq))
-
 theorem cmA_unpack {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
     cmA n (unpack n w p) (unpack n w q) = cmK n w p q := by
   unfold cmA cmK
   rw [comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+    eqA_unpack' hw (Wit3.permB_mul hw hp hq) (Wit3.permB_mul hw hq hp)]
 
 theorem centralA_unpack {gs : Array (Array ℕ)} {ng : ℕ} {G : ℕ → ℕ}
     (hg : CFSG.KC.B3S3K.BindA n w gs ng G) (hG : ∀ k < ng, permB n w (G k) = true) {t : ℕ}
@@ -126,7 +123,7 @@ theorem memL_unpack {ps : List ℕ} {N : ℕ} {T : ℕ → ℕ} (hT : ∀ j < N,
       (List.range N).any fun j => Nat.beq t (T j) := by
   unfold memL
   rw [pts_toList (fun j => unpack n w (T j)), List.any_map]
-  apply any_range_congr
+  apply CertificateChecks.KernelS63.P4237.any_congr'
   intro j hj
   simp only [Function.comp]
   rw [eqA_unpack (pp_of_permB hw ht).1 (pp_of_permB hw (hT j hj)).1]

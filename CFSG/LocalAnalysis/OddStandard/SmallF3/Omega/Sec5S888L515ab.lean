@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Uni
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L515A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L515B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Stmts
+import CFSG.Init.Core
 
 public section
 

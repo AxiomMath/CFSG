@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcOrth
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -76,14 +77,9 @@ section Torus
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem HSL_neg_one_mul_self : (HSL (-1 : Kˣ)) * HSL (-1) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem rootTorusSL2_neg_one_mul_self (β : Fin τ.rank → ℤ) :
     rootTorusSL2 τ K β (-1) * rootTorusSL2 τ K β (-1) = 1 := by
-  rw [rootTorusSL2, ← map_mul, HSL_neg_one_mul_self, map_one]
+  rw [rootTorusSL2, ← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
 
 theorem rootTorusSL2_neg_one_ne_one (hK : ringChar K ≠ 2) (β : Fin τ.rank → ℤ) :
     rootTorusSL2 τ K β (-1) ≠ 1 := by
@@ -112,32 +108,24 @@ theorem exists_signTuple_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ �
 theorem rootChar_signTuple_eq {β σ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hσ : IsRoot τ σ)
     {a : Fin τ.rank → Kˣ} (ha : rootTorusSL2 τ K β (-1) = rootDiagUnit τ a) :
     rootChar a σ = (-1 : Kˣ) ^ (2 * iform β σ / iform β β) := by
-  have h1 := rootTorusSL2_conj_pinnedX_of_isRoot hβ hσ (-1 : Kˣ) (1 : K)
+  have h1 := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hβ hσ (-1 : Kˣ) (1 : K)
   rw [ha, rootDiagUnit_conj_pinnedX a hσ] at h1
   have h2 := pinnedX_injective τ K σ h1
   exact Units.ext (by simpa using h2)
-
-theorem even_of_zpow_neg_one_eq_one_of_ringChar (hK : ringChar K ≠ 2) {n : ℤ}
-    (h : (-1 : Kˣ) ^ n = 1) : Even n := by
-  rcases Int.even_or_odd n with he | ho
-  · exact he
-  · exfalso
-    rw [ho.neg_one_zpow] at h
-    exact Ring.neg_one_ne_one_of_char_ne_two hK (by simpa using congrArg Units.val h)
 
 theorem even_two_mul_iform_div_of_commute (hK : ringChar K ≠ 2) {β σ : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (hσ : IsRoot τ σ)
     (hc : ∀ z : K, rootTorusSL2 τ K β (-1) * pinnedX τ K σ z =
       pinnedX τ K σ z * rootTorusSL2 τ K β (-1)) :
     Even (2 * iform β σ / iform β β) := by
-  have h1 := rootTorusSL2_conj_pinnedX_of_isRoot hβ hσ (-1 : Kˣ) (1 : K)
+  have h1 := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hβ hσ (-1 : Kˣ) (1 : K)
   have h2 : rootTorusSL2 τ K β (-1) * pinnedX τ K σ 1 * (rootTorusSL2 τ K β (-1))⁻¹ =
       pinnedX τ K σ 1 := by
     rw [hc 1]
     group
   rw [h2] at h1
   have h3 := pinnedX_injective τ K σ h1
-  exact even_of_zpow_neg_one_eq_one_of_ringChar hK (Units.ext (by simpa using h3.symm))
+  exact even_of_neg_one_zpow_eq_one hK (Units.ext (by simpa using h3.symm))
 
 end Torus
 
@@ -167,11 +155,6 @@ theorem IsLongRoot.commute_rootRankOneGroup {θ σ : Fin τ.rank → ℤ} (hθ :
   exceptional_Lang_strongly_orthogonal_root_rank_one_commutation τ K hθ.1 hσ h0
     (hθ.not_isRoot_add_of_iform_eq_zero hσ h0).1 (hθ.not_isRoot_add_of_iform_eq_zero hσ h0).2
 
-theorem rootChar_neg_eq (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  have := rootChar_sub a 0 v
-  rwa [zero_sub, rootChar_zero, one_mul] at this
-
 theorem isSubnormal_rootRankOneGroup_toralCentralizer [Finite K] (hK : ringChar K ≠ 2)
     {θ : Fin τ.rank → ℤ} (hθ : IsLongRoot τ θ) {a : Fin τ.rank → Kˣ}
     (ha : ∀ i, a i = 1 ∨ a i = -1) (hd : rootTorusSL2 τ K θ (-1) = rootDiagUnit τ a) :
@@ -184,18 +167,18 @@ theorem isSubnormal_rootRankOneGroup_toralCentralizer [Finite K] (hK : ringChar 
     norm_num
   have hθK : θ ∈ rootCharKernel a := ⟨hθ.1, hχθ⟩
   have hnθK : -θ ∈ rootCharKernel a :=
-    ⟨IsRoot.neg hθ.1, by rw [rootChar_neg_eq, hχθ, inv_one]⟩
+    ⟨IsRoot.neg hθ.1, by rw [G2D4Models.rootChar_neg_inv, hχθ, inv_one]⟩
   have hL : ∀ {β : Fin τ.rank → ℤ}, IsRoot τ β →
       rootRankOneGroup τ K β = rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) := fun hβ =>
     (exceptional_Lang_root_rank_one_torus_transport τ K hβ).1
   have hLS : rootRankOneGroup τ K θ ≤ rootSpan τ K (rootCharKernel a) := by
     rw [hL hθ.1]
-    exact sup_le (rootSubgroup_le_rootSpan hθK) (rootSubgroup_le_rootSpan hnθK)
+    exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hθK) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnθK)
   have hSN : rootSpan τ K (rootCharKernel a) ≤
       Subgroup.normalizer (rootRankOneGroup τ K θ : Set (ModGL τ K)) := by
     refine iSup₂_le fun σ hσ => ?_
     have hev : Even (2 * iform θ σ / iform θ θ) :=
-      even_of_zpow_neg_one_eq_one_of_ringChar hK (by
+      even_of_neg_one_zpow_eq_one hK (by
         rw [← rootChar_signTuple_eq hθ.1 hσ.1 hd]
         exact hσ.2)
     rcases hθ.eq_or_eq_neg_or_iform_eq_zero hσ.1 hev with rfl | rfl | h0
@@ -272,7 +255,7 @@ theorem isClassicalMember_rootRankOneAd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {θ :
   · have hCz := centralizer_eq_subgroupOf_toralCentralizer (τ := τ) a
       (rootTorusAd τ (GaloisField p f) θ (-1)) hd
     rw [hCz]
-    exact isSubnormal_comap (adjointGroup τ (GaloisField p f)).subtype
+    exact Open.IsSubnormal.comap (adjointGroup τ (GaloisField p f)).subtype
       (isSubnormal_rootRankOneGroup_toralCentralizer hK hθ ha hd)
 
 theorem rootRankOneGroup_eq_sup {K : Type} [Field K] {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaSix
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTorusLayer
 public import CFSG.LargeExtraspecial.A2ModOrdCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,15 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LocalAnalysis.GLTheoremA.T171S
 
 open QuadraticMap Module CFSG.RankThree.Classical2 CFSG.LieType.Universal.Spin
-
-theorem zmod_two_no_root (b c : ZMod 2) (h : ∀ s : ZMod 2, s ^ 2 + b * s + c ≠ 0) :
-    b = 1 ∧ c = 1 := by
-  revert b c
-  decide
-
-theorem zmod_two_poly_one (s : ZMod 2) : s ^ 2 + 1 * s + 1 ≠ 0 := by
-  revert s
-  decide
 
 theorem card_orthDerived_plus_six {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
@@ -90,7 +82,7 @@ theorem card_orthDerived_minus_eight {V : Type} [AddCommGroup V] [Module (ZMod 2
         (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.coordinateMinusIsometry
           4 (ZMod 2) (by omega) 1 1))
   have hLM := CFSG.SeitzReduction.OmegaPilot.lieModel_of_mulEquiv_orthDerived_minus
-    (m := 4) (f := 1) (by norm_num) (by norm_num) (by norm_num) zmod_two_poly_one φ
+    (m := 4) (f := 1) (by norm_num) (by norm_num) (by norm_num) omHirrZ φ
   exact (CFSG.LargeExtraspecial.A2Mod.Ord.card_of_lieModel_POmegaMinus hLM).2
 
 theorem seven_dvd_card_orthDerived_minus_eight {V : Type} [AddCommGroup V] [Module (ZMod 2) V]

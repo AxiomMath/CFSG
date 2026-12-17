@@ -21,7 +21,7 @@ theorem autM12AmalgamShapeFact_holds
   obtain ⟨hK₁, hK₂, hne, S, hS⟩ := hTL
   have hS' : IsSylowTwoOf (K₁.map ε.toMonoidHom ⊓ K₂.map ε.toMonoidHom) ⊤ := by
     rw [← Subgroup.map_inf _ _ _ ε.injective, ← hS]
-    exact isSylowTwoOf_top_map ε (isSylowTwoOf_top_of_sylow S)
+    exact H13.F431.U42.isSylowTwoOf_top_map' ε (H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
   obtain ⟨φ, hφ⟩ := AutShape.exists_conj (isMaximalTwoLocal_map ε hK₁)
     (isMaximalTwoLocal_map ε hK₂) (fun h => hne (Subgroup.map_injective ε.injective h)) hS'
   have hmap : ∀ K : Subgroup W,

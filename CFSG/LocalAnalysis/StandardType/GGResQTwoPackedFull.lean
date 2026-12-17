@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoPacked
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,19 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 abbrev PkTabF (n tab : ℕ) (T : Fin (n + 1) → Vector (ZMod 3) (n + 2)) : Prop :=
   ∀ (j : Fin (n + 1)) (l : Fin (n + 2)), l.val < n + 1 →
     (T j).get l = ((pkLane tab (j.val * (n + 1) + l.val) : ℕ) : ZMod 3)
-
-theorem pkF_two : (2 : ZMod 3) = -1 := by decide
-
-theorem pkF_sum_fin_ite {L n : ℕ} (hn : n ≤ L) (g : ℕ → ZMod 3) :
-    (∑ l : Fin L, if l.val < n then g l.val else 0) = ∑ i ∈ Finset.range n, g i := by
-  have h1 := Fin.sum_univ_eq_sum_range (fun i => if i < n then g i else 0) L
-  rw [h1, Finset.sum_ite, Finset.sum_const_zero, add_zero]
-  congr 1
-  ext i
-  simp only [Finset.mem_filter, Finset.mem_range]
-  constructor
-  · exact fun h => h.2
-  · exact fun h => ⟨by omega, h⟩
 
 theorem pkF_ggFDot {n tab : ℕ} {T : Fin (n + 1) → Vector (ZMod 3) (n + 2)} (hT : PkTabF n tab T)
     (j : Fin (n + 1)) {x : ℕ} {z : Vector (ZMod 3) (n + 2)}
@@ -142,11 +132,6 @@ theorem pkF_refMat_eq {n : ℕ} {T : Fin (n + 1) → Vector (ZMod 3) (n + 2)}
   · right
     exact ⟨fun m => pkRep_neg hh hh' m.castSucc, fun o => pkRep_neg hc hc' o⟩
 
-theorem pkF_getD_finRange {α : Type} {N : ℕ} (f : Fin N → α) (d : α) {l : ℕ}
-    (hl : l < N) : ((List.finRange N).map f).getD l d = f ⟨l, hl⟩ := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hl)]
-  simp
-
 theorem pkFBlkM_refMat {n tab : ℕ} {T : Fin (n + 1) → Vector (ZMod 3) (n + 2)}
     (hT : PkTabF n tab T) {t : Fin (n + 1) × List (Fin (n + 1))} {c h : ℕ}
     (hc : PkRep (n + 1) c (ggFC T t)) (hh : PkRep (n + 1) h (ggFH T t)) :
@@ -187,7 +172,7 @@ theorem pkSharedF_sound {n tab : ℕ} {side : List (Fin (n + 1))}
       pkAnyL (fun s : Fin (n + 1) => Nat.beq s.val i.val) side = true → i ∈ side := by
     intro i hi
     obtain ⟨s, hs', he⟩ := pkAnyL_sound hi
-    rw [← Fin.ext (pk_beq he)]
+    rw [← Fin.ext (Nat.eq_of_beq_eq_true he)]
     exact hs'
   have hF := pkWalk_sound R D hw
   have hkey : ∀ r d, pkEntry tab (n + 1) side r d = true →
@@ -198,14 +183,14 @@ theorem pkSharedF_sound {n tab : ℕ} {side : List (Fin (n + 1))}
     obtain ⟨e2, he⟩ := pkAnd_sound he
     obtain ⟨e3, he⟩ := pkAnd_sound he
     obtain ⟨e4, e5⟩ := pkAnd_sound he
-    refine ⟨?_, ?_, ⟨hin k e1, fun i hi => hin i (pkAllL_sound e2 i hi)⟩, pk_beq e5⟩
-    · rw [← pk_beq e3]
+    refine ⟨?_, ?_, ⟨hin k e1, fun i hi => hin i (pkAllL_sound e2 i hi)⟩, Nat.eq_of_beq_eq_true e5⟩
+    · rw [← Nat.eq_of_beq_eq_true e3]
       exact pkFRep_ggFC hT k ws
-    · rw [← pk_beq e4]
+    · rw [← Nat.eq_of_beq_eq_true e4]
       exact pkFRep_ggFH hT k ws
   have hD : ∀ d ∈ D, ∃ r ∈ R, PkRep (n + 1) d.1 (ggFC T r) ∧ PkRep (n + 1) d.2.1 (ggFH T r) := by
     intro d hd
-    obtain ⟨r, hr, he⟩ := pk_forall₂_right hF d hd
+    obtain ⟨r, hr, he⟩ := fa_right hF d hd
     exact ⟨r, hr, (hkey r d he).1, (hkey r d he).2.1⟩
   have hmem : ∀ t : Fin (n + 1) × List (Fin (n + 1)), ∀ c h : ℕ,
       PkRep (n + 1) c (ggFC T t) → PkRep (n + 1) h (ggFH T t) → pkMemPM (n + 1) c h D = true →
@@ -219,9 +204,9 @@ theorem pkSharedF_sound {n tab : ℕ} {side : List (Fin (n + 1))}
     cases ha : pkAnd (Nat.beq d.1 c) (Nat.beq d.2.1 h)
     · rw [ha] at hm
       obtain ⟨f1, f2⟩ := pkAnd_sound hm
-      exact Or.inr ⟨pk_beq f1, pk_beq f2⟩
+      exact Or.inr ⟨Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f2⟩
     · obtain ⟨f1, f2⟩ := pkAnd_sound ha
-      exact Or.inl ⟨pk_beq f1, pk_beq f2⟩
+      exact Or.inl ⟨Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f2⟩
   refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
   · intro j hj
     obtain ⟨r, hr, he⟩ := hmem (j, []) _ _ (pkFRep_ggFC hT j []) (pkFRep_ggFH hT j [])
@@ -230,7 +215,7 @@ theorem pkSharedF_sound {n tab : ℕ} {side : List (Fin (n + 1))}
     rw [he]
     exact (ggFMat_conjWord_eq_ggFRefMat h2 hx (j, [])).symm
   · intro j hj r hr
-    obtain ⟨d, hd, he⟩ := pk_forall₂_left hF r hr
+    obtain ⟨d, hd, he⟩ := fa_left hF r hr
     obtain ⟨hc, hh, -, -⟩ := hkey r d he
     obtain ⟨k, ws⟩ := r
     have hc2 : PkRep (n + 1) (pkDRefl tab (n + 1) j.val d.1) (ggFC T (k, j :: ws)) := by
@@ -245,10 +230,10 @@ theorem pkSharedF_sound {n tab : ℕ} {side : List (Fin (n + 1))}
     rw [he', ggConjWord_cons (k, ws) j]
     exact (ggFMat_conjWord_eq_ggFRefMat h2 hx (k, j :: ws)).symm
   · intro r hr
-    obtain ⟨d, -, he⟩ := pk_forall₂_left hF r hr
+    obtain ⟨d, -, he⟩ := fa_left hF r hr
     exact (hkey r d he).2.2.1
   · intro r hr
-    obtain ⟨d, hd, he⟩ := pk_forall₂_left hF r hr
+    obtain ⟨d, hd, he⟩ := fa_left hF r hr
     obtain ⟨hc, hh, -, hb⟩ := hkey r d he
     exact ⟨d, hd, by rw [pkFBlkM_refMat hT hc hh, hb]⟩
 

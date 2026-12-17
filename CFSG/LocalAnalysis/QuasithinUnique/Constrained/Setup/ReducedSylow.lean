@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_map_conj_le {K M : Subgroup G}
-    (h : ∀ g ∈ K, M.map (MulAut.conj g).toMonoidHom ≤ M) :
-    K ≤ Subgroup.normalizer (M : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine le_antisymm (h g hg) ?_
-  intro x hx
-  have h2 : (MulAut.conj g⁻¹).toMonoidHom x ∈ M := h g⁻¹ (K.inv_mem hg) ⟨x, hx, rfl⟩
-  exact ⟨_, h2, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem oddOrderSubgroup_le (H : Subgroup G) : oddOrderSubgroup H ≤ H :=
   (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
@@ -51,19 +41,11 @@ theorem exists_pow_mem_oddOrderSubgroup [Finite G] {H : Subgroup G} {h : G} (hh 
       Nat.mul_div_cancel_left _ (pow_pos two_pos _)]
   rwa [this]
 
-theorem mem_of_odd_orderOf_of_pow_mem {D : Subgroup G} {y : G} (hy : Odd (orderOf y)) {k : ℕ}
-    (hk : y ^ (2 ^ k) ∈ D) : y ∈ D := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hy)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact D.pow_mem hk m
-
 theorem oddOrderSubgroup_le_of_pow_mem {H D : Subgroup G}
     (hD : ∀ h ∈ H, ∃ k : ℕ, h ^ (2 ^ k) ∈ D) : oddOrderSubgroup H ≤ D :=
   (Subgroup.closure_le D).mpr fun y hy => by
     obtain ⟨k, hk⟩ := hD y hy.1
-    exact mem_of_odd_orderOf_of_pow_mem hy.2 hk
+    exact mem_of_pow_two_mem hy.2 hk
 
 theorem hasNoTwoQuotient_oddOrderSubgroup (H : Subgroup G) :
     HasNoTwoQuotient (oddOrderSubgroup H) := by
@@ -78,7 +60,7 @@ theorem hasNoTwoQuotient_oddOrderSubgroup (H : Subgroup G) :
     have hodd : Odd (orderOf (⟨y, hyK⟩ : oddOrderSubgroup H)) := by
       rw [Subgroup.orderOf_mk]
       exact hy.2
-    exact ⟨_, mem_of_odd_orderOf_of_pow_mem hodd hmem, rfl⟩
+    exact ⟨_, mem_of_pow_two_mem hodd hmem, rfl⟩
   intro x _
   obtain ⟨n, hn, hnx⟩ := hgen x.2
   have : n = x := Subtype.ext hnx
@@ -158,3 +140,18 @@ theorem reduced_detects_commutator_thompsonJ {H T X V : Subgroup G} (hT : IsSylo
 end Reduced
 
 end CFSG.QuasithinUnique.Setup
+
+end
+
+namespace CFSG.CGT.PushingUpLit.BHS6
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] [Finite Γ]
+
+omit [Finite Γ] in
+public theorem le_normalizer_omegaOneCenterOf_thompsonJ (T : Subgroup Γ) :
+    T ≤ Subgroup.normalizer (omegaOneCenterOf (thompsonJ T) : Set Γ) :=
+  (B6.le_normalizer_thompsonJ T).trans
+    (normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv (thompsonJ T))
+
+end CFSG.CGT.PushingUpLit.BHS6

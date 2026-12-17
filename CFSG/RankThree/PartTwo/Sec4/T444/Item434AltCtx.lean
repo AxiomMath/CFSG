@@ -6,6 +6,11 @@ import CFSG.Alternating.Multipliers.OddKernel
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,57 +24,11 @@ section Perfect
 
 variable {G M : Type*} [Group G] [Group M]
 
-theorem commutatorElement_mul_left_of_mem_center {a z : G} (hz : z ∈ Subgroup.center G) (b : G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b = b * z := (Subgroup.mem_center_iff.mp hz b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center (a : G) {b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ = a⁻¹ * z := (Subgroup.mem_center_iff.mp hz a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hza]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem eq_top_of_range_le_map [Group.IsPerfect G] (φ : G →* M)
-    (hker : φ.ker ≤ Subgroup.center G) {R : Subgroup G} (hR : φ.range ≤ R.map φ) : R = ⊤ := by
-  have key : ∀ g : G, ∃ r ∈ R, ∃ z ∈ Subgroup.center G, g = r * z := by
-    intro g
-    obtain ⟨r, hr, hrg⟩ := Subgroup.mem_map.mp (hR (MonoidHom.mem_range.mpr ⟨g, rfl⟩))
-    refine ⟨r, hr, r⁻¹ * g, hker ?_, (mul_inv_cancel_left r g).symm⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hrg, inv_mul_cancel]
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G), commutator_def,
-    Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  obtain ⟨r₁, hr₁, z₁, hz₁, rfl⟩ := key g₁
-  obtain ⟨r₂, hr₂, z₂, hz₂, rfl⟩ := key g₂
-  rw [commutatorElement_mul_left_of_mem_center hz₁,
-    commutatorElement_mul_right_of_mem_center r₁ hz₂, commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hr₁ hr₂) (inv_mem hr₁)) (inv_mem hr₂)
-
 end Perfect
 
 section Lift
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem card_eq_card_inf_ker_mul_card_map (f : G →* H) (X : Subgroup G) :
-    Nat.card X = Nat.card (X ⊓ f.ker : Subgroup G) * Nat.card (X.map f) := by
-  set f' : X →* H := f.comp X.subtype with hf'
-  have hrange : f'.range = X.map f := by
-    rw [hf', MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : f'.ker = f.ker.subgroupOf X := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hf', MonoidHom.comp_apply,
-      Subgroup.coe_subtype, MonoidHom.mem_ker]
-  have hcard : Nat.card f'.ker = Nat.card (X ⊓ f.ker : Subgroup G) := by
-    rw [hker, ← Subgroup.card_map_of_injective X.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [← Subgroup.card_mul_index f'.ker, Subgroup.index_ker, hrange, hcard]
 
 theorem card_inf_comap (f : G →* H) {A : Subgroup G} {P : Subgroup H} (hP : P ≤ A.map f) :
     Nat.card (A ⊓ P.comap f : Subgroup G) = Nat.card (A ⊓ f.ker : Subgroup G) * Nat.card P := by
@@ -176,7 +135,7 @@ theorem quotConj_of_mem (e : layer G ⧸ Subgroup.center (layer G) ≃* X) {l : 
     quotConj e l =
       MulAut.conj (e ((⟨l, hl⟩ : layer G) : layer G ⧸ Subgroup.center (layer G))) := by
   change MulAut.congr e (KFacts.centerDescend (layer G) (layerConj G l)) = _
-  rw [layerConj_of_mem hl, KFacts.centerDescend_conj, KFacts.congr_mulAutConj]
+  rw [layerConj_of_mem hl, KFacts.centerDescend_conj, congr_mulAutConj]
 
 end QuotConj
 
@@ -248,7 +207,7 @@ theorem map_layer_altPerm (hn : n = 5 ∨ 7 ≤ n)
 theorem layer_inf_ker_altPerm (hL : IsQuasisimple (layer G)) (hn : n = 5 ∨ 7 ≤ n)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* alternatingGroup (Fin n)) :
     layer G ⊓ (altPerm hn e).ker = (Subgroup.center (layer G)).map (layer G).subtype := by
-  rw [ker_altPerm hL, CFSG.GroupTheory.inf_centralizer_eq_map_center]
+  rw [ker_altPerm hL, inf_centralizer_self_eq]
 
 end AltPerm
 
@@ -307,7 +266,7 @@ theorem inf_centralizer_layer_eq_bot_of_le (h : Ctx434Core G A M Q)
   obtain ⟨hzA, hzC⟩ := Subgroup.mem_inf.mp z.2
   have hz3 : (z : G) ^ 3 = 1 := h.isE27.1.2 z hzA
   have hLC : layer G ⊓ Subgroup.centralizer (layer G : Set G) = ⊥ := by
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center, hZ, Subgroup.map_bot]
+    rw [inf_centralizer_self_eq, hZ, Subgroup.map_bot]
   have hzD : (z : G) ∉ D := by
     intro hzD
     have hmem : (z : G) ∈ layer G ⊓ Subgroup.centralizer (layer G : Set G) :=
@@ -317,7 +276,7 @@ theorem inf_centralizer_layer_eq_bot_of_le (h : Ctx434Core G A M Q)
   obtain ⟨hFe, hFcard⟩ := Sec5.isElemAbelian_sup_zpowers hD hzD hz3
     fun d hd => Subgroup.mem_centralizer_iff.mp hzC d (hDL hd)
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨_, le_top, hFe, by rw [hFcard, hD27]; norm_num⟩
   omega
 
@@ -355,7 +314,7 @@ theorem layer_le_of_gens (h : Ctx434Core G A M Q) (hn : n = 5 ∨ 7 ≤ n)
           exact hy3
       calc b * y = b * y * b⁻¹ * b := by group
         _ = y * b := by rw [hconj]
-    have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le h.isE27.1 hBA
+    have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono h.isE27.1 hBA
     obtain ⟨k, hk⟩ := (h.isE27.isPGroup.to_le hBA).exists_card_eq
     have hk2 : 2 ≤ k := by
       by_contra hlt
@@ -364,9 +323,9 @@ theorem layer_le_of_gens (h : Ctx434Core G A M Q) (hn : n = 5 ∨ 7 ≤ n)
     obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := B) (n := 2)
       (by rw [hk]; exact pow_dvd_pow 3 hk2)
     have hKe : CFSG.Assembly.IsElemAbelian 3 (K.map B.subtype) :=
-      Source.isElemAbelian_of_le hBe (Subgroup.map_subtype_le K)
+      Open.IsElemAbelian.mono hBe (Subgroup.map_subtype_le K)
     have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-      le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+      le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
         ⟨_, Subgroup.map_subtype_le K, hKe,
           by rw [Subgroup.card_map_of_injective B.subtype_injective, hK]⟩
     exact ((Subgroup.centralizer_le_normalizer _).trans
@@ -386,7 +345,7 @@ theorem layer_le_of_gens (h : Ctx434Core G A M Q) (hn : n = 5 ∨ 7 ≤ n)
     refine hS.trans ((Subgroup.closure_le _).mpr fun σ hσ => ?_)
     obtain ⟨y, hyL, hyM, hyσ⟩ := hlift σ hσ
     exact ⟨⟨y, hyL⟩, hyM, hyσ⟩
-  have htop := eq_top_of_range_le_map φ hker (hrange.symm ▸ hRmap)
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker (hrange.symm ▸ hRmap)
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]

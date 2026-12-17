@@ -5,6 +5,9 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSL
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSU
 import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -32,7 +35,7 @@ private theorem kgx_paired (hSL : SLFactorFacts) {p : ℕ} (hp : p.Prime)
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have h4 : 4 ≤ Fintype.card (AdjoinRoot h) := by
     have := hx.p_lt_card_adjoinRoot hp hh hne1
     have := hp.two_le
@@ -59,7 +62,7 @@ private theorem kgx_paired (hSL : SLFactorFacts) {p : ℕ} (hp : p.Prime)
       (fun _ => h4), ⟨MulEquiv.refl _⟩⟩
   refine OrthCompData.of_model ⟨hfac, hX, fun hA6 _ _ hℓ3 => ⟨fun e6 => ?_⟩⟩ e₁.symm
   obtain ⟨-, h9⟩ := hA6 (AdjoinRoot h) _ hm ⟨e6⟩
-  exact hℓ3 (hchar ▸ ringChar_eq_three_of_card_eq_nine' h9)
+  exact hℓ3 (hchar ▸ ringChar_eq_three_of_card_nine h9)
 
 private theorem kgx_selfDual (hSL : SLFactorFacts) (hSU : SUFactorFacts)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Field K] [Finite K] {V : Type}
@@ -120,7 +123,7 @@ private theorem kgx_selfDual (hSL : SLFactorFacts) (hSU : SUFactorFacts)
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hfinV : Finite ↥(sesqSpecialUnitaryGroup B) := by
     have : Finite V := Module.finite_of_finite K
     have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -138,8 +141,8 @@ private theorem kgx_selfDual (hSL : SLFactorFacts) (hSU : SUFactorFacts)
       rw [Fintype.card_eq_nat_card, hU.card_fixedField]
     have h4 : 4 ≤ Fintype.card ↥hU.fixedField := by
       by_contra hlt
-      refine false_of_isQuasisimple_of_isSolvable' hq ?_
-      have := isSolvable_sl_two_of_card_lt_four' (E := ↥hU.fixedField)
+      refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
+      have := ClassicalInvolution.Upgrade.isSolvable_sl_two_of_card_lt (F := ↥hU.fixedField)
         (by rw [Nat.card_eq_fintype_card]; omega)
       exact Group.isSolvable_of_isSolvable_injective (f := (e₁.trans φ).toMonoidHom)
         (e₁.trans φ).injective
@@ -158,11 +161,11 @@ private theorem kgx_selfDual (hSL : SLFactorFacts) (hSU : SUFactorFacts)
     refine OrthCompData.of_model ⟨hfac, hX, fun hA6 _ _ hℓ3 => ⟨fun e6 => ?_⟩⟩
       (φ.symm.trans e₁.symm)
     obtain ⟨-, h9⟩ := hA6 ↥hU.fixedField 2 le_rfl ⟨e6⟩
-    exact hℓ3 (hcharF ▸ ringChar_eq_three_of_card_eq_nine' h9)
+    exact hℓ3 (hcharF ▸ ringChar_eq_three_of_card_nine h9)
   ·
     by_cases hexc : primaryMultiplicity x.toLinearMap h = 3 ∧ ℓ ^ (f * d) = 2
     · exfalso
-      refine false_of_isQuasisimple_of_isSolvable' hq ?_
+      refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
       have : Group.IsSolvable ↥(sesqSpecialUnitaryGroup B) := by
         refine isSolvable_of_card_primeFactors_le_two ?_
         have hcard := (CFSG.LinearGroups.unitary_full_group_order hU hBsymm hBl
@@ -265,7 +268,7 @@ theorem kgOrth_lieFactor {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : StatedLie
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     exact h1
   have hpℓ : p ≠ ringChar K := by rw [hring]; exact hp2
   obtain ⟨X, _, _, fX, hP, hf, hfk⟩ :=

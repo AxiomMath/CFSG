@@ -7,6 +7,7 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrBlockType
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTLift
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,15 +30,6 @@ local notation "Q₀" => quadPlus 4 (ZMod 3)
 
 local notation "Spin₈" => spinGroup (quadPlus 4 (GaloisField 3 1))
 
-private theorem fk_neg_ne_one :
-    (LinearEquiv.neg (GaloisField 3 1) :
-      (Fin 4 ⊕ Fin 4 → GaloisField 3 1) ≃ₗ[GaloisField 3 1] (Fin 4 ⊕ Fin 4 → GaloisField 3 1)) ≠
-      1 := by
-  intro h
-  have h' := congrFun (LinearEquiv.congr_fun h (Pi.single (Sum.inl 0) 1)) (Sum.inl 0)
-  exact Q3MFOD.neg_one_ne_one_of_card_three
-    ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three (by simpa using h')
-
 private theorem fk_neg_mul_neg :
     (LinearEquiv.neg (GaloisField 3 1) :
       (Fin 4 ⊕ Fin 4 → GaloisField 3 1) ≃ₗ[GaloisField 3 1] (Fin 4 ⊕ Fin 4 → GaloisField 3 1)) *
@@ -57,7 +49,7 @@ theorem fk_tri_square {ρ : MulAut Spin₈} (hρ : FKTri ρ) {c : Spin₈}
     intro h
     have h' : z0 𝔽₃ * z2 𝔽₃ = 1 := ρ.injective (by rw [e3, h, map_one])
     rw [h', map_one] at hθb₂
-    exact fk_neg_ne_one hθb₂.symm
+    exact Q3MFOD.neg_ne_one₃ hθb₂.symm
   rcases (fk_mem_center_iff c).mp hc with h | h
   · exact Or.inl h
   · have hn : (LinearEquiv.neg 𝔽₃ :
@@ -68,7 +60,7 @@ theorem fk_tri_square {ρ : MulAut Spin₈} (hρ : FKTri ρ) {c : Spin₈}
       exact fk_neg_mul_neg
     have hbk : z2 𝔽₃ * z3 𝔽₃ ∈ (spinAction Q₄).ker := hθb
     have : Invertible (2 : 𝔽₃) :=
-      invertibleOfNonzero ClassicalInvolution.ModelFacts.TG3.two_ne_zero_three
+      invertibleOfNonzero two_ne_zero_gf3
     have hQ₄ : (quadPlus 4 𝔽₃).Nondegenerate := nondegenerate_quadPlus 4 𝔽₃
     have hbN := ((mem_ker_spinAction_iff Q₄ hQ₄ _).mp hbk).resolve_left hb1
     rcases (mem_ker_spinAction_iff Q₄ hQ₄ _).mp hcb₁ with h1 | h1
@@ -83,12 +75,6 @@ theorem fk_tri_square {ρ : MulAut Spin₈} (hρ : FKTri ρ) {c : Spin₈}
       refine Or.inr (Or.inl ?_)
       rw [hc', map_mul, map_inv, e1, e2, map_mul, map_inv, hθb₁, hθb₂, hn]
       exact fk_neg_mul_neg
-
-private theorem fk_aut_conj_conj {G : Type*} [Group G] (τ : MulAut G) (q : G) :
-    τ * MulAut.conj q * τ⁻¹ = MulAut.conj (τ q) := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem fkInner_reduce (p : omegaProj (nondegenerate_quadPlus 4 (ZMod 3))) (hp : p * p = 1) :
     ∃ (τ : MulAut (omegaProj (nondegenerate_quadPlus 4 (ZMod 3)))) (s : OGroup Q₀),
@@ -112,7 +98,7 @@ theorem fkInner_reduce (p : omegaProj (nondegenerate_quadPlus 4 (ZMod 3))) (hp :
     rfl
   have hsΩ := fkSpin_mem_omegaGroup (σ x)
   refine ⟨MulAut.congr e (Q3MFOD.descAut σ), fkSpin (σ x), hss, ?_⟩
-  rw [fk_aut_conj_conj]
+  rw [Fischer.mul_conj_mul_inv]
   refine Eq.trans ?_
     (fj_projAut_eq_conj (nondegenerate_quadPlus 4 (ZMod 3)) ⟨fkSpin (σ x), hsΩ⟩).symm
   congr 1

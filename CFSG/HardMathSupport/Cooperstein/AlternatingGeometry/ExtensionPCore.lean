@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,38 +63,6 @@ theorem normal_isPGroup_perm_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
   have h5 : 3 ∣ 2 ^ k := hk ▸ h4.trans hdvd
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h5
   omega
-
-theorem normal_isPGroup_perm_three_eq_bot (Q : Subgroup (Perm (Fin 3))) [hQn : Q.Normal]
-    (hQ : IsPGroup 2 Q) : Q = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro q hq
-  have hord : ∀ g : Perm (Fin 3), g ∈ Q → g ^ 2 = 1 := by
-    intro g hg
-    obtain ⟨k, hk⟩ := hQ ⟨g, hg⟩
-    have hk' : g ^ (2 ^ k) = 1 := by
-      have := congrArg Subtype.val hk
-      simpa using this
-    have hcase : ∀ g : Perm (Fin 3), g ^ 2 = 1 ∨ g ^ 3 = 1 := by decide
-    have key : ∀ (g : Perm (Fin 3)) (k : ℕ), g ^ (2 ^ k) = 1 → g ^ 2 = 1 := by
-      intro g k hk
-      rcases hcase g with h | h
-      · exact h
-      · have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h
-        have h2k : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-        have hco : Nat.Coprime (orderOf g) (2 ^ k) :=
-          Nat.Coprime.coprime_dvd_left h3 (Nat.Coprime.pow_right k (by norm_num))
-        have h1 : orderOf g = 1 := Nat.Coprime.eq_one_of_dvd hco h2k
-        have : g = 1 := orderOf_eq_one_iff.1 h1
-        rw [this]; simp
-    exact key g k hk'
-  by_contra hq1
-  have hq2 := hord q hq
-  have hconj : ∀ g : Perm (Fin 3), g * q * g⁻¹ ∈ Q := fun g => hQn.conj_mem q hq g
-  have hall : ∀ q : Perm (Fin 3), q ≠ 1 → q ^ 2 = 1 →
-      (∃ g : Perm (Fin 3), q * (g * q * g⁻¹) ≠ 1 ∧ (q * (g * q * g⁻¹)) ^ 2 ≠ 1) := by
-    decide
-  obtain ⟨g, hg1, hg2⟩ := hall q hq1 hq2
-  exact hg2 (hord _ (Q.mul_mem hq (hconj g)))
 
 theorem normal_isPGroup_perm_fin_eq_bot {m : ℕ} (hm : m = 3 ∨ 5 ≤ m) (Q : Subgroup (Perm (Fin m)))
     [Q.Normal] (hQ : IsPGroup 2 Q) : Q = ⊥ := by

@@ -20,12 +20,4 @@ theorem fGammaHat_spec : ∀ c : Fin 2, (fGammaHat.getD c.val []).length = 12 �
   decide
 
 
-theorem ae6F5_holds : ∀ σ : Equiv.Perm (Fin 12),
-    (∀ m n : Fin 12, ae6Blk m = ae6Blk n ↔ ae6Blk (σ m) = ae6Blk (σ n)) →
-    σ ∉ Subgroup.closure (Set.range ae6LetterHatPerm ∪ Set.range ae6GammaHatPerm) →
-    ∃ τ ∈ Subgroup.closure (insert σ (Set.range ae6LetterHatPerm)), orderOf τ = 3 ∧
-      (∀ n, ae6Blk (τ n) = ae6Blk n) ∧
-      (Finset.univ.filter fun b : Fin 4 => ∃ n, ae6Blk n = b ∧ τ n ≠ n).card = 1 :=
-  Certificates.certificate517508
-
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

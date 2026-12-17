@@ -24,9 +24,9 @@ theorem TwoPointShape.of_mulEquiv {H : Subgroup G} {H' : Subgroup G'} (e : H ≃
     obtain ⟨N, hN, hE, hc, hL⟩ := h
     have : (N.map (e : H →* H')).Normal := hN.map _ e.surjective
     exact ⟨N.map (e : H →* H'), inferInstance,
-      isElementaryAbelian_of_mulEquiv (N.equivMapOfInjective (e : H →* H') e.injective),
+      Quasithin.H13.NQRigid.isElementaryAbelian_congr (N.equivMapOfInjective (e : H →* H') e.injective),
       by rw [Subgroup.card_map_of_injective e.injective, hc],
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr N _ e rfl) hL⟩
+      LieModel.of_mulEquiv (QuotientGroup.congr N _ e rfl) hL⟩
   | 2, h => HasLayeredTwoShape.of_mulEquiv (a := 2) (b := 22)
       (P := fun X _ => Nonempty (X ≃* NativeSporadic.Co2)) e
       (fun _ _ _ _ f hX => hX.map fun g => f.symm.trans g) h
@@ -36,11 +36,11 @@ theorem TwoPointShape.of_mulEquiv {H : Subgroup G} {H' : Subgroup G'} (e : H ≃
     obtain ⟨N, hN, hX, hc, hq⟩ := h
     have : (N.map (e : H →* H')).Normal := hN.map _ e.surjective
     exact ⟨N.map (e : H →* H'), inferInstance,
-      IsExtraspecialPGroup.of_mulEquiv (N.equivMapOfInjective (e : H →* H') e.injective) hX,
+      RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (N.equivMapOfInjective (e : H →* H') e.injective) hX,
       by rw [Subgroup.card_map_of_injective e.injective, hc],
       hq.map fun g => (QuotientGroup.congr N _ e rfl).symm.trans g⟩
   | 6, h => HasTwoShape.of_mulEquiv (k := 1) (P := fun X _ => LieModel X .F4 0 2 1) e
-      (fun _ _ _ _ f hX => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv f hX) h
+      (fun _ _ _ _ f hX => LieModel.of_mulEquiv f hX) h
   | 7, h => h.map fun g => e.symm.trans g
   | 8, h => HasTwoShape.of_mulEquiv (k := 1)
       (P := fun X _ => Nonempty (X ≃* NativeSporadic.Fi22)) e

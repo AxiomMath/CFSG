@@ -222,7 +222,7 @@ theorem relIndex_le_two (F : Frame126 T L V) (hH : Hyp126 G T L V) {W : Subgroup
   have hLp : ⁅L, L⁆ = L := hyp.maximal.1.2.1.2.1
   have hlift : ∀ σ : ↥(alternatingGroup (Fin 8)), ∃ g : ↥(Subgroup.normalizer (V : Set G)),
       (g : G) ∈ L ∧ conjAct V g = ((F.π σ : ↥(autOn L V)) : MulAut ↥V) :=
-    fun σ => Setup.mem_autOn_iff.1 (F.π σ).2
+    fun σ => CGT.PushingUpLit.BHS.mem_autOn_iff.1 (F.π σ).2
   choose lf hlfL hlfπ using hlift
   have hact : ∀ σ, ActsAs F (lf σ : G) σ := fun σ => actsAs_of_pi F (lf σ).2 σ (hlfπ σ)
   have hcomm : ∀ l ∈ L, ∀ w ∈ W, l * w * l⁻¹ * w⁻¹ ∈ V := by
@@ -241,7 +241,7 @@ theorem relIndex_le_two (F : Frame126 T L V) (hH : Hyp126 G T L V) {W : Subgroup
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       have h2 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h1
-      simp only [Setup.coe_conjAct_apply, MulAut.one_apply] at h2
+      simp only [F95gens_conjAct_apply, MulAut.one_apply] at h2
       have h3 : ((g : G)⁻¹ * g') * v * ((g : G)⁻¹ * g')⁻¹ = v := by simpa using h2
       calc v * ((g : G)⁻¹ * g') = ((g : G)⁻¹ * g') * v * ((g : G)⁻¹ * g')⁻¹ * ((g : G)⁻¹ * g') := by
             rw [h3]
@@ -367,7 +367,7 @@ theorem relIndex_le_two (F : Frame126 T L V) (hH : Hyp126 G T L V) {W : Subgroup
     refine mem_centralizer_of_comm_mem hLp inf_le_right (fun a ha b hb =>
       congrArg Subtype.val (mul_comm (⟨a, ha.1⟩ : ↥V) ⟨b, hb.1⟩)) fun l hl => ?_
     have hlV := hLV hl
-    have ha : conjAct V ⟨l, hlV⟩ ∈ autOn L V := Setup.mem_autOn_iff.2 ⟨⟨l, hlV⟩, hl, rfl⟩
+    have ha : conjAct V ⟨l, hlV⟩ ∈ autOn L V := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hlV⟩, hl, rfl⟩
     obtain ⟨σ, hσ⟩ := F.π_surj ⟨_, ha⟩
     have he : conjAct V ⟨l, hlV⟩ = ((F.π σ : ↥(autOn L V)) : MulAut ↥V) := by rw [hσ]
     have h1 := hcoc σ ⟨l, hlV⟩ hl he x

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1Recog.Split
 public import CFSG.Walter.J1Recog.Vals
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,9 +105,9 @@ theorem p1Vals_eq_one {s u : G} (hs : orderOf s = 2) (hsn : s * X.n * s⁻¹ = X
     (hus : u * s = s * u) (hum : u * X.m * u⁻¹ = X.m⁻¹) :
     ∀ v ∈ p1Vals X.t X.n X.m s u, v = 1 := by
   have hst : s ≠ X.t := by rintro rfl; exact X.t_not_inv_n hsn
-  have hs2 : s * s = 1 := (orderOf_eq_two_iff.mp hs).1
+  have hs2 : s * s = 1 := (orderOf_two_iff.mp hs).1
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
-  have hu2 : u * u = 1 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 : u * u = 1 := (orderOf_two_iff.mp hu).1
   simp only [p1Vals, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
   rintro v (hv | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
   · exact X.hVals_eq_one v hv

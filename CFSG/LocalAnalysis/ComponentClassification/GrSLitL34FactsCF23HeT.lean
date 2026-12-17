@@ -28,7 +28,7 @@ theorem center_oddBarK_eq_bot
     (e : OddBar h.K ≃* Blueprint.NativeSporadic.He) : center (OddBar h.K) = ⊥ := by
   have hS : IsSimpleGroup Blueprint.NativeSporadic.He := CFSG.Sporadic.He.fam_he_simplicity.2.2
   have : IsSimpleGroup (OddBar h.K) := @MulEquiv.isSimpleGroup _ _ _ Units.instGroup hS e
-  exact center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_K
+  exact Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_K
 
 @[expose] def lkEquivP
     (e : OddBar h.K ≃* Blueprint.NativeSporadic.He) :
@@ -65,7 +65,7 @@ theorem phi_abar_mem_NL
       rw [transAut_apply]
       congr 1
       apply OutInv.conj_injective
-      rw [conj_apply_eq, conj_nlEquiv]
+      rw [CFSG.ComponentClassification.CatFactsL4U4.OutInv.conj_apply_eq, conj_nlEquiv]
       have hc' : γ * α = α * γ := mem_centralizer_singleton_iff.mp ((Jhat_component hKa).1 hγJ)
       have hc'' := congrArg (fun g : ↥(GAut hKa) => (g : MulAut (LK h))) hc'
       simp only [Subgroup.coe_mul] at hc''

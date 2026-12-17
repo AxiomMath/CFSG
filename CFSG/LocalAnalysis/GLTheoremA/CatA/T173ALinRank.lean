@@ -6,6 +6,8 @@ import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedSylowContainment
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -143,51 +145,6 @@ theorem lin_torsion_data {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : LinA
       _ = Subgroup.normalizer (X'.map e.symm.toMonoidHom) :=
           Subgroup.map_equiv_normalizer_eq X' e.symm
 
-private theorem exists_isElemAbelian_le_comap {G : Type} [Group G] [Finite G]
-    {N : Subgroup G} [N.Normal] {r : ℕ} (hr : r.Prime) (hrN : ¬ r ∣ Nat.card N)
-    {E : Subgroup (G ⧸ N)} (hE : IsElemAbelian r E) :
-    ∃ B : Subgroup G, B ≤ E.comap (QuotientGroup.mk' N) ∧ IsElemAbelian r B ∧
-      Nat.card B = Nat.card E := by
-  classical
-  have : Fact r.Prime := ⟨hr⟩
-  set π : G →* G ⧸ N := QuotientGroup.mk' N with hπ
-  let ψ : ↥(E.comap π) →* G ⧸ N := π.comp (E.comap π).subtype
-  have hψ : ∀ x : ↥(E.comap π), ψ x ∈ E := fun x => x.2
-  let α : ↥(E.comap π) →* ↥E := ψ.codRestrict E hψ
-  have hα : Function.Surjective α := by
-    intro e
-    obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective N (e : G ⧸ N)
-    refine ⟨⟨g, ?_⟩, Subtype.ext hg⟩
-    rw [Subgroup.mem_comap]
-    rw [show π g = (e : G ⧸ N) from hg]
-    exact e.2
-  have hcardker : Nat.card α.ker = Nat.card N := by
-    have h1 : Nat.card α.ker * Nat.card E = Nat.card ↥(E.comap π) := by
-      have h := Subgroup.card_ker_mul_card_range α
-      rw [MonoidHom.range_eq_top.2 hα, Subgroup.card_top] at h
-      exact h
-    have h2 : Nat.card ↥(E.comap π) = Nat.card E * Nat.card N :=
-      CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk N E
-    have hEpos : 0 < Nat.card E :=
-      Nat.card_pos_iff.2 ⟨⟨1, E.one_mem⟩, inferInstance⟩
-    rw [h2, mul_comm (Nat.card α.ker) (Nat.card E)] at h1
-    exact Nat.eq_of_mul_eq_mul_left hEpos h1
-  have hker : ¬ r ∣ Nat.card α.ker := by
-    rw [hcardker]
-    exact hrN
-  have htop : IsElemAbelian r (⊤ : Subgroup ↥E) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
-    · apply Subtype.ext
-      apply Subtype.ext
-      exact isElemAbelian_commute hE (a : ↥E).2 (b : ↥E).2
-    · apply Subtype.ext
-      simpa using hE.2 (x : ↥E).1 (x : ↥E).2
-  obtain ⟨B, hBelem, hBcard⟩ := rk2_lift_elemAbelian hr α hα hker htop
-  refine ⟨B.map (E.comap π).subtype, Subgroup.map_subtype_le B,
-    hBelem.map (E.comap π).subtype, ?_⟩
-  rw [Subgroup.card_map_of_injective (E.comap π).subtype_injective, hBcard,
-    Subgroup.card_top]
-
 theorem rank_lift_center_quotient {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Group Ω]
     [Finite Ω] {S : Subgroup Ω} {x : Ω} (hxC : x ∈ Subgroup.centralizer (S : Set Ω))
     (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hZ : ¬ p ∣ Nat.card (Subgroup.center ↥S))
@@ -229,7 +186,7 @@ theorem rank_lift_center_quotient {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω
         (f := θ.toMonoidHom) θ.injective,
       Subgroup.map_comap_eq_self_of_surjective θ.surjective X]
   have hcardH : Nat.card H = Nat.card X * Nat.card (Subgroup.center ↥S) := by
-    rw [hH_eq, CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk
+    rw [hH_eq, card_comap_mk
         (Subgroup.center ↥S) (X.comap θ.toMonoidHom), hcardXcomap]
   let E' : Subgroup (↥S ⧸ Subgroup.center ↥S) := E.comap θ.toMonoidHom
   have hE' : IsElemAbelian p E' := hE.comap θ.injective
@@ -256,7 +213,7 @@ theorem rank_lift_center_quotient {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω
     · exact (hp.coprime_iff_not_dvd).2 hZ
   obtain ⟨P, -, hPnorm⟩ :=
     CFSG.SignalizerFunctor.Helpers.normalized_pgroup_actor_sylow_containing p 2 hp Nat.prime_two
-      B H ⊥ (isPGroup_of_isElemAbelian hBelem) hBnle hcoprime bot_le
+      B H ⊥ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBelem) hBnle hcoprime bot_le
       (IsPGroup.of_bot (p := 2)) (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   let P₀ : Subgroup ↥S := (P : Subgroup H).map H.subtype
   let PΩ : Subgroup Ω := P₀.map S.subtype
@@ -290,7 +247,7 @@ theorem rank_lift_center_quotient {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω
     exact (hax.zpow_right n).eq
   have hBΩel : IsElemAbelian p (B.map S.subtype) := hBelem.map S.subtype
   have hE1el : IsElemAbelian p (B.map S.subtype ⊔ Subgroup.zpowers x) :=
-    IsElemAbelian.sup_of_commute hBΩel (isElemAbelian_zpowers hxp) hcomm
+    IsElemAbelian.sup_of_commute hBΩel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hcomm
   have hzxcent : Subgroup.zpowers x ≤
       Subgroup.centralizer (B.map S.subtype : Set Ω) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]

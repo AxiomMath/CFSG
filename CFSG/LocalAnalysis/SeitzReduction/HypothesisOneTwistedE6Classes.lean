@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassesChe
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Two
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4InnerTwo
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneAnnihilator
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -215,7 +216,7 @@ theorem twistedE6ClassEntry_sound [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, �
     simp only [Bool.and_eq_true, Bool.not_eq_true', twistedE6ClassFixedB_iff] at hk
     obtain ⟨⟨hxρ, hyρ⟩, hxy⟩ := hk
     have hgρ : permLattice TwistTag.E6.perm (x + y) = x + y := by
-      rw [permLattice_add_twistedE6Classes, hxρ, hyρ]
+      rw [LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6, hxρ, hyρ]
     obtain ⟨a, ha, hca⟩ := exists_eq_pinnedX_of_mem_fixedOrbitGroup hg hgρ hc
     set f₁ : graphFixedRootGroup TwistTag.E6 K σ :=
       ⟨pinnedX TwistTag.E6.tag K x 1, pinnedX_mem_graphFixedRootGroup_of_fixed σ hx hxρ (map_one σ)⟩
@@ -369,7 +370,7 @@ theorem twistedE6OrbitClosure_le_closure_odd [Finite K] [CharP K 2] {σ : K →+
     have hcomm : Commute (c : ModGL TwistTag.E6.tag K) (t : ModGL TwistTag.E6.tag K) := by
       refine commute_of_mem_rootSpan_twistedE6Classes (fun β hβ d => ?_) (Subgroup.mem_inf.1 hc).1
       rw [ht]
-      rw [Finset.mem_coe, diagramOrbit_eq_pair_twistedE6Classes, Finset.mem_insert,
+      rw [Finset.mem_coe, C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.mem_insert,
         Finset.mem_singleton] at hβ
       rcases hβ with rfl | rfl
       · exact commute_pinnedX_list_prod_of_centralB hR hγr hc1 d
@@ -402,8 +403,8 @@ theorem fixedHeightSeries_le_closure_odd_of_classCheck [Finite K] [CharP K 2] {�
     {α | IsRoot TwistTag.E6.tag α ∧ 0 < height α ∧ h ≤ height α} with hSh
   have hS : ∀ α ∈ Sh, IsRoot TwistTag.E6.tag α ∧ 0 < height α := fun α hα => ⟨hα.1, hα.2.1⟩
   have hSρ : ∀ α ∈ Sh, permLattice TwistTag.E6.perm α ∈ Sh := fun α hα =>
-    ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hα.2.1,
-      by rw [height_permLattice]; exact hα.2.2⟩
+    ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2.1,
+      by rw [ToralSign.height_permLattice]; exact hα.2.2⟩
   have hcl : ∀ α ∈ Sh, ∀ β ∈ Sh, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
       IsRoot TwistTag.E6.tag (a • α + b • β) → a • α + b • β ∈ Sh := by
     intro α hα β hβ a b ha hb hr

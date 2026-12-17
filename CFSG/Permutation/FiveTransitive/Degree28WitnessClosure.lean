@@ -105,7 +105,7 @@ theorem alternatingGroup_le_of_order_three_support_le_eighteen
     (hScard : Nat.card S = 3)
     (g : Equiv.Perm X) (hgP : g ∈ P)
     (hgOrder : orderOf g = 3)
-    (hgSupport : g.support.card ≤ 18) :
+    (hgSupport : g.supportFinset.card ≤ 18) :
     alternatingGroup X ≤ P := by
   classical
   let : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -119,12 +119,12 @@ theorem alternatingGroup_le_of_order_three_support_le_eighteen
     rw [hgOrder]
     norm_num
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order hgPrime
-  have hgSupportEq : g.support.card = 3 * g.cycleType.card := by
+  have hgSupportEq : g.supportFinset.card = 3 * g.cycleType.card := by
     rw [← g.sum_cycleType, hm, hgOrder]
     simp [Nat.mul_comm]
     omega
   have hfixedCard :
-      Fintype.card (Function.fixedPoints g) = 28 - g.support.card := by
+      Fintype.card (Function.fixedPoints g) = 28 - g.supportFinset.card := by
     rw [Equiv.Perm.card_fixedPoints, g.sum_cycleType, hX]
   have hfixedFive : 5 ≤ Fintype.card (Function.fixedPoints g) := by
     omega
@@ -139,9 +139,9 @@ theorem alternatingGroup_le_of_order_three_support_le_eighteen
     intro h
     omega
 
-  have hcomplCard : g.supportᶜ.card = 28 - g.support.card := by
+  have hcomplCard : g.supportFinsetᶜ.card = 28 - g.supportFinset.card := by
     rw [Finset.card_compl, hX]
-  have hfiveCompl : 5 ≤ g.supportᶜ.card := by
+  have hfiveCompl : 5 ≤ g.supportFinsetᶜ.card := by
     rw [hcomplCard]
     omega
   obtain ⟨tFin, htSub, htCard⟩ :=
@@ -153,10 +153,10 @@ theorem alternatingGroup_le_of_order_three_support_le_eighteen
   have hrFix : ∀ x ∈ t, r • x = x := by
     intro x hxt
     change x ∈ tFin at hxt
-    have hxCompl : x ∈ g.supportᶜ := htSub hxt
+    have hxCompl : x ∈ g.supportFinsetᶜ := htSub hxt
     rw [Finset.mem_compl] at hxCompl
     change g x = x
-    simpa only [Equiv.Perm.mem_support, not_not] using hxCompl
+    simpa only [Equiv.Perm.mem_supportFinset_iff, not_not] using hxCompl
   let Ht : Subgroup P := fixingSubgroup P t
   let rT : Ht := ⟨r, (mem_fixingSubgroup_iff P).mpr hrFix⟩
   have hrOrder : orderOf r = 3 := by
@@ -242,21 +242,21 @@ theorem alternatingGroup_le_of_order_three_support_le_eighteen
     rw [hcOrder]
     norm_num
   obtain ⟨q, hq⟩ := Equiv.Perm.cycleType_prime_order hcPrime
-  have hcSupport : c.support = Finset.univ := by
+  have hcSupport : c.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact FiveTransitive.PrimeCyclicFixedAction.complementPerm_fixedPointFree
       X P r x
   have hFCshape : Fintype.card FC = 3 * c.cycleType.card := by
     calc
-      Fintype.card FC = c.support.card := by
+      Fintype.card FC = c.supportFinset.card := by
         rw [hcSupport, Finset.card_univ]
       _ = c.cycleType.sum := c.sum_cycleType.symm
       _ = 3 * c.cycleType.card := by
         rw [hq, hcOrder]
         simp [Nat.mul_comm]
         omega
-  have hFCcard : Fintype.card FC = g.support.card := by
+  have hFCcard : Fintype.card FC = g.supportFinset.card := by
     simpa only [FC, r, Fintype.card_coe] using
       Fintype.card_congr
         (Degree28BlockEscape.cyclicComplementEquivSupport P r)

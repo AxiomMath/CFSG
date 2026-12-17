@@ -32,7 +32,7 @@ theorem autM12AmalgamLocal_unfolded
     exact AutLocalConcl.of_iso iso' hcore h
   · exfalso
     have e₁ : ↥H ≃* ↥autData.B := iso'.φ1.trans (MulEquiv.subgroupCongr hB)
-    have hcard := autCardCenterOfEq (autPCoreOfCongr e₁)
+    have hcard := F6.card_centerOf_eq (autPCoreOfCongr e₁)
     exact aut_card_center_B_ne_two (hcard.symm.trans hV.2.2)
 
 end CFSG.Quasithin

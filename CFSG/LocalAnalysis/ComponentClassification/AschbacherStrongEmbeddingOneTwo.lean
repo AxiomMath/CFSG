@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoData
 public import CFSG.LocalAnalysis.ComponentClassification.OddIndexSylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingTwoOne
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

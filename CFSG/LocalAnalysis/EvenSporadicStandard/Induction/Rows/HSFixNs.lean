@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BInvCentGeneric
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarEval
 public import CFSG.Sporadic.SmallOddCore.HS
-public import Certificates.Certificate27201
+import Certificates.Kernel.HS3850.Ns27201Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.HSFixNsData
 
 public section
 
@@ -101,7 +102,7 @@ theorem hsRow_nonsolvable {r : ClassRow} (hr : r ∈ hsRows) :
     (hrows r hr).2.2.2.1
   rw [← hC]
   have hall : ∀ i : Fin 4, hnsCheck i = true := by
-    have h := Certificates.certificate27201
+    have h := KD.HS3850.hnsOK_true
     simp only [hnsOK, List.all_eq_true, List.mem_finRange, forall_const] at h
     exact h
   simp only [hsRows, List.mem_cons, List.not_mem_nil, or_false] at hr

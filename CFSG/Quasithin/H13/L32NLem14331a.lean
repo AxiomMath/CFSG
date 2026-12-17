@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14330c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -42,35 +46,11 @@ theorem exists_zpow_of_mem_sup {s₁ s₂ : G} (h12 : s₁ * s₂ = s₂ * s₁)
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun w hw => ?_)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     exact ((Commute.zpow_right (show Commute s₁ s₂ from h12) k).eq).symm
-  obtain ⟨y, hy, w, hw, rfl⟩ := L14328.exists_mul_of_mem_sup hcomm
+  obtain ⟨y, hy, w, hw, rfl⟩ := SBd8.mem_sup_of_le_normalizer hcomm
     (by rw [sup_comm]; exact hx)
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   exact ⟨i, j, rfl⟩
-
-omit [Finite G] in
-theorem comm_sup {s₁ s₂ : G} (h12 : s₁ * s₂ = s₂ * s₁) :
-    ∀ x ∈ Subgroup.zpowers s₁ ⊔ Subgroup.zpowers s₂,
-      ∀ y ∈ Subgroup.zpowers s₁ ⊔ Subgroup.zpowers s₂, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨i, j, rfl⟩ := exists_zpow_of_mem_sup h12 hx
-  obtain ⟨k, m, rfl⟩ := exists_zpow_of_mem_sup h12 hy
-  have c12 : Commute s₁ s₂ := h12
-  have h1 : Commute (s₁ ^ j) (s₂ ^ k) := Commute.zpow_zpow c12 j k
-  have h2 : Commute (s₂ ^ i) (s₂ ^ k) := Commute.zpow_zpow_self s₂ i k
-  have h3 : Commute (s₁ ^ j) (s₁ ^ m) := Commute.zpow_zpow_self s₁ j m
-  have h4 : Commute (s₂ ^ i) (s₁ ^ m) := (Commute.zpow_zpow c12 m i).symm
-  calc s₂ ^ i * s₁ ^ j * (s₂ ^ k * s₁ ^ m) = s₂ ^ i * (s₁ ^ j * s₂ ^ k) * s₁ ^ m := by group
-    _ = s₂ ^ i * (s₂ ^ k * s₁ ^ j) * s₁ ^ m := by rw [h1.eq]
-    _ = (s₂ ^ i * s₂ ^ k) * (s₁ ^ j * s₁ ^ m) := by group
-    _ = (s₂ ^ k * s₂ ^ i) * (s₁ ^ m * s₁ ^ j) := by rw [h2.eq, h3.eq]
-    _ = s₂ ^ k * (s₂ ^ i * s₁ ^ m) * s₁ ^ j := by group
-    _ = s₂ ^ k * (s₁ ^ m * s₂ ^ i) * s₁ ^ j := by rw [h4.eq]
-    _ = s₂ ^ k * s₁ ^ m * (s₂ ^ i * s₁ ^ j) := by group
-
-omit [Finite G] in
-theorem zpow_pow_three {t : G} (ht : t ^ 3 = 1) (k : ℤ) : (t ^ k) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
 
 omit [Finite G] in
 theorem pow_three_sup {s₁ s₂ : G} (h₁ : orderOf s₁ = 3) (h₂ : orderOf s₂ = 3)
@@ -82,7 +62,7 @@ theorem pow_three_sup {s₁ s₂ : G} (h₁ : orderOf s₁ = 3) (h₂ : orderOf 
     (Commute.zpow_zpow (show Commute s₁ s₂ from h12) j i).symm
   have e1 : s₁ ^ 3 = 1 := by rw [← h₁]; exact pow_orderOf_eq_one s₁
   have e2 : s₂ ^ 3 = 1 := by rw [← h₂]; exact pow_orderOf_eq_one s₂
-  rw [hc.mul_pow, zpow_pow_three e2, zpow_pow_three e1, one_mul]
+  rw [hc.mul_pow, zpow_cube e2, zpow_cube e1, one_mul]
 
 omit [Finite G] in
 theorem not_mem_zpowers_of_three {x y : G} (hx : orderOf x = 3) (h0 : y ≠ 1) (h1 : y ≠ x)
@@ -118,7 +98,7 @@ theorem card_e9 {s₁ s₂ : G} (h₁ : orderOf s₁ = 3) (h₂ : orderOf s₂ =
       have heq : Subgroup.zpowers s₁ ⊓ Subgroup.zpowers s₂ = Subgroup.zpowers s₂ :=
         Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, Nat.card_zpowers, h₂])
       exact h21 ((heq ▸ inf_le_left : Subgroup.zpowers s₂ ≤ _) (Subgroup.mem_zpowers s₂))
-  have h := L32NSet14.card_sup_mul_card_inf hcomm
+  have h := L32A.TJ1.card_sup_mul_card_inf hcomm
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, h₁, h₂] at h
   exact h
 
@@ -201,7 +181,7 @@ theorem exists_e27 {H K N S : Subgroup G} (hKH : K ≤ H) (hNH : N ≤ H)
   have hSNn : S ≤ Subgroup.normalizer (N : Set G) := (hSK.trans hKH).trans hHN
   set X : Subgroup G := S ⊔ N with hX
   have hXcard : Nat.card X = 9 * Nat.card N := by
-    have h := L32NSet14.card_sup_mul_card_inf hSNn
+    have h := L32A.TJ1.card_sup_mul_card_inf hSNn
     rw [hSN, Subgroup.card_bot, mul_one, hS9] at h
     exact h
   have hS3' : IsPGroup 3 ↥(S.subgroupOf X) := by
@@ -233,7 +213,7 @@ theorem exists_e27 {H K N S : Subgroup G} (hKH : K ≤ H) (hNH : N ≤ H)
     simpa using hQ
   have hQ'N : Q' ≤ Subgroup.normalizer (N : Set G) :=
     hQ'X.trans (sup_le hSNn (Subgroup.le_normalizer))
-  have hcard := L32NSet14.card_sup_mul_card_inf hQ'N
+  have hcard := L32A.TJ1.card_sup_mul_card_inf hQ'N
   have hle : Nat.card ↥(Q' ⊔ N) ≤ Nat.card X :=
     Subgroup.card_le_of_le (sup_le hQ'X le_sup_right)
   have hNpos : 0 < Nat.card N := Nat.card_pos
@@ -293,7 +273,7 @@ theorem exists_e27 {H K N S : Subgroup G} (hKH : K ≤ H) (hNH : N ≤ H)
   ·
     have hgen : ∀ x ∈ Subgroup.zpowers c ⊔ S, ∃ i : ℤ, ∃ s ∈ S, x = c ^ i * s := by
       intro x hx
-      obtain ⟨y, hy, w, hw, rfl⟩ := L14328.exists_mul_of_mem_sup hcSn
+      obtain ⟨y, hy, w, hw, rfl⟩ := SBd8.mem_sup_of_le_normalizer hcSn
         (by rw [sup_comm]; exact hx)
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       exact ⟨i, y, hy,
@@ -317,8 +297,8 @@ theorem exists_e27 {H K N S : Subgroup G} (hKH : K ≤ H) (hNH : N ≤ H)
     obtain ⟨i, s, hs, rfl⟩ := hgen x hx
     have h1 : Commute (c ^ i) s := Commute.zpow_left (hcS s hs).symm i
     have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
-    rw [h1.mul_pow, zpow_pow_three hc3', one_mul, hS3 s hs]
-  · have h := L32NSet14.card_sup_mul_card_inf hcSn
+    rw [h1.mul_pow, zpow_cube hc3', one_mul, hS3 s hs]
+  · have h := L32A.TJ1.card_sup_mul_card_inf hcSn
     rw [inf_comm, hSc, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc3, hS9] at h
     rw [h]
     norm_num

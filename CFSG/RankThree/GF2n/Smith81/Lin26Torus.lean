@@ -14,12 +14,6 @@ section Torus
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem Ctx.inf_centralizer_Z_eq (hc : Ctx M Q Z B) :
-    Q ⊓ Subgroup.centralizer (Z : Set G) = Q := by
-  refine inf_eq_left.mpr ?_
-  intro y hy
-  exact Subgroup.mem_centralizer_iff.mpr fun z hz => hc.hyp.toHyp79.V_central hz hy
-
 theorem Ctx.inducesSL2' (hc : Ctx M Q Z B) :
     ∃ (m : ℕ) (φ : ↥(Q ⊔ QB B) →* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 m))
       (ψ : ↥(Z ⊔ B) ≃* Multiplicative (Fin 2 → GaloisField 2 m)),
@@ -35,7 +29,7 @@ theorem Ctx.inducesSL2' (hc : Ctx M Q Z B) :
   have hgV : conjSubgroup g Z ≠ Z := by rw [← hg]; exact hc.ne
   have hgQ : conjSubgroup g Z ≤ Q := by rw [← hg]; exact hc.le
   have hQB : QB B = conjSubgroup g Q := (Ctx.QB_eq hc hg).2
-  have hPQ : Q = Q ⊓ Subgroup.centralizer (Z : Set G) := (Ctx.inf_centralizer_Z_eq hc).symm
+  have hPQ : Q = Q ⊓ Subgroup.centralizer (Z : Set G) := (Stroth80.inf_centralizer_Z_eq hc).symm
   have h : Tim78.Hyp218 M Z Q Q (Z ⊔ conjSubgroup g Z) g :=
     ⟨hc.hyp.maxLocal, hc.hyp.fitting, hc.hyp.maxAb, hc.hyp.toHyp79.sq_eq_one, hc.hyp.ti, hgV,
       hgQ, hc.hyp.hQ, hPQ, rfl⟩
@@ -193,7 +187,7 @@ theorem Ctx.exists_torus (hc : Ctx M Q Z B) :
       exact Subtype.ext (Subtype.mk.inj h2)
     have hcardB : Nat.card ↥B = Nat.card (GaloisField 2 m) := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup, hZm, hcardF]
+      rw [hg, Stroth80.natCard_conjSubgroup, hZm, hcardF]
     have hcardT : Nat.card {v : Fin 2 → GaloisField 2 m // v 0 = 0} =
         Nat.card (GaloisField 2 m) := by
       refine Nat.card_congr

@@ -126,7 +126,7 @@ theorem w183l313_two_points (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ
       conjSubgroup_eq_iff_mem_normalizer.mp hconj
     have hnormZ : g₀ ∈ Subgroup.normalizer
         ((sylowCenter S : Subgroup (LGL 2 M.W)) : Set (LGL 2 M.W)) :=
-      w183l313_normalizes_center hnormS
+      w183l313_normalizes_center_aux hnormS
     have hnormV : g₀ ∈ Subgroup.normalizer
         ((M.img V : Subgroup (LGL 2 M.W)) : Set (LGL 2 M.W)) := by
       rwa [← hcen] at hnormZ
@@ -189,7 +189,7 @@ theorem w183l313_odd_mem (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H 
   have hzCent₀ : (z : G) ∈ Subgroup.centralizer (V₀ : Set G) :=
     (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hzP').2).2
   have hzV : ∀ v ∈ V, (z : G) * v * (z : G)⁻¹ * v⁻¹ ∈ V₀ :=
-    (FourteenTwo.mem_cTilde_iff_comm.mp hzCT).2.2
+    (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.mp hzCT).2.2
   have hzV₀ : ∀ w ∈ V₀, (z : G) * w = w * (z : G) :=
     fun w hw => ((Subgroup.mem_centralizer_iff.mp hzCent₀) w hw).symm
   have hoddG : Odd (orderOf (z : G)) := by

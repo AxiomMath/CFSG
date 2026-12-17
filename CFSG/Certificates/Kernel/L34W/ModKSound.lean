@@ -6,6 +6,7 @@ public import Certificates.Data.GrSLitL34Sec5SWFusCheck
 public import CFSG.Certificates.Kernel.L34W.ModelSound
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealBBase
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -24,8 +25,6 @@ theorem bitC_eq (m l : ℕ) : bitC m l = m.testBit l := by
   · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
 
 theorem bNot_eq (b : Bool) : bNot b = !b := by cases b <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 theorem val_sub_cast {a c : ℕ} (ha : a < 4) (hc : c < 4) :
     ((a : ZMod 4) - (c : ZMod 4)).val = (a + 4 - c) % 4 := by
@@ -46,15 +45,12 @@ theorem eqC_eq (m x y : ℕ) : eqC m x y = eqKB (kbOfMask m) (dec x) (dec y) := 
   rw [bitC_eq]
   rfl
 
-theorem dec_zero : dec 0 = oneM := by
-  simp [dec, oneM]
-
 variable {T : ℕ → ℕ}
 
 theorem isInvC_eq (hT : T1Of T) (m : ℕ) {x : ℕ} (hx : x < 1024) :
     isInvC T m x = isInvKB (kbOfMask m) (dec x) := by
   unfold isInvC isInvKB
-  rw [bAnd_eq, eqC_eq, eqC_eq, dec_mulC hT hx hx, dec_zero, bNot_eq]
+  rw [Raw.Orb.bAnd_eq, eqC_eq, eqC_eq, dec_mulC hT hx hx, dec_zero, bNot_eq]
 
 theorem commC_eq (hT : T1Of T) (m : ℕ) {x y : ℕ} (hx : x < 1024) (hy : y < 1024) :
     commC T m x y = commKB (kbOfMask m) (dec x) (dec y) := by

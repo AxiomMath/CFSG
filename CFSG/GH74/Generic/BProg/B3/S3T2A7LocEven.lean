@@ -8,6 +8,8 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,7 +25,7 @@ theorem locBal1Two_of_fitting (hs : IsSimpleGroup T) (hna : ∃ a b : T, a * b �
       Nonempty (CFSG.generalizedFitting X ≃* T) → ∀ t : X, orderOf t = 2 →
         CFSG.oddCore ↥(centralizer ({t} : Set X)) = ⊥) :
     S3T2A7.LocBal1Two T := by
-  refine locBal1Two_of_normal (center_eq_bot_of_simple hs hna) fun X _ _ S _ hST hC t ht => ?_
+  refine locBal1Two_of_normal (center_eq_bot_of_simple' hs hna) fun X _ _ S _ hST hC t ht => ?_
   obtain ⟨ψ⟩ := hST
   have hSs : IsSimpleGroup S := by
     have := hs
@@ -44,30 +46,30 @@ theorem locBal1Two_of_fitting (hs : IsSimpleGroup T) (hna : ∃ a b : T, a * b �
 theorem locBal1Two_linear_two {f : ℕ} (hf : 3 ≤ f)
     (h : LieModel T .PSL 2 2 f) (hp : ¬ (Nat.card T).Prime) : S3T2A7.LocBal1Two T := by
   have hst : StatedClassicalModel T .PSL 2 2 f :=
-    GH74.statedClassicalModel_of_lieModel two_ne_zero h
+    LieModel.statedClassicalModel_of_ne_zero two_ne_zero h
   have hs := (LieType.Simplicity.fam_PSL_simplicity T 2 2 f hst).2
-  refine locBal1Two_of_fitting hs (exists_noncomm_of_not_prime hs hp)
+  refine locBal1Two_of_fitting hs (nonab_of_simple hs hp)
     fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   obtain ⟨-, hiff, -⟩ :=
     ComponentClassification.UnbalancedCatalog.even_linear_two_almost_simple_unbalanced_outcome
-      hnonab (LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm hst)
+      hnonab (Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hst)
   by_contra hne
   have := ((hiff t ht).mp hne).1
   omega
 
 theorem locBal1Two_U34 (h : LieModel T .PSU 3 2 2) : S3T2A7.LocBal1Two T := by
   have hst : StatedClassicalModel T .PSU 3 2 2 :=
-    GH74.statedClassicalModel_of_lieModel (by norm_num) h
+    LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
   have hs := (ClassicalGroups.Unitary.fam_PSU_simplicity T 3 2 2 hst).2
   have hc : Nat.card T = 62400 := by
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hst).2.1 rfl]
     decide
-  refine locBal1Two_of_fitting hs (exists_noncomm_of_not_prime hs (by rw [hc]; norm_num))
+  refine locBal1Two_of_fitting hs (nonab_of_simple hs (by rw [hc]; norm_num))
     fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   exact (ComponentClassification.UnbalancedCatalog.even_unitary_almost_simple_odd_core_vanishing
-    hnonab (LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm hst)).2 t ht
+    hnonab (Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hst)).2 t ht
 
 theorem locBal1Two_Sz8 (h : LieModel T .twistedB2 0 2 3) :
     S3T2A7.LocBal1Two T := by
@@ -85,7 +87,7 @@ theorem locBal1Two_Sz8 (h : LieModel T .twistedB2 0 2 3) :
   have hc : Nat.card T = 29120 := by
     rw [GH74.card_of_lieModel_twistedB2 h]
     decide
-  refine locBal1Two_of_fitting hs (exists_noncomm_of_not_prime hs (by rw [hc]; norm_num))
+  refine locBal1Two_of_fitting hs (nonab_of_simple hs (by rw [hc]; norm_num))
     fun X _ _ hsF hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   have hSzF : SuzukiModel (CFSG.generalizedFitting X) 2 3 := by

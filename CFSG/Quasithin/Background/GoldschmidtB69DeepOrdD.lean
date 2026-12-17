@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepOrdC
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepFam
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -20,7 +22,7 @@ variable {F : Type} [Group F] {x k : ℕ} (hx4 : 4 ≤ x) (hx6 : x ^ 6 = 2 ^ k)
 include hx4 hx6 hd hle
 
 theorem g2_psl3_two {m : ℕ} (hm1 : 1 ≤ m) (hm : IsPSL 3 2 m F) : False := by
-  have h1 := card_psl_three_mul hm
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' hm
   have hg : Nat.gcd 3 (2 ^ m - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   have hev : Even (2 ^ m) := (Nat.even_pow.mpr ⟨even_two, by omega⟩)
   have hQ2 : 2 ≤ 2 ^ m := by
@@ -134,7 +136,7 @@ theorem g2_psu_odd {p : ℕ} (hp2 : p ≠ 2) (hp4 : p % 4 = 1)
 theorem g2_psl3_odd {p : ℕ} (hp2 : p ≠ 2) (hp4 : p % 4 = 3) (hp : IsPSL 3 p 1 F) : False := by
   have hpp : p.Prime := hp.1.1
   have hodd : Odd p := hpp.eq_two_or_odd'.resolve_left hp2
-  have h1 := card_psl_three_mul hp
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' hp
   rw [pow_one] at h1
   have hg : Nat.gcd 3 (p - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   obtain ⟨u, rfl⟩ : ∃ u, p = u + 1 := ⟨p - 1, by have := hpp.two_le; omega⟩

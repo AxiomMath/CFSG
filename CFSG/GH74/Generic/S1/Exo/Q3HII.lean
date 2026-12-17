@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.Q3HSLevel
 public import CFSG.GH74.KGroups.M11
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +22,7 @@ theorem perfect_aut_eq_one {G : Type} [Group G] (hG : ⁅(⊤ : Subgroup G), (�
     intro a b
     obtain ⟨z₁, hz₁⟩ : ∃ z₁ ∈ center G, α a = a * z₁ := ⟨a⁻¹ * α a, hz a, by group⟩
     obtain ⟨z₂, hz₂, h2⟩ : ∃ z₂ ∈ center G, α b = b * z₂ := ⟨b⁻¹ * α b, hz b, by group⟩
-    rw [map_commutatorElement, hz₁.2, h2, commutator_mul_central a b z₁ z₂ hz₁.1 hz₂]
+    rw [map_commutatorElement, hz₁.2, h2, l3ao_comm_mul_central a b z₁ z₂ hz₁.1 hz₂]
   let L : Subgroup G := MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id G)
   have hL : (⊤ : Subgroup G) ≤ L := by
     rw [← hG, Subgroup.commutator_le]
@@ -29,8 +32,6 @@ theorem perfect_aut_eq_one {G : Type} [Group G] (hG : ⁅(⊤ : Subgroup G), (�
   exact hL (Subgroup.mem_top g)
 
 theorem q8_nonid_sq : ∀ q : Q8, q ≠ 1 → q ≠ QuaternionGroup.a 2 → q * q = QuaternionGroup.a 2 := by decide
-
-theorem q8_nonid_cases : ∀ q : Q8, q ≠ 1 → (q = QuaternionGroup.a 2 ∨ q * q = QuaternionGroup.a 2) := by decide
 
 theorem q3_hZ (h : Nbhd3Hyp H c y JA JB) {N : Subgroup H} [N.Normal] {ψA : Q8 →* H}
     (hAm : ∀ g, ψA g ∈ JA) (hAz : ψA (QuaternionGroup.a 2) = c)
@@ -49,21 +50,6 @@ theorem q3_hZ (h : Nbhd3Hyp H c y JA JB) {N : Subgroup H} [N.Normal] {ψA : Q8 �
   apply hk
   have hconj : k * ψA q * k⁻¹ ∈ N := Subgroup.Normal.conj_mem _ hqN k
   exact hcommA q _ hconj
-
-theorem center_eq_bot_of_simple_nonab {G : Type} [Group G] [IsSimpleGroup G]
-    (hn : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
-theorem nonab_of_simple_card {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  let _ : CommGroup G := { ‹Group G› with mul_comm := fun a b => hno a b }
-  exact h IsSimpleGroup.prime_card
 
 theorem q3_caseII (hR : RankTwoStmt)
     (h : Nbhd3Hyp H c y JA JB) {N : Subgroup H} {ψA ψB : Q8 →* H}
@@ -93,7 +79,7 @@ theorem q3_caseII (hR : RankTwoStmt)
     by_contra hg1
     have hgc : ψB' g ∈ center ↥N := (QuotientGroup.eq_one_iff _).1 hg
     have hyc : (⟨y, hyN⟩ : ↥N) ∈ center ↥N := by
-      rcases q8_nonid_cases g hg1 with h1 | h1
+      rcases q8_ne_one g hg1 with h1 | h1
       · have : ψB' g = ⟨y, hyN⟩ := Subtype.ext (by simp [ψB', h1, hr.zB])
         rwa [this] at hgc
       · have : ψB' g * ψB' g = ⟨y, hyN⟩ := Subtype.ext (by
@@ -133,7 +119,7 @@ theorem q3_caseII (hR : RankTwoStmt)
     intro E hEc hE2
     by_contra hcard
     push Not at hcard
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_two_of_sq E hE2)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (he42s7_isPGroup_two E hE2)
     have hk3 : 3 ≤ k := by
       by_contra hk3
       push Not at hk3
@@ -144,7 +130,7 @@ theorem q3_caseII (hR : RankTwoStmt)
       omega
     exact not_gen4_of_elemAb_eight N ψA hcommA hZ E hEc hE2 h8 h.gen4
   have hPnonab : ∃ a b : ↥P, a * b ≠ b * a := nonab_of_simple_card (by rw [hP360]; norm_num)
-  have hPcenter : center ↥P = ⊥ := center_eq_bot_of_simple_nonab hPnonab
+  have hPcenter : center ↥P = ⊥ := center_eq_bot_of_nonabelian hPnonab
   let φ : ↥P →* ↥N ⧸ center ↥N := π.comp (Subgroup.inclusion hPN)
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
@@ -163,7 +149,7 @@ theorem q3_caseII (hR : RankTwoStmt)
     exact (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm
   have hM11 := q3_S_cases hR hnonab hle ψ hψinj hperfS Pbar hPbarcard
   obtain ⟨e⟩ := hM11
-  have hspor := CFSG.GH74.isSporadic_M11_of_mulEquiv_statedM11 e
+  have hspor := GF2Type.Aschbacher1976Full.LeafQ8.isSporadic_M11 e
   let α₀ : MulAut ↥N := MulAut.conjNormal u
   have hα₀ : ∀ n : ↥N, ((α₀ n : ↥N) : H) = u * (n : H) * u⁻¹ := fun n => rfl
   let α : MulAut (↥N ⧸ center ↥N) :=
@@ -226,7 +212,7 @@ theorem q3_caseII (hR : RankTwoStmt)
   obtain ⟨e'⟩ := hspor
   have h7920 : Nat.card (↥N ⧸ center ↥N) = 7920 := by
     rw [Nat.card_congr e'.toEquiv]
-    exact CFSG.GH74.KGroups.M11.card_M11
+    exact CFSG.Sporadic.Mathieu.card_M11
   omega
 
 end CFSG.GH74.Generic.S1.Exo

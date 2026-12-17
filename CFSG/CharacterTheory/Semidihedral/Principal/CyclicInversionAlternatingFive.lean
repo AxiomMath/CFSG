@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.OddCentralAlternatingFiveSplit
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionSymmetricFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,14 +35,6 @@ theorem exists_conj_of_relations : ∀ u v : alternatingGroup (Fin 5), u ^ 2 = 1
       s * (genX : Perm (Fin 5)) * s⁻¹ = u ∧ s * (genY : Perm (Fin 5)) * s⁻¹ = v := by
   decide +kernel
 
-theorem eq_one_of_forall_commute : ∀ s : Perm (Fin 5),
-    (∀ g : alternatingGroup (Fin 5), s * g = g * s) → s = 1 := by
-  decide +kernel
-
-theorem alternating_eq_one_of_forall_commute : ∀ g : alternatingGroup (Fin 5),
-    (∀ h : alternatingGroup (Fin 5), g * h = h * g) → g = 1 := by
-  decide +kernel
-
 theorem nat_card_alternating_involutions :
     Nat.card {g : alternatingGroup (Fin 5) // g ^ 2 = 1 ∧ g ≠ 1} = 15 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -49,10 +43,6 @@ theorem nat_card_alternating_involutions :
 theorem nat_card_odd_involutions :
     Nat.card {s : Perm (Fin 5) // Perm.sign s = -1 ∧ s ^ 2 = 1} = 10 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide +kernel
-
-theorem alternating_involution_conj : ∀ g g' : alternatingGroup (Fin 5), g ^ 2 = 1 → g ≠ 1 →
-    g' ^ 2 = 1 → g' ≠ 1 → ∃ c : alternatingGroup (Fin 5), c * g * c⁻¹ = g' := by
   decide +kernel
 
 theorem isSwap_iff (s : Perm (Fin 5)) : s.IsSwap ↔ (Perm.sign s = -1 ∧ s ^ 2 = 1) := by
@@ -65,10 +55,6 @@ theorem odd_involution_conj (s s' : Perm (Fin 5)) (hs : Perm.sign s = -1) (hs2 :
   obtain ⟨a, b, hab, rfl⟩ := (isSwap_iff s).mpr ⟨hs, hs2⟩
   obtain ⟨a', b', hab', rfl⟩ := (isSwap_iff s').mpr ⟨hs', hs2'⟩
   exact isConj_iff.mp (Perm.isConj_swap hab hab')
-
-theorem nat_card_alternating : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem eq_of_eq_gen (f g : alternatingGroup (Fin 5) →* alternatingGroup (Fin 5))
     (hx : f genX = g genX) (hy : g genY = f genY) : f = g := by
@@ -90,7 +76,7 @@ theorem eq_of_eq_gen (f g : alternatingGroup (Fin 5) →* alternatingGroup (Fin 
     have h6 : 6 ∣ Nat.card E := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2 h3
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 6 5) h6 h5
   have hindex := E.card_mul_index
-  rw [nat_card_alternating] at hindex
+  rw [card_alternatingGroup_fin_five] at hindex
   have hE60 : Nat.card E ∣ 60 := Dvd.intro _ hindex
   have hcases : E.index = 1 ∨ E.index = 2 := by
     obtain ⟨k, hk⟩ := h30
@@ -141,7 +127,7 @@ theorem conjNormal_injective : Function.Injective
     (MulAut.conjNormal : Perm (Fin 5) →* MulAut (alternatingGroup (Fin 5))) := by
   rw [injective_iff_map_eq_one]
   intro s hs
-  apply eq_one_of_forall_commute s
+  apply perm5_eq_one_of_centralizes s
   intro g
   have h := congrArg (fun f : MulAut (alternatingGroup (Fin 5)) =>
     ((f g : alternatingGroup (Fin 5)) : Perm (Fin 5))) hs
@@ -368,7 +354,7 @@ theorem mem_of_mem_centralizer {n : ℕ} (hodd : Odd (Nat.card W))
     · exact hxy.mul_right hxz
     · exact hxy.mul_left hyz.symm
     · exact (hxy.mul_right hxz).mul_left (hyz.symm.mul_right (Commute.refl z))
-  obtain ⟨x, y, hxy⟩ := CyclicSymmetricFour.dihedral_not_commutative
+  obtain ⟨x, y, hxy⟩ := dihedral_not_commutative
   apply hxy
   have h1 : e'.symm x * e'.symm y = e'.symm y * e'.symm x :=
     Subtype.ext (hcommP _ (e'.symm x).2 _ (e'.symm y).2).eq
@@ -712,10 +698,10 @@ theorem odd_cyclic_inversion_normalizer_alternating_five_centralizer_splits_by_s
       ∀ e : E, (σ e).IsSwap → (e : H) ∉ Subgroup.centralizer (W : Set H) ∧ orderOf (e : H) = 2 := by
   obtain ⟨ψ⟩ := hquot
   obtain ⟨P, ⟨eP⟩⟩ := hdihedral
-  have hWK : W ≤ Subgroup.centralizer (W : Set H) := CyclicInversion.le_centralizer_of_isCyclic W
+  have hWK : W ≤ Subgroup.centralizer (W : Set H) := le_centralizer_self_of_cyclic W
   have hKn : (Subgroup.centralizer (W : Set H)).Normal := Subgroup.normal_of_index_eq_two hindex
   obtain ⟨σH, hσsurj, hσker, hσK⟩ := exists_perm_hom W (by norm_num) autEquiv autEquiv_apply
-    alternating_eq_one_of_forall_commute hodd hWK hindex ψ P eP
+    alternatingGroup_five_center hodd hWK hindex ψ P eP
   have hZc : W.subgroupOf (Subgroup.centralizer (W : Set H)) ≤
       Subgroup.center (Subgroup.centralizer (W : Set H)) := by
     intro z hz
@@ -858,7 +844,7 @@ theorem odd_cyclic_inversion_normalizer_alternating_five_centralizer_splits_by_s
   have hKcard : Nat.card (Subgroup.centralizer (W : Set H)) = 60 * Nat.card W := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
         (W.subgroupOf (Subgroup.centralizer (W : Set H))),
-      Nat.card_congr ψ.toEquiv, nat_card_alternating,
+      Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWK).toEquiv]
   have hHcard : Nat.card H = 120 * Nat.card W := by
     rw [← (Subgroup.centralizer (W : Set H)).card_mul_index, hKcard, hindex]
@@ -893,11 +879,11 @@ theorem odd_cyclic_inversion_normalizer_alternating_five_centralizer_splits_by_s
   have houter := card_outer_involutions W σH hodd hWK hinv hσsurj hσker hσK
   rw [nat_card_odd_involutions, mul_comm] at houter
   have hclass := isConj_involutions_iff W σH hodd hWK hinv hindex hσsurj hσker hσK
-    alternating_involution_conj odd_involution_conj
+    A5_invol_conj odd_involution_conj
   have hKJ : ∀ u : H, orderOf u = 2 → (u ∈ Subgroup.centralizer (W : Set H) ↔ u ∈ J) :=
     fun u hu => ⟨fun h => hinJ u h hu, fun h => hJK h⟩
   have hcent := card_centralizer_mul W σH hodd hWK hinv hindex hσsurj hσker hσK
-    alternating_involution_conj odd_involution_conj
+    A5_invol_conj odd_involution_conj
   have hWpos : 0 < Nat.card W := Nat.card_pos
   refine ⟨J, x, E, σ, rfl, hWJ, hJW, fun w hw j hj => Subgroup.mem_centralizer_iff.mp (hJK hj) w hw,
     hJn, ⟨φJ⟩, hxK, hxord, rfl, hWE, hWE', hσJ, hsign, hKcard, hHcard, ?_, hinnerJ, houter, ?_,

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RU419Defs
 public import CFSG.RankThree.PartTwo.Sec4.Ronan138P5Census
 import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -57,20 +60,11 @@ theorem eq_one_of_central {A U : Type*} [Group A] [Group U] (π : A →* U)
 
 end Factor
 
-theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_lt_two_pow {m : ℕ} (hm : 1 < m) : 2 < 2 ^ m := by
-  calc 2 < 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-
 theorem center_projSU_three_two {m : ℕ} (hm : Odd m) (hm1 : 1 < m) :
     Subgroup.center (projSU 3 2 m) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (Sec13.isPerfect_center_projSU 2 m (by omega) (two_pow_mod_three_of_odd hm)
-    (two_lt_two_pow hm1)).2
+  exact (Sec13.isPerfect_center_projSU 2 m (by omega) (two_pow_mod_three_odd hm)
+    (LocalAnalysis.WeakClosure81.two_lt_two_pow hm1)).2
 
 section Central
 
@@ -110,7 +104,7 @@ theorem isSubnormal_map_of_mk (hN : N ≤ Subgroup.center H) {α : MulAut H} {β
       _ = (d : H) * (w⁻¹ * (w * ((x : D) : H))) * (d : H)⁻¹ := by rw [hwx]
       _ = (d : H) * ((x : D) : H) * (d : H)⁻¹ := by group
   have h₁ : (Y.subgroupOf D).IsSubnormal :=
-    RonanK429.isSubnormal_subgroupOf_trans hY hCD hsub hCnD.isSubnormal
+    fj_isSubnormal_subgroupOf_trans hY hCD hsub hCnD.isSubnormal
   set ψ : D →* autFix β := ((QuotientGroup.mk' N).comp D.subtype).codRestrict (autFix β)
     (fun d => d.2) with hψ
   have hψs : Function.Surjective ψ := by
@@ -264,7 +258,7 @@ theorem k419UnitaryCensusCover_of_rowU419
   intro G _ _ L hL hL46 a haN ha3 haC Y hYle hYp hYsub m π hmo hm1 hπ hker
   have hq : IsQuasisimple L := hL.1
   have : Group.IsPerfect L := hq.1
-  have hθ : aschbacherSolvableCore 3 L ≤ Subgroup.center L := aschbacherSolvableCore_le_center hq
+  have hθ : aschbacherSolvableCore 3 L ≤ Subgroup.center L := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hq
   have hc := cfgU419_component hL haN ha3 haC hYle hYp hYsub π hmo hm1 hπ hker
   have hcX := cfgU419_map hθ (β := thetaQuotMulAut L (compAction L ⟨a, haN⟩))
     (fun h => thetaQuotMulAut_mk _ h) hc

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSplit
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofTools
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofRee
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofCharThree
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,28 +18,16 @@ open CFSG.LieType.Ree
 
 namespace Item228Census2Proof
 
-theorem prod_Icc_two_three_unitary (q : ℕ) (hq : 1 ≤ q) :
-    ∏ i ∈ Finset.Icc 2 3, (((q : ℤ)) ^ i - (-1) ^ i).toNat = (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have e2 : (((q : ℤ)) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-    rw [show ((q : ℤ)) ^ 2 - (-1) ^ 2 = ((q ^ 2 - 1 : ℕ) : ℤ) by push_cast [h2]; ring]
-    exact Int.toNat_natCast _
-  have e3 : (((q : ℤ)) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-    rw [show ((q : ℤ)) ^ 3 - (-1) ^ 3 = ((q ^ 3 + 1 : ℕ) : ℤ) by push_cast; ring]
-    exact Int.toNat_natCast _
-  rw [e2, e3]
-
 theorem not_five_dvd_card_statedProj_statedSU_three {a : ℕ} {K : Type} [Field K]
     (hK : Nat.card K = (2 ^ (2 * a + 1)) ^ 2) :
     ¬ 5 ∣ Nat.card (StatedProj (StatedSU 3 (2 ^ (2 * a + 1)) K)) := by
   have hP := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (K := K) (p := 2)
     (f := 2 * a + 1) (n := 3) Nat.prime_two (by omega) hK (by norm_num)
   have hq1 : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  rw [prod_Icc_two_three_unitary _ hq1] at hP
+  rw [prod_toNat_icc _ hq1] at hP
   rw [hP]
   set q := 2 ^ (2 * a + 1) with hq
-  have h2 : q ^ 2 % 5 = 4 := two_pow_sq_mod_five (odd_two_mul_add_one a)
+  have h2 : q ^ 2 % 5 = 4 := sq_two_pow_mod_five (odd_two_mul_add_one a)
   have hq5 : q % 5 = 2 ∨ q % 5 = 3 := by
     have : q ^ 2 % 5 = (q % 5) ^ 2 % 5 := Nat.pow_mod _ _ _
     have hlt : q % 5 < 5 := Nat.mod_lt _ (by norm_num)

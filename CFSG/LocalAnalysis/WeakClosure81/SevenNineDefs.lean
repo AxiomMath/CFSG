@@ -69,3 +69,19 @@ structure SevenNineCompl (K J : Subgroup G) {X : Type} [Group X] (φ : ↥K →*
   mem_normalizer : v ∈ Subgroup.normalizer (P : Set G)
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.OddTranspositions.PartFour
+open CFSG.Fischer.Classification
+open CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+
+public theorem orthReflSet_three_eq {m : ℕ}
+    (f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)) :
+    orthReflSet 3 m f = F3.reflSet f := by
+  ext g
+  simp only [orthReflSet, F3.reflSet, fischerTransvections, Set.mem_ofPred_eq,
+    show (-2 : ZMod 3) = 1 by decide]
+
+end CFSG.OddTranspositions.PartFour

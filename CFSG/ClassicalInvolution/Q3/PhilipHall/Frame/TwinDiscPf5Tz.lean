@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Conn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

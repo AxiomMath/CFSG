@@ -103,7 +103,7 @@ theorem card_Y2 : Nat.card (j2CtxA.Y 2) = 2 ^ 7 * 3 ^ 2 := by
   rfl
 
 theorem Y2_solvable : Group.IsSolvable ↥(j2CtxA.Y 2) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 2)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 2)
     card_Y2
 
 end Lattice

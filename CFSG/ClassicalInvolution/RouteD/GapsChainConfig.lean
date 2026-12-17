@@ -145,10 +145,10 @@ theorem chain_config (cx : TCtx p f tY nY Ω N x) {d : ℕ}
         (hadj a h1).2.1
     · obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
       exact IsLayerMember.of_not_commutes cx (hc (a' + 1) ha) (hc a' (by omega))
-        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (commutes_symm h))
+        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (Generic.Commutes.symm h))
   have hAL : IsLayerMember cx A := IsLayerMember.of_not_commutes cx hA hB hAB hnAB
   have hBL : IsLayerMember cx B :=
-    IsLayerMember.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (commutes_symm h))
+    IsLayerMember.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (Generic.Commutes.symm h))
   have hex : ∀ a : ℕ, ∃ R : Subgroup (modelUniv tY nY p f Fact.out).K, a < r →
       R ∈ fundamentalSubgroups tY (modelUniv tY nY p f Fact.out).D ∧
         locImg Ω x (c a) = R.map cx.d.ψ := by

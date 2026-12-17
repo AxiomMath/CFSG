@@ -42,7 +42,7 @@ theorem det_natMat_rootUnit
   refine Finset.prod_eq_one fun k _ => ?_
   have : (1 + c • (rootMat D γ).map (Int.cast : ℤ → R)).toSquareBlock b k = 1 := by
     ext ⟨i, hi⟩ ⟨j, hj⟩
-    simp only [Matrix.toSquareBlock_def, Matrix.add_apply,
+    simp only [Matrix.toBlock_apply, Matrix.add_apply,
       Matrix.smul_apply, Matrix.map_apply, Matrix.one_apply, Subtype.mk.injEq]
     by_cases h : rootMat D γ i j = 0
     · simp [h]

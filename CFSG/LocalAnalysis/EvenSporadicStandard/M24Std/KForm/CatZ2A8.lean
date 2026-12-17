@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.McLLyInnerCenter
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
 public import CFSG.GH74.KGroups.PSLN
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -29,49 +34,8 @@ open scoped MatrixGroups
 namespace KForm
 
 open CFSG.ComponentClassification.CatFC
-open CFSG.ComponentClassification.CatLeaf (mulAut_conj_injective_of_simple)
 open CFSG.EvenSporadicStandard.HSStd.Zassenhaus (card_centralizer_of_involution_hs)
 open CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore
-
-theorem isQuasisimple_of_simple_nonab {N : Type*} [Group N] (hs : IsSimpleGroup N)
-    (hna : ∃ a b : N, a * b ≠ b * a) : CFSG.IsQuasisimple N := by
-  have hc : center N = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center N) with h1 | h1
-    · exact h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      exact hab (mem_center_iff.1 (h1 ▸ mem_top b) a)
-  have hperf : Group.IsPerfect N := by
-    rw [Group.isPerfect_def, _root_.commutator_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆ with
-        h1 | h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
-      exact hab (mem_centralizer_iff.1 (hcen (mem_top a)) b (mem_top b)).symm
-    · exact h1
-  let e : (N ⧸ center N) ≃* N :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, ?_⟩
-  obtain ⟨a, b, hab⟩ := hna
-  refine ⟨QuotientGroup.mk a, QuotientGroup.mk b, fun h => hab ?_⟩
-  have h1 := congrArg e h
-  have he : ∀ x : N, e (QuotientGroup.mk x) = x := fun x => rfl
-  rwa [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, he, he] at h1
-
-theorem alt8_simple : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt8_nonab : ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  by_contra hcon
-  have hcom : ∀ a b : alternatingGroup (Fin 8), a * b = b * a := by
-    intro a b
-    by_contra h
-    exact hcon ⟨a, b, h⟩
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 8)) := by
-    rw [alternatingGroup.isMulCommutative_iff_card_le_three]
-    simp
-  exact hnc ⟨⟨hcom⟩⟩
 
 section Generic
 
@@ -83,7 +47,7 @@ theorem center_eq_bot_of_simple_iso (hA : ∃ a b : A, a * b ≠ b * a) {X : Typ
   intro x hx
   rw [Subgroup.mem_bot]
   have h1 : e x = 1 := by
-    apply eq_one_of_central_of_simple hA
+    apply eq_one_of_forall_commute_of_simple hA
     intro b
     obtain ⟨y, rfl⟩ := e.surjective b
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
@@ -100,7 +64,7 @@ theorem isComponent_of_simple_iso (hA : ∃ a b : A, a * b ≠ b * a) {G : Type}
   have hna : ∃ a b : ↥D, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hA
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  exact ⟨isQuasisimple_of_simple_nonab hs hna, Subgroup.Normal.isSubnormal inferInstance⟩
+  exact ⟨Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hna, Subgroup.Normal.isSubnormal inferInstance⟩
 
 theorem exists_normal_of_prod {G : Type} [Group G]
     (ψ : G ≃* Multiplicative (ZMod 2) × A) :
@@ -156,7 +120,6 @@ section Assembly
 namespace KForm
 
 open CFSG.ComponentClassification.CatFC
-open CFSG.ComponentClassification.CatLeaf (mulAut_conj_injective_of_simple)
 open CFSG.EvenSporadicStandard.HSStd.Zassenhaus (card_centralizer_of_involution_hs)
 
 theorem alt8_outcome {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -165,15 +128,15 @@ theorem alt8_outcome {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (∃ m : ℕ, 5 ≤ m ∧ Nonempty (S ≃* alternatingGroup (Fin (2 * m)))) ∨ IsSporadic S .HS ∨
       LieModel S .PSL 4 2 2 := by
   have := alt8_simple
-  have hD : CFSG.IsComponent D := isComponent_of_simple_iso alt8_nonab D e
-  obtain ⟨eQ⟩ := quotient_center_iso_of_simple_iso alt8_nonab e
+  have hD : CFSG.IsComponent D := isComponent_of_simple_iso alt8_nonabelian D e
+  obtain ⟨eQ⟩ := quotient_center_iso_of_simple_iso alt8_nonabelian e
   rcases clause1_of_inputs armInputs_holds evenOuterTypedInput_holds heSuzONNoAltEight_proved
       mcl_inner_component_center hna hcat hσ hD ⟨eQ⟩ with h | h | h | ⟨-, hc⟩
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
   · exfalso
-    rw [center_eq_bot_of_simple_iso alt8_nonab e, Subgroup.card_bot] at hc
+    rw [center_eq_bot_of_simple_iso alt8_nonabelian e, Subgroup.card_bot] at hc
     omega
 
 theorem inner_alt8 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -182,7 +145,7 @@ theorem inner_alt8 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     LieModel S .PSL 4 2 2 := by
   have := alt8_simple
   have hI : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    mulAut_conj_injective_of_simple hna
+    conj_injective_of_simple hna
   have hσ : orderOf (MulAut.conj z : MulAut S) = 2 :=
     (orderOf_injective (MulAut.conj : S →* MulAut S) hI z).trans hz
   have hfix : fixedSubgroup (MulAut.conj z : MulAut S) = centralizer ({z} : Set S) := by
@@ -197,8 +160,8 @@ theorem inner_alt8 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   · exact absurd ⟨e⟩ (alt_not_centralizer_Z2_alt8 (by omega) θ z hz)
   · exfalso
     have hC : Nat.card (centralizer ({z} : Set S)) = 2 * 20160 := by
-      rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_eight,
-        natCard_multiplicative_zmod_two]
+      rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alt8,
+        card_multiplicative_zmod_two]
     rcases card_centralizer_of_involution_hs hHS z hz with h | h <;> omega
   · exact hL
 
@@ -213,7 +176,7 @@ theorem outer_alt8 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   · exfalso
     obtain ⟨eHS⟩ := hHS
     have h := hs_outer_card_fixedSubgroup eHS hσ hout
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_eight] at h
+    rw [Nat.card_congr e.toEquiv, card_alt8] at h
     omega
   · exact hL
 
@@ -222,10 +185,10 @@ end KForm
 theorem catZ2A8_holds : CatZ2A8 := by
   intro K _ _ S hSn hSs hcat hcent z hz hne
   obtain ⟨φ⟩ := hne
-  have := KForm.alt8_simple
-  have hSna : ∃ a b : ↥S, a * b ≠ b * a := KForm.nonabelian_of_centralizer_eq_bot S hcent
+  have := alt8_simple
+  have hSna : ∃ a b : ↥S, a * b ≠ b * a := CFSG.nonabelian_of_centralizer_eq_bot S hcent
   have hL : LieModel ↥S .PSL 4 2 2 := by
-    rcases KForm.z2_reduction KForm.alt8_nonab S hcent hz φ with
+    rcases KForm.z2_reduction alt8_nonabelian S hcent hz φ with
       ⟨w, hw, ⟨e⟩⟩ | ⟨σ, hσ, hout, ⟨e⟩⟩
     · exact KForm.inner_alt8 hSna hcat w hw e
     · exact KForm.outer_alt8 hSna hcat hσ hout e

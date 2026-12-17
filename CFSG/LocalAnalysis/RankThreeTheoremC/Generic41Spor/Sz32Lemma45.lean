@@ -9,7 +9,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 import CFSG.HardMathSupport.Timmesfeld.Proving.PRankCore
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract

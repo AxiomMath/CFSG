@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24PairP
 public import CFSG.Certificates.Kernel.Spor.Fi24PairSound
 public import CFSG.Certificates.Kernel.Spor.Fi24NetPtSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -14,14 +17,6 @@ section Aux
 
 open CFSG.KC CFSG.KC.Benes CFSG.KC.Loop CFSG.KC.MonsterConv.Perm CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt
 
-private theorem natRec_add_eq_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_eq_sum F k, Finset.sum_range_succ, Nat.add_comm]
-
 private theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
   | 0 => by simp [sumBelow]
@@ -32,7 +27,7 @@ private theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow
     have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
       change hi <<< 6 + l = _
       rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_eq_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
+    rw [e, Mols4.rec_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
     simp only [e2]
     exact Nat.add_comm _ _
 
@@ -56,13 +51,10 @@ private theorem sumBelow_eq_sum {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * 
   have hb : Nat.blt i m = true := Nat.blt_eq.mpr (Finset.mem_range.1 hi)
   rw [hb]
 
-private theorem testBit_ones' (n i : ℕ) : (ones n).testBit i = decide (i < n) := by
-  rw [ones_eq, Nat.testBit_two_pow_sub_one]
-
 private theorem testBit_gath {CF : ℕ → ℕ} (hCF : NV CF) (v p : ℕ) :
     (gath CF v).testBit p = (v.testBit (pF CF p) && decide (p < 3240)) := by
   unfold gath
-  rw [nland, Nat.testBit_and, testBit_netF hCF, ← testBit_ones' 3240 p]
+  rw [nland, Nat.testBit_and, testBit_netF hCF, ← E8TenTwoBits.ones_testBit 3240 p]
 
 private theorem testBit_sumBits (FP : ℕ → ℕ) (k : ℕ) : ∀ n,
     (∑ i ∈ Finset.range n, (((FP i >>> k) &&& 1) <<< i)) < 2 ^ n ∧
@@ -122,7 +114,7 @@ private theorem testBit_tf (P : ℕ → ℕ) (k p : ℕ) :
 private theorem testBit_pl12 (PL j p : ℕ) :
     (pl12 PL j).testBit p = (PL.testBit (4096 * j + p) && decide (p < 3240)) := by
   unfold pl12
-  rw [nland, Nat.testBit_and, nshr, Nat.testBit_shiftRight, nmul, ← testBit_ones' 3240 p]
+  rw [nland, Nat.testBit_and, nshr, Nat.testBit_shiftRight, nmul, ← E8TenTwoBits.ones_testBit 3240 p]
 
 private theorem bits_of_tpl {a b : ℕ} (ha : a < 524288) (hb : b < 524288) {n : ℕ} (hn : n ≤ 19)
     (h : ∀ k < n, (tpl k).testBit a = (tpl k).testBit b) : ∀ k < n, a.testBit k = b.testBit k := by
@@ -151,21 +143,9 @@ private theorem pF_eq_FP {CF FP : ℕ → ℕ} (hCF : NV CF) (hFP : ∀ p < 3240
     Bool.true_and] at e2
   rw [e2, tpl_testBit (by omega) (hFP p hp)]
 
-private theorem LN_lt {NW : ℕ → ℕ → ℕ} {l : ℕ} (hl : NV (NW (l / 2))) {x : ℕ} (hx : x < 524288) :
-    LN NW l x < 524288 := by
-  unfold LN
-  split_ifs
-  · exact pF_lt hl hx
-  · exact pR_lt hl hx
-
-private theorem planes_testBit {NW b p : ℕ} (hv : StagesValid 12 NW) (hb : b < 12) (hp : p < 4096) :
-    (planesNW NW).testBit (4096 * b + p) = (benesPerm 12 NW p).testBit b := by
-  have e := (testBit_netApply (k := 12) (W := 4096) (P := 12) (N := NW) (by norm_num) hv
-    (idP 12)).1 b hb p hp
-  have e2 := YModel.Sem.testBit_idP (k := 12) hb (benesPerm_lt hv hp)
-  exact e.trans e2
-
-private theorem sigP_main {NW : ℕ → ℕ → ℕ} {CF FP : ℕ → ℕ} {NS l : ℕ} (hCF : NV CF)
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 100000 in
+public theorem sigP_main {NW : ℕ → ℕ → ℕ} {CF FP : ℕ → ℕ} {NS l : ℕ} (hCF : NV CF)
     (hl : NV (NW (l / 2))) (hFP : ∀ p < 3240, FP p < 524288) (hc : cfOK CF FP = true)
     (h : sigP NW CF NS l = true) : SigF (fun r => LN NW r) FP NS l := by
   have hpF := pF_eq_FP hCF hFP hc
@@ -179,27 +159,27 @@ private theorem sigP_main {NW : ℕ → ℕ → ℕ} {CF FP : ℕ → ℕ} {NS l
   refine ⟨hv, fun p hp => ?_⟩
   have hp4 : p < 4096 := by omega
   have hs : benesPerm 12 NS p < 4096 := benesPerm_lt hv (by omega : p < 2 ^ 12)
-  have hy524 : pR CF (LN NW l (FP p)) < 524288 := pR_lt hCF (LN_lt hl (hFP p hp))
+  have hy524 : pR CF (LN NW l (FP p)) < 524288 := pR_lt hCF (KS.Fi24Kit.LN_lt hl (hFP p hp))
   have hbits : ∀ j < 12, (pR CF (LN NW l (FP p))).testBit j = (benesPerm 12 NS p).testBit j := by
     refine bits_of_tpl hy524 (by omega) (by norm_num) fun j hj' => ?_
     have e := Nat.eq_of_beq_eq_true (hj j hj')
     have e2 := congrArg (fun x => x.testBit p) e
     simp only [testBit_gath hCF, CFSG.KS.Fi24NetPt.testBit_planeL hl, testBit_netR hCF, hpF p hp,
       testBit_tf, testBit_pl12, decide_eq_true hp, Bool.and_true] at e2
-    have e3 := planes_testBit hv (by omega : 0 < 12) hp4
+    have e3 := Fi24Pair.planes_testBit hv (by omega : 0 < 12) hp4
     rw [e2, tpl_testBit (by omega) (by omega : benesPerm 12 NS p < 524288)]
     by_cases hj0 : j = 0
     · subst hj0
       rw [ite_eq_left rfl, ite_eq_left rfl]
       simpa using e3
-    · rw [ite_eq_right hj0, ite_eq_right hj0, planes_testBit hv hj' hp4, e3]
+    · rw [ite_eq_right hj0, ite_eq_right hj0, Fi24Pair.planes_testBit hv hj' hp4, e3]
   have hlt : pR CF (LN NW l (FP p)) < 3240 := by
     have e := congrArg (fun x => x.testBit p) (Nat.eq_of_beq_eq_true h4)
     simp only [testBit_gath hCF, CFSG.KS.Fi24NetPt.testBit_planeL hl, testBit_netR hCF, hpF p hp,
-      testBit_ones', decide_eq_true hp, Bool.and_true] at e
+      E8TenTwoBits.ones_testBit, decide_eq_true hp, Bool.and_true] at e
     exact of_decide_eq_true e
   have hy : pR CF (LN NW l (FP p)) = benesPerm 12 NS p :=
-    YModel.Sem.eq_of_bits (k := 12) (lt_of_lt_of_le hlt (by norm_num)) hs hbits
+    eq_of_testBit_lt (n := 12) (lt_of_lt_of_le hlt (by norm_num)) hs hbits
   have hσ : benesPerm 12 NS p < 3240 := hy ▸ hlt
   refine ⟨hσ, ?_⟩
   have e := pF_pR hCF (LN NW l (FP p))
@@ -207,11 +187,6 @@ private theorem sigP_main {NW : ℕ → ℕ → ℕ} {CF FP : ℕ → ℕ} {NS l
   exact e.symm.trans (hpF _ hσ)
 
 end Aux
-
-theorem sigP_spec {NW : ℕ → ℕ → ℕ} {CF FP : ℕ → ℕ} {NS l : ℕ} (hCF : NV CF) (hl : NV (NW (l / 2)))
-    (hFP : ∀ p < 3240, FP p < 524288) (hc : cfOK CF FP = true) (h : sigP NW CF NS l = true) :
-    SigF (fun r => LN NW r) FP NS l :=
-  sigP_main hCF hl hFP hc h
 
 end CFSG.KC.Fi24PairP
 

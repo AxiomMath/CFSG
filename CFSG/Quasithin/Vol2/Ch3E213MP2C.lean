@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP2B
 public import CFSG.LieType.Ree.SuzukiSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

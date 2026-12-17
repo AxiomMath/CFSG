@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -59,11 +60,6 @@ structure SubOneCover (E : Subgroup (GL (Fin n) (ZMod 2)))
     Submodule (ZMod 2) (Matrix (Fin n) (Fin n) (ZMod 2)) :=
   Submodule.span (ZMod 2) {M | ∃ k ∈ E, M = (k : Matrix (Fin n) (Fin n) (ZMod 2)) - 1}
 
-private theorem matrix_add_self (M : Matrix (Fin n) (Fin n) (ZMod 2)) : M + M = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact (by decide : ∀ c : ZMod 2, c + c = 0) _
-
 private theorem sub_one_mul_self_eq_zero {k : GL (Fin n) (ZMod 2)} (hk : k * k = 1) :
     ((k : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) * ((k : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) =
       0 := by
@@ -77,8 +73,8 @@ private theorem sub_one_mul_self_eq_zero {k : GL (Fin n) (ZMod 2)} (hk : k * k =
       = 1 - ((k : Matrix (Fin n) (Fin n) (ZMod 2)) + k) + 1 := by rw [h2, h1]
     _ = (1 + 1) - ((k : Matrix (Fin n) (Fin n) (ZMod 2)) + k) := by abel
     _ = 0 := by
-      rw [matrix_add_self (1 : Matrix (Fin n) (Fin n) (ZMod 2)),
-        matrix_add_self (k : Matrix (Fin n) (Fin n) (ZMod 2))]
+      rw [mat_add_self (1 : Matrix (Fin n) (Fin n) (ZMod 2)),
+        mat_add_self (k : Matrix (Fin n) (Fin n) (ZMod 2))]
       exact sub_self _
 
 private theorem sub_one_mul_sub_one {k l : GL (Fin n) (ZMod 2)} :
@@ -151,7 +147,7 @@ private theorem mul_self_of_mem_subOneSpan {E : Subgroup (GL (Fin n) (ZMod 2))}
   | add a b ha hb iha ihb =>
     have hab := mul_comm_of_mem_subOneSpan hcomm ha hb
     calc (a + b) * (a + b) = a * a + (a * b + b * a) + b * b := by noncomm_ring
-      _ = 0 := by rw [iha, ihb, ← hab, matrix_add_self]; simp
+      _ = 0 := by rw [iha, ihb, ← hab, mat_add_self]; simp
   | smul c a ha iha => rw [smul_mul_assoc, mul_smul_comm, iha, smul_zero, smul_zero]
 
 theorem subOneCover_subOneSpan {E : Subgroup (GL (Fin n) (ZMod 2))}

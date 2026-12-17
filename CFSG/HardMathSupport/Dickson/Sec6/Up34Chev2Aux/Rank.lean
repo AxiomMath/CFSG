@@ -4,6 +4,9 @@ public import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofMax
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.Descent
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,19 +15,10 @@ namespace CFSG.HardMathSupport.Dickson.Sec6
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem exists_projectiveSL_equiv_of_isLThreeFour' {X : Type} [Group X] (h : IsLThreeFour X) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 4 ∧
-      Nonempty (X ≃* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F) := by
-  obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := h
-  exact ⟨F, inferInstance, inferInstance, hcard,
-    ⟨(e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm).trans
-      (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
-        3 F)⟩⟩
-
 theorem exists_elemAbelian_nine_of_isLThreeFour {X : Type} [Group X] [Finite X]
     (h : IsLThreeFour X) :
     ∃ E : Subgroup X, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨F, _, _, hF4, ⟨e⟩⟩ := exists_projectiveSL_equiv_of_isLThreeFour' h
+  obtain ⟨F, _, _, hF4, ⟨e⟩⟩ := Solomon.UniquenessMaximal.exists_equiv_projectiveSL h
   refine ⟨(CFSG.RankThree.PartTwo.KFacts.L34.eZero F).map e.symm.toMonoidHom, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
   · rintro ⟨a, ha⟩ ⟨b, hb⟩
     obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.1 ha
@@ -39,19 +33,6 @@ theorem exists_elemAbelian_nine_of_isLThreeFour {X : Type} [Group X] [Finite X]
     rw [← map_pow, CFSG.RankThree.PartTwo.KFacts.L34.pow_three_of_mem_eZero hF4 ha', map_one]
   · rw [Subgroup.card_map_of_injective e.symm.injective]
     exact CFSG.RankThree.PartTwo.KFacts.L34.card_eZero hF4
-
-theorem isElemAbelian_map_up34 {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (_hf : Function.Injective f) {p : ℕ} {B : Subgroup G} (hB : CFSG.Assembly.IsElemAbelian p B) :
-    CFSG.Assembly.IsElemAbelian p (B.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
-    simp only [Subgroup.coe_mul] at h ⊢
-    rw [← hxa, ← hzb, ← map_mul, ← map_mul, h]
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hB.2 x hx, map_one]
 
 theorem Up34Pumpup.exists_elemAbelian_gt_nine {S : Type} [Group S] [Finite S]
     (hZ : Subgroup.center S = ⊥) {x : S} (h : Up34Pumpup S (MulAut.conj x)) :
@@ -84,7 +65,7 @@ theorem Up34Pumpup.exists_elemAbelian_gt_nine {S : Type} [Group S] [Finite S]
   rw [hEb9] at hPcard
   have hinj : Function.Injective I.subtype := Subtype.val_injective
   set P' : Subgroup S := P.map I.subtype with hP'def
-  have hP' : CFSG.Assembly.IsElemAbelian 3 P' := isElemAbelian_map_up34 I.subtype hinj hP
+  have hP' : CFSG.Assembly.IsElemAbelian 3 P' := LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map I.subtype hinj hP
   have hP'card : Nat.card P' = 9 := by
     rw [hP'def, Subgroup.card_map_of_injective hinj]
     exact hPcard
@@ -109,7 +90,7 @@ theorem Up34Pumpup.exists_elemAbelian_gt_nine {S : Type} [Group S] [Finite S]
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hic j]
     obtain ⟨hsimp, hnab⟩ := isSimpleGroup_of_isLThreeFour hI34
     have := hsimp
-    rw [up34_center_eq_bot_of_simple hnab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
     have hi3 : i ^ 3 = 1 := Subtype.ext (by simpa [← hix] using hx3)
     have hi1 : i ≠ 1 := fun h1 => hxne (by rw [← hix, h1]; rfl)
     have hdvd : orderOf (⟨i, hcen⟩ : ↥(GLAPPrimeCore 3 ↥I)) ∣ Nat.card (GLAPPrimeCore 3 ↥I) :=

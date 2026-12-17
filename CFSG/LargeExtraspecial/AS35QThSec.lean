@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35DFourFiveA
 public import CFSG.LargeExtraspecial.AS35QThCoordA
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,7 +45,7 @@ theorem zp_comm (ε : ZMod 2) {g : G} (hg : g ∈ S.M) : zp S ε * g = g * zp S 
   · rw [zp_one]; exact (S.z_comm hg).symm
 
 theorem zp_mul_self (ε : ZMod 2) : zp S ε * zp S ε = 1 := by
-  rw [← zp_add, zmod2_add_self, zp_zero]
+  rw [← zp_add, two_add_self, zp_zero]
 
 theorem cl_zp (ε : ZMod 2) : S.cl (zp S ε) = 0 := by
   rcases zmod2_cases ε with rfl | rfl

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldGL3Twisted
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
 import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -17,19 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open Matrix
 
 namespace HeringOF
-
-theorem ringEquiv_eq_one_of_prime_card {F : Type} [Field F] [Finite F]
-    (hp : (Nat.card F).Prime) (σ : F ≃+* F) : σ = 1 := by
-  have := Fintype.ofFinite F
-  have hc : Fintype.card F = Nat.card F := Nat.card_eq_fintype_card.symm
-  let e : F ≃+* ZMod (Nat.card F) := (ZMod.ringEquivOfPrime F hp hc).symm
-  have h1 : (e.toRingHom.comp (σ.toRingHom.comp e.symm.toRingHom)) = RingHom.id _ :=
-    RingHom.ext_zmod _ _
-  ext x
-  have h2 := congrArg (fun f : ZMod (Nat.card F) →+* ZMod (Nat.card F) => f (e x)) h1
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
-    RingEquiv.symm_apply_apply, RingHom.id_apply] at h2
-  exact e.injective h2
 
 theorem conjAut_eq_one_of_scalar {F : Type} [Field F] (A : GL (Fin 3) F) {b : F}
     (hb : ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = b • (1 : Matrix (Fin 3) (Fin 3) F)) :
@@ -58,7 +46,7 @@ theorem not_isType419_of_conjAut_fixed {F : Type} [Field F] [Finite F] (A : GL (
     (T : Subgroup (SpecialLinearGroup (Fin 3) F)) (θ : T →* K) (hθ : Function.Surjective θ)
     (hker : ∀ t : T, θ t = 1 → (t : SpecialLinearGroup (Fin 3) F) ∈ scalars 3 F)
     (hfix : ∀ t : T, conjAut 3 F A (proj 3 F t) = proj 3 F t) : False := by
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (le_refl (3 : ℕ)) (A ^ 3)).mp hA3
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl (3 : ℕ)) (A ^ 3)).mp hA3
   have hA3m : ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ^ 3 =
       (u : F) • (1 : Matrix (Fin 3) (Fin 3) F) := by
     have h2 := congrArg Units.val hu
@@ -248,7 +236,7 @@ theorem k419OneFieldPSL_of_pin (hpin : K419PinPSL) : K419OneFieldPSL := by
         exact ⟨e, σ, fun h => h1 (by rw [h, map_one])⟩
     have hlist : IsList46 (projectiveSL n F) :=
       CFSG.RankThree.PartTwo.Sec21.Item223PrintProof.isList46_of_mulEquiv e h46
-    exact hσ (HeringOF.ringEquiv_eq_one_of_prime_card (hpin n F hn4 hlist) σ)
+    exact hσ (ringEquiv_eq_one_of_prime_card (hpin n F hn4 hlist) σ)
 
 theorem k419OneFieldSL_of_pin (hpin : K419PinSL) : K419OneFieldSL := by
   intro G _ _ L hL h46 n F _ _ hn x a hx3 hxa hxk haL ha3 haC hdiag K hKle hKc ht
@@ -267,7 +255,7 @@ theorem k419OneFieldSL_of_pin (hpin : K419PinSL) : K419OneFieldSL := by
         exact ⟨e, σ, fun h => h1 (by rw [h, map_one])⟩
     have hlist : IsList46 (SpecialLinearGroup (Fin n) F) :=
       CFSG.RankThree.PartTwo.Sec21.Item223PrintProof.isList46_of_mulEquiv e h46
-    exact hσ (HeringOF.ringEquiv_eq_one_of_prime_card (hpin n F hn4 hlist) σ)
+    exact hσ (ringEquiv_eq_one_of_prime_card (hpin n F hn4 hlist) σ)
 
 end Final
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Frame
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,28 +17,6 @@ set_option linter.unusedSectionVars false
 section CardNine
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_card_nine {X H : Subgroup G} (hX : Nat.card X = 9) (hH : H ≤ X) {y z : G}
-    (hy : y ∈ H) (hyo : orderOf y = 3) (hz : z ∈ H) (hzy : z ∉ zpowers y) : H = X := by
-  have hXf : Finite X := Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
-  have hHf : Finite H := Finite.of_injective (Subgroup.inclusion hH) (Subgroup.inclusion_injective hH)
-  have h1 : Nat.card H ∣ 9 := hX ▸ Subgroup.card_dvd_of_le hH
-  have h3 : Nat.card (zpowers y) = 3 := by rw [Nat.card_zpowers, hyo]
-  have h2 : 3 ∣ Nat.card H := h3 ▸ Subgroup.card_dvd_of_le (zpowers_le.2 hy)
-  have h5 : Nat.card H = 3 ∨ Nat.card H = 9 := by
-    have : Nat.card H ∈ Nat.divisors 9 := Nat.mem_divisors.2 ⟨h1, by norm_num⟩
-    have hd : Nat.divisors 9 = {1, 3, 9} := by decide
-    rw [hd] at this
-    simp only [Finset.mem_insert, Finset.mem_singleton] at this
-    rcases this with h | h | h
-    · rw [h] at h2; omega
-    · exact Or.inl h
-    · exact Or.inr h
-  rcases h5 with h | h
-  · exfalso
-    have : zpowers y = H := Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hy) (by rw [h3, h])
-    exact hzy (this ▸ hz)
-  · exact Subgroup.eq_of_le_of_card_ge hH (by rw [hX, h])
 
 theorem eq_zpowers_of_card_nine {X H : Subgroup G} (hX : Nat.card X = 9) (hH : H ≤ X) {y b : G}
     (hy : y ∈ H) (hyo : orderOf y = 3) (hb : b ∈ X) (hbH : b ∉ H) : H = zpowers y := by
@@ -157,7 +138,7 @@ theorem PA11.conj_mem_X {p : G} (hpN : p ∈ normalizer (a.L₁ : Set G)) (hpx :
     exact one_mem _
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h3 : orderOf b = 3 := orderOf_eq_prime (a.frame.exp_three hb) h1
-    refine a.X_three _ (Subgroup.mem_inf.2 ⟨?_, mem_Cen.2 ?_⟩) (by rw [orderOf_conj_eq, h3])
+    refine a.X_three _ (Subgroup.mem_inf.2 ⟨?_, mem_Cen.2 ?_⟩) (by rw [Monster.GMS.orderOf_conj_aux, h3])
     · exact (mem_normalizer_iff.1 hpN b).1 (a.frame.X_mem_N hb)
     · have hpx' : Commute p a.x := hpx
       have hbx : Commute b a.x := a.frame.X_comm hb

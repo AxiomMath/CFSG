@@ -2,7 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.Sp8CzSound
 public import Certificates.Kernel.Misc.Sp8Cz.Checks
-public import Certificates.Certificate899103
+import Certificates.Kernel.Misc.Sp8Syl3.Final
 
 public section
 
@@ -23,7 +23,7 @@ theorem cz5_l1 : List.Forall₂ EncS l1S (l1N REC) := by
 
 theorem cert899105_ok : czChk899105 = true ∧ colChk899105 = true ∧ e0cChk899105 = true ∧
     hypChk899105 = true ∧ f1Chk899105 = true ∧ e9Chk899105 = true := by
-  have htab := tab_e0_of Certificates.certificate899103.2.1
+  have htab := tab_e0_of Sp8Syl3.cert899103_ok.2.1
   have g0 : EncS z0S (REC 0) := cz5_gens 0 (by norm_num)
   have g1 : EncS z1S (REC 1) := cz5_gens 1 (by norm_num)
   have g2 : EncS z2S (REC 3) := cz5_gens 3 (by norm_num)

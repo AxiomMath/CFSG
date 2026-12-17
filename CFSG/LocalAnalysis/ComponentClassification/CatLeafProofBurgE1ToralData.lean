@@ -195,7 +195,7 @@ theorem pPrimeCore_toralCentralizer_E8
     [Finite K] (hK : ringChar K ≠ 2) {b : Fin (Tag.rank .E8) → Kˣ}
     (hb : ∀ i, b i = 1 ∨ b i = -1) (hb1 : b ≠ 1) :
     pPrimeCore 2 (toralCentralizer .E8 K b) = ⊥ := by
-  refine pPrimeCore_toralCentralizer_of_orbitCheck hK e8SignOrbit_check
+  refine pPrimeCore_toralCentralizer_of_orbitCheck hK CertificateChecks.Batch3952.e8SignOrbit_check_0
     (fun ρ hρ hne => ?_) hb hb1
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ

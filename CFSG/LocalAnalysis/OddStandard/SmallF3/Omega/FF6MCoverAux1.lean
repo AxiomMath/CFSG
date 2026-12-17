@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLayer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFTransLayer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBXsub
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
 
 public section
 
@@ -15,28 +16,6 @@ open Subgroup CFSG.Blueprint
 
 variable {A B : Type} [Group A] [Group B] {ρ : A →* B}
 
-private theorem ff6m_twoRes_aux (hρ : OddCentralCover ρ) :
-    (twoRes (⊤ : Subgroup A)).map ρ = twoRes (⊤ : Subgroup B) := by
-  unfold twoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext b
-  constructor
-  · rintro ⟨a, ⟨-, haodd⟩, rfl⟩
-    exact ⟨Subgroup.mem_top _, haodd.of_dvd_nat (orderOf_map_dvd ρ a)⟩
-  · rintro ⟨-, hbodd⟩
-    obtain ⟨a, ha⟩ := hρ.surjective b
-    refine ⟨a, ⟨Subgroup.mem_top _, ?_⟩, ha⟩
-    have hker : a ^ orderOf b ∈ ρ.ker := by
-      rw [MonoidHom.mem_ker, map_pow, ha, pow_orderOf_eq_one]
-    have hpow : (a ^ orderOf b) ^ Nat.card ρ.ker = 1 :=
-      orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard ρ.ker hker)
-    have hdvd : orderOf a ∣ orderOf b * Nat.card ρ.ker := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [pow_mul]
-      exact hpow
-    exact (hbodd.mul hρ.odd_card_ker).of_dvd_nat hdvd
-
 private theorem ff_twoPrimeRes_top_normal {H : Type} [Group H] :
     (twoPrimeRes (⊤ : Subgroup H)).Normal := by
   rw [Subgroup.normal_iff_map_conj_eq]
@@ -44,18 +23,6 @@ private theorem ff_twoPrimeRes_top_normal {H : Type} [Group H] :
   have h := ff_map_twoPrimeRes (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     (⊤ : Subgroup H)
   rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
-
-private theorem ff_odd_card_of_forall_odd_order {H : Type} [Group H] [Finite H]
-    (h : ∀ x : H, Odd (orderOf x)) : Odd (Nat.card H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne : ¬ Even (Nat.card H) := by
-    intro he
-    rw [even_iff_two_dvd] at he
-    obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 he
-    have hodd := h y
-    rw [hy] at hodd
-    exact (by norm_num : ¬ Odd (2 : ℕ)) hodd
-  exact Nat.not_even_iff_odd.mp hne
 
 theorem ff6m_cover_layer [Finite A] (hρ : OddCentralCover ρ) (E : Subgroup B) [E.Normal]
     (hE : IsSimpleGroup ↥E) (hnc : ∃ a b : ↥E, a * b ≠ b * a) (hev : 2 ∣ Nat.card ↥E)

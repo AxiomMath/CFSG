@@ -14,7 +14,7 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 theorem center_eq_bot_of_sp62 {Kb : Type} [Group Kb] (hK : StatedClassicalModel Kb .PSp 3 2 1) :
     Subgroup.center Kb = ⊥ := by
-  have hsimple : IsSimpleGroup Kb := Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hK
+  have hsimple : IsSimpleGroup Kb := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hK
   have hcard : Nat.card Kb = 1451520 :=
     Blueprint.LieModel.card_psp_three_two (Or.inl ⟨by decide, hK⟩)
   rcases (Subgroup.center Kb).normal_of_characteristic.eq_bot_or_eq_top with h | h

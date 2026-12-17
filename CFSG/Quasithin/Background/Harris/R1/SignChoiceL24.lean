@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.R1.SignChoiceMod
 public import CFSG.Quasithin.Background.Harris.R1.Invol
 public import CFSG.Quasithin.Background.Harris.R1.CoxA5
 public import CFSG.Quasithin.Background.Harris.R1.SignChoiceFin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -171,7 +172,7 @@ theorem IsSignChoice.pair_sq (hz : z ∈ Zs) {i₀ j₀ : Ω} (hij₀ : i₀ ≠
     rw [hinv1, hinv2]; group
   rw [e1, hs1, hs2]
   have hζ1 : ζ * C.zf ω' = C.zf ω' * ζ := C.Zs_central (C.zf_mem_U ω') hζ |>.symm
-  have hcomm := F112J2.commutator_mul_central (a := C.zf ω) (b := C.zf ω') (ε := ζ) (δ := ζ')
+  have hcomm := commutator_mul_mul (t := C.zf ω) (t' := C.zf ω') (u := ζ) (w := ζ')
     (C.Zs_central (C.zf_mem_U ω') hζ |>.symm)
     (C.Zs_central (F112J2.Zs_le_vBeta K1 L2 S Zs hζ') hζ |>.symm)
     (C.Zs_central (C.zf_mem_U ω) hζ' |>.symm)
@@ -231,7 +232,7 @@ theorem exists_b (e : Fin 5 ≃ Ω) (hΩ : Fintype.card Ω = 5) (hL24 : IsL2Quot
   have hact3 : C.D.act ⟨b₁ * b₁ * b₁, signStab_le C σ hb3⟩ = 1 := by
     have : (⟨b₁ * b₁ * b₁, signStab_le C σ hb3⟩ : ↥K1) =
         ⟨b₁, hb₁K⟩ * ⟨b₁, hb₁K⟩ * ⟨b₁, hb₁K⟩ := rfl
-    rw [this, map_mul, map_mul, hact, ← map_mul, ← map_mul, pb_cube, map_one]
+    rw [this, map_mul, map_mul, hact, ← map_mul, ← map_mul, CFSG.Quasithin.J2Cz.pb_cube, map_one]
   have hZ := mem_Zs_of_act_eq_one C hΩ hL24 hz hz1 hσ hcen hQK hb3 hact3
   rcases Zs_cases C hz hz1 hZ with h1 | h1
   · exact ⟨b₁, hb₁, h1, hact⟩
@@ -266,7 +267,7 @@ theorem exists_a_b (e : Fin 5 ≃ Ω) (hΩ : Fintype.card Ω = 5) (hL24 : IsL2Qu
   have hab : (a₁ * b) ^ 5 ∈ signStab C σ := (signStab C σ).pow_mem ((signStab C σ).mul_mem ha₁ hb) 5
   have hactab : C.D.act ⟨(a₁ * b) ^ 5, signStab_le C σ hab⟩ = 1 := by
     have : (⟨(a₁ * b) ^ 5, signStab_le C σ hab⟩ : ↥K1) = (⟨a₁, ha₁K⟩ * ⟨b, hbK⟩) ^ 5 := rfl
-    rw [this, map_pow, map_mul, hacta, hactb, ← map_mul, ← map_pow, pab_five, map_one]
+    rw [this, map_pow, map_mul, hacta, hactb, ← map_mul, ← map_pow, CFSG.Quasithin.J2Cz.papb_pow_five, map_one]
   have hZ := mem_Zs_of_act_eq_one C hΩ hL24 hz hz1 hσ hcen hQK hab hactab
   rcases Zs_cases C hz hz1 hZ with h1 | h1
   · exact ⟨a₁, b, ha₁, hb, ha₁sq, hb3, h1, hacta, hactb⟩

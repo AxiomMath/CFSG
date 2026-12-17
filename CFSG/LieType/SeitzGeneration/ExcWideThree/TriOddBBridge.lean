@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddJ
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Outer.OddCore
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+public import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,11 +18,6 @@ open scoped MatrixGroups
 section Prelim
 
 variable {X : Type} [Field X] [Finite X]
-
-theorem triOdd_two_le_pow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) : 2 ≤ ℓ ^ f :=
-  calc 2 ≤ ℓ := hℓ.two_le
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
 
 omit [Finite X] in
 theorem triOdd_ringChar_ne_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)

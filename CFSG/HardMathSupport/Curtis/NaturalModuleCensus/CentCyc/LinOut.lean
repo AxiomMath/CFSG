@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Cells
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.LinBar
 import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -22,7 +23,7 @@ theorem outPChain_a_tf {X : Type} [Group X] {p : â„•} (hp : p.Prime) (hp5 : 5 â‰
   cases d with
   | A r q =>
     have hq2 : q.p = 2 := hPd
-    have hm := CFSG.AGLEmbedding.statedClassicalModel_of_typeA hv e
+    have hm := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hq2] at hm
     have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1

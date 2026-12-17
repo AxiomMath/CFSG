@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bMeasure
 import Mathlib.Combinatorics.Colex
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -55,14 +57,6 @@ theorem levTwoS3bK_testBit_sum {α : Type*} [DecidableEq α] (f : α → ℕ)
   rw [← Nat.mem_bitIndices, ← List.mem_toFinset, h2, Finset.mem_map]
   simp [hf.eq_iff]
 
-theorem levTwoS3bK_e8_blt_land (m p : ℕ) :
-    Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 p)) = m.testBit p := by
-  have h : Nat.land m (Nat.shiftLeft 1 p) = m &&& 2 ^ p := by
-    rw [← Nat.one_shiftLeft]
-    rfl
-  rw [h, Nat.and_two_pow]
-  cases m.testBit p <;> simp; rfl
-
 theorem levTwoS3bK_e8_walk_iff (m : ℕ) : ∀ (v : List ℤ) (p : ℕ),
     levTwoS3bK_e8_walk m v p = true ↔
       ∀ j (h : j < v.length), 0 ≤ v[j] ∧ (v[j] ≠ 0 → m.testBit (p + j) = true)
@@ -71,7 +65,7 @@ theorem levTwoS3bK_e8_walk_iff (m : ℕ) : ∀ (v : List ℤ) (p : ℕ),
     have ih := levTwoS3bK_e8_walk_iff m v (p + 1)
     change (decide (0 ≤ x) && (x == 0 || Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 p))) &&
       levTwoS3bK_e8_walk m v (p + 1)) = true ↔ _
-    rw [levTwoS3bK_e8_blt_land, Bool.and_eq_true, Bool.and_eq_true, ih]
+    rw [KC.CoPair.blt_land_shiftLeft, Bool.and_eq_true, Bool.and_eq_true, ih]
     simp only [decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq, List.length_cons]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3⟩ j hj
@@ -146,7 +140,7 @@ theorem levTwoS3bK_e8_condW_eq (m : ℕ) (l : List ℤ) (hl : l.length = 8) :
         List.getD_eq_getElem _ _ (htj j hj)]
       simp only [Nat.cast_one, one_mul, neg_one_mul]
       ring)
-  have hb : Nat.blt 0 (Nat.land m 1) = m.testBit 0 := levTwoS3bK_e8_blt_land m 0
+  have hb : Nat.blt 0 (Nat.land m 1) = m.testBit 0 := KC.CoPair.blt_land_shiftLeft m 0
   rw [levTwoS3bK_e8_condW, w0, w1, w2, w3, hb, levTwoS3bK_e8_cond]
   simp only [levTwoS3bK_e8_condES]
   cases m.testBit 0 <;> simp [Bool.or_assoc]

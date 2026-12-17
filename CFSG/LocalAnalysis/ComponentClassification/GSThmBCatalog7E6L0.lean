@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Grp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4F2Model
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ theorem map_conj_innFix {α x : MulAut K₀} (hx : x ∈ centralizer ({α} : Set
     (MulAut.conj x).injective])
   rintro _ ⟨y, ⟨hyI, hyC⟩, rfl⟩
   refine ⟨?_, ?_⟩
-  · exact (inn_normal (G := K₀)).conj_mem _ hyI x
+  · exact (mulAut_conj_range_normal (K := K₀)).conj_mem _ hyI x
   · change x * y * x⁻¹ ∈ centralizer ({α} : Set (MulAut K₀))
     exact mul_mem (mul_mem hx hyC) (inv_mem hx)
 
@@ -51,7 +52,7 @@ theorem le_normalizer_L0 (α : MulAut K₀) :
   have : Finite (MulAut K₀) := Finite.of_injective (fun φ : MulAut K₀ => (φ : K₀ → K₀))
     (fun φ ψ h => MulEquiv.ext (congrFun h))
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have h : (Cat8.L0 K₀ α).map (MulAut.conj x).toMonoidHom = Cat8.L0 K₀ α := by
     rw [Cat8.L0, Subgroup.map_commutator, map_conj_innFix hx.2]
@@ -77,7 +78,7 @@ variable {K : Type} [Field K]
 
 theorem center_P_eq_one [Finite K] (hodd : Odd (Nat.card K)) {z : StatedProj (StatedSp 2 K)}
     (hz : z ∈ center (StatedProj (StatedSp 2 K))) : z = 1 := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hq3 : 3 ≤ Nat.card K := by
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     obtain ⟨k, hk⟩ := hodd
@@ -105,30 +106,6 @@ theorem center_P_eq_one [Finite K] (hodd : Odd (Nat.card K)) {z : StatedProj (St
       simp [hX, hY, blk, trx, try', diag2, Matrix.mul_apply, Fin.sum_univ_two] at this
       exact h2 (by linear_combination this)
 
-theorem commutator_fix_eq_map (θ : MulAut (StatedSp 2 K))
-    {α : MulAut (StatedProj (StatedSp 2 K))} (hθα : ∀ g, α (proj 2 K g) = proj 2 K (θ g))
-    (hperf : Group.IsPerfect (fixOf θ)) :
-    ⁅fixOf α, fixOf α⁆ = (fixOf θ).map (proj 2 K) := by
-  have hfix : ∀ x ∈ fixOf α, ∃ g, proj 2 K g = x ∧ θ g * g⁻¹ ∈ spScalars 2 K := by
-    intro x hx
-    obtain ⟨g, rfl⟩ := proj_surjective x
-    refine ⟨g, rfl, ?_⟩
-    rw [← ker_proj, MonoidHom.mem_ker, map_mul, map_inv, ← hθα, mem_fixOf.mp hx, mul_inv_cancel]
-  apply le_antisymm
-  · rw [commutator_le]
-    intro x hx y hy
-    obtain ⟨g, rfl, hg⟩ := hfix x hx
-    obtain ⟨h, rfl, hh⟩ := hfix y hy
-    refine ⟨⁅g, h⁆, ?_, map_commutatorElement _ _ _⟩
-    exact fix_commutator (fun z hz => mem_center_of_mem_spScalars hz) θ.toMonoidHom hg hh
-  · have hc : ⁅fixOf θ, fixOf θ⁆ = fixOf θ := by
-      have h := congrArg (Subgroup.map (fixOf θ).subtype) hperf.commutator_eq_top
-      rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-        Subgroup.range_subtype] at h
-      exact h
-    rw [← hc, Subgroup.map_commutator]
-    exact commutator_mono (map_fixOf_le θ hθα) (map_fixOf_le θ hθα)
-
 theorem L0_eq_map [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 K)
     (hperf : Group.IsPerfect (fixOf (conjSp 2 K A))) :
     Cat8.L0 (StatedProj (StatedSp 2 K)) (conjAut 2 K A) =
@@ -146,7 +123,7 @@ theorem card_L0 [Finite K] (hodd : Odd (Nat.card K)) (A : gsp 2 K)
     fun z hz => center_P_eq_one hodd hz
   rw [L0_eq_map hodd A hperf, Subgroup.card_map_of_injective
     (fun g h hgh => conj_injective_of_center hc hgh)]
-  exact card_map_fixOf_mul_two (two_ne_zero_of_odd_card hodd) _ (fun z hz => conjSp_scalar A hz)
+  exact card_map_fixOf_mul_two (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd) _ (fun z hz => conjSp_scalar A hz)
 
 end Cat7E6
 

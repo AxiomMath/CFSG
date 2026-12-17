@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31HSBase
 public import CFSG.RankThree.Native.HSMcLOuter
 public import CFSG.Quasithin.Vol2.KGFactC31Fix
+import Certificates.Kernel.KGC31HS.Facts7219
 
 public section
 
@@ -14,9 +15,9 @@ open CFSG.Open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.T
 
 theorem centralizer_b0_eq :
     Subgroup.centralizer ({elt [1]} : Set G₀) = caGroup := by
-  obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 c_treeA
-  have h := card_centralizer_le_of_conj_list hL (nodup_of_keysDistinct hL c_keysA) hconj
-  rw [Array.length_toList, c_sizeA, card_G₀] at h
+  obtain ⟨hL, hconj⟩ := conj_of_tree rep_b0 CertificateChecks.KernelKGC31HS.treeA
+  have h := card_centralizer_le_of_conj_list hL (nodup_of_keysDistinct hL CertificateChecks.KernelKGC31HS.keysA) hconj
+  rw [Array.length_toList, CertificateChecks.KernelKGC31HS.sizeA, card_G₀] at h
   refine (Subgroup.eq_of_le_of_card_ge caGroup_le ?_).symm
   rw [card_caGroup]
   omega
@@ -84,7 +85,7 @@ theorem card_le_cosetCount
       (q := fun c => decide (c * permA = permA * c ∧ P (r * c))) (fun T g hT hg => ?_),
       countP_eq_of_forall₂ forall₂_cbT
       (q := fun c => decide (c * permA = permA * c ∧ P (r * c))) (fun T g hT hg => ?_)]
-    · rw [Bool.and_eq_true, commT, tblEq_iff_eq (Rep.compT rep_b0' hT) (Rep.compT hT rep_b0'),
+    · rw [Bool.and_eq_true, commT, KS.Tbl.tblEq_iff_eq (Rep.compT rep_b0' hT) (Rep.compT hT rep_b0'),
         hfP _ _ (Rep.compT hr hT), decide_eq_true_iff]
       exact ⟨fun h => ⟨h.1.symm, h.2⟩, fun h => ⟨h.1.symm, h.2⟩⟩
     · have hc : g * permA = permA * g := by
@@ -93,7 +94,7 @@ theorem card_le_cosetCount
       rw [hfP _ _ (Rep.compT hr hT), decide_eq_true_iff]
       exact ⟨fun h => ⟨hc, h⟩, fun h => h.2⟩
   · intro T g hT
-    rw [Bool.and_eq_true, commT, tblEq_iff_eq (Rep.compT rep_b0' hT) (Rep.compT hT rep_b0'),
+    rw [Bool.and_eq_true, commT, KS.Tbl.tblEq_iff_eq (Rep.compT rep_b0' hT) (Rep.compT hT rep_b0'),
       hfP _ _ (Rep.compT hr hT)]
     exact ⟨fun h => ⟨h.1.symm, h.2⟩, fun h => ⟨h.1.symm, h.2⟩⟩
   · exact fun g h => h.1

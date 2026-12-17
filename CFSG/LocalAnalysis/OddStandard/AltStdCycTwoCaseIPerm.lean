@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoCaseI
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalInvolutionOddCore
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,7 +43,7 @@ private theorem uniform_of_comm_fix {σ s : Perm (Fin n)} (hσ2 : σ * σ = 1) (
         have h2 : σ * swap (σ i₀) (σ j) = swap i₀ j * σ := by
           rw [mul_swap_eq_swap_mul, hσσ, hσσ]
         have hcomm : swap i₀ j * swap (σ i₀) (σ j) = swap (σ i₀) (σ j) * swap i₀ j :=
-          swap_mul_swap_comm hi₀.symm hej.symm hje hj.symm
+          CFSG.LieType.Universal.Unitary.swap_mul_swap_comm hi₀.symm hej.symm hje hj.symm
         calc swap i₀ j * swap (σ i₀) (σ j) * σ = swap (σ i₀) (σ j) * swap i₀ j * σ := by
               rw [hcomm]
           _ = swap (σ i₀) (σ j) * (σ * swap (σ i₀) (σ j)) := by rw [mul_assoc, ← h2]
@@ -207,7 +208,7 @@ theorem fix_of_mem_oddNormal {t : Perm (Fin n)} (ht2 : t * t = 1) (ht1 : t ≠ 1
       ↥((⊤ : Subgroup (Perm (Fin n))) ⊓ centralizer ({t} : Set (Perm (Fin n))))) ∈
       CFSG.oddCore
         ↥((⊤ : Subgroup (Perm (Fin n))) ⊓ centralizer ({t} : Set (Perm (Fin n)))) :=
-    ComponentClassification.SmallLocal.le_oddCore_of_normal_odd hnorm hodd
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
       (Subgroup.mem_subgroupOf.2 hd)
   refine ⟨fun i hi => ComponentClassification.SymmetricLocal.oddCore_apply_eq_self
     inf_le_right (inf_le_inf_right _ le_top) htt hdO hi, fun h3 => ?_⟩

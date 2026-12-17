@@ -1,8 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcU6Cert
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcQuot
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClasses
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.LocalComp.ExcU6.Bind
+import Certificates.Kernel.LocalComp.ExcU6.FactsD
+import Certificates.Kernel.LocalComp.ExcU6.FactsR
+import Certificates.Kernel.UnitarySix.ChainFacts
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcU6Inputs
 
 public section
 
@@ -28,11 +34,11 @@ theorem ne_one_of_fixCount {g : Equiv.Perm (Fin 693)} (h : fixCount g ≠ 693) :
 
 theorem point_facts :
     x2 ∈ uA ∧ x3 ∈ uA ∧ fixCount x2 = 53 ∧ fixCount x3 = 21 ∧ fixCount j1 = 181 := by
-  have h := census_point_check
+  have h := CertificateChecks.KernelLC.ExcU6.point_check
   simp only [censusPointCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  exact ⟨(aQ.sift_eq_true_iff_mem_original aQ_valid _).1 h1,
-    (aQ.sift_eq_true_iff_mem_original aQ_valid _).1 h2, h3, h4, h5⟩
+  exact ⟨(aQ.sift_eq_true_iff_mem_original CertificateChecks.KernelU6.AQ.valid _).1 h1,
+    (aQ.sift_eq_true_iff_mem_original CertificateChecks.KernelU6.AQ.valid _).1 h2, h3, h4, h5⟩
 
 theorem fixCount_j :
     fixCount j1 = 181 ∧ fixCount j2 = 53 ∧ fixCount j3 = 21 := by
@@ -218,7 +224,7 @@ theorem chain_facts :
     ValidSchreier s2Q ∧ s2Q.orderCertificate = 16384 ∧ ValidSchreier s3Q ∧
       s3Q.orderCertificate = 4096 ∧ (∀ g ∈ s2Gens, g * x2 = x2 * g) ∧
       ∀ g ∈ s3Gens, g * x3 = x3 * g := by
-  have h := census_chain_check
+  have h := CertificateChecks.KernelLC.ExcU6.chain_check
   simp only [censusChainCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     schreierPermEq_eq_true_iff] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -286,14 +292,9 @@ theorem sylow_cover :
   rw [fixCount_eq_ncard]
   exact h6 r hr
 
-theorem zip_map_self {α β : Type*} (f : α → β) :
-    ∀ l : List α, l.zip (l.map f) = l.map fun a => (a, f a)
-  | [] => rfl
-  | a :: l => by simp [zip_map_self f l]
-
 theorem size_facts :
     ∀ r ∈ sReps, (fixCount r = 53 → 2 ≤ sSize r) ∧ (fixCount r = 21 → 8 ≤ sSize r) := by
-  have h := census_size_check
+  have h := CertificateChecks.KernelLC.ExcU6.size_check
   have e : sReps.zip (repSizes 693 (listTables sGens) (listTables (sGens.map (·⁻¹)))
       (sReps.map toTable) 100) = sReps.map fun r => (r, sSize r) := by
     rw [repSizes, List.map_map, zip_map_self]
@@ -309,7 +310,7 @@ theorem size_facts :
 theorem reps_facts :
     (∀ u ∈ s2, orderOf u = 2 → ∃ r ∈ r2Reps, ∃ c ∈ s2, u = c * r * c⁻¹) ∧
       ∀ u ∈ s3, orderOf u = 2 → ∃ r ∈ r3Reps, ∃ c ∈ s3, u = c * r * c⁻¹ := by
-  have h := census_cover_check
+  have h := CertificateChecks.KernelLC.ExcU6.cover_check
   simp only [censusCoverCheck, Bool.and_eq_true, List.all_eq_true, List.mem_map,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -349,7 +350,7 @@ theorem deriv_facts :
     (∀ r ∈ sReps, r ≠ j1 → ∃ st, derivCheck [] [j1, r] st = true) ∧
       (∀ r ∈ r2Reps, r ≠ x2 → ∃ st, derivCheck [181] [x2, r] st = true) ∧
       ∀ r ∈ r3Reps, r ≠ x3 → ∃ st, derivCheck [181, 53] [x3, r] st = true := by
-  have h := census_deriv_check
+  have h := CertificateChecks.KernelLC.ExcU6.deriv_check
   simp only [censusDerivCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨exists_deriv_of_zip h1 h4, exists_deriv_of_zip h2 h5, exists_deriv_of_zip h3 h6⟩
@@ -360,22 +361,6 @@ theorem isPGroup_of_sq {X : Subgroup (Equiv.Perm (Fin 693))} (h : ∀ p ∈ X, p
   intro g
   rw [pow_one]
   exact Subtype.ext (h g g.2)
-
-theorem exists_conj_le_of_card_le {G : Type*} [Group G] [Finite G] {S : Subgroup G}
-    (hS : IsPGroup 2 S) (hmax : ∀ R : Subgroup G, IsPGroup 2 R → Nat.card R ≤ Nat.card S)
-    {X : Subgroup G} (hX : IsPGroup 2 X) : ∃ c : G, ∀ x ∈ X, c * x * c⁻¹ ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hXR⟩ := hX.exists_le_sylow
-  obtain ⟨R₂, hSR⟩ := hS.exists_le_sylow
-  have hR₂ : (R₂ : Subgroup G) = S :=
-    (Subgroup.eq_of_le_of_card_ge hSR (hmax R₂ R₂.isPGroup)).symm
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G R R₂
-  refine ⟨c, fun x hx => ?_⟩
-  have h2 : c * x * c⁻¹ ∈ ((c • R : Sylow 2 G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact ⟨x, hXR hx, rfl⟩
-  rw [hc, hR₂] at h2
-  exact h2
 
 theorem exists_conj_le_of_card_le' {K S X : Subgroup (Equiv.Perm (Fin 693))} (hSK : S ≤ K)
     (hS : IsPGroup 2 S)

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoCoordinateSemilinear
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -104,14 +105,6 @@ theorem coordinate_inner_value (K : Type v) [Field K] [Finite K]
     coordinateSemilinearAction_inl, coordinatePGLAction_toPGL]
   rfl
 
-theorem congr_conj {A : Type u} {B : Type v} [Group A] [Group B]
-    (e : A ≃* B) (x : A) :
-    (MulAut.congr e) (MulAut.conj x) = MulAut.conj (e x) := by
-  apply MulEquiv.ext
-  intro y
-  change e (x * e.symm y * x⁻¹) = e x * y * (e x)⁻¹
-  simp only [map_mul, map_inv, e.apply_symm_apply]
-
 theorem coordinateEquivAut_symm_conj (K : Type v) [Field K] [Finite K]
     (x : coordinateG K) :
     (coordinateEquivAut K).symm (MulAut.conj x) = coordinateSocleInclusion K x := by
@@ -119,7 +112,7 @@ theorem coordinateEquivAut_symm_conj (K : Type v) [Field K] [Finite K]
       MulAut.conj ((pslEquivCoordinateG K).symm x) := by
     apply (MulAut.congr (pslEquivCoordinateG K)).injective
     rw [(MulAut.congr (pslEquivCoordinateG K)).apply_symm_apply,
-      congr_conj, (pslEquivCoordinateG K).apply_symm_apply]
+      congr_conj_eq, (pslEquivCoordinateG K).apply_symm_apply]
   apply Subtype.ext
   change (semilinearEquivCoordinateE K ((semilinearEquivAut K).symm
     ((MulAut.congr (pslEquivCoordinateG K)).symm (MulAut.conj x)))).val = x.val
@@ -153,7 +146,7 @@ theorem generalizedFitting_semilinear_model_of_equiv {Γ : Type u} [Group Γ] [F
     intro l
     have hinner : a l.val = MulAut.conj l := MulAut.conjNormal_val
     change (c.symm ((MulAut.congr θ) (a l.val))).val = (θ l).val
-    rw [hinner, congr_conj]
+    rw [hinner, congr_conj_eq]
     exact congrArg Subtype.val (coordinateEquivAut_symm_conj K (θ l))
   have hmap : L.map ρ = (coordinateG K).subgroupOf (coordinateE K) := by
     apply le_antisymm

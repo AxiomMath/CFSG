@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -15,7 +18,7 @@ theorem glaPPrimeCore_eq_bot_of_quasisimple {S : Type*} [Group S] [Finite S]
     (hq : CFSG.Open.IsQuasisimple S) (hz : ∀ z : S, z ∈ Subgroup.center S → z ^ 3 = 1)
     (h3 : 3 ∣ Nat.card S) : GLAPPrimeCore 3 S = ⊥ := by
   have hcop := coprime_card_gLAPPrimeCore_aux 3 S
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (GLAPPrimeCore 3 S) with h | h
   · rw [eq_bot_iff]
     intro n hn
@@ -81,11 +84,11 @@ theorem gap510_Centre_holds : LocalBalance.Lemma510Ns.Gap510_Centre := by
   refine ⟨hZS, ?_⟩
   rintro y ⟨-, ⟨y', hy', rfl⟩⟩
   let e := barEquivOfCore hO
-  have hQ : CFSG.Open.IsQuasisimple (barOf 3 S) := isQuasisimple_open_of_mulEquiv e.symm hqS
+  have hQ : CFSG.Open.IsQuasisimple (barOf 3 S) := Open.IsQuasisimple.of_mulEquiv e.symm hqS
   have h1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥S) y' ∈ Subgroup.center (barOf 3 S) :=
-    pCore_le_center Nat.prime_three hQ hy'
+    GL83.I243.pCore_le_center Nat.prime_three hQ hy'
   have h2 : y' ∈ Subgroup.center ↥S := by
-    have := mem_center_of_mulEquiv e.symm h1
+    have := mem_center_map e.symm h1
     have h3 : e.symm (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S) y') = y' := by
       rw [MulEquiv.symm_apply_eq]
       exact (barEquivOfCore_apply hO y').symm

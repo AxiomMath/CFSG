@@ -33,7 +33,7 @@ theorem LocCommuteAt.of_le [Finite G] (h : LocCommuteAt K z) {L M : Subgroup G} 
     (hL : L ∈ conjClass3 K) (hM : M ∈ conjClass3 K) (hl : IsClassicalMember3 L l)
     (hm : IsClassicalMember3 M m) (hne : l ≠ m) (hc : l * m = m * l)
     (hMc : M ≤ Subgroup.centralizer ({l} : Set G)) : Commutes L M := by
-  obtain ⟨P, hP⟩ := exists_isSylow2In M
+  obtain ⟨P, hP⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In M
   exact h L M l m hL hM hl hm hne hc ⟨P, hP, hP.1.trans hMc⟩
 
 theorem locCommuteAt_of_not_a2Configuration [Finite G] (hz : IsClassicalMember3 K z)
@@ -216,7 +216,7 @@ theorem nbhd_shape3_loc (hMFZ : RouteD.Gaps.FundNoncentral 3)
       refine ⟨hzX, hDbl.exact ?_⟩
       intro i ζ hi hζ huniq hzeq
       obtain ⟨R, hR, hRΦ⟩ := D.meets i
-      have hRtop : R = ⊤ := Q3Y.eq_top_of_mem_fund_sl23 hi hR
+      have hRtop : R = ⊤ := Q3W.eq_top_of_mem_fund_sl23 hi hR
       rw [hRtop, Subgroup.map_top] at hRΦ
       obtain ⟨_, ⟨L, hL, rfl⟩, hLR⟩ := hRΦ
       obtain ⟨w, hw⟩ := hΩ.classical L hL.1

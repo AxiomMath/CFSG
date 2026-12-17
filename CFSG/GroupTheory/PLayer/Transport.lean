@@ -13,7 +13,7 @@ theorem glaPLayer_fixSubgroup_congr {G H : Type*} [Group G] [Group H] [Finite G]
     {p : ℕ} (hp : p.Prime) (e : G ≃* H) (α : MulAut G) :
     GLAPLayer p (fixSubgroup (MulAut.congr e α)) =
       (GLAPLayer p (fixSubgroup α)).map (e : G →* H) := by
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α]
+  rw [LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α]
   exact (glaPLayer_map_eq_of_injective hp e.toMonoidHom e.injective _).symm
 
 theorem glaPLayer_fixSubgroup_congr_ne_bot_iff {G H : Type*} [Group G] [Group H] [Finite G]

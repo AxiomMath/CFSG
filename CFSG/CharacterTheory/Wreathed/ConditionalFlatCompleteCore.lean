@@ -93,9 +93,6 @@ theorem mul_le_mul_self_of_abs_le_one {a b : ℤ} (hb : -1 ≤ b ∧ b ≤ 1) : 
   · nlinarith
   · nlinarith [le_mul_self_int a]
 
-theorem sign_mul_self {x : ℤ} (hx : x = 1 ∨ x = -1) : x * x = 1 := by
-  rcases hx with rfl | rfl <;> norm_num
-
 theorem sign_bounds {x : ℤ} (hx : x = 1 ∨ x = -1) : -1 ≤ x ∧ x ≤ 1 := by
   rcases hx with rfl | rfl <;> norm_num
 

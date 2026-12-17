@@ -15,6 +15,8 @@ import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -64,9 +66,9 @@ theorem uc22r899_exists_elemAbelian_of_ncard_three
   have hZ : center (Bar2 L) = ⊥ := by
     rcases hLS with ⟨hX, -⟩ | ⟨hX, -⟩
     · have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
-      exact uc22p21k_center_eq_bot hL.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot hL.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hint : barImage M L ⊓ barImage M L' = ⊥ := by
     refine eq_bot_iff.2 fun q hq => ?_
     obtain ⟨m, hmL, rfl⟩ := uc22p21c_mem_barImage.1 (mem_inf.1 hq).1
@@ -127,7 +129,7 @@ theorem uc22r899_cong_of_ncard_three {D : Data G}
   have hEZ' : E ≤ R ⊓ centralizer (R : Set G) :=
     le_inf hER (hEZ R (Subgroup.map_subtype_le _) hRr hER)
   have hG : rankThreeGamma 1 r E ≤ D.M := by
-    have h3 := UC6S846.le_pRank' hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
+    have h3 := GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA₀M hA₀E) hA₀el hA₀card
     exact h77 hsig1 p hp hp2 hsp r hr hr2 hrσ E hEM hEel hEcard (by omega)
   exact hnse (h614 hsig1 r hr hr2 hrσ R hRsyl E hEZ' hEel hEcard hG)
 

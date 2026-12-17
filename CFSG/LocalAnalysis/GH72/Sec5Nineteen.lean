@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 public import CFSG.LocalAnalysis.GH72.Sec4Bar
 public import CFSG.LocalAnalysis.GH72.Sec4CStruct
 public import CFSG.LocalAnalysis.GH72.Sec5Eighteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.MaxOrderThompson
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -21,26 +24,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 section Helpers
 
 variable {G : Type*} [Group G] [Finite G]
-
-private theorem ambientMaxCardZJ_ne_bot' {t : ℕ} (ht : t.Prime) {F : Subgroup G}
-    (hF : IsPGroup t F) (hF1 : F ≠ ⊥) : CFSG.ambientMaxCardZJ F ≠ ⊥ := by
-  have : Nontrivial F := (nontrivial_iff_ne_bot F).mpr hF1
-  rw [CFSG.ambientMaxCardZJ_eq_map, CFSG.maxCardZJ_eq_orderZJ, Ne,
-    map_eq_bot_iff_of_injective _ F.subtype_injective]
-  exact CFSG.orderZJ_ne_bot_of_isPGroup ht hF
-
-private theorem eq_of_inf_normalizer_le' {t : ℕ} [Fact t.Prime] {F R : Subgroup G}
-    (hR : IsPGroup t R) (hFR : F ≤ R) (h : R ⊓ normalizer (F : Set G) ≤ F) : F = R := by
-  by_contra hne
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hU : F.subgroupOf R < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    rw [subgroupOf_eq_top] at htop
-    exact hne (le_antisymm hFR htop)
-  obtain ⟨y, hy, hyU⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hU)
-  rw [← subgroupOf_normalizer_eq hFR, mem_subgroupOf] at hy
-  exact hyU (mem_subgroupOf.mpr (h ⟨y.2, hy⟩))
 
 theorem covers_normalizer_ambientMaxCardZJ_of_isSylowOf {t : ℕ} [Fact t.Prime]
     {X T M₀ : Subgroup G} {x₁ : G} (hX2 : IsPGroup 2 X) (hXc : X ≤ centralizer (X : Set G))
@@ -72,7 +55,7 @@ theorem exists_bar_data_of_W {H W X Y A : Subgroup G} {L₁ : Subgroup (Bar H)} 
       L ⊓ L₁ = ⊥ ∧ bar H Y ≤ L ∧ bar H X ≤ L₁ ∧
       L₁ ⊔ L ⊔ normalizer ((bar H A : Subgroup (Bar H)) : Set (Bar H)) = ⊤ := by
   refine ⟨bar H W, L₁, ?_, hL₁n, hWs, hL₁s, hL₁c, by rw [inf_comm]; exact hinf,
-    G4c.bar_mono hYW, hXL₁, hΓ⟩
+    G4b.bar_mono hYW, hXL₁, hΓ⟩
   rw [← G4c.bar_sup_O hWH]
   exact hWn.map _ (QuotientGroup.mk'_surjective _)
 
@@ -185,7 +168,7 @@ theorem lemma_5_19_of
   have hQP : 𝔠.Q ≤ 𝔠.P := inf_le_left
   have hAH₀ : A ≤ 𝔠.H₀ := le_sup_right.trans 𝔠.hH₀.1
   have hAQ : A ≤ normalizer (𝔠.Q : Set G) := fun a ha =>
-    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, le_normalizer_O _ (hAH₀ ha)⟩
+    inf_normalizer_le_normalizer_inf ⟨𝔠.hP.2.2.1 ha, G4c.le_normalizer_O _ (hAH₀ ha)⟩
   have hAT : A ≤ normalizer (𝔱.T : Set G) := 𝔱.hT.2.2.1
   have hTt : IsPGroup 𝔱.t 𝔱.T := 𝔱.hT.2.1.isPGroup
   have hYE' : ¬ ρ.Y ≤ centralizer ((⁅𝔱.T, ρ.X⁆ : Subgroup G) : Set G) := fun hY =>
@@ -230,7 +213,7 @@ theorem lemma_5_19_of
   have hTJ : 𝔱.T ≤ J := hTF.trans hFJ
   have hF1 : F ≠ ⊥ := fun hF => hT1 (le_bot_iff.mp (hF ▸ hTF))
   have hJloc : CFSG.IsPLocal 𝔱.t J :=
-    ⟨_, ambientMaxCardZJ_ne_bot' 𝔱.ht.1 hFt hF1, hFt.to_le (CFSG.ambientMaxCardZJ_le F), rfl⟩
+    ⟨_, G5a.ambientMaxCardZJ_ne_bot 𝔱.ht.1 hFt hF1, hFt.to_le (CFSG.ambientMaxCardZJ_le F), rfl⟩
   have hJtop : J ≠ ⊤ := ρ.ne_top_of_isPLocal 𝔱.ht.1 𝔱.ht.2.1 hJloc
   have hJpc : Sec4Setting.PConstrainedWrt 𝔱.t A J ρ.Y :=
     (h51 J hJtop hAJ).1 hcovJ ⟨𝔱.x₁, 𝔱.hx₁.1, 𝔱.hx₁.2.1, 𝔱.T, hTJ, hTt, hAT, 𝔱.hT.2.1.le, hYT⟩
@@ -256,7 +239,7 @@ theorem lemma_5_19_of
   have hAJs : A ≤ normalizer (Js : Set G) := by
     refine le_normalizer_of_bar_le_normalizer hAJ hOJs hJsJ ?_
     rw [hJsbar]
-    exact fun a ha => mem_normalizer_sup (hF'max.2.2.1 ha) (hPmaxJ.2.2.1 ha)
+    exact fun a ha => mem_normalizer_sup' (hF'max.2.2.1 ha) (hPmaxJ.2.2.1 ha)
   have hJs'card : Nat.card (F' ⊔ bar J 𝔠.P : Subgroup (Bar J)) =
       Nat.card F' * Nat.card (bar J 𝔠.P) :=
     card_sup_of_mul_comm' hpt.symm hF'max.2.1 hPmaxJ.2.1 hF'P
@@ -272,7 +255,7 @@ theorem lemma_5_19_of
   have hFsJ : Fs ≤ J := hFsJs.le.trans hJsJ
   have hFbs : IsSylowOf 𝔱.t (bar J Fs) (F' ⊔ bar J 𝔠.P) := by
     rw [← hJsbar, CFSG.ABGLocalTools.isSylowOf_iff]
-    refine ⟨G4c.bar_mono hFsJs.le, G4c.isPGroup_bar hFsJs.isPGroup, fun hdvd => ?_⟩
+    refine ⟨G4b.bar_mono hFsJs.le, G4c.isPGroup_bar hFsJs.isPGroup, fun hdvd => ?_⟩
     exact (CFSG.ABGLocalTools.isSylowOf_iff.mp hFsJs).2.2
       (hdvd.trans (relIndex_bar_dvd (U := Fs) hJsJ))
   have hFb' : IsSylowOf 𝔱.t F' (F' ⊔ bar J 𝔠.P) := by
@@ -280,7 +263,7 @@ theorem lemma_5_19_of
     exact isSylowOf_right_of_mul_comm hpt hPmaxJ.2.1 hF'max.2.1 hF'P.symm
   obtain ⟨c, ⟨-, hcA⟩, hc⟩ := CFSG.ABGTheoremB.exists_conj_eq_of_isSylowOf_normalized_of_coprime
     Nat.prime_two 𝔱.ht.1 (G4c.isPGroup_bar hA2)
-    (fun a ha => mem_normalizer_sup (hF'max.2.2.1 ha) (hPmaxJ.2.2.1 ha))
+    (fun a ha => mem_normalizer_sup' (hF'max.2.2.1 ha) (hPmaxJ.2.2.1 ha))
     (by
       rw [hJs'card]
       obtain ⟨a, ha⟩ := hF'max.2.1.exists_card_eq
@@ -290,12 +273,12 @@ theorem lemma_5_19_of
     hFb' hFbs hF'max.2.2.1 (G4c.bar_le_normalizer hAFs)
   have hFbsmax : IsMaxInvIn 𝔱.t (bar J A) ⊤ (bar J Fs) := by
     have hmap := G4b.IsMaxInvIn.map hF'max (MulAut.conj c)
-    rwa [G4b.mem_normalizer_iff_map_conj_eq'.mp (centralizer_le_normalizer _ hcA),
+    rwa [mem_normalizer_iff_map.mp (centralizer_le_normalizer _ hcA),
       map_top_of_surjective _ (MulAut.conj c).surjective, hc] at hmap
   have hFsmax : IsMaxInvIn 𝔱.t A J Fs := by
     refine ⟨hFsJ, hFsJs.isPGroup, hAFs, fun R hRJ hRt hAR hFsR => ?_⟩
     have hR : bar J R = bar J Fs := hFbsmax.2.2.2 _ le_top (G4c.isPGroup_bar hRt)
-      (G4c.bar_le_normalizer hAR) (G4c.bar_mono hFsR)
+      (G4c.bar_le_normalizer hAR) (G4b.bar_mono hFsR)
     have hRJs : R ≤ Js := by
       rw [le_iff_bar_le_bar hRJ hOJs, hR, hJsbar]
       exact hFbs.le
@@ -311,7 +294,7 @@ theorem lemma_5_19_of
       (hRt.to_le inf_le_left)
       (fun a ha => inf_normalizer_le_normalizer_inf ⟨hAR ha, le_normalizer (hAF ha)⟩)
       (le_inf hFR le_normalizer)
-  exact (eq_of_inf_normalizer_le' hRt hFR hN.le).symm
+  exact (G5a.eq_of_inf_normalizer_le hRt hFR hN.le).symm
 
 end Sec5ConfigTR
 

@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLCore
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartnerM1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -94,7 +102,7 @@ theorem exists_torus_rootSL2_of_conj (hq : 4 ≤ Nat.card kL) (e : L ≃* adjoin
       simp only [Subgroup.coe_mul]
       rw [← hbd]
       have h1 := rootDiagUnit_conj_pinnedX b (isRoot_single .F4 i) a
-      rw [rootChar_single_one, hb i (Finset.mem_singleton_self i), Units.val_one, one_mul] at h1
+      rw [RankThree.Chevalley.rootChar_pi_single, hb i (Finset.mem_singleton_self i), Units.val_one, one_mul] at h1
       calc rootDiagUnit .F4 b * pinnedX .F4 kL (Pi.single i 1) a =
           rootDiagUnit .F4 b * pinnedX .F4 kL (Pi.single i 1) a * (rootDiagUnit .F4 b)⁻¹ *
             rootDiagUnit .F4 b := by group
@@ -113,21 +121,21 @@ theorem exists_torus_rootSL2_of_conj (hq : 4 ≤ Nat.card kL) (e : L ≃* adjoin
   ·
     rw [card_map_of_injective (MulAut.conj l).injective, hT₀, modelToG,
       card_map_of_injective L.subtype_injective, card_map_of_injective e.symm.injective,
-      card_subgroupOf_of_le (leviTorus_le_adjointGroup _), natCard_leviTorus_singleton]
+      natCard_subgroupOf_eq_natCard_of_le (leviTorus_le_adjointGroup _), natCard_leviTorus_singleton]
   ·
     rintro _ ⟨z, hz, rfl⟩
     exact mul_mem (mul_mem hlL (modelToG_le e _ hz)) (inv_mem hlL)
   ·
     have hx : pinnedX .F4 kL (Pi.single i 1) a ∈ R := by
       rw [hRsing]
-      exact mem_sup_left (Subgroup.subset_closure ⟨a, rfl⟩)
+      exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨a, rfl⟩)
     have h1 := hmemJ₀ ⟨_, pinnedX_mem_adjointGroup _ _⟩ hx
     rw [← hew, MulEquiv.symm_apply_apply] at h1
     exact h1
   ·
     have hy : pinnedX .F4 kL (-Pi.single i 1) 1 ∈ R := by
       rw [hRsing]
-      exact mem_sup_right (Subgroup.subset_closure ⟨1, rfl⟩)
+      exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨1, rfl⟩)
     refine ⟨_, hmemJ₀ ⟨_, pinnedX_mem_adjointGroup _ _⟩ hy, fun h => ?_⟩
     have hw' : w = ((e.symm (e ⟨w, hwL⟩) : L) : G) := by rw [MulEquiv.symm_apply_apply]
     rw [hw', ← L.coe_mul, ← L.coe_mul, ← map_mul, ← map_mul, hew] at h
@@ -147,7 +155,7 @@ theorem exists_torus_rootSL2_of_conj (hq : 4 ≤ Nat.card kL) (e : L ≃* adjoin
   ·
     rw [card_map_of_injective (MulAut.conj l).injective, hJ₀, modelToG,
       card_map_of_injective L.subtype_injective, card_map_of_injective e.symm.injective,
-      card_subgroupOf_of_le (fun x hx => (hRle hx).1), hRsing,
+      natCard_subgroupOf_eq_natCard_of_le (fun x hx => (hRle hx).1), hRsing,
       natCard_rootSubgroup_sup_neg (isRoot_single .F4 i), natCard_SL2_eq]
   ·
     refine le_centralizerPerfectCore ?_ ?_
@@ -155,7 +163,7 @@ theorem exists_torus_rootSL2_of_conj (hq : 4 ≤ Nat.card kL) (e : L ≃* adjoin
         (fun x hx => (hRle hx).1), hRperf]
     · have hc0 : J₀ ≤ centralizer (T₀ : Set G) :=
         modelToG_le_centralizer e (fun x hx => (hRle hx).2)
-      rw [← map_centralizer_mulEquiv]
+      rw [← map_centralizer_tri]
       exact map_mono hc0
   ·
     rw [← map_centralizerPerfectCore]
@@ -212,7 +220,7 @@ theorem map_subtype_perfectCore_centralizer_subgroupOf {G₀ T : Subgroup G} (hT
     have hsub : (centralizerPerfectCore T).subgroupOf G₀ ≤
         perfectCore (centralizer ((T.subgroupOf G₀ : Subgroup G₀) : Set G₀)) := by
       refine le_perfectCore_of_perfect ?_
-        (commutator_subgroupOf_eq hE (perfectCore_perfect _))
+        (perfect_subgroupOf hE (perfectCore_perfect _))
       intro y hy
       rw [mem_centralizer_iff]
       intro s hs
@@ -301,14 +309,14 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
   have hLG₀ : L ≤ pieceSpan e := le_pieceSpan hq e
   have hTodd : Odd (Nat.card T) := by
     rw [hTcard, hK]
-    have h1 := odd_two_pow_pow_sub_one hf1 (j := 1) le_rfl
+    have h1 := odd_pow_sub_one_two_pow hf1 (j := 1) le_rfl
     rw [pow_one] at h1
     exact h1.pow
   set wL : L := ⟨w, hwL⟩ with hwLdef
   have hwL1 : wL ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
   set UL : Subgroup L := U.subgroupOf L with hULdef
   have hUL : Nat.card UL = 2 ^ (24 * f) := by
-    rw [hULdef, card_subgroupOf_of_le hUL', hUcard]
+    rw [hULdef, natCard_subgroupOf_eq_natCard_of_le hUL', hUcard]
   have hwUL : wL ∈ centralizer (UL : Set L) := by
     rw [mem_centralizer_iff]
     intro u hu
@@ -320,7 +328,7 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hΛw (mem_subgroupOf.1 hy)))
   have hdivL : (2 ^ f) ^ 24 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1) * ((2 ^ f) ^ 6 - 1)) ∣
       Nat.card ΛL := by
-    rw [hΛLdef, card_subgroupOf_of_le hΛL]
+    rw [hΛLdef, natCard_subgroupOf_eq_natCard_of_le hΛL]
     exact hN₃Λ
 
   set ε : pieceSpan e →* ModGL TwistTag.E6.tag KC := quotMap e₀ ψ with hεdef
@@ -374,7 +382,7 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
     rw [mem_centralizer_singleton_iff]
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hTw (mem_subgroupOf.1 hy)))
   have hTLodd : Odd (Nat.card TL) := by
-    rw [hTLdef, card_subgroupOf_of_le hTL]
+    rw [hTLdef, natCard_subgroupOf_eq_natCard_of_le hTL]
     exact hTodd
   obtain ⟨c', i', a', hi', ha', hcw', hcS', -⟩ := exists_conj_leviTorus_of_injective hf1 hk
     hβ₀inj hUL hwUL hwL1 hΛLw hdivL hTLU hTLw hTLodd
@@ -391,7 +399,7 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
     have hθcard : Nat.card θ.range = Nat.card ((leviTorus k {i'}).subgroupOf
         (adjointGroup .F4 k)) := by
       rw [Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm, hTLdef,
-        card_subgroupOf_of_le hTL, hTcard, card_subgroupOf_of_le (leviTorus_le_adjointGroup _),
+        natCard_subgroupOf_eq_natCard_of_le hTL, hTcard, natCard_subgroupOf_eq_natCard_of_le (leviTorus_le_adjointGroup _),
         natCard_leviTorus_singleton, hK, hk]
     have hθeq := Subgroup.eq_of_le_of_card_ge hθle hθcard.ge
     intro d hd
@@ -435,7 +443,7 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
       rw [natCard_map_of_forall_eq_one ε (fun y hy hy1 => by
         have h5 := congrArg Subtype.val (hLZ ⟨y, hJwL (mem_subgroupOf.1 hy)⟩ (hεker y hy1))
         exact Subtype.ext h5), hJw₀,
-        card_subgroupOf_of_le (hJwL.trans hLG₀), hJwcard, natCard_SL2_eq, natCard_SL2_eq,
+        natCard_subgroupOf_eq_natCard_of_le (hJwL.trans hLG₀), hJwcard, natCard_SL2_eq, natCard_SL2_eq,
         hK, hk]
     have hmapeq : Jw₀.map ε = E'.map ε := Subgroup.eq_of_le_of_card_ge (map_mono hJw₀E')
       (by rw [hJw₀card]; exact hup)
@@ -449,7 +457,7 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
         rw [map_mul, map_inv, hj₁y, inv_mul_cancel])
       have h3 : y = j₁ * (j₁⁻¹ * y) := by group
       rw [h3]
-      exact mul_mem (mem_sup_left hj₁) (mem_sup_right h2)
+      exact mul_mem (Subgroup.mem_sup_left hj₁) (Subgroup.mem_sup_right h2)
     have hE'Jw : E' ≤ Jw₀ := le_of_le_sup_center_of_perfect le_rfl hE'le (perfectCore_perfect _)
     rw [← hE'map]
     rintro _ ⟨y, hy, rfl⟩
@@ -480,8 +488,8 @@ theorem centralizerPerfectCore_le_of_caseL_model {G : Type} [Group G] [Finite G]
           (ψ * normalizerQuotMulAut e₀ ⟨t, htN⟩ * ψ⁻¹) * (ψ *
             MulAut.conj (e₀ (QuotientGroup.mk' (center (pieceSpan e)) ⟨w, hwG₀⟩)) * ψ⁻¹) := by
             group
-        _ = η * MulAut.conj wC := by rw [hψ, mulAut_conj_conj_eq, ← hwCψ]
-        _ = MulAut.conj wC * η := mulAut_mul_conj_of_apply_eq hηwC
+        _ = η * MulAut.conj wC := by rw [hψ, Fischer.mul_conj_mul_inv, ← hwCψ]
+        _ = MulAut.conj wC * η := mul_conj_eq_of_apply hηwC
     set jC : C := ⟨j, hmod.le j.2⟩ with hjC
     set zC : C := ⟨z, hmod.le z.2⟩ with hzC
     have hwCeq : wC = jC * zC * jC⁻¹ := by
@@ -548,7 +556,7 @@ theorem le_of_caseL_model_M {G : Type} [Group G] [Finite G] {K : Type} [Field K]
   have hΛMcard : Nat.card ΛM = Nat.card Λ := by
     rw [← hΛsub, card_map_of_injective M.subtype_injective]
   have hπinj : Function.Injective (π.comp ΛM.subtype) := by
-    refine injective_of_natCard_range _ ?_
+    refine injective_of_card_range _ ?_
     rw [← MonoidHom.map_range, Subgroup.range_subtype, hmapΛ, hfixA, hΛMcard]
   have hΛΛM : ∀ y : Λ, (⟨y, hΛM y.2⟩ : M) ∈ ΛM := by
     intro y
@@ -591,7 +599,7 @@ theorem le_of_caseL_model_M {G : Type} [Group G] [Finite G] {K : Type} [Field K]
     group
   set UΛ : Subgroup Λ := U.subgroupOf Λ with hUΛdef
   have hUΛcard : Nat.card UΛ = 2 ^ (24 * f) := by
-    rw [hUΛdef, card_subgroupOf_of_le hUΛ, hUcard]
+    rw [hUΛdef, natCard_subgroupOf_eq_natCard_of_le hUΛ, hUcard]
   have hwUΛ : (⟨w, hwΛ⟩ : Λ) ∈ centralizer (UΛ : Set Λ) := by
     rw [mem_centralizer_iff]
     intro u hu
@@ -613,7 +621,7 @@ theorem le_of_caseL_model_M {G : Type} [Group G] [Finite G] {K : Type} [Field K]
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h1
   have hTΛw : TΛ ≤ centralizer ({(⟨w, hwΛ⟩ : Λ)} : Set Λ) := fun y _ => htop (mem_top y)
   have hTΛodd : Odd (Nat.card TΛ) := by
-    rw [hTΛdef, card_subgroupOf_of_le hTΛ]
+    rw [hTΛdef, natCard_subgroupOf_eq_natCard_of_le hTΛ]
     exact hTodd
   obtain ⟨c'', i'', -, -, -, -, hcS'', -⟩ := exists_conj_leviTorus_of_injective hf1 hk hβ₁inj
     hUΛcard hwUΛ hw1 htop hdiv hTΛU hTΛw hTΛodd
@@ -630,7 +638,7 @@ theorem le_of_caseL_model_M {G : Type} [Group G] [Finite G] {K : Type} [Field K]
     exact h1
   have hlow := natCard_SL2_le_perfectCore_of_le_leviTorus hq hmod.le eJ hSJ c'' i'' hS
   rw [hSdef, ← map_perfectCore_centralizer_quotMap eM φ TM] at hlow
-  have hlow' := hlow.trans (Nat.le_of_dvd Nat.card_pos (natCard_map_dvd _ _))
+  have hlow' := hlow.trans (Nat.le_of_dvd Nat.card_pos (card_map_dvd_card _ _))
   set F : Subgroup G := (perfectCore (centralizer (TM : Set M))).map M.subtype with hFdef
   have hFE : F ≤ centralizerPerfectCore T := by
     refine le_centralizerPerfectCore ?_ ?_
@@ -713,7 +721,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
     rw [hΛdef, ← hΛsub, card_map_of_injective M.subtype_injective]
   have hN₃Λ : P3' ∣ Nat.card Λ := by
     rw [hΛcard, ← hfixA, ← hmapΛ]
-    exact natCard_map_dvd _ _
+    exact card_map_dvd_card _ _
   have hΛw : Λ ≤ centralizer ({w} : Set G) := fun c hc =>
     mem_centralizer_singleton_iff.2 (hwc c (perfectCore_le _ hc))
   have hΛM : Λ ≤ M := (perfectCore_le _).trans inf_le_left
@@ -729,7 +737,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
   have hwL1 : wL ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
   set UL : Subgroup L := U.subgroupOf L with hULdef
   have hUL : Nat.card UL = 2 ^ (24 * f) := by
-    rw [hULdef, card_subgroupOf_of_le (hUΛ.trans hΛL), hUcard]
+    rw [hULdef, natCard_subgroupOf_eq_natCard_of_le (hUΛ.trans hΛL), hUcard]
   have hwUL : wL ∈ centralizer (UL : Set L) := by
     rw [mem_centralizer_iff]
     intro u hu
@@ -740,7 +748,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
     rw [mem_centralizer_singleton_iff]
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hΛw (mem_subgroupOf.1 hy)))
   have hdivL : P3' ∣ Nat.card ΛL := by
-    rw [hΛLdef, card_subgroupOf_of_le hΛL]
+    rw [hΛLdef, natCard_subgroupOf_eq_natCard_of_le hΛL]
     exact hN₃Λ
   obtain ⟨c, i, a, -, ha, hcw, -, hcN⟩ := exists_conj_leviTorus_of_injective hf1 hK
     (β := e.toMonoidHom) e.injective hUL hwUL hwL1 hΛLw hdivL (T := ⊥) bot_le bot_le
@@ -805,7 +813,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
   have hTM : T ≤ M := hTΛ.trans hΛM
   have hTodd : Odd (Nat.card T) := by
     rw [hTcard, hK]
-    have h1 := odd_two_pow_pow_sub_one hf1 (j := 1) le_rfl
+    have h1 := odd_pow_sub_one_two_pow hf1 (j := 1) le_rfl
     rw [pow_one] at h1
     exact h1.pow
   have hTU : T ≤ normalizer (U : Set G) := by
@@ -820,7 +828,7 @@ theorem false_of_caseL_model {G : Type} [Group G] [Finite G] {L : Subgroup G} {K
         pieceCore e J.1) ⟨{i}, by simp⟩ le_rfl
     calc (pieceCore e {i}).map (MulAut.conj ((e.symm c⁻¹ : L) : G)).toMonoidHom
         ≤ (pieceSpan e).map (MulAut.conj ((e.symm c⁻¹ : L) : G)).toMonoidHom := map_mono h1
-      _ = pieceSpan e := map_conj_eq_self_of_mem_kerTorus_aux hl
+      _ = pieceSpan e := map_conj_self_of_mem hl
   have hwU : U ≤ centralizer ({w} : Set G) := hUΛ.trans hΛw
   have hETJ : centralizerPerfectCore T ≤ Jw :=
     centralizerPerfectCore_le_of_caseL_model hf hK e hZL htC hk hmod e₀ htN hψ hwL hw1 htwN hφ'

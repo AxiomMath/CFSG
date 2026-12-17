@@ -2,16 +2,14 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7E5Order
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharEven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC
 
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-
-theorem card_alternatingGroup_fin_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
 
 theorem eq_of_sylow_mul_eq_three {t : StatedLieTag} {n f : ℕ}
     (hadm : StatedLieAdmissible t n 2 f) (h : lieSylowExponent t n * f = 3) :
@@ -73,7 +71,7 @@ theorem not_lieModel_two_card_2520 (hO : CFSG.ComponentClassification.CatLeaf.Li
   rw [hcard] at hM
   have hT := CFSG.SeitzReduction.CrossChar.ordProj_two_eq_of_two hadm hM
   rw [show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
-    CFSG.SeitzReduction.RankOne.LieOdd.ordProj_two_pow_mul_odd (by decide)] at hT
+    ordProj_two_pow_mul_odd (by decide)] at hT
   have hNf : lieSylowExponent t n * f = 3 := (Nat.pow_right_injective le_rfl hT).symm
   rcases eq_of_sylow_mul_eq_three hadm hNf with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
   · revert hM
@@ -87,7 +85,7 @@ theorem not_lieModel_of_alt7 (hO : CFSG.ComponentClassification.CatLeaf.LieOrder
     (hY : CFSG.Blueprint.LieModel Y t n p f) : ¬ Nonempty (Y ≃* alternatingGroup (Fin 7)) := by
   rintro ⟨e⟩
   have hcard : Nat.card Y = 2520 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   by_cases hp2 : p = 2
   · subst hp2
     exact not_lieModel_two_card_2520 hO hcard hadm hY
@@ -97,11 +95,11 @@ theorem not_oddLieType_alt7 (hO : CFSG.ComponentClassification.CatLeaf.LieOrderF
     ¬ CFSG.Blueprint.OddLieType (alternatingGroup (Fin 7)) := by
   rintro ⟨t, n, p, f, -, hp2, hadm, hY⟩
   exact CFSG.ClassicalInvolution.Hat2A7E5.lieModel_odd_card_ne_A7 hO hp2 hadm hY
-    card_alternatingGroup_fin_seven
+    card_alt7
 
 theorem not_evenLieType_alt7 (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput) :
     ¬ CFSG.Blueprint.EvenLieType (alternatingGroup (Fin 7)) := by
   rintro ⟨t, n, f, hadm, hY⟩
-  exact not_lieModel_two_card_2520 hO card_alternatingGroup_fin_seven hadm hY
+  exact not_lieModel_two_card_2520 hO card_alt7 hadm hY
 
 end CFSG.ComponentClassification.CatFC

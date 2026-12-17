@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12R5Sing
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R7aGeom
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R7bHSA
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -106,9 +107,9 @@ theorem hs_branch_B (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36Fo
     intro h
     have h1 : F.β ⟨v, hv⟩ = 1 := by
       rw [show (⟨v, hv⟩ : ↥V) = 1 from Subtype.ext h, map_one]
-    exact ne_one_of_nonsing nonsing_e01 (hβ.symm.trans h1)
+    exact S126N.ne_one_of_nonsing nonsing_e01 (hβ.symm.trans h1)
   have hv2 : v ^ 2 = 1 := hVe.2 v hv
-  have hCT' := charTwo_inf_centralizer_of_comm hCT (S126L1b.comm_of_mem u.2 hv) hv2 hv1 hKG
+  have hCT' := charTwo_inf_centralizer_of_comm hCT (comm_of_mem_M₁ u.2 hv) hv2 hv1 hKG
     hC.normal
   have hnp : ¬ IsPGroup 2 ↥(perfectCore (autCentralizer (ψ u))) := by
     intro hp

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Common
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem orderOf_mk_eq_two (d : P4Data L M T S P t z w) {u : G} (huR : u ∈ P �
       exact pow_orderOf_eq_one u)
     rw [h2, QuotientGroup.mk_one]
   · rw [QuotientGroup.eq_one_iff, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
-    have h3 := eq_one_of_mem_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left)
+    have h3 := eq_one_of_pgroup_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left)
       (odd_card_oddCoreIn _) huR h1
     rw [h3, orderOf_one] at hu
     omega
@@ -87,13 +89,13 @@ theorem w_mem_commutator (h : FooteSec4 G L) (hCI : Foote47CentralInvolution)
       MulAut.conj (ε ((⟨r, hrF⟩ : F) : F ⧸ pPrimeCore 2 F)) := by
     intro r hrF
     rw [hΦ, MonoidHom.comp_apply, oddBarConj_eq_conj F hrF]
-    exact FooteLit.MulAut.congr_conj ε _
+    exact congr_conj_eq ε _
   have hinner : ∀ (x : G) (hx : x ∈ N), Φ ⟨x, hx⟩ ∈ (MulAut.conj : SL →* MulAut SL).range →
       x ∈ innerAct F := by
     rintro x hx ⟨s, hs⟩
     refine mem_innerAct_iff.mpr ⟨hx, ε.symm s, ?_⟩
     apply (MulAut.congr ε).injective
-    rw [FooteLit.MulAut.congr_conj, MulEquiv.apply_symm_apply, hs]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hs]
     rfl
   set τ' := Φ ⟨τ, hτN⟩ with hτ'
   have hτ'2 : τ' * τ' = 1 := by
@@ -179,7 +181,7 @@ theorem w_mem_commutator (h : FooteSec4 G L) (hCI : Foote47CentralInvolution)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   have hkD : (k : G) ∈ D := (hcomm_le hk : k ∈ D')
-  have hwD : w ∈ D := mem_sup_left hwR
+  have hwD : w ∈ D := Subgroup.mem_sup_left hwR
   have hDC : ∀ y ∈ D, y ∈ coreActionKernel F → y = 1 := by
     intro y hy hyC
     have hy' : y ∈ ((zpowers τ ⊔ (P ⊓ F) : Subgroup G) : Set G) := by rw [sup_comm]; exact hy
@@ -200,7 +202,7 @@ theorem w_mem_commutator (h : FooteSec4 G L) (hCI : Foote47CentralInvolution)
           show τ ^ (2 : ℤ) = 1 by rw [zpow_two, hτ2], one_zpow, mul_one]
     have hrO : ∀ {r : G}, r ∈ P ⊓ F → r ∈ coreActionKernel F → r = 1 := by
       intro r hr hrC
-      exact eq_one_of_mem_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left) (odd_card_oddCoreIn F)
+      exact eq_one_of_pgroup_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left) (odd_card_oddCoreIn F)
         hr (mem_oddCoreIn_of_mem_coreActionKernel (d.center_eq_bot_t h) (mem_inf.mp hr).2 hrC)
     rcases hpow with h0 | h0
     · simp only [h0, one_mul] at hyC ⊢
@@ -241,7 +243,7 @@ theorem exists_commutator_ne_one (h : FooteSec4 G L) (hOF : Foote47OuterOrderFou
     rintro y hy ⟨s, hs⟩
     refine mem_innerAct_iff.mpr ⟨hy, ε.symm s, ?_⟩
     apply (MulAut.congr ε).injective
-    rw [FooteLit.MulAut.congr_conj, MulEquiv.apply_symm_apply, hs]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hs]
     rfl
   have hact : ∀ (y : G) (hy : y ∈ P) (r : G) (hrF : r ∈ F),
       Φ ⟨y, hPN hy⟩ (ε ((⟨r, hrF⟩ : F) : F ⧸ pPrimeCore 2 F)) =

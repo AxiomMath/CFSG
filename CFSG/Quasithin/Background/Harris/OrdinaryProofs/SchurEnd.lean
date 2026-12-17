@@ -81,3 +81,23 @@ lemma exists_endIsField {H : Subgroup (GLV V)} (hH : IsIrr H ⊤) [Finite V] :
 end CFSG.Quasithin.Background.Harris.OrdinaryProofs
 
 end
+
+namespace CFSG.Quasithin.G11.Harris.G2
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem endIsField_of_natCard [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤) {n : ℕ}
+    (hcard : Nat.card (endCommutant L) = 2 ^ n) : EndIsField L n := by
+  classical
+  have := CFSG.Quasithin.Background.Harris.OrdinaryProofs.endCommutant_nontrivial hL
+  have := CFSG.Quasithin.Background.Harris.OrdinaryProofs.endCommutant_noZeroDivisors hL
+  have : IsDomain (endCommutant L) := NoZeroDivisors.to_isDomain _
+  have : Finite (Module.End (ZMod 2) V) :=
+    Finite.of_injective (fun f : Module.End (ZMod 2) V => (f : V → V)) LinearMap.coe_injective
+  have : Finite (endCommutant L) := Subtype.finite
+  let alg : Algebra (ZMod 2) (endCommutant L) := inferInstance
+  let _ : Field (endCommutant L) := (Finite.isDomain_to_isField (endCommutant L)).toField
+  let _ : Algebra (ZMod 2) (endCommutant L) := alg
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact ⟨GaloisField.algEquivGaloisField 2 n hcard⟩
+
+end CFSG.Quasithin.G11.Harris.G2

@@ -10,7 +10,6 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.Facts.Section36
 public import CFSG.Monster.GMS.NotConj
-public import CFSG.Sporadic.Co1.Module.CoTwoData
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
@@ -36,13 +35,8 @@ theorem cm_regsA : regsRowsA = (cmRPA.map (unpackR 24)).toArray := by
   rw [regsRowsA, initRowsA, rowsA_eq, rowsB_eq, ← cm_progAL, ← prog_sound cm_progA_chk]
   rfl
 
-theorem cm_getLA (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L.getD i x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => cm_getLA x L i
-
 theorem cm_rrA {i : Nat} (hi : i < cmRPA.length) : rrA i = unpackR 24 (getL 0 cmRPA i) := by
-  rw [rrA, cm_regsA, cm_getLA, List.getD_eq_getElem _ _ hi]
+  rw [rrA, cm_regsA, CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ hi]
   simp [hi]
 
 theorem cm_lenA : cmRPA.length = 24 := Nat.eq_of_beq_eq_true (by quickRfl)

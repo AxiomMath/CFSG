@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SLnTorus
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Aut
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -138,7 +139,7 @@ theorem uc22pwSLn_key [Finite K] [CharP K 2] (hm : 1 ≤ m)
       ν (uc22pwSLnD m K a) * (uc22pwSLnD m K (a ^ 2 ^ i))⁻¹ ∈ unitriangular (m + 2) K := by
   obtain ⟨A, σ, h⟩ :=
     CFSG.RankThree.PartOne.AUTSL.exists_matrix_form_of_mulAut_sl (n := m + 2) (by omega) ν
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   refine ⟨i, fun a => ?_⟩
   rcases h with h | h
   · have hAup : (A : Matrix (Fin (m + 2)) (Fin (m + 2)) K).IsUpperTriangular :=

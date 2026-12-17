@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AKG1468e
 public import CFSG.Sporadic.Schreier.RuIso
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public noncomputable section
 
@@ -77,7 +78,7 @@ theorem eq_ruZ_of_comm
       congrArg Subtype.val h1
     exact h2
   rw [center_ruS] at hwZ
-  rcases mem_zpowers_ruZ hwZ with h | h
+  rcases Vol2Native.L239.RuPairs.eq_one_or_of_mem_zpowers_ruZ hwZ with h | h
   · exact absurd (Subtype.ext h) hw1
   · exact h
 
@@ -94,7 +95,7 @@ theorem centralizer_ruZ_P :
 
 theorem oTwoUpper_top_sl32 :
     oTwoUpper (⊤ : Subgroup (SpecialLinearGroup (Fin 3) (ZMod 2))) = ⊤ := by
-  have := Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hn : (oTwoUpper (⊤ : Subgroup (SpecialLinearGroup (Fin 3) (ZMod 2)))).Normal := by
     refine ⟨fun n hn g => ?_⟩
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper ⊤ (Subgroup.mem_top g)) n).mp hn

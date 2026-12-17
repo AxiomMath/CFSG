@@ -12,19 +12,20 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -44,7 +45,7 @@ theorem autRankLe_adjG2_four
   have : Finite (MulAut ↥(adjointGroup .G2 K)) :=
     Finite.of_injective (fun α : MulAut ↥(adjointGroup .G2 K) => (α : _ → _))
       DFunLike.coe_injective
-  have hinj := conj_injective_of_center_eq_bot (center_adjointGroup_eq_bot (τ := .G2) (K := K))
+  have hinj := conj_inj_of_center_bot (center_adjointGroup_eq_bot (τ := .G2) (K := K))
   obtain ⟨-, Θ, -, -, hker, -⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
       (f := 2) le_rfl K (by rw [hK]; norm_num)
@@ -57,7 +58,7 @@ theorem autRankLe_adjG2_four
   by_cases hin : E ≤ Θ.ker
   · have hEr : E ≤ (MulAut.conj : ↥(adjointGroup .G2 K) →* _).range := hker ▸ hin
     have h1 := hR K hK (E.comap MulAut.conj) (IsElemAb2.isElemAbelian (hE.comap _ hinj))
-    rwa [card_comap_of_le_range hinj hEr] at h1
+    rwa [card_comap_eq_of_le_range hinj hEr] at h1
   · obtain ⟨α, hαE, hαo⟩ := Set.not_subset.mp hin
     have hα1 : α ≠ 1 := fun h => hαo (h ▸ Θ.ker.one_mem)
     have hα2 : orderOf α = 2 := orderOf_eq_prime (hE.2 α hαE) hα1
@@ -95,7 +96,7 @@ theorem autRankLe_adjG2_four
       IsElemAb2.isElemAbelian ((hE'el.mono inf_le_left).comap _ hinj)
     have h5 := hF K hK (frobenius K 2) (fun c => frobenius_def 2 c) G₀ hG₀el hfix
     have h6 : Nat.card ↥G₀ = Nat.card ↥(E' ⊓ Θ.ker) :=
-      card_comap_of_le_range hinj (by rw [← hker]; exact inf_le_right)
+      card_comap_eq_of_le_range hinj (by rw [← hker]; exact inf_le_right)
     calc Nat.card ↥E = Nat.card ↥E' := hcard'.symm
       _ ≤ 2 * Nat.card ↥(E' ⊓ Θ.ker) := h1
       _ ≤ 2 * 2 ^ 3 := by rw [← h6]; exact Nat.mul_le_mul_left _ h5

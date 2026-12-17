@@ -5,6 +5,9 @@ public import CFSG.GH74.Generic.S1.KL3Lift
 public import CFSG.GH74.Generic.S1.KL3ClCent
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4ExL4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -39,19 +42,6 @@ theorem kl3cls_lift (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersA
   have := congrArg e (hθ g)
   simpa [π] using this
 
-theorem kl3cls_comm_central {Γ : Type*} [Group Γ] (x y z w : Γ) (hz : z ∈ Subgroup.center Γ)
-    (hw : w ∈ Subgroup.center Γ) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have hw' := Subgroup.mem_center_iff.1 hw
-  have h1 : z * (y * w) * z⁻¹ = y * w := by rw [← hz' (y * w), mul_inv_cancel_right]
-  have h2 : w * x⁻¹ * w⁻¹ = x⁻¹ := by rw [← hw' x⁻¹, mul_inv_cancel_right]
-  simp only [commutatorElement_def]
-  calc x * z * (y * w) * (x * z)⁻¹ * (y * w)⁻¹
-      = x * (z * (y * w) * z⁻¹) * x⁻¹ * (w⁻¹ * y⁻¹) := by group
-    _ = x * (y * w) * x⁻¹ * (w⁻¹ * y⁻¹) := by rw [h1]
-    _ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h2]
-
 theorem kl3cls_eq_of_central {G Γ : Type*} [Group G] [Group Γ] [Group.IsPerfect G]
     (φ ψ : G →* Γ) (h : ∀ g, ∃ z ∈ Subgroup.center Γ, φ g = ψ g * z) : φ = ψ := by
   have htop : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
@@ -62,36 +52,9 @@ theorem kl3cls_eq_of_central {G Γ : Type*} [Group G] [Group Γ] [Group.IsPerfec
     obtain ⟨zb, hzb, hb⟩ := h b
     show φ ⁅a, b⁆ = ψ ⁅a, b⁆
     rw [map_commutatorElement, map_commutatorElement, ha, hb,
-      kl3cls_comm_central _ _ _ _ hza hzb]
+      ggComm_mul_central _ _ _ _ hza hzb]
   ext g
   exact hle (Subgroup.mem_top g)
-
-theorem kl3cls_elems {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3) (x : K) :
-    x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hchar : CharP K 3 := charP_of_card_eq_prime_pow (p := 3) (f := 1) (by simpa using hcard)
-  have h2 : (2 : K) ≠ 0 := by
-    intro h
-    have : (3 : ℕ) ∣ 2 := (CharP.cast_eq_zero_iff K 3 2).1 (by exact_mod_cast h)
-    omega
-  have h10 : (1 : K) ≠ 0 := one_ne_zero
-  have h1m : (1 : K) ≠ -1 := by
-    intro h
-    apply h2
-    have : (1 : K) + 1 = 0 := by nth_rewrite 2 [h]; simp
-    simpa [one_add_one_eq_two] using this
-  have h0m : (0 : K) ≠ -1 := by
-    intro h
-    exact one_ne_zero (neg_eq_zero.1 h.symm)
-  have hs : ({0, 1, -1} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair h1m]
-    simp [h10.symm, h0m]
-  have huniv : ({0, 1, -1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [hs, hcard])
-  have hx : x ∈ ({0, 1, -1} : Finset K) := by rw [huniv]; exact Finset.mem_univ x
-  simpa using hx
 
 theorem kl3cls_ringEquiv {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3) (σ : K ≃+* K) :
     σ = 1 := by
@@ -109,7 +72,7 @@ theorem kl3cls_alpha_trivial (hGA : CFSG.ComponentClassification.TBLit.GriessMul
     CFSG.RankThree.PartOne.AUTSL.exists_std_apply_of_mulEquiv (by norm_num : 3 ≤ 4) e α
   have hσ : σ = 1 := kl3cls_ringEquiv hK σ
   have hfa : LinearFlag.fieldAut 4 K σ = 1 := by rw [hσ, map_one]
-  have hperf : Group.IsPerfect SL(3, F) := kl3_isPerfect_sl3
+  have hperf : Group.IsPerfect SL(3, F) := ComponentClassification.GSThmB.Cent516.perfect_SL3
   have hfixg : ∀ g : SL(3, F), e (α ((ePb.symm g : ↥Pb) : S)) = LinearFlag.proj 4 K (θ g) := by
     intro g
     rw [hfix _ (ePb.symm g).2, hθ g]
@@ -239,7 +202,7 @@ theorem kl3cls_alpha_trivial (hGA : CFSG.ComponentClassification.TBLit.GriessMul
 
 theorem kl3cls_exists_E {S : Type} [Group S] [Finite S] (hL : LieModel S .PSL 4 3 1) :
     ∃ E : Subgroup S, CFSG.Open.IsElemAbelian 2 E ∧ 4 < Nat.card E := by
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by rw [hcard]; norm_num
   obtain ⟨E, hE2, hE16⟩ := exists_E16_of_equiv e
     (exists_E16_pauli (CFSG.GH74.GLS.neg_one_ne_one_of_odd_card F hodd) fun i =>
@@ -261,7 +224,7 @@ theorem kl3SurvL4 (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAll
   intro S _ _ hL F _ _ hF Pb hPb
   obtain ⟨ePb⟩ := hPb
   refine ⟨fun α hodd hfix => ?_, kl3cls_exists_E hL⟩
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   exact kl3cls_alpha_trivial hGA (by simpa using hK) e hF Pb ePb α hodd hfix
 
 end CFSG.GH74.Generic.S1

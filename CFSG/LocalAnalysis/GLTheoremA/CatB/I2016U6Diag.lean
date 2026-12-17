@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016U6TPart
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016U6Fix
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016U6Y
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016U6Lift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Monster.B.Classical.UnitarySixInvolutions
 
 public section
 
@@ -71,7 +73,7 @@ theorem u6KeyDiag {D : GL (Fin 6) F4} {d : Fin 6 → F4}
     obtain ⟨c, hc⟩ := hπk z hz
     apply Subtype.ext
     show (z : GL (Fin 6) F4) ^ 3 = 1
-    rw [hc, ← map_pow, F4unit_pow_three, map_one]
+    rw [hc, ← map_pow, KU6Cent.units_cube, map_one]
   have hZα : ∀ z ∈ π.ker, α z = z := by
     intro z hz
     obtain ⟨c, hc⟩ := hπk z hz
@@ -80,7 +82,7 @@ theorem u6KeyDiag {D : GL (Fin 6) F4} {d : Fin 6 → F4}
   obtain ⟨Tq, _, f, hf, hTs, hTc, hker⟩ := hPq
   have : IsSimpleGroup Tq := hTs
   have : Finite Tq := Nat.finite_of_card_ne_zero (by rw [hTc]; norm_num)
-  have : Group.IsPerfect Tq := CatB.I1431YD4.isPerfect_of_simple (by rw [hTc]; norm_num)
+  have : Group.IsPerfect Tq := isPerfect_of_isSimpleGroup_of_card (by rw [hTc]; norm_num)
   have : Finite S6 := Finite.of_surjective π hπs
   obtain ⟨LP, hLPperf, hLPfix, hLPP, hLPs⟩ := exists_perfect_lift hπs hZc hαβ P hPβ f hf
   have hLPC : LP ≤ CenD D := by rw [← hCenFix]; exact hLPfix
@@ -95,7 +97,7 @@ theorem u6KeyDiag {D : GL (Fin 6) F4} {d : Fin 6 → F4}
   obtain ⟨A₀, S₆, hS₆g, fA, hA₀H, hSc, hfA⟩ := hA6
   obtain ⟨hSsimp, hS360⟩ := CatB.I1431YU5.isA6_isSimpleGroup hSc
   have : IsSimpleGroup S₆ := hSsimp
-  have : Group.IsPerfect S₆ := CatB.I1431YD4.isPerfect_of_simple (by rw [hS360]; norm_num)
+  have : Group.IsPerfect S₆ := isPerfect_of_isSimpleGroup_of_card (by rw [hS360]; norm_num)
   obtain ⟨LA, hLAperf, hLAfix, hLAP, hLAs⟩ :=
     exists_perfect_lift hπs hZc hαβ A₀ (fun x hx => hHβ x (hA₀H hx)) fA hfA
   have hLAC : LA ≤ CenD D := by rw [← hCenFix]; exact hLAfix

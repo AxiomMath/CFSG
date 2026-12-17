@@ -74,7 +74,7 @@ theorem inP_pw {G : Nat} (c : CnN 315 9 G)
     inP (unpack 315 9 G) = true :=
   inP_of rfl hz (range_of_canonK c) hs
 
-theorem check_A : pairCheck autStrong[0]! (wordArr cent2BStrong [1, 0])
+public theorem check_A : pairCheck autStrong[0]! (wordArr cent2BStrong [1, 0])
     (wordArr cent2BStrong [1, 1, 1]) = true := by
   have g := gens01 c2B_binds (by norm_num) (by quickRfl) (by quickRfl)
   obtain ⟨eU, cU⟩ := word_eq [1, 0] (g _ (by decide))
@@ -83,7 +83,7 @@ theorem check_A : pairCheck autStrong[0]! (wordArr cent2BStrong [1, 0])
   exact pairCheck_of cA cU cV (by quickRfl) (by quickRfl) (inP_pw cU (by quickRfl) (by quickRfl))
     (inP_pw cV (by quickRfl) (by quickRfl)) (by quickRfl)
 
-theorem check_TwoA : pairCheck twoAArr (wordArr cent2AStrong [0, 0, 0, 0, 0])
+public theorem check_TwoA : pairCheck twoAArr (wordArr cent2AStrong [0, 0, 0, 0, 0])
     (wordArr cent2AStrong [1, 0, 1, 0, 1, 1]) = true := by
   have g := gens01 c2A_binds (by norm_num) (by quickRfl) (by quickRfl)
   obtain ⟨eU, cU⟩ := word_eq [0, 0, 0, 0, 0] (g _ (by decide))
@@ -92,7 +92,7 @@ theorem check_TwoA : pairCheck twoAArr (wordArr cent2AStrong [0, 0, 0, 0, 0])
   exact pairCheck_of (by quickRfl) cU cV (by quickRfl) (by quickRfl)
     (inP_pw cU (by quickRfl) (by quickRfl)) (inP_pw cV (by quickRfl) (by quickRfl)) (by quickRfl)
 
-theorem check_U : pairCheck outerArr (wordArr centOuterStrong [0, 1, 1, 0, 0, 1, 1, 0])
+public theorem check_U : pairCheck outerArr (wordArr centOuterStrong [0, 1, 1, 0, 0, 1, 1, 0])
     (wordArr centOuterStrong [1, 1, 1]) = true := by
   have g := gens01 cOu_binds (by norm_num) (by quickRfl) (by quickRfl)
   obtain ⟨eU, cU⟩ := word_eq [0, 1, 1, 0, 0, 1, 1, 0] (g _ (by decide))

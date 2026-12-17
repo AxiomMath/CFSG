@@ -4,7 +4,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFSBase
 public import CFSG.Quasithin.Background.E2TwoProofSporJ2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Sporadic.J2
-public import Certificates.Certificate3139
 public import Certificates.Certificate4142
 public import Certificates.Certificate7125
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
@@ -15,7 +14,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import Certificates.Certificate8026Base
 
 public section
 

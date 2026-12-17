@@ -105,17 +105,6 @@ end HypFrame
 
 section Five
 
-theorem exists_one_ne {N : ℕ} (hN : 3 ≤ N) (i j : Fin N) : ∃ k : Fin N, i ≠ k ∧ j ≠ k := by
-  classical
-  have hcard : 0 < ((Finset.univ.erase i).erase j).card := by
-    have h1 := Finset.pred_card_le_card_erase (s := Finset.univ.erase i) (a := j)
-    have h2 := Finset.pred_card_le_card_erase (s := (Finset.univ : Finset (Fin N))) (a := i)
-    rw [Finset.card_univ, Fintype.card_fin] at h2
-    omega
-  obtain ⟨k, hk⟩ := Finset.card_pos.mp hcard
-  simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hk
-  exact ⟨k, Ne.symm hk.2, Ne.symm hk.1⟩
-
 theorem exists_two_ne {N : ℕ} (hN : 4 ≤ N) (i j : Fin N) :
     ∃ k l : Fin N, i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l := by
   classical
@@ -202,16 +191,6 @@ theorem linearIndependent_four (h₁₂ : P₁.Orth P₂) :
   · exact e2
   · exact e3
 
-theorem linearIndependent_pair_e' (h₁₂ : P₁.Orth P₂) : LinearIndependent K ![P₁.e, P₂.e] := by
-  rw [LinearIndependent.pair_iff]
-  intro a b hab
-  have h1 := congrArg (fun v => polar Q v P₁.f) hab
-  have h2 := congrArg (fun v => polar Q v P₂.f) hab
-  have h21 := h₁₂.symm
-  simp only [polar_add_left, polar_smul_left_eq, P₁.polar_ef, P₂.polar_ef, h₁₂.ef, h21.ef,
-    polar_zero_left, mul_one, mul_zero, add_zero, zero_add] at h1 h2
-  exact ⟨h1, h2⟩
-
 theorem finrank_spanU₄ (h₁₂ : P₁.Orth P₂) : finrank K (spanU₄ P₁ P₂) = 4 := by
   have h := finrank_span_eq_card (linearIndependent_four h₁₂)
   have hs : Set.range ![P₁.e, P₂.e, P₁.f, P₂.f] = {P₁.e, P₂.e, P₁.f, P₂.f} := by
@@ -231,7 +210,7 @@ theorem exists_totallySingular_add_two [FiniteDimensional K V] (h₁₂ : P₁.O
   set B := Submodule.span K (Set.range ![P₁.e, P₂.e]) with hBdef
   have hA : finrank K A = finrank K T := Submodule.finrank_map_subtype_eq _ _
   have hB : finrank K B = 2 := by
-    rw [hBdef, finrank_span_eq_card (linearIndependent_pair_e' h₁₂), Fintype.card_fin]
+    rw [hBdef, finrank_span_eq_card (LieKnownR2.POmega.Radical.o2_linearIndependent_apply h₁₂), Fintype.card_fin]
   have hBU : B ≤ spanU₄ P₁ P₂ := by
     rw [hBdef, Submodule.span_le]
     rintro _ ⟨k, rfl⟩

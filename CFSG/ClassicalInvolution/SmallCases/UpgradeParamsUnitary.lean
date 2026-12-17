@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsBasic
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeReduce
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -32,7 +34,7 @@ theorem quasisimple_or_solvable_su (hF : Nat.card F = (r ^ e) ^ 2) (hr2 : r ≠ 
         have := isSolvable_sl_two_of_card_lt (F := fixedSubfield F r e) (by omega)
         exact Group.isSolvable_of_surjective (f := eSL.toMonoidHom) eSL.surjective
       · left
-        exact Components.quasisimple_of_equiv eSL.symm
+        exact Open.IsQuasisimple.of_mulEquiv eSL.symm
           (isQuasisimple_specialLinearGroup_two (by omega))
     · left
       have hnq : (k, r ^ e) ≠ (3, 2) := fun h' => by
@@ -43,7 +45,7 @@ theorem quasisimple_or_solvable_su (hF : Nat.card F = (r ^ e) ^ 2) (hr2 : r ≠ 
       have hq' := isQuasisimple_statedSU_of_card hF hk3 hnq
       let eSU : Su F r e k ≃* CFSG.Assembly.LowTwoRank.StatedSU k (r ^ e) F :=
         MulEquiv.subgroupCongr (SUid_eq_statedSU hF k)
-      exact ModelFacts.open_isQuasisimple (isQuasisimple_of_mulEquiv eSU.symm hq'.1)
+      exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalCores.isQuasisimple_of_mulEquiv eSU.symm hq'.1)
 
 end Components
 
@@ -59,7 +61,7 @@ theorem eq_of_isClassicalMember_su (hF : Nat.card F = (r ^ e) ^ 2) (hr2 : r ≠ 
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hr2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hr2
   have hodd : Odd (Nat.card (GaloisField p f)) := by
     rw [GaloisField.card p f hf]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
@@ -68,7 +70,7 @@ theorem eq_of_isClassicalMember_su (hF : Nat.card F = (r ^ e) ^ 2) (hr2 : r ≠ 
     rwa [h.orderOf_eq_two, pow_two] at this
   have hz1 : z ≠ 1 := h.ne_one
   have hLz : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le h.subnormal hx)
   obtain ⟨a, ha, g, hg, hAm, hAp⟩ := exists_longRootGroupSU_data hF h2 (by omega) hzz
   set Am : Subgroup (Su F r e n) := longRootGroupSU F r e (suMat z) with hAmdef
   set Ap : Subgroup (Su F r e n) := longRootGroupSU F r e (-suMat z) with hApdef
@@ -95,11 +97,11 @@ theorem eq_of_isClassicalMember_su (hF : Nat.card F = (r ^ e) ^ 2) (hr2 : r ≠ 
     exact hz1 (congrArg Subtype.val (Subsingleton.elim (⟨z, hzAm⟩ : Am) 1))
   have hAmqs : CFSG.Open.IsQuasisimple ↥Am ∨ Group.IsSolvable ↥Am := by
     rcases quasisimple_or_solvable_su hF hr2 a with hqs | hs
-    · exact Or.inl (Components.quasisimple_of_equiv eAm.symm hqs)
+    · exact Or.inl (Open.IsQuasisimple.of_mulEquiv eAm.symm hqs)
     · exact Or.inr (Group.isSolvable_of_surjective (f := eAm.toMonoidHom) eAm.surjective)
   have hApqs : CFSG.Open.IsQuasisimple ↥Ap ∨ Group.IsSolvable ↥Ap := by
     rcases quasisimple_or_solvable_su hF hr2 (n - a) with hqs | hs
-    · exact Or.inl (Components.quasisimple_of_equiv eAp.symm hqs)
+    · exact Or.inl (Open.IsQuasisimple.of_mulEquiv eAp.symm hqs)
     · exact Or.inr (Group.isSolvable_of_surjective (f := eAp.toMonoidHom) eAp.surjective)
   obtain ⟨-, hLeq⟩ := quasisimple_and_eq_of_isClassicalMember (by omega) h hcomm hLsup hzAp hAmC
     hAmqs hApqs

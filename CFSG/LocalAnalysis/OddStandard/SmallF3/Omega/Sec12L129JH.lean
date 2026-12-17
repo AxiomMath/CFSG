@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JAct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JG
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,11 +17,11 @@ private theorem sec12J_fintype_card_sl : Fintype.card Sec12SL = 60 := by
 
 theorem sec12J_elemAb_sl_card_le (P : Subgroup Sec12SL) (hP : IsElemAbelian 2 P) :
     Nat.card P ≤ 4 := by
-  obtain ⟨n, hn⟩ := sec12J_card_two_pow hP
+  obtain ⟨n, hn⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hP
   have hdvd : 2 ^ n ∣ 60 := by
     rw [← hn]
     simpa [sec12J_fintype_card_sl] using Subgroup.card_subgroup_dvd_card P
-  have hn2 : n ≤ 2 := sec12J_two_pow_dvd_sixty hdvd
+  have hn2 : n ≤ 2 := le_two_of_two_pow_dvd_sixty hdvd
   calc Nat.card P = 2 ^ n := hn
     _ ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
     _ = 4 := by norm_num
@@ -46,7 +48,7 @@ theorem sec12J_hstar {W Γ : Type} [Group W] [Finite W] [Group Γ] {ψ : Γ →*
     {φ : Sec12SL × Sec12SL →* Γ} (hS : Sec12Act ψ φ) {Ψ : Subgroup (Sec12SL × Sec12SL)}
     (hΨ : IsElemAbelian 2 Ψ) (hne : Ψ ≠ ⊥) :
     Nat.card Ψ * Nat.card {w : W // ∀ p ∈ Ψ, ψ (φ p) w = w} ≤ 64 := by
-  obtain ⟨n, hn⟩ := sec12J_card_two_pow hΨ
+  obtain ⟨n, hn⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hΨ
   have hdvd : 2 ^ n ∣ 3600 := by
     rw [← hn]
     have h : Nat.card Ψ ∣ 60 * 60 := by

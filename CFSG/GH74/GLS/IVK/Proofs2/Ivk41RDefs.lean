@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,37 +19,10 @@ open scoped commutatorElement
     (∀ r ∈ R, (∀ s ∈ R, r * s = s * r) → r ∈ X) ∧ X ≤ ⁅R, R⁆ ∧ (∀ r ∈ R, ∀ s ∈ R, ⁅r, s⁆ ∈ X) ∧
     (∀ r ∈ R, z * r * z⁻¹ * r ∈ X)
 
-theorem centralizer_map_mulEquiv {J J' : Type} [Group J] [Group J'] (e : J ≃* J')
-    (X : Subgroup J) :
-    centralizer ((X.map e.toMonoidHom : Subgroup J') : Set J') =
-      (centralizer (X : Set J)).map e.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    show e.symm y ∈ centralizer (X : Set J)
-    rw [mem_centralizer_iff]
-    intro x hx
-    have := mem_centralizer_iff.mp hy (e x) ⟨x, hx, rfl⟩
-    apply e.injective
-    simpa using this
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    have := mem_centralizer_iff.mp hx s hs
-    show e s * e x = e x * e s
-    rw [← map_mul, ← map_mul, this]
-
-theorem map_map_symm_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (E : Subgroup A) :
-    (E.map e.toMonoidHom).map e.symm.toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 theorem RGood.map {J J' : Type} [Group J] [Group J'] (e : J ≃* J') {p n : ℕ} {z : J}
     {X : Subgroup J} (h : RGood p n z X) : RGood p n (e z) (X.map e.toMonoidHom) := by
   obtain ⟨R, hR, hRp, hXR, hRC, hRcard, hZ, hXc, hcomm, hz⟩ := h
-  have hC := centralizer_map_mulEquiv e X
+  have hC := fiCentralizer_map_mulEquiv e X
   refine ⟨R.map e.toMonoidHom, ?_, hRp.map _, Subgroup.map_mono hXR, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hC, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv, ← hR]
   · rw [hC]
@@ -85,6 +61,6 @@ theorem rgood_transport {J J' : Type} [Group J] [Group J'] (E : J ≃* J') {p n 
     rw [← map_mul, ← map_mul, this]
   have h1 := h (E z) (X.map E.toMonoidHom) (by rw [MulEquiv.orderOf_eq]; exact hz) hle
     (hXp.map _) (by rw [Subgroup.card_map_of_injective E.injective]; exact hXc)
-  exact RGood.congr E.symm (MulEquiv.symm_apply_apply E z) (map_map_symm_mulEquiv E X) h1
+  exact RGood.congr E.symm (MulEquiv.symm_apply_apply E z) (map_symm_map_equiv E X) h1
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk41R

@@ -4,6 +4,7 @@ module
 import CFSG.Mathlib.Algebra.MapAdd
 public import CFSG.LieType.AlgebraicGroups.RationalCentralizerCocycle
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.ExcHeis
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 open CFSG.LieType.AlgebraicGroups (fixedPointsIn mem_fixedPointsIn)
 open CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3 (Heis)
 open scoped commutatorElement
-
-private lemma twHeisThree_shuffle {G : Type*} [Group G] {b0 b0' b1 b1' b2 b2' : G}
-    (h01 : Commute b0' b1) (h02 : Commute b0' b2) (h12 : Commute b1' b2) :
-    b0 * b0' * (b1 * b1') * (b2 * b2') = b0 * b1 * b2 * (b0' * b1' * b2') := by
-  calc b0 * b0' * (b1 * b1') * (b2 * b2')
-      = b0 * (b0' * b1) * (b1' * b2) * b2' := by group
-    _ = b0 * (b1 * b0') * (b2 * b1') * b2' := by rw [h01.eq, h12.eq]
-    _ = b0 * b1 * (b0' * b2) * b1' * b2' := by group
-    _ = b0 * b1 * (b2 * b0') * b1' * b2' := by rw [h02.eq]
-    _ = b0 * b1 * b2 * (b0' * b1' * b2') := by group
 
 private lemma twHeisThree_add_three {G k K : Type*} [Group G] [Field k] [Field K]
     (ι : K →+* k) {F : Fin 3 → k → G} (c0 c1 c2 : k)

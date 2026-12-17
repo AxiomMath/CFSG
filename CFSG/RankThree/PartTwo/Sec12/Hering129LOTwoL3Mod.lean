@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3TwoMod
 import CFSG.Models.PGLSimple
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -28,7 +31,7 @@ theorem mod_e9Q8_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
   have hq' : π = false → ModThree false (p ^ f) := fun h => by subst h; exact hq
   obtain ⟨τ, hτ, hτ1⟩ := Sec4.exists_tau hK hq
   have h3 := hK.three_ne_zero hq
-  have hs := Sec4.one_add_tau_add_sq hτ hτ1
+  have hs := one_add_tau_add_sq hτ hτ1
   have hFS := Sec4.fourierGL_mem_slPi hK hq hτ h3 hs
   have hNS := Sec4.conj_mem_slPi hπ (Sec4.phaseGL_mem_glPi hK hq hτ) hFS
   set x₁ : projImage (slPi π 3 (p ^ f) K) :=
@@ -42,10 +45,10 @@ theorem mod_e9Q8_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
     rw [← map_pow, Sec4.diagTau_pow_three hτ, map_one])
   have h2 : x₂ ^ 3 = 1 := Subtype.ext (by
     change ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ^ 3 = 1
-    rw [← map_pow, Sec4.cycThree_pow_three, map_one])
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one])
   have h12 : x₁ * x₂ = x₂ * x₁ := Subtype.ext (Sec4.mk_diagTau_cycThree hτ)
   have hx1 : x₁ ≠ 1 := fun h =>
-    Sec13.Item138Proof.mk_diagTau_ne_one hτ hτ1 (congrArg Subtype.val h)
+    Sec14.L3PGL.mk_d_ne_one hτ hτ1 (congrArg Subtype.val h)
   have hx2 : x₂ ∉ Subgroup.zpowers x₁ := fun h => by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
     exact Sec13.Item138Proof.mk_cycThree_not_mem_zpowers hτ
@@ -76,12 +79,12 @@ end Model
 
 theorem e9Q8_of_isoLThreePi {L : Type} [Group L] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (h : Sec4.IsoLThreePi L p e) : E9Q8 L := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he h
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he h
   exact E9Q8.of_mulEquiv φ.symm (mod_e9Q8_projImage hK hq)
 
 theorem fourGroup_of_isoLThreePi {L : Type} [Group L] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (hp2 : p ≠ 2) (h : Sec4.IsoLThreePi L p e) : FourGroup L := by
-  obtain ⟨π, K, _, hK, -, ⟨φ⟩⟩ := Sec13.exists_projImage_model he h
+  obtain ⟨π, K, _, hK, -, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he h
   exact FourGroup.of_mulEquiv φ.symm (mod_fourGroup_projImage hK hp2)
 
 theorem isSimpleGroup_of_isoLThreePi {L : Type} [Group L] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)

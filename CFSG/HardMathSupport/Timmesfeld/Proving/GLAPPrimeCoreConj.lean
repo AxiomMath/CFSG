@@ -48,19 +48,6 @@ theorem conj_mem_centralizer_of_mem_normalizer {A : Subgroup G} {y : G}
   have e2 : (y * c * y⁻¹) * a = y * (c * (y⁻¹ * a * y)) * y⁻¹ := by group
   rw [e1, e2, hc']
 
-theorem mem_normalizer_centralizer_of_mem_normalizer {A : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (A : Set G)) :
-    y ∈ Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact conj_mem_centralizer_of_mem_normalizer hy c
-  · intro hc
-    have h := conj_mem_centralizer_of_mem_normalizer (inv_mem hy) _ hc
-    have e : y⁻¹ * (y * c * y⁻¹) * y⁻¹⁻¹ = c := by group
-    rw [e] at h
-    exact h
-
 theorem centralizes_of_isCoatom {P A : Subgroup G}
     (hcoat : IsCoatom (A.subgroupOf P)) {n : G} (hnP : n ∈ P) (hnA : n ∉ A) {s : G}
     (hsA : ∀ a ∈ A, a * s = s * a) (hns : n * s = s * n) :

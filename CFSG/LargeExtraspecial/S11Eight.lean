@@ -157,7 +157,7 @@ theorem Conf.timmesfeld_11_8_of_three_le (hCE : CentralExtInput.{u_G}) (hn : 6 �
     push Not at hcon
     rcases (S.conjBy u).eq_one_or_z_of_commute (mem_inf.mp hk₀).2
       (fun x hx => (hcon x hx _ hk₀).symm) with h | h
-    · exact conj_z_ne_one S k₀ h
+    · exact Setting.s12_conj_z_ne_one S k₀ h
     · have h2 : k₀ * S.z * k₀⁻¹ = u * S.z * u⁻¹ := h
       exact K.not_mem_QG (by rw [K.conj_eq, ← h2]; exact (mem_inf.mp hk₀).1)
   have hyQ := K.conj_not_mem_QG hh' hy hCE hα₀ hα₀h

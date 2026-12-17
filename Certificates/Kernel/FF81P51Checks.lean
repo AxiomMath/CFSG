@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.FF81P51Wit
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -12,9 +13,9 @@ theorem mem_nonzeroL : ∀ v : V, v ≠ 0 → v ∈ nonzeroL := by decide +kerne
 theorem not_zero_mem_nonzeroL : (0 : V) ∉ nonzeroL := by decide +kernel
 theorem mem_allV : ∀ v : V, v ∈ allV := by decide +kernel
 theorem H0L_transpose : ∀ A ∈ H0L, mm A Aᵀ = 1 ∧ mm Aᵀ A = 1 :=
-  forall_mem_of_all (by decide +kernel)
+  CFSG.forall_mem_of_all (by decide +kernel)
 theorem H0L_comm_T0 : ∀ A ∈ H0L, mm A T0 = mm T0 A :=
-  forall_mem_of_all (by decide +kernel)
+  CFSG.forall_mem_of_all (by decide +kernel)
 theorem H0L_colsD : ∀ c₀ ∈ E0D, ∀ c₁ ∈ SUD, ∀ c₂ ∈ SUD, ∀ c₃ ∈ SUD,
     c₁ = c₂ ∨ c₁ = c₂.neg ∨ c₁ = c₃ ∨ c₁ = c₃.neg ∨ c₂ = c₃ ∨ c₂ = c₃.neg ∨
       ofColsD c₀ c₁ c₂ c₃ ∈ H0D := by decide +kernel
@@ -42,7 +43,7 @@ theorem mem_nonzeroD : ∀ x : V4, x ≠ V4.zero → x ∈ nonzeroD := by
     revert a b c d
     decide +kernel
 theorem tab_eqD : ∀ x ∈ allD, tab x.toV = ((tabD x).1, (tabD x).2.toM) :=
-  forall_mem_of_all (by decide +kernel)
+  CFSG.forall_mem_of_all (by decide +kernel)
 theorem rep_eqD : ∀ k : Fin 7, rep k = (repD k).toV := by decide +kernel
 theorem okL_eq : ∀ k : Fin 7, okL k = (okLD k).map V4.toV := by decide +kernel
 theorem T0_eqD : T0 = T0D.toM := by decide +kernel
@@ -51,7 +52,7 @@ theorem Tau_eqD : Tau = TauD.toM := by decide +kernel
 theorem Cyc_eqD : Cyc = CycD.toM := by decide +kernel
 theorem Sig01_eqD : Sig01 = Sig01D.toM := by decide +kernel
 theorem e0_eqD : e 0 = e0D.toV := by decide +kernel
-theorem H0D_sub_H0WD : ∀ a ∈ H0D, a ∈ H0WD := forall_mem_of_all (by decide +kernel)
+theorem H0D_sub_H0WD : ∀ a ∈ H0D, a ∈ H0WD := CFSG.forall_mem_of_all (by decide +kernel)
 theorem okD : ∀ k : Fin 7, ∀ y ∈ allD, V4.dot y (repD k) = 1 → OkBD (repD k) y → y ∈ okLD k := by
   decide +kernel
 theorem e0_ne_zero : e 0 ≠ 0 := by decide +kernel

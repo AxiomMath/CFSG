@@ -8,16 +8,6 @@ namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-theorem vec_add_self (x : L3.Vec) : x + x = 0 := by
-  funext i
-  have : ∀ z : ZMod 2, z + z = 0 := by decide
-  exact this _
-
-theorem vec_neg_eq (x : L3.Vec) : -x = x := by
-  funext i
-  have : ∀ z : ZMod 2, -z = z := by decide
-  exact this _
-
 @[expose] def SubOf (S : Finset L3.Vec) (h0 : (0 : L3.Vec) ∈ S)
     (hadd : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S) : Subgroup (Multiplicative L3.Vec) where
   carrier := {x | Multiplicative.toAdd x ∈ S}
@@ -25,7 +15,7 @@ theorem vec_neg_eq (x : L3.Vec) : -x = x := by
   mul_mem' := fun {x y} hx hy => hadd _ hx _ hy
   inv_mem' := fun {x} hx => by
     show Multiplicative.toAdd x⁻¹ ∈ S
-    rw [toAdd_inv, vec_neg_eq]
+    rw [toAdd_inv, H13.X3324.vec_neg]
     exact hx
 
 theorem mem_SubOf {S : Finset L3.Vec} {h0 : (0 : L3.Vec) ∈ S}
@@ -48,7 +38,7 @@ theorem pair_add_mem (c : L3.Vec) : ∀ x ∈ ({0, c} : Finset L3.Vec), ∀ y �
   · left; simp
   · right; simp
   · right; simp
-  · left; exact vec_add_self _
+  · left; exact Vol2.Ch10.SecC.vec_add_self' _
 
 @[expose] def Zc (c : L3.Vec) : Subgroup (Multiplicative L3.Vec) :=
   SubOf {0, c} (pair_zero_mem c) (pair_add_mem c)
@@ -89,7 +79,7 @@ theorem card_pre (S : Subgroup (Multiplicative L3.Vec)) :
     Nat.card (D.pre S) = Nat.card Z * Nat.card S := by
   unfold pre
   rw [Subgroup.card_map_of_injective U.subtype_injective]
-  have h := B1More.card_map_mul_card_inf_ker (S.comap D.β) D.β
+  have h := S143.card_map_mul_card_inf_ker_of_hom (S.comap D.β) D.β
   have h1 : (S.comap D.β).map D.β = S := Subgroup.map_comap_eq_self_of_surjective D.β_surj S
   have h2 : S.comap D.β ⊓ D.β.ker = D.β.ker := by
     rw [inf_eq_right]

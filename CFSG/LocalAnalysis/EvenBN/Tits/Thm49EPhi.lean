@@ -41,26 +41,6 @@ private theorem exists_eps {G : Type} [Group G] {t : G} (htt : t * t = 1) {A₀ 
   · have hxy : (x : G) * y ∈ A₀ := hmul x y hx hy
     simp [hx, hy, hxy]
 
-private theorem eps_L
-    {G : Type} [Group G] [Finite G] {d : Data G} (hd : d.Hyp)
-    (ε : ↥(centralizer ({d.t} : Set G)) →* ℤˣ) {l : G} (hl : l ∈ d.L) :
-    ε ⟨l, hd.L_le hl⟩ = 1 := by
-  have hs : IsSimpleGroup titsD := titsD_simple
-  let ψ : titsD →* ℤˣ := (ε.comp (Subgroup.inclusion hd.L_le)).comp d.θ.symm.toMonoidHom
-  have hψ : ψ.ker = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
-    · exfalso
-      have hle := Nat.card_le_card_of_injective ψ ((MonoidHom.ker_eq_bot_iff ψ).1 h)
-      rw [card_titsD, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
-      omega
-    · exact h
-  have h1 : ψ (d.θ ⟨l, hl⟩) = 1 := MonoidHom.mem_ker.1 (hψ ▸ mem_top _)
-  have h2 : ψ (d.θ ⟨l, hl⟩) = ε ⟨l, hd.L_le hl⟩ := by
-    show ε (Subgroup.inclusion hd.L_le (d.θ.symm (d.θ ⟨l, hl⟩))) = _
-    rw [MulEquiv.symm_apply_apply]
-    rfl
-  exact h2.symm.trans h1
-
 theorem _root_.CFSG.LocalAnalysis.EvenBN.Tits.Data.Hyp.nonempty_ctx
     {G : Type} [Group G] [Finite G] {d : Data G}
     (hd : d.Hyp) (hfail : d.t * d.v ∉ d.tG) :
@@ -71,7 +51,7 @@ theorem _root_.CFSG.LocalAnalysis.EvenBN.Tits.Data.Hyp.nonempty_ctx
   obtain ⟨ε, hεt⟩ := exists_eps htt htA hcov
   let tC : ↥(centralizer ({d.t} : Set G)) := ⟨d.t, d.t_mem_centralizer⟩
   have hεt' : ε tC = -1 := hεt
-  have hεL : ∀ {l : G} (hl : l ∈ d.L), ε ⟨l, hd.L_le hl⟩ = 1 := fun hl => eps_L hd ε hl
+  have hεL : ∀ {l : G} (hl : l ∈ d.L), ε ⟨l, hd.L_le hl⟩ = 1 := fun hl => Data.Hyp.s56y_eps_L hd ε hl
   let Φ : ↥(centralizer ({d.t} : Set G)) →* Cm := ε.prod (titsA.subtype.comp d.ρ)
   have hΦ : ∀ x, Φ x = (ε x, (d.ρ x : Equiv.Perm (Fin 1755))) := fun x => rfl
   have hρt : d.ρ tC = 1 := hd.ρ_t
@@ -79,7 +59,7 @@ theorem _root_.CFSG.LocalAnalysis.EvenBN.Tits.Data.Hyp.nonempty_ctx
     intro x hx
     have hmem : (x : G) ∈ d.ρ.ker.map (centralizer ({d.t} : Set G)).subtype :=
       ⟨x, MonoidHom.mem_ker.2 hx, rfl⟩
-    rw [Model.ker_ρ_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hmem
+    rw [Model.ker_ρ_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hmem
     rcases hmem with h | h
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Subtype.ext h)

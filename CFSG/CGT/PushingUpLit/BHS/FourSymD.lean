@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourSixA
 public import CFSG.CGT.PushingUpLit.BHS.FourSymA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +44,7 @@ theorem four_fifteen_M (h : Hyp43 P D T M) (hV : ∀ v : V, v ^ 2 = 1)
   have hAB : IsElemAbelian2 (A ⊔ B) :=
     isElemAbelian2_sup (h.elemAb A hA) (h.elemAb B hB) hcomm
   have hAB2 : IsPGroup 2 ↥(A ⊔ B) :=
-    Glauberman.isPGroup_two_of_sq_eq_one hAB.2
+    AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hAB.2
   obtain ⟨T', hT', hh⟩ := Hyp42.exists_conj h.toHyp42 (g := 1) P.one_mem hAB2
     (by rw [conjSub_one]; exact sup_le hAM hBM)
   rw [conjSub_one] at hh
@@ -59,16 +61,16 @@ theorem exists_pivot (h : Hyp42 P D T M) (hV : ∀ v : V, v ^ 2 = 1) :
   obtain ⟨g, hg, L, hL, hA₀L, hA₀g, hLg⟩ := four_twelve h hV hA₀ hA₀c
   have hA₁ : conjSub g⁻¹ A₀ ≤ M := by
     have := conjSub_mono g⁻¹ hA₀g
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   have hA₁D : conjSub g⁻¹ A₀ ∈ D := h.conj_mem A₀ hA₀ g⁻¹ (P.inv_mem hg)
   have hA₁2 : IsPGroup 2 (conjSub g⁻¹ A₀) :=
-    Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb _ hA₁D).2
+    AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb _ hA₁D).2
   have hTM : IsSylowOf 2 T M := isSylowOf_of_le_of_le h.syl h.le_M h.M_le
   obtain ⟨m, hm, hAm⟩ := FourTwoTools.exists_conjSub_ge hTM hA₁2 hA₁
   have hmP : m ∈ P := h.M_le hm
   have hAT : conjSub m⁻¹ (conjSub g⁻¹ A₀) ≤ T := by
     have := conjSub_mono m⁻¹ hAm
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   refine ⟨conjSub m⁻¹ (conjSub g⁻¹ A₀), h.conj_mem _ hA₁D m⁻¹ (P.inv_mem hmP), hAT,
     conjSub m⁻¹ (conjSub g⁻¹ L), ?_, conjSub_mono _ (conjSub_mono _ hA₀L), ?_⟩
   · have := lamSet_conj h.toHyp41 (lamSet_conj h.toHyp41 hL (P.inv_mem hg)) (P.inv_mem hmP)
@@ -77,9 +79,9 @@ theorem exists_pivot (h : Hyp42 P D T M) (hV : ∀ v : V, v ^ 2 = 1) :
     apply hLg
     have hmM : conjSub m M = M := conjSub_self_of_mem hm
     have h1 := conjSub_mono m hle
-    rw [FourTwoTools.conjSub_conjSub_inv, hmM] at h1
+    rw [E1.conjSub_inv_right_cancel, hmM] at h1
     have h2 := conjSub_mono g h1
-    rwa [FourTwoTools.conjSub_conjSub_inv] at h2
+    rwa [E1.conjSub_inv_right_cancel] at h2
 
 end Basic
 
@@ -104,7 +106,7 @@ theorem two_one_rel {P M N : Subgroup Γ} {D : Set (Subgroup Γ)} (hMP : M ≤ P
       intro A hA g hg
       refine ⟨hnorm A hA.1 g (hMP hg), fun hle => hA.2 ?_⟩
       have := conjSub_mono g⁻¹ hle
-      rwa [FourTwoTools.conjSub_inv_conjSub, conjSub_self_of_mem (M.inv_mem hg)] at this
+      rwa [E1.conjSub_inv_left_cancel, conjSub_self_of_mem (M.inv_mem hg)] at this
     have hMle : M ≤ Subgroup.normalizer (Dt : Set Γ) := FourTwoTools.le_normalizer_iSup hMnorm
     have hD₀le : ∀ A ∈ D₀, A ≤ Dt := fun A hA =>
       le_iSup₂_of_le (f := fun (B : Subgroup Γ) (_ : B ∈ D₀) => B) A hA le_rfl
@@ -153,7 +155,7 @@ theorem four_thirteen_cover (h : Hyp42 P D T M)
   obtain ⟨X, hX, hXB⟩ := exists_comm_member h hV hL hB hBL
   have hAS : IsSylowOf 2 A L := (hL.2.2.1 A).1 ⟨hAD, hAL⟩
   have hXS : IsSylowOf 2 X L := (hL.2.2.1 X).1 hX
-  obtain ⟨l, hl, rfl⟩ := IsSLNatSection.sylow_conj hAS hXS
+  obtain ⟨l, hl, rfl⟩ := NatSL2.sylow_conj_aux hAS hXS
   have hlP : l ∈ P := hL.1 hl
   have hB' : conjSub l⁻¹ B ∈ D := h.conj_mem B hB l⁻¹ (P.inv_mem hlP)
   refine hBU ?_
@@ -167,7 +169,7 @@ theorem four_thirteen_cover (h : Hyp42 P D T M)
       _ = l⁻¹ * (l * b' * l⁻¹ * (l * a * l⁻¹)) * l := by rw [h2]
       _ = b' * a := by group
   have h1 := conjSub_mono l hB'U
-  rw [FourTwoTools.conjSub_conjSub_inv, conjSub_self_of_mem (hLU hl)] at h1
+  rw [E1.conjSub_inv_right_cancel, conjSub_self_of_mem (hLU hl)] at h1
   exact h1
 
 theorem four_thirteen_conn (h : Hyp42 P D T M)
@@ -181,14 +183,14 @@ theorem four_thirteen_conn (h : Hyp42 P D T M)
     intro B hB hBL
     obtain ⟨X, hXD, hXB⟩ := exists_comm_member h hV hL hB hBL
     have hXS : IsSylowOf 2 X L := (hL.2.2.1 X).1 hXD
-    obtain ⟨l₀, hl₀, rfl⟩ := IsSLNatSection.sylow_conj hAS hXS
+    obtain ⟨l₀, hl₀, rfl⟩ := NatSL2.sylow_conj_aux hAS hXS
     have hl₀P : l₀ ∈ P := hL.1 hl₀
     have hB' : conjSub l₀⁻¹ B ∈ D := h.conj_mem B hB l₀⁻¹ (P.inv_mem hl₀P)
     have hB'ne : conjSub l₀⁻¹ B ≠ A := by
       intro heq
       apply hBL
       have h1 : B = conjSub l₀ A := by
-        rw [← heq, FourTwoTools.conjSub_conjSub_inv]
+        rw [← heq, E1.conjSub_inv_right_cancel]
       rw [h1]
       exact hXD.2
     have hB'comm : ∀ a ∈ A, ∀ b' ∈ conjSub l₀⁻¹ B, a * b' = b' * a := by

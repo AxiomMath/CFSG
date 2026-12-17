@@ -91,7 +91,7 @@ theorem exists_frame_of_comm (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp :
         Φ (fun l => AdjoinRoot.root g ^ kf (a : V →ₗ[K] V) l * d l, w) := by
   classical
   have hp2 : p ≠ 2 := SpNS.ne_two_of_dvd_card_add_one hpK
-  have hpK' : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK' : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (Polynomial.cyclotomic p K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero,
       Polynomial.degree_eq_natDegree (Polynomial.cyclotomic_ne_zero p _),
@@ -113,11 +113,11 @@ theorem exists_frame_of_comm (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp :
   have hSp : ∀ x ∈ S, x ^ p = 1 := by
     rintro _ ⟨a, ha, rfl⟩
     refine LinearMap.ext fun v => ?_
-    rw [pow_apply_eq_iterate, one_apply_eq_self, LinearEquiv.coe_coe,
+    rw [pow_apply_eq_iterate, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       ← FunLike.coe_pow_eq_iterate, hAp a ha, FunLike.coe_one_eq_id, id_eq]
   have hSB : ∀ x ∈ S, ∀ u w, polarBilin Q (x u) (x w) = polarBilin Q u w := by
     rintro _ ⟨a, ha, rfl⟩ u w
-    simp only [polarBilin_apply_apply, LinearEquiv.coe_coe]
+    simp only [polarBilin_apply_apply, LinearEquiv.coe_toLinearMap]
     exact polar_map_of_mem (hAO a ha) u w
   obtain ⟨s, κ, hκ, Φ, β, hβalt, hact, hdecB⟩ := SpNS.exists_nframe hp hp2 hpK' hgd hdeg
     (SpNS.aeval_root_pow_pred hp hpK' hgd hpK) (B := polarBilin Q)
@@ -192,7 +192,7 @@ theorem exists_twoPlane_conj (hQ : (polarBilin Q).Nondegenerate)
       rw [LinearMap.mem_ker] at hv ⊢
       have hvi : (Φ.symm v).1 i = 0 := congrArg Prod.fst hv
       have hvj : (Φ.symm v).1 j = 0 := congrArg Prod.snd hv
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, sub_eq_zero]
       have h1 := twoPlane_fix (Φ := Φ) hζ0 hvi hvj (Φ.symm v).2
       rwa [Prod.mk.eta, LinearEquiv.apply_symm_apply] at h1
     have hrk := LinearMap.finrank_range_add_finrank_ker π
@@ -225,7 +225,7 @@ theorem exists_twoPlane_conj (hQ : (polarBilin Q).Nondegenerate)
       refine ⟨two Φ i j ((ζ - 1)⁻¹ * x) ((ζ - 1)⁻¹ * x'), ?_⟩
       have hsub : ∀ b : AdjoinRoot g, ζ * ((ζ - 1)⁻¹ * b) - (ζ - 1)⁻¹ * b = b := fun b => by
         rw [← sub_one_mul, ← mul_assoc, mul_inv_cancel₀ hζ1', one_mul]
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, twoPlane_two hζ0 hij]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, twoPlane_two hζ0 hij]
       change _ = two Φ i j x x'
       conv_rhs => rw [← hsub x, ← hsub x']
       rw [two, two, two, blk_sub, blk_sub]

@@ -47,12 +47,6 @@ theorem isTD4_congr {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [
     IsTD4 3 X ↔ IsTD4 3 Y :=
   psimple3_congr hp3 e _
 
-theorem isChevSimple_congr {r : ℕ} {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsChevSimple r S) : IsChevSimple r T := by
-  rcases h with h | h
-  · exact Or.inl ((catalogIs_congr e).1 h)
-  · exact Or.inr ((catalogIs_congr e).1 h)
-
 theorem card2_compIso {p : ℕ} (hp : p.Prime) {H : Subgroup G} {Y : Subgroup ↥H} {X : Subgroup G}
     (h : Y.map H.subtype = X) (π : ↥H →* Ω) (hN : ¬ p ∣ Nat.card π.ker) :
     card2 p X = card2 p (Y.map π) := by
@@ -118,41 +112,6 @@ end Transfer
 section Layers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizes_inf_centralizer_singleton {L : Subgroup G} {c b : G}
-    (hcL : c ∈ Subgroup.normalizer (L : Set G)) (hcb : c * b = b * c) :
-    c ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
-  have inv_comm : ∀ d : G, d * b = b * d → d⁻¹ * b = b * d⁻¹ := by
-    intro d hdb
-    calc d⁻¹ * b = d⁻¹ * (b * d) * d⁻¹ := by group
-      _ = d⁻¹ * (d * b) * d⁻¹ := by rw [hdb]
-      _ = b * d⁻¹ := by group
-  have fwd : ∀ d : G, d ∈ Subgroup.normalizer (L : Set G) → d * b = b * d →
-      ∀ t ∈ L ⊓ Subgroup.centralizer ({b} : Set G),
-        d * t * d⁻¹ ∈ L ⊓ Subgroup.centralizer ({b} : Set G) := by
-    intro d hdL hdb t ht
-    obtain ⟨htL, htC⟩ := Subgroup.mem_inf.1 ht
-    refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hdL t).1 htL, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at htC ⊢
-    calc (d * t * d⁻¹) * b = d * t * (d⁻¹ * b) := by group
-      _ = d * t * (b * d⁻¹) := by rw [inv_comm d hdb]
-      _ = d * (t * b) * d⁻¹ := by group
-      _ = d * (b * t) * d⁻¹ := by rw [htC]
-      _ = (d * b) * t * d⁻¹ := by group
-      _ = (b * d) * t * d⁻¹ := by rw [hdb]
-      _ = b * (d * t * d⁻¹) := by group
-  refine Subgroup.mem_normalizer_iff.2 ?_
-  intro t
-  constructor
-  · exact fwd c hcL hcb t
-  · intro ht
-    have hc'L : c⁻¹ ∈ Subgroup.normalizer (L : Set G) := Subgroup.inv_mem _ hcL
-    have hc'b : c⁻¹ * b = b * c⁻¹ := inv_comm c hcb
-    have h1 := fwd c⁻¹ hc'L hc'b _ ht
-    have e : c⁻¹ * (c * t * c⁻¹) * c⁻¹⁻¹ = t := by group
-    rw [e] at h1
-    exact h1
 
 end Layers
 

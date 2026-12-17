@@ -1,9 +1,14 @@
 module
 
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,12 +33,6 @@ theorem dl_conj (k g u : Γ) : dl (k * g * k⁻¹) (k * u * k⁻¹) = k * dl g u
 theorem dl_mul_right (g u v : Γ) : dl g (u * v) = dl g u * (u * dl g v * u⁻¹) := by
   simp only [dl]
   group
-
-theorem comm_of_mem_center {z : Γ} (hz : z ∈ Subgroup.center Γ) (g : Γ) : g * z = z * g :=
-  Subgroup.mem_center_iff.mp hz g
-
-theorem conj_eq_of_mem_center {z : Γ} (hz : z ∈ Subgroup.center Γ) (g : Γ) : g * z * g⁻¹ = z := by
-  rw [comm_of_mem_center hz g, mul_inv_cancel_right]
 
 theorem dl_mem_of_mem_sup {Q K₁ K₂ : Subgroup Γ} (hQ : Q.Normal)
     (h12 : ∀ k₁ ∈ K₁, ∀ k₂ ∈ K₂, dl k₁ k₂ ∈ Q) :
@@ -96,11 +95,11 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
     U.mul_mem (hU.conj_mem u hu g) (U.inv_mem hu)
   have hdlZ : ∀ g : Γ, ∀ z ∈ Z, dl g z = 1 := fun g z hz => by
     simp only [dl]
-    rw [conj_eq_of_mem_center (hZc hz) g, mul_inv_cancel]
+    rw [conj_central (hZc hz) g, mul_inv_cancel]
   let CB : Subgroup Γ :=
     { carrier := {w | w ∈ U ∧ ∀ b ∈ B, dl b w ∈ Z}
       mul_mem' := fun {w w'} hw hw' => ⟨U.mul_mem hw.1 hw'.1, fun b hb => by
-        rw [dl_mul_right, conj_eq_of_mem_center (hZc (hw'.2 b hb)) w]
+        rw [dl_mul_right, conj_central (hZc (hw'.2 b hb)) w]
         exact Z.mul_mem (hw.2 b hb) (hw'.2 b hb)⟩
       one_mem' := ⟨U.one_mem, fun b _ => by simp [dl, Z.one_mem]⟩
       inv_mem' := fun {w} hw => ⟨U.inv_mem hw.1, fun b hb => by
@@ -112,7 +111,7 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
           rw [← mul_left_cancel_iff (a := dl b w), mul_inv_cancel, ← h]
         have h2 : w * dl b w⁻¹ * w⁻¹ ∈ Z := by rw [e]; exact Z.inv_mem (hw.2 b hb)
         have h3 : w⁻¹ * (w * dl b w⁻¹ * w⁻¹) * w⁻¹⁻¹ ∈ Z := by
-          rw [conj_eq_of_mem_center (hZc h2) w⁻¹]
+          rw [conj_central (hZc h2) w⁻¹]
           exact h2
         simpa [mul_assoc] using h3⟩ }
   have hZCB : Z ≤ CB := fun z hz => ⟨hZU hz, fun b _ => by rw [hdlZ b z hz]; exact Z.one_mem⟩
@@ -128,8 +127,8 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
     have e : dl b (g * w * g⁻¹) = g * dl (g⁻¹ * b * g) w * g⁻¹ := by
       simp only [dl]
       group
-    rw [e, hb', dl_mul, conj_eq_of_mem_center (hZc (hQU _ hq w hw.1)) b,
-      conj_eq_of_mem_center (hZc (Z.mul_mem (hQU _ hq w hw.1) (hw.2 b hb))) g]
+    rw [e, hb', dl_mul, conj_central (hZc (hQU _ hq w hw.1)) b,
+      conj_central (hZc (Z.mul_mem (hQU _ hq w hw.1) (hw.2 b hb))) g]
     exact Z.mul_mem (hQU _ hq w hw.1) (hw.2 b hb)
   let S : Subgroup Γ :=
     { carrier := {g | g ∈ K₁ ⊔ Q ∧ ∀ u ∈ U, dl g u ∈ CB}
@@ -174,7 +173,7 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
     { carrier := {g | g ∈ K₂ ⊔ Q ∧ ∀ k₁ ∈ K₁ ⊔ Q, ∀ u ∈ U, ∀ k₂ ∈ K₂ ⊔ Q,
         dl g (k₂ * dl k₁ u * k₂⁻¹) ∈ Z}
       mul_mem' := fun {g h} hg hh => ⟨(K₂ ⊔ Q).mul_mem hg.1 hh.1, fun k₁ hk₁ u hu k₂ hk₂ => by
-        rw [dl_mul, conj_eq_of_mem_center (hZc (hh.2 k₁ hk₁ u hu k₂ hk₂)) g]
+        rw [dl_mul, conj_central (hZc (hh.2 k₁ hk₁ u hu k₂ hk₂)) g]
         exact Z.mul_mem (hh.2 k₁ hk₁ u hu k₂ hk₂) (hg.2 k₁ hk₁ u hu k₂ hk₂)⟩
       one_mem' := ⟨(K₂ ⊔ Q).one_mem, fun k₁ _ u _ k₂ _ => by
         show dl 1 _ ∈ Z
@@ -182,7 +181,7 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
         exact Z.one_mem⟩
       inv_mem' := fun {g} hg => ⟨(K₂ ⊔ Q).inv_mem hg.1, fun k₁ hk₁ u hu k₂ hk₂ => by
         show dl g⁻¹ _ ∈ Z
-        have h1 := conj_eq_of_mem_center (hZc (Z.inv_mem (hg.2 k₁ hk₁ u hu k₂ hk₂))) g⁻¹
+        have h1 := conj_central (hZc (Z.inv_mem (hg.2 k₁ hk₁ u hu k₂ hk₂))) g⁻¹
         rw [inv_inv] at h1
         rw [dl_inv, h1]
         exact Z.inv_mem (hg.2 k₁ hk₁ u hu k₂ hk₂)⟩ }
@@ -212,7 +211,7 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
         ((K₂ ⊔ Q).inv_mem (Subgroup.mem_sup_left hk)), fun k₁ hk₁ u hu k₂ hk₂ => ?_⟩
       have e : k₂ * dl k₁ u * k₂⁻¹ = k * ((k⁻¹ * k₂) * dl k₁ u * (k⁻¹ * k₂)⁻¹) * k⁻¹ := by
         group
-      rw [e, dl_conj, conj_eq_of_mem_center (hZc (hg.2 k₁ hk₁ u hu _ ((K₂ ⊔ Q).mul_mem
+      rw [e, dl_conj, conj_central (hZc (hg.2 k₁ hk₁ u hu _ ((K₂ ⊔ Q).mul_mem
         ((K₂ ⊔ Q).inv_mem (Subgroup.mem_sup_left hk)) hk₂))) k]
       exact hg.2 k₁ hk₁ u hu _ ((K₂ ⊔ Q).mul_mem ((K₂ ⊔ Q).inv_mem (Subgroup.mem_sup_left hk)) hk₂)
     intro k hk
@@ -233,16 +232,6 @@ theorem comm_comm_mem_of_quadratic {U Q K₁ K₂ A B Z : Subgroup Γ}
 section Ambient
 
 variable {G : Type*} [Group G]
-
-theorem subgroupOf_map_subtype' {H : Subgroup G} (S' : Subgroup ↥H) :
-    (S'.map H.subtype).subgroupOf H = S' := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rwa [Subtype.ext hyx] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 theorem dl_mem_of_mem_sup' {H Q K₁ K₂ : Subgroup G} (hQH : Q ≤ H) (hK₁H : K₁ ≤ H) (hK₂H : K₂ ≤ H)
     (hQn : H ≤ Subgroup.normalizer (Q : Set G)) (h12 : ∀ k₁ ∈ K₁, ∀ k₂ ∈ K₂, dl k₁ k₂ ∈ Q) :
@@ -304,9 +293,9 @@ theorem comm_comm_mem_of_quadratic' {H U Q K₁ K₂ A B Z : Subgroup G}
       simpa [mul_assoc] using this
     rcases hSK S hQS' hSK'' hKS' with h | h
     · left
-      rw [← subgroupOf_map_subtype' S', ← hSdef, h]
+      rw [← map_subtype_subgroupOf_eq S', ← hSdef, h]
     · right
-      rw [← subgroupOf_map_subtype' S', ← hSdef, h]
+      rw [← map_subtype_subgroupOf_eq S', ← hSdef, h]
   have key := comm_comm_mem_of_quadratic (Γ := ↥H) (U := U.subgroupOf H) (Q := Q.subgroupOf H)
     (K₁ := K₁.subgroupOf H) (K₂ := K₂.subgroupOf H) (A := A.subgroupOf H) (B := B.subgroupOf H)
     (Z := Z.subgroupOf H)

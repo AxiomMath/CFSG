@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LieType.Chevalley.RankOneGaussian
+import CFSG.Mathlib.Algebra.Polynomial.GroupRingAction
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -120,12 +122,6 @@ section Conic
 
 variable {F : Type} [Field F]
 
-theorem exists_eval_ne_zero_fin [Finite F] (f : F[X]) (hf : f ≠ 0)
-    (hd : f.natDegree < Nat.card F) : ∃ m : F, f.eval m ≠ 0 := by
-  have := Fintype.ofFinite F
-  exact Polynomial.exists_eval_ne_zero_of_natDegree_lt_card f hf (by
-    simpa [Cardinal.mk_fintype, ← Nat.card_eq_fintype_card] using hd)
-
 theorem conic_point (κ m : F) (h : 1 - κ * m ^ 2 ≠ 0) :
     ((1 + κ * m ^ 2) / (1 - κ * m ^ 2)) ^ 2 - κ * (2 * m / (1 - κ * m ^ 2)) ^ 2 = 1 := by
   field_simp
@@ -210,26 +206,8 @@ theorem coe_normTorusSL (κ : F) (s : Fˣ) (u v : F) (h : u ^ 2 - κ * v ^ 2 = 1
     ((normTorusSL κ s u v h : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
       !![u, (s : F) * v; ((s⁻¹ : Fˣ) : F) * κ * v, u] := rfl
 
-theorem uSL_mul_uSL_tt (a b : F) : uSL a * uSL b = uSL (a + b) := by
-  apply SL2_ext <;> simp [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, Matrix.mul_apply,
-    Fin.sum_univ_two, add_comm]
-
-theorem uSL_inv_tt (a : F) : (uSL a)⁻¹ = uSL (-a) := by
-  rw [inv_eq_iff_mul_eq_one, uSL_mul_uSL_tt, add_neg_cancel]
-  apply SL2_ext <;> simp [coe_uSL]
-
-theorem uSL_zero_tt : (uSL (0 : F) : SL2 F) = 1 := by
-  apply SL2_ext <;> simp [coe_uSL]
-
 theorem uSL_sub_tt (a b : F) : uSL (a - b) = uSL a * (uSL b)⁻¹ := by
-  rw [uSL_inv_tt, uSL_mul_uSL_tt, sub_eq_add_neg]
-
-theorem HSL_conj_uSL_tt (t : Fˣ) (c : F) :
-    HSL t * uSL c * (HSL t)⁻¹ = uSL ((t : F) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  apply SL2_ext <;> simp [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_HSL, Matrix.mul_apply,
-    Fin.sum_univ_two]
-  field_simp
+  rw [ModelFacts.E7Model.uSL_inv_eq, uSL_mul_uSL_tt, sub_eq_add_neg]
 
 theorem normTorus_prod (κ : F) (u₁ v₁ u₂ v₂ : F) (h₁ : u₁ ^ 2 - κ * v₁ ^ 2 = 1)
     (h₂ : u₂ ^ 2 - κ * v₂ ^ 2 = 1) (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0) (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0)

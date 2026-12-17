@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.ClassicalGroups.Orthogonal.Models
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalars
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -43,17 +44,6 @@ section Eichler
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-private theorem eq_smul_of_commute_eichler (f : V →+ V) {u w x : V} (hu : Q u = 0)
-    (hw : polar Q u w = 0) (hxu : polar Q x u = 0) (hxw : polar Q x w = 1) (l : K)
-    (hE : f (eichler Q u (l • w) x) = eichler Q u (l • w) (f x)) :
-    f (l • u) = (-(l * polar Q (f x) u)) • w +
-      (l * polar Q (f x) w + l ^ 2 * Q w * polar Q (f x) u) • u := by
-  have hl : polar Q u (l • w) = 0 := by rw [polar_smul_right_eq, hw, mul_zero]
-  rw [eichler_apply hu hl x, eichler_apply hu hl (f x)] at hE
-  simp only [hxu, hxw, polar_smul_right_eq, map_smul_eq_sq, zero_smul, add_zero, mul_zero,
-    mul_one, map_sub] at hE
-  linear_combination (norm := module) (-1 : K) • hE
-
 private theorem mem_homSubmodule_of_commute_eichler (f : V →+ V) {u w₀ w₁ x₀ x₁ : V} (hu : Q u = 0)
     (hw₀ : polar Q u w₀ = 0) (hw₁ : polar Q u w₁ = 0)
     (hx₀u : polar Q x₀ u = 0) (hx₀ : polar Q x₀ w₀ = 1)
@@ -79,12 +69,6 @@ private theorem mem_homSubmodule_of_commute_eichler (f : V →+ V) {u w₀ w₁ 
   · rw [hb0] at h0'
     rw [h0']
     module
-
-private theorem exists_perp_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
-    {x : V} (hx : x ∈ P.perp) (hx0 : x ≠ 0) : ∃ y ∈ P.perp, polar Q x y = 1 := by
-  obtain ⟨y₀, hy₀, hne⟩ := (HypPair.polarNondegOn_perp hQ P).exists_polar_ne_zero hx hx0
-  exact ⟨(polar Q x y₀)⁻¹ • y₀, P.perp.smul_mem _ hy₀, by
-    rw [polar_smul_right_eq, inv_mul_cancel₀ hne]⟩
 
 private theorem eichler_mem_commutator_of_perp (hQ : (polarBilin Q).Nondegenerate)
     (P : HypPair Q) {u x : V} (hpu : ∀ y ∈ P.perp, polar Q u y = 0) (hx : x ∈ P.perp)
@@ -186,20 +170,6 @@ end Eichler
 section Dictionary
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-private theorem commute_of_mem_derivedOrthogonal {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K}
-    (hQ : ⇑Q = Q₀) (f : (ι → K) →+ (ι → K))
-    (hf : ∀ A ∈ StatedOmega Q₀, ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = (A : Matrix ι ι K) *ᵥ f v)
-    {g : (ι → K) ≃ₗ[K] (ι → K)}
-    (hg : g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆) (v : ι → K) : f (g v) = g (f v) := by
-  obtain ⟨A, hAg⟩ : ∃ A : GL ι K, toLinEquiv ι K A = g :=
-    ⟨(toLinEquiv ι K).symm g, (toLinEquiv ι K).apply_symm_apply g⟩
-  have hA : A ∈ StatedOmega Q₀ := by
-    rw [statedOmega_eq_comap hQ, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hAg]
-    exact hg
-  have hgA : ∀ w, g w = (A : Matrix ι ι K) *ᵥ w := fun w => by rw [← hAg, toLinEquiv_apply]
-  rw [hgA v, hf A hA v, hgA (f v)]
 
 end Dictionary
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3KCGen
 public import CFSG.ClassicalInvolution.Q3.Q3KCLink
 public import CFSG.ClassicalInvolution.Q3.Q3KBBoot
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

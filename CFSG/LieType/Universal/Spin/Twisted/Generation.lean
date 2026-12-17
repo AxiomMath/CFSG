@@ -45,3 +45,42 @@ theorem minusDatum_iSup_eq_top {K : Type} [Field K] [Finite K] {b c : K}
     rw [hw, planeVec_zero]
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CliffordAlgebra
+open QuadraticMap
+open CFSG.LieType.RootSystem
+open CFSG.ClassicalGroups.Orthogonal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F] {b : F} {c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
+
+omit [Finite F] in
+public theorem elementaryGroup_le_map_iSup_three :
+    elementaryGroup (quadMinus 3 F b c) ≤
+      (⨆ γ ∈ roots (isFiniteType_cartanB (3 - 1)) ∅, minusRootGroup 3 hirr γ).map
+        (spinAction (quadMinus 3 F b c)) := by
+  refine (minusFrame 3 b c).toHypFrame.elementaryGroup_le_map_spinAction ?_ ?_ ?_
+  · intro i j hij s t x
+    have hγ := mem_roots_of_toStdB_eq_long 3 hij s t
+      (toStdB_ofStdB (3 - 1) (Pi.single i (boolSign s) + Pi.single j (boolSign t)))
+    exact Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hγ
+      (longRoot_mem_minusRootGroup 3 hirr hij s t (toStdB_ofStdB (3 - 1) _) x))
+  · intro i s v hv
+    rw [eq_planeVec_of_polar_minusVec 3 b c hv, minusFrame_vec,
+      ← spinAction_twShortRoot_eq_eichler 3 hirr i s]
+    have hγ := mem_roots_of_toStdB_eq_short 3 i s
+      (toStdB_ofStdB (3 - 1) (Pi.single i (boolSign s)))
+    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hγ
+      (twShortRoot_mem_minusRootGroup 3 hirr i s (toStdB_ofStdB (3 - 1) _) _)))
+  · intro v hv hQ
+    rw [eq_planeVec_of_polar_minusVec 3 b c hv] at hQ ⊢
+    rw [quadMinus_planeVec'] at hQ
+    by_contra h0
+    refine planeNorm_ne_zero hirr (fun hw => h0 ?_) hQ
+    rw [hw, planeVec_zero]
+
+end CFSG.ClassicalInvolution.WeakCT

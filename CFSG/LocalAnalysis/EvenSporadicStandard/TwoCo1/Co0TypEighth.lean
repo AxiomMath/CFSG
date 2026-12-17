@@ -15,19 +15,12 @@ namespace CFSG.EvenSporadicStandard.TwoCo1
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.ScalarKernel
   CFSG.Monster.Visible CFSG.Monster.VisQuot CFSG.Monster.B.TwoA.Census
 
-theorem orderOf_negOneO_typ : orderOf negOneO = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact negOneO_mul_self) negOneO_ne_one
-
 theorem natCard_latticeO_typ :
     Nat.card latticeO = 8315553613086720000 := by
   have h2 : Nat.card (Subgroup.zpowers negOneO) = 2 := by
-    rw [Nat.card_zpowers, orderOf_negOneO_typ]
+    rw [Nat.card_zpowers, Co0Cls.orderOf_negOneO]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers negOneO), h2,
     show Nat.card (latticeO ⧸ Subgroup.zpowers negOneO) = 4157776806543360000 from natCard_OLq]
-
-theorem finite_latticeO_typ :
-    Finite latticeO :=
-  Nat.finite_of_card_ne_zero (by rw [natCard_latticeO_typ]; norm_num)
 
 theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] (S : Sylow 2 G) (v : G)
     (hv : IsPGroup 2 (Subgroup.zpowers v)) :
@@ -51,25 +44,25 @@ theorem natCard_typSylowPerm : Nat.card typSylowPerm = 1024 := by
 
 @[expose] noncomputable def typSylowO :
     Sylow 2 latticeO :=
-  haveI := finite_latticeO_typ
+  haveI := Co0Cls.finite_latticeO
   Sylow.ofCard (monoSub typSylowPerm) (by
     rw [card_monoSub, natCard_typSylowPerm, natCard_latticeO_typ,
       show (8315553613086720000 : ℕ) = 2 ^ 22 * 1982582476875 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
     norm_num)
 
 theorem coe_typSylowO :
     (typSylowO : Subgroup latticeO) = monoSub typSylowPerm := by
-  have := finite_latticeO_typ
+  have := Co0Cls.finite_latticeO
   exact Sylow.coe_ofCard _ _
 
 theorem no_eighth_root_wt12
     {a : C}
     (ha : hammingNorm (a : Fin 24 → ZMod 2) = 12) (v : latticeO) : v ^ 8 ≠ gO a := by
   intro hv
-  have := finite_latticeO_typ
+  have := Co0Cls.finite_latticeO
   have hv16 : v ^ 16 = 1 := by
     calc v ^ 16 = (v ^ 8) ^ 2 := by rw [← pow_mul]
       _ = 1 := by rw [hv, pow_two, gO_mul_self]

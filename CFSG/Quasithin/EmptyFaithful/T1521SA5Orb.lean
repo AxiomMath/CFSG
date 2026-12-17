@@ -10,13 +10,6 @@ open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-private theorem conjByElt_mul_aux (s t : G) (K : Subgroup G) :
-    conjByElt (s * t) K = conjByElt s (conjByElt t K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  rw [mul_inv_rev]
-  group
-
 private theorem conjByElt_pow_aux {y : G} {L : Subgroup G} (h : conjByElt y L = L) (k : ℕ) :
     conjByElt (y ^ k) L = L := by
   induction k with
@@ -24,11 +17,7 @@ private theorem conjByElt_pow_aux {y : G} {L : Subgroup G} (h : conjByElt y L = 
     ext x
     rw [mem_conjByElt]
     simp
-  | succ k ih => rw [pow_succ, conjByElt_mul_aux, h, ih]
-
-private theorem mem_normalizer_of_conjByElt_eq_aux {y : G} {L : Subgroup G}
-    (h : conjByElt y L = L) : y ∈ Subgroup.normalizer (L : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
+  | succ k ih => rw [pow_succ, GoldMLA.conjByElt_mul', h, ih]
 
 theorem conjByElt_eq_self_of_pair {y : G} {m : ℕ} (hm : Odd m) (hym : y ^ m = 1)
     {L L' : Subgroup G} (h1 : conjByElt y L ∈ ({L, L'} : Set (Subgroup G)))
@@ -38,7 +27,7 @@ theorem conjByElt_eq_self_of_pair {y : G} {m : ℕ} (hm : Odd m) (hym : y ^ m = 
   rcases h2 with h2 | h2
   ·
     have hy2 : conjByElt (y ^ 2) L = L := by
-      rw [pow_two, conjByElt_mul_aux, h1, h2]
+      rw [pow_two, GoldMLA.conjByElt_mul', h1, h2]
     obtain ⟨j, rfl⟩ := hm
     have hy : y = (y ^ 2) ^ (j + 1) := by
       rw [← pow_mul]
@@ -84,7 +73,7 @@ theorem le_normalizer_of_orbits {X S L Y : Subgroup G}
       have : conjByElt y (conjByElt t L) ∈ conjSubgroupsBy X L := by
         refine ⟨y * g, X.mul_mem (hYX hy) hg, ?_⟩
         show _ = conjByElt (y * g) L
-        rw [conjByElt_mul_aux]
+        rw [GoldMLA.conjByElt_mul']
         rw [show conjByElt g L = L.map (MulAut.conj g).toMonoidHom from rfl, ← hge]
       rw [hXS, hset] at this
       exact this

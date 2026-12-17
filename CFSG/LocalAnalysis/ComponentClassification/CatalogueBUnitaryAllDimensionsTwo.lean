@@ -55,7 +55,7 @@ theorem specialIsometry_two_quasisimple
     CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
       sigma h hsym hnd hsigma hne hd
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv e
+    (Open.IsQuasisimple.of_mulEquiv e
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (CatalogueBGeneralLinear.specialLinear_quasisimple 2 _ le_rfl
           (Or.inr hq2) (Or.inr hq3))))

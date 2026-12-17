@@ -22,7 +22,7 @@ theorem ps4_std_aux (h : Data S P₁ P₂ z t a) {u : G} (hu : UHyp S P₁ P₂ 
     Ps4Std S z u a (Zc (P₁ ⊔ P₂) z t) (Xc (P₁ ⊔ P₂) z t) := by
   obtain ⟨t', a₀, b₀, M, hC, hux, hZ, hX⟩ := hwrap
   have hzS : z ∈ S := h.z_mem
-  have hzR : z ∈ P₁ ⊔ P₂ := mem_sup_left h.z_mem₁
+  have hzR : z ∈ P₁ ⊔ P₂ := Subgroup.mem_sup_left h.z_mem₁
   have huS : u ∈ S := h.R_le_S hu.mem
   have hzu : z * u = u * z := h.z_cent' huS
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

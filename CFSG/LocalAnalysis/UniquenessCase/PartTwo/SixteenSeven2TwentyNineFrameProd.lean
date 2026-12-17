@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,15 +53,6 @@ theorem s16c167_frame_odd_normal_le_center {F Z S : Type*} [Group F] [CommGroup 
   show (e g).2 * 1 = 1 * (e g).2
   rw [mul_one, one_mul]
 
-private lemma s16c167_frame_commutator_prod {Z S : Type*} [CommGroup Z] [Group S]
-    (hperf : Group.IsPerfect S) :
-    commutator (Z × S × S) = (⊥ : Subgroup Z).prod ((⊤ : Subgroup S).prod (⊤ : Subgroup S)) := by
-  rw [_root_.commutator_def]
-  simp only [← Subgroup.top_prod_top]
-  rw [Subgroup.commutator_prod_prod, Subgroup.commutator_prod_prod]
-  simp only [show ⁅(⊤ : Subgroup Z), ⊤⁆ = ⊥ from commutator_eq_bot Z,
-    show ⁅(⊤ : Subgroup S), ⊤⁆ = ⊤ from hperf.commutator_eq_top]
-
 theorem s16c167_frame_center_sup_commutator {F Z S : Type*} [Group F] [CommGroup Z] [Group S]
     (hperf : Group.IsPerfect S) (hS : ∀ s : S, (∀ t : S, s * t = t * s) → s = 1)
     (e : F ≃* Z × S × S) :
@@ -75,7 +67,7 @@ theorem s16c167_frame_center_sup_commutator {F Z S : Type*} [Group F] [CommGroup
       (⊥ : Subgroup Z).prod ((⊤ : Subgroup S).prod (⊤ : Subgroup S)) := by
     rw [_root_.commutator_def, Subgroup.map_commutator,
       Subgroup.map_top_of_surjective (e : F →* Z × S × S) e.surjective]
-    exact s16c167_frame_commutator_prod hperf
+    exact s1611e3_commutator_prod hperf
   constructor
   · refine Subgroup.map_injective (f := (e : F →* Z × S × S)) e.injective ?_
     rw [Subgroup.map_sup, hcenter, hcomm,

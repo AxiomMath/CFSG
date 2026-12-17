@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327h
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,9 +23,6 @@ theorem perm3_words_gen : ∀ α β σ : Equiv.Perm (Fin 3), α ≠ 1 → α ^ 3
     σ = 1 ∨ σ = α ∨ σ = α ^ 2 ∨ σ = β ∨ σ = α * β ∨ σ = α ^ 2 * β := by
   decide
 
-theorem perm3_cube_mul : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 → (a * b) ^ 3 = 1 := by
-  decide
-
 section HallW
 
 theorem mem_of_odd_of_mem_sup_normal {Q : Type} [Group Q] [Finite Q] {Zc Tb : Subgroup Q}
@@ -35,7 +37,7 @@ theorem mem_of_odd_of_mem_sup_normal {Q : Type} [Group Q] [Finite Q] {Zc Tb : Su
   have hyN : z * t ∈ Subgroup.normalizer (Zc : Set Q) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hZn]
     exact Subgroup.mem_top _
-  obtain ⟨z', hz', he⟩ := pow_mem_mul_of_normalizes (Zc.inv_mem hz) hyN (orderOf (z * t))
+  obtain ⟨z', hz', he⟩ := exists_pow_eq_mul (Zc.inv_mem hz) hyN (orderOf (z * t))
   rw [pow_orderOf_eq_one, mul_one] at he
   have htm : t ^ orderOf (z * t) ∈ Zc := by
     have e : t ^ orderOf (z * t) = (z⁻¹ * (z * t)) ^ orderOf (z * t) := by
@@ -375,7 +377,7 @@ theorem F0_ne_one_of_map_mem_Zc {H : Subgroup G}
   intro hFd
   have hall : ∀ g : ↥(S.H0 H), π g ∈ K ⊔ Zc → F g = 1 := by
     intro g hg
-    obtain ⟨k, hk, z, hz, hkz⟩ := exists_mul_of_mem_sup_comm hc.comm hg
+    obtain ⟨k, hk, z, hz, hkz⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hg
     have htop : Subgroup.zpowers (⟨π d, hd⟩ : ↥Zc) = ⊤ :=
       zpowers_eq_top_of_prime_card hc.card_Zc
         (fun h => hd1 (by simpa using congrArg Subtype.val h))
@@ -473,7 +475,7 @@ theorem exists_T_F0_ne_one (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     refine S.centralizer_UH_le_pCoreOf h331 h1222 hH hHZ hsolv hS3 ⟨hTH ht, ?_⟩
     exact (hF1 ⟨t, Subgroup.mem_sup_right (hTH ht)⟩).1 (hall _ ht)
   have heq : pCoreOf 2 H = T :=
-    le_antisymm (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH)) hTO
+    le_antisymm (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH)) hTO
   rw [← heq]
   exact le_normalizer_pCoreOf 2 H
 

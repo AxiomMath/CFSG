@@ -3,6 +3,9 @@ module
 public import CFSG.GF2Type.Smith1979.CaseI25U43
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -34,7 +37,7 @@ theorem twenty_le_finrank_of_faithful {V : Type} [AddCommGroup V] [Module (ZMod 
     rw [mul_inv_eq_iff_eq_mul] at h
     show φ (thetaBar (sw w a)) (φ (levWord w) v) = φ (levWord w) (φ (thetaBar a) v)
     rw [← mul_apply_eq_comp, ← map_mul, ← h, map_mul, mul_apply_eq_comp]
-  have h := LemmaW.two_mul_le_finrank ρ pow_three_eq_one_gen hfaith (fun w => φ (levWord w)) sw
+  have h := LemmaW.two_mul_le_finrank ρ zmod3_four_pow_three_eq_one hfaith (fun w => φ (levWord w)) sw
     hβ (m := 10) ten_le_ncard_orbit
   omega
 
@@ -56,10 +59,6 @@ theorem projP_apply (θ : V ≃ₗ[ZMod 2] V) (v : V) : projP θ v = θ (θ v) +
   simp [projP, pow_two]
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem theta_projP {θ : V ≃ₗ[ZMod 2] V} (h3 : θ ^ 3 = 1) (v : V) :
     θ (projP θ v) = projP θ v := by
   have h3v : θ (θ (θ v)) = v := by
@@ -70,7 +69,7 @@ theorem theta_projP {θ : V ≃ₗ[ZMod 2] V} (h3 : θ ^ 3 = 1) (v : V) :
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem projP_of_fix {θ : V ≃ₗ[ZMod 2] V} {v : V} (hv : θ v = v) : projP θ v = v := by
-  rw [projP_apply, hv, hv, add_self_zmod2, zero_add]
+  rw [projP_apply, hv, hv, add_self_V, zero_add]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem projP_projP {θ : V ≃ₗ[ZMod 2] V} (h3 : θ ^ 3 = 1) (v : V) :

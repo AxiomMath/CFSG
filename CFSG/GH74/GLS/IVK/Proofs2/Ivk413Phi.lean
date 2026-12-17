@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk413Clauses
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -12,20 +13,13 @@ namespace CFSG.GH74.Ivk413
 
 variable {F : Type} [Field F]
 
-theorem exists_sylow_center_good [Finite F] {M : ModelData F} (hG : GoodModel M) :
-    ∃ S : Sylow 2 (PG M), CenterIs (S : Subgroup (PG M)) (yP M) := by
-  obtain ⟨a, b, hab, hH⟩ := hG.quat
-  obtain ⟨S, hS⟩ := exists_sylow_center M hG.two_ne_zero hG.odd_index (rhoQ hab) hH
-    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) isPGroup_q8q8
-  exact ⟨S, (centerIs_iff _ _).1 hS⟩
-
 theorem exists_Phi [Finite F] {M : ModelData F} (hG : GoodModel M) {H : Type} [Group H] [Finite H]
     (K : Subgroup H) [K.Normal] (e : ↥K ≃* PG M) {z : H} (hz : z ∈ K) (S : Sylow 2 H)
     (hzS : z ∈ (S : Subgroup H)) (hz2 : orderOf z = 2)
     (hSc : ∀ x ∈ (S : Subgroup H) ⊓ K, x * z = z * x) :
     ∃ Φ : ↥K ≃* PG M, Φ ⟨z, hz⟩ = yP M := by
-  obtain ⟨S₁, hS₁⟩ := exists_sylow_center_good hG
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S K
+  obtain ⟨S₁, hS₁⟩ := GoodModel.exists_center_sylow hG
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S K
   have hz'ord : orderOf (⟨z, hz⟩ : ↥K) = 2 := by
     rw [← hz2]
     exact Subgroup.orderOf_mk z hz

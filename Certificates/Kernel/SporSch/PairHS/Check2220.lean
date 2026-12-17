@@ -15,6 +15,8 @@ public import CFSG.Certificates.Kernel.SporSch.ClosNFTClosedProof
 public import CFSG.Certificates.Kernel.SporSch.Srch4Proof
 public import CFSG.Certificates.Kernel.SporSch.SylowCount
 public import CFSG.Sporadic.Schreier.PairHSPairsBase
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -45,55 +47,15 @@ theorem tc' : TabChain 3850 12 8 4 PHSC.BP 61 64 PHST.NR PHST.NR 61 1024 4 1024 
 
 theorem hbs' : ∀ b ∈ PHSCn.bs, b < 3850 := hs_bs_lt
 
-theorem chunk_sum (m B : Nat) (f V : Nat → Nat)
-    (h : ∀ q < m, sumN B (fun j => f (Nat.add (Nat.mul q B) j)) = V q) :
-    sumN (m * B) f = sumN m V := by
-  rw [sumN_mul, sumN_eq, sumN_eq]
-  exact congrArg List.sum (List.map_congr_left fun q hq => h q (List.mem_range.1 hq))
-
 theorem split {k q : Nat} : Nat.add (Nat.mul (q / k) k) (q % k) = q := by
   change q / k * k + q % k = q
   exact Nat.div_add_mod' q k
-
-theorem sumN_finset (m : Nat) (f : Nat → Nat) : sumN m f = ∑ i ∈ Finset.range m, f i := by
-  rw [sumN_eq, Finset.sum_range, ← List.sum_ofFn]
-  congr 1
-  apply List.ext_getElem <;> simp
-
-theorem keyL_congr (n : Nat) {f g : Nat → Nat} :
-    ∀ {bs : List Nat}, (∀ b ∈ bs, f b = g b) → keyL n f bs = keyL n g bs
-  | [], _ => rfl
-  | b :: bs, h => by
-    change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) =
-      strictN (keyL n g bs) (fun r => Nat.add (g b) (Nat.mul n r))
-    rw [strictN_val, strictN_val, keyL_congr n fun c hc => h c (List.mem_cons_of_mem b hc),
-      h b List.mem_cons_self]
-
-theorem blk_spec {R B N : Nat} {f : Nat → Bool} {h : Nat → Nat → Bool}
-    (hh : ∀ g r, h g r = allBlk (Nat.mul (Nat.add (Nat.mul g R) r) B) f B)
-    (hall : ∀ g < N, ∀ r < R, h g r = true) (hR : 0 < R) (hB : 0 < B) {i : Nat}
-    (hi : i < N * R * B) : f i = true := by
-  have hg : i / (R * B) < N := by
-    rw [Nat.div_lt_iff_lt_mul (Nat.mul_pos hR hB)]
-    rw [Nat.mul_assoc] at hi
-    exact hi
-  have h0 := hall (i / (R * B)) hg (i / B % R) (Nat.mod_lt _ hR)
-  rw [hh] at h0
-  have h1 := allBlk_spec h0 (i % B) (Nat.mod_lt _ hB)
-  have e : Nat.add (Nat.mul (Nat.add (Nat.mul (i / (R * B)) R) (i / B % R)) B) (i % B) = i := by
-    change (i / (R * B) * R + i / B % R) * B + i % B = i
-    have h2 : i / (R * B) * R + i / B % R = i / B := by
-      rw [Nat.mul_comm R B, ← Nat.div_div_eq_div_mul]
-      exact Nat.div_add_mod' (i / B) R
-    rw [h2]
-    exact Nat.div_add_mod' i B
-  rwa [e] at h1
 
 theorem evR_unpack : ∀ (RP : List Nat), (∀ P ∈ RP, ∀ y < 3850, pg 12 (mask 12) P y < 3850) →
     ∀ x < 3850, evR (RP.map (unpack 3850 12)) x = PHSCn.wordP RP x
   | [], _, x, _ => rfl
   | P :: RP, h, x, hx => by
-    rw [List.map_cons, evR_cons, PairGen.unpack_get hx]
+    rw [List.map_cons, Dec.evR_cons, SporSch.unpack_getT hx]
     exact evR_unpack RP (fun Q hQ => h Q (List.mem_cons_of_mem P hQ)) _
       (h P List.mem_cons_self x hx)
 
@@ -101,15 +63,13 @@ theorem gen_lt (k : Nat) (hk : k < 8) (y : Nat) (hy : y < 3850) :
     pg 12 (mask 12) (PHSC.S k) y < 3850 := by
   have hI := (invEqK_sound (allN_spec PHSCheck.perm k hk)).2
   have := PairGen.lt_of_isInvA hI hy
-  rwa [PairGen.unpack_get hy] at this
+  rwa [SporSch.unpack_getT hy] at this
 
 section HS
 
 theorem hH : BaseFaithful P3 PairHS.bs := hs_baseFaithful
 
 theorem hH' : BaseFaithful P3 PHSCn.bs := hs_baseFaithful
-
-theorem hbs : ∀ b ∈ PairHS.bs, b < 3850 := hs_bs_lt
 
 theorem E_mem {F : Nat} (hF : nfValidK 4 PHSC.LR F = true) : E F ∈ P3 :=
   nfElt_mem hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1
@@ -192,17 +152,17 @@ theorem ziMem : ziE ∈ P3 := E_mem repsF.2.2.2.2.2.2.1
 theorem nuMem : nuE ∈ P3 := E_mem repsF.2.2.2.2.2.2.2.1
 
 theorem tAOrd : orderOf tAE = 2 :=
-  (ordPL_iff hH hbs tARep tAMem Nat.prime_two).1 repsF.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt tARep tAMem Nat.prime_two).1 repsF.2.2.2.2.2.2.2.2.1
 theorem tBOrd : orderOf tBE = 2 :=
-  (ordPL_iff hH hbs tBRep tBMem Nat.prime_two).1 repsF.2.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt tBRep tBMem Nat.prime_two).1 repsF.2.2.2.2.2.2.2.2.2.1
 theorem aOrd : orderOf aE = 5 :=
-  (ordPL_iff hH hbs aRep aMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt aRep aMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.1
 theorem bOrd : orderOf bE = 5 :=
-  (ordPL_iff hH hbs bRep bMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt bRep bMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.1
 theorem cOrd : orderOf cE = 5 :=
-  (ordPL_iff hH hbs cRep cMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt cRep cMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.2.1
 theorem zOrd : orderOf zE = 11 :=
-  (ordPL_iff hH hbs zRep zMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt zRep zMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem zziE : zE * ziE = 1 :=
   eq_of_eqOnL hH (zRep.comp ziRep) RepF.one (P3.mul_mem zMem ziMem) P3.one_mem
@@ -370,11 +330,11 @@ theorem repWB : RepW 3850 PairHS.wC tBE := by
 
 theorem card_clA : Nat.card {y : P3 // IsConj (mk tAE tAMem) y} = 5775 := by
   rw [card_class_of_closed hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1
-    hH hbs hs_gens hgen repWA tAMem okA closedA (List.nodup_append.1 keys_nodup).1, sizeA]
+    hH CFSG.Sporadic.Schreier.hs_bs_lt hs_gens hgen repWA tAMem okA closedA (List.nodup_append.1 keys_nodup).1, sizeA]
 
 theorem card_clB : Nat.card {y : P3 // IsConj (mk tBE tBMem) y} = 15400 := by
   rw [card_class_of_closed hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1
-    hH hbs hs_gens hgen repWB tBMem okB closedB (List.nodup_append.1 keys_nodup).2.1, sizeB]
+    hH CFSG.Sporadic.Schreier.hs_bs_lt hs_gens hgen repWB tBMem okB closedB (List.nodup_append.1 keys_nodup).2.1, sizeB]
 
 noncomputable abbrev tAK : P3 := mk tAE tAMem
 noncomputable abbrev tBK : P3 := mk tBE tBMem
@@ -402,7 +362,7 @@ theorem s2_parts {i : Nat} (hi : i < 512) :
   rw [bAnd_iff, bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, fun hp => ?_, fun h0 => ?_, fun l hl => ?_, fun ho => ?_⟩
-  · rw [blt_true hp, bAnd_iff, bAnd_iff] at h2
+  · rw [CFSG.blt_t hp, bAnd_iff, bAnd_iff] at h2
     exact ⟨Nat.blt_eq.mp h2.1, Nat.blt_eq.mp h2.2.1, h2.2.2⟩
   · subst h0
     exact h2
@@ -453,7 +413,7 @@ theorem K2_inj {i j : Nat} (hi : i < 512) (hj : j < 512) (h : PHSCn.K2 i = PHSCn
 theorem r2_inj {i j : Nat} (hi : i < 512) (hj : j < 512) (h : r2E i = r2E j) : i = j := by
   refine K2_inj hi hj ?_
   unfold PHSCn.K2
-  refine keyL_congr 3850 fun b hb => ?_
+  refine CFSG.KS.SporSch.keyL_congr' 3850 fun b hb => ?_
   have h' : E (PHSCn.r2 i) = E (PHSCn.r2 j) := h
   rw [E_rep (s2_parts hi).1 b (hbs' b hb), E_rep (s2_parts hj).1 b (hbs' b hb), h']
 
@@ -496,13 +456,13 @@ theorem tSel_rep (c : Nat) : RepF 3850 (PHSCn.tSel c) (if c = 0 then tAE else tB
 
 theorem invol_conj {x : P3} (hx : orderOf x = 2) : IsConj tAK x ∨ IsConj tBK x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
     (by rw [hx, pow_one])
   obtain ⟨i, hi, he⟩ := mem_mulClosed.1 hg
   have ho : orderOf (r2E i) = 2 := by
     rw [← he, Subgroup.orderOf_coe, orderOf_conj, hx]
   obtain ⟨hd, heq⟩ := (s2_parts hi).2.2.2.2
-    ((ordPL_iff hH hbs (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
+    ((ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
   have hD := E_mem hd
   have hT : (if PHSCn.c2 i = 0 then tAE else tBE) ∈ P3 := by
     split
@@ -560,7 +520,7 @@ theorem s5_parts {i : Nat} (hi : i < 125) :
   rw [bAnd_iff, bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, fun hp => ?_, fun h0 => ?_, fun l hl => ?_, fun ho => ?_⟩
-  · rw [blt_true hp, bAnd_iff, bAnd_iff] at h2
+  · rw [CFSG.blt_t hp, bAnd_iff, bAnd_iff] at h2
     exact ⟨Nat.blt_eq.mp h2.1, Nat.blt_eq.mp h2.2.1, h2.2.2⟩
   · subst h0
     exact h2
@@ -611,7 +571,7 @@ theorem K5_inj {i j : Nat} (hi : i < 125) (hj : j < 125) (h : PHSCn.K5 i = PHSCn
 theorem r5_inj {i j : Nat} (hi : i < 125) (hj : j < 125) (h : r5E i = r5E j) : i = j := by
   refine K5_inj hi hj ?_
   unfold PHSCn.K5
-  refine keyL_congr 3850 fun b hb => ?_
+  refine CFSG.KS.SporSch.keyL_congr' 3850 fun b hb => ?_
   have h' : E (PHSCn.r5 i) = E (PHSCn.r5 j) := h
   rw [E_rep (s5_parts hi).1 b (hbs' b hb), E_rep (s5_parts hj).1 b (hbs' b hb), h']
 
@@ -668,13 +628,13 @@ theorem ySel_rep (c : Nat) :
 
 theorem ord5_conj {x : P3} (hx : orderOf x = 5) : IsConj aK x ∨ IsConj bK x ∨ IsConj cK x := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem S5 (by rw [card_S5, fact5]; norm_num) (k := 1)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem S5 (by rw [card_S5, fact5]; norm_num) (k := 1)
     (by rw [hx, pow_one])
   obtain ⟨i, hi, he⟩ := mem_mulClosed.1 hg
   have ho : orderOf (r5E i) = 5 := by
     rw [← he, Subgroup.orderOf_coe, orderOf_conj, hx]
   obtain ⟨hd, hc3, heq⟩ := (s5_parts hi).2.2.2.2
-    ((ordPL_iff hH hbs (E_rep (s5_parts hi).1) (r5_mem hi) (by norm_num)).2 ho)
+    ((ordPL_iff hH CFSG.Sporadic.Schreier.hs_bs_lt (E_rep (s5_parts hi).1) (r5_mem hi) (by norm_num)).2 ho)
   have hD := E_mem hd
   have hY : (if PHSCn.c5 i = 0 then aE else if PHSCn.c5 i = 1 then bE else cE) ∈ P3 := by
     split
@@ -808,14 +768,14 @@ theorem inv_recA {i : Nat} (hi : i < 5775) :
     nfValidK 4 PHSC.LR (nfX 4 (PHSCl.XA i)) = true ∧ orderOf (xA i) = 2 := by
   have h := blk_spec (R := 4) (B := 512) (N := 3) (h := PHSCn.invA) (fun _ _ => rfl)
     PHSCn.invA_all (by norm_num) (by norm_num) (by omega : i < 3 * 4 * 512)
-  exact invAt_spec tc hH hbs h (cSzA ▸ hi) fun hok =>
+  exact invAt_spec tc hH CFSG.Sporadic.Schreier.hs_bs_lt h (cSzA ▸ hi) fun hok =>
     nfElt_mem hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1 hok
 
 theorem inv_recB {j : Nat} (hj : j < 15400) :
     nfValidK 4 PHSC.LR (nfX 4 (PHSCl.XB j)) = true ∧ orderOf (xB j) = 2 := by
   have h := blk_spec (R := 4) (B := 512) (N := 8) (h := PHSCn.invB) (fun _ _ => rfl)
     PHSCn.invB_all (by norm_num) (by norm_num) (by omega : j < 8 * 4 * 512)
-  exact invAt_spec tc hH hbs h (cSzB ▸ hj) fun hok =>
+  exact invAt_spec tc hH CFSG.Sporadic.Schreier.hs_bs_lt h (cSzB ▸ hj) fun hok =>
     nfElt_mem hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1 hok
 
 theorem xA_mem {i : Nat} (hi : i < 5775) : xA i ∈ P3 := E_mem (inv_recA hi).1
@@ -826,9 +786,9 @@ theorem key_recA {i : Nat} (hi : i < 5775) :
   have h := blk_spec (R := 8) (B := 64) (N := 12) (h := PHSCl.recA) (fun _ _ => rfl)
     PHSCl.recA_all (by norm_num) (by norm_num) (by omega : i < 12 * 8 * 64)
   unfold recOKT at h
-  rw [blt_true (cSzA ▸ hi)] at h
+  rw [CFSG.blt_t (cSzA ▸ hi)] at h
   change strictB (nfX 4 (PHSCl.XA i)) _ = true at h
-  rw [strictB_val, bAnd_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   exact Nat.eq_of_beq_eq_true h.2
 
 theorem key_recB {j : Nat} (hj : j < 15400) :
@@ -836,9 +796,9 @@ theorem key_recB {j : Nat} (hj : j < 15400) :
   have h := blk_spec (R := 8) (B := 64) (N := 31) (h := PHSCl.recB) (fun _ _ => rfl)
     PHSCl.recB_all (by norm_num) (by norm_num) (by omega : j < 31 * 8 * 64)
   unfold recOKT at h
-  rw [blt_true (cSzB ▸ hj)] at h
+  rw [CFSG.blt_t (cSzB ▸ hj)] at h
   change strictB (nfX 4 (PHSCl.XB j)) _ = true at h
-  rw [strictB_val, bAnd_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   exact Nat.eq_of_beq_eq_true h.2
 
 theorem joint_nodup :
@@ -865,23 +825,23 @@ theorem KAB_ne {i j : Nat} (hi : i < 5775) (hj : j < 15400) : PHSCl.KA i ≠ PHS
 theorem keyA_eq {i j : Nat} (hi : i < 5775) (hj : j < 5775) (h : xA i = xA j) :
     PHSCl.KA i = PHSCl.KA j := by
   rw [key_recA hi, key_recA hj]
-  refine keyL_congr 3850 fun b hb => ?_
+  refine CFSG.KS.SporSch.keyL_congr' 3850 fun b hb => ?_
   have h' : E (nfX 4 (PHSCl.XA i)) = E (nfX 4 (PHSCl.XA j)) := h
-  rw [E_rep (inv_recA hi).1 b (hbs b hb), E_rep (inv_recA hj).1 b (hbs b hb), h']
+  rw [E_rep (inv_recA hi).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), E_rep (inv_recA hj).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), h']
 
 theorem keyB_eq {i j : Nat} (hi : i < 15400) (hj : j < 15400) (h : xB i = xB j) :
     PHSCl.KB i = PHSCl.KB j := by
   rw [key_recB hi, key_recB hj]
-  refine keyL_congr 3850 fun b hb => ?_
+  refine CFSG.KS.SporSch.keyL_congr' 3850 fun b hb => ?_
   have h' : E (nfX 4 (PHSCl.XB i)) = E (nfX 4 (PHSCl.XB j)) := h
-  rw [E_rep (inv_recB hi).1 b (hbs b hb), E_rep (inv_recB hj).1 b (hbs b hb), h']
+  rw [E_rep (inv_recB hi).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), E_rep (inv_recB hj).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), h']
 
 theorem keyAB_eq {i j : Nat} (hi : i < 5775) (hj : j < 15400) (h : xA i = xB j) :
     PHSCl.KA i = PHSCl.KB j := by
   rw [key_recA hi, key_recB hj]
-  refine keyL_congr 3850 fun b hb => ?_
+  refine CFSG.KS.SporSch.keyL_congr' 3850 fun b hb => ?_
   have h' : E (nfX 4 (PHSCl.XA i)) = E (nfX 4 (PHSCl.XB j)) := h
-  rw [E_rep (inv_recA hi).1 b (hbs b hb), E_rep (inv_recB hj).1 b (hbs b hb), h']
+  rw [E_rep (inv_recA hi).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), E_rep (inv_recB hj).1 b (CFSG.Sporadic.Schreier.hs_bs_lt b hb), h']
 
 noncomputable def recOf : Fin 5775 ⊕ Fin 15400 → {x : P3 // orderOf x = 2}
   | .inl i => ⟨mk (xA i) (xA_mem i.2), by rw [Subgroup.orderOf_mk]; exact (inv_recA i.2).2⟩
@@ -931,7 +891,7 @@ theorem scan_part {w : Equiv.Perm (Fin 3850)} (hw : w ∈ P3) {Z ZI : Nat → Na
     (Finset.filter (fun i => orderOf (E (nfX 4 (X i)) * w) = 5 ∧
       orderOf (w * E (nfX 4 (X i)) * w⁻¹ * E (nfX 4 (X i))) = 5) (Finset.range N)).card = a := by
   classical
-  rw [ha, sumN_finset] at hs
+  rw [ha, PJ2Facts.sumN_eq_sum] at hs
   have hs2 : ∑ i ∈ Finset.range (m * 512), (if i < N ∧ orderOf (E (nfX 4 (X i)) * w) = 5 ∧
       orderOf (w * E (nfX 4 (X i)) * w⁻¹ * E (nfX 4 (X i))) = 5 then 1 else 0) = a := by
     rw [← hs]
@@ -1037,7 +997,7 @@ theorem keyL_elt {f : Nat → Nat} {g : Equiv.Perm (Fin 3850)} (hf : RepF 3850 f
   | [], _ => rfl
   | b :: bs, h => by
     change strictN (keyL 3850 f bs) (fun r => Nat.add (f b) (Nat.mul 3850 r)) = _
-    rw [strictN_val, keyL_elt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
+    rw [QMdlK.strictN_q, keyL_elt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
       List.map_cons, imgKey, imgKey, List.foldr_cons, dite_eq_left (h b List.mem_cons_self),
       hf b (h b List.mem_cons_self)]
     rfl
@@ -1113,27 +1073,27 @@ theorem zconj_rep {XR KS : Nat → Nat} {j k F : Nat}
   have hs := heoAt_spec (lv := 4) (n := 3850) (L := 11) (N := 33) (mw := 5) (MB := 732192)
     (OP := PHSO.OP) (bs := PHSCn.bs) (X := XR) (Z := PHSCn.zP) (KS := KS) zP_lt hIx
     (fun m hm => Nat.lt_trans (hrR.lt (op_pt hm)) (by norm_num)) hA hk
-  rw [hkey, keyL_elt (E_rep hv) hbs] at hs
+  rw [hkey, keyL_elt (E_rep hv) CFSG.Sporadic.Schreier.hs_bs_lt] at hs
   have hg : RepF 3850 (fun b => powF PHSCn.zP k (PHSCn.nfp (nfX 4 (XR j)) (powF PHSCn.ziP k b)))
       (zE ^ k * E (nfX 4 (XR j)) * ziE ^ k) :=
     ((zRep.powF k).comp (hrR.comp (ziRep.powF k))).congr (by rw [mul_assoc])
   have hk2 : keyL 3850 (fun b => powF PHSCn.zP k (nfPtT 12 PHST.NR PHST.NR PHST.LT PHST.PT 4
       (nfX 4 (XR j)) fld(PHSO.OP, Nat.mul 12 (heoIx 11 k fld(732192, Nat.mul 5 b, mask 5)),
         mask 12))) PHSCn.bs = keyElt 3850 PairHS.bs (zE ^ k * E (nfX 4 (XR j)) * ziE ^ k) := by
-    rw [← keyL_elt hg hbs]
+    rw [← keyL_elt hg CFSG.Sporadic.Schreier.hs_bs_lt]
     refine keyL_congr' 3850 fun b hb => ?_
     rw [op2_pt hk (bs_lt hb)]
     rfl
   rw [hk2] at hs
   have hmem : zE ^ k * E (nfX 4 (XR j)) * ziE ^ k ∈ P3 :=
     P3.mul_mem (P3.mul_mem (P3.pow_mem zMem _) (E_mem hvR)) (P3.pow_mem ziMem _)
-  rw [keyElt_inj hH hbs (E_mem hv) hmem hs, ziE_eq, inv_pow]
+  rw [keyElt_inj hH CFSG.Sporadic.Schreier.hs_bs_lt (E_mem hv) hmem hs, ziE_eq, inv_pow]
 
 theorem perm_factsA {t : Nat} (ht : t < 5775) : PHSO.SGA t < 5775 ∧ PHSO.TUA (PHSO.SGA t) = t := by
   have h := blk_spec (R := 4) (B := 512) (N := 3) (h := PHSCn.permA) (fun _ _ => rfl)
     PHSCn.permA_all (by norm_num) (by norm_num) (by omega : t < 3 * 4 * 512)
   have ht' : t < PHST.c := by rw [cSzA]; exact ht
-  rw [blt_true ht'] at h
+  rw [CFSG.blt_t ht'] at h
   have h' : bAnd(Nat.blt (PHSO.SGA t) PHST.c, Nat.beq (PHSO.TUA (PHSO.SGA t)) t) = true := h
   rw [bAnd_iff, cSzA] at h'
   exact ⟨Nat.blt_eq.mp h'.1, Nat.eq_of_beq_eq_true h'.2⟩
@@ -1143,7 +1103,7 @@ theorem perm_factsB {t : Nat} (ht : t < 15400) :
   have h := blk_spec (R := 8) (B := 512) (N := 4) (h := PHSCn.permB) (fun _ _ => rfl)
     PHSCn.permB_all (by norm_num) (by norm_num) (by omega : t < 4 * 8 * 512)
   have ht' : t < PHSU.c := by rw [cSzB]; exact ht
-  rw [blt_true ht'] at h
+  rw [CFSG.blt_t ht'] at h
   have h' : bAnd(Nat.blt (PHSO.SGB t) PHSU.c, Nat.beq (PHSO.TUB (PHSO.SGB t)) t) = true := h
   rw [bAnd_iff, cSzB] at h'
   exact ⟨Nat.blt_eq.mp h'.1, Nat.eq_of_beq_eq_true h'.2⟩
@@ -1154,7 +1114,7 @@ theorem conj_eqA {t : Nat} (ht : t < 5775) : E (nfX 4 (PHSCl.XA (PHSO.SGA t))) =
   have hP := perm_factsA ht
   have hA := blk_spec (R := 8) (B := 64) (N := 2) (h := PHSCn.orbA) (fun _ _ => rfl)
     PHSCn.orbA_all (by norm_num) (by norm_num) (by omega : t / 11 < 2 * 8 * 64)
-  rw [blt_true hj] at hA
+  rw [CFSG.blt_t hj] at hA
   have e : Nat.add (Nat.mul (t / 11) 11) (t % 11) = t := Nat.div_add_mod' t 11
   have hkey : PHSCn.KSA (Nat.add (Nat.mul (t / 11) 11) (t % 11)) =
       keyL 3850 (PHSCn.nfp (nfX 4 (PHSCl.XA (PHSO.SGA t)))) PairHS.bs := by
@@ -1168,7 +1128,7 @@ theorem conj_eqB {t : Nat} (ht : t < 15400) : E (nfX 4 (PHSCl.XB (PHSO.SGB t))) 
   have hP := perm_factsB ht
   have hA := blk_spec (R := 8) (B := 64) (N := 3) (h := PHSCn.orbB) (fun _ _ => rfl)
     PHSCn.orbB_all (by norm_num) (by norm_num) (by omega : t / 11 < 3 * 8 * 64)
-  rw [blt_true hj] at hA
+  rw [CFSG.blt_t hj] at hA
   have e : Nat.add (Nat.mul (t / 11) 11) (t % 11) = t := Nat.div_add_mod' t 11
   have hkey : PHSCn.KSB (Nat.add (Nat.mul (t / 11) 11) (t % 11)) =
       keyL 3850 (PHSCn.nfp (nfX 4 (PHSCl.XB (PHSO.SGB t)))) PairHS.bs := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecBXi
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -219,7 +220,7 @@ theorem not_autCyclic (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) {P : Subgro
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans le_sup_left) (sup_le
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _) hTQ)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans ?_
-    exact SecA.pCoreOf_le_of_sylow h.hyp.fsu.sylow le_sup_right
+    exact A6.pCoreOf_le_of_sylow h.hyp.fsu.sylow le_sup_right
   obtain ⟨a, ha, b, hb, y, hy, hne⟩ := exists_noncomm h hD
   exact hne (comm_of_autCyclic hP (CFSG.LieType.BorelTits.pCoreOf_le 2 _)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _) (commutator_le_pCoreOf h hD) hQT hTX hTQ

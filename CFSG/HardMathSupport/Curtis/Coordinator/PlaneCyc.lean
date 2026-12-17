@@ -10,21 +10,14 @@ import CFSG.HardMathSupport.Curtis.Coordinator.ToralThreeReduce
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.Coordinator.Plane
 
 open CFSG.AGLEmbedding CFSG.Open CFSG.QuasithinUnique
-
-theorem exists_mul_of_mem_sup_centralizer' {Y : Type} [Group Y] {L : Subgroup Y} {u : Y}
-    (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
-    ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set Y), u = l * c := by
-  have hCN : L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-    CFSG.AGLEmbedding.ToralCensus.le_normalizer_centralizer L
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hCN] at hu
-  obtain ⟨l, hl, c, hc, rfl⟩ := hu
-  exact ⟨l, hl, c, hc, rfl⟩
 
 theorem eq_one_of_central_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
     (hperf : commutator X = ⊤) : ∀ z : X, (∀ w, w * z = z * w) → z = 1 := by
@@ -168,7 +161,7 @@ theorem seven_data (h7 : NineThreeSeven M S L) {p : ℕ} (hp : p.Prime) (hp5 : 5
   obtain ⟨-, n, ⟨e⟩, ⟨eP⟩⟩ := h7
   have := barM_isPerfect hL
   have := barM_nontrivial hL
-  have h5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+  have h5 := five_le_of_perfect_mulEquiv_alternatingGroup e
   exact ⟨plGood_perm hp hp5 eP, fun ζ hζJ hζC _ =>
     eq_one_of_center_alt (by omega) e (blockPL_le_barM hζJ) hζC⟩
 
@@ -178,7 +171,7 @@ theorem eight_data (h8 : NineThreeEight M S L) {p : ℕ} (hp : p.Prime) (hp5 : 5
   obtain ⟨-, N, r, ⟨m, hm⟩, hr, h0, h2, h4, ⟨e⟩, φ, -⟩ := h8
   have := barM_isPerfect hL
   have := barM_nontrivial hL
-  have h5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+  have h5 := five_le_of_perfect_mulEquiv_alternatingGroup e
   exact ⟨plGood_perm_prod hp hp5 (by omega) φ, fun ζ hζJ hζC _ =>
     eq_one_of_center_alt (by omega) e (blockPL_le_barM hζJ) hζC⟩
 
@@ -202,7 +195,7 @@ theorem clauses_of_good {p : ℕ} (hp : p.Prime)
     (u ∈ barM M L → ∀ v ∈ barM M L, v ^ p = 1 → v * u = u * v → v ∉ Subgroup.zpowers u →
       ∀ y ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)),
         (∃ k : ℕ, y ^ p ^ k = 1) → y * v * y⁻¹ = v → y * u * y⁻¹ ≠ u * v) := by
-  obtain ⟨l₀, hl₀, c, hc, hu_eq⟩ := exists_mul_of_mem_sup_centralizer' hu
+  obtain ⟨l₀, hl₀, c, hc, hu_eq⟩ := CFSG.exists_mul_of_mem_sup_centralizer' hu
   refine ⟨fun ζ hζL hζC hζp => hzeta ζ (hfix ζ hζL ?_) hζC hζp, ?_⟩
   ·
     have h1 : ζ * c = c * ζ := Subgroup.mem_centralizer_iff.mp hc ζ hζL

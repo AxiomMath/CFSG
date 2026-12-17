@@ -54,9 +54,9 @@ theorem false_of_conj_unitary_Z2
     norm_num at this
   have hβz : w ^ (orderOf w / 2) * t ^ i * z ^ j ≠ z := fun h => hs.beta.not_mem (by
     rw [h]
-    exact mem_sup_right hs.lemma45.z_mem.1)
+    exact Subgroup.mem_sup_right hs.lemma45.z_mem.1)
   obtain ⟨hR₀p, hR₀le, hxR₀, htR₀, hβR₀, hzR₀⟩ := hs.l34_R0 hxD
-  obtain ⟨R, hR, hR₀R⟩ := exists_isSylowOf_ge hR₀p hR₀le
+  obtain ⟨R, hR, hR₀R⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hR₀p hR₀le
   have hRM : R ≤ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
     hR.le.trans inf_le_right
   have hRp := hR.isPGroup

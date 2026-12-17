@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.AlternatingFive.SylowTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -11,16 +13,6 @@ open scoped Pointwise
 open Equiv CFSG.GroupTheory.AlternatingFive
 
 local notation "A₅" => alternatingGroup (Fin 5)
-
-theorem mem_alternatingGroup_of_pow_three {n : ℕ} {z : Perm (Fin n)} (hz : z ^ 3 = 1) :
-    z ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h := congrArg Equiv.Perm.sign hz
-  rw [map_pow, map_one] at h
-  rcases Int.units_eq_one_or (Equiv.Perm.sign z) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
 
 theorem eq_zpowers_of_isPGroup_three {P : Subgroup (Perm (Fin 5))} (hP : IsPGroup 3 P)
     {t : Perm (Fin 5)} (ht : t ∈ P) (ht1 : t ≠ 1) :
@@ -113,10 +105,6 @@ private lemma no_normalize :
       ∀ j : Fin 5, x * z * x⁻¹ ≠ z ^ (j : ℕ) := by
   decide +kernel
 
-private lemma card_A5 : Nat.card A₅ = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 private lemma not_mem_zpowers {x z : A₅} (hx : orderOf x = 3)
     (hz : orderOf z = 2 ∨ orderOf z = 5) : x * z * x⁻¹ ∉ Subgroup.zpowers z := by
   intro h
@@ -162,7 +150,7 @@ private lemma eq_bot_or_exists_sylow {x : A₅} (hx : orderOf x = 3) {W : Subgro
     (hW3 : ¬ 3 ∣ Nat.card W) (hN : x ∈ Subgroup.normalizer (W : Set A₅)) :
     W = ⊥ ∨ ∃ P : Sylow 2 A₅, (P : Subgroup A₅) = W ∧ x • P = P := by
   have hdvd : Nat.card W ∣ 60 := by
-    rw [← card_A5]
+    rw [← card_alternatingGroup_fin_five]
     exact Subgroup.card_subgroup_dvd_card W
   have hle : Nat.card W ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   have hcases : Nat.card W = 1 ∨ Nat.card W = 2 ∨ Nat.card W = 4 ∨ Nat.card W = 5 ∨
@@ -178,7 +166,7 @@ private lemma eq_bot_or_exists_sylow {x : A₅} (hx : orderOf x = 3) {W : Subgro
     have hP : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [h]; norm_num)
     obtain ⟨P, hPle⟩ := hP.exists_le_sylow
     have hPW : (P : Subgroup A₅) = W :=
-      (Subgroup.eq_of_le_of_card_ge hPle (by rw [card_sylow_two_eq P, h])).symm
+      (Subgroup.eq_of_le_of_card_ge hPle (by rw [Quasithin.SteinbergCB.nat_card_sylow_two_alternating_five P, h])).symm
     refine ⟨P, hPW, ?_⟩
     rw [Sylow.smul_eq_iff_mem_normalizer]
     change x ∈ Subgroup.normalizer ((P : Subgroup A₅) : Set A₅)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SU3Cover
 import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,7 +21,7 @@ theorem uc22pwTorusSU3_holds :
   obtain ⟨-, hU3⟩ := hSU
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel hU3 (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two (n := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   have hn1 : 1 ≤ n := by omega
   have : Finite (SU (unitaryInvolution K 2 n) 3) := inferInstance
   let ρ : SU (unitaryInvolution K 2 n) 3 →* X ⧸ center X :=
@@ -52,7 +53,7 @@ theorem uc22pwTorusSU3_holds :
   refine ⟨H.map α, isCyclic_of_surjective (α.subgroupMap H) (α.subgroupMap_surjective H), ?_, ?_⟩
   · refine Odd.of_dvd_nat ?_ (Subgroup.card_map_dvd H α)
     rw [hHc, uc22pwsu3_sq_sub_one hn1]
-    exact (uc22pwsu3_odd_two_pow_sub_one hn1).mul (uc22pwsu3_odd_two_pow_add_one hn1)
+    exact (uc22pwsu3_odd_two_pow_sub_one hn1).mul (odd_two_pow_add_one_of_pos hn1)
   · have hmap : (H.map α).map (QuotientGroup.mk' (center X)) = H.map ρ := by
       rw [Subgroup.map_map]
       congr 1

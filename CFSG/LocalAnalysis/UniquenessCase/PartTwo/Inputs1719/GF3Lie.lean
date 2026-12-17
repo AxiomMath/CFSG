@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 public import CFSG.Open.StatedDefs
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts

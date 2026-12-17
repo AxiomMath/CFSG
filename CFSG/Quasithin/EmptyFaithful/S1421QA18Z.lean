@@ -84,11 +84,6 @@ theorem le_twoPrimeResidual_mcOf (h : Hyp1421 G T M) : T ≤ twoPrimeResidual (m
   rw [← conjClosure_eq_twoPrimeResidual hT]
   exact le_conjClosure T (mcOf T)
 
-omit [Finite G] in
-theorem twoPrimeResidual_le (H : Subgroup G) : twoPrimeResidual H ≤ H := by
-  refine iInf_le_of_le H ?_
-  exact iInf_le_of_le ⟨le_rfl, Subgroup.le_normalizer, by simp⟩ le_rfl
-
 theorem exists_z (h : Hyp1421 G T M) :
     ∃ z : G, z ^ 2 = 1 ∧ z ≠ 1 ∧ z ∈ T ∧ z ∈ quasithinOmegaOneCenter T ∧
       z ∈ twoPrimeResidual (mcOf T) ∧
@@ -96,12 +91,12 @@ theorem exists_z (h : Hyp1421 G T M) :
       Subgroup.centralizer ({z} : Set G) = mcOf T ∧
       ∀ g ∈ quasithinOmegaOneCenter T, g = 1 ∨ g = z := by
   obtain ⟨z, hz1, hz2, hzZ, hZ⟩ := exists_z_carrier h
-  have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hzZ).1
+  have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hzZ).1
   refine ⟨z, hz2, hz1, hzT, hzZ, le_twoPrimeResidual_mcOf h hzT, ?_,
     centralizer_singleton_eq hzZ hZ, hZ⟩
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  have hwM : w ∈ mcOf T := twoPrimeResidual_le _ hw
+  have hwM : w ∈ mcOf T := E6.E68Proof.twoPrimeResidual_le_self _ hw
   exact (Subgroup.mem_centralizer_iff.mp hwM z hzZ).symm
 
 end S1421QA18

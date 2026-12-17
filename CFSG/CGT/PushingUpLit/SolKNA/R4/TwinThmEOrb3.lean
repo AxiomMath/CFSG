@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOrb1
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -179,11 +180,11 @@ theorem shape_noncommute' [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen 
     have h3 : conjSub t R₃ = R₁ := by rw [hR₃def, ← conjSub_mul, ht2, conjSub_one]
     have h4 : conjSub t R₄ = R₂ := by rw [hR₄def, ← conjSub_mul, ht2, conjSub_one]
     have := conj_mem_conjSub (n := t) hx
-    rwa [TwinThmEW.orb4_conjSub_sup, h3, h4] at this
+    rwa [Sec7.conjSub_sup_eq, h3, h4] at this
   have hconjP' : ∀ x ∈ R₁ ⊔ R₂, t * x * t⁻¹ ∈ R₃ ⊔ R₄ := by
     intro x hx
     have := conj_mem_conjSub (n := t) hx
-    rwa [TwinThmEW.orb4_conjSub_sup, ← hR₃def, ← hR₄def] at this
+    rwa [Sec7.conjSub_sup_eq, ← hR₃def, ← hR₄def] at this
   have hd₁ : z * zt ∈ ((R₁ ⊔ R₂) ⊔ (R₃ ⊔ R₄)) ⊓ W := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ ?_ ?_, W.mul_mem ?_ ?_⟩
     · rw [← hz]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (R₁.mul_mem hu hu))
@@ -218,7 +219,7 @@ theorem shape_noncommute' [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen 
     exact (hc13.mul_right hc13).mul_left (hc23.mul_right hc23)
   refine ⟨((R₁ ⊔ R₂) ⊔ (R₃ ⊔ R₄)) ⊓ W, hd₁, hd₂, ?_, ?_⟩
   · intro c hc _ hcd
-    rw [TwinThmEW.orb4_conjSub_inf, hP c hc hcd, hWn c hc]
+    rw [T3CII.late_conjSub_infE, hP c hc hcd, hWn c hc]
   · intro w hw hww hwt
     obtain ⟨hwP, hwW⟩ := Subgroup.mem_inf.mp hw
     obtain ⟨a, ha, a', ha', rfl⟩ := exists_mul_of_mem_sup_of_commutes hPP' hwP

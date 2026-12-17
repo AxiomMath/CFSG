@@ -7,6 +7,7 @@ public import CFSG.CGT.PushingUpLit.BHS5.FiveSixAlt
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixGrp
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixNC
 public import CFSG.CGT.PushingUpLit.BHS5.FiveFive
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem five_six_of_cl (hV : ∀ v : V, v ^ 2 = 1) (hmin : MinPar P T M)
       have hY : (E₀.subgroupOf P).map (quotHom P) ≤ E' := by
         rintro _ ⟨y, hy, rfl⟩
         exact (mem_liftQ.1 (hE₀ (Subgroup.mem_subgroupOf.1 hy))).2
-      exact (B19.commV_mono hX).trans ((hWcomm _ hE'' E' hE' hne).trans (fixV_anti hY)))
+      exact (H13.Mat.commV_mono_mat hX).trans ((hWcomm _ hE'' E' hE' hne).trans (fixV_anti hY)))
   exact ⟨g, hE₀P hg, u, hu, hne⟩
 
 section Common
@@ -250,7 +251,7 @@ theorem five_six (hsym : BHSSymType) (hV : ∀ v : V, v ^ 2 = 1)
   classical
   have hinj := quotHom_injective hV hmin ho2
   have hH := hyp51_quot hV hmin ho2 hoff
-  have hVq := quot_sq_eq_one hV (fixOp P)
+  have hVq := quot_sq_of hV (fixOp P)
   have hF := five_five hsym hH hVq
   obtain ⟨W, hW⟩ : ∃ W, W = compSet ((⊤ : Subgroup ↥P).map (quotHom P))
       ((M.subgroupOf P).map (quotHom P)) := ⟨_, rfl⟩
@@ -284,14 +285,14 @@ theorem five_six (hsym : BHSSymType) (hV : ∀ v : V, v ^ 2 = 1)
         exact exists_noncomm_altOf h5 θ
     obtain ⟨A₀, hA₀P, hA₀⟩ := hoff
     obtain ⟨k, hk, hkle⟩ := Glauberman.exists_conj_le_of_isSylowOf hmin.syl
-      (isPGroup_of_isElemAbelian2 hA₀.2.2.1) hA₀P
+      (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA₀.2.2.1) hA₀P
     have hAT : conjSub k A₀ ≤ T := hkle
     have hAoff : IsOff (conjSub k A₀) := hA₀.conj k
     have hAP : conjSub k A₀ ≤ P := hAT.trans hmin.T_le
     set S : Set (Subgroup (MulAut V)) := (fun E' => liftQ P (opResidual 2 E')) '' W with hS
     set Y : Subgroup (MulAut V) := ⨆ X ∈ S, X with hY
     have hYn : P ≤ Subgroup.normalizer (Y : Set (MulAut V)) := by
-      refine le_normalizer_iSup fun X hX g hg => ?_
+      refine FourTwoTools.le_normalizer_iSup fun X hX g hg => ?_
       obtain ⟨E', hE', rfl⟩ := hX
       have hρ : quotHom P ⟨g, hg⟩ ∈ (⊤ : Subgroup ↥P).map (quotHom P) :=
         Subgroup.mem_map_of_mem _ (Subgroup.mem_top _)

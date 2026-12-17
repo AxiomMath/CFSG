@@ -96,7 +96,7 @@ theorem pair_facts (hPair : Step71VanishPairStatement) (h52b : Stroth52bStatemen
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hd := opp_of_frame h52b hc hs hh hr hplane
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxQn : x ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 hxM
   have hxWn : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), x * w * x⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t) :=
     fun w hw => conj_mem_Wt hxQn hxVn hw
@@ -124,7 +124,7 @@ theorem pair_facts (hPair : Step71VanishPairStatement) (h52b : Stroth52bStatemen
     have hA'V : (QB (conjSubgroup r (conjSubgroup h B)) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
         Vt M (LB M Q B) B Z t = Vt M (LB M Q B) B Z t := by
       rw [← hsw, hAV]
-      exact conjSubgroup_eq_self_iff.mpr hxVn
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxVn
     rw [hAV, hA'V, sup_idem] at hsup
     have hcW := card_Wt h34 hc hs hom hn
     rw [← hsup] at hcW
@@ -133,9 +133,9 @@ theorem pair_facts (hPair : Step71VanishPairStatement) (h52b : Stroth52bStatemen
       exact Nat.one_lt_pow (by norm_num) (by omega)
     have hV0 : 0 < Nat.card ↥(Vt M (LB M Q B) B Z t) := Nat.card_pos
     nlinarith
-  obtain ⟨a, haA, haV⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hVA (Ne.symm hAV))
+  obtain ⟨a, haA, haV⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hVA (Ne.symm hAV))
   have hZQ : ∀ q ∈ Q, ∀ q' ∈ Q, ⁅q, q'⁆ ∈ Vt M (LB M Q B) B Z t := fun q hq q' hq' =>
-    sec39_Z_le_Vt (CFSG.RankThree.GF2n.Smith81.comm_mem_Z hc.hyp hq hq')
+    aux_Z_le_Vt (CFSG.RankThree.GF2n.Smith81.comm_mem_Z hc.hyp hq hq')
   have hxQ : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q := fun q hq =>
     (Subgroup.mem_normalizer_iff.mp hxQn q).mp hq
   obtain ⟨h1, h2, h3⟩ := pair_facts_of_mem hZQ hxQ hx2 hxVn hVA hA'W hinf hsw haA (hAW haA) haV
@@ -161,9 +161,9 @@ theorem comm_mem_CN (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B)
     ⁅x, r⁆ ∈ hc.CN t := by
   have hxR : ∀ y ∈ Rt M (LB M Q B) t, x * y * x⁻¹ ∈ Rt M (LB M Q B) t := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp hxVn v).mp hv
   have hxV' : ∀ v ∈ Vt M (LB M Q B) B Z t, x⁻¹ * v * x ∈ Vt M (LB M Q B) B Z t := fun v hv => by
@@ -226,7 +226,7 @@ theorem conj_BZ_eq (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B)
   have hhM : h ∈ M := hc.Rt_le_M t hh
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp hxVn v).mp hv
   have hVR : ∀ y ∈ Rt M (LB M Q B) t, ∀ v ∈ Vt M (LB M Q B) B Z t,
@@ -259,7 +259,7 @@ theorem conj_BZ_eq (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B)
   refine Subgroup.eq_of_le_of_card_ge hle (le_of_eq ?_)
   have e : conjSubgroup (x * h) B ⊔ Z = conjSubgroup x (conjSubgroup h B ⊔ Z) := by
     rw [conjSubgroup_sup_eq_sup, conjSubgroup_mul, hc.conj_Z_eq hxM]
-  rw [e, card_conjSubgroup]
+  rw [e, natCard_conjSubgroup]
 
 end Coord
 

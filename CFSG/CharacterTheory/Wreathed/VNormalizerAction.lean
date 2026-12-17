@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.VNormalizerAmbient
 public import CFSG.CharacterTheory.Wreathed.VQuotientKernel
 public import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -361,7 +362,7 @@ theorem modelVNormalizer_order_two_step_replacement [Finite G] (n : ℕ) (hn : 2
       s ∈ Subgroup.normalizer (modelV S e : Set G) ∧
         ∀ v ∈ modelV S e, s⁻¹ * v * s = g⁻¹ * v * g := by
   let f := modelVAction S e
-  obtain ⟨s, hs, hsg⟩ := CFSG.GorensteinWalter.hom_to_pGroup_image_on_sylow
+  obtain ⟨s, hs, hsg⟩ := image_on_sylow_of_pGroup
     (modelVAction_image_isPGroup_of_quotient_order_two n hn S e hcard)
     f.rangeRestrict (modelVNormalizerSylow n hn S e) ⟨g, hg⟩
   have hsS : s.val ∈ (S : Subgroup G) := by

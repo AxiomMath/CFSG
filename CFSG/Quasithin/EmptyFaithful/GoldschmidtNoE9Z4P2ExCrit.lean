@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Loc
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,16 +43,6 @@ theorem card_modEq_one [Finite X] {D E : Subgroup X} (hE : IsPGroup 3 ↥E)
         simp)
   have hc1 : Nat.card ↥({1} : Set ↥D) = 1 := by simp
   rwa [hfp, hc1] at hmod
-
-theorem even_of_two_pow_modEq {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) : Even d := by
-  rcases Nat.even_or_odd d with he | ⟨a, rfl⟩
-  · exact he
-  · exfalso
-    have h2 : 2 ^ (2 * a + 1) % 3 = 2 := by
-      rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-      norm_num
-    have h1 : 2 ^ (2 * a + 1) % 3 = 1 % 3 := h
-    omega
 
 theorem exists_pow_involution {x : X} (hx : x ≠ 1) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
     ∃ n : ℕ, x ^ n * x ^ n = 1 ∧ x ^ n ≠ 1 := by
@@ -135,7 +128,7 @@ theorem E9Local.false_of_criterion {L Th Hh Eh R : Subgroup X} (h : E9Local L Th
   have hU2 : IsPGroup 2 ↥(Th ⊓ L) := h.sylow_T.2.1.to_inf_left
   have hD2 : IsPGroup 2 ↥(R ⊓ L) := hU2.to_le hDU
   have hRnorm : ∀ x ∈ Hh, x ∈ Subgroup.normalizer ((R ⊓ L : Subgroup X) : Set X) := fun x hx =>
-    E9P2.Loc.mem_normalizer_inf (h.R_norm hx) (E9P2.Loc.mem_normalizer_of_normal h.normal_L x)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.R_norm hx) (normalizer_of_normal h.normal_L x)
   have hEnorm : ∀ e ∈ Eh, ∀ d ∈ R ⊓ L, e * d * e⁻¹ ∈ R ⊓ L := fun e he d hd =>
     (Subgroup.mem_normalizer_iff.mp (hRnorm e (h.E_le_H he)) d).mp hd
   have hfix : ∀ d ∈ R ⊓ L, (∀ e ∈ Eh, e * d * e⁻¹ = d) → d = 1 := by
@@ -153,7 +146,7 @@ theorem E9Local.false_of_criterion {L Th Hh Eh R : Subgroup X} (h : E9Local L Th
   have hmod := E9P2.ExCrit.card_modEq_one hE3 hEnorm hfix
   obtain ⟨d, hd⟩ := IsPGroup.iff_card.mp hD2
   rw [hd] at hmod
-  have hdeven := E9P2.ExCrit.even_of_two_pow_modEq hmod
+  have hdeven := even_of_two_pow_modEq_one hmod
   obtain ⟨k, hk⟩ := hF1
   obtain ⟨φ, -, hφ⟩ := h.quot4
   have hle := E9P2.ExCrit.card_le_two_mul h.R_le_T φ hφ hF2

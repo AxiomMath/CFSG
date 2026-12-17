@@ -10,10 +10,6 @@ namespace CFSG.CGT.PushingUpLit.SolK
 
 open CFSG CFSG.RankThree.PartOne
 
-theorem pCoreOf_eq_map (p : ℕ) {G : Type*} [Group G] (H : Subgroup G) :
-    CFSG.Assembly.pCoreOf p H = (CFSG.pCore p ↥H).map H.subtype :=
-  CFSG.Assembly.pCoreOf_eq_map_pCore p H
-
 structure SolHyp (G : Type) [Group G] [Finite G] (M X : Subgroup G) (n : ℕ) : Prop where
   simple : IsSimpleGroup G
   charTwo : CFSG.Assembly.IsCharTwoType G

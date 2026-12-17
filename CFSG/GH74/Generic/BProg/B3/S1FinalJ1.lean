@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S1FinalDefs
 public import CFSG.GH74.Generic.BProg.B3.S1FinalIdent
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,7 +79,7 @@ theorem bar_quasisimple : IsQuasisimple ↥(PumpCalc.bar a J) :=
   (PumpCalc.isComponent_bar H.hc.obs.comp).1
 
 theorem center_J0 : ∀ z : J0 a J, (∀ g : J0 a J, g * z = z * g) → z = 1 := fun z hz =>
-  S1FinalSl2.eq_one_of_central_of_simple H.bar_quasisimple.2.1 (by
+  eq_one_of_central_simple H.bar_quasisimple.2.1 (by
     have := H.bar_quasisimple.2.2
     exact this) hz
 
@@ -90,7 +92,7 @@ theorem q8_data (H : JSetup x K A a D J J₁ J₂) :
       ∀ g : QuaternionGroup 2, ∀ m ∈ PumpCalc.bar a J, φ g * m = m * φ g := by
   classical
   obtain ⟨F, _, _, hodd, hF, ⟨e₁⟩, -⟩ := H.hS.sl2
-  have hk : ringChar F ≠ 2 := S1IdentSl2.ringChar_ne_two hodd
+  have hk : ringChar F ≠ 2 := a2l_ringChar_ne_two hodd
   have hJ₁Y : J₁ ≤ centralizer ({a} : Set G) := H.hS.comp₁.1.trans inf_le_right
   let ψ₁ : ↥J₁ →* SL(2, F) := e₁.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥J₁))
   have hψ₁s : Function.Surjective ψ₁ := e₁.surjective.comp (QuotientGroup.mk'_surjective _)

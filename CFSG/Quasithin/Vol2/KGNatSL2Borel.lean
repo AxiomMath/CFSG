@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGNatSL2
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts2
 public import CFSG.Quasithin.Vol2.KGNatCoord
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem pow_card_sub_one_mem_utri [Finite F] {b : SL(2, F)} (hb : b ∈ borel F)
   have hb' : b 1 0 = 0 := hb
   have h00 : b 0 0 ≠ 0 := by
     intro h0
-    have := sl2_det b
+    have := det_two b
     rw [h0, hb', zero_mul, mul_zero, sub_zero] at this
     exact zero_ne_one this
   obtain ⟨h1, h2⟩ := pow_borel_apply hb (Nat.card F - 1)
@@ -51,7 +53,7 @@ theorem factSL2Borel_holds : Ch11.SecC.FactSL2Borel := by
     rw [hPdef, Subgroup.card_map_of_injective B.subtype_injective, hH, hF]
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := n) (by rw [hPcard, hF])
   have hPB : P ≤ B := Subgroup.map_subtype_le H
-  obtain ⟨g, hg⟩ := exists_conj_utri_eq hP2 hPcard
+  obtain ⟨g, hg⟩ := E1.RootLift.exists_conj_utri_eq hP2 hPcard
   have hBN : ∀ b ∈ B, g⁻¹ * b * g ∈ borel F := by
     intro b hb
     by_contra hnb
@@ -59,8 +61,8 @@ theorem factSL2Borel_holds : Ch11.SecC.FactSL2Borel := by
     have h2 : CFSG.CGT.Timmesfeld75.conjSubgroup g
         (utri F ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup (g⁻¹ * b * g) (utri F)) =
           P ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup b P := by
-      rw [conjSubgroup_sup_eq_sup, conjSubgroup_conjSubgroup, hg,
-        show g * (g⁻¹ * b * g) = b * g by group, ← conjSubgroup_conjSubgroup, hg]
+      rw [conjSubgroup_sup_eq_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, hg,
+        show g * (g⁻¹ * b * g) = b * g by group, ← CGT.Timmesfeld75.conjSubgroup_conjSubgroup, hg]
     rw [utri_sup_conj_eq_top hnb, conjSubgroup_top] at h2
     rw [eq_top_iff, h2]
     refine sup_le hPB fun y hy => ?_
@@ -89,38 +91,6 @@ theorem factSL2Borel_holds : Ch11.SecC.FactSL2Borel := by
 
 section FPF
 
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    (hg : g ∈ CFSG.Assembly.LowTwoRank.StatedSL n K) : (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
-theorem mul_self_eq_one_of_mulVec_eq {F : Type} [Field F] [CharP F 2]
-    {M : Matrix (Fin 2) (Fin 2) F} (hdet : M.det = 1) {x : Fin 2 → F} (hx : M.mulVec x = x)
-    (hx0 : x ≠ 0) : M * M = 1 := by
-  rw [Matrix.det_fin_two] at hdet
-  have e0 : M 0 0 * x 0 + M 0 1 * x 1 = x 0 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hx 0
-  have e1 : M 1 0 * x 0 + M 1 1 * x 1 = x 1 := by
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hx 1
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hD0 : ((M 0 0 - 1) * (M 1 1 - 1) - M 0 1 * M 1 0) * x 0 = 0 := by
-    linear_combination (M 1 1 - 1) * e0 - M 0 1 * e1
-  have hD1 : ((M 0 0 - 1) * (M 1 1 - 1) - M 0 1 * M 1 0) * x 1 = 0 := by
-    linear_combination (M 0 0 - 1) * e1 - M 1 0 * e0
-  have hD : (M 0 0 - 1) * (M 1 1 - 1) - M 0 1 * M 1 0 = 0 := by
-    by_contra hne
-    apply hx0
-    funext i
-    fin_cases i
-    · exact (mul_eq_zero.mp hD0).resolve_left hne
-    · exact (mul_eq_zero.mp hD1).resolve_left hne
-  have htr : M 0 0 + M 1 1 = 0 := by linear_combination hdet - hD + h2
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination M 0 0 * htr - hdet - h2
-  · linear_combination M 0 1 * htr
-  · linear_combination M 1 0 * htr
-  · linear_combination M 1 1 * htr - hdet - h2
-
 end FPF
 
 theorem factSL2NatFPF_holds : Ch11.SecC.FactSL2NatFPF := by
@@ -145,7 +115,7 @@ theorem factSL2NatFPF_holds : Ch11.SecC.FactSL2NatFPF := by
     exact (hact γ u hu).trans (linModelNat_lin _ γ (f u))
   by_contra huZ
   have hfu0 : f u ≠ 0 := fun h0 => huZ ((hker u hu).mp h0)
-  have hMM := mul_self_eq_one_of_mulVec_eq (det_eq_one_of_mem_statedSL γ.2)
+  have hMM := mul_self_eq_one_of_mulVec_eq_self (Open.StatedAPI.det_of_mem_statedSL γ.2)
     (hγu.symm.trans hfix') hfu0
   have hγγ : γ * γ = 1 := by
     apply Subtype.ext

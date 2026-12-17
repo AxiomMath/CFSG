@@ -9,6 +9,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma26
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverRankLift
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I112Ctx
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 
 public section
 
@@ -36,7 +39,7 @@ theorem single_core (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : T
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hZX : Subgroup.zpowers z ≤ X := Subgroup.zpowers_le.2 (hEX hzE)
   have hZE : Subgroup.zpowers z ≤ E := Subgroup.zpowers_le.2 hzE
-  have hZel : IsElemAbelian 3 (Subgroup.zpowers z) := isElemAbelian_mono hEel hZE
+  have hZel : IsElemAbelian 3 (Subgroup.zpowers z) := MovingAround.l1110_isElemAbelian_of_le hEel hZE
   obtain ⟨𝒞, hC1, hC2, hC3, hC4⟩ := h183 G X hXK 3 hp (Subgroup.zpowers z) hZX hZel J hJ
   have hJW : J ≤ ⨆ L ∈ 𝒞, L := by
     rw [hC2]
@@ -53,7 +56,7 @@ theorem single_core (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : T
     refine Or.inl ⟨L₀, hC1 L₀ hL₀, hW ▸ hJW, ?_⟩
     rw [← hW, hC2, ← closureIn_eq_iSup_gLBConj]
     exact L62.le_normalizer_closureIn_of_le hEJ
-      (fun g hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer (hEX hg)))
+      (fun g hg => Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer (hEX hg)))
   · push Not at hA
     obtain ⟨L₁, hL₁mem⟩ : ∃ L₁, L₁ ∈ 𝒞 := by
       by_contra hne
@@ -94,20 +97,6 @@ theorem single_core (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : T
     subst hJeq
     exact Or.inr ⟨L₁, hL₁, hnE, ⟨e.trans (QuotientGroup.congr _ _
       (quotEquivBarX hp hL₁.1 hL₁.2.1) (Subgroup.map_center_eq _)).symm⟩⟩
-
-theorem quot_center_equiv {Q S : Type} [Group Q] [Group S] [IsSimpleGroup S]
-    (hQ : Nontrivial (Q ⧸ Subgroup.center Q)) (e : Q ≃* S) :
-    Nonempty ((Q ⧸ Subgroup.center Q) ≃* S) := by
-  have : IsSimpleGroup Q := e.isSimpleGroup
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h1 | h1
-    · exact h1
-    · exfalso
-      have : Subsingleton (Q ⧸ Subgroup.center Q) := by
-        rw [h1]
-        exact QuotientGroup.subsingleton_quotient_top
-      exact not_subsingleton (Q ⧸ Subgroup.center Q) ‹_›
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
 
 open CatDistinct in
 theorem card_isU3eight (hb : OrderBridge) {S : Type} [Group S] [Finite S]
@@ -159,52 +148,6 @@ theorem lie_twistedA (hb : CatDistinct.OrderBridge) {S : Type} [Group S] [Finite
     Nat.card S = CFSG.Open.orderTwistedA n q.card :=
   hb ⟨TauCeti.LieTypeIndex.twistedA n q, hv⟩ S ⟨φ⟩
 
-theorem orderA2 {Q : ℕ} (hQ : Q % 3 = 1) :
-    CFSG.Open.orderA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) / 3 := by
-  have hg : Nat.gcd 3 (Q - 1) = 3 := Nat.gcd_eq_left (by omega)
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (Q ^ i - 1) = (Q ^ 2 - 1) * (Q ^ 3 - 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} from by decide, Finset.prod_pair (by norm_num)]
-  unfold CFSG.Open.orderA
-  simp only [show 2 * (2 + 1) / 2 = 3 from rfl, show 2 + 1 = 3 from rfl, hg, hprod]
-
-theorem orderTwistedA2 {Q : ℕ} (hQ : Q % 3 = 2) :
-    CFSG.Open.orderTwistedA 2 Q = Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) / 3 := by
-  have hg : Nat.gcd 3 (Q + 1) = 3 := Nat.gcd_eq_left (by omega)
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (if Even i then Q ^ i - 1 else Q ^ i + 1) =
-      (Q ^ 2 - 1) * (Q ^ 3 + 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} from by decide, Finset.prod_pair (by norm_num),
-      ite_eq_left (by decide), ite_eq_right (by decide)]
-  unfold CFSG.Open.orderTwistedA
-  simp only [show 2 * (2 + 1) / 2 = 3 from rfl, show 2 + 1 = 3 from rfl, hg, hprod]
-
-theorem bound_A {Q : ℕ} (hQ : 19 ≤ Q) : 1100000000 ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) / 3 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  have h1 : 6859 ≤ Q ^ 3 := by
-    calc 6859 = 19 ^ 3 := by norm_num
-      _ ≤ Q ^ 3 := Nat.pow_le_pow_left hQ 3
-  have h2 : 360 ≤ Q ^ 2 - 1 := by
-    have : 361 ≤ Q ^ 2 := by
-      calc 361 = 19 ^ 2 := by norm_num
-        _ ≤ Q ^ 2 := Nat.pow_le_pow_left hQ 2
-    omega
-  have h3 : 6858 ≤ Q ^ 3 - 1 := by omega
-  calc 1100000000 * 3 ≤ 6859 * (360 * 6858) := by norm_num
-    _ ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) := Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
-
-theorem bound_T {Q : ℕ} (hQ : 19 ≤ Q) : 1100000000 ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) / 3 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  have h1 : 6859 ≤ Q ^ 3 := by
-    calc 6859 = 19 ^ 3 := by norm_num
-      _ ≤ Q ^ 3 := Nat.pow_le_pow_left hQ 3
-  have h2 : 360 ≤ Q ^ 2 - 1 := by
-    have : 361 ≤ Q ^ 2 := by
-      calc 361 = 19 ^ 2 := by norm_num
-        _ ≤ Q ^ 2 := Nat.pow_le_pow_left hQ 2
-    omega
-  have h3 : 6860 ≤ Q ^ 3 + 1 := by omega
-  calc 1100000000 * 3 ≤ 6859 * (360 * 6860) := by norm_num
-    _ ≤ Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) := Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
-
 @[expose] def IsTarget (N : ℕ) : Prop := N = 5515776 ∨ N = 25920 ∨ N = 13685760 ∨ N = 1451520
 
 theorem IsTarget.lt {N : ℕ} (hN : IsTarget N) : N < 1100000000 := by
@@ -214,8 +157,8 @@ theorem orderA2_ne {Q : ℕ} (hQ : Q % 9 = 4 ∨ Q % 9 = 7) {N : ℕ} (hN : IsTa
     CFSG.Open.orderA 2 Q ≠ N := by
   by_cases hQ19 : 19 ≤ Q
   · intro h
-    have hb := bound_A hQ19
-    rw [orderA2 (by omega)] at h
+    have hb := i112b_bound_A hQ19
+    rw [i112b_orderA2 (by omega)] at h
     have hN' : 1100000000 ≤ N := h ▸ hb
     exact absurd hN.lt (not_lt.2 hN')
   · push Not at hQ19
@@ -226,7 +169,7 @@ theorem orderTwistedA2_ne {Q : ℕ} (hQ : Q % 9 = 2 ∨ Q % 9 = 5) (hQ3 : 3 ≤ 
   by_cases hQ19 : 19 ≤ Q
   · intro h
     have hb := bound_T hQ19
-    rw [orderTwistedA2 (by omega)] at h
+    rw [i112b_orderTwistedA2 (by omega)] at h
     have hN' : 1100000000 ≤ N := h ▸ hb
     exact absurd hN.lt (not_lt.2 hN')
   · push Not at hQ19

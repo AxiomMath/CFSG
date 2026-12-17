@@ -13,6 +13,7 @@ import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Basic
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Invariant
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 namespace CFSG
 end CFSG
@@ -247,7 +248,7 @@ public noncomputable def CFSG.quotientMulDistribMulAction (H : Subgroup G) (hH :
       mul_smul := base.mul_smul
       smul_mul := by
         intro a x y
-        refine Quotient.inductionOn₂' x y (fun g h => ?_)
+        refine Quotient.inductionOn₂ x y (fun g h => ?_)
         change a • ((g : G ⧸ H) * (h : G ⧸ H)) =
             ((a • g : G) : G ⧸ H) * ((a • h : G) : G ⧸ H)
         calc
@@ -655,3 +656,270 @@ public lemma CFSG.isInvariant_comap_quotient {G A : Type*} [Group G] [Group A] [
     exact hg'
 
 end IsInvariantQuotient
+
+namespace CFSG.GH72.G4b
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+end CFSG.GH72.G4b
+
+namespace CFSG.HardMathSupport.Dickson.I271.Amb
+variable {Y : Type} [Group Y]
+
+public theorem _root_.CFSG.kdc_eq_bot_of_perfect_of_solvable {J S : Subgroup Y} (hS : Group.IsSolvable ↥S) (hJS : J ≤ S)
+    (hperf : ⁅J, J⁆ = J) : J = ⊥ := by
+  by_contra hne
+  have hJ'ne : J.subgroupOf S ≠ ⊥ := by
+    intro h0
+    apply hne
+    rw [← Subgroup.map_subgroupOf_eq_of_le hJS, h0, Subgroup.map_bot]
+  have hlt : ⁅J.subgroupOf S, J.subgroupOf S⁆ < J.subgroupOf S :=
+    Group.IsSolvable.commutator_lt_of_ne_bot hJ'ne
+  have heq : ⁅J.subgroupOf S, J.subgroupOf S⁆ = J.subgroupOf S := by
+    apply Subgroup.map_injective (f := S.subtype) S.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJS]
+    exact hperf
+  rw [heq] at hlt
+  exact lt_irrefl _ hlt
+
+end CFSG.HardMathSupport.Dickson.I271.Amb
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+public theorem isSolvable_of_surjective_of_ker_le {A G Q : Type*} [Group A] [Group G] [Group Q]
+    [Group.IsSolvable Q] (ψ : A →* Q) (φ : A →* G) (hφ : Function.Surjective φ)
+    (hker : ψ.ker ≤ φ.ker) : Group.IsSolvable G := by
+  have : Group.IsSolvable (A ⧸ ψ.ker) :=
+    Group.isSolvable_of_isSolvable_injective (QuotientGroup.kerLift_injective ψ)
+  exact Group.isSolvable_of_surjective
+    (QuotientGroup.lift_surjective_of_surjective ψ.ker φ hφ hker)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.CGT.Foote81L6.Normalizer
+
+public theorem _root_.CFSG.exists_lift_inverted {G : Type*} [Group G] {d o : G} (hd : d * d = 1) :
+    d * (o⁻¹ * (d * o * d⁻¹)) * d⁻¹ = (o⁻¹ * (d * o * d⁻¹))⁻¹ := by
+  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
+  rw [hdinv]
+  calc d * (o⁻¹ * (d * o * d)) * d = d * o⁻¹ * d * o * (d * d) := by group
+    _ = d * o⁻¹ * d * o := by rw [hd, mul_one]
+    _ = (o⁻¹ * (d * o * d))⁻¹ := by simp only [mul_inv_rev, inv_inv, hdinv, mul_assoc]
+
+end CFSG.CGT.Foote81L6.Normalizer
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Solvability is invariant under a group isomorphism. -/
+public theorem _root_.CFSG.BenderSuzuki.External.hkt_isSolvable_of_mulEquiv {G H : Type u} [Group G] [Group H]
+    (e : G ≃* H) [Group.IsSolvable G] : Group.IsSolvable H :=
+  Group.isSolvable_of_surjective (f := e.toMonoidHom) e.toEquiv.surjective
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Semidihedral.FixedCoreNontrivial
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem odd_card_of_forall_odd {R : Subgroup G} (hR : ∀ x ∈ R, Odd (orderOf x)) :
+    Odd (Nat.card R) := by
+  by_contra h2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := R) 2
+    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp h2))
+  have := hR x x.2
+  rw [Subgroup.orderOf_coe, hx] at this
+  exact absurd this (by decide)
+
+end CFSG.Semidihedral.FixedCoreNontrivial
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Solvability is preserved by extensions: if a normal subgroup and the
+quotient are solvable, so is the group. -/
+public theorem isSolvable_of_normal_solvable_quotient_solvable
+    {G : Type u} [Group G] (N : Subgroup G) [N.Normal]
+    (hN : Group.IsSolvable N) (hQ : Group.IsSolvable (G ⧸ N)) :
+    Group.IsSolvable G := by
+  let : Group.IsSolvable N := hN
+  let : Group.IsSolvable (G ⧸ N) := hQ
+  refine Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N) ?_
+  intro x hx
+  rw [QuotientGroup.ker_mk'] at hx
+  exact ⟨⟨x, hx⟩, rfl⟩
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Quasithin.ModG
+
+public theorem _root_.CFSG.QuasithinUnique.L246C127.C127Block.isSolvable_map_subgroup_aux {K' M' : Type*} [Group K'] [Group M'] (H : Subgroup K') [Group.IsSolvable ↥H]
+    (f : K' →* M') : Group.IsSolvable ↥(H.map f) :=
+  Group.isSolvable_of_surjective (f := f.subgroupMap H) (f.subgroupMap_surjective H)
+
+end CFSG.Quasithin.ModG
+
+namespace CFSG
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le {Y : Type} [Group Y] {X N : Subgroup Y} (hXN : X ≤ N)
+    (hN : Group.IsSolvable ↥N) : Group.IsSolvable ↥X :=
+  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hXN)
+    (Subgroup.inclusion_injective hXN)
+
+end CFSG
+
+namespace CFSG
+
+public theorem exists_invariant_sylow_of_not_dvd' {A G : Type*} [Group A] [Group G] [Finite G]
+    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hA : IsPGroup p A)
+    (hnd : ¬ p ∣ Nat.card (Sylow q G)) (φ : A →* MulAut G) :
+    ∃ P : Sylow q G, ∀ a : A, (P : Subgroup G).map (φ a).toMonoidHom = P := by
+  let := MulDistribMulAction.compHom G φ
+  obtain ⟨P, hP⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card (Sylow q G) hnd
+  refine ⟨P, fun a => ?_⟩
+  have h := congrArg (fun Q : Sylow q G => (Q : Subgroup G)) (MulAction.mem_fixedPoints.mp hP a)
+  rw [Sylow.pointwise_smul_def] at h
+  exact h
+
+end CFSG
+
+namespace CFSG.Goldschmidt.LemmaX
+variable {G : Type*} [Group G]
+
+public theorem not_mem_of_odd_card {K : Subgroup G} (hK : Odd (Nat.card K)) {t : G}
+    (ht : orderOf t = 2) : t ∉ K := by
+  intro htK
+  have h2 : 2 ∣ Nat.card K := ht ▸ Subgroup.orderOf_dvd_natCard K htK
+  exact (Nat.not_even_iff_odd.2 hK) (even_iff_two_dvd.2 h2)
+
+end CFSG.Goldschmidt.LemmaX
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {G : Type} [Group G]
+
+public lemma s888_commutator_eq {a b q : G} (hbq : b * q = q * b) :
+    a * b * q * (a * b)⁻¹ * q⁻¹ = a * q * a⁻¹ * q⁻¹ := by
+  rw [mul_inv_rev]
+  calc a * b * q * (b⁻¹ * a⁻¹) * q⁻¹
+      = a * (b * q * b⁻¹) * a⁻¹ * q⁻¹ := by group
+    _ = a * q * a⁻¹ * q⁻¹ := by rw [conj_eq_of_comm' hbq.symm]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.Quasithin.H13
+variable {G : Type*} [Group G]
+
+public theorem isSolvable_of_commutator_le {X P : Subgroup G} (hc : ⁅X, X⁆ ≤ P)
+    (hP : Group.IsSolvable ↥P) : Group.IsSolvable ↥X := by
+  have hle : ∀ x ∈ commutator ↥X, ((x : ↥X) : G) ∈ P := by
+    intro x hx
+    apply hc
+    have h1 : X.subtype x ∈ (commutator ↥X).map X.subtype := Subgroup.mem_map_of_mem _ hx
+    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
+      Subgroup.range_subtype] at h1
+    exact h1
+  let e : ↥(commutator ↥X) →* ↥P :=
+    { toFun := fun x => ⟨((x : ↥X) : G), hle x x.2⟩
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  have he : Function.Injective e := fun a b h =>
+    Subtype.ext (Subtype.ext (congrArg (fun y : ↥P => (y : G)) h))
+  have : Group.IsSolvable ↥(commutator ↥X) := Group.isSolvable_of_isSolvable_injective he
+  exact Group.isSolvable_commutator_iff.mp inferInstance
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Subgroup
+
+public theorem center_eq_bot_of_simple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
+    (hns : ¬ Group.IsSolvable Y) : center Y = ⊥ := by
+  rcases hs.eq_bot_or_eq_top_of_normal (center Y) with h | h
+  · exact h
+  · exfalso
+    apply hns
+    refine Group.isSolvable_of_comm (G := Y) (fun a b => ?_)
+    have : a ∈ center Y := h ▸ Subgroup.mem_top a
+    exact (Subgroup.mem_center_iff.1 this b).symm
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.ABGTheoremB
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G]
+
+public theorem _root_.CFSG.GH74.Uniqueness.Bender.isSolvable_of_le_isSolvable {J K : Subgroup G} (hJK : J ≤ K) [Group.IsSolvable K] :
+    Group.IsSolvable J :=
+  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJK)
+    (Subgroup.inclusion_injective hJK)
+
+end CFSG.ABGTheoremB
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211
+open scoped Pointwise
+universe u
+variable {Γ : Type u} [Group Γ]
+
+public theorem isSolvable_of_le {P Q : Subgroup Γ} (h : P ≤ Q) (hQ : Group.IsSolvable Q) :
+    Group.IsSolvable P :=
+  Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211
+
+namespace CFSG.Quasithin.H13.NQCat.T513P
+
+public theorem isSolvable_map {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
+    (h : Group.IsSolvable ↥K) : Group.IsSolvable ↥(K.map f) :=
+  Group.isSolvable_of_surjective (f.subgroupMap_surjective K)
+
+end CFSG.Quasithin.H13.NQCat.T513P
+
+namespace CFSG
+
+open Subgroup in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer {G : Type*} [Group G] {N T : Subgroup G}
+    (hTN : T ≤ normalizer (N : Set G)) (hN : Group.IsSolvable N) (hT : Group.IsSolvable T) :
+    Group.IsSolvable ↥(N ⊔ T) := by
+  set V := N ⊔ T
+  have hNV : N ≤ V := le_sup_left
+  have hTV : T ≤ V := le_sup_right
+  have hVN : V ≤ normalizer (N : Set G) := sup_le le_normalizer hTN
+  have : (N.subgroupOf V).Normal := (normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
+  set π := QuotientGroup.mk' (N.subgroupOf V)
+  set f : T →* V ⧸ N.subgroupOf V := π.comp (inclusion hTV)
+  have hf : Function.Surjective f := by
+    intro q
+    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
+    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
+      rw [sup_comm]
+      exact v.2
+    rw [coe_mul_of_left_le_normalizer_right T N hTN] at hv
+    obtain ⟨t, ht, n, hn, htn⟩ := hv
+    refine ⟨⟨t, ht⟩, ?_⟩
+    change π (inclusion hTV ⟨t, ht⟩) = π v
+    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_subgroupOf]
+    have h : ((inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
+    rw [h, ← htn, inv_mul_cancel_left]
+    exact hn
+  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
+    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hNV).toMonoidHom)
+      (subgroupOfEquivOfLe hNV).injective
+  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
+  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
+  rw [QuotientGroup.ker_mk', range_subtype]
+
+end CFSG
+
+namespace CFSG.Goldschmidt.LemmaX
+variable {G : Type*} [Group G]
+
+public theorem exists_mem_orderOf_eq_two [Finite G] {K : Subgroup G} (hK : ¬ Odd (Nat.card K)) :
+    ∃ t ∈ K, orderOf t = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := K) 2
+    (Nat.not_odd_iff_even.1 hK).two_dvd
+  exact ⟨t, t.2, (Subgroup.orderOf_coe t).trans ht⟩
+
+end CFSG.Goldschmidt.LemmaX

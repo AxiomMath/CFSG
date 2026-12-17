@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveQ2Char
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryTorus
 public import CFSG.CharacterTheory.SteinbergBYFieldFour
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -79,7 +80,7 @@ private theorem outer_two_fixed_scalars_mul_one [CharP L 2]
   have hinj : Function.Injective (rootSL2 τ L δ) := rootSL2_injective_of_field δ
   have hQ : ∀ B : SL2 L, φ₁ (rootSL2 τ L δ B) ∈ (rootSL2 τ L δ).range := by
     intro B
-    rw [range_rootSL2_of_isRoot hδr]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hδr]
     have hle : (rootSubgroup τ L δ ⊔ rootSubgroup τ L (-δ)).map φ₁ ≤
         rootSubgroup τ L δ ⊔ rootSubgroup τ L (-δ) := by
       rw [Subgroup.map_sup]
@@ -93,7 +94,7 @@ private theorem outer_two_fixed_scalars_mul_one [CharP L 2]
         rw [hv]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨_, rfl⟩)
     have hB : rootSL2 τ L δ B ∈ rootSubgroup τ L δ ⊔ rootSubgroup τ L (-δ) := by
-      rw [← range_rootSL2_of_isRoot hδr]
+      rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hδr]
       exact ⟨B, rfl⟩
     exact hle ⟨_, hB, rfl⟩
   let T : SL2 L →* SL2 L :=
@@ -109,7 +110,7 @@ private theorem outer_two_fixed_scalars_mul_one [CharP L 2]
   have hTv : ∀ c : L, T (vSL c) = vSL (b * frobeniusEquiv L 2 c) := by
     intro c
     apply hinj
-    rw [hT, rootSL2_vSL_two hδr, hv, rootSL2_vSL_two hδr, frobeniusEquiv_def]
+    rw [hT, RankThree.Chevalley.rootSL2_vSL_of_charTwo hδr, hv, RankThree.Chevalley.rootSL2_vSL_of_charTwo hδr, frobeniusEquiv_def]
   obtain ⟨hab, -⟩ := sl2_semilinear_root_compatibility (frobeniusEquiv L 2) a b T hTu hTv
   simpa using congrArg (fun u : Lˣ => (u : L)) hab
 
@@ -266,7 +267,7 @@ private theorem outer_two_fixed_conj_of_tableCheck [CharP L 2]
   have hgenδ : ∀ t, Commute ((z₀ * h₀)⁻¹ * z * (z₀ * h₀)) (pinnedX τ L δ t) := fun t =>
     core_two_tag_of_tableCheck hτ hcheck ((z₀ * h₀)⁻¹ * z * (z₀ * h₀)) hδr hδ'r h hc1.eq hc2.eq hc3.eq hc4.eq t
   have hneg : iform (-δ) (-δ') = -1 := by
-    rw [iform_neg_left, iform_neg_right, neg_neg, h]
+    rw [CrossChar.iform_neg_fst, CrossChar.iform_neg_snd, neg_neg, h]
   have hgennegδ : ∀ t, Commute ((z₀ * h₀)⁻¹ * z * (z₀ * h₀)) (pinnedX τ L (-δ) t) := fun t =>
     core_two_tag_of_tableCheck hτ hcheck ((z₀ * h₀)⁻¹ * z * (z₀ * h₀)) (IsRoot.neg hδr) (IsRoot.neg hδ'r) hneg
       hc2.eq (by simpa using hc1.eq) hc4.eq (by simpa using hc3.eq) t
@@ -375,10 +376,10 @@ private theorem rootTorus_scales_pair {δ γ γ' : Fin τ.rank → ℤ} (hδ : I
   have eγ' : 2 * iform δ γ' / iform δ δ = -1 := by rw [hδγ', hδn]; norm_num
   constructor
   · intro s
-    rw [outer_rootTorusSL2_conj_pinnedX hδ hγ lam s, eγ]
+    rw [rootTorusSL2_conj_pinnedX_two hδ hγ lam s, eγ]
     simp
   · intro s
-    rw [outer_rootTorusSL2_conj_pinnedX hδ hγ' lam s, eγ']
+    rw [rootTorusSL2_conj_pinnedX_two hδ hγ' lam s, eγ']
     simp
 
 private theorem outer_two_scaled_point {γ γ' δ : Fin τ.rank → ℤ} {μ : L} {z z₀ : ModGL τ L}
@@ -628,7 +629,7 @@ private theorem outer_two_rootSpan_completion {Ψ : Set (Fin τ.rank → ℤ)} {
   have hmem' : g ∈ Subgroup.centralizer {z} := hmap (Subgroup.mem_map.2 ⟨_, hg', hcalc⟩)
   exact Commute.symm (Subgroup.mem_centralizer_singleton_iff.1 hmem')
 
-private theorem outer_two_assembly_of_tableCheck
+public theorem outer_two_assembly_of_tableCheck
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hcheck : RootOps.tableCheck τ = true) [CharP L 2] {a : Fin τ.rank → Lˣ}
     (i : KernelComponent (rootCharHom a))
     (hs1 : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1)
@@ -677,30 +678,6 @@ private theorem outer_two_assembly_of_tableCheck
     · exact (hfixed β hβ hfβ).1 t
     · exact hnonfixed β hβ hfβ t
   exact outer_two_rootSpan_completion hz₀n hall
-
-theorem commute_rootSpan_of_commute_component_outer_two_of_tableCheck
-    (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hcheck : RootOps.tableCheck τ = true) [CharP L 2] {a : Fin τ.rank → Lˣ}
-    (i : KernelComponent (rootCharHom a))
-    (hs1 : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1)
-    {f : (Fin τ.rank → ℤ) → Fin τ.rank → ℤ} {z₀ : ModGL τ L}
-    {φ₁ : ModGL τ L →* ModGL τ L}
-    (hf : IsIsometry (componentRoots (rootCharHom a) i) f) (hpin : OuterPinned φ₁ f 2)
-    (hz₀n : ∀ g, g ∈ rootSpan τ L (componentRoots (rootCharHom a) i) ↔
-      z₀ * g * z₀⁻¹ ∈ rootSpan τ L (componentRoots (rootCharHom a) i))
-    (hφ₁ : ∀ g ∈ rootSpan τ L (componentRoots (rootCharHom a) i),
-      iterHom S.D.step (componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))
-        (z₀ * g * z₀⁻¹) = z₀ * φ₁ g * z₀⁻¹)
-    (hinv : ∀ γ ∈ componentRoots (rootCharHom a) i, f (f γ) = γ)
-    (horth : ∀ γ ∈ componentRoots (rootCharHom a) i, f γ ≠ γ → iform γ (f γ) = 0)
-    (hR2 : ∀ δ ∈ componentRoots (rootCharHom a) i, f δ = δ →
-      ∃ δ' ∈ componentRoots (rootCharHom a) i, f δ' = δ' ∧ iform δ δ' = -1)
-    (hR3 : ∀ γ ∈ componentRoots (rootCharHom a) i, f γ ≠ γ →
-      ∃ δ ∈ componentRoots (rootCharHom a) i, f δ = δ ∧ iform γ δ = -1)
-    (hmem : ∀ g ∈ rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i), g ∈ S.D.model →
-      (∃ n : ℕ, g ^ 2 ^ n = 1) → g ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i)
-    (z : ModGL τ L) (hcomm : ∀ x ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i, Commute z x) :
-    ∀ g ∈ rootSpan τ L (componentRoots (rootCharHom a) i), Commute z g :=
-  outer_two_assembly_of_tableCheck S hτ hcheck i hs1 hf hpin hz₀n hφ₁ hinv horth hR2 hR3 hmem z hcomm
 
 end Assembly
 

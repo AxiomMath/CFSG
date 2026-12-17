@@ -5,6 +5,10 @@ public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,41 +47,13 @@ theorem conj_smul_le_normalizer_conj_smul (g : X) {S T : Subgroup X}
 
 theorem IsHallSubgroup.subgroupOf [Finite X] {S V : Subgroup X} (hS : IsHallSubgroup π S)
     (h : S ≤ V) : IsHallSubgroup π (S.subgroupOf V) where
-  natCard := by rw [natCard_subgroupOf_of_le h]; exact hS.natCard
+  natCard := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h]; exact hS.natCard
   index := hS.index.of_dvd (Subgroup.relIndex_dvd_index_of_le h) Subgroup.index_ne_zero_of_finite
-
-theorem conj_smul_eq_of_subgroupOf {V S T : Subgroup X} (hS : S ≤ V) (hT : T ≤ V) {v : V}
-    (h : MulAut.conj v • S.subgroupOf V = T.subgroupOf V) :
-    MulAut.conj (v : X) • S = T := by
-  have := congrArg (fun W : Subgroup V => W.map V.subtype) h
-  simpa [map_subtype_conj_smul, Subgroup.map_subgroupOf_eq_of_le hS,
-    Subgroup.map_subgroupOf_eq_of_le hT] using this
-
-theorem mem_centralizer_of_mem_normalizer_of_inf_eq_bot [K.Normal] (hinf : K ⊓ A = ⊥) {c : X}
-    (hcK : c ∈ K) (hcA : c ∈ normalizer (A : Set X)) : c ∈ centralizer (A : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have h1 : c⁻¹ * a * c ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hcA) a).1 ha
-    simpa using this
-  have hmemA : a⁻¹ * (c⁻¹ * a * c) ∈ A := A.mul_mem (A.inv_mem ha) h1
-  have hmemK : a⁻¹ * (c⁻¹ * a * c) ∈ K := by
-    have h2 : a⁻¹ * c⁻¹ * a⁻¹⁻¹ ∈ K := ‹K.Normal›.conj_mem _ (K.inv_mem hcK) a⁻¹
-    have h3 : a⁻¹ * (c⁻¹ * a * c) = a⁻¹ * c⁻¹ * a⁻¹⁻¹ * c := by group
-    rw [h3]
-    exact K.mul_mem h2 hcK
-  have hone : a⁻¹ * (c⁻¹ * a * c) = 1 := by
-    have h : a⁻¹ * (c⁻¹ * a * c) ∈ K ⊓ A := Subgroup.mem_inf.2 ⟨hmemK, hmemA⟩
-    rw [hinf] at h
-    simpa using h
-  have heq : c⁻¹ * a * c = a := (inv_mul_eq_one.1 hone).symm
-  calc a * c = c * (c⁻¹ * a * c) := by group
-    _ = c * a := by rw [heq]
 
 theorem natCard_mul_natCard_eq_of_coprime [Finite X] [K.Normal] (hKA : K ⊔ A = ⊤)
     (hcop : (Nat.card K).Coprime (Nat.card A)) : Nat.card K * Nat.card A = Nat.card X := by
   have hinf : K ⊓ A = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
-  have h := natCard_mul_mul_natCard_inf K A
+  have h := card_setMul_mul_card_inf K A
   rw [hinf, Subgroup.card_bot, mul_one, ← Subgroup.normal_mul K A, hKA] at h
   rw [← h]
   simp
@@ -144,7 +120,7 @@ theorem exists_mem_inf_centralizer_conj_inv_smul_eq
   have hinf : K ⊓ A = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
   have hc₀K : l * k ∈ K := K.mul_mem hl hkK
   have hc₀C : l * k ∈ centralizer (A : Set X) :=
-    mem_centralizer_of_mem_normalizer_of_inf_eq_bot hinf hc₀K
+    mem_centralizer_of_mem_normalizer_of_mem_normal hinf hc₀K
       (mem_normalizer_iff_conj_smul_eq.2 hnorm)
   refine ⟨(l * k)⁻¹, Subgroup.mem_inf.2 ⟨K.inv_mem hc₀K, inv_mem hc₀C⟩, ?_⟩
   rw [inv_inv, map_mul, mul_smul, hk]

@@ -3,8 +3,11 @@ module
 
 
 public import CFSG.Sporadic.Schreier.J4SOdd276Base1
-public import Certificates.Certificate12605
 public import CFSG.Sporadic.Schreier.J4SFive
+import Certificates.Kernel.SporSch.J4S.H11P
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public meta import CFSG.Sporadic.Schreier.J4SThreeDataInputs
 
 @[expose] public noncomputable section
 
@@ -15,32 +18,10 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native
 open scoped Matrix
 
-theorem h11_cert :
-    (h11B = h11Poly 1 ∧ comp11 h11B h11Binv = idRows 11 ∧ Bounded h11B ∧ Bounded h11Binv)
-      ∧ (∀ w < 2048, Bounded (h11Poly w))
-      ∧ (∀ w < 2048, powCols (h11X w) 1024 = h11X w)
-      ∧ (∀ w < 2048, powCols (h11X w) 3 = idRows 11 →
-        h11X w = idRows 11 ∨ fixCount (h11X w) < 4)
-      ∧ (∀ k < 27, 0 < k → 4 ≤ fixCount q3Cols[k]!)
-      ∧ (Bounded (idRows 11)) :=
-  Certificates.certificate12605
-
-theorem bounded_powCols_h11 :
-    ∀ (m : ℕ) {C : Array ℕ}, Bounded C → Bounded (powCols C m) := by
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    intro C hC
-    rw [powCols]
-    split_ifs
-    · exact h11_cert.2.2.2.2.2
-    · exact bounded_comp11 hC (ih _ (by omega) (bounded_comp11 hC hC))
-    · exact ih _ (by omega) (bounded_comp11 hC hC)
-
 theorem bounded_h11X {w : ℕ} (hw : w < 2048) :
     Bounded (h11X w) :=
-  bounded_comp11 (h11_cert.2.1 w hw)
-    h11_cert.1.2.2.2
+  bounded_comp11 (CertificateChecks.KernelSporSch.J4H11.facts.2.1 w hw)
+    CertificateChecks.KernelSporSch.J4H11.facts.1.2.2.2
 
 theorem exists_actsBy_h11X
     {k : J} (hk : k ∈ K) (hc : k * a276 = a276 * k) :
@@ -56,7 +37,7 @@ theorem exists_actsBy_h11X
   have hX : colsMatrix C * colsMatrix (wordCols a276Word) =
       colsMatrix (wordCols a276Word) * colsMatrix C := by
     rw [← colsMatrix_comp11, ← colsMatrix_comp11, hcomm]
-  obtain ⟨hBeq, hBinv, hBb, hBib⟩ := h11_cert.1
+  obtain ⟨hBeq, hBinv, hBb, hBib⟩ := CertificateChecks.KernelSporSch.J4H11.facts.1
   set w := app11 C 1 with hw
   have hwlt : w < 2048 := vecMulN_lt (bounded_getD hCb) 1
   have hXc : Commute (colsMatrix C) (colsMatrix (wordCols a276Word)) := hX

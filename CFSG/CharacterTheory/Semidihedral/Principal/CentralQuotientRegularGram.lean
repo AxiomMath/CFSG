@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CentralQuotientBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.CentralQuotientRegular
 public import CFSG.CharacterTheory.Semidihedral.Principal.TensorGapBound
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.BlockSectionMask
 
 public noncomputable section
 
@@ -61,7 +62,7 @@ theorem regularExtension_regularRestriction (f : E → ℂ) :
 
 omit [Fintype E] in
 theorem primeSectionUnion_primeRegular [Fact p.Prime] : primeSectionUnion p (primeRegular E p) := by
-  have h := regularElements_primeSectionUnion (G := E) p
+  have h := primeRegular_primeSectionUnion (G := E) p
   have heq : {x : E | p.Coprime (orderOf x)} = primeRegular E p := by
     ext x
     simp [primeRegular, (Fact.out : p.Prime).coprime_iff_not_dvd]

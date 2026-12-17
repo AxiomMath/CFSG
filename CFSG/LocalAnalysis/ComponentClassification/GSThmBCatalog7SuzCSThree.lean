@@ -1,9 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSGrp
 public import CFSG.Sporadic.He.Primitive
 public import CFSG.Sporadic.SuzOddCore.CTIDefs
+public import Certificates.Kernel.SuzOut.T3Glue
+import Certificates.Kernel.SuzOut.T3PrimGlue
+public import Certificates.Data.GSThmBCatalog7SuzCS
 
 public section
 
@@ -22,30 +24,25 @@ theorem primOK_parts :
     countBelow 100 (fun p => labList.getD p 0 == 0) = 1 ∧
     countBelow 100 (fun p => labList.getD p 0 == 1) = 36 ∧
     countBelow 100 (fun p => labList.getD p 0 == 2) = 63 := by
-  have h := suzCS_three_check
+  have h := CertificateChecks.KernelSuzOut.T3P.primOK_true
   unfold primOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h4⟩, -⟩, -⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
   refine ⟨beq_iff_eq.mp h1, beq_iff_eq.mp h2, beq_iff_eq.mp h4, fun p hp => ?_, fun w hw => ?_,
     fun p hp => ?_, beq_iff_eq.mp h10, beq_iff_eq.mp h11, beq_iff_eq.mp h12⟩
-  · have := allBelow_eq_true.mp h7 p hp
+  · have := KS.BfsReplay.allBelow_iff.mp h7 p hp
     simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact this
   · have := List.all_eq_true.mp h8 w hw
     simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact this
-  · have := allBelow_eq_true.mp h9 p hp
+  · have := KS.BfsReplay.allBelow_iff.mp h9 p hp
     simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
 
-theorem hm3 : (fixList 3).length = 100 := primOK_parts.1
-
-theorem invInnerGenArrs_size3 : (invInnerGenArrs 3).size = 5 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
-
 @[expose] noncomputable def rho3 :
     invE 3 →* Equiv.Perm (Fin 100) :=
-  cRho (i := 3) (by norm_num) hm3
+  cRho (i := 3) (by norm_num) CertificateChecks.KernelSuzOut.T3G.fix_length
 
 @[expose] noncomputable def kperm3
     (k : ℕ) : Equiv.Perm (Fin 100) :=
@@ -58,7 +55,7 @@ theorem tabRep_kperm3
     rw [invInnerGenArrs_size3]
     rw [h5] at hk
     exact hk
-  exact tabRep_kGens (i := 3) (by norm_num) hm3 hk'
+  exact tabRep_kGens (i := 3) (by norm_num) CertificateChecks.KernelSuzOut.T3G.fix_length hk'
 
 @[expose] noncomputable def wordPerm3
     (w : List ℕ) : Equiv.Perm (Fin 100) :=
@@ -258,8 +255,8 @@ theorem card_range_rho3_dvd :
 
 theorem card_ker_mul_range_rho3 :
     Nat.card rho3.ker * Nat.card rho3.range = 1209600 := by
-  have h := card_ker_cRho (i := 3) (by norm_num) hm3
-  rw [show cRho (i := 3) (by norm_num) hm3 = rho3 from rfl] at h
+  have h := card_ker_cRho (i := 3) (by norm_num) CertificateChecks.KernelSuzOut.T3G.fix_length
+  rw [show cRho (i := 3) (by norm_num) CertificateChecks.KernelSuzOut.T3G.fix_length = rho3 from rfl] at h
   simpa [invInnerOrders] using h
 
 theorem le_ker_or_dvd

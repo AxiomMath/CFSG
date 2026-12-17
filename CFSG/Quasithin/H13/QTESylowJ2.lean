@@ -1,9 +1,12 @@
 module
 
 public import CFSG.Quasithin.H13.QTESylowPipe
-public import CFSG.Quasithin.H13.QTESylowJ2Data
 public import CFSG.Quasithin.H13.NQBlockOddRankOneBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Tab
+import Certificates.Kernel.LocalQT.Pipe.G7028
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Check
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Check
+import CFSG.Shared.Certificates.Kernel.LocalQTPipeSound
 
 public section
 
@@ -30,7 +33,7 @@ theorem j2_sylow_overgroup_orders
   refine ⟨R, hR, fun W hRW => ?_⟩
   obtain ⟨h, hh, hcard⟩ := hW W hRW
   refine ⟨_, ?_, hcard⟩
-  have := List.all_eq_true.1 j2BlockSizes_check h (List.mem_range.2 hh)
+  have := List.all_eq_true.1 QuasithinUnique.Setup.X1.j2_block_sizes h (List.mem_range.2 hh)
   simp only [Bool.or_eq_true, beq_iff_eq] at this
   rcases this with h1 | h3
   · exact Or.inl h1

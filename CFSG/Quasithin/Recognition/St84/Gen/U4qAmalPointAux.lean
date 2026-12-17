@@ -22,7 +22,7 @@ theorem zRad_sq_eq_one : ∀ z ∈ zRad h, z ^ 2 = 1 := by
   apply hypSU_ext h
   rw [pow_two, coe_mul_hypSU, hz, sMat_mul_self_u4]
   simp only [map_zero, mul_zero, add_zero]
-  exact sMat_zero_u4 h
+  exact H13.Sec53F.Unit.sMat_zero_zero_zero h
 
 theorem sq_mem_zRad_of_mem_radQ : ∀ x ∈ radQ h, x ^ 2 ∈ zRad h := by
   rintro g ⟨x, y, c, -, hg⟩

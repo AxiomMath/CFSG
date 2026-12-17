@@ -275,7 +275,7 @@ theorem FF81Hyp.B1_invariant_of_torus
     let hYcomm : CommGroup ↥Y :=
       { (inferInstance : Group ↥Y) with
         mul_comm := fun a b => Subtype.ext (hYab (a : ↥X) (b : ↥X) a.2 b.2) }
-    have hYodd : Odd (Nat.card ↥Y) := CFSG.ABGLocalTools.odd_card_oddCore (H := ↥X)
+    have hYodd : Odd (Nat.card ↥Y) := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := ↥X)
     let τX' : X := ⟨τX, hτXmem⟩
     let t₁' : X := ⟨t₁, ht₁X⟩
     have hτX'2 : τX' * τX' = 1 := Subtype.ext hτX2

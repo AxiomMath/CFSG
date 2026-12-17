@@ -11,17 +11,10 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly OrthNs OrthExc OrthExcEven
 
-private theorem ggKGOe_two_dvd_card_of_char_two {K : Type} [Field K] [Finite K] [CharP K 2] :
-    2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hcard]
-  exact dvd_pow_self 2 f.pos.ne'
-
 theorem ggKGOrth_two_dvd_card_plus {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 4 ≤ m) : 2 ∣ Nat.card (OrthRest.RPlus K m) := by
   have h2K : (2 : ℤ) ∣ (Nat.card K : ℤ) := by
-    exact_mod_cast ggKGOe_two_dvd_card_of_char_two (K := K)
+    exact_mod_cast two_dvd_card (K := K)
   have hqpow : (2 : ℤ) ∣ (Nat.card K : ℤ) ^ (m * (m - 1)) :=
     h2K.trans (dvd_pow_self (Nat.card K : ℤ)
       (Nat.mul_ne_zero (by omega) (by omega)))
@@ -55,7 +48,7 @@ theorem ggKGOrth_two_dvd_card_minus {K : Type} [Field K] [Finite K] [CharP K 2] 
         (CFSG.Open.StatedQuadMinus (m + 1) K b c))) :=
     Nat.card_congr hiso.toEquiv
   have h2K : (2 : ℤ) ∣ (Nat.card K : ℤ) := by
-    exact_mod_cast ggKGOe_two_dvd_card_of_char_two (K := K)
+    exact_mod_cast two_dvd_card (K := K)
   have hqpow : (2 : ℤ) ∣ (Nat.card K : ℤ) ^ ((m + 1) * ((m + 1) - 1)) :=
     h2K.trans (dvd_pow_self (Nat.card K : ℤ)
       (Nat.mul_ne_zero (by omega) (by omega)))
@@ -78,7 +71,7 @@ theorem ggKGTwoOn_orth :
   have hp2 : p ≠ 2 := by
     rcases hdvd with h | h
     · exact ne_two_of_dvd_two_pow_sub_one hn h
-    · exact TableBU.ne_two_of_dvd_two_pow_add_one hn h
+    · exact ne_two_of_dvd_two_pow_add_one hn h
   obtain ⟨htag, hl4⟩ := hs
   dsimp only at htag hl4 hdvd
   rcases htag with rfl | rfl

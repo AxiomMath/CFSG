@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Defs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs28
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.OrderPerm
 import CFSG.Quasithin.Recognition.F112Crit.McLOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +24,7 @@ private lemma le_succ_of_two_pow_dvd {A N c r : ℕ} (hr : Odd r) (hc : c = 1 �
       exact h1.trans (mul_dvd_mul_right (Nat.pow_dvd_pow 2 (Nat.le_succ N)) r)
     · rw [mul_assoc, mul_comm r 2, ← mul_assoc, ← pow_succ] at h
       exact h
-  exact le_of_two_pow_dvd hr h'
+  exact StandardType.ggAKFG_le_of_two_pow_dvd hr h'
 
 private lemma false_of_ordData_SL {m c N E p r n : ℕ} (hr : Odd r) (hc : c = 1 ∨ c = 2)
     (hmr : m = 2 ^ N * r) (hpm : p ∣ m) (hp : IsPrimitivePrimeDivisor p E) (hE7 : 7 ≤ E)
@@ -35,7 +38,7 @@ private lemma false_of_ordData_SL {m c N E p r n : ℕ} (hr : Odd r) (hc : c = 1
     rw [← hmc]
     exact dvd_mul_of_dvd_left hpm c
   have hpP : p ∣ ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) :=
-    dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
+    AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
   obtain ⟨j, hj, hpj⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp hpP
   have hj' := Finset.mem_Icc.mp hj
   have hEj : E ∣ j := (hp.dvd_sub_one_iff (by omega) j).mp hpj
@@ -64,7 +67,7 @@ private lemma false_of_ordData_Sp {m c N E p r n : ℕ} (hr : Odd r) (hc : c = 1
     rw [← hmc]
     exact dvd_mul_of_dvd_left hpm c
   have hpP : p ∣ ∏ j ∈ Finset.Icc 1 n, (2 ^ (2 * j) - 1) :=
-    dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
+    AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
   obtain ⟨j, hj, hpj⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp hpP
   have hj' := Finset.mem_Icc.mp hj
   have hEj : E ∣ 2 * j := (hp.dvd_sub_one_iff (by omega) (2 * j)).mp hpj
@@ -96,7 +99,7 @@ private lemma false_of_ordData_OPlus {m c N E p r k : ℕ} (hr : Odd r) (hc : c 
     exact dvd_mul_of_dvd_left hpm c
   have hpP : p ∣ (2 ^ (k + 1) - 1) *
       ∏ i ∈ Finset.Icc 1 k, (2 ^ (2 * i) - 1) :=
-    dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
+    AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
   have hEk : E ≤ 2 * k := by
     rcases hp.prime.dvd_mul.mp hpP with h | h
     · have h1 : E ∣ k + 1 := (hp.dvd_sub_one_iff (by omega) (k + 1)).mp h
@@ -138,11 +141,11 @@ private lemma false_of_ordData_OMinus {m c N E p r n : ℕ} (hr : Odd r) (hc : c
     exact dvd_mul_of_dvd_left hpm c
   have hpP : p ∣ (2 ^ (n + 1) + 1) *
       ∏ i ∈ Finset.Icc 1 n, (2 ^ (2 * i) - 1) :=
-    dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
+    AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hp.prime (hp.ne_two (by omega)) hpW
   have hEn : E ≤ 2 * n + 2 := by
     rcases hp.prime.dvd_mul.mp hpP with h | h
     · have h2 : p ∣ 2 ^ (2 * (n + 1)) - 1 := by
-        rw [IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+        rw [two_pow_double_sub_one]
         exact dvd_mul_of_dvd_right h _
       have h1 : E ∣ 2 * (n + 1) := (hp.dvd_sub_one_iff (by omega) (2 * (n + 1))).mp h2
       have := Nat.le_of_dvd (by omega) h1
@@ -174,7 +177,7 @@ theorem false_of_ordData_of_isMcLaughlinGroup {W : Type} [Group W] [Finite W]
   rcases hW with ⟨n, hn, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩
   · rw [Nat.card_congr φ.toEquiv, card_statedSL_zmod_two (by omega)] at hmc
     exact false_of_ordData_SL hr hc hmr hpm hp hE7 h2N hn hmc
-  · rw [Nat.card_congr φ.toEquiv, card_statedSp_zmod_two] at hmc
+  · rw [Nat.card_congr φ.toEquiv, GLTheoremB.MovingAround.OmegaFacts.card_statedSp_zmod_two] at hmc
     exact false_of_ordData_Sp hr hc hmr hpm hp hE7 h2N hn hmc
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
     rw [Nat.card_congr φ.toEquiv, card_glaPlus_zmod_two] at hmc

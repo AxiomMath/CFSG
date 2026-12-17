@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.B69Red
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 public import CFSG.Quasithin.Background.SmithD37Core
 public import CFSG.Quasithin.EmptyFaithful.S153G93DCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,38 +27,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_comm {L M : Subgroup G} (h : ∀ x ∈ L, ∀ y ∈ M, x * y = y * x) :
-    M ≤ Subgroup.normalizer (L : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have e : y * x * y⁻¹ = x := by
-      have := h x hx y hy
-      calc y * x * y⁻¹ = x * y * y⁻¹ := by rw [this]
-        _ = x := by group
-    rw [e]
-    exact hx
-  · intro hx
-    have h1 := h _ hx y⁻¹ (M.inv_mem hy)
-    have e : x = y⁻¹ * (y * x * y⁻¹) * y := by group
-    have e2 : y⁻¹ * (y * x * y⁻¹) * y = y * x * y⁻¹ := by
-      calc y⁻¹ * (y * x * y⁻¹) * y = (y * x * y⁻¹) * y⁻¹ * y := by rw [← h1]
-        _ = y * x * y⁻¹ := by group
-    rw [e, e2]
-    exact hx
-
-theorem le_normalizer_of_normalizes {H K : Subgroup G}
-    (hK : ∀ g ∈ H, ∀ k ∈ K, g * k * g⁻¹ ∈ K) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨hK g hg k, fun h => ?_⟩
-  have := hK g⁻¹ (H.inv_mem hg) _ h
-  have e : g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k := by group
-  rwa [e] at this
 
 theorem exists_ne_one_of_sylow_simple [Finite G] {L S : Subgroup G} (hS : IsSylowTwoOf S L)
     [hL : IsSimpleGroup ↥L] (hnc : ∃ x y : ↥L, x * y ≠ y * x) : ∃ x ∈ S, x ≠ 1 := by
@@ -83,16 +53,16 @@ theorem TwoDataG.a_normalizes (hd : TwoDataG H K T' L₁ L₂ t) (hKH : K ≤ H)
     (haH : a ∈ H) (hcT' : ∀ x ∈ T', x * a = a * x) :
     (L₁.map (MulAut.conj a).toMonoidHom = L₁ ∧ L₂.map (MulAut.conj a).toMonoidHom = L₂) ∧
       IsSylowTwoOf (T' ⊓ K ⊓ L₁) L₁ ∧ IsSylowTwoOf (T' ⊓ K ⊓ L₂) L₂ := by
-  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_normalizes hKnorm
+  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_forall_conj hKnorm
   have hS : IsSylowTwoOf (T' ⊓ K) K := A4.isSylowTwoOf_inf_normal hT' hKH hKn
   have hL₁K : L₁ ≤ K := hd.sup ▸ le_sup_left
   have hL₂K : L₂ ≤ K := hd.sup ▸ le_sup_right
   have hKL₁ : K ≤ Subgroup.normalizer (L₁ : Set (MulAut W)) := by
     rw [hd.sup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_comm hd.comm)
+    exact sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hd.comm)
   have hKL₂ : K ≤ Subgroup.normalizer (L₂ : Set (MulAut W)) := by
     rw [hd.sup]
-    exact sup_le (le_normalizer_of_comm fun x hx y hy => (hd.comm y hy x hx).symm)
+    exact sup_le (le_normalizer_of_elementwise_commute fun x hx y hy => (hd.comm y hy x hx).symm)
       Subgroup.le_normalizer
   have hS₁ : IsSylowTwoOf (T' ⊓ K ⊓ L₁) L₁ := A4.isSylowTwoOf_inf_normal hS hL₁K hKL₁
   have hS₂ : IsSylowTwoOf (T' ⊓ K ⊓ L₂) L₂ := A4.isSylowTwoOf_inf_normal hS hL₂K hKL₂
@@ -123,7 +93,7 @@ theorem core_of_twoDataG (hA21 : AsA21SQTKSection) (hq : G64.IsQuotientOfSQTKCat
   have hKX : K ≤ K ⊔ T' := le_sup_left
   have hTX : T' ≤ K ⊔ T' := le_sup_right
   have hXH : K ⊔ T' ≤ H := sup_le hKH hT'.1
-  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_normalizes hKnorm
+  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_forall_conj hKnorm
   obtain ⟨Y, _, _, φ, hY, hφ⟩ : ∃ (Y : Type) (_ : Group Y) (_ : Finite Y) (φ : Y →* ↥H),
       SQTKGroup Y ∧ Function.Surjective φ := by
     obtain ⟨Y, _, _, N, _, hY, ⟨e⟩⟩ := hq
@@ -152,7 +122,7 @@ theorem twoCtx_of_twoDataG (hd : TwoDataG H K T' L₁ L₂ t) (hKH : K ≤ H)
     (hrk : Nat.card ↥(commV (Subgroup.zpowers a)) = 2 ^ 2) :
     TwoCtx W K L₁ L₂ a (T' ⊓ K) := by
   obtain ⟨⟨hLa₁, hLa₂⟩, hS₁, hS₂⟩ := hd.a_normalizes hKH hKnorm hT' haH hcT'
-  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_normalizes hKnorm
+  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_forall_conj hKnorm
   have hS : IsSylowTwoOf (T' ⊓ K) K := A4.isSylowTwoOf_inf_normal hT' hKH hKn
   refine ⟨⟨hexp, hirr, hbig, haN, ha1, ha2, hrk, hS, fun x hx => hcT' x hx.1⟩, hd.simple₁,
     hd.simple₂, hd.nab₁, hd.nab₂, hd.comm, hd.sup, hd.inf, ?_, ?_, hS₁, hS₂⟩

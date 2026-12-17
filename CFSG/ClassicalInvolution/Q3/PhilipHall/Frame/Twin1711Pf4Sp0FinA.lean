@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf3Sp0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf4Sp0Chk
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -60,14 +61,6 @@ theorem permW_mem {S : Subgroup (Equiv.Perm (Fin 36))} {G : ℕ → Equiv.Perm (
 section Cert
 
 
-theorem litA_mem : TwinE4Sp6.litA ∈ co3X36 := by
-  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6A_eq]
-  exact sp6Gens_mem _ (by simp [sp6Gens])
-
-theorem litB_mem : TwinE4Sp6.litB ∈ co3X36 := by
-  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6B_eq]
-  exact sp6Gens_mem _ (by simp [sp6Gens])
-
 theorem co3X36_eq_closure :
     co3X36 = Subgroup.closure {TwinE4Sp6.litA, TwinE4Sp6.litB} := by
   rw [← sp6Q_originalSubgroup, sp6Q, certificate_originalSubgroup, TwinE4Sp6.sp6Gens_eq]
@@ -76,10 +69,10 @@ theorem co3X36_eq_closure :
   simp
 
 theorem GB_mem : ∀ l, GB l ∈ co3X36
-  | 0 => litA_mem
-  | 1 => litB_mem
-  | 2 => co3X36.inv_mem litA_mem
-  | 3 => co3X36.inv_mem litB_mem
+  | 0 => R4K.litA_mem
+  | 1 => R4K.litB_mem
+  | 2 => co3X36.inv_mem R4K.litA_mem
+  | 3 => co3X36.inv_mem R4K.litB_mem
   | _ + 4 => co3X36.one_mem
 
 theorem LG_mem (l : ℕ) : LG GB l ∈ co3X36 := permW_mem GB_mem _

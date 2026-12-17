@@ -22,14 +22,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.RuE64 CertificateChecks.KernelSpor
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
 
-theorem all_range {n : Nat} {f : Nat → Bool} (h : (List.range n).all f = true) {i : Nat}
-    (hi : i < n) : f i = true :=
-  List.all_eq_true.1 h i (List.mem_range.2 hi)
-
 theorem ap_of {t : Array ℕ} {p : ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (hp : t = unpack 4060 12 p) (x : Fin 4060) : ap p x = (g x : ℕ) := by
   have h := ht x
-  rw [hp, CFSG.KS.Raw.Orb.unpack_get x.2] at h
+  rw [hp, SporSch.unpack_getT x.2] at h
   exact h
 
 theorem apW {k : Nat} (hk : k < 6) (x : Fin 4060) : ap (WG k) x = (g2WGen k x : ℕ) :=
@@ -64,7 +60,7 @@ theorem normB_iff {G E : ℕ → ℕ} {r m c : ℕ} (hc : c < 16384) {gG gE : �
   unfold normB
   rw [CFSG.KS.Raw.Orb.allN_iff]
   refine forall_congr' fun k => imp_congr_right fun hk => ?_
-  rw [anyN_eq, List.any_eq_true]
+  rw [CFSG.KC.BfsPin.anyN_eq, List.any_eq_true]
   have key : ∀ e < m, bAnd(Nat.beq (evK LR TR c (ap (G k) 1)) (ap (E e) (evK LR TR c 1)),
       Nat.beq (evK LR TR c (ap (G k) 0)) (ap (E e) (evK LR TR c 0))) = true ↔
       gC c * gG k * (gC c)⁻¹ = gE e := by
@@ -117,7 +113,7 @@ theorem normW_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g
     ↔ _
   rw [allLt_iff]
   exact forall_congr' fun k => imp_congr_right fun hk =>
-    inW_iff (rep_compA (rep_compA ht (rep_g2WGenA hk)) (rep_invCand' ht))
+    inW_iff (rep_compA (rep_compA ht (rep_g2WGenA hk)) (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht))
 
 theorem normV_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
     g2NormV t = true ↔ ∀ k < 3, ∃ e < 8, g * g2VGen k * g⁻¹ = g2VElt e := by
@@ -125,7 +121,7 @@ theorem normV_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g
     ↔ _
   rw [allLt_iff]
   exact forall_congr' fun k => imp_congr_right fun hk =>
-    inV_iff (rep_compA (rep_compA ht (rep_g2VGenA hk)) (rep_invCand' ht))
+    inV_iff (rep_compA (rep_compA ht (rep_g2VGenA hk)) (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht))
 
 theorem s_part (hS : sCheck = true) :
     all2 4060 ruLevS (fun s => !g2NormW s || g2NormV s) = true := by
@@ -165,7 +161,7 @@ theorem ra_eq {i : Nat} (hi : i < 20) :
 theorem rhoPt_eq {i j : Nat} (hi : i < 20) (hj : j < 20) (x : Fin 4060) :
     rhoPt i j x = (((g2Rho i)⁻¹ * g2Rho j) x : ℕ) := by
   have a := ap_of (rep_g2RhoA hj) (ra_eq hj).1 x
-  have b := ap_of (rep_invCand' (rep_g2RhoA hi))
+  have b := ap_of (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_g2RhoA hi))
     (by rw [(ra_eq hi).1, inv_eq (ra_eq hi).2]) (g2Rho j x)
   unfold rhoPt
   rw [a, b]
@@ -177,11 +173,11 @@ theorem rho_part (hr : rhoCheck = true) : g2RhoCheck = true := by
   intro i hi
   rw [allLt_iff]
   intro j hj
-  have hc := all_range (all_range hr hi) hj
+  have hc := CFSG.ComponentClassification.M12Cover.all_range (CFSG.ComponentClassification.M12Cover.all_range hr hi) hj
   by_cases hij : i < j
   · rw [decide_eq_true hij] at hc ⊢
     simp only [Bool.not_true, Bool.false_or] at hc ⊢
-    have ht := rep_compA (rep_invCand' (rep_g2RhoA hi)) (rep_g2RhoA hj)
+    have ht := rep_compA (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_g2RhoA hi)) (rep_g2RhoA hj)
     cases hn : g2NormW (compA 4060 (invCand 4060 (g2RhoA i)) (g2RhoA j))
     · rfl
     · exfalso
@@ -234,11 +230,11 @@ public theorem c7163 :
     obtain ⟨a1, a2⟩ := wg_eq hi
     obtain ⟨b1, b2⟩ := wg_eq hj
     rw [a1, b1, comp_eq a2 b2, comp_eq b2 a2, eq_eq (P_pc a2 b2) (P_pc b2 a2)]
-    exact all_range (all_range hw0 hi) hj
+    exact CFSG.ComponentClassification.M12Cover.all_range (CFSG.ComponentClassification.M12Cover.all_range hw0 hi) hj
   · intro i hi
     obtain ⟨a1, a2⟩ := wg_eq hi
     rw [a1, comp_eq a2 a2, G2Ru7164.id_eq, eq_eq (P_pc a2 a2) P_pid]
-    exact all_range hw1 hi
+    exact CFSG.ComponentClassification.M12Cover.all_range hw1 hi
   · obtain ⟨a1, a2⟩ := wg_eq (k := 0) (by norm_num)
     obtain ⟨z1, z2⟩ := powA_eq perms.1 10
     rw [a1, ruZA, CertificateChecks.KernelSporSch.RuG.c0_eq, z1, eq_eq a2 z2]
@@ -247,7 +243,7 @@ public theorem c7163 :
     obtain ⟨a1, a2⟩ := wg_eq hk
     obtain ⟨p1, p2⟩ := wprod_eq e
     rw [a1, p1, comp_eq a2 p2, G2Ru7164.inW_eq (P_pc a2 p2)]
-    exact all_range (all_range hw3 he) hk
+    exact CFSG.ComponentClassification.M12Cover.all_range (CFSG.ComponentClassification.M12Cover.all_range hw3 he) hk
   · obtain ⟨a1, a2⟩ := vg_eq (k := 1) (by norm_num)
     rw [a1, G2Ru7164.inW_eq a2]
     exact hv0
@@ -255,7 +251,7 @@ public theorem c7163 :
     rw [a1, G2Ru7164.inW_eq a2]
     exact hv1
   · intro i hi j hj hij
-    have h := all_range (all_range hv2 hi) hj
+    have h := CFSG.ComponentClassification.M12Cover.all_range (CFSG.ComponentClassification.M12Cover.all_range hv2 hi) hj
     rw [varr_get hi, varr_get hj, (vprod_eq i).1, (vprod_eq j).1,
       eq_eq (vprod_eq i).2 (vprod_eq j).2]
     rw [decide_eq_true hij] at h
@@ -265,7 +261,7 @@ public theorem c7163 :
     obtain ⟨a1, a2⟩ := vg_eq hk
     obtain ⟨p1, p2⟩ := vprod_eq e
     rw [a1, p1, comp_eq a2 p2, G2Ru7164.inV_eq (P_pc a2 p2)]
-    exact all_range (all_range hv3 he) hk
+    exact CFSG.ComponentClassification.M12Cover.all_range (CFSG.ComponentClassification.M12Cover.all_range hv3 he) hk
   · exact rho_part hr
 
 end CertificateChecks.KernelSporSch.G2Ru7163

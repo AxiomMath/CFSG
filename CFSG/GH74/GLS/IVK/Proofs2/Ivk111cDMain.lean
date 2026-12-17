@@ -68,8 +68,6 @@ theorem stRep_zero_fixed (g : SLm F) (v : StM F 0) : stRep F 0 g v = v := by
     | smul a x _ hx => rw [map_smul, hx]
   exact Subtype.ext (key v.1 v.2)
 
-theorem rot_zero (p n : ℕ) : rot p n 0 = 0 := by simp [rot]
-
 theorem rot_iterate_zero (p n j : ℕ) : (rot p n)^[j] 0 = 0 :=
   Function.iterate_fixed (rot_zero p n) j
 

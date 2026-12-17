@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityA2TwoToral
 public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofTypeC
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofEvenDesc
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -46,19 +50,6 @@ theorem eq_bot_of_equiv_normal_coprime {H : Subgroup Y} {R : Type*} [Group R] (e
   rw [hMbot, Subgroup.mem_bot] at h1
   have h2 : (⟨n, hNle hn⟩ : ↥H) = 1 := e.injective (by simpa using h1)
   exact congrArg Subtype.val h2
-
-theorem eq_one_of_equiv_central {H : Subgroup Y} {R : Type*} [Group R] (e : ↥H ≃* R)
-    (hZ : ∀ z : R, (∀ x, z * x = x * z) → z = 1) :
-    ∀ z ∈ H, (∀ x ∈ H, z * x = x * z) → z = 1 := by
-  intro z hz hcomm
-  have h : (⟨z, hz⟩ : ↥H) = 1 := by
-    apply e.injective
-    rw [map_one]
-    refine hZ _ fun x => ?_
-    obtain ⟨y, rfl⟩ := e.surjective x
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (Subtype.ext (hcomm y.1 y.2))
-  exact congrArg Subtype.val h
 
 theorem exists_two_subgroup_of_dvd [Finite Y] (H : Subgroup Y) {n : ℕ}
     (hdvd : 2 ^ n ∣ Nat.card H) :
@@ -116,21 +107,11 @@ theorem coreFreeAt_of_equiv_projImage {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field
     rw [h1]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (dvd_mul_right _ _) _) _
 
-theorem two_pow_mod_three_even {f : ℕ} (hf : Even f) : 2 ^ f % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem pgu_two_props {p f : ℕ} {K : Type} [Field K] (hK : PiField false p f K) (h2 : p ^ f = 2) :
     (∀ z : ↥(projImage (glPi false 3 (p ^ f) K)), (∀ x, z * x = x * z) → z = 1) ∧
     (∀ N : Subgroup ↥(projImage (glPi false 3 (p ^ f) K)), N.Normal →
       Nat.Coprime 3 (Nat.card N) → N = ⊥) := by
-  obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hK.prime h2
+  obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hK.prime h2
   have := hK.finite
   have hq : ModThree false (2 ^ 1) := by
     show (2 ^ 1) % 3 = 2

@@ -138,12 +138,6 @@ theorem le_pRank_centralizer_of_diag_commuting {K : Type} [Field K] [Finite K]
   apply Units.ext
   simpa only [Subgroup.coe_mul, Units.val_mul, htd] using hφd a d hPd
 
-theorem exists_units_orderOf_eq_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hpK : p ∣ Nat.card K - 1) : ∃ a : Kˣ, orderOf a = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← Nat.card_units] at hpK
-  exact exists_prime_orderOf_dvd_card' p hpK
-
 theorem exists_diagTorus_hom {K : Type} [Field K] {H : Subgroup (GL (Fin 4) K)} {a : Kˣ}
     (hH : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers a,
       diagUnit (K := K) ![x, x⁻¹, y, y⁻¹] ∈ H) :

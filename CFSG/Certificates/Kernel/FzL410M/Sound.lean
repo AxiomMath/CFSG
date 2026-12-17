@@ -8,6 +8,8 @@ import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.ZMod.Defs
 
 @[expose] public section
 
@@ -84,16 +86,13 @@ theorem slices {f : ℕ → Bool} (s len : ℕ) (h : ∀ i < s, ∀ j < len, f (
   rw [Nat.div_lt_iff_lt_mul hlen]
   linarith [Nat.mul_comm s len]
 
-theorem castEq {n : ℕ} {a b : ℕ} (h : a % n = b % n) : (a : ZMod n) = b :=
-  (ZMod.natCast_eq_natCast_iff' a b n).2 h
-
 theorem addA_lanes : ∀ k < 64, ∀ l < 64, addA k l % 4 = (k + l) % 4 ∧
     addA k l / 4 % 4 = (k / 4 + l / 4) % 4 ∧ addA k l / 16 % 2 = (k / 16 + l / 16) % 2 ∧
     addA k l / 32 % 2 = (k / 32 + l / 32) % 2 ∧ addA k l < 64 := by decide +kernel
 
 theorem lanes_lt (a b c d : ℕ) (ha : a < 4) (hb : b < 4) (hc : c < 2) (hd : d < 2) :
     Nat.add a (Nat.add (Nat.mul 4 b) (Nat.add (Nat.mul 16 c) (Nat.mul 32 d))) < 64 := by
-  simp only [nA, nM]
+  simp only [CFSG.r_add, CFSG.r_mul]
   omega
 
 theorem addA_lt (k l : ℕ) : addA k l < 64 :=
@@ -536,7 +535,7 @@ theorem rQ (h0 : rqS 0 64 = true) (h1 : rqS 64 64 = true) (h2 : rqS 128 64 = tru
         rqC (mulN x y) (mulN y x) = true := by
       intro lo len hs h1 h2
       have := bI_iff.1 (allR_iff.1 hs (x - lo) (by omega))
-      rw [nA, Nat.add_sub_cancel' h1] at this
+      rw [r_add, Nat.add_sub_cancel' h1] at this
       exact bI_iff.1 (allR_iff.1 (this hr) y hy) hq
     by_cases c0 : x < 64
     · exact key 0 64 h0 (by omega) (by omega)

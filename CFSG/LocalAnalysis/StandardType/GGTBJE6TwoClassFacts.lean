@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJE6TwoLower
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6SplitFoldFrame
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6Class
 public import CFSG.LocalAnalysis.StandardType.GGLangRatComp
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.Lattice CFSG.StandardType.ExcFrames.E6QPlusThree CFSG.RankThree.PartOne.KE6
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-
-private theorem e6c_top_eq_bot {K : Type*} [Group K] (hsol : Group.IsSolvable K)
-    (htop : commutator K = ⊤) : (⊤ : Subgroup K) = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def K).mp hsol
-  have hall : ∀ m, Subgroup.derivedSeries K m = ⊤ := fun m => by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  rw [← hall n, hn]
 
 theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     (S : LangSetup .E6 (AlgebraicClosure K) 5) (hq : S.D.q = Nat.card K)
@@ -72,7 +64,7 @@ theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.c
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (AlgebraicClosure K) 2]
     decide
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+  have hTame := LieSemisimple.langSetup_tame_of_prime S
     Nat.prime_three hpL (fun h => absurd h (by decide)) hdT hap hd1
   have hβ : ∀ c, ι (MulAut.conj (ι₀ (Multiplicative.ofAdd t)) c) =
       rootDiagUnit .E6 a₆ * ι c * (rootDiagUnit .E6 a₆)⁻¹ := by
@@ -105,7 +97,7 @@ theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.c
     intro γ
     have h := twE6Split_char_fold (p := 3) (RingHom.id (AlgebraicClosure K)) hζ hζ t γ
     exact h
-  obtain ⟨i₄, hA, hB⟩ := TwE6SplitFold.fold_class (rootCharHom a₆) hχ6 h2
+  obtain ⟨i₄, hA, hB⟩ := TwE6SplitFold.tf_component_fold (rootCharHom a₆) hχ6 h2
     (rootCharHom (TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .F4 3 t)))
     (MonoidHom.id _) Function.injective_id hχ i₆
   refine ⟨i₄, fun s hs => ?_, ?_⟩
@@ -142,7 +134,7 @@ theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.c
             rootChar b ((S.ρ : (Fin Tag.E6.rank → ℤ) → _)^[k] δ) :=
           twE6Split_rootChar_perm hbperm _
         rw [Function.iterate_succ_apply', hρ _ hroot, e6W0_smul,
-          CFSG.RankThree.Chevalley.rootChar_neg_eq_inv, h2, ih, inv_one]
+          ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, h2, ih, inv_one]
     have hcent := LangRat.rationalComponent_le_centralizer S i₆ hb'
     intro y hy'
     have hyR : ι y ∈ rationalComponent S.ρ S.Γ (rootCharHom a₆) i₆ := by
@@ -161,7 +153,7 @@ theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.c
     have hYns : ¬ Group.IsSolvable ↥Y := by
       intro hYs
       obtain ⟨-, -, hperf, hsimp⟩ := hY
-      have htop := e6c_top_eq_bot hYs hperf
+      have htop := top_eq_bot_of_isSolvable_of_commutator_eq_top hYs hperf
       have : Subsingleton ↥Y := by
         refine ⟨fun a b => ?_⟩
         have ha : a ∈ (⊥ : Subgroup ↥Y) := htop ▸ Subgroup.mem_top a

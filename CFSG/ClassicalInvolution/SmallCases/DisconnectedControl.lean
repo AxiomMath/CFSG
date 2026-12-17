@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Reduction
 public import CFSG.ClassicalInvolution.TwoGroupCase.TightEmbedding
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -140,34 +142,6 @@ end Components
 
 section Standard
 
-private theorem normalizer_le_normalizer_centralizer (J : Subgroup G) :
-    Subgroup.normalizer (J : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (J : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (J : Set G), ∀ c ∈ Subgroup.centralizer (J : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (J : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ J := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact key g hg h
-  · intro h'
-    have := key g⁻¹ (inv_mem hg) _ h'
-    rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
-
-private theorem isPGroup_two_zpowers_of_orderOf_eq_two {b : G} (hb : orderOf b = 2) :
-    IsPGroup 2 (Subgroup.zpowers b) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb]; norm_num)
-
 theorem le_centralizer_of_mem_centralizer_compSpan {J A : Subgroup G} {b : G}
     (hb : b ∈ Subgroup.centralizer (compSpan J A : Set G)) :
     A ≤ Subgroup.centralizer ({b} : Set G) := by
@@ -207,10 +181,10 @@ theorem ControlC.odd_card_inf_conjSubgroup_compCentralizer [Finite G] {J A : Sub
     rintro rfl
     simp at hb2'
   obtain ⟨hbR, hbRg⟩ := hb
-  have hcomp := hC b hb1 (isPGroup_two_zpowers_of_orderOf_eq_two hb2') A hA (conjSubgroup g A)
+  have hcomp := hC b hb1 (isPGroup_zpowers_of_orderOf_two hb2') A hA (conjSubgroup g A)
     (conjSubgroup_mem_conjugateSet g hA) (le_centralizer_of_mem_centralizer_compSpan hbR)
     (conjSubgroup_le_centralizer_of_conj_mem (mem_conjSubgroup_iff.mp hbRg))
-  exact hg (normalizer_le_normalizer_centralizer _ (mem_normalizer_compSpan hcomp))
+  exact hg (normalizer_le_centralizer_normalizer _ (mem_normalizer_compSpan hcomp))
 
 theorem ControlC.normalizer_compCentralizer_le [Finite G] {J A : Subgroup G} (hC : ControlC J)
     (hA : A ∈ conjugateSet J) {b : G} (hb2 : orderOf b = 2)
@@ -223,7 +197,7 @@ theorem ControlC.normalizer_compCentralizer_le [Finite G] {J A : Subgroup G} (hC
   have hnb : n⁻¹ * b * n ∈ Subgroup.centralizer (compSpan J A : Set G) := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) b).mp hbR
     simpa using this
-  exact mem_normalizer_compSpan (hC b hb1 (isPGroup_two_zpowers_of_orderOf_eq_two hb2) A hA
+  exact mem_normalizer_compSpan (hC b hb1 (isPGroup_zpowers_of_orderOf_two hb2) A hA
     (conjSubgroup n A) (conjSubgroup_mem_conjugateSet n hA)
     (le_centralizer_of_mem_centralizer_compSpan hbR)
     (conjSubgroup_le_centralizer_of_conj_mem hnb))
@@ -260,9 +234,9 @@ theorem standardComponentIsStandard_of_control [Finite G] {J : Subgroup G} {z : 
         _ = n * ((n⁻¹ * x * n) * (n⁻¹ * y * n)) * n⁻¹ := by rw [h1]
         _ = x * y := by group
     exact eq_of_mem_deltaComp_of_edgeless hE
-      (hC z hz1 (isPGroup_two_zpowers_of_orderOf_eq_two hz) J (self_mem_conjugateSet J)
+      (hC z hz1 (isPGroup_zpowers_of_orderOf_two hz) J (self_mem_conjugateSet J)
         (conjSubgroup n J) (conjSubgroup_mem_conjugateSet n (self_mem_conjugateSet J)) hJz hle)
-  refine ⟨hJ, ?_, ?_, le_antisymm hNC (normalizer_le_normalizer_centralizer J), ?_⟩
+  refine ⟨hJ, ?_, ?_, le_antisymm hNC (normalizer_le_centralizer_normalizer J), ?_⟩
   ·
     have h1 : orderOf (⟨z, hzC⟩ : Subgroup.centralizer (J : Set G)) = 2 := by
       rw [Subgroup.orderOf_mk, hz]
@@ -299,11 +273,11 @@ theorem standardComponentIsStandard_of_control [Finite G] {J : Subgroup G} {z : 
       calc y * x = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
         _ = x * y := by group
-    have hcomp := hC b hb1 (isPGroup_two_zpowers_of_orderOf_eq_two hb2') J
+    have hcomp := hC b hb1 (isPGroup_zpowers_of_orderOf_two hb2') J
       (self_mem_conjugateSet J) (conjSubgroup g J)
       (conjSubgroup_mem_conjugateSet g (self_mem_conjugateSet J)) hJb hJgb
     have hgJ : conjSubgroup g J = J := eq_of_mem_deltaComp_of_edgeless hE hcomp
-    exact hg (normalizer_le_normalizer_centralizer J (conjSubgroup_eq_self_iff.mp hgJ))
+    exact hg (normalizer_le_centralizer_normalizer J (conjSubgroup_eq_self_iff.mp hgJ))
   ·
     intro g hbot
     have hbot' : ⁅J, conjSubgroup g J⁆ = ⊥ := hbot

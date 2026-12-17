@@ -44,7 +44,7 @@ theorem mem_of_commute {x : G} (hx : x ^ 3 = 1) (hxA : ∀ a ∈ A, a * x = x * 
   have hFE := (h.toTheoremFourHyp.partTwoF_eq_partTwoE h.partTwoS_eq).1
   have hAF : A ∈ partTwoF G := hFE ▸ h.mem_partTwoE
   have hab : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers x) := by
-    refine Sec13.isElemAbelian_sup h.isE27.1 (Sec13.isElemAbelian_zpowers hx) fun a ha y hy => ?_
+    refine Sec13.isElemAbelian_sup h.isE27.1 (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx) fun a ha y hy => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (show Commute a x from hxA a ha) i).eq
   have heq := hAF.2.1 _ hab le_sup_left
@@ -119,7 +119,7 @@ theorem false_of_isE27_le {B : Subgroup G} (hB : IsE27 B) (hBK : B ≤ K) : Fals
   have hB' := isE27_subgroupOf hB hBK
   have hcard : Nat.card ((B.subgroupOf K).map π) = 27 := by
     rw [Sec13.card_map_eq_of_injOn π hinj, hB'.2]
-  exact Item183K.card_ne_of_SL34 e (Sec13.isElemAbelian_map hB'.1 π) hcard
+  exact Item183K.card_ne_of_SL34 e (Quasithin.H.ZTrans.isElemAbelian_map_hom hB'.1 π) hcard
 
 end Hyp183
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.R9Perm
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.PartOne.CTP.StdMatrix
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -158,7 +159,7 @@ variable (hF : UnitaryFieldData 2 f F) (h₀ : UnitaryFieldData 2 e K₀)
 include hbar in
 theorem Kst_sup_blk_eq (hf : 2 ≤ f) {a b : Fin 3} (hab : a ≠ b) :
     (unitarySU 2 e K₀ 3).map (subfieldGL K₀ 3) ⊔ blk hF hab = unitarySU 2 f F 3 := by
-  obtain ⟨d, hda, hdb⟩ := CFSG.RankThree.Classical.exists_fin_ne_ne (by norm_num : 3 ≤ 3) a b
+  obtain ⟨d, hda, hdb⟩ := exists_ne_ne (by norm_num : 3 ≤ 3) a b
   have had : a ≠ d := hda.symm
   have hbd : b ≠ d := hdb.symm
   apply le_antisymm

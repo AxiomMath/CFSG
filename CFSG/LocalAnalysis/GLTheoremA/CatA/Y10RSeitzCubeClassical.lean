@@ -185,7 +185,7 @@ theorem seitzTwoGen_of_G2 {S : Type} [Group S] [Finite S] {f : ℕ}
   let := hfield
   let := hfinite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := f) hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := f) hK
   have hcard : 3 ≤ Nat.card K := by rw [hK]; exact h3
   have hq : CFSG.IsQuasisimple ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :=
     CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hcard

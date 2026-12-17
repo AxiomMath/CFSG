@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S4A432I
 public import CFSG.LieType.Universal.SpecialLinear
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -22,7 +25,7 @@ theorem eq_top_of_normal_of_not_mem_center {N : Subgroup (SL3 F)} (hN : N.Normal
     (hg : g ∈ N) (hgc : g ∉ Subgroup.center (SL3 F)) : N = ⊤ := by
   have hq := CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F le_rfl
   have hq' : CFSG.Open.IsQuasisimple (SL3 F) := ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩
-  rcases @CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top _ _ hq' N hN with
+  rcases @LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple _ _ hq' N hN with
     h1 | h1
   · exact absurd (h1 hg) hgc
   · exact h1
@@ -46,85 +49,11 @@ theorem not_mem_center_of_mulVec_eq {g : SL3 F} (hg : g ≠ 1) {w : Fin 3 → F}
   apply Subtype.ext
   rw [← hr, hr1, map_one, coe_one_SL3]
 
-theorem eq_top_of_stabilizer_le' {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
-    {A : Subgroup (SL3 F)}
-    (hA : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P ≤ A)
-    (hne : ¬ A ≤ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P) : A = ⊤ := by
-  obtain ⟨g₀, hg₀⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_map_flagSpace_eq P
-  rw [hP] at hg₀
-  have hconj := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer_map_conj g₀
-    (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagSpace 3 F 2)
-  rw [hg₀] at hconj
-  set A' := A.map (MulAut.conj g₀⁻¹ : SL3 F →* SL3 F) with hA'
-  have hle : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagSpace 3 F 2) ≤ A' := by
-    intro x hx
-    refine ⟨g₀ * x * g₀⁻¹, hA ?_, ?_⟩
-    · rw [← hconj]
-      exact ⟨x, hx, rfl⟩
-    · simp [mul_assoc]
-  rcases CFSG.LocalAnalysis.ComponentInitial.LinearFlag.eq_of_stabilizer_flagSpace_le A' hle with
-    h1 | h1
-  · exfalso
-    apply hne
-    intro a ha
-    have : g₀⁻¹ * a * g₀ ∈ A' := ⟨a, ha, by simp⟩
-    rw [h1] at this
-    rw [← hconj]
-    exact ⟨_, this, by simp [mul_assoc]⟩
-  · rw [eq_top_iff]
-    intro a _
-    have : g₀⁻¹ * a * g₀ ∈ A' := by rw [h1]; exact Subgroup.mem_top _
-    obtain ⟨b, hb, hbe⟩ := this
-    have : b = a := by
-      have := congrArg (fun y => g₀ * y * g₀⁻¹) hbe
-      simpa [mul_assoc] using this
-    rw [← this]
-    exact hb
-
-theorem mulVec_mem_of_mem_stabilizer' {P : Submodule F (Fin 3 → F)} {s : SL3 F}
-    (hs : s ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P) {v : Fin 3 → F}
-    (hv : v ∈ P) : ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ P := by
-  have hs' : P.map (Matrix.mulVecLin ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F)) = P := hs
-  rw [← hs']
-  exact ⟨v, hv, rfl⟩
-
-theorem le_of_finrank_eq_one' {r H : Submodule F (Fin 3 → F)} (hr : Module.finrank F r = 1)
-    {x : Fin 3 → F} (hx : x ∈ r) (hx0 : x ≠ 0) (hxH : x ∈ H) : r ≤ H := by
-  have hspan : Submodule.span F {x} = r :=
-    Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem _ _).mpr hx)
-      (by rw [finrank_span_singleton hx0, hr])
-  rw [← hspan]
-  exact (Submodule.span_singleton_le_iff_mem _ _).mpr hxH
-
 end SL3
 
 section Conj
 
 variable {Γ : Type*} [Group Γ]
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup Γ} {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (H : Set Γ)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa using this
-
-theorem mem_normalizer_of_map_le {H : Subgroup Γ} {g : Γ}
-    (h1 : H.map (MulAut.conj g).toMonoidHom ≤ H) (h2 : H.map (MulAut.conj g⁻¹).toMonoidHom ≤ H) :
-    g ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h1 ⟨x, hx, rfl⟩
-  · intro hx
-    have := h2 ⟨_, hx, rfl⟩
-    simpa [mul_assoc] using this
 
 @[expose] def centMod (K W Z : Subgroup Γ) (hKZ : K ≤ Subgroup.normalizer (Z : Set Γ)) :
     Subgroup Γ where
@@ -243,7 +172,7 @@ theorem uloc_le_usup_sup {γ ρ τ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) (hγρ : �
       rw [← heq] at this
       exact (hmem hγρ ⟨u, hUτ hu⟩).mpr this
   have htop : commN (natImage ψ (Qv 𝔛 ρ)) ⊔ commN (natImage ψ (Qv 𝔛 τ)) = ⊤ := by
-    have h1 := finrank_inf_planes_eq_one (hfin hγρ) (hfin hγτ) hneP
+    have h1 := finrank_inf_of_ne (hfin hγρ) (hfin hγτ) hneP
     have h2 := Submodule.finrank_sup_add_finrank_inf_eq (commN (natImage ψ (Qv 𝔛 ρ)))
       (commN (natImage ψ (Qv 𝔛 τ)))
     rw [hfin hγρ, hfin hγτ, h1] at h2
@@ -316,7 +245,7 @@ omit [Fintype F] c in
 theorem qv_le_normalizer_usup {α ν : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (hαν : 𝔄 α ν) :
     Qv 𝔛 α ≤ Subgroup.normalizer (Usup 𝔛 α ν : Set 𝔘) := by
   rw [Usup, zv_of_isMVtx _ hα]
-  exact le_normalizer_commutator ((qv_le_stab _ α).trans (stab_le_normalizer_zm _ α))
+  exact CFSG.le_normalizer_commutator_of ((qv_le_stab _ α).trans (stab_le_normalizer_zm _ α))
     ((qv_le_qv _ h.hyp20 hα hαν).trans Subgroup.le_normalizer)
 
 omit [Fintype F] c in
@@ -352,7 +281,7 @@ theorem mem_normalizer_usup_of_stab {α ν : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (h
     (g : 𝔘) ∈ Subgroup.normalizer (Usup 𝔛 α ν : Set 𝔘) := by
   have hTs : Qv 𝔛 ν ≤ stab 𝔛 α := qv_le_stab_of_adj _ hαν.symm
   have hUU := c.usup_le_uloc hα hαν
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   have key : ∀ k : ↥(stab 𝔛 α),
       toSL3 ψ k ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer
         (commN (natImage ψ (Qv 𝔛 ν))) →
@@ -367,7 +296,7 @@ theorem mem_normalizer_usup_of_stab {α ν : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (h
     refine (mem_commutator_iff_natVec hψ hTs ⟨_, hku⟩).mpr ?_
     rw [natVec_conj hψ k ⟨u, hu'⟩ ⟨_, hku⟩ rfl]
     exact mulVec_mem_of_mem_stabilizer' hk h1
-  refine mem_normalizer_of_map_le (key g hg) ?_
+  refine Ch1Sec3.mem_normalizer_of_map_conj_le (key g hg) ?_
   have := key g⁻¹ (by rw [map_inv]; exact Subgroup.inv_mem _ hg)
   simpa using this
 
@@ -382,8 +311,8 @@ theorem stab_le_normalizer_wnu (hb6 : 6 < critDist 𝔛) {α α' ν₁ : Vtx �
   set K := stab 𝔛 α ⊓ Subgroup.normalizer (W : Set 𝔘) with hKdef
   have hKa : ∀ g ∈ stab 𝔛 α, g ∈ Subgroup.normalizer (Usup 𝔛 α ν₁ : Set 𝔘) → g ∈ K := by
     intro g hg hgU
-    exact ⟨hg, mem_normalizer_of_map_le (map_wnu_le (h := h) hg (map_conj_eq_of_mem_normalizer hgU))
-      (map_wnu_le (h := h) (inv_mem hg) (map_conj_eq_of_mem_normalizer (inv_mem hgU)))⟩
+    exact ⟨hg, Ch1Sec3.mem_normalizer_of_map_conj_le (map_wnu_le (h := h) hg (map_conj_eq_of_mem_normalizer' hgU))
+      (map_wnu_le (h := h) (inv_mem hg) (map_conj_eq_of_mem_normalizer' (inv_mem hgU)))⟩
   have hWQ := c.wnu_le_qv hb6 hs h4 hR
   have hZs : ZM 𝔛 α' ≤ stab 𝔛 α := zm_le_stab_of_isCritical _ h.hyp20 h.critDist_pos hs.1
   have hzW : ∀ z ∈ ZM 𝔛 α', W.map (MulAut.conj z).toMonoidHom ≤ W := by
@@ -397,7 +326,7 @@ theorem stab_le_normalizer_wnu (hb6 : 6 < critDist 𝔛) {α α' ν₁ : Vtx �
     rw [e]
     exact Subgroup.mul_mem _ (vv_le_wnu h.le L α ν₁ (critR0_le_vv (h := h) hs hc)) hx
   have hZK : ZM 𝔛 α' ≤ K := fun z hz =>
-    ⟨hZs hz, mem_normalizer_of_map_le (hzW z hz) (hzW z⁻¹ (inv_mem hz))⟩
+    ⟨hZs hz, Ch1Sec3.mem_normalizer_of_map_conj_le (hzW z hz) (hzW z⁻¹ (inv_mem hz))⟩
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h c.hyp.2.2 hα
   have hαβ : 𝔄 α (geo 𝔛 α α' 1) := adj_geo_one_of_isCritical _ h.critDist_pos hs.1
   have hZβ : ZM 𝔛 α' ≤ Qv 𝔛 (geo 𝔛 α α' 1) := zm_le_qv_geo_one _ h.hyp20 h.critDist_pos hs.1
@@ -422,7 +351,7 @@ theorem stab_le_normalizer_wnu (hb6 : 6 < critDist 𝔛) {α α' ν₁ : Vtx �
     rw [critR, commutator_zm_eq_uloc h c.full hα hZs, usup_eq_commutator_uloc h c.full hα hαν₁]
     intro u hu
     have hu' : u ∈ Uloc h.le L α := Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hZs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α)) hu
+      (hZs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α)) hu
     exact (mem_commutator_iff_natVec hψ hTs ⟨u, hu'⟩).mpr
       (hle ((mem_commutator_iff_natVec hψ hZs ⟨u, hu'⟩).mp hu))
   have hne : commN (natImage ψ (Qv 𝔛 ν₁)) ≠ commN (natImage ψ (Qv 𝔛 (geo 𝔛 α α' 1))) :=
@@ -445,7 +374,7 @@ theorem stab_le_normalizer_wnu (hb6 : 6 < critDist 𝔛) {α α' ν₁ : Vtx �
       (commN (natImage ψ (Qv 𝔛 ν₁))) := by
     intro hst
     have h3 := Submodule.sub_mem _ (mulVec_mem_of_mem_stabilizer' hst hwP) hwP
-    exact hrP (le_of_finrank_eq_one' hr1 (sub_mem_commN hg w) (sub_ne_zero.mpr hgw) h3)
+    exact hrP (le_of_finrank_eq_one hr1 (sub_mem_commN hg w) (sub_ne_zero.mpr hgw) h3)
   have hA : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer
       (commN (natImage ψ (Qv 𝔛 ν₁))) ≤ natImage ψ K := by
     intro s hs'
@@ -553,7 +482,7 @@ theorem stab_le_normalizer_pv_sup (hb6 : 6 < critDist 𝔛) {α α' ν₁ μ : V
         exact (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_vv h α (qv_le_stab _ α hk)) y).mp
           hy
     exact hkA ⟨x, hx, rfl⟩
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   obtain ⟨n, hn, hnW, hng⟩ := c.exists_inv_mul_mem_qv hb6 hs h4 hαν₁ hR hg
   have hnA : ∀ x ∈ A, n * x * n⁻¹ ∈ A := by
     have hle : A.map (MulAut.conj n).toMonoidHom ≤ A := by

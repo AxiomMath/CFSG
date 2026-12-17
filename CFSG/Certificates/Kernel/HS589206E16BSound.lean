@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.HS589206E16B
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Data.Kernel.HS589206E16
 
 public section
 
@@ -14,19 +15,6 @@ theorem bit_iff (m i : Nat) : bit m i = true ↔ m.testBit i = true := by
   change Nat.beq ((m >>> i) &&& 1) 1 = true ↔ m.testBit i = true
   rw [Nat.testBit, Nat.and_one_is_mod, Nat.one_and_eq_mod_two, Nat.beq_eq, bne_iff_ne]
   omega
-
-private theorem ksHB_anyN_spec {n : Nat} {f : Nat → Bool} (h : anyN n f = true) :
-    ∃ i < n, f i = true := by
-  unfold anyN at h
-  by_contra hc
-  have hc' : ∀ i < n, (!f i) = true := by
-    intro i hi
-    cases hfi : f i with
-    | false => rfl
-    | true => exact absurd ⟨i, hi, hfi⟩ hc
-  have hall : allN n (fun i => !f i) = true := allN_iff.2 hc'
-  rw [hall] at h
-  exact Bool.false_ne_true h
 
 private theorem ksHB_fixM_spec {I : Nat → Nat → Nat} {n m q : Nat} :
     fixM I n m q = true ↔ ∀ i < n, bit m i = true → I i q = q := by

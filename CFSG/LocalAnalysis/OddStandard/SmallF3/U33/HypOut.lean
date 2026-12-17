@@ -87,7 +87,7 @@ theorem relIndex_twoCore_sup_le_two
     have h := Subgroup.card_ker_mul_card_range (MulAut.conj : ↥L →* MulAut ↥L)
     rw [hker_conj, Subgroup.card_bot, one_mul] at h
     exact h
-  have hLieL : LieModel ↥L .PSU 3 3 1 := LieModel.of_quotient_center hZ hQ
+  have hLieL : LieModel ↥L .PSU 3 3 1 := GH74.E2.lieModel_of_center_bot hZ hQ
   obtain ⟨e⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel hLieL
   have hcardL : Nat.card ↥L = 6048 := by
     rw [Nat.card_congr e.toEquiv,

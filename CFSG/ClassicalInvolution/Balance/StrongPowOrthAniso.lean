@@ -200,22 +200,6 @@ theorem elemOn_mono {S S' : Submodule F V} (h : S ≤ S') : elemOn Q S ≤ elemO
   rintro _ ⟨u, w, hu, hw, hQ, hB, rfl⟩
   exact Subgroup.subset_closure ⟨u, w, h hu, h hw, hQ, hB, rfl⟩
 
-theorem polarNondegOn_sup {W T : Submodule F V} (hW : PolarNondegOn Q W)
-    (hT : PolarNondegOn Q T) (hWT : ∀ w ∈ W, ∀ t ∈ T, polar Q w t = 0) :
-    PolarNondegOn Q (W ⊔ T) := by
-  intro x hx hxo
-  obtain ⟨w, hw, t, ht, rfl⟩ := Submodule.mem_sup.mp hx
-  have hTW : ∀ t ∈ T, ∀ y ∈ W, polar Q t y = 0 := fun t ht y hy => by
-    rw [polar_comm]
-    exact hWT y hy t ht
-  have hw0 : w = 0 := hW w hw fun y hy => by
-    have := hxo y (Submodule.mem_sup_left hy)
-    rwa [polar_add_left, hTW t ht y hy, add_zero] at this
-  have ht0 : t = 0 := hT t ht fun y hy => by
-    have := hxo y (Submodule.mem_sup_right hy)
-    rwa [polar_add_left, hWT w hw y hy, zero_add] at this
-  rw [hw0, ht0, add_zero]
-
 end Joint
 
 theorem orthGenAniso : OrthGenAniso := by

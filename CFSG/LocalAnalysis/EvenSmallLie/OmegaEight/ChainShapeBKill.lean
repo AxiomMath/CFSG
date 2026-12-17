@@ -1,8 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainShapeBCore
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainShapeBCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainPlus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import Certificates.Kernel.OmegaEight.T0
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainShapeBData
 
 public section
 
@@ -53,14 +57,14 @@ theorem homocyclic_false_shapeB [Finite G]
     fun i hi x hx h => eq_of_lin_eq_closure hS hu hU6 hx (hℓU i) fun v => by rw [h, hℓl i hi]
   have hℓ0 : ℓ 0 = 1 := (hℓuniq 0 (by norm_num) 1 (one_mem _) fun v => by
     rw [hR.lin_one, s0Mat_zero, one_mulVec]).symm
-  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun q hq => by
+  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun q hq => by
     rw [← hS.shape.commute_of_mem (hR.Q_le_L hq), mul_inv_cancel_right]
     exact hq
   have htl : ∀ v, lin ψ t v = v := fun v => by
     rw [hR.lin_eq_iff htN, ← hS.shape.commute_of_mem (hR.Q_le_L (hR.ψ_mem v)),
       mul_inv_cancel_right]
   have hWN : ∀ x ∈ W, x ∈ normalizer (Q : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun q hq => by
+    mem_normalizer_of_forall fun q hq => by
       rw [hW.comm x hx q (hW.Q_le hq), mul_inv_cancel_right]
       exact hq
   have hWl : ∀ x ∈ W, ∀ v, lin ψ x v = v := fun x hx v => by
@@ -120,7 +124,7 @@ theorem homocyclic_false_shapeB [Finite G]
     intro x hxN hxC
     have hxL := hK.le_normalizer hxC
     have hUU : ∀ y ∈ U, x * y * x⁻¹ ∈ U := fun y hy => by
-      have h1 : x * y * x⁻¹ ∈ U ⊔ zpowers t := (mem_normalizer_iff.1 hxN y).1 (mem_sup_left hy)
+      have h1 : x * y * x⁻¹ ∈ U ⊔ zpowers t := (mem_normalizer_iff.1 hxN y).1 (Subgroup.mem_sup_left hy)
       have h2 : x * y * x⁻¹ ∈ L := (mem_normalizer_iff.1 hxL y).1 (hR.U_le_L hy)
       obtain ⟨z, hz, e | e⟩ := mem_sup_zpowers_of_le hK hR.U_le_L h1
       · rw [e]; exact hz
@@ -129,7 +133,7 @@ theorem homocyclic_false_shapeB [Finite G]
         rw [e] at h2
         have := mul_mem (inv_mem (hR.U_le_L hz)) h2
         rwa [inv_mul_cancel_left] at this
-    have hxU : x ∈ normalizer (U : Set G) := mem_normalizer_of_conj_mem hUU
+    have hxU : x ∈ normalizer (U : Set G) := mem_normalizer_of_forall hUU
     have hcen : ∀ y ∈ U, x * a * x⁻¹ * y = y * (x * a * x⁻¹) := by
       intro y hy
       have hy' : x⁻¹ * y * x ∈ U := by
@@ -244,7 +248,7 @@ theorem homocyclic_false_shapeB [Finite G]
   have hcomm' : ∀ g ∈ U ⊔ zpowers t, Φ ν * g * (Φ ν)⁻¹ = g ∨ Φ ν * g * (Φ ν)⁻¹ = g * a := by
     intro g hg
     obtain ⟨q, e, s, hq, hs, rfl⟩ := hdec g hg
-    have hc := commCheck_spec
+    have hc := CertificateChecks.KernelO8.cert3495
     simp only [commCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at hc
     have h := hc q hq e (by cases e <;> simp) s hs
     have e1 := hD.muT_mul (dig4 641, false, 0) (twoV q, e, s) (by norm_num) hs
@@ -264,10 +268,10 @@ theorem homocyclic_false_shapeB [Finite G]
           muT Φ t ℓ (twoV q, e, s) * (Φ ν * a * (Φ ν)⁻¹) := by group
         _ = muT Φ t ℓ (twoV q, e, s) * a := by rw [hn₁a, mul_inv_cancel_right]
   have hn₁N : Φ ν ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun g hg => by
+    mem_normalizer_of_forall fun g hg => by
       rcases hcomm' g hg with h | h <;> rw [h]
       · exact hg
-      · exact mul_mem hg (mem_sup_left (hR.Q_le_U haQ))
+      · exact mul_mem hg (Subgroup.mem_sup_left (hR.Q_le_U haQ))
   have hn₁t : Φ ν * t * (Φ ν)⁻¹ = t * a := by
     have h1 : t * (Φ ν)⁻¹ * t⁻¹ = Φ ν := by rw [hinv _ (inv_mem hn₁W), inv_inv]
     calc Φ ν * t * (Φ ν)⁻¹ = Φ ν * (t * (Φ ν)⁻¹ * t⁻¹) * t := by group
@@ -296,7 +300,7 @@ theorem homocyclic_false_shapeB [Finite G]
   ·
     have hhT := hKL h hhN hhL
     refine hT0 (ψ (toVec 6 24) * h)
-      (mul_mem (mem_sup_left (hR.Q_le_U (hR.ψ_mem _))) hhT) fun y hy => ?_
+      (mul_mem (Subgroup.mem_sup_left (hR.Q_le_U (hR.ψ_mem _))) hhT) fun y hy => ?_
     have e : Φ (Pi.single 0 1) * (ψ (toVec 6 24) * h) = n₃ := by
       rw [← mul_assoc, ← hn₁e0, hn3e]
     rw [e]
@@ -328,11 +332,11 @@ theorem homocyclic_false_shapeB [Finite G]
         rw [hn3e, hydef, ← hn₁sq]; group; exact (_root_.zpow_two h).symm
       have hc : h⁻¹ * ((h⁻¹ * y) * a) * h ∈ U ⊔ zpowers t := by
         have := (mem_normalizer_iff.1 (inv_mem hhN) _).1
-          (mul_mem hg (mem_sup_left (hR.Q_le_U haQ)))
+          (mul_mem hg (Subgroup.mem_sup_left (hR.Q_le_U haQ)))
         rwa [inv_inv] at this
       have hh2 : h * h ∈ U ⊔ zpowers t := by
         rw [hsq]
-        exact mul_mem (mem_sup_left hn₃sq) (inv_mem hc)
+        exact mul_mem (Subgroup.mem_sup_left hn₃sq) (inv_mem hc)
       apply hhL
       have := mul_mem (h3 h hhC) (inv_mem (hTL hh2))
       rwa [show h ^ 3 * (h * h)⁻¹ = h by group] at this
@@ -347,10 +351,10 @@ theorem homocyclic_false_shapeB [Finite G]
           have := (mem_normalizer_iff.1 (inv_mem hhN) g).1 hg
           rwa [inv_inv] at this)
         haK' hh3T (mul_mem hh3T hx2T) (by rw [hydef]; group)
-      have hhQ : h ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun g hg => by
-        rcases hy₀g g (mem_sup_left (hR.Q_le_U hg)) with e | e <;> rw [e]
+      have hhQ : h ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun g hg => by
+        rcases hy₀g g (Subgroup.mem_sup_left (hR.Q_le_U hg)) with e | e <;> rw [e]
         · exact hQn y₀ hy₀ g hg
         · exact mul_mem (hQn y₀ hy₀ g hg) haQ
-      exact hhL (hNQ h hhC (mem_normalizer_sup hhQ (mem_normalizer_zpowers hht)))
+      exact hhL (hNQ h hhC (mem_normalizer_sup' hhQ (normalizer_zpowers_of_commute hht)))
 
 end CFSG.EvenSmallLie.OmegaEight.Chain

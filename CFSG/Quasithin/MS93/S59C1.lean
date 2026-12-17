@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S59Set
 public import CFSG.Quasithin.MS93.S59Crit
 public import CFSG.Quasithin.MS93.S59L2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public noncomputable section
 
@@ -32,7 +35,7 @@ theorem exists_mul_of_mem_hSub (h53 : S53) (h : PUHyp M T L)
       x = u * c := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   obtain ⟨-, hQβ, -, hHX, -⟩ := hSub_facts h hb hd hβγ hγα hξ hξα hP
   have hxJ : x ∈ XM _ (baseA (puAmalgam h.le)) ⊓ Subgroup.centralizer
@@ -42,7 +45,7 @@ theorem exists_mul_of_mem_hSub (h53 : S53) (h : PUHyp M T L)
   have hxUD := h53 G M T L h hmin hb k F _ _ a hd hxJ
   have hDst : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.dSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [← S5B.dSub_smul h.le hLn, (mem_stab _).1 hg]
   have hUst : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ stab _ (baseA (puAmalgam h.le)) :=
     (S5B.uSub_le_zm h.le _).trans ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ _))
@@ -64,7 +67,7 @@ theorem exists_mul_of_mem_hSub (h53 : S53) (h : PUHyp M T L)
     have htα : t ∈ stab _ (baseA (puAmalgam h.le)) := qv_le_stab_of_adj _ hαβ.symm ht
     have htx := Subgroup.mem_centralizer_iff.1 (hQβ ht) (u * c) hx
     have hu' : t * u * t⁻¹ ∈ S5.uSub h.le L (baseA (puAmalgam h.le)) :=
-      (Subgroup.mem_normalizer_iff.1 (stab_le_normalizer_uSub h _ htα) u).1 hu
+      (Subgroup.mem_normalizer_iff.1 (S510.stab_le_normalizer_uSub h _ htα) u).1 hu
     have hc' : t * c * t⁻¹ ∈ S5.dSub h.le L (baseA (puAmalgam h.le)) :=
       (Subgroup.mem_normalizer_iff.1 (hDst htα) c).1 hcD
     have e1 : u⁻¹ * (t * u * t⁻¹) = c * (t * c * t⁻¹)⁻¹ := by
@@ -80,7 +83,7 @@ theorem exists_mul_of_mem_hSub (h53 : S53) (h : PUHyp M T L)
           _ = u⁻¹ * (t * u * t⁻¹) := by group
       rw [e3, e1]
       exact mul_mem hcD (inv_mem hc')
-    have hlift := lift_baseA h hd htα hu (Subgroup.mem_inf.1 hD).2
+    have hlift := S510.lift_baseA h hd htα hu (Subgroup.mem_inf.1 hD).2
     have htu : t * u = u * t := by
       calc t * u = t * u * t⁻¹ * t := by group
         _ = u * t := by rw [hlift]
@@ -105,10 +108,10 @@ theorem commutator_gen_eq_bot (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.
     (hN : ⁅ZM _ (x • γ), N⁆ ≤ Subgroup.centralizer (Z : Set (puAmalgam h.le).Universal)) :
     ⁅ZM _ (x • γ), N⁆ = ⊥ := by
   obtain ⟨hγ, -, -⟩ := gamma_facts h hβγ hγα
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hxα : x • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hx
-  have hνM : IsMVtx _ (x • γ) := (isMVtx_smul _ x γ).2 hγ
+  have hνM : IsMVtx _ (x • γ) := (PU.isMVtx_smul _ x γ).2 hγ
   have hxβ : (puAmalgam h.le).treeGraph.Adj (baseA _) (x • baseB (puAmalgam h.le)) := by
     have := (adj_smul _ x _ _).2 hαβ
     rwa [hxα] at this
@@ -200,7 +203,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
   have hyp := h.hyp20
   have hC := h.centHyp
   have h32' := (h32 G M T L h).2.1
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   obtain ⟨hγ, hd2, -⟩ := gamma_facts h hβγ hγα
   obtain ⟨hHU, -, -, -, -⟩ := hSub_facts h hb' hd hβγ hγα hξ hξα hP
@@ -233,7 +236,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
     fun hY => hWdef ▸ iSup_le fun x => hY x x.2
   have hdist : ∀ x ∈ K, (puAmalgam h.le).treeGraph.dist (baseA _) (x • γ) = 2 := by
     intro x hx
-    rw [← (mem_stab _).1 (hKst hx), dist_smul]
+    rw [← (mem_stab _).1 (hKst hx), PU.dist_smul]
     exact hd2
   have hkill : ∀ {N : Subgroup (puAmalgam h.le).Universal}, N ≤ tZero h.le L γ →
       (∀ x ∈ K, ⁅ZM _ (x • γ), N⁆ ≤
@@ -276,7 +279,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
       rw [SimpleGraph.dist_comm (u := x • γ) (v := baseA _), hdist x hx,
         SimpleGraph.dist_comm (u := baseA _) (v := σ₂), hdσ₂α] at t
       omega
-    have hst := zm_le_stab_of_dist_le h ((isMVtx_smul _ x γ).2 hγ) hle
+    have hst := zm_le_stab_of_dist_le h ((PU.isMVtx_smul _ x γ).2 hγ) hle
     rw [Subgroup.commutator_comm]
     exact (commutator_le_left_of_le_normalizer (hst.trans (stab_le_normalizer_zm _ _))).trans
       ((zm_le_qv_of_dist_lt _ hσ₂M (by rw [SimpleGraph.dist_comm, hdα''σ₂]; omega)).trans
@@ -288,7 +291,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
     rw [SimpleGraph.dist_comm, dist_geo_right _ (by rw [hdσ₂α]; omega), hdσ₂α]
     omega
   have hWε : W ≤ Qv _ (geo _ σ₂ (baseA (puAmalgam h.le)) 1) := by
-    refine hWle fun x hx => zm_le_qv_of_dist_lt _ ((isMVtx_smul _ x γ).2 hγ) ?_
+    refine hWle fun x hx => zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ x γ).2 hγ) ?_
     have t := dist_triangle _ (x • γ) (baseA (puAmalgam h.le))
       (geo _ σ₂ (baseA (puAmalgam h.le)) 1)
     rw [SimpleGraph.dist_comm (u := x • γ) (v := baseA _), hdist x hx, hdαε] at t
@@ -298,7 +301,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
   have hWst'' : W ≤ stab _ α'' := hWT.trans (qv_le_stab_of_adj _ hα''σ₁.symm)
   have hAT : critA _ (baseA (puAmalgam h.le)) α'' ≤ tZero h.le L γ := by
     rw [← tZero_smul_eq h hb' hαβ hβγ hm]
-    refine xm_inf_le_tZero h ((isMVtx_smul _ m γ).2 hγ) ?_
+    refine xm_inf_le_tZero h ((PU.isMVtx_smul _ m γ).2 hγ) ?_
     rw [← hγ'', dist_geo_right _ (by omega), hdd'']
     omega
   have hW2 : W ≤ Subgroup.centralizer (critA _ (baseA (puAmalgam h.le)) α'' : Set _) := by
@@ -310,7 +313,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
       ((xm_le_centralizer _ α'').trans (Subgroup.centralizer_le
         (inf_le_left.trans (zm_le_qv_self _ hα''M hb0))))
   have hWQα : W ≤ Qv _ (baseA (puAmalgam h.le)) :=
-    hWle fun x hx => zm_le_qv_of_dist_lt _ ((isMVtx_smul _ x γ).2 hγ)
+    hWle fun x hx => zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ x γ).2 hγ)
       (by rw [SimpleGraph.dist_comm, hdist x hx]; exact hb')
   have hYR : W ≤ Subgroup.centralizer (critR _ (baseA (puAmalgam h.le)) α'' : Set _) :=
     hWQα.trans ((qv_le_centralizer_xm _ _).trans (Subgroup.centralizer_le hRX))
@@ -321,7 +324,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
   have hWZX : ⁅W, S5.zHat _ (baseA (puAmalgam h.le)) α''⁆ ≤ XM _ (baseA (puAmalgam h.le)) :=
     hcomm.trans (sup_le hXX hRX)
   have hKW : K ≤ Subgroup.normalizer (W : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     conv_lhs => rw [hWdef]
     rw [Subgroup.map_iSup]
     refine iSup_le fun x => ?_
@@ -332,7 +335,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
       Subgroup.normalizer ((W ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) :
         Set (puAmalgam h.le).Universal) := by
     rw [← hgen]
-    refine sup_le (le_normalizer_sup hKW (hKst.trans (stab_le_normalizer_xm _ _))) ?_
+    refine sup_le (A1a.le_normalizer_sup hKW (hKst.trans (stab_le_normalizer_xm _ _))) ?_
     exact le_normalizer_sup_of_commutator_le (hZ''st.trans (stab_le_normalizer_xm _ _))
       (hWZX.trans le_sup_right)
   obtain ⟨y₀, hy₀Z, hy₀st, hy₀2, hy₀Q⟩ := exists_zHat_not_mem h55 h56 h hmin hb' hd hc''
@@ -340,7 +343,7 @@ theorem case1_core (h32 : S32) (h55 : S55) (h56 : S56)
       y₀ * w * y₀⁻¹ * w⁻¹ ∈ XM _ (baseA (puAmalgam h.le)) := by
     have hz : ⁅W ⊔ XM _ (baseA (puAmalgam h.le)), Subgroup.zpowers y₀⁆ ≤
         XM _ (baseA (puAmalgam h.le)) := by
-      refine S5B.commutator_sup_le_of_le (hWst.trans (stab_le_normalizer_xm _ _))
+      refine CFSG.commutator_sup_le_of (hWst.trans (stab_le_normalizer_xm _ _))
         ((xm_le_qv _ _).trans ((qv_le_stab _ _).trans (stab_le_normalizer_xm _ _))) ?_ ?_
       · exact (Subgroup.commutator_mono le_rfl ((Subgroup.zpowers_le).2 hy₀Z)).trans hWZX
       · exact commutator_le_left_of_le_normalizer
@@ -387,7 +390,7 @@ theorem case1_false (h32 : S32) (h53 : S53) (h55 : S55) (h56 : S56)
   have hyp := h.hyp20
   have hC := h.centHyp
   have h32' := (h32 G M T L h).2.1
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hdd : (puAmalgam h.le).treeGraph.dist (baseA _) α' = critDist (puAmalgam h.le) := hc.2.1
   set γ := geo _ (baseA (puAmalgam h.le)) α' 2 with hγdef
@@ -423,7 +426,7 @@ theorem case1_false (h32 : S32) (h53 : S53) (h55 : S55) (h56 : S56)
     exists_mul_of_mem_hSub h53 h hmin hb' hd hβγ hγα hξ hξα hP hh₁
   have hu₁L : u₁ ∉
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    fun hL => hh₁c (mul_mem (uSub_inf_le_stabCenter h hd hα ⟨hu₁, hL⟩) hd₁)
+    fun hL => hh₁c (mul_mem (S510.uSub_inf_le_stabCenter h hd hα ⟨hu₁, hL⟩) hd₁)
   have hCC : stab _ (baseA (puAmalgam h.le)) ⊓
       Subgroup.centralizer ({u₁} : Set (puAmalgam h.le).Universal) =
       stab _ (baseA (puAmalgam h.le)) ⊓
@@ -536,7 +539,7 @@ theorem case1_false_of_gen (h32 : S32) (h55 : S55) (h56 : S56)
       rwa [hgα] at this
     have e3 : stab _ (baseA (puAmalgam h.le)) =
         (stab _ (baseA (puAmalgam h.le))).map (MulAut.conj g).toMonoidHom := by
-      rw [← stab_smul, hgα]
+      rw [← PU.stab_smul, hgα]
     rw [e1, e2, ← Subgroup.map_sup, hgen, ← e3]
   exact case1_core h32 h55 h56 h hmin hb hd hβγ hγα hξ hξα hP hbb
     (qv_le_stab_of_adj _ (adj_baseA_baseB _).symm) hQβ hc'' hg hγ'' hgen'
@@ -547,8 +550,8 @@ theorem finite_commutator_uSub (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)} (h�
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   apply Nat.finite_of_card_ne_zero
-  rw [commutator_uSub_conj_eq h g hE₀M, S5B.card_map_conj,
-    S5B.card_imM h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)]
+  rw [commutator_uSub_conj_eq h g hE₀M, S5.card_map_conj,
+    S33.card_imM h.le (commutator_le_M (Uq_le h.L_le) hE₀M)]
   exact Nat.card_pos.ne'
 
 theorem case1_ab_of_two (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))

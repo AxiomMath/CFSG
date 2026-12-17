@@ -13,7 +13,7 @@ theorem altNat_perm_unique {n : ℕ} (hn : Odd n) {σ τ : Perm (Fin n)}
   have h1 : τ⁻¹ * σ = 1 := by
     refine eq_one_of_evenWeightPerm_eq_self hn fun x => ?_
     rw [altNat_evenWeightPerm_mul, h x, ← altNat_evenWeightPerm_mul, inv_mul_cancel,
-      altNat_evenWeightPerm_one]
+      CGT.Foote82.BranchAAux.evenWeightPerm_one]
   exact (inv_mul_eq_one.1 h1).symm
 
 section Twist

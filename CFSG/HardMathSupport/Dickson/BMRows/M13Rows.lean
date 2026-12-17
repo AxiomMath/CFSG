@@ -105,7 +105,7 @@ theorem exists_M_equivs : Nonempty ((Gmat ≃* MGriess) × (Gmat ≃* Carrier .M
 
 theorem levelOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → KDSpor.LevelOK 13 k := by
   obtain ⟨⟨ψ, eG⟩⟩ := exists_M_equivs
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   intro k hk
   have hs : orderOf (eG.symm k) = 13 := by
@@ -117,7 +117,7 @@ theorem levelOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → KDSpor.Level
 
 theorem compOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → I1416Rows.CompOK 13 k := by
   obtain ⟨⟨ψ, eG⟩⟩ := exists_M_equivs
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   intro k hk
   have hs : orderOf (eG.symm k) = 13 := by
@@ -129,7 +129,7 @@ theorem compOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → I1416Rows.Com
 
 theorem qcompOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → I1416QRows.QCompOK 13 k := by
   obtain ⟨⟨ψ, eG⟩⟩ := exists_M_equivs
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   intro k hk
   have hs : orderOf (eG.symm k) = 13 := by
@@ -142,7 +142,7 @@ theorem qcompOK_M_thirteen : ∀ k : Carrier .M, orderOf k = 13 → I1416QRows.Q
 theorem ccompOK_M_thirteen (hb : LieOrderBridge) :
     ∀ k : Carrier .M, orderOf k = 13 → Chev2Rows.CCompOK 13 k := by
   obtain ⟨⟨ψ, eG⟩⟩ := exists_M_equivs
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   intro k hk
   have hs : orderOf (eG.symm k) = 13 := by

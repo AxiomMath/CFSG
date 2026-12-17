@@ -16,22 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
-omit [Finite G] in
-theorem le_normalizer_of_forall_conjSub_le' {H X : Subgroup G}
-    (h : ∀ g ∈ H, conjSub g X ≤ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h g hg (mul_mem_conjSub hx)
-  · intro hx
-    have h1 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ ∈ X := by
-      have := h g⁻¹ (H.inv_mem hg) (mul_mem_conjSub hx)
-      simpa using this
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [e] at h1
-
 theorem exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (S : Setting147 G T L V H) (h13322 : Stmt13_3_2_two)
     {K : Subgroup G} (hK : K ∈ cComp H) (hKM : K ≤ Subgroup.normalizer (L : Set G)) :
@@ -41,7 +25,7 @@ theorem exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hTM : T ≤ Subgroup.normalizer (L : Set G) := h.normalizes h13322
   have hpc : pCoreOf 2 H ≠ ⊥ := S.hz.1.2
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTH
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hKp : ⁅K, K⁆ = K := hK.2.1
   by_cases hKT : ∀ t ∈ T, t ∈ Subgroup.normalizer (K : Set G)
@@ -55,7 +39,7 @@ theorem exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     hKn | ⟨hcard, -⟩
   · exact ⟨K, le_rfl, le_inf hKM hKH,
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mp hKn, hKp⟩
-  · have hne : conjSub t K ≠ K := fun h' => htn (conjSub_eq_self_iff.mp h')
+  · have hne : conjSub t K ≠ K := fun h' => htn (ASVolI.burnsideF437_conjSub_eq_iff.mp h')
     have hK₁ : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, (conjSub_one K).symm⟩
     have hK₂ : conjSub t K ∈ conjSubgroupsBy H K := ⟨t, hTH ht, rfl⟩
     have hpair : ({K, conjSub t K} : Set (Subgroup G)) = conjSubgroupsBy H K := by
@@ -78,7 +62,7 @@ theorem exists_normal_of_cComp_le (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       exact X.mul_mem (X.mul_mem (hTX ht) (hKX h1)) (X.inv_mem (hTX ht))
     refine ⟨K ⊔ conjSub t K, le_sup_left, ?_, ?_, ?_⟩
     · exact le_inf (sup_le hKM (hKt_le hTM hKM)) (sup_le hKH (hKt_le hTH hKH))
-    · refine le_normalizer_of_forall_conjSub_le' fun g hg => ?_
+    · refine F53.Stellmacher.S43.Odd.Three.le_normalizer_of_conjSub_le fun g hg => ?_
       rw [conjSub_sup]
       refine sup_le ?_ ?_
       · have : conjSub g K ∈ ({K, conjSub t K} : Set (Subgroup G)) := by
@@ -108,7 +92,7 @@ theorem lemma14_5_19_of
     Lemma14_5_19 := by
   intro G _ _ T L V H S K hK
   have h := S.hyp
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have h1338 : A6.Stmt13_3_8 := U3.stmt13_3_8_holds h1332
   have h1334 : A6.Stmt13_3_4 := U3.stmt13_3_4_of h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec15FA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,32 +14,17 @@ namespace Sec1511
 
 variable {G : Type} [Group G]
 
-theorem orderOf_perm4_le (σ : Equiv.Perm (Fin 4)) : orderOf σ ≤ 4 := by
-  have h : ∀ τ : Equiv.Perm (Fin 4), τ ^ 4 = 1 ∨ τ ^ 3 = 1 := by decide +kernel
-  rcases h σ with h4 | h3
-  · exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h4)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h3)).trans (by norm_num)
-
-theorem orderOf_perm5_le (σ : Equiv.Perm (Fin 5)) : orderOf σ ≤ 6 := by
-  have h : ∀ τ : Equiv.Perm (Fin 5), τ ^ 4 = 1 ∨ τ ^ 3 = 1 ∨ τ ^ 5 = 1 ∨ τ ^ 6 = 1 := by
-    decide +kernel
-  rcases h σ with h4 | h3 | h5 | h6
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h4)).trans (by norm_num)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h3)).trans (by norm_num)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h5)).trans (by norm_num)
-  · exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h6)
-
 theorem hord_perm4 {X : Type*} [Group X] {W₀ : Subgroup X} (e : ↥W₀ ≃* Equiv.Perm (Fin 4)) :
     ∀ u ∈ W₀, orderOf u ≤ 4 := fun u hu => by
   have h1 : orderOf u = orderOf (⟨u, hu⟩ : ↥W₀) := Subgroup.orderOf_coe (⟨u, hu⟩ : ↥W₀)
   rw [h1, ← orderOf_injective e.toMonoidHom e.injective]
-  exact orderOf_perm4_le _
+  exact orderOf_perm_four_le _
 
 theorem hord_perm5 {X : Type*} [Group X] {W₀ : Subgroup X} (e : ↥W₀ ≃* Equiv.Perm (Fin 5)) :
     ∀ u ∈ W₀, orderOf u ≤ 6 := fun u hu => by
   have h1 : orderOf u = orderOf (⟨u, hu⟩ : ↥W₀) := Subgroup.orderOf_coe (⟨u, hu⟩ : ↥W₀)
   rw [h1, ← orderOf_injective e.toMonoidHom e.injective]
-  exact orderOf_perm5_le _
+  exact orderOf_perm_five_le _
 
 theorem scalar_pow_eq_one {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : ∀ e ∈ E, e ^ p = 1)
     (hE1 : ∃ e ∈ E, e ≠ 1) {z : MulAut ↥E} {k : ℤ} (hk : ∀ e : ↥E, z e = e ^ k) :
@@ -107,33 +94,6 @@ theorem weyl_decomp {p : ℕ} {E : Subgroup G} {W₀ : Subgroup (MulAut E)} (hW 
   have := Subgroup.mem_center_iff.1 hz ⟨y, hy⟩
   exact (congrArg Subtype.val this).symm
 
-theorem normalizer_le_normalizer_centralizer (B : Subgroup G) :
-    Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    refine Subgroup.mem_centralizer_iff.2 fun b hb => ?_
-    have hxb : x⁻¹ * b * x ∈ B := by
-      have hx' := (Subgroup.normalizer (B : Set G)).inv_mem hx
-      have := (Subgroup.mem_normalizer_iff.1 hx' b).1 hb
-      simpa [mul_assoc] using this
-    have h1 := Subgroup.mem_centralizer_iff.1 hy _ hxb
-    calc b * (x * y * x⁻¹) = x * ((x⁻¹ * b * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * b * x)) * x⁻¹ := by rw [h1]
-      _ = (x * y * x⁻¹) * b := by group
-  · intro hy
-    refine Subgroup.mem_centralizer_iff.2 fun b hb => ?_
-    have hxb : x * b * x⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.1 hx b).1 hb
-    have h1 := Subgroup.mem_centralizer_iff.1 hy _ hxb
-    have : x * (b * y) * x⁻¹ = x * (y * b) * x⁻¹ := by
-      calc x * (b * y) * x⁻¹ = (x * b * x⁻¹) * (x * y * x⁻¹) := by group
-        _ = (x * y * x⁻¹) * (x * b * x⁻¹) := h1
-        _ = x * (y * b) * x⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel this)
-
 theorem exists_mul_decomp [Finite G] {p : ℕ} (hp : p.Prime) {E B : Subgroup G}
     (hE : IsElementaryAbelian p ↥E)
     (hJ : ∀ Q : Subgroup G, E ≤ Q → Q ≤ Subgroup.normalizer (E : Set G) → IsPGroup p ↥Q →
@@ -148,10 +108,10 @@ theorem exists_mul_decomp [Finite G] {p : ℕ} (hp : p.Prime) {E B : Subgroup G}
     Subgroup.mem_centralizer_iff.2 fun b hb => (hcomm b (hBE hb) e he)
   have hfr := Sec15FA.frattini_torus hp hE hJ (H := Subgroup.normalizer (B : Set G))
     (H₁ := Subgroup.centralizer (B : Set G)) hEC (Subgroup.centralizer_le_normalizer _)
-    (normalizer_le_normalizer_centralizer B)
+    (normalizer_le_normalizer_CE B)
   have hLE : Subgroup.normalizer (B : Set G) ⊓ Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-    inf_le_left.trans (normalizer_le_normalizer_centralizer B)
+    inf_le_left.trans (normalizer_le_normalizer_CE B)
   have hmem : n ∈ (↑(Subgroup.centralizer (B : Set G) ⊔
       (Subgroup.normalizer (B : Set G) ⊓ Subgroup.normalizer (E : Set G))) : Set G) := hfr hn
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hLE] at hmem
@@ -284,11 +244,6 @@ theorem normalizerMonoidHom_mul_centralizer {B : Subgroup G} {c w : G}
       ↥(Subgroup.normalizer (B : Set G))) = ⟨c, hcB⟩ * ⟨w, hw⟩ := rfl
   rw [this, map_mul, h1, one_mul]
 
-theorem normalizerMonoidHom_eq_one_iff {B : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (B : Set G)) :
-    B.normalizerMonoidHom ⟨x, hx⟩ = 1 ↔ x ∈ Subgroup.centralizer (B : Set G) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
-
 theorem card_scalars_le {p : ℕ} (hp : p.Prime) {E : Type*} [Group E] [Finite E]
     (hE : ∀ e : E, e ^ p = 1) (hE1 : ∃ e : E, e ≠ 1) :
     {z : MulAut E | ∃ k : ℤ, ∀ e : E, z e = e ^ k}.ncard ≤ p - 1 := by
@@ -393,7 +348,7 @@ theorem aut_count [Finite G] (hK : KFW4Plane) {p : ℕ} (hp : p.Prime) (hp5 : 5 
           ((Subgroup.normalizer (E : Set G)).inv_mem (hwE x hx)) (hwE y hy)⟩ :
           ↥(Subgroup.normalizer (E : Set G))) =
           (⟨wf x, hwE x hx⟩ : ↥(Subgroup.normalizer (E : Set G)))⁻¹ * ⟨wf y, hwE y hy⟩ := rfl
-      have h2 := (normalizerMonoidHom_eq_one_iff (B := E) ((Subgroup.normalizer (E : Set G)).mul_mem
+      have h2 := (PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff (J := E) ((Subgroup.normalizer (E : Set G)).mul_mem
           ((Subgroup.normalizer (E : Set G)).inv_mem (hwE x hx)) (hwE y hy))).1 (by
         rw [h1, map_mul, map_inv, hφxy]; simp)
       exact h2
@@ -401,11 +356,11 @@ theorem aut_count [Finite G] (hK : KFW4Plane) {p : ℕ} (hp : p.Prime) (hp5 : 5 
       Subgroup.centralizer_le (by exact_mod_cast hBE) hwxy
     have hxyN : x⁻¹ * y ∈ Subgroup.normalizer (B : Set G) :=
       (Subgroup.normalizer (B : Set G)).mul_mem ((Subgroup.normalizer (B : Set G)).inv_mem hx) hy
-    refine (normalizerMonoidHom_eq_one_iff hxyN).1 ?_
+    refine (PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hxyN).1 ?_
     have h1 : (⟨x⁻¹ * y, hxyN⟩ : ↥(Subgroup.normalizer (B : Set G))) =
         (⟨x, hx⟩ : ↥(Subgroup.normalizer (B : Set G)))⁻¹ * ⟨y, hy⟩ := rfl
     rw [h1, map_mul, map_inv, hψ x hx, hψ y hy, ← map_inv, ← map_mul]
-    exact (normalizerMonoidHom_eq_one_iff
+    exact (PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff
       ((Subgroup.normalizer (B : Set G)).mul_mem ((Subgroup.normalizer (B : Set G)).inv_mem (hwB x hx))
         (hwB y hy))).2 hwxyB
   have : Finite (MulAut ↥E) :=

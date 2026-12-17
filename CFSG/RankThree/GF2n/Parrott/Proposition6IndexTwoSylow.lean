@@ -1,11 +1,12 @@
 module
 
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.NoIndexTwoMember
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusDefs
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_sylow_eq_of_center_le_zpowers
   have hNlt : T.subgroupOf (S : Subgroup G) <
       Subgroup.normalizer (T.subgroupOf (S : Subgroup G) : Set (S : Subgroup G)) :=
     Group.normalizerCondition_of_isNilpotent _ hT'lt
-  obtain ⟨n, hnN, hnT⟩ := IsConcreteLE.exists_of_lt hNlt
+  obtain ⟨n, hnN, hnT⟩ := exists_mem_notMem_of_lt hNlt
   have hnNorm : (n : G) ∈ Subgroup.normalizer (T : Set G) := by
     have hn : n ∈ (Subgroup.normalizer (T : Set G)).subgroupOf (S : Subgroup G) := by
       rw [Subgroup.subgroupOf_normalizer_eq hTS]
@@ -114,7 +115,7 @@ theorem le_of_index_eq_two_of_nonempty_mulEquiv_sl23 {L N : Subgroup G}
     let K : Subgroup SL23 := P.map (e : ↥L →* SL23)
     have hK : K.index = 2 := by
       rw [Subgroup.index_map_equiv (H := P) e, hP2]
-    exact CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.sl2Three_no_index_two K hK
+    exact sl2Three_index_ne_two K hK
   have hPone : P.index = 1 := by
     have hne0 : P.index ≠ 0 := by
       intro h0

@@ -8,6 +8,8 @@ public import CFSG.CGT.Stroth77.Section44FactsIII
 public import CFSG.CGT.Stroth77.StrothFrameAmbient
 public import CFSG.CGT.Stroth77.TorusCard
 public import CFSG.GroupTheory.FixedCosetCommutator
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -214,9 +216,9 @@ theorem t201_d_eq_xy (h : F.IsD D dD) :
     apply F.dA.ofTorus_inj
     rw [← F.dA.conj_ofTorus F.dA.u_mem F.dA.u_conj, ← hδ, ← h.u_eq]
     have hua : dD.u⁻¹ * a' * dD.u = b' := by
-      rw [ha', ← Stroth42.conj_pow', Stroth44Fus.t201_u_conj_a]
+      rw [ha', ← Wreathed.BrauerWong.inv_conj_pow, Stroth44Fus.t201_u_conj_a]
     have hub : dD.u⁻¹ * b' * dD.u = a' := by
-      rw [hb', ← Stroth42.conj_pow', Stroth44Fus.t201_u_conj_b]
+      rw [hb', ← Wreathed.BrauerWong.inv_conj_pow, Stroth44Fus.t201_u_conj_b]
     calc dD.u⁻¹ * (a' * b') * dD.u = (dD.u⁻¹ * a' * dD.u) * (dD.u⁻¹ * b' * dD.u) := by group
       _ = a' * b' := by
         rw [hua, hub]; exact setLike_mul_comm (s := D) hb'D ha'D

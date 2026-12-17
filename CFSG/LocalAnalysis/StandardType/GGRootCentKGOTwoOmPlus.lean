@@ -39,7 +39,7 @@ theorem pCoreOf_le_range_of_longRoot_five {n : ℕ} (hn5 : 5 ≤ n) {G : Type} [
         (by simp) true true (.ofAdd 1))}) ≤ ψ.range := by
   have hn : 3 ≤ n := by omega
   intro a ha
-  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (GGRootNorm.pCoreOf_le _ ha).1
+  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (RCKC1.rckGL1_pCoreOf_le _ ha).1
   obtain ⟨γ, c, ε, τ, hconj, hcA⟩ := exists_conj_plusSemi_of_mem_normalizer hn5 hψ ha_norm
   have h12 : (⟨1, by omega⟩ : Fin n) ≠ ⟨2, by omega⟩ := by simp
   have h10 : (⟨1, by omega⟩ : Fin n) ≠ ⟨0, by omega⟩ := by simp
@@ -67,7 +67,7 @@ theorem pCoreOf_le_range_of_longRoot_four {G : Type} [Group G]
       {ψ ((plusFrame 4 K Triality.three_le_four).longRoot (i := ⟨1, by omega⟩)
         (j := ⟨2, by omega⟩) (by simp) true true (.ofAdd 1))}) ≤ ψ.range := by
   intro a ha
-  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (GGRootNorm.pCoreOf_le _ ha).1
+  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (RCKC1.rckGL1_pCoreOf_le _ ha).1
   obtain ⟨γ, c, k, ε, τ, hconj, hcA⟩ := exists_conj_tri_of_mem_normalizer hψ ha_norm
   have hc0 := c_longRoot_highest_of_tri hcA
   have hOE : CFSG.RankThree.Classical2.orthDerived (quadPlus 4 K) ≤
@@ -93,7 +93,7 @@ theorem isSolvable_range_inf_centralizer_four_two {G : Type} [Group G]
     Group.IsSolvable ↥(ψ.range ⊓ Subgroup.centralizer
       {ψ ((plusFrame 4 K Triality.three_le_four).longRoot (i := ⟨1, by omega⟩)
         (j := ⟨2, by omega⟩) (by simp) true true (.ofAdd 1))}) := by
-  rw [RCSTSp.range_inf_centralizer_of_injective hψ]
+  rw [ggRCQL_range_inf_centralizer hψ]
   have := isSolvable_centralizer_frame_four_two (nondegenerate_polarBilin_quadPlus 4 K)
     (plusFrame 4 K Triality.three_le_four)
     (fun x hx => RootCentOmega.eq_zero_of_polar_plusVec hx) (i := ⟨1, by omega⟩)
@@ -115,7 +115,7 @@ private theorem pCoreOf_le_range_POmegaPlus {G : Type} [Group G] {n f : ℕ} (hn
     pCoreOf 2 (Subgroup.normalizer (ψ.range : Set G) ⊓ Subgroup.centralizer {r}) ≤ ψ.range := by
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hC hr hnsolv
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

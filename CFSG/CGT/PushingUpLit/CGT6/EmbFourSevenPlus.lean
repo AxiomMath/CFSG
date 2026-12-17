@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.ThompsonSchur
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.TwoSeven
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightNat
 public import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -262,7 +263,7 @@ theorem plus_first_factor_centralizes (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn 
       hCfix _ (θ.symm (unipotent x, 1)).2 c hc
     have hp : ((θ.symm (unipotent x, 1) : ↥Y) : MulAut V) u ∈ commV Y :=
       hinv _ (θ.symm (unipotent x, 1)).2 u u.2
-    rw [aut_mul_mul_inv', hcfix, mul_inv_cancel, one_mul]
+    rw [aut_mul_mul_inv, hcfix, mul_inv_cancel, one_mul]
     have hφt : φ (⟨((θ.symm (unipotent x, 1) : ↥Y) : MulAut V) u, hp⟩ * (u : ↥(commV Y))⁻¹) =
         Multiplicative.ofAdd ((unipotent x : Matrix (Fin 2) (Fin 2) (Fq n)) *
           Multiplicative.toAdd (φ u) - Multiplicative.toAdd (φ u)) := by

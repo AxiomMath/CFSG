@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanQ34Std
 public import CFSG.ClassicalInvolution.Phan.PhanQ21QuadThree
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.ClassicalInvolution.Phan.PhanQ7Dict
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -55,7 +56,7 @@ variable {p e : ℕ} [Fact p.Prime]
 
 theorem quadNull_std (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
     QuadNull (ptGraph M.S) := by
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   refine quadNull_of_resolved fun a b c d hab hbc hcd hda => ?_
   obtain ⟨ga, rfl⟩ := QuotientGroup.mk_surjective a

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleTwin
 public import CFSG.ClassicalInvolution.RouteD.MultiD4
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,11 +34,11 @@ theorem ModelStar.of_node_star {t : StatedLieTag} {K : Type} [Group K] {D : Univ
     conjSub_mem_fundamentalSubgroups h2 g, conjSub g Rc, conjSub_mem_fundamentalSubgroups hc g,
     c01.conjSub g, c02.conjSub g, c12.conjSub g, ?_, ?_, ?_⟩
   · obtain ⟨W, hW⟩ := p0
-    exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := p1
-    exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := p2
-    exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 section Main
 
@@ -143,7 +144,7 @@ theorem false_of_star (c : ETCtx p f tY nY Ω K z) (hsingle : ∀ L ∈ Ω, ∃ 
       (centralizingLayer_le_centralizer Ω {z} y'.2)
   have hyc : y ∈ Subgroup.center (modelUniv tY nY p f Fact.out).K := by
     have := c.hY.perfK
-    refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hy]
     rw [commutatorElement_def, ← hcentral (c.d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
   have h2 : orderOf (locElt Ω z z hzY) = 2 := orderOf_locElt hzY c.hz.orderOf_eq_two

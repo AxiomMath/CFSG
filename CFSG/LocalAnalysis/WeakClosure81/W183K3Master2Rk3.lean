@@ -40,7 +40,7 @@ theorem w183k3m2_false_of_rank_three (rows : Br3Rows)
     have hDnot₂ : ¬ D ≤ Subgroup.centralizer (L₂ : Set (LGL 2 V)) :=
       fun h => hDnot' (Or.inr h)
     have hD2 : IsPGroup 2 D := (hc.h131.isElemAb D hD).isPGroup
-    obtain ⟨y, hyY, hyDT⟩ := w183k3m2_exists_conj_le_T hc.sylow (hc.h131.le_G D hD) hD2
+    obtain ⟨y, hyY, hyDT⟩ := w183_master2_exists_conj_le_T hc.sylow (hc.h131.le_G D hD) hD2
     have hD'mem : cj y D ∈ Γ := hc.h131.invariant D hD y hyY
     have hD'3 := w183k3m2_three_le_mOf_or hc htwo hD'mem hall (hrk (cj y D) hD'mem)
     have hD'₁ : ¬ cj y D ≤ Subgroup.centralizer (L₂ : Set (LGL 2 V)) := by

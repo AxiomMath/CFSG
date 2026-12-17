@@ -18,17 +18,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
-private theorem i112d_ordA_one_ne_6048 {f : ℕ} (hf : 1 ≤ f) : CFSG.Open.ordA 1 (2 ^ f) ≠ 6048 := by
-  intro h
-  rw [CFSG.RankThree.PartOne.S12K.ordA_one_eq hf] at h
-  have hf5 : f ≤ 5 := by
-    by_contra hlt
-    have h64 : 2 ^ 6 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have : 2 ^ 6 * ((2 ^ 6) ^ 2 - 1) ≤ 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      Nat.mul_le_mul h64 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h64 2) 1)
-    omega
-  interval_cases f <;> norm_num at h
-
 theorem i112d_conj_of_mem_conjImage {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 1 ≤ m)
     (hF : Nat.card F = 2 ^ m)
     {φ : MulAut (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) F))}
@@ -166,9 +155,6 @@ theorem i112d_card_le_three {G : Type} [Group G] [Finite G] {X K B : Subgroup G}
   rw [hsplitB]
   exact Nat.mul_le_mul_right _ (by simpa [hEcard] using h3)
 
-private theorem i112d_hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput :=
-  CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-
 theorem i112d_l2_label {lab : CFSG.Assembly.LargeEvenLabel}
     (hlab : CFSG.Assembly.LargeEvenInLambda2 lab) {R : Type} [Group R]
     (hm : CFSG.StandardType.MarkedModel lab R) {n : ℕ} (hn : Odd n)
@@ -212,7 +198,7 @@ theorem i112d_l2_label {lab : CFSG.Assembly.LargeEvenLabel}
   case B2der =>
     exfalso
     have hm' : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hm
-    have h1 := (i112d_hO R .PSL 2 3 2 (CFSG.Blueprint.LieModel.admissible hm') hm').2.1
+    have h1 := (ComponentClassification.CatLeafProof.lieOrderFormulasInput R .PSL 2 3 2 (CFSG.Blueprint.LieModel.admissible hm') hm').2.1
     rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 2 (3 ^ 2) = 720 from by
         decide,
       show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 2 (3 ^ 2) = 2 from by
@@ -222,7 +208,7 @@ theorem i112d_l2_label {lab : CFSG.Assembly.LargeEvenLabel}
   case G2der =>
     exfalso
     have hm' : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hm
-    have h1 := (i112d_hO R .PSU 3 3 1 (CFSG.Blueprint.LieModel.admissible hm') hm').2.1
+    have h1 := (ComponentClassification.CatLeafProof.lieOrderFormulasInput R .PSU 3 3 1 (CFSG.Blueprint.LieModel.admissible hm') hm').2.1
     rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 3 (3 ^ 1) = 6048 from by
         decide,
       show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 3 (3 ^ 1) = 1 from rfl] at h1
@@ -248,7 +234,7 @@ theorem i112d_chevAut_inner {G : Type} [Group G] [Finite G] {K B : Subgroup G}
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
   have hLM : CFSG.Blueprint.LieModel (PSimple 3 K) .PSL 2 2 n :=
     CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (t := .PSL) (by decide)
-      (CFSG.Models.lieModel_of_statedClassicalModel
+      (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv (PSimple 3 K) 2 n h5 eL))
   obtain ⟨-, ⟨t, r, m⟩, hlab, hraw⟩ :=
     CFSG.StandardType.Canonical.largeEvenMarking_markedModel hmark

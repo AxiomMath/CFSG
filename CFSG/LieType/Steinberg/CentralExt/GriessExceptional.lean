@@ -15,15 +15,6 @@ namespace CFSG.LieType.Steinberg.CentralExt.GriessExceptional
 
 variable {X : Type} [Group X] {n p f : ℕ}
 
-theorem eq_two_two_of_pow_eq_four {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p ^ f = 4) :
-    p = 2 ∧ f = 2 := by
-  have hdvd : p ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h]
-    exact dvd_pow_self p hf.ne'
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num))⟩
-
 theorem pow_cases {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h3 : p ^ f ≠ 3) :
     (p = 2 ∧ p ^ f = 2) ∨ (p = 2 ∧ p ^ f = 4) ∨ 5 ≤ p ^ f := by
   have h2 : 2 ≤ p ^ f := hp.two_le.trans (Nat.le_self_pow hf.ne' p)
@@ -33,7 +24,7 @@ theorem pow_cases {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h3 : p ^ f ≠ 3) :
       rw [← h]
       exact dvd_pow_self p hf.ne'
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-  · exact Or.inr (Or.inl ⟨(eq_two_two_of_pow_eq_four hp hf h).1, h⟩)
+  · exact Or.inr (Or.inl ⟨(CFSG.LieType.Steinberg.CentralExt.GriessClassical.GriessExceptionalPow.eq_two_two_of_pow_eq_four hp hf h).1, h⟩)
   · exact Or.inr (Or.inr h)
 
 theorem row_of_subsingleton {t : StatedLieTag} (hg : genericOrders t n p f = (1, 1))
@@ -99,7 +90,7 @@ theorem f4_row (hmodel : CFSG.Models.LieModel X .F4 n p f) (hq : 3 ≤ p ^ f) :
         rcases eq_or_lt_of_le hq with h3 | h4
         · exact FieldThree.f4_three_hopfMultiplier (by rw [hK, TauCeti.PrimePower.card_def, ← h3])
         rcases eq_or_lt_of_le (Nat.succ_le_of_lt h4) with h4 | h5
-        · obtain ⟨hp2, -⟩ := eq_two_two_of_pow_eq_four q.prime_p q.exponent_pos h4.symm
+        · obtain ⟨hp2, -⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.GriessExceptionalPow.eq_two_two_of_pow_eq_four q.prime_p q.exponent_pos h4.symm
           have : CharP (GaloisField q.p q.exponent) 2 := CharP.congr q.p hp2
           exact FieldFour.f4_four_hopfMultiplier (by rw [hK, TauCeti.PrimePower.card_def, ← h4]; norm_num)
         · exact AdjointClosed.f4_hopfMultiplier (by rw [hK, TauCeti.PrimePower.card_def]; exact h5)

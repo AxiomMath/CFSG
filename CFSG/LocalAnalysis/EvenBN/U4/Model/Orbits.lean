@@ -324,7 +324,7 @@ theorem miyamoto_orbit_z1_I1N1 :
     rw [miyamotoZ1_eq h, ← miyamotoXGL_zero h, miyamotoXGL_inj] at this
     exact one_ne_zero this.2.2.2
   · rintro _ ⟨n, hn, rfl⟩
-    exact ⟨n, mem_sup_right hn, rfl⟩
+    exact ⟨n, Subgroup.mem_sup_right hn, rfl⟩
 
 theorem miyamoto_orbit_z2_N1 :
     {y | ∃ n ∈ miyamotoN1 h, n⁻¹ * LocalAnalysis.miyamotoZ2 K * n = y} =
@@ -367,7 +367,7 @@ theorem miyamoto_orbit_z2_I1N1 :
       rintro rfl
       exact hs0 (by rw [← ht2]; ring)
     refine ⟨miyamotoIHom h (Units.mk0 t₀ ht0, Units.mk0 t₀ ht0) * n,
-      mul_mem (mem_sup_left ((mem_miyamotoI1 h).2 ⟨_, ht, rfl⟩)) (mem_sup_right hn), ?_⟩
+      mul_mem (Subgroup.mem_sup_left ((mem_miyamotoI1 h).2 ⟨_, ht, rfl⟩)) (Subgroup.mem_sup_right hn), ?_⟩
     rw [← e, _root_.mul_inv_rev]
     have e' := miyamotoI1_conj h (t := Units.mk0 t₀ ht0) ht 0 0 1 0
     simp only [Units.val_mk0, mul_zero, mul_one, ht2] at e'

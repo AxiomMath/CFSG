@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatReduce
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatAltCover
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveCat
 
 open CFSG Subgroup CatLeaf Equiv CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem card_of_mulEquiv_alt_five {X : Type*} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem exists_equiv_alt_of_fixed_component {H : Type} [Group H] [Finite H] {M : Subgroup H}
     (hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M)) {T : Subgroup H} (hTM : T ≤ M)
@@ -48,7 +44,7 @@ theorem exists_equiv_alt_of_fixed_component {H : Type} [Group H] [Finite H] {M :
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).toEquiv, mul_comm]
   have hc2 : Nat.card ↥T' = Nat.card ↥(pPrimeCore 2 ↥T') * 60 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥T'),
-      card_of_mulEquiv_alt_five eT']
+      Semidihedral.Principal.FiveKernel.card_eq_sixty eT']
     rw [mul_comm]
   have hkodd : Odd (Nat.card ↥ψ.ker) := by
     have h : Nat.card ↥ψ.ker = Nat.card ↥(pPrimeCore 2 ↥T') := by
@@ -115,27 +111,6 @@ theorem exists_equiv_alt_of_fixed_component {H : Type} [Group H] [Finite H] {M :
   exact ⟨MulEquiv.ofBijective η ⟨(MonoidHom.ker_eq_bot_iff η).mp hker, hηs⟩⟩
 
 
-private theorem FivePumpNonAlt.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : FivePumpNonAlt S) : FivePumpNonAlt S' := by
-  unfold FivePumpNonAlt at h ⊢
-  rcases h with h | h | h | h | h | h | h | h | h | h
-  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e h)
-  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))
-  · exact Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl (Blueprint.LieModel.of_mulEquiv e h)))))))
-  · obtain ⟨e'⟩ := h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans e'⟩)))))))
-  · obtain ⟨e'⟩ := h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl ⟨e.symm.trans e'⟩))))))))
-  · obtain ⟨e'⟩ := h
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inr ⟨e.symm.trans e'⟩))))))))
-
 theorem fivePumpUpInput_of_leaf (hleaf : FivePumpLeaf) : FivePumpUpInput := by
   intro H _ _ hK M hM x hx hxN T hTM hTC hTpc ⟨eT⟩ hnt huniq
   classical
@@ -164,6 +139,6 @@ theorem fivePumpUpInput_of_leaf (hleaf : FivePumpLeaf) : FivePumpUpInput := by
     ⟨m, hm, hm7, ⟨eS⟩⟩ | hnon
   · exact Or.inl ⟨m, hm, hm7, exists_equiv_alt_of_fixed_component hMq hTM eT hPFC eP hm7 eS⟩
   · obtain ⟨eMS⟩ := GrSLit.nonempty_quotient_center_equiv_fusionZStar ↥M
-    exact Or.inr (FivePumpNonAlt.of_mulEquiv eMS hnon)
+    exact Or.inr (SwapP2.fivePumpNonAlt_of_mulEquiv eMS hnon)
 
 end CFSG.ComponentClassification.SolMax.FiveCat

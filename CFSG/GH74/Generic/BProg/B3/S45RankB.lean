@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S45RankA
 public import CFSG.GH74.Generic.BProg.B3.LocBalJ1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ theorem center_eq_bot_of_M12 {Jt : Type} [Group Jt] (hJ : NativeSporadic.IsSpora
     intro g
     obtain ⟨g', rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, hz g']
-  rw [ComponentClassification.M12Cover.m12_center, Subgroup.mem_bot] at h1
+  rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', Subgroup.mem_bot] at h1
   exact e.injective (by rw [h1, map_one])
 
 section Main
@@ -31,7 +32,7 @@ theorem involutionOddCore_eq_bot_of_M12 {Jt : Type} [Group Jt] (hJ : NativeSpora
   have hZ := center_eq_bot_of_M12 hJ
   obtain ⟨e⟩ : Nonempty (Jt ≃* ↥NativeSporadic.M12) := hJ
   have hfin : Finite Jt := Finite.of_injective e e.injective
-  have hinj : Function.Injective (MulAut.conj : Jt →* MulAut Jt) := LocBalJ1.conj_injective_of_center hZ
+  have hinj : Function.Injective (MulAut.conj : Jt →* MulAut Jt) := conj_injective_of_center_trivial hZ
   set S : Subgroup ↥H := (MulAut.conj : Jt →* MulAut Jt).range.subgroupOf H with hSdef
   have hSn : S.Normal := inferInstance
   have eS : ↥S ≃* NativeSporadic.M12 :=

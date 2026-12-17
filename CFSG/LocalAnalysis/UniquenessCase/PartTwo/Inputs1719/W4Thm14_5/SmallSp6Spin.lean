@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Sma
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -230,7 +231,7 @@ theorem exists_eq_rep_of_commute_endRing (ρ : Representation (ZMod 2) (StatedSp
     have e2 : ρ (g₀⁻¹ * g₀⁻¹ * g) w = ρ (g₀⁻¹ * g₀⁻¹) (ρ g w) := hρmul _ _ _
     rw [e1, e2, ← hS2, ← hS2, hSc, hSc]
   have hbot : Subgroup.center (StatedSp 3 K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 3) (F := K)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := 3) (K := K)
       (by norm_num)
   have hg₀ : g₀⁻¹ * g₀⁻¹ = 1 := by
     rw [hbot, Subgroup.mem_bot] at hcen

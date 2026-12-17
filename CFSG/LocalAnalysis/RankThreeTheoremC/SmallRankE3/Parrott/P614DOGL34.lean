@@ -9,6 +9,8 @@ import CFSG.RankThree.Asc83Table.E27
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.GH74.Constrained
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -17,10 +19,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614DOG
 open Subgroup
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
-
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 noncomputable def pslEquiv : PSL(3, GaloisField 2 2) ≃* projectiveSL 3 (GaloisField 2 2) :=
   QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 3 (GaloisField 2 2)).symm

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRouteA4Thm
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcF4TwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import Certificates.Certificate1952
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -18,17 +20,17 @@ open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 theorem ggWTEx1_isWeylMatrix_E7 :
     GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .E7)) := by
-  rw [← FrameRoute.coxeterE7_eq]
+  rw [← pnx_hmat_E7]
   exact Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩))
 
 theorem ggWTEx1_isWeylMatrix_E8 :
     GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .E8)) := by
-  rw [← FrameRoute.coxeterE8_eq]
+  rw [← pnx_hmat_E8]
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩)))
 
 theorem ggWTEx1_isWeylMatrix_F4 :
     GGIsWeylMatrix (coxeterMatrix (isFiniteType_cartan .F4)) := by
-  rw [← FrameRoute.coxeterF4_eq]
+  rw [← pnx_hmat_F4]
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩))))
 
 theorem ggWTEx1_card_E7 :
@@ -44,8 +46,8 @@ theorem ggWTEx1_card_E8 :
 theorem ggWTEx1_card_F4 :
     Nat.card (WeylGroup .F4) ≠ 12 := by
   have h : WeylGroup .F4 = (CoxeterMatrix.F₄).Group :=
-    congrArg CoxeterMatrix.Group FrameRoute.coxeterF4_eq.symm
-  rw [h, l04fFRC_ord_card_coxeterF4]
+    congrArg CoxeterMatrix.Group pnx_hmat_F4.symm
+  rw [h, OrthF3.ct_oj_card_coxeterF4]
   norm_num
 
 theorem ggWTEx1_weylTypeW_E7Plus_threeFive
@@ -105,7 +107,7 @@ theorem ggWTEx1_weylTypeW_F4_four
         (ggWTF4_coordFrameElt_adjointF4 (K := K) hp hp2))
   exact ggWTF4_weylTypeW_of_frame (M := CoxeterMatrix.F₄)
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, rfl⟩)))))
-    (by rw [l04fFRC_ord_card_coxeterF4]; norm_num) hF
+    (by rw [OrthF3.ct_oj_card_coxeterF4]; norm_num) hF
 
 theorem ggWTEx1_weylTypeW_F4Plus_of_four
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -113,7 +115,7 @@ theorem ggWTEx1_weylTypeW_F4Plus_of_four
     GGTorusWeylTypeW p 3 (TableBF4.RecipeGroup K) (TableBF4.RecipeID K) := by
   have hp2 : p ≠ 2 := by omega
   have := TableBF4.finite_recipeGroup (K := K)
-  have he := ExcFramesHalf.orderOf_eq_two_of_dvd_add_one hp hp2 hpq
+  have he := orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq
   have hT : SylowTorus (TableBF4.RecipeGroup K) p 4 :=
     (OrdPInnerExc.sylowTorus_F4_two K hp hp3 he).of_mulEquiv (TableBF4.recipeEquiv K).symm
   refine ggWTEx1_weylTypeW_of_selfCent_card hp (TableBF4.center_recipeGroup_eq_bot K)

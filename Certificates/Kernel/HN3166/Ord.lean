@@ -59,8 +59,8 @@ open CFSG.KD.OrdHN in
 theorem o_regs3 : RegsIn 5 (Dt).d 13 1729 229957 L H (J Dt) RW 3 := by
   intro r h0 h3
   obtain rfl | rfl : r = 1 ∨ r = 2 := by omega
-  · exact ⟨(andT' (andT' d1_end).2).2, _, gA_mem, o_mA⟩
-  · exact ⟨(andT' (andT' d2_end).2).2, _, gB_mem, o_mB⟩
+  · exact ⟨(CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d1_end).2).2, _, gA_mem, o_mA⟩
+  · exact ⟨(CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d2_end).2).2, _, gB_mem, o_mB⟩
 
 #kc_forall_chunks W.all (fun j => CFSG.KD.OrdHN.wsC j = true) 8 CFSG.KD.OrdHN.wsC 1
 
@@ -82,7 +82,7 @@ theorem blk_of {PT : Nat → Nat → Nat} {PR n q BL b : Nat} {TC SC : List (Lis
         (Nat.succ (q ^ (blkTo BL b - blkFr BL b))) = true ∧
       Nat.beq (runSorted PT (q ^ (blkTo BL b - blkFr BL b)) SC 1) SS = true ∧
       sortedAll (q ^ (blkTo BL b - blkFr BL b)) SS = true := by
-  obtain ⟨h1, h2⟩ := andT' hbn
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hbn
   have hN : N.getD b 0 = q ^ (blkTo BL b - blkFr BL b) := Nat.eq_of_beq_eq_true h2
   refine ⟨PT b, TC.getD b [], SC.getD b [], SS.getD b 0, hbf, ?_, ?_, ?_⟩
   · rw [← hN]

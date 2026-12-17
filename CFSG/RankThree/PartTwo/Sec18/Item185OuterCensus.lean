@@ -16,6 +16,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item49Small
 import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofOddModels
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import Certificates.Kernel.J3.Bridge
+import Certificates.Kernel.McL.Bridge
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -48,11 +51,6 @@ private theorem card_fixedSubgroup_congr_eq {X Y : Type} [Group X] [Group Y] (e 
       show e (σ (e.symm (e s))) = e s
       rw [e.symm_apply_apply, hs']
   rw [hfix, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-
-private theorem isSimpleGroup_of_isQuasisimple_center_eq_bot {G : Type} [Group G]
-    (hQ : CFSG.IsQuasisimple G) (hZ : Subgroup.center G = ⊥) : IsSimpleGroup G := by
-  have := hQ.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem not_isSimpleGroup_projSL_two_three_one :
     ¬ IsSimpleGroup (projSL 2 (GaloisField 3 1)) := by
@@ -99,7 +97,7 @@ theorem noOmega_projSL_two {p e : ℕ} [Fact p.Prime] (_hK : 4 ≤ p ^ e) :
     obtain ⟨hZ, hQ, -, -⟩ :=
       CFSG.RankThree.PartTwo.KFacts.fixedPoints_facts_of_mulEquiv_psl2 e₀ h4 hKq hσ3 hσ
     have hsimp : IsSimpleGroup (fixedSubgroup σ) :=
-      isSimpleGroup_of_isQuasisimple_center_eq_bot hQ hZ
+      Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hQ hZ
     refine ⟨⊤, Subgroup.normal_top, MulEquiv.isSimpleGroup Subgroup.topEquiv, ?_, ?_⟩
     · intro hcomm
       obtain ⟨a, b, hab⟩ := hQ.2.2
@@ -139,30 +137,30 @@ section Cases
 private theorem not_three_dvd_outer_j3_of_mulEquiv (S : Type) [Group S] [Finite S]
     (e : S ≃* Blueprint.NativeSporadic.Carrier .J3) : ¬ 3 ∣ Nat.card (Outer S) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .J3) := Finite.of_equiv S e.toEquiv
-  exact not_three_dvd_outer_of_mulEquiv e
+  exact Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv e
     (Sec4.RonanK429H.not_three_dvd_outer_of_le_two Sec4.card_outer_J3)
 
 theorem not_three_dvd_outer_j3 : ¬ 3 ∣ Nat.card (Outer (Sec4.Spor .J3)) := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
   have b' : Blueprint.NativeSporadic.Carrier .J3 ≃* Sec4.Spor .J3 := b
-  have : Finite (Sec4.Spor .J3) := CFSG.Sporadic.Presentation.J3.finite_card_le.1
+  have : Finite (Sec4.Spor .J3) := CertificateChecks.KernelJ3.j3.1
   exact not_three_dvd_outer_j3_of_mulEquiv (Sec4.Spor .J3) b'.symm
 
 private theorem not_three_dvd_outer_mcl_of_mulEquiv (S : Type) [Group S] [Finite S]
     (e : S ≃* Blueprint.NativeSporadic.Carrier .McL) : ¬ 3 ∣ Nat.card (Outer S) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .McL) := Finite.of_equiv S e.toEquiv
-  exact not_three_dvd_outer_of_mulEquiv e
+  exact Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv e
     (Sec4.RonanK429H.not_three_dvd_outer_of_le_two Sec4.card_outer_McL)
 
 theorem not_three_dvd_outer_mcl : ¬ 3 ∣ Nat.card (Outer (Sec4.Spor .McL)) := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
   have b' : Blueprint.NativeSporadic.Carrier .McL ≃* Sec4.Spor .McL := b
-  have : Finite (Sec4.Spor .McL) := CFSG.Sporadic.Presentation.McL.finite_card_le.1
+  have : Finite (Sec4.Spor .McL) := CertificateChecks.KernelMcL.mcl.1
   exact not_three_dvd_outer_mcl_of_mulEquiv (Sec4.Spor .McL) b'.symm
 
 private theorem not_three_dvd_outer_onan_of_mulEquiv (S : Type) [Group S]
     (e : S ≃* Blueprint.NativeSporadic.Carrier .ONan) : ¬ 3 ∣ Nat.card (Outer S) :=
-  not_three_dvd_outer_of_mulEquiv e fun h3 =>
+  Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv e fun h3 =>
     absurd (Nat.dvd_trans h3 (CFSG.Sporadic.ONOddCore.r3e_on_outer_order_divides_four).1)
       (by norm_num)
 
@@ -193,9 +191,9 @@ theorem outerCase_one : OuterCase Alt42One := by
 theorem outerCase_two : OuterCase Alt42Two := OuterCase.of_autNoE27 fun S _ _ hP => by
   obtain ⟨p, e, hp, hp3, he1, he2, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ := hP
   all_goals have h3e : ¬ 3 ∣ e := fun h => by have := Nat.le_of_dvd (by omega) h; omega
-  · exact autNoE27_of_mulEquiv φ (autNoE27_of_card_le_nine
+  · exact Sec4.RonanK429.AutNoE27.of_mulEquiv φ (autNoE27_of_card_le_nine
       (Sec10.Item1015Proof.card_le_nine_of_mulAut_projSL (Nat.ne_of_gt hp3) he1 h3e))
-  · exact autNoE27_of_mulEquiv φ (autNoE27_of_card_le_nine
+  · exact Sec4.RonanK429.AutNoE27.of_mulEquiv φ (autNoE27_of_card_le_nine
       (Sec10.Item1015Proof.card_le_nine_of_mulAut_projSU (Nat.ne_of_gt hp3) he1
         (lt_of_lt_of_le (by omega : 2 < p) (Nat.le_self_pow (by omega : e ≠ 0) p)) h3e))
 
@@ -215,7 +213,7 @@ theorem outerCase_four : OuterCase Alt42Four :=
 theorem outerCase_five : OuterCase Alt42Five :=
   OuterCase.of_not_three_dvd_outer fun S _ _ hP => by
     obtain ⟨n, h5, h12, ⟨φ⟩⟩ := hP
-    exact not_three_dvd_outer_of_mulEquiv φ
+    exact Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ
       (Sec4.RonanK429.not_three_dvd_outer_alternatingGroup h5)
 
 open RankThree.PartTwo.Sec4.RonanK429 in
@@ -227,35 +225,35 @@ theorem outerCase_six : OuterCase Alt42Six := by
   simp only [Sec4.sporadics42, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_m11).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_m11).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_m12).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_m12).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_m22).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_m22).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_m23).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_m23).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_m24).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_m24).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_j1).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_j1).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_j2).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_j2).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_j3) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_j3) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_j4).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_j4).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_mcl) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_mcl) _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_hs).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_hs).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_he).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_he).1) _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ (spor_ru).1) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ (spor_ru).1) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_onan) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_onan) _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   · exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
   · exact Sec19.SimsC198.false_of_rankHyp_spor hX (by simp) φ
@@ -266,25 +264,25 @@ theorem outerCase_eight : OuterCase Alt42Eight := by
   have hq := hd.quotient hX
   rcases hP with ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨b, c', hbc, ⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ |
     ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
-  · exact noOuterData_of_not_three_dvd_outer (not_three_dvd_outer_of_mulEquiv φ
+  · exact noOuterData_of_not_three_dvd_outer (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ
       (Sec4.Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (n := 5) (by norm_num)))
       _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_PSU5_two hX le_rfl φ
-  · exact noOuterData_of_not_three_dvd_outer (not_three_dvd_outer_of_mulEquiv φ
+  · exact noOuterData_of_not_three_dvd_outer (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ
       (Sec4.Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (n := 6) (by norm_num)))
       _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_PSU6_two hX φ
-  · exact noOuterData_of_not_three_dvd_outer (not_three_dvd_outer_of_mulEquiv φ
+  · exact noOuterData_of_not_three_dvd_outer (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ
       (Sec4.Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (n := 7) (by norm_num)))
       _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ Sec19.SimsC198.sp62_not_three_dvd_outer) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ Sec19.SimsC198.sp62_not_three_dvd_outer) _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_Sp8_two hX φ
   · exact Sec19.SimsC198.false_of_rankHyp_OmegaPlus_two hX φ
-  · exact noOuterData_of_not_three_dvd_outer (not_three_dvd_outer_of_mulEquiv φ
+  · exact noOuterData_of_not_three_dvd_outer (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ
       (Sec4.RonanK429F.Om8.not_three_dvd_card_outer_projOmegaMinus hbc)) _ _ _ _ hq
   · exact noOuterData_of_not_three_dvd_outer
-      (not_three_dvd_outer_of_mulEquiv φ Sec19.SimsC198.l44_not_three_dvd_outer) _ _ _ _ hq
+      (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ Sec4.RonanK432.not_three_dvd_card_outer_projSL4) _ _ _ _ hq
   · exact Sec19.SimsC198.false_of_rankHyp_Sp6_four hX φ
   · exact Sec19.SimsC198.false_of_rankHyp_PSU5_two hX (by norm_num) φ
   · exact Sec19.SimsC198.false_of_rankHyp_PSU5_two hX (by norm_num) φ
@@ -297,12 +295,12 @@ theorem outerCase_nine : OuterCase Alt42Nine := by
   · by_cases he : e = 1
     · subst he
       exact noOuterData_of_not_three_dvd_outer
-        (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSL_three_three) _ _ _ _ hq
+        (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSL_three_three) _ _ _ _ hq
     · exact Sec19.SimsC198.false_of_rankHyp_PSL3_three hX (by omega) φ
   · by_cases he : e = 1
     · subst he
       exact noOuterData_of_not_three_dvd_outer
-        (not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSU_three_three) _ _ _ _ hq
+        (Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv φ not_three_dvd_outer_projSU_three_three) _ _ _ _ hq
     · exact Sec19.SimsC198.false_of_rankHyp_PSU3_three hX (by omega) φ
   · exact Sec19.SimsC198.false_of_rankHyp_G2_three hX φ
   · exact Sec19.SimsC198.false_of_rankHyp_PSL4_three hX φ

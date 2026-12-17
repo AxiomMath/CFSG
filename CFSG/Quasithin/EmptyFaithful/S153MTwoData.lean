@@ -63,7 +63,7 @@ theorem b53Hyp_of_two (hA21 : AsA21SQTKSection) {Hg : Type} [Group Hg] [Finite H
     Subgroup.mem_normalizer_iff.mpr fun j => ⟨hXJ x hx j, fun hj => by
       have := hXJ x⁻¹ (X.inv_mem hx) _ hj
       simpa [mul_assoc] using this⟩
-  refine ⟨?_, (InternalSec.ffJ_ffJ X).symm, ↥J, inferInstance, inferInstance, ⊥, inferInstance, ?_,
+  refine ⟨?_, (EmptyFaithfulMultiple.FFL.ffJ_ffJ X).symm, ↥J, inferInstance, inferInstance, ⊥, inferInstance, ?_,
     ⟨(QuotientGroup.quotientBot).symm⟩⟩
   · refine eq_bot_iff.2 ?_
     have h1 : pCoreOf 2 J ≤ pCoreOf 2 X :=

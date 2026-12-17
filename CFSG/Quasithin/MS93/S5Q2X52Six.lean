@@ -197,7 +197,7 @@ theorem commute_of_ker (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     have := hcn o
     rw [hcomm, mul_inv_cancel_right] at this
     exact (mul_eq_right.1 this.symm)
-  have hc2 : c ^ 2 = 1 := S5Q2.sq_eq_one_of_mem_Xq hcC.1
+  have hc2 : c ^ 2 = 1 := S46.sq_eq_one_of_mem_Xq hcC.1
   have hc1 : c = 1 := by
     obtain ⟨t, rfl⟩ := ho
     rw [pow_succ, pow_mul, hc2, one_pow, one_mul] at hco
@@ -239,9 +239,9 @@ theorem exists_six (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
       have hc : ⁅m, x * u i⁆ = ⁅m, x⁆ * ⁅m, (u i : G)⁆ :=
         comm_mul_eq hx.1 (uq_sup_cXL_le_xq h hux)
       have hxu : (u (σ i) : G)⁻¹ * x⁻¹ = x⁻¹ * (u (σ i) : G)⁻¹ :=
-        S5.commute_of_mem_Xq ((Xq M).inv_mem (h.Uq_le_Xq (u (σ i)).2)) ((Xq M).inv_mem hx.1)
+        S33.xq_comm ((Xq M).inv_mem (h.Uq_le_Xq (u (σ i)).2)) ((Xq M).inv_mem hx.1)
       have hxu' : x * (u i : G) = (u i : G) * x :=
-        S5.commute_of_mem_Xq hx.1 (h.Uq_le_Xq (u i).2)
+        S33.xq_comm hx.1 (h.Uq_le_Xq (u i).2)
       calc m * (x * u i) * m⁻¹ * (x * u (σ i))⁻¹ = ⁅m, x * u i⁆ * (x * u i) *
             ((u (σ i) : G)⁻¹ * x⁻¹) := by rw [commutatorElement_def]; group
         _ = ⁅m, x * u i⁆ * (x * u i) * (x⁻¹ * (u (σ i) : G)⁻¹) := by rw [hxu]
@@ -284,12 +284,12 @@ theorem exists_six (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
   · intro i j hij hZ
     have e : x * u i * (x * u j)⁻¹ = (u i : G) * (u j : G)⁻¹ := by
       have hxu : (u j : G)⁻¹ * x⁻¹ = x⁻¹ * (u j : G)⁻¹ :=
-        S5.commute_of_mem_Xq ((Xq M).inv_mem (h.Uq_le_Xq (u j).2)) ((Xq M).inv_mem hx.1)
+        S33.xq_comm ((Xq M).inv_mem (h.Uq_le_Xq (u j).2)) ((Xq M).inv_mem hx.1)
       calc x * u i * (x * u j)⁻¹ = x * u i * ((u j : G)⁻¹ * x⁻¹) := by group
         _ = x * u i * (x⁻¹ * (u j : G)⁻¹) := by rw [hxu]
         _ = x * ((u i : G) * x⁻¹) * (u j : G)⁻¹ := by group
         _ = x * (x⁻¹ * (u i : G)) * (u j : G)⁻¹ := by
-          rw [S5.commute_of_mem_Xq (h.Uq_le_Xq (u i).2) ((Xq M).inv_mem hx.1)]
+          rw [S33.xq_comm (h.Uq_le_Xq (u i).2) ((Xq M).inv_mem hx.1)]
         _ = _ := by group
     rw [e] at hZ
     have hv : nv.vec (u i * (u j)⁻¹) = 0 := (nv.vec_eq_zero_iff _).2 hZ.2

@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309Linear
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.Monotonicity.Lemmas
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -15,7 +19,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K148
 
 open CFSG.RankThree.FFModules CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309 (eSum eSum_apply eSum_apply_of_mem_fixSub
-  eSum_apply_sub_one odd_nsmul_eq_self)
+  eSum_apply_sub_one)
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
@@ -45,7 +49,7 @@ theorem isCompl_commOn_fixSub_of_odd {X : Subgroup G} [Finite ↥X] (hX : Odd (N
     have hmem : ∑ x : ↥X, (ρ x v - v) ∈ commOn ρ X ⊤ :=
       Submodule.sum_mem _ fun x _ => sub_mem_commOn x.2 Submodule.mem_top
     rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-      odd_nsmul_eq_self hodd,
+      nsmul_odd hodd,
       ← eSum_apply] at hmem
     simpa only [neg_sub] using neg_mem hmem
   refine ⟨Submodule.disjoint_def.2 fun v h₁ h₂ => ?_, codisjoint_iff.2 (eq_top_iff.2 ?_)⟩

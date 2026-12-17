@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -18,7 +22,7 @@ theorem inn_unique {H : Subgroup (MulAut (alternatingGroup (Fin 6)))}
     (e : ↥H ≃* alternatingGroup (Fin 6)) :
     H = (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    CFSG.EvenSporadicStandard.M24Std.DRes.alt6_simple
+    isSimpleGroup_alt6
   have hHsimple : IsSimpleGroup ↥H := e.isSimpleGroup
   have hIcard : Nat.card ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner
       (alternatingGroup (Fin 6))) = 360 :=
@@ -27,7 +31,7 @@ theorem inn_unique {H : Subgroup (MulAut (alternatingGroup (Fin 6)))}
       (alternatingGroup (Fin 6))).index = 4 :=
     CFSG.QuasithinUnique.Setup.X3Aut.index_inner_alt6
   have hHcard : Nat.card ↥H = 360 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.EvenSporadicStandard.M24Std.DRes.card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hquot : Nat.card (MulAut (alternatingGroup (Fin 6)) ⧸
       CFSG.ComponentClassification.OuterAutomorphisms.inner (alternatingGroup (Fin 6))) = 4 :=
     hIidx

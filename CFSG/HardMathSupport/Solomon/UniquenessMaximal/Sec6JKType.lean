@@ -135,7 +135,7 @@ theorem inputKType_of_inputs (iL3 : InputL3U3Facts) (h514 : Lemma514) (hJ : Inpu
     have hcov : kOf L A x ≤ jLayerOf L A ⊔ GLAPPrimeCoreOf 3 (kOf L A x) :=
       (h514 G m hS hC B hB b L A hw x hxA hx1).2 hxb
     obtain ⟨e⟩ := barOf_equiv_of_cover (jOf_le_kOf' L A x) hcov
-    have hcomm : x * b = b * x := ea_comm hx.Bel hxB hx.b_mem
+    have hcomm : x * b = b * x := LocalAnalysis.RankThreeUC.S15.tiPair_comm hx.Bel hxB hx.b_mem
     have hne : Subgroup.zpowers x ≠ Subgroup.zpowers b := by
       intro h; apply hxb; rw [← h]; exact Subgroup.mem_zpowers x
     have h9 := card_zpowers_sup hcomm hx3 hb3 hx1 hx.b_ne hne

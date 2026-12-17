@@ -29,20 +29,17 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterExc
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.Monster.B.TwoA.Base.FourNorm
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -56,30 +53,22 @@ public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
 public import Certificates.Certificate2323
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate9201
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

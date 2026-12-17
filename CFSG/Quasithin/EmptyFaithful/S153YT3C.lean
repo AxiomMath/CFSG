@@ -54,9 +54,9 @@ theorem not_thompsonJ_le_pCoreOf (hM₀ : M₀ ≤ Subgroup.normalizer (S : Set 
     rw [← hJQ]
     exact (le_normalizer_pCoreOf 2 I).trans (GammaExtra.normalizer_le_normalizer_thompsonJ _)
   have hJne : thompsonJ S ≠ ⊥ := by
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian S
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
     intro hbot
-    have hAbot : A = ⊥ := le_bot_iff.mp (hbot ▸ GammaExtra.le_thompsonJ hA)
+    have hAbot : A = ⊥ := le_bot_iff.mp (hbot ▸ B6.le_thompsonJ hA)
     have h4 : Nat.card (blockU K₀) ≤ Nat.card A :=
       hA.2.2 (blockU K₀) c.U₀_le_S c.isElemAbelian_blockU₀
     rw [c.card_blockU₀, hAbot, Subgroup.card_bot] at h4

@@ -84,13 +84,6 @@ private theorem pls2x_toGL_map_apply {n : ℕ} (B : SpecialLinearGroup (Fin n) K
     SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rfl
 
-theorem flagSg_stdFlag (hK : Nat.card K = (2 ^ f) ^ 2) (n : ℕ) :
-    flagSg hK (stdFlag K n) = stdFlag K n := by
-  apply FlagK.ext
-  intro j
-  rw [flagSg_E]
-  exact sgS_Vsub j
-
 private theorem pls2x_flagSg_toGL_std (hK : Nat.card K = (2 ^ f) ^ 2) {n : ℕ}
     (B : SpecialLinearGroup (Fin n) K) :
     flagSg hK (flagAct (SpecialLinearGroup.toGL B) (stdFlag K n)) =
@@ -105,16 +98,6 @@ private theorem pls2x_kapMat_false_one {m : ℕ}
       SpecialLinearGroup.map (sg K f : K →+* K) B := by
   rw [hP]
   simp [kapMat]
-
-private theorem pls2x_isCut_02 : IsCut 2 [0, 2] where
-  head := rfl
-  last := rfl
-  strict := by
-    intro i hi
-    simp only [List.length_cons, List.length_nil] at hi
-    have hi0 : i = 0 := by omega
-    subst i
-    decide
 
 omit [Finite K] [CharP K 2] in
 private theorem pls2x_mem_refSet_02 (x : FlagK K 2) : x ∈ refSet K 2 [0, 2] := by
@@ -143,7 +126,7 @@ theorem exists_chart_exchA1A1 {I C : Type} (X : ChamberSystem I C)
     ∃ Θ : ChamberIso X ((flagSys K 1).prod (flagSys K 1)),
       (∀ c, c ∈ S ↔ Θ.Φ c ∈ (Set.univ : Set (FlagK K 2 × FlagK K 2))) ∧
       ∀ c ∈ S, Θ.Φ (ψ c) = psiA1A1 hK (Θ.Φ c) := by
-  have hd02 : IsCut 2 [0, 2] := pls2x_isCut_02
+  have hd02 : IsCut 2 [0, 2] := pls2a_isCut_02
   have hallS : ∀ c, c ∈ S := fun c => (hS c).mpr (pls2x_mem_refSet_02 (Θ₀.Φ c).1)
   have hkey : ∀ c ∈ S, Θ₀.Φ (ψ c) =
       (flagAct N₁ (flagSg hK (Θ₀.Φ c).2), flagAct N₂ (flagSg hK (Θ₀.Φ c).1)) := by
@@ -213,7 +196,7 @@ theorem exists_chart_exch3 {I C : Type} (X : ChamberSystem I C)
         (Set.univ : Set (FlagK K 2 × FlagK K 2)) ×ˢ refSet K 2 dz) ∧
       ∀ c ∈ S, Θ.Φ (ψ c) =
         Prod.map (psiA1A1 hK) (flagPsi' K f hK 2 dz plz) (Θ.Φ c) := by
-  have hd02 : IsCut 2 [0, 2] := pls2x_isCut_02
+  have hd02 : IsCut 2 [0, 2] := pls2a_isCut_02
   let M : GL (Fin 2) K := pathMat K 2 dz Nz polz
   let polrep : List Bool := List.replicate (dz.length - 1) polz
   have hM : StabV 2 dz M := stabV_pathMat hdz hNz polz

@@ -343,15 +343,12 @@ theorem add_decode_iff (r1 r2 r : ℕ) :
     fin_cases j
     exacts [h0, h1, h2, h3, h4, h5, h6]
 
-theorem isRoot_rtk (k : Fin 126) : IsRoot .E7 (rt k) :=
-  RootCertificate.isRoot_root (Tag.rootCertificate_check .E7) k (by rw [roots_length]; exact k.2)
-
 theorem ipR_rt_of_add {k₁ k₂ k : Fin 126} (h : rt k₁ + rt k₂ = rt k) : ipR (rt k) (rt k₁) = 1 := by
   have e := form_add_self posDef_cartan_E7 (rt k₁) (rt k₂)
-  rw [h, form_self_root posDef_cartan_E7 (isRoot_rtk k), form_self_root posDef_cartan_E7 (isRoot_rtk k₁),
-    form_self_root posDef_cartan_E7 (isRoot_rtk k₂)] at e
+  rw [h, form_self_root posDef_cartan_E7 (MinuscT.aux_clq_isRoot_rt k), form_self_root posDef_cartan_E7 (MinuscT.aux_clq_isRoot_rt k₁),
+    form_self_root posDef_cartan_E7 (MinuscT.aux_clq_isRoot_rt k₂)] at e
   show MinData.toWeight (rt k) ⬝ᵥ rt k₁ = 1
-  rw [← h, MinData.toWeight_add, add_dotProduct, form_self_root posDef_cartan_E7 (isRoot_rtk k₁),
+  rw [← h, MinData.toWeight_add, add_dotProduct, form_self_root posDef_cartan_E7 (MinuscT.aux_clq_isRoot_rt k₁),
     form_comm posDef_cartan_E7 (rt k₂) (rt k₁)]
   omega
 

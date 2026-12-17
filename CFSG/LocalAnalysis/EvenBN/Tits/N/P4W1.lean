@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Alt2D
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4K8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -29,10 +35,10 @@ variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
 @[expose] noncomputable def Zzs (d : Data G) (z₀ : G) : Subgroup ↥d.s56V := (Zz d z₀).subgroupOf d.s56V
 
-theorem Z1s_le_Zzs : Z1s d ≤ Zzs d z₀ := fun _ hv => mem_sup_left hv
+theorem Z1s_le_Zzs : Z1s d ≤ Zzs d z₀ := fun _ hv => Subgroup.mem_sup_left hv
 
 theorem Zz_le_E0 (hd : d.Hyp) : Zz d z₀ ≤ d.E ⊔ zpowers z₀ :=
-  sup_le (zpowers_le.2 (mem_sup_left hd.s56_z_mem_E)) (zpowers_le.2 (mem_sup_right (mem_zpowers z₀)))
+  sup_le (zpowers_le.2 (Subgroup.mem_sup_left hd.s56_z_mem_E)) (zpowers_le.2 (Subgroup.mem_sup_right (mem_zpowers z₀)))
 
 theorem Zzs_le_E0s (hd : d.Hyp) : Zzs d z₀ ≤ E0s d z₀ := fun _ hv => Zz_le_E0 hd hv
 
@@ -45,19 +51,19 @@ theorem card_Zz (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 :
   have hz₀z₀ : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
   have hnorm : zpowers z₀ ≤ normalizer ((zpowers d.z : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm fun s hs => hz.cen (hd.s56_zpowers_le_E hs)
+    exact mem_normalizer_of_commutes fun s hs => hz.cen (hd.s56_zpowers_le_E hs)
   have hinf : zpowers d.z ⊓ zpowers z₀ = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy
-    rcases eq_one_or_eq_of_mem_zpowers_invol hz₀z₀ hy2 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz₀z₀ hy2 with h | h
     · rw [Subgroup.mem_bot]
       exact h
     · exact absurd (h ▸ hd.s56_zpowers_le_E hy1) (z0_not_mem_E h49 hd hz)
   have hord : orderOf z₀ = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hz₀z₀) (z0_ne_one' h49 hd hz)
   show Nat.card ↥(zpowers d.z ⊔ zpowers z₀ : Subgroup G) = 4
-  rw [card_sup_of_inf_eq_bot' hnorm hinf, hd.s56_card_zpowers_z, Nat.card_zpowers, hord]
+  rw [inv_card_sup hnorm hinf, hd.s56_card_zpowers_z, Nat.card_zpowers, hord]
 
 theorem card_E0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     Nat.card ↥(d.E ⊔ zpowers z₀ : Subgroup G) = 64 := by
@@ -65,18 +71,18 @@ theorem card_E0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 :
   have hz₀z₀ : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
   have hnorm : zpowers z₀ ≤ normalizer ((d.E : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm fun s hs => hz.cen hs
+    exact mem_normalizer_of_commutes fun s hs => hz.cen hs
   have hinf : d.E ⊓ zpowers z₀ = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy
-    rcases eq_one_or_eq_of_mem_zpowers_invol hz₀z₀ hy2 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz₀z₀ hy2 with h | h
     · rw [Subgroup.mem_bot]
       exact h
     · exact absurd (h ▸ hy1) (z0_not_mem_E h49 hd hz)
   have hord : orderOf z₀ = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hz₀z₀) (z0_ne_one' h49 hd hz)
-  rw [card_sup_of_inf_eq_bot' hnorm hinf, hd.A_facts.1, Nat.card_zpowers, hord]
+  rw [inv_card_sup hnorm hinf, hd.A_facts.1, Nat.card_zpowers, hord]
 
 theorem card_Zzs (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     Nat.card ↥(Zzs d z₀) = 4 := by
@@ -98,11 +104,11 @@ theorem star_x5_fix_Zzs (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀
   · rw [h]
     exact one_mem _
   · rw [h]
-    exact mem_sup_left (mem_zpowers d.z)
+    exact Subgroup.mem_sup_left (mem_zpowers d.z)
   · rw [h]
-    exact mem_sup_right (mem_zpowers z₀)
+    exact Subgroup.mem_sup_right (mem_zpowers z₀)
   · rw [h]
-    exact mul_mem (mem_sup_left (mem_zpowers d.z)) (mem_sup_right (mem_zpowers z₀))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers d.z)) (Subgroup.mem_sup_right (mem_zpowers z₀))
 
 theorem exists_Kg_of_mem_Ks {k : MulAut ↥d.s56V} (hk : k ∈ Ks d) : ∃ g ∈ Kg d, star d g = k := by
   obtain ⟨g, hg, hgk⟩ := exists_star_of_mem_Ks hk
@@ -133,7 +139,7 @@ theorem Ks_E0s_forward (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     rw [h17.2.2.1]
     exact hc
   have hgz : g ∈ normalizer ((zpowers d.z : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_comm fun s hs => ?_
+    refine mem_normalizer_of_commutes fun s hs => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
     exact (Commute.zpow_right (show Commute g d.z from Kg_comm_z h49 hd hz h10 h17 g hg) n).eq
   have hgU0 : g ∈ normalizer ((U0g d : Subgroup G) : Set G) :=
@@ -179,7 +185,7 @@ theorem star_t_mem_trivOn_top (h49 : d.Thm49Statement) (hd : d.Hyp) :
     rw [← star_t_apply h49 hd c]
     rfl
   rw [this]
-  exact mem_sup_left (hd.s56_eps_mem_E (V_le_M c.2))
+  exact Subgroup.mem_sup_left (hd.s56_eps_mem_E (V_le_M c.2))
 
 end W1
 

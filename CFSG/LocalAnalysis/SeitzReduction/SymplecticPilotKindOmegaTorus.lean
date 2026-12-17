@@ -139,7 +139,7 @@ theorem kOmega_leviTorusSp_eq_sup {k : Fin (r + 1)} {J : Finset (Fin (r + 1))}
   apply le_antisymm
   · rintro _ ⟨t, ht, rfl⟩
     rw [kOmega_diagSp_eq_rootTorusHom_mul k t]
-    refine mul_mem (mem_sup_left (rootTorusHom_mem_rootTorusSp k _)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (rootTorusHom_mem_rootTorusSp k _)) (Subgroup.mem_sup_right ?_)
     refine ⟨diagSp K r (Fin.removeNth k t), ⟨Fin.removeNth k t, ?_, rfl⟩, ?_⟩
     · rw [SetLike.mem_coe, mem_kOmegaTorusParam]
       refine kOmega_mem_leviTorusParam_of_eq_off hk (fun i hi => ?_) ht

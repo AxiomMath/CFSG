@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A702
 public import CFSG.Quasithin.H13.L32A702b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -44,7 +47,7 @@ theorem comm_eq_bot_of_T0_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) 
   have hEH : conjClosure V₂ Y ≤ H := hEUH.trans hUHH
   have hV₂U : V₂ ≤ fsuU T V := hV₂V.trans ((le_conjClosure V H).trans hUHU)
   have h2V₂ : (fsuV1 T V).relIndex V₂ = 2 := by
-    have h := relIndex_card_mul hV₁V₂
+    have h := relIndex_mul_card_of_le hV₁V₂
     rw [S14.card_V1_F4, hV2.2.2.2] at h
     omega
   have hV₂I : V₂ ⊓ I = fsuV1 T V := by
@@ -247,7 +250,7 @@ theorem comm_eq_bot_of_T0_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) 
       norm_num at hX2
     obtain ⟨e₂, he₂, he₂V⟩ := hexists hK₂2
     obtain ⟨e₃, he₃, he₃V⟩ := hexists hK₃2
-    have hIN : I ≤ Subgroup.normalizer (V₂ : Set G) := le_normalizer_of_comm' hab hV₂U hIU'
+    have hIN : I ≤ Subgroup.normalizer (V₂ : Set G) := le_normalizer_of_le_of_abelian hab hV₂U hIU'
 
     have haI : ∀ e ∈ conjClosure V₂ Y, e ∉ I → a * e ∈ I := fun e he heI => by
       obtain ⟨v, hv, i, hi, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hIN).mp (hEV₂I he)
@@ -277,7 +280,7 @@ theorem comm_eq_bot_of_T0_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) 
       have h1 : (V₂ ⊔ K₂).relIndex (conjClosure V₂ Y) = 1 := by rcases hE24 with h | h <;> omega
       exact le_antisymm hle (Subgroup.relIndex_eq_one.mp h1)
     have hK₂N : K₂ ≤ Subgroup.normalizer (V₂ : Set G) :=
-      le_normalizer_of_comm' hab hV₂U (hK₂E.trans hEU)
+      le_normalizer_of_le_of_abelian hab hV₂U (hK₂E.trans hEU)
     obtain ⟨v, hv, k, hk, he₃eq⟩ :=
       (F1.mem_sup_iff_exists_mul_of_normalizes hK₂N).mp (hEeq ▸ hK₃E he₃)
     rcases S14.mem_V2_F4 ha haV hv with hv1 | hv1 <;>

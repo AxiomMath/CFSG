@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3E27Classes
 public import Certificates.Certificate12624
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -18,23 +21,6 @@ section Main
 
 
 set_option linter.unusedSectionVars false
-
-theorem evalW_mem_closure' {m : ℕ} {G : Type*} [Group G] (g : Fin m → G)
-    (w : List (Fin m × Bool)) :
-    CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW g w ∈
-      Subgroup.closure (Set.range g) := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons x w ih =>
-    have : CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW g (x :: w) =
-        (cond x.2 (g x.1) (g x.1)⁻¹) *
-          CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW g w := by
-      simp [CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
-    rw [this]
-    refine Subgroup.mul_mem _ ?_ ih
-    cases x.2
-    · exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨x.1, rfl⟩)
-    · exact Subgroup.subset_closure ⟨x.1, rfl⟩
 
 @[irreducible] noncomputable def uu : Equiv.Perm (Fin 6156) := evalW j3tD j3tWu
 
@@ -57,10 +43,10 @@ theorem uu_comm_vv : Commute uu vv := by
   exact j3t_det.2.2
 
 theorem uu_mem : uu ∈ Subgroup.closure (Set.range j3tD) := by
-  unfold uu; exact evalW_mem_closure' _ _
+  unfold uu; exact RankThree.PartTwo.Sec8.Hering611.J3T.evalW_mem_range_closure _ _
 
 theorem vv_mem : vv ∈ Subgroup.closure (Set.range j3tD) := by
-  unfold vv; exact evalW_mem_closure' _ _
+  unfold vv; exact RankThree.PartTwo.Sec8.Hering611.J3T.evalW_mem_range_closure _ _
 
 @[expose] noncomputable def uvEl (m : ℕ) : Equiv.Perm (Fin 6156) := uu ^ (m / 3) * vv ^ (m % 3)
 
@@ -158,7 +144,7 @@ theorem fixN_zero_of_mem_D {y : Equiv.Perm (Fin 6156)}
   have hD360 : Nat.card D = 360 := j3t_derived.2
   have hfac : (Nat.card D).factorization 3 = 2 := by
     rw [hD360, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num]
-    exact factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   have hS'9 : Nat.card (S.subgroupOf D) = 3 ^ (Nat.card D).factorization 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSD).toEquiv, hS9, hfac]; norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -210,7 +196,7 @@ theorem j3_a6_threeElements_class {Q : Type*} [Group Q] (e : Q ≃* NativeSporad
       exact (map_eq_one_iff _ ψ.injective).1 (Subtype.ext h)
     exact orderOf_eq_prime h3 h1
   obtain ⟨k0, hk0, c, hc, e', he', hxeq⟩ := j3t_fusion (ψ x).2 (hord3 x hx3 hx1)
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x
+  have hcard2 := card_centralizer_of_mulEquiv ψ x
   have hcXA : c = j3tXA := by
     rcases hc with rfl | hcB
     · rfl
@@ -245,7 +231,7 @@ theorem j3_a6_threeElements_class {Q : Type*} [Group Q] (e : Q ≃* NativeSporad
     have h3 : ((ρ z : ↥j3P) : Equiv.Perm (Fin 6156)) ∈
         centralizer ({j3tXA ^ e'} : Set (Equiv.Perm (Fin 6156))) := by
       rw [Subgroup.mem_centralizer_singleton_iff]; exact h2
-    rw [CFSG.RankThree.PartTwo.KFacts.K426Rest.centralizer_pow_eq hA3 he'] at h3
+    rw [centralizer_pow_eq_of_pow_three hA3 he'] at h3
     exact h3
   have hIpperf : ⁅Ip, Ip⁆ = Ip := by
     rw [hIp, ← Subgroup.map_commutator, hperf]
@@ -265,7 +251,7 @@ theorem j3_a6_threeElements_class {Q : Type*} [Group Q] (e : Q ≃* NativeSporad
     exact (map_eq_one_iff _ ρ.injective).1 (Subtype.ext h)
   have hfix := fixN_zero_of_mem_D hyD hz1 hz3
   have hzo : orderOf ((ρ y : ↥j3P) : Equiv.Perm (Fin 6156)) = 3 := orderOf_eq_prime hz3 hz1
-  rw [CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ρ y]
+  rw [card_centralizer_of_mulEquiv ρ y]
   exact (card_cent_j3P_of_fix (ρ y).2 hzo).2 hfix
 
 end Main

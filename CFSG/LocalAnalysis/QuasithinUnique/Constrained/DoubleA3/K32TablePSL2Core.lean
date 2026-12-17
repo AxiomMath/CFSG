@@ -8,6 +8,8 @@ public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableMap
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

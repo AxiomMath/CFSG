@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Frontier
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.CardZvTwoSec
 public import CFSG.Quasithin.EmptyFaithful.SzF53MConj
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,10 +19,6 @@ namespace F53.Stellmacher.S43
 open CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem nbrs_symm {δ l : Geo H M} (h : l ∈ nbrs δ) : δ ∈ nbrs l :=
-  SimpleGraph.Adj.symm (show (graph (H ⊔ M) H M).Adj δ l from h)
 
 theorem exists_adj_of_vtype_false (hA : F53Amalgam H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     ∃ β : Geo H M, (graph (H ⊔ M) H M).Adj δ β := by
@@ -152,7 +150,7 @@ theorem Vn_eq_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) {�
   have hT := sylow_stab_inf_left hA (show μ ∈ nbrs δ from hμ)
   have hμv : vtype μ = true := vtype_true_of_adj hδ hμ
   apply le_antisymm
-  · exact iSup₂_le fun l hl => hs.Zv_le_Zv_nbr hA h26 (vtype_true_of_adj hδ hl) (nbrs_symm hl)
+  · exact iSup₂_le fun l hl => hs.Zv_le_Zv_nbr hA h26 (vtype_true_of_adj hδ hl) (S42B1.nbrs_symm hl)
   · rw [Zv_eq_conjClosure hT]
     refine conjClosure_le fun h hh z hz => ?_
     have hz' : z ∈ Vn δ := by
@@ -216,13 +214,6 @@ theorem Zv_le_stab_crit' (hA : F53Amalgam H M S) (hs : Sit43 α) (he : Even (bMi
     {α' : Geo H M} (hc : IsCritPair₁ α α') : Zv α' ≤ stab α :=
   (hs.sit_crit hA he hc).Zv_le_stab_crit hA (hs.isCritPair₁_symm hA he hc)
 
-omit [Finite G] in
-theorem relIndex_sup_of_le_normalizer {A N : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (A ⊔ N) = N.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A N h).toEquiv.symm
-
 theorem sup_Qv_edge (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) {δ l : Geo H M}
     (hδ : vtype δ = false) (hl : l ∈ nbrs δ) : Qv δ ⊔ Qv l = stab δ ⊓ stab l :=
   hss28At_of_hss26A hA h26 hs.b1 δ l hl (hs.bAt_of_vtype_false hδ)
@@ -230,13 +221,13 @@ theorem sup_Qv_edge (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
 theorem relIndex_Qv_edge (hA : F53Amalgam H M S) {δ l : Geo H M}
     (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     (Qv l).relIndex (stab δ ⊓ stab l) = 2 := by
-  have h := relIndex_Qv_inf_true hA (show δ ∈ nbrs l from nbrs_symm hl) (vtype_true_of_adj hδ hl)
+  have h := relIndex_Qv_inf_true hA (show δ ∈ nbrs l from S42B1.nbrs_symm hl) (vtype_true_of_adj hδ hl)
   rwa [inf_comm] at h
 
 theorem relIndex_Qv_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     (Qv l).relIndex (Qv δ) = 2 := by
-  have h1 := relIndex_sup_of_le_normalizer (A := Qv δ) (N := Qv l)
+  have h1 := relIndex_sup_right_of_le_normalizer (A := Qv δ) (D := Qv l)
     ((Qv_le_stab_of_mem_nbrs hA hl).trans (le_normalizer_pCoreOf 2 (stab l)))
   rw [hs.sup_Qv_edge hA h26 hδ hl] at h1
   rw [← h1]
@@ -254,3 +245,22 @@ end Sit43
 end F53.Stellmacher.S43
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.E20B
+open CosetGeom
+open CFSG.LieType.BorelTits
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem Vst_le_Vn (β : Geo H M) : Vst β ≤ Vn β := by
+  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
+  have h1 := (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn β (pCoreOf_le 2 _ hb))
+    a⁻¹).mp (Subgroup.inv_mem _ ha)
+  rw [commutatorElement_def]
+  have h2 : a * (b * a⁻¹ * b⁻¹) ∈ Vn β := Subgroup.mul_mem _ ha h1
+  simpa [mul_assoc] using h2
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.E20B

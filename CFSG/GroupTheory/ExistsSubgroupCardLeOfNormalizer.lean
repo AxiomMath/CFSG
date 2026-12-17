@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvAutRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_subgroup_card_le_of_normalizer {K : Type} [Group K] [Finite K]
   classical
   have hinn := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal ↥X
   have hc : Function.Injective (MulAut.conj : ↥X →* MulAut ↥X) :=
-    CFSG.GH74.GLS.IVK.GHInv.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   let Φ : K →* MulAut ↥X := MulAut.conjNormal
   let π : MulAut ↥X →* Outer ↥X := QuotientGroup.mk' (inner ↥X)
   let ρ : ↥L →* Outer ↥X := (π.comp Φ).comp L.subtype

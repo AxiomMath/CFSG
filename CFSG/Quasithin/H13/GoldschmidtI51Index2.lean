@@ -80,7 +80,7 @@ theorem card_index_two {Q ι : Type*} [Group Q] [Finite Q] [Fintype ι] (K : ι 
       rw [h2 a, h2 b] at h1
       have h3 : (K a).relIndex (K b) = 1 := by omega
       exact hab (le_antisymm hle (Subgroup.relIndex_eq_one.1 h3))
-    obtain ⟨q, hqi, hqj⟩ := IsConcreteLE.not_le_iff_exists.1 (hnle i j hKne)
+    obtain ⟨q, hqi, hqj⟩ := not_le_iff_exists_mem_notMem.1 (hnle i j hKne)
     have := LinearMap.congr_fun hij ⟨f q, ⟨q, rfl⟩⟩
     have h3 : (0 : ZMod 2) = 1 := by simp [e, f, hqi, hqj] at this
     exact absurd h3 (by decide)

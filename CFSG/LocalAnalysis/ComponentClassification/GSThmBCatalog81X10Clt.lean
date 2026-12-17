@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Cls
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81ConfK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -76,7 +78,7 @@ theorem tauZ_equiv_u1 {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp :
   obtain ⟨hQ, -⟩ := fixOf_conjSp_nonsquare hp hp2 hf hK A hd0 hdsq hAA hμ
   have hθα : ∀ g, MulAut.congr e c.a (proj 2 K g) = proj 2 K (conjSp 2 K A g) := fun g => by
     rw [hA, conjAut_proj]
-  have heq := L0Psp.commutator_fixOf_eq (conjSp 2 K A) hθα hQ.1
+  have heq := Cat7E6.commutator_fix_eq_map (conjSp 2 K A) hθα hQ.1
   have hL0 : Cat8.L0 K₀ c.a = (⁅fixOf c.a, fixOf c.a⁆).map (MulAut.conj : K₀ →* MulAut K₀) := by
     show ⁅Cat8.Inn K₀ ⊓ centralizer ({c.a} : Set (MulAut K₀)),
       Cat8.Inn K₀ ⊓ centralizer ({c.a} : Set (MulAut K₀))⁆ = _
@@ -93,15 +95,15 @@ theorem tauZ_equiv_u1 {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp :
     exact h.of_equiv (subgroupOfEquivOfLe hQC)
   have hQa : ∀ w ∈ c.Q, w * c.a = c.a * w := fun w hw =>
     mem_centralizer_singleton_iff.mp (hQC hw).2
-  have hIn : (Cat8.Inn K₀).Normal := ConfA.inn_normal K₀
-  have hLfix : Cat8.L0 K₀ c.a ≤ Cat8.innFix K₀ c.a := ConfA.commutator_self_le _
+  have hIn : (Cat8.Inn K₀).Normal := normal_range_conj K₀
+  have hLfix : Cat8.L0 K₀ c.a ≤ Cat8.innFix K₀ c.a := Subgroup.commutator_le_self _
   have hfixC : Cat8.innFix K₀ c.a ≤ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)) :=
     inf_le_inf_right _ le_sup_left
   have hLC := hLfix.trans hfixC
   have hLn : ∀ x ∈ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)),
       ∀ y ∈ Cat8.L0 K₀ c.a, x * y * x⁻¹ ∈ Cat8.L0 K₀ c.a := by
     intro x hx y hy
-    refine ConfA.conj_mem_commutator (fun w hw => ?_) hy
+    refine commutator_conj_mem (fun w hw => ?_) hy
     refine ⟨hIn.conj_mem _ hw.1 x, mem_centralizer_singleton_iff.mpr ?_⟩
     have hxa : x * c.a = c.a * x := mem_centralizer_singleton_iff.mp hx.2
     have hwa : w * c.a = c.a * w := mem_centralizer_singleton_iff.mp hw.2
@@ -184,7 +186,7 @@ theorem tauZ_equiv_u1 {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp :
     have hτL : c.tau ∈ Cat8.L0 K₀ c.a := by
       rw [hL0, ← hτ, ← hxt]
       exact mem_map_of_mem _ hx
-    have hτD : c.tau ∈ c.D := ⟨by rw [hc.Q_eq]; exact mem_sup_left (mem_sup_right
+    have hτD : c.tau ∈ c.D := ⟨by rw [hc.Q_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right
       (mem_zpowers _)), hτL⟩
     have hQeq : c.Q = c.D ⊔ zpowers c.a := by
       rw [hc.Q_eq, sup_eq_left.mpr (zpowers_le.mpr hτD)]

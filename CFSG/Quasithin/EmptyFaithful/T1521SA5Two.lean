@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SJ
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,24 +17,9 @@ open scoped Pointwise commutatorElement MatrixGroups
 
 variable {G : Type} [Group G]
 
-private theorem center_sl2_eq_bot_of_charTwo {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center SL(2, K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hchar : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * hchar
-  have h2 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h1)
-  subst h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrz]
-  simp
-
 private noncomputable def pslEquivSl2 (K : Type) [Field K] [CharP K 2] :
     PSL(2, K) ≃* SL(2, K) :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot_of_charTwo).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans QuotientGroup.quotientBot
 
 theorem nonempty_equiv_alt5_of_isPSL_two_two_two {X : Type} [Group X] (h : IsPSL 2 2 2 X) :
     Nonempty (X ≃* alternatingGroup (Fin 5)) := by
@@ -43,7 +29,7 @@ theorem nonempty_equiv_alt5_of_isPSL_two_two_two {X : Type} [Group X] (h : IsPSL
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by omega) hK
   have hSL : Nat.card SL(2, K) = 60 := by
-    rw [CFSG.Quasithin.SL2Model.card_SL2, hK4]
+    rw [card_specialLinear_two, hK4]
     norm_num
   obtain ⟨e5⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 K hK4 hSL
   exact ⟨(e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans
@@ -56,7 +42,7 @@ theorem nrm1521_of_psl2_borel {S L : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hL : 
     (hB : oTwoUpper (L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)) ≤
       Subgroup.normalizer (thompsonJ S : Set G)) : Nrm1521 S L :=
   ⟨oTwoUpper (L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)),
-    (oTwoUpper_le _).trans le_conjJoin, hB, oTwoUpper_oTwoUpper1521 _,
+    (oTwoUpper_le _).trans L246Double.le_conjJoin_self, hB, S15221.oTwoUpper_idem_eq _,
     fun _ _ hvN hc l hl => L21521.centralizes_of_centralizes_borel_psl2 hn hL hsyl hvN hc l hl⟩
 
 theorem centralizes_two_of_thompsonJ_le {X S L Y : Subgroup G} {p : ℕ} (hStd : Std1521 X S L)

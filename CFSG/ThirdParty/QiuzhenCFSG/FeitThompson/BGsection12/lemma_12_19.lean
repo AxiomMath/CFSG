@@ -79,7 +79,7 @@ private theorem CFSG.section12_exists_hall_betaCompl_fixed_by_sylow_derivedE
   let S : Subgroup G := section10Msigma M
   let X : Subgroup G := (Q : Subgroup D).map D.subtype
   have hD_le_E : D ≤ E := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (E := E))
+    simpa [D] using (CFSG.section15_ambientDerived_le (M := E))
   have hD_le_M : D ≤ M := hD_le_E.trans hE.1.2.1
   have hX_le_D : X ≤ D := by
     intro x hx
@@ -87,7 +87,7 @@ private theorem CFSG.section12_exists_hall_betaCompl_fixed_by_sylow_derivedE
     exact y.property
   have hX_le_M : X ≤ M := hX_le_D.trans hD_le_M
   have hD_le_Mder : D ≤ ambientDerivedSubgroup M := by
-    simpa [D] using section12_ambientDerivedSubgroup_mono (G := G) hE.1.2.1
+    simpa [D] using CFSG.section10_ambientDerivedSubgroup_le_of_le (G := G) hE.1.2.1
   have hX_le_Mder : X ≤ ambientDerivedSubgroup M := hX_le_D.trans hD_le_Mder
   have hXq : IsPGroup q.val X := by
     simpa [X] using
@@ -114,7 +114,7 @@ private theorem CFSG.section12_exists_hall_betaCompl_fixed_by_sylow_derivedE
     have hpM : p ∈ subgroupPrimeSet M := by
       have hpS_amb : p.val ∣ Nat.card (section10Msigma M) := by
         simpa [S] using hpS_dvd
-      exact section8_subgroupPrimeSet_mono (section12_Msigma_le (G := G) M) hpS_amb
+      exact section8_subgroupPrimeSet_mono (CFSG.section11_msigma_le (G := G) M) hpS_amb
     have hpσ : p ∈ section10SigmaPrimes M := by
       have hpS_amb : p.val ∣ Nat.card (section10Msigma M) := by
         simpa [S] using hpS_dvd
@@ -155,7 +155,7 @@ private theorem CFSG.section12_exists_hall_betaCompl_fixed_by_sylow_derivedE
     have hMtop : M = ⊤ := by
       apply eq_top_iff.2
       rw [← htop]
-      exact section12_Msigma_le (G := G) M
+      exact CFSG.section11_msigma_le (G := G) M
     exact hM.1 hMtop
   have hSsolv : Group.IsSolvable S :=
     IsMinCE.proper_subgroups_solvable S (lt_top_iff_ne_top.2 hSproper)
@@ -210,7 +210,7 @@ private theorem CFSG.section12_invariant_hall_fixed_by_ambientDerivedSubgroup
     have hMtop : M = ⊤ := by
       apply eq_top_iff.2
       rw [← htop]
-      exact section12_Msigma_le (G := G) M
+      exact CFSG.section11_msigma_le (G := G) M
     exact hM.1 hMtop
   have hSsolv : Group.IsSolvable S :=
     IsMinCE.proper_subgroups_solvable S (lt_top_iff_ne_top.2 hSproper)
@@ -248,7 +248,7 @@ private theorem CFSG.section12_invariant_hall_fixed_by_ambientDerivedSubgroup
     have hXπ : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ X :=
       IsPiSubgroup.of_le hX_le_D hDπ
     have hcopX : Nat.Coprime (Nat.card X) (Nat.card S) :=
-      section12_coprime_card_of_isPiSubgroup_disjoint_primes_current
+      CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
         (G := G) hXπ hSπ hσdisj
     have hXcard : Nat.card X = Nat.card (Q : Subgroup D) := by
       simpa [X] using
@@ -265,7 +265,7 @@ private theorem CFSG.section12_invariant_hall_fixed_by_ambientDerivedSubgroup
     have hLinvQ : IsInvariant (Q : Subgroup D) S L :=
       section12_isInvariant_of_le_fixedPointSubgroup_current hLfix
     obtain ⟨g, hgfix, hH_eq⟩ :=
-      proposition_1_5_c
+      CFSG.exists_mem_fixedPointSubgroup_eq_map_conj_of_isHallSubgroup_of_isInvariant
         (G := S) (A := (Q : Subgroup D)) hSsolv hcop
         (section10BetaPrimes M)ᶜ L H hLHall hHHall hLinvQ hHinvQ
     rw [hH_eq]
@@ -311,12 +311,12 @@ private theorem CFSG.section12_exists_invariant_hall_betaCompl_msigma
   let D : Subgroup G := ambientDerivedSubgroup E
   let S : Subgroup G := section10Msigma M
   have hD_le_E : D ≤ E := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (E := E))
+    simpa [D] using (CFSG.section15_ambientDerived_le (M := E))
   have hD_norm_S : D ≤ Subgroup.normalizer (S : Set G) := by
     exact hD_le_E.trans (hE.1.2.1.trans (by simpa [S] using section12_le_normalizer_msigma (M := M)))
   let _ : Subgroup.Normalizes D S := ⟨hD_norm_S⟩
   have hS_le_M : S ≤ M := by
-    simpa [S] using section12_Msigma_le (G := G) M
+    simpa [S] using CFSG.section11_msigma_le (G := G) M
   have hSproper : S ≠ ⊤ := by
     intro htop
     have hMtop : M = ⊤ := by
@@ -336,7 +336,7 @@ private theorem CFSG.section12_exists_invariant_hall_betaCompl_msigma
     intro p hp_not hp
     exact hp_not hp
   have hcop : Nat.Coprime (Nat.card D) (Nat.card S) :=
-    section12_coprime_card_of_isPiSubgroup_disjoint_primes_current
+    CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
       (G := G) hDπ hSπ hσdisj
   simpa [D, S] using
     exists_isHallSubgroup_isInvariant
@@ -354,7 +354,7 @@ public theorem CFSG.lemma_12_19
   let D : Subgroup G := ambientDerivedSubgroup E
   let S : Subgroup G := section10Msigma M
   have hD_le_E : D ≤ E := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (E := E))
+    simpa [D] using (CFSG.section15_ambientDerived_le (M := E))
   have hD_norm_S : D ≤ Subgroup.normalizer (S : Set G) := by
     exact hD_le_E.trans (hE.1.2.1.trans (by
       simpa [S] using section12_le_normalizer_msigma (M := M)))

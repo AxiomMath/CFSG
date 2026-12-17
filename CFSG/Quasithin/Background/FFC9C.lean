@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.FFC9B
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldUnipotent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -21,14 +25,6 @@ theorem cAut_one : cAut (1 : GL (Fin 2) F) = 1 := cHom.map_one
 theorem modelHom_one_right (s : ↥(StatedSL 3 F)) :
     modelHom (s, (1 : GL (Fin 2) F)) = diagAut (s : GL (Fin 3) F) := by
   rw [modelHom_apply, cAut_one, mul_one]
-
-theorem eq_one_of_mul_self_eq_one [CharP F 2] {x : F} (h : x * x = 1) : x = 1 := by
-  have h2 : (x + 1) * (x + 1) = 0 := by
-    calc (x + 1) * (x + 1) = x * x + (x + x) + 1 := by ring
-      _ = 0 := by rw [h, CharTwo.add_self_eq_zero, add_zero, CharTwo.add_self_eq_zero]
-  have h3 : x + 1 = 0 := mul_self_eq_zero.1 h2
-  calc x = x + 1 + 1 := by rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 := by rw [h3, zero_add]
 
 @[expose] def fixSubmod (E : Subgroup ↥(StatedSL 3 F)) : Submodule F (Fin 3 → F) where
   carrier := {n | ∀ s ∈ E, ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ n = n}
@@ -69,12 +65,6 @@ theorem sum_fin_two_of_ne {α : Type*} [AddCommMonoid α] (f : Fin 2 → α) {k 
   fin_cases k <;> fin_cases l <;>
     first | exact absurd rfl hkl | simp [Fin.sum_univ_two, add_comm]
 
-theorem fin_two_cases {k l : Fin 2} (hkl : k ≠ l) (j : Fin 2) : j = k ∨ j = l := by
-  fin_cases j <;> fin_cases k <;> fin_cases l <;> first | exact absurd rfl hkl | simp
-theorem mulVec_inv_mulVec_gl (S : GL (Fin 3) F) (x : Fin 3 → F) :
-    ((S⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((S : Matrix (Fin 3) (Fin 3) F) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
 theorem card_fixV_le [Finite F] [CharP F 2]
     (A' : Subgroup (↥(StatedSL 3 F) × GL (Fin 2) F)) {A : Subgroup (MulAut (PM F))}
     (hA : ∀ g ∈ A', modelHom g ∈ A) {s₀ : ↥(StatedSL 3 F)} {c₀ : GL (Fin 2) F}
@@ -92,11 +82,11 @@ theorem card_fixV_le [Finite F] [CharP F 2]
     have h01 := hcon 0 1 (by decide)
     have h10 := hcon 1 0 (by decide)
     have h00 : (c₀ : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-      apply eq_one_of_mul_self_eq_one
+      apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
       have := congrFun (congrFun hm 0) 0
       simpa [Matrix.mul_apply, Fin.sum_univ_two, h01, Matrix.one_apply] using this
     have h11 : (c₀ : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-      apply eq_one_of_mul_self_eq_one
+      apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
       have := congrFun (congrFun hm 1) 1
       simpa [Matrix.mul_apply, Fin.sum_univ_two, h10, Matrix.one_apply] using this
     apply Units.ext
@@ -134,7 +124,7 @@ theorem card_fixV_le [Finite F] [CharP F 2]
         ((((s₀ : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
           Multiplicative.toAdd v k) := by
       have h2 := congrArg (fun x => ((((s₀ : GL (Fin 3) F)⁻¹ : GL (Fin 3) F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) h
-      simp only [mulVec_inv_mulVec_gl] at h2
+      simp only [inv_mul_mulVec] at h2
       exact h2
     have h'' : (c₀ : Matrix (Fin 2) (Fin 2) F) k l • Multiplicative.toAdd v l =
         ((((s₀ : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
@@ -148,7 +138,7 @@ theorem card_fixV_le [Finite F] [CharP F 2]
     apply Multiplicative.toAdd.injective
     have hk : Multiplicative.toAdd v₁.1 k = Multiplicative.toAdd v₂.1 k := congrArg Subtype.val h
     funext j
-    rcases fin_two_cases hkl j with rfl | rfl
+    rcases mem_planes hkl j with rfl | rfl
     · exact hk
     · rw [hwl v₁.1 v₁.2, hwl v₂.1 v₂.2, hk]
   exact Nat.card_le_card_of_injective Θ hΘ

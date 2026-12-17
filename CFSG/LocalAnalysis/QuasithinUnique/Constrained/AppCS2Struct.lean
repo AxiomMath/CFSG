@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Pair
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -16,7 +17,7 @@ omit [Finite G] in
 theorem baumD_eq_of_hjoin {t : G} (hjoin : conjJoin S L = L ⊔ conjR L t) :
     baumD S L = s2I S L ⊓ s2I S (conjR L t) := by
   unfold baumD s2I
-  rw [hjoin, centralizer_sup_inf]
+  rw [hjoin, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   exact inf_inf_distrib_left _ _ _
 
 namespace Cfg2

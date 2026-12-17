@@ -5,6 +5,8 @@ public import CFSG.Sporadic.MI301Five.RowK
 public import CFSG.Sporadic.MI301.RowMax
 public import CFSG.Sporadic.MI301.LeechLayer
 public import CFSG.Monster.GMS.ExistenceBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,14 +35,14 @@ theorem exists_invertedByTwoA_five (hE : MonsterExistenceStatement G)
   obtain ⟨-, a, z, ha, -, -, -, hA, -, hgraph⟩ := hE
   obtain ⟨-, c, -, -, -, -, hord, -, hex, -⟩ := hgraph
   obtain ⟨α, β, hα, hβ, hc⟩ := hex 7
-  have hα2 : orderOf α = 2 := (orderOf_eq_of_isConj' hα).symm.trans ha
-  have hβ2 : orderOf β = 2 := (orderOf_eq_of_isConj' hβ).symm.trans ha
+  have hα2 : orderOf α = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hα).symm.trans ha
+  have hβ2 : orderOf β = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hβ).symm.trans ha
   have hαα : α * α = 1 := by rw [← pow_two, ← hα2, pow_orderOf_eq_one]
   have hββ : β * β = 1 := by rw [← pow_two, ← hβ2, pow_orderOf_eq_one]
   have hαi : α⁻¹ = α := inv_eq_of_mul_eq_one_right hαα
   have hβi : β⁻¹ = β := inv_eq_of_mul_eq_one_right hββ
   refine ⟨α * β, ?_, α, hα2, card_cent_of_isTwoACentralizer hα2 (hA α hα) hB, ?_⟩
-  · rw [orderOf_eq_of_isConj' hc, hord 7]
+  · rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc, hord 7]
     rfl
   · rw [hαi, mul_inv_rev, hαi, hβi, ← mul_assoc, hαα, one_mul]
 

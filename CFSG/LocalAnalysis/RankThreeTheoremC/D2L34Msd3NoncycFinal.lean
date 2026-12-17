@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycPair
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycFactor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem ffNoncyclicInput3_of_nodes
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   set Z := quasithinOmegaOneCenter T with hZdef
   set V := CFSG.Quasithin.conjClosure Z M with hVdef
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := CFSG.Quasithin.le_normalizer_conjClosure Z M
@@ -56,7 +57,7 @@ theorem ffNoncyclicInput3_of_nodes
       (Subgroup.centralizer_le (CFSG.Quasithin.le_conjClosure Z M)).trans
         (Subgroup.centralizer_le_normalizer _) |> fun h => inf_le_left.trans h
     exact exists_normal_order_three_of_factorization3 ctx hstr hcon hT hNT S hS hZ1 hZ2 hJ1 hJ2
-      (CFSG.AGLEmbeddingD2.Tits.MsidePrelim.normalizer_le_normalizer_quasithinOmegaOneCenter T)
+      (Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T)
       (GammaExtra.normalizer_le_normalizer_thompsonJ T) hCZ inf_le_left inf_le_right hfac'
   ·
     have hconAut := ffQuotientConstrained3 hc hstr hcon hT hNT S hS
@@ -66,12 +67,12 @@ theorem ffNoncyclicInput3_of_nodes
     obtain ⟨C₁, C₂, hdat⟩ := exists_ffPairData3 hN hGS ctx hstr hcon hT hNT hU I hMN hcard hJM
       hSyl hperm hI
     obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hF (le_refl _)
-    have hVT : V ≤ T := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    have hVT : V ≤ T := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
     have hBS : autI hU (baum T) ≤ autI hU (thompsonJ M) :=
       autI_baum_le_autI_thompsonJ hMN hT hVT hI hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
         hperm
     have hSylB : IsSylowTwoOf (autI hU (baum T)) (autI hU (thompsonJ M)) :=
-      isSylowTwoOf_of_le_of_le hSyl (autI_mono hU (thompsonJ_le_baum T)) hBS
+      H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU (C1GN.thompsonJ_le_baum T)) hBS
         (isPGroup_autI hU (hT.2.1.to_le (C1GN.baum_le T)))
     obtain ⟨B, hBM, hBN, hfac⟩ := exists_factorization_of_pairData3 hc hstr hT hNT hMN hI hcard
       hSylB hJM hdat (D := (S : Subgroup ↥(ffC M T)).map (ffC M T).subtype)

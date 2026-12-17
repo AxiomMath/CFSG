@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773a
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -39,9 +40,9 @@ theorem mem_v_of_comm_mem {s : G} (hs : s ∈ sL T L V)
         rw [show l * a⁻¹ * l⁻¹ * a⁻¹⁻¹ = a⁻¹ * (l * a * l⁻¹ * a⁻¹)⁻¹ * a⁻¹⁻¹ by group]
         exact (Subgroup.mem_normalizer_iff.mp (hSV (inv_mem ha.1)) _).mp
           (inv_mem (ha.2 l hl))⟩ }
-  have hVN : V ≤ N := fun v hv => ⟨v_le_fsuU.trans (le_conjClosure _ _) hv, fun l hl =>
+  have hVN : V ≤ N := fun v hv => ⟨L1447.V_le_U.trans (le_conjClosure _ _) hv, fun l hl =>
     mul_mem ((Subgroup.mem_normalizer_iff.mp (hLV hl) v).mp hv) (inv_mem hv)⟩
-  have hNL : L ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_conj_mem' fun l hl n hn =>
+  have hNL : L ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_conj fun l hl n hn =>
     ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure _ _ hl) n).mp hn.1,
       fun l' hl' => by
         have h1 := hn.2 (l⁻¹ * l' * l) (mul_mem (mul_mem (inv_mem hl) hl') hl)

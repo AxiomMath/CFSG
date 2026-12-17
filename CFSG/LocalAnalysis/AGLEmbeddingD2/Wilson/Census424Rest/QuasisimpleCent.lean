@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,20 +17,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.Census424Rest
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec4
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {C : Type*} [Group C] {k₁ k₂ w₁ w₂ : C}
-    (h₁ : w₁ ∈ Subgroup.center C) (h₂ : w₂ ∈ Subgroup.center C) :
-    ⁅k₁ * w₁, k₂ * w₂⁆ = ⁅k₁, k₂⁆ := by
-  have c1 : ∀ g : C, g * w₁ = w₁ * g := fun g => (Subgroup.mem_center_iff.mp h₁ g)
-  have c2 : ∀ g : C, g * w₂ = w₂ * g := fun g => (Subgroup.mem_center_iff.mp h₂ g)
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc k₁ * w₁ * (k₂ * w₂) * (w₁⁻¹ * k₁⁻¹) * (w₂⁻¹ * k₂⁻¹)
-      = k₁ * (w₁ * (k₂ * w₂) * w₁⁻¹) * k₁⁻¹ * (w₂⁻¹ * k₂⁻¹) := by group
-    _ = k₁ * (k₂ * w₂) * k₁⁻¹ * (w₂⁻¹ * k₂⁻¹) := by
-        rw [← c1 (k₂ * w₂)]; group
-    _ = k₁ * k₂ * (w₂ * k₁⁻¹ * w₂⁻¹) * k₂⁻¹ := by group
-    _ = k₁ * k₂ * k₁⁻¹ * k₂⁻¹ := by
-        rw [← c2 k₁⁻¹]; group
 
 theorem false_of_mem_thetaComponents_of_quasisimple {C : Type} [Group C] [Finite C]
     (hC : CFSG.IsQuasisimple C) {z : C} (hz : z ∈ Subgroup.center C) (hz3 : orderOf z = 3)
@@ -73,7 +60,7 @@ theorem false_of_mem_thetaComponents_of_quasisimple {C : Type} [Group C] [Finite
       rintro g ⟨g₁, -, g₂, -, rfl⟩
       obtain ⟨k₁, hk₁, w₁, hw₁, rfl⟩ := hsurj g₁
       obtain ⟨k₂, hk₂, w₂, hw₂, rfl⟩ := hsurj g₂
-      rw [commutatorElement_mul_central hw₁ hw₂, commutatorElement_def]
+      rw [commutatorElement_mul_center hw₁ hw₂, commutatorElement_def]
       exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
     have hKtop : K = ⊤ := by
       rw [eq_top_iff]

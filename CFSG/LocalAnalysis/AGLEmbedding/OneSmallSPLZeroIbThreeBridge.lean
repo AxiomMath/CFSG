@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroAb
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroThreeSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +137,7 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
     D1OneSmallData.exists_torus_altSix_period h3 hd hA6 hz
   have htM : t ∈ M := htK.2
   set tb := mk ⟨t, htM⟩ with htb
-  have htXb := mem_normalizer_barM htM htX
+  have htXb := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX
   have hlineb := not_mem_normalizer_line_barM hXexp htM htX hline
   have hXcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
     intro x hx y hy
@@ -147,7 +149,7 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
     simp only [mul_inv_rev, inv_inv] at h3'
     exact h3'.symm
   have hXel : IsElemAbelian 3 X := ⟨⟨⟨fun a b => Subtype.ext (hXcomm a a.2 b b.2)⟩⟩, hXexp⟩
-  have hXbel : IsElemAbelian 3 Xb := isElemAbelian_barM_of hXel
+  have hXbel : IsElemAbelian 3 Xb := isElemAbelian_barM_of_isElemAbelian hXel
   have hXbcard : Nat.card Xb = 9 := (card_barM_of_elem hp3 (by norm_num) hXM hXel).trans hX9
   have hzbp : zb ^ 3 = 1 := by
     rw [hzb, ← map_pow]
@@ -162,7 +164,7 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
     exact Subtype.ext
       (Subgroup.mem_centralizer_singleton_iff.mp (hXz (Subgroup.mem_subgroupOf.mp hxX)))
   have hzbC : zb ∈ Subgroup.centralizer (Xb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    CFSG.LocalAnalysis.ComponentInitial.mem_centralizer_of_le_centralizer_singleton hXbz
+    cKind_mem_centralizer hXbz
   have hzbX : zb ∉ Xb :=
     mk_not_mem_barM_of_commute hp3 (by norm_num) hXexp hzM hz3 (hd.d1LiftX_facts hz).1 hXz
   have hzb1 : zb ≠ 1 := fun h => hzbX (h ▸ Xb.one_mem)
@@ -176,7 +178,7 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
   have hE3 : 3 ≤ CFSG.Open.pRank 3 E :=
     hX2.trans_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self _)
       (CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers Xb hzbp hzb1 hzbC
-        (zpowers_inf_eq_bot_of_not_mem' hp3 hzbord hzbX)))
+        (zpowers_inf_eq_bot_of_notMem hp3 hzbord hzbX)))
   have hr : CFSG.Open.pRank 3 (H ⊓ M) ≤ 3 := hd.pRank_le_three_of_le_H inf_le_left
   have hB : CFSG.Open.pRank 3 (barM M (H ⊓ M)) ≤ 3 :=
     (pRank_barM_le hp3 (by norm_num) M (H ⊓ M) inf_le_right).trans hr
@@ -195,7 +197,7 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
     fun Lb => ∃ L' : Subgroup G, IsWeakSBlock M S L' ∧ barM M L' = Lb with hBdef
   have hBt2 : ∀ Lb, B Lb → tb ^ 2 ∈ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨L', hL', rfl⟩
-    have h2 := mem_normalizer_barM (M.pow_mem htM 2)
+    have h2 := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM (M.pow_mem htM 2)
       (D1PhaseThree.sq_mem_normalizer_of_coprime h3 hB3 hr hL' htK hcop)
     have : tb ^ 2 = mk ⟨t ^ 2, M.pow_mem htM 2⟩ := by
       rw [htb, ← map_pow]

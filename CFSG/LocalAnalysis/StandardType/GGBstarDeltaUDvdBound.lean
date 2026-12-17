@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUDvdBoundLift
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitary
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -51,12 +52,12 @@ theorem ggBstarBoundDelta_unitary [Finite K]
   have hq : ¬(d = 3 ∧ 2 ^ n = 2) := fun ⟨h1, _⟩ => by omega
   have := Fact.mk hp
   have : CharP K 2 := h.charP
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
   have hZ : ψ.ker = Subgroup.center L' :=
-    BstarDesc.ker_eq_center hψ hker (TableBUE.center_proj_eq_bot hK hd hdq)
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TableBUE.center_proj_eq_bot hK hd hdq)
   set δ := BstarDesc.descAut hψ hZ with hδ
   have hδinj := BstarDesc.descAut_injective hψ hZ hL
   have hAge : p ^ (d - 2) ≤ Nat.card A := by

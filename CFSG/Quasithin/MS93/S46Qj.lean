@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 import CFSG.Quasithin.MS93.S4AM
 import CFSG.Quasithin.MS93.S4AEA
 import CFSG.Quasithin.Background.SmithA36
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +92,7 @@ theorem normalizer_sStar_le_stabilizer_ln01 :
     rw [hC]
     exact Submodule.mem_map_of_mem hx
   have hmem' : (n : Matrix (Fin 3) (Fin 3) F) *ᵥ x ∈ (ln01 : Submodule F (Fin 3 → F)) := by
-    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] using hmem
+    simpa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
   exact hmem'
 
 theorem mem_qLn_of_fix {g : SL3 F}
@@ -112,7 +116,7 @@ theorem mem_qLn_of_fix {g : SL3 F}
     Matrix.tail_cons] at h00 h10 h20 h01 h11 h21
   rw [h00, h10, h20, h01, h11, h21] at hdet
   have h22 : (g : Matrix (Fin 3) (Fin 3) F) 2 2 = 1 := by linear_combination hdet
-  rw [mem_qLn_iff_uniTri]
+  rw [ML3.mem_qLn_iff_uniTri]
   refine ⟨(g : Matrix (Fin 3) (Fin 3) F) 0 2, (g : Matrix (Fin 3) (Fin 3) F) 1 2, ?_⟩
   apply Subtype.ext
   rw [coe_uniTri]
@@ -171,7 +175,7 @@ theorem le_qLn_of_normal [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) {N : Sub
   simp only [coe_mul_SL3, ← Matrix.mulVec_mulVec,
     rootElt_mulVec (show (1 : Fin 3) ≠ 0 by decide), uniTri_mulVec] at hv
   simp at hv
-  rw [mem_qLn_iff_uniTri]
+  rw [ML3.mem_qLn_iff_uniTri]
   exact ⟨b, c, by rw [hv]⟩
 
 theorem eq_qLn_of_card [Finite F] {A : Subgroup (SL3 F)} (hA : A ≤ sStar)
@@ -188,8 +192,8 @@ theorem eq_qLn_of_card [Finite F] {A : Subgroup (SL3 F)} (hA : A ≤ sStar)
       rw [uniTri_mulVec] at h1
       have h1' : c * x 2 = 0 := by simpa using h1
       have hc : c = 0 := (mul_eq_zero.mp h1').resolve_right hx2
-      exact mem_qPt_iff_uniTri.mpr ⟨a, b, by rw [hc]⟩
-    have hAeq : A = qPt := Subgroup.eq_of_le_of_card_ge hAP (by rw [card_qPt, hcA])
+      exact ML3.mem_qPt_iff_uniTri.mpr ⟨a, b, by rw [hc]⟩
+    have hAeq : A = qPt := Subgroup.eq_of_le_of_card_ge hAP (by rw [AS.card_qPt, hcA])
     rw [hAeq, fixN_qPt, Module.natCard_eq_pow_finrank (K := F), finrank_pt0, pow_one] at hcf
     have : Nat.card F < Nat.card F ^ 2 := by nlinarith
     omega
@@ -209,8 +213,8 @@ theorem eq_qLn_of_card [Finite F] {A : Subgroup (SL3 F)} (hA : A ≤ sStar)
     have h0 := congrFun (he1 _ hg) 0
     rw [uniTri_mulVec] at h0
     simp at h0
-    exact mem_qLn_iff_uniTri.mpr ⟨b, c, by rw [h0]⟩
-  exact Subgroup.eq_of_le_of_card_ge hAL (by rw [card_qLn, hcA])
+    exact ML3.mem_qLn_iff_uniTri.mpr ⟨b, c, by rw [h0]⟩
+  exact Subgroup.eq_of_le_of_card_ge hAL (by rw [ML3.card_qLn, hcA])
 
 end Stabilizer
 
@@ -281,38 +285,6 @@ section Kernel
 
 variable {G : Type} [Group G]
 
-theorem exists_pow_mem_of_mem_sup {L T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsPGroup 2 T) {m : G} (hm : m ∈ L ⊔ T) :
-    ∃ k : ℕ, m ^ 2 ^ k ∈ L := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left L T hT] at hm
-  obtain ⟨l, hl, t, ht, rfl⟩ := hm
-  obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
-  have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have key : ∀ j : ℕ, (l * t) ^ j * (t ^ j)⁻¹ ∈ L := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have e : (l * t) ^ (j + 1) * (t ^ (j + 1))⁻¹ =
-          ((l * t) ^ j * (t ^ j)⁻¹) * (t ^ j * l * (t ^ j)⁻¹) := by
-        rw [pow_succ, pow_succ]
-        generalize (l * t) ^ j = X
-        generalize t ^ j = Y
-        group
-      rw [e]
-      refine L.mul_mem ih ?_
-      have htj : t ^ j ∈ Subgroup.normalizer (L : Set G) := hT (T.pow_mem ht j)
-      exact (Subgroup.mem_normalizer_iff.mp htj l).mp hl
-  refine ⟨k, ?_⟩
-  have := key (2 ^ k)
-  rwa [hk', inv_one, mul_one] at this
-
-theorem relIndex_mul_card_inf' (H K : Subgroup G) :
-    H.relIndex K * Nat.card ↥(H ⊓ K) = Nat.card ↥K := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective,
-    mul_comm]
-  exact (H.subgroupOf K).card_mul_index
-
 variable [Finite G]
 
 theorem ker_le_pCore_of_surjective_sl3 {L : Subgroup G}
@@ -335,7 +307,7 @@ theorem ker_le_pCore_of_surjective_sl3 {L : Subgroup G}
     have h1 : αb z = 1 := (MonoidHom.mem_ker).1 (htop ▸ Subgroup.mem_top z)
     rw [hz, map_eq_one_iff e e.injective] at h1
     exact one_ne_zero ((rootElt_eq_one_iff (by decide) 1).mp h1)
-  have hcen : αb.ker ≤ Subgroup.center _ := le_center_of_isQuasisimple hQ hne
+  have hcen : αb.ker ≤ Subgroup.center _ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
   have hodd : ∀ z ∈ αb.ker, Odd (orderOf z) := by
     intro z hz
     have hzc := hcen hz
@@ -369,7 +341,7 @@ theorem ker_le_pCore_of_surjective_sl3 {L : Subgroup G}
     have hzm : orderOf z ∣ m := orderOf_dvd_of_pow_eq_one (by rw [← hw, hw1])
     exact Odd.of_dvd_nat hm hzm
   have hinj := SmithA36.injective_of_isQuasisimple_statedSL hQ (m := 2) le_rfl
-    (SmithA36.ringChar_eq_two_of_card hF) (MulEquiv.refl _) hαbs hodd
+    (exc_ringChar_two hF) (MulEquiv.refl _) hαbs hodd
   intro l hl
   have h1 : αb (QuotientGroup.mk l) = αb 1 := by
     rw [map_one]
@@ -384,11 +356,11 @@ theorem inf_centralizer_Uq_eq (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     M ⊓ Subgroup.centralizer (Uq M T L : Set G) = pCoreOf 2 M := by
   obtain ⟨⟨n, hn⟩, hφs, -, -, hnat⟩ := hφ
   have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  refine le_antisymm ?_ (le_inf (pCoreOf_le' M) (pCoreOf_le_centralizer_Uq h))
+  refine le_antisymm ?_ (le_inf (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) (S38H.pCoreOf_le_centralizer_Uq h))
   have hKn : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (Uq M T L : Set G) :
       Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hKn ?_
   set ψ : ↥L →* SL3 F := (toSL3 φ).comp (Subgroup.inclusion h.L_le)
   have hψs : Function.Surjective ψ := fun y => by
@@ -398,7 +370,7 @@ theorem inf_centralizer_Uq_eq (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     rw [e1, hℓ, MulEquiv.symm_apply_apply]
   have hker := ker_le_pCore_of_surjective_sl3 h.quasisimple hF hψs
   rintro ⟨k, hkM, hkC⟩
-  obtain ⟨a, ha⟩ := exists_pow_mem_of_mem_sup (h.le.trans h.le_normalizer) h.isPGroup
+  obtain ⟨a, ha⟩ := pow_two_mem_of_sup (h.le.trans h.le_normalizer) h.isPGroup
     (h.eq_sup ▸ hkM)
   have hkaC : k ^ 2 ^ a ∈ Subgroup.centralizer (Uq M T L : Set G) := Subgroup.pow_mem _ hkC _
   have hψ1 : ψ ⟨k ^ 2 ^ a, ha⟩ = 1 := by
@@ -490,18 +462,18 @@ theorem qjInfo_of_card {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h :
       Subgroup.mem_subgroupOf.mpr (le_sup_left (b := SL) (Subgroup.mem_subgroupOf.mp ht))).trans
         hle
   have hTC : T ⊓ Subgroup.centralizer (U : Set G) = pCoreOf 2 M := by
-    refine le_antisymm (fun t ht => ?_) (le_inf h.pCore_le (pCoreOf_le_centralizer_Uq h))
+    refine le_antisymm (fun t ht => ?_) (le_inf h.pCore_le (S38H.pCoreOf_le_centralizer_Uq h))
     rw [← hK]
     exact ⟨h.le ht.1, ht.2⟩
   have hcA : Nat.card A = Nat.card F ^ 2 := by
     have h1 := card_natImage_mul hnat h.le
     rw [hTC] at h1
-    have h2 := relIndex_mul_card_inf' (pCoreOf 2 M) T
+    have h2 := relIndex_mul_card_inf (pCoreOf 2 M) T
     rw [inf_eq_left.mpr h.pCore_le, hT] at h2
     rw [hA_eq, Subgroup.card_map_of_injective hcinj]
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
   have hcU : Nat.card ↥(U ⊓ Subgroup.centralizer (T : Set G)) = Nat.card F ^ 2 := by
-    have h1 := relIndex_mul_card_inf' (U ⊓ Subgroup.centralizer (T : Set G)) U
+    have h1 := relIndex_mul_card_inf (U ⊓ Subgroup.centralizer (T : Set G)) U
     rw [inf_eq_left.mpr inf_le_left, hU, card_eq_of_natural hnat] at h1
     have hq : 0 < Nat.card F := Nat.card_pos
     have h2 : Nat.card F * Nat.card ↥(U ⊓ Subgroup.centralizer (T : Set G)) =
@@ -578,8 +550,8 @@ theorem qjInfo_of_card {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h :
     have hcX : Nat.card ↥(U ⊓ Subgroup.centralizer (X : Set G)) =
         Nat.card ↥(U ⊓ Subgroup.centralizer (T : Set G)) := by
       rw [card_inf_centralizer_eq hnat hXM, card_inf_centralizer_eq hnat h.le, hnatX]
-    have h1 := relIndex_mul_card_inf' (U ⊓ Subgroup.centralizer (X : Set G)) U
-    have h2 := relIndex_mul_card_inf' (U ⊓ Subgroup.centralizer (T : Set G)) U
+    have h1 := relIndex_mul_card_inf (U ⊓ Subgroup.centralizer (X : Set G)) U
+    have h2 := relIndex_mul_card_inf (U ⊓ Subgroup.centralizer (T : Set G)) U
     rw [inf_eq_left.mpr inf_le_left] at h1 h2
     rw [hU] at h2
     rw [hcX] at h1

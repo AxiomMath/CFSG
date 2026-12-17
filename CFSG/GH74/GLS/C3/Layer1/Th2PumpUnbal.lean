@@ -35,6 +35,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Prop43
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 public import CFSG.GH74.GLS.Stage2.Signalizer.SDWr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -75,7 +77,7 @@ theorem exists_oddNormal_fixed
       exact ⟨h1.symm, h2.symm⟩
   set W : Subgroup G := pPrimeCoreOf 2 Zxy with hWdef
   set N₁ : Subgroup G := Zxy ⊓ normalizer (K : Set G) with hN₁
-  have hWZ : W ≤ Zxy := TwoThin.pPrimeCoreOf_le Zxy
+  have hWZ : W ≤ Zxy := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Zxy
   have hWM : W ≤ M₀ := hWN
   have hWN₁ : W ≤ N₁ := fun w hw => ⟨hWZ hw, hWN hw⟩
   have hlift : ∀ kb : kBar K, Back.actHom hLn ⟨y, hyN⟩ kb = kb →
@@ -108,7 +110,7 @@ theorem exists_oddNormal_fixed
       Subgroup.card_map_dvd (W.subgroupOf M₀) (Back.actHom hLn)
     have h2 : Nat.card ↥(W.subgroupOf M₀) = Nat.card ↥W :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWM).toEquiv
-    exact Odd.of_dvd_nat (by rw [h2]; exact TwoThin.card_pPrimeCoreOf_odd Zxy) h1
+    exact Odd.of_dvd_nat (by rw [h2]; exact Stage2.Signalizer.L52Two.odd_card_O Zxy) h1
   have hWbot : actImg hLn W ≠ ⊥ := by
     intro hbot
     apply hWnot
@@ -127,7 +129,7 @@ theorem exists_oddNormal_fixed
     intro a b hab
     have h1 : MulAut.conj (a * b⁻¹) = (1 : MulAut (kBar K)) := by
       rw [map_mul, map_inv, hab, mul_inv_cancel]
-    have h2 : a * b⁻¹ = 1 := conj_injective_of_center_bot hcen (h1.trans (map_one _).symm)
+    have h2 : a * b⁻¹ = 1 := conj_injective_of hcen (h1.trans (map_one _).symm)
     exact mul_inv_eq_one.1 h2
   exact IVK.Proofs2.exists_normal_odd_fixed hinj
     (fun w hw => IVK.Proofs2.mem_innAut_of_odd_orderOf hF hfm e0 hw)
@@ -233,13 +235,13 @@ theorem locUnbal_of_oddNormal {u y : G} {M : Subgroup G} (hu2 : orderOf u = 2) (
         Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2'
       exact orderOf_eq_one_iff.1 h3
     have hO : (a : G) ∈ pPrimeCoreOf 2 (centralizer ({u} : Set G)) :=
-      Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hgP, (QuotientGroup.eq_one_iff _).1 hzz1⟩
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hgP, (QuotientGroup.eq_one_iff _).1 hzz1⟩
     have hodd2 : Odd (orderOf (a : G)) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({u} : Set G))) (Subgroup.orderOf_dvd_natCard _ hO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({u} : Set G))) (Subgroup.orderOf_dvd_natCard _ hO)
     rw [hao] at hodd2
     exact absurd hodd2 (by decide)
   have hZhle : Zh ≤ pPrimeCoreOf 2 (centralizer ({u, y} : Set G)) :=
-    Stage2.Bender.Thm2.le_pPrimeCoreOf_of_normal_odd hZhX hnorm hZhodd
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' hZhX hnorm hZhodd
   have hwZh : (c : G) ∈ Zh := (hmem _).2 ⟨c.2, by simpa [hcπ] using hzZ, mem_centralizer_singleton_iff.2 hcy⟩
   have hwc : (c : G) ∈ centralizerSection M (pPrimeCoreOf 2 M) := hle (hZhle hwZh)
   have hmP' : (mP : G) ∈ M := Subgroup.mem_subgroupOf.mp hmP
@@ -248,7 +250,7 @@ theorem locUnbal_of_oddNormal {u y : G} {M : Subgroup G} (hu2 : orderOf u = 2) (
       change TwoThin.barMk ↥(centralizer ({u} : Set G)) mP = TwoThin.barMk ↥(centralizer ({u} : Set G)) c
       rw [hmz, hcπ]
     rw [QuotientGroup.eq] at h1
-    exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨(mP⁻¹ * c).2, h1⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(mP⁻¹ * c).2, h1⟩
   have hoP : ((mP⁻¹ * c : ↥(centralizer ({u} : Set G))) : G) ∈ (centralizer ({u} : Set G)) := (mP⁻¹ * c).2
   have hoN : ((mP⁻¹ * c : ↥(centralizer ({u} : Set G))) : G) ∈ normalizer (M : Set G) := mem_normalizer_K_of_KN hMN hoP
   have hocs : ((mP⁻¹ * c : ↥(centralizer ({u} : Set G))) : G) ∈ centralizerSection M (pPrimeCoreOf 2 M) := by
@@ -275,12 +277,12 @@ theorem locUnbal_of_oddNormal {u y : G} {M : Subgroup G} (hu2 : orderOf u = 2) (
   have hmO : (mP : G) ∈ pPrimeCoreOf 2 M :=
     mem_pPrimeCoreOf_of_commutators hMcen hmP' hmcs.2.2
   have hOMP : pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 (centralizer ({u} : Set G)) :=
-    Stage2.Bender.Thm2.le_pPrimeCoreOf_of_normal_odd
-      ((TwoThin.pPrimeCoreOf_le M).trans hM.1)
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf'
+      ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M).trans hM.1)
       (fun g hg n hn => (Subgroup.mem_normalizer_iff.1
         (TwoThin.mem_normalizer_pPrimeCoreOf (mem_normalizer_K_of_KN hMN hg)) n).1 hn)
-      (TwoThin.card_pPrimeCoreOf_odd M)
-  obtain ⟨hxM, hmπ⟩ := Back.Setup91.mem_pPrimeCoreOf_iff.1 (hOMP hmO)
+      (Stage2.Signalizer.L52Two.odd_card_O M)
+  obtain ⟨hxM, hmπ⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (hOMP hmO)
   apply hz1
   rw [← hmz]
   exact (QuotientGroup.eq_one_iff _).2 hmπ
@@ -316,7 +318,7 @@ theorem exists_oddNormal_bar {x u y : G} {K M : Subgroup G}
   have hφb : Function.Bijective φ :=
     hφs.bijective_of_nat_card_le (Nat.card_congr eΛ.toEquiv).ge
   have hyX : y ∈ normalizer ((K ⊓ (centralizer ({u} : Set G)) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hyK (Subgroup.le_normalizer hyP)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyK (Subgroup.le_normalizer hyP)
   have hyΛ : ∀ a ∈ Λ, y * a * y⁻¹ ∈ Λ := fun a ha =>
     TwoThin.conj_mem_of_unique_isPCompIn hΛ.pc hΛ.uniq hyX ha
   have hyΛN : y ∈ normalizer (Λ : Set G) := by
@@ -425,10 +427,10 @@ theorem exists_oddNormal_bar {x u y : G} {K M : Subgroup G}
     rw [this]
     exact hW'n _ hφf _ hφn
   have hZ₁le : Z₁ ≤ pPrimeCoreOf 2 F :=
-    Stage2.Bender.Thm2.le_pPrimeCoreOf_of_normal_odd hZ₁F hZ₁n hZ₁odd
-  refine ⟨pPrimeCoreOf 2 F, ?_, TwoThin.card_pPrimeCoreOf_odd F, ?_, ?_, ?_⟩
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' hZ₁F hZ₁n hZ₁odd
+  refine ⟨pPrimeCoreOf 2 F, ?_, Stage2.Signalizer.L52Two.odd_card_O F, ?_, ?_, ?_⟩
   · intro z hz
-    have := TwoThin.pPrimeCoreOf_le F hz
+    have := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le F hz
     rw [hF] at this
     exact (Subgroup.mem_inf.1 this).1
   · intro hbot
@@ -439,7 +441,7 @@ theorem exists_oddNormal_bar {x u y : G} {K M : Subgroup G}
     rw [hbot] at this
     exact this
   · intro z hz
-    have := TwoThin.pPrimeCoreOf_le F hz
+    have := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le F hz
     rw [hF] at this
     exact (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 this).2).symm
   · intro c hc hcy z hz
@@ -450,7 +452,7 @@ theorem exists_oddNormal_bar {x u y : G} {K M : Subgroup G}
       Subgroup.mem_normalizer_iff_map_conj_eq.2 (map_conj_bar_of_normalizes hc hcN)
     have hgF : sbar c hc ∈ normalizer ((F : Subgroup _) : Set _) := by
       rw [hF]
-      exact Th2.mem_normalizer_inf' hgS (Subgroup.le_normalizer hgy)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgS (Subgroup.le_normalizer hgy)
     have hgZ := TwoThin.mem_normalizer_pPrimeCoreOf hgF
     exact (Subgroup.mem_normalizer_iff.1 hgZ z).1 hz
 

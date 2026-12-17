@@ -1,6 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,32 +32,11 @@ theorem eq_bot_of_le_commutator {Q : Type*} [Group Q] [Finite Q] {N B : Subgroup
       exact h.trans (Subgroup.commutator_mono ih le_sup_left)
   exact le_bot_iff.1 (hn ▸ key n)
 
-theorem isPGroup_two_of_mul_self_eq_one {Q : Type*} [Group Q] {N : Subgroup Q}
-    (h : ∀ n ∈ N, n * n = 1) : IsPGroup 2 N := by
-  intro g
-  have h2 : (g : N) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa [pow_two] using h g g.2
-  exact ⟨1, by simpa using h2⟩
-
-theorem le_normalizer_of_conj_mem {Q : Type*} [Group Q] {N B : Subgroup Q}
-    (h : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N) : B ≤ Subgroup.normalizer N := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h b hb n, fun hn => ?_⟩
-  have := h b⁻¹ (B.inv_mem hb) _ hn
-  simpa [mul_assoc] using this
-
 end Abstract
 
 section CommOn
 
 variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem two_nsmul_eq_zero' (w : V) : w + w = 0 := by
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) w, this, zero_smul]
 
 theorem sub_mem_commOn {ρ : Representation (ZMod 2) G V} {A : Subgroup G}
     {U : Submodule (ZMod 2) V} {a : G} (ha : a ∈ A) {u : V} (hu : u ∈ U) :
@@ -163,18 +147,18 @@ theorem commOn_commOn_eq [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Su
         have : (ρ l (ρ l v) - v) - (ρ l (ρ l v - v) - (ρ l v - v)) =
             (ρ l v + ρ l v) - (v + v) := by
           rw [map_sub]; abel
-        rw [this, two_nsmul_eq_zero', two_nsmul_eq_zero', sub_zero]
+        rw [this, f2_add_self, f2_add_self, sub_zero]
       rw [e]; exact h2
   have hNsq : ∀ n ∈ N, n * n = 1 := by
     rintro _ ⟨⟨l, hlS⟩, hl, rfl⟩
     exact hsq l hl hlS
-  have hNp : IsPGroup 2 N := isPGroup_two_of_mul_self_eq_one hNsq
+  have hNp : IsPGroup 2 N := isPGroup_of_mul_self hNsq
   have hBp : IsPGroup 2 B := by
     have := hA2
     exact ((IsElementaryAbelian.isPGroup 2 A).of_equiv
       (Subgroup.subgroupOfEquivOfLe hAS).symm).map τ
   have hBN : B ≤ Subgroup.normalizer N := by
-    refine le_normalizer_of_conj_mem ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
     rintro _ ⟨t, ht, rfl⟩ _ ⟨s, hs, rfl⟩
     refine ⟨t * s * t⁻¹, ?_, by simp [map_mul]⟩
     exact (Subgroup.mem_normalizer_iff.1 (hAL ht) _).1 hs

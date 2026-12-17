@@ -6,6 +6,7 @@ public import TauCeti.InformationTheory.Coding.DirectSum
 
 import CFSG.RankThree.OrthogonalInvolutions.DicksonReflect
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -233,7 +234,7 @@ theorem polar_single_inr_apply (i : Fin n) (v : V n) :
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-private lemma rotation_invOf_Q_single (k : Fin n ⊕ Fin n) :
+public lemma rotation_invOf_Q_single (k : Fin n ⊕ Fin n) :
     ⅟(Q n (Pi.single k 1)) = 1 := by
   rw [invOf_eq_inv, Q_single, inv_one]
 

@@ -44,3 +44,15 @@ theorem commV_inf_fixV_eq_bot_of_odd_card (hV : ∀ v : V, v ^ 2 = 1) (P : Subgr
   exact Subgroup.mem_bot.2 (by rw [← hc, ← hNc, h1])
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6.Diag.Bound
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem commV_inf_fixV_eq_bot_of_odd (hV : ∀ v : V, v ^ 2 = 1) (P : Subgroup (MulAut V))
+    [Finite P] (hodd : Odd (Nat.card P)) : commV P ⊓ fixV P = ⊥ :=
+  CFSG.Quasithin.commV_inf_fixV_eq_bot_of_odd_card hV P hodd
+
+end CFSG.CGT.PushingUpLit.CGT6.Diag.Bound

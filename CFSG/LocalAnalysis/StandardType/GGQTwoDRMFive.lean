@@ -81,7 +81,7 @@ theorem ggQTwoRMInputOn_five_of_inputs (hTBF : GGTBFixInput) (hWI : GGNbrInnerWe
       rw [ggAutomizerJoin_singleton]
       exact le_sup_right
     rwa [← heq] at hK'le
-  · obtain ⟨K₁, hK₁mem⟩ := Finset.nonempty_iff_ne_empty.mpr h𝒦
+  · obtain ⟨K₁, hK₁mem⟩ := Finset.ne_empty_iff_nonempty.mp h𝒦
     obtain ⟨y₁, hK₁nbr⟩ := hsetK.2 K₁ hK₁mem
     have htype1 := qtwoD5_join_type hTBF hWI hcfg.1 hBs hcardJoin.le hK₁nbr
     have hW1le : ggAutomizer L Bs ⊔ ggAutomizer K₁ Bs ≤ ggAutomizerJoin L Bs 𝒦 := by

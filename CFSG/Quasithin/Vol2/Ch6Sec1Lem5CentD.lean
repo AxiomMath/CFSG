@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5C
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QJ
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Cases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,43 +17,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup_ch615 {T N : Subgroup G} (hT : IsPGroup 2 T)
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ T)
-    (hodd : Odd (orderOf x)) : x ∈ N := by
-  have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N T hTN] at hx'
-  obtain ⟨k, hk, t, ht, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨e, he⟩ := hT ⟨t, ht⟩
-  have ht2 : t ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  obtain ⟨y', hy', hpow⟩ := pow_mul_mem_of_mem_normalizer hk (hTN ht) (2 ^ e)
-  rw [ht2, mul_one] at hpow
-  refine B6.mem_of_pow_mem_of_coprime (k := 2 ^ e) (hpow ▸ hy') ?_
-  exact Nat.Coprime.pow_right e (Nat.coprime_two_right.mpr hodd)
-
-omit [Finite G] in
-theorem le_normalizer_of_le_centralizer_ch615 {X Z : Subgroup G}
-    (h : X ≤ Subgroup.centralizer (Z : Set G)) : X ≤ Subgroup.normalizer (Z : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have e : g * z * g⁻¹ = z ∨ z ∉ Z := by
-    by_cases hz : z ∈ Z
-    · left
-      rw [← Subgroup.mem_centralizer_iff.mp (h hg) z hz, mul_inv_cancel_right]
-    · right; exact hz
-  constructor
-  · intro hz
-    rcases e with e | e
-    · rw [e]; exact hz
-    · exact absurd hz e
-  · intro hz
-    have hz' : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ ∈ Z := by
-      rw [← Subgroup.mem_centralizer_iff.mp (h (Subgroup.inv_mem _ hg)) _ hz,
-        mul_inv_cancel_right]
-      exact hz
-    simpa [mul_assoc] using hz'
 
 namespace Cx615B
 
@@ -82,16 +48,16 @@ theorem le_pCoreOf_of_le_commutator_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
     exact hCZ.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left))
   have hCW : C ≤ Subgroup.normalizer (W : Set G) :=
     le_normalizer_commutator_ch6 (le_normalizer_of_le_centralizer_ch615 hCZ) hCL
-  have hCKW : C ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_ch6 hCW
+  have hCKW : C ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_of_le_normalizer hCW
   have hZT : Z ≤ Subgroup.centralizer (T : Set G) :=
     (Subgroup.closure_le _).mpr fun x hx => hx.1.2
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := Subgroup.le_centralizer_iff.mp hZT
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.T_le.trans h.normal
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
     le_normalizer_commutator_ch6 (le_normalizer_of_le_centralizer_ch615 hTZ) hTL
-  have hTKW : T ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_ch6 hTW
+  have hTKW : T ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_of_le_normalizer hTW
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := Subgroup.normalizer_commutator_ge_right Z L
-  have hLKW : L ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_ch6 hLW
+  have hLKW : L ≤ Subgroup.normalizer (KW : Set G) := le_normalizer_centralizer_of_le_normalizer hLW
   have hWL : ⁅W, L⁆ ≠ ⊥ := by
     intro hWL
     apply c.ZL
@@ -113,7 +79,7 @@ theorem le_pCoreOf_of_le_commutator_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
     (Subgroup.commutator_mono c.ZV le_rfl).trans
       (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans c.V_facts.2.1))
   have hJ : thompsonJ T ≤ (T ⊓ L) ⊔ KW := by
-    refine GammaExtra.thompsonJ_le fun A hA a ha => ?_
+    refine Setup.Campbell.thompsonJ_le_of_forall fun A hA a ha => ?_
     obtain ⟨s, hs, has⟩ := hS.exists_mul_of_isMaxElemAbelian hVR c.V_facts.2.1 hc hA ha
     have has' : a * s⁻¹ ∈ KW :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (hWV.trans hVR)) has
@@ -142,7 +108,7 @@ theorem le_pCoreOf_of_le_commutator_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
     mem_of_odd_of_mem_sup_ch615 hT2 hTKW (hCKT hy) hyo
   have hHC : H ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_ch6 (le_normalizer_conjClosure _ _) hg⟩
+      ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of_le_normalizer (le_normalizer_conjClosure _ _) hg⟩
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) :=
     hHC.trans (normalizer_le_normalizer_oTwoUpper C)
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := hTH.trans hHC
@@ -169,7 +135,7 @@ theorem le_pCoreOf_of_le_commutator_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
         rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
         exact hyo
       exact mem_oTwoUpper_of_odd (mem_of_odd_of_mem_sup_ch615 hT2 hTC hmem hodd') hodd'
-    apply mem_normalizer_of_conj_mem_ch6
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     induction hx using Subgroup.closure_induction with
     | mem x hx => exact hgen x hx.1 hx.2

@@ -128,16 +128,16 @@ theorem reduce (h520 : Lemma14_5_20) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     exact ⟨_, hmem, rfl⟩
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) :=
     hHY₁.trans (normalizer_le_normalizer_oTwoUpper Y₁)
-  have hYO : oTwoUpper Y = Y := oTwoUpper_oTwoUpper Y₁
+  have hYO : oTwoUpper Y = Y := S15221.oTwoUpper_idem_eq Y₁
   have hY₁p : ∀ y ∈ Y₁, y ^ p ∈ pCoreOf 2 H := by
     rintro _ ⟨a, ha, rfl⟩
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (a ^ p) = 1 := by
       rw [map_pow]; exact hPp _ ha
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h1
     simpa using h1
   have hYp : ∀ y ∈ Y, y ^ p ∈ pCoreOf 2 Y := fun y hy =>
-    inf_pCoreOf_le hYH ⟨hY₁p y (hYY₁ hy), Y.pow_mem hy p⟩
+    C.pCoreOf_inf_le_of_le hYH ⟨hY₁p y (hYY₁ hy), Y.pow_mem hy p⟩
   have hYstar : modO2Image H Y = P := by
     apply le_antisymm
     · intro x hx
@@ -213,7 +213,7 @@ theorem reduce (h520 : Lemma14_5_20) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have hxp : ∀ x ∈ modO2Image H₀ Y, x ^ p = 1 := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_modO2Image'.mp hx
-    rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     simpa using hO₂Y (hYp y hy)
   have hpg : IsPGroup p ↥(modO2Image H₀ Y) := fun x => ⟨1, Subtype.ext (by
@@ -227,7 +227,7 @@ theorem reduce (h520 : Lemma14_5_20) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
       have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H₀) ⟨y, hYH₀ hy⟩ = 1 := by
         rw [← Subgroup.mem_bot, ← hbot]
         exact mem_modO2Image'.mpr ⟨⟨y, hYH₀ hy⟩, hy, rfl⟩
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
         Subgroup.mem_subgroupOf] at h1
       exact h1
     exact le_pCoreOf_of_le_normalizer 2 le_rfl Subgroup.le_normalizer

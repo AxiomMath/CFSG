@@ -37,8 +37,6 @@ open CFSG.KC.TS8 CFSG.KC.S63K CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 @[expose] noncomputable def IT2 (i : Nat) : Nat := f8 J2T 4 i
 @[expose] noncomputable def MT2 (a b : Nat) : Nat := f8 J2T (5 + a) b
 
-theorem sz2 : szOK 315 9 = true := by quickRfl
-
 theorem perm2 : bAnd(permOK 315 9 (mask 9) (315 * 9) PA2 PAi2,
     bAnd(permOK 315 9 (mask 9) (315 * 9) PAi2 PA2, bAnd(permOK 315 9 (mask 9) (315 * 9) PB2 PBi2,
       bAnd(permOK 315 9 (mask 9) (315 * 9) PBi2 PB2,
